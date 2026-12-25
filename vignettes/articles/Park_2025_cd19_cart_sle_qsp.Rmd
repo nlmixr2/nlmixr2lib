@@ -247,7 +247,7 @@ flux <- tibble::tribble(
      (p[["ksyn_c3"]] * 24 * WT / (c30 * vb)) * c30 * vb) / vb,
   "yes, by construction (Appendix S1 eq 50-51)",
   "cd19b_pb",
-  p[["kg_cd19b"]] * b0,
+  p[["kgrow_cd19b"]] * b0,
   "no - the reactive pool has no homeostatic loss term and grows at Kg in the absence of CAR-T killing",
   "ptu",
   (p[["ksyn_ptu"]] * exp(1) * exp(1) - ptu0 * vu * (p[["ksyn_ptu"]] / (vu * ptu0))) / vu,

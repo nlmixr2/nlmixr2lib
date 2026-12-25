@@ -333,7 +333,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     # ---------------------------------------------------------------------
     # Estimated tumor-growth parameters (TC1model.txt $THETA; Table 1, TC-1)
     # ---------------------------------------------------------------------
-    lkg <- log(0.604484); label("First-order tumor growth rate constant kG0,TC1 (1/day)") # TC1model.txt THETA(1) = 0.604484; Table 1 kG0,TC1 = 0.605
+    lkgrow <- log(0.604484); label("First-order tumor growth rate constant kG0,TC1 (1/day)") # TC1model.txt THETA(1) = 0.604484; Table 1 kG0,TC1 = 0.605
     lkgl <- log(47.7653); label("Zero-order tumor growth rate constant KG1,TC1 (mm^3/day)") # TC1model.txt THETA(2) = 47.7653; Table 1 KG1,TC1 = 47.8
     lkdt <- log(0.0837426); label("Maximum T-cell-induced shrinkage rate kd,TC1 (1/day)") # TC1model.txt THETA(3) = 0.0837426; Table 1 kd,TC1 = 0.0837
     lke0 <- log(0.299612); label("Effector-T-cell effect delay rate ke0,Tcell,TC1 (1/day)") # TC1model.txt THETA(4) = 0.299612; Table 1 ke0,Tcell,TC1 = 0.300
@@ -396,7 +396,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     # ---------------------------------------------------------------------
     # BLOCK(3) on kG0, KG1, kd (Table 1 IAV 22%, 68%, 243%; correlations
     # -34% kG0~KG1, -86% kd~kG0, 47% kd~KG1).
-    etalkg + etalkgl + etalkdt ~ c(
+    etalkgrow + etalkgl + etalkdt ~ c(
       0.0477312,
       -0.0502395, 0.459245,
       -0.458534, 0.778158, 5.92435
@@ -413,13 +413,13 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
 
   model({
     # --- individual tumor-growth parameters (per-day estimates -> per-hour) ---
-    kg <- exp(lkg + etalkg) / 24
+    kgrow <- exp(lkgrow + etalkgrow) / 24
     kgl <- exp(lkgl + etalkgl) / 24
     kdt <- exp(lkdt + etalkdt) / 24
     ke0 <- exp(lke0 + etalke0) / 24
     tcell50 <- exp(ltcell50 + etaltcell50) * 1e3
     coeffTum <- pow_tum_tc + etapow_tum_tc
-    wth <- (kgl / kg) # exponential-to-linear switch threshold (mm^3)
+    wth <- (kgl / kgrow) # exponential-to-linear switch threshold (mm^3)
 
     # --- PK derived constants (hock scenario) ---
     clb <- clb_coef * (WT / 20)^0.75 / 1000
@@ -594,9 +594,9 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     tumEff <- kdt * temDelay / (tcell50 + temDelay)
 
     d/dt(temDelay) <- ke0 * (totEtcells - temDelay * tumTc)
-    d/dt(tumor) <- kg * tumor * (1 - growthShift) + kgl * growthShift -
+    d/dt(tumor) <- kgrow * tumor * (1 - growthShift) + kgl * growthShift -
       tumEff * tumor
-    d/dt(tumorVeh) <- kg * tumorVeh * (1 - growthShiftVeh) + kgl * growthShiftVeh
+    d/dt(tumorVeh) <- kgrow * tumorVeh * (1 - growthShiftVeh) + kgl * growthShiftVeh
 
     tumor(0) <- ts0
     tumorVeh(0) <- ts0

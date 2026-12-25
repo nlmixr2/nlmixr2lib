@@ -99,7 +99,7 @@ Clewe_2020_TB_MTP_rifampicin_invitro <- function() {
   ini({
     # Natural-growth parameters carried from Clewe 2016 (Table 1 footnote b),
     # with the S2 NMcode scaling factors applied.
-    lkg <- fixed(log(0.206359))
+    lkgrow <- fixed(log(0.206359))
     label("Growth rate of the fast-multiplying state kG (1/day)") # S2 NMcode THETA(1) = 0.206359; Table 1 kG = 0.206
 
     lkfslin <- fixed(log(0.165741 / 100))
@@ -160,7 +160,7 @@ Clewe_2020_TB_MTP_rifampicin_invitro <- function() {
   })
 
   model({
-    kg <- exp(lkg)
+    kgrow <- exp(lkgrow)
     kfslin <- exp(lkfslin)
     kfn <- exp(lkfn)
     ksf <- exp(lksf)
@@ -183,7 +183,7 @@ Clewe_2020_TB_MTP_rifampicin_invitro <- function() {
 
     # Gompertz growth of the F state, floored at zero (S2 NMcode $DES).
     total <- fbugs + sbugs + nbugs
-    growthfunc <- max(kg * log(bmax / total), 0)
+    growthfunc <- max(kgrow * log(bmax / total), 0)
     kfs <- kfslin * t
 
     # Rifampicin effects (Eqs. 6-8 and S2 NMcode $DES): linear inhibition of

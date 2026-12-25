@@ -83,7 +83,7 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     lkdec <- log(8.5e-7 * 3600); label("Deconjugation rate constant kdec (1/h)")   # Table S2b: 8.5e-7 /s = 3.06e-3 /h (T-DM1); fit to Erickson 2012
 
     # DAR (drug-to-antibody ratio) for T-DM1
-    ldar <- fixed(log(3.5)); label("Drug-to-antibody ratio DAR; T-DM1 (unitless)")               # Table S2b: 3.5 for T-DM1
+    lmdar <- fixed(log(3.5)); label("Drug-to-antibody ratio DAR; T-DM1 (unitless)")               # Table S2b: 3.5 for T-DM1
 
     # HER2 binding (association rate + KD)
     lkonab <- fixed(log(1e-4 * 3600)); label("HER2 binding association rate k_on_Ab (1/nM/h)")  # Table S2b: 1e-4 /nM/s = 0.36 /nM/h
@@ -171,7 +171,7 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     # 1. Parameter transformations
     # -------------------------------------------------------------------
     kdec       <- exp(lkdec)
-    DAR        <- exp(ldar)
+    DAR        <- exp(lmdar)
     konab      <- exp(lkonab)
     kdab       <- exp(lkdab)
     koffab     <- konab * kdab                       # k_off,Ab = k_on,Ab * K_D,Ab (Table S2a inferred)

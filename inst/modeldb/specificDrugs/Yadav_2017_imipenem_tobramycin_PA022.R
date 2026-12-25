@@ -90,8 +90,8 @@ Yadav_2017_imipenem_tobramycin_PA022 <- function() {
     hill_ipm    <- 3.08;  label("Hill coefficient for imipenem killing (unitless)")                    # Table 3: Hill,IPM = 3.08 (SE 27.4%)
 
     kmax_ss_ags <- 2.93;  label("Maximum tobramycin killing rate, SS subpop (1/h)")                    # Table 3: Kmax,SS,AGS = 2.93 (SE 11.8%)
-    kmax_ri_ags <- 2.80;  label("Maximum tobramycin killing rate, RI subpop (1/h)")                    # Table 3: Kmax,RI,AGS = 2.80 (SE 21.2%)
-    kmax_ir_ags <- 2.93;  label("Maximum tobramycin killing rate, IR subpop (1/h)")                    # Table 3: Kmax,IR,AGS = 2.93 (SE 11.8%)
+    kkill_ri_ags <- 2.80;  label("Maximum tobramycin killing rate, RI subpop (1/h)")                    # Table 3: Kmax,RI,AGS = 2.80 (SE 21.2%)
+    kkill_ir_ags <- 2.93;  label("Maximum tobramycin killing rate, IR subpop (1/h)")                    # Table 3: Kmax,IR,AGS = 2.93 (SE 11.8%)
     kc50_ss_ags <- 54.9;  label("Tobramycin KC50, SS subpop (mg/L)")                                   # Table 3: KC50,SS,AGS = 54.9 (SE 8.1%)
     kc50_ri_ags <- 568;   label("Tobramycin KC50, RI subpop (mg/L)")                                   # Table 3: KC50,RI,AGS = 568 (SE 10.9%)
     kc50_ir_ags <- 159;   label("Tobramycin KC50, IR subpop (mg/L)")                                   # Table 3: KC50,IR,AGS = 159 (SE 34.7%)
@@ -133,11 +133,11 @@ Yadav_2017_imipenem_tobramycin_PA022 <- function() {
                  (cags^hill_ags + kc50_ss_ags^hill_ags)
     kill_ri <- kmax_ipm * cipm^hill_ipm /
                  (cipm^hill_ipm + (om_effect * kc50_ri_ipm)^hill_ipm) +
-               kmax_ri_ags * cags^hill_ags /
+               kkill_ri_ags * cags^hill_ags /
                  (cags^hill_ags + kc50_ri_ags^hill_ags)
     kill_ir <- kmax_ipm * cipm^hill_ipm /
                  (cipm^hill_ipm + (om_effect * kc50_ir_ipm)^hill_ipm) +
-               kmax_ir_ags * cags^hill_ags /
+               kkill_ir_ags * cags^hill_ags /
                  (cags^hill_ags + kc50_ir_ags^hill_ags)
 
     d/dt(bact_susceptible_susceptible1) <-

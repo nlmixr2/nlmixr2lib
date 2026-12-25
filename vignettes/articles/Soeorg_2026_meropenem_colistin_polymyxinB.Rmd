@@ -72,7 +72,7 @@ method.
 
 | Element | Value in the model | Source |
 |---|---|---|
-| Logistic growth with killing | `d/dt(cfu) <- (kg * (1 - cfu / 10^bmax) - kkill) * cfu` | Eq 1 |
+| Logistic growth with killing | `d/dt(cfu) <- (kgrow * (1 - cfu / 10^bmax) - kkill) * cfu` | Eq 1 |
 | Initial count | `cfu(0) <- 10^INOC_LOG10CFU` | Eq 2 |
 | Two-state attenuation, on only while drug is present | `aron_*`, `aroff_*` | Eq 3-6 |
 | Meropenem Emax inoculum effect | `emax_mero * (INOC/6)^e_inoc_emax_mero` | Eq 7 |
@@ -81,7 +81,7 @@ method.
 | Colistin/polymyxin B kill | Emax x (1 - R_on) x C / (EC50 x MIC + C) | Eq 10 |
 | GPDI terms | Delta x C_COLPMB / (EC50_INTER x MIC_COLPMB + C_COLPMB) | Eq 11 |
 | Bliss independence | `kkill = K_MERO + K_COLPMB - (K_MERO/Emax_MERO)(K_COLPMB/Emax_COLPMB) Eref`, `Eref = max(Emax)` | Eq 12-13 |
-| `lkg` | 0.33 (Kgrowth = exp(0.33) = 1.39 1/h) | Table 1 Kgrowth 0.33, read as the log-scale estimate (see below) |
+| `lkgrow` | 0.33 (Kgrowth = exp(0.33) = 1.39 1/h) | Table 1 Kgrowth 0.33, read as the log-scale estimate (see below) |
 | `log10_cfumax` | 8.41 log10 CFU/mL | Table 1 Bmax |
 | `etalog10_cfumax` | 0.11^2 | Table 1, Bmax IIV SD 0.11 |
 | `emax_mero` | 3.47 1/h | Table 1 EmaxMERO |
@@ -107,7 +107,7 @@ th <- mod$theta
 om <- diag(mod$omega)
 paper <- tribble(
   ~parameter,                  ~paper, ~file,
-  "lkg (Kgrowth, log scale)",   0.33,  th[["lkg"]],
+  "lkg (Kgrowth, log scale)",   0.33,  th[["lkgrow"]],
   "log10_cfumax",                  8.41,  th[["log10_cfumax"]],
   "emax_mero",                  3.47,  th[["emax_mero"]],
   "kon_mero",                   0.033, th[["kon_mero"]],
@@ -175,10 +175,10 @@ parameters, so they must agree to solver precision.
 ```{r growth-closed-form}
 ev_g <- kill_events(seq(0, 24, by = 1), INOC_LOG10CFU = c(4, 6, 8))
 sim_g <- as.data.frame(solve_typ(ev_g, keep = covs))
-kg <- exp(th[["lkg"]])
+kgrow <- exp(th[["lkgrow"]])
 bmax <- 10^th[["log10_cfumax"]]
 sim_g <- sim_g |>
-  mutate(closed = log10(bmax / (1 + (bmax / 10^INOC_LOG10CFU - 1) * exp(-kg * time))))
+  mutate(closed = log10(bmax / (1 + (bmax / 10^INOC_LOG10CFU - 1) * exp(-kgrow * time))))
 stopifnot(max(abs(sim_g$log_cfu - sim_g$closed)) < 1e-4)
 ggplot(sim_g, aes(time, log_cfu, colour = factor(INOC_LOG10CFU))) +
   geom_line() +

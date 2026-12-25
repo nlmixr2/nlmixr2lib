@@ -157,7 +157,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     # are carried from the upstream Clewe 2016 H37Rv MTP fit (footnote b
     # in Table 1).
     # ------------------------------------------------------------------
-    lkg <- log(0.796)
+    lkgrow <- log(0.796)
     label("kG -- fast-multiplying state growth rate (1/day)")
     # Clewe 2018 Table 1: kG = 0.796 1/day, RSE 5%. Exponential growth function
     # selected over logistic (Bmax) per Results paragraph 1.
@@ -405,7 +405,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     # ================================================================
     # 1. Back-transform structural parameters from log scale.
     # ================================================================
-    kg       <- exp(lkg)
+    kgrow       <- exp(lkgrow)
     kfs_lin  <- exp(lkfs_lin)
     kfn      <- exp(lkfn)
     ksn      <- exp(lksn)
@@ -573,7 +573,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     sbugs(0) <- s0
     nbugs(0) <- 0
 
-    d/dt(fbugs) <- fbugs * kg * e_fg_rif + ksf * sbugs -
+    d/dt(fbugs) <- fbugs * kgrow * e_fg_rif + ksf * sbugs -
                    kfs * fbugs - kfn * fbugs - e_fd * fbugs
     d/dt(sbugs) <- kfs * fbugs - ksf * sbugs + kns * nbugs -
                    ksn * sbugs - e_sd * sbugs

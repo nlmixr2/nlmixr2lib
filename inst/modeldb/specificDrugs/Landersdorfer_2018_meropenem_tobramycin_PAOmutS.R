@@ -87,18 +87,18 @@ Landersdorfer_2018_meropenem_tobramycin_PAOmutS <- function() {
     log10prb_ir  <- -2.99; label("Log10 proportion of MEM-intermediate/TOB-resistant bacteria; seeds IR subpop (unitless)") # Table S3: Log10PRB_IR = -2.99 (SE 4.3%) for PAOdelta-mutS
 
     # --- Killing by meropenem (Table S3) ---
-    kmax_mem_ss  <- 2.81;  label("Maximum meropenem killing rate constant, double-susceptible (1/h)")    # Table S3: Kmax_MEM_SS = 2.81 (SE 17.9%) for PAOdelta-mutS
-    kmax_mem_ri  <- 0.458; label("Maximum meropenem killing rate constant, MEM-resistant/TOB-int (1/h)") # Table S3: Kmax_MEM_RI = 0.458 (SE 9.5%) for PAOdelta-mutS
-    kmax_mem_ir  <- 1.69;  label("Maximum meropenem killing rate constant, MEM-int/TOB-resistant (1/h)") # Table S3: Kmax_MEM_IR = 1.69 (SE 12.4%) for PAOdelta-mutS
+    kkill_mem_ss  <- 2.81;  label("Maximum meropenem killing rate constant, double-susceptible (1/h)")    # Table S3: Kmax_MEM_SS = 2.81 (SE 17.9%) for PAOdelta-mutS
+    kkill_mem_ri  <- 0.458; label("Maximum meropenem killing rate constant, MEM-resistant/TOB-int (1/h)") # Table S3: Kmax_MEM_RI = 0.458 (SE 9.5%) for PAOdelta-mutS
+    kkill_mem_ir  <- 1.69;  label("Maximum meropenem killing rate constant, MEM-int/TOB-resistant (1/h)") # Table S3: Kmax_MEM_IR = 1.69 (SE 12.4%) for PAOdelta-mutS
     kc50_ss_mem  <- 2.07;  label("Meropenem KC50, double-susceptible (mg/L)")                            # Table S3: KC50_MEM_SS = 2.07 (SE 16%); shared between strains
     kc50_ri_mem  <- 81.2;  label("Meropenem KC50, MEM-resistant/TOB-intermediate (mg/L)")                # Table S3: KC50_MEM_RI = 81.2 (SE 17.2%); shared between strains
     kc50_ir_mem  <- 40.0;  label("Meropenem KC50, MEM-intermediate/TOB-resistant (mg/L)")                # Table S3: KC50_MEM_IR = 40.0 (SE 13.9%) for PAOdelta-mutS
     hill_mem     <- 0.563; label("Hill coefficient for meropenem killing (unitless)")                    # Table S3: HillMEM = 0.563 (SE 18.9%); shared between strains
 
     # --- Killing by tobramycin (Table S3) ---
-    kmax_tob_ss  <- 5.73;  label("Maximum tobramycin killing rate constant, double-susceptible (1/h)")     # Table S3: Kmax_TOB_SS = 5.73 (SE 12.3%) for PAOdelta-mutS
-    kmax_tob_ri  <- 0.182; label("Maximum tobramycin killing rate constant, MEM-resistant/TOB-int (1/h)")  # Table S3: Kmax_TOB_RI = 0.182 (SE 23.4%) for PAOdelta-mutS
-    kmax_tob_ir  <- 0.156; label("Maximum tobramycin killing rate constant, MEM-int/TOB-resistant (1/h)")  # Table S3: Kmax_TOB_IR = 0.156 (SE 21.8%); shared between strains
+    kkill_tob_ss  <- 5.73;  label("Maximum tobramycin killing rate constant, double-susceptible (1/h)")     # Table S3: Kmax_TOB_SS = 5.73 (SE 12.3%) for PAOdelta-mutS
+    kkill_tob_ri  <- 0.182; label("Maximum tobramycin killing rate constant, MEM-resistant/TOB-int (1/h)")  # Table S3: Kmax_TOB_RI = 0.182 (SE 23.4%) for PAOdelta-mutS
+    kkill_tob_ir  <- 0.156; label("Maximum tobramycin killing rate constant, MEM-int/TOB-resistant (1/h)")  # Table S3: Kmax_TOB_IR = 0.156 (SE 21.8%); shared between strains
     kc50_ss_tob  <- 1.62;  label("Tobramycin KC50, double-susceptible (mg/L)")                             # Table S3: KC50_TOB_SS = 1.62 (SE 20.2%); shared between strains
     kc50_ri_tob  <- 31.0;  label("Tobramycin KC50, MEM-resistant/TOB-intermediate (mg/L)")                 # Table S3: KC50_TOB_RI = 31.0 (SE 14.8%); shared between strains
     kc50_ir_tob  <- 92.8;  label("Tobramycin KC50, MEM-intermediate/TOB-resistant (mg/L)")                 # Table S3: KC50_TOB_IR = 92.8 (SE 7.4%); shared between strains
@@ -150,12 +150,12 @@ Landersdorfer_2018_meropenem_tobramycin_PAOmutS <- function() {
     cmem_pos      <- max(cmem, 0)
     ctob_pos      <- max(ctob, 0)
     om_effect_pos <- max(om_effect, 0)
-    kill_ss <- kmax_mem_ss * cmem_pos^hill_mem / (cmem_pos^hill_mem + (om_effect_pos * kc50_ss_mem)^hill_mem) +
-      kmax_tob_ss * ctob_pos^hill_tob / (ctob_pos^hill_tob + kc50_ss_tob^hill_tob)
-    kill_ri <- kmax_mem_ri * cmem_pos^hill_mem / (cmem_pos^hill_mem + (om_effect_pos * kc50_ri_mem)^hill_mem) +
-      kmax_tob_ri * ctob_pos^hill_tob / (ctob_pos^hill_tob + kc50_ri_tob^hill_tob)
-    kill_ir <- kmax_mem_ir * cmem_pos^hill_mem / (cmem_pos^hill_mem + (om_effect_pos * kc50_ir_mem)^hill_mem) +
-      kmax_tob_ir * ctob_pos^hill_tob / (ctob_pos^hill_tob + kc50_ir_tob^hill_tob)
+    kill_ss <- kkill_mem_ss * cmem_pos^hill_mem / (cmem_pos^hill_mem + (om_effect_pos * kc50_ss_mem)^hill_mem) +
+      kkill_tob_ss * ctob_pos^hill_tob / (ctob_pos^hill_tob + kc50_ss_tob^hill_tob)
+    kill_ri <- kkill_mem_ri * cmem_pos^hill_mem / (cmem_pos^hill_mem + (om_effect_pos * kc50_ri_mem)^hill_mem) +
+      kkill_tob_ri * ctob_pos^hill_tob / (ctob_pos^hill_tob + kc50_ri_tob^hill_tob)
+    kill_ir <- kkill_mem_ir * cmem_pos^hill_mem / (cmem_pos^hill_mem + (om_effect_pos * kc50_ir_mem)^hill_mem) +
+      kkill_tob_ir * ctob_pos^hill_tob / (ctob_pos^hill_tob + kc50_ir_tob^hill_tob)
 
     # 6. Replication factor (Eq 3): REP = 2 at low CFU, REP = 1 when CFU = CFUmax.
     #    Equivalent to 2 * (1 - CFUall / (2 * CFUmax)); stationary plateau at CFUmax.

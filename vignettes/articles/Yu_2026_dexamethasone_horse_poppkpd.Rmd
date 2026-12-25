@@ -144,7 +144,7 @@ of each reference [8-12] of the paper.
 | Element | Value | Source |
 |---|---|---|
 | Model structure | mPBPK + IDR I with circadian baseline | Fig. 1; Eqs. 1-14; NONMEM DEXPKC3 / DEXPDC8 |
-| Per-kg physiology `lv_blood`, `lv_liver`, `lv_remainder`, `lqco`, `lq_liver`, `lq_remainder`, `lq_urine` | 70.72, 13.045, 916.28 mL/kg; 3570, 1184.63, 2395.44, 1.24 mL/h/kg | NONMEM `$PK`; Table S1 (550 kg) |
+| Per-kg physiology `lv_blood`, `lv_liver`, `lv_remainder`, `lqc`, `lq_liver`, `lq_remainder`, `lq_urine` | 70.72, 13.045, 916.28 mL/kg; 3570, 1184.63, 2395.44, 1.24 mL/h/kg | NONMEM `$PK`; Table S1 (550 kg) |
 | `lv_bladder` | 4 L | NONMEM `$PK` `Vbc = 4000`; Table S1 |
 | `lclint`, `lclint_female` | 242.8, 297 L/h at 500 kg | Table 2 |
 | `lcl_renal` | 3.430 L/h at 500 kg | Table 2 |

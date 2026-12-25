@@ -67,7 +67,7 @@ The same information is available programmatically via `mod_cfu$meta$population`
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lbmax` system carrying capacity Bmax | 4.997e4 /mL | Table 1 (MTP model) |
-| `lkg` fast growth rate kG | 0.206 /day FIX | Table 1 |
+| `lkgrow` fast growth rate kG | 0.206 /day FIX | Table 1 |
 | `lkfslin` kFSlin | 0.00166 /day^2 FIX | Table 1 |
 | `lkfn` kFN | 8.97e-7 /day FIX | Table 1 |
 | `lksf` kSF | 0.0145 /day FIX | Table 1 |

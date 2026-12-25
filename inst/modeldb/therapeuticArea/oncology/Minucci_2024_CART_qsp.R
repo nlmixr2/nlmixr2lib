@@ -257,7 +257,7 @@ Minucci_2024_CART_qsp <- function() {
     # Maximum tumor-cell killing rate -- Methods 2.3.3 (fitted
     # / calibrated). Enters as kmaxKill_per_d = kmaxKill * 86400 in
     # units of 1/(day * cell).
-    lkmax_kill_per_s <- fixed(log(1e-9))
+    lkkill_per_s <- fixed(log(1e-9))
     label("Maximum tumor-cell killing rate constant (1/(s*cell))")
     # Table S1 kmaxKill = 1e-9
 
@@ -309,7 +309,7 @@ Minucci_2024_CART_qsp <- function() {
     effLifespan_d     <- exp(lcart_eff_lifespan_d)
     CD8memLifespan_d  <- exp(lcd8t_mem_lifespan_d)
     CD4memLifespan_d  <- exp(lcd4t_mem_lifespan_d)
-    kmaxKill_per_s    <- exp(lkmax_kill_per_s)
+    kmaxKill_per_s    <- exp(lkkill_per_s)
     endoLymphPerL     <- exp(lendo_lympho_per_l)
     endoLifespan_d    <- exp(lendo_lympho_lifespan_d)
     fLymphodepletion  <- exp(lf_lymphodepletion)

@@ -66,10 +66,10 @@ Welf_2026_odronextamab_qsp <- function() {
     "lcs_mac0",
     "lcs_tcell0",
     "lkdact",
-    "lkg_act",
-    "lkg_b_blood",
-    "lkg_b_bm",
-    "lkg_b_ln",
+    "lkgrow_act",
+    "lkgrow_b_blood",
+    "lkgrow_b_bm",
+    "lkgrow_b_ln",
     "lmaxil6_mac",
     "lmaxil6_t",
     "lmt_mac",
@@ -261,7 +261,7 @@ Welf_2026_odronextamab_qsp <- function() {
 
     # --- T-cell activation / proliferation / resistance (Table S2) --------
     lkact  <- log(0.006)  ; label("T-cell activation rate from synapse (1/day)")            # Table S2 k_act, 133-VP mean (range 1.1e-5-0.011)
-    lkg_act <- log(0.011) ; label("Activated T-cell proliferation rate (1/day)")            # Table S2 k_g,act, 133-VP mean (range 0.001-0.02)
+    lkgrow_act <- log(0.011) ; label("Activated T-cell proliferation rate (1/day)")            # Table S2 k_g,act, 133-VP mean (range 0.001-0.02)
     lkdact <- log(0.64)   ; label("Activated T-cell death rate (1/day)")                    # Table S2 k_d,act, 133-VP mean (range 0.1-1)
     lresist <- log(0.006) ; label("Rate of time-dependent T-cell cytotoxic resistance (1/day)")  # Table S2 r, 133-VP mean (range 0.001-0.01)
     fcd8_blood <- 0.34    ; label("Fraction of blood T cells that are CD8+ (fraction)")      # Table S2 fCD8_B, 133-VP mean (range 0.1-0.6)
@@ -269,9 +269,9 @@ Welf_2026_odronextamab_qsp <- function() {
     fcd8_bm    <- 0.092   ; label("Fraction of bone-marrow T cells that are CD8+ (fraction)")# Table S2 fCD8_BM, 133-VP mean (range 0.05-0.15)
 
     # --- B-cell growth and T-cell-mediated killing (Table S2) -------------
-    lkg_b_blood <- log(0.008) ; label("B-cell growth rate, blood (1/day)")                   # Table S2 k_g,B B, 133-VP mean (range 1e-4-0.015)
-    lkg_b_ln    <- log(0.016) ; label("B-cell (tumor) growth rate, lymph node (1/day)")      # Table S2 k_g,B LN, 133-VP mean (range 1e-4-0.03)
-    lkg_b_bm    <- log(0.0050); label("B-cell growth rate, bone marrow (1/day)")             # Table S2 k_g,B BM, 133-VP mean (range 1e-4-0.15)
+    lkgrow_b_blood <- log(0.008) ; label("B-cell growth rate, blood (1/day)")                   # Table S2 k_g,B B, 133-VP mean (range 1e-4-0.015)
+    lkgrow_b_ln    <- log(0.016) ; label("B-cell (tumor) growth rate, lymph node (1/day)")      # Table S2 k_g,B LN, 133-VP mean (range 1e-4-0.03)
+    lkgrow_b_bm    <- log(0.0050); label("B-cell growth rate, bone marrow (1/day)")             # Table S2 k_g,B BM, 133-VP mean (range 1e-4-0.15)
     lkkill_blood <- log(0.40) ; label("B-cell killing rate, blood (1/day)")                  # Table S2 kkill B, 133-VP mean (range 0.01-1)
     lkkill_ln    <- log(0.0010); label("B-cell killing rate, lymph node (1/day)")            # Table S2 kkill LN, 133-VP mean (range 5e-4-1.5e-3)
     lkkill_bm    <- log(0.086); label("B-cell killing rate, bone marrow (1/day)")            # Table S2 kkill BM, 133-VP mean (range 1e-3-0.15)
@@ -323,13 +323,13 @@ Welf_2026_odronextamab_qsp <- function() {
     ncd20 <- exp(lncd20)
 
     kact   <- exp(lkact)
-    kg_act <- exp(lkg_act)
+    kgrow_act <- exp(lkgrow_act)
     kdact  <- exp(lkdact)
     resist <- exp(lresist)
 
-    kg_b_blood <- exp(lkg_b_blood)
-    kg_b_ln    <- exp(lkg_b_ln)
-    kg_b_bm    <- exp(lkg_b_bm)
+    kgrow_b_blood <- exp(lkgrow_b_blood)
+    kgrow_b_ln    <- exp(lkgrow_b_ln)
+    kgrow_b_bm    <- exp(lkgrow_b_bm)
     kkill_blood <- exp(lkkill_blood)
     kkill_ln    <- exp(lkkill_ln)
     kkill_bm    <- exp(lkkill_bm)
@@ -387,7 +387,7 @@ Welf_2026_odronextamab_qsp <- function() {
     # ================================================================
     # 3. Blood compartment ODEs (Data S1 Eqs for x3,x5-x10,x22-x23)
     # ================================================================
-    d/dt(bcell_blood) <- kg_b_blood * bcell_blood0 - kg_b_blood * bcell_blood -
+    d/dt(bcell_blood) <- kgrow_b_blood * bcell_blood0 - kgrow_b_blood * bcell_blood -
       kkill_blood * tactive_blood * bcell_blood
 
     d/dt(central) <- -kon_cd20 * ag_cd20_blood * central - kon_cd3 * ag_cd3_blood * central +
@@ -409,7 +409,7 @@ Welf_2026_odronextamab_qsp <- function() {
       (koff_cd20 + koff_cd3) * synapse_blood - kdeg_synapse * synapse_blood
 
     d/dt(tactive_blood) <- fcd8_blood * kact * synapse_blood +
-      kg_act * tactive_blood * resist_decay - kdact * tactive_blood
+      kgrow_act * tactive_blood * resist_decay - kdact * tactive_blood
 
     d/dt(il6_blood) <- maxil6_t * synapse_blood * (1 - ih_blood) * store_tcell +
       maxil6_mac * store_mac * mac_gate_blood - kdeg_il6 * il6_blood
@@ -422,7 +422,7 @@ Welf_2026_odronextamab_qsp <- function() {
     #    time-dependent resistance decay.
     # ================================================================
     bcell_ln_pos <- max(bcell_ln, 1e-30) # guard the log at the lower bound
-    d/dt(bcell_ln) <- kg_b_ln * bcell_ln * log(maxtumor / bcell_ln_pos) -
+    d/dt(bcell_ln) <- kgrow_b_ln * bcell_ln * log(maxtumor / bcell_ln_pos) -
       kkill_ln * tactive_ln * bcell_ln * resist_decay
 
     d/dt(drug_cd20_ln) <- kon_cd20 * ag_cd20_ln * biodist_ln * central - koff_cd20 * drug_cd20_ln -
@@ -436,7 +436,7 @@ Welf_2026_odronextamab_qsp <- function() {
       (koff_cd20 + koff_cd3) * synapse_ln - kdeg_synapse * synapse_ln
 
     d/dt(tactive_ln) <- fcd8_ln * kact * synapse_ln +
-      kg_act * tactive_ln * resist_decay - kdact * tactive_ln
+      kgrow_act * tactive_ln * resist_decay - kdact * tactive_ln
 
     d/dt(il6_ln) <- maxil6_t * synapse_ln * (1 - ih_ln) * store_tcell +
       maxil6_mac * store_mac * mac_gate_ln - kdeg_il6 * il6_ln
@@ -447,7 +447,7 @@ Welf_2026_odronextamab_qsp <- function() {
     #    Homeostatic B-cell balance: growth toward baseline, apoptosis of
     #    the current pool, T-cell killing. Drug conc = biodist_bm * serum.
     # ================================================================
-    d/dt(bcell_bm) <- kg_b_bm * bcell_blood0 * ratio_b_bm - kg_b_bm * bcell_bm -
+    d/dt(bcell_bm) <- kgrow_b_bm * bcell_blood0 * ratio_b_bm - kgrow_b_bm * bcell_bm -
       kkill_bm * tactive_bm * bcell_bm
 
     d/dt(drug_cd20_bm) <- kon_cd20 * ag_cd20_bm * biodist_bm * central - koff_cd20 * drug_cd20_bm -
@@ -461,7 +461,7 @@ Welf_2026_odronextamab_qsp <- function() {
       (koff_cd20 + koff_cd3) * synapse_bm - kdeg_synapse * synapse_bm
 
     d/dt(tactive_bm) <- fcd8_bm * kact * synapse_bm +
-      kg_act * tactive_bm * resist_decay - kdact * tactive_bm
+      kgrow_act * tactive_bm * resist_decay - kdact * tactive_bm
 
     d/dt(il6_bm) <- maxil6_t * synapse_bm * (1 - ih_bm) * store_tcell +
       maxil6_mac * store_mac * mac_gate_bm - kdeg_il6 * il6_bm

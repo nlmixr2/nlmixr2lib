@@ -172,7 +172,7 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     lfu_neo       <- fixed(log(0.014));  label("Free fraction of PFOS in neonatal plasma (unitless)")             # HMod LHumanPBPK 'Free_neo' = 0.014
     lkp_liver_neo <- fixed(log(2.03));   label("Neonatal liver-to-plasma partition coefficient PL_neo (unitless)") # HMod LHumanPBPK 'PL_neo' = 2.03
     lkp_rest_neo  <- fixed(log(0.20));   label("Neonatal rest-of-body-to-plasma partition coefficient PRest_neo (unitless)") # HMod LHumanPBPK 'PRest_neo' = 0.20
-    lkabs_neo     <- fixed(log(2.120));  label("Neonatal small-intestine absorption rate constant KabsC_neo (1/h/kg^-0.25)") # HMod LHumanPBPK 'KabsC_neo' = 2.12
+    lka_neo     <- fixed(log(2.120));  label("Neonatal small-intestine absorption rate constant KabsC_neo (1/h/kg^-0.25)") # HMod LHumanPBPK 'KabsC_neo' = 2.12
     lkbile_neo    <- fixed(log(1.3e-4)); label("Neonatal biliary elimination rate constant KbileC_neo (1/h/kg^-0.25)")       # HMod LHumanPBPK 'KbileC_neo' = 1.3e-4
     lkurine_neo   <- fixed(log(0.001));  label("Neonatal urinary elimination rate constant KurineC_neo (1/h/kg^-0.25)")      # HMod LHumanPBPK 'KurineC_neo' = 0.001
     lkdif_neo     <- fixed(log(0.001));  label("Neonatal diffusion rate, kidney blood to proximal tubule cells (L/h)")           # HMod LHumanPBPK 'Kdif_neo' = 0.001
@@ -212,7 +212,7 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     fu_neo       <- exp(lfu_neo)
     PL_neo       <- exp(lkp_liver_neo)
     PRest_neo    <- exp(lkp_rest_neo)
-    KabsC_neo    <- exp(lkabs_neo)
+    KabsC_neo    <- exp(lka_neo)
     KbileC_neo   <- exp(lkbile_neo)
     KurineC_neo  <- exp(lkurine_neo)
     Kdif_neo     <- exp(lkdif_neo)

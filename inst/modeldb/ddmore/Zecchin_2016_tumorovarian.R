@@ -65,7 +65,7 @@ Zecchin_2016_tumorovarian <- function() {
     # WITH THE MINIMIZATION" and very high THETA-THETA correlations (~0.98+
     # in the correlation matrix). The values are extracted as published; see
     # vignette Errata for context.
-    lkg     <- log(0.611);  label("Tumour growth rate constant; internal /1000 scaling (1/day)")    # Output_real_SLD.lst FINAL TH1 = 6.11E-01
+    lkgrow     <- log(0.611);  label("Tumour growth rate constant; internal /1000 scaling (1/day)")    # Output_real_SLD.lst FINAL TH1 = 6.11E-01
     lkd0    <- log(0.0497); label("Carboplatin-related tumour death rate constant; per AUC_CARBO unit, internal /1000 scaling (not stated)") # Output_real_SLD.lst FINAL TH2 = 4.97E-02
     lkd1    <- log(0.0164); label("Gemcitabine-related tumour death rate constant; per AUC_GEM unit, internal /100 scaling (not stated)")    # Output_real_SLD.lst FINAL TH3 = 1.64E-02
     libase  <- log(0.0713); label("Baseline SLD; converted to mm via internal *1000 scaling (m)")    # Output_real_SLD.lst FINAL TH4 = 7.13E-02
@@ -75,7 +75,7 @@ Zecchin_2016_tumorovarian <- function() {
     # source NONMEM model (.mod $PK) wires the same ETA(2) onto BOTH KD0 and
     # KD1, so a single shared eta is added to both lkd0 and lkd1 in the
     # model() block via etalkd0_kd1.
-    etalkg      ~ 1.72   # Output_real_SLD.lst FINAL OMEGA(1,1) = 1.72E+00 (large CV; ETAshrink ~55%)
+    etalkgrow      ~ 1.72   # Output_real_SLD.lst FINAL OMEGA(1,1) = 1.72E+00 (large CV; ETAshrink ~55%)
     etalkd0_kd1 ~ 1.09   # Output_real_SLD.lst FINAL OMEGA(2,2) = 1.09E+00 (shared eta on KD0 and KD1; ETAshrink ~28%)
     etalibase   ~ 0.515  # Output_real_SLD.lst FINAL OMEGA(3,3) = 5.15E-01 (ETAshrink ~12%)
   })
@@ -84,7 +84,7 @@ Zecchin_2016_tumorovarian <- function() {
     # Individual structural parameters (lognormal IIV). KD0 and KD1 share a
     # single random effect (etalkd0_kd1) per the source $PK block, which
     # writes KD0 = THETA(2)*EXP(ETA(2)) and KD1 = THETA(3)*EXP(ETA(2)).
-    kg    <- exp(lkg + etalkg)
+    kgrow    <- exp(lkgrow + etalkgrow)
     kd0   <- exp(lkd0 + etalkd0_kd1)
     kd1   <- exp(lkd1 + etalkd0_kd1)
     ibase <- exp(libase + etalibase)
@@ -106,7 +106,7 @@ Zecchin_2016_tumorovarian <- function() {
     # verbatim from the source; they preserve the numerical equivalence
     # with the Output_real_SLD.lst final estimates and absorb the unit
     # conventions of the source dataset's exposure metrics.
-    d/dt(tumor_size) <- kg / 1000 * tumor_size -
+    d/dt(tumor_size) <- kgrow / 1000 * tumor_size -
       (kd0 / 1000 * AUC_CARBO + kd1 / 100 * AUC_GEM) * tumor_size
 
     # Additive residual error. The source NONMEM model uses

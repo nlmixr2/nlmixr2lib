@@ -333,7 +333,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     label("Baseline reactive CD19+ B cells in peripheral blood (cells/L)")                     # Park 2025 Table 1 reference 21 (regressor CD19B_PB_int * 1e6)
     cd19b_bm_0 <- fixed(1.50e9)
     label("Baseline CD19+ B cells in bone marrow (cells/L)")                                   # Park 2025 Table 1 reference 22 (CD19B_T_0)
-    kg_cd19b <- fixed(0.0193)
+    kgrow_cd19b <- fixed(0.0193)
     label("First-order proliferation rate constant of CD19+ B cells (1/day)")                  # Park 2025 Table 1 reference 23 (Kg_CD19B)
     density_car <- fixed(15000)
     label("CAR density on the CAR-T cell surface (receptors/cell)")                            # Park 2025 Table 1 references 17 and 24 (Density_CAR)
@@ -670,7 +670,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     # Reactive CD19+ B cells in peripheral blood (Appendix S1 eq 13, 15, 16)
     cplx_per_b_pb <- max(cplx_cd8_pb + cplx_cd4_pb, 0) / cd19b_pb_pos
     kkill_pb <- kkill_max * cplx_per_b_pb / (kc50_cart + cplx_per_b_pb)
-    d/dt(cd19b_pb) <- kg_cd19b * cd19b_pb - kkill_pb * cd19b_pb
+    d/dt(cd19b_pb) <- kgrow_cd19b * cd19b_pb - kkill_pb * cd19b_pb
 
     # Naive (non-autoreactive) CD19+ B cell reconstitution. Appendix S2 gates
     # the zero-order influx on the total CAR-T count expressed in cells/uL.
@@ -719,7 +719,7 @@ Park_2025_cd19_cart_sle_qsp <- function() {
 
     cplx_per_b_bm <- max(cplx_cd8_bm + cplx_cd4_bm, 0) / cd19b_bm_pos
     kkill_bm <- kkill_max * cplx_per_b_bm / (kc50_cart + cplx_per_b_bm)
-    d/dt(cd19b_bm) <- kg_cd19b * cd19b_bm - kkill_bm * cd19b_bm
+    d/dt(cd19b_bm) <- kgrow_cd19b * cd19b_bm - kkill_bm * cd19b_bm
 
     # -------------------------------------------------------------------
     # Lymphodepletion chemotherapy K-PD (Appendix S1 equations 27-28)

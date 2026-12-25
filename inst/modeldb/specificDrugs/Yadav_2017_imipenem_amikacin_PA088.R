@@ -92,8 +92,8 @@ Yadav_2017_imipenem_amikacin_PA088 <- function() {
     hill_ipm    <- 3.00;  label("Hill coefficient for imipenem killing (unitless)")                    # Table 3: Hill,IPM = 3.00 (SE 13.8%) [strain-shared]
 
     kmax_ss_ags <- 11.8;  label("Maximum AGS killing rate, SS subpop (1/h)")                           # Table 3: Kmax,SS,AGS = 11.8 (SE 7.9%) [shared across TOB/AMK]
-    kmax_ri_ags <- 3.28;  label("Maximum AGS killing rate, RI subpop (1/h)")                           # Table 3: Kmax,RI,AGS = 3.28 (SE 26.3%) [shared]
-    kmax_ir_ags <- 11.8;  label("Maximum AGS killing rate, IR subpop (1/h)")                           # Table 3: Kmax,IR,AGS = 11.8 (SE 7.9%) [shared]
+    kkill_ri_ags <- 3.28;  label("Maximum AGS killing rate, RI subpop (1/h)")                           # Table 3: Kmax,RI,AGS = 3.28 (SE 26.3%) [shared]
+    kkill_ir_ags <- 11.8;  label("Maximum AGS killing rate, IR subpop (1/h)")                           # Table 3: Kmax,IR,AGS = 11.8 (SE 7.9%) [shared]
     kc50_ss_ags <- 4.88;  label("Amikacin KC50, SS subpop (mg/L)")                                     # Table 3 footnote b: KC50,SS,AGS = 4.88 (SE 25.3%)
     kc50_ri_ags <- 280;   label("Amikacin KC50, RI subpop (mg/L)")                                     # Table 3 footnote b: KC50,RI,AGS = 280 (SE 15.7%)
     kc50_ir_ags <- 329;   label("Amikacin KC50, IR subpop (mg/L)")                                     # Table 3 footnote b: KC50,IR,AGS = 329 (SE 10.8%)
@@ -133,11 +133,11 @@ Yadav_2017_imipenem_amikacin_PA088 <- function() {
                  (cags^hill_ags + kc50_ss_ags^hill_ags)
     kill_ri <- kmax_ipm * cipm^hill_ipm /
                  (cipm^hill_ipm + (om_effect * kc50_ri_ipm)^hill_ipm) +
-               kmax_ri_ags * cags^hill_ags /
+               kkill_ri_ags * cags^hill_ags /
                  (cags^hill_ags + kc50_ri_ags^hill_ags)
     kill_ir <- kmax_ipm * cipm^hill_ipm /
                  (cipm^hill_ipm + (om_effect * kc50_ir_ipm)^hill_ipm) +
-               kmax_ir_ags * cags^hill_ags /
+               kkill_ir_ags * cags^hill_ags /
                  (cags^hill_ags + kc50_ir_ags^hill_ags)
 
     d/dt(bact_susceptible_susceptible1) <-

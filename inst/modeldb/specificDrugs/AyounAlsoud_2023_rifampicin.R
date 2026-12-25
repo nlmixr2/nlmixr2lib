@@ -145,7 +145,7 @@ AyounAlsoud_2023_rifampicin <- function() {
     # short-duration clinical data and were fixed; only Bmax was estimated.
     # Time unit DAYS.
     # =========================================================================
-    lkg <- fixed(log(0.206)); label("Fast-multiplying bacterial growth rate kG (1/day)") # Table 1 kG = 0.206 FIX
+    lkgrow <- fixed(log(0.206)); label("Fast-multiplying bacterial growth rate kG (1/day)") # Table 1 kG = 0.206 FIX
     lkfslin <- fixed(log(0.00166)); label("Time-dependent slope of the fast-to-slow transfer rate kFSlin (1/day^2)") # Table 1 kFSLin = 0.00166 FIX
     lkfn <- fixed(log(8.97e-7)); label("Transfer rate from fast- to non-multiplying state kFN (1/day)") # Table 1 kFN = 8.97e-7 FIX
     lksf <- fixed(log(0.0145)); label("Transfer rate from slow- to fast-multiplying state kSF (1/day)") # Table 1 kSF = 0.0145 FIX
@@ -226,7 +226,7 @@ AyounAlsoud_2023_rifampicin <- function() {
     f(depot) <- 0
 
     # --- 5. MTP individual parameters.
-    kg <- exp(lkg)
+    kgrow <- exp(lkgrow)
     kfslin <- exp(lkfslin)
     kfn <- exp(lkfn)
     ksf <- exp(lksf)
@@ -257,7 +257,7 @@ AyounAlsoud_2023_rifampicin <- function() {
     #        Eqs. 1-4). Gompertz growth of the fast sub-state saturates the
     #        total population at bmax. The 1e-6 floor avoids log(0).
     total_bact <- fast + slow + nonm + 1e-6
-    d/dt(fast) <- kg * fast * log(bmax / total_bact) -
+    d/dt(fast) <- kgrow * fast * log(bmax / total_bact) -
       kfs * fast - kfn * fast + ksf * slow - fd_drug * fast
     d/dt(slow) <- kfs * fast - ksf * slow - ksn * slow + kns * nonm - sd_drug * slow
     d/dt(nonm) <- kfn * fast + ksn * slow - kns * nonm - nd_drug * nonm

@@ -359,7 +359,7 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
     # ---------------------------------------------------------------------
     # Estimated tumor-growth parameters (MC38model.txt $THETA; Table 1, MC38)
     # ---------------------------------------------------------------------
-    lkg <- log(0.0380668); label("First-order (Gompertz) tumor growth rate kG,MC38 (1/day)") # MC38model.txt THETA(1) = 0.0380668; Table 1 kG0,MC38 = 0.0381
+    lkgrow <- log(0.0380668); label("First-order (Gompertz) tumor growth rate kG,MC38 (1/day)") # MC38model.txt THETA(1) = 0.0380668; Table 1 kG0,MC38 = 0.0381
     lfac_pep <- log(15.3647); label("Slope of free-peptide stimulatory effect slpAgfree,MC38, stored value multiplied by 1000 in model (1/nM)") # MC38model.txt THETA(2) = 15.3647 (x1000); Table 1 slpAgfree = 15.4e3
     lkd_tc <- log(0.0119147); label("Slope of T-cell-induced shrinkage kd,MC38, deposited value divided by 24 and 1e6 in model (1/day/cell)") # MC38model.txt THETA(3) = 0.0119147 (/24/1e6); Table 1 kd,MC38 = 0.0119e-6
     lresistn2 <- log(4.65332); label("Exponential decay of female natural death lambda_sup,MC38, deposited value divided by 24 and 1e3 in model (1/day)") # MC38model.txt THETA(4) = 4.65332 (/24/1e3); Table 1 lambda_sup,female = 0.00465
@@ -429,7 +429,7 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
     # ---------------------------------------------------------------------
     # Inter-animal variability (MC38model.txt $OMEGA)
     # ---------------------------------------------------------------------
-    etalkg ~ 0.0103873 # MC38model.txt $OMEGA 1 IIV kG
+    etalkgrow ~ 0.0103873 # MC38model.txt $OMEGA 1 IIV kG
     etalfac_pep ~ 0.576987 # MC38model.txt $OMEGA 2 IIV PEP_EFF
     etalkd_tc ~ 23.3241 # MC38model.txt $OMEGA 3 IIV KD_TC
     etalresistn2 ~ 1.62473 # MC38model.txt $OMEGA 4 IIV RESISTN2
@@ -453,7 +453,7 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
 
   model({
     # --- individual tumor-growth parameters (per-day estimates -> per-hour) ---
-    kg <- exp(lkg + etalkg) / 24
+    kgrow <- exp(lkgrow + etalkgrow) / 24
     facPep <- exp(lfac_pep + etalfac_pep) * 1e3
     kdTc <- exp(lkd_tc + etalkd_tc) / 24 / 1e6
     resistn2 <- exp(lresistn2 + etalresistn2) / 24 / 1e3
@@ -640,12 +640,12 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
     tumVehRatio <- (tv / tvVeh)^coeffVeh
     naturalDeath <- kdn * exp(-resistn * t)
 
-    d/dt(tumor) <- kg * tumor * log(tmax / tv) * tumVehRatio -
+    d/dt(tumor) <- kgrow * tumor * log(tmax / tv) * tumVehRatio -
       (naturalDeath + tumEff + tumDelAb + tumDirAb) * tumor
     d/dt(tcellDelay) <- ke0Tc * (totTc * pepPot - tcellDelay * tumTc)
     d/dt(abDelay) <- kinDelAb
     d/dt(pepDelay) <- ke0Pep * (totPep - pepDelay)
-    d/dt(tumorVeh) <- kg * tumorVeh * log(tmax / tvVeh) - naturalDeath * tumorVeh
+    d/dt(tumorVeh) <- kgrow * tumorVeh * log(tmax / tvVeh) - naturalDeath * tumorVeh
 
     tumor(0) <- ts0
     tumorVeh(0) <- ts0

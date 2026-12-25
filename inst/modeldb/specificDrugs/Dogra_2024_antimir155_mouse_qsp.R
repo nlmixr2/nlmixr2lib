@@ -145,8 +145,8 @@ Dogra_2024_antimir155_mouse_qsp <- function() {
     "gamma0_tam_chen2021",
     "gamma0_tam_wang2018",
     "gtran_mir",
-    "kabs_ab",
-    "kabs_chemo",
+    "ka_ab",
+    "ka_chemo",
     "kcl_np",
     "koff_atezo",
     "koff_pembro",
@@ -364,7 +364,7 @@ Dogra_2024_antimir155_mouse_qsp <- function() {
     clpembro <- fixed(3.38) ; label("Pembrolizumab clearance (mL/week)") # Table S2 Cl_Ab2 = 3.38 mL/wk (M; ref 25)
     vpembro <- fixed(2.2) ; label("Pembrolizumab volume of distribution (mL)") # Table S2 V_Ab2 = 2.2 mL (M; ref 25)
     kdeg_ab <- 2.4298 ; label("Antibody degradation rate constant, atezolizumab and pembrolizumab (1/week)") # Table S2 delta_Ab = 2.4298 (M; Fit)
-    kabs_ab <- 16.6 ; label("Systemic absorption rate constant of antibodies from the peritoneal cavity (1/week)") # Table S2 k_abs = 16.6 (M; Fit)
+    ka_ab <- 16.6 ; label("Systemic absorption rate constant of antibodies from the peritoneal cavity (1/week)") # Table S2 k_abs = 16.6 (M; Fit)
 
     # --- Cisplatin (Table S2, 'Chemotherapy related parameters', H values)
     kkill_chemo <- 2.34 ; label("Maximal cisplatin-induced tumor death rate constant (1/week)") # Table S2 delta_chemo = 2.34 (M; Fit)
@@ -372,7 +372,7 @@ Dogra_2024_antimir155_mouse_qsp <- function() {
     d_chemo <- fixed(0.4933) ; label("Cisplatin diffusivity in tumor interstitium (cm^2/week)") # Table S2 D_chemo = 0.4933 cm2/wk (Calc.)
     clchemo <- fixed(10014.5) ; label("Cisplatin clearance (mL/week)") # Table S2 Cl_chemo = 10014.5 mL/wk (M; ref 27)
     vchemo <- fixed(5.75) ; label("Cisplatin volume of distribution (mL)") # Table S2 V_chemo = 5.75 mL (M; ref 27)
-    kabs_chemo <- 14.2 ; label("Systemic absorption rate constant of cisplatin from the peritoneal cavity (1/week)") # Table S2 k_abs,chemo = 14.2 (M; Fit)
+    ka_chemo <- 14.2 ; label("Systemic absorption rate constant of cisplatin from the peritoneal cavity (1/week)") # Table S2 k_abs,chemo = 14.2 (M; Fit)
     kdeg_chemo <- 0.59 ; label("Cisplatin degradation rate constant (1/week)") # Table S2 beta_chemo = 0.59 wk^-1 (Fit)
 
     # --- Initial conditions (Table S3)
@@ -457,8 +457,8 @@ Dogra_2024_antimir155_mouse_qsp <- function() {
     # --- Atezolizumab, anti-PD-L1 (Eqs. S17-S22), intraperitoneal. The
     # absorption sum of Eq. S17, k_abs * sum_i Dose / V * exp(-k_abs * (t -
     # t_i)), is first-order absorption from the depot atezo_ip. ---
-    d/dt(atezo_ip) <- -kabs_ab * atezo_ip
-    d/dt(atezo_plasma) <- kabs_ab * atezo_ip - (p_ab * sa_tumor + clatezo / vatezo + kdeg_ab) * atezo_plasma
+    d/dt(atezo_ip) <- -ka_ab * atezo_ip
+    d/dt(atezo_plasma) <- ka_ab * atezo_ip - (p_ab * sa_tumor + clatezo / vatezo + kdeg_ab) * atezo_plasma
     d/dt(atezo_int) <- p_ab * sa_tumor * c_atezo * vatezo / vint - kdiff_ab * atezo_int -
       kdeg_ab * atezo_int
     d/dt(atezo_tumor) <- vint / vcell * kdiff_ab * atezo_int - kdeg_ab * atezo_tumor -
@@ -469,8 +469,8 @@ Dogra_2024_antimir155_mouse_qsp <- function() {
     d/dt(atezopdl1_tam) <- kon_atezo * pdl1_tam * atezo_tam - koff_atezo * atezopdl1_tam
 
     # --- Pembrolizumab, anti-PD-1 (Eqs. S23-S26), intraperitoneal ---
-    d/dt(pembro_ip) <- -kabs_ab * pembro_ip
-    d/dt(pembro_plasma) <- kabs_ab * pembro_ip - (p_ab * sa_tumor + clpembro / vpembro + kdeg_ab) * pembro_plasma
+    d/dt(pembro_ip) <- -ka_ab * pembro_ip
+    d/dt(pembro_plasma) <- ka_ab * pembro_ip - (p_ab * sa_tumor + clpembro / vpembro + kdeg_ab) * pembro_plasma
     d/dt(pembro_int) <- p_ab * sa_tumor * c_pembro * vpembro / vint - kdiff_ab * pembro_int -
       kdeg_ab * pembro_int
     d/dt(pembro_tcell) <- vint / vcell * kdiff_ab * pembro_int - kdeg_ab * pembro_tcell -
@@ -479,8 +479,8 @@ Dogra_2024_antimir155_mouse_qsp <- function() {
 
     # --- Cisplatin (Eqs. S27-S29), intraperitoneal; amount state, i.e. the
     # vchemo-scaled form of Eq. S27 ---
-    d/dt(cis_ip) <- -kabs_chemo * cis_ip
-    d/dt(cis_plasma) <- kabs_chemo * cis_ip - d_chemo * (c_cis - cis_int) / dx_cap * sa_tumor * vtumor -
+    d/dt(cis_ip) <- -ka_chemo * cis_ip
+    d/dt(cis_plasma) <- ka_chemo * cis_ip - d_chemo * (c_cis - cis_int) / dx_cap * sa_tumor * vtumor -
       clchemo * c_cis - kdeg_chemo * cis_plasma
     d/dt(cis_int) <- d_chemo * (c_cis - cis_int) / dx_cap * sa_tumor * vtumor / vint -
       kdiff_chemo * cis_int - kdeg_chemo * cis_int

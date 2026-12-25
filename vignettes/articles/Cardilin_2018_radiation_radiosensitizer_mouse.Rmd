@@ -60,7 +60,7 @@ entry. The table collects them for review.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lkg` (growth rate kg) | 0.50 1/day | Table 1 |
+| `lkgrow` (growth rate kg) | 0.50 1/day | Table 1 |
 | `lkk` (kill rate kk) | 0.28 1/day | Table 1 |
 | `lcap` (capacity K) | 2200 mm^3 | Table 1 |
 | `lv0` (initial volume V0) | 40.0 mm^3 | Table 1 |

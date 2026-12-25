@@ -90,9 +90,9 @@ here for review.
 | `e_renalimp_*_cl_preschool` | 0.96246 / 0.80554 / 0.49650 | Table 4 preschool, 31.358 / (32.581, 38.928, 63.158) |
 | `e_renalimp_*_cl_schoolage` | 0.95723 / 0.79639 / 0.46826 | Table 4 school-age, 42.818 / (44.731, 53.765, 91.441) |
 | `e_renalimp_*_cl_adolescent` | 0.94831 / 0.74580 / 0.42434 | Table 4 adolescent, 86.804 / (91.535, 116.39, 204.56) |
-| `fup_adult` | 0.80000 | Table 1 `Fup` 80%; Supplementary Table S3 healthy adult rows |
-| `fup_adult_mild` / `_mod` / `_sev` | 0.80588 / 0.82723 / 0.83352 | Supplementary Table S3, Gibson rows |
-| `fup_ped` | 0.81217 | Supplementary Table S3, Claesson 1992 row (Bradley 2023 row gives 0.81182) |
+| `fu_adult` | 0.80000 | Table 1 `Fup` 80%; Supplementary Table S3 healthy adult rows |
+| `fu_adult_mild` / `_mod` / `_sev` | 0.80588 / 0.82723 / 0.83352 | Supplementary Table S3, Gibson rows |
+| `fu_ped` | 0.81217 | Supplementary Table S3, Claesson 1992 row (Bradley 2023 row gives 0.81182) |
 | `addSd`, `propSd` | `fixed(0)` | Not reported anywhere in the paper or its supplement |
 | WHO age bands 3 / 6 / 12 / 18 years | n/a | Methods, "Prediction of imipenem exposures in pediatric patients with RI" |
 | FDA renal classification | n/a | Methods, "Model for adult patients with RI" |

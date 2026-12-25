@@ -74,7 +74,7 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
 
   ini({
     # --- Tumor model (Table 1 of the reference) ---
-    lkg    <- log(0.50)   ; label("Tumor natural growth rate kg (1/day)")              # Table 1
+    lkgrow    <- log(0.50)   ; label("Tumor natural growth rate kg (1/day)")              # Table 1
     lkk    <- log(0.28)   ; label("Tumor natural kill rate kk (1/day)")                # Table 1
     lcap   <- log(2200)   ; label("Tumor capacity K (mm^3)")                           # Table 1
     lv0    <- log(40.0)   ; label("Initial volume of the proliferating compartment V0 (mm^3)")  # Table 1
@@ -124,7 +124,7 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
 
   model({
     # 1. Individual parameters
-    kg     <- exp(lkg)
+    kgrow     <- exp(lkgrow)
     kk     <- exp(lkk)
     cap    <- exp(lcap + etalcap)
     v0     <- exp(lv0 + etalv0)
@@ -157,21 +157,21 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
     d/dt(central)  <- -ke * central           # RS1 PK (mg/kg)
     d/dt(rad_depot) <- -krad * rad_depot        # radiation timing trigger (unit area / fraction)
 
-    d/dt(cycling_cells)  <- kg * cycling_cells * logi - (1 + aDeath * Cc) * kk * cycling_cells - killHaz * cycling_cells
+    d/dt(cycling_cells)  <- kgrow * cycling_cells * logi - (1 + aDeath * Cc) * kk * cycling_cells - killHaz * cycling_cells
     d/dt(damaged_cells1) <- (1 + aDeath * Cc) * kk * cycling_cells - kk * damaged_cells1
     d/dt(damaged_cells2) <- kk * damaged_cells1 - kk * damaged_cells2
     d/dt(damaged_cells3) <- kk * damaged_cells2 - kk * damaged_cells3
-    d/dt(irrad1)  <- killHaz * cycling_cells - kk * irrad1 - kg * irrad1 * logi
-    d/dt(irrad2)  <- 2 * kg * irrad1 * logi - kk * irrad2   # factor 2: one more division before death
+    d/dt(irrad1)  <- killHaz * cycling_cells - kk * irrad1 - kgrow * irrad1 * logi
+    d/dt(irrad2)  <- 2 * kgrow * irrad1 * logi - kk * irrad2   # factor 2: one more division before death
 
     # 5. Initial conditions (Eq. 7; Mathematica supplement). The damage chain
     # starts at the pseudo-steady-state ratios (kk/kg)^n relative to the
     # proliferating compartment so that an untreated tumor grows exponentially at
     # rate kg - kk.
     cycling_cells(0)  <- v0
-    damaged_cells1(0) <- v0 * (kk / kg)
-    damaged_cells2(0) <- v0 * (kk / kg)^2
-    damaged_cells3(0) <- v0 * (kk / kg)^3
+    damaged_cells1(0) <- v0 * (kk / kgrow)
+    damaged_cells2(0) <- v0 * (kk / kgrow)^2
+    damaged_cells3(0) <- v0 * (kk / kgrow)^3
 
     # 6. Observation: total tumor volume (sum of all six compartments)
     tumor_vol <- Vtot

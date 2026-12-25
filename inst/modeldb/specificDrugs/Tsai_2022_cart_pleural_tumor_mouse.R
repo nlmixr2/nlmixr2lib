@@ -135,7 +135,7 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
     label("CAR T transmigration rate constant from lung interstitium into the pleural space; J_PS (1/h)") # Table 1 J_PS = 0.119 1/h (RSE 25.6)
     lr_pleural <- log(2.88)
     label("Retention factor of CAR T cells in the pleural space; R_PS (unitless)") # Table 1 R_PS = 2.88 (RSE 2.60)
-    lkg <- log(0.00385)
+    lkgrow <- log(0.00385)
     label("Exponential tumor growth rate constant; k_g (1/h)") # Table 1 k_g = 0.00385 1/h (RSE 8.19); doubling time 7.5 days
     lkpro <- log(0.115)
     label("Maximum CAR T proliferation rate constant; k_pro (1/h)") # Table 1 k_pro = 0.115 1/h (RSE 14.9)
@@ -181,7 +181,7 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
 
     j_pleural <- exp(lj_pleural)
     r_pleural <- exp(lr_pleural)
-    kg <- exp(lkg)
+    kgrow <- exp(lkgrow)
     kpro <- exp(lkpro)
     ki <- exp(lki)
     kkill <- exp(lkkill)
@@ -219,7 +219,7 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
       c_other_int * q_lymph_other - c_lnode * l_lymph
     d/dt(pleural_space) <- j_pleural * is_lung - q_lymph_pleural_space / r_pleural * c_pleural - binding +
       koff * complex + kkill * complex + proliferation
-    d/dt(tumor) <- kg * (tumor - complex) - kkill * complex
+    d/dt(tumor) <- kgrow * (tumor - complex) - kkill * complex
     d/dt(complex) <- binding - koff * complex - kkill * complex
 
     # Outputs. Concentrations are cells/mL (equal to cells/g at unit density).

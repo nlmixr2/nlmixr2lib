@@ -56,7 +56,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `fk12_rr` (growth-rate factor, Nis-R/Ami-R) | 0.413 | Table 1 |
 | Log10 MFs (`log10mf_*`) for the five less-susceptible populations | -4.25 / -3.25 / -2.57 / -4.37 / -7.42 | Table 1 |
 | `lk2s`, `lk2i`, `lk2r` (nisin second-order killing) | 5.67 / 0.0664 / 0.00691 L/(mg*h) | Table 1 |
-| `lkmax_s`, `lkmax_r` (amikacin Hill Emax by Ami susceptibility) | 10.1 / 0.771 /h | Table 1 |
+| `lkkill_s`, `lkkill_r` (amikacin Hill Emax by Ami susceptibility) | 10.1 / 0.771 /h | Table 1 |
 | `lkc50` (amikacin KC50) | 14.7 mg/L | Table 1 |
 | `lhill` (amikacin Hill coefficient) | 2.45 | Table 1 |
 | `addSd` (additive residual SD on log10 CFU) | 0.395 | Table 1 (SD_CFU) |

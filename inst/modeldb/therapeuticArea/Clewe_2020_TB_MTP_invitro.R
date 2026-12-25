@@ -85,7 +85,7 @@ Clewe_2020_TB_MTP_invitro <- function() {
     # All structural values are carried from Clewe 2016 and held constant in
     # Clewe 2020 (Table 1, natural growth, footnote b). The values below are
     # the S1 NMcode $THETA entries with the code's scaling factors applied.
-    lkg <- fixed(log(0.206361))
+    lkgrow <- fixed(log(0.206361))
     label("Growth rate of the fast-multiplying state kG (1/day)") # S1 NMcode THETA(1) = 0.206361; Table 1 kG = 0.206
 
     lkfslin <- fixed(log(0.1657 / 100))
@@ -125,7 +125,7 @@ Clewe_2020_TB_MTP_invitro <- function() {
   })
 
   model({
-    kg <- exp(lkg)
+    kgrow <- exp(lkgrow)
     kfslin <- exp(lkfslin)
     kfn <- exp(lkfn)
     ksf <- exp(lksf)
@@ -142,7 +142,7 @@ Clewe_2020_TB_MTP_invitro <- function() {
     # Gompertz growth of the F state, floored at zero once the total
     # population reaches Bmax (S1 NMcode: IF(GROWTHFUNC.LT.0) GROWTHFUNC=0).
     total <- fbugs + sbugs + nbugs
-    growthfunc <- max(kg * log(bmax / total), 0)
+    growthfunc <- max(kgrow * log(bmax / total), 0)
 
     # Linearly time-dependent F->S transfer (Eq. 1, kFS = kFSLin * t).
     kfs <- kfslin * t

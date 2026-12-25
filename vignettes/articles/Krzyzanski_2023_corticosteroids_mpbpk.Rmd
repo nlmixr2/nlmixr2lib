@@ -67,8 +67,8 @@ The same information is available programmatically via
 | `vtissue = BW / rho - VB - Vf - Vp - Va` | 65.65 L | Eq. 13; Table S2 (65.66) |
 | `vp`, `vp2` (Tissue 1 and 2 volumes) | 15.36, 50.29 L | Eq. 14; Table S2 |
 | `vfetus_tissue = Vf - VBf * Vf / (Vf + Vp)` | 2.96 L | Eq. 15; Table S2 |
-| `lqco` | log(397.9 L/h) | Table S2 |
-| `lqco_fetal` | log(82.62 L/h) | Table S2 |
+| `lqc` | log(397.9 L/h) | Table S2 |
+| `lqc_fetal` | log(82.62 L/h) | Table S2 |
 | `lq_placenta` | log(39.0 L/h) | Table S2 |
 | `lq_umbilical` | log(26.58 L/h) | Table S2 |
 | `lv_blood` | log(5.738 L) | Table S2 |

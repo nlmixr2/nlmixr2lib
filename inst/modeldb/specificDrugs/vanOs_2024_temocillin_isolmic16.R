@@ -115,9 +115,9 @@ vanOs_2024_temocillin_isolmic16 <- function() {
     fu  <- fixed(0.41);      label("Unbound fraction of temocillin in plasma (fraction)") # Table 2: fu 0.41, the mean unbound fraction observed in the PK study; footnote b gives 0.25 and 0.57 as mean -/+ 1 SD
 
     # ---- Bacterial growth ---------------------------------------------------
-    kg_s   <- 1.39; label("Growth rate constant of the susceptible subpopulation (1/h)")      # Table 3 (ISOL MIC16): k_g,S 1.39, %RSE 7.0
-    kg_ls  <- 0.795; label("Growth rate constant of the less susceptible subpopulation (1/h)") # Table 3 (ISOL MIC16): k_g,LS 0.795, %RSE 11.3
-    kg_res <- 0.589; label("Growth rate constant of the resistant subpopulation (1/h)")       # Table 3 (ISOL MIC16): k_g,RES 0.589, %RSE 4.2
+    kgrow_s   <- 1.39; label("Growth rate constant of the susceptible subpopulation (1/h)")      # Table 3 (ISOL MIC16): k_g,S 1.39, %RSE 7.0
+    kgrow_ls  <- 0.795; label("Growth rate constant of the less susceptible subpopulation (1/h)") # Table 3 (ISOL MIC16): k_g,LS 0.795, %RSE 11.3
+    kgrow_res <- 0.589; label("Growth rate constant of the resistant subpopulation (1/h)")       # Table 3 (ISOL MIC16): k_g,RES 0.589, %RSE 4.2
 
     log10_cfumax <- 9.94; label("Maximum bacterial density (log10 CFU/mL)") # Table 3 (ISOL MIC16): Bmax,HFIM 9.94, %RSE 1.0; the static time-kill value Bmax,STK was 8.86 (%RSE 0.9)
 
@@ -207,9 +207,9 @@ vanOs_2024_temocillin_isolmic16 <- function() {
     cfu <- bact_susceptible + bact_less_susceptible
     cap <- 1 - cfu / bmax
 
-    d/dt(bact_susceptible)      <- kg_s   * cap * bact_susceptible      - kdrug_s   * bact_susceptible
-    d/dt(bact_less_susceptible) <- kg_ls  * cap * bact_less_susceptible - kdrug_ls  * bact_less_susceptible
-    d/dt(bact_resistant)        <- kg_res * cap * bact_resistant        - kdrug_res * bact_resistant
+    d/dt(bact_susceptible)      <- kgrow_s   * cap * bact_susceptible      - kdrug_s   * bact_susceptible
+    d/dt(bact_less_susceptible) <- kgrow_ls  * cap * bact_less_susceptible - kdrug_ls  * bact_less_susceptible
+    d/dt(bact_resistant)        <- kgrow_res * cap * bact_resistant        - kdrug_res * bact_resistant
 
     bact_susceptible(0)      <- 10^(log10cfu0_s   + cfu0scale)
     bact_less_susceptible(0) <- 10^(log10cfu0_ls  + cfu0scale)

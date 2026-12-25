@@ -97,7 +97,7 @@ the dose size.
 
 ```{r table2-sim}
 base_pk <- pleural_ui |>
-  rxode2::ini(kon = 0, lkg = log(1e-12)) # non-binding cells, no tumor growth
+  rxode2::ini(kon = 0, lkgrow = log(1e-12)) # non-binding cells, no tumor growth
 
 grid <- seq(0, 72, by = 0.05)
 base_sim <- dplyr::bind_rows(lapply(c("a_venous", "pleural_space"), function(cmt) {

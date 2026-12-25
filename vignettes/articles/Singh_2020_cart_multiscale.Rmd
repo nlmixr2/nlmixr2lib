@@ -238,7 +238,7 @@ all overlap because expansion is off). The authors found spleen, liver and lung
 carry the most CAR-T cells. We confirm the ordering at 24 h.
 
 ```{r fig4}
-mod_pk <- mod |> rxode2::ini(kon = 0, lkg = log(1e-12))
+mod_pk <- mod |> rxode2::ini(kon = 0, lkgrow = log(1e-12))
 ui_pk <- rxode2::rxode2(mod_pk)
 D <- 2e7
 ev4 <- rxode2::et(amt = D, cmt = "blood", time = 0) |>

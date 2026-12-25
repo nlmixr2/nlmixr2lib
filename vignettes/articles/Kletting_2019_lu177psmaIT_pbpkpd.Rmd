@@ -95,7 +95,7 @@ Table 1 of the paper.
 | IIV (`etal...`) | omega^2 = log(1 + (SD/mean)^2) | Supplemental Table C1 (SDs); Table 2 (alpha) |
 | `abratio_tumor`, `krepair_tumor` | 1.49 Gy, ln(2)/60/1.9 /min | Tumor Effect Model text; Supplemental Table A2 |
 | `abratio_kidney`, `krepair_kidney` | 2.5 Gy, ln(2)/60/2.8 /min | Supplemental Table A2 |
-| `kg_tumor1`, `kg_tumor2`, `kg_tumorrest` | 5.12e-6 /min (bone); 3.85e-6 /min (soft tissue) | Supplemental Table A1 (Tumor Effect Model text rounds to 5.1e-6 and 3.8e-6) |
+| `kgrow_tumor1`, `kgrow_tumor2`, `kgrow_tumorrest` | 5.12e-6 /min (bone); 3.85e-6 /min (soft tissue) | Supplemental Table A1 (Tumor Effect Model text rounds to 5.1e-6 and 3.8e-6) |
 | `rdens_salgland`, `krel_salgland`, `fperf_salgland`, `kps_salgland` | 42 nmol/L, 3.7e-4 /min, 0.16 and 0.4 mL/min/g | Supplemental Table A1 |
 | `rfrac_tumorrest`, `rfrac_prostate`, `rfrac_liver`, `rfrac_spleen`, `rfrac_gi` | 1, 0.1, 0.05, 0.2, 0.06 | Supplemental Table A1 (prostate factor: see Assumptions) |
 | `q_prostate_density`, `ps_tumor_density`, `ps_muscle_density`, `ps_liver_density`, `ps_prostate_density` | 0.18, 0.6, 0.02, 2, 0.1 mL/min/g | Supplemental Table A1 |
@@ -180,7 +180,7 @@ cohort <- patients |>
     ORGVOL_KIDNEY = kidney,
     ORGVOL_SALGLAND = submand + parotid, # lacrimal glands not published
     ORGVOL_TUMORREST = xv * voi_rest,
-    kg_tumor1 = kg_rate[site1], kg_tumor2 = kg_rate[site2],
+    kgrow_tumor1 = kg_rate[site1], kgrow_tumor2 = kg_rate[site2],
     t_ther = dt_pet_ther * 1440, t_pet2 = (dt_pet_ther + dt_ther_pet2) * 1440,
     lab = act_mbq / asp_lu177, unl = amt_nmol - act_mbq / asp_lu177
   ) |>
@@ -189,7 +189,7 @@ cohort <- patients |>
 
 COVS <- c("WT", "HCT", "BSA", "AGE", "ORGVOL_KIDNEY", "ORGVOL_SALGLAND",
           "ORGVOL_LIVER", "ORGVOL_SPLEEN", "ORGVOL_TUMOR1", "ORGVOL_TUMOR2",
-          "ORGVOL_TUMORREST", "kg_tumor1", "kg_tumor2")
+          "ORGVOL_TUMORREST", "kgrow_tumor1", "kgrow_tumor2")
 
 knitr::kable(
   cohort |>
@@ -644,7 +644,7 @@ stopifnot(
   reported. The model carries no residual-error terms.
 - **Growth-rate precision.** The model uses the Supplemental Table A1 growth
   rates (5.12e-6 and 3.85e-6 /min); the main text rounds them to 5.1e-6 and
-  3.8e-6 /min. A soft-tissue lesion takes `kg_tumor1` or `kg_tumor2` =
+  3.8e-6 /min. A soft-tissue lesion takes `kgrow_tumor1` or `kgrow_tumor2` =
   3.85e-6, supplied as a data column as in this article.
 - **Errata.** No erratum or correction was found for the paper (Europe PMC and
   the journal page, checked 2026-12-10).

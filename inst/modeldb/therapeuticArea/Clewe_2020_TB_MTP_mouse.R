@@ -80,7 +80,7 @@ Clewe_2020_TB_MTP_mouse <- function() {
   )
 
   ini({
-    lkg <- log(2.61529)
+    lkgrow <- log(2.61529)
     label("Exponential growth rate of the fast-multiplying state kG (1/day)") # S3 NMcode THETA(1) = 2.61529; Table 2 kG (CFU + MPN) = 2.62, RSE 8
 
     lkfslin <- log(0.316054)
@@ -116,7 +116,7 @@ Clewe_2020_TB_MTP_mouse <- function() {
   })
 
   model({
-    kg <- exp(lkg)
+    kgrow <- exp(lkgrow)
     kfslin <- exp(lkfslin)
     kfn <- exp(lkfn)
     ksf <- exp(lksf)
@@ -134,7 +134,7 @@ Clewe_2020_TB_MTP_mouse <- function() {
 
     # Eqs. 9-11 as coded in S3 NMcode: exponential growth of F
     # (GROWTHFUNC = KG); no N->F transfer.
-    d/dt(fbugs) <- fbugs * kg + ksf * sbugs - kfs * fbugs - kfn * fbugs
+    d/dt(fbugs) <- fbugs * kgrow + ksf * sbugs - kfs * fbugs - kfn * fbugs
     d/dt(sbugs) <- kfs * fbugs + kns * nbugs - ksn * sbugs - ksf * sbugs
     d/dt(nbugs) <- ksn * sbugs + kfn * fbugs - kns * nbugs
 

@@ -54,7 +54,7 @@ Venisse_2008_caspofungin <- function() {
     # Venisse 2008 Methods (PK-PD analysis paragraph): V = 0.4 liters fixed.
 
     # ----- Candida population dynamics (shared across all 6 experiments) -----
-    lkg <- log(0.864)
+    lkgrow <- log(0.864)
     label("Candida natural growth rate constant Kg (1/h)")
     # Venisse 2008 Table 2: Kg = 0.864 1/h, SE = 0.0321.
     lkd <- log(0.0414)
@@ -102,7 +102,7 @@ Venisse_2008_caspofungin <- function() {
     # ----- Back-transform structural parameters -----
     cl   <- exp(lcl)
     vc   <- exp(lvc)
-    kg   <- exp(lkg)
+    kgrow   <- exp(lkgrow)
     kd   <- exp(lkd)
     nmax <- exp(lnmax + etalnmax)
     ke   <- exp(lke)
@@ -126,7 +126,7 @@ Venisse_2008_caspofungin <- function() {
     # natural death rate").
     d/dt(central) <- -kel * central
     d/dt(candida) <-
-      kg * (1 - candida / nmax) * candida -
+      kgrow * (1 - candida / nmax) * candida -
       e_casp * candida -
       kd * candida -
       ke * candida

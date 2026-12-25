@@ -71,7 +71,7 @@ The same information is available programmatically via
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lkg` (growth rate kg) | 0.40 1/day | Table 1 |
+| `lkgrow` (growth rate kg) | 0.40 1/day | Table 1 |
 | `lkk` (kill rate kk) | 0.26 1/day | Table 1 |
 | `lv0` (V1(0) = V0) | 27.0 mm^3 | Table 1 |
 | `lgamma_rad` (gamma) | 4.0 kGy^-1 = 0.0040 1/Gy | Table 1 |
@@ -120,7 +120,7 @@ solve_typ <- function(events, ...) {
 }
 
 # Typical values used by the closed-form checks below
-kg <- 0.40
+kgrow <- 0.40
 kk <- 0.26
 gam <- 0.0040
 alpha <- 0.054
@@ -227,7 +227,7 @@ nca_wide <- as.data.frame(nca_res) |>
   pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
 stopifnot(
   all(abs(nca_wide$half.life - 3) < 0.05),
-  all(abs(nca_wide$cmax / c(`100 mg/kg` = 8.39, `25 mg/kg` = 2.09)[nca_wide$treatment] - 1) < 0.02)
+  all(abs(nca_wide$cmax / c(`100 mg/kgrow` = 8.39, `25 mg/kgrow` = 2.09)[nca_wide$treatment] - 1) < 0.02)
 )
 ```
 
@@ -260,7 +260,7 @@ end_knet <- typ |>
   select(arm, knet)
 c_peak <- c(A = 0, B = 0, C = 25 / vf, D = 100 / vf)
 irr <- c(A = 0, B = 1, C = 1, D = 1)
-closed <- kg * exp(-gam * 60 * irr * (1 + bRadTot * c_peak)) - kk
+closed <- kgrow * exp(-gam * 60 * irr * (1 + bRadTot * c_peak)) - kk
 fig5 <- tibble::tibble(
   arm = names(closed),
   simulated = end_knet$knet[match(names(closed), end_knet$arm)],
@@ -299,7 +299,7 @@ Setting `knet = 0` gives the TSE curve `D = log(kg / kk) / (gamma (1 + b C))`
 were digitized from the curve in Fig. 6 (left).
 
 ```{r figure-6}
-tse <- function(C) log(kg / kk) / (gam * (1 + bRadTot * C))
+tse <- function(C) log(kgrow / kk) / (gam * (1 + bRadTot * C))
 fig6 <- tibble::tibble(
   C = c(1, 2, 3, 4, 6, 8, 10, 12, 14.5),
   D_fig6 = c(74.6, 57.2, 46.7, 39.3, 30.0, 24.1, 20.0, 17.3, 14.7)
@@ -465,7 +465,7 @@ in all mice at 100 mg/kg).
 
 ```{r eradication}
 ir_tot <- c(B = 60, C = 60 * (1 + bRadTot * 25 / vf), D = 60 * (1 + bRadTot * 100 / vf))
-p_erad <- 1 - pnorm(log(log(kg / kk) / ir_tot / gam) / 0.46)
+p_erad <- 1 - pnorm(log(log(kgrow / kk) / ir_tot / gam) / 0.46)
 sim_erad <- vpc |>
   filter(time == 60, arm != "A") |>
   group_by(arm) |>

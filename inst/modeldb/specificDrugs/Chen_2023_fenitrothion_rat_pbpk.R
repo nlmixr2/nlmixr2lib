@@ -157,7 +157,7 @@ Chen_2023_fenitrothion_rat_pbpk <- function() {
     "urine_mnp"
   )
   paper_specific_parameters <- c(
-    "fup_fno",
+    "fu_fno",
     "fupliver_fno",
     "fupliver_fnt",
     "mpb"
@@ -312,7 +312,7 @@ Chen_2023_fenitrothion_rat_pbpk <- function() {
     # Unbound fractions (QIVIVE tool, Punt 2021; liver adjusted per Poulin
     # and Haddad 2021). Same values for rat and human in the deposited code.
     # =====================================================================
-    fup_fno <- fixed(0.158)
+    fu_fno <- fixed(0.158)
     label("Fraction unbound of FNO in plasma (fraction)") # code FupFNO = 0.158 (Punt 2021)
     fupliver_fnt <- fixed(0.643)
     label("Adjusted unbound fraction of FNT for hepatic metabolism (fraction)") # code FupliverFNT = 0.643 (Poulin and Haddad 2021)
@@ -417,8 +417,8 @@ Chen_2023_fenitrothion_rat_pbpk <- function() {
       (km_fnt_mnp + cv_liver_fnt * (fupliver_fnt / bpr)) # AMFT1'
     rate_fno_mnp_liver <- vmax3 * cv_liver_fno * (fupliver_fno / bpr) /
       (km_fno_mnp_liver + cv_liver_fno * (fupliver_fno / bpr)) # AMFT2'
-    rate_fno_mnp_blood <- vmax4 * cb_fno * (fup_fno / bpr) /
-      (km_fno_mnp_plasma + cb_fno * (fup_fno / bpr)) # AMFT3'
+    rate_fno_mnp_blood <- vmax4 * cb_fno * (fu_fno / bpr) /
+      (km_fno_mnp_plasma + cb_fno * (fu_fno / bpr)) # AMFT3'
 
     # Renal elimination rates (umol/h): GFR times venous kidney concentration.
     rate_urine_fnt <- gf * cv_kidney_fnt

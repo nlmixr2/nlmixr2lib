@@ -203,22 +203,39 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
   )
 
   paper_specific_parameters <- c(
+
     "abratio_kidney",
+
     "abratio_tumor",
-    "kg_tumor1",
-    "kg_tumor2",
-    "kg_tumorrest",
+
+    "kgrow_tumor1",
+
+    "kgrow_tumor2",
+
+    "kgrow_tumorrest",
+
     "kps_salgland",
+
     "krepair_kidney",
+
     "krepair_tumor",
+
     "lrdens_tumor1",
+
     "lrdens_tumor2",
+
     "rfrac_gi",
+
     "rfrac_liver",
+
     "rfrac_prostate",
+
     "rfrac_spleen",
+
     "rfrac_tumorrest",
+
     "xk"
+
   )
 
   compartmentData <- list(
@@ -485,9 +502,9 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
     krepair_tumor  <- fixed(log(2) / 60 / 1.9) ; label("Tumour sublethal-damage repair rate mu_TU (1/min)") # Supplemental Table A2, mu_TU = ln(2)/60/1.9 /min (text: 0.0061 /min)
     abratio_kidney <- fixed(2.5)     ; label("Kidney alpha/beta ratio (Gy)")                       # Supplemental Table A2, alpha/beta_K = 2.5 Gy
     krepair_kidney <- fixed(log(2) / 60 / 2.8) ; label("Kidney sublethal-damage repair rate mu_K (1/min)") # Supplemental Table A2, mu_K = ln(2)/60/2.8 /min
-    kg_tumor1    <- fixed(5.12e-6) ; label("Net growth rate, tumour lesion 1; bone value (1/min)")   # Supplemental Table A1, lambda_g bone 5.12e-6 /min (text 5.1e-6); soft tissue 3.85e-6
-    kg_tumor2    <- fixed(5.12e-6) ; label("Net growth rate, tumour lesion 2; bone value (1/min)")   # Supplemental Table A1, lambda_g bone 5.12e-6 /min (text 5.1e-6); soft tissue 3.85e-6
-    kg_tumorrest <- fixed(5.12e-6) ; label("Net growth rate, tumour remainder (1/min)")              # Supplemental Table A1, V_TU,Rest,total: 'lambda_g for bone was used'
+    kgrow_tumor1    <- fixed(5.12e-6) ; label("Net growth rate, tumour lesion 1; bone value (1/min)")   # Supplemental Table A1, lambda_g bone 5.12e-6 /min (text 5.1e-6); soft tissue 3.85e-6
+    kgrow_tumor2    <- fixed(5.12e-6) ; label("Net growth rate, tumour lesion 2; bone value (1/min)")   # Supplemental Table A1, lambda_g bone 5.12e-6 /min (text 5.1e-6); soft tissue 3.85e-6
+    kgrow_tumorrest <- fixed(5.12e-6) ; label("Net growth rate, tumour remainder (1/min)")              # Supplemental Table A1, V_TU,Rest,total: 'lambda_g for bone was used'
 
     # ---- Fixed physiology (Supplemental Table A1) ----
     rdens_salgland <- fixed(42)    ; label("PSMA binding-site density, salivary and lacrimal glands (nmol/L)") # Supplemental Table A1, [R_SAL,0] = 42; [R_LAC,0] = [R_SUB,0] = [R_SAL,0]
@@ -553,9 +570,9 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
     bed_tumor2    <- absdose_tumor2 + 2 * lqint_tumor2 / abratio_tumor
     bed_tumorrest <- absdose_tumorrest + 2 * lqint_tumorrest / abratio_tumor
     bed_kidney    <- absdose_kidney + 2 * lqint_kidney / abratio_kidney      # Supplement A Eq. 18
-    vtot_tumor1    <- ORGVOL_TUMOR1 / 1000 * exp(kg_tumor1 * t - alpha_tumor * bed_tumor1)
-    vtot_tumor2    <- ORGVOL_TUMOR2 / 1000 * exp(kg_tumor2 * t - alpha_tumor * bed_tumor2)
-    vtot_tumorrest <- ORGVOL_TUMORREST / 1000 * exp(kg_tumorrest * t - alpha_tumor * bed_tumorrest)
+    vtot_tumor1    <- ORGVOL_TUMOR1 / 1000 * exp(kgrow_tumor1 * t - alpha_tumor * bed_tumor1)
+    vtot_tumor2    <- ORGVOL_TUMOR2 / 1000 * exp(kgrow_tumor2 * t - alpha_tumor * bed_tumor2)
+    vtot_tumorrest <- ORGVOL_TUMORREST / 1000 * exp(kgrow_tumorrest * t - alpha_tumor * bed_tumorrest)
     Vtumor1    <- 1000 * vtot_tumor1     # mL
     Vtumor2    <- 1000 * vtot_tumor2     # mL
     Vtumorrest <- 1000 * vtot_tumorrest  # mL
@@ -1101,9 +1118,9 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
     tther_start <- tfirst(pven_lab)
     tther <- tther_start
     if (is.na(tther_start)) tther <- t
-    mass_tumor1    <- ORGVOL_TUMOR1 * exp(kg_tumor1 * tther)
-    mass_tumor2    <- ORGVOL_TUMOR2 * exp(kg_tumor2 * tther)
-    mass_tumorrest <- ORGVOL_TUMORREST * exp(kg_tumorrest * tther)
+    mass_tumor1    <- ORGVOL_TUMOR1 * exp(kgrow_tumor1 * tther)
+    mass_tumor2    <- ORGVOL_TUMOR2 * exp(kgrow_tumor2 * tther)
+    mass_tumorrest <- ORGVOL_TUMORREST * exp(kgrow_tumorrest * tther)
     s_tumor1    <- (82.81 / mass_tumor1 + 1.21 / mass_tumor1^(2 / 3) - 0.11 / mass_tumor1^(1 / 3)) / 1000 / 60
     s_tumor2    <- (82.81 / mass_tumor2 + 1.21 / mass_tumor2^(2 / 3) - 0.11 / mass_tumor2^(1 / 3)) / 1000 / 60
     s_tumorrest <- (82.81 / mass_tumorrest + 1.21 / mass_tumorrest^(2 / 3) - 0.11 / mass_tumorrest^(1 / 3)) / 1000 / 60

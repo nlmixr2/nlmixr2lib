@@ -101,9 +101,9 @@ Husband_2021_radiation_dipg_mouse <- function() {
 
   ini({
     # Tumour growth (logistic), fitted to the untreated mice (Table 1).
-    lkg <- log(0.388)
+    lkgrow <- log(0.388)
     label("Tumour growth rate constant kg, SJDIPGx37 reference (1/day)") # Table 1: kg = 0.388 per day (RSE 11.9%)
-    e_sjdipgx7_kg <- -0.639
+    e_sjdipgx7_kgrow <- -0.639
     label("Log-scale shift in kg for the SJDIPGx7 line (unitless)") # Table 1: beta line7 on kg = -0.639 (RSE 21.6%)
     ltsmax <- log(1.44e9)
     label("Maximum tumour BLI TVMAX (photons/s)") # Table 1: TVMAX = 1.44 x 10^9 p/s (RSE 28%)
@@ -133,7 +133,7 @@ Husband_2021_radiation_dipg_mouse <- function() {
     label("Log-scale shift in Te for radiated mice (unitless)") # Table 1: beta treat on Te = 0.663 (RSE 8.3%)
 
     # IIV: Table 1 reports the SD of the log-normal random effect; variance = SD^2.
-    etalkg ~ 0.099225 # Table 1: IIV kg SD 0.315 (RSE 14.2%) -> 0.315^2
+    etalkgrow ~ 0.099225 # Table 1: IIV kg SD 0.315 (RSE 14.2%) -> 0.315^2
     etaltsmax ~ 1.1236 # Table 1: IIV TVMAX SD 1.06 (RSE 19.7%) -> 1.06^2
     etalkkill ~ 0.057121 # Table 1: IIV k1 SD 0.239 (RSE 16.7%) -> 0.239^2
     etaltau ~ 0.082944 # Table 1: IIV tau SD 0.288 (RSE 16.2%) -> 0.288^2
@@ -148,7 +148,7 @@ Husband_2021_radiation_dipg_mouse <- function() {
     # Individual parameters (Table 1 footnote covariate equations).
     high_bli <- 0
     if (TUM_BIOLUMINESCENCE > 4e6) high_bli <- 1
-    kg <- exp(lkg + e_sjdipgx7_kg * CELLLINE_SJDIPGX7 + etalkg)
+    kgrow <- exp(lkgrow + e_sjdipgx7_kgrow * CELLLINE_SJDIPGX7 + etalkgrow)
     tsmax <- exp(ltsmax + etaltsmax)
     kkill <- exp(lkkill + etalkkill) * (TUM_BIOLUMINESCENCE / 843900)^e_tum_bioluminescence_kkill
     tau <- exp(ltau + e_tum_bioluminescence_high_tau * high_bli + etaltau)
@@ -174,7 +174,7 @@ Husband_2021_radiation_dipg_mouse <- function() {
     # minus first-order radiation kill (Mlxtran A6).
     inh <- rad_dose_cum^hill / (ic50^hill + rad_dose_cum^hill)
     tumor_size(0) <- TUM_BIOLUMINESCENCE
-    d/dt(tumor_size) <- kg * tumor_size * (1 - tumor_size / tsmax) * (1 - inh) -
+    d/dt(tumor_size) <- kgrow * tumor_size * (1 - tumor_size / tsmax) * (1 - inh) -
       effect3 * tumor_size
 
     # Survival: Weibull hazard multiplied by the current BLI; the Mlxtran

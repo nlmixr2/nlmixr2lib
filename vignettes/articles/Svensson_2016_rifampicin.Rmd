@@ -64,7 +64,7 @@ The same information is available programmatically via
 | `lfdepot` F | 1.00 | Svensson 2016 Table 2 |
 | `e_fat_cl` (Ffat)CL/F | 0.311 | Svensson 2016 Table 2; Smythe 2012 Table 3 |
 | `e_fat_vc` (Ffat)V/F | 0.188 | Svensson 2016 Table 2; Smythe 2012 Table 3 |
-| `lkg` kG (fast-growth) | 0.206 /day | Svensson 2016 Table 2; Clewe 2016 |
+| `lkgrow` kG (fast-growth) | 0.206 /day | Svensson 2016 Table 2; Clewe 2016 |
 | `lkfn` kFN | 8.97e-7 /day | Svensson 2016 Table 2; Clewe 2016 |
 | `lksn` kSN | 0.186 /day | Svensson 2016 Table 2; Clewe 2016 |
 | `lksf` kSF | 0.0145 /day | Svensson 2016 Table 2; Clewe 2016 |

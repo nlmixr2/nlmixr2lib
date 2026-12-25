@@ -69,8 +69,8 @@ The per-parameter origin is recorded next to each `ini()` entry in
 | Hill inhibition of `kg` by cumulative dose | -- | Results equation for `kg'`; Mlxtran `inh` |
 | Hazard `TV * p/Te * (t/Te)^(p-1)`, 0 before t = 0.1 day | -- | Results, "Survival model" second equation; Mlxtran `haz` |
 | Covariate equations | -- | Table 1 footnote |
-| `lkg` (kg) | 0.388 /day | Table 1 |
-| `e_sjdipgx7_kg` (beta line7 on kg) | -0.639 | Table 1 |
+| `lkgrow` (kg) | 0.388 /day | Table 1 |
+| `e_sjdipgx7_kgrow` (beta line7 on kg) | -0.639 | Table 1 |
 | `ltsmax` (TVMAX) | 1.44e9 p/s | Table 1 |
 | `lkkill` (k1) | 34.9 | Table 1 |
 | `e_tum_bioluminescence_kkill` (beta base, power on BLI/843900) | -0.259 | Table 1 and footnote |
@@ -199,12 +199,12 @@ ctrl <- dplyr::bind_rows(
 )
 sc <- solve_typ(ctrl)
 kg_line <- c(0.388 * exp(-0.639), 0.388)
-sc$kg <- kg_line[sc$id]
-sc$closed <- 1.44e9 / (1 + (1.44e9 / 2.7e5 - 1) * exp(-sc$kg * sc$time))
+sc$kgrow <- kg_line[sc$id]
+sc$closed <- 1.44e9 / (1 + (1.44e9 / 2.7e5 - 1) * exp(-sc$kgrow * sc$time))
 stopifnot(max(abs(sc$tumor_size / sc$closed - 1)) < 1e-4)
 knitr::kable(data.frame(
   line = c("SJDIPGx7", "SJDIPGx37"),
-  kg = kg_line,
+  kgrow = kg_line,
   doubling_time_day = log(2) / kg_line,
   paper_mean_doubling_day = c(3.6, 1.9)
 ), digits = 3)

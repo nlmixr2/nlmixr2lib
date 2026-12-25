@@ -103,15 +103,15 @@ mechanistic synergy"). The model encodes this as a discrete switch at
 | 1/k12,RI                 | `mgt_ri`          | 63.2     | min          | Table 1 |
 | log MUT,IPM              | `log10_mut_ipm`   | -5.59    | log10 fraction | Table 1 |
 | log MUT,TOB              | `log10_mut_tob`   | -3.22    | log10 fraction | Table 1 |
-| Kmax,IPM                 | `lkmax_ipm`       | 1.74     | 1/h          | Table 1 |
+| Kmax,IPM                 | `lkkill_ipm`       | 1.74     | 1/h          | Table 1 |
 | HILL,IPM (FIXED)         | `lhill_ipm`       | 3.0      | (unitless)   | Table 1 (fn d) |
 | KC50,SS,IPM              | `lkc50_ss_ipm`    | 0.175    | mg/L         | Table 1 |
 | KC50,RI,IPM              | `lkc50_ri_ipm`    | 645      | mg/L         | Table 1 |
 | KC50,IR,IPM (mono)       | `lkc50_ir_ipm_mono`  | 112   | mg/L         | Table 1 (Ctob < tob_cut) |
 | KC50,IR,IPM (combo)      | `lkc50_ir_ipm_combo` | 1.60  | mg/L         | Table 1 (Ctob >= tob_cut) |
 | TOB cut                  | `tob_cut`         | 1.15     | mg/L         | Table 1 |
-| Kmax,TOB,SS              | `lkmax_tob_ss`    | 4.69     | 1/h          | Table 1 (also pop 3 per fn e) |
-| Kmax,TOB,RI              | `lkmax_tob_ri`    | 0.992    | 1/h          | Table 1 |
+| Kmax,TOB,SS              | `lkkill_tob_ss`    | 4.69     | 1/h          | Table 1 (also pop 3 per fn e) |
+| Kmax,TOB,RI              | `lkkill_tob_ri`    | 0.992    | 1/h          | Table 1 |
 | KC50,SS,TOB              | `lkc50_ss_tob`    | 0.156    | mg/L         | Table 1 |
 | KC50,RI,TOB              | `lkc50_ri_tob`    | 0.316    | mg/L         | Table 1 |
 | KC50,IR,TOB              | `lkc50_ir_tob`    | 27.7     | mg/L         | Table 1 |

@@ -135,7 +135,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
     # Systemic PK parameters (T-DM1 in humans, Table S2d)
     # -------------------------------------------------------------------
     lkdec <- log(8.5e-7 * 3600); label("Deconjugation rate constant kdec; T-DM1 (1/h)")   # Table S2d: 8.5e-7 /s (carried from mouse)
-    ldar  <- fixed(log(3.5)); label("Drug-to-antibody ratio DAR; T-DM1 (unitless)")                     # Table S2b: 3.5
+    lmdar  <- fixed(log(3.5)); label("Drug-to-antibody ratio DAR; T-DM1 (unitless)")                     # Table S2b: 3.5
 
     # HER2 binding (identical to in vitro / mouse)
     lkonab <- fixed(log(1e-4 * 3600)); label("HER2 binding association rate (1/nM/h)")
@@ -228,7 +228,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
     # Parameter transformations
     # -------------------------------------------------------------------
     kdec       <- exp(lkdec)
-    DAR        <- exp(ldar)
+    DAR        <- exp(lmdar)
     konab      <- exp(lkonab); kdab <- exp(lkdab); koffab <- konab * kdab
     kendoher2  <- exp(lkendoher2); krecher2 <- exp(lkrecher2); kdegher2 <- exp(lkdegher2)
     kcleave    <- exp(lkcleave)

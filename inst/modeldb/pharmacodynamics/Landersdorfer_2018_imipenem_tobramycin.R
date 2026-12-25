@@ -144,7 +144,7 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # =============================================================
     # Imipenem killing (Hill model)
     # =============================================================
-    lkmax_ipm <- log(1.74)
+    lkkill_ipm <- log(1.74)
     label("Maximum imipenem killing rate Kmax,IPM (1/h)")  # Landersdorfer 2018 Table 1
     lhill_ipm <- fixed(log(3.0))
     label("Imipenem Hill coefficient; per sensitivity analysis (unitless)")  # Landersdorfer 2018 Table 1 footnote (d)
@@ -170,9 +170,9 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # =============================================================
     # Tobramycin killing (Emax model; Hill = 1 implicit)
     # =============================================================
-    lkmax_tob_ss <- log(4.69)
+    lkkill_tob_ss <- log(4.69)
     label("Maximum tobramycin killing rate against IPM-S/TOB-S; population 1; also applied to population 3 per Table 1 footnote e (1/h)")  # Landersdorfer 2018 Table 1
-    lkmax_tob_ri <- log(0.992)
+    lkkill_tob_ri <- log(0.992)
     label("Maximum tobramycin killing rate against IPM-R/TOB-I; population 2 (1/h)")  # Landersdorfer 2018 Table 1
 
     lkc50_ss_tob <- log(0.156)
@@ -198,14 +198,14 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # Effective parameters (exponentiation of log-transformed inputs).
     # No etas are estimated in the source MBM; see population$notes.
     k21       <- exp(lk21)
-    kmax_ipm  <- exp(lkmax_ipm)
+    kkill_ipm  <- exp(lkkill_ipm)
     hill_ipm  <- exp(lhill_ipm)
     kc50_ss_ipm       <- exp(lkc50_ss_ipm)
     kc50_ri_ipm       <- exp(lkc50_ri_ipm)
     kc50_ir_ipm_mono  <- exp(lkc50_ir_ipm_mono)
     kc50_ir_ipm_combo <- exp(lkc50_ir_ipm_combo)
-    kmax_tob_ss <- exp(lkmax_tob_ss)
-    kmax_tob_ri <- exp(lkmax_tob_ri)
+    kkill_tob_ss <- exp(lkkill_tob_ss)
+    kkill_tob_ri <- exp(lkkill_tob_ri)
     kc50_ss_tob <- exp(lkc50_ss_tob)
     kc50_ri_tob <- exp(lkc50_ri_tob)
     kc50_ir_tob <- exp(lkc50_ir_tob)
@@ -249,16 +249,16 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # Imipenem: sigmoidal Hill (Emax fixed at Kmax,IPM, shared
     # across subpopulations per Table 1).
     ipm_hp <- CONC_IMIPENEM_MGL ^ hill_ipm
-    kill_ss_ipm <- kmax_ipm * ipm_hp / (kc50_ss_ipm ^ hill_ipm + ipm_hp)
-    kill_ri_ipm <- kmax_ipm * ipm_hp / (kc50_ri_ipm ^ hill_ipm + ipm_hp)
-    kill_ir_ipm <- kmax_ipm * ipm_hp / (kc50_ir_ipm_eff ^ hill_ipm + ipm_hp)
+    kill_ss_ipm <- kkill_ipm * ipm_hp / (kc50_ss_ipm ^ hill_ipm + ipm_hp)
+    kill_ri_ipm <- kkill_ipm * ipm_hp / (kc50_ri_ipm ^ hill_ipm + ipm_hp)
+    kill_ir_ipm <- kkill_ipm * ipm_hp / (kc50_ir_ipm_eff ^ hill_ipm + ipm_hp)
 
     # Tobramycin: Emax (Hill = 1; no Hill exponent is tabulated).
     # Kmax for population 3 (IR) is held equal to population 1 (SS)
     # per Table 1 footnote (e).
-    kill_ss_tob <- kmax_tob_ss * CONC_TOBRAMYCIN_MGL / (kc50_ss_tob + CONC_TOBRAMYCIN_MGL)
-    kill_ri_tob <- kmax_tob_ri * CONC_TOBRAMYCIN_MGL / (kc50_ri_tob + CONC_TOBRAMYCIN_MGL)
-    kill_ir_tob <- kmax_tob_ss * CONC_TOBRAMYCIN_MGL / (kc50_ir_tob + CONC_TOBRAMYCIN_MGL)
+    kill_ss_tob <- kkill_tob_ss * CONC_TOBRAMYCIN_MGL / (kc50_ss_tob + CONC_TOBRAMYCIN_MGL)
+    kill_ri_tob <- kkill_tob_ri * CONC_TOBRAMYCIN_MGL / (kc50_ri_tob + CONC_TOBRAMYCIN_MGL)
+    kill_ir_tob <- kkill_tob_ss * CONC_TOBRAMYCIN_MGL / (kc50_ir_tob + CONC_TOBRAMYCIN_MGL)
 
     # Total per-state killing rate per subpopulation (additive).
     kill_ss <- kill_ss_ipm + kill_ss_tob

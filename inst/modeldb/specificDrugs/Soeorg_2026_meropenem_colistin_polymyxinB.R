@@ -119,7 +119,7 @@ Soeorg_2026_meropenem_colistin_polymyxinB <- function() {
     # Kgrowth = exp(0.33) = 1.39 1/h: a net growth rate of 0.33 1/h cannot
     # produce the growth seen in the paper's own simulations (Fig 2 controls,
     # Fig 3 colistin-alone regrowth, 0% colistin-alone PTA); 1.39 1/h does.
-    lkg <- 0.33; label("Net bacterial growth rate constant, Kgrowth, log scale (1/h)") # Table 1: Kgrowth 0.33 (RSE 30.0%), read as log(Kgrowth)
+    lkgrow <- 0.33; label("Net bacterial growth rate constant, Kgrowth, log scale (1/h)") # Table 1: Kgrowth 0.33 (RSE 30.0%), read as log(Kgrowth)
     log10_cfumax <- 8.41; label("Carrying capacity, Bmax (log10 CFU/mL)") # Table 1: Bmax 8.41 log10 cfu/mL (RSE 0.7%)
 
     # --- Meropenem kill (Table 1, Eq 3-4, 7, 9) ---
@@ -157,7 +157,7 @@ Soeorg_2026_meropenem_colistin_polymyxinB <- function() {
   model({
     # Carrying capacity with exponential interisolate variability on the
     # log10-scale parameter used in Eq 1 (B / 10^BMAX).
-    kg <- exp(lkg)
+    kgrow <- exp(lkgrow)
     bmax_i <- log10_cfumax * exp(etalog10_cfumax)
 
     # Drug concentrations. Colistin and polymyxin B share one parameter set;
@@ -203,7 +203,7 @@ Soeorg_2026_meropenem_colistin_polymyxinB <- function() {
     kon_col_i <- kon_col * (c_col > 0)
 
     # Logistic growth with killing on the linear CFU scale (Eq 1).
-    d/dt(cfu) <- (kg * (1 - cfu / 10^bmax_i) - kkill) * cfu
+    d/dt(cfu) <- (kgrow * (1 - cfu / 10^bmax_i) - kkill) * cfu
     d/dt(aron_mero) <- kon_mero_i * aroff_mero
     d/dt(aroff_mero) <- -kon_mero_i * aroff_mero
     d/dt(aron_col) <- kon_col_i * aroff_col

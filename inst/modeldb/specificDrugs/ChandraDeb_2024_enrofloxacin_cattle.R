@@ -52,8 +52,8 @@ ChandraDeb_2024_enrofloxacin_cattle <- function() {
     "k_le",
     "k_plasma_colon",
     "k_plasma_lung",
-    "kmax_ecoli",
-    "kmax_pmult",
+    "kkill_ecoli",
+    "kkill_pmult",
     "nmax_ecoli",
     "nmax_pmult",
     "pmult_r0",
@@ -155,7 +155,7 @@ ChandraDeb_2024_enrofloxacin_cattle <- function() {
     label("E. coli net growth rate (1/h)")  # Table 1 'sigma'; estimated
     nmax_ecoli <- fixed(484577)
     label("E. coli maximum carrying capacity (CFU)")  # Table 1 'Nemax'; estimated
-    kmax_ecoli <- fixed(1.01)
+    kkill_ecoli <- fixed(1.01)
     label("E. coli maximum drug-induced death rate (1/h)")  # Table 1 'd'; calibrated
     c50_ecoli_s <- fixed(0.25)
     label("Colon drug concentration for half-maximal kill, susceptible E. coli (ug/mL)")  # Table 1 'Cs50'; Liu et al. 2021
@@ -169,7 +169,7 @@ ChandraDeb_2024_enrofloxacin_cattle <- function() {
     label("P. multocida net growth rate (1/h)")  # Table 1 'lambda'; calibrated
     nmax_pmult <- fixed(512861)
     label("P. multocida maximum carrying capacity (CFU)")  # Table 1 'Nmmax'; calibrated
-    kmax_pmult <- fixed(0.40)
+    kkill_pmult <- fixed(0.40)
     label("P. multocida maximum drug-induced death rate (1/h)")  # Table 1 'eta'; calibrated
     c50_pmult_s <- fixed(0.016)
     label("Lung drug concentration for half-maximal kill, susceptible P. multocida (ug/mL)")  # Table 1 'Ls50'; Bello et al. 2019
@@ -212,10 +212,10 @@ ChandraDeb_2024_enrofloxacin_cattle <- function() {
     # half-maximal killing concentration.
     d/dt(ecoli_s) <-
       growth_ecoli * (1 - (ecoli_s + ecoli_r) / nmax_ecoli) * ecoli_s -
-      kmax_ecoli * colon / (colon + c50_ecoli_s) * ecoli_s
+      kkill_ecoli * colon / (colon + c50_ecoli_s) * ecoli_s
     d/dt(ecoli_r) <-
       (1 - fcost_ecoli) * growth_ecoli * (1 - (ecoli_s + ecoli_r) / nmax_ecoli) * ecoli_r -
-      kmax_ecoli * colon / (colon + c50_ecoli_r) * ecoli_r
+      kkill_ecoli * colon / (colon + c50_ecoli_r) * ecoli_r
 
     # ---- Pathogen P. multocida in the lung ----------------------------------
     # Same structure as E. coli, with an additional immunological clearance
@@ -227,11 +227,11 @@ ChandraDeb_2024_enrofloxacin_cattle <- function() {
     # Assumptions and deviations section.
     d/dt(pmult_s) <-
       growth_pmult * (1 - (pmult_s + pmult_r) / nmax_pmult) * pmult_s -
-      kmax_pmult * lung / (lung + c50_pmult_s) * pmult_s -
+      kkill_pmult * lung / (lung + c50_pmult_s) * pmult_s -
       kdeath_imm_pmult * pmult_s
     d/dt(pmult_r) <-
       (1 - fcost_pmult) * growth_pmult * (1 - (pmult_s + pmult_r) / nmax_pmult) * pmult_r -
-      kmax_pmult * lung / (lung + c50_pmult_r) * pmult_r -
+      kkill_pmult * lung / (lung + c50_pmult_r) * pmult_r -
       kdeath_imm_pmult * pmult_r
 
     # ---- Reported outputs ---------------------------------------------------

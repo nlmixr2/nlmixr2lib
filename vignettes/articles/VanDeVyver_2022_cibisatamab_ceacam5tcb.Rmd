@@ -316,11 +316,11 @@ plateau_check <- function(model, conc_col) {
   mod <- rxode2::rxode2(readModelDb(model))
   pars <- mod$theta
   kmax <- exp(pars[["lkkill"]]); ec50 <- exp(pars[["lec50"]])
-  kg <- exp(pars[["lkg"]]); K <- exp(pars[["ltsmax"]])
+  kgrow <- exp(pars[["lkgrow"]]); K <- exp(pars[["ltsmax"]])
   conc_nM <- plateau_concs[[model]]
   conc_pM <- conc_nM * 1000
   kel <- kmax * conc_pM / (ec50 + conc_pM)
-  closed <- K * (1 - kel / kg) # kel < kg for every concentration here
+  closed <- K * (1 - kel / kgrow) # kel < kg for every concentration here
   ev <- make_events(conc_nM, conc_col, tmax = 4000, by = 20)
   s <- rxode2::rxSolve(mod, events = ev, returnType = "data.frame")
   sim_ss <- tapply(s$tumor, ev$id, function(x) tail(x, 1))

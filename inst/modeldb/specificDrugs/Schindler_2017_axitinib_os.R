@@ -96,13 +96,13 @@ Schindler_2017_axitinib_os <- function() {
     lmrt_svegfr3 <- fixed(log(5.76)); label("Mean residence time of sVEGFR-3, 1/kout (day)") # Table 2 'MRT' sVEGFR-3 = 5.76; Supplement 2 OS stream MRT3 = 5.76
     limax <- fixed(log(1)); label("Maximal fractional inhibition of sVEGFR-3 production, Imax (unitless)") # Table 2 'Imax' = 1 FIX; Supplement 2 OS stream EMAX = 1
     lec50_svegfr23 <- fixed(log(717)); label("AUCdaily giving half-maximal inhibition of sVEGFR-3 production, AUC50 (ug*h/L)") # Table 2 'AUC50' sVEGFR-2 and -3 = 717
-    lkg <- fixed(log(0.00361)); label("First-order tumour growth rate constant KG (1/week)") # Table 3 'KG' = 0.00361 /week
+    lkgrow <- fixed(log(0.00361)); label("First-order tumour growth rate constant KG (1/week)") # Table 3 'KG' = 0.00361 /week
     k_svegfr3 <- fixed(-0.174); label("Tumour-size reduction rate constant per unit relative change in sVEGFR-3, ksVEGFR-3 (1/week)") # Table 3 'ksVEGFR-3' = -0.174 /week; Supplement 2 OS stream KD3 = 174/7/1000 /day with the sign carried by -(-CFBV3*KD3)
     llambda <- fixed(log(0.101)); label("Rate constant of the exponential decline of the drug effect (resistance appearance), lambda (1/week)") # Table 3 'lambda' = 0.101 /week
 
     etalrbase_svegfr3 ~ fixed(0.237) # Table 2 IIV 'Base' sVEGFR-3 49% CV; Supplement 2 $OMEGA 0.237
     etalec50_svegfr ~ fixed(0.206) # Table 2 IIV 'AUC50' sVEGFR-1, -2, -3 45% CV; Supplement 2 $OMEGA 0.206
-    etalkg ~ fixed(2.56) # Table 3 IIV 'KG' 160% CV -> 1.60^2
+    etalkgrow ~ fixed(2.56) # Table 3 IIV 'KG' 160% CV -> 1.60^2
     etallambda ~ fixed(0.5184) # Table 3 IIV 'lambda' 72% CV -> 0.72^2
 
     # ------------------------------------------------------------------
@@ -133,12 +133,12 @@ Schindler_2017_axitinib_os <- function() {
     d/dt(svegfr3) <- kin_svegfr3 * (1 - eff_svegfr3) - kout_svegfr3 * svegfr3
 
     # Tumour size (Eq. 3); rate constants printed per week -> per day.
-    kg <- exp(lkg + etalkg) / 7
+    kgrow <- exp(lkgrow + etalkgrow) / 7
     lambda <- exp(llambda + etallambda) / 7
     kd_svegfr3 <- k_svegfr3 / 7
     svegfr3_rel <- (svegfr3 - rbase_svegfr3) / rbase_svegfr3
     tumor_size(0) <- TUM_SLD
-    d/dt(tumor_size) <- kg * tumor_size - kd_svegfr3 * svegfr3_rel * exp(-lambda * t) * tumor_size
+    d/dt(tumor_size) <- kgrow * tumor_size - kd_svegfr3 * svegfr3_rel * exp(-lambda * t) * tumor_size
 
     # Log-logistic hazards (Eqs. 5-6; Supplement 2 OS stream DADT(3), DADT(4)).
     psi_os <- exp(-beta0_os)

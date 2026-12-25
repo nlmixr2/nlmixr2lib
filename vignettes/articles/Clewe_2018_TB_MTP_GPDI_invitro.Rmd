@@ -54,7 +54,7 @@ reviewer use.
 
 | Block | Parameter | Value | Units | Source |
 |-------|-----------|-------|-------|--------|
-| MTP growth | `lkg`       | log(0.796)     | 1/day  | Clewe 2018 Table 1 (RSE 5%) |
+| MTP growth | `lkgrow`       | log(0.796)     | 1/day  | Clewe 2018 Table 1 (RSE 5%) |
 | MTP growth | `lkfs_lin`  | log(1.66e-3) FIX | 1/day^2 | Clewe 2018 Table 1 footnote b (fixed from Clewe 2016) |
 | MTP growth | `lkfn`      | log(8.97e-7) FIX | 1/day | Clewe 2018 Table 1 footnote b |
 | MTP growth | `lksn`      | log(0.186) FIX   | 1/day | Clewe 2018 Table 1 footnote b |

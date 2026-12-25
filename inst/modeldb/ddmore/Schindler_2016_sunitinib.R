@@ -95,7 +95,7 @@ Schindler_2016_sunitinib <- function() {
     alpha    <- fixed(0)                     ; label("ALPHA: SUVmax disease-progression slope; FIX = 0 in source model (1/h^2)")  # THETA(2) = 0 FIX; .mod line 63 TVALPHA = THETA(2)/1000/24/7
 
     # ----- Structural SLD tumor-growth parameters -----
-    lkg      <- log(10.4796 / 1000 / 24 / 7) ; label("K_GROW: tumor growth rate constant on SLD (1/h)")    # THETA(7) = 10.4796 FIX (KG*1000 in 1/week); .mod line 111 TVKG = THETA(7)/24/7/1000
+    lkgrow      <- log(10.4796 / 1000 / 24 / 7) ; label("K_GROW: tumor growth rate constant on SLD (1/h)")    # THETA(7) = 10.4796 FIX (KG*1000 in 1/week); .mod line 111 TVKG = THETA(7)/24/7/1000
     llambda  <- log(20.0529 / 1000 / 24 / 7) ; label("LAMBDA: drug-resistance decay rate constant (1/h)")  # THETA(8) = 20.0529 FIX (LAMBDA*1000 in 1/week); .mod line 113 TVLAM = THETA(8)/24/7/1000
     lkdrug   <- log(16.5971 / 1000 / 24 / 7) ; label("DRUG_SLD: sunitinib drug-effect rate constant on SLD; per mg*h/L of effect-compartment AUC (1/h/(mg*h/L))")  # THETA(9) = 16.5971 FIX (KDRUG*1000 in 1/week); .mod line 115 TVDRU = THETA(9)/24/7/1000
     lbase_sld <- log(263.064)                ; label("SLD_0: baseline sum of longest diameters (mm)")      # THETA(10) = 263.064 FIX; .mod line 117 IBASE = THETA(10)
@@ -157,7 +157,7 @@ Schindler_2016_sunitinib <- function() {
     # Diagonal omega on (ETA27 = K_GROW SLD growth-rate IIV); ETA28
     # (LAMBDA IIV) is FIX = 0 and is omitted. .lst lines 992-1000;
     # .mod $OMEGA at lines 396-397.
-    etalkg ~ fixed(0.361258)
+    etalkgrow ~ fixed(0.361258)
 
     # ----- Residual error -----
     # SUVmax outputs (5 lesions): the source `.mod` `$ERROR` block uses a
@@ -229,7 +229,7 @@ Schindler_2016_sunitinib <- function() {
     ibase5 <- base_typ * exp(etalbase_les5)
 
     # SLD tumor-growth sub-model parameters.
-    kg        <- exp(lkg + etalkg)
+    kgrow        <- exp(lkgrow + etalkgrow)
     lambda    <- exp(llambda)
     kdrug     <- exp(lkdrug + etalkdrug)
     base_sld  <- exp(lbase_sld + etalbase_sld)
@@ -276,7 +276,7 @@ Schindler_2016_sunitinib <- function() {
     # SLD tumor-growth-inhibition model. Resistance term exp(-lambda * t)
     # progressively reduces drug efficacy, so the tumor regrows late in
     # treatment even at constant exposure.
-    d/dt(sld)  <- kg * sld - kdrug * effect * exp(-lambda * t) * sld
+    d/dt(sld)  <- kgrow * sld - kdrug * effect * exp(-lambda * t) * sld
 
     # Cumulative-hazard compartments for overall survival and dropout.
     # With ALPHH = ALPHD = 1 the Weibull instantaneous hazard reduces to

@@ -145,7 +145,7 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
 
   ini({
     # --- System (tumor) parameters: Table 4 ---
-    lkg <- log(0.44); label("Tumor growth rate kg (1/day)") # Table 4: kg = 0.44 1/day (RSE 1.3%)
+    lkgrow <- log(0.44); label("Tumor growth rate kg (1/day)") # Table 4: kg = 0.44 1/day (RSE 1.3%)
     lkk <- log(0.3); label("Natural kill (transit) rate kk (1/day)") # Table 4: kk = 0.3 1/day (RSE 1.7%)
 
     # Initial volume of the proliferating compartment, one typical value per
@@ -209,7 +209,7 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
     lv0_typ <- lv0_study1 * study1 + lv0_study2 * STUDY_BAAZ2023_2 + lv0_study3 * STUDY_BAAZ2023_3
 
     # 2. Individual parameters
-    kg <- exp(lkg)
+    kgrow <- exp(lkgrow)
     kk <- exp(lkk)
     v0 <- exp(lv0_typ + etalv0)
     gammaRad <- exp(lgammaRad_typ + etalgammaRad)
@@ -243,9 +243,9 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
     d/dt(rad_depot) <- -krad * rad_depot
 
     # Eq. 1 with Eq. 4 (V1), Eq. 5 (U1, U2), Eq. 6 (V2-V4)
-    d/dt(cycling_cells) <- kg * inhib * cycling_cells - kk * cycling_cells - killHaz * cycling_cells
-    d/dt(irrad1) <- killHaz * cycling_cells - kg * irrad1 - kk * irrad1
-    d/dt(irrad2) <- 2 * kg * irrad1 - kk * irrad2
+    d/dt(cycling_cells) <- kgrow * inhib * cycling_cells - kk * cycling_cells - killHaz * cycling_cells
+    d/dt(irrad1) <- killHaz * cycling_cells - kgrow * irrad1 - kk * irrad1
+    d/dt(irrad2) <- 2 * kgrow * irrad1 - kk * irrad2
     d/dt(damaged_cells1) <- kk * cycling_cells + kk * irrad1 + kk * irrad2 - kk * damaged_cells1
     d/dt(damaged_cells2) <- kk * damaged_cells1 - kk * damaged_cells2
     d/dt(damaged_cells3) <- kk * damaged_cells2 - kk * damaged_cells3
@@ -254,13 +254,13 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
     # 6. Initial conditions (Eq. 7): V_i(0) = V0 (kk/kg)^(i-1), U_j(0) = 0 --
     # the split that makes untreated growth strictly exponential at kg - kk.
     cycling_cells(0) <- v0
-    damaged_cells1(0) <- v0 * (kk / kg)
-    damaged_cells2(0) <- v0 * (kk / kg)^2
-    damaged_cells3(0) <- v0 * (kk / kg)^3
+    damaged_cells1(0) <- v0 * (kk / kgrow)
+    damaged_cells2(0) <- v0 * (kk / kgrow)^2
+    damaged_cells3(0) <- v0 * (kk / kgrow)^3
 
     # Long-term net growth rate of the proliferating pool (Eq. 1); TSE (Eq. 11)
     # in its analytical form (Eq. 12) is knet = 0.
-    knet <- kg * inhib - kk
+    knet <- kgrow * inhib - kk
 
     # 7. Observation: total tumor volume (Eq. 8)
     tumor_vol <- cycling_cells + irrad1 + irrad2 + damaged_cells1 + damaged_cells2 + damaged_cells3

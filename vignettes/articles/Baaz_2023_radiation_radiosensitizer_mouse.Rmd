@@ -76,7 +76,7 @@ Mathematica framework. The same information is available programmatically via
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lkg` (growth rate kg) | 0.44 1/day | Table 4 |
+| `lkgrow` (growth rate kg) | 0.44 1/day | Table 4 |
 | `lkk` (kill rate kk) | 0.3 1/day | Table 4 |
 | `lv0_study1`, `lv0_study2`, `lv0_study3` (V0) | 26, 44, 22 mm^3 | Table 4 |
 | `lgamma_rad_study1`, `_study2`, `_study3` (gamma) | 0.0027, 0.0044, 0.0022 1/Gy | Table 4 (printed 0.027, 0.044, 0.02; see Assumptions), Results prose, Fig. 5a |
@@ -111,7 +111,7 @@ mod_typ <- rxode2::zeroRe(mod)
 
 # Typical values used by the closed-form checks below (Table 4; gamma as
 # encoded, see Assumptions)
-kg <- 0.44
+kgrow <- 0.44
 kk <- 0.3
 alpha <- 0.06
 beta <- alpha / 10
@@ -166,7 +166,7 @@ make_events <- function(covs, weeks, obs) {
 
 # Rate of change of the total volume between fractions (sum of the Eqs. 1, 5,
 # 6 right-hand sides with no kill hazard): kg I V1 + kg U1 - kk V4
-dvtot <- function(s) with(s, kg * inhib * cycling_cells + kg * irrad1 - kk * damaged_cells3)
+dvtot <- function(s) with(s, kgrow * inhib * cycling_cells + kgrow * irrad1 - kk * damaged_cells3)
 ```
 
 # Typical tumor trajectories (Figure 4, Figures 10-12)
@@ -197,7 +197,7 @@ of `r round(log(2) / (kg - kk), 2)` days; the paper reports about 5 days
 ```{r untreated}
 v_untreated <- sim_typ |> filter(study == 1, label == "Study 1: Vehicle", time %in% c(0, 10))
 growth_rate <- log(v_untreated$tumor_vol[2] / v_untreated$tumor_vol[1]) / 10
-stopifnot(abs(growth_rate - (kg - kk)) < 1e-6)
+stopifnot(abs(growth_rate - (kgrow - kk)) < 1e-6)
 growth_rate
 ```
 
@@ -225,7 +225,7 @@ prose <- tibble::tribble(
   "Killed per 2 Gy fraction, linear term only (%)", 11, kill_pct(0, quad = FALSE),
   "Linear term only, Rs1 Cmax 1 (%)", 17, kill_pct(1, quad = FALSE),
   "Linear term only, Rs1 Cmax 9 (%)", 55, kill_pct(9, quad = FALSE),
-  "Untreated doubling time (days)", 5, log(2) / (kg - kk)
+  "Untreated doubling time (days)", 5, log(2) / (kgrow - kk)
 )
 prose |>
   mutate(model = round(model, 1)) |>
@@ -266,7 +266,7 @@ study-3 parameters. The maintainers digitized the curve at 8 and 14 ug/mL; at
 `C = 0` it starts at about 143 Gy.
 
 ```{r tse-analytic}
-tse_analytic <- function(C, g, b) (1 - kk / kg) / (g * (1 + b * C))
+tse_analytic <- function(C, g, b) (1 - kk / kgrow) / (g * (1 + b * C))
 tibble(
   C = c(0, 8, 14),
   fig5a = c(143, 46, 30.5),

@@ -85,7 +85,7 @@ VanDeVyver_2022_cibisatamab_cx1_invitro <- function() {
     label("Maximum killing rate kmax (1/h)") # Table S1 Cibi CX1: kmax = 0.0895 1/h (RSE 13.2%)
     ltau <- fixed(log(15))
     label("Transit time of the killing-signal delay tau (h)") # Table S1 Cibi CX1: tau = 15 h (RSE 13.2%)
-    lkg <- fixed(log(0.128))
+    lkgrow <- fixed(log(0.128))
     label("Logistic tumor growth rate kg (1/h)") # Table S1 Cibi CX1: kg = 0.128 1/h (RSE 3.9%)
     ltsmax <- fixed(log(295))
     label("Tumor carrying capacity K (cells/uL)") # Table S1 Cibi CX1: K = 295 cells/uL (RSE 6.1%)
@@ -103,7 +103,7 @@ VanDeVyver_2022_cibisatamab_cx1_invitro <- function() {
     ec50 <- exp(lec50)
     kmax <- exp(lkkill)
     tau <- exp(ltau)
-    kg <- exp(lkg)
+    kgrow <- exp(lkgrow)
     tsmax <- exp(ltsmax)
     rbase <- exp(lrbase)
 
@@ -124,7 +124,7 @@ VanDeVyver_2022_cibisatamab_cx1_invitro <- function() {
     # 1/h) and Figure S4 (S-shaped growth, drug-free plateau at K and treated
     # plateaus at K * (1 - k3/kg), e.g. 295 * (1 - 0.0895/0.128) = 88.7 against
     # the figure's ~90) confirm standard logistic growth kg * Tumor * (1 - Tumor/K).
-    d/dt(tumor) <- kg * (1 - tumor / tsmax) * tumor - effect3 * tumor
+    d/dt(tumor) <- kgrow * (1 - tumor / tsmax) * tumor - effect3 * tumor
     tumor(0) <- rbase
   })
 }

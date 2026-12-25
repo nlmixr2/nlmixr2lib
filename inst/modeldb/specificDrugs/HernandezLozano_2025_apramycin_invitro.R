@@ -141,7 +141,7 @@ HernandezLozano_2025_apramycin_invitro <- function() {
     fu <- fixed(1); label("Fraction of apramycin unbound in the growth medium (unitless)")                    # Protein-free Mueller-Hinton II broth: the total bath concentration IS the free concentration. Exposed so the same PD block can be driven by an unbound plasma concentration in the sibling in vivo files
 
     # ---- Bacterial growth model (Table 1, In vitro PD parameters) --------
-    lkg_en591 <- log(1.64); label("Log growth rate constant of the susceptible subpopulation, EN591 (1/h)")    # Table 1: kg = 1.64 (95% CI 1.54-1.77) for EN591
+    lkgrow_en591 <- log(1.64); label("Log growth rate constant of the susceptible subpopulation, EN591 (1/h)")    # Table 1: kg = 1.64 (95% CI 1.54-1.77) for EN591
     lkgrow_atcc <- log(2.27); label("Log growth rate constant of the susceptible subpopulation, ATCC 700336 (1/h)") # Table 1: kg = 2.27 (95% CI 2.05-2.59) for ATCC700336
     redukg <- 0.63; label("Fractional reduction in growth rate for the resistant subpopulation (%)")          # Table 1: Redukg = 0.63 % (95% CI 0.05-5.51), shared by both strains
     lkd <- fixed(log(0.179)); label("Log natural bacterial death rate constant (1/h)")                        # Table 1: kd = 0.179, Fixed. Methods: "set to a fixed value of 0.179 h-1 based on previously published data" (Nielsen 2011, reference 23)
@@ -187,7 +187,7 @@ HernandezLozano_2025_apramycin_invitro <- function() {
     # pH-specific SlopeS / SlopeR / kada; for ATCC 700336 the paper found
     # MIC-normalization sufficient, so only its MIC changes with pH.
     if (BACT == 591) {
-      kg1 <- exp(lkg_en591)
+      kg1 <- exp(lkgrow_en591)
       if (PH_MEDIUM < 6.7) {
         mic <- mic_en591_ph6
         slopeS <- slope_s_en591_ph6

@@ -110,7 +110,7 @@ Svensson_2016_rifampicin <- function() {
     # were obtained at a stationary phase of infection.'). Only Bmax was
     # re-estimated. Time unit is DAYS throughout.
     # =========================================================================
-    lkg     <- fixed(log(0.206))        ; label("Fast-multiplying bacterial growth rate kG (1/day)")                                    # Svensson 2016 Table 2 kG = 0.206/day FIX; carried from Clewe 2016
+    lkgrow     <- fixed(log(0.206))        ; label("Fast-multiplying bacterial growth rate kG (1/day)")                                    # Svensson 2016 Table 2 kG = 0.206/day FIX; carried from Clewe 2016
     lkfn    <- fixed(log(8.97e-7))      ; label("Transfer rate from fast- to nonmultiplying state kFN (1/day)")                          # Svensson 2016 Table 2 kFN = 8.97e-7/day FIX
     lksn    <- fixed(log(0.186))        ; label("Transfer rate from slow- to nonmultiplying state kSN (1/day)")                          # Svensson 2016 Table 2 kSN = 0.186/day FIX
     lksf    <- fixed(log(0.0145))       ; label("Transfer rate from slow- to fast-multiplying state kSF (1/day)")                        # Svensson 2016 Table 2 kSF = 0.0145/day FIX
@@ -173,7 +173,7 @@ Svensson_2016_rifampicin <- function() {
     cl      <- cl_base * enz_pool
 
     # --- 3. Disease-model individual parameters.
-    kg     <- exp(lkg)
+    kgrow     <- exp(lkgrow)
     kfn    <- exp(lkfn)
     ksn    <- exp(lksn)
     ksf    <- exp(lksf)
@@ -220,7 +220,7 @@ Svensson_2016_rifampicin <- function() {
     enz_pool(0) <- 1.0
 
     # --- 8. MTP disease ODE system.
-    d/dt(fast) <- kg * fast * log(bmax / total_bact) * fg_inhib -
+    d/dt(fast) <- kgrow * fast * log(bmax / total_bact) * fg_inhib -
                   kfs * fast - kfn * fast + ksf * slow
     d/dt(slow) <- kfs * fast - ksf * slow - ksn * slow + kns * nonm -
                   sdk * Cc * slow

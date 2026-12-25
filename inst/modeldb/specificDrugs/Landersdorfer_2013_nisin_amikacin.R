@@ -204,9 +204,9 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     # =============================================================
     # Amikacin killing -- saturating Hill function (shared KC50, Hill)
     # =============================================================
-    lkmax_s <- log(10.1)
+    lkkill_s <- log(10.1)
     label("Maximum amikacin killing rate constant, Ami-S populations (1/h)")  # Landersdorfer 2013 Table 1 (Kmax,S)
-    lkmax_r <- log(0.771)
+    lkkill_r <- log(0.771)
     label("Maximum amikacin killing rate constant, Ami-R populations (1/h)")  # Landersdorfer 2013 Table 1 (Kmax,R)
     lkc50   <- log(14.7)
     label("Amikacin concentration causing 50% of Kmax (mg/L)")  # Landersdorfer 2013 Table 1 (KC50)
@@ -231,8 +231,8 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     k2s    <- exp(lk2s)
     k2i    <- exp(lk2i)
     k2r    <- exp(lk2r)
-    kmax_s <- exp(lkmax_s)
-    kmax_r <- exp(lkmax_r)
+    kkill_s <- exp(lkkill_s)
+    kkill_r <- exp(lkkill_r)
     kc50   <- exp(lkc50)
     hill   <- exp(lhill)
 
@@ -277,12 +277,12 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     #    killing rate applies to state 1 and state 2 of each
     #    population (Eq 4 for state 2 includes the same killing term
     #    as Eq 2 for state 1).
-    kill_ss <- k2s * CONC_NISIN_MGL + kmax_s * Fami
-    kill_is <- k2i * CONC_NISIN_MGL + kmax_s * Fami
-    kill_rs <- k2r * CONC_NISIN_MGL + kmax_s * Fami
-    kill_sr <- k2s * CONC_NISIN_MGL + kmax_r * Fami
-    kill_ir <- k2i * CONC_NISIN_MGL + kmax_r * Fami
-    kill_rr <- k2r * CONC_NISIN_MGL + kmax_r * Fami
+    kill_ss <- k2s * CONC_NISIN_MGL + kkill_s * Fami
+    kill_is <- k2i * CONC_NISIN_MGL + kkill_s * Fami
+    kill_rs <- k2r * CONC_NISIN_MGL + kkill_s * Fami
+    kill_sr <- k2s * CONC_NISIN_MGL + kkill_r * Fami
+    kill_ir <- k2i * CONC_NISIN_MGL + kkill_r * Fami
+    kill_rr <- k2r * CONC_NISIN_MGL + kkill_r * Fami
 
     # 7. Two-state life-cycle ODEs per population (Eqs 2 and 4 for SS;
     #    the analogous equations for the other 5 populations follow

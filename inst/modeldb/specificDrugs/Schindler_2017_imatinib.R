@@ -224,7 +224,7 @@ Schindler_2017_imatinib <- function() {
     lsmax_mtd_l2    <- log(125);    label("MTD carrying capacity Smax -- lesion 2 (mm)")                  # Table 2 row 'Smax' lesion 2
 
     # Tumor-growth, resistance and drug-effect rates
-    lkg_mtd         <- log(0.00176); label("MTD logistic tumor growth rate KG (1/week)")                  # Table 2 row 'KG'
+    lkgrow_mtd         <- log(0.00176); label("MTD logistic tumor growth rate KG (1/week)")                  # Table 2 row 'KG'
     lk_mtd          <- log(0.0475);  label("MTD drug-effect resistance decay rate k (1/week)")            # Table 2 row 'k'
     lkdrug_mtd      <- log(0.0124);  label("MTD drug-effect slope Kdrug,S per (DOSE / 400) (1/week)")     # Table 2 row 'Kdrug,S'
 
@@ -237,7 +237,7 @@ Schindler_2017_imatinib <- function() {
     ls0_vact_pop2_l2 <- log(1.21);    label("Vactual S0 -- lesion 2, mixture subpop 2 (mL)")              # Table 2 row 'S0, pop2' Vactual lesion 2
     lsmax_vact_l1    <- log(1190);    label("Vactual carrying capacity Smax -- lesion 1 (mL)")            # Table 2 row 'Smax' Vactual lesion 1
     lsmax_vact_l2    <- log(540);     label("Vactual carrying capacity Smax -- lesion 2 (mL)")            # Table 2 row 'Smax' Vactual lesion 2
-    lkg_vact         <- log(0.00861); label("Vactual logistic tumor growth rate KG (1/week)")             # Table 2 row 'KG' Vactual
+    lkgrow_vact         <- log(0.00861); label("Vactual logistic tumor growth rate KG (1/week)")             # Table 2 row 'KG' Vactual
     lk_vact          <- log(0.0469);  label("Vactual drug-effect resistance decay rate k (1/week)")       # Table 2 row 'k' Vactual
     lkdrug_vact      <- log(0.0547);  label("Vactual drug-effect slope Kdrug,S per (DOSE / 400) (1/week)") # Table 2 row 'Kdrug,S' Vactual
 
@@ -251,7 +251,7 @@ Schindler_2017_imatinib <- function() {
     ls0_vell_pop2_l2 <- log(1.27);    label("Vellipsoid S0 -- lesion 2, mixture subpop 2 (mL)")            # Table 2 row 'S0, pop2' Vellipsoid lesion 2
     lsmax_vell_l1    <- log(1230);    label("Vellipsoid carrying capacity Smax -- lesion 1 (mL)")          # Table 2 row 'Smax' Vellipsoid lesion 1 (95 % LL profile CI 685-3260)
     lsmax_vell_l2    <- log(588);     label("Vellipsoid carrying capacity Smax -- lesion 2 (mL)")          # Table 2 row 'Smax' Vellipsoid lesion 2
-    lkg_vell         <- log(0.00882); label("Vellipsoid logistic tumor growth rate KG (1/week)")           # Table 2 row 'KG' Vellipsoid
+    lkgrow_vell         <- log(0.00882); label("Vellipsoid logistic tumor growth rate KG (1/week)")           # Table 2 row 'KG' Vellipsoid
     lk_vell          <- log(0.0508);  label("Vellipsoid drug-effect resistance decay rate k (1/week)")     # Table 2 row 'k' Vellipsoid
     lkdrug_vell      <- log(0.0610);  label("Vellipsoid drug-effect slope Kdrug,S per (DOSE / 400) (1/week)") # Table 2 row 'Kdrug,S' Vellipsoid
 
@@ -308,19 +308,19 @@ Schindler_2017_imatinib <- function() {
     # --- MTD ---
     etalS0_mtd_pop1 ~ 0.1996         # Table 2 MTD S0 IIV pop1 = 47 % CV -> log(1 + 0.47^2)
     etalS0_mtd_pop2 ~ log(1 + 0.29^2)  # Table 2 MTD S0 IIV pop2 = 29 % CV
-    etalkg_mtd      ~ log(1 + 1.7^2)  # Table 2 MTD KG IIV       = 170 % CV
+    etalkgrow_mtd      ~ log(1 + 1.7^2)  # Table 2 MTD KG IIV       = 170 % CV
     etalkdrug_mtd   ~ log(1 + 0.77^2)  # Table 2 MTD Kdrug,S IIV  = 77 % CV
 
     # --- Vactual ---
     etalS0_vact_pop1 ~ 1.0852        # Table 2 Vactual S0 IIV pop1 = 140 % CV -> log(1 + 1.40^2)
     etalS0_vact_pop2 ~ 0.4559        # Table 2 Vactual S0 IIV pop2 = 76 % CV  -> log(1 + 0.76^2)
-    etalkg_vact      ~ 1.0376        # Table 2 Vactual KG IIV       = 135 % CV -> log(1 + 1.35^2)
+    etalkgrow_vact      ~ 1.0376        # Table 2 Vactual KG IIV       = 135 % CV -> log(1 + 1.35^2)
     etalkdrug_vact   ~ 0.2728        # Table 2 Vactual Kdrug,S IIV  = 56 % CV  -> log(1 + 0.56^2)
 
     # --- Vellipsoid ---
     etalS0_vell_pop1 ~ 1.0852        # Table 2 Vellipsoid S0 IIV pop1 = 140 % CV -> log(1 + 1.40^2)
     etalS0_vell_pop2 ~ log(1 + 0.78^2)  # Table 2 Vellipsoid S0 IIV pop2 = 78 % CV
-    etalkg_vell      ~ 1.0852        # Table 2 Vellipsoid KG IIV      = 140 % CV -> log(1 + 1.40^2)
+    etalkgrow_vell      ~ 1.0852        # Table 2 Vellipsoid KG IIV      = 140 % CV -> log(1 + 1.40^2)
     etalkdrug_vell   ~ 0.1625        # Table 2 Vellipsoid Kdrug,S IIV = 42 % CV  -> log(1 + 0.42^2)
 
     # --- Density ---
@@ -389,7 +389,7 @@ Schindler_2017_imatinib <- function() {
     S0_mtd_l2   <- S0_mtd_l2_typ * exp(eta_S0_mtd)
     Smax_mtd_l1 <- exp(lsmax_mtd_l1)
     Smax_mtd_l2 <- exp(lsmax_mtd_l2)
-    KG_mtd      <- exp(lkg_mtd + etalkg_mtd)
+    KG_mtd      <- exp(lkgrow_mtd + etalkgrow_mtd)
     k_mtd       <- exp(lk_mtd)
     Kdrug_mtd   <- exp(lkdrug_mtd + etalkdrug_mtd)
 
@@ -398,7 +398,7 @@ Schindler_2017_imatinib <- function() {
     S0_vact_l2   <- S0_vact_l2_typ * exp(eta_S0_vact)
     Smax_vact_l1 <- exp(lsmax_vact_l1)
     Smax_vact_l2 <- exp(lsmax_vact_l2)
-    KG_vact      <- exp(lkg_vact + etalkg_vact)
+    KG_vact      <- exp(lkgrow_vact + etalkgrow_vact)
     k_vact       <- exp(lk_vact)
     Kdrug_vact   <- exp(lkdrug_vact + etalkdrug_vact)
 
@@ -407,7 +407,7 @@ Schindler_2017_imatinib <- function() {
     S0_vell_l2   <- S0_vell_l2_typ * exp(eta_S0_vell)
     Smax_vell_l1 <- exp(lsmax_vell_l1)
     Smax_vell_l2 <- exp(lsmax_vell_l2)
-    KG_vell      <- exp(lkg_vell + etalkg_vell)
+    KG_vell      <- exp(lkgrow_vell + etalkgrow_vell)
     k_vell       <- exp(lk_vell)
     Kdrug_vell   <- exp(lkdrug_vell + etalkdrug_vell)
 

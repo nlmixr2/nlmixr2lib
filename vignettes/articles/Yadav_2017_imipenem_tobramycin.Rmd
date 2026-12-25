@@ -125,7 +125,7 @@ Assumptions and deviations section.
 | k21 (FIXED)              | `lk21`            | 50       | 1/h             | Table 1 |
 | 1/k12 (shared SR and IR) | `mgt`             | 142      | min             | Table 1 (k12,SR^-1 = k12,IR^-1) |
 | Log MUT,IPM              | `log10_mut_ipm`   | -3.09    | log10 fraction  | Table 1 |
-| Kmax,IPM                 | `lkmax_ipm`       | 3.38     | 1/h             | Table 1 |
+| Kmax,IPM                 | `lkkill_ipm`       | 3.38     | 1/h             | Table 1 |
 | Hill,IPM                 | `lhill_ipm`       | 2.05     | (unitless)      | Table 1 |
 | KC50,SR,IPM              | `lkc50_sr_ipm`    | 0.202    | mg/L            | Table 1 |
 | KC50,IR,IPM              | `lkc50_ir_ipm`    | 96.6     | mg/L            | Table 1 |

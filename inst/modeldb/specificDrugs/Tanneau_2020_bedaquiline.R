@@ -31,7 +31,7 @@ Tanneau_2020_bedaquiline <- function() {
   paper_specific_compartments <- c("cum_kel")
   paper_specific_parameters <- c(
     "b50_pos",
-    "lkg_mgit",
+    "lkgrow_mgit",
     "lscale_haz"
   )
 
@@ -126,7 +126,7 @@ Tanneau_2020_bedaquiline <- function() {
     b50_pos <- fixed(0.5); label("Inoculated load giving half of Pmax; bacteria per inoculum (organisms)") # Table 2 'Bpatient50' 0.5 FIX
 
     # --- (iii) Growth in the MGIT tube (Table 2) ---
-    lkg_mgit <- log(3.37e-6); label("Logistic growth rate constant in the MGIT tube (1/(day*organisms))") # Table 2 'Kgrowth' 3.37e-6 [3.06e-6; 3.73e-6]
+    lkgrow_mgit <- log(3.37e-6); label("Logistic growth rate constant in the MGIT tube (1/(day*organisms))") # Table 2 'Kgrowth' 3.37e-6 [3.06e-6; 3.73e-6]
     lbmax_mgit <- log(1.68e5); label("Maximum bacterial carrying capacity in the MGIT tube (organisms)") # Table 2 'Bsputummax' 1.68e5 [1.47e5; 1.89e5]
     lscale_haz <- log(2.63e-6); label("Hazard of a positive signal per bacterium in the tube (1/(day*organisms))") # Table 2 'Scaling of hazard' 2.63e-6 [2.24e-6; 3.15e-6]
 
@@ -177,7 +177,7 @@ Tanneau_2020_bedaquiline <- function() {
 
     # Bacteria inoculated into the MGIT tube, capped at the tube carrying
     # capacity (NONMEM `IF(N0.GT.NMAX) N0 = NMAX`).
-    kg_mgit <- exp(lkg_mgit)
+    kgrow_mgit <- exp(lkgrow_mgit)
     bmax_mgit <- exp(lbmax_mgit)
     scale_haz <- exp(lscale_haz)
     b_inoc <- min(mbl * exp(iov_mbl), bmax_mgit)
@@ -192,8 +192,8 @@ Tanneau_2020_bedaquiline <- function() {
     #   H(tau) = (scale_haz/kg) * log(1 + b_inoc*(exp(kg*bmax*tau) - 1)/bmax),
     # so a positive sample's time-to-positivity has survival exp(-H(tau)).
     # ttp_med_mgit is its median, tau at H = log(2).
-    ttp_med_mgit <- log(1 + bmax_mgit * (exp(log(2) * kg_mgit / scale_haz) - 1) / b_inoc) /
-      (kg_mgit * bmax_mgit)
+    ttp_med_mgit <- log(1 + bmax_mgit * (exp(log(2) * kgrow_mgit / scale_haz) - 1) / b_inoc) /
+      (kgrow_mgit * bmax_mgit)
 
     prob_culture_pos ~ add(addSd_prob_culture_pos)
   })

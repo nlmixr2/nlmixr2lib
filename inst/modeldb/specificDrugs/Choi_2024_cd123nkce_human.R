@@ -132,7 +132,7 @@ Choi_2024_cd123nkce_human <- function() {
     label("Hill coefficient of synapse-driven killing (unitless)") # Table 1 AML: gamma = 1.04 (footnote g: in vitro estimate)
 
     # CD123+ AML cell growth (Table 1 AML)
-    lkg <- fixed(log(0.0288))
+    lkgrow <- fixed(log(0.0288))
     label("First-order growth rate constant of CD123+ AML cells (1/h)") # Table 1 AML: kg = 0.0288 (footnote i: doubling time 24 h)
     tcmax <- fixed(3252)
     label("Maximum capacity of CD123+ cells in blood (cells/uL)") # Table 1 AML: TCmax = 3252 (footnote q: 95% above baseline)
@@ -167,7 +167,7 @@ Choi_2024_cd123nkce_human <- function() {
     kmax <- exp(lkkill)
     ec50 <- exp(lec50)
     hill <- exp(lhill)
-    kg <- exp(lkg)
+    kgrow <- exp(lkgrow)
     kout <- exp(lkout)
     slope_nk <- exp(lslope_nk)
 
@@ -216,7 +216,7 @@ Choi_2024_cd123nkce_human <- function() {
     kkill <- kmax * synapse^hill / (ec50^hill + synapse^hill)
 
     # CD123+ AML cells: logistic growth to TCmax minus synapse killing (Table S2 'ddt_TA')
-    d/dt(cd123cell_central) <- kg * cd123cell_central * (1 - cd123cell_central / tcmax) -
+    d/dt(cd123cell_central) <- kgrow * cd123cell_central * (1 - cd123cell_central / tcmax) -
       kkill * cd123cell_central
     cd123cell_central(0) <- rbase_cd123
 

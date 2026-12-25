@@ -87,19 +87,19 @@ Mahadevan_2026_polymyxinB_meropenem_fosfomycin_KP00521 <- function() {
     log10mf_rrr <- -5.15; label("Log10 mutant frequency at baseline of the PMB-R / MEM-R / FOF-R subpopulation (fraction)") # Table 2: log10 MF, PMB_R/MEM_R/FOF_R = -5.15 (%CV 2.64)
 
     # ---- Drug effect of polymyxin B (Table 2) ------------------------------
-    kmax_pmb <- 6.61; label("Maximum killing rate constant of polymyxin B (1/h)")                         # Table 2: KmaxPMB = 6.61 (%CV 5.84); this is the lower bound of the "6.61-13.42 h-1" range quoted in the Results for the non-BRKP28 isolates
+    kkill_pmb <- 6.61; label("Maximum killing rate constant of polymyxin B (1/h)")                         # Table 2: KmaxPMB = 6.61 (%CV 5.84); this is the lower bound of the "6.61-13.42 h-1" range quoted in the Results for the non-BRKP28 isolates
     kc50_pmb_i <- 2.68; label("Polymyxin B concentration causing 50% of KmaxPMB in the PMB-intermediate subpopulation (mg/L)")  # Table 2: KC50,PMB,I = 2.68 (%CV 14.2)
     kc50_pmb_r <- 38.34; label("Polymyxin B concentration causing 50% of KmaxPMB in the PMB-resistant subpopulation (mg/L)")    # Table 2: KC50,PMB,R = 38.34 (%CV 7.18)
     hill_pmb <- 0.79; label("Hill coefficient of polymyxin B killing (unitless)")                         # Table 2: Hill coefficient of polymyxin B = 0.79 (%CV 5.62)
 
     # ---- Drug effect of meropenem (Table 2) --------------------------------
-    kmax_mem <- 3.05; label("Maximum killing rate constant of meropenem (1/h)")                           # Table 2: KmaxMEM = 3.05 (%CV 18.8); Results: "the blaNDM-4 producer displayed a lower Kmax for meropenem (3.05 h-1)"
+    kkill_mem <- 3.05; label("Maximum killing rate constant of meropenem (1/h)")                           # Table 2: KmaxMEM = 3.05 (%CV 18.8); Results: "the blaNDM-4 producer displayed a lower Kmax for meropenem (3.05 h-1)"
     kc50_mem_i <- 44.2; label("Meropenem concentration causing 50% of KmaxMEM in the MEM-intermediate subpopulation (mg/L)")    # Table 2: KC50,MEM,I = 44.2 (%CV 16.5)
     kc50_mem_r <- 284; label("Meropenem concentration causing 50% of KmaxMEM in the MEM-resistant subpopulation (mg/L)")        # Table 2: KC50,MEM,R = 284 (%CV 11.5)
     hill_mem <- 0.84; label("Hill coefficient of meropenem killing (unitless)")                           # Table 2: Hill coefficient of meropenem = 0.84 (%CV 11.6)
 
     # ---- Drug effect of fosfomycin (Table 2) -------------------------------
-    kmax_fof <- 4.01; label("Maximum killing rate constant of fosfomycin (1/h)")                          # Table 2: KmaxFOF = 4.01 (%CV 16.4)
+    kkill_fof <- 4.01; label("Maximum killing rate constant of fosfomycin (1/h)")                          # Table 2: KmaxFOF = 4.01 (%CV 16.4)
     kc50_fof_i <- 26.1; label("Fosfomycin concentration causing 50% of KmaxFOF in the FOF-intermediate subpopulation (mg/L)")   # Table 2: KC50,FOF,I = 26.1 (%CV 30.4)
     kc50_fof_r <- 761.7; label("Fosfomycin concentration causing 50% of KmaxFOF in the FOF-resistant subpopulation (mg/L)")     # Table 2: KC50,FOF,R = 761.7 (%CV 22.9)
     hill_fof <- 0.77; label("Hill coefficient of fosfomycin killing (unitless)")                          # Table 2: Hill coefficient of fosfomycin = 0.77 (%CV 8.81)
@@ -129,12 +129,12 @@ Mahadevan_2026_polymyxinB_meropenem_fosfomycin_KP00521 <- function() {
     # No mechanistic-synergy multiplier: this isolate has intact porins, so the
     # Table 2 Imax / IC50 / Hill synergy rows are "-" and the combination effect
     # is subpopulation synergy alone.
-    kill_iii <- kmax_pmb * cpmb^hill_pmb / (cpmb^hill_pmb + kc50_pmb_i^hill_pmb) +
-      kmax_mem * cmem^hill_mem / (cmem^hill_mem + kc50_mem_i^hill_mem) +
-      kmax_fof * cfof^hill_fof / (cfof^hill_fof + kc50_fof_i^hill_fof)
-    kill_rrr <- kmax_pmb * cpmb^hill_pmb / (cpmb^hill_pmb + kc50_pmb_r^hill_pmb) +
-      kmax_mem * cmem^hill_mem / (cmem^hill_mem + kc50_mem_r^hill_mem) +
-      kmax_fof * cfof^hill_fof / (cfof^hill_fof + kc50_fof_r^hill_fof)
+    kill_iii <- kkill_pmb * cpmb^hill_pmb / (cpmb^hill_pmb + kc50_pmb_i^hill_pmb) +
+      kkill_mem * cmem^hill_mem / (cmem^hill_mem + kc50_mem_i^hill_mem) +
+      kkill_fof * cfof^hill_fof / (cfof^hill_fof + kc50_fof_i^hill_fof)
+    kill_rrr <- kkill_pmb * cpmb^hill_pmb / (cpmb^hill_pmb + kc50_pmb_r^hill_pmb) +
+      kkill_mem * cmem^hill_mem / (cmem^hill_mem + kc50_mem_r^hill_mem) +
+      kkill_fof * cfof^hill_fof / (cfof^hill_fof + kc50_fof_r^hill_fof)
 
     # ---- 4. Bacterial life-cycle system (equations 2 and 3) ----------------
     d/dt(bact_intermediate_intermediate_intermediate1) <-

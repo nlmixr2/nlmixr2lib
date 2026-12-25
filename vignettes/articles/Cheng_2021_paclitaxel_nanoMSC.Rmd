@@ -93,7 +93,7 @@ four files share are listed once.
 | `propSd`, `propSd_Clung` | 1.16 / 0.649; 0.812 / 0.545; 0.873 / 0.581 | Table 1 RUV rows (solution; NP; nano-MSC) |
 | `lkge_ctrl`, `lkge_solution`, `lkge_np`, `lkge_msc` | 0.00339, 0.00372, 0.00417, 0.00588 1/h | Table 2 |
 | `lrbase_ctrl`, `lrbase_solution`, `lrbase_np`, `lrbase_msc` | 0.360, 0.376, 0.539, 0.227 x 10^6 photon/s | Table 2 |
-| `lkkill`, `lkmax_np` | 0.00343, 0.000427 1/h | Table 2 |
+| `lkkill`, `lkkill_np` | 0.00343, 0.000427 1/h | Table 2 |
 | `lkkill_msc` | 4.35e-6 1/(h ng/mL) | Table 2 |
 | `lic50`, `lic50_np` | 1.5, 5.7 ng/mL | Table 2, literature ref 16 (fixed) |
 | `etalrbase` | 0.929 (96.4% CV read as 100 x omega) | Table 2 |

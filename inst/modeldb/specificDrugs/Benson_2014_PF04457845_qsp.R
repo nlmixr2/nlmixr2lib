@@ -523,7 +523,7 @@ Benson_2014_PF04457845_qsp <- function() {
     # ---------- PF-04457845 PK parameters ------------------------------
     emax_pfm       <- fixed(0.773)       ; label("PF-04457845 bioavailability Emax Emax_PFM; SBML (fraction)")   # SBML Model S1 Emax_PFM = 0.773 (Errata: Table S1 lists 0.0773 -- SBML value used)
     ed50           <- fixed(0.53)        ; label("PF-04457845 bioavailability ED50 (mg)")                        # Table S1 ED50 = 0.53 mg; fitted Pfizer CT I
-    kabs_pfm       <- fixed(2.2)         ; label("PF-04457845 absorption rate kabs_PFM (1/h)")                   # Table S1 kabs_PFM = 2.2/h; fitted Pfizer CT I
+    ka_pfm       <- fixed(2.2)         ; label("PF-04457845 absorption rate kabs_PFM (1/h)")                   # Table S1 kabs_PFM = 2.2/h; fitted Pfizer CT I
     kin_pfm        <- fixed(0.117)       ; label("PF-04457845 plasma-to-ROB rate kin_PFM (1/h)")                 # Table S1 kin_PFM = 0.117/h; fitted Pfizer CT I
     kout_pfm       <- fixed(0.18)        ; label("PF-04457845 ROB-to-plasma rate kout_PFM (1/h)")                # Table S1 kout_PFM = 0.18/h; fitted Pfizer CT I
     klinear_pfm    <- fixed(0.0803)      ; label("PF-04457845 linear elimination rate klinear_PFM (1/h)")        # Table S1 k_linear_PFM = 0.0803/h; fitted Pfizer CT I
@@ -725,7 +725,7 @@ Benson_2014_PF04457845_qsp <- function() {
     v_s_b_m <- v_bbb_microvascular_endothelial * ktr_m_p_s * (sea_brain - sea_mec)
 
     # ---- PF-04457845 disposition (in ng amount units; Default compartment size 1 L)
-    v_absorp <- kabs_pfm * pf_gut
+    v_absorp <- ka_pfm * pf_gut
     v_dist   <- kout_pfm * pf_p_amt - kin_pfm * pf_r_amt
     v_elim   <- klinear_pfm * pf_p_amt + vm_pfm * pf_p_amt / (km_pfm + pf_p_amt / vss_pf) / vss_pf
 

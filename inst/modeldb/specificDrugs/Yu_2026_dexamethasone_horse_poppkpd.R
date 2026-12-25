@@ -183,7 +183,7 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     lv_blood <- fixed(log(0.07072)); label("Blood volume per kg body weight Vb/BW (L/kg)") # $PK Vp = 70.72*BW mL; Table S1 38.90 L at 550 kg
     lv_liver <- fixed(log(0.013045)); label("Liver volume per kg body weight Vl/BW (L/kg)") # $PK V1 = 13.045*BW mL; Table S1 7.15 L at 550 kg
     lv_remainder <- fixed(log(0.91628)); label("Remainder-tissue volume per kg body weight Vr/BW (L/kg)") # $PK V2 = 916.28*BW mL; Table S1 504 L at 550 kg
-    lqco <- fixed(log(3.570)); label("Cardiac output per kg body weight Qco/BW (L/h/kg)") # $PK Qco = 3570*BW mL/h; Table S1 1964 L/h at 550 kg
+    lqc <- fixed(log(3.570)); label("Cardiac output per kg body weight Qco/BW (L/h/kg)") # $PK Qco = 3570*BW mL/h; Table S1 1964 L/h at 550 kg
     lq_liver <- fixed(log(1.18463)); label("Liver blood flow per kg body weight Ql/BW (L/h/kg)") # $PK Q1 = 1184.63*BW mL/h; Table S1 652 L/h at 550 kg
     lq_remainder <- fixed(log(2.39544)); label("Remainder-tissue blood flow per kg body weight Qr/BW (L/h/kg)") # $PK Q2 = 2395.44*BW mL/h (Table S1 1312 L/h at 550 kg is 2385.45 mL/h/kg)
     lq_urine <- fixed(log(0.00124)); label("Urine flow per kg body weight CLu/BW (L/h/kg)") # $PK CLu = 1.24*BW mL/h; Table S1 0.682 L/h at 550 kg
@@ -248,7 +248,7 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     v_blood <- exp(lv_blood) * WT
     v_liver <- exp(lv_liver) * WT
     v_remainder <- exp(lv_remainder) * WT
-    qco <- exp(lqco) * WT
+    qc <- exp(lqc) * WT
     q_liver <- exp(lq_liver) * WT
     q_remainder <- exp(lq_remainder) * WT
     q_urine <- exp(lq_urine) * WT
@@ -311,7 +311,7 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     # Blood, liver and remainder tissue (Eqs. 6-8 as coded in $DES)
     d/dt(a_blood) <- input_iv_im + input_ia +
       q_liver * cliver * fut + q_remainder * cremainder / kp_remainder -
-      qco * Cc - cl_renal * Cc
+      qc * Cc - cl_renal * Cc
     d/dt(a_liver) <- q_liver * (Cc - cliver * fut) - clint * cliver * fut
     d/dt(a_remainder) <- q_remainder * (Cc - cremainder / kp_remainder)
 

@@ -144,7 +144,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     label("Hill coefficient of synapse-driven killing (unitless)") # Table 1 NHP: gamma = 1.04 (from in vitro model, footnote g)
 
     # CD123+ cell growth with tolerance feedback (Table 1 NHP; Appendix S1 Eqs 20-21)
-    lkg <- log(0.31)
+    lkgrow <- log(0.31)
     label("First-order growth rate constant of CD123+ cells (1/h)") # Table 1 NHP: kg = 0.31 (RSE 50%)
     lktol <- log(0.0032)
     label("Rate constant of the tolerance moderator of CD123+ cell regrowth (1/h)") # Table 1 NHP: ktol = 0.0032 (RSE 55.9%)
@@ -175,7 +175,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     etalkada ~ 17.7241 # Table 1 NHP: IIV KADA = 4.21 (RSE 17.7%)
     etalksyn ~ 0.3249 # Table 1 NHP: IIV kinTP = 0.57 (RSE 22.6%)
     etaltarget_scale ~ 0.3721 # Table 1 NHP: IIV alpha = 0.61 (RSE 19.8%)
-    etalkg ~ 0.6889 # Table 1 NHP: IIV kg = 0.83 (RSE 26.8%)
+    etalkgrow ~ 0.6889 # Table 1 NHP: IIV kg = 0.83 (RSE 26.8%)
     etalktol ~ 2.6569 # Table 1 NHP: IIV ktol = 1.63 (RSE 43.6%)
     etaldelta_tol ~ 0.2809 # Table 1 NHP: IIV delta = 0.53 (RSE 35.5%)
   })
@@ -201,7 +201,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     kmax <- exp(lkkill)
     ec50 <- exp(lec50)
     hill <- exp(lhill)
-    kg <- exp(lkg + etalkg)
+    kgrow <- exp(lkgrow + etalkgrow)
     ktol <- exp(lktol + etalktol)
     delta_tol <- exp(ldelta_tol + etaldelta_tol)
     kout <- exp(lkout)
@@ -264,7 +264,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     nkcell_central(0) <- rbase_nk
 
     # CD123+ cells with moderator-mediated tolerance (Appendix S1 Eqs 20-21)
-    d/dt(cd123cell_central) <- kg * (1 - (moderator1 / rbase_cd123)^delta_tol) * cd123cell_central -
+    d/dt(cd123cell_central) <- kgrow * (1 - (moderator1 / rbase_cd123)^delta_tol) * cd123cell_central -
       kkill * cd123cell_central
     d/dt(moderator1) <- ktol * (cd123cell_central - moderator1)
     cd123cell_central(0) <- rbase_cd123

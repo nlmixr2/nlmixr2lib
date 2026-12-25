@@ -64,13 +64,13 @@ Table 1. The table below collects them.
 | `k_le` | delta | 0.24 /h | Table 1 (estimated) |
 | `growth_ecoli` | sigma | 0.28 /h | Table 1 (estimated) |
 | `nmax_ecoli` | N<sub>emax</sub> | 484577 CFU | Table 1 (estimated) |
-| `kmax_ecoli` | d | 1.01 /h | Table 1 (calibrated) |
+| `kkill_ecoli` | d | 1.01 /h | Table 1 (calibrated) |
 | `c50_ecoli_s` | C<sub>s50</sub> | 0.25 ug/mL | Table 1 (Liu 2021) |
 | `c50_ecoli_r` | C<sub>r50</sub> | 0.471 ug/mL | Table 1 (calibrated) |
 | `fcost_ecoli` | c | 0.05 | Table 1 (calibrated) |
 | `growth_pmult` | lambda | 0.25 /h | Table 1 (calibrated) |
 | `nmax_pmult` | N<sub>mmax</sub> | 512861 CFU | Table 1 (calibrated) |
-| `kmax_pmult` | eta | 0.40 /h | Table 1 (calibrated) |
+| `kkill_pmult` | eta | 0.40 /h | Table 1 (calibrated) |
 | `c50_pmult_s` | L<sub>s50</sub> | 0.016 ug/mL | Table 1 (Bello 2019) |
 | `c50_pmult_r` | L<sub>r50</sub> | 0.125 ug/mL | Table 1 (Bello 2019) |
 | `fcost_pmult` | p | 0.05 (0.10 cleared) | Table 1 (calibrated) |

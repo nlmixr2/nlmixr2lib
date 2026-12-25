@@ -110,7 +110,7 @@ which agree with each other.
 | `mw` | 146000 g/mol | Parameters.csv `MWantiPD1` |
 | `v_plasma` | 2.75 L | Parameters.csv `Vblood`; Assignments.csv A9 |
 | `kd_pd1` | 0.076595741 nmol | Parameters.csv `antiPD1_KD` |
-| `kg_tumor` (mu) | 0.4 1/day | Parameters.csv `mu`; Assignments.csv A16 |
+| `kgrow_tumor` (mu) | 0.4 1/day | Parameters.csv `mu`; Assignments.csv A16 |
 | `kv1` | 0.01 1/day | Parameters.csv `kv1`; Assignments.csv A17 |
 | `kdeath_tumor` (beta_tumor) | 0.0231 1/day | Parameters.csv `beta_tumor`; Assignments.csv A18 |
 | `kkill` | 0.3 1/day | Parameters.csv `kkill`; Assignments.csv A19 |
@@ -227,7 +227,7 @@ lnorm_code <- function(n, m, s) {
 vp <- data.frame(
   id = seq_len(n_vp),
   TUM_VOL = runif(n_vp, 0.01, 10) * 1000,
-  kg_tumor = runif(n_vp, 0.2, 0.4),
+  kgrow_tumor = runif(n_vp, 0.2, 0.4),
   kv1 = runif(n_vp, 0.005, 0.01),
   kdeath_tumor = runif(n_vp, 0.01155, 0.0231),
   kkill = runif(n_vp, 0.15, 0.3),

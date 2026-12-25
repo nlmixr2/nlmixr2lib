@@ -38,12 +38,19 @@ Alexandre_2025_delafloxacin <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   paper_specific_parameters <- c(
+
     "cfu0r",
+
     "linoc_atcc",
+
     "linoc_ec02",
+
     "linoc_ec11",
-    "lkg_ec02",
-    "lkg_ec11"
+
+    "lkgrow_ec02",
+
+    "lkgrow_ec11"
+
   )
 
   compartmentData <- list(
@@ -127,8 +134,8 @@ Alexandre_2025_delafloxacin <- function() {
     cfu0r     <- fixed(1)    ; label("Initial pre-existing resistant bacterial population (CFU/mL)")  # Methods and Text S1: R_0 = 1 CFU/mL (low spontaneous mutation frequency <= 10^-8)
 
     lkgrow_atcc <- log(1.03) ; label("Specific growth rate constant of susceptible population, ATCC 25922 (1/h)") # Table S2: Growth rate S population = 1.03 h-1 (5.5% RSE)
-    lkg_ec02 <- log(1.03) ; label("Specific growth rate constant of susceptible population, EC02 (1/h)")       # Table S2: Growth rate S population = 1.03 h-1 (7.1% RSE)
-    lkg_ec11 <- log(1.09) ; label("Specific growth rate constant of susceptible population, EC11 (1/h)")       # Table S2: Growth rate S population = 1.09 h-1 (8.7% RSE)
+    lkgrow_ec02 <- log(1.03) ; label("Specific growth rate constant of susceptible population, EC02 (1/h)")       # Table S2: Growth rate S population = 1.03 h-1 (7.1% RSE)
+    lkgrow_ec11 <- log(1.09) ; label("Specific growth rate constant of susceptible population, EC11 (1/h)")       # Table S2: Growth rate S population = 1.09 h-1 (8.7% RSE)
 
     lbmax_atcc <- log(1.03e9) ; label("Maximum bacterial population capacity, ATCC 25922 (CFU/mL)") # Table S2: Maximum S population = 1.03e9 CFU/mL (17.6% RSE)
     lbmax_ec02 <- log(9.67e8) ; label("Maximum bacterial population capacity, EC02 (CFU/mL)")       # Table S2: Maximum S population = 9.67e8 CFU/mL (10.8% RSE)
@@ -199,7 +206,7 @@ Alexandre_2025_delafloxacin <- function() {
       }
     } else if (BACT == 2) {
       inoc <- exp(linoc_ec02)
-      kg_s <- exp(lkg_ec02)
+      kg_s <- exp(lkgrow_ec02)
       bmax <- exp(lbmax_ec02)
       fr_r <- fr_ec02
       if (PH_MEDIUM < 6.15) {
@@ -215,7 +222,7 @@ Alexandre_2025_delafloxacin <- function() {
       }
     } else {
       inoc <- exp(linoc_ec11)
-      kg_s <- exp(lkg_ec11)
+      kg_s <- exp(lkgrow_ec11)
       bmax <- exp(lbmax_ec11)
       fr_r <- fr_ec11
       if (PH_MEDIUM < 6.15) {

@@ -74,8 +74,8 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim <- function() {
 
   ini({
     # --- Structural growth model (Table S4, "Structural model parameters") ---
-    log10inoc_s <- fixed(6.86); label("Inoculum of the susceptible subpopulation; the static time-kill estimate (log10 CFU/mL)") # Table S4: 6.86 FIX to TKC parameter
-    log10inoc_r <- 2.89;        label("Inoculum of the resistant subpopulation (log10 CFU/mL)")                                          # Table S4: 2.89 [2.68-2.99]
+    log10_cfu0_s <- fixed(6.86); label("Inoculum of the susceptible subpopulation; the static time-kill estimate (log10 CFU/mL)") # Table S4: 6.86 FIX to TKC parameter
+    log10_cfu0_r <- 2.89;        label("Inoculum of the resistant subpopulation (log10 CFU/mL)")                                          # Table S4: 2.89 [2.68-2.99]
     log10_cfumax   <- 9.73;        label("Maximum bacterial capacity Bmax (log10 CFU/mL)")                                                  # Table S4: 9.73 [9.50-9.91]
     kgrow_susceptible         <- fixed(1.81); label("Growth rate of the susceptible subpopulation; the static time-kill estimate (1/h)")      # Table S4: 1.81 FIX to TKC parameter
     kgrow_resistant         <- fixed(0.45); label("Growth rate of the resistant subpopulation; the static time-kill estimate (1/h)")        # Table S4: 0.45 FIX to TKC parameter
@@ -116,8 +116,8 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim <- function() {
     hillint_caz_fof_r  <- fixed(0.239);  label("Hill factor of ceftazidime in the interaction on the fosfomycin EC50 on; R (unitless)")                               # Table S4: 0.239 FIX to TKC parameter
 
     # --- Less susceptible (3x MIC) subpopulation model (Table S4, "Less susceptible subpopulation model") ---
-    log10inoc_rcza <- fixed(-18); label("Inoculum of the ceftazidime/avibactam less susceptible subpopulation; the final estimate (log10 CFU/mL)") # Table S4: -18, footnote 3 "parameter was fixed to final estimate"
-    log10inoc_rfof <- -2.15;      label("Inoculum of the fosfomycin less susceptible subpopulation (log10 CFU/mL)")                                         # Table S4: -2.15 [-2.98 to -1.52]
+    log10_cfu0_rcza <- fixed(-18); label("Inoculum of the ceftazidime/avibactam less susceptible subpopulation; the final estimate (log10 CFU/mL)") # Table S4: -18, footnote 3 "parameter was fixed to final estimate"
+    log10_cfu0_rfof <- -2.15;      label("Inoculum of the fosfomycin less susceptible subpopulation (log10 CFU/mL)")                                         # Table S4: -2.15 [-2.98 to -1.52]
     kgr2           <- 2.37;       label("Growth rate of both less susceptible subpopulations (1/h)")                                                        # Table S4: 2.37 [2.09-2.68]; merged to one parameter for both subpopulations (Text S5)
 
     ec50_cza_rcza  <- 0.576;      label("EC50 of ceftazidime suppressing the CZA less susceptible subpopulation (mg/L)")  # Table S4: 0.576 [0.441-0.765]
@@ -135,8 +135,8 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim <- function() {
     # --- Variability model (Table S4, "Variability model") ---
     # Table S4 footnote 5: %CV = sqrt(exp(omega^2) - 1) * 100%, i.e. omega^2 = log(CV^2 + 1).
     # Text S5: the static-model IIV on the growth rate of (R) was not needed for the hollow fiber data.
-    etalog10inoc_r    ~ log(1 + 0.482^2)  # Table S4: inter-experimental variability on the inoculum of (R) = 48.2 %CV [40.4-56.9]
-    etalog10inoc_rcza ~ log(1 + 0.477^2)  # Table S4: inter-experimental variability on the inoculum of the CZA less susceptible subpopulation = 47.7 %CV [28.6-65.9]
+    etalog10_cfu0_r    ~ log(1 + 0.482^2)  # Table S4: inter-experimental variability on the inoculum of (R) = 48.2 %CV [40.4-56.9]
+    etalog10_cfu0_rcza ~ log(1 + 0.477^2)  # Table S4: inter-experimental variability on the inoculum of the CZA less susceptible subpopulation = 47.7 %CV [28.6-65.9]
 
     addSd          <- 3.28;  label("Additive residual SD on the log10 total bacterial count (log10 CFU/mL)")               # Table S4: additive residual variability on the total bacterial count sigma = 3.28 [2.98-3.67]
     addSd_CFUrcza  <- 0.906; label("Additive residual SD on the log10 CZA less susceptible count (log10 CFU/mL)")          # Table S4: additive residual variability on less susceptible sigma = 0.906 [0.837-1.00]; ONE shared parameter was estimated for both less susceptible subpopulations (Text S5), reproduced here as two identical entries because rxode2 requires one residual parameter per endpoint
@@ -152,10 +152,10 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim <- function() {
     # variation on the tabulated log10 inocula (Text S5). See the vignette
     # Assumptions section for why the eta is applied to the log10-scale value
     # rather than to the linear CFU count.
-    inoc_s    <- 10^log10inoc_s                                  # CFU/mL
-    inoc_r    <- 10^(log10inoc_r * exp(etalog10inoc_r))          # CFU/mL
-    inoc_rcza <- 10^(log10inoc_rcza * exp(etalog10inoc_rcza))    # CFU/mL
-    inoc_rfof <- 10^log10inoc_rfof                               # CFU/mL
+    inoc_s    <- 10^log10_cfu0_s                                  # CFU/mL
+    inoc_r    <- 10^(log10_cfu0_r * exp(etalog10_cfu0_r))          # CFU/mL
+    inoc_rcza <- 10^(log10_cfu0_rcza * exp(etalog10_cfu0_rcza))    # CFU/mL
+    inoc_rfof <- 10^log10_cfu0_rfof                               # CFU/mL
     bmax      <- 10^log10_cfumax                                    # CFU/mL
 
     # ---- 2. Nominal hollow fiber pharmacokinetics (main-text Table 1) ----

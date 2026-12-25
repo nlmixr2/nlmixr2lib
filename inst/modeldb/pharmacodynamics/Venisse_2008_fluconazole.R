@@ -59,7 +59,7 @@ Venisse_2008_fluconazole <- function() {
     # Venisse 2008 Methods (PK-PD analysis paragraph): V = 0.4 liters fixed.
 
     # ----- Candida population dynamics (shared across all 6 experiments) -----
-    lkg <- log(0.864)
+    lkgrow <- log(0.864)
     label("Candida natural growth rate constant Kg (1/h)")
     # Venisse 2008 Table 2: Kg = 0.864 1/h, SE = 0.0321.
     lkd <- log(0.0414)
@@ -102,7 +102,7 @@ Venisse_2008_fluconazole <- function() {
     # ----- Back-transform structural parameters -----
     cl   <- exp(lcl)
     vc   <- exp(lvc)
-    kg   <- exp(lkg)
+    kgrow   <- exp(lkgrow)
     kd   <- exp(lkd)
     nmax <- exp(lnmax + etalnmax)
     ke   <- exp(lke)
@@ -124,7 +124,7 @@ Venisse_2008_fluconazole <- function() {
     # analysis paragraph and Eq 3 / Eq 4).
     d/dt(central) <- -kel * central
     d/dt(candida) <-
-      kg * (1 - candida / nmax) * (1 - e_flu) * candida -
+      kgrow * (1 - candida / nmax) * (1 - e_flu) * candida -
       kd * candida -
       ke * candida
 

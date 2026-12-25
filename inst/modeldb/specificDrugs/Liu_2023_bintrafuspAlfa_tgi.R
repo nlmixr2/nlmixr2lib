@@ -92,7 +92,7 @@ Liu_2023_bintrafuspAlfa_tgi <- function() {
   ini({
     lrbase <- log(56.3)
     label("Baseline SLD at the screening scan IBASE (mm)") # Supplementary Table S2: IBASE = 56.3 mm (RSE 2.6%)
-    lkg <- log(1.43)
+    lkgrow <- log(1.43)
     label("Zero-order tumour growth rate KG (mm/week)") # Supplementary Table S2: KG = 1.43 mm/week (RSE 13%)
     lkd <- log(0.0306)
     label("First-order drug-induced tumour shrinkage rate constant kD (1/week)") # Supplementary Table S2: kD = 0.0306 /week (RSE 17%)
@@ -100,7 +100,7 @@ Liu_2023_bintrafuspAlfa_tgi <- function() {
     label("Rate constant of disappearance of drug effect (resistance) lambda (1/week)") # Supplementary Table S2: lambda = 0.00559 /week (RSE 25%)
 
     etalrbase ~ 0.373 # Supplementary Table S2: omega^2 IBASE = 0.373
-    etalkg ~ 1.00 # Supplementary Table S2: omega^2 KG = 1.00
+    etalkgrow ~ 1.00 # Supplementary Table S2: omega^2 KG = 1.00
     etalkd ~ 0.650 # Supplementary Table S2: omega^2 kD = 0.650
 
     etaRUV ~ 0.0288 # Supplementary Table S2: 'sigma^2 EPS-TS (Variance)' = 0.0288 (RSE 63%), random effect on the residual-error magnitude
@@ -111,7 +111,7 @@ Liu_2023_bintrafuspAlfa_tgi <- function() {
 
   model({
     rbase <- exp(lrbase + etalrbase)
-    kg <- exp(lkg + etalkg)
+    kgrow <- exp(lkgrow + etalkgrow)
     kd <- exp(lkd + etalkd)
     lambda <- exp(llambda)
 
@@ -122,7 +122,7 @@ Liu_2023_bintrafuspAlfa_tgi <- function() {
     onTrt <- t >= T_SCAN_TO_DOSE
     tTrt <- (t - T_SCAN_TO_DOSE) * onTrt
 
-    d/dt(tumor_size) <- kg - kd * onTrt * exp(-lambda * tTrt) * tumor_size
+    d/dt(tumor_size) <- kgrow - kd * onTrt * exp(-lambda * tTrt) * tumor_size
     tumor_size(0) <- rbase
 
     # Proportional error with a subject-level random effect on its magnitude.

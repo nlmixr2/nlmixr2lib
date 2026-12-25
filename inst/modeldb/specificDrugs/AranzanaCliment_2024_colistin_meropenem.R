@@ -36,8 +36,8 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
     "int_2092",
     "kada_1845",
     "kada_2092",
-    "kg_1845",
-    "kg_2092",
+    "kgrow_1845",
+    "kgrow_2092",
     "ofv_1845",
     "ofv_2092"
   )
@@ -236,7 +236,7 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
 
     # ---- Strain AB1845 kill-model parameters (Data S1 run173.mod $PK and
     # logistic_regression.R create_input_data_per_strain('1845'))
-    kg_1845 <- fixed(1.01); label("Bacterial growth rate constant, AB1845 (1/h)") # Data S1 run173.mod: TVKG = 1.01
+    kgrow_1845 <- fixed(1.01); label("Bacterial growth rate constant, AB1845 (1/h)") # Data S1 run173.mod: TVKG = 1.01
     emax_col_1845 <- fixed(0.998); label("Maximal colistin kill rate, AB1845 (1/h)") # Data S1 run173.mod: TVEMAXCST = 0.998
     ec50_col_1845 <- fixed(0.374); label("Unbound colistin EC50 at the reference-strain MIC, AB1845 (mg/L)") # Data S1 run173.mod: TVEC50CST = MICC/0.5*0.374
     mic_ref_col_1845 <- fixed(0.5); label("Colistin MIC of reference strain AB1845 (mg/L)") # Methods Eq. 8: colistin MIC 0.5 mg/L for AB1845
@@ -251,7 +251,7 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
 
     # ---- Strain AB2092 kill-model parameters (Data S1 run174.mod $PK and
     # logistic_regression.R create_input_data_per_strain('2092'))
-    kg_2092 <- fixed(0.640); label("Bacterial growth rate constant, AB2092 (1/h)") # Data S1 run174.mod: TVKG = 0.640
+    kgrow_2092 <- fixed(0.640); label("Bacterial growth rate constant, AB2092 (1/h)") # Data S1 run174.mod: TVKG = 0.640
     emax_col_2092 <- fixed(4.66); label("Maximal colistin kill rate, AB2092 (1/h)") # Data S1 run174.mod: TVEMAXCST = 4.66
     ec50_col_2092 <- fixed(0.730); label("Unbound colistin EC50 at the reference-strain MIC, AB2092 (mg/L)") # Data S1 run174.mod: TVEC50CST = MICC/1*0.730
     mic_ref_col_2092 <- fixed(1); label("Colistin MIC of reference strain AB2092 (mg/L)") # Methods Eq. 8: colistin MIC 1 mg/L for AB2092
@@ -359,8 +359,8 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
     if (ksum_2092 == 0) ksum_2092 <- 0.1
     kcomb_2092 <- kmero_2092 * (1 + kcol_2092 / ksum_2092)^int_2092 + kcol_2092 * (1 + kmero_2092 / ksum_2092)^int_2092
 
-    d/dt(cfu_1845) <- (kg_1845 * (1 - cfu_1845 / bmax) - kcomb_1845) * cfu_1845
-    d/dt(cfu_2092) <- (kg_2092 * (1 - cfu_2092 / bmax) - kcomb_2092) * cfu_2092
+    d/dt(cfu_1845) <- (kgrow_1845 * (1 - cfu_1845 / bmax) - kcomb_1845) * cfu_1845
+    d/dt(cfu_2092) <- (kgrow_2092 * (1 - cfu_2092 / bmax) - kcomb_2092) * cfu_2092
     cfu_1845(0) <- inoc
     cfu_2092(0) <- inoc
 

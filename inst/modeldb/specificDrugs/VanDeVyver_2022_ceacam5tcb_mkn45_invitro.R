@@ -85,7 +85,7 @@ VanDeVyver_2022_ceacam5tcb_mkn45_invitro <- function() {
     label("Maximum killing rate kmax (1/h)") # Table S1 CEACAM5 MKN45: kmax = 0.114 1/h (RSE 16.5%)
     ltau <- fixed(log(18.5))
     label("Transit time of the killing-signal delay tau (h)") # Table S1 CEACAM5 MKN45: tau = 18.5 h (RSE 16.5%)
-    lkg <- fixed(log(0.0686))
+    lkgrow <- fixed(log(0.0686))
     label("Logistic tumor growth rate kg (1/h)") # Table S1 CEACAM5 MKN45: kg = 0.0686 1/h (RSE 7.17%)
     ltsmax <- fixed(log(414))
     label("Tumor carrying capacity K (cells/uL)") # Table S1 CEACAM5 MKN45: K = 414 cells/uL (RSE 10.8%)
@@ -103,7 +103,7 @@ VanDeVyver_2022_ceacam5tcb_mkn45_invitro <- function() {
     ec50 <- exp(lec50)
     kmax <- exp(lkkill)
     tau <- exp(ltau)
-    kg <- exp(lkg)
+    kgrow <- exp(lkgrow)
     tsmax <- exp(ltsmax)
     rbase <- exp(lrbase)
 
@@ -124,7 +124,7 @@ VanDeVyver_2022_ceacam5tcb_mkn45_invitro <- function() {
     # 1/h) and Figure S4 (S-shaped growth, drug-free plateau at K and treated
     # plateaus at K * (1 - k3/kg)) confirm standard logistic growth
     # kg * Tumor * (1 - Tumor/K).
-    d/dt(tumor) <- kg * (1 - tumor / tsmax) * tumor - effect3 * tumor
+    d/dt(tumor) <- kgrow * (1 - tumor / tsmax) * tumor - effect3 * tumor
     tumor(0) <- rbase
   })
 }

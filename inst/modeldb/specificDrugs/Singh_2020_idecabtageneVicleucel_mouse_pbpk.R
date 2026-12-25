@@ -225,7 +225,7 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     label("Initial total tumour volume at CAR T-cell dosing (mL)") # Methods (model-based simulations): 150 mm3 initial tumour burden; code adm5 doses 0.05-0.5 mL into V_Tumor. Scenario input, override per study
 
     # ---- Anti-BCMA PBPK-PD parameters (Table 2, PBPK-PD block, BCMA column; code <PARAMETER>) ----
-    lkg <- log(0.00305)
+    lkgrow <- log(0.00305)
     label("First-order exponential tumour growth rate; KgExp (1/h)") # Table 2 KgExpTumor BCMA = 0.00305 (12.7%); code Kg_Exp_Tumor_pop = 0.00305
     lkkill_max <- log(0.0486)
     label("Maximum first-order tumour-cell killing rate; Kkillmax (1/h)") # Table 2 KkillmaxCAR-T BCMA = 0.0486 (5.63%); code Kkill_max_pop = 0.0486
@@ -246,7 +246,7 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
   model({
     kel <- exp(lkel)
     v_lnode <- exp(lv_lnode)
-    kg <- exp(lkg)
+    kgrow <- exp(lkgrow)
     kkill_max <- exp(lkkill_max)
     kc50_kill <- exp(lkc50_kill)
     tau_kill <- exp(ltau_kill)
@@ -295,7 +295,7 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     d/dt(is_tumor) <- j_tumor * vp_tumor * vv_tumor - q_lymph_tumor * c_tumor_free + kexp * is_tumor
     d/dt(complex) <- kon * ((is_tumor / vi_tumor) * ag_car - complex) *
       (tumor_cell_density * ag_tumor - complex) - koff * complex
-    d/dt(tumor) <- kg * tumor - effect4 * tumor
+    d/dt(tumor) <- kgrow * tumor - effect4 * tumor
     d/dt(effect1) <- (kkill - effect1) / tau_kill
     d/dt(effect2) <- (effect1 - effect2) / tau_kill
     d/dt(effect3) <- (effect2 - effect3) / tau_kill

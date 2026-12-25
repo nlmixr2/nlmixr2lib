@@ -136,7 +136,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # =============================================================
     # Imipenem killing (sigmoidal Hill model)
     # =============================================================
-    lkmax_ipm <- log(3.38)
+    lkkill_ipm <- log(3.38)
     label("Maximum imipenem killing rate Kmax,IPM (1/h)")  # Yadav 2017 Table 1
     lhill_ipm <- log(2.05)
     label("Imipenem Hill coefficient (unitless)")  # Yadav 2017 Table 1 (Hill IPM)
@@ -177,7 +177,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # Effective parameters (exponentiation of log-transformed inputs).
     # No etas are estimated in the source MBM; see population$notes.
     k21          <- exp(lk21)
-    kmax_ipm     <- exp(lkmax_ipm)
+    kkill_ipm     <- exp(lkkill_ipm)
     hill_ipm     <- exp(lhill_ipm)
     kc50_sr_ipm  <- exp(lkc50_sr_ipm)
     kc50_ir_ipm  <- exp(lkc50_ir_ipm)
@@ -223,8 +223,8 @@ Yadav_2017_imipenem_tobramycin <- function() {
     ipm_hp        <- CU_IMIPENEM_MGL ^ hill_ipm
     kc50_sr_eff_h <- (om_effect * kc50_sr_ipm) ^ hill_ipm
     kc50_ir_eff_h <- (om_effect * kc50_ir_ipm) ^ hill_ipm
-    kill_sr       <- kmax_ipm * ipm_hp / (ipm_hp + kc50_sr_eff_h)
-    kill_ir       <- kmax_ipm * ipm_hp / (ipm_hp + kc50_ir_eff_h)
+    kill_sr       <- kkill_ipm * ipm_hp / (ipm_hp + kc50_sr_eff_h)
+    kill_ir       <- kkill_ipm * ipm_hp / (ipm_hp + kc50_ir_eff_h)
 
     # =============================================================
     # ODE system -- Bulitta two-state LCGM per subpopulation

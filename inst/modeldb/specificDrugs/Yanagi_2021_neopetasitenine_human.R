@@ -52,7 +52,7 @@ Yanagi_2021_neopetasitenine_human <- function() {
     "central_peta",
     "kidney_peta"
   )
-  paper_specific_parameters <- c("fup_peta")
+  paper_specific_parameters <- c("fu_peta")
 
   compartmentData <- list(
     depot = list(analyte = "neopetasitenine", units = "ug", specimen = "administration site", verified = TRUE),
@@ -157,7 +157,7 @@ Yanagi_2021_neopetasitenine_human <- function() {
     label("Neopetasitenine kidney:plasma concentration ratio; assumed equal to liver (unitless)") # not tabulated; set equal to the liver:plasma ratio 0.765
     bpr_peta <- fixed(0.826)
     label("Petasitenine blood:plasma concentration ratio (unitless)") # Table 1: blood-plasma ratio 0.826
-    fup_peta <- fixed(0.752)
+    fu_peta <- fixed(0.752)
     label("Petasitenine plasma unbound fraction (fraction)") # Table 1: plasma unbound fraction 0.752
     lkp_liver_peta <- fixed(log(0.674))
     label("Petasitenine liver:plasma concentration ratio (unitless)") # Table 1: liver-plasma ratio 0.674
@@ -215,11 +215,11 @@ Yanagi_2021_neopetasitenine_human <- function() {
     d/dt(liver_peta) <- ka_peta * depot_peta +
       fm * clint * (ch / kp_liver) * fu +
       q_liver * cbm - q_liver * chm * bpr_peta / kp_liver_peta -
-      clint_hepatic_peta * (chm / kp_liver_peta) * fup_peta
+      clint_hepatic_peta * (chm / kp_liver_peta) * fu_peta
     d/dt(central_peta) <- -(q_liver + q_kidney) * cbm + q_liver * chm * bpr_peta / kp_liver_peta +
       q_kidney * crm * bpr_peta / kp_kidney_peta
     d/dt(kidney_peta) <- q_kidney * cbm - q_kidney * crm * bpr_peta / kp_kidney_peta -
-      cl_renal_peta * (crm / kp_kidney_peta) * fup_peta
+      cl_renal_peta * (crm / kp_kidney_peta) * fu_peta
 
     # Only the bioavailable fraction Fa.Fg of an oral dose reaches the gut.
     f(depot) <- fafg

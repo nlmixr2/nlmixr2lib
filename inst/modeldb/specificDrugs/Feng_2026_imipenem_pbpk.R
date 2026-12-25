@@ -304,11 +304,11 @@ Feng_2026_imipenem_pbpk <- function() {
     # pediatric renal-impairment row, so fup_ped is applied to children of
     # every renal stratum; see the vignette Errata.
     # ---------------------------------------------------------------------
-    fup_adult      <- fixed(0.80000) ; label("Unbound fraction in plasma, adult with normal renal function (fraction)")  # Table 1 Fup 80%, and Supplementary Table S3 healthy adult rows
-    fup_adult_mild <- fixed(0.80588) ; label("Unbound fraction in plasma, adult with mild renal impairment (fraction)")      # Supplementary Table S3 Gibson mild
-    fup_adult_mod  <- fixed(0.82723) ; label("Unbound fraction in plasma, adult with moderate renal impairment (fraction)")  # Supplementary Table S3 Gibson moderate
-    fup_adult_sev  <- fixed(0.83352) ; label("Unbound fraction in plasma, adult with severe renal impairment (fraction)")    # Supplementary Table S3 Gibson severe
-    fup_ped        <- fixed(0.81217) ; label("Unbound fraction in plasma, children (fraction)")                              # Supplementary Table S3 Claesson 1992 row; the Bradley 2023 row gives 0.81182
+    fu_adult      <- fixed(0.80000) ; label("Unbound fraction in plasma, adult with normal renal function (fraction)")  # Table 1 Fup 80%, and Supplementary Table S3 healthy adult rows
+    fu_adult_mild <- fixed(0.80588) ; label("Unbound fraction in plasma, adult with mild renal impairment (fraction)")      # Supplementary Table S3 Gibson mild
+    fu_adult_mod  <- fixed(0.82723) ; label("Unbound fraction in plasma, adult with moderate renal impairment (fraction)")  # Supplementary Table S3 Gibson moderate
+    fu_adult_sev  <- fixed(0.83352) ; label("Unbound fraction in plasma, adult with severe renal impairment (fraction)")    # Supplementary Table S3 Gibson severe
+    fu_ped        <- fixed(0.81217) ; label("Unbound fraction in plasma, children (fraction)")                              # Supplementary Table S3 Claesson 1992 row; the Bradley 2023 row gives 0.81182
 
     # ---------------------------------------------------------------------
     # Residual error. The paper ran a 200-subject population simulator and
@@ -389,11 +389,11 @@ Feng_2026_imipenem_pbpk <- function() {
     # 5. Unbound fraction, for the free concentration that drives %fT>MIC.
     # -------------------------------------------------------------------
     fup <- isAdult * (
-      isNormalRenal * fup_adult +
-        RENALIMP_MILD * fup_adult_mild +
-        RENALIMP_MOD  * fup_adult_mod +
-        RENALIMP_SEV  * fup_adult_sev
-    ) + (1 - isAdult) * fup_ped
+      isNormalRenal * fu_adult +
+        RENALIMP_MILD * fu_adult_mild +
+        RENALIMP_MOD  * fu_adult_mod +
+        RENALIMP_SEV  * fu_adult_sev
+    ) + (1 - isAdult) * fu_ped
 
     # -------------------------------------------------------------------
     # 6. One-compartment intravenous disposition. Imipenem is given only by

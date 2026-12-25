@@ -147,7 +147,7 @@ Lazarou_2020_pembrolizumab_qsp <- function() {
     # ------------------------------------------------------------------
     # Tumour growth, TME capacity and killing
     # ------------------------------------------------------------------
-    kg_tumor <- fixed(0.4); label("Maximal (logistic) tumour growth rate constant (1/day)")  # Parameters.csv mu = 0.4 1/day; virtual trial uniform(0.2, 0.4) (A16)
+    kgrow_tumor <- fixed(0.4); label("Maximal (logistic) tumour growth rate constant (1/day)")  # Parameters.csv mu = 0.4 1/day; virtual trial uniform(0.2, 0.4) (A16)
     kv1 <- fixed(0.01); label("Rate constant of TME capacity recruitment (1/day)")  # Parameters.csv kv1 = 0.01 1/day; virtual trial uniform(0.005, 0.01) (A17)
     kdeath_tumor <- fixed(0.0231); label("Basal tumour-cell death rate constant (1/day)")  # Parameters.csv beta_tumor = 0.0231 1/day; virtual trial uniform(0.01155, 0.0231) (A18)
     kkill <- fixed(0.3); label("Maximal rate constant of tumour killing by cytotoxic T cells (1/day)")  # Parameters.csv kkill = 0.3 1/day; virtual trial uniform(0.15, 0.3) (A19)
@@ -239,7 +239,7 @@ Lazarou_2020_pembrolizumab_qsp <- function() {
     # PD-1 occupancy by the antibody, from the central amount (v14)
     occ_pd1 <- central / (central + kd_pd1)
 
-    r_growth <- kg_tumor * tumor * (1 - tumor / capacity)
+    r_growth <- kgrow_tumor * tumor * (1 - tumor / capacity)
     r_kill <- kkill * tumor * pct_tc / (pct_tc + pcc50_kill)
     r_death_tumor <- kdeath_tumor * tumor
     r_capacity <- kv1 * tumor * tumor_max / pct_tumor

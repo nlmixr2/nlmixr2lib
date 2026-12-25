@@ -115,7 +115,7 @@ Betts_2019_pf_06671008_qsp <- function() {
 
     # Tumor growth (HCT-116 T-cell engrafted; Betts 2019 Table II p6 col a)
     lkg0        <- log(0.30);        label("Exponential tumor growth rate kg0 (1/day)")                       # Table II p6 col a: kg0 = 0.30 (fixed from unperturbed fit)
-    lkg         <- log(105);         label("Linear tumor growth rate kg (mm^3/day)")                          # Table II p6 col a: kg = 105 (4% CV)
+    lkgrow         <- log(105);         label("Linear tumor growth rate kg (mm^3/day)")                          # Table II p6 col a: kg = 105 (4% CV)
     lmmax       <- fixed(log(3800)); label("Maximum tumor volume Mmax (mm^3)")                                # Table II p6 col a: Mmax = 3.8e3 (fixed from unperturbed fit)
     psi_switch  <- fixed(20);        label("Switch exponent between exponential and linear tumor growth (unitless)")     # Table II p6: psi = 20 (fixed based on Simeoni ref 22)
 
@@ -126,7 +126,7 @@ Betts_2019_pf_06671008_qsp <- function() {
 
     # IIV - HCT-116 T-cell engrafted (Betts 2019 Table II p7 col a)
     etalkg0 ~ 0.12   # Omega kg0 = 0.12 (25% CV)                                                              # Table II p7 col a
-    etalkg  ~ 0.16   # Omega kg  = 0.16 (28% CV)                                                              # Table II p7 col a
+    etalkgrow  ~ 0.16   # Omega kg  = 0.16 (28% CV)                                                              # Table II p7 col a
 
     # Residual error - mouse serum PK (Betts 2019 Table II p6). Tumor-volume
     # residuals from Table II p7 col a (a = 60 mm^3, b = 0.01) are documented
@@ -155,7 +155,7 @@ Betts_2019_pf_06671008_qsp <- function() {
     # Individual PD parameters
     # ============================================================
     kg0_i  <- exp(lkg0 + etalkg0)                    # 1/day
-    kg_i   <- exp(lkg  + etalkg)                     # mm^3/day
+    kg_i   <- exp(lkgrow  + etalkgrow)                     # mm^3/day
     mmax   <- exp(lmmax)                             # mm^3
     kmax_i <- exp(lkkill)                             # 1/day
     kc50_i <- exp(lkc50)                             # nM

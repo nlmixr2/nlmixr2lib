@@ -113,7 +113,7 @@ Khan_2015_ciprofloxacin <- function() {
     # FIX flags here.
 
     # Sensitive subpopulation: growth and drug-effect Emax / EC50
-    lkgs       <- log(1.70)              ; label("Growth rate of susceptible (sensitive) subpopulation kgs (1/h)")                           # .mod $THETA(1) = (1, 1.70); init 1.70
+    lkgrow_susceptible       <- log(1.70)              ; label("Growth rate of susceptible (sensitive) subpopulation kgs (1/h)")                           # .mod $THETA(1) = (1, 1.70); init 1.70
     lemax      <- log(5.24)              ; label("Maximum drug-induced bacterial-kill rate Emax (1/h)")                                       # .mod $THETA(2) = (0, 5.24); init 5.24
     lec50_347  <- fixed(log(0.037))      ; label("EC50 for E. coli LM347 (mg/L)")                                                              # .mod $THETA(3) = (0, 0.037) FIX
     lec50_202  <- log(0.057)             ; label("EC50 for E. coli LM202 wild-type (mg/L)")                                                    # .mod $THETA(4) = (0, 0.057); init 0.057 (only LM202 was estimated; ciprotest.csv carries LM202 only)
@@ -160,7 +160,7 @@ Khan_2015_ciprofloxacin <- function() {
     kk <- 0.179
 
     # Back-transformed structural parameters.
-    kgs        <- exp(lkgs)
+    kgrow_susceptible        <- exp(lkgrow_susceptible)
     kgs2       <- exp(lkgs2)
     emax       <- exp(lemax)
     gam        <- exp(lgam)
@@ -233,7 +233,7 @@ Khan_2015_ciprofloxacin <- function() {
     # ODE system; line-for-line image of the .mod $DES block (lines
     # 117-123). NC compartments share the same drug-induced kill
     # term (kk + drugs) as the active subpopulation they came from.
-    d/dt(bact_s)    <- kgs  * bact_s   - (kk + drugs)  * bact_s   - sr  * bact_s   + knc_s_1 * bact_np   - ksnc_1 * bact_s   * flag
+    d/dt(bact_s)    <- kgrow_susceptible  * bact_s   - (kk + drugs)  * bact_s   - sr  * bact_s   + knc_s_1 * bact_np   - ksnc_1 * bact_s   * flag
     d/dt(bact_r)    <- -kk  * bact_r   + sr  * bact_s
     d/dt(bact_spe)  <- kgs2 * bact_spe - (kk + drugs2) * bact_spe - sr2 * bact_spe + knc_s_2 * bact_nppe - ksnc_2 * bact_spe * flag
     d/dt(bact_np)   <- ksnc_1 * bact_s   * flag - knc_s_1 * bact_np   - (kk + drugs)  * bact_np

@@ -108,7 +108,7 @@ each `ini()` entry of
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lkgs`         | log(1.70)             | `executeable_cipro_pkpd.mod` `$THETA(1) = (1, 1.70)` (init 1.70) |
+| `lkgrow_susceptible`         | log(1.70)             | `executeable_cipro_pkpd.mod` `$THETA(1) = (1, 1.70)` (init 1.70) |
 | `lemax`        | log(5.24)             | `.mod` `$THETA(2) = (0, 5.24)` |
 | `lec50_347`    | fixed(log(0.037))     | `.mod` `$THETA(3) = (0, 0.037) FIX` |
 | `lec50_202`    | log(0.057)            | `.mod` `$THETA(4) = (0, 0.057)` (only LM202 was estimated; the LM202 cell line is wild-type and the only strain shipped in `cipro_simulated.csv`) |

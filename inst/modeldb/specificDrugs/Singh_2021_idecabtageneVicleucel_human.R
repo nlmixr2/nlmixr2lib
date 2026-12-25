@@ -162,7 +162,7 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     # ---- Fixed system- and drug-specific parameters (Table 1, clinical) ----
     lkc50_kill <- fixed(log(2.24))
     label("CAR-target complexes per tumour cell giving half-maximal killing, KC50_CAR-T (complexes/cell)") # Table 1 clinical: KC_CAR-T_50 = 2.24 (Fixed, in vitro estimate)
-    lkg <- fixed(log(0.008))
+    lkgrow <- fixed(log(0.008))
     label("First-order tumour growth rate constant, Kg_Tumor (1/day)") # Table 1 clinical: Kg_Tumor = 0.008 (Fixed); code Kg_tumor0 = 0.008
     kon <- fixed(7.103e4)
     label("CAR-BCMA association rate constant, Kon (1/M/s)") # Table 1 clinical: Kon = 7.1E4 (Fixed); code Kon_orig = 7.103E+4 (as-run value)
@@ -217,7 +217,7 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     gam_mprotein <- exp(lgam_mprotein + etalgam_mprotein)
     gam_sbcma <- exp(lgam_sbcma + etalgam_sbcma)
     kc50_kill <- exp(lkc50_kill)
-    kg <- exp(lkg)
+    kgrow <- exp(lkgrow)
 
     # ---- Unit conversion of the binding constants (Monolix code) ----
     # Kon (1/M/s) -> 1/(#/L)/day; Koff (1/s) -> 1/day.
@@ -250,7 +250,7 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     d/dt(complex) <- kon_d * car_free * ag_free - koff_d * complex
 
     # ---- Tumour (Monolix code ddt_Tumor_T; see file header) ----
-    d/dt(tumor) <- kg * tumor - kkill * tumor
+    d/dt(tumor) <- kgrow * tumor - kkill * tumor
 
     # ---- Biomarker turnover (SI Eqs. 19-20) ----
     # Production in pg/L/day (pg/cell/day x cells/L); 1e-12 converts M-protein

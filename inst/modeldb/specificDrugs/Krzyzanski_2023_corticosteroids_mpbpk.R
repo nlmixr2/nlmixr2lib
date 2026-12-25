@@ -53,7 +53,7 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
     "depot_im_acetate_betamethasone"
   )
   paper_specific_parameters <- c(
-    "lqco_fetal",
+    "lqc_fetal",
     "lvamniotic",
     "lvblood_fetal",
     "rb_fetal",
@@ -142,8 +142,8 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
     # values: Table 1. Physiology and derived constants: Table S2.
 
     # ---- Physiology at 39 weeks of gestation (Table S2; fixed) ----
-    lqco <- fixed(log(397.9)); label("Maternal cardiac output Q^m_CO (L/h)") # Table S2: 397.9 L/h (Abduljalil 2012)
-    lqco_fetal <- fixed(log(82.62)); label("Fetal cardiac output Q^f_CO (L/h)") # Table S2: 82.62 L/h (Mielke 2001)
+    lqc <- fixed(log(397.9)); label("Maternal cardiac output Q^m_CO (L/h)") # Table S2: 397.9 L/h (Abduljalil 2012)
+    lqc_fetal <- fixed(log(82.62)); label("Fetal cardiac output Q^f_CO (L/h)") # Table S2: 82.62 L/h (Mielke 2001)
     lq_placenta <- fixed(log(39.0)); label("Maternal blood flow in the placenta Q^m_p (L/h)") # Table S2: 39.0 L/h (Wang 2010)
     lq_umbilical <- fixed(log(26.58)); label("Fetal (umbilical-cord) blood flow through the placenta Q^f_p (L/h)") # Table S2: 26.58 L/h (Wang 2010)
     lv_blood <- fixed(log(5.738)); label("Maternal blood volume V^m_B (L)") # Table S2: 5.738 L (Abduljalil 2012)
@@ -187,8 +187,8 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
   })
   model({
     # ---- Physiology (Table S2; Eqs. 13-15) ----
-    qco <- exp(lqco)
-    qco_fetal <- exp(lqco_fetal)
+    qc <- exp(lqc)
+    qc_fetal <- exp(lqc_fetal)
     q_placenta <- exp(lq_placenta)
     q_umbilical <- exp(lq_umbilical)
     v_blood <- exp(lv_blood)
@@ -213,10 +213,10 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
     kp_fetal <- kp
     # Tissue blood flow = maternal cardiac output less the placental flow,
     # split f_d1 : f_d2 between Tissue 1 and Tissue 2 (Eqs. 1-3)
-    q <- (qco - q_placenta) * frac_qco_tissue1
-    q2 <- (qco - q_placenta) * (1 - frac_qco_tissue1)
+    q <- (qc - q_placenta) * frac_qco_tissue1
+    q2 <- (qc - q_placenta) * (1 - frac_qco_tissue1)
     # Fetal blood flow through the fetus (Eqs. 5-6)
-    q_fetus <- qco_fetal - q_umbilical
+    q_fetus <- qc_fetal - q_umbilical
 
     cl_dexamethasone <- exp(lcl_dexamethasone)
     cl_fetal_dexamethasone <- cl_dexamethasone / clrat_fetal

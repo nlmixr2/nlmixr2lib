@@ -87,7 +87,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
 
   ini({
     # --- System (tumor) parameters: Table 1 ---
-    lkg <- log(0.40); label("Tumor growth rate kg (1/day)") # Table 1: kg = 0.40 day^-1 (RSE 4%)
+    lkgrow <- log(0.40); label("Tumor growth rate kg (1/day)") # Table 1: kg = 0.40 day^-1 (RSE 4%)
     lkk <- log(0.26); label("Natural kill (transit) rate kk (1/day)") # Table 1: kk = 0.26 day^-1 (RSE 5%)
     lv0 <- log(27.0); label("Initial proliferating volume V1(0) = V0 (mm^3)") # Table 1: V0 = 27.0 mm^3 (RSE 7%)
 
@@ -133,7 +133,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
 
   model({
     # 1. Individual parameters
-    kg <- exp(lkg)
+    kgrow <- exp(lkgrow)
     kk <- exp(lkk)
     v0 <- exp(lv0 + etalv0)
     gammaRad <- exp(lgamma_rad + etalgamma_rad)
@@ -166,9 +166,9 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
     d/dt(rad_depot) <- -krad * rad_depot
 
     # Eq. 2 (V1), Eq. 6 (U1, U2), Eq. 5 (V2-V4), Eq. 7 (IR_Tot)
-    d/dt(cycling_cells) <- kg * inhib * cycling_cells - kk * cycling_cells - killHaz * cycling_cells
-    d/dt(irrad1) <- killHaz * cycling_cells - kg * irrad1 - kk * irrad1
-    d/dt(irrad2) <- 2 * kg * irrad1 - kk * irrad2
+    d/dt(cycling_cells) <- kgrow * inhib * cycling_cells - kk * cycling_cells - killHaz * cycling_cells
+    d/dt(irrad1) <- killHaz * cycling_cells - kgrow * irrad1 - kk * irrad1
+    d/dt(irrad2) <- 2 * kgrow * irrad1 - kk * irrad2
     d/dt(damaged_cells1) <- kk * cycling_cells + kk * irrad1 + kk * irrad2 - kk * damaged_cells1
     d/dt(damaged_cells2) <- kk * damaged_cells1 - kk * damaged_cells2
     d/dt(damaged_cells3) <- kk * damaged_cells2 - kk * damaged_cells3
@@ -178,12 +178,12 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
     # IR_Tot(0) = 0 -- the pseudo-steady split that makes untreated growth
     # strictly exponential at kg - kk.
     cycling_cells(0) <- v0
-    damaged_cells1(0) <- v0 * (kk / kg)
-    damaged_cells2(0) <- v0 * (kk / kg)^2
-    damaged_cells3(0) <- v0 * (kk / kg)^3
+    damaged_cells1(0) <- v0 * (kk / kgrow)
+    damaged_cells2(0) <- v0 * (kk / kgrow)^2
+    damaged_cells3(0) <- v0 * (kk / kgrow)^3
 
     # Net growth rate of the proliferating pool (Eq. 9; plotted in Fig. 5)
-    knet <- kg * inhib - kk
+    knet <- kgrow * inhib - kk
 
     # 6. Observation: total tumor volume
     tumor_vol <- cycling_cells + irrad1 + irrad2 + damaged_cells1 + damaged_cells2 + damaged_cells3

@@ -106,9 +106,9 @@ Table 2.
 | Smax_i                   | `smax_i`         | 0.515    | (unitless)   | Table 2 |
 | Smax_r (FIXED)           | `smax_r`         | 0        | (unitless)   | Table 2 (footnote: "estimated close to zero; fixed to 0") |
 | SC50_s                   | `lsc50`          | 0.0468   | mg/L         | Table 2 |
-| Kmax_s                   | `lkmax_s`        | 14.0     | 1/h          | Table 2 |
-| Kmax_i                   | `lkmax_i`        | 1.45     | 1/h          | Table 2 |
-| Kmax_r (FIXED)           | `kmax_r`         | 0        | 1/h          | Table 2 (footnote: "estimated close to zero; fixed to 0") |
+| Kmax_s                   | `lkkill_s`        | 14.0     | 1/h          | Table 2 |
+| Kmax_i                   | `lkkill_i`        | 1.45     | 1/h          | Table 2 |
+| Kmax_r (FIXED)           | `kkill_r`         | 0        | 1/h          | Table 2 (footnote: "estimated close to zero; fixed to 0") |
 | KC50_s                   | `lkc50`          | 4.81     | mg/L         | Table 2 |
 | epsilon_CFU              | `addSd`          | 0.558    | log10 CFU/mL | Table 2 |
 | epsilon_Pois (FIXED)     | (not included)   | 1.00     | (unitless)   | Table 2 (Poisson term; deliberate simplification, see deviations) |

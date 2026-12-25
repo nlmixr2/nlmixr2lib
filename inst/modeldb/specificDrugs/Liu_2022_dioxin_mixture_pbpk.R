@@ -136,7 +136,7 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
     label("TCDD-AHR dissociation constant Kd,AHR (nM)") # xlsx 'KDAHR' = 0.1
     kelim_tcdd <- fixed(0.0011)
     label("TCDD CYP1A2-mediated hepatic elimination rate constant (1/h)") # xlsx 'kelim' = 0.0011
-    kabs_tcdd <- fixed(0.06)
+    ka_tcdd <- fixed(0.06)
     label("TCDD GI-tract absorption rate constant (1/h)") # xlsx 'KABS' = 0.06
     mw_tcdd <- fixed(321.976)
     label("TCDD molecular weight (g/mol)") # xlsx 'MW' = 321.976
@@ -154,7 +154,7 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
     label("PeCDF-AHR dissociation constant Kd,AHR (nM)") # xlsx 'KDAHR' = 0.1492537
     kelim_pecdf <- fixed(0.0006888889)
     label("PeCDF CYP1A2-mediated hepatic elimination rate constant (1/h)") # xlsx 'kelim' = 0.0006888889
-    kabs_pecdf <- fixed(0.06061856)
+    ka_pecdf <- fixed(0.06061856)
     label("PeCDF GI-tract absorption rate constant (1/h)") # xlsx 'KABS' = 0.06061856
     mw_pecdf <- fixed(340.422)
     label("PeCDF molecular weight (g/mol)") # xlsx 'MW' = 340.422
@@ -261,9 +261,9 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
     # Quasi-steady-state blood (algebraic), per congener.
     # =================================================================
     CA_tcdd <- (QF * (fat_blood_tcdd / VFB) + QRB * (rest_blood_tcdd / VRBB) +
-      QL * (liver_blood_tcdd / VLB) + kabs_tcdd * gi_tcdd * a) / (QC + cluri)
+      QL * (liver_blood_tcdd / VLB) + ka_tcdd * gi_tcdd * a) / (QC + cluri)
     CA_pecdf <- (QF * (fat_blood_pecdf / VFB) + QRB * (rest_blood_pecdf / VRBB) +
-      QL * (liver_blood_pecdf / VLB) + kabs_pecdf * gi_pecdf * a) / (QC + cluri)
+      QL * (liver_blood_pecdf / VLB) + ka_pecdf * gi_pecdf * a) / (QC + cluri)
 
     # Liver-tissue free concentrations and complex concentrations (nM).
     CFLL_tcdd <- liver_tcdd / VL / pc_liver_tcdd * fu
@@ -280,8 +280,8 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
     # =================================================================
     # ODEs (amounts in nmol). DLC_human_ode.m, M = 2.
     # =================================================================
-    d/dt(gi_tcdd) <- -(kst + kabs_tcdd) * gi_tcdd + ODR_tcdd
-    d/dt(gi_pecdf) <- -(kst + kabs_pecdf) * gi_pecdf + ODR_pecdf
+    d/dt(gi_tcdd) <- -(kst + ka_tcdd) * gi_tcdd + ODR_tcdd
+    d/dt(gi_pecdf) <- -(kst + ka_pecdf) * gi_pecdf + ODR_pecdf
 
     d/dt(fat_blood_tcdd) <- QF * (CA_tcdd - fat_blood_tcdd / VFB) -
       PAF * (fat_blood_tcdd / VFB * fu - (fat_tcdd / VF) / pc_fat_tcdd * fu)
@@ -298,9 +298,9 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
     d/dt(rest_pecdf) <- PARB * (rest_blood_pecdf / VRBB * fu - rest_pecdf / VRB / pc_rest_pecdf * fu)
 
     d/dt(liver_blood_tcdd) <- QL * (CA_tcdd - liver_blood_tcdd / VLB) -
-      PAL * (liver_blood_tcdd / VLB * fu - CFLL_tcdd) + kabs_tcdd * gi_tcdd * b
+      PAL * (liver_blood_tcdd / VLB * fu - CFLL_tcdd) + ka_tcdd * gi_tcdd * b
     d/dt(liver_blood_pecdf) <- QL * (CA_pecdf - liver_blood_pecdf / VLB) -
-      PAL * (liver_blood_pecdf / VLB * fu - CFLL_pecdf) + kabs_pecdf * gi_pecdf * b
+      PAL * (liver_blood_pecdf / VLB * fu - CFLL_pecdf) + ka_pecdf * gi_pecdf * b
 
     d/dt(liver_tcdd) <- PAL * (liver_blood_tcdd / VLB * fu - CFLL_tcdd) +
       (-kelim_tcdd * CFLL_tcdd * (cyp1a2 + sum_Dioxin_CYP1A2 - cyp1a2_1basal) / cyp1a2_1basal -
