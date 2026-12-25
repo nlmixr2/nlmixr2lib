@@ -4392,6 +4392,8 @@ navbar:
         href: articles/Sarathy_2019_fluoroquinolones_rabbit.html
       - text: "Gcc4401c (Choi 2016)"
         href: articles/Choi_2016_gcc4401c_rivaroxaban.html
+      - text: "Gdnf rat (Belova 2017)"
+        href: articles/Belova_2017_gdnf.html
       - text: "Gefapixant (Chawla 2023)"
         href: articles/Chawla_2023_gefapixant.html
       - text: "Gefitinib (Kawata 2019)"
@@ -11737,6 +11739,7 @@ articles:
   - articles/Bellanti_2017_deferiprone
   - articles/Belldina_2003_cysteamine
   - articles/Bellon_2020_fibrinogen
+  - articles/Belova_2017_gdnf
   - articles/Benavent_2025_dalbavancin
   - articles/Bender_2009_pregabalin_rat
   - articles/Bender_2014_trastuzumabEmtansine_mechanistic

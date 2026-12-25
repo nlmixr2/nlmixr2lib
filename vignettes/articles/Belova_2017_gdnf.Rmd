@@ -1,0 +1,287 @@
+---
+title: "GDNF striatal pharmacokinetics (Belova 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{GDNF striatal pharmacokinetics (Belova 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Belova_2017_gdnf_rat"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Belova_2017_gdnf_rat"))$description`
+* Article: [Med Biol Eng Comput 2017;55(11):2069-2077](https://doi.org/10.1007/s11517-017-1650-x)
+
+Belova 2017 develops a spatial convection-diffusion-reaction model of
+convection-enhanced delivery (CED) of recombinant human glial cell line-derived
+neurotrophic factor (r-metHuGDNF) into the human putamen as a potential
+Parkinson's disease therapy. Two quantitative pharmacokinetic results underpin
+that spatial model, and one of them is a self-contained compartmental
+pharmacokinetic model that is packaged here:
+
+1. **A two-compartment striatal pharmacokinetic model** (packaged as
+   `Belova_2017_gdnf_rat`). The authors re-fit the rat striatal GDNF
+   concentration-time data of Hadaczek 2010 in NONMEM v7.2, taking the brain
+   extracellular space as the central compartment, to estimate the micro rate
+   constants that set the striatal GDNF elimination half-life of about 19 h.
+2. **The spatial CED distribution model** (Eq. 6 of the paper), a spherically
+   symmetric radial partial differential equation solved by finite elements in
+   MATLAB. This is **not packaged** (rxode2 solves ordinary differential
+   equations; the spatial model requires a method-of-lines discretisation that
+   is a separate, dedicated extraction). Its full equations and parameters are
+   recorded below so the delivery context of the pharmacokinetic model is clear.
+
+# Population
+
+The packaged model's parameters were estimated from the rat striatal GDNF
+concentration-time data of Hadaczek 2010: two convection-enhanced infusions of
+recombinant human GDNF (15 and 3 ug) into the rat striatum, with striatal GDNF
+assayed 3, 7, 14, 21 and 28 days after infusion. Belova 2017 re-fit those data
+with a two-compartment model (Methods, "Elimination rate"); the number of
+animals is not restated in Belova 2017. The spatial model (below) targets the
+human posterior dorsal putamen.
+
+The population metadata are available programmatically via
+`readModelDb("Belova_2017_gdnf_rat")()$population`.
+
+```{r population}
+readModelDb("Belova_2017_gdnf_rat")()$population[c("species", "dose_range", "disease_state")]
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lkel` (k10)         | 3.72e-2 1/h | Methods "Elimination rate": k10 = 3.72(0.44)x10^-2 1/h; Table 2 k = 3.72x10^-2 1/h |
+| `lk12`               | 7.12e-4 1/h | Methods "Elimination rate": k12 = 7.12(1.20)x10^-4 1/h |
+| `lk21`               | 3.81e-3 1/h | Methods "Elimination rate": k21 = 3.81(0.76)x10^-3 1/h |
+| `lvc`                | fixed 1 (normalisation) | not reported in source (only rate constants were estimated) |
+| `propSd`             | fixed 0 | not reported (typical-value fit) |
+| `d/dt(central)`      | n/a | two-compartment disposition, central = brain extracellular space (Methods) |
+| `d/dt(peripheral1)`  | n/a | two-compartment disposition |
+
+# Simulation
+
+The model is a deterministic typical-value disposition model (no between-subject
+variability or residual error was reported). Because the fit reported only rate
+constants, the central volume is not identifiable and is fixed to 1 as a
+normalisation; the simulation therefore uses a unit bolus and reports the
+fraction of the dose remaining in the striatal central compartment. The
+biexponential shape and the dominant half-life are reproduced exactly; absolute
+concentrations are not.
+
+```{r simulate}
+mod <- readModelDb("Belova_2017_gdnf_rat")
+
+# Observe the ODE state `central` directly (rxode2 returns the algebraic
+# observable Cc at those rows). A single unit bolus into central.
+sample_days <- c(3, 7, 14, 21, 28)
+grid_h <- sort(unique(c(0, seq(6, 28 * 24, by = 6), sample_days * 24)))
+events <- rxode2::et(amt = 1, cmt = "central")
+events <- rxode2::et(events, grid_h)
+
+sim <- rxode2::rxSolve(mod, events = events, returnType = "data.frame")
+sim$id <- 1L
+head(sim[, c("time", "Cc")], 3)
+```
+
+# Validation against the paper's reported results
+
+## Dominant (k10) elimination half-life = ~19 h
+
+The paper's headline result -- "The calculated half-life of GDNF in the striatum
+was approximately 19 h" -- is the first-order elimination half-life
+`log(2) / k10`, used because `k12 << k10` so `kel ~ k10`. This is reproduced
+exactly from the packaged model's `kel`.
+
+```{r halflife-k10}
+kel <- exp(rxode2::rxode2(mod)$theta[["lkel"]])
+t12_k10 <- log(2) / kel
+cat(sprintf("log(2)/k10 = %.2f h (paper: ~19 h)\n", t12_k10))
+
+# Deterministic solve-vs-closed-form check: tight tolerance is appropriate
+# (no random effects; both sides use the same parameters).
+stopifnot(abs(t12_k10 - 19) < 1)
+```
+
+## Biexponential disposition: fast and slow phases
+
+The two-compartment model has a fast disposition eigenvalue (close to `k10`,
+giving the ~19 h phase that fits the day-3 and day-7 data) and a small, slowly
+equilibrating peripheral compartment that produces a long terminal tail. The
+paper notes that "the second exponent input (k21) becomes important at later
+time points."
+
+```{r eigenvalues}
+k10 <- kel
+k12 <- exp(rxode2::rxode2(mod)$theta[["lk12"]])
+k21 <- exp(rxode2::rxode2(mod)$theta[["lk21"]])
+b <- k10 + k12 + k21
+disc <- sqrt(b^2 - 4 * k10 * k21)
+lam_fast <- 0.5 * (b + disc)
+lam_slow <- 0.5 * (b - disc)
+cat(sprintf("fast-phase t1/2 = %.1f h ; slow-phase t1/2 = %.1f h\n",
+            log(2) / lam_fast, log(2) / lam_slow))
+
+# The fast eigenvalue governs the clinically relevant early phase (~19 h); the
+# slow eigenvalue is the deep-compartment tail.
+stopifnot(
+  abs(log(2) / lam_fast - 19) < 2,
+  log(2) / lam_slow > 100
+)
+```
+
+The simulated profile shows the expected behaviour: a steep decline over the
+first week (first-order, ~19 h half-life) and a shallower decline thereafter.
+
+```{r profile-figure}
+sim |>
+  ggplot(aes(time / 24, Cc)) +
+  geom_line() +
+  geom_vline(xintercept = sample_days, linetype = "dotted", colour = "grey60") +
+  scale_y_log10() +
+  labs(
+    x = "Time after infusion (days)",
+    y = "Fraction of dose remaining in striatum (Cc, vc = 1)",
+    title = "GDNF striatal disposition (Belova 2017 two-compartment model)",
+    caption = paste(
+      "Dotted lines: Hadaczek 2010 sampling days (3, 7, 14, 21, 28).",
+      "Steep early phase ~19 h half-life; shallow deep-compartment tail."
+    )
+  )
+```
+
+```{r effective-halflife-day3-7}
+# Effective half-life between the day-3 and day-7 samples (the window the paper
+# says first-order elimination fits).
+c37 <- sim$Cc[match(c(72, 168), sim$time)]
+t12_3to7 <- (168 - 72) * log(2) / log(c37[1] / c37[2])
+cat(sprintf("day 3-to-7 effective half-life = %.1f h (paper: first-order fit, ~19 h)\n",
+            t12_3to7))
+stopifnot(t12_3to7 > 17, t12_3to7 < 25)
+```
+
+## Independent cross-check: elimination by ISF bulk flow (Eq. 8-9)
+
+The paper also estimates the striatal elimination rate from interstitial fluid
+(ISF) flow alone, as `k = Q_ISF / V_ISF` (Eq. 9), and reports it is "very close"
+to the pharmacokinetic estimate -- supporting ISF bulk flow as the main
+clearance mechanism. This arithmetic is reproduced exactly.
+
+```{r isf-flux}
+# Eq. 8: V_ISF = phi * V_brain. Rat brain ~1.8 g (~1.8 mL), porosity phi = 0.3.
+phi <- 0.3
+v_brain_mL <- 1.8
+v_isf_uL <- phi * v_brain_mL * 1000 # 540 uL (paper)
+# ISF outflow 0.17 uL/g/min * 1.8 g = 0.306 uL/min (paper)
+q_isf_uL_min <- 0.17 * 1.8
+k_isf_per_h <- q_isf_uL_min / v_isf_uL * 60
+cat(sprintf("V_ISF = %.0f uL (paper 540); Q_ISF = %.3f uL/min (paper 0.306)\n",
+            v_isf_uL, q_isf_uL_min))
+cat(sprintf("k(ISF flux) = %.4f 1/h (paper 3.40e-2); PK k10 = %.4f 1/h\n",
+            k_isf_per_h, k10))
+stopifnot(
+  abs(v_isf_uL - 540) < 1,
+  abs(q_isf_uL_min - 0.306) < 1e-3,
+  abs(k_isf_per_h - 0.0340) < 5e-4
+)
+```
+
+# PKNCA (descriptive)
+
+Non-compartmental analysis of the normalised disposition curve. Because the
+model is a bolus into the central compartment, the PKNCA terminal half-life fits
+the slowest log-linear phase of whatever window it is given: over the full
+0-28-day record it converges on the deep-compartment (slow) eigenvalue (~186 h),
+which is distinct from the paper's k10-based ~19 h clearance half-life discussed
+above. AUC and Cmax are in normalised (vc = 1) units.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc)
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id) |> dplyr::mutate(time = 0, Cc = 1)
+) |>
+  dplyr::distinct(id, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | id)
+dose_obj <- PKNCA::PKNCAdose(
+  data.frame(id = 1L, time = 0, amt = 1), amt ~ time | id
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+as.data.frame(nca_res$result)[, c("PPTESTCD", "PPORRES")]
+```
+
+# The spatial CED delivery model (documented, not packaged)
+
+Belova 2017's primary contribution is a spatial model of convection-enhanced
+delivery of GDNF in the human putamen. It is a spherically symmetric radial
+convection-diffusion-reaction partial differential equation (Eq. 6):
+
+```
+dC/dt = (D/lambda^2) (1/r^2) d/dr(r^2 dC/dr) - v_r dC/dr - k C,   v_r = Q/(4 pi phi r^2)
+```
+
+with an inner concentration source at the catheter tip (radius r0' = 0.2 cm)
+during the infusion, and the elimination rate `k` taken from the packaged
+two-compartment model (k = k10 = 3.72e-2 1/h). The authors solved it numerically
+in MATLAB using a finite-element technique.
+
+The simulation parameters (paper Table 2) are:
+
+| Parameter | Symbol | Value |
+|-----------|--------|-------|
+| Porosity | phi | 0.3 |
+| Distribution volume | V_d | 0.5 mL |
+| Distribution distance | r | 0.3 - 0.56 cm |
+| Source radius | r0' | 0.2 cm |
+| Infusion rate | Q | 0.1 - 5 uL/min |
+| Infusion volume | V_i | 0.105 mL |
+| Diffusion coefficient (GDNF) | D_GDNF | 1.3e-6 cm^2/s |
+| Diffusion coefficient (Gd-DTPA) | D_Gd-DTPA | 4.1e-6 cm^2/s |
+| Tortuosity (GDNF) | lambda_GDNF | 2.2 |
+| Tortuosity (Gd-DTPA) | lambda_Gd-DTPA | 1.6 |
+| Elimination rate constant | k | 3.72e-2 1/h |
+
+This model is **not packaged** because rxode2 solves ordinary differential
+equations, not partial differential equations. The spherical symmetry means it
+*could* be extracted by discretising the radius into concentric method-of-lines
+shells (as `nlmixr2lib` does for `AlZubi_2020_doxorubicin_implant_qsp`); that is
+a separate, dedicated extraction and is left as future work. The Table 2
+parameters above are recorded here as a head start for it.
+
+# Assumptions and deviations
+
+- **The central distribution volume is not reported.** Belova 2017 estimated
+  only the micro rate constants (k10, k12, k21); no clearance or volume was
+  reported. `lvc` is fixed to 1 as a normalisation so the observation `Cc` has
+  concentration form. Absolute concentrations are therefore not reproducible,
+  but the biexponential shape and the ~19 h dominant (k10) half-life -- the
+  paper's actual quantitative claims -- are.
+- **No between-subject variability or residual error.** The source reports a
+  typical-value fit used to derive the elimination rate; `propSd` is fixed to 0
+  and no etas are included, matching the source.
+- **Underlying data origin.** The striatal GDNF concentration-time data fit by
+  Belova 2017 are from Hadaczek 2010 (the primary rat CED pharmacokinetic
+  study); Belova 2017 re-fit them with the two-compartment model packaged here.
+- **The spatial CED delivery model is documented but not packaged** (partial
+  differential equation; see the section above).
+- No correction notice or erratum for Belova 2017 was found as of 2026-12-25.
