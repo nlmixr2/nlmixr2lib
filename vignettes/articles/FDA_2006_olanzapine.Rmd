@@ -1,0 +1,449 @@
+---
+title: "Olanzapine in adolescents (FDA 2006)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Olanzapine in adolescents (FDA 2006)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("FDA_2006_olanzapine")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Regulatory review: [FDA NDA 020592/S-035 (Zyprexa) action package](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2006/020592Orig1s035.pdf)
+* Publication of the same model: Lobo 2010, [doi:10.2165/11532580-000000000-00000](https://doi.org/10.2165/11532580-000000000-00000)
+
+This population pharmacokinetic model was fitted by the **sponsor (Eli Lilly
+and Company)** to answer the FDA Pediatric Written Request for olanzapine. The
+FDA Office of Clinical Pharmacology reviewed it in a pharmacometrics review
+(reviewer Andre Jackson, team leader Raman Baweja, signed March 27, 2007). The
+review sits in the Drugs@FDA action package for NDA 020592/S-035. The reviewer
+re-ran the sponsor's control streams. The base-model estimates agreed with the
+sponsor's. For the final model only the typical values agreed; the FDA run gave
+different variance estimates and stopped before the covariance step (FDA
+table on review page 32; comment 1 on review page 38). The packaged model therefore uses the **sponsor's** final
+estimates (Table HGMF.7.4, review page 23).
+
+The same final model, with the same typical values, variability and residual
+error, was later published by the sponsor's modellers (Lobo 2010, Pediatric
+Drugs 12:201-211). Its abstract gives CL/F 13.6 L/h for a 70 kg female, V/F
+899 L, interpatient variability 40.5% on CL/F and 65.4% on V/F, and a 27%
+residual error, which matches the review table. The packaged values come from
+the review alone.
+
+The review also copies the adult Study HGAJ model from the original 1995 NDA
+(Table HGMF 7.6, review page 27). That table gives only the typical values of
+a two-population clearance mixture, with no variability or residual error. It
+belongs to the original-NDA review and is not packaged here.
+
+## Relation to other olanzapine models in nlmixr2lib
+
+The library's other olanzapine models are fitted to adults: Zhang 2024
+(schizophrenia, therapeutic drug monitoring), Zhang 2025 (major depressive
+disorder), Sun 2021 (olanzapine with samidorphan), Li 2018, Perlstein 2026, and
+the Pilla Reddy 2013 PANSS model. None of them was fitted to adolescents, and
+none shares this model's estimates. This is the library's only olanzapine model
+for patients aged 13 to 17 years.
+
+# Population
+
+The analysis pooled 116 adolescents with 462 plasma concentrations from four
+Lilly studies (Table HGMF.7.1, review page 18). Most of the data came from
+Study F1D-MC-HGMF: 105 patients aged 13 to 17 years with schizophrenia or
+bipolar I disorder, on 4.5 weeks of open-label olanzapine 2.5 to 20 mg once
+daily, with 4 samples per patient at steady state. Studies HGCS (5 patients),
+HGCR (1) and HGGC (5) contributed the rest. Mean age was 16.0 years (SD 1.38,
+range 13.3 to 17.99). Mean weight was 72.3 kg (SD 20.3, range 41.1 to 147.7,
+median 70.1). There were 67 males and 49 females. Smoking status was known only
+in HGMF (20 smokers, 73 non-smokers). Origin was 94 Caucasian, 8 African
+American and 8 Hispanic.
+
+The same information is available programmatically via `ui$population`.
+
+# Source trace
+
+Review page numbers are the review's own footer pages. They are PDF pages 486
+(p.14), 490 (p.18), 495 (p.23), 498 (p.26) and 504 (p.32) of the action
+package.
+
+| Quantity | Value | Source |
+|---|---|---|
+| `lka` | log(0.543 1/h), fixed | Table HGMF.7.4 (p.23); text 'Ka was fixed to the adult population value' |
+| `lcl` | log(13.6 L/h), female at 70.1 kg | Table HGMF.7.4, CL/F (%SEE 6.16); footnote a |
+| `lvc` | log(899 L) | Table HGMF.7.4, V/F (%SEE 16.2) |
+| `e_male_cl` | 0.288 | Table HGMF.7.4, theta3 (%SEE 31.1); footnote b, CL_male = CL_female (1 + theta3) = 17.5 L/h |
+| `e_wt_cl` | 0.00585 1/kg | Table HGMF.7.4, theta4 (%SEE 34.4); footnotes c-d, exp(theta4 (WT - 70.1)), 70.1 kg = median |
+| `etalcl` | omega^2 = log(1 + 0.405^2) = 0.15189 | Table HGMF.7.4, IIV CL/F 40.5% |
+| `etalvc` | omega^2 = log(1 + 0.654^2) = 0.35608 | Table HGMF.7.4, IIV V/F 65.4% |
+| cov(`etalcl`, `etalvc`) | 0.232 | Table HGMF.7.4, covariance between CL/F and V/F |
+| `propSd` | 0.271 | Table HGMF.7.4, proportional residual error 27.1% |
+| Structure | 1 compartment, first-order absorption | Base-model development text (review pp.13-14) |
+| IIV form | P = theta exp(eta), omega block | Equation 1 (review p.14) |
+| Residual form | C = IPRED (1 + ERR) | Equation 7 (review p.15) |
+
+# Deterministic check: typical clearances
+
+The footnotes of Table HGMF.7.4 give the typical CL/F for each sex at the
+median weight: 13.6 L/h for females and 17.5 L/h for males. A solve without
+random effects has to reproduce both values, and the exponential weight term
+has to equal 1 at 70.1 kg.
+
+```{r typical-cl}
+ev_typ <- data.frame(
+  id = 1:4,
+  time = 0,
+  amt = 0,
+  evid = 0,
+  cmt = "central",
+  SEXF = c(1, 0, 1, 1),
+  WT = c(70.1, 70.1, 41.1, 147.7)
+)
+typ <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), ev_typ, returnType = "data.frame"))
+typ_tab <- data.frame(
+  subject = c("Female, 70.1 kg", "Male, 70.1 kg", "Female, 41.1 kg", "Female, 147.7 kg"),
+  CL_model = round(typ$cl, 3),
+  CL_review = c(13.6, 17.5, NA, NA)
+)
+knitr::kable(
+  typ_tab |> dplyr::rename("Subject" = subject, "CL/F, model (L/h)" = CL_model, "CL/F, review (L/h)" = CL_review),
+  caption = "Typical CL/F; the review values are Table HGMF.7.4 footnotes a and b."
+)
+stopifnot(
+  abs(typ$cl[1] - 13.6) < 1e-6,
+  # The review prints 17.5 L/h, the rounded value of 13.6 * 1.288 = 17.517.
+  abs(round(typ$cl[2], 1) - 17.5) < 1e-9
+)
+```
+
+Across the observed weight range (41.1 to 147.7 kg), the weight term moves
+CL/F from 0.84 to 1.57 times its value at the median.
+
+# Virtual cohort
+
+The sponsor simulated 1000 patients for Table HGMF.7.5 but does not say how
+their covariates were drawn. The cohort below draws 200 patients per dose. Sex
+is drawn with the analysis proportion (49 of 116 female). Weight is log-normal
+around the 70.1 kg median with a log-SD of 0.27, truncated to the observed
+41.1 to 147.7 kg range. That reproduces the cohort mean of about 72 kg and SD
+of about 20 kg.
+
+```{r cohort}
+rxode2::rxSetSeed(20060223)
+n_per_arm <- 200
+doses <- c(5, 10, 15, 20)
+
+wt_draw <- exp(rnorm(n_per_arm, log(70.1), 0.27))
+cohort <- data.frame(
+  subj = seq_len(n_per_arm),
+  WT = pmin(pmax(wt_draw, 41.1), 147.7),
+  SEXF = rbinom(n_per_arm, 1, 49 / 116)
+)
+c(mean_wt = mean(cohort$WT), sd_wt = sd(cohort$WT), female_frac = mean(cohort$SEXF))
+```
+
+# Steady-state simulation
+
+Each patient gets once-daily dosing at steady state (`ss = 1`, `ii = 24`).
+Concentrations are observed every 0.25 h over one dosing interval. Table
+HGMF.7.5 reports "predicted" concentrations, so the comparison uses the
+individual predictions `Cc`, without residual error.
+
+```{r ss-sim}
+obs_times <- seq(0, 24, by = 0.25)
+arms <- tidyr::crossing(cohort, dose = doses) |>
+  dplyr::mutate(id = dplyr::row_number(), arm = paste(dose, "mg"))
+
+ev_ss <- dplyr::bind_rows(
+  arms |> dplyr::mutate(time = 0, amt = dose, evid = 1, cmt = "depot", ss = 1, ii = 24),
+  arms |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0, cmt = "central", ss = 0, ii = 0)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::select(id, time, amt, evid, cmt, ss, ii, WT, SEXF, dose, arm)
+
+sim_ss <- rxode2::rxSolve(mod, events = ev_ss, keep = c("dose", "arm")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_ss$Cc))
+```
+
+```{r ss-plot, fig.width = 7, fig.height = 4}
+sim_ss |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05),
+    p50 = median(Cc),
+    p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(arm = factor(arm, levels = paste(doses, "mg"))) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~arm, nrow = 1) +
+  labs(
+    x = "Time after dose at steady state (h)",
+    y = "Olanzapine (ng/mL)",
+    caption = "Median and 5th-95th percentiles of the individual predictions."
+  )
+```
+
+# PKNCA validation against Table HGMF.7.5
+
+```{r pknca}
+conc_ss <- sim_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, arm)
+dose_ss <- arms |>
+  dplyr::transmute(id, time = 0, dose, arm)
+
+conc_obj <- PKNCA::PKNCAconc(conc_ss, Cc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(dose_ss, dose ~ time | arm + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, cmin = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Table HGMF.7.5, 50th percentiles (review page 26).
+published <- data.frame(
+  arm = paste(doses, "mg"),
+  cmax = c(16.7, 33.5, 50.2, 66.9),
+  cmin = c(10.8, 21.6, 32.4, 43.2)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "arm",
+  params = c("cmax", "cmin"),
+  units = c(cmax = "ng/mL", cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Median steady-state Cmax and Cmin: simulated vs the 50th percentiles of",
+    "Table HGMF.7.5. * marks a >20% difference."
+  )
+)
+```
+
+The table below sets the simulated geometric means, geometric CVs and 5th and
+95th percentiles next to the full Table HGMF.7.5.
+
+```{r gm-table}
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin")) |>
+  dplyr::select(arm, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+gcv <- function(x) 100 * sqrt(exp(stats::var(log(x))) - 1)
+sim_summary <- nca_wide |>
+  tidyr::pivot_longer(c(cmax, cmin), names_to = "metric") |>
+  dplyr::group_by(arm, metric) |>
+  dplyr::summarise(
+    gm = exp(mean(log(value))),
+    gcv = gcv(value),
+    p05 = unname(quantile(value, 0.05)),
+    p95 = unname(quantile(value, 0.95)),
+    .groups = "drop"
+  )
+
+pub_summary <- data.frame(
+  arm = rep(paste(doses, "mg"), each = 2),
+  metric = rep(c("cmax", "cmin"), 4),
+  gm_pub = c(16.6, 10.8, 33.3, 21.7, 49.9, 32.5, 66.6, 43.3),
+  gcv_pub = rep(c(49.7, 43.1), 4),
+  p05_pub = c(7.81, 5.51, 15.6, 11.0, 23.4, 16.5, 31.2, 22.0),
+  p95_pub = c(36.4, 21.5, 72.8, 43.1, 109, 64.6, 146, 86.2)
+)
+
+gm_cmp <- dplyr::inner_join(sim_summary, pub_summary, by = c("arm", "metric")) |>
+  dplyr::mutate(arm = factor(arm, levels = paste(doses, "mg"))) |>
+  dplyr::arrange(metric, arm)
+
+knitr::kable(
+  gm_cmp |>
+    dplyr::mutate(dplyr::across(c(gm, gcv, p05, p95), ~ signif(.x, 3))) |>
+    dplyr::select(metric, arm, gm, gm_pub, gcv, gcv_pub, p05, p05_pub, p95, p95_pub) |>
+    dplyr::rename(
+      "Metric" = metric,
+      "Dose" = arm,
+      "Geo. mean (sim)" = gm,
+      "Geo. mean (review)" = gm_pub,
+      "Geo. CV % (sim)" = gcv,
+      "Geo. CV % (review)" = gcv_pub,
+      "P5 (sim)" = p05,
+      "P5 (review)" = p05_pub,
+      "P95 (sim)" = p95,
+      "P95 (review)" = p95_pub
+    ),
+  caption = "Steady-state exposure (ng/mL): simulation vs Table HGMF.7.5."
+)
+```
+
+Cmin,ss matches the review closely at every dose. Cmin depends almost only on
+CL/F, so this confirms the clearance model: the typical value, the sex and
+weight effects, the CL/F variability and the mg to ng/mL scaling.
+
+The simulated Cmax,ss comes out 10 to 15% below the review's values, with a
+similar spread. In a 20,000-patient check by the maintainers, the gap in the
+geometric mean was about 10%; the rest is the sampling noise of a 200-patient
+arm. Ka is fixed and V/F is printed with three significant figures, so neither
+leaves room for a gap of that size. The review does not say how the sponsor
+computed Cmax,ss. The FDA reviewer judged the model's steady-state predictions
+poor and based the label on the observed steady-state range instead (Comments
+to the medical reviewer, review page 3). The checks below therefore assert
+tightly on Cmin and loosely on Cmax.
+
+```{r assert-ss}
+cmin_ratio <- gm_cmp |> dplyr::filter(metric == "cmin") |> dplyr::mutate(r = gm / gm_pub)
+cmax_ratio <- gm_cmp |> dplyr::filter(metric == "cmax") |> dplyr::mutate(r = gm / gm_pub)
+stopifnot(
+  # CL/F, covariates and dose scaling. The ratios are pooled over the four
+  # arms (800 patients), so a different random draw moves the pooled ratio by
+  # only about 2%; a single arm of 200 moves by about 3% per standard error.
+  abs(mean(cmin_ratio$r) - 1) < 0.07,
+  all(abs(cmin_ratio$r - 1) < 0.15),
+  # Cmax is 10 to 15% low (see the text above). A mis-transcribed V/F or ka
+  # would move it by far more.
+  mean(cmax_ratio$r) > 0.78,
+  mean(cmax_ratio$r) < 1.05
+)
+```
+
+# Time of peak and the variability convention
+
+The review prints IIV as percentages (40.5% on CL/F, 65.4% on V/F) next to a
+covariance of 0.232. A percentage like this can mean either of two things:
+
+* the exact log-normal CV, sqrt(exp(omega^2) - 1), giving omega^2 =
+  log(1 + CV^2) = 0.152 and 0.356; or
+* sqrt(omega^2), giving omega^2 = 0.164 and 0.428.
+
+Two things in the review settle it. First, the FDA's re-statement of the base
+model lists 43.7% and 62.2% for the sponsor's 45.9% and 68.8%, and says they
+agree. Those are sqrt(omega^2) and the exact CV of the same omega^2, which
+shows the sponsor reported the exact CV. Second, the time of peak in Table
+HGMF.7.5 depends only on k = CL/V, because ka is fixed. Its spread therefore
+measures the variance of eta_CL - eta_V, which depends strongly on which
+reading is right. The review's tmax values (geometric mean 6.55 h, the same at
+every dose) are the first-dose time of peak, ln(ka/k) / (ka - k). The time of
+peak within a steady-state interval is shorter, about 4.5 h here (the PKNCA
+`tmax` above).
+
+```{r tmax}
+indiv <- sim_ss |>
+  dplyr::distinct(id, .keep_all = TRUE) |>
+  dplyr::mutate(
+    ka = 0.543,
+    k = cl / vc,
+    tmax_sd = log(ka / k) / (ka - k)
+  )
+tmax_tab <- data.frame(
+  statistic = c("Geometric mean (h)", "Geometric CV (%)", "5th percentile (h)", "50th percentile (h)", "95th percentile (h)"),
+  simulated = signif(c(
+    exp(mean(log(indiv$tmax_sd))),
+    gcv(indiv$tmax_sd),
+    quantile(indiv$tmax_sd, c(0.05, 0.5, 0.95))
+  ), 3),
+  review = c(6.55, 7.38, 5.79, 6.56, 7.37)
+)
+knitr::kable(
+  tmax_tab |> dplyr::rename("Statistic" = statistic, "Simulated" = simulated, "Table HGMF.7.5" = review),
+  caption = "First-dose time of peak, ln(ka/k)/(ka - k), from the individual CL/F and V/F."
+)
+
+# The alternative reading (omega^2 = CV^2) roughly doubles var(eta_CL - eta_V)
+# and gives a tmax geometric CV near 10.4%, well outside the 7.38% printed.
+stopifnot(
+  abs(median(indiv$tmax_sd) / 6.56 - 1) < 0.05,
+  gcv(indiv$tmax_sd) > 5,
+  gcv(indiv$tmax_sd) < 9
+)
+```
+
+The geometric CV of the first-dose tmax (about 7%) reproduces the review's
+7.38%, as do its percentiles. Under the sqrt(omega^2) reading the same
+simulation gives about 10.4%. The packaged omega block therefore uses
+omega^2 = log(1 + CV^2).
+
+# Covariate effects at 10 mg (Figure HGMF.7.6)
+
+Figure HGMF.7.6 shows typical steady-state profiles at 10 mg for each sex at
+the median weight, and for females across the weight range. The figure is an
+image without printed values, so this section reproduces its shape only.
+
+```{r fig-cov, fig.width = 7, fig.height = 3.5}
+cov_grid <- data.frame(
+  panel = c("Sex (70.1 kg)", "Sex (70.1 kg)", rep("Weight (female)", 3)),
+  label = c("Female", "Male", "45 kg", "70.1 kg", "120 kg"),
+  SEXF = c(1, 0, 1, 1, 1),
+  WT = c(70.1, 70.1, 45, 70.1, 120)
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+ev_cov <- dplyr::bind_rows(
+  cov_grid |> dplyr::mutate(time = 0, amt = 10, evid = 1, cmt = "depot", ss = 1, ii = 24),
+  cov_grid |> tidyr::crossing(time = obs_times) |> dplyr::mutate(amt = 0, evid = 0, cmt = "central", ss = 0, ii = 0)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_cov <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_cov, keep = c("panel", "label")) |>
+  as.data.frame()
+ggplot(sim_cov, aes(time, Cc, colour = label)) +
+  geom_line() +
+  facet_wrap(~panel) +
+  labs(x = "Time after dose at steady state (h)", y = "Olanzapine (ng/mL)", colour = NULL)
+```
+
+At the same dose, typical female concentrations are 1.288 times the male ones,
+the "approximately 29% higher" stated in the review (Effects of Gender, review
+page 24).
+
+# Assumptions and deviations
+
+* **Variance scale.** The review prints IIV as percentages. They are converted
+  to omega^2 = log(1 + CV^2), which the time-of-peak check above supports. The
+  covariance of 0.232 is used as printed on the omega scale. The implied
+  CL/F-V/F correlation is 0.998: the matrix is positive-definite but close to
+  singular, so CL/F and V/F move almost together. That correlation drives the
+  small spread in the elimination rate constant and in tmax.
+* **Residual error.** The 27.1% proportional residual error is used as an SD
+  (`propSd = 0.271`). The FDA's base-model re-statement prints the same 27.0%
+  as the sponsor, so it was not converted the way the IIV percentages were.
+* **FDA re-run not packaged.** The FDA's final-model re-run (review pages 32
+  and 38)
+  reproduced the typical values (CL/F 13.66 L/h, 0.288, 0.00585, 899 L) but
+  gave IIV 38% and 60% with a covariance of 0.27. That matrix is not
+  positive-definite under either reading of the percentages, and the run
+  stopped before the covariance step. It cannot be simulated, and the sponsor's
+  estimates are packaged instead.
+* **Study LOAY excluded.** The sponsor ran the model with and without Study
+  F1D-SB-LOAY, whose dose and sample times were not recorded. The FDA verified
+  only the analysis without LOAY. Table HGMF.7.4 is that analysis (Studies
+  HGCS, HGCR, HGGC and HGMF).
+* **Covariates.** The sponsor's sex indicator is male-oriented. The model uses
+  the canonical `SEXF` and applies the effect as `(1 - SEXF)`, so females
+  (`SEXF = 1`) are the reference, as in footnote a. Weight enters as
+  exp(0.00585 (WT - 70.1)), from footnotes c and d. Age, smoking, ethnic origin
+  and dose were tested and not retained.
+* **Virtual cohort.** The review does not say how covariates were drawn for its
+  1000 simulated patients. The cohort here is drawn from the summary statistics
+  in Table HGMF.7.1, as described above.
+* **Cmax,ss.** The simulated steady-state Cmax is 10 to 15% below Table
+  HGMF.7.5, while Cmin,ss and the first-dose tmax match. The sponsor's Cmax
+  method is not described. The FDA reviewer did not use the simulated
+  steady-state values for labelling.
