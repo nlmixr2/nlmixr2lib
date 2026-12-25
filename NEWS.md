@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Fang 2013 methylprednisolone glucose-regulation QSP meta-model ([doi:10.1371/journal.pone.0081679](https://doi.org/10.1371/journal.pone.0081679)) -- normal and adrenalectomized male Wistar rats.
+- Add Asberg 2013 tacrolimus nonparametric popPK, full (with CYP3A5) and reduced models ([doi:10.1111/tri.12194](https://doi.org/10.1111/tri.12194)) -- adult renal-transplant recipients.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
