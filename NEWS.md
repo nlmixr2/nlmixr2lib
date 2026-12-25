@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yu 2016b cefquinome mammary-gland PK/PD ([doi:10.3389/fmicb.2016.01595](https://doi.org/10.3389/fmicb.2016.01595)) -- lactating mice with intramammary *Staphylococcus aureus* mastitis (gland-tissue AUC0-24/MIC model).
+- Add Yapa 2016 belimumab subcutaneous ([doi:10.1177/0961203316642309](https://doi.org/10.1177/0961203316642309)) -- healthy US and Japanese adults (SC and IV phase 1).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
