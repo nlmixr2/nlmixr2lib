@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Parkinson 2019 dapagliflozin ([doi:10.1111/dom.13664](https://doi.org/10.1111/dom.13664)) -- adults with type 1 diabetes mellitus.
+- Add Hermann 2019 cladribine population QTcF model ([doi:10.1111/bcp.13919](https://doi.org/10.1111/bcp.13919)) -- adults with relapsing-remitting multiple sclerosis (CLARITY Phase III ECG substudy).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

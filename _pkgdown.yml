@@ -2916,14 +2916,8 @@ navbar:
         href: articles/Sinek_2009_tumor_cell_pkpd.html
       - text: "Citalopram (Akil 2016)"
         href: articles/Akil_2016_citalopram.html
-      - text: "Citalopram gd14 mouse (Velasquez 2016)"
-        href: articles/Velasquez_2016_citalopram_mouse.html
-      - text: "Citalopram gd18 mouse (Velasquez 2016)"
-        href: articles/Velasquez_2016_citalopram_mouse.html
-      - text: "Citalopram gd18fd mouse (Velasquez 2016)"
-        href: articles/Velasquez_2016_citalopram_mouse.html
-      - text: "Citalopram nonpregnant mouse (Velasquez 2016)"
-        href: articles/Velasquez_2016_citalopram_mouse.html
+      - text: "Cladribine (Hermann 2019)"
+        href: articles/Hermann_2019_cladribine.html
       - text: "Cladribine (Lindemalm 2005)"
         href: articles/Lindemalm_2005_cladribine.html
       - text: "Cladribine (Savic 2017)"
@@ -16602,7 +16596,7 @@ articles:
   - articles/Henthorn_2024_tetrahydrocannabinol
   - articles/Heo_2016_amlodipine_valsartan
   - articles/HerediaOrtiz_2014_benzopyrene
-  - articles/Hermes_2025_aflibercept_ranibizumab
+  - articles/Hermann_2019_cladribine
   - articles/HernandezLozano_2019_erlotinib
   - articles/HernandezLozano_2025_apramycin
   - articles/Herrgardh_2023_insulin_resistance_digital_twin
