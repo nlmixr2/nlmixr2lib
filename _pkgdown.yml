@@ -8812,8 +8812,10 @@ navbar:
         href: articles/Hempel_1998_moxonidine.html
       - text: "Mrna1273 qsp (Dasti 2025)"
         href: articles/Dasti_2025_mrna_vaccines.html
-      - text: "Mrna1944 nhp (Nguyen 2026)"
-        href: articles/Nguyen_2026_mRNA_encoded_antibodies.html
+      - text: "Msc human (Wang 2016)"
+        href: articles/Wang_2016_msc.html
+      - text: "Msc mouse (Wang 2016)"
+        href: articles/Wang_2016_msc.html
       - text: "Mt107 cyclosporine mouse pbpk (Taddio 2018)"
         href: articles/Taddio_2018_hepatobiliary_transport_pet_pbpk.html
       - text: "Mt107 mouse pbpk (Taddio 2018)"
@@ -18830,6 +18832,7 @@ articles:
   - articles/Wang_2013_morphine
   - articles/Wang_2014_vatalanib
   - articles/Wang_2015_rucaparib
+  - articles/Wang_2016_msc
   - articles/Wang_2017_benralizumab
   - articles/Wang_2018_alzheimer_progression
   - articles/Wang_2018_daclatasvir_asunaprevir
