@@ -73,7 +73,7 @@ Cheng_2021_paclitaxel_nanoMSC_mouse <- function() {
   ini({
     # MSC-carried PTX layer, estimated (Table 1, nano-MSC data)
     lkct <- log(1.45); label("Central-to-tumor transfer rate of MSC-carried PTX Kct (1/h)") # Table 1: 1.45 (22%)
-    lkcp <- log(10.2); label("Central-to-peripheral transfer rate of MSC-carried PTX Kcp (1/h)") # Table 1: 10.2 (2%)
+    lk12 <- log(10.2); label("Central-to-peripheral transfer rate of MSC-carried PTX Kcp (1/h)") # Table 1: 10.2 (2%)
     lvc_msc <- log(7.15e-8); label("Central volume of MSC-carried PTX VMSCcentral (mL)") # Table 1: 7.15e-8 (30%)
     lvp_msc <- log(15021); label("Peripheral volume of MSC-carried PTX VMSCperipheral (mL)") # Table 1: 15021 (55%)
     lkexo <- fixed(log(0.081)); label("First-order exocytosis rate of PTX-PLGA NPs from MSCs Kexo (1/h)") # Table 1: 0.081; Results 3.2
@@ -112,7 +112,7 @@ Cheng_2021_paclitaxel_nanoMSC_mouse <- function() {
 
   model({
     kct <- exp(lkct)
-    kcp <- exp(lkcp)
+    k12 <- exp(lk12)
     vc_msc <- exp(lvc_msc)
     vp_msc <- exp(lvp_msc)
     kexo <- exp(lkexo)
@@ -158,9 +158,9 @@ Cheng_2021_paclitaxel_nanoMSC_mouse <- function() {
     # MSC-carried PTX (Eqs 10-12). The control stream writes each loss as
     # rate * concentration * volume, which reduces to rate * amount, so the
     # MSC volumes do not enter the dynamics.
-    d/dt(central_msc) <- -(kct + kcp + kexo + krel) * central_msc
+    d/dt(central_msc) <- -(kct + k12 + kexo + krel) * central_msc
     d/dt(tumor_ptx_msc) <- kct * central_msc - (kexo + krel) * tumor_ptx_msc
-    d/dt(peripheral1_msc) <- kcp * central_msc - (kexo + krel) * peripheral1_msc
+    d/dt(peripheral1_msc) <- k12 * central_msc - (kexo + krel) * peripheral1_msc
     # NP-encapsulated PTX (Eqs 13-15)
     d/dt(central_np) <- q_np * (cp_np - cc_np) - cl_np * cc_np - flux_tumor_np - krel * central_np +
       kexo * central_msc

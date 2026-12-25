@@ -92,7 +92,7 @@ structural parameters come from the species-specific column of Table 2.
 | `fafg` (Fa.Fg) | 0.559 | 0.559 | Table 2 PBPK |
 | `fm` (metabolic ratio) | 0.1 | 0.1 | p.394 text |
 | `bpr`, `bpr_peta` | 0.754, 0.826 | same | Table 1 |
-| `fup`, `fup_peta` | 0.860, 0.752 | same | Table 1 |
+| `fu`, `fup_peta` | 0.860, 0.752 | same | Table 1 |
 | `lkp_liver`, `lkp_liver_peta` | 0.765, 0.674 | same | Table 1 |
 | `d/dt` system (8 states) | n/a | n/a | Methods p.394 equations |
 

@@ -196,7 +196,7 @@ Lefevre_2024_tce_il6_mouse_qsp <- function() {
     ec50_et_il2 <- fixed(7); label("Effector-to-target ratio for half-maximal inhibition of IL-2 proliferation; adapted from Bacac et al. (unitless)") # Table 1: EC50E:T,IL2 = 7
 
     # Tumor kinetics and killing (Table 1; Simeoni et al. 2004 + Staflin et al. + calibrated)
-    kg <- fixed(0.006); label("Exponential tumor cell growth rate constant; from Simeoni et al. 2004 (1/h)") # Table 1: kg = 0.006 1/h
+    kgrow <- fixed(0.006); label("Exponential tumor cell growth rate constant; from Simeoni et al. 2004 (1/h)") # Table 1: kg = 0.006 1/h
     kdelay_tumor <- fixed(0.02); label("First-order transit rate constant between damaged tumor compartments; from Simeoni et al. 2004 (1/h)") # Table 1: kdelay,tumor = 0.02 1/h
     emax_kill <- fixed(0.000025); label("Second-order maximum tumor cell killing rate constant; calibrated (1/(cells/uL)/h)") # Table 1: Emax,kill = 0.000025 1/cells/uL/h
     ec50_kill <- fixed(1); label("TCE plasma concentration for half-maximal tumor cell killing; adapted from Staflin et al. (ug/mL)") # Table 1: EC50kill = 1 ug/mL
@@ -259,7 +259,7 @@ Lefevre_2024_tce_il6_mouse_qsp <- function() {
     d/dt(il6) <- kin_cyt * (1 + fKCyt) - kdeg_cyt * il6
 
     # Equations 10-13: Exponential tumor growth and 3-transit damaged-cell killing
-    d/dt(cycling_cells) <- cycling_cells * (kg - fKkill)
+    d/dt(cycling_cells) <- cycling_cells * (kgrow - fKkill)
     d/dt(damaged_cells1) <- fKkill * cycling_cells - kdelay_tumor * damaged_cells1
     d/dt(damaged_cells2) <- kdelay_tumor * (damaged_cells1 - damaged_cells2)
     d/dt(damaged_cells3) <- kdelay_tumor * (damaged_cells2 - damaged_cells3)

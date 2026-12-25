@@ -185,7 +185,7 @@ Yoon_2023_vancomycin <- function() {
     ktox        <-  0.00598; label("First-order rate of nephrotoxicity-driven decline in creatinine clearance (1/day)")  # Yoon 2023 Table 3 ktox = 0.00598 (RSE 19.9%)
 
     # Maturation of clearance with postmenstrual age (Yoon 2023 Eq. 8).
-    pma50_cl <- 43.9; label("Postmenstrual age at 50% mature CL (week)")               # Yoon 2023 Table 3 PMA50 = 43.9 (RSE 16.3%)
+    tmat50_cl <- 43.9; label("Postmenstrual age at 50% mature CL (week)")               # Yoon 2023 Table 3 PMA50 = 43.9 (RSE 16.3%)
     h_pma_cl <- 2.08; label("Steepness factor of the CL maturation sigmoid (unitless)") # Yoon 2023 Table 3 gamma = 2.08 (RSE 63.5%)
 
     # ------------------------------------------------------------------
@@ -269,7 +269,7 @@ Yoon_2023_vancomycin <- function() {
     #    restricts Fmat to children under 4 but its printed equation has no
     #    gate, and a gate would introduce a 2.7% discontinuity at exactly
     #    4 years. Fmat is 0.973 at 4 years and within 0.02% of 1 in adults.
-    fmat <- PAGE^h_pma_cl / (pma50_cl^h_pma_cl + PAGE^h_pma_cl)
+    fmat <- PAGE^h_pma_cl / (tmat50_cl^h_pma_cl + PAGE^h_pma_cl)
 
     # 3. Remaining covariate functions (Yoon 2023 Eq. 15-16).
     covcl <- exp(e_bun_cl * (BUN - 15)) *

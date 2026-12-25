@@ -73,7 +73,7 @@ Table 1 (median of the Pmetrics non-parametric posterior).
 | `lvc` (V) | 2.15 L | Table 1 |
 | `lk12` (KCP) | 2.69 /h | Table 1 |
 | `lk21` (KPC) | 72.60 /h | Table 1 |
-| `kgs` / `kgr` | 0.22 / 0.11 /h | Table 1 |
+| `kgrow_susceptible` / `kgrow_resistant` | 0.22 / 0.11 /h | Table 1 |
 | `kks` / `kkr` | 10.25 / 17.71 /h | Table 1 |
 | `e50s` / `e50r` | 17.45 / 64.19 mg/L | Table 1 |
 | `hs` / `hr` | 1.23 / 3.04 | Table 1 |

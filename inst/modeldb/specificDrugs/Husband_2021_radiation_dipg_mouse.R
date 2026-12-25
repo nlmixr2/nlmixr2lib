@@ -125,7 +125,7 @@ Husband_2021_radiation_dipg_mouse <- function() {
     # Survival: Weibull hazard scaled by tumour BLI (Table 1).
     llam_haz <- log(1320)
     label("Weibull scale Te of the survival hazard, SJDIPGx37 untreated reference (day)") # Table 1: Te = 1320 (RSE 6.3%)
-    lk_haz <- log(5.3)
+    lalfa_haz <- log(5.3)
     label("Weibull shape p of the survival hazard (unitless)") # Table 1: p = 5.3 (RSE 0.36%)
     e_sjdipgx7_lam_haz <- 0.323
     label("Log-scale shift in Te for the SJDIPGx7 line (unitless)") # Table 1: beta line7 on Te = 0.323 (RSE 19.5%)
@@ -155,7 +155,7 @@ Husband_2021_radiation_dipg_mouse <- function() {
     ic50 <- exp(lic50)
     lam_haz <- exp(llam_haz + e_sjdipgx7_lam_haz * CELLLINE_SJDIPGX7 +
       e_on_treatment_lam_haz * ON_TREATMENT + etallam_haz)
-    k_haz <- exp(lk_haz)
+    alfa_haz <- exp(lalfa_haz)
 
     # Radiation input: each fraction (Gy) is a bolus into rad_depot, which
     # empties at a fixed 100/day (Mlxtran 'ddt_A1 = -100*A1'); the emptied
@@ -179,7 +179,7 @@ Husband_2021_radiation_dipg_mouse <- function() {
 
     # Survival: Weibull hazard multiplied by the current BLI; the Mlxtran
     # code sets the hazard to 0 before t = 0.1 day.
-    haz <- tumor_size * (k_haz / lam_haz) * (t / lam_haz)^(k_haz - 1)
+    haz <- tumor_size * (alfa_haz / lam_haz) * (t / lam_haz)^(alfa_haz - 1)
     if (t < 0.1) haz <- 0
     d/dt(cumhaz) <- haz
     surv <- exp(-cumhaz)

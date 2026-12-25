@@ -167,7 +167,7 @@ Zhu_2024_borneol_human_pbpk <- function() {
     # Blood binding and blood:plasma ratio -- Table 1 human R_b / f_u,p rows.
     # ------------------------------------------------------------------
     bpr  <- fixed(0.92)   ; label("Blood:plasma concentration ratio (unitless)")       # Table 1 human R_b; Results 3.1.1 average of 0.90/0.93/0.92
-    fup <- fixed(0.3264) ; label("Fraction unbound in plasma (unitless)")             # Table 1 human f_u,p 32.64%; Results 3.1.1 (mean protein binding 67.36%)
+    fu <- fixed(0.3264) ; label("Fraction unbound in plasma (unitless)")             # Table 1 human f_u,p 32.64%; Results 3.1.1 (mean protein binding 67.36%)
 
     # ------------------------------------------------------------------
     # Unbound whole-organ in vivo intrinsic clearances (mL/min/kg body
@@ -277,9 +277,9 @@ Zhu_2024_borneol_human_pbpk <- function() {
     #    organ clearances (Results 3.1.3: human liver 20.4, kidney 6.14,
     #    intestine 0.109 mL/min/kg).
     # ================================================================
-    elim_liver     <- clint_hepatic     * 1e-3 * bw * fup * c_liver     / kp_liver
-    elim_kidney    <- clint_renal    * 1e-3 * bw * fup * c_kidney    / kp_kidney
-    elim_intestine <- clint_intestine * 1e-3 * bw * fup * c_intestine / kp_intestine
+    elim_liver     <- clint_hepatic     * 1e-3 * bw * fu * c_liver     / kp_liver
+    elim_kidney    <- clint_renal    * 1e-3 * bw * fu * c_kidney    / kp_kidney
+    elim_intestine <- clint_intestine * 1e-3 * bw * fu * c_intestine / kp_intestine
 
     # ================================================================
     # 5. Perfusion-rate-limited, non-eliminating tissues (Equation 7).

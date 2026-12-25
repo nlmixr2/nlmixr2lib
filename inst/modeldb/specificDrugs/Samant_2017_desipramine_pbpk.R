@@ -94,7 +94,7 @@ Samant_2017_desipramine_pbpk <- function() {
   ini({
     # ===== Drug-specific parameters =====
     bpr <- fixed(1.03); label("Blood-to-plasma concentration ratio used in simulation (unitless)") # Table 1 'B/P ratio 1.03'; Methods: reverted to 1.03 after the Kp values were computed; mdb Drugs.RatioBloodPlasma = 1.03
-    fup <- fixed(0.178); label("Fraction unbound in plasma, adjusted (fraction)") # Supplementary Table, 'Fup' column, adults = 17.8 (GastroPlus adjusted fup; Table 1 unadjusted fu = 0.19)
+    fu <- fixed(0.178); label("Fraction unbound in plasma, adjusted (fraction)") # Supplementary Table, 'Fup' column, adults = 17.8 (GastroPlus adjusted fup; Table 1 unadjusted fu = 0.19)
     cl_kg <- fixed(508); label("Total plasma clearance per kg body weight (mL/h/kg)") # Supplementary Table, 34.5 years, Males, 'CL (mL/h/kg)' = 508
 
     # Tissue:plasma partition coefficients for the 12.5 mg IV male arm,
@@ -198,7 +198,7 @@ Samant_2017_desipramine_pbpk <- function() {
     # Renal: fu x GFR on the plasma leaving the kidney (Methods: 'renal
     # clearance was estimated as fu*GFR'). In blood-flow terms the
     # intrinsic renal clearance is fup * GFR / BP.
-    clint_renal <- fup * gfr * 3.6 / bpr
+    clint_renal <- fu * gfr * 3.6 / bpr
     cl_renal_plasma <- bpr * q_kidney * clint_renal / (q_kidney + clint_renal)
     # Hepatic: the total plasma clearance is taken from the paper's
     # Supplementary Table (cl_kg, mL/h/kg) and the renal share removed; the

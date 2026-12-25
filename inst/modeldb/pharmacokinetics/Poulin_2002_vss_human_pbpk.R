@@ -141,7 +141,7 @@ Poulin_2002_vss_human_pbpk <- function() {
     label("log10 n-octanol:buffer partition coefficient of the nonionized species at pH 7.4 (log10 unitless)") # Tables 2-3 'Log Po:w'; Eq. 2
     log_dvow_star <- fixed(0)
     label("log10 olive-oil:buffer partition coefficient of nonionized + ionized species at pH 7.4 (log10 unitless)") # Tables 2-3 'Log Dvo:w*'; Eq. 3
-    fup <- fixed(1)
+    fu <- fixed(1)
     label("Fraction unbound in plasma (fraction)") # Tables 2-3 'fup'; Eqs. 2-3
     bpr <- fixed(1)
     label("Blood:plasma concentration ratio (unitless)") # Tables 2-3 'B:P'; Eq. 6
@@ -216,7 +216,7 @@ Poulin_2002_vss_human_pbpk <- function() {
     # Unbound fraction in tissue interstitial fluid from the plasma
     # unbound fraction (Methods: fut = 1/(1 + [((1-fup)/fup) * 0.5])), the
     # interstitial-to-plasma protein ratio taken as 0.5.
-    fut <- 1 / (1 + ((1 - fup) / fup) * 0.5)
+    fut <- 1 / (1 + ((1 - fu) / fu) * 0.5)
 
     # Erythrocyte:plasma ratio from the blood:plasma ratio and haematocrit
     # (Eq. 6: E:P = [B:P - (1 - Ht)]/Ht).
@@ -236,20 +236,20 @@ Poulin_2002_vss_human_pbpk <- function() {
     # Adipose Pt:p (Eq. 3): olive-oil surrogate Dvo:w* and no tissue
     # protein binding term (fup/1).
     ptp_adipose <- (dvow * (vnl_adipose + 0.3 * vph_adipose) + (vw_adipose + 0.7 * vph_adipose)) /
-      den_adipose * (fup / 1)
+      den_adipose * (fu / 1)
 
     # Nonadipose Pt:p (Eq. 2): n-octanol surrogate Po:w and the fup/fut
     # protein-binding term.
-    ptp_bone <- (pow * (vnl_bone + 0.3 * vph_bone) + (vw_bone + 0.7 * vph_bone)) / den_nonadipose * (fup / fut)
-    ptp_brain <- (pow * (vnl_brain + 0.3 * vph_brain) + (vw_brain + 0.7 * vph_brain)) / den_nonadipose * (fup / fut)
-    ptp_gut <- (pow * (vnl_gut + 0.3 * vph_gut) + (vw_gut + 0.7 * vph_gut)) / den_nonadipose * (fup / fut)
-    ptp_heart <- (pow * (vnl_heart + 0.3 * vph_heart) + (vw_heart + 0.7 * vph_heart)) / den_nonadipose * (fup / fut)
-    ptp_kidney <- (pow * (vnl_kidney + 0.3 * vph_kidney) + (vw_kidney + 0.7 * vph_kidney)) / den_nonadipose * (fup / fut)
-    ptp_liver <- (pow * (vnl_liver + 0.3 * vph_liver) + (vw_liver + 0.7 * vph_liver)) / den_nonadipose * (fup / fut)
-    ptp_lung <- (pow * (vnl_lung + 0.3 * vph_lung) + (vw_lung + 0.7 * vph_lung)) / den_nonadipose * (fup / fut)
-    ptp_muscle <- (pow * (vnl_muscle + 0.3 * vph_muscle) + (vw_muscle + 0.7 * vph_muscle)) / den_nonadipose * (fup / fut)
-    ptp_skin <- (pow * (vnl_skin + 0.3 * vph_skin) + (vw_skin + 0.7 * vph_skin)) / den_nonadipose * (fup / fut)
-    ptp_spleen <- (pow * (vnl_spleen + 0.3 * vph_spleen) + (vw_spleen + 0.7 * vph_spleen)) / den_nonadipose * (fup / fut)
+    ptp_bone <- (pow * (vnl_bone + 0.3 * vph_bone) + (vw_bone + 0.7 * vph_bone)) / den_nonadipose * (fu / fut)
+    ptp_brain <- (pow * (vnl_brain + 0.3 * vph_brain) + (vw_brain + 0.7 * vph_brain)) / den_nonadipose * (fu / fut)
+    ptp_gut <- (pow * (vnl_gut + 0.3 * vph_gut) + (vw_gut + 0.7 * vph_gut)) / den_nonadipose * (fu / fut)
+    ptp_heart <- (pow * (vnl_heart + 0.3 * vph_heart) + (vw_heart + 0.7 * vph_heart)) / den_nonadipose * (fu / fut)
+    ptp_kidney <- (pow * (vnl_kidney + 0.3 * vph_kidney) + (vw_kidney + 0.7 * vph_kidney)) / den_nonadipose * (fu / fut)
+    ptp_liver <- (pow * (vnl_liver + 0.3 * vph_liver) + (vw_liver + 0.7 * vph_liver)) / den_nonadipose * (fu / fut)
+    ptp_lung <- (pow * (vnl_lung + 0.3 * vph_lung) + (vw_lung + 0.7 * vph_lung)) / den_nonadipose * (fu / fut)
+    ptp_muscle <- (pow * (vnl_muscle + 0.3 * vph_muscle) + (vw_muscle + 0.7 * vph_muscle)) / den_nonadipose * (fu / fut)
+    ptp_skin <- (pow * (vnl_skin + 0.3 * vph_skin) + (vw_skin + 0.7 * vph_skin)) / den_nonadipose * (fu / fut)
+    ptp_spleen <- (pow * (vnl_spleen + 0.3 * vph_spleen) + (vw_spleen + 0.7 * vph_spleen)) / den_nonadipose * (fu / fut)
 
     # Steady-state volume of distribution (Eq. 1): sum of tissue volume x
     # Pt:p over the eleven tissues, plus the erythrocyte term (Ve x E:P)

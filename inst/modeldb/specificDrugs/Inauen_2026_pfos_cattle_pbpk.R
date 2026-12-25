@@ -123,7 +123,7 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     lka      <- fixed(log(0.012)) ; label("First-order gut absorption rate constant ka (1/h)")              # Table 1 cattle ka = 0.012, 'Fitted'
     fa       <- fixed(0.954)      ; label("Fraction of ingested PFOS absorbed from gut lumen (unitless)")    # Table 1 cattle Fa = 0.954, 'Fitted'
     bpr       <- fixed(0.45)       ; label("Blood-to-plasma concentration ratio BP (unitless)")              # Table 1 cattle BP = 0.45 (Ehresman et al. 2007)
-    fup      <- fixed(0.006)      ; label("Fraction unbound in plasma fup (unitless)")                      # Table 1 cattle fup = 0.006 (Lobell and Sivarajah 2003)
+    fu      <- fixed(0.006)      ; label("Fraction unbound in plasma fup (unitless)")                      # Table 1 cattle fup = 0.006 (Lobell and Sivarajah 2003)
     clrenal  <- fixed(0.13)       ; label("Glomerular filtration clearance per body weight (L/h/kg)")       # Table 1 cattle CLrenal = 0.13 (Murayama et al. 2014)
     jmax     <- fixed(4163)       ; label("Maximal tubular reabsorption rate at 70 kg Jmaxinvivo (mg/h)")   # Table 1 cattle Jmaxinvivo = 4163, 'Fitted'
     km       <- fixed(24.27)      ; label("Michaelis constant for tubular reabsorption Km (mg/L)")          # Table 1 cattle Km = 24.27, 'Fitted'
@@ -264,8 +264,8 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     d/dt(heart)   <- qheart * (cart - cvheart)
     d/dt(lung)    <- qlung * (cart - cvlung)
     d/dt(muscle)  <- qmuscle * (cart - cvmuscle)
-    d/dt(kidney)  <- qkidney * (cart - cvkidney) - clrenal * bw * (cv / bpr) * fup + reabs
-    d/dt(urine)   <- clrenal * bw * (cv / bpr) * fup - reabs - curine * qurine
+    d/dt(kidney)  <- qkidney * (cart - cvkidney) - clrenal * bw * (cv / bpr) * fu + reabs
+    d/dt(urine)   <- clrenal * bw * (cv / bpr) * fu - reabs - curine * qurine
     d/dt(urineex) <- curine * qurine
     d/dt(central) <- venousret - qsum * cart
 

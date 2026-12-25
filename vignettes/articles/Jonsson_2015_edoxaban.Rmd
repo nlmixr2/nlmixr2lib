@@ -104,7 +104,7 @@ review. All values are from **Table 1, "Estimate (%RSE)" column** unless noted.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lmtt` (MTT) | 0.731 h | Table 1, "Mean transit time (MTT), h" |
-| `lnn` (NN, fixed) | 8.08 | Table 1, "Number of transit compartments (NN)"; footnote c "not estimated ... fixed" |
+| `lntr` (NN, fixed) | 8.08 | Table 1, "Number of transit compartments (NN)"; footnote c "not estimated ... fixed" |
 | `logitfdepot` (F) | 0.723 | Table 1, "Absolute oral bioavailability (F)"; logit form from control-stream `$PK` `PSI = LOG(TVF1/(1-TVF1))` |
 | `lcl_nonrenal` (CLNR) | 10.1 L/h | Table 1, "Nonrenal clearance (CLNR), L/h" |
 | `lvc` (Vc) | 95.4 L | Table 1, "Central volume of distribution (Vc), L" |
@@ -120,7 +120,7 @@ review. All values are from **Table 1, "Estimate (%RSE)" column** unless noted.
 | `etalvc` | 0.165^2 | Table 1, "Vc, %CV" = 16.5 |
 | `etalvp` | 0.351^2 | Table 1, "Vp, %CV" = 35.1 |
 | `etalmtt` | 0.532^2 | Table 1, "MTT, %CV" = 53.2 |
-| `etalnn` (fixed) | 1.22^2 | Table 1, "NN, %CV" = 122; footnote c |
+| `etalntr` (fixed) | 1.22^2 | Table 1, "NN, %CV" = 122; footnote c |
 | `etalogitfdepot` | 0.4149 | Table 1, "F" = 0.129 with footnote g (see below) |
 | `etalcl_m4` + `etalvc_m4` block | 0.498^2, r = 0.848, 0.425^2 | Table 1, "CLM4, %CV", "Correlation CLM4-VM4", "VM4, %CV" |
 | `propSd` | 0.154 | Table 1, "Proportional residual error, edoxaban plasma concentrations, %CV" = 15.4 |

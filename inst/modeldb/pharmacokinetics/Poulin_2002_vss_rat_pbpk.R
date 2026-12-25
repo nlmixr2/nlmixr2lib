@@ -158,7 +158,7 @@ Poulin_2002_vss_rat_pbpk <- function() {
     label("log10 n-octanol:buffer partition coefficient of the nonionized species at pH 7.4 (log10 unitless)") # Tables 2-3 'Log Po:w'; Eq. 2
     log_dvow_star <- fixed(0)
     label("log10 olive-oil:buffer partition coefficient of nonionized + ionized species at pH 7.4 (log10 unitless)") # Tables 2-3 'Log Dvo:w*'; Eq. 3
-    fup <- fixed(1)
+    fu <- fixed(1)
     label("Fraction unbound in plasma (fraction)") # Tables 2-4 'fup'; Eqs. 2-5
     bpr <- fixed(1)
     label("Blood:plasma concentration ratio (unitless)") # Tables 2-4 'B:P'; Eq. 6
@@ -250,7 +250,7 @@ Poulin_2002_vss_rat_pbpk <- function() {
   model({
     # Unbound fraction in tissue interstitial fluid from the plasma
     # unbound fraction (Methods: fut = 1/(1 + [((1-fup)/fup) * 0.5])).
-    fut <- 1 / (1 + ((1 - fup) / fup) * 0.5)
+    fut <- 1 / (1 + ((1 - fu) / fu) * 0.5)
 
     # Erythrocyte:plasma ratio from the blood:plasma ratio and haematocrit
     # (Eq. 6: E:P = [B:P - (1 - Ht)]/Ht).
@@ -268,32 +268,32 @@ Poulin_2002_vss_rat_pbpk <- function() {
 
     # Homogeneous-mode Pt:p (Eqs. 2-3): adipose uses Dvo:w* and no tissue
     # protein term (fup/1); nonadipose use Po:w and fup/fut.
-    hom_adipose <- (dvow * (vnl_adipose + 0.3 * vph_adipose) + (vw_adipose + 0.7 * vph_adipose)) / den_adipose * (fup / 1)
-    hom_bone <- (pow * (vnl_bone + 0.3 * vph_bone) + (vw_bone + 0.7 * vph_bone)) / den_nonadipose * (fup / fut)
-    hom_brain <- (pow * (vnl_brain + 0.3 * vph_brain) + (vw_brain + 0.7 * vph_brain)) / den_nonadipose * (fup / fut)
-    hom_gut <- (pow * (vnl_gut + 0.3 * vph_gut) + (vw_gut + 0.7 * vph_gut)) / den_nonadipose * (fup / fut)
-    hom_heart <- (pow * (vnl_heart + 0.3 * vph_heart) + (vw_heart + 0.7 * vph_heart)) / den_nonadipose * (fup / fut)
-    hom_kidney <- (pow * (vnl_kidney + 0.3 * vph_kidney) + (vw_kidney + 0.7 * vph_kidney)) / den_nonadipose * (fup / fut)
-    hom_liver <- (pow * (vnl_liver + 0.3 * vph_liver) + (vw_liver + 0.7 * vph_liver)) / den_nonadipose * (fup / fut)
-    hom_lung <- (pow * (vnl_lung + 0.3 * vph_lung) + (vw_lung + 0.7 * vph_lung)) / den_nonadipose * (fup / fut)
-    hom_muscle <- (pow * (vnl_muscle + 0.3 * vph_muscle) + (vw_muscle + 0.7 * vph_muscle)) / den_nonadipose * (fup / fut)
-    hom_skin <- (pow * (vnl_skin + 0.3 * vph_skin) + (vw_skin + 0.7 * vph_skin)) / den_nonadipose * (fup / fut)
-    hom_spleen <- (pow * (vnl_spleen + 0.3 * vph_spleen) + (vw_spleen + 0.7 * vph_spleen)) / den_nonadipose * (fup / fut)
+    hom_adipose <- (dvow * (vnl_adipose + 0.3 * vph_adipose) + (vw_adipose + 0.7 * vph_adipose)) / den_adipose * (fu / 1)
+    hom_bone <- (pow * (vnl_bone + 0.3 * vph_bone) + (vw_bone + 0.7 * vph_bone)) / den_nonadipose * (fu / fut)
+    hom_brain <- (pow * (vnl_brain + 0.3 * vph_brain) + (vw_brain + 0.7 * vph_brain)) / den_nonadipose * (fu / fut)
+    hom_gut <- (pow * (vnl_gut + 0.3 * vph_gut) + (vw_gut + 0.7 * vph_gut)) / den_nonadipose * (fu / fut)
+    hom_heart <- (pow * (vnl_heart + 0.3 * vph_heart) + (vw_heart + 0.7 * vph_heart)) / den_nonadipose * (fu / fut)
+    hom_kidney <- (pow * (vnl_kidney + 0.3 * vph_kidney) + (vw_kidney + 0.7 * vph_kidney)) / den_nonadipose * (fu / fut)
+    hom_liver <- (pow * (vnl_liver + 0.3 * vph_liver) + (vw_liver + 0.7 * vph_liver)) / den_nonadipose * (fu / fut)
+    hom_lung <- (pow * (vnl_lung + 0.3 * vph_lung) + (vw_lung + 0.7 * vph_lung)) / den_nonadipose * (fu / fut)
+    hom_muscle <- (pow * (vnl_muscle + 0.3 * vph_muscle) + (vw_muscle + 0.7 * vph_muscle)) / den_nonadipose * (fu / fut)
+    hom_skin <- (pow * (vnl_skin + 0.3 * vph_skin) + (vw_skin + 0.7 * vph_skin)) / den_nonadipose * (fu / fut)
+    hom_spleen <- (pow * (vnl_spleen + 0.3 * vph_spleen) + (vw_spleen + 0.7 * vph_spleen)) / den_nonadipose * (fu / fut)
 
     # Extracellular-mode Pt:p (Eqs. 4-5): tissue:plasma ratio of
     # extracellular space, scaled by fup/fut (adipose fup/1); Po:w and
     # Dvo:w* are not used in this mode.
-    ext_adipose <- (veis_adipose / veis_plasma) * (fup / 1)
-    ext_bone <- (veis_bone / veis_plasma) * (fup / fut)
-    ext_brain <- (veis_brain / veis_plasma) * (fup / fut)
-    ext_gut <- (veis_gut / veis_plasma) * (fup / fut)
-    ext_heart <- (veis_heart / veis_plasma) * (fup / fut)
-    ext_kidney <- (veis_kidney / veis_plasma) * (fup / fut)
-    ext_liver <- (veis_liver / veis_plasma) * (fup / fut)
-    ext_lung <- (veis_lung / veis_plasma) * (fup / fut)
-    ext_muscle <- (veis_muscle / veis_plasma) * (fup / fut)
-    ext_skin <- (veis_skin / veis_plasma) * (fup / fut)
-    ext_spleen <- (veis_spleen / veis_plasma) * (fup / fut)
+    ext_adipose <- (veis_adipose / veis_plasma) * (fu / 1)
+    ext_bone <- (veis_bone / veis_plasma) * (fu / fut)
+    ext_brain <- (veis_brain / veis_plasma) * (fu / fut)
+    ext_gut <- (veis_gut / veis_plasma) * (fu / fut)
+    ext_heart <- (veis_heart / veis_plasma) * (fu / fut)
+    ext_kidney <- (veis_kidney / veis_plasma) * (fu / fut)
+    ext_liver <- (veis_liver / veis_plasma) * (fu / fut)
+    ext_lung <- (veis_lung / veis_plasma) * (fu / fut)
+    ext_muscle <- (veis_muscle / veis_plasma) * (fu / fut)
+    ext_skin <- (veis_skin / veis_plasma) * (fu / fut)
+    ext_spleen <- (veis_spleen / veis_plasma) * (fu / fut)
 
     # Select the mode. extracel is 0 (homogeneous) or 1 (extracellular);
     # the blend picks one set without an ifelse.

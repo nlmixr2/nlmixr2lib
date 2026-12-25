@@ -159,7 +159,7 @@ Chou_2022_flunixin_cattle_pbpk <- function() {
     label("Fraction Fracsc of a subcutaneous dose immediately available at the injection site (unitless)") # Table 3 Fracsc blank; code Fracsc = 1
     lka <- fixed(log(0.4))
     label("Intestinal absorption rate constant Kabs, small intestine to liver (1/h)") # Table 3 Kabs 0.4 (Li 2019a)
-    lkfec <- log(0.813445)
+    lkfeces <- log(0.813445)
     label("Faecal elimination rate constant Kunabs from the small intestine (1/h)") # Table 3 Kunabs 0.81 (fitted)
     lkreab <- log(0.0120951)
     label("Enterohepatic reabsorption rate constant per kg KehcC, small intestine to liver (1/h/kg)") # Table 3 KehcC 0.012 (fitted)
@@ -251,7 +251,7 @@ Chou_2022_flunixin_cattle_pbpk <- function() {
     # CV 10%, normal: SD^2 = (0.1 * 1)^2
     etalka ~ fixed(0.0861777)
     # CV 30%, log-normal: log(1 + 0.3^2)
-    etalkfec ~ fixed(0.0861777)
+    etalkfeces ~ fixed(0.0861777)
     # CV 30%, log-normal: log(1 + 0.3^2)
     etalkreab ~ fixed(0.0861777)
     # CV 30%, log-normal: log(1 + 0.3^2)
@@ -356,7 +356,7 @@ Chou_2022_flunixin_cattle_pbpk <- function() {
     frac_sc_e <- frac_sc + etafrac_sc
     frac_sc_i <- min(max(frac_sc_e, frac_sc - 0.196), frac_sc + 0.196)
     ka <- exp(lka + etalka)
-    kfec <- exp(lkfec + etalkfec)
+    kfeces <- exp(lkfeces + etalkfeces)
     kreab <- exp(lkreab + etalkreab) * WT
     kmet <- exp(lkmet + etalkmet) * WT
     fu <- exp(lfu + etalfu)
@@ -420,7 +420,7 @@ Chou_2022_flunixin_cattle_pbpk <- function() {
     r_urine_5oh <- cl_renal_5oh * cv_kidney_5oh # code `Rurine1`
     r_abs <- ka * a_small_intestine # code `RabsSI = Kabs*ASI` (Eq S9)
     r_reab <- kreab * a_small_intestine # code `Rehc = Kehc*ASI` (Eq S11)
-    r_fec <- kfec * a_small_intestine # code `Rfeces = Kunabs*ASI`
+    r_fec <- kfeces * a_small_intestine # code `Rfeces = Kunabs*ASI`
 
     # =================================================================
     # ODEs (deposited GenPBPK.R $ODE; Supplementary Equations S1-S16)

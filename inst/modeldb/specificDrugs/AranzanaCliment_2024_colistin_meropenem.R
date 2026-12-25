@@ -232,7 +232,7 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
 
     # ---- A. baumannii time-kill model (Bian et al.), shared inputs
     inoc <- fixed(1e6); label("Starting bacterial density at the first CMS dose (CFU/mL)") # Methods, PD predictions: 1 x 10^6 CFU/mL; Data S1 logistic_regression.R inoculum <- 10^6
-    log10bmax <- fixed(8.76); label("Maximal bacterial density, set per isolate to its untreated mouse-thigh burden at 24 h; cohort median (log10 CFU/mL)") # Table 1: in vivo fitness at 24 h median 8.76 log10 CFU/mL (5.23-10.1); Methods: Bmax fixed per isolate to this value
+    log10_cfumax <- fixed(8.76); label("Maximal bacterial density, set per isolate to its untreated mouse-thigh burden at 24 h; cohort median (log10 CFU/mL)") # Table 1: in vivo fitness at 24 h median 8.76 log10 CFU/mL (5.23-10.1); Methods: Bmax fixed per isolate to this value
 
     # ---- Strain AB1845 kill-model parameters (Data S1 run173.mod $PK and
     # logistic_regression.R create_input_data_per_strain('1845'))
@@ -339,7 +339,7 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
     # colistin EC50 (Eq. 4, t = time since the first CMS dose); combination
     # kill with interaction exponent INT (Eq. 5). A zero total effect is
     # replaced by 0.1 in the denominators as in Data S1 (the kill is 0 then).
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
 
     ada_1845 <- 1 + fada_1845 * (1 - exp(-cu_col * kada_1845 * t))
     ec50c_1845 <- ec50_col_1845 * MIC_COLISTIN / mic_ref_col_1845

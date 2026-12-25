@@ -204,7 +204,7 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     # Hematopoietic lifespan parameters -- Fan 2023 Table 1 (estimated)
     # ---------------------------------------------------------------------
     lt_ret <- log(35.13)     ; label("Mean residence time for reticulocytes, T_RET (h)")                 # Table 1 (RSE 9.669%)
-    lt_rbc <- log(297.3)     ; label("Mean residence time for mature RBCs, T_RBC (h)")                    # Table 1 (RSE 13.72%)
+    lmtt_rbc <- log(297.3)     ; label("Mean residence time for mature RBCs, T_RBC (h)")                    # Table 1 (RSE 13.72%)
     lrbase_RBC <- log(6.343) ; label("Baseline RBC count, RBC0 (10^12 cells/L)")                          # Table 1 (RSE 1.308%)
     lt_mp <- log(106)        ; label("Mean lifespan of megakaryocyte precursor cells, T_MP (h)")          # Table 1 (RSE 6.087%)
     lt_plt <- log(139.8)     ; label("Mean lifespan of platelets, T_PLT (h)")                             # Table 1 (RSE 5.423%)
@@ -294,7 +294,7 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     # PD parameters
     # -------------------------------------------------------------------
     t_ret <- exp(lt_ret)
-    t_rbc <- exp(lt_rbc)
+    mtt_rbc <- exp(lmtt_rbc)
     rbase_RBC <- exp(lrbase_RBC)
     t_mp <- exp(lt_mp)
     t_plt <- exp(lt_plt)
@@ -322,8 +322,8 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     # pools (eq 19, RBC = MRBC + RET), and eq 26 makes RET0 = MRBC0*T_RET/T_RBC.
     # Together these split the estimated RBC0 so the erythroid chain is in exact
     # flux balance at time zero.
-    ret0 <- rbase_RBC * t_ret / (t_rbc + t_ret)
-    mrbc0 <- rbase_RBC * t_rbc / (t_rbc + t_ret)
+    ret0 <- rbase_RBC * t_ret / (mtt_rbc + t_ret)
+    mrbc0 <- rbase_RBC * mtt_rbc / (mtt_rbc + t_ret)
     nor0 <- ret0 * t_ep / t_ret
     cfue0 <- ret0 * t_ep / (t_ret * 2^mnor)
     bfue0 <- ret0 * t_ep / (t_ret * 2^mnor * 2^mcfu)
@@ -395,7 +395,7 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     d/dt(cfue) <- 2^mcfu * bfue / t_ep - cfue / t_ep
     d/dt(nor) <- 2^mnor * cfue / t_ep - nor / t_ep
     d/dt(ret) <- nor / t_ep - ret / t_ret
-    d/dt(rbc) <- ret / t_ret - rbc / t_rbc
+    d/dt(rbc) <- ret / t_ret - rbc / mtt_rbc
 
     # -------------------------------------------------------------------
     # Megakaryocytic precursor aging chain, n = 10 (eqs 21-22). Carboplatin

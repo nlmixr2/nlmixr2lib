@@ -183,7 +183,7 @@ Lazarou_2020_pembrolizumab_qsp <- function() {
     kpro_tc_ln <- fixed(1.5); label("Maximal APC-driven cytotoxic T-cell proliferation rate in the lymph node (1/day)")  # Parameters.csv Pro_Tc_ln = 1.5 1/day; virtual trial uniform(0.75, 1.5) (A21)
     kdeath_tc_ln <- fixed(0.0014); label("Cytotoxic T-cell death rate constant in the lymph node (1/day)")  # Parameters.csv beta_Tc_ln = 0.0014 1/day
     kdeath_tc_tme <- fixed(0.0014); label("Cytotoxic T-cell death rate constant in the TME (1/day)")  # Parameters.csv beta_Tc_tme = 0.0014 1/day
-    qco <- fixed(4730); label("Cardiac output setting the T-cell trafficking rate to the TME (L/day)")  # Parameters.csv Q = 4730 L/day; Assignments.csv A15 delta_Tc_tme = Q / P
+    qc <- fixed(4730); label("Cardiac output setting the T-cell trafficking rate to the TME (L/day)")  # Parameters.csv Q = 4730 L/day; Assignments.csv A15 delta_Tc_tme = Q / P
     vplasma <- fixed(5); label("Plasma volume setting the T-cell trafficking rate to the TME (L)")  # Parameters.csv P = 5 L
     tc_ln0 <- fixed(137554.400017073); label("Initial number of neoantigen-specific cytotoxic T cells in the lymph node (cells)")  # Species.csv Tc_ln initial state = 137554.400017073 cell
   })
@@ -206,7 +206,7 @@ Lazarou_2020_pembrolizumab_qsp <- function() {
     apc_max <- 100 * leuk_frac * apc_frac / (tc_frac + apc_frac)
 
     # T-cell trafficking rate constant (A15)
-    delta_tc_tme <- qco / vplasma
+    delta_tc_tme <- qc / vplasma
 
     # ------------------------------------------------------------------
     # 2. Initial conditions: the tumour starts infiltrated to its maximal

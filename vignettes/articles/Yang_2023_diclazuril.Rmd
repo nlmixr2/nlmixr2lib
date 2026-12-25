@@ -96,7 +96,7 @@ review:
 | `lkp_lung` (`Plu`) | 0.5603 | Table 3 + footnote 5 / Section 3.1 (optimised) |
 | `lkp_other` (`Pre`) | 1.2965 | Table 3 + footnote 5 / Section 3.1 (optimised) |
 | `lka` (`Ka`) | 0.1234 1/h | Section 3.1 / Table 4 (optimised) |
-| `lkgut` (`Kgut`) | 0.3838 1/h | Section 3.1 / Table 4 (optimised) |
+| `lkfec` (`Kgut`) | 0.3838 1/h | Section 3.1 / Table 4 (optimised) |
 | `lcl_hepatic_per_kg` (`Clhe`) | 0.00344 L/h/kg | Section 3.1 / Table 4 (optimised) |
 | `d/dt(a_gut)` | n/a | Table 2 "Intestinal contents"; supplement `ragicon` |
 | `d/dt(liver)` | n/a | Table 2 "Liver"; supplement `rali` |
@@ -235,8 +235,8 @@ total absorbed to total administered (Section 3.1).
 
 ```{r bioavailability}
 p  <- mod$theta
-ka <- exp(p[["lka"]]); kgut <- exp(p[["lkgut"]])
-f_closed <- ka / (ka + kgut)
+ka <- exp(p[["lka"]]); kfec <- exp(p[["lkfec"]])
+f_closed <- ka / (ka + kfec)
 cat(sprintf("Ka/(Ka+Kgut) = %.4f%%   published = 24.32%%\n", 100 * f_closed))
 stopifnot(abs(100 * f_closed - 24.32) < 0.05)
 ```
@@ -253,7 +253,7 @@ mb_one <- function(df, dose_per_day, n_days, wt) {
   trap <- function(y) sum(diff(df$time) * (utils::head(y, -1) + utils::tail(y, -1)) / 2)
   in_body <- with(df, a_gut + liver + kidney + skin_fat + muscle + other +
                     lung + arterial + venous)
-  fecal   <- kgut * trap(df$a_gut)
+  fecal   <- kfec * trap(df$a_gut)
   hepatic <- exp(p[["lcl_hepatic_per_kg"]]) * wt * trap(df$Cliver / exp(p[["lkp_liver"]]))
   dosed   <- dose_per_day * n_days
   tibble::tibble(

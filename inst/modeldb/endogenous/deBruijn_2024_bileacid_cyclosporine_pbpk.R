@@ -198,8 +198,8 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     "fqsk",
     "fqsp",
     "fqte",
+    "fu",
     "fuinc",
-    "fup",
     "gdose",
     "ge",
     "ki",
@@ -334,7 +334,7 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     label("Cyclosporine absorption rate, gut lumen to gut tissue (1/h)") # input CSV, Ka (Hou et al. 2004 QSAR)
     fa <- fixed(0.362576026762338)
     label("Cyclosporine fraction absorbed (unitless)") # input CSV, Fa (Hou et al. 2004 QSAR)
-    fup <- fixed(0.0839798380440599)
+    fu <- fixed(0.0839798380440599)
     label("Cyclosporine fraction unbound in plasma (unitless)") # input CSV, Fup (Lobell & Sivarajah 2003, in silico)
     fuinc <- fixed(1)
     label("Cyclosporine fraction unbound in hepatocyte incubation (unitless)") # input CSV, Fuinc (pkCSM path, no hepatocyte-binding correction)
@@ -505,8 +505,8 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     Crest <- drug_rest / Vre
     Cplasmavenous <- Cvenous / bpr
     CLmet <- (clint / fuinc) * scaling_clearance * (Vli * scaling_for_liver) * 60 / 1000
-    Cliverfree <- (Cliver / kp_liver * bpr) * fup
-    Cplasmavenousfree <- Cplasmavenous * fup
+    Cliverfree <- (Cliver / kp_liver * bpr) * fu
+    Cplasmavenousfree <- Cplasmavenous * fu
 
     # =====================================================================
     # Generic cyclosporine PBK ODEs (amounts, umol). Gut and spleen drain to

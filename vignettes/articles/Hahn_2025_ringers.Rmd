@@ -80,8 +80,8 @@ values rounded.
 | `lkel` (`k10`, urinary elimination) | 0.0172749 /min | Suppl. File 1 code `tvKe`; Table 3 `tvk10` 17.3e-3/min |
 | `lk12` (Vc -> Vt1 capillary filtration) | 0.107646 /min | Suppl. File 1 code `tvK12`; Table 3 `tvk12` 108.7e-3/min |
 | `lk21` (Vt1 -> Vc return) | 0.105074 /min | Suppl. File 1 code `tvK21`; Table 3 `tvk21` 107.5e-3/min |
-| `lk_p1_p2` (`k23`, Vt1 -> Vt2) | 0.00980074 /min | Suppl. File 1 code `tvk23`; Table 3 `tvk23` 9.8e-3/min |
-| `lk_p2_p1` (`k32`, Vt2 -> Vt1) | 0.0257894 /min | Suppl. File 1 code `tvk32`; Table 3 `tvk32` 25.8e-3/min |
+| `lk_peripheral1_peripheral2` (`k23`, Vt1 -> Vt2) | 0.00980074 /min | Suppl. File 1 code `tvk23`; Table 3 `tvk23` 9.8e-3/min |
+| `lk_peripheral2_peripheral1` (`k32`, Vt2 -> Vt1) | 0.0257894 /min | Suppl. File 1 code `tvk32`; Table 3 `tvk32` 25.8e-3/min |
 | `e_anesth_ga_kel` | -1.52539 | Table 3 k10/Anesthesia (-1.52) |
 | `e_anesth_ga_k12` | 1.13179 | Table 3 k12/Anesthesia (1.13) |
 | `e_anesth_ga_vc` | -1.04852 | Table 3 Vc/Anesthesia (-1.05) |

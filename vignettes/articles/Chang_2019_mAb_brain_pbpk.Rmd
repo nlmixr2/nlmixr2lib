@@ -61,7 +61,7 @@ Every parameter and ODE state is traced to Chang et al. (2019) and its Electroni
 | `sigma_v_bbb` (BBB vascular reflection coefficient) | `1.0` (fixed; no paracellular entry across BBB) | Chang 2019 p. 6 |
 | `lclup` (peripheral tissue pinocytosis rate) | `fixed(log(0.55))` L/h/L | Chang 2019 p. 13 and Supp. Table 6 |
 | `lfcrn` (endosomal free FcRn initial concentration) | `fixed(log(4.982e-5))` mol/L (49820 nM) | Chang 2019 pp. 12-13 and Supp. Table 6 |
-| `lclnlf` (lymph-node flow proportionality) | `fixed(log(9.1))` (unitless) | Chang 2019 pp. 12-13 and Supp. Table 6 |
+| `lf_lymph_node_flow` (lymph-node flow proportionality) | `fixed(log(9.1))` (unitless) | Chang 2019 pp. 12-13 and Supp. Table 6 |
 | `FR` (FcRn recycling fraction to vascular space) | `0.715` | Chang 2019 p. 12 and Supp. Table 6 |
 | `sigma_L` (lymphatic reflection coefficient, all tissues/brain ISF/SAS) | `0.2` | Chang 2019 p. 12 and Supp. Table 6 |
 | `sigma_V^i` (peripheral vascular reflection coefficients) | 0.95 (lung, heart, muscle, skin, adipose, LI, other); 0.90 (kidney, thymus, SI, pancreas); 0.85 (spleen, liver, bone) | Chang 2019 p. 12 and Supp. Table 6 |

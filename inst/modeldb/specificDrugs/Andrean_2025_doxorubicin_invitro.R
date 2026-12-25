@@ -111,7 +111,7 @@ Andrean_2025_doxorubicin_invitro <- function() {
 
     # PD and bound-drug decay parameters (Andrean 2025 Table 2, full-dataset MAP fit)
     lkgrow   <- log(0.0198)  ; label("MM1R cell proliferation rate constant kp (1/h)")  # Table 2, kp = 0.0198 1/h (SD 0.002, CV 10.3%)
-    lcellmax <- log(262209)  ; label("Culture-well carrying capacity theta (cells)")  # Table 2, theta = 262209 (SD 13686, CV 5.2%)
+    lpopmax <- log(262209)  ; label("Culture-well carrying capacity theta (cells)")  # Table 2, theta = 262209 (SD 13686, CV 5.2%)
     lemax    <- log(0.0435)  ; label("Maximum doxorubicin-induced cell death rate Kdmax (1/h)")  # Table 2, Kdmax = 0.0435 1/h (SD 0.0025, CV 5.7%)
     lec50    <- log(47.5)    ; label("DNA-bound doxorubicin concentration for half-maximal death rate XBHS (nM)")  # Table 2, XBHS = 47.5 nM (SD 9.83, CV 20.7%)
     lkdecay  <- log(0.0044)  ; label("First-order decay and dilution rate constant of DNA-bound doxorubicin gamma (1/h)")  # Table 2, gamma = 0.0044 1/h (SD 0.0004, CV 10.3%)
@@ -127,7 +127,7 @@ Andrean_2025_doxorubicin_invitro <- function() {
     vext    <- exp(lvext)
     vint    <- exp(lvint)
     kgrow   <- exp(lkgrow)
-    cellmax <- exp(lcellmax)
+    popmax <- exp(lpopmax)
     emax    <- exp(lemax)
     ec50    <- exp(lec50)
     kdecay  <- exp(lkdecay)
@@ -150,7 +150,7 @@ Andrean_2025_doxorubicin_invitro <- function() {
     d/dt(conc_dox)            <- kef * (vint / vext) * intracellular_free - kfe * conc_dox
     d/dt(intracellular_free)  <- kfe * (vext / vint) * conc_dox - kef * intracellular_free - kbf * intracellular_free
     d/dt(intracellular_bound) <- kbf * intracellular_free - kdecay * intracellular_bound
-    d/dt(cells)               <- kgrow * cells * (1 - cells / cellmax) - kd * cells
+    d/dt(cells)               <- kgrow * cells * (1 - cells / popmax) - kd * cells
 
     # 5. Derived observable: total intracellular doxorubicin concentration XI(t) (Fig. 2 and Fig. 5)
     cint <- intracellular_free + intracellular_bound

@@ -142,7 +142,7 @@ HernandezLozano_2025_apramycin_invitro <- function() {
 
     # ---- Bacterial growth model (Table 1, In vitro PD parameters) --------
     lkg_en591 <- log(1.64); label("Log growth rate constant of the susceptible subpopulation, EN591 (1/h)")    # Table 1: kg = 1.64 (95% CI 1.54-1.77) for EN591
-    lkg_atcc <- log(2.27); label("Log growth rate constant of the susceptible subpopulation, ATCC 700336 (1/h)") # Table 1: kg = 2.27 (95% CI 2.05-2.59) for ATCC700336
+    lkgrow_atcc <- log(2.27); label("Log growth rate constant of the susceptible subpopulation, ATCC 700336 (1/h)") # Table 1: kg = 2.27 (95% CI 2.05-2.59) for ATCC700336
     redukg <- 0.63; label("Fractional reduction in growth rate for the resistant subpopulation (%)")          # Table 1: Redukg = 0.63 % (95% CI 0.05-5.51), shared by both strains
     lkd <- fixed(log(0.179)); label("Log natural bacterial death rate constant (1/h)")                        # Table 1: kd = 0.179, Fixed. Methods: "set to a fixed value of 0.179 h-1 based on previously published data" (Nielsen 2011, reference 23)
     lbmax <- log(10^9.18); label("Log maximum bacterial density (CFU/mL)")                                    # Table 1: Bmax = 9.18 log10 CFU/mL (95% CI 8.97-9.38); carried on the natural-log scale per the library naming convention
@@ -200,7 +200,7 @@ HernandezLozano_2025_apramycin_invitro <- function() {
         kada <- kada_en591_ph74
       }
     } else {
-      kg1 <- exp(lkg_atcc)
+      kg1 <- exp(lkgrow_atcc)
       slopeS <- slope_s_atcc
       slopeR <- slope_r_atcc
       kada <- kada_atcc

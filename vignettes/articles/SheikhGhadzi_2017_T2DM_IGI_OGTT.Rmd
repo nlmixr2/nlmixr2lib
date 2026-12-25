@@ -84,7 +84,7 @@ subjects. The model carries no covariates.
 | Model element | Value | Source |
 |---|---|---|
 | `lgss`, `etalgss` | 169 mg/dL, IIV 14 | Table 1 'Gss'; Supplement 3 '$OMEGA 0.0196 ;OM1 GSS' |
-| `lvg`, `lvpg`, `lqg` | 9.33 L, 8.56 L, 0.442 L/min | Table 1 'VG', 'Vp', 'Q' (footnote a) |
+| `lvg`, `lvpg`, `lq_glucose` | 9.33 L, 8.56 L, 0.442 L/min | Table 1 'VG', 'Vp', 'Q' (footnote a) |
 | `lclg`, `lclgi` | 0.0287 L/min, 0.0059 L/min per mU/L | Table 1 'CLG', 'CLGI' |
 | `lkge`, `liprg` | 0.0289 1/min, 1.42 | Table 1 'KGE', 'IPRG' (footnote a) |
 | `lbiog`, `lkabs` | 0.811, 0.0364 1/min | Table 1 'BIOG', 'KABS' (footnote a) |

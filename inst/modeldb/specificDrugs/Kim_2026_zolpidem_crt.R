@@ -223,7 +223,7 @@ Kim_2026_zolpidem_crt <- function() {
     lmtt <- fixed(log(0.25))
     label("Mean transit time of the absorption chain (h)")                      # Kim 2026 Table 2: MTT = 0.25 h. Data S3 $THETA(4) = "(0.25) FIX".
 
-    lnn <- fixed(log(19.4))
+    lntr <- fixed(log(19.4))
     label("Number of transit compartments (unitless)")                           # Kim 2026 Table 2: NN = 19.4. Data S3 $THETA(5) = "(19.4) FIX".
 
     lfdepot <- fixed(log(1))
@@ -336,7 +336,7 @@ Kim_2026_zolpidem_crt <- function() {
     cl     <- exp(lcl + etalcl)
     vc     <- exp(lvc)
     mtt    <- exp(lmtt + etalmtt)
-    nn     <- exp(lnn)
+    ntr     <- exp(lntr)
     fdepot <- exp(lfdepot + etalfdepot)
 
     ec50  <- exp(lec50 + etalec50) * cov_ec50
@@ -349,7 +349,7 @@ Kim_2026_zolpidem_crt <- function() {
 
     # --- 4. ODE system ------------------------------------------------------
     # Identical to the companion PK model; see modellib("Kim_2026_zolpidem").
-    d/dt(depot)   <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central
 
     # --- 5. Bioavailability -------------------------------------------------

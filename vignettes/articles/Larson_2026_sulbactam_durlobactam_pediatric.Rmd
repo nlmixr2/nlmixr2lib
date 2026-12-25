@@ -153,7 +153,7 @@ str(readModelDb("Larson_2026_sulbactam_durlobactam_pediatric_allometry")()$popul
 |---|---|---|
 | `lcl`, `lvc`, `lq`, `lvp` (durlobactam) | 9.36 L/h, 12.5 L, 4.42 L/h, 5.83 L | Poster P-444 durlobactam equation panels |
 | `lcl_sbt`, `lvc_sbt`, `lq_sbt`, `lvp_sbt` | 13.6 L/h, 12.1 L, 7.82 L/h, 6.98 L | Poster P-444 sulbactam equation panels |
-| `f_renal`, `f_renal_sbt` | 0.660, 0.648 (FIXED) | Poster P-444 panels; fixed per Cammarata 2024 Results ("refit using the corrected FE values") |
+| `fe`, `f_renal_sbt` | 0.660, 0.648 (FIXED) | Poster P-444 panels; fixed per Cammarata 2024 Results ("refit using the corrected FE values") |
 | CL~CR~ reference | 90 mL/min/1.73 m^2 | Poster P-444 panels, `[CLcr/90]` |
 | `e_crcl_cl_renal`, `e_crcl_cl_renal_sbt` | 0.694, 0.932 | Poster P-444 panels |
 | `e_renalimp_sev_cl`, `e_renalimp_sev_cl_sbt` (model 1) | -0.508, -0.560 | Poster P-444 Adult Allometry panels, `BCLCRNLT30` |
@@ -193,7 +193,7 @@ d2 <- tv(ui(mod_crcl))
 
 # Values printed in the poster's equation panels (natural scale).
 poster_allo <- c(
-  lcl = 9.36, lvc = 12.5, lq = 4.42, lvp = 5.83, f_renal = 0.660,
+  lcl = 9.36, lvc = 12.5, lq = 4.42, lvp = 5.83, fe = 0.660,
   e_crcl_cl_renal = 0.694, e_renalimp_sev_cl = -0.508,
   e_region_eastasia_cl = -0.191, e_region_eastasia_vc = -0.261,
   e_wt_cl = 0.75, e_wt_vc = 1, e_wt_q = 0.75, e_wt_vp = 1,
@@ -203,7 +203,7 @@ poster_allo <- c(
   e_wt_cl_sbt = 0.75, e_wt_vc_sbt = 1, e_wt_q_sbt = 0.75, e_wt_vp_sbt = 1
 )
 poster_crcl <- c(
-  poster_allo[c("lcl", "lvc", "lq", "lvp", "f_renal", "e_crcl_cl_renal",
+  poster_allo[c("lcl", "lvc", "lq", "lvp", "fe", "e_crcl_cl_renal",
                 "e_wt_vc", "e_wt_q", "e_wt_vp",
                 "lcl_sbt", "lvc_sbt", "lq_sbt", "lvp_sbt", "f_renal_sbt",
                 "e_crcl_cl_renal_sbt", "e_wt_vc_sbt", "e_wt_q_sbt",

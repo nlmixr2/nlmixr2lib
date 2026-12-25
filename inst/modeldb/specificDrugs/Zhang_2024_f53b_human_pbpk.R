@@ -169,9 +169,9 @@ Zhang_2024_f53b_human_pbpk <- function() {
 
     # Absorption / gastric emptying
     lk0     <- fixed(log(0.774));    label("Stomach absorption rate constant K0C (1/h/kg^-0.25)")           # Zhang 2024 Table S7, human K0C = 0.774
-    lkabs   <- fixed(log(0.347));    label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # Zhang 2024 Table S7, human KabsC = 0.347
+    lka   <- fixed(log(0.347));    label("Small-intestine absorption rate constant KabsC (1/h/kg^-0.25)") # Zhang 2024 Table S7, human KabsC = 0.347
     lkunabs <- fixed(log(7.715e-5)); label("Unabsorbed-to-faeces rate constant KunabsC (1/h/kg^-0.25)")     # Zhang 2024 Table S7, human KunabsC = 7.715E-05
-    lge     <- fixed(log(3.51));     label("Gastric emptying rate constant GEC (1/h/kg^-0.25)")             # Zhang 2024 Table S4, human GEC = 3.51
+    lkst     <- fixed(log(3.51));     label("Gastric emptying rate constant GEC (1/h/kg^-0.25)")             # Zhang 2024 Table S4, human GEC = 3.51
 
     # Tissue-to-plasma partition coefficients
     lkp_liver     <- fixed(log(2.10)); label("Liver-to-plasma partition coefficient PL (unitless)")            # Zhang 2024 Table S7, human PL = 2.10
@@ -220,9 +220,9 @@ Zhang_2024_f53b_human_pbpk <- function() {
     fu      <- exp(lfu)
     fu_fet  <- exp(lfu_fet)
     K0C     <- exp(lk0)
-    KabsC   <- exp(lkabs)
+    KabsC   <- exp(lka)
     KunabsC <- exp(lkunabs)
-    GEC     <- exp(lge)
+    GEC     <- exp(lkst)
     PL      <- exp(lkp_liver)
     PK      <- exp(lkp_kidney)
     PF      <- exp(lkp_fat)

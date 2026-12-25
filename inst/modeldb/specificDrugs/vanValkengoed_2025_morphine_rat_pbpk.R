@@ -136,7 +136,7 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
     label("Strongest acidic pKa (unitless)") # Suppl. Table 1 morphine pKa 9.63 (Kauffman 1975)
     pkb <- fixed(7.93)
     label("Strongest basic pKb (unitless)") # Suppl. Table 1 morphine pKb 7.93 (Kauffman 1975)
-    fup <- fixed(0.83)
+    fu <- fixed(0.83)
     label("Unbound fraction in plasma (fraction)") # Suppl. Table 1 morphine fup 0.83 (Yamamoto 2017)
 
     # ===================================================================
@@ -267,7 +267,7 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
     c_per1 <- peripheral1 / vp
     c_per2 <- peripheral2 / vp2
     # Unbound microvascular concentration drives transfer into the brain (Eq. 4)
-    c_mvu <- fup * (brain_vascular / v_brain_vascular)
+    c_mvu <- fu * (brain_vascular / v_brain_vascular)
     c_ecf <- brain_ecf / v_brain_ecf
     c_bcm <- brain_cell_membrane / v_bcm
     c_icf <- brain_icf / v_brain_icf
@@ -315,7 +315,7 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
     # Cc is total plasma (the empirical model); Ccu is unbound plasma, which
     # drives CNS uptake; Cbrain_ecf is the paper's microdialysis endpoint.
     Cc <- c_pl
-    Ccu <- fup * c_pl
+    Ccu <- fu * c_pl
     Cbrain_ecf <- c_ecf
     Cbrain_icf <- c_icf
     Cbrain_csf_lv <- c_lv

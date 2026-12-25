@@ -154,7 +154,7 @@ Jauslin_2007_glucose_insulin <- function() {
     lclg <- fixed(log(0.0287)); label("Insulin-independent glucose clearance CLG (L/min)") # Table I 'CLG, L/min' 0.0287 (fixed, Silber patient value)
     lclgi_iv <- fixed(log(0.00297)); label("Insulin-dependent glucose clearance, IVGTT CLGI-IV (L/min/(mU/L))") # Table I 'CLGI-IV' 0.00297 (typical fixed, Silber; IIV estimated)
     lclgi_po <- log(0.0059); label("Insulin-dependent glucose clearance, OGTT CLGI-PO (L/min/(mU/L))") # Table I 'CLGI-PO' 0.0059 (estimated)
-    lqg <- fixed(log(0.442)); label("Glucose intercompartmental clearance Q (L/min)") # Table I 'Q, L/min' 0.442 (fixed, Silber)
+    lq_glucose <- fixed(log(0.442)); label("Glucose intercompartmental clearance Q (L/min)") # Table I 'Q, L/min' 0.442 (fixed, Silber)
     lkge <- fixed(log(0.0289)); label("Effect-delay rate constant, glucose on insulin secretion kGE (1/min)") # Table I 'kGE, /min' 0.0289 (= Silber kGE2, fixed)
     lgscale <- fixed(log(0.891)); label("Scaling factor for the patient baseline glucose GScale (unitless)") # Table I 'GScale' 0.891 (fixed, Silber)
     lbiog <- log(0.811); label("Oral glucose bioavailability BIOG (fraction)") # Table I 'BIOG' 0.811 (estimated)
@@ -177,7 +177,7 @@ Jauslin_2007_glucose_insulin <- function() {
     # CorrQ-VI = -0.35); CLGI-IV / CLGI-PO are an estimated 2x2 block
     # (CorrCLGI-IV-CLGI-PO = 0.77, sidecar q3). covariance = r * SD1 * SD2.
     # =====================================================================
-    etalvg + etalqg + etalvi ~ fixed(c(
+    etalvg + etalq_glucose + etalvi ~ fixed(c(
       0.09,
       -0.19125, 0.7225,
       0.08733, -0.121975, 0.1681
@@ -225,7 +225,7 @@ Jauslin_2007_glucose_insulin <- function() {
     clg <- exp(lclg + etalclg)
     clgi_iv <- exp(lclgi_iv + etalclgi_iv)
     clgi_po <- exp(lclgi_po + etalclgi_po)
-    qg <- exp(lqg + etalqg)
+    q_glucose <- exp(lq_glucose + etalq_glucose)
     kge <- exp(lkge + etalkge)
     gscale <- exp(lgscale)
     biog <- exp(lbiog)
@@ -283,16 +283,16 @@ Jauslin_2007_glucose_insulin <- function() {
     # production, peripheral return, and insulin-independent / effect-delayed
     # insulin-dependent / intercompartmental elimination.
     d/dt(glucose_depot) <- 0
-    d/dt(glucose) <- absg_c + gprod0 + (qg / vpg) * glucose_peripheral -
-      (clg / vg + clgi / vg * insulin_effect + qg / vg) * glucose
-    d/dt(glucose_peripheral) <- (qg / vg) * glucose - (qg / vpg) * glucose_peripheral
+    d/dt(glucose) <- absg_c + gprod0 + (q_glucose / vpg) * glucose_peripheral -
+      (clg / vg + clgi / vg * insulin_effect + q_glucose / vg) * glucose
+    d/dt(glucose_peripheral) <- (q_glucose / vg) * glucose - (q_glucose / vpg) * glucose_peripheral
 
     # Labelled (hot) tracer glucose (Silber 2007 Eqs 9-10): identical
     # disposition to total glucose but no endogenous production; dosed only
     # in the IVGTT.
-    d/dt(glucose_hot) <- (qg / vpg) * glucose_hot_peripheral -
-      (clg / vg + clgi / vg * insulin_effect + qg / vg) * glucose_hot
-    d/dt(glucose_hot_peripheral) <- (qg / vg) * glucose_hot - (qg / vpg) * glucose_hot_peripheral
+    d/dt(glucose_hot) <- (q_glucose / vpg) * glucose_hot_peripheral -
+      (clg / vg + clgi / vg * insulin_effect + q_glucose / vg) * glucose_hot
+    d/dt(glucose_hot_peripheral) <- (q_glucose / vg) * glucose_hot - (q_glucose / vpg) * glucose_hot_peripheral
 
     # Effect compartments and insulin.
     d/dt(glucose_effect) <- kge * (glucose / vg - glucose_effect)

@@ -181,8 +181,8 @@ vanOs_2024_lefamulin_pkpd <- function() {
     # ---- In vitro pharmacodynamic model (Table 3, Lefamulin) ---------------
     # Shared bacteria-related parameters (estimated jointly for both drugs of
     # the paper); the same values appear in the in vitro PD model files.
-    kg        <- 1.01; label("Bacterial growth rate constant kg (1/h)")        # Table 3: kg 1.01, %RSE 2.9
-    log10bmax <- 8.57; label("Maximum bacterial density Bmax (log10 CFU/mL)")  # Table 3: Bmax 8.57, %RSE 0.4
+    kgrow        <- 1.01; label("Bacterial growth rate constant kg (1/h)")        # Table 3: kg 1.01, %RSE 2.9
+    log10_cfumax <- 8.57; label("Maximum bacterial density Bmax (log10 CFU/mL)")  # Table 3: Bmax 8.57, %RSE 0.4
 
     emax  <- 1.19;  label("Maximum drug effect rate constant Emax (1/h)")                       # Table 3 (Lefamulin): Emax 1.19, %RSE 2.4
     ec50  <- 0.308; label("Unbound concentration at half-maximal effect at MIC 1 mg/L, EC50 (mg/L)") # Table 3 (Lefamulin): EC50 0.308, %RSE 6.3
@@ -254,16 +254,16 @@ vanOs_2024_lefamulin_pkpd <- function() {
     Ct <- Cc + pbmax * Cc / (kd + Cc)
 
     # ---- Bacterial kill (sigmoidal Emax; MIC on EC50 by power function) -----
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
     ec_eff <- ec50 * MIC^gamma
     kkill_p <- emax * Cc^hill / (ec_eff^hill + Cc^hill)
     kkill_s <- emax * Csub^hill / (ec_eff^hill + Csub^hill)
     kkill_m <- emax * Cmus^hill / (ec_eff^hill + Cmus^hill)
 
     # ---- Three independently driven bacterial populations ------------------
-    d/dt(bact_plasma)   <- kg * (1 - bact_plasma / bmax) * bact_plasma     - kkill_p * bact_plasma
-    d/dt(bact_subcutis) <- kg * (1 - bact_subcutis / bmax) * bact_subcutis - kkill_s * bact_subcutis
-    d/dt(bact_muscle)   <- kg * (1 - bact_muscle / bmax) * bact_muscle     - kkill_m * bact_muscle
+    d/dt(bact_plasma)   <- kgrow * (1 - bact_plasma / bmax) * bact_plasma     - kkill_p * bact_plasma
+    d/dt(bact_subcutis) <- kgrow * (1 - bact_subcutis / bmax) * bact_subcutis - kkill_s * bact_subcutis
+    d/dt(bact_muscle)   <- kgrow * (1 - bact_muscle / bmax) * bact_muscle     - kkill_m * bact_muscle
 
     bact_plasma(0)   <- 10^log10_cfu0
     bact_subcutis(0) <- 10^log10_cfu0

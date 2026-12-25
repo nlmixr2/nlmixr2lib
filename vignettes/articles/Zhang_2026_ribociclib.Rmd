@@ -88,7 +88,7 @@ location in Zhang 2026.
 tibble::tribble(
   ~Quantity,                       ~`Model name`,  ~Value,      ~`Source location`,
   "Molecular weight",              "mw_rib",       "434.6 g/mol", "Table 1, physicochemical block, MW row (ref 18)",
-  "Fraction unbound in plasma",    "fup",          "0.12",        "Table 1, physicochemical block, f_up row (ref 19)",
+  "Fraction unbound in plasma",    "fu",          "0.12",        "Table 1, physicochemical block, f_up row (ref 19)",
   "CSF-to-plasma unbound ratio",   "kpuu_csf",         "1.03",        "Results, 'PBPK model validation for plasma PK': predicted Kp,uu 0.99 / 1.03 / 1.10 at 400 / 600 / 900 mg",
   "Ki (equilibrium Kd) for CDK4",  "kd4",          "10 nmol/L",   "Table 1, CDK4/6 occupancy block, 'K i (nM) 10/39', first of pair (ref 24)",
   "Ki (equilibrium Kd) for CDK6",  "kd6",          "39 nmol/L",   "Table 1, CDK4/6 occupancy block, 'K i (nM) 10/39', second of pair (ref 24)",

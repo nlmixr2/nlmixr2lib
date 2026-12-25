@@ -94,7 +94,7 @@ main-text equations are the narrative form of the same mass balance.
 | `q_<organ> = qc * fq_<organ>` | Suppl. `{Total tissue blood flows - L/hr}` |
 | `q_ha = q_hepatic - q_gut - q_spleen` | Suppl. `Qha = Qh - Qgu - Qsp` |
 | `kp_<organ>` (13 values, all 1) | Suppl. `{Tissue to plasma partition coefficients}` |
-| `fup = 1`, `bpr = 1`, `fumic = 1` | Suppl. `{In vitro binding data}` |
+| `fu = 1`, `bpr = 1`, `fumic = 1` | Suppl. `{In vitro binding data}` |
 | `clint = 10` uL/min/mg, `cl_renal = 0` L/h | Suppl. `{Clearances}` |
 | `ka = 1` /h, `fdepot = 1` | Suppl. `{Absorption}` |
 | 100 mg oral / 0 mg IV dose | Suppl. `{DOSING}` `PODOSE = 100`, `IVDOSE = 0` |
@@ -248,7 +248,7 @@ sim |>
 
 # Closed-form validation
 
-With `Kp = BP = fup = 1` and hepatic metabolism as the only elimination route,
+With `Kp = BP = fu = 1` and hepatic metabolism as the only elimination route,
 integrating each compartment's mass balance from 0 to infinity collapses the
 whole 16-state system to three exact identities. They are worth deriving because
 they are independent of the blood flows and volumes, so they test the clearance
@@ -374,7 +374,7 @@ stopifnot(
 # conserved. Amount remaining is the sum of all 16 states.
 ob <- sim |> filter(treatment == "IV 100 mg", !is.na(Cc)) |> arrange(time)
 trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
-eliminated <- cl_met * unname(th[["fup"]]) * trap(ob$time, ob$c_liver)
+eliminated <- cl_met * unname(th[["fu"]]) * trap(ob$time, ob$c_liver)
 remaining <- sum(ob[nrow(ob), mod$state])
 
 tibble::tibble(
@@ -426,8 +426,8 @@ stopifnot(abs(eliminated + remaining - 100) < 0.5)
   driving elimination.** The narrative around Eq. 2 states that the rate of
   elimination is driven by the free concentration in the venous blood *leaving*
   the tissue, `Cvu_T`, where `Cv_T = C_T / (Kp / BP)`; that would make the liver
-  sink `C_liver * BP / Kp_liver * fup * CLmet`. The deposited code instead writes
-  `Cliverfree = Cliver*fup` (and likewise for kidney), omitting the `BP / Kp`
+  sink `C_liver * BP / Kp_liver * fu * CLmet`. The deposited code instead writes
+  `Cliverfree = Cliver*fu` (and likewise for kidney), omitting the `BP / Kp`
   factor. The two coincide exactly for the template as published, because it sets
   `Kp = BP = 1`. They would diverge for any real compound. This file transcribes
   the **deposited code**, which is the runnable artifact and the thing the

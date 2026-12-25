@@ -122,7 +122,7 @@ Roychowdhury_2023_tobramycin_colistin <- function() {
   )
 
   ini({
-    kg <- 0.0321
+    kgrow <- 0.0321
     label("Specific growth rate of the viable biofilm population, mu (1/h)") # Table 1, row 'mu_B', TOB column; which single-drug growth rate the combination used is not stated, the Figure 8B model plateaus (0.894-0.897 digitised) match the TOB value (0.892-0.895) better than the CST value (0.890)
     bl_viable <- 0.89
     label("Initial relative biovolume of the viable biofilm state (fraction)") # Section 2.2 colistin initial condition; Figure 8B model plateaus at 0.89 (0.81 cannot reach it)
@@ -270,7 +270,7 @@ Roychowdhury_2023_tobramycin_colistin <- function() {
     # Figure 8A: Eqs. 1-7 for each drug in parallel, plus the k_sc paths from every
     # tobramycin transit state into the colistin transit state
     total <- viable + damaged_tob1 + damaged_tob2 + damaged_tob3 + damaged_tob4 + damaged_tob5 + damaged_col1 + dead
-    d/dt(viable) <- viable * (kg * (1 - total) - kill_tob - kill_col)
+    d/dt(viable) <- viable * (kgrow * (1 - total) - kill_tob - kill_col)
     d/dt(damaged_tob1) <- kill_tob * viable - ktr_tob * damaged_tob1 - kill_col * damaged_tob1
     d/dt(damaged_tob2) <- ktr_tob * (damaged_tob1 - damaged_tob2) - kill_col * damaged_tob2
     d/dt(damaged_tob3) <- ktr_tob * (damaged_tob2 - damaged_tob3) - kill_col * damaged_tob3

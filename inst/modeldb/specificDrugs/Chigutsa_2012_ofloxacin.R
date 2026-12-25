@@ -231,7 +231,7 @@ Chigutsa_2012_ofloxacin <- function() {
     lvp        <- log(40);   label("Peripheral volume of distribution Vp at WT 70 kg (L)")                         # Chigutsa 2012 Table 3: Peripheral vol (liters/70 kg) = 40 (RSE 25%)
     lq         <- log(59);   label("Intercompartmental clearance Q at WT 70 kg (L/h)")                             # Chigutsa 2012 Table 3: Intercompartmental clearance (liters/h/70 kg) = 59 (RSE 44%)
     lmtt       <- log(0.74); label("Mean absorption transit time MTT; fasted reference (h)")                       # Chigutsa 2012 Table 3: Durban mean transit time (h) = 0.74 (RSE 18%; PPV shared with Cape Town MTT)
-    lnn        <- log(6);    label("Number of absorption transit compartments NN, estimated on a continuous scale (unitless)")     # Chigutsa 2012 Table 3: Number of absorption transit compartments = 6 (RSE 15%)
+    lntr        <- log(6);    label("Number of absorption transit compartments NN, estimated on a continuous scale (unitless)")     # Chigutsa 2012 Table 3: Number of absorption transit compartments = 6 (RSE 15%)
     lfdepot    <- fixed(log(1)); label("Oral bioavailability F; anchored at 1; not estimated (fraction)")                    # Apparent oral CL/F and V/F parameterisation; F was not separately estimated by Chigutsa 2012
 
     # Allometric exponents (fixed per Chigutsa 2012 Methods 'Pharmacokinetic
@@ -299,7 +299,7 @@ Chigutsa_2012_ofloxacin <- function() {
     q  <- exp(lq)           * (WT / 70)^allo_cl_q               # allometric scaling, reference 70 kg total body weight
 
     mtt    <- exp(lmtt + etalmtt) * fed_mtt
-    nn     <- exp(lnn)                                          # NN is estimated but carries no PPV in Table 3
+    ntr     <- exp(lntr)                                          # NN is estimated but carries no PPV in Table 3
     fdepot <- exp(lfdepot)
 
     # 3. Micro-constants.
@@ -319,7 +319,7 @@ Chigutsa_2012_ofloxacin <- function() {
     #    process through the transit() bio argument.
     ka <- 60                                                    # >> (NN + 1) / MTT ~ 9.5 / h fasted, 4 / h fed
 
-    d/dt(depot)       <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)       <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-                k12 * central - k21 * peripheral1
 

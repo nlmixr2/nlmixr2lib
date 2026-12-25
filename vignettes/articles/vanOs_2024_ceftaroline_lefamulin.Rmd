@@ -79,7 +79,7 @@ str(lef_pk()$population, max.level = 1)
 | Lefamulin saturable protein binding (output transform) | Table 1 | `pbmax`, `kd` |
 | Sigmoidal E~max~ kill + MIC power | Table 3; Suppl. Eq. PD | `emax`, `ec50`, `hill`, `gamma` |
 | Adaptive resistance + degradation (ceftaroline) | Table 3; Suppl. Eq. PD | `kar`, `armax`, `kdeg` |
-| Shared bacterial growth | Table 3 | `log10_cfu0`, `kg`, `log10bmax` |
+| Shared bacterial growth | Table 3 | `log10_cfu0`, `kg`, `log10_cfumax` |
 | Residual error | Table 1, Table 3 | `propSd*`, `addSd*` |
 
 ```{r source-trace}

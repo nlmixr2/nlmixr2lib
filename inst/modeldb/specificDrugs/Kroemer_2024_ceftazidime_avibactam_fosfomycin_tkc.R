@@ -73,9 +73,9 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
     # --- Structural growth model (Table S3, "Structural model parameters") ---
     log10inoc_s <- 6.86; label("Inoculum of the susceptible subpopulation (log10 CFU/mL)")   # Table S3: 6.86 [6.74-6.96]
     log10inoc_r <- 3.14; label("Inoculum of the resistant subpopulation (log10 CFU/mL)")     # Table S3: 3.14 [2.81-3.43]
-    log10bmax   <- 8.92; label("Maximum bacterial capacity Bmax (log10 CFU/mL)")             # Table S3: 8.92 [8.76-9.06]
-    kgs         <- 1.81; label("Growth rate of the susceptible subpopulation (1/h)")         # Table S3: 1.81 [1.61-2.15]
-    kgr         <- 0.45; label("Growth rate of the resistant subpopulation (1/h)")           # Table S3: 0.45 [0.41-0.52]
+    log10_cfumax   <- 8.92; label("Maximum bacterial capacity Bmax (log10 CFU/mL)")             # Table S3: 8.92 [8.76-9.06]
+    kgrow_susceptible         <- 1.81; label("Growth rate of the susceptible subpopulation (1/h)")         # Table S3: 1.81 [1.61-2.15]
+    kgrow_resistant         <- 0.45; label("Growth rate of the resistant subpopulation (1/h)")           # Table S3: 0.45 [0.41-0.52]
 
     # --- Mono-drug PD, susceptible subpopulation (Table S3, "Mono drug PD parameters") ---
     # Ceftazidime and avibactam use the sigmoidal Emax form (Eq 3); fosfomycin uses the power form (Eq 4).
@@ -117,7 +117,7 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
     # --- Variability model (Table S3, "Variability model") ---
     # Table S3 footnote 4: %CV = sqrt(exp(omega^2) - 1) * 100%, i.e. omega^2 = log(CV^2 + 1).
     etalog10inoc_r ~ log(1 + 0.339^2)  # Table S3: inter-experimental variability on the inoculum of (R) = 33.9 %CV [27.8-38.9]
-    etakgr         ~ log(1 + 0.226^2)  # Table S3: inter-experimental variability on the growth rate of (R) = 22.6 %CV [19.9-25.8]
+    etakgrow_resistant         ~ log(1 + 0.226^2)  # Table S3: inter-experimental variability on the growth rate of (R) = 22.6 %CV [19.9-25.8]
 
     addSd <- 1.30; label("Additive residual SD on the log10 bacterial count (log10 CFU/mL)") # Table S3: additive residual variability sigma = 1.30 [1.20-1.38]
   })
@@ -137,8 +137,8 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
     # variability model was introduced to capture.
     inoc_s <- 10^log10inoc_s                          # CFU/mL
     inoc_r <- 10^(log10inoc_r * exp(etalog10inoc_r))  # CFU/mL
-    bmax   <- 10^log10bmax                            # CFU/mL
-    kgr_i  <- kgr * exp(etakgr)                       # 1/h
+    bmax   <- 10^log10_cfumax                            # CFU/mL
+    kgr_i  <- kgrow_resistant * exp(etakgrow_resistant)                       # 1/h
 
     # ---- 2. GPDI terms (Text S3 Eq 8) ----
     #   Theta_GPDI = Theta * (1 + INT * C^H_INT / (EC50_INT^H_INT + C^H_INT))
@@ -204,7 +204,7 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
     # the supplement) is "- R * E_R". The typographical "S" is therefore read as
     # "R" here. Documented in the vignette Assumptions section.
     d/dt(bact_susceptible) <-
-      bact_susceptible * kgs *
+      bact_susceptible * kgrow_susceptible *
       (1 - (bact_susceptible + bact_resistant) / bmax) -
       bact_susceptible * e_s
     d/dt(bact_resistant) <-

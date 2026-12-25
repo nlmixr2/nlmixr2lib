@@ -90,7 +90,7 @@ each is also recorded as a trailing comment beside its `ini()` line.
 | `lka` | 1.07 1/h | 1.77 1/h | Table 2, ka |
 | `lmtt` (tablet) | 0.643 h | 0.458 h | Table 2, MTT-tablet |
 | `e_susp_mtt` | -0.463 | -0.816 | Table 2, effect of suspension on MTT |
-| `lnn` | 6.38 | 3.70 | Table 2, NN |
+| `lntr` | 6.38 | 3.70 | Table 2, NN |
 | `lfdepot` | 1 (fixed) | 1 (fixed) | Table 2, F; Methods |
 | `tmat50` | 10.6 months | 11.9 months | Table 2, PMAGE50 |
 | `hill_mat` | 3.32 | 3.94 | Table 2, gamma |

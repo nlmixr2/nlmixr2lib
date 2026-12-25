@@ -168,7 +168,7 @@ Klapproth_2020_perimag_iv_mouse <- function() {
     lkbile <- log(0.1347); label("Transfer rate constant liver -> small-intestine contents, k3,8 (1/h)") # Table S2: Liver -> Sm. Intest. k3,8 = 0.1347
     lkst <- log(115.5); label("Transfer rate constant stomach -> small-intestine contents, k10,8 (1/h)") # Table S2: Stomach -> Sm. Intest. k10,8 = 115.5
     lk_intestine_colon <- log(6.403); label("Transfer rate constant small-intestine contents -> colon, k8,9 (1/h)") # Table S2: Sm. Intest. -> Colon k8,9 = 6.403
-    lkfec <- log(1.029); label("Excretion rate constant colon -> faeces, kExc (1/h)") # Table S2: Colon -> Excretion kExc = 1.029
+    lkfeces <- log(1.029); label("Excretion rate constant colon -> faeces, kExc (1/h)") # Table S2: Colon -> Excretion kExc = 1.029
   })
   model({
     k_central_liver <- exp(lk_central_liver)
@@ -198,7 +198,7 @@ Klapproth_2020_perimag_iv_mouse <- function() {
     kbile <- exp(lkbile)
     kst <- exp(lkst)
     k_intestine_colon <- exp(lk_intestine_colon)
-    kfec <- exp(lkfec)
+    kfeces <- exp(lkfeces)
 
     # Equations 1 and 3-14 of the paper (tumor-free mice, so Eq. 2 and the
     # tumor terms of Eq. 1 are absent). State = amount, % of injected dose.
@@ -224,13 +224,13 @@ Klapproth_2020_perimag_iv_mouse <- function() {
       kbile * liver - k_intestine_colon * intestine + kst * stomach
     # Eq. 9: colon
     d/dt(colon) <- -k_colon_central * colon + k_central_colon * central +
-      k_intestine_colon * intestine - kfec * colon
+      k_intestine_colon * intestine - kfeces * colon
     d/dt(stomach) <- -k_stomach_central * stomach + k_central_stomach * central - kst * stomach # Eq. 10
     d/dt(brain) <- -k_brain_central * brain + k_central_brain * central # Eq. 11
     d/dt(muscle) <- -k_muscle_central * muscle + k_central_muscle * central # Eq. 12
     d/dt(bone) <- -k_bone_central * bone + k_central_bone * central # Eq. 13
     d/dt(skin) <- -k_skin_central * skin + k_central_skin * central # Eq. 14
     # Cumulative amount excreted by the kExc pathway (bookkeeping sink).
-    d/dt(a_feces) <- kfec * colon
+    d/dt(a_feces) <- kfeces * colon
   })
 }

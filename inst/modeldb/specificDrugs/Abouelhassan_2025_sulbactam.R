@@ -137,7 +137,7 @@ Abouelhassan_2025_sulbactam <- function() {
     # (1 - 0.648) x 13.6 = 4.787 to rounding.
     lcl_nonrenal <- log(4.79); label("Non-renal clearance (L/h)") # Table S11 'Total Body CL' constant 4.79; Table S12 CL_NR = 4.79 +/- 1.44 L/h; supplement Methods: CL_NR 4.79 L/h derived from patients with chronic renal insufficiency
     lcl <- log(13.6); label("Clearance of the underlying population PK model whose renal fraction forms the renal arm, at CLcr 90 mL/min (L/h)") # Table S11 'Total Body CL' term 13.6
-    f_renal <- 0.648; label("Fraction of the population PK clearance that is renal (unitless)") # Table S11 'Total Body CL' term 0.648
+    fe <- 0.648; label("Fraction of the population PK clearance that is renal (unitless)") # Table S11 'Total Body CL' term 0.648
     e_crcl_cl_renal <- 0.932; label("Power exponent of (CLcr / 90) on the renal clearance arm (unitless)") # Table S11 'Total Body CL' exponent 0.932
     e_wt_cl <- 1.03; label("Power exponent of (WT / 75) on total clearance, non-CRRT arm (unitless)") # Table S11 'Total Body CL' exponent 1.03
     e_vabp_cl <- -0.294; label("Proportional shift in total clearance for VABP, non-CRRT arm (fraction)") # Table S11 footnote a: CLINF = -0.294 used to simulate VABP patients
@@ -171,7 +171,7 @@ Abouelhassan_2025_sulbactam <- function() {
     effluent_lh <- RRT_CRRT_EFFLUENT_FLOW / 1000
 
     # Non-CRRT arm (Table S11): renal + non-renal clearance, weight and infection scaled
-    cl_renal <- f_renal * exp(lcl) * (CRCL / 90)^e_crcl_cl_renal
+    cl_renal <- fe * exp(lcl) * (CRCL / 90)^e_crcl_cl_renal
     cl_nocrrt <- (exp(lcl_nonrenal) + cl_renal) * (WT / 75)^e_wt_cl * (1 + e_vabp_cl * DIS_VABP)
 
     # CRRT arm (Table S12): non-renal clearance plus transmembrane clearance, each

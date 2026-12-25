@@ -85,8 +85,8 @@ Aubry_2025_ceftazidime_avibactam_colistin_inoculumEffect <- function() {
 
   ini({
     # --- Bacterial growth (Table S2) ---
-    kg        <- 1.77; label("Apparent bacterial growth rate constant (1/h)")                       # Table S2: K_G 1.77 (RSE 6%)
-    log10bmax <- 9.14; label("Maximal bacterial population supported by the system (log10 CFU/mL)") # Table S2: Bmax 9.14 (RSE 1%)
+    kgrow        <- 1.77; label("Apparent bacterial growth rate constant (1/h)")                       # Table S2: K_G 1.77 (RSE 6%)
+    log10_cfumax <- 9.14; label("Maximal bacterial population supported by the system (log10 CFU/mL)") # Table S2: Bmax 9.14 (RSE 1%)
 
     # --- Ceftazidime/avibactam effect and adaptive resistance (Table S2; Eq 1) ---
     emax_caz  <- 5.59;  label("Maximum kill rate constant of ceftazidime/avibactam at the standard inoculum (1/h)") # Table S2: Emax_CZA 5.59 (RSE 3%)
@@ -129,7 +129,7 @@ Aubry_2025_ceftazidime_avibactam_colistin_inoculumEffect <- function() {
   })
 
   model({
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
 
     # Per-experiment inoculum with inter-experimental variability (Code S1 $PK:
     # INOC = INOC_TV * EXP(ETA(1)); the eta multiplies the log10-scale inoculum
@@ -168,7 +168,7 @@ Aubry_2025_ceftazidime_avibactam_colistin_inoculumEffect <- function() {
     kill_comb <- kill_caz + kill_col - kill_caz * kill_col / emax_norm
 
     # Logistic growth on the linear CFU scale (Code S1 DADT(3)).
-    d/dt(cfu) <- (kg * (1 - cfu / bmax) - kill_comb) * cfu
+    d/dt(cfu) <- (kgrow * (1 - cfu / bmax) - kill_comb) * cfu
 
     # Two-state adaptive resistance per drug (Code S1 DADT(4)-DADT(7)).
     d/dt(aron_caz)  <- kon_caz_i * aroff_caz - koff * aron_caz

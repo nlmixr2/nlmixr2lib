@@ -66,7 +66,7 @@ table below collects them in one place.
 | `lq` (QP) | 7.07 L/h | Table 1, Final model |
 | `lvp` (V3P at WT=70, normal-or-mild HF) | 71.5 L | Table 1, Final model |
 | `lmtt` (MTT) | 0.475 h | Table 1, Final model |
-| `lnn` (NN, continuous) | 5.45 | Table 1, Final model |
+| `lntr` (NN, continuous) | 5.45 | Table 1, Final model |
 | `logitfdepot` (BIO, logit-transformed) | logit(0.858) = 1.799 | Table 1, Final model (Eq. 6, footnote g) |
 | `lth_cl_d3og` (CLM coefficient) | 0.0799 (L/h)/(mL/min) | Table 1, Final model |
 | `lvc_d3og` (V2M at WT=70, normal HF) | 2.26 L | Table 1, Final model |
@@ -354,7 +354,7 @@ reference covariates (WT = 80 kg vs Phase I mean closer to 84 kg, etc.).
   paper estimates only MTT and N (continuous) for the Savic 2007 closed-form
   transit-chain absorption (Eq. 5, k_TRANSIT = (N+1)/MTT). It does not
   estimate a separate first-order absorption rate ka. Our encoding follows
-  the Wilkins 2008 rifampicin pattern: `transit(nn, mtt, fdepot)` feeds the
+  the Wilkins 2008 rifampicin pattern: `transit(ntr, mtt, fdepot)` feeds the
   depot compartment, depot absorbs into central at rate ka, with `ka = 60 /
   h` (t1/2 in depot ~= 0.012 h = 0.7 min, well below MTT = 0.475 h). The
   depot exponential is negligible at this rate, so the central-input rate

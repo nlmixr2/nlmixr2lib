@@ -150,7 +150,7 @@ Zvada_2010_rifapentine <- function() {
     # Zvada 2010 Table 2 'MTT (h)' = 1.45 (RSE 10.8%). Savic transit-absorption
     # chain mean transit time.
 
-    lnn    <- log(10.9)
+    lntr    <- log(10.9)
     label("Rifapentine Savic transit-chain shape parameter NN (unitless)")
     # Zvada 2010 Table 2 'NN' = 10.9 (RSE 9.6%). Non-integer; rxode2's
     # transit(n, mtt, bio) closed form accepts non-integer n via the gamma-density
@@ -295,7 +295,7 @@ Zvada_2010_rifapentine <- function() {
     vc  <- exp(lvc)
     ka  <- exp(lka)
     mtt <- exp(lmtt + etalmtt)
-    nn  <- exp(lnn)
+    ntr  <- exp(lntr)
 
     # -----------------------------------------------------------------------
     # 3. Bioavailability with meal-effect covariates. TVF = theta_F * (1 + RXF)
@@ -341,7 +341,7 @@ Zvada_2010_rifapentine <- function() {
     #    input rate from the most recent dose; f(depot) <- 0 disables normal
     #    depot accumulation so transit() is the only depot input.
     # -----------------------------------------------------------------------
-    d/dt(depot)              <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)              <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central)            <-  ka * depot - kel * central
     d/dt(central_desrpt)     <-  kel * central - kelm * central_desrpt -
                                  k_mc_mp * central_desrpt + k_mp_mc * peripheral1_desrpt

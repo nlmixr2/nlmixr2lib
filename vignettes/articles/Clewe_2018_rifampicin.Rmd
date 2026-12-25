@@ -70,7 +70,7 @@ $THETA initial values are the operating final estimates for this scenario.
 
 | nlmixr2 parameter | NONMEM THETA | Final value (.mod $THETA, scaled) | Notes |
 |-------------------|--------------|-----------------------------------|-------|
-| `kg`              | THETA(1) FIX | 0.796 1/day                       | Fast-subpopulation exponential growth-rate |
+| `kgrow`              | THETA(1) FIX | 0.796 1/day                       | Fast-subpopulation exponential growth-rate |
 | `kfslin`          | THETA(2)/100 FIX | 0.00166 1/day^2               | Time-dependent F-to-S transfer slope (KFS = kfslin * t) |
 | `kfn`             | THETA(3)/1e6 FIX | 8.97e-7 1/day                 | F-to-N transfer rate |
 | `ksf`             | THETA(4)/10 FIX  | 0.0145 1/day                  | S-to-F transfer rate |

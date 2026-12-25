@@ -180,10 +180,10 @@ Zhang_2019_rgdGoldNanosphere_mouse_pbpk <- function() {
     # Vascular (VES) fraction of each organ volume. The code's tissue
     # fractions (VLuT = 0.5, VLT = 0.69, VST = 0.83, VKT = 0.76, VTT = 0.93,
     # VBoT = 0.96) are exactly 1 minus these in every organ.
-    bv_lung   <- fixed(0.5)  ; label("Vascular fraction of lung volume (unitless)")          # Supp 2, VLuVES = 0.5*VLu
-    bv_liver  <- fixed(0.31) ; label("Vascular fraction of liver volume (unitless)")         # Supp 2, VLVES = 0.31*VL
-    bv_spleen <- fixed(0.17) ; label("Vascular fraction of spleen volume (unitless)")        # Supp 2, VSVES = 0.17*VS
-    bv_kidney <- fixed(0.24) ; label("Vascular fraction of kidney volume (unitless)")        # Supp 2, VKVES = 0.24*VK
+    fvasc_lung   <- fixed(0.5)  ; label("Vascular fraction of lung volume (unitless)")          # Supp 2, VLuVES = 0.5*VLu
+    fvasc_liver  <- fixed(0.31) ; label("Vascular fraction of liver volume (unitless)")         # Supp 2, VLVES = 0.31*VL
+    fvasc_spleen <- fixed(0.17) ; label("Vascular fraction of spleen volume (unitless)")        # Supp 2, VSVES = 0.17*VS
+    fvasc_kidney <- fixed(0.24) ; label("Vascular fraction of kidney volume (unitless)")        # Supp 2, VKVES = 0.24*VK
     bv_tumor  <- fixed(0.07) ; label("Vascular fraction of tumour volume (unitless)")        # Supp 2, VTVES = 0.07*VT
     bv_other  <- fixed(0.04) ; label("Vascular fraction of rest-of-body volume (unitless)")  # Supp 2, VBoVES = 0.04*VBo
 
@@ -279,17 +279,17 @@ Zhang_2019_rgdGoldNanosphere_mouse_pbpk <- function() {
     v_tumor  <- 1000 * fvol_tumor * WT
     v_other  <- 1000 * vc_other * WT
 
-    vb_lung   <- bv_lung * v_lung
-    vb_liver  <- bv_liver * v_liver
-    vb_spleen <- bv_spleen * v_spleen
-    vb_kidney <- bv_kidney * v_kidney
+    vb_lung   <- fvasc_lung * v_lung
+    vb_liver  <- fvasc_liver * v_liver
+    vb_spleen <- fvasc_spleen * v_spleen
+    vb_kidney <- fvasc_kidney * v_kidney
     vb_tumor  <- bv_tumor * v_tumor
     vb_other  <- bv_other * v_other
 
-    vt_lung   <- (1 - bv_lung) * v_lung
-    vt_liver  <- (1 - bv_liver) * v_liver
-    vt_spleen <- (1 - bv_spleen) * v_spleen
-    vt_kidney <- (1 - bv_kidney) * v_kidney
+    vt_lung   <- (1 - fvasc_lung) * v_lung
+    vt_liver  <- (1 - fvasc_liver) * v_liver
+    vt_spleen <- (1 - fvasc_spleen) * v_spleen
+    vt_kidney <- (1 - fvasc_kidney) * v_kidney
     vt_tumor  <- (1 - bv_tumor) * v_tumor
     vt_other  <- (1 - bv_other) * v_other
 

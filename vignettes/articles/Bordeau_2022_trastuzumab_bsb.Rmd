@@ -61,11 +61,11 @@ table below collects the structure.
 | `cl1`, `vctd`, `vptd`, `cld1` (T-DM1/tras 2-cmt) | 1.0e-5, 2.1e-3, 2.2e-3, 8.4e-5 | Table 2; Supplementary Table 1 |
 | `cl_1he`, `vcih`, `vpih`, `cld2d` (1HE 2-cmt) | 1.9e-2, 2.3e-3, 6.6e-3, 5.2e-3 | Table 2; Supplementary Table 1 |
 | `cldec` (deconjugation) | 1.5e-5 | Table 2 (Bender 2014; Singh 2016) |
-| `dar` | 3.5 | Table 2 |
+| `mdar` | 3.5 | Table 2 |
 | `konI`, `koffI` (1HE:T-DM1) | 0.89, 0.04 | Table 2 (Bordeau 2021) |
 | `konA`, `koffA` (trastuzumab:HER2) | 2.6, 1.3 | Table 2 (Bostrom 2011) |
 | `konD`, `koffD`, `tub` (DM1:tubulin) | 0.018, 0.55, 14750 | Table 2 (Shah 2012; Goldmacher 2015) |
-| `kloss`, `kint`, `ag0` | 0.14, 0.049, 2075 | Table 2 |
+| `kloss`, `kint`, `rbase_target` | 0.14, 0.049, 2075 | Table 2 |
 | `kgex`, `kkill_max`, `km`, `killmin` | 3e-3, 0.014, 800, 120 | Table 2 (Menezes 2020) |
 | `hct`, `fvol_tumor_void` | 0.45, 0.24 | Table 2 |
 | layer volumes `v_tumor_layer_a..vle`, surfaces `saa..sad`, `w`, `vsa` | Table 1 | Table 1 |
@@ -129,7 +129,7 @@ stopifnot(
 # Mechanistic check: HER2 antigen pool holds at baseline
 
 With no drug, free HER2 in every layer must stay at the baseline antigen
-concentration `ag0` (= 2075 nM): synthesis `ksyn = kint * ag0` exactly balances
+concentration `rbase_target` (= 2075 nM): synthesis `ksyn = kint * rbase_target` exactly balances
 internalisation, the steady state that sets the initial condition.
 
 ```{r her2-steadystate}

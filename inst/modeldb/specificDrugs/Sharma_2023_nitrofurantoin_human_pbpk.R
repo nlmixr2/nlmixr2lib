@@ -213,7 +213,7 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     # ==================================================================
     # Hepatic metabolism -- fitted on rabbit data, scaled by rabbit body weight.
     # ==================================================================
-    vmaxc <- 0.472 ; label("Maximum hepatic metabolism rate coefficient; rabbit-scaled (mg/h/g)") # deposited human Monte-Carlo input 0.472; Table S4 0.47; V4 posterior mean 0.4729
+    vmax_liver <- 0.472 ; label("Maximum hepatic metabolism rate coefficient; rabbit-scaled (mg/h/g)") # deposited human Monte-Carlo input 0.472; Table S4 0.47; V4 posterior mean 0.4729
     km    <- 5.83  ; label("Concentration at half-maximal hepatic metabolism (mg/L)")                   # Table S4 Km 5.83 (4.96-6.82); V4 posterior mean 5.8324
 
     # ==================================================================
@@ -250,7 +250,7 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     etatrc              ~ fixed(0.02465) # Distrib(Trc, LogNormal, 1.334, 1.17)
     etatmc              ~ fixed(0.02465) # Distrib(Tmc, LogNormal, 8.024, 1.17)
     etakm_tubular_secretion               ~ fixed(0.02465) # Distrib(Kt, LogNormal, 0.059, 1.17)
-    etavmaxc            ~ fixed(0.02465) # Distrib(VmaxC, LogNormal, 0.472, 1.17)
+    etavmax_liver            ~ fixed(0.02465) # Distrib(VmaxC, LogNormal, 0.472, 1.17)
     etakm               ~ fixed(0.02465) # Distrib(Km, LogNormal, 5.83, 1.17)
     etavehrc            ~ fixed(0.02465) # Distrib(Vehrc, LogNormal, 0.527, 1.17)
     etakehr             ~ fixed(0.02465) # Distrib(Kehr, LogNormal, 0.017, 1.17)
@@ -280,7 +280,7 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     trc_i    <- trc              * exp(etatrc)
     tmc_i    <- tmc              * exp(etatmc)
     kt_i     <- km_tubular_secretion               * exp(etakm_tubular_secretion)
-    vmaxc_i  <- vmaxc            * exp(etavmaxc)
+    vmaxc_i  <- vmax_liver            * exp(etavmax_liver)
     km_i     <- km               * exp(etakm)
     vehrc_i  <- vehrc            * exp(etavehrc)
     kehr_i   <- kehr             * exp(etakehr)

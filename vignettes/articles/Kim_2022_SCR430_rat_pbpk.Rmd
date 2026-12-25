@@ -162,7 +162,7 @@ typ <- bind_rows(
 )
 
 closed_form_cl <- function(ini) {
-  fub <- est(ini, "fup") / est(ini, "bpr")
+  fub <- est(ini, "fu") / est(ini, "bpr")
   sf <- est(ini, "sf_ps")
   ps_upt <- sf * (exp(est(ini, "lps_inf_act")) + exp(est(ini, "lps_dif")))
   ps_eff <- sf * exp(est(ini, "lps_dif"))

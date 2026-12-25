@@ -448,8 +448,8 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     k_fac <- fixed(100); label("Reduced cleavage outside tumor (unitless)")  # ESM 2 Parameters (kFac = 100 dimensionless)
     km <- fixed(1002.24); label("Mask opening rate of aPDL1; Stroh 2019, doi: 10.1002/psp4.1244B (1/day)")  # ESM 2 Parameters (km = 1002.24 1/day)
     keq_unmasking <- fixed(0.00571428571428571); label("Mask opening rate over closing rate aPDL1; Stroh 2019, doi: 10.1002/psp4.1244B (unitless)")  # ESM 2 Parameters (K_m = 0.00571428571428571 dimensionless)
-    k_cln_apdl1 <- fixed(5.6); label("Non-linear clearance rate of aPDL1 from central compartment; fitted (nmol/day)")  # ESM 2 Parameters (k_cln_aPDL1 = 5.6 nanomole/day)
-    kc_apdl1 <- fixed(1.69); label("Half-maximal concentration of aPDL1 in central compartment for nonlinear clea... (nmol/L)")  # ESM 2 Parameters (Kc_aPDL1 = 1.69 nanomole/liter)
+    vmax_apdl1 <- fixed(5.6); label("Non-linear clearance rate of aPDL1 from central compartment; fitted (nmol/day)")  # ESM 2 Parameters (k_cln_aPDL1 = 5.6 nanomole/day)
+    km_apdl1 <- fixed(1.69); label("Half-maximal concentration of aPDL1 in central compartment for nonlinear clea... (nmol/L)")  # ESM 2 Parameters (Kc_aPDL1 = 1.69 nanomole/liter)
     q_P_aPD1 <- fixed(0.791424); label("Capillary filtration rate of aPD1 between central and peripheral compartment(... (L/day)")  # ESM 2 Parameters (q_P_aPD1 = 9.16e-06 liter/second)
     q_T_aPD1 <- fixed(0.00736128); label("Capillary filtration rate of aPD1 between central and tumor compartment(Wang ... (L/day)")  # ESM 2 Parameters (q_T_aPD1 = 8.52e-05 milliliter/second)
     q_LN_aPD1 <- fixed(0.0002808); label("Capillary filtration rate of aPD1 between central and TDLN compartment(Meijer... (L/day)")  # ESM 2 Parameters (q_LN_aPD1 = 3.25e-06 milliliter/second)
@@ -920,12 +920,12 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v158 <- km * (x_V_LN_aPDL1c - x_V_LN_aPDL1o/keq_unmasking) * vol_v_ln   # R158 c mask opening to o in LN
     v159 <- k_cvg/k_fac * x_V_LN_aPDL1c * vol_v_ln   # R159 c mask cleavage to free in LN
     v160 <- k_cvg/k_fac * x_V_LN_aPDL1o * vol_v_ln   # R160 o mask cleavage to free in LN
-    v161 <- k_cln_apdl1 * x_V_C_aPDL1cc/(x_V_C_aPDL1cc + kc_apdl1)   # R161 Nonlinear clearance of aPDL1 from central compartment
-    v162 <- k_cln_apdl1 * x_V_C_aPDL1co/(x_V_C_aPDL1co + kc_apdl1)   # R162 Nonlinear clearance of aPDL1 from central compartment
-    v163 <- k_cln_apdl1 * x_V_C_aPDL1oo/(x_V_C_aPDL1oo + kc_apdl1)   # R163 Nonlinear clearance of aPDL1 from central compartment
-    v164 <- k_cln_apdl1 * x_V_C_aPDL1c/(x_V_C_aPDL1c + kc_apdl1)   # R164 Nonlinear clearance of aPDL1 from central compartment
-    v165 <- k_cln_apdl1 * x_V_C_aPDL1o/(x_V_C_aPDL1o + kc_apdl1)   # R165 Nonlinear clearance of aPDL1 from central compartment
-    v166 <- k_cln_apdl1 * x_V_C_aPDL1/(x_V_C_aPDL1 + kc_apdl1)   # R166 Nonlinear clearance of aPDL1 from central compartment
+    v161 <- vmax_apdl1 * x_V_C_aPDL1cc/(x_V_C_aPDL1cc + km_apdl1)   # R161 Nonlinear clearance of aPDL1 from central compartment
+    v162 <- vmax_apdl1 * x_V_C_aPDL1co/(x_V_C_aPDL1co + km_apdl1)   # R162 Nonlinear clearance of aPDL1 from central compartment
+    v163 <- vmax_apdl1 * x_V_C_aPDL1oo/(x_V_C_aPDL1oo + km_apdl1)   # R163 Nonlinear clearance of aPDL1 from central compartment
+    v164 <- vmax_apdl1 * x_V_C_aPDL1c/(x_V_C_aPDL1c + km_apdl1)   # R164 Nonlinear clearance of aPDL1 from central compartment
+    v165 <- vmax_apdl1 * x_V_C_aPDL1o/(x_V_C_aPDL1o + km_apdl1)   # R165 Nonlinear clearance of aPDL1 from central compartment
+    v166 <- vmax_apdl1 * x_V_C_aPDL1/(x_V_C_aPDL1 + km_apdl1)   # R166 Nonlinear clearance of aPDL1 from central compartment
     v167 <- q_P_aPD1 * (x_V_C_aPD1cc/gamma_c_apd1 - x_V_P_aPD1cc/gamma_p_apd1)   # R167 aPD1_cc diffusive transport to peripheral compartment
     v168 <- q_P_aPD1 * (x_V_C_aPD1co/gamma_c_apd1 - x_V_P_aPD1co/gamma_p_apd1)   # R168 aPD1_co diffusive transport to peripheral compartment
     v169 <- q_P_aPD1 * (x_V_C_aPD1c/gamma_c_apd1 - x_V_P_aPD1c/gamma_p_apd1)   # R169 aPD1_c diffusive transport to peripheral compartment

@@ -72,7 +72,7 @@ Phee_2019_colistin_fusidicAcid <- function() {
   ini({
     # --- Drug-free growth (Table 2; Eqs 3-4) ---
     kgrow <- 1.87; label("Net bacterial growth rate constant, theta_net (1/h)") # Table 2: theta_net 1.87 1/h (RSE 4.5%)
-    log10bmax <- 9.41; label("Maximum carrying capacity, theta_cfumax (log10 CFU/mL)") # Table 2: theta_cfumax 9.41 (RSE 0.600%), printed in CFU/mL but a log10 value (Figure S1 plateaus near 10^9.4)
+    log10_cfumax <- 9.41; label("Maximum carrying capacity, theta_cfumax (log10 CFU/mL)") # Table 2: theta_cfumax 9.41 (RSE 0.600%), printed in CFU/mL but a log10 value (Figure S1 plateaus near 10^9.4)
     tlag50 <- 0.352; label("Time of half-maximal lag, theta_lag (h)") # Table 2: theta_lag 0.352 h (RSE 14.4%)
 
     # --- Colistin effect (Table 2; Eq 5) ---
@@ -114,7 +114,7 @@ Phee_2019_colistin_fusidicAcid <- function() {
   })
 
   model({
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
 
     # Presence flags for the categorical interaction terms (Eq 7) and for the
     # choice of beta and residual SD.

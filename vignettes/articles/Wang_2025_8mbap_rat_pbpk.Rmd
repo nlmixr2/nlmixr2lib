@@ -81,7 +81,7 @@ model parameters and structural equations.
 | `fq_fat`, `fq_liver`, `fq_lung`, `fq_rapidly_perfused`, `fq_slowly_perfused` | 0.07, 0.183, 1, 0.4, 0.347 | Table 2 & Suppl. 1 (`QFc`, `QLc`, `QLuc`, `QRc`, `QSc`) |
 | `papp_caco2_log10` | -5.42 (log10 cm/s) | Suppl. 1 (`PappCaco2 = -5.42`; Sun et al. 2002 IVIVE) |
 | `v_int_seg`, `sa_int_seg`, `k_int_transit` | 0.0012 L, 0.134 dm^2, 4.17 /h | Methods & Suppl. 1 (7-compartment GI tract; Zhang et al. 2018) |
-| `lkfec` (`kfe`) | log(0.27) (1/h) | Suppl. 1 (`kfe = 0.27 /h`; Crowell et al. 2011) |
+| `lkfeces` (`kfe`) | log(0.27) (1/h) | Suppl. 1 (`kfe = 0.27 /h`; Crowell et al. 2011) |
 | `k_iv_needle`, `k_trachea`, `lkst` (`ka`) | 1e6 /h, 1 /h, log(1) (1/h) | Methods & Suppl. 1 (`kd`, `kt`, `ka`) |
 | `lkbile` (`Kb`), `k_bile_3oh8mbap` (`Kc`) | log(1) (1/h), 1 /h | Methods & Suppl. 1 (assumed biliary excretion rate) |
 | `lpc_fat`, `lpc_liver`, `lpc_lung`, `lpc_rapidly_perfused`, `lpc_slowly_perfused` | log(434.55, 12.85, 14.65, 12.85, 7.13) | Table 2 & Suppl. 1 (8-MBaP partition coefficients; Berezhkovskiy 2004) |

@@ -99,7 +99,7 @@ Hong_2015_moxifloxacin <- function() {
     # 'Individualized baseline and circadian rhythm model' paragraph 1).
     # =========================================================================
     pe      <- -5.31;       label("Maximal value of the placebo (water-intake) effect on QTc (ms)")  # Hong 2015 Table 5 placebo block PE = -5.31 (%RSE 24.5)
-    lkpl    <- log(0.06);   label("Elimination rate constant of the placebo effect (1/h)")            # Hong 2015 Table 5 placebo block k = 0.06 (%RSE 47.2)
+    lkplacebo    <- log(0.06);   label("Elimination rate constant of the placebo effect (1/h)")            # Hong 2015 Table 5 placebo block k = 0.06 (%RSE 47.2)
 
     # =========================================================================
     # PD model - drug effect (Hong 2015 Table 5 drug block). The drug effect
@@ -136,7 +136,7 @@ Hong_2015_moxifloxacin <- function() {
     etalam24  ~ log(1 + 0.93^2)  # 93.0% CV
     etaac24   ~ 5.231836       # 206% (additive on hours); var = (2.06 * 1.11)^2 = 5.231836
     etape     ~ 26.453569      # 96.9% (additive on ms);  var = (0.969 * 5.31)^2 = 26.45357
-    etalkpl   ~ log(1 + 1.18^2)  # 118% CV
+    etalkplacebo   ~ log(1 + 1.18^2)  # 118% CV
     etalemax  ~ log(1 + 0.329^2)  # 32.9% CV
 
     propSd_QTc <- 0.0152; label("Proportional residual error on QTc (fraction)")  # Hong 2015 Table 5 drug-effect block sigma_prop = 1.52% (%RSE 39.4); the most-encompassing of the three reported residuals (baseline 1.35%, placebo 1.32%, drug 1.52%)
@@ -200,7 +200,7 @@ Hong_2015_moxifloxacin <- function() {
     am6    <- exp(lam6)
     ac24_i <- ac24 + etaac24
     pe_i   <- pe + etape
-    kpl    <- exp(lkpl + etalkpl)
+    kplacebo    <- exp(lkplacebo + etalkplacebo)
     emax   <- exp(lemax + etalemax)
     ec50   <- exp(lec50)
 
@@ -224,7 +224,7 @@ Hong_2015_moxifloxacin <- function() {
     #    240 mL water intake that accompanies every dose event (active or
     #    placebo).
     # -----------------------------------------------------------------------
-    pe_t <- pe_i * exp(-kpl * tad())
+    pe_t <- pe_i * exp(-kplacebo * tad())
 
     # -----------------------------------------------------------------------
     # 8. Drug effect (Hong 2015 Methods 'Drug effect model'). Emax response

@@ -151,7 +151,7 @@ Jonsson_2015_edoxaban <- function() {
     #    the absorption rate constant was not separately identifiable and
     #    was constrained equal to ktr = (NN + 1) / MTT.
     lmtt        <- log(0.731)      ; label("Mean transit time MTT (h)")                                    # Jonsson 2015 Table 1 'Mean transit time (MTT), h = 0.731' (RSE 16.3%); control stream initial 0.735371
-    lnn         <- fixed(log(8.08)); label("Number of transit compartments NN (unitless)")           # Jonsson 2015 Table 1 'Number of transit compartments (NN) = 8.08 (ne)'; footnote c 'ne, not estimated. Parameter estimate was fixed'; control stream $THETA 8.07871 FIX
+    lntr         <- fixed(log(8.08)); label("Number of transit compartments NN (unitless)")           # Jonsson 2015 Table 1 'Number of transit compartments (NN) = 8.08 (ne)'; footnote c 'ne, not estimated. Parameter estimate was fixed'; control stream $THETA 8.07871 FIX
     logitfdepot <- log(0.723 / (1 - 0.723)); label("Absolute oral bioavailability F; logit scale; F_pop = 0.723 (unitless)")     # Jonsson 2015 Table 1 'Absolute oral bioavailability (F) = 0.723' (RSE 8.0%); logit form per control stream PSI = LOG(TVF1/(1-TVF1)); control stream initial 0.739588
 
     # -- Edoxaban disposition. Clearance is split into a non-renal arm
@@ -224,7 +224,7 @@ Jonsson_2015_edoxaban <- function() {
     etalvc            ~ 0.027225   # var = 0.165^2 ; Jonsson 2015 Table 1 'Vc, %CV = 16.5' (RSE 32.7%); control stream initial 0.0281244
     etalvp            ~ 0.123201   # var = 0.351^2 ; Jonsson 2015 Table 1 'Vp, %CV = 35.1' (RSE 23.2%); control stream initial 0.123084
     etalmtt           ~ 0.283024   # var = 0.532^2 ; Jonsson 2015 Table 1 'MTT, %CV = 53.2' (RSE 27.9%); control stream initial 0.284762
-    etalnn            ~ fixed(1.4884) # var = 1.22^2; Jonsson 2015 Table 1 'NN, %CV = 122 (ne)', footnote c; control stream $OMEGA 1.50033 FIX
+    etalntr            ~ fixed(1.4884) # var = 1.22^2; Jonsson 2015 Table 1 'NN, %CV = 122 (ne)', footnote c; control stream $OMEGA 1.50033 FIX
 
     # IIV on F is on the LOGIT scale (control stream: VF1 = EXP(PSI +
     # ETA(5)); BIO = VF1/(1 + VF1)). Table 1 reports 0.129 for F, which per
@@ -279,8 +279,8 @@ Jonsson_2015_edoxaban <- function() {
     #    the absorption rate constant was set to the same value as the rate
     #    constant governing the transit through the compartments (ktr)').
     mtt    <- exp(lmtt + etalmtt)
-    nn     <- exp(lnn  + etalnn)
-    ktr    <- (nn + 1) / mtt
+    ntr     <- exp(lntr  + etalntr)
+    ktr    <- (ntr + 1) / mtt
 
     # 3. Absolute oral bioavailability, logit-normal so every individual F
     #    stays inside (0, 1).
@@ -311,7 +311,7 @@ Jonsson_2015_edoxaban <- function() {
     #      is assumed to form M4 (fm,M4 = 1 - fe = CLNR/CL).
     #    - The renal clearance flux leaves edoxaban central and accumulates
     #      in the urine compartment.
-    d/dt(depot)       <- transit(nn, mtt, fdepot) - ktr * depot
+    d/dt(depot)       <- transit(ntr, mtt, fdepot) - ktr * depot
     d/dt(central)     <- ktr * depot -
                            cl_nonrenal * central / vc -
                            cl_renal  * central / vc -

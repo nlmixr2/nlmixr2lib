@@ -422,13 +422,13 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     ka_cprm <- fixed(0.52) ; label("Oral gut-lumen uptake rate constant for cis-Permethrin (1/h)") # gPYR_pbk.model KAC[5] = 0.52 (Table A3 and gPYR_pbk.model)
     ka_tprm <- fixed(1.3) ; label("Oral gut-lumen uptake rate constant for trans-Permethrin (1/h)") # gPYR_pbk.model KAC[6] = 1.3 (Table A3 and gPYR_pbk.model)
     # --- kfec across the 7 stereoisomers ---
-    kfec_dlm <- fixed(0.59) ; label("Faecal excretion rate constant for Deltamethrin (1/h)") # gPYR_pbk.model KFecC[0] = 0.59 (Table A3 and gPYR_pbk.model)
-    kfec_ccyf <- fixed(0.39) ; label("Faecal excretion rate constant for cis-Cyfluthrin (1/h)") # gPYR_pbk.model KFecC[1] = 0.39 (Table A3 and gPYR_pbk.model)
-    kfec_tcyf <- fixed(0.85) ; label("Faecal excretion rate constant for trans-Cyfluthrin (1/h)") # gPYR_pbk.model KFecC[2] = 0.85 (Table A3 and gPYR_pbk.model)
-    kfec_ccpm <- fixed(0.39) ; label("Faecal excretion rate constant for cis-Cypermethrin (1/h)") # gPYR_pbk.model KFecC[3] = 0.39 (Table A3 and gPYR_pbk.model)
-    kfec_tcpm <- fixed(0.85) ; label("Faecal excretion rate constant for trans-Cypermethrin (1/h)") # gPYR_pbk.model KFecC[4] = 0.85 (Table A3 and gPYR_pbk.model)
-    kfec_cprm <- fixed(0.39) ; label("Faecal excretion rate constant for cis-Permethrin (1/h)") # gPYR_pbk.model KFecC[5] = 0.39 (Table A3 and gPYR_pbk.model)
-    kfec_tprm <- fixed(0.85) ; label("Faecal excretion rate constant for trans-Permethrin (1/h)") # gPYR_pbk.model KFecC[6] = 0.85 (Table A3 and gPYR_pbk.model)
+    kfeces_dlm <- fixed(0.59) ; label("Faecal excretion rate constant for Deltamethrin (1/h)") # gPYR_pbk.model KFecC[0] = 0.59 (Table A3 and gPYR_pbk.model)
+    kfeces_ccyf <- fixed(0.39) ; label("Faecal excretion rate constant for cis-Cyfluthrin (1/h)") # gPYR_pbk.model KFecC[1] = 0.39 (Table A3 and gPYR_pbk.model)
+    kfeces_tcyf <- fixed(0.85) ; label("Faecal excretion rate constant for trans-Cyfluthrin (1/h)") # gPYR_pbk.model KFecC[2] = 0.85 (Table A3 and gPYR_pbk.model)
+    kfeces_ccpm <- fixed(0.39) ; label("Faecal excretion rate constant for cis-Cypermethrin (1/h)") # gPYR_pbk.model KFecC[3] = 0.39 (Table A3 and gPYR_pbk.model)
+    kfeces_tcpm <- fixed(0.85) ; label("Faecal excretion rate constant for trans-Cypermethrin (1/h)") # gPYR_pbk.model KFecC[4] = 0.85 (Table A3 and gPYR_pbk.model)
+    kfeces_cprm <- fixed(0.39) ; label("Faecal excretion rate constant for cis-Permethrin (1/h)") # gPYR_pbk.model KFecC[5] = 0.39 (Table A3 and gPYR_pbk.model)
+    kfeces_tprm <- fixed(0.85) ; label("Faecal excretion rate constant for trans-Permethrin (1/h)") # gPYR_pbk.model KFecC[6] = 0.85 (Table A3 and gPYR_pbk.model)
     # --- cl_liv across the 7 stereoisomers ---
     clint_hepatic_dlm <- fixed(9.72) ; label("Hepatic intrinsic clearance per kg body weight for Deltamethrin (L/h/kg)") # gPYR_pbk.model CLLivC[0] = 9.72 (Quindroit et al. 2019)
     clint_hepatic_ccyf <- fixed(5.34) ; label("Hepatic intrinsic clearance per kg body weight for cis-Cyfluthrin (L/h/kg)") # gPYR_pbk.model CLLivC[1] = 5.34 (Quindroit et al. 2019)
@@ -570,8 +570,8 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     rinh_dlm <- qalv * conc_air_dlm * inh_on
     rexh_dlm <- qalv * cpls_dlm / pc_plasma_air
 
-    d/dt(a_lumen_dlm) <- -ka_dlm * a_lumen_dlm - kfec_dlm * a_lumen_dlm
-    d/dt(a_feces_dlm) <- kfec_dlm * a_lumen_dlm
+    d/dt(a_lumen_dlm) <- -ka_dlm * a_lumen_dlm - kfeces_dlm * a_lumen_dlm
+    d/dt(a_feces_dlm) <- kfeces_dlm * a_lumen_dlm
     d/dt(a_sc_dlm) <- kds * dose_dermal_dlm * derm_decay - kdv * a_sc_dlm
     d/dt(a_ve_dlm) <- kdv * a_sc_dlm + q_skin * (cplsf_dlm - cvef_dlm)
     d/dt(a_brain_plasma_dlm) <- q_brain * (cplsf_dlm - cvbf_dlm) + pab_dlm * (cbf_dlm - cvbf_dlm)
@@ -619,8 +619,8 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     rinh_ccyf <- qalv * conc_air_cyf * ratio_cis_cyf * inh_on
     rexh_ccyf <- qalv * cpls_ccyf / pc_plasma_air
 
-    d/dt(a_lumen_ccyf) <- -ka_ccyf * a_lumen_ccyf - kfec_ccyf * a_lumen_ccyf
-    d/dt(a_feces_ccyf) <- kfec_ccyf * a_lumen_ccyf
+    d/dt(a_lumen_ccyf) <- -ka_ccyf * a_lumen_ccyf - kfeces_ccyf * a_lumen_ccyf
+    d/dt(a_feces_ccyf) <- kfeces_ccyf * a_lumen_ccyf
     d/dt(a_sc_ccyf) <- kds * dose_dermal_cyf * ratio_cis_cyf * derm_decay - kdv * a_sc_ccyf
     d/dt(a_ve_ccyf) <- kdv * a_sc_ccyf + q_skin * (cplsf_ccyf - cvef_ccyf)
     d/dt(a_brain_plasma_ccyf) <- q_brain * (cplsf_ccyf - cvbf_ccyf) + pab_ccyf * (cbf_ccyf - cvbf_ccyf)
@@ -668,8 +668,8 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     rinh_tcyf <- qalv * conc_air_cyf * (1 - ratio_cis_cyf) * inh_on
     rexh_tcyf <- qalv * cpls_tcyf / pc_plasma_air
 
-    d/dt(a_lumen_tcyf) <- -ka_tcyf * a_lumen_tcyf - kfec_tcyf * a_lumen_tcyf
-    d/dt(a_feces_tcyf) <- kfec_tcyf * a_lumen_tcyf
+    d/dt(a_lumen_tcyf) <- -ka_tcyf * a_lumen_tcyf - kfeces_tcyf * a_lumen_tcyf
+    d/dt(a_feces_tcyf) <- kfeces_tcyf * a_lumen_tcyf
     d/dt(a_sc_tcyf) <- kds * dose_dermal_cyf * (1 - ratio_cis_cyf) * derm_decay - kdv * a_sc_tcyf
     d/dt(a_ve_tcyf) <- kdv * a_sc_tcyf + q_skin * (cplsf_tcyf - cvef_tcyf)
     d/dt(a_brain_plasma_tcyf) <- q_brain * (cplsf_tcyf - cvbf_tcyf) + pab_tcyf * (cbf_tcyf - cvbf_tcyf)
@@ -717,8 +717,8 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     rinh_ccpm <- qalv * conc_air_cpm * ratio_cis_cpm * inh_on
     rexh_ccpm <- qalv * cpls_ccpm / pc_plasma_air
 
-    d/dt(a_lumen_ccpm) <- -ka_ccpm * a_lumen_ccpm - kfec_ccpm * a_lumen_ccpm
-    d/dt(a_feces_ccpm) <- kfec_ccpm * a_lumen_ccpm
+    d/dt(a_lumen_ccpm) <- -ka_ccpm * a_lumen_ccpm - kfeces_ccpm * a_lumen_ccpm
+    d/dt(a_feces_ccpm) <- kfeces_ccpm * a_lumen_ccpm
     d/dt(a_sc_ccpm) <- kds * dose_dermal_cpm * ratio_cis_cpm * derm_decay - kdv * a_sc_ccpm
     d/dt(a_ve_ccpm) <- kdv * a_sc_ccpm + q_skin * (cplsf_ccpm - cvef_ccpm)
     d/dt(a_brain_plasma_ccpm) <- q_brain * (cplsf_ccpm - cvbf_ccpm) + pab_ccpm * (cbf_ccpm - cvbf_ccpm)
@@ -766,8 +766,8 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     rinh_tcpm <- qalv * conc_air_cpm * (1 - ratio_cis_cpm) * inh_on
     rexh_tcpm <- qalv * cpls_tcpm / pc_plasma_air
 
-    d/dt(a_lumen_tcpm) <- -ka_tcpm * a_lumen_tcpm - kfec_tcpm * a_lumen_tcpm
-    d/dt(a_feces_tcpm) <- kfec_tcpm * a_lumen_tcpm
+    d/dt(a_lumen_tcpm) <- -ka_tcpm * a_lumen_tcpm - kfeces_tcpm * a_lumen_tcpm
+    d/dt(a_feces_tcpm) <- kfeces_tcpm * a_lumen_tcpm
     d/dt(a_sc_tcpm) <- kds * dose_dermal_cpm * (1 - ratio_cis_cpm) * derm_decay - kdv * a_sc_tcpm
     d/dt(a_ve_tcpm) <- kdv * a_sc_tcpm + q_skin * (cplsf_tcpm - cvef_tcpm)
     d/dt(a_brain_plasma_tcpm) <- q_brain * (cplsf_tcpm - cvbf_tcpm) + pab_tcpm * (cbf_tcpm - cvbf_tcpm)
@@ -815,8 +815,8 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     rinh_cprm <- qalv * conc_air_prm * ratio_cis_prm * inh_on
     rexh_cprm <- qalv * cpls_cprm / pc_plasma_air
 
-    d/dt(a_lumen_cprm) <- -ka_cprm * a_lumen_cprm - kfec_cprm * a_lumen_cprm
-    d/dt(a_feces_cprm) <- kfec_cprm * a_lumen_cprm
+    d/dt(a_lumen_cprm) <- -ka_cprm * a_lumen_cprm - kfeces_cprm * a_lumen_cprm
+    d/dt(a_feces_cprm) <- kfeces_cprm * a_lumen_cprm
     d/dt(a_sc_cprm) <- kds * dose_dermal_prm * ratio_cis_prm * derm_decay - kdv * a_sc_cprm
     d/dt(a_ve_cprm) <- kdv * a_sc_cprm + q_skin * (cplsf_cprm - cvef_cprm)
     d/dt(a_brain_plasma_cprm) <- q_brain * (cplsf_cprm - cvbf_cprm) + pab_cprm * (cbf_cprm - cvbf_cprm)
@@ -864,8 +864,8 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     rinh_tprm <- qalv * conc_air_prm * (1 - ratio_cis_prm) * inh_on
     rexh_tprm <- qalv * cpls_tprm / pc_plasma_air
 
-    d/dt(a_lumen_tprm) <- -ka_tprm * a_lumen_tprm - kfec_tprm * a_lumen_tprm
-    d/dt(a_feces_tprm) <- kfec_tprm * a_lumen_tprm
+    d/dt(a_lumen_tprm) <- -ka_tprm * a_lumen_tprm - kfeces_tprm * a_lumen_tprm
+    d/dt(a_feces_tprm) <- kfeces_tprm * a_lumen_tprm
     d/dt(a_sc_tprm) <- kds * dose_dermal_prm * (1 - ratio_cis_prm) * derm_decay - kdv * a_sc_tprm
     d/dt(a_ve_tprm) <- kdv * a_sc_tprm + q_skin * (cplsf_tprm - cvef_tprm)
     d/dt(a_brain_plasma_tprm) <- q_brain * (cplsf_tprm - cvbf_tprm) + pab_tprm * (cbf_tprm - cvbf_tprm)

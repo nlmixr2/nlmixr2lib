@@ -145,7 +145,7 @@ Yanagi_2021_neopetasitenine_rat <- function() {
     # -----------------------------------------------------------------
     bpr <- fixed(0.754)
     label("Neopetasitenine blood:plasma concentration ratio (unitless)") # Table 1: blood-plasma ratio 0.754
-    fup <- fixed(0.860)
+    fu <- fixed(0.860)
     label("Neopetasitenine plasma unbound fraction (fraction)") # Table 1: plasma unbound fraction 0.860
     lkp_liver <- fixed(log(0.765))
     label("Neopetasitenine liver:plasma concentration ratio (unitless)") # Table 1: liver-plasma ratio 0.765
@@ -199,17 +199,17 @@ Yanagi_2021_neopetasitenine_rat <- function() {
     # intrinsic clearance on the unbound liver concentration.
     d/dt(depot) <- -ka * depot
     d/dt(liver) <- ka * depot - q_liver * ch * bpr / kp_liver -
-      clint * (ch / kp_liver) * fup + q_liver * cb
+      clint * (ch / kp_liver) * fu + q_liver * cb
     d/dt(central) <- -(q_liver + q_kidney) * cb + q_liver * ch * bpr / kp_liver +
       q_kidney * cr * bpr / kp_kidney
     d/dt(kidney) <- q_kidney * cb - q_kidney * cr * bpr / kp_kidney -
-      cl_renal * (cr / kp_kidney) * fup
+      cl_renal * (cr / kp_kidney) * fu
 
     # Petasitenine (metabolite): formed in the liver from the parent at
     # fm * CLh,int, plus its own oral depot for the direct-dosing case.
     d/dt(depot_peta) <- -ka_peta * depot_peta
     d/dt(liver_peta) <- ka_peta * depot_peta +
-      fm * clint * (ch / kp_liver) * fup +
+      fm * clint * (ch / kp_liver) * fu +
       q_liver * cbm - q_liver * chm * bpr_peta / kp_liver_peta -
       clint_hepatic_peta * (chm / kp_liver_peta) * fup_peta
     d/dt(central_peta) <- -(q_liver + q_kidney) * cbm + q_liver * chm * bpr_peta / kp_liver_peta +

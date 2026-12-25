@@ -159,7 +159,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     # $PK block prints them to more decimals than Table S2 rounds to, so the
     # $PK values are used.
     # ================================================================
-    fup <- fixed(0.42); label("Fraction unbound in plasma (unitless)")                       # Table S2 fup = 0.42; $PK FUP = 0.42
+    fu <- fixed(0.42); label("Fraction unbound in plasma (unitless)")                       # Table S2 fup = 0.42; $PK FUP = 0.42
     fe <- fixed(0.04); label("Fraction of dose excreted unchanged in urine (unitless)")      # Table S2 Fraction excreted in urine = 0.04; $PK fe = 0.04
 
     lkp_lung <- fixed(log(0.14112)); label("Lung:plasma partition coefficient, base (unitless)")        # $PK KLUN = 0.14112*SCALAR; Table S2 Kp lung = 0.141
@@ -264,7 +264,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     #    fu_ELF = fup / (0.6 + 0.4*fup) (Supplementary Eq. 3; 0.5469 for fup 0.42).
     # ================================================================
     kp_lung <- exp(lkp_lung) * skp_lung
-    kpu_lung <- exp(lkp_lung) / fup * skpu_lung
+    kpu_lung <- exp(lkp_lung) / fu * skpu_lung
     kp_spleen <- exp(lkp_spleen)
     kp_liver <- exp(lkp_liver)
     kp_brain <- exp(lkp_brain)
@@ -275,7 +275,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     kp_gut <- exp(lkp_gut)
     kp_rest <- exp(lkp_rest)
 
-    fuelf <- fup / (0.6 + 0.4 * fup)
+    fuelf <- fu / (0.6 + 0.4 * fu)
 
     # Renal passive vascular<->extravascular diffusion (L/h): Pappkidney * SA * 3.6.
     psdiff <- papp_kid * sa_kid * 3.6
@@ -286,14 +286,14 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     # faithfulness and for the allometrically scaled human sibling).
     clh <- clp * (1 - fe)
     if (clh >= q_liver) {
-      clint <- (0.99 * q_liver) * q_liver / ((q_liver - 0.99 * q_liver) * fup)
-      clr <- clp - (clint * fup * q_liver / (clint * fup + q_liver))
+      clint <- (0.99 * q_liver) * q_liver / ((q_liver - 0.99 * q_liver) * fu)
+      clr <- clp - (clint * fu * q_liver / (clint * fu + q_liver))
     } else {
-      clint <- clh * q_liver / ((q_liver - clh) * fup)
+      clint <- clh * q_liver / ((q_liver - clh) * fu)
       clr <- clp * fe
     }
     # Glomerular filtration clearance of unbound drug.
-    clrpmb <- fup * gfr
+    clrpmb <- fu * gfr
 
     # ================================================================
     # 4. Tissue concentrations (mg/L).
@@ -339,7 +339,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
       ps_lung_elf * (clun / kpu_lung) + ps_lung_elf * celf * fuelf
     d/dt(a_liver) <- q_hepart * cart + q_spleen * (cspl / kp_spleen) +
       q_gut * (cgi / kp_gut) - q_liver * (cliv / kp_liver) -
-      clint * fup * (cliv / kp_liver)
+      clint * fu * (cliv / kp_liver)
     d/dt(a_spleen) <- q_spleen * cart - q_spleen * (cspl / kp_spleen)
     d/dt(a_kidney_vascular) <- q_kidney * cart - clrpmb * ckidvas -
       q_kidney * ckidvas - psdiff * ckidvas + psdiff * ckidcel

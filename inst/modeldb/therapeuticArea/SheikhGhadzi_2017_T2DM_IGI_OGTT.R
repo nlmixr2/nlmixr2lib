@@ -109,7 +109,7 @@ SheikhGhadzi_2017_T2DM_IGI_OGTT <- function() {
     lgss <- log(169); label("Baseline (fasting) glucose concentration GSS (mg/dL)") # Table 1 'Gss, mg/dL' 169
     lvg <- fixed(log(9.33)); label("Central glucose volume of distribution VG (L)") # Table 1 'VG, L' 9.33, footnote a
     lvpg <- fixed(log(8.56)); label("Peripheral glucose volume of distribution VP (L)") # Table 1 'Vp, L' 8.56, footnote a
-    lqg <- fixed(log(0.442)); label("Glucose intercompartmental clearance Q (L/min)") # Table 1 'Q, L/min' 0.442, footnote a
+    lq_glucose <- fixed(log(0.442)); label("Glucose intercompartmental clearance Q (L/min)") # Table 1 'Q, L/min' 0.442, footnote a
     lclg <- log(0.0287); label("Insulin-independent glucose clearance CLG (L/min)") # Table 1 'CLG, L/min' 0.0287
     lclgi <- log(0.0059); label("Insulin-dependent glucose clearance CLGI (L/min/(mU/L))") # Table 1 'CLGI, L/min' 0.0059
     lkge <- fixed(log(0.0289)); label("Effect-delay rate constant, glucose on insulin secretion KGE (1/min)") # Table 1 'KGE, min-1' 0.0289, footnote a
@@ -185,7 +185,7 @@ SheikhGhadzi_2017_T2DM_IGI_OGTT <- function() {
     etalincr50 ~ fixed(1.2996) # Table 1 INCR50 IIV 114, footnote b -> 1.14^2
     # VG (30), Q (85), VI (41), footnote b; r(VG,Q) = -0.19, r(VG,VI) = 0.7225,
     # r(Q,VI) = -0.122 -> cov -0.04845, 0.08886750, -0.042517.
-    etalvg + etalqg + etalvi ~ fixed(c(
+    etalvg + etalq_glucose + etalvi ~ fixed(c(
       0.09,
       -0.04845, 0.7225,
       0.0888675, -0.042517, 0.1681
@@ -215,7 +215,7 @@ SheikhGhadzi_2017_T2DM_IGI_OGTT <- function() {
     gss <- exp(lgss + etalgss)
     vg <- exp(lvg + etalvg)
     vpg <- exp(lvpg + etalvpg)
-    qg <- exp(lqg + etalqg)
+    q_glucose <- exp(lq_glucose + etalq_glucose)
     clg <- exp(lclg + etalclg)
     clgi <- exp(lclgi + etalclgi)
     kge <- exp(lkge + etalkge)
@@ -234,8 +234,8 @@ SheikhGhadzi_2017_T2DM_IGI_OGTT <- function() {
     ec50 <- exp(lec50 + etalec50)
 
     # Micro-constants and fasting steady state (Supplement 3 $PK).
-    k15 <- qg / vg
-    k51 <- qg / vpg
+    k15 <- q_glucose / vg
+    k51 <- q_glucose / vpg
     kg <- clg / vg
     kgi <- clgi / vg
     ki <- cli / vi

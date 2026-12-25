@@ -141,7 +141,7 @@ Liu_2022_tcdd_pbpk <- function() {
     label("CYP1A2-mediated hepatic elimination rate constant (1/h)") # xlsx 'kelim' TCDD = 0.0011
     kst <- fixed(0.01)
     label("GI-tract transit (loss) rate constant (1/h)") # xlsx 'KST' = 0.01
-    kabs <- fixed(0.06)
+    ka <- fixed(0.06)
     label("GI-tract absorption rate constant (1/h)") # xlsx 'KABS' TCDD = 0.06
     a <- fixed(0.7)
     label("Fraction of absorbed congener entering blood via lymph (unitless)") # xlsx 'a' = 0.7 (portal fraction b = 1-a)
@@ -231,7 +231,7 @@ Liu_2022_tcdd_pbpk <- function() {
     # Blood is a quasi-steady-state algebraic compartment (no ODE).
     # =================================================================
     CA <- (QF * (fat_blood / VFB) + QRB * (rest_blood / VRBB) +
-      QL * (liver_blood / VLB) + kabs * gi * a) / (QC + cluri)
+      QL * (liver_blood / VLB) + ka * gi * a) / (QC + cluri)
 
     # Liver-tissue concentrations
     CFLL <- liver / VL / pc_liver * fu # free + nonspecific-bound free concentration (nM)
@@ -241,9 +241,9 @@ Liu_2022_tcdd_pbpk <- function() {
     # =================================================================
     # ODEs (amounts in nmol unless noted). DLC_human_ode.m, M = 1.
     # =================================================================
-    d/dt(gi) <- -(kst + kabs) * gi + ORAL_DOSE_RATE
-    d/dt(lymph) <- kabs * gi * a # cumulative lymph-absorbed amount
-    d/dt(portal) <- kabs * gi * b # cumulative portal-absorbed amount
+    d/dt(gi) <- -(kst + ka) * gi + ORAL_DOSE_RATE
+    d/dt(lymph) <- ka * gi * a # cumulative lymph-absorbed amount
+    d/dt(portal) <- ka * gi * b # cumulative portal-absorbed amount
     d/dt(urine) <- cluri * CA # cumulative slow blood clearance
 
     d/dt(fat_blood) <- QF * (CA - fat_blood / VFB) -
@@ -255,7 +255,7 @@ Liu_2022_tcdd_pbpk <- function() {
     d/dt(rest) <- PARB * (rest_blood / VRBB * fu - rest / VRB / pc_rest * fu)
 
     d/dt(liver_blood) <- QL * (CA - liver_blood / VLB) -
-      PAL * (liver_blood / VLB * fu - CFLL) + kabs * gi * b
+      PAL * (liver_blood / VLB * fu - CFLL) + ka * gi * b
     d/dt(liver) <- PAL * (liver_blood / VLB * fu - CFLL) +
       (-kelim * CFLL * (cyp1a2 + Dioxin_CYP1A2 - cyp1a2_1basal) / cyp1a2_1basal -
         kfAHR * CFLL * (ahrtot - Dioxin_AHR) + kbahr * Dioxin_AHR -

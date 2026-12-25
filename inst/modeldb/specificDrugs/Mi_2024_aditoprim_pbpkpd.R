@@ -205,7 +205,7 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     mf <- fixed(1e-3)
     label("Mutation frequency MF, resistant fraction of the starting inoculum (unitless)") # Mi 2024 Table 4 (MF = 10^-3, fixed); Suppl 3.2 `E_0 =99900`, `R_0=100`
 
-    log10inoc <- fixed(5)
+    log10_cfu0 <- fixed(5)
     label("Total starting inoculum (log10 CFU/mL)")                                     # Suppl 3.2 `E_0 =99900` + `R_0=100` = 1e5 CFU/mL
 
     mic <- fixed(0.5)
@@ -376,8 +376,8 @@ Mi_2024_aditoprim_pbpkpd <- function() {
 
     # Starting inoculum split by the mutation frequency. Suppl 3.2
     # `E_0 =99900` and `R_0=100`, i.e. 1e5 CFU/mL split by MF = 1e-3.
-    S(0) <- 10^log10inoc * (1 - mf)
-    R(0) <- 10^log10inoc * mf
+    S(0) <- 10^log10_cfu0 * (1 - mf)
+    R(0) <- 10^log10_cfu0 * mf
 
     # =================================================================
     # Observations

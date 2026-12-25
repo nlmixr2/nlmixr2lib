@@ -137,7 +137,7 @@ Chang_2019_mAb_brain_rat_pbpk <- function() {
     # Peripheral platform parameters inherited from Shah & Betts 2012 (Chang 2019 p. 12-13, Supplementary Table 6)
     lclup  <- fixed(log(0.55));     label("Pinocytosis rate per unit endosomal volume for non-brain tissues; literature value (L/h/L)") # Chang 2019 p. 13 and Supplementary Table 6
     lfcrn  <- fixed(log(4.982e-5)); label("Endosomal FcRn concentration; literature value (mol/L)")                                    # Chang 2019 p. 12-13 and Supplementary Table 6
-    lclnlf <- fixed(log(9.1));      label("Lymph-node-to-plasma flow proportionality C_LNLF; literature value (unitless)")             # Chang 2019 p. 12-13 and Supplementary Table 6
+    lf_lymph_node_flow <- fixed(log(9.1));      label("Lymph-node-to-plasma flow proportionality C_LNLF; literature value (unitless)")             # Chang 2019 p. 12-13 and Supplementary Table 6
 
     # Species-specific IgG-FcRn binding kinetics (Chang 2019 p. 12 and Supplementary Table 6, rat)
     lkon   <- fixed(log(8.00e8)); label("FcRn-IgG association rate constant; rat literature value (1/M/h)")  # Chang 2019 p. 12 and Supplementary Table 6
@@ -150,7 +150,7 @@ Chang_2019_mAb_brain_rat_pbpk <- function() {
     sig_v_bcsfb <- sigma_v_bcsfb
     clup        <- exp(lclup)
     fcrn_M      <- exp(lfcrn)
-    c_lnlf      <- exp(lclnlf)
+    c_lnlf      <- exp(lf_lymph_node_flow)
     kon_M       <- exp(lkon)
     koff        <- exp(lkoff)
 

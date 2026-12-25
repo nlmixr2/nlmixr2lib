@@ -73,8 +73,8 @@ Chauzy_2019_aztreonam_avibactam <- function() {
 
   ini({
     # --- Parameters shared by the four strains (Table 2; Code $THETA 5-6) ---
-    log10bmax <- 8.44; label("Maximum bacterial population size supported by the system (log10 CFU/mL)") # Table 2: Nmax 8.44 (RSE 0.27%), all strains; Code THETA(5) LGNMAX
-    log10inoc <- 6.01; label("Bacterial count at t = 0 (log10 CFU/mL)")                                  # Table 2: INOC 6.01 (RSE 0.39%), all strains; Code THETA(6) LGINOC
+    log10_cfumax <- 8.44; label("Maximum bacterial population size supported by the system (log10 CFU/mL)") # Table 2: Nmax 8.44 (RSE 0.27%), all strains; Code THETA(5) LGNMAX
+    log10_cfu0 <- 6.01; label("Bacterial count at t = 0 (log10 CFU/mL)")                                  # Table 2: INOC 6.01 (RSE 0.39%), all strains; Code THETA(6) LGINOC
 
     # --- Fraction of P2 in the inoculum, fixed from plating experiments (Table 2; Code $PK MUT) ---
     fmut_s1  <- fixed(0.00001);   label("Fraction of the less-susceptible subpopulation P2 at t = 0, E. coli 1266865 (fraction)")      # Table 2: P2 fraction 0.00001 fix; Code IF(STRAIN.EQ.1) MUT = 0.00001
@@ -273,8 +273,8 @@ Chauzy_2019_aztreonam_avibactam <- function() {
       sd_atm <- NA
     }
 
-    bmax <- 10^log10bmax
-    inoc <- 10^log10inoc
+    bmax <- 10^log10_cfumax
+    inoc <- 10^log10_cfu0
 
     # ---- 2. Avibactam enhancement: bi-exponential aztreonam EC50 (Code $DES EC501) ----
     ec50_atm <- ec50a_atm * exp(-alpha * CONC_AVIBACTAM_MGL) +

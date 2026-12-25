@@ -103,9 +103,9 @@ Singh_2015_phi1_mouse_qsp <- function() {
     label("Oral absorption rate constant (1/h)") # Table 1: ka 8.5 hr-1 (CV 54%)
     lkel <- log(0.66)
     label("Elimination rate constant from central (1/h)") # Table 1: kel 0.66 hr-1 (CV 9%)
-    lkcp <- log(0.014)
+    lk12 <- log(0.014)
     label("Central-to-peripheral rate constant (1/h)") # Table 1: kcp 0.014 hr-1 (CV 31%)
-    lkpc <- log(0.005)
+    lk21 <- log(0.005)
     label("Peripheral-to-central rate constant (1/h)") # Table 1: kpc 0.005 hr-1 (CV 31%)
     # Dose-dependent apparent volume of distribution (central). Default is the
     # 30 mg/kg value V2/F; set vc = 9.15 to simulate the 10 mg/kg dose.
@@ -164,8 +164,8 @@ Singh_2015_phi1_mouse_qsp <- function() {
 
     ka <- exp(lka)
     kel <- exp(lkel)
-    kcp <- exp(lkcp)
-    kpc <- exp(lkpc)
+    k12 <- exp(lk12)
+    k21 <- exp(lk21)
     vc <- exp(lvc)
 
     # Plasma drug concentration (uM) and direct-effect active-PHD2 fraction
@@ -175,8 +175,8 @@ Singh_2015_phi1_mouse_qsp <- function() {
 
     # Two-compartment oral PK
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot + kpc * peripheral1 - (kel + kcp) * central
-    d/dt(peripheral1) <- kcp * central - kpc * peripheral1
+    d/dt(central) <- ka * depot + k21 * peripheral1 - (kel + k12) * central
+    d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # Kidney HIF1alpha turnover (Eq. 3 / S17). Natural degradation kdeg_HIF is
     # fixed to 0; the drug raises hif1 by lowering PHD2-mediated degradation.

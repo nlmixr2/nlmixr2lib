@@ -83,7 +83,7 @@ Choi_2024_cd123nkce_invitro <- function() {
     label("Hill coefficient of synapse-driven killing (unitless)") # Table 1 in vitro: gamma = 1.04 (RSE 0.153%)
 
     # Target-cell growth (Table 1, in vitro column)
-    kg <- fixed(0.0139)
+    kgrow <- fixed(0.0139)
     label("First-order growth rate constant of CD123+ MOLM-13 cells (1/h)") # Table 1 in vitro: kg = 0.0139 (footnote h: doubling time ~50 h)
 
     # Receptor densities and binding (Table 1, in vitro column)
@@ -151,8 +151,8 @@ Choi_2024_cd123nkce_invitro <- function() {
     kkill <- kmax * synapse^hill / (ec50^hill + synapse^hill)
 
     # Treated and untreated CD123+ cells (Appendix S1 Eqs 6-7)
-    d/dt(cd123cell_central) <- kg * cd123cell_central - kkill * cd123cell_central
-    d/dt(cd123cell_control) <- kg * cd123cell_control
+    d/dt(cd123cell_central) <- kgrow * cd123cell_central - kkill * cd123cell_central
+    d/dt(cd123cell_control) <- kgrow * cd123cell_control
     cd123cell_central(0) <- rbase_cd123
     cd123cell_control(0) <- rbase_cd123
 

@@ -66,7 +66,7 @@ Yang_2025_matrine_pig_pbpk <- function() {
     # ---------------------------------------------------------------------
     lkst      <- fixed(log(0.8544925));   label("First-order gastric emptying rate constant, stomach to intestinal lumen (1/h)")     # Yang 2025 Table 5 (starting 0.1 from refs 21, 22; optimized 0.8544925)
     lka       <- fixed(log(0.8555538));   label("First-order absorption rate constant from intestinal lumen to blood (1/h)")          # Yang 2025 Table 5 (starting 0.3; optimized 0.8555538, by optimization)
-    lkfec     <- fixed(log(0.007358172)); label("First-order faecal excretion rate constant for unabsorbed drug (1/h)")               # Yang 2025 Table 5 (starting 0.01; optimized 0.007358172, by optimization)
+    lkfeces     <- fixed(log(0.007358172)); label("First-order faecal excretion rate constant for unabsorbed drug (1/h)")               # Yang 2025 Table 5 (starting 0.01; optimized 0.007358172, by optimization)
     lkbile    <- fixed(log(0.05834594));  label("First-order biliary excretion rate constant, liver to intestinal lumen (1/h)")      # Yang 2025 Table 5 (starting 0.01; optimized 0.05834594, by optimization)
     lfdepot   <- fixed(log(0.7925891));   label("Oral bioavailability (fraction)")                                                     # Yang 2025 Table 5 (starting 0.171 from ref 14; optimized 0.7925891)
     lpc_liver <- fixed(log(2.936615));    label("Liver-to-blood partition coefficient (unitless)")                                    # Yang 2025 Table 5 (starting 5.5 from ref 15; optimized 2.936615)
@@ -129,7 +129,7 @@ Yang_2025_matrine_pig_pbpk <- function() {
     # ------------------------------------------------------------------
     kst      <- exp(lkst)
     ka       <- exp(lka)
-    kfec     <- exp(lkfec)
+    kfeces     <- exp(lkfeces)
     kbile    <- exp(lkbile)
     pc_liver <- exp(lpc_liver)
     pc_other <- exp(lpc_other)
@@ -187,7 +187,7 @@ Yang_2025_matrine_pig_pbpk <- function() {
     # of which are tabulated in the vignette.
     # ------------------------------------------------------------------
     d/dt(stomach)   <- -kst * stomach
-    d/dt(gut_lumen) <- kst * stomach + kbile * liver - ka * gut_lumen - kfec * gut_lumen   # Table 1, intestinal lumen
+    d/dt(gut_lumen) <- kst * stomach + kbile * liver - ka * gut_lumen - kfeces * gut_lumen   # Table 1, intestinal lumen
     d/dt(liver)     <- q_liver * (Cfree - Cliver / pc_liver) - kbile * liver               # Table 1, liver
     d/dt(other)     <- q_other * (Cfree - Cother / pc_other) - cl_renal * Cc               # Table 1, other organs (renal excretion is incorporated here; Section 2.6)
     d/dt(blood)     <- ka * gut_lumen +

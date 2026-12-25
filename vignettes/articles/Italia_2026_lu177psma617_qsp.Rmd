@@ -188,7 +188,7 @@ growing patients).
 
 ```{r cohort-data}
 violet <- read.csv(text =
-'mt0,m_kidney,m_parotid,m_lacrimal,m_marrow,alpha_lq,beta_lq,eps_interact,mu_tumor,kc,kg,lambda_phy,bcr_tumor,bcr_kidney,bcr_parotid,bcr_lacrimal,bcr_marrow,bcr_rest_body,m_whole_body,suv_tumor,suv_parotid,suv_lacrimal,suv_kidney,suv_marrow,suv_whole_body
+'mt0,m_kidney,m_parotid,m_lacrimal,m_marrow,alpha_lq,beta_lq,eps_interact,mu_tumor,kc,kgrow,lambda_phy,bcr_tumor,bcr_kidney,bcr_parotid,bcr_lacrimal,bcr_marrow,bcr_rest_body,m_whole_body,suv_tumor,suv_parotid,suv_lacrimal,suv_kidney,suv_marrow,suv_whole_body
 62.941466,417.972973,46.747128,1.22182,1872.20584,0.081899,0.035434,0.926621,0.3648,0.000869,0.001332,0.0044,0.036344,0.028739,0.012713,0.0204,0.029039,0.016296,84035.12601,32.232132,14.483709,6.458339,7.040635,0.6094,1
 22.843998,362.719058,36.253977,1.116843,2018.962094,0.080835,0.024902,0.416381,0.3648,0.000922,0.001771,0.0044,0.034287,0.015734,0.029647,0.0204,0.04279,0.023291,95206.98233,79.975653,10.66995,8.21736,4.534275,1.171403,1
 44.029265,390.585066,42.981397,1.487852,1639.830261,0.147386,0.006279,0.395378,0.3648,0.000692,0.001572,0.0044,0.014057,0.023948,0.026847,0.0204,0.024283,0.022006,66555.68861,18.408694,11.422594,7.341736,10.889396,1.217818,1
@@ -234,7 +234,7 @@ solve_vp <- function(v) {
   pr <- c(
     mt0 = v$mt0, m_kidney = v$m_kidney, m_parotid = v$m_parotid, m_lacrimal = v$m_lacrimal,
     m_marrow = v$m_marrow, alpha_lq = v$alpha_lq, beta_lq = v$beta_lq, eps_interact = v$eps_interact,
-    mu_tumor = v$mu_tumor, kc = v$kc, kg = v$kg, lambda_phy = v$lambda_phy,
+    mu_tumor = v$mu_tumor, kc = v$kc, kgrow = v$kgrow, lambda_phy = v$lambda_phy,
     bcr_tumor = v$bcr_tumor, bcr_kidney = v$bcr_kidney, bcr_parotid = v$bcr_parotid,
     bcr_lacrimal = v$bcr_lacrimal, bcr_marrow = v$bcr_marrow, bcr_rest_body = v$bcr_rest_body,
     m_whole_body = v$m_whole_body, suv_tumor = v$suv_tumor, suv_parotid = v$suv_parotid,

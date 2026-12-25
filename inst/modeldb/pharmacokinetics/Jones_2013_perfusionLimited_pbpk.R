@@ -180,7 +180,7 @@ Jones_2013_perfusionLimited_pbpk <- function() {
     kp_testes  <- fixed(1); label("Tissue-to-plasma partition coefficient, testes (unitless)")         # suppl `Kpte = 1 ; testes`
     kp_other   <- fixed(1); label("Tissue-to-plasma partition coefficient, rest of body (unitless)")   # suppl `Kpre = 1 ; rest of body`
 
-    fup   <- fixed(1); label("Fraction unbound in plasma (fraction)")                                  # suppl {In vitro binding data} `fup = 1 ; fraction unbound in plasma`
+    fu   <- fixed(1); label("Fraction unbound in plasma (fraction)")                                  # suppl {In vitro binding data} `fup = 1 ; fraction unbound in plasma`
     bpr    <- fixed(1); label("Blood-to-plasma concentration ratio (unitless)")                          # suppl {In vitro binding data} `BP = 1 ; blood to plasma ratio`
     fumic <- fixed(1); label("Fraction unbound in liver microsomes (fraction)")                         # suppl {In vitro binding data} `fumic = 1 ; fraction unbound in microsomes`
 
@@ -268,8 +268,8 @@ Jones_2013_perfusionLimited_pbpk <- function() {
     # drives elimination with the free concentration in the emergent
     # venous blood, C_T/(Kp/BP)*fup, which coincides with this only
     # because the template sets Kp = BP = 1.
-    cu_liver  <- c_liver * fup    # suppl {Calculation of free concentrations - mg/L} `Cliverfree = Cliver*fup`
-    cu_kidney <- c_kidney * fup   # suppl `Ckidneyfree = Ckidney*fup`
+    cu_liver  <- c_liver * fu    # suppl {Calculation of free concentrations - mg/L} `Cliverfree = Cliver*fup`
+    cu_kidney <- c_kidney * fu   # suppl `Ckidneyfree = Ckidney*fup`
 
     # ================= Clearance and absorption =================
     # Microsomal scaling, main-text Eq 3. The factor 60/1000 is

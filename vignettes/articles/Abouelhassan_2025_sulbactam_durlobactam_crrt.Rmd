@@ -65,7 +65,7 @@ entry in `inst/modeldb/specificDrugs/Abouelhassan_2025_sulbactam.R` and
 |-----------|-----------|-------------|-----------------|
 | `lcl_nonrenal` (non-renal CL, L/h) | 4.79 | 3.18 | Table S11 'Total Body CL'; Table S12 'CL_NR'; supplement Methods |
 | `lcl` (population PK CL, L/h) | 13.6 | 9.36 | Table S11 'Total Body CL' |
-| `f_renal` (renal fraction) | 0.648 | 0.66 | Table S11 'Total Body CL' |
+| `fe` (renal fraction) | 0.648 | 0.66 | Table S11 'Total Body CL' |
 | `e_crcl_cl_renal` (exponent on CLcr/90) | 0.932 | 0.694 | Table S11 'Total Body CL' |
 | `e_wt_cl` (exponent on WT/75, non-CRRT CL) | 1.03 | 0.664 | Table S11 'Total Body CL' |
 | `e_vabp_cl` (VABP shift on CL, non-CRRT) | -0.294 | -- | Table S11 footnote a |

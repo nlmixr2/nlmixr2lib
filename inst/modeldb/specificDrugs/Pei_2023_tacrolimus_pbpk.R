@@ -302,7 +302,7 @@ Pei_2023_tacrolimus_pbpk <- function() {
     # ---- Hepatic elimination (Eqs 3, 4, 6) ---------------------------------
     lclint <- log(11535); label("Hepatic intrinsic clearance CLint (L/h)")  # Pei 2023 Table 3, model building dataset, "11,535" (SE 506.3)
 
-    fup <- fixed(0.013); label("Fraction unbound in plasma (unitless)")  # Pei 2023 Table 1, from ref [17]
+    fu <- fixed(0.013); label("Fraction unbound in plasma (unitless)")  # Pei 2023 Table 1, from ref [17]
 
     # Fractions of hepatic clearance by each route. Table 1 reports
     # fmCYP3A4 = 0.35 and fmCYP3A5 = 0.55 as "Calculated"; the Discussion
@@ -487,7 +487,7 @@ Pei_2023_tacrolimus_pbpk <- function() {
     bpr <- 1 + bmax * HCT / (kd * hct_median)
 
     # Eq 4: fu_b = fu_p / BPR
-    fub <- fup / bpr
+    fub <- fu / bpr
 
     # Eq 3: hepatic extraction ratio E = fu_b * CLint / (Q_liver + fu_b * CLint)
     e_liver <- fub * clint / (q_livertot + fub * clint)

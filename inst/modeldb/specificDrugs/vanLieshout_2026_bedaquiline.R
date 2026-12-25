@@ -111,7 +111,7 @@ vanLieshout_2026_bedaquiline <- function() {
 
     # --- Zebrafish-derived pharmacodynamics (model code, 'Translation PD').
     lkg_mm <- fixed(log(0.0853)); label("M. marinum growth rate constant in zebrafish larvae (1/h)") # GROWTH_Mm = 0.0853; Methods '109-137% of 0.0853 h-1'
-    kg <- fixed(0); label("Net M. tuberculosis growth rate constant in chronic infection (1/h)") # GROWTH_MTB = 0
+    kgrow <- fixed(0); label("Net M. tuberculosis growth rate constant in chronic infection (1/h)") # GROWTH_MTB = 0
     f_emax_kg <- fixed(1.09); label("Maximum kill rate as a multiple of the M. marinum growth rate, before the switch time (unitless)") # EMAX_BASE = 1.09; Methods '109% of the bacterial growth rate constant'
     f_emax_kg_late <- fixed(1.37); label("Maximum kill rate as a multiple of the M. marinum growth rate, after the switch time (unitless)") # IF(T.GT.72) EMAX_BASE = 1.37; Methods 'increased to 137%'
     t_emax_switch <- fixed(72); label("Time after which the higher maximum kill rate applies (h)") # IF(T.GT.72)
@@ -208,7 +208,7 @@ vanLieshout_2026_bedaquiline <- function() {
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
     d/dt(peripheral2) <- q2 / vc * central - q2 / vp2 * peripheral2
     d/dt(central_m2) <- cl / vc * central - cl_m2 / vc_m2 * central_m2
-    d/dt(cfu) <- kg * cfu - kill * cfu
+    d/dt(cfu) <- kgrow * cfu - kill * cfu
 
     f(depot) <- exp(lfdepot + etalfdepot)
     cfu(0) <- 10^SPUTUM_BL_LOG10CFU

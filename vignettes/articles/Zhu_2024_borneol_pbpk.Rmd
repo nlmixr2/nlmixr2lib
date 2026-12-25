@@ -155,7 +155,7 @@ well_stirred <- function(ui, organ) {
   th <- ui$theta
   clint_name <- c(Liver = "clint_hepatic", Kidney = "clint_renal", Intestine = "clint_intestine")
   clint <- unname(th[clint_name[[organ]]]) * unname(th["bw"])
-  fub   <- unname(th["fup"]) / unname(th["bpr"])
+  fub   <- unname(th["fu"]) / unname(th["bpr"])
   q <- switch(organ,
     Liver     = sum(th[c("q_hepatic_artery_ml", "q_spleen_ml", "q_stomach_ml", "q_intestine_ml")]),
     Kidney    = unname(th["q_kidney_ml"]),

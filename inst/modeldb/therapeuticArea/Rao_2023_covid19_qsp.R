@@ -624,7 +624,7 @@ Rao_2023_covid19_qsp <- function() {
     # ---- Antiviral (molnupiravir / EIDD-1931) sub-model ------------------
     imax     <- 0    ; label("Maximal inhibition of viable-virus production by the antiviral (unitless)")          # PAR Imax (0 = off); set to 1 for molnupiravir per Rao 2023 Methods
     ic50_av  <- 1086 ; label("EIDD-1931 plasma IC50 for inhibition of virus production (ng/mL)")                   # DXDT scripts/molnupiravir_sfig.m IC50_av
-    nhill    <- 1    ; label("Hill coefficient of the antiviral inhibition function (unitless)")                   # DXDT p.nhill = 1
+    hill    <- 1    ; label("Hill coefficient of the antiviral inhibition function (unitless)")                   # DXDT p.nhill = 1
 
     # ---- Exogenous neutralizing-antibody cocktail sub-model --------------
     # Defaults are the Blaze-1 / Lilly ('LY') cocktail: nAb 1 = bamlanivimab,
@@ -688,8 +688,8 @@ Rao_2023_covid19_qsp <- function() {
 
     # Antiviral (molnupiravir/EIDD-1931): Imax inhibition of viable virus
     # production from infected cells.
-    av_inhib <- 1 - imax * CP_EIDD_NGML^nhill /
-      (ic50_av^nhill + CP_EIDD_NGML^nhill)
+    av_inhib <- 1 - imax * CP_EIDD_NGML^hill /
+      (ic50_av^hill + CP_EIDD_NGML^hill)
 
     # nAb cocktail: the two antibodies contribute additively to the
     # neutralization of viral entry (Rao 2023 Suppl. "Incorporation of

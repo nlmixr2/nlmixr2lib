@@ -88,7 +88,7 @@ str(mod_fun()$population)
 | Growth and kill model | Eq. 1-6 | Methods, Drug interaction model; Data S1 `run173.mod` / `run174.mod` `$DES` |
 | MIC scaling of EC50 | Eq. 8 | Methods, PD predictions |
 | `inoc` | 1e6 CFU/mL | Methods, PD predictions |
-| `log10bmax` | 8.76 log10 CFU/mL (per isolate) | Table 1 (median in vivo fitness); Methods |
+| `log10_cfumax` | 8.76 log10 CFU/mL (per isolate) | Table 1 (median in vivo fitness); Methods |
 | AB1845: `kg`, `emax_col`, `ec50_col`, `hill_col`, `fada`, `kada`, `emax_mero`, `ec50_mero`, `hill_mero` | 1.01, 0.998, 0.374, 1.05, 3.60, 0.156, 0.947, 14.8, 0.773 | Data S1 `run173.mod` `$PK` and `logistic_regression.R` |
 | AB2092: same parameters | 0.640, 4.66, 0.730, 1.55, 9.54, 0.444, 0.095, 13.5, 7.30 | Data S1 `run174.mod` `$PK` and `logistic_regression.R` |
 | Reference-strain MICs (colistin, meropenem) | AB1845 0.5, 32 mg/L; AB2092 1, 128 mg/L | Methods, Eq. 8 text |
@@ -208,7 +208,7 @@ Table 1 gives the medians, standard deviations and ranges of the isolate and
 patient characteristics; creatinine clearance and weight are not reported in
 this paper and are assumed (see Assumptions). Values outside the reported
 ranges are redrawn rather than clipped. The isolate-specific maximal density
-`log10bmax` is supplied per subject through `params`.
+`log10_cfumax` is supplied per subject through `params`.
 
 ```{r cohort}
 rxode2::rxSetSeed(20240613)
@@ -232,7 +232,7 @@ cohort <- data.frame(
   SCORE_CCI = draw_in(n, function(k) rnbinom(k, size = 2, mu = 2.6), 0, 12),
   MIC_COLISTIN = draw_in(n, function(k) rlnorm(k, log(0.75), 0.7), 0.5, 16),
   MIC_MEROPENEM = draw_in(n, function(k) rlnorm(k, log(80), 0.8), 1, 128),
-  log10bmax = draw_in(n, function(k) rnorm(k, 8.76, 0.616), 5.23, 10.1),
+  log10_cfumax = draw_in(n, function(k) rnorm(k, 8.76, 0.616), 5.23, 10.1),
   CRCL = draw_in(n, function(k) rlnorm(k, log(70), 0.5), 10, 200),
   WT = draw_in(n, function(k) rnorm(k, 75, 15), 40, 150)
 )
@@ -241,14 +241,14 @@ ev_cohort <- bind_rows(
   make_events(cohort$id[cohort$arm == "Colistin"], mero = FALSE, dt = 1),
   make_events(cohort$id[cohort$arm != "Colistin"], mero = TRUE, dt = 1)
 ) |>
-  left_join(select(cohort, -log10bmax, -arm), by = "id")
+  left_join(select(cohort, -log10_cfumax, -arm), by = "id")
 
 sim_coh <- rxSolve(
   mod, ev_cohort,
-  params = select(cohort, id, log10bmax),
+  params = select(cohort, id, log10_cfumax),
   returnType = "data.frame"
 ) |>
-  left_join(select(cohort, id, arm, fitness = log10bmax), by = "id")
+  left_join(select(cohort, id, arm, fitness = log10_cfumax), by = "id")
 ```
 
 ## Change in bacterial density over 24 h
@@ -322,8 +322,8 @@ monotherapy predictions:
 delay_ids <- cohort$id[cohort$arm != "Colistin"]
 delay_runs <- lapply(c(0, 12, 24), function(st) {
   ev <- make_events(delay_ids, mero = TRUE, mero_start = st, dt = 1) |>
-    left_join(select(cohort, -log10bmax, -arm), by = "id")
-  rxSolve(mod, ev, params = filter(select(cohort, id, log10bmax), id %in% delay_ids), returnType = "data.frame") |>
+    left_join(select(cohort, -log10_cfumax, -arm), by = "id")
+  rxSolve(mod, ev, params = filter(select(cohort, id, log10_cfumax), id %in% delay_ids), returnType = "data.frame") |>
     filter(time == 24) |>
     mutate(mero_start = st)
 })
@@ -404,15 +404,15 @@ grid <- bind_rows(
   data.frame(panel = "Age (years)", x = seq(18, 94, by = 4)) |> mutate(SOFA = 6, SCORE_CCI = 2, AGE = x)
 )
 grid <- bind_rows(
-  mutate(grid, growth = "< 2 log10 growth", log10bmax = 7),
-  mutate(grid, growth = ">= 2 log10 growth", log10bmax = 9.5)
+  mutate(grid, growth = "< 2 log10 growth", log10_cfumax = 7),
+  mutate(grid, growth = ">= 2 log10 growth", log10_cfumax = 9.5)
 ) |>
   mutate(id = row_number())
 
 ev_grid <- make_events(grid$id, mero = FALSE, dt = 1) |>
   left_join(select(grid, id, SOFA, SCORE_CCI, AGE), by = "id") |>
   mutate(CRCL = 70, WT = 75, MIC_COLISTIN = 0.75, MIC_MEROPENEM = 80)
-sim_grid <- rxSolve(mod, ev_grid, params = select(grid, id, log10bmax), returnType = "data.frame") |>
+sim_grid <- rxSolve(mod, ev_grid, params = select(grid, id, log10_cfumax), returnType = "data.frame") |>
   filter(time == 24) |>
   select(id, dlog_cfu, prob_clinical_success, prob_death_d14) |>
   left_join(grid, by = "id") |>
@@ -497,7 +497,7 @@ stopifnot(all(abs(fig_reads$model - fig_reads$digitised) < 0.03))
   weights are used. Each strain's count is floored at 0.001 CFU/mL before
   averaging, as in the code.
 - **Interaction exponent and maximal density are per isolate.** `int_1845`,
-  `int_2092` and `log10bmax` hold the cohort medians (2.06, 3.44 and
+  `int_2092` and `log10_cfumax` hold the cohort medians (2.06, 3.44 and
   8.76 log10 CFU/mL). The paper used each isolate's own values; supply them per
   subject through `rxSolve(params = )`. The population mean and variance of
   `INT` were estimated but are not reported. `INT` has no effect without

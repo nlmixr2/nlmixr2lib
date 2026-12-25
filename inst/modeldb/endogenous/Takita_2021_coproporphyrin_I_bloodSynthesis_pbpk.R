@@ -111,7 +111,7 @@ Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk <- function() {
     hepatocellularity <- fixed(120); label("Hepatocellularity; per g liver (10^6 cells/g)") # Methods: 120 x 10^6 cells/g of liver; control stream NHEPS = VLT*1000*120
     ps_dif_invitro <- fixed(0.76); label("In-vitro passive hepatic clearance CLpassive,u (uL/min/10^6 cells)") # Table S2 / Table S4 = 0.76; control stream CLPASS = 0.76
     fu_liver_cell <- fixed(0.19); label("Fraction unbound in liver tissue fuLT (fraction)") # Table S2 fu,cell = 0.19; Table S4; control stream FULT = 0.19
-    fup <- fixed(0.069); label("Fraction unbound in plasma fu,p (fraction)") # Results: fu,p = 0.069; Table S4; control stream FUP = 0.069
+    fu <- fixed(0.069); label("Fraction unbound in plasma fu,p (fraction)") # Results: fu,p = 0.069; Table S4; control stream FUP = 0.069
     bpr <- fixed(0.63); label("CPI blood-to-plasma ratio (unitless)") # control stream BP = 0.63; Table S4 B:P = 0.628
     fl_syn <- fixed(0); label("Fraction of ksyn released into liver tissue FLsyn (fraction)") # Table 2 column 'kSYN in blood (FLsyn = 0)'; Eqs. 12-13
 
@@ -155,7 +155,7 @@ Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk <- function() {
     v_is_liver <- v_liver * fvasc_liver
     v_int_liver <- v_liver * (1 - fvasc_liver)
     ps_dif <- ps_dif_invitro * hepatocellularity * v_int_liver * 1000 * 60 / 1e6
-    fub <- fup / bpr
+    fub <- fu / bpr
 
     # Competitive rifampicin inhibition of active uptake (Eqs. 6-7)
     ps_act_eff <- ps_act_inf / (1 + CP_RIF_UM / ki)

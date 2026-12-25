@@ -132,7 +132,7 @@ Kim_2022_SCR430_rat_control_pbpk <- function() {
     # Blood binding (Table 1, control group). Section 2.9: 'The fu,b was
     # calculated from the fu,p and the Rb'.
     # ------------------------------------------------------------------
-    fup <- fixed(0.0078)
+    fu <- fixed(0.0078)
     label("Fraction unbound in plasma fu,p (unitless)") # Table 1 control fu,p 0.0078 +/- 0.001
     bpr <- fixed(3.95)
     label("Blood-to-plasma concentration ratio Rb (unitless)") # Table 1 control Rb 3.95 +/- 0.64; Section 3.1
@@ -190,7 +190,7 @@ Kim_2022_SCR430_rat_control_pbpk <- function() {
     # (2.5 + 0.3 = 2.8 L/h/kg reproduces the unscaled Method 2 PSinf of
     # 46.2 mL/min/kg in Table 2). Uptake (influx) is active + passive,
     # efflux is passive only (Eqs. A1-A3).
-    fub <- fup / bpr
+    fub <- fu / bpr
     ps_upt <- sf_ps * (ps_inf_act + ps_dif)
     ps_eff <- sf_ps * ps_dif
     v_is_seg <- v_liver_extracellular / 5

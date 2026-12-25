@@ -126,7 +126,7 @@ Alexandre_2025_delafloxacin <- function() {
     linoc_ec11 <- log(1.06e5) ; label("Initial susceptible bacterial population, EC11 (CFU/mL)")       # Table S2: Initial S population = 1.06e5 CFU/mL (1.4% RSE)
     cfu0r     <- fixed(1)    ; label("Initial pre-existing resistant bacterial population (CFU/mL)")  # Methods and Text S1: R_0 = 1 CFU/mL (low spontaneous mutation frequency <= 10^-8)
 
-    lkg_atcc <- log(1.03) ; label("Specific growth rate constant of susceptible population, ATCC 25922 (1/h)") # Table S2: Growth rate S population = 1.03 h-1 (5.5% RSE)
+    lkgrow_atcc <- log(1.03) ; label("Specific growth rate constant of susceptible population, ATCC 25922 (1/h)") # Table S2: Growth rate S population = 1.03 h-1 (5.5% RSE)
     lkg_ec02 <- log(1.03) ; label("Specific growth rate constant of susceptible population, EC02 (1/h)")       # Table S2: Growth rate S population = 1.03 h-1 (7.1% RSE)
     lkg_ec11 <- log(1.09) ; label("Specific growth rate constant of susceptible population, EC11 (1/h)")       # Table S2: Growth rate S population = 1.09 h-1 (8.7% RSE)
 
@@ -183,7 +183,7 @@ Alexandre_2025_delafloxacin <- function() {
     # ---- 1. Strain and medium-pH parameter selection (BACT x PH_MEDIUM) ----
     if (BACT == 25922) {
       inoc <- exp(linoc_atcc)
-      kg_s <- exp(lkg_atcc)
+      kg_s <- exp(lkgrow_atcc)
       bmax <- exp(lbmax_atcc)
       fr_r <- fr_atcc
       if (PH_MEDIUM < 6.15) {

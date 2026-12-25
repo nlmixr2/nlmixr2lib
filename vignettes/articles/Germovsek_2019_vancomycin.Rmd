@@ -61,7 +61,7 @@ The per-parameter origin is recorded as an in-file comment next to each
 | `lvc` (V, 70 kg) | log(39.3) L | Table 3 'V (L/70kg)' 39.3 (SE 3.7); Abstract |
 | `e_wt_cl` | 0.75 (fixed) | Methods 'allometric weight scaling (with a fixed exponent)'; Rhodin 2009 Abstract 'allometric coefficient of 3/4' |
 | `e_wt_vc` | 1 (fixed) | Methods 'fixed exponent'; Table 3 units 'L/70kg' |
-| `pma50_cl` | 47.7 weeks (fixed) | Methods ref 31 (Rhodin 2009); Rhodin 2009 Abstract 'Half of the adult value is reached at 47.7 post-menstrual weeks' |
+| `tmat50_cl` | 47.7 weeks (fixed) | Methods ref 31 (Rhodin 2009); Rhodin 2009 Abstract 'Half of the adult value is reached at 47.7 post-menstrual weeks' |
 | `h_pma_cl` | 3.4 (fixed) | Rhodin 2009 Abstract 'Hill coefficient of 3.40' |
 | `etalcl`, `etalvc` variances | 0.10, 0.10 | Table 3 'BSV in CL', 'BSV in V' (Discussion: 'approximately 30%') |
 | `etalcl`-`etalvc` covariance | 0.04 | Table 3 'Covariance between BSV in CL and BSV in V' |

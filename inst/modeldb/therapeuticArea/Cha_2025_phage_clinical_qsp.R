@@ -126,7 +126,7 @@ Cha_2025_phage_clinical_qsp <- function() {
 
   ini({
     # ---- Host growth: reference strain 24_11 (Table S2; all fixed) -------
-    kgrowth <- fixed(1.12)
+    kgrow <- fixed(1.12)
     label("Bacterial growth rate constant kgrowth (1/h)") # pbi_cocktail g_pop = 1.12
     kdeath <- fixed(0.00992)
     label("Bacterial death rate constant kdeath (1/h)") # pbi_cocktail d_pop = 0.00992
@@ -258,13 +258,13 @@ Cha_2025_phage_clinical_qsp <- function() {
     BP11(0) <- fr11 * Binit
 
     # ---- Bacterial dynamics (Eqs S28-S29; 2 phages, 4 genotypes) ---------
-    d/dt(BP00) <- kgrowth * BP00 - kPD * BP00 + kdp * BF00 - kdeath * BP00 - (kinfW_MPA * PA + kinfW_PPA * PB) * BP00
+    d/dt(BP00) <- kgrow * BP00 - kPD * BP00 + kdp * BF00 - kdeath * BP00 - (kinfW_MPA * PA + kinfW_PPA * PB) * BP00
     d/dt(BF00) <- kPD * BP00 - kdp * BF00 - kdeath * BF00
-    d/dt(BP01) <- kgrowth * BP01 - kPD * BP01 + kdp * BF01 - kdeath * BP01 - (kinfW_MPA * PA + kinfM_PPA * PB) * BP01
+    d/dt(BP01) <- kgrow * BP01 - kPD * BP01 + kdp * BF01 - kdeath * BP01 - (kinfW_MPA * PA + kinfM_PPA * PB) * BP01
     d/dt(BF01) <- kPD * BP01 - kdp * BF01 - kdeath * BF01
-    d/dt(BP10) <- kgrowth * BP10 - kPD * BP10 + kdp * BF10 - kdeath * BP10 - (kinfM_MPA * PA + kinfW_PPA * PB) * BP10
+    d/dt(BP10) <- kgrow * BP10 - kPD * BP10 + kdp * BF10 - kdeath * BP10 - (kinfM_MPA * PA + kinfW_PPA * PB) * BP10
     d/dt(BF10) <- kPD * BP10 - kdp * BF10 - kdeath * BF10
-    d/dt(BP11) <- kgrowth * BP11 - kPD * BP11 + kdp * BF11 - kdeath * BP11 - (kinfM_MPA * PA + kinfM_PPA * PB) * BP11
+    d/dt(BP11) <- kgrow * BP11 - kPD * BP11 + kdp * BF11 - kdeath * BP11 - (kinfM_MPA * PA + kinfM_PPA * PB) * BP11
     d/dt(BF11) <- kPD * BP11 - kdp * BF11 - kdeath * BF11
 
     # ---- Phage dynamics (Eq S30) -----------------------------------------

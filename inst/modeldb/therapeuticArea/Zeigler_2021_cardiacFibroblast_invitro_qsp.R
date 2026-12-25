@@ -841,7 +841,7 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     # parameters throughout (Methods, 'Network model formulation and
     # simulation'), so every value is fixed().
     # =====================================================================
-    nhill <- fixed(1.4) ; label("Hill coefficient n of every reaction (unitless)") # Methods: 'n ... is set to 1.4 in our model'; fib617_params.m n = 1.4 for all 162 reactions
+    hill <- fixed(1.4) ; label("Hill coefficient n of every reaction (unitless)") # Methods: 'n ... is set to 1.4 in our model'; fib617_params.m n = 1.4 for all 162 reactions
     ec50 <- fixed(0.6) ; label("Half-maximal input activity EC50 of every reaction; normalized (unitless)") # fib617_params.m EC50 = 0.6 for all 162 reactions
 
     # Time constants (h). Methods: 'time constant, tau, that is scaled based
@@ -1045,7 +1045,7 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     # Normalized Hill function (Methods): f(x) = w * beta * x^n / (K^n + x^n),
     # with beta and K chosen so that f(0) = 0, f(EC50) = 0.5 and f(1) = 1
     # (fib617_modelODE_drug_static.m calculateFact). hillKn is K^n.
-    hillB <- (ec50^nhill - 1) / (2 * ec50^nhill - 1)
+    hillB <- (ec50^hill - 1) / (2 * ec50^hill - 1)
     hillKn <- hillB - 1
 
     # Reaction terms. r<k>_<input> is the term of reaction k (column k of
@@ -1058,587 +1058,587 @@ Zeigler_2021_cardiacFibroblast_invitro_qsp <- function() {
     # the weighted AND reactions is w * product of unweighted terms.
     # AngII
     xr12_inputAngII <- min(max(inputAngII, 0), 1)
-    r12_inputAngII <- hillB * xr12_inputAngII^nhill / (hillKn + xr12_inputAngII^nhill)
+    r12_inputAngII <- hillB * xr12_inputAngII^hill / (hillKn + xr12_inputAngII^hill)
     xr27_AngIImRNA <- min(max(AngIImRNA, 0), 1)
-    r27_AngIImRNA <- hillB * xr27_AngIImRNA^nhill / (hillKn + xr27_AngIImRNA^nhill)
+    r27_AngIImRNA <- hillB * xr27_AngIImRNA^hill / (hillKn + xr27_AngIImRNA^hill)
     tgt_AngII <- 1 - (1 - r12_inputAngII) * (1 - r27_AngIImRNA)
     # AngIImRNA
     xr26_AGT <- min(max(AGT, 0), 1)
-    r26_AGT <- hillB * xr26_AGT^nhill / (hillKn + xr26_AGT^nhill)
+    r26_AGT <- hillB * xr26_AGT^hill / (hillKn + xr26_AGT^hill)
     xr26_ACE <- min(max(ACE, 0), 1)
-    r26_ACE <- hillB * xr26_ACE^nhill / (hillKn + xr26_ACE^nhill)
+    r26_ACE <- hillB * xr26_ACE^hill / (hillKn + xr26_ACE^hill)
     tgt_AngIImRNA <- r26_AGT * r26_ACE
     # AT1R
     xr34_AngII <- min(max(AngII - dcomp_at1r, 0), 1)
-    r34_AngII <- (hillB * xr34_AngII^nhill / (hillKn + xr34_AngII^nhill)) * (1 - dncant_at1r)
+    r34_AngII <- (hillB * xr34_AngII^hill / (hillKn + xr34_AngII^hill)) * (1 - dncant_at1r)
     tgt_AT1R <- r34_AngII
     # AGT
     xr46_AT1R <- min(max(AT1R, 0), 1)
-    r46_AT1R <- 1 - hillB * xr46_AT1R^nhill / (hillKn + xr46_AT1R^nhill)
+    r46_AT1R <- 1 - hillB * xr46_AT1R^hill / (hillKn + xr46_AT1R^hill)
     xr46_p38 <- min(max(p38, 0), 1)
-    r46_p38 <- hillB * xr46_p38^nhill / (hillKn + xr46_p38^nhill)
+    r46_p38 <- hillB * xr46_p38^hill / (hillKn + xr46_p38^hill)
     xr46_JNK <- min(max(JNK, 0), 1)
-    r46_JNK <- 1 - hillB * xr46_JNK^nhill / (hillKn + xr46_JNK^nhill)
+    r46_JNK <- 1 - hillB * xr46_JNK^hill / (hillKn + xr46_JNK^hill)
     tgt_AGT <- r46_AT1R * r46_p38 * r46_JNK
     # ACE
     xr69_TGFB1R <- min(max(TGFB1R - dcomp_ace, 0), 1)
-    r69_TGFB1R <- hillB * xr69_TGFB1R^nhill / (hillKn + xr69_TGFB1R^nhill)
+    r69_TGFB1R <- hillB * xr69_TGFB1R^hill / (hillKn + xr69_TGFB1R^hill)
     tgt_ACE <- r69_TGFB1R
     # NOX
     xr35_AT1R <- min(max(AT1R, 0), 1)
-    r35_AT1R <- hillB * xr35_AT1R^nhill / (hillKn + xr35_AT1R^nhill)
+    r35_AT1R <- hillB * xr35_AT1R^hill / (hillKn + xr35_AT1R^hill)
     xr132_TGFB1R <- min(max(TGFB1R, 0), 1)
-    r132_TGFB1R <- hillB * xr132_TGFB1R^nhill / (hillKn + xr132_TGFB1R^nhill)
+    r132_TGFB1R <- hillB * xr132_TGFB1R^hill / (hillKn + xr132_TGFB1R^hill)
     tgt_NOX <- 1 - (1 - r35_AT1R) * (1 - r132_TGFB1R)
     # ROS
     xr36_NOX <- min(max(NOX, 0), 1)
-    r36_NOX <- hillB * xr36_NOX^nhill / (hillKn + xr36_NOX^nhill)
+    r36_NOX <- hillB * xr36_NOX^hill / (hillKn + xr36_NOX^hill)
     xr56_ETAR <- min(max(ETAR, 0), 1)
-    r56_ETAR <- hillB * xr56_ETAR^nhill / (hillKn + xr56_ETAR^nhill)
+    r56_ETAR <- hillB * xr56_ETAR^hill / (hillKn + xr56_ETAR^hill)
     tgt_ROS <- 1 - (1 - r36_NOX) * (1 - r56_ETAR)
     # ET1
     xr20_inputET1 <- min(max(inputET1, 0), 1)
-    r20_inputET1 <- hillB * xr20_inputET1^nhill / (hillKn + xr20_inputET1^nhill)
+    r20_inputET1 <- hillB * xr20_inputET1^hill / (hillKn + xr20_inputET1^hill)
     xr33_ET1mRNA <- min(max(ET1mRNA, 0), 1)
-    r33_ET1mRNA <- hillB * xr33_ET1mRNA^nhill / (hillKn + xr33_ET1mRNA^nhill)
+    r33_ET1mRNA <- hillB * xr33_ET1mRNA^hill / (hillKn + xr33_ET1mRNA^hill)
     tgt_ET1 <- 1 - (1 - r20_inputET1) * (1 - r33_ET1mRNA)
     # ET1mRNA
     xr32_AP1 <- min(max(AP1, 0), 1)
-    r32_AP1 <- hillB * xr32_AP1^nhill / (hillKn + xr32_AP1^nhill)
+    r32_AP1 <- hillB * xr32_AP1^hill / (hillKn + xr32_AP1^hill)
     tgt_ET1mRNA <- r32_AP1
     # ETAR
     xr81_ET1 <- min(max(ET1 - dcomp_etar, 0), 1)
-    r81_ET1 <- hillB * xr81_ET1^nhill / (hillKn + xr81_ET1^nhill)
+    r81_ET1 <- hillB * xr81_ET1^hill / (hillKn + xr81_ET1^hill)
     tgt_ETAR <- r81_ET1
     # DAG
     xr152_ETAR <- min(max(ETAR, 0), 1)
-    r152_ETAR <- hillB * xr152_ETAR^nhill / (hillKn + xr152_ETAR^nhill)
+    r152_ETAR <- hillB * xr152_ETAR^hill / (hillKn + xr152_ETAR^hill)
     xr153_AT1R <- min(max(AT1R, 0), 1)
-    r153_AT1R <- hillB * xr153_AT1R^nhill / (hillKn + xr153_AT1R^nhill)
+    r153_AT1R <- hillB * xr153_AT1R^hill / (hillKn + xr153_AT1R^hill)
     tgt_DAG <- 1 - (1 - r152_ETAR) * (1 - r153_AT1R)
     # PKC
     xr157_DAG <- min(max(DAG, 0), 1)
-    r157_DAG <- hillB * xr157_DAG^nhill / (hillKn + xr157_DAG^nhill)
+    r157_DAG <- hillB * xr157_DAG^hill / (hillKn + xr157_DAG^hill)
     tgt_PKC <- r157_DAG
     # TRPC
     xr154_DAG <- min(max(DAG, 0), 1)
-    r154_DAG <- hillB * xr154_DAG^nhill / (hillKn + xr154_DAG^nhill)
+    r154_DAG <- hillB * xr154_DAG^hill / (hillKn + xr154_DAG^hill)
     tgt_TRPC <- r154_DAG
     # NE
     xr18_inputNE <- min(max(inputNE, 0), 1)
-    r18_inputNE <- hillB * xr18_inputNE^nhill / (hillKn + xr18_inputNE^nhill)
+    r18_inputNE <- hillB * xr18_inputNE^hill / (hillKn + xr18_inputNE^hill)
     tgt_NE <- r18_inputNE
     # BAR
     xr80_NE <- min(max(NE - dcomp_bar, 0), 1)
-    r80_NE <- (hillB * xr80_NE^nhill / (hillKn + xr80_NE^nhill)) * (1 - dncant_bar)
+    r80_NE <- (hillB * xr80_NE^hill / (hillKn + xr80_NE^hill)) * (1 - dncant_bar)
     tgt_BAR <- r80_NE
     # Forskolin
     xr22_inputForskolin <- min(max(inputForskolin, 0), 1)
-    r22_inputForskolin <- hillB * xr22_inputForskolin^nhill / (hillKn + xr22_inputForskolin^nhill)
+    r22_inputForskolin <- hillB * xr22_inputForskolin^hill / (hillKn + xr22_inputForskolin^hill)
     tgt_Forskolin <- r22_inputForskolin
     # AC
     xr93_BAR <- min(max(BAR, 0), 1)
-    r93_BAR <- hillB * xr93_BAR^nhill / (hillKn + xr93_BAR^nhill)
+    r93_BAR <- hillB * xr93_BAR^hill / (hillKn + xr93_BAR^hill)
     xr94_AT1R <- min(max(AT1R, 0), 1)
-    r94_AT1R <- hillB * xr94_AT1R^nhill / (hillKn + xr94_AT1R^nhill)
+    r94_AT1R <- hillB * xr94_AT1R^hill / (hillKn + xr94_AT1R^hill)
     xr94_BAR <- min(max(BAR, 0), 1)
-    r94_BAR <- hillB * xr94_BAR^nhill / (hillKn + xr94_BAR^nhill)
+    r94_BAR <- hillB * xr94_BAR^hill / (hillKn + xr94_BAR^hill)
     xr137_Forskolin <- min(max(Forskolin, 0), 1)
-    r137_Forskolin <- hillB * xr137_Forskolin^nhill / (hillKn + xr137_Forskolin^nhill)
+    r137_Forskolin <- hillB * xr137_Forskolin^hill / (hillKn + xr137_Forskolin^hill)
     tgt_AC <- 1 - (1 - r93_BAR) * (1 - (r94_AT1R * r94_BAR)) * (1 - r137_Forskolin)
     # cAMP
     xr95_AC <- min(max(AC, 0), 1)
-    r95_AC <- hillB * xr95_AC^nhill / (hillKn + xr95_AC^nhill)
+    r95_AC <- hillB * xr95_AC^hill / (hillKn + xr95_AC^hill)
     tgt_cAMP <- r95_AC
     # PKA
     xr63_cAMP <- min(max(cAMP, 0), 1)
-    r63_cAMP <- hillB * xr63_cAMP^nhill / (hillKn + xr63_cAMP^nhill)
+    r63_cAMP <- hillB * xr63_cAMP^hill / (hillKn + xr63_cAMP^hill)
     tgt_PKA <- r63_cAMP
     # CREB
     xr78_PKA <- min(max(PKA, 0), 1)
-    r78_PKA <- hillB * xr78_PKA^nhill / (hillKn + xr78_PKA^nhill)
+    r78_PKA <- hillB * xr78_PKA^hill / (hillKn + xr78_PKA^hill)
     tgt_CREB <- r78_PKA
     # CBP
     xr65_smad3 <- min(max(smad3, 0), 1)
-    r65_smad3 <- 1 - hillB * xr65_smad3^nhill / (hillKn + xr65_smad3^nhill)
+    r65_smad3 <- 1 - hillB * xr65_smad3^hill / (hillKn + xr65_smad3^hill)
     xr66_CREB <- min(max(CREB, 0), 1)
-    r66_CREB <- 1 - hillB * xr66_CREB^nhill / (hillKn + xr66_CREB^nhill)
+    r66_CREB <- 1 - hillB * xr66_CREB^hill / (hillKn + xr66_CREB^hill)
     tgt_CBP <- 1 - (1 - r65_smad3) * (1 - r66_CREB)
     # TGFB
     xr13_inputTGFB <- min(max(inputTGFB, 0), 1)
-    r13_inputTGFB <- hillB * xr13_inputTGFB^nhill / (hillKn + xr13_inputTGFB^nhill)
+    r13_inputTGFB <- hillB * xr13_inputTGFB^hill / (hillKn + xr13_inputTGFB^hill)
     xr23_TGFBmRNA <- min(max(TGFBmRNA, 0), 1)
-    r23_TGFBmRNA <- hillB * xr23_TGFBmRNA^nhill / (hillKn + xr23_TGFBmRNA^nhill)
+    r23_TGFBmRNA <- hillB * xr23_TGFBmRNA^hill / (hillKn + xr23_TGFBmRNA^hill)
     xr23_MMP9 <- min(max(MMP9, 0), 1)
-    r23_MMP9 <- hillB * xr23_MMP9^nhill / (hillKn + xr23_MMP9^nhill)
+    r23_MMP9 <- hillB * xr23_MMP9^hill / (hillKn + xr23_MMP9^hill)
     xr24_TGFBmRNA <- min(max(TGFBmRNA, 0), 1)
-    r24_TGFBmRNA <- hillB * xr24_TGFBmRNA^nhill / (hillKn + xr24_TGFBmRNA^nhill)
+    r24_TGFBmRNA <- hillB * xr24_TGFBmRNA^hill / (hillKn + xr24_TGFBmRNA^hill)
     xr24_MMP2 <- min(max(MMP2, 0), 1)
-    r24_MMP2 <- hillB * xr24_MMP2^nhill / (hillKn + xr24_MMP2^nhill)
+    r24_MMP2 <- hillB * xr24_MMP2^hill / (hillKn + xr24_MMP2^hill)
     xr25_TGFBmRNA <- min(max(TGFBmRNA, 0), 1)
-    r25_TGFBmRNA <- w_tgfbmrna_tgfb * (hillB * xr25_TGFBmRNA^nhill / (hillKn + xr25_TGFBmRNA^nhill))
+    r25_TGFBmRNA <- w_tgfbmrna_tgfb * (hillB * xr25_TGFBmRNA^hill / (hillKn + xr25_TGFBmRNA^hill))
     tgt_TGFB <- 1 - (1 - r13_inputTGFB) * (1 - (w_tgfbmrna_mmp9_tgfb * r23_TGFBmRNA * r23_MMP9)) * (1 - (w_tgfbmrna_mmp2_tgfb * r24_TGFBmRNA * r24_MMP2)) * (1 - r25_TGFBmRNA)
     # TGFB1R
     xr76_TGFB <- min(max(TGFB, 0), 1)
-    r76_TGFB <- (hillB * xr76_TGFB^nhill / (hillKn + xr76_TGFB^nhill)) * (1 - dncant_tgfb1r)
+    r76_TGFB <- (hillB * xr76_TGFB^hill / (hillKn + xr76_TGFB^hill)) * (1 - dncant_tgfb1r)
     xr76_BAMBI <- min(max(BAMBI, 0), 1)
-    r76_BAMBI <- (1 - hillB * xr76_BAMBI^nhill / (hillKn + xr76_BAMBI^nhill)) * (1 - dncant_tgfb1r)
+    r76_BAMBI <- (1 - hillB * xr76_BAMBI^hill / (hillKn + xr76_BAMBI^hill)) * (1 - dncant_tgfb1r)
     tgt_TGFB1R <- r76_TGFB * r76_BAMBI
     # smad3
     xr47_TGFB1R <- min(max(TGFB1R, 0), 1)
-    r47_TGFB1R <- hillB * xr47_TGFB1R^nhill / (hillKn + xr47_TGFB1R^nhill)
+    r47_TGFB1R <- hillB * xr47_TGFB1R^hill / (hillKn + xr47_TGFB1R^hill)
     xr47_smad7 <- min(max(smad7, 0), 1)
-    r47_smad7 <- 1 - hillB * xr47_smad7^nhill / (hillKn + xr47_smad7^nhill)
+    r47_smad7 <- 1 - hillB * xr47_smad7^hill / (hillKn + xr47_smad7^hill)
     xr47_PKG <- min(max(PKG, 0), 1)
-    r47_PKG <- 1 - hillB * xr47_PKG^nhill / (hillKn + xr47_PKG^nhill)
+    r47_PKG <- 1 - hillB * xr47_PKG^hill / (hillKn + xr47_PKG^hill)
     tgt_smad3 <- r47_TGFB1R * r47_smad7 * r47_PKG
     # smad7
     xr138_STAT <- min(max(STAT, 0), 1)
-    r138_STAT <- hillB * xr138_STAT^nhill / (hillKn + xr138_STAT^nhill)
+    r138_STAT <- hillB * xr138_STAT^hill / (hillKn + xr138_STAT^hill)
     tgt_smad7 <- r138_STAT
     # TGFBmRNA
     xr97_AP1 <- min(max(AP1 - dcomp_tgfbmrna, 0), 1)
-    r97_AP1 <- hillB * xr97_AP1^nhill / (hillKn + xr97_AP1^nhill)
+    r97_AP1 <- hillB * xr97_AP1^hill / (hillKn + xr97_AP1^hill)
     tgt_TGFBmRNA <- r97_AP1
     # BAMBI
     xr136_TGFB <- min(max(TGFB, 0), 1)
-    r136_TGFB <- hillB * xr136_TGFB^nhill / (hillKn + xr136_TGFB^nhill)
+    r136_TGFB <- hillB * xr136_TGFB^hill / (hillKn + xr136_TGFB^hill)
     xr136_IL1RI <- min(max(IL1RI, 0), 1)
-    r136_IL1RI <- hillB * xr136_IL1RI^nhill / (hillKn + xr136_IL1RI^nhill)
+    r136_IL1RI <- hillB * xr136_IL1RI^hill / (hillKn + xr136_IL1RI^hill)
     tgt_BAMBI <- r136_TGFB * r136_IL1RI
     # PDGF
     xr19_inputPDGF <- min(max(inputPDGF, 0), 1)
-    r19_inputPDGF <- hillB * xr19_inputPDGF^nhill / (hillKn + xr19_inputPDGF^nhill)
+    r19_inputPDGF <- hillB * xr19_inputPDGF^hill / (hillKn + xr19_inputPDGF^hill)
     tgt_PDGF <- r19_inputPDGF
     # PDGFR
     xr92_PDGF <- min(max(PDGF - dcomp_pdgfr, 0), 1)
-    r92_PDGF <- (hillB * xr92_PDGF^nhill / (hillKn + xr92_PDGF^nhill)) * (1 - dncant_pdgfr)
+    r92_PDGF <- (hillB * xr92_PDGF^hill / (hillKn + xr92_PDGF^hill)) * (1 - dncant_pdgfr)
     tgt_PDGFR <- r92_PDGF
     # NP
     xr21_inputNP <- min(max(inputNP, 0), 1)
-    r21_inputNP <- (hillB * xr21_inputNP^nhill / (hillKn + xr21_inputNP^nhill)) * (1 - dncag_np) + dncag_np
+    r21_inputNP <- (hillB * xr21_inputNP^hill / (hillKn + xr21_inputNP^hill)) * (1 - dncag_np) + dncag_np
     tgt_NP <- r21_inputNP
     # NPRA
     xr103_NP <- min(max(NP - dcomp_npra, 0), 1)
-    r103_NP <- hillB * xr103_NP^nhill / (hillKn + xr103_NP^nhill)
+    r103_NP <- hillB * xr103_NP^hill / (hillKn + xr103_NP^hill)
     tgt_NPRA <- r103_NP
     # cGMP
     xr104_NPRA <- min(max(NPRA, 0), 1)
-    r104_NPRA <- (hillB * xr104_NPRA^nhill / (hillKn + xr104_NPRA^nhill)) * (1 - dncag_cgmp) + dncag_cgmp
+    r104_NPRA <- (hillB * xr104_NPRA^hill / (hillKn + xr104_NPRA^hill)) * (1 - dncag_cgmp) + dncag_cgmp
     tgt_cGMP <- r104_NPRA
     # PKG
     xr105_cGMP <- min(max(cGMP, 0), 1)
-    r105_cGMP <- hillB * xr105_cGMP^nhill / (hillKn + xr105_cGMP^nhill)
+    r105_cGMP <- hillB * xr105_cGMP^hill / (hillKn + xr105_cGMP^hill)
     tgt_PKG <- r105_cGMP
     # mechanical
     xr14_inputMechanical <- min(max(inputMechanical, 0), 1)
-    r14_inputMechanical <- hillB * xr14_inputMechanical^nhill / (hillKn + xr14_inputMechanical^nhill)
+    r14_inputMechanical <- hillB * xr14_inputMechanical^hill / (hillKn + xr14_inputMechanical^hill)
     tgt_mechanical <- r14_inputMechanical
     # B1int
     xr62_PKC <- min(max(PKC, 0), 1)
-    r62_PKC <- (hillB * xr62_PKC^nhill / (hillKn + xr62_PKC^nhill)) * (1 - dncant_b1int)
+    r62_PKC <- (hillB * xr62_PKC^hill / (hillKn + xr62_PKC^hill)) * (1 - dncant_b1int)
     xr62_mechanical <- min(max(mechanical, 0), 1)
-    r62_mechanical <- (hillB * xr62_mechanical^nhill / (hillKn + xr62_mechanical^nhill)) * (1 - dncant_b1int)
+    r62_mechanical <- (hillB * xr62_mechanical^hill / (hillKn + xr62_mechanical^hill)) * (1 - dncant_b1int)
     xr67_mechanical <- min(max(mechanical, 0), 1)
-    r67_mechanical <- (hillB * xr67_mechanical^nhill / (hillKn + xr67_mechanical^nhill)) * (1 - dncant_b1int)
+    r67_mechanical <- (hillB * xr67_mechanical^hill / (hillKn + xr67_mechanical^hill)) * (1 - dncant_b1int)
     tgt_B1int <- 1 - (1 - (r62_PKC * r62_mechanical)) * (1 - r67_mechanical)
     # Rho
     xr43_B1int <- min(max(B1int, 0), 1)
-    r43_B1int <- hillB * xr43_B1int^nhill / (hillKn + xr43_B1int^nhill)
+    r43_B1int <- hillB * xr43_B1int^hill / (hillKn + xr43_B1int^hill)
     tgt_Rho <- r43_B1int
     # ROCK
     xr99_Rho <- min(max(Rho - dcomp_rock, 0), 1)
-    r99_Rho <- hillB * xr99_Rho^nhill / (hillKn + xr99_Rho^nhill)
+    r99_Rho <- hillB * xr99_Rho^hill / (hillKn + xr99_Rho^hill)
     tgt_ROCK <- r99_Rho
     # Ca
     xr155_TRPC <- min(max(TRPC, 0), 1)
-    r155_TRPC <- hillB * xr155_TRPC^nhill / (hillKn + xr155_TRPC^nhill)
+    r155_TRPC <- hillB * xr155_TRPC^hill / (hillKn + xr155_TRPC^hill)
     tgt_Ca <- r155_TRPC
     # calcineurin
     xr156_Ca <- min(max(Ca, 0), 1)
-    r156_Ca <- hillB * xr156_Ca^nhill / (hillKn + xr156_Ca^nhill)
+    r156_Ca <- hillB * xr156_Ca^hill / (hillKn + xr156_Ca^hill)
     tgt_calcineurin <- r156_Ca
     # NFAT
     xr147_calcineurin <- min(max(calcineurin, 0), 1)
-    r147_calcineurin <- hillB * xr147_calcineurin^nhill / (hillKn + xr147_calcineurin^nhill)
+    r147_calcineurin <- hillB * xr147_calcineurin^hill / (hillKn + xr147_calcineurin^hill)
     tgt_NFAT <- r147_calcineurin
     # IL6
     xr15_inputIL6 <- min(max(inputIL6 - dcomp_il6, 0), 1)
-    r15_inputIL6 <- hillB * xr15_inputIL6^nhill / (hillKn + xr15_inputIL6^nhill)
+    r15_inputIL6 <- hillB * xr15_inputIL6^hill / (hillKn + xr15_inputIL6^hill)
     xr31_IL6mRNA <- min(max(IL6mRNA - dcomp_il6, 0), 1)
-    r31_IL6mRNA <- hillB * xr31_IL6mRNA^nhill / (hillKn + xr31_IL6mRNA^nhill)
+    r31_IL6mRNA <- hillB * xr31_IL6mRNA^hill / (hillKn + xr31_IL6mRNA^hill)
     tgt_IL6 <- 1 - (1 - r15_inputIL6) * (1 - r31_IL6mRNA)
     # IL6mRNA
     xr28_CREB <- min(max(CREB, 0), 1)
-    r28_CREB <- hillB * xr28_CREB^nhill / (hillKn + xr28_CREB^nhill)
+    r28_CREB <- hillB * xr28_CREB^hill / (hillKn + xr28_CREB^hill)
     xr28_CBP <- min(max(CBP, 0), 1)
-    r28_CBP <- hillB * xr28_CBP^nhill / (hillKn + xr28_CBP^nhill)
+    r28_CBP <- hillB * xr28_CBP^hill / (hillKn + xr28_CBP^hill)
     xr29_NFKB <- min(max(NFKB, 0), 1)
-    r29_NFKB <- hillB * xr29_NFKB^nhill / (hillKn + xr29_NFKB^nhill)
+    r29_NFKB <- hillB * xr29_NFKB^hill / (hillKn + xr29_NFKB^hill)
     xr30_AP1 <- min(max(AP1, 0), 1)
-    r30_AP1 <- hillB * xr30_AP1^nhill / (hillKn + xr30_AP1^nhill)
+    r30_AP1 <- hillB * xr30_AP1^hill / (hillKn + xr30_AP1^hill)
     tgt_IL6mRNA <- 1 - (1 - (r28_CREB * r28_CBP)) * (1 - r29_NFKB) * (1 - r30_AP1)
     # gp130
     xr37_IL6 <- min(max(IL6 - dcomp_gp130, 0), 1)
-    r37_IL6 <- hillB * xr37_IL6^nhill / (hillKn + xr37_IL6^nhill)
+    r37_IL6 <- hillB * xr37_IL6^hill / (hillKn + xr37_IL6^hill)
     tgt_gp130 <- r37_IL6
     # STAT
     xr44_gp130 <- min(max(gp130, 0), 1)
-    r44_gp130 <- hillB * xr44_gp130^nhill / (hillKn + xr44_gp130^nhill)
+    r44_gp130 <- hillB * xr44_gp130^hill / (hillKn + xr44_gp130^hill)
     tgt_STAT <- r44_gp130
     # IL1
     xr16_inputIL1 <- min(max(inputIL1 - dcomp_il1, 0), 1)
-    r16_inputIL1 <- (hillB * xr16_inputIL1^nhill / (hillKn + xr16_inputIL1^nhill)) * (1 - dncant_il1)
+    r16_inputIL1 <- (hillB * xr16_inputIL1^hill / (hillKn + xr16_inputIL1^hill)) * (1 - dncant_il1)
     tgt_IL1 <- r16_inputIL1
     # IL1RI
     xr83_IL1 <- min(max(IL1 - dcomp_il1ri, 0), 1)
-    r83_IL1 <- hillB * xr83_IL1^nhill / (hillKn + xr83_IL1^nhill)
+    r83_IL1 <- hillB * xr83_IL1^hill / (hillKn + xr83_IL1^hill)
     tgt_IL1RI <- r83_IL1
     # TNFa
     xr17_inputTNFa <- min(max(inputTNFa - dcomp_tnfa, 0), 1)
-    r17_inputTNFa <- (hillB * xr17_inputTNFa^nhill / (hillKn + xr17_inputTNFa^nhill)) * (1 - dncant_tnfa)
+    r17_inputTNFa <- (hillB * xr17_inputTNFa^hill / (hillKn + xr17_inputTNFa^hill)) * (1 - dncant_tnfa)
     tgt_TNFa <- r17_inputTNFa
     # TNFaR
     xr102_TNFa <- min(max(TNFa, 0), 1)
-    r102_TNFa <- hillB * xr102_TNFa^nhill / (hillKn + xr102_TNFa^nhill)
+    r102_TNFa <- hillB * xr102_TNFa^hill / (hillKn + xr102_TNFa^hill)
     tgt_TNFaR <- r102_TNFa
     # NFKB
     xr41_IL1RI <- min(max(IL1RI, 0), 1)
-    r41_IL1RI <- (hillB * xr41_IL1RI^nhill / (hillKn + xr41_IL1RI^nhill)) * (1 - dncant_nfkb)
+    r41_IL1RI <- (hillB * xr41_IL1RI^hill / (hillKn + xr41_IL1RI^hill)) * (1 - dncant_nfkb)
     xr53_ERK <- min(max(ERK, 0), 1)
-    r53_ERK <- (hillB * xr53_ERK^nhill / (hillKn + xr53_ERK^nhill)) * (1 - dncant_nfkb)
+    r53_ERK <- (hillB * xr53_ERK^hill / (hillKn + xr53_ERK^hill)) * (1 - dncant_nfkb)
     xr54_p38 <- min(max(p38, 0), 1)
-    r54_p38 <- (hillB * xr54_p38^nhill / (hillKn + xr54_p38^nhill)) * (1 - dncant_nfkb)
+    r54_p38 <- (hillB * xr54_p38^hill / (hillKn + xr54_p38^hill)) * (1 - dncant_nfkb)
     xr133_Akt <- min(max(Akt, 0), 1)
-    r133_Akt <- (hillB * xr133_Akt^nhill / (hillKn + xr133_Akt^nhill)) * (1 - dncant_nfkb)
+    r133_Akt <- (hillB * xr133_Akt^hill / (hillKn + xr133_Akt^hill)) * (1 - dncant_nfkb)
     tgt_NFKB <- 1 - (1 - r41_IL1RI) * (1 - r53_ERK) * (1 - r54_p38) * (1 - r133_Akt)
     # PI3K
     xr45_TNFaR <- min(max(TNFaR, 0), 1)
-    r45_TNFaR <- hillB * xr45_TNFaR^nhill / (hillKn + xr45_TNFaR^nhill)
+    r45_TNFaR <- hillB * xr45_TNFaR^hill / (hillKn + xr45_TNFaR^hill)
     xr129_TGFB1R <- min(max(TGFB1R, 0), 1)
-    r129_TGFB1R <- hillB * xr129_TGFB1R^nhill / (hillKn + xr129_TGFB1R^nhill)
+    r129_TGFB1R <- hillB * xr129_TGFB1R^hill / (hillKn + xr129_TGFB1R^hill)
     xr130_PDGFR <- min(max(PDGFR, 0), 1)
-    r130_PDGFR <- hillB * xr130_PDGFR^nhill / (hillKn + xr130_PDGFR^nhill)
+    r130_PDGFR <- hillB * xr130_PDGFR^hill / (hillKn + xr130_PDGFR^hill)
     xr131_FAK <- min(max(FAK, 0), 1)
-    r131_FAK <- hillB * xr131_FAK^nhill / (hillKn + xr131_FAK^nhill)
+    r131_FAK <- hillB * xr131_FAK^hill / (hillKn + xr131_FAK^hill)
     tgt_PI3K <- 1 - (1 - r45_TNFaR) * (1 - r129_TGFB1R) * (1 - r130_PDGFR) * (1 - r131_FAK)
     # Akt
     xr128_PI3K <- min(max(PI3K, 0), 1)
-    r128_PI3K <- hillB * xr128_PI3K^nhill / (hillKn + xr128_PI3K^nhill)
+    r128_PI3K <- hillB * xr128_PI3K^hill / (hillKn + xr128_PI3K^hill)
     tgt_Akt <- r128_PI3K
     # p38
     xr39_ROS <- min(max(ROS, 0), 1)
-    r39_ROS <- hillB * xr39_ROS^nhill / (hillKn + xr39_ROS^nhill)
+    r39_ROS <- hillB * xr39_ROS^hill / (hillKn + xr39_ROS^hill)
     xr110_MKK3 <- min(max(MKK3, 0), 1)
-    r110_MKK3 <- hillB * xr110_MKK3^nhill / (hillKn + xr110_MKK3^nhill)
+    r110_MKK3 <- hillB * xr110_MKK3^hill / (hillKn + xr110_MKK3^hill)
     xr127_Ras <- min(max(Ras, 0), 1)
-    r127_Ras <- hillB * xr127_Ras^nhill / (hillKn + xr127_Ras^nhill)
+    r127_Ras <- hillB * xr127_Ras^hill / (hillKn + xr127_Ras^hill)
     xr140_Rho <- min(max(Rho, 0), 1)
-    r140_Rho <- hillB * xr140_Rho^nhill / (hillKn + xr140_Rho^nhill)
+    r140_Rho <- hillB * xr140_Rho^hill / (hillKn + xr140_Rho^hill)
     xr140_Rac1 <- min(max(Rac1, 0), 1)
-    r140_Rac1 <- 1 - hillB * xr140_Rac1^nhill / (hillKn + xr140_Rac1^nhill)
+    r140_Rac1 <- 1 - hillB * xr140_Rac1^hill / (hillKn + xr140_Rac1^hill)
     tgt_p38 <- 1 - (1 - r39_ROS) * (1 - r110_MKK3) * (1 - r127_Ras) * (1 - (r140_Rho * r140_Rac1))
     # TRAF
     xr111_TGFB1R <- min(max(TGFB1R, 0), 1)
-    r111_TGFB1R <- hillB * xr111_TGFB1R^nhill / (hillKn + xr111_TGFB1R^nhill)
+    r111_TGFB1R <- hillB * xr111_TGFB1R^hill / (hillKn + xr111_TGFB1R^hill)
     xr119_TNFaR <- min(max(TNFaR, 0), 1)
-    r119_TNFaR <- hillB * xr119_TNFaR^nhill / (hillKn + xr119_TNFaR^nhill)
+    r119_TNFaR <- hillB * xr119_TNFaR^hill / (hillKn + xr119_TNFaR^hill)
     tgt_TRAF <- 1 - (1 - r111_TGFB1R) * (1 - r119_TNFaR)
     # ASK1
     xr120_TRAF <- min(max(TRAF, 0), 1)
-    r120_TRAF <- hillB * xr120_TRAF^nhill / (hillKn + xr120_TRAF^nhill)
+    r120_TRAF <- hillB * xr120_TRAF^hill / (hillKn + xr120_TRAF^hill)
     xr123_IL1RI <- min(max(IL1RI, 0), 1)
-    r123_IL1RI <- hillB * xr123_IL1RI^nhill / (hillKn + xr123_IL1RI^nhill)
+    r123_IL1RI <- hillB * xr123_IL1RI^hill / (hillKn + xr123_IL1RI^hill)
     tgt_ASK1 <- 1 - (1 - r120_TRAF) * (1 - r123_IL1RI)
     # MKK3
     xr121_ASK1 <- min(max(ASK1, 0), 1)
-    r121_ASK1 <- hillB * xr121_ASK1^nhill / (hillKn + xr121_ASK1^nhill)
+    r121_ASK1 <- hillB * xr121_ASK1^hill / (hillKn + xr121_ASK1^hill)
     tgt_MKK3 <- r121_ASK1
     # PP1
     xr109_p38 <- min(max(p38, 0), 1)
-    r109_p38 <- hillB * xr109_p38^nhill / (hillKn + xr109_p38^nhill)
+    r109_p38 <- hillB * xr109_p38^hill / (hillKn + xr109_p38^hill)
     tgt_PP1 <- r109_p38
     # JNK
     xr40_ROS <- min(max(ROS, 0), 1)
-    r40_ROS <- hillB * xr40_ROS^nhill / (hillKn + xr40_ROS^nhill)
+    r40_ROS <- hillB * xr40_ROS^hill / (hillKn + xr40_ROS^hill)
     xr114_NFKB <- min(max(NFKB, 0), 1)
-    r114_NFKB <- 1 - hillB * xr114_NFKB^nhill / (hillKn + xr114_NFKB^nhill)
+    r114_NFKB <- 1 - hillB * xr114_NFKB^hill / (hillKn + xr114_NFKB^hill)
     xr114_MKK4 <- min(max(MKK4, 0), 1)
-    r114_MKK4 <- hillB * xr114_MKK4^nhill / (hillKn + xr114_MKK4^nhill)
+    r114_MKK4 <- hillB * xr114_MKK4^hill / (hillKn + xr114_MKK4^hill)
     xr141_Rho <- min(max(Rho, 0), 1)
-    r141_Rho <- 1 - hillB * xr141_Rho^nhill / (hillKn + xr141_Rho^nhill)
+    r141_Rho <- 1 - hillB * xr141_Rho^hill / (hillKn + xr141_Rho^hill)
     xr141_MKK4 <- min(max(MKK4, 0), 1)
-    r141_MKK4 <- hillB * xr141_MKK4^nhill / (hillKn + xr141_MKK4^nhill)
+    r141_MKK4 <- hillB * xr141_MKK4^hill / (hillKn + xr141_MKK4^hill)
     tgt_JNK <- 1 - (1 - r40_ROS) * (1 - (r114_NFKB * r114_MKK4)) * (1 - (r141_Rho * r141_MKK4))
     # abl
     xr115_PDGFR <- min(max(PDGFR, 0), 1)
-    r115_PDGFR <- (hillB * xr115_PDGFR^nhill / (hillKn + xr115_PDGFR^nhill)) * (1 - dncant_abl)
+    r115_PDGFR <- (hillB * xr115_PDGFR^hill / (hillKn + xr115_PDGFR^hill)) * (1 - dncant_abl)
     tgt_abl <- r115_PDGFR
     # Rac1
     xr42_B1int <- min(max(B1int, 0), 1)
-    r42_B1int <- hillB * xr42_B1int^nhill / (hillKn + xr42_B1int^nhill)
+    r42_B1int <- hillB * xr42_B1int^hill / (hillKn + xr42_B1int^hill)
     xr116_abl <- min(max(abl, 0), 1)
-    r116_abl <- hillB * xr116_abl^nhill / (hillKn + xr116_abl^nhill)
+    r116_abl <- hillB * xr116_abl^hill / (hillKn + xr116_abl^hill)
     tgt_Rac1 <- 1 - (1 - r42_B1int) * (1 - r116_abl)
     # MEKK1
     xr96_FAK <- min(max(FAK, 0), 1)
-    r96_FAK <- hillB * xr96_FAK^nhill / (hillKn + xr96_FAK^nhill)
+    r96_FAK <- hillB * xr96_FAK^hill / (hillKn + xr96_FAK^hill)
     xr112_Rac1 <- min(max(Rac1, 0), 1)
-    r112_Rac1 <- hillB * xr112_Rac1^nhill / (hillKn + xr112_Rac1^nhill)
+    r112_Rac1 <- hillB * xr112_Rac1^hill / (hillKn + xr112_Rac1^hill)
     tgt_MEKK1 <- 1 - (1 - r96_FAK) * (1 - r112_Rac1)
     # MKK4
     xr113_MEKK1 <- min(max(MEKK1, 0), 1)
-    r113_MEKK1 <- hillB * xr113_MEKK1^nhill / (hillKn + xr113_MEKK1^nhill)
+    r113_MEKK1 <- hillB * xr113_MEKK1^hill / (hillKn + xr113_MEKK1^hill)
     xr122_ASK1 <- min(max(ASK1, 0), 1)
-    r122_ASK1 <- hillB * xr122_ASK1^nhill / (hillKn + xr122_ASK1^nhill)
+    r122_ASK1 <- hillB * xr122_ASK1^hill / (hillKn + xr122_ASK1^hill)
     tgt_MKK4 <- 1 - (1 - r113_MEKK1) * (1 - r122_ASK1)
     # ERK
     xr108_MEK1 <- min(max(MEK1 - dcomp_erk, 0), 1)
-    r108_MEK1 <- hillB * xr108_MEK1^nhill / (hillKn + xr108_MEK1^nhill)
+    r108_MEK1 <- hillB * xr108_MEK1^hill / (hillKn + xr108_MEK1^hill)
     tgt_ERK <- r108_MEK1
     # Ras
     xr148_AT1R <- min(max(AT1R, 0), 1)
-    r148_AT1R <- hillB * xr148_AT1R^nhill / (hillKn + xr148_AT1R^nhill)
+    r148_AT1R <- hillB * xr148_AT1R^hill / (hillKn + xr148_AT1R^hill)
     tgt_Ras <- r148_AT1R
     # Raf
     xr106_Ras <- min(max(Ras, 0), 1)
-    r106_Ras <- (hillB * xr106_Ras^nhill / (hillKn + xr106_Ras^nhill)) * (1 - dncant_raf)
+    r106_Ras <- (hillB * xr106_Ras^hill / (hillKn + xr106_Ras^hill)) * (1 - dncant_raf)
     tgt_Raf <- r106_Ras
     # MEK1
     xr38_ROS <- min(max(ROS - dcomp_mek1, 0), 1)
-    r38_ROS <- (hillB * xr38_ROS^nhill / (hillKn + xr38_ROS^nhill)) * (1 - dncant_mek1)
+    r38_ROS <- (hillB * xr38_ROS^hill / (hillKn + xr38_ROS^hill)) * (1 - dncant_mek1)
     xr38_PP1 <- min(max(PP1 + dcomp_mek1, 0), 1)
-    r38_PP1 <- (1 - hillB * xr38_PP1^nhill / (hillKn + xr38_PP1^nhill)) * (1 - dncant_mek1)
+    r38_PP1 <- (1 - hillB * xr38_PP1^hill / (hillKn + xr38_PP1^hill)) * (1 - dncant_mek1)
     xr107_ERK <- min(max(ERK + dcomp_mek1, 0), 1)
-    r107_ERK <- (1 - hillB * xr107_ERK^nhill / (hillKn + xr107_ERK^nhill)) * (1 - dncant_mek1)
+    r107_ERK <- (1 - hillB * xr107_ERK^hill / (hillKn + xr107_ERK^hill)) * (1 - dncant_mek1)
     xr107_Raf <- min(max(Raf - dcomp_mek1, 0), 1)
-    r107_Raf <- (hillB * xr107_Raf^nhill / (hillKn + xr107_Raf^nhill)) * (1 - dncant_mek1)
+    r107_Raf <- (hillB * xr107_Raf^hill / (hillKn + xr107_Raf^hill)) * (1 - dncant_mek1)
     tgt_MEK1 <- 1 - (1 - (r38_ROS * r38_PP1)) * (1 - (r107_ERK * r107_Raf))
     # FAK
     xr149_ROCK <- min(max(ROCK, 0), 1)
-    r149_ROCK <- hillB * xr149_ROCK^nhill / (hillKn + xr149_ROCK^nhill)
+    r149_ROCK <- hillB * xr149_ROCK^hill / (hillKn + xr149_ROCK^hill)
     tgt_FAK <- r149_ROCK
     # epac
     xr98_cAMP <- min(max(cAMP, 0), 1)
-    r98_cAMP <- hillB * xr98_cAMP^nhill / (hillKn + xr98_cAMP^nhill)
+    r98_cAMP <- hillB * xr98_cAMP^hill / (hillKn + xr98_cAMP^hill)
     tgt_epac <- r98_cAMP
     # Factin
     xr142_ROCK <- min(max(ROCK, 0), 1)
-    r142_ROCK <- hillB * xr142_ROCK^nhill / (hillKn + xr142_ROCK^nhill)
+    r142_ROCK <- hillB * xr142_ROCK^hill / (hillKn + xr142_ROCK^hill)
     tgt_Factin <- r142_ROCK
     # FA
     xr144_B1int <- min(max(B1int, 0), 1)
-    r144_B1int <- hillB * xr144_B1int^nhill / (hillKn + xr144_B1int^nhill)
+    r144_B1int <- hillB * xr144_B1int^hill / (hillKn + xr144_B1int^hill)
     xr144_Factin <- min(max(Factin, 0), 1)
-    r144_Factin <- hillB * xr144_Factin^nhill / (hillKn + xr144_Factin^nhill)
+    r144_Factin <- hillB * xr144_Factin^hill / (hillKn + xr144_Factin^hill)
     tgt_FA <- r144_B1int * r144_Factin
     # migration
     xr100_MMP9 <- min(max(MMP9, 0), 1)
-    r100_MMP9 <- hillB * xr100_MMP9^nhill / (hillKn + xr100_MMP9^nhill)
+    r100_MMP9 <- hillB * xr100_MMP9^hill / (hillKn + xr100_MMP9^hill)
     xr101_MMP2 <- min(max(MMP2, 0), 1)
-    r101_MMP2 <- hillB * xr101_MMP2^nhill / (hillKn + xr101_MMP2^nhill)
+    r101_MMP2 <- hillB * xr101_MMP2^hill / (hillKn + xr101_MMP2^hill)
     xr125_PKA <- min(max(PKA, 0), 1)
-    r125_PKA <- 1 - hillB * xr125_PKA^nhill / (hillKn + xr125_PKA^nhill)
+    r125_PKA <- 1 - hillB * xr125_PKA^hill / (hillKn + xr125_PKA^hill)
     xr125_epac <- min(max(epac, 0), 1)
-    r125_epac <- hillB * xr125_epac^nhill / (hillKn + xr125_epac^nhill)
+    r125_epac <- hillB * xr125_epac^hill / (hillKn + xr125_epac^hill)
     tgt_migration <- 1 - (1 - r100_MMP9) * (1 - r101_MMP2) * (1 - (r125_PKA * r125_epac))
     # cmyc
     xr117_JNK <- min(max(JNK, 0), 1)
-    r117_JNK <- hillB * xr117_JNK^nhill / (hillKn + xr117_JNK^nhill)
+    r117_JNK <- hillB * xr117_JNK^hill / (hillKn + xr117_JNK^hill)
     tgt_cmyc <- r117_JNK
     # CTGF
     xr48_CBP <- min(max(CBP, 0), 1)
-    r48_CBP <- hillB * xr48_CBP^nhill / (hillKn + xr48_CBP^nhill)
+    r48_CBP <- hillB * xr48_CBP^hill / (hillKn + xr48_CBP^hill)
     xr48_smad3 <- min(max(smad3, 0), 1)
-    r48_smad3 <- hillB * xr48_smad3^nhill / (hillKn + xr48_smad3^nhill)
+    r48_smad3 <- hillB * xr48_smad3^hill / (hillKn + xr48_smad3^hill)
     xr48_ERK <- min(max(ERK, 0), 1)
-    r48_ERK <- hillB * xr48_ERK^nhill / (hillKn + xr48_ERK^nhill)
+    r48_ERK <- hillB * xr48_ERK^hill / (hillKn + xr48_ERK^hill)
     tgt_CTGF <- r48_CBP * r48_smad3 * r48_ERK
     # proliferation
     xr77_AP1 <- min(max(AP1, 0), 1)
-    r77_AP1 <- hillB * xr77_AP1^nhill / (hillKn + xr77_AP1^nhill)
+    r77_AP1 <- hillB * xr77_AP1^hill / (hillKn + xr77_AP1^hill)
     xr79_CREB <- min(max(CREB, 0), 1)
-    r79_CREB <- hillB * xr79_CREB^nhill / (hillKn + xr79_CREB^nhill)
+    r79_CREB <- hillB * xr79_CREB^hill / (hillKn + xr79_CREB^hill)
     xr82_CTGF <- min(max(CTGF, 0), 1)
-    r82_CTGF <- hillB * xr82_CTGF^nhill / (hillKn + xr82_CTGF^nhill)
+    r82_CTGF <- hillB * xr82_CTGF^hill / (hillKn + xr82_CTGF^hill)
     xr84_PKC <- min(max(PKC, 0), 1)
-    r84_PKC <- hillB * xr84_PKC^nhill / (hillKn + xr84_PKC^nhill)
+    r84_PKC <- hillB * xr84_PKC^hill / (hillKn + xr84_PKC^hill)
     xr118_cmyc <- min(max(cmyc, 0), 1)
-    r118_cmyc <- hillB * xr118_cmyc^nhill / (hillKn + xr118_cmyc^nhill)
+    r118_cmyc <- hillB * xr118_cmyc^hill / (hillKn + xr118_cmyc^hill)
     tgt_proliferation <- 1 - (1 - r77_AP1) * (1 - r79_CREB) * (1 - r82_CTGF) * (1 - r84_PKC) * (1 - r118_cmyc)
     # SRF
     xr143_Factin <- min(max(Factin, 0), 1)
-    r143_Factin <- hillB * xr143_Factin^nhill / (hillKn + xr143_Factin^nhill)
+    r143_Factin <- hillB * xr143_Factin^hill / (hillKn + xr143_Factin^hill)
     tgt_SRF <- r143_Factin
     # EDAFN
     xr64_CBP <- min(max(CBP, 0), 1)
-    r64_CBP <- (hillB * xr64_CBP^nhill / (hillKn + xr64_CBP^nhill)) * (1 - dncant_edafn)
+    r64_CBP <- (hillB * xr64_CBP^hill / (hillKn + xr64_CBP^hill)) * (1 - dncant_edafn)
     xr64_smad3 <- min(max(smad3, 0), 1)
-    r64_smad3 <- (hillB * xr64_smad3^nhill / (hillKn + xr64_smad3^nhill)) * (1 - dncant_edafn)
+    r64_smad3 <- (hillB * xr64_smad3^hill / (hillKn + xr64_smad3^hill)) * (1 - dncant_edafn)
     xr68_NFAT <- min(max(NFAT, 0), 1)
-    r68_NFAT <- (hillB * xr68_NFAT^nhill / (hillKn + xr68_NFAT^nhill)) * (1 - dncant_edafn)
+    r68_NFAT <- (hillB * xr68_NFAT^hill / (hillKn + xr68_NFAT^hill)) * (1 - dncant_edafn)
     xr134_NFKB <- min(max(NFKB, 0), 1)
-    r134_NFKB <- (hillB * xr134_NFKB^nhill / (hillKn + xr134_NFKB^nhill)) * (1 - dncant_edafn)
+    r134_NFKB <- (hillB * xr134_NFKB^hill / (hillKn + xr134_NFKB^hill)) * (1 - dncant_edafn)
     tgt_EDAFN <- 1 - (1 - (r64_CBP * r64_smad3)) * (1 - r68_NFAT) * (1 - r134_NFKB)
     # aSMA
     xr146_CBP <- min(max(CBP, 0), 1)
-    r146_CBP <- hillB * xr146_CBP^nhill / (hillKn + xr146_CBP^nhill)
+    r146_CBP <- hillB * xr146_CBP^hill / (hillKn + xr146_CBP^hill)
     xr146_smad3 <- min(max(smad3, 0), 1)
-    r146_smad3 <- hillB * xr146_smad3^nhill / (hillKn + xr146_smad3^nhill)
+    r146_smad3 <- hillB * xr146_smad3^hill / (hillKn + xr146_smad3^hill)
     xr146_SRF <- min(max(SRF, 0), 1)
-    r146_SRF <- hillB * xr146_SRF^nhill / (hillKn + xr146_SRF^nhill)
+    r146_SRF <- hillB * xr146_SRF^hill / (hillKn + xr146_SRF^hill)
     xr150_CBP <- min(max(CBP, 0), 1)
-    r150_CBP <- hillB * xr150_CBP^nhill / (hillKn + xr150_CBP^nhill)
+    r150_CBP <- hillB * xr150_CBP^hill / (hillKn + xr150_CBP^hill)
     xr150_smad3 <- min(max(smad3, 0), 1)
-    r150_smad3 <- hillB * xr150_smad3^nhill / (hillKn + xr150_smad3^nhill)
+    r150_smad3 <- hillB * xr150_smad3^hill / (hillKn + xr150_smad3^hill)
     xr151_SRF <- min(max(SRF, 0), 1)
-    r151_SRF <- hillB * xr151_SRF^nhill / (hillKn + xr151_SRF^nhill)
+    r151_SRF <- hillB * xr151_SRF^hill / (hillKn + xr151_SRF^hill)
     tgt_aSMA <- 1 - (1 - (w_cbp_smad3_srf_asma * r146_CBP * r146_smad3 * r146_SRF)) * (1 - (r150_CBP * r150_smad3)) * (1 - r151_SRF)
     # AP1
     xr57_ERK <- min(max(ERK - dcomp_ap1, 0), 1)
-    r57_ERK <- hillB * xr57_ERK^nhill / (hillKn + xr57_ERK^nhill)
+    r57_ERK <- hillB * xr57_ERK^hill / (hillKn + xr57_ERK^hill)
     xr135_JNK <- min(max(JNK - dcomp_ap1, 0), 1)
-    r135_JNK <- hillB * xr135_JNK^nhill / (hillKn + xr135_JNK^nhill)
+    r135_JNK <- hillB * xr135_JNK^hill / (hillKn + xr135_JNK^hill)
     tgt_AP1 <- 1 - (1 - r57_ERK) * (1 - r135_JNK)
     # TIMP1
     xr60_AP1 <- min(max(AP1, 0), 1)
-    r60_AP1 <- hillB * xr60_AP1^nhill / (hillKn + xr60_AP1^nhill)
+    r60_AP1 <- hillB * xr60_AP1^hill / (hillKn + xr60_AP1^hill)
     tgt_TIMP1 <- r60_AP1
     # TIMP2
     xr61_AP1 <- min(max(AP1, 0), 1)
-    r61_AP1 <- hillB * xr61_AP1^nhill / (hillKn + xr61_AP1^nhill)
+    r61_AP1 <- hillB * xr61_AP1^hill / (hillKn + xr61_AP1^hill)
     tgt_TIMP2 <- r61_AP1
     # PAI1
     xr124_smad3 <- min(max(smad3, 0), 1)
-    r124_smad3 <- (hillB * xr124_smad3^nhill / (hillKn + xr124_smad3^nhill)) * (1 - dncant_pai1)
+    r124_smad3 <- (hillB * xr124_smad3^hill / (hillKn + xr124_smad3^hill)) * (1 - dncant_pai1)
     tgt_PAI1 <- r124_smad3
     # proMMP14
     xr91_AP1 <- min(max(AP1, 0), 1)
-    r91_AP1 <- hillB * xr91_AP1^nhill / (hillKn + xr91_AP1^nhill)
+    r91_AP1 <- hillB * xr91_AP1^hill / (hillKn + xr91_AP1^hill)
     xr126_NFKB <- min(max(NFKB, 0), 1)
-    r126_NFKB <- hillB * xr126_NFKB^nhill / (hillKn + xr126_NFKB^nhill)
+    r126_NFKB <- hillB * xr126_NFKB^hill / (hillKn + xr126_NFKB^hill)
     tgt_proMMP14 <- 1 - (1 - r91_AP1) * (1 - r126_NFKB)
     # proMMP1
     xr55_smad3 <- min(max(smad3, 0), 1)
-    r55_smad3 <- 1 - hillB * xr55_smad3^nhill / (hillKn + xr55_smad3^nhill)
+    r55_smad3 <- 1 - hillB * xr55_smad3^hill / (hillKn + xr55_smad3^hill)
     xr55_NFKB <- min(max(NFKB, 0), 1)
-    r55_NFKB <- hillB * xr55_NFKB^nhill / (hillKn + xr55_NFKB^nhill)
+    r55_NFKB <- hillB * xr55_NFKB^hill / (hillKn + xr55_NFKB^hill)
     xr160_smad3 <- min(max(smad3, 0), 1)
-    r160_smad3 <- 1 - hillB * xr160_smad3^nhill / (hillKn + xr160_smad3^nhill)
+    r160_smad3 <- 1 - hillB * xr160_smad3^hill / (hillKn + xr160_smad3^hill)
     xr160_AP1 <- min(max(AP1, 0), 1)
-    r160_AP1 <- hillB * xr160_AP1^nhill / (hillKn + xr160_AP1^nhill)
+    r160_AP1 <- hillB * xr160_AP1^hill / (hillKn + xr160_AP1^hill)
     tgt_proMMP1 <- 1 - (1 - (r55_smad3 * r55_NFKB)) * (1 - (r160_smad3 * r160_AP1))
     # proMMP2
     xr49_STAT <- min(max(STAT, 0), 1)
-    r49_STAT <- hillB * xr49_STAT^nhill / (hillKn + xr49_STAT^nhill)
+    r49_STAT <- hillB * xr49_STAT^hill / (hillKn + xr49_STAT^hill)
     xr58_AP1 <- min(max(AP1, 0), 1)
-    r58_AP1 <- hillB * xr58_AP1^nhill / (hillKn + xr58_AP1^nhill)
+    r58_AP1 <- hillB * xr58_AP1^hill / (hillKn + xr58_AP1^hill)
     tgt_proMMP2 <- 1 - (1 - r49_STAT) * (1 - r58_AP1)
     # proMMP9
     xr50_STAT <- min(max(STAT, 0), 1)
-    r50_STAT <- hillB * xr50_STAT^nhill / (hillKn + xr50_STAT^nhill)
+    r50_STAT <- hillB * xr50_STAT^hill / (hillKn + xr50_STAT^hill)
     xr59_NFKB <- min(max(NFKB, 0), 1)
-    r59_NFKB <- hillB * xr59_NFKB^nhill / (hillKn + xr59_NFKB^nhill)
+    r59_NFKB <- hillB * xr59_NFKB^hill / (hillKn + xr59_NFKB^hill)
     xr59_AP1 <- min(max(AP1, 0), 1)
-    r59_AP1 <- hillB * xr59_AP1^nhill / (hillKn + xr59_AP1^nhill)
+    r59_AP1 <- hillB * xr59_AP1^hill / (hillKn + xr59_AP1^hill)
     tgt_proMMP9 <- 1 - (1 - r50_STAT) * (1 - (r59_NFKB * r59_AP1))
     # MMP1
     xr72_TIMP1 <- min(max(TIMP1 + dcomp_mmp1, 0), 1)
-    r72_TIMP1 <- 1 - hillB * xr72_TIMP1^nhill / (hillKn + xr72_TIMP1^nhill)
+    r72_TIMP1 <- 1 - hillB * xr72_TIMP1^hill / (hillKn + xr72_TIMP1^hill)
     xr72_proMMP1 <- min(max(proMMP1 - dcomp_mmp1, 0), 1)
-    r72_proMMP1 <- hillB * xr72_proMMP1^nhill / (hillKn + xr72_proMMP1^nhill)
+    r72_proMMP1 <- hillB * xr72_proMMP1^hill / (hillKn + xr72_proMMP1^hill)
     tgt_MMP1 <- r72_TIMP1 * r72_proMMP1
     # MMP2
     xr74_TIMP1 <- min(max(TIMP1 + dcomp_mmp2, 0), 1)
-    r74_TIMP1 <- 1 - hillB * xr74_TIMP1^nhill / (hillKn + xr74_TIMP1^nhill)
+    r74_TIMP1 <- 1 - hillB * xr74_TIMP1^hill / (hillKn + xr74_TIMP1^hill)
     xr74_proMMP2 <- min(max(proMMP2 - dcomp_mmp2, 0), 1)
-    r74_proMMP2 <- hillB * xr74_proMMP2^nhill / (hillKn + xr74_proMMP2^nhill)
+    r74_proMMP2 <- hillB * xr74_proMMP2^hill / (hillKn + xr74_proMMP2^hill)
     xr74_MMP14 <- min(max(MMP14 - dcomp_mmp2, 0), 1)
-    r74_MMP14 <- hillB * xr74_MMP14^nhill / (hillKn + xr74_MMP14^nhill)
+    r74_MMP14 <- hillB * xr74_MMP14^hill / (hillKn + xr74_MMP14^hill)
     xr75_proMMP2 <- min(max(proMMP2 - dcomp_mmp2, 0), 1)
-    r75_proMMP2 <- hillB * xr75_proMMP2^nhill / (hillKn + xr75_proMMP2^nhill)
+    r75_proMMP2 <- hillB * xr75_proMMP2^hill / (hillKn + xr75_proMMP2^hill)
     xr75_MMP14 <- min(max(MMP14 - dcomp_mmp2, 0), 1)
-    r75_MMP14 <- hillB * xr75_MMP14^nhill / (hillKn + xr75_MMP14^nhill)
+    r75_MMP14 <- hillB * xr75_MMP14^hill / (hillKn + xr75_MMP14^hill)
     tgt_MMP2 <- 1 - (1 - (r74_TIMP1 * r74_proMMP2 * r74_MMP14)) * (1 - (r75_proMMP2 * r75_MMP14))
     # MMP9
     xr71_TIMP1 <- min(max(TIMP1 + dcomp_mmp9, 0), 1)
-    r71_TIMP1 <- (1 - hillB * xr71_TIMP1^nhill / (hillKn + xr71_TIMP1^nhill)) * (1 - dncant_mmp9)
+    r71_TIMP1 <- (1 - hillB * xr71_TIMP1^hill / (hillKn + xr71_TIMP1^hill)) * (1 - dncant_mmp9)
     xr71_proMMP9 <- min(max(proMMP9 - dcomp_mmp9, 0), 1)
-    r71_proMMP9 <- (hillB * xr71_proMMP9^nhill / (hillKn + xr71_proMMP9^nhill)) * (1 - dncant_mmp9)
+    r71_proMMP9 <- (hillB * xr71_proMMP9^hill / (hillKn + xr71_proMMP9^hill)) * (1 - dncant_mmp9)
     xr73_TIMP2 <- min(max(TIMP2 + dcomp_mmp9, 0), 1)
-    r73_TIMP2 <- (1 - hillB * xr73_TIMP2^nhill / (hillKn + xr73_TIMP2^nhill)) * (1 - dncant_mmp9)
+    r73_TIMP2 <- (1 - hillB * xr73_TIMP2^hill / (hillKn + xr73_TIMP2^hill)) * (1 - dncant_mmp9)
     xr73_proMMP9 <- min(max(proMMP9 - dcomp_mmp9, 0), 1)
-    r73_proMMP9 <- (hillB * xr73_proMMP9^nhill / (hillKn + xr73_proMMP9^nhill)) * (1 - dncant_mmp9)
+    r73_proMMP9 <- (hillB * xr73_proMMP9^hill / (hillKn + xr73_proMMP9^hill)) * (1 - dncant_mmp9)
     tgt_MMP9 <- 1 - (1 - (r71_TIMP1 * r71_proMMP9)) * (1 - (r73_TIMP2 * r73_proMMP9))
     # MMP14
     xr70_proMMP14 <- min(max(proMMP14 - dcomp_mmp14, 0), 1)
-    r70_proMMP14 <- hillB * xr70_proMMP14^nhill / (hillKn + xr70_proMMP14^nhill)
+    r70_proMMP14 <- hillB * xr70_proMMP14^hill / (hillKn + xr70_proMMP14^hill)
     tgt_MMP14 <- r70_proMMP14
     # periostin
     xr51_CBP <- min(max(CBP, 0), 1)
-    r51_CBP <- hillB * xr51_CBP^nhill / (hillKn + xr51_CBP^nhill)
+    r51_CBP <- hillB * xr51_CBP^hill / (hillKn + xr51_CBP^hill)
     xr51_smad3 <- min(max(smad3, 0), 1)
-    r51_smad3 <- hillB * xr51_smad3^nhill / (hillKn + xr51_smad3^nhill)
+    r51_smad3 <- hillB * xr51_smad3^hill / (hillKn + xr51_smad3^hill)
     xr52_CREB <- min(max(CREB, 0), 1)
-    r52_CREB <- hillB * xr52_CREB^nhill / (hillKn + xr52_CREB^nhill)
+    r52_CREB <- hillB * xr52_CREB^hill / (hillKn + xr52_CREB^hill)
     xr52_CBP <- min(max(CBP, 0), 1)
-    r52_CBP <- hillB * xr52_CBP^nhill / (hillKn + xr52_CBP^nhill)
+    r52_CBP <- hillB * xr52_CBP^hill / (hillKn + xr52_CBP^hill)
     tgt_periostin <- 1 - (1 - (r51_CBP * r51_smad3)) * (1 - (r52_CREB * r52_CBP))
     # CImRNA
     xr85_CBP <- min(max(CBP, 0), 1)
-    r85_CBP <- hillB * xr85_CBP^nhill / (hillKn + xr85_CBP^nhill)
+    r85_CBP <- hillB * xr85_CBP^hill / (hillKn + xr85_CBP^hill)
     xr85_smad3 <- min(max(smad3, 0), 1)
-    r85_smad3 <- hillB * xr85_smad3^nhill / (hillKn + xr85_smad3^nhill)
+    r85_smad3 <- hillB * xr85_smad3^hill / (hillKn + xr85_smad3^hill)
     xr85_epac <- min(max(epac, 0), 1)
-    r85_epac <- 1 - hillB * xr85_epac^nhill / (hillKn + xr85_epac^nhill)
+    r85_epac <- 1 - hillB * xr85_epac^hill / (hillKn + xr85_epac^hill)
     xr139_SRF <- min(max(SRF, 0), 1)
-    r139_SRF <- hillB * xr139_SRF^nhill / (hillKn + xr139_SRF^nhill)
+    r139_SRF <- hillB * xr139_SRF^hill / (hillKn + xr139_SRF^hill)
     tgt_CImRNA <- 1 - (1 - (r85_CBP * r85_smad3 * r85_epac)) * (1 - r139_SRF)
     # CIIImRNA
     xr86_CBP <- min(max(CBP, 0), 1)
-    r86_CBP <- hillB * xr86_CBP^nhill / (hillKn + xr86_CBP^nhill)
+    r86_CBP <- hillB * xr86_CBP^hill / (hillKn + xr86_CBP^hill)
     xr86_smad3 <- min(max(smad3, 0), 1)
-    r86_smad3 <- hillB * xr86_smad3^nhill / (hillKn + xr86_smad3^nhill)
+    r86_smad3 <- hillB * xr86_smad3^hill / (hillKn + xr86_smad3^hill)
     xr86_epac <- min(max(epac, 0), 1)
-    r86_epac <- 1 - hillB * xr86_epac^nhill / (hillKn + xr86_epac^nhill)
+    r86_epac <- 1 - hillB * xr86_epac^hill / (hillKn + xr86_epac^hill)
     xr145_SRF <- min(max(SRF, 0), 1)
-    r145_SRF <- hillB * xr145_SRF^nhill / (hillKn + xr145_SRF^nhill)
+    r145_SRF <- hillB * xr145_SRF^hill / (hillKn + xr145_SRF^hill)
     tgt_CIIImRNA <- 1 - (1 - (r86_CBP * r86_smad3 * r86_epac)) * (1 - r145_SRF)
     # CI
     xr87_MMP1 <- min(max(MMP1, 0), 1)
-    r87_MMP1 <- 1 - hillB * xr87_MMP1^nhill / (hillKn + xr87_MMP1^nhill)
+    r87_MMP1 <- 1 - hillB * xr87_MMP1^hill / (hillKn + xr87_MMP1^hill)
     xr87_CImRNA <- min(max(CImRNA, 0), 1)
-    r87_CImRNA <- hillB * xr87_CImRNA^nhill / (hillKn + xr87_CImRNA^nhill)
+    r87_CImRNA <- hillB * xr87_CImRNA^hill / (hillKn + xr87_CImRNA^hill)
     xr89_MMP2 <- min(max(MMP2, 0), 1)
-    r89_MMP2 <- 1 - hillB * xr89_MMP2^nhill / (hillKn + xr89_MMP2^nhill)
+    r89_MMP2 <- 1 - hillB * xr89_MMP2^hill / (hillKn + xr89_MMP2^hill)
     xr89_CImRNA <- min(max(CImRNA, 0), 1)
-    r89_CImRNA <- hillB * xr89_CImRNA^nhill / (hillKn + xr89_CImRNA^nhill)
+    r89_CImRNA <- hillB * xr89_CImRNA^hill / (hillKn + xr89_CImRNA^hill)
     tgt_CI <- 1 - (1 - (r87_MMP1 * r87_CImRNA)) * (1 - (r89_MMP2 * r89_CImRNA))
     # CIII
     xr88_MMP1 <- min(max(MMP1, 0), 1)
-    r88_MMP1 <- 1 - hillB * xr88_MMP1^nhill / (hillKn + xr88_MMP1^nhill)
+    r88_MMP1 <- 1 - hillB * xr88_MMP1^hill / (hillKn + xr88_MMP1^hill)
     xr88_CIIImRNA <- min(max(CIIImRNA, 0), 1)
-    r88_CIIImRNA <- hillB * xr88_CIIImRNA^nhill / (hillKn + xr88_CIIImRNA^nhill)
+    r88_CIIImRNA <- hillB * xr88_CIIImRNA^hill / (hillKn + xr88_CIIImRNA^hill)
     xr90_MMP2 <- min(max(MMP2, 0), 1)
-    r90_MMP2 <- 1 - hillB * xr90_MMP2^nhill / (hillKn + xr90_MMP2^nhill)
+    r90_MMP2 <- 1 - hillB * xr90_MMP2^hill / (hillKn + xr90_MMP2^hill)
     xr90_CIIImRNA <- min(max(CIIImRNA, 0), 1)
-    r90_CIIImRNA <- hillB * xr90_CIIImRNA^nhill / (hillKn + xr90_CIIImRNA^nhill)
+    r90_CIIImRNA <- hillB * xr90_CIIImRNA^hill / (hillKn + xr90_CIIImRNA^hill)
     tgt_CIII <- 1 - (1 - (r88_MMP1 * r88_CIIImRNA)) * (1 - (r90_MMP2 * r90_CIIImRNA))
     # LOX
     xr158_Akt <- min(max(Akt, 0), 1)
-    r158_Akt <- hillB * xr158_Akt^nhill / (hillKn + xr158_Akt^nhill)
+    r158_Akt <- hillB * xr158_Akt^hill / (hillKn + xr158_Akt^hill)
     tgt_LOX <- r158_Akt
     # xlinkFibers
     xr159_CI <- min(max(CI, 0), 1)
-    r159_CI <- hillB * xr159_CI^nhill / (hillKn + xr159_CI^nhill)
+    r159_CI <- hillB * xr159_CI^hill / (hillKn + xr159_CI^hill)
     xr159_LOX <- min(max(LOX, 0), 1)
-    r159_LOX <- hillB * xr159_LOX^nhill / (hillKn + xr159_LOX^nhill)
+    r159_LOX <- hillB * xr159_LOX^hill / (hillKn + xr159_LOX^hill)
     tgt_xlinkFibers <- r159_CI * r159_LOX
     # contraction
     xr161_FA <- min(max(FA, 0), 1)
-    r161_FA <- hillB * xr161_FA^nhill / (hillKn + xr161_FA^nhill)
+    r161_FA <- hillB * xr161_FA^hill / (hillKn + xr161_FA^hill)
     xr162_aSMA <- min(max(aSMA, 0), 1)
-    r162_aSMA <- hillB * xr162_aSMA^nhill / (hillKn + xr162_aSMA^nhill)
+    r162_aSMA <- hillB * xr162_aSMA^hill / (hillKn + xr162_aSMA^hill)
     tgt_contraction <- 1 - (1 - r161_FA) * (1 - r162_aSMA)
 
     # ODEs (fib617_modelODE_drug_static.m / dynamicODE.m, one line per node,

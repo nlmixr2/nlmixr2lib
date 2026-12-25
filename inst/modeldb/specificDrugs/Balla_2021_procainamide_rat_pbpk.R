@@ -281,7 +281,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     label("NAPA passive kidney partition coefficient fup/fu,kidney (unitless)")
 
     # ---- Plasma free fractions and molecular weights ----
-    fup <- fixed(0.87)
+    fu <- fixed(0.87)
     label("PA plasma free fraction (unitless)")
     nfup <- fixed(0.688)
     label("NAPA plasma free fraction (unitless)")
@@ -428,10 +428,10 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     d/dt(arterial) <- Q * (Clung / kp_lung - Cart)
     d/dt(liver) <- QL * (Cart -
       (QS * (Cart - Csp / kp_spleen) + QI * (Cart - Cgu / kp_gut)) / QL - Cliv / kp_liver) -
-      clintl * fup / kp_liver * Cliv
+      clintl * fu / kp_liver * Cliv
     d/dt(brain) <- QB * (Cart - Cbr / kp_brain)
-    d/dt(ptc) <- fup * PK * 60 * sk * Vptc * (Crbl - Cptc / KpK) +
-      CLrabs * Cs23 - CLintK * fup / kp_kidney_passive_pa * Cptc
+    d/dt(ptc) <- fu * PK * 60 * sk * Vptc * (Crbl - Cptc / KpK) +
+      CLrabs * Cs23 - CLintK * fu / kp_kidney_passive_pa * Cptc
     d/dt(heart) <- QH * (Cart - Che / kp_heart)
     d/dt(spleen) <- QS * (Cart - Csp / kp_spleen)
     d/dt(gut) <- QI * (Cart - Cgu / kp_gut)
@@ -440,13 +440,13 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     d/dt(skin) <- QSk * (Cart - Csk / kp_skin)
     d/dt(bone) <- QBo * (Cart - Cbo / kp_bone)
     d/dt(glom) <- QK * (Cart - Cgl)
-    d/dt(s1a) <- fup * GFR * Cgl - QS2 * Cs1a
+    d/dt(s1a) <- fu * GFR * Cgl - QS2 * Cs1a
     d/dt(s1b) <- QS2 * Cs1a - QS3 * Cs1b
     d/dt(s1c) <- QS3 * Cs1b - QS4 * Cs1c
     d/dt(s23) <- QS4 * Cs1c - Qloh * Cs23 +
-      CLintK * fup / kp_kidney_passive_pa * Cptc - CLrabs * Cs23
-    d/dt(renalblood) <- (QK - fup * GFR) * Cgl -
-      fup * PK * 60 * sk * Vptc * (Crbl - Cptc / KpK) - (QK - QU) * Crbl
+      CLintK * fu / kp_kidney_passive_pa * Cptc - CLrabs * Cs23
+    d/dt(renalblood) <- (QK - fu * GFR) * Cgl -
+      fu * PK * 60 * sk * Vptc * (Crbl - Cptc / KpK) - (QK - QU) * Crbl
     d/dt(loh) <- Qloh * Cs23 - QCD * Cloh
     d/dt(cd) <- QCD * Cloh - QU * Ccd
     d/dt(urine) <- QU * (Ccd - Cur)
@@ -462,7 +462,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
       QA * Nad / kp_adipose_napa + QSk * Nsk / kp_skin_napa + QBo * Nbo / kp_bone_napa - Q * Nven
     d/dt(lung_napa) <- Q * (Nven - Nlung / kp_lung_napa)
     d/dt(arterial_napa) <- Q * (Nlung / kp_lung_napa - Nart)
-    d/dt(liver_napa) <- form * clintl * fup / kp_liver * Cliv * nmw / mw +
+    d/dt(liver_napa) <- form * clintl * fu / kp_liver * Cliv * nmw / mw +
       QL * (Nart -
         (QS * (Nart - Nsp / kp_spleen_napa) + QI * (Nart - Ngu / kp_gut_napa)) / QL -
         Nliv / kp_liver_napa) - clint_hepatic_napa * nfup / kp_liver_napa * Nliv

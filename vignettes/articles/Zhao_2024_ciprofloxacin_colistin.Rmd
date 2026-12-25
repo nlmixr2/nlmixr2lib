@@ -81,7 +81,7 @@ entry. The table below collects the structural provenance in one place.
 | Colistin killing `kCST` | -- | Eq. 16 |
 | Interaction terms on EC50 | -- | Eq. 17 |
 | EC50 rescaling to a simulated MIC | -- | Eq. 18 |
-| `kgs`, `kgr`, `kd` | 1.69, 0.316, 0.179 /h | Table 1, all FIX (from ref. 19) |
+| `kgrow_susceptible`, `kgrow_resistant`, `kd` | 1.69, 0.316, 0.179 /h | Table 1, all FIX (from ref. 19) |
 | `lbmax` | log(1.56e9) CFU/mL | Table 1, Bmax 1.56x10^9 (11% RSE) |
 | `emax_cip`, `hill_cip` | 6.75 /h, 1.60 | Table 1, both FIX |
 | `ec50_cip_slp`, `ec50_cip_pwr` | 1.38, 0.996 | Table 1, EC50 = 1.38 x MIC^0.996 FIX |

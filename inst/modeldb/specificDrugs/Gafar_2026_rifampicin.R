@@ -220,7 +220,7 @@ Gafar_2026_rifampicin <- function() {
     lvc        <- log(22.8)   ; label("Central volume of distribution V at the median fat-free mass of 41 kg (L)")                    # Table 2 V = 22.8 L (RSE 2.6%, 90% CI 21.4-23.4); control stream $THETA (0, 22.8) ;[V]
     lka        <- log(4.38)   ; label("First-order absorption rate constant Ka out of the absorption compartment (1/h)")              # Table 2 Ka = 4.4 /h (RSE 19.8%, 90% CI 3.7-5.3); control stream $THETA (0, 4.38) ;[KA] carries the extra digit
     lmtt       <- log(0.768)  ; label("Mean transit time MTT of the absorption transit chain (h)")                                    # Table 2 MTT = 0.8 h (RSE 9.7%, 90% CI 0.7-0.9); control stream $THETA (0, 0.768) ;[MTT] carries the extra digit
-    lnn        <- log(17.9)   ; label("Number of transit compartments NN; non-integer (unitless)")                                    # Table 2 NN = 17.9 (RSE 28.4%, 90% CI 12.9-23.1); control stream $THETA (0, 17.9) ;[NN]
+    lntr        <- log(17.9)   ; label("Number of transit compartments NN; non-integer (unitless)")                                    # Table 2 NN = 17.9 (RSE 28.4%, 90% CI 12.9-23.1); control stream $THETA (0, 17.9) ;[NN]
     lfdepot    <- fixed(log(1))  ; label("Typical prehepatic bioavailability F in the reference country Indonesia (unitless)")        # Table 2 'Prehepatic bioavailability, F: 1 fixed'; control stream $THETA (1) FIX ;[BIO]
 
     # Km was estimated on the log scale to stabilise the model (Table 2
@@ -327,7 +327,7 @@ Gafar_2026_rifampicin <- function() {
     vc        <- exp(lvc + etalvc) * allm_v
     ka        <- exp(lka + iov_ka)
     mtt       <- exp(lmtt + iov_mtt)
-    nn        <- exp(lnn)
+    ntr        <- exp(lntr)
     fdepot    <- exp(lfdepot + iov_fdepot) * bio_form
     q_liver        <- exp(lq_liver) * allm_qh
     v_liver        <- exp(lv_liver) * allm_vh
@@ -371,7 +371,7 @@ Gafar_2026_rifampicin <- function() {
     #     bio argument, exactly as BIO enters PIZZA. The absorbed drug is
     #     delivered to the liver, so first-pass extraction is structural
     #     rather than a separate F term.
-    d/dt(depot)   <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(liver)   <- ka * depot - k23 * liver + k32 * central - k20 * liver
     d/dt(central) <- k23 * liver - k32 * central
 

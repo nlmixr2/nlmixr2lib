@@ -77,9 +77,9 @@ Aubry_2025_ceftazidime_avibactam_colistin_noInoculumEffect <- function() {
 
   ini({
     # --- Inoculum and bacterial growth (Table S1) ---
-    log10inoc <- fixed(5.54); label("Estimated inoculum size at time 0 (log10 CFU/mL)")             # Table S1: INOC 5.54 fixed
-    kg        <- 1.76; label("Apparent bacterial growth rate constant (1/h)")                       # Table S1: K_G 1.76 (RSE 8%)
-    log10bmax <- 9.03; label("Maximal bacterial population supported by the system (log10 CFU/mL)") # Table S1: Bmax 9.03 (RSE 1%)
+    log10_cfu0 <- fixed(5.54); label("Estimated inoculum size at time 0 (log10 CFU/mL)")             # Table S1: INOC 5.54 fixed
+    kgrow        <- 1.76; label("Apparent bacterial growth rate constant (1/h)")                       # Table S1: K_G 1.76 (RSE 8%)
+    log10_cfumax <- 9.03; label("Maximal bacterial population supported by the system (log10 CFU/mL)") # Table S1: Bmax 9.03 (RSE 1%)
 
     # --- Ceftazidime/avibactam effect and adaptive resistance (Table S1) ---
     emax_caz  <- 7.53;  label("Maximum kill rate constant of ceftazidime/avibactam (1/h)")                     # Table S1: Emax_CZA 7.53 (RSE 3%)
@@ -113,11 +113,11 @@ Aubry_2025_ceftazidime_avibactam_colistin_noInoculumEffect <- function() {
   })
 
   model({
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
 
     # Inoculum with inter-experimental variability (Code S1 $PK:
     # INOC = INOC_TV * EXP(ETA(1))).
-    inoc_i <- log10inoc * exp(etainoc)
+    inoc_i <- log10_cfu0 * exp(etainoc)
 
     # GPDI (Text S1): the victim parameter is the ceftazidime/avibactam Emax,
     # theta_INT = theta_mono * (1 + INT * C_perp^gINT / (EC50_INT^gINT + C_perp^gINT)).
@@ -143,7 +143,7 @@ Aubry_2025_ceftazidime_avibactam_colistin_noInoculumEffect <- function() {
     kill_comb <- kill_caz + kill_col - kill_caz * kill_col / emax_norm
 
     # Logistic growth on the linear CFU scale (Code S1 DADT(3)).
-    d/dt(cfu) <- (kg * (1 - cfu / bmax) - kill_comb) * cfu
+    d/dt(cfu) <- (kgrow * (1 - cfu / bmax) - kill_comb) * cfu
 
     # Two-state adaptive resistance per drug (Code S1 DADT(4)-DADT(7)).
     d/dt(aron_caz)  <- kon_caz_i * aroff_caz - koff * aron_caz

@@ -59,9 +59,9 @@ Kvitne_2023_midazolam <- function() {
     label("Central-to-peripheral1 rate constant K23 (1/h)") # Table S3: K23 1.7 +/- 1.2 h-1
     lk21 <- log(18.5)
     label("Peripheral1-to-central rate constant K32 (1/h)") # Table S3: K32 18.5 +/- 11.2 h-1
-    lk_p1_p2 <- log(23.6)
+    lk_peripheral1_peripheral2 <- log(23.6)
     label("Peripheral1-to-peripheral2 rate constant K34 (1/h)") # Table S3: K34 23.6 +/- 12.4 h-1
-    lk_p2_p1 <- log(1.8)
+    lk_peripheral2_peripheral1 <- log(1.8)
     label("Peripheral2-to-peripheral1 rate constant K43 (1/h)") # Table S3: K43 1.8 +/- 1.7 h-1
     ltlag <- log(0.093)
     label("Absorption lag time Tlag (h)") # Table S3: Tlag 0.093 +/- 0.072 h
@@ -80,8 +80,8 @@ Kvitne_2023_midazolam <- function() {
     etalvc ~ 0.103051 # Table S3 V1 CV 14.2/43.1 = 32.9%
     etalk12 ~ 0.404311 # Table S3 K23 CV 1.2/1.7 = 70.6%
     etalk21 ~ 0.312264 # Table S3 K32 CV 11.2/18.5 = 60.5%
-    etalk_p1_p2 ~ 0.243785 # Table S3 K34 CV 12.4/23.6 = 52.5%
-    etalk_p2_p1 ~ 0.637621 # Table S3 K43 CV 1.7/1.8 = 94.4%
+    etalk_peripheral1_peripheral2 ~ 0.243785 # Table S3 K34 CV 12.4/23.6 = 52.5%
+    etalk_peripheral2_peripheral1 ~ 0.637621 # Table S3 K43 CV 1.7/1.8 = 94.4%
     etaltlag ~ 0.469613 # Table S3 Tlag CV 0.072/0.093 = 77.4%
     etalogitfdepot ~ 0.677942 # Table S3 FA 0.50 +/- 0.18, logit-normal moment match
 
@@ -104,8 +104,8 @@ Kvitne_2023_midazolam <- function() {
     vc <- exp(lvc + etalvc)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
-    k_p1_p2 <- exp(lk_p1_p2 + etalk_p1_p2)
-    k_p2_p1 <- exp(lk_p2_p1 + etalk_p2_p1)
+    k_peripheral1_peripheral2 <- exp(lk_peripheral1_peripheral2 + etalk_peripheral1_peripheral2)
+    k_peripheral2_peripheral1 <- exp(lk_peripheral2_peripheral1 + etalk_peripheral2_peripheral1)
     tlag <- exp(ltlag + etaltlag)
     fdepot <- expit(logitfdepot + etalogitfdepot)
 
@@ -114,8 +114,8 @@ Kvitne_2023_midazolam <- function() {
     # '#Dif' block XP(1)-XP(4)). Intravenous doses go into central.
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - k12 * central + k21 * peripheral1 - kel * central
-    d/dt(peripheral1) <- k12 * central - k21 * peripheral1 + k_p2_p1 * peripheral2 - k_p1_p2 * peripheral1
-    d/dt(peripheral2) <- k_p1_p2 * peripheral1 - k_p2_p1 * peripheral2
+    d/dt(peripheral1) <- k12 * central - k21 * peripheral1 + k_peripheral2_peripheral1 * peripheral2 - k_peripheral1_peripheral2 * peripheral1
+    d/dt(peripheral2) <- k_peripheral1_peripheral2 * peripheral1 - k_peripheral2_peripheral1 * peripheral2
 
     # Bioavailability and lag apply to the oral dose only ('#F' FA(1) and
     # '#LAG' TLAG(1) act on input 1, the gut compartment).

@@ -84,7 +84,7 @@ collects them in one place for review.
 | `sli` (liver luciferase production rate S_liver) | 8.64e5 LU/mg protein per ug RNA / h | Table 2, Bare LNPs homogenate column |
 | `kluc` (luciferase decay, non-liver) | 0.0940 1/h | Table 2, Bare LNPs homogenate column |
 | `kliv` (luciferase decay, liver) | 0.247 1/h | Table 2, Bare LNPs homogenate column |
-| `krna` (mRNA degradation rate, fixed) | 0.114 1/h | Methods text; Anderson 2011 Nucleic Acids Res ref 36 |
+| `kdeg_mrna` (mRNA degradation rate, fixed) | 0.114 1/h | Methods text; Anderson 2011 Nucleic Acids Res ref 36 |
 | Mouse blood total volume `v_bl` | 1.533 mL | Table S3 |
 | Cardiac output `q_co` | 605.4 mL/h | Table S3 (10.1 mL/min x 60) |
 | Lung total / vascular volume | 0.182 / 0.0479 mL | Table S3 |
@@ -108,14 +108,14 @@ collects them in one place for review.
 | Volumes | mL |
 | Blood flows | mL/h |
 | Clearances (`cl_lung`, ..., `cl_blood`) | mL/h |
-| `klnp`, `krna`, `kluc`, `kliv` | 1/h |
+| `klnp`, `kdeg_mrna`, `kluc`, `kliv` | 1/h |
 | `slu`, `she`, ..., `sli` | LU/mg protein per ug RNA / h |
 
 Doses are supplied to the `blood` compartment in ug.
 
 # Mass-balance / flux check
 
-With LNP degradation switched off (`klnp -> 0`, `krna` decoupled from
+With LNP degradation switched off (`klnp -> 0`, `kdeg_mrna` decoupled from
 LNP, `cl_blood -> 0`), the PBPK system is closed: total LNP mass should
 be conserved across blood, blood-cleared, and all tissue
 vascular / intracellular compartments. This catches structural ODE
@@ -377,7 +377,7 @@ production rates `S_RI,or` are estimated separately.
   (`kluc` = 0.0940 vs 0.250 1/h; `kliv` = 0.247 vs 0.258 1/h). The
   packaged file uses the homogenate-assay values. To switch to BLI,
   override `lslu` through `lsli`, `lkluc`, and `lkliv` per Table 2.
-* **mRNA degradation rate (`krna`) is fixed.** The paper's Methods
+* **mRNA degradation rate (`kdeg_mrna`) is fixed.** The paper's Methods
   section sources `kRNA = 0.114 1/h` from prior in vitro work
   (Anderson et al. 2011 *Nucleic Acids Res* 39:9329-9338, reference
   36) and holds it constant during the PBPK fit. The file encodes

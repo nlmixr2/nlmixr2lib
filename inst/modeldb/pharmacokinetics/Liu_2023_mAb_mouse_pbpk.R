@@ -167,7 +167,7 @@ Liu_2023_mAb_mouse_pbpk <- function() {
     # which Liu 2023 cites as reference 36 and adopts unchanged.
     lfcrn  <- fixed(log(4.98e-5)); label("Endosomal FcRn concentration (mol/L)")                 # inherited from Shah & Betts 2012 Table 6 (CV% 11.1)
     lkdeg  <- fixed(log(42.9));    label("Endosomal degradation rate of FcRn-unbound mAb (1/h)") # inherited from Shah & Betts 2012 Table 6 (CV% 15.7)
-    lclnlf <- fixed(log(9.1));     label("Lymph-node-to-plasma transfer scaling C_LNLF (unitless)")         # inherited from Shah & Betts 2012 Table 6 (CV% > 50)
+    lf_lymph_node_flow <- fixed(log(9.1));     label("Lymph-node-to-plasma transfer scaling C_LNLF (unitless)")         # inherited from Shah & Betts 2012 Table 6 (CV% > 50)
     lkon   <- fixed(log(8.06e7));  label("FcRn-IgG association rate constant; mouse (1/M/h)")    # inherited from Shah & Betts 2012 text p.73, mouse value
     lkoff  <- fixed(log(6.55));    label("FcRn-IgG dissociation rate constant; mouse (1/h)")     # inherited from Shah & Betts 2012 text p.73, mouse value
 
@@ -186,7 +186,7 @@ Liu_2023_mAb_mouse_pbpk <- function() {
     clup_pv <- exp(lclup)
     fcrn_M  <- exp(lfcrn)
     kdeg    <- exp(lkdeg)
-    c_lnlf  <- exp(lclnlf)
+    c_lnlf  <- exp(lf_lymph_node_flow)
     kon_M   <- exp(lkon)
     koff    <- exp(lkoff)
 

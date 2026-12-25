@@ -168,7 +168,7 @@ Pandey_2023_hydroxyurea <- function() {
     # there). Hourly rates converted to 1/day (x 24).
     lfdepot <- log(0.12); label("Oral bioavailability F (fraction)") # Pandey 2022 Table 2: F = 0.12 (0.04)
     lktr <- log(5.02 * 24); label("Transit-absorption rate constant ktr (1/day)") # Pandey 2022 Table 2: ktr = 5.02 (2.61) 1/h
-    lnn <- log(1.14); label("Transit exponent Nt; the chain has Nt + 1 compartments (unitless)") # Pandey 2022 Table 2: Nt = 1.14 (1.08)
+    lntr <- log(1.14); label("Transit exponent Nt; the chain has Nt + 1 compartments (unitless)") # Pandey 2022 Table 2: Nt = 1.14 (1.08)
     lkel <- log(0.54 * 24); label("Plasma elimination rate constant ke (1/day)") # Pandey 2022 Table 2: ke = 0.54 (0.26) 1/h
 
     # Erythropoiesis and MCV (Pandey 2022 Table 3, 'Median' column;
@@ -204,7 +204,7 @@ Pandey_2023_hydroxyurea <- function() {
     # Individual parameters
     fdepot <- exp(lfdepot)
     ktr <- exp(lktr)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     kel <- exp(lkel)
 
     psi_rbc <- exp(lpsi_rbc)
@@ -253,8 +253,8 @@ Pandey_2023_hydroxyurea <- function() {
     Cavg <- 0
     if (!is.na(tad_dose) && !is.na(dose_amt) && dose_amt > 0) {
       if (tad_dose > 0) {
-        transit_in <- exp(log(fdepot * dose_amt) + log(ktr) + nn * log(ktr * tad_dose) -
-          ktr * tad_dose - lgamma(nn + 1))
+        transit_in <- exp(log(fdepot * dose_amt) + log(ktr) + ntr * log(ktr * tad_dose) -
+          ktr * tad_dose - lgamma(ntr + 1))
       }
       # Daily average plasma concentration (Text S2: the PK model is
       # simulated each day with that day's dose and averaged). The day's

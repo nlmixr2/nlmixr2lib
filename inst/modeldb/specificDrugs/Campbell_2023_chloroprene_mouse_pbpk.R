@@ -230,7 +230,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     molar_vol <- fixed(24450); label("Ideal-gas molar volume for ppm<->mg/L (mL/mol)") # supplement code, CIX=CONC*MW/24450
 
     # --- Parent CP oxidation, mouse (Table S6 central value; Clewell 2019) ----
-    vmaxc <- fixed(7.99); label("CP oxidation Vmax, liver (mg/h/kg^0.75)") # Table S6, VMAXC
+    vmax_liver <- fixed(7.99); label("CP oxidation Vmax, liver (mg/h/kg^0.75)") # Table S6, VMAXC
     km <- fixed(0.040); label("CP oxidation Km, liver (mg/L)") # Table S6, KM
     vmaxclu <- fixed(0.120); label("CP oxidation Vmax, lung (mg/h/kg^0.75)") # Table S6, VMAXCLU
     kmlu <- fixed(0.210); label("CP oxidation Km, lung (mg/L)") # Table S6, KMLU
@@ -301,7 +301,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     vr <- fvol_rapidly_perfused * WT * (vtot_b / vtot)
     vk <- fvol_kidney * WT * (vtot_b / vtot)
 
-    vmax <- vmaxc * WT^e_wt_flow
+    vmax <- vmax_liver * WT^e_wt_flow
     vmaxlu <- vmaxclu * WT^e_wt_flow
     vmax1 <- vmaxc1 * WT^e_wt_flow
     vmaxlu1 <- vmaxclu1 * WT^e_wt_flow

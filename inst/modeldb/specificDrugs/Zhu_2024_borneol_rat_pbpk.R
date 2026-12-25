@@ -178,7 +178,7 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     # Both are MEASURED in vitro (Methods 2.2.1 / 2.2.2; Results 3.1.1).
     # ------------------------------------------------------------------
     bpr  <- fixed(1.10)   ; label("Blood:plasma concentration ratio (unitless)")       # Table 1 rat R_b; Results 3.1.1 average of 1.11/1.09/1.11 at 100/300/900 ng/mL
-    fup <- fixed(0.2870) ; label("Fraction unbound in plasma (unitless)")             # Table 1 rat f_u,p 28.70%; Results 3.1.1 (mean protein binding 71.30%)
+    fu <- fixed(0.2870) ; label("Fraction unbound in plasma (unitless)")             # Table 1 rat f_u,p 28.70%; Results 3.1.1 (mean protein binding 71.30%)
 
     # ------------------------------------------------------------------
     # Unbound whole-organ in vivo intrinsic clearances (mL/min/kg body
@@ -312,9 +312,9 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     #    own well-stirred organ clearances (Results 3.1.3: liver 46.6,
     #    kidney 24.4, intestine 3.90 mL/min/kg for the rat).
     # ================================================================
-    elim_liver     <- clint_hepatic     * 1e-3 * bw * fup * c_liver     / kp_liver
-    elim_kidney    <- clint_renal    * 1e-3 * bw * fup * c_kidney    / kp_kidney
-    elim_intestine <- clint_intestine * 1e-3 * bw * fup * c_intestine / kp_intestine
+    elim_liver     <- clint_hepatic     * 1e-3 * bw * fu * c_liver     / kp_liver
+    elim_kidney    <- clint_renal    * 1e-3 * bw * fu * c_kidney    / kp_kidney
+    elim_intestine <- clint_intestine * 1e-3 * bw * fu * c_intestine / kp_intestine
 
     # ================================================================
     # 5. Perfusion-rate-limited, non-eliminating tissues (Equation 7).

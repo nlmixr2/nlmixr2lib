@@ -86,10 +86,10 @@ Guo_2026_imipenem_planktonic <- function() {
     lkel <- fixed(log(0.198)); label("First-order in vitro imipenem degradation rate constant, k; literature average (1/h)") # Table S3, Imipenem: k = 0.198 h^-1 (mean of Swanson 1986 and White 1996)
 
     # --- Planktonic natural growth kinetics (Eq. 1, Table 1, pooled control fit) ---
-    kgs <- 0.9; label("Maximal growth rate constant of susceptible planktonic bacteria, kgs (1/h)") # Table 1, Planktonic (pooled controls, footnote a): kgs = 0.9 h^-1 (RSE 8%)
-    kgr <- fixed(0); label("Maximal growth rate constant of resistant planktonic bacteria, kgr (1/h)") # Table 1, Planktonic Imipenem (footnote c): converged to 0 and fixed as 0
-    log10b0 <- 5.67; label("Baseline planktonic bacterial count, B0 (log10 CFU/mL)") # Table 1, Planktonic (pooled controls, footnote a): B0 = 5.67 log10 CFU/mL (RSE 2%)
-    log10bmax <- 9.52; label("Stationary-phase planktonic bacterial count, Bmax (log10 CFU/mL)") # Table 1, Planktonic (pooled controls, footnote a): Bmax = 9.52 log10 CFU/mL (RSE 1%)
+    kgrow_susceptible <- 0.9; label("Maximal growth rate constant of susceptible planktonic bacteria, kgs (1/h)") # Table 1, Planktonic (pooled controls, footnote a): kgs = 0.9 h^-1 (RSE 8%)
+    kgrow_resistant <- fixed(0); label("Maximal growth rate constant of resistant planktonic bacteria, kgr (1/h)") # Table 1, Planktonic Imipenem (footnote c): converged to 0 and fixed as 0
+    log10_cfu0 <- 5.67; label("Baseline planktonic bacterial count, B0 (log10 CFU/mL)") # Table 1, Planktonic (pooled controls, footnote a): B0 = 5.67 log10 CFU/mL (RSE 2%)
+    log10_cfumax <- 9.52; label("Stationary-phase planktonic bacterial count, Bmax (log10 CFU/mL)") # Table 1, Planktonic (pooled controls, footnote a): Bmax = 9.52 log10 CFU/mL (RSE 1%)
 
     # --- Imipenem PD on planktonic bacteria (Eqs. 2, 7, 8, Table 1) ---
     neglog10ksr <- 1.46; label("Negative log10 susceptible-to-resistant transfer rate constant, -log10(ksr) (unitless)") # Table 1, Planktonic Imipenem: ksr = 1.46 (-log10 h^-1, RSE 8%); Discussion confirms 10^-1.46 h^-1
@@ -102,7 +102,7 @@ Guo_2026_imipenem_planktonic <- function() {
 
   model({
     kel <- exp(lkel)
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
 
     # In vitro imipenem degradation (Suppl. Eq. S3): dose nominal C0 (mg/L)
     # into cdrug at t = 0.
@@ -119,11 +119,11 @@ Guo_2026_imipenem_planktonic <- function() {
     }
 
     # Bacterial growth and killing ODEs (Eqs. 7-8)
-    d/dt(S) <- (1 - (S + R) / bmax) * kgs * S - ksr_eff * S - edrug_s * S
-    d/dt(R) <- (1 - (S + R) / bmax) * kgr * R + ksr_eff * S - edrug_r * R
+    d/dt(S) <- (1 - (S + R) / bmax) * kgrow_susceptible * S - ksr_eff * S - edrug_s * S
+    d/dt(R) <- (1 - (S + R) / bmax) * kgrow_resistant * R + ksr_eff * S - edrug_r * R
 
     # Initial conditions
-    S(0) <- 10^log10b0
+    S(0) <- 10^log10_cfu0
     R(0) <- 0
     cdrug(0) <- 0
 

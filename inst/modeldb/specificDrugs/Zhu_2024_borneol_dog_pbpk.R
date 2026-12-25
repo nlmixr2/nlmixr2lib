@@ -163,7 +163,7 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     # Blood binding and blood:plasma ratio -- Table 1 dog R_b and f_u,p rows.
     # ------------------------------------------------------------------
     bpr  <- fixed(0.92)   ; label("Blood:plasma concentration ratio (unitless)")       # Table 1 dog R_b; Results 3.1.1 average of 0.92/0.92/0.91
-    fup <- fixed(0.2577) ; label("Fraction unbound in plasma (unitless)")             # Table 1 dog f_u,p 25.77%; Results 3.1.1 (mean protein binding 74.23%)
+    fu <- fixed(0.2577) ; label("Fraction unbound in plasma (unitless)")             # Table 1 dog f_u,p 25.77%; Results 3.1.1 (mean protein binding 74.23%)
 
     # ------------------------------------------------------------------
     # Unbound whole-organ in vivo intrinsic clearances (mL/min/kg body
@@ -277,9 +277,9 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     #    organ clearances (Results 3.1.3: dog liver 37.8, kidney 5.50
     #    mL/min/kg). The intestinal term is identically zero for the dog.
     # ================================================================
-    elim_liver     <- clint_hepatic     * 1e-3 * bw * fup * c_liver     / kp_liver
-    elim_kidney    <- clint_renal    * 1e-3 * bw * fup * c_kidney    / kp_kidney
-    elim_intestine <- clint_intestine * 1e-3 * bw * fup * c_intestine / kp_intestine
+    elim_liver     <- clint_hepatic     * 1e-3 * bw * fu * c_liver     / kp_liver
+    elim_kidney    <- clint_renal    * 1e-3 * bw * fu * c_kidney    / kp_kidney
+    elim_intestine <- clint_intestine * 1e-3 * bw * fu * c_intestine / kp_intestine
 
     # ================================================================
     # 5. Perfusion-rate-limited, non-eliminating tissues (Equation 7).

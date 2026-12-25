@@ -126,7 +126,7 @@ table below collects them.
 | `lvc` (durlobactam Vc) | 12.5 L | Table 1, Durlobactam, `Vc` |
 | `lq` (durlobactam Q) | 4.43 L/h | Table 1, Durlobactam, `Q` |
 | `lvp` (durlobactam Vp) | 5.83 L | Table 1, Durlobactam, `Vp` |
-| `f_renal` (durlobactam FE) | 0.479 (FIXED) | Table 1, Durlobactam, `FE (%)`; Results, model-development paragraph 1 |
+| `fe` (durlobactam FE) | 0.479 (FIXED) | Table 1, Durlobactam, `FE (%)`; Results, model-development paragraph 1 |
 | `e_region_eastasia_cl` | -0.199 | Table 1, Durlobactam, `CLEASIAFL1` |
 | `e_wt_cl` | 0.646 | Table 1, Durlobactam, `CLWTKG1` |
 | `e_habp_vabp_vc` | 1.52 | Table 1, Durlobactam, `V1INFTYPN1&2 (HABP and VABP)` |

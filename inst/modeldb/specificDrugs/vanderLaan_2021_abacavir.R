@@ -110,7 +110,7 @@ vanderLaan_2021_abacavir <- function() {
     lvp <- log(12.0); label("Apparent peripheral volume Vp/F at 15 kg (L)") # Table 2 Vp = 12.0 L
     lka <- log(1.77); label("First-order absorption rate constant ka (1/h)") # Table 2 ka = 1.77 1/h
     lmtt <- log(0.458); label("Absorption mean transit time MTT for tablets (h)") # Table 2 'MTT-tablet' = 0.458 h
-    lnn <- log(3.70); label("Number of absorption transit compartments NN (unitless)") # Table 2 NN = 3.70
+    lntr <- log(3.70); label("Number of absorption transit compartments NN (unitless)") # Table 2 NN = 3.70
     lfdepot <- fixed(log(1)); label("Relative bioavailability F, typical value (fraction)") # Table 2 F = 1 (fixed)
 
     # Formulation effect on MTT
@@ -158,7 +158,7 @@ vanderLaan_2021_abacavir <- function() {
     vp <- exp(lvp) * (WT / 15)^e_wt_vc_vp
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt) * (1 + e_susp_mtt * (1 - FORM_TABLET))
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot)
 
     kel <- cl / vc
@@ -168,7 +168,7 @@ vanderLaan_2021_abacavir <- function() {
     # 4. Savic transit chain (ktr = (nn + 1) / mtt) into the absorption depot.
     #    transit() reads the dose from podo(depot) and scales it by fdepot;
     #    f(depot) <- 0 stops the dose also entering the depot as a bolus.
-    d/dt(depot) <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     f(depot) <- 0

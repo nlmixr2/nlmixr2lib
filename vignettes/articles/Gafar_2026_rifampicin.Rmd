@@ -97,7 +97,7 @@ residual-error rows (see *Assumptions and deviations*).
 | `lvc` | 22.8 L | Table 2 "Volume of distribution, V"; `$THETA (0, 22.8) ;[V]` |
 | `lka` | 4.38 /h | Table 2 "Absorption rate constant, Ka" (4.4); `$THETA (0, 4.38) ;[KA]` |
 | `lmtt` | 0.768 h | Table 2 "Mean transit time, MTT" (0.8); `$THETA (0, 0.768) ;[MTT]` |
-| `lnn` | 17.9 | Table 2 "Number of transit compartments, NN"; `$THETA (0, 17.9) ;[NN]` |
+| `lntr` | 17.9 | Table 2 "Number of transit compartments, NN"; `$THETA (0, 17.9) ;[NN]` |
 | `lfdepot` | 1 fixed | Table 2 "Prehepatic bioavailability, F: 1 fixed"; `$THETA (1) FIX ;[BIO]` |
 | `lkm` | 4.16 (log scale) | Table 2 "Michaelis-Menten constant, Km = 64.1 mg/L" with footnote d "Km was log-transformed during estimation"; `$THETA (0, 4.16) ;[LOGKM]`, exp(4.16) = 64.07 |
 | `lq_liver` | 90 L/h fixed | Table 2 "Hepatic blood flow, QH: 90 fixed"; `$THETA (90) FIX ;[QH]` |
@@ -117,7 +117,7 @@ residual-error rows (see *Assumptions and deviations*).
 | `propSd_Cc_intensive` | 0.187 | `$THETA (0, 0.187) ;[PROP-ITS1]`; Table 2 prints 45.3 (see erratum below) |
 | `addSd` | 0.025 mg/L fixed | Table 2 "Additive, mg/L: 0.025 fixed" with footnote e; `$ERROR ADD = LLOQ/5 + THETA(15)` with LLOQ 0.125 and `$THETA (0) FIX` |
 | `d/dt(depot)`, `d/dt(liver)`, `d/dt(central)` | n/a | Figure 1 caption (equations for CLH, EH, CLint, ktr) and `$DES DADT(1)`-`DADT(3)` of Appendix 1 |
-| `transit(nn, mtt, fdepot)` | n/a | `$PK PIZZA = LOG(BIO*PD*KTR+0.00001)-GAMLN(NN+1)` with `$DES TRANSIT = EXP(PIZZA+NN*LOG(KTT)-KTT)`, `KTR = (NN+1)/MTT` (Figure 1 caption) |
+| `transit(ntr, mtt, fdepot)` | n/a | `$PK PIZZA = LOG(BIO*PD*KTR+0.00001)-GAMLN(NN+1)` with `$DES TRANSIT = EXP(PIZZA+NN*LOG(KTT)-KTT)`, `KTR = (NN+1)/MTT` (Figure 1 caption) |
 | FFM (Janmahasatian) | n/a | Table 1 footnote a / Table S4 footnote a |
 
 # Structural identities

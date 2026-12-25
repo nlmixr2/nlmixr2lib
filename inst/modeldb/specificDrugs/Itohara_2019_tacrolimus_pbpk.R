@@ -169,7 +169,7 @@ Itohara_2019_tacrolimus_pbpk <- function() {
     gr <- fixed(0.6); label("Graft-to-standard liver size ratio at transplantation (unitless)") # Methods 'GR was assumed to be 60%'; control stream LVD = LVR*0.6
 
     # ---- Blood flows -------------------------------------------------------
-    qco <- fixed(251); label("Cardiac output (L/h)") # NOT PRINTED: back-solved from the same CL and Fh targets (hepatic blood flow 64.0 L/h = 0.255 x qco)
+    qc <- fixed(251); label("Cardiac output (L/h)") # NOT PRINTED: back-solved from the same CL and Fh targets (hepatic blood flow 64.0 L/h = 0.255 x qco)
     fq_liver_male <- fixed(0.255); label("Hepatic blood flow as a fraction of cardiac output, male (unitless)") # control stream 'B=CO*0.255'
     fq_liver_female <- fixed(0.280); label("Hepatic blood flow as a fraction of cardiac output, female (unitless)") # control stream 'B=CO*0.280'
     fq_portal_vein_male <- fixed(0.19); label("Portal-vein blood flow as a fraction of cardiac output, male (unitless)") # control stream 'C=CO*0.19'
@@ -220,8 +220,8 @@ Itohara_2019_tacrolimus_pbpk <- function() {
       mppgl_vliver * f_regen * ufac
     clint_hb <- fu / bpr * clint_h
 
-    qh <- qco * (fq_liver_male + SEXF * (fq_liver_female - fq_liver_male))
-    qpv <- qco * (fq_portal_vein_male + SEXF * (fq_portal_vein_female - fq_portal_vein_male))
+    qh <- qc * (fq_liver_male + SEXF * (fq_liver_female - fq_liver_male))
+    qpv <- qc * (fq_portal_vein_male + SEXF * (fq_portal_vein_female - fq_portal_vein_male))
 
     # Well-stirred liver, SI Eq. 4 and 7.
     cl <- qh * clint_hb / (qh + clint_hb)

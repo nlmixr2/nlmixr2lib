@@ -85,8 +85,8 @@ Wang_2010_romiplostim <- function() {
     lka    <- log(0.0254);  label("First-order SC absorption rate ka (1/h)")                               # Wang 2010 Table I: ka = 0.0254 1/h (RSE 20%)
     lvc    <- log(0.0683);  label("Apparent central volume Vc per body weight (L/kg)")                     # Wang 2010 Table I: Vc = 0.0683 L/kg (RSE 21%)
     lkel   <- log(0.0382);  label("First-order linear elimination rate kel (1/h)")                         # Wang 2010 Table I: kel = 0.0382 1/h (RSE 48%)
-    lkcp   <- log(0.0806);  label("Central-to-peripheral first-order rate kcp (1/h)")                      # Wang 2010 Table I: kcp = 0.0806 1/h (RSE 11%)
-    lkpc   <- log(0.0148);  label("Peripheral-to-central first-order rate kpc (1/h)")                      # Wang 2010 Table I: kpc = 0.0148 1/h (RSE 27%)
+    lk12   <- log(0.0806);  label("Central-to-peripheral first-order rate kcp (1/h)")                      # Wang 2010 Table I: kcp = 0.0806 1/h (RSE 11%)
+    lk21   <- log(0.0148);  label("Peripheral-to-central first-order rate kpc (1/h)")                      # Wang 2010 Table I: kpc = 0.0148 1/h (RSE 27%)
     lfdepot <- log(0.499);  label("Absolute SC bioavailability F (unitless)")                              # Wang 2010 Table I: F = 0.499 (RSE 47%)
 
     # ---------------------------------------------------------------------
@@ -141,8 +141,8 @@ Wang_2010_romiplostim <- function() {
     ka    <- exp(lka)
     vc    <- exp(lvc) * WT          # L (per-kg parameter * body weight)
     kel   <- exp(lkel)
-    kcp   <- exp(lkcp)
-    kpc   <- exp(lkpc)
+    k12   <- exp(lk12)
+    k21   <- exp(lk21)
     fdepot <- exp(lfdepot)
 
     kint  <- exp(lkint)
@@ -193,9 +193,9 @@ Wang_2010_romiplostim <- function() {
     # ---------------------------------------------------------------------
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot - kel * cfree * vc -
-                          kcp * cfree * vc + kpc * peripheral1 -
+                          k12 * cfree * vc + k21 * peripheral1 -
                           kint * complex * vc
-    d/dt(peripheral1) <-  kcp * cfree * vc - kpc * peripheral1
+    d/dt(peripheral1) <-  k12 * cfree * vc - k21 * peripheral1
 
     # SC bioavailability applied to the depot (IV doses enter `central`
     # directly with f = 1 by default).

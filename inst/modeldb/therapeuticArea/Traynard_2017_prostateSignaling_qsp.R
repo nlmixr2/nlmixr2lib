@@ -463,7 +463,7 @@ Traynard_2017_prostateSignaling_qsp <- function() {
     # intervals.
     # =====================================================================
 
-    nhill <- fixed(3) ; label("Hill exponent n of every edge transfer function (unitless)") # supplement CellNOptR_optimisation.R: createLBodeContPars(..., default_n = 3, opt_n = FALSE)
+    hill <- fixed(3) ; label("Hill exponent n of every edge transfer function (unitless)") # supplement CellNOptR_optimisation.R: createLBodeContPars(..., default_n = 3, opt_n = FALSE)
     basal <- fixed(0.5) ; label("Normalized basal node activity, used as the initial condition of every state (unitless)") # Traynard 2017 'Training the logic-based ODE model with CellNOpt' step 3: 'all initial conditions are set to 0.5 (which is the basal state, or the state at time 0)'
 
     # ---------------------------------------------------------------------
@@ -541,43 +541,43 @@ Traynard_2017_prostateSignaling_qsp <- function() {
     # =====================================================================
 
     # --- Receptor layer: one stimulus covariate into one receptor node ----
-    fEgfEgfr <- 1 - (1 - STIM_EGF_NORM)^nhill / ((1 - STIM_EGF_NORM)^nhill + k_egf_egfr^nhill) * (1 + k_egf_egfr^nhill)
-    fIgf1Igf1r <- 1 - (1 - STIM_IGF1_NORM)^nhill / ((1 - STIM_IGF1_NORM)^nhill + k_igf1_igf1r^nhill) * (1 + k_igf1_igf1r^nhill)
-    fIl6Il6r <- 1 - (1 - STIM_IL6_NORM)^nhill / ((1 - STIM_IL6_NORM)^nhill + k_il6_il6r^nhill) * (1 + k_il6_il6r^nhill)
-    fTnfaTnfr <- 1 - (1 - STIM_TNFA_NORM)^nhill / ((1 - STIM_TNFA_NORM)^nhill + k_tnfa_tnfr^nhill) * (1 + k_tnfa_tnfr^nhill)
+    fEgfEgfr <- 1 - (1 - STIM_EGF_NORM)^hill / ((1 - STIM_EGF_NORM)^hill + k_egf_egfr^hill) * (1 + k_egf_egfr^hill)
+    fIgf1Igf1r <- 1 - (1 - STIM_IGF1_NORM)^hill / ((1 - STIM_IGF1_NORM)^hill + k_igf1_igf1r^hill) * (1 + k_igf1_igf1r^hill)
+    fIl6Il6r <- 1 - (1 - STIM_IL6_NORM)^hill / ((1 - STIM_IL6_NORM)^hill + k_il6_il6r^hill) * (1 + k_il6_il6r^hill)
+    fTnfaTnfr <- 1 - (1 - STIM_TNFA_NORM)^hill / ((1 - STIM_TNFA_NORM)^hill + k_tnfa_tnfr^hill) * (1 + k_tnfa_tnfr^hill)
 
     # --- Androgen receptor: OR(AKT, DHT) ---------------------------------
-    fAktAr <- 1 - (1 - AKT)^nhill / ((1 - AKT)^nhill + k_akt_ar^nhill) * (1 + k_akt_ar^nhill)
-    fDhtAr <- 1 - (1 - STIM_DHT_NORM)^nhill / ((1 - STIM_DHT_NORM)^nhill + k_dht_ar^nhill) * (1 + k_dht_ar^nhill)
+    fAktAr <- 1 - (1 - AKT)^hill / ((1 - AKT)^hill + k_akt_ar^hill) * (1 + k_akt_ar^hill)
+    fDhtAr <- 1 - (1 - STIM_DHT_NORM)^hill / ((1 - STIM_DHT_NORM)^hill + k_dht_ar^hill) * (1 + k_dht_ar^hill)
 
     # --- PI3K: OR(AR, EGFR, IGF1_R) --------------------------------------
-    fArPi3k <- 1 - (1 - AR)^nhill / ((1 - AR)^nhill + k_ar_pi3k^nhill) * (1 + k_ar_pi3k^nhill)
-    fEgfrPi3k <- 1 - (1 - EGFR)^nhill / ((1 - EGFR)^nhill + k_egfr_pi3k^nhill) * (1 + k_egfr_pi3k^nhill)
-    fIgf1rPi3k <- 1 - (1 - IGF1_R)^nhill / ((1 - IGF1_R)^nhill + k_igf1r_pi3k^nhill) * (1 + k_igf1r_pi3k^nhill)
+    fArPi3k <- 1 - (1 - AR)^hill / ((1 - AR)^hill + k_ar_pi3k^hill) * (1 + k_ar_pi3k^hill)
+    fEgfrPi3k <- 1 - (1 - EGFR)^hill / ((1 - EGFR)^hill + k_egfr_pi3k^hill) * (1 + k_egfr_pi3k^hill)
+    fIgf1rPi3k <- 1 - (1 - IGF1_R)^hill / ((1 - IGF1_R)^hill + k_igf1r_pi3k^hill) * (1 + k_igf1r_pi3k^hill)
 
     # --- Single-input edges of the PI3K / mTOR and JAK-STAT arms ---------
-    fPi3kAkt <- 1 - (1 - PI3K)^nhill / ((1 - PI3K)^nhill + k_pi3k_akt^nhill) * (1 + k_pi3k_akt^nhill)
-    fAktMtor <- 1 - (1 - AKT)^nhill / ((1 - AKT)^nhill + k_akt_mtor^nhill) * (1 + k_akt_mtor^nhill)
-    fMtorRps6 <- 1 - (1 - mTOR)^nhill / ((1 - mTOR)^nhill + k_mtor_rps6^nhill) * (1 + k_mtor_rps6^nhill)
-    fAktGsk3a <- 1 - (1 - AKT)^nhill / ((1 - AKT)^nhill + k_akt_gsk3a^nhill) * (1 + k_akt_gsk3a^nhill)
-    fIl6rJak <- 1 - (1 - IL6R)^nhill / ((1 - IL6R)^nhill + k_il6r_jak^nhill) * (1 + k_il6r_jak^nhill)
-    fJakStat3 <- 1 - (1 - Jak)^nhill / ((1 - Jak)^nhill + k_jak_stat3^nhill) * (1 + k_jak_stat3^nhill)
+    fPi3kAkt <- 1 - (1 - PI3K)^hill / ((1 - PI3K)^hill + k_pi3k_akt^hill) * (1 + k_pi3k_akt^hill)
+    fAktMtor <- 1 - (1 - AKT)^hill / ((1 - AKT)^hill + k_akt_mtor^hill) * (1 + k_akt_mtor^hill)
+    fMtorRps6 <- 1 - (1 - mTOR)^hill / ((1 - mTOR)^hill + k_mtor_rps6^hill) * (1 + k_mtor_rps6^hill)
+    fAktGsk3a <- 1 - (1 - AKT)^hill / ((1 - AKT)^hill + k_akt_gsk3a^hill) * (1 + k_akt_gsk3a^hill)
+    fIl6rJak <- 1 - (1 - IL6R)^hill / ((1 - IL6R)^hill + k_il6r_jak^hill) * (1 + k_il6r_jak^hill)
+    fJakStat3 <- 1 - (1 - Jak)^hill / ((1 - Jak)^hill + k_jak_stat3^hill) * (1 + k_jak_stat3^hill)
 
     # --- RAS: OR(Jak, EGFR) ----------------------------------------------
-    fJakRas <- 1 - (1 - Jak)^nhill / ((1 - Jak)^nhill + k_jak_ras^nhill) * (1 + k_jak_ras^nhill)
-    fEgfrRas <- 1 - (1 - EGFR)^nhill / ((1 - EGFR)^nhill + k_egfr_ras^nhill) * (1 + k_egfr_ras^nhill)
+    fJakRas <- 1 - (1 - Jak)^hill / ((1 - Jak)^hill + k_jak_ras^hill) * (1 + k_jak_ras^hill)
+    fEgfrRas <- 1 - (1 - EGFR)^hill / ((1 - EGFR)^hill + k_egfr_ras^hill) * (1 + k_egfr_ras^hill)
 
     # --- MAPK and stress arms --------------------------------------------
-    fRasMek <- 1 - (1 - RAS)^nhill / ((1 - RAS)^nhill + k_ras_mek^nhill) * (1 + k_ras_mek^nhill)
-    fMekErk <- 1 - (1 - MEK)^nhill / ((1 - MEK)^nhill + k_mek_erk1_2^nhill) * (1 + k_mek_erk1_2^nhill)
-    fRasRac <- 1 - (1 - RAS)^nhill / ((1 - RAS)^nhill + k_ras_rac^nhill) * (1 + k_ras_rac^nhill)
-    fRacP38 <- 1 - (1 - Rac)^nhill / ((1 - Rac)^nhill + k_rac_p38^nhill) * (1 + k_rac_p38^nhill)
-    fP38Hsp27 <- 1 - (1 - p38)^nhill / ((1 - p38)^nhill + k_p38_hsp27^nhill) * (1 + k_p38_hsp27^nhill)
+    fRasMek <- 1 - (1 - RAS)^hill / ((1 - RAS)^hill + k_ras_mek^hill) * (1 + k_ras_mek^hill)
+    fMekErk <- 1 - (1 - MEK)^hill / ((1 - MEK)^hill + k_mek_erk1_2^hill) * (1 + k_mek_erk1_2^hill)
+    fRasRac <- 1 - (1 - RAS)^hill / ((1 - RAS)^hill + k_ras_rac^hill) * (1 + k_ras_rac^hill)
+    fRacP38 <- 1 - (1 - Rac)^hill / ((1 - Rac)^hill + k_rac_p38^hill) * (1 + k_rac_p38^hill)
+    fP38Hsp27 <- 1 - (1 - p38)^hill / ((1 - p38)^hill + k_p38_hsp27^hill) * (1 + k_p38_hsp27^hill)
 
     # --- JNK: OR(TNFR, Rac); IKKa: single input --------------------------
-    fTnfrJnk <- 1 - (1 - TNFR)^nhill / ((1 - TNFR)^nhill + k_tnfr_jnk^nhill) * (1 + k_tnfr_jnk^nhill)
-    fRacJnk <- 1 - (1 - Rac)^nhill / ((1 - Rac)^nhill + k_rac_jnk^nhill) * (1 + k_rac_jnk^nhill)
-    fTnfrIkka <- 1 - (1 - TNFR)^nhill / ((1 - TNFR)^nhill + k_tnfr_ikka^nhill) * (1 + k_tnfr_ikka^nhill)
+    fTnfrJnk <- 1 - (1 - TNFR)^hill / ((1 - TNFR)^hill + k_tnfr_jnk^hill) * (1 + k_tnfr_jnk^hill)
+    fRacJnk <- 1 - (1 - Rac)^hill / ((1 - Rac)^hill + k_rac_jnk^hill) * (1 + k_rac_jnk^hill)
+    fTnfrIkka <- 1 - (1 - TNFR)^hill / ((1 - TNFR)^hill + k_tnfr_ikka^hill) * (1 + k_tnfr_ikka^hill)
 
     # =====================================================================
     # Continuous Boolean targets B_j. For a single activating input the

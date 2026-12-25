@@ -108,7 +108,7 @@ Klapproth_2020_ferucarbotran_mouse <- function() {
     lkbile <- log(1.722); label("Transfer rate constant liver -> small-intestine contents, k3,8 (1/h)") # Table S1: Liver -> Sm. Intest. k3,8 = 1.722
     lkst <- log(82.52); label("Transfer rate constant stomach -> small-intestine contents, k10,8 (1/h)") # Table S1: Stomach -> Sm. Intest. k10,8 = 82.52
     lk_intestine_colon <- log(748.6); label("Transfer rate constant small-intestine contents -> colon, k8,9 (1/h)") # Table S1: Sm. Intest. -> Colon k8,9 = 748.6
-    lkfec <- log(36.12); label("Excretion rate constant colon -> faeces, kExc (1/h)") # Table S1: Colon -> Excretion kExc = 36.12
+    lkfeces <- log(36.12); label("Excretion rate constant colon -> faeces, kExc (1/h)") # Table S1: Colon -> Excretion kExc = 36.12
   })
   model({
     k_central_tumor <- exp(lk_central_tumor)
@@ -142,7 +142,7 @@ Klapproth_2020_ferucarbotran_mouse <- function() {
     kbile <- exp(lkbile)
     kst <- exp(lkst)
     k_intestine_colon <- exp(lk_intestine_colon)
-    kfec <- exp(lkfec)
+    kfeces <- exp(lkfeces)
 
     # Equations 1-14 (state = amount of SPIONs, % of injected dose), plus the
     # tail. Eq. 1: blood receives every emission and loses every uptake.
@@ -169,7 +169,7 @@ Klapproth_2020_ferucarbotran_mouse <- function() {
       kbile * liver - k_intestine_colon * intestine + kst * stomach
     # Eq. 9: colon
     d/dt(colon) <- -k_colon_central * colon + k_central_colon * central +
-      k_intestine_colon * intestine - kfec * colon
+      k_intestine_colon * intestine - kfeces * colon
     d/dt(stomach) <- -k_stomach_central * stomach + k_central_stomach * central - kst * stomach # Eq. 10
     d/dt(brain) <- -k_brain_central * brain + k_central_brain * central # Eq. 11
     d/dt(muscle) <- -k_muscle_central * muscle + k_central_muscle * central # Eq. 12
@@ -179,6 +179,6 @@ Klapproth_2020_ferucarbotran_mouse <- function() {
     # of Figure 1B with the Table S1 tail constants.
     d/dt(tail) <- -k_tail_central * tail + k_central_tail * central
     # Cumulative amount excreted by the kExc pathway (bookkeeping sink).
-    d/dt(a_feces) <- kfec * colon
+    d/dt(a_feces) <- kfeces * colon
   })
 }

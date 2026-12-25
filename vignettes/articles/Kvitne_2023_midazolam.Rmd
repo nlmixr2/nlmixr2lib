@@ -70,8 +70,8 @@ table below collects them.
 | `lvc` (V1) | log(43.1) L | Table S3 (43.1 +/- 14.2) |
 | `lk12` (K23) | log(1.7) 1/h | Table S3 (1.7 +/- 1.2) |
 | `lk21` (K32) | log(18.5) 1/h | Table S3 (18.5 +/- 11.2) |
-| `lk_p1_p2` (K34) | log(23.6) 1/h | Table S3 (23.6 +/- 12.4) |
-| `lk_p2_p1` (K43) | log(1.8) 1/h | Table S3 (1.8 +/- 1.7) |
+| `lk_peripheral1_peripheral2` (K34) | log(23.6) 1/h | Table S3 (23.6 +/- 12.4) |
+| `lk_peripheral2_peripheral1` (K43) | log(1.8) 1/h | Table S3 (1.8 +/- 1.7) |
 | `ltlag` (Tlag) | log(0.093) h | Table S3 (0.093 +/- 0.072) |
 | `logitfdepot` (FA) | logit(0.50) = 0 | Table S3 (0.50 +/- 0.18) |
 | `etalka` ... `etaltlag` | log(1 + CV^2) | Table S3 SD / mean, log-normal approximation |
@@ -86,7 +86,7 @@ The paper numbers its compartments gut = 1, central = 2, peripheral = 3 and
 deep peripheral = 4. In the canonical numbering the gut becomes `depot`, so K23
 and K32 become `k12` and `k21`. K34 and K43 link `peripheral1` and
 `peripheral2`, a pair that no compartment in the standard mammillary
-naming covers, and become `k_p1_p2` and `k_p2_p1`.
+naming covers, and become `k_peripheral1_peripheral2` and `k_peripheral2_peripheral1`.
 
 # Typical-value profile of the study design
 
@@ -431,7 +431,7 @@ parameters.
   it is taken as 0, which leaves the assay error alone.
 - **Compartment numbering.** The paper's K23 / K32 (central <-> peripheral 1)
   map to `k12` / `k21`. K34 / K43 (peripheral 1 <-> peripheral 2, the catenary
-  link) map to `k_p1_p2` / `k_p2_p1`, following the `_<from>_<to>` pattern of
+  link) map to `k_peripheral1_peripheral2` / `k_peripheral2_peripheral1`, following the `_<from>_<to>` pattern of
   the registered one-way catenary clearances `lq_p1_p2` / `lq_p2_c`.
 - **Units.** The Pmetrics output is `X(2)/V2`. With doses in mg and V1 in L this
   gives mg/L, which the model reports in ug/L (factor 1000), the unit of the

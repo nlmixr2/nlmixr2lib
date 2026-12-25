@@ -156,7 +156,7 @@ Zhang_2026_ribociclib_qsp <- function() {
     # ======================================================================
     # Plasma protein binding and CSF partitioning.
     # ======================================================================
-    fup <- fixed(0.12)
+    fu <- fixed(0.12)
     label("Fraction of ribociclib unbound in plasma (unitless)")
     # Zhang 2026 Table 1, physicochemical block, f_up row (source: ref 19,
     # Tien et al.). This is a measured value in breast-cancer patients, so it
@@ -242,7 +242,7 @@ Zhang_2026_ribociclib_qsp <- function() {
     #    predicted Johnson-cohort CSF trough of 82.1 ng/mL at the same dose
     #    (20% apart, different virtual populations).
     # =====================================================================
-    ccsf_ngml <- CP_RIB_NGML * fup * kpuu_csf
+    ccsf_ngml <- CP_RIB_NGML * fu * kpuu_csf
 
     # Converted to the nmol/L scale of kd4, kd6 and cdk0:
     #     C[nmol/L] = C[ng/mL] / MW[g/mol] * 1000

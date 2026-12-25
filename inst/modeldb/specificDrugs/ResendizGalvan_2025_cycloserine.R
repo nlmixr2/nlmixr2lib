@@ -184,7 +184,7 @@ ResendizGalvan_2025_cycloserine <- function() {
     # ---- Absorption ------------------------------------------------------
     lka  <- log(2.15);  label("Absorption rate constant ka out of the depot (1/h)")   # Table 2: absorption rate constant 2.15 1/h (95% CI 1.51-3.55)
     lmtt <- log(0.610); label("Mean transit time of the Savic transit chain (h)")     # Table 2: mean transit time 0.610 h (95% CI 0.362-0.833)
-    lnn  <- fixed(log(4)); label("Number of transit compartments N (unitless)")       # Table 2: NN = 4 fixed (footnote c: fixed to 4 to improve parameter-estimate stability; sensitivity analysis confirmed no significant effect on fit)
+    lntr  <- fixed(log(4)); label("Number of transit compartments N (unitless)")       # Table 2: NN = 4 fixed (footnote c: fixed to 4 to improve parameter-estimate stability; sensitivity analysis confirmed no significant effect on fit)
 
     # Bioavailability was fixed to 1; it is not identifiable from oral-only
     # data, so all disposition parameters above are apparent (CL/F, V/F).
@@ -289,7 +289,7 @@ ResendizGalvan_2025_cycloserine <- function() {
     #    analytical transit() function.
     ka   <- exp(lka  + iov_ka)
     mtt  <- exp(lmtt + iov_mtt)
-    nn   <- exp(lnn)
+    ntr   <- exp(lntr)
     fbio <- exp(lfdepot + iov_fdepot)
 
     # 7. ODE system. The dose lands on depot but the bolus is suppressed via
@@ -297,7 +297,7 @@ ResendizGalvan_2025_cycloserine <- function() {
     #    input rate -- the standard nlmixr2lib transit-absorption idiom
     #    (Smythe_2013_gatifloxacin.R, Vinnard_2017_rifampicin.R).
     kel <- cl / vc
-    d/dt(depot)   <- transit(nn, mtt, fbio) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fbio) - ka * depot
     d/dt(central) <-                          ka * depot - kel * central
     f(depot) <- 0
 

@@ -75,7 +75,7 @@ Germovsek_2019_vancomycin <- function() {
     # fixed to Rhodin 2009, ref 31).
     e_wt_cl <- fixed(0.75); label("Allometric exponent of WT on CL (unitless)") # Methods 'fixed exponent'; Rhodin 2009 Abstract 'allometric coefficient of 3/4'
     e_wt_vc <- fixed(1); label("Allometric exponent of WT on V (unitless)") # Methods 'fixed exponent'; Table 3 'L/70kg'
-    pma50_cl <- fixed(47.7); label("Postmenstrual age at half-maximal maturation of CL (week)") # Rhodin 2009 Abstract 'Half of the adult value is reached at 47.7 post-menstrual weeks'
+    tmat50_cl <- fixed(47.7); label("Postmenstrual age at half-maximal maturation of CL (week)") # Rhodin 2009 Abstract 'Half of the adult value is reached at 47.7 post-menstrual weeks'
     h_pma_cl <- fixed(3.4); label("Hill coefficient of maturation of CL (unitless)") # Rhodin 2009 Abstract 'Hill coefficient of 3.40'
 
     # IIV: Table 3 BSV rows are NONMEM omega^2 variances (Discussion:
@@ -89,7 +89,7 @@ Germovsek_2019_vancomycin <- function() {
 
   model({
     # Fixed Rhodin 2009 sigmoid maturation on postmenstrual age (weeks)
-    fmat_cl <- PAGE^h_pma_cl / (PAGE^h_pma_cl + pma50_cl^h_pma_cl)
+    fmat_cl <- PAGE^h_pma_cl / (PAGE^h_pma_cl + tmat50_cl^h_pma_cl)
 
     cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fmat_cl
     vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc

@@ -75,7 +75,7 @@ parameters, equations, and dimensional units in one place.
 | `lvext` | VE | log(100) | uL | Fixed (from [12]) | Table 1, Eq. 1 |
 | `lvint` | VI | log(0.07) | uL | Fixed (from [12]) | Table 1, Eq. 1 |
 | `lkgrow` | kp | log(0.0198) | 1/h | Estimated (SD 0.002, CV 10.3%) | Table 2, Eq. 3 |
-| `lcellmax` | theta | log(262209) | cells | Estimated (SD 13686, CV 5.2%) | Table 2, Eq. 3 |
+| `lpopmax` | theta | log(262209) | cells | Estimated (SD 13686, CV 5.2%) | Table 2, Eq. 3 |
 | `lemax` | Kdmax | log(0.0435) | 1/h | Estimated (SD 0.0025, CV 5.7%) | Table 2, Eq. 4 |
 | `lec50` | XBHS | log(47.5) | nM | Estimated (SD 9.83, CV 20.7%) | Table 2, Eq. 4 |
 | `lkdecay` | gamma | log(0.0044) | 1/h | Estimated (SD 0.0004, CV 10.3%) | Table 2, Eq. 1 |
@@ -95,7 +95,7 @@ replicate Figure 3): control 10,370 (SD 2,043); 10 nM 12,080 (SD 1,140);
 | `d/dt(conc_dox)` | `kef * (vint / vext) * intracellular_free - kfe * conc_dox` | `(1/h) * (uL/uL) * nM` | `nM/h` | Eq. 1 |
 | `d/dt(intracellular_free)` | `kfe * (vext / vint) * conc_dox - (kef + kbf) * intracellular_free` | `(1/h) * (uL/uL) * nM` | `nM/h` | Eq. 1 |
 | `d/dt(intracellular_bound)` | `kbf * intracellular_free - kdecay * intracellular_bound` | `(1/h) * nM` | `nM/h` | Eq. 1 |
-| `d/dt(cells)` | `kgrow * cells * (1 - cells / cellmax) - kd * cells` | `(1/h) * cells * unitless` | `cells/h` | Eq. 3 |
+| `d/dt(cells)` | `kgrow * cells * (1 - cells / popmax) - kd * cells` | `(1/h) * cells * unitless` | `cells/h` | Eq. 3 |
 | `cint` | `intracellular_free + intracellular_bound` | `nM + nM` | `nM` | Fig. 2, Fig. 5 |
 
 The fractional exponents `1.31` (numerator) and `2.31` (denominator) in Eq. 2
@@ -324,7 +324,7 @@ parameters (Table 2).
 mod_val <- mod |>
   rxode2::ini(
     lkgrow = log(0.0179),
-    lcellmax = log(259710),
+    lpopmax = log(259710),
     lemax = log(0.046),
     lec50 = log(74.4),
     lkdecay = log(0.0033)

@@ -223,7 +223,7 @@ Kim_2026_zolpidem_dsst <- function() {
     lmtt <- fixed(log(0.25))
     label("Mean transit time of the absorption chain (h)")                      # Kim 2026 Table 2: MTT = 0.25 h. Data S2 $THETA(4) = "(0.25) FIX".
 
-    lnn <- fixed(log(19.4))
+    lntr <- fixed(log(19.4))
     label("Number of transit compartments (unitless)")                           # Kim 2026 Table 2: NN = 19.4. Data S2 $THETA(5) = "(19.4) FIX".
 
     lfdepot <- fixed(log(1))
@@ -323,7 +323,7 @@ Kim_2026_zolpidem_dsst <- function() {
     cl     <- exp(lcl + etalcl)
     vc     <- exp(lvc)
     mtt    <- exp(lmtt + etalmtt)
-    nn     <- exp(lnn)
+    ntr     <- exp(lntr)
     fdepot <- exp(lfdepot + etalfdepot)
 
     ic50       <- exp(lic50 + etalic50) * cov_ic50
@@ -339,7 +339,7 @@ Kim_2026_zolpidem_dsst <- function() {
     # Identical to the companion PK model; see modellib("Kim_2026_zolpidem")
     # for the derivation of the Savic transit input from the Data S1 $DES
     # block.
-    d/dt(depot)   <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central
 
     # --- 5. Bioavailability -------------------------------------------------

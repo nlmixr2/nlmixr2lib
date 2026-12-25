@@ -78,7 +78,7 @@ Deroche_2023_ceftolozanetazobactam_PaRrev <- function() {
   ini({
     # --- Bacterial growth (Suppl Text S1 Eqs 2, 6; Table S3) -----------------------
     knet        <- 0.768; label("Net bacterial growth rate constant k_net (1/h)")                 # Table S3, PaR-AmpCPaS/AmpDPaS column: k_net = 0.768 /h
-    log10bmax   <- 9.07; label("Maximal bacterial density B_max (log10 CFU/mL)")                 # Table S3, PaR-AmpCPaS/AmpDPaS column: B_max = 9.07 log10 CFU/mL
+    log10_cfumax   <- 9.07; label("Maximal bacterial density B_max (log10 CFU/mL)")                 # Table S3, PaR-AmpCPaS/AmpDPaS column: B_max = 9.07 log10 CFU/mL
     tlag1       <- fixed(0); label("Growth lag time during the first TKC (h)")           # Table S3, PaR-AmpCPaS/AmpDPaS column: Tlag1 = 0 (fixed)
     tlag2       <- fixed(0); label("Growth lag time during the second TKC (h)")          # Table S3, PaR-AmpCPaS/AmpDPaS column: Tlag2 = 0 (fixed)
 
@@ -102,7 +102,7 @@ Deroche_2023_ceftolozanetazobactam_PaRrev <- function() {
     tlag  <- tlag1 * (OCC == 1) + tlag2 * (OCC == 2)
     delay <- 1 / (1 + (tlag / (tad(bacteria) + 1e-10))^20)
 
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
 
     # Effect = non-adapted Emax term + adapted Emax term (Eq 1 / Suppl Eq 5).
     effect <- emax * cdrug / (ec50off + cdrug) * aroff +

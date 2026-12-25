@@ -164,7 +164,7 @@ Bulitta_2019_pefloxacin <- function() {
     label("CF / healthy ratio on renal clearance (unitless)") # Table 4, 'FFM allometric' row, F_CYF,CLR = 1.53 (SE 12.5%); Table S1 bootstrap median 1.53 (95% CI 1.21-1.78)
     fcyf_clnr <- 0.861
     label("CF / healthy ratio on non-renal clearance (unitless)") # Table 4, 'FFM allometric' row, F_CYF,CLNR = 0.861 (SE 12.3%); Table S1 bootstrap median 0.850 (95% CI 0.694-1.07)
-    fcyf_vss <- 0.916
+    f_cystic_fibrosis_vss <- 0.916
     label("CF / healthy ratio on both volumes of distribution (unitless)") # Table 4, 'FFM allometric' row, F_CYF,VSS = 0.916 (SE 14.7%); Table S1 bootstrap median 0.931 (95% CI 0.739-1.15)
 
     # ---- Allometric scaling by fat-free mass (Bulitta 2019 eqs. 9 and 10) --
@@ -249,8 +249,8 @@ Bulitta_2019_pefloxacin <- function() {
     cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * size_cl * fcyf_clnr^DIS_CF
     q <- exp(lq + etalq) * size_cl
     cl_gut_exsorption <- exp(lcl_gut_exsorption) * size_cl
-    vc <- exp(lvc + etalvc) * size_vc * fcyf_vss^DIS_CF
-    vp <- exp(lvp + etalvp) * size_vp * fcyf_vss^DIS_CF
+    vc <- exp(lvc + etalvc) * size_vc * f_cystic_fibrosis_vss^DIS_CF
+    vp <- exp(lvp + etalvp) * size_vp * f_cystic_fibrosis_vss^DIS_CF
     km <- exp(lkm + etalkm)
 
     # ---- Metabolite formation fractions (Figure S3 lines 65-71) ------------

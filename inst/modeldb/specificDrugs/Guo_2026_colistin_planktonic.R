@@ -103,9 +103,9 @@ Guo_2026_colistin_planktonic <- function() {
     lkel <- fixed(log(0.005)); label("First-order in vitro colistin degradation rate constant, k (1/h)") # Table S3, Colistin: k = 0.005 (RSE 22%)
 
     # --- Planktonic natural growth kinetics (Eq. 1, Table 1, pooled control fit) ---
-    kgs <- 0.9; label("Maximal growth rate constant of susceptible planktonic bacteria, kgs (1/h)") # Table 1, Planktonic (pooled controls, footnote a): kgs = 0.9 h^-1 (RSE 8%); kgr assumed equal to kgs (footnote b)
-    log10b0 <- 5.67; label("Baseline planktonic bacterial count, B0 (log10 CFU/mL)") # Table 1, Planktonic (pooled controls, footnote a): B0 = 5.67 log10 CFU/mL (RSE 2%)
-    log10bmax <- 9.52; label("Stationary-phase planktonic bacterial count, Bmax (log10 CFU/mL)") # Table 1, Planktonic (pooled controls, footnote a): Bmax = 9.52 log10 CFU/mL (RSE 1%)
+    kgrow_susceptible <- 0.9; label("Maximal growth rate constant of susceptible planktonic bacteria, kgs (1/h)") # Table 1, Planktonic (pooled controls, footnote a): kgs = 0.9 h^-1 (RSE 8%); kgr assumed equal to kgs (footnote b)
+    log10_cfu0 <- 5.67; label("Baseline planktonic bacterial count, B0 (log10 CFU/mL)") # Table 1, Planktonic (pooled controls, footnote a): B0 = 5.67 log10 CFU/mL (RSE 2%)
+    log10_cfumax <- 9.52; label("Stationary-phase planktonic bacterial count, Bmax (log10 CFU/mL)") # Table 1, Planktonic (pooled controls, footnote a): Bmax = 9.52 log10 CFU/mL (RSE 1%)
 
     # --- Colistin PD on planktonic bacteria (Eqs. 3, 4, 7, 8, Table 1) ---
     neglog10ksr <- 3.79; label("Negative log10 susceptible-to-resistant transfer rate constant, -log10(ksr) (unitless)") # Table 1, Planktonic Colistin: ksr = 3.79 (-log10 h^-1, RSE 9%); Discussion confirms 10^-3.79 h^-1
@@ -120,9 +120,9 @@ Guo_2026_colistin_planktonic <- function() {
 
   model({
     kel <- exp(lkel)
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
     # Table 1 footnote b: kgr assumed equal to kgs for colistin planktonic
-    kgr <- kgs
+    kgr <- kgrow_susceptible
 
     # In vitro colistin kinetics (Suppl. Eqs. S1-S2): dose nominal C0 (mg/L)
     # into cdrug at t = 0; f(cdrug) = f1 applies instantaneous irreversible loss.
@@ -145,11 +145,11 @@ Guo_2026_colistin_planktonic <- function() {
     }
 
     # Bacterial growth and killing ODEs (Eqs. 7-8)
-    d/dt(S) <- (1 - (S + R) / bmax) * kgs * S - ksr_eff * S - edrug_s * S
+    d/dt(S) <- (1 - (S + R) / bmax) * kgrow_susceptible * S - ksr_eff * S - edrug_s * S
     d/dt(R) <- (1 - (S + R) / bmax) * kgr * R + ksr_eff * S - edrug_r * R
 
     # Initial conditions: all bacteria initially susceptible; plate initially empty
-    S(0) <- 10^log10b0
+    S(0) <- 10^log10_cfu0
     R(0) <- 0
     cdrug(0) <- 0
     cdrug_bound(0) <- 0

@@ -135,7 +135,7 @@ Kim_2022_SCR430_rat_repeatedDosing_pbpk <- function() {
     # Blood binding (Table 1, repeated-dosing group). Section 2.9: 'The fu,b was
     # calculated from the fu,p and the Rb'.
     # ------------------------------------------------------------------
-    fup <- fixed(0.0081)
+    fu <- fixed(0.0081)
     label("Fraction unbound in plasma fu,p (unitless)") # Table 1 repeated-dosing fu,p 0.0081 +/- 0.002
     bpr <- fixed(4.53)
     label("Blood-to-plasma concentration ratio Rb (unitless)") # Table 1 repeated-dosing Rb 4.53 +/- 0.65; Section 3.1
@@ -193,7 +193,7 @@ Kim_2022_SCR430_rat_repeatedDosing_pbpk <- function() {
     # (9.2 + 0.86 = 10.06 L/h/kg reproduces the unscaled Method 2 PSinf of
     # 168.0 mL/min/kg in Table 2). Uptake (influx) is active + passive,
     # efflux is passive only (Eqs. A1-A3).
-    fub <- fup / bpr
+    fub <- fu / bpr
     ps_upt <- sf_ps * (ps_inf_act + ps_dif)
     ps_eff <- sf_ps * ps_dif
     v_is_seg <- v_liver_extracellular / 5

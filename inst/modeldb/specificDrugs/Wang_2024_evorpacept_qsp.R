@@ -208,8 +208,8 @@ Wang_2024_evorpacept_qsp <- function() {
     gamma_p_apdl1 <- fixed(0.057); label("Volume fraction of interstitial space available to aPDL1 in peripheral compartmen... (unitless)")  # Table S2 (gamma_P_aPDL1 = 0.057 dimensionless)
     gamma_t_apdl1 <- fixed(0.522); label("Volume fraction of interstitial space available to aPDL1 in tumor compartment(Cou... (unitless)")  # Table S2 (gamma_T_aPDL1 = 0.522 dimensionless)
     gamma_ln_apdl1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPDL1 in TDLN compartment(Wang... (unitless)")  # Table S2 (gamma_LN_aPDL1 = 0.2 dimensionless)
-    k_cln_apdl1 <- fixed(5.6); label("Non-linear clearance rate of aPDL1 from central compartment(fitted) (nmol/day)")  # Table S2 (k_cln_aPDL1 = 5.6 nanomole/day)
-    kc_apdl1 <- fixed(1.69); label("Half-maximal concentration of aPDL1 in central compartment for nonlinear clearanc... (nmol/L)")  # Table S2 (Kc_aPDL1 = 1.69 nanomole/liter)
+    vmax_apdl1 <- fixed(5.6); label("Non-linear clearance rate of aPDL1 from central compartment(fitted) (nmol/day)")  # Table S2 (k_cln_aPDL1 = 5.6 nanomole/day)
+    km_apdl1 <- fixed(1.69); label("Half-maximal concentration of aPDL1 in central compartment for nonlinear clearanc... (nmol/L)")  # Table S2 (Kc_aPDL1 = 1.69 nanomole/liter)
     q_P_aCTLA4 <- fixed(0.4605984); label("Capillary filtration rate of aCTLA4 between central and peripheral compartment(Wa... (L/day)")  # Table S2 (q_P_aCTLA4 = 5.331e-06 liter/second)
     q_T_aCTLA4 <- fixed(0.00736128); label("Capillary filtration rate of aCTLA4 between central and tumor compartment(Wang 20... (L/day)")  # Table S2 (q_T_aCTLA4 = 8.52e-05 milliliter/second)
     q_LN_aCTLA4 <- fixed(0.0002808); label("Capillary filtration rate of aCTLA4 between central and TDLN compartment(Meijer 2... (L/day)")  # Table S2 (q_LN_aCTLA4 = 3.25e-06 milliliter/second)
@@ -392,7 +392,7 @@ Wang_2024_evorpacept_qsp <- function() {
     a_IL12_50 <- il12_50
     a_IL2_50 <- il2_50
     a_IL2_50_Treg <- il2_50_treg
-    a_Kc_aPDL1 <- kc_apdl1
+    a_Kc_aPDL1 <- km_apdl1
     a_Kc_rec <- kc_rec
     a_N0 <- n0
     a_NO_50_Teff <- no_50_teff
@@ -722,7 +722,7 @@ Wang_2024_evorpacept_qsp <- function() {
     v96 <- q_LD_aPDL1*vol_V_T*x_V_T_aPDL1/gamma_t_apdl1   # R96 aPDL1 convective transport from tumor to lymph node
     v97 <- q_LD_aPDL1*vol_V_T*x_V_LN_aPDL1/gamma_ln_apdl1   # R97 aPDL1 convective transport from lymph node to central
     v98 <- k_cl_apdl1*x_V_C_aPDL1   # R98 Drug clearance from central compartment
-    v99 <- k_cln_apdl1*x_V_C_aPDL1/(x_V_C_aPDL1+a_Kc_aPDL1)   # R99 Nonlinear clearance of aPDL1 from central compartment
+    v99 <- vmax_apdl1*x_V_C_aPDL1/(x_V_C_aPDL1+a_Kc_aPDL1)   # R99 Nonlinear clearance of aPDL1 from central compartment
     v100 <- q_P_aCTLA4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_P_aCTLA4/gamma_p_actla4)   # R100 aCTLA4 diffusive transport to peripheral compartment
     v101 <- q_T_aCTLA4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_T_aCTLA4/gamma_t_actla4)   # R101 aCTLA4 diffusive transport to tumor compartment
     v102 <- q_LN_aCTLA4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_LN_aCTLA4/gamma_ln_actla4)   # R102 aCTLA4 diffusive transport to lymph node compartment

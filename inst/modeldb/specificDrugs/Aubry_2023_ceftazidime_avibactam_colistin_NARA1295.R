@@ -78,9 +78,9 @@ Aubry_2023_ceftazidime_avibactam_colistin_NARA1295 <- function() {
 
   ini({
     # --- Bacterial growth (Table 2) ---
-    log10inoc <- 5.63; label("Inoculum, estimated (log10 CFU/mL)")                                   # Table 2 N1295: INOC 5.63 (RSE 2%)
-    kg        <- 1.40; label("Apparent bacterial growth rate constant (1/h)")                       # Table 2 N1295: K_G 1.40 (RSE 13%)
-    log10bmax <- 8.80; label("Maximal bacterial population supported by the system (log10 CFU/mL)") # Table 2 N1295: Bmax 8.80 (RSE 1%)
+    log10_cfu0 <- 5.63; label("Inoculum, estimated (log10 CFU/mL)")                                   # Table 2 N1295: INOC 5.63 (RSE 2%)
+    kgrow        <- 1.40; label("Apparent bacterial growth rate constant (1/h)")                       # Table 2 N1295: K_G 1.40 (RSE 13%)
+    log10_cfumax <- 8.80; label("Maximal bacterial population supported by the system (log10 CFU/mL)") # Table 2 N1295: Bmax 8.80 (RSE 1%)
 
     # --- Ceftazidime/avibactam effect and adaptive resistance (Table 2; Eqs 1-4) ---
     emax_caz  <- 4.59;  label("Maximum kill rate constant of ceftazidime/avibactam (1/h)")                     # Table 2 N1295: Emax_CZA 4.59 (RSE 19%)
@@ -113,7 +113,7 @@ Aubry_2023_ceftazidime_avibactam_colistin_NARA1295 <- function() {
   })
 
   model({
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
 
     # GPDI (Eq 6; Code S2): the victim parameter is the ceftazidime EC50,
     # theta_INT = theta_mono * (1 + INT * C_perp^gINT / (EC50_INT^gINT + C_perp^gINT)).
@@ -139,7 +139,7 @@ Aubry_2023_ceftazidime_avibactam_colistin_NARA1295 <- function() {
     kill_comb <- kill_caz + kill_col - kill_caz * kill_col / emax_norm
 
     # Logistic growth on the linear CFU scale (Eq 5; Code S2 DADT(3)).
-    d/dt(cfu) <- (kg * (1 - cfu / bmax) - kill_comb) * cfu
+    d/dt(cfu) <- (kgrow * (1 - cfu / bmax) - kill_comb) * cfu
 
     # Two-state adaptive resistance per drug (Eqs 2-3; Code S2 DADT(4)-DADT(7)).
     d/dt(aron_caz)  <- kon_caz_i * aroff_caz - koff * aron_caz
@@ -148,7 +148,7 @@ Aubry_2023_ceftazidime_avibactam_colistin_NARA1295 <- function() {
     d/dt(aroff_col) <- koff * aron_col - kon_col_i * aroff_col
 
     # Initial conditions (Code S2 A_0): inoculum, all bacteria non-adapted.
-    cfu(0) <- 10^log10inoc
+    cfu(0) <- 10^log10_cfu0
     aron_caz(0) <- 0
     aroff_caz(0) <- 1
     aron_col(0) <- 0

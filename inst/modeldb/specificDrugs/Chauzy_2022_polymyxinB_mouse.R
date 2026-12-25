@@ -143,7 +143,7 @@ Chauzy_2022_polymyxinB_mouse <- function() {
     # --- PD (Table 2) ---
     lknet <- log(0.594)
     label("Apparent (net) bacterial growth rate constant knet (1/h)") # Table 2: knet = 0.594 1/h (RSE 16.6%)
-    log10bmax <- 8.00
+    log10_cfumax <- 8.00
     label("Maximum bacterial count per thigh, Bmax (log10 CFU)") # Table 2: Bmax = 8.00 log10 CFU/thigh (RSE 2.0%)
     slope <- 1.00
     label("PMB kill-rate coefficient kslope at the reference inoculum of 6 log10 CFU/thigh ((mg/L)^-gamma/h)") # Table 2: kslope,med = 1.00 'L/mg.h' (RSE 12.1%)
@@ -190,7 +190,7 @@ Chauzy_2022_polymyxinB_mouse <- function() {
 
     # Bacterial sub-model (Equations 2, 5 and 6).
     knet <- exp(lknet)
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
     gamma <- exp(lgamma)
     kslope <- slope + e_inoc_slope * (INOC_NOMINAL_LOG10CFU_THIGH - 6)
     kpmb <- kslope * Cu^gamma

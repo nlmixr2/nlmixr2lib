@@ -158,7 +158,7 @@ The measured RBC count is the sum of the reticulocyte and mature-RBC pools
 theta <- setNames(mod$theta, names(mod$theta))
 rbc0 <- exp(theta[["lrbase_RBC"]])
 tret <- exp(theta[["lt_ret"]])
-trbc <- exp(theta[["lt_rbc"]])
+trbc <- exp(theta[["lmtt_rbc"]])
 tibble::tibble(
   Quantity = c("RET0 = RBC0*T_RET/(T_RBC+T_RET)", "MRBC0 = RBC0*T_RBC/(T_RBC+T_RET)",
                "RET0 + MRBC0", "RBC0 (Table 1)"),
@@ -217,7 +217,7 @@ flux <- tibble::tibble(
            s0$cf * (10 / s0$t_mp) * s0$mk10),
   `Out` = c((s0$ke + s0$km) * s0$prol,
             s0$bfue / s0$t_ep,
-            s0$rbc / s0$t_rbc,
+            s0$rbc / s0$mtt_rbc,
             (10 / s0$t_mp) * s0$mk1,
             (10 / s0$t_plt) * s0$plt1)
 ) |>

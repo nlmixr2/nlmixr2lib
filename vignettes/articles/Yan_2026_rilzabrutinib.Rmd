@@ -122,7 +122,7 @@ sim_const <- as.data.frame(rxode2::rxSolve(ui, ev_const, atol = 1e-12, rtol = 1e
   dplyr::mutate(CP_RILZABRUTINIB_NGML = const_cp[id])
 closed <- sim_const |>
   dplyr::mutate(
-    cu = CP_RILZABRUTINIB_NGML * p[["fup"]] / p[["mw_ril"]] * 1000,
+    cu = CP_RILZABRUTINIB_NGML * p[["fu"]] / p[["mw_ril"]] * 1000,
     kon = p[["koff"]] / p[["kd"]],
     occ_closed = cu / (cu + p[["kd"]]) * (1 - exp(-(kon * cu + p[["koff"]]) * time))
   )
@@ -290,12 +290,12 @@ bo_events <- pk_sim |>
 solve_bo <- function(fup_value) {
   as.data.frame(rxode2::rxSolve(
     ui, bo_events,
-    params = c(fup = fup_value),
+    params = c(fu = fup_value),
     covsInterpolation = "linear"
   )) |>
     dplyr::left_join(regimens, by = "id")
 }
-bo_printed <- solve_bo(p[["fup"]])
+bo_printed <- solve_bo(p[["fu"]])
 
 table3 <- tibble::tribble(
   ~treatment,   ~time, ~predicted, ~observed,
@@ -397,8 +397,8 @@ mean_gap <- function(fu) {
   mean(d$bo - d$predicted)
 }
 fu_implied <- stats::uniroot(mean_gap, interval = c(0.03, 0.3), tol = 1e-4)$root
-c(fu_implied = fu_implied, ratio_to_printed_fup = fu_implied / p[["fup"]])
-stopifnot(fu_implied / p[["fup"]] > 2.5, fu_implied / p[["fup"]] < 4.5)
+c(fu_implied = fu_implied, ratio_to_printed_fup = fu_implied / p[["fu"]])
+stopifnot(fu_implied / p[["fu"]] > 2.5, fu_implied / p[["fu"]] < 4.5)
 
 bo_implied <- solve_bo(fu_implied)
 cmp_implied <- table3 |>
@@ -457,15 +457,15 @@ falls. To use it, pass the impaired fup to the model:
 
 ```{r hepatic}
 alb_f <- c(Healthy = 1, Mild = 0.9, Moderate = 0.8, Severe = 0.6)
-ppsf <- 1 / (p[["fup"]] + (1 - p[["fup"]]) * alb_f)
+ppsf <- 1 / (p[["fu"]] + (1 - p[["fu"]]) * alb_f)
 hi <- tibble::tibble(
   group = names(alb_f),
   albumin_fraction = alb_f,
   PPSF = ppsf,
-  fup = p[["fup"]] * ppsf
+  fu = p[["fu"]] * ppsf
 )
 knitr::kable(hi, digits = 4)
-stopifnot(abs(hi$fup[hi$group == "Severe"] - 0.025 / 0.61) < 1e-10)
+stopifnot(abs(hi$fu[hi$group == "Severe"] - 0.025 / 0.61) < 1e-10)
 ```
 
 For example `rxode2::rxSolve(ui, events, params = c(fup = 0.0410))` gives the

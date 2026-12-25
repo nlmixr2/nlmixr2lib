@@ -90,7 +90,7 @@ The same information is available programmatically via
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `fup` (kynurenic acid / tenofovir / oseltamivir carboxylate) | 0.07 / 0.993 / 0.97 | Granda 2024 Table 2 (footnotes a, b, c) and Methods |
+| `fu` (kynurenic acid / tenofovir / oseltamivir carboxylate) | 0.07 / 0.993 / 0.97 | Granda 2024 Table 2 (footnotes a, b, c) and Methods |
 | `bpr` | 1 / 0.55 / 0.67 | Granda 2024 Table 2 (footnotes d, e, f) |
 | `papp` (10^-6 cm/s) | 1 / 0.37 / 1.49 | Granda 2024 Table 2 (footnotes d, e, g) |
 | `secscalar` | 1 / 0.033 / 0.038 | Granda 2024 Results, "Mechanistic prediction of kidney clearance" |

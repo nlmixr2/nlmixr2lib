@@ -97,13 +97,13 @@ end of the simulation for continuous exposure).
 | Eq. 8 drug-effect rate `ks = alpha * f(t)` | -- | Section 2.2, Eq. 8; Appendix S1 Eq. S6 |
 | Post-exposure flux | -- | Appendix S1, Eqs. S7-S11 |
 | Combination structure | -- | Section 3 (last paragraph); Figure 8A |
-| `kg` (mu_B, growth rate, 1/h) | 0.0321 / 0.0001 | Table 1 |
+| `kgrow` (mu_B, growth rate, 1/h) | 0.0321 / 0.0001 | Table 1 |
 | `alpha` ((ug/mL)^-gamma/h) | 0.0002 / 0.0082 | Table 1 |
 | `betadiff` (beta, normalised diffusivity, 1/h) | 0.2088 / 0.3986 | Table 1 |
 | `hill` (gamma, cooperativity) | 3.5330 / 4.4313 | Table 1 |
 | `ktr` (k_t, transit rate, 1/h) | 0.5424 / 1.8924 | Table 1 |
 | `bl_viable` (initial viable biovolume) | 0.81 / 0.89 | Section 2.2 |
-| Combination `kg`, `bl_viable` | 0.0321, 0.89 | Not stated; Figure 8B plateau (see Assumptions) |
+| Combination `kgrow`, `bl_viable` | 0.0321, 0.89 | Not stated; Figure 8B plateau (see Assumptions) |
 | `addSd` | fixed 0 | Not reported (least-squares fit) |
 
 # Implementation checks
@@ -181,8 +181,8 @@ dead, so the sum of the states stays at the initial viable biovolume.
 mb_ev <- data.frame(id = 1L, time = seq(0, 24, by = 2), evid = 0L,
   CONC_TOBRAMYCIN_MGL = 20, CONC_COLISTIN_MGL = 10,
   T_EXPOSURE_TOBRAMYCIN = 1000, T_EXPOSURE_COLISTIN = 1000)
-mb_tob <- as.data.frame(rxode2::rxSolve(ui_tob |> rxode2::ini(kg = 0), mb_ev))
-mb_cmb <- as.data.frame(rxode2::rxSolve(ui_cmb |> rxode2::ini(kg = 0), mb_ev))
+mb_tob <- as.data.frame(rxode2::rxSolve(ui_tob |> rxode2::ini(kgrow = 0), mb_ev))
+mb_cmb <- as.data.frame(rxode2::rxSolve(ui_cmb |> rxode2::ini(kgrow = 0), mb_ev))
 stopifnot(
   max(abs(mb_tob$total - 0.81)) < 1e-6,
   max(abs(mb_cmb$total - 0.89)) < 1e-6
@@ -203,7 +203,7 @@ tob_only <- as.data.frame(rxode2::rxSolve(ui_tob |> rxode2::ini(bl_viable = 0.89
   mutate(red_ev, CONC_TOBRAMYCIN_MGL = 20)))
 cmb_col_only <- as.data.frame(rxode2::rxSolve(ui_cmb,
   mutate(red_ev, CONC_TOBRAMYCIN_MGL = 0, CONC_COLISTIN_MGL = 10)))
-col_only <- as.data.frame(rxode2::rxSolve(ui_col |> rxode2::ini(kg = 0.0321),
+col_only <- as.data.frame(rxode2::rxSolve(ui_col |> rxode2::ini(kgrow = 0.0321),
   mutate(red_ev, CONC_COLISTIN_MGL = 10)))
 stopifnot(
   max(abs(cmb_tob_only$dead - tob_only$dead)) < 1e-6,
@@ -452,7 +452,7 @@ alt <- bind_rows(lapply(seq_len(nrow(combos)), function(i) {
     CONC_TOBRAMYCIN_MGL = combos$tob[i], CONC_COLISTIN_MGL = combos$col[i],
     T_EXPOSURE_TOBRAMYCIN = 1000, T_EXPOSURE_COLISTIN = 1000)
   a <- as.data.frame(rxode2::rxSolve(ui_cmb, ev))$dead
-  b <- as.data.frame(rxode2::rxSolve(ui_cmb |> rxode2::ini(kg = 0.0001), ev))$dead
+  b <- as.data.frame(rxode2::rxSolve(ui_cmb |> rxode2::ini(kgrow = 0.0001), ev))$dead
   data.frame(tob = combos$tob[i], col = combos$col[i], time = ev$time, kg_tob = a, kg_col = b)
 }))
 knitr::kable(

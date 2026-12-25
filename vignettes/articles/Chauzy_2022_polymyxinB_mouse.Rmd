@@ -70,7 +70,7 @@ str(mod$population)
 | `propSd`, `addSd` (total) | 24%, 0.0115 mg/L | Table 1 |
 | `propSd_Cu`, `addSd_Cu` (unbound) | 35%, 0.0457 mg/L | Table 1 |
 | `lknet` (knet) | 0.594 1/h | Table 2 |
-| `log10bmax` (Bmax) | 8.00 log10 CFU/thigh | Table 2 |
+| `log10_cfumax` (Bmax) | 8.00 log10 CFU/thigh | Table 2 |
 | `slope` (kslope,med) | 1.00 | Table 2 |
 | `e_inoc_slope` (kinoc) | -0.194 | Table 2 |
 | `lgamma` (gamma) | 0.162 | Table 2 |

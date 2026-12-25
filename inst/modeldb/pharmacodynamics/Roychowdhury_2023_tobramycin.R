@@ -88,7 +88,7 @@ Roychowdhury_2023_tobramycin <- function() {
   )
 
   ini({
-    kg <- 0.0321
+    kgrow <- 0.0321
     label("Specific growth rate of the viable biofilm population, mu_B (1/h)") # Table 1, row 'mu_B', TOB column
     alpha <- 0.0002
     label("Rate constant for drug effect on biofilm, alpha, units (ug/mL)^-gamma/h with gamma = 3.533 ((mL/ug)^3.533/h)") # Table 1, row 'alpha', TOB column
@@ -168,7 +168,7 @@ Roychowdhury_2023_tobramycin <- function() {
 
     # Eqs. 1-7 (D2-D5 written kt * (D_{i-1} - D_i), the bracket lost in the HTML rendering)
     total <- viable + damaged_cells1 + damaged_cells2 + damaged_cells3 + damaged_cells4 + damaged_cells5 + dead
-    d/dt(viable) <- viable * (kg * (1 - total) - kill)
+    d/dt(viable) <- viable * (kgrow * (1 - total) - kill)
     d/dt(damaged_cells1) <- kill * viable - ktr * damaged_cells1
     d/dt(damaged_cells2) <- ktr * (damaged_cells1 - damaged_cells2)
     d/dt(damaged_cells3) <- ktr * (damaged_cells2 - damaged_cells3)

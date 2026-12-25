@@ -130,7 +130,7 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     lka      <- fixed(log(0.098)) ; label("First-order gut absorption rate constant ka (1/h)")              # Table 1 sheep ka = 0.098, 'Fitted'
     fa       <- fixed(0.974)      ; label("Fraction of ingested PFOS absorbed from gut lumen (unitless)")    # Table 1 sheep Fa = 0.974, 'Fitted'
     bpr       <- fixed(0.45)       ; label("Blood-to-plasma concentration ratio BP (unitless)")              # Table 1 sheep BP = 0.45 (Ehresman et al. 2007, as cattle)
-    fup      <- fixed(0.006)      ; label("Fraction unbound in plasma fup (unitless)")                      # Table 1 sheep fup = 0.006 (Lobell and Sivarajah 2003, as cattle)
+    fu      <- fixed(0.006)      ; label("Fraction unbound in plasma fup (unitless)")                      # Table 1 sheep fup = 0.006 (Lobell and Sivarajah 2003, as cattle)
     clrenal  <- fixed(0.108)      ; label("Glomerular filtration clearance per body weight (L/h/kg)")       # Table 1 sheep CLrenal = 0.108 (Nesje et al. 1997)
     jmax     <- fixed(4163)       ; label("Maximal tubular reabsorption rate at 70 kg Jmaxinvivo (mg/h)")   # Table 1 sheep Jmaxinvivo = 4163 ('Cattle fitted value')
     km       <- fixed(24.27)      ; label("Michaelis constant for tubular reabsorption Km (mg/L)")          # Table 1 sheep Km = 24.27 ('Cattle fitted value')
@@ -280,8 +280,8 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     d/dt(lung)    <- qlung * (cart - cvlung)
     d/dt(muscle)  <- qmuscle * (cart - cvmuscle)
     d/dt(mammary) <- qmammary * (cart - cvmammary) - q_milk * cmammary
-    d/dt(kidney)  <- qkidney * (cart - cvkidney) - clrenal * bw * (cv / bpr) * fup + reabs
-    d/dt(urine)   <- clrenal * bw * (cv / bpr) * fup - reabs - curine * qurine
+    d/dt(kidney)  <- qkidney * (cart - cvkidney) - clrenal * bw * (cv / bpr) * fu + reabs
+    d/dt(urine)   <- clrenal * bw * (cv / bpr) * fu - reabs - curine * qurine
     d/dt(urineex) <- curine * qurine
     d/dt(milk)    <- q_milk * cmammary - q_milk * cmilk
     d/dt(milkex)  <- q_milk * cmilk

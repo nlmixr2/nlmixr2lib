@@ -205,7 +205,7 @@ Italia_2026_lu177psma617_qsp <- function() {
     # Tumor-cell turnover rates (1/h), Table 2 midpoints.
     kc <- fixed(0.00055)
     label("Lethally damaged tumor-cell clearance rate kc (1/h)") # Table 2, range (1e-4,1e-3), midpoint
-    kg <- fixed(0.001)
+    kgrow <- fixed(0.001)
     label("Tumor growth rate kg (1/h)") # Table 2, range (1e-4,1.9e-3), midpoint
 
     # Biological clearance rates of activity (1/h), Table 2 midpoints (except
@@ -285,7 +285,7 @@ Italia_2026_lu177psma617_qsp <- function() {
     kpp <- (p + alpha_lq) * eps_interact * Dtumor
 
     # Tumor-mass dynamics (Eqs. 5a-5c).
-    d/dt(tumorProlif) <- kg * tumorProlif - (kp + kalpha) * tumorProlif +
+    d/dt(tumorProlif) <- kgrow * tumorProlif - (kp + kalpha) * tumorProlif +
       mu_tumor * tumorSublethal
     d/dt(tumorSublethal) <- kp * tumorProlif - (mu_tumor + kpp) * tumorSublethal
     d/dt(tumorLethal) <- kalpha * tumorProlif + kpp * tumorSublethal -

@@ -79,8 +79,8 @@ vanOs_2024_lefamulin_pd <- function() {
   ini({
     # ---- In vitro pharmacodynamic model (Table 3, Lefamulin) ---------------
     log10_cfu0 <- 5.87; label("Initial inoculum size CFUt0 (log10 CFU/mL)")      # Table 3: CFUt0 5.87, %RSE 0.3 (shared)
-    kg <- 1.01; label("Bacterial growth rate constant kg (1/h)")               # Table 3: kg 1.01, %RSE 2.9 (shared)
-    log10bmax <- 8.57; label("Maximum bacterial density Bmax (log10 CFU/mL)")  # Table 3: Bmax 8.57, %RSE 0.4 (shared)
+    kgrow <- 1.01; label("Bacterial growth rate constant kg (1/h)")               # Table 3: kg 1.01, %RSE 2.9 (shared)
+    log10_cfumax <- 8.57; label("Maximum bacterial density Bmax (log10 CFU/mL)")  # Table 3: Bmax 8.57, %RSE 0.4 (shared)
 
     emax <- 1.19; label("Maximum drug effect rate constant Emax (1/h)")                            # Table 3 (Lefamulin): Emax 1.19, %RSE 2.4
     ec50 <- 0.308; label("Concentration at half-maximal effect at MIC 1 mg/L, EC50 (mg/L)")        # Table 3 (Lefamulin): EC50 0.308, %RSE 6.3
@@ -95,13 +95,13 @@ vanOs_2024_lefamulin_pd <- function() {
 
   model({
     eps <- 1e-30
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
     ec_eff <- ec50 * MIC^gamma
 
     # Static applied concentration drives the sigmoidal Emax kill.
     kkill <- emax * CONC_LEFAMULIN_MGL^hill / (ec_eff^hill + CONC_LEFAMULIN_MGL^hill)
 
-    d/dt(bacteria) <- kg * (1 - bacteria / bmax) * bacteria - kkill * bacteria
+    d/dt(bacteria) <- kgrow * (1 - bacteria / bmax) * bacteria - kkill * bacteria
     bacteria(0) <- 10^log10_cfu0
 
     log_cfu <- log10(max(bacteria, eps))

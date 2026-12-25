@@ -494,8 +494,8 @@ was written. If a correction is later issued, the model file's
   rather than collapsing it.
 * **Inter-compartmental rates carried directly.** Wang 2010 reports
   `kcp` and `kpc` as primary parameters rather than `Q` and `Vp`.
-  The packaged model preserves this parameterisation via `lkcp` and
-  `lkpc` (precedent: `Benkali_2010_tacrolimus.R`).
+  The packaged model preserves this parameterisation via `lk12` and
+  `lk21` (precedent: `Benkali_2010_tacrolimus.R`).
 * **`central` holds total drug `Atot = Ac + DR`.** Wang 2010 Eq 3 is
   written for free drug `Ac`; the packaged model tracks total drug
   in `central` (as is standard for QE-TMDD encoding in nlmixr2;

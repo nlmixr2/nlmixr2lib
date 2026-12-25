@@ -160,8 +160,8 @@ stopifnot(
   abs(cl_renal[["CF"]] - 1.07) < 0.01, # Table 3, CL_R, CF column
   abs(cl_total[["CF"]] - 8.44) < 0.01, # Table 3, CL_TOT, CF column
   abs(cl_total[["HV"]] - 9.26) < 0.01, # Table 3, CL_TOT, healthy column
-  abs(exp(p[["lvc"]]) * p[["fcyf_vss"]] - 37.4) < 0.05, # Table 3, V1, CF column
-  abs(exp(p[["lvp"]]) * p[["fcyf_vss"]] - 59.9) < 0.05 # Table 3, V2, CF column
+  abs(exp(p[["lvc"]]) * p[["f_cystic_fibrosis_vss"]] - 37.4) < 0.05, # Table 3, V1, CF column
+  abs(exp(p[["lvp"]]) * p[["f_cystic_fibrosis_vss"]] - 59.9) < 0.05 # Table 3, V2, CF column
 )
 ```
 

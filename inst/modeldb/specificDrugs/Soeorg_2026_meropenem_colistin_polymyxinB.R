@@ -120,7 +120,7 @@ Soeorg_2026_meropenem_colistin_polymyxinB <- function() {
     # produce the growth seen in the paper's own simulations (Fig 2 controls,
     # Fig 3 colistin-alone regrowth, 0% colistin-alone PTA); 1.39 1/h does.
     lkg <- 0.33; label("Net bacterial growth rate constant, Kgrowth, log scale (1/h)") # Table 1: Kgrowth 0.33 (RSE 30.0%), read as log(Kgrowth)
-    log10bmax <- 8.41; label("Carrying capacity, Bmax (log10 CFU/mL)") # Table 1: Bmax 8.41 log10 cfu/mL (RSE 0.7%)
+    log10_cfumax <- 8.41; label("Carrying capacity, Bmax (log10 CFU/mL)") # Table 1: Bmax 8.41 log10 cfu/mL (RSE 0.7%)
 
     # --- Meropenem kill (Table 1, Eq 3-4, 7, 9) ---
     emax_mero <- 3.47; label("Maximum meropenem kill rate at inoculum 6 log10 CFU/mL, no colistin/polymyxin B (1/h)") # Table 1: EmaxMERO 3.47 (RSE 12.7%)
@@ -146,7 +146,7 @@ Soeorg_2026_meropenem_colistin_polymyxinB <- function() {
     ec50int_col_mero <- fixed(1); label("Colistin/polymyxin B potency for the interaction as a multiple of the polymyxin MIC, EC50_INTER; x MIC (unitless)") # Eq 11 EC50_INTER: NOT REPORTED; assumed a = b = 1 (Methods, EC50 = a x MIC^b)
 
     # --- Interisolate variability (Table 1; exponential, SD reported) ---
-    etalog10bmax ~ 0.0121 # Table 1: Bmax interisolate variability SD 0.11; variance 0.11^2
+    etalog10_cfumax ~ 0.0121 # Table 1: Bmax interisolate variability SD 0.11; variance 0.11^2
     etalec50_mero ~ 1.2769 # Table 1: EC50MERO interisolate variability SD 1.13; variance 1.13^2
     etalec50_col ~ 1.8225 # Table 1: EC50COLPMB interisolate variability SD 1.35; variance 1.35^2
 
@@ -158,7 +158,7 @@ Soeorg_2026_meropenem_colistin_polymyxinB <- function() {
     # Carrying capacity with exponential interisolate variability on the
     # log10-scale parameter used in Eq 1 (B / 10^BMAX).
     kg <- exp(lkg)
-    bmax_i <- log10bmax * exp(etalog10bmax)
+    bmax_i <- log10_cfumax * exp(etalog10_cfumax)
 
     # Drug concentrations. Colistin and polymyxin B share one parameter set;
     # only one of the two is present in an experiment.

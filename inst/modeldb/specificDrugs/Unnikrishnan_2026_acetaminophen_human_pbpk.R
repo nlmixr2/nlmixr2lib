@@ -132,7 +132,7 @@ Unnikrishnan_2026_acetaminophen_human_pbpk <- function() {
     label("Fractional volume, rest of body (L/kg)")
 
     # ================= Chemical-specific (acetaminophen, human) =================
-    fup <- fixed(0.9218) # Suppl. Table S1/S2 (acetaminophen, human) Funbound.plasma
+    fu <- fixed(0.9218) # Suppl. Table S1/S2 (acetaminophen, human) Funbound.plasma
     label("Fraction unbound in plasma (fraction)")
     bpr <- fixed(1) # Suppl. Table S1/S2 (acetaminophen, human) Rblood2plasma
     label("Blood-to-plasma concentration ratio (unitless)")
@@ -220,7 +220,7 @@ Unnikrishnan_2026_acetaminophen_human_pbpk <- function() {
     d / dt(gut) <- kga * depot + q_gut * (c_art - c_gut * bpr / kp_gut)
     d / dt(liver) <- q_liver * c_art + q_gut * c_gut * bpr / kp_gut -
       (q_liver + q_gut) * c_liver * bpr / kp_liver -
-      cl_hep * c_liver * fup / kp_liver
+      cl_hep * c_liver * fu / kp_liver
     d / dt(venous) <- q_brain * c_brain_vas +
       (q_liver + q_gut) * c_liver * bpr / kp_liver +
       q_kidney * c_kidney * bpr / kp_kidney +
@@ -237,9 +237,9 @@ Unnikrishnan_2026_acetaminophen_human_pbpk <- function() {
     d / dt(other) <- q_other * (c_art - c_other * bpr / kp_other)
     d / dt(kidney) <- q_kidney * c_art -
       q_kidney * c_kidney * bpr / kp_kidney -
-      qgf * c_kidney * fup / kp_kidney
-    d / dt(a_urine) <- qgf * c_kidney * fup / kp_kidney
-    d / dt(a_metabolized) <- cl_hep * c_liver * fup / kp_liver
+      qgf * c_kidney * fu / kp_kidney
+    d / dt(a_urine) <- qgf * c_kidney * fu / kp_kidney
+    d / dt(a_metabolized) <- cl_hep * c_liver * fu / kp_liver
 
     # ================= Observations =================
     # Venous plasma concentration and the two added-compartment outputs. The

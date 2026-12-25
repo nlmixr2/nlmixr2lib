@@ -143,7 +143,7 @@ Law_2017_ec_rat_pbpk <- function() {
     # Table 3 (krac EC = 13.4)
     lkreab <- fixed(log(13.4)); label("Colonic reabsorption rate coefficient krac (1/min/kg^-0.3)")
     # Table 3 (kfc EC = 0.13)
-    lkfec <- fixed(log(0.13)); label("Faecal transport rate coefficient kfc (1/min/kg^-0.3)")
+    lkfeces <- fixed(log(0.13)); label("Faecal transport rate coefficient kfc (1/min/kg^-0.3)")
     # Table 3 (CLbc EC = 8.7) (8.7 mL/min per kg^0.66 converted to L/min)
     lcl_nonrenal <- fixed(log(8.7 / 1000)); label("Biliary clearance coefficient CLbc (L/min/kg^0.66)")
     # Table 3 (CLrc EC = 4.5) (4.5 mL/min per kg^0.66 converted to L/min)
@@ -252,7 +252,7 @@ Law_2017_ec_rat_pbpk <- function() {
     # Individual parameters (no IIV: the paper is a typical-value model).
     ka <- exp(lka) * WT^wt_exp_rate
     kreab <- exp(lkreab) * WT^wt_exp_rate
-    kfec <- exp(lkfec) * WT^wt_exp_rate
+    kfeces <- exp(lkfeces) * WT^wt_exp_rate
     cl_nonrenal <- exp(lcl_nonrenal) * WT^wt_exp_cl
     cl_renal <- exp(lcl_renal) * WT^wt_exp_cl
     fdepot <- exp(lfdepot)
@@ -346,7 +346,7 @@ Law_2017_ec_rat_pbpk <- function() {
     # terminal half-life by about a factor of two and the human profile by less
     # than 0.5%; see the vignette Errata.
     d/dt(gut_lumen) <- bile_transit3 / mtt_bile -
-      kfec * c_gut_lumen * v_gut - kreab * gut_lumen
+      kfeces * c_gut_lumen * v_gut - kreab * gut_lumen
 
     # Gut tissue. Appendix eq A7: perfusion term, plus reabsorption from the gut
     # lumen, plus the oral input RAO.

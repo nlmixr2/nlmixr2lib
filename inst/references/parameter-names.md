@@ -534,9 +534,9 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Tiraboschi_2023_avalglucosidaseAlfa.R` (founding example).
 - **Notes:** Not an alias of `lq2` (bidirectional `central` <-> `peripheral2`), of `qp` (target inter-compartmental clearance), or of `lqbile` (one-way plasma-to-gut biliary transfer). Typically much smaller than the forward limb, so it governs the terminal phase: in the founding example Qpc = 0.0157 L/h against Q3 = 1.87 L/h. Pairs with `lq_p1_p2`; see that entry for the `_<from>_<to>` token pattern.
 
-### lk_p1_p2, lk_p2_p1 (**canonical log-transformed peripheral1 <-> peripheral2 rate constants of a catenary model**)
+### lk_peripheral1_peripheral2, lk_peripheral2_peripheral1 (**canonical log-transformed peripheral1 <-> peripheral2 rate constants of a catenary model**)
 - **Type:** log-transformed-pk
-- **Role:** The `ini` forms of the first-order rate constants linking `peripheral1` and `peripheral2` in a catenary (in-series) distribution chain `central <-> peripheral1 <-> peripheral2` (1 / time): `lk_p1_p2` carries drug from `peripheral1` into `peripheral2` and `lk_p2_p1` returns it. The bare forms `k_p1_p2` / `k_p2_p1` are used inside `model()`; IIV is `etalk_p1_p2` / `etalk_p2_p1`.
+- **Role:** The `ini` forms of the first-order rate constants linking `peripheral1` and `peripheral2` in a catenary (in-series) distribution chain `central <-> peripheral1 <-> peripheral2` (1 / time): `lk_peripheral1_peripheral2` carries drug from `peripheral1` into `peripheral2` and `lk_peripheral2_peripheral1` returns it. The bare forms `k_peripheral1_peripheral2` / `k_peripheral2_peripheral1` are used inside `model()`; IIV is `etalk_peripheral1_peripheral2` / `etalk_peripheral2_peripheral1`.
 - **Source aliases:**
   - `K34` / `K43` -- Kvitne 2023 Supplementary Table S3 and Kvitne 2022 Pmetrics code (`XP(3)`, `XP(4)`), under the gut = 1, central = 2, peripheral = 3, deep peripheral = 4 numbering.
 - **Example models:** `Kvitne_2023_midazolam.R` (founding example; K34 = 23.6 1/h, K43 = 1.8 1/h).
@@ -1331,14 +1331,14 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 
 ---
 
-### lkfec (**canonical log-transformed faecal excretion rate constant**)
+### lkfeces (**canonical log-transformed faecal excretion rate constant**)
 - **Type:** log-transformed-pk
-- **Role:** First-order rate constant for unabsorbed drug leaving the intestinal lumen as faeces, competing with absorption out of the same compartment (1 / time). The bare counterpart inside `model` is `kfec`.
+- **Role:** First-order rate constant for unabsorbed drug leaving the intestinal lumen as faeces, competing with absorption out of the same compartment (1 / time). The bare counterpart inside `model` is `kfeces`.
 - **Source aliases:**
   - `ke` -- used in `Yang_2025_matrine_pig_pbpk.R`.
   - `Kgut`, `kgut`, `kint`, `kF`, `k_e` -- generic spellings; note that `Kgut` / `kint` name the compartment or the interval, not the process.
 - **Example models:** `Yang_2025_matrine_pig_pbpk.R` (`ke` = 0.007358 1/h, unabsorbed matrine leaving the pig intestinal lumen; founding example), `Maskawa_2025_vancomycin_mouse.R` (`k_e` = 0.41 1/h, non-absorbed vancomycin leaving the mouse cecum, which no absorption route competes with).
-- **Notes:** `lkfec` was chosen over the alternative `lkgut` because it names the **process** -- excretion out of the gut lumen to faeces -- rather than the compartment; `lkgut` would read to a later user as a general gut-transit rate and could be misapplied to the absorption or the emptying step. `lkgut` remains in `Yang_2023_diclazuril_chicken_pbpk.R` and `Ai_2024_ractopamine_goat_pbpk.R` as an unregistered legacy spelling that predates this entry; use `lkfec` in new models. Do **not** mint a gut-specific absorption name for the competing route out of the same compartment -- that remains the ordinary canonical `lka`.
+- **Notes:** `lkfeces` was chosen over the alternative `lkgut` because it names the **process** -- excretion out of the gut lumen to faeces -- rather than the compartment; `lkgut` would read to a later user as a general gut-transit rate and could be misapplied to the absorption or the emptying step. `lkgut` remains in `Yang_2023_diclazuril_chicken_pbpk.R` and `Ai_2024_ractopamine_goat_pbpk.R` as an unregistered legacy spelling that predates this entry; use `lkfeces` in new models. Do **not** mint a gut-specific absorption name for the competing route out of the same compartment -- that remains the ordinary canonical `lka`.
 
 ### lkbile (**canonical log-transformed biliary excretion rate constant**)
 - **Type:** log-transformed-pk
@@ -1353,12 +1353,12 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 
 ### lkreab (**canonical log-transformed intestinal reabsorption rate constant**)
 - **Type:** log-transformed-pk
-- **Role:** First-order rate constant for the **return leg** of enterohepatic recycling: drug moving out of `gut_lumen` back into the perfused `gut` tissue after biliary delivery, and thence into the systemic circulation (1 / time). The bare counterpart inside `model` is `kreab`. It is the competing route out of `gut_lumen` against faecal transit (`lkfec`), so a model carrying enterohepatic recycling normally carries both. Where the source tabulates a body-weight-scaling coefficient rather than a rate, `ini()` holds the coefficient and `model()` applies the exponent (Law 2017: `kreab = krac * BW^-0.3`).
+- **Role:** First-order rate constant for the **return leg** of enterohepatic recycling: drug moving out of `gut_lumen` back into the perfused `gut` tissue after biliary delivery, and thence into the systemic circulation (1 / time). The bare counterpart inside `model` is `kreab`. It is the competing route out of `gut_lumen` against faecal transit (`lkfeces`), so a model carrying enterohepatic recycling normally carries both. Where the source tabulates a body-weight-scaling coefficient rather than a rate, `ini()` holds the coefficient and `model()` applies the exponent (Law 2017: `kreab = krac * BW^-0.3`).
 - **Source aliases:**
   - `krac` / `k_ra` -- Law et al. (2017) Table 3 (rat) and Table 5 (human), Appendix eqs A6-A7; `krac` is the body-weight scaling coefficient of `k_ra`.
   - `kr` -- the spelling used in the `gut_lumen` entry of `compartment-names.md` and hard-coded as a `model()` constant in the `Ramachandran_2023_*_pbpk.R` family (`kr <- 0.17` in `Ramachandran_2023_rifampicin_pbpk.R` only; the ethambutol, isoniazid and pyrazinamide siblings carry `kr <- 0`, i.e. the recycling arm switched off).
 - **Example models:** `Law_2017_egcg_rat_pbpk.R` (founding example; `krac` = 0.67 /min per kg^-0.3), `Law_2017_ecg_rat_pbpk.R` (0.41), `Law_2017_ec_rat_pbpk.R` (13.40), `Law_2017_egcg_human_pbpk.R`, `Law_2017_egc_human_pbpk.R`, `Law_2017_ec_human_pbpk.R` (0.18 /h per kg^-0.3).
-- **Notes:** Registered by the maintainers' ruling 2026-09-21 (PMC5464336). The concept already existed in the library -- the `gut_lumen` compartment entry names it `kr` and the Ramachandran 2023 models hard-code it -- but had never been given a canonical, so it is named here rather than left to per-paper spelling. Distinct from `lka`, which is the **first-pass** absorption of the administered dose and is normally a different rate reached from `depot` rather than from `gut_lumen`; a model with enterohepatic recycling carries both, and collapsing them would erase the paper's distinction between the initial absorption site and the colonic reabsorption site. Distinct from `lkfec` (the competing exit) and from `lkbile` (the upstream hepatic step that fills the lumen). Pairs with `lmtt_bile` and the `bile_transit<n>` chain when the source imposes a bile-duct transport delay. A model whose source sets the reabsorption rate to exactly zero (three of the four `Ramachandran_2023_*` models do) should keep the `kr <- 0` constant in `model()` rather than migrate to `lkreab`, because `fixed(log(0))` is `-Inf` and not a usable `ini()` entry.
+- **Notes:** Registered by the maintainers' ruling 2026-09-21 (PMC5464336). The concept already existed in the library -- the `gut_lumen` compartment entry names it `kr` and the Ramachandran 2023 models hard-code it -- but had never been given a canonical, so it is named here rather than left to per-paper spelling. Distinct from `lka`, which is the **first-pass** absorption of the administered dose and is normally a different rate reached from `depot` rather than from `gut_lumen`; a model with enterohepatic recycling carries both, and collapsing them would erase the paper's distinction between the initial absorption site and the colonic reabsorption site. Distinct from `lkfeces` (the competing exit) and from `lkbile` (the upstream hepatic step that fills the lumen). Pairs with `lmtt_bile` and the `bile_transit<n>` chain when the source imposes a bile-duct transport delay. A model whose source sets the reabsorption rate to exactly zero (three of the four `Ramachandran_2023_*` models do) should keep the `kr <- 0` constant in `model()` rather than migrate to `lkreab`, because `fixed(log(0))` is `-Inf` and not a usable `ini()` entry.
 
 ### lvbmax (**canonical log-transformed maximum fractional volume reduction from saturable binding**)
 - **Type:** log-transformed-pk
@@ -1382,7 +1382,7 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Source aliases:**
   - `Kgut` -- used in `SchaedeliStark_2024_balovaptan.R` (Table 2, Fig. 3).
 - **Example models:** `SchaedeliStark_2024_balovaptan.R` (`Kgut` = 1.89 1/h, gated by a `moderator1` turnover pool so extraction is large on the first dose and negligible once repeated dosing suppresses the pool; founding example).
-- **Notes:** Named for the **process**, following the same rule that produced `lkfec`, and deliberately distinct from all three of its neighbours. `lkfec` is faecal excretion of *unabsorbed* drug out of a `gut_lumen` compartment -- a different fate out of a different compartment. `lka` remains the name of the competing *absorptive* route out of the same compartment. `lkgut` is an unregistered legacy spelling (`Yang_2023_diclazuril_chicken_pbpk.R`, `Ai_2024_ractopamine_goat_pbpk.R`) that names the compartment rather than the process and must not be used in new models. `Kgut` is also listed as a source alias on `lkfec`; disambiguate by what the rate does -- extraction across the gut wall is `lkgutex`, excretion to faeces is `lkfec`.
+- **Notes:** Named for the **process**, following the same rule that produced `lkfeces`, and deliberately distinct from all three of its neighbours. `lkfeces` is faecal excretion of *unabsorbed* drug out of a `gut_lumen` compartment -- a different fate out of a different compartment. `lka` remains the name of the competing *absorptive* route out of the same compartment. `lkgut` is an unregistered legacy spelling (`Yang_2023_diclazuril_chicken_pbpk.R`, `Ai_2024_ractopamine_goat_pbpk.R`) that names the compartment rather than the process and must not be used in new models. `Kgut` is also listed as a source alias on `lkfeces`; disambiguate by what the rate does -- extraction across the gut wall is `lkgutex`, excretion to faeces is `lkfeces`.
 
 ---
 
@@ -1495,7 +1495,7 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Role:** First-order rate constant (1 / time) excreting the bound (non-circulating) share of an organ's material out of the canonical `mps` (mononuclear phagocyte system: lumped liver + spleen) compartment into the faecal sink, `(1 - fu_mps) * kel_mps * mps`. A member of the `lkel_<route>` elimination family (`lkel_renal`, `lkel_nonrenal`, `lkel_gut`). The bare form `kel_mps` is used inside `model()`.
 - **Source aliases:** `ke,mps`, `k_{e,mps}` -- Parrot 2025 Table 3 and Equations 2 and 7 ("excretion rate constant in the MPS").
 - **Example models:** `Parrot_2025_silica_meso_mouse.R` (and the five sibling mouse silica-nanoparticle models; founding examples). Reported for the human C dots (Table 3) but not used by `Parrot_2025_silica_cdots_human.R`, whose six-compartment structure has no MPS-to-faeces route.
-- **Notes:** Registered 2026-12-24 with the Parrot 2025 extraction (PMC12825016; maintainers' ruling in answer to the naming sidecar). Named `lkel_mps` (not `lke_mps`): the register's elimination family is `lkel_<route>`, there is no `lke_<x>` member, and `lke0` is the effect-compartment equilibration constant, so `lke_mps` would read as a `ke0` variant. Distinct from `lkfec` / `lkf` (faecal excretion of unabsorbed drug leaving a gut-lumen or transit chain); here the drug reaches the faeces from a phagocytic tissue, not the gut.
+- **Notes:** Registered 2026-12-24 with the Parrot 2025 extraction (PMC12825016; maintainers' ruling in answer to the naming sidecar). Named `lkel_mps` (not `lke_mps`): the register's elimination family is `lkel_<route>`, there is no `lke_<x>` member, and `lke0` is the effect-compartment equilibration constant, so `lke_mps` would read as a `ke0` variant. Distinct from `lkfeces` / `lkf` (faecal excretion of unabsorbed drug leaving a gut-lumen or transit chain); here the drug reaches the faeces from a phagocytic tissue, not the gut.
 
 ### lkassim (**canonical log-transformed assimilation rate constant from an external concentration**)
 - **Type:** log-transformed-pk
@@ -1861,9 +1861,9 @@ The bare counterparts of the log-transformed parameters above. Used when the sou
 - **Source aliases:** none.
 - **Example models:** rate-constant-parameterised 3-compartment popPK extractions.
 
-### k_p1_p2, k_p2_p1 (**canonical bare peripheral1 <-> peripheral2 rate constants of a catenary model**)
+### k_peripheral1_peripheral2, k_peripheral2_peripheral1 (**canonical bare peripheral1 <-> peripheral2 rate constants of a catenary model**)
 - **Type:** bare-pk
-- **Role:** Bare counterparts of `lk_p1_p2` / `lk_p2_p1`: first-order transfer from `peripheral1` to `peripheral2` and back in a catenary distribution chain (1 / time).
+- **Role:** Bare counterparts of `lk_peripheral1_peripheral2` / `lk_peripheral2_peripheral1`: first-order transfer from `peripheral1` to `peripheral2` and back in a catenary distribution chain (1 / time).
 - **Source aliases:**
   - `K34` / `K43` -- Kvitne 2023 Supplementary Table S3.
 - **Example models:** `Kvitne_2023_midazolam.R`.
@@ -2622,9 +2622,9 @@ The form is valid only over the time span the source studied.
 - **Source aliases:** none.
 - **Example models:** `Karakitsios_2024_rifampicin_rabbit_pbpk.R`, `Karakitsios_2024_moxifloxacin_rabbit_pbpk.R`, `Karakitsios_2024_pyrazinamide_mouse_pbpk.R`, `Strydom_2024_tbi223_combination.R`, `Strydom_2024_linezolid_combination.R`.
 
-### kst, kfec, kbile (**canonical bare gastrointestinal transit and enterohepatic rate constants**)
+### kst, kfeces, kbile (**canonical bare gastrointestinal transit and enterohepatic rate constants**)
 - **Type:** bare-pk
-- **Role:** Bare counterparts of `lkst`, `lkfec` and `lkbile`. `kst` empties a `stomach` depot into the intestinal lumen; `kfec` removes unabsorbed drug from the intestinal lumen as faeces, in competition with `ka`; `kbile` moves parent drug out of `liver` into `gut_lumen` or a terminal bile sink. All are 1 / time.
+- **Role:** Bare counterparts of `lkst`, `lkfeces` and `lkbile`. `kst` empties a `stomach` depot into the intestinal lumen; `kfeces` removes unabsorbed drug from the intestinal lumen as faeces, in competition with `ka`; `kbile` moves parent drug out of `liver` into `gut_lumen` or a terminal bile sink. All are 1 / time.
 - **Source aliases:**
   - `Kst`, `kt_sto`, `kg` -- gastric emptying.
   - `ke`, `Kgut`, `kint`, `kF` -- faecal excretion.
@@ -2688,7 +2688,7 @@ The form is valid only over the time span the source studied.
 - **Role:** Bare counterparts of `lvbmax`, `lvba50` and `lkgutex`. `vbmax` is the maximum fractional reduction of the central volume from saturable binding, `vba50` the central amount giving half that reduction, and `kgutex` the first-pass gut-wall extraction rate constant out of the oral absorption compartment.
 - **Source aliases:** none.
 - **Example models:** `SchaedeliStark_2024_balovaptan.R`.
-- **Notes:** See the log-transformed entries for the full role descriptions and for the distinctions from `lbmax`, `lkfec` and `lka`.
+- **Notes:** See the log-transformed entries for the full role descriptions and for the distinctions from `lbmax`, `lkfeces` and `lka`.
 
 ### ratio_pbmc_central (**canonical bare PBMC:central (whole-blood) concentration ratio**)
 - **Type:** bare-pk
@@ -4830,7 +4830,7 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Role:** Apparent distribution space of the `cecum` luminal compartment, converting the cecal drug amount to a concentration in the cecal / fecal contents (`Ccecum <- cecum / v_cecum`). Usually reported as a mass of contents (g) rather than a volume, so the concentration is per gram of wet contents. A member of the `lv_<compartment>` family (`lv_elf`, `lv_lung`, `lv_kidney`, ...); the bare form `v_cecum` is used inside `model()`.
 - **Source aliases:** `A` -- Maskawa 2025 Table 2 / Table S1 ("mass of the cecal contents", g) and Methods Eq. 5.
 - **Example models:** `Maskawa_2025_vancomycin_mouse.R` (`A` = 0.31 g, mean of six per-mouse fits; founding example), `Maskawa_2025_vancomycin_mouse_firstorder.R` (`A` = 0.40 g).
-- **Notes:** A fitted apparent quantity, not a weighed organ: in the founding example it is identifiable only because the drug is not absorbed, so the fecal AUC equals `dose / (v_cecum * kfec)`. Its plausibility check is the measured cecal content mass (about 100-450 mg in C57BL/6 mice, Maskawa 2025 Discussion).
+- **Notes:** A fitted apparent quantity, not a weighed organ: in the founding example it is identifiable only because the drug is not absorbed, so the fecal AUC equals `dose / (v_cecum * kfeces)`. Its plausibility check is the measured cecal content mass (about 100-450 mg in C57BL/6 mice, Maskawa 2025 Discussion).
 
 ### lv_vagina, lv_cervix, lv_rectum, lv_vagina_tfvdp, lv_cervix_tfvdp, lv_rectum_tfvdp, lv_vagina_ftctp, lv_cervix_ftctp, lv_rectum_ftctp (**canonical log-transformed mucosal-tissue volumes for a parent drug and its intracellular metabolite**)
 - **Type:** log-transformed-pk

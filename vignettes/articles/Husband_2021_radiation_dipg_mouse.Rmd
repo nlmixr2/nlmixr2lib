@@ -79,7 +79,7 @@ The per-parameter origin is recorded next to each `ini()` entry in
 | `lic50` (IC50) | 32.8 Gy | Table 1; Results text |
 | `hill` (gamma) | 5 (fixed) | Mlxtran `gamma = 5` (not in Table 1) |
 | `llam_haz` (Te) | 1320 day | Table 1 |
-| `lk_haz` (p) | 5.3 | Table 1 |
+| `lalfa_haz` (p) | 5.3 | Table 1 |
 | `e_sjdipgx7_lam_haz` (beta line7 on Te) | 0.323 | Table 1 |
 | `e_on_treatment_lam_haz` (beta treat on Te) | 0.663 | Table 1 |
 | IIV SD kg / TVMAX / k1 / tau / Te | 0.315 / 1.06 / 0.239 / 0.288 / 0.115 | Table 1 (variances are the squares) |

@@ -97,7 +97,7 @@ below collates them for review.
 | `ac6`             | 4.65                  | Table 4 AC6 = 4.65 h (%RSE 3.33) |
 | **PD structural - placebo (Table 5)**        |                 |                                       |
 | `pe`              | -5.31                 | Table 5 PE = -5.31 ms (%RSE 24.5) |
-| `lkpl`            | log(0.06)             | Table 5 k = 0.06 1/h (%RSE 47.2) |
+| `lkplacebo`            | log(0.06)             | Table 5 k = 0.06 1/h (%RSE 47.2) |
 | **PD structural - drug effect (Table 5)**    |                 |                                       |
 | `lemax`           | log(34.7)             | Table 5 Emax = 34.7 ms (%RSE 19.5) |
 | `lec50`           | log(3920)             | Table 5 EC50 = 3920 ng/mL (%RSE 29.3) |
@@ -107,7 +107,7 @@ below collates them for review.
 | `etalam24`        | 0.623207              | Table 4 omega_aM24 = 93.0% CV |
 | `etaac24`         | 5.231836              | Table 4 omega_AC24 = 206% (additive, hours); see Assumptions |
 | `etape`           | 26.453569             | Table 5 omega_PE = 96.9% (additive, ms); see Assumptions |
-| `etalkpl`         | 0.872297              | Table 5 omega_k = 118% CV |
+| `etalkplacebo`         | 0.872297              | Table 5 omega_k = 118% CV |
 | `etalemax`        | 0.102774              | Table 5 omega_Emax = 32.9% CV |
 | `propSd_QTc`      | 0.0152                | Table 5 drug-effect block: 1.52% prop residual |
 | **Equations**                                |                 |                                       |

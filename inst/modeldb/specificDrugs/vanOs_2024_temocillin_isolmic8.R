@@ -119,7 +119,7 @@ vanOs_2024_temocillin_isolmic8 <- function() {
     kg_ls  <- 0.720; label("Growth rate constant of the less susceptible subpopulation (1/h)") # Table 3 (ISOL MIC8): k_g,LS 0.720, %RSE 19.6
     kg_res <- 0.510; label("Growth rate constant of the resistant subpopulation (1/h)")       # Table 3 (ISOL MIC8): k_g,RES 0.510, %RSE 4.5
 
-    log10bmax <- 10.1; label("Maximum bacterial density (log10 CFU/mL)") # Table 3 (ISOL MIC8): Bmax,HFIM 10.1, %RSE 1.3; the static time-kill value Bmax,STK was 8.71 (%RSE 0.9)
+    log10_cfumax <- 10.1; label("Maximum bacterial density (log10 CFU/mL)") # Table 3 (ISOL MIC8): Bmax,HFIM 10.1, %RSE 1.3; the static time-kill value Bmax,STK was 8.71 (%RSE 0.9)
 
     # ---- Drug effect --------------------------------------------------------
     # Sigmoidal Emax on the susceptible and less susceptible subpopulations
@@ -183,7 +183,7 @@ vanOs_2024_temocillin_isolmic8 <- function() {
     Cu <- Cc * fu
 
     # ---- 3. Back-transformed bacterial parameters ---------------------------
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
 
     # Rescale the fitted inocula so the total population starts at the
     # simulation inoculum while preserving the fitted subpopulation ratios.

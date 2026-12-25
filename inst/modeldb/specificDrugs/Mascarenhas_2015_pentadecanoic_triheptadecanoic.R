@@ -138,7 +138,7 @@ Mascarenhas_2015_pentadecanoic_triheptadecanoic <- function() {
     lrbase <- log(24.9);  label("Fasting baseline plasma pentadecanoic acid concentration (umol/L)")            # Table 2 PA C0 = 24.9 umol/L (RSE 12.1%, 95%CI 22.7-27.4)
     lmtt   <- log(0.817); label("Mean absorption transit time MTT of pentadecanoic acid (h)")                   # Table 2 PA MTT = 0.817 h (RSE 7.3%, 95%CI 0.751-2.84)
     lka    <- log(0.266); label("First-order absorption rate constant Ka of pentadecanoic acid (1/h)")          # Table 2 PA Ka = 0.266 1/h (RSE 17.6%, 95%CI 0.206-0.440)
-    lnn    <- log(6.96);  label("Number of absorption transit compartments N for pentadecanoic acid, estimated on a continuous scale (unitless)") # Table 2 PA N = 6.96 (RSE 39.1%, 95%CI 0.195-18.2)
+    lntr    <- log(6.96);  label("Number of absorption transit compartments N for pentadecanoic acid, estimated on a continuous scale (unitless)") # Table 2 PA N = 6.96 (RSE 39.1%, 95%CI 0.195-18.2)
 
     # -----------------------------------------------------------------
     # Structural parameters -- heptadecanoic acid (HA, C17:0), the
@@ -306,7 +306,7 @@ Mascarenhas_2015_pentadecanoic_triheptadecanoic <- function() {
     rbase <- exp(lrbase + etalrbase)
     mtt   <- exp(lmtt + iov_mtt)
     ka    <- exp(lka)
-    nn    <- exp(lnn)
+    ntr    <- exp(lntr)
 
     cl_hepta    <- exp(lcl_hepta + etalcl * cl_hepta_eta_scale) * wt70^e_wt_cl
     vc_hepta    <- exp(lvc_hepta + etalvc * vc_hepta_eta_scale) * wt70^e_wt_vc
@@ -358,7 +358,7 @@ Mascarenhas_2015_pentadecanoic_triheptadecanoic <- function() {
     #    the gram-to-micromole conversion, including the factor of 3
     #    for triheptadecanoic acid -> heptadecanoic acid.
     # ---------------------------------------------------------------
-    d/dt(depot)         <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)         <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central)       <- ka * depot - cl / vc * central
 
     d/dt(depot_hepta)   <- transit(nn_hepta, mtt_hepta, fdepot_hepta) - ka_hepta * depot_hepta

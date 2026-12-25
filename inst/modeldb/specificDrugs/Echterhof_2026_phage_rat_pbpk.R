@@ -253,13 +253,13 @@ Echterhof_2026_phage_rat_pbpk <- function() {
     fvol_blood            <- fixed(0.074) ; label("Blood volume as a fraction of body weight (unitless)")           # Table S3 F V_Pla, Rat
 
     # Vascular (capillary blood) fraction of each organ's volume (unitless).
-    bv_lung             <- fixed(0.36)   ; label("Vascular fraction of lung volume (unitless)")             # Table S3 F V_Lun_Bld, Rat
+    fvasc_lung             <- fixed(0.36)   ; label("Vascular fraction of lung volume (unitless)")             # Table S3 F V_Lun_Bld, Rat
     bv_brain            <- fixed(0.03)  ; label("Vascular fraction of brain volume (unitless)")            # Table S3 F V_Brn_Bld, Rat
-    bv_liver            <- fixed(0.21)  ; label("Vascular fraction of liver volume (unitless)")            # Table S3 F V_Lvr_Bld, Rat
-    bv_spleen           <- fixed(0.22)  ; label("Vascular fraction of spleen volume (unitless)")           # Table S3 F V_Spn_Bld, Rat
+    fvasc_liver            <- fixed(0.21)  ; label("Vascular fraction of liver volume (unitless)")            # Table S3 F V_Lvr_Bld, Rat
+    fvasc_spleen           <- fixed(0.22)  ; label("Vascular fraction of spleen volume (unitless)")           # Table S3 F V_Spn_Bld, Rat
     bv_small_intestine  <- fixed(0.3)  ; label("Vascular fraction of small-intestine volume (unitless)")  # Table S3 F V_SI_Bld, Rat
     bv_large_intestine  <- fixed(0.3)  ; label("Vascular fraction of large-intestine volume (unitless)")  # Table S3 F V_LI_Bld, Rat
-    bv_kidney           <- fixed(0.16)  ; label("Vascular fraction of kidney volume (unitless)")           # Table S3 F V_Kid_Bld, Rat
+    fvasc_kidney           <- fixed(0.16)  ; label("Vascular fraction of kidney volume (unitless)")           # Table S3 F V_Kid_Bld, Rat
     bv_muscle           <- fixed(0.04)  ; label("Vascular fraction of muscle volume (unitless)")           # Table S3 F V_Msc_Bld, Rat
     bv_skin             <- fixed(0.02)  ; label("Vascular fraction of skin volume (unitless)")             # Table S3 F V_Ski_Bld, Rat
     bv_remainder        <- fixed(0.04)  ; label("Vascular fraction of carcass volume (unitless)")          # Table S3 F V_Crs_Bld, Rat
@@ -394,13 +394,13 @@ Echterhof_2026_phage_rat_pbpk <- function() {
       v_skin - v_bone - v_stomach - v_blood
 
     # Vascular / interstitial split of each organ
-    vv_lung            <- v_lung            * bv_lung
+    vv_lung            <- v_lung            * fvasc_lung
     vv_brain           <- v_brain           * bv_brain
-    vv_liver           <- v_liver           * bv_liver
-    vv_spleen          <- v_spleen          * bv_spleen
+    vv_liver           <- v_liver           * fvasc_liver
+    vv_spleen          <- v_spleen          * fvasc_spleen
     vv_small_intestine <- v_small_intestine * bv_small_intestine
     vv_large_intestine <- v_large_intestine * bv_large_intestine
-    vv_kidney          <- v_kidney          * bv_kidney
+    vv_kidney          <- v_kidney          * fvasc_kidney
     vv_muscle          <- v_muscle          * bv_muscle
     vv_skin            <- v_skin            * bv_skin
     vv_bone            <- v_bone            * bv_bone

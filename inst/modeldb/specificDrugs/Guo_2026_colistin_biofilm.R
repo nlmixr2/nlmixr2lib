@@ -110,10 +110,10 @@ Guo_2026_colistin_biofilm <- function() {
     lkel <- fixed(log(0.005)); label("First-order in vitro colistin degradation rate constant, k (1/h)") # Table S3, Colistin: k = 0.005 (RSE 22%)
 
     # --- Biofilm natural growth kinetics (Eq. 1, Table 1, pooled control fit) ---
-    kgs <- 0.572; label("Maximal growth rate constant of susceptible biofilm bacteria, kgs (1/h)") # Table 1, Biofilm (pooled controls, footnote a): kgs = 0.572 h^-1 (RSE 8%)
-    kgr <- 0.6; label("Maximal growth rate constant of resistant biofilm bacteria, kgr (1/h)") # Table 1, Biofilm Colistin: kgr = 0.6 h^-1 (RSE 5%)
-    log10b0 <- 5.9; label("Baseline biofilm bacterial count, B0 (log10 CFU/mL)") # Table 1, Biofilm (pooled controls, footnote a): B0 = 5.9 log10 CFU/mL (RSE 2%)
-    log10bmax <- 9.24; label("Stationary-phase biofilm bacterial count, Bmax (log10 CFU/mL)") # Table 1, Biofilm (pooled controls, footnote a): Bmax = 9.24 log10 CFU/mL (RSE 2%)
+    kgrow_susceptible <- 0.572; label("Maximal growth rate constant of susceptible biofilm bacteria, kgs (1/h)") # Table 1, Biofilm (pooled controls, footnote a): kgs = 0.572 h^-1 (RSE 8%)
+    kgrow_resistant <- 0.6; label("Maximal growth rate constant of resistant biofilm bacteria, kgr (1/h)") # Table 1, Biofilm Colistin: kgr = 0.6 h^-1 (RSE 5%)
+    log10_cfu0 <- 5.9; label("Baseline biofilm bacterial count, B0 (log10 CFU/mL)") # Table 1, Biofilm (pooled controls, footnote a): B0 = 5.9 log10 CFU/mL (RSE 2%)
+    log10_cfumax <- 9.24; label("Stationary-phase biofilm bacterial count, Bmax (log10 CFU/mL)") # Table 1, Biofilm (pooled controls, footnote a): Bmax = 9.24 log10 CFU/mL (RSE 2%)
 
     # --- Biofilm diffusion-retardation transit delay (Eqs. 5-6, Table 1, N = 1) ---
     lktr <- log(4.27); label("Biofilm diffusion-retardation transit rate constant, ktr (1/h)") # Table 1, Biofilm Colistin: ktr = 4.27 h^-1 (RSE 27%), N = 1 transit compartment
@@ -130,7 +130,7 @@ Guo_2026_colistin_biofilm <- function() {
   model({
     kel <- exp(lkel)
     ktr <- exp(lktr)
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
 
     # In vitro colistin kinetics (Suppl. Eqs. S1-S2): dose nominal C0 (mg/L)
     # into cdrug at t = 0; f(cdrug) = f1 applies instantaneous irreversible loss.
@@ -153,11 +153,11 @@ Guo_2026_colistin_biofilm <- function() {
     }
 
     # Bacterial growth and killing ODEs (Eqs. 7-8)
-    d/dt(S) <- (1 - (S + R) / bmax) * kgs * S - ksr_eff * S - edrug_s * S
-    d/dt(R) <- (1 - (S + R) / bmax) * kgr * R + ksr_eff * S - edrug_r * R
+    d/dt(S) <- (1 - (S + R) / bmax) * kgrow_susceptible * S - ksr_eff * S - edrug_s * S
+    d/dt(R) <- (1 - (S + R) / bmax) * kgrow_resistant * R + ksr_eff * S - edrug_r * R
 
     # Initial conditions
-    S(0) <- 10^log10b0
+    S(0) <- 10^log10_cfu0
     R(0) <- 0
     cdrug(0) <- 0
     cdrug_bound(0) <- 0

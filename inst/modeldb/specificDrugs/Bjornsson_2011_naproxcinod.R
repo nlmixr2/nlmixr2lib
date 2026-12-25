@@ -247,7 +247,7 @@ Bjornsson_2011_naproxcinod <- function() {
     # allowing for PI to either increase or decrease from the baseline
     # value').
 
-    lkpl <- log(0.237)
+    lkplacebo <- log(0.237)
     label("Placebo onset rate constant k_pl (1/h)")
     # Table 3 k_pl = 0.237 /h (RSE 68.8%); IIV 43% (RSE 39%).
 
@@ -274,7 +274,7 @@ Bjornsson_2011_naproxcinod <- function() {
     etapmax ~ (1.20 * 0.202)^2
     # Table 3 IIV P_max = 120% (RSE 16%, additive).
 
-    etalkpl ~ log(1 + 0.43^2)
+    etalkplacebo ~ log(1 + 0.43^2)
     # Table 3 IIV k_pl = 43% CV (RSE 39%).
 
     etalec50 ~ log(1 + 1.20^2)
@@ -379,7 +379,7 @@ Bjornsson_2011_naproxcinod <- function() {
     # ------------------------------------------------------------
     pibase_i <- exp(lrbase + etalrbase)
     pmax_i   <- pmax + etapmax
-    kpl      <- exp(lkpl + etalkpl)
+    kplacebo      <- exp(lkplacebo + etalkplacebo)
     emax     <- exp(lemax)
     ec50     <- exp(lec50 + etalec50)
     hill     <- exp(lhill)
@@ -391,7 +391,7 @@ Bjornsson_2011_naproxcinod <- function() {
     # returns NaN and poisons the entire downstream PI / hazard /
     # survival chain.
     cu_pos   <- ifelse(Cc_unbound < 0, 0, Cc_unbound)
-    placebo  <- pmax_i * (1 - exp(-kpl * t))
+    placebo  <- pmax_i * (1 - exp(-kplacebo * t))
     drug_eff <- emax * (cu_pos^hill) / (ec50^hill + cu_pos^hill)
 
     pi_raw <- pibase_i * (1 - placebo) * (1 - drug_eff)

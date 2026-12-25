@@ -69,7 +69,7 @@ Hyland_2009_midazolam_hlm <- function() {
     lks <- log(46); label("Log dissociation constant for productive substrate binding to the enzyme (umol/L)")  # Table 4, MDZ HLM: Ks = 46 +/- 5 uM. Called "Km (46 uM)" in the Abstract
     lki <- log(58); label("Log dissociation constant for inhibitory substrate binding to the enzyme (umol/L)")  # Table 4, MDZ HLM: Ki = 58 +/- 6 uM
     alpha <- 18.3; label("Ks modifying factor for binding at the second site (unitless)")  # Table 4, MDZ HLM: a = 18.3 +/- 0.0007
-    nhill <- 2.3; label("Hill coefficient, the slope of the allosteric effect (unitless)")  # Table 4, MDZ HLM: n = 2.3 +/- 0.05
+    hill <- 2.3; label("Hill coefficient, the slope of the allosteric effect (unitless)")  # Table 4, MDZ HLM: n = 2.3 +/- 0.05
 
     # beta is the turnover-rate modifying factor: the catalytic rate of the
     # doubly-occupied enzyme relative to the singly-occupied enzyme, so
@@ -127,9 +127,9 @@ Hyland_2009_midazolam_hlm <- function() {
     # Written below multiplied through by [S]^n, which is algebraically
     # identical and well behaved at [S] = 0 (where the printed form evaluates
     # 1/0). This is also the canonical way Shou et al. write the model.
-    ksn <- ks^nhill
-    kin <- ki^nhill
-    sn <- midazolam^nhill
+    ksn <- ks^hill
+    kin <- ki^hill
+    sn <- midazolam^hill
 
     v <- vmax * (sn / ksn + beta * sn * sn / (alpha * ksn * kin)) /
       (1 + sn / ksn + sn / kin + sn * sn / (alpha * ksn * kin))

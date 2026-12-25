@@ -207,7 +207,7 @@ Humphries_2021_kanamycin <- function() {
     # Kp values; its effect on the plasma level is carried by the optimised
     # Vss below.
     bpr       <- fixed(0.644); label("Blood:plasma concentration ratio (unitless)")                # Table S1 "BP" (0.644; footnote f, predicted using Simcyp V16)
-    fup      <- fixed(0.99);  label("Unbound fraction in plasma (fraction)")                      # Table S1 "f u,p" (0.99; footnote c, experimental)
+    fu      <- fixed(0.99);  label("Unbound fraction in plasma (fraction)")                      # Table S1 "f u,p" (0.99; footnote c, experimental)
     pka1     <- fixed(9.5);   label("pKa; monoprotic base (unitless)")                           # Table S1 "pKa" (9.5; footnote d); compound type "Monoprotic Base"
     lka      <- fixed(log(2)); label("First-order intramuscular absorption rate constant (1/h)")  # Table S1 "Absorption Model": "im (venous blood, fa 1, ka 2 h)"
     lfdepot  <- fixed(log(1)); label("Fraction of the intramuscular dose absorbed (unitless)")    # Table S1 "Absorption Model": "im (venous blood, fa 1, ka 2 h)"
@@ -356,7 +356,7 @@ Humphries_2021_kanamycin <- function() {
     # is passively permeable (Gaohua 2015 Methods "Passive permeability estimates"), so
     # every passive term is written on fu * (1/ionisation) * C.  fu in blood
     # follows from the definition of the blood:plasma ratio.
-    fuBlood <- fup / bpr
+    fuBlood <- fu / bpr
 
     uElf_rt   <- fniFluid * fu_fluid * Celf_rt
     uElf_rm   <- fniFluid * fu_fluid * Celf_rm

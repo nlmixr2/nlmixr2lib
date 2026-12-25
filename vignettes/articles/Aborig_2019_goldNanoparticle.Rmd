@@ -84,7 +84,7 @@ the ODE block (structure). The table collects the key origins.
 | IP depot ODE | n/a | Supplement Eq. S24 |
 | `pup` (max phagocytosis rate) | 0.995 mL/h/mL | Table S7; optimized (Section 3.4) |
 | `kbile` (biliary excretion) | 0.0128 1/h | Table S7; optimized (Section 3.4) |
-| `sigis` (lymph reflection) | 0.64 | Table S7; optimized (Section 3.4) |
+| `sigma_l` (lymph reflection) | 0.64 | Table S7; optimized (Section 3.4) |
 | `fbio` (IP bioavailability) | 0.76 | Table S7; optimized (Section 3.4) |
 | `clup` (pino/exocytosis) | 0.05 mL/h/mL | Table S7 (Section 2.9.3) |
 | `km` (phagocytosis half-saturation) | 5000 ug/mL | Table S7 (Alkilany & Murphy) |
@@ -283,7 +283,7 @@ stopifnot(max(rat_bala$Aliver) <= rat_bala$dose_ug[1],
 - **Rat is the identical model with rat physiology.** The four optimized
   parameters are carried over unchanged from the mouse fit (marked `fixed()` in
   the rat file) and only the anatomy/physiology (Tables S8-S10) and the dosing
-  route (IV) differ. `fbio`, `fportal` and `kabs` play no role under IV dosing.
+  route (IV) differ. `fbio`, `fportal` and `ka` play no role under IV dosing.
 - **Fit quality.** The mouse liver profile reproduces the reported % injected
   dose with an AAFE near 1.3, consistent with the paper's overall 1.48; as the
   authors note, organs with very low exposure (heart, lung) are over-predicted

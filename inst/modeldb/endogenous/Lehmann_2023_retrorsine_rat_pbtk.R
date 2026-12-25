@@ -294,7 +294,7 @@ Lehmann_2023_retrorsine_rat_pbtk <- function() {
     label("Glomerular filtration rate (L/h)") # Table S1 GFR rat; Benjamin et al. (2015)
 
     # ---- Physico-/biochemical properties (Both species) -----------------
-    fup <- fixed(0.600)
+    fu <- fixed(0.600)
     label("Fraction unbound in blood plasma (unitless)") # Table S1 fuP; assumed equal to human (Haas 2019)
     fuc_liv <- fixed(0.600)
     label("Fraction unbound in liver cell (unitless)") # Table S1 fuc_liv; assumed equal to fuP
@@ -445,9 +445,9 @@ Lehmann_2023_retrorsine_rat_pbtk <- function() {
     d/dt(skin) <- q_skin * (c_art - c_ski / kp_skin)
     d/dt(spleen) <- q_spleen * (c_art - c_spl / kp_spleen)
     # Kidney (Eq. S7): perfusion + glomerular filtration of unbound drug.
-    d/dt(kidney) <- q_kidney * (c_art - c_kid / kp_kidney) - fup * gfr * c_kid
+    d/dt(kidney) <- q_kidney * (c_art - c_kid / kp_kidney) - fu * gfr * c_kid
     # Urine (Eq. S8): cumulative renal excretion.
-    d/dt(urine) <- fup * gfr * c_kid
+    d/dt(urine) <- fu * gfr * c_kid
     # Gut tissue (Eq. S9): oral absorption + perfusion - intestinal
     # (Michaelis-Menten) metabolism.
     d/dt(gut) <- kagut * fa * gutlumen + q_gut * (c_art - c_gut / kp_gut) -

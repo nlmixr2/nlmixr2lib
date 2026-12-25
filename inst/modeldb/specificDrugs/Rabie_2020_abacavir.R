@@ -156,7 +156,7 @@ Rabie_2020_abacavir <- function() {
     label("First-order absorption rate constant from depot to central (1/h)") # Table 2 Absorption rate constant ka 2.22 (1.82-2.80) 1/h
     lmtt <- log(3.60 / 60)
     label("Mean transit time of the absorption transit chain (h)") # Table 2 Absorption mean transit time 3.60 (2.64-6.54) min; /60 to h
-    lnn <- log(1.03)
+    lntr <- log(1.03)
     label("Number of absorption transit compartments (unitless)") # Table 2 No. of transit compartments 1.03 (0.901-1.20)
     lfdepot <- fixed(log(1))
     label("Oral bioavailability on standard LPV/r 4:1 (fraction)") # Table 2 Bioavailability '1 (fixed)'
@@ -261,7 +261,7 @@ Rabie_2020_abacavir <- function() {
     q <- exp(lq + etalq) * (WT / 9.4)^e_wt_cl_q
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot) *
       (1 + e_rif_lpvr4_fdepot * CONMED_RIF_LPVR4)
     tlag <- exp(ltlag + bvv_tlag)
@@ -273,7 +273,7 @@ Rabie_2020_abacavir <- function() {
     # 4. ODEs. Savic transit absorption: transit() supplies the analytical
     # gamma-shaped input of the most recent dose (podo(), tad()) scaled by
     # fdepot; f(depot) <- 0 stops the dose from also arriving as a bolus.
-    d/dt(depot) <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central +
       k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1

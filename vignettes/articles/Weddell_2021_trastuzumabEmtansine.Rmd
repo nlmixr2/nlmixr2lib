@@ -75,7 +75,7 @@ human, HER2-positive metastatic breast cancer.
 | Tissue equations | SBML reactions 1-7 | Methods, tissue equation |
 | Capillary boundary | SBML reactions 11-13 | Supplementary Methods Eq S1 |
 | Krogh-wall boundary | `ADC_Krogh_BC` = 0 (Dirichlet) | SBML (Eq S2 prints no-flux) |
-| HER2 synthesis scaled by radial mass | `kint * ag0 * w_i / (tumor_mass0 / nr)` | Methods Eq for `ksyn_i`; Eq S3; SBML rules `Ag_t_i`, `k_syn_i` |
+| HER2 synthesis scaled by radial mass | `kint * rbase_target * w_i / (tumor_mass0 / nr)` | Methods Eq for `ksyn_i`; Eq S3; SBML rules `Ag_t_i`, `k_syn_i` |
 | Radial growth | `L0 * P / (1 + (L0 / L1 * w_i)^psi)^(1/psi)` | Eq S4; SBML |
 | Kill | `kkill * Emax * DAR * X / (IC50 + DAR * X) * P` | Eq S5; SBML |
 | `q_tumor` = 0.0035 mL/g/s | fixed | Table S1 `Q` |
@@ -83,9 +83,9 @@ human, HER2-positive metastatic breast cancer.
 | Volumes 3.126 / 58.566 / 8.926 / 0.274 L | fixed | SBML compartments |
 | Flows 80.372 / 97.519 L/h, tumour flow 0.063 L/h, flow ratio 500, 0.07 mL/g vascular volume | fixed | SBML rules |
 | `vmax` = 7 nmol/h, `km` = 50 nM | estimated by the authors | SBML (the paper does not print them) |
-| `dar` = 3.5 | fixed | Table S1 |
+| `mdar` = 3.5 | fixed | Table S1 |
 | `kon` = 2.56 /nM/h, `koff` = 1.28 /h | fixed | Table S1 |
-| `ag0` = 17000 nM | fixed | SBML `Ag_initial` (Table S1: 10^6 receptors/cell) |
+| `rbase_target` = 17000 nM | fixed | SBML `Ag_initial` (Table S1: 10^6 receptors/cell) |
 | `kint` = `kdeg` = 0.1188 /h | fixed | Table S1 (SBML 0.12) |
 | `kloss` = 0.033 /h | fixed | Table S1 |
 | `d_ab` = 3.6e-8 m^2/h, `p_ab` = 7.2e-5 m/h, `eps` = 0.24 | fixed | Table S1 |
@@ -310,7 +310,7 @@ vp_table_s1 <- data.frame(
   lambda1 = 4.583e-5 * lnorm_cv(n_vp, 0.3),
   ic50 = 1.6 * lnorm_cv(n_vp, 0.3),
   emax = 50 * lnorm_cv(n_vp, 0.3),
-  ag0 = 17000 * 10^(-runif(n_vp)),
+  rbase_target = 17000 * 10^(-runif(n_vp)),
   tumor_mass0 = runif(n_vp, 2, 10)
 )
 kint_vp <- 0.1188 * lnorm_cv(n_vp, 0.5)
@@ -460,7 +460,7 @@ stopifnot(
   (7 nmol/h, 50 nM) are used.
 * **HER2 expression.** Table S1 gives 10^6 receptors per cell; the SBML file
   has `Ag_initial` = 17000 nM, and the conversion is not stated. The SBML value
-  is used. Free HER2 starts at zero in the SBML file and rises to `ag0` with a
+  is used. Free HER2 starts at zero in the SBML file and rises to `rbase_target` with a
   half-life of about 6 h, so the first hours after a dose at time zero see
   less antigen than at steady state.
 * **Units of `k_kill`.** Table S1 prints nM^-1 h^-1; in Eq S5 and the SBML

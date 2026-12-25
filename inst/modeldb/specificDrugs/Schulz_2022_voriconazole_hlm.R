@@ -89,7 +89,7 @@ Schulz_2022_voriconazole_hlm <- function() {
     q_liver <- fixed(1450)
     label("Hepatic blood flow (mL/min)") # Table S1: QH = 1450 mL/min
 
-    fup <- fixed(0.5)
+    fu <- fixed(0.5)
     label("Fraction of voriconazole unbound in plasma (unitless)") # Table S1: fuP = 0.5
 
     bpr <- fixed(1)
@@ -115,7 +115,7 @@ Schulz_2022_voriconazole_hlm <- function() {
 
     # Equation (8): well-stirred liver model, hepatic plasma clearance in
     # mL/min. Section 3.3: 227.
-    clint_hep_ub <- fup / bpr * clint_hep_invivo
+    clint_hep_ub <- fu / bpr * clint_hep_invivo
     cl_hep <- q_liver * clint_hep_ub / (q_liver + clint_hep_ub)
 
     vNoxide ~ add(addSd)

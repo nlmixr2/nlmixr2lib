@@ -131,7 +131,7 @@ Cha_2025_phage_invivo_qsp <- function() {
     # ---- Host growth (in vitro values retained unless noted) -------------
     bacteria_0 <- fixed(0.01)
     label("Initial bacterial load B0, in OD600 units, x 2e8 gives CFU/mL (unitless)") # immunity_and_cocktail.r param_vivo['B0'] = 0.01
-    kgrowth <- fixed(0.854232123484738)
+    kgrow <- fixed(0.854232123484738)
     label("Bacterial growth rate constant kgrowth (1/h)") # in vitro Table 1 kgrowth = 0.854
     kdeath <- fixed(0.0207353445269554)
     label("Bacterial death rate constant kdeath (1/h)") # in vitro Table 1 kdeath = 0.0207
@@ -265,21 +265,21 @@ Cha_2025_phage_invivo_qsp <- function() {
     BP111(0) <- fr111 * bacteria_0 * 2e8
 
     # ---- Bacterial dynamics (Eqs 7-10 generalised to 3 phages) -----------
-    d/dt(BP000) <- kgrowth * BP000 - kPD * BP000 + kdp * BF000 - kdeath * BP000 - (kinfW_MPA * PA + kinfW_PPA * PB + kinfW_PPB * PC) * BP000 - immkill * BP000
+    d/dt(BP000) <- kgrow * BP000 - kPD * BP000 + kdp * BF000 - kdeath * BP000 - (kinfW_MPA * PA + kinfW_PPA * PB + kinfW_PPB * PC) * BP000 - immkill * BP000
     d/dt(BF000) <- kPD * BP000 - kdp * BF000 - kdeath * BF000
-    d/dt(BP001) <- kgrowth * BP001 - kPD * BP001 + kdp * BF001 - kdeath * BP001 - (kinfW_MPA * PA + kinfW_PPA * PB + kinfM_PPB * PC) * BP001 - immkill * BP001
+    d/dt(BP001) <- kgrow * BP001 - kPD * BP001 + kdp * BF001 - kdeath * BP001 - (kinfW_MPA * PA + kinfW_PPA * PB + kinfM_PPB * PC) * BP001 - immkill * BP001
     d/dt(BF001) <- kPD * BP001 - kdp * BF001 - kdeath * BF001
-    d/dt(BP010) <- kgrowth * BP010 - kPD * BP010 + kdp * BF010 - kdeath * BP010 - (kinfW_MPA * PA + kinfM_PPA * PB + kinfW_PPB * PC) * BP010 - immkill * BP010
+    d/dt(BP010) <- kgrow * BP010 - kPD * BP010 + kdp * BF010 - kdeath * BP010 - (kinfW_MPA * PA + kinfM_PPA * PB + kinfW_PPB * PC) * BP010 - immkill * BP010
     d/dt(BF010) <- kPD * BP010 - kdp * BF010 - kdeath * BF010
-    d/dt(BP011) <- kgrowth * BP011 - kPD * BP011 + kdp * BF011 - kdeath * BP011 - (kinfW_MPA * PA + kinfM_PPA * PB + kinfM_PPB * PC) * BP011 - immkill * BP011
+    d/dt(BP011) <- kgrow * BP011 - kPD * BP011 + kdp * BF011 - kdeath * BP011 - (kinfW_MPA * PA + kinfM_PPA * PB + kinfM_PPB * PC) * BP011 - immkill * BP011
     d/dt(BF011) <- kPD * BP011 - kdp * BF011 - kdeath * BF011
-    d/dt(BP100) <- kgrowth * BP100 - kPD * BP100 + kdp * BF100 - kdeath * BP100 - (kinfM_MPA * PA + kinfW_PPA * PB + kinfW_PPB * PC) * BP100 - immkill * BP100
+    d/dt(BP100) <- kgrow * BP100 - kPD * BP100 + kdp * BF100 - kdeath * BP100 - (kinfM_MPA * PA + kinfW_PPA * PB + kinfW_PPB * PC) * BP100 - immkill * BP100
     d/dt(BF100) <- kPD * BP100 - kdp * BF100 - kdeath * BF100
-    d/dt(BP101) <- kgrowth * BP101 - kPD * BP101 + kdp * BF101 - kdeath * BP101 - (kinfM_MPA * PA + kinfW_PPA * PB + kinfM_PPB * PC) * BP101 - immkill * BP101
+    d/dt(BP101) <- kgrow * BP101 - kPD * BP101 + kdp * BF101 - kdeath * BP101 - (kinfM_MPA * PA + kinfW_PPA * PB + kinfM_PPB * PC) * BP101 - immkill * BP101
     d/dt(BF101) <- kPD * BP101 - kdp * BF101 - kdeath * BF101
-    d/dt(BP110) <- kgrowth * BP110 - kPD * BP110 + kdp * BF110 - kdeath * BP110 - (kinfM_MPA * PA + kinfM_PPA * PB + kinfW_PPB * PC) * BP110 - immkill * BP110
+    d/dt(BP110) <- kgrow * BP110 - kPD * BP110 + kdp * BF110 - kdeath * BP110 - (kinfM_MPA * PA + kinfM_PPA * PB + kinfW_PPB * PC) * BP110 - immkill * BP110
     d/dt(BF110) <- kPD * BP110 - kdp * BF110 - kdeath * BF110
-    d/dt(BP111) <- kgrowth * BP111 - kPD * BP111 + kdp * BF111 - kdeath * BP111 - (kinfM_MPA * PA + kinfM_PPA * PB + kinfM_PPB * PC) * BP111 - immkill * BP111
+    d/dt(BP111) <- kgrow * BP111 - kPD * BP111 + kdp * BF111 - kdeath * BP111 - (kinfM_MPA * PA + kinfM_PPA * PB + kinfM_PPB * PC) * BP111 - immkill * BP111
     d/dt(BF111) <- kPD * BP111 - kdp * BF111 - kdeath * BF111
 
     # ---- Phage PK (amplification + 2-compartment lung disposition) -------

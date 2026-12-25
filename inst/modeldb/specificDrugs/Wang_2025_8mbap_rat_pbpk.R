@@ -224,7 +224,7 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     label("Surface area of each intestinal sub-compartment SAin (dm^2)") # Suppl. 1 & Methods: SAin = 0.134 dm^2
     k_int_transit <- fixed(4.17)
     label("Inter-compartmental intestinal transit rate constant kin (1/h)") # Suppl. 1: kin = 4.17 /h
-    lkfec <- fixed(log(0.27))
+    lkfeces <- fixed(log(0.27))
     label("Colonic faecal excretion rate constant kfe (1/h)") # Suppl. 1: kfe = 0.27 /h (Crowell et al. 2011)
 
     k_iv_needle <- fixed(1000000)
@@ -314,7 +314,7 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     # 1. Back-transforms and derived physiological volumes & blood flows
     # ==================================================================
     kst <- exp(lkst)
-    kfec <- exp(lkfec)
+    kfeces <- exp(lkfeces)
     kbile <- exp(lkbile)
 
     pc_fat <- exp(lpc_fat)
@@ -431,8 +431,8 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     d/dt(int_lumen5) <- k_int_transit * int_lumen4 - k_int_transit * int_lumen5 - k_abs_int * c_int5
     d/dt(int_lumen6) <- k_int_transit * int_lumen5 - k_int_transit * int_lumen6 - k_abs_int * c_int6
     d/dt(int_lumen7) <- k_int_transit * int_lumen6 - k_int_transit * int_lumen7 - k_abs_int * c_int7
-    d/dt(colon) <- k_int_transit * int_lumen7 - kfec * colon
-    d/dt(feces) <- kfec * colon + kbile * liver
+    d/dt(colon) <- k_int_transit * int_lumen7 - kfeces * colon
+    d/dt(feces) <- kfeces * colon + kbile * liver
 
     # Flow-limited tissues and blood pools for 8-MBaP (Suppl. 1 lines 438-540)
     d/dt(liver) <- k_abs_int * (c_int1 + c_int2 + c_int3 + c_int4 +

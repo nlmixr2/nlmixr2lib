@@ -207,7 +207,7 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
 
     # PFS: Weibull baseline hazard and TS-slope link
     lte_haz <- log(165); label("Weibull scale Te of the PFS baseline hazard (day)") # Table 3: Te = 165 day
-    lk_haz <- log(0.79); label("Weibull shape s of the PFS baseline hazard (unitless)") # Table 3: s = 0.79
+    lalfa_haz <- log(0.79); label("Weibull shape s of the PFS baseline hazard (unitless)") # Table 3: s = 0.79
     e_tsslope_haz <- 10.20; label("Log-hazard coefficient on the instantaneous TS slope dTS/dt (day/mm)") # Table 3: beta Slope = 10.20
     e_alpr_haz <- 0.93; label("Effect of log(ALPR/0.89) on log PFS hazard (unitless)") # Table 3: beta E logtALKN = 0.93
 
@@ -240,7 +240,7 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
     ic50 <- exp(lic50)
     ke0 <- exp(lke0 + etalke0)
     te_haz <- exp(lte_haz)
-    k_haz <- exp(lk_haz)
+    alfa_haz <- exp(lalfa_haz)
     e_cov_haz <- exp(e_alpr_haz * logt_alpr)
 
     # Amcenestrant PK from per-subject inputs (Data S1 Monolix model)
@@ -281,7 +281,7 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
     # because an ODE keeps integrating past progression, and exp() of a fast
     # regrowth slope overflows while survival is already zero.
     link <- min(e_tsslope_haz * ts_slope, 50)
-    hazard <- (k_haz / te_haz) * ((t + 1e-6) / te_haz)^(k_haz - 1) * e_cov_haz * exp(link)
+    hazard <- (alfa_haz / te_haz) * ((t + 1e-6) / te_haz)^(alfa_haz - 1) * e_cov_haz * exp(link)
     d/dt(cumhaz) <- hazard
     surv <- exp(-cumhaz)
 

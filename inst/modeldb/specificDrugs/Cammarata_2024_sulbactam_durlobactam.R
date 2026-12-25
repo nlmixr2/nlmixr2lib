@@ -380,7 +380,7 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
     lq  <- log(4.43); label("Durlobactam inter-compartmental clearance Q (L/h)")           # Table 1 Durlobactam: Q = 4.43 L/h (%SEM 3.77; SIR 90% CI [4.17, 4.71])
     lvp <- log(5.83); label("Durlobactam peripheral volume Vp (L)")                        # Table 1 Durlobactam: Vp = 5.83 L (%SEM 3.44; SIR 90% CI [5.54, 6.10])
 
-    f_renal <- fixed(0.479); label("Durlobactam fraction of total CL excreted renally (unitless)")
+    fe <- fixed(0.479); label("Durlobactam fraction of total CL excreted renally (unitless)")
     # Table 1 Durlobactam: FE (%) = 0.479, reported in the shaded 'fixed or
     # not estimated' style with no %SEM. Results: 'The fraction of durlobactam
     # and sulbactam assumed to be excreted renally (FE) was fixed to the values
@@ -558,8 +558,8 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
     #                          * (1 + theta_CLCRLT30 * (CLcr < 30))
     #                          * exp(eta_CL) * HDEFFECT^HD
     # ------------------------------------------------------------------
-    cl_renal  <- exp(lcl) * f_renal * (CRCL / 100)^e_crcl_cl_renal
-    cl_nonren <- exp(lcl) * (1 - f_renal)
+    cl_renal  <- exp(lcl) * fe * (CRCL / 100)^e_crcl_cl_renal
+    cl_nonren <- exp(lcl) * (1 - fe)
 
     cl <- (cl_renal + cl_nonren) *
       (WT / 75)^e_wt_cl *

@@ -219,7 +219,7 @@ Gaohua_2015_lung_pbpk_isoniazid <- function() {
     # ================= Compound file: isoniazid =================
     # Supplementary Table S2 unless noted.
     bpr       <- fixed(0.825); label("Blood:plasma concentration ratio (unitless)")               # Table S2 "B/P"
-    fup      <- fixed(0.95);  label("Unbound fraction in plasma (fraction)")                     # Table S2 "fu p" (main plasma binding protein albumin)
+    fu      <- fixed(0.95);  label("Unbound fraction in plasma (fraction)")                     # Table S2 "fu p" (main plasma binding protein albumin)
     pka1     <- fixed(1.82);  label("pKa; monoprotic base (unitless)")                          # Table S2 "pKa"; compound type "Monoprotic Base"
     lka      <- fixed(log(3.55)); label("First-order absorption rate constant (1/h)") # Table S2 "ka" (3.55 1/h)
     lfdepot  <- fixed(log(1));    label("Fraction of the dose absorbed (unitless)")   # Table S2 "fa" (1)
@@ -380,7 +380,7 @@ Gaohua_2015_lung_pbpk_isoniazid <- function() {
     # is passively permeable (Methods "Passive permeability estimates"), so
     # every passive term is written on fu * (1/ionisation) * C.  fu in blood
     # follows from the definition of the blood:plasma ratio.
-    fuBlood <- fup / bpr
+    fuBlood <- fu / bpr
 
     uElf_rt   <- fniFluid * fu_fluid * Celf_rt
     uElf_rm   <- fniFluid * fu_fluid * Celf_rm

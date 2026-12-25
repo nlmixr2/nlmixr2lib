@@ -87,7 +87,7 @@ Every `ini()` value carries a trailing source comment in
 | `lq` | log(1.35) L/h | Table 2, intercompartmental clearance |
 | `lka` | log(2.22) 1/h | Table 2, absorption rate constant |
 | `lmtt` | log(3.60 / 60) h | Table 2, absorption mean transit time 3.60 min |
-| `lnn` | log(1.03) | Table 2, number of transit compartments |
+| `lntr` | log(1.03) | Table 2, number of transit compartments |
 | `lfdepot` | fixed(log(1)) | Table 2, bioavailability "1 (fixed)" |
 | `ltlag` | log(2.62) h | Table 2, delay in absorption for night dose |
 | `e_wt_cl_q`, `e_wt_vc_vp` | fixed 0.75, fixed 1 | Methods, allometric exponents; Table 2 footnote c (9.4 kg reference) |

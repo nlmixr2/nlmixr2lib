@@ -80,7 +80,7 @@ Goetz_2024_belvarafenib <- function() {
 
     # Relative bioavailability F = 1 + DMAX * DOSE / (D50 + DOSE), DMAX = -0.8.
     limax_frel <- log(0.8); label("Maximum fractional reduction in relative bioavailability with dose (unitless)") # belva_model.cpp DMAX = -0.8 (a reduction of 0.8)
-    ld50_frel <- log(127); label("Dose giving half the maximal reduction in relative bioavailability (mg)") # belva_model.cpp D50 = 127
+    lfdepot_dose50 <- log(127); label("Dose giving half the maximal reduction in relative bioavailability (mg)") # belva_model.cpp D50 = 127
 
     e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # belva_model.cpp CLBWT = 0.75
     e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc (unitless)") # belva_model.cpp V2BWT = 1
@@ -104,8 +104,8 @@ Goetz_2024_belvarafenib <- function() {
     tlag <- exp(ltlag)
 
     imax_frel <- exp(limax_frel)
-    d50_frel <- exp(ld50_frel)
-    frel <- 1 - imax_frel * DOSE / (d50_frel + DOSE)
+    fdepot_dose50 <- exp(lfdepot_dose50)
+    frel <- 1 - imax_frel * DOSE / (fdepot_dose50 + DOSE)
 
     kel <- cl / vc
     k12 <- q / vc

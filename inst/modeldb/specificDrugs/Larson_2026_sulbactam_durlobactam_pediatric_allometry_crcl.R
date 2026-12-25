@@ -303,7 +303,7 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
     lq  <- log(4.42); label("Durlobactam inter-compartmental clearance Q at WT = 75 kg (L/h)")     # Poster P-444 durlobactam panel: Q_DUR = 4.42 x [WTKG/75]^0.75
     lvp <- log(5.83); label("Durlobactam peripheral volume Vp at WT = 75 kg (L)")                  # Poster P-444 durlobactam panel: Vp_DUR = 5.83 x [WTKG/75]^1.00
 
-    f_renal <- fixed(0.660); label("Durlobactam fraction of total CL excreted renally (unitless)") # Poster P-444 durlobactam panel: FE = 0.660 in CL_NR_DUR and CL_R_DUR; fixed per Cammarata 2024 Results
+    fe <- fixed(0.660); label("Durlobactam fraction of total CL excreted renally (unitless)") # Poster P-444 durlobactam panel: FE = 0.660 in CL_NR_DUR and CL_R_DUR; fixed per Cammarata 2024 Results
 
     e_crcl_cl_renal <- 0.694; label("Durlobactam CLcr power exponent on the renal CL arm (unitless)") # Poster P-444 durlobactam panel: CL_R_DUR = 0.660 x 9.36 x [CLcr/90]^0.694
 
@@ -402,8 +402,8 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
     #    Weight scales the non-renal arm only; the renal arm follows
     #    BSA-normalized CLcr alone.
     # ------------------------------------------------------------------
-    cl_renal  <- exp(lcl) * f_renal * (CRCL / 90)^e_crcl_cl_renal
-    cl_nonren <- exp(lcl) * (1 - f_renal) * (WT / 75)^e_wt_cl_nonren
+    cl_renal  <- exp(lcl) * fe * (CRCL / 90)^e_crcl_cl_renal
+    cl_nonren <- exp(lcl) * (1 - fe) * (WT / 75)^e_wt_cl_nonren
 
     cl <- (cl_renal + cl_nonren) * exp(etalcl)
     vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc

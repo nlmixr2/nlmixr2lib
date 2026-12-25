@@ -155,9 +155,9 @@ Peng_2014_MK3577 <- function() {
     # =====================================================================
     lclg      <- log(0.463)    ; label("Insulin-independent glucose clearance CL_G (dL/kg/h)")            # Peng 2014 Table III: CL_G = 0.463 (%RSE 36)
     lclgi     <- log(0.102)    ; label("Insulin-dependent glucose clearance CL_GI (dL/kg/h/(uU/mL))")    # Peng 2014 Table III: CL_GI = 0.102 (%RSE 30)
-    lqg       <- log(0.180)    ; label("Glucose intercompartmental clearance Q_G (dL/kg/h)")              # Peng 2014 Table III: Q_G = 0.180 (%RSE 14)
-    lvgc      <- log(0.845)    ; label("Glucose central volume V_GC (dL/kg)")                             # Peng 2014 Table III: V_GC = 0.845 (%RSE 23)
-    lvgp      <- log(0.301)    ; label("Glucose peripheral volume V_GP (dL/kg)")                          # Peng 2014 Table III: V_GP = 0.301 (%RSE 15)
+    lq_glucose       <- log(0.180)    ; label("Glucose intercompartmental clearance Q_G (dL/kg/h)")              # Peng 2014 Table III: Q_G = 0.180 (%RSE 14)
+    lvc_glucose      <- log(0.845)    ; label("Glucose central volume V_GC (dL/kg)")                             # Peng 2014 Table III: V_GC = 0.845 (%RSE 23)
+    lvp_glucose      <- log(0.301)    ; label("Glucose peripheral volume V_GP (dL/kg)")                          # Peng 2014 Table III: V_GP = 0.301 (%RSE 15)
     lgss      <- log(91.9)     ; label("Glucose steady-state concentration G_ss (mg/dL)")                 # Peng 2014 Table III: G_ss = 91.9 (%RSE 1.3)
     lke0      <- log(0.084)    ; label("Glucose effect-compartment rate constant K_GE (1/h)")             # Peng 2014 Table III: K_GE = 0.084 (%RSE 43)
 
@@ -218,7 +218,7 @@ Peng_2014_MK3577 <- function() {
     # is converted to a log-scale variance via omega^2 = log(CV^2 + 1).
     # =====================================================================
     etalgss      ~ fixed(log(0.061^2 + 1))    # Gss     IIV 6.1% CV  FIX -> omega^2 = log(1.003721) = 0.003714
-    etalvgc      ~ fixed(log(0.288^2 + 1))    # Vgc     IIV 28.8% CV FIX -> omega^2 = log(1.082944) = 0.07969
+    etalvc_glucose      ~ fixed(log(0.288^2 + 1))    # Vgc     IIV 28.8% CV FIX -> omega^2 = log(1.082944) = 0.07969
     etaliss      ~ fixed(log(0.333^2 + 1))    # Iss     IIV 33.3% CV FIX -> omega^2 = log(1.110889) = 0.10512
     etalcli      ~ fixed(log(0.263^2 + 1))    # CLI     IIV 26.3% CV FIX -> omega^2 = log(1.069169) = 0.06690
     etalgnss     ~ fixed(log(0.106^2 + 1))    # GNss    IIV 10.6% CV FIX -> omega^2 = log(1.011236) = 0.01117
@@ -254,9 +254,9 @@ Peng_2014_MK3577 <- function() {
     # ---------------------------------------------------------------------
     clg       <- exp(lclg)
     clgi      <- exp(lclgi)
-    qg        <- exp(lqg)
-    vgc       <- exp(lvgc + etalvgc)
-    vgp       <- exp(lvgp)
+    q_glucose        <- exp(lq_glucose)
+    vc_glucose       <- exp(lvc_glucose + etalvc_glucose)
+    vp_glucose       <- exp(lvp_glucose)
     gss       <- exp(lgss + etalgss)
     ke0       <- exp(lke0)
 
@@ -291,7 +291,7 @@ Peng_2014_MK3577 <- function() {
     # divide by 1000 to get ng/mL so it matches IC50_S1 / IC50_S2 units.
     cs        <- sandostatin / vsand / 1000     # ng/mL
     ge        <- effect                         # glucose effect-compartment concentration (mg/dL)
-    cgc       <- glucose / vgc                  # mg/kg / (dL/kg) = mg/dL
+    cgc       <- glucose / vc_glucose                  # mg/kg / (dL/kg) = mg/dL
     # Glucagon and insulin volumes are L/kg but the units 1 ng/L = 1 pg/mL
     # and 1 mU/L = 1 uU/mL make the unscaled division already give the
     # paper-reported concentration unit.
@@ -323,9 +323,9 @@ Peng_2014_MK3577 <- function() {
     # first-order elimination.
     # ---------------------------------------------------------------------
     d/dt(glucose)            <- gprod +
-                                (qg / vgp) * glucose_peripheral -
-                                (qg / vgc + clg / vgc + (clgi / vgc) * ci) * glucose
-    d/dt(glucose_peripheral) <- (qg / vgc) * glucose - (qg / vgp) * glucose_peripheral
+                                (q_glucose / vp_glucose) * glucose_peripheral -
+                                (q_glucose / vc_glucose + clg / vc_glucose + (clgi / vc_glucose) * ci) * glucose
+    d/dt(glucose_peripheral) <- (q_glucose / vc_glucose) * glucose - (q_glucose / vp_glucose) * glucose_peripheral
     d/dt(effect)             <- ke0 * (cgc - effect)
     d/dt(insulin)            <- iss * cli * (cgc / gss)^iprg *
                                 (1 - cs / (ic50_s2 + cs)) -
@@ -337,8 +337,8 @@ Peng_2014_MK3577 <- function() {
     d/dt(sandostatin)        <- -(clsand / vsand) * sandostatin
 
     # Initial conditions at baseline (steady state pre-MK-3577).
-    glucose(0)            <- gss * vgc
-    glucose_peripheral(0) <- gss * vgp
+    glucose(0)            <- gss * vc_glucose
+    glucose_peripheral(0) <- gss * vp_glucose
     effect(0)             <- gss
     insulin(0)            <- iss * vi
     glucagon(0)           <- gnss * vgn

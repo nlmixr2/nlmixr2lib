@@ -128,7 +128,7 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
 
     # MSC-carried PTX, fixed at the nano-MSC PK estimates (control stream $PK)
     lkct <- fixed(log(1.45)); label("Central-to-tumor transfer rate of MSC-carried PTX Kct (1/h)") # Table 1: 1.45
-    lkcp <- fixed(log(10.2)); label("Central-to-peripheral transfer rate of MSC-carried PTX Kcp (1/h)") # Table 1: 10.2
+    lk12 <- fixed(log(10.2)); label("Central-to-peripheral transfer rate of MSC-carried PTX Kcp (1/h)") # Table 1: 10.2
     lkexo <- fixed(log(0.081)); label("First-order exocytosis rate of PTX-PLGA NPs from MSCs Kexo (1/h)") # Table 1: 0.081
     lvc_msc <- fixed(log(7.1e-8)); label("Central volume of MSC-carried PTX VMSCcentral (mL)") # control stream VPLMSC = 0.000000071 (Table 1 prints 7.15e-8)
 
@@ -186,7 +186,7 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
     vt_coef <- exp(lvt_coef)
 
     kct <- exp(lkct)
-    kcp <- exp(lkcp)
+    k12 <- exp(lk12)
     kexo <- exp(lkexo)
     vc_msc <- exp(lvc_msc)
     fu_np <- exp(lfu_np)
@@ -233,9 +233,9 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
     flux_tumor <- kx * vtumor * (cc_blood * eps - ct)
 
     # MSC-carried PTX (Eqs 10-12)
-    d/dt(central_msc) <- -(kct + kcp + kexo + krel) * central_msc
+    d/dt(central_msc) <- -(kct + k12 + kexo + krel) * central_msc
     d/dt(tumor_ptx_msc) <- kct * central_msc - (kexo + krel) * tumor_ptx_msc
-    d/dt(peripheral1_msc) <- kcp * central_msc - (kexo + krel) * peripheral1_msc
+    d/dt(peripheral1_msc) <- k12 * central_msc - (kexo + krel) * peripheral1_msc
     # NP-encapsulated PTX (Eqs 13-15)
     d/dt(central_np) <- q_np * (cp_np - cc_np) - cl_np * cc_np - flux_tumor_np - krel * central_np +
       kexo * central_msc

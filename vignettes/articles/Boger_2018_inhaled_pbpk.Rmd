@@ -102,7 +102,7 @@ no breath hold.
 
 | Model element | Source |
 |---|---|
-| `lcl`, `bpr`, `fup`, `fuelf`, `lka`, `kpu_lung`, MW, density | Table 2 (drug-specific parameters) |
+| `lcl`, `bpr`, `fu`, `fuelf`, `lka`, `kpu_lung`, MW, density | Table 2 (drug-specific parameters) |
 | `peff` | Table 2 `P_app = 1.5e-6` cm/s, converted to effective permeability by the Sjogren 2013 relation implemented in Appendix S2 `+drug/CalcPeffFromPapp.m` |
 | `vdiff` | Table 2 `v_diff = 8.5e-6` cm^2/s (Stokes-Einstein, MW 250) |
 | `kp_spleen` ... `kp_gut` | Table 2, recomputed at full precision by Appendix S2 `+drug/GetUpdatedKpValues_human.m` (Rodgers/Simcyp values rescaled so `Vss` = 140 L) |

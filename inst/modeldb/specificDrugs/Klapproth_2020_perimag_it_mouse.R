@@ -180,7 +180,7 @@ Klapproth_2020_perimag_it_mouse <- function() {
     lkbile <- log(4.947e-4); label("Transfer rate constant liver -> small-intestine contents, k3,8 (1/h)") # Table 1: Liver -> Sm. Intest. k3,8 = 4.947e-4
     lkst <- log(64.71); label("Transfer rate constant stomach -> small-intestine contents, k10,8 (1/h)") # Table 1: Stomach -> Sm. Intest. k10,8 = 64.71
     lk_intestine_colon <- log(3.447); label("Transfer rate constant small-intestine contents -> colon, k8,9 (1/h)") # Table 1: Sm. Intest. -> Colon k8,9 = 3.447
-    lkfec <- log(4.244e-3); label("Excretion rate constant colon -> faeces, kExc (1/h)") # Table 1: Colon -> Excretion kExc = 4.244e-3
+    lkfeces <- log(4.244e-3); label("Excretion rate constant colon -> faeces, kExc (1/h)") # Table 1: Colon -> Excretion kExc = 4.244e-3
   })
   model({
     k_central_tumor <- exp(lk_central_tumor)
@@ -212,7 +212,7 @@ Klapproth_2020_perimag_it_mouse <- function() {
     kbile <- exp(lkbile)
     kst <- exp(lkst)
     k_intestine_colon <- exp(lk_intestine_colon)
-    kfec <- exp(lkfec)
+    kfeces <- exp(lkfeces)
 
     # Equations 1-14 (state = amount of SPIONs, % of injected dose).
     # Eq. 1: blood receives every emission and loses every uptake.
@@ -239,7 +239,7 @@ Klapproth_2020_perimag_it_mouse <- function() {
       kbile * liver - k_intestine_colon * intestine + kst * stomach
     # Eq. 9: colon
     d/dt(colon) <- -k_colon_central * colon + k_central_colon * central +
-      k_intestine_colon * intestine - kfec * colon
+      k_intestine_colon * intestine - kfeces * colon
     d/dt(stomach) <- -k_stomach_central * stomach + k_central_stomach * central - kst * stomach # Eq. 10
     d/dt(brain) <- -k_brain_central * brain + k_central_brain * central # Eq. 11
     d/dt(muscle) <- -k_muscle_central * muscle + k_central_muscle * central # Eq. 12
@@ -247,6 +247,6 @@ Klapproth_2020_perimag_it_mouse <- function() {
     d/dt(skin) <- -k_skin_central * skin + k_central_skin * central # Eq. 14
     # Cumulative amount excreted by the kExc pathway; a bookkeeping sink with
     # no feedback, carried so the mass balance can be checked.
-    d/dt(a_feces) <- kfec * colon
+    d/dt(a_feces) <- kfeces * colon
   })
 }

@@ -70,7 +70,7 @@ Chemical- and species-specific parameters are the acetaminophen rows of the
 paper's Supplementary Data Tables S1 (adipose) and S2 (brain); the two tables
 agree for the shared columns. The tabulated partition coefficients are
 tissue-to-**unbound**-plasma (`Ktissue2pu`); the package convention `kp_<tissue>`
-is tissue-to-plasma, so each is stored as `Ktissue2pu * fup`. Every `ini()` entry
+is tissue-to-plasma, so each is stored as `Ktissue2pu * fu`. Every `ini()` entry
 carries the originating table cell as an in-file comment.
 
 | Equation / parameter | Human value | Rat value | Source |
@@ -79,7 +79,7 @@ carries the originating table cell as an in-file comment.
 | Brain capillary-blood balance | n/a | n/a | Equation 2 |
 | Brain tissue balance | n/a | n/a | Equation 3 |
 | `kpbbb` (BBB flow-limiting factor) | 0.1491 | 0.1239 | Equation 4; Table S1/S2 |
-| `fup` (fraction unbound) | 0.9218 | 0.8062 | Table S1/S2 |
+| `fu` (fraction unbound) | 0.9218 | 0.8062 | Table S1/S2 |
 | `Clmetabolismc` (L/h/kg) | 0.06421 | 4.022 | Table S1/S2 |
 | `Qcardiacc` (L/h/kg^0.75) | 13.88 | 12.56 | Table S1/S2 |
 | `Kadipose2pu` | 1.041 | 0.8792 | Table S1/S2 |
@@ -281,7 +281,7 @@ stopifnot(abs(comparison$`Reproduction error (%)`) < 15)
 - **Partition-coefficient convention.** The supplement tabulates
   tissue-to-unbound-plasma partition coefficients (`Ktissue2pu`). The package
   convention `kp_<tissue>` is tissue-to-plasma, so each value is stored as
-  `Ktissue2pu * fup`; the two forms give identical kinetics.
+  `Ktissue2pu * fu`; the two forms give identical kinetics.
 - **Time unit is days.** The httk code runs in days, scaling the tabulated
   hourly rate constants and flows by 24 inside `model()`; the tabulated (hourly)
   values are kept verbatim in `ini()` for traceability. Figures are plotted in

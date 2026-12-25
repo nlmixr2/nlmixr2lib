@@ -2377,7 +2377,7 @@ Boger_2018_inhaled_pbpk <- function() {
     # ---------------- drug-specific parameters (Table 2) ----------------
     lcl <- fixed(log(70)); label("Log blood clearance (L/h)")                        # Table 2, CL_b = 70 L/hour (1 L/h/kg x 70 kg)
     bpr <- fixed(1); label("Blood/plasma ratio (unitless)")                                      # Table 2, blood/plasma ratio = 1
-    fup <- fixed(0.75); label("Unbound fraction in plasma (fraction)")                          # Table 2, f_u,p = 0.75
+    fu <- fixed(0.75); label("Unbound fraction in plasma (fraction)")                          # Table 2, f_u,p = 0.75
     fuelf <- fixed(1); label("Unbound fraction in the epithelial lining fluid (fraction)")      # Table 2, f_u,fluid = 1
     foral <- fixed(0.05); label("Oral bioavailability of the swallowed fraction (fraction)")      # Appendix S2 +drug/loadData.m (data.F); Table 2 prints F = 0.20
     lka <- fixed(log(0.6)); label("Log oral absorption rate constant (1/h)")          # Table 2, k_a = 0.6 hour-1
@@ -2409,7 +2409,7 @@ Boger_2018_inhaled_pbpk <- function() {
     v_arterial <- fixed(1.799); label("Arterial blood volume (L)")                         # Table S1, 0.0257 x 70 kg
     v_venous <- fixed(3.598); label("Venous blood volume (L)")                             # Table S1, 0.0514 x 70 kg
     v_lung <- fixed(0.532); label("Total lung volume (L)")                                 # Table S1, 0.0076 x 70 kg
-    qco <- fixed(312); label("Cardiac output (L/h)")                                     # Table S1, 5.2 L/minute
+    qc <- fixed(312); label("Cardiac output (L/h)")                                     # Table S1, 5.2 L/minute
     q_spleen <- fixed(6.24); label("Spleen blood flow (L/h)")                              # Table S1, 0.020 x cardiac output
     q_rapidly_perfused <- fixed(109.2); label("Richly perfused tissue blood flow (L/h)")               # Table S1, 0.35 x cardiac output
     q_slowly_perfused <- fixed(101.4); label("Poorly perfused tissue blood flow (L/h)")                # Table S1, 0.325 x cardiac output
@@ -2425,7 +2425,7 @@ Boger_2018_inhaled_pbpk <- function() {
     ka <- exp(lka)
     # Kp,lung from the unbound partition coefficient and the plasma
     # unbound fraction (Appendix S2, +drug/loadData.m).
-    kplung <- kpu_lung * fup
+    kplung <- kpu_lung * fu
     # Nernst-Brunner shrinkage rate in squared radius (Eq. 10):
     # dz/dt = -2 * vdiff / (dens * vrr) * (cs - fuelf * C_elf).
     kdiss <- 2 * vdiff / (dens * vrr)
@@ -2786,7 +2786,7 @@ Boger_2018_inhaled_pbpk <- function() {
     clp1 <- epithelium_alv_slab1 / vlp1
     cls1 <- subepithelium_alv_slab1 / vls1
     qle1 <- peff * 6.053090035; qls1 <- peff * 6.060894197
-    ql1 <- qco * 0.003303802586
+    ql1 <- qc * 0.003303802586
     gaml1 <- -kdiss * (cs - fuelf * clf1)
     wl1a <- min(particles_alv_a_slab1, max(0, pmass_alv_a_slab1 / hza))
     wl1b <- min(particles_alv_b_slab1, max(0, pmass_alv_b_slab1 / hzb))
@@ -2813,7 +2813,7 @@ Boger_2018_inhaled_pbpk <- function() {
     clp2 <- epithelium_alv_slab2 / vlp2
     cls2 <- subepithelium_alv_slab2 / vls2
     qle2 <- peff * 111.4578363; qls2 <- peff * 111.6217573
-    ql2 <- qco * 0.009818578749
+    ql2 <- qc * 0.009818578749
     gaml2 <- -kdiss * (cs - fuelf * clf2)
     wl2a <- min(particles_alv_a_slab2, max(0, pmass_alv_a_slab2 / hza))
     wl2b <- min(particles_alv_b_slab2, max(0, pmass_alv_b_slab2 / hzb))
@@ -2840,7 +2840,7 @@ Boger_2018_inhaled_pbpk <- function() {
     clp3 <- epithelium_alv_slab3 / vlp3
     cls3 <- subepithelium_alv_slab3 / vls3
     qle3 <- peff * 631.4909041; qls3 <- peff * 631.9330213
-    ql3 <- qco * 0.0151506562
+    ql3 <- qc * 0.0151506562
     gaml3 <- -kdiss * (cs - fuelf * clf3)
     wl3a <- min(particles_alv_a_slab3, max(0, pmass_alv_a_slab3 / hza))
     wl3b <- min(particles_alv_b_slab3, max(0, pmass_alv_b_slab3 / hzb))
@@ -2867,7 +2867,7 @@ Boger_2018_inhaled_pbpk <- function() {
     clp4 <- epithelium_alv_slab4 / vlp4
     cls4 <- subepithelium_alv_slab4 / vls4
     qle4 <- peff *  2738.70014; qls4 <- peff * 2739.435159
-    ql4 <- qco * 0.02513174361
+    ql4 <- qc * 0.02513174361
     gaml4 <- -kdiss * (cs - fuelf * clf4)
     wl4a <- min(particles_alv_a_slab4, max(0, pmass_alv_a_slab4 / hza))
     wl4b <- min(particles_alv_b_slab4, max(0, pmass_alv_b_slab4 / hzb))
@@ -2894,7 +2894,7 @@ Boger_2018_inhaled_pbpk <- function() {
     clp5 <- epithelium_alv_slab5 / vlp5
     cls5 <- subepithelium_alv_slab5 / vls5
     qle5 <- peff * 9513.371249; qls5 <- peff * 9514.825618
-    ql5 <- qco * 0.04672076904
+    ql5 <- qc * 0.04672076904
     gaml5 <- -kdiss * (cs - fuelf * clf5)
     wl5a <- min(particles_alv_a_slab5, max(0, pmass_alv_a_slab5 / hza))
     wl5b <- min(particles_alv_b_slab5, max(0, pmass_alv_b_slab5 / hzb))
@@ -2921,7 +2921,7 @@ Boger_2018_inhaled_pbpk <- function() {
     clp6 <- epithelium_alv_slab6 / vlp6
     cls6 <- subepithelium_alv_slab6 / vls6
     qle6 <- peff * 46293.57826; qls6 <- peff * 46296.95989
-    ql6 <- qco * 0.09942581572
+    ql6 <- qc * 0.09942581572
     gaml6 <- -kdiss * (cs - fuelf * clf6)
     wl6a <- min(particles_alv_a_slab6, max(0, pmass_alv_a_slab6 / hza))
     wl6b <- min(particles_alv_b_slab6, max(0, pmass_alv_b_slab6 / hzb))
@@ -2948,7 +2948,7 @@ Boger_2018_inhaled_pbpk <- function() {
     clp7 <- epithelium_alv_slab7 / vlp7
     cls7 <- subepithelium_alv_slab7 / vls7
     qle7 <- peff * 213470.4355; qls7 <- peff * 213480.0477
-    ql7 <- qco * 0.2701938888
+    ql7 <- qc * 0.2701938888
     gaml7 <- -kdiss * (cs - fuelf * clf7)
     wl7a <- min(particles_alv_a_slab7, max(0, pmass_alv_a_slab7 / hza))
     wl7b <- min(particles_alv_b_slab7, max(0, pmass_alv_b_slab7 / hzb))
@@ -2975,7 +2975,7 @@ Boger_2018_inhaled_pbpk <- function() {
     clp8 <- epithelium_alv_slab8 / vlp8
     cls8 <- subepithelium_alv_slab8 / vls8
     qle8 <- peff * 536048.4349; qls8 <- peff * 536068.4136
-    ql8 <- qco * 0.5302547453
+    ql8 <- qc * 0.5302547453
     gaml8 <- -kdiss * (cs - fuelf * clf8)
     wl8a <- min(particles_alv_a_slab8, max(0, pmass_alv_a_slab8 / hza))
     wl8b <- min(particles_alv_b_slab8, max(0, pmass_alv_b_slab8 / hzb))
@@ -3044,7 +3044,7 @@ Boger_2018_inhaled_pbpk <- function() {
       qu10 * bpr * cus10 / kplung +
       qu11 * bpr * cus11 / kplung +
       qu12 * bpr * cus12 / kplung -
-      qco * cven +
+      qc * cven +
       q_rapidly_perfused * bpr * cri / kp_rapidly_perfused +
       q_slowly_perfused * bpr * cpo / kp_slowly_perfused +
       q_fat * bpr * cad / kp_fat +

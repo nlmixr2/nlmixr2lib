@@ -120,7 +120,7 @@ Raaijmakers_2025_mavium_extracellular <- function() {
     # on the five time points (days 0, 3, 7, 14, 21).
     knet <- 0.96
     label("Net bacterial growth rate of the untreated control (1/day)") # Digitised from Raaijmakers 2025 Figure 1 (extracellular growth control); logistic fit knet = 0.96 /day
-    log10bmax <- 10.7
+    log10_cfumax <- 10.7
     label("Maximum bacterial density Bmax (log10 CFU/mL)") # Digitised from Raaijmakers 2025 Figure 1 plateau (~10.7 log10 CFU/mL); logistic fit 10.67
     e0_cfu <- 5.9
     label("Day-0 extracellular bacterial burden (log10 CFU/mL)") # Digitised from Raaijmakers 2025 Figure 1 (extracellular, day 0) ~5.9 log10 CFU/mL
@@ -137,7 +137,7 @@ Raaijmakers_2025_mavium_extracellular <- function() {
   })
 
   model({
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
     cfu(0) <- 10^e0_cfu
 
     # Net rate: +knet for the growth control (TRT = 0), -kkill for any

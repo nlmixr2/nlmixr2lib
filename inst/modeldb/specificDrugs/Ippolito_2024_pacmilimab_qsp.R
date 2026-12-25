@@ -296,7 +296,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     no_50_teff <- fixed(0.75); label("rate of NO-induced T cell death (Serafini 2008, PMID: 18593947) (nM)")  # Ippolito Table S2 (NO_50_Teff = 0.75 nanomolarity)
     argi_50_treg <- fixed(22.1); label("Half-maximal ArgI level of Treg expansion (estimated based on Serafini 2008, PMID: 18... (mU)")  # Ippolito Table S2 (ArgI_50_Treg = 22.1 mU)
     q2 <- fixed(998.4); label("Intercompartmental clearance between the central compartment V1 and the second periph... (L/day)")  # Ippolito Table S2 (Q2 = 41.6 liter/h)
-    vmt <- fixed(7800000); label("Maximum intercompartmental distribution rate between the central compartment V1 and t... (ug/day)")  # Ippolito Table S2 (Vmt = 325000 microgram/h)
+    vmax_peripheral1 <- fixed(7800000); label("Maximum intercompartmental distribution rate between the central compartment V1 and t... (ug/day)")  # Ippolito Table S2 (Vmt = 325000 microgram/h)
     BSA <- fixed(1.9); label("Body surface area (m^2)")  # Ippolito Table S2 (BSA = 1.9 meter^2)
     kc_nabp <- fixed(4e+07); label("Half-Maximal cancer cell number for cytotoxic drug diffusion (estimated based on Kyle... (cell)")  # Ippolito Table S2 (Kc_nabp = 4e+07 cell)
     k_mac_mig <- fixed(1.7e+08); label("Recruitment rate of macrophage into tumor compartment (Yang 2018, PMID: 30026826) (cell/(L*day))")  # Ippolito Table S2 (k_Mac_mig = 170000 cell/(milliliter*day))
@@ -549,7 +549,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_NO_50_Teff <- no_50_teff
     p_ArgI_50_Treg <- argi_50_treg
     p_Q2 <- q2
-    p_Vmt <- vmt
+    p_Vmt <- vmax_peripheral1
     p_BSA <- BSA
     p_Kc_nabp <- kc_nabp
     p_k_Mac_mig <- k_mac_mig

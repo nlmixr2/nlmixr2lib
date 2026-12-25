@@ -293,7 +293,7 @@ Kengo_2025_atazanavir <- function() {
     label("First-order absorption rate constant from depot to central without rifampicin (1/h)")     # Table 2 ka '6 Fixed'; THETA 3 FIX
     lmtt <- log(0.499)
     label("Mean transit time through the absorption transit chain (h)")                              # Table 2 MTT 0.499 (0.429-0.574); THETA 7
-    lnn <- fixed(log(10))
+    lntr <- fixed(log(10))
     label("Number of absorption transit compartments in the Savic chain (unitless)")                 # Table 2 NN '10 Fixed'; THETA 15 FIX
     lfdepot <- fixed(log(1))
     label("Relative oral bioavailability at the reference regimen (fraction)")                       # Table 2 bioavailability '1 fixed'; THETA 4 FIX
@@ -472,7 +472,7 @@ Kengo_2025_atazanavir <- function() {
     vp <- exp(lvp) * (FFM / 42)^e_ffm_vc
     ka <- exp(lka + iov_ka * iov_scale) * ka_rif
     mtt <- exp(lmtt + iov_mtt * iov_scale)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot * iov_scale) * fdepot_rif
     ke0 <- exp(lke0)
     kp_pbmc <- exp(lkp_pbmc)
@@ -493,7 +493,7 @@ Kengo_2025_atazanavir <- function() {
     # arrive in the depot as a bolus; f(depot) <- 0 preserves that.
     Cc <- central / vc
 
-    d/dt(depot) <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     # The PBMC state holds a concentration, not an amount: $DES integrates

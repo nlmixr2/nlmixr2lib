@@ -92,12 +92,12 @@ below collects the equations and the parameter sources.
 | `d/dt(liver)`, with `kbile * liver` to the small intestine | Equation 3 |
 | `d/dt(spleen)`, `d/dt(kidney)`, `d/dt(heart)`, `d/dt(lung)` | Equations 4-7 |
 | `d/dt(intestine)` (small-intestine contents) | Equation 8 |
-| `d/dt(colon)`, with `kfec * colon` to faeces | Equation 9 |
+| `d/dt(colon)`, with `kfeces * colon` to faeces | Equation 9 |
 | `d/dt(stomach)`, with `kst * stomach` to the small intestine | Equation 10 |
 | `d/dt(brain)`, `d/dt(muscle)`, `d/dt(bone)`, `d/dt(skin)` | Equations 11-14 |
 | `d/dt(tail)` (ferucarbotran model only) | Not printed; the blood <-> body-part exchange of Figure 1B with the tail row of Table S1 |
 | `d/dt(a_feces)` | Bookkeeping sink of the `kExc` flux, added by the maintainers for the mass balance |
-| Intratumoral: `lk_central_<X>`, `lk_<X>_central`, `lkbile`, `lkst`, `lk_intestine_colon`, `lkfec` | Table 1, page 4682 |
+| Intratumoral: `lk_central_<X>`, `lk_<X>_central`, `lkbile`, `lkst`, `lk_intestine_colon`, `lkfeces` | Table 1, page 4682 |
 | Intravenous ferucarbotran: same names plus `lk_central_tail`, `lk_tail_central` | Supplementary Table S1; skin from Table 1 (Results, "Intravenously Injected SPIONs") |
 | Intravenous Perimag: same names, no tumor | Supplementary Table S2; heart and skin from Table 1 (same section) |
 | Dose = 100 %ID into `tumor` (intratumoral) or `central` (intravenous) | Methods, "Model Structure": all other initial values 0 |
@@ -107,7 +107,7 @@ The paper's index notation maps onto the package names as follows: compartment
 heart, 7 = lung, 8 = small-intestine contents (`intestine`), 9 = colon, 10 =
 stomach, 11 = brain, 12 = muscle, 13 = bone, 14 = skin. `k1,X` is
 `k_central_<X>`, `kX,1` is `k_<X>_central`, `k3,8` is `kbile`, `k10,8` is
-`kst`, `k8,9` is `k_intestine_colon` and `kExc` is `kfec`.
+`kst`, `k8,9` is `k_intestine_colon` and `kExc` is `kfeces`.
 
 ```{r helpers}
 organs_it <- c(

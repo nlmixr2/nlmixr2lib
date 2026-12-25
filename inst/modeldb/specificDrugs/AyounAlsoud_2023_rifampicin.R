@@ -134,9 +134,9 @@ AyounAlsoud_2023_rifampicin <- function() {
     ec50 <- fixed(0.0699); label("Autoinduction EC50 on rifampicin Cc (mg/L)") # Svensson 2018 THETA6 = 0.0699 mg/L
     kenz <- fixed(0.00603 * 24); label("First-order enzyme turnover rate constant (1/day)") # Svensson 2018 THETA7 = 0.00603/h * 24
     lmtt <- fixed(log(0.513 / 24)); label("Mean transit time through the absorption chain MTT (day)") # Svensson 2018 THETA8 = 0.513 h / 24
-    lnn <- fixed(log(23.8)); label("Erlang transit-chain shape parameter NN (unitless)") # Svensson 2018 THETA9 = 23.8
-    femax <- fixed(0.504); label("Dose-dependent bioavailability Emax (fraction)") # Svensson 2018 THETA10 = 0.504
-    fed50 <- fixed(67); label("Dose-dependent bioavailability EC50 offset above 450 mg (mg)") # Svensson 2018 THETA11 = 67 mg
+    lntr <- fixed(log(23.8)); label("Erlang transit-chain shape parameter NN (unitless)") # Svensson 2018 THETA9 = 23.8
+    fdepot_dosemax <- fixed(0.504); label("Dose-dependent bioavailability Emax (fraction)") # Svensson 2018 THETA10 = 0.504
+    fdepot_dose50 <- fixed(67); label("Dose-dependent bioavailability EC50 offset above 450 mg (mg)") # Svensson 2018 THETA11 = 67 mg
 
     # =========================================================================
     # MTP disease model (Clewe 2016 in vitro estimates, fixed; Ayoun Alsoud
@@ -198,7 +198,7 @@ AyounAlsoud_2023_rifampicin <- function() {
     vc <- exp(lvc) * (FFM / 70)
     ka <- exp(lka)
     mtt <- exp(lmtt)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
 
     # --- 2. Saturable dose-dependent bioavailability (Svensson 2018), clamped
     #        at bio = 1 for DOSE <= 450 mg.
@@ -206,7 +206,7 @@ AyounAlsoud_2023_rifampicin <- function() {
     if (DOSE > 450) {
       dose_excess <- DOSE - 450
     }
-    bio <- 1 + femax * dose_excess / (fed50 + dose_excess)
+    bio <- 1 + fdepot_dosemax * dose_excess / (fdepot_dose50 + dose_excess)
 
     # --- 3. Plasma concentration and autoinduction driver.
     Cc <- central / vc
@@ -218,7 +218,7 @@ AyounAlsoud_2023_rifampicin <- function() {
     #        accumulation so transit() is the only depot input. The MTT is very
     #        short (0.513 h), so simulations must sample densely in the first
     #        hour after each dose to resolve the absorption pulse (see vignette).
-    d/dt(depot) <- transit(nn, mtt, bio) - ka * depot
+    d/dt(depot) <- transit(ntr, mtt, bio) - ka * depot
     d/dt(central) <- ka * depot - vmax * Cc / (km + Cc) * enzyme
     d/dt(enzyme) <- kenz * (1 + eff) - kenz * enzyme
     central(0) <- 0.0001

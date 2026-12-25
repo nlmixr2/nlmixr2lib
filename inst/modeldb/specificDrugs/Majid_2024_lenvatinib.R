@@ -157,7 +157,7 @@ Majid_2024_lenvatinib <- function() {
     lq         <- log(3.57);   label("Apparent inter-compartmental clearance Q1/F (V1/F <-> V2/F) at 73.2 kg (L/h)")  # Majid 2024 Table 1: Q1 = 3.57 L/h (%RSE 2.89)
     lq2        <- log(0.688);  label("Apparent inter-compartmental clearance Q2/F (V1/F <-> V3/F) at 73.2 kg (L/h)")  # Majid 2024 Table 1: Q2 = 0.688 L/h (%RSE 3.15)
     lka        <- log(0.803);  label("First-order absorption rate constant ka (1/h)")                            # Majid 2024 Table 1: Ka = 0.803 1/h (%RSE 4.36)
-    lduration  <- log(1.27);   label("Duration of the zero-order input into the depot, D1 (h)")                  # Majid 2024 Table 1: D1 = 1.27 h (%RSE 3.61)
+    ld1  <- log(1.27);   label("Duration of the zero-order input into the depot, D1 (h)")                  # Majid 2024 Table 1: D1 = 1.27 h (%RSE 3.61)
     lfcap      <- log(0.882);  label("Relative bioavailability of capsule versus tablet (unitless)")             # Majid 2024 Table 1: F1 = 0.882 (%RSE 1.10)
 
     # ---- Allometric exponents. Both were held FIXED in the source control
@@ -191,7 +191,7 @@ Majid_2024_lenvatinib <- function() {
     etalvp       ~ 0.465124;  label("IIV variance on log V2/F")                    # Majid 2024 Table 1: V2/F 68.2 CV% -> (0.682)^2; Text S1 $OMEGA init 0.5
     etalvp2      ~ 0.131044;  label("IIV variance on log V3/F")                    # Majid 2024 Table 1: V3/F 36.2 CV% -> (0.362)^2; Text S1 $OMEGA init 0.15
     etalka       ~ 0.345744;  label("IIV variance on log ka")                      # Majid 2024 Table 1: Ka 58.8 CV% -> (0.588)^2; Text S1 $OMEGA init 0.3
-    etalduration ~ 0.935089;  label("IIV variance on log D1")                      # Majid 2024 Table 1: D1 96.7 CV% -> (0.967)^2; Text S1 $OMEGA init 1
+    etald1 ~ 0.935089;  label("IIV variance on log D1")                      # Majid 2024 Table 1: D1 96.7 CV% -> (0.967)^2; Text S1 $OMEGA init 1
 
     # ---- Residual error. Text S1 $ERROR implements three mutually exclusive
     # branches selected by study type and time after dose:
@@ -217,7 +217,7 @@ Majid_2024_lenvatinib <- function() {
 
     # ---- Individual parameters.
     ka       <- exp(lka + etalka)
-    duration <- exp(lduration + etalduration)
+    d1 <- exp(ld1 + etald1)
 
     cl <- exp(lcl + etalcl) *
       (WT / ref_wt)^e_wt_cl *
@@ -255,7 +255,7 @@ Majid_2024_lenvatinib <- function() {
 
     # Zero-order input duration into the depot. Dose records must carry
     # rate = -2 so rxode2 uses the modelled duration.
-    dur(depot) <- duration
+    dur(depot) <- d1
 
     # Relative bioavailability: 1 for the tablet reference arm, 0.882 for
     # capsules (Table 1 footnote F1 = 1 * 0.882^FORM).

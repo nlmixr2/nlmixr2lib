@@ -76,9 +76,9 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim <- function() {
     # --- Structural growth model (Table S4, "Structural model parameters") ---
     log10inoc_s <- fixed(6.86); label("Inoculum of the susceptible subpopulation; the static time-kill estimate (log10 CFU/mL)") # Table S4: 6.86 FIX to TKC parameter
     log10inoc_r <- 2.89;        label("Inoculum of the resistant subpopulation (log10 CFU/mL)")                                          # Table S4: 2.89 [2.68-2.99]
-    log10bmax   <- 9.73;        label("Maximum bacterial capacity Bmax (log10 CFU/mL)")                                                  # Table S4: 9.73 [9.50-9.91]
-    kgs         <- fixed(1.81); label("Growth rate of the susceptible subpopulation; the static time-kill estimate (1/h)")      # Table S4: 1.81 FIX to TKC parameter
-    kgr         <- fixed(0.45); label("Growth rate of the resistant subpopulation; the static time-kill estimate (1/h)")        # Table S4: 0.45 FIX to TKC parameter
+    log10_cfumax   <- 9.73;        label("Maximum bacterial capacity Bmax (log10 CFU/mL)")                                                  # Table S4: 9.73 [9.50-9.91]
+    kgrow_susceptible         <- fixed(1.81); label("Growth rate of the susceptible subpopulation; the static time-kill estimate (1/h)")      # Table S4: 1.81 FIX to TKC parameter
+    kgrow_resistant         <- fixed(0.45); label("Growth rate of the resistant subpopulation; the static time-kill estimate (1/h)")        # Table S4: 0.45 FIX to TKC parameter
 
     # --- Mono-drug PD, susceptible subpopulation (Table S4; all FIXED to Table S3) ---
     emax_caz_s  <- fixed(3.40);  label("Emax of ceftazidime on the susceptible subpopulation (1/h)")   # Table S4: 3.40 FIX to TKC parameter
@@ -156,7 +156,7 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim <- function() {
     inoc_r    <- 10^(log10inoc_r * exp(etalog10inoc_r))          # CFU/mL
     inoc_rcza <- 10^(log10inoc_rcza * exp(etalog10inoc_rcza))    # CFU/mL
     inoc_rfof <- 10^log10inoc_rfof                               # CFU/mL
-    bmax      <- 10^log10bmax                                    # CFU/mL
+    bmax      <- 10^log10_cfumax                                    # CFU/mL
 
     # ---- 2. Nominal hollow fiber pharmacokinetics (main-text Table 1) ----
     # A single central compartment per drug: doses are given as bolus increments
@@ -237,8 +237,8 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim <- function() {
     cfu_all <- bact_susceptible + bact_resistant + bact_resistant_cza + bact_resistant_fof
     cap <- 1 - cfu_all / bmax
 
-    d/dt(bact_susceptible) <- bact_susceptible * kgs * cap - bact_susceptible * e_s
-    d/dt(bact_resistant)   <- bact_resistant   * kgr * cap - bact_resistant   * e_r
+    d/dt(bact_susceptible) <- bact_susceptible * kgrow_susceptible * cap - bact_susceptible * e_s
+    d/dt(bact_resistant)   <- bact_resistant   * kgrow_resistant * cap - bact_resistant   * e_r
     # Eqs 11-12: the less susceptible subpopulations are not killed, only
     # growth-inhibited, multiplicatively by both drugs (subpopulation synergy).
     d/dt(bact_resistant_cza) <- bact_resistant_cza * kgr2 * cap * (1 - i_cza_rcza) * (1 - i_fof_rcza)

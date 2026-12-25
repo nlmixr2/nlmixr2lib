@@ -273,7 +273,7 @@ vanderWalt_2013_dapagliflozin <- function() {
     # compartments preceding first-order absorption into central.
     lmtt <- log(0.475)
     label("Mean transit time MTT through the absorption chain (h)")  # Table 1 Final model: MTT = 0.475 h RSE 7.2%
-    lnn <- log(5.45)
+    lntr <- log(5.45)
     label("Number of transit compartments NN, estimated on a continuous scale (unitless)")  # Table 1 Final model: NN = 5.45 RSE 16.5%
 
     # Bioavailability: logit-transformed so the back-transformed F
@@ -355,7 +355,7 @@ vanderWalt_2013_dapagliflozin <- function() {
     etalq ~ 0.1423            # Final model: IIV.QP = 39.1% CV -> omega^2 = log(1 + 0.391^2) = 0.1423
     etalvp ~ 0.1942           # Final model: IIV.V3P = 46.3% CV -> omega^2 = log(1 + 0.463^2) = 0.1942
     etalmtt ~ log(1 + 0.603^2)  # Final model: IIV.MTT = 60.3% CV
-    etalnn ~ 1.520            # Final model: IIV.NN = 189% CV -> omega^2 = log(1 + 1.89^2) = 1.520
+    etalntr ~ 1.520            # Final model: IIV.NN = 189% CV -> omega^2 = log(1 + 1.89^2) = 1.520
     etalth_cl_d3og ~ 0.0602   # Final model: IIV.CLM = 24.9% CV -> omega^2 = log(1 + 0.249^2) = 0.0602
 
     # IIV on bioavailability is reported by the paper as 11.1% (Table
@@ -437,7 +437,7 @@ vanderWalt_2013_dapagliflozin <- function() {
       hepsev_eff_vc_d3og
 
     mtt <- exp(lmtt + etalmtt)
-    nn <- exp(lnn + etalnn)
+    ntr <- exp(lntr + etalntr)
     # Put the mu-referenced sum on its own simple line first so the
     # rxode2 parser recognises the IIV on logitfdepot before the
     # logit back-transform; nlmixr2 otherwise warns that the eta is
@@ -467,7 +467,7 @@ vanderWalt_2013_dapagliflozin <- function() {
     # / vc; only the cl_form_d3og component delivers mass into the
     # D3OG compartment (cl_renal and cl_nonren leave the system).
     # ------------------------------------------------------------
-    d/dt(depot) <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot -
       (cl_renal + cl_form_d3og + cl_nonrenal) * central / vc -
       q * central / vc + q * peripheral1 / vp

@@ -93,13 +93,13 @@ table below collects them in one place for review.
 | `propSd_Cc_unbound`      | 0.186             | Table 2, sigma_U,prop = 18.6% |
 | `lrbase`                 | log(52.7)         | Table 3, PI_baseline = 52.7 mm |
 | `pmax`                   | 0.202             | Table 3, P_max = 20.2% (fractional decrease) |
-| `lkpl`                   | log(0.237)        | Table 3, k_pl = 0.237 /h |
+| `lkplacebo`                   | log(0.237)        | Table 3, k_pl = 0.237 /h |
 | `lemax`                  | fixed(log(1))     | Methods + Table 3: Emax fixed at 1 |
 | `lec50`                  | log(0.135)        | Table 3, EC50 = 0.135 umol/L |
 | `lhill`                  | log(1.61)         | Table 3, gamma = 1.61 |
 | `etalrbase`              | log(1 + 0.32^2)   | Table 3, IIV PI_baseline = 32% |
 | `etapmax`                | (1.20 * 0.202)^2  | Table 3, IIV P_max = 120% (additive) |
-| `etalkpl`                | log(1 + 0.43^2)   | Table 3, IIV k_pl = 43% |
+| `etalkplacebo`                | log(1 + 0.43^2)   | Table 3, IIV k_pl = 43% |
 | `etalec50`               | log(1 + 1.20^2)   | Table 3, IIV EC50 = 120% |
 | `addSd_PI`               | 7.82              | Table 3, sigma_PI = 7.82 mm |
 | `llambda_haz`            | log(0.00999)      | Table 3, lambda = 0.00999 |

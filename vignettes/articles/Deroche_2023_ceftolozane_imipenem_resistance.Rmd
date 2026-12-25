@@ -129,7 +129,7 @@ grab <- function(m) {
   data.frame(
     model = m,
     knet = unname(p[["knet"]]),
-    log10bmax = unname(p[["log10bmax"]]),
+    log10_cfumax = unname(p[["log10_cfumax"]]),
     ec50off = unname(p[["ec50off"]]),
     ec50on = unname(p[["ec50on"]])
   )

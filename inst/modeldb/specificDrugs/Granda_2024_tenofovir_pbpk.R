@@ -186,7 +186,7 @@ Granda_2024_tenofovir_pbpk <- function() {
     label("Unbound intrinsic secretory clearance, total over the 3 proximal-tubule subsegments (L/h)")  # Granda 2024 Table 3, median of the 27 optimized values
 
     ## ---- Drug-specific in vitro inputs (Granda 2024 Table 2) ----------
-    fup  <- fixed(0.993)
+    fu  <- fixed(0.993)
     label("Unbound fraction in plasma (fraction)")  # Granda 2024 Table 2 (footnote b) and Methods ("set as 99.3% ... for all subjects based on literature")
     bpr   <- fixed(0.55)
     label("Blood-to-plasma concentration ratio (unitless)")  # Granda 2024 Table 2 (footnote e)
@@ -330,8 +330,8 @@ Granda_2024_tenofovir_pbpk <- function() {
     ##    applied to basolateral uptake and to apical efflux.
     ## =====================================================================
     vc     <- exp(lvc)
-    fupbp  <- fup / bpr
-    fucell <- fup
+    fupbp  <- fu / bpr
+    fucell <- fu
     clsec  <- exp(lclintsec) * secscalar / 3
 
     cb      <- central / vc                      # blood concentration (mg/L)

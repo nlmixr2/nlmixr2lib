@@ -195,7 +195,7 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     # ---------------------------------------------------------------------
     # PD parameters transferred from the pleural tumor fit (Table S3)
     # ---------------------------------------------------------------------
-    kg <- fixed(0.00385)
+    kgrow <- fixed(0.00385)
     label("Exponential tumor growth rate constant; k_g (1/h)") # Table S3 k_g = 0.00385 1/hr, pleural tumor parameter
     kpro <- fixed(0.115)
     label("Maximum CAR T proliferation rate constant; k_pro (1/h)") # Table S3 k_pro = 0.115 1/hr, pleural tumor parameter
@@ -279,7 +279,7 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
       c_tumor_vas * (q_tumor - l_tumor)
     d/dt(is_tumor) <- j_tumor * vp_tumor - l_tumor * c_tumor_int / r_liver - binding +
       koff * complex + kkill * complex + proliferation
-    d/dt(tumor) <- kg * (tumor - complex) - kkill * complex
+    d/dt(tumor) <- kgrow * (tumor - complex) - kkill * complex
     d/dt(complex) <- binding - koff * complex - kkill * complex
 
     # Fraction of a portal vein dose entering the tumor vasculature (the rest

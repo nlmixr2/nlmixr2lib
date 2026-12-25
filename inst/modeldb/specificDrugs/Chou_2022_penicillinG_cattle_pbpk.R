@@ -197,7 +197,7 @@ Chou_2022_penicillinG_cattle_pbpk <- function() {
     label("Dissolution rate constant Kdisssc from the subcutaneous slow-release depot (1/h)") # Table 3 Kdisssc 0.005 (Li 2017)
     lka <- fixed(log(1.91))
     label("Intestinal absorption rate constant Kabs, small intestine to liver (1/h)") # Table 3 Kabs 1.9 (assumed equal to florfenicol, Yang 2019); code 1.91
-    lkfec <- log(0.505986)
+    lkfeces <- log(0.505986)
     label("Faecal elimination rate constant Kunabs from the small intestine (1/h)") # Table 3 Kunabs 0.51 (fitted)
     lkreab <- log(0.000433806)
     label("Enterohepatic reabsorption rate constant per kg KehcC, small intestine to liver (1/h/kg)") # Table 3 KehcC 0.0004 (fitted)
@@ -293,7 +293,7 @@ Chou_2022_penicillinG_cattle_pbpk <- function() {
     # CV 30%, log-normal: log(1 + 0.3^2)
     etalka ~ fixed(0.0861777)
     # CV 30%, log-normal: log(1 + 0.3^2)
-    etalkfec ~ fixed(0.0861777)
+    etalkfeces ~ fixed(0.0861777)
     # CV 30%, log-normal: log(1 + 0.3^2)
     etalkreab ~ fixed(0.0861777)
     # CV 30%, log-normal: log(1 + 0.3^2)
@@ -388,7 +388,7 @@ Chou_2022_penicillinG_cattle_pbpk <- function() {
     kdiss_im <- exp(lkdiss_im + etalkdiss_im)
     kdiss_sc <- exp(lkdiss_sc + etalkdiss_sc)
     ka <- exp(lka + etalka)
-    kfec <- exp(lkfec + etalkfec)
+    kfeces <- exp(lkfeces + etalkfeces)
     kreab <- exp(lkreab + etalkreab) * WT
     kmet <- exp(lkmet + etalkmet) * WT
     fu <- exp(lfu + etalfu)
@@ -452,7 +452,7 @@ Chou_2022_penicillinG_cattle_pbpk <- function() {
     r_urine_metab <- cl_renal_metab * cv_kidney_metab # code `Rurine1`
     r_abs <- ka * a_small_intestine # code `RabsSI = Kabs*ASI` (Eq S9)
     r_reab <- kreab * a_small_intestine # code `Rehc = Kehc*ASI` (Eq S11)
-    r_fec <- kfec * a_small_intestine # code `Rfeces = Kunabs*ASI`
+    r_fec <- kfeces * a_small_intestine # code `Rfeces = Kunabs*ASI`
 
     # =================================================================
     # ODEs (deposited GenPBPK.R $ODE; Supplementary Equations S1-S16)

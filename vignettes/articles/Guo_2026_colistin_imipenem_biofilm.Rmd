@@ -94,7 +94,7 @@ values, and dimensional checks across the four models.
 | In vitro colistin plate-bound concentration (`cdrug_bound`) | `d/dt(cdrug_bound) = kon * cdrug * (m_bind - cdrug_bound) - koff * cdrug_bound` | Supplementary Eq. S2, Table S3 |
 | In vitro imipenem broth concentration (`cdrug`) | `d/dt(cdrug) = -kel * cdrug` | Supplementary Eq. S3, Table S3 |
 | Biofilm diffusion-retardation transit chain (`effect1`..`effectn`) | `d/dt(effect1) = ktr * (cdrug - effect1)`; `d/dt(effecti) = ktr * (effect(i-1) - effecti)` for `i = 2..n` (`n = 1` colistin, `n = 4` imipenem); `MTT = (n + 1) / ktr` | Main text Eqs. 5--6, Fig. 1, Table 1 |
-| Bacterial growth and killing (`S`, `R`) | `d/dt(S) = (1 - (S + R)/bmax) * kgs * S - ksr * S - edrug_s * S`; `d/dt(R) = (1 - (S + R)/bmax) * kgr * R + ksr * S - edrug_r * R`; `S(0) = 10^log10b0`, `R(0) = 0`; `ksr = 0` when drug absent | Main text Eqs. 1, 7--8, Fig. 1 |
+| Bacterial growth and killing (`S`, `R`) | `d/dt(S) = (1 - (S + R)/bmax) * kgs * S - ksr * S - edrug_s * S`; `d/dt(R) = (1 - (S + R)/bmax) * kgr * R + ksr * S - edrug_r * R`; `S(0) = 10^log10_cfu0`, `R(0) = 0`; `ksr = 0` when drug absent | Main text Eqs. 1, 7--8, Fig. 1 |
 | Drug kill functions (`edrug_s`, `edrug_r`) | Linear `Slope * C` (Eq. 2); Power `Slope * C^Power` (Eq. 3, colistin planktonic S); Emax `Emax * C / (EC50 + C)` (Eq. 4, colistin planktonic R and imipenem biofilm S) | Main text Eqs. 2--4, Fig. 1, Table 1 |
 | Observation (`log_cfu`) | `log_cfu = log10(max(S + R, 1e-30))` with additive residual SD `addSd` | Methods, Table 1, Fig. 2 |
 
@@ -109,8 +109,8 @@ values, and dimensional checks across the four models.
 | `lkel` (`exp`, fixed) | `log(0.005)` | `log(0.005)` | `log(0.198)` | `log(0.198)` | 1/h | Table S3 (colistin RSE 22%; imipenem literature mean) |
 | `kgs` | 0.9 | 0.572 | 0.9 | 0.572 | 1/h | Table 1 footnote a (RSE 8%, 8%) |
 | `kgr` | `= kgs` (0.9) | 0.6 | `fixed(0)` | `fixed(0)` | 1/h | Table 1 footnotes b, c (colistin biofilm RSE 5%) |
-| `log10b0` | 5.67 | 5.9 | 5.67 | 5.9 | log10 CFU/mL | Table 1 footnote a (RSE 2%, 2%) |
-| `log10bmax` | 9.52 | 9.24 | 9.52 | 9.24 | log10 CFU/mL | Table 1 footnote a (RSE 1%, 2%) |
+| `log10_cfu0` | 5.67 | 5.9 | 5.67 | 5.9 | log10 CFU/mL | Table 1 footnote a (RSE 2%, 2%) |
+| `log10_cfumax` | 9.52 | 9.24 | 9.52 | 9.24 | log10 CFU/mL | Table 1 footnote a (RSE 1%, 2%) |
 | `neglog10ksr` (`ksr = 10^-x`) | 3.79 | 4.14 | 1.46 | 2.3 | -log10(h^-1) | Table 1 (RSE 9%, 4%, 8%, 7%) |
 | `slope_s` | 1.21 | 0.831 | 0.857 | -- | L/(mg*h) | Table 1 (RSE 11%, 3%, 4%) |
 | `power_s` | 1.39 | -- | -- | -- | unitless | Table 1 (RSE 8%) |

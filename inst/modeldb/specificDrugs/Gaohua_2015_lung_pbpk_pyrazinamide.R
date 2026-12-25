@@ -202,7 +202,7 @@ Gaohua_2015_lung_pbpk_pyrazinamide <- function() {
     # ================= Compound file: pyrazinamide =================
     # Supplementary Table S2 unless noted.
     bpr       <- fixed(0.63);  label("Blood:plasma concentration ratio (unitless)")               # Table S2 "B/P"
-    fup      <- fixed(0.9);   label("Unbound fraction in plasma (fraction)")                     # Table S2 "fu p" (main plasma binding protein albumin)
+    fu      <- fixed(0.9);   label("Unbound fraction in plasma (fraction)")                     # Table S2 "fu p" (main plasma binding protein albumin)
     lka      <- fixed(log(0.9));  label("First-order absorption rate constant (1/h)") # Table S2 "ka" (0.9 1/h)
     lfdepot  <- fixed(log(0.8));  label("Fraction of the dose absorbed (unitless)")   # Table S2 "fa" (0.8)
     lvc      <- fixed(log(0.46)); label("Systemic distribution volume (L/kg)")        # Table S2 "V ss" (0.46 L/kg)
@@ -356,7 +356,7 @@ Gaohua_2015_lung_pbpk_pyrazinamide <- function() {
     # is passively permeable (Methods "Passive permeability estimates"), so
     # every passive term is written on fu * (1/ionisation) * C.  fu in blood
     # follows from the definition of the blood:plasma ratio.
-    fuBlood <- fup / bpr
+    fuBlood <- fu / bpr
 
     uElf_rt   <- fniFluid * fu_fluid * Celf_rt
     uElf_rm   <- fniFluid * fu_fluid * Celf_rm

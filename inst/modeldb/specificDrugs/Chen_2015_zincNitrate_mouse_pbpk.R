@@ -179,7 +179,7 @@ Chen_2015_zincNitrate_mouse_pbpk <- function() {
     #   k(t) = k_min + (k_max - k_min) / (1 + (t / T50)^n)
     # so k(0) = k_max and k(inf) = k_min.
     lkbile <- fixed(log(0.04)) ; label("Biliary excretion rate constant (1/h)")    # Table 3, k li, 65Zn(NO3)2, Xini = 0.04 (constant)
-    lkfec  <- fixed(log(0.07)) ; label("GI tract excretion rate constant (1/h)")   # Table 3, k gI, 65Zn(NO3)2, Xini = 0.07 (constant)
+    lkfeces  <- fixed(log(0.07)) ; label("GI tract excretion rate constant (1/h)")   # Table 3, k gI, 65Zn(NO3)2, Xini = 0.07 (constant)
 
     kurine_min  <- fixed(0.02) ; label("Minimum renal elimination rate constant (1/h)")                      # Table 3, k Ki, 65Zn(NO3)2, Xini
     kurine_max  <- fixed(0.07) ; label("Maximum renal elimination rate constant (1/h)")                       # Table 3, k Ki, 65Zn(NO3)2, Xmax
@@ -224,7 +224,7 @@ Chen_2015_zincNitrate_mouse_pbpk <- function() {
     pc_lung   <- exp(lpc_lung)
     pc_gut    <- exp(lpc_gut)
     kbile     <- exp(lkbile)
-    kfeces    <- exp(lkfec)
+    kfeces    <- exp(lkfeces)
 
     # Equation 2 (four-parameter Hill, RISING) for heart, brain and carcass.
     pc_heart <- pc_heart_ini + (pc_heart_max - pc_heart_ini) *

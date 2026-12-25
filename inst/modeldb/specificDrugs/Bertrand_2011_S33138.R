@@ -155,7 +155,7 @@ Bertrand_2011_S33138 <- function() {
 
     # Parent S33138 to metabolite S35424 transformation clearance (CLpm).
     # Paper-mechanistic; analogous to a metabolite-formation clearance.
-    lclpm        <- log(2.09);               label("Parent-to-metabolite transformation clearance CLpm (L/h)")                  # Table IV CLpm = 2.09 (RSE 5%)
+    lcl_form        <- log(2.09);               label("Parent-to-metabolite transformation clearance CLpm (L/h)")                  # Table IV CLpm = 2.09 (RSE 5%)
 
     # Metabolite S35424 clearance via other pathways (CLmo). Routed through
     # CYP2D6 (paper Discussion).
@@ -219,7 +219,7 @@ Bertrand_2011_S33138 <- function() {
     f_bio     <- exp(lfdepot + etalfdepot + e_dose_fdepot * dose_eff)
     fp        <- expit(logitfp           + e_dose_fp     * dose_eff)
     cl_other_parent      <- exp(lcl_other_parent   + etalcl_other_parent)
-    clpm      <- exp(lclpm)
+    cl_form      <- exp(lcl_form)
     cl_other_metabolite      <- exp(lcl_other_metabolite   + etalcl_other_metabolite  + cyp_eff)
     clmp      <- exp(lclmp)
 
@@ -229,7 +229,7 @@ Bertrand_2011_S33138 <- function() {
     # Appendix Eq. 4 system (kpo, kpm, kmo, kmp).
     # ---------------------------------------------------------------
     kpo <- cl_other_parent / vc
-    kpm <- clpm / vc
+    kpm <- cl_form / vc
     kmo <- cl_other_metabolite / vc
     kmp <- clmp / vc
 

@@ -73,7 +73,7 @@ Deroche_2023_imipenem_AmpC <- function() {
   ini({
     # --- Bacterial growth (Suppl Text S1 Eqs 2, 6; Table S4) -----------------------
     knet        <- 0.684; label("Net bacterial growth rate constant k_net (1/h)")                 # Table S4, PAO1-AmpCG183D column: k_net = 0.684 /h
-    log10bmax   <- 9.95; label("Maximal bacterial density B_max (log10 CFU/mL)")                 # Table S4, PAO1-AmpCG183D column: B_max = 9.95 log10 CFU/mL
+    log10_cfumax   <- 9.95; label("Maximal bacterial density B_max (log10 CFU/mL)")                 # Table S4, PAO1-AmpCG183D column: B_max = 9.95 log10 CFU/mL
     tlag1       <- 2.92; label("Growth lag time during the first TKC (h)")           # Table S4, PAO1-AmpCG183D column: Tlag1 = 2.92 h
     tlag2       <- fixed(0); label("Growth lag time during the second TKC (h)")          # Table S4, PAO1-AmpCG183D column: Tlag2 = 0 (fixed)
 
@@ -97,7 +97,7 @@ Deroche_2023_imipenem_AmpC <- function() {
     tlag  <- tlag1 * (OCC == 1) + tlag2 * (OCC == 2)
     delay <- 1 / (1 + (tlag / (tad(bacteria) + 1e-10))^20)
 
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
 
     # Effect = non-adapted Emax term + adapted Emax term (Eq 1 / Suppl Eq 5).
     effect <- emax * cdrug / (ec50off + cdrug) * aroff +

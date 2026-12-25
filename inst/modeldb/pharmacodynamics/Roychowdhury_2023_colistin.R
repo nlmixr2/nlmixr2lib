@@ -64,7 +64,7 @@ Roychowdhury_2023_colistin <- function() {
   )
 
   ini({
-    kg <- 0.0001
+    kgrow <- 0.0001
     label("Specific growth rate of the viable biofilm population, mu_B (1/h)") # Table 1, row 'mu_B', CST column
     alpha <- 0.0082
     label("Rate constant for drug effect on biofilm, alpha, units (ug/mL)^-gamma/h with gamma = 4.4313 ((mL/ug)^4.4313/h)") # Table 1, row 'alpha', CST column
@@ -144,7 +144,7 @@ Roychowdhury_2023_colistin <- function() {
 
     # Eqs. 1, 2 and 7 with the single transit compartment of Section 2.2 / Figure 5A
     total <- viable + damaged_cells1 + dead
-    d/dt(viable) <- viable * (kg * (1 - total) - kill)
+    d/dt(viable) <- viable * (kgrow * (1 - total) - kill)
     d/dt(damaged_cells1) <- kill * viable - ktr * damaged_cells1
     d/dt(dead) <- ktr * damaged_cells1
 

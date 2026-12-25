@@ -271,8 +271,8 @@ Zhao_2024_ciprofloxacin_colistin_kidney <- function() {
     ratio_ep   <- fixed(0.5);      label("Ratio of albumin in interstitial fluid to plasma (unitless)")                   # Supplementary Methods Eq. S3: "E/P ... was set to 0.5 as reported for rat kidney"
 
     # ---- Bacterial growth model (Table 1) --------------------------------
-    kgs  <- fixed(1.69);  label("Growth rate constant of the ciprofloxacin-susceptible subpopulations 1 and 2 (1/h)") # Table 1: k_g1,2 = 1.69 FIX
-    kgr  <- fixed(0.316); label("Growth rate constant of the ciprofloxacin-resistant subpopulations 3 and 4 (1/h)")   # Table 1: k_g3,4 = 0.316 FIX
+    kgrow_susceptible  <- fixed(1.69);  label("Growth rate constant of the ciprofloxacin-susceptible subpopulations 1 and 2 (1/h)") # Table 1: k_g1,2 = 1.69 FIX
+    kgrow_resistant  <- fixed(0.316); label("Growth rate constant of the ciprofloxacin-resistant subpopulations 3 and 4 (1/h)")   # Table 1: k_g3,4 = 0.316 FIX
     kd   <- fixed(0.179); label("Natural death rate constant (1/h)")                                                   # Table 1: k_d = 0.179 FIX
     lbmax <- fixed(log(1.56e9)); label("Log of the maximum bacterial density in the system (CFU/mL)")             # Table 1: Bmax = 1.56e9 CFU/mL (11% RSE); PKPD_CIPCST_run422b.cpp $PARAM Bmax : 1.56*10^(9). Carried on the log scale per the library naming convention and back-transformed in model()
 
@@ -484,8 +484,8 @@ Zhao_2024_ciprofloxacin_colistin_kidney <- function() {
       bact_s2 + bact_r2 + bact_nc2 +
       bact_s3 + bact_r3 + bact_nc3 +
       bact_s4 + bact_r4 + bact_nc4 + bact_pr
-    ksrS <- btot / bmax * (kgs - kd)
-    ksrR <- btot / bmax * (kgr - kd)
+    ksrS <- btot / bmax * (kgrow_susceptible - kd)
+    ksrR <- btot / bmax * (kgrow_resistant - kd)
 
     # ---- 10. Growth cut-off below one bacterium in 2 mL -----------------
     vol <- 2
@@ -533,22 +533,22 @@ Zhao_2024_ciprofloxacin_colistin_kidney <- function() {
       cstPlasmaMolar * clrCst
 
     # ---- 13. Bacterial ODEs (Eqs. 6-8 and 11) ---------------------------
-    d/dt(bact_s1) <- grow1 * kgs * bact_s1 - (kd + kTot1) * bact_s1 -
+    d/dt(bact_s1) <- grow1 * kgrow_susceptible * bact_s1 - (kd + kTot1) * bact_s1 -
       ksrS * bact_s1 + kncsS * bact_nc1 - ksncS * bact_s1 * flagNc
     d/dt(bact_r1) <- -kd * bact_r1 + ksrS * bact_s1
     d/dt(bact_nc1) <- ksncS * bact_s1 * flagNc - kncsS * bact_nc1 - (kd + kTot1) * bact_nc1
 
-    d/dt(bact_s2) <- grow2 * kgs * bact_s2 - (kd + kTot2) * bact_s2 -
+    d/dt(bact_s2) <- grow2 * kgrow_susceptible * bact_s2 - (kd + kTot2) * bact_s2 -
       ksrS * bact_s2 + kncsS * bact_nc2 - ksncS * bact_s2 * flagNc
     d/dt(bact_r2) <- -kd * bact_r2 + ksrS * bact_s2
     d/dt(bact_nc2) <- ksncS * bact_s2 * flagNc - kncsS * bact_nc2 - (kd + kTot2) * bact_nc2
 
-    d/dt(bact_s3) <- grow3 * kgr * bact_s3 - (kd + kTot3) * bact_s3 -
+    d/dt(bact_s3) <- grow3 * kgrow_resistant * bact_s3 - (kd + kTot3) * bact_s3 -
       ksrR * bact_s3 + kncsR * bact_nc3 - ksncR * bact_s3 * flagNc
     d/dt(bact_r3) <- -kd * bact_r3 + ksrR * bact_s3
     d/dt(bact_nc3) <- ksncR * bact_s3 * flagNc - kncsR * bact_nc3 - (kd + kTot3) * bact_nc3
 
-    d/dt(bact_s4) <- grow4 * kgr * bact_s4 - (kd + kTot4) * bact_s4 -
+    d/dt(bact_s4) <- grow4 * kgrow_resistant * bact_s4 - (kd + kTot4) * bact_s4 -
       ksrR * bact_s4 + kncsR * bact_nc4 - ksncR * bact_s4 * flagNc
     d/dt(bact_r4) <- -kd * bact_r4 + ksrR * bact_s4
     d/dt(bact_nc4) <- ksncR * bact_s4 * flagNc - kncsR * bact_nc4 - (kd + kTot4) * bact_nc4

@@ -575,7 +575,7 @@ Bordeau_2022_trastuzumabEmtansine_mouse_qsp <- function() {
     # --- Deconjugation, DAR, and 1HE:T-DM1 / HER2 binding ---
     cldec <- fixed(1.5e-5)
     label("T-DM1 deconjugation clearance to trastuzumab (L/h)") # Table 2 'T-DM1 deconjugation CLdec' = 1.5E-5 L/h (Bender 2014; Singh 2016)
-    dar <- fixed(3.5)
+    mdar <- fixed(3.5)
     label("DM1-to-antibody ratio (unitless)") # Table 2 'DM1 Conjugation Ratio DAR' = 3.5
     kon_1he <- fixed(0.89)
     label("1HE:T-DM1 association rate (1/nM/h)") # Table 2 'kon 1HE:T-DM1 konI' = 0.89 nM-1 h-1 (Bordeau 2021)
@@ -599,7 +599,7 @@ Bordeau_2022_trastuzumabEmtansine_mouse_qsp <- function() {
     # --- HER2 antigen and internalization ---
     kint <- fixed(4.9e-2)
     label("HER2 internalization/degradation rate (1/h)") # Table 2 'HER2 internalization rate kint' = 4.9E-2 h-1
-    ag0 <- fixed(2075)
+    rbase_target <- fixed(2075)
     label("baseline free HER2 tumor concentration (nM)") # Table 2 'HER2 tumor concentration Ag0' = 2075 nM (initial free HER2 each layer)
 
     # --- Tumor growth and cell killing ---
@@ -682,7 +682,7 @@ Bordeau_2022_trastuzumabEmtansine_mouse_qsp <- function() {
 
     # HER2 synthesis balances internalization at the baseline antigen level (steady
     # state of the CTA6 equation with no drug: ksyn = kint * Ag0; no growth-dilution on HER2).
-    ksyn <- kint * ag0
+    ksyn <- kint * rbase_target
 
     # Single-vessel sphere volume and the time-varying whole-tumor/sphere scaling ratio TVs
     vsphere <- v_tumor_layer_a + v_tumor_layer_b + v_tumor_layer_c + v_tumor_layer_d + v_tumor_layer_e
@@ -720,7 +720,7 @@ Bordeau_2022_trastuzumabEmtansine_mouse_qsp <- function() {
     d/dt(ta_trasher2) <- -kint * ta_trasher2 + kon_trastuzumab * ta_her2 * ta_tras - kon_trastuzumab * ta_trasher2 * ta_her2 - koff_trastuzumab * ta_trasher2 + koff_trastuzumab * ta_trasher2b
     d/dt(ta_trasher2b) <- -kint * ta_trasher2b + kon_trastuzumab * ta_her2 * ta_trasher2 - koff_trastuzumab * ta_trasher2b
     d/dt(ta_tdm1ic) <- kint * (fvol_tumor_void / (1 - fvol_tumor_void)) * (ta_tdm1her2 + ta_tdm1her2b + ta_tdm1inhher2) - kloss * ta_tdm1ic
-    d/dt(ta_dm1ic) <- kloss * ta_tdm1ic * dar - kloss * ta_dm1ic - kon_tubulin * ta_dm1ic * (tub - ta_dm1tub) + koff_tubulin * ta_dm1tub
+    d/dt(ta_dm1ic) <- kloss * ta_tdm1ic * mdar - kloss * ta_dm1ic - kon_tubulin * ta_dm1ic * (tub - ta_dm1tub) + koff_tubulin * ta_dm1tub
     d/dt(ta_dm1tub) <- kon_tubulin * ta_dm1ic * (tub - ta_dm1tub) - koff_tubulin * ta_dm1tub
 
     # ================= Tumor layer B =================
@@ -736,7 +736,7 @@ Bordeau_2022_trastuzumabEmtansine_mouse_qsp <- function() {
     d/dt(tb_trasher2) <- -kint * tb_trasher2 + kon_trastuzumab * tb_her2 * tb_tras - kon_trastuzumab * tb_trasher2 * tb_her2 - koff_trastuzumab * tb_trasher2 + koff_trastuzumab * tb_trasher2b
     d/dt(tb_trasher2b) <- -kint * tb_trasher2b + kon_trastuzumab * tb_her2 * tb_trasher2 - koff_trastuzumab * tb_trasher2b
     d/dt(tb_tdm1ic) <- kint * (fvol_tumor_void / (1 - fvol_tumor_void)) * (tb_tdm1her2 + tb_tdm1her2b + tb_tdm1inhher2) - kloss * tb_tdm1ic
-    d/dt(tb_dm1ic) <- kloss * tb_tdm1ic * dar - kloss * tb_dm1ic - kon_tubulin * tb_dm1ic * (tub - tb_dm1tub) + koff_tubulin * tb_dm1tub
+    d/dt(tb_dm1ic) <- kloss * tb_tdm1ic * mdar - kloss * tb_dm1ic - kon_tubulin * tb_dm1ic * (tub - tb_dm1tub) + koff_tubulin * tb_dm1tub
     d/dt(tb_dm1tub) <- kon_tubulin * tb_dm1ic * (tub - tb_dm1tub) - koff_tubulin * tb_dm1tub
 
     # ================= Tumor layer C =================
@@ -752,7 +752,7 @@ Bordeau_2022_trastuzumabEmtansine_mouse_qsp <- function() {
     d/dt(tc_trasher2) <- -kint * tc_trasher2 + kon_trastuzumab * tc_her2 * tc_tras - kon_trastuzumab * tc_trasher2 * tc_her2 - koff_trastuzumab * tc_trasher2 + koff_trastuzumab * tc_trasher2b
     d/dt(tc_trasher2b) <- -kint * tc_trasher2b + kon_trastuzumab * tc_her2 * tc_trasher2 - koff_trastuzumab * tc_trasher2b
     d/dt(tc_tdm1ic) <- kint * (fvol_tumor_void / (1 - fvol_tumor_void)) * (tc_tdm1her2 + tc_tdm1her2b + tc_tdm1inhher2) - kloss * tc_tdm1ic
-    d/dt(tc_dm1ic) <- kloss * tc_tdm1ic * dar - kloss * tc_dm1ic - kon_tubulin * tc_dm1ic * (tub - tc_dm1tub) + koff_tubulin * tc_dm1tub
+    d/dt(tc_dm1ic) <- kloss * tc_tdm1ic * mdar - kloss * tc_dm1ic - kon_tubulin * tc_dm1ic * (tub - tc_dm1tub) + koff_tubulin * tc_dm1tub
     d/dt(tc_dm1tub) <- kon_tubulin * tc_dm1ic * (tub - tc_dm1tub) - koff_tubulin * tc_dm1tub
 
     # ================= Tumor layer D =================
@@ -768,7 +768,7 @@ Bordeau_2022_trastuzumabEmtansine_mouse_qsp <- function() {
     d/dt(td_trasher2) <- -kint * td_trasher2 + kon_trastuzumab * td_her2 * td_tras - kon_trastuzumab * td_trasher2 * td_her2 - koff_trastuzumab * td_trasher2 + koff_trastuzumab * td_trasher2b
     d/dt(td_trasher2b) <- -kint * td_trasher2b + kon_trastuzumab * td_her2 * td_trasher2 - koff_trastuzumab * td_trasher2b
     d/dt(td_tdm1ic) <- kint * (fvol_tumor_void / (1 - fvol_tumor_void)) * (td_tdm1her2 + td_tdm1her2b + td_tdm1inhher2) - kloss * td_tdm1ic
-    d/dt(td_dm1ic) <- kloss * td_tdm1ic * dar - kloss * td_dm1ic - kon_tubulin * td_dm1ic * (tub - td_dm1tub) + koff_tubulin * td_dm1tub
+    d/dt(td_dm1ic) <- kloss * td_tdm1ic * mdar - kloss * td_dm1ic - kon_tubulin * td_dm1ic * (tub - td_dm1tub) + koff_tubulin * td_dm1tub
     d/dt(td_dm1tub) <- kon_tubulin * td_dm1ic * (tub - td_dm1tub) - koff_tubulin * td_dm1tub
 
     # ================= Tumor layer E (outermost; no outward diffusion) =================
@@ -784,7 +784,7 @@ Bordeau_2022_trastuzumabEmtansine_mouse_qsp <- function() {
     d/dt(te_trasher2) <- -kint * te_trasher2 + kon_trastuzumab * te_her2 * te_tras - kon_trastuzumab * te_trasher2 * te_her2 - koff_trastuzumab * te_trasher2 + koff_trastuzumab * te_trasher2b
     d/dt(te_trasher2b) <- -kint * te_trasher2b + kon_trastuzumab * te_her2 * te_trasher2 - koff_trastuzumab * te_trasher2b
     d/dt(te_tdm1ic) <- kint * (fvol_tumor_void / (1 - fvol_tumor_void)) * (te_tdm1her2 + te_tdm1her2b + te_tdm1inhher2) - kloss * te_tdm1ic
-    d/dt(te_dm1ic) <- kloss * te_tdm1ic * dar - kloss * te_dm1ic - kon_tubulin * te_dm1ic * (tub - te_dm1tub) + koff_tubulin * te_dm1tub
+    d/dt(te_dm1ic) <- kloss * te_tdm1ic * mdar - kloss * te_dm1ic - kon_tubulin * te_dm1ic * (tub - te_dm1tub) + koff_tubulin * te_dm1tub
     d/dt(te_dm1tub) <- kon_tubulin * te_dm1ic * (tub - te_dm1tub) - koff_tubulin * te_dm1tub
 
     # ================= Tumor growth / killing (A1 and layers B-E) =================
@@ -796,11 +796,11 @@ Bordeau_2022_trastuzumabEmtansine_mouse_qsp <- function() {
 
     # Initial conditions: baseline free HER2 in every layer (CTA6(0) = Ag0); growth-model
     # layer volumes start at the Table 1 sphere volume scaled by TVs (A1(0) = Va * TVs).
-    ta_her2(0) <- ag0
-    tb_her2(0) <- ag0
-    tc_her2(0) <- ag0
-    td_her2(0) <- ag0
-    te_her2(0) <- ag0
+    ta_her2(0) <- rbase_target
+    tb_her2(0) <- rbase_target
+    tc_her2(0) <- rbase_target
+    td_her2(0) <- rbase_target
+    te_her2(0) <- rbase_target
     vtum_a(0) <- v_tumor_layer_a * tv0_mm3 * 1e-6 / vsphere
     vtum_b(0) <- v_tumor_layer_b * tv0_mm3 * 1e-6 / vsphere
     vtum_c(0) <- v_tumor_layer_c * tv0_mm3 * 1e-6 / vsphere

@@ -120,9 +120,9 @@ Hahn_2025_ringers <- function() {
     label("Capillary filtration rate constant, Vc -> Vt1, k12 (1/min)") # Suppl. File 1 code tvK12 = 0.107646; Table 3 tvk12 108.7e-3/min
     lk21 <- log(0.105074)
     label("Return (lymphatic) rate constant, Vt1 -> Vc, k21 (1/min)") # Suppl. File 1 code tvK21 = 0.105074; Table 3 tvk21 107.5e-3/min
-    lk_p1_p2 <- log(0.00980074)
+    lk_peripheral1_peripheral2 <- log(0.00980074)
     label("Interstitial exchange rate constant, Vt1 -> Vt2, k23 (1/min)") # Suppl. File 1 code tvk23 = 0.00980074; Table 3 tvk23 9.8e-3/min
-    lk_p2_p1 <- log(0.0257894)
+    lk_peripheral2_peripheral1 <- log(0.0257894)
     label("Interstitial return rate constant, Vt2 -> Vt1, k32 (1/min)") # Suppl. File 1 code tvk32 = 0.0257894; Table 3 tvk32 25.8e-3/min
 
     # Covariate effects (Table 3 covariate rows and the equations beneath it;
@@ -151,7 +151,7 @@ Hahn_2025_ringers <- function() {
     # Order: etalvc, etalkel, etalk12, etalk21, etalk_p1_p2, etalk_p2_p1.
     # NOTE: Table 3 'CV%' column (3.5-20.5%) is the estimate precision (RSE),
     # not the IIV; the IIV is this block (see vignette Errata).
-    etalvc + etalkel + etalk12 + etalk21 + etalk_p1_p2 + etalk_p2_p1 ~
+    etalvc + etalkel + etalk12 + etalk21 + etalk_peripheral1_peripheral2 + etalk_peripheral2_peripheral1 ~
       c(
         0.13214249,
         -0.17144151, 0.851849,
@@ -184,8 +184,8 @@ Hahn_2025_ringers <- function() {
       exp(e_saline_kel * FORM_CRYSTALLOID_SALINE)
     k12 <- exp(lk12 + etalk12) * exp(e_anesth_ga_k12 * ANESTH_GA)
     k21 <- exp(lk21 + etalk21) * (DOSE_CRYSTALLOID_ML / 1647)^e_volin_k21
-    k23 <- exp(lk_p1_p2 + etalk_p1_p2)
-    k32 <- exp(lk_p2_p1 + etalk_p2_p1)
+    k23 <- exp(lk_peripheral1_peripheral2 + etalk_peripheral1_peripheral2)
+    k32 <- exp(lk_peripheral2_peripheral1 + etalk_peripheral2_peripheral1)
 
     # Three-volume kinetic model (Supplementary File 1). States are volume
     # expansions (mL) above baseline: central = Vc expansion, peripheral1 =

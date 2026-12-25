@@ -89,7 +89,7 @@ Parhiz_2024_mRNALNP <- function() {
     # Modified-mRNA degradation rate carried over from in vitro work
     # (Anderson 2011, Nucleic Acids Res 39:9329-9338); held fixed during the fit
     # per Methods "Luciferase expression model" subsection.
-    lkrna   <- fixed(log(0.114)); label("Pseudouridine-modified mRNA degradation rate k_RNA (1/h)")  # Methods, Anderson 2011 ref 36
+    lkdeg_mrna   <- fixed(log(0.114)); label("Pseudouridine-modified mRNA degradation rate k_RNA (1/h)")  # Methods, Anderson 2011 ref 36
   })
 
   model({
@@ -108,7 +108,7 @@ Parhiz_2024_mRNALNP <- function() {
     sli   <- exp(lsli)
     kluc  <- exp(lkluc)
     kliv  <- exp(lkliv)
-    krna  <- exp(lkrna)
+    kdeg_mrna  <- exp(lkdeg_mrna)
 
     # === Physiological parameters (BioDMET, 25-g mouse) ===
     # Volumes in mL, flows in mL/h. Mirrors the ADAPT 5 control stream
@@ -187,24 +187,24 @@ Parhiz_2024_mRNALNP <- function() {
     # luciferase signal decays at kluc (kliv in liver). ADAPT 5 XP(4),
     # XP(15), XP(20) for lung and analogous indices for the other tissues.
     d/dt(int_lung)  <- cl_lung * cv_lu - klnp * int_lung
-    d/dt(mrna_lung) <- klnp * int_lung - krna * mrna_lung
+    d/dt(mrna_lung) <- klnp * int_lung - kdeg_mrna * mrna_lung
     d/dt(luc_lung)  <- slu * mrna_lung - kluc * luc_lung
 
     d/dt(int_heart)  <- cl_heart * cv_he - klnp * int_heart
-    d/dt(mrna_heart) <- klnp * int_heart - krna * mrna_heart
+    d/dt(mrna_heart) <- klnp * int_heart - kdeg_mrna * mrna_heart
     d/dt(luc_heart)  <- she * mrna_heart - kluc * luc_heart
 
     d/dt(int_kidney)  <- cl_kidney * cv_ki - klnp * int_kidney
-    d/dt(mrna_kidney) <- klnp * int_kidney - krna * mrna_kidney
+    d/dt(mrna_kidney) <- klnp * int_kidney - kdeg_mrna * mrna_kidney
     d/dt(luc_kidney)  <- ski * mrna_kidney - kluc * luc_kidney
 
     d/dt(int_spleen)  <- cl_spleen * cv_sp - klnp * int_spleen
-    d/dt(mrna_spleen) <- klnp * int_spleen - krna * mrna_spleen
+    d/dt(mrna_spleen) <- klnp * int_spleen - kdeg_mrna * mrna_spleen
     d/dt(luc_spleen)  <- ssp * mrna_spleen - kluc * luc_spleen
 
     # Liver uses kliv (separate luciferase decay constant per Table 2).
     d/dt(int_liver)  <- cl_liver * cv_li - klnp * int_liver
-    d/dt(mrna_liver) <- klnp * int_liver - krna * mrna_liver
+    d/dt(mrna_liver) <- klnp * int_liver - kdeg_mrna * mrna_liver
     d/dt(luc_liver)  <- sli * mrna_liver - kliv * luc_liver
 
     # === Derived observation aliases ===

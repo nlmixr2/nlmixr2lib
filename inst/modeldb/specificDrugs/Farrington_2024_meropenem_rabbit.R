@@ -76,9 +76,9 @@ Farrington_2024_meropenem_rabbit <- function() {
     # --- Bacterial pharmacodynamics (two subpopulations; Table 1) ---
     # Mechanistic growth/kill constants on the natural scale, matching Table 1
     # so the file reads directly against the published posterior medians.
-    kgs <- 0.22
+    kgrow_susceptible <- 0.22
     label("Net growth rate constant, meropenem-susceptible subpopulation (1/h)") # Table 1: Kgs 0.22 (95% CrI 0.22-0.56)
-    kgr <- 0.11
+    kgrow_resistant <- 0.11
     label("Net growth rate constant, meropenem-resistant subpopulation (1/h)") # Table 1: Kgr 0.11 (95% CrI 0.11-0.20)
     kks <- 10.25
     label("Maximum kill rate constant, meropenem-susceptible subpopulation (1/h)") # Table 1: Kks 10.25 (95% CrI 9.00-10.51)
@@ -142,8 +142,8 @@ Farrington_2024_meropenem_rabbit <- function() {
     logistic <- 1.0 - (bact_susceptible + bact_resistant) / popmax
     kill_s <- kks * Ceff^hs / (e50s^hs + Ceff^hs)
     kill_r <- kkr * Ceff^hr / (e50r^hr + Ceff^hr)
-    d/dt(bact_susceptible) <- kgs * bact_susceptible * logistic - kill_s * bact_susceptible
-    d/dt(bact_resistant) <- kgr * bact_resistant * logistic - kill_r * bact_resistant
+    d/dt(bact_susceptible) <- kgrow_susceptible * bact_susceptible * logistic - kill_s * bact_susceptible
+    d/dt(bact_resistant) <- kgrow_resistant * bact_resistant * logistic - kill_r * bact_resistant
 
     # --- Initial bacterial densities at t = 0 (inoculation) ---
     bact_susceptible(0) <- ics

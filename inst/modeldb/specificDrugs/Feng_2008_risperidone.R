@@ -210,9 +210,9 @@ Feng_2008_risperidone <- function() {
     # respectively) for the three groups, thus KF for subjects in the
     # IM group was fixed to stabilize the model estimation of KF in
     # the PM and EM populations."
-    kf_pm <- 0.96;     label("Fraction of risperidone metabolized to 9-OH in CYP2D6 PMs; 0-1 (unitless)")  # Feng 2008 Table 3: KF_PM = 0.96 (SE 42.8%)
-    kf_em <- 0.595;    label("Fraction of risperidone metabolized to 9-OH in CYP2D6 EMs; 0-1 (unitless)")  # Feng 2008 Table 3: KF_EM = 0.595 (SE 40.0%)
-    kf_im <- fixed(1); label("Fraction of risperidone metabolized to 9-OH in CYP2D6 IMs (fraction)")  # Feng 2008 Table 3: KF_IM = 1 (Fixed)
+    fm_9oh_pm <- 0.96;     label("Fraction of risperidone metabolized to 9-OH in CYP2D6 PMs; 0-1 (unitless)")  # Feng 2008 Table 3: KF_PM = 0.96 (SE 42.8%)
+    fm_9oh_em <- 0.595;    label("Fraction of risperidone metabolized to 9-OH in CYP2D6 EMs; 0-1 (unitless)")  # Feng 2008 Table 3: KF_EM = 0.595 (SE 40.0%)
+    fm_9oh_im <- fixed(1); label("Fraction of risperidone metabolized to 9-OH in CYP2D6 IMs (fraction)")  # Feng 2008 Table 3: KF_IM = 1 (Fixed)
 
     # Inter-individual variability (NONMEM OMEGA, variance scale on
     # log eta). Table 3 reports omega as a CV-style percent (column
@@ -258,7 +258,7 @@ Feng_2008_risperidone <- function() {
     # indicator products is 1 for any subject, so cl equals the
     # corresponding phenotype's cl_* (and similarly for kf).
     cl <- cl_pm * CYP2D6_PM + cl_em * CYP2D6_EM + cl_im * ind_im
-    kf <- kf_pm * CYP2D6_PM + kf_em * CYP2D6_EM + kf_im * ind_im
+    kf <- fm_9oh_pm * CYP2D6_PM + fm_9oh_em * CYP2D6_EM + fm_9oh_im * ind_im
 
     # Metabolite apparent clearance with age power covariate. No IIV
     # reported in Table 3 for CLM/F so this is deterministic for a

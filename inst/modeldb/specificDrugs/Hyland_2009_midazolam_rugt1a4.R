@@ -56,7 +56,7 @@ Hyland_2009_midazolam_rugt1a4 <- function() {
     lks <- log(64); label("Log dissociation constant for productive substrate binding to the enzyme (umol/L)")  # Table 4, rUGT1A4: Ks = 64 +/- 6.4 uM. Called "Km (64 uM)" in the Abstract
     lki <- log(79); label("Log dissociation constant for inhibitory substrate binding to the enzyme (umol/L)")  # Table 4, rUGT1A4: Ki = 79 +/- 8 uM
     alpha <- 14.9; label("Ks modifying factor for binding at the second site (unitless)")  # Table 4, rUGT1A4: a = 14.9 +/- 0.0008
-    nhill <- 2.6; label("Hill coefficient, the slope of the allosteric effect (unitless)")  # Table 4, rUGT1A4: n = 2.6 +/- 0.07
+    hill <- 2.6; label("Hill coefficient, the slope of the allosteric effect (unitless)")  # Table 4, rUGT1A4: n = 2.6 +/- 0.07
 
     # The one parameter the authors did NOT estimate; beta was fixed for both
     # enzyme systems.
@@ -94,9 +94,9 @@ Hyland_2009_midazolam_rugt1a4 <- function() {
     #
     # Written below multiplied through by [S]^n, which is algebraically
     # identical and well behaved at [S] = 0.
-    ksn <- ks^nhill
-    kin <- ki^nhill
-    sn <- midazolam^nhill
+    ksn <- ks^hill
+    kin <- ki^hill
+    sn <- midazolam^hill
 
     v <- vmax * (sn / ksn + beta * sn * sn / (alpha * ksn * kin)) /
       (1 + sn / ksn + sn / kin + sn * sn / (alpha * ksn * kin))

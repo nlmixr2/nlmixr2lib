@@ -106,7 +106,7 @@ Clewe_2018_rifampicin <- function() {
     # All MTP parameters are FIXED in scenario 4 because they were
     # estimated upstream on the single-drug data and held fixed when the
     # GPDI interaction parameters were fit on the combination data.
-    kg      <- fixed(0.796)        ; label("Exponential growth-rate constant kG of the F (fast-multiplying) subpopulation (1/day)")          # .mod $THETA(1) FIX
+    kgrow      <- fixed(0.796)        ; label("Exponential growth-rate constant kG of the F (fast-multiplying) subpopulation (1/day)")          # .mod $THETA(1) FIX
     kfslin  <- fixed(0.166 / 100)  ; label("Time-dependent F-to-S transfer-rate slope kFSLIN; KFS = kfslin * t (1/day^2)")                   # .mod $THETA(2)/100 FIX
     kfn     <- fixed(0.897 / 1e6)  ; label("First-order F-to-N transfer rate kFN (1/day)")                                                    # .mod $THETA(3)/1e6 FIX
     ksf     <- fixed(0.145 / 10)   ; label("First-order S-to-F transfer rate kSF (1/day)")                                                    # .mod $THETA(4)/10 FIX
@@ -282,7 +282,7 @@ Clewe_2018_rifampicin <- function() {
     # in time, the floor is decorative; reproduced verbatim for
     # source-trace fidelity.
     # ====================================================================
-    growthfunc <- kg
+    growthfunc <- kgrow
     if (growthfunc < 0) growthfunc <- 0
 
     # ====================================================================
