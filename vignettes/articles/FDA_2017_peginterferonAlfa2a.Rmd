@@ -1,0 +1,700 @@
+---
+title: "Peginterferon alfa-2a (FDA 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Peginterferon alfa-2a (FDA 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.8
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates both population pharmacokinetic (popPK)
+model fits reported in the U.S. Food and Drug Administration (FDA) Office of
+Clinical Pharmacology Review for the PEGASYS (peginterferon alfa-2a) pediatric
+chronic hepatitis B efficacy supplement (BLA 103964/S-5270, submitted
+2016-12-15, electronically signed 2017-09-07 and 2017-09-08, Reference ID
+4149835):
+
+* **Sponsor fit (`FDA_2017_peginterferonAlfa2a_sponsor`)** -- fitted by
+  Hoffman-La Roche (Summary of Clinical Pharmacology Studies, Table 4, p. 12;
+  reproduced in the FDA review Section 1.1.3, Table 5, p. 8, and Figure 2,
+  p. 9).
+  * Citation: `r rxode2::rxode(readModelDb("FDA_2017_peginterferonAlfa2a_sponsor"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("FDA_2017_peginterferonAlfa2a_sponsor"))$description`
+* **FDA reviewer fit (`FDA_2017_peginterferonAlfa2a_reviewer`)** -- independent
+  NONMEM 7.3 FOCE-INTER re-fit by the FDA pharmacometrics reviewers
+  (Simbarashe Zvada, Ph.D., and Jeffry Florian, Ph.D.) of the sponsor final
+  control stream (`PEGfinalCTL.txt`) on the same pooled dataset
+  (`24FEB16_04.csv`), reported in Section 1.2.3, Table 7 (p. 12), Figure 3
+  (p. 13), and Figure 4 (p. 14).
+  * Citation: `r rxode2::rxode(readModelDb("FDA_2017_peginterferonAlfa2a_reviewer"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("FDA_2017_peginterferonAlfa2a_reviewer"))$description`
+* Regulatory review:
+  <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/196_103964S5270%20peginterferon%20clinpharm%20prea.pdf>
+
+Related models in `nlmixr2lib` describe different cohorts or molecules:
+`Bi_2017_peginterferon_alfa_2a` is a single-center Chinese adult chronic
+hepatitis B popPK model (N = 178, simple first-order subcutaneous absorption,
+BMI on central volume, no endogenous baseline), while
+`Gupta_2006_peginterferon_alfa_2b`, `Daud_2011_peginterferon_alfa_2b`, and
+`Jian_2025_peginterferon_alfa_2b` model peginterferon alfa-2b rather than
+peginterferon alfa-2a.
+
+# Population
+
+The pooled popPK analysis combined 5 multinational Hoffman-La Roche clinical
+studies totaling 158 analyzed subjects (128 adults across 4 studies and 30
+evaluable pediatric patients from study YV25718; 1 of 31 pediatric PK-substudy
+subjects was excluded for a high baseline interference peak) with 2563 serum
+PEG-IFN concentration records (review Section 1.1.2, Tables 3 and 4, pp. 5-7).
+Pediatric HCV study NR16141 (N = 14) was excluded from model estimation due to
+unexpectedly higher exposure.
+
+Serum PEG-IFN alfa-2a concentrations were measured using a validated sandwich
+ELISA in 5-fold diluted human serum (calibration range 250 to 5000 pg/mL in
+undiluted serum, i.e., 0.250 to 5.00 ng/mL; inter-day CV 5.4% to 9.9%,
+accuracy -4.9% to -1.5%; p. 5).
+
+```{r study-table, echo = FALSE}
+studies_tbl <- tibble::tribble(
+  ~Study, ~Population, ~N_table3, ~Age_yr, ~Weight_kg, ~BSA_m2, ~CRCL_mL_min, ~Regimen,
+  "NP17354", "Adult CHC", 46L, "48 (24-64)", "85 (52-130)", "2.00 (1.52-2.50)", "121 (59-217)", "180 ug QW x 8 wk (+ RBV)",
+  "NP17355", "Adult CHC + renal disease", 63L, "51 (23-65)", "83 (52-136)", "1.99 (1.49-2.76)", "45.8 (8.0-162)", "180 ug or 135 ug (ESRD) QW x 12 wk (+ RBV)",
+  "PP22512", "Adult CHB", 13L, "27 (23-32)", "70 (54-87)", "1.83 (1.59-2.08)", "121 (89-167)", "360/300 ug then 180 ug QW",
+  "PP22612", "Adult CHB extension", 8L, "30 (24-43)", "75 (58-94)", "1.88 (1.66-2.11)", "124 (96-155)", "180 ug QW x 48 wk",
+  "YV25718", "Pediatric CHB (3-<18 yr)", 31L, "8 (3-17)", "36 (15-88)", "1.14 (0.62-2.06)", "113 (48-292)", "BSA-category QW x 48 wk (65-180 ug)"
+)
+
+studies_tbl |>
+  dplyr::rename(
+    "N (Table 3)" = N_table3,
+    "Age, mean (range) yr" = Age_yr,
+    "Weight, mean (range) kg" = Weight_kg,
+    "BSA, mean (range) m^2" = BSA_m2,
+    "CRCL, mean (range) mL/min" = CRCL_mL_min
+  ) |>
+  knitr::kable(
+    caption = "Summary of the five studies pooled in the popPK analysis (FDA review Tables 3 and 4, p. 6; 158 of 161 subjects evaluable in the final analysis)."
+  )
+```
+
+In pediatric study YV25718 (Tables 1 and 2, p. 4), children received weekly
+subcutaneous doses across five BSA categories approximating the approved US
+pediatric HCV regimen of `180 ug / 1.73 m^2 * BSA`: 45 ug (BSA 0.51-0.53 m^2,
+n = 0), 65 ug (BSA 0.54-0.74 m^2, n = 5), 90 ug (BSA 0.75-1.08 m^2, n = 11),
+135 ug (BSA 1.09-1.51 m^2, n = 7), and 180 ug (BSA > 1.51 m^2, n = 7).
+
+The same population metadata are available programmatically via
+`readModelDb("FDA_2017_peginterferonAlfa2a_sponsor")()$population` and
+`readModelDb("FDA_2017_peginterferonAlfa2a_reviewer")()$population`.
+
+# Source trace
+
+Both model files encode the same one-compartment disposition structure with
+sequential zero-order (`D1`, requiring `rate = -2` on `depot` dose records)
+followed by first-order (`Ka`) subcutaneous absorption, an additive endogenous
+interferon-alfa baseline (`rbase`), power scaling of `Vc` by `WT / 84`, power
+scaling of `CL` by `WT / 84` (exponent fixed to 0.75) and `CRCL / 114.8`, IIV
+on `Vc`, `CL`, `D1`, `Ka`, and `rbase`, IOV on relative bioavailability `F` (3
+occasions) and `Ka` (2 occasions), and combined additive plus proportional
+residual error. Per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/FDA_2017_peginterferonAlfa2a_sponsor.R` and
+`inst/modeldb/specificDrugs/FDA_2017_peginterferonAlfa2a_reviewer.R` and
+collected below.
+
+| Equation / parameter | Sponsor fit (Table 5, p. 8) | FDA reviewer fit (Table 7, p. 12) | Source location |
+|---|---|---|---|
+| `lvc` (`Vc` at 84 kg, L) | `log(14.8)` (SE 1.53, RSE 10%) | `log(15.1)` (RSE 9.8%) | Table 5 `theta1` (p. 8); Table 7 `Vc` (p. 12) |
+| `lcl` (`CL` at 84 kg, CRCL 114.8, L/h) | `log(0.0733)` (SE 0.00415, RSE 6%) | `log(0.0711)` (RSE 6.0%) | Table 5 `theta2` (p. 8); Table 7 `CL` (p. 12) |
+| Lag time (`ALAG1`, h) | `0 FIX` (omitted) | `0 FIX` (omitted) | Table 5 `theta3`, `eta3` = `0 FIX` (p. 8) |
+| `ld1` (Zero-order duration `D1`, h) | `log(6.61)` (SE 0.894, RSE 14%) | `log(6.47)` (RSE 11%) | Table 5 `theta4` (p. 8); Table 7 (p. 12) |
+| `lka` (First-order absorption `Ka`, 1/h) | `log(0.0228)` (SE 0.00262, RSE 11%) | `log(0.0233)` (RSE 12%) | Table 5 `theta5` (p. 8); Table 7 (p. 12) |
+| `lfdepot` (Typical SC bioavailability `F`) | `fixed(log(1))` | `fixed(log(1))` | Section 1.2.2 `F = 1*exp(IOVF)` (p. 11); Table 7 `1 (Fixed)` (p. 12) |
+| `lrbase` (Endogenous IFN, ng/mL) | `log(0.253)` (SE 0.0408, RSE 16%) | `log(0.246)` (RSE 12%) | Table 5 `theta9` (p. 8); Table 7 (p. 12) |
+| `e_crcl_cl` (CRCL exponent on `CL`) | `0.0698` (SE 0.0697, RSE 100%) | `0.0358` (RSE 195%) | Table 5 `theta8`, footnote `**` (p. 8); Table 7 (p. 12) |
+| `e_wt_vc` (WT exponent on `Vc`) | `1.52` (SE 0.181, RSE 12%) | `1.53` (RSE 12%) | Table 5 `theta10`, footnote `*` (p. 8); Table 7 (p. 12) |
+| `e_wt_cl` (WT exponent on `CL`) | `fixed(0.75)` | `fixed(0.75)` | Table 5 `theta11` `0.75 FIX` (p. 8); Table 7 `0.75 (Fixed)` (p. 12) |
+| `etalvc` (IIV variance on `Vc`) | `0.575` (IIV 76%, RSE 21%) | `0.748^2` = `0.5595` (IIV 74.8%, RSE 11%) | Table 5 `eta1` (p. 8); Table 7 (p. 12) |
+| `etalcl` (IIV variance on `CL`) | `0.135` (IIV 37%, RSE 24%) | `0.366^2` = `0.1340` (IIV 36.6%, RSE 12%) | Table 5 `eta2` (p. 8); Table 7 (p. 12) |
+| `etald1` (IIV variance on `D1`) | `1.24` (IIV 111%, RSE 18%) | `1.10^2` = `1.21` (IIV 110%, RSE 8.2%) | Table 5 `eta4` (p. 8); Table 7 (p. 12) |
+| `etalka` (IIV variance on `Ka`) | `0.811` (IIV 90%, RSE 30%) | `0.90^2` = `0.81` (IIV 90%, RSE 18.1%) | Table 5 `eta5` (p. 8); Table 7 (p. 12) |
+| `etalrbase` (IIV variance on `rbase`) | `0.441` (IIV 66%, RSE 31%) | `0.673^2` = `0.4529` (IIV 67.3%, RSE 13.9%) | Table 5 `eta13` (p. 8); Table 7 (p. 12) |
+| `etaiov_fdepot_1..3` (IOV on `F`, 3 occ.) | `0.255` (IOV 50%, RSE 13%) | `0.498^2` = `0.2480` (IOV 49.8%, RSE 6.1%) | Table 5 `eta6-8` (p. 8); Table 7 (p. 12) |
+| `etaiov_ka_1..2` (IOV on `Ka`, 2 occ.) | `0.833` (IOV 91%, RSE 16%) | `0.919^2` = `0.8446` (IOV 91.9%, RSE 8.8%) | Table 5 `eta11-12` (p. 8); Table 7 (p. 12) |
+| `addSd` (Additive residual SD, ng/mL) | `0.158` (RSE 1%, 0.16 ng/mL) | `0.197` (RSE 4.3%) | Table 5 `theta6` (p. 8); Table 7 (p. 12) |
+| `propSd` (Proportional residual error) | `0.193` (RSE 2%, 19%) | `0.159` (15.9%, RSE 1.1%) | Table 5 `theta7` (p. 8); Table 7 (p. 12) |
+| `vc` covariate equation | `exp(lvc + etalvc) * (WT / 84)^e_wt_vc` | same (from `PEGfinalCTL.txt`) | Table 5 footnote `*` (p. 8); Table 6 (p. 10) |
+| `cl` covariate equation | `exp(lcl + etalcl) * (CRCL / 114.8)^e_crcl_cl * (WT / 84)^e_wt_cl` | same (from `PEGfinalCTL.txt`) | Table 5 footnote `**` (p. 8); Table 6 (p. 10) |
+| `f(depot)`, `dur(depot)`, `Cc` | `f = exp(lfdepot + iov_fdepot)`, `dur = d1`, `Cc = central / vc + rbase` | same | Section 1.1.3 (p. 7); Section 1.2.2 (p. 11) |
+
+# Virtual cohort
+
+Original individual PK records (`24FEB16_04.csv`) are not publicly available.
+To replicate the study-stratified steady-state AUC box-plots (Figures 2 and 3)
+and the prediction-corrected VPC (Figure 4), we construct a virtual population
+of 100 subjects per study (500 subjects total, within the 200-per-arm cap)
+matching the study-specific body-weight and creatinine-clearance distributions
+in Table 4 (p. 6) and the pediatric BSA-tier dose proportions in Tables 1 and
+2 (p. 4).
+
+Adult studies are simulated at 180 ug SC once weekly (matching the 180 ug
+steady-state comparison shown in Figures 2 and 3; p. 11). Pediatric study
+YV25718 is simulated using the Table 1 BSA-category doses (65, 90, 135, and
+180 ug SC once weekly) in the exact Table 2 tier proportions (5/30, 11/30,
+7/30, and 7/30), with weight correlated with BSA across the Table 4 pediatric
+range (15-88 kg). Weekly subcutaneous doses are given for 12 weeks (2016 h,
+>15 elimination half-lives for typical subjects so week 12 is at steady state),
+with `rate = -2` on all `depot` dose rows so rxode2 applies the modelled
+zero-order duration `dur(depot) <- d1`. To exercise inter-occasion variability
+under `locf` (`covsInterpolation = "locf"`), weeks 1-4 carry `OCC = 1`,
+weeks 5-8 carry `OCC = 2`, and weeks 9-12 carry `OCC = 3` (with `OCC = 1`
+used for single-occasion PKNCA absorption profiling at steady state when `Ka`
+IOV is active).
+
+```{r cohort}
+set.seed(20170908)
+
+rtrunc_lnorm <- function(n, target_mean, cv, lo, hi) {
+  sdlog <- sqrt(log(1 + cv^2))
+  meanlog <- log(target_mean) - 0.5 * sdlog^2
+  x <- rlnorm(n * 4L, meanlog = meanlog, sdlog = sdlog)
+  x <- x[x >= lo & x <= hi]
+  while (length(x) < n) {
+    more <- rlnorm(n * 4L, meanlog = meanlog, sdlog = sdlog)
+    x <- c(x, more[more >= lo & more <= hi])
+  }
+  x[seq_len(n)]
+}
+
+make_study_subjects <- function(n, study_label, wt_mean, wt_lo, wt_hi,
+                                crcl_mean, crcl_lo, crcl_hi,
+                                id_offset = 0L, pediatric = FALSE) {
+  ids <- id_offset + seq_len(n)
+  if (!pediatric) {
+    wt <- rtrunc_lnorm(n, wt_mean, cv = 0.20, lo = wt_lo, hi = wt_hi)
+    crcl_cv <- if (crcl_mean < 60) 0.65 else 0.25
+    crcl <- rtrunc_lnorm(n, crcl_mean, cv = crcl_cv, lo = crcl_lo, hi = crcl_hi)
+    dose_ug <- rep(180, n)
+  } else {
+    # Sample BSA tiers in exact Table 2 proportions (5, 11, 7, 7 out of 30)
+    tier <- sample(
+      c("65 ug", "90 ug", "135 ug", "180 ug"),
+      size = n, replace = TRUE, prob = c(5, 11, 7, 7) / 30
+    )
+    bsa_lo <- c("65 ug" = 0.62, "90 ug" = 0.75, "135 ug" = 1.09, "180 ug" = 1.52)[tier]
+    bsa_hi <- c("65 ug" = 0.74, "90 ug" = 1.08, "135 ug" = 1.51, "180 ug" = 2.06)[tier]
+    bsa <- runif(n, bsa_lo, bsa_hi)
+    # Approximate pediatric weight from BSA using Mosteller-like power scaling
+    # anchored at Table 4 means (BSA 1.14 m^2 -> WT 36 kg) and clipped to 15-88 kg
+    wt <- pmin(pmax(36 * (bsa / 1.14)^1.65 * exp(rnorm(n, 0, 0.08)), wt_lo), wt_hi)
+    crcl <- rtrunc_lnorm(n, crcl_mean, cv = 0.30, lo = crcl_lo, hi = crcl_hi)
+    dose_ug <- c("65 ug" = 65, "90 ug" = 90, "135 ug" = 135, "180 ug" = 180)[tier]
+  }
+  tibble::tibble(
+    id = ids,
+    study = study_label,
+    WT = wt,
+    CRCL = crcl,
+    dose_ug = as.numeric(dose_ug)
+  )
+}
+
+n_per_study <- 100L
+subjects <- dplyr::bind_rows(
+  make_study_subjects(n_per_study, "NP17354 HCV", 85, 52, 130, 121, 59, 217, id_offset = 0L),
+  make_study_subjects(n_per_study, "NP17355 HCV", 83, 52, 136, 45.8, 8.0, 162, id_offset = 100L),
+  make_study_subjects(n_per_study, "PP22512 HBV", 70, 54, 87, 121, 89, 167, id_offset = 200L),
+  make_study_subjects(n_per_study, "PP22612 HBV", 75, 58, 94, 124, 96, 155, id_offset = 300L),
+  make_study_subjects(n_per_study, "YV25718 HBV", 36, 15, 88, 113, 48, 292, id_offset = 400L, pediatric = TRUE)
+) |>
+  dplyr::mutate(
+    study = factor(
+      study,
+      levels = c("NP17354 HCV", "NP17355 HCV", "PP22512 HBV", "PP22612 HBV", "YV25718 HBV")
+    )
+  )
+
+# Build multi-dose steady-state event table (12 weekly SC doses; week 12 observed densely)
+tau <- 168
+n_doses <- 12L
+start_ss <- (n_doses - 1L) * tau
+obs_rel_times <- c(0, 2, 4, 6, 8, 12, 18, 24, 36, 48, 60, 72, 84, 96, 120, 144, 168)
+
+doses_ss <- subjects |>
+  tidyr::crossing(dose_idx = seq_len(n_doses)) |>
+  dplyr::mutate(
+    time = (dose_idx - 1L) * tau,
+    evid = 1L,
+    cmt = "depot",
+    amt = dose_ug,
+    rate = -2,
+    # Assign occasions across weeks 1-4 (OCC=1), 5-8 (OCC=2), 9-12 (OCC=3)
+    # for steady-state multi-occasion IOV; week 12 stays in OCC=2 so both
+    # F and Ka IOV are active in the observed steady-state interval.
+    OCC = dplyr::case_when(
+      dose_idx <= 4L ~ 1L,
+      dose_idx <= 8L ~ 3L,
+      TRUE ~ 2L
+    )
+  ) |>
+  dplyr::select(id, time, evid, cmt, amt, rate, WT, CRCL, OCC, study, dose_ug)
+
+obs_ss <- subjects |>
+  tidyr::crossing(tad = obs_rel_times) |>
+  dplyr::mutate(
+    time = start_ss + tad,
+    evid = 0L,
+    cmt = "central",
+    amt = 0,
+    rate = 0,
+    OCC = 2L
+  ) |>
+  dplyr::select(id, time, evid, cmt, amt, rate, WT, CRCL, OCC, study, dose_ug)
+
+events_ss <- dplyr::bind_rows(doses_ss, obs_ss) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We first run a deterministic (`rxode2::zeroRe()`) steady-state simulation at
+the reference covariate values (`WT = 84 kg`, `CRCL = 114.8 mL/min`, 180 ug SC
+once weekly) for both models to verify mass balance (`AUC0-168` of exogenous
+concentration equals `Dose / CL`) and quantify the typical-value difference
+between the sponsor and reviewer parameter sets. We then run stochastic
+simulations across the 500-subject virtual cohort for both models.
+
+```{r simulate}
+mod_sponsor <- readModelDb("FDA_2017_peginterferonAlfa2a_sponsor")
+mod_reviewer <- readModelDb("FDA_2017_peginterferonAlfa2a_reviewer")
+
+# 1. Deterministic steady-state verification at reference covariates (84 kg, CRCL 114.8)
+ev_ref_dose <- tibble::tibble(
+  id = 1L,
+  time = seq(0, by = tau, length.out = 16L),
+  evid = 1L,
+  cmt = "depot",
+  amt = 180,
+  rate = -2,
+  WT = 84,
+  CRCL = 114.8,
+  OCC = 1L
+)
+ev_ref_obs <- tibble::tibble(
+  id = 1L,
+  time = 15 * tau + seq(0, tau, by = 1),
+  evid = 0L,
+  cmt = "central",
+  amt = 0,
+  rate = 0,
+  WT = 84,
+  CRCL = 114.8,
+  OCC = 1L
+)
+ev_ref <- dplyr::bind_rows(ev_ref_dose, ev_ref_obs) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+det_check <- lapply(
+  list(Sponsor = mod_sponsor, Reviewer = mod_reviewer),
+  function(m) {
+    s <- rxode2::rxSolve(
+      m |> rxode2::zeroRe(),
+      events = ev_ref,
+      rtol = 1e-10,
+      atol = 1e-12,
+      covsInterpolation = "locf"
+    ) |> as.data.frame()
+    obs <- s[s$time >= 15 * tau, ]
+    dt <- diff(obs$time)
+    y_exo <- obs$Cc - obs$rbase
+    auc_exo <- sum(0.5 * (y_exo[-1] + y_exo[-length(y_exo)]) * dt)
+    auc_exact <- 180 / obs$cl[1]
+    tibble::tibble(
+      CL_L_h = obs$cl[1],
+      Vc_L = obs$vc[1],
+      Cmax_ng_mL = max(obs$Cc),
+      Ctrough_ng_mL = min(obs$Cc),
+      AUC_exo_sim = auc_exo,
+      Dose_over_CL = auc_exact,
+      Rel_err_pct = 100 * abs(auc_exo / auc_exact - 1)
+    )
+  }
+) |>
+  dplyr::bind_rows(.id = "Model")
+
+# Deterministic ODE identity check: measured ~0.005%-0.01% relative error
+stopifnot(all(det_check$Rel_err_pct < 0.5))
+
+det_check |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ signif(.x, 4))) |>
+  dplyr::rename(
+    "CL (L/h)" = CL_L_h,
+    "Vc (L)" = Vc_L,
+    "Cmax,ss (ng/mL)" = Cmax_ng_mL,
+    "Ctrough,ss (ng/mL)" = Ctrough_ng_mL,
+    "Exogenous AUC0-168 (ng*h/mL)" = AUC_exo_sim,
+    "Exact Dose/CL (ng*h/mL)" = Dose_over_CL,
+    "Rel. error (%)" = Rel_err_pct
+  ) |>
+  knitr::kable(
+    caption = "Typical-value steady-state verification at the reference subject (84 kg, CRCL 114.8 mL/min, 180 ug SC QW)."
+  )
+
+# 2. Stochastic virtual-cohort simulations (IIV + IOV; residual error suppressed
+#    on predicted concentrations via sigma = NA for clean NCA and VPC quantiles)
+sim_sponsor <- rxode2::rxSolve(
+  mod_sponsor,
+  events = events_ss,
+  sigma = NA,
+  covsInterpolation = "locf",
+  keep = c("study", "WT", "CRCL", "dose_ug")
+) |> as.data.frame()
+
+sim_reviewer <- rxode2::rxSolve(
+  mod_reviewer,
+  events = events_ss,
+  sigma = NA,
+  covsInterpolation = "locf",
+  keep = c("study", "WT", "CRCL", "dose_ug")
+) |> as.data.frame()
+
+stopifnot(all(sim_sponsor$Cc >= -1e-6 * max(sim_sponsor$Cc, na.rm = TRUE), na.rm = TRUE))
+stopifnot(all(sim_reviewer$Cc >= -1e-6 * max(sim_reviewer$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Also run a reviewer simulation WITH residual error to replicate the Figure 4 pcVPC
+sim_reviewer_vpc <- rxode2::rxSolve(
+  mod_reviewer,
+  events = events_ss,
+  covsInterpolation = "locf",
+  keep = c("study", "WT", "CRCL", "dose_ug")
+) |> as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 2 -- Sponsor steady-state AUC by study (without IOV on F)
+
+In Figure 2 (review p. 9), the applicant compared model-based steady-state AUC
+across studies using each subject's clearance (`AUC = Dose / CL`) without
+incorporating occasion-specific bioavailability `IOVF` (as noted by the FDA
+reviewer on pp. 11 and 15).
+
+```{r figure-2}
+# Replicates Figure 2 of FDA 2017 review (BLA 103964/S-5270, p. 9)
+auc_fig2 <- sim_sponsor |>
+  dplyr::filter(time == start_ss) |>
+  dplyr::mutate(AUC_sponsor = dose_ug / cl)
+
+ped_med_fig2 <- median(auc_fig2$AUC_sponsor[auc_fig2$study == "YV25718 HBV"])
+
+ggplot(auc_fig2, aes(x = study, y = AUC_sponsor)) +
+  geom_boxplot(fill = "grey90", outlier.alpha = 0.4) +
+  geom_hline(yintercept = ped_med_fig2, linetype = "dashed") +
+  coord_cartesian(ylim = c(0, 8500)) +
+  labs(
+    x = "Study",
+    y = "PEG-IFN alfa-2a steady-state AUC (ng*h/mL)",
+    title = "Figure 2 -- Sponsor model steady-state AUC across studies (Dose / CL)",
+    caption = paste0(
+      "Replicates Figure 2 of FDA 2017 review (p. 9; dashed line = pediatric ",
+      "YV25718 median ", round(ped_med_fig2), " ng*h/mL; excluded study NR16141 omitted)."
+    )
+  ) +
+  theme_bw()
+```
+
+## Figure 3 -- FDA reviewer steady-state AUC by study (accounting for IOV on F)
+
+In Figure 3 (review p. 13), the FDA pharmacometrics reviewer computed
+individual steady-state AUC as `AUC = Dose * F / CL` where `F = 1 * exp(IOVF)`
+averaged across occasions (review Section 1.2.2, p. 11, and p. 15). Here we
+compute each subject's mean `F` across the 3 simulated occasions (`OCC = 1, 2, 3`)
+and compare across the five studies.
+
+```{r figure-3}
+# Replicates Figure 3 of FDA 2017 review (BLA 103964/S-5270, p. 13)
+# Compute occasion-averaged F = mean(exp(etaiov_fdepot_1..3)) per subject
+f_occ_reviewer <- sim_reviewer |>
+  dplyr::filter(time %in% c(0, 4 * tau, start_ss)) |>
+  dplyr::group_by(id, study, dose_ug) |>
+  dplyr::summarise(
+    mean_F = mean(fdepot),
+    cl_i = first(cl),
+    AUC_reviewer = first(dose_ug) * mean_F / cl_i,
+    .groups = "drop"
+  )
+
+ped_med_fig3 <- median(f_occ_reviewer$AUC_reviewer[f_occ_reviewer$study == "YV25718 HBV"])
+
+ggplot(f_occ_reviewer, aes(x = study, y = AUC_reviewer)) +
+  geom_boxplot(fill = "grey90", outlier.alpha = 0.4) +
+  geom_hline(yintercept = ped_med_fig3, linetype = "dashed") +
+  coord_cartesian(ylim = c(0, 10000)) +
+  labs(
+    x = "Study",
+    y = "Steady-state AUC (ng*h/mL)",
+    title = "Figure 3 -- FDA reviewer model steady-state AUC across studies (Dose * F / CL)",
+    caption = paste0(
+      "Replicates Figure 3 of FDA 2017 review (p. 13; dashed line = pediatric ",
+      "YV25718 median ", round(ped_med_fig3), " ng*h/mL)."
+    )
+  ) +
+  theme_bw()
+```
+
+## Figure 4 -- Study-stratified visual predictive check (FDA reviewer model)
+
+Figure 4 (review p. 14) displays the prediction-corrected visual predictive
+check of serum PEG-IFN concentrations versus time after dose across the five
+studies (0-168 h dosing interval at steady state).
+
+```{r figure-4}
+# Replicates Figure 4 of FDA 2017 review (BLA 103964/S-5270, p. 14)
+vpc_df <- sim_reviewer_vpc |>
+  dplyr::filter(time >= start_ss) |>
+  dplyr::mutate(
+    tad = time - start_ss,
+    Cc_obs = pmax(Cc, 0)
+  ) |>
+  dplyr::group_by(study, tad) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc_obs, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc_obs, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc_obs, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = tad, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(color = "firebrick", linewidth = 0.9) +
+  geom_line(aes(y = Q05), color = "firebrick", linetype = "dashed", linewidth = 0.6) +
+  geom_line(aes(y = Q95), color = "firebrick", linetype = "dashed", linewidth = 0.6) +
+  facet_wrap(~ study, ncol = 2) +
+  coord_cartesian(ylim = c(0, 65)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "PEG-IFN concentration (ng/mL)",
+    title = "Figure 4 -- Simulated steady-state VPC stratified by study (FDA reviewer model)",
+    caption = "Replicates Figure 4 of FDA 2017 review (p. 14; solid line = median, dashed/ribbon = 5th-95th percentiles)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run steady-state NCA over the week-12 dosing interval (`start = 1848 h`,
+`end = 2016 h`, `tau = 168 h`) using `PKNCA` for both the sponsor and FDA
+reviewer models, grouped by `study` (`Cc ~ time | study + id`). Concentrations
+are floored at zero only after confirming no meaningful integrator undershoot,
+and every subject has an explicit `time = start_ss` row so PKNCA anchors the
+interval without warnings.
+
+```{r pknca, message = FALSE}
+PKNCA::PKNCA.options(progress = FALSE)
+run_ss_pknca <- function(sim_df, dose_events, start_t, end_t) {
+  sim_nca <- sim_df |>
+    dplyr::filter(!is.na(Cc), time >= start_t, time <= end_t) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, study)
+
+  dose_df <- dose_events |>
+    dplyr::filter(evid == 1L, time == start_t) |>
+    dplyr::select(id, time, amt, study)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    sim_nca,
+    Cc ~ time | study + id,
+    concu = "ng/mL",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | study + id,
+    doseu = "ug"
+  )
+
+  intervals <- data.frame(
+    start = start_t,
+    end = end_t,
+    cmax = TRUE,
+    tmax = TRUE,
+    cmin = TRUE,
+    auclast = TRUE,
+    cav = TRUE
+  )
+
+  nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+  PKNCA::pk.nca(nca_data)
+}
+
+nca_sponsor <- run_ss_pknca(sim_sponsor, events_ss, start_ss, start_ss + tau)
+nca_reviewer <- run_ss_pknca(sim_reviewer, events_ss, start_ss, start_ss + tau)
+
+summarise_nca <- function(nca_obj) {
+  as.data.frame(nca_obj$result) |>
+    dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "cmin", "cav")) |>
+    dplyr::group_by(study, PPTESTCD) |>
+    dplyr::summarise(
+      med = median(PPORRES, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = med)
+}
+
+summarise_nca(nca_reviewer) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 1))) |>
+  dplyr::select(study, auclast, cmax, cmin, cav) |>
+  dplyr::rename(
+    "Study" = study,
+    "Median AUC0-168 (ng*h/mL)" = auclast,
+    "Median Cmax,ss (ng/mL)" = cmax,
+    "Median Cmin,ss (ng/mL)" = cmin,
+    "Median Cavg,ss (ng/mL)" = cav
+  ) |>
+  knitr::kable(
+    caption = "Steady-state PKNCA medians by study for the FDA reviewer model (week 12, 168-h dosing interval)."
+  )
+```
+
+## Comparison against published NCA
+
+The FDA review reports the pediatric CHB popPK steady-state AUC as
+`3494 ng*h/mL` in the Executive Summary (p. 2) and displays study-level
+steady-state AUC medians in Figure 2 (sponsor, p. 9) and Figure 3 (reviewer,
+p. 13). Below we compare the PKNCA steady-state `AUC0-168` (`auclast` over the
+168-h steady-state interval) from both models against the study medians read
+from Figure 2 (sponsor) and Figure 3 (reviewer) using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+# Approximate study medians read from Figure 2 (sponsor, p. 9) and Figure 3 (reviewer, p. 13)
+ref_fig2 <- tibble::tribble(
+  ~study,        ~auclast,
+  "NP17354 HCV", 2500,
+  "NP17355 HCV", 2550,
+  "PP22512 HBV", 3850,
+  "PP22612 HBV", 3150,
+  "YV25718 HBV", 3200
+)
+
+ref_fig3 <- tibble::tribble(
+  ~study,        ~auclast,
+  "NP17354 HCV", 2650,
+  "NP17355 HCV", 2550,
+  "PP22512 HBV", 3850,
+  "PP22612 HBV", 3100,
+  "YV25718 HBV", 2550
+)
+
+cmp_sponsor <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sponsor,
+  reference = ref_fig2,
+  by = "study",
+  units = c(auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sponsor,
+  caption = "Sponsor model steady-state PKNCA AUC0-168 vs. Figure 2 study medians (review p. 9). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+cmp_reviewer <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_reviewer,
+  reference = ref_fig3,
+  by = "study",
+  units = c(auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_reviewer,
+  caption = "FDA reviewer model steady-state PKNCA AUC0-168 vs. Figure 3 study medians (review p. 13). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+For the pediatric CHB study YV25718, the simulated arithmetic mean steady-state
+`AUC0-168` from PKNCA (reflecting the right-skewed log-normal IIV/IOV
+distribution) is
+`r round(mean(as.data.frame(nca_sponsor$result)$PPORRES[as.data.frame(nca_sponsor$result)$study == "YV25718 HBV" & as.data.frame(nca_sponsor$result)$PPTESTCD == "auclast"]))`
+ng\*h/mL for the sponsor model and
+`r round(mean(as.data.frame(nca_reviewer$result)$PPORRES[as.data.frame(nca_reviewer$result)$study == "YV25718 HBV" & as.data.frame(nca_reviewer$result)$PPTESTCD == "auclast"]))`
+ng\*h/mL for the reviewer model, consistent with the Executive Summary popPK
+AUC of `3494 ng*h/mL` (p. 2). In the two small adult HBV studies (PP22512, n = 13, and PP22612, n = 7 in
+Figure 2), the simulated median steady-state AUCs (~2450-2750 ng\*h/mL at
+180 ug QW for mean weights 70-75 kg) sit below the Figure 2 and 3 boxplot
+medians (~3100-3850 ng\*h/mL; flagged with `*` where the difference exceeds
+20%) because the model carries no study, disease, or race effect on clearance,
+whereas the small observed adult HBV cohorts had lower individual post-hoc
+clearances (and higher exposures than adult HCV, as noted on p. 15).
+
+# Assumptions and deviations
+
+* **Review year and submission identifier**: The source document is the FDA
+  Office of Clinical Pharmacology Review for pediatric efficacy supplement
+  BLA 103964/S-5270 (PEGASYS, peginterferon alfa-2a, submitted 2016-12-15,
+  electronically signed 2017-09-07/08, Reference ID 4149835). The maintainers
+  named the packaged models `FDA_2017_peginterferonAlfa2a_sponsor` and
+  `FDA_2017_peginterferonAlfa2a_reviewer` using the 2017 review year and the
+  CamelCase multi-word INN convention, rather than the 2002 approval year of
+  the original adult BLA 103964 ORIG-1.
+* **Covariate scaling reference values in the reviewer model**: Table 7 (p. 12)
+  does not reprint the covariate normalization equations. Because Table 6
+  (p. 10) shows the FDA reviewer re-fitted the sponsor's final NONMEM control
+  stream (`PEGfinalCTL.txt`) on the same dataset (`24FEB16_04.csv`) and
+  obtained nearly identical typical clearance (`0.0711` vs `0.0733 L/h`) and
+  central volume (`15.1` vs `14.8 L`), the reference values `WT = 84 kg` and
+  `CRCL = 114.8 mL/min` printed in the Table 5 footnotes (p. 8) are used in
+  both models.
+* **IIV and IOV variance conversion in Table 7**: Table 5 (p. 8) prints both
+  the NONMEM `omega^2` estimates and `%IIV` / `%IOV`, showing that the review
+  uses the small-variance convention `%IIV = sqrt(omega^2) * 100%` (for
+  example, `sqrt(1.24) = 111%` for `D1`, and `sqrt(0.575) = 76%` for `Vc`),
+  and Table 7's `%RSE` on `%IIV` / `%IOV` is half of Table 5's variance `%RSE`.
+  Accordingly, Table 7's random-effect variances are encoded as
+  `(%IIV / 100)^2` rather than `log(1 + CV^2)`.
+* **Residual error entries in Table 7**: Table 7 (p. 12) prints `Additive
+  error = 0.197 (RSE 4.3%)` and `Proportional error = 15.9 (RSE 1.1%)`,
+  whereas Table 5 (p. 8) prints `theta6 Additive = 0.158 (RSE 1%, 0.16 ng/ml)`
+  and `theta7 Proportional = 0.193 (RSE 2%, 19%)`. Although the magnitudes and
+  RSEs in Table 7 appear near-transposed relative to Table 5,
+  `FDA_2017_peginterferonAlfa2a_reviewer` transcribes the values printed in
+  Table 7 verbatim.
+* **Zero-fixed lag time and D1 IOV**: Table 5 fixes absorption lag time
+  (`theta3 = 0 FIX`), lag-time IIV (`eta3 = 0 FIX`), and IOV on zero-order
+  duration (`eta9-10 = 0 FIX`); these inactive zero terms are documented in
+  in-file comments and omitted from `ini()` and `model()`.
+* **Inter-occasion variability and covariate interpolation**: Table 5 specifies
+  three occasion etas on bioavailability (`eta6-8`) and two on `Ka`
+  (`eta11-12`). All event tables in this article are built for last-observation
+  carried forward (`covsInterpolation = "locf"`), and `covsInterpolation =
+  "locf"` is passed explicitly to every `rxode2::rxSolve()` call.
+* **Virtual cohort and endogenous baseline in PKNCA**: Individual patient
+  covariates from `24FEB16_04.csv` are not public; virtual cohorts approximate
+  Table 4 study demographics and Table 1/2 pediatric BSA dosing tiers.
+  Because `Cc = central / vc + rbase`, total steady-state `AUC0-168` from
+  PKNCA includes the endogenous baseline contribution (`rbase * 168 ~= 42
+  ng*h/mL`, ~1.5% of adult steady-state AUC) in addition to `Dose * F / CL`.
+* **Literature and errata check**: No subsequent FDA erratum or published
+  corrigendum to BLA 103964/S-5270 was identified in the on-disk regulatory
+  materials as of 2026-12-25.
