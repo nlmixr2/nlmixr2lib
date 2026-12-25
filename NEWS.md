@@ -6,7 +6,7 @@
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
-- Add FDA 1996 docetaxel population PK and first-cycle grade IV / febrile neutropenia models ([NDA 20-449 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/pre96/020449Orig1s000rev.pdf)) -- adults with advanced solid tumours.
+- Add FDA 2008 triamcinolone acetonide (FDA Clinical Pharmacology Review of NDA 20-468 S-024, [review PDF](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020468s024_Triamcinolone_Clinpharm_PREA.pdf)) -- intranasal Nasacort AQ in adults and children 2-5 years with allergic rhinitis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
