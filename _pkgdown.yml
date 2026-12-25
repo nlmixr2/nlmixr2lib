@@ -12024,6 +12024,8 @@ navbar:
         href: articles/Ekstrand_2026_trimethoprim_sulfonamides_dog.html
       - text: "Sulfamethoxazole mouse qsp (Liu 2018)"
         href: articles/Liu_2018_pneumocystis_qsp.html
+      - text: "Sumatriptan (FDA 2000)"
+        href: articles/FDA_2000_sumatriptan.html
       - text: "Sumatriptan (Lee 2015)"
         href: articles/Lee_2015_sumatriptan.html
       - text: "Sumatriptan (Ohk 2022)"
@@ -15377,7 +15379,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
-  - articles/FDA_2009_olanzapine
+  - articles/FDA_2000_sumatriptan
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faelens_2022_tacrolimus
