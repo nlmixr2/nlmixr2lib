@@ -7652,6 +7652,8 @@ navbar:
         href: articles/Gasthuys_2023_paracetamol.html
       - text: "Paracetamol painrelief (Zhao 2025b)"
         href: articles/Zhao_2025b_paracetamol_painrelief.html
+      - text: "Paracetamol zebrafish (Kantae 2016)"
+        href: articles/Kantae_2016_paracetamol_zebrafish.html
       - text: "ParathyroidHormone (Visscher 2025)"
         href: articles/Visscher_2025_parathyroidHormone.html
       - text: "Paritaprevir (Mensing 2017)"
@@ -12973,6 +12975,7 @@ articles:
   - articles/Kang_2025_radotinib
   - articles/Kang_2026_ticagrelor
   - articles/Kanodia_2021_ampreloxetine
+  - articles/Kantae_2016_paracetamol_zebrafish
   - articles/Kapitanov_2025_dupilumab
   - articles/Kappelhoff_2005_indinavir
   - articles/Kappelhoff_2005_ritonavir

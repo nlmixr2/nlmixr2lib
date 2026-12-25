@@ -1,0 +1,581 @@
+---
+title: "Paracetamol in zebrafish larvae (Kantae 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Paracetamol in zebrafish larvae (Kantae 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kantae_2016_paracetamol_zebrafish"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kantae_2016_paracetamol_zebrafish"))$description`
+* Article: [Zebrafish 2016;13(6):504-510](https://doi.org/10.1089/zeb.2016.1313) (PMCID: [PMC5124745](https://pmc.ncbi.nlm.nih.gov/articles/PMC5124745/))
+
+# Population
+
+The model describes paracetamol (acetaminophen) pharmacokinetics in 3 days
+post-fertilization (dpf) wild-type zebrafish (*Danio rerio*, AB/TL strain)
+larvae raised at 28 degC in embryo medium (pH 7.9) and exposed to 1 mM
+paracetamol in 24-well plates (5 larvae per well in 2 mL medium; Materials and
+Methods, "Study design", "Experiment 1", and "Experiment 2").
+
+* **Experiment 1 (continuous uptake):** 150 zebrafish larvae were continuously
+  exposed to 1 mM paracetamol and sampled at 10, 20, 30, 40, 50, 60, 80, 100,
+  120, and 180 min (3 replicates of 5 pooled lysed larvae per time point).
+* **Experiment 2 (uptake and elimination):** 60 zebrafish larvae were incubated
+  in 1 mM paracetamol for 60 min, washed, and transferred to drug-free medium,
+  with triplicate 5-larva pools collected at 0, 1, 2, and 3 h after transfer.
+  Experiment 2 was repeated with three washing steps and extended sampling up
+  to 4 h post-transfer (total elapsed time 300 min).
+* **Larval size and absolute clearance:** Gravimetric measurements of pools of
+  10 to 100 larvae at 3 dpf yielded a mean wet weight of 0.291 mg per larva and
+  an average larval volume of 0.290 uL (assuming water density 0.997 g/mL at
+  25 degC), converting the estimated relative clearance of 0.017 larval
+  volumes/min into an absolute clearance of 2.96e-7 L/h.
+* **Sampling design:** Because each observation required lysing 5 pooled larvae
+  for UPLC-QTOF-MS assay (LLOQ 0.02 pmol/larva for paracetamol), sampling was
+  destructive and inter-individual variability could not be estimated. Sex is
+  not applicable because 3 dpf zebrafish larvae are sexually undifferentiated.
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Kantae_2016_paracetamol_zebrafish"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Kantae_2016_paracetamol_zebrafish.R`. The
+table below collects every parameter and structural equation in one place.
+
+| Equation / parameter | Value / form | Units | Source location |
+|---|---|---|---|
+| `lr_central` (zero-order uptake rate) | `log(0.289)` | pmol/min | Table 1, "Absorption rate constant (ka)" = 0.289 pmole/min (RSE 5.0%); Results, "Nonlinear mixed effects model" |
+| `lvc` (distribution volume) | `fixed(log(1))` | organism (larva) | Table 1, "Distribution volume (V1)" = 1 FIX Larva; Methods, "total distribution volume was fixed to 1" |
+| `lcl` (clearance) | `log(0.017)` | organism/min | Table 1, "Clearance (CL)" = 0.017 Proportion of larva volume/min (RSE 5.0%); Results, "1.70% of the volume of the zebrafish larvae was cleared" |
+| `propSd` (proportional residual error) | `sqrt(0.0973)` (= 0.3119) | fraction | Table 1, "Residual error (variance)" = 9.73 (RSE 19%), verified as proportional variance 0.0973 (9.73%) from Supplementary Fig. S1 CWRES |
+| Inter-individual variability (`eta`) | none | n/a | Methods, "Due to the destructive nature of the measurements, inter-individual variability in the PK processes could not be quantified" |
+| `kel <- cl / vc` | `0.017` | 1/min | Methods & Results, linear first-order elimination with V1 = 1 larva |
+| `d/dt(central) <- -kel * central` | 1-compartment ODE | pmol/min | Results, "standard one-compartment distribution model, with 0-order absorption, and linear first-order elimination" |
+| `rate(central) <- r_central` | zero-order influx | pmol/min | Methods & Results, 0-order uptake from 1 mM medium during incubation |
+| `Cc <- central / vc` | amount per larva | pmol/larva | Methods, "quantified values are expressed in terms of amount/larva"; Table 1 V1 = 1 larva |
+| `Cc ~ prop(propSd)` | proportional residual error | pmol/larva | Methods ("additive and a proportional error were tested") + Supplementary Fig. S1 CWRES audit |
+
+Dimensional consistency check: `central` is tracked in `pmol`, `rate(central)`
+adds `0.289 pmol/min`, and `kel * central` removes `(0.017 /min) * (pmol) =
+pmol/min`. Dividing `central` by `vc = 1 organism` yields `Cc` in `pmol/larva`.
+Multiplying relative clearance (`0.017 /min * 60 min/h = 1.02 /h`) by the
+measured average larval volume (`0.290 uL = 2.90e-7 L`) gives an absolute
+clearance of `2.958e-7 L/h` (reported as `2.96 x 10^-7 L/h` in the Abstract and
+Results).
+
+# Virtual cohort
+
+Original individual observations from Kantae et al. (2016) are not provided in
+tabular form. We construct two virtual experimental arms matching the two
+experiments in Figure 2 of Kantae et al. (2016):
+
+1. **Experiment 1 (continuous 180-min bath):** zero-order uptake at
+   `r_central = 0.289 pmol/min` for 180 min (`amt = 0.289 * 180 = 52.02 pmol`,
+   `rate = -1` into `central`).
+2. **Experiment 2 (60-min bath + 240-min washout):** zero-order uptake at
+   `r_central = 0.289 pmol/min` for 60 min (`amt = 0.289 * 60 = 17.34 pmol`,
+   `rate = -1` into `central`), followed by drug-free elimination from 60 to
+   300 min.
+
+Because the model has no inter-individual variability, the typical-value
+prediction is identical across all larvae within an experiment. We simulate a
+deterministic typical-value profile for exact closed-form and PKNCA checks, and
+a 100-replicate virtual pooled-sample cohort per arm (below the 200-per-arm
+cap) to illustrate the 90% proportional residual-error prediction interval
+(`propSd = 0.3119`).
+
+```{r cohort}
+set.seed(2016512L)
+
+r_in <- 0.289  # pmol/min (Table 1)
+
+make_exp_events <- function(n, dur_min, obs_times, treatment_label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id        = ids,
+    time      = 0,
+    evid      = 1L,
+    amt       = r_in * dur_min,
+    rate      = -1,
+    cmt       = "central",
+    treatment = treatment_label
+  )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      evid      = 0L,
+      amt       = 0,
+      rate      = 0,
+      cmt       = "central",
+      treatment = treatment_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Dense typical-value event table (1 virtual subject per experiment)
+obs_exp1 <- sort(unique(c(seq(0, 180, by = 2), 10, 20, 30, 40, 50, 60, 80, 100, 120, 180)))
+obs_exp2 <- sort(unique(c(seq(0, 300, by = 2), 60, 120, 180, 240, 300)))
+
+events_typ <- dplyr::bind_rows(
+  make_exp_events(1L, dur_min = 180, obs_times = obs_exp1,
+                  treatment_label = "Experiment 1 (continuous 180 min)",
+                  id_offset = 0L),
+  make_exp_events(1L, dur_min = 60, obs_times = obs_exp2,
+                  treatment_label = "Experiment 2 (60 min uptake + washout)",
+                  id_offset = 1L)
+)
+stopifnot(!anyDuplicated(unique(events_typ[, c("id", "time", "evid")])))
+
+# Replicate cohort for 90% residual-error prediction bands (100 per arm)
+n_rep <- 100L
+events_rep <- dplyr::bind_rows(
+  make_exp_events(n_rep, dur_min = 180, obs_times = obs_exp1,
+                  treatment_label = "Experiment 1 (continuous 180 min)",
+                  id_offset = 0L),
+  make_exp_events(n_rep, dur_min = 60, obs_times = obs_exp2,
+                  treatment_label = "Experiment 2 (60 min uptake + washout)",
+                  id_offset = n_rep)
+)
+stopifnot(!anyDuplicated(unique(events_rep[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Kantae_2016_paracetamol_zebrafish"))
+
+# Typical-value solve (no IIV in model; do not pass omega = NA)
+sim_typ <- rxode2::rxSolve(
+  mod,
+  events = events_typ,
+  keep   = c("treatment"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+# Verify exact agreement with the analytical 1-compartment zero-order uptake solution
+kel_true <- 0.017
+css_true <- r_in / kel_true  # 17.0 pmol/larva
+
+sim_check <- sim_typ |>
+  dplyr::mutate(
+    Cc_exact = dplyr::if_else(
+      treatment == "Experiment 1 (continuous 180 min)",
+      css_true * (1 - exp(-kel_true * time)),
+      dplyr::if_else(
+        time <= 60,
+        css_true * (1 - exp(-kel_true * time)),
+        css_true * (1 - exp(-kel_true * 60)) * exp(-kel_true * (time - 60))
+      )
+    ),
+    abs_err = abs(Cc - Cc_exact)
+  )
+
+max_abs_err <- max(sim_check$abs_err)
+stopifnot(max_abs_err < 1e-5)  # measured ~1e-9 under rtol=1e-10, atol=1e-12
+stopifnot(all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc)))
+
+# Verify absolute clearance conversion reported in Abstract and Results
+vol_larva_L <- 0.290e-6  # 0.290 uL
+cl_abs_Lh   <- kel_true * 60 * vol_larva_L
+stopifnot(abs(cl_abs_Lh - 2.96e-7) / 2.96e-7 < 0.005)
+
+# Simulate residual variability across 100 replicates per experiment
+sim_rep <- rxode2::rxSolve(
+  mod,
+  events = events_rep,
+  keep   = c("treatment"),
+  rtol   = 1e-8,
+  atol   = 1e-10
+) |>
+  as.data.frame()
+
+head(sim_typ[, c("id", "time", "Cc", "treatment")])
+```
+
+At `t = 60 min` (end of uptake in Experiment 2), the model predicts
+`r sprintf("%.2f", sim_typ$Cc[sim_typ$treatment == "Experiment 2 (60 min uptake + washout)" & sim_typ$time == 60])`
+pmol/larva; at `t = 180 min` of continuous exposure (Experiment 1), it reaches
+`r sprintf("%.2f", sim_typ$Cc[sim_typ$treatment == "Experiment 1 (continuous 180 min)" & sim_typ$time == 180])`
+pmol/larva (`r sprintf("%.1f%%", 100 * sim_typ$Cc[sim_typ$treatment == "Experiment 1 (continuous 180 min)" & sim_typ$time == 180] / css_true)`
+of the asymptotic steady state `r_central / cl = 17.00 pmol/larva`); and at
+`t = 300 min` (240 min after transfer to drug-free medium in Experiment 2),
+paracetamol declines to
+`r sprintf("%.3f", sim_typ$Cc[sim_typ$treatment == "Experiment 2 (60 min uptake + washout)" & sim_typ$time == 300])`
+pmol/larva. Maximum absolute error versus the analytical solution across all
+simulated time points is `r sprintf("%.2e", max_abs_err)` pmol/larva, and the
+derived absolute clearance is `r sprintf("%.2e", cl_abs_Lh)` L/h (published:
+`2.96e-7 L/h`).
+
+# Replicate published figures
+
+## Figure 2: Paracetamol uptake and elimination trajectories
+
+Figure 2 of Kantae et al. (2016) plots observed and model-predicted paracetamol
+amounts in zebrafish larvae on a log10 vertical axis across Experiment 1
+(0-180 min continuous incubation, blue solid line) and Experiment 2 (60-300 min
+post-transfer washout after 60-min incubation, green dashed line). The shaded
+bands below show the 5th-95th percentiles of simulated observations under the
+proportional residual error (`propSd = sqrt(0.0973) = 0.312`).
+
+```{r figure-2, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 2 of Kantae 2016
+fig2_typ <- sim_typ |>
+  dplyr::filter(
+    (treatment == "Experiment 1 (continuous 180 min)" & time >= 10) |
+    (treatment == "Experiment 2 (60 min uptake + washout)" & time >= 60)
+  )
+
+fig2_band <- sim_rep |>
+  dplyr::filter(
+    (treatment == "Experiment 1 (continuous 180 min)" & time >= 10) |
+    (treatment == "Experiment 2 (60 min uptake + washout)" & time >= 60)
+  ) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    q05 = stats::quantile(pmax(sim, 0.01), 0.05, na.rm = TRUE),
+    q95 = stats::quantile(pmax(sim, 0.01), 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot() +
+  geom_ribbon(
+    data = fig2_band,
+    aes(x = time, ymin = q05, ymax = q95, fill = treatment),
+    alpha = 0.18
+  ) +
+  geom_line(
+    data = fig2_typ,
+    aes(x = time, y = Cc, colour = treatment, linetype = treatment),
+    linewidth = 1.0
+  ) +
+  scale_colour_manual(values = c(
+    "Experiment 1 (continuous 180 min)"      = "#1f4ed8",
+    "Experiment 2 (60 min uptake + washout)" = "#1b7a1b"
+  )) +
+  scale_fill_manual(values = c(
+    "Experiment 1 (continuous 180 min)"      = "#1f4ed8",
+    "Experiment 2 (60 min uptake + washout)" = "#1b7a1b"
+  )) +
+  scale_linetype_manual(values = c(
+    "Experiment 1 (continuous 180 min)"      = "solid",
+    "Experiment 2 (60 min uptake + washout)" = "dashed"
+  )) +
+  scale_y_log10(breaks = c(0.1, 1, 10), labels = c("0.1", "1.0", "10.0")) +
+  coord_cartesian(xlim = c(0, 300), ylim = c(0.08, 30)) +
+  labs(
+    x        = "Time (min)",
+    y        = "Paracetamol amount (pmol/larva)",
+    colour   = NULL,
+    fill     = NULL,
+    linetype = NULL,
+    title    = "Figure 2 -- Model-predicted paracetamol amount in 3 dpf zebrafish larvae",
+    caption  = paste(
+      "Replicates Figure 2 of Kantae 2016. Lines: typical-value predictions;",
+      "ribbons: 5th-95th percentiles with proportional residual error (CV 31.2%)."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Figure 3: Cross-species allometric clearance comparison
+
+Kantae et al. (2016) placed the zebrafish larval absolute clearance
+(`2.96e-7 L/h` at `0.291 mg = 2.91e-7 kg`) on an inter-species allometric plot
+against 34 published vertebrate clearance values compiled in Supplementary
+Table S1. Fitting `log(CL) ~ log(BW)` to higher vertebrates alone (excluding
+zebrafish larvae) reproduces the published over-prediction of 3 dpf zebrafish
+clearance by the mature-only regression (Figure 3) and inclusion within the
+95% prediction interval when immature vertebrates are included (Supplementary
+Figure S2).
+
+```{r figure-3, fig.width = 7.5, fig.height = 4.5}
+# Replicates Figure 3 and Supplementary Figure S2 of Kantae 2016 from Supplementary Table S1
+supp_s1 <- tibble::tribble(
+  ~species,            ~bw_kg, ~cl_lh, ~maturity,
+  "Mouse",             0.030,  0.0168, "Mature",
+  "Rat",               0.17,   0.430,  "Mature",
+  "Rat",               0.285,  0.294,  "Mature",
+  "Chicken",           1.1,    2.08,   "Mature",
+  "Turkey",            1.7,    3.32,   "Mature",
+  "Rabbit",            3.61,   3.52,   "Mature",
+  "Cynomolgus monkey", 6.5,    8.23,   "Mature",
+  "Cynomolgus monkey", 6.5,    6.12,   "Mature",
+  "Beagle dog",        13.1,   22.8,   "Mature",
+  "Beagle dog",        10.5,   8.32,   "Mature",
+  "Beagle dog",        10.5,   6.99,   "Mature",
+  "Pig",               28.1,   24.7,   "Mature",
+  "Greyhound dog",     33,     25.0,   "Mature",
+  "Greyhound dog",     34,     36.1,   "Mature",
+  "Chimpanzee",        55.6,   50.6,   "Mature",
+  "Human (newborn)",   1.2,    0.107,  "Immature",
+  "Human (newborn)",   2.1,    1.17,   "Immature",
+  "Human (newborn)",   2.3,    0.348,  "Immature",
+  "Human (newborn)",   2.5,    0.411,  "Immature",
+  "Human (newborn)",   2.5,    1.34,   "Immature",
+  "Human (newborn)",   2.7,    1.42,   "Immature",
+  "Human (newborn)",   2.9,    0.481,  "Immature",
+  "Human (child)",     6.1,    2.61,   "Immature",
+  "Human (child)",     10.4,   3.90,   "Immature",
+  "Human (child)",     27.9,   8.18,   "Immature",
+  "Human (child)",     29.3,   8.59,   "Immature",
+  "Human (child)",     30.9,   8.83,   "Immature",
+  "Human (child)",     32.3,   9.13,   "Immature",
+  "Human (adult)",     68,     13.5,   "Mature",
+  "Human (adult)",     73,     18.0,   "Mature",
+  "Human (adult)",     81,     22.4,   "Mature",
+  "Human (adult)",     83,     20.9,   "Mature",
+  "Human (adult)",     83,     16.2,   "Mature",
+  "Horse",             495,    104,    "Mature"
+)
+
+fit_mature <- stats::lm(log(cl_lh) ~ log(bw_kg), data = dplyr::filter(supp_s1, maturity == "Mature"))
+fit_all    <- stats::lm(log(cl_lh) ~ log(bw_kg), data = supp_s1)
+
+zf_point <- tibble::tibble(
+  species  = "Zebrafish larvae (3 dpf)",
+  bw_kg    = 0.291e-6,
+  cl_lh    = cl_abs_Lh,
+  maturity = "Immature (zebrafish)"
+)
+
+# Confirm zebrafish CL lies below the mature-only 95% PI and inside the all-vertebrate 95% PI
+pi_mat <- exp(stats::predict(fit_mature, newdata = zf_point, interval = "prediction"))
+pi_all <- exp(stats::predict(fit_all, newdata = zf_point, interval = "prediction"))
+stopifnot(zf_point$cl_lh < pi_mat[1, "lwr"])
+stopifnot(zf_point$cl_lh >= pi_all[1, "lwr"] && zf_point$cl_lh <= pi_all[1, "upr"])
+
+grid_bw <- tibble::tibble(bw_kg = 10^seq(-7.2, 3.0, length.out = 200))
+pred_ci <- exp(stats::predict(fit_mature, newdata = grid_bw, interval = "confidence"))
+pred_pi <- exp(stats::predict(fit_mature, newdata = grid_bw, interval = "prediction"))
+reg_df  <- dplyr::bind_cols(
+  grid_bw,
+  tibble::tibble(
+    fit = pred_ci[, "fit"],
+    ci_lwr = pred_ci[, "lwr"], ci_upr = pred_ci[, "upr"],
+    pi_lwr = pred_pi[, "lwr"], pi_upr = pred_pi[, "upr"]
+  )
+)
+
+plot_pts <- dplyr::bind_rows(supp_s1, zf_point)
+
+ggplot() +
+  geom_ribbon(data = reg_df, aes(x = bw_kg, ymin = pi_lwr, ymax = pi_upr),
+              fill = "#8899dd", alpha = 0.25) +
+  geom_ribbon(data = reg_df, aes(x = bw_kg, ymin = ci_lwr, ymax = ci_upr),
+              fill = "#5566cc", alpha = 0.30) +
+  geom_line(data = reg_df, aes(x = bw_kg, y = fit),
+            colour = "#1f3aa8", linetype = "dashed", linewidth = 0.8) +
+  geom_point(data = plot_pts, aes(x = bw_kg, y = cl_lh, colour = maturity, shape = maturity),
+             size = 2.4) +
+  scale_colour_manual(values = c(
+    "Mature"               = "#1f3aa8",
+    "Immature"             = "#9b1c1c",
+    "Immature (zebrafish)" = "#9b1c1c"
+  )) +
+  scale_shape_manual(values = c(
+    "Mature"               = 1,
+    "Immature"             = 17,
+    "Immature (zebrafish)" = 15
+  )) +
+  scale_x_log10(
+    breaks = c(1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1, 10, 100, 1000),
+    labels = c("100 ug", "1 mg", "10 mg", "100 mg", "1 g", "10 g", "100 g",
+               "1 kg", "10 kg", "100 kg", "1000 kg")
+  ) +
+  scale_y_log10(
+    breaks = c(1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1, 10, 100, 1000),
+    labels = c("100 nL/h", "1 uL/h", "10 uL/h", "100 uL/h", "1 mL/h",
+               "10 mL/h", "100 mL/h", "1 L/h", "10 L/h", "100 L/h", "1000 L/h")
+  ) +
+  labs(
+    x       = "Body weight",
+    y       = "Paracetamol clearance",
+    colour  = NULL,
+    shape   = NULL,
+    title   = "Figure 3 -- Paracetamol clearance across vertebrate species",
+    caption = paste(
+      "Replicates Figure 3 of Kantae 2016 using Supplementary Table S1.",
+      "Dashed line: mature vertebrate allometric fit with 95% CI (dark) and 95% PI (light)."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "top", axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+Using the rounded 3-significant-figure entries in Supplementary Table S1, the
+mature-vertebrate log-log regression gives an allometric exponent of
+`r sprintf("%.3f", stats::coef(fit_mature)[2])` (`r^2 =`
+`r sprintf("%.3f", summary(fit_mature)$r.squared)`; paper: `0.781`, `r^2 = 0.902`),
+and including immature humans gives an exponent of
+`r sprintf("%.3f", stats::coef(fit_all)[2])` (`r^2 =`
+`r sprintf("%.3f", summary(fit_all)$r.squared)`; paper: `0.838`, `r^2 = 0.835`).
+
+# PKNCA validation
+
+We run PKNCA on the deterministic typical-value trajectories for both
+experiments (`Cc ~ time | treatment + id`). Because Experiment 1 is a
+continuous 180-min incubation without a washout phase, we compute `Cmax`,
+`Tmax`, `AUClast`, and `Clast` over `[0, 180]` min for Experiment 1, and full
+single-exposure NCA (`Cmax`, `Tmax`, `AUClast`, `AUCinf`, `half.life`,
+`lambda.z`) over `[0, Inf]` for Experiment 2 (60-min uptake followed by
+240-min washout).
+
+```{r pknca}
+sim_nca <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment) so PKNCA never warns on AUC start
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events_typ |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "pmol/larva",
+  timeu = "min"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "pmol"
+)
+
+intervals <- tibble::tribble(
+  ~treatment,                              ~start, ~end, ~cmax, ~tmax, ~auclast, ~aucinf.obs, ~half.life, ~clast.obs,
+  "Experiment 1 (continuous 180 min)",     0,      180,  TRUE,  TRUE,  TRUE,     FALSE,       FALSE,      TRUE,
+  "Experiment 2 (60 min uptake + washout)", 0,     Inf,  TRUE,  TRUE,  TRUE,     TRUE,        TRUE,       TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against analytical expectations from Table 1
+
+Kantae et al. (2016) did not report a separate empirical NCA table. Instead,
+the Table 1 parameter estimates (`r_central = 0.289 pmol/min`, `CL = 0.017
+larva/min`, `V1 = 1 larva`) imply exact closed-form exposure metrics for both
+experiments:
+
+* **Experiment 1 (continuous 180-min bath):**
+  `C(180) = 17.0 * (1 - exp(-0.017 * 180)) = 16.20 pmol/larva` at `Tmax = 180 min`,
+  and `AUC0-180 = 17.0 * 180 - (17.0 / 0.017) * (1 - exp(-3.06)) = 2107.1 pmol*min/larva`.
+* **Experiment 2 (60-min uptake, total absorbed dose = 17.34 pmol, then washout):**
+  `Cmax = 17.0 * (1 - exp(-0.017 * 60)) = 10.87 pmol/larva` at `Tmax = 60 min`,
+  `AUC0-inf = Dose / CL = 17.34 / 0.017 = 1020.0 pmol*min/larva`, and
+  elimination half-life `t1/2 = ln(2) / 0.017 = 40.77 min`.
+
+```{r nca_compare}
+reference_nca <- tibble::tribble(
+  ~treatment,                               ~cmax, ~tmax, ~auclast, ~aucinf.obs, ~half.life,
+  "Experiment 1 (continuous 180 min)",      16.20, 180.0, 2107.1,   NA_real_,    NA_real_,
+  "Experiment 2 (60 min uptake + washout)", 10.87,  60.0, 1009.2,   1020.0,      40.77
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = reference_nca,
+  by            = "treatment",
+  units         = c(
+    cmax       = "pmol/larva",
+    tmax       = "min",
+    auclast    = "pmol*min/larva",
+    aucinf.obs = "pmol*min/larva",
+    half.life  = "min"
+  ),
+  tolerance_pct = 20
+)
+
+# Confirm all NCA checks match analytical expectations within 1%
+pct_vals <- as.numeric(gsub("[^0-9.-]", "", cmp[["% diff"]]))
+stopifnot(all(abs(pct_vals) < 1.0))
+
+knitr::kable(
+  cmp,
+  caption = "Simulated PKNCA vs. analytical expectations derived from Kantae 2016 Table 1. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+Every PKNCA metric matches the closed-form expectation from Table 1 within 1%
+(zero flagged rows).
+
+# Assumptions and deviations
+
+- **Preclinical zebrafish larvae species and per-larva units.** This model is
+  parameterized for whole 3 dpf zebrafish (*Danio rerio*) larvae, matching
+  Kantae et al. (2016) Table 1 (`V1 = 1 FIX` larva, `CL = 0.017` proportion of
+  larval volume/min, and `Cc` in `pmol/larva`). Because larval volume was
+  measured independently (`0.290 uL`) and not included inside the NONMEM fit,
+  absolute clearance (`2.96e-7 L/h`) is recovered post hoc as
+  `CL * 60 min/h * 0.290e-6 L`.
+- **Zero-order uptake parameterization (`rate(central) <- r_central`).** Table 1
+  prints the zero-order uptake rate under the row label "Absorption rate
+  constant (ka)" with units `pmole/min`. To faithfully represent the paper's
+  one-compartment zero-order absorption model for both continuous exposure
+  (Experiment 1) and finite-duration incubation followed by washout
+  (Experiment 2) using canonical `nlmixr2lib` naming, uptake is encoded as
+  `lr_central <- log(0.289)` feeding `rate(central) <- r_central`. Users
+  simulating an exposure of duration `T_exp` min pass `rate = -1` and
+  `amt = 0.289 * T_exp` pmol into `central`.
+- **Residual error structure and scaling verified from Supplementary Figure S1.**
+  Materials and Methods states that additive, proportional, and combined error
+  models were tested, while Table 1 prints `Residual error (variance) = 9.73`
+  (RSE 19%) with an empty unit cell and does not explicitly name the winning
+  error form in the table row. Comparing the conditional weighted residuals
+  (CWRES) in Supplementary Figure S1 against the observed and predicted amounts
+  in Figure 2 uniquely identifies a proportional residual error with variance
+  `0.0973` (`9.73%`; `propSd = sqrt(0.0973) = 0.3119`, CV = 31.2%). For example,
+  at `t = 300 min` (`IPRED = 0.184 pmol/larva`, observed `~0.08, 0.13, 0.20`),
+  proportional error with `SD = 0.3119 * 0.184 = 0.0574` yields CWRES of
+  `-1.81, -0.94, +0.28`, matching Supplementary Figure S1 directly, whereas an
+  additive variance of `9.73 (pmol/larva)^2` (`SD = 3.12`) would compress all
+  three CWRES values to `[-0.03, +0.01]`. This 31.2% proportional CV is also
+  consistent with the same group's follow-up 3-5 dpf zebrafish paracetamol model
+  (`vanWijk_2019_paracetamol`, `propSd = 0.330`).
+- **No inter-individual variability.** Because each assay pooled 5 lysed larvae
+  at a single destructive time point, IIV was not estimable in Kantae et al.
+  (2016) and no `eta` terms are included.
+- **Parent drug only.** Paracetamol-sulfate and paracetamol-glucuronide were
+  quantified descriptively (Figure 1) to characterize phase II metabolism in
+  3 dpf larvae, but only parent paracetamol was modeled in NONMEM.
+- **Cross-species regression rounding.** Re-fitting the allometric regressions
+  in Figure 3 directly from the 3-significant-figure rounded clearance entries
+  in Supplementary Table S1 yields exponents of `0.788` (`r^2 = 0.899`, mature)
+  and `0.861` (`r^2 = 0.827`, all higher vertebrates) versus the paper's
+  unrounded values `0.781` (`r^2 = 0.902`) and `0.838` (`r^2 = 0.835`); both
+  qualitative conclusions (zebrafish below the mature 95% PI and inside the
+  all-vertebrate 95% PI) are reproduced exactly.
+- **Literature erratum check.** No correction notice or erratum was present in
+  the PMC full-text record (`PMC5124745.1`, retrieved 2026-12-08).
