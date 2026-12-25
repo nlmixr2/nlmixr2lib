@@ -140,6 +140,8 @@ navbar:
         href: articles/vanRongen_2016_acetaminophen.html
       - text: "Acetaminophen brain pbpk (Mehta 2024)"
         href: articles/Mehta_2024_brain_pbpk.html
+      - text: "Acetaminophen cattle (Sawaguchi 2016)"
+        href: articles/Sawaguchi_2016_diclofenac_acetaminophen_cattle.html
       - text: "Acetaminophen diclofenac mbma (Sethi 2024)"
         href: articles/Sethi_2024_acetaminophen_diclofenac_mbma.html
       - text: "Acetaminophen food (Franke 2015)"
@@ -2852,6 +2854,8 @@ navbar:
         href: articles/Standing_2008_diclofenac.html
       - text: "Diclofenac (Szederkenyi 2024)"
         href: articles/Szederkenyi_2024_transdermal_skinonachip.html
+      - text: "Diclofenac cattle (Sawaguchi 2016)"
+        href: articles/Sawaguchi_2016_diclofenac_acetaminophen_cattle.html
       - text: "Diclofenac painrelief (Thiel 2018)"
         href: articles/Thiel_2018_cox2_pge2_painrelief.html
       - text: "Didanosine (Hirt 2009)"
@@ -14166,6 +14170,7 @@ articles:
   - articles/Savic_2017_cladribine
   - articles/Savic_2017_rifapentine
   - articles/Savic_2022_voxelotor
+  - articles/Sawaguchi_2016_diclofenac_acetaminophen_cattle
   - articles/Sawe_2025_levofloxacin
   - articles/Sayadi_2026_dalbavancin
   - articles/Scarpignato_2022_vonoprazan

@@ -1,0 +1,508 @@
+---
+title: "Diclofenac and acetaminophen in cattle (Sawaguchi 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Diclofenac and acetaminophen in cattle (Sawaguchi 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sawaguchi_2016_diclofenac_cattle"))$reference`
+* Article: <https://doi.org/10.1292/jvms.16-0202>
+* Diclofenac model: `Sawaguchi_2016_diclofenac_cattle`
+* Acetaminophen model: `Sawaguchi_2016_acetaminophen_cattle`
+
+Sawaguchi 2016 asked whether diclofenac (DF) is absorbed quickly enough
+after oral dosing to cattle, whose large forestomach could slow oral
+absorption, to be a practical alternative to intramuscular injection.
+Acetaminophen (AAP) was studied the same way as a comparator. For each
+drug, five castrated male Holsteins received an intravenous bolus and an
+oral (nasogastric) dose in a crossover design. Each animal's intravenous
+and oral profiles were fitted together with a two-compartment model with
+first-order absorption (Eqs. 1 and 2). Table 1 reports the mean and SD of
+the five individual estimates. The two drugs were fitted separately, so
+they are packaged as two model files that share this article.
+
+# Population
+
+Ten castrated male Holstein cattle (1.5-2 years old, 600-810 kg) from a
+fattening farm in Ibaraki, Japan, were studied. Five received diclofenac
+1 mg/kg and the other five acetaminophen 10 mg/kg, each intravenously into
+the jugular vein and orally by nasogastric catheter, 4 weeks apart.
+Plasma was assayed by HPLC-UV (Methods 'Animals', 'Pharmacokinetic study').
+
+```{r population}
+str(readModelDb("Sawaguchi_2016_diclofenac_cattle")()$population)
+str(readModelDb("Sawaguchi_2016_acetaminophen_cattle")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | DF value | AAP value | Source location |
+|----------------------|----------|-----------|-----------------|
+| `lka` (ka) | log(0.481) 1/h | log(0.472) 1/h | Table 1, row 'ka' |
+| `lcl` (CL) | log(0.0121) L/h/kg | log(0.310) L/h/kg | Table 1, row 'CL' |
+| `lfdepot` (F) | log(0.954) | log(0.701) | Table 1, row 'F (%)' (compartmental) |
+| `lvc` (V1) | log(0.044383) L/kg | log(0.35540) L/kg | Derived from Table 1 alpha, beta, CL, Vdss (below) |
+| `lvp` | log(0.041517) L/kg | log(0.33060) L/kg | Derived: Vdss - V1 |
+| `lq` | log(0.022103) L/h/kg | log(0.16781) L/h/kg | Derived: V1 x k12 |
+| `propSd`, `addSd` | fixed(0) | fixed(0) | Methods 'Pharmacokinetic analysis': least squares (MULTI), weighting and residual variance not reported |
+| IV bolus: biexponential | n/a | n/a | Eq. 1 |
+| Oral: first-order absorption, no lag | n/a | n/a | Eq. 2 |
+| Doses 1 mg/kg (DF), 10 mg/kg (AAP) | n/a | n/a | Methods 'Pharmacokinetic study' |
+| Mean observed profiles (validation target) | n/a | n/a | Figures 1 and 2 (digitised) |
+
+# Recovering V1, peripheral volume and Q
+
+Eqs. 1 and 2 are written in terms of V (the central volume), k21, alpha,
+beta, ka and F, and those were the fitted parameters. Table 1 prints
+alpha, beta, ka and F but not V or k21; it does print the total clearance
+CL and the steady-state volume Vdss. For a two-compartment model with
+elimination from the central compartment,
+
+* alpha + beta = k10 + k12 + k21,
+* alpha x beta = k10 x k21,
+* CL = V1 x k10,
+* Vdss = V1 x (1 + k12 / k21),
+
+four relations in four unknowns. Given V1, the first three fix k10, k21 and
+k12, so a one-dimensional root search in V1 against Vdss solves the system.
+It has a single root with positive rate constants for each drug.
+
+```{r backsolve}
+backsolve_2cmt <- function(cl, alpha, beta, vss) {
+  resid <- function(v1) {
+    k10 <- cl / v1
+    k21 <- alpha * beta / k10
+    k12 <- alpha + beta - k10 - k21
+    v1 * (1 + k12 / k21) - vss
+  }
+  grid <- seq(1e-4, vss, length.out = 5000)
+  s <- vapply(grid, resid, numeric(1))
+  i <- which(diff(sign(s)) != 0)
+  stopifnot(length(i) == 1L)
+  v1 <- uniroot(resid, grid[c(i, i + 1)], tol = 1e-14)$root
+  k10 <- cl / v1
+  k21 <- alpha * beta / k10
+  k12 <- alpha + beta - k10 - k21
+  stopifnot(k12 > 0, k21 > 0)
+  c(vc = v1, vp = v1 * k12 / k21, q = v1 * k12)
+}
+
+table1 <- tibble::tribble(
+  ~drug, ~ka, ~alpha, ~beta, ~cl, ~vss, ~f, ~t_half_beta, ~auc_iv, ~auc_po,
+  ~mrt_iv, ~mrt_po, ~cmax, ~tmax,
+  "DF", 0.481, 1.18, 0.123, 0.0121, 0.0859, 0.954, 5.69, 83.4, 90.1,
+  7.09, 8.70, 6.93, 2.00,
+  "AAP", 0.472, 1.57, 0.282, 0.310, 0.686, 0.701, 2.41, 31.7, 21.5,
+  2.22, 4.70, 3.45, 1.40
+)
+
+models <- c(
+  DF = "Sawaguchi_2016_diclofenac_cattle",
+  AAP = "Sawaguchi_2016_acetaminophen_cattle"
+)
+theta <- lapply(models, function(m) {
+  ui <- rxode2::rxode(readModelDb(m))
+  setNames(exp(ui$iniDf$est), sub("^l", "", ui$iniDf$name))
+})
+
+backsolved <- lapply(split(table1, table1$drug), function(d) {
+  backsolve_2cmt(d$cl, d$alpha, d$beta, d$vss)
+})
+
+bs_tbl <- dplyr::bind_rows(lapply(names(models), function(dr) {
+  tibble::tibble(
+    drug = dr,
+    parameter = c("V1 (L/kg)", "Peripheral volume (L/kg)", "Q (L/h/kg)"),
+    root = signif(backsolved[[dr]][c("vc", "vp", "q")], 6),
+    packaged = signif(theta[[dr]][c("vc", "vp", "q")], 6)
+  )
+}))
+bs_tbl |>
+  dplyr::rename(
+    "Drug" = drug,
+    "Parameter" = parameter,
+    "Root of the four relations" = root,
+    "Packaged value" = packaged
+  ) |>
+  knitr::kable(caption = "Back-solved disposition parameters and the values stored in the model files (5 significant figures).")
+
+# The packaged values are the roots rounded to 5 significant figures.
+for (dr in names(models)) {
+  stopifnot(
+    max(abs(theta[[dr]][c("vc", "vp", "q")] /
+      backsolved[[dr]][c("vc", "vp", "q")] - 1)) < 1e-4
+  )
+}
+```
+
+# Secondary parameters against Table 1
+
+The packaged models are deterministic, so their secondary parameters follow
+in closed form. Alpha, beta, CL and Vdss are reproduced by construction;
+the independent checks are the intravenous AUC (dose / CL), the
+intravenous MRT (Vdss / CL), the terminal half-life, and the oral Cmax,
+Tmax and AUC.
+
+```{r secondary}
+two_cmt <- function(p) {
+  k10 <- p[["cl"]] / p[["vc"]]
+  k12 <- p[["q"]] / p[["vc"]]
+  k21 <- p[["q"]] / p[["vp"]]
+  s <- k10 + k12 + k21
+  disc <- sqrt(s^2 - 4 * k10 * k21)
+  c(
+    alpha = (s + disc) / 2, beta = (s - disc) / 2,
+    vss = p[["vc"]] + p[["vp"]], k21 = k21
+  )
+}
+
+sec <- dplyr::bind_rows(lapply(names(models), function(dr) {
+  p <- theta[[dr]]
+  d <- table1[table1$drug == dr, ]
+  dose <- if (dr == "DF") 1 else 10
+  m <- two_cmt(p)
+  tibble::tibble(
+    drug = dr,
+    parameter = c(
+      "alpha (1/h)", "beta (1/h)", "Vdss (L/kg)", "t1/2 beta (h)",
+      "AUC i.v. (ug*h/mL)", "AUC p.o. (ug*h/mL)", "MRT i.v. (h)"
+    ),
+    model = c(
+      m[["alpha"]], m[["beta"]], m[["vss"]], log(2) / m[["beta"]],
+      dose / p[["cl"]], dose * p[["fdepot"]] / p[["cl"]],
+      m[["vss"]] / p[["cl"]]
+    ),
+    table1 = c(
+      d$alpha, d$beta, d$vss, d$t_half_beta, d$auc_iv, d$auc_po, d$mrt_iv
+    )
+  )
+})) |>
+  dplyr::mutate(pct_diff = 100 * (model / table1 - 1))
+
+sec |>
+  dplyr::mutate(model = signif(model, 4), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    "Drug" = drug,
+    "Parameter" = parameter,
+    "Packaged model" = model,
+    "Table 1 mean" = table1,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Secondary parameters implied by the packaged models vs. the Table 1 means of five individual fits per drug.")
+
+pct <- function(dr, par) sec$pct_diff[sec$drug == dr & sec$parameter == par]
+stopifnot(
+  # Reproduced by construction (rounding of the stored values only).
+  abs(pct("DF", "alpha (1/h)")) < 0.01, abs(pct("AAP", "alpha (1/h)")) < 0.01,
+  abs(pct("DF", "beta (1/h)")) < 0.01, abs(pct("AAP", "beta (1/h)")) < 0.01,
+  abs(pct("DF", "Vdss (L/kg)")) < 0.01, abs(pct("AAP", "Vdss (L/kg)")) < 0.01,
+  # Independent: MRT i.v., AUC i.v. and the terminal half-life.
+  abs(pct("DF", "MRT i.v. (h)")) < 1, abs(pct("AAP", "MRT i.v. (h)")) < 1,
+  abs(pct("DF", "AUC i.v. (ug*h/mL)")) < 3,
+  abs(pct("AAP", "AUC i.v. (ug*h/mL)")) < 3,
+  abs(pct("DF", "t1/2 beta (h)")) < 3, abs(pct("AAP", "t1/2 beta (h)")) < 3
+)
+```
+
+The intravenous MRT (Vdss / CL) and AUC (dose / CL) agree with Table 1 to
+within 1% and 3%, which confirms that the Table 1 CL and Vdss belong to the
+same individual fits as alpha and beta. The oral AUC of diclofenac is 12%
+below the Table 1 mean because the packaged F is the compartmental mean
+(95.4%) while the mean oral AUC corresponds to the non-compartmental
+F* = 102%.
+
+# Replicate Figures 1 and 2
+
+Figures 1 and 2 show the mean (SD) of five animals at each sampling time
+with the authors' theoretical curves. The means were digitised by the
+maintainers from the published figures (marker centres; at 4 h in
+Figure 1 the intravenous and oral markers overlap and both read about
+6.3 ug/mL). The packaged typical-value profiles are overlaid.
+
+```{r figures}
+obs <- tibble::tribble(
+  ~drug, ~route, ~time, ~conc,
+  "DF", "IV", 0.5, 14.9, "DF", "IV", 1, 12.4, "DF", "IV", 2, 9.08,
+  "DF", "IV", 3, 6.45, "DF", "IV", 4, 6.29, "DF", "IV", 6, 4.28,
+  "DF", "IV", 8, 3.28, "DF", "IV", 10, 2.64,
+  "DF", "PO", 1, 6.23, "DF", "PO", 2, 6.84, "DF", "PO", 4, 6.29,
+  "DF", "PO", 7, 5.02, "DF", "PO", 10, 3.72, "DF", "PO", 24, 0.738,
+  "DF", "PO", 32, 0.264,
+  "AAP", "IV", 1, 7.88, "AAP", "IV", 2, 4.37, "AAP", "IV", 3, 2.74,
+  "AAP", "IV", 4, 1.80, "AAP", "IV", 6, 0.916, "AAP", "IV", 8, 0.524,
+  "AAP", "PO", 1, 3.31, "AAP", "PO", 2, 3.39, "AAP", "PO", 4, 2.42,
+  "AAP", "PO", 7, 1.19, "AAP", "PO", 10, 0.591
+)
+
+sim_profile <- function(drug, route, t_end, extra_times) {
+  dose <- if (drug == "DF") 1 else 10
+  cmt <- if (route == "IV") "central" else "depot"
+  t_grid <- sort(unique(c(seq(0.05, t_end, by = 0.05), extra_times)))
+  ev <- rxode2::et(amt = dose, cmt = cmt) |>
+    rxode2::et(t_grid, cmt = "central")
+  as.data.frame(rxode2::rxSolve(readModelDb(models[[drug]]), events = ev)) |>
+    dplyr::select(time, Cc) |>
+    dplyr::mutate(drug = drug, route = route)
+}
+
+sims <- dplyr::bind_rows(
+  sim_profile("DF", "IV", 33, obs$time),
+  sim_profile("DF", "PO", 33, obs$time),
+  sim_profile("AAP", "IV", 12, obs$time),
+  sim_profile("AAP", "PO", 12, obs$time)
+)
+
+for (dr in c("DF", "AAP")) {
+  print(
+    ggplot() +
+      geom_line(
+        data = dplyr::filter(sims, drug == dr),
+        aes(time, Cc, linetype = route)
+      ) +
+      geom_point(
+        data = dplyr::filter(obs, drug == dr),
+        aes(time, conc, shape = route), size = 2.5
+      ) +
+      scale_shape_manual(values = c(IV = 16, PO = 1)) +
+      scale_y_log10() +
+      labs(
+        x = "Time (h)", y = "Plasma concentration (ug/mL)",
+        title = paste0(
+          if (dr == "DF") "Diclofenac 1 mg/kg" else "Acetaminophen 10 mg/kg",
+          ": digitised mean profile and typical-value prediction"
+        ),
+        caption = paste(
+          "Replicates Figure", if (dr == "DF") "1" else "2",
+          "of Sawaguchi 2016 (points: digitised means; lines: packaged model)."
+        )
+      )
+  )
+}
+
+fig_cmp <- obs |>
+  dplyr::inner_join(sims, by = c("drug", "route", "time")) |>
+  dplyr::mutate(pct_diff = 100 * (Cc / conc - 1))
+stopifnot(nrow(fig_cmp) == nrow(obs))
+
+fig_cmp |>
+  dplyr::mutate(Cc = signif(Cc, 3), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    "Drug" = drug, "Route" = route, "Time (h)" = time,
+    "Digitised mean (ug/mL)" = conc, "Typical prediction (ug/mL)" = Cc,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Typical-value prediction vs. the digitised mean concentrations.")
+
+# The typical-value curves follow from the means of the individual
+# parameters, not from a fit to the mean profile. Assert on the centre and a
+# robust envelope per drug and route (the acetaminophen oral arm, with
+# five points, has the widest spread: about 16% median absolute difference).
+fig_summary <- fig_cmp |>
+  dplyr::group_by(drug, route) |>
+  dplyr::summarise(
+    median_pct = median(pct_diff),
+    median_abs_pct = median(abs(pct_diff)),
+    .groups = "drop"
+  )
+knitr::kable(fig_summary, digits = 1)
+stopifnot(
+  all(abs(fig_summary$median_pct) < 10),
+  all(fig_summary$median_abs_pct < 20)
+)
+```
+
+# PKNCA validation
+
+NCA of the typical-value profiles sampled at the study's own sampling
+times (Methods 'Pharmacokinetic study'), as Table 1 was computed from those
+samples (AUC by the trapezoidal rule to the last sample plus extrapolation).
+The intravenous treatments are analysed as intravascular doses, the oral
+treatments as extravascular.
+
+```{r pknca}
+design <- tibble::tribble(
+  ~treatment, ~drug, ~route, ~dose, ~times,
+  "DF 1 mg/kg IV", "DF", "IV", 1, list(c(0, 0.5, 1, 2, 3, 4, 6, 8, 10)),
+  "DF 1 mg/kg PO", "DF", "PO", 1, list(c(0, 1, 2, 4, 7, 10, 24, 32)),
+  "AAP 10 mg/kg IV", "AAP", "IV", 10, list(c(0, 1, 2, 3, 4, 6, 8)),
+  "AAP 10 mg/kg PO", "AAP", "PO", 10, list(c(0, 1, 2, 4, 7, 10))
+)
+
+sim_nca <- dplyr::bind_rows(lapply(seq_len(nrow(design)), function(i) {
+  d <- design[i, ]
+  ev <- rxode2::et(
+    amt = d$dose, cmt = if (d$route == "IV") "central" else "depot"
+  ) |>
+    rxode2::et(unlist(d$times), cmt = "central")
+  as.data.frame(rxode2::rxSolve(readModelDb(models[[d$drug]]), events = ev)) |>
+    dplyr::select(time, Cc) |>
+    dplyr::mutate(id = i, treatment = d$treatment)
+})) |>
+  dplyr::filter(!is.na(Cc))
+
+# Time-zero rows are present for every treatment (Cc = 0 after an oral dose,
+# C0 after an IV bolus).
+stopifnot(all(tapply(sim_nca$time == 0, sim_nca$treatment, any)))
+
+dose_df <- data.frame(
+  id = seq_len(nrow(design)), treatment = design$treatment, time = 0,
+  amt = design$dose,
+  route = ifelse(design$route == "IV", "intravascular", "extravascular")
+)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id, route = "route"
+)
+intervals <- dplyr::bind_rows(
+  data.frame(
+    treatment = c("DF 1 mg/kg IV", "AAP 10 mg/kg IV"), start = 0, end = Inf,
+    aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE, mrt.obs = TRUE,
+    vss.obs = TRUE
+  ),
+  data.frame(
+    treatment = c("DF 1 mg/kg PO", "AAP 10 mg/kg PO"), start = 0, end = Inf,
+    cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE,
+    mrt.obs = TRUE
+  )
+) |>
+  # Parameters requested for only one route are not computed for the other.
+  dplyr::mutate(dplyr::across(
+    -c(treatment, start, end), ~ dplyr::coalesce(.x, FALSE)
+  ))
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+)
+
+published <- tibble::tribble(
+  ~treatment, ~PPTESTCD, ~PPORRES,
+  "DF 1 mg/kg IV", "aucinf.obs", 83.4,
+  "DF 1 mg/kg IV", "half.life", 5.69,
+  "DF 1 mg/kg IV", "cl.obs", 0.0121,
+  "DF 1 mg/kg IV", "mrt.obs", 7.09,
+  "DF 1 mg/kg IV", "vss.obs", 0.0859,
+  "DF 1 mg/kg PO", "cmax", 6.93,
+  "DF 1 mg/kg PO", "tmax", 2.00,
+  "DF 1 mg/kg PO", "aucinf.obs", 90.1,
+  "DF 1 mg/kg PO", "half.life", 5.69,
+  "DF 1 mg/kg PO", "mrt.obs", 8.70,
+  "AAP 10 mg/kg IV", "aucinf.obs", 31.7,
+  "AAP 10 mg/kg IV", "half.life", 2.41,
+  "AAP 10 mg/kg IV", "cl.obs", 0.310,
+  "AAP 10 mg/kg IV", "mrt.obs", 2.22,
+  "AAP 10 mg/kg IV", "vss.obs", 0.686,
+  "AAP 10 mg/kg PO", "cmax", 3.45,
+  "AAP 10 mg/kg PO", "tmax", 1.40,
+  "AAP 10 mg/kg PO", "aucinf.obs", 21.5,
+  "AAP 10 mg/kg PO", "half.life", 2.41,
+  "AAP 10 mg/kg PO", "mrt.obs", 4.70
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ug/mL", tmax = "h", aucinf.obs = "h*ug/mL", half.life = "h",
+    cl.obs = "L/h/kg", mrt.obs = "h", vss.obs = "L/kg"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "NCA of the typical-value profiles at the study sampling times vs. Table 1 (means of five animals per drug). * differs from reference by >20%."
+)
+
+nca_long <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  dplyr::inner_join(
+    dplyr::rename(published, ref = PPORRES),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES / ref - 1))
+stopifnot(nrow(nca_long) == nrow(published))
+
+# Structural: exposure and clearance on the intravenous arms, which depend on
+# the Table 1 CL directly.
+iv_rows <- dplyr::filter(
+  nca_long, grepl("IV", treatment), PPTESTCD %in% c("aucinf.obs", "cl.obs")
+)
+stopifnot(all(abs(iv_rows$pct_diff) < 10))
+# Envelope over every compared NCA parameter.
+stopifnot(
+  abs(median(nca_long$pct_diff)) < 5,
+  quantile(abs(nca_long$pct_diff), 0.9) < 25
+)
+```
+
+The one starred row is the acetaminophen oral Tmax. With samples only at
+1, 2 and 4 h an observed Tmax can only be one of those times; the Table 1
+mean of 1.40 h (SD 0.55) corresponds to three animals peaking at 1 h and
+two at 2 h. The typical profile is almost flat between the two samples
+(4.03 ug/mL at 1 h, 3.96 ug/mL at 2 h) and lands on 1 h. The acetaminophen
+oral Cmax is the largest exposure difference (+17%): a deterministic
+profile of the mean parameters peaks higher than the mean of five
+individually observed peaks (Table 1 Cmax 3.45 ug/mL, SD 0.38), and the
+means of individual parameters are not the parameters of the mean profile.
+The diclofenac oral AUC is 14% low for the reason given under the
+secondary parameters (compartmental F of 95.4% against a non-compartmental
+102%).
+
+# Assumptions and deviations
+
+- **Two-stage source, not a population fit.** Table 1 reports the mean and
+  SD of five individual fits per drug. No population typical values,
+  between-animal variances or residual-error magnitudes exist, so each
+  model is a fixed-parameter typical animal with no random effects. The
+  Table 1 SDs (for example CV 23% for diclofenac ka, 26% for its CL, 26% for
+  its F) describe the spread of five individual estimates and are not
+  encoded as between-animal variances.
+- **Residual error.** The fits used nonlinear least squares in MULTI with
+  no stated weighting. Both a proportional and an additive residual SD are
+  carried, fixed at zero.
+- **V1, peripheral volume and Q are derived.** Table 1 does not print V
+  or k21. They were back-solved so that the model reproduces the Table 1
+  means of alpha, beta, CL and Vdss exactly (section above). CL and Vdss
+  come from the non-compartmental analysis and alpha and beta from the
+  compartmental fits, and means of individual estimates need not be
+  mutually consistent; the intravenous MRT (Vdss / CL) matching Table 1 to
+  within 1% for both drugs shows that they are here.
+- **Which F.** Table 1 gives a compartmental F (95.4% DF, 70.1% AAP) and a
+  non-compartmental F* (102% DF, 64.1% AAP). The compartmental F is the
+  parameter of Eq. 2 and is packaged.
+- **Acetaminophen CL SD.** Table 1 prints the acetaminophen CL as
+  0.310 +/- 0.460 L/h/kg, an SD larger than the mean. The intravenous AUC
+  (31.7 +/- 4.7 ug*h/mL, CV 15%) implies an SD of about 0.046 L/h/kg, so
+  0.460 is most likely a misplaced decimal. Only the mean is used, and it
+  is consistent with the AUC (dose / CL = 32.3 ug*h/mL).
+- **Diclofenac dose basis.** The sodium salt of diclofenac was used and the
+  dose is given as 1 mg/kg without saying whether it refers to the salt or
+  the free acid. The same basis applies to both routes, so F is
+  unaffected; the packaged dose is in the units of Table 1 as printed.
+- **Per-kg parameterisation.** Volumes and clearances are per kg body
+  weight as published, so doses are entered in mg/kg and `Cc` is mg/L
+  (numerically ug/mL). There is no body-weight covariate; the animals
+  weighed 600-810 kg.
+- **No absorption lag.** Eq. 2 has no lag time and none is packaged. The
+  oral dose was given as a solution through a nasogastric catheter; the
+  paper attributes the fast absorption to uptake from the forestomach.
+- **Digitised figures.** Figures 1 and 2 were digitised by the maintainers
+  from the published images for the overlay above; the digitised values
+  are approximate (marker centres on a log axis) and serve only as a visual
+  and coarse numerical check.
+- **Errata.** No correction notice for this article was found in Europe PMC
+  (checked 2026-12-25).
