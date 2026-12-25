@@ -14200,14 +14200,16 @@ navbar:
         href: articles/Chen_2015_zincOxideNanoparticles.html
       - text: "Ziprasidone (Izat 2025)"
         href: articles/Izat_2025_aldehyde_oxidase_substrates.html
+      - text: "Ziprasidone a1281132 (FDA 2009)"
+        href: articles/FDA_2009_ziprasidone.html
       - text: "Ziprasidone panss subscales (PillaReddy 2013)"
         href: articles/PillaReddy_2013_panss_subscales.html
-      - text: "Zodasiran human (Wu 2026)"
-        href: articles/Wu_2026_galnac_sirna_kpd.html
-      - text: "Zodasiran monkey (Wu 2026)"
-        href: articles/Wu_2026_galnac_sirna_kpd.html
-      - text: "Zodasiran mouse (Wu 2026)"
-        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Ziprasidone pooled (FDA 2009)"
+        href: articles/FDA_2009_ziprasidone.html
+      - text: "Ziprasidone pooled susp (FDA 2009)"
+        href: articles/FDA_2009_ziprasidone.html
+      - text: "Ziprasidone qtcf (FDA 2009)"
+        href: articles/FDA_2009_ziprasidone.html
       - text: "Zolbetuximab (Yamada 2025)"
         href: articles/Yamada_2025_zolbetuximab.html
       - text: "ZoledronicAcid (Mori 2018)"
@@ -15391,7 +15393,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
-  - articles/FDA_2016_paricalcitol
+  - articles/FDA_2009_ziprasidone
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faelens_2022_tacrolimus

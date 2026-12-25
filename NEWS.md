@@ -6,7 +6,7 @@
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
-- Add FDA 2012 saquinavir sponsor and FDA-reviewer population PK models ([NDA 20-628 pediatric clinical pharmacology review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020628%20saquinavir%20clinpharm%20prea.pdf)) -- HIV-1-infected children 2 to 5 years and adults on ritonavir-boosted saquinavir.
+- Add FDA 2009 ziprasidone population PK (sponsor) and concentration-QTcF (FDA reviewer) models from the NDA 20-825 pediatric supplement review ([FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020825_Ziprasidone_Clinpharm_PREA.pdf)) -- children and adolescents with bipolar I disorder, and pooled pediatric and adult patients.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
