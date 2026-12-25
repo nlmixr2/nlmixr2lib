@@ -3700,6 +3700,8 @@ navbar:
         href: articles/Liu_2022_escitalopram.html
       - text: "Esketamine (PerezRuixo 2020)"
         href: articles/PerezRuixo_2020_esketamine.html
+      - text: "Eslicarbazepine (FDA 2017)"
+        href: articles/FDA_2017_eslicarbazepine.html
       - text: "Eslicarbazepine (Gidal 2018)"
         href: articles/Gidal_2018_eslicarbazepine_exposure_response.html
       - text: "Eslicarbazepine (Sunkaraneni 2018)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2017_eslicarbazepine
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat

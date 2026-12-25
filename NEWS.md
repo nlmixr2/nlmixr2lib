@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2017 eslicarbazepine adult monotherapy population PK model (NDA 022416 SUPPL-9, [Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/200_22416S009%20eslicarbazepine%20clinpharm%20prea.pdf)) -- healthy adult volunteers and adults with partial-onset seizures receiving eslicarbazepine acetate monotherapy (sponsor model fitted by Sunovion Pharmaceuticals Inc., n = 876).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
