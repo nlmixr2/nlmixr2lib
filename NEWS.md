@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 1996 olanzapine population PK model (`FDA_1996_olanzapine`, [NDA 020592 ORIG-1](https://www.accessdata.fda.gov/drugsatfda_docs/nda/96/020592_Original_Approval_Pkg%20.pdf)) -- sponsor-fitted one-compartment clearance mixture model with smoking and sex effects in adults with schizophrenia, schizophreniform disorder, or schizoaffective disorder (Study F1D-MC-HGAJ).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
