@@ -6,7 +6,7 @@
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
-- Add FDA 2008 eplerenone ([NDA 021437 SUPPL-5 Clinical Pharmacology BPCA review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021437S005_Eplerenone_Clinpharm_BPCA.pdf)) -- children aged 4-16 years with hypertension (registers `STUDY_A6141077`).
+- Add FDA 2008 pemetrexed and total platinum (cisplatin) population PK ([NDA 21-462/SE1-015 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2008/021462s015.pdf)) -- Japanese and Western adults with malignant pleural mesothelioma.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
