@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Katip 2016 vancomycin loading-dose two-compartment PK ([doi:10.2147/IDR.S121513](https://doi.org/10.2147/IDR.S121513)) -- critically ill Thai adults in the initial phase of septic shock.
+- Add Padari 2016 vancomycin ([doi:10.1186/s12887-016-0753-0](https://doi.org/10.1186/s12887-016-0753-0)) -- neonates and infants (<90 days postnatal age) with routine TDM for suspected or culture-proven Gram-positive sepsis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
