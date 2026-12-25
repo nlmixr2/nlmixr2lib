@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Boianelli 2016 oseltamivir influenza-pneumococcus coinfection QSP model ([doi:10.3389/fcimb.2016.00060](https://doi.org/10.3389/fcimb.2016.00060)) -- human oseltamivir PK/PD coupled to a murine-parameterised IAV-Streptococcus pneumoniae coinfection model with an emerging resistant strain.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
