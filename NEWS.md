@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Shenje 2019 prednisolone plasma and pericardial fluid ([doi:10.1016/j.ijcha.2018.12.008](https://doi.org/10.1016/j.ijcha.2018.12.008)) -- South African adults with tuberculous pericarditis requiring pericardiocentesis (adds `pericardial fluid` to the specimen vocabulary).
+- Add Uno 2018 talaporfin ([doi:10.3390/bioengineering6010001](https://doi.org/10.3390/bioengineering6010001)) -- beagle dog.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
