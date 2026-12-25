@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Garcia-Prats 2019 linezolid population PK ([doi:10.1371/journal.pmed.1002789](https://doi.org/10.1371/journal.pmed.1002789)) -- children (0.6-15.3 years) with multidrug-resistant tuberculosis.
+- Add Held 2019 test-compound A (PDE4 inhibitor) LPS-induced TNF-alpha challenge PK/PD model ([doi:10.1007/s10928-019-09622-x](https://doi.org/10.1007/s10928-019-09622-x)) -- male Sprague-Dawley rats.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
