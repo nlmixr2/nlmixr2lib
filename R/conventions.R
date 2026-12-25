@@ -843,6 +843,10 @@
     # LOQ and its own residual-error term).
     "dialysate",
     "synovial fluid",
+    # Pericardial effusion fluid aspirated via pericardiocentesis; a genuinely
+    # assayed matrix with its own cross-validated assay. Founding example:
+    # Shenje_2019_prednisolone_pericardial.R.
+    "pericardial fluid",
     "epithelial lining fluid",
     "bronchoalveolar lavage",
     "dialysate",
