@@ -2,11 +2,7 @@
 
 # development version
 
-- Add Li 2026 oseltamivir whole-body CES1 prodrug-metabolite PBPK ([doi:10.3390/pharmaceutics18101211](https://doi.org/10.3390/pharmaceutics18101211)) -- humans across neonatal, pediatric, adult and geriatric age groups.
-
-- Add Li 2026 enalapril whole-body CES1 prodrug-metabolite PBPK ([doi:10.3390/pharmaceutics18101211](https://doi.org/10.3390/pharmaceutics18101211)) -- humans across pediatric, adult and geriatric age groups.
-
-- Add Li 2026 cilazapril whole-body CES1 prodrug-metabolite PBPK ([doi:10.3390/pharmaceutics18101211](https://doi.org/10.3390/pharmaceutics18101211)) -- adult and geriatric humans.
+- Add Spiric 2026 amikacin ([doi:10.3390/pharmaceutics18101304](https://doi.org/10.3390/pharmaceutics18101304)) -- critically ill septic adults on CVVHDF with a CytoSorb cartridge or an oXiris membrane (new device-configuration stratum levels `cytosorb` / `oxiris`; `FILT_ADSORPTIVE` promoted to general scope).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

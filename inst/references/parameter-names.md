@@ -203,7 +203,7 @@ Level vocabulary per stratifier:
 | assay quantification-limit era | `loq05`, `loq5` | entry below (`ASSAY_LOQ5` = 0 / 1) |
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
 | time window after dose | `early`, `late` | entry below |
-| HIV x pregnancy status | `hiv_neg_antepartum`, `hiv_neg_postpartum`, `hiv_pos_antepartum`, `hiv_pos_postpartum` | entry below (`HIV_POS` and `PREG`) |
+| device configuration | `cytosorb`, `oxiris` | entry below (`HEMOADSORB_ACTIVE` / `FILT_ADSORPTIVE` select the configuration) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
 | treatment cycle | `cycle<n>`, the n-th treatment cycle of a multi-cycle regimen, selected by the `OCC` occasion column (`propSd_kidney_cycle1` / `propSd_kidney_cycle2` in `Budiansah_2026_lu177psma617.R`) | `R/conventions.R::stratumLevelPatterns` |
 
@@ -216,10 +216,7 @@ level for the complement of an indicator (`male`, `ada_neg`,
 `nsclc_nonsquam`, `im`, `adult`, `nopmea`) or for a stratifier with no
 covariate family takes a `stratum-level` entry here. The population, assay,
 sampling-design, time-window and mixture-class stratifiers were ratified
-2026-12-02; the treatment-cycle stratifier on 2026-12-24. A `cycle<n>` level
-is a parameter estimated once per cycle, a fixed effect of the cycle; the
-random variability between cycles is IOV (`etaiov_<param>_<occ>`), not a
-level. A level that names a further assay of the same kind (another
+2026-12-02. The device-configuration stratifier was ratified 2026-12-24. A level that names a further assay of the same kind (another
 immunoassay or chromatographic method) joins the assay entry. A new
 **stratifier** -- age band, centre, formulation, sampling site (venous vs
 capillary), feeding state -- is a new family and needs a maintainers' ruling
@@ -420,12 +417,12 @@ rather than names awaiting a ruling.
 - **Time after infection.** The same levels also name the two windows of a rate that a bacterial-infection model switches at a stated day after the infecting inoculum: `lkgrow_early` / `lkgrow_late` in the `Ernest_2023_*_mouse.R` family carry the Kg up to and after day 4 after aerosol infection (maintainers' ruling 2026-12-10). The cut-off goes in the label as for the dose case.
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
 
-### hiv_neg_antepartum, hiv_neg_postpartum, hiv_pos_antepartum, hiv_pos_postpartum (**HIV x pregnancy-status stratum levels**)
-- **Type:** stratum-level (HIV x pregnancy status)
-- **Role:** Subgroup of a parameter estimated once per cell of HIV status (`HIV_POS` = 1 / 0) crossed with pregnancy status (`PREG` = 1 antepartum, 0 postpartum), where the cell values are not factorial (no shared HIV or postpartum ratio), so they cannot be written as two independent effects.
-- **Source aliases:** `HIV-uninfected, antepartum`, `HIV-infected, postpartum`; `AP` / `PP`.
-- **Example models:** `Jayachandran_2026_rifapentine.R` (`lcl_hiv_neg_antepartum`, `lcl_hiv_neg_postpartum`, `lcl_hiv_pos_antepartum`, `lcl_hiv_pos_postpartum`).
-- **Notes:** Ratified 2026-12-24 as one composite stratifier, not two separately parsed ones. `hiv_pos` / `hiv_neg` mirror `ada_pos` / `ada_neg`; `antepartum` / `postpartum` are spelled out. A parameter estimated by HIV status alone or by pregnancy status alone is a new stratifier and needs its own ruling.
+### cytosorb, oxiris (**device-configuration stratum levels**)
+- **Type:** stratum-level (device configuration)
+- **Role:** Subgroup of an extracorporeal-circuit parameter estimated separately for each whole circuit configuration a paper studied: a CRRT hemofilter with a CytoSorb hemoadsorption cartridge in series (`cytosorb`, selected by `HEMOADSORB_ACTIVE` = 1) and the oXiris set, which is both the CRRT hemofilter and the adsorber with no cartridge (`oxiris`, selected by `FILT_ADSORPTIVE` = 1). The value is the overall removal by that configuration (filtration, dialysis and adsorption together), not the increment the adsorptive device adds.
+- **Source aliases:** `CL_CRRT(CytoSorb)` / `CL_CRRT(oXiris)` (Spiric 2026 Table 2).
+- **Example models:** `Spiric_2026_amikacin.R` (founding example; `lcl_crrt_cytosorb` / `lcl_crrt_oxiris`, additive to the intrinsic clearance while `RRT_CRRT_ACTIVE` = 1).
+- **Notes:** Ratified 2026-12-24 (PMC13708431). Vendor names are the levels because each level is a whole circuit configuration rather than a membrane material or device class; a model that compares device classes (any sorbent cartridge vs any adsorptive membrane) uses the covariates `HEMOADSORB_ACTIVE` / `FILT_ADSORPTIVE` as effects instead. A further configuration of the same kind (another named cartridge or adsorptive set) joins this entry.
 
 ---
 
