@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wilson 2015 vortioxetine and paroxetine sigmoid-Emax and linear exposure-response models of sleep architecture (REM onset latency, total REM sleep, wake after sleep onset and stage-1 sleep vs average overnight concentration) ([doi:10.1177/0269881115599387](https://doi.org/10.1177/0269881115599387)) -- healthy young men in a four-way crossover polysomnography study.
+- Add El-Hewaity 2014 cefquinome ([doi:10.1155/2014/949642](https://doi.org/10.1155/2014/949642)) -- healthy female Egyptian Baladi sheep and goats given repeated intramuscular doses.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
