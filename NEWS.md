@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yang 2019 danofloxacin ([doi:10.1186/s12917-019-1783-2](https://doi.org/10.1186/s12917-019-1783-2)) -- healthy fragrance pigs (typical-value model from individual fits).
+- Add Agudelo 2019 imipenem innovator and generic ([doi:10.1371/journal.pone.0211096](https://doi.org/10.1371/journal.pone.0211096)) -- neutropenic thigh-infected mice.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
