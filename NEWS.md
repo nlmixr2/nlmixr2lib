@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Pouliquen 2015 mepolizumab IV and SC PK with blood eosinophil PK/PD, and the week-12 dose-response model ([doi:10.5414/CP202446](https://doi.org/10.5414/CP202446)) -- adults with eosinophilic asthma (registers the covariate `DOSE_MEPOLIZUMAB_MG`).
+- Add Gu 2015 etomidate + dexmedetomidine inhibition of aldosterone and cortisol secretion ([doi:10.12659/MSM.894728](https://doi.org/10.12659/MSM.894728)) -- in vitro human primary adrenocortical cells (two static sigmoidal Emax models).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
