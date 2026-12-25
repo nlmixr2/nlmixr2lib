@@ -4788,6 +4788,14 @@ navbar:
         href: articles/Idkaidek_2011_ibuprofen.html
       - text: "Icatibant (Wang 2021)"
         href: articles/Wang_2021_icatibant.html
+      - text: "Icg rat endotoxemia moderate (Mathes 2019)"
+        href: articles/Mathes_2019_icg.html
+      - text: "Icg rat endotoxemia severe (Mathes 2019)"
+        href: articles/Mathes_2019_icg.html
+      - text: "Icg rat hemorrhage (Mathes 2019)"
+        href: articles/Mathes_2019_icg.html
+      - text: "Icg rat sham (Mathes 2019)"
+        href: articles/Mathes_2019_icg.html
       - text: "Iclaprim (Lodise 2018)"
         href: articles/Lodise_2018_iclaprim.html
       - text: "Iclepertin (Hanke 2026)"
@@ -13542,6 +13550,7 @@ articles:
   - articles/Masters_2022_avelumab
   - articles/Masters_2026_sasanlimab
   - articles/Matcha_2025_amikacin
+  - articles/Mathes_2019_icg
   - articles/Mathis_2022_berotralstat
   - articles/Matsumoto_2005_TF_505
   - articles/Mauro_2025_nilotinib
