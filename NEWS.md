@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kobylinski 2017 ivermectin ([doi:10.1186/s12936-017-1923-8](https://doi.org/10.1186/s12936-017-1923-8)) -- healthy Thai adult volunteers.
+- Add Cardozo 2017 raltegravir HIV-1 viral kinetics QSP model ([doi:10.1371/journal.ppat.1006478](https://doi.org/10.1371/journal.ppat.1006478)) -- adults with chronic HIV-1 infection initiating raltegravir or RTI+PI quad therapy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
