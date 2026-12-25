@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Shimomura 2023 trastuzumab deruxtecan and DXd concentration-QTcF ([doi:10.1002/cpt.2757](https://doi.org/10.1002/cpt.2757)) -- Japanese women with HER2-positive or HER2-low metastatic breast cancer.
+- Add L'Hostis 2023 gefitinib ISELA EGFR-mutant lung adenocarcinoma QSP ([doi:10.1038/s41540-023-00292-7](https://doi.org/10.1038/s41540-023-00292-7)) -- in vitro spheroid, mouse PDX xenograft and human (Lux-Lung 7) EGFR-mutant lung adenocarcinoma.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
