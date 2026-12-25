@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Nazari 2018 tocilizumab IL-6-mediated cancer stem cell driven HNSCC tumor growth QSP model ([doi:10.1371/journal.pcbi.1005920](https://doi.org/10.1371/journal.pcbi.1005920)) -- preclinical SCID IL-6+/+ mice with primary human HNSCC xenografts and normal mice for two-compartment TCZ PK.
+- Add Jiang 2016 clopidogrel ([doi:10.1016/j.ejps.2015.10.024](https://doi.org/10.1016/j.ejps.2015.10.024)) -- healthy Amish Caucasian adults.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
