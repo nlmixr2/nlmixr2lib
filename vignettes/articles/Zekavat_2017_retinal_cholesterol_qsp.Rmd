@@ -1,0 +1,713 @@
+---
+title: "Retinal cholesterol dynamics in dry AMD (Zekavat 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Retinal cholesterol dynamics in dry AMD (Zekavat 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model}
+mod_fun <- readModelDb("Zekavat_2017_retinal_cholesterol_qsp")
+mod <- rxode2::rxode(mod_fun)
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: [J Lipid Res 58(7):1325-1337 (2017)](https://doi.org/10.1194/jlr.M074088)
+* Open-access full text: [PMC5496031](https://pmc.ncbi.nlm.nih.gov/articles/PMC5496031/)
+
+# Population and biological context
+
+Zekavat et al. (2017) developed an in silico Quantitative Systems Pharmacology
+(QSP) model of retinal cholesterol dynamics (the RCD model) to quantify
+physiological cholesterol (Ch) turnover in the human outer retina and the
+pathophysiology of drusen growth and regression in dry age-related macular
+degeneration (AMD). Rather than fitting individual-level clinical PK/PD data,
+the authors derived all parameter values and propagated uncertainties (CV%)
+from published primate, bovine, murine, human, and in vitro experimental
+studies:
+
+* **Module 1 (ROS Ch turnover):** rod outer segment (ROS) disc renewal in the
+  rhesus monkey (Young 1971; 1,000 discs/ROS, 85 discs/day, 94,000 ROS/mm^2),
+  bovine ROS disc cholesterol-to-phospholipid gradient (Boesze-Battaglia 1989,
+  1990; Ch/PL falling 6-fold from ~0.30 to ~0.05), phospholipid-to-rhodopsin
+  and rhodopsin membrane density literature, and murine cryoelectron
+  tomography disc diameter (Nickell 2007; 1.27 um).
+* **Module 2 (CC-to-RPE LDL-Ch delivery):** brain endothelial LDL transcytosis
+  (Dehouck 1997), in vitro RPE LDL-receptor (LDLR) endocytosis kinetics (Hayes
+  1989; Hep-G2 comparison Harwood 1997), and human hepatic reverse cholesterol
+  transport (RCT) scaled per hepatocyte surface area (Lu 2014; van de Pas 2012)
+  for apical RPE ABCA1 transport.
+* **Module 3 (RPE efflux, drusen growth, and macrophage clearance):** polarized
+  apical-to-basal ABCA1 expression in mouse RPE (Ananth 2014; mean ratio 6.37),
+  hindered cylindrical-pore permeability of 6.3 nm ApoA-I-Ch particles across
+  12 nm choroidal capillary (CC) fenestrations (Bungay and Brenner 1973; Deen
+  1987), human hepatic ApoB secretion scaled by RPE ApoB and MTP-A expression
+  (Maugeais 1996; Fujihara 2009), equimolar unesterified/esterified Ch volume
+  conversion for 70 nm ApoB-Ch deposits in Bruch's membrane (BrM; Curcio 2010),
+  in vitro human macrophage ABCA1 efflux kinetics, histological sub-RPE
+  leukocyte densities across six progressive AMD stages (Penfold 1985, Table
+  S9.1), and serial OCT drusen regression in dry AMD (Ouyang 2013; 120 um
+  initial drusen clearing in ~10 months).
+
+The same metadata are stored programmatically in the packaged model's
+`population` list (`rxode2::rxode(readModelDb("Zekavat_2017_retinal_cholesterol_qsp"))$population`).
+
+# Source trace and dimensional analysis
+
+Every fixed parameter in `inst/modeldb/endogenous/Zekavat_2017_retinal_cholesterol_qsp.R`
+carries an inline comment naming its source table, equation, and page. The two
+tables below collect the parameter provenance and ODE dimensional analysis in
+one place.
+
+## Parameter provenance
+
+```{r param-table, echo = FALSE}
+param_trace <- tibble::tribble(
+  ~Parameter, ~Value, ~Unit, ~Uncertainty, ~Source,
+  "lkin_discs", "log(85)", "1/day (discs/ROS/day)", "6%", "Table 1, Table S1, S1 p. 2",
+  "ln_discs_cmt", "log(100)", "unitless (discs/cmt)", "fixed design", "S1 Eq. S1.1 p. 2 (10 cmts x 100 discs)",
+  "lkout_ros", "log(0.19)", "1/day", "34%", "Table 1, S1 p. 3",
+  "f_ch_pl", "0.3", "unitless (mol/mol)", "17%", "Table S1",
+  "f_pl_rhod", "72.3", "unitless (mol/mol)", "18%", "Table S1",
+  "lsigma_rhod", "log(29800)", "molecules/um^2", "37%", "Table S1",
+  "la_disc", "log(2.53)", "um^2", "0%", "Table S1 (2*pi*(1.27/2)^2)",
+  "lsigma_ros", "log(94000)", "1/mm^2 (ROS/mm^2)", "20%", "Table S1",
+  "f_recycling", "0.5 (range 0-1)", "fraction", "swept", "Table 1, Fig. 5B, S1 Eq. S1.13",
+  "lp_in_ldl", "log(1.2e-7)", "cm/s", "7%", "Table 2, S2 p. 6",
+  "p_out_in_ratio", "1 (range 0.1-1)", "unitless", "swept", "Table 2, S2 p. 6, Fig. 6",
+  "lvmax_ldlr", "log(13.1)", "pg/(mm^2*min)", "50%", "Table 2, S3 p. 7 (90% downregulated)",
+  "lkm_ldlr", "log(5.4)", "mg/dL", "9%", "Table 2, S3 p. 7",
+  "lh_brm", "log(3)", "um", "n/a", "S3 p. 7 (physiological BrM thickness)",
+  "c_ldl_cc", "100 (range 0-200)", "mg/dL", "swept", "Results p. 1331, Fig. 6",
+  "lkin_abca1", "log(6.73)", "pg/(mm^2*min)", "50%", "Table 2, S4 p. 7",
+  "lf_apical_basal", "log(6.37)", "unitless", "50% on Kout", "S5 Eq. S5.1, Fig. S5.1 p. 8",
+  "lp_apoa1_cc", "log(1.2e-4)", "cm/s", "41%", "Table 3, S6 Eqs. S6.1-S6.4 p. 10",
+  "lrho_ch", "log(1.0)", "g/cm^3", "n/a", "S8 Eq. S8.1 p. 12",
+  "lrho_ce", "log(0.991)", "g/cm^3", "n/a", "S8 Eq. S8.1 p. 12",
+  "lmw_ce", "log(650)", "g/mol", "n/a", "S8 Eq. S8.1 p. 12",
+  "lvmax_mac", "log(0.0579)", "pg/(cell*min)", "27%", "Table 3, S9 p. 13",
+  "lkm_mac", "log(5)", "ug/mL", "35%", "Table 3, S9 p. 13",
+  "scale_vmax_mac", "1 (range 0-10)", "unitless", "swept", "Fig. 8B fold-change multiplier",
+  "f_apob_dep", "1 (or 0)", "fraction", "scenario", "S8 p. 12 (1 = Fig. 7; 0 = Fig. 8)",
+  "c_retina_mac", "0 (Fig. 8: 0-5000)", "cells/mm^2", "swept", "S9 Table S9.1 & p. 14, Fig. 8A",
+  "c_apoa1_brm", "25 (Fig. 8: 0-250)", "ug/mL", "swept", "S9 p. 14, Fig. 8C baseline",
+  "h_drusen0", "0 (Fig. 8: 120)", "um", "scenario", "S8/Fig. 7 (0 um); S9/Fig. 8 p. 14 (120 um)"
+)
+param_trace |>
+  dplyr::rename(
+    "Model parameter" = Parameter,
+    "Stored value" = Value,
+    "Units" = Unit,
+    "Published CV%" = Uncertainty,
+    "Source location" = Source
+  ) |>
+  knitr::kable(caption = "Source trace for all ini() parameters of Zekavat_2017_retinal_cholesterol_qsp.")
+```
+
+## Equation source trace and dimensional analysis
+
+All ODEs share a common model time unit of `day`. Unit conversion constants are
+derived explicitly from first principles:
+
+* **ROS flux conversion (`conv_ros_flux`):**
+  `n_discs_cmt (discs/ROS-cmt) * [molecules/(disc*day)] * sigma_ros (ROS/mm^2) * (386.65 g/mol / 6.02e23 molecules/mol) * 1e12 (pg/g) / 1440 (min/day) = pg/(mm^2*min)` (Eq. S1.16).
+* **Permeability-to-flux factor (`6e6`):**
+  `1 cm/s = 10 mm/cm * 60 s/min = 600 mm/min`, and `1 mg/dL = 10^-3 g / (100 cm^3) = 10^-8 g/mm^3 = 10^4 pg/mm^3`; therefore `(cm/s) * (mg/dL) * 6e6 = pg/(mm^2*min)`.
+* **BrM flux-to-concentration rate (`brm_rate_scale = 144 / h_brm`):**
+  `[pg/(mm^2*min)] * [1440 min/day] / [h_brm um * 1e-3 mm/um] / [1e4 pg/mm^3 per mg/dL] = (144 / h_brm) (mg/dL)/day` (Eqs. S3.2, S6.5). For `h_brm = 3 um`, `brm_rate_scale = 48 (mg/dL/day) / (pg/mm^2/min)`.
+* **Ch-to-drusen thickness factor (`conv_ch_to_um_day`):**
+  `1e-12 (g/pg) * 0.5 * (1/rho_ch + (mw_ce/386.65)/rho_ce) (cm^3/g) * 1e6 (um per cm^3/mm^2) * 1440 (min/day) = 0.0019414 um/day per pg/(mm^2*min)` (Eq. S8.1; `365 * 0.0019414 = 0.7086 ~= 0.709 um/year` per `pg/(mm^2*min)`).
+
+```{r dim-table, echo = FALSE}
+dim_trace <- tibble::tribble(
+  ~Equation, ~State_unit, ~RHS_units, ~Result_unit, ~Source,
+  "d/dt(ros_ch1)", "molecules/disc", "(molecules/disc/day) + (1)*(1/day)*(molecules/disc) - (1/day)*(molecules/disc)", "molecules/(disc*day)", "Fig. 2, Eq. S1.2 & S1.5",
+  "d/dt(ros_ch2..10)", "molecules/disc", "(1/day)*(molecules/disc) - (1/day)*(molecules/disc)", "molecules/(disc*day)", "Fig. 2, Eq. S1.3",
+  "d/dt(ldl_brm)", "mg/dL", "[pg/(mm^2*min)] * [(mg/dL/day)/(pg/(mm^2*min))]", "mg/(dL*day)", "Fig. 3, Eq. S3.1-S3.2",
+  "d/dt(apoa1_ch_brm)", "mg/dL", "[pg/(mm^2*min)] * [(mg/dL/day)/(pg/(mm^2*min))]", "mg/(dL*day)", "Fig. 4, Eq. S6.5",
+  "d/dt(drusen_height)", "um", "[pg/(mm^2*min)] * [um/day per pg/(mm^2*min)]", "um/day", "Figs. 7-8, Eq. S8.1 & S9.2"
+)
+dim_trace |>
+  dplyr::rename(
+    "ODE" = Equation,
+    "State units" = State_unit,
+    "RHS term dimensions" = RHS_units,
+    "d/dt units" = Result_unit,
+    "Source equation" = Source
+  ) |>
+  knitr::kable(caption = "Dimensional analysis and source trace for every ODE state.")
+```
+
+# Steady-state verification
+
+At the default parameter set (`f_recycling = 0.5`, `c_ldl_cc = 100 mg/dL`,
+`p_out_in_ratio = 1`, `c_retina_mac = 0 cells/mm^2`), all 10 ROS transit
+compartments, `ldl_brm`, and `apoa1_ch_brm` are initialized at their analytical
+steady states (Eqs. S1.4, S3.3, S6.6) and must remain invariant indefinitely.
+
+```{r steady-state}
+ev_ss <- rxode2::et(time = seq(0, 90, by = 1))
+sim_ss <- rxode2::rxSolve(
+  mod,
+  ev_ss,
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+ss_states <- c(paste0("ros_ch", 1:10), "ldl_brm", "apoa1_ch_brm")
+drift <- vapply(
+  ss_states,
+  function(st) max(abs(sim_ss[[st]] / sim_ss[[st]][1] - 1)),
+  numeric(1)
+)
+
+ss_summary <- tibble::tibble(
+  state = ss_states,
+  baseline = vapply(ss_states, function(st) sim_ss[[st]][1], numeric(1)),
+  max_rel_drift = drift
+)
+
+# All steady-state compartments hold baseline to < 1e-9 over 90 days
+stopifnot(all(ss_summary$max_rel_drift < 1e-9))
+# Dynamic RPE Ch delivery equals zero-order ROS input flux at steady state
+stopifnot(max(abs(sim_ss$flux_ros_to_rpe / sim_ss$kin_ch - 1)) < 1e-9)
+
+ss_summary |>
+  dplyr::mutate(
+    baseline = signif(baseline, 5),
+    max_rel_drift = formatC(max_rel_drift, format = "e", digits = 2)
+  ) |>
+  dplyr::rename(
+    "ODE state" = state,
+    "Steady-state value" = baseline,
+    "Max relative drift (90 days)" = max_rel_drift
+  ) |>
+  knitr::kable(caption = "Steady-state hold verification over 90 days (rtol = 1e-10, atol = 1e-12).")
+```
+
+# Perturbation-recovery verification
+
+Displacing every equilibrated state (`ros_ch1..10`, `ldl_brm`, `apoa1_ch_brm`)
+simultaneously to `0.5x` and `2x` its analytical steady state confirms that the
+dynamical system is globally stable and monotonically returns to the paper's
+steady state. Because `apoa1_ch_brm` equilibrates in seconds (`P_ApoA1 / h_BrM`
+~= `34,560 /day`), `ldl_brm` in hours (`~35-150 /day`), and the ROS transit
+chain over weeks (`mean transit time = 10 / 0.85 = 11.8 days`), we inspect both
+short-time (`0-0.25 day`) and long-time (`0-120 day`) grids.
+
+```{r perturbation-recovery}
+ss_inits <- setNames(
+  vapply(ss_states, function(st) sim_ss[[st]][1], numeric(1)),
+  ss_states
+)
+
+run_pert <- function(mult, label, times) {
+  inits_vec <- c(ss_inits * mult, drusen_height = 0)
+  out <- rxode2::rxSolve(
+    mod,
+    rxode2::et(time = times),
+    inits = inits_vec,
+    rtol = 1e-10,
+    atol = 1e-12,
+    returnType = "data.frame"
+  )
+  out$perturbation <- label
+  out
+}
+
+pert_long <- dplyr::bind_rows(
+  run_pert(0.5, "0.5x baseline", seq(0, 120, by = 1)),
+  run_pert(2.0, "2.0x baseline", seq(0, 120, by = 1))
+)
+
+# Verify convergence within 0.01% of steady state by day 120
+end_long <- pert_long |> dplyr::filter(time == 120)
+for (st in ss_states) {
+  rel_err <- max(abs(end_long[[st]] / ss_inits[[st]] - 1))
+  stopifnot(rel_err < 1e-4)
+}
+
+pert_plot_df <- pert_long |>
+  dplyr::transmute(
+    time = time,
+    perturbation = perturbation,
+    `ROS cmt 1 (ros_ch1)` = ros_ch1 / ss_inits[["ros_ch1"]],
+    `ROS cmt 10 (ros_ch10)` = ros_ch10 / ss_inits[["ros_ch10"]],
+    `BrM LDL-Ch (ldl_brm)` = ldl_brm / ss_inits[["ldl_brm"]]
+  ) |>
+  tidyr::pivot_longer(
+    cols = -c(time, perturbation),
+    names_to = "state",
+    values_to = "ratio_to_ss"
+  )
+
+ggplot(pert_plot_df, aes(x = time, y = ratio_to_ss, color = perturbation)) +
+  geom_hline(yintercept = 1, linetype = "dashed", color = "grey40") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~state, scales = "free_x") +
+  coord_cartesian(xlim = c(0, 60)) +
+  labs(
+    x = "Time (days)",
+    y = "State / analytical steady state",
+    color = "Initial condition",
+    title = "Perturbation-recovery from 0.5x and 2.0x baseline steady state"
+  ) +
+  theme_bw()
+```
+
+# Mass-balance and flux verification
+
+At steady state, production and elimination fluxes cancel identically in every
+module:
+
+1. **Module 1 (ROS turnover):**
+   `KinCh_disc = kt * C1 * [1 - f_recycling * (1 - alpha^9)]`.
+   Phagocytosis of compartment 10 removes `kt * C10 = kt * alpha^9 * C1`, while
+   non-recycled uptake from the recyclable pool removes
+   `(1 - f_recycling) * kout * sum_{i=2..10} C_i = (1 - f_recycling) * kt * (1 - alpha^9) * C1`.
+   Summing both RPE uptake pathways gives
+   `kt * C1 * [alpha^9 + (1 - f_recycling) * (1 - alpha^9)] = kt * C1 * [1 - f_recycling * (1 - alpha^9)] = KinCh_disc`
+   identically for every `f_recycling` in `[0, 1]`.
+2. **Module 2 (BrM LDL-Ch balance, Eq. S3.3):**
+   `Pin_LDL * C_LDL_CC - Pout_LDL * C_LDL_BrM - V_LDLR = 0`.
+3. **Module 3 (BrM ApoA-I-Ch balance, Eq. S6.6):**
+   `Kout_ABCA1 + K_ApoA1_Mac - P_ApoA1_CC * C_ApoA1_BrM = 0`.
+
+```{r mass-balance}
+row0 <- sim_ss[1, ]
+
+# Module 1 fluxes (pg/mm^2/min)
+m1_in <- row0$kin_ch
+m1_out <- row0$flux_ros_to_rpe
+m1_net <- m1_in - m1_out
+
+# Module 2 fluxes (pg/mm^2/min)
+p_in_flux <- 1.2e-7 * 6e6
+p_out_flux <- 1.2e-7 * 6e6
+m2_in <- p_in_flux * 100
+m2_out_trans <- p_out_flux * row0$ldl_brm
+m2_out_ldlr <- row0$v_ldlr
+m2_net <- m2_in - m2_out_trans - m2_out_ldlr
+
+# Module 3 BrM ApoA-I-Ch fluxes (pg/mm^2/min)
+p_apoa1_flux <- 1.2e-4 * 6e6
+m3_in <- row0$kout_abca1 + row0$flux_apoa1_mac
+m3_out <- p_apoa1_flux * row0$apoa1_ch_brm
+m3_net <- m3_in - m3_out
+
+stopifnot(abs(m1_net) < 1e-12, abs(m2_net) < 1e-12, abs(m3_net) < 1e-12)
+
+mb_tbl <- tibble::tibble(
+  module = c("Module 1: ROS Ch turnover", "Module 2: BrM LDL-Ch", "Module 3: BrM ApoA-I-Ch"),
+  influx = c(m1_in, m2_in, m3_in),
+  efflux = c(m1_out, m2_out_trans + m2_out_ldlr, m3_out),
+  residual = c(m1_net, m2_net, m3_net)
+)
+
+mb_tbl |>
+  dplyr::mutate(
+    influx = round(influx, 4),
+    efflux = round(efflux, 4),
+    residual = formatC(residual, format = "e", digits = 2)
+  ) |>
+  dplyr::rename(
+    "Module" = module,
+    "Influx (pg/mm^2/min)" = influx,
+    "Efflux (pg/mm^2/min)" = efflux,
+    "Net residual (pg/mm^2/min)" = residual
+  ) |>
+  knitr::kable(caption = "Steady-state flux mass balance across all three modules (default baseline).")
+```
+
+# Replicate published figures
+
+## Figure 5: ROS cholesterol gradient and turnover vs. recycling fraction
+
+```{r figure-5}
+# Replicates Figure 5A of Zekavat 2017: steady-state Ch content and Ch/PL molar
+# ratio across ROS transit-chain compartments 1 to 10.
+pl_per_disc <- 72.3 * 29800 * 2.53
+fig5a_df <- tibble::tibble(
+  compartment = 1:10,
+  ch_molecules = vapply(1:10, function(i) sim_ss[[paste0("ros_ch", i)]][1], numeric(1))
+) |>
+  dplyr::mutate(ch_pl_ratio = ch_molecules / pl_per_disc)
+
+# Replicates Figure 5B of Zekavat 2017: KinCh vs f_recycling from 0 to 1.
+f_grid <- seq(0, 1, by = 0.05)
+ev_1pt <- rxode2::et(time = c(0, 1))
+fig5b_df <- dplyr::bind_rows(lapply(f_grid, function(fr) {
+  s <- rxode2::rxSolve(
+    mod,
+    ev_1pt,
+    params = c(f_recycling = fr),
+    returnType = "data.frame"
+  )
+  tibble::tibble(f_recycling = fr, kin_ch = s$kin_ch[2])
+}))
+
+# Verify Fig. 5A (6-fold decrease from ~1.64e6 to ~0.27e6; Ch/PL 0.30 to ~0.05)
+stopifnot(abs(fig5a_df$ch_pl_ratio[1] - 0.30) < 1e-6)
+stopifnot(abs(fig5a_df$ch_pl_ratio[10] - 0.05) < 0.002)
+# Verify Fig. 5B linear decrease from ~5.83 to ~0.95 pg/mm^2/min
+stopifnot(abs(fig5b_df$kin_ch[1] - 5.84) / 5.84 < 0.01)
+stopifnot(abs(tail(fig5b_df$kin_ch, 1) - 0.97) / 0.97 < 0.03)
+
+scale_factor_5a <- pl_per_disc
+p5a <- ggplot(fig5a_df, aes(x = compartment, y = ch_molecules / 1e6)) +
+  geom_line(color = "blue", linewidth = 1) +
+  geom_point(color = "blue", size = 1.8) +
+  scale_x_continuous(breaks = seq(2, 10, by = 2)) +
+  scale_y_continuous(
+    name = "Ch content (10^6 molecules/disc)",
+    limits = c(0, 2.0),
+    sec.axis = sec_axis(~ . * 1e6 / scale_factor_5a, name = "Ch/PL molar ratio")
+  ) +
+  labs(
+    x = "Transit-chain compartment number",
+    title = "Figure 5A -- ROS disc cholesterol gradient",
+    caption = "Replicates Figure 5A of Zekavat et al. (2017)."
+  ) +
+  theme_bw()
+
+p5b <- ggplot(fig5b_df, aes(x = f_recycling, y = kin_ch)) +
+  geom_line(color = "blue", linewidth = 1) +
+  scale_y_continuous(limits = c(0, 6)) +
+  labs(
+    x = "Fractional recycling (f_recycling)",
+    y = "KinCh (pg/mm^2/min)",
+    title = "Figure 5B -- ROS Ch turnover rate vs. recycling",
+    caption = "Replicates Figure 5B of Zekavat et al. (2017)."
+  ) +
+  theme_bw()
+
+print(p5a)
+print(p5b)
+```
+
+## Figure 6: LDLR-mediated cholesterol uptake vs. choroidal capillary LDL-Ch
+
+```{r figure-6}
+# Replicates Figure 6 of Zekavat 2017: steady-state LDLR uptake flux V vs.
+# choroidal capillary LDL-Ch concentration (0 to 200 mg/dL) for
+# P_out_LDL / P_in_LDL = 0.1, 0.5, and 1.
+ldl_grid <- c(seq(0, 40, by = 2), seq(45, 200, by = 5))
+ratios <- c(0.1, 0.5, 1.0)
+
+fig6_df <- dplyr::bind_rows(lapply(ratios, function(rat) {
+  dplyr::bind_rows(lapply(ldl_grid, function(cldl) {
+    s <- rxode2::rxSolve(
+      mod,
+      ev_1pt,
+      params = c(p_out_in_ratio = rat, c_ldl_cc = cldl),
+      returnType = "data.frame"
+    )
+    tibble::tibble(
+      ratio = factor(rat, levels = c(0.1, 0.5, 1.0)),
+      c_ldl_cc = cldl,
+      v_ldlr = s$v_ldlr[2],
+      ldl_brm = s$ldl_brm[2]
+    )
+  }))
+}))
+
+# Verify saturation toward Vmax = 13.1 pg/mm^2/min at normal serum LDL (~100 mg/dL)
+v_at_100 <- fig6_df |> dplyr::filter(c_ldl_cc == 100)
+stopifnot(nrow(v_at_100) == 3L)
+stopifnot(all(v_at_100$v_ldlr > 12.0 & v_at_100$v_ldlr < 13.1))
+
+ggplot(fig6_df, aes(x = c_ldl_cc, y = v_ldlr, color = ratio, linetype = ratio)) +
+  geom_line(linewidth = 1) +
+  scale_color_manual(values = c("0.1" = "magenta3", "0.5" = "cyan3", "1" = "red3")) +
+  scale_linetype_manual(values = c("0.1" = "dashed", "0.5" = "dashed", "1" = "solid")) +
+  scale_y_continuous(limits = c(0, 14), breaks = seq(0, 14, by = 2)) +
+  labs(
+    x = "Choroidal capillary LDL-Ch, C_LDL_CC (mg/dL)",
+    y = "LDLR-mediated Ch uptake flux, V (pg/mm^2/min)",
+    color = "P_out / P_in",
+    linetype = "P_out / P_in",
+    title = "Figure 6 -- LDLR-mediated Ch uptake by RPE",
+    caption = "Replicates Figure 6 of Zekavat et al. (2017)."
+  ) +
+  theme_bw()
+```
+
+## Figure 7: Linear drusen growth over five decades
+
+```{r figure-7}
+# Replicates Figure 7 of Zekavat 2017: drusen height over 55 years assuming
+# all ROS Ch turnover is deposited in Bruch's membrane via ApoB-Ch particles.
+ev_55y <- rxode2::et(time = seq(0, 55 * 365, by = 365))
+
+sim_g_max <- rxode2::rxSolve(
+  mod,
+  ev_55y,
+  params = c(f_recycling = 0, f_apob_dep = 1, c_retina_mac = 0, h_drusen0 = 0),
+  maxsteps = 1e5,
+  returnType = "data.frame"
+)
+sim_g_min <- rxode2::rxSolve(
+  mod,
+  ev_55y,
+  params = c(f_recycling = 1, f_apob_dep = 1, c_retina_mac = 0, h_drusen0 = 0),
+  maxsteps = 1e5,
+  returnType = "data.frame"
+)
+
+fig7_df <- tibble::tibble(
+  time_yr = sim_g_max$time / 365,
+  h_min = sim_g_min$drusen_height,
+  h_max = sim_g_max$drusen_height
+)
+
+# Verify 50-year drusen heights against paper range (35 to 210 um)
+row_50y <- fig7_df |> dplyr::filter(time_yr == 50)
+stopifnot(nrow(row_50y) == 1L)
+stopifnot(abs(row_50y$h_min - 35) / 35 < 0.05)
+stopifnot(abs(row_50y$h_max - 210) / 210 < 0.03)
+
+ggplot(fig7_df, aes(x = time_yr)) +
+  geom_ribbon(aes(ymin = h_min, ymax = h_max), fill = "sienna3", alpha = 0.25) +
+  geom_line(aes(y = h_max, color = "f_recycling = 0 (KinCh ~= 5.83 pg/mm^2/min)"),
+            linetype = "dashed", linewidth = 1) +
+  geom_line(aes(y = h_min, color = "f_recycling = 1 (KinCh ~= 0.95 pg/mm^2/min)"),
+            linetype = "dashed", linewidth = 1) +
+  scale_color_manual(values = c(
+    "f_recycling = 0 (KinCh ~= 5.83 pg/mm^2/min)" = "blue",
+    "f_recycling = 1 (KinCh ~= 0.95 pg/mm^2/min)" = "magenta3"
+  )) +
+  scale_y_continuous(limits = c(0, 250), breaks = seq(0, 240, by = 40)) +
+  labs(
+    x = "Time (yr)",
+    y = "Drusen height (um)",
+    color = NULL,
+    title = "Figure 7 -- Drusen growth over 55 years",
+    caption = "Replicates Figure 7 of Zekavat et al. (2017)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Figure 8: Macrophage-mediated clearance of a 120 um drusen
+
+```{r figure-8, fig.width = 9, fig.height = 4.2}
+# Replicates Figure 8A-C of Zekavat 2017: macrophage-mediated drusen regression
+# from an initial height of 120 um over 5 years (Eq. S9.2, f_apob_dep = 0).
+ev_5y <- rxode2::et(time = seq(0, 5 * 365, by = 5))
+
+solve_clear <- function(c_mac = 1000, scale_vm = 1, c_apoa1 = 25, panel, level) {
+  s <- rxode2::rxSolve(
+    mod,
+    ev_5y,
+    params = c(
+      f_apob_dep = 0,
+      h_drusen0 = 120,
+      c_retina_mac = c_mac,
+      scale_vmax_mac = scale_vm,
+      c_apoa1_brm = c_apoa1
+    ),
+    maxsteps = 1e5,
+    returnType = "data.frame"
+  )
+  tibble::tibble(
+    panel = panel,
+    level = level,
+    time_yr = s$time / 365,
+    drusen_height = s$drusen_height_pos
+  )
+}
+
+fig8a <- dplyr::bind_rows(
+  solve_clear(c_mac = 0, panel = "A: Macrophage density (cells/mm^2)", level = "0"),
+  solve_clear(c_mac = 500, panel = "A: Macrophage density (cells/mm^2)", level = "500"),
+  solve_clear(c_mac = 1000, panel = "A: Macrophage density (cells/mm^2)", level = "1000 (baseline)"),
+  solve_clear(c_mac = 1500, panel = "A: Macrophage density (cells/mm^2)", level = "1500"),
+  solve_clear(c_mac = 5000, panel = "A: Macrophage density (cells/mm^2)", level = "5000")
+)
+
+fig8b <- dplyr::bind_rows(
+  solve_clear(scale_vm = 0, panel = "B: Macrophage ABCA1 Vmax (fold)", level = "0x"),
+  solve_clear(scale_vm = 0.5, panel = "B: Macrophage ABCA1 Vmax (fold)", level = "0.5x"),
+  solve_clear(scale_vm = 1, panel = "B: Macrophage ABCA1 Vmax (fold)", level = "1x (baseline)"),
+  solve_clear(scale_vm = 5, panel = "B: Macrophage ABCA1 Vmax (fold)", level = "5x"),
+  solve_clear(scale_vm = 10, panel = "B: Macrophage ABCA1 Vmax (fold)", level = "10x")
+)
+
+fig8c <- dplyr::bind_rows(
+  solve_clear(c_apoa1 = 0, panel = "C: BrM ApoA-I (fold of 25 ug/mL)", level = "0x"),
+  solve_clear(c_apoa1 = 25 * 0.25, panel = "C: BrM ApoA-I (fold of 25 ug/mL)", level = "0.25x"),
+  solve_clear(c_apoa1 = 25 * 1, panel = "C: BrM ApoA-I (fold of 25 ug/mL)", level = "1x (baseline)"),
+  solve_clear(c_apoa1 = 25 * 5, panel = "C: BrM ApoA-I (fold of 25 ug/mL)", level = "5x"),
+  solve_clear(c_apoa1 = 25 * 10, panel = "C: BrM ApoA-I (fold of 25 ug/mL)", level = "10x")
+)
+
+# Verify key Fig. 8 benchmarks:
+# - Baseline (1000 cells/mm^2) clears 120 um in ~3.5 years
+t_clear_1000 <- fig8a |>
+  dplyr::filter(level == "1000 (baseline)", drusen_height <= 0) |>
+  dplyr::slice(1) |>
+  dplyr::pull(time_yr)
+stopifnot(length(t_clear_1000) == 1L, abs(t_clear_1000 - 3.51) < 0.05)
+
+# - 5000 cells/mm^2 clears in ~0.70 years (< 1 year)
+t_clear_5000 <- fig8a |>
+  dplyr::filter(level == "5000", drusen_height <= 0) |>
+  dplyr::slice(1) |>
+  dplyr::pull(time_yr)
+stopifnot(length(t_clear_5000) == 1L, abs(t_clear_5000 - 0.70) < 0.05)
+
+# - 10x ApoA-I saturates near ~3.0 years
+t_clear_apoa10 <- fig8c |>
+  dplyr::filter(level == "10x", drusen_height <= 0) |>
+  dplyr::slice(1) |>
+  dplyr::pull(time_yr)
+stopifnot(length(t_clear_apoa10) == 1L, abs(t_clear_apoa10 - 2.98) < 0.05)
+
+# - Rapid clearance case (Ouyang 2013, 3500 cells/mm^2) clears in ~1.0 year
+sim_3500 <- solve_clear(c_mac = 3500, panel = "Ouyang", level = "3500")
+t_clear_3500 <- sim_3500 |>
+  dplyr::filter(drusen_height <= 0) |>
+  dplyr::slice(1) |>
+  dplyr::pull(time_yr)
+stopifnot(length(t_clear_3500) == 1L, abs(t_clear_3500 - 1.00) < 0.05)
+
+fig8_all <- dplyr::bind_rows(fig8a, fig8b, fig8c)
+# Trim zero-clamped flat tail after first zero crossing so lines match Fig. 8
+fig8_trim <- fig8_all |>
+  dplyr::group_by(panel, level) |>
+  dplyr::mutate(first_zero = cumsum(drusen_height <= 0)) |>
+  dplyr::filter(first_zero <= 1) |>
+  dplyr::ungroup()
+
+ggplot(fig8_trim, aes(x = time_yr, y = drusen_height, color = level)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, scales = "free_x") +
+  scale_y_continuous(limits = c(0, 130), breaks = seq(0, 120, by = 20)) +
+  labs(
+    x = "Time (yr)",
+    y = "Drusen height (um)",
+    color = "Condition",
+    title = "Figure 8 -- Macrophage-mediated clearance of a 120 um drusen",
+    caption = "Replicates Figure 8A-C of Zekavat et al. (2017)."
+  ) +
+  theme_bw()
+```
+
+# Comparison against published benchmarks
+
+```{r benchmark-comparison}
+# Additional Supplement S6 steady-state ApoA-I-Ch check at high macrophage flux
+s_s6_base <- rxode2::rxSolve(
+  mod,
+  ev_1pt,
+  params = c(c_retina_mac = 0),
+  returnType = "data.frame"
+)
+# Macrophage density yielding ~200 pg/mm^2/min (200 / (0.0579 * 25/30) = 4145 cells/mm^2)
+s_s6_high <- rxode2::rxSolve(
+  mod,
+  ev_1pt,
+  params = c(c_retina_mac = 4145),
+  returnType = "data.frame"
+)
+
+bench <- tibble::tribble(
+  ~metric, ~published, ~simulated, ~units, ~source,
+  "ROS Ch content, newest disc (cmt 1)", 1.64e6, fig5a_df$ch_molecules[1], "molecules/disc", "Table S1, Fig. 5A",
+  "ROS Ch/PL molar ratio, cmt 1 -> cmt 10", 0.050, fig5a_df$ch_pl_ratio[10], "mol/mol (cmt 10)", "Results p. 1330, Fig. 5A",
+  "KinCh at f_recycling = 0 (no recycling)", 5.84, fig5b_df$kin_ch[1], "pg/(mm^2*min)", "Table 1, Eq. S1.18, Fig. 5B",
+  "KinCh at f_recycling = 1 (complete recycling)", 0.97, tail(fig5b_df$kin_ch, 1), "pg/(mm^2*min)", "Table 1, Eq. S1.18, Fig. 5B",
+  "LDLR uptake at C_LDL_CC = 100, Pout/Pin = 1", 12.3, v_at_100$v_ldlr[v_at_100$ratio == "1"], "pg/(mm^2*min)", "Fig. 6 (red curve)",
+  "Basal RPE ABCA1 efflux, KoutABCA1", 1.06, s_s6_base$kout_abca1[1], "pg/(mm^2*min)", "Table 3, Eq. S5.1",
+  "BrM ApoA-I-Ch at basal RPE efflux (~1 pg/mm^2/min)", 0.0014, s_s6_base$apoa1_ch_brm[1], "mg Ch/dL", "Supplement S6 p. 11",
+  "BrM ApoA-I-Ch at ~200 pg/mm^2/min macrophage flux", 0.278, s_s6_high$apoa1_ch_brm[1], "mg Ch/dL", "Supplement S6 p. 11",
+  "Drusen height at 50 yr (f_recycling = 0)", 210, row_50y$h_max, "um", "Results p. 1332, Fig. 7",
+  "Drusen height at 50 yr (f_recycling = 1)", 35, row_50y$h_min, "um", "Results p. 1332, Fig. 7",
+  "Time to clear 120 um drusen (1000 cells/mm^2)", 3.51, t_clear_1000, "yr", "Fig. 8A (green curve)",
+  "Time to clear 120 um drusen (5000 cells/mm^2)", 0.70, t_clear_5000, "yr", "Fig. 8A (orange curve)",
+  "Time to clear 120 um drusen (10x ApoA-I)", 3.00, t_clear_apoa10, "yr", "Results p. 1333, Fig. 8C"
+) |>
+  dplyr::mutate(
+    rel_diff_pct = round(100 * (simulated - published) / published, 1),
+    published = signif(published, 4),
+    simulated = signif(simulated, 4)
+  )
+
+# Every benchmark reproduces the paper within 5%
+stopifnot(all(abs(bench$rel_diff_pct) < 5.0))
+
+bench |>
+  dplyr::rename(
+    "Quantity" = metric,
+    "Published" = published,
+    "Simulated" = simulated,
+    "Units" = units,
+    "Diff (%)" = rel_diff_pct,
+    "Source" = source
+  ) |>
+  knitr::kable(caption = "Simulated outputs of Zekavat_2017_retinal_cholesterol_qsp compared with published benchmarks.")
+```
+
+# Assumptions and deviations
+
+* **Recyclable cholesterol pool collapsed at quasi-steady state:** Table 1 lists
+  the individual first-order exit rate constants of the recyclable pool (`k1`
+  and `k2`) as "Not estimated" and the Discussion notes that the pool size
+  cannot be estimated from available data; only the dimensionless recycling
+  fraction `f_recycling = k2 / (k1 + k2)` is defined. To avoid fabricating
+  unestimated rate constants, the recyclable pool is eliminated algebraically
+  at quasi-steady state (`f_recycling * kout * sum(ros_ch2..10)` recycled to
+  `ros_ch1` and `(1 - f_recycling) * kout * sum(ros_ch2..10)` taken up by the
+  RPE). This reproduces the authors' steady-state equations (Eqs. S1.2-S1.18)
+  and Figure 5 exactly while preserving strict mass conservation and dynamic
+  perturbation stability across `ros_ch1..ros_ch10`.
+* **Table 1 / Table S1 rounding:** The packaged model uses the exact values
+  printed in Table 1 (`kout_ros = 0.19 1/day`) and Table S1 (`a_disc = 2.53
+  um^2`), rather than unrounded intermediate values (`kout = 0.85 * (6^(1/9) -
+  1) = 0.1872 1/day`; `2 * pi * (1.27 / 2)^2 = 2.5335 um^2`). Consequently,
+  `alpha^9 = 0.1627` vs. `1/6 = 0.1667` (2.4% difference), yielding `KinCh =
+  5.83` to `0.95 pg/mm^2/min` vs. Table 1's `5.84` to `0.97 pg/mm^2/min` and
+  50-year drusen heights of `33.6` to `206.5 um` vs. the rounded `35` to
+  `210 um` in Results.
+* **Module coupling and scenario switches:** Consistent with the authors'
+  description ("With the exception of the linkage between module 1 (Ch turnover
+  rate) and module 3 (drusen growth rate), the predicted fluxes in each module
+  do not explicitly interact with each other"), Modules 1-3 are packaged in one
+  unified ODE file with `flux_ros_to_rpe` driving drusen growth when
+  `f_apob_dep = 1` (Figure 7) and isolated macrophage clearance (Eq. S9.2)
+  selected by setting `f_apob_dep = 0` and `h_drusen0 = 120` (Figure 8). The
+  unconstrained `drusen_height` ODE stays smooth across zero, while
+  `drusen_height_pos` floors the reported thickness at 0 um.
+* **ApoB-Ch secretion capacity benchmark (Supplement S7):** Table 3 reports an
+  independent liver-scaled RPE ApoB-Ch secretion capacity `KoutApoB-Ch = 3.0
+  pg/mm^2/min` (50% CV), whereas Supplement S8 sets the drusen deposition flux
+  equal to `KinCh` (`1-6 pg/mm^2/min`). Because `KoutApoB-Ch = 3.0` is an
+  order-of-magnitude capacity comparison rather than an ODE parameter in Eq.
+  S8.1, it is documented here rather than carried as an unused `ini()`
+  parameter.
+* **No stochastic variability:** The RCD model is deterministic; published
+  parameter uncertainties (CV% in Tables 1-3 and Table S1) represent
+  literature-propagation uncertainty rather than between-subject variability,
+  so no `eta` or residual-error terms are encoded.
+* **Errata check:** No erratum, corrigendum, or correction notice appears in
+  the PMC full-text XML record (`PMC5496031`). An external publisher-site check
+  was not available in this offline verification environment.
