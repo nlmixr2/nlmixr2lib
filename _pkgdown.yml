@@ -10644,6 +10644,8 @@ navbar:
         href: articles/Lanoiselee_2024_unfractionatedHeparin.html
       - text: "Upadacitinib (Bhatnagar 2024)"
         href: articles/Bhatnagar_2024_upadacitinib.html
+      - text: "Upadacitinib (FDA 2022)"
+        href: articles/FDA_2022_upadacitinib.html
       - text: "Upadacitinib (Klunder 2017)"
         href: articles/Klunder_2017_upadacitinib.html
       - text: "Upadacitinib (Klunder 2019)"
@@ -10666,8 +10668,12 @@ navbar:
         href: articles/Mohamed_2020_upadacitinib.html
       - text: "Upadacitinib clinresp (Mohamed 2020)"
         href: articles/Mohamed_2020_upadacitinib.html
+      - text: "Upadacitinib easi75 (FDA 2022)"
+        href: articles/FDA_2022_upadacitinib.html
       - text: "Upadacitinib easi75 (Mohamed 2021)"
         href: articles/Mohamed_2021_upadacitinib.html
+      - text: "Upadacitinib easi90 (FDA 2022)"
+        href: articles/FDA_2022_upadacitinib.html
       - text: "Upadacitinib easi90 (Mohamed 2021)"
         href: articles/Mohamed_2021_upadacitinib.html
       - text: "Upadacitinib endoimp (Mohamed 2020)"
@@ -10678,6 +10684,10 @@ navbar:
         href: articles/Mohamed_2020_upadacitinib.html
       - text: "Upadacitinib hv er (Mohamed 2020)"
         href: articles/Mohamed_2020_upadacitinib.html
+      - text: "Upadacitinib iga0 (FDA 2022)"
+        href: articles/FDA_2022_upadacitinib.html
+      - text: "Upadacitinib iga01 (FDA 2022)"
+        href: articles/FDA_2022_upadacitinib.html
       - text: "Upadacitinib iga01 (Mohamed 2021)"
         href: articles/Mohamed_2021_upadacitinib.html
       - text: "Upadacitinib induction clinrem (PonceBobadilla 2023)"
@@ -10700,8 +10710,16 @@ navbar:
         href: articles/PonceBobadilla_2023_upadacitinib.html
       - text: "Upadacitinib mtxir (Mohamed 2019)"
         href: articles/Mohamed_2019_upadacitinib.html
+      - text: "Upadacitinib tcs easi90 (FDA 2022)"
+        href: articles/FDA_2022_upadacitinib.html
+      - text: "Upadacitinib tcs iga0 (FDA 2022)"
+        href: articles/FDA_2022_upadacitinib.html
+      - text: "Upadacitinib tcs iga01 (FDA 2022)"
+        href: articles/FDA_2022_upadacitinib.html
       - text: "Upadacitinib tnfir (Mohamed 2019)"
         href: articles/Mohamed_2019_upadacitinib.html
+      - text: "Upadacitinib wpnrs4 (FDA 2022)"
+        href: articles/FDA_2022_upadacitinib.html
       - text: "UpifitamabRilsodotin (Kumar 2025)"
         href: articles/Kumar_2025_upifitamabRilsodotin.html
       - text: "Uprifosbuvir pbpk (vandenBerg 2021)"
@@ -12349,6 +12367,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2022_upadacitinib
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
