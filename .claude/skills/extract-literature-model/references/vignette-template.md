@@ -43,6 +43,16 @@ library(ggplot2)
 # Model and source
 
 * Citation: `r rxode2::rxode(readModelDb("<FirstAuthor>_<Year>_<drug>"))$reference`
+
+When the model cites several sources (a paper and the FDA review of the same
+analysis), **replace that inline line with the chunk below**: inline code runs
+the citations together on one line. Keep one form or the other, never both.
+
+* Citation:
+
+```{r citation, echo = FALSE, results = "asis"}
+cat(paste0("    * ", rxode2::rxode(readModelDb("<FirstAuthor>_<Year>_<drug>"))$reference, collapse = "\n"))
+```
 * Description: `r rxode2::rxode(readModelDb("<FirstAuthor>_<Year>_<drug>"))$description`
 * Article: [<Journal short citation>](<direct DOI or publisher URL>)
 
