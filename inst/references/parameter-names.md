@@ -244,7 +244,7 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Type:** stratum-level (sampling design)
 - **Role:** Subgroup of a residual error estimated separately for intensively (rich, serial, full-profile) sampled observations and for sparse samples, usually selected by `SAMPLE_INTENSIVE`.
 - **Source aliases:** `rich`, `serial`, `full profile`, `dense`; `sparse`.
-- **Example models:** `Cosson_2025_crovalimab.R` (`addSd_Cc_intensive` / `addSd_Cc_sparse`), `Edlund_2022_acalabrutinib.R` and `Yao_2025_acalabrutinib.R` (`expSd_Cc_intensive` / `expSd_Cc_sparse`, `expSd_acp_intensive` / `expSd_acp_sparse`), `Gafar_2026_rifampicin.R`, `Macpherson_2015_rosuvastatin.R`, `Jadhav_2023_bempedoicAcid.R` (`propSd_Cc_intensive` / `propSd_Cc_sparse`), `Jia_2025_tak_071.R`, `Nguyen_2025_valbenazine.R`, `Ismaeil_2026_cariprazine.R`.
+- **Example models:** `Cosson_2025_crovalimab.R` (`addSd_Cc_intensive` / `addSd_Cc_sparse`), `Edlund_2022_acalabrutinib.R` and `Yao_2025_acalabrutinib.R` (`expSd_Cc_intensive` / `expSd_Cc_sparse`, `expSd_acp_intensive` / `expSd_acp_sparse`), `Gafar_2026_rifampicin.R`, `Macpherson_2015_rosuvastatin.R`, `Jadhav_2023_bempedoicAcid.R` (`propSd_Cc_intensive` / `propSd_Cc_sparse`), `Jia_2025_tak_071.R`, `Nguyen_2025_valbenazine.R`, `Ismaeil_2026_cariprazine.R`, `FDA_2018_etravirine.R` (`expSd_Cc_intensive` / `expSd_Cc_sparse`).
 - **Notes:** Ratified 2026-12-02.
 
 ### early, late (**time-window stratum levels**)

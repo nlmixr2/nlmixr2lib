@@ -24658,6 +24658,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Zou_2022_pretomanid.R` (founding example; `ka <- exp(lka + iov_ka) * e_form_mf_ka^(1 - FORM_PRETOMANID_DT)` with `e_form_mf_ka` = 1.65, so the marketed tablet absorbs 1.65-fold faster than the dispersible tablet. Formulation was tested on relative bioavailability (ratio 1.00, 90% CI 0.87-1.14) and not retained).
 - **Notes:** Follows the auto-approved `FORM_<drug>_<formulation>` family and mirrors `FORM_DELAMANID_DT` and `FORM_DTG_DT`. The polarity matches the source column (1 = dispersible tablet) even though the paper's reference level for KA is the dispersible tablet; the model converts to the marketed-formulation indicator internally. In the founding study the 200 mg dispersible-tablet dose was given as 4 x 50 mg tablets, all with a high-fat meal.
 
+### FORM_ETRAVIRINE_DISPERSED (**canonical for the etravirine tablet-dispersed-in-liquid administration indicator**)
+- **Description:** 1 = the etravirine (Intelence) tablet(s) were dispersed in water or another liquid before intake; 0 = the same tablet(s) swallowed whole. Per-dose record.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (tablet swallowed whole, F1 = 1).
+- **Source aliases:**
+  - `FORM` -- the `F1(FORM)` term of the AUC equation in the FDA NDA 022187 S-024 pediatric clinical pharmacology review (p. 16); Table 13 row 'Dispersed F1 relative to swallowed whole (%)'.
+- **Example models:** `FDA_2018_etravirine.R` (founding example; `fdepot <- exp(lfdepot + log(0.63) * FORM_ETRAVIRINE_DISPERSED + ...)`, i.e. dispersed tablets have 63% of the bioavailability of tablets swallowed whole).
+- **Notes:** Follows the auto-approved `FORM_<drug>_<formulation>` family. Distinct from the dispersible-tablet indicators (`FORM_DELAMANID_DT`, `FORM_PRETOMANID_DT`, `FORM_DTG_DT`): there is a single etravirine tablet, and the contrast is the method of administration, not a separate pediatric product. Distinct from `FORM_CRUSHED_TABLET` (crushed and taken dry) and `FORM_SUSPENSION` (an extemporaneous suspension prepared from crushed tablets).
+
 ### FORM_DTG_DT (**canonical for the dolutegravir dispersible-tablet / granule formulation indicator**)
 - **Description:** 1 = dolutegravir given as the pediatric dispersible tablet or as granules for oral suspension; 0 = dolutegravir given as the film-coated tablet (FCT). The dispersible tablet and the granules share a single set of absorption and bioavailability estimates in the source model, so one indicator covers both.
 - **Units:** (binary)
@@ -27392,7 +27403,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Scope:** general
 - **Reference category:** 0 (sparse sampling).
 - **Source aliases:** derived per observation from the sampling-design label in the source dataset (intensive 24-h profiles / dense post-dose schedules -> 1; pre-dose troughs and steady-state population samples -> 0).
-- **Example models:** `Macpherson_2015_rosuvastatin.R` (Table 2 final model: 39.4% CV intensive vs 59.5% CV sparse residual error; switched per observation as `propSd <- propSd_Cc_intensive * SAMPLE_INTENSIVE + propSd_Cc_sparse * (1 - SAMPLE_INTENSIVE)`), `Abdelwahab_2020_clofazimine.R` (switches the ADDITIVE component of a combined error: 0.00156 mg/L for intensive profiles and the Phase 2A trial vs 0.0905 mg/L for sparse PROBeX samples taken after a self-reported dose; source data item `DAT_TYPE`), `Grevel_2019_sorafenib.R` (Figure S2: proportional residual SD 0.3 on occasions with several samples, `SAMPLE_INTENSIVE = 1`, vs 0.5 on occasions with a single sample, `SAMPLE_INTENSIVE = 0`).
+- **Example models:** `Macpherson_2015_rosuvastatin.R` (Table 2 final model: 39.4% CV intensive vs 59.5% CV sparse residual error; switched per observation as `propSd <- propSd_Cc_intensive * SAMPLE_INTENSIVE + propSd_Cc_sparse * (1 - SAMPLE_INTENSIVE)`), `Abdelwahab_2020_clofazimine.R` (switches the ADDITIVE component of a combined error: 0.00156 mg/L for intensive profiles and the Phase 2A trial vs 0.0905 mg/L for sparse PROBeX samples taken after a self-reported dose; source data item `DAT_TYPE`), `Grevel_2019_sorafenib.R` (Figure S2: proportional residual SD 0.3 on occasions with several samples, `SAMPLE_INTENSIVE = 1`, vs 0.5 on occasions with a single sample, `SAMPLE_INTENSIVE = 0`), `FDA_2018_etravirine.R` (log-scale additive residual variance 0.0348 for rich profiles vs 0.19 for sparse samples, FDA NDA 022187 S-024 review Table 13; `expSd_Cc_intensive` / `expSd_Cc_sparse`).
 - **Notes:** Conceptually similar to `STUDY1` / `STUDY5` / `PHASE1` / `ELISA` (per-record switches that select between estimated residual-error magnitudes) but the contrast is sampling design rather than study cohort or bioanalytical assay. The indicator is generally applicable: any pediatric / dense-vs-sparse pooled popPK design that estimates two residual errors can carry it. Within-subject variation is permitted (a single subject can have both intensive and sparse observations, as in the Macpherson 2015 CHARON PK-pilot cohort where 12 subjects had a Day-0 intensive profile followed by 2 years of sparse troughs).
 
 ### SAMPLE_PREDOSE (**canonical for per-observation pre-dose-sample indicator**)
