@@ -1,0 +1,405 @@
+---
+title: "Fentanyl transdermal, pediatric (FDA 2003)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fentanyl transdermal, pediatric (FDA 2003)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2003_fentanyl"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2003_fentanyl"))$description`
+* Regulatory review: [FDA approval package for NDA 19-813/S-036, Duragesic (Drugs@FDA PDF)](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2003/019813_S036_DURAGESIC.pdf)
+
+This population pharmacokinetic (PK) model was fitted by the **FDA reviewers**,
+not by the sponsor. The Clinical Pharmacology and Biopharmaceutics review of
+the pediatric supplement (reviewer David Lee, with He Sun of the
+Pharmacometrics group; signed 14 May 2003) states that it "includes Agency's
+WinNonlin (FEN-FRA-04) and Nonmem (FEN-USA-87 and FEN-INT-24) analyses". The
+reviewers fitted NONMEM to the pooled sparse serum fentanyl data of the two
+pediatric titration studies and report two typical-value relationships
+(review p. 11, PDF p. 147):
+
+$$V_d/F = 36.2 + 10.4 \cdot WT \qquad CL/F = 10.8 + 13.5 \cdot BSA$$
+
+with apparent clearance in L/h, apparent volume in L, body weight in kg and
+body surface area in m^2.
+
+The review also describes two other analyses that are **not** packaged:
+
+* The **sponsor's** (ALZA Corporation) population analysis was a SAS Proc
+  Mixed linear mixed-effects regression of log steady-state concentration on
+  log dosing rate, clinical site and BSA, with
+  `CL = exp(-beta0 - beta2_site - beta3 * BSA)` (review p. 13, PDF p. 149).
+  None of the beta coefficients is printed; the review only quotes the
+  sponsor's statement that a 0.1 m^2 increase in BSA raises clearance by 4.8%,
+  and the summary clearance of 28.1 +/- 15.3 L/h. The intercept and the site
+  effects cannot be recovered, so this model cannot be rebuilt.
+* The reviewers' **WinNonlin** analysis of study FEN-FRA-4 fitted a
+  "percutaneous model with 3 compartments" separately to each of 8 adults and
+  8 children (review pp. 8-9, PDF pp. 144-145). These are individual fits, not
+  a population model, and the input model (a "fast" and a "slow" infusion
+  defined by DINF, TFAST and TINF) is not defined well enough to rebuild: the
+  amount given by the fast infusion is not stated, and the printed definition
+  of Q (`K21*V2/K12/V1`) is dimensionless. The summary values are used below
+  only as an external check.
+
+**Related models in `nlmixr2lib`:** `Algera_2021_fentanyl` (intravenous
+fentanyl in healthy adult volunteers) and `Pan_2019_fentanyl_pbpk` (PBPK) are
+the other human fentanyl models. `FDA_2003_fentanyl` is the only one for
+transdermal fentanyl in children.
+
+# Population
+
+The NONMEM analysis used the sparse serum concentrations of two single-arm,
+open-label, dose-titration studies of Duragesic in children with chronic pain
+of malignant or nonmalignant origin (patches replaced every 72 h for 15 days,
+starting at 12.5 ug/h and titrated through 25, 50, 75 and 100 ug/h; five serum
+samples per subject):
+
+* FEN-USA-87: 199 children aged 2 to < 16 years.
+* FEN-INT-24: 53 children aged 2-12 years.
+
+The reviewers' post hoc table counts 273 subjects (56 aged 2-5, 75 aged 6-10
+and 142 aged 11-16 years). The sponsor's pooled PK dataset, whose demographics
+the medical review reproduces in Table 3 (PDF p. 67), held 242 subjects and 886
+evaluable concentrations: weight 35 +/- 19 kg (range 11-139 kg), BSA 1.12 +/-
+0.39 m^2 (range 0.5-2.4 m^2), 141 boys and 100 girls, and race White 147,
+Hispanic 44, Black 41, Asian 3, Other 6. The review does not reconcile the two
+subject counts.
+
+```{r population}
+str(rxode2::rxode(readModelDb("FDA_2003_fentanyl"))$population)
+```
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| `lcl` (intercept of CL/F) | log(10.8) L/h | FDA Clin Pharm review p. 11 (PDF p. 147), `CL/f = 10.8 + 13.5*BSA` |
+| `e_bsa_cl` (BSA slope of CL/F) | 13.5 L/h/m^2 | same equation |
+| `lvc` (intercept of V/F) | log(36.2) L | FDA Clin Pharm review p. 11 (PDF p. 147), `Vd/f = 36.2 + 10.4*wt` |
+| `e_wt_vc` (WT slope of V/F) | 10.4 L/kg | same equation |
+| `propSd` | fixed(0) | not reported |
+| IIV | none | not reported |
+| One-compartment elimination, zero-order patch input at nominal rate | -- | Css = (dosing rate) / (CL/f), review p. 12 (PDF p. 148), footnote 2; see Assumptions |
+| BSA formula (Haycock) | `0.024265 * WT^0.5378 * HT^0.3964` | review p. 12 (PDF p. 148) |
+| Post hoc CL/F, V/F by age group | table | review p. 11 (PDF p. 147) |
+| Estimated vs observed Css at 12.5 ug/h | table | review p. 12 (PDF p. 148) |
+| Demographics | Table 3 | medical review p. 25 (PDF p. 67) |
+| FEN-FRA-4 pediatric NCA | table | review p. 8 (PDF p. 144) |
+
+# Typical apparent clearance and volume by age group
+
+The reviewers tabulate the mean post hoc CL/F and V/F by age group. Evaluating
+the printed equations at the mean weight and BSA of the corresponding age group
+of the pooled dataset (medical review Table 3) reproduces them. The age bands
+of the two tables differ slightly (< 6, 6 to < 12 and > 12 years in Table 3;
+2-5, 6-10 and 11-16 years in the post hoc table), and the mean of a post hoc
+parameter is not exactly the parameter at the mean covariate, so a few percent
+of difference is expected.
+
+```{r typical-values}
+mod <- readModelDb("FDA_2003_fentanyl")
+ini_vals <- rxode2::rxode(mod)$theta
+
+grp <- data.frame(
+  age_group = c("2-5 y", "6-10 y", "11-16 y"),
+  WT = c(16, 29, 50), # Table 3 mean weight (kg)
+  BSA = c(0.67, 1.02, 1.44), # Table 3 mean BSA (m^2)
+  cl_posthoc = c(19.5, 23.8, 29.5), # review p. 11 post hoc mean CL/f (L/h)
+  vc_posthoc = c(200, 336, 547) # review p. 11 post hoc mean Vd/f (L)
+)
+grp <- grp |>
+  mutate(
+    cl_model = exp(ini_vals[["lcl"]]) + ini_vals[["e_bsa_cl"]] * BSA,
+    vc_model = exp(ini_vals[["lvc"]]) + ini_vals[["e_wt_vc"]] * WT,
+    cl_pct = 100 * (cl_model - cl_posthoc) / cl_posthoc,
+    vc_pct = 100 * (vc_model - vc_posthoc) / vc_posthoc,
+    thalf_model = log(2) * vc_model / cl_model
+  )
+
+grp |>
+  dplyr::rename(
+    "Age group" = age_group,
+    "Mean WT (kg)" = WT,
+    "Mean BSA (m^2)" = BSA,
+    "Post hoc CL/F (L/h)" = cl_posthoc,
+    "Model CL/F (L/h)" = cl_model,
+    "CL % diff" = cl_pct,
+    "Post hoc V/F (L)" = vc_posthoc,
+    "Model V/F (L)" = vc_model,
+    "V % diff" = vc_pct,
+    "Model t1/2 (h)" = thalf_model
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  all(abs(grp$cl_pct) < 5),
+  all(abs(grp$vc_pct) < 5)
+)
+```
+
+# Steady-state concentrations at 12.5 ug/h
+
+The reviewers computed steady-state concentrations as Css = 12.5 / (mean post
+hoc CL/F) for each age group (review p. 12, PDF p. 148) and set them beside the
+dose-normalised observed concentrations. The packaged model reaches the same
+steady state: five consecutive 72-hour patches at 12.5 ug/h are simulated for
+the typical child of each age group, and the concentration at the end of the
+fifth patch is compared with both the closed form 12.5 / (CL/F) and the
+reviewers' table.
+
+```{r css}
+ev_css <- grp |>
+  mutate(id = seq_len(n())) |>
+  select(id, WT, BSA) |>
+  tidyr::crossing(patch = 0:4) |>
+  mutate(time = 72 * patch, amt = 12.5 * 72, rate = 12.5, evid = 1, cmt = "central") |>
+  select(-patch) |>
+  bind_rows(
+    grp |>
+      mutate(id = seq_len(n())) |>
+      select(id, WT, BSA) |>
+      tidyr::crossing(time = c(0, seq(6, 360, by = 6))) |>
+      mutate(amt = 0, rate = 0, evid = 0, cmt = "central")
+  ) |>
+  arrange(id, time, desc(evid))
+
+sim_css <- rxode2::rxSolve(mod, ev_css, keep = c("WT", "BSA"), returnType = "data.frame")
+
+css_tbl <- sim_css |>
+  filter(time == 360) |>
+  mutate(
+    age_group = grp$age_group[id],
+    css_closed = 12.5 / (exp(ini_vals[["lcl"]]) + ini_vals[["e_bsa_cl"]] * BSA),
+    css_review = c(0.64, 0.53, 0.42)[id],
+    css_obs = c("0.51 +/- 0.66", "0.40 +/- 0.50", "0.27 +/- 0.40")[id]
+  )
+
+css_tbl |>
+  select(age_group, Cc, css_closed, css_review, css_obs) |>
+  dplyr::rename(
+    "Age group" = age_group,
+    "Simulated C at 360 h (ng/mL)" = Cc,
+    "12.5 / (CL/F) (ng/mL)" = css_closed,
+    "Review estimated Css (ng/mL)" = css_review,
+    "Review observed Css, mean +/- SD (ng/mL)" = css_obs
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  # Same parameters on both sides: pure numerical error.
+  all(abs(css_tbl$Cc / css_tbl$css_closed - 1) < 1e-3),
+  # Covariate-at-mean versus mean-of-post-hoc, as in the CL/F gate above.
+  all(abs(css_tbl$Cc / css_tbl$css_review - 1) < 0.05)
+)
+```
+
+As the reviewers note, the dose-normalised observed concentrations are lower
+than the model-based estimates in every age group.
+
+```{r css-plot, fig.cap = "Typical-child concentration-time course over five 72-hour 12.5 ug/h patches for the mean weight and BSA of each age group."}
+sim_css |>
+  mutate(age_group = factor(grp$age_group[id], levels = grp$age_group)) |>
+  ggplot(aes(time, Cc, colour = age_group)) +
+  geom_line() +
+  labs(x = "Time since first patch (h)", y = "Serum fentanyl (ng/mL)", colour = "Age group") +
+  theme_bw()
+```
+
+# Virtual pediatric cohort
+
+The review gives weight and BSA by age band but no joint height-weight-age
+distribution. The virtual cohort samples ages uniformly over 2-16 years and
+takes weight and height from approximate CDC 50th-percentile growth medians
+(sexes pooled) with log-normal scatter (CV 20% on weight, 4% on height); BSA is
+computed with the Haycock formula the analysis dataset used. The resulting
+weight and BSA by age band are set against medical review Table 3.
+
+```{r cohort}
+set.seed(2003)
+growth <- data.frame(
+  age = c(1.5, 2, 4, 6, 8, 10, 12, 14, 16),
+  wt = c(11, 12.5, 16.5, 21, 25.5, 32, 40, 50, 59),
+  ht = c(82, 87, 103, 116, 128, 138, 150, 163, 170)
+)
+n_sub <- 200
+cohort <- data.frame(id = seq_len(n_sub), AGE = runif(n_sub, 2, 16)) |>
+  mutate(
+    WT = approx(growth$age, growth$wt, AGE)$y * exp(rnorm(n_sub, 0, 0.2)),
+    HT = approx(growth$age, growth$ht, AGE)$y * exp(rnorm(n_sub, 0, 0.04)),
+    BSA = 0.024265 * WT^0.5378 * HT^0.3964,
+    age_group = cut(AGE, c(2, 6, 12, 16.01), right = FALSE, labels = c("<6 y", "6 to <12 y", ">=12 y"))
+  )
+
+cohort |>
+  group_by(age_group) |>
+  summarise(
+    n = n(),
+    WT_sim = sprintf("%.0f +/- %.0f", mean(WT), sd(WT)),
+    BSA_sim = sprintf("%.2f +/- %.2f", mean(BSA), sd(BSA)),
+    .groups = "drop"
+  ) |>
+  mutate(
+    WT_table3 = c("16 +/- 4", "29 +/- 10", "50 +/- 19"),
+    BSA_table3 = c("0.67 +/- 0.1", "1.02 +/- 0.21", "1.44 +/- 0.31")
+  ) |>
+  dplyr::rename(
+    "Age group" = age_group,
+    "Simulated WT (kg)" = WT_sim,
+    "Table 3 WT (kg)" = WT_table3,
+    "Simulated BSA (m^2)" = BSA_sim,
+    "Table 3 BSA (m^2)" = BSA_table3
+  ) |>
+  knitr::kable()
+```
+
+Because the review reports no between-subject variability, the spread of the
+predicted steady-state concentrations below reflects only body size. The
+observed dose-normalised concentrations (mean +/- SD by age band, review p. 11)
+are much more variable.
+
+```{r cohort-css, fig.cap = "Predicted steady-state serum fentanyl at 12.5 ug/h (12.5 / CL/F) across the virtual cohort, by age band."}
+cohort <- cohort |>
+  mutate(css = 12.5 / (exp(ini_vals[["lcl"]]) + ini_vals[["e_bsa_cl"]] * BSA))
+
+ggplot(cohort, aes(AGE, css)) +
+  geom_point(alpha = 0.5) +
+  labs(x = "Age (years)", y = "Predicted Css at 12.5 ug/h (ng/mL)") +
+  theme_bw()
+
+cohort |>
+  group_by(age_group) |>
+  summarise(median_css = median(css), .groups = "drop") |>
+  dplyr::rename("Age group" = age_group, "Median predicted Css (ng/mL)" = median_css) |>
+  knitr::kable(digits = 3)
+```
+
+# PKNCA check against study FEN-FRA-4
+
+The reviewers note that their 2-5 year age group "can be compared with Study
+FEN-FRA-4", in which 8 children aged 1.5-5 years wore a single 25 ug/h patch
+for 72 hours with full sampling to 144 hours. The 8 children's weights are
+listed in the WinNonlin table (review p. 9, PDF p. 145); their heights are not,
+so height is taken from the growth medians above at the matching weight.
+
+```{r fra4-sim}
+fra4 <- data.frame(id = 1:8, WT = c(14.5, 18, 13, 13.5, 22, 12, 11, 15)) |>
+  mutate(
+    HT = approx(growth$wt, growth$ht, WT)$y,
+    BSA = 0.024265 * WT^0.5378 * HT^0.3964,
+    treatment = "25 ug/h x 72 h"
+  )
+stopifnot(!anyNA(fra4$BSA))
+
+ev_fra4 <- bind_rows(
+  fra4 |> mutate(time = 0, amt = 25 * 72, rate = 25, evid = 1, cmt = "central"),
+  fra4 |>
+    tidyr::crossing(time = c(0, 1, 2, 4, 6, 8, 12, 16, 20, 24, seq(30, 144, by = 6))) |>
+    mutate(amt = 0, rate = 0, evid = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+sim_fra4 <- rxode2::rxSolve(mod, ev_fra4, keep = c("WT", "BSA", "treatment"), returnType = "data.frame")
+stopifnot(!anyNA(sim_fra4$Cc), length(unique(sim_fra4$id)) == 8)
+
+ggplot(sim_fra4, aes(time, Cc, group = id)) +
+  geom_line() +
+  labs(x = "Time since patch application (h)", y = "Serum fentanyl (ng/mL)") +
+  theme_bw()
+```
+
+```{r fra4-nca}
+conc_df <- sim_fra4 |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- fra4 |>
+  transmute(id, time = 0, amt = 25 * 72, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "intravascular", duration = 72)
+intervals <- data.frame(
+  start = 0, end = 144,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- data.frame(
+  treatment = "25 ug/h x 72 h",
+  cmax = 1.70, # review p. 8: Applicant-reported Cmax 1.70 +/- 0.66 ng/mL
+  tmax = 18, # review p. 8: Tmax 18 +/- 11 h
+  auclast = 87, # review p. 8: AUC0-144 87 +/- 28 ng.h/mL
+  half.life = 14.5 # review p. 8: apparent t1/2 after removal 14.5 +/- 6.2 h
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  nca_res, reference,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL", half.life = "h")
+)
+knitr::kable(cmp)
+attr(cmp, "footnote")
+
+auc_sim <- median(as.data.frame(nca_res)$PPORRES[as.data.frame(nca_res)$PPTESTCD == "auclast"])
+stopifnot(abs(auc_sim / 87 - 1) < 0.25)
+```
+
+Exposure (AUC0-144) agrees with the FEN-FRA-4 children: it is set by the
+apparent clearance, which is what the reviewers' model was built to estimate.
+The shape of the profile does not: the model peaks at patch removal (72 h)
+with a lower Cmax, and declines with its elimination half-life of about
+7 hours, whereas the observed profiles peaked earlier (18 h) and declined more
+slowly after removal (14.5 h), as the release from the skin depot under the
+patch continues after removal. The review does not report the transdermal
+input model of its NONMEM fit (see below), so these rows are flagged by design
+and the model should be used for average and steady-state exposure, not for
+the time course within a patch interval or after removal.
+
+# Assumptions and deviations
+
+* **Who fitted the model.** The FDA reviewers fitted it (Clinical
+  Pharmacology and Biopharmaceutics review, NONMEM). The sponsor's own SAS
+  linear mixed-effects analysis prints no coefficients and is not packaged.
+* **Typical-value only.** The review prints only the two covariate
+  relationships. Between-subject variability and residual error are not
+  reported; appendix 6.4 ("Nonmem Analysis"), listed in the review's table of
+  contents, is not part of the released approval package. The model has no
+  etas and a residual proportional SD fixed at 0.
+* **Transdermal input.** The review says the NONMEM structure was taken from
+  the reviewers' WinNonlin percutaneous model but reports none of its input
+  parameters. The patch is represented here as a zero-order input into the
+  central compartment at the patch's nominal delivery rate for the wearing
+  time (`amt = rate * 72`, `rate` = nominal ug/h), with the unknown
+  bioavailability absorbed into the apparent CL/F and V/F. This reproduces the
+  reviewers' own use of the model, Css = (dosing rate) / (CL/F), exactly, but
+  not the delay and post-removal tail produced by the skin depot.
+* **One volume.** The review reports a single apparent volume (Vd/f), so the
+  model has one compartment. The WinNonlin fits of FEN-FRA-4 had a central and
+  a peripheral volume; whether the NONMEM model kept the peripheral
+  compartment is not stated.
+* **Units.** The equations are printed without units; L/h for CL/F and L for
+  Vd/F follow from the post hoc table printed directly below them and from the
+  fact that the equations reproduce that table.
+* **Covariate ranges.** Both relationships are linear and uncentred; they were
+  fitted to children of 11-139 kg and 0.5-2.4 m^2 BSA and should not be
+  extrapolated outside that range, in particular not to adults.
+* **Virtual cohorts.** Heights are not reported for the pooled dataset by age
+  band (the height rows of the medical review's Table 3 for the two older
+  groups repeat the weight values) nor for the FEN-FRA-4 children, so heights
+  come from approximate CDC growth medians.
+* **Subject count.** The reviewers' post hoc table counts 273 subjects while
+  the sponsor's pooled dataset held 242; the review does not explain the
+  difference.
