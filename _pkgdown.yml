@@ -6066,6 +6066,8 @@ navbar:
         href: articles/Muliaditan_2025_mab_mpbpk.html
       - text: "Mab mpbpk nhp (Muliaditan 2025)"
         href: articles/Muliaditan_2025_mab_mpbpk.html
+      - text: "Magnesium qsp (Upton 2005)"
+        href: articles/Upton_2005_magnesium.html
       - text: "Magnesium sulfate (Easterling 2018)"
         href: articles/Easterling_2018_magnesium_sulfate.html
       - text: "MagnesiumSulfate (Deng 2024)"
@@ -14632,6 +14634,7 @@ articles:
   - articles/Ulaszek_2026_tafamidis
   - articles/Ulldemolins_2015_meropenem
   - articles/Umpierrez_2021_cyclosporine
+  - articles/Upton_2005_magnesium
   - articles/Upton_2025_cycloserine_clofazimine
   - articles/Urien_2004_cisplatin
   - articles/Urien_2005_capecitabine
