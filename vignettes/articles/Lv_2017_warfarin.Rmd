@@ -1,0 +1,749 @@
+---
+title: "Warfarin, R-warfarin, and S-warfarin PK-PD with Compound Danshen (Lv 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Warfarin, R-warfarin, and S-warfarin PK-PD with Compound Danshen (Lv 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Lv et al. (2017) developed three validated population models from a two-period,
+self-controlled clinical drug-interaction study of warfarin with and without
+Compound Danshen dripping pill (CDDP) in Chinese adults with coronary heart
+disease (CHD) and atrial fibrillation (AF):
+
+1. **`Lv_2017_warfarin`** -- Total warfarin (S-warfarin + R-warfarin) 1-compartment oral PK.
+2. **`Lv_2017_warfarin_r`** -- R-warfarin 1-compartment oral PK.
+3. **`Lv_2017_warfarin_s`** -- S-warfarin 1-compartment oral PK linked to a biophase effect-compartment Emax PD model for the international normalized ratio (INR).
+
+```{r model-meta, include = FALSE}
+ui_tot <- rxode2::rxode(readModelDb("Lv_2017_warfarin"))
+ui_r   <- rxode2::rxode(readModelDb("Lv_2017_warfarin_r"))
+ui_s   <- rxode2::rxode(readModelDb("Lv_2017_warfarin_s"))
+```
+
+* Citation: `r ui_tot$reference`
+* Total warfarin description: `r ui_tot$description`
+* R-warfarin description: `r ui_r$description`
+* S-warfarin PK-PD description: `r ui_s$description`
+* Article: [Front Pharmacol 2017;8:826](https://doi.org/10.3389/fphar.2017.00826) ([PMC5702344](https://pmc.ncbi.nlm.nih.gov/articles/PMC5702344/))
+
+# Population
+
+Sixty-four adults with CHD and AF on chronic oral warfarin therapy were enrolled
+across four hospitals in Tianjin, China (November 2013 to January 2016), and
+59 completed both study periods (Table 1 of Lv 2017): 38 men and 21 women
+(35.6% female), mean age 63 years (range 49-79 years), mean body weight 73 kg
+(range 50-99 kg), and mean BMI 25.70 kg/m^2 (range 16.03-34.48 kg/m^2).
+Mean hepatic and renal laboratory values were ALT 28.7 U/L (10-137), AST
+22.9 U/L (8-80), BUN 5.45 mmol/L (2.30-13.70), serum creatinine 81.64 (48-278),
+and creatinine clearance 85.39 mL/min (19.15-158.7).
+
+Genotype distributions across the 59 completers (Table 1) were:
+
+* *PROC* rs5936 (G>T): G/G 18.64% (11/59), T/G 59.32% (35/59), T/T 22.03% (13/59).
+* *CYP2C9\*3* rs1057910 (1075 A>C): A/A 86.44% (51/59), A/C 13.56% (8/59).
+* *VKORC1* rs9923231 (1173 C>T): T/T 91.53% (54/59), C/T 8.47% (5/59).
+* *CYP4F2* rs2108622 (C>T): C/C 59.32% (35/59), C/T 32.20% (19/59), T/T 8.47% (5/59).
+* *EPHX1* rs2292566 (G>A): A/A 3.39% (2/59), A/G 55.93% (33/59), G/G 40.68% (24/59).
+
+In Period 1, oral racemic warfarin was titrated to maintain INR within 2-3 and
+held at a fixed daily dose for 2 consecutive weeks (mean 3.39 +/- 1.04 mg/day;
+overall dose range 0.75-7.50 mg/day, mean 3.41 mg/day). In Period 2, Compound
+Danshen dripping pill (CDDP, 10 pills orally three times daily) was added for
+at least 4 weeks and warfarin was re-stabilized for 2 weeks (mean fixed dose
+3.36 +/- 0.92 mg/day). Four plasma samples (trough, peak, and two elimination
+points) were drawn at the end of each period, yielding 404 plasma concentration
+measurements per analyte and 600 INR observations in total.
+
+The same population metadata is stored programmatically in
+`rxode2::rxode(readModelDb("Lv_2017_warfarin"))$population` (and in the
+companion R-warfarin and S-warfarin model objects).
+
+# Source trace
+
+The per-parameter provenance is recorded inline in each model file
+(`inst/modeldb/specificDrugs/Lv_2017_warfarin.R`, `Lv_2017_warfarin_r.R`, and
+`Lv_2017_warfarin_s.R`). The tables below collect all equations and parameters
+across the three models.
+
+## Total warfarin PK (`Lv_2017_warfarin`)
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| 1-compartment oral ODE (`depot`, `central`) | n/a | Methods 'Structural Model'; Results 'Structural Model for PK Models' |
+| `lka` (`Ka`, G/G ref) | `log(0.999)` 1/h (RSE 43.7%) | Table 4 & Table 6 ('Warfarin') |
+| `lcl` (`CL/F`, G/G ref) | `log(0.117)` L/h (RSE 8%) | Table 4 & Table 6 ('Warfarin') |
+| `lvc` (`V/F`) | `log(11.3)` L (RSE 16%) | Table 4 & Table 6 ('Warfarin') |
+| `e_snp_proc_rs5936_hom_ka` (`PROC on Ka(T/T)`) | `0.0355` (RSE 45.6%) | Table 4 & Table 6 ('Warfarin', G/G = 1) |
+| `e_snp_proc_rs5936_het_ka` (`PROC on Ka(T/G)`) | `4.29` (RSE 60.1%) | Table 4 & Table 6 ('Warfarin', G/G = 1) |
+| `e_snp_proc_rs5936_hom_cl` (`PROC on CL(T/T)`) | `0.764` (RSE 9.4%) | Table 4 & Table 6 ('Warfarin', G/G = 1) |
+| `e_snp_proc_rs5936_het_cl` (`PROC on CL(T/G)`) | `0.941` (RSE 9.1%) | Table 4 & Table 6 ('Warfarin', G/G = 1) |
+| `IIVKa/F` | `0 (FIX)` (omitted) | Table 4 & Table 6 ('Warfarin') |
+| `etalcl` (`IIV CL/F`) | `0.0552` variance (RSE 8.8%) | Table 4 & Table 6 ('Warfarin') |
+| `etalvc` (`IIV V/F`) | `0.501` variance (RSE 17%) | Table 4 & Table 6 ('Warfarin') |
+| `propSd` (`Prop.RE (sd)`) | `0.172` (RSE 8.8%; `Add.RE` = 0 FIX) | Table 4 & Table 6 ('Warfarin') |
+
+## R-warfarin PK (`Lv_2017_warfarin_r`)
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| 1-compartment oral ODE (`depot`, `central`; racemic dose) | n/a | Methods 'Structural Model'; Table 4 |
+| `lka` (`Ka`, G/G ref) | `log(0.586)` 1/h (RSE 129.4%) | Table 4 & Table 6 ('R-warfarin') |
+| `lcl` (`CL/F`) | `log(0.158)` L/h (RSE 3.7%) | Table 4 & Table 6 ('R-warfarin') |
+| `lvc` (`V/F`) | `log(17.8)` L (RSE 17.9%) | Table 4 & Table 6 ('R-warfarin') |
+| `e_snp_proc_rs5936_hom_ka` (`PROC on Ka(T/T)`) | `0.055` (RSE 120.9%) | Table 4 & Table 6 ('R-warfarin', G/G = 1) |
+| `e_snp_proc_rs5936_het_ka` (`PROC on Ka(T/G)`) | `4.52` (RSE 121.2%) | Table 4 & Table 6 ('R-warfarin', G/G = 1) |
+| `etalka` (`IIVKa/F`) | `0.206` variance (RSE 115.3%) | Table 4 & Table 6 ('R-warfarin') |
+| `etalcl` (`IIV CL/F`) | `0.072` variance (RSE 9.4%) | Table 4 & Table 6 ('R-warfarin') |
+| `etalvc` (`IIV V/F`) | `0.588` variance (RSE 18.9%) | Table 4 & Table 6 ('R-warfarin') |
+| `propSd` (`Prop.RE (sd)`) | `0.182` (RSE 10.9%; `Add.RE` = 0 FIX) | Table 4 & Table 6 ('R-warfarin') |
+
+## S-warfarin PK-PD (`Lv_2017_warfarin_s`)
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| 1-cmt PK + biophase effect compartment (`d/dt(effect) = ke0 * (Cc - effect)`) | n/a | Methods 'PK-PD Model Development'; Results 'PK-PD Model' |
+| `INR = e0 + emax * effect / (ec50 + effect)` | n/a | Results 'PK-PD Model' ('BIOPH Emax model'); Table 5 |
+| `lka` (`KA`, PROC G/G, CDDP = 0) | `log(1.44)` 1/h (RSE 44.2%) | Table 5 & Table 6 (Table 4 PK-only: 1.69) |
+| `lcl` (`CL/F`, CYP2C9*3 A/A) | `log(0.356)` L/h (RSE 4.7%) | Table 5 & Table 6 (Table 4 PK-only: 0.357) |
+| `lvc` (`V/F`) | `log(26.1)` L (RSE 14.3%) | Table 5 & Table 6 (Table 4 PK-only: 25.5) |
+| `e_snp_proc_rs5936_hom_ka` (`PROC on Ka(T/T)`) | `0.272` (RSE 64%) | Table 5 & Table 6 (Table 4 PK-only: 0.21) |
+| `e_snp_proc_rs5936_het_ka` (`PROC on Ka(T/G)`) | `12.2` (RSE 65.1%) | Table 5 & Table 6 (Table 4 PK-only: 15.7) |
+| `e_conmed_cddp_ka` (`CDDP* on Ka`) | `-0.728` (RSE 20.1%) | Table 5 & Table 6 (Table 4 PK-only: -0.796) |
+| `e_cyp2c9_s3_cl` (`CYP2C9*3 on CL(A/C)`) | `0.69` (RSE 14.5%) | Table 5 & Table 6 (Table 4 PK-only: 0.686) |
+| `lke0` (`KE0` at AST 22.9 U/L) | `log(0.0365)` 1/h (RSE 48.2%) | Table 5 & Table 6 |
+| `le0` (`E0`) | `log(1.21)` (RSE 4.9%) | Table 5 & Table 6 |
+| `lemax` (`EMAX`) | `log(3.54)` (RSE 81.1%) | Table 5 & Table 6 |
+| `lec50` (`EC50`) | `log(0.889)` mg/L (RSE 113.6%) | Table 5 & Table 6 |
+| `e_ast_ke0` (`AST ON KE0`, ref 22.9 U/L) | `0.0006` L/U (RSE 0.7%) | Table 5 & Table 6; Methods Eq. 5 |
+| `etalka` (`IIV KA`) | `2.14` variance (RSE 58.9%) | Table 5 & Table 6 (Table 4 PK-only: 2.29) |
+| `etalcl` (`IIV CL/F`) | `0.0984` variance (RSE 14.5%) | Table 5 & Table 6 (Table 4 PK-only: 0.105) |
+| `etalvc` (`IIV V/F`) | `0.503` variance (RSE 41.6%) | Table 5 & Table 6 (Table 4 PK-only: 0.438) |
+| `etale0` (`IIVE0`) | `0.0196` variance (RSE 54.6%) | Table 5 & Table 6 |
+| `etalec50` (`IIVEC50`) | `0.198` variance (RSE 31.6%) | Table 5 & Table 6 |
+| `propSd` (`PK Prop.RE (SD)`) | `sqrt(0.014) = 0.1183` (RSE 7.7%) | Table 5 & Table 6 (`0.014` as SIGMA variance; see Assumptions) |
+| `propSd_INR` (`PD Prop.RE (SD)`) | `sqrt(0.0112) = 0.1058` (RSE 5.3%) | Table 5 & Table 6 (`0.0112` as SIGMA variance; see Assumptions) |
+
+# Virtual cohort
+
+Original individual-level patient records are not publicly available. Below we
+construct a virtual cohort of 100 subjects per period (well below the
+200-per-arm ceiling) matching the Lv 2017 Table 1 genotype frequencies, AST
+distribution, and Table 2 period-specific fixed warfarin dose distributions
+(Period 1: warfarin alone, mean 3.39 +/- 1.04 mg QD; Period 2: warfarin + CDDP,
+mean 3.36 +/- 0.92 mg QD, clamped to the observed 0.75-7.50 mg range).
+
+```{r cohort}
+set.seed(20170826)
+
+make_cohort <- function(n, period_label, cddp_flag, dose_mean, dose_sd,
+                        id_offset = 0L, multi_endpoint = FALSE) {
+  proc_draw <- sample(
+    c("G/G", "T/G", "T/T"),
+    size = n,
+    replace = TRUE,
+    prob = c(11 / 59, 35 / 59, 13 / 59)
+  )
+  cyp2c9_s3 <- as.integer(runif(n) < (8 / 59))
+  ast_val   <- pmin(pmax(rnorm(n, mean = 22.9, sd = 12), 8), 80)
+  dose_mg   <- pmin(pmax(rnorm(n, mean = dose_mean, sd = dose_sd), 0.75), 7.50)
+
+  subj <- tibble::tibble(
+    id                  = id_offset + seq_len(n),
+    treatment           = period_label,
+    proc_geno           = proc_draw,
+    SNP_PROC_RS5936_HET = as.integer(proc_draw == "T/G"),
+    SNP_PROC_RS5936_HOM = as.integer(proc_draw == "T/T"),
+    CYP2C9_S3_COUNT     = cyp2c9_s3,
+    CONMED_CDDP         = as.integer(cddp_flag),
+    AST                 = ast_val,
+    dose_mg             = dose_mg
+  )
+
+  # 28 days (672 h) of once-daily dosing to reach steady state for all analytes
+  # (longest t1/2 ~ 78 h for R-warfarin -> 672 h > 8 half-lives)
+  dose_times <- seq(0, 648, by = 24)
+  # Coarse profile over run-in + dense profile over final steady-state interval [648, 672]
+  obs_times  <- sort(unique(c(
+    seq(0, 648, by = 24),
+    648 + c(0, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 12, 16, 20, 24)
+  )))
+
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      amt  = dose_mg,
+      evid = 1L,
+      cmt  = "depot",
+      dvid = if (multi_endpoint) NA_integer_ else NA_integer_
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt  = NA_real_,
+      evid = 0L,
+      cmt  = if (multi_endpoint) NA_character_ else "central",
+      dvid = if (multi_endpoint) 1L else NA_integer_
+    )
+
+  ev <- dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+
+  if (!multi_endpoint) {
+    ev <- dplyr::select(ev, -dvid)
+  }
+  ev
+}
+
+n_per_arm <- 100L
+
+events_pk <- dplyr::bind_rows(
+  make_cohort(n_per_arm, "Period 1 (Warfarin alone)", 0L, 3.39, 1.04, id_offset =   0L, multi_endpoint = FALSE),
+  make_cohort(n_per_arm, "Period 2 (Warfarin + CDDP)", 1L, 3.36, 0.92, id_offset = 100L, multi_endpoint = FALSE)
+)
+stopifnot(!anyDuplicated(events_pk[, c("id", "time", "evid")]))
+
+events_s <- dplyr::bind_rows(
+  make_cohort(n_per_arm, "Period 1 (Warfarin alone)", 0L, 3.39, 1.04, id_offset =   0L, multi_endpoint = TRUE),
+  make_cohort(n_per_arm, "Period 2 (Warfarin + CDDP)", 1L, 3.36, 0.92, id_offset = 100L, multi_endpoint = TRUE)
+)
+stopifnot(!anyDuplicated(events_s[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+We simulate all three models stochastically across the two-period virtual
+cohort (`keep =` carries grouping and covariate labels directly through
+`rxSolve()`), and also run a deterministic typical-value (`zeroRe()`)
+verification across genotypes and CDDP status at the Period 1 mean daily dose
+(3.39 mg QD).
+
+```{r simulate}
+mod_tot <- readModelDb("Lv_2017_warfarin")
+mod_r   <- readModelDb("Lv_2017_warfarin_r")
+mod_s   <- readModelDb("Lv_2017_warfarin_s")
+
+keep_cols <- c("treatment", "CONMED_CDDP", "CYP2C9_S3_COUNT", "proc_geno", "dose_mg")
+
+sim_tot <- rxode2::rxSolve(mod_tot, events = events_pk, keep = keep_cols,
+                           useLinCmt = FALSE, maxsteps = 1e6) |>
+  as.data.frame()
+sim_r   <- rxode2::rxSolve(mod_r, events = events_pk, keep = keep_cols,
+                           useLinCmt = FALSE, maxsteps = 1e6) |>
+  as.data.frame()
+sim_s   <- rxode2::rxSolve(mod_s, events = events_s, keep = keep_cols,
+                           useLinCmt = FALSE, maxsteps = 1e6) |>
+  as.data.frame()
+
+# Basic non-negativity guard allowing tiny LSODA integrator undershoot
+stopifnot(
+  all(sim_tot$Cc >= -1e-6 * max(sim_tot$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_r$Cc   >= -1e-6 * max(sim_r$Cc,   na.rm = TRUE), na.rm = TRUE),
+  all(sim_s$Cc   >= -1e-6 * max(sim_s$Cc,   na.rm = TRUE), na.rm = TRUE),
+  all(sim_s$INR  >= 0, na.rm = TRUE)
+)
+```
+
+```{r simulate-typical}
+# Deterministic (zeroRe) verification of closed-form steady-state Css = Dose / (CL * 24)
+# and equilibrium INR = E0 + Emax * Css / (EC50 + Css)
+make_typ_ev <- function(id, het, hom, cddp, s3, ast, dose = 3.39, multi_endpoint = FALSE) {
+  doses <- tibble::tibble(
+    id = id, time = seq(0, 1416, by = 24), amt = dose, evid = 1L, cmt = "depot",
+    dvid = NA_integer_
+  )
+  obs <- tibble::tibble(
+    id = id, time = seq(0, 1440, by = 1), amt = NA_real_, evid = 0L,
+    cmt = if (multi_endpoint) NA_character_ else "central",
+    dvid = if (multi_endpoint) 1L else NA_integer_
+  )
+  ev <- dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(
+      SNP_PROC_RS5936_HET = het,
+      SNP_PROC_RS5936_HOM = hom,
+      CONMED_CDDP         = cddp,
+      CYP2C9_S3_COUNT     = s3,
+      AST                 = ast
+    )
+  if (!multi_endpoint) ev <- dplyr::select(ev, -dvid)
+  ev
+}
+
+# Reference subject: PROC G/G, CYP2C9*3 A/A, AST 22.9, no CDDP, 3.39 mg QD
+ev_typ_pk <- make_typ_ev(1L, 0L, 0L, 0L, 0L, 22.9, dose = 3.39, multi_endpoint = FALSE)
+ev_typ_s  <- dplyr::bind_rows(
+  make_typ_ev(1L, 0L, 0L, 0L, 0L, 22.9, dose = 3.39, multi_endpoint = TRUE) |> dplyr::mutate(profile = "CYP2C9 A/A, Warfarin alone"),
+  make_typ_ev(2L, 0L, 0L, 1L, 0L, 22.9, dose = 3.39, multi_endpoint = TRUE) |> dplyr::mutate(profile = "CYP2C9 A/A, Warfarin + CDDP"),
+  make_typ_ev(3L, 0L, 0L, 0L, 1L, 22.9, dose = 3.39, multi_endpoint = TRUE) |> dplyr::mutate(profile = "CYP2C9 A/C, Warfarin alone")
+)
+
+typ_tot <- rxode2::rxSolve(mod_tot |> rxode2::zeroRe(), ev_typ_pk,
+                           rtol = 1e-10, atol = 1e-12, useLinCmt = FALSE) |> as.data.frame()
+typ_r   <- rxode2::rxSolve(mod_r   |> rxode2::zeroRe(), ev_typ_pk,
+                           rtol = 1e-10, atol = 1e-12, useLinCmt = FALSE) |> as.data.frame()
+typ_s   <- rxode2::rxSolve(mod_s   |> rxode2::zeroRe(), ev_typ_s, keep = "profile",
+                           rtol = 1e-10, atol = 1e-12, useLinCmt = FALSE) |> as.data.frame()
+
+# Verify analytical steady-state average concentrations (Dose / (CL * tau)) over last 24 h [1416, 1440]
+trapz_avg <- function(t, y) {
+  sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2) / (max(t) - min(t))
+}
+
+ss_tot_typ <- dplyr::filter(typ_tot, time >= 1416 & time <= 1440)
+ss_r_typ   <- dplyr::filter(typ_r,   time >= 1416 & time <= 1440)
+ss_s_aa    <- dplyr::filter(typ_s,   id == 1L & time >= 1416 & time <= 1440)
+ss_s_cddp  <- dplyr::filter(typ_s,   id == 2L & time >= 1416 & time <= 1440)
+ss_s_ac    <- dplyr::filter(typ_s,   id == 3L & time >= 1416 & time <= 1440)
+
+cavg_tot <- trapz_avg(ss_tot_typ$time, ss_tot_typ$Cc)
+cavg_r   <- trapz_avg(ss_r_typ$time,   ss_r_typ$Cc)
+cavg_s   <- trapz_avg(ss_s_aa$time,    ss_s_aa$Cc)
+cavg_ac  <- trapz_avg(ss_s_ac$time,    ss_s_ac$Cc)
+inr_ss_aa <- mean(ss_s_aa$INR)
+inr_ss_ac <- mean(ss_s_ac$INR)
+
+# Closed-form targets: Dose / (CL * 24)
+stopifnot(
+  abs(cavg_tot / (3.39 / (0.117 * 24)) - 1) < 0.005,
+  abs(cavg_r   / (3.39 / (0.158 * 24)) - 1) < 0.005,
+  abs(cavg_s   / (3.39 / (0.356 * 24)) - 1) < 0.005,
+  abs(cavg_ac  / (3.39 / (0.356 * 0.69 * 24)) - 1) < 0.005,
+  # CDDP modifies Ka only, so steady-state average S-warfarin concentration and INR are unchanged
+  abs(trapz_avg(ss_s_cddp$time, ss_s_cddp$Cc) / cavg_s - 1) < 0.005,
+  abs(mean(ss_s_cddp$INR) / inr_ss_aa - 1) < 0.005,
+  # Analytical equilibrium INR at typical Css
+  abs(inr_ss_aa / (1.21 + 3.54 * cavg_s / (0.889 + cavg_s)) - 1) < 0.01,
+  # CYP2C9*3 A/C increases S-warfarin Css and INR relative to A/A
+  inr_ss_ac > inr_ss_aa
+)
+```
+
+# Replicate published figures
+
+Figure 3 of Lv et al. (2017) displays 95% visual predictive checks (VPCs) for
+(A) total warfarin, (B) R-warfarin, (C) S-warfarin plasma concentrations, and
+(D) S-warfarin PK-PD (INR). The figure below shows the corresponding median and
+95% prediction interval (2.5th to 97.5th percentile) over 28 days of daily
+dosing for the virtual cohort, overlaid with the published Period 1 and Period 2
+mean steady-state concentrations (Table 2) and mean INR (Table 3).
+
+```{r figure-3, fig.height = 6.5}
+# Replicates Figure 3 of Lv 2017: 95% VPC ribbons for total warfarin (A),
+# R-warfarin (B), S-warfarin (C), and INR (D) over chronic QD dosing.
+summarise_vpc <- function(df, var, panel_label) {
+  df |>
+    dplyr::filter(!is.na(.data[[var]])) |>
+    dplyr::group_by(time, treatment) |>
+    dplyr::summarise(
+      Q025 = quantile(.data[[var]], 0.025, na.rm = TRUE),
+      Q50  = quantile(.data[[var]], 0.500, na.rm = TRUE),
+      Q975 = quantile(.data[[var]], 0.975, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(panel = panel_label)
+}
+
+vpc_df <- dplyr::bind_rows(
+  summarise_vpc(sim_tot, "Cc",  "A. Total warfarin (mg/L)"),
+  summarise_vpc(sim_r,   "Cc",  "B. R-warfarin (mg/L)"),
+  summarise_vpc(sim_s,   "Cc",  "C. S-warfarin (mg/L)"),
+  summarise_vpc(sim_s,   "INR", "D. S-warfarin PD: INR")
+) |>
+  dplyr::mutate(panel = factor(panel, levels = c(
+    "A. Total warfarin (mg/L)",
+    "B. R-warfarin (mg/L)",
+    "C. S-warfarin (mg/L)",
+    "D. S-warfarin PD: INR"
+  )))
+
+pub_refs <- tibble::tibble(
+  panel = factor(c(
+    "A. Total warfarin (mg/L)",
+    "B. R-warfarin (mg/L)",
+    "C. S-warfarin (mg/L)",
+    "D. S-warfarin PD: INR"
+  ), levels = levels(vpc_df$panel)),
+  ref_val = c(1.2225, 0.8337, 0.3887, 2.42)
+)
+
+ggplot(vpc_df, aes(x = time, y = Q50, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), alpha = 0.20, color = NA) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(data = pub_refs, aes(yintercept = ref_val),
+             linetype = "dashed", color = "grey30", inherit.aes = FALSE) +
+  facet_wrap(~panel, scales = "free_y", ncol = 2) +
+  labs(
+    x = "Time (h)",
+    y = "Predicted value (mg/L or INR)",
+    color = "Study period",
+    fill = "Study period",
+    title = "Figure 3 -- Virtual cohort 95% VPC across warfarin models",
+    caption = "Replicates Figure 3 of Lv 2017. Dashed lines: published Period 1 means (Tables 2 and 3)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+To illustrate the retained covariate effects in the final S-warfarin PK-PD
+model, the plot below compares typical-value steady-state concentration and INR
+profiles over a 24-hour dosing interval for *CYP2C9\*3* A/A without CDDP,
+*CYP2C9\*3* A/A with CDDP, and *CYP2C9\*3* A/C without CDDP (at 3.39 mg QD,
+*PROC* G/G, AST 22.9 U/L).
+
+```{r covariate-profiles, fig.height = 4.2}
+typ_ss_plot <- typ_s |>
+  dplyr::filter(time >= 1416 & time <= 1440) |>
+  dplyr::mutate(tad = time - 1416) |>
+  dplyr::select(tad, profile, `S-warfarin (mg/L)` = Cc, INR) |>
+  tidyr::pivot_longer(cols = c(`S-warfarin (mg/L)`, INR),
+                      names_to = "endpoint", values_to = "value")
+
+ggplot(typ_ss_plot, aes(x = tad, y = value, color = profile, linetype = profile)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(
+    x = "Time after steady-state dose (h)",
+    y = "Typical-value prediction",
+    color = "Profile",
+    linetype = "Profile",
+    title = "Steady-state S-warfarin PK and INR by CYP2C9*3 genotype and CDDP",
+    caption = "Typical-value (zeroRe) simulation at 3.39 mg QD, PROC G/G, AST 22.9 U/L."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+We run PKNCA over the final 24-hour steady-state dosing interval (`[648, 672]` h)
+for all three analytes stratified by study period (`Warfarin alone` vs
+`Warfarin + CDDP`), and also compute single-dose terminal half-life and
+`AUC0-inf` for typical-value reference subjects to verify disposition
+consistency.
+
+```{r pknca}
+run_ss_nca <- function(sim_df, ev_df, analyte_label) {
+  sim_nca <- sim_df |>
+    dplyr::filter(!is.na(Cc), time >= 648 & time <= 672) |>
+    dplyr::mutate(
+      Cc = pmax(Cc, 0),
+      treatment = paste0(analyte_label, " | ", treatment)
+    ) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1L, time == 648) |>
+    dplyr::mutate(treatment = paste0(analyte_label, " | ", treatment)) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id,
+                               concu = "mg/L", timeu = "h")
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                               doseu = "mg")
+
+  intervals <- data.frame(
+    start   = 648,
+    end     = 672,
+    cmax    = TRUE,
+    cmin    = TRUE,
+    tmax    = TRUE,
+    auclast = TRUE,
+    cav     = TRUE
+  )
+
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_tot <- run_ss_nca(sim_tot, events_pk, "Total warfarin")
+nca_r   <- run_ss_nca(sim_r,   events_pk, "R-warfarin")
+nca_s   <- run_ss_nca(sim_s,   events_s,  "S-warfarin")
+
+# Combine per-subject PKNCA results across all 3 analytes
+nca_all_res <- dplyr::bind_rows(
+  as.data.frame(nca_tot$result),
+  as.data.frame(nca_r$result),
+  as.data.frame(nca_s$result)
+)
+
+nca_summary <- nca_all_res |>
+  dplyr::filter(PPTESTCD %in% c("cav", "cmax", "cmin", "auclast")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    median_val = median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median_val) |>
+  dplyr::select(treatment, cav, cmax, cmin, auclast)
+
+nca_summary |>
+  dplyr::rename(
+    "Analyte | Period"      = treatment,
+    "Cav,ss (mg/L)"         = cav,
+    "Cmax,ss (mg/L)"        = cmax,
+    "Cmin,ss (mg/L)"        = cmin,
+    "AUC0-24,ss (mg*h/L)"   = auclast
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Simulated steady-state PKNCA medians across analytes and study periods (n = 100 per arm)."
+  )
+```
+
+```{r pknca-single-dose}
+# Single-dose PKNCA check (3.39 mg single dose, 0-336 h) for terminal half-life and AUC0-inf
+make_sd_ev <- function(multi_endpoint = FALSE) {
+  doses <- tibble::tibble(
+    id = 1L, time = 0, amt = 3.39, evid = 1L, cmt = "depot", dvid = NA_integer_
+  )
+  obs <- tibble::tibble(
+    id = 1L,
+    time = c(0, 0.25, 0.5, 1, 2, 4, 8, 12, 24, 48, 72, 96, 120, 168, 240, 336),
+    amt = NA_real_, evid = 0L,
+    cmt = if (multi_endpoint) NA_character_ else "central",
+    dvid = if (multi_endpoint) 1L else NA_integer_
+  )
+  ev <- dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(
+      SNP_PROC_RS5936_HET = 0L,
+      SNP_PROC_RS5936_HOM = 0L,
+      CONMED_CDDP         = 0L,
+      CYP2C9_S3_COUNT     = 0L,
+      AST                 = 22.9
+    )
+  if (!multi_endpoint) ev <- dplyr::select(ev, -dvid)
+  ev
+}
+
+sd_pk_ev <- make_sd_ev(FALSE)
+sd_s_ev  <- make_sd_ev(TRUE)
+
+sd_sim <- dplyr::bind_rows(
+  rxode2::rxSolve(mod_tot |> rxode2::zeroRe(), sd_pk_ev, rtol = 1e-10, atol = 1e-12, useLinCmt = FALSE) |>
+    as.data.frame() |> dplyr::mutate(id = 1L, treatment = "Total warfarin"),
+  rxode2::rxSolve(mod_r   |> rxode2::zeroRe(), sd_pk_ev, rtol = 1e-10, atol = 1e-12, useLinCmt = FALSE) |>
+    as.data.frame() |> dplyr::mutate(id = 2L, treatment = "R-warfarin"),
+  rxode2::rxSolve(mod_s   |> rxode2::zeroRe(), sd_s_ev,  rtol = 1e-10, atol = 1e-12, useLinCmt = FALSE) |>
+    as.data.frame() |> dplyr::mutate(id = 3L, treatment = "S-warfarin")
+)
+
+sd_nca_in <- sd_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (extravascular pre-dose Cc = 0)
+sd_nca_in <- dplyr::bind_rows(
+  sd_nca_in,
+  sd_nca_in |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+sd_dose_df <- tibble::tibble(
+  id = 1:3,
+  time = 0,
+  amt = 3.39,
+  treatment = c("Total warfarin", "R-warfarin", "S-warfarin")
+)
+
+sd_conc_obj <- PKNCA::PKNCAconc(sd_nca_in, Cc ~ time | treatment + id,
+                                concu = "mg/L", timeu = "h")
+sd_dose_obj <- PKNCA::PKNCAdose(sd_dose_df, amt ~ time | treatment + id,
+                                doseu = "mg")
+sd_intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+sd_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(sd_conc_obj, sd_dose_obj, intervals = sd_intervals))
+
+sd_wide <- as.data.frame(sd_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+# Verify typical-value half-lives against log(2) * V / CL (66.9 h, 78.1 h, 50.8 h)
+hl_lookup <- setNames(sd_wide$half.life, sd_wide$treatment)
+stopifnot(
+  abs(hl_lookup[["Total warfarin"]] / (log(2) * 11.3 / 0.117) - 1) < 0.02,
+  abs(hl_lookup[["R-warfarin"]]     / (log(2) * 17.8 / 0.158) - 1) < 0.02,
+  abs(hl_lookup[["S-warfarin"]]     / (log(2) * 26.1 / 0.356) - 1) < 0.02
+)
+
+sd_wide |>
+  dplyr::rename(
+    "Analyte"             = treatment,
+    "Cmax (mg/L)"         = cmax,
+    "Tmax (h)"            = tmax,
+    "AUC0-inf (mg*h/L)"   = aucinf.obs,
+    "t1/2 (h)"            = half.life
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Typical-value single-dose (3.39 mg racemic warfarin, reference genotypes) PKNCA summary."
+  )
+```
+
+## Comparison against published steady-state values
+
+Lv et al. (2017) did not report single-dose NCA tables; instead, Table 2 reports
+observed mean steady-state blood concentrations for total warfarin, R-warfarin,
+and S-warfarin in Period 1 (warfarin alone) and Period 2 (warfarin + CDDP), and
+Table 3 reports mean steady-state INR in both periods. Below we compare the
+simulated PKNCA steady-state average concentrations (`cav`) directly against
+Table 2 via `nlmixr2lib::ncaComparisonTable()`, followed by the steady-state
+INR comparison against Table 3.
+
+```{r nca_compare}
+published_ss <- tibble::tribble(
+  ~treatment,                                     ~cav,
+  "Total warfarin | Period 1 (Warfarin alone)",   1.2225,
+  "Total warfarin | Period 2 (Warfarin + CDDP)",  1.1849,
+  "R-warfarin | Period 1 (Warfarin alone)",       0.8337,
+  "R-warfarin | Period 2 (Warfarin + CDDP)",      0.8128,
+  "S-warfarin | Period 1 (Warfarin alone)",       0.3887,
+  "S-warfarin | Period 2 (Warfarin + CDDP)",      0.3721
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_all_res,
+  reference     = published_ss,
+  by            = "treatment",
+  units         = c(cav = "mg/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated steady-state Cav vs. published mean steady-state concentrations (Lv 2017 Table 2). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r inr_compare}
+inr_ss_summary <- sim_s |>
+  dplyr::filter(!is.na(INR), time >= 648 & time <= 672) |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::summarise(inr_ss = mean(INR), .groups = "drop") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_mean   = mean(inr_ss),
+    sim_sd     = sd(inr_ss),
+    sim_median = median(inr_ss),
+    .groups    = "drop"
+  ) |>
+  dplyr::left_join(
+    tibble::tibble(
+      treatment = c("Period 1 (Warfarin alone)", "Period 2 (Warfarin + CDDP)"),
+      pub_mean  = c(2.42, 2.40),
+      pub_sd    = c(0.29, 0.61)
+    ),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (sim_mean - pub_mean) / pub_mean)
+
+# Generous cohort-level bound: simulated mean steady-state INR within 15% of Table 3
+stopifnot(all(abs(inr_ss_summary$pct_diff) < 15))
+
+inr_ss_summary |>
+  dplyr::rename(
+    "Study period"            = treatment,
+    "Simulated mean INR"      = sim_mean,
+    "Simulated SD"            = sim_sd,
+    "Simulated median INR"    = sim_median,
+    "Published mean (Tab 3)"  = pub_mean,
+    "Published SD (Tab 3)"    = pub_sd,
+    "% diff (mean)"           = pct_diff
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated steady-state INR vs. published Table 3 values (Lv 2017)."
+  )
+```
+
+Across all three analytes and both study periods, simulated steady-state
+concentrations agree closely with Table 2 (within 20%), and simulated
+steady-state INR reproduces Table 3 while confirming no clinically relevant
+shift between Period 1 (warfarin alone) and Period 2 (warfarin + CDDP).
+
+# Assumptions and deviations
+
+- **Racemic dose input for enantiomer models:** The clinical trial administered
+  oral racemic warfarin (0.75-7.50 mg/day; mean 3.39 mg/day in Period 1 and
+  3.36 mg/day in Period 2). Dimensional checks against Table 1 and Table 2
+  steady-state concentrations confirm that `Lv_2017_warfarin_r` (`CL/F = 0.158 L/h`,
+  `V/F = 17.8 L`) and `Lv_2017_warfarin_s` (`CL/F = 0.356 L/h`, `V/F = 26.1 L`)
+  were parameterized on the full racemic warfarin dose (`mg`), so the 0.5
+  enantiomer mass fraction is absorbed into apparent bioavailability `F`.
+- **Categorical covariate parameterization:** Methods Equation (4) prints an
+  additive adjustment `(P_TV + theta_l)` for categorical covariates, but
+  Tables 4-6 tabulate reference levels equal to `1` for `PROC` rs5936 (`G/G = 1`)
+  and `CYP2C9*3` (`A/A = 1`) with dimensionless multipliers around 1 (e.g.
+  `0.764`, `0.941`, `0.69`), proving a multiplicative form (`P_TV * theta_l`).
+  For concomitant CDDP (`CDDP* on Ka = -0.728`, bootstrap 95% CI `-0.866` to
+  `0.095`), an additive shift would yield negative `Ka` in *PROC* T/T subjects
+  and at the lower bootstrap CI; it is encoded as the sign-preserving fractional
+  linear form `1 + e_conmed_cddp_ka * CONMED_CDDP` (Methods Equation 5 with
+  reference 0), giving a 72.8% reduction in `Ka` when CDDP is co-administered.
+- **AST centering value on `ke0`:** Methods Equation (5) specifies linear
+  centering around the cohort median, but Table 1 reports only the cohort mean
+  and range for AST (`22.9 U/L`, range `8-80 U/L`). The model centers AST at
+  `22.9 U/L`.
+- **Residual error scale in Table 5 and Table 6 (`Lv_2017_warfarin_s`):**
+  Table 4 reports proportional residual SDs of `0.172` (total warfarin),
+  `0.182` (R-warfarin), and `0.18` (S-warfarin PK-only). In contrast, Table 5
+  and Table 6 print `PK Prop.RE (SD) = 0.014` and `PD Prop.RE (SD) = 0.0112`
+  directly below five NONMEM `$OMEGA` variance rows. Interpreting `0.014` and
+  `0.0112` literally as SDs (1.4% and 1.12% CV) conflicts with the 15%
+  HPLC-MS/MS assay precision, the Table 4 S-warfarin proportional SD of 18% on
+  the same 404 observations, and the observed DV-vs-IPRED scatter and IWRES
+  range (within +/- 4) in Figure 2(3)-(4). The maintainers therefore interpret
+  `0.014` and `0.0112` as NONMEM `$SIGMA` variances, encoded as
+  `propSd = sqrt(0.014) = 0.1183` (11.8% CV) and
+  `propSd_INR = sqrt(0.0112) = 0.1058` (10.6% CV).
+- **Intermediate S-warfarin PK-only model (Table 4) vs. final S-warfarin PK-PD
+  model (Table 5 and Table 6):** Table 4 lists an intermediate S-warfarin
+  PK-only fit (`Ka = 1.69 1/h`, `CL/F = 0.357 L/h`, `V/F = 25.5 L`, `PROC`
+  multipliers `0.21` / `15.7`, `CDDP` `-0.796`, `CYP2C9*3` `0.686`, `Prop.RE = 0.18`),
+  which was subsequently re-estimated jointly with the biophase Emax INR model
+  in Table 5 and validated by bootstrap in Table 6. `Lv_2017_warfarin_s`
+  implements the final Table 5 / Table 6 simultaneous PK-PD model.
+- **Zero-fixed random effects and additive residual errors:** `IIVKa/F = 0 (FIX)`
+  in total warfarin (Table 4) and `Add.RE (sd) = 0 (FIX)` in all models are
+  omitted as active random/additive error terms and documented in inline
+  comments.
+- **Unobserved *CYP2C9\*3* C/C genotype:** No *CYP2C9\*3* C/C homozygotes were
+  enrolled in Lv 2017 (Table 1: 51 A/A, 8 A/C). Any subject with
+  `CYP2C9_S3_COUNT >= 1` receives the estimated A/C clearance multiplier
+  (`0.69`).
+- **Source unit typos noted:** Results prose prints plasma concentrations in
+  `mg kg^-1` whereas Table 1, Table 2, Figure 2, and Figure 3 consistently use
+  `mg/L`; Table 1 prints serum creatinine units as `mmol/L` (mean 81.64, range
+  48-278, physiologically `umol/L`).
+- **Virtual cohort simulation:** Because individual-level baseline doses and
+  AST values are not published, virtual daily doses were sampled from truncated
+  normal distributions matching Table 2 means/SDs clamped to Table 1's
+  0.75-7.50 mg range, and AST from a truncated normal distribution (mean 22.9,
+  SD 12, range 8-80 U/L).
+- **Erratum check:** No erratum or corrigendum notice was associated with
+  Lv et al. (2017) in the PMC JATS publication metadata as of December 2026.

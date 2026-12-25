@@ -17675,6 +17675,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Yang_2025_afatinib_mouse.R` (pharmacodynamic synergy on the Simeoni linear-kill potency: `drugSlope * (1 + e_conmed_hadb1_drugSlope * CONMED_HADB1)` with `e_conmed_hadb1_drugSlope = 0.45`, i.e. a 1.45-fold afatinib potency with HAD-B1 400 mg/kg/day; Yang 2025 Table 3 and Equations 10-11, doi:10.3390/ph18050748).
 - **Notes:** Member of the `CONMED_<agent>` family; like [[CONMED_WUZHI]] and [[CONMED_SDT]] the token is the preparation name rather than an INN, because a multi-constituent herbal extract has no single INN. Unlike those two (pharmacokinetic perpetrators), HAD-B1's founding effect is pharmacodynamic: afatinib exposure was unchanged with HAD-B1 in mice, and HAD-B1 constituents were not detectable in serum, so the indicator stands in for an unmeasured exposure. It was estimated at one HAD-B1 dose (400 mg/kg/day orally in mice), so it carries no dose dimension; a paper that varies the HAD-B1 dose should register a `DOSE_HADB1_<units>` column instead.
 
+### CONMED_CDDP (**canonical for concomitant Compound Danshen dripping pill (CDDP) coadministration indicator**)
+- **Description:** 1 = subject is receiving Compound Danshen dripping pill (CDDP) concurrently with the modeled drug; 0 = no concomitant CDDP. CDDP (a standardised Chinese patent medicine containing *Radix salvia miltiorrhizae*, *Radix notoginseng*, and *Borneolum*, dosed as 10 dripping pills orally three times daily in the founding clinical study) is co-prescribed with warfarin in patients with coronary heart disease and atrial fibrillation. Time-varying when the study spans sequential periods off and on CDDP; time-fixed in parallel-group designs.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (no concomitant CDDP; warfarin alone in period 1 of the founding self-controlled study).
+- **Source aliases:**
+  - `CDDP` -- used in `Lv_2017_warfarin_s.R` (Lv 2017 Tables 4 and 5 footnote: "When CDDP was 0 represented the first period that patients was not administrated CDDP, and CDDP was 1 represented the second period that patients was administrated CDDP").
+- **Example models:** `Lv_2017_warfarin_s.R` (fractional linear effect on S-warfarin absorption rate constant Ka: `ka *= (1 + e_conmed_cddp_ka * CONMED_CDDP)` with `e_conmed_cddp_ka = -0.728` in the final S-warfarin PK-PD model, Lv 2017 Table 5; `-0.796` in the intermediate PK-only fit, Table 4).
+- **Notes:** Member of the auto-approved `CONMED_<agent>` family; like [[CONMED_WUZHI]], [[CONMED_SDT]], and [[CONMED_HADB1]], the token names the standardised multi-herb product because it has no single INN. In Lv 2017, CDDP showed no clinically significant effect on steady-state warfarin dose, concentrations, or INR, and the absorption effect on S-warfarin Ka carried large uncertainty (Ka RSE 44.2%, bootstrap 95% CI for the CDDP effect -0.866 to 0.095).
+
 ### CONMED_LCM (**canonical for lacosamide (monotherapy or coadministration) indicator**)
 - **Description:** 1 = subject is on lacosamide (LCM) at the observation, 0 = not on lacosamide. In an active-controlled monotherapy trial (SP0993) the indicator identifies the LCM arm (the CBZ-CR arm gets 0). In adjunctive-treatment cohorts the same canonical would flag concomitant lacosamide use. Time-varying is permitted when a study spans on / off transitions; time-fixed in monotherapy parallel-group trials.
 - **Units:** (binary)
@@ -31896,6 +31907,28 @@ expected to recur in any combined-evidence model; the rest are COPD-specific.
   - `X7A` sentinel value `999` -- used in `Lyauk_2016_methylphenidate.R` (`IF(X7A.EQ.999) CLX7A = ( 1 + THETA(14))`). Convert on ingestion with `SNP_CES1_RS115629050_MISSING = as.integer(X7A == 999)`.
 - **Example models:** `Lyauk_2016_methylphenidate.R` (linear proportional effect on apparent oral clearance, `e_snp_ces1_rs115629050_missing_cl = 0.090`, Lyauk 2016 Table 1 theta 15).
 - **Notes:** Member of the `<COV>_MISSING` family, used here for the EXTRA / EST missing-not-at-random method (see `SNP_CES1_RS71647871_MISSING` Notes). This particular flag covers an unusually large 42% of the founding cohort, for the structural assay reason recorded under `SNP_CES1_RS115629050`, and its estimated coefficient is the only one in that model whose bootstrap 95% CI spans zero (-0.0623 to 0.262) -- i.e. ungenotyped subjects are statistically indistinguishable from wild-type. Do not read a large missing fraction as a data-quality defect that could be cleaned away: here missingness is a deterministic consequence of the subject's *CES1A2* copy number, which is precisely why the founding paper classified it as missing not at random rather than missing at random.
+
+### SNP_PROC_RS5936_HET (**canonical for PROC rs5936 (G>T) heterozygous T/G genotype indicator**)
+- **Description:** Binary genotype indicator for the protein C gene (*PROC*) synonymous polymorphism rs5936 (G>T). 1 = subject is heterozygous (T/G); 0 = otherwise (the paired `SNP_PROC_RS5936_HOM` flags the T/T stratum, and both 0 denotes the G/G reference stratum). Time-fixed per subject (germline genotype).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (G/G homozygote, when paired with `SNP_PROC_RS5936_HOM` = 0).
+- **Source aliases:**
+  - `PROC` (`T/G` level) -- used in `Lv_2017_warfarin.R`, `Lv_2017_warfarin_r.R`, and `Lv_2017_warfarin_s.R` (Lv 2017 Methods Genotyping, Table 1, Table 4, and Table 5).
+- **Example models:** `Lv_2017_warfarin.R` (multipliers 4.29 on Ka and 0.941 on CL/F relative to G/G = 1; Lv 2017 Table 4), `Lv_2017_warfarin_r.R` (multiplier 4.52 on Ka; Table 4), `Lv_2017_warfarin_s.R` (multiplier 12.2 on Ka in the final PK-PD model; Table 5).
+- **Notes:** Member of the auto-approved `SNP_<GENE>_RS<rsid>` family, paired with `SNP_PROC_RS5936_HOM`. Cohort genotype distribution in Lv 2017 (n = 59 Chinese patients with CHD and AF, Table 1): G/G 18.64% (11/59), T/G 59.32% (35/59), T/T 22.03% (13/59). Distinct from `PROCALCITONIN` (serum procalcitonin biomarker).
+
+### SNP_PROC_RS5936_HOM (**canonical for PROC rs5936 (G>T) homozygous T/T genotype indicator**)
+- **Description:** Binary genotype indicator for the protein C gene (*PROC*) synonymous polymorphism rs5936 (G>T). 1 = subject is homozygous variant (T/T); 0 = otherwise (the paired `SNP_PROC_RS5936_HET` flags the T/G stratum, and both 0 denotes the G/G reference stratum). Time-fixed per subject (germline genotype).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (G/G homozygote, when paired with `SNP_PROC_RS5936_HET` = 0).
+- **Source aliases:**
+  - `PROC` (`T/T` level) -- used in `Lv_2017_warfarin.R`, `Lv_2017_warfarin_r.R`, and `Lv_2017_warfarin_s.R` (Lv 2017 Methods Genotyping, Table 1, Table 4, and Table 5).
+- **Example models:** `Lv_2017_warfarin.R` (multipliers 0.0355 on Ka and 0.764 on CL/F relative to G/G = 1; Lv 2017 Table 4), `Lv_2017_warfarin_r.R` (multiplier 0.055 on Ka; Table 4), `Lv_2017_warfarin_s.R` (multiplier 0.272 on Ka in the final PK-PD model; Table 5).
+- **Notes:** Companion to `SNP_PROC_RS5936_HET`; see that entry Notes for cohort genotype frequencies in Lv 2017.
 
 ### CES1_HAPA2_HET (**canonical for the CES1A2-bearing haplotype heterozygote indicator**)
 - **Description:** Binary indicator that a subject carries exactly one copy of the hybrid gene *CES1A2*. A *CES1* haplotype carries either the nonfunctional pseudogene *CES1P1* or the duplicated *CES1A2* segment in addition to *CES1A1*, so the diplotype is a three-level germline dosage; this column flags the heterozygous `CES1A1-CES1P1 / CES1A1-CES1A2` group. 1 = one *CES1A2* copy; 0 = otherwise (the union of the zero-copy and two-copy groups; the paired indicator `CES1_HAPA2_HOM` flags the two-copy group). Time-fixed per subject.

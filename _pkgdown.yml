@@ -11262,6 +11262,8 @@ navbar:
         href: articles/Bauer_2023_vonWillebrandFactor.html
       - text: "Warfarin (Krause 2026)"
         href: articles/Krause_2026_warfarin.html
+      - text: "Warfarin (Lv 2017)"
+        href: articles/Lv_2017_warfarin.html
       - text: "Warfarin (Nguyen 2017)"
         href: articles/Nguyen_2017_model_evaluation.html
       - text: "Warfarin (RodriguezFernandez 2024)"
@@ -11280,10 +11282,14 @@ navbar:
         href: articles/Hamberg_2007_warfarin_pkpd_pgx.html
       - text: "Warfarin r (Lane 2011)"
         href: articles/Lane_2011_warfarin.html
+      - text: "Warfarin r (Lv 2017)"
+        href: articles/Lv_2017_warfarin.html
       - text: "Warfarin s (Hamberg 2007)"
         href: articles/Hamberg_2007_warfarin_pkpd_pgx.html
       - text: "Warfarin s (Lane 2011)"
         href: articles/Lane_2011_warfarin.html
+      - text: "Warfarin s (Lv 2017)"
+        href: articles/Lv_2017_warfarin.html
       - text: "Warfarin s (Ohara 2014)"
         href: articles/Ohara_2014_warfarin_s.html
       - text: "Warfarin vk2 (Zhou 2016)"
@@ -13466,6 +13472,7 @@ articles:
   - articles/Luu_2001_d4_siloxane
   - articles/Luu_2017_nusinersen
   - articles/Luu_2022_antiVegf
+  - articles/Lv_2017_warfarin
   - articles/Lv_2024_delafloxacin
   - articles/Lv_2025_asc10a
   - articles/Ly_2023_cabozantinib

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Lv 2017 warfarin, R-warfarin, and S-warfarin PK-PD ([doi:10.3389/fphar.2017.00826](https://doi.org/10.3389/fphar.2017.00826)) -- Chinese adults with coronary heart disease and atrial fibrillation receiving warfarin with or without Compound Danshen dripping pill (registers `CONMED_CDDP`, `SNP_PROC_RS5936_HET`, `SNP_PROC_RS5936_HOM`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
