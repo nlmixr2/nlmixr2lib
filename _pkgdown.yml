@@ -7004,6 +7004,8 @@ navbar:
         href: articles/Chykharivska_2025_levetiracetam.html
       - text: "Levetiracetam (Damnjanovic 2023)"
         href: articles/Damnjanovic_2023_pediatric_antiepileptics.html
+      - text: "Levetiracetam (FDA 2005)"
+        href: articles/FDA_2005_levetiracetam.html
       - text: "Levetiracetam (Johnson 2025)"
         href: articles/Johnson_2025_levetiracetam.html
       - text: "Levetiracetam (Lin 2026)"
@@ -7018,12 +7020,10 @@ navbar:
         href: articles/Wang_2012_levetiracetam.html
       - text: "Levetiracetam dog (Munana 2018)"
         href: articles/Munana_2018_levetiracetam_dog.html
-      - text: "Levetiracetam lassen (MarstrandJoergensen 2024)"
-        href: articles/MarstrandJoergensen_2024_levetiracetam.html
-      - text: "Levetiracetam numerical (MarstrandJoergensen 2024)"
-        href: articles/MarstrandJoergensen_2024_levetiracetam.html
-      - text: "Levetiracetam singlestep (MarstrandJoergensen 2024)"
-        href: articles/MarstrandJoergensen_2024_levetiracetam.html
+      - text: "Levetiracetam seizure adult (FDA 2005)"
+        href: articles/FDA_2005_levetiracetam.html
+      - text: "Levetiracetam seizure pediatric (FDA 2005)"
+        href: articles/FDA_2005_levetiracetam.html
       - text: "Levocetirizine (Hussein 2005)"
         href: articles/Hussein_2005_levocetirizine.html
       - text: "Levocetirizine (Jeong 2024)"
@@ -15399,7 +15399,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
-  - articles/FDA_2006_celecoxib
+  - articles/FDA_2005_levetiracetam
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faelens_2022_tacrolimus
