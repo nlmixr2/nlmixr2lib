@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Smit 2020 gentamicin ([doi:10.1093/jac/dkaa312](https://doi.org/10.1093/jac/dkaa312)) -- real-world overweight and obese hospitalized adults (ward and ICU) with varying renal function, pooled with morbidly obese and non-obese adults with normal renal function.
+- Add Greene 2020 ketoprofen ([doi:10.3389/fvets.2020.585324](https://doi.org/10.3389/fvets.2020.585324)) -- rainbow trout (IV and IM) and Nile tilapia (IM R- and S-enantiomers).
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 

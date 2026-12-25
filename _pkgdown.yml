@@ -7162,6 +7162,10 @@ navbar:
         href: articles/Barter_2025_ketamine_rabbit.html
       - text: "Ketoprofen (Park 2001)"
         href: articles/Park_2001_ketoprofen.html
+      - text: "Ketoprofen trout im (Greene 2020)"
+        href: articles/Greene_2020_ketoprofen.html
+      - text: "Ketoprofen trout iv (Greene 2020)"
+        href: articles/Greene_2020_ketoprofen.html
       - text: "Ketorolac (Valitalo 2017)"
         href: articles/Valitalo_2017_ketorolac.html
       - text: "Kt474 irak4 lymphocyte (Agarwal 2025)"
@@ -11144,8 +11148,8 @@ navbar:
         href: articles/Kang_2020_quizartinib.html
       - text: "Quizartinib (Vaddady 2024)"
         href: articles/Vaddady_2024_quizartinib.html
-      - text: "R ketamine dog (Pargatzi 2024)"
-        href: articles/Pargatzi_2024_ketamine_dog.html
+      - text: "R ketoprofen tilapia (Greene 2020)"
+        href: articles/Greene_2020_ketoprofen.html
       - text: "R methadone (Aruldhas 2021)"
         href: articles/Aruldhas_2021_methadone.html
       - text: "R methadone (Megarbane 2007)"
@@ -11914,6 +11918,8 @@ navbar:
         href: articles/Pargatzi_2024_ketamine_dog.html
       - text: "S ketamine ticlopidine (Ashraf 2018)"
         href: articles/Ashraf_2018_s_ketamine_ticlopidine.html
+      - text: "S ketoprofen tilapia (Greene 2020)"
+        href: articles/Greene_2020_ketoprofen.html
       - text: "S methadone (Aruldhas 2021)"
         href: articles/Aruldhas_2021_methadone.html
       - text: "S methadone (Megarbane 2007)"
@@ -16507,7 +16513,7 @@ articles:
   - articles/Grasela_1985_phenobarbital
   - articles/Green_2003_enoxaparin
   - articles/Green_2005_enoxaparin
-  - articles/Greene_2019_tumor_resistance_qsp
+  - articles/Greene_2020_ketoprofen
   - articles/Grevel_2019_sorafenib
   - articles/Grimm_2023
   - articles/Grimsley_1999_vancomycin
