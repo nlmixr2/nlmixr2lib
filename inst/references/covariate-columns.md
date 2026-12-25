@@ -32404,3 +32404,14 @@ is the experimental condition itself, held constant for the whole solve.
   - `STUDY`, `Study I` / `Study II` -- Bienert 2020 Table 2 ('alphaCO ~ AGE + STUDY'), Table 3 (betaSTUDY) and Table 1S.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
+
+### STUDY_A6141077 (**canonical for the eplerenone pediatric long-term safety study A6141077 indicator**)
+- **Description:** 1 = record from Study A6141077, the open-label long-term safety study of eplerenone in children aged 6-16 years with hypertension (sparse PK sampling at Weeks 6 and 12); 0 = Study NE3-01-02-055, the single-dose pediatric/adult PK study with intensive sampling, pooled into the same analysis. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Study NE3-01-02-055).
+- **Source aliases:**
+  - `sigma_55` / `sigma_1077` -- FDA NDA 021437 SUPPL-5 Clinical Pharmacology BPCA review, Table 6 (study-dependent residual error of sponsor report RR 754-00063).
+- **Example models:** `FDA_2008_eplerenone.R` (selects the log-scale residual SD: 0.177 for NE3-01-02-055, 0.293 for A6141077; no effect on any PK parameter).
+- **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family. Acts on the residual error only, so simulations of a new population choose the study whose sampling design is meant.

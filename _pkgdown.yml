@@ -3616,6 +3616,8 @@ navbar:
         href: articles/Oualha_2014_epinephrine.html
       - text: "Epirubicin (Janssen 2023)"
         href: articles/Janssen_2023_pregnancy_cytotoxics.html
+      - text: "Eplerenone (FDA 2008)"
+        href: articles/FDA_2008_eplerenone.html
       - text: "Eplontersen (Diep 2022)"
         href: articles/Diep_2022_eplontersen.html
       - text: "EpoetinAlfa (PerezRuixo 2008)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2008_eplerenone
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
