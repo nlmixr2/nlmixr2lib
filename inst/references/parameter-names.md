@@ -203,12 +203,7 @@ Level vocabulary per stratifier:
 | assay quantification-limit era | `loq05`, `loq5` | entry below (`ASSAY_LOQ5` = 0 / 1) |
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
 | time window after dose | `early`, `late` | entry below |
-| diabetes | `diab`, `nodiab` | entry below (`DIS_DIAB` = 1 / 0) |
-| absorption shape | `splitpeak` | entry below (`ABS_SPLITPEAK` = 1) |
-| CAH subtype | `salt_wasting` | entry below (`DIS_CAH_SALT_WASTING` = 1) |
 | feeding state | `fasted`, `fed` | entry below (`FED` = 0 / 1) |
-| renal status | `arf`, `nrf` | entry below (`DIS_ARF` = 1 / 0) |
-| survival | `died`, `surv` | entry below (`DEATH_NEONATAL` or another `DEATH_` indicator = 1 / 0) |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
 | formulation | `odt`, `tablet`, `capsule`, `ir`, `sr`, and every `FORM_<X>` covariate as `<x>` | entries below plus covariate-columns.md |
 | RECIST measurability | `measurable`, `nonmeasurable` | entry below (`RECIST_NONMEASURABLE` = 0 / 1) |
@@ -230,7 +225,7 @@ level for the complement of an indicator (`male`, `ada_neg`,
 `nsclc_nonsquam`, `im`, `adult`, `nopmea`) or for a stratifier with no
 covariate family takes a `stratum-level` entry here. The population, assay,
 sampling-design, time-window and mixture-class stratifiers were ratified
-2026-12-02; the diabetes and feeding-state stratifiers 2026-12-07. A level that names a
+2026-12-02; the feeding-state stratifier 2026-12-07. A level that names a
 further assay of the same kind (another immunoassay or chromatographic method)
 joins the assay entry. A new **stratifier** -- age band, centre, formulation,
 sampling site (venous vs capillary) -- is a new family and needs a maintainers' ruling
@@ -431,56 +426,12 @@ rather than names awaiting a ruling.
 - **Time after infection.** The same levels also name the two windows of a rate that a bacterial-infection model switches at a stated day after the infecting inoculum: `lkgrow_early` / `lkgrow_late` in the `Ernest_2023_*_mouse.R` family carry the Kg up to and after day 4 after aerosol infection (maintainers' ruling 2026-12-10). The cut-off goes in the label as for the dose case.
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
 
-### diab, nodiab (**diabetes stratum levels**)
-- **Type:** stratum-level (diabetes)
-- **Role:** Subgroup of a parameter estimated separately in patients with (`diab`, `DIS_DIAB` = 1) and without (`nodiab`, `DIS_DIAB` = 0) diabetes mellitus.
-- **Source aliases:** `DM(+)` / `DM(-)` -- Park 2021 Table 3.
-- **Example models:** `Park_2021_acute_ischemic_stroke_mrs.R` (`emax_nodiab` / `emax_diab`, the typical disease-progression Emax of the modified Rankin Scale without and with diabetes, 0.445 and 0.322, each paired with the shared additive infarct-growth and NIHSS effects).
-- **Notes:** `diab` is the lower-cased remainder of the selecting indicator `DIS_DIAB`, and `nodiab` its complement. Only the diabetes split is ratified; another comorbidity used as a stratifier needs its own ruling rather than reading `DIS_<X>` as a family.
-
----
-
-### splitpeak (**absorption-shape stratum level**)
-- **Type:** stratum-level (absorption shape)
-- **Role:** Subgroup of an absorption parameter estimated separately in subjects whose observed profile has the split-peak shape (`ABS_SPLITPEAK` = 1).
-- **Source aliases:** `KA S`, `KTR S` (Jaber 2021 control-stream THETA labels).
-- **Example models:** `Jaber_2021_hydrocortisone.R` (`lka_splitpeak` = log(7.6) 1/h beside the first-order-shape `lka` = log(3.3); `lktr_splitpeak` = log(5.2) 1/h beside the Erlang-shape `lktr` = log(8.2)).
-- **Notes:** The maintainers ratified the authors' parameterisation for the founding model, in which the reference shape keeps the bare name, rather than the symmetric form used by the other stratifiers: the bare `lka` belongs to the first-order shape and the bare `lktr` to the Erlang shape, so no single level names the complement.
-
-### salt_wasting (**CAH-subtype stratum level**)
-- **Type:** stratum-level (CAH subtype)
-- **Role:** Subgroup of a parameter estimated separately in salt-wasting congenital adrenal hyperplasia (`DIS_CAH_SALT_WASTING` = 1); the simple-virilizing subtype keeps the bare name.
-- **Source aliases:** `SW`, `CORT SW` (Jaber 2021 control-stream THETA label).
-- **Example models:** `Jaber_2021_hydrocortisone.R` (`lkin_salt_wasting` = log(1.15) beside the simple-virilizing `lkin` = log(3.26)).
-- **Notes:** Ratified by the maintainers with the Jaber 2021 hydrocortisone extraction, keeping the authors' parameterisation (reference subtype on the bare name).
-
----
-
 ### fasted, fed (**feeding-state stratum levels**)
 - **Type:** stratum-level (feeding)
-- **Role:** Subgroup of a parameter estimated separately for doses taken fasted (`FED` = 0) and with food (`FED` = 1), usually the absorption rate constant, mean transit time or lag time.
-- **Source aliases:** `_fasted` / `_fed` suffixes; `Ka_fasted` / `Ka_fed`, `Tlag_fasted` / `Tlag_fed` (Chan 2021 Table 4).
-- **Example models:** `Chan_2021_gdc0334.R` (`lka_fasted` / `lka_fed`, `ltlag_fasted` / `ltlag_fed`), `Hong_2016_pregabalin.R` (`lka_fasted` / `lka_fed`, `lmtt_fasted` / `lmtt_fed`).
+- **Role:** Subgroup of a parameter estimated separately for doses taken fasted (`FED` = 0) and with food (`FED` = 1), usually the absorption rate constant, mean transit time, lag time or zero-order input duration.
+- **Source aliases:** `_fasted` / `_fed` suffixes; `Ka_fasted` / `Ka_fed`, `Tlag_fasted` / `Tlag_fed` (Chan 2021 Table 4); `D1` / `D1_FED` (FDA 2017 Mydayis review Tables 4.3.2 and 4.3.3).
+- **Example models:** `Hong_2016_pregabalin.R` (`lka_fasted` / `lka_fed`, `lmtt_fasted` / `lmtt_fed`), `FDA_2017_amphetamine_d.R` and `FDA_2017_amphetamine_l.R` (`ld1_fasted` / `ld1_fed`, the zero-order input duration into `depot`); also Chan_2021_gdc0334 (`lka_fasted` / `lka_fed`, `ltlag_fasted` / `ltlag_fed`).
 - **Notes:** Ratified 2026-12-07. A fed-state *multiplier* on a fasted value is a covariate effect `e_fed_<param>` (`e_fed_fdepot`), not a level. Meal types (high-fat, low-fat) pooled into one fed level take `fed`; a model that estimates them separately needs a further ruling.
-
----
-
-### capsule, odt, tablet (**formulation stratum levels**)
-- **Type:** stratum-level (formulation)
-- **Role:** Subgroup of a parameter (typically absorption rate `lka` or bioavailability `lfdepot`) or residual error estimated separately for an orodispersible tablet (`odt`, `FORM_ODT` = 1), conventional tablet (`tablet`, `FORM_TABLET` = 1, or the reference tablet comparator when `FORM_ODT` = 0) or capsule (`capsule`, `FORM_CAPSULE` = 1), typically on `ltlag`, `lka`, `lmtt` or `lfdepot`. Every other `FORM_<X>` covariate in covariate-columns.md supplies the level `<x>` once `formulation = "FORM_"` is wired into `R/conventions.R::stratumCovariateFamilies`.
-- **Source aliases:** `CHILD-IVITAB` / `STROMECTOL` (`ka0` / `ka1`, `F1` / `relF1`) -- Golhen 2024 Table 2 and Supplementary S10 Monolix code; `tablet` -- Knebel 2011 Table IV and Eq. 6.
-  - `tablet` / `capsule`.
-- **Example models:** `Golhen_2024_ivermectin.R` (`lka_odt` / `lka_tablet`, `etalka_odt` / `etalka_tablet`, `lfdepot_odt` / `lfdepot_tablet`, `etalfdepot_odt`, selected by `FORM_ODT`), `Knebel_2011_pantoprazole.R` (`lka_tablet`, `lfdepot_tablet`, selected by `FORM_TABLET`), `Romanski_2024_ritlecitinib.R` (`ltlag_tablet` / `ltlag_capsule`, `lka_tablet` / `lka_capsule`, selected by `FORM_CAPSULE`).
-- **Notes:** Ratified 2026-12-19 (`formulation` stratifier with levels derived from lower-cased `FORM_<X>` remainders). Listing `tablet` explicitly here also marks `tablet` as a formulation level ahead of the niraparib trial indicator `STUDY_TABLET` (`Gaffney_2026_niraparib.R`), which does not use a `_tablet` stratum suffix. `tab` is not a valid level: it is the registered total-antibody metabolite suffix, and levels stay disjoint from `registeredMetabolites`.
-
----
-
-### hr1 (**HIGHRIF1 study stratum level**)
-- **Type:** stratum-level (study)
-- **Role:** Subgroup of a parameter or residual error estimated separately in the HIGHRIF1 rifampicin dose-ranging study (Cape Town, South Africa), the complement of `STUDY_KIDH` (`STUDY_KIDH` = 0). The KIDH subgroup takes the level `kidh` derived from that covariate.
-- **Source aliases:** `HR1`, `HIGHRIF1`.
-- **Example models:** `Petermann_2026_rifampicin.R` (`propSd_Cc_hr1` beside `propSd_Cc_kidh`).
-- **Notes:** A complement level of a `STUDY_<X>` indicator, registered as the section above requires.
 
 ---
 
