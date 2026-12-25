@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hadjibabaie 2011 oral busulfan ([PMC3232103](https://pmc.ncbi.nlm.nih.gov/articles/PMC3232103/)) -- Iranian adolescents and adults undergoing hematopoietic stem cell transplantation.
+- Add Bouazza 2011 cysteamine and white-blood-cell cystine ([doi:10.1186/1750-1172-6-86](https://doi.org/10.1186/1750-1172-6-86)) -- children and adults with nephropathic cystinosis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
