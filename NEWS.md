@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2015 insulin degludec ([NDA 203313/S-02 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/44_203313%20insulin%20degludec-insulin%20aspart%20clinpharm%20prea.pdf)) -- pediatric and adult patients with type 1 diabetes mellitus.
+- Add FDA 2015 insulin degludec ([NDA 203314/S-03 / BLA 203314](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/203314-Insulin-degludec-clinpharm-prea.pdf)) -- pediatric and adult patients with type 1 diabetes mellitus.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
