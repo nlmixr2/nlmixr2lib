@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Blassmann 2016 meropenem serum and CSF ([doi:10.1186/s13054-016-1523-y](https://doi.org/10.1186/s13054-016-1523-y)) -- neurocritical care adults with proven or suspected ventriculitis.
+- Add Sambol 2015 piperaquine ([doi:10.1002/cpt.104](https://doi.org/10.1002/cpt.104)) -- young Ugandan children (6 months to 2 years old) with uncomplicated malaria.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
