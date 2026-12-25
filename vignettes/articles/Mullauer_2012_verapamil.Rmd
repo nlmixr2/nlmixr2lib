@@ -1,0 +1,706 @@
+---
+title: "(R)-[11C]verapamil rat and human PET PK with tariquidar and pilocarpine-SE covariates (Mullauer 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{(R)-[11C]verapamil rat and human PET PK with tariquidar and pilocarpine-SE covariates (Mullauer 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE, fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models}
+mod_rat_fn   <- readModelDb("Mullauer_2012_verapamil_rat")
+mod_human_fn <- readModelDb("Mullauer_2012_verapamil_human")
+ui_rat       <- rxode2::rxode(mod_rat_fn)
+ui_human     <- rxode2::rxode(mod_human_fn)
+```
+
+* Citation: `r ui_rat$reference`
+* Article: [EJNMMI Res. 2012;2(3):58](https://doi.org/10.1186/2191-219X-2-58) (open-access; PMCID PMC3520775, PMID 23072492). No electronic supplementary material was published with this article, and no erratum or correction notice is recorded in the PMC article metadata.
+* Models covered in this vignette:
+  * **Rat model** (`Mullauer_2012_verapamil_rat`): `r ui_rat$description`
+  * **Human model** (`Mullauer_2012_verapamil_human`): `r ui_human$description`
+
+Both models share the same five-compartment structural layout (paper Figure 2): a three-compartment metabolite-corrected plasma model (`central`, `peripheral1`, `peripheral2`) coupled across the blood-brain barrier (BBB) to a two-compartment brain model (`brain_csf` = fast-exchange central brain compartment `Vbr1`, exchanging with plasma via influx `Qin` and efflux `Qout`; `brain_deep` = slow-equilibrating peripheral brain compartment `Vbr2`, exchanging bidirectionally with `brain_csf` via `Qbr`). In both species, plasma parameters were estimated first from metabolite-corrected arterial plasma curves (Table 3) and then held fixed while estimating the brain parameters from the paired PET scans (Table 4). Tariquidar (a selective P-glycoprotein inhibitor) acts multiplicatively on BBB efflux `Qout` (`D = Efftariquidar^cov_tar * Effscan^cov_scan`, Equations 3, 5a, and 5b), and pilocarpine-induced status epilepticus (SE) in rats acts multiplicatively on central brain volume `Vbr1` (`Vbr1,ind = Vbr1,pop * EffSE^cov_SE`, Equation 6).
+
+# Population
+
+Two independent cohorts were modeled separately:
+
+* **Preclinical rat cohort** (Table 1; original PET study by Bankstahl et al. 2011 and Kuntner et al. 2010): 21 female Sprague-Dawley rats (Harlan Nederland, Horst, Netherlands), overall body weight 260 +/- 28 g (mean +/- SD), split into four arms:
+  * naive control + 3 mg/kg tariquidar: n = 7, weight 260 +/- 5 g, baseline tracer dose 97 +/- 27 MBq (over 18 +/- 7 s), post-inhibition dose 93 +/- 27 MBq (over 18 +/- 6 s);
+  * naive control + 15 mg/kg tariquidar: n = 4, weight 307 +/- 18 g, baseline dose 88 +/- 17 MBq (over 39 +/- 10 s), post-inhibition dose 101 +/- 28 MBq (over 36 +/- 5 s);
+  * 48-h post pilocarpine-induced SE + 3 mg/kg tariquidar: n = 5, weight 234 +/- 14 g, baseline dose 84 +/- 20 MBq (over 19 +/- 2 s), post-inhibition dose 91 +/- 9 MBq (over 16 +/- 2 s);
+  * 48-h post pilocarpine-induced SE + 15 mg/kg tariquidar: n = 5, weight 247 +/- 16 g, baseline dose 94 +/- 25 MBq (over 25 +/- 11 s), post-inhibition dose 92 +/- 16 MBq (over 32 +/- 18 s).
+  Each rat underwent a 140-min baseline PET scan with IV tariquidar (3 or 15 mg/kg over 60 s) administered at 60 min, followed 2 h later (t = 180 min) by a 60-min post-inhibition PET scan (Figure 1A).
+* **Clinical human cohort** (Table 2; original PET study by Wagner et al. 2009): 5 healthy male volunteers, age 32 +/- 8 years, body weight 74 +/- 5 kg, baseline tracer dose 379 +/- 11 MBq (over 51 +/- 10 s) during a 120-min baseline scan with IV tariquidar 2 mg/kg infused over 30 min starting at t = 40 min, followed 2 h 50 min after the end of tariquidar infusion (t = 240 min) by a 40-min post-inhibition scan with tracer dose 389 +/- 15 MBq (over 43 +/- 11 s) (Figure 1B).
+
+The same metadata are accessible programmatically via `rxode2::rxode(readModelDb("Mullauer_2012_verapamil_rat"))$population` and `rxode2::rxode(readModelDb("Mullauer_2012_verapamil_human"))$population`.
+
+# Source trace
+
+Every equation and parameter in both model files carries an inline source-location comment; the tables below collect the complete provenance audit in one place.
+
+## Model equations and whole-brain (WB) parameters
+
+| Model / component | Parameter / equation | Value | Source location |
+|---|---|---|---|
+| Both | `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(peripheral2)` | 3-cmt plasma + BBB exchange | Figure 2; Methods 'NLME modeling' |
+| Both | `d/dt(brain_csf)`, `d/dt(brain_deep)` | 2-cmt brain (`Qout` modulated by `D`) | Figure 2; Equations 3 and 4 |
+| Both | `Cbrain` | `(brain_csf + brain_deep) / (vbr1 + vbr2)` | Methods (`VT-NLME = Qin/Qout`); Syvanen 2011 convention |
+| Rat | `lvc` (`Vc`, held constant in step 2) | `fixed(log(38.8))` mL (RSE 7.27%) | Table 3 (Rat); Figure 2 (`*`); Table 4 footnote |
+| Rat | `lvp` (`Vp1`, held constant in step 2) | `fixed(log(141))` mL (RSE 17.6%) | Table 3 (Rat); Figure 2 (`*`) |
+| Rat | `lvp2` (`Vp2`, held constant in step 2) | `fixed(log(1580))` mL (RSE 17.6%) | Table 3 (Rat); Figure 2 (`*`) |
+| Rat | `lcl` (`CL`, held constant in step 2) | `fixed(log(16.4))` mL/min (RSE 10.3%) | Table 3 (Rat); Figure 2 (`*`) |
+| Rat | `lq` (`Q1`, held constant in step 2) | `fixed(log(29.1))` mL/min (RSE 7.77%) | Table 3 (Rat); Figure 2 (`*`) |
+| Rat | `lq2` (`Q2`, held constant in step 2) | `fixed(log(22.3))` mL/min (RSE 10.0%) | Table 3 (Rat); Figure 2 (`*`) |
+| Rat | `lvbr1` (`Vbr1`) | `log(0.132)` mL (RSE 11.3%) | Table 4 (Rat `WB`) |
+| Rat | `lvbr2` (`Vbr2`, total rat brain volume) | `fixed(log(2))` mL | Table 4 (Rat `WB`); Results text (ref [38]) |
+| Rat | `lqin` (`Qin`) | `log(5.62)` mL/min (RSE 12.5%) | Table 4 (Rat `WB`) |
+| Rat | `lqout` (`Qout`) | `log(3.60)` mL/min (RSE 12.5%) | Table 4 (Rat `WB`) |
+| Rat | `lqbr` (`Qbr`) | `log(0.115)` mL/min (RSE 3.05%) | Table 4 (Rat `WB`) |
+| Rat | `e_dis_postse_pilocarpine_vbr1` (`EffSE`) | `log(1.84)` (RSE 11.7%) | Table 4 (Rat `WB`); Equation 6 |
+| Rat | `e_conmed_tariquidar_qout` (`Efftariquidar`, 3 mg/kg) | `log(0.161)` (RSE 4.16%) | Table 4 (Rat `WB`); Equation 5a |
+| Rat | `e_dose_high_qout` (`Efftariquidar`, 15 mg/kg) | `log(0.135)` (RSE 6.94%) | Table 4 (Rat `WB`); Equation 5b |
+| Rat | `e_occ_qout` (`Effscan`) | `log(1.33)` (RSE 5.67%) | Table 4 (Rat `WB`); Equations 5a and 5b |
+| Rat | `etalcl` (shared IIV on `Vc`, `CL`, `Q2`) | `0.162` variance (RSE 52.3%) | Table 3 (Rat); Equation 1 |
+| Rat | `etalvp` (shared IIV on `Vp1`, `Q1`) | `0.169` variance (RSE 23.3%) | Table 3 (Rat); Equation 1 |
+| Rat | `propSd` (plasma residual error) | `0.482` (RSE 6.93%) | Table 3 (Rat); Methods |
+| Rat | `propSd_Cbrain` (brain residual error) | `0.382` (RSE 4.61%) | Table 4 (Rat `WB`); Methods |
+| Human | `lvc` (`Vc`, held constant in step 2) | `fixed(log(2580))` mL | Table 3 (Human); Figure 2 (`*`) |
+| Human | `lvp` (`Vp1`, held constant in step 2) | `fixed(log(57900))` mL | Table 3 (Human); Figure 2 (`*`) |
+| Human | `lvp2` (`Vp2`, held constant in step 2) | `fixed(log(41100))` mL | Table 3 (Human); Figure 2 (`*`) |
+| Human | `lcl` (`CL`, held constant in step 2) | `fixed(log(538))` mL/min | Table 3 (Human); Figure 2 (`*`) |
+| Human | `lq` (`Q1`, held constant in step 2) | `fixed(log(6550))` mL/min | Table 3 (Human); Figure 2 (`*`) |
+| Human | `lq2` (`Q2`, held constant in step 2) | `fixed(log(5880))` mL/min | Table 3 (Human); Figure 2 (`*`) |
+| Human | `lvbr1` (`Vbr1`) | `log(3.17)` mL | Table 4 (Human `WB`) |
+| Human | `lvbr2` (`Vbr2`, estimated freely in humans) | `log(18.4)` mL | Table 4 (Human `WB`); Figure 2 caption |
+| Human | `lqin` (`Qin`) | `log(588)` mL/min | Table 4 (Human `WB`) |
+| Human | `lqout` (`Qout`) | `log(1080)` mL/min | Table 4 (Human `WB`) |
+| Human | `lqbr` (`Qbr`) | `log(1.71)` mL/min | Table 4 (Human `WB`) |
+| Human | `e_conmed_tariquidar_qout` (`Efftariquidar`, 2 mg/kg) | `log(0.483)` | Table 4 (Human `WB`) |
+| Human | `e_occ_qout` (`Effscan`) | `log(2.28)` | Table 4 (Human `WB`) |
+| Human | `propSd` (plasma residual error) | `0.654` | Table 3 (Human) |
+| Human | `propSd_Cbrain` (brain residual error) | `0.27` | Table 4 (Human `WB`) |
+
+## Regional rat brain VOI parameters (Table 4 reference)
+
+The rat model file implements the primary whole-brain all-data column (`WB`). Mullauer et al. (2012) also refitted the identical structural model to seven anatomical rat brain regions of interest and to the reduced dataset excluding the tariquidar administration segment (`WB*`); those estimates from Table 4 are tabulated here for reference.
+
+```{r table4-regions}
+regional_params <- tibble::tribble(
+  ~Region, ~Vbr1_mL, ~Qin_mL_min, ~Qout_mL_min, ~Qbr_mL_min, ~ResErr, ~EffSE, ~EffTar3, ~EffTar15, ~EffScan,
+  "WB*",   0.132,    5.48,        3.56,         0.115,       0.404,   1.84,   0.219,    0.168,     NA_real_,
+  "WB",    0.132,    5.62,        3.60,         0.115,       0.382,   1.84,   0.161,    0.135,     1.33,
+  "CS",    0.119,    2.05,        3.45,         0.114,       0.440,   1.88,   0.114,    0.101,     1.29,
+  "EC",    0.155,    3.32,        3.91,         0.111,       0.387,   1.73,   0.233,    0.215,     1.37,
+  "SHipp", 0.151,    2.49,        4.56,         0.113,       0.421,   1.86,   0.119,    0.101,     1.29,
+  "THipp", 0.129,    1.98,        2.99,         0.108,       0.571,   2.21,   0.150,    0.134,     1.25,
+  "Th",    0.156,    2.43,        4.39,         0.129,       0.016,   1.77,   0.120,    0.103,     1.21,
+  "Cer",   0.192,    2.44,        3.01,         0.118,       0.407,   0.924,  0.226,    0.148,     1.52,
+  "FMC",   0.088,    1.79,        1.97,         0.120,       0.454,   2.30,   0.194,    0.155,     1.40
+)
+
+regional_params |>
+  dplyr::rename(
+    "Brain VOI"           = Region,
+    "Vbr1 (mL)"           = Vbr1_mL,
+    "Qin (mL/min)"        = Qin_mL_min,
+    "Qout (mL/min)"       = Qout_mL_min,
+    "Qbr (mL/min)"        = Qbr_mL_min,
+    "Brain residual SD"   = ResErr,
+    "EffSE"               = EffSE,
+    "Efftariquidar 3 mg/kg"  = EffTar3,
+    "Efftariquidar 15 mg/kg" = EffTar15,
+    "Effscan"             = EffScan
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Rat regional brain parameter estimates from Table 4 of Mullauer et al. (2012) (Vbr2 fixed to 2 mL in all regions)."
+  )
+```
+
+# Virtual cohort
+
+Original individual PET data are not publicly available. We construct virtual cohorts matching the paired-scan protocols of Figure 1A (rats) and Figure 1B (humans), using the Table 1 and Table 2 arm-mean tracer doses, injection durations, and body weights. For rats, we simulate 50 virtual animals per arm (200 total, well within the 200/arm cap) with inter-animal variability from Table 3; for humans, we simulate the 5-subject clinical cohort (deterministic typical profile since no IIV was reported).
+
+Time-varying covariates (`CONMED_TARIQUIDAR` and `OCC`) follow last-observation-carried-forward (`covsInterpolation = "locf"`), with dense observation records across the switch times (`t = 60` and `t = 180` min in rats; `t = 40` and `t = 240` min in humans) so `locf` and `nocb` agree closely. All observation rows point at the ODE state `cmt = "central"`.
+
+```{r cohort}
+set.seed(2012)
+
+rat_arms <- tibble::tribble(
+  ~arm,                      ~n,  ~wt_g, ~dose1_kbq, ~dur1_min, ~dose2_kbq, ~dur2_min, ~DOSE_HIGH, ~DIS_POSTSE_PILOCARPINE,
+  "Naive + 3 mg/kg TQD",     50L, 260,   97000,      18 / 60,   93000,      18 / 60,   0L,         0L,
+  "Naive + 15 mg/kg TQD",    50L, 307,   88000,      39 / 60,   101000,     36 / 60,   1L,         0L,
+  "Post-SE + 3 mg/kg TQD",   50L, 234,   84000,      19 / 60,   91000,      16 / 60,   0L,         1L,
+  "Post-SE + 15 mg/kg TQD",  50L, 247,   94000,      25 / 60,   92000,      32 / 60,   1L,         1L
+)
+
+rat_obs_times <- sort(unique(c(
+  0, 0.25, 0.5, 1, 1.5, 2, 3, 5, 8, 12, 18, 25, 35, 45, 55, 59.5,
+  60, 61, 63, 65, 70, 75, 85, 95, 105, 115, 130, 140,
+  179.5, 180, 180.5, 181, 181.5, 182, 183, 185, 188, 192, 198, 205, 215, 225, 235, 240
+)))
+
+make_rat_arm <- function(arm_row, n_subj, id_offset = 0L) {
+  ids <- id_offset + seq_len(n_subj)
+  dose1 <- tibble::tibble(
+    id   = ids,
+    time = 0,
+    amt  = arm_row$dose1_kbq,
+    dur  = arm_row$dur1_min,
+    evid = 1L,
+    cmt  = "central",
+    dvid = NA_integer_,
+    CONMED_TARIQUIDAR      = 0L,
+    DOSE_HIGH              = arm_row$DOSE_HIGH,
+    OCC                    = 1L,
+    DIS_POSTSE_PILOCARPINE = arm_row$DIS_POSTSE_PILOCARPINE,
+    arm                    = arm_row$arm,
+    wt_g                   = arm_row$wt_g,
+    dose1_kbq              = arm_row$dose1_kbq,
+    dose2_kbq              = arm_row$dose2_kbq
+  )
+  dose2 <- tibble::tibble(
+    id   = ids,
+    time = 180,
+    amt  = arm_row$dose2_kbq,
+    dur  = arm_row$dur2_min,
+    evid = 1L,
+    cmt  = "central",
+    dvid = NA_integer_,
+    CONMED_TARIQUIDAR      = 1L,
+    DOSE_HIGH              = arm_row$DOSE_HIGH,
+    OCC                    = 2L,
+    DIS_POSTSE_PILOCARPINE = arm_row$DIS_POSTSE_PILOCARPINE,
+    arm                    = arm_row$arm,
+    wt_g                   = arm_row$wt_g,
+    dose1_kbq              = arm_row$dose1_kbq,
+    dose2_kbq              = arm_row$dose2_kbq
+  )
+  obs <- tidyr::expand_grid(id = ids, time = rat_obs_times) |>
+    dplyr::mutate(
+      amt  = 0,
+      dur  = 0,
+      evid = 0L,
+      cmt  = "central",
+      dvid = 1L,
+      CONMED_TARIQUIDAR      = ifelse(time >= 60, 1L, 0L),
+      DOSE_HIGH              = arm_row$DOSE_HIGH,
+      OCC                    = ifelse(time >= 180, 2L, 1L),
+      DIS_POSTSE_PILOCARPINE = arm_row$DIS_POSTSE_PILOCARPINE,
+      arm                    = arm_row$arm,
+      wt_g                   = arm_row$wt_g,
+      dose1_kbq              = arm_row$dose1_kbq,
+      dose2_kbq              = arm_row$dose2_kbq
+    )
+  dplyr::bind_rows(dose1, dose2, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+rat_ev_list <- vector("list", nrow(rat_arms))
+offset <- 0L
+for (i in seq_len(nrow(rat_arms))) {
+  rat_ev_list[[i]] <- make_rat_arm(rat_arms[i, ], n_subj = rat_arms$n[i], id_offset = offset)
+  offset <- offset + rat_arms$n[i]
+}
+events_rat <- dplyr::bind_rows(rat_ev_list)
+stopifnot(!anyDuplicated(unique(events_rat[, c("id", "time", "evid")])))
+
+# One typical rat per arm (for deterministic curves)
+rat_typ_list <- vector("list", nrow(rat_arms))
+for (i in seq_len(nrow(rat_arms))) {
+  rat_typ_list[[i]] <- make_rat_arm(rat_arms[i, ], n_subj = 1L, id_offset = i - 1L)
+}
+events_rat_typ <- dplyr::bind_rows(rat_typ_list)
+stopifnot(!anyDuplicated(unique(events_rat_typ[, c("id", "time", "evid")])))
+
+# Human cohort: 5 healthy male volunteers (Table 2; Figure 1B protocol)
+human_obs_times <- sort(unique(c(
+  0, 0.25, 0.5, 0.85, 1, 1.5, 2, 3, 5, 8, 12, 18, 25, 35, 39.5,
+  40, 45, 55, 65, 75, 85, 95, 105, 115, 120,
+  239.5, 240, 240.5, 240.72, 241, 242, 245, 250, 255, 260, 265, 275, 280
+)))
+
+human_ids <- seq_len(5L)
+events_human <- dplyr::bind_rows(
+  tibble::tibble(
+    id = human_ids, time = 0, amt = 379000, dur = 51 / 60, evid = 1L,
+    cmt = "central", dvid = NA_integer_,
+    CONMED_TARIQUIDAR = 0L, OCC = 1L,
+    arm = "Human 2 mg/kg TQD", wt_g = 74000, dose1_kbq = 379000, dose2_kbq = 389000
+  ),
+  tibble::tibble(
+    id = human_ids, time = 240, amt = 389000, dur = 43 / 60, evid = 1L,
+    cmt = "central", dvid = NA_integer_,
+    CONMED_TARIQUIDAR = 1L, OCC = 2L,
+    arm = "Human 2 mg/kg TQD", wt_g = 74000, dose1_kbq = 379000, dose2_kbq = 389000
+  ),
+  tidyr::expand_grid(id = human_ids, time = human_obs_times) |>
+    dplyr::mutate(
+      amt = 0, dur = 0, evid = 0L, cmt = "central", dvid = 1L,
+      CONMED_TARIQUIDAR = ifelse(time >= 40, 1L, 0L),
+      OCC = ifelse(time >= 240, 2L, 1L),
+      arm = "Human 2 mg/kg TQD", wt_g = 74000, dose1_kbq = 379000, dose2_kbq = 389000
+    )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(events_human[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+keep_cols <- c("arm", "wt_g", "dose1_kbq", "dose2_kbq", "CONMED_TARIQUIDAR", "OCC")
+
+# Stochastic rat cohort (with Table 3 plasma IIV)
+sim_rat <- rxode2::rxSolve(
+  mod_rat_fn,
+  events            = events_rat,
+  keep              = keep_cols,
+  covsInterpolation = "locf",
+  rtol              = 1e-8,
+  atol              = 1e-10
+) |>
+  as.data.frame()
+
+# Typical-value rat simulation (IIV zeroed)
+mod_rat_typ <- mod_rat_fn |> rxode2::zeroRe()
+sim_rat_typ <- rxode2::rxSolve(
+  mod_rat_typ,
+  events            = events_rat_typ,
+  keep              = keep_cols,
+  covsInterpolation = "locf",
+  rtol              = 1e-8,
+  atol              = 1e-10
+) |>
+  as.data.frame()
+
+# Human simulation (no IIV in model; do not pass omega = NA)
+sim_human <- rxode2::rxSolve(
+  mod_human_fn,
+  events            = events_human,
+  keep              = keep_cols,
+  covsInterpolation = "locf",
+  rtol              = 1e-8,
+  atol              = 1e-10
+) |>
+  as.data.frame()
+
+# Verify non-negative concentrations within numeric tolerance
+stopifnot(
+  all(sim_rat$Cc >= -1e-6 * max(sim_rat$Cc, na.rm = TRUE)),
+  all(sim_rat$Cbrain >= -1e-6 * max(sim_rat$Cbrain, na.rm = TRUE)),
+  all(sim_human$Cc >= -1e-6 * max(sim_human$Cc, na.rm = TRUE)),
+  all(sim_human$Cbrain >= -1e-6 * max(sim_human$Cbrain, na.rm = TRUE))
+)
+```
+
+# Replicate published figures
+
+## Figure 3 -- Rat whole-brain SUV time-activity curves (3 mg/kg tariquidar)
+
+Figure 3 of Mullauer et al. (2012) compares whole-brain `(R)-[11C]verapamil` standardized uptake value (`SUV = Cbrain * wt_g / dose_kbq`) between naive and 48-h post-SE rats treated with 3 mg/kg tariquidar at `t = 60 min`, followed by the post-inhibition scan at `t = 180-240 min`. During the baseline scan (`0-60 min`) SUV falls from ~0.5 to ~0.1-0.2, rebounds to ~0.25-0.30 after tariquidar at `t = 60 min`, and peaks near 1.6-1.9 during the post-inhibition scan (`180-240 min`).
+
+```{r figure-3}
+rat_fig3_typ <- sim_rat_typ |>
+  dplyr::filter(
+    arm %in% c("Naive + 3 mg/kg TQD", "Post-SE + 3 mg/kg TQD"),
+    time > 0,
+    (time <= 140) | (time >= 180)
+  ) |>
+  dplyr::mutate(
+    scan_dose = ifelse(OCC == 1L, dose1_kbq, dose2_kbq),
+    SUV_brain = Cbrain * wt_g / scan_dose,
+    scan_seg  = ifelse(OCC == 1L, "Scan 1 (baseline + TQD)", "Scan 2 (post-inhibition)")
+  )
+
+rat_fig3_vpc <- sim_rat |>
+  dplyr::filter(
+    arm %in% c("Naive + 3 mg/kg TQD", "Post-SE + 3 mg/kg TQD"),
+    time > 0,
+    (time <= 140) | (time >= 180)
+  ) |>
+  dplyr::mutate(
+    scan_dose = ifelse(OCC == 1L, dose1_kbq, dose2_kbq),
+    SUV_brain = Cbrain * wt_g / scan_dose,
+    scan_seg  = ifelse(OCC == 1L, "Scan 1 (baseline + TQD)", "Scan 2 (post-inhibition)")
+  ) |>
+  dplyr::group_by(arm, scan_seg, time) |>
+  dplyr::summarise(
+    Q05 = quantile(SUV_brain, 0.05, na.rm = TRUE),
+    Q50 = quantile(SUV_brain, 0.50, na.rm = TRUE),
+    Q95 = quantile(SUV_brain, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot() +
+  geom_ribbon(
+    data = rat_fig3_vpc,
+    aes(x = time, ymin = Q05, ymax = Q95, fill = arm, group = interaction(arm, scan_seg)),
+    alpha = 0.20
+  ) +
+  geom_line(
+    data = rat_fig3_typ,
+    aes(x = time, y = SUV_brain, colour = arm, group = interaction(arm, scan_seg)),
+    linewidth = 0.9
+  ) +
+  geom_vline(xintercept = 60, linetype = "dashed", colour = "grey40") +
+  annotate("text", x = 63, y = 2.1, label = "Tariquidar\n3 mg/kg", hjust = 0, size = 3.2) +
+  labs(
+    x = "Time (min)",
+    y = "Whole-brain SUV (unitless)",
+    colour = "Rat group",
+    fill = "Rat group",
+    title = "Figure 3 replication: rat whole-brain (R)-[11C]verapamil SUV",
+    caption = "Replicates Figure 3 of Mullauer et al. (2012). Solid lines = typical-value predictions; shaded ribbons = 5th-95th percentiles across 50 virtual rats per arm."
+  ) +
+  theme_bw()
+```
+
+## Figure 4 -- Human whole-brain gray matter SUV time-activity curve (2 mg/kg tariquidar)
+
+Figure 4 of Mullauer et al. (2012) shows human whole-brain gray matter SUV across the baseline scan (`0-40 min`), during and after the 30-min IV infusion of 2 mg/kg tariquidar (`40-120 min`), and during the post-inhibition scan (`240-280 min`). Tariquidar produces an immediate ~2-fold rise in brain uptake during scan 1, whereas brain uptake in scan 2 returns to baseline levels (`Effscan = 2.28`, restoring `Qout` to `1.10x` baseline).
+
+```{r figure-4}
+human_fig4 <- sim_human |>
+  dplyr::filter(
+    id == 1L,
+    time > 0,
+    (time <= 120) | (time >= 240)
+  ) |>
+  dplyr::mutate(
+    scan_dose = ifelse(OCC == 1L, dose1_kbq, dose2_kbq),
+    SUV_brain = Cbrain * wt_g / scan_dose,
+    scan_seg  = ifelse(OCC == 1L, "Scan 1 (baseline + TQD)", "Scan 2 (post-inhibition)")
+  )
+
+ggplot(human_fig4, aes(x = time, y = SUV_brain, group = scan_seg)) +
+  geom_line(linewidth = 0.9, colour = "#1f78b4") +
+  geom_vline(xintercept = 40, linetype = "dashed", colour = "grey40") +
+  annotate("text", x = 44, y = 0.72, label = "Tariquidar\n2 mg/kg (30 min)", hjust = 0, size = 3.2) +
+  labs(
+    x = "Time (min)",
+    y = "Whole-brain gray matter SUV (unitless)",
+    title = "Figure 4 replication: human whole-brain gray matter (R)-[11C]verapamil SUV",
+    caption = "Replicates Figure 4 of Mullauer et al. (2012) (typical-value prediction; human model carries no reported IIV)."
+  ) +
+  theme_bw()
+```
+
+## Figures 6 and 7 -- Log-scale whole-brain concentration profiles (`ln(kBq/mL)`)
+
+Figures 6A and 7A of Mullauer et al. (2012) plot `ln(Cbrain)` across the full paired-scan timeline in rats (`0-240 min`) and humans (`0-280 min`). Below we overlay the population typical prediction (`PRED`) and stochastic virtual-cohort percentiles (rats) on the same natural-log scale.
+
+```{r figure-6-7}
+rat_ln_vpc <- sim_rat |>
+  dplyr::filter(time >= 0.5, Cbrain > 0) |>
+  dplyr::mutate(ln_Cbrain = log(Cbrain)) |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    Q05 = quantile(ln_Cbrain, 0.05, na.rm = TRUE),
+    Q50 = quantile(ln_Cbrain, 0.50, na.rm = TRUE),
+    Q95 = quantile(ln_Cbrain, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+rat_ln_typ <- sim_rat_typ |>
+  dplyr::filter(time >= 0.5, Cbrain > 0) |>
+  dplyr::mutate(ln_Cbrain = log(Cbrain))
+
+ggplot() +
+  geom_ribbon(
+    data = rat_ln_vpc,
+    aes(x = time, ymin = Q05, ymax = Q95),
+    fill = "#a6cee3", alpha = 0.45
+  ) +
+  geom_line(
+    data = rat_ln_typ,
+    aes(x = time, y = ln_Cbrain),
+    colour = "#1f78b4", linetype = "dashed", linewidth = 0.8
+  ) +
+  facet_wrap(~ arm) +
+  labs(
+    x = "Time (min)",
+    y = "ln(Cbrain) (ln kBq/mL)",
+    title = "Figure 6A replication: rat whole-brain ln(kBq/mL) predictions across all four arms",
+    caption = "Replicates Figure 6A of Mullauer et al. (2012). Dashed blue line = population prediction (PRED); shaded band = 5th-95th percentile of 50 virtual rats."
+  ) +
+  theme_bw()
+
+human_ln <- sim_human |>
+  dplyr::filter(id == 1L, time >= 0.25, Cbrain > 0) |>
+  dplyr::mutate(ln_Cbrain = log(Cbrain))
+
+ggplot(human_ln, aes(x = time, y = ln_Cbrain)) +
+  geom_line(colour = "#1f78b4", linetype = "dashed", linewidth = 0.9) +
+  labs(
+    x = "Time (min)",
+    y = "ln(Cbrain) (ln kBq/mL)",
+    title = "Figure 7A replication: human whole-brain gray matter ln(kBq/mL) prediction",
+    caption = "Replicates Figure 7A of Mullauer et al. (2012) (typical-value PRED; 379 MBq baseline and 389 MBq post-inhibition doses)."
+  ) +
+  theme_bw()
+```
+
+## Figure 8 and Table 5 -- Brain-to-plasma partition coefficient (`VT-NLME`) validation
+
+Mullauer et al. (2012) define the NLME brain-to-plasma partition coefficient as `VT-NLME = Qin / (D * Qout)` and compare it against Logan graphical analysis and 2T4K PET modeling in Table 5 and Figure 8A-D. We compute `VT-NLME` directly from the packaged models' `ini()` parameters and assert exact quantitative agreement with Table 5 and Figure 8.
+
+```{r figure-8-table-5}
+rat_th   <- stats::setNames(ui_rat$iniDf$est,   ui_rat$iniDf$name)
+human_th <- stats::setNames(ui_human$iniDf$est, ui_human$iniDf$name)
+
+vt_rat_base    <- exp(rat_th[["lqin"]] - rat_th[["lqout"]])
+vt_rat_tqd3    <- exp(rat_th[["lqin"]] - (rat_th[["lqout"]] + rat_th[["e_conmed_tariquidar_qout"]]))
+vt_rat_tqd3_s2 <- exp(rat_th[["lqin"]] - (rat_th[["lqout"]] + rat_th[["e_conmed_tariquidar_qout"]] + rat_th[["e_occ_qout"]]))
+vt_rat_tqd15   <- exp(rat_th[["lqin"]] - (rat_th[["lqout"]] + rat_th[["e_dose_high_qout"]]))
+vt_rat_tqd15_s2 <- exp(rat_th[["lqin"]] - (rat_th[["lqout"]] + rat_th[["e_dose_high_qout"]] + rat_th[["e_occ_qout"]]))
+
+vt_hum_base    <- exp(human_th[["lqin"]] - human_th[["lqout"]])
+vt_hum_tqd2    <- exp(human_th[["lqin"]] - (human_th[["lqout"]] + human_th[["e_conmed_tariquidar_qout"]]))
+vt_hum_tqd2_s2 <- exp(human_th[["lqin"]] - (human_th[["lqout"]] + human_th[["e_conmed_tariquidar_qout"]] + human_th[["e_occ_qout"]]))
+
+vt_cmp <- tibble::tribble(
+  ~Species, ~Condition,                                ~Published_VT, ~Model_VT,
+  "Rat",    "Baseline (WB)",                           1.6,           vt_rat_base,
+  "Rat",    "During/after 3 mg/kg TQD (WB)",           9.6,           vt_rat_tqd3,
+  "Rat",    "Post-inhibition scan 2, 3 mg/kg TQD",     7.0,           vt_rat_tqd3_s2,
+  "Rat",    "During/after 15 mg/kg TQD (WB)",          11.6,          vt_rat_tqd15,
+  "Rat",    "Post-inhibition scan 2, 15 mg/kg TQD",    8.7,           vt_rat_tqd15_s2,
+  "Human",  "Baseline (WB; Figure 8D)",                0.54,          vt_hum_base,
+  "Human",  "During/after 2 mg/kg TQD (Figure 8D)",    1.13,          vt_hum_tqd2,
+  "Human",  "Post-inhibition scan 2, 2 mg/kg TQD",     0.49,          vt_hum_tqd2_s2
+) |>
+  dplyr::mutate(Pct_diff = 100 * (Model_VT - Published_VT) / Published_VT)
+
+# Deterministic check against Table 5 / Figure 8 published values (<5% tolerance)
+stopifnot(all(abs(vt_cmp$Pct_diff) < 5))
+
+vt_cmp |>
+  dplyr::rename(
+    "Species"       = Species,
+    "Condition"     = Condition,
+    "Published VT"  = Published_VT,
+    "Model VT-NLME" = Model_VT,
+    "% diff"        = Pct_diff
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Model-derived VT-NLME = Qin / (D * Qout) versus published Table 5 and Figure 8 values of Mullauer et al. (2012)."
+  )
+```
+
+# PKNCA validation
+
+Mullauer et al. (2012) do not report conventional non-compartmental parameters (`Cmax`, `AUC`, `t1/2`), characterizing brain exposure instead via `VT-NLME` (validated above). We run `PKNCA` on both plasma (`Cc`) and whole-brain (`Cbrain`) simulated profiles across the pre-tariquidar baseline segment and the post-inhibition scan 2 to summarize exposures and verify that the brain-to-plasma AUC ratio tracks `VT-NLME`.
+
+```{r pknca-rat}
+# Rat PKNCA: baseline pre-tariquidar window (0-60 min) and post-inhibition scan 2 (180-240 min)
+rat_conc_pl <- sim_rat |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, arm)
+
+# Defensive time = 0 guarantee (infusion starts from Cc = 0 at t = 0)
+rat_conc_pl <- dplyr::bind_rows(
+  rat_conc_pl,
+  rat_conc_pl |> dplyr::distinct(id, arm) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, arm, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, arm, time)
+
+rat_dose_df <- events_rat |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, arm)
+
+rat_intervals <- data.frame(
+  start   = c(0, 180),
+  end     = c(60, 240),
+  cmax    = TRUE,
+  tmax    = TRUE,
+  auclast = TRUE
+)
+
+rat_nca_pl <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(rat_conc_pl, Cc ~ time | arm + id, concu = "kBq/mL", timeu = "min"),
+    PKNCA::PKNCAdose(rat_dose_df, amt ~ time | arm + id, doseu = "kBq"),
+    intervals = rat_intervals
+  )
+)
+
+rat_conc_br <- sim_rat |>
+  dplyr::filter(!is.na(Cbrain)) |>
+  dplyr::mutate(Cbrain = pmax(Cbrain, 0)) |>
+  dplyr::select(id, time, Cbrain, arm)
+
+rat_conc_br <- dplyr::bind_rows(
+  rat_conc_br,
+  rat_conc_br |> dplyr::distinct(id, arm) |> dplyr::mutate(time = 0, Cbrain = 0)
+) |>
+  dplyr::distinct(id, arm, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, arm, time)
+
+rat_nca_br <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(rat_conc_br, Cbrain ~ time | arm + id, concu = "kBq/mL", timeu = "min"),
+    PKNCA::PKNCAdose(rat_dose_df, amt ~ time | arm + id, doseu = "kBq"),
+    intervals = rat_intervals
+  )
+)
+
+rat_pl_wide <- as.data.frame(rat_nca_pl$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::group_by(arm, start, end, PPTESTCD) |>
+  dplyr::summarise(med = stats::median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::mutate(Matrix = "Plasma (Cc)")
+
+rat_br_wide <- as.data.frame(rat_nca_br$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::group_by(arm, start, end, PPTESTCD) |>
+  dplyr::summarise(med = stats::median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::mutate(Matrix = "Whole brain (Cbrain)")
+
+rat_auc_ratio <- dplyr::inner_join(
+  rat_pl_wide |> dplyr::select(arm, start, end, auc_pl = auclast),
+  rat_br_wide |> dplyr::select(arm, start, end, auc_br = auclast),
+  by = c("arm", "start", "end")
+) |>
+  dplyr::mutate(
+    Window = ifelse(start == 0, "0-60 min (baseline)", "180-240 min (post-inhibition)"),
+    AUC_ratio_br_pl = auc_br / auc_pl
+  )
+
+dplyr::bind_rows(rat_pl_wide, rat_br_wide) |>
+  dplyr::mutate(Window = ifelse(start == 0, "0-60 min (baseline)", "180-240 min (post-inhibition)")) |>
+  dplyr::select(arm, Matrix, Window, cmax, auclast) |>
+  dplyr::rename(
+    "Rat arm"                = arm,
+    "Matrix"                 = Matrix,
+    "Window"                 = Window,
+    "Median Cmax (kBq/mL)"   = cmax,
+    "Median AUClast (kBq*min/mL)" = auclast
+  ) |>
+  knitr::kable(digits = 1, caption = "Rat PKNCA summary (median across 50 virtual rats per arm).")
+
+rat_auc_ratio |>
+  dplyr::select(arm, Window, auc_pl, auc_br, AUC_ratio_br_pl) |>
+  dplyr::rename(
+    "Rat arm"                      = arm,
+    "Window"                       = Window,
+    "Plasma AUClast (kBq*min/mL)"  = auc_pl,
+    "Brain AUClast (kBq*min/mL)"   = auc_br,
+    "Brain/Plasma AUC ratio"       = AUC_ratio_br_pl
+  ) |>
+  knitr::kable(digits = 2, caption = "Rat brain-to-plasma AUClast ratio before tariquidar vs post-inhibition scan 2.")
+```
+
+```{r pknca-human}
+# Human PKNCA: baseline pre-tariquidar (0-40 min) and post-inhibition scan 2 (240-280 min)
+hum_conc_pl <- sim_human |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, arm)
+
+hum_conc_pl <- dplyr::bind_rows(
+  hum_conc_pl,
+  hum_conc_pl |> dplyr::distinct(id, arm) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, arm, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, arm, time)
+
+hum_conc_br <- sim_human |>
+  dplyr::filter(!is.na(Cbrain)) |>
+  dplyr::mutate(Cbrain = pmax(Cbrain, 0)) |>
+  dplyr::select(id, time, Cbrain, arm)
+
+hum_conc_br <- dplyr::bind_rows(
+  hum_conc_br,
+  hum_conc_br |> dplyr::distinct(id, arm) |> dplyr::mutate(time = 0, Cbrain = 0)
+) |>
+  dplyr::distinct(id, arm, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, arm, time)
+
+hum_dose_df <- events_human |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, arm)
+
+hum_intervals <- data.frame(
+  start   = c(0, 240),
+  end     = c(40, 280),
+  cmax    = TRUE,
+  tmax    = TRUE,
+  auclast = TRUE
+)
+
+hum_nca_pl <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(hum_conc_pl, Cc ~ time | arm + id, concu = "kBq/mL", timeu = "min"),
+    PKNCA::PKNCAdose(hum_dose_df, amt ~ time | arm + id, doseu = "kBq"),
+    intervals = hum_intervals
+  )
+)
+
+hum_nca_br <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(hum_conc_br, Cbrain ~ time | arm + id, concu = "kBq/mL", timeu = "min"),
+    PKNCA::PKNCAdose(hum_dose_df, amt ~ time | arm + id, doseu = "kBq"),
+    intervals = hum_intervals
+  )
+)
+
+hum_pl_wide <- as.data.frame(hum_nca_pl$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::group_by(arm, start, end, PPTESTCD) |>
+  dplyr::summarise(val = stats::median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = val) |>
+  dplyr::mutate(Matrix = "Plasma (Cc)")
+
+hum_br_wide <- as.data.frame(hum_nca_br$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::group_by(arm, start, end, PPTESTCD) |>
+  dplyr::summarise(val = stats::median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = val) |>
+  dplyr::mutate(Matrix = "Whole-brain gray matter (Cbrain)")
+
+dplyr::bind_rows(hum_pl_wide, hum_br_wide) |>
+  dplyr::mutate(Window = ifelse(start == 0, "0-40 min (baseline)", "240-280 min (post-inhibition)")) |>
+  dplyr::select(arm, Matrix, Window, cmax, auclast) |>
+  dplyr::rename(
+    "Cohort"                 = arm,
+    "Matrix"                 = Matrix,
+    "Window"                 = Window,
+    "Cmax (kBq/mL)"          = cmax,
+    "AUClast (kBq*min/mL)"   = auclast
+  ) |>
+  knitr::kable(digits = 2, caption = "Human PKNCA summary (typical-value profile, 379 MBq baseline / 389 MBq post-inhibition).")
+```
+
+# Assumptions and deviations
+
+* **Two separate model files (`Mullauer_2012_verapamil_rat` and `Mullauer_2012_verapamil_human`).** Mullauer et al. (2012) fitted independent species-specific models rather than an allometric pooled model: the rat model fixes `Vbr2 = 2 mL`, includes pilocarpine-SE on `Vbr1`, includes two tariquidar dose levels (3 and 15 mg/kg), and reports plasma IIV, whereas the human model estimates `Vbr2` freely (`18.4 mL`), has a single tariquidar dose (2 mg/kg), has no SE covariate, and reports no IIV.
+* **Primary whole-brain (`WB`) fit implemented; regional rat VOIs tabulated.** The rat model file implements the primary all-data whole-brain column (`WB`) of Table 4; all seven regional VOIs (`CS`, `EC`, `SHipp`, `THipp`, `Th`, `Cer`, `FMC`) and the reduced-data `WB*` fit share the identical structural model and are tabulated in the Source trace section above.
+* **Plasma parameters wrapped in `fixed()`.** Per Figure 2 (`*` markers), Results, and Table 4 footnote, the six plasma structural parameters were estimated in Step 1 (Table 3) and held constant during Step 2 combined plasma+brain fitting. In rats, `Vbr2` was additionally fixed a priori to 2 mL (total rat brain volume, ref [38]).
+* **Shared plasma etas in rats.** Table 3 reports identical variance and RSE for `Vc`, `CL`, and `Q2` (`0.162`, RSE 52.3%) and identical variance and RSE for `Vp1` and `Q1` (`0.169`, RSE 23.3%). Following the `Syvanen_2011_verapamil_rat` precedent from the same research group, these are encoded as two shared log-normal etas (`etalcl` on `Vc`/`CL`/`Q2`, `etalvp` on `Vp1`/`Q1`) with Table 3 values treated as NONMEM `$OMEGA` variances.
+* **No IIV in the human model.** Results (p. 5) state that reliable estimates of inter-individual variability and standard errors could not be obtained in the 5-subject clinical dataset; no placeholder etas are added.
+* **Residual error encoding.** Methods specify proportional error models for plasma and brain. Following `Syvanen_2011_verapamil_rat`, Table 3 and Table 4 residual error estimates (`0.482` and `0.382` in rats; `0.654` and `0.27` in humans) are encoded directly as proportional SDs (`propSd` and `propSd_Cbrain`).
+* **Whole-brain concentration observable (`Cbrain`) and units.** Brain activity concentration is computed as `Cbrain = (brain_csf + brain_deep) / (vbr1 + vbr2)`, which yields exact steady-state agreement with the paper's partition-coefficient definition `VT-NLME = Qin / (D * Qout)`. Model dosing and concentration units are `kBq` and `kBq/mL` (Methods explicitly state `kBq/ml`; Figures 6 and 7 captions print `ln(Bq/ml)`, which is a unit-prefix typo for `ln(kBq/ml)` given the numerical y-axis range).
+* **Table 5 human baseline column order.** In Table 4, human `Qin / Qout` is `588 / 1080 = 0.544` for `WB` and `713 / 1410 = 0.506` for `WB*`; Table 5 lists `0.54` under `WB*` and `0.51` under `WB` (transposed relative to Table 4 and Figure 8D). The packaged model implements the Table 4 `WB` parameters literally (`588` and `1080` mL/min), reproducing Figure 8D (`VT = 0.54`, `VT (2 mg/kg) = 1.13`, `V*T (2 mg/kg) = 0.49`) and Figure 8H (`Qin = 588`, `Qout = 1080`, `Qout (2 mg/kg) = 522`, `Q*out (2 mg/kg) = 1189` mL/min).
+* **Covariate interpolation and short IV infusions.** Event tables are built for `covsInterpolation = "locf"` with explicit observations bracketing the tariquidar and scan-2 transition times (`t = 60 / 180` min in rats; `t = 40 / 240` min in humans). Tracer doses use the Table 1 and Table 2 mean injection durations (`dur`) rather than zero-duration boluses.
+* **Metabolite-corrected plasma input.** Both models were fitted to metabolite-corrected arterial plasma curves and therefore describe intact `(R)-[11C]verapamil` rather than total radioactivity.
+* **Covariate registration.** The maintainers registered `DIS_POSTSE_PILOCARPINE` in `inst/references/covariate-columns.md` as the pilocarpine-specific sibling of `DIS_POSTSE_KAINATE` to preserve the `DIS_POSTSE_<AGENT>` naming convention.

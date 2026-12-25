@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Mullauer 2012 (R)-[11C]verapamil rat and human plasma + brain PET population PK models with tariquidar P-gp inhibition and pilocarpine-induced status epilepticus covariates ([doi:10.1186/2191-219X-2-58](https://doi.org/10.1186/2191-219X-2-58)) -- naive and 48-h post pilocarpine-SE female Sprague-Dawley rats (n = 21) and healthy human male volunteers (n = 5) (registers the covariate `DIS_POSTSE_PILOCARPINE`).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
