@@ -10322,6 +10322,8 @@ navbar:
         href: articles/Moes_2022_tocilizumab.html
       - text: "Tocilizumab crs (Jamois 2025)"
         href: articles/Jamois_2025_tocilizumab.html
+      - text: "Tocilizumab mouse qsp (Nazari 2018)"
+        href: articles/Nazari_2018_tocilizumab_mouse_qsp.html
       - text: "Tocilizumab ra (Jamois 2025)"
         href: articles/Jamois_2025_tocilizumab.html
       - text: "Tofacitinib (Chang 2024)"
@@ -13730,6 +13732,7 @@ articles:
   - articles/Navid_2016_theophylline_pbpk
   - articles/Nayak_2021_rivipansel
   - articles/Nayak_2026_marstacimab
+  - articles/Nazari_2018_tocilizumab_mouse_qsp
   - articles/Ndzamba_2025_ethambutol
   - articles/Neant_2023_covid19_news2
   - articles/Nel_2026_ceftriaxone
