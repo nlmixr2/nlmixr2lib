@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Ning 2017 estragole Chinese and Caucasian whole-body PBK models ([doi:10.1007/s00204-017-1941-x](https://doi.org/10.1007/s00204-017-1941-x)) -- healthy adult Chinese (60 kg) and Caucasian (70 kg) reference populations.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

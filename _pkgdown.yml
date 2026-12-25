@@ -3722,6 +3722,10 @@ navbar:
         href: articles/Sier_2017_estradiol.html
       - text: "Estradiol pbpk (Sier 2017)"
         href: articles/Sier_2017_estradiol.html
+      - text: "Estragole caucasian pbpk (Ning 2017)"
+        href: articles/Ning_2017_estragole.html
+      - text: "Estragole chinese pbpk (Ning 2017)"
+        href: articles/Ning_2017_estragole.html
       - text: "Etanercept (Fang 2010)"
         href: articles/Fang_2010_etanercept.html
       - text: "Etanercept (Ling 2024)"
@@ -13772,6 +13776,7 @@ articles:
   - articles/Nikanjam_2019_siltuximab
   - articles/Niloy_2026_MTMSATrp_mouse
   - articles/Niloy_2026b_MTMSATrp_mouse
+  - articles/Ning_2017_estragole
   - articles/Nishiyama_2019_metformin_cimetidine
   - articles/Niu_2017_veliparib
   - articles/Niu_2020_caspofungin
