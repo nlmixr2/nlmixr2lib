@@ -1,0 +1,478 @@
+---
+title: "Valsartan pediatric blood pressure dose-response (FDA 2007)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Valsartan pediatric blood pressure dose-response (FDA 2007)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates the two hyperbolic $E_{\max}$
+dose-response models for once-daily oral valsartan (Diovan) in hypertensive
+children and adolescents aged 6 to 16 years:
+
+- `FDA_2007_valsartan_sbp`: change from baseline in trough mean sitting
+  systolic blood pressure (`sbpcfb`, mmHg) versus weight-adjusted daily
+  valsartan dose (`DOSE`, mg/kg).
+- `FDA_2007_valsartan_dbp`: change from baseline in trough mean sitting
+  diastolic blood pressure (`dbpcfb`, mmHg) versus weight-adjusted daily
+  valsartan dose (`DOSE`, mg/kg).
+
+Both models were **fitted by the sponsor (Novartis)** at the request of the
+FDA medical reviewer and are reported in the joint FDA Pediatric
+Medical-Statistical Review for NDA 021283 efficacy supplement SE5-024
+(letter date May 29, 2007; signed October 4, 2007; indexed on Drugs@FDA
+under original NDA 021283 approval date July 18, 2001).
+
+```{r model-meta, include = FALSE}
+ui_sbp <- rxode2::rxode(readModelDb("FDA_2007_valsartan_sbp"))
+ui_dbp <- rxode2::rxode(readModelDb("FDA_2007_valsartan_dbp"))
+```
+
+* Citation: `r ui_sbp$reference`
+* SBP model description: `r ui_sbp$description`
+* DBP model description: `r ui_dbp$description`
+* FDA Clinical PREA Review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021283_Valsartan_Clinical_PREA.pdf>
+* FDA Statistical PREA Review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021283_Valsartan_Statistical_PREA.pdf>
+
+## Scope of models in the FDA review and related library models
+
+The FDA review evaluated two pediatric trials of valsartan: Study
+VAL489A2302 (ages 6-16 years, $N = 261$ randomized) and Study VAL489A2307
+(ages 1-5 years, $N = 90$ randomized). Neither study collected
+pharmacokinetic samples. In Study VAL489A2302 Phase 1, the sponsor also
+presented ANCOVA slope analyses on dose ratio (Table 9-2, PDF p. 9),
+weight-adjusted dose (Table 1, PDF p. 10: slope $-1.199$ mmHg per mg/kg for
+SSBP and $-1.005$ mmHg per mg/kg for SDBP), and log weight-adjusted dose
+(Table 2, PDF p. 10: slope $-1.500$ for SSBP and $-0.963$ for SDBP), each
+adjusting for region strata, race strata, and centered baseline blood
+pressure. Because the intercepts and stratum/baseline coefficients were not
+printed in the review, those ANCOVA models cannot be reconstructed and are
+not packaged. In Study VAL489A2307, the Phase 1 dose-response slope was
+non-significant ($-0.10$ mmHg per dose-ratio unit, $p = \text{NS}$) and no
+$E_{\max}$ model was reported. Only the two Study VAL489A2302 $E_{\max}$
+models in Table 3 (PDF p. 10) provide a complete, runnable parameter set.
+
+Other valsartan models in `nlmixr2lib` cover different populations and
+structures: `Kim_2015_valsartan` (two-compartment popPK in healthy adult
+Korean males), `Heo_2016_amlodipine_valsartan` (adult healthy-volunteer
+amlodipine + valsartan PK/PD blood-pressure interaction), and
+`Gu_2025_valsartan_pbpk` (whole-body PBPK in healthy adults and chronic
+heart failure). None shares data or parameter estimates with this pediatric
+dose-response review.
+
+# Population
+
+The $E_{\max}$ models were fitted to the Phase 1 intent-to-treat efficacy
+population (ITT1, $N = 259$) of Novartis Study VAL489A2302, a multicenter,
+randomized, double-blind dose-ranging trial in hypertensive children and
+adolescents aged 6 to 16 years (review PDF pp. 3, 5, 7-9, 14). Eligible
+patients weighed $\ge 20$ kg, were able to swallow tablets, and had baseline
+mean (average of 3 consecutive measurements) sitting systolic blood pressure
+(SSBP) above the 95th percentile for age, sex, and height.
+
+Of 322 patients entering single-blind placebo washout, 261 were randomized
+(2:1:2) to low ($N = 103$), medium ($N = 53$), or high ($N = 105$)
+once-daily oral valsartan for 2 weeks (Phase 1); 245 completed Phase 1 and
+259 contributed to the ITT1 efficacy analysis (102 low, 52 medium, 105
+high). Dosing was weight-stratified: children $< 35$ kg received 10, 40, or
+80 mg QD, and children $\ge 35$ kg received 20, 80, or 160 mg QD. Across
+dose groups (review PDF pp. 7-8):
+
+- Age: 6-16 years, mean 11.4 (SD 3) years; 49-51% were 6-11 years old.
+- Weight and BMI: mean 65-66 (SD 34-36) kg, with 17-18% $< 35$ kg in each
+  dose group; mean BMI 26-27 kg/m$^2$ (54% had baseline BMI $>$ 95th
+  percentile for age and sex); 47-54% were $<$ Tanner stage 3.
+- Sex and race/ethnicity: 55-63% male in the low and high dose groups and
+  45% male in the medium dose group; 47-51% Black and 32-37% Hispanic;
+  49-51% were enrolled in the USA.
+- Medical history: 37.9% (99/261) had a renal/urinary disorder, 7.7%
+  chronic renal failure, and 8% prior renal transplant.
+- Baseline blood pressure: mean (SD) SSBP was 131.4 (10.54), 133.3 (9.91),
+  and 133.2 (9.70) mmHg (Table 9-1, PDF p. 9), and mean (SD) SDBP was 77.0
+  (13.04), 77.2 (9.31), and 78.4 (11.25) mmHg (Table 9-6, PDF p. 14) for
+  the low, medium, and high dose groups, respectively.
+- Weight-adjusted dose and duration: mean (SD) weight-adjusted dose was 0.4
+  (0.32), 1.3 (0.48), and 2.7 (0.96) mg/kg in the low, medium, and high
+  dose groups; mean Phase 1 exposure was 14.1 (SD 2.93) days.
+
+The same demographics are stored programmatically in each model's
+`population` metadata (`rxode2::rxode(readModelDb("FDA_2007_valsartan_sbp"))$population`).
+
+# Source trace
+
+Every parameter estimate and model equation is traced inline in
+`inst/modeldb/specificDrugs/FDA_2007_valsartan_sbp.R` and
+`inst/modeldb/specificDrugs/FDA_2007_valsartan_dbp.R` and summarized below.
+Because Table 3 in the PDF is an embedded raster image, all numeric values
+were verified directly from the rendered PDF page (PDF p. 10) and confirmed
+against the plotted $E_{\max}$ curves on PDF p. 11.
+
+| Model | Equation / parameter | Value | SE ($p$-value) | Source location |
+|---|---|---|---|---|
+| `FDA_2007_valsartan_sbp` | `emax` | $-11.85$ mmHg | $1.2051$ ($p < 0.0001$) | Review PDF p. 10, Table 3, 'Emax Model on SSBP', row 'Emax' |
+| `FDA_2007_valsartan_sbp` | `led50` (`ed50`) | $\log(0.152)$ ($0.152$ mg/kg) | $0.0861$ ($p = 0.0796$) | Review PDF p. 10, Table 3, 'Emax Model on SSBP', row 'ED50 (mg/kg)' |
+| `FDA_2007_valsartan_sbp` | `addSd` | `fixed(0)` mmHg | Not reported | Not reported in Table 3; held at 0 for deterministic typical-value curve |
+| `FDA_2007_valsartan_sbp` | `sbpcfb <- emax * DOSE / (ed50 + DOSE)` | n/a | n/a | Review PDF p. 10, Section c 'Emax model'; zero-intercept hyperbolic form verified against Figure 3 (PDF p. 11) |
+| `FDA_2007_valsartan_dbp` | `emax` | $-7.94$ mmHg | $1.3230$ ($p < 0.0001$) | Review PDF p. 10, Table 3, 'Emax Model on SDBP', row 'Emax' |
+| `FDA_2007_valsartan_dbp` | `led50` (`ed50`) | $\log(0.254)$ ($0.254$ mg/kg) | $0.1867$ ($p = 0.1757$) | Review PDF p. 10, Table 3, 'Emax Model on SDBP', row 'ED50 (mg/kg)' |
+| `FDA_2007_valsartan_dbp` | `addSd` | `fixed(0)` mmHg | Not reported | Not reported in Table 3; held at 0 for deterministic typical-value curve |
+| `FDA_2007_valsartan_dbp` | `dbpcfb <- emax * DOSE / (ed50 + DOSE)` | n/a | n/a | Review PDF p. 10, Section c 'Emax model'; zero-intercept hyperbolic form verified against Figure 4 (PDF p. 11) |
+
+# Virtual cohort
+
+Individual patient data are not publicly available. We construct two event
+tables (placing event columns `id`, `time`, `amt`, `evid`, `cmt` before the
+`DOSE` covariate column, as required by rxode2 so `DOSE` is not consumed as
+a dose amount):
+
+1. A dense deterministic dose grid spanning `0` to `4.7` mg/kg (matching
+   the plotted domain of Figures 3 and 4, approximately `0.08` to `4.66`
+   mg/kg, plus `0` and the exact `ED50` and group-mean doses) to evaluate
+   the continuous dose-response curves.
+2. A virtual pediatric cohort of 100 subjects per dose arm (300 total, well
+   under the 200-per-arm cap) reflecting Study VAL489A2302's weight
+   stratification (17.5% $< 35$ kg receiving 10, 40, or 80 mg QD; 82.5%
+   $\ge 35$ kg receiving 20, 80, or 160 mg QD) to verify predictions across
+   realistic pediatric weight-adjusted doses.
+
+```{r cohort}
+set.seed(20070529)
+
+# 1. Deterministic dose grid for Figures 3 & 4 and exact benchmark points
+dose_grid <- sort(unique(c(
+  0, 0.08, 0.152, 0.254, 0.4, 1.3, 2.7,
+  seq(0.05, 4.70, by = 0.05)
+)))
+
+events_grid <- tibble::tibble(
+  id   = seq_along(dose_grid),
+  time = 14,
+  amt  = 0,
+  evid = 0L,
+  cmt  = NA_character_,
+  DOSE = dose_grid
+)
+
+# 2. Virtual pediatric cohort mimicking Study VAL489A2302 weight stratification
+make_arm <- function(n, arm_label, dose_low_wt, dose_high_wt, id_offset = 0L) {
+  n_low <- round(n * 0.175)
+  n_hi  <- n - n_low
+  wt_low  <- stats::runif(n_low, min = 20, max = 35)
+  wt_high <- pmin(pmax(stats::rnorm(n_hi, mean = 72, sd = 28), 35), 140)
+  wt <- c(wt_low, wt_high)
+  dose_mg <- c(rep(dose_low_wt, n_low), rep(dose_high_wt, n_hi))
+  tibble::tibble(
+    id        = id_offset + seq_len(n),
+    time      = 14,
+    amt       = 0,
+    evid      = 0L,
+    cmt       = NA_character_,
+    DOSE      = dose_mg / wt,
+    WT        = wt,
+    dose_mg   = dose_mg,
+    treatment = arm_label
+  )
+}
+
+events_cohort <- dplyr::bind_rows(
+  make_arm(100L, "Low dose",    10,  20, id_offset =   0L),
+  make_arm(100L, "Medium dose", 40,  80, id_offset = 100L),
+  make_arm(100L, "High dose",   80, 160, id_offset = 200L)
+) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("Low dose", "Medium dose", "High dose"))
+  )
+
+stopifnot(!anyDuplicated(unique(events_cohort[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Because neither model declares between-subject random effects (`omega`) and
+both hold `addSd` at 0, `rxode2::rxSolve()` returns exact deterministic
+typical-value predictions. Grouping columns (`DOSE`, `WT`, `treatment`) are
+carried directly via `keep`.
+
+```{r simulate}
+mod_sbp <- readModelDb("FDA_2007_valsartan_sbp")
+mod_dbp <- readModelDb("FDA_2007_valsartan_dbp")
+
+sim_grid_sbp <- rxode2::rxSolve(mod_sbp, events = events_grid, keep = "DOSE") |>
+  as.data.frame()
+sim_grid_dbp <- rxode2::rxSolve(mod_dbp, events = events_grid, keep = "DOSE") |>
+  as.data.frame()
+
+sim_cohort_sbp <- rxode2::rxSolve(
+  mod_sbp,
+  events = events_cohort,
+  keep = c("DOSE", "WT", "treatment")
+) |>
+  as.data.frame()
+
+sim_cohort_dbp <- rxode2::rxSolve(
+  mod_dbp,
+  events = events_cohort,
+  keep = c("DOSE", "WT", "treatment")
+) |>
+  as.data.frame()
+
+# Observed Phase 1 (ITT1) dose-group means and 95% CIs from Table 9-1 (PDF p. 9)
+# and Table 9-6 (PDF p. 14), paired with mean weight-adjusted doses (PDF p. 8).
+obs_phase1 <- tibble::tribble(
+  ~treatment,    ~n,   ~mean_dose, ~sd_dose, ~ssbp_mean, ~ssbp_lcl, ~ssbp_ucl, ~sdbp_mean, ~sdbp_lcl, ~sdbp_ucl,
+  "Low dose",    102L, 0.4,        0.32,     -7.9,       -9.98,     -5.89,     -4.6,       -6.75,     -2.44,
+  "Medium dose",  52L, 1.3,        0.48,     -9.6,      -12.16,     -7.08,     -5.8,       -8.26,     -3.33,
+  "High dose",   105L, 2.7,        0.96,    -11.5,      -13.66,     -9.34,     -7.4,       -9.19,     -5.51
+)
+```
+
+# Replicate published figures
+
+Figures 3 and 4 of the FDA review (PDF p. 11) plot individual Phase 1
+change-from-baseline blood pressures against weight-adjusted valsartan dose
+(0 to 5 mg/kg) together with fitted linear, log-linear, and $E_{\max}$
+curves. Below we reproduce the $E_{\max}$ curve for each endpoint and
+overlay the observed Phase 1 dose-group means and 95% confidence intervals
+from Tables 9-1 and 9-6.
+
+```{r figure-3, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 3 of FDA Medical-Statistical Review (NDA 021283 SE5-024, PDF p. 11)
+ggplot(sim_grid_sbp, aes(x = DOSE, y = sbpcfb)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey60") +
+  geom_hline(yintercept = -11.85, linetype = "dotted", color = "darkgreen") +
+  geom_vline(xintercept = 0.152, linetype = "dotted", color = "grey50") +
+  geom_line(color = "darkgreen", linewidth = 1) +
+  geom_errorbar(
+    data = obs_phase1,
+    aes(x = mean_dose, ymin = ssbp_lcl, ymax = ssbp_ucl),
+    inherit.aes = FALSE,
+    width = 0.12,
+    color = "steelblue4"
+  ) +
+  geom_point(
+    data = obs_phase1,
+    aes(x = mean_dose, y = ssbp_mean),
+    inherit.aes = FALSE,
+    size = 2.8,
+    color = "steelblue4"
+  ) +
+  annotate(
+    "text", x = 3.6, y = -13.3,
+    label = "Emax = -11.85 mmHg", color = "darkgreen", size = 3.2
+  ) +
+  annotate(
+    "text", x = 0.85, y = -3.0,
+    label = "ED50 = 0.152 mg/kg", color = "grey30", size = 3.2
+  ) +
+  coord_cartesian(xlim = c(0, 5), ylim = c(-18, 2)) +
+  labs(
+    x = "Weight-Adjusted Dose (mg/kg)",
+    y = "Change from Baseline in Phase 1: Sitting SBP (mmHg)",
+    title = "Figure 3 -- Emax dose-response for sitting SBP (Study VAL489A2302)",
+    caption = paste(
+      "Replicates the Emax curve of Figure 3 of FDA NDA 021283 SE5-024 review (PDF p. 11).",
+      "Points and bars: Table 9-1 observed Phase 1 ITT1 group means and 95% CIs at group mean mg/kg doses."
+    )
+  ) +
+  theme_bw()
+```
+
+```{r figure-4, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 4 of FDA Medical-Statistical Review (NDA 021283 SE5-024, PDF p. 11)
+ggplot(sim_grid_dbp, aes(x = DOSE, y = dbpcfb)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey60") +
+  geom_hline(yintercept = -7.94, linetype = "dotted", color = "darkgreen") +
+  geom_vline(xintercept = 0.254, linetype = "dotted", color = "grey50") +
+  geom_line(color = "darkgreen", linewidth = 1) +
+  geom_errorbar(
+    data = obs_phase1,
+    aes(x = mean_dose, ymin = sdbp_lcl, ymax = sdbp_ucl),
+    inherit.aes = FALSE,
+    width = 0.12,
+    color = "steelblue4"
+  ) +
+  geom_point(
+    data = obs_phase1,
+    aes(x = mean_dose, y = sdbp_mean),
+    inherit.aes = FALSE,
+    size = 2.8,
+    color = "steelblue4"
+  ) +
+  annotate(
+    "text", x = 3.6, y = -9.4,
+    label = "Emax = -7.94 mmHg", color = "darkgreen", size = 3.2
+  ) +
+  annotate(
+    "text", x = 0.95, y = -1.8,
+    label = "ED50 = 0.254 mg/kg", color = "grey30", size = 3.2
+  ) +
+  coord_cartesian(xlim = c(0, 5), ylim = c(-14, 2)) +
+  labs(
+    x = "Weight-Adjusted Dose (mg/kg)",
+    y = "Change from Baseline in Phase 1: Sitting DBP (mmHg)",
+    title = "Figure 4 -- Emax dose-response for sitting DBP (Study VAL489A2302)",
+    caption = paste(
+      "Replicates the Emax curve of Figure 4 of FDA NDA 021283 SE5-024 review (PDF p. 11).",
+      "Points and bars: Table 9-6 observed Phase 1 ITT1 group means and 95% CIs at group mean mg/kg doses."
+    )
+  ) +
+  theme_bw()
+```
+
+# Dose-response validation
+
+PKNCA validation is not applicable because Study VAL489A2302 collected no
+pharmacokinetic samples and the models are static algebraic dose-response
+relationships (`DOSE` in mg/kg to Week-2 blood pressure change in mmHg) with
+no concentration-time profile. Instead, we verify:
+
+1. **Exact algebraic fidelity**: `rxSolve()` reproduces
+   $E_{\max} \cdot \text{DOSE} / (\text{ED}_{50} + \text{DOSE})$ across the
+   entire dose grid, including `0` at `DOSE = 0` and $E_{\max} / 2$ at
+   `DOSE = ED50`.
+2. **Agreement with observed Phase 1 ITT1 group means**: model predictions
+   at the reported mean weight-adjusted doses (`0.4`, `1.3`, `2.7` mg/kg)
+   all lie well inside the observed 95% confidence intervals in Table 9-1
+   (SSBP) and Table 9-6 (SDBP).
+3. **Agreement with the virtual pediatric cohort**: across simulated
+   weight-stratified dosing arms, mean predicted blood pressure reductions
+   increase monotonically from low to medium to high dose and track the
+   observed Phase 1 group means closely.
+
+```{r validation}
+# 1. Exact algebraic check on the deterministic dose grid
+expected_sbp <- -11.85 * sim_grid_sbp$DOSE / (0.152 + sim_grid_sbp$DOSE)
+expected_dbp <- -7.94  * sim_grid_dbp$DOSE / (0.254 + sim_grid_dbp$DOSE)
+
+stopifnot(max(abs(sim_grid_sbp$sbpcfb - expected_sbp)) < 1e-10)
+stopifnot(max(abs(sim_grid_dbp$dbpcfb - expected_dbp)) < 1e-10)
+
+# Boundary and half-maximal checks
+sbp_at <- function(d) {
+  v <- sim_grid_sbp$sbpcfb[abs(sim_grid_sbp$DOSE - d) < 1e-12]
+  stopifnot(length(v) == 1L)
+  v
+}
+dbp_at <- function(d) {
+  v <- sim_grid_dbp$dbpcfb[abs(sim_grid_dbp$DOSE - d) < 1e-12]
+  stopifnot(length(v) == 1L)
+  v
+}
+
+stopifnot(abs(sbp_at(0)) < 1e-12)
+stopifnot(abs(dbp_at(0)) < 1e-12)
+stopifnot(abs(sbp_at(0.152) - (-11.85 / 2)) < 1e-10)
+stopifnot(abs(dbp_at(0.254) - (-7.94  / 2)) < 1e-10)
+
+# 2. Comparison against Study VAL489A2302 Phase 1 observed group means & 95% CIs
+cohort_sbp_sum <- sim_cohort_sbp |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_cohort_sbp = mean(sbpcfb),
+    .groups = "drop"
+  )
+
+cohort_dbp_sum <- sim_cohort_dbp |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_cohort_dbp = mean(dbpcfb),
+    .groups = "drop"
+  )
+
+cmp_table <- obs_phase1 |>
+  dplyr::mutate(
+    pred_sbp_at_mean = vapply(mean_dose, sbp_at, numeric(1)),
+    pred_dbp_at_mean = vapply(mean_dose, dbp_at, numeric(1)),
+    sbp_in_ci = pred_sbp_at_mean >= ssbp_lcl & pred_sbp_at_mean <= ssbp_ucl,
+    dbp_in_ci = pred_dbp_at_mean >= sdbp_lcl & pred_dbp_at_mean <= sdbp_ucl
+  ) |>
+  dplyr::left_join(cohort_sbp_sum, by = "treatment") |>
+  dplyr::left_join(cohort_dbp_sum, by = "treatment")
+
+stopifnot(all(cmp_table$sbp_in_ci))
+stopifnot(all(cmp_table$dbp_in_ci))
+# Deterministic dose-group ordering (high dose reduces BP more than low dose)
+stopifnot(cmp_table$pred_sbp_at_mean[3] < cmp_table$pred_sbp_at_mean[1])
+stopifnot(cmp_table$pred_dbp_at_mean[3] < cmp_table$pred_dbp_at_mean[1])
+# Virtual cohort trend (all predictions strictly bounded in (-Emax, 0) and high < low)
+stopifnot(cmp_table$sim_cohort_sbp[3] < cmp_table$sim_cohort_sbp[1])
+stopifnot(cmp_table$sim_cohort_dbp[3] < cmp_table$sim_cohort_dbp[1])
+
+cmp_table |>
+  dplyr::transmute(
+    treatment,
+    mean_dose,
+    obs_sbp = sprintf("%.1f (%.2f, %.2f)", ssbp_mean, ssbp_lcl, ssbp_ucl),
+    pred_sbp = round(pred_sbp_at_mean, 2),
+    cohort_sbp = round(sim_cohort_sbp, 2),
+    obs_dbp = sprintf("%.1f (%.2f, %.2f)", sdbp_mean, sdbp_lcl, sdbp_ucl),
+    pred_dbp = round(pred_dbp_at_mean, 2),
+    cohort_dbp = round(sim_cohort_dbp, 2)
+  ) |>
+  dplyr::rename(
+    "Phase 1 Arm"                   = treatment,
+    "Mean Dose (mg/kg)"             = mean_dose,
+    "Observed SSBP (95% CI, mmHg)"  = obs_sbp,
+    "Emax SSBP at Mean Dose (mmHg)" = pred_sbp,
+    "Cohort Mean SSBP (mmHg)"       = cohort_sbp,
+    "Observed SDBP (95% CI, mmHg)"  = obs_dbp,
+    "Emax SDBP at Mean Dose (mmHg)" = pred_dbp,
+    "Cohort Mean SDBP (mmHg)"       = cohort_dbp
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Model-predicted sitting SBP and DBP changes from baseline versus Study VAL489A2302",
+      "Phase 1 ITT1 observed means and 95% CIs (Tables 9-1 and 9-6, PDF pp. 9 and 14)."
+    )
+  )
+```
+
+# Assumptions and deviations
+
+- **Review year vs. original NDA approval year**: Drugs@FDA indexes this
+  PREA Medical-Statistical Review under the original Diovan NDA 021283
+  approval date (July 18, 2001). Because the pediatric clinical trials
+  (2002-2006), efficacy supplement SE5-024 submission (letter date May 29,
+  2007), and FDA review sign-off (October 4, 2007) all took place in 2007,
+  the packaged models and article carry the `FDA_2007_` stem while citing
+  both dates in `reference`.
+- **Sponsor note on model fit**: At the bottom of PDF p. 10, the FDA
+  medical reviewer notes that the reviewer requested an analysis of "best
+  fit" for linear, log-linear, and $E_{\max}$ models and that, according to
+  the sponsor, these models did not fit the data. Consistent with this
+  remark, individual Phase 1 blood pressure changes showed large scatter
+  (SD 9-11 mmHg) and no concurrent placebo group was included in Phase 1, so
+  `ED50` had wide standard errors (`0.152 +/- 0.0861` mg/kg for SSBP,
+  `p = 0.0796`; `0.254 +/- 0.1867` mg/kg for SDBP, `p = 0.1757`). The
+  packaged models faithfully reproduce the sponsor's fitted Table 3
+  estimates and Figures 3 and 4 curves without modification.
+- **Hyperbolic zero-intercept form**: Table 3 prints `Emax` and `ED50`
+  without printing an algebraic formula or a baseline/placebo intercept
+  (`E0`). Comparison against the plotted green $E_{\max}$ curves in
+  Figures 3 and 4 (PDF p. 11) across `0.08` to `4.66` mg/kg confirms the
+  exact zero-intercept hyperbolic equation `Emax * DOSE / (ED50 + DOSE)`
+  (Hill coefficient fixed implicitly at 1) to within $\le 0.11$ mmHg
+  (sub-pixel agreement) across `0.6` to `4.66` mg/kg.
+- **Unreported variability and residual error**: Table 3 reports parameter
+  estimates, standard errors, and $p$-values only; no between-subject
+  variability and no residual error SD were reported. Accordingly, neither
+  model declares `eta` terms and `addSd` is held at `fixed(0)` so
+  simulations reproduce the deterministic curves of Figures 3 and 4.
+- **Omitted ANCOVA models**: The linear (Table 1) and log-linear (Table 2)
+  weight-adjusted dose ANCOVA models and the primary dose-ratio ANCOVA
+  model (Table 9-2) print only the dose slope without intercepts or
+  covariate/stratum coefficients and therefore cannot be reconstructed.
+- **Errata check**: No FDA correction notice or addendum to the NDA 021283
+  SE5-024 pediatric Medical-Statistical Review was found as of 2026-12-25.

@@ -10818,8 +10818,12 @@ navbar:
         href: articles/Williams_2012_valproic_acid_pediatric.html
       - text: "Valsartan (Kim 2015)"
         href: articles/Kim_2015_valsartan.html
+      - text: "Valsartan dbp (FDA 2007)"
+        href: articles/FDA_2007_valsartan.html
       - text: "Valsartan pbpk (Gu 2025)"
         href: articles/Gu_2025_heart_failure_pbpk.html
+      - text: "Valsartan sbp (FDA 2007)"
+        href: articles/FDA_2007_valsartan.html
       - text: "Vancomycin (Abramavicius 2021)"
         href: articles/Abramavicius_2021_vancomycin.html
       - text: "Vancomycin (Ahmed 2024)"
@@ -12349,6 +12353,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2007_valsartan
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
