@@ -3378,6 +3378,8 @@ navbar:
         href: articles/Hibma_2026_elranatamab.html
       - text: "Elranatamab qsp (Poels 2025)"
         href: articles/Poels_2025_elranatamab.html
+      - text: "Eltrombopag (FDA 2015)"
+        href: articles/FDA_2015_eltrombopag.html
       - text: "Eltrombopag (Farrell 2014)"
         href: articles/Farrell_2014_eltrombopag.html
       - text: "Emactuzumab (Smart 2020)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2015_eltrombopag
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
