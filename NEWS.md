@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Xu 2018 daratumumab combination-therapy population PK ([doi:10.1007/s12325-018-0815-9](https://doi.org/10.1007/s12325-018-0815-9)) -- adults with multiple myeloma receiving lenalidomide, bortezomib or pomalidomide regimens.
+- Add Li 2018 paclitaxel (KoEL and nab formulations) mouse PK ([doi:10.2147/CPAA.S185449](https://doi.org/10.2147/CPAA.S185449)) -- CD-1 IGS mice given 10 mg/kg IV.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
