@@ -3134,6 +3134,8 @@ navbar:
         href: articles/Zhang_2016_doxycycline.html
       - text: "Doxycycline rabbit (Mileva 2021)"
         href: articles/Mileva_2021_doxycycline_rabbit.html
+      - text: "Droperidol (Cooper 2018)"
+        href: articles/Cooper_2018_droperidol.html
       - text: "Droperidol (Foo 2016)"
         href: articles/Foo_2016_droperidol.html
       - text: "Drospirenone (Reif 2013)"
@@ -12155,6 +12157,7 @@ articles:
   - articles/Conrado_2014_alzheimer
   - articles/Cook_2016_paracetamol
   - articles/Cooper_2015_sertraline
+  - articles/Cooper_2018_droperidol
   - articles/Cordes_2016_isoniazid
   - articles/Cortez_2015_nevirapine
   - articles/Cosson_2018_basimglurant_exposure_dizziness

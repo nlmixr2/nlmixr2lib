@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Cooper 2018 intranasal and intravenous droperidol ([doi:10.1177/2050312118813283](https://doi.org/10.1177/2050312118813283)) -- healthy adult male volunteers in a single-dose crossover study.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
