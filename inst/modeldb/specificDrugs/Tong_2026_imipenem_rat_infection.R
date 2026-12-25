@@ -132,7 +132,7 @@ Tong_2026_imipenem_rat_infection <- function() {
     label("Peripheral volume of distribution Vp (L/kg)")
     # Derived: 'k12' x 'Vc' / 'k21' = 0.049416 / 0.075 = 0.658880 L/kg
 
-    lfpf <- fixed(log(0.333))
+    lkp_peritoneal_fluid <- fixed(log(0.333))
     label("Peritoneal-fluid:plasma partition coefficient Kp (unitless)")
     # Table 2, row 'Kp' = 0.333 (SD 0.138); the ratio of unbound
     # peritoneal-fluid to unbound plasma concentration at equilibrium
@@ -151,7 +151,7 @@ Tong_2026_imipenem_rat_infection <- function() {
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)
-    fpf <- exp(lfpf)
+    kp_peritoneal_fluid <- exp(lkp_peritoneal_fluid)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -167,7 +167,7 @@ Tong_2026_imipenem_rat_infection <- function() {
     # peritoneal-fluid concentration at instantaneous equilibrium (Eq.
     # C_peritoneal = Xc x Kp / Vc = Kp x Cc).
     Cc <- central / vc
-    Cpf <- fpf * Cc
+    Cpf <- kp_peritoneal_fluid * Cc
 
     Cc ~ prop(propSd)
   })

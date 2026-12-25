@@ -112,8 +112,8 @@ transcription of Eqs. 1-4) is right.
 p <- as.list(setNames(ui$theta, names(ui$theta)))
 vc <- exp(p$lvc)
 kw_paper <- 0.03382; kn_paper <- 0.06075
-kw_model <- p$bl_ctgf * (p$clw + p$cldw * p$clwt / (p$cldw + p$clwt))  # Eq. (11)
-kn_model <- p$clw * p$bl_ctgfn                                         # Eq. (12), CLN = CLW
+kw_model <- p$bl_ctgf * (p$cl_ctgf + p$cldw * p$clwt / (p$cldw + p$clwt))  # Eq. (11)
+kn_model <- p$cl_ctgf * p$bl_ctgfn                                         # Eq. (12), CLN = CLW
 c(kw_model = kw_model, kw_paper = kw_paper,
   kn_model = kn_model, kn_paper = kn_paper)
 stopifnot(

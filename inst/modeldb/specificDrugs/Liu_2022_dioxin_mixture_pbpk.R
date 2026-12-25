@@ -200,11 +200,11 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
     label("Hill coefficient for CYP1A2 transcriptional induction (unitless)") # DLC_human_ode.m exponent 0.6
     ktranscription_1a2 <- fixed(16.0)
     label("CYP1A2 mRNA transcription rate constant (nM/h)") # g.ktranscription_1A2 = 16
-    kdegcyp1a2_mrna <- fixed(0.1)
+    kdeg_cyp1a2_mrna <- fixed(0.1)
     label("CYP1A2 mRNA degradation rate constant (1/h)") # g.kdegCYP1A2_mRNA = 0.1
     ktranslation_1a2 <- fixed(1.25)
     label("CYP1A2 protein translation rate constant (1/h)") # g.ktranslation_1A2 = 1.25
-    kdegcyp1a2 <- fixed(0.125)
+    kdeg_cyp1a2 <- fixed(0.125)
     label("CYP1A2 protein degradation rate constant (1/h)") # g.kdegCYP1A2 = 0.125
   })
 
@@ -318,8 +318,8 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
 
     d/dt(cyp1a2_mrna) <- ktranscription_1a2 *
       (1 + cyp1a2_1emax * sum_Dioxin_AHR^hill_n / (cyp1a2_1ec50^hill_n + sum_Dioxin_AHR^hill_n)) -
-      kdegcyp1a2_mrna * cyp1a2_mrna
-    d/dt(cyp1a2) <- ktranslation_1a2 * cyp1a2_mrna - kdegcyp1a2 * cyp1a2 -
+      kdeg_cyp1a2_mrna * cyp1a2_mrna
+    d/dt(cyp1a2) <- ktranslation_1a2 * cyp1a2_mrna - kdeg_cyp1a2 * cyp1a2 -
       (kf1A2 * CFLL_tcdd * cyp1a2 + kf1A2 * CFLL_pecdf * cyp1a2) +
       (kb1a2 * Dioxin_CYP1A2_tcdd + kb1a2 * Dioxin_CYP1A2_pecdf)
 

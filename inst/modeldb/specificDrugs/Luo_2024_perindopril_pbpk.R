@@ -146,7 +146,7 @@ Luo_2024_perindopril_pbpk <- function() {
   ini({
     # ================= PERINDOPRIL (parent prodrug) =================
     # Luo 2024 Table 2. Clearances converted mL/min -> L/min.
-    lcl_int_h            <- fixed(log(1.01115));      label("perindopril hepatic CES1 intrinsic clearance (L/min)")  # Table 2: CLint 1011.15 mL/min [ref 68] (CES1-mediated)
+    lclint_hepatic_ces1            <- fixed(log(1.01115));      label("perindopril hepatic CES1 intrinsic clearance (L/min)")  # Table 2: CLint 1011.15 mL/min [ref 68] (CES1-mediated)
     lclint_renal            <- fixed(log(0.1302));       label("perindopril renal intrinsic clearance (L/min)")  # Table 2: CLint,K 130.2 mL/min [ref 71]
     lvc                  <- fixed(log(13.119));       label("perindopril systemic apparent volume of distribution (L)")  # Table 2: Vsys 13.119 L [ref 70] (footnote g)
     lk12                 <- fixed(log(0.0028));       label("perindopril central -> peripheral1 rate K12 (1/min)")  # Table 2: K12 0.0028 1/min [ref 70] (footnote g)
@@ -157,7 +157,7 @@ Luo_2024_perindopril_pbpk <- function() {
     kp_kidney            <- fixed(0.742);             label("perindopril kidney:plasma partition coefficient KK:P (unitless)")  # Table 2 KK:P (Rodgers-Rowland, footnote d)
     bpr                  <- fixed(1);                 label("perindopril blood:plasma concentration ratio Rb (unitless)")  # Table 2: Rb 1 (footnote e, assumed)
     fu_p                 <- fixed(0.4);               label("perindopril fraction unbound in plasma (unitless)")  # Section 3.1.4 percent binding 60% -> fu,p 0.40 [ref 72]; Table 2 fu,b 0.4 with Rb 1 via Eq S8
-    lcl_int_ugt          <- fixed(log(0.15647));      label("perindopril hepatic UGT intrinsic clearance (L/min)")  # Table 2: 156.47 mL/min (footnotes c and j, UGT intrinsic clearance of perindopril) [ref 69]
+    lclint_hepatic_ugt          <- fixed(log(0.15647));      label("perindopril hepatic UGT intrinsic clearance (L/min)")  # Table 2: 156.47 mL/min (footnotes c and j, UGT intrinsic clearance of perindopril) [ref 69]
 
     # ================= PERINDOPRILAT (active metabolite) =================
     # Luo 2024 Table 2, perindoprilat row.
@@ -247,9 +247,9 @@ Luo_2024_perindopril_pbpk <- function() {
     fu_p_i   <- 1 / (1 + (1 - fu_p) * r_alb / fu_p)
     fu_b_i   <- fu_p_i / bpr
     v_sys    <- exp(lvc) * (fu_p_i / fu_p)
-    cl_int_h <- exp(lcl_int_h) * f_ces1 * f_liver
+    clint_hepatic_ces1 <- exp(lclint_hepatic_ces1) * f_ces1 * f_liver
     clint_renal <- exp(lclint_renal) * r_gfr
-    cl_int_ugt <- exp(lcl_int_ugt) * f_other * f_liver          # Eq 2 (non-CES1 hepatic route)
+    clint_hepatic_ugt <- exp(lclint_hepatic_ugt) * f_other * f_liver          # Eq 2 (non-CES1 hepatic route)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
 
@@ -298,9 +298,9 @@ Luo_2024_perindopril_pbpk <- function() {
 
     # Hepatic CES1 hydrolysis flux (mg/min): Eq S7 loss term for the parent
     # and Eq S13 formation term for the metabolite.
-    hydrolysis <- cl_int_h * fu_b_i * eff_liver
+    hydrolysis <- clint_hepatic_ces1 * fu_b_i * eff_liver
     # Parallel UGT glucuronidation removes parent WITHOUT forming perindoprilat.
-    ugt_loss   <- cl_int_ugt * fu_b_i * eff_liver
+    ugt_loss   <- clint_hepatic_ugt * fu_b_i * eff_liver
 
     # ============================================================
     # 6. ODE system (Luo 2024 Supplementary Material).

@@ -1712,7 +1712,7 @@
 # `_`-separated tokens (its stem), is a canonical name in parameter-names.md.
 # The stem rule is what lets a family entry cover its members: `lkkill`
 # registers `lkkill_docetaxel`, `lrbase` registers `lrbase_vegf`. A heading
-# written with a placeholder (`rpg0_<sub>`, `lclin_<tissue>`, `kpu<n>`)
+# written with a placeholder (`rpg0_<sub>`, `lcl_<tissue>_influx`, `kpu<n>`)
 # registers the members the placeholder admits.
 
 # Regex for one heading token with a `<placeholder>`, or NA when the token

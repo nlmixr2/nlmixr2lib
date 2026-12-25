@@ -125,7 +125,7 @@ Robatel_2003_meropenem <- function() {
     label("Circuit whole-blood flow QBlood (L/h)") # Abstract / Table I: mean blood flow 7.1 L/h (0.9); QPlasma = QBlood * (1 - Ht)
     qpfr <- fixed(0.13)
     label("Pure ultrafiltration (patient fluid removal) flow QUF (L/h)") # Methods / Table I: pure ultrafiltration rate mean 0.13 L/h (0.07)
-    qpbp <- fixed(0.5)
+    q_pre_blood_pump <- fixed(0.5)
     label("Predilution replacement fluid flow QPredilution (L/h)") # Methods / Table I: replacement predilution flow mean 0.5 L/h (0.3)
     qdia <- fixed(1.2)
     label("Countercurrent dialysate flow QD (L/h)") # Methods / Table I: countercurrent dialysate flow mean 1.2 L/h (0.3)
@@ -153,7 +153,7 @@ Robatel_2003_meropenem <- function() {
     # filter blood; k31 filter blood -> central (outflow corrected for the
     # ultrafiltration leaving to the dialysate side); k34 filter blood ->
     # filtrate-dialysate (sieving-weighted); k40 filtrate-dialysate -> out.
-    qfd <- qdia + qpfr + qpbp
+    qfd <- qdia + qpfr + q_pre_blood_pump
     k13 <- qplasma / vc
     k31 <- (qplasma - qpfr) / vfilter
     k34 <- sc_crrt * qfd / vfilter

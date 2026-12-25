@@ -68,7 +68,7 @@ Franken_2026_guanabenz_mouse <- function() {
     # Brain-tissue partition (supplementary Eq. 8). Both are brain-mass-scaled
     # ('d' in Table 1), not fitted to mouse brain data, so fixed() here.
     lke0 <- fixed(log(2.98)); label("Plasma-to-brain equilibration rate KPT (1/h)")            # Table 1 Mice: KPT 2.98 (scaled 'd')
-    lratio_brain_central <- fixed(log(29.6)); label("Brain:plasma concentration ratio RPT (unitless)") # Table 1 Mice: RPT 29.6 (scaled 'd')
+    lkp_brain <- fixed(log(29.6)); label("Brain:plasma concentration ratio RPT (unitless)") # Table 1 Mice: RPT 29.6 (scaled 'd')
 
     # Residual error. Proportional error on plasma only; the mouse brain
     # parameters were not fitted, so the brain output carries no residual.
@@ -82,7 +82,7 @@ Franken_2026_guanabenz_mouse <- function() {
     vp <- exp(lvp)
     q <- exp(lq)
     ke0 <- exp(lke0)
-    ratio_brain_central <- exp(lratio_brain_central)
+    kp_brain <- exp(lkp_brain)
 
     # 2. Micro-constants.
     k10 <- cl / vc
@@ -102,7 +102,7 @@ Franken_2026_guanabenz_mouse <- function() {
 
     # 4. Brain-tissue partitioned effect compartment (supplementary Eq. 8),
     # `brain` a concentration state (no brain volume).
-    d/dt(brain) <- ke0 * (ratio_brain_central * Cc - brain)
+    d/dt(brain) <- ke0 * (kp_brain * Cc - brain)
 
     # 5. Observations. Only plasma is fitted; Cbrain is a prediction.
     Cbrain <- brain

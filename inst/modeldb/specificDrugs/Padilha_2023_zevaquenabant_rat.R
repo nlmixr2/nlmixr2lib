@@ -82,9 +82,9 @@ Padilha_2023_zevaquenabant_rat <- function() {
   )
 
   ini({
-    lclperkg <- fixed(log(0.5802))
+    lcl_per_kg <- fixed(log(0.5802))
     label("Clearance per kg body weight (L/h/kg)") # Table 5 rat CLp 9.67 mL/min/kg x 0.06 = 0.5802 L/h/kg
-    lvcperkg <- fixed(log(4.48))
+    lvc_per_kg <- fixed(log(4.48))
     label("Steady-state volume of distribution per kg body weight (L/kg)") # Table 5 rat Vdss 4.48 L/kg
     addSd <- fixed(0)
     label("Additive residual error; not published by Padilha 2023 (mg/L)")
@@ -97,8 +97,8 @@ Padilha_2023_zevaquenabant_rat <- function() {
     # intravenously in this file; there is no absorption model and F = 1. For a
     # one-compartment reduction the steady-state volume equals the central volume,
     # so Vdss is used directly as Vc.
-    cl <- exp(lclperkg) * WT
-    vc <- exp(lvcperkg) * WT
+    cl <- exp(lcl_per_kg) * WT
+    vc <- exp(lvc_per_kg) * WT
     kel <- cl / vc
 
     d/dt(central) <- -kel * central

@@ -48,10 +48,10 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     "bmale_epsa",
     "la90",
     "ldelta0",
+    "leps_mp",
     "lepsa",
-    "lepsmp",
     "lepsp",
-    "logit_epsmv",
+    "logit_eps_mv",
     "lorv",
     "lta",
     "lti",
@@ -195,7 +195,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     label("Initial viral production rate per infected cell pi0 (copies/cell/day)") # Table 1: pi0 = 4.8e4 copies.cell^-1.d^-1 (RSE 30%)
 
     # Molnupiravir direct effect on viral production (bounded 0-1: logit-normal)
-    logit_epsmv <- log(0.67 / (1 - 0.67))
+    logit_eps_mv <- log(0.67 / (1 - 0.67))
     label("Logit of molnupiravir maximal direct effect on viral production epsMV (unitless)") # Table 1: epsMV = 0.67 (RSE 9%); logit(0.67)
 
     # Viral-kinetic constants fixed for identifiability (Methods, 'Assumption on
@@ -238,7 +238,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     label("Natural growth rate of the transition mutation proportion kP (1/day)") # Table 1: kP = 0.02 d^-1 (RSE 8%)
     lke0 <- log(0.50)
     label("Transfer rate between molnupiravir plasma and effect compartments ke0 (1/day)") # Table 1: ke0 = 0.50 d^-1 (RSE 45%)
-    lepsmp <- log(3.09)
+    leps_mp <- log(3.09)
     label("Effect size of molnupiravir on the transition mutation proportion epsMP (unitless)") # Table 1: epsMP = 3.09 (RSE 9%)
     lepsp <- log(1.09)
     label("Effect size of the transition mutation proportion on viral production epsP (unitless)") # Table 1: epsP = 1.09 (RSE 15%)
@@ -286,14 +286,14 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     etalphi ~ 10.0489 # Table 1: SD 3.17 (RSE 7%); 3.17^2
     etalrho ~ 3.2041 # Table 1: SD 1.79 (RSE 17%); 1.79^2
     etalp0 ~ 0.3249 # Table 1: SD 0.57 (RSE 38%); 0.57^2
-    etalogit_epsmv ~ 1.1449 # Table 1: SD 1.07 (RSE 33%) on the logit scale; 1.07^2
+    etalogit_eps_mv ~ 1.1449 # Table 1: SD 1.07 (RSE 33%) on the logit scale; 1.07^2
     etalAmax ~ 0.25 # Table 1: SD 0.5 (RSE 6%); 0.5^2
     etalalpha1 ~ 0.1089 # Table 1: SD 0.33 (RSE 11%); 0.33^2
     etalalpha2 ~ 0.36 # Table 1: SD 0.60 (RSE 6%); 0.60^2
     etalepsa ~ 0.5184 # Table 1: SD 0.72 (RSE 6%); 0.72^2
     etalkP ~ 0.0001 # Table 1: SD 0.01 (RSE 12%); 0.01^2
     etalke0 ~ 0.7225 # Table 1: SD 0.85 (RSE 9%); 0.85^2
-    etalepsmp ~ 0.1369 # Table 1: SD 0.37 (RSE 21%); 0.37^2
+    etaleps_mp ~ 0.1369 # Table 1: SD 0.37 (RSE 21%); 0.37^2
     etalepsp ~ 0.3721 # Table 1: SD 0.61 (RSE 19%); 0.61^2
     etala0 ~ 0.1764 # Supp Table 5: SD 0.42 (RSE 45%) on the culture intercept; 0.42^2
 
@@ -321,7 +321,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     rho <- exp(lrho + etalrho)
     delta0 <- exp(ldelta0)
     p0 <- exp(lp0 + etalp0)
-    epsMV <- expit(logit_epsmv + etalogit_epsmv)
+    epsMV <- expit(logit_eps_mv + etalogit_eps_mv)
 
     kappa <- exp(lkappa)
     c <- exp(lc)
@@ -338,7 +338,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     P0logit <- logit_P0
     kP <- exp(lkP + etalkP)
     ke0 <- exp(lke0 + bage_ke0 * (AGE - AGEref) + etalke0)
-    epsMP <- exp(lepsmp + etalepsmp)
+    epsMP <- exp(leps_mp + etaleps_mp)
     epsP <- exp(lepsp + etalepsp)
     kdrug <- exp(lkdrug)
 

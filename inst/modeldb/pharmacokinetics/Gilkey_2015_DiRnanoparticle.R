@@ -57,7 +57,7 @@ Gilkey_2015_DiRnanoparticle <- function() {
     lq_liver   <- log(0.75);  label("Plasma flow through liver Q_L (mL/min)")              # Table 1, Q_L
 
     # Kidney clearance (mL/min). Sensitive parameter per paper sensitivity analysis.
-    lkk   <- log(2.74);  label("Renal elimination clearance K_K (mL/min)")            # Table 1, K_K
+    lcl_renal   <- log(2.74);  label("Renal elimination clearance K_K (mL/min)")            # Table 1, K_K
 
     # Tissue distribution ratios (dimensionless). All fitted.
     lrl   <- log(7.87);  label("Distribution ratio in liver R_L (unitless)")          # Table 1, R_L
@@ -75,7 +75,7 @@ Gilkey_2015_DiRnanoparticle <- function() {
     # === Fitted parameters: exp() to linear scale ===
     v_other <- exp(lv_other)
     q_liver   <- exp(lq_liver)
-    kk   <- exp(lkk)
+    cl_renal   <- exp(lcl_renal)
     rl   <- exp(lrl)
     rs   <- exp(lrs)
     rk   <- exp(lrk)
@@ -134,7 +134,7 @@ Gilkey_2015_DiRnanoparticle <- function() {
     # Kidneys (paper Eq 9). Includes the renal clearance K_K in the outflow.
     d/dt(kidney)    <- cp * qk +
                     qo * (coth / rko) -
-                    (ckid / rk) * (qk + qo + kk)
+                    (ckid / rk) * (qk + qo + cl_renal)
 
     # 'Other' / virtual compartment (paper Eq 10)
     d/dt(other)    <- qo * (cp - coth / ro)

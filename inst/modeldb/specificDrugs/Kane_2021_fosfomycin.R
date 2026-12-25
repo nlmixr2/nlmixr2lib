@@ -191,11 +191,11 @@ Kane_2021_fosfomycin <- function() {
     label("CSF compartment volume V4 at 70 kg (L)")
     # Supplementary control stream V4 = 0.15 * WTV (hardcoded); Table 2 'V4 (L/70 kg)' = 0.15 (fixed)
 
-    logitppc <- log(0.320868 / (1 - 0.320868))
+    logitkp_csf <- log(0.320868 / (1 - 0.320868))
     label("Steady-state CSF:plasma concentration ratio UPTK at CSF protein 0.94 g/L, held on the logit scale (fraction)")
     # Supplementary control stream $THETA 0.320868 (10. TVUP), UPTK1 = DLOG(TVUP/(1-TVUP)); Table 2 'theta UPTK' = 0.321
 
-    e_csftpro_logitppc <- -0.952217
+    e_csftpro_logitkp_csf <- -0.952217
     label("Fractional change in logit(UPTK) per g/L of CSF protein above 0.94 g/L (L/g)")
     # Supplementary control stream $THETA -0.952217 (11. protein covariate); Table 2 'theta PR' = -0.952
 
@@ -270,14 +270,14 @@ Kane_2021_fosfomycin <- function() {
 
     # CSF:plasma ratio with the CSF-protein effect multiplying the logit
     # (Methods Eqs 7-9; control stream UPTK1, UPTK2, UPTK)
-    logitppc_i <- logitppc * (1 + e_csftpro_logitppc * (CSF_TPRO - 0.94))
-    ppc <- expit(logitppc_i)
+    logitppc_i <- logitkp_csf * (1 + e_csftpro_logitkp_csf * (CSF_TPRO - 0.94))
+    kp_csf <- expit(logitppc_i)
 
     # 3. Micro-constants (Figure S5 legend)
     kel <- cl / vc
     k12 <- q / vc
     k21 <- q / vp
-    k_central_csf <- qcsf * ppc / vc
+    k_central_csf <- qcsf * kp_csf / vc
     k_csf_central <- qcsf / v_csf
 
     # 4. ODE system (ADVAN5: depot -> central <-> peripheral1, central <-> csf)

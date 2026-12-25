@@ -163,7 +163,7 @@ vanOs_2024_lefamulin_pkpd <- function() {
     lqsub       <- log(2.16); label("Intercompartmental clearance central-subcutaneous ISF Qsub (L/h)")        # Table 1: Qsub 2.16, %RSE 15.6
     vsub       <- fixed(2.29); label("Subcutaneous ISF volume Vsub (L)")                                       # Table 1: Vsub 2.29, fixed (physiological)
     lqmus       <- log(2.04); label("Intercompartmental clearance central-muscle ISF Qmus (L/h)")              # Table 1: Qmus 2.04, %RSE 20.5
-    vmus       <- fixed(3.91); label("Muscle ISF volume Vmus (L)")                                             # Table 1: Vmus 3.91, fixed (physiological)
+    v_muscle_interstitial       <- fixed(3.91); label("Muscle ISF volume Vmus (L)")                                             # Table 1: Vmus 3.91, fixed (physiological)
     lqsub_deep <- log(0.623); label("Intercompartmental clearance subcutaneous ISF-deep tissue Qsub_p (L/h)") # Table 1: Qsub_p 0.623, %RSE 20.9
     vsub_deep  <- 2.79; label("Deep subcutaneous tissue volume Vsub_p (L)")                                    # Table 1: Vsub_p 2.79, %RSE 22.8
     lqmus_deep <- log(0.52); label("Intercompartmental clearance muscle ISF-deep tissue Qmus_p (L/h)")        # Table 1: Qmus_p 0.52, %RSE 41.3
@@ -187,7 +187,7 @@ vanOs_2024_lefamulin_pkpd <- function() {
     # Coupled-simulation initial inoculum (Methods 2.7): the in vitro fitted
     # initial size was CFUt0 5.87 log10 CFU/mL (Table 3), but the target-site
     # bacterial-response simulations set the population at time zero to 10^6.
-    log10cfu0 <- fixed(6); label("Bacterial population at time zero, coupled simulation (log10 CFU/mL)") # Methods 2.7
+    log10_cfu0 <- fixed(6); label("Bacterial population at time zero, coupled simulation (log10 CFU/mL)") # Methods 2.7
 
     # ---- Pharmacokinetic inter-individual variability (Table 1, CV%) -------
     # omega^2 = log(CV^2 + 1) for the log-normally distributed PK parameters.
@@ -227,20 +227,20 @@ vanOs_2024_lefamulin_pkpd <- function() {
     # plasma concentration; the full dose enters central.
     d/dt(central) <- -(cl + q + q2 + qsub_i + qmus_i) / vc * central +
       q / vp * peripheral1 + q2 / vp2 * peripheral2 +
-      qsub_i / vsub * subcutis + qmus_i / vmus * muscle
+      qsub_i / vsub * subcutis + qmus_i / v_muscle_interstitial * muscle
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
     d/dt(peripheral2) <- q2 / vc * central - q2 / vp2 * peripheral2
     d/dt(subcutis) <- qsub_i / vc * central -
       (qsub_i + qsub_deep) / vsub * subcutis + qsub_deep / vsub_deep * subcutis_deep
     d/dt(subcutis_deep) <- qsub_deep / vsub * subcutis - qsub_deep / vsub_deep * subcutis_deep
     d/dt(muscle) <- qmus_i / vc * central -
-      (qmus_i + qmus_deep) / vmus * muscle + qmus_deep / v_muscle_deep * muscle_deep
-    d/dt(muscle_deep) <- qmus_deep / vmus * muscle - qmus_deep / v_muscle_deep * muscle_deep
+      (qmus_i + qmus_deep) / v_muscle_interstitial * muscle + qmus_deep / v_muscle_deep * muscle_deep
+    d/dt(muscle_deep) <- qmus_deep / v_muscle_interstitial * muscle - qmus_deep / v_muscle_deep * muscle_deep
 
     # ---- Unbound site concentrations (mg/L) and total plasma output --------
     Cc <- central / vc
     Csub <- subcutis / vsub
-    Cmus <- muscle / vmus
+    Cmus <- muscle / v_muscle_interstitial
     # Total plasma concentration via the saturable binding relationship.
     Ct <- Cc + pbmax * Cc / (kd + Cc)
 
@@ -256,9 +256,9 @@ vanOs_2024_lefamulin_pkpd <- function() {
     d/dt(bact_subcutis) <- kg * (1 - bact_subcutis / bmax) * bact_subcutis - kkill_s * bact_subcutis
     d/dt(bact_muscle)   <- kg * (1 - bact_muscle / bmax) * bact_muscle     - kkill_m * bact_muscle
 
-    bact_plasma(0)   <- 10^log10cfu0
-    bact_subcutis(0) <- 10^log10cfu0
-    bact_muscle(0)   <- 10^log10cfu0
+    bact_plasma(0)   <- 10^log10_cfu0
+    bact_subcutis(0) <- 10^log10_cfu0
+    bact_muscle(0)   <- 10^log10_cfu0
 
     # ---- Observations (log10 CFU/mL) ---------------------------------------
     log_cfu_plasma   <- log10(max(bact_plasma, eps))

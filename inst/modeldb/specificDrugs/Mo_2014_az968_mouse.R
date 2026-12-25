@@ -55,7 +55,7 @@ Mo_2014_az968_mouse <- function() {
     ltd_apo <- fixed(log(5.56)); label("Apoptosis duration TA (day)") # Table 4: TA = 5.56 day, grid search
     lpwth <- log(80.8); label("Linear-phase division-efficiency product pwth = (p0 - 1) wth (mm^3)") # Table 4: Pwth = 80.8 mm^3
     lkin0 <- log(49.9); label("Tumor production rate before the experiment kin0 (mm^3/day)") # Table 4: kin0 = 49.9 mm^3/day
-    ldrugslope <- log(2.30e-3); label("Second-order drug potency constant k2 (mL/ng/day)") # Table 4: k2 = 2.30e-3 mL/ng/day
+    ldrug_slope <- log(2.30e-3); label("Second-order drug potency constant k2 (mL/ng/day)") # Table 4: k2 = 2.30e-3 mL/ng/day
     lrbase_tumor <- fixed(log(180)); label("Tumor volume at the first dose w0 (mm^3)") # Figure 8 caption: initial tumor volume fixed at 180 mm^3
 
     # AZ968 PK: Mo 2014 Table 3 (two-compartment, first-order absorption,
@@ -80,7 +80,7 @@ Mo_2014_az968_mouse <- function() {
     td_apo <- exp(ltd_apo)
     pwth <- exp(lpwth)
     kin0 <- exp(lkin0)
-    drugSlope <- exp(ldrugslope)
+    drugSlope <- exp(ldrug_slope)
     rbase <- exp(lrbase_tumor)
 
     # Dose-specific PK (Table 3); any dose other than 20 or 30 mg/kg takes

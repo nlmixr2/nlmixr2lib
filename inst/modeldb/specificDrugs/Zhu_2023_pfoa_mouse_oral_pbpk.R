@@ -92,7 +92,7 @@ Zhu_2023_pfoa_mouse_oral_pbpk <- function() {
     lkp_liver    <- fixed(log(1.02858979)) ; label("Liver:plasma partition coefficient (unitless)")   # Model Codes.txt pars.oral PL; Table S7 PFOA oral 1.03
     lkp_kidney    <- fixed(log(0.04087181)) ; label("Kidney:plasma partition coefficient (unitless)")   # Model Codes.txt pars.oral PK; Table S7 PFOA oral 4.09E-2
     lkp_lung <- fixed(log(0.17605242)) ; label("Lung:plasma partition coefficient (unitless)")     # Model Codes.txt pars.oral PLung; Table S7 PFOA oral 0.18
-    lpder  <- fixed(log(0.19532406)) ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Model Codes.txt pars.oral PDer; Table S7 PFOA oral 0.20
+    lkp_skin  <- fixed(log(0.19532406)) ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Model Codes.txt pars.oral PDer; Table S7 PFOA oral 0.20
     lkp_rest <- fixed(log(0.25305482)) ; label("Rest-of-body:plasma partition coefficient (unitless)")   # Model Codes.txt pars.oral PRest; Table S7 PFOA oral 0.25
 
     # --- Chemical: binding, elimination, renal reabsorption, absorption -
@@ -153,7 +153,7 @@ Zhu_2023_pfoa_mouse_oral_pbpk <- function() {
     PL    <- exp(lkp_liver)
     PK    <- exp(lkp_kidney)
     PLung <- exp(lkp_lung)
-    PDer  <- exp(lpder)
+    PDer  <- exp(lkp_skin)
     PRest <- exp(lkp_rest)
 
     # --- Concentrations (ng/mL). plasma holds the FREE amount -----------

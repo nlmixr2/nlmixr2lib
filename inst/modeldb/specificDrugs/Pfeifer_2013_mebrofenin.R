@@ -126,15 +126,15 @@ Pfeifer_2013_mebrofenin <- function() {
     # subject 17 (2 x 300 mg ritonavir): 49 / 7.4 / 2.5 / 7.0 / 3.0.
     # Each multiplies the unbound concentration (fu * C) of its donor space.
     # ------------------------------------------------------------------
-    lps_inf_liver <- log(88)
+    lps_liver_uptake <- log(88)
     label("Hepatic sinusoidal uptake clearance, CLuptake,h / PSinf,h (L/min)") # Table 2 'CL uptake,h' mean control 88
-    lps_eff_liver <- log(1.7)
+    lps_liver_efflux <- log(1.7)
     label("Hepatic sinusoidal efflux clearance, CLefflux,h / PSeff,h (L/min)") # Table 2 'CL efflux,h' mean control 1.7
     lcl_bile <- log(2.2)
     label("Canalicular biliary excretion clearance, CLbiliary (L/min)") # Table 2 'CL biliary' mean control 2.2
-    lps_inf_other <- log(15)
+    lps_other_uptake <- log(15)
     label("Extrahepatic tissue uptake clearance, CLuptake,o / PSinf,o (L/min)") # Table 2 'CL uptake,o' mean control 15
-    lps_eff_other <- log(2.3)
+    lps_other_efflux <- log(2.3)
     label("Extrahepatic tissue efflux clearance, CLefflux,o / PSeff,o (L/min)") # Table 2 'CL efflux,o' mean control 2.3
   })
   model({
@@ -149,11 +149,11 @@ Pfeifer_2013_mebrofenin <- function() {
 
     # Transport clearances, Table 2 L/min -> mL/min. Each liver unit carries
     # one fifth of the hepatic clearances and of the liver volumes.
-    psinfh <- exp(lps_inf_liver) * 1000 / 5
-    pseffh <- exp(lps_eff_liver) * 1000 / 5
+    psinfh <- exp(lps_liver_uptake) * 1000 / 5
+    pseffh <- exp(lps_liver_efflux) * 1000 / 5
     clbil <- exp(lcl_bile) * 1000 / 5
-    psinfo <- exp(lps_inf_other) * 1000
-    pseffo <- exp(lps_eff_other) * 1000
+    psinfo <- exp(lps_other_uptake) * 1000
+    pseffo <- exp(lps_other_efflux) * 1000
 
     # Concentrations (nCi/mL)
     cb <- central / vb

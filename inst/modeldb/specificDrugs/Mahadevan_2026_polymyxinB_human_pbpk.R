@@ -28,10 +28,15 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
   paper_specific_compartment_pattern <- "^a_"
 
   paper_specific_parameters <- c(
-    "clp_rabbit",
+
+    "cl_plasma_rabbit",
+
     "papp_lung",
-    "sa_lung",
-    "urine_flow"
+
+    "q_urine",
+
+    "sa_lung"
+
   )
 
   compartmentData <- list(
@@ -158,7 +163,7 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
     # CLp = clp_rabbit * (WT / wt_ref)^e_wt_clp. 0.184 L/h at 3.2 kg gives
     # 1.97 L/h at 75.7 kg (Results 'PBPK Model Translation to Humans').
     # ================================================================
-    clp_rabbit <- fixed(0.184); label("Rabbit reference plasma clearance for allometric scaling (L/h)")   # rabbit PBPK CLp = 0.184 L/h
+    cl_plasma_rabbit <- fixed(0.184); label("Rabbit reference plasma clearance for allometric scaling (L/h)")   # rabbit PBPK CLp = 0.184 L/h
     wt_ref <- fixed(3.2); label("Rabbit reference body weight for allometric scaling (kg)")                # rabbit reference weight 3.2 kg
     e_wt_clp <- fixed(0.75); label("Allometric exponent on plasma clearance (unitless)")                  # standard 3/4-power allometry; Results: CLp allometrically scaled
     fe <- fixed(0.04); label("Fraction of dose excreted unchanged in urine (unitless)")                   # Table S2 fe = 0.04
@@ -187,7 +192,7 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
     # Human physiology constants (Supplementary Table S4).
     sa_lung <- fixed(543400); label("Surface area of lung (cm^2)")                                        # Table S4 SAlung = 543400 cm^2
     sa_kid <- fixed(610700); label("Surface area of kidney proximal tubular cells (cm^2)")                # Table S4 SAkidney,PTC = 610700 cm^2
-    urine_flow <- fixed(1400); label("Urine flow (mL/day)")                                               # Table S4 Urine flow = 1400 mL/day
+    q_urine <- fixed(1400); label("Urine flow (mL/day)")                                               # Table S4 Urine flow = 1400 mL/day
     v_elf <- fixed(0.025); label("Epithelial lining fluid volume (L)")                                    # Table S4 V ELF = 0.025 L (CV 20%)
 
     # ================================================================
@@ -300,7 +305,7 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
     psdiff <- papp_kid * sa_kid * 3.6
 
     # Allometrically scaled plasma clearance and derived hepatic / renal arms.
-    clp <- clp_rabbit * (WT / wt_ref)^e_wt_clp
+    clp <- cl_plasma_rabbit * (WT / wt_ref)^e_wt_clp
     clh <- clp * (1 - fe)
     if (clh >= q_liver) {
       clint <- (0.99 * q_liver) * q_liver / ((q_liver - 0.99 * q_liver) * FU)
@@ -313,7 +318,7 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
     gfr <- CRCL * 0.06
     clrpmb <- FU * gfr
     # Tubular reabsorption clearance = 9 * urine flow (Supplementary Eq. 1).
-    clreab <- 9 * urine_flow / 1000 / 24
+    clreab <- 9 * q_urine / 1000 / 24
 
     # ================================================================
     # 4. Tissue concentrations (mg/L).

@@ -79,9 +79,9 @@ Zhu_2023_pfos_mouse_dermal_pbpk <- function() {
     lkp_liver     <- fixed(log(3.00))    ; label("Liver:plasma partition coefficient (unitless)")   # Table S7 PFOS dermal 3.00
     lkp_kidney     <- fixed(log(1.03e-1)) ; label("Kidney:plasma partition coefficient (unitless)")   # Table S7 PFOS dermal 1.03E-1
     lkp_lung  <- fixed(log(0.67))    ; label("Lung:plasma partition coefficient (unitless)")     # Table S7 PFOS dermal 0.67
-    lpder   <- fixed(log(0.44))    ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Table S7 PFOS dermal 0.44
+    lkp_skin   <- fixed(log(0.44))    ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Table S7 PFOS dermal 0.44
     lkp_rest  <- fixed(log(0.75))    ; label("Rest-of-body:plasma partition coefficient (unitless)")   # Table S7 PFOS dermal 0.75
-    lpdercha <- fixed(log(3.34))   ; label("Dermis:chamber partition coefficient (unitless)")  # Table S7 PFOS 3.34
+    lpc_skin_chamber <- fixed(log(3.34))   ; label("Dermis:chamber partition coefficient (unitless)")  # Table S7 PFOS 3.34
 
     free    <- fixed(4.30e-2)  ; label("Free fraction of PFOS in plasma (unitless)")           # Table S7 PFOS 4.30E-2
     kbile  <- fixed(1.00e-2)  ; label("Biliary elimination rate constant (1/h/g^-0.25)")      # Table S7 PFOS dermal 1.00E-2
@@ -108,7 +108,7 @@ Zhu_2023_pfos_mouse_dermal_pbpk <- function() {
     fvol_skin <- fixed(0.1653) ; label("Fractional volume of skin (fraction)")         # Table S6 VSkinC
     fvol_stomach   <- fixed(0.0075) ; label("Fractional volume of stomach (fraction)")      # Table S6 VSTC (enters rest-of-body residual)
     fvol_small_intestine   <- fixed(0.038)  ; label("Fractional volume of small intestine (fraction)")  # Table S6 VSIC (enters rest-of-body residual)
-    vcham  <- fixed(5e-5)   ; label("Dermal chamber volume (mL)")                   # Model Codes.txt VCham = 0.00005
+    v_chamber  <- fixed(5e-5)   ; label("Dermal chamber volume (mL)")                   # Model Codes.txt VCham = 0.00005
     perfused_frac <- fixed(0.91) ; label("Perfused-tissue fraction of body weight (fraction)")  # Brown et al. standard; rest-of-body volume = 0.91*BW minus modelled tissues
   })
 
@@ -133,9 +133,9 @@ Zhu_2023_pfos_mouse_dermal_pbpk <- function() {
     PL     <- exp(lkp_liver)
     PK     <- exp(lkp_kidney)
     PLung  <- exp(lkp_lung)
-    PDer   <- exp(lpder)
+    PDer   <- exp(lkp_skin)
     PRest  <- exp(lkp_rest)
-    PDerCha <- exp(lpdercha)
+    PDerCha <- exp(lpc_skin_chamber)
 
     CA     <- plasma / (VPlas * free)
     Cliver <- liver / VL
@@ -144,10 +144,10 @@ Zhu_2023_pfos_mouse_dermal_pbpk <- function() {
     Cskin  <- skin / VSkin
     Crest  <- rest / VRest
 
-    d/dt(chamber)  <- Kp * SA * (Cskin / PDerCha - chamber / vcham) -
+    d/dt(chamber)  <- Kp * SA * (Cskin / PDerCha - chamber / v_chamber) -
                       kvol * chamber
     d/dt(skin)     <- QSkin * (CA * free - Cskin * free / PDer) +
-                      Kp * SA * (chamber / vcham - Cskin / PDerCha)
+                      Kp * SA * (chamber / v_chamber - Cskin / PDerCha)
     d/dt(liver)    <- QL * (CA * free - Cliver * free / PL) - Kbile * liver
     d/dt(kidney)   <- QK * (CA * free - Ckidn * free / PK) +
                       Tm * (filtrate / VFil) / (Kt + filtrate / VFil)

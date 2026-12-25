@@ -165,11 +165,11 @@ closed <- sim_cf |>
   left_join(cf_cov, by = "id") |>
   mutate(
     f = AGE / (AGE + 4.27),
-    clint_mao = 7.35 * (WT / 70)^0.75,
-    clint = clint_mao + CYP2D6 * 6.70 * (WT / 70)^0.75,
+    clint_hepatic_mao = 7.35 * (WT / 70)^0.75,
+    clint = clint_hepatic_mao + CYP2D6 * 6.70 * (WT / 70)^0.75,
     cl_cpq = 1.50 * (WT / 70)^0.75,
     auc_pq_exact = 1000 * f * 0.25 * WT / clint,
-    auc_cpq_exact = 1000 * f * 0.25 * WT * (clint_mao / clint) * (274.32 / 259.35) / cl_cpq
+    auc_cpq_exact = 1000 * f * 0.25 * WT * (clint_hepatic_mao / clint) * (274.32 / 259.35) / cl_cpq
   )
 knitr::kable(
   closed |>

@@ -94,7 +94,7 @@ dose_5a <- 5e6
 tv0_5a <- 0.15 # 150 mm^3 = 0.15 mL
 ev <- rxode2::et(amt = dose_5a, cmt = "blood", time = 0) |>
   rxode2::et(seq(0, 35 * 24, by = 2), cmt = "blood")
-sol <- as.data.frame(rxode2::rxSolve(ui, ev %>% as.data.frame() %>% dplyr::mutate(tumor0 = tv0_5a)))
+sol <- as.data.frame(rxode2::rxSolve(ui, ev %>% as.data.frame() %>% dplyr::mutate(v_tumor_initial = tv0_5a)))
 sol$day <- sol$time / 24
 
 ggplot(sol, aes(day)) +
@@ -140,7 +140,7 @@ grid_t <- seq(0, 28 * 24, by = 3)
 sim_one <- function(dose, tv0) {
   ev <- rxode2::et(amt = dose, cmt = "blood", time = 0) |>
     rxode2::et(grid_t, cmt = "blood")
-  s <- as.data.frame(rxode2::rxSolve(ui, ev %>% as.data.frame() %>% dplyr::mutate(tumor0 = tv0)))
+  s <- as.data.frame(rxode2::rxSolve(ui, ev %>% as.data.frame() %>% dplyr::mutate(v_tumor_initial = tv0)))
   s$day <- s$time / 24
   s
 }
@@ -243,7 +243,7 @@ ui_pk <- rxode2::rxode2(mod_pk)
 D <- 2e7
 ev4 <- rxode2::et(amt = D, cmt = "blood", time = 0) |>
   rxode2::et(c(1, 6, 24, 48, 168), cmt = "blood")
-s4 <- as.data.frame(rxode2::rxSolve(ui_pk, ev4 %>% as.data.frame() %>% dplyr::mutate(tumor0 = 0.1172)))
+s4 <- as.data.frame(rxode2::rxSolve(ui_pk, ev4 %>% as.data.frame() %>% dplyr::mutate(v_tumor_initial = 0.1172)))
 # %ID/g (= %ID/mL at unit density) in each organ's whole tissue at 24 h.
 row24 <- s4[s4$time == 24, ]
 idg <- c(

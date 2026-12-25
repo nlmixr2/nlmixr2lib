@@ -141,7 +141,7 @@ Lazarou_2020_pembrolizumab_qsp <- function() {
     lk12 <- fixed(log(0.4)); label("Central to peripheral transfer rate constant (1/day)")  # Parameters.csv k12 = 0.4 1/day
     lk21 <- fixed(log(0.43)); label("Peripheral to central transfer rate constant (1/day)")  # Parameters.csv k21 = 0.43 1/day
     mw <- fixed(146000); label("Molecular weight of pembrolizumab (g/mol)")  # Parameters.csv MWantiPD1 = 146000 g/mol
-    vblood <- fixed(2.75); label("Volume converting the central amount to a plasma concentration (L)")  # Parameters.csv Vblood = 2.75 L
+    v_plasma <- fixed(2.75); label("Volume converting the central amount to a plasma concentration (L)")  # Parameters.csv Vblood = 2.75 L
     kd_pd1 <- fixed(0.076595741); label("Anti-PD-1 dissociation constant, expressed as a central amount (nmol)")  # Parameters.csv antiPD1_KD = 0.076595741 nano*mol
 
     # ------------------------------------------------------------------
@@ -174,7 +174,7 @@ Lazarou_2020_pembrolizumab_qsp <- function() {
     apc_syn_scale <- fixed(5000); label("Constant multiplier of the APC development rate (unitless)")  # Reactions.csv v4 rate law 'ksyn_APC_tme * 5000 * ...', commented 'blood volume = 5 L'
     kdeath_apc_tme <- fixed(0.0466); label("APC death rate constant in the TME (1/day)")  # Parameters.csv beta_APC_tme = 0.0466 1/day
     kdeath_apc_ln <- fixed(0.0466); label("APC death rate constant in the lymph node (1/day)")  # Parameters.csv beta_APC_ln = 0.0466 1/day
-    qlymph <- fixed(7.03); label("Lymph flow setting the APC migration rate to the lymph node (L/day)")  # Parameters.csv L = 7.03 L/day; Assignments.csv A14 delta_APC_ln = L / TME
+    q_lymph <- fixed(7.03); label("Lymph flow setting the APC migration rate to the lymph node (L/day)")  # Parameters.csv L = 7.03 L/day; Assignments.csv A14 delta_APC_ln = L / TME
     apc_ln0 <- fixed(1000000); label("Initial number of APCs in the lymph node (cells)")  # Species.csv APC_ln initial state = 1000000 cell
 
     # ------------------------------------------------------------------
@@ -231,7 +231,7 @@ Lazarou_2020_pembrolizumab_qsp <- function() {
     pct_change <- 100 * (tumor_vol - TUM_VOL) / TUM_VOL
 
     # APC migration rate constant L / TME (A14); TME converted mm^3 -> L
-    delta_apc_ln <- qlymph / (tumor_vol * 1e-6)
+    delta_apc_ln <- q_lymph / (tumor_vol * 1e-6)
 
     # ------------------------------------------------------------------
     # 4. Rate laws (Reactions.csv)
@@ -269,6 +269,6 @@ Lazarou_2020_pembrolizumab_qsp <- function() {
     # 6. Outputs: plasma concentration (A9; nmol * g/mol / L * 1e-6 =
     #    ug/mL) and tumour volume (mm^3)
     # ------------------------------------------------------------------
-    Cc <- central * mw / vblood * 1e-6
+    Cc <- central * mw / v_plasma * 1e-6
   })
 }

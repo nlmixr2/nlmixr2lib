@@ -98,7 +98,7 @@ Olsson_2024_polymyxinB_minocycline_ARU705 <- function() {
     kdeath <- 0.179; label("Rate constant of natural bacterial death (1/h)") # Table 3: kdeath = 0.179 h-1
     log10bmax <- 9.53; label("Maximum bacterial concentration in the system, Bmax (log10 CFU/mL)") # Table 3: Bmax = 10^9.53 CFU/mL
     ltlag <- log(0.304); label("Log lag time before bacteria transfer from S to R (h)") # Table 3: Tlag = 0.304 h
-    log10cfu0 <- fixed(6); label("Initial inoculum (log10 CFU/mL)") # Methods, PD predictions: 'inoculum sizes in the predictions were set to 6 log10 cfu/mL'
+    log10_cfu0 <- fixed(6); label("Initial inoculum (log10 CFU/mL)") # Methods, PD predictions: 'inoculum sizes in the predictions were set to 6 log10 cfu/mL'
 
     # ARU705 drug-effect parameters are the ARU613 values times the re-estimated
     # scaling factors below (Table 3 footnote b: 'the estimated Slope1 for ARU705
@@ -177,7 +177,7 @@ Olsson_2024_polymyxinB_minocycline_ARU705 <- function() {
     d/dt(cpmb) <- 0
     d/dt(cmino) <- 0
 
-    bact_susceptible(0) <- 10^log10cfu0
+    bact_susceptible(0) <- 10^log10_cfu0
     bact_resting(0) <- 0
     aroff_pmb(0) <- 1
     aron_pmb(0) <- 0

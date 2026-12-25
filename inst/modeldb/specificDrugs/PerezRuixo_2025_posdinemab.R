@@ -70,7 +70,7 @@ PerezRuixo_2025_posdinemab <- function() {
 
     # ----- Posdinemab CSF / ISF distribution (Table 2; allometric) -----------
     lqcsf  <- log(4.02e-6);  label("Posdinemab intercompartmental clearance central<->CSF; 70 kg ref (L/h)") # Table 2: 4.02 x 10^-6 L/h
-    lvcsf  <- log(229e-3);   label("Posdinemab CSF volume of distribution; 70 kg ref (L)")        # Table 2: 229 x 10^-3 L = 0.229 L
+    lv_csf  <- log(229e-3);   label("Posdinemab CSF volume of distribution; 70 kg ref (L)")        # Table 2: 229 x 10^-3 L = 0.229 L
     lqisf  <- log(1.83e-3);  label("Posdinemab intercompartmental clearance CSF<->ISF; 70 kg ref (L/h)") # Table 2: 1.83 x 10^-3 L/h
     lvisf  <- log(43.4e-3);  label("Posdinemab ISF volume of distribution; 70 kg ref (L)")        # Table 2: 43.4 x 10^-3 L = 0.0434 L
 
@@ -104,7 +104,7 @@ PerezRuixo_2025_posdinemab <- function() {
     etalq    ~ log(1 + 0.449^2)  # Q  CV 44.9%
     etalvp   ~ 0.04764  # V2 CV 22.1%
     etalqcsf ~ 0.08300  # QCSF CV 29.4%
-    etalvcsf ~ log(1 + 0.255^2)  # VCSF CV 25.5%
+    etalv_csf ~ log(1 + 0.255^2)  # VCSF CV 25.5%
     etalvisf ~ log(1 + 0.91^2)  # VISF CV 91.0%
     etalrbase_target   ~ log(1 + 0.677^2)  # R0   CV 67.7%
     etalkc   ~ 0.26156  # kc   CV 54.7%
@@ -131,7 +131,7 @@ PerezRuixo_2025_posdinemab <- function() {
     q     <- exp(lq    + etalq)    * wt_cl
     vp    <- exp(lvp   + etalvp)   * wt_v
     qcsf  <- exp(lqcsf + etalqcsf) * wt_cl
-    vcsf  <- exp(lvcsf + etalvcsf) * wt_v
+    v_csf  <- exp(lv_csf + etalv_csf) * wt_v
     qisf  <- exp(lqisf)            * wt_cl
     visf  <- exp(lvisf + etalvisf) * wt_v
 
@@ -163,7 +163,7 @@ PerezRuixo_2025_posdinemab <- function() {
     # nlmixr2lib physiologic compartment names (paper notation ACSF / AISF).
     Cc   <- central    / vc
     Cp   <- peripheral1 / vp
-    Ccsf <- csf        / vcsf
+    Ccsf <- csf        / v_csf
     Cisf <- isf        / visf
 
     # ODE system. Drug compartments (central, peripheral1, csf, isf) are in
@@ -177,7 +177,7 @@ PerezRuixo_2025_posdinemab <- function() {
     d/dt(central)    <- -cl * Cc - q * Cc + q * Cp - qcsf * Cc + qcsf * Ccsf
     d/dt(peripheral1) <-  q * Cc - q * Cp
     d/dt(csf)        <-  qcsf * Cc - qcsf * Ccsf - qisf * Ccsf + qisf * Cisf -
-                          kon * target * csf + koff * complex * vcsf
+                          kon * target * csf + koff * complex * v_csf
     d/dt(isf)        <-  qisf * Ccsf - qisf * Cisf -
                           kon_isf * target_isf * isf + koff_isf * complex_isf * visf
 

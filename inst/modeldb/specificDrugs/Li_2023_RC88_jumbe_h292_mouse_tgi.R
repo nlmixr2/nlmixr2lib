@@ -79,7 +79,7 @@ Li_2023_RC88_jumbe_h292_mouse_tgi <- function() {
     # Table S2 lists t as a 'Transit rate constant' with unit '(h)'. The
     # value enters Equation 3 wherever 1/t is printed: only then does the
     # paper's own TSC formula return Table 3's TSC (2.38 ug/mL here).
-    ldamagetransit <- log(0.027); label("Transit rate constant of dying cells 1/t (1/h)") # Table S2: t = 0.027 (38.1%)
+    ldamage_transit <- log(0.027); label("Transit rate constant of dying cells 1/t (1/h)") # Table S2: t = 0.027 (38.1%)
     lkkill <- log(21.6); label("Maximal tumor killing Kmax (unitless)") # Table S2: Kmax = 21.6 (-)
     lkc50 <- log(30.9); label("RC88 concentration giving half-maximal kill KC50 (ug/mL)") # Table S2: KC50 = 30.9 ug/mL (-)
 
@@ -100,7 +100,7 @@ Li_2023_RC88_jumbe_h292_mouse_tgi <- function() {
     km <- exp(lkm)
     vmax <- exp(lvmax)
     kgrow <- exp(lkgrow)
-    damageTransit <- exp(ldamagetransit)
+    damageTransit <- exp(ldamage_transit)
     kmax <- exp(lkkill)
     kc50 <- exp(lkc50)
     rbase_tumor <- exp(lrbase_tumor)

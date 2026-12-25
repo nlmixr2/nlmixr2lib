@@ -119,43 +119,43 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     # ---------------------------------------------------------------------
 
     lv_brain_vascular <- fixed(log(0.063)); label("Volume of brain blood (L)")  # Table 1 + Table S2 'Sim1'
-    lvbm1 <- fixed(log(0.12)); label("Volume of brain parenchyma adjacent to the CSF tract (L)")  # Table 1 + Table S2 'Sim1'
-    lvbm2 <- fixed(log(1.08)); label("Volume of deep brain parenchyma (L)")  # Table 1 + Table S2 'Sim1'
-    lvt1 <- fixed(log(0.07)); label("Volume of the infiltrative tumor rim (L)")  # Table 1 + Table S2 'Sim1'
-    lvt2 <- fixed(log(0.035)); label("Volume of the bulky tumor region (L)")  # Table 1 + Table S2 'Sim1'
-    lvt3 <- fixed(log(0.0035)); label("Volume of the tumor core (L)")  # Table 1 + Table S2 'Sim1'
-    lvvcsf <- fixed(log(0.025)); label("Volume of ventricular CSF (L)")  # Table 1 + Table S2 'Sim1'
-    lvccsf <- fixed(log(0.045)); label("Volume of cranial subarachnoid CSF (L)")  # Table 1 + Table S2 'Sim1'
-    lvscsf <- fixed(log(0.08)); label("Volume of spinal subarachnoid CSF (L)")  # Table 1 + Table S2 'Sim1'
+    lv_brain_adjacent <- fixed(log(0.12)); label("Volume of brain parenchyma adjacent to the CSF tract (L)")  # Table 1 + Table S2 'Sim1'
+    lv_brain_deep <- fixed(log(1.08)); label("Volume of deep brain parenchyma (L)")  # Table 1 + Table S2 'Sim1'
+    lv_tumor_rim <- fixed(log(0.07)); label("Volume of the infiltrative tumor rim (L)")  # Table 1 + Table S2 'Sim1'
+    lv_tumor_bulk <- fixed(log(0.035)); label("Volume of the bulky tumor region (L)")  # Table 1 + Table S2 'Sim1'
+    lv_tumor_core <- fixed(log(0.0035)); label("Volume of the tumor core (L)")  # Table 1 + Table S2 'Sim1'
+    lv_ventricle <- fixed(log(0.025)); label("Volume of ventricular CSF (L)")  # Table 1 + Table S2 'Sim1'
+    lv_cranial_subarachnoid_space <- fixed(log(0.045)); label("Volume of cranial subarachnoid CSF (L)")  # Table 1 + Table S2 'Sim1'
+    lv_spinal_subarachnoid_space <- fixed(log(0.08)); label("Volume of spinal subarachnoid CSF (L)")  # Table 1 + Table S2 'Sim1'
     lq_brain <- fixed(log(39)); label("Cerebral blood flow (L/h)")  # Table 1 + Table S2 'Sim1'
     lqcsink <- fixed(log(0.013)); label("Absorption rate of cranial CSF into blood via arachnoid villi (L/h)")  # Table 1 + Table S2 'Sim1'
     lqssink <- fixed(log(0.008)); label("Absorption rate of spinal CSF into blood via arachnoid villi (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqbulkcb1 <- fixed(log(0.0013)); label("Paravascular bulk flow rate, cranial subarachnoid CSF to brain parenchyma 1 (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqbulkb1c <- fixed(log(0.0016)); label("Paravascular bulk flow rate, brain parenchyma 1 to cranial subarachnoid CSF (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqbulkvb1 <- fixed(log(0.0001)); label("Paravascular bulk flow rate, ventricular CSF to brain parenchyma 1 (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqbulkb1v <- fixed(log(0.0002)); label("Paravascular bulk flow rate, brain parenchyma 1 to ventricular CSF (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqbulkb2b1 <- fixed(log(0.0005)); label("Convective bulk flow rate, brain parenchyma 2 to 1 (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqbulkb1b2 <- fixed(log(0.0005)); label("Convective bulk flow rate, brain parenchyma 1 to 2 (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqbulkb2t1 <- fixed(log(0.0005)); label("Convective bulk flow rate, brain parenchyma 2 to tumor rim (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqbulkt1b2 <- fixed(log(0.0005)); label("Convective bulk flow rate, tumor rim to brain parenchyma 2 (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqbulkcb2 <- fixed(log(0.0113)); label("Paravascular bulk flow rate, cranial subarachnoid CSF to brain parenchyma 2 (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqbulkb2c <- fixed(log(0.0142)); label("Paravascular bulk flow rate, brain parenchyma 2 to cranial subarachnoid CSF (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqbulkt2t1 <- fixed(log(0.0002)); label("Convective bulk flow rate, bulk tumor to tumor rim (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqbulkt1t2 <- fixed(log(0.0002)); label("Convective bulk flow rate, tumor rim to bulk tumor (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqbulkct1 <- fixed(log(0.0013)); label("Paravascular bulk flow rate, cranial subarachnoid CSF to tumor rim (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqbulkt1c <- fixed(log(0.0016)); label("Paravascular bulk flow rate, tumor rim to cranial subarachnoid CSF (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqbulkt3t2 <- fixed(log(0.0002)); label("Convective bulk flow rate, tumor core to bulk tumor (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqbulkt2t3 <- fixed(log(0.0002)); label("Convective bulk flow rate, bulk tumor to tumor core (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqbulkct2 <- fixed(log(0.0002)); label("Paravascular bulk flow rate, cranial subarachnoid CSF to bulk tumor (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqbulkt2c <- fixed(log(0.0003)); label("Paravascular bulk flow rate, bulk tumor to cranial subarachnoid CSF (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqbulkct3 <- fixed(log(0.0002)); label("Paravascular bulk flow rate, cranial subarachnoid CSF to tumor core (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqbulkt3c <- fixed(log(0.0002)); label("Paravascular bulk flow rate, tumor core to cranial subarachnoid CSF (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqsin1r <- fixed(log(0.0013)); label("CSF back-flow rate from the cranial subarachnoid space to the ventricle (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqsin1 <- fixed(log(0.0126)); label("CSF flow rate from the ventricle to the cranial subarachnoid space (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqsin2r <- fixed(log(0.0008)); label("CSF back-flow rate from the spinal subarachnoid space to the ventricle (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqsin2 <- fixed(log(0.0084)); label("CSF flow rate from the ventricle to the spinal subarachnoid space (L/h)")  # Table 1 + Table S2 'Sim1'
-    lqsout <- fixed(log(0.0004)); label("CSF flow rate from the spinal to the cranial subarachnoid space (L/h)")  # Table 1 + Table S2 'Sim1'
-    qsoutr <- fixed(0); label("CSF flow rate from the cranial to the spinal subarachnoid space (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_cranial_subarachnoid_space_brain_adjacent <- fixed(log(0.0013)); label("Paravascular bulk flow rate, cranial subarachnoid CSF to brain parenchyma 1 (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_brain_adjacent_cranial_subarachnoid_space <- fixed(log(0.0016)); label("Paravascular bulk flow rate, brain parenchyma 1 to cranial subarachnoid CSF (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_ventricle_brain_adjacent <- fixed(log(0.0001)); label("Paravascular bulk flow rate, ventricular CSF to brain parenchyma 1 (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_brain_adjacent_ventricle <- fixed(log(0.0002)); label("Paravascular bulk flow rate, brain parenchyma 1 to ventricular CSF (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_brain_deep_brain_adjacent <- fixed(log(0.0005)); label("Convective bulk flow rate, brain parenchyma 2 to 1 (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_brain_adjacent_brain_deep <- fixed(log(0.0005)); label("Convective bulk flow rate, brain parenchyma 1 to 2 (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_brain_deep_tumor_rim <- fixed(log(0.0005)); label("Convective bulk flow rate, brain parenchyma 2 to tumor rim (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_tumor_rim_brain_deep <- fixed(log(0.0005)); label("Convective bulk flow rate, tumor rim to brain parenchyma 2 (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_cranial_subarachnoid_space_brain_deep <- fixed(log(0.0113)); label("Paravascular bulk flow rate, cranial subarachnoid CSF to brain parenchyma 2 (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_brain_deep_cranial_subarachnoid_space <- fixed(log(0.0142)); label("Paravascular bulk flow rate, brain parenchyma 2 to cranial subarachnoid CSF (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_tumor_bulk_tumor_rim <- fixed(log(0.0002)); label("Convective bulk flow rate, bulk tumor to tumor rim (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_tumor_rim_tumor_bulk <- fixed(log(0.0002)); label("Convective bulk flow rate, tumor rim to bulk tumor (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_cranial_subarachnoid_space_tumor_rim <- fixed(log(0.0013)); label("Paravascular bulk flow rate, cranial subarachnoid CSF to tumor rim (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_tumor_rim_cranial_subarachnoid_space <- fixed(log(0.0016)); label("Paravascular bulk flow rate, tumor rim to cranial subarachnoid CSF (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_tumor_core_tumor_bulk <- fixed(log(0.0002)); label("Convective bulk flow rate, tumor core to bulk tumor (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_tumor_bulk_tumor_core <- fixed(log(0.0002)); label("Convective bulk flow rate, bulk tumor to tumor core (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_cranial_subarachnoid_space_tumor_bulk <- fixed(log(0.0002)); label("Paravascular bulk flow rate, cranial subarachnoid CSF to bulk tumor (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_tumor_bulk_cranial_subarachnoid_space <- fixed(log(0.0003)); label("Paravascular bulk flow rate, bulk tumor to cranial subarachnoid CSF (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_cranial_subarachnoid_space_tumor_core <- fixed(log(0.0002)); label("Paravascular bulk flow rate, cranial subarachnoid CSF to tumor core (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_tumor_core_cranial_subarachnoid_space <- fixed(log(0.0002)); label("Paravascular bulk flow rate, tumor core to cranial subarachnoid CSF (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_cranial_subarachnoid_space_ventricle <- fixed(log(0.0013)); label("CSF back-flow rate from the cranial subarachnoid space to the ventricle (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_ventricle_cranial_subarachnoid_space <- fixed(log(0.0126)); label("CSF flow rate from the ventricle to the cranial subarachnoid space (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_spinal_subarachnoid_space_ventricle <- fixed(log(0.0008)); label("CSF back-flow rate from the spinal subarachnoid space to the ventricle (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_ventricle_spinal_subarachnoid_space <- fixed(log(0.0084)); label("CSF flow rate from the ventricle to the spinal subarachnoid space (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_spinal_subarachnoid_space_cranial_subarachnoid_space <- fixed(log(0.0004)); label("CSF flow rate from the spinal to the cranial subarachnoid space (L/h)")  # Table 1 + Table S2 'Sim1'
+    q_cranial_subarachnoid_space_spinal_subarachnoid_space <- fixed(0); label("CSF flow rate from the cranial to the spinal subarachnoid space (L/h)")  # Table 1 + Table S2 'Sim1'
     lpsb1 <- fixed(log(2.548)); label("Passive permeability clearance at the BBB, brain blood to adjacent brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
     lpsb2 <- fixed(log(25.48)); label("Passive permeability clearance at the BBB, brain blood to deep brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
     lpst1 <- fixed(log(2.0384)); label("Passive permeability clearance at the BBTB, brain blood to tumor rim (L/h)")  # Table 2 + Table S2 'Sim1'
@@ -173,32 +173,32 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     clupbbb1 <- fixed(0); label("Uptake transporter-mediated influx clearance at the BBB, brain blood to adjacent brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
     lcleffbbb2 <- fixed(log(2.92)); label("Efflux transporter-mediated clearance at the BBB, brain blood to deep brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
     clupbbb2 <- fixed(0); label("Uptake transporter-mediated influx clearance at the BBB, brain blood to deep brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
-    lclefft1 <- fixed(log(0.0584)); label("Efflux transporter-mediated clearance at the BBTB, brain blood to tumor rim (L/h)")  # Table 2 + Table S2 'Sim1'
+    lcl_tumor_rim_efflux <- fixed(log(0.0584)); label("Efflux transporter-mediated clearance at the BBTB, brain blood to tumor rim (L/h)")  # Table 2 + Table S2 'Sim1'
     clupt1 <- fixed(0); label("Uptake transporter-mediated influx clearance at the BBB, brain blood to tumor rim (L/h)")  # Table 2 + Table S2 'Sim1'
-    lclefft2 <- fixed(log(0.0088)); label("Efflux transporter-mediated clearance at the BBTB, brain blood to bulk tumor (L/h)")  # Table 2 + Table S2 'Sim1'
+    lcl_tumor_bulk_efflux <- fixed(log(0.0088)); label("Efflux transporter-mediated clearance at the BBTB, brain blood to bulk tumor (L/h)")  # Table 2 + Table S2 'Sim1'
     clupt2 <- fixed(0); label("Uptake transporter-mediated influx clearance at the BBB, brain blood to bulk tumor (L/h)")  # Table 2 + Table S2 'Sim1'
-    clefft3 <- fixed(0); label("Efflux transporter-mediated clearance at the BBTB, brain blood to tumor core (L/h)")  # Table 2 + Table S2 'Sim1'
+    cl_tumor_core_efflux <- fixed(0); label("Efflux transporter-mediated clearance at the BBTB, brain blood to tumor core (L/h)")  # Table 2 + Table S2 'Sim1'
     clupt3 <- fixed(0); label("Uptake transporter-mediated influx clearance at the BBB, brain blood to tumor core (L/h)")  # Table 2 + Table S2 'Sim1'
-    cleffvcsf <- fixed(0); label("Efflux transporter-mediated clearance at the blood-CSF barrier, brain blood to ventricular CSF (L/h)")  # Table 2 + Table S2 'Sim1'
-    clupvcsf <- fixed(0); label("Uptake transporter-mediated clearance at the blood-CSF barrier, brain blood to ventricular CSF (L/h)")  # Table 2 + Table S2 'Sim1'
-    cleffccsf <- fixed(0); label("Efflux transporter-mediated clearance at the blood-CSF barrier, brain blood to cranial subarachnoid CSF (L/h)")  # Table 2 + Table S2 'Sim1'
-    clupccsf <- fixed(0); label("Uptake transporter-mediated clearance at the blood-CSF barrier, brain blood to cranial subarachnoid CSF (L/h)")  # Table 2 + Table S2 'Sim1'
-    clmet1 <- fixed(0); label("Drug metabolism clearance in the adjacent brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
-    clmet2 <- fixed(0); label("Drug metabolism clearance in the deep brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
+    cl_ventricle_efflux <- fixed(0); label("Efflux transporter-mediated clearance at the blood-CSF barrier, brain blood to ventricular CSF (L/h)")  # Table 2 + Table S2 'Sim1'
+    cl_ventricle_uptake <- fixed(0); label("Uptake transporter-mediated clearance at the blood-CSF barrier, brain blood to ventricular CSF (L/h)")  # Table 2 + Table S2 'Sim1'
+    cl_cranial_subarachnoid_space_efflux <- fixed(0); label("Efflux transporter-mediated clearance at the blood-CSF barrier, brain blood to cranial subarachnoid CSF (L/h)")  # Table 2 + Table S2 'Sim1'
+    cl_cranial_subarachnoid_space_uptake <- fixed(0); label("Uptake transporter-mediated clearance at the blood-CSF barrier, brain blood to cranial subarachnoid CSF (L/h)")  # Table 2 + Table S2 'Sim1'
+    cl_brain_adjacent_metabolism <- fixed(0); label("Drug metabolism clearance in the adjacent brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
+    cl_brain_deep_metabolism <- fixed(0); label("Drug metabolism clearance in the deep brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
     lfubb <- fixed(log(0.026)); label("Unbound fraction in brain blood (fraction)")  # Table 2 + Table S2 'Sim1'
     lfubm1 <- fixed(log(0.006)); label("Unbound fraction in the adjacent brain parenchyma (fraction)")  # Table 2 + Table S2 'Sim1'
     lfubm2 <- fixed(log(0.006)); label("Unbound fraction in the deep brain parenchyma (fraction)")  # Table 2 + Table S2 'Sim1'
-    lfut1 <- fixed(log(0.009)); label("Unbound fraction in the tumor rim (fraction)")  # Table 2 + Table S2 'Sim1'
-    lfut2 <- fixed(log(0.016)); label("Unbound fraction in the bulk tumor (fraction)")  # Table 2 + Table S2 'Sim1'
-    lfut3 <- fixed(log(0.016)); label("Unbound fraction in the tumor core (fraction)")  # Table 2 + Table S2 'Sim1'
+    lfu_t1 <- fixed(log(0.009)); label("Unbound fraction in the tumor rim (fraction)")  # Table 2 + Table S2 'Sim1'
+    lfu_t2 <- fixed(log(0.016)); label("Unbound fraction in the bulk tumor (fraction)")  # Table 2 + Table S2 'Sim1'
+    lfu_t3 <- fixed(log(0.016)); label("Unbound fraction in the tumor core (fraction)")  # Table 2 + Table S2 'Sim1'
     lfuvcsf <- fixed(log(0.289)); label("Unbound fraction in ventricular CSF (fraction)")  # Table 2 + Table S2 'Sim1'
     lfuccsf <- fixed(log(0.289)); label("Unbound fraction in cranial subarachnoid CSF (fraction)")  # Table 2 + Table S2 'Sim1'
     llambb <- fixed(log(0.2238)); label("Unionization fraction in brain blood (pH 7.4) (fraction)")  # Table 2 + Table S2 'Sim1'
     llambm1 <- fixed(log(0.154)); label("Unionization fraction in the adjacent brain parenchyma (pH 7.2) (fraction)")  # Table 2 + Table S2 'Sim1'
     llambm2 <- fixed(log(0.154)); label("Unionization fraction in the deep brain parenchyma (pH 7.2) (fraction)")  # Table 2 + Table S2 'Sim1'
-    llamt1 <- fixed(log(0.0676)); label("Unionization fraction in the tumor rim (pH 6.8) (fraction)")  # Table 2 + Table S2 'Sim1'
-    llamt2 <- fixed(log(0.035)); label("Unionization fraction in the bulk tumor (pH 6.5) (fraction)")  # Table 2 + Table S2 'Sim1'
-    llamt3 <- fixed(log(0.0114)); label("Unionization fraction in the tumor core (pH 6.2) (fraction)")  # Table 2 + Table S2 'Sim1'
+    llam_t1 <- fixed(log(0.0676)); label("Unionization fraction in the tumor rim (pH 6.8) (fraction)")  # Table 2 + Table S2 'Sim1'
+    llam_t2 <- fixed(log(0.035)); label("Unionization fraction in the bulk tumor (pH 6.5) (fraction)")  # Table 2 + Table S2 'Sim1'
+    llam_t3 <- fixed(log(0.0114)); label("Unionization fraction in the tumor core (pH 6.2) (fraction)")  # Table 2 + Table S2 'Sim1'
     llamvcsf <- fixed(log(0.1864)); label("Unionization fraction in ventricular CSF (pH 7.3) (fraction)")  # Table 2 + Table S2 'Sim1'
     llamccsf <- fixed(log(0.1864)); label("Unionization fraction in cranial subarachnoid CSF (pH 7.3) (fraction)")  # Table 2 + Table S2 'Sim1'
     lqglyccsf <- fixed(log(0.0065)); label("Absorption rate of cranial CSF via olfactory mucosa and cranial nerve sheaths (L/h)")  # Table 1 + Table S2 'Sim1'
@@ -223,42 +223,42 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     # ---------------------------------------------------------------------
 
     etalv_brain_vascular ~ 0.03922071
-    etalvbm1 ~ 0.03922071
-    etalvbm2 ~ 0.03922071
-    etalvt1 ~ 0.03922071
-    etalvt2 ~ 0.03922071
-    etalvt3 ~ 0.03922071
-    etalvvcsf ~ 0.03922071
-    etalvccsf ~ 0.03922071
-    etalvscsf ~ 0.03922071
+    etalv_brain_adjacent ~ 0.03922071
+    etalv_brain_deep ~ 0.03922071
+    etalv_tumor_rim ~ 0.03922071
+    etalv_tumor_bulk ~ 0.03922071
+    etalv_tumor_core ~ 0.03922071
+    etalv_ventricle ~ 0.03922071
+    etalv_cranial_subarachnoid_space ~ 0.03922071
+    etalv_spinal_subarachnoid_space ~ 0.03922071
     etalq_brain ~ 0.03922071
     etalqcsink ~ 0.03922071
     etalqssink ~ 0.03922071
-    etalqbulkcb1 ~ 0.03922071
-    etalqbulkb1c ~ 0.03922071
-    etalqbulkvb1 ~ 0.03922071
-    etalqbulkb1v ~ 0.03922071
-    etalqbulkb2b1 ~ 0.03922071
-    etalqbulkb1b2 ~ 0.03922071
-    etalqbulkb2t1 ~ 0.03922071
-    etalqbulkt1b2 ~ 0.03922071
-    etalqbulkcb2 ~ 0.03922071
-    etalqbulkb2c ~ 0.03922071
-    etalqbulkt2t1 ~ 0.03922071
-    etalqbulkt1t2 ~ 0.03922071
-    etalqbulkct1 ~ 0.03922071
-    etalqbulkt1c ~ 0.03922071
-    etalqbulkt3t2 ~ 0.03922071
-    etalqbulkt2t3 ~ 0.03922071
-    etalqbulkct2 ~ 0.03922071
-    etalqbulkt2c ~ 0.03922071
-    etalqbulkct3 ~ 0.03922071
-    etalqbulkt3c ~ 0.03922071
-    etalqsin1r ~ 0.03922071
-    etalqsin1 ~ 0.03922071
-    etalqsin2r ~ 0.03922071
-    etalqsin2 ~ 0.03922071
-    etalqsout ~ 0.03922071
+    etalq_cranial_subarachnoid_space_brain_adjacent ~ 0.03922071
+    etalq_brain_adjacent_cranial_subarachnoid_space ~ 0.03922071
+    etalq_ventricle_brain_adjacent ~ 0.03922071
+    etalq_brain_adjacent_ventricle ~ 0.03922071
+    etalq_brain_deep_brain_adjacent ~ 0.03922071
+    etalq_brain_adjacent_brain_deep ~ 0.03922071
+    etalq_brain_deep_tumor_rim ~ 0.03922071
+    etalq_tumor_rim_brain_deep ~ 0.03922071
+    etalq_cranial_subarachnoid_space_brain_deep ~ 0.03922071
+    etalq_brain_deep_cranial_subarachnoid_space ~ 0.03922071
+    etalq_tumor_bulk_tumor_rim ~ 0.03922071
+    etalq_tumor_rim_tumor_bulk ~ 0.03922071
+    etalq_cranial_subarachnoid_space_tumor_rim ~ 0.03922071
+    etalq_tumor_rim_cranial_subarachnoid_space ~ 0.03922071
+    etalq_tumor_core_tumor_bulk ~ 0.03922071
+    etalq_tumor_bulk_tumor_core ~ 0.03922071
+    etalq_cranial_subarachnoid_space_tumor_bulk ~ 0.03922071
+    etalq_tumor_bulk_cranial_subarachnoid_space ~ 0.03922071
+    etalq_cranial_subarachnoid_space_tumor_core ~ 0.03922071
+    etalq_tumor_core_cranial_subarachnoid_space ~ 0.03922071
+    etalq_cranial_subarachnoid_space_ventricle ~ 0.03922071
+    etalq_ventricle_cranial_subarachnoid_space ~ 0.03922071
+    etalq_spinal_subarachnoid_space_ventricle ~ 0.03922071
+    etalq_ventricle_spinal_subarachnoid_space ~ 0.03922071
+    etalq_spinal_subarachnoid_space_cranial_subarachnoid_space ~ 0.03922071
     etalpsb1 ~ 0.03922071
     etalpsb2 ~ 0.03922071
     etalpst1 ~ 0.03922071
@@ -274,22 +274,22 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     etalpst2t3 ~ 0.03922071
     etalcleffbbb1 ~ 0.03922071
     etalcleffbbb2 ~ 0.03922071
-    etalclefft1 ~ 0.03922071
-    etalclefft2 ~ 0.03922071
+    etalcl_tumor_rim_efflux ~ 0.03922071
+    etalcl_tumor_bulk_efflux ~ 0.03922071
     etalfubb ~ 0.03922071
     etalfubm1 ~ 0.03922071
     etalfubm2 ~ 0.03922071
-    etalfut1 ~ 0.03922071
-    etalfut2 ~ 0.03922071
-    etalfut3 ~ 0.03922071
+    etalfu_t1 ~ 0.03922071
+    etalfu_t2 ~ 0.03922071
+    etalfu_t3 ~ 0.03922071
     etalfuvcsf ~ 0.03922071
     etalfuccsf ~ 0.03922071
     etallambb ~ 0.03922071
     etallambm1 ~ 0.03922071
     etallambm2 ~ 0.03922071
-    etallamt1 ~ 0.03922071
-    etallamt2 ~ 0.03922071
-    etallamt3 ~ 0.03922071
+    etallam_t1 ~ 0.03922071
+    etallam_t2 ~ 0.03922071
+    etallam_t3 ~ 0.03922071
     etallamvcsf ~ 0.03922071
     etallamccsf ~ 0.03922071
     etalqglyccsf ~ 0.03922071
@@ -303,42 +303,42 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     # -------------------------------------------------------------------
 
     Vbb <- exp(lv_brain_vascular + etalv_brain_vascular)
-    Vbm1 <- exp(lvbm1 + etalvbm1)
-    Vbm2 <- exp(lvbm2 + etalvbm2)
-    VT1 <- exp(lvt1 + etalvt1)
-    VT2 <- exp(lvt2 + etalvt2)
-    VT3 <- exp(lvt3 + etalvt3)
-    Vvcsf <- exp(lvvcsf + etalvvcsf)
-    Vccsf <- exp(lvccsf + etalvccsf)
-    Vscsf <- exp(lvscsf + etalvscsf)
+    Vbm1 <- exp(lv_brain_adjacent + etalv_brain_adjacent)
+    Vbm2 <- exp(lv_brain_deep + etalv_brain_deep)
+    VT1 <- exp(lv_tumor_rim + etalv_tumor_rim)
+    VT2 <- exp(lv_tumor_bulk + etalv_tumor_bulk)
+    VT3 <- exp(lv_tumor_core + etalv_tumor_core)
+    Vvcsf <- exp(lv_ventricle + etalv_ventricle)
+    Vccsf <- exp(lv_cranial_subarachnoid_space + etalv_cranial_subarachnoid_space)
+    Vscsf <- exp(lv_spinal_subarachnoid_space + etalv_spinal_subarachnoid_space)
     Qbrain <- exp(lq_brain + etalq_brain)
     QCsink <- exp(lqcsink + etalqcsink)
     QSsink <- exp(lqssink + etalqssink)
-    QbulkCB1 <- exp(lqbulkcb1 + etalqbulkcb1)
-    QbulkB1C <- exp(lqbulkb1c + etalqbulkb1c)
-    QbulkVB1 <- exp(lqbulkvb1 + etalqbulkvb1)
-    QbulkB1V <- exp(lqbulkb1v + etalqbulkb1v)
-    QbulkB2B1 <- exp(lqbulkb2b1 + etalqbulkb2b1)
-    QbulkB1B2 <- exp(lqbulkb1b2 + etalqbulkb1b2)
-    QbulkB2T1 <- exp(lqbulkb2t1 + etalqbulkb2t1)
-    QbulkT1B2 <- exp(lqbulkt1b2 + etalqbulkt1b2)
-    QbulkCB2 <- exp(lqbulkcb2 + etalqbulkcb2)
-    QbulkB2C <- exp(lqbulkb2c + etalqbulkb2c)
-    QbulkT2T1 <- exp(lqbulkt2t1 + etalqbulkt2t1)
-    QbulkT1T2 <- exp(lqbulkt1t2 + etalqbulkt1t2)
-    QbulkCT1 <- exp(lqbulkct1 + etalqbulkct1)
-    QbulkT1C <- exp(lqbulkt1c + etalqbulkt1c)
-    QbulkT3T2 <- exp(lqbulkt3t2 + etalqbulkt3t2)
-    QbulkT2T3 <- exp(lqbulkt2t3 + etalqbulkt2t3)
-    QbulkCT2 <- exp(lqbulkct2 + etalqbulkct2)
-    QbulkT2C <- exp(lqbulkt2c + etalqbulkt2c)
-    QbulkCT3 <- exp(lqbulkct3 + etalqbulkct3)
-    QbulkT3C <- exp(lqbulkt3c + etalqbulkt3c)
-    QSin1r <- exp(lqsin1r + etalqsin1r)
-    QSin1 <- exp(lqsin1 + etalqsin1)
-    QSin2r <- exp(lqsin2r + etalqsin2r)
-    QSin2 <- exp(lqsin2 + etalqsin2)
-    QSout <- exp(lqsout + etalqsout)
+    QbulkCB1 <- exp(lq_cranial_subarachnoid_space_brain_adjacent + etalq_cranial_subarachnoid_space_brain_adjacent)
+    QbulkB1C <- exp(lq_brain_adjacent_cranial_subarachnoid_space + etalq_brain_adjacent_cranial_subarachnoid_space)
+    QbulkVB1 <- exp(lq_ventricle_brain_adjacent + etalq_ventricle_brain_adjacent)
+    QbulkB1V <- exp(lq_brain_adjacent_ventricle + etalq_brain_adjacent_ventricle)
+    QbulkB2B1 <- exp(lq_brain_deep_brain_adjacent + etalq_brain_deep_brain_adjacent)
+    QbulkB1B2 <- exp(lq_brain_adjacent_brain_deep + etalq_brain_adjacent_brain_deep)
+    QbulkB2T1 <- exp(lq_brain_deep_tumor_rim + etalq_brain_deep_tumor_rim)
+    QbulkT1B2 <- exp(lq_tumor_rim_brain_deep + etalq_tumor_rim_brain_deep)
+    QbulkCB2 <- exp(lq_cranial_subarachnoid_space_brain_deep + etalq_cranial_subarachnoid_space_brain_deep)
+    QbulkB2C <- exp(lq_brain_deep_cranial_subarachnoid_space + etalq_brain_deep_cranial_subarachnoid_space)
+    QbulkT2T1 <- exp(lq_tumor_bulk_tumor_rim + etalq_tumor_bulk_tumor_rim)
+    QbulkT1T2 <- exp(lq_tumor_rim_tumor_bulk + etalq_tumor_rim_tumor_bulk)
+    QbulkCT1 <- exp(lq_cranial_subarachnoid_space_tumor_rim + etalq_cranial_subarachnoid_space_tumor_rim)
+    QbulkT1C <- exp(lq_tumor_rim_cranial_subarachnoid_space + etalq_tumor_rim_cranial_subarachnoid_space)
+    QbulkT3T2 <- exp(lq_tumor_core_tumor_bulk + etalq_tumor_core_tumor_bulk)
+    QbulkT2T3 <- exp(lq_tumor_bulk_tumor_core + etalq_tumor_bulk_tumor_core)
+    QbulkCT2 <- exp(lq_cranial_subarachnoid_space_tumor_bulk + etalq_cranial_subarachnoid_space_tumor_bulk)
+    QbulkT2C <- exp(lq_tumor_bulk_cranial_subarachnoid_space + etalq_tumor_bulk_cranial_subarachnoid_space)
+    QbulkCT3 <- exp(lq_cranial_subarachnoid_space_tumor_core + etalq_cranial_subarachnoid_space_tumor_core)
+    QbulkT3C <- exp(lq_tumor_core_cranial_subarachnoid_space + etalq_tumor_core_cranial_subarachnoid_space)
+    QSin1r <- exp(lq_cranial_subarachnoid_space_ventricle + etalq_cranial_subarachnoid_space_ventricle)
+    QSin1 <- exp(lq_ventricle_cranial_subarachnoid_space + etalq_ventricle_cranial_subarachnoid_space)
+    QSin2r <- exp(lq_spinal_subarachnoid_space_ventricle + etalq_spinal_subarachnoid_space_ventricle)
+    QSin2 <- exp(lq_ventricle_spinal_subarachnoid_space + etalq_ventricle_spinal_subarachnoid_space)
+    QSout <- exp(lq_spinal_subarachnoid_space_cranial_subarachnoid_space + etalq_spinal_subarachnoid_space_cranial_subarachnoid_space)
     PSB1 <- exp(lpsb1 + etalpsb1)
     PSB2 <- exp(lpsb2 + etalpsb2)
     PST1 <- exp(lpst1 + etalpst1)
@@ -354,22 +354,22 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     PST2T3 <- exp(lpst2t3 + etalpst2t3)
     CLeffbbb1 <- exp(lcleffbbb1 + etalcleffbbb1)
     CLeffbbb2 <- exp(lcleffbbb2 + etalcleffbbb2)
-    CLeffT1 <- exp(lclefft1 + etalclefft1)
-    CLeffT2 <- exp(lclefft2 + etalclefft2)
+    CLeffT1 <- exp(lcl_tumor_rim_efflux + etalcl_tumor_rim_efflux)
+    CLeffT2 <- exp(lcl_tumor_bulk_efflux + etalcl_tumor_bulk_efflux)
     fubb <- exp(lfubb + etalfubb)
     fubm1 <- exp(lfubm1 + etalfubm1)
     fubm2 <- exp(lfubm2 + etalfubm2)
-    fuT1 <- exp(lfut1 + etalfut1)
-    fuT2 <- exp(lfut2 + etalfut2)
-    fuT3 <- exp(lfut3 + etalfut3)
+    fuT1 <- exp(lfu_t1 + etalfu_t1)
+    fuT2 <- exp(lfu_t2 + etalfu_t2)
+    fuT3 <- exp(lfu_t3 + etalfu_t3)
     fuvcsf <- exp(lfuvcsf + etalfuvcsf)
     fuccsf <- exp(lfuccsf + etalfuccsf)
     lambb <- exp(llambb + etallambb)
     lambm1 <- exp(llambm1 + etallambm1)
     lambm2 <- exp(llambm2 + etallambm2)
-    lamT1 <- exp(llamt1 + etallamt1)
-    lamT2 <- exp(llamt2 + etallamt2)
-    lamT3 <- exp(llamt3 + etallamt3)
+    lamT1 <- exp(llam_t1 + etallam_t1)
+    lamT2 <- exp(llam_t2 + etallam_t2)
+    lamT3 <- exp(llam_t3 + etallam_t3)
     lamvcsf <- exp(llamvcsf + etallamvcsf)
     lamccsf <- exp(llamccsf + etallamccsf)
     Qglyccsf <- exp(lqglyccsf + etalqglyccsf)
@@ -418,11 +418,11 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
       PST2 * (lamT2 * fuT2 * CT2 - lambb * fubb * Cbb) +
         CLeffT2 * fuT2 * CT2 - clupt2 * fubb * Cbb +
       PST3 * (lamT3 * fuT3 * CT3 - lambb * fubb * Cbb) +
-        clefft3 * fuT3 * CT3 - clupt3 * fubb * Cbb +
+        cl_tumor_core_efflux * fuT3 * CT3 - clupt3 * fubb * Cbb +
       PSV * (lamvcsf * fuvcsf * Cvcsf - lambb * fubb * Cbb) +
-        cleffvcsf * fuvcsf * Cvcsf - clupvcsf * fubb * Cbb +
+        cl_ventricle_efflux * fuvcsf * Cvcsf - cl_ventricle_uptake * fubb * Cbb +
       PSC * (lamccsf * fuccsf * Cccsf - lambb * fubb * Cbb) +
-        cleffccsf * fuccsf * Cccsf - clupccsf * fubb * Cbb +
+        cl_cranial_subarachnoid_space_efflux * fuccsf * Cccsf - cl_cranial_subarachnoid_space_uptake * fubb * Cbb +
       QCsink * Cccsf + QSsink * Cscsf
     ) / Vbb
 
@@ -436,7 +436,7 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
         QbulkVB1 * Cvcsf - QbulkB1V * fubm1 * Cbm1 +
       PSB1B2 * (lambm2 * fubm2 * Cbm2 - lambm1 * fubm1 * Cbm1) +
         QbulkB2B1 * fubm2 * Cbm2 - QbulkB1B2 * fubm1 * Cbm1 -
-      clmet1 * fubm1 * Cbm1
+      cl_brain_adjacent_metabolism * fubm1 * Cbm1
     ) / Vbm1
 
     # Brain parenchyma 2 (deep brain parenchyma)
@@ -448,7 +448,7 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
         QbulkB2B1 * fubm2 * Cbm2 + QbulkB1B2 * fubm1 * Cbm1 -
         QbulkB2T1 * fubm2 * Cbm2 + QbulkT1B2 * fuT1 * CT1 +
         QbulkCB2 * Cccsf - QbulkB2C * fubm2 * Cbm2 -
-      clmet2 * fubm2 * Cbm2
+      cl_brain_deep_metabolism * fubm2 * Cbm2
     ) / Vbm2
 
     # Tumor mass 1 (infiltrative tumor rim)
@@ -476,7 +476,7 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     # Tumor mass 3 (tumor core)
     d/dt(tumor_core) <- (
       PST3 * (lambb * fubb * Cbb - lamT3 * fuT3 * CT3) -
-        clefft3 * fuT3 * CT3 + clupt3 * fubb * Cbb +
+        cl_tumor_core_efflux * fuT3 * CT3 + clupt3 * fubb * Cbb +
       PST2T3 * (lamT2 * fuT2 * CT2 - lamT3 * fuT3 * CT3) +
         QbulkT2T3 * fuT2 * CT2 - QbulkT3T2 * fuT3 * CT3 +
         QbulkCT3 * Cccsf - QbulkT3C * fuT3 * CT3
@@ -485,7 +485,7 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     # Ventricular CSF
     d/dt(brain_csf_ventricular) <- (
       PSV * (lambb * fubb * Cbb - lamvcsf * fuvcsf * Cvcsf) +
-        clupvcsf * fubb * Cbb - cleffvcsf * fuvcsf * Cvcsf +
+        cl_ventricle_uptake * fubb * Cbb - cl_ventricle_efflux * fuvcsf * Cvcsf +
       PSE2 * (lambm1 * fubm1 * Cbm1 - lamvcsf * fuvcsf * Cvcsf) +
         QbulkB1V * fubm1 * Cbm1 - QbulkVB1 * Cvcsf +
         QSin1r * Cccsf - QSin1 * Cvcsf +
@@ -496,19 +496,19 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     d/dt(brain_csf_sas_cranial) <- (
       PSE1 * (lambm1 * fubm1 * Cbm1 - lamccsf * fuccsf * Cccsf) -
       PSC * (lamccsf * fuccsf * Cccsf - lambb * fubb * Cbb) -
-        cleffccsf * fuccsf * Cccsf + clupccsf * fubb * Cbb +
+        cl_cranial_subarachnoid_space_efflux * fuccsf * Cccsf + cl_cranial_subarachnoid_space_uptake * fubb * Cbb +
         QbulkB1C * fubm1 * Cbm1 - QbulkCB1 * Cccsf +
         QbulkB2C * fubm2 * Cbm2 - QbulkCB2 * Cccsf -
         QbulkCT1 * Cccsf + QbulkT1C * fuT1 * CT1 -
         QbulkCT2 * Cccsf + QbulkT2C * fuT2 * CT2 -
         QbulkCT3 * Cccsf + QbulkT3C * fuT3 * CT3 +
-        QSin1 * Cvcsf + QSout * Cscsf - qsoutr * Cccsf -
+        QSin1 * Cvcsf + QSout * Cscsf - q_cranial_subarachnoid_space_spinal_subarachnoid_space * Cccsf -
         QSin1r * Cccsf - QCsink * Cccsf - Qglyccsf * Cccsf
     ) / Vccsf
 
     # Spinal subarachnoid CSF
     d/dt(brain_csf_sas_spinal) <- (
-      QSin2 * Cvcsf + qsoutr * Cccsf - QSout * Cscsf -
+      QSin2 * Cvcsf + q_cranial_subarachnoid_space_spinal_subarachnoid_space * Cccsf - QSout * Cscsf -
         QSsink * Cscsf - QSin2r * Cscsf - Qglyscsf * Cscsf
     ) / Vscsf
 

@@ -82,13 +82,13 @@ Fattinger 1991.
 ```{r structural-check}
 tv_pars <- list(
   cl_renal = 0.0566,   # L/h per mL/min CRCL
-  cl_nonren = 12.6,    # L/h non-severe
+  cl_nonrenal = 12.6,  # L/h non-severe
   v1 = 161,            # L (apparent Vc)
   q  = 12.6,           # L/h
   v2 = 66.7            # L (apparent Vp)
 )
 crcl_ref <- 100        # mL/min
-cl_total <- tv_pars$cl_renal * crcl_ref + tv_pars$cl_nonren
+cl_total <- tv_pars$cl_renal * crcl_ref + tv_pars$cl_nonrenal
 ke  <- cl_total / tv_pars$v1
 k12 <- tv_pars$q   / tv_pars$v1
 k21 <- tv_pars$q   / tv_pars$v2

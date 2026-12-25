@@ -116,14 +116,14 @@ Chen_2015_zincOxideNanoparticle10nm_mouse_pbpk <- function() {
 
     # Organ volumes as a fraction of body weight (Table 2). Tissue density is
     # taken as 1 g/mL, so a fraction of BW in kg times 1000 gives mL.
-    vc_blood  <- fixed(0.060) ; label("Blood volume as a fraction of body weight (unitless)")     # Table 2, VBl
-    vc_lung   <- fixed(0.007) ; label("Lung volume as a fraction of body weight (unitless)")      # Table 2, VLu
-    vc_gut    <- fixed(0.127) ; label("GI tract volume as a fraction of body weight (unitless)")  # Table 2, VGI
-    vc_spleen <- fixed(0.004) ; label("Spleen volume as a fraction of body weight (unitless)")    # Table 2, VSp
-    vc_liver  <- fixed(0.059) ; label("Liver volume as a fraction of body weight (unitless)")     # Table 2, VLi
-    vc_heart  <- fixed(0.007) ; label("Heart volume as a fraction of body weight (unitless)")     # Table 2, VHe
-    vc_brain  <- fixed(0.014) ; label("Brain volume as a fraction of body weight (unitless)")     # Table 2, VBr
-    vc_kidney <- fixed(0.016) ; label("Kidney volume as a fraction of body weight (unitless)")    # Table 2, VKi
+    fvol_blood  <- fixed(0.060) ; label("Blood volume as a fraction of body weight (unitless)")     # Table 2, VBl
+    fvol_lung   <- fixed(0.007) ; label("Lung volume as a fraction of body weight (unitless)")      # Table 2, VLu
+    fvol_gut    <- fixed(0.127) ; label("GI tract volume as a fraction of body weight (unitless)")  # Table 2, VGI
+    fvol_spleen <- fixed(0.004) ; label("Spleen volume as a fraction of body weight (unitless)")    # Table 2, VSp
+    fvol_liver  <- fixed(0.059) ; label("Liver volume as a fraction of body weight (unitless)")     # Table 2, VLi
+    fvol_heart  <- fixed(0.007) ; label("Heart volume as a fraction of body weight (unitless)")     # Table 2, VHe
+    fvol_brain  <- fixed(0.014) ; label("Brain volume as a fraction of body weight (unitless)")     # Table 2, VBr
+    fvol_kidney <- fixed(0.016) ; label("Kidney volume as a fraction of body weight (unitless)")    # Table 2, VKi
     fvol_other  <- fixed(0.706) ; label("Carcass volume as a fraction of body weight (unitless)")   # Table 2, VCa
 
     # Blood flow to organ as a fraction of cardiac output (Table 2). The lung
@@ -224,14 +224,14 @@ Chen_2015_zincOxideNanoparticle10nm_mouse_pbpk <- function() {
     # Volumes in mL (density 1 g/mL), flows in mL/h.
     q_co <- qcc * WT^e_wt_qco
 
-    v_blood  <- 1000 * vc_blood  * WT
-    v_lung   <- 1000 * vc_lung   * WT
-    v_gut    <- 1000 * vc_gut    * WT
-    v_spleen <- 1000 * vc_spleen * WT
-    v_liver  <- 1000 * vc_liver  * WT
-    v_heart  <- 1000 * vc_heart  * WT
-    v_brain  <- 1000 * vc_brain  * WT
-    v_kidney <- 1000 * vc_kidney * WT
+    v_blood  <- 1000 * fvol_blood  * WT
+    v_lung   <- 1000 * fvol_lung   * WT
+    v_gut    <- 1000 * fvol_gut    * WT
+    v_spleen <- 1000 * fvol_spleen * WT
+    v_liver  <- 1000 * fvol_liver  * WT
+    v_heart  <- 1000 * fvol_heart  * WT
+    v_brain  <- 1000 * fvol_brain  * WT
+    v_kidney <- 1000 * fvol_kidney * WT
     v_other  <- 1000 * fvol_other  * WT
 
     q_lung   <- qc_lung   * q_co

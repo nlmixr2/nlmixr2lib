@@ -224,7 +224,7 @@ theta_tbl  <- mod$theta
 get_e <- function(name) theta_tbl[[name]]
 
 ratio_qin  <- exp(get_e("e_conmed_tariquidar_qin"))    # expected 2.65
-ratio_qout <- exp(get_e("e_conmed_tariquidar_qout"))   # expected 0.366
+ratio_qout <- exp(get_e("e_conmed_tariquidar_cl_bbb_efflux"))   # expected 0.366
 ratio_f2   <- exp(get_e("e_conmed_tariquidar_f2"))     # expected 5.66
 
 tibble(

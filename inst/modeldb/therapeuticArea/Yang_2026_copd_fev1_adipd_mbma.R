@@ -530,7 +530,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # ---- Residual error ---------------------------------------------------
     # Two different error models, selected by DTYPE_AGGREGATED (paper Eq. 10).
     addSd_FEV1  <- sqrt(0.040742)   ; label("Additive residual SD for an aggregated arm-mean record, before the 1/sqrt(N_ARM) weight (L)") # Table S3 'Variance of the additive residual error of AD' = 0.0407 (RSE 2.8%); $SIGMA (1.) = 0.040742. NONMEM $SIGMA is a VARIANCE, so the SD is sqrt(0.040742) = 0.2018
-    powsd_fev1  <- sqrt(0.00635275) ; label("Residual-error scale for an individual-patient record; L^(1-powExp_FEV1) (not stated)") # Table S3 'Variance of the power residual error of IPD' = 0.0063 (RSE 2.3%); $SIGMA (2.) = 0.00635275; SD = sqrt(0.00635275) = 0.0797
+    powSd_fev1  <- sqrt(0.00635275) ; label("Residual-error scale for an individual-patient record; L^(1-powExp_FEV1) (not stated)") # Table S3 'Variance of the power residual error of IPD' = 0.0063 (RSE 2.3%); $SIGMA (2.) = 0.00635275; SD = sqrt(0.00635275) = 0.0797
     powExp_FEV1 <- 0.629635         ; label("Power of the prediction in the individual-patient residual-error model (unitless)") # Table S3 'power error index for IPD error model' = 0.63 (RSE 4.1%); $THETA (68) = 0.629635
 
     # ==================================================================
@@ -571,7 +571,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     etabase        ~ fixed(1)       # $OMEGA (8.) 'BLOCK(1) 1 FIX ; IIV.Baseline.A1 IPD'; the actual scale is cv_base = 0.236954
     etadps         ~ 0.0607811      # $OMEGA (25.) '0.0607811 ; IIV DPS'; Table S3 'IIV variance of disease progression slope of IPD' = 0.0608 (RSE 6.3%)
     etaeffref_vil  ~ fixed(0)       # $OMEGA (26.) '0 FIX ; IIV VIL eff'; estimated to zero in the combined model, unlike the 0.00698 of the individual-patient-only model
-    etapowsd_fev1  ~ 0.128503       # $OMEGA (7.) '0.128503 ; Eta.on.eps for IPD'; Table S3 'IIV variance of residual error of IPD' = 0.129 (RSE 4.7%)
+    etapowSd_fev1  ~ 0.128503       # $OMEGA (7.) '0.128503 ; Eta.on.eps for IPD'; Table S3 'IIV variance of residual error of IPD' = 0.129 (RSE 4.7%)
 
     # Scale parameters for the N(0,1) random-effect carriers above.
     cv_base     <-  0.236954 ; label("Between-subject log-SD of baseline FEV1 (unitless)")                       # Table S3 'IIV CV for baseline' = 0.237 (RSE 1.4%); $THETA (63)
@@ -906,7 +906,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # record types.
     # ==================================================================
     sd_ad  <- addSd_FEV1 / sqrt(N_ARM)
-    sd_ipd <- powsd_fev1 * FEV1^powExp_FEV1 * exp(etapowsd_fev1)
+    sd_ipd <- powSd_fev1 * FEV1^powExp_FEV1 * exp(etapowSd_fev1)
     sdFEV1 <- DTYPE_AGGREGATED * sd_ad + (1 - DTYPE_AGGREGATED) * sd_ipd
 
     FEV1 ~ add(sdFEV1)

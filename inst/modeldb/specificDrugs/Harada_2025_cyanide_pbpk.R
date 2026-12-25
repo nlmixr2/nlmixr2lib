@@ -88,7 +88,7 @@ Harada_2025_cyanide_pbpk <- function() {
     # Partition coefficients (unitless). lkp_<tissue> is the registered
     # tissue-to-plasma family; lppa is the plasma-to-AIR coefficient that
     # gates pulmonary uptake and is therefore not a member of that family.
-    lppa       <- fixed(log(281)); label("Plasma:air partition coefficient (unitless)")            # Suppl. Material 1 (Ppa = 281)
+    lpc_plasma_air       <- fixed(log(281)); label("Plasma:air partition coefficient (unitless)")            # Suppl. Material 1 (Ppa = 281)
     lkp_liver  <- fixed(log(5.1)); label("Liver:plasma partition coefficient (unitless)")           # Suppl. Material 1 (Php = 5.1)
     lkp_muscle <- fixed(log(2.8)); label("Muscle:plasma partition coefficient (unitless)")          # Suppl. Material 1 (Pmp = 2.8)
     lkp_other  <- fixed(log(5.4)); label("Other-tissue:plasma partition coefficient (unitless)")    # Suppl. Material 1 (Pop = 5.4)
@@ -139,7 +139,7 @@ Harada_2025_cyanide_pbpk <- function() {
     # they remain overridable via rxSolve(params = c(...)) for the
     # sensitivity analyses the paper's Discussion calls for.
     # ------------------------------------------------------------------
-    ppa       <- exp(lppa)
+    pc_plasma_air       <- exp(lpc_plasma_air)
     php       <- exp(lkp_liver)
     pmp       <- exp(lkp_muscle)
     pop       <- exp(lkp_other)
@@ -200,7 +200,7 @@ Harada_2025_cyanide_pbpk <- function() {
     # ------------------------------------------------------------------
 
     # Plasma: alveolar exchange + erythrocyte exchange + venous return.
-    d/dt(plasma) <- (qalv * (ca - plasma / ppa) +
+    d/dt(plasma) <- (qalv * (ca - plasma / pc_plasma_air) +
                      cle * (erythrocytes / peBind - plasma) +
                      fp * qtot * (cvPlasma - plasma)) / vp
 

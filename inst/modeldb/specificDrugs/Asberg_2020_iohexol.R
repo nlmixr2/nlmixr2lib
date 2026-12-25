@@ -135,11 +135,11 @@ Asberg_2020_iohexol <- function() {
     label("Assay SD polynomial linear coefficient C1 (fraction)")
     # Methods, Model Development: ... + 0.01747435*obs ...
 
-    quadsd <- fixed(-0.000003919581)
+    quad_sd <- fixed(-0.000003919581)
     label("Assay SD polynomial quadratic coefficient C2 (L/mg)")
     # Methods, Model Development: ... - 0.000003919581*obs^2
 
-    gammasd <- fixed(1.947)
+    gamma_sd <- fixed(1.947)
     label("Pmetrics gamma multiplier on the assay SD (unitless)")
     # Results, Model Development: 'The final gamma value was 1.947.'
   })
@@ -164,7 +164,7 @@ Asberg_2020_iohexol <- function() {
     # Total serum iohexol (mg/L). Iohexol clearance is the measured GFR.
     Cc <- central / vc
 
-    sdCc <- gammasd * (addSd + propSd * Cc + quadsd * Cc^2)
+    sdCc <- gamma_sd * (addSd + propSd * Cc + quad_sd * Cc^2)
     Cc ~ add(sdCc)
   })
 }

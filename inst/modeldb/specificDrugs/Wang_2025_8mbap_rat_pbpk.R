@@ -100,17 +100,17 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     "gluc_3oh8mbap"
   )
   paper_specific_parameters <- c(
-    "f_q_fat",
-    "f_q_lung",
-    "f_q_rapid",
-    "f_q_slow",
     "f_vol_arterial",
-    "f_vol_fat",
-    "f_vol_liver",
-    "f_vol_lung",
     "f_vol_slow",
     "f_vol_venous",
+    "fq_fat",
+    "fq_lung",
+    "fq_rapidly_perfused",
+    "fq_slowly_perfused",
     "fub_3oh8mbap",
+    "fvol_fat",
+    "fvol_liver",
+    "fvol_lung",
     "k_bile_3oh8mbap",
     "k_int_transit",
     "k_iv_needle",
@@ -198,11 +198,11 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     # 1997; DeJongh et al. 1997). Richly perfused volume fraction is
     # derived as 1 - (VFc + VLc + VLuc + VABc + VVBc + VSc) = 0.2159.
     # ------------------------------------------------------------------
-    f_vol_fat <- fixed(0.065)
+    fvol_fat <- fixed(0.065)
     label("Fractional fat tissue volume VFc (fraction)") # Table 2 & Suppl. 1: VFc = 0.065
-    f_vol_liver <- fixed(0.037)
+    fvol_liver <- fixed(0.037)
     label("Fractional liver tissue volume VLc (fraction)") # Table 2 & Suppl. 1: VLc = 0.037
-    f_vol_lung <- fixed(0.005)
+    fvol_lung <- fixed(0.005)
     label("Fractional lung tissue volume VLuc (fraction)") # Table 2 & Suppl. 1: VLuc = 0.005
     f_vol_arterial <- fixed(0.0257)
     label("Fractional arterial blood volume VABc (fraction)") # Table 2 & Suppl. 1: VABc = 0.0257
@@ -215,15 +215,15 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     label("Cardiac output allometric coefficient (L/h)") # Table 2 & Suppl. 1: QC = 15 * BW^0.74 (L/h; Table 2 misprints mL/s)
     qc_exp <- fixed(0.74)
     label("Cardiac output allometric exponent (unitless)") # Table 2 & Suppl. 1: QC = 15 * BW^0.74
-    f_q_fat <- fixed(0.07)
+    fq_fat <- fixed(0.07)
     label("Fractional blood flow to fat QFc (fraction)") # Table 2 & Suppl. 1: QFc = 0.07
-    f_q_liver <- fixed(0.183)
+    fq_liver <- fixed(0.183)
     label("Fractional blood flow to liver QLc (fraction)") # Table 2 & Suppl. 1: QLc = 0.183
-    f_q_lung <- fixed(1)
+    fq_lung <- fixed(1)
     label("Fractional blood flow to lung QLuc (fraction)") # Table 2 & Suppl. 1: QLuc = 1
-    f_q_rapid <- fixed(0.4)
+    fq_rapidly_perfused <- fixed(0.4)
     label("Fractional blood flow to rapidly perfused tissue QRc (fraction)") # Table 2 & Suppl. 1: QRc = 0.4
-    f_q_slow <- fixed(0.347)
+    fq_slowly_perfused <- fixed(0.347)
     label("Fractional blood flow to slowly perfused tissue QSc (fraction)") # Table 2 & Suppl. 1: QSc = 0.347
 
     # ------------------------------------------------------------------
@@ -344,11 +344,11 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     pc_slow_3oh <- exp(lpc_slowly_perfused_3oh8mbap)
 
     # Tissue volumes (L, assuming 1 kg/L density; Suppl. 1 lines 20-48)
-    f_vol_rapid <- 1 - (f_vol_fat + f_vol_liver + f_vol_lung +
+    f_vol_rapid <- 1 - (fvol_fat + fvol_liver + fvol_lung +
       f_vol_arterial + f_vol_venous + f_vol_slow)
-    v_fat <- f_vol_fat * WT
-    v_liver <- f_vol_liver * WT
-    v_lung <- f_vol_lung * WT
+    v_fat <- fvol_fat * WT
+    v_liver <- fvol_liver * WT
+    v_lung <- fvol_lung * WT
     v_arterial <- f_vol_arterial * WT
     v_venous <- f_vol_venous * WT
     v_rapid <- f_vol_rapid * WT
@@ -356,11 +356,11 @@ Wang_2025_8mbap_rat_pbpk <- function() {
 
     # Blood flows (L/h; Suppl. 1 lines 54-74)
     qc <- qc_coeff * WT^qc_exp
-    q_fat <- f_q_fat * qc
-    q_liver <- f_q_liver * qc
-    q_lung <- f_q_lung * qc
-    q_rapid <- f_q_rapid * qc
-    q_slow <- f_q_slow * qc
+    q_fat <- fq_fat * qc
+    q_liver <- fq_liver * qc
+    q_lung <- fq_lung * qc
+    q_rapid <- fq_rapidly_perfused * qc
+    q_slow <- fq_slowly_perfused * qc
 
     # Apparent in vivo intestinal permeability (dm/h; Sun et al. 2002)
     # and per-segment absorption clearance (L/h; Suppl. 1 lines 82-152)

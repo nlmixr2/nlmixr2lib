@@ -221,7 +221,7 @@ Courlet_2023_cabamiquine <- function() {
     lsigma_lb <- fixed(log(0.1));     label("Spread of the hepatocyte-burst release around T50, sigma_lb (h)")    # Table 1 row 'Distribution of release around time (sigma lb ) b = 0.1' (footnote b); the logistic 5-95% span is +/- ln(19)*0.1 = +/- 17.7 min, matching Methods 'a release of the major part of merozoites at day 6 +/- 30 min'
     lfinc   <- fixed(log(0.0012));    label("Fraction of inoculated sporozoites that invade hepatocytes Finc (fraction)") # Table 1 row 'Fraction of infectious inoculated sporozoites invading hepatocytes (F inc ) b = 0.0012' (footnote b); 0.0012 * 3200 = 3.84, matching Methods 'a typical value of four infected hepatocytes with IIV'
     linoculum <- fixed(log(3200));    label("Number of sporozoites inoculated in the SpzCh challenge; sporozoites (unitless)") # Methods 'Data set': 'the drug administered 2 h or 96 h after inoculation of approximately 3,200 sporozoites (strain NF54)'
-    lvblood <- fixed(log(5));         label("Blood volume used to convert liver-released merozoites to parasites/mL (L)") # Methods 'Joint blood- and liver-stage modeling': 'The blood volume was assumed to be 5 L for all subjects (14)'
+    lv_blood <- fixed(log(5));         label("Blood volume used to convert liver-released merozoites to parasites/mL (L)") # Methods 'Joint blood- and liver-stage modeling': 'The blood volume was assumed to be 5 L for all subjects (14)'
 
     # =========================================================================
     # Inter-individual variability. Table 1 reports IIV as a coefficient of
@@ -327,7 +327,7 @@ Courlet_2023_cabamiquine <- function() {
     sigma_lb    <- exp(lsigma_lb)
     finc        <- exp(lfinc + etalfinc)
     inoculum    <- exp(linoculum)
-    vblood      <- exp(lvblood)
+    v_blood      <- exp(lv_blood)
 
     ec50 <- exp(lec50 + etalec50) * (1 - e_spzch_ec50 * STUDY_SPZCH)
 
@@ -416,7 +416,7 @@ Courlet_2023_cabamiquine <- function() {
                               kkill_liver * parasite_liver
     d/dt(parasite_blood) <- kgrow * parasite_blood -
                               kkill_blood * parasite_blood +
-                              klb * tr_lb * parasite_liver / (1000 * vblood)
+                              klb * tr_lb * parasite_liver / (1000 * v_blood)
 
     # Inoculation. The SpzCh design starts the infection at the liver stage
     # (Finc * inoculum infected hepatocytes) and the IBSM design starts it

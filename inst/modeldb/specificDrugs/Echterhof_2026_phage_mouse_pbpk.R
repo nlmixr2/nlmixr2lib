@@ -301,9 +301,9 @@ Echterhof_2026_phage_mouse_pbpk <- function() {
     # half-life and liver mean residence time, and the narrative set does not.
     # See the vignette Errata for the discriminating simulation.
     # ==================================================================
-    kp_lunkid     <- 0.395     ; label("Partition coefficient, high-flow organs: lung and kidney (unitless)")   # Table 1 K p,LunKid, 0.395 (RSE 5.15%, 0.358-0.437)
-    kp_lvrspnsto  <- 2.12e-4   ; label("Partition coefficient, liver, spleen and stomach (unitless)")           # Table 1 K p,LvrSpnSto, 2.12e-4 (RSE 7.17%, 1.84e-4 to 2.44e-4)
-    kp_crs        <- 0.934     ; label("Partition coefficient, rest of body (unitless)")                        # Table 1 K p,Crs, 0.934 (RSE 6.17%, 0.828-1.05)
+    kp_lung_kidney     <- 0.395     ; label("Partition coefficient, high-flow organs: lung and kidney (unitless)")   # Table 1 K p,LunKid, 0.395 (RSE 5.15%, 0.358-0.437)
+    kp_liver_spleen_stomach  <- 2.12e-4   ; label("Partition coefficient, liver, spleen and stomach (unitless)")           # Table 1 K p,LvrSpnSto, 2.12e-4 (RSE 7.17%, 1.84e-4 to 2.44e-4)
+    kp_remainder        <- 0.934     ; label("Partition coefficient, rest of body (unitless)")                        # Table 1 K p,Crs, 0.934 (RSE 6.17%, 0.828-1.05)
     ps            <- 4.27e-2   ; label("Whole-body permeability-surface coefficient, as a fraction of organ blood flow (unitless)")  # Table 1 P s, 4.27e-2 (RSE 14.3%, 0.0324-0.0562)
 
     a_mps_log10   <- fixed(3.81)  ; label("MPS carrying capacity (log10 PFU/(1e5 cells))")           # Table 1 A MPS, 3.81, Fixed from Bichet et al.; derived in Table S2 as log10(6.59e3) = 3.81913
@@ -492,18 +492,18 @@ Echterhof_2026_phage_mouse_pbpk <- function() {
     # ================================================================
     # 6. Transcapillary diffusion, P_S * Q_i * (C_i,V - C_i,int / K_p)
     # ================================================================
-    diff_lung            <- ps * q_lung            * (cv_lung            - ci_lung            / kp_lunkid)
-    diff_brain           <- ps * q_brain           * (cv_brain           - ci_brain           / kp_crs)
-    diff_liver           <- ps * q_liver_art       * (cv_liver           - ci_liver           / kp_lvrspnsto)
-    diff_spleen          <- ps * q_spleen          * (cv_spleen          - ci_spleen          / kp_lvrspnsto)
-    diff_small_intestine <- ps * q_small_intestine * (cv_small_intestine - ci_small_intestine / kp_crs)
-    diff_large_intestine <- ps * q_large_intestine * (cv_large_intestine - ci_large_intestine / kp_crs)
-    diff_kidney          <- ps * q_kidney          * (cv_kidney          - ci_kidney          / kp_lunkid)
-    diff_muscle          <- ps * q_muscle          * (cv_muscle          - ci_muscle          / kp_crs)
-    diff_skin            <- ps * q_skin            * (cv_skin            - ci_skin            / kp_crs)
-    diff_bone            <- ps * q_bone            * (cv_bone            - ci_bone            / kp_crs)
-    diff_stomach         <- ps * q_stomach         * (cv_stomach         - ci_stomach         / kp_lvrspnsto)
-    diff_remainder       <- ps * q_remainder       * (cv_remainder       - ci_remainder       / kp_crs)
+    diff_lung            <- ps * q_lung            * (cv_lung            - ci_lung            / kp_lung_kidney)
+    diff_brain           <- ps * q_brain           * (cv_brain           - ci_brain           / kp_remainder)
+    diff_liver           <- ps * q_liver_art       * (cv_liver           - ci_liver           / kp_liver_spleen_stomach)
+    diff_spleen          <- ps * q_spleen          * (cv_spleen          - ci_spleen          / kp_liver_spleen_stomach)
+    diff_small_intestine <- ps * q_small_intestine * (cv_small_intestine - ci_small_intestine / kp_remainder)
+    diff_large_intestine <- ps * q_large_intestine * (cv_large_intestine - ci_large_intestine / kp_remainder)
+    diff_kidney          <- ps * q_kidney          * (cv_kidney          - ci_kidney          / kp_lung_kidney)
+    diff_muscle          <- ps * q_muscle          * (cv_muscle          - ci_muscle          / kp_remainder)
+    diff_skin            <- ps * q_skin            * (cv_skin            - ci_skin            / kp_remainder)
+    diff_bone            <- ps * q_bone            * (cv_bone            - ci_bone            / kp_remainder)
+    diff_stomach         <- ps * q_stomach         * (cv_stomach         - ci_stomach         / kp_liver_spleen_stomach)
+    diff_remainder       <- ps * q_remainder       * (cv_remainder       - ci_remainder       / kp_remainder)
 
     # ================================================================
     # 7. Saturable MPS uptake, k_i,up(t) = k_up,max * (1 - A_i,res / A_i,max),

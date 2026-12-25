@@ -72,7 +72,7 @@ Zhu_2023_pfoa_mouse_iv_pbpk <- function() {
     lkp_liver    <- fixed(log(0.92283219)) ; label("Liver:plasma partition coefficient (unitless)")   # Model Codes.txt pars.IV PL
     lkp_kidney    <- fixed(log(0.04401475)) ; label("Kidney:plasma partition coefficient (unitless)")   # Model Codes.txt pars.IV PK
     lkp_lung <- fixed(log(0.1367528))  ; label("Lung:plasma partition coefficient (unitless)")     # Model Codes.txt pars.IV PLung
-    lpder  <- fixed(log(0.13323227)) ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Model Codes.txt pars.IV PDer
+    lkp_skin  <- fixed(log(0.13323227)) ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Model Codes.txt pars.IV PDer
     lkp_rest <- fixed(log(0.35531232)) ; label("Rest-of-body:plasma partition coefficient (unitless)")   # Model Codes.txt pars.IV PRest
 
     free    <- fixed(0.02104425) ; label("Free fraction of PFOA in plasma (unitless)")           # Model Codes.txt pars.IV Free; Table S7 PFOA 2.10E-2
@@ -121,7 +121,7 @@ Zhu_2023_pfoa_mouse_iv_pbpk <- function() {
     PL    <- exp(lkp_liver)
     PK    <- exp(lkp_kidney)
     PLung <- exp(lkp_lung)
-    PDer  <- exp(lpder)
+    PDer  <- exp(lkp_skin)
     PRest <- exp(lkp_rest)
 
     CA     <- plasma / (VPlas * free)

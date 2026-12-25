@@ -151,7 +151,7 @@ Bertrand_2011_S33138 <- function() {
     # clearance distinct from canonical `lcl` because the parent has two
     # parallel elimination flows (other pathways + transformation to
     # metabolite). Tagged with '*' in the paper as apparent under Vm = Vp.
-    lclpo        <- log(0.67);               label("Parent clearance via other pathways CLpo (L/h)")                            # Table IV CLpo = 0.67 (RSE 11%)
+    lcl_other_parent        <- log(0.67);               label("Parent clearance via other pathways CLpo (L/h)")                            # Table IV CLpo = 0.67 (RSE 11%)
 
     # Parent S33138 to metabolite S35424 transformation clearance (CLpm).
     # Paper-mechanistic; analogous to a metabolite-formation clearance.
@@ -159,14 +159,14 @@ Bertrand_2011_S33138 <- function() {
 
     # Metabolite S35424 clearance via other pathways (CLmo). Routed through
     # CYP2D6 (paper Discussion).
-    lclmo        <- log(0.50);               label("Metabolite clearance via other pathways CLmo (L/h)")                        # Table IV CLmo = 0.50 (RSE 7%)
+    lcl_other_metabolite        <- log(0.50);               label("Metabolite clearance via other pathways CLmo (L/h)")                        # Table IV CLmo = 0.50 (RSE 7%)
 
     # CYP2D6 PM effect on log(CLmo). Beta = -0.42 corresponds to a 34%
     # decrease (exp(-0.42) = 0.657, so CLmo_PM = 0.66 * CLmo_EM). Paper
     # Results 'The genetic effect analysis indicated that CLmo* was decreased
     # by 34% (p value = 0.015, Wald test by permutation) in CYP2D6 PM
     # patients.'
-    e_cyp2d6_pm_clmo <- -0.42;               label("CYP2D6 PM effect on log(CLmo) (unitless)")                                  # Table IV beta_CLmo,CYP2D6 = -0.42 (RSE 40%); -34% in CYP2D6 PM
+    e_cyp2d6_pm_cl_other_metabolite <- -0.42;               label("CYP2D6 PM effect on log(CLmo) (unitless)")                                  # Table IV beta_CLmo,CYP2D6 = -0.42 (RSE 40%); -34% in CYP2D6 PM
 
     # Metabolite S35424 back-transformation to parent clearance (CLmp). The
     # back-transformation flux is the mechanism that drives the long
@@ -181,8 +181,8 @@ Bertrand_2011_S33138 <- function() {
     etalfdepot   ~ 0.0729                                                                                                       # Table IV omega_f    = 0.27  (RSE 12%) -> 0.27^2
     etalka       ~ 1.9881                                                                                                       # Table IV omega_Ka   = 1.41  (RSE 25%) -> 1.41^2 (Ka pop is fixed but IIV is estimated)
     etalvc       ~ 0.0676                                                                                                       # Table IV omega_V    = 0.26  (RSE 13%) -> 0.26^2
-    etalclpo     ~ 0.2116                                                                                                       # Table IV omega_CLpo = 0.46  (RSE 38%) -> 0.46^2
-    etalclmo     ~ 0.25                                                                                                         # Table IV omega_CLmo = 0.50  (RSE  8%) -> 0.50^2
+    etalcl_other_parent     ~ 0.2116                                                                                                       # Table IV omega_CLpo = 0.46  (RSE 38%) -> 0.46^2
+    etalcl_other_metabolite     ~ 0.25                                                                                                         # Table IV omega_CLmo = 0.50  (RSE  8%) -> 0.50^2
 
     # Residual error. Parent S33138: proportional only (paper Results 'a
     # proportional and a combined error model were selected for the parent
@@ -205,7 +205,7 @@ Bertrand_2011_S33138 <- function() {
     # externally when building the dosing dataset (see vignette).
     # ---------------------------------------------------------------
     dose_eff <- DOSE - 10
-    cyp_eff  <- e_cyp2d6_pm_clmo * CYP2D6_PM
+    cyp_eff  <- e_cyp2d6_pm_cl_other_metabolite * CYP2D6_PM
 
     # ---------------------------------------------------------------
     # Individual parameters. Exponential / logit transforms match the
@@ -218,9 +218,9 @@ Bertrand_2011_S33138 <- function() {
     vc        <- exp(lvc     + etalvc)
     f_bio     <- exp(lfdepot + etalfdepot + e_dose_fdepot * dose_eff)
     fp        <- expit(logitfp           + e_dose_fp     * dose_eff)
-    clpo      <- exp(lclpo   + etalclpo)
+    cl_other_parent      <- exp(lcl_other_parent   + etalcl_other_parent)
     clpm      <- exp(lclpm)
-    clmo      <- exp(lclmo   + etalclmo  + cyp_eff)
+    cl_other_metabolite      <- exp(lcl_other_metabolite   + etalcl_other_metabolite  + cyp_eff)
     clmp      <- exp(lclmp)
 
     # ---------------------------------------------------------------
@@ -228,9 +228,9 @@ Bertrand_2011_S33138 <- function() {
     # clearances divided by V give the four rate constants of the
     # Appendix Eq. 4 system (kpo, kpm, kmo, kmp).
     # ---------------------------------------------------------------
-    kpo <- clpo / vc
+    kpo <- cl_other_parent / vc
     kpm <- clpm / vc
-    kmo <- clmo / vc
+    kmo <- cl_other_metabolite / vc
     kmp <- clmp / vc
 
     # ---------------------------------------------------------------

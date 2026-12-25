@@ -423,12 +423,12 @@ Cao_2026_lecanemab <- function() {
     # =====================================================================
     la0       <- fixed(log(1700))   ; label("Initial CSF A-beta 42 monomer concentration A0; log-pg/mL (pg/mL)")                  # Table S3 A0 = 1700 (Fixed); Note 2: matches CSF Ab(1-42) 1678 +/- 436 pg/mL in healthy controls (Andreasen 1999)
     lpna      <- log(0.054)         ; label("A-beta monomer production rate per neuron pNA (pg/cell/year)")          # Table S3 pNA = 0.054 (RSE 0.482%)
-    lkaggao   <- log(20.11)         ; label("A-beta monomer -> oligomer aggregation rate kAggAO (1/year)")             # Table S3 kAggAO = 20.11 (RSE 1.00%)
-    lkdeaggoa <- log(693.62)        ; label("A-beta oligomer -> monomer deaggregation rate kDeAggOA (1/year)")         # Table S3 kDeAggOA = 693.62 (RSE 0.124%)
-    lkaggof   <- fixed(log(283.98)) ; label("A-beta oligomer -> protofibril aggregation rate kAggOF (1/year)")         # Table S3 kAggOF = 283.98 (Fixed); Note 2 fixes it at 284/year from Michaels 2020 (9E-6 /s)
+    lk_agg_ao   <- log(20.11)         ; label("A-beta monomer -> oligomer aggregation rate kAggAO (1/year)")             # Table S3 kAggAO = 20.11 (RSE 1.00%)
+    lk_deagg_oa <- log(693.62)        ; label("A-beta oligomer -> monomer deaggregation rate kDeAggOA (1/year)")         # Table S3 kDeAggOA = 693.62 (RSE 0.124%)
+    lk_agg_of   <- fixed(log(283.98)) ; label("A-beta oligomer -> protofibril aggregation rate kAggOF (1/year)")         # Table S3 kAggOF = 283.98 (Fixed); Note 2 fixes it at 284/year from Michaels 2020 (9E-6 /s)
     lkdeaggfo <- fixed(log(10))     ; label("A-beta protofibril -> oligomer deaggregation rate kDeAggFO (1/year)")     # Table S3 kDeAggFO = 10 (Fixed); Table S2 "Assumed"
-    lkaggfp   <- log(0.34)          ; label("A-beta protofibril -> plaque aggregation rate kAggFP (1/year)")           # Table S3 kAggFP = 0.34 (RSE 4.50%)
-    lkdeaggpf <- fixed(log(0.025))  ; label("A-beta plaque -> protofibril deaggregation rate kDeAggPF (1/year)")       # Table S3 kDeAggPF = 0.025 (Fixed fixed-effect, but IIV estimated); Table S2 "Assumed"
+    lk_agg_fp   <- log(0.34)          ; label("A-beta protofibril -> plaque aggregation rate kAggFP (1/year)")           # Table S3 kAggFP = 0.34 (RSE 4.50%)
+    lk_deagg_pf <- fixed(log(0.025))  ; label("A-beta plaque -> protofibril deaggregation rate kDeAggPF (1/year)")       # Table S3 kDeAggPF = 0.025 (Fixed fixed-effect, but IIV estimated); Table S2 "Assumed"
     lsa       <- log(1.4e-5)        ; label("Cooperative effect of F and P on monomer aggregation sA (mL/pg)")         # Table S3 sA = 1.4E-05 (RSE 0.0501%)
     lso       <- log(3.4e-4)        ; label("Cooperative effect of F and P on oligomer aggregation sO (mL/pg)")        # Table S3 sO = 3.4E-04 (RSE 0.0262%)
     lsf       <- fixed(log(6.9e-8)) ; label("Cooperative effect of F and P on protofibril aggregation sF (mL/pg)")     # Table S3 sF = 6.9E-08 (Fixed fixed-effect, but IIV estimated); Table S2 "Calibrated"
@@ -452,7 +452,7 @@ Cao_2026_lecanemab <- function() {
     # Monolix uses for covariate coefficients).
     # =====================================================================
     ltn         <- fixed(log(1e-5))    ; label("Spontaneous transition rate N -> I0, tN (1/year)")                          # Table S6 tN = 1.0E-05 (Fixed); Table S5 "Calibrated"
-    lbetats     <- fixed(log(10))      ; label("Tau-seed transmission rate beta (mL/pg/year)")                              # Table S6 beta = 10 (Fixed); Table S5 "Calibrated"
+    lbeta_ts     <- fixed(log(10))      ; label("Tau-seed transmission rate beta (mL/pg/year)")                              # Table S6 beta = 10 (Fixed); Table S5 "Calibrated"
     lsn1        <- fixed(log(5e-5))    ; label("Acceleration by F and P of spontaneous tau generation sN1 (mL/pg)")         # Table S6 sN1 = 5.0E-05 (Fixed); Table S5 "Calibrated"
     lsn2        <- fixed(log(2e-7))    ; label("Acceleration by F and P of tau-seed transmission sN2 (mL/pg)")              # Table S6 sN2 = 2.0E-07 (Fixed); Table S5 "Calibrated"
     lri0        <- fixed(log(82.95))   ; label("Recovery rate I0 -> N, rI0 (1/year)")                                       # Table S6 rI0 = 82.95 (Calibrated)
@@ -476,14 +476,14 @@ Cao_2026_lecanemab <- function() {
     lppn        <- fixed(log(1.0e-6))  ; label("p-tau181 production rate from healthy neurons pPN (pg/cell/year)")        # Table S6 pPN = 1.0E-06 (Calibrated)
     lcts        <- fixed(log(8.6))     ; label("Tau-seed clearance rate cTS (1/year)")                                      # Table S6 cTS = 8.6 (Fixed); Table S5 "Calculated from Sato et al. (2018)"
     lctp        <- fixed(log(8.6))     ; label("CSF p-tau181 clearance rate cTP (1/year)")                                  # Table S6 cTP = 8.6 (Fixed); Table S5 "Calculated from Sato et al. (2018)"; Note 3 quotes a 30.7-day tau half-life
-    lstaus      <- log(8.8e-8)         ; label("Acceleration by F and P of tau-seed production sTauS (mL/pg)")              # Table S6 sTauS = 8.8E-08 (RSE 0.0821%)
-    lstaup      <- log(8.2e-8)         ; label("Acceleration by F and P of p-tau181 production sTauP (mL/pg)")              # Table S6 sTauP = 8.2E-08 (RSE 0.410%)
+    ls_tau_s      <- log(8.8e-8)         ; label("Acceleration by F and P of tau-seed production sTauS (mL/pg)")              # Table S6 sTauS = 8.8E-08 (RSE 0.0821%)
+    ls_tau_p      <- log(8.2e-8)         ; label("Acceleration by F and P of p-tau181 production sTauP (mL/pg)")              # Table S6 sTauP = 8.2E-08 (RSE 0.410%)
     lsc2pptau   <- log(0.078)          ; label("Scaling from CSF to plasma p-tau181 sC2PPtau (unitless)")              # Table S6 sC2PPtau = 0.078 (RSE 3.88%)
     lpptaufloor <- log(0.32)           ; label("Plasma p-tau181 floor PPTAUFLOOR; log-pg/mL (pg/mL)")                                  # Table S6 PPTAUFLOOR = 0.32 (RSE 3.25%)
     ltausuvr0   <- log(0.69)           ; label("Medial-temporal tau PET SUVR floor TAUSUVR0; log-SUVR (unitless)")                        # Table S6 TAUSUVR0 = 0.69 (RSE 0.232%)
     lsi2taupet  <- log(6.0e-7)         ; label("Scaling from I1 and I2 neurons to tau PET SUVR sI2TAUPET (mL/cell)") # Table S6 sI2TAUPET = 6.0E-07 (RSE 1.96%)
     lfi1t       <- fixed(log(0.47))    ; label("Relative contribution of I1 neurons to tau PET SUVR fI1T (unitless)")  # Table S6 fI1T = 0.47 (Calibrated)
-    lshapetau   <- fixed(log(1.5))     ; label("Shape (power) parameter for tau PET SUVR, ShapeTau; log-dimensionless (unitless)")        # Table S6 ShapeTau = 1.5 (Calibrated)
+    lshape_tau   <- fixed(log(1.5))     ; label("Shape (power) parameter for tau PET SUVR, ShapeTau; log-dimensionless (unitless)")        # Table S6 ShapeTau = 1.5 (Calibrated)
 
     # =====================================================================
     # COGNITIVE FUNCTION MODULE
@@ -494,19 +494,19 @@ Cao_2026_lecanemab <- function() {
     # =====================================================================
     ln0        <- fixed(log(6.14e7)) ; label("Initial healthy-neuron density N0; log-neurons/mL (cells/mL)")                        # Note 2: 86 billion neurons / 1400 mL brain volume (Herculano-Houzel 2009) = 6.14E+07 neurons/mL
     lcdr0      <- log(0.69)          ; label("CDR-SB floor effect CDR0; log-CDR-SB points (unitless)")                              # Table S9 CDR0 = 0.69 (RSE 2.12%)
-    lalphacdr  <- log(3.58)          ; label("Scaling from pathological neurons to CDR-SB, alpha_cdr (mL/cell)")   # Table S9 alpha_cdr = 3.58 (RSE 1.97%)
-    lehccdr    <- log(2.4e-8)        ; label("Direct effect of A-beta plaque on CDR-SB, ehc_cdr (mL/pg)")             # Table S9 ehc_cdr = 2.4E-08 (RSE 1.47%)
-    lshapecdr  <- log(2.92)          ; label("CDR-SB shape (power) parameter shape_cdr (unitless)")              # Table S9 shape_cdr = 2.92 (RSE 3.77%)
-    ldcdncdr   <- log(1075.4)        ; label("Contribution of degenerated neurons to CDR-SB, dcdn_cdr (mL/cell)")   # Table S9 dcdn_cdr = 1075.4 (RSE 0.295%)
-    ldc2cdr    <- fixed(log(20))     ; label("Contribution of I2 neurons to CDR-SB, dc2_cdr (mL/cell)")             # Table S9 dc2_cdr = 20 (Fixed); Table S8 "Calibrated and fixed"
-    ldc1cdr    <- fixed(log(2.5))    ; label("Contribution of I1 neurons to CDR-SB, dc1_cdr (mL/cell)")             # Table S9 dc1_cdr = 2.5 (Fixed); Table S8 "Calibrated and fixed"
+    lalpha_cdr  <- log(3.58)          ; label("Scaling from pathological neurons to CDR-SB, alpha_cdr (mL/cell)")   # Table S9 alpha_cdr = 3.58 (RSE 1.97%)
+    lehc_cdr    <- log(2.4e-8)        ; label("Direct effect of A-beta plaque on CDR-SB, ehc_cdr (mL/pg)")             # Table S9 ehc_cdr = 2.4E-08 (RSE 1.47%)
+    lshape_cdr  <- log(2.92)          ; label("CDR-SB shape (power) parameter shape_cdr (unitless)")              # Table S9 shape_cdr = 2.92 (RSE 3.77%)
+    ldcdn_cdr   <- log(1075.4)        ; label("Contribution of degenerated neurons to CDR-SB, dcdn_cdr (mL/cell)")   # Table S9 dcdn_cdr = 1075.4 (RSE 0.295%)
+    ldc2_cdr    <- fixed(log(20))     ; label("Contribution of I2 neurons to CDR-SB, dc2_cdr (mL/cell)")             # Table S9 dc2_cdr = 20 (Fixed); Table S8 "Calibrated and fixed"
+    ldc1_cdr    <- fixed(log(2.5))    ; label("Contribution of I1 neurons to CDR-SB, dc1_cdr (mL/cell)")             # Table S9 dc1_cdr = 2.5 (Fixed); Table S8 "Calibrated and fixed"
     ladas0     <- log(7.54)          ; label("ADAS-Cog floor effect ADAS0; log-ADAS-Cog points (unitless)")                         # Table S9 ADAS0 = 7.54 (RSE 1.30%)
-    lalphaadas <- log(16.9)          ; label("Scaling from pathological neurons to ADAS-Cog, alpha_adas (mL/cell)") # Table S9 alpha_adas = 16.9 (RSE 2.78%)
-    lehcadas   <- log(2.0e-8)        ; label("Direct effect of A-beta plaque on ADAS-Cog, ehc_adas (mL/pg)")          # Table S9 ehc_adas = 2.0E-08 (RSE 0.594%)
-    lshapeadas <- log(6.23)          ; label("ADAS-Cog shape (power) parameter shape_adas (unitless)")           # Table S9 shape_adas = 6.23 (RSE 13.3%)
-    ldcdnadas  <- log(1323.24)       ; label("Contribution of degenerated neurons to ADAS-Cog, dcdn_adas (mL/cell)")# Table S9 dcdn_adas = 1323.24 (RSE 0.325%)
-    ldc2adas   <- fixed(log(2.5))    ; label("Contribution of I2 neurons to ADAS-Cog, dc2_adas (mL/cell)")          # Table S9 dc2_adas = 2.5 (Fixed); Table S8 "Calibrated and fixed"
-    ldc1adas   <- fixed(log(1.6))    ; label("Contribution of I1 neurons to ADAS-Cog, dc1_adas (mL/cell)")          # Table S9 dc1_adas = 1.6 (Fixed); Table S8 "Calibrated and fixed"
+    lalpha_adas <- log(16.9)          ; label("Scaling from pathological neurons to ADAS-Cog, alpha_adas (mL/cell)") # Table S9 alpha_adas = 16.9 (RSE 2.78%)
+    lehc_adas   <- log(2.0e-8)        ; label("Direct effect of A-beta plaque on ADAS-Cog, ehc_adas (mL/pg)")          # Table S9 ehc_adas = 2.0E-08 (RSE 0.594%)
+    lshape_adas <- log(6.23)          ; label("ADAS-Cog shape (power) parameter shape_adas (unitless)")           # Table S9 shape_adas = 6.23 (RSE 13.3%)
+    ldcdn_adas  <- log(1323.24)       ; label("Contribution of degenerated neurons to ADAS-Cog, dcdn_adas (mL/cell)")# Table S9 dcdn_adas = 1323.24 (RSE 0.325%)
+    ldc2_adas   <- fixed(log(2.5))    ; label("Contribution of I2 neurons to ADAS-Cog, dc2_adas (mL/cell)")          # Table S9 dc2_adas = 2.5 (Fixed); Table S8 "Calibrated and fixed"
+    ldc1_adas   <- fixed(log(1.6))    ; label("Contribution of I1 neurons to ADAS-Cog, dc1_adas (mL/cell)")          # Table S9 dc1_adas = 1.6 (Fixed); Table S8 "Calibrated and fixed"
 
     # =====================================================================
     # INTER-MODULE CONTRIBUTION FACTORS (protofibril vs plaque potency)
@@ -569,14 +569,14 @@ Cao_2026_lecanemab <- function() {
     # pNA and kAggAO, so that covariance is fixed to zero. The block
     # covariances are corr * sd_i * sd_j.
     # =====================================================================
-    etalpna + etalkaggao + etalalphacdr ~
+    etalp_na + etalk_agg_ao + etalalpha_cdr ~
       c(0.13^2,
         fixed(0),                 0.093^2,
         -0.32 * 0.13 * 0.3, -0.24 * 0.093 * 0.3, 0.3^2)   # Table S3 pNA SD 0.13, kAggAO SD 0.093; Table S9 alpha_cdr SD 0.3; Table S14 corr_kAggAO_alpha_cdr = -0.24 (RSE 25.5%), corr_pNA_alpha_cdr = -0.32 (RSE 12.0%)
 
-    etalkdeaggoa   ~ 0.01^2    # Table S3 kDeAggOA SD 0.01 (RSE 8.76%)
-    etalkaggfp     ~ 0.78^2    # Table S3 kAggFP SD 0.78 (RSE 4.06%)
-    etalkdeaggpf   ~ 0.26^2    # Table S3 kDeAggPF SD 0.26 (RSE 7.92%) -- IIV estimated even though the fixed effect was held at 0.025
+    etalk_deagg_oa   ~ 0.01^2    # Table S3 kDeAggOA SD 0.01 (RSE 8.76%)
+    etalk_agg_fp     ~ 0.78^2    # Table S3 kAggFP SD 0.78 (RSE 4.06%)
+    etalk_deagg_pf   ~ 0.26^2    # Table S3 kDeAggPF SD 0.26 (RSE 7.92%) -- IIV estimated even though the fixed effect was held at 0.025
     etalsa         ~ 0.0031^2  # Table S3 sA SD 0.0031 (RSE 19.3%)
     etalso         ~ 0.0025^2  # Table S3 sO SD 0.0025 (RSE 7.92%)
     etalsf         ~ 0.15^2    # Table S3 sF SD 0.15 (RSE 10.7%) -- IIV estimated even though the fixed effect was held at 6.9E-08
@@ -585,22 +585,22 @@ Cao_2026_lecanemab <- function() {
     etalcp         ~ 0.0022^2  # Table S3 cP SD 0.0022 (RSE 8.18%)
     etalabsuvr0    ~ 0.07^2    # Table S3 ABSUVR0 SD 0.07 (RSE 2.80%)
     etalpabfloor   ~ 0.072^2   # Table S3 PABFLOOR SD 0.072 (RSE 2.18%)
-    etalstaus      ~ 0.0047^2  # Table S6 sTauS SD 0.0047 (RSE 10.5%)
-    etalstaup      ~ 0.021^2   # Table S6 sTauP SD 0.021 (RSE 21.1%)
-    etalti01       ~ 0.15^2    # Table S6 tI01 SD 0.15 (RSE 2.07%)
-    etalti12       ~ 0.0048^2  # Table S6 tI12 SD 0.0048 (RSE 7.21%)
-    etalpsi0       ~ 0.019^2   # Table S6 pSI0 SD 0.019 (RSE 10.9%)
-    etalpsi1       ~ 0.0077^2  # Table S6 pSI1 SD 0.0077 (RSE 16.0%)
-    etalppi0       ~ 0.53^2    # Table S6 pPI0 SD 0.53 (RSE 3.79%)
-    etalppi1       ~ 0.56^2    # Table S6 pPI1 SD 0.56 (RSE 3.44%)
+    etals_tau_s      ~ 0.0047^2  # Table S6 sTauS SD 0.0047 (RSE 10.5%)
+    etals_tau_p      ~ 0.021^2   # Table S6 sTauP SD 0.021 (RSE 21.1%)
+    etalt_i01       ~ 0.15^2    # Table S6 tI01 SD 0.15 (RSE 2.07%)
+    etalt_i12       ~ 0.0048^2  # Table S6 tI12 SD 0.0048 (RSE 7.21%)
+    etalp_si0       ~ 0.019^2   # Table S6 pSI0 SD 0.019 (RSE 10.9%)
+    etalp_si1       ~ 0.0077^2  # Table S6 pSI1 SD 0.0077 (RSE 16.0%)
+    etalp_pi0       ~ 0.53^2    # Table S6 pPI0 SD 0.53 (RSE 3.79%)
+    etalp_pi1       ~ 0.56^2    # Table S6 pPI1 SD 0.56 (RSE 3.44%)
     etalpptaufloor ~ 0.28^2    # Table S6 PPTAUFLOOR SD 0.28 (RSE 10.3%)
     etaltausuvr0   ~ 0.022^2   # Table S6 TAUSUVR0 SD 0.022 (RSE 8.73%)
-    etalsi2taupet  ~ 0.37^2    # Table S6 sI2TAUPET SD 0.37 (RSE 4.24%)
-    etalshapecdr   ~ 0.85^2    # Table S9 shape_cdr SD 0.85 (RSE 1.77%)
-    etalehccdr     ~ 0.12^2    # Table S9 ehc_cdr SD 0.12 (RSE 7.49%)
-    etalalphaadas  ~ 0.2^2     # Table S9 alpha_adas SD 0.2 (RSE 2.39%)
-    etalshapeadas  ~ 0.73^2    # Table S9 shape_adas SD 0.73 (RSE 1.78%)
-    etalehcadas    ~ 0.053^2   # Table S9 ehc_adas SD 0.053 (RSE 11.3%)
+    etals_i2taupet  ~ 0.37^2    # Table S6 sI2TAUPET SD 0.37 (RSE 4.24%)
+    etalshape_cdr   ~ 0.85^2    # Table S9 shape_cdr SD 0.85 (RSE 1.77%)
+    etalehc_cdr     ~ 0.12^2    # Table S9 ehc_cdr SD 0.12 (RSE 7.49%)
+    etalalpha_adas  ~ 0.2^2     # Table S9 alpha_adas SD 0.2 (RSE 2.39%)
+    etalshape_adas  ~ 0.73^2    # Table S9 shape_adas SD 0.73 (RSE 1.78%)
+    etalehc_adas    ~ 0.053^2   # Table S9 ehc_adas SD 0.053 (RSE 11.3%)
     etaldelecaf    ~ 1.89^2    # Table S13 DELECAF SD 1.89 (RSE 5.22%)
     etaldelecap    ~ 0.53^2    # Table S13 DELECAP SD 0.53 (RSE 4.73%)
 
@@ -632,18 +632,18 @@ Cao_2026_lecanemab <- function() {
     A0       <- exp(la0)
     N0       <- exp(ln0)
 
-    pNA      <- exp(lpna + etalpna)
-    kAggAO   <- exp(lkaggao +
+    pNA      <- exp(lpna + etalp_na)
+    kAggAO   <- exp(lk_agg_ao +
                       e_APOE4HET_kAggAO * APOE4_HET +
                       e_APOE4HOM_kAggAO * APOE4_HOM +
                       e_MCI_kAggAO      * DIS_AD_MCI +
                       e_MILD_kAggAO     * DIS_AD_MILD +
-                      etalkaggao)
-    kDeAggOA <- exp(lkdeaggoa + etalkdeaggoa)
-    kAggOF   <- exp(lkaggof)
+                      etalk_agg_ao)
+    kDeAggOA <- exp(lk_deagg_oa + etalk_deagg_oa)
+    kAggOF   <- exp(lk_agg_of)
     kDeAggFO <- exp(lkdeaggfo)
-    kAggFP   <- exp(lkaggfp + etalkaggfp)
-    kDeAggPF <- exp(lkdeaggpf + etalkdeaggpf)
+    kAggFP   <- exp(lk_agg_fp + etalk_agg_fp)
+    kDeAggPF <- exp(lk_deagg_pf + etalk_deagg_pf)
     sA       <- exp(lsa + etalsa)
     sO       <- exp(lso + etalso)
     sF       <- exp(lsf + etalsf)
@@ -660,14 +660,14 @@ Cao_2026_lecanemab <- function() {
     ABSUVR0  <- exp(labsuvr0 + etalabsuvr0)
 
     tN         <- exp(ltn)
-    betaTS     <- exp(lbetats)
+    betaTS     <- exp(lbeta_ts)
     sN1        <- exp(lsn1)
     sN2        <- exp(lsn2)
     rI0        <- exp(lri0)
     rI1        <- exp(lri1)
     rI2        <- exp(lri2)
-    tI01       <- exp(lti01 + etalti01)
-    tI12       <- exp(lti12 + etalti12)
+    tI01       <- exp(lti01 + etalt_i01)
+    tI12       <- exp(lti12 + etalt_i12)
     eFT01      <- exp(left01)
     eFT12      <- exp(left12)
     eFT2d      <- exp(left2d)
@@ -675,49 +675,49 @@ Cao_2026_lecanemab <- function() {
     rho12      <- exp(lrho12)
     rho2d      <- exp(lrho2d)
     dI2        <- exp(ldi2)
-    pSI0       <- exp(lpsi0 + etalpsi0)
-    pSI1       <- exp(lpsi1 + etalpsi1)
+    pSI0       <- exp(lpsi0 + etalp_si0)
+    pSI1       <- exp(lpsi1 + etalp_si1)
     pSI2       <- exp(lpsi2)
-    pPI0       <- exp(lppi0 + etalppi0)
-    pPI1       <- exp(lppi1 + etalppi1)
+    pPI0       <- exp(lppi0 + etalp_pi0)
+    pPI1       <- exp(lppi1 + etalp_pi1)
     pPI2       <- exp(lppi2)
     pPN        <- exp(lppn)
     cTS        <- exp(lcts)
     cTP        <- exp(lctp)
-    sTauS      <- exp(lstaus + etalstaus)
-    sTauP      <- exp(lstaup + etalstaup)
+    sTauS      <- exp(ls_tau_s + etals_tau_s)
+    sTauP      <- exp(ls_tau_p + etals_tau_p)
     sC2PPtau   <- exp(lsc2pptau)
     PPTAUFLOOR <- exp(lpptaufloor + etalpptaufloor)
     TAUSUVR0   <- exp(ltausuvr0 + etaltausuvr0)
-    sI2TAUPET  <- exp(lsi2taupet + etalsi2taupet)
+    sI2TAUPET  <- exp(lsi2taupet + etals_i2taupet)
     fI1T       <- exp(lfi1t)
-    ShapeTau   <- exp(lshapetau)
+    ShapeTau   <- exp(lshape_tau)
 
     CDR0      <- exp(lcdr0)
-    alphaCdr  <- exp(lalphacdr +
+    alphaCdr  <- exp(lalpha_cdr +
                        e_APOE4CAR_alphaCdr * APOE4_CARRIER +
                        e_DEM_alphaCdr      * DIS_AD_DEMENTIA +
                        e_MILD_alphaCdr     * DIS_AD_MILD +
-                       etalalphacdr)
-    ehcCdr    <- exp(lehccdr + etalehccdr)
-    shapeCdr  <- exp(lshapecdr + etalshapecdr)
-    dcdnCdr   <- exp(ldcdncdr)
-    dc2Cdr    <- exp(ldc2cdr)
-    dc1Cdr    <- exp(ldc1cdr)
+                       etalalpha_cdr)
+    ehcCdr    <- exp(lehc_cdr + etalehc_cdr)
+    shapeCdr  <- exp(lshape_cdr + etalshape_cdr)
+    dcdnCdr   <- exp(ldcdn_cdr)
+    dc2Cdr    <- exp(ldc2_cdr)
+    dc1Cdr    <- exp(ldc1_cdr)
     ADAS0     <- exp(ladas0)
-    alphaAdas <- exp(lalphaadas +
+    alphaAdas <- exp(lalpha_adas +
                        e_APOE4CAR_alphaAdas * APOE4_CARRIER +
                        e_ASIAN_alphaAdas    * RACE_ASIAN +
                        e_DEM_alphaAdas      * DIS_AD_DEMENTIA +
                        e_LMCI_alphaAdas     * DIS_AD_LMCI +
                        e_MCI_alphaAdas      * DIS_AD_MCI +
                        e_MILD_alphaAdas     * DIS_AD_MILD +
-                       etalalphaadas)
-    ehcAdas   <- exp(lehcadas + etalehcadas)
-    shapeAdas <- exp(lshapeadas + e_AGE_shapeAdas * AGE + etalshapeadas)
-    dcdnAdas  <- exp(ldcdnadas)
-    dc2Adas   <- exp(ldc2adas)
-    dc1Adas   <- exp(ldc1adas)
+                       etalalpha_adas)
+    ehcAdas   <- exp(lehc_adas + etalehc_adas)
+    shapeAdas <- exp(lshape_adas + e_AGE_shapeAdas * AGE + etalshape_adas)
+    dcdnAdas  <- exp(ldcdn_adas)
+    dc2Adas   <- exp(ldc2_adas)
+    dc1Adas   <- exp(ldc1_adas)
 
     fPFA <- exp(lfpfa)
     fPFT <- exp(lfpft)

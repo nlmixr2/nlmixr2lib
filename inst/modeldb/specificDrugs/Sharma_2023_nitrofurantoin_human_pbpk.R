@@ -198,7 +198,7 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     kp_rest <- 0.42         ; label("Rest-of-body:plasma partition coefficient (unitless)")   # deposited human Monte-Carlo input 0.42 (Table S4 prints 0.423; V4 posterior mean 0.4213)
 
     fu  <- fixed(0.41) ; label("Fraction unbound in plasma (unitless)")                                # deposited human Monte-Carlo input 0.41 (Table S4 prints 0.42; Watari 1985)
-    kbp <- fixed(0.76) ; label("Blood:plasma partition coefficient (unitless)")                        # Table S4 Kbp = 0.76 (Zhang 2022)
+    bpr <- fixed(0.76) ; label("Blood:plasma partition coefficient (unitless)")                        # Table S4 Kbp = 0.76 (Zhang 2022)
 
     # ==================================================================
     # Renal parameters -- fitted on RABBIT IV data (model V4), scaled by rabbit
@@ -245,7 +245,7 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     etakp_fat      ~ fixed(0.02465) # Distrib(Kfat_plasma, LogNormal, 0.159, 1.17)
     etakp_rest ~ fixed(0.02465) # Distrib(Krestbody_plasma, LogNormal, 0.42, 1.17)
     etafu               ~ fixed(0.02465) # Distrib(fu, LogNormal, 0.41, 1.17)
-    etakbp              ~ fixed(0.02465) # Distrib(Kbp, LogNormal, 0.76, 1.17)
+    etabpr              ~ fixed(0.02465) # Distrib(Kbp, LogNormal, 0.76, 1.17)
     etaqurinec          ~ fixed(0.02465) # Distrib(QurineC, LogNormal, 13.45, 1.17)
     etatrc              ~ fixed(0.02465) # Distrib(Trc, LogNormal, 1.334, 1.17)
     etatmc              ~ fixed(0.02465) # Distrib(Tmc, LogNormal, 8.024, 1.17)
@@ -275,7 +275,7 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     kfat_p   <- kp_fat      * exp(etakp_fat)
     krest_p  <- kp_rest * exp(etakp_rest)
     fu_i     <- fu               * exp(etafu)
-    kbp_i    <- kbp              * exp(etakbp)
+    kbp_i    <- bpr              * exp(etabpr)
     qurinec_i  <- qurinec          * exp(etaqurinec)
     trc_i    <- trc              * exp(etatrc)
     tmc_i    <- tmc              * exp(etatmc)

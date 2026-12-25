@@ -131,7 +131,7 @@ auc_typ <- bind_rows(
   group_by(drug, id) |>
   summarise(
     dose = first(dose), cl = first(cl), fcsf = first(fcsf),
-    kel_csf = first(kel_csf), vcsf = first(vcsf),
+    kel_csf = first(kel_csf), v_csf = first(v_csf),
     auc_plasma = trap(time, Cc), auc_csf = trap(time, Ccsf),
     .groups = "drop"
   ) |>
@@ -179,7 +179,7 @@ AUC0-inf = Fcsf x Dose / (Ke_csf x VCSF).
 cf <- auc_typ |>
   mutate(
     plasma_ratio = auc_plasma / (dose / cl),
-    csf_ratio = auc_csf / (fcsf * dose / (kel_csf * vcsf))
+    csf_ratio = auc_csf / (fcsf * dose / (kel_csf * v_csf))
   )
 range(cf$plasma_ratio)
 range(cf$csf_ratio)

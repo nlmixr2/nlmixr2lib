@@ -73,7 +73,7 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
   ini({
     vol_v_c <- fixed(5); label("Capacity of compartment V_C: Central compartment (C) (estimated) (L)")  # Table S2 (V_C = 5 liter)
     vol_v_p <- fixed(60); label("Capacity of compartment V_P: Peripheral compartment (P) (estimated) (L)")  # Table S2 (V_P = 60 liter)
-    vol_v_ln <- fixed(0.00111264739815); label("Capacity of compartment V_LN: Lymph node (LN) compartment volume Volume of lumped tumor-draining lymph nodes calculated based on number of LNs (estimated) and average LN diameter (Schmidt 2007, PMID: 17724531) (L)")  # Table S2 (V_LN = 1112.64739815 millimeter^3)
+    v_lymph_node <- fixed(0.00111264739815); label("Capacity of compartment V_LN: Lymph node (LN) compartment volume Volume of lumped tumor-draining lymph nodes calculated based on number of LNs (estimated) and average LN diameter (Schmidt 2007, PMID: 17724531) (L)")  # Table S2 (V_LN = 1112.64739815 millimeter^3)
     vol_v_e <- fixed(4e-16); label("Capacity of compartment V_e: APC endosomal comparment calculated based on the volume of a single endosome (Agrawal and Linderman 1996, PMID: 8944895) and the number of endosomes per cell (Agrawal and Linderman 1996, PMID: 8944895) (L)")  # Table S2 (V_e = 4e-16 litre)
     vol_a_e <- fixed(1.5e-09); label("Capacity of compartment A_e: APC endosomal surface comparment calculated based on the surface area of a single endosome (Agrawal and Linderman 1996, PMID: 8944895) and the number of endosomes per cell (Agrawal and Linderman 1996, PMID: 8944895) (dm^2)")  # Table S2 (A_e = 15 micrometer^2)
     vol_a_s <- fixed(9e-08); label("Capacity of compartment A_s: APC surface comparment (Agrawal and Linderman 1996, PMID: 8944895) (dm^2)")  # Table S2 (A_s = 900 micrometer^2)
@@ -443,16 +443,16 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     x_V_LN_nT0 <- q_V_LN_nT0
     x_V_LN_aT0 <- q_V_LN_aT0
     x_V_LN_T0 <- q_V_LN_T0
-    x_V_LN_IL2 <- q_V_LN_IL2/vol_v_ln
+    x_V_LN_IL2 <- q_V_LN_IL2/v_lymph_node
     x_V_LN_nT1 <- q_V_LN_nT1
     x_V_LN_aT1 <- q_V_LN_aT1
     x_V_LN_T1 <- q_V_LN_T1
     x_V_LN_APC <- q_V_LN_APC
     x_V_LN_mAPC <- q_V_LN_mAPC
-    x_V_LN_nivo <- q_V_LN_nivo/vol_v_ln
-    x_V_LN_atezo <- q_V_LN_atezo/vol_v_ln
-    x_V_LN_ipi <- q_V_LN_ipi/vol_v_ln
-    x_V_LN_ENT <- q_V_LN_ENT/vol_v_ln
+    x_V_LN_nivo <- q_V_LN_nivo/v_lymph_node
+    x_V_LN_atezo <- q_V_LN_atezo/v_lymph_node
+    x_V_LN_ipi <- q_V_LN_ipi/v_lymph_node
+    x_V_LN_ENT <- q_V_LN_ENT/v_lymph_node
     x_V_LN_aTh <- q_V_LN_aTh
     x_V_LN_Th <- q_V_LN_Th
     x_V_e_P0 <- c_V_e_P0
@@ -591,7 +591,7 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     v28 <- (q_T0_P_out*x_V_P_T0)   # R28 V_P.T0 -> V_C.T0: T cell transport out of the peripheral compartment
     v29 <- (((q_T0_T_in*vol_V_T)*x_V_C_T0)*((C_total^2)/((C_total^2)+a_Kc_rec)))   # R29 V_C.T0 -> V_T.T0: T cell transport into the tumor compartment
     v30 <- (q_T0_LN_out*x_V_LN_T0)   # R30 V_LN.T0 -> V_C.T0: T cell transport out of the lymph node compartment
-    v31 <- ((k_il2_deg*x_V_LN_IL2)*vol_v_ln)   # R31 V_LN.IL2 -> null: IL2 degradation
+    v31 <- ((k_il2_deg*x_V_LN_IL2)*v_lymph_node)   # R31 V_LN.IL2 -> null: IL2 degradation
     v32 <- (((k_il2_cons*x_V_LN_T1)*x_V_LN_IL2)/(a_IL2_50+x_V_LN_IL2))   # R32 V_LN.IL2 -> null: IL2 consumption by T cells
     v33 <- (((k_il2_cons*x_V_LN_T0)*x_V_LN_IL2)/(a_IL2_50_Treg+x_V_LN_IL2))   # R33 V_LN.IL2 -> null: IL2 consumption by Tregs
     v34 <- (q_nt1_thym/div_t1)   # R34 null -> V_C.nT1: Thymic output of naive T cell to blood
@@ -623,7 +623,7 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     v60 <- ((((((((k_c_t1*x_V_T_C1)*x_V_T_T1)/(((1.2*x_V_T_C1)+x_V_T_T1)+a_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+a_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1))   # R60 V_T.C1 -> V_T.C_x: Cancer cell killing by T cells
     v61 <- ((((((((k_c_t1*x_V_T_C2)*x_V_T_T1)/(((1.2*x_V_T_C2)+x_V_T_T1)+a_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+a_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1))   # R61 V_T.C2 -> V_T.C_x: Cancer cell killing by T cells
     v62 <- (k_apc_death*((apc0_t*vol_V_T)-x_V_T_APC))   # R62 null -> V_T.APC: APC recruitment/death in the tumour
-    v63 <- (k_apc_death*((apc0_ln*vol_v_ln)-x_V_LN_APC))   # R63 null -> V_LN.APC: APC recruitment/death in LN
+    v63 <- (k_apc_death*((apc0_ln*v_lymph_node)-x_V_LN_APC))   # R63 null -> V_LN.APC: APC recruitment/death in LN
     v64 <- (((k_apc_mat*x_V_T_c)/(x_V_T_c+a_c50))*x_V_T_APC)   # R64 V_T.APC -> V_T.mAPC: APC maturation in the tumour
     v65 <- (k_apc_mig*x_V_T_mAPC)   # R65 V_T.mAPC -> V_LN.mAPC: APC migration to the lymph node
     v66 <- (k_mapc_death*x_V_T_mAPC)   # R66 V_T.mAPC -> null: mAPC death in the tumour

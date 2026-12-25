@@ -128,7 +128,7 @@ theta <- setNames(ui$theta, names(ui$theta))
 cl_gs  <- exp(theta[["lcl_gs441524"]])
 vc_gs  <- exp(theta[["lvc_gs441524"]])
 cl_met <- exp(theta[["lcl_met"]])
-cl_non <- exp(theta[["lcl_nonmet"]])
+cl_non <- exp(theta[["lcl_renal"]])
 vc_p   <- exp(theta[["lvc"]])
 
 t_half_gs  <- log(2) * vc_gs / cl_gs

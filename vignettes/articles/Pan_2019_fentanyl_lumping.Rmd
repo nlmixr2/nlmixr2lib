@@ -115,15 +115,15 @@ build_k <- function(th) {
   }
   v_liv <- p$v_liver
   cl12_hep <- p$cln_liver_deep * v_liv
-  cl10_hep <- p$cln_liver * v_liv
-  v_hep2 <- p$vn_liver_deep * v_liv
+  cl10_hep <- p$cl_hepatic_density * v_liv
+  v_hep2 <- p$fvol_liver_deep * v_liv
   k["liver", "liver"] <- -(cl12_hep + cl10_hep) / v_liv - kt("liver")
   k["liver", "gut"] <- kt("gut") * p$v_gut / v_liv
   k["liver", "spleen"] <- kt("spleen") * p$v_spleen / v_liv
   k["liver", "liver_deep"] <- cl12_hep / v_liv
   cl12_gut <- p$cln_gut_deep * p$v_gut
   cl23_gut <- p$cln_gut_deep2 * p$v_gut
-  v_gut2 <- p$vn_gut_deep * p$v_gut
+  v_gut2 <- p$fvol_gut_deep * p$v_gut
   v_gut3 <- p$vn_gut_deep2 * p$v_gut
   k["gut", "arterial"] <- q("gut") / p$v_gut
   k["gut", "gut"] <- -(q("gut") + cl12_gut) / p$v_gut
@@ -134,8 +134,8 @@ build_k <- function(th) {
   k["gut_deep2", "gut_deep"] <- cl23_gut / v_gut3
   k["gut_deep2", "gut_deep2"] <- -cl23_gut / v_gut3
   cl12_pas <- p$cln_spleen_deep * p$v_spleen
-  v_pas1 <- p$vn_spleen * p$v_spleen
-  v_pas2 <- p$vn_spleen_deep * p$v_spleen
+  v_pas1 <- p$fvol_spleen * p$v_spleen
+  v_pas2 <- p$fvol_spleen_deep * p$v_spleen
   k["spleen", "arterial"] <- q("spleen") / v_pas1
   k["spleen", "spleen"] <- -(q("spleen") + cl12_pas) / v_pas1
   k["spleen", "spleen_deep"] <- cl12_pas / v_pas1

@@ -115,9 +115,9 @@ Poulin_2002_vss_rat_pbpk <- function() {
     # measured physicochemistry. log Po:w and log Dvo:w* on the log10
     # scale (Tables 2-3). In the extracellular mode (extracel = 1) Po:w
     # and Dvo:w* are not used and the paper's default B:P is 0.55.
-    logpow <- fixed(0)
+    log_pow <- fixed(0)
     label("log10 n-octanol:buffer partition coefficient of the nonionized species at pH 7.4 (log10 unitless)") # Tables 2-3 'Log Po:w'; Eq. 2
-    logdvowstar <- fixed(0)
+    log_dvow_star <- fixed(0)
     label("log10 olive-oil:buffer partition coefficient of nonionized + ionized species at pH 7.4 (log10 unitless)") # Tables 2-3 'Log Dvo:w*'; Eq. 3
     fup <- fixed(1)
     label("Fraction unbound in plasma (fraction)") # Tables 2-4 'fup'; Eqs. 2-5
@@ -219,8 +219,8 @@ Poulin_2002_vss_rat_pbpk <- function() {
 
     # Partition coefficients on the linear scale (Methods: log Po:w and
     # log Dvo:w* are back-transformed before use in Eqs. 2-3).
-    pow <- 10^logpow
-    dvow <- 10^logdvowstar
+    pow <- 10^log_pow
+    dvow <- 10^log_dvow_star
 
     # Plasma lipid + water denominators shared by every homogeneous-mode
     # Pt:p (denominator of Eqs. 2 and 3).

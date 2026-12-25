@@ -187,7 +187,7 @@ arms <- arms |>
     # Flows to L/h. Blood flow is printed in mL/min, everything else in mL/h.
     qbfr = bfr_mlmin * 0.06,
     qdia = qdia_mlh / 1000,
-    qpbp = qpbp_mlh / 1000,
+    q_pre_blood_pump = qpbp_mlh / 1000,
     qrep = qrep_mlh / 1000,
     qpfr = qpfr_mlh / 1000,
     # Filter geometry. The membrane surface area is printed in m^2 and the
@@ -207,10 +207,10 @@ arms <- arms |>
 
 knitr::kable(
   arms |>
-    dplyr::select(arm, filter, qbfr, qdia, qpbp, qrep, qpfr, safilter, vfilter, vdialysate) |>
+    dplyr::select(arm, filter, qbfr, qdia, q_pre_blood_pump, qrep, qpfr, safilter, vfilter, vdialysate) |>
     dplyr::rename(
       "Arm" = arm, "Filter" = filter,
-      "Q_BFR (L/h)" = qbfr, "Q_DIA (L/h)" = qdia, "Q_PBP (L/h)" = qpbp,
+      "Q_BFR (L/h)" = qbfr, "Q_DIA (L/h)" = qdia, "Q_PBP (L/h)" = q_pre_blood_pump,
       "Q_REP (L/h)" = qrep, "Q_PFR (L/h)" = qpfr,
       "SA (dm2)" = safilter, "V filter (L)" = vfilter, "V dialysate (L)" = vdialysate
     ),
@@ -269,7 +269,7 @@ solve_arms <- function(dose, id_offset = 0L, extra = NULL, arm_tbl = arms) {
   out <- vector("list", nrow(arm_tbl))
   for (i in seq_len(nrow(arm_tbl))) {
     p <- c(
-      qbfr = arm_tbl$qbfr[i], qdia = arm_tbl$qdia[i], qpbp = arm_tbl$qpbp[i],
+      qbfr = arm_tbl$qbfr[i], qdia = arm_tbl$qdia[i], q_pre_blood_pump = arm_tbl$q_pre_blood_pump[i],
       qrep = arm_tbl$qrep[i], qpfr = arm_tbl$qpfr[i],
       safilter = arm_tbl$safilter[i], vfilter = arm_tbl$vfilter[i],
       vdialysate = arm_tbl$vdialysate[i]
@@ -314,10 +314,10 @@ than to a cohort spread.
 ```{r gate-flows}
 flows <- arms |>
   dplyr::mutate(
-    qfil = qpbp + qrep + qpfr,                 # Eq 1
+    qfil = q_pre_blood_pump + qrep + qpfr,                 # Eq 1
     qeff = qdia + qfil,                        # Eq 2
     qret = qbfr - qrep - qpfr,                 # Eq 4
-    hctin = hct0 * qbfr / (qbfr + qpbp),       # Eq 5
+    hctin = hct0 * qbfr / (qbfr + q_pre_blood_pump),       # Eq 5
     hctout = hct0 * qbfr / qret                # Eq 6
   )
 
@@ -385,7 +385,7 @@ the assumed per-filter dialysate volumes above cannot matter.
 
 ```{r gate-dialysate}
 xv <- arms[arms$arm == "Ex vivo", ]
-hctfil_xv <- 0.5 * (hct0 * xv$qbfr / (xv$qbfr + xv$qpbp) +
+hctfil_xv <- 0.5 * (hct0 * xv$qbfr / (xv$qbfr + xv$q_pre_blood_pump) +
                       hct0 * xv$qbfr / (xv$qbfr - xv$qrep - xv$qpfr))
 
 dia <- sim_exvivo |>

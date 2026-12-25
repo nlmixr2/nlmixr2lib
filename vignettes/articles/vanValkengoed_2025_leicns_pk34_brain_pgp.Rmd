@@ -197,10 +197,10 @@ all morphine predictions at the average Caco-2 expression.
 # sub-system (membrane/ICF/lysosome) carries no net flux, so the brainECF
 # balance reduces to BBB influx = BBB efflux + the ECF bulk flow qecf:
 #   Kp,uu,BBB = CLpassive / (CLpassive + CLPgp + Q_ECF).
-papp <- 2.08e-6; sa_bbb <- 155; erc <- 1.6; ref <- 19.4 / 4.7; qecf <- 0.0002
+papp <- 2.08e-6; sa_bbb <- 155; erc <- 1.6; ref <- 19.4 / 4.7; q_brain_ecf <- 0.0002
 cl_passive <- papp * sa_bbb * 60
 cl_pgp <- (erc - 1) * 2 * papp * (0.998 * sa_bbb) * ref * 60
-kpuu_closed <- cl_passive / (cl_passive + cl_pgp + qecf)
+kpuu_closed <- cl_passive / (cl_passive + cl_pgp + q_brain_ecf)
 
 # Steady-state infusion recovery.
 kpuu_sim <- z$Cbrain_ecf / z$Ccu

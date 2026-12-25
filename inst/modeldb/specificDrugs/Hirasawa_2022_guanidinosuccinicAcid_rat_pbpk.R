@@ -83,7 +83,7 @@ Hirasawa_2022_guanidinosuccinicAcid_rat_pbpk <- function() {
     lvp <- log(26); label("First peripheral volume, Vper1 (mL)")  # Table S1 Vper1
 
     # ---- Drug physicochemical properties: Supplementary Table S2 ----
-    mwt <- fixed(175.14); label("Molecular weight (g/mol)")  # Table S2
+    mw <- fixed(175.14); label("Molecular weight (g/mol)")  # Table S2
     logp <- fixed(-2.07); label("Octanol/water partition coefficient, logP (unitless)")  # Table S2
     pka <- fixed(2.98); label("Acidic ionization constant (unitless)")  # Table S2
     pkb <- fixed(12.2); label("Basic ionization constant (unitless)")  # Table S2
@@ -167,7 +167,7 @@ Hirasawa_2022_guanidinosuccinicAcid_rat_pbpk <- function() {
 
     # ---- 3. Passive diffusion (Saleh 2021 Supplementary equations) ----
     # Both regressions are per-second; x 60 gives per-minute.
-    Daq <- 10^(-4.113 - 0.4609 * log10(mwt)) * 60
+    Daq <- 10^(-4.113 - 0.4609 * log10(mw)) * 60
     P0 <- 10^(0.939 * logp - 6.21) * 60
     # CFPPA scales the paracellular clearance at the BBB and both BCSFBs.
     Qp_BBB <- cf_ppa * (Daq / w_bbb) * sa_bbb * f_para_bbb

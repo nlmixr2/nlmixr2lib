@@ -111,9 +111,9 @@ Vaddady_2020_doravirine <- function() {
     etalcl ~ 0.104 # Vaddady 2020 Table S1: omega2 CL/F = 0.104 (33.1% CV)
     etalvc ~ 0.098 # Vaddady 2020 Table S1: omega2 V/F = 0.098 (32.1% CV)
 
-    expsdp1early <- 0.224; label("Log-scale additive residual SD, phase 1 records <= 0.5 h postdose (unitless)") # Vaddady 2020 Table S1: SD Phase 1 <=0.5 h postdose = 0.224
-    expsdp1late <- 1.25; label("Log-scale additive residual SD, phase 1 records > 0.5 h postdose (unitless)") # Vaddady 2020 Table S1: SD Phase 1 >0.5 h postdose = 1.25
-    expsdp23 <- 0.504; label("Log-scale additive residual SD, phase 2b/3 records (unitless)") # Vaddady 2020 Table S1: SD Phase 2b/3 = 0.504
+    expSd_phase1_early <- 0.224; label("Log-scale additive residual SD, phase 1 records <= 0.5 h postdose (unitless)") # Vaddady 2020 Table S1: SD Phase 1 <=0.5 h postdose = 0.224
+    expSd_phase1_late <- 1.25; label("Log-scale additive residual SD, phase 1 records > 0.5 h postdose (unitless)") # Vaddady 2020 Table S1: SD Phase 1 >0.5 h postdose = 1.25
+    expSd_phase23 <- 0.504; label("Log-scale additive residual SD, phase 2b/3 records (unitless)") # Vaddady 2020 Table S1: SD Phase 2b/3 = 0.504
   })
 
   model({
@@ -144,8 +144,8 @@ Vaddady_2020_doravirine <- function() {
     tsld <- tad()
     isEarly <- tsld <= 0.5
     isPh23 <- STUDY_PHASE2 + STUDY_PHASE3
-    expSdCc <- (1 - isPh23) * (isEarly * expsdp1early + (1 - isEarly) * expsdp1late) +
-      isPh23 * expsdp23
+    expSdCc <- (1 - isPh23) * (isEarly * expSd_phase1_early + (1 - isEarly) * expSd_phase1_late) +
+      isPh23 * expSd_phase23
 
     Cc ~ lnorm(expSdCc)
   })

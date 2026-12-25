@@ -114,7 +114,7 @@ Song_2024_dexamethasone_sheep <- function() {
     # --- Placental transfer (Table 1). CLPD fixed to the pregnant-sheep
     #     placental blood flow (perfusion-limited passive diffusion, ref 24);
     #     CLp-gp is the estimated P-gp active efflux (fetal -> maternal).
-    clpd <- fixed(23.9)
+    cl_placenta_passive_diffusion <- fixed(23.9)
     label("Placental passive-diffusion clearance CLPD (L/h)") # Table 1 CLPD = 23.9 L/h FIX (placental blood flow, ref 24)
     clpgp <- 16.6
     label("Placental P-gp active-efflux clearance CLp-gp (L/h)") # Table 1 CLp-gp = 16.6 L/h (CV 3%)
@@ -158,11 +158,11 @@ Song_2024_dexamethasone_sheep <- function() {
     # maternal central, so fetal exposure sits below maternal.
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot -
-      (cl + q + clpd) / vc * central +
+      (cl + q + cl_placenta_passive_diffusion) / vc * central +
       q / vp * peripheral1 +
-      (clpd + clpgp) / vf * fetal
+      (cl_placenta_passive_diffusion + clpgp) / vf * fetal
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
-    d/dt(fetal) <- clpd / vc * central - (clpd + clpgp) / vf * fetal
+    d/dt(fetal) <- cl_placenta_passive_diffusion / vc * central - (cl_placenta_passive_diffusion + clpgp) / vf * fetal
 
     Cc <- central / vc # maternal plasma DEX (ng/mL)
     Cf <- fetal / vf # fetal DEX (ng/mL)

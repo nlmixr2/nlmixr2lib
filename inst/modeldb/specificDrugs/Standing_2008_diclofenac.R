@@ -149,8 +149,8 @@ Standing_2008_diclofenac <- function() {
     # Residual proportional error stratified by cohort (Methods page 848:
     # 'estimation of residual variability was undertaken separately for
     # the two groups' due to different assay methods).
-    propsdadult <- 0.29; label("Adult proportional residual SD (fraction)")       # Table 2 residual variability (adult)        = 29% (RSE 5.9%)
-    propsdpaed  <- 0.18; label("Paediatric proportional residual SD (fraction)")  # Table 2 residual variability (paediatric)   = 18% (RSE 19.9%)
+    propSd_adult <- 0.29; label("Adult proportional residual SD (fraction)")       # Table 2 residual variability (adult)        = 29% (RSE 5.9%)
+    propSd_paed  <- 0.18; label("Paediatric proportional residual SD (fraction)")  # Table 2 residual variability (paediatric)   = 18% (RSE 19.9%)
   })
 
   model({
@@ -216,7 +216,7 @@ Standing_2008_diclofenac <- function() {
 
     # Cohort-stratified proportional residual error (Methods page 848).
     # CHILD = 1 for paediatric records, CHILD = 0 for adult records.
-    propSd <- propsdpaed * CHILD + propsdadult * (1 - CHILD)
+    propSd <- propSd_paed * CHILD + propSd_adult * (1 - CHILD)
     Cc ~ prop(propSd)
   })
 }

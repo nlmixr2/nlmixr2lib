@@ -62,7 +62,6 @@ Mattioli_2025_rhngf_fulleye <- function() {
     "dose_lens",
     "dose_tear",
     "f_sclera",
-    "flow_aqueous",
     "flow_choroid",
     "flow_conj",
     "flow_sclera",
@@ -77,6 +76,7 @@ Mattioli_2025_rhngf_fulleye <- function() {
     "perm_conj",
     "perm_cornea",
     "perm_retina",
+    "q_aqueous",
     "sa_aqueous_vitreous",
     "sa_choroid_retina",
     "sa_choroid_vitreous",
@@ -286,7 +286,7 @@ Mattioli_2025_rhngf_fulleye <- function() {
     # =====================================================================
     flow_tear <- fixed(0.02)
     label("Tear flow rate (uL/s)")  # Table S1, Q_t = 0.02 uL s^-1 (ref 3)
-    flow_aqueous <- fixed(0.0416)
+    q_aqueous <- fixed(0.0416)
     label("Aqueous humor flow rate (uL/s)")  # Table S1, Q_a = 0.0416 uL s^-1 (ref 11)
     flow_conj <- fixed(9e-7)
     label("Outflow rate from conjunctiva into systemic circulation (uL/s)")  # Table S1, Q_cj = 9e-7 uL s^-1 (ref 12)
@@ -359,7 +359,7 @@ Mattioli_2025_rhngf_fulleye <- function() {
     # S4 aqueous humor
     d/dt(aqueous) <- g_cornea_aqueous * (cornea - aqueous) * (v_cornea / v_aqueous) -
       g_aqueous_vitreous * (aqueous - vitreous) -
-      (flow_aqueous / v_aqueous) * aqueous
+      (q_aqueous / v_aqueous) * aqueous
 
     # S5 vitreous humor
     d/dt(vitreous) <- g_aqueous_vitreous * (aqueous - vitreous) * (v_aqueous / v_vitreous) +
@@ -381,7 +381,7 @@ Mattioli_2025_rhngf_fulleye <- function() {
     # inconsistent with a concentration ODE and with the matching aqueous
     # uveoscleral loss in S4 (which is (Q_a/V_a)*C_a). Mass conservation
     # requires the sclera gain to be f*Q_a*C_a / V_s, used here. See Errata.
-    d/dt(sclera) <- f_sclera * flow_aqueous * aqueous / v_sclera +
+    d/dt(sclera) <- f_sclera * q_aqueous * aqueous / v_sclera +
       g_conj_sclera * (conj - sclera) * (v_conj / v_sclera) -
       g_sclera_choroid * (sclera - choroid) -
       (flow_sclera / v_sclera) * sclera

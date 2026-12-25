@@ -169,49 +169,49 @@ Kervezee_2014_quinidine_rat <- function() {
     lcle_g <- log(52.7);        label("P-gp plasma elimination CL_E,Pgp (mL/min)")       # Kervezee 2014 Table II: CL_E +P-gp 52.7 mL/min, RSE 6.5%
 
     # --- Peripheral distribution -------------------------------------------
-    lqper1 <- log(831);         label("Plasma-peripheral1 flow Q_PL-PER1 (mL/min)")      # Kervezee 2014 Table II: Q_PL-PER1 Passive 831 mL/min, RSE 9.6%
-    lqper2 <- log(93.5);        label("Plasma-peripheral2 flow Q_PL-PER2 (mL/min)")      # Kervezee 2014 Table II: Q_PL-PER2 Passive 93.5 mL/min, RSE 18.3%
+    lq_plasma_peripheral1 <- log(831);         label("Plasma-peripheral1 flow Q_PL-PER1 (mL/min)")      # Kervezee 2014 Table II: Q_PL-PER1 Passive 831 mL/min, RSE 9.6%
+    lq_plasma_peripheral2 <- log(93.5);        label("Plasma-peripheral2 flow Q_PL-PER2 (mL/min)")      # Kervezee 2014 Table II: Q_PL-PER2 Passive 93.5 mL/min, RSE 18.3%
 
     # --- Deep brain (DBR) -- BBB transport ---------------------------------
-    lclpldbr_p  <- log(0.982);  label("Passive PL->DBR clearance (mL/min)")              # Kervezee 2014 Table II: CL_PL-Deep Brain Passive 982 uL/min = 0.982 mL/min, RSE 14.7%; +P-gp NA (fixed to 0 below)
-    lcldbrpl_p  <- log(0.0123); label("Passive DBR->PL clearance (mL/min)")              # Kervezee 2014 Table II: CL_Deep Brain-PL Passive 12.3 uL/min = 0.0123 mL/min, RSE 19.8%
-    lcldbrpl_gr <- log(0.228);  label("P-gp DBR->PL clearance, resting period (mL/min)") # Kervezee 2014 Table II: CL_Deep Brain-PL +P-gp Resting 228 uL/min = 0.228 mL/min, RSE 17.7% (PERIOD_ACTIVE = 0)
-    lcldbrpl_ga <- log(0.659);  label("P-gp DBR->PL clearance, active period (mL/min)")  # Kervezee 2014 Table II: CL_Deep Brain-PL +P-gp Active 659 uL/min = 0.659 mL/min, RSE 15.6% (PERIOD_ACTIVE = 1)
+    lcl_pldbr_p  <- log(0.982);  label("Passive PL->DBR clearance (mL/min)")              # Kervezee 2014 Table II: CL_PL-Deep Brain Passive 982 uL/min = 0.982 mL/min, RSE 14.7%; +P-gp NA (fixed to 0 below)
+    lcl_dbrpl_p  <- log(0.0123); label("Passive DBR->PL clearance (mL/min)")              # Kervezee 2014 Table II: CL_Deep Brain-PL Passive 12.3 uL/min = 0.0123 mL/min, RSE 19.8%
+    lcl_dbrpl_gr <- log(0.228);  label("P-gp DBR->PL clearance, resting period (mL/min)") # Kervezee 2014 Table II: CL_Deep Brain-PL +P-gp Resting 228 uL/min = 0.228 mL/min, RSE 17.7% (PERIOD_ACTIVE = 0)
+    lcl_dbrpl_ga <- log(0.659);  label("P-gp DBR->PL clearance, active period (mL/min)")  # Kervezee 2014 Table II: CL_Deep Brain-PL +P-gp Active 659 uL/min = 0.659 mL/min, RSE 15.6% (PERIOD_ACTIVE = 1)
 
     # --- Brain ECF -- BBB transport ----------------------------------------
-    lclplecf_p  <- log(0.0257); label("Passive PL->ECF clearance (mL/min)")              # Kervezee 2014 Table II: CL_PL-ECF Passive 25.7 uL/min = 0.0257 mL/min, RSE 12.5%
-    lclplecf_gr <- log(0.017);  label("P-gp PL->ECF clearance, resting period (mL/min)") # Kervezee 2014 Table II: CL_PL-ECF +P-gp Resting 17 uL/min = 0.017 mL/min, RSE 18.5%
-    lclplecf_ga <- log(0.0183); label("P-gp PL->ECF clearance, active period (mL/min)")  # Kervezee 2014 Table II: CL_PL-ECF +P-gp Active 18.3 uL/min = 0.0183 mL/min, RSE 18.5%
-    lclecfpl_p  <- log(0.00463); label("Passive ECF->PL clearance (mL/min)")             # Kervezee 2014 Table II: CL_ECF-PL Passive 4.63 uL/min = 0.00463 mL/min, RSE 15.2%
-    lclecfpl_gr <- log(0.00314); label("P-gp ECF->PL clearance, resting period (mL/min)")# Kervezee 2014 Table II: CL_ECF-PL +P-gp Resting 3.14 uL/min = 0.00314 mL/min, RSE 36.3%
-    lclecfpl_ga <- log(0.00398); label("P-gp ECF->PL clearance, active period (mL/min)") # Kervezee 2014 Table II: CL_ECF-PL +P-gp Active 3.98 uL/min = 0.00398 mL/min, RSE 48.0%
+    lcl_plecf_p  <- log(0.0257); label("Passive PL->ECF clearance (mL/min)")              # Kervezee 2014 Table II: CL_PL-ECF Passive 25.7 uL/min = 0.0257 mL/min, RSE 12.5%
+    lcl_plecf_gr <- log(0.017);  label("P-gp PL->ECF clearance, resting period (mL/min)") # Kervezee 2014 Table II: CL_PL-ECF +P-gp Resting 17 uL/min = 0.017 mL/min, RSE 18.5%
+    lcl_plecf_ga <- log(0.0183); label("P-gp PL->ECF clearance, active period (mL/min)")  # Kervezee 2014 Table II: CL_PL-ECF +P-gp Active 18.3 uL/min = 0.0183 mL/min, RSE 18.5%
+    lcl_ecfpl_p  <- log(0.00463); label("Passive ECF->PL clearance (mL/min)")             # Kervezee 2014 Table II: CL_ECF-PL Passive 4.63 uL/min = 0.00463 mL/min, RSE 15.2%
+    lcl_ecfpl_gr <- log(0.00314); label("P-gp ECF->PL clearance, resting period (mL/min)")# Kervezee 2014 Table II: CL_ECF-PL +P-gp Resting 3.14 uL/min = 0.00314 mL/min, RSE 36.3%
+    lcl_ecfpl_ga <- log(0.00398); label("P-gp ECF->PL clearance, active period (mL/min)") # Kervezee 2014 Table II: CL_ECF-PL +P-gp Active 3.98 uL/min = 0.00398 mL/min, RSE 48.0%
 
     # --- CSF lateral ventricle (LV) -- BCSFB transport ---------------------
-    lclpllv_p  <- log(0.00323); label("Passive PL->CSF-LV clearance (mL/min)")           # Kervezee 2014 Table II: CL_PL-LV Passive 3.23 uL/min = 0.00323 mL/min, RSE 19.9%
-    lclpllv_gr <- log(0.00155); label("P-gp PL->CSF-LV clearance, resting (mL/min)")     # Kervezee 2014 Table II: CL_PL-LV +P-gp Resting 1.55 uL/min = 0.00155 mL/min, RSE 30.1%
-    lclpllv_ga <- log(0.00244); label("P-gp PL->CSF-LV clearance, active (mL/min)")      # Kervezee 2014 Table II: CL_PL-LV +P-gp Active 2.44 uL/min = 0.00244 mL/min, RSE 17.5%
-    lcllvpl_p  <- log(0.000513); label("Passive CSF-LV->PL clearance (mL/min)")          # Kervezee 2014 Table II: CL_LV-PL Passive 0.513 uL/min = 0.000513 mL/min, RSE 24.0%; +P-gp NA (fixed to 0 below)
+    lcl_plasma_lateral_ventricle_passive  <- log(0.00323); label("Passive PL->CSF-LV clearance (mL/min)")           # Kervezee 2014 Table II: CL_PL-LV Passive 3.23 uL/min = 0.00323 mL/min, RSE 19.9%
+    lcl_plasma_lateral_ventricle_pgp_resting <- log(0.00155); label("P-gp PL->CSF-LV clearance, resting (mL/min)")     # Kervezee 2014 Table II: CL_PL-LV +P-gp Resting 1.55 uL/min = 0.00155 mL/min, RSE 30.1%
+    lcl_plasma_lateral_ventricle_pgp_active <- log(0.00244); label("P-gp PL->CSF-LV clearance, active (mL/min)")      # Kervezee 2014 Table II: CL_PL-LV +P-gp Active 2.44 uL/min = 0.00244 mL/min, RSE 17.5%
+    lcl_lateral_ventricle_plasma_passive  <- log(0.000513); label("Passive CSF-LV->PL clearance (mL/min)")          # Kervezee 2014 Table II: CL_LV-PL Passive 0.513 uL/min = 0.000513 mL/min, RSE 24.0%; +P-gp NA (fixed to 0 below)
 
     # --- CSF cisterna magna (CM) -- BCSFB transport (no P-gp) --------------
-    lclplcm_p  <- log(0.000753); label("Passive PL->CSF-CM clearance (mL/min)")          # Kervezee 2014 Table II: CL_PL-CM Passive 0.753 uL/min = 0.000753 mL/min, RSE 23.5%; +P-gp NA (fixed to 0 below)
-    lclcmpl_p  <- log(0.00102);  label("Passive CSF-CM->PL clearance (mL/min)")          # Kervezee 2014 Table II: CL_CM-PL Passive 1.02 uL/min = 0.00102 mL/min, RSE 33.7%; +P-gp NA (fixed to 0 below)
+    lcl_plasma_cisterna_magna_passive  <- log(0.000753); label("Passive PL->CSF-CM clearance (mL/min)")          # Kervezee 2014 Table II: CL_PL-CM Passive 0.753 uL/min = 0.000753 mL/min, RSE 23.5%; +P-gp NA (fixed to 0 below)
+    lcl_cisterna_magna_plasma_passive  <- log(0.00102);  label("Passive CSF-CM->PL clearance (mL/min)")          # Kervezee 2014 Table II: CL_CM-PL Passive 1.02 uL/min = 0.00102 mL/min, RSE 33.7%; +P-gp NA (fixed to 0 below)
 
     # --- ECF / CSF bulk flows ----------------------------------------------
-    lqecf   <- fixed(log(0.0002));  label("Brain ECF bulk flow Q_ECF (mL/min)")          # Kervezee 2014 Table II: Q_ECF 0.2 uL/min = 0.0002 mL/min, physiological (Westerhout 2013 refs 39, 46); fixed
-    lqcsf_r <- log(0.000522);       label("CSF bulk flow Q_CSF, resting (mL/min)")       # Kervezee 2014 Table II: Q_CSF Resting 0.522 uL/min = 0.000522 mL/min, RSE 28.5%
-    lqcsf_a <- log(0.000227);       label("CSF bulk flow Q_CSF, active (mL/min)")        # Kervezee 2014 Table II: Q_CSF Active 0.227 uL/min = 0.000227 mL/min, RSE 36.0%
+    lq_brain_ecf   <- fixed(log(0.0002));  label("Brain ECF bulk flow Q_ECF (mL/min)")          # Kervezee 2014 Table II: Q_ECF 0.2 uL/min = 0.0002 mL/min, physiological (Westerhout 2013 refs 39, 46); fixed
+    lq_csf_resting <- log(0.000522);       label("CSF bulk flow Q_CSF, resting (mL/min)")       # Kervezee 2014 Table II: Q_CSF Resting 0.522 uL/min = 0.000522 mL/min, RSE 28.5%
+    lq_csf_active <- log(0.000227);       label("CSF bulk flow Q_CSF, active (mL/min)")        # Kervezee 2014 Table II: Q_CSF Active 0.227 uL/min = 0.000227 mL/min, RSE 36.0%
 
     # --- Compartment volumes -----------------------------------------------
     # Physiological volumes fixed to rat anatomy per Westerhout 2013 Methods
     # (page 331) and Kervezee 2014 Table II 'b' superscript (physiological
     # values from literature).
     lv_plasma   <- fixed(log(10.6));    label("Plasma volume V_PL (mL)")                       # Kervezee 2014 Table II: V_PL 10.6 mL (physiological, fixed)
-    lvper1 <- log(7420);            label("Peripheral1 volume V_PER1 (mL)")               # Kervezee 2014 Table II: V_PER1 7.42 L = 7420 mL, RSE 5.7%
-    lvper2 <- log(7090);            label("Peripheral2 volume V_PER2 (mL)")               # Kervezee 2014 Table II: V_PER2 7.09 L = 7090 mL, RSE 17.3%
+    lv_per1 <- log(7420);            label("Peripheral1 volume V_PER1 (mL)")               # Kervezee 2014 Table II: V_PER1 7.42 L = 7420 mL, RSE 5.7%
+    lv_per2 <- log(7090);            label("Peripheral2 volume V_PER2 (mL)")               # Kervezee 2014 Table II: V_PER2 7.09 L = 7090 mL, RSE 17.3%
     lv_brain_deep  <- fixed(log(1.44));    label("Deep brain volume V_DBR (mL)")                  # Kervezee 2014 Table II: V_Deep Brain 1440 uL = 1.44 mL (physiological, fixed; Westerhout 2013 ref 38)
-    lvecf  <- fixed(log(0.29));    label("Brain ECF volume V_ECF (mL)")                   # Kervezee 2014 Table II: V_ECF 290 uL = 0.29 mL (physiological, fixed; Westerhout 2013 ref 39)
+    lv_brain_ecf  <- fixed(log(0.29));    label("Brain ECF volume V_ECF (mL)")                   # Kervezee 2014 Table II: V_ECF 290 uL = 0.29 mL (physiological, fixed; Westerhout 2013 ref 39)
     lv_lateral_ventricle   <- fixed(log(0.05));    label("CSF lateral-ventricle volume V_LV (mL)")        # Kervezee 2014 Table II: V_LV 50 uL = 0.05 mL (physiological, fixed; Westerhout 2013 refs 41, 42)
-    lvtfv  <- fixed(log(0.05));    label("CSF third+fourth-ventricle volume V_TFV (mL)")  # Kervezee 2014 Table II: V_TFV 50 uL = 0.05 mL (physiological, fixed; Westerhout 2013 ref 43)
+    lv_third_fourth_ventricle  <- fixed(log(0.05));    label("CSF third+fourth-ventricle volume V_TFV (mL)")  # Kervezee 2014 Table II: V_TFV 50 uL = 0.05 mL (physiological, fixed; Westerhout 2013 ref 43)
     lv_cisterna_magna   <- fixed(log(0.017));   label("CSF cisterna-magna volume V_CM (mL)")           # Kervezee 2014 Table II: V_CM 17 uL = 0.017 mL (physiological, fixed; Westerhout 2013 refs 44, 45)
     lv_subarachnoid_space  <- fixed(log(0.18));    label("CSF subarachnoid-space volume V_SAS (mL)")      # Kervezee 2014 Table II: V_SAS 180 uL = 0.18 mL (physiological, fixed; Westerhout 2013 refs 40, 43)
 
@@ -252,59 +252,59 @@ Kervezee_2014_quinidine_rat <- function() {
     cl_e_typ <- exp(lcle_p) + exp(lcle_g)
     cl_e     <- cl_e_typ * exp(etalclE)
 
-    q_per1   <- exp(lqper1)
-    q_per2   <- exp(lqper2)
+    q_per1   <- exp(lq_plasma_peripheral1)
+    q_per2   <- exp(lq_plasma_peripheral2)
 
     # PL <-> DBR: passive both directions; +P-gp increases efflux only
     # (paper reports NA for the influx +P-gp entry -> fixed to zero).
-    cl_pl_dbr_p  <- exp(lclpldbr_p)
-    cl_dbr_pl_p  <- exp(lcldbrpl_p)
-    cl_dbr_pl_gr <- exp(lcldbrpl_gr)
-    cl_dbr_pl_ga <- exp(lcldbrpl_ga)
+    cl_pl_dbr_p  <- exp(lcl_pldbr_p)
+    cl_dbr_pl_p  <- exp(lcl_dbrpl_p)
+    cl_dbr_pl_gr <- exp(lcl_dbrpl_gr)
+    cl_dbr_pl_ga <- exp(lcl_dbrpl_ga)
     cl_dbr_pl_g  <- cl_dbr_pl_gr * (1 - PERIOD_ACTIVE) +
                     cl_dbr_pl_ga *      PERIOD_ACTIVE
 
     # PL <-> ECF: passive both directions; +P-gp in both directions
     # (subtracts on influx, adds on efflux per Westerhout 2013).
-    cl_pl_ecf_p  <- exp(lclplecf_p)
-    cl_pl_ecf_gr <- exp(lclplecf_gr)
-    cl_pl_ecf_ga <- exp(lclplecf_ga)
+    cl_pl_ecf_p  <- exp(lcl_plecf_p)
+    cl_pl_ecf_gr <- exp(lcl_plecf_gr)
+    cl_pl_ecf_ga <- exp(lcl_plecf_ga)
     cl_pl_ecf_g  <- cl_pl_ecf_gr * (1 - PERIOD_ACTIVE) +
                     cl_pl_ecf_ga *      PERIOD_ACTIVE
-    cl_ecf_pl_p  <- exp(lclecfpl_p)
-    cl_ecf_pl_gr <- exp(lclecfpl_gr)
-    cl_ecf_pl_ga <- exp(lclecfpl_ga)
+    cl_ecf_pl_p  <- exp(lcl_ecfpl_p)
+    cl_ecf_pl_gr <- exp(lcl_ecfpl_gr)
+    cl_ecf_pl_ga <- exp(lcl_ecfpl_ga)
     cl_ecf_pl_g  <- cl_ecf_pl_gr * (1 - PERIOD_ACTIVE) +
                     cl_ecf_pl_ga *      PERIOD_ACTIVE
 
     # PL <-> LV: passive both directions; +P-gp on influx only
     # (paper reports NA for the LV->PL +P-gp entry -> fixed to zero).
-    cl_pl_lv_p  <- exp(lclpllv_p)
-    cl_pl_lv_gr <- exp(lclpllv_gr)
-    cl_pl_lv_ga <- exp(lclpllv_ga)
+    cl_pl_lv_p  <- exp(lcl_plasma_lateral_ventricle_passive)
+    cl_pl_lv_gr <- exp(lcl_plasma_lateral_ventricle_pgp_resting)
+    cl_pl_lv_ga <- exp(lcl_plasma_lateral_ventricle_pgp_active)
     cl_pl_lv_g  <- cl_pl_lv_gr * (1 - PERIOD_ACTIVE) +
                    cl_pl_lv_ga *      PERIOD_ACTIVE
-    cl_lv_pl_p  <- exp(lcllvpl_p)
+    cl_lv_pl_p  <- exp(lcl_lateral_ventricle_plasma_passive)
 
     # PL <-> CM: passive-only both directions (paper reports NA for
     # both +P-gp entries -> fixed to zero, no diurnal effect).
-    cl_pl_cm_p <- exp(lclplcm_p)
-    cl_cm_pl_p <- exp(lclcmpl_p)
+    cl_pl_cm_p <- exp(lcl_plasma_cisterna_magna_passive)
+    cl_cm_pl_p <- exp(lcl_cisterna_magna_plasma_passive)
 
     # ECF and CSF bulk flows.
-    q_ecf   <- exp(lqecf)
-    q_csf_r <- exp(lqcsf_r)
-    q_csf_a <- exp(lqcsf_a)
+    q_ecf   <- exp(lq_brain_ecf)
+    q_csf_r <- exp(lq_csf_resting)
+    q_csf_a <- exp(lq_csf_active)
     q_csf   <- q_csf_r * (1 - PERIOD_ACTIVE) + q_csf_a * PERIOD_ACTIVE
 
     # Volumes.
     vPl   <- exp(lv_plasma)
-    vPer1 <- exp(lvper1)
-    vPer2 <- exp(lvper2)
+    vPer1 <- exp(lv_per1)
+    vPer2 <- exp(lv_per2)
     vDbr  <- exp(lv_brain_deep)
-    vEcf  <- exp(lvecf)
+    vEcf  <- exp(lv_brain_ecf)
     vLv   <- exp(lv_lateral_ventricle)
-    vTfv  <- exp(lvtfv)
+    vTfv  <- exp(lv_third_fourth_ventricle)
     vCm   <- exp(lv_cisterna_magna)
     vSas  <- exp(lv_subarachnoid_space)
 

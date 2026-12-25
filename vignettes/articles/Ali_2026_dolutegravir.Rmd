@@ -234,7 +234,7 @@ protein-adjusted IC50 of 0.21 ng/mL quoted by the authors.
 
 ```{r csf_profile, fig.cap = "Typical-value steady-state plasma and CSF dolutegravir for a 70 kg non-smoker (CSF scaled by 1/ppc to share the plasma axis)."}
 csf_typ |>
-  dplyr::transmute(tad, Plasma = Cc, `CSF / ppc` = Ccsf / 0.00146) |>
+  dplyr::transmute(tad, Plasma = Cc, `CSF / kp_csf` = Ccsf / 0.00146) |>
   tidyr::pivot_longer(-tad, names_to = "matrix", values_to = "conc") |>
   ggplot(aes(tad, conc, colour = matrix)) +
   geom_line(linewidth = 0.8) +

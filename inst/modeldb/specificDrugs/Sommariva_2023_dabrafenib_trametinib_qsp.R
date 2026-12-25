@@ -952,7 +952,7 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
     "init_apc",
     "init_arf",
     "init_axn",
-    "init_betacatenin_generator",
+    "init_beta_catenin_generator",
     "init_cadh",
     "init_cdc25c",
     "init_cdk2",
@@ -2409,7 +2409,7 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
     init_lrp6 <- fixed(100); label("Physiological initial concentration of LRP6 (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 321
     init_dvl <- fixed(100); label("Physiological initial concentration of DVL (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 323
     init_axn <- fixed(0.02); label("Physiological initial concentration of AXN (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 325
-    init_betacatenin_generator <- fixed(0.01); label("Constant boundary concentration of BetaCatenin_generator (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 335
+    init_beta_catenin_generator <- fixed(0.01); label("Constant boundary concentration of BetaCatenin_generator (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 335
     init_pip2_generator <- fixed(0.01); label("Constant boundary concentration of PIP2_generator (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 343
     init_pkc <- fixed(50); label("Physiological initial concentration of PKC (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 347
     init_tab <- fixed(25); label("Physiological initial concentration of TAB (nM)") # CRC_CRN_nodrug_complete.mat CMIM.species idx 350
@@ -2441,7 +2441,7 @@ Sommariva_2023_dabrafenib_trametinib_qsp <- function() {
     GTP <- init_gtp
     TGF <- init_tgf
     WNT <- init_wnt
-    BetaCatenin_generator <- init_betacatenin_generator
+    BetaCatenin_generator <- init_beta_catenin_generator
     PIP2_generator <- init_pip2_generator
     TP53_generator <- init_tp53_generator
 

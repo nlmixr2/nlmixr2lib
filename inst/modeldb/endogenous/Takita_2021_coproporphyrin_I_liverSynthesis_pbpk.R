@@ -107,7 +107,7 @@ Takita_2021_coproporphyrin_I_liverSynthesis_pbpk <- function() {
     # $PK block (as-run values), cross-checked against Table S4.
     q_liver <- fixed(92.7); label("Hepatic blood flow QH (L/h)") # control stream QH = 92.7; Table S4 92.7 L/h
     v_liver <- fixed(1.6); label("Total liver volume (L)") # control stream VL = 1.6
-    f_vas_liver <- fixed(0.115); label("Fraction of liver volume that is liver vascular space (fraction)") # control stream VLB = VL*0.115 = 0.184 L (Table S4 V_LB = 0.184 L); VLT = VL*(1-0.115) = 1.416 L
+    fvasc_liver <- fixed(0.115); label("Fraction of liver volume that is liver vascular space (fraction)") # control stream VLB = VL*0.115 = 0.184 L (Table S4 V_LB = 0.184 L); VLT = VL*(1-0.115) = 1.416 L
     hepatocellularity <- fixed(120); label("Hepatocellularity; per g liver (10^6 cells/g)") # Methods: 120 x 10^6 cells/g of liver; control stream NHEPS = VLT*1000*120
     ps_dif_invitro <- fixed(0.76); label("In-vitro passive hepatic clearance CLpassive,u (uL/min/10^6 cells)") # Table S2 / Table S4 = 0.76; control stream CLPASS = 0.76
     fu_liver_cell <- fixed(0.19); label("Fraction unbound in liver tissue fuLT (fraction)") # Table S2 fu,cell = 0.19; Table S4; control stream FULT = 0.19
@@ -152,8 +152,8 @@ Takita_2021_coproporphyrin_I_liverSynthesis_pbpk <- function() {
 
     # Liver volumes and in-vitro-to-in-vivo scaling of passive clearance:
     # uL/min/10^6 cells x 10^6 cells/g x g liver tissue (1 g/mL) x 60e-6 -> L/h
-    v_is_liver <- v_liver * f_vas_liver
-    v_int_liver <- v_liver * (1 - f_vas_liver)
+    v_is_liver <- v_liver * fvasc_liver
+    v_int_liver <- v_liver * (1 - fvasc_liver)
     ps_dif <- ps_dif_invitro * hepatocellularity * v_int_liver * 1000 * 60 / 1e6
     fub <- fup / bpr
 

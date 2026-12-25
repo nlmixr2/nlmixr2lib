@@ -73,8 +73,8 @@ Rees_2018_meropenem_ciprofloxacin <- function() {
 
   ini({
     # --- Bacterial growth and subpopulations (Table 2, HFIM) ---
-    log10cfu0   <- 7.37;  label("Initial inoculum (log10 CFU/mL)")                                  # Table 2: Log10CFU0 = 7.37 (SE 2.53%)
-    log10cfumax <- 8.80;  label("Maximum population size (log10 CFU/mL)")                           # Table 2: Log10CFUmax = 8.80 (SE 0.796%)
+    log10_cfu0   <- 7.37;  label("Initial inoculum (log10 CFU/mL)")                                  # Table 2: Log10CFU0 = 7.37 (SE 2.53%)
+    log10_cfumax <- 8.80;  label("Maximum population size (log10 CFU/mL)")                           # Table 2: Log10CFUmax = 8.80 (SE 0.796%)
     lk21        <- fixed(log(50.0)); label("Log replication rate constant k21 (1/h)")        # Table 2: k21 = 50.0 (fixed; fast replication, ref 69)
 
     # Mean generation time per subpopulation (minutes); growth rate k12 = 60/MGT (1/h)
@@ -116,8 +116,8 @@ Rees_2018_meropenem_ciprofloxacin <- function() {
     k21 <- exp(lk21)
 
     # 1. Carrying capacity and total inoculum (log10 -> linear, CFU/mL)
-    cfumax <- 10^log10cfumax
-    cfu0   <- 10^log10cfu0
+    cfumax <- 10^log10_cfumax
+    cfu0   <- 10^log10_cfu0
 
     # 2. First-order growth rate constants from mean generation time
     #    k12 (1/h) = 60 / MGT(min)  (supplement: "k12 = 60/MGT")

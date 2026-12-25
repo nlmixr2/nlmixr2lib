@@ -348,7 +348,7 @@ Asaumi_2019_pioglitazone_rifampicin_pbpk <- function() {
     label("Pioglitazone absorption rate constant (1/h)") # Table S2A Pioglitazone ka 3.9 +/- 21.1
     sfkp <- 1.6
     label("Pioglitazone common scaling factor on in silico Kp values (unitless)") # Table S2A Pioglitazone SF Kp 1.6 +/- 0.15
-    fbclint_met <- 0.050
+    clint_hepatic_metabolic <- 0.050
     label("Pioglitazone unbound-blood hepatic metabolic intrinsic clearance fB*CLint,met (L/h/kg)") # Table S2A Pioglitazone fB CLint,met 0.050 +/- 0.003
     fafg <- fixed(0.854)
     label("Pioglitazone intestinal availability FaFg (unitless)") # Table 1 Pioglitazone FaFg 0.854 (from bioavailability 0.83)
@@ -512,7 +512,7 @@ Asaumi_2019_pioglitazone_rifampicin_pbpk <- function() {
     pc_liver <- exp(lpc_liver)
     vliv <- 0.2 * (vh + vi)
     kpl <- sfkp * pc_liver
-    fbcl_met <- fbclint_met * WT
+    fbcl_met <- clint_hepatic_metabolic * WT
     ind1 <- 1 + fm_cyp3a4 * (enzyme_3a4_liver1 - 1) + fm_cyp2c8 * (enzyme_2c8_liver1 - 1)
     ind2 <- 1 + fm_cyp3a4 * (enzyme_3a4_liver2 - 1) + fm_cyp2c8 * (enzyme_2c8_liver2 - 1)
     ind3 <- 1 + fm_cyp3a4 * (enzyme_3a4_liver3 - 1) + fm_cyp2c8 * (enzyme_2c8_liver3 - 1)

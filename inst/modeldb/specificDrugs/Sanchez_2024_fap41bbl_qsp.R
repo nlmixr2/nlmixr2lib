@@ -143,7 +143,7 @@ Sanchez_2024_fap41bbl_qsp <- function() {
     "kon_41bb",
     "kon_fap",
     "prop_fibroblasts",
-    "tumor_volume_l"
+    "v_tumor"
   )
 
   dosing <- "central"
@@ -215,7 +215,7 @@ Sanchez_2024_fap41bbl_qsp <- function() {
     label("FAP-4-1BBL:4-1BB association rate = koff/KD, KD = 0.2 nM (1/(nM*h))") # Table S1
 
     # === Tumor-system geometry / cell composition (fixed assumptions) ===
-    tumor_volume_l <- fixed(0.00727103)
+    v_tumor <- fixed(0.00727103)
     label("Tumor volume; ellipsoid, 50 mm longest axis (L)") # supplement code
     et_ratio <- fixed(0.1)
     label("Effector (T cell)-to-tumor-cell ratio (%)") # supplement code (E_T_ratio)
@@ -268,13 +268,13 @@ Sanchez_2024_fap41bbl_qsp <- function() {
     Ctumor_nM <- tumor / 0.177 # nM
 
     # --- Tumor geometry: cell count from volume (1e7 cells/mL of tissue) ---
-    tumor_cells_number <- 1e10 * tumor_volume_l
+    tumor_cells_number <- 1e10 * v_tumor
 
     # --- Receptor initial amounts in the tumor (nM); Avogadro = 6.022e23 ---
     r41bb(0) <- tumor_cells_number * et_ratio / 100 * four1bb_per_tcell *
-      1e9 / 6.022e23 / tumor_volume_l
+      1e9 / 6.022e23 / v_tumor
     fap(0) <- tumor_cells_number * fap_per_fibroblast * fap_pos_area / 100 *
-      1e9 / 6.022e23 / tumor_volume_l * prop_fibroblasts
+      1e9 / 6.022e23 / v_tumor * prop_fibroblasts
 
     # --- Sequential-binding target-engagement submodel (all species in nM) ---
     # free bispecific enters from plasma (kain * Cc_nM), is cleared (kout), and

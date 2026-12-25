@@ -166,8 +166,8 @@ Patidar_2024_mAb_human <- function() {
     bw     <- fixed(70);     label("Body weight (kg)")                                                                  # Patidar 2024 Suppl. Table 1 (Yuan 2018); Fig. 7: "human subjects (70 kg)"
     lvp    <- fixed(log(2.6)); label("Plasma volume (L)") # Patidar 2024 Suppl. Table 1 (Yuan 2018)
     v_lymph <- fixed(5.2);    label("Lymph compartment volume (L)")                                                      # Patidar 2024 Suppl. Table 1 (Yuan 2018)
-    l1     <- fixed(0.039);  label("Lymph flow rate in tight tissue (L/h)")                                             # Patidar 2024 Suppl. Table 1 (Yuan 2018)
-    l2     <- fixed(0.081);  label("Lymph flow rate in leaky tissue (L/h)")                                             # Patidar 2024 Suppl. Table 1 (Yuan 2018)
+    q_lymph_tight     <- fixed(0.039);  label("Lymph flow rate in tight tissue (L/h)")                                             # Patidar 2024 Suppl. Table 1 (Yuan 2018)
+    q_lymph_leaky     <- fixed(0.081);  label("Lymph flow rate in leaky tissue (L/h)")                                             # Patidar 2024 Suppl. Table 1 (Yuan 2018)
     ltot   <- fixed(0.12);   label("Total lymph flow rate (L/h)")                                                       # Patidar 2024 Suppl. Table 1 (Yuan 2018); consistent with the table note L = L1 + L2 = 0.039 + 0.081 = 0.12
     ve1    <- fixed(0.285);  label("Endosomal volume in tight tissue (L)")                                              # Patidar 2024 Suppl. Table 1 (Shah 2012)
     ve2    <- fixed(0.056);  label("Endosomal volume in leaky tissue (L)")                                              # Patidar 2024 Suppl. Table 1 (Shah 2012)
@@ -193,7 +193,7 @@ Patidar_2024_mAb_human <- function() {
     # clearance such as CLrec or CLcat appears).
     kup_p_per_h <- fixed(0.0617); label("Pinocytosis uptake rate constant into plasma nested endosome (1/h)")            # Patidar 2024 Suppl. Table 1, human column (Yuan 2018), printed as "0.0617 L/h"; used as 1/h -- it also sits inside the paper's own plausible range for kup, "0.0366 to 1.22 1/h"
     kup_per_h   <- fixed(0.0617); label("Pinocytosis uptake rate constant into tissue endosomes (1/h)")                  # Patidar 2024 Suppl. Table 1, human column (Yuan 2018), printed as "0.0617 L./h"; used as 1/h
-    clrec_p     <- fixed(0.0182); label("FcRn recycling clearance from the plasma nested endosome (L/h)")                # Patidar 2024 Suppl. Table 1, human column (Yuan 2018). clrec_p/ve = 0.0182/0.0035 = 5.2 1/h, i.e. the same 11.5 min endosomal transit time as the mouse column, which cross-validates both entries
+    cl_plasma_endosomal_recycling     <- fixed(0.0182); label("FcRn recycling clearance from the plasma nested endosome (L/h)")                # Patidar 2024 Suppl. Table 1, human column (Yuan 2018). clrec_p/ve = 0.0182/0.0035 = 5.2 1/h, i.e. the same 11.5 min endosomal transit time as the mouse column, which cross-validates both entries
     kdeg_per_h  <- fixed(0.24);   label("Lysosomal degradation rate constant of free antibody in endosomes (1/h)")       # Patidar 2024 Suppl. Table 1, human column (Yuan 2018), printed as "0.24 L/h"; used as 1/h for the same reason as kup. Reading it instead as a clearance (0.24/ve = 68.6 1/h) would put it near the mouse value 42.9 1/h, but that reading gives a plasma clearance far outside the values the paper reports in Figs. 8 and A7 -- see the vignette "Assumptions and deviations"
     clcat       <- fixed(0.24);   label("Catabolic clearance of antigen and antibody-antigen complex in endosomes (L/h)") # Patidar 2024 Suppl. Table 1, human column (Yuan 2018); CLcat is divided by an endosomal volume in the printed equations, so "L/h" is correct here
     k1on_per_nm_h <- fixed(0.867); label("Antibody-FcRn association rate constant at endosomal pH 6 (1/(nM*h))")         # Patidar 2024 Suppl. Table 1, human column (Yuan 2018)
@@ -271,16 +271,16 @@ Patidar_2024_mAb_human <- function() {
     # in through small pores, so J_large + J_small must equal the tissue
     # lymph flow. This is the form given by the cited upstream derivation
     # (Li & Shah 2019 Suppl. Eq. 30).
-    jl1 <- (x_j + alpha_l) * l1
-    js1 <- (-x_j + (1 - alpha_l)) * l1
-    jl2 <- (x_j + alpha_l) * l2
-    js2 <- (-x_j + (1 - alpha_l)) * l2
+    jl1 <- (x_j + alpha_l) * q_lymph_tight
+    js1 <- (-x_j + (1 - alpha_l)) * q_lymph_tight
+    jl2 <- (x_j + alpha_l) * q_lymph_leaky
+    js2 <- (-x_j + (1 - alpha_l)) * q_lymph_leaky
 
     # Permeability-surface area products (Li & Shah 2019 Suppl. Eqs. 21-22)
-    ps_l1 <- xpl * l1
-    ps_s1 <- xps * l1
-    ps_l2 <- xpl * l2
-    ps_s2 <- xps * l2
+    ps_l1 <- xpl * q_lymph_tight
+    ps_s1 <- xps * q_lymph_tight
+    ps_l2 <- xpl * q_lymph_leaky
+    ps_s2 <- xps * q_lymph_leaky
 
     # Size-based renal clearance (Patidar 2024 eq. 4) with the glomerular
     # sieving coefficient fitted against Stoke's radius in Fig. A2
@@ -312,7 +312,7 @@ Patidar_2024_mAb_human <- function() {
     # transit time and the endosomal volume, so the implied first-order
     # recycling rate constant clrec_p/ve applies to all three endosomes and
     # the per-compartment clearances are krec*ve_i.
-    krec <- clrec_p / ve
+    krec <- cl_plasma_endosomal_recycling / ve
 
     # Available interstitial volumes. Kp scales the interstitial space only
     # ("The change in volume of distribution for charge-variants is included
@@ -386,7 +386,7 @@ Patidar_2024_mAb_human <- function() {
     # =====================================================================
     d/dt(a_p) <- krec * ve / vp * fcrna_e -
                  spino_p * kup_p_per_h * a_p +
-                 (ltot * a_l - (1 - sigma_tight) * l1 * a_p - (1 - sigma_leaky) * l2 * a_p) / vp -
+                 (ltot * a_l - (1 - sigma_tight) * q_lymph_tight * a_p - (1 - sigma_leaky) * q_lymph_leaky * a_p) / vp -
                  bind_p
 
     # A2 as printed is -(kpt - Spino*kup_p)*T_p - Spino*kup_p*T_p, which sums
@@ -395,7 +395,7 @@ Patidar_2024_mAb_human <- function() {
     d/dt(t_p) <- ksyn - bind_p - kpt_per_h * t_p
 
     d/dt(atc_p) <- bind_p +
-                   (ltot * atc_l - (1 - sigma_tight) * l1 * atc_p - (1 - sigma_leaky) * l2 * atc_p) / vp +
+                   (ltot * atc_l - (1 - sigma_tight) * q_lymph_tight * atc_p - (1 - sigma_leaky) * q_lymph_leaky * atc_p) / vp +
                    krec * ve / vp * fcrnatc_e -
                    spino_p * kup_p_per_h * atc_p
 
@@ -443,13 +443,13 @@ Patidar_2024_mAb_human <- function() {
     # membrane-antigen degradation constant k_p,Tm, and mass balance with A15
     # requires the membrane complex ATm_v1 here.
     # =====================================================================
-    d/dt(a_v1) <- (1 - sigma_tight) * l1 * a_p / vv1 -
+    d/dt(a_v1) <- (1 - sigma_tight) * q_lymph_tight * a_p / vv1 -
                   flux_tp1 / vv1 +
                   fr * krec * ve1 / vv1 * fcrna_e1 -
                   spino1 * kup_per_h * a_v1 -
                   bind_v1 - bind_r1 - bind_m1
 
-    d/dt(atc_v1) <- (1 - sigma_tight) * l1 * atc_p / vv1 +
+    d/dt(atc_v1) <- (1 - sigma_tight) * q_lymph_tight * atc_p / vv1 +
                     fr * krec * ve1 / vv1 * fcrnatc_e1 -
                     spino1 * kup_per_h * atc_v1 +
                     bind_v1
@@ -491,25 +491,25 @@ Patidar_2024_mAb_human <- function() {
     # The two-pore influx is driven by the vascular concentration; A22/A36
     # print CL_TP*A_is/(Kp*Vis), i.e. the interstitial state feeding itself.
     # =====================================================================
-    d/dt(a_is1) <- -(1 - sigma_large) * l1 * a_is1 / vis1_eff -
+    d/dt(a_is1) <- -(1 - sigma_large) * q_lymph_tight * a_is1 / vis1_eff -
                    spino1 * kup_per_h * a_is1 +
                    (1 - fr) * krec * ve1 / vis1_eff * fcrna_e1 +
                    flux_tp1 / vis1_eff
 
-    d/dt(atc_is1) <- -(1 - sigma_large) * l1 * atc_is1 / vis1_eff -
+    d/dt(atc_is1) <- -(1 - sigma_large) * q_lymph_tight * atc_is1 / vis1_eff -
                      spino1 * kup_per_h * atc_is1 +
                      (1 - fr) * krec * ve1 / vis1_eff * fcrnatc_e1
 
     # =====================================================================
     # Leaky tissue -- vascular space (Patidar 2024 eqs. A24-A29)
     # =====================================================================
-    d/dt(a_v2) <- (1 - sigma_leaky) * l2 * a_p / vv2 -
+    d/dt(a_v2) <- (1 - sigma_leaky) * q_lymph_leaky * a_p / vv2 -
                   (cl_renal * a_v2 + flux_tp2) / vv2 +
                   fr * krec * ve2 / vv2 * fcrna_e2 -
                   spino2 * kup_per_h * a_v2 -
                   bind_v2 - bind_r2 - bind_m2
 
-    d/dt(atc_v2) <- (1 - sigma_leaky) * l2 * atc_p / vv2 +
+    d/dt(atc_v2) <- (1 - sigma_leaky) * q_lymph_leaky * atc_p / vv2 +
                     fr * krec * ve2 / vv2 * fcrnatc_e2 -
                     spino2 * kup_per_h * atc_v2 +
                     bind_v2
@@ -543,24 +543,24 @@ Patidar_2024_mAb_human <- function() {
     # =====================================================================
     # Leaky tissue -- interstitium (Patidar 2024 eqs. A36-A37)
     # =====================================================================
-    d/dt(a_is2) <- -(1 - sigma_large) * l2 * a_is2 / vis2_eff -
+    d/dt(a_is2) <- -(1 - sigma_large) * q_lymph_leaky * a_is2 / vis2_eff -
                    spino2 * kup_per_h * a_is2 +
                    (1 - fr) * krec * ve2 / vis2_eff * fcrna_e2 +
                    flux_tp2 / vis2_eff
 
-    d/dt(atc_is2) <- -(1 - sigma_large) * l2 * atc_is2 / vis2_eff -
+    d/dt(atc_is2) <- -(1 - sigma_large) * q_lymph_leaky * atc_is2 / vis2_eff -
                      spino2 * kup_per_h * atc_is2 +
                      (1 - fr) * krec * ve2 / vis2_eff * fcrnatc_e2
 
     # =====================================================================
     # Lymph compartment (Patidar 2024 eqs. A38-A39)
     # =====================================================================
-    d/dt(a_l) <- (1 - sigma_large) * l1 * a_is1 / v_lymph +
-                 (1 - sigma_large) * l2 * a_is2 / v_lymph -
+    d/dt(a_l) <- (1 - sigma_large) * q_lymph_tight * a_is1 / v_lymph +
+                 (1 - sigma_large) * q_lymph_leaky * a_is2 / v_lymph -
                  ltot * a_l / v_lymph
 
-    d/dt(atc_l) <- (1 - sigma_large) * l1 * atc_is1 / v_lymph +
-                   (1 - sigma_large) * l2 * atc_is2 / v_lymph -
+    d/dt(atc_l) <- (1 - sigma_large) * q_lymph_tight * atc_is1 / v_lymph +
+                   (1 - sigma_large) * q_lymph_leaky * atc_is2 / v_lymph -
                    ltot * atc_l / v_lymph
 
     # =====================================================================

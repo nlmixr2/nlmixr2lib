@@ -4880,7 +4880,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     # Compartment capacities (Data S1 'Compartments'), converted to L (volumes) or dm^2 (areas).
     vol_v_c <- fixed(5); label("Capacity of compartment V_C: Central compartment (estimated) (L)")  # Data S1 Compartments (V_C = 5.0 liter)
     vol_v_p <- fixed(60); label("Capacity of compartment V_P: Peripheral compartment (estimated) (L)")  # Data S1 Compartments (V_P = 60.0 liter)
-    vol_v_ln <- fixed(0.0011126473981463852); label("Capacity of compartment V_LN: Lymph node (LN) compartment draining primary tumor; Volume of lumped tumor-draining LNs calculated based on number of LNs (estimated) and average LN diameter (Schmidt 2007, PMID: 17724531) (L)")  # Data S1 Compartments (V_LN = 1112.647398146385 millimeter^3)
+    v_lymph_node <- fixed(0.0011126473981463852); label("Capacity of compartment V_LN: Lymph node (LN) compartment draining primary tumor; Volume of lumped tumor-draining LNs calculated based on number of LNs (estimated) and average LN diameter (Schmidt 2007, PMID: 17724531) (L)")  # Data S1 Compartments (V_LN = 1112.647398146385 millimeter^3)
     vol_v_ln_ln1 <- fixed(0.0011126473981463852); label("Capacity of compartment V_LN_Ln1: Lymph node compartment draining both lung metastatic tumor compartments (L)")  # Data S1 Compartments (V_LN_Ln1 = 1112.647398146385 millimeter^3)
     vol_v_ln_ln2 <- fixed(0.0011126473981463852); label("Capacity of compartment V_LN_Ln2: Lymph node compartment draining other metastatic tumors (L)")  # Data S1 Compartments (V_LN_Ln2 = 1112.647398146385 millimeter^3)
     vol_v_e <- fixed(4.0000000000000004e-16); label("Capacity of compartment V_e: APC endosomal compartment calculated based on the volume of a single endosome (Agrawal and Linderman 1996, PMID: 8944895) and the number of endosomes per cell (Agrawal and Linderman 1996, PMID: 8944895) (L)")  # Data S1 Compartments (V_e = 4.0000000000000004e-16 liter)
@@ -5771,7 +5771,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     x_V_LN_nT0 <- max(q_V_LN_nT0, 0)
     x_V_LN_aT0 <- max(q_V_LN_aT0, 0)
     x_V_LN_T0 <- max(q_V_LN_T0, 0)
-    x_V_LN_IL2 <- q_V_LN_IL2/vol_v_ln
+    x_V_LN_IL2 <- q_V_LN_IL2/v_lymph_node
     x_V_LN_nT1 <- max(q_V_LN_nT1, 0)
     x_V_LN_aT1 <- max(q_V_LN_aT1, 0)
     x_V_LN_T1 <- max(q_V_LN_T1, 0)
@@ -5791,9 +5791,9 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     x_V_LN_T8 <- max(q_V_LN_T8, 0)
     x_V_LN_mAPC <- max(q_V_LN_mAPC, 0)
     x_V_LN_APC <- max(q_V_LN_APC, 0)
-    x_V_LN_aPD1 <- q_V_LN_aPD1/vol_v_ln
-    x_V_LN_aPDL1 <- q_V_LN_aPDL1/vol_v_ln
-    x_V_LN_aCTLA4 <- q_V_LN_aCTLA4/vol_v_ln
+    x_V_LN_aPD1 <- q_V_LN_aPD1/v_lymph_node
+    x_V_LN_aPDL1 <- q_V_LN_aPDL1/v_lymph_node
+    x_V_LN_aCTLA4 <- q_V_LN_aCTLA4/v_lymph_node
     x_V_LN_aTh <- max(q_V_LN_aTh, 0)
     x_V_LN_Th <- max(q_V_LN_Th, 0)
     x_V_LN_Ln1_nT0 <- max(q_V_LN_Ln1_nT0, 0)
@@ -6699,7 +6699,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r92 <- k_t0_pro/N_aT0*2^N_aT0*x_V_LN_aT0   # Data S1 Reactions row 92: null -> V_LN.T0
     r93 <- k_t0_death*x_V_LN_T0   # Data S1 Reactions row 93: V_LN.T0 -> null
     r94 <- q_T0_LN_out*x_V_LN_T0   # Data S1 Reactions row 94: V_LN.T0 -> V_C.T0
-    r95 <- k_il2_deg*x_V_LN_IL2*vol_v_ln   # Data S1 Reactions row 95: V_LN.IL2 -> null
+    r95 <- k_il2_deg*x_V_LN_IL2*v_lymph_node   # Data S1 Reactions row 95: V_LN.IL2 -> null
     r96 <- k_il2_cons*x_V_LN_T1*x_V_LN_IL2/(a_IL2_50+x_V_LN_IL2)   # Data S1 Reactions row 96: V_LN.IL2 -> null
     r97 <- k_il2_cons*x_V_LN_T2*x_V_LN_IL2/(a_IL2_50+x_V_LN_IL2)   # Data S1 Reactions row 97: V_LN.IL2 -> null
     r98 <- k_il2_cons*x_V_LN_T3*x_V_LN_IL2/(a_IL2_50+x_V_LN_IL2)   # Data S1 Reactions row 98: V_LN.IL2 -> null
@@ -7195,7 +7195,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r588 <- k_mapc_death*x_V_T_other_mAPC   # Data S1 Reactions row 588: V_T_other.mAPC -> null
     r589 <- (k_c*(a_c0-x_V_T_other_c))*vol_V_T_other   # Data S1 Reactions row 589: null -> V_T_other.c
     r590 <- R_Tcell_other*damps   # Data S1 Reactions row 590: null -> V_T_other.c
-    r591 <- k_apc_death*(apc0_ln*vol_v_ln-x_V_LN_APC)   # Data S1 Reactions row 591: null -> V_LN.APC
+    r591 <- k_apc_death*(apc0_ln*v_lymph_node-x_V_LN_APC)   # Data S1 Reactions row 591: null -> V_LN.APC
     r592 <- k_apc_death*(apc0_ln*vol_v_ln_ln1-x_V_LN_Ln1_APC)   # Data S1 Reactions row 592: null -> V_LN_Ln1.APC
     r593 <- k_apc_death*(apc0_ln*vol_v_ln_ln2-x_V_LN_Ln2_APC)   # Data S1 Reactions row 593: null -> V_LN_Ln2.APC
     r594 <- k_mapc_death*x_V_LN_mAPC   # Data S1 Reactions row 594: V_LN.mAPC -> null

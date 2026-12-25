@@ -245,9 +245,9 @@ Svensson_2020_rifampicin <- function() {
     # constant ke0 = log(2) / 2.06319 h = 0.33596 1/h.
     lke0 <- log(log(2) / 2.06319)
     label("Plasma-to-CSF equilibration rate constant ke0; equivalent to a half-life of 2.06 h (1/h)")      # Table E1 half-life distribution 2.07 h (20%); $THETA (0,2.06319) ; 12 HL equilibrium CSF
-    lppc <- log(0.0544996)
+    lkp_csf <- log(0.0544996)
     label("CSF partition coefficient at the median CSF protein of 165 mg/dL (fraction)")                   # Table E1 penetration coefficient 5.46% (9.2%); $THETA (0,0.0544996,1) ; 13 Penetration coefficent CSF (read as THETA(14) in $PK)
-    e_csf_tpro_ppc <- 0.630943
+    e_csf_tpro_kp_csf <- 0.630943
     label("Slope of the CSF partition coefficient on the relative deviation of log10 CSF protein from log10(165 mg/dL) (unitless)")  # Table E1 effect of protein 63.1% (46%); $THETA (-1,0.630943,10) ; 14 Effect of CSFPROT on PC linear (read as THETA(15) in $PK)
 
     # ----- Fixed hepatic physiology and dosing constants (control stream) --
@@ -291,7 +291,7 @@ Svensson_2020_rifampicin <- function() {
     etaiov_logitfdepot_1 ~ 1.0329     # Table E1 IOV bioavailability 134% (11%); $OMEGA BLOCK(1) 1.0329 ; 7 IOV in F (logit scale)
     etaiov_logitfdepot_2 ~ fixed(1.0329)  # $OMEGA BLOCK(1) SAME
     etalq ~ 0.94784                   # Table E1 IIV intercompartmental clearance 126% (23%); $OMEGA 0.94784 ; 9 IIV in Q
-    etalppc ~ 0.124736                # Table E1 IIV penetration coefficient 36.3% (14%); $OMEGA 0.124736 ; 10 IIV in PC
+    etalkp_csf ~ 0.124736                # Table E1 IIV penetration coefficient 36.3% (14%); $OMEGA 0.124736 ; 10 IIV in PC
 
     # =======================================================================
     # Residual error: $SIGMA variances converted to SDs.
@@ -319,7 +319,7 @@ Svensson_2020_rifampicin <- function() {
     #     $PK: PC = THETA(14)*(1 + (LCSFPROT - LOG10(165))/LOG10(165)*THETA(15))
     #     with CSFPROT in mg/dL; CSF_TPRO is carried in g/L.
     csf_tpro_mgdl <- CSF_TPRO * 100
-    ppc_prot <- 1 + (log10(csf_tpro_mgdl) - log10(165)) / log10(165) * e_csf_tpro_ppc
+    ppc_prot <- 1 + (log10(csf_tpro_mgdl) - log10(165)) / log10(165) * e_csf_tpro_kp_csf
 
     # --- 4. Individual parameters. -----------------------------------------
     #     Autoinduction and the volume change switch on at OCC == 2:
@@ -337,7 +337,7 @@ Svensson_2020_rifampicin <- function() {
     q_liver <- exp(lq_liver) * (FFM / 44.55)^e_ffm_q_liver
     v_liver <- exp(lv_liver) * (FFM / 44.55)^e_ffm_v_liver
     ke0 <- exp(lke0)
-    ppc <- exp(lppc + etalppc) * ppc_prot
+    kp_csf <- exp(lkp_csf + etalkp_csf) * ppc_prot
 
     # --- 5. Well-stirred liver with saturable intrinsic clearance. ---------
     #     $DES: CH = A(2)/VH; CLINT = CLINTB*KM/(CH + KM);
@@ -363,7 +363,7 @@ Svensson_2020_rifampicin <- function() {
     Cc <- central / vc
 
     # CSF concentration state, no mass transfer: DADT(4) = LOG(2)/HLCSF*(PC*A(3)/V - A(4)).
-    d/dt(csf) <- ke0 * (ppc * Cc - csf)
+    d/dt(csf) <- ke0 * (kp_csf * Cc - csf)
 
     # F1 = 0 in the control stream: the oral dose enters only through the
     # analytical transit input, never as a bolus into the depot.

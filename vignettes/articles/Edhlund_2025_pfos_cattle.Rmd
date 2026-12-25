@@ -295,8 +295,8 @@ pars <- data.frame(
   id = seq_len(n_sub),
   thalf = rtn(n_sub, 108.9, 40.5),
   mbratio = rtn(n_sub, 0.231, 0.090),
-  mbwfrac = rtn(n_sub, 0.361, 0.117),
-  msratio = rtn(n_sub, 0.080, 0.016),
+  fvol_muscle = rtn(n_sub, 0.361, 0.117),
+  kp_muscle = rtn(n_sub, 0.080, 0.016),
   birthwt = rtn(n_sub, 35.45, 3.27)
 )
 

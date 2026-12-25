@@ -115,6 +115,7 @@ Song_2023_interleukin6_signaling_qsp <- function() {
     "akt_0",
     "il6r_0",
     "k_1pi3k",
+    "k_a_raf_ras_gtp",
     "k_aakt",
     "k_aerkmek",
     "k_amekraf",
@@ -123,14 +124,13 @@ Song_2023_interleukin6_signaling_qsp <- function() {
     "k_app2a",
     "k_app2aoff",
     "k_apten",
-    "k_arafrasgtp",
+    "k_dp_raf",
     "k_dperkp",
     "k_dperkpp",
     "k_dpmek_p",
     "k_dpmek_pp",
-    "k_dpraf",
-    "k_fakt_p",
-    "k_fakt_ppp2a",
+    "k_f_akt_p",
+    "k_f_akt_p_pp2a",
     "k_fpip2",
     "k_fpip3",
     "k_fpip3pdk1",
@@ -250,11 +250,11 @@ Song_2023_interleukin6_signaling_qsp <- function() {
     kr36 <- fixed(1e-4); label("Ras-GTP reverse reaction, R52 (1/(nM*s))") # Supp Table 3 row 23
 
     # --- Raf / MEK / ERK module (Song and Finley 2020) ---
-    k_arafrasgtp <- fixed(0.000999); label("Raf + Ras-GTP association, R13 (1/(nM*s))") # Supp Table 3 row 24
+    k_a_raf_ras_gtp <- fixed(0.000999); label("Raf + Ras-GTP association, R13 (1/(nM*s))") # Supp Table 3 row 24
     kd_aRafRasGTP <- fixed(0.0053); label("Raf:Ras-GTP dissociation, R13 (1/s)") # Supp Table 3 row 25
     kd_RafRasGTP <- fixed(1); label("Raf activation, R14 (1/s)") # Supp Table 3 row 26
     kd_rRafRasGTP <- fixed(0.000698); label("Raf reverse activation, R14 (1/(nM*s))") # Supp Table 3 row 27
-    k_dpraf <- 1.93034075857076e-05; label("Active Raf + Ptase1 association, R15; Supp Table 3 prints s-1 for this bimolecular constant (1/(nM*s))") # Supp Table 6 set 1 'k_dpRaf'
+    k_dp_raf <- 1.93034075857076e-05; label("Active Raf + Ptase1 association, R15; Supp Table 3 prints s-1 for this bimolecular constant (1/(nM*s))") # Supp Table 6 set 1 'k_dpRaf'
     kd_dpRaf <- fixed(0.2); label("Active Raf:Ptase1 dissociation, R15 (1/s)") # Supp Table 3 row 29
     ked <- fixed(1); label("Active Raf deactivation, R16 (1/s)") # Supp Table 3 row 30
     k_amekraf <- 0.0368859388069379; label("MEK or pMEK + active Raf association, R17/R19 (1/(nM*s))") # Supp Table 6 set 1 'k_aMEKRaf'
@@ -289,11 +289,11 @@ Song_2023_interleukin6_signaling_qsp <- function() {
     kd_aAkt <- fixed(0.1); label("PIP3:Akt dissociation, R35/R39 (1/s)") # Supp Table 3 row 58
     k_apdk1 <- fixed(0.0403); label("PIP3:Akt + PDK1 association, R36/R40 (1/(nM*s))") # Supp Table 3 row 59
     kd_aPDK1 <- fixed(0.1); label("PIP3:Akt:PDK1 dissociation, R36/R40 (1/s)") # Supp Table 3 row 60
-    k_fakt_p <- fixed(1); label("Akt / pAkt phosphorylation, R37/R41 (1/s)") # Supp Table 3 row 61
+    k_f_akt_p <- fixed(1); label("Akt / pAkt phosphorylation, R37/R41 (1/s)") # Supp Table 3 row 61
     k_fpip3pdk1 <- fixed(0.2); label("PIP3:PDK1 dissociation, R38 (1/s)") # Supp Table 3 row 62
     k_app2a <- fixed(0.00102); label("ppAkt / pAkt + PP2A association, R42/R44 (1/(nM*s))") # Supp Table 3 row 63
     kd_aPP2A <- fixed(0.1); label("ppAkt / pAkt:PP2A dissociation, R42/R44 (1/s)") # Supp Table 3 row 64
-    k_fakt_ppp2a <- fixed(1.5); label("ppAkt / pAkt dephosphorylation, R43/R45 (1/s)") # Supp Table 3 row 65
+    k_f_akt_p_pp2a <- fixed(1.5); label("ppAkt / pAkt dephosphorylation, R43/R45 (1/s)") # Supp Table 3 row 65
     k_app2aoff <- fixed(5e-6); label("ppAkt + inactive PP2A association, R46 (1/(nM*s))") # Supp Table 3 row 66
     kd_aPP2Aoff <- fixed(0.5); label("ppAkt:inactive PP2A dissociation, R46 (1/s)") # Supp Table 3 row 67
     k_fpp2a <- fixed(0.1); label("PP2A activation, R47 (1/s)") # Supp Table 3 row 68
@@ -355,9 +355,9 @@ Song_2023_interleukin6_signaling_qsp <- function() {
     R10 <- pdelay2 * SOCS3_1
     R11 <- pdelay2 * SOCS3_2
     R12 <- p12 * SOCS3
-    R13 <- k_arafrasgtp * Raf * Ras_GTP - kd_aRafRasGTP * Raf_Ras_GTP
+    R13 <- k_a_raf_ras_gtp * Raf * Ras_GTP - kd_aRafRasGTP * Raf_Ras_GTP
     R14 <- kd_RafRasGTP * Raf_Ras_GTP - kd_rRafRasGTP * aRaf * aRas_GTP
-    R15 <- k_dpraf * aRaf * Ptase1 - kd_dpRaf * aRaf_Ptase1
+    R15 <- k_dp_raf * aRaf * Ptase1 - kd_dpRaf * aRaf_Ptase1
     R16 <- ked * aRaf_Ptase1
     R17 <- k_amekraf * MEK * aRaf - kd_aMEKRaf * MEK_aRaf
     R18 <- ked_mekraf * MEK_aRaf
@@ -379,15 +379,15 @@ Song_2023_interleukin6_signaling_qsp <- function() {
     R34 <- k_fpip2 * PIP3_PTEN
     R35 <- k_aakt * PIP3 * Akt - kd_aAkt * PIP3_Akt
     R36 <- k_apdk1 * PIP3_Akt * PDK1 - kd_aPDK1 * PIP3_Akt_PDK1
-    R37 <- k_fakt_p * PIP3_Akt_PDK1
+    R37 <- k_f_akt_p * PIP3_Akt_PDK1
     R38 <- k_fpip3pdk1 * PIP3_PDK1
     R39 <- k_aakt * PIP3 * pAkt - kd_aAkt * PIP3_pAkt
     R40 <- k_apdk1 * PIP3_pAkt * PDK1 - kd_aPDK1 * PIP3_pAkt_PDK1
-    R41 <- k_fakt_p * PIP3_pAkt_PDK1
+    R41 <- k_f_akt_p * PIP3_pAkt_PDK1
     R42 <- k_app2a * ppAkt * PP2A - kd_aPP2A * ppAkt_PP2A
-    R43 <- k_fakt_ppp2a * ppAkt_PP2A
+    R43 <- k_f_akt_p_pp2a * ppAkt_PP2A
     R44 <- k_app2a * pAkt * PP2A - kd_aPP2A * pAkt_PP2A
-    R45 <- k_fakt_ppp2a * pAkt_PP2A
+    R45 <- k_f_akt_p_pp2a * pAkt_PP2A
     R46 <- k_app2aoff * ppAkt * PP2Aoff - kd_aPP2Aoff * ppAkt_PP2Aoff
     R47 <- k_fpp2a * ppAkt_PP2Aoff
     R48 <- p5 * Rcomplex / (1 + p13 * SOCS3)

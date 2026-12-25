@@ -66,7 +66,7 @@ Le_2015_lampalizumab <- function() {
     lkA    <- log(2.23);           label("Correction factor kA for drug:target molar weight and assay differences (unitless)")          # Le 2015 Table 1, row 4
     lvvitr <- log(0.00309);        label("Vitreous humor volume of distribution VVITR; equivalent to 3.09 mL (L)")                       # Le 2015 Table 1, row 5 (3.09 mL)
     lkoutt <- log(0.27);           label("Ocular degradation/elimination rate constant of target koutT (1/day)")                         # Le 2015 Table 1, row 6
-    lkaq   <- log(13.0);           label("Vitreous-to-aqueous partition coefficient of drug kAQ (unitless)")                             # Le 2015 Table 1, row 7
+    lpc_vitreous_aqueous   <- log(13.0);           label("Vitreous-to-aqueous partition coefficient of drug kAQ (unitless)")                             # Le 2015 Table 1, row 7
 
     # ------------------------------------------------------------------
     # Systemic structural parameters.
@@ -131,7 +131,7 @@ Le_2015_lampalizumab <- function() {
     kA    <- exp(lkA + etalkA)
     VVITR <- exp(lvvitr)
     koutT <- exp(lkoutt)
-    kAQ   <- exp(lkaq)
+    kAQ   <- exp(lpc_vitreous_aqueous)
     Vc    <- exp(lvc)
     k     <- exp(lk + etalk) * (AGE / 80)^e_age_k * (e_sexf_k^SEXF)
     Kss   <- exp(lkss)

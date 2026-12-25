@@ -231,7 +231,7 @@ transport terms were written with consistent volumes.
 
 ```{r mass-balance}
 th <- mod$theta
-vols <- c(norm = th[["vol_norm"]], calf = th[["vol_calf"]])
+vols <- c(norm = th[["v_rest"]], calf = th[["vol_calf"]])
 internalized <- function(species) {
   sum(vapply(names(vols), function(j) {
     th[["kint_bound"]] * vols[[j]] * sum(unlist(ctrl[paste0(species, "_", j)]))
@@ -325,7 +325,7 @@ soluble species 0.1-fold and 10-fold. Each scenario is solved to steady state
 
 ```{r sensitivity}
 scen <- tibble::tribble(
-  ~scenario, ~klymph_norm, ~klymph_calf, ~kcl_fold, ~paper_vegf_free_pct, ~paper_sr1_free_pct,
+  ~scenario, ~q_lymph_rest, ~q_lymph_calf, ~kcl_fold, ~paper_vegf_free_pct, ~paper_sr1_free_pct,
   "Low", 0.014, 0.00026, 1, 35, 97,
   "Night", 0.028, 0.0005, 1, 33, 97,
   "Control", 0.14, 0.0026, 1, 23, 95,
@@ -338,7 +338,7 @@ scen <- tibble::tribble(
 ) |>
   mutate(id = row_number())
 sens_par <- scen |>
-  transmute(id, klymph_norm, klymph_calf,
+  transmute(id, q_lymph_rest, q_lymph_calf,
             kcl_v = th[["kcl_v"]] * kcl_fold,
             kcl_sr1 = th[["kcl_sr1"]] * kcl_fold,
             kcl_v_sr1 = th[["kcl_v_sr1"]] * kcl_fold)
@@ -441,9 +441,9 @@ eq_grid <- c(0, 10^seq(0, log10(teq), length.out = 40))
 eq_grid <- eq_grid[eq_grid < teq]
 ev_week <- bind_rows(
   data.frame(id = 1, time = eq_grid, evid = 0, cmt = "sr1_blood",
-             klymph_norm = 0.14, klymph_calf = 0.0026),
+             q_lymph_rest = 0.14, q_lymph_calf = 0.0026),
   data.frame(id = 1, time = teq + hr * 3600, evid = 0, cmt = "sr1_blood",
-             klymph_norm = klym_norm, klymph_calf = klym_calf)
+             q_lymph_rest = klym_norm, q_lymph_calf = klym_calf)
 )
 week <- rxSolve(mod, ev_week, returnType = "data.frame", covsInterpolation = "locf") |>
   mutate(hr = time / 3600 - teq / 3600) |>

@@ -90,7 +90,7 @@ Zhu_2023_pfos_human_oral_pbpk <- function() {
     lkp_liver    <- fixed(log(5.31))    ; label("Liver:plasma partition coefficient (unitless)")   # Table S7 PFOS mouse oral 5.31 (retained)
     lkp_kidney    <- fixed(log(8.70e-2)) ; label("Kidney:plasma partition coefficient (unitless)")   # Table S7 PFOS mouse oral 8.70E-2 (retained)
     lkp_lung <- fixed(log(0.74))    ; label("Lung:plasma partition coefficient (unitless)")     # Table S7 PFOS mouse oral 0.74 (retained)
-    lpder  <- fixed(log(0.27))    ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Table S7 PFOS mouse oral 0.27 (retained)
+    lkp_skin  <- fixed(log(0.27))    ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Table S7 PFOS mouse oral 0.27 (retained)
     lkp_rest <- fixed(log(0.00814)) ; label("Rest-of-body:plasma partition coefficient (unitless)")   # Table S10 human PRest 0.00814
 
     free    <- fixed(1.46e-5) ; label("Free fraction of PFOS in plasma (unitless)")           # Table S10 human Free 1.46E-5
@@ -147,7 +147,7 @@ Zhu_2023_pfos_human_oral_pbpk <- function() {
     PL    <- exp(lkp_liver)
     PK    <- exp(lkp_kidney)
     PLung <- exp(lkp_lung)
-    PDer  <- exp(lpder)
+    PDer  <- exp(lkp_skin)
     PRest <- exp(lkp_rest)
 
     CA     <- plasma / (VPlas * free)

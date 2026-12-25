@@ -358,7 +358,7 @@ plasma UB 4.79 and CB 0.244 mg/dL.
 
 ```{r uniform}
 uniform <- solveSteadyState(data.frame(
-  lvmax = log(1296 / 5), lps_liver = log(151 / 5), lclef_liver = log(495 / 5),
+  lvmax = log(1296 / 5), lps_liver = log(151 / 5), lcl_liver_efflux = log(495 / 5),
   lcl_bile = log(2082 / 5), lcl_ugt = log(714 / 5)
 ))
 uniform |> dplyr::select(Cc_ub, Cc_cb)

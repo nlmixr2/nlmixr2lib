@@ -146,7 +146,7 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     lkdeg <- fixed(log(7.2)); label("Endosomal/lysosomal ADC degradation rate kdeg (1/day)") # Table S2: 7.2 (= in-vitro 0.3 1/h)
     lkdiff <- fixed(log(16.8)); label("DXd influx = efflux rate across the tumor cell membrane kdiff (1/day)") # Table S2: 16.8 (= in-vitro kinD 0.7 1/h, Table S1)
     lkup <- log(0.51); label("Non-specific antibody uptake into tumor cells KUP (1/day)") # Table S2: 0.51 (SEM 0.05), model derived
-    vcell <- fixed(3e-12); label("Volume of a single tumor cell (L)") # Table S2: 3*10^-12, Fixed
+    v_tumor_cell <- fixed(3e-12); label("Volume of a single tumor cell (L)") # Table S2: 3*10^-12, Fixed
 
     # Cell-line-specific HER2 receptor density (Table S2 '# Receptors/cell')
     rpc_n87 <- fixed(3.5e6); label("HER2 receptors per cell, NCI-N87 (receptors/cell)") # Table S2: 3.5*10^6
@@ -191,7 +191,7 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
       exp(lkint_jimt1) * CELLLINE_JIMT1 + exp(lkint_mdamb468) * CELLLINE_MDAMB468
 
     # Total HER2 in tumor (Eq 26): receptors/cell / (Vcell * Avogadro), in nM
-    ag <- rpc / (6.023e23 * vcell) * 1e9
+    ag <- rpc / (6.023e23 * v_tumor_cell) * 1e9
 
     # Tumor geometry: spherical radius (cm) and tumor volume per body weight (L/kg)
     rtumor <- (tumor_vol_mm3 / ((4 / 3) * pi))^(1 / 3) / 10

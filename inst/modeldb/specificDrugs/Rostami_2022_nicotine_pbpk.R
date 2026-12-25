@@ -111,9 +111,9 @@ Rostami_2022_nicotine_pbpk <- function() {
     # METABOLISM AND EXCRETION -- Rostami 2022 Table 2 (original,
     # un-adjusted values; Salehi 2025 later halved the four clearances).
     # =====================================================================
-    clmc <- fixed(2.70); label("Hepatic nicotine metabolic clearance constant (L/h/kg)") # Rostami 2022 Table 2 CLMC = 2.70 L/h/kg^0.75. NOTE: applied linearly in body weight, not BW^0.75 -- see model() and vignette Errata
+    cl_hepatic <- fixed(2.70); label("Hepatic nicotine metabolic clearance constant (L/h/kg)") # Rostami 2022 Table 2 CLMC = 2.70 L/h/kg^0.75. NOTE: applied linearly in body weight, not BW^0.75 -- see model() and vignette Errata
     clkc <- fixed(0.42); label("Urinary nicotine clearance constant (L/h/kg^0.75)") # Rostami 2022 Table 2 CLKC = 0.42
-    cllmc <- fixed(0.14); label("Hepatic cotinine metabolic clearance constant (L/h/kg^0.75)") # Rostami 2022 Table 2 CLLMC = 0.14
+    cl_hepatic_cot <- fixed(0.14); label("Hepatic cotinine metabolic clearance constant (L/h/kg^0.75)") # Rostami 2022 Table 2 CLLMC = 0.14
     clkmc <- fixed(0.025); label("Urinary cotinine clearance constant (L/h/kg^0.75)") # Rostami 2022 Table 2 CLKMC = 0.025
     fnc <- fixed(0.80); label("Fraction of metabolized nicotine converted to cotinine (unitless)") # Rostami 2022 Table 2 FNC = 0.80 (the supplementary MCSim listing instead carries FNC = 0.72; the published table value is adopted -- see vignette Errata)
     fng <- fixed(0.10); label("Fraction of metabolized nicotine converted to nicotine glucuronide (unitless)") # Rostami 2022 supplementary MCSim listing: FNG = 0.10
@@ -162,19 +162,19 @@ Rostami_2022_nicotine_pbpk <- function() {
     # PARTITION COEFFICIENTS -- Rostami 2022 Table 2
     # =====================================================================
     pc_lung <- fixed(0.90); label("Nicotine lung:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PLU
-    pf <- fixed(0.80); label("Nicotine fat:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PF
+    pc_fat <- fixed(0.80); label("Nicotine fat:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PF
     pc_brain <- fixed(3.00); label("Nicotine brain:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PBR
-    pl <- fixed(7.50); label("Nicotine liver:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PL
+    pc_liver <- fixed(7.50); label("Nicotine liver:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PL
     pc_heart <- fixed(1.60); label("Nicotine heart:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PH
     pc_skin <- fixed(1.50); label("Nicotine skin:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PSK
     pc_muscle <- fixed(1.50); label("Nicotine muscle:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PM
-    PR <- fixed(7.50); label("Nicotine rapidly-perfused:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PR (set to liver)
-    ps <- fixed(1.50); label("Nicotine slowly-perfused:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PS (set to muscle)
-    pml <- fixed(2.00); label("Cotinine liver:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PML
-    pmm <- fixed(1.50); label("Cotinine muscle:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PMM
-    pmr <- fixed(1.50); label("Cotinine rapidly-perfused:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PMR
-    pms <- fixed(1.00); label("Cotinine slowly-perfused:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PMS
-    pmf <- fixed(0.50); label("Cotinine fat:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PMF
+    pc_rapidly_perfused <- fixed(7.50); label("Nicotine rapidly-perfused:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PR (set to liver)
+    pc_slowly_perfused <- fixed(1.50); label("Nicotine slowly-perfused:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PS (set to muscle)
+    pc_liver_cot <- fixed(2.00); label("Cotinine liver:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PML
+    pc_muscle_cot <- fixed(1.50); label("Cotinine muscle:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PMM
+    pc_rapidly_perfused_cot <- fixed(1.50); label("Cotinine rapidly-perfused:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PMR
+    pc_slowly_perfused_cot <- fixed(1.00); label("Cotinine slowly-perfused:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PMS
+    pc_fat_cot <- fixed(0.50); label("Cotinine fat:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PMF
 
     # =====================================================================
     # SATURABLE TISSUE BINDING -- Rostami 2022 supplementary MCSim listing.
@@ -244,9 +244,9 @@ Rostami_2022_nicotine_pbpk <- function() {
     #    Reproduced as coded; see vignette Errata.
     # =====================================================================
     clk <- clkc * WT^0.75
-    clm <- clmc * WT
+    clm <- cl_hepatic * WT
     clkm <- clkmc * WT^0.75
-    cllm <- cllmc * WT^0.75
+    cllm <- cl_hepatic_cot * WT^0.75
     gcl <- gclc * WT^0.75
 
     # =====================================================================
@@ -305,12 +305,12 @@ Rostami_2022_nicotine_pbpk <- function() {
       4 * a_pulmonary * kblu / (vpul * pc_lung)) -
       (bmlu + vpul * pc_lung * kblu - a_pulmonary) / (vpul * pc_lung))
     cvbr <- cbr / pc_brain
-    cvr <- cr / PR
-    cvl <- cliv / pl
+    cvr <- cr / pc_rapidly_perfused
+    cvl <- cliv / pc_liver
     cvsk <- csk / pc_skin
     cvm <- cmu / pc_muscle
-    cvfa <- cfa * pf
-    cvs <- cslow / ps
+    cvfa <- cfa * pc_fat
+    cvs <- cslow / pc_slowly_perfused
     cvbus <- (a_buccal / vbu) / pc_lung
     cvcas <- (a_conducting_airway / vca) / pc_lung
     cvtas <- (a_transitional_airway / vta) / pc_lung
@@ -364,11 +364,11 @@ Rostami_2022_nicotine_pbpk <- function() {
     cmm <- a_muscle_cot / (vm + vh)
     cmf <- a_fat_cot / vf
     cms <- a_slowly_perfused_cot / (vs + vsk + vbu + vca + vta)
-    cvmr <- cmr / pmr
-    cvml <- cml / pml
-    cvmm <- cmm / pmm
-    cvmf <- cmf / pmf
-    cvms <- cms / pms
+    cvmr <- cmr / pc_rapidly_perfused_cot
+    cvml <- cml / pc_liver_cot
+    cvmm <- cmm / pc_muscle_cot
+    cvmf <- cmf / pc_fat_cot
+    cvms <- cms / pc_slowly_perfused_cot
     cvbm <- a_venous_cot / vvb
     cam <- a_arterial_cot / vab
 

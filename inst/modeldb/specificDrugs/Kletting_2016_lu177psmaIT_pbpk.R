@@ -358,13 +358,13 @@ Kletting_2016_lu177psmaIT_pbpk <- function() {
     rdens_gi        <- fixed(1.596) ; label("PSMA binding-site density, GI plus pancreas (nmol/L)") # S1 Table A: [R_GI,0] = [R_PRO,0] * 0.06
 
     # ---- Perfusion and permeability densities (mL/min/g) ------------------
-    fperf_tumor     <- fixed(0.5)   ; label("Serum flow density, tumour (mL/min/g)")                # Methods: f_TU = 0.5 ml/g/min assumed; S1 Table A
-    fperf_prostate  <- fixed(0.18)  ; label("Serum flow density, prostate, before the (1-H) factor (mL/min/g)") # S1 Table A: f_PRO = 0.18*(1-H)
+    q_tumor_density     <- fixed(0.5)   ; label("Serum flow density, tumour (mL/min/g)")                # Methods: f_TU = 0.5 ml/g/min assumed; S1 Table A
+    q_prostate_density  <- fixed(0.18)  ; label("Serum flow density, prostate, before the (1-H) factor (mL/min/g)") # S1 Table A: f_PRO = 0.18*(1-H)
     fperf_salgland  <- fixed(0.16)  ; label("Serum flow density, salivary glands (mL/min/g)")       # Table 2 Median f_SAL = 0.16
-    kps_tumor       <- fixed(0.6)   ; label("Permeability-surface density, tumour (mL/min/g)")      # S1 Table A, k_TU = 0.6
-    kps_muscle      <- fixed(0.02)  ; label("Permeability-surface density, muscle-like tissue (mL/min/g)") # S1 Table A, k_MUS = 0.02; k_GI, k_SKIN, k_ADI, k_HRT, k_BONE, k_REST are set equal to it
-    kps_prostate    <- fixed(0.1)   ; label("Permeability-surface density, prostate (mL/min/g)")    # S1 Table A, k_PRO = 0.1
-    kps_liver       <- fixed(2)     ; label("Permeability-surface density, liver-like tissue (mL/min/g)") # S1 Table A: k_L = k_MUS * 100; k_S, k_LU, k_SAL, k_RM are set equal to it
+    ps_tumor_density       <- fixed(0.6)   ; label("Permeability-surface density, tumour (mL/min/g)")      # S1 Table A, k_TU = 0.6
+    ps_muscle_density      <- fixed(0.02)  ; label("Permeability-surface density, muscle-like tissue (mL/min/g)") # S1 Table A, k_MUS = 0.02; k_GI, k_SKIN, k_ADI, k_HRT, k_BONE, k_REST are set equal to it
+    ps_prostate_density    <- fixed(0.1)   ; label("Permeability-surface density, prostate (mL/min/g)")    # S1 Table A, k_PRO = 0.1
+    ps_liver_density       <- fixed(2)     ; label("Permeability-surface density, liver-like tissue (mL/min/g)") # S1 Table A: k_L = k_MUS * 100; k_S, k_LU, k_SAL, k_RM are set equal to it
 
     # ---- Renal handling ---------------------------------------------------
     phi_gfr <- fixed(0.66) ; label("Ratio of sieving coefficients, PSMA I&T to 51Cr-EDTA (unitless)") # S1 Table A, phi = 0.66
@@ -495,11 +495,11 @@ Kletting_2016_lu177psmaIT_pbpk <- function() {
     fq_bone       <- 0.05   * fserum
     fq_heart      <- 0.04   * fserum
     fq_brain      <- 0.12   * fserum
-    fq_prostate  <- fperf_prostate * (1 - hct_frac) * vtot_prostate  # f_PRO * V_PRO,total
+    fq_prostate  <- q_prostate_density * (1 - hct_frac) * vtot_prostate  # f_PRO * V_PRO,total
     fq_salgland  <- fperf_salgland * vtot_salgland                   # f_SAL * V_SAL,total (f_SAL fitted)
-    fq_tumor1    <- fperf_tumor * vtot_tumor1                        # f_TU * V_TU,total
-    fq_tumor2    <- fperf_tumor * vtot_tumor2
-    fq_tumorrest <- fperf_tumor * vtot_tumorrest
+    fq_tumor1    <- q_tumor_density * vtot_tumor1                        # f_TU * V_TU,total
+    fq_tumor2    <- q_tumor_density * vtot_tumor2
+    fq_tumorrest <- q_tumor_density * vtot_tumorrest
     # The tabulated fractions of F account for 95.5 % of systemic flow; the
     # remainder, less prostate and salivary glands, perfuses the rest compartment.
     fq_rest <- fserum - fq_prostate - fq_salgland -
@@ -519,22 +519,22 @@ Kletting_2016_lu177psmaIT_pbpk <- function() {
     fq_total <- fserum + fq_tumor1 + fq_tumor2 + fq_tumorrest
 
     # ---- Permeability-surface-area products (S1 Table A) --------------------
-    ps_tumor1     <- kps_tumor    * vtot_tumor1
-    ps_tumor2     <- kps_tumor    * vtot_tumor2
-    ps_tumorrest  <- kps_tumor    * vtot_tumorrest
-    ps_salgland   <- kps_liver    * vtot_salgland
-    ps_liver      <- kps_liver    * vtot_liver
-    ps_spleen     <- kps_liver    * vtot_spleen
-    ps_lungs      <- kps_liver    * vtot_lungs
-    ps_redmarrow  <- kps_liver    * vtot_redmarrow
-    ps_prostate   <- kps_prostate * vtot_prostate
-    ps_gi         <- kps_muscle   * vtot_gi
-    ps_muscle     <- kps_muscle   * vtot_muscle
-    ps_skin       <- kps_muscle   * vtot_skin
-    ps_adipose    <- kps_muscle   * vtot_adipose
-    ps_heart      <- kps_muscle   * vtot_heart
-    ps_bone       <- kps_muscle   * vtot_bone
-    ps_rest       <- kps_muscle   * vtot_rest
+    ps_tumor1     <- ps_tumor_density    * vtot_tumor1
+    ps_tumor2     <- ps_tumor_density    * vtot_tumor2
+    ps_tumorrest  <- ps_tumor_density    * vtot_tumorrest
+    ps_salgland   <- ps_liver_density    * vtot_salgland
+    ps_liver      <- ps_liver_density    * vtot_liver
+    ps_spleen     <- ps_liver_density    * vtot_spleen
+    ps_lungs      <- ps_liver_density    * vtot_lungs
+    ps_redmarrow  <- ps_liver_density    * vtot_redmarrow
+    ps_prostate   <- ps_prostate_density * vtot_prostate
+    ps_gi         <- ps_muscle_density   * vtot_gi
+    ps_muscle     <- ps_muscle_density   * vtot_muscle
+    ps_skin       <- ps_muscle_density   * vtot_skin
+    ps_adipose    <- ps_muscle_density   * vtot_adipose
+    ps_heart      <- ps_muscle_density   * vtot_heart
+    ps_bone       <- ps_muscle_density   * vtot_bone
+    ps_rest       <- ps_muscle_density   * vtot_rest
     # Brain PS = 0 (S1 Eq 4 note); the brain has no interstitial state.
 
     # ---- Renal filtration and excretion (S1 Table A) ------------------------

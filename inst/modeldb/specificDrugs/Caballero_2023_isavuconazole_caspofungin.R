@@ -50,8 +50,8 @@ Caballero_2023_isavuconazole_caspofungin <- function() {
     # ---- Fungal growth (Table 1, column ISV + CSP) --------------------------
     lkgrow <- fixed(log(0.140)); label("Fungal growth rate constant (1/h)") # Table 1: k growth = 0.140 h-1 (fixed); Data S2 $THETA (0.14) FIX
     lklag <- log(0.161); label("Rate constant of the delay in fungal growth, alpha (1/h)") # Table 1: alpha = 0.161 (RSE 4%, 95% CI 0.148-0.178)
-    log10cfumax <- fixed(8); label("Maximum fungal density Nmax (log10 CFU/mL)") # Table 1: N max = 8 log CFU/mL (fixed); Data S2 $THETA (8.00) FIX
-    log10cfu0 <- fixed(5.35); label("Starting inoculum (log10 CFU/mL)") # Methods: starting inoculum 1-5 x 10^5 CFU/mL; log10 of the geometric midpoint sqrt(1 x 5) x 10^5 = 5.35, not a model estimate (Data S2 enters it per well through AMT)
+    log10_cfumax <- fixed(8); label("Maximum fungal density Nmax (log10 CFU/mL)") # Table 1: N max = 8 log CFU/mL (fixed); Data S2 $THETA (8.00) FIX
+    log10_cfu0 <- fixed(5.35); label("Starting inoculum (log10 CFU/mL)") # Methods: starting inoculum 1-5 x 10^5 CFU/mL; log10 of the geometric midpoint sqrt(1 x 5) x 10^5 = 5.35, not a model estimate (Data S2 enters it per well through AMT)
 
     # ---- Isavuconazole kill (Table 1) ----------------------------------------
     lemax_isv <- log(0.0168); label("Maximum kill rate constant of isavuconazole (1/h)") # Table 1: E maxISV = 0.0168 h-1 (RSE 3%, 95% CI 0.0160-0.0177)
@@ -103,8 +103,8 @@ Caballero_2023_isavuconazole_caspofungin <- function() {
     # The state N is the log10 count itself (Nmax is in log CFU/mL and the
     # Data S2 prediction IPRED = A(1) is compared directly with log CFU/mL).
     # t is the time since the start of the experiment.
-    log_cfu(0) <- log10cfu0
-    d/dt(log_cfu) <- (kgrow * (1 - log_cfu / log10cfumax) * (1 - exp(-klag * t)) - ekill) * log_cfu
+    log_cfu(0) <- log10_cfu0
+    d/dt(log_cfu) <- (kgrow * (1 - log_cfu / log10_cfumax) * (1 - exp(-klag * t)) - ekill) * log_cfu
 
     log_cfu ~ add(addSd)
   })

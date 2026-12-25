@@ -96,7 +96,7 @@ Luu_2022_antiVegf_mbma <- function() {
     lthalf_kout <- log(21.6); label("Half-life of SCORE_BCVA deterioration, ln2/kout, at baseline 56.4 letters (week)") # Table 1 'HL_kout' 21.6 weeks (RSE 22.4%)
 
     # Vitreous PK (Luu 2022 Eq 2, Table 1)
-    lvvit <- fixed(log(0.004)); label("Vitreous volume (L)") # Methods: 'assuming the vitreous had a well-established volume of 4 mL'
+    lv_vitreous <- fixed(log(0.004)); label("Vitreous volume (L)") # Methods: 'assuming the vitreous had a well-established volume of 4 mL'
     lthalf_ranibizumab <- fixed(log(1.29)); label("Intravitreal half-life of ranibizumab (week)") # Table 1 'HL_Rani' 1.29 weeks (Fixed)
     lthalf_brolucizumab <- fixed(log(0.629)); label("Intravitreal half-life of brolucizumab (week)") # Table 1 'HL_Bro' 0.629 weeks (Fixed)
     lthalf_aflibercept <- fixed(log(0.786)); label("Intravitreal half-life of aflibercept (week)") # Table 1 'HL_Aflib' 0.786 weeks (Fixed)
@@ -161,9 +161,9 @@ Luu_2022_antiVegf_mbma <- function() {
     kemax <- log(2) / exp(lthalf_kemax)
 
     # Vitreous PK (Eq 2); mg/L to nM is x 1000 / MW(kDa)
-    vvit <- exp(lvvit)
+    v_vitreous <- exp(lv_vitreous)
     d/dt(central) <- -kel * central
-    Cc <- central / vvit
+    Cc <- central / v_vitreous
     Cc_nM <- Cc * 1000 / mw
 
     # Indirect response on kin (Eq 1); time is weeks from the first dose

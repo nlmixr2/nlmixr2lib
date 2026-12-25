@@ -146,15 +146,15 @@ formulas of Hu & D'Argenio 2020 (Eqs. 29-34).
 
 ```{r two-pore}
 tp <- ss[1, ]
-l_liver <- 261
+q_lymph_liver <- 261
 two_pore <- data.frame(
   parameter = c("ae (nm)", "sigma_S", "sigma_L", "A/A0 S", "A/A0 L", "Pe S", "Pe L",
                 "PS S liver (mL/day)", "PS L liver (mL/day)", "Jiso liver (mL/day)",
                 "J S liver (mL/day)", "J L liver (mL/day)"),
   table4 = c(4.810, 0.9980, 0.1800, 9.280e-7, 0.3490, 9.820, 4.480, 0.03229, 20.10, 99.18, 150.8, 110.1),
   model = c(tp$ae_igg, tp$sigma_s_igg, tp$sigma_l_igg, tp$afrac_s_igg, tp$afrac_l_igg,
-            tp$pe_s_igg, tp$pe_l_igg, tp$pss_igg * l_liver, tp$psl_igg * l_liver,
-            0.38 * l_liver, tp$fjs * l_liver, tp$fjl * l_liver)
+            tp$pe_s_igg, tp$pe_l_igg, tp$pss_igg * q_lymph_liver, tp$psl_igg * q_lymph_liver,
+            0.38 * q_lymph_liver, tp$fjs * q_lymph_liver, tp$fjl * q_lymph_liver)
 )
 two_pore$pct_diff <- 100 * (two_pore$model / two_pore$table4 - 1)
 knitr::kable(

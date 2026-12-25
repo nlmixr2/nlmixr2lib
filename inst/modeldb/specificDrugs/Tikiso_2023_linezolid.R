@@ -174,7 +174,7 @@ Tikiso_2023_linezolid <- function() {
     # flow (Tikiso 2023 equation 2). Not reported by Tikiso 2023; value from the
     # IDP framework control stream (Broeker 2020 supplementary file 1,
     # 'RBC=0 ; Red blood cell ratio (C(RBC)/C(Plasma))'). Affects only Cpostfilter.
-    krbc <- fixed(0); label("Red-cell to serum linezolid concentration ratio (unitless)") # Broeker 2020 supplement 1 $PK 'RBC=0'; not printed in Tikiso 2023
+    kp_rbc <- fixed(0); label("Red-cell to serum linezolid concentration ratio (unitless)") # Broeker 2020 supplement 1 $PK 'RBC=0'; not printed in Tikiso 2023
 
     # BSV, omega^2 = log(1 + CV^2) from Table 2 % CV
     etalcl ~ 0.013366 # Table 2 body clearance BSV 11.6 %CV: log(1 + 0.116^2)
@@ -215,7 +215,7 @@ Tikiso_2023_linezolid <- function() {
     # guard division by zero for a record off the circuit.
     q_effluent <- max(RRT_CRRT_EFFLUENT_FLOW / 1000, 0.001)
     q_frr <- (RRT_CRRT_EFFLUENT_FLOW - 60 * DFR) / 1000
-    q_blood_adj <- max(BFR * 0.06 * (1 - HCT / 100 + HCT / 100 * krbc), 0.001)
+    q_blood_adj <- max(BFR * 0.06 * (1 - HCT / 100 + HCT / 100 * kp_rbc), 0.001)
 
     # Post-filter concentration: equation 1 (CL_RRT = Qblood,adj * (Cpre -
     # Cpost,corr) / Cpre) solved for Cpost,corr, then equation 3 (Cpost,corr =

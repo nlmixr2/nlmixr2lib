@@ -41,7 +41,7 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
   paper_specific_parameters <- c(
     "i10",
     "lpmut0",
-    "vlesion"
+    "v_skin_lesion"
   )
 
   units <- list(
@@ -162,7 +162,7 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     mu <- fixed(1e-3); label("Proportion of produced virions that are infectious mu (fraction)") # Materials and methods 'Model building and parameter estimation': mu fixed to 10^-3
     t0 <- fixed(2e5); label("Susceptible target cells per lesion at infection T0 (cells)") # S7 Fig caption reference model: T0 = 200,000 cells (Methods text derives 2.3 x 10^5); see vignette
     i10 <- fixed(1); label("Eclipse-phase cells per lesion at infection I1(0) (cells)") # back-solved from the deposited individual predictions (S1 Data, Data C): I1(0)/T0 = 5e-6
-    vlesion <- fixed(0.5); label("Skin-lesion distribution volume (mL)") # Materials and methods 'Model building and parameter estimation': volume approximately 0.5 mL; S7 Fig reference model
+    v_skin_lesion <- fixed(0.5); label("Skin-lesion distribution volume (mL)") # Materials and methods 'Model building and parameter estimation': volume approximately 0.5 mL; S7 Fig reference model
 
     # Inter-individual variability. Tecovirimat PK: S2 Table human 'IIV (%)'
     # read as the SD of the log-normal random effect, omega^2 = (IIV/100)^2,
@@ -237,7 +237,7 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     # Total (infectious + non-infectious) lesion viral load in copies/mL. The
     # 1e-5 copies/mL floor keeps the log finite at infection and matches the
     # -5 floor of the authors' deposited predictions.
-    viral_load <- (virus + virus_ni) / vlesion
+    viral_load <- (virus + virus_ni) / v_skin_lesion
     log10_viral_load <- log10(max(viral_load, 1e-5))
 
     Cc ~ add(addSd) + prop(propSd)

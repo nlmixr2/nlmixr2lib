@@ -360,8 +360,8 @@ of `lambda^2 - (k10+k12+k21)*lambda + k10*k21 = 0`, and
 * `AUC(0,T) = A*(1-exp(-alpha*T))/alpha + B*(1-exp(-beta*T))/beta`.
 
 ```{r closed-form-reference}
-closed_form <- function(dose, cl, vc, vcsf, q, tmax_h) {
-  k10 <- cl / vc; k12 <- q / vc; k21 <- q / vcsf
+closed_form <- function(dose, cl, vc, v_csf, q, tmax_h) {
+  k10 <- cl / vc; k12 <- q / vc; k21 <- q / v_csf
   b <- k10 + k12 + k21
   disc <- sqrt(b^2 - 4 * k10 * k21)
   alpha <- (b + disc) / 2
@@ -380,14 +380,14 @@ closed_form <- function(dose, cl, vc, vcsf, q, tmax_h) {
 }
 
 pars <- tibble::tribble(
-  ~enantiomer, ~cl,  ~vc,  ~vcsf, ~q,
+  ~enantiomer, ~cl,  ~vc,  ~v_csf, ~q,
   "S(+)",      16.7, 25.6, 32.6,  0.39,
   "R(-)",      11.8, 17.0, 79.1,  0.45
 )
 
 ref_list <- Map(closed_form,
                 dose = 100, cl = pars$cl, vc = pars$vc,
-                vcsf = pars$vcsf, q = pars$q, tmax_h = 50 / 60)
+                v_csf = pars$v_csf, q = pars$q, tmax_h = 50 / 60)
 names(ref_list) <- pars$enantiomer
 
 reference_nca <- tibble(

@@ -316,12 +316,12 @@ tsc_from_model <- function(model, study) {
   ini_df <- rxode2::rxode(readModelDb(paste0("Li_2023_RC88_", model, "_", study, "_mouse_tgi")))$iniDf
   p <- function(nm) exp(ini_df$est[ini_df$name == nm])
   switch(model,
-    simeoni = p("ltumorexpgrowth") / p("ldrugslope"),
-    jumbe = p("lkgrow") * p("lkc50") / (p("ldamagetransit") * p("lkkill") - p("lkgrow")),
+    simeoni = p("ltumor_exp_growth") / p("ldrug_slope"),
+    jumbe = p("lkgrow") * p("lkc50") / (p("ldamage_transit") * p("lkkill") - p("lkgrow")),
     hybrid = {
       e <- 250
-      g <- p("ltumorexpgrowth") * (1 - e / p("ltsmax"))
-      sw <- (1 + (p("ltumorexpgrowth") / p("ltumorlingrowth") * e)^20)^(1 / 20)
+      g <- p("ltumor_exp_growth") * (1 - e / p("ltsmax"))
+      sw <- (1 + (p("ltumor_exp_growth") / p("ltumor_lin_growth") * e)^20)^(1 / 20)
       g * p("lkc50") / (p("lkkill") * sw - g)
     }
   )

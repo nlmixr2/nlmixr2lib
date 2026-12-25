@@ -73,8 +73,8 @@ Landersdorfer_2018_meropenem_tobramycin_PAOmutS <- function() {
 
   ini({
     # --- Bacterial growth and subpopulations (Table S3) ---
-    log10cfu0    <- 7.72;  label("Initial inoculum (log10 CFU/mL)")                                # Table S3: Log10CFU0 = 7.72 (SE 1.0%); shared between strains
-    log10cfumax  <- 9.57;  label("Maximum population size CFUmax (log10 CFU/mL)")                  # Table S3: Log10CFUmax = 9.57 (SE 1.4%); shared between strains
+    log10_cfu0    <- 7.72;  label("Initial inoculum (log10 CFU/mL)")                                # Table S3: Log10CFU0 = 7.72 (SE 1.0%); shared between strains
+    log10_cfumax  <- 9.57;  label("Maximum population size CFUmax (log10 CFU/mL)")                  # Table S3: Log10CFUmax = 9.57 (SE 1.4%); shared between strains
     lk21         <- fixed(log(50.0)); label("Log replication rate constant k21 (1/h)")      # Same-group precedent (Rees 2018, AAC); supplement states "k21 was assumed to be fast"
 
     # Mean generation time per subpopulation (minutes); growth rate k12 = 60/MGT (1/h)
@@ -121,8 +121,8 @@ Landersdorfer_2018_meropenem_tobramycin_PAOmutS <- function() {
     k21 <- exp(lk21)
 
     # 1. Carrying capacity and total inoculum (log10 -> linear, CFU/mL)
-    cfumax <- 10^log10cfumax
-    cfu0   <- 10^log10cfu0
+    cfumax <- 10^log10_cfumax
+    cfu0   <- 10^log10_cfu0
 
     # 2. First-order growth rate constants from mean generation time
     #    k12 (1/h) = 60 / MGT(min)  (supplement: "k12 = 60/MGT")

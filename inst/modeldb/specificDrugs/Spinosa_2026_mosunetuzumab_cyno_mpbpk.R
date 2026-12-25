@@ -121,7 +121,7 @@ Spinosa_2026_mosunetuzumab_cyno_mpbpk <- function() {
     lvleaky <- fixed(log(62.4)); label("Leaky-tissue interstitial volume (mL/kg)") # workbook V_lea = 62.4
     lvtight <- fixed(log(115.9)); label("Tight-tissue interstitial volume (mL/kg)") # workbook V_tig = 115.9
     lv_lymph <- fixed(log(44.4)); label("Lymph volume (mL/kg)") # workbook V_lym = 44.4
-    llymphflow <- fixed(log(41.4288)); label("Total lymph flow (mL/day/kg)") # workbook L_D1 = 41.4288
+    lq_lymph <- fixed(log(41.4288)); label("Total lymph flow (mL/day/kg)") # workbook L_D1 = 41.4288
     flymph_leaky <- fixed(0.65); label("Fraction of lymph flow through leaky tissue (fraction)") # workbook f_lea_D1 = 0.65
     flymph_tight <- fixed(0.35); label("Fraction of lymph flow through tight tissue (fraction)") # workbook f_tig_D1 = 0.35
     sigma_leaky <- fixed(0.67); label("Vascular reflection coefficient, leaky tissue (unitless)") # workbook sig_lea_D1 = 0.67
@@ -150,15 +150,15 @@ Spinosa_2026_mosunetuzumab_cyno_mpbpk <- function() {
     vleaky <- exp(lvleaky)
     vtight <- exp(lvtight)
     v_lymph <- exp(lv_lymph)
-    lymphflow <- exp(llymphflow)
-    l_leaky <- flymph_leaky * lymphflow
-    l_tight <- flymph_tight * lymphflow
+    q_lymph <- exp(lq_lymph)
+    l_leaky <- flymph_leaky * q_lymph
+    l_tight <- flymph_tight * q_lymph
 
     k_c_leaky <- l_leaky * (1 - sigma_leaky) / vc
     k_c_tight <- l_tight * (1 - sigma_tight) / vc
     k_leaky_l <- l_leaky * (1 - sigma_l) / vleaky
     k_tight_l <- l_tight * (1 - sigma_l) / vtight
-    k_l_c <- lymphflow / v_lymph
+    k_l_c <- q_lymph / v_lymph
     kel <- cl / vc
 
     # Receptor-bound drug internalizes at the receptor turnover rate (the

@@ -157,12 +157,12 @@ ini_df <- ui$iniDf
 th <- function(nm) ini_df$est[match(nm, ini_df$name)]
 
 clmax_30 <- exp(th("lclmax"))
-kp25rb   <- exp(th("lkp_other_25d3"))
+kp25rb   <- exp(th("lpc_other_25d3"))
 
 # IIV CV% back-transformed from the variance-covariance matrix.
 om <- function(nm) ini_df$est[ini_df$name == nm & !is.na(ini_df$neta1)][1]
 var_clmax  <- om("etalclmax")
-var_kp25rb <- om("etalkp_other_25d3")
+var_kp25rb <- om("etalpc_other_25d3")
 cov_row <- ini_df[!is.na(ini_df$neta1) & !is.na(ini_df$neta2) &
                     ini_df$neta1 != ini_df$neta2, ]
 cov_val <- cov_row$est[1]
@@ -255,8 +255,8 @@ pert_ev <- tibble::tibble(id = 1L) |>
 scale_states <- function(f) {
   v_ven <- 1.80; v_liv <- 0.77; v_art <- 0.60; v_oth <- 26.83
   c(venous_25d3   = f * bl * v_ven,
-    liver_25d3    = f * bl * v_liv * exp(th("lkp_liver_25d3")),
-    other_25d3    = f * bl * v_oth * exp(th("lkp_other_25d3")),
+    liver_25d3    = f * bl * v_liv * exp(th("lpc_liver_25d3")),
+    other_25d3    = f * bl * v_oth * exp(th("lpc_other_25d3")),
     arterial_25d3 = f * bl * v_art)
 }
 

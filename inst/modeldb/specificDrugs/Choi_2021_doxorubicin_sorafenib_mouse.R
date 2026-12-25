@@ -84,14 +84,14 @@ Choi_2021_doxorubicin_sorafenib_mouse <- function() {
     # Table 3 footnote a: L0 and L1 fixed at the Table 2 control estimates.
     # Methods (model D): 'potency of each drug (k2A and k2B) remains
     # constant', i.e. the monotherapy k2 values from Table 2.
-    ltumorexpgrowth     <- fixed(log(0.107));  label("Exponential-phase tumor growth rate L0 (1/day)")          # Table 3 footnote a / Table 2 Control: L0 = 0.107 1/day
-    ltumorlingrowth     <- fixed(log(0.148));  label("Linear-phase tumor growth rate L1 (cm^3/day)")            # Table 3 footnote a / Table 2 Control: L1 = 0.148 cm^3/day
-    ldrugslope_dox      <- fixed(log(13.8));   label("Doxorubicin potency k2A (L/mg/day)")                      # Table 2 Dox: k2 = 13.8 L/mg/day
-    ldrugslope_sorafenib <- fixed(log(0.0267)); label("Sorafenib potency k2B (L/mg/day)")                       # Table 2 Sor: k2 = 0.0267 L/mg/day
+    ltumor_exp_growth     <- fixed(log(0.107));  label("Exponential-phase tumor growth rate L0 (1/day)")          # Table 3 footnote a / Table 2 Control: L0 = 0.107 1/day
+    ltumor_lin_growth     <- fixed(log(0.148));  label("Linear-phase tumor growth rate L1 (cm^3/day)")            # Table 3 footnote a / Table 2 Control: L1 = 0.148 cm^3/day
+    ldrug_slope_dox      <- fixed(log(13.8));   label("Doxorubicin potency k2A (L/mg/day)")                      # Table 2 Dox: k2 = 13.8 L/mg/day
+    ldrug_slope_sorafenib <- fixed(log(0.0267)); label("Sorafenib potency k2B (L/mg/day)")                       # Table 2 Sor: k2 = 0.0267 L/mg/day
 
     # --- Combination-therapy parameters: Choi 2021 Table 3, 'Model D' -------
     lrbase_tumor         <- log(0.0422); label("Initial tumor volume w0 (cm^3)")                                          # Table 3 Model D: w0 = 0.0422 cm^3 (16.0 %CV)
-    ldamagetransit       <- log(0.832);  label("Combination damaged-cell transit rate constant k1' (1/day)")              # Table 3 Model D: k'1 = 0.832 1/day (54.4 %CV)
+    ldamage_transit       <- log(0.832);  label("Combination damaged-cell transit rate constant k1' (1/day)")              # Table 3 Model D: k'1 = 0.832 1/day (54.4 %CV)
     lcontrib_dox         <- log(0.644);  label("Doxorubicin contribution factor a (unitless)")                            # Table 3 Model D: a = 0.644 (11.7 %CV)
     lcontrib_sorafenib   <- log(1.62);   label("Sorafenib contribution factor b (unitless)")                              # Table 3 Model D: b = 1.62 (31.8 %CV)
 
@@ -120,12 +120,12 @@ Choi_2021_doxorubicin_sorafenib_mouse <- function() {
     k21_sorafenib <- exp(lk21_sorafenib) * 24
     kel_sorafenib <- exp(lkel_sorafenib) * 24
 
-    tumorExpGrowth     <- exp(ltumorexpgrowth)
-    tumorLinGrowth     <- exp(ltumorlingrowth)
-    drugSlope_dox      <- exp(ldrugslope_dox)
-    drugSlope_sorafenib <- exp(ldrugslope_sorafenib)
+    tumorExpGrowth     <- exp(ltumor_exp_growth)
+    tumorLinGrowth     <- exp(ltumor_lin_growth)
+    drugSlope_dox      <- exp(ldrug_slope_dox)
+    drugSlope_sorafenib <- exp(ldrug_slope_sorafenib)
     rbase_tumor        <- exp(lrbase_tumor)
-    damageTransit      <- exp(ldamagetransit)
+    damageTransit      <- exp(ldamage_transit)
     contrib_dox        <- exp(lcontrib_dox)
     contrib_sorafenib  <- exp(lcontrib_sorafenib)
 

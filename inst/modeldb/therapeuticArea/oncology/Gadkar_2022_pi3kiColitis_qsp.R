@@ -285,7 +285,7 @@ Gadkar_2022_pi3kiColitis_qsp <- function() {
     t_eff_prolif_rate_k          <- fixed(3.68663234689859e-05); label("Effector T-cell proliferation rate constant (1/h)")
     il_10_clearance_rate_k       <- fixed(2.77258872223978); label("IL-10 clearance rate constant; 15-min half-life (1/h)")
     il_12_clearance_rate_k       <- fixed(2.77258872223978); label("IL-12 clearance rate constant; 15-min half-life (1/h)")
-    teffact_clearance_rate_k     <- fixed(0.008); label("Activated effector T-cell clearance rate constant (1/h)")
+    teff_act_clearance_rate_k     <- fixed(0.008); label("Activated effector T-cell clearance rate constant (1/h)")
     teffck_prod_rate_k           <- fixed(0.0338); label("Effector T-cell cytokine production rate constant per activated effector T cell; AU/cell/hr (1/(cell*h))")
     t_eff_ck_clear_rate_k        <- fixed(2.77258872223978); label("Effector T-cell cytokine clearance rate constant; 15-min half-life (1/h)")
     il10_teff_diff_ic50          <- fixed(1); label("IL-10 for half-maximal inhibition of effector T-cell differentiation (unitless)")
@@ -314,9 +314,9 @@ Gadkar_2022_pi3kiColitis_qsp <- function() {
     apcact_clearance_rate_k      <- fixed(0.0289); label("Activated APC clearance rate constant (1/h)")
     apcinact_clearance_rate_k    <- fixed(0.002); label("Inactive APC clearance rate constant (1/h)")
     tquies_clearance_rate_k      <- fixed(0.002); label("Quiescent T-cell clearance rate constant (1/h)")
-    teffinact_clearance_rate_k   <- fixed(0.002); label("Inactive effector T-cell clearance rate constant (1/h)")
-    treginact_clearance_rate_k   <- fixed(0.002); label("Inactive Treg clearance rate constant (1/h)")
-    tregact_clearance_rate_k     <- fixed(0.008); label("Activated Treg clearance rate constant (1/h)")
+    teff_inact_clearance_rate_k   <- fixed(0.002); label("Inactive effector T-cell clearance rate constant (1/h)")
+    treg_inact_clearance_rate_k   <- fixed(0.002); label("Inactive Treg clearance rate constant (1/h)")
+    treg_act_clearance_rate_k     <- fixed(0.008); label("Activated Treg clearance rate constant (1/h)")
     il10_treg_prolif_ec50        <- fixed(1); label("IL-10 for half-maximal stimulation of Treg proliferation (unitless)")
     il10_treg_prolif_emax        <- fixed(20); label("Maximal stimulation of Treg proliferation by IL-10 (unitless)")
     treg_prolif_rate_k           <- fixed(1.77972984907436e-05); label("Treg proliferation rate constant (1/h)")
@@ -330,7 +330,7 @@ Gadkar_2022_pi3kiColitis_qsp <- function() {
     infck_ec_act_emax            <- fixed(10); label("Maximal stimulation of epithelial-cell activation by inflammatory cytokines (unitless)")
     infck_ec_act_ec50            <- fixed(1); label("Inflammatory cytokines for half-maximal stimulation of epithelial-cell activation (unitless)")
     teffck_ec_act_diff_ec50      <- fixed(1); label("Effector T-cell cytokines for half-maximal stimulation of epithelial-cell activation (unitless)")
-    apcinfck_prod_rate_k         <- fixed(0.01); label("Inflammatory cytokine production rate constant per activated APC; AU/cell/hr (1/(cell*h))")
+    apc_inf_ck_prod_rate_k         <- fixed(0.01); label("Inflammatory cytokine production rate constant per activated APC; AU/cell/hr (1/(cell*h))")
     inf_ck_clearance_rate_k      <- fixed(2.77258872223978); label("Inflammatory cytokine clearance rate constant; 15-min half-life (1/h)")
     epi_act_apoptosis_rate_k     <- fixed(0.0506686535497036); label("Activated epithelial-cell apoptosis rate constant (1/h)")
     pi3ka_ecact_apop_imax        <- fixed(0.5); label("Maximal inhibition of activated epithelial-cell apoptosis by PI3K-alpha activity (fraction)")
@@ -363,7 +363,7 @@ Gadkar_2022_pi3kiColitis_qsp <- function() {
     apc_teff_act_emax            <- fixed(1); label("Maximal stimulation of effector T-cell activation by activated APCs (unitless)")
     apc_treg_prolif_emax         <- fixed(1); label("Maximal stimulation of Treg proliferation by activated APCs (unitless)")
     apc_treg_act_emax            <- fixed(1); label("Maximal stimulation of Treg activation by activated APCs (unitless)")
-    neutroinfck_prod_rate_k      <- fixed(0.005); label("Inflammatory cytokine production rate constant per neutrophil; AU/cell/hr (1/(cell*h))")
+    neutro_inf_ck_prod_rate_k      <- fixed(0.005); label("Inflammatory cytokine production rate constant per neutrophil; AU/cell/hr (1/(cell*h))")
     infck_teff_prolif_ec50       <- fixed(1); label("Inflammatory cytokines for half-maximal stimulation of effector T-cell proliferation (unitless)")
     infck_teff_prolif_emax       <- fixed(20); label("Maximal stimulation of effector T-cell proliferation by inflammatory cytokines (unitless)")
     infck_teff_activation_ec50   <- fixed(0.5); label("Inflammatory cytokines for half-maximal stimulation of effector T-cell activation (unitless)")
@@ -388,7 +388,7 @@ Gadkar_2022_pi3kiColitis_qsp <- function() {
     kec_formation                <- fixed(0.007); label("Zero-order healthy epithelial-cell formation rate; AU/hr (1/h)")
     tact_gi                      <- fixed(150); label("Activated effector T-cell reference density in the GI risk score (cells/mm^2)")
     apcact_gi                    <- fixed(250); label("Activated APC reference density in the GI risk score (cells/mm^2)")
-    neutrogi                     <- fixed(250); label("Neutrophil reference density in the GI risk score (cells/mm^2)")
+    neutro_gi                     <- fixed(250); label("Neutrophil reference density in the GI risk score (cells/mm^2)")
     threshold                    <- fixed(0.25); label("GI risk score below which the cumulative risk state heals (unitless)")
     k_healing                    <- fixed(0.05); label("Accumulation and healing rate constant of the cumulative risk state RISK (1/h)")
   })
@@ -424,7 +424,7 @@ Gadkar_2022_pi3kiColitis_qsp <- function() {
 
     Epithelial_Quality <- min(1, EChealthy + 0.2 * ECact)
     GI_Risk_Score <- epi_qual_colitis_w * (1 - Epithelial_Quality) +
-      (1 - epi_qual_colitis_w) * (T_Eff_act / tact_gi + APC_act / apcact_gi + Neutrophils / neutrogi) / 3
+      (1 - epi_qual_colitis_w) * (T_Eff_act / tact_gi + APC_act / apcact_gi + Neutrophils / neutro_gi) / 3
     APC_Demand <- T_quies / tquies_per_apc_diff + T_Eff_inact / teff_per_apc_activation +
       Treg_inact / treg_per_apc_activation + T_Eff_inact / teff_per_apc_prolif +
       Treg_inact / treg_per_apc_prolif
@@ -494,7 +494,7 @@ Gadkar_2022_pi3kiColitis_qsp <- function() {
         infck_neutro_recruit_emax * Inf_CKs^infck_neutro_recruit_nh /
           (infck_neutro_recruit_ec50^infck_neutro_recruit_nh + Inf_CKs^infck_neutro_recruit_nh)) *
       (1 + pi3kg_neutro_recruit_emax * PI3Kg_act_circ / (pi3kg_neutro_recruit_ec50 + PI3Kg_act_circ))
-    Inf_CK_production_rate <- apcinfck_prod_rate_k * APC_act + neutroinfck_prod_rate_k * Neutrophils
+    Inf_CK_production_rate <- apc_inf_ck_prod_rate_k * APC_act + neutro_inf_ck_prod_rate_k * Neutrophils
     ECactivation <- kec_activation * EChealthy *
       (1 + teffck_ec_act_emax * T_Eff_CKs / (teffck_ec_act_diff_ec50 + T_Eff_CKs) +
         infck_ec_act_emax * Inf_CKs / (infck_ec_act_ec50 + Inf_CKs) +
@@ -510,15 +510,15 @@ Gadkar_2022_pi3kiColitis_qsp <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * fdepot * depot - cl / vc * central - (q / vc * central - q / vp * peripheral1)
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
-    d/dt(T_Eff_act) <- T_Eff_activation_rate - teffact_clearance_rate_k * T_Eff_act
+    d/dt(T_Eff_act) <- T_Eff_activation_rate - teff_act_clearance_rate_k * T_Eff_act
     d/dt(APC_act) <- APC_activation_rate - apcact_clearance_rate_k * APC_act
-    d/dt(Treg_act) <- Treg_activation_rate - tregact_clearance_rate_k * Treg_act
+    d/dt(Treg_act) <- Treg_activation_rate - treg_act_clearance_rate_k * Treg_act
     d/dt(APC_inact) <- APC_recruitment - APC_activation_rate - apcinact_clearance_rate_k * APC_inact
     d/dt(IL_12) <- IL12_production_rate - il_12_clearance_rate_k * IL_12
     d/dt(IL_10) <- IL10_production_rate - il_10_clearance_rate_k * IL_10
     d/dt(T_Eff_inact) <- -T_Eff_activation_rate + T_Eff_proliferation_rate + T_Eff_differentiation_rate -
-      teffinact_clearance_rate_k * T_Eff_inact
-    d/dt(Treg_inact) <- -Treg_activation_rate + Treg_differentiation_rate - treginact_clearance_rate_k * Treg_inact +
+      teff_inact_clearance_rate_k * T_Eff_inact
+    d/dt(Treg_inact) <- -Treg_activation_rate + Treg_differentiation_rate - treg_inact_clearance_rate_k * Treg_inact +
       Treg_proliferation_rate + nTreg_recruitment_rate
     d/dt(T_Eff_CKs) <- teffck_prod_rate_k * T_Eff_act - t_eff_ck_clear_rate_k * T_Eff_CKs
     d/dt(T_quies) <- T_cell_recruitment - T_Eff_differentiation_rate - Treg_differentiation_rate -

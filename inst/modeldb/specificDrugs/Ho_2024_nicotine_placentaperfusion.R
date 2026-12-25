@@ -35,7 +35,7 @@ Ho_2024_nicotine_placentaperfusion <- function() {
     "v_fr",
     "v_fv",
     "v_ma",
-    "v_mp",
+    "v_maternal_placenta",
     "v_mr"
   )
 
@@ -92,7 +92,7 @@ Ho_2024_nicotine_placentaperfusion <- function() {
     label("Volume of maternal reservoir, V_mr (mL)") # Table 1: 'V mr ... 250 mL' (Pastrakuljic et al. 1998)
     v_ma <- fixed(0.15)
     label("Volume of maternal artery, V_ma (mL)") # Table 1: 'V ma ... 0.15 mL' (Ho et al. 2022)
-    v_mp <- fixed(74.7)
+    v_maternal_placenta <- fixed(74.7)
     label("Volume of maternal placenta, V_mp (mL)") # Table 1: 'V mp ... 74.7 mL' (Ho et al. 2022)
     v_t <- fixed(2.68)
     label("Volume of trophoblast, V_t (mL)") # Table 1: 'V t ... 2.68 mL' (Ho et al. 2022)
@@ -131,7 +131,7 @@ Ho_2024_nicotine_placentaperfusion <- function() {
     # Concentrations (ng/mL) from amounts (ng) and compartment volumes (mL).
     c_mr <- maternal_reservoir / v_mr
     c_ma <- maternal_artery / v_ma
-    c_mp <- maternal_placenta / v_mp
+    c_mp <- maternal_placenta / v_maternal_placenta
     c_t <- trophoblast / v_t
     c_fc <- fetal_capillary / v_fc
     c_fv <- fetal_vein / v_fv

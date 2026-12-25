@@ -90,14 +90,14 @@ Ayyar_2022_ixekizumab_mpbpk <- function() {
     lka <- fixed(log(0.24)); label("First-order SC absorption rate constant ka (1/day)") # Table 2: ka = 0.24 1/day (fixed; FDA 2016 / Jackson 2022 popPK)
 
     # ---- Physiological flows and volumes (Table 2; Cao 2013, Shah and Betts 2012) ----
-    llymphflow <- fixed(log(2.9)); label("Total lymph flow rate L (L/day)") # Table 2: L, total = 2.9 L/day (fixed)
-    llymphflow_skin <- fixed(log(0.247)); label("Skin lymph flow rate Ls (L/day)") # Table 2: Ls, skin = 0.247 L/day (fixed)
-    llymphflow_muscle <- fixed(log(0.71)); label("Muscle lymph flow rate L1 (L/day)") # Table 2: L1, muscle = 0.71 L/day (fixed)
-    llymphflow_leaky <- fixed(log(1.943)); label("Leaky-tissue lymph flow rate L2 (L/day)") # Table 2: L2, leaky tissue = 1.943 L/day (fixed)
+    lq_lymph <- fixed(log(2.9)); label("Total lymph flow rate L (L/day)") # Table 2: L, total = 2.9 L/day (fixed)
+    lq_lymph_skin <- fixed(log(0.247)); label("Skin lymph flow rate Ls (L/day)") # Table 2: Ls, skin = 0.247 L/day (fixed)
+    lq_lymph_muscle <- fixed(log(0.71)); label("Muscle lymph flow rate L1 (L/day)") # Table 2: L1, muscle = 0.71 L/day (fixed)
+    lq_lymph_leaky <- fixed(log(1.943)); label("Leaky-tissue lymph flow rate L2 (L/day)") # Table 2: L2, leaky tissue = 1.943 L/day (fixed)
     lvc <- fixed(log(2.6)); label("Plasma volume Vp (L)") # Table 2: Vp, plasma = 2.6 L (fixed)
     lvleaky <- fixed(log(4.368)); label("Leaky-tissue ISF volume V2 (L)") # DataSheet2 THETA(9) V2 = 4.368 FIX; Table 2 prints 4.37 (rounded)
-    lvskin <- fixed(log(1.81)); label("Skin ISF volume Vs (L)") # Table 2: Vs, skin = 1.81 L (fixed)
-    lvmuscle <- fixed(log(6.3)); label("Muscle ISF volume V1 (L)") # Table 2: V1, muscle = 6.3 L (fixed)
+    lv_skin_interstitial <- fixed(log(1.81)); label("Skin ISF volume Vs (L)") # Table 2: Vs, skin = 1.81 L (fixed)
+    lv_muscle_interstitial <- fixed(log(6.3)); label("Muscle ISF volume V1 (L)") # Table 2: V1, muscle = 6.3 L (fixed)
     lv_lymph <- fixed(log(2.6)); label("Lymph volume VL (L)") # Table 2: VL, lymph = 2.6 L (fixed)
 
     # ---- Vascular and lymphatic reflection coefficients (Table 2) ----
@@ -142,14 +142,14 @@ Ayyar_2022_ixekizumab_mpbpk <- function() {
   model({
     cl <- exp(lcl)
     ka <- exp(lka)
-    lymphflow <- exp(llymphflow)
-    lymphflow_skin <- exp(llymphflow_skin)
-    lymphflow_muscle <- exp(llymphflow_muscle)
-    lymphflow_leaky <- exp(llymphflow_leaky)
+    q_lymph <- exp(lq_lymph)
+    q_lymph_skin <- exp(lq_lymph_skin)
+    q_lymph_muscle <- exp(lq_lymph_muscle)
+    q_lymph_leaky <- exp(lq_lymph_leaky)
     vc <- exp(lvc)
     vleaky <- exp(lvleaky)
-    vskin <- exp(lvskin)
-    vmuscle <- exp(lvmuscle)
+    v_skin_interstitial <- exp(lv_skin_interstitial)
+    v_muscle_interstitial <- exp(lv_muscle_interstitial)
     v_lymph <- exp(lv_lymph)
 
     kdeg <- exp(lkdeg)
@@ -168,9 +168,9 @@ Ayyar_2022_ixekizumab_mpbpk <- function() {
 
     # Total drug concentrations (pM = pmol/L)
     cp <- plasma / vc
-    cmuscle <- is_muscle / vmuscle
+    cmuscle <- is_muscle / v_muscle_interstitial
     cleaky <- leaky / vleaky
-    cskin <- is_skin / vskin
+    cskin <- is_skin / v_skin_interstitial
     clymph <- lymph / v_lymph
 
     # Quasi-equilibrium free drug (Supplementary Eq. 9-10). Written in the
@@ -200,21 +200,21 @@ Ayyar_2022_ixekizumab_mpbpk <- function() {
 
     # ODEs in amount form (pmol): DataSheet2 $DES DADT(1)-DADT(6), each multiplied by its volume
     d/dt(depot) <- -ka * depot
-    d/dt(plasma) <- ka * depot + lymphflow * clymph -
-      cfree * lymphflow_muscle * (1 - sigma_muscle) -
-      cfree * lymphflow_leaky * (1 - sigma_leaky) -
-      cfree * lymphflow_skin * (1 - sigma_skin) -
+    d/dt(plasma) <- ka * depot + q_lymph * clymph -
+      cfree * q_lymph_muscle * (1 - sigma_muscle) -
+      cfree * q_lymph_leaky * (1 - sigma_leaky) -
+      cfree * q_lymph_skin * (1 - sigma_skin) -
       cl * cfree -
       kint * ar * vc
-    d/dt(is_muscle) <- cfree * lymphflow_muscle * (1 - sigma_muscle) - cmuscle * lymphflow_muscle * (1 - sigma_l)
-    d/dt(leaky) <- cfree * lymphflow_leaky * (1 - sigma_leaky) - cleaky * lymphflow_leaky * (1 - sigma_l)
-    d/dt(is_skin) <- cfree * lymphflow_skin * (1 - sigma_skin) -
-      cfree_skin * lymphflow_skin * (1 - sigma_l) -
-      kint_skin * ar_skin * vskin
-    d/dt(lymph) <- cfree_skin * lymphflow_skin * (1 - sigma_l) +
-      cmuscle * lymphflow_muscle * (1 - sigma_l) +
-      cleaky * lymphflow_leaky * (1 - sigma_l) -
-      lymphflow * clymph
+    d/dt(is_muscle) <- cfree * q_lymph_muscle * (1 - sigma_muscle) - cmuscle * q_lymph_muscle * (1 - sigma_l)
+    d/dt(leaky) <- cfree * q_lymph_leaky * (1 - sigma_leaky) - cleaky * q_lymph_leaky * (1 - sigma_l)
+    d/dt(is_skin) <- cfree * q_lymph_skin * (1 - sigma_skin) -
+      cfree_skin * q_lymph_skin * (1 - sigma_l) -
+      kint_skin * ar_skin * v_skin_interstitial
+    d/dt(lymph) <- cfree_skin * q_lymph_skin * (1 - sigma_l) +
+      cmuscle * q_lymph_muscle * (1 - sigma_l) +
+      cleaky * q_lymph_leaky * (1 - sigma_l) -
+      q_lymph * clymph
     # Total IL-17A (pM): DataSheet2 DADT(7)-DADT(8), Supplementary Eq. 7-8
     d/dt(total_target) <- ksyn - kdeg * (total_target - ar) - kint * ar
     d/dt(total_target_skin) <- ksyn_skin - kdeg_skin * (total_target_skin - ar_skin) - kint_skin * ar_skin

@@ -115,7 +115,7 @@ stopifnot(
   all(abs(exp(th[c("lvc", "lkel_nonrenal", "lkel_renal", "lk12", "lk21")]) -
     tab$median) < 1e-9),
   # The packaged omegas are log(CV^2 + 1) of the Table 2 CV%.
-  all(abs(om[c("etalvc", "etalkel_nonren", "etalkel_renal", "etalk12", "etalk21")] -
+  all(abs(om[c("etalvc", "etalkel_nonrenal", "etalkel_renal", "etalk12", "etalk21")] -
     tab$omega2) < 1e-6)
 )
 

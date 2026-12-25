@@ -249,7 +249,7 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     # =====================================================================
     ksto <- fixed(0.36)
     label("Stomach emptying rate (1/h)") # mouse code, ksto = 0.36
-    pappcaco2 <- fixed(-5.96)
+    papp_caco2 <- fixed(-5.96)
     label("Log10 apparent permeability from the Caco-2 model (log10 cm/s)") # mouse code, PappCaco2 = -5.96 (Papp,Caco-2 = 1.09e-6 cm/s)
     vin <- fixed(0.00012)
     label("Volume of each small-intestine lumen sub-compartment (L)") # mouse code, Vin = 0.00012
@@ -292,7 +292,7 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     # ---- Caco-2 apparent permeability scaled to in vivo (Eqs. 1-2) ------
     # Eq. 1: Log(Papp,human) = 0.6836*Log(Papp,Caco-2) - 0.5579; the
     # *3600/10 converts cm/s to dm/h. Eq. 2: Papp,mouse = Papp,human/3.6.
-    PappHuman <- 10^(0.6836 * pappcaco2 - 0.5579) * 3600 / 10
+    PappHuman <- 10^(0.6836 * papp_caco2 - 0.5579) * 3600 / 10
     PappMouse <- PappHuman / 3.6
     # Absorption-rate constant from each lumen sub-compartment (L/h).
     kabin <- PappMouse * sain * fa

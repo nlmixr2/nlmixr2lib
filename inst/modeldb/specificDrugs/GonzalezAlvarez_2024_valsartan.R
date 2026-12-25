@@ -131,7 +131,7 @@ GonzalezAlvarez_2024_valsartan <- function() {
     dflat <- fixed(2); label("Degree of flatness DF (unitless)") # supplement 'DF=degree of flatness; 2'
     v_stomach0 <- fixed(300); label("Initial stomach volume Vs,0 (mL)") # Table 3 Vs '300 to 5' mL; Table 2 50 mL SGF + 250 mL water
     v_duodenum <- fixed(50); label("Duodenal volume Vd (mL)") # Table 3 Vd = 50 mL
-    ksec <- fixed(1); label("Gastric and duodenal secretion flow ksec,s = ksec,d (mL/min)") # Table 3 ksec_s = ksec_d = 1 mL/min; supplement 0.001 L/min
+    q_stomach_duodenum_secretion <- fixed(1); label("Gastric and duodenal secretion flow ksec,s = ksec,d (mL/min)") # Table 3 ksec_s = ksec_d = 1 mL/min; supplement 0.001 L/min
     tcap <- fixed(45); label("Time after which gastric emptying and secretion stop (min)") # supplement '(if t > 45 min, t = 45)' and '(if t > 45 min, ksec = 0)'
     sol_stomach <- fixed(0.08); label("Valsartan solubility in the stomach, pH 2.0 Cs(s) (mg/mL)") # Table 3 Cs at pH 2.0 = 0.08 mg/mL
     sol_intestine <- fixed(9.21); label("Valsartan solubility in duodenum and jejunum, pH 6.8 Cs(d) = Cs(j) (mg/mL)") # Table 3 Cs at pH 6.8 = 9.21 mg/mL (pH assignment assumed; see vignette)
@@ -193,12 +193,12 @@ GonzalezAlvarez_2024_valsartan <- function() {
     if (t > tcap) tc <- tcap
     v_stomach <- v_stomach0 * exp(-kge * tc)
     dv_stomach <- -kge * v_stomach
-    ksec_t <- ksec
+    ksec_t <- q_stomach_duodenum_secretion
     if (t > tcap) {
       dv_stomach <- 0
       ksec_t <- 0
     }
-    v_jejunum <- v_stomach0 * (1 - exp(-kge * tc)) + 2 * ksec * tc
+    v_jejunum <- v_stomach0 * (1 - exp(-kge * tc)) + 2 * q_stomach_duodenum_secretion * tc
     q_stomach <- -dv_stomach + ksec_t
     q_duodenum <- -dv_stomach + ksec_t + ksec_t
 

@@ -87,7 +87,7 @@ Chauzy_2022_metronidazole_pbpk <- function() {
     qc <- fixed(312); label("Cardiac output (L/h)") # Table 4: CO 312 L/h
     q_brain <- fixed(42); label("Brain blood flow (L/h)") # Table 4: Qbrain 42 L/h
     q_bulk <- fixed(0.0105); label("Bulk flow from brain ECF to CSF (L/h)") # Table 4: Qbulk 0.0105 L/h
-    q_sink_physio <- fixed(0.024); label("Physiological CSF sink (absorption) flow (L/h)") # Table 4: Qsink,physio 0.024 L/h
+    q_csf_sink_physiological <- fixed(0.024); label("Physiological CSF sink (absorption) flow (L/h)") # Table 4: Qsink,physio 0.024 L/h
     v_blood <- fixed(5.85); label("Blood volume (L)") # Table 4: Vblood 5.85 L
     v_brain_vascular <- fixed(0.0637); label("Brain vascular volume (L)") # Table 4: Vbrain,vasc 0.0637 L
     v_ecf <- fixed(0.24); label("Brain ECF volume (L)") # Table 4: VECF 0.24 L
@@ -118,7 +118,7 @@ Chauzy_2022_metronidazole_pbpk <- function() {
     # EVD flow (L/h) and the CSF sink flow it displaces (Eq. 7), floored at 0
     # when the drain exceeds the physiological sink flow (Figure 4 caption).
     q_evd <- CSF_DRAIN_VOL_24H / 1000 / 24
-    q_sink <- q_sink_physio - q_evd
+    q_sink <- q_csf_sink_physiological - q_evd
     if (q_sink < 0) q_sink <- 0
 
     c_blood <- central / v_blood

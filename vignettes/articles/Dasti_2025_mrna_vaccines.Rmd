@@ -257,7 +257,7 @@ tLa <- crossTime(sm$time, sm$MHCbPM, 0.01 * mx, FALSE)
 dtMin <- c(tM, tH - tM, tHa - tH, tMa - tHa, tLa - tMa)
 stopifnot(length(dtMin) == 5, all(dtMin > 0))
 
-published <- vapply(c("ktrmmdc", "ktrhmdc", "katrhmdc", "katrmmdc", "katrlmdc"),
+published <- vapply(c("ktr_mmdc", "ktr_hmdc", "katr_hmdc", "katr_mmdc", "katr_lmdc"),
                     function(p) as.numeric(mods$general$theta[p]), numeric(1))
 stopifnot(!anyNA(published))
 layerTab <- data.frame(
@@ -281,7 +281,7 @@ maximum MHC-II/antigen count per mature dendritic cell, which was taken from
 the same construction.
 
 ```{r nmax-check}
-nmax <- as.numeric(mods$general$theta["nmaxmhcmdc"])
+nmax <- as.numeric(mods$general$theta["nmax_mhcmdc"])
 stopifnot(is.finite(nmax), nmax > 0)
 cat(sprintf("molecular-layer peak = %.0f molecules; tissue-layer NmaxMHC = %.0f (ratio %.3f)\n",
             mx, nmax, mx / nmax))
@@ -465,11 +465,11 @@ lymph node to blood.
 
 ```{r over60-params}
 pnames <- c(delayb = "activated B -> germinal centre",
-            kprolabm = "memory-B-derived proliferation",
+            kprol_abm = "memory-B-derived proliferation",
             kln2blpc = "plasma cell, lymph node -> blood",
-            kactmb = "memory B activation",
-            kprolabn = "naive-B-derived proliferation",
-            kactnt = "naive T activation")
+            kact_mb = "memory B activation",
+            kprol_abn = "naive-B-derived proliferation",
+            kact_nt = "naive T activation")
 getTh <- function(m, p) {
   v <- as.numeric(m$theta[p])
   if (length(v) != 1L || !is.finite(v)) stop("no theta '", p, "'")
@@ -492,7 +492,7 @@ stopifnot(length(rat) == 6, !anyNA(rat))
 # delayB is by far the largest change, and it is a DECREASE.
 stopifnot(rat[["delayb"]] < 0.1,
           rat[["delayb"]] == min(rat),
-          rat[["kprolabm"]] < 1, rat[["kln2blpc"]] < 1)
+          rat[["kprol_abm"]] < 1, rat[["kln2blpc"]] < 1)
 ```
 
 Every element of the paper's narrative holds: `delayB` falls ~21-fold and is

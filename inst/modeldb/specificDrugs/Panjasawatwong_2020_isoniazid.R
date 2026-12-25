@@ -112,7 +112,7 @@ Panjasawatwong_2020_isoniazid <- function() {
     # 150-mL adult volume (the equation as typeset has misplaced brackets and
     # no /100; see the vignette)
     agep <- AGE^1.071
-    vcsf <- 0.150 * (38.78 + agep * (102.6 - 38.78) / (agep + 1.297^1.071)) / 100
+    v_csf <- 0.150 * (38.78 + agep * (102.6 - 38.78) / (agep + 1.297^1.071)) / 100
 
     # 2. Individual parameters
     cl <- exp(lcl + etalcl) * (WT / 10.9)^e_wt_cl * (mf / mf_ref) *
@@ -128,7 +128,7 @@ Panjasawatwong_2020_isoniazid <- function() {
 
     # 3. ODE system (Fig 2: central-to-CSF flux QCSF * fu * PC / Vc, return QCSF / VCSF)
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
     d/dt(depot) <- -ktr * depot
     d/dt(transit1) <- ktr * depot - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2

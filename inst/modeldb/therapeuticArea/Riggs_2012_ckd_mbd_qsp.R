@@ -279,11 +279,11 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     # =====================================================================
 
     # ---- Renal function forcing function, equation (1) -------------------
-    gfrasymptote <- fixed(10)   ; label("Asymptotic glomerular filtration rate at t = infinity (mL/min)")  # eq (1)
-    gfrdecline   <- fixed(90)   ; label("Decline in glomerular filtration rate from baseline to asymptote (mL/min)")  # eq (1)
-    gfrkdecay    <- fixed(0.27) ; label("First-order rate constant of glomerular filtration rate decline (1/year)")   # eq (1)
-    hoursperyear <- fixed(8766) ; label("Hours per year used to convert the equation (1) timescale (h/year)")         # obm:765
-    mlminperlh   <- fixed(16.667) ; label("Conversion from mL/min to L/h (mL/min/(L/h))")                            # obm:263, obm:764
+    gfr_asymptote <- fixed(10)   ; label("Asymptotic glomerular filtration rate at t = infinity (mL/min)")  # eq (1)
+    gfr_decline   <- fixed(90)   ; label("Decline in glomerular filtration rate from baseline to asymptote (mL/min)")  # eq (1)
+    gfr_kdecay    <- fixed(0.27) ; label("First-order rate constant of glomerular filtration rate decline (1/year)")   # eq (1)
+    hours_per_year <- fixed(8766) ; label("Hours per year used to convert the equation (1) timescale (h/year)")         # obm:765
+    ml_min_per_l_h   <- fixed(16.667) ; label("Conversion from mL/min to L/h (mL/min/(L/h))")                            # obm:263, obm:764
 
     # ---- Distribution volume ---------------------------------------------
     V1 <- fixed(14.0) ; label("Extracellular fluid volume, shared by PTH, calcium, phosphate and calcitriol (L)")  # eq (2) (PTHconc = PTH / 14 L); obm:54
@@ -293,43 +293,43 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     # normalised feedback terms divide by, so they are parameters rather
     # than literals in model().
     pthinit        <- fixed(53.90)      ; label("Baseline plasma PTH amount (pmol)")                       # eq (2); obm:225
-    ptpoolinit     <- fixed(0.50)       ; label("Baseline parathyroid gland pool; fraction of maximal (fraction)")   # eq (3); obm:226
-    pthyperinit    <- fixed(1.00)       ; label("Baseline parathyroid gland hypertrophy (unitless)")          # eq (4); obm:227
-    ctriolinit     <- fixed(1260.0)     ; label("Baseline plasma calcitriol amount (pmol)")                # obm:228
-    aohinitfactor  <- fixed(10.0)       ; label("Divisor giving baseline 1-alpha-hydroxylase from baseline calcitriol (unitless)")  # obm:42
+    pt_pool_init     <- fixed(0.50)       ; label("Baseline parathyroid gland pool; fraction of maximal (fraction)")   # eq (3); obm:226
+    pt_hyper_init    <- fixed(1.00)       ; label("Baseline parathyroid gland hypertrophy (unitless)")          # eq (4); obm:227
+    ctriol_init     <- fixed(1260.0)     ; label("Baseline plasma calcitriol amount (pmol)")                # obm:228
+    aoh_init_factor  <- fixed(10.0)       ; label("Divisor giving baseline 1-alpha-hydroxylase from baseline calcitriol (unitless)")  # obm:42
     cainit         <- fixed(32.90)      ; label("Baseline plasma calcium amount (mmol)")                   # obm:229
-    eccphosinit    <- fixed(16.8)       ; label("Baseline extracellular phosphate amount (mmol)")          # obm:230
+    ecc_phos_init    <- fixed(16.8)       ; label("Baseline extracellular phosphate amount (mmol)")          # obm:230
     gutcainit      <- fixed(1.58471)    ; label("Baseline gut calcium amount (mmol)")                      # obm:231
-    gutcaabsinit   <- fixed(0.50)       ; label("Baseline calcitriol-dependent gut calcium absorption capacity (fraction)")  # obm:232
+    gut_ca_abs_init   <- fixed(0.50)       ; label("Baseline calcitriol-dependent gut calcium absorption capacity (fraction)")  # obm:232
     hapinit        <- fixed(1.00)       ; label("Baseline hydroxyapatite deposition capacity (unitless)")     # obm:233
-    phosgutinit    <- fixed(0.839)      ; label("Baseline dietary phosphate amount in gut (mmol)")         # obm:234
-    intrapoinit    <- fixed(3226.0)     ; label("Baseline intracellular phosphate amount (mmol)")          # obm:235
+    phos_gut_init    <- fixed(0.839)      ; label("Baseline dietary phosphate amount in gut (mmol)")         # obm:234
+    intra_po_init    <- fixed(3226.0)     ; label("Baseline intracellular phosphate amount (mmol)")          # obm:235
     ocinit         <- fixed(0.00115398) ; label("Baseline active osteoclasts (pmol/L)")                    # obm:236
     robinit        <- fixed(0.00104122) ; label("Baseline responding osteoblasts (pmol/L)")                # obm:237
     ranklinit      <- fixed(0.40)       ; label("Baseline free RANK ligand (pmol/L)")                      # obm:238
     rankinit       <- fixed(10.0)       ; label("Baseline free RANK (pmol/L)")                             # obm:239
     opginit        <- fixed(4.0)        ; label("Baseline free osteoprotegerin (pmol/L)")                  # obm:240
-    bonecaexchinit <- fixed(100.0)      ; label("Baseline immediately exchangeable bone calcium (mmol)")   # obm:241
-    bonecanonexchinit <- fixed(24900.0) ; label("Baseline non-exchangeable bone calcium (mmol)")           # obm:242
+    bone_ca_exch_init <- fixed(100.0)      ; label("Baseline immediately exchangeable bone calcium (mmol)")   # obm:241
+    bone_ca_non_exch_init <- fixed(24900.0) ; label("Baseline non-exchangeable bone calcium (mmol)")           # obm:242
     rx2init        <- fixed(10.0)       ; label("Baseline RUNX2 (unitless)")                        # obm:243
     crebinit       <- fixed(10.0)       ; label("Baseline CREB (unitless)")                         # obm:244
     bcl2init       <- fixed(100.0)      ; label("Baseline BCL-2, the product of baseline RUNX2 and CREB (unitless)")  # obm:245
-    bmdlsinit      <- fixed(1.0)        ; label("Baseline lumbar spine bone mineral density; ratio to baseline (unitless)")            # obm:260
+    bmd_ls_init      <- fixed(1.0)        ; label("Baseline lumbar spine bone mineral density; ratio to baseline (unitless)")            # obm:260
     obtot0         <- fixed(0.00501324) ; label("Baseline total osteoblasts (pmol/L)")                     # obm:49
-    fracobfast     <- fixed(0.797629)   ; label("Fraction of baseline osteoblasts in the fast-turnover pool (unitless)")     # obm:154
+    frac_obfast     <- fixed(0.797629)   ; label("Fraction of baseline osteoblasts in the fast-turnover pool (unitless)")     # obm:154
     pic0           <- fixed(0.228142)   ; label("Baseline active TGF-beta concentration, also the baseline Pic feedback value (pmol/L)")  # obm:148
     tgfbscale      <- fixed(1000.0)     ; label("Ratio of baseline latent to baseline active TGF-beta (unitless)")           # obm:36, obm:308
 
     # ---- Calcium fluxes: bone, gut, kidney -------------------------------
     caday      <- fixed(88.0)     ; label("Daily calcium turnover between plasma and the exchangeable bone pool (mmol/day)")  # obm:55
-    fracj14    <- fixed(0.107763) ; label("Osteoclast-dependent fraction of calcium flux from bone to plasma (unitless)")     # obm:57
+    frac_j14    <- fixed(0.107763) ; label("Osteoclast-dependent fraction of calcium flux from bone to plasma (unitless)")     # obm:57
     j14ocmax   <- fixed(0.543488) ; label("Maximal osteoclast-driven bone-to-plasma calcium flux term (1/h)")                 # obm:58
     j14ocgam   <- fixed(1.6971)   ; label("Hill exponent of the osteoclast effect on bone-to-plasma calcium flux (unitless)") # obm:59
-    fracj15    <- fixed(0.114376) ; label("Hydroxyapatite-dependent fraction of calcium flux from plasma to bone (unitless)") # obm:60
+    frac_j15    <- fixed(0.114376) ; label("Hydroxyapatite-dependent fraction of calcium flux from plasma to bone (unitless)") # obm:60
     k14a       <- fixed(0.0000244437) ; label("Rate constant for calcium transfer from non-exchangeable to exchangeable bone (1/h)")  # obm:87
     hapmrt     <- fixed(3.60609)  ; label("Mean residence time of the hydroxyapatite deposition-capacity signal (h)")         # obm:88
     capratio   <- fixed(0.464)    ; label("Molar ratio of phosphate to calcium in hydroxyapatite (unitless)")                 # obm:300, obm:377
-    oralca     <- fixed(1.002291667) ; label("Oral calcium intake rate, 24.055 mmol/day (mmol/h)")                            # obm:134 (24.055/24)
+    oral_ca     <- fixed(1.002291667) ; label("Oral calcium intake rate, 24.055 mmol/day (mmol/h)")                            # obm:134 (24.055/24)
     t28        <- fixed(0.9)      ; label("Maximal saturable gut-to-plasma calcium transfer rate (1/h)")                      # obm:133
     t310       <- fixed(0.105929) ; label("Fraction of the maximal gut-to-plasma calcium rate attained at baseline gut calcium (unitless)")  # obm:135
     t81        <- fixed(0.75)     ; label("Half-saturation gut calcium amount for calcitriol-dependent absorption (mmol)")    # obm:131
@@ -344,24 +344,24 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     t16        <- fixed(1.06147)  ; label("Maximal fold-effect of PTH on renal calcium reabsorption (unitless)")              # obm:82
     t7         <- fixed(2.0)      ; label("Maximal fold-effect of calcitriol on renal calcium excretion (unitless)")          # obm:106
     t9         <- fixed(90.0)     ; label("Calcitriol concentration at half-maximal effect on renal calcium excretion (pmol/L)")  # obm:107
-    cafiltfu   <- fixed(0.6)      ; label("Fraction of plasma calcium unbound and available for glomerular filtration (unitless)")  # obm:447
-    cafiltpthdep <- fixed(0.5)    ; label("Fraction of filtered calcium reabsorbed by the PTH-dependent route (unitless)")    # obm:447
-    reabsmaxslope <- fixed(0.3)   ; label("Slope of maximal tubular calcium reabsorption on filtration rate (unitless)")      # obm:453
-    reabsmaxint <- fixed(0.149997) ; label("Intercept of maximal tubular calcium reabsorption (mmol/h)")                      # obm:453
+    ca_filt_fu   <- fixed(0.6)      ; label("Fraction of plasma calcium unbound and available for glomerular filtration (unitless)")  # obm:447
+    ca_filt_pth_dep <- fixed(0.5)    ; label("Fraction of filtered calcium reabsorbed by the PTH-dependent route (unitless)")    # obm:447
+    reabs_max_slope <- fixed(0.3)   ; label("Slope of maximal tubular calcium reabsorption on filtration rate (unitless)")      # obm:453
+    reabs_max_int <- fixed(0.149997) ; label("Intercept of maximal tubular calcium reabsorption (mmol/h)")                      # obm:453
 
     # ---- Phosphate --------------------------------------------------------
-    oralphos     <- fixed(0.4375)   ; label("Oral phosphate intake rate, 10.5 mmol/day (mmol/h)")                            # obm:116 (10.5/24)
-    fracphosabs  <- fixed(0.7)      ; label("Fraction of dietary phosphate absorbed (unitless)")                             # obm:117 (F12)
+    oral_phos     <- fixed(0.4375)   ; label("Oral phosphate intake rate, 10.5 mmol/day (mmol/h)")                            # obm:116 (10.5/24)
+    frac_phos_abs  <- fixed(0.7)      ; label("Fraction of dietary phosphate absorbed (unitless)")                             # obm:117 (F12)
     t52          <- fixed(0.365)    ; label("First-order rate constant of phosphate absorption from gut (1/h)")              # obm:115
     t49          <- fixed(51.8)     ; label("Rate constant for phosphate movement from extracellular to intracellular pool (L/h)")  # obm:118
     t55          <- fixed(0.019268) ; label("Rate constant for phosphate movement from intracellular to extracellular pool (1/h)")  # obm:119
     t46          <- fixed(1.142)    ; label("Renal tubular phosphate reabsorption threshold concentration (mmol/L)")         # obm:114
-    phosfiltfrac <- fixed(0.88)     ; label("Fraction of plasma phosphate available for glomerular filtration (unitless)")   # obm:487
-    phosbase     <- fixed(1.2)      ; label("Baseline extracellular phosphate concentration (mmol/L)")                       # obm:419, obm:429
-    phoseff0     <- fixed(1.52493)  ; label("Effect of phosphate on 1-alpha-hydroxylase at zero phosphate (unitless)")       # obm:100
-    phoseff50    <- fixed(1.3021)   ; label("Phosphate concentration at half-maximal inhibition of 1-alpha-hydroxylase (mmol/L)")  # obm:101
-    phoseffgam   <- fixed(8.25229)  ; label("Hill exponent of phosphate inhibition of 1-alpha-hydroxylase (unitless)")       # obm:102
-    po4inhpthgam <- fixed(0.0)      ; label("Hill exponent of the direct phosphate effect on 1-alpha-hydroxylase, not activated in this model (unitless)")  # obm:103
+    phos_filt_frac <- fixed(0.88)     ; label("Fraction of plasma phosphate available for glomerular filtration (unitless)")   # obm:487
+    phos_base     <- fixed(1.2)      ; label("Baseline extracellular phosphate concentration (mmol/L)")                       # obm:419, obm:429
+    phos_eff0     <- fixed(1.52493)  ; label("Effect of phosphate on 1-alpha-hydroxylase at zero phosphate (unitless)")       # obm:100
+    phos_eff50    <- fixed(1.3021)   ; label("Phosphate concentration at half-maximal inhibition of 1-alpha-hydroxylase (mmol/L)")  # obm:101
+    phos_eff_gam   <- fixed(8.25229)  ; label("Hill exponent of phosphate inhibition of 1-alpha-hydroxylase (unitless)")       # obm:102
+    po4inh_pthgam <- fixed(0.0)      ; label("Hill exponent of the direct phosphate effect on 1-alpha-hydroxylase, not activated in this model (unitless)")  # obm:103
 
     # ---- PTH, parathyroid gland, calcitriol -------------------------------
     kout        <- fixed(7.142857143) ; label("First-order PTH elimination rate constant, printed as 7.14 in equation (2) (1/h)")  # eq (2); obm:142 (100/14)
@@ -371,41 +371,41 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     spthbase    <- fixed(385.0)    ; label("PTH secretion rate at baseline, used to back-solve the CaSR half-saturation constant (pmol/h)")  # eq (2) text; obm:568
     t70         <- fixed(0.01)     ; label("Scale of the calcitriol effect on parathyroid gland pool turnover (1/h)")        # eq (3); obm:108
     t71         <- fixed(0.03)     ; label("Scale factor inside the tanh of the parathyroid pool feedback (L/pmol)")         # eq (3); obm:109
-    scaeffgam   <- fixed(0.9)      ; label("Hill exponent of calcium on the parathyroid pool calcitriol set-point (unitless)")  # eq (3); obm:99
-    ctriolsetpt <- fixed(90.0)     ; label("Calcitriol set-point of the parathyroid pool feedback at baseline calcium (pmol/L)")  # eq (3); obm:476
+    sca_eff_gam   <- fixed(0.9)      ; label("Hill exponent of calcium on the parathyroid pool calcitriol set-point (unitless)")  # eq (3); obm:99
+    ctriol_set_pt <- fixed(90.0)     ; label("Calcitriol set-point of the parathyroid pool feedback at baseline calcium (pmol/L)")  # eq (3); obm:476
     ptout       <- fixed(0.0001604) ; label("First-order turnover rate constant of parathyroid gland hypertrophy (1/h)")     # eq (4); obm:141
-    ctriolmax   <- fixed(4.1029)   ; label("Parathyroid hypertrophy drive at zero calcitriol, printed as 4.1 in equation (4) (unitless)")  # eq (4); obm:139
-    ctriolmin   <- fixed(0.9)      ; label("Parathyroid hypertrophy drive at infinite calcitriol; 4.1029 - 0.9 is the 3.2 of equation (4) (unitless)")  # eq (4); obm:140
-    ctriolptgam <- fixed(12.5033)  ; label("Hill exponent of calcitriol on parathyroid hypertrophy, printed as 12.5 in equation (4) (unitless)")  # eq (4); obm:138
+    ctriol_max   <- fixed(4.1029)   ; label("Parathyroid hypertrophy drive at zero calcitriol, printed as 4.1 in equation (4) (unitless)")  # eq (4); obm:139
+    ctriol_min   <- fixed(0.9)      ; label("Parathyroid hypertrophy drive at infinite calcitriol; 4.1029 - 0.9 is the 3.2 of equation (4) (unitless)")  # eq (4); obm:140
+    ctriol_ptgam <- fixed(12.5033)  ; label("Hill exponent of calcitriol on parathyroid hypertrophy, printed as 12.5 in equation (4) (unitless)")  # eq (4); obm:138
     t64         <- fixed(0.05)     ; label("First-order elimination rate constant of 1-alpha-hydroxylase (1/h)")             # obm:83
     t65         <- fixed(6.3)      ; label("Maximal 1-alpha-hydroxylase production rate (pmol/h)")                           # obm:84
     t67         <- fixed(1.54865)  ; label("PTH concentration at half-maximal 1-alpha-hydroxylase production (pmol/L)")      # obm:85
-    alphohgam   <- fixed(0.111241) ; label("Hill exponent of PTH on 1-alpha-hydroxylase production (unitless)")              # obm:86
+    alph_ohgam   <- fixed(0.111241) ; label("Hill exponent of PTH on 1-alpha-hydroxylase production (unitless)")              # obm:86
     t69         <- fixed(0.10)     ; label("First-order calcitriol elimination rate constant (1/h)")                         # obm:104
 
     # ---- Bone cells: TGF-beta, osteoblast and osteoclast control ----------
     da          <- fixed(0.02916666667) ; label("Osteoclast and precursor differentiation rate constant, 0.7/day (1/h)")     # obm:63 (0.7/24)
     kb          <- fixed(0.000605516) ; label("Baseline osteoblast elimination rate constant (1/h)")                         # obm:152
-    kouttgf0    <- fixed(0.0000298449) ; label("Baseline first-order elimination rate constant of latent TGF-beta (1/h)")    # obm:65
-    kouttgfgam  <- fixed(0.919131) ; label("Hill exponent of latent TGF-beta on its own elimination (unitless)")             # obm:66
-    obtgfgam    <- fixed(0.0111319) ; label("Hill exponent of osteoblasts on latent TGF-beta production (unitless)")         # obm:64
-    octgfgam    <- fixed(0.593891) ; label("Hill exponent of osteoclasts on TGF-beta activation (unitless)")                 # obm:67
-    emaxpicrob  <- fixed(3.9745)   ; label("Maximal active-TGF-beta effect on responding-osteoblast production (unitless)")  # obm:68
+    kout_tgf0    <- fixed(0.0000298449) ; label("Baseline first-order elimination rate constant of latent TGF-beta (1/h)")    # obm:65
+    kout_tgfgam  <- fixed(0.919131) ; label("Hill exponent of latent TGF-beta on its own elimination (unitless)")             # obm:66
+    obtgf_gam    <- fixed(0.0111319) ; label("Hill exponent of osteoblasts on latent TGF-beta production (unitless)")         # obm:64
+    octgf_gam    <- fixed(0.593891) ; label("Hill exponent of osteoclasts on TGF-beta activation (unitless)")                 # obm:67
+    emax_pic_rob  <- fixed(3.9745)   ; label("Maximal active-TGF-beta effect on responding-osteoblast production (unitless)")  # obm:68
     picrobgam   <- fixed(1.80968)  ; label("Hill exponent of active TGF-beta on responding-osteoblast production (unitless)") # obm:69
-    fracpicrob  <- fixed(0.883824) ; label("Baseline fraction of the responding-osteoblast TGF-beta effect that is ligand independent (unitless)")  # obm:70
-    emaxpicob   <- fixed(0.251636) ; label("Maximal active-TGF-beta effect on osteoblast differentiation (unitless)")        # obm:73
+    frac_pic_rob  <- fixed(0.883824) ; label("Baseline fraction of the responding-osteoblast TGF-beta effect that is ligand independent (unitless)")  # obm:70
+    emax_pic_ob   <- fixed(0.251636) ; label("Maximal active-TGF-beta effect on osteoblast differentiation (unitless)")        # obm:73
     picobgam    <- fixed(0.122313) ; label("Hill exponent of active TGF-beta on osteoblast differentiation (unitless)")      # obm:71
-    fracpicob   <- fixed(0.000244818) ; label("Baseline fraction of the osteoblast-differentiation TGF-beta effect that is ligand independent (unitless)")  # obm:72
-    emaxpicoc   <- fixed(1.9746)   ; label("Maximal active-TGF-beta effect on osteoclast differentiation (unitless)")        # obm:77
+    frac_pic_ob   <- fixed(0.000244818) ; label("Baseline fraction of the osteoblast-differentiation TGF-beta effect that is ligand independent (unitless)")  # obm:72
+    emax_pic_oc   <- fixed(1.9746)   ; label("Maximal active-TGF-beta effect on osteoclast differentiation (unitless)")        # obm:77
     picocgam    <- fixed(1.0168)   ; label("Hill exponent of active TGF-beta on osteoclast differentiation (unitless)")      # obm:79
-    fracpicoc   <- fixed(0.878215) ; label("Baseline fraction of the osteoclast-differentiation TGF-beta effect that is ligand independent (unitless)")  # obm:78
+    frac_pic_oc   <- fixed(0.878215) ; label("Baseline fraction of the osteoclast-differentiation TGF-beta effect that is ligand independent (unitless)")  # obm:78
     e0meff      <- fixed(0.388267) ; label("RANK-RANKL-complex effect on osteoclast formation at zero complex (unitless)")   # obm:74
-    emaxmeffoc  <- fixed(3.15667)  ; label("Maximal RANK-RANKL-complex effect on osteoclast formation (unitless)")           # obm:75
-    kinocgam    <- fixed(8.53065)  ; label("Hill exponent of the RANK-RANKL complex on osteoclast formation (unitless)")     # obm:76
-    mocratiogam <- fixed(0.603754) ; label("Hill exponent of the RANK-RANKL-complex-to-osteoclast ratio on bone calcium release (unitless)")  # obm:62
+    emax_meff_oc  <- fixed(3.15667)  ; label("Maximal RANK-RANKL-complex effect on osteoclast formation (unitless)")           # obm:75
+    kin_ocgam    <- fixed(8.53065)  ; label("Hill exponent of the RANK-RANKL complex on osteoclast formation (unitless)")     # obm:76
+    moc_ratio_gam <- fixed(0.603754) ; label("Hill exponent of the RANK-RANKL-complex-to-osteoclast ratio on bone calcium release (unitless)")  # obm:62
     picobgamkb  <- fixed(2.92375)  ; label("Hill exponent of active TGF-beta on osteoblast apoptosis (unitless)")            # obm:120
-    multpicobkb <- fixed(3.11842)  ; label("Osteoblast-apoptosis TGF-beta effect at zero active TGF-beta, as a multiple of Pic0 (unitless)")  # obm:121
-    fracpic0kb  <- fixed(0.764028) ; label("Osteoblast-apoptosis TGF-beta effect at infinite active TGF-beta, as a fraction of Pic0 (unitless)")  # obm:122
+    mult_pic_ob_kb <- fixed(3.11842)  ; label("Osteoblast-apoptosis TGF-beta effect at zero active TGF-beta, as a multiple of Pic0 (unitless)")  # obm:121
+    frac_pic_0kb  <- fixed(0.764028) ; label("Osteoblast-apoptosis TGF-beta effect at infinite active TGF-beta, as a fraction of Pic0 (unitless)")  # obm:122
     frackb      <- fixed(0.313186) ; label("Fraction of the osteoblast apoptosis rate applying to the slow-turnover pool (unitless)")  # obm:130
 
     # ---- RANK / RANK-ligand / osteoprotegerin axis ------------------------
@@ -414,40 +414,40 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     k3          <- fixed(0.00000624) ; label("Association rate constant of RANK with RANK ligand (L/pmol/h)")                # obm:52
     k4          <- fixed(0.112013)   ; label("Dissociation rate constant of the RANK-RANK-ligand complex (1/h)")             # obm:53
     koutl       <- fixed(0.00293273) ; label("First-order elimination rate constant of free RANK ligand (1/h)")              # obm:89
-    koutrnk     <- fixed(0.00323667) ; label("First-order elimination rate constant of free RANK (1/h)")                     # obm:61
-    kinrnkgam   <- fixed(0.151825)   ; label("Hill exponent of active TGF-beta on RANK production (unitless)")               # obm:60
-    koutopg     <- fixed(15.8885)    ; label("First-order elimination rate constant of free osteoprotegerin (1/h)")          # obm:151 (kO)
-    opgpth50    <- fixed(3.85)       ; label("PTH concentration at half-maximal suppression of osteoprotegerin production (pmol/L)")  # obm:91
-    osteoeffectgam <- fixed(0.173833) ; label("Hill exponent of osteoblasts on RANK-ligand production (unitless)")           # obm:90
-    emaxlpth    <- fixed(1.30721)    ; label("Maximal PTH effect on RANK-ligand production (unitless)")                      # obm:150
+    kout_rnk     <- fixed(0.00323667) ; label("First-order elimination rate constant of free RANK (1/h)")                     # obm:61
+    kin_rnkgam   <- fixed(0.151825)   ; label("Hill exponent of active TGF-beta on RANK production (unitless)")               # obm:60
+    kout_opg     <- fixed(15.8885)    ; label("First-order elimination rate constant of free osteoprotegerin (1/h)")          # obm:151 (kO)
+    opg_pth50    <- fixed(3.85)       ; label("PTH concentration at half-maximal suppression of osteoprotegerin production (pmol/L)")  # obm:91
+    osteo_effect_gam <- fixed(0.173833) ; label("Hill exponent of osteoblasts on RANK-ligand production (unitless)")           # obm:90
+    emax_lpth    <- fixed(1.30721)    ; label("Maximal PTH effect on RANK-ligand production (unitless)")                      # obm:150
     e0rankl     <- fixed(3.80338)    ; label("Osteoclast survival factor at zero RANK-ligand occupancy (unitless)")          # obm:80
     emaxl       <- fixed(0.469779)   ; label("Osteoclast survival factor at maximal RANK-ligand occupancy (unitless)")       # obm:81
-    lsurvocgam  <- fixed(3.09023)    ; label("Hill exponent of RANK-ligand occupancy on osteoclast survival (unitless)")     # obm:153
+    lsurv_ocgam  <- fixed(3.09023)    ; label("Hill exponent of RANK-ligand occupancy on osteoclast survival (unitless)")     # obm:153
     pilscale    <- fixed(10.0)       ; label("Scale factor converting the RANK-RANK-ligand complex to the osteoclast-survival driver (unitless)")  # obm:350
 
     # ---- Intracellular RUNX2 / CREB / BCL-2 cascade -----------------------
     rx2kout0    <- fixed(0.693)   ; label("Baseline first-order elimination rate constant of RUNX2 (1/h)")                   # obm:92
-    e0rx2kout   <- fixed(0.125)   ; label("RUNX2 elimination rate constant at zero PTH (1/h)")                               # obm:93
-    emaxpthrx2x <- fixed(5.0)     ; label("Maximal PTH effect on the RUNX2 elimination rate constant (1/h)")                 # obm:94
-    e0crebkin   <- fixed(0.5)     ; label("CREB production at zero PTH, as a fraction of baseline (unitless)")               # obm:95
-    emaxpthcreb <- fixed(3.39745) ; label("Maximal PTH effect on CREB production (unitless)")                                # obm:96
-    crebkout    <- fixed(0.00279513) ; label("First-order elimination rate constant of CREB (1/h)")                          # obm:97
-    bcl2kout    <- fixed(0.693)   ; label("First-order elimination rate constant of BCL-2, a 1-h half-life (1/h)")           # obm:98
+    e0_rx2_kout   <- fixed(0.125)   ; label("RUNX2 elimination rate constant at zero PTH (1/h)")                               # obm:93
+    emax_pthrx2x <- fixed(5.0)     ; label("Maximal PTH effect on the RUNX2 elimination rate constant (1/h)")                 # obm:94
+    e0_creb_kin   <- fixed(0.5)     ; label("CREB production at zero PTH, as a fraction of baseline (unitless)")               # obm:95
+    emax_pthcreb <- fixed(3.39745) ; label("Maximal PTH effect on CREB production (unitless)")                                # obm:96
+    creb_kout    <- fixed(0.00279513) ; label("First-order elimination rate constant of CREB (1/h)")                          # obm:97
+    bcl2_kout    <- fixed(0.693)   ; label("First-order elimination rate constant of BCL-2, a 1-h half-life (1/h)")           # obm:98
     runx2thresh <- fixed(105.0)   ; label("BCL-2 threshold above which RUNX2 tracks BCL-2 (unitless)")                # obm:517
     runx2offset <- fixed(90.0)    ; label("Offset subtracted from BCL-2 to give RUNX2 above the threshold (unitless)") # obm:517
     runx20      <- fixed(10.0)    ; label("RUNX2 value below the BCL-2 threshold, and its reference value (unitless)") # obm:129
     runkbgam    <- fixed(3.81644) ; label("Hill exponent of RUNX2 on the osteoblast apoptosis rate constant (unitless)")     # obm:124
-    runkbmaxfact <- fixed(0.638114) ; label("Maximal RUNX2-driven reduction in the osteoblast apoptosis rate constant, as a fraction (unitless)")  # obm:128
-    e0runx2kbefffact <- fixed(1.01) ; label("Osteoblast apoptosis rate constant at zero RUNX2, as a multiple of kb (unitless)")  # obm:123
+    run_kb_max_fact <- fixed(0.638114) ; label("Maximal RUNX2-driven reduction in the osteoblast apoptosis rate constant, as a fraction (unitless)")  # obm:128
+    e0_runx2kb_eff_fact <- fixed(1.01) ; label("Osteoblast apoptosis rate constant at zero RUNX2, as a multiple of kb (unitless)")  # obm:123
 
     # ---- Lumbar spine BMD, equation (5) ----------------------------------
     # The only three parameters this paper estimated. In OpenBoneMin these
     # are the "DEN" parameter set (koutBMDlsDEN, gamOClsDEN), which carries
     # exactly the values this paper prints; gamOB differs (see vignette
     # Errata) and the published 0.0739 governs.
-    koutbmdls <- 0.000145 ; label("First-order lumbar spine BMD elimination rate constant (1/h)")           # Results p 49S; obm:171
-    gamob     <- 0.0739   ; label("Exponent of the relative change in bone-specific alkaline phosphatase on BMD formation (unitless)")  # Results p 49S
-    gamocls   <- 0.0679   ; label("Exponent of the relative change in serum CTx on BMD elimination (unitless)")  # Results p 49S; obm:175
+    kout_bmdls <- 0.000145 ; label("First-order lumbar spine BMD elimination rate constant (1/h)")           # Results p 49S; obm:171
+    gam_ob     <- 0.0739   ; label("Exponent of the relative change in bone-specific alkaline phosphatase on BMD formation (unitless)")  # Results p 49S
+    gam_ocls   <- 0.0679   ; label("Exponent of the relative change in serum CTx on BMD elimination (unitless)")  # Results p 49S; obm:175
   })
 
   model({
@@ -471,16 +471,16 @@ Riggs_2012_ckd_mbd_qsp <- function() {
 
     # ---- Renal function, equation (1) ------------------------------------
     # Printed in mL/min; the flux equations below consume it as L/h.
-    gfrMLmin <- gfrasymptote + gfrdecline * exp(-gfrkdecay * t / hoursperyear)
-    gfr <- gfrMLmin / mlminperlh
+    gfrMLmin <- gfr_asymptote + gfr_decline * exp(-gfr_kdecay * t / hours_per_year)
+    gfr <- gfrMLmin / ml_min_per_l_h
 
     # ---- Baselines derived from the ini() baseline amounts ----------------
     PTHconc0    <- pthinit / V1
     CaConc0     <- cainit / V1
-    CtriolConc0 <- ctriolinit / V1
-    AOHinit     <- ctriolinit / aohinitfactor          # obm:42
-    OBfast0     <- obtot0 * fracobfast                 # obm:38
-    OBslow0     <- obtot0 * (1 - fracobfast)           # obm:39
+    CtriolConc0 <- ctriol_init / V1
+    AOHinit     <- ctriol_init / aoh_init_factor          # obm:42
+    OBfast0     <- obtot0 * frac_obfast                 # obm:38
+    OBslow0     <- obtot0 * (1 - frac_obfast)           # obm:39
     OB0         <- obtot0
     TGFB0       <- pic0 * tgfbscale                    # obm:36
     TGFBact0    <- pic0                                # obm:37
@@ -495,95 +495,95 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     Osteoblast <- OBfast + OBslow
 
     # ---- Calcium flux from bone to plasma (J14) ---------------------------
-    T13 <- (caday / 24) / bonecaexchinit                                       # obm:278
+    T13 <- (caday / 24) / bone_ca_exch_init                                       # obm:278
     T15 <- caday / (CaConc0 * V1 * 24)                                         # obm:280
     J14OC50 <- exp(log((j14ocmax * ocinit^j14ocgam / T13) - ocinit^j14ocgam) / j14ocgam)  # obm:282
     OCeqn <- (j14ocmax * OC^j14ocgam) / (OC^j14ocgam + J14OC50^j14ocgam)       # obm:284
     MOCratio <- RANK_RANKL / OC                                                # obm:288
     MOCratio0 <- M0 / ocinit                                                   # obm:290
-    MOCratioEff <- (MOCratio / MOCratio0)^mocratiogam                          # obm:292
-    J14OCdepend <- OCeqn * bonecaexchinit * fracj14 * MOCratioEff              # obm:294
-    J14 <- T13 * bonecaexchinit * (1 - fracj14) + J14OCdepend                  # obm:296
+    MOCratioEff <- (MOCratio / MOCratio0)^moc_ratio_gam                          # obm:292
+    J14OCdepend <- OCeqn * bone_ca_exch_init * frac_j14 * MOCratioEff              # obm:294
+    J14 <- T13 * bone_ca_exch_init * (1 - frac_j14) + J14OCdepend                  # obm:296
     J41 <- capratio * J14                                                      # obm:300
 
     # ---- Calcium flux from plasma to bone (J15), and slow bone exchange ----
-    J15 <- T15 * plasmaCa * (1 - fracj15) + T15 * plasmaCa * fracj15 * HAp     # obm:374
+    J15 <- T15 * plasmaCa * (1 - frac_j15) + T15 * plasmaCa * frac_j15 * HAp     # obm:374
     J42 <- capratio * J15                                                      # obm:377
-    k15a <- k14a * bonecanonexchinit / bonecaexchinit                          # obm:362
+    k15a <- k14a * bone_ca_non_exch_init / bone_ca_exch_init                          # obm:362
     J14a <- k14a * boneCaNonExch                                               # obm:364
     J15a <- k15a * boneCaExch                                                  # obm:366
     kLShap <- 1 / hapmrt                                                       # obm:369
     kHApIn <- kLShap / OB0                                                     # obm:371
 
     # ---- TGF-beta ---------------------------------------------------------
-    kinTGF <- kouttgf0 * TGFB0                                                 # obm:304
-    koutTGF <- kouttgf0 * (TGFB / TGFB0)^kouttgfgam                            # obm:306
-    koutTGFact <- kouttgf0 * tgfbscale                                         # obm:308
-    koutTGFeqn <- koutTGF * TGFB * (OC / ocinit)^octgfgam                      # obm:310
+    kinTGF <- kout_tgf0 * TGFB0                                                 # obm:304
+    koutTGF <- kout_tgf0 * (TGFB / TGFB0)^kout_tgfgam                            # obm:306
+    koutTGFact <- kout_tgf0 * tgfbscale                                         # obm:308
+    koutTGFeqn <- koutTGF * TGFB * (OC / ocinit)^octgf_gam                      # obm:310
 
     # ---- TGF-beta effects on osteoblast lineage (Pic terms) ---------------
     bigDb <- kb * OB0 * pic0 / robinit                                         # obm:302
     Dr <- kb * OB0 / pic0                                                      # obm:318
-    E0PicROB <- fracpicrob * pic0                                              # obm:312
-    EC50PicROBparen <- (emaxpicrob * TGFBact0^picrobgam / (pic0 - E0PicROB)) - TGFBact0^picrobgam  # obm:314
+    E0PicROB <- frac_pic_rob * pic0                                              # obm:312
+    EC50PicROBparen <- (emax_pic_rob * TGFBact0^picrobgam / (pic0 - E0PicROB)) - TGFBact0^picrobgam  # obm:314
     EC50PicROB <- exp(log(EC50PicROBparen) / picrobgam)                        # obm:316
-    PicROB <- E0PicROB + emaxpicrob * TGFBact^picrobgam / (TGFBact^picrobgam + EC50PicROB^picrobgam)  # obm:320
+    PicROB <- E0PicROB + emax_pic_rob * TGFBact^picrobgam / (TGFBact^picrobgam + EC50PicROB^picrobgam)  # obm:320
     ROBin <- Dr * PicROB                                                       # obm:322
-    E0PicOB <- fracpicob * pic0                                                # obm:324
-    EC50PicOBparen <- (emaxpicob * TGFBact0^picobgam / (pic0 - E0PicOB)) - TGFBact0^picobgam  # obm:326
+    E0PicOB <- frac_pic_ob * pic0                                                # obm:324
+    EC50PicOBparen <- (emax_pic_ob * TGFBact0^picobgam / (pic0 - E0PicOB)) - TGFBact0^picobgam  # obm:326
     EC50PicOB <- exp(log(EC50PicOBparen) / picobgam)                           # obm:328
-    PicOB <- E0PicOB + emaxpicob * TGFBact^picobgam / (TGFBact^picobgam + EC50PicOB^picobgam)  # obm:330
+    PicOB <- E0PicOB + emax_pic_ob * TGFBact^picobgam / (TGFBact^picobgam + EC50PicOB^picobgam)  # obm:330
     KPT <- bigDb / PicOB                                                       # obm:332
 
     # ---- Osteoclast formation and survival --------------------------------
-    EC50MeffOC <- exp(log(M0^kinocgam * emaxmeffoc / (1 - e0meff) - M0^kinocgam) / kinocgam)  # obm:334
-    MeffOC <- e0meff + emaxmeffoc * RANK_RANKL^kinocgam / (RANK_RANKL^kinocgam + EC50MeffOC^kinocgam)  # obm:336
+    EC50MeffOC <- exp(log(M0^kin_ocgam * emax_meff_oc / (1 - e0meff) - M0^kin_ocgam) / kin_ocgam)  # obm:334
+    MeffOC <- e0meff + emax_meff_oc * RANK_RANKL^kin_ocgam / (RANK_RANKL^kin_ocgam + EC50MeffOC^kin_ocgam)  # obm:336
     kinOC2 <- da * pic0 * MeffOC * ocinit                                      # obm:338 (PicOCkin is #defined as Pic0)
-    E0PicOC <- fracpicoc * pic0                                                # obm:340
-    EC50PicOCparen <- (emaxpicoc * TGFBact0^picocgam / (pic0 - E0PicOC)) - TGFBact0^picocgam  # obm:342
+    E0PicOC <- frac_pic_oc * pic0                                                # obm:340
+    EC50PicOCparen <- (emax_pic_oc * TGFBact0^picocgam / (pic0 - E0PicOC)) - TGFBact0^picocgam  # obm:342
     EC50PicOC <- exp(log(EC50PicOCparen) / picocgam)                           # obm:344
-    PicOC <- E0PicOC + emaxpicoc * TGFBact^picocgam / (TGFBact^picocgam + EC50PicOC^picocgam)  # obm:346
+    PicOC <- E0PicOC + emax_pic_oc * TGFBact^picocgam / (TGFBact^picocgam + EC50PicOC^picocgam)  # obm:346
     PiL0 <- (k3 / k4) * ranklinit                                              # obm:348
     PiL <- RANK_RANKL / pilscale                                               # obm:350
-    EC50survInPar <- (e0rankl - emaxl) * (PiL0^lsurvocgam / (e0rankl - 1)) - PiL0^lsurvocgam  # obm:352
-    EC50surv <- exp(log(EC50survInPar) / lsurvocgam)                           # obm:354
-    LsurvOC <- e0rankl - (e0rankl - emaxl) * (PiL^lsurvocgam / (PiL^lsurvocgam + EC50surv^lsurvocgam))  # obm:356
+    EC50survInPar <- (e0rankl - emaxl) * (PiL0^lsurv_ocgam / (e0rankl - 1)) - PiL0^lsurv_ocgam  # obm:352
+    EC50surv <- exp(log(EC50survInPar) / lsurv_ocgam)                           # obm:354
+    LsurvOC <- e0rankl - (e0rankl - emaxl) * (PiL^lsurv_ocgam / (PiL^lsurv_ocgam + EC50surv^lsurv_ocgam))  # obm:356
     KLSoc <- da * PicOC * LsurvOC                                              # obm:358
 
     # ---- RANK-ligand and osteoprotegerin production -----------------------
-    kinRNK <- (koutrnk * rankinit + k3 * rankinit * ranklinit - k4 * M0) / TGFBact0^kinrnkgam  # obm:286
+    kinRNK <- (kout_rnk * rankinit + k3 * rankinit * ranklinit - k4 * M0) / TGFBact0^kin_rnkgam  # obm:286
     kinLbase <- koutl * ranklinit                                              # obm:381
-    OsteoEffect <- (Osteoblast / OB0)^osteoeffectgam                           # obm:383
-    PTH50 <- emaxlpth * PTHconc0 - PTHconc0                                    # obm:385
-    LpthEff <- emaxlpth * PTHconc / ((PTH50 * OsteoEffect) + PTHconc)          # obm:387
+    OsteoEffect <- (Osteoblast / OB0)^osteo_effect_gam                           # obm:383
+    PTH50 <- emax_lpth * PTHconc0 - PTHconc0                                    # obm:385
+    LpthEff <- emax_lpth * PTHconc / ((PTH50 * OsteoEffect) + PTHconc)          # obm:387
     kinL <- kinLbase * OsteoEffect * LpthEff                                   # obm:389
-    pObase <- koutopg * opginit                                                # obm:391
-    pO <- pObase * (ROB / robinit) * ((PTHconc + (opgpth50 * (ROB / robinit))) / (2 * PTHconc))  # obm:393
+    pObase <- kout_opg * opginit                                                # obm:391
+    pO <- pObase * (ROB / robinit) * ((PTHconc + (opg_pth50 * (ROB / robinit))) / (2 * PTHconc))  # obm:393
 
     # ---- RUNX2 / CREB / BCL-2 ---------------------------------------------
     RX2Kin <- rx2kout0 * rx2init                                               # obm:395
-    EC50PTHRX2x <- ((emaxpthrx2x * PTHconc0) / (rx2kout0 - e0rx2kout)) - PTHconc0  # obm:397
-    RX2Kout <- e0rx2kout + emaxpthrx2x * PTHconc / (PTHconc + EC50PTHRX2x)     # obm:399
-    EC50PTHcreb <- ((emaxpthcreb * PTHconc0) / (1 - e0crebkin)) - PTHconc0     # obm:405
-    crebKin0 <- crebkout * crebinit                                            # obm:407
-    crebKin <- crebKin0 * (e0crebkin + emaxpthcreb * PTHconc / (PTHconc + EC50PTHcreb))  # obm:409
+    EC50PTHRX2x <- ((emax_pthrx2x * PTHconc0) / (rx2kout0 - e0_rx2_kout)) - PTHconc0  # obm:397
+    RX2Kout <- e0_rx2_kout + emax_pthrx2x * PTHconc / (PTHconc + EC50PTHRX2x)     # obm:399
+    EC50PTHcreb <- ((emax_pthcreb * PTHconc0) / (1 - e0_creb_kin)) - PTHconc0     # obm:405
+    crebKin0 <- creb_kout * crebinit                                            # obm:407
+    crebKin <- crebKin0 * (e0_creb_kin + emax_pthcreb * PTHconc / (PTHconc + EC50PTHcreb))  # obm:409
 
     # ---- Phosphate effect on 1-alpha-hydroxylase, and phosphate fluxes ----
-    PO4inhPTH <- (C2 / phosbase)^po4inhpthgam                                  # obm:419
-    PhosEffTop <- (phoseff0 - 1) * (phosbase^phoseffgam + phoseff50^phoseffgam)  # obm:421
-    PhosEffBot <- phoseff0 * phosbase^phoseffgam                               # obm:423
+    PO4inhPTH <- (C2 / phos_base)^po4inh_pthgam                                  # obm:419
+    PhosEffTop <- (phos_eff0 - 1) * (phos_base^phos_eff_gam + phos_eff50^phos_eff_gam)  # obm:421
+    PhosEffBot <- phos_eff0 * phos_base^phos_eff_gam                               # obm:423
     PhosEffMax <- PhosEffTop / PhosEffBot                                      # obm:425
-    PhosEff <- phoseff0 - (PhosEffMax * phoseff0 * C2^phoseffgam / (C2^phoseffgam + phoseff50^phoseffgam))  # obm:427
-    if (C2 > phosbase) {                                                       # obm:429
+    PhosEff <- phos_eff0 - (PhosEffMax * phos_eff0 * C2^phos_eff_gam / (C2^phos_eff_gam + phos_eff50^phos_eff_gam))  # obm:427
+    if (C2 > phos_base) {                                                       # obm:429
       PhosEffect <- PhosEff
     } else {
       PhosEffect <- 1
     }
-    T66 <- (t67^alphohgam + PTHconc0^alphohgam) / PTHconc0^alphohgam           # obm:360
-    T68 <- T66 * PTHconc^alphohgam / (t67^alphohgam * PO4inhPTH + PTHconc^alphohgam)  # obm:431
+    T66 <- (t67^alph_ohgam + PTHconc0^alph_ohgam) / PTHconc0^alph_ohgam           # obm:360
+    T68 <- T66 * PTHconc^alph_ohgam / (t67^alph_ohgam * PO4inhPTH + PTHconc^alph_ohgam)  # obm:431
     SE <- t65 * T68 * PhosEffect                                               # obm:433
-    T47 <- t46 * phosfiltfrac * gfr                                            # obm:487
-    J48a <- phosfiltfrac * gfr * C2 - T47                                      # obm:489
+    T47 <- t46 * phos_filt_frac * gfr                                            # obm:487
+    J48a <- phos_filt_frac * gfr * C2 - T47                                      # obm:489
     if (J48a < 0) {                                                            # obm:491
       J48 <- 0
     } else {
@@ -598,14 +598,14 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     T37 <- t34 - (t34 - t33) * (C8^capogam / (t35^capogam + C8^capogam))       # obm:437
     T29 <- (t28 * gutcainit - t310 * gutcainit) / t310                         # obm:538
     T31 <- t28 * gutCa / (gutCa + T29)                                         # obm:540
-    T83 <- gutCaAbsorp / gutcaabsinit                                          # obm:543
+    T83 <- gutCaAbsorp / gut_ca_abs_init                                          # obm:543
     J40 <- T31 * gutCa * T83 / (gutCa + t81) + t87 * gutCa                     # obm:546
     T85Rpart <- gutCaAbsorp^t80 / (gutCaAbsorp^t80 + t81^t80)                  # obm:550
     T85 <- t77 * T85Rpart                                                      # obm:551
 
     # ---- Renal calcium handling -------------------------------------------
-    CaFilt <- cafiltfu * cafiltpthdep * gfr * CaConc                           # obm:447
-    ReabsMax <- (reabsmaxslope * gfr * CaConc0 - reabsmaxint) * (reabs50 + CaConc0) / CaConc0  # obm:453 (tmEST = 1 with the estrogen limb off)
+    CaFilt <- ca_filt_fu * ca_filt_pth_dep * gfr * CaConc                           # obm:447
+    ReabsMax <- (reabs_max_slope * gfr * CaConc0 - reabs_max_int) * (reabs50 + CaConc0) / CaConc0  # obm:453 (tmEST = 1 with the estrogen limb off)
     T17 <- PTHconc0 * t16 - PTHconc0                                           # obm:456
     ReabsPTHeff <- (t16 * PTHconc) / (PTHconc + T17)                           # obm:458
     CaReabsActive <- (ReabsMax * CaConc / (reabs50 + CaConc)) * ReabsPTHeff    # obm:462
@@ -619,27 +619,27 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     }
 
     # ---- Parathyroid gland pool, equation (3) -----------------------------
-    ScaEff <- (CaConc0 / CaConc)^scaeffgam                                     # obm:474
-    T72 <- ctriolsetpt * ScaEff                                                # obm:476
+    ScaEff <- (CaConc0 / CaConc)^sca_eff_gam                                     # obm:474
+    T72 <- ctriol_set_pt * ScaEff                                                # obm:476
     T73 <- t71 * (C8 - T72)                                                    # obm:478
     T74 <- (exp(T73) - exp(-T73)) / (exp(T73) + exp(-T73))                     # obm:480 (tanh)
     T75 <- t70 * (0.85 * (1 + T74) + 0.15)                                     # obm:482
     T76 <- t70 * (0.85 * (1 - T74) + 0.15)                                     # obm:484
 
     # ---- Osteoblast apoptosis --------------------------------------------
-    E0PicOBkb <- multpicobkb * pic0                                            # obm:501
-    EmaxPicOBkb <- fracpic0kb * pic0                                           # obm:503
+    E0PicOBkb <- mult_pic_ob_kb * pic0                                            # obm:501
+    EmaxPicOBkb <- frac_pic_0kb * pic0                                           # obm:503
     EC50PicOBparenKb <- ((E0PicOBkb - EmaxPicOBkb) * TGFBact0^picobgamkb) / (E0PicOBkb - pic0) - TGFBact0^picobgamkb  # obm:505
     EC50PicOBkb <- exp(log(EC50PicOBparenKb) / picobgamkb)                     # obm:507
     PicOBkb <- E0PicOBkb - (E0PicOBkb - EmaxPicOBkb) * TGFBact^picobgamkb / (TGFBact^picobgamkb + EC50PicOBkb^picobgamkb)  # obm:509
     PicOBkbEff <- PicOBkb / pic0                                               # obm:512 (EST = 1)
-    E0RUNX2kbEff <- e0runx2kbefffact * kb                                      # obm:515
+    E0RUNX2kbEff <- e0_runx2kb_eff_fact * kb                                      # obm:515
     if (BCL2 > runx2thresh) {                                                  # obm:517
       RUNX2 <- BCL2 - runx2offset
     } else {
       RUNX2 <- runx20
     }
-    RUNkbMax <- E0RUNX2kbEff * runkbmaxfact                                    # obm:519
+    RUNkbMax <- E0RUNX2kbEff * run_kb_max_fact                                    # obm:519
     INparen <- (RUNkbMax * runx20^runkbgam) / (E0RUNX2kbEff - kb) - runx20^runkbgam  # obm:521
     RUNkb50 <- exp(log(INparen) / runkbgam)                                    # obm:523
     RUNX2kbPrimeEff <- RUNkbMax * RUNX2^runkbgam / (RUNX2^runkbgam + RUNkb50^runkbgam)  # obm:525
@@ -649,13 +649,13 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     Frackb2 <- kbfast / kbprime                                                # obm:533
 
     # ---- Parathyroid hypertrophy, equation (4) ----------------------------
-    INparenCtriol <- ((ctriolmax - ctriolmin) * CtriolConc0^ctriolptgam) / (ctriolmax - 1) - CtriolConc0^ctriolptgam  # obm:557
-    Ctriol50 <- exp(log(INparenCtriol) / ctriolptgam)                          # obm:559
-    CtriolPTeff <- ctriolmax - (ctriolmax - ctriolmin) * C8^ctriolptgam / (C8^ctriolptgam + Ctriol50^ctriolptgam)  # obm:561
+    INparenCtriol <- ((ctriol_max - ctriol_min) * CtriolConc0^ctriol_ptgam) / (ctriol_max - 1) - CtriolConc0^ctriol_ptgam  # obm:557
+    Ctriol50 <- exp(log(INparenCtriol) / ctriol_ptgam)                          # obm:559
+    CtriolPTeff <- ctriol_max - (ctriol_max - ctriol_min) * C8^ctriol_ptgam / (C8^ctriol_ptgam + Ctriol50^ctriol_ptgam)  # obm:561
     PTin <- ptout * CtriolPTeff                                                # obm:563
 
     # ---- PTH secretion, equations (2) and (6) -----------------------------
-    FCTD <- (PTpool / ptpoolinit) * PThypertrophy                              # eq (2); obm:566
+    FCTD <- (PTpool / pt_pool_init) * PThypertrophy                              # eq (2); obm:566
     # casrAgonist carries the constant millimolar calcium equivalents of
     # equation (6); it is zero unless dosed, in which case equation (6)
     # reduces to equation (2).
@@ -673,7 +673,7 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     # and "serum CTx, %change from baseline" (obm:782). kin,BMD is not
     # printed in the paper; it is the baseline steady-state product
     # kout,BMD * BMD_LS(0) (obm:672).
-    kinBMDls <- koutbmdls * bmdlsinit                                          # obm:672
+    kinBMDls <- kout_bmdls * bmd_ls_init                                          # obm:672
 
     # =====================================================================
     # Differential equations
@@ -684,29 +684,29 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     d/dt(calcitriol) <- alphaOHase - t69 * calcitriol                          # obm:591
     d/dt(alphaOHase) <- SE - t64 * alphaOHase                                  # obm:594
     d/dt(plasmaCa) <- J14 - J15 - J27 + J40                                    # obm:601
-    d/dt(PhosGut) <- oralphos * fracphosabs - J53                              # obm:613
+    d/dt(PhosGut) <- oral_phos * frac_phos_abs - J53                              # obm:613
     d/dt(IntraPO) <- J54 - J56                                                 # obm:614
     d/dt(ECCPhos) <- J41 - J42 - J48 + J53 - J54 + J56                         # obm:615
-    d/dt(gutCa) <- oralca * T85 - J40                                          # obm:621
+    d/dt(gutCa) <- oral_ca * T85 - J40                                          # obm:621
     d/dt(gutCaAbsorp) <- T36 * (1 - gutCaAbsorp) - T37 * gutCaAbsorp           # obm:625
     d/dt(HAp) <- kHApIn * Osteoblast - kLShap * HAp                            # obm:628
-    d/dt(OBfast) <- (bigDb / PicOB) * ROB * fracobfast * Frackb2 - kbfast * OBfast  # obm:648
-    d/dt(OBslow) <- (bigDb / PicOB) * ROB * (1 - fracobfast) * frackb - kbslow * OBslow  # obm:650
+    d/dt(OBfast) <- (bigDb / PicOB) * ROB * frac_obfast * Frackb2 - kbfast * OBfast  # obm:648
+    d/dt(OBslow) <- (bigDb / PicOB) * ROB * (1 - frac_obfast) * frackb - kbslow * OBslow  # obm:650
     d/dt(OC) <- kinOC2 - KLSoc * OC                                            # obm:653
     d/dt(ROB) <- ROBin - KPT * ROB                                             # obm:656
-    d/dt(TGFB) <- kinTGF * (Osteoblast / OB0)^obtgfgam - koutTGFeqn            # obm:659
+    d/dt(TGFB) <- kinTGF * (Osteoblast / OB0)^obtgf_gam - koutTGFeqn            # obm:659
     d/dt(TGFBact) <- koutTGFeqn - koutTGFact * TGFBact                         # obm:664
-    d/dt(BMDls) <- kinBMDls * (Osteoblast / OB0)^gamob - koutbmdls * (OC / ocinit)^gamocls * BMDls  # eq (5); obm:679
+    d/dt(BMDls) <- kinBMDls * (Osteoblast / OB0)^gam_ob - kout_bmdls * (OC / ocinit)^gam_ocls * BMDls  # eq (5); obm:679
     d/dt(RANKL) <- kinL - koutl * RANKL - k1 * OPG * RANKL + k2 * OPG_RANKL - k3 * RANK * RANKL + k4 * RANK_RANKL  # obm:694
-    d/dt(RANK) <- kinRNK * TGFBact^kinrnkgam - koutrnk * RANK - k3 * RANK * RANKL + k4 * RANK_RANKL  # obm:697
+    d/dt(RANK) <- kinRNK * TGFBact^kin_rnkgam - kout_rnk * RANK - k3 * RANK * RANKL + k4 * RANK_RANKL  # obm:697
     d/dt(RANK_RANKL) <- k3 * RANK * RANKL - k4 * RANK_RANKL                    # obm:700
     d/dt(OPG_RANKL) <- k1 * OPG * RANKL - k2 * OPG_RANKL                       # obm:703
-    d/dt(OPG) <- pO - k1 * OPG * RANKL + k2 * OPG_RANKL - koutopg * OPG        # obm:706
+    d/dt(OPG) <- pO - k1 * OPG * RANKL + k2 * OPG_RANKL - kout_opg * OPG        # obm:706
     d/dt(boneCaExch) <- J15 - J14 + J14a - J15a                                # obm:713
     d/dt(boneCaNonExch) <- J15a - J14a                                         # obm:715
     d/dt(RX2) <- RX2Kin - RX2Kout * RX2                                        # obm:725
-    d/dt(CREB) <- crebKin - crebkout * CREB                                    # obm:727
-    d/dt(BCL2) <- bcl2kout * CREB * RX2 - bcl2kout * BCL2                      # obm:729
+    d/dt(CREB) <- crebKin - creb_kout * CREB                                    # obm:727
+    d/dt(BCL2) <- bcl2_kout * CREB * RX2 - bcl2_kout * BCL2                      # obm:729
     d/dt(urineCa) <- J27                                                       # obm:774
     d/dt(casrAgonist) <- 0                                                     # eq (6); a bolus sets and holds the constant Ca equivalent
 
@@ -715,19 +715,19 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     # with the four values that obm [MAIN] overrides computed above).
     # =====================================================================
     PTH(0)           <- pthinit
-    PTpool(0)        <- ptpoolinit
-    PThypertrophy(0) <- pthyperinit
-    calcitriol(0)    <- ctriolinit
+    PTpool(0)        <- pt_pool_init
+    PThypertrophy(0) <- pt_hyper_init
+    calcitriol(0)    <- ctriol_init
     alphaOHase(0)    <- AOHinit
     plasmaCa(0)      <- cainit
-    ECCPhos(0)       <- eccphosinit
-    PhosGut(0)       <- phosgutinit
-    IntraPO(0)       <- intrapoinit
+    ECCPhos(0)       <- ecc_phos_init
+    PhosGut(0)       <- phos_gut_init
+    IntraPO(0)       <- intra_po_init
     gutCa(0)         <- gutcainit
-    gutCaAbsorp(0)   <- gutcaabsinit
+    gutCaAbsorp(0)   <- gut_ca_abs_init
     HAp(0)           <- hapinit
-    boneCaExch(0)    <- bonecaexchinit
-    boneCaNonExch(0) <- bonecanonexchinit
+    boneCaExch(0)    <- bone_ca_exch_init
+    boneCaNonExch(0) <- bone_ca_non_exch_init
     OBfast(0)        <- OBfast0
     OBslow(0)        <- OBslow0
     OC(0)            <- ocinit
@@ -742,7 +742,7 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     RX2(0)           <- rx2init
     CREB(0)          <- crebinit
     BCL2(0)          <- bcl2init
-    BMDls(0)         <- bmdlsinit
+    BMDls(0)         <- bmd_ls_init
     urineCa(0)       <- 0
     casrAgonist(0)   <- 0
 

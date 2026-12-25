@@ -169,7 +169,7 @@ Syvanen_2012_quinidine_rat <- function() {
     # the ratio V_Br1 / Q_out remained stable; the 10.8 mL/min anchor
     # is the value obtained when Q_out was left free in the final
     # model fit.
-    lqout <- fixed(log(10.8));  label("BBB efflux clearance Q_out; reference: vehicle co-administration (mL/min)")  # Table II: Q_out = 10.8 mL/min FIXED
+    lcl_bbb_efflux <- fixed(log(10.8));  label("BBB efflux clearance Q_out; reference: vehicle co-administration (mL/min)")  # Table II: Q_out = 10.8 mL/min FIXED
     lf1   <- log(0.0619);       label("Ratio Q_in / Q_out (unitless)")                                                       # Table II: f1 = 0.0619 (RSE 8.2%)
     lvbr  <- log(269);          label("Brain ECF volume of distribution V_Br; reference: control rat (mL)")                # Table II: V_Br = 269 mL (RSE 14%)
     lf2   <- log(8.67);         label("Ratio Cbrain_deep / Cbrain_csf; reference: vehicle co-administration (unitless)")   # Table II: f2 = 8.67 (RSE 2.7%)
@@ -188,7 +188,7 @@ Syvanen_2012_quinidine_rat <- function() {
     e_dis_postse_kainate_vp      <- log(0.678);  label("Effect of DIS_POSTSE_KAINATE on log-V2; kainate decreases V2 1.47-fold (unitless)")       # Table II: theta_kainate(V2)        = 0.678 (RSE 7.0%)
     e_dis_postse_kainate_vbr     <- log(0.592);  label("Effect of DIS_POSTSE_KAINATE on log-V_Br; kainate decreases V_Br 1.69-fold (unitless)")   # Table II: theta_kainate(V_Br)      = 0.592 (RSE 13%)
     e_conmed_tariquidar_cl   <- log(0.835);  label("Effect of CONMED_TARIQUIDAR on log-CL; TQD decreases CL 1.20-fold (unitless)")        # Table II: theta_tariquidar(CL)      = 0.835 (RSE 6.8%)
-    e_conmed_tariquidar_qout <- log(0.366);  label("Effect of CONMED_TARIQUIDAR on log-Q_out; TQD decreases Q_out 2.73-fold (unitless)")  # Table II: theta_tariquidar(Q_out)   = 0.366 (RSE 14%)
+    e_conmed_tariquidar_cl_bbb_efflux <- log(0.366);  label("Effect of CONMED_TARIQUIDAR on log-Q_out; TQD decreases Q_out 2.73-fold (unitless)")  # Table II: theta_tariquidar(Q_out)   = 0.366 (RSE 14%)
     e_conmed_tariquidar_qin  <- log(2.65);   label("Effect of CONMED_TARIQUIDAR on log-Q_in; TQD increases Q_in 2.65-fold (unitless)")    # Table II: theta_tariquidar(Q_in)    = 2.65  (RSE 17%)
     e_conmed_tariquidar_f2   <- log(5.66);   label("Effect of CONMED_TARIQUIDAR on log-f2; TQD increases f2 5.66-fold (unitless)")        # Table II: theta_tariquidar(f2)      = 5.66  (RSE 33%)
 
@@ -233,14 +233,14 @@ Syvanen_2012_quinidine_rat <- function() {
     q    <- exp(lq)
     vp   <- exp(lvp   + e_dis_postse_kainate_vp      * DIS_POSTSE_KAINATE   + etalvp)
     vbr  <- exp(lvbr  + e_dis_postse_kainate_vbr     * DIS_POSTSE_KAINATE   + etalvbr)
-    qout <- exp(lqout + e_conmed_tariquidar_qout * CONMED_TARIQUIDAR)
+    cl_bbb_efflux <- exp(lcl_bbb_efflux + e_conmed_tariquidar_cl_bbb_efflux * CONMED_TARIQUIDAR)
     f1   <- exp(lf1)
     # Table IV: Q_in = f1 * THETA8 * THETA13^TARIQUIDAR * exp(eta5)
     # where THETA8 is the BASE Q_out value (10.8 mL/min, FIXED)
     # BEFORE its own tariquidar modification THETA9. The equivalent
     # additive log-scale construction passes the unmodified lqout
     # into qin and adds the qin-specific tariquidar effect.
-    qin  <- f1 * exp(lqout + e_conmed_tariquidar_qin * CONMED_TARIQUIDAR + etalqin)
+    qin  <- f1 * exp(lcl_bbb_efflux + e_conmed_tariquidar_qin * CONMED_TARIQUIDAR + etalqin)
     f2   <- exp(lf2 + e_conmed_tariquidar_f2 * CONMED_TARIQUIDAR)
 
     # --------------------------------------------------------------
@@ -265,9 +265,9 @@ Syvanen_2012_quinidine_rat <- function() {
     # the Pharmacokinetic Model' and Discussion p93: "even if brain
     # samples had been obtained at different time points it would
     # still have been possible to use the present model structure").
-    d/dt(central)     <- -cl * Cc - q * Cc + q * Cp - qin * Cc + qout * Cbrain_csf
+    d/dt(central)     <- -cl * Cc - q * Cc + q * Cp - qin * Cc + cl_bbb_efflux * Cbrain_csf
     d/dt(peripheral1) <-  q * Cc - q * Cp
-    d/dt(brain_csf)   <-  qin * Cc - qout * Cbrain_csf
+    d/dt(brain_csf)   <-  qin * Cc - cl_bbb_efflux * Cbrain_csf
 
     # --------------------------------------------------------------
     # Observation equations: three independent proportional-error

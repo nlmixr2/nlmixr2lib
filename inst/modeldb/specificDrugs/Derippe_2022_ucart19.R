@@ -58,56 +58,56 @@ Derippe_2022_ucart19 <- function() {
     "SCM_BLOOD2" # frozen pre-expansion TSCM copy (blood), expansion safeguard
   )
   paper_specific_parameters <- c(
-    "autologouslike",
-    "baselineil7",
-    "deltakcmem",
-    "elimemfold",
-    "elimscmfold",
-    "expansioncmfromscm",
-    "expansionemfromscm",
-    "gammafeedbackhostnk",
-    "gammafeedbackhostt",
-    "hilleffil7",
-    "hillil7pr",
-    "hillrefhostt",
-    "hostnk2expansiontstart",
-    "hostt2expansionduration",
-    "hostt2expansiontstart",
-    "hosttldp50",
-    "il7effmax",
-    "il7incrmax",
+    "autologous_like",
+    "baseline_il7",
+    "deltak_cmem",
+    "elim_emfold",
+    "elim_scmfold",
+    "expansion_cm_from_scm",
+    "expansion_em_from_scm",
+    "gamma_feedback_host_nk",
+    "gamma_feedback_host_t",
+    "hill_effil7",
+    "hill_il7pr",
+    "hill_ref_host_t",
+    "host_nk2_expansion_t_start",
+    "host_t2_expansion_duration",
+    "host_t2_expansion_t_start",
+    "host_t_ldp50",
+    "il7_eff_max",
+    "il7_incr_max",
+    "k_elim_blood",
+    "k_host_t_vs_ucart19",
     "kcmem_low",
     "kefc",
-    "keffalhostnk",
-    "keffalhostt",
-    "kefffchostnk",
-    "kefffchostt",
-    "kelimblood",
-    "kelimcm",
-    "kelimhostnk2",
-    "kelimhostt2",
+    "keff_al_host_nk",
+    "keff_al_host_t",
+    "keff_fc_host_nk",
+    "keff_fc_host_t",
+    "kelim_cm",
+    "kelim_host_nk2",
+    "kelim_host_t2",
     "khoming",
-    "khosttvsucart19",
-    "kinil7",
+    "kin_il7",
     "kscmcm_cplmt",
-    "ktrhostnk",
-    "ktrhostt",
+    "ktr_host_nk",
+    "ktr_host_t",
     "maxscm",
-    "ratiodistribcm",
-    "ratiodistribem",
-    "ratiodistribscm",
-    "refhostnk0",
-    "refhostt0",
-    "refhosttlast",
-    "refnkvariation",
-    "telimbloodend",
-    "telimbloodstart",
-    "tendcmemhigh",
+    "ratio_distrib_cm",
+    "ratio_distrib_em",
+    "ratio_distrib_scm",
+    "ref_host_nk0",
+    "ref_host_t0",
+    "ref_host_t_last",
+    "ref_nk_variation",
+    "t_elim_blood_end",
+    "t_elim_blood_start",
+    "tend_cmemhigh",
     "tendexpand",
     "texpanstart",
-    "xfoldhostnk2",
-    "xfoldhostt2",
-    "xfolducart19preil7"
+    "xfold_host_nk2",
+    "xfold_host_t2",
+    "xfold_ucart19_pre_il7"
   )
 
   compartmentData <- list(
@@ -218,69 +218,69 @@ Derippe_2022_ucart19 <- function() {
     # ================================================================
     kefc <- fixed(0.5)
     label("First-order elimination rate of the FC K-PD compartment (1/day)") # Table S1 (fixed)
-    kefffchostnk <- fixed(2)
+    keff_fc_host_nk <- fixed(2)
     label("Second-order FC elimination factor on host NK, tissue (1/day)") # Table S1 (fixed)
-    kefffchostt <- fixed(0.75)
+    keff_fc_host_t <- fixed(0.75)
     label("Second-order FC elimination factor on host T, tissue (1/day)") # Table S1 (fixed)
-    keffalhostnk <- 0.334
+    keff_al_host_nk <- 0.334
     label("Second-order alemtuzumab elimination factor on host NK (mL/ug/day)") # Table S1 (estimated)
-    keffalhostt <- 1.253
+    keff_al_host_t <- 1.253
     label("Second-order alemtuzumab elimination factor on host T (mL/ug/day)") # Table S1 (estimated)
 
     # ================================================================
     # Host T lymphocytes (Supplementary Table S1).
     # ================================================================
-    ktrhostt <- 4.538
+    ktr_host_t <- 4.538
     label("Host T HemTox transfer/elimination rate (1/day)") # Table S1 (estimated)
-    gammafeedbackhostt <- 0.08
+    gamma_feedback_host_t <- 0.08
     label("Host T recovery feedback intensity (unitless)") # Table S1 (estimated)
-    refhosttlast <- 0.111
+    ref_host_t_last <- 0.111
     label("Host T final reference value after recovery (1e9 cells/L)") # Table S1 (estimated)
-    hillrefhostt <- fixed(5)
+    hill_ref_host_t <- fixed(5)
     label("Hill factor for host T reference-value time transition (unitless)") # Table S1 (fixed)
-    hostt2expansiontstart <- fixed(14)
+    host_t2_expansion_t_start <- fixed(14)
     label("Host T2 expansion start time (day)") # Table S1 (fixed)
-    hostt2expansionduration <- 8.822
+    host_t2_expansion_duration <- 8.822
     label("Host T2 expansion duration (day)") # Table S1 (estimated)
-    xfoldhostt2 <- fixed(100)
+    xfold_host_t2 <- fixed(100)
     label("Magnitude of host T2 expansion (unitless)") # Table S1 (fixed)
-    kelimhostt2 <- fixed(2)
+    kelim_host_t2 <- fixed(2)
     label("Host T2 elimination rate after expansion (1/day)") # Table S1 (fixed)
 
     # ================================================================
     # Host NK cells (Supplementary Table S1).
     # ================================================================
-    ktrhostnk <- 1.361
+    ktr_host_nk <- 1.361
     label("Host NK HemTox transfer/elimination rate (1/day)") # Table S1 (estimated)
-    gammafeedbackhostnk <- 0.0592
+    gamma_feedback_host_nk <- 0.0592
     label("Host NK recovery feedback intensity (unitless)") # Table S1 (estimated)
-    refnkvariation <- fixed(1)
+    ref_nk_variation <- fixed(1)
     label("Host NK reference-value multiplying factor to final value (unitless)") # Table S1 (fixed)
-    hostnk2expansiontstart <- fixed(14)
+    host_nk2_expansion_t_start <- fixed(14)
     label("Host NK2 expansion start time (day)") # Table S1 (fixed)
-    xfoldhostnk2 <- 55.73
+    xfold_host_nk2 <- 55.73
     label("Magnitude of host NK2 expansion (unitless)") # Table S1 (estimated)
-    kelimhostnk2 <- 0.134
+    kelim_host_nk2 <- 0.134
     label("Host NK2 elimination rate after expansion (1/day)") # Table S1 (estimated)
 
     # ================================================================
     # IL-7 indirect-response model (Supplementary Table S1).
     # ================================================================
-    baselineil7 <- fixed(3.5)
+    baseline_il7 <- fixed(3.5)
     label("Baseline IL-7 plasma concentration (ng/L)") # Table S1 (fixed)
-    kinil7 <- 0.598
+    kin_il7 <- 0.598
     label("IL-7 zero-order production rate constant (ng/L/day)") # Table S1 (estimated)
-    il7incrmax <- 9.773
+    il7_incr_max <- 9.773
     label("Maximal fold increase in IL-7 production (unitless)") # Table S1 (estimated)
-    hosttldp50 <- fixed(10)
+    host_t_ldp50 <- fixed(10)
     label("Host-T lymphodepletion level giving half-maximal IL-7 production (unitless)") # Table S1 (fixed)
-    hillil7pr <- fixed(1)
+    hill_il7pr <- fixed(1)
     label("Hill factor for IL-7 production stimulation (unitless)") # Table S1 (fixed)
-    il7effmax <- fixed(500)
+    il7_eff_max <- fixed(500)
     label("Maximal multiplying factor of xfoldUCART19preIL7 by IL-7 (unitless)") # Table S1 (fixed)
     il7_50 <- 22.97
     label("IL-7 level giving half of IL7effMax (ng/L)") # Table S1 (estimated)
-    hilleffil7 <- fixed(10)
+    hill_effil7 <- fixed(10)
     label("Hill factor for IL-7 effect on UCART19 expansion (unitless)") # Table S1 (fixed)
 
     # ================================================================
@@ -288,37 +288,37 @@ Derippe_2022_ucart19 <- function() {
     # ================================================================
     khoming <- fixed(2)
     label("UCART19 homing rate constant, all subpopulations (1/day)") # Table S1 (fixed)
-    ratiodistribcm <- fixed(60)
+    ratio_distrib_cm <- fixed(60)
     label("Homing/egress ratio for TCM cells (unitless)") # Table S1 (fixed)
-    ratiodistribem <- fixed(40)
+    ratio_distrib_em <- fixed(40)
     label("Homing/egress ratio for TEM cells (unitless)") # Table S1 (fixed)
-    ratiodistribscm <- fixed(10000)
+    ratio_distrib_scm <- fixed(10000)
     label("Homing/egress ratio for TSCM cells (unitless)") # Table S1 (fixed)
-    kelimcm <- 0.00504
+    kelim_cm <- 0.00504
     label("First-order elimination rate of UCART19 TCM in tissue (1/day)") # Table S1 (estimated)
-    elimemfold <- fixed(50)
+    elim_emfold <- fixed(50)
     label("TEM elimination relative to TCM (unitless)") # Table S1 (fixed)
-    elimscmfold <- fixed(0.1)
+    elim_scmfold <- fixed(0.1)
     label("TSCM elimination relative to TCM (unitless)") # Table S1 (fixed)
     kscmcm_cplmt <- fixed(0.5)
     label("Complement of first-order SCM-to-CM transformation (1/day)") # Table S1 (fixed)
     kcmem_low <- fixed(0.002)
     label("Basal TCM-to-TEM transformation rate (1/day)") # Table S1 (fixed)
-    deltakcmem <- fixed(0.2)
+    deltak_cmem <- fixed(0.2)
     label("Added TCM-to-TEM rate during expansion and contraction (1/day)") # Table S1 (fixed)
-    tendcmemhigh <- fixed(15)
+    tend_cmemhigh <- fixed(15)
     label("Time after expansion end when high TCM-to-TEM transformation stops (day)") # Table S1 (fixed)
 
     # ================================================================
     # UCART19 expansion (Supplementary Table S1).
     # ================================================================
-    xfolducart19preil7 <- 161731.42
+    xfold_ucart19_pre_il7 <- 161731.42
     label("Magnitude of TSCM expansion prior to IL-7 effect (unitless)") # Table S1 (estimated)
     maxscm <- fixed(2e11)
     label("Maximum authorized TSCM count in tissue at end of expansion (cells)") # Table S1 (fixed)
-    expansioncmfromscm <- fixed(0.7)
+    expansion_cm_from_scm <- fixed(0.7)
     label("Expansion ratio of TCM relative to TSCM (unitless)") # Table S1 (fixed)
-    expansionemfromscm <- fixed(0.1)
+    expansion_em_from_scm <- fixed(0.1)
     label("Expansion ratio of TEM relative to TSCM (unitless)") # Table S1 (fixed)
     texpanstart <- 0.832
     label("Time of UCART19 expansion start after administration (day)") # Table S1 (estimated)
@@ -328,7 +328,7 @@ Derippe_2022_ucart19 <- function() {
     # ================================================================
     # UCART19 allogeneic elimination (Supplementary Table S1).
     # ================================================================
-    khosttvsucart19 <- 39.03
+    k_host_t_vs_ucart19 <- 39.03
     label("Second-order host-T allogeneic elimination of UCART19 (L/(1e9 cells)/day)") # Table S1 (estimated)
 
     # ================================================================
@@ -338,21 +338,21 @@ Derippe_2022_ucart19 <- function() {
     # 11-22 days post UCART19 (model days 25-36); set 14 used 20 /day over
     # 6-16 days (model days 20-30). See vignette Errata.
     # ================================================================
-    kelimblood <- fixed(0)
+    k_elim_blood <- fixed(0)
     label("Blood-only truncating elimination rate (1/day)") # Table S1 (set-specific); 0 = typical (off); set 7/14 used 20
-    telimbloodstart <- fixed(25)
+    t_elim_blood_start <- fixed(25)
     label("Blood-only truncating elimination start time (day)") # set 7: 14 + 11
-    telimbloodend <- fixed(36)
+    t_elim_blood_end <- fixed(36)
     label("Blood-only truncating elimination end time (day)") # set 7: 14 + 22
 
     # ================================================================
     # Scenario inputs (per-subject regressors in the deposited code).
     # ================================================================
-    autologouslike <- fixed(0)
+    autologous_like <- fixed(0)
     label("Allogeneic-elimination-off indicator (unitless)") # deposited regressor autologousLikeID; 1 = no allogeneic elimination (persistence), 0 = typical
-    refhostt0 <- fixed(0.5)
+    ref_host_t0 <- fixed(0.5)
     label("Initial host T lymphocyte count (1e9 cells/L)") # representative baseline, digitized from Figure 3 (per-subject input in the paper)
-    refhostnk0 <- fixed(0.1)
+    ref_host_nk0 <- fixed(0.1)
     label("Initial host NK cell count (1e9 cells/L)") # representative baseline, digitized from Figure 3 (per-subject input in the paper)
 
     # Packaged as a typical-value simulation model. The paper reports inter-
@@ -365,13 +365,13 @@ Derippe_2022_ucart19 <- function() {
   model({
     # Initial conditions (deposited code). HostT2 / HostNK2 start at a small
     # positive value so the multiplicative expansion ODE can leave zero.
-    HostT1TISSUE(0) <- refhostt0
-    HostT1Blood(0) <- refhostt0
+    HostT1TISSUE(0) <- ref_host_t0
+    HostT1Blood(0) <- ref_host_t0
     HostT2(0) <- 0.0001
-    HostNK1TISSUE(0) <- refhostnk0
-    HostNK1Blood(0) <- refhostnk0
+    HostNK1TISSUE(0) <- ref_host_nk0
+    HostNK1Blood(0) <- ref_host_nk0
     HostNK2(0) <- 0.0001
-    IL7(0) <- baselineil7
+    IL7(0) <- baseline_il7
 
     # ---- Alemtuzumab PK ----
     KE <- cl / V1
@@ -380,16 +380,16 @@ Derippe_2022_ucart19 <- function() {
     Cc <- AlCentral / V1 # alemtuzumab concentration driving lymphocyte elimination
 
     # ---- Host T reference value and recovery feedback ----
-    deltaRefHostT <- refhostt0 - refhosttlast
-    refHostT <- refhostt0 -
-      deltaRefHostT * t^hillrefhostt / (tendexpand^hillrefhostt + t^hillrefhostt)
-    feedbackHostT <- (refHostT / HostT1Blood)^gammafeedbackhostt
+    deltaRefHostT <- ref_host_t0 - ref_host_t_last
+    refHostT <- ref_host_t0 -
+      deltaRefHostT * t^hill_ref_host_t / (tendexpand^hill_ref_host_t + t^hill_ref_host_t)
+    feedbackHostT <- (refHostT / HostT1Blood)^gamma_feedback_host_t
 
     # ---- Host T transient-expansion time switch ----
-    if (t < hostt2expansiontstart) {
+    if (t < host_t2_expansion_t_start) {
       bool_expansionHostT2 <- 0
       bool_elimHostT2 <- 0
-    } else if (t < hostt2expansiontstart + hostt2expansionduration) {
+    } else if (t < host_t2_expansion_t_start + host_t2_expansion_duration) {
       bool_expansionHostT2 <- 1
       bool_elimHostT2 <- 0
     } else {
@@ -399,12 +399,12 @@ Derippe_2022_ucart19 <- function() {
     HostT_obs <- HostT1Blood + HostT2
 
     # ---- Host NK reference value and recovery feedback ----
-    deltaRefHostNK <- refhostnk0 * refnkvariation - refhostnk0
-    refHostNK <- refhostnk0 + deltaRefHostNK * t / (tendexpand + t)
-    feedbackHostNK <- (refHostNK / HostNK1Blood)^gammafeedbackhostnk
+    deltaRefHostNK <- ref_host_nk0 * ref_nk_variation - ref_host_nk0
+    refHostNK <- ref_host_nk0 + deltaRefHostNK * t / (tendexpand + t)
+    feedbackHostNK <- (refHostNK / HostNK1Blood)^gamma_feedback_host_nk
 
     # ---- Host NK transient-expansion time switch ----
-    if (t < hostnk2expansiontstart) {
+    if (t < host_nk2_expansion_t_start) {
       bool_expansionHostNK2 <- 0
       bool_elimHostNK2 <- 0
     } else if (t < tendexpand) {
@@ -419,12 +419,12 @@ Derippe_2022_ucart19 <- function() {
     # ---- IL-7 indirect response ----
     hostTLDP <- refHostT / HostT_obs
     if (hostTLDP > 1) {
-      increaseIL7 <- il7incrmax * (hostTLDP - 1)^hillil7pr /
-        ((hostTLDP - 1)^hillil7pr + hosttldp50^hillil7pr)
+      increaseIL7 <- il7_incr_max * (hostTLDP - 1)^hill_il7pr /
+        ((hostTLDP - 1)^hill_il7pr + host_t_ldp50^hill_il7pr)
     } else {
       increaseIL7 <- 0
     }
-    koutIL7 <- kinil7 / baselineil7
+    koutIL7 <- kin_il7 / baseline_il7
 
     # ---- UCART19 expansion time handling ----
     durationexpansion <- tendexpand - texpanstart - 14
@@ -440,26 +440,26 @@ Derippe_2022_ucart19 <- function() {
     }
 
     # ---- UCART19 egress / elimination / differentiation rates ----
-    kegress_SCM <- khoming / ratiodistribscm
-    kegress_CM <- khoming / ratiodistribcm
-    kegress_EM <- khoming / ratiodistribem
-    kelimSCM <- kelimcm * elimscmfold
-    kelimEM <- kelimcm * elimemfold
-    kSCMCM <- kelimcm * (1 - elimscmfold) + kscmcm_cplmt
+    kegress_SCM <- khoming / ratio_distrib_scm
+    kegress_CM <- khoming / ratio_distrib_cm
+    kegress_EM <- khoming / ratio_distrib_em
+    kelimSCM <- kelim_cm * elim_scmfold
+    kelimEM <- kelim_cm * elim_emfold
+    kSCMCM <- kelim_cm * (1 - elim_scmfold) + kscmcm_cplmt
 
     # Double-slope control of TCM-to-TEM transformation
     if (t < 14 + texpanstart) {
       kCMEM <- kcmem_low
-    } else if (t < 14 + texpanstart + durationexpansion + tendcmemhigh) {
-      kCMEM <- kcmem_low + deltakcmem
+    } else if (t < 14 + texpanstart + durationexpansion + tend_cmemhigh) {
+      kCMEM <- kcmem_low + deltak_cmem
     } else {
       kCMEM <- kcmem_low
     }
 
     # ---- UCART19 expansion rate with the MaxSCM safeguard ----
     kexpanbase <- log(
-      xfolducart19preil7 *
-        (1 + il7effmax * IL7^hilleffil7 / (IL7^hilleffil7 + il7_50^hilleffil7))
+      xfold_ucart19_pre_il7 *
+        (1 + il7_eff_max * IL7^hill_effil7 / (IL7^hill_effil7 + il7_50^hill_effil7))
     ) / durationexpansion
     rateTISSUESCM <- kexpanbase - kelimSCM - kSCMCM
     valueSCMendExpansion <- SCM_TISSUE2 * exp(rateTISSUESCM * durationexpansion)
@@ -473,14 +473,14 @@ Derippe_2022_ucart19 <- function() {
     } else {
       expansionSCM <- bool_UCARTexpansion * kexpan
     }
-    expansionCM <- expansionSCM * expansioncmfromscm
-    expansionEM <- expansionSCM * expansionemfromscm
+    expansionCM <- expansionSCM * expansion_cm_from_scm
+    expansionEM <- expansionSCM * expansion_em_from_scm
 
     # ---- UCART19 allogeneic and blood-only eliminations ----
-    elimallo <- HostT_obs * khosttvsucart19 * (1 - autologouslike)
-    if (t < telimbloodstart) {
+    elimallo <- HostT_obs * k_host_t_vs_ucart19 * (1 - autologous_like)
+    if (t < t_elim_blood_start) {
       ElimBloodbool <- 0
-    } else if (t < telimbloodend) {
+    } else if (t < t_elim_blood_end) {
       ElimBloodbool <- 1
     } else {
       ElimBloodbool <- 0
@@ -494,27 +494,27 @@ Derippe_2022_ucart19 <- function() {
     # ---- Host T lymphocytes ----
     d/dt(HostT1TISSUE) <-
       HostT1TISSUE *
-      (ktrhostt * feedbackHostT - ktrhostt - Cc * keffalhostt - FC * kefffchostt)
+      (ktr_host_t * feedbackHostT - ktr_host_t - Cc * keff_al_host_t - FC * keff_fc_host_t)
     d/dt(HostT1Blood) <-
-      HostT1TISSUE * ktrhostt - HostT1Blood * (ktrhostt + Cc * keffalhostt)
+      HostT1TISSUE * ktr_host_t - HostT1Blood * (ktr_host_t + Cc * keff_al_host_t)
     d/dt(HostT2) <-
       HostT2 *
-      (bool_expansionHostT2 * log(xfoldhostt2) / hostt2expansionduration -
-        kelimhostt2 * bool_elimHostT2)
+      (bool_expansionHostT2 * log(xfold_host_t2) / host_t2_expansion_duration -
+        kelim_host_t2 * bool_elimHostT2)
 
     # ---- Host NK cells ----
     d/dt(HostNK1TISSUE) <-
       HostNK1TISSUE *
-      (ktrhostnk * feedbackHostNK - ktrhostnk - Cc * keffalhostnk - FC * kefffchostnk)
+      (ktr_host_nk * feedbackHostNK - ktr_host_nk - Cc * keff_al_host_nk - FC * keff_fc_host_nk)
     d/dt(HostNK1Blood) <-
-      HostNK1TISSUE * ktrhostnk - HostNK1Blood * (ktrhostnk + Cc * keffalhostnk)
+      HostNK1TISSUE * ktr_host_nk - HostNK1Blood * (ktr_host_nk + Cc * keff_al_host_nk)
     d/dt(HostNK2) <-
       HostNK2 *
-      (bool_expansionHostNK2 * log(xfoldhostnk2) / (tendexpand - hostnk2expansiontstart) -
-        kelimhostnk2 * bool_elimHostNK2)
+      (bool_expansionHostNK2 * log(xfold_host_nk2) / (tendexpand - host_nk2_expansion_t_start) -
+        kelim_host_nk2 * bool_elimHostNK2)
 
     # ---- IL-7 ----
-    d/dt(IL7) <- kinil7 * (1 + increaseIL7) - koutIL7 * IL7
+    d/dt(IL7) <- kin_il7 * (1 + increaseIL7) - koutIL7 * IL7
 
     # ---- UCART19 TSCM / TCM / TEM, blood and tissue ----
     d/dt(SCM_TISSUE) <-
@@ -522,21 +522,21 @@ Derippe_2022_ucart19 <- function() {
       khoming * SCM_BLOOD - SCM_TISSUE * elimallo
     d/dt(SCM_BLOOD) <-
       kegress_SCM * SCM_TISSUE - khoming * SCM_BLOOD -
-      ElimBloodbool * kelimblood * SCM_BLOOD - SCM_BLOOD * elimallo
+      ElimBloodbool * k_elim_blood * SCM_BLOOD - SCM_BLOOD * elimallo
 
     d/dt(CM_TISSUE) <-
-      CM_TISSUE * (expansionCM - kelimcm - kegress_CM - kCMEM) +
+      CM_TISSUE * (expansionCM - kelim_cm - kegress_CM - kCMEM) +
       CM_BLOOD * khoming + SCM_TISSUE * kSCMCM - CM_TISSUE * elimallo
     d/dt(CM_BLOOD) <-
       CM_TISSUE * kegress_CM - CM_BLOOD * khoming -
-      ElimBloodbool * kelimblood * CM_BLOOD - CM_BLOOD * elimallo
+      ElimBloodbool * k_elim_blood * CM_BLOOD - CM_BLOOD * elimallo
 
     d/dt(EM_TISSUE) <-
       EM_TISSUE * (expansionEM - kegress_EM - kelimEM) +
       EM_BLOOD * khoming + CM_TISSUE * kCMEM - EM_TISSUE * elimallo
     d/dt(EM_BLOOD) <-
       kegress_EM * EM_TISSUE - khoming * EM_BLOOD -
-      ElimBloodbool * kelimblood * EM_BLOOD - EM_BLOOD * elimallo
+      ElimBloodbool * k_elim_blood * EM_BLOOD - EM_BLOOD * elimallo
 
     # Frozen pre-expansion TSCM copies used by the expansion safeguard. These
     # reproduce the deposited implementation verbatim, including the + kelimSCM

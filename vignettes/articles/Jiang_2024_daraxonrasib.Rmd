@@ -404,7 +404,7 @@ simulate_tgi <- function(model_name, group_name, k2 = NULL, k1 = NULL) {
   g <- tgi_groups |> filter(model == model_name, group == group_name)
   mod <- if (model_name == "NCI-H441") mod_h441 else mod_capan2
   if (!is.null(k2)) {
-    mod <- mod |> ini(ldrugslope = log(k2), ldamagetransit = log(k1))
+    mod <- mod |> ini(ldrug_slope = log(k2), ldamage_transit = log(k1))
   }
   ev <- bind_rows(
     tibble(time = 24 * (0:27), amt = g$dose, cmt = "depot", evid = 1L),

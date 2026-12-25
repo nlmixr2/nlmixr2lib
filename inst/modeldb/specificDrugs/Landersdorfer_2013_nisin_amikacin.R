@@ -155,9 +155,9 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     label("Mean generation time, Nis-S/Ami-S and Nis-I/Ami-S subpopulations (min)")  # Landersdorfer 2013 Table 1
 
     # Initial total inoculum and carrying capacity (log10 CFU/mL).
-    log10cfu0   <- 7.89
+    log10_cfu0   <- 7.89
     label("Initial total inoculum (log10 CFU/mL)")  # Landersdorfer 2013 Table 1 (Log10 initial inoculum)
-    log10cfumax <- 9.23
+    log10_cfumax <- 9.23
     label("Maximum population size (log10 CFU/mL)")  # Landersdorfer 2013 Table 1 (Log10 CFUmax)
 
     # =============================================================
@@ -264,7 +264,7 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     #        = 2 * CFUmax / (CFUmax + CFUall)
     #    REP -> 2 as CFUall -> 0 (doubling); REP -> 1 as
     #    CFUall -> CFUmax (50% successful replication; net stasis).
-    cfumax <- 10^log10cfumax
+    cfumax <- 10^log10_cfumax
     REP    <- 2 * cfumax / (cfumax + CFUall)
 
     # 5. Amikacin saturating killing factor (shared across populations).
@@ -310,7 +310,7 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     #    frequencies; the Nis-S/Ami-S population takes the remainder.
     #    All bacteria are placed in state 1 (state 2 = 0) since k21
     #    is rapid.
-    total0  <- 10^log10cfu0
+    total0  <- 10^log10_cfu0
     frac_is <- 10^log10mf_is
     frac_rs <- 10^log10mf_rs
     frac_sr <- 10^log10mf_sr

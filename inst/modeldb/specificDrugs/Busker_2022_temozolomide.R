@@ -86,7 +86,7 @@ Busker_2022_temozolomide <- function() {
     lka <- log(9.64); label("First-order absorption rate constant Ka (1/h)") # Table 2 Ka = 9.64 1/h (RSE 13.33%)
     lcl <- log(3.29); label("Clearance CL at BSA 0.98 m^2 (L/h)") # Table 2 CL = 3.29 L/h (RSE 10.46%)
     lvc <- log(10.5); label("Central (plasma) volume of distribution Vc (L)") # Table 2 Vc = 10.5 L (RSE 15.82%)
-    lvcsf <- fixed(log(0.09)); label("CSF volume of distribution VCSF (L)") # Table 2 VCSF = 0.09 L FIXED; Methods: 90 mL from 3 mL/kg (children) / 2 mL/kg (adolescents)
+    lv_csf <- fixed(log(0.09)); label("CSF volume of distribution VCSF (L)") # Table 2 VCSF = 0.09 L FIXED; Methods: 90 mL from 3 mL/kg (children) / 2 mL/kg (adolescents)
     lqcsf <- log(0.0327); label("Inter-compartmental clearance from central to CSF Q (L/h)") # Table 2 Q = 0.0327 L/h (RSE 18.21%)
     lktr <- log(0.983); label("Transit rate constant from CSF to transit and from transit to central KTR (1/h)") # Table 2 KTR = 0.983 1/h (RSE 15.23%)
     lfdepot <- fixed(log(1)); label("Oral bioavailability F (unitless)") # Methods: 'A bioavailability of 1 was assumed'
@@ -109,14 +109,14 @@ Busker_2022_temozolomide <- function() {
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) * (BSA / 0.98)
     vc <- exp(lvc)
-    vcsf <- exp(lvcsf)
+    v_csf <- exp(lv_csf)
     qcsf <- exp(lqcsf)
     ktr <- exp(lktr)
 
     # 2. ODE system (Fig 2): central -> CSF at Q; CSF -> transit -> central,
     # each step at KTR. The transit compartment has no volume.
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - cl * Cc - qcsf * Cc + ktr * transit1
     d/dt(csf) <- qcsf * Cc - ktr * csf

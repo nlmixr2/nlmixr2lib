@@ -182,13 +182,13 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
 
     # ---------------- Anatomy / compartment fractions ----------------
     bw   <- fixed(0.025);  label("Mouse body weight (kg)")                                  # Const!BW
-    brc  <- fixed(0.017);  label("Brain mass fraction of body weight (unitless)")            # Const!BRC
+    fvol_brain  <- fixed(0.017);  label("Brain mass fraction of body weight (unitless)")            # Const!BRC
     bifc <- fixed(0.19);   label("Interstitial-fluid fraction of brain (unitless)")          # Const!BIFC
-    csfc <- fixed(0.0017); label("CSF fraction of body weight (unitless)")                   # Const!CSFC
+    fvol_csf <- fixed(0.0017); label("CSF fraction of body weight (unitless)")                   # Const!CSFC
     bcc  <- fixed(0.7);    label("Brain-cell fraction of brain (unitless)")                  # Const!BCC
     mgc  <- fixed(0.03);   label("Microglia fraction of brain (unitless)")                   # Const!MGC
     strc <- fixed(0.047);  label("Striatum + substantia nigra fraction of brain (unitless)") # Const!STRC
-    plc  <- fixed(0.04);   label("Plasma fraction of body weight (unitless)")                # Const!PLC
+    fvol_plasma  <- fixed(0.04);   label("Plasma fraction of body weight (unitless)")                # Const!PLC
 
     # ---------------- aSyn aggregation ----------------
     k_olig_asyn_bc   <- fixed(0.005);    label("aSyn oligomerization rate constant (L/nmol/h)")        # Const!k_olig_aSyn_BC
@@ -315,9 +315,9 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     # 1. Compartment volumes (L). Heta Compartment sheet, evaluated in
     #    dependency order: each line consumes the volumes above it.
     # =================================================================
-    BR     <- brc * bw                                  # Record!BR
-    PL     <- plc * bw                                  # Compartment!PL
-    CSF    <- csfc * bw                                 # Compartment!CSF
+    BR     <- fvol_brain * bw                                  # Record!BR
+    PL     <- fvol_plasma * bw                                  # Compartment!PL
+    CSF    <- fvol_csf * bw                                 # Compartment!CSF
     BIFstr <- bifc * strc * BR                          # Compartment!BIFstr
     STR    <- bcc * (strc * BR - BIFstr)                # Compartment!STR
     BIF    <- bifc * (BR - STR - BIFstr)                # Compartment!BIF

@@ -89,7 +89,7 @@ vanErp_2016_everolimus <- function() {
     lq_liver <- fixed(log(90)); label("Hepatic blood flow QH (L/h)") # Methods: 'assuming a liver blood flow (QH) of 90 L/h'
     lv_liver <- fixed(log(1)); label("Hepatic volume Vliver (L)") # Methods: 'a hepatic volume (Vliver) of 1 L'
     lfu <- fixed(log(0.27)); label("Unbound fraction of everolimus in plasma fu (fraction)") # Table 2 'Unbound fraction in plasma' 0.27 (fixed); Methods Eq. 4
-    rbc_plasma_ratio <- fixed(85 / 15); label("Erythrocyte:plasma everolimus concentration ratio (unitless)") # Table 2 'Red blood cell:plasma concentration ratio' 85:15 (fixed); Eq. 1 coefficient 4.667 = 85/15 - 1
+    kp_rbc <- fixed(85 / 15); label("Erythrocyte:plasma everolimus concentration ratio (unitless)") # Table 2 'Red blood cell:plasma concentration ratio' 85:15 (fixed); Eq. 1 coefficient 4.667 = 85/15 - 1
     ntr <- fixed(4); label("Number of absorption transit compartments n (count)") # Results: 'a total of four transit compartments'; Eq. 2 ktr = (n + 1)/MAT
 
     # S6K1-inhibition model used for the paper's simulation study (Eq. 6,
@@ -165,7 +165,7 @@ vanErp_2016_everolimus <- function() {
     # Unbound plasma concentration
     Cu <- fu * Cc
     # Whole-blood concentration, Eq. 1: Cwb = Cp * (1 + 4.667 * Ht)
-    Cblood <- Cc * (1 + (rbc_plasma_ratio - 1) * hct_frac)
+    Cblood <- Cc * (1 + (kp_rbc - 1) * hct_frac)
     # Tumour S6K1 inhibition (%), Eq. 6
     s6k1_inhibition <- imax_s6k1 * Cu / (ic50_s6k1 + Cu)
 

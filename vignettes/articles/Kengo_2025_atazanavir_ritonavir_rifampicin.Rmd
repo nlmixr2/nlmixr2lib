@@ -413,7 +413,7 @@ model's own `Cpbmc`.
 # The initial condition is taken from the model's own first Cpbmc value,
 # because what is under test is the equilibration DYNAMICS, not where the
 # steady-state interval happens to start.
-reintegrate_effect <- function(time, cc, ce0, thalf, ppc) {
+reintegrate_effect <- function(time, cc, ce0, thalf, kp_pbmc) {
   ke0 <- log(2) / thalf
   ce <- numeric(length(time))
   ce[1] <- ce0
@@ -421,20 +421,20 @@ reintegrate_effect <- function(time, cc, ce0, thalf, ppc) {
     dt <- time[i] - time[i - 1]
     a <- cc[i - 1]
     b <- (cc[i] - cc[i - 1]) / dt
-    ce[i] <- ppc * (a + b * dt - b / ke0) +
-      (ce[i - 1] - ppc * (a - b / ke0)) * exp(-ke0 * dt)
+    ce[i] <- kp_pbmc * (a + b * dt - b / ke0) +
+      (ce[i - 1] - kp_pbmc * (a - b / ke0)) * exp(-ke0 * dt)
   }
   ce
 }
 
 ke0_check <- dplyr::bind_rows(
-  sim_atv_typ |> dplyr::mutate(drug = "Atazanavir", thalf = 0.963, ppc = 0.653),
-  sim_rtv_typ |> dplyr::mutate(drug = "Ritonavir", thalf = 1.40, ppc = 1.68)
+  sim_atv_typ |> dplyr::mutate(drug = "Atazanavir", thalf = 0.963, kp_pbmc = 0.653),
+  sim_rtv_typ |> dplyr::mutate(drug = "Ritonavir", thalf = 1.40, kp_pbmc = 1.68)
 ) |>
   dplyr::group_by(drug, treatment) |>
   dplyr::arrange(time, .by_group = TRUE) |>
   dplyr::mutate(
-    Cpbmc_reintegrated = reintegrate_effect(time, Cc, Cpbmc[1], thalf[1], ppc[1])
+    Cpbmc_reintegrated = reintegrate_effect(time, Cc, Cpbmc[1], thalf[1], kp_pbmc[1])
   ) |>
   dplyr::summarise(
     max_rel_diff = max(abs(Cpbmc_reintegrated - Cpbmc)) / max(Cpbmc),

@@ -55,7 +55,7 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     "kp_ki_adj",
     "kp_li_adj",
     "kp_lu_adj",
-    "kp_oth",
+    "kp_rest",
     "kp_sp_adj",
     "kpu_ad",
     "kpu_bn",
@@ -229,7 +229,7 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     kp_sp_adj <- 0.65; label("Spleen partition adjustment factor (unitless)") # Table 2 Kp.spleen.adj = 0.65
     kp_ki_adj <- 0.44; label("Kidney partition adjustment factor (unitless)") # Table 2 Kp.kidney.adj = 0.44
     kp_lu_adj <- 0.38; label("Lung partition adjustment factor (unitless)") # Table 2 Kp.lung.adj = 0.38
-    kp_oth <- 3.34; label("Rest-of-body partition coefficient (unitless)") # Table 2 Kp.others = 3.34
+    kp_rest <- 3.34; label("Rest-of-body partition coefficient (unitless)") # Table 2 Kp.others = 3.34
     fu_lu <- 0.33; label("Unbound fraction in lung tissue (fraction)") # Table 2 fu.lung = 0.33
     fipa <- 0.43; label("Bioavailability after IPA administration (fraction)") # Table 2 FIPA = 0.43
 
@@ -288,7 +288,7 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     d/dt(venous) <- (ka * scdepot * v_sc +
       q_heart * (heart / kp_ht) + q_brain * (brain / kp_br) + q_muscle * (muscle / kp_ms) +
       q_adipose * (adipose / kp_ad) + q_bone * (bone / kp_bn) + q_liver * (liver / kp_li) +
-      q_kidney * (kidney / kp_ki) + q_rest * (rest / kp_oth) - q_lung * venous) / v_pl
+      q_kidney * (kidney / kp_ki) + q_rest * (rest / kp_rest) - q_lung * venous) / v_pl
     d/dt(arterial) <- (q_lung * lung / kp_lu - qc * arterial) / v_pla
     d/dt(lung) <- (q_lung * (venous - lung / kp_lu) -
       ps_le * (fu_lu * lung - fu_elf * elf)) / v_lung
@@ -304,7 +304,7 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     d/dt(liver) <- (q_hp * arterial + q_spleen * spleen / kp_sp + q_gut * gi / kp_gi +
       q_pancreas * pancreas / kp_pc - q_liver * liver / kp_li - cl_h * liver / kp_li) / v_liver
     d/dt(kidney) <- (q_kidney * (arterial - kidney / kp_ki) - cl_r * kidney / kp_ki) / v_kidney
-    d/dt(rest) <- (q_rest * (arterial - rest / kp_oth)) / v_rest
+    d/dt(rest) <- (q_rest * (arterial - rest / kp_rest)) / v_rest
 
     # Dose-to-concentration scaling (Mlxtran depot p-factors). Event-table
     # amounts are in mg/kg; multiplying by BW and dividing by the entry volume

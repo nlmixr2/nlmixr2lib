@@ -53,6 +53,7 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
     "alpha37",
     "alpha42",
     "c0lip",
+    "fiw_tumor",
     "fpst",
     "k1ci",
     "k2ci",
@@ -71,10 +72,9 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
     "theat_end",
     "theat_start",
     "ttran",
-    "vdist",
-    "vi",
-    "vps",
-    "vpt"
+    "v_systemic_plasma",
+    "v_tumor_plasma",
+    "vdist"
   )
 
   units <- list(
@@ -182,12 +182,12 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
     # =====================================================================
 
     # --- Compartment volumes and tumor volume fractions (Table 1) ---
-    vps <- fixed(1.12)      ; label("Systemic plasma volume (mL)")                 # Table 1 VpS = 1.12 mL (Ten Hagen 2021)
+    v_systemic_plasma <- fixed(1.12)      ; label("Systemic plasma volume (mL)")                 # Table 1 VpS = 1.12 mL (Ten Hagen 2021)
     vdist <- fixed(8.99)    ; label("Systemic distribution volume (mL)")           # Table 1 Vp,distS = 8.99 mL (Ten Hagen 2021)
-    vpt <- fixed(0.3e-3)    ; label("Tumor plasma volume (mL)")                    # Table 1 VpT = 0.3e-3 mL (Ten Hagen 2021)
+    v_tumor_plasma <- fixed(0.3e-3)    ; label("Tumor plasma volume (mL)")                    # Table 1 VpT = 0.3e-3 mL (Ten Hagen 2021)
     vp <- fixed(0.23)       ; label("Tumor plasma volume fraction (unitless)")     # Table 1 vp = 0.23 (Ten Hagen 2021)
-    ve <- fixed(0.28)       ; label("Tumor EES volume fraction (unitless)")        # Table 1 ve = 0.28 (Ten Hagen 2021)
-    vi <- fixed(0.49)       ; label("Tumor intracellular volume fraction (unitless)") # Table 1 vi = 0.49 (Ten Hagen 2021)
+    few_tumor <- fixed(0.28)       ; label("Tumor EES volume fraction (unitless)")        # Table 1 ve = 0.28 (Ten Hagen 2021)
+    fiw_tumor <- fixed(0.49)       ; label("Tumor intracellular volume fraction (unitless)") # Table 1 vi = 0.49 (Ten Hagen 2021)
     rho_cells <- fixed(5e8) ; label("Tumor cell density (cells/mL)")               # Table 1 rho_cells = 5e8 cells/mL (Del Monte 2009)
 
     # --- Transport parameters (Table 1) ---
@@ -249,7 +249,7 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
     conv <- rho_cells / 1e8
     # systemic plasma -> (VpT/(VpS.vp)) scales a tumor-volume-referenced flux
     # to a systemic-plasma concentration change (Eqs 1a terms 2 and 4).
-    vfac <- vpt / (vps * vp)
+    vfac <- v_tumor_plasma / (v_systemic_plasma * vp)
 
     # ===================================================================
     # Temperature regime. hyper = 1 during the hyperthermia window.
@@ -311,22 +311,22 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
       kelim_lip * clip_ps -
       ppe_lip * vfac * (clip_pt_avg - clip_et)                               # Eq 1a
     d/dt(clip_et) <- -rls_te * clip_et +
-      (ppe_lip / ve) * (clip_pt_avg - clip_et)                              # Eq 2a
+      (ppe_lip / few_tumor) * (clip_pt_avg - clip_et)                              # Eq 2a
 
     # ===================================================================
     # Free DOX. Eqs 3-7.
     # ===================================================================
-    d/dt(cdox_ps) <- -(vpt / vdist) * (fpst_h / vp) * (cdox_ps - cdox_pt) -
+    d/dt(cdox_ps) <- -(v_tumor_plasma / vdist) * (fpst_h / vp) * (cdox_ps - cdox_pt) -
       kelim_dox * cdox_ps +
       kltsp * cdox_lt -
       ksplt * cdox_ps +
-      rls_s * clip_ps * (vps / vdist)                                       # Eq 3
+      rls_s * clip_ps * (v_systemic_plasma / vdist)                                       # Eq 3
     d/dt(cdox_lt) <- -kltsp * cdox_lt + ksplt * cdox_ps                     # Eq 4
     d/dt(cdox_pt) <- (fpst_h / vp) * (cdox_ps - cdox_pt) -
       (ppe_dox / vp) * (cdox_pt - cdox_et) +
       (fpst_h / vp) * clip_ps * floss                                       # Eq 5
-    d/dt(cdox_et) <- (ppe_dox / ve) * (cdox_pt - cdox_et) -
-      (vi / ve) * uptake +
+    d/dt(cdox_et) <- (ppe_dox / few_tumor) * (cdox_pt - cdox_et) -
+      (fiw_tumor / few_tumor) * uptake +
       rls_te * clip_et                                                      # Eq 6a
     d/dt(cdox_it) <- uptake                                                 # Eq 7
 
@@ -338,7 +338,7 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
 
     # Mean tumor DOX concentration (Methods: Cmean = Ci*vi + Ce*ve + Cp*vp),
     # the quantity compared against Motamarry 2019 mean tumor uptake.
-    cmean <- cdox_it * vi + cdox_et * ve + cdox_pt * vp
+    cmean <- cdox_it * fiw_tumor + cdox_et * few_tumor + cdox_pt * vp
 
     # Deterministic mechanistic model: the source reports no between-subject
     # variability and no residual-error magnitude, so no random effects or

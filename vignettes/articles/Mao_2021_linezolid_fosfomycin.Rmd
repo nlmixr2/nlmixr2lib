@@ -101,7 +101,7 @@ collects them.
 
 ```{r source-trace}
 pars <- c(
-  "lkgrow", "log10cfumax", "lemax_lzd", "lec50_lzd", "hill_lzd", "lfadapt_lzd",
+  "lkgrow", "log10_cfumax", "lemax_lzd", "lec50_lzd", "hill_lzd", "lfadapt_lzd",
   "lkadapt_lzd", "lemax_fof", "lec50_fof", "hill_fof", "lfadapt_fof",
   "lkadapt_fof", "inter"
 )
@@ -113,7 +113,7 @@ paper_names <- c(
 theta_of <- function(model_name) {
   th <- rxode2::rxode(readModelDb(model_name))$theta
   out <- th[pars]
-  logp <- startsWith(pars, "l") & pars != "log10cfumax"
+  logp <- startsWith(pars, "l") & pars != "log10_cfumax"
   out[logp] <- exp(out[logp])
   # Format each value on its own so one small value does not push the whole
   # column into scientific notation.
@@ -411,7 +411,7 @@ stopifnot(rm_of(0.22, "monotherapy") < 0.75, rm_of(0.42, "monotherapy") < 0.35)
 stopifnot(rm_of(0.22, "combination") > 1.5, rm_of(0.42, "combination") > 1.5)
 # Control growth reaches the stationary-phase maximum by 24 h.
 ctl24 <- curves |> dplyr::filter(arm == "Control", time == 24, ke == 0.22)
-bmax <- sapply(strains$strain, function(s) mods[[s]]$theta[["log10cfumax"]])
+bmax <- sapply(strains$strain, function(s) mods[[s]]$theta[["log10_cfumax"]])
 stopifnot(all(abs(ctl24$log_cfu - bmax[ctl24$strain]) < 0.05))
 ```
 

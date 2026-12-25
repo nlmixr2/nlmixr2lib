@@ -231,7 +231,7 @@ Chang_2024_mavacamten <- function() {
     # Residual error on log-transformed concentrations; Table S5 EP / EP14 are
     # NONMEM SIGMA variances, so the SD is their square root.
     expSd <- 0.170880; label("Exponential residual error SD, all studies except MYK-461-014 (unitless)") # Table S5 'EP' 0.0292: sqrt(0.0292)
-    expsdmyk461014 <- 0.691375; label("Exponential residual error SD, study MYK-461-014 (unitless)") # Table S5 'EP14' 0.478: sqrt(0.478)
+    expSd_myk461014 <- 0.691375; label("Exponential residual error SD, study MYK-461-014 (unitless)") # Table S5 'EP14' 0.478: sqrt(0.478)
   })
 
   model({
@@ -281,7 +281,7 @@ Chang_2024_mavacamten <- function() {
 
     # mg / L -> ng/mL
     Cc <- central / vc * 1000
-    expSdCc <- (expSd * (1 - STUDY_MYK461014) + expsdmyk461014 * STUDY_MYK461014) * exp(etaruv)
+    expSdCc <- (expSd * (1 - STUDY_MYK461014) + expSd_myk461014 * STUDY_MYK461014) * exp(etaruv)
     Cc ~ lnorm(expSdCc)
   })
 }

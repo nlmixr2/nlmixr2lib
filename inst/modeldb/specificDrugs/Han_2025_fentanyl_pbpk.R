@@ -241,9 +241,9 @@ Han_2025_fentanyl_pbpk <- function() {
     # mg-equivalents are 87.4036 / 346.0154 / 201.8252. The fentanyl values
     # below are that constant times the Table S1 fentanyl CLint,l of 0.0783:
     # DERIVED, not tabulated. See the vignette Errata.
-    lcl_gw1    <- fixed(log(6.843702));  label("fentanyl duodenal wall CYP3A4 intrinsic clearance (mL/min)")  # 87.4036 x 0.0783
-    lcl_gw2    <- fixed(log(27.093006));  label("fentanyl jejunal wall CYP3A4 intrinsic clearance (mL/min)")   # 346.0154 x 0.0783
-    lcl_gw3    <- fixed(log(15.802913));  label("fentanyl ileal wall CYP3A4 intrinsic clearance (mL/min)")     # 201.8252 x 0.0783
+    lclint_duodenum_wall_cyp3a4    <- fixed(log(6.843702));  label("fentanyl duodenal wall CYP3A4 intrinsic clearance (mL/min)")  # 87.4036 x 0.0783
+    lclint_jejunum_wall_cyp3a4    <- fixed(log(27.093006));  label("fentanyl jejunal wall CYP3A4 intrinsic clearance (mL/min)")   # 346.0154 x 0.0783
+    lclint_ileum_wall_cyp3a4    <- fixed(log(15.802913));  label("fentanyl ileal wall CYP3A4 intrinsic clearance (mL/min)")     # 201.8252 x 0.0783
 
     # ================= Between-subject variability =================
     # Han 2025 Section 2.1 sets Peff, fu,b, CLint,l, CLint,i, Rb and PBSF as
@@ -269,9 +269,9 @@ Han_2025_fentanyl_pbpk <- function() {
     etalfu_p      ~ fixed(0.05415);  label("IIV on fraction unbound in plasma (variance, log scale)")
     etalclint_hepatic  ~ fixed(0.05415);  label("IIV on hepatic intrinsic clearance (variance, log scale)")
     etalpbsf      ~ fixed(0.05415);  label("IIV on hepatic microsomal protein scaling factor (variance, log scale)")
-    etalcl_gw1    ~ fixed(0.05415);  label("IIV on duodenal wall intrinsic clearance (variance, log scale)")
-    etalcl_gw2    ~ fixed(0.05415);  label("IIV on jejunal wall intrinsic clearance (variance, log scale)")
-    etalcl_gw3    ~ fixed(0.05415);  label("IIV on ileal wall intrinsic clearance (variance, log scale)")
+    etalclint_duodenum_wall_cyp3a4    ~ fixed(0.05415);  label("IIV on duodenal wall intrinsic clearance (variance, log scale)")
+    etalclint_jejunum_wall_cyp3a4    ~ fixed(0.05415);  label("IIV on jejunal wall intrinsic clearance (variance, log scale)")
+    etalclint_ileum_wall_cyp3a4    ~ fixed(0.05415);  label("IIV on ileal wall intrinsic clearance (variance, log scale)")
 
     # ================= Residual error =================
     # Han 2025 report no residual-error model: the PBPK model is a forward
@@ -524,9 +524,9 @@ Han_2025_fentanyl_pbpk <- function() {
     # Intestinal-wall CYP3A4. The adult typical values are derived in ini();
     # Eq 11 scales them down in paediatrics.
     r_gut_cyp <- is_ped * (0.639 * a_ped / (2.36 + a_ped) + 0.42) + is_adl * 1 + is_ger * 1   # Eq 11; Section 2.5 keeps the elderly intestinal CLint at the adult value
-    cl_gw1 <- exp(lcl_gw1 + etalcl_gw1) * r_gut_cyp     # duodenum, 9.7 nmol CYP3A
-    cl_gw2 <- exp(lcl_gw2 + etalcl_gw2) * r_gut_cyp     # jejunum, 38.4 nmol CYP3A
-    cl_gw3 <- exp(lcl_gw3 + etalcl_gw3) * r_gut_cyp     # ileum, 22.4 nmol CYP3A
+    clint_duodenum_wall_cyp3a4 <- exp(lclint_duodenum_wall_cyp3a4 + etalclint_duodenum_wall_cyp3a4) * r_gut_cyp     # duodenum, 9.7 nmol CYP3A
+    clint_jejunum_wall_cyp3a4 <- exp(lclint_jejunum_wall_cyp3a4 + etalclint_jejunum_wall_cyp3a4) * r_gut_cyp     # jejunum, 38.4 nmol CYP3A
+    clint_ileum_wall_cyp3a4 <- exp(lclint_ileum_wall_cyp3a4 + etalclint_ileum_wall_cyp3a4) * r_gut_cyp     # ileum, 22.4 nmol CYP3A
 
     # =====================================================================
     # 6. Plasma protein binding.
@@ -667,11 +667,11 @@ Han_2025_fentanyl_pbpk <- function() {
 
     d/dt(wall_stomach)  = q_stomac * c_arteria - q_stomac * c_gws / kb_stomach          # Eq S1; Eq S2 text: no absorption or metabolism in the stomach
     d/dt(wall_duodenum) = q_gw1 * c_arteria + ka_duo * duodenum -
-                          fu_gut * cl_gw1 * c_gw1 / kb_gut - q_gw1 * c_gw1 / kb_gut     # Eq S5
+                          fu_gut * clint_duodenum_wall_cyp3a4 * c_gw1 / kb_gut - q_gw1 * c_gw1 / kb_gut     # Eq S5
     d/dt(wall_jejunum)  = q_gw2 * c_arteria + ka_jej * jejunum -
-                          fu_gut * cl_gw2 * c_gw2 / kb_gut - q_gw2 * c_gw2 / kb_gut     # Eq S5
+                          fu_gut * clint_jejunum_wall_cyp3a4 * c_gw2 / kb_gut - q_gw2 * c_gw2 / kb_gut     # Eq S5
     d/dt(wall_ileum)    = q_gw3 * c_arteria + ka_ile * ileum -
-                          fu_gut * cl_gw3 * c_gw3 / kb_gut - q_gw3 * c_gw3 / kb_gut     # Eq S5
+                          fu_gut * clint_ileum_wall_cyp3a4 * c_gw3 / kb_gut - q_gw3 * c_gw3 / kb_gut     # Eq S5
     d/dt(wall_cecum)    = q_gw4 * c_arteria - q_gw4 * c_gw4 / kb_gut                    # Eq S5 without absorption or CYP3A
     d/dt(wall_colon)    = q_gw5 * c_arteria - q_gw5 * c_gw5 / kb_gut                    # Eq S5 without absorption or CYP3A
 

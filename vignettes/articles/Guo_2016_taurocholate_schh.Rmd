@@ -296,7 +296,7 @@ are `fixed()` `ini()` entries, so they are overridden through `params`.
 
 ```{r figure-2}
 frac_to_ratio <- function(f) f / (1 - f)
-unit_ic50 <- c(ic50ntcptel = 1, ic50oatp1b1tel = 1, ic50bseptel = 1, ic50mrp3tel = 1)
+unit_ic50 <- c(ic50_ntcp_tel = 1, ic50_oatp1b1_tel = 1, ic50_bsep_tel = 1, ic50_mrp3_tel = 1)
 
 fractions <- seq(0, 0.99, length.out = 12)
 design <- tidyr::expand_grid(f_uptake = fractions, f_efflux = fractions) |>

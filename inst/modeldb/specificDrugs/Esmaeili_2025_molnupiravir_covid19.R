@@ -55,7 +55,7 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     "log10phi",
     "log10pi",
     "log10rho",
-    "lvol",
+    "lv_plasma",
     "molmass",
     "vzero"
   )
@@ -233,7 +233,7 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     label("Dose coefficient of the plasma-to-peripheral rate kPL, evaluated at 1 mg (1/day)") # Table S1 (800 mg row): kPL1 = 324.14; kPL = kPL1*Dose^alpha
     alpha <- fixed(-1.01304)
     label("Dose exponent of the plasma-to-peripheral rate alpha (unitless)") # Table S1: alpha = -1.013
-    lvol <- fixed(log(133944))
+    lv_plasma <- fixed(log(133944))
     label("Apparent plasma volume Vol (mL)") # Table S1: Vol_pop = 133944 mL
     molmass <- fixed(329.31)
     label("Molnupiravir molar mass for the mg/mL-to-uMol conversion (g/mol)") # Deposit: MolMass = 329.31 g/mol
@@ -301,13 +301,13 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     klp <- exp(lklp)
     kcl <- exp(lkcl)
     kpl1 <- exp(lkpl1)
-    vol <- exp(lvol)
+    v_plasma <- exp(lv_plasma)
     # Dose-dependent plasma-to-peripheral rate (Supplemental Table 1)
     kpl <- kpl1 * DOSE_MOLNUPIRAVIR_MG^alpha
 
     # Plasma concentration in uMol; convert amount (mg) in vol (mL) with the
     # molar mass (deposit: conc = central*1e6/Vol/MolMass)
-    conc <- central * 1e6 / vol / molmass
+    conc <- central * 1e6 / v_plasma / molmass
     # Floor keeps conc^hill finite before any drug has been absorbed
     concf <- max(conc, 1e-8)
 

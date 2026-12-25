@@ -124,7 +124,7 @@ Daryani_2016_fluorouracil_scaled_adult <- function() {
 
     # Tumor ECF link (mouse Table 1 values as held in Supplementary Material 9).
     fu <- fixed(0.9); label("Fraction unbound in human plasma (fraction)") # Results 'Application of scaled-adult model': 5-FU plasma fraction unbound 0.9 (ref 23)
-    lvecf <- fixed(log(0.001)); label("Tumor ECF volume per m^2 BSA (L/m^2)") # Table 1 V3,m = 0.001, used on the same per-m^2 scale as V1
+    lv_tumor_ecf <- fixed(log(0.001)); label("Tumor ECF volume per m^2 BSA (L/m^2)") # Table 1 V3,m = 0.001, used on the same per-m^2 scale as V1
     lkin_ecf <- fixed(log(0.00426)); label("Rate constant from plasma (unbound) into tumor ECF (1/h)") # Supplementary Material 9 K13 = 0.00426; Table 1 K13,m = 0.0043
     lkout_ecf <- fixed(log(3.24)); label("Rate constant from tumor ECF back to plasma (1/h)") # Table 1 K31,m = 3.24
     lkin_int_tumor <- fixed(log(1.82)); label("Rate constant from tumor ECF into intracellular tumor (1/h)") # Table 1 K34,m = 1.82
@@ -154,7 +154,7 @@ Daryani_2016_fluorouracil_scaled_adult <- function() {
     k12 <- exp(lk12)
     k21 <- exp(lk21)
 
-    vecf <- exp(lvecf) * BSA
+    v_tumor_ecf <- exp(lv_tumor_ecf) * BSA
     kin_ecf <- exp(lkin_ecf)
     kout_ecf <- exp(lkout_ecf)
     kin_int_tumor <- exp(lkin_int_tumor)
@@ -169,7 +169,7 @@ Daryani_2016_fluorouracil_scaled_adult <- function() {
     ktr <- exp(lktr)
 
     Cc <- central / vc * 1000 / mw
-    Cecf <- ecf / vecf * 1000 / mw
+    Cecf <- ecf / v_tumor_ecf * 1000 / mw
 
     Cecf_pd <- Cecf
     if (Cecf_pd < 0) {

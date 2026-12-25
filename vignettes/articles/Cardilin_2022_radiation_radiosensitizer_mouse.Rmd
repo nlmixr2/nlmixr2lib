@@ -304,8 +304,8 @@ kg <- exp(th[["lp"]])
 kk <- exp(th[["lkdeath"]])
 alpha <- exp(th[["lalpha"]])
 beta <- alpha / th[["abratio"]]
-a_j <- c(A1 = exp(th[["lbrad_compounda1"]]), A2 = exp(th[["lbrad_compounda2"]]),
-         A3 = exp(th[["lbrad_compounda3"]]))
+a_j <- c(A1 = exp(th[["lb_rad_compounda1"]]), A2 = exp(th[["lb_rad_compounda2"]]),
+         A3 = exp(th[["lb_rad_compounda3"]]))
 
 # TSE_rho (Supplemental Information S2, Eq. 19): daily radiation dose that
 # shrinks V1 by the fraction rho per interval T at radiosensitizer
@@ -373,7 +373,7 @@ ev_st <- bind_rows(
   data.frame(id = 1L, time = st_days, evid = 1L, amt = 1, cmt = "rad_depot", dvid = NA_integer_),
   data.frame(id = 1L, time = st_days - 1e-6, evid = 0L, amt = 0, cmt = "cycling_cells", dvid = 1L)
 ) |> arrange(time, desc(evid))
-s_st <- suppressWarnings(rxSolve(zeroRe(mod), ev_st, params = c(raddose = tse_mono),
+s_st <- suppressWarnings(rxSolve(zeroRe(mod), ev_st, params = c(rad_dose = tse_mono),
                                  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"))
 v1_pre <- s_st$cycling_cells
 ratio <- v1_pre[-1] / v1_pre[-length(v1_pre)]

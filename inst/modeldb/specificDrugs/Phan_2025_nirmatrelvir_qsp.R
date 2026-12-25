@@ -42,7 +42,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
   paper_specific_compartments <- c("refractory", "eclipse")
   paper_specific_parameters <- c(
     "delta0",
-    "deltamaxfold",
+    "delta_max_fold",
     "lkrho",
     "nlbeta",
     "nlphi",
@@ -162,7 +162,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     label("Free-virus clearance rate c (1/day)") # model(): c = 10
     sigma <- fixed(0.5)
     label("Expansion rate of the adaptive immune response sigma (1/day)") # Methods: sigma fixed at 0.5/day
-    deltamaxfold <- fixed(10)
+    delta_max_fold <- fixed(10)
     label("Fold increase of infected-cell death at full adaptive response deltam/delta0 (unitless)") # model(): delta_max = 10*delta0
     hill <- fixed(1)
     label("Hill coefficient of the refractory-return saturation n (unitless)") # model(): n = 1
@@ -219,7 +219,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
 
     # delta0: log-normal.
     delta0i <- delta0 * exp(etadelta0)
-    deltam <- deltamaxfold * delta0i
+    deltam <- delta_max_fold * delta0i
 
     # t*: logit-normal on [7, 28].
     tstar_lo <- 7

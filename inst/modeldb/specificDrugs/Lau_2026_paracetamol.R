@@ -147,7 +147,7 @@ Lau_2026_paracetamol <- function() {
     # ---- Fixed semi-physiological volumes (Table S1, Frechen 2013) ----
     lv_liver            <- fixed(log(1))   ; label("Liver volume V_H (L)")                                                     # Table S1 V_H = 1 L fixed, citing Frechen 2013; control stream 'VH= 1'
     lv_portal_vein           <- fixed(log(1))   ; label("Portal vein volume V_PV (L)")                                              # Table S1 V_PV = 1 L fixed, citing Frechen 2013; control stream 'VPV= 1'
-    lvgw           <- fixed(log(1))   ; label("Gut wall volume V_GW (L)")                                                 # Table S1 V_GW = 1 L fixed, citing Frechen 2013; control stream 'VGW= 1'
+    lv_gut_wall           <- fixed(log(1))   ; label("Gut wall volume V_GW (L)")                                                 # Table S1 V_GW = 1 L fixed, citing Frechen 2013; control stream 'VGW= 1'
 
     # ---- Metabolite disposition ---------------------------------------
     lvc_gluc       <- log(26.8)       ; label("PCM-GLU volume of distribution at TBW = 130.9 kg (L)")                     # Table 2 V_PCM-GLU,TBW 130.9 kg = 26.8 L (RSE 4.3%, 95% CI 24.6-29.1); control stream THETA(10)
@@ -274,7 +274,7 @@ Lau_2026_paracetamol <- function() {
     # ------------------------------------------------------------------
     v_liver       <- exp(lv_liver)
     v_portal_vein      <- exp(lv_portal_vein)
-    vgw      <- exp(lvgw)
+    v_gut_wall      <- exp(lv_gut_wall)
     clperm   <- exp(lclperm)
 
     co       <- (9119 - exp(9.164 - 0.0291 * WT + 0.000391 * WT^2 -
@@ -346,8 +346,8 @@ Lau_2026_paracetamol <- function() {
     # metabolite.
     # ------------------------------------------------------------------
     absrate <- ka * depot + ka2 * depot2
-    agutw   <- absrate / (qvilli / vgw)
-    apv     <- ((qvilli / vgw) * agutw * fg + (qpv / vc) * central) / (qpv / v_portal_vein)
+    agutw   <- absrate / (qvilli / v_gut_wall)
+    apv     <- ((qvilli / v_gut_wall) * agutw * fg + (qpv / vc) * central) / (qpv / v_portal_vein)
     ah      <- ((qha / vc) * central + (qpv / v_portal_vein) * apv) / (qh / v_liver)
     liverin <- (qh / v_liver) * ah
     agutwm  <- egut * agutw
@@ -367,7 +367,7 @@ Lau_2026_paracetamol <- function() {
     d/dt(peripheral1_sulf) <-  k_sulf_cp * central_sulf - k_sulf_pc * peripheral1_sulf
     d/dt(transit1_cysmer)  <-  liverin * eh_cysmer - ktr_cysmer * transit1_cysmer
     d/dt(central_cysmer)   <-  ktr_cysmer * transit1_cysmer +
-                               agutwm * (qvilli / vgw) - kel_cysmer * central_cysmer
+                               agutwm * (qvilli / v_gut_wall) - kel_cysmer * central_cysmer
     d/dt(gallbladder)      <-  fgb * liverin * eh_gluc - kgg * gallbladder * gbOpen
     d/dt(depot2)           <-  kgg * gallbladder * gbOpen - ka2 * depot2
 

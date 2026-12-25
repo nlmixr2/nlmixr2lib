@@ -101,7 +101,7 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     label("Arterial blood volume; V_ab (mL)") # Table S3 V_ab = 0.8585 mL
     v_venous <- fixed(0.8585)
     label("Venous blood volume; V_vb (mL)") # Table S3 V_vb = 0.8585 mL
-    l_lung <- fixed(0.746)
+    q_lymph_lung <- fixed(0.746)
     label("Lung lymph flow; L_Lungs (mL/h)") # Table S3 L_Lungs = 0.746 mL/hr
     v_lung_vascular <- fixed(0.0536)
     label("Lung vascular volume; Vv_Lungs (mL)") # Table S3 Vv_Lungs = 0.0536 mL
@@ -121,7 +121,7 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     # ---------------------------------------------------------------------
     q_liver_ha <- fixed(18.7)
     label("Hepatic artery blood flow into the liver; Q_Liver, HA (mL/h)") # Table S3 Q_Liver,HA = 18.7 mL/hr
-    l_liver <- fixed(0.1874)
+    q_lymph_liver <- fixed(0.1874)
     label("Total liver lymph flow; L_total, Liver (mL/h)") # Table S3 L_total,Liver = 0.1874 mL/hr
     v_liver_vascular <- fixed(0.298)
     label("Liver vascular volume; Vv_Liver (mL)") # Table S3 Vv_Liver = 0.298 mL
@@ -133,7 +133,7 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     label("Retention factor of CAR T cells in liver and liver tumor; R_Liver (unitless)") # Table S3 R_Liver = 2.5 (Khot 2019)
     q_gut <- fixed(137)
     label("Blood flow into the GI tract; Q_GI (mL/h)") # Table S3 Q_GI = 137 mL/hr
-    l_gi <- fixed(0.1508)
+    q_lymph_gut <- fixed(0.1508)
     label("GI tract lymph flow; L_GI (mL/h)") # Table S3 L_GI = 0.1508 mL/hr
     v_gut_vascular <- fixed(0.03019)
     label("GI tract vascular volume; Vv_GI (mL)") # Table S3 Vv_GI = 0.03019 mL
@@ -143,7 +143,7 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     label("CAR T transmigration rate constant into GI interstitium; J_GI (1/h)") # Table S3 J_GI = 18.1 1/hr (Khot 2019)
     q_spleen <- fixed(14.88)
     label("Blood flow into the spleen; Q_Spleen (mL/h)") # Table S3 Q_Spleen = 14.88 mL/hr
-    l_spleen <- fixed(0.01636)
+    q_lymph_spleen <- fixed(0.01636)
     label("Spleen lymph flow; L_Spleen (mL/h)") # Table S3 L_Spleen = 0.01636 mL/hr
     v_spleen_vascular <- fixed(0.028)
     label("Spleen vascular volume; Vv_Spleen (mL)") # Table S3 Vv_Spleen = 0.028 mL
@@ -159,7 +159,7 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     # ---------------------------------------------------------------------
     q_other <- fixed(507.42)
     label("Blood flow into other tissues; Q_ot (mL/h)") # Table S3 Q_ot = 507.42 mL/hr
-    l_other <- fixed(0.549)
+    q_lymph_other <- fixed(0.549)
     label("Lymph flow of other tissues; L_ot (mL/h)") # Table S3 L_ot = 0.549 mL/hr
     v_other_vascular <- fixed(1.076)
     label("Vascular volume of other tissues; Vv_ot (mL)") # Table S3 Vv_ot = 1.076 mL
@@ -177,9 +177,9 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     label("Portal vein blood flow of GI origin into the tumor; Q_Tumor, PV (mL/h)") # Table S3 Q_Tumor,PV,GI = 14.5 mL/hr, assumed
     q_tumor_pv_spleen <- fixed(1.5)
     label("Portal vein blood flow of splenic origin into the tumor; Q_Tumor, PV, Spleen (mL/h)") # Table S3 Q_Tumor,PV,Spleen = 1.5 mL/hr, assumed
-    l_tumor_ha <- fixed(0.004)
+    q_lymph_tumor_hepatic_artery <- fixed(0.004)
     label("Tumor lymph flow attributed to the hepatic artery supply; L_Tumor, HA (mL/h)") # Table S3 L_Tumor,HA = 0.004 mL/hr, assumed
-    l_tumor_pv <- fixed(0.032)
+    q_lymph_tumor_portal_vein <- fixed(0.032)
     label("Tumor lymph flow attributed to the portal vein supply; L_Tumor, PV (mL/h)") # Table S3 L_Tumor,PV = 0.032 mL/hr, assumed
     j_tumor <- fixed(126.9)
     label("CAR T transmigration rate constant into tumor interstitium; J_Tumor (1/h)") # Table S3 J_Tumor = 126.9 1/hr, assumed equal to liver
@@ -229,10 +229,10 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
 
     # Flows routed through the tumor are subtracted from the normal liver.
     q_tumor <- q_tumor_ha + q_tumor_pv_gut + q_tumor_pv_spleen
-    l_tumor <- l_tumor_ha + l_tumor_pv
-    l_liver_normal <- l_liver - l_tumor_ha - l_tumor_pv
-    q_liver_out <- (q_liver_ha - q_tumor_ha) + (q_gut - l_gi - q_tumor_pv_gut) +
-      (q_spleen - l_spleen - q_tumor_pv_spleen) - l_liver_normal
+    l_tumor <- q_lymph_tumor_hepatic_artery + q_lymph_tumor_portal_vein
+    l_liver_normal <- q_lymph_liver - q_lymph_tumor_hepatic_artery - q_lymph_tumor_portal_vein
+    q_liver_out <- (q_liver_ha - q_tumor_ha) + (q_gut - q_lymph_gut - q_tumor_pv_gut) +
+      (q_spleen - q_lymph_spleen - q_tumor_pv_spleen) - l_liver_normal
 
     c_arterial <- a_arterial / v_arterial
     c_venous <- a_venous / v_venous
@@ -255,25 +255,25 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     proliferation <- kpro / (1 + tumor / ki) * complex
 
     d/dt(a_arterial) <- c_lung_vas * q_blood - c_arterial * (q_liver_ha + q_gut + q_spleen + q_other)
-    d/dt(a_venous) <- c_other_vas * (q_other - l_other) + c_lnode * l_lymph +
+    d/dt(a_venous) <- c_other_vas * (q_other - q_lymph_other) + c_lnode * l_lymph +
       c_liver_vas * q_liver_out + c_tumor_vas * (q_tumor - l_tumor) -
-      c_venous * (q_blood + l_lung)
-    d/dt(vp_lung) <- c_venous * (q_blood + l_lung) - j_lung * vp_lung - c_lung_vas * q_blood
-    d/dt(is_lung) <- j_lung * vp_lung - c_lung_int * l_lung - kel * is_lung
+      c_venous * (q_blood + q_lymph_lung)
+    d/dt(vp_lung) <- c_venous * (q_blood + q_lymph_lung) - j_lung * vp_lung - c_lung_vas * q_blood
+    d/dt(is_lung) <- j_lung * vp_lung - c_lung_int * q_lymph_lung - kel * is_lung
     d/dt(vp_liver) <- c_arterial * (q_liver_ha - q_tumor_ha) +
-      c_gi_vas * (q_gut - l_gi - q_tumor_pv_gut) +
-      c_spleen_vas * (q_spleen - l_spleen - q_tumor_pv_spleen) -
+      c_gi_vas * (q_gut - q_lymph_gut - q_tumor_pv_gut) +
+      c_spleen_vas * (q_spleen - q_lymph_spleen - q_tumor_pv_spleen) -
       j_liver * vp_liver - c_liver_vas * q_liver_out
     d/dt(is_liver) <- j_liver * vp_liver - c_liver_int * l_liver_normal / r_liver
-    d/dt(vp_gut) <- c_arterial * q_gut - j_gi * vp_gut - c_gi_vas * (q_gut - l_gi)
-    d/dt(is_gut) <- j_gi * vp_gut - c_gi_int * l_gi
-    d/dt(vp_spleen) <- c_arterial * q_spleen - j_spleen * vp_spleen - c_spleen_vas * (q_spleen - l_spleen)
-    d/dt(is_spleen) <- j_spleen * vp_spleen - c_spleen_int * l_spleen / r_spleen
-    d/dt(vp_other) <- c_arterial * q_other - j_other * vp_other - c_other_vas * (q_other - l_other)
-    d/dt(is_other) <- j_other * vp_other - c_other_int * l_other
-    d/dt(lnode) <- c_lung_int * l_lung + c_gi_int * l_gi + c_spleen_int * l_spleen / r_spleen +
+    d/dt(vp_gut) <- c_arterial * q_gut - j_gi * vp_gut - c_gi_vas * (q_gut - q_lymph_gut)
+    d/dt(is_gut) <- j_gi * vp_gut - c_gi_int * q_lymph_gut
+    d/dt(vp_spleen) <- c_arterial * q_spleen - j_spleen * vp_spleen - c_spleen_vas * (q_spleen - q_lymph_spleen)
+    d/dt(is_spleen) <- j_spleen * vp_spleen - c_spleen_int * q_lymph_spleen / r_spleen
+    d/dt(vp_other) <- c_arterial * q_other - j_other * vp_other - c_other_vas * (q_other - q_lymph_other)
+    d/dt(is_other) <- j_other * vp_other - c_other_int * q_lymph_other
+    d/dt(lnode) <- c_lung_int * q_lymph_lung + c_gi_int * q_lymph_gut + c_spleen_int * q_lymph_spleen / r_spleen +
       c_liver_int * l_liver_normal / r_liver + l_tumor * c_tumor_int / r_liver +
-      c_other_int * l_other - c_lnode * l_lymph
+      c_other_int * q_lymph_other - c_lnode * l_lymph
     d/dt(vp_tumor) <- c_arterial * q_tumor_ha + c_gi_vas * q_tumor_pv_gut +
       c_spleen_vas * q_tumor_pv_spleen - j_tumor * vp_tumor -
       c_tumor_vas * (q_tumor - l_tumor)
@@ -284,7 +284,7 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
 
     # Fraction of a portal vein dose entering the tumor vasculature (the rest
     # enters the normal liver vasculature), by portal blood flow.
-    f_pv_tumor <- (q_tumor_pv_gut + q_tumor_pv_spleen) / (q_gut - l_gi + q_spleen - l_spleen)
+    f_pv_tumor <- (q_tumor_pv_gut + q_tumor_pv_spleen) / (q_gut - q_lymph_gut + q_spleen - q_lymph_spleen)
 
     # Outputs. Concentrations are cells/mL (equal to cells/g at unit density).
     Cblood <- a_venous / v_venous

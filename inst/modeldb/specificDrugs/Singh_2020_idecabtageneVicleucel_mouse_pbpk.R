@@ -137,21 +137,21 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     label("Tumour blood flow; Q_Tumor (mL/h)") # Supp Table 1 Tumor Q = 6.0 mL/h
     q_other <- fixed(192.82)
     label("Blood flow to other tissues; Q_Other (mL/h)") # code Q_Other = 192.82 (373 minus all other organs); Supp Table 1 prints 192.8
-    l_lung <- fixed(0.0746)
+    q_lymph_lung <- fixed(0.0746)
     label("Lung lymph flow; L_Lung (mL/h)") # Supp Table 1 Lung L = 0.0746 mL/h
-    l_spleen <- fixed(0.00164)
+    q_lymph_spleen <- fixed(0.00164)
     label("Spleen lymph flow; L_Spleen (mL/h)") # Supp Table 1 Spleen L = 0.00164 mL/h
-    l_gi <- fixed(0.0151)
+    q_lymph_gut <- fixed(0.0151)
     label("GI-tract lymph flow; L_GI (mL/h)") # Supp Table 1 GI L = 0.0151 mL/h
-    l_liver <- fixed(0.00206)
+    q_lymph_liver <- fixed(0.00206)
     label("Liver lymph flow; L_Liver (mL/h)") # Supp Table 1 Liver L = 0.00206 mL/h
-    l_kidney <- fixed(0.0137)
+    q_lymph_kidney <- fixed(0.0137)
     label("Kidney lymph flow; L_Kidney (mL/h)") # Supp Table 1 Kidney L = 0.0137 mL/h
-    l_brain <- fixed(0.00236)
+    q_lymph_brain <- fixed(0.00236)
     label("Brain lymph flow; L_Brain (mL/h)") # Supp Table 1 Brain L = 0.00236 mL/h
-    l_tumor <- fixed(0.0012)
+    q_lymph_tumor <- fixed(0.0012)
     label("Tumour lymph flow; L_Tumor (mL/h)") # Supp Table 1 Tumor L = 0.0012 mL/h
-    l_other <- fixed(0.0386)
+    q_lymph_other <- fixed(0.0386)
     label("Lymph flow from other tissues; L_Other (mL/h)") # Supp Table 1 Other L = 0.0386 mL/h
     l_lymph <- fixed(0.14926)
     label("Total lymph flow from the lymph node to blood; L_LN (mL/h)") # code L_LN = 0.14926 (sum of organ lymph flows); Supp Table 1 LN L = 0.149
@@ -159,11 +159,11 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     label("Whole-blood volume; V_Blood (mL)") # Supp Table 1 Whole Blood = 0.944 mL
     v_lung_vascular <- fixed(0.0295)
     label("Lung vascular volume (mL)") # Supp Table 1 Lung V^V = 0.0295 mL
-    vi_lung <- fixed(0.0384)
+    v_lung_extravascular <- fixed(0.0384)
     label("Lung extravascular volume (mL)") # Supp Table 1 Lung V^EV = 0.0384 mL
     v_spleen_vascular <- fixed(0.0154)
     label("Spleen vascular volume (mL)") # Supp Table 1 Spleen V^V = 0.0154 mL
-    vi_spleen <- fixed(0.0254)
+    v_spleen_extravascular <- fixed(0.0254)
     label("Spleen extravascular volume (mL)") # Supp Table 1 Spleen V^EV = 0.0254 mL
     v_gut_vascular <- fixed(0.0166)
     label("GI-tract vascular volume (mL)") # Supp Table 1 GI V^V = 0.0166 mL
@@ -171,15 +171,15 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     label("GI-tract extravascular volume (mL)") # Supp Table 1 GI V^EV = 0.1815 mL
     v_liver_vascular <- fixed(0.164)
     label("Liver vascular volume (mL)") # Supp Table 1 Liver V^V = 0.164 mL
-    vi_liver <- fixed(0.385)
+    v_liver_extravascular <- fixed(0.385)
     label("Liver extravascular volume (mL)") # Supp Table 1 Liver V^EV = 0.385 mL
     v_kidney_vascular <- fixed(0.0289)
     label("Kidney vascular volume (mL)") # Supp Table 1 Kidney V^V = 0.0289 mL
-    vi_kidney <- fixed(0.0788)
+    v_kidney_extravascular <- fixed(0.0788)
     label("Kidney extravascular volume (mL)") # Supp Table 1 Kidney V^EV = 0.0788 mL
     v_brain_vascular <- fixed(0.0107)
     label("Brain vascular volume (mL)") # Supp Table 1 Brain V^V = 0.0107 mL
-    vi_brain <- fixed(0.0873)
+    v_brain_extravascular <- fixed(0.0873)
     label("Brain extravascular volume (mL)") # Supp Table 1 Brain V^EV = 0.0873 mL
     v_other_vascular <- fixed(0.55209)
     label("Vascular volume of other tissues (mL)") # code V_Other_v = 0.55209; Supp Table 1 prints 0.552
@@ -221,7 +221,7 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     label("CAR density on CAR T cells (receptors/cell)") # code Density_CAR = 5000
     tumor_cell_density <- fixed(1e8)
     label("Tumour-cell packing density in tumour tissue (cells/mL)") # Methods after Eq. 20: CTumorCell set to 10^8 tumour cells/mL; code TargetCell = 10^8
-    tumor0 <- fixed(0.15)
+    v_tumor_initial <- fixed(0.15)
     label("Initial total tumour volume at CAR T-cell dosing (mL)") # Methods (model-based simulations): 150 mm3 initial tumour burden; code adm5 doses 0.05-0.5 mL into V_Tumor. Scenario input, override per study
 
     # ---- Anti-BCMA PBPK-PD parameters (Table 2, PBPK-PD block, BCMA column; code <PARAMETER>) ----
@@ -267,32 +267,32 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     # unbound cells leave the tumour by lymph.
     c_tumor_free <- is_tumor / vi_tumor - complex / ag_car
 
-    d/dt(blood) <- (-(q_lung + l_lung) * blood +
-      (q_gut - l_gi + q_spleen - l_spleen + q_liver - l_liver) * vp_liver +
-      (q_kidney - l_kidney) * vp_kidney + (q_brain - l_brain) * vp_brain +
-      l_lymph * lnode + (q_other - l_other) * vp_other +
-      (q_tumor - l_tumor) * vp_tumor) / v_blood
-    d/dt(vp_lung) <- ((q_lung + l_lung) * blood - j_lung * vp_lung * v_lung_vascular - q_lung * vp_lung) / v_lung_vascular
-    d/dt(is_lung) <- (j_lung * vp_lung * v_lung_vascular - l_lung * is_lung) / vi_lung
-    d/dt(vp_spleen) <- (q_spleen * vp_lung - j_spleen * vp_spleen * v_spleen_vascular - (q_spleen - l_spleen) * vp_spleen) / v_spleen_vascular
-    d/dt(is_spleen) <- (j_spleen * vp_spleen * v_spleen_vascular - l_spleen * is_spleen) / vi_spleen
-    d/dt(vp_kidney) <- (q_kidney * vp_lung - j_kidney * vp_kidney * v_kidney_vascular - (q_kidney - l_kidney) * vp_kidney) / v_kidney_vascular
-    d/dt(is_kidney) <- (j_kidney * vp_kidney * v_kidney_vascular - l_kidney * is_kidney) / vi_kidney
-    d/dt(vp_brain) <- (q_brain * vp_lung - j_brain * vp_brain * v_brain_vascular - (q_brain - l_brain) * vp_brain) / v_brain_vascular
-    d/dt(is_brain) <- (j_brain * vp_brain * v_brain_vascular - l_brain * is_brain) / vi_brain
-    d/dt(vp_other) <- (q_other * vp_lung - j_other * vp_other * v_other_vascular - (q_other - l_other) * vp_other) / v_other_vascular
-    d/dt(is_other) <- (j_other * vp_other * v_other_vascular - l_other * is_other) / vi_other
-    d/dt(vp_gut) <- (q_gut * vp_lung - j_gi * vp_gut * v_gut_vascular - (q_gut - l_gi) * vp_gut) / v_gut_vascular
-    d/dt(is_gut) <- (j_gi * vp_gut * v_gut_vascular - l_gi * is_gut) / vi_gi
+    d/dt(blood) <- (-(q_lung + q_lymph_lung) * blood +
+      (q_gut - q_lymph_gut + q_spleen - q_lymph_spleen + q_liver - q_lymph_liver) * vp_liver +
+      (q_kidney - q_lymph_kidney) * vp_kidney + (q_brain - q_lymph_brain) * vp_brain +
+      l_lymph * lnode + (q_other - q_lymph_other) * vp_other +
+      (q_tumor - q_lymph_tumor) * vp_tumor) / v_blood
+    d/dt(vp_lung) <- ((q_lung + q_lymph_lung) * blood - j_lung * vp_lung * v_lung_vascular - q_lung * vp_lung) / v_lung_vascular
+    d/dt(is_lung) <- (j_lung * vp_lung * v_lung_vascular - q_lymph_lung * is_lung) / v_lung_extravascular
+    d/dt(vp_spleen) <- (q_spleen * vp_lung - j_spleen * vp_spleen * v_spleen_vascular - (q_spleen - q_lymph_spleen) * vp_spleen) / v_spleen_vascular
+    d/dt(is_spleen) <- (j_spleen * vp_spleen * v_spleen_vascular - q_lymph_spleen * is_spleen) / v_spleen_extravascular
+    d/dt(vp_kidney) <- (q_kidney * vp_lung - j_kidney * vp_kidney * v_kidney_vascular - (q_kidney - q_lymph_kidney) * vp_kidney) / v_kidney_vascular
+    d/dt(is_kidney) <- (j_kidney * vp_kidney * v_kidney_vascular - q_lymph_kidney * is_kidney) / v_kidney_extravascular
+    d/dt(vp_brain) <- (q_brain * vp_lung - j_brain * vp_brain * v_brain_vascular - (q_brain - q_lymph_brain) * vp_brain) / v_brain_vascular
+    d/dt(is_brain) <- (j_brain * vp_brain * v_brain_vascular - q_lymph_brain * is_brain) / v_brain_extravascular
+    d/dt(vp_other) <- (q_other * vp_lung - j_other * vp_other * v_other_vascular - (q_other - q_lymph_other) * vp_other) / v_other_vascular
+    d/dt(is_other) <- (j_other * vp_other * v_other_vascular - q_lymph_other * is_other) / vi_other
+    d/dt(vp_gut) <- (q_gut * vp_lung - j_gi * vp_gut * v_gut_vascular - (q_gut - q_lymph_gut) * vp_gut) / v_gut_vascular
+    d/dt(is_gut) <- (j_gi * vp_gut * v_gut_vascular - q_lymph_gut * is_gut) / vi_gi
     d/dt(vp_liver) <- (q_liver * vp_lung - j_liver * vp_liver * v_liver_vascular -
-      (q_gut - l_gi + q_spleen - l_spleen + q_liver - l_liver) * vp_liver +
-      (q_gut - l_gi) * vp_gut + (q_spleen - l_spleen) * vp_spleen) / v_liver_vascular
-    d/dt(is_liver) <- (j_liver * vp_liver * v_liver_vascular - l_liver * is_liver) / vi_liver - kel * is_liver
-    d/dt(lnode) <- (l_liver * is_liver + l_gi * is_gut + l_tumor * c_tumor_free +
-      l_other * is_other + l_brain * is_brain + l_kidney * is_kidney +
-      l_spleen * is_spleen + l_lung * is_lung - l_lymph * lnode) / v_lnode
-    d/dt(vp_tumor) <- (q_tumor * vp_lung - j_tumor * vp_tumor * vv_tumor - (q_tumor - l_tumor) * vp_tumor) / vv_tumor
-    d/dt(is_tumor) <- j_tumor * vp_tumor * vv_tumor - l_tumor * c_tumor_free + kexp * is_tumor
+      (q_gut - q_lymph_gut + q_spleen - q_lymph_spleen + q_liver - q_lymph_liver) * vp_liver +
+      (q_gut - q_lymph_gut) * vp_gut + (q_spleen - q_lymph_spleen) * vp_spleen) / v_liver_vascular
+    d/dt(is_liver) <- (j_liver * vp_liver * v_liver_vascular - q_lymph_liver * is_liver) / v_liver_extravascular - kel * is_liver
+    d/dt(lnode) <- (q_lymph_liver * is_liver + q_lymph_gut * is_gut + q_lymph_tumor * c_tumor_free +
+      q_lymph_other * is_other + q_lymph_brain * is_brain + q_lymph_kidney * is_kidney +
+      q_lymph_spleen * is_spleen + q_lymph_lung * is_lung - l_lymph * lnode) / v_lnode
+    d/dt(vp_tumor) <- (q_tumor * vp_lung - j_tumor * vp_tumor * vv_tumor - (q_tumor - q_lymph_tumor) * vp_tumor) / vv_tumor
+    d/dt(is_tumor) <- j_tumor * vp_tumor * vv_tumor - q_lymph_tumor * c_tumor_free + kexp * is_tumor
     d/dt(complex) <- kon * ((is_tumor / vi_tumor) * ag_car - complex) *
       (tumor_cell_density * ag_tumor - complex) - koff * complex
     d/dt(tumor) <- kg * tumor - effect4 * tumor
@@ -301,7 +301,7 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     d/dt(effect3) <- (effect2 - effect3) / tau_kill
     d/dt(effect4) <- (effect3 - effect4) / tau_kill
 
-    tumor(0) <- tumor0
+    tumor(0) <- v_tumor_initial
     # An intravenous dose in cells becomes a blood concentration (cells/mL).
     f(blood) <- 1 / v_blood
 

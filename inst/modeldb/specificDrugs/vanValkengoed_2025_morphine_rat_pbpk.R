@@ -79,9 +79,9 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
 
     "q_brain",
 
-    "q_csf",
+    "q_brain_ecf",
 
-    "qecf",
+    "q_csf",
 
     "sa_bbb",
 
@@ -189,13 +189,13 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
     label("Brain intracellular-fluid volume (mL)") # Saleh 2021 Suppl. Table 2 VICF 1.44
     v_brain_lysosome <- fixed(0.018)
     label("Brain lysosome volume (mL)") # Suppl. Table 1 VLYS 0.018
-    v_brain_csf_lv <- fixed(0.0075)
+    v_lateral_ventricle <- fixed(0.0075)
     label("Lateral-ventricle CSF volume (mL)") # Suppl. Table 1 VLV 0.0075
-    v_brain_csf_tfv <- fixed(0.0075)
+    v_third_fourth_ventricle <- fixed(0.0075)
     label("Third + fourth ventricle CSF volume (mL)") # Suppl. Table 1 VTFV 0.0075
-    v_brain_csf_cm <- fixed(0.017)
+    v_cisterna_magna <- fixed(0.017)
     label("Cisterna-magna CSF volume (mL)") # Suppl. Table 1 VCM 0.017
-    v_brain_csf_sas <- fixed(0.135)
+    v_subarachnoid_space <- fixed(0.135)
     label("Subarachnoid-space CSF volume (mL)") # Suppl. Table 1 VSAS 0.135
     v_brain_total <- fixed(1.88)
     label("Total brain volume (mL)") # Suppl. Table 1 Vbrain 1.88
@@ -204,7 +204,7 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
 
     q_brain <- fixed(2.87)
     label("Cerebral blood flow (mL/min)") # Suppl. Table 1 QCBF 2.87
-    qecf <- fixed(0.0002)
+    q_brain_ecf <- fixed(0.0002)
     label("Brain ECF bulk flow (mL/min)") # Suppl. Table 1 QECF 0.0002
     q_csf <- fixed(0.0022)
     label("CSF flow (mL/min)") # Suppl. Table 1 QCSF 0.0022
@@ -295,10 +295,10 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
     c_bcm <- brain_cell_membrane / v_bcm
     c_icf <- brain_icf / v_brain_icf
     c_lyso <- brain_lysosome / v_brain_lysosome
-    c_lv <- brain_csf_lv / v_brain_csf_lv
-    c_tfv <- brain_csf_tfv / v_brain_csf_tfv
-    c_cm <- brain_csf_cm / v_brain_csf_cm
-    c_sas <- brain_csf_sas / v_brain_csf_sas
+    c_lv <- brain_csf_lv / v_lateral_ventricle
+    c_tfv <- brain_csf_tfv / v_third_fourth_ventricle
+    c_cm <- brain_csf_cm / v_cisterna_magna
+    c_sas <- brain_csf_sas / v_subarachnoid_space
 
     # ---- barrier fluxes ----
     # BBB: passive both directions; P-gp adds to the efflux (brainECF -> MV).
@@ -322,14 +322,14 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
     # ---- CNS PBPK system ----
     d/dt(brain_vascular) <- q_brain * (c_pl - brain_vascular / v_brain_vascular) -
       in_bbb + ef_bbb - in_lv + ef_lv - in_tfv + ef_tfv
-    d/dt(brain_ecf) <- in_bbb - ef_bbb - qecf * c_ecf -
+    d/dt(brain_ecf) <- in_bbb - ef_bbb - q_brain_ecf * c_ecf -
       cl_wo * phf_ecf * c_ecf + cl_ow * c_bcm
     d/dt(brain_cell_membrane) <- cl_wo * phf_ecf * c_ecf + cl_wo * phf_icf * c_icf -
       2 * cl_ow * c_bcm
     d/dt(brain_icf) <- cl_ow * c_bcm - cl_wo * phf_icf * c_icf -
       q_lyso * phf_icf * c_icf + q_lyso * phf_lyso * c_lyso
     d/dt(brain_lysosome) <- q_lyso * phf_icf * c_icf - q_lyso * phf_lyso * c_lyso
-    d/dt(brain_csf_lv) <- in_lv - ef_lv + qecf * c_ecf - q_csf * c_lv
+    d/dt(brain_csf_lv) <- in_lv - ef_lv + q_brain_ecf * c_ecf - q_csf * c_lv
     d/dt(brain_csf_tfv) <- in_tfv - ef_tfv + q_csf * c_lv - q_csf * c_tfv
     d/dt(brain_csf_cm) <- q_csf * c_tfv - q_csf * c_cm
     d/dt(brain_csf_sas) <- q_csf * c_cm - q_csf * c_sas

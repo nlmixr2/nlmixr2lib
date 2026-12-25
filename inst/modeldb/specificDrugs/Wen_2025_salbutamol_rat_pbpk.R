@@ -186,7 +186,7 @@ Wen_2025_salbutamol_rat_pbpk <- function() {
     # ------------------------------------------------------------------
     lqcopkg    <- fixed(log(20.77));    label("Cardiac output per kg body weight (L/h/kg)")           # Appendix S1 section 3.1
     fqbr       <- fixed(0.02);          label("Bronchial fraction of cardiac output (unitless)")      # Appendix S1 section 3.1
-    lvlungpkg  <- fixed(log(0.004126)); label("Total lung volume per kg body weight (L/kg)")          # Appendix S1 section 3.1
+    lfvol_lung  <- fixed(log(0.004126)); label("Total lung volume per kg body weight (L/kg)")          # Appendix S1 section 3.1
 
     # ------------------------------------------------------------------
     # Residual error. Wen 2025 reports no residual-error model - the two
@@ -228,7 +228,7 @@ Wen_2025_salbutamol_rat_pbpk <- function() {
     # Rat physiology scaled to body weight (Appendix S1 section 3.1).
     qco   <- exp(lqcopkg) * WT      # L/h, cardiac output, perfuses the alveolar region
     qbr   <- fqbr * qco             # L/h, bronchial flow, perfuses the tracheobronchial region
-    vlung <- exp(lvlungpkg) * WT    # L, total lung volume
+    vlung <- exp(lfvol_lung) * WT    # L, total lung volume
 
     # Subepithelial volume is whatever total lung volume is left after the
     # ELF and epithelium are accounted for (Appendix S1 Eq S8), apportioned

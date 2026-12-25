@@ -151,15 +151,15 @@ Evelo_1993_butadiene_rat_pbpk <- function() {
     # --- Alveolar ventilation and blood flows, mL/min (Table 2, rat) --------
     qalv_ml_min <- fixed(118.7)
     label("Alveolar ventilation (mL/min)") # Table 2, 'Alveolar ventilation' 118.7
-    qli_ml_min <- fixed(19.17)
+    q_liver <- fixed(19.17)
     label("Blood flow to liver (mL/min)") # Table 2, 'Liver' blood flow 19.17
-    qf_ml_min <- fixed(6.52)
+    q_fat <- fixed(6.52)
     label("Blood flow to fat (mL/min)") # Table 2, 'Fat' blood flow 6.52
-    qm_ml_min <- fixed(11.13)
+    q_muscle <- fixed(11.13)
     label("Blood flow to muscle (mL/min)") # Table 2, 'Muscle' blood flow 11.13
     qvr_ml_min <- fixed(33.60)
     label("Blood flow to vessel-rich group (mL/min)") # Table 2, 'Vessel-rich tissue' blood flow 33.60
-    qbr_ml_min <- fixed(5.514)
+    q_bronchial <- fixed(5.514)
     label("Blood flow to bronchial lung area (mL/min)") # Table 2, 'Bronchial lung area' blood flow 5.514
     # Alveolar lung-area flow (70.42) and cardiac output (75.93) are 'Calculated
     # from the above' in Table 2 and recomputed in model().
@@ -173,15 +173,15 @@ Evelo_1993_butadiene_rat_pbpk <- function() {
     label("Muscle volume (mL)") # Table 2, 'Muscle' volume 162.7
     v_rapidly_perfused_ml <- fixed(9.49)
     label("Vessel-rich group volume (mL)") # Table 2, 'Vessel-rich tissue' volume 9.49
-    vbr_ml <- fixed(1.29)
+    v_bronchial <- fixed(1.29)
     label("Bronchial lung-area volume (mL)") # Table 2, 'Bronchial lung area' volume 1.29
-    vpu_ml <- fixed(1.63)
+    v_alveolar <- fixed(1.63)
     label("Alveolar (pulmonary) lung-area volume (mL)") # Table 2, 'Alveolar lung area' volume 1.63
 
     # --- Partition coefficients, unitless (Table 3; for both species) -------
-    pbl_air_a <- fixed(1.184)
+    pc_blood_air_a <- fixed(1.184)
     label("Blood:air partition coefficient, estimate 1 (unitless)") # Table 3, 'Blood/air' 1.184 (mean value used)
-    pbl_air_b <- fixed(0.603)
+    pc_blood_air_b <- fixed(0.603)
     label("Blood:air partition coefficient, estimate 2 (unitless)") # Table 3, 'Blood/air' 0.603 (mean value used)
     pc_fat <- fixed(32.362)
     label("Fat:blood partition coefficient (unitless)") # Table 3, 'Fat-blood' 32.362
@@ -225,11 +225,11 @@ Evelo_1993_butadiene_rat_pbpk <- function() {
     # 1. Unit conversions and 'calculated from the above' flows (Table 2).
     # -------------------------------------------------------------------
     qalv <- qalv_ml_min * 0.06
-    qli <- qli_ml_min * 0.06
-    qf <- qf_ml_min * 0.06
-    qm <- qm_ml_min * 0.06
+    qli <- q_liver * 0.06
+    qf <- q_fat * 0.06
+    qm <- q_muscle * 0.06
     qvr <- qvr_ml_min * 0.06
-    qbr <- qbr_ml_min * 0.06
+    qbr <- q_bronchial * 0.06
     qpu <- qli + qf + qm + qvr
     qtot <- qpu + qbr
 
@@ -237,10 +237,10 @@ Evelo_1993_butadiene_rat_pbpk <- function() {
     vf <- v_fat_ml * 0.001
     vm <- v_muscle_ml * 0.001
     vvr <- v_rapidly_perfused_ml * 0.001
-    vbr <- vbr_ml * 0.001
-    vpu <- vpu_ml * 0.001
+    vbr <- v_bronchial * 0.001
+    vpu <- v_alveolar * 0.001
 
-    pbl_air <- (pbl_air_a + pbl_air_b) / 2
+    pbl_air <- (pc_blood_air_a + pc_blood_air_b) / 2
 
     vmax_li <- vmaxli_perkg * bw
     vmax_br <- vmaxbr_perkg * bw

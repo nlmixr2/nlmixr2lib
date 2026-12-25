@@ -85,8 +85,8 @@ Chan_2008_maraviroc <- function() {
     # Dose / food effect coefficients on absorption
     qka          <- 0.173   ; label("Dose-power exponent on ka in Chan 2008 Eq 5 (unitless)")                           # Chan 2008 Table 4: theta_ka (dose exp) = 0.173 (RSE 22.9%)
     thetaka1     <- 0.547   ; label("Multiplicative food-vs-fasted ratio applied to ka in Eq 6 (unitless)")             # Chan 2008 Table 4: theta_ka1 = 0.547 (RSE 18.6%); 45.3% reduction under high-fat meal
-    thetaabsemax <- -0.258  ; label("Log multiplicative high-fat-meal effect on ABSEmax in Eq 7 (unitless)")            # Chan 2008 Table 4: theta_ABSEmax = -0.258 (RSE 27.3%)
-    thetaed50    <- 0.594   ; label("Log multiplicative high-fat-meal effect on ED50 in Eq 8 (unitless)")               # Chan 2008 Table 4: theta_ED50 = 0.594 (RSE 34.5%)
+    theta_abs_emax <- -0.258  ; label("Log multiplicative high-fat-meal effect on ABSEmax in Eq 7 (unitless)")            # Chan 2008 Table 4: theta_ABSEmax = -0.258 (RSE 27.3%)
+    theta_ed50    <- 0.594   ; label("Log multiplicative high-fat-meal effect on ED50 in Eq 8 (unitless)")               # Chan 2008 Table 4: theta_ED50 = 0.594 (RSE 34.5%)
 
     # Race covariate effects (multiplicative-exponential: PARAM_i = PARAM_typ * exp(theta * RACE_ASIAN));
     # age covariate effect (power form: CL_ic = CL_ic_typ * (AGE / 30)^e_age_q).
@@ -97,7 +97,7 @@ Chan_2008_maraviroc <- function() {
 
     # Fixed structural anchors (Chan 2008 Table 4 and Methods)
     absemax <- fixed(1)     ; label("Maximum F_ABS; Eq 4; by the authors (fraction)")                                       # Chan 2008 Table 4: ABSEmax = 1 FIX
-    fq      <- fixed(59.59) ; label("Hepatic plasma flow used in Eqs 2-3 (L/h)")                                 # Chan 2008 Table 4: FQ = 59.59 L/h FIX (from a prior mass-balance maraviroc analysis)
+    q_liver      <- fixed(59.59) ; label("Hepatic plasma flow used in Eqs 2-3 (L/h)")                                 # Chan 2008 Table 4: FQ = 59.59 L/h FIX (from a prior mass-balance maraviroc analysis)
     cl_renal     <- fixed(12)    ; label("Renal clearance (L/h)")                                                     # Chan 2008 Methods: CL_R fixed at 12 L/h (taken from a previous mass-balance maraviroc analysis)
 
     # TAD-dependent residual error (Chan 2008 Eq 12). The error is additive on
@@ -139,7 +139,7 @@ Chan_2008_maraviroc <- function() {
     eh       <- eh_ratio / (1 + eh_ratio)
 
     # ---- Clearance decomposition (Chan 2008 Eqs 2-3 + text) ----
-    clh  <- fq * eh        # Hepatic CL (Eq 2)
+    clh  <- q_liver * eh        # Hepatic CL (Eq 2)
     cl   <- clh + cl_renal      # Total CL = CL_H + CL_R (Methods text)
     fhep <- 1 - eh         # F_HEP = 1 - E_H (Eq 3)
 
@@ -163,8 +163,8 @@ Chan_2008_maraviroc <- function() {
     # ---- Dose-dependent F_ABS with food effects on ABSEmax and ED50 (Eqs 4, 7, 8) ----
     ed50_typ    <- exp(led50 + etaled50)
     hill        <- exp(lhill)
-    absemax_eff <- absemax * exp(thetaabsemax * FED)
-    ed50_eff    <- ed50_typ * exp(thetaed50 * FED)
+    absemax_eff <- absemax * exp(theta_abs_emax * FED)
+    ed50_eff    <- ed50_typ * exp(theta_ed50 * FED)
     fabs        <- absemax_eff * DOSE^hill / (ed50_eff^hill + DOSE^hill)
 
     # ---- Total bioavailability F = F_HEP * F_ABS (Chan 2008 Eq 1) ----

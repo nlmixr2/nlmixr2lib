@@ -235,9 +235,9 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
     label("Kidney intracellular-water volume (L)")                                       # Table S1: Kidney IW 0.14
     lv_liver_intracellular <- fixed(log(1.41))
     label("Liver intracellular-water volume (L)")                                        # Table S1: Liver IW 1.41
-    lviw_lung <- fixed(log(0.38))
+    lv_lung_intracellular <- fixed(log(0.38))
     label("Lung intracellular-water volume (L)")                                         # Table S1: Lung IW 0.38
-    lviw_tumor <- fixed(log(0.02))
+    lv_tumor_intracellular <- fixed(log(0.02))
     label("Lung tumor intracellular-water volume (L)")                                   # Table S1: Lung-tumor IW 0.02
     lv_pancreas_intracellular <- fixed(log(0.14))
     label("Pancreas intracellular-water volume (L)")                                     # Table S1: Pancreas IW 0.14
@@ -344,8 +344,8 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
     v_heart_intracellular    <- exp(lv_heart_intracellular)
     v_kidney_intracellular   <- exp(lv_kidney_intracellular)
     v_liver_intracellular    <- exp(lv_liver_intracellular)
-    viw_lung     <- exp(lviw_lung)
-    viw_tumor    <- exp(lviw_tumor)
+    v_lung_intracellular     <- exp(lv_lung_intracellular)
+    v_tumor_intracellular    <- exp(lv_tumor_intracellular)
     v_pancreas_intracellular <- exp(lv_pancreas_intracellular)
     v_muscle_intracellular   <- exp(lv_muscle_intracellular)
     v_skin_intracellular     <- exp(lv_skin_intracellular)
@@ -656,8 +656,8 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
     bind_heart    <- kon   * heart    * (tot_heart    / v_heart_intracellular)    * (1 - heart_complex    / tot_heart)
     bind_kidney   <- kon   * kidney   * (tot_kidney   / v_kidney_intracellular)   * (1 - kidney_complex   / tot_kidney)
     bind_liver    <- kon   * liver    * (tot_liver    / v_liver_intracellular)    * (1 - liver_complex    / tot_liver)
-    bind_lung     <- kon   * lung     * (tot_lung     / viw_lung)     * (1 - lung_complex     / tot_lung)
-    bind_tumor    <- kon_t * tumor    * (tot_tumor    / viw_tumor)    * (1 - tumor_complex    / tot_tumor)
+    bind_lung     <- kon   * lung     * (tot_lung     / v_lung_intracellular)     * (1 - lung_complex     / tot_lung)
+    bind_tumor    <- kon_t * tumor    * (tot_tumor    / v_tumor_intracellular)    * (1 - tumor_complex    / tot_tumor)
     bind_pancreas <- kon   * pancreas * (tot_pancreas / v_pancreas_intracellular) * (1 - pancreas_complex / tot_pancreas)
     bind_muscle   <- kon   * muscle   * (tot_muscle   / v_muscle_intracellular)   * (1 - muscle_complex   / tot_muscle)
     bind_skin     <- kon   * skin     * (tot_skin     / v_skin_intracellular)     * (1 - skin_complex     / tot_skin)

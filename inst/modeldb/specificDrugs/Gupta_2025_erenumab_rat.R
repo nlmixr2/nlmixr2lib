@@ -164,30 +164,30 @@ Gupta_2025_erenumab_rat <- function() {
     sn_cutoff_s2 <- fixed(1.5); label("ADA-positivity S/N cut-off, Study 2 (unitless)") # Section 2.1 '... and 1.5 ... for Study 2'; Equation 4 SNcutoff
 
     # --- Immune-cell model: literature values (Table 2 part C, Table S1), fixed ---
-    betand <- fixed(0.0924); label("Death rate of naive dendritic cells (1/day)") # Table 2 C 'betaND 0.0924'
+    beta_nd <- fixed(0.0924); label("Death rate of naive dendritic cells (1/day)") # Table 2 C 'betaND 0.0924'
     nd0 <- fixed(3700); label("Initial number of naive dendritic cells (cells/uL)") # Table 2 C 'ND0 3700'
-    deltand <- fixed(1.5); label("Maximum activation rate of naive dendritic cells (1/day)") # Table 2 C 'deltaND 1.5'
+    delta_nd <- fixed(1.5); label("Maximum activation rate of naive dendritic cells (1/day)") # Table 2 C 'deltaND 1.5'
     ec50 <- fixed(9.85); label("Erenumab monomer concentration for half-maximal naive DC activation (ug/mL)") # Table 2 C 'EC50monomer 9.85'
-    betamd <- fixed(0.2310); label("Death rate of mature dendritic cells (1/day)") # Table 2 C 'betaMD 0.2310'
+    beta_md <- fixed(0.2310); label("Death rate of mature dendritic cells (1/day)") # Table 2 C 'betaMD 0.2310'
     nthlp0 <- fixed(723); label("Initial number of naive CD4+ T-helper cells (cells/uL)") # Table 2 C 'NThlp,0 723'
-    betanthlp <- fixed(0.0056); label("Death rate of naive CD4+ T-helper cells (1/day)") # Table 2 C 'betaNThlp 0.0056'
-    deltanthlp <- fixed(1.5); label("Maximum activation rate of naive CD4+ T-helper cells (1/day)") # Table 2 C 'deltaNThlp 1.5'
+    beta_nthlp <- fixed(0.0056); label("Death rate of naive CD4+ T-helper cells (1/day)") # Table 2 C 'betaNThlp 0.0056'
+    delta_nthlp <- fixed(1.5); label("Maximum activation rate of naive CD4+ T-helper cells (1/day)") # Table 2 C 'deltaNThlp 1.5'
     ntreg0 <- fixed(62); label("Initial number of naive T-regulatory cells (cells/uL)") # Table 2 C 'NTreg,0 62'
-    betaatreg <- fixed(0.18); label("Death rate of activated T-regulatory cells (1/day)") # Table 2 C 'betaATreg 0.18'
-    betantreg <- fixed(0.0056); label("Death rate of naive T-regulatory cells (1/day)") # Table 2 C 'betaNTreg 0.0056'
-    deltantreg <- fixed(1.5); label("Maximum activation rate of naive T-regulatory cells (1/day)") # Table 2 C 'deltaNTreg 1.5'
-    alphaada <- fixed(77); label("ADA secretion rate (nmol/day)") # Table 2 C 'alpha 77'; Table S1 unit nmol/day
+    beta_atreg <- fixed(0.18); label("Death rate of activated T-regulatory cells (1/day)") # Table 2 C 'betaATreg 0.18'
+    beta_ntreg <- fixed(0.0056); label("Death rate of naive T-regulatory cells (1/day)") # Table 2 C 'betaNTreg 0.0056'
+    delta_ntreg <- fixed(1.5); label("Maximum activation rate of naive T-regulatory cells (1/day)") # Table 2 C 'deltaNTreg 1.5'
+    alpha_ada <- fixed(77); label("ADA secretion rate (nmol/day)") # Table 2 C 'alpha 77'; Table S1 unit nmol/day
     kADA <- fixed(0.138); label("ADA elimination rate constant (1/day)") # Table 2 C 'KADA 0.138'
 
     # --- Immune-cell model: calibrated values (Table 2 part A, Table S1), fixed ---
     ec50_aggregate <- fixed(2.02); label("Erenumab aggregate concentration for half-maximal naive DC activation (ug/mL)") # Table 2 A 'EC50aggregate 2.02'
-    rhoathlp <- fixed(2.45); label("Maximum proliferation rate of activated CD4+ T-helper cells (1/day)") # Table 2 A 'rhoAThlp 2.45'
-    betaathlp <- fixed(0.05); label("Death rate of activated CD4+ T-helper cells (1/day)") # Table 2 A 'betaAThlp 0.05'
+    rho_athlp <- fixed(2.45); label("Maximum proliferation rate of activated CD4+ T-helper cells (1/day)") # Table 2 A 'rhoAThlp 2.45'
+    beta_athlp <- fixed(0.05); label("Death rate of activated CD4+ T-helper cells (1/day)") # Table 2 A 'betaAThlp 0.05'
     kadaprop <- fixed(500); label("ADA proportionality constant K (cells/day)") # Table S1 'K Constant Cells/day 500 Model calibration'
     nada <- fixed(1000); label("ADA-to-S/N scaling constant N (nmol/uL)") # Table S1 'N Constant nmol/uL 1000 Model calibration'
 
     # --- Immune-cell model: estimated values (Table 2 part B) ---
-    lrhoatreg <- log(3.02); label("Maximum proliferation rate of activated T-regulatory cells (1/day)") # Table 2 B 'rhoATreg 3.02 (3.01)'
+    lrho_atreg <- log(3.02); label("Maximum proliferation rate of activated T-regulatory cells (1/day)") # Table 2 B 'rhoATreg 3.02 (3.01)'
     latreg50 <- log(1000); label("Activated T-regulatory cells for half-maximal suppression of T-helper proliferation (cells/uL)") # Table 2 B 'ATreg50 1000' (no RSE printed)
     ltlag_ada <- log(28.3); label("Lag time for ADA formation (day)") # Table 2 B 'Tlag 28.3 (2.19)'
 
@@ -221,7 +221,7 @@ Gupta_2025_erenumab_rat <- function() {
     etaiov_lka_8 ~ fixed(3.3489) # shared IOV variance, occasion 8
 
     # --- Immune-model random effects (Table 2 part B); variance = omega^2 ---
-    etalrhoatreg ~ 0.023409 # Table 2 B IIV rhoATreg 15.3% -> 0.153^2
+    etalrho_atreg ~ 0.023409 # Table 2 B IIV rhoATreg 15.3% -> 0.153^2
     etalatreg50 ~ 0.001156 # Table 2 B IIV ATreg50 3.4% -> 0.034^2
     etaltlag_ada ~ 0.2809 # Table 2 B IIV Tlag 53% -> 0.53^2
 
@@ -246,7 +246,7 @@ Gupta_2025_erenumab_rat <- function() {
     vc <- exp(lvc + etalvc * (1 - STUDY_ERENUMAB_S2) + etalvc_s2 * STUDY_ERENUMAB_S2)
 
     # 3. Individual immune-model parameters.
-    rhoATreg <- exp(lrhoatreg + etalrhoatreg)
+    rhoATreg <- exp(lrho_atreg + etalrho_atreg)
     ATreg50 <- exp(latreg50 + etalatreg50)
     tlag_ada <- exp(ltlag_ada + etaltlag_ada)
     ec50_ind <- ec50 * (1 - FORM_ERENUMAB_AGGREGATE) + ec50_aggregate * FORM_ERENUMAB_AGGREGATE
@@ -254,7 +254,7 @@ Gupta_2025_erenumab_rat <- function() {
     # 4. ADA magnitude (Equations 10 and S10-S11): zero before Tlag, then
     #    proportional to the activated T-helper count. t is time since the
     #    first erenumab dose.
-    ada <- alphaada * AThlp / kadaprop * (1 - exp(-kADA * (time - tlag_ada))) * (time >= tlag_ada)
+    ada <- alpha_ada * AThlp / kadaprop * (1 - exp(-kADA * (time - tlag_ada))) * (time >= tlag_ada)
     ada_sn <- ada / nada
 
     # 5. ADA effect on CL/F (Equation 4): power function of S/N relative to
@@ -280,7 +280,7 @@ Gupta_2025_erenumab_rat <- function() {
 
     # Fraction of mature DCs available to co-operate with T cells (Equation 9).
     D <- MD / (MD + NThlp + AThlp + NTreg + ATreg)
-    act_nd <- deltand * Cc / (ec50_ind + Cc)
+    act_nd <- delta_nd * Cc / (ec50_ind + Cc)
 
     # 8. ODE system.
     d/dt(depot) <- -ka * depot
@@ -292,19 +292,19 @@ Gupta_2025_erenumab_rat <- function() {
     d/dt(central_methotrexate) <- ka_methotrexate * depot_methotrexate - kel_methotrexate * central_methotrexate
 
     # Dendritic cells (Equations S4-S5).
-    d/dt(ND) <- betand * nd0 - betand * ND - act_nd * ND
-    d/dt(MD) <- act_nd * ND - betamd * MD
+    d/dt(ND) <- beta_nd * nd0 - beta_nd * ND - act_nd * ND
+    d/dt(MD) <- act_nd * ND - beta_md * MD
     # Naive and activated CD4+ T-helper cells (Equations S6-S7). Methotrexate
     # inhibits the activation term (Equation S15) and tacrolimus the
     # proliferation term (Equation S13); each factor is 1 when its drug is
     # absent, so one equation covers every treatment group.
-    d/dt(NThlp) <- betanthlp * nthlp0 - betanthlp * NThlp - deltanthlp * D * NThlp
-    d/dt(AThlp) <- deltanthlp * D * NThlp * inh_methotrexate +
-      rhoathlp * AThlp * D * ATreg50 / (ATreg50 + ATreg) * inh_tacrolimus -
-      betaathlp * AThlp
+    d/dt(NThlp) <- beta_nthlp * nthlp0 - beta_nthlp * NThlp - delta_nthlp * D * NThlp
+    d/dt(AThlp) <- delta_nthlp * D * NThlp * inh_methotrexate +
+      rho_athlp * AThlp * D * ATreg50 / (ATreg50 + ATreg) * inh_tacrolimus -
+      beta_athlp * AThlp
     # Naive and activated T-regulatory cells (Equations S8-S9).
-    d/dt(NTreg) <- betantreg * ntreg0 - betantreg * NTreg - deltantreg * D * NTreg
-    d/dt(ATreg) <- deltantreg * D * NTreg + rhoATreg * ATreg * D - betaatreg * ATreg
+    d/dt(NTreg) <- beta_ntreg * ntreg0 - beta_ntreg * NTreg - delta_ntreg * D * NTreg
+    d/dt(ATreg) <- delta_ntreg * D * NTreg + rhoATreg * ATreg * D - beta_atreg * ATreg
 
     # 9. Bioavailability of the immunosuppressants (Equations S12, S14).
     f(depot_tacrolimus) <- f_tacrolimus

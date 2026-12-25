@@ -239,15 +239,15 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # e), so only cardiac output and the ventilation-perfusion ratio carry an
     # estimated scaling parameter (below).
     # =====================================================================
-    fqc_fat <- fixed(0.07)
+    fq_fat <- fixed(0.07)
     label("Blood flow to fat, fraction of cardiac output (unitless)") # code Species==3 QFatCtmp 0.07; Table S3 QFatC0
-    fqc_gut <- fixed(0.141)
+    fq_gut <- fixed(0.141)
     label("Blood flow to gut, fraction of cardiac output (unitless)") # code Species==3 QGutCtmp 0.141; Table S3 QGutC0
-    fqc_liv <- fixed(0.02)
+    fq_hepatic_artery <- fixed(0.02)
     label("Hepatic-artery blood flow, fraction of cardiac output (unitless)") # code Species==3 QLivCtmp 0.02; Table S3 QLivC0
-    fqc_slw <- fixed(0.217)
+    fq_slowly_perfused <- fixed(0.217)
     label("Blood flow to slowly perfused tissue, fraction of cardiac output (unitless)") # code Species==3 QSlwCtmp 0.217; Table S3 QSlwC0
-    fqc_kid <- fixed(0.091)
+    fq_kidney <- fixed(0.091)
     label("Blood flow to kidney, fraction of cardiac output (unitless)") # code Species==3 QKidCtmp 0.091; Table S3 QKidC0
 
     # =====================================================================
@@ -256,17 +256,17 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # fixed at 1 (Table S3 note g). The perfused-volume fraction (0.8897) sets
     # the slowly perfused tissue as the residual.
     # =====================================================================
-    fvc_fat <- fixed(0.07)
+    fvol_fat <- fixed(0.07)
     label("Fat volume, fraction of body weight (unitless)") # code Species==3 VFat 0.07; Table S3 VFatC0
-    fvc_gut <- fixed(0.049)
+    fvol_gut <- fixed(0.049)
     label("Gut volume, fraction of body weight (unitless)") # code Species==3 VGut 0.049; Table S3 VGutC0
-    fvc_liv <- fixed(0.055)
+    fvol_liver <- fixed(0.055)
     label("Liver volume, fraction of body weight (unitless)") # code Species==3 VLiv 0.055; Table S3 VLivC0
     fvc_rap <- fixed(0.100)
     label("Rapidly perfused volume, fraction of body weight (unitless)") # code Species==3 VRap 0.100; Table S3 VRapC0
-    fvc_kid <- fixed(0.017)
+    fvol_kidney <- fixed(0.017)
     label("Kidney volume, fraction of body weight (unitless)") # code Species==3 VKid 0.017; Table S3 VKidC0
-    fvc_bld <- fixed(0.049)
+    fvol_blood <- fixed(0.049)
     label("Blood volume, fraction of body weight (unitless)") # code Species==3 VBld 0.049; Table S3 VBldC0
     fvc_perf <- fixed(0.8897)
     label("Total perfused volume, fraction of body weight (unitless)") # code Species==3 VSlw total 0.8897; Table S3 VperfC0
@@ -326,9 +326,9 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # Oxidation splits. FracOther = expit(lnFracOtherC) is the fraction of
     # oxidation going to the direct-DCA branch; FracTCA (below) is the fraction
     # to TCA; the remainder goes to TCOH.
-    lnfracotherc <- fixed(-4.16)
+    ln_frac_other_c <- fixed(-4.16)
     label("logit of oxidation fraction to the direct-DCA branch; FracOther = expit(lnFracOtherC) (unitless)") # Table S6 lnFracOtherC posterior median -4.16
-    lnfractcac <- fixed(-1.43)
+    ln_frac_tcac <- fixed(-1.43)
     label("ln scaling for the TCA:TCOH oxidation split; baseline ratio 0.32 (unitless)") # Table S6 lnFracTCAC posterior median -1.43 (logitFracTCA0 0.32)
 
     # =====================================================================
@@ -349,23 +349,23 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     label("ln scaling for TCOH->TCA VMax; VMaxTCOH = exp(lnVMaxTCOHC) * WT^0.75 (mg/h)") # Table S6 lnVMaxTCOHC posterior median 1.14
     lnkmtcoh <- fixed(-0.0643)
     label("ln of TCOH->TCA KM; KMTCOH = exp(lnKMTCOH) (mg/L)") # Table S6 lnKMTCOH posterior median -0.0643
-    lnvmaxglucc <- fixed(4.63)
+    lnvmax_gluc_c <- fixed(4.63)
     label("ln scaling for TCOH glucuronidation VMax; VMaxGluc = exp(lnVMaxGlucC) * WT^0.75 (mg/h)") # Table S6 lnVMaxGlucC posterior median 4.63
     lnkmgluc <- fixed(3.41)
     label("ln of TCOH glucuronidation KM; KMGluc = exp(lnKMGluc) (mg/L)") # Table S6 lnKMGluc posterior median 3.41
-    lnkmettcohc <- fixed(1.98)
+    lnk_met_tcohc <- fixed(1.98)
     label("ln scaling for TCOH other-clearance; kMetTCOH = exp(lnkMetTCOHC) * WT^-0.25 (1/h)") # Table S6 lnkMetTCOHC posterior median 1.98
 
     # =====================================================================
     # TCA submodel (urinary excretion, hepatic metabolism, plasma binding).
     # =====================================================================
-    lnkurntcac <- fixed(-2.11)
+    lnk_urn_tcac <- fixed(-2.11)
     label("ln scaling for TCA urinary excretion; kUrnTCA = exp(lnkUrnTCAC) * 0.6 * WT / VPlas (1/h)") # Table S6 lnkUrnTCAC posterior median -2.11 (GFR_BW 0.6 L/h/kg)
-    lnkmettcac <- fixed(-0.698)
+    lnk_met_tcac <- fixed(-0.698)
     label("ln scaling for TCA hepatic metabolism; kMetTCA = exp(lnkMetTCAC) * WT^-0.25 (1/h)") # Table S6 lnkMetTCAC posterior median -0.698
-    lnprbcplastcac <- fixed(0.889)
+    ln_prbc_plas_tcac <- fixed(0.889)
     label("ln of the TCA red-blood-cell:plasma partition; sets blood:plasma ratio TCAPlas (unitless)") # Table S6 lnPRBCPlasTCAC posterior median 0.889 (PRBCPlasTCA0 0.5)
-    lnkdissocc <- fixed(0.467)
+    lnk_dissoc_c <- fixed(0.467)
     label("ln scaling for the TCA-protein dissociation constant; kDissoc = exp(lnkDissocC) * 107 (umol/L)") # Table S6 lnkDissocC posterior median 0.467 (kDissoc0 107)
     lnbmaxkdc <- fixed(0.421)
     label("ln scaling for the TCA binding-site:dissociation ratio; BMax = exp(lnBMaxkDC) * 0.88 * kDissoc (umol/L)") # Table S6 lnBMaxkDC posterior median 0.421 (BMaxkD0 0.88)
@@ -374,40 +374,40 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # TCOG submodel (biliary excretion, enterohepatic recirculation, urinary
     # excretion).
     # =====================================================================
-    lnkbilec <- fixed(0.863)
+    lnk_bile_c <- fixed(0.863)
     label("ln scaling for TCOG liver->bile; kBile = exp(lnkBileC) * WT^-0.25 (1/h)") # Table S6 lnkBileC posterior median 0.863
-    lnkehrc <- fixed(-3.25)
+    lnk_ehrc <- fixed(-3.25)
     label("ln scaling for TCOG bile->TCOH recirculation; kEHR = exp(lnkEHRC) * WT^-0.25 (1/h)") # Table S6 lnkEHRC posterior median -3.25
-    lnkurntcogc <- fixed(2.33)
+    lnk_urn_tcogc <- fixed(2.33)
     label("ln scaling for TCOG urinary excretion; kUrnTCOG = exp(lnkUrnTCOGC) * 0.6 * WT / (VBodTCOH * PBodTCOG) (1/h)") # Table S6 lnkUrnTCOGC posterior median 2.33 (GFR_BW 0.6)
 
     # =====================================================================
     # DCVG -> DCVC and DCVC elimination.
     # =====================================================================
-    lnkdcvgc <- fixed(2.19)
+    lnk_dcvgc <- fixed(2.19)
     label("ln scaling for DCVG->DCVC; kDCVG = exp(lnkDCVGC) * WT^-0.25 (1/h)") # Table S6 lnkDCVGC posterior median 2.19
-    lnkelimdcvcc <- fixed(-1.14)
+    lnk_elimdcvcc <- fixed(-1.14)
     label("ln scaling for DCVC elimination; kElimDCVC = exp(lnkElimDCVCC) * WT^-0.25 (1/h)") # Table S6 lnkElimDCVCC posterior median -1.14
 
     # =====================================================================
     # DCA two-compartment submodel (clearance, central<->peripheral transfer).
     # =====================================================================
-    lnkcleardcac <- fixed(-2.57)
+    lnk_clear_dcac <- fixed(-2.57)
     label("ln scaling for DCA clearance; kClearDCA = exp(lnkClearDCAC) * WT^-0.25 (1/h)") # Table S6 lnkClearDCAC posterior median -2.57
-    lnkdcacen_perc <- fixed(1.25)
+    lnk_dcacen_perc <- fixed(1.25)
     label("ln scaling for DCA central->peripheral; kDCAcen_per = exp(lnkDCAcen_perC) * WT^-0.25 (1/h)") # Table S6 lnkDCAcen_perC posterior median 1.25
-    lnkdcaper_cenc <- fixed(-2.14)
+    lnk_dcaper_cenc <- fixed(-2.14)
     label("ln scaling for DCA peripheral->central; kDCAper_cen = exp(lnkDCAper_cenC) * WT^-0.25 (1/h)") # Table S6 lnkDCAper_cenC posterior median -2.14
 
     # =====================================================================
     # Effective-partition scaling for the DCVG, DCVC and DCA distribution
     # volumes: V_X = VBld + exp(lnPeff_X) * (VBod + VLiv) (Table S3 note x).
     # =====================================================================
-    lnpeffdcvg <- fixed(0.0903)
+    ln_peff_dcvg <- fixed(0.0903)
     label("ln effective body:blood partition for the DCVG distribution volume (unitless)") # Table S6 lnPeffDCVG posterior median 0.0903
-    lnpeffdcvc <- fixed(5.98)
+    ln_peff_dcvc <- fixed(5.98)
     label("ln effective body:blood partition for the DCVC distribution volume (unitless)") # Table S6 lnPeffDCVC posterior median 5.98
-    lnpeffdca <- fixed(3.67)
+    ln_peff_dca <- fixed(3.67)
     label("ln effective body:blood partition for the DCA distribution volume (unitless)") # Table S6 lnPeffDCA posterior median 3.67
 
     # =====================================================================
@@ -431,7 +431,7 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     label("Free-TCA liver/blood baseline partition (multiplied by TCAPlas) (unitless)") # code Species==3 PLivTCA 1.18; Table S3 PLivTCAC0
     vmaxkid0 <- fixed(60.0)
     label("Renal GSH-conjugation VMax per kg kidney (mg/h/kg)") # code Species==3 VMaxKidDCVG baseline 60 (scaling fixed; not in Table S6)
-    clkid0 <- fixed(0.34)
+    cl_renal_gsh_conjugation <- fixed(0.34)
     label("Renal GSH-conjugation clearance per kg kidney (L/h/kg)") # code Species==3 KMKidDCVG via Cl 0.34 (scaling fixed; not in Table S6)
     frackiddcvc <- fixed(0.5)
     label("Fraction of renal GSH conjugation going directly (first-pass) to DCVC (unitless)") # code FracKidDCVC = expit(0) = 0.5 (lnFracKidDCVCC FIXED)
@@ -465,12 +465,12 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # Tissue volumes (L). VSlw is the perfused residual; VBod (TCA body) and
     # VBodTCOH (TCOH/TCOG body) are lumped sums (Table S3 notes g,i,j).
     # -------------------------------------------------------------------
-    VFat <- fvc_fat * WT
-    VGut <- fvc_gut * WT
-    VLiv <- fvc_liv * WT
+    VFat <- fvol_fat * WT
+    VGut <- fvol_gut * WT
+    VLiv <- fvol_liver * WT
     VRap <- fvc_rap * WT
-    VKid <- fvc_kid * WT
-    VBld <- fvc_bld * WT
+    VKid <- fvol_kidney * WT
+    VBld <- fvol_blood * WT
     VSlw <- fvc_perf * WT - (VFat + VGut + VLiv + VRap + VKid + VBld)
     VPlas <- frac_plas * VBld
     VBod <- VFat + VGut + VRap + VKid + VSlw
@@ -484,11 +484,11 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     QC <- exp(lnqcc) * 11.6 * BW75
     VPR <- exp(lnvprc) * 2.5
     QP <- QC * VPR
-    QFat <- fqc_fat * QC
-    QGut <- fqc_gut * QC
-    QLiv <- fqc_liv * QC
-    QSlw <- fqc_slw * QC
-    QKid <- fqc_kid * QC
+    QFat <- fq_fat * QC
+    QGut <- fq_gut * QC
+    QLiv <- fq_hepatic_artery * QC
+    QSlw <- fq_slowly_perfused * QC
+    QKid <- fq_kidney * QC
     QRap <- QC - (QFat + QGut + QLiv + QSlw + QKid)
     QGutLiv <- QGut + QLiv
     QBod <- QC - QGutLiv
@@ -499,16 +499,16 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # -------------------------------------------------------------------
     # Partition coefficients for the metabolite submodels.
     # -------------------------------------------------------------------
-    TCAPlas <- frac_plas + (1 - frac_plas) * 0.5 * exp(lnprbcplastcac)
+    TCAPlas <- frac_plas + (1 - frac_plas) * 0.5 * exp(ln_prbc_plas_tcac)
     PBodTCA <- TCAPlas * pbod_tca0
     PLivTCA <- TCAPlas * pliv_tca0
-    kDissoc <- exp(lnkdissocc) * 107
+    kDissoc <- exp(lnk_dissoc_c) * 107
     BMax <- kDissoc * exp(lnbmaxkdc) * 0.88
 
     # Effective distribution volumes for DCVG, DCVC, DCA (Table S3 note x).
-    VDCVG <- VBld + exp(lnpeffdcvg) * (VBod + VLiv)
-    VDCVC <- VBld + exp(lnpeffdcvc) * (VBod + VLiv)
-    VDCA <- VBld + exp(lnpeffdca) * (VBod + VLiv)
+    VDCVG <- VBld + exp(ln_peff_dcvg) * (VBod + VLiv)
+    VDCVC <- VBld + exp(ln_peff_dcvc) * (VBod + VLiv)
+    VDCA <- VBld + exp(ln_peff_dca) * (VBod + VLiv)
 
     # -------------------------------------------------------------------
     # Metabolic capacities and rate constants (code "TCE ... Metabolism
@@ -516,30 +516,30 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # -------------------------------------------------------------------
     VMax <- VLiv * exp(lnvmaxc) * 2700
     KM <- 36 * exp(lnkmc)
-    FracOther <- expit(lnfracotherc)
-    FracTCA <- 0.32 * exp(lnfractcac) * (1 - FracOther) / (1 + 0.32 * exp(lnfractcac))
+    FracOther <- expit(ln_frac_other_c)
+    FracTCA <- 0.32 * exp(ln_frac_tcac) * (1 - FracOther) / (1 + 0.32 * exp(ln_frac_tcac))
 
     VMaxDCVG <- VLiv * 300 * exp(lnvmaxdcvgc)
     KMDCVG <- VMaxDCVG / (VLiv * 1.53 * exp(lncldcvgc))
     VMaxKidDCVG <- VKid * vmaxkid0
-    KMKidDCVG <- VMaxKidDCVG / (VKid * clkid0)
+    KMKidDCVG <- VMaxKidDCVG / (VKid * cl_renal_gsh_conjugation)
 
     VMaxTCOH <- BW75 * exp(lnvmaxtcohc)
     KMTCOH <- exp(lnkmtcoh)
-    VMaxGluc <- BW75 * exp(lnvmaxglucc)
+    VMaxGluc <- BW75 * exp(lnvmax_gluc_c)
     KMGluc <- exp(lnkmgluc)
-    kMetTCOH <- exp(lnkmettcohc) / BW25
+    kMetTCOH <- exp(lnk_met_tcohc) / BW25
 
-    kUrnTCA <- exp(lnkurntcac) * 0.6 * WT / VPlas
-    kMetTCA <- exp(lnkmettcac) / BW25
-    kBile <- exp(lnkbilec) / BW25
-    kEHR <- exp(lnkehrc) / BW25
-    kUrnTCOG <- exp(lnkurntcogc) * 0.6 * WT / (VBodTCOH * pbod_tcog)
-    kDCVG <- exp(lnkdcvgc) / BW25
-    kElimDCVC <- exp(lnkelimdcvcc) / BW25
-    kClearDCA <- exp(lnkcleardcac) / BW25
-    kDCAcen_per <- exp(lnkdcacen_perc) / BW25
-    kDCAper_cen <- exp(lnkdcaper_cenc) / BW25
+    kUrnTCA <- exp(lnk_urn_tcac) * 0.6 * WT / VPlas
+    kMetTCA <- exp(lnk_met_tcac) / BW25
+    kBile <- exp(lnk_bile_c) / BW25
+    kEHR <- exp(lnk_ehrc) / BW25
+    kUrnTCOG <- exp(lnk_urn_tcogc) * 0.6 * WT / (VBodTCOH * pbod_tcog)
+    kDCVG <- exp(lnk_dcvgc) / BW25
+    kElimDCVC <- exp(lnk_elimdcvcc) / BW25
+    kClearDCA <- exp(lnk_clear_dcac) / BW25
+    kDCAcen_per <- exp(lnk_dcacen_perc) / BW25
+    kDCAper_cen <- exp(lnk_dcaper_cenc) / BW25
 
     kTSD <- exp(lktsd)
     kAS <- exp(lkas)

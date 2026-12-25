@@ -41,8 +41,8 @@ Nasim_2022_expLinear_nsclc_mouse <- function() {
     # Population values: Supplementary Table S.5 (EL model). nlmefitsa estimated every parameter
     # on the probit scale of a (0, 1) box (Supplementary Information, Numerical
     # implementation), so each typical value is stored as qnorm(value).
-    probittumorexpgrowth <- -1.5382; label("Exponential-phase growth rate a0, probit-transformed on (0, 1) (1/day)") # Supplementary Table S.5 EL 'Exponential growth rate (day-1)' = 0.062; qnorm(0.062)
-    probittumorlingrowth <- -0.866894; label("Linear-phase growth rate a1, probit-transformed on (0, 1) (cm^3/day)") # Supplementary Table S.5 EL 'Linear growth rate (day-1)' = 0.193; qnorm(0.193)
+    probittumor_exp_growth <- -1.5382; label("Exponential-phase growth rate a0, probit-transformed on (0, 1) (1/day)") # Supplementary Table S.5 EL 'Exponential growth rate (day-1)' = 0.062; qnorm(0.062)
+    probittumor_lin_growth <- -0.866894; label("Linear-phase growth rate a1, probit-transformed on (0, 1) (cm^3/day)") # Supplementary Table S.5 EL 'Linear growth rate (day-1)' = 0.193; qnorm(0.193)
     probitrbase_tumor <- -0.772193; label("Initial tumour volume V0, probit-transformed on (0, 1) (cm^3)") # Supplementary Table S.5 EL 'Initial volume (cm3)' = 0.22; qnorm(0.22)
     psi <- fixed(20); label("Sharpness of the exponential-to-linear switch psi (unitless)") # Table 1 footnote c: psi = 20, fixed (the EL rows of the Supplementary Tables list three fitted parameters)
     addSd_tumor_vol <- 0.076; label("Additive residual error on tumour volume (cm^3)") # Supplementary Table S.5 EL rmse = 0.076 (MATLAB constant error model)
@@ -51,14 +51,14 @@ Nasim_2022_expLinear_nsclc_mouse <- function() {
     # scale. Each variance below is the probit-scale variance of a normal eta
     # whose back-transformed individual values have that SD around the
     # reported population value (median); derivation in the vignette.
-    etaprobittumorexpgrowth ~ 0.2063 # derived: probit-scale variance whose natural-scale SD equals the Supplementary Table S.5 EL iiv SD 0.067
-    etaprobittumorlingrowth ~ 0.0182 # derived: probit-scale variance whose natural-scale SD equals the Supplementary Table S.5 EL iiv SD 0.037
+    etaprobittumor_exp_growth ~ 0.2063 # derived: probit-scale variance whose natural-scale SD equals the Supplementary Table S.5 EL iiv SD 0.067
+    etaprobittumor_lin_growth ~ 0.0182 # derived: probit-scale variance whose natural-scale SD equals the Supplementary Table S.5 EL iiv SD 0.037
     etaprobitrbase_tumor ~ 0.04268 # derived: probit-scale variance whose natural-scale SD equals the Supplementary Table S.5 EL iiv SD 0.061
   })
 
   model({
-    tumorExpGrowth <- probitInv(probittumorexpgrowth + etaprobittumorexpgrowth)
-    tumorLinGrowth <- probitInv(probittumorlingrowth + etaprobittumorlingrowth)
+    tumorExpGrowth <- probitInv(probittumor_exp_growth + etaprobittumor_exp_growth)
+    tumorLinGrowth <- probitInv(probittumor_lin_growth + etaprobittumor_lin_growth)
     rbase_tumor <- probitInv(probitrbase_tumor + etaprobitrbase_tumor)
 
     # Exponential-linear growth law (Table 1): dV/dt = a0 V / (1 + (a0 V / a1)^psi)^(1/psi)

@@ -166,7 +166,7 @@ Zhang_2026_ribociclib_qsp <- function() {
     # encoded here; the paper's 2.0-6.0 g/dL albumin sweep acts through the
     # un-extracted PBPK layer.
 
-    kpuu <- fixed(1.03)
+    kpuu_csf <- fixed(1.03)
     label("CSF-to-plasma UNBOUND concentration ratio Kp,uu (unitless)")
     # Zhang 2026 Results, "PBPK model validation for plasma PK": the
     # PBPK-predicted mean Kp,uu values were 0.99 at 400 mg, 1.03 at 600 mg and
@@ -242,7 +242,7 @@ Zhang_2026_ribociclib_qsp <- function() {
     #    predicted Johnson-cohort CSF trough of 82.1 ng/mL at the same dose
     #    (20% apart, different virtual populations).
     # =====================================================================
-    ccsf_ngml <- CP_RIB_NGML * fup * kpuu
+    ccsf_ngml <- CP_RIB_NGML * fup * kpuu_csf
 
     # Converted to the nmol/L scale of kd4, kd6 and cdk0:
     #     C[nmol/L] = C[ng/mL] / MW[g/mol] * 1000

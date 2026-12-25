@@ -265,12 +265,12 @@ ss_check <- function(sim, ui) {
   koff <- exp(p[["lkoff"]])
   krec <- exp(p[["lkrec"]])
   kint <- exp(p[["lkint"]])
-  vh <- exp(p[["lvh"]])
+  v_liver_interstitial <- exp(p[["lv_liver_interstitial"]])
   consumption <- exp(p[["lvmax_ii"]]) * s0$Gc / (p[["km_ii"]] + s0$Gc) +
     exp(p[["lvmax_id"]]) * s0$Ic * s0$Gc / (exp(p[["lkm_id"]]) + s0$Gc)
-  dr <- -kon * vh * e0 * s0$r_free + koff * s0$r_bound - p[["kint_free"]] * s0$r_free +
+  dr <- -kon * v_liver_interstitial * e0 * s0$r_free + koff * s0$r_bound - p[["kint_free"]] * s0$r_free +
     krec * (1 - s0$r_free - s0$r_bound)
-  dre <- kon * vh * e0 * s0$r_free - (koff + kint) * s0$r_bound
+  dre <- kon * v_liver_interstitial * e0 * s0$r_free - (koff + kint) * s0$r_bound
   data.frame(
     G0 = s0$Gc, HGP = s0$fhgp, consumption = consumption,
     dr_dt = dr, dre_dt = dre

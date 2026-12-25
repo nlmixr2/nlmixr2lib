@@ -62,18 +62,18 @@ ui$description
 # 17 cell-line parameters (deposit values, == ini() of the shipped files)
 capan2 <- c(akt_0 = 126, araf_0 = 11, brafwt_0 = 60.25, craf_0 = 47, egfr_0 = 500,
             erk_0 = 3160, grb2_0 = 200, mek_0 = 1404, nf1_level = 100, ph1_0 = 100,
-            ras_0 = 465, sos_0 = 100, basal_ras_activation = 0.0, g_rasgtppi3k = 1.5,
+            ras_0 = 465, sos_0 = 100, basal_ras_activation = 0.0, g_rasgtp_pi3k = 1.5,
             g_pmtorirs = 0.1, k_rasgap = 0.002, k_rasgef = 0.003)
 psn1 <- c(akt_0 = 100, araf_0 = 100, brafwt_0 = 25, craf_0 = 50,
           egfr_0 = 381.56480224014, erk_0 = 2000, grb2_0 = 193.187265784969,
           mek_0 = 1200, nf1_level = 167.017583885674, ph1_0 = 12.5, ras_0 = 500,
           sos_0 = 86.4537231307865, basal_ras_activation = 0.008,
-          g_rasgtppi3k = 1.0, g_pmtorirs = 0.1, k_rasgap = 0.0002, k_rasgef = 3e-05)
+          g_rasgtp_pi3k = 1.0, g_pmtorirs = 0.1, k_rasgap = 0.0002, k_rasgef = 3e-05)
 panc1 <- c(akt_0 = 402, araf_0 = 30, brafwt_0 = 53.75, craf_0 = 102.5,
            egfr_0 = 659.753955386447, erk_0 = 2520, grb2_0 = 190.527599608787,
            mek_0 = 1704, nf1_level = 215.845647300885, ph1_0 = 100, ras_0 = 395,
            sos_0 = 114.869835499703, basal_ras_activation = 0.0,
-           g_rasgtppi3k = 1.5, g_pmtorirs = 1.0, k_rasgap = 0.002, k_rasgef = 0.003)
+           g_rasgtp_pi3k = 1.5, g_pmtorirs = 1.0, k_rasgap = 0.002, k_rasgef = 0.003)
 ```
 
 # Population

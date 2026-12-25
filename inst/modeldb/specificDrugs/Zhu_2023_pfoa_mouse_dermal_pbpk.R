@@ -80,9 +80,9 @@ Zhu_2023_pfoa_mouse_dermal_pbpk <- function() {
     lkp_liver     <- fixed(log(1.11999145)) ; label("Liver:plasma partition coefficient (unitless)")   # Model Codes.txt pars.dermal PL; Table S7 PFOA dermal 1.12
     lkp_kidney     <- fixed(log(0.04465616)) ; label("Kidney:plasma partition coefficient (unitless)")   # Model Codes.txt pars.dermal PK; Table S7 PFOA dermal 4.47E-2
     lkp_lung  <- fixed(log(0.17447577)) ; label("Lung:plasma partition coefficient (unitless)")     # Model Codes.txt pars.dermal PLung; Table S7 PFOA dermal 0.17
-    lpder   <- fixed(log(0.32097265)) ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Model Codes.txt pars.dermal PDer; Table S7 PFOA dermal 0.32
+    lkp_skin   <- fixed(log(0.32097265)) ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Model Codes.txt pars.dermal PDer; Table S7 PFOA dermal 0.32
     lkp_rest  <- fixed(log(0.33042595)) ; label("Rest-of-body:plasma partition coefficient (unitless)")   # Model Codes.txt pars.dermal PRest; Table S7 PFOA dermal 0.33
-    lpdercha <- fixed(log(5.26928447)); label("Dermis:chamber partition coefficient (unitless)")  # Model Codes.txt pars.dermal PDerCha; Table S7 PFOA 5.27
+    lpc_skin_chamber <- fixed(log(5.26928447)); label("Dermis:chamber partition coefficient (unitless)")  # Model Codes.txt pars.dermal PDerCha; Table S7 PFOA 5.27
 
     free    <- fixed(0.02104425)   ; label("Free fraction of PFOA in plasma (unitless)")           # Model Codes.txt pars.dermal Free; Table S7 PFOA 2.10E-2
     kbile  <- fixed(0.03223453)   ; label("Biliary elimination rate constant (1/h/g^-0.25)")      # Model Codes.txt pars.dermal KbileC; Table S7 PFOA 3.22E-2
@@ -109,7 +109,7 @@ Zhu_2023_pfoa_mouse_dermal_pbpk <- function() {
     fvol_skin <- fixed(0.1653) ; label("Fractional volume of skin (fraction)")         # Table S6 VSkinC
     fvol_stomach   <- fixed(0.0075) ; label("Fractional volume of stomach (fraction)")      # Table S6 VSTC (enters rest-of-body residual)
     fvol_small_intestine   <- fixed(0.038)  ; label("Fractional volume of small intestine (fraction)")  # Table S6 VSIC (enters rest-of-body residual)
-    vcham  <- fixed(5e-5)   ; label("Dermal chamber volume (mL)")                   # Model Codes.txt VCham = 0.00005
+    v_chamber  <- fixed(5e-5)   ; label("Dermal chamber volume (mL)")                   # Model Codes.txt VCham = 0.00005
     perfused_frac <- fixed(0.91) ; label("Perfused-tissue fraction of body weight (fraction)")  # Brown et al. standard; rest-of-body volume = 0.91*BW minus modelled tissues
   })
 
@@ -134,9 +134,9 @@ Zhu_2023_pfoa_mouse_dermal_pbpk <- function() {
     PL     <- exp(lkp_liver)
     PK     <- exp(lkp_kidney)
     PLung  <- exp(lkp_lung)
-    PDer   <- exp(lpder)
+    PDer   <- exp(lkp_skin)
     PRest  <- exp(lkp_rest)
-    PDerCha <- exp(lpdercha)
+    PDerCha <- exp(lpc_skin_chamber)
 
     CA     <- plasma / (VPlas * free)
     Cliver <- liver / VL
@@ -147,10 +147,10 @@ Zhu_2023_pfoa_mouse_dermal_pbpk <- function() {
 
     # Chamber (dosed) and dermis exchange by Fick's law (Eqs. 4-5). The
     # chamber concentration reads the chamber state INLINE.
-    d/dt(chamber)  <- Kp * SA * (Cskin / PDerCha - chamber / vcham) -
+    d/dt(chamber)  <- Kp * SA * (Cskin / PDerCha - chamber / v_chamber) -
                       kvol * chamber
     d/dt(skin)     <- QSkin * (CA * free - Cskin * free / PDer) +
-                      Kp * SA * (chamber / vcham - Cskin / PDerCha)
+                      Kp * SA * (chamber / v_chamber - Cskin / PDerCha)
     d/dt(liver)    <- QL * (CA * free - Cliver * free / PL) - Kbile * liver
     d/dt(kidney)   <- QK * (CA * free - Ckidn * free / PK) +
                       Tm * (filtrate / VFil) / (Kt + filtrate / VFil)

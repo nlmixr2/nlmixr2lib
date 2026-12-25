@@ -53,14 +53,14 @@ Ying_2024_dioxin_pbpk <- function() {
     "dose_daily",
     "dur_bf",
     "f_ab",
-    "f_fat_birth",
     "f_min",
+    "fvol_adipose",
+    "fvol_adipose_birth",
     "fvol_liver",
     "k_half",
     "ke_hep",
     "milk_conc",
-    "milk_fat",
-    "wa"
+    "milk_fat"
   )
 
   compartmentData <- list(
@@ -155,13 +155,13 @@ Ying_2024_dioxin_pbpk <- function() {
     # (EFSA CONTAM Panel 2018, Section 3.1.8.2 and Appendix E; Ruiz 2014
     # Table 1).
     # -------------------------------------------------------------------
-    wa <- fixed(0.25)
+    fvol_adipose <- fixed(0.25)
     label("Adipose tissue fraction of body weight, from Knutsen 2018 (fraction)") # inherited from Knutsen/EFSA 2018 Appendix E (wa = 0.25; Ruiz 2014 Table 1)
 
     fvol_liver <- fixed(0.03)
     label("Liver fraction of body weight, from Knutsen 2018 (fraction)") # inherited from Knutsen/EFSA 2018 Appendix E (wh = 0.03; Ruiz 2014 Table 1)
 
-    f_fat_birth <- fixed(0.10)
+    fvol_adipose_birth <- fixed(0.10)
     label("Newborn adipose tissue fraction of body weight at birth, from Knutsen 2018 (fraction)") # inherited from Knutsen/EFSA 2018 Section 3.1.8.2 and Appendix E (cb_init = dioxinConc / 10)
 
     # -------------------------------------------------------------------
@@ -236,14 +236,14 @@ Ying_2024_dioxin_pbpk <- function() {
     # tissue concentrations (EFSA 2018 Appendix E).
     # ===================================================================
     hfactor <- f_min + ((f_max - f_min) * cbody) / (k_half + cbody)
-    Ca <- (cbody / wa) * (1 - hfactor) # adipose lipid concentration (pg TEQ/g fat = ng TEQ/kg fat)
+    Ca <- (cbody / fvol_adipose) * (1 - hfactor) # adipose lipid concentration (pg TEQ/g fat = ng TEQ/kg fat)
     Ch <- (cbody / fvol_liver) * hfactor # liver wet-weight concentration (ng TEQ/kg wet weight)
 
     # ===================================================================
     # Elimination and growth-dilution fluxes (ng TEQ / kg bw / month).
     # ===================================================================
     hepatic_change <- ke_hep * cbody * hfactor
-    adipose_change <- ka_lipid * Ca * wa
+    adipose_change <- ka_lipid * Ca * fvol_adipose
     bw_change <- (cbody / bw) * (bw - bw_old)
 
     # ===================================================================
@@ -251,7 +251,7 @@ Ying_2024_dioxin_pbpk <- function() {
     # maternal milk lipid concentration, scaled by newborn fat fraction
     # f_fat_birth = 0.10 -> ng/kg bw) and whole-body ODE.
     # ===================================================================
-    cbody(0) <- milk_conc * f_fat_birth
+    cbody(0) <- milk_conc * fvol_adipose_birth
     d/dt(cbody) <- intake - hepatic_change - adipose_change - bw_change
 
     # ===================================================================

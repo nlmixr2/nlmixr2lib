@@ -2391,12 +2391,12 @@ Boger_2018_inhaled_pbpk <- function() {
     mccvel <- fixed(2.16); label("Mucociliary clearance velocity at the trachea (dm/h)") # Eq. 2, alpha_0 = 3.6 mm/minute (Yeates 1975)
 
     # ------- tissue-to-plasma partition coefficients (Table 2) -------
-    kpspleen <- fixed(3.88275569); label("Kp, spleen (unitless)")                                        # Table 2, K_p,spleen = 3.9
-    kprapid <- fixed(3.075006329); label("Kp, richly perfused tissue (unitless)")                          # Table 2, K_p,richly = 3.1
-    kpslow <- fixed(2.316650947); label("Kp, poorly perfused tissue (unitless)")                           # Table 2, K_p,poorly = 2.3
-    kpfat <- fixed(0.5558844999); label("Kp, adipose (unitless)")                                           # Table 2, K_p,adipose = 0.56
-    kpliver <- fixed(5.926939171); label("Kp, hepatic (unitless)")                                         # Table 2, K_p,hepatic = 5.9
-    kpgut <- fixed(3.69975855); label("Kp, gut (unitless)")                                               # Table 2, K_p,gut = 3.7
+    kp_spleen <- fixed(3.88275569); label("Kp, spleen (unitless)")                                        # Table 2, K_p,spleen = 3.9
+    kp_rapidly_perfused <- fixed(3.075006329); label("Kp, richly perfused tissue (unitless)")                          # Table 2, K_p,richly = 3.1
+    kp_slowly_perfused <- fixed(2.316650947); label("Kp, poorly perfused tissue (unitless)")                           # Table 2, K_p,poorly = 2.3
+    kp_fat <- fixed(0.5558844999); label("Kp, adipose (unitless)")                                           # Table 2, K_p,adipose = 0.56
+    kp_liver <- fixed(5.926939171); label("Kp, hepatic (unitless)")                                         # Table 2, K_p,hepatic = 5.9
+    kp_gut <- fixed(3.69975855); label("Kp, gut (unitless)")                                               # Table 2, K_p,gut = 3.7
     kpulung <- fixed(6.5); label("Unbound tissue-plasma partition coefficient, lung (unitless)")  # Table 2, K_p,u,lung = 6.5
 
     # ---------------- physiology (Table S1, 70 kg adult) ----------------
@@ -2414,7 +2414,7 @@ Boger_2018_inhaled_pbpk <- function() {
     q_rapidly_perfused <- fixed(109.2); label("Richly perfused tissue blood flow (L/h)")               # Table S1, 0.35 x cardiac output
     q_slowly_perfused <- fixed(101.4); label("Poorly perfused tissue blood flow (L/h)")                # Table S1, 0.325 x cardiac output
     q_fat <- fixed(15.6); label("Adipose blood flow (L/h)")                                # Table S1, 0.050 x cardiac output
-    qliver <- fixed(18.72); label("Hepatic arterial blood flow (L/h)")                     # Table S1, 0.060 x cardiac output
+    q_hepatic_artery <- fixed(18.72); label("Hepatic arterial blood flow (L/h)")                     # Table S1, 0.060 x cardiac output
     q_gut <- fixed(53.04); label("Gut blood flow (L/h)")                                    # Table S1, 0.17 x cardiac output
     q_bronchi <- fixed(7.8); label("Total bronchial blood flow (L/h)")                         # Table S1, 0.025 x cardiac output
   })
@@ -3014,14 +3014,14 @@ Boger_2018_inhaled_pbpk <- function() {
 
     # ================= ODEs =================
     # Systemic PBPK, Eqs S8-S16 (R = bp).
-    d/dt(a_spleen) <- q_spleen * (cart - bpr * csp / kpspleen)
-    d/dt(a_rapidly_perfused) <- q_rapidly_perfused * (cart - bpr * cri / kprapid)
-    d/dt(a_slowly_perfused) <- q_slowly_perfused * (cart - bpr * cpo / kpslow)
-    d/dt(a_fat) <- q_fat * (cart - bpr * cad / kpfat)
-    d/dt(a_liver) <- qliver * cart + q_gut * bpr * cgut / kpgut +
-      q_spleen * bpr * csp / kpspleen -
-      (qliver + q_spleen + q_gut) * bpr * chep / kpliver
-    d/dt(a_gut) <- q_gut * (cart - bpr * cgut / kpgut) + foral * ka * depot
+    d/dt(a_spleen) <- q_spleen * (cart - bpr * csp / kp_spleen)
+    d/dt(a_rapidly_perfused) <- q_rapidly_perfused * (cart - bpr * cri / kp_rapidly_perfused)
+    d/dt(a_slowly_perfused) <- q_slowly_perfused * (cart - bpr * cpo / kp_slowly_perfused)
+    d/dt(a_fat) <- q_fat * (cart - bpr * cad / kp_fat)
+    d/dt(a_liver) <- q_hepatic_artery * cart + q_gut * bpr * cgut / kp_gut +
+      q_spleen * bpr * csp / kp_spleen -
+      (q_hepatic_artery + q_spleen + q_gut) * bpr * chep / kp_liver
+    d/dt(a_gut) <- q_gut * (cart - bpr * cgut / kp_gut) + foral * ka * depot
     d/dt(depot) <- -ka * depot + mgut
     d/dt(a_arterial) <- ql1 * bpr * cls1 / kplung +
       ql2 * bpr * cls2 / kplung +
@@ -3031,7 +3031,7 @@ Boger_2018_inhaled_pbpk <- function() {
       ql6 * bpr * cls6 / kplung +
       ql7 * bpr * cls7 / kplung +
       ql8 * bpr * cls8 / kplung -
-      (q_spleen + q_rapidly_perfused + q_slowly_perfused + q_fat + qliver + q_gut + q_bronchi) * cart
+      (q_spleen + q_rapidly_perfused + q_slowly_perfused + q_fat + q_hepatic_artery + q_gut + q_bronchi) * cart
     d/dt(a_venous) <- qu1 * bpr * cus1 / kplung +
       qu2 * bpr * cus2 / kplung +
       qu3 * bpr * cus3 / kplung +
@@ -3045,10 +3045,10 @@ Boger_2018_inhaled_pbpk <- function() {
       qu11 * bpr * cus11 / kplung +
       qu12 * bpr * cus12 / kplung -
       qco * cven +
-      q_rapidly_perfused * bpr * cri / kprapid +
-      q_slowly_perfused * bpr * cpo / kpslow +
-      q_fat * bpr * cad / kpfat +
-      (qliver + q_spleen + q_gut) * bpr * chep / kpliver -
+      q_rapidly_perfused * bpr * cri / kp_rapidly_perfused +
+      q_slowly_perfused * bpr * cpo / kp_slowly_perfused +
+      q_fat * bpr * cad / kp_fat +
+      (q_hepatic_artery + q_spleen + q_gut) * bpr * chep / kp_liver -
       cl * cven
 
     # Tracheobronchial slabs (Eqs 7-9); perfused by bronchial blood flow.

@@ -441,7 +441,7 @@ ev5 <- bind_rows(lapply(seq_len(nrow(grid5)), function(i) {
 }))
 s5 <- rxode2::rxSolve(
   ksq, ev5,
-  params = data.frame(id = grid5$id, pdist13 = grid5$p13),
+  params = data.frame(id = grid5$id, kp_tumor = grid5$p13),
   returnType = "data.frame"
 ) |>
   filter(time == 21) |>

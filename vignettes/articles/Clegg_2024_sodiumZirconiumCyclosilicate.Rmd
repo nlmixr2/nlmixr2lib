@@ -221,7 +221,7 @@ p <- with(th, list(
   r_gb = exp(lr_gb), r_bg = exp(lr_bg), r_eb = exp(lr_eb),
   r_ei = exp(lr_ei), r_ie = exp(lr_ie), r_cl_k = exp(lr_cl_k),
   r_f = exp(lr_renal) * typ_egfr / 60, r_be_eb = r_be_eb,
-  vb = f_vb * typ_wt, ve = f_ve * typ_wt, vi = f_vi * typ_wt,
+  vb = fvol_blood * typ_wt, ve = f_ve * typ_wt, vi = f_vi * typ_wt,
   r_in = k_intake / 24
 ))
 bal <- with(p, {

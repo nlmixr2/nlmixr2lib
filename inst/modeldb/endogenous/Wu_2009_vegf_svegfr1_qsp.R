@@ -132,7 +132,7 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     # Control Values (In Vivo Conversions)'.
 
     # --- Geometry (Table 1; Section 3.1) ---------------------------------
-    vol_norm <- fixed(60453); label("Volume of the rest-of-body tissue compartment U_N (cm^3)") # Table 1 'Compartment Volume' Normal = 60453 cm3
+    v_rest <- fixed(60453); label("Volume of the rest-of-body tissue compartment U_N (cm^3)") # Table 1 'Compartment Volume' Normal = 60453 cm3
     vol_calf <- fixed(868); label("Volume of the calf tissue compartment U_D (cm^3)") # Table 1 'Compartment Volume' Healthy Calf = 868 cm3
     v_blood <- fixed(5000); label("Blood volume U_B (cm^3)") # Section 3.1iii: blood volume 5 L
     kav_norm <- fixed(0.03); label("Available interstitial fluid volume fraction, rest of body KAV_N (fraction)") # Table 1 'Available IF Volume Fraction' Normal = 3%
@@ -210,8 +210,8 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     kcl_v <- fixed(1.08e-3); label("Plasma clearance rate constant of free VEGF (1/s)") # Table 4 VEGF kC = 1.08*10^-3 s^-1
     kcl_sr1 <- fixed(5e-6); label("Plasma clearance rate constant of free sVEGFR1 (1/s)") # Table 4 sVEGFR1 kC = 5*10^-6 s^-1
     kcl_v_sr1 <- fixed(5e-6); label("Plasma clearance rate constant of the sVEGFR1-VEGF complex (1/s)") # Table 4 sVEGFR1-VEGF kC = 5*10^-6 s^-1
-    klymph_norm <- fixed(0.14); label("Lymph flow from the rest-of-body interstitium kL_N (cm^3/s)") # Table 6 'Supine; Day/Awake (Simulation Control) kL' Normal = 0.14 cm3/s
-    klymph_calf <- fixed(0.0026); label("Lymph flow from the calf interstitium kL_D (cm^3/s)") # Table 6 'Supine; Day/Awake (Simulation Control) kL' Calf = 0.0026 cm3/s
+    q_lymph_rest <- fixed(0.14); label("Lymph flow from the rest-of-body interstitium kL_N (cm^3/s)") # Table 6 'Supine; Day/Awake (Simulation Control) kL' Normal = 0.14 cm3/s
+    q_lymph_calf <- fixed(0.0026); label("Lymph flow from the calf interstitium kL_D (cm^3/s)") # Table 6 'Supine; Day/Awake (Simulation Control) kL' Calf = 0.0026 cm3/s
     gamma_norm <- fixed(1); label("Endothelial surface-area recruitment factor, rest of body (unitless)") # Table 5 Supine (control) Normal = 1
     gamma_calf <- fixed(1); label("Endothelial surface-area recruitment factor, calf (unitless)") # Table 5 Supine (control) Healthy Calf = 1
   })
@@ -261,7 +261,7 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     # applied to the available-fluid concentration [X]_j / KAV_j. Vascular
     # permeability: gamma_j * S_jB / U_j = gamma_j * ESAV_j, because
     # S_jB = ESAV_j * U_j.
-    klym_norm <- klymph_norm / vol_norm
+    klym_norm <- q_lymph_rest / v_rest
     kperm_norm <- gamma_norm * esav_norm
 
     # Surface species (Eqs. 16-29). Insertion of free receptors
@@ -345,7 +345,7 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     # applied to the available-fluid concentration [X]_j / KAV_j. Vascular
     # permeability: gamma_j * S_jB / U_j = gamma_j * ESAV_j, because
     # S_jB = ESAV_j * U_j.
-    klym_calf <- klymph_calf / vol_calf
+    klym_calf <- q_lymph_calf / vol_calf
     kperm_calf <- gamma_calf * esav_calf
 
     # Surface species (Eqs. 16-29). Insertion of free receptors
@@ -400,9 +400,9 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     # U_j / U_B (lymph: kL_j / U_B; permeability: gamma_j * ESAV_j * U_j / U_B).
     jb_v121_sr1 <- kon_v_sr1_blood * v121_blood * sr1_blood - koff_v_sr1 * v121_sr1_blood
     jb_v165_sr1 <- kon_v_sr1_blood * v165_blood * sr1_blood - koff_v_sr1 * v165_sr1_blood
-    blym_norm <- klymph_norm / v_blood
-    blym_calf <- klymph_calf / v_blood
-    bperm_norm <- gamma_norm * esav_norm * vol_norm / v_blood
+    blym_norm <- q_lymph_rest / v_blood
+    blym_calf <- q_lymph_calf / v_blood
+    bperm_norm <- gamma_norm * esav_norm * v_rest / v_blood
     bperm_calf <- gamma_calf * esav_calf * vol_calf / v_blood
 
     d/dt(v121_blood) <- -kcl_v * v121_blood +

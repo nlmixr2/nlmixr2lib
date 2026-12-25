@@ -163,7 +163,7 @@ The minimal PAA for tumor regression is `CT = kg / slp`; the paper reports
 220 IU/L.
 
 ```{r mouse-ct}
-ct <- exp(modMouse$theta[["ltumorexpgrowth"]]) / exp(modMouse$theta[["ldrugslope"]])
+ct <- exp(modMouse$theta[["ltumor_exp_growth"]]) / exp(modMouse$theta[["ldrug_slope"]])
 ct
 stopifnot(abs(ct - 220) < 1)
 ```
@@ -472,7 +472,7 @@ ev_age <- bind_rows(
     mutate(evid = 0L, amt = 0, dur = NA_real_, dvid = 1L)
 ) |>
   mutate(cmt = "central", BSA = 2.05, SEXF = 0, AGE = 55,
-    etaltumorexpgrowth = 0, etaldrugslope = 0, etalrbase_tumor = 0) |>
+    etaltumor_exp_growth = 0, etaldrug_slope = 0, etalrbase_tumor = 0) |>
   left_join(data.frame(id = seq_len(n_human), eta), by = "id") |>
   arrange(id, time, desc(evid))
 troughs <- function(mod) {

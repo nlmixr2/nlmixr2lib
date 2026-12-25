@@ -326,7 +326,7 @@ paper's stated reason for including the mechanism.
 ```{r ar-off}
 ev <- as.data.frame(rxode2::et(seq(0, 24, by = 0.25)))
 ev$CONC_VANCOMYCIN_MGL <- 2
-no_ar <- rxode2::rxSolve(mod, ev, params = c(slopear = 0),
+no_ar <- rxode2::rxSolve(mod, ev, params = c(slope_ar = 0),
                          returnType = "data.frame")
 c(with_ar_24h = round(arm1$Cc[arm1$time == 24], 2),
   without_ar_24h = round(no_ar$Cc[no_ar$time == 24], 2))

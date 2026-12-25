@@ -120,7 +120,7 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     v_other   <- fixed(5100);    label("Rest-of-body volume (mL)")  # Table 1 Rest of body
 
     # Stomach wall: vascular (V1) and extravascular (V2) spaces, Eqs 12-13.
-    v_vp_stomach <- fixed(25.6);  label("Stomach vascular volume V1 (mL)")      # Methods 'PBPK model development': human V1 25.6 mL
+    v_stomach_vascular <- fixed(25.6);  label("Stomach vascular volume V1 (mL)")      # Methods 'PBPK model development': human V1 25.6 mL
     v_stomach_extravascular <- fixed(134.4); label("Stomach extravascular volume V2 (mL)") # Methods: human V2 134.4 mL (V1 + V2 = Table 1 Stomach 160 mL)
 
     # Gut-wall (enterocyte) segments, Eq 20.
@@ -161,7 +161,7 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     kp_stomach <- fixed(60.31); label("Stomach:plasma partition coefficient (unitless)") # Table 1 Stomach
     kp_liver   <- fixed(2.89);  label("Liver:plasma partition coefficient, Eq 11 corrected (unitless)") # Table 1 Liver
     kp_other   <- fixed(0.01);  label("Rest-of-body:plasma partition coefficient (unitless)") # Table 1 Rest of body; footnote a 'assumed as 0.01'
-    kp_gw      <- fixed(2.43);  label("Gut-wall:plasma partition coefficient, all five segments (unitless)") # Table 1 Duodenum..Colon; supplement tvKpintestines
+    kp_gut_wall      <- fixed(2.43);  label("Gut-wall:plasma partition coefficient, all five segments (unitless)") # Table 1 Duodenum..Colon; supplement tvKpintestines
 
     # ---- Drug-specific disposition parameters ----------------------------
     bpr     <- fixed(0.91);   label("Blood-to-plasma concentration ratio Rb (unitless)")   # Methods 'Rb was assumed to be 0.91'
@@ -215,7 +215,7 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     # ================= Concentrations (mg/mL; blood for the pools) =======
     c_venous   <- venous / v_venous
     c_arterial <- arterial / v_arterial
-    c_vp_stomach <- vp_stomach / v_vp_stomach
+    c_vp_stomach <- vp_stomach / v_stomach_vascular
     c_ev_stomach <- ev_stomach / v_stomach_extravascular
 
     # Emergent venous-blood concentrations of each perfusion-limited tissue
@@ -230,11 +230,11 @@ Kong_2020_vonoprazan_human_pbpk <- function() {
     cv_spleen  <- spleen  / v_spleen  / (kp_spleen  / bpr)
     cv_liver   <- liver   / v_liver   / (kp_liver   / bpr)
     cv_other   <- other   / v_other   / (kp_other   / bpr)
-    cv_gw_duodenum <- gw_duodenum / v_duodenum_wall / (kp_gw / bpr)
-    cv_gw_jejunum  <- gw_jejunum  / v_jejunum_wall  / (kp_gw / bpr)
-    cv_gw_ileum    <- gw_ileum    / v_ileum_wall    / (kp_gw / bpr)
-    cv_gw_cecum    <- gw_cecum    / v_cecum_wall    / (kp_gw / bpr)
-    cv_gw_colon    <- gw_colon    / v_colon_wall    / (kp_gw / bpr)
+    cv_gw_duodenum <- gw_duodenum / v_duodenum_wall / (kp_gut_wall / bpr)
+    cv_gw_jejunum  <- gw_jejunum  / v_jejunum_wall  / (kp_gut_wall / bpr)
+    cv_gw_ileum    <- gw_ileum    / v_ileum_wall    / (kp_gut_wall / bpr)
+    cv_gw_cecum    <- gw_cecum    / v_cecum_wall    / (kp_gut_wall / bpr)
+    cv_gw_colon    <- gw_colon    / v_colon_wall    / (kp_gut_wall / bpr)
 
     # ================= Hepatic metabolism (Eq 9) =========================
     # Unbound liver concentration as coded in the supplement

@@ -203,8 +203,8 @@ Syvanen_2011_verapamil_rat <- function() {
     # canonical PK V / Q register.
     lv_brain_1 <- log(7.23);   label("Brain compartment 1 (brain_csf) volume Vbr1 (mL)")         # Syvanen 2011 Table 3: Vbr1 = 7.23 mL (SE 2.00)
     lv_brain_2 <- log(10.7);   label("Brain compartment 2 (brain_deep) volume Vbr2 (mL)")        # Syvanen 2011 Table 3: Vbr2 = 10.7 mL (SE 2.22)
-    lqin  <- log(1.75);   label("BBB influx clearance central -> brain_csf Qin (mL/min)")   # Syvanen 2011 Table 3: Qin = 1.75 mL/min (SE 0.26)
-    lqout <- log(1.81);   label("BBB efflux clearance brain_csf -> central Qout (mL/min)")  # Syvanen 2011 Table 3: Qout = 1.81 mL/min (SE 0.283)
+    lcl_bbb_influx  <- log(1.75);   label("BBB influx clearance central -> brain_csf Qin (mL/min)")   # Syvanen 2011 Table 3: Qin = 1.75 mL/min (SE 0.26)
+    lcl_bbb_efflux <- log(1.81);   label("BBB efflux clearance brain_csf -> central Qout (mL/min)")  # Syvanen 2011 Table 3: Qout = 1.81 mL/min (SE 0.283)
     lqbr  <- log(0.692);  label("Inter-compartmental brain clearance brain_csf <-> brain_deep Qbr (mL/min)") # Syvanen 2011 Table 3: Qbr = 0.692 mL/min (SE 0.143)
 
     # ------------------------------------------------------------------
@@ -227,7 +227,7 @@ Syvanen_2011_verapamil_rat <- function() {
     label("Log fractional change in Vp1 with tariquidar; paper theta = 1.20, ratio form (unitless)")  # Syvanen 2011 Table 3: tariquidar covariate on Vp1 = 1.20 (SE 0.119)
     e_conmed_tariquidar_v_brain_1 <- log(2.41)
     label("Log fractional change in Vbr1 with tariquidar; paper theta = 2.41, ratio form (unitless)") # Syvanen 2011 Table 3: tariquidar covariate on Vbr1 = 2.41 (SE 0.505)
-    e_conmed_tariquidar_qin  <- log(12.0)
+    e_conmed_tariquidar_cl_bbb_influx  <- log(12.0)
     label("Log fractional change in Qin with tariquidar; paper theta = 12.0, ratio form (unitless)")  # Syvanen 2011 Table 3: tariquidar covariate on Qin = 12.0 (SE 0.554)
     e_dis_postse_kainate_v_brain_1 <- log(1.32)
     label("Log fractional change in Vbr1 with kainate post-SE state; paper theta = 1.32, ratio form (unitless)") # Syvanen 2011 Table 3: kainate covariate on Vbr1 = 1.32 (SE 0.416)
@@ -293,8 +293,8 @@ Syvanen_2011_verapamil_rat <- function() {
     v_brain_1 <- exp(lv_brain_1 + e_conmed_tariquidar_v_brain_1 * CONMED_TARIQUIDAR +
                 e_dis_postse_kainate_v_brain_1 * DIS_POSTSE_KAINATE + etalvbr)
     v_brain_2 <- exp(lv_brain_2 + etalvbr)  # shared eta with vbr1 (Vbr1 and Vbr2 share IIV per Table 3)
-    qin  <- exp(lqin  + e_conmed_tariquidar_qin * CONMED_TARIQUIDAR)
-    qout <- exp(lqout)
+    cl_bbb_influx  <- exp(lcl_bbb_influx  + e_conmed_tariquidar_cl_bbb_influx * CONMED_TARIQUIDAR)
+    cl_bbb_efflux <- exp(lcl_bbb_efflux)
     qbr  <- exp(lqbr)
 
     # ------------------------------------------------------------------
@@ -316,12 +316,12 @@ Syvanen_2011_verapamil_rat <- function() {
     d/dt(central)     <- -cl  * cpl -
                           q   * (cpl - peripheral1 / vp) -
                           q2  * (cpl - peripheral2 / vp2) -
-                          qin * cpl +
-                          qout * cbr1
+                          cl_bbb_influx * cpl +
+                          cl_bbb_efflux * cbr1
     d/dt(peripheral1) <-  q   * (cpl - peripheral1 / vp)
     d/dt(peripheral2) <-  q2  * (cpl - peripheral2 / vp2)
-    d/dt(brain_csf)   <-  qin  * cpl -
-                          qout * cbr1 -
+    d/dt(brain_csf)   <-  cl_bbb_influx  * cpl -
+                          cl_bbb_efflux * cbr1 -
                           qbr  * (cbr1 - cbr2)
     d/dt(brain_deep)  <-  qbr  * (cbr1 - cbr2)
 

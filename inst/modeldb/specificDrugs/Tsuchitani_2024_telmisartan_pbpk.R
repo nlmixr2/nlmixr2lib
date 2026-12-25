@@ -511,7 +511,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     label("Degradation/deconjugation clearance of Tel-GLU in the hepatocytes (L/h)")                       # Table 1 CL_degliver, median 7.99
     lcl_glu_ent <- log(1.44)
     label("Total Tel-GLU secretion clearance from enterocyte to small-intestinal lumen (L/h)")             # Table 1 CL_glu,ent, median 1.44
-    lcl_int_all <- log(35327)
+    lclint_hepatic_overall <- log(35327)
     label("Overall hepatic intrinsic clearance, unbound (L/h)")                                            # Table 1 CL_int,all, median 35,327
     lkd <- log(0.000160)
     label("Dissociation constant of unbound telmisartan for the AT1 receptor (umol/L)")                    # Table 1 Kd, median 0.160 nM = 0.000160 uM
@@ -608,7 +608,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     label("Adipose volume (L)")                                                                            # Table S3 Adipose volume 11.1
     v_serosa <- fixed(0.548)
     label("Intestinal serosal volume (L)")                                                                 # Table S3 Serosa volume 0.548
-    v_is_liver <- fixed(0.522)
+    v_liver_extracellular <- fixed(0.522)
     label("Total hepatic extracellular (sinusoidal) volume, split over five segments (L)")                 # Table S3 liver extracellular space 0.522
     v_int_liver <- fixed(1.36)
     label("Total hepatocellular volume, split over five segments (L)")                                     # Table S3 hepatocellular space 1.36
@@ -745,7 +745,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     cl_deg_feces <- exp(lcl_deg_feces)
     cl_deg_liver <- exp(lcl_deg_liver)
     cl_glu_ent <- exp(lcl_glu_ent)
-    cl_int_all <- exp(lcl_int_all)
+    clint_hepatic_overall <- exp(lclint_hepatic_overall)
     kd <- exp(lkd)
     km_pgp <- exp(lkm_pgp)
     km_ugt <- exp(lkm_ugt)
@@ -779,24 +779,24 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     #    Table S10 and reproduce here; see the vignette source-trace
     #    table for the value-by-value comparison.
     # -----------------------------------------------------------------
-    ps_dif_inf <- r_dif / (1 + r_dif) * cl_int_all / beta_hep      # Data S1 PSdifinf
+    ps_dif_inf <- r_dif / (1 + r_dif) * clint_hepatic_overall / beta_hep      # Data S1 PSdifinf
     gamma_hep <- ps_dif_inf / ps_dif_eff                           # Data S1 Gamma
-    vmax_uptake <- km_oatp1b3 / (1 + r_dif) * cl_int_all / beta_hep  # Data S1 VmaxUptake
-    vmax_pgp <- km_pgp * f_bile * cl_int_all / (1 - beta_hep) *
+    vmax_uptake <- km_oatp1b3 / (1 + r_dif) * clint_hepatic_overall / beta_hep  # Data S1 VmaxUptake
+    vmax_pgp <- km_pgp * f_bile * clint_hepatic_overall / (1 - beta_hep) *
       r_dif / (1 + r_dif) / gamma_hep                              # Data S1 VmaxPgp
-    vmax_ugt <- km_ugt * (1 - f_bile) * cl_int_all / (1 - beta_hep) *
+    vmax_ugt <- km_ugt * (1 - f_bile) * clint_hepatic_overall / (1 - beta_hep) *
       r_dif / (1 + r_dif) / gamma_hep                              # Data S1 VmaxUGT
     vmax_pgp_ent <- vmax_pgp * vmax_ratio_pgp                      # Data S1 VmaxPgpent
     vmax_ugt_ent <- vmax_ugt * vmax_ratio_ugt                      # Data S1 VmaxUGTent
     ps_dif_ent_eb <- ps_dif_ent_be / gamma_ent                     # Data S1 PSdifentEB
     vmax_glu_bile <- km_glu_bile * ratio_glubile_pgp * f_bile *
-      cl_int_all / (1 - beta_hep) * r_dif / (1 + r_dif) / gamma_hep  # Data S1 Vmaxglubile
+      clint_hepatic_overall / (1 - beta_hep) * r_dif / (1 + r_dif) / gamma_hep  # Data S1 Vmaxglubile
 
     # Per-segment volumes. Data S1 writes the hepatic terms as
     # `1 / (0.2 * Vi)` and `1 / (0.2 * Vh)`, i.e. the tabulated total
     # hepatic extracellular and hepatocellular volumes divided evenly
     # over the five dispersion segments.
-    v_is_seg <- 0.2 * v_is_liver
+    v_is_seg <- 0.2 * v_liver_extracellular
     v_int_seg <- 0.2 * v_int_liver
 
     # Receptor amount resident in each anatomical location. Data S1

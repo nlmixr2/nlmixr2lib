@@ -74,7 +74,7 @@ AvilaPoncedeLeon_2026_nirmatrelvir <- function() {
     kpl <- fixed(2.81)    ; label("Transfer rate constant, plasma to lung tissue (1/day)") # Table S4, nirmatrelvir (kPL)
     klp <- fixed(1.21)    ; label("Transfer rate constant, lung tissue to plasma (1/day)") # Table S4, nirmatrelvir (kLP)
     kcl <- fixed(30.81)   ; label("Elimination rate constant from plasma (1/day)")         # Table S4, nirmatrelvir (kcl)
-    vol <- fixed(25058.3) ; label("Apparent plasma volume (mL)")                            # Table S4, nirmatrelvir (Vol)
+    v_plasma <- fixed(25058.3) ; label("Apparent plasma volume (mL)")                            # Table S4, nirmatrelvir (Vol)
 
     # ---- Hill pharmacodynamics (drug blocks viral production) --------------
     # Emax and Hill fixed from in-vitro Calu-3 delta data (Esmaeili 2024
@@ -105,7 +105,7 @@ AvilaPoncedeLeon_2026_nirmatrelvir <- function() {
     d/dt(central) <- ka * depot + klp * peripheral1 - (kcl + kpl) * central
     d/dt(peripheral1) <- kpl * central - klp * peripheral1
     # Plasma concentration in ng/mL (mg/mL * 1e6).
-    Cp <- central / vol * 1e6
+    Cp <- central / v_plasma * 1e6
 
     # ---- PD: Hill efficacy blocking viral production ----------------------
     eff <- emax * Cp^hill / (Cp^hill + ec50^hill)

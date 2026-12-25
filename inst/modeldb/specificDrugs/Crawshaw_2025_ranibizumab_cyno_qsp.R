@@ -14,8 +14,8 @@ Crawshaw_2025_ranibizumab_cyno_qsp <- function() {
     "rvr_aq"
   )
   paper_specific_parameters <- c(
-    "lvol_aq",
-    "lvol_vit"
+    "lv_aqueous_humor",
+    "lv_vitreous_humor"
   )
 
   units <- list(time = "day", dosing = "mg", concentration = "pM")
@@ -87,8 +87,8 @@ Crawshaw_2025_ranibizumab_cyno_qsp <- function() {
     # (within Table 1 range); Vaq = 0.105 mL is the midpoint of Table 1 range
     # (<0.1% sensitivity on all outputs across 0.101-0.109 mL).
     # ------------------------------------------------------------------------
-    lvol_vit <- fixed(log(1.8));   label("Vitreous humor volume; figure-derived within Table 1 range 1.8-2.3 mL (mL)") # Digitized from Figure 5A-D (reproduces vvit* = 5.24 pM, VR peak = 6.22 pM, RVR peak = 16.78 pM) within Table 1 range 1.8-2.3 mL
-    lvol_aq  <- fixed(log(0.105)); label("Aqueous humor volume; midpoint of Table 1 range 0.101-0.109 mL (mL)")        # Midpoint of Table 1 range 0.101-0.109 mL
+    lv_vitreous_humor <- fixed(log(1.8));   label("Vitreous humor volume; figure-derived within Table 1 range 1.8-2.3 mL (mL)") # Digitized from Figure 5A-D (reproduces vvit* = 5.24 pM, VR peak = 6.22 pM, RVR peak = 16.78 pM) within Table 1 range 1.8-2.3 mL
+    lv_aqueous_humor  <- fixed(log(0.105)); label("Aqueous humor volume; midpoint of Table 1 range 0.101-0.109 mL (mL)")        # Midpoint of Table 1 range 0.101-0.109 mL
 
     # ------------------------------------------------------------------------
     # Residual error parameters on the two fitted aqueous humor endpoints
@@ -123,21 +123,21 @@ Crawshaw_2025_ranibizumab_cyno_qsp <- function() {
     kon     <- koff / kd     # 1/(pM*day)  # Methods: KD = koff / kon
     cl      <- exp(lcl)      # mL/day
     vin     <- exp(lvin)     # fmol/day (pM*mL/day)
-    vol_vit <- exp(lvol_vit) # mL
-    vol_aq  <- exp(lvol_aq)  # mL
+    v_vitreous_humor <- exp(lv_vitreous_humor) # mL
+    v_aqueous_humor  <- exp(lv_aqueous_humor)  # mL
 
     # ------------------------------------------------------------------------
     # Compartment concentrations (pM = fmol/mL).
     # ------------------------------------------------------------------------
-    vegf_vit_c  <- vegf_vit  / vol_vit
-    ranib_vit_c <- ranib_vit / vol_vit
-    vr_vit_c    <- vr_vit    / vol_vit
-    rvr_vit_c   <- rvr_vit   / vol_vit
+    vegf_vit_c  <- vegf_vit  / v_vitreous_humor
+    ranib_vit_c <- ranib_vit / v_vitreous_humor
+    vr_vit_c    <- vr_vit    / v_vitreous_humor
+    rvr_vit_c   <- rvr_vit   / v_vitreous_humor
 
-    vegf_aq_c   <- vegf_aq   / vol_aq
-    ranib_aq_c  <- ranib_aq  / vol_aq
-    vr_aq_c     <- vr_aq     / vol_aq
-    rvr_aq_c    <- rvr_aq    / vol_aq
+    vegf_aq_c   <- vegf_aq   / v_aqueous_humor
+    ranib_aq_c  <- ranib_aq  / v_aqueous_humor
+    vr_aq_c     <- vr_aq     / v_aqueous_humor
+    rvr_aq_c    <- rvr_aq    / v_aqueous_humor
 
     # ------------------------------------------------------------------------
     # Net forward bivalent binding reaction rates per compartment (pM/day).
@@ -158,16 +158,16 @@ Crawshaw_2025_ranibizumab_cyno_qsp <- function() {
     # ------------------------------------------------------------------------
 
     # Vitreous chamber
-    d/dt(vegf_vit)  <- -vol_vit * r1_vit            - kel_v * vegf_vit + vin
-    d/dt(ranib_vit) <- -vol_vit * (r1_vit + r2_vit) - kel_r * ranib_vit
-    d/dt(vr_vit)    <-  vol_vit * (r1_vit - r2_vit) - kel_c * vr_vit
-    d/dt(rvr_vit)   <-  vol_vit * r2_vit            - kel_h * rvr_vit
+    d/dt(vegf_vit)  <- -v_vitreous_humor * r1_vit            - kel_v * vegf_vit + vin
+    d/dt(ranib_vit) <- -v_vitreous_humor * (r1_vit + r2_vit) - kel_r * ranib_vit
+    d/dt(vr_vit)    <-  v_vitreous_humor * (r1_vit - r2_vit) - kel_c * vr_vit
+    d/dt(rvr_vit)   <-  v_vitreous_humor * r2_vit            - kel_h * rvr_vit
 
     # Aqueous humor chamber
-    d/dt(vegf_aq)   <- -vol_aq * r1_aq            + kel_v * vegf_vit  - cl * vegf_aq_c
-    d/dt(ranib_aq)  <- -vol_aq * (r1_aq + r2_aq)  + kel_r * ranib_vit - cl * ranib_aq_c
-    d/dt(vr_aq)     <-  vol_aq * (r1_aq - r2_aq)  + kel_c * vr_vit    - cl * vr_aq_c
-    d/dt(rvr_aq)    <-  vol_aq * r2_aq            + kel_h * rvr_vit   - cl * rvr_aq_c
+    d/dt(vegf_aq)   <- -v_aqueous_humor * r1_aq            + kel_v * vegf_vit  - cl * vegf_aq_c
+    d/dt(ranib_aq)  <- -v_aqueous_humor * (r1_aq + r2_aq)  + kel_r * ranib_vit - cl * ranib_aq_c
+    d/dt(vr_aq)     <-  v_aqueous_humor * (r1_aq - r2_aq)  + kel_c * vr_vit    - cl * vr_aq_c
+    d/dt(rvr_aq)    <-  v_aqueous_humor * r2_aq            + kel_h * rvr_vit   - cl * rvr_aq_c
 
     # ------------------------------------------------------------------------
     # Initial conditions: pre-dose VEGF steady state (Supplementary Eq S1.3:
@@ -175,7 +175,7 @@ Crawshaw_2025_ranibizumab_cyno_qsp <- function() {
     # complexes start at zero until the intravitreal bolus at t = 0.
     # ------------------------------------------------------------------------
     vegf_vit(0) <- vin / kel_v
-    vegf_aq(0)  <- (vin / cl) * vol_aq
+    vegf_aq(0)  <- (vin / cl) * v_aqueous_humor
 
     # ------------------------------------------------------------------------
     # Intravitreal dose unit conversion: amt (mg) -> fmol via

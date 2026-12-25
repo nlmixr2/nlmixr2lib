@@ -248,7 +248,7 @@ Kengo_2025_ritonavir <- function() {
     # inversion of the reported quantity: log(2) / 1.40 = 0.49511 1/h.
     lke0 <- log(log(2) / 1.40)
     label("Plasma-to-PBMC equilibration rate constant (1/h)")                                        # Table 2 PBMC equilibration half-life 1.40 h (1.38-1.63)
-    lppc <- log(1.68)
+    lkp_pbmc <- log(1.68)
     label("Plasma-to-PBMC pseudo-partition coefficient (fraction)")                                  # Table 2 PBMC pseudo-partition coefficient 1.68 (0.643-1.75); above 1, i.e. ritonavir accumulates in PBMCs
 
     # --- Regimen covariate effects. Ritonavir carries ONE rifampicin
@@ -377,7 +377,7 @@ Kengo_2025_ritonavir <- function() {
     nn <- exp(lnn)
     fdepot <- exp(lfdepot + iov_fdepot) * fdepot_rif
     ke0 <- exp(lke0)
-    ppc <- exp(lppc)
+    kp_pbmc <- exp(lkp_pbmc)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -393,7 +393,7 @@ Kengo_2025_ritonavir <- function() {
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     # The PBMC state holds a concentration, not an amount.
-    d/dt(effect) <- ke0 * (ppc * Cc - effect)
+    d/dt(effect) <- ke0 * (kp_pbmc * Cc - effect)
 
     f(depot) <- 0
 

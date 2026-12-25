@@ -124,9 +124,9 @@ Landersdorfer_2013_nisin_linezolid <- function() {
     label("Mean generation time, Nis-S/Lin-S and Nis-I/Lin-S subpopulations (min)")  # Landersdorfer 2013 Table 1
 
     # Initial total inoculum and carrying capacity (log10 CFU/mL).
-    log10cfu0   <- 7.88
+    log10_cfu0   <- 7.88
     label("Initial total inoculum (log10 CFU/mL)")  # Landersdorfer 2013 Table 1 (Log10 initial inoculum)
-    log10cfumax <- 9.38
+    log10_cfumax <- 9.38
     label("Maximum population size (log10 CFU/mL)")  # Landersdorfer 2013 Table 1 (Log10 CFUmax)
 
     # =============================================================
@@ -245,7 +245,7 @@ Landersdorfer_2013_nisin_linezolid <- function() {
 
     # 5. Replication factor REP (Eq 3, saturating form):
     #    REP = 2 * CFUmax / (CFUmax + CFUall)
-    cfumax <- 10^log10cfumax
+    cfumax <- 10^log10_cfumax
     REP    <- 2 * cfumax / (cfumax + CFUall)
 
     # 6. Per-population per-state killing rates from nisin (1/h).
@@ -285,7 +285,7 @@ Landersdorfer_2013_nisin_linezolid <- function() {
     #    All bacteria are placed in state 1 (state 2 = 0) since k21
     #    is rapid. Protein pool starts at its hypothetical baseline
     #    of 1.0 (100%).
-    total0  <- 10^log10cfu0
+    total0  <- 10^log10_cfu0
     frac_is <- 10^log10mf_is
     frac_ri <- 10^log10mf_ri
     frac_ss <- 1 - frac_is - frac_ri

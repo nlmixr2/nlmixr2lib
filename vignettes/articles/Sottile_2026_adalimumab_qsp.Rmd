@@ -148,9 +148,9 @@ cohort_params <- list(
   )
 )
 
-solve_scn <- function(cohort = "ADA-high", mtx = TRUE, mtxonactt = 1) {
+solve_scn <- function(cohort = "ADA-high", mtx = TRUE, mtx_on_act_t = 1) {
   m <- set_params(mod, as.list(cohort_params[[cohort]]))
-  m <- set_params(m, list(mtxonactt = mtxonactt))
+  m <- set_params(m, list(mtx_on_act_t = mtx_on_act_t))
   s <- rxode2::rxSolve(m, build_events(mtx = mtx), atol = 1e-8, rtol = 1e-8,
                        returnType = "data.frame")
   s$week <- s$time / 7 - 2 # calendar week (adalimumab start = week 0)
@@ -215,8 +215,8 @@ suppresses the immune response of the same ADA-high patient: the ADA titre is
 held far lower and adalimumab exposure is largely preserved.
 
 ```{r fig10}
-hi_mtx <- solve_scn("ADA-high", mtx = TRUE, mtxonactt = 1)
-hi_mtx_off <- solve_scn("ADA-high", mtx = TRUE, mtxonactt = 0) # MTX present but mechanism off
+hi_mtx <- solve_scn("ADA-high", mtx = TRUE, mtx_on_act_t = 1)
+hi_mtx_off <- solve_scn("ADA-high", mtx = TRUE, mtx_on_act_t = 0) # MTX present but mechanism off
 cat("ADA-high patient, week 26:\n")
 cat(sprintf("  adalimumab alone (no MTX):          ADA %7.1f AU/mL,  adalimumab %4.2f ug/mL\n",
             week_at(hi_noMtx, 26)$ADAtitre, week_at(hi_noMtx, 26)$Cc))

@@ -650,22 +650,22 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     lv_serosa <- fixed(log(0.4914)); label("Serosa volume (L)")  # Table S2 serosa volume 0.4914
     lv_spleen <- fixed(log(0.192)); label("Spleen volume (L)")  # Table S2 spleen volume 0.192
     lv_thymus <- fixed(log(0.024)); label("Thymus volume (L)")  # Table S2 thymus volume 0.024
-    fvkvesv <- fixed(0.105); label("Kidney fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of kidney vessel volume 0.105
-    fvlv <- fixed(0.262); label("Lung fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of lung vessel volume 0.262
-    fvpanv <- fixed(0.1); label("Pancreas fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of pancreas vessel volume 0.1
-    fvremv <- fixed(0.1); label("Remainder fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of remainder vessel volume 0.1
-    fvrepv <- fixed(0.02); label("Reproductive Organs fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of reproductive organs vessel volume 0.02
+    fvasc_kidney <- fixed(0.105); label("Kidney fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of kidney vessel volume 0.105
+    fvasc_lung <- fixed(0.262); label("Lung fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of lung vessel volume 0.262
+    fvasc_pancreas <- fixed(0.1); label("Pancreas fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of pancreas vessel volume 0.1
+    fvasc_remainder <- fixed(0.1); label("Remainder fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of remainder vessel volume 0.1
+    fvasc_reproductive_organ <- fixed(0.02); label("Reproductive Organs fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of reproductive organs vessel volume 0.02
     fvsalv <- fixed(0.1); label("Salivary Gland fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of salivary gland vessel volume 0.1
-    fvserosav <- fixed(0.1); label("Serosa fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of serosa vessel volume 0.1
-    fvsplv <- fixed(0.282); label("Spleen fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of spleen vessel volume 0.282
-    fvsv <- fixed(0.019); label("Skin fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of skin vessel volume 0.019
-    fvthyv <- fixed(0.03); label("Thymus fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of thymus vessel volume 0.03
+    fvasc_serosa <- fixed(0.1); label("Serosa fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of serosa vessel volume 0.1
+    fvasc_spleen <- fixed(0.282); label("Spleen fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of spleen vessel volume 0.282
+    fvasc_skin <- fixed(0.019); label("Skin fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of skin vessel volume 0.019
+    fvasc_thymus <- fixed(0.03); label("Thymus fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of thymus vessel volume 0.03
     lgfr <- fixed(log(7.5)); label("Glomerular filtration rate (L/h)")  # Table S2 glomerular filtration rate 7.5
-    lqduode_muc <- fixed(log(1.148)); label("Duodenum Mucosal blood flow (L/h)")  # Table S2 duodenum mucosal blood flow 1.148
+    lq_duodenum_mucosa <- fixed(log(1.148)); label("Duodenum Mucosal blood flow (L/h)")  # Table S2 duodenum mucosal blood flow 1.148
     lq_liver <- fixed(log(87)); label("Liver blood flow (L/h)")  # Table S2 liver blood flow 87
-    lqha_proper <- fixed(log(13.72)); label("Proper Hepatic Artery blood flow (L/h)")  # Table S2 hepatic artery blood flow 13.72
-    lqile_muc <- fixed(log(5.572)); label("Ileum Mucosal blood flow (L/h)")  # Table S2 ileum mucosal blood flow 5.572
-    lqjeju_muc <- fixed(log(6.3)); label("Jejunum Mucosal blood flow (L/h)")  # Table S2 jejunum mucosal blood flow 6.3
+    lq_hepatic_artery <- fixed(log(13.72)); label("Proper Hepatic Artery blood flow (L/h)")  # Table S2 hepatic artery blood flow 13.72
+    lq_ileum_mucosa <- fixed(log(5.572)); label("Ileum Mucosal blood flow (L/h)")  # Table S2 ileum mucosal blood flow 5.572
+    lq_jejunum_mucosa <- fixed(log(6.3)); label("Jejunum Mucosal blood flow (L/h)")  # Table S2 jejunum mucosal blood flow 6.3
     lq_kidney <- fixed(log(74.4)); label("Kidney blood flow (L/h)")  # Table S2 kidney blood flow 74.4
     lq_lung <- fixed(log(262)); label("Lung blood flow (L/h)")  # Table S2 lung blood flow 262
     lq_pancreas <- fixed(log(3.36)); label("Pancreas blood flow (L/h)")  # Table S2 pancreas blood flow 3.36
@@ -717,8 +717,8 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     lkfeces_jejunum <- fixed(log(1.47)); label("Jejunal luminal transit rate constant (1/h)")  # Data S2; jejunal luminal transit rate constant (1/h)
     lkp_liver_vivo <- fixed(log(13.07857)); label("Liver tissue:plasma partition coefficient (unitless)")  # Table S2 Kp liver 13.07857 (estimated in rat analysis)
     lclint_hepatic <- log(407); label("Hepatic intrinsic clearance (L/h)")  # Table 2 CLint,h median 407 L/h
-    lclsecint <- log(61.5); label("Renal tubular secretion clearance (L/h)")  # Table 2 CLsec,int median 61.5 L/h
-    lclreabdpp4 <- log(0.0228); label("DPP-4-complex-mediated renal reabsorption clearance (L/h)")  # Table 2 CLreab,DPP4 median 0.0228 L/h
+    lcl_renal_secretion <- log(61.5); label("Renal tubular secretion clearance (L/h)")  # Table 2 CLsec,int median 61.5 L/h
+    lcl_renal_reabsorption_dpp4 <- log(0.0228); label("DPP-4-complex-mediated renal reabsorption clearance (L/h)")  # Table 2 CLreab,DPP4 median 0.0228 L/h
     lasdpp4 <- log(31); label("Total amount of soluble DPP-4 (nmol)")  # Table 2 AsDPP4 median 31.0 nmol
     latdpp4 <- log(2610); label("Total amount of transmembrane DPP-4 (nmol)")  # Table 2 AtDPP4 median 2.61e3 nmol
     fbile <- 0.97; label("Fraction of hepatic intrinsic clearance that is biliary (unitless)")  # Table 2 fbile median 0.970
@@ -761,11 +761,11 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     Vspl <- exp(lv_spleen)
     Vthy <- exp(lv_thymus)
     GFR <- exp(lgfr)
-    Qduode_muc <- exp(lqduode_muc)
+    Qduode_muc <- exp(lq_duodenum_mucosa)
     Qh <- exp(lq_liver)
-    Qha_proper <- exp(lqha_proper)
-    Qile_muc <- exp(lqile_muc)
-    Qjeju_muc <- exp(lqjeju_muc)
+    Qha_proper <- exp(lq_hepatic_artery)
+    Qile_muc <- exp(lq_ileum_mucosa)
+    Qjeju_muc <- exp(lq_jejunum_mucosa)
     Qk <- exp(lq_kidney)
     Ql <- exp(lq_lung)
     Qpan <- exp(lq_pancreas)
@@ -805,8 +805,8 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     kfeces_jejunum <- exp(lkfeces_jejunum)
     Kph_vivo <- exp(lkp_liver_vivo)
     CLinth <- exp(lclint_hepatic)
-    CLsecint <- exp(lclsecint)
-    CLreabDPP4 <- exp(lclreabdpp4)
+    CLsecint <- exp(lcl_renal_secretion)
+    CLreabDPP4 <- exp(lcl_renal_reabsorption_dpp4)
     AsDPP4 <- exp(lasdpp4)
     AtDPP4 <- exp(latdpp4)
     koff <- exp(lkoff)
@@ -830,17 +830,17 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   Veh_i <- Veh/5
   CLinth_i <- CLinth/5
   
-  Vkvesv <- Vkves*fvkvesv
-  Vsv <- Vs*fvsv
-  Vlv <- Vl*fvlv
+  Vkvesv <- Vkves*fvasc_kidney
+  Vsv <- Vs*fvasc_skin
+  Vlv <- Vl*fvasc_lung
   
-  Vpanv <- Vpan*fvpanv # pancreas
-  Vsplv <- Vspl*fvsplv # spleen
-  Vrepv <- Vrep*fvrepv # reproductiveorgans
-  Vthyv <- Vthy*fvthyv # thymus
+  Vpanv <- Vpan*fvasc_pancreas # pancreas
+  Vsplv <- Vspl*fvasc_spleen # spleen
+  Vrepv <- Vrep*fvasc_reproductive_organ # reproductiveorgans
+  Vthyv <- Vthy*fvasc_thymus # thymus
   Vsalv <- Vsal*fvsalv # salivarygland
-  Vremv <- Vrem*fvremv # remainder
-  Vserosav <- Vserosa*fvserosav # serosa
+  Vremv <- Vrem*fvasc_remainder # remainder
+  Vserosav <- Vserosa*fvasc_serosa # serosa
   
   # total gut volume
   Vgut <- Vduodenum_enterocyte+Vduodenum_lumen +
@@ -1461,14 +1461,14 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   ################
   
   # Corrected for volume and converted back to DPP-4 expression per organ(nMol/organ).
-  OrganDPP4_skin <- CDPP4_skin*Vs*(1-fvsv)
-  OrganDPP4_lung <- CDPP4_lung*Vl*(1-fvlv)
+  OrganDPP4_skin <- CDPP4_skin*Vs*(1-fvasc_skin)
+  OrganDPP4_lung <- CDPP4_lung*Vl*(1-fvasc_lung)
   OrganDPP4_liver <- CDPP4_liver*(Vh-Veh)
-  OrganDPP4_kidney <- CDPP4_kidney*(Vkves*(1-fvkvesv)+Vktubule)
-  OrganDPP4_spleen <- CDPP4_spleen*Vspl*(1-fvsplv)
+  OrganDPP4_kidney <- CDPP4_kidney*(Vkves*(1-fvasc_kidney)+Vktubule)
+  OrganDPP4_spleen <- CDPP4_spleen*Vspl*(1-fvasc_spleen)
   OrganDPP4_salivarygland <- CDPP4_salivarygland*Vsal*(1-fvsalv)
-  OrganDPP4_thymus <- CDPP4_thymus*Vthy*(1-fvthyv)
-  OrganDPP4_reproductiveorgans <- CDPP4_reproductiveorgans*Vrep*(1-fvrepv)
+  OrganDPP4_thymus <- CDPP4_thymus*Vthy*(1-fvasc_thymus)
+  OrganDPP4_reproductiveorgans <- CDPP4_reproductiveorgans*Vrep*(1-fvasc_reproductive_organ)
   OrganDPP4_intestine <- OrganDPP4_liver*rGL
   
   # Convert to fraction

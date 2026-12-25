@@ -140,7 +140,7 @@ Bulitta_2019_pefloxacin <- function() {
     # ---- Saturable intestinal exsorption (Bulitta 2019 eq. 4) --------------
     # CLEX = VmaxEX / (KmEX + C1) with VmaxEX = CLGUT * KmEX, i.e.
     # CLEX = CLGUT * KmEX / (KmEX + C1) as coded in Figure S3 line 21.
-    lclgut <- fixed(log(66))
+    lcl_gut_exsorption <- fixed(log(66))
     label("Maximum exsorption clearance CL_GUT, set to blood flow to gut (L/h)") # Table 3, row 'Gut clearance for enterohepatic circulation': 66 L/h (fixed); Results 'Population Pharmacokinetic Modeling' explains the fixing to gut blood flow
     lkm <- log(1.44)
     label("Plasma concentration at half-maximal exsorption clearance Km_EX (mg/L)") # Table 3, row 'Plasma concentration associated with half-maximal CL GUT': 1.44 mg/L (SE 12.0%)
@@ -248,7 +248,7 @@ Bulitta_2019_pefloxacin <- function() {
     cl_renal <- exp(lcl_renal + etalcl_renal) * size_cl * fcyf_clr^DIS_CF
     cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * size_cl * fcyf_clnr^DIS_CF
     q <- exp(lq + etalq) * size_cl
-    clgut <- exp(lclgut) * size_cl
+    cl_gut_exsorption <- exp(lcl_gut_exsorption) * size_cl
     vc <- exp(lvc + etalvc) * size_vc * fcyf_vss^DIS_CF
     vp <- exp(lvp + etalvp) * size_vp * fcyf_vss^DIS_CF
     km <- exp(lkm + etalkm)
@@ -266,7 +266,7 @@ Bulitta_2019_pefloxacin <- function() {
     Cp <- peripheral1 / vp
 
     # ---- Saturable exsorption clearance into the gut lumen (eq. 4) ---------
-    cl_exs <- clgut * km / (km + Cc)
+    cl_exs <- cl_gut_exsorption * km / (km + Cc)
 
     # ---- ODE system (Bulitta 2019 eqs. 1-3, 5-8; Figure S3 lines 23-31) ----
     # The intravenous infusion enters `central` directly (the R(1) term of

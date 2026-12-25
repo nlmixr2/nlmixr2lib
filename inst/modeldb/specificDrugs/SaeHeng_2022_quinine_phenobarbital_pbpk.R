@@ -179,9 +179,9 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     label("Quinine pKa; Table S6 = 8.5 (unitless)")
     Kpc <- fixed(3.44)
     label("Quinine logP (Kpc = logP); Table S6 'Log P' = 3.44 (unitless)")
-    cl_liver_cyp3a4 <- fixed(11.6)
+    clint_hepatic_cyp3a4 <- fixed(11.6)
     label("Quinine hepatic CYP3A4 intrinsic-clearance base (CLinvitro*Abundance); decoded model Note, back-calc from in-vivo CL 4.86 L/h (Table S6), fm,CYP3A4=0.44 (not stated)")
-    cl_liver_ugt1a1 <- fixed(14.22)
+    clint_hepatic_ugt1a1 <- fixed(14.22)
     label("Quinine hepatic UGT1A1 intrinsic-clearance base; decoded model Note, fm,UGT1A1=0.56 (not stated)")
     ki3a4 <- fixed(17.84)
     label("Quinine CYP3A4 competitive-inhibition constant; Table S6 Ki3A4 = 12.65 mg/L; decoded as-run 17.84 (mg/L)")
@@ -207,15 +207,15 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     label("Phenobarbital second-ionization pKa term (decoded D_vo_w_pb formula); as-run = 1 (unitless)")
 
     # Phenobarbital enzyme-induction Emax / EC50 -- Table S6 (as-run values from the decoded model where noted)
-    emax3a4_pb <- fixed(9.2)
+    emax_3a4_pb <- fixed(9.2)
     label("Phenobarbital CYP3A4 induction Emax; Table S6 E_max = 20.1; decoded as-run 9.2 (unitless)")
     ec503a4_pb <- fixed(75.0)
     label("Phenobarbital CYP3A4 induction EC50; Table S6 EC50 = 109.88 (decoded as-run 75) (mg/L)")
-    ecmaxugt1a1 <- fixed(2.8)
+    ecmax_ugt1a1 <- fixed(2.8)
     label("Phenobarbital UGT1A1 induction Emax; Table S6 = 2.8 (unitless)")
     ec50ugt1a1 <- fixed(232.0)
     label("Phenobarbital UGT1A1 induction EC50; Table S6 = 232 (mg/L)")
-    ecmax2c19 <- fixed(1.6)
+    ecmax_2c19 <- fixed(1.6)
     label("Phenobarbital CYP2C19 induction Emax; Table S6 E_max = 8.0; decoded as-run 1.6 (unitless)")
     ec502c19 <- fixed(116.0)
     label("Phenobarbital CYP2C19 induction EC50; Table S6 = 11.6 (decoded as-run 116) (mg/L)")
@@ -335,9 +335,9 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     label("As-run default from the decoded model ('Ec502B6_pb' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (mg/L)")
     ec502c8_pb <- fixed(1.0)
     label("As-run default from the decoded model ('Ec502C8_pb' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (mg/L)")
-    emax2b6_pb <- fixed(1.0)
+    emax_2b6_pb <- fixed(1.0)
     label("As-run default from the decoded model ('Emax2B6_pb' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (unitless)")
-    emax2c8_pb <- fixed(1.0)
+    emax_2c8_pb <- fixed(1.0)
     label("As-run default from the decoded model ('Emax2C8_pb' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (unitless)")
     hbd <- fixed(1.0)
     label("As-run default from the decoded model ('HBD' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (unitless)")
@@ -347,7 +347,7 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     label("As-run default from the decoded model ('Ki2C8' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (mg/L)")
     psa <- fixed(1.0)
     label("As-run default from the decoded model ('PSA' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (not stated)")
-    find2c19_1_total <- fixed(1.0)
+    f_ind_2c19_1_total <- fixed(1.0)
     label("As-run default from the decoded model ('fInd2C19_1_total' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (unitless)")
   })
 
@@ -401,11 +401,11 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     kp_skin_pb <- (PC_pb*(vskn+0.3*vskp)+(1*(vskw+0.7*vskp)))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
     kp_spleen_pb <- (PC_pb*(vspn+0.3*vspp)+(1*(vspw+0.7*vspp)))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
     Abundance_UGT1A1 <- abs(max(8.9,min(137.9,(34))))
-    ClintUGT1A1 <- cl_liver_ugt1a1/Abundance_UGT1A1
+    ClintUGT1A1 <- clint_hepatic_ugt1a1/Abundance_UGT1A1
     Abundance_CYP2C19gut <- min(3.9,max(0.6,abs((2.1))))
     Abundance_CYP2C9 <- abs(max(8.49,min(87.20,(37.53))))
     Clint2C9 <- (clint_liver_pb/Abundance_CYP2C9)*0.1
-    Abundance_2C19active <- Abundance_CYP2C19*find2c19_1_total
+    Abundance_2C19active <- Abundance_CYP2C19*f_ind_2c19_1_total
     XWeight <- 60
     v_brain <- WBrain/1.035
     v_im_site <- 0.004*1.041
@@ -468,19 +468,19 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     v_arterial <- WBlood*0.33
     v_remainder <- WRemaining
     fInh2C8_pb <- 1+(liver_pb/v_liver/ki2c8)
-    fInd2C8_pb <- 1+ (emax2c8_pb*liver_pb/v_liver)/(ec502c8_pb+(liver_pb/v_liver))
+    fInd2C8_pb <- 1+ (emax_2c8_pb*liver_pb/v_liver)/(ec502c8_pb+(liver_pb/v_liver))
     Abundance_CYP2C8active <- Abundance_CYP2C8*fInd2C8_pb/fInh2C8_pb
-    fInd2B6_pb <- 1+ (emax2b6_pb*liver_pb/v_liver)/(ec502b6_pb+(liver_pb/v_liver))
+    fInd2B6_pb <- 1+ (emax_2b6_pb*liver_pb/v_liver)/(ec502b6_pb+(liver_pb/v_liver))
     fInh2B6_pb <- 1+(liver_pb/v_liver/ki2b6)
     Abundance_CYP2B6active <- Abundance_CYP2B6*fInd2B6_pb/fInh2B6_pb
-    fInd3A4_pb <- (1+ (emax3a4_pb*liver_pb/v_liver)/(ec503a4_pb+(liver_pb/v_liver)))
+    fInd3A4_pb <- (1+ (emax_3a4_pb*liver_pb/v_liver)/(ec503a4_pb+(liver_pb/v_liver)))
     fInh3A4 <- 1+(liver/v_liver/ki3a4)
-    fIndUGT1A1 <- (1+ (ecmaxugt1a1*liver_pb/v_liver)/(ec50ugt1a1+(liver_pb/v_liver)))
+    fIndUGT1A1 <- (1+ (ecmax_ugt1a1*liver_pb/v_liver)/(ec50ugt1a1+(liver_pb/v_liver)))
     Abundance_CYP3A4active_pb <- Abundance_CYP3A4/fInh3A4
-    fInd2C19 <- 1+ (ecmax2c19*liver_pb/v_liver)/(ec502c19+(liver_pb/v_liver))
+    fInd2C19 <- 1+ (ecmax_2c19*liver_pb/v_liver)/(ec502c19+(liver_pb/v_liver))
     Abundance_CYP2C19active_pb <- Abundance_CYP2C19*fInd2C19
     Abundance_CYP3A4active <- (Abundance_CYP3A4*fInd3A4_pb)/(fInh3A4)
-    Clint3A4 <- cl_liver_cyp3a4/Abundance_CYP3A4active_pb
+    Clint3A4 <- clint_hepatic_cyp3a4/Abundance_CYP3A4active_pb
     Abundance_UGT1A1active <- Abundance_UGT1A1*fIndUGT1A1
     ClintUGT1A1active <- ClintUGT1A1*Abundance_UGT1A1active*MMPGL*1000*60*WLiver/1000000
     Clint2C19_pb <- (clint_liver_pb/Abundance_CYP2C19active_pb)*0.9

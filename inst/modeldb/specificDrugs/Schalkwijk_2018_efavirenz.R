@@ -100,8 +100,8 @@ Schalkwijk_2018_efavirenz <- function() {
 
     # Intrinsic hepatic clearance by CYP2B6 metabolizer subpopulation, 70 kg
     lclint <- log(4580); label("Apparent intrinsic hepatic clearance CLint/F, extensive metabolizer, 70 kg (L/h)") # Table 2 row 'CLint/F (L/h) Extensive' = 4580
-    lclint_im <- log(3340); label("Apparent intrinsic hepatic clearance CLint/F, intermediate metabolizer, 70 kg (L/h)") # Table 2 row 'CLint/F (L/h) Intermediate' = 3340
-    lclint_pm <- log(1380); label("Apparent intrinsic hepatic clearance CLint/F, poor metabolizer, 70 kg (L/h)") # Table 2 row 'CLint/F (L/h) Poor' = 1380
+    lclint_hepatic_im <- log(3340); label("Apparent intrinsic hepatic clearance CLint/F, intermediate metabolizer, 70 kg (L/h)") # Table 2 row 'CLint/F (L/h) Intermediate' = 3340
+    lclint_hepatic_pm <- log(1380); label("Apparent intrinsic hepatic clearance CLint/F, poor metabolizer, 70 kg (L/h)") # Table 2 row 'CLint/F (L/h) Poor' = 1380
 
     # Distribution, 70 kg
     lvc <- log(133); label("Apparent central volume Vc/F, 70 kg (L)") # Table 2 row 'Vc/F (L)' = 133
@@ -150,7 +150,7 @@ Schalkwijk_2018_efavirenz <- function() {
 
     # CYP2B6 subpopulation; extensive metabolizer when both indicators are 0
     cyp2b6_em <- 1 - CYP2B6_PM - CYP2B6_IM
-    lclint_pheno <- cyp2b6_em * lclint + CYP2B6_IM * lclint_im + CYP2B6_PM * lclint_pm
+    lclint_pheno <- cyp2b6_em * lclint + CYP2B6_IM * lclint_hepatic_im + CYP2B6_PM * lclint_hepatic_pm
 
     # 2. Individual parameters
     clint <- exp(lclint_pheno + etalclint) * (WT / 70)^e_wt_cl

@@ -120,7 +120,7 @@ Panjasawatwong_2020_rifampicin <- function() {
     # 150-mL adult volume (the equation as typeset has misplaced brackets and
     # no /100; see the vignette)
     agep <- AGE^1.071
-    vcsf <- 0.150 * (38.78 + agep * (102.6 - 38.78) / (agep + 1.297^1.071)) / 100
+    v_csf <- 0.150 * (38.78 + agep * (102.6 - 38.78) / (agep + 1.297^1.071)) / 100
 
     # 2. Individual parameters
     cl_pre <- exp(lcl + etalcl) * (WT / 10.9)^e_wt_cl * (mf / mf_ref)
@@ -138,7 +138,7 @@ Panjasawatwong_2020_rifampicin <- function() {
     # production rate equals kENZ, so it stays at 1 without drug (Eq 2);
     # clearance is CLpre times the relative enzyme amount (Eq 3).
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
     cl <- cl_pre * enz_pool
     d/dt(depot) <- -ktr * depot
     d/dt(transit1) <- ktr * depot - ktr * transit1

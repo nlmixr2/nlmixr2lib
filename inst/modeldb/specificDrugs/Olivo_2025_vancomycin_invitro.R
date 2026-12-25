@@ -115,12 +115,12 @@ Olivo_2025_vancomycin_invitro <- function() {
 
     # ---- Vancomycin effect (Table 4, Equation 3) -------------------------
     lemax <- log(0.061); label("Log maximum vancomycin kill rate constant (1/h)")                # Table 4: Maximum effect = 0.061 1/h, RSE 0.5%, SIR 0.062 (0.060-0.065). Discussion: "an Emax of 0.061 h-1 ... resulted in a half-kill time of 11 h"
-    lec50ref <- log(1.05); label("Log EC50 in the absence of adaptive resistance, at the reference MIC (mg/L)") # Table 4: EC50 in absence of AR = 1.05 mg/L, RSE 0.7%, SIR 1.05 (1.03-1.06)
+    lec50_ref <- log(1.05); label("Log EC50 in the absence of adaptive resistance, at the reference MIC (mg/L)") # Table 4: EC50 in absence of AR = 1.05 mg/L, RSE 0.7%, SIR 1.05 (1.03-1.06)
     hill <- 5.74; label("Hill coefficient of the sigmoidal vancomycin effect (unitless)")        # Table 4: Hill factor = 5.74, RSE 3.4%, SIR 5.72 (5.41-6.05)
 
     # ---- Adaptive resistance (Table 4, Equations S4-S7) ------------------
     lkon <- log(0.021); label("Log adaptive-resistance activation rate constant (L/(mg*h))")     # Table 4: k ON = 0.021 1/h, RSE 3.7%, SIR 0.022 (0.021-0.023). Equations S4-S5 multiply kON by a concentration, so the dimension is L/(mg*h); Table 4's "h-1" omits the concentration term
-    slopear <- 3.24; label("Linear slope of adaptive resistance on EC50 (unitless)")             # Table 4: Slope = 3.24, RSE 1.4%, SIR 3.23 (3.17-3.31). Equation S6: AReff = 1 + Slope * ARon
+    slope_ar <- 3.24; label("Linear slope of adaptive resistance on EC50 (unitless)")             # Table 4: Slope = 3.24, RSE 1.4%, SIR 3.23 (3.17-3.31). Equation S6: AReff = 1 + Slope * ARon
 
     # ---- Strain MIC (Results 3.3, Equation 4) ----------------------------
     # Equation (4) is MIC = (d/(Emax - d))^(1/gamma) * EC50, in which d, Emax
@@ -130,7 +130,7 @@ Olivo_2025_vancomycin_invitro <- function() {
     # 1.05 * 8/2 = 4.2 mg/L, which are the values quoted in Results 3.3 for
     # MICs of 4 and 8 mg/L. `mic` is exposed so a user can switch strain with
     # rxSolve(params = c(mic = 4)) without refitting.
-    micref <- fixed(2); label("MIC of vancomycin for the fitted strain, ATCC 43300 (mg/L)")      # Results 3.3: "The MIC of VAN for the MRSA strain was determined to be 2 ug/mL"
+    mic_ref <- fixed(2); label("MIC of vancomycin for the fitted strain, ATCC 43300 (mg/L)")      # Results 3.3: "The MIC of VAN for the MRSA strain was determined to be 2 ug/mL"
     mic <- fixed(2); label("MIC of vancomycin for the strain being simulated (mg/L)")            # Results 3.3: simulations reported for MICs of 2, 4 and 8 ug/mL
 
     # ---- Initial condition -----------------------------------------------
@@ -164,13 +164,13 @@ Olivo_2025_vancomycin_invitro <- function() {
     emax <- exp(lemax)
 
     # ---- 2. Potency at this strain's MIC (Equation 4) ---------------------
-    ec500 <- exp(lec50ref) * mic / micref
+    ec500 <- exp(lec50_ref) * mic / mic_ref
 
     # ---- 3. Density-dependent transfer into the dormant state (Eq S3) -----
     kad <- (kgrow - kdeath) * (gro + pers) / nmax
 
     # ---- 4. Adaptive resistance on potency (Eq S6, S7) --------------------
-    areff <- 1 + slopear * aron
+    areff <- 1 + slope_ar * aron
     ec50 <- areff * ec500
 
     # ---- 5. Vancomycin effect (Equation 3) --------------------------------

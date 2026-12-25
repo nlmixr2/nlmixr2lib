@@ -110,18 +110,18 @@ oncology_xenograft_simeoni_2004 <- function() {
   # Figure 7 captions place experiment 1's first dose on Day 8; see the
   # vignette. Residual errors are not in the reference.
   ini({
-    ldamagetransit <- log(c(0.1, 0.968, 10)) ; label("Transit rate through damage k1 (1/day)") # Table 2 p. 1098: k1 = 0.968 1/day (CV 14.53)
-    ldrugslope <- log(c(0.00001, 0.000629, 0.1)) ; label("Linear drug potency on proliferating cells k2 (mL/(ng*day))") # Table 2 p. 1098: k2 = 6.29e-4 mL/(ng*day) (CV 8.03)
-    ltumorexpgrowth <- log(c(0.001, 0.273, 2)) ; label("Exponential tumor growth rate lambda0 (1/day)") # Table 2 p. 1098: lambda0 exp 1 = 0.273 1/day (CV 8.08)
-    ltumorlingrowth <- log(c(0.01, 0.814, 5)) ; label("Linear tumor growth rate lambda1 (g/day)") # Table 2 p. 1098: lambda1 exp 1 = 0.814 g/day (CV 2.34)
+    ldamage_transit <- log(c(0.1, 0.968, 10)) ; label("Transit rate through damage k1 (1/day)") # Table 2 p. 1098: k1 = 0.968 1/day (CV 14.53)
+    ldrug_slope <- log(c(0.00001, 0.000629, 0.1)) ; label("Linear drug potency on proliferating cells k2 (mL/(ng*day))") # Table 2 p. 1098: k2 = 6.29e-4 mL/(ng*day) (CV 8.03)
+    ltumor_exp_growth <- log(c(0.001, 0.273, 2)) ; label("Exponential tumor growth rate lambda0 (1/day)") # Table 2 p. 1098: lambda0 exp 1 = 0.273 1/day (CV 8.08)
+    ltumor_lin_growth <- log(c(0.01, 0.814, 5)) ; label("Linear tumor growth rate lambda1 (g/day)") # Table 2 p. 1098: lambda1 exp 1 = 0.814 g/day (CV 2.34)
     propSd_tumor_vol <- 0.2 ; label("Proportional residual error on tumor weight (fraction)") # not in the reference
     addSd_tumor_vol <- 30 ; label("Additive residual error on tumor weight (g)") # not in the reference
   })
   model({
-    damageTransit <- exp(ldamagetransit)
-    drugSlope <- exp(ldrugslope)
-    tumorExpGrowth <- exp(ltumorexpgrowth)
-    tumorLinGrowth <- exp(ltumorlingrowth)
+    damageTransit <- exp(ldamage_transit)
+    drugSlope <- exp(ldrug_slope)
+    tumorExpGrowth <- exp(ltumor_exp_growth)
+    tumorLinGrowth <- exp(ltumor_lin_growth)
 
     # tumor_vol0 (w0, g) is provided in the data as the initial tumor weight.
     # It can also be estimated.

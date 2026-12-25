@@ -116,22 +116,22 @@ Cheng_2020_goldNanoparticles_mouse_pbpk <- function() {
     qc_muscle <- fixed(0.159) ; label("Fraction of cardiac output to muscle (unitless)")                # SI code QMC = 0.159 (Brown 1997 Tables 23 and 24)
 
     # Fractions of body weight (unitless)
-    vc_liver  <- fixed(0.055)  ; label("Liver volume as a fraction of body weight (unitless)")   # SI code VLC = 0.055 (Brown 1997 Table 21)
-    vc_brain  <- fixed(0.017)  ; label("Brain volume as a fraction of body weight (unitless)")   # SI code VBRC = 0.017 (Brown 1997 Table 21)
-    vc_kidney <- fixed(0.017)  ; label("Kidney volume as a fraction of body weight (unitless)")  # SI code VKC = 0.017 (Brown 1997 Table 21)
-    vc_spleen <- fixed(0.005)  ; label("Spleen volume as a fraction of body weight (unitless)")  # SI code VSC = 0.005 (Lin 2008; Davies and Morris 1993)
-    vc_lung   <- fixed(0.007)  ; label("Lung volume as a fraction of body weight (unitless)")    # SI code VLuC = 0.007 (Brown 1997 Table 21)
-    vc_plasma <- fixed(0.0355) ; label("Plasma volume as a fraction of body weight (unitless)")  # SI code VPlasmaC = 0.0355 (Davies and Morris 1993, haematocrit 0.41)
-    vc_muscle <- fixed(0.384)  ; label("Muscle volume as a fraction of body weight (unitless)")  # SI code VMC = 0.384 (Brown 1997 Table 21)
+    fvol_liver  <- fixed(0.055)  ; label("Liver volume as a fraction of body weight (unitless)")   # SI code VLC = 0.055 (Brown 1997 Table 21)
+    fvol_brain  <- fixed(0.017)  ; label("Brain volume as a fraction of body weight (unitless)")   # SI code VBRC = 0.017 (Brown 1997 Table 21)
+    fvol_kidney <- fixed(0.017)  ; label("Kidney volume as a fraction of body weight (unitless)")  # SI code VKC = 0.017 (Brown 1997 Table 21)
+    fvol_spleen <- fixed(0.005)  ; label("Spleen volume as a fraction of body weight (unitless)")  # SI code VSC = 0.005 (Lin 2008; Davies and Morris 1993)
+    fvol_lung   <- fixed(0.007)  ; label("Lung volume as a fraction of body weight (unitless)")    # SI code VLuC = 0.007 (Brown 1997 Table 21)
+    fvol_plasma <- fixed(0.0355) ; label("Plasma volume as a fraction of body weight (unitless)")  # SI code VPlasmaC = 0.0355 (Davies and Morris 1993, haematocrit 0.41)
+    fvol_muscle <- fixed(0.384)  ; label("Muscle volume as a fraction of body weight (unitless)")  # SI code VMC = 0.384 (Brown 1997 Table 21)
 
     # Capillary blood fractions of organ volume (unitless)
-    bv_liver  <- fixed(0.31) ; label("Capillary blood fraction of liver volume (unitless)")         # SI code BVL = 0.31 (Brown 1997 Table 30)
-    bv_brain  <- fixed(0.03) ; label("Capillary blood fraction of brain volume (unitless)")         # SI code BVBR = 0.03 (Brown 1997 Table 30)
-    bv_kidney <- fixed(0.24) ; label("Capillary blood fraction of kidney volume (unitless)")        # SI code BVK = 0.24 (Brown 1997 Table 30)
-    bv_spleen <- fixed(0.17) ; label("Capillary blood fraction of spleen volume (unitless)")        # SI code BVS = 0.17 (Brown 1997 Table 30)
-    bv_lung   <- fixed(0.5)  ; label("Capillary blood fraction of lung volume (unitless)")          # SI code BVLu = 0.5 (Brown 1997 Table 30)
-    bv_muscle <- fixed(0.04) ; label("Capillary blood fraction of muscle volume (unitless)")        # SI code BVM = 0.04 (Brown 1997 Table 30)
-    bv_other  <- fixed(0.04) ; label("Capillary blood fraction of rest-of-body volume (unitless)")  # SI code BVR = 0.04 (Brown 1997 Table 30, assumed equal to muscle)
+    fvasc_liver  <- fixed(0.31) ; label("Capillary blood fraction of liver volume (unitless)")         # SI code BVL = 0.31 (Brown 1997 Table 30)
+    fvasc_brain  <- fixed(0.03) ; label("Capillary blood fraction of brain volume (unitless)")         # SI code BVBR = 0.03 (Brown 1997 Table 30)
+    fvasc_kidney <- fixed(0.24) ; label("Capillary blood fraction of kidney volume (unitless)")        # SI code BVK = 0.24 (Brown 1997 Table 30)
+    fvasc_spleen <- fixed(0.17) ; label("Capillary blood fraction of spleen volume (unitless)")        # SI code BVS = 0.17 (Brown 1997 Table 30)
+    fvasc_lung   <- fixed(0.5)  ; label("Capillary blood fraction of lung volume (unitless)")          # SI code BVLu = 0.5 (Brown 1997 Table 30)
+    fvasc_muscle <- fixed(0.04) ; label("Capillary blood fraction of muscle volume (unitless)")        # SI code BVM = 0.04 (Brown 1997 Table 30)
+    fvasc_other  <- fixed(0.04) ; label("Capillary blood fraction of rest-of-body volume (unitless)")  # SI code BVR = 0.04 (Brown 1997 Table 30, assumed equal to muscle)
 
     # ------------------------------------------------------------------
     # Nanoparticle parameters -- calibrated to the Cho 2010 13 nm PEG-AuNP
@@ -212,28 +212,28 @@ Cheng_2020_goldNanoparticles_mouse_pbpk <- function() {
     q_muscle <- q_co * qc_muscle
     q_other  <- q_co * (1 - (qc_liver + qc_spleen + qc_kidney + qc_brain + qc_muscle))
 
-    v_liver  <- WT * vc_liver
-    v_brain  <- WT * vc_brain
-    v_kidney <- WT * vc_kidney
-    v_spleen <- WT * vc_spleen
-    v_lung   <- WT * vc_lung
-    v_plasma <- WT * vc_plasma
-    v_muscle <- WT * vc_muscle
-    v_other  <- WT * (1 - (vc_liver + vc_spleen + vc_kidney + vc_lung + vc_brain + vc_muscle + vc_plasma))
+    v_liver  <- WT * fvol_liver
+    v_brain  <- WT * fvol_brain
+    v_kidney <- WT * fvol_kidney
+    v_spleen <- WT * fvol_spleen
+    v_lung   <- WT * fvol_lung
+    v_plasma <- WT * fvol_plasma
+    v_muscle <- WT * fvol_muscle
+    v_other  <- WT * (1 - (fvol_liver + fvol_spleen + fvol_kidney + fvol_lung + fvol_brain + fvol_muscle + fvol_plasma))
 
-    vb_liver  <- v_liver * bv_liver
+    vb_liver  <- v_liver * fvasc_liver
     vt_liver  <- v_liver - vb_liver
-    vb_brain  <- v_brain * bv_brain
+    vb_brain  <- v_brain * fvasc_brain
     vt_brain  <- v_brain - vb_brain
-    vb_kidney <- v_kidney * bv_kidney
+    vb_kidney <- v_kidney * fvasc_kidney
     vt_kidney <- v_kidney - vb_kidney
-    vb_spleen <- v_spleen * bv_spleen
+    vb_spleen <- v_spleen * fvasc_spleen
     vt_spleen <- v_spleen - vb_spleen
-    vb_lung   <- v_lung * bv_lung
+    vb_lung   <- v_lung * fvasc_lung
     vt_lung   <- v_lung - vb_lung
-    vb_muscle <- v_muscle * bv_muscle
+    vb_muscle <- v_muscle * fvasc_muscle
     vt_muscle <- v_muscle - vb_muscle
-    vb_other  <- v_other * bv_other
+    vb_other  <- v_other * fvasc_other
     vt_other  <- v_other - vb_other
 
     # Permeability-surface area products (L/h). The lung uses the whole

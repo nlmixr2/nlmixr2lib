@@ -63,7 +63,7 @@ Saleh_2021_risperidone_rat_pbpk <- function() {
     lvc <- log(47936.8); label("Central volume, Vcen (mL)")  # Table 4 Vcen 47936.8
 
     # ---- Drug physicochemical properties: Table 2 ----
-    mwt <- fixed(410.49); label("Molecular weight (g/mol)")  # Table 2
+    mw <- fixed(410.49); label("Molecular weight (g/mol)")  # Table 2
     logp <- fixed(3.27); label("Octanol/water partition coefficient, logP (unitless)")  # Table 2
     # No acidic group (Table 2 pKa NA): its neutral fraction is 1 (main text,
     # pH effect on drug ionization), so pKa does not appear in model().
@@ -75,7 +75,7 @@ Saleh_2021_risperidone_rat_pbpk <- function() {
     kpuu_cisterna_magna <- fixed(0.97); label("Kp,uu cisterna magna CSF-to-plasma (unitless)")  # Table 2 Kpuu,CM
 
     # ---- Rat CNS physiology: Supplementary table 2 ----
-    v_mv <- fixed(0.054); label("Brain microvasculature volume (mL)")  # Suppl. table 2
+    v_brain_microvascular <- fixed(0.054); label("Brain microvasculature volume (mL)")  # Suppl. table 2
     v_ecf <- fixed(0.36); label("Brain ECF volume (mL)")  # Suppl. table 2
     v_icf <- fixed(1.44); label("Brain ICF volume (mL)")  # Suppl. table 2
     v_lys <- fixed(0.018); label("Brain cell lysosome volume (mL)")  # Suppl. table 2
@@ -137,7 +137,7 @@ Saleh_2021_risperidone_rat_pbpk <- function() {
     # ---- 3. Passive transport (Supplementary equations) ----
     # log10 Daq (cm^2/s) = -4.113 - 0.4609 log10 MW; log10 P0 (cm/s) =
     # 0.939 logP - 6.21. Both are per second; x 60 gives per minute.
-    Daq <- 10^(-4.113 - 0.4609 * log10(mwt)) * 60
+    Daq <- 10^(-4.113 - 0.4609 * log10(mw)) * 60
     P0 <- 10^(0.939 * logp - 6.21) * 60
     # Each BCSFB (lateral ventricles; third + fourth ventricles) has half the
     # total BCSFB surface area (Suppl. table 2 footnote).
@@ -208,7 +208,7 @@ Saleh_2021_risperidone_rat_pbpk <- function() {
     # The plasma model describes unbound concentrations, so the
     # microvasculature carries unbound drug as well.
     C_PL <- central / vc
-    C_MV <- brain_vascular / v_mv
+    C_MV <- brain_vascular / v_brain_microvascular
     C_ECF <- brain_ecf / v_ecf
     C_BCM <- brain_cell_membrane / v_brain_cell_membrane
     C_ICF <- brain_icf / v_icf

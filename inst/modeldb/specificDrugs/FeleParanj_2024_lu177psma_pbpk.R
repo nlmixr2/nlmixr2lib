@@ -144,17 +144,29 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
   )
 
   paper_specific_parameters <- c(
+
     "conc_alb",
-    "fperf_tumor1",
-    "fperf_tumor2",
+
     "kps_brain",
+
     "kps_tumor1",
+
     "kps_tumor2",
+
     "kps_tumorrest",
+
     "kpsalb_tumor1",
+
     "kpsalb_tumor2",
+
     "kpsalb_tumorrest",
+
+    "q_tumor1_density",
+
+    "q_tumor2_density",
+
     "r0_tumorrest"
+
   )
 
   compartmentData <- list(
@@ -724,10 +736,10 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
     rdens_salgland  <- fixed(38)  ; label("PSMA binding-site density, salivary glands (nmol/L)") # S.4 parameter 31 Rden_SG = 38
 
     # ---- Perfusion densities (per unit organ volume) -------------------------
-    fperf_tumor1   <- fixed(0.5)   ; label("Serum flow density, tumour 1 and tumour remainder (1/min)") # S.4 parameter 118 f_Tumor1 = 0.5; IA 38 also uses it for the tumour remainder
-    fperf_tumor2   <- fixed(0.5)   ; label("Serum flow density, tumour 2 (1/min)") # S.4 parameter 119 f_Tumor2 = 0.5
+    q_tumor1_density   <- fixed(0.5)   ; label("Serum flow density, tumour 1 and tumour remainder (1/min)") # S.4 parameter 118 f_Tumor1 = 0.5; IA 38 also uses it for the tumour remainder
+    q_tumor2_density   <- fixed(0.5)   ; label("Serum flow density, tumour 2 (1/min)") # S.4 parameter 119 f_Tumor2 = 0.5
     fperf_salgland <- fixed(0.074) ; label("Serum flow density, salivary glands (1/min)") # S.4 parameter 116 f_SG = 0.074
-    fperf_prostate <- fixed(0.18)  ; label("Serum flow density, prostate, before the (1 - hematocrit) factor (1/min)") # S.4 IA 129 f_Prostate = 0.18 * (1 - hematocrit)
+    q_prostate_density <- fixed(0.18)  ; label("Serum flow density, prostate, before the (1 - hematocrit) factor (1/min)") # S.4 IA 129 f_Prostate = 0.18 * (1 - hematocrit)
 
     # ---- Permeability-surface-area densities (per unit organ volume) ---------
     kps_tumor1    <- fixed(0.6)  ; label("Ligand permeability density, tumour 1 (1/min)") # S.4 parameter 95 kPS_Tumor1 = 0.6
@@ -837,11 +849,11 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
     fq_liver     <- 0.065 * fserum          # IA 33
     fq_spleen    <- 0.03 * fserum           # IA 34
     fq_kidney    <- 0.19 * fserum           # IA 35
-    fq_prostate  <- fperf_prostate * (1 - hct_frac) * vtot_prostate # IA 31 and 129
+    fq_prostate  <- q_prostate_density * (1 - hct_frac) * vtot_prostate # IA 31 and 129
     fq_salgland  <- fperf_salgland * vtot_salgland                  # IA 32
-    fq_tumor1    <- fperf_tumor1 * vtot_tumor1                      # IA 36
-    fq_tumor2    <- fperf_tumor2 * vtot_tumor2                      # IA 37
-    fq_tumorrest <- fperf_tumor1 * r0_tumorrest / rdens_tumorrest   # IA 38
+    fq_tumor1    <- q_tumor1_density * vtot_tumor1                      # IA 36
+    fq_tumor2    <- q_tumor2_density * vtot_tumor2                      # IA 37
+    fq_tumorrest <- q_tumor1_density * r0_tumorrest / rdens_tumorrest   # IA 38
     fq_rest <- fserum - (fq_brain + fq_heart + fq_bone + fq_redmarrow +
       fq_adipose + fq_skin + fq_gi + fq_muscle + fq_liver + fq_kidney +
       fq_spleen + fq_prostate + fq_salgland)  # IA 29

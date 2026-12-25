@@ -260,8 +260,8 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     ksyn_ALT      <- 8.1e-8    ; label("ALT synthesis by debris hepatocytes (IU/cell/day)")                 # Table S1 k_syn_ALT
     ksyn_DC       <- 1.076e4   ; label("Naive DC daily production (cell/mL/day)")                           # Table S1 k_syn_DC
     ksyn_NK       <- 1.185e5   ; label("Naive NK daily production (cell/mL/day)")                           # Table S1 k_syn_NK
-    kprod_antihbs <- 1.2e9     ; label("Anti-HBs production per plasma cell (molecule/cell/day)")           # Table S1 k_prod_antiHBs
-    kprod_antihbc <- 1.2e9     ; label("Anti-HBc production per plasma cell (molecule/cell/day)")           # Table S1 k_prod_antiHBc
+    kprod_anti_hbs <- 1.2e9     ; label("Anti-HBs production per plasma cell (molecule/cell/day)")           # Table S1 k_prod_antiHBs
+    kprod_anti_hbc <- 1.2e9     ; label("Anti-HBc production per plasma cell (molecule/cell/day)")           # Table S1 k_prod_antiHBc
     ksyn_CTL      <- 1000      ; label("CTL production in the lymph node (cell/mL/day)")                    # Table S1 k_syn_CTL
     krec_ctl      <- 0.1       ; label("CTL recruitment by activated DC in the lymph node (cell/cell/day)") # Table S1 k_rec_CTL
     kact_CTL      <- 1e-4      ; label("CTL activation by activated DC in the lymph node (mL/cell/day)")    # Table S1 k_act_CTL
@@ -313,8 +313,8 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     kpl_lv_ctla   <- 0.9       ; label("Activated CTL distribution from plasma to liver (1/day)")           # Table S1 k_PL_LV_CTL*
     klv_pl_alt    <- 0.09      ; label("ALT distribution from liver to plasma (1/day)")                     # Table S1 k_LV_PL_ALT
     kln_pl_ctla   <- 0.9       ; label("Activated CTL distribution from lymph node to plasma (1/day)")      # Table S1 k_LN_PL_CTL*
-    kon_antihbs   <- 1e-12     ; label("Association rate of HBV and HBsAg with anti-HBs (mL/molecule/day)") # Table S1 k_on_antiHBs
-    koff_antihbs  <- 10        ; label("Dissociation rate of anti-HBs complexes (1/day)")                   # Table S1 k_off_antiHBs
+    kon_anti_hbs   <- 1e-12     ; label("Association rate of HBV and HBsAg with anti-HBs (mL/molecule/day)") # Table S1 k_on_antiHBs
+    koff_anti_hbs  <- 10        ; label("Dissociation rate of anti-HBs complexes (1/day)")                   # Table S1 k_off_antiHBs
     kln_pl_pc     <- 0.9       ; label("Plasma-cell distribution from lymph node to plasma (1/day)")        # Table S1 k_LN_PL_PC
 
     # ---- Activity constants (Table S1) -----------------------------------
@@ -400,11 +400,11 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     # ---- Plasma (eq 19-34) -------------------------------------------------
     d/dt(ALT_PL) <- klv_pl_alt * ALT_LV * v_liver / v_plasma - kdeg_ALT * ALT_PL          # eq 19
     d/dt(HBV_PL) <- klv_pl_hbv * HBV_LV * v_liver / v_plasma - kpl_lv_hbv * HBV_PL -
-      kdeg_HBV * HBV_PL - kon_antihbs * HBV_PL * antiHBs_PL +
-      koff_antihbs * cpxHBV_PL                                                    # eq 20
+      kdeg_HBV * HBV_PL - kon_anti_hbs * HBV_PL * antiHBs_PL +
+      koff_anti_hbs * cpxHBV_PL                                                    # eq 20
     d/dt(HBsAg_PL) <- klv_pl_hbsag * HBsAg_LV * v_liver / v_plasma -
       kpl_lv_hbsag * HBsAg_PL - kdeg_HBsAg * HBsAg_PL -
-      kon_antihbs * HBsAg_PL * antiHBs_PL + koff_antihbs * cpxHBsAg_PL            # eq 22
+      kon_anti_hbs * HBsAg_PL * antiHBs_PL + koff_anti_hbs * cpxHBsAg_PL            # eq 22
     d/dt(DC_PL) <- ksyn_DC - kpl_lv_dc * DC_PL - kdeath_DC * DC_PL                # eq 23
     # eq 25: the death term acts on NK_PL (footnote 10 homeostasis).
     d/dt(NK_PL) <- ksyn_NK - kpl_lv_nk * NK_PL - kdeath_NK * NK_PL                # eq 25
@@ -412,14 +412,14 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
       kdeath_CTLa * CTLa_PL                                                       # eq 27
     # eq 29 + eq 30 summed: PC = SPC + LPC with k_death_LPC = k_death_PC.
     d/dt(PC_PL) <- kln_pl_pc * PC_LN * v_lnode / v_plasma - kdeath_PC * PC_PL            # eq 29, 30
-    d/dt(antiHBs_PL) <- kprod_antihbs * PC_PL - kdeg_antiHBs * antiHBs_PL -
-      kon_antihbs * (HBV_PL + HBsAg_PL) * antiHBs_PL +
-      koff_antihbs * (cpxHBV_PL + cpxHBsAg_PL)                                    # eq 31
-    d/dt(antiHBc_PL) <- kprod_antihbc * PC_PL - kdeg_antiHBc * antiHBc_PL         # eq 32
-    d/dt(cpxHBV_PL) <- kon_antihbs * HBV_PL * antiHBs_PL - koff_antihbs * cpxHBV_PL -
+    d/dt(antiHBs_PL) <- kprod_anti_hbs * PC_PL - kdeg_antiHBs * antiHBs_PL -
+      kon_anti_hbs * (HBV_PL + HBsAg_PL) * antiHBs_PL +
+      koff_anti_hbs * (cpxHBV_PL + cpxHBsAg_PL)                                    # eq 31
+    d/dt(antiHBc_PL) <- kprod_anti_hbc * PC_PL - kdeg_antiHBc * antiHBc_PL         # eq 32
+    d/dt(cpxHBV_PL) <- kon_anti_hbs * HBV_PL * antiHBs_PL - koff_anti_hbs * cpxHBV_PL -
       kdeg_cpxHBV * cpxHBV_PL                                                     # eq 33
-    d/dt(cpxHBsAg_PL) <- kon_antihbs * HBsAg_PL * antiHBs_PL -
-      koff_antihbs * cpxHBsAg_PL - kdeg_cpxHBsAg * cpxHBsAg_PL                    # eq 34
+    d/dt(cpxHBsAg_PL) <- kon_anti_hbs * HBsAg_PL * antiHBs_PL -
+      koff_anti_hbs * cpxHBsAg_PL - kdeg_cpxHBsAg * cpxHBsAg_PL                    # eq 34
 
     # ---- Lymph node (eq 35-47) ---------------------------------------------
     d/dt(DCa_LN) <- klv_ln_dca * DCa_LV * v_liver / v_lnode - kdeath_DC * DCa_LN         # eq 35

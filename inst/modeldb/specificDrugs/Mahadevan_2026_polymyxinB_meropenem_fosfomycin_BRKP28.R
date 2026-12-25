@@ -78,8 +78,8 @@ Mahadevan_2026_polymyxinB_meropenem_fosfomycin_BRKP28 <- function() {
 
   ini({
     # ---- Bacterial growth and subpopulations (Table 2, column BRKP28) -------
-    log10cfu0 <- 6.32; label("Bacterial initial inoculum (log10 CFU/mL)")                                 # Table 2: LogCFU0 = 6.32 (%CV 0.45)
-    log10cfumax <- 9.35; label("Maximum population size (log10 CFU/mL)")                                  # Table 2: LogCFUmax = 9.35 (%CV 0.39)
+    log10_cfu0 <- 6.32; label("Bacterial initial inoculum (log10 CFU/mL)")                                 # Table 2: LogCFU0 = 6.32 (%CV 0.45)
+    log10_cfumax <- 9.35; label("Maximum population size (log10 CFU/mL)")                                  # Table 2: LogCFUmax = 9.35 (%CV 0.39)
     lk21 <- fixed(log(50)); label("Log replication rate constant, state 2 to state 1 (1/h)")              # Table 2: k21 = 50 (fixed); Methods: "k21 was fixed to 50 h-1"
 
     mgt_rri <- 44.25; label("Mean generation time, PMB-R / MEM-R / FOF-I subpopulation (min)")            # Table 2: MGT, PMB_R/MEM_R/FOF_I = 44.25 (%CV 6.50)
@@ -114,8 +114,8 @@ Mahadevan_2026_polymyxinB_meropenem_fosfomycin_BRKP28 <- function() {
   model({
     # ---- 1. Back-transforms and derived rate constants ---------------------
     k21 <- exp(lk21)
-    cfu0 <- 10^log10cfu0
-    cfumax <- 10^log10cfumax
+    cfu0 <- 10^log10_cfu0
+    cfumax <- 10^log10_cfumax
     k12_rri <- 60 / mgt_rri
     k12_rrr <- 60 / mgt_rrr
     mf_rrr <- 10^log10mf_rrr

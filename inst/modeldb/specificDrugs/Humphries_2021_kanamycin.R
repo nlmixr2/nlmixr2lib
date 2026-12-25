@@ -127,39 +127,39 @@ Humphries_2021_kanamycin <- function() {
     # regional split below is printed in the main text under "Model
     # parameters".
     qc         <- fixed(356);   label("Cardiac output (L/h)")                              # Gaohua 2015 via Jamei 2014 ESM1 Table S3 ("On average the cardiac output (CO) is 356 (L/h)")
-    vlungtotal <- fixed(0.53);  label("Total lung volume (L)")                             # Gaohua 2015 via Jamei 2014 ESM1 Table S1 (Lungs 0.53 L)
+    v_lung_total <- fixed(0.53);  label("Total lung volume (L)")                             # Gaohua 2015 via Jamei 2014 ESM1 Table S1 (Lungs 0.53 L)
     v_arterial  <- fixed(1.955); label("Arterial blood volume (L)")                         # Gaohua 2015 via Jamei 2014 ESM1 Table S1 (blood 5.75 L; "venous blood volume is assumed to be 66% of the total blood volume") -> 0.34 * 5.75
-    vpbrtotal  <- fixed(0.089); label("Total pulmonary blood reservoir volume (L)")        # Gaohua 2015 Methods "Tissue volumes" (mean 89 mL, CV 20%, literature range 63-114 mL)
-    velftotal  <- fixed(0.025); label("Total epithelial lining fluid volume (L)")          # Gaohua 2015 Methods "Tissue volumes" (mean 25 mL, CV 20%, literature range 10-40 mL)
-    valvtotal  <- fixed(5.6);   label("Total alveolar air volume (L)")                     # Gaohua 2015 Methods "Distribution of alveolar volume" (5.6 L, CV 10%)
-    vairwayair <- fixed(0.05);  label("Air volume of one airway segment (L)")              # Gaohua 2015 Methods "Upper/lower airways" (UA and LA both 0.05 L)
+    v_pbr_total  <- fixed(0.089); label("Total pulmonary blood reservoir volume (L)")        # Gaohua 2015 Methods "Tissue volumes" (mean 89 mL, CV 20%, literature range 63-114 mL)
+    v_elf_total  <- fixed(0.025); label("Total epithelial lining fluid volume (L)")          # Gaohua 2015 Methods "Tissue volumes" (mean 25 mL, CV 20%, literature range 10-40 mL)
+    v_alv_total  <- fixed(5.6);   label("Total alveolar air volume (L)")                     # Gaohua 2015 Methods "Distribution of alveolar volume" (5.6 L, CV 10%)
+    v_airway_air <- fixed(0.05);  label("Air volume of one airway segment (L)")              # Gaohua 2015 Methods "Upper/lower airways" (UA and LA both 0.05 L)
 
     # PBR, lung mass and ELF are all split on the same proportions: 16.67% to
     # each of the five lobes, the remaining 16.67% shared equally by UA and LA.
-    fseglobe   <- fixed(0.1666667);  label("Fraction of PBR / mass / ELF in each lung lobe (fraction)")     # Gaohua 2015 Methods "Tissue volumes" (each of the five lobes receives 16.67% of the total PBR)
-    fsegairway <- fixed(0.08333333); label("Fraction of PBR / mass / ELF in each airway segment (fraction)")# Gaohua 2015 Methods "Tissue volumes" (remaining 16.67% split equally between the UA and LA segments)
+    f_seg_lobe   <- fixed(0.1666667);  label("Fraction of PBR / mass / ELF in each lung lobe (fraction)")     # Gaohua 2015 Methods "Tissue volumes" (each of the five lobes receives 16.67% of the total PBR)
+    f_seg_airway <- fixed(0.08333333); label("Fraction of PBR / mass / ELF in each airway segment (fraction)")# Gaohua 2015 Methods "Tissue volumes" (remaining 16.67% split equally between the UA and LA segments)
 
     # Alveolar air volume by lobe (Gaohua 2015 Methods "Distribution of alveolar volume").
-    falvrt <- fixed(0.1578947); label("Fraction of alveolar air volume, right top lobe (fraction)")    # Gaohua 2015 Methods (3/19 RT)
-    falvrm <- fixed(0.1052632); label("Fraction of alveolar air volume, right middle lobe (fraction)") # Gaohua 2015 Methods (2/19 RM)
-    falvrl <- fixed(0.2631579); label("Fraction of alveolar air volume, right lower lobe (fraction)")  # Gaohua 2015 Methods (5/19 RL)
-    falvlt <- fixed(0.2105263); label("Fraction of alveolar air volume, left top lobe (fraction)")     # Gaohua 2015 Methods (4/19 LT)
-    falvll <- fixed(0.2631579); label("Fraction of alveolar air volume, left lower lobe (fraction)")   # Gaohua 2015 Methods (5/19 LL)
+    f_alvrt <- fixed(0.1578947); label("Fraction of alveolar air volume, right top lobe (fraction)")    # Gaohua 2015 Methods (3/19 RT)
+    f_alvrm <- fixed(0.1052632); label("Fraction of alveolar air volume, right middle lobe (fraction)") # Gaohua 2015 Methods (2/19 RM)
+    f_alvrl <- fixed(0.2631579); label("Fraction of alveolar air volume, right lower lobe (fraction)")  # Gaohua 2015 Methods (5/19 RL)
+    f_alvlt <- fixed(0.2105263); label("Fraction of alveolar air volume, left top lobe (fraction)")     # Gaohua 2015 Methods (4/19 LT)
+    f_alvll <- fixed(0.2631579); label("Fraction of alveolar air volume, left lower lobe (fraction)")   # Gaohua 2015 Methods (5/19 LL)
 
     # Pulmonary blood flow as a fraction of cardiac output (Gaohua 2015 Methods "Blood
     # flow rate"); the upper airway is perfused from arterial blood instead.
-    fqrt <- fixed(0.086); label("Pulmonary blood flow fraction, right top lobe (fraction)")    # Gaohua 2015 Methods "Blood flow rate" (8.6% RT)
-    fqrm <- fixed(0.118); label("Pulmonary blood flow fraction, right middle lobe (fraction)") # Gaohua 2015 Methods "Blood flow rate" (11.8% RM)
-    fqrl <- fixed(0.310); label("Pulmonary blood flow fraction, right lower lobe (fraction)")  # Gaohua 2015 Methods "Blood flow rate" (31.0% RL)
-    fqlt <- fixed(0.086); label("Pulmonary blood flow fraction, left top lobe (fraction)")     # Gaohua 2015 Methods "Blood flow rate" (8.6% LT)
-    fqll <- fixed(0.349); label("Pulmonary blood flow fraction, left lower lobe (fraction)")   # Gaohua 2015 Methods "Blood flow rate" (34.9% LL)
-    fqla <- fixed(0.050); label("Pulmonary blood flow fraction, lower airway (fraction)")      # Gaohua 2015 Methods "Blood flow rate" (5.0% LA)
-    fqua <- fixed(0.025); label("Arterial blood flow fraction, upper airway (fraction)")       # Gaohua 2015 Methods "Blood flow rate" (2.5% of arterial blood circulates in the UA)
+    fq_right_top_lobe <- fixed(0.086); label("Pulmonary blood flow fraction, right top lobe (fraction)")    # Gaohua 2015 Methods "Blood flow rate" (8.6% RT)
+    fq_right_middle_lobe <- fixed(0.118); label("Pulmonary blood flow fraction, right middle lobe (fraction)") # Gaohua 2015 Methods "Blood flow rate" (11.8% RM)
+    fq_right_lower_lobe <- fixed(0.310); label("Pulmonary blood flow fraction, right lower lobe (fraction)")  # Gaohua 2015 Methods "Blood flow rate" (31.0% RL)
+    fq_left_top_lobe <- fixed(0.086); label("Pulmonary blood flow fraction, left top lobe (fraction)")     # Gaohua 2015 Methods "Blood flow rate" (8.6% LT)
+    fq_left_lower_lobe <- fixed(0.349); label("Pulmonary blood flow fraction, left lower lobe (fraction)")   # Gaohua 2015 Methods "Blood flow rate" (34.9% LL)
+    fq_lower_airway <- fixed(0.050); label("Pulmonary blood flow fraction, lower airway (fraction)")      # Gaohua 2015 Methods "Blood flow rate" (5.0% LA)
+    fq_upper_airway <- fixed(0.025); label("Arterial blood flow fraction, upper airway (fraction)")       # Gaohua 2015 Methods "Blood flow rate" (2.5% of arterial blood circulates in the UA)
 
     # Alveolar ventilation.  The total is set from the ventilation/perfusion
     # ratio and then partitioned by lobe (Gaohua 2015 Methods "Ventilation/perfusion
     # distribution").
-    vqratio <- fixed(1.0);   label("Ventilation/perfusion ratio (unitless)")   # Gaohua 2015 Methods "Ventilation/perfusion distribution" (geometric mean = 1.0)
+    vq_ratio <- fixed(1.0);   label("Ventilation/perfusion ratio (unitless)")   # Gaohua 2015 Methods "Ventilation/perfusion distribution" (geometric mean = 1.0)
     fvrt    <- fixed(0.149); label("Ventilation fraction, right top lobe (fraction)")     # Gaohua 2015 Methods (14.9% RT)
     fvrm    <- fixed(0.124); label("Ventilation fraction, right middle lobe (fraction)")  # Gaohua 2015 Methods (12.4% RM)
     fvrl    <- fixed(0.259); label("Ventilation fraction, right lower lobe (fraction)")   # Gaohua 2015 Methods (25.9% RL)
@@ -169,22 +169,22 @@ Humphries_2021_kanamycin <- function() {
     # Absorption (permeation) surface area: the deep lung is apportioned by
     # relative alveolar volume, the airways are split 50:50 (Methods
     # "Absorption area").
-    sadeep   <- fixed(140); label("Deep-lung permeation surface area (m^2)")   # Gaohua 2015 Methods "Absorption area" (~140 m2, CV 30%, assigned to each lobe by relative alveolar volume)
-    saairway <- fixed(1.5); label("Upper + lower airway surface area (m^2)")   # Gaohua 2015 Methods "Absorption area" (1.5 m2, CV 50%, for the sum of the UA and LA, split 50:50)
+    sa_deep   <- fixed(140); label("Deep-lung permeation surface area (m^2)")   # Gaohua 2015 Methods "Absorption area" (~140 m2, CV 30%, assigned to each lobe by relative alveolar volume)
+    sa_airway <- fixed(1.5); label("Upper + lower airway surface area (m^2)")   # Gaohua 2015 Methods "Absorption area" (1.5 m2, CV 50%, for the sum of the UA and LA, split 50:50)
 
     # Compartment pH used in the Henderson-Hasselbalch ionisation terms.
-    phfluid <- fixed(6.60); label("pH of the lung fluid (ELF) compartment (unitless)")    # Gaohua 2015 Methods "pH" (pH about 6.6 in healthy individuals)
-    phmass  <- fixed(6.69); label("pH of the lung tissue mass compartment (unitless)")    # Gaohua 2015 Methods "pH" (pH in the lung mass is around 6.69 +/- 0.07)
-    phblood <- fixed(7.40); label("pH of blood / plasma (unitless)")                      # Gaohua 2015 Methods "pH" (arterial blood pH between 7.38 and 7.43); the ionisation corrections in Results are quoted at pH 7.4
+    ph_fluid <- fixed(6.60); label("pH of the lung fluid (ELF) compartment (unitless)")    # Gaohua 2015 Methods "pH" (pH about 6.6 in healthy individuals)
+    ph_mass  <- fixed(6.69); label("pH of the lung tissue mass compartment (unitless)")    # Gaohua 2015 Methods "pH" (pH in the lung mass is around 6.69 +/- 0.07)
+    ph_blood <- fixed(7.40); label("pH of blood / plasma (unitless)")                      # Gaohua 2015 Methods "pH" (arterial blood pH between 7.38 and 7.43); the ionisation corrections in Results are quoted at pH 7.4
 
     # Lung metabolism and the four transporter clearances are the paper's base
     # case: passive diffusion only.  They are exposed so a user can reproduce
     # the published sensitivity analyses.
     cl_met      <- fixed(0); label("Metabolic clearance in the lung mass compartment (L/h)")            # Gaohua 2015 Methods "Parameterization of the multicompartment lung model" (for all compounds, lung metabolism was assumed to be negligible, CLmet = 0)
-    cluptakefm <- fixed(0); label("Apical (fluid->mass) uptake transporter clearance (L/h)")           # Gaohua 2015 Methods (initial simulations considered distribution by passive diffusion only)
-    cleffluxfm <- fixed(0); label("Apical (mass->fluid) efflux transporter clearance (L/h)")           # Gaohua 2015 Methods; Figure 5 varies this over 0, 0.06, 0.6, 6 and 60 L/h
-    cluptakemb <- fixed(0); label("Basal (blood->mass) uptake transporter clearance (L/h)")            # Gaohua 2015 Methods; Supplementary Figure 4 varies this over 0, 0.6 and 60 L/h
-    cleffluxmb <- fixed(0); label("Basal (mass->blood) efflux transporter clearance (L/h)")            # Gaohua 2015 Methods (initial simulations considered distribution by passive diffusion only)
+    cl_uptake_fm <- fixed(0); label("Apical (fluid->mass) uptake transporter clearance (L/h)")           # Gaohua 2015 Methods (initial simulations considered distribution by passive diffusion only)
+    cl_efflux_fm <- fixed(0); label("Apical (mass->fluid) efflux transporter clearance (L/h)")           # Gaohua 2015 Methods; Figure 5 varies this over 0, 0.06, 0.6, 6 and 60 L/h
+    cl_uptake_mb <- fixed(0); label("Basal (blood->mass) uptake transporter clearance (L/h)")            # Gaohua 2015 Methods; Supplementary Figure 4 varies this over 0, 0.6 and 60 L/h
+    cl_efflux_mb <- fixed(0); label("Basal (mass->blood) efflux transporter clearance (L/h)")            # Gaohua 2015 Methods (initial simulations considered distribution by passive diffusion only)
 
     # Gaohua 2015 Appendix S1 requires TWO permeability-surface products per
     # segment -- apical (fluid-mass, CL_PD,FM) and basal (mass-blood,
@@ -193,7 +193,7 @@ Humphries_2021_kanamycin <- function() {
     # default of 1 makes the two equal, the reading most consistent with a
     # single published permeability and a single in vitro-in vivo
     # extrapolation.  Exposed because it is an unpublished structural choice.
-    ratiopdbasal <- fixed(1); label("Basal:apical permeability-surface ratio (unitless)")  # NOT PUBLISHED: Gaohua 2015 Appendix S1 needs CL_PD,MB and CL_PD,FM separately; Table S2 gives one permeability
+    ratio_pdbasal <- fixed(1); label("Basal:apical permeability-surface ratio (unitless)")  # NOT PUBLISHED: Gaohua 2015 Appendix S1 needs CL_PD,MB and CL_PD,FM separately; Table S2 gives one permeability
 
     # Air:fluid partition coefficient, K_AF = H / (R * T) (Gaohua 2015
     # Appendix S1 eq 1).  Humphries 2021 Table S2 prints Henry's constant for
@@ -214,9 +214,9 @@ Humphries_2021_kanamycin <- function() {
     lvc      <- fixed(log(0.236)); label("Systemic distribution volume (L/kg)")        # Table S2 "V SS (L/kg)" (0.236; footnote b, optimized against clinical data)
     lcl_renal <- fixed(log(4.74)); label("Renal clearance (L/h)")                      # Table S2 "CL R (L/h)" (4.74); Table S2 "Elimination" is 0 (no metabolic clearance)
 
-    pefflung <- fixed(0.00617e-4); label("Lung effective permeability (cm/s)")         # Table S2 "Lung effective permeability (10^-4 cm/s)" (0.00617; footnote e, LogD/HBD QSAR corrected for fraction unionised at pH 7.4)
-    fumass   <- fixed(0.999); label("Unbound fraction in the lung tissue mass (fraction)")        # Table S2 "fu mass" (0.999; footnote f, predicted using Simcyp V16)
-    fufluid  <- fixed(1);     label("Unbound fraction in the lung fluid; ELF (fraction)")        # NOT PRINTED in Humphries 2021; Gaohua 2015 Table S2 "fu fluid" = 1 for every compound
+    peff_lung <- fixed(0.00617e-4); label("Lung effective permeability (cm/s)")         # Table S2 "Lung effective permeability (10^-4 cm/s)" (0.00617; footnote e, LogD/HBD QSAR corrected for fraction unionised at pH 7.4)
+    fu_mass   <- fixed(0.999); label("Unbound fraction in the lung tissue mass (fraction)")        # Table S2 "fu mass" (0.999; footnote f, predicted using Simcyp V16)
+    fu_fluid  <- fixed(1);     label("Unbound fraction in the lung fluid; ELF (fraction)")        # NOT PRINTED in Humphries 2021; Gaohua 2015 Table S2 "fu fluid" = 1 for every compound
 
     # No residual-error model is reported: the paper is a deterministic
     # forward simulation.  An additive term fixed at zero keeps the model
@@ -237,9 +237,9 @@ Humphries_2021_kanamycin <- function() {
     # unionised follows the single-pKa Henderson-Hasselbalch form; at pH 7.4
     # it is 0.0079, the factor Table S2 footnote e divides the QSAR
     # permeability by.
-    fniFluid <- 1 / (1 + 10^(pka1 - phfluid))
-    fniMass  <- 1 / (1 + 10^(pka1 - phmass))
-    fniBlood <- 1 / (1 + 10^(pka1 - phblood))
+    fniFluid <- 1 / (1 + 10^(pka1 - ph_fluid))
+    fniMass  <- 1 / (1 + 10^(pka1 - ph_mass))
+    fniBlood <- 1 / (1 + 10^(pka1 - ph_blood))
 
     # Gaohua 2015 Appendix S1 eq 1 with R = 8.314 Pa*m^3/mol/K.
     kaf <- henry / (8.314 * tempk)
@@ -249,19 +249,19 @@ Humphries_2021_kanamycin <- function() {
     # =============== 3. Regional lung geometry ===============
     # PBR, mass and ELF split on the same proportions; a lobe and an airway
     # segment therefore each have one volume triple.
-    vMassTotal   <- vlungtotal - velftotal - vpbrtotal
-    vBloodLobe   <- vpbrtotal  * fseglobe
-    vMassLobe    <- vMassTotal * fseglobe
-    vFluidLobe   <- velftotal  * fseglobe
-    vBloodAirway <- vpbrtotal  * fsegairway
-    vMassAirway  <- vMassTotal * fsegairway
-    vFluidAirway <- velftotal  * fsegairway
+    vMassTotal   <- v_lung_total - v_elf_total - v_pbr_total
+    vBloodLobe   <- v_pbr_total  * f_seg_lobe
+    vMassLobe    <- vMassTotal * f_seg_lobe
+    vFluidLobe   <- v_elf_total  * f_seg_lobe
+    vBloodAirway <- v_pbr_total  * f_seg_airway
+    vMassAirway  <- vMassTotal * f_seg_airway
+    vFluidAirway <- v_elf_total  * f_seg_airway
 
-    vAirRt <- valvtotal * falvrt
-    vAirRm <- valvtotal * falvrm
-    vAirRl <- valvtotal * falvrl
-    vAirLt <- valvtotal * falvlt
-    vAirLl <- valvtotal * falvll
+    vAirRt <- v_alv_total * f_alvrt
+    vAirRm <- v_alv_total * f_alvrm
+    vAirRl <- v_alv_total * f_alvrl
+    vAirLt <- v_alv_total * f_alvlt
+    vAirLl <- v_alv_total * f_alvll
 
     # Gaohua 2015 Appendix S1 eq 2: the fluid and air compartments are in immediate
     # equilibrium, so they are solved as one state with effective volume
@@ -271,17 +271,17 @@ Humphries_2021_kanamycin <- function() {
     vafRl <- vFluidLobe   + kaf * vAirRl
     vafLt <- vFluidLobe   + kaf * vAirLt
     vafLl <- vFluidLobe   + kaf * vAirLl
-    vafLa <- vFluidAirway + kaf * vairwayair
-    vafUa <- vFluidAirway + kaf * vairwayair
+    vafLa <- vFluidAirway + kaf * v_airway_air
+    vafUa <- vFluidAirway + kaf * v_airway_air
 
     # Permeation surface area (m^2) per segment.
-    saRt <- sadeep * falvrt
-    saRm <- sadeep * falvrm
-    saRl <- sadeep * falvrl
-    saLt <- sadeep * falvlt
-    saLl <- sadeep * falvll
-    saLa <- saairway / 2
-    saUa <- saairway / 2
+    saRt <- sa_deep * f_alvrt
+    saRm <- sa_deep * f_alvrm
+    saRl <- sa_deep * f_alvrl
+    saLt <- sa_deep * f_alvlt
+    saLl <- sa_deep * f_alvll
+    saLa <- sa_airway / 2
+    saUa <- sa_airway / 2
 
     # Permeability-surface product, CL_PD = Peff * SA.  Peff is in cm/s and SA
     # in m^2, so the conversion to L/h is 1e4 cm^2/m^2 * 3600 s/h / 1000 mL/L
@@ -289,33 +289,33 @@ Humphries_2021_kanamycin <- function() {
     # permeability" per compound and its single in vitro-in vivo
     # extrapolation, the basal (mass-blood) product is the apical
     # (fluid-mass) one scaled by ratioPdBasal, which ships as 1.
-    clpdRt <- pefflung * saRt * 3.6e4
-    clpdRm <- pefflung * saRm * 3.6e4
-    clpdRl <- pefflung * saRl * 3.6e4
-    clpdLt <- pefflung * saLt * 3.6e4
-    clpdLl <- pefflung * saLl * 3.6e4
-    clpdLa <- pefflung * saLa * 3.6e4
-    clpdUa <- pefflung * saUa * 3.6e4
+    clpdRt <- peff_lung * saRt * 3.6e4
+    clpdRm <- peff_lung * saRm * 3.6e4
+    clpdRl <- peff_lung * saRl * 3.6e4
+    clpdLt <- peff_lung * saLt * 3.6e4
+    clpdLl <- peff_lung * saLl * 3.6e4
+    clpdLa <- peff_lung * saLa * 3.6e4
+    clpdUa <- peff_lung * saUa * 3.6e4
 
     # Basal (mass-blood) permeability-surface products.
-    clpdRtMb <- clpdRt * ratiopdbasal
-    clpdRmMb <- clpdRm * ratiopdbasal
-    clpdRlMb <- clpdRl * ratiopdbasal
-    clpdLtMb <- clpdLt * ratiopdbasal
-    clpdLlMb <- clpdLl * ratiopdbasal
-    clpdLaMb <- clpdLa * ratiopdbasal
-    clpdUaMb <- clpdUa * ratiopdbasal
+    clpdRtMb <- clpdRt * ratio_pdbasal
+    clpdRmMb <- clpdRm * ratio_pdbasal
+    clpdRlMb <- clpdRl * ratio_pdbasal
+    clpdLtMb <- clpdLt * ratio_pdbasal
+    clpdLlMb <- clpdLl * ratio_pdbasal
+    clpdLaMb <- clpdLa * ratio_pdbasal
+    clpdUaMb <- clpdUa * ratio_pdbasal
 
     # Blood flow (L/h) and ventilation rate (L/h) per segment.
-    qRt <- fqrt * qc
-    qRm <- fqrm * qc
-    qRl <- fqrl * qc
-    qLt <- fqlt * qc
-    qLl <- fqll * qc
-    qLa <- fqla * qc
-    qUa <- fqua * qc
+    qRt <- fq_right_top_lobe * qc
+    qRm <- fq_right_middle_lobe * qc
+    qRl <- fq_right_lower_lobe * qc
+    qLt <- fq_left_top_lobe * qc
+    qLl <- fq_left_lower_lobe * qc
+    qLa <- fq_lower_airway * qc
+    qUa <- fq_upper_airway * qc
 
-    ventTotal <- vqratio * qc
+    ventTotal <- vq_ratio * qc
     ventRt    <- fvrt * ventTotal
     ventRm    <- fvrm * ventTotal
     ventRl    <- fvrl * ventTotal
@@ -326,7 +326,7 @@ Humphries_2021_kanamycin <- function() {
     Cc   <- central / vc
     Cvb  <- Cc * bpr
     Cab  <- arterial / v_arterial
-    Cpbr <- lung_pbr / vpbrtotal
+    Cpbr <- lung_pbr / v_pbr_total
 
     Cblood_rt <- lung_rt_blood / vBloodLobe
     Cblood_rm <- lung_rm_blood / vBloodLobe
@@ -358,21 +358,21 @@ Humphries_2021_kanamycin <- function() {
     # follows from the definition of the blood:plasma ratio.
     fuBlood <- fup / bpr
 
-    uElf_rt   <- fniFluid * fufluid * Celf_rt
-    uElf_rm   <- fniFluid * fufluid * Celf_rm
-    uElf_rl   <- fniFluid * fufluid * Celf_rl
-    uElf_lt   <- fniFluid * fufluid * Celf_lt
-    uElf_ll   <- fniFluid * fufluid * Celf_ll
-    uElf_la   <- fniFluid * fufluid * Celf_la
-    uElf_ua   <- fniFluid * fufluid * Celf_ua
+    uElf_rt   <- fniFluid * fu_fluid * Celf_rt
+    uElf_rm   <- fniFluid * fu_fluid * Celf_rm
+    uElf_rl   <- fniFluid * fu_fluid * Celf_rl
+    uElf_lt   <- fniFluid * fu_fluid * Celf_lt
+    uElf_ll   <- fniFluid * fu_fluid * Celf_ll
+    uElf_la   <- fniFluid * fu_fluid * Celf_la
+    uElf_ua   <- fniFluid * fu_fluid * Celf_ua
 
-    uMass_rt  <- fniMass * fumass * Cmass_rt
-    uMass_rm  <- fniMass * fumass * Cmass_rm
-    uMass_rl  <- fniMass * fumass * Cmass_rl
-    uMass_lt  <- fniMass * fumass * Cmass_lt
-    uMass_ll  <- fniMass * fumass * Cmass_ll
-    uMass_la  <- fniMass * fumass * Cmass_la
-    uMass_ua  <- fniMass * fumass * Cmass_ua
+    uMass_rt  <- fniMass * fu_mass * Cmass_rt
+    uMass_rm  <- fniMass * fu_mass * Cmass_rm
+    uMass_rl  <- fniMass * fu_mass * Cmass_rl
+    uMass_lt  <- fniMass * fu_mass * Cmass_lt
+    uMass_ll  <- fniMass * fu_mass * Cmass_ll
+    uMass_la  <- fniMass * fu_mass * Cmass_la
+    uMass_ua  <- fniMass * fu_mass * Cmass_ua
 
     uBlood_rt <- fniBlood * fuBlood * Cblood_rt
     uBlood_rm <- fniBlood * fuBlood * Cblood_rm
@@ -389,67 +389,67 @@ Humphries_2021_kanamycin <- function() {
     # right lung top lobe (Gaohua 2015 Appendix S1 eq 3-5 / 6-8 written per segment).
     d/dt(lung_rt_fluid) <- ventRt * kaf * (Celf_la - Celf_rt) +
       clpdRt * (uMass_rt - uElf_rt) +
-      cleffluxfm * fumass * Cmass_rt - cluptakefm * fufluid * Celf_rt
+      cl_efflux_fm * fu_mass * Cmass_rt - cl_uptake_fm * fu_fluid * Celf_rt
     d/dt(lung_rt_mass) <- clpdRt * (uElf_rt - uMass_rt) +
-      cluptakefm * fufluid * Celf_rt - cleffluxfm * fumass * Cmass_rt +
+      cl_uptake_fm * fu_fluid * Celf_rt - cl_efflux_fm * fu_mass * Cmass_rt +
       clpdRtMb * (uBlood_rt - uMass_rt) +
-      cluptakemb * fuBlood * Cblood_rt - cleffluxmb * fumass * Cmass_rt -
-      cl_met * fumass * Cmass_rt
+      cl_uptake_mb * fuBlood * Cblood_rt - cl_efflux_mb * fu_mass * Cmass_rt -
+      cl_met * fu_mass * Cmass_rt
     d/dt(lung_rt_blood) <- qRt * (Cpbr - Cblood_rt) +
       clpdRtMb * (uMass_rt - uBlood_rt) +
-      cleffluxmb * fumass * Cmass_rt - cluptakemb * fuBlood * Cblood_rt
+      cl_efflux_mb * fu_mass * Cmass_rt - cl_uptake_mb * fuBlood * Cblood_rt
 
     # right lung middle lobe (Gaohua 2015 Appendix S1 eq 3-5 / 6-8 written per segment).
     d/dt(lung_rm_fluid) <- ventRm * kaf * (Celf_la - Celf_rm) +
       clpdRm * (uMass_rm - uElf_rm) +
-      cleffluxfm * fumass * Cmass_rm - cluptakefm * fufluid * Celf_rm
+      cl_efflux_fm * fu_mass * Cmass_rm - cl_uptake_fm * fu_fluid * Celf_rm
     d/dt(lung_rm_mass) <- clpdRm * (uElf_rm - uMass_rm) +
-      cluptakefm * fufluid * Celf_rm - cleffluxfm * fumass * Cmass_rm +
+      cl_uptake_fm * fu_fluid * Celf_rm - cl_efflux_fm * fu_mass * Cmass_rm +
       clpdRmMb * (uBlood_rm - uMass_rm) +
-      cluptakemb * fuBlood * Cblood_rm - cleffluxmb * fumass * Cmass_rm -
-      cl_met * fumass * Cmass_rm
+      cl_uptake_mb * fuBlood * Cblood_rm - cl_efflux_mb * fu_mass * Cmass_rm -
+      cl_met * fu_mass * Cmass_rm
     d/dt(lung_rm_blood) <- qRm * (Cpbr - Cblood_rm) +
       clpdRmMb * (uMass_rm - uBlood_rm) +
-      cleffluxmb * fumass * Cmass_rm - cluptakemb * fuBlood * Cblood_rm
+      cl_efflux_mb * fu_mass * Cmass_rm - cl_uptake_mb * fuBlood * Cblood_rm
 
     # right lung lower lobe (Gaohua 2015 Appendix S1 eq 3-5 / 6-8 written per segment).
     d/dt(lung_rl_fluid) <- ventRl * kaf * (Celf_la - Celf_rl) +
       clpdRl * (uMass_rl - uElf_rl) +
-      cleffluxfm * fumass * Cmass_rl - cluptakefm * fufluid * Celf_rl
+      cl_efflux_fm * fu_mass * Cmass_rl - cl_uptake_fm * fu_fluid * Celf_rl
     d/dt(lung_rl_mass) <- clpdRl * (uElf_rl - uMass_rl) +
-      cluptakefm * fufluid * Celf_rl - cleffluxfm * fumass * Cmass_rl +
+      cl_uptake_fm * fu_fluid * Celf_rl - cl_efflux_fm * fu_mass * Cmass_rl +
       clpdRlMb * (uBlood_rl - uMass_rl) +
-      cluptakemb * fuBlood * Cblood_rl - cleffluxmb * fumass * Cmass_rl -
-      cl_met * fumass * Cmass_rl
+      cl_uptake_mb * fuBlood * Cblood_rl - cl_efflux_mb * fu_mass * Cmass_rl -
+      cl_met * fu_mass * Cmass_rl
     d/dt(lung_rl_blood) <- qRl * (Cpbr - Cblood_rl) +
       clpdRlMb * (uMass_rl - uBlood_rl) +
-      cleffluxmb * fumass * Cmass_rl - cluptakemb * fuBlood * Cblood_rl
+      cl_efflux_mb * fu_mass * Cmass_rl - cl_uptake_mb * fuBlood * Cblood_rl
 
     # left lung top lobe (Gaohua 2015 Appendix S1 eq 3-5 / 6-8 written per segment).
     d/dt(lung_lt_fluid) <- ventLt * kaf * (Celf_la - Celf_lt) +
       clpdLt * (uMass_lt - uElf_lt) +
-      cleffluxfm * fumass * Cmass_lt - cluptakefm * fufluid * Celf_lt
+      cl_efflux_fm * fu_mass * Cmass_lt - cl_uptake_fm * fu_fluid * Celf_lt
     d/dt(lung_lt_mass) <- clpdLt * (uElf_lt - uMass_lt) +
-      cluptakefm * fufluid * Celf_lt - cleffluxfm * fumass * Cmass_lt +
+      cl_uptake_fm * fu_fluid * Celf_lt - cl_efflux_fm * fu_mass * Cmass_lt +
       clpdLtMb * (uBlood_lt - uMass_lt) +
-      cluptakemb * fuBlood * Cblood_lt - cleffluxmb * fumass * Cmass_lt -
-      cl_met * fumass * Cmass_lt
+      cl_uptake_mb * fuBlood * Cblood_lt - cl_efflux_mb * fu_mass * Cmass_lt -
+      cl_met * fu_mass * Cmass_lt
     d/dt(lung_lt_blood) <- qLt * (Cpbr - Cblood_lt) +
       clpdLtMb * (uMass_lt - uBlood_lt) +
-      cleffluxmb * fumass * Cmass_lt - cluptakemb * fuBlood * Cblood_lt
+      cl_efflux_mb * fu_mass * Cmass_lt - cl_uptake_mb * fuBlood * Cblood_lt
 
     # left lung lower lobe (Gaohua 2015 Appendix S1 eq 3-5 / 6-8 written per segment).
     d/dt(lung_ll_fluid) <- ventLl * kaf * (Celf_la - Celf_ll) +
       clpdLl * (uMass_ll - uElf_ll) +
-      cleffluxfm * fumass * Cmass_ll - cluptakefm * fufluid * Celf_ll
+      cl_efflux_fm * fu_mass * Cmass_ll - cl_uptake_fm * fu_fluid * Celf_ll
     d/dt(lung_ll_mass) <- clpdLl * (uElf_ll - uMass_ll) +
-      cluptakefm * fufluid * Celf_ll - cleffluxfm * fumass * Cmass_ll +
+      cl_uptake_fm * fu_fluid * Celf_ll - cl_efflux_fm * fu_mass * Cmass_ll +
       clpdLlMb * (uBlood_ll - uMass_ll) +
-      cluptakemb * fuBlood * Cblood_ll - cleffluxmb * fumass * Cmass_ll -
-      cl_met * fumass * Cmass_ll
+      cl_uptake_mb * fuBlood * Cblood_ll - cl_efflux_mb * fu_mass * Cmass_ll -
+      cl_met * fu_mass * Cmass_ll
     d/dt(lung_ll_blood) <- qLl * (Cpbr - Cblood_ll) +
       clpdLlMb * (uMass_ll - uBlood_ll) +
-      cleffluxmb * fumass * Cmass_ll - cluptakemb * fuBlood * Cblood_ll
+      cl_efflux_mb * fu_mass * Cmass_ll - cl_uptake_mb * fuBlood * Cblood_ll
 
     # Lower airway.  The LA is the ventilation hub: it exchanges air with the
     # UA and with each of the five lobes (Gaohua 2015 Appendix S1 eq 21).
@@ -460,15 +460,15 @@ Humphries_2021_kanamycin <- function() {
       ventLt * kaf * (Celf_lt - Celf_la) +
       ventLl * kaf * (Celf_ll - Celf_la) +
       clpdLa * (uMass_la - uElf_la) +
-      cleffluxfm * fumass * Cmass_la - cluptakefm * fufluid * Celf_la
+      cl_efflux_fm * fu_mass * Cmass_la - cl_uptake_fm * fu_fluid * Celf_la
     d/dt(lung_la_mass) <- clpdLa * (uElf_la - uMass_la) +
-      cluptakefm * fufluid * Celf_la - cleffluxfm * fumass * Cmass_la +
+      cl_uptake_fm * fu_fluid * Celf_la - cl_efflux_fm * fu_mass * Cmass_la +
       clpdLaMb * (uBlood_la - uMass_la) +
-      cluptakemb * fuBlood * Cblood_la - cleffluxmb * fumass * Cmass_la -
-      cl_met * fumass * Cmass_la
+      cl_uptake_mb * fuBlood * Cblood_la - cl_efflux_mb * fu_mass * Cmass_la -
+      cl_met * fu_mass * Cmass_la
     d/dt(lung_la_blood) <- qLa * (Cpbr - Cblood_la) +
       clpdLaMb * (uMass_la - uBlood_la) +
-      cleffluxmb * fumass * Cmass_la - cluptakemb * fuBlood * Cblood_la
+      cl_efflux_mb * fu_mass * Cmass_la - cl_uptake_mb * fuBlood * Cblood_la
 
     # Upper airway.  Inhaled air carries no drug and exhaled air leaves at the
     # UA air concentration (Gaohua 2015 Appendix S1 eq 24); the UA is perfused directly by
@@ -476,15 +476,15 @@ Humphries_2021_kanamycin <- function() {
     d/dt(lung_ua_fluid) <- ventTotal * kaf * (0 - Celf_ua) +
       ventTotal * kaf * (Celf_la - Celf_ua) +
       clpdUa * (uMass_ua - uElf_ua) +
-      cleffluxfm * fumass * Cmass_ua - cluptakefm * fufluid * Celf_ua
+      cl_efflux_fm * fu_mass * Cmass_ua - cl_uptake_fm * fu_fluid * Celf_ua
     d/dt(lung_ua_mass) <- clpdUa * (uElf_ua - uMass_ua) +
-      cluptakefm * fufluid * Celf_ua - cleffluxfm * fumass * Cmass_ua +
+      cl_uptake_fm * fu_fluid * Celf_ua - cl_efflux_fm * fu_mass * Cmass_ua +
       clpdUaMb * (uBlood_ua - uMass_ua) +
-      cluptakemb * fuBlood * Cblood_ua - cleffluxmb * fumass * Cmass_ua -
-      cl_met * fumass * Cmass_ua
+      cl_uptake_mb * fuBlood * Cblood_ua - cl_efflux_mb * fu_mass * Cmass_ua -
+      cl_met * fu_mass * Cmass_ua
     d/dt(lung_ua_blood) <- qUa * (Cab - Cblood_ua) +
       clpdUaMb * (uMass_ua - uBlood_ua) +
-      cleffluxmb * fumass * Cmass_ua - cluptakemb * fuBlood * Cblood_ua
+      cl_efflux_mb * fu_mass * Cmass_ua - cl_uptake_mb * fuBlood * Cblood_ua
 
     # Pulmonary blood reservoir (Gaohua 2015 Appendix S1 eq 6).  Venous blood enters at
     # cardiac output; the five lobes and the lower airway return to it.  (The

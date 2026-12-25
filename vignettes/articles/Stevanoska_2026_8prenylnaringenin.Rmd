@@ -137,7 +137,7 @@ reference.
 
 ```{r figure-4}
 # Replicates Figure 4 of Stevanoska 2026: donor-specific microbial Vmax scaling.
-mod_id17 <- rxode2::ini(mod, vmaxm8pn = 0.00051 * 13.1) # ID 17 ~13x pooled
+mod_id17 <- rxode2::ini(mod, vmax_m8pn = 0.00051 * 13.1) # ID 17 ~13x pooled
 sim_id17 <- rxode2::rxSolve(mod_id17, make_events(), returnType = "data.frame",
                             atol = 1e-12, rtol = 1e-9, maxsteps = 1e5)
 

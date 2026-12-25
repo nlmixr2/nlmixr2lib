@@ -77,7 +77,7 @@ Osborne_2025_lidocaine <- function() {
     lvc <- log(103); label("Central volume of unbound lidocaine; for a 70 kg reference (L)") # Table 2 V1 = 103 L/70 kg
     lq <- log(195); label("Intercompartmental clearance; for a 70 kg reference (L/h)") # Table 2 Q = 195 L/h/70 kg
     lvp <- log(555); label("Peripheral volume of unbound lidocaine; for a 70 kg reference (L)") # Table 2 V2 = 555 L/70 kg
-    lvip <- fixed(log(0.1)); label("Volume of the intraperitoneal compartment; for a 70 kg reference (L)") # Table 2 VIP = 0.1 L/70 kg, held constant (Methods)
+    lv_intraperitoneal <- fixed(log(0.1)); label("Volume of the intraperitoneal compartment; for a 70 kg reference (L)") # Table 2 VIP = 0.1 L/70 kg, held constant (Methods)
     e_wt_cl <- fixed(0.75); label("Allometric exponent on clearances and AAG production (unitless)") # Supplementary Methods 1 Eq. 11; code 1 FSZCL
     e_wt_vc <- fixed(1); label("Allometric exponent on volumes (unitless)") # Supplementary Methods 1; code 1 FSZV
     e_wt_tabs <- fixed(0.25); label("Allometric exponent on the absorption half-life (unitless)") # Code 1 FSZT = FSZV^0.25
@@ -146,7 +146,7 @@ Osborne_2025_lidocaine <- function() {
     vc <- exp(lvc + etalvc) * fsz_v
     q <- exp(lq + etalq) * fsz_cl
     vp <- exp(lvp + etalvp) * fsz_v
-    vip <- exp(lvip) * fsz_v
+    v_intraperitoneal <- exp(lv_intraperitoneal) * fsz_v
 
     kel <- cl / vc
     k12 <- q / vc
@@ -172,7 +172,7 @@ Osborne_2025_lidocaine <- function() {
     aag(0) <- kin_aag / cl_aag
 
     Cunbound <- central / vc
-    Cip <- depot_ip / vip
+    Cip <- depot_ip / v_intraperitoneal
     fu <- 1 / (1 + aag / kaag)
     Cc <- Cunbound / fu
 

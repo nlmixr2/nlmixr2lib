@@ -83,21 +83,21 @@ Liu_2026_vancomycin <- function() {
     #   PS3 (L/h) = 0.161;  V3 (L) = 0.076;  V2 fixed at 0.02 L
     lcl <- log(4.28); label("Plasma clearance CL at CRCL = 104 mL/min (L/h)") # Table II 'theta CL' = 4.28 L/h (RSE 4.3%)
     lvc <- log(61.4); label("Central (plasma) volume V1 (L)") # Table II 'theta V1' = 61.4 L (RSE 8.7%)
-    lclin_synovial <- log(0.0064); label("Plasma-to-synovial-fluid permeation clearance PS1 (L/h)") # Table II 'theta PS1' = 0.0064 L/h (RSE 7.3%)
-    lclef_synovial <- log(0.0067); label("Synovial-fluid-to-plasma permeation clearance PS2 at AGE = 68 years (L/h)") # Table II 'theta PS2' = 0.0067 L/h (RSE 5.8%)
+    lps_synovial_influx <- log(0.0064); label("Plasma-to-synovial-fluid permeation clearance PS1 (L/h)") # Table II 'theta PS1' = 0.0064 L/h (RSE 7.3%)
+    lps_synovial_efflux <- log(0.0067); label("Synovial-fluid-to-plasma permeation clearance PS2 at AGE = 68 years (L/h)") # Table II 'theta PS2' = 0.0067 L/h (RSE 5.8%)
     lq_joint_tissue <- log(0.161); label("Distribution clearance PS3 between synovial fluid and the other joint-cavity tissues (L/h)") # Table II 'theta PS3' = 0.161 L/h (RSE 22.9%)
     lv_synovial <- fixed(log(0.02)); label("Synovial-fluid volume V2 (L)") # Table II 'theta V2' = 0.02 L (fixed); Methods: fixed to the average drainage-fluid volume
     lv_joint_tissue <- log(0.076); label("Volume of the other joint-cavity tissues V3 (L)") # Table II 'theta V3' = 0.076 L (RSE 25.7%)
 
     # Covariate effects (Table II and the Results equations)
     e_crcl_cl <- 0.762; label("Power exponent of CRCL on CL; reference 104 mL/min (unitless)") # Table II 'theta CLCR' = 0.762 (RSE 8.1%)
-    e_age_clef_synovial <- -0.204; label("Power exponent of age on PS2; reference 68 years (unitless)") # Table II 'theta age' = -0.204 (RSE 28.2%)
+    e_age_ps_synovial_efflux <- -0.204; label("Power exponent of age on PS2; reference 68 years (unitless)") # Table II 'theta age' = -0.204 (RSE 28.2%)
 
     # IIV: exponential (theta_i = theta * exp(eta_i), Methods); Table II reports
     # omega as %CV, converted to the log-scale variance log(1 + CV^2).
     etalcl ~ 0.033998 # Table II 'omega CL (%CV)' = 18.6; log(1 + 0.186^2)
-    etalclin_synovial ~ 0.020806 # Table II 'omega PS1 (%CV)' = 14.5; log(1 + 0.145^2)
-    etalclef_synovial ~ 0.014774 # Table II 'omega PS2 (%CV)' = 12.2; log(1 + 0.122^2)
+    etalps_synovial_influx ~ 0.020806 # Table II 'omega PS1 (%CV)' = 14.5; log(1 + 0.145^2)
+    etalps_synovial_efflux ~ 0.014774 # Table II 'omega PS2 (%CV)' = 12.2; log(1 + 0.122^2)
 
     # Proportional residual errors (Methods: 'Residual variability was modelled
     # by a proportional error'; eps_Prop1 central, eps_Prop2 joint)
@@ -107,8 +107,8 @@ Liu_2026_vancomycin <- function() {
   model({
     cl <- exp(lcl + etalcl) * (CRCL / 104)^e_crcl_cl
     vc <- exp(lvc)
-    clin_synovial <- exp(lclin_synovial + etalclin_synovial)
-    clef_synovial <- exp(lclef_synovial + etalclef_synovial) * (AGE / 68)^e_age_clef_synovial
+    ps_synovial_influx <- exp(lps_synovial_influx + etalps_synovial_influx)
+    ps_synovial_efflux <- exp(lps_synovial_efflux + etalps_synovial_efflux) * (AGE / 68)^e_age_ps_synovial_efflux
     q_joint_tissue <- exp(lq_joint_tissue)
     v_synovial <- exp(lv_synovial)
     v_joint_tissue <- exp(lv_joint_tissue)
@@ -121,8 +121,8 @@ Liu_2026_vancomycin <- function() {
     # as '+ C2*PS3 - C3*PS3', which creates drug (synovial fluid would gain
     # what it sends to the joint tissue) and diverges; the mass-balanced
     # '- C2*PS3 + C3*PS3' of Figure 1 and Eq. 3 is used.
-    d/dt(central) <- clef_synovial * Csynovial - clin_synovial * Cc - cl * Cc
-    d/dt(synovial) <- clin_synovial * Cc - clef_synovial * Csynovial -
+    d/dt(central) <- ps_synovial_efflux * Csynovial - ps_synovial_influx * Cc - cl * Cc
+    d/dt(synovial) <- ps_synovial_influx * Cc - ps_synovial_efflux * Csynovial -
       q_joint_tissue * Csynovial + q_joint_tissue * Cjoint_tissue
     d/dt(joint_tissue) <- q_joint_tissue * Csynovial - q_joint_tissue * Cjoint_tissue
 

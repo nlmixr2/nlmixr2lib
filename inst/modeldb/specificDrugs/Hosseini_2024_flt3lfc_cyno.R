@@ -67,7 +67,7 @@ Hosseini_2024_flt3lfc_cyno <- function() {
     v_lymph      <- fixed(0.086);   label("Lymph volume (L)")                                           # Table S2 Vlymph, cyno fit from data
     visf        <- fixed(0.579);   label("Total interstitial fluid volume (L)")                        # Table S2 ISF, cyno fit from data; table unit label 'mL/kg' is a typo -- the SimBiology project names the parameter ISF_L, i.e. litres
     kp          <- fixed(0.8);     label("Fraction of interstitial space available to IgG1 (unitless)") # Table S2 Kp, Cao 2013
-    ltot        <- fixed(0.012);   label("Total lymph flow (L/h)")                                     # Table S2 L, cyno fit from data
+    q_lymph_total        <- fixed(0.012);   label("Total lymph flow (L/h)")                                     # Table S2 L, cyno fit from data
     clp         <- fixed(4.2e-4);  label("Nonspecific clearance of FLT3L-Fc from plasma (L/h)")        # Table S2 CLp, cyno fit from data
     sigma_tight <- fixed(0.985);   label("Vascular reflection coefficient, tight tissues (unitless)")  # Table S2 sigma_tight, fit from data
     sigma_leaky <- fixed(0.656);   label("Vascular reflection coefficient, leaky tissues (unitless)")  # Table S2 sigma_leaky, fit from data
@@ -116,8 +116,8 @@ Hosseini_2024_flt3lfc_cyno <- function() {
     # by Yuan_2019_concizumab.
     vtight <- 0.65 * visf * kp
     vleaky <- 0.35 * visf * kp
-    ltight <- 0.33 * ltot
-    lleaky <- 0.67 * ltot
+    ltight <- 0.33 * q_lymph_total
+    lleaky <- 0.67 * q_lymph_total
 
     # Concentrations from amounts
     cp_ugL     <- plasma / v_plasma
@@ -149,7 +149,7 @@ Hosseini_2024_flt3lfc_cyno <- function() {
     d/dt(plasma) <- -bind1 * v_plasma * mw_ug_nmol -
       (1 - sigma_tight) * ltight * cp_ugL -
       (1 - sigma_leaky) * lleaky * cp_ugL +
-      ltot * clymph_ugL -
+      q_lymph_total * clymph_ugL -
       clp * cp_ugL
 
     d/dt(tight) <- (1 - sigma_tight) * ltight * cp_ugL -
@@ -160,7 +160,7 @@ Hosseini_2024_flt3lfc_cyno <- function() {
 
     d/dt(lymph) <- (1 - sigma_lymph) * ltight * ctight_ugL +
       (1 - sigma_lymph) * lleaky * cleaky_ugL -
-      ltot * clymph_ugL
+      q_lymph_total * clymph_ugL
 
     # ---- Target and complexes in plasma (Eq 2-4) ----
     d/dt(target)     <- ksyn - kdeg * target - bind1 - bind2 + expansion

@@ -245,8 +245,8 @@ Derippe_2024_venetoclax_apoptosis_qsp <- function() {
     # =====================================================================
     switche       <- fixed(1);    label("Homeostasis switch: 1 enables BH3-only production and BAX/BAK turnover (unitless)")  # Supplement: the Derippe modification of the Lindner model
     tburn         <- fixed(700);  label("Burn-in duration before drug exposure (h)")            # Supplement: "This burn-in phase is performed for 700 h"
-    porethreshold <- fixed(10);   label("Percent of total BAX + BAK in hexamers or larger that triggers MOMP (%)") # Supplement + Methods: apoptosis once 10% of BAX/BAK are in pores
-    kelimbaxbak   <- fixed(0.014); label("First-order turnover rate of every BAX/BAK-containing species (1/h)")    # config parameters_default_values; see vignette Errata (supplement prose says half-life 22 h, i.e. 0.0315 1/h)
+    pore_threshold <- fixed(10);   label("Percent of total BAX + BAK in hexamers or larger that triggers MOMP (%)") # Supplement + Methods: apoptosis once 10% of BAX/BAK are in pores
+    kelim_baxbak   <- fixed(0.014); label("First-order turnover rate of every BAX/BAK-containing species (1/h)")    # config parameters_default_values; see vignette Errata (supplement prose says half-life 22 h, i.e. 0.0315 1/h)
 
     # =====================================================================
     # 5. Protein degradation rate constants (Lindner 2013, transcribed
@@ -336,8 +336,8 @@ Derippe_2024_venetoclax_apoptosis_qsp <- function() {
     ka_Veneto  <- fixed(0.856); label("Oral absorption rate of venetoclax in mouse; taken from the paper's mouse PK sub-model (1/h)")  # Supplement Table "Mice PK modeling" (male, Eisenmann)
     cl_veneto  <- fixed(0.449); label("Venetoclax clearance in mouse; taken from the paper's mouse PK sub-model (L/h/kg)")             # Supplement Table "Mice PK modeling"; header prints L/h, see vignette Errata
     vd_veneto  <- fixed(3.54);  label("Venetoclax volume of distribution in mouse; taken from the paper's mouse PK sub-model (L/kg)")  # Supplement Table "Mice PK modeling" (male, Eisenmann)
-    ratiotumor <- fixed(1);     label("Plasma-to-tumor venetoclax conversion factor; assumed, set to 0.3 for the in vivo ABM (unitless)") # Supplement "Minimal ABM limitations": 0.3 assumed with very high uncertainty; config default 1 (in vitro)
-    hilla15    <- fixed(5);     label("Hill coefficient of A-1592668 inhibition of MCL-1 production (unitless)")  # Results: "sigmoidal Emax model with a Hill coefficient equal to 5"
+    ratio_tumor <- fixed(1);     label("Plasma-to-tumor venetoclax conversion factor; assumed, set to 0.3 for the in vivo ABM (unitless)") # Supplement "Minimal ABM limitations": 0.3 assumed with very high uncertainty; config default 1 (in vitro)
+    hill_a15    <- fixed(5);     label("Hill coefficient of A-1592668 inhibition of MCL-1 production (unitless)")  # Results: "sigmoidal Emax model with a Hill coefficient equal to 5"
     ec50a15    <- fixed(1e-6);  label("EC50 of A-1592668 inhibition of MCL-1 production; assumed small enough for complete inhibition (mg/kg)") # Results: "an EC50 small enough such that drug concentrations were always above this value"; config value 1e-6
   })
 
@@ -377,7 +377,7 @@ Derippe_2024_venetoclax_apoptosis_qsp <- function() {
     R4_prod_Bclxl <- kprod_Bclxl
     R5_deg_Mcl1  <- -kdeg_Mcl1 * Mcl1
     # A-1592668 (CDK9 inhibitor) shuts down MCL-1 production via a sigmoidal Imax term
-    R6_prod_Mcl1 <- kprod_Mcl1 * (1 - A15^hilla15 / (A15^hilla15 + ec50a15^hilla15))
+    R6_prod_Mcl1 <- kprod_Mcl1 * (1 - A15^hill_a15 / (A15^hill_a15 + ec50a15^hill_a15))
     R7_deg_BIM  <- -kdeg_BIM * BIM
     R8_deg_tBID <- -kdeg_tBID * tBID
     R9_deg_PUMA <- -kdeg_PUMA * PUMA
@@ -465,7 +465,7 @@ Derippe_2024_venetoclax_apoptosis_qsp <- function() {
     Veneto_plasma <- Veneto_central / vd_veneto
     # Deposited code multiplies the mg/L plasma value (not the uM value it also
     # computes) by ratioTumor before feeding the 1/uM/h kill term -- see vignette Errata.
-    Veneto_tumor <- Veneto_plasma * ratiotumor
+    Veneto_tumor <- Veneto_plasma * ratio_tumor
     # A-1592668 K-PD: amount decays at ke_Mcl1_I (0 by default, so a dose persists)
     d/dt(A15) <- -A15 * ke_mcl1_i
 
@@ -534,61 +534,61 @@ Derippe_2024_venetoclax_apoptosis_qsp <- function() {
     #    are retained here. See the vignette Errata for the corrected form
     #    and a quantification of the difference.
     # -------------------------------------------------------------------
-    d/dt(Bcl2_BAKa)  <- R35_complex_Bcl2_BAKa - Bcl2_BAKa * kelimbaxbak * switche
+    d/dt(Bcl2_BAKa)  <- R35_complex_Bcl2_BAKa - Bcl2_BAKa * kelim_baxbak * switche
     d/dt(BAKa) <- -R35_complex_Bcl2_BAKa - R37_complex_Bclxl_BAKa - R39_complex_Mcl1_BAKa -
       R47_disso_BIM_BAK - R48_disso_tBID_BAK - R49_disso_PUMA_BAK - R55_complex_BAK2 -
-      R55_complex_BAK2 - BAKa * kelimbaxbak * switche
-    d/dt(Bcl2_BAXma) <- R36_complex_Bcl2_BAXma - Bcl2_BAXma * kelimbaxbak * switche
+      R55_complex_BAK2 - BAKa * kelim_baxbak * switche
+    d/dt(Bcl2_BAXma) <- R36_complex_Bcl2_BAXma - Bcl2_BAXma * kelim_baxbak * switche
     d/dt(BAXma) <- -R36_complex_Bcl2_BAXma - R38_complex_Bclxl_BAXma - R40_complex_Mcl1_BAXma -
-      R53_disso_BAXca - R65_complex_BAX2 - R65_complex_BAX2 - BAXma * kelimbaxbak * switche
+      R53_disso_BAXca - R65_complex_BAX2 - R65_complex_BAX2 - BAXma * kelim_baxbak * switche
     d/dt(Bclxl_BAKa) <- R37_complex_Bclxl_BAKa - R36_complex_Bcl2_BAXma - R38_complex_Bclxl_BAXma -
       R40_complex_Mcl1_BAXma - R53_disso_BAXca - R65_complex_BAX2 - R65_complex_BAX2 -
-      Bclxl_BAKa * kelimbaxbak * switche
-    d/dt(Bclxl_BAXma) <- R38_complex_Bclxl_BAXma - Bclxl_BAXma * kelimbaxbak * switche
-    d/dt(Mcl1_BAKa)  <- R39_complex_Mcl1_BAKa - Mcl1_BAKa * kelimbaxbak * switche
-    d/dt(Mcl1_BAXma) <- R40_complex_Mcl1_BAXma - Mcl1_BAXma * kelimbaxbak * switche
-    d/dt(BIM_BAXc)  <- R41_complex_BIM_BAXc + R50_disso_BIM_BAXc - BIM_BAXc * kelimbaxbak * switche
+      Bclxl_BAKa * kelim_baxbak * switche
+    d/dt(Bclxl_BAXma) <- R38_complex_Bclxl_BAXma - Bclxl_BAXma * kelim_baxbak * switche
+    d/dt(Mcl1_BAKa)  <- R39_complex_Mcl1_BAKa - Mcl1_BAKa * kelim_baxbak * switche
+    d/dt(Mcl1_BAXma) <- R40_complex_Mcl1_BAXma - Mcl1_BAXma * kelim_baxbak * switche
+    d/dt(BIM_BAXc)  <- R41_complex_BIM_BAXc + R50_disso_BIM_BAXc - BIM_BAXc * kelim_baxbak * switche
     d/dt(BAXc) <- -R41_complex_BIM_BAXc - R42_complex_tBID_BAXc - R43_complex_PUMA_BAXc -
-      BAXc * kelimbaxbak * switche + baxc0 * kelimbaxbak * switche
-    d/dt(tBID_BAXc) <- R42_complex_tBID_BAXc + R51_disso_tBID_BAXc - tBID_BAXc * kelimbaxbak * switche
-    d/dt(PUMA_BAXc) <- R43_complex_PUMA_BAXc + R52_disso_PUMA_BAXc - PUMA_BAXc * kelimbaxbak * switche
-    d/dt(BIM_BAK)  <- R44_complex_BIM_BAK + R47_disso_BIM_BAK - BIM_BAK * kelimbaxbak * switche
+      BAXc * kelim_baxbak * switche + baxc0 * kelim_baxbak * switche
+    d/dt(tBID_BAXc) <- R42_complex_tBID_BAXc + R51_disso_tBID_BAXc - tBID_BAXc * kelim_baxbak * switche
+    d/dt(PUMA_BAXc) <- R43_complex_PUMA_BAXc + R52_disso_PUMA_BAXc - PUMA_BAXc * kelim_baxbak * switche
+    d/dt(BIM_BAK)  <- R44_complex_BIM_BAK + R47_disso_BIM_BAK - BIM_BAK * kelim_baxbak * switche
     d/dt(BAK) <- -R44_complex_BIM_BAK - R45_complex_tBID_BAK - R46_complex_PUMA_BAK -
-      R54_complex_BAK_VDAC2 - BAK * kelimbaxbak * switche + bak0 * kelimbaxbak * switche
-    d/dt(tBID_BAK) <- R45_complex_tBID_BAK + R48_disso_tBID_BAK - tBID_BAK * kelimbaxbak * switche
-    d/dt(PUMA_BAK) <- R46_complex_PUMA_BAK + R49_disso_PUMA_BAK - PUMA_BAK * kelimbaxbak * switche
+      R54_complex_BAK_VDAC2 - BAK * kelim_baxbak * switche + bak0 * kelim_baxbak * switche
+    d/dt(tBID_BAK) <- R45_complex_tBID_BAK + R48_disso_tBID_BAK - tBID_BAK * kelim_baxbak * switche
+    d/dt(PUMA_BAK) <- R46_complex_PUMA_BAK + R49_disso_PUMA_BAK - PUMA_BAK * kelim_baxbak * switche
     d/dt(BAXca) <- -R50_disso_BIM_BAXc - R51_disso_tBID_BAXc - R52_disso_PUMA_BAXc + R53_disso_BAXca -
-      BAXca * kelimbaxbak * switche
-    d/dt(BAK_VDAC2) <- R54_complex_BAK_VDAC2 - BAK_VDAC2 * kelimbaxbak * switche
-    d/dt(VDAC2) <- -R54_complex_BAK_VDAC2 - VDAC2 * kelimbaxbak * switche + bak0 * kelimbaxbak * switche
+      BAXca * kelim_baxbak * switche
+    d/dt(BAK_VDAC2) <- R54_complex_BAK_VDAC2 - BAK_VDAC2 * kelim_baxbak * switche
+    d/dt(VDAC2) <- -R54_complex_BAK_VDAC2 - VDAC2 * kelim_baxbak * switche + bak0 * kelim_baxbak * switche
 
     # -------------------------------------------------------------------
     # 9. Oligomerisation cascades (dimer through dodecamer)
     # -------------------------------------------------------------------
     d/dt(BAK2) <- R55_complex_BAK2 - R56_complex_BAK4 - R56_complex_BAK4 - R57_complex_BAK6 -
-      R58_complex_BAK8 - R59_complex_BAK10 - R60_complex_BAK12 - BAK2 * kelimbaxbak * switche
+      R58_complex_BAK8 - R59_complex_BAK10 - R60_complex_BAK12 - BAK2 * kelim_baxbak * switche
     d/dt(BAK4) <- R56_complex_BAK4 - R57_complex_BAK6 - R61_complex_BAK8 - R61_complex_BAK8 -
-      R62_complex_BAK10 - R63_complex_BAK12 - BAK4 * kelimbaxbak * switche
+      R62_complex_BAK10 - R63_complex_BAK12 - BAK4 * kelim_baxbak * switche
     d/dt(BAK6) <- R57_complex_BAK6 - R58_complex_BAK8 - R62_complex_BAK10 - R64_complex_BAK12 -
-      R64_complex_BAK12 - BAK6 * kelimbaxbak * switche
+      R64_complex_BAK12 - BAK6 * kelim_baxbak * switche
     d/dt(BAK8) <- R58_complex_BAK8 - R59_complex_BAK10 + R61_complex_BAK8 - R63_complex_BAK12 -
-      BAK8 * kelimbaxbak * switche
+      BAK8 * kelim_baxbak * switche
     d/dt(BAK10) <- R59_complex_BAK10 - R60_complex_BAK12 + R62_complex_BAK10 -
-      BAK10 * kelimbaxbak * switche
+      BAK10 * kelim_baxbak * switche
     d/dt(BAK12) <- R60_complex_BAK12 + R63_complex_BAK12 + R64_complex_BAK12 -
-      BAK12 * kelimbaxbak * switche
+      BAK12 * kelim_baxbak * switche
     d/dt(BAX2) <- R65_complex_BAX2 - R66_complex_BAX4 - R66_complex_BAX4 - R67_complex_BAX6 -
-      R68_complex_BAX8 - R69_complex_BAX10 - R70_complex_BAX12 - BAX2 * kelimbaxbak * switche
+      R68_complex_BAX8 - R69_complex_BAX10 - R70_complex_BAX12 - BAX2 * kelim_baxbak * switche
     d/dt(BAX4) <- R66_complex_BAX4 - R67_complex_BAX6 - R71_complex_BAX8 - R71_complex_BAX8 -
-      R72_complex_BAX10 - R73_complex_BAX12 - BAX4 * kelimbaxbak * switche
+      R72_complex_BAX10 - R73_complex_BAX12 - BAX4 * kelim_baxbak * switche
     d/dt(BAX6) <- R67_complex_BAX6 - R68_complex_BAX8 - R72_complex_BAX10 - R74_complex_BAX12 -
-      R74_complex_BAX12 - BAX6 * kelimbaxbak * switche
+      R74_complex_BAX12 - BAX6 * kelim_baxbak * switche
     d/dt(BAX8) <- R68_complex_BAX8 - R69_complex_BAX10 + R71_complex_BAX8 - R73_complex_BAX12 -
-      BAX8 * kelimbaxbak * switche
+      BAX8 * kelim_baxbak * switche
     d/dt(BAX10) <- R69_complex_BAX10 - R70_complex_BAX12 + R72_complex_BAX10 -
-      BAX10 * kelimbaxbak * switche
+      BAX10 * kelim_baxbak * switche
     d/dt(BAX12) <- R70_complex_BAX12 + R73_complex_BAX12 + R74_complex_BAX12 -
-      BAX12 * kelimbaxbak * switche
+      BAX12 * kelim_baxbak * switche
 
     # -------------------------------------------------------------------
     # 10. MOMP readout. Pore is the percent of total BAX + BAK sitting in
@@ -604,6 +604,6 @@ Derippe_2024_venetoclax_apoptosis_qsp <- function() {
     # message names the first two ini() entries, not the offending ones.)
     Pore <- 100 * (6 * BAK6 + 8 * BAK8 + 10 * BAK10 + 12 * BAK12 +
                      6 * BAX6 + 8 * BAX8 + 10 * BAX10 + 12 * BAX12) / ((bak0) + (baxc0))
-    d/dt(TimeAbove) <- (Pore > porethreshold)
+    d/dt(TimeAbove) <- (Pore > pore_threshold)
   })
 }

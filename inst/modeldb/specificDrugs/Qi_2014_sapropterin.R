@@ -85,8 +85,8 @@ Qi_2014_sapropterin <- function() {
 
     # Residual error -- log-transform-both-sides (LTBS) constant-CV model
     # (Eq. 5); separate magnitudes per study (Table 3 theta8 and theta9).
-    expsdpku004 <- 0.211; label("Log-scale residual SD, study PKU-004 (fraction)")  # Qi 2014 Table 3 (theta8): 21.1% CV
-    expsdpku015 <- 0.302; label("Log-scale residual SD, study PKU-015 (fraction)")  # Qi 2014 Table 3 (theta9): 30.2% CV
+    expSd_pku004 <- 0.211; label("Log-scale residual SD, study PKU-004 (fraction)")  # Qi 2014 Table 3 (theta8): 21.1% CV
+    expSd_pku015 <- 0.302; label("Log-scale residual SD, study PKU-015 (fraction)")  # Qi 2014 Table 3 (theta9): 30.2% CV
   })
 
   model({
@@ -120,7 +120,7 @@ Qi_2014_sapropterin <- function() {
     # 7. Per-study residual under the LTBS approach: STUDY_PKU015 = 1
     #    selects the pediatric-cohort residual; 0 selects the PKU-004
     #    adolescent / adult residual.
-    expSd <- expsdpku015 * STUDY_PKU015 + expsdpku004 * (1 - STUDY_PKU015)
+    expSd <- expSd_pku015 * STUDY_PKU015 + expSd_pku004 * (1 - STUDY_PKU015)
     Cc ~ lnorm(expSd)
   })
 }

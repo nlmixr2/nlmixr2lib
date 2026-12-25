@@ -79,7 +79,7 @@ Kane_2021_fosfomycin_adult <- function() {
     label("CSF compartment volume (L)")
     # Adult CSF control stream V3 = 0.15 (hardcoded, 'fixed volume of 150 mL CSF in 70Kg adult'); Figure S1 table 'V4' = 0.15 (fixed)
 
-    logitppc <- log(0.194977 / (1 - 0.194977))
+    logitkp_csf <- log(0.194977 / (1 - 0.194977))
     label("Steady-state CSF:plasma concentration ratio UPTK, held on the logit scale (fraction)")
     # Adult CSF control stream $THETA 0.194977 (6. fractional uptake into CSF); Figure S1 table 'UPTK' = 0.19
 
@@ -100,12 +100,12 @@ Kane_2021_fosfomycin_adult <- function() {
     vp <- exp(lvp)
     qcsf <- exp(lqcsf)
     v_csf <- exp(lv_csf)
-    ppc <- expit(logitppc)
+    kp_csf <- expit(logitkp_csf)
 
     kel <- cl / vc
     k12 <- q / vc
     k21 <- q / vp
-    k_central_csf <- qcsf * ppc / vc
+    k_central_csf <- qcsf * kp_csf / vc
     k_csf_central <- qcsf / v_csf
 
     d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1 -

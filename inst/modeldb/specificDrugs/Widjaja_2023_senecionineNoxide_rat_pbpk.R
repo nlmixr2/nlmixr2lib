@@ -264,8 +264,8 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     "pc_slowly_perfused_sen",
     "pc_slowly_perfused_seno",
     "s9l",
-    "vmaxlim1c",
-    "vmaxlm2c"
+    "vmax_lim1c",
+    "vmax_lm2c"
   )
 
   population <- list(
@@ -375,7 +375,7 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # =====================================================================
     fbw <- fixed(0.0164)
     label("Fraction of feces to body weight; g feces per g bw (unitless)") # Table 1S, FBW (Hoskins & Zamcheck 1968)
-    vmaxlim1c <- fixed(0.32)
+    vmax_lim1c <- fixed(0.32)
     label("Unscaled Vmax for anaerobic SENO reduction to SEN by gut microbiota; per g feces (umol/h/g)") # Table 1S, VmaxLIM1c
     kmlim1 <- fixed(35.09)
     label("Km for anaerobic SENO reduction to SEN by gut microbiota (umol/L)") # Table 1S, KmLIM1
@@ -383,7 +383,7 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     label("Liver S9 protein yield; S9 protein per g liver (mg/g)") # Table 1S, S9L (Punt 2008)
     lslopec <- fixed(0.0012)
     label("Unscaled slope (Vmax/Km) of aerobic SENO reduction to SEN by liver S9; per mg S9 (mL/min/mg)") # Table 1S, Lslopec
-    vmaxlm2c <- fixed(0.56)
+    vmax_lm2c <- fixed(0.56)
     label("Unscaled Vmax for aerobic SEN depletion (overall metabolism) by liver S9; per mg S9 (nmol/min/mg)") # Table 1S, VmaxLM2c
     kmlm2 <- fixed(24.39)
     label("Km for aerobic SEN depletion by liver S9 (umol/L)") # Table 1S, KmLM2
@@ -434,12 +434,12 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     QS <- fq_slowly_perfused * qc
     # ---- scaled rate constants (umol/h, or L/h for first-order slopes) --
     # Gut microbiota: umol/h/g feces -> umol/h over the fecal mass.
-    VmaxLIM1 <- vmaxlim1c * fbw * bw * 1000
+    VmaxLIM1 <- vmax_lim1c * fbw * bw * 1000
     # Liver S9 first-order slopes: mL/min/mg -> L/h over the whole S9 pool.
     Lslope <- lslopec / 1000 * 60 * s9l * L * bw
     Lslope2 <- lslope2c / 1000 * 60 * s9l * L * bw
     # Liver S9 capacity-limited Vmax: nmol/min/mg -> umol/h over the S9 pool.
-    VmaxLM2 <- vmaxlm2c / 1000 * 60 * s9l * L * bw
+    VmaxLM2 <- vmax_lm2c / 1000 * 60 * s9l * L * bw
 
     # =====================================================================
     # Concentrations (umol/L). CV* are venous-equilibrium concentrations

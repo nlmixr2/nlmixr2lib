@@ -224,17 +224,17 @@ Hoefman_2021_asp8232 <- function() {
     emax    <- 0.0753      ; label("Emax of the creatinine-transporter-inhibition effect on sCr; proportional (unitless)")  # Table 1, theta_13 = 0.0753, RSE 17%
     ltvuvol <- log(2.01)   ; label("Baseline urine volume for typical BSA (L/day)")                                    # Table 1, theta_15 = 2.01, RSE 2.7%
     ltvucr  <- log(5.30)   ; label("Baseline uCr for males with typical baseline urine volume and BSA (mM)")           # Table 1, theta_17 = 5.30, RSE 3.2%
-    volslp  <- 0.304       ; label("Slope of the urine-volume-to-uCr link; per deviation of uvol_i from TVuvol (1/L)")    # Table 1, theta_18 = 0.304, RSE 13%
-    uacrsc  <- 0.858       ; label("UACR scale factor; ratio of FMV UACR to 24-h collection UACR (unitless)")          # Table 1, theta_20 = 0.858, RSE 2.5%
-    aerprog <- 0.430       ; label("AER progression rate; multiplied by TAFD/10000; zero for ASP8232-treated subjects (unitless)")  # Table 1, theta_21 = 0.430, RSE 38%
+    vol_slp  <- 0.304       ; label("Slope of the urine-volume-to-uCr link; per deviation of uvol_i from TVuvol (1/L)")    # Table 1, theta_18 = 0.304, RSE 13%
+    uacr_sc  <- 0.858       ; label("UACR scale factor; ratio of FMV UACR to 24-h collection UACR (unitless)")          # Table 1, theta_20 = 0.858, RSE 2.5%
+    aer_prog <- 0.430       ; label("AER progression rate; multiplied by TAFD/10000; zero for ASP8232-treated subjects (unitless)")  # Table 1, theta_21 = 0.430, RSE 38%
     lic50   <- log(5.95)   ; label("logIC50 of the albuminuria-lowering sigmoid Imax; on log-transformed Cu scale (unitless)")  # Table 1, theta_23 = 5.95, RSE 4.7%
     hill    <- fixed(10)   ; label("Hill coefficient of the albuminuria-lowering sigmoid Imax (unitless)")      # Table 1, theta_24 = 10 [FIXED]
-    sexscr  <- 0.770       ; label("Sex effect on baseline sCr and uCr; female = 0.770 * male (unitless)")                        # Table 1, theta_25 = 0.770, RSE 2.4%
-    agescr  <- -0.595      ; label("Age power exponent on baseline sCr; (AGE/70)^ageSCr; negative gives paper-stated 'sCr decreases with age' (unitless)")  # Table 1, theta_26 = -0.595, RSE 17%
-    albaer  <- -3.86       ; label("Baseline-albumin power exponent on baseline AER; (ALB/42)^albAer; negative gives paper-stated 'AER decreases with increasing baseline serum albumin' (unitless)")  # Table 1, theta_27 = -3.86, RSE 22%
-    sexegfr <- 0.829       ; label("Sex effect on baseline eGFR CysC; female = 0.829 * male (unitless)")                         # Table 1, theta_28 = 0.829, RSE 5.3%
-    bsauvol <- 0.732       ; label("BSA power exponent on baseline urine volume; (2.034/BSA)^bsaUvol; positive gives paper-stated 'urine volume decreases with BSA' (unitless)")  # Table 1, theta_29 = 0.732, RSE 41%
-    bsaucr  <- 1.21        ; label("BSA power exponent on baseline uCr; (2.034/BSA)^bsaUCr; positive gives paper-stated 'uCr decreases with BSA' (unitless)")  # Table 1, theta_30 = 1.21, RSE 19%
+    sex_scr  <- 0.770       ; label("Sex effect on baseline sCr and uCr; female = 0.770 * male (unitless)")                        # Table 1, theta_25 = 0.770, RSE 2.4%
+    age_scr  <- -0.595      ; label("Age power exponent on baseline sCr; (AGE/70)^ageSCr; negative gives paper-stated 'sCr decreases with age' (unitless)")  # Table 1, theta_26 = -0.595, RSE 17%
+    alb_aer  <- -3.86       ; label("Baseline-albumin power exponent on baseline AER; (ALB/42)^albAer; negative gives paper-stated 'AER decreases with increasing baseline serum albumin' (unitless)")  # Table 1, theta_27 = -3.86, RSE 22%
+    sex_egfr <- 0.829       ; label("Sex effect on baseline eGFR CysC; female = 0.829 * male (unitless)")                         # Table 1, theta_28 = 0.829, RSE 5.3%
+    bsa_uvol <- 0.732       ; label("BSA power exponent on baseline urine volume; (2.034/BSA)^bsaUvol; positive gives paper-stated 'urine volume decreases with BSA' (unitless)")  # Table 1, theta_29 = 0.732, RSE 41%
+    bsa_ucr  <- 1.21        ; label("BSA power exponent on baseline uCr; (2.034/BSA)^bsaUCr; positive gives paper-stated 'uCr decreases with BSA' (unitless)")  # Table 1, theta_30 = 1.21, RSE 19%
     ec50    <- fixed(52.9) ; label("EC50 of the creatinine-transporter-inhibition Emax on sCr; from a separate multi-trial PopPK model, data on file (nM)")  # Table 1, theta_31 = 52.9 [FIXED, data on file]
     ampli   <- 0.0783      ; label("Amplitude of the eGFR CysC circadian rhythm; fraction of baseline (fraction)")               # Table 1, theta_32 = 0.0783, RSE 46%
     tmax    <- 10.5        ; label("Time of maximum of the eGFR CysC circadian wave (h)")                          # Table 1, theta_33 = 10.5, RSE 15%
@@ -247,7 +247,7 @@ Hoefman_2021_asp8232 <- function() {
     etaltvucr    ~ 0.0479  # Table 2, x^2 = 0.0479, RSE 17%
     etaegfrt     ~ 0.0559  # Table 2, x^2 = 0.0559, RSE 22%
     etaampli     ~ 1.18    # Table 2, x^2 = 1.18, RSE 57%
-    etaaerprog   ~ 1.01    # Table 2, x^2 = 1.01, RSE 23%
+    etaaer_prog   ~ 1.01    # Table 2, x^2 = 1.01, RSE 23%
     etaemax      ~ 0.467   # Table 2, x^2 = 0.467, RSE 43%
 
     # --- Residual error (Table 2) ---
@@ -264,23 +264,23 @@ Hoefman_2021_asp8232 <- function() {
     # ------------------------------------------------------------------
     # 1. Individual typical baselines with covariate effects
     # ------------------------------------------------------------------
-    TVeGFR_i <- exp(ltvegfr) * (sexegfr ^ SEXF)
+    TVeGFR_i <- exp(ltvegfr) * (sex_egfr ^ SEXF)
     eGFR0    <- TVeGFR_i * exp(etaltvegfr)
 
-    TVAER_i  <- exp(ltvaer) * ((ALB / 42) ^ albaer)
+    TVAER_i  <- exp(ltvaer) * ((ALB / 42) ^ alb_aer)
     AER0     <- TVAER_i * exp(etaltvaer)
 
-    TVsCr_i  <- exp(ltvscr) * (sexscr ^ SEXF) * ((AGE / 70) ^ agescr)
+    TVsCr_i  <- exp(ltvscr) * (sex_scr ^ SEXF) * ((AGE / 70) ^ age_scr)
     sCr0     <- TVsCr_i * exp(etaltvscr)
 
-    TVuvol_i <- exp(ltvuvol) * ((2.034 / BSA) ^ bsauvol)
+    TVuvol_i <- exp(ltvuvol) * ((2.034 / BSA) ^ bsa_uvol)
     uvol_i   <- TVuvol_i * exp(etaltvuvol)
 
     # Per Eq. 7 (Hoefman 2021): uCr is proportional to uvol via volSlp; the
     # baseline typical uCr additionally carries sex and BSA effects
     # (theta_25 = sexSCr; theta_30 = bsaUCr). We combine both.
-    TVuCr_i  <- exp(ltvucr) * (sexscr ^ SEXF) * ((2.034 / BSA) ^ bsaucr)
-    uCr_i    <- TVuCr_i * (1 + volslp * (uvol_i - TVuvol_i)) * exp(etaltvucr)
+    TVuCr_i  <- exp(ltvucr) * (sex_scr ^ SEXF) * ((2.034 / BSA) ^ bsa_ucr)
+    uCr_i    <- TVuCr_i * (1 + vol_slp * (uvol_i - TVuvol_i)) * exp(etaltvucr)
 
     # ------------------------------------------------------------------
     # 2. Time and drug-exposure inputs
@@ -314,7 +314,7 @@ Hoefman_2021_asp8232 <- function() {
     # 4. AER progression + drug effects (Eq. 4 + Eq. 9)
     # ------------------------------------------------------------------
     # AER progression rate: individual eta on log scale; zero for treated
-    aerProg_i <- aerprog * exp(etaaerprog) * (1 - ON_TREATMENT)
+    aerProg_i <- aer_prog * exp(etaaer_prog) * (1 - ON_TREATMENT)
 
     # Filtration link (individual-adjusted): (1 + aerFilt * (eGFR_i * BSA / 2.034 - TVeGFR_i))
     aer_filt  <- 1 + aerfilt * (eGFR_i * BSA / 2.034 - TVeGFR_i)
@@ -345,7 +345,7 @@ Hoefman_2021_asp8232 <- function() {
     # ------------------------------------------------------------------
     # 6. UACR algebraic (Eq. 1)
     # ------------------------------------------------------------------
-    UACR_i <- uacrsc * AER_i / (uvol_i * uCr_i)
+    UACR_i <- uacr_sc * AER_i / (uvol_i * uCr_i)
 
     # ------------------------------------------------------------------
     # 7. Outputs and residual error

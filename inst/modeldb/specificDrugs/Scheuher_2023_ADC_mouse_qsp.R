@@ -106,7 +106,7 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     lkoutpl <- log(3.95e-5 * 3600); label("Payload efflux k_out_PL (1/h)")          # Table S2b: 3.95e-5 /s (T-DM1)
 
     # Payload partition coefficient in tumor tissue
-    lpcpl <- log(0.51); label("Payload tumor partition coefficient Pc_PL (unitless)")   # Table S2b: 0.51 (T-DM1)
+    lkp_tumor_pl <- log(0.51); label("Payload tumor partition coefficient Pc_PL (unitless)")   # Table S2b: 0.51 (T-DM1)
 
     # Cell / target constants
     lvcell    <- fixed(log(2e-12));  label("Volume of a cell (L)")                     # Table S2b: 2e-12 L typical
@@ -149,13 +149,13 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     # PD parameters (N87 T-DM1 default, Table S2c)
     # -------------------------------------------------------------------
     lpsi <- fixed(log(20)); label("Growth-phase-switch parameter psi (unitless)")                 # Table S2c: 20
-    lvtumor_max <- fixed(log(5e-3)); label("Maximum tumor volume V_tumor_max (L)")     # Table S2c: 5e-3 L (assumed)
-    lvtumor_i <- log(2e-4); label("Initial tumor volume V_tumor_i (L)")                # 200 mm^3 typical mouse xenograft start (2e-4 L = 200 mm^3)
+    lv_tumor_max <- fixed(log(5e-3)); label("Maximum tumor volume V_tumor_max (L)")     # Table S2c: 5e-3 L (assumed)
+    lv_tumor_initial <- log(2e-4); label("Initial tumor volume V_tumor_i (L)")                # 200 mm^3 typical mouse xenograft start (2e-4 L = 200 mm^3)
 
     lkkill_max <- log(0.31 / 24); label("Maximum tumor kill rate kkill_max; N87+T-DM1 (1/h)")  # Table S2c N87+T-DM1: 0.31 /day = 0.01292 /h
     ltau      <- log(0.25 * 24); label("Kill transduction delay tau; N87+T-DM1 (h)")           # Table S2c: 0.25 day = 6 hour
     lkc50     <- log(485); label("Kill half-max concentration kc50; N87+T-DM1 (nM)")               # Table S2c: 485 nM
-    lnhill    <- fixed(log(1)); label("Hill coefficient n_Hill - N87+T-DM1 (unitless)")                        # Table S2c: 1
+    ln_hill    <- fixed(log(1)); label("Hill coefficient n_Hill - N87+T-DM1 (unitless)")                        # Table S2c: 1
 
     ltdouble <- log(12.37 * 24); label("Exponential tumor doubling time t_double; N87 (h)")   # Table S2c: 12.37 day = 296.88 hour
     lklin    <- log(189.56 / 24); label("Linear tumor growth rate k_lin; N87 (mm^3/h)")        # Table S2c: 189.56 mm^3/day = 7.898 mm^3/h
@@ -184,7 +184,7 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     koffpl     <- konpl * kdpl
     kinpl      <- exp(lkinpl)
     koutpl     <- exp(lkoutpl)
-    Pcpl       <- exp(lpcpl)
+    Pcpl       <- exp(lkp_tumor_pl)
     Vcell      <- exp(lvcell)
     RPCher2    <- exp(lrpcher2)
     Tpercell   <- exp(ltpercell)
@@ -210,13 +210,13 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     eps_pl     <- exp(leps_pl)
 
     psi        <- exp(lpsi)
-    Vtumor_max <- exp(lvtumor_max)
-    Vtumor_i   <- exp(lvtumor_i)
+    Vtumor_max <- exp(lv_tumor_max)
+    Vtumor_i   <- exp(lv_tumor_initial)
 
     kkill_max <- exp(lkkill_max)
     tau_kill <- exp(ltau)
     kc50     <- exp(lkc50)
-    nHill    <- exp(lnhill)
+    nHill    <- exp(ln_hill)
     tdouble  <- exp(ltdouble)
     klin_h   <- exp(lklin)      # mm^3/h
 

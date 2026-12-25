@@ -221,19 +221,19 @@ Sokolov_2019_antipcsk9_qsp <- function() {
     v_plasma <- fixed(2.75); label("Plasma volume (L)") # Table S2, taken from the literature (ref 20)
     lamtg <- 0.34; label("Influence of triglyceride on HDL-C (unitless)") # Table S2, fitted, 95% CI [0.23; 0.47]
     lamapob <- fixed(0.654); label("Non-HDL-C to apoB conversion coefficient (unitless)") # Table S2, 'calculated'; printed there as -0.654, sign corrected -- see vignette Errata
-    lamtgvldl <- fixed(0.78); label("Fraction of the plasma triglyceride pool carried by VLDL (unitless)") # Methods: 'primarily divided between VLDL (78%) and LDL (22%) particles'
-    lamtgldl <- fixed(0.22); label("Fraction of the plasma triglyceride pool carried by LDL (unitless)") # Methods: 'primarily divided between VLDL (78%) and LDL (22%) particles'
-    lamapobldl <- fixed(0.9); label("Fraction of plasma apoB carried by LDL particles (unitless)") # Methods: 'LDL contributes approximately 90% to plasma apoB content in healthy subjects'
-    lamapobvldl <- fixed(0.1); label("Fraction of plasma apoB carried by VLDL particles (unitless)") # Methods: complement of the 90% LDL apoB contribution
+    lamtg_vldl <- fixed(0.78); label("Fraction of the plasma triglyceride pool carried by VLDL (unitless)") # Methods: 'primarily divided between VLDL (78%) and LDL (22%) particles'
+    lamtg_ldl <- fixed(0.22); label("Fraction of the plasma triglyceride pool carried by LDL (unitless)") # Methods: 'primarily divided between VLDL (78%) and LDL (22%) particles'
+    lamapo_bldl <- fixed(0.9); label("Fraction of plasma apoB carried by LDL particles (unitless)") # Methods: 'LDL contributes approximately 90% to plasma apoB content in healthy subjects'
+    lamapo_bvldl <- fixed(0.1); label("Fraction of plasma apoB carried by VLDL particles (unitless)") # Methods: complement of the 90% LDL apoB contribution
 
     # --- Baselines. Table S2 marks PCSK9, LDL-C, Lp(a) and HDL-C baselines
     #     'taken from each arm of each trial' and tabulates no pooled value;
     #     only the VLDL-C baseline carries a number. See vignette Errata.
-    baselinepcsk9 <- fixed(6.3832); label("Baseline plasma PCSK9 amount (nmol)") # back-solved from Table 1 -- not printed in any source; see vignette Errata
-    baselinevldlc <- fixed(23.166); label("Baseline VLDL-C (mg/dL)") # Table S2, median across the evolocumab and inclisiran trials
-    baselineldlc <- fixed(100); label("Baseline LDL-C (mg/dL)") # not printed in any source; rounded placeholder, see vignette Errata
-    baselinehdlc <- fixed(50); label("Baseline HDL-C (mg/dL)") # not printed in any source; rounded placeholder, see vignette Errata
-    baselinelpa <- fixed(30); label("Baseline Lp(a) (mg/dL)") # not printed in any source; rounded placeholder, see vignette Errata
+    baseline_pcsk9 <- fixed(6.3832); label("Baseline plasma PCSK9 amount (nmol)") # back-solved from Table 1 -- not printed in any source; see vignette Errata
+    baseline_vldlc <- fixed(23.166); label("Baseline VLDL-C (mg/dL)") # Table S2, median across the evolocumab and inclisiran trials
+    baseline_ldlc <- fixed(100); label("Baseline LDL-C (mg/dL)") # not printed in any source; rounded placeholder, see vignette Errata
+    baseline_hdlc <- fixed(50); label("Baseline HDL-C (mg/dL)") # not printed in any source; rounded placeholder, see vignette Errata
+    baseline_lpa <- fixed(30); label("Baseline Lp(a) (mg/dL)") # not printed in any source; rounded placeholder, see vignette Errata
 
     # --- Alirocumab ------------------------------------------------------
     mwaliro <- fixed(146000); label("Alirocumab molecular weight (g/mol)") # Table S2, taken from the FDA report
@@ -287,7 +287,7 @@ Sokolov_2019_antipcsk9_qsp <- function() {
     #    VLDL-C concentration was fixed at baseline level and did not
     #    change in response to treatment."
     # ===================================================================
-    VLDLc <- baselinevldlc
+    VLDLc <- baseline_vldlc
 
     # ===================================================================
     # 3. Dose unit conversion, equation 10:
@@ -319,7 +319,7 @@ Sokolov_2019_antipcsk9_qsp <- function() {
     #    printed evolocumab PCSK9 statistics of Table 1 to within 0.4
     #    percentage points; see the vignette Errata.
     # ===================================================================
-    d/dt(pcsk9) <- kpcsk9deg * baselinepcsk9 *
+    d/dt(pcsk9) <- kpcsk9deg * baseline_pcsk9 *
       (1 - imaxaln * liver_aln / (liver_aln + id50aln)) *
       (1 - imaxinc * liver_inc / (liver_inc + id50inc)) -
       kpcsk9deg * pcsk9 -
@@ -332,7 +332,7 @@ Sokolov_2019_antipcsk9_qsp <- function() {
     #    to its baseline; clearance is first-order and scaled by the
     #    relative free LDL-receptor number.
     # ===================================================================
-    d/dt(ldl) <- kldlcdeg * baselineldlc * (VLDLc / baselinevldlc) -
+    d/dt(ldl) <- kldlcdeg * baseline_ldlc * (VLDLc / baseline_vldlc) -
       kldlcdeg * ldl * ldlr
 
     # ===================================================================
@@ -342,14 +342,14 @@ Sokolov_2019_antipcsk9_qsp <- function() {
     #    endocytic-internalization feedback). Starts at 1 by construction.
     # ===================================================================
     d/dt(ldlr) <- kldlrturn -
-      kldlrturn * ldlr * (pcsk9 / baselinepcsk9)^n1 * (ldl / baselineldlc)^n2
+      kldlrturn * ldlr * (pcsk9 / baseline_pcsk9)^n1 * (ldl / baseline_ldlc)^n2
 
     # ===================================================================
     # 7. Lp(a), equation 4. Parallel LDL-receptor-independent and
     #    LDL-receptor-dependent clearance; synthesis is set so that the
     #    state holds at baseline when ldlr is 1.
     # ===================================================================
-    d/dt(lpa) <- (klpadeg + klpadeg2) * baselinelpa -
+    d/dt(lpa) <- (klpadeg + klpadeg2) * baseline_lpa -
       (klpadeg + klpadeg2 * ldlr) * lpa
 
     # ===================================================================
@@ -410,10 +410,10 @@ Sokolov_2019_antipcsk9_qsp <- function() {
     #     baseline levels". The LDL-receptor state is a ratio to baseline
     #     and therefore starts at 1.
     # ===================================================================
-    pcsk9(0) <- baselinepcsk9
-    ldl(0) <- baselineldlc
+    pcsk9(0) <- baseline_pcsk9
+    ldl(0) <- baseline_ldlc
     ldlr(0) <- 1
-    lpa(0) <- baselinelpa
+    lpa(0) <- baseline_lpa
 
     # ===================================================================
     # 13. Algebraic readouts.
@@ -436,12 +436,12 @@ Sokolov_2019_antipcsk9_qsp <- function() {
     #     at baseline is lamapoB * (baseline non-HDL-C), a positive mass
     #     concentration.
     # ===================================================================
-    TG <- (VLDLc / baselinevldlc) * lamtgvldl + (ldl / baselineldlc) * lamtgldl
-    HDLc <- baselinehdlc * (1 - lamtg * (TG - 1))
+    TG <- (VLDLc / baseline_vldlc) * lamtg_vldl + (ldl / baseline_ldlc) * lamtg_ldl
+    HDLc <- baseline_hdlc * (1 - lamtg * (TG - 1))
     TC <- HDLc + ldl + VLDLc
     NonHDLc <- TC - HDLc
-    ApoB <- lamapob * (baselineldlc + baselinevldlc) *
-      (lamapobldl * (ldl / baselineldlc) + lamapobvldl * (VLDLc / baselinevldlc))
+    ApoB <- lamapob * (baseline_ldlc + baseline_vldlc) *
+      (lamapo_bldl * (ldl / baseline_ldlc) + lamapo_bvldl * (VLDLc / baseline_vldlc))
 
     # Plasma concentrations. The Methods state that "PCSK9 plasma
     # concentrations were subsequently calculated by dividing the derived

@@ -41,7 +41,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     "fv_kidney_vascular",
     "fv_tubule",
     "kasc",
-    "pself"
+    "ps_lung_elf"
   )
 
   compartmentData <- list(
@@ -128,7 +128,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     fq_adipose <- fixed(0.060); label("Fraction of plasma flow to adipose (unitless)")       # Table S1 FQ adipose = 0.060
     fq_gut <- fixed(0.131); label("Fraction of plasma flow to gut (unitless)")               # Table S1 FQ GI = 0.131
     fq_spleen <- fixed(0.017); label("Fraction of plasma flow to spleen (unitless)")         # Table S1 FQ spleen = 0.017
-    fq_hepart <- fixed(0.07); label("Fraction of plasma flow to hepatic artery (unitless)")  # Table S1 FQ hepatic artery = 0.07
+    fq_hepatic_artery <- fixed(0.07); label("Fraction of plasma flow to hepatic artery (unitless)")  # Table S1 FQ hepatic artery = 0.07
     fq_kidney <- fixed(0.174); label("Fraction of plasma flow to kidney (unitless)")         # Table S1 FQ kidney = 0.174
 
     fvol_arterial <- fixed(0.02); label("Arterial blood volume as a fraction of body weight (unitless)")   # Table S1 FV artery = 0.02
@@ -176,7 +176,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     clreab <- fixed(0.0563); label("Tubular reabsorption clearance (L/h)")                    # $THETA CLREAB = 0.0563 FIX; Table 1 Clreab = 0.06 = 9*urine flow
     kbind <- fixed(0.091); label("Renal non-specific binding rate constant (1/h)")           # $THETA KBIND = 0.091 FIX; Table 1 Kbind = 0.091
     kunbind <- fixed(0.0145); label("Renal non-specific unbinding rate constant (1/h)")      # $THETA KUNBIND = 0.0145 FIX; Table 1 Kunbind = 0.0145
-    pself <- fixed(1.99); label("Lung<->ELF permeability-rate product (L/h)")                 # $THETA PSELF = 1.99 FIX; Table 1 = Papplung*SAlung*3.6 = 1.99
+    ps_lung_elf <- fixed(1.99); label("Lung<->ELF permeability-rate product (L/h)")                 # $THETA PSELF = 1.99 FIX; Table 1 = Papplung*SAlung*3.6 = 1.99
 
     # ----------------------------------------------------------------
     # Estimated parameters (NONMEM $THETA without FIX).
@@ -227,7 +227,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     q_adipose <- fq_adipose * co
     q_gut <- fq_gut * co
     q_spleen <- fq_spleen * co
-    q_hepart <- fq_hepart * co
+    q_hepart <- fq_hepatic_artery * co
     q_kidney <- fq_kidney * co
     q_liver <- q_hepart + q_gut + q_spleen
     q_rest <- co - (q_muscle + q_kidney + q_heart + q_liver + q_brain + q_skin + q_adipose)
@@ -332,7 +332,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     d/dt(a_adipose) <- q_adipose * cart - q_adipose * (cadi / kp_adipose)
     d/dt(a_gut) <- q_gut * cart - q_gut * (cgi / kp_gut)
     d/dt(a_lung) <- q_lung * cven - q_lung * (clun / kp_lung) -
-      pself * (clun / kpu_lung) + pself * celf * fuelf
+      ps_lung_elf * (clun / kpu_lung) + ps_lung_elf * celf * fuelf
     d/dt(a_liver) <- q_hepart * cart + q_spleen * (cspl / kp_spleen) +
       q_gut * (cgi / kp_gut) - q_liver * (cliv / kp_liver) -
       clint * fup * (cliv / kp_liver)
@@ -345,7 +345,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     d/dt(a_kidney_bound) <- kbind * a_kidney_ev - kunbind * a_kidney_bound
     d/dt(a_rest) <- q_rest * cart - q_rest * (crest / kp_rest)
     d/dt(depot) <- -kasc * depot
-    d/dt(a_elf) <- pself * (clun / kpu_lung) - pself * celf * fuelf - cl_elf * celf
+    d/dt(a_elf) <- ps_lung_elf * (clun / kpu_lung) - ps_lung_elf * celf * fuelf - cl_elf * celf
 
     # ================================================================
     # 6. Observations. Plasma (venous) is the error-bearing endpoint; the

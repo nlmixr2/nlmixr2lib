@@ -232,12 +232,12 @@ weights from 0.25 to 0.6.
 ```{r static-sim}
 conditions <- list(
   "Control" = character(0),
-  "IL1" = "w_inputil1",
-  "TGFB" = "w_inputtgfb",
-  "AngII" = "w_inputangii",
-  "IL1 + NP" = c("w_inputil1", "w_inputnp"),
-  "TGFB + ET1" = c("w_inputtgfb", "w_inputet1"),
-  "AngII + NE" = c("w_inputne", "w_inputangii")
+  "IL1" = "w_input_il1",
+  "TGFB" = "w_input_tgfb",
+  "AngII" = "w_input_angii",
+  "IL1 + NP" = c("w_input_il1", "w_input_np"),
+  "TGFB + ET1" = c("w_input_tgfb", "w_input_et1"),
+  "AngII + NE" = c("w_input_ne", "w_input_angii")
 )
 static_design <- expand.grid(drug = c("none", drugs$drug), condition = names(conditions),
   stringsAsFactors = FALSE)

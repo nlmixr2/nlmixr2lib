@@ -170,7 +170,7 @@ Cha_2025_phage_invitro_qsp <- function() {
     # Correlated block (Table S1 correlation matrix): B0, kdeath, kgrowth,
     # kDP, log10C. Covariances = corr * sd_i * sd_j (verified positive
     # definite). Order matches the block LHS below.
-    etalB0 + etalkdeath + etalkgrow + etalkdp + etalog10c ~ c(
+    etalB0 + etalkdeath + etalkgrow + etalk_dp + etalog10c ~ c(
       0.7385279,
       -0.2586569, 1.667865,
       -0.09421491, 0.1349079, 0.09782959,
@@ -203,7 +203,7 @@ Cha_2025_phage_invitro_qsp <- function() {
     B0 <- exp(lB0 + etalB0)
     kgrowth <- exp(lkgrow + etalkgrow)
     kdeath <- exp(lkdeath + etalkdeath)
-    kDP <- exp(lkdp + etalkdp)
+    kDP <- exp(lkdp + etalk_dp)
     C <- 10^(log10c + etalog10c)
 
     kinfW_MPA <- 10^(log10kinfw_mpa + etalog10kinfw_mpa)

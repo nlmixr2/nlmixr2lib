@@ -175,10 +175,10 @@ McNally_2021_dphp_pbpk <- function() {
     "fb_dphp",
     "fb_mphp",
     "fq_hepatic_artery",
-    "fracdosehep",
-    "fracdoselymph",
-    "fracmetabcx",
-    "fracmetabmoh",
+    "frac_dose_hep",
+    "frac_dose_lymph",
+    "frac_metab_cx",
+    "frac_metab_moh",
     "fvol_lymph",
     "giperm1",
     "giperm2",
@@ -188,6 +188,8 @@ McNally_2021_dphp_pbpk <- function() {
     "k1lymph",
     "kemax",
     "kemin",
+    "kp_rbc_dphp",
+    "kp_rbc_mphp",
     "lymphswitch",
     "microsome_prot",
     "mphp_half_life",
@@ -196,20 +198,18 @@ McNally_2021_dphp_pbpk <- function() {
     "mwmphp",
     "mwmphpcx",
     "mwmphpoh",
-    "pbab",
-    "pbam",
-    "pfab",
-    "pfam",
-    "pgub",
-    "pgum",
-    "plib",
-    "plim",
-    "prpdb",
-    "prpdm",
-    "pspdb",
-    "pspdm",
-    "pstb",
-    "pstm"
+    "pc_fat_dphp",
+    "pc_fat_mphp",
+    "pc_gut_dphp",
+    "pc_gut_mphp",
+    "pc_liver_dphp",
+    "pc_liver_mphp",
+    "pc_rapidly_perfused_dphp",
+    "pc_rapidly_perfused_mphp",
+    "pc_slowly_perfused_dphp",
+    "pc_slowly_perfused_mphp",
+    "pc_stomach_dphp",
+    "pc_stomach_mphp"
   )
 
   # The oral dose is split across three absorption routes via bioavailability.
@@ -292,34 +292,34 @@ McNally_2021_dphp_pbpk <- function() {
     # DPHP calibrated (Table 4): Pbab, Pgub, Plib; others in-silico (Table 1)
     # MPHP calibrated (Table 4): PbaM, PliM, PguM; others in-silico (Table 1)
     # =====================================================================
-    pbab <- fixed(22.92)
+    kp_rbc_dphp <- fixed(22.92)
     label("DPHP blood-cell:plasma partition coefficient (unitless)") # Table 4 calibrated posterior median (Table 1 in-silico 3.01)
-    pfab <- fixed(63.38)
+    pc_fat_dphp <- fixed(63.38)
     label("DPHP fat:blood partition coefficient (unitless)") # Table 1 (Adipose 63.4); MCSim Pfab
-    pgub <- fixed(20)
+    pc_gut_dphp <- fixed(20)
     label("DPHP gut:blood partition coefficient (unitless)") # Table 4 calibrated posterior median (Table 1 in-silico 7.4)
-    pstb <- fixed(7.4)
+    pc_stomach_dphp <- fixed(7.4)
     label("DPHP stomach:blood partition coefficient (unitless)") # Table 1 (Gut surrogate 7.4); MCSim Pstb
-    prpdb <- fixed(3.7)
+    pc_rapidly_perfused_dphp <- fixed(3.7)
     label("DPHP rapidly-perfused:blood partition coefficient (unitless)") # Table 1 (Rapidly perfused 3.7); MCSim Prpdb
-    pspdb <- fixed(3.29)
+    pc_slowly_perfused_dphp <- fixed(3.29)
     label("DPHP slowly-perfused:blood partition coefficient (unitless)") # Table 1 (Muscle 3.29); MCSim Pspdb
-    plib <- fixed(4.22)
+    pc_liver_dphp <- fixed(4.22)
     label("DPHP liver:blood partition coefficient (unitless)") # Table 4 calibrated posterior median (Table 1 in-silico 5.89)
 
-    pbam <- fixed(31.84)
+    kp_rbc_mphp <- fixed(31.84)
     label("MPHP blood-cell:plasma partition coefficient (unitless)") # Table 4 calibrated posterior median (Table 1 in-silico 6.67)
-    pfam <- fixed(29.10)
+    pc_fat_mphp <- fixed(29.10)
     label("MPHP fat:blood partition coefficient (unitless)") # Table 1 (Adipose 29.10); MCSim PfaM
-    pgum <- fixed(38.57)
+    pc_gut_mphp <- fixed(38.57)
     label("MPHP gut:blood partition coefficient (unitless)") # Table 4 calibrated posterior median (Table 1 in-silico 25.2)
-    pstm <- fixed(25.2)
+    pc_stomach_mphp <- fixed(25.2)
     label("MPHP stomach:blood partition coefficient (unitless)") # Table 1 (Gut surrogate 25.2); MCSim PstM
-    prpdm <- fixed(12.20)
+    pc_rapidly_perfused_mphp <- fixed(12.20)
     label("MPHP rapidly-perfused:blood partition coefficient (unitless)") # Table 1 (Spleen 12.20); MCSim PrpdM
-    pspdm <- fixed(7.51)
+    pc_slowly_perfused_mphp <- fixed(7.51)
     label("MPHP slowly-perfused:blood partition coefficient (unitless)") # Table 1 (Muscle 7.51); MCSim PspdM
-    plim <- fixed(14.92)
+    pc_liver_mphp <- fixed(14.92)
     label("MPHP liver:blood partition coefficient (unitless)") # Table 4 calibrated posterior median (Table 1 in-silico 54.8)
 
     # =====================================================================
@@ -347,18 +347,18 @@ McNally_2021_dphp_pbpk <- function() {
     label("DPHP -> MPHP gut metabolic half-life (min)") # Table 4 calibrated posterior median (Table 3 default 60)
     mphp_half_life <- fixed(8.0486)
     label("MPHP -> OH-/cx-MPHP hepatic metabolic half-life (min)") # Table 3 / MCSim (experimental in vitro)
-    fracmetabmoh <- fixed(0.24)
+    frac_metab_moh <- fixed(0.24)
     label("Fraction of metabolised MPHP forming OH-MPHP (unitless)") # Table 4 calibrated posterior median (FracMetab_OH)
-    fracmetabcx <- fixed(0.011)
+    frac_metab_cx <- fixed(0.011)
     label("Fraction of metabolised MPHP forming cx-MPHP (unitless)") # Table 4 calibrated posterior median (FracMetab_cx)
 
     # =====================================================================
     # Oral dose split and gastrointestinal / lymphatic absorption
     # (MCSim code defaults; per-volunteer local values not tabulated)
     # =====================================================================
-    fracdosehep <- fixed(0.1)
+    frac_dose_hep <- fixed(0.1)
     label("Fraction of oral dose entering the hepatic route (unitless)") # Table 3 / MCSim default FracDOSEHep
-    fracdoselymph <- fixed(0.05)
+    frac_dose_lymph <- fixed(0.05)
     label("Fraction of oral dose entering the lymphatic route (unitless)") # Table 3 / MCSim default FracDOSELymph
     drinktime <- fixed(0.25)
     label("Time taken to consume the dose (h)") # Table 3 / MCSim DRINKTIME
@@ -496,13 +496,13 @@ McNally_2021_dphp_pbpk <- function() {
     Cspd <- Aspd / Vspd
     Crpd <- Arpd / Vrpd
     Cli <- Ali / Vli
-    CVfa <- Cfa / pfab
-    CVgu1 <- Cgu1 / pgub
-    CVgu2 <- Cgu2 / pgub
-    CVst <- Cst / pstb
-    CVspd <- Cspd / pspdb
-    CVli <- Cli / plib
-    CVrpd <- Crpd / prpdb
+    CVfa <- Cfa / pc_fat_dphp
+    CVgu1 <- Cgu1 / pc_gut_dphp
+    CVgu2 <- Cgu2 / pc_gut_dphp
+    CVst <- Cst / pc_stomach_dphp
+    CVspd <- Cspd / pc_slowly_perfused_dphp
+    CVli <- Cli / pc_liver_dphp
+    CVrpd <- Crpd / pc_rapidly_perfused_dphp
     GPER <- kemax / (1 + kemin * Cst)
     CV <- ((CVfa * Qfa) + (CVrpd * Qrpd) + (CVspd * Qspd) + (CVli * Qli)) / QCMC
     CA_DPHP <- (Aplasm_DPHP * (1 - fb_dphp)) / Vplas
@@ -510,11 +510,11 @@ McNally_2021_dphp_pbpk <- function() {
     # CRBC_DPHP for a CalcOutputs nmol/L quantity; in the dynamics it is the
     # RBC amount per RBC volume. See the vignette Assumptions section.
     CRBCc_DPHP <- ARBC_DPHP / VRB
-    rRBC_DPHP <- CA_DPHP - CRBCc_DPHP / pbab
+    rRBC_DPHP <- CA_DPHP - CRBCc_DPHP / kp_rbc_dphp
 
     # DPHP metabolism rates (well-stirred hepatic / gut clearance, mg/h)
-    rMetHepDPHP <- ((Qli * ClintDPHP) / (Qli + ClintDPHP / pbab)) * CVli
-    rMetGutDPHP <- ((Qgu * ClintDPHPgu) / (Qgu + ClintDPHPgu / pbab)) * CVgu1
+    rMetHepDPHP <- ((Qli * ClintDPHP) / (Qli + ClintDPHP / kp_rbc_dphp)) * CVli
+    rMetGutDPHP <- ((Qgu * ClintDPHPgu) / (Qgu + ClintDPHPgu / kp_rbc_dphp)) * CVgu1
 
     # =====================================================================
     # MPHP tissue and venous-equilibrium concentrations (mg/L)
@@ -525,19 +525,19 @@ McNally_2021_dphp_pbpk <- function() {
     CliM <- AliM / Vli
     CspdM <- AspdM / Vspd
     CrpdM <- ArpdM / Vrpd
-    CVguM <- CguM / pgum
-    CVstM <- CstM / pstm
-    CVfaM <- CfaM / pfam
-    CVliM <- CliM / plim
-    CVspdM <- CspdM / pspdm
-    CVrpdM <- CrpdM / prpdm
+    CVguM <- CguM / pc_gut_mphp
+    CVstM <- CstM / pc_stomach_mphp
+    CVfaM <- CfaM / pc_fat_mphp
+    CVliM <- CliM / pc_liver_mphp
+    CVspdM <- CspdM / pc_slowly_perfused_mphp
+    CVrpdM <- CrpdM / pc_rapidly_perfused_mphp
     CVM <- ((CVliM * Qli) + (CVfaM * Qfa) + (CVspdM * Qspd) + (CVrpdM * Qrpd)) / QCMC
     CA_MPHP <- (Aplasm_MPHP * (1 - fb_mphp)) / Vplas
     CRBCc_MPHP <- ARBC_MPHP / VRB
-    rRBC_MPHP <- CA_MPHP - CRBCc_MPHP / pbam
+    rRBC_MPHP <- CA_MPHP - CRBCc_MPHP / kp_rbc_mphp
 
     # MPHP metabolism rate (mg/h)
-    rMetHepMPHP <- ((Qli * ClintMPHP) / (Qli + ClintMPHP / pbam)) * CVliM
+    rMetHepMPHP <- ((Qli * ClintMPHP) / (Qli + ClintMPHP / kp_rbc_mphp)) * CVliM
 
     # =====================================================================
     # DPHP differential equations (dose into ABellyH/ABellylymph/ABowel via
@@ -586,9 +586,9 @@ McNally_2021_dphp_pbpk <- function() {
     # =====================================================================
     # Second-order urinary metabolites (OH-MPHP and cx-MPHP)
     # =====================================================================
-    d/dt(AMMPHPB_MOH) <- rMetHepMPHP * fracmetabmoh * (mwmphpoh / mwmphp) -
+    d/dt(AMMPHPB_MOH) <- rMetHepMPHP * frac_metab_moh * (mwmphpoh / mwmphp) -
       (k1_moh * AMMPHPB_MOH)
-    d/dt(AMMPHPB_cx) <- rMetHepMPHP * fracmetabcx * (mwmphpcx / mwmphp) -
+    d/dt(AMMPHPB_cx) <- rMetHepMPHP * frac_metab_cx * (mwmphpcx / mwmphp) -
       (k1_cx * AMMPHPB_cx)
     d/dt(AMMPHPU_MOH) <- k1_moh * AMMPHPB_MOH
     d/dt(AMMPHPU_cx) <- k1_cx * AMMPHPB_cx
@@ -596,11 +596,11 @@ McNally_2021_dphp_pbpk <- function() {
     # =====================================================================
     # Bioavailability: oral dose split across the three absorption routes
     # =====================================================================
-    f(ABellyH) <- fracdosehep
+    f(ABellyH) <- frac_dose_hep
     dur(ABellyH) <- drinktime
-    f(ABellylymph) <- fracdoselymph
+    f(ABellylymph) <- frac_dose_lymph
     dur(ABellylymph) <- drinktime
-    f(ABowel) <- 1 - fracdosehep - fracdoselymph
+    f(ABowel) <- 1 - frac_dose_hep - frac_dose_lymph
     dur(ABowel) <- drinktime
 
     # =====================================================================

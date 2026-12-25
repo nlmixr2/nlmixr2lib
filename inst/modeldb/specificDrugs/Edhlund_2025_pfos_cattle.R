@@ -38,16 +38,27 @@ Edhlund_2025_pfos_cattle <- function() {
   )
 
   paper_specific_parameters <- c(
+
     "birthwt",
+
     "cowwater",
+
+    "fvol_muscle",
+
     "gaindaily",
+
+    "kp_muscle",
+
     "mbratio",
-    "mbwfrac",
+
     "milktf",
-    "msratio",
+
     "soilfrac",
+
     "watermult",
+
     "weanday"
+
   )
 
   compartmentData <- list(
@@ -155,8 +166,8 @@ Edhlund_2025_pfos_cattle <- function() {
     # =====================================================================
     thalf <- fixed(108.9) ; label("PFOS elimination half-life (day)") # Table 2 Half-life 108.9 d; Section 2.1.1
     mbratio <- fixed(0.231) ; label("Muscle:body PFOS ratio (unitless)") # Table 2 'Muscle:Body PFOS' 0.231; Equation 2
-    mbwfrac <- fixed(0.361) ; label("Muscle mass as fraction of body weight (kg/kg)") # Table 2 'Muscle:BW' 0.361; Equation 3
-    msratio <- fixed(0.080) ; label("Muscle:serum PFOS partition (unitless)") # Table 2 'Muscle:Serum Fraction' 0.080; Section 2.1.2
+    fvol_muscle <- fixed(0.361) ; label("Muscle mass as fraction of body weight (kg/kg)") # Table 2 'Muscle:BW' 0.361; Equation 3
+    kp_muscle <- fixed(0.080) ; label("Muscle:serum PFOS partition (unitless)") # Table 2 'Muscle:Serum Fraction' 0.080; Section 2.1.2
     birthwt <- fixed(35.45) ; label("Birth weight / growth-curve intercept (kg)") # Table 2 'Birth Weight' 35.45 kg; Equation 4 intercept
     milktf <- fixed(0.0213) ; label("Milk PFOS transfer factor (day/kg)") # Table 2 'Milk Transfer Factor' 0.0213 d/kg
     cowwater <- fixed(56.47) ; label("Lactating-cow drinking water intake (L/day)") # Table 2 'Water Intake (Lactating cows)' 56.47 L; SW7!C12
@@ -225,10 +236,10 @@ Edhlund_2025_pfos_cattle <- function() {
     # Muscle PFOS concentration (ug/kg): whole-body amount x muscle:body
     # ratio, divided by muscle mass (bw x muscle:BW), ng/kg -> ug/kg
     # (Equations 2-3).
-    Cmuscle <- central * mbratio / (bw * mbwfrac) / 1000
+    Cmuscle <- central * mbratio / (bw * fvol_muscle) / 1000
     # Serum PFOS concentration (ug/L, numerically ug/kg): muscle
     # concentration divided by the muscle:serum partition (Section 2.1.2).
-    Cserum <- Cmuscle / msratio
+    Cserum <- Cmuscle / kp_muscle
     # Body weight carried as an output for diagnostics.
     BW <- bw
   })

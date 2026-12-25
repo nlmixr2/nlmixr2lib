@@ -174,7 +174,7 @@ Borsos_2026_alternariol_child_pbpk <- function() {
     label("Muscle:blood partition coefficient (unitless)") # qivivetools
     pc_kidney <- fixed(2.07)
     label("Kidney:blood partition coefficient (unitless)") # qivivetools
-    psig <- fixed(3.97)
+    pc_gut <- fixed(3.97)
     label("Gut-tissue:blood partition coefficient (unitless)") # qivivetools
     fu <- fixed(0.06)
     label("Fraction unbound in plasma (unitless)") # Lobell & Sivarajah
@@ -250,7 +250,7 @@ Borsos_2026_alternariol_child_pbpk <- function() {
     csi <- siLumen / v_small_intestine_lumen
     cli <- liLumen / v_large_intestine_lumen
     cgsi <- gut / vsi
-    cvgsi <- cgsi / psig
+    cvgsi <- cgsi / pc_gut
     cliv <- liver / vl
     cvliv <- cliv / pc_liver
     cport <- portal / vport

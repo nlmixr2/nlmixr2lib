@@ -72,12 +72,12 @@ Deshpande_2024_azithromycin_ethambutol_hfs <- function() {
     lkgrow <- fixed(log(0.69)); label("Wild-type (susceptible) growth rate rw (1/day)") # Supplementary Table S3, row 'r w': Control = 0.69 (0.52-0.75); Azithromycin + Ethambutol = Fixed
     lkgrow_res <- log(0.97); label("Resistant-mutant growth rate rm (1/day)") # Supplementary Table S3, row 'r m', Azithromycin + Ethambutol = 0.97 (0.91-0.98)
     lkmut <- log(8.32e-5); label("Rate at which the wild type seeds the resistant mutant, m (1/day)") # Supplementary Table S3, row 'm', Azithromycin + Ethambutol = 8.32e-5 (4.12e-5 to 1.0e-4)
-    log10cfumax <- 8.66; label("Shared growth-limiting capacity Kmax (log10 CFU/mL)") # Supplementary Table S3, row 'K max', Azithromycin + Ethambutol = 8.66 (8.04-9.37)
+    log10_cfumax <- 8.66; label("Shared growth-limiting capacity Kmax (log10 CFU/mL)") # Supplementary Table S3, row 'K max', Azithromycin + Ethambutol = 8.66 (8.04-9.37)
     lkkill <- log(0.94); label("First-order kill rate of the wild type by the combination, gamma_s (1/day)") # Supplementary Table S3, row 'gamma s', Azithromycin + Ethambutol = 0.94 (0.82-0.99)
 
     # Day-0 burden: not printed; read from the wild-type curve at time 0 in
     # Figure 2I.
-    log10cfu0 <- fixed(4.9); label("Day-0 wild-type bacterial burden (log10 CFU/mL)") # digitised from Figure 2I (wild-type curve and observed burden at day 0)
+    log10_cfu0 <- fixed(4.9); label("Day-0 wild-type bacterial burden (log10 CFU/mL)") # digitised from Figure 2I (wild-type curve and observed burden at day 0)
 
     addSd <- fixed(0); label("Additive residual error on log10 CFU/mL; not reported (log10 CFU/mL)") # not reported in the source
   })
@@ -86,10 +86,10 @@ Deshpande_2024_azithromycin_ethambutol_hfs <- function() {
     kgrow_res <- exp(lkgrow_res)
     kmut <- exp(lkmut)
     kkill <- exp(lkkill)
-    cfumax <- 10^log10cfumax
+    cfumax <- 10^log10_cfumax
 
     # Supplementary Methods Eq. 2 (wild type) and Eq. 3 (resistant mutant).
-    S(0) <- 10^log10cfu0
+    S(0) <- 10^log10_cfu0
     d/dt(S) <- kgrow * S * (1 - (S + R) / cfumax) - kmut * S - kkill * S
     d/dt(R) <- kgrow_res * R * (1 - (S + R) / cfumax) + kmut * S
 

@@ -234,7 +234,7 @@ vA <- volunteers[volunteers$volunteer == "A", ]
 base_ev <- make_events(vA)
 
 solve_route <- function(frac_hep, frac_lymph, label) {
-  m <- mod |> rxode2::ini(fracdosehep = frac_hep, fracdoselymph = frac_lymph)
+  m <- mod |> rxode2::ini(frac_dose_hep = frac_hep, frac_dose_lymph = frac_lymph)
   rxode2::rxSolve(
     m, base_ev,
     method = "dop853", atol = 1e-9, rtol = 1e-9, maxsteps = 1e6,

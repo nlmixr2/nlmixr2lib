@@ -164,20 +164,20 @@ HernandezLozano_2025_apramycin_mouse <- function() {
     # ---- Strain MICs used to normalize the drug effect --------------------
     # Kidney is assumed to be at pH 7.4 and bladder at pH 6 (Discussion), so
     # each organ normalizes by the MIC measured at its own pH.
-    micen591ph74 <- fixed(8); label("MIC of apramycin for EN591 at pH 7.4 (mg/L)")            # Results: MIC_EN591 = 8 mg/L at pH 7.4
-    micen591ph6 <- fixed(32); label("MIC of apramycin for EN591 at pH 6 (mg/L)")              # Results: MIC_EN591 = 32 mg/L at pH 6
-    micatccph74 <- fixed(4); label("MIC of apramycin for ATCC 700336 at pH 7.4 (mg/L)")       # Results: MIC_ATCC700336 = 4 mg/L at pH 7.4
-    micatccph6 <- fixed(16); label("MIC of apramycin for ATCC 700336 at pH 6 (mg/L)")         # Results: MIC_ATCC700336 = 16 mg/L at pH 6
+    mic_en591_ph74 <- fixed(8); label("MIC of apramycin for EN591 at pH 7.4 (mg/L)")            # Results: MIC_EN591 = 8 mg/L at pH 7.4
+    mic_en591_ph6 <- fixed(32); label("MIC of apramycin for EN591 at pH 6 (mg/L)")              # Results: MIC_EN591 = 32 mg/L at pH 6
+    mic_atcc_ph74 <- fixed(4); label("MIC of apramycin for ATCC 700336 at pH 7.4 (mg/L)")       # Results: MIC_ATCC700336 = 4 mg/L at pH 7.4
+    mic_atcc_ph6 <- fixed(16); label("MIC of apramycin for ATCC 700336 at pH 6 (mg/L)")         # Results: MIC_ATCC700336 = 16 mg/L at pH 6
 
     # ---- In vivo PD, kidney (Table 1, In vivo PD parameters) -------------
     lkg1ken591 <- log(0.694); label("Log kidney growth rate constant of the susceptible subpopulation, EN591 (1/h)")      # Table 1: kg1k = 0.694 (95% CI 0.432-1.064), EN591
-    lkg1katcc <- log(0.205); label("Log kidney growth rate constant of the susceptible subpopulation, ATCC 700336 (1/h)") # Table 1: kg1k = 0.205 (95% CI 0.187-0.228), ATCC700336
-    redukgken591 <- 25.4; label("Kidney fractional reduction in growth rate for the resistant subpopulation, EN591 (%)")      # Table 1: Reduckgk = 25.4 % (95% CI 16.8-34.5), EN591
-    redukgkatcc <- 6.9; label("Kidney fractional reduction in growth rate for the resistant subpopulation, ATCC 700336 (%)")  # Table 1: Reduckgk = 6.9 % (95% CI 0.5-16.9), ATCC700336
-    lkdken591 <- log(0.526); label("Log kidney bacterial death rate constant, EN591 (1/h)")                               # Table 1: kd,k = 0.526 (95% CI 0.348-0.745), EN591
-    lkdkatcc <- fixed(log(0.179)); label("Log kidney bacterial death rate constant, ATCC 700336 (1/h)")                   # Table 1: kd,k = 0.179, Fixed for ATCC700336 because "the scarcity and variability of the observed data did not allow estimation of physiologically reasonable values"
-    slopesk <- 9.05; label("Apramycin effect on the susceptible subpopulation in kidney (1/h)")                           # Table 1: SlopeSk = 9.05 (95% CI 5.41-13.11), both strains
-    sloperk <- 0.066; label("Apramycin effect on the resistant subpopulation in kidney (1/h)")                            # Table 1: SlopeRk = 0.066 (95% CI 0.026-0.109), both strains
+    lkg1k_atcc <- log(0.205); label("Log kidney growth rate constant of the susceptible subpopulation, ATCC 700336 (1/h)") # Table 1: kg1k = 0.205 (95% CI 0.187-0.228), ATCC700336
+    redukgk_en591 <- 25.4; label("Kidney fractional reduction in growth rate for the resistant subpopulation, EN591 (%)")      # Table 1: Reduckgk = 25.4 % (95% CI 16.8-34.5), EN591
+    redukgk_atcc <- 6.9; label("Kidney fractional reduction in growth rate for the resistant subpopulation, ATCC 700336 (%)")  # Table 1: Reduckgk = 6.9 % (95% CI 0.5-16.9), ATCC700336
+    lkdk_en591 <- log(0.526); label("Log kidney bacterial death rate constant, EN591 (1/h)")                               # Table 1: kd,k = 0.526 (95% CI 0.348-0.745), EN591
+    lkdk_atcc <- fixed(log(0.179)); label("Log kidney bacterial death rate constant, ATCC 700336 (1/h)")                   # Table 1: kd,k = 0.179, Fixed for ATCC700336 because "the scarcity and variability of the observed data did not allow estimation of physiologically reasonable values"
+    slope_sk <- 9.05; label("Apramycin effect on the susceptible subpopulation in kidney (1/h)")                           # Table 1: SlopeSk = 9.05 (95% CI 5.41-13.11), both strains
+    slope_rk <- 0.066; label("Apramycin effect on the resistant subpopulation in kidney (1/h)")                            # Table 1: SlopeRk = 0.066 (95% CI 0.026-0.109), both strains
     kadak <- 0.031; label("Drug-driven transfer rate constant from the susceptible to the resistant subpopulation in kidney (1/h)") # Table 1: kada,k = 0.031 (95% CI 0.006-0.062), both strains
     lbmaxk <- fixed(log(10^6.49)); label("Log maximum bacterial density in kidneys; per organ (CFU)")                          # Table 1: Bmax,k = 6.49 log10 CFU/organ, Fixed
     linock <- log(10^5.70); label("Log initial bacterial density in kidneys at 6 h post-inoculation; per organ (CFU)")         # Table 1: Inock = 5.70 log10 CFU/organ (95% CI 5.38-6.04)
@@ -185,12 +185,12 @@ HernandezLozano_2025_apramycin_mouse <- function() {
     # ---- In vivo PD, bladder (Table 1, In vivo PD parameters) ------------
     lkg1ben591 <- log(1.51); label("Log bladder growth rate constant of the susceptible subpopulation, EN591 (1/h)")       # Table 1: kg1b = 1.51 (95% CI 1.09-1.84), EN591
     lkg1batcc <- log(0.228); label("Log bladder growth rate constant of the susceptible subpopulation, ATCC 700336 (1/h)") # Table 1: kg1b = 0.228 (95% CI 0.206-0.254), ATCC700336
-    redukgben591 <- 25.2; label("Bladder fractional reduction in growth rate for the resistant subpopulation, EN591 (%)")      # Table 1: Reduckgb = 25.2 % (95% CI 19.2-30.3), EN591
-    redukgbatcc <- 6.9; label("Bladder fractional reduction in growth rate for the resistant subpopulation, ATCC 700336 (%)")  # Table 1: Reduckgb = 6.9 % (95% CI 0.5-16.9), ATCC700336
-    lkdben591 <- log(1.16); label("Log bladder bacterial death rate constant, EN591 (1/h)")                                # Table 1: kd,b = 1.16 (95% CI 0.85-1.39), EN591
-    lkdbatcc <- fixed(log(0.179)); label("Log bladder bacterial death rate constant, ATCC 700336 (1/h)")                   # Table 1: kd,b = 0.179, Fixed for ATCC700336
-    slopesb <- 191; label("Apramycin effect on the susceptible subpopulation in bladder (1/h)")                            # Table 1: SlopeSb = 191 (95% CI 58-1147), both strains; %RSE 159%
-    sloperb <- 0.276; label("Apramycin effect on the resistant subpopulation in bladder (1/h)")                            # Table 1: SlopeRb = 0.276 (95% CI 0.153-0.403), both strains
+    redukgb_en591 <- 25.2; label("Bladder fractional reduction in growth rate for the resistant subpopulation, EN591 (%)")      # Table 1: Reduckgb = 25.2 % (95% CI 19.2-30.3), EN591
+    redukgb_atcc <- 6.9; label("Bladder fractional reduction in growth rate for the resistant subpopulation, ATCC 700336 (%)")  # Table 1: Reduckgb = 6.9 % (95% CI 0.5-16.9), ATCC700336
+    lkdb_en591 <- log(1.16); label("Log bladder bacterial death rate constant, EN591 (1/h)")                                # Table 1: kd,b = 1.16 (95% CI 0.85-1.39), EN591
+    lkdb_atcc <- fixed(log(0.179)); label("Log bladder bacterial death rate constant, ATCC 700336 (1/h)")                   # Table 1: kd,b = 0.179, Fixed for ATCC700336
+    slope_sb <- 191; label("Apramycin effect on the susceptible subpopulation in bladder (1/h)")                            # Table 1: SlopeSb = 191 (95% CI 58-1147), both strains; %RSE 159%
+    slope_rb <- 0.276; label("Apramycin effect on the resistant subpopulation in bladder (1/h)")                            # Table 1: SlopeRb = 0.276 (95% CI 0.153-0.403), both strains
     kadab <- 1.35; label("Drug-driven transfer rate constant from the susceptible to the resistant subpopulation in bladder (1/h)") # Table 1: kada,b = 1.35 (95% CI 0.43-8.86), both strains; %RSE 178%
     lbmaxb <- fixed(log(10^7.07)); label("Log maximum bacterial density in bladder; per organ (CFU)")                           # Table 1: Bmax,b = 7.07 log10 CFU/organ, Fixed
     linocb <- log(10^4.42); label("Log initial bacterial density in bladder at 6 h post-inoculation; per organ (CFU)")          # Table 1: Inocb = 4.42 log10 CFU/organ (95% CI 3.77-4.96)
@@ -211,22 +211,22 @@ HernandezLozano_2025_apramycin_mouse <- function() {
     # ---- 1. Strain-specific parameter selection --------------------------
     if (BACT == 591) {
       kg1k <- exp(lkg1ken591)
-      redukgk <- redukgken591
-      kdk <- exp(lkdken591)
+      redukgk <- redukgk_en591
+      kdk <- exp(lkdk_en591)
       kg1b <- exp(lkg1ben591)
-      redukgb <- redukgben591
-      kdb <- exp(lkdben591)
-      micKidney <- micen591ph74
-      micBladder <- micen591ph6
+      redukgb <- redukgb_en591
+      kdb <- exp(lkdb_en591)
+      micKidney <- mic_en591_ph74
+      micBladder <- mic_en591_ph6
     } else {
-      kg1k <- exp(lkg1katcc)
-      redukgk <- redukgkatcc
-      kdk <- exp(lkdkatcc)
+      kg1k <- exp(lkg1k_atcc)
+      redukgk <- redukgk_atcc
+      kdk <- exp(lkdk_atcc)
       kg1b <- exp(lkg1batcc)
-      redukgb <- redukgbatcc
-      kdb <- exp(lkdbatcc)
-      micKidney <- micatccph74
-      micBladder <- micatccph6
+      redukgb <- redukgb_atcc
+      kdb <- exp(lkdb_atcc)
+      micKidney <- mic_atcc_ph74
+      micBladder <- mic_atcc_ph6
     }
     kg2k <- kg1k * (1 - redukgk / 100)
     kg2b <- kg1b * (1 - redukgb / 100)
@@ -253,8 +253,8 @@ HernandezLozano_2025_apramycin_mouse <- function() {
 
     # ---- 3. Drug effect, kidney (pH 7.4) ---------------------------------
     cmick <- cu / micKidney
-    kdrug1k <- slopesk * cmick^gam
-    kdrug2k <- sloperk * cmick^gam
+    kdrug1k <- slope_sk * cmick^gam
+    kdrug2k <- slope_rk * cmick^gam
     # kada carries units of 1/h (Table 1), so the multiplier must be the
     # dimensionless MIC-normalized concentration for the transfer to be
     # "drug-driven" as the Methods describe it.
@@ -266,8 +266,8 @@ HernandezLozano_2025_apramycin_mouse <- function() {
 
     # ---- 4. Drug effect, bladder (pH 6) ----------------------------------
     cmicb <- cu / micBladder
-    kdrug1b <- slopesb * cmicb^gam
-    kdrug2b <- sloperb * cmicb^gam
+    kdrug1b <- slope_sb * cmicb^gam
+    kdrug2b <- slope_rb * cmicb^gam
     kada1to2b <- kadab * cmicb
 
     btotb <- bact_s1b + bact_d1b + bact_s2b + bact_d2b

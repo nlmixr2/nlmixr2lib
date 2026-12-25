@@ -102,7 +102,7 @@ Gulave_2025_morphine_pbpk <- function() {
     lvc <- log(278 * 1000); label("Morphine central volume (mL)")  # Table 1: 278 L
 
     # ---- Morphine physicochemical properties: Table 1 (DrugBank) ----
-    mwt <- fixed(285.34); label("Molecular weight (g/mol)")  # Table 1
+    mw <- fixed(285.34); label("Molecular weight (g/mol)")  # Table 1
     logp <- fixed(0.99); label("Lipophilicity, logP (unitless)")  # Table 1
     pka <- fixed(10.26); label("Acidic ionization constant (unitless)")  # Table 1
     pkb <- fixed(9.12); label("Basic ionization constant (unitless)")  # Table 1
@@ -119,7 +119,7 @@ Gulave_2025_morphine_pbpk <- function() {
     faf_bbb <- fixed(0.21815); label("Human-to-rat BBB P-gp expression ratio scaling the asymmetry factor (unitless)")  # Table 1 fAFBBB (4.21 / 19.28 fmol/ug)
 
     # ---- Human CNS physiology: Saleh 2021 Supplementary Table 2 ----
-    v_mv <- fixed(45); label("Brain microvasculature volume (mL)")  # Saleh 2021 Suppl. table 2
+    v_brain_microvascular <- fixed(45); label("Brain microvasculature volume (mL)")  # Saleh 2021 Suppl. table 2
     v_ecf <- fixed(253); label("Brain ECF volume (mL)")  # Saleh 2021 Suppl. table 2
     v_icf <- fixed(1000); label("Brain ICF volume (mL)")  # Saleh 2021 Suppl. table 2
     v_lys <- fixed(12.5); label("Total lysosome volume (mL)")  # Saleh 2021 Suppl. table 2
@@ -129,7 +129,7 @@ Gulave_2025_morphine_pbpk <- function() {
     v_subarachnoid_space <- fixed(116); label("Subarachnoid space CSF volume (mL)")  # Saleh 2021 Suppl. table 2
     # Brain cell membrane (phospholipid) volume is 5% of total brain volume
     # (Saleh 2021 main text); total brain volume 1250 mL.
-    v_bcm <- fixed(0.05 * 1250); label("Brain phospholipid volume (mL)")  # Saleh 2021: 5% of V_tot = 1250 mL
+    v_brain_phospholipid <- fixed(0.05 * 1250); label("Brain phospholipid volume (mL)")  # Saleh 2021: 5% of V_tot = 1250 mL
 
     q_brain <- fixed(689); label("Cerebral blood flow (mL/min)")  # Saleh 2021 Suppl. table 2
     q_ecf <- fixed(0.2); label("Brain ECF bulk flow (mL/min)")  # Saleh 2021 Suppl. table 2
@@ -180,7 +180,7 @@ Gulave_2025_morphine_pbpk <- function() {
     # ---- 3. Passive diffusivity and permeability ----
     # Both regressions return per-second units; x 60 converts to per-minute.
     # Saleh 2021 supplementary equations; Gulave 2025 Supplementary Eqs. 1-2.
-    Daq <- 10^(-4.113 - 0.4609 * log10(mwt)) * 60
+    Daq <- 10^(-4.113 - 0.4609 * log10(mw)) * 60
     P0 <- 10^(0.939 * logp - 6.21) * 60
 
     # ---- 4. Barrier and intracellular clearances ----
@@ -248,9 +248,9 @@ Gulave_2025_morphine_pbpk <- function() {
     ddi_effect <- 1 + INH_PGP_RATIO
 
     # ---- 8. CNS compartment concentrations ----
-    C_MVu <- fu_plasma * (brain_vascular / v_mv)
+    C_MVu <- fu_plasma * (brain_vascular / v_brain_microvascular)
     C_ECF <- brain_ecf / v_ecf
-    C_BCM <- brain_cell_membrane / v_bcm
+    C_BCM <- brain_cell_membrane / v_brain_phospholipid
     C_ICF <- brain_icf / v_icf
     C_LYS <- brain_lysosome / v_lys
     C_LV <- brain_csf_lv / v_lateral_ventricle
@@ -272,7 +272,7 @@ Gulave_2025_morphine_pbpk <- function() {
     d/dt(central) <- -(cl / vc) * central
 
     # ---- 11. CNS PBPK system ----
-    d/dt(brain_vascular) <- q_brain * (central / vc - brain_vascular / v_mv) -
+    d/dt(brain_vascular) <- q_brain * (central / vc - brain_vascular / v_brain_microvascular) -
       inBBB + efBBB - inLV + efLV - inTFV + efTFV
     d/dt(brain_ecf) <- inBBB - efBBB - q_ecf * C_ECF -
       CL_wo * PHF_ECF * C_ECF + CL_ow * C_BCM

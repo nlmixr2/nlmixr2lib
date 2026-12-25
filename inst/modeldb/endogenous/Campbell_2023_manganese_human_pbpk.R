@@ -506,15 +506,15 @@ Campbell_2023_manganese_human_pbpk <- function() {
     label("Body weight (kg)")  # Table 1, row Body weight, human male (Table 1 gives the female value in parentheses as 60 kg)
 
     # ---- tissue volumes as fraction of body weight (Table 1) ------------
-    f_blood <- fixed(0.0767)
+    fvol_blood <- fixed(0.0767)
     label("Blood volume as fraction of body weight (unitless)")  # Table 1, row Blood, human male (female 0.0683)
-    f_bone <- fixed(0.144)
+    fvol_bone <- fixed(0.144)
     label("Bone volume as fraction of body weight (unitless)")  # Table 1, row Bone, human male (female 0.130)
-    f_brain <- fixed(0.020)
+    fvol_brain <- fixed(0.020)
     label("Brain volume as fraction of body weight (unitless)")  # Table 1, row Brain, human male (female 0.022)
-    f_liver <- fixed(0.0247)
+    fvol_liver <- fixed(0.0247)
     label("Liver volume as fraction of body weight (unitless)")  # Table 1, row Liver, human male. Table 1 prints the female value as "0.233", which is a decimal-point typo for 0.0233 (every other female entry is within 15% of the male one, and a liver of 23% of body weight is impossible); the male value is used, so the typo is inert here. See Errata.
-    f_lung <- fixed(0.0076)
+    fvol_lung <- fixed(0.0076)
     label("Lung volume as fraction of body weight (unitless)")  # Table 1, row Lung, human male (female 0.0070)
 
     # ---- brain-region volumes as fraction of BRAIN (Table 1) ------------
@@ -543,13 +543,13 @@ Campbell_2023_manganese_human_pbpk <- function() {
     label("Cardiac output (L/h/kg^0.75)")  # Table 1, row Cardiac output, human (footnote k: Clewell et al. 2001)
     vent_alveolar <- fixed(24.0)
     label("Alveolar ventilation (L/h/kg^0.75)")  # Table 1, row Pulmonary ventilation, human (footnote k: Clewell et al. 2001)
-    f_q_bone <- fixed(0.05)
+    fq_bone <- fixed(0.05)
     label("Bone blood flow as fraction of cardiac output (unitless)")  # Table 1, human (footnote b: ICRP 2002)
-    f_q_brain <- fixed(0.12)
+    fq_brain <- fixed(0.12)
     label("Brain blood flow as fraction of cardiac output (unitless)")  # Table 1, human (footnote b: ICRP 2002)
-    f_q_liver <- fixed(0.255)
+    fq_liver <- fixed(0.255)
     label("Liver blood flow as fraction of cardiac output (unitless)")  # Table 1, human male (female 0.270)
-    f_q_nasal <- fixed(0.01)
+    fq_nasal <- fixed(0.01)
     label("Nasal blood flow as fraction of cardiac output (unitless)")  # Table 1, human (footnote l: Frederick et al. 1998)
 
     # =====================================================================
@@ -728,11 +728,11 @@ Campbell_2023_manganese_human_pbpk <- function() {
     # Scaling (supplement, Dynamics "Scaling calculations")
     # =====================================================================
     # ---- tissue volumes (L) ---------------------------------------------
-    v_blood <- f_blood * bw
-    v_bone  <- f_bone * bw
-    v_liver <- f_liver * bw
-    v_lung  <- f_lung * bw
-    v_brain <- f_brain * bw
+    v_blood <- fvol_blood * bw
+    v_bone  <- fvol_bone * bw
+    v_liver <- fvol_liver * bw
+    v_lung  <- fvol_lung * bw
+    v_brain <- fvol_brain * bw
     v_gp    <- f_globus_pallidus * v_brain
     v_cb    <- f_cerebellum * v_brain
     v_ob    <- f_olfactory_bulb * v_brain
@@ -750,7 +750,7 @@ Campbell_2023_manganese_human_pbpk <- function() {
     # ---- blood flows (L/h) ----------------------------------------------
     qc <- qcc * bw^0.75
     vent_alv <- vent_alveolar * bw^0.75
-    q_liver <- f_q_liver * qc
+    q_liver <- fq_liver * qc
     # Brain flow is apportioned to the resolved regions. The published
     # expression divides the summed region fractions by the brain fraction
     # of body weight; that is dimensionally odd (the region fractions are
@@ -758,10 +758,10 @@ Campbell_2023_manganese_human_pbpk <- function() {
     # reproduces Figure 3: the printed form gives globus pallidus, pituitary
     # and cerebellum within 8-13% of the published curves, while dropping
     # the divisor moves them to 42-61% off. See the vignette Errata.
-    q_brain <- f_q_brain * qc *
-      ((f_globus_pallidus + f_olfactory_bulb + f_cerebellum + f_pituitary) / f_brain)
-    q_bone <- f_q_bone * qc
-    q_nose <- f_q_nasal * qc
+    q_brain <- fq_brain * qc *
+      ((f_globus_pallidus + f_olfactory_bulb + f_cerebellum + f_pituitary) / fvol_brain)
+    q_bone <- fq_bone * qc
+    q_nose <- fq_nasal * qc
     q_other <- qc - q_bone - q_brain - q_liver - q_nose
     cl_bile_abs <- cl_bile * bw^0.75
 

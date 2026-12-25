@@ -400,10 +400,10 @@ Dai_2021_covid19_qsp <- function() {
     a_fer_c <- 0.0203865; label("Basal plasma ferritin production rate (pmol/mL/h)") # Table S6 Parameters row 125
     ktr_FER <- 0.1; label("Alveolar-to-plasma transport rate of ferritin (1/h)") # Table S6 Parameters row 218
     k_livercrp <- 520; label("Scaling of hepatic CRP by plasma IL-6; as coded (not stated)") # Table S6 Parameters row 135
-    liver <- 1660; label("Liver volume (mL)") # Table S6 Parameters row 230
+    v_liver <- 1660; label("Liver volume (mL)") # Table S6 Parameters row 230
     kcrpsecretion <- 0.01979166666667; label("Secretion rate constant of hepatic CRP (1/h)") # Table S6 Parameters row 133
-    kcrp_livertoblood <- 0.03685025; label("Liver-to-blood transit rate of CRP (1/h)") # Table S6 Parameters row 131
-    kcrp_bloodtoliver <- 0.037875; label("Blood-to-liver transit rate of CRP (1/h)") # Table S6 Parameters row 132
+    k_crp_liver_to_blood <- 0.03685025; label("Liver-to-blood transit rate of CRP (1/h)") # Table S6 Parameters row 131
+    k_crp_blood_to_liver <- 0.037875; label("Blood-to-liver transit rate of CRP (1/h)") # Table S6 Parameters row 132
     kdeg_CRP <- 0.12; label("Degradation rate of CRP (1/h)") # Table S6 Parameters row 134
     kbasal_crp <- 7.816666666667; label("Basal production rate of CRP in blood (pmol/mL/h)") # Table S6 Parameters row 130
 
@@ -702,9 +702,9 @@ Dai_2021_covid19_qsp <- function() {
     d/dt(Treg_c) <- tr_Treg * vol_alv_ml / vol_plasma - Treg_c * b_treg
 
     # ---- C-reactive protein (Supplementary Equation 25, as coded) ----
-    Liver_CRP <- k_livercrp * liver * (IL6_c * liver)
-    tr_CRP <- kcrp_bloodtoliver * Blood_CRP - kcrp_livertoblood * Liver_CRP / liver
-    d/dt(CRPExtracellular) <- kcrpsecretion * Liver_CRP + tr_CRP * liver - kdeg_CRP * CRPExtracellular
+    Liver_CRP <- k_livercrp * v_liver * (IL6_c * v_liver)
+    tr_CRP <- k_crp_blood_to_liver * Blood_CRP - k_crp_liver_to_blood * Liver_CRP / v_liver
+    d/dt(CRPExtracellular) <- kcrpsecretion * Liver_CRP + tr_CRP * v_liver - kdeg_CRP * CRPExtracellular
     d/dt(Blood_CRP) <- -tr_CRP + kbasal_crp - kdeg_CRP * Blood_CRP
 
     # ---- Viral-clearance bookkeeping states ----

@@ -67,7 +67,7 @@ Saleh_2021_indomethacin_human_pbpk <- function() {
     # Bioavailability 100% (Table 4 footnote a), so no bioavailability term.
 
     # ---- Drug physicochemical properties: Table 2 ----
-    mwt <- fixed(357.8); label("Molecular weight (g/mol)")  # Table 2
+    mw <- fixed(357.8); label("Molecular weight (g/mol)")  # Table 2
     logp <- fixed(4.27); label("Octanol/water partition coefficient, logP (unitless)")  # Table 2
     pka <- fixed(3.79); label("Ionization constant of the strongest acidic group, pKa (unitless)")  # Table 2
     pkb <- fixed(-2.9); label("Ionization constant of the strongest basic group, pKb (unitless)")  # Table 2
@@ -83,7 +83,7 @@ Saleh_2021_indomethacin_human_pbpk <- function() {
     faf_bbb <- fixed(1 / 8); label("Human translation factor on the BBB asymmetry factor (unitless)")  # Table 2 footnote c: divided by scaling factor = 8
 
     # ---- Human CNS physiology: Supplementary table 2 ----
-    v_mv <- fixed(45); label("Brain microvasculature volume (mL)")  # Suppl. table 2
+    v_brain_microvascular <- fixed(45); label("Brain microvasculature volume (mL)")  # Suppl. table 2
     v_ecf <- fixed(253); label("Brain ECF volume (mL)")  # Suppl. table 2
     v_icf <- fixed(1000); label("Brain ICF volume (mL)")  # Suppl. table 2
     v_lys <- fixed(12.5); label("Brain cell lysosome volume (mL)")  # Suppl. table 2
@@ -146,7 +146,7 @@ Saleh_2021_indomethacin_human_pbpk <- function() {
     # ---- 3. Passive transport (Supplementary equations) ----
     # log10 Daq (cm^2/s) = -4.113 - 0.4609 log10 MW; log10 P0 (cm/s) =
     # 0.939 logP - 6.21. Both are per second; x 60 gives per minute.
-    Daq <- 10^(-4.113 - 0.4609 * log10(mwt)) * 60
+    Daq <- 10^(-4.113 - 0.4609 * log10(mw)) * 60
     P0 <- 10^(0.939 * logp - 6.21) * 60
     # Each BCSFB (lateral ventricles; third + fourth ventricles) has half the
     # total BCSFB surface area (Suppl. table 2 footnote).
@@ -218,7 +218,7 @@ Saleh_2021_indomethacin_human_pbpk <- function() {
     # The plasma model describes unbound concentrations, so the
     # microvasculature carries unbound drug as well.
     C_PL <- central / vc
-    C_MV <- brain_vascular / v_mv
+    C_MV <- brain_vascular / v_brain_microvascular
     C_ECF <- brain_ecf / v_ecf
     C_BCM <- brain_cell_membrane / v_brain_cell_membrane
     C_ICF <- brain_icf / v_icf

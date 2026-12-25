@@ -268,7 +268,7 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
     # and not changed for any multiple-dose simulation; PSC was assumed to be
     # half of PSB; PSE is large enough to represent "no barrier" between
     # brain mass and cranial CSF.
-    lpsb  <- fixed(log(1.0))   ; label("Permeability-surface-area product, blood-brain barrier (L/h)")            # Suppl. Table S1, BBB: PSB = 1.0, optimized [6]
+    lps_bbb  <- fixed(log(1.0))   ; label("Permeability-surface-area product, blood-brain barrier (L/h)")            # Suppl. Table S1, BBB: PSB = 1.0, optimized [6]
     lpsc  <- fixed(log(0.5))   ; label("Permeability-surface-area product, blood-cranial-CSF barrier (L/h)")      # Suppl. Table S1, Blood-cranial CSF barrier: PSC = 0.5, assumed half of PSB [7]
     lpse  <- fixed(log(300))   ; label("Permeability-surface-area product, brain mass to cranial CSF (L/h)")      # Suppl. Table S1, Brain-CSF barrier: PSE = 300 [7]
 
@@ -370,7 +370,7 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
     # blood-brain-barrier surface area to children.
     v_brain_ref <- 1.36 / 1.04
     ps_scale <- ifelse(paed, v_brain / v_brain_ref, 1)   # Verscheijden 2019 S2 Table, paediatric column: PSb = Vbrain/(1.36/1.04) * PSb_adult
-    psb <- exp(lpsb) * ps_scale
+    ps_bbb <- exp(lps_bbb) * ps_scale
     psc <- exp(lpsc) * ps_scale
     pse <- exp(lpse)                                     # Verscheijden 2019 S2 Table: PSe = 300 in both columns (no barrier assumed)
 
@@ -411,13 +411,13 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
 
     # Verscheijden 2019 Eq. 2 (brain blood) + CLbout influx.
     d/dt(brain_blood) <- q_brain * (Cbla - Cbb) +
-      psb * (fu_br * Cbm - fu_bb * Cbb) +
+      ps_bbb * (fu_br * Cbm - fu_bb * Cbb) +
       psc * (fu_csf * Cccsf - fu_bb * Cbb) +
       q_ssink * Cscsf + q_csink * Cccsf +
       cl_bout * fu_br * Cbm
 
     # Verscheijden 2019 Eq. 3 (brain mass) - CLbout efflux.
-    d/dt(brain_mass) <- psb * (fu_bb * Cbb - fu_br * Cbm) +
+    d/dt(brain_mass) <- ps_bbb * (fu_bb * Cbb - fu_br * Cbm) +
       pse * (fu_csf * Cccsf - fu_br * Cbm) -
       q_bulk * Cbm -
       cl_bout * fu_br * Cbm

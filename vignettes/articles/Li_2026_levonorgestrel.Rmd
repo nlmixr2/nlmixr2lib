@@ -408,7 +408,7 @@ draw_cohort <- function(n) {
     lcl = log(rtruncnorm(n, 7.06, 2.69, 0.1, 67.62)),
     lcl_lumen = log(rtruncnorm(n, 2.5e-5, 1e-5, 1e-6, 0.01)),
     q_pelvic = rtruncnorm(n, 2.44, 1.37, 1, 50),
-    bwfrac_uterus = rtruncnorm(n, 0.00168, 0.000612, 0.000325, 0.021),
+    fvol_uterus = rtruncnorm(n, 0.00168, 0.000612, 0.000325, 0.021),
     k_ue_uf = rtruncnorm(n, 0.148, 0.0624, 0.001, 0.556),
     k_ue_um = rtruncnorm(n, 0.076, 0.0475, 0.001, 0.266),
     k_um_ue = rtruncnorm(n, 0.097, 0.0531, 0.001, 0.412),

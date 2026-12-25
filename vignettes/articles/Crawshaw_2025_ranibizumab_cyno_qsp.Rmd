@@ -251,8 +251,8 @@ post_params <- tibble::tibble(
   lkd      = log(kd_draw),
   lcl      = log(cl_draw),
   lvin     = log(vin_draw),
-  lvol_vit = log(1.8),
-  lvol_aq  = log(0.105)
+  lv_vitreous_humor = log(1.8),
+  lv_aqueous_humor  = log(0.105)
 )
 
 ev_post <- dplyr::bind_rows(

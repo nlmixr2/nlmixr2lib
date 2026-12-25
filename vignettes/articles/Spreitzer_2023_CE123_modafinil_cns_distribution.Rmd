@@ -192,9 +192,9 @@ the published values to the precision of the tabulated clearances:
 ```{r kpuu-identity}
 kp_check <- drugs |>
   dplyr::mutate(
-    clin = c(0.033, 0.025),
-    clef = c(0.071, 0.261),
-    kpuu_structural = clin / clef
+    cl_bbb_influx = c(0.033, 0.025),
+    cl_bbb_efflux = c(0.071, 0.261),
+    kpuu_structural = cl_bbb_influx / cl_bbb_efflux
   ) |>
   dplyr::select(compound, kpuu_structural, kpuu_brain_pub)
 knitr::kable(kp_check, digits = 4, caption = "Kp,uu,brain = CLin / CLef reproduces Table 2.")
@@ -224,13 +224,13 @@ At steady state the BBB influx and efflux fluxes cancel, so `d/dt(brain) = 0`:
 
 ```{r flux-balance}
 flux <- drugs |>
-  dplyr::mutate(clin = c(0.033, 0.025), clef = c(0.071, 0.261)) |>
+  dplyr::mutate(cl_bbb_influx = c(0.033, 0.025), cl_bbb_efflux = c(0.071, 0.261)) |>
   dplyr::left_join(ss |> dplyr::select(compound, Cc_ugml, Cu_brain_nM), by = "compound") |>
   dplyr::mutate(
     cu_plasma_ugml = fu * Cc_ugml,
     cbrain_ugml = Cu_brain_nM * mw / 1e6,
-    influx_mg_h = clin * cu_plasma_ugml,
-    efflux_mg_h = clef * cbrain_ugml,
+    influx_mg_h = cl_bbb_influx * cu_plasma_ugml,
+    efflux_mg_h = cl_bbb_efflux * cbrain_ugml,
     net_mg_h = influx_mg_h - efflux_mg_h
   ) |>
   dplyr::select(compound, influx_mg_h, efflux_mg_h, net_mg_h)

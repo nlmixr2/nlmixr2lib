@@ -102,7 +102,7 @@ knitr::kable(
     "Absorption rate constant", "lka", "Table 4 Ka (0.9861); supplement `ka=0.9861192`",
     "Fecal loss rate constant", "lkgut", "Table 4 'K int' (0.9016); supplement `kint=0.9016421`",
     "Hepatic clearance", "lcl_hepatic_per_kg", "Table 4 (0.0624 L/h/kg); supplement `clhe=0.06243522`",
-    "Renal clearance", "lclre", "Table 4 (0.0001 L/h/kg); supplement `clre=0.0001090409`",
+    "Renal clearance", "lcl_renal_per_kg", "Table 4 (0.0001 L/h/kg); supplement `clre=0.0001090409`",
     "Plasma protein binding ratio", "lpbind", "supplement `pbind=0.1651634` (Table 6 sensitivity parameter)",
     "Organ weight fractions", "vc_* literals", "Table 3; supplement `Vcli`, `Vcki`, ...",
     "Tissue blood flow fractions", "qc_* literals", "Table 2; supplement `Qcli`, `Qcki`, ...",
@@ -136,7 +136,7 @@ ev_mb <- rxode2::et(amt = 30000, cmt = "venous", time = 0) |>
 
 sim_mb <- rxode2::rxSolve(
   m, events = ev_mb,
-  params = c(lcl_hepatic_per_kg = log(1e-12), lclre = log(1e-12)),
+  params = c(lcl_hepatic_per_kg = log(1e-12), lcl_renal_per_kg = log(1e-12)),
   returnType = "data.frame", addDosing = FALSE
 )
 

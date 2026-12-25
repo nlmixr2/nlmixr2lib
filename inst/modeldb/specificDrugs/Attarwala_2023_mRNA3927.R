@@ -60,9 +60,9 @@ Attarwala_2023_mRNA3927 <- function() {
     # All values typical-value estimates for a 0.025 kg PCC-deficient mouse
     # before WT scaling.
     # =========================================================================
-    lcl12 <- log(19.7);            label("CL12, plasma1 -> tissue clearance; mouse reference (mL/h)")   # Table 1, RSE 23.1%
-    lcl23 <- log(0.215);           label("CL23, tissue -> plasma2 clearance; mouse reference (mL/h)")   # Table 1, RSE 35.9%
-    lcl32 <- log(2.96);            label("CL32, plasma2 -> tissue clearance; mouse reference (mL/h)")   # Table 1, RSE 48.2%
+    lcl_plasma1_tissue <- log(19.7);            label("CL12, plasma1 -> tissue clearance; mouse reference (mL/h)")   # Table 1, RSE 23.1%
+    lcl_tissue_plasma2 <- log(0.215);           label("CL23, tissue -> plasma2 clearance; mouse reference (mL/h)")   # Table 1, RSE 35.9%
+    lcl_plasma2_tissue <- log(2.96);            label("CL32, plasma2 -> tissue clearance; mouse reference (mL/h)")   # Table 1, RSE 48.2%
     lcl20 <- log(0.136);           label("CL20, tissue elimination clearance; mouse reference (mL/h)")  # Table 1, RSE 3.78%
     lvc   <- fixed(log(2.67));     label("V, distribution volume of plasma1 (= plasma2); mouse (mL)")   # Table 1 footnote f, fixed; both plasma cmts share V
     lvp   <- fixed(log(0.961));    label("V2, distribution volume of tissue; mouse (mL)")               # Table 1 footnote f, fixed
@@ -76,7 +76,7 @@ Attarwala_2023_mRNA3927 <- function() {
 
     # IIV: only CL32 has IIV in the published PK model (Table 1).
     # omega^2 = log(1 + CV^2) ; CV% = 52.7 -> log(1 + 0.527^2) = 0.24508.
-    etalcl32 ~ log(1 + 0.527^2)  # Table 1, IIV on CL32 = 52.7 percent CV
+    etalcl_plasma2_tissue ~ log(1 + 0.527^2)  # Table 1, IIV on CL32 = 52.7 percent CV
 
     # Proportional residual error on plasma mRNA (Table 1, "Proportional residual error (%)" 37.5, RSE 11.0%).
     propSd <- 0.375;             label("Proportional residual SD on plasma mRNA (fraction)")          # Table 1
@@ -153,9 +153,9 @@ Attarwala_2023_mRNA3927 <- function() {
     # ----------------------------------------------------------------------
     # 2. Individual PK parameters.
     # ----------------------------------------------------------------------
-    cl12 <- exp(lcl12)            * sf_cla
-    cl23 <- exp(lcl23)            * sf_clb
-    cl32 <- exp(lcl32 + etalcl32) * sf_cla
+    cl_plasma1_tissue <- exp(lcl_plasma1_tissue)            * sf_cla
+    cl_tissue_plasma2 <- exp(lcl_tissue_plasma2)            * sf_clb
+    cl_plasma2_tissue <- exp(lcl_plasma2_tissue + etalcl_plasma2_tissue) * sf_cla
     cl20 <- exp(lcl20)            * sf_clb
     vc   <- exp(lvc)              * sf_v
     vp   <- exp(lvp)              * sf_v
@@ -191,9 +191,9 @@ Attarwala_2023_mRNA3927 <- function() {
     # ----------------------------------------------------------------------
     # 4. PK ODE system (Supp Table S1 part A).
     # ----------------------------------------------------------------------
-    d/dt(central)     <- -cl12 * C1
-    d/dt(peripheral1) <-  cl12 * C1 - cl23 * C2 + cl32 * C3 - cl20 * C2
-    d/dt(peripheral2) <-  cl23 * C2 - cl32 * C3
+    d/dt(central)     <- -cl_plasma1_tissue * C1
+    d/dt(peripheral1) <-  cl_plasma1_tissue * C1 - cl_tissue_plasma2 * C2 + cl_plasma2_tissue * C3 - cl20 * C2
+    d/dt(peripheral2) <-  cl_tissue_plasma2 * C2 - cl_plasma2_tissue * C3
 
     # ----------------------------------------------------------------------
     # 5. PD effect compartment + PCC protein 2-compartment indirect response

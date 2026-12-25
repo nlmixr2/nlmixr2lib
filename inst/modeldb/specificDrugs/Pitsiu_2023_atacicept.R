@@ -191,8 +191,8 @@ Pitsiu_2023_atacicept <- function() {
     # --- Residual error: two proportional terms, selected by SLE status ---
     # $ERROR sets ADD=0.0, so the model is purely proportional; W is the SD
     # fraction directly (the CV% column of Table 1 is 100 * the point estimate).
-    propsdnonsle <- 0.188; label("Proportional residual SD, healthy volunteers (fraction)")        # Table 1 "Proportional error no SLE" 0.188 (95% CI 0.181-0.195, CV 18.8%)
-    propsdsle    <- 0.251; label("Proportional residual SD, patients with SLE (fraction)")         # Table 1 "Proportional error SLE" 0.251 (95% CI 0.247-0.255, CV 25.1%)
+    propSd_non_sle <- 0.188; label("Proportional residual SD, healthy volunteers (fraction)")        # Table 1 "Proportional error no SLE" 0.188 (95% CI 0.181-0.195, CV 18.8%)
+    propSd_sle    <- 0.251; label("Proportional residual SD, patients with SLE (fraction)")         # Table 1 "Proportional error SLE" 0.251 (95% CI 0.247-0.255, CV 25.1%)
   })
 
   model({
@@ -257,7 +257,7 @@ Pitsiu_2023_atacicept <- function() {
     Cc <- ctot
 
     # $ERROR selects one of the two proportional SDs on the SLE flag.
-    propSd <- propsdnonsle * (1 - DIS_SLE) + propsdsle * DIS_SLE
+    propSd <- propSd_non_sle * (1 - DIS_SLE) + propSd_sle * DIS_SLE
     Cc ~ prop(propSd)
   })
 }

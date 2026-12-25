@@ -151,7 +151,7 @@ Kim_2007_naphthalene_pbpk <- function() {
     "dermdose",
     "exp_dur",
     "exp_start",
-    "ffat",
+    "fvol_fat",
     "kuptake",
     "perm_ve",
     "surfa_coef",
@@ -215,7 +215,7 @@ Kim_2007_naphthalene_pbpk <- function() {
     label("Fraction of cardiac output to liver (unitless)") # Table 1, QL = QLC * QC = 75.3 L/h at QC=327 L/h (Brown et al. 1997)
     fq_skin <- fixed(0.05)
     label("Whole-body skin fraction of cardiac output; QE = fq_skin * QC * Aexp/SURFA (unitless)") # Table 1 footnote d, QE = QEC * (Aexp/SURFA) = 1.7e-2 L/h (Brown et al. 1997)
-    ffat <- fixed(0.0902)
+    fvol_fat <- fixed(0.0902)
     label("Fat volume as a fraction of body weight (unitless)") # Table 1, VF = 5.5 L / BW 61 kg; printed ln(BMI) formula not reconstructable, see vignette Errata
     surfa_coef <- fixed(71.84)
     label("Body-surface-area coefficient; SURFA = surfa_coef * WT^0.45 * HT^0.725 (cm^2/kg^0.45/cm^0.725)") # Table 1 footnote g, '(BW^0.45)*(HT^0.725)*71.84' = 19238 cm2
@@ -235,7 +235,7 @@ Kim_2007_naphthalene_pbpk <- function() {
     # --- Partition coefficients (Table 1; Table 2 means) ------------------
     pc_blood_air <- fixed(10.3)
     label("Blood:air partition coefficient, Pb:a (unitless)") # Table 1, measured by vial equilibration (Eq. 6); Pb:a = 10.3
-    p_sc_ve <- fixed(1.8)
+    pc_stratum_corneum_viable_epidermis <- fixed(1.8)
     label("Stratum-corneum:viable-epidermis partition coefficient, Psc:ve (unitless)") # Table 1, Psc:ve = 1.8 (McCarley and Bunge 2001)
     pc_viable_epidermis <- fixed(2.8)
     label("Viable-epidermis:blood partition coefficient, Pve:b (unitless)") # Table 1, Pve:b = 2.8 (McCarley and Bunge 2001)
@@ -282,7 +282,7 @@ Kim_2007_naphthalene_pbpk <- function() {
     v_blood <- v_blood_coef * WT^e_bw_blood # blood volume (L); Table 1 footnote a
     v_sc <- area_exp * td * 1e-4 * 1e-3 # stratum-corneum volume (L): cm^2 * um * (1e-4 cm/um) * (1e-3 L/cm^3); Table 1 Vsc = Aexp*Td = 2e-5 L
     v_ve <- area_exp * td_ve * 1e-4 * 1e-3 # viable-epidermis volume (L): exposed skin below the SC; Table 1 Vve = 1.9e-3 L at Aexp = 20 cm^2
-    v_fat <- ffat * WT # fat volume (L); Table 1 Vf
+    v_fat <- fvol_fat * WT # fat volume (L); Table 1 Vf
     v_other <- WT - v_blood - v_sc - v_ve - v_fat # other-tissue volume (L); Table 1 'VO = BW - (VB + VD + VE + VF)'
 
     q_fat <- fq_fat * qc # blood flow to fat (L/h); Table 1 QF
@@ -297,7 +297,7 @@ Kim_2007_naphthalene_pbpk <- function() {
     # Skin-permeability volumetric clearance (L/h): Kpv/Psc:ve * Aexp is a
     # cm3/h flow, converted to L/h (1 cm3 = 1e-3 L). Appears in the stratum
     # corneum -> viable epidermis flux of Equations 2 and 3.
-    cl_sc_ve <- perm_ve / p_sc_ve * area_exp * 1e-3
+    cl_sc_ve <- perm_ve / pc_stratum_corneum_viable_epidermis * area_exp * 1e-3
 
     # -------------------------------------------------------------------
     # 2. Concentrations (ug/L = ng/mL). cex is the end-exhaled breath

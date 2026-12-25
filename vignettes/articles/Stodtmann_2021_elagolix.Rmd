@@ -362,9 +362,9 @@ alternatives <- data.frame(
   rmse = c(
     table3_rmse(),
     table3_rmse(c(e2ref = (exp(5.20) + exp(2.14)) / 2)),
-    table3_rmse(c(tgfbgam = 0.0374)),
-    table3_rmse(c(gamob = 0.0793)),
-    table3_rmse(c(koutbmdls = 0.000145, gamocls = 0.0679))
+    table3_rmse(c(tgfb_gam = 0.0374)),
+    table3_rmse(c(gam_ob = 0.0793)),
+    table3_rmse(c(kout_bmdls = 0.000145, gam_ocls = 0.0679))
   )
 )
 alternatives |>

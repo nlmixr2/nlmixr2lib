@@ -105,7 +105,7 @@ Yanagi_2021_neopetasitenine_human <- function() {
     label("Petasitenine absorption rate constant (1/h)") # not tabulated; rat petasitenine ka 6.68 x 0.744 = 4.97 /h
     lvc_peta <- fixed(log(141))
     label("Petasitenine systemic-circulation volume V1 (L)") # Table 2, PBPK human: V1_metabolite 141 L
-    lclint_peta <- fixed(log(17.7))
+    lclint_hepatic_peta <- fixed(log(17.7))
     label("Petasitenine hepatic intrinsic clearance (L/h)") # Table 2, PBPK human: CLh,int_metabolite 17.7 L/h
 
     # -----------------------------------------------------------------
@@ -181,7 +181,7 @@ Yanagi_2021_neopetasitenine_human <- function() {
     clint <- exp(lclint)
     ka_peta <- exp(lka_peta)
     vc_peta <- exp(lvc_peta)
-    clint_peta <- exp(lclint_peta)
+    clint_hepatic_peta <- exp(lclint_hepatic_peta)
     kp_liver <- exp(lkp_liver)
     kp_kidney <- exp(lkp_kidney)
     kp_liver_peta <- exp(lkp_liver_peta)
@@ -214,7 +214,7 @@ Yanagi_2021_neopetasitenine_human <- function() {
     d/dt(liver_peta) <- ka_peta * depot_peta +
       fm * clint * (ch / kp_liver) * fup +
       q_liver * cbm - q_liver * chm * bpr_peta / kp_liver_peta -
-      clint_peta * (chm / kp_liver_peta) * fup_peta
+      clint_hepatic_peta * (chm / kp_liver_peta) * fup_peta
     d/dt(central_peta) <- -(q_liver + q_kidney) * cbm + q_liver * chm * bpr_peta / kp_liver_peta +
       q_kidney * crm * bpr_peta / kp_kidney_peta
     d/dt(kidney_peta) <- q_kidney * cbm - q_kidney * crm * bpr_peta / kp_kidney_peta -

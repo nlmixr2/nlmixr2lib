@@ -157,7 +157,7 @@ Gomes_2017_gentamicin_icu <- function() {
     label("Assay SD polynomial intercept S0 (mg/L)") # Methods 'SD = 0.0766 + 0.0006 C + 0.0064 C2'
     propSd <- fixed(0.0006)
     label("Assay SD polynomial linear coefficient S1 (fraction)") # Methods 'SD = 0.0766 + 0.0006 C + 0.0064 C2'
-    quadsd <- fixed(0.0064)
+    quad_sd <- fixed(0.0064)
     label("Assay SD polynomial quadratic coefficient S2 (L/mg)") # Methods 'SD = 0.0766 + 0.0006 C + 0.0064 C2'
   })
 
@@ -189,7 +189,7 @@ Gomes_2017_gentamicin_icu <- function() {
     d/dt(central) <- -kel * central
 
     Cc <- central / vc
-    sdCc <- addSd + propSd * Cc + quadsd * Cc^2
+    sdCc <- addSd + propSd * Cc + quad_sd * Cc^2
     Cc ~ add(sdCc)
   })
 }

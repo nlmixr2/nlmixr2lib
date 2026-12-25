@@ -195,9 +195,9 @@ Zurlinden_2016_paracetamol <- function() {
     kga_syn        <- exp(  9.0430)  ; label("GA zeroth-order resynthesis rate (1/h)")                                       # line 25:  lnkGA_syn      =  9.0430
 
     # Renal blood clearance constants (L/h/kg) for APAP and conjugates
-    clc_apap       <- exp( -4.6564)  ; label("APAP renal blood clearance per body weight (L/h/kg)")                          # line 17:  lnCLC_APAP     = -4.6564
-    clc_ag         <- exp( -1.9876)  ; label("AG renal blood clearance per body weight (L/h/kg)")                            # line 19:  lnCLC_AG       = -1.9876
-    clc_as         <- exp( -2.0404)  ; label("AS renal blood clearance per body weight (L/h/kg)")                            # line 8:   lnCLC_AS       = -2.0404
+    cl_renal_apap       <- exp( -4.6564)  ; label("APAP renal blood clearance per body weight (L/h/kg)")                          # line 17:  lnCLC_APAP     = -4.6564
+    cl_renal_ag         <- exp( -1.9876)  ; label("AG renal blood clearance per body weight (L/h/kg)")                            # line 19:  lnCLC_AG       = -1.9876
+    cl_renal_as         <- exp( -2.0404)  ; label("AS renal blood clearance per body weight (L/h/kg)")                            # line 8:   lnCLC_AS       = -2.0404
 
     # Bi-exponential gastric-emptying time constants (hours)
     tg             <- exp( -1.1567)  ; label("Gastric-emptying time constant Tg (h)")                                        # line 20:  lnTg           = -1.1567
@@ -241,7 +241,7 @@ Zurlinden_2016_paracetamol <- function() {
     alpha_ag       <- 1.0     ; label("AG renal-clearance scalar (unitless)")    # line 61
 
     # Blood:plasma ratio (also reused for AG and AS in the bundle's CalcOutputs)
-    bp_apap        <- 0.9     ; label("Blood:plasma ratio for APAP; reused for AG and AS by the bundle (unitless)")  # line 63
+    bpr_apap        <- 0.9     ; label("Blood:plasma ratio for APAP; reused for AG and AS by the bundle (unitless)")  # line 63
 
     # Tissue:blood partition coefficients for APAP (Rodgers/Lukacova predictions).
     # The gut compartment is not a state in this model (gut joins the liver via QL),
@@ -281,7 +281,7 @@ Zurlinden_2016_paracetamol <- function() {
     mw_as          <- 231.22  ; label("APAP-sulfate molecular weight (g/mol)")                        # line 17
 
     # Default scenario input (Scenario 4 = 1000 mg single oral dose)
-    oraldose_apap_mg <- 1000  ; label("Default oral paracetamol dose; user-overridable via rxSolve(params=...) (mg)")  # Forward_APAP1.in line 34
+    oral_dose_apap_mg <- 1000  ; label("Default oral paracetamol dose; user-overridable via rxSolve(params=...) (mg)")  # Forward_APAP1.in line 34
 
     # ---------------------------------------------------------------------
     # NO IIV (eta) and NO residual-error blocks. The DDMORE bundle's
@@ -299,13 +299,13 @@ Zurlinden_2016_paracetamol <- function() {
     #      fa = (ODose_APAP_mg<1000 ? 0.0005*ODose_APAP_mg + 0.37 : 0.88)
     #    For Scenario 4 (1000 mg): condition is FALSE so fa = 0.88.
     # ---------------------------------------------------------------------
-    fa <- ifelse(oraldose_apap_mg < 1000,
-                 0.0005 * oraldose_apap_mg + 0.37,
+    fa <- ifelse(oral_dose_apap_mg < 1000,
+                 0.0005 * oral_dose_apap_mg + 0.37,
                  0.88)
 
     # true_dose = fa * Dose_mg * 1000 / MW_APAP  -> total absorbed dose in mcmol
     # Bundle line 599: true_dose = (fa*ODose_APAP_mg)*(1000./MW_APAP)
-    true_dose <- fa * oraldose_apap_mg * 1000 / mw_apap
+    true_dose <- fa * oral_dose_apap_mg * 1000 / mw_apap
 
     # ---------------------------------------------------------------------
     # 3. Compartment volumes (L). Bundle lines 608-619.
@@ -356,9 +356,9 @@ Zurlinden_2016_paracetamol <- function() {
     # 5. Renal clearances (L/h) and allometric metabolic Vmax (mcmol/h).
     #    Bundle lines 638-649.
     # ---------------------------------------------------------------------
-    CLR_APAP  <- alpha_apap * clc_apap * WT
-    CLR_AS    <- alpha_as   * clc_as   * WT
-    CLR_AG    <- alpha_ag   * clc_ag   * WT
+    CLR_APAP  <- alpha_apap * cl_renal_apap * WT
+    CLR_AS    <- alpha_as   * cl_renal_as   * WT
+    CLR_AG    <- alpha_ag   * cl_renal_ag   * WT
     CYP_Vmax  <- cyp_vmaxc  * WT^0.75
     UGT_Vmax  <- ugt_vmaxc  * WT^0.75
     SULT_Vmax <- sult_vmaxc * WT^0.75
@@ -424,13 +424,13 @@ Zurlinden_2016_paracetamol <- function() {
     # ---------------------------------------------------------------------
     CA_APAP    <- a_arterial_apap / VBLV   # bundle line 712 (APAP only -- see Errata)
     CV_APAP    <- a_venous_apap / VBLA   # bundle line 713 (APAP only -- see Errata)
-    Cplasma_apap <- CV_APAP / bp_apap
+    Cplasma_apap <- CV_APAP / bpr_apap
     CA_AS      <- a_arterial_apaps / VBLA     # bundle line 716
     CV_AS      <- a_venous_apaps / VBLV     # bundle line 717
-    Cplasma_apaps <- CV_AS / bp_apap     # bundle line 718 (BP_APAP reused for AS)
+    Cplasma_apaps <- CV_AS / bpr_apap     # bundle line 718 (BP_APAP reused for AS)
     CA_AG      <- a_arterial_apapg / VBLA     # bundle line 720
     CV_AG      <- a_venous_apapg / VBLV     # bundle line 721
-    Cplasma_apapg <- CV_AG / bp_apap     # bundle line 722 (BP_APAP reused for AG)
+    Cplasma_apapg <- CV_AG / bpr_apap     # bundle line 722 (BP_APAP reused for AG)
 
     # ---------------------------------------------------------------------
     # 8. Liver metabolic rates (mcmol/h). Bundle lines 732-734.

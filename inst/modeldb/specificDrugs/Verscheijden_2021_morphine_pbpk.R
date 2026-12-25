@@ -214,17 +214,17 @@ Verscheijden_2021_morphine_pbpk <- function() {
     logp <- fixed(0.89); label("Morphine log10 octanol:water partition coefficient (unitless)") # Table 1, LogP morphine = 0.89
     logpvo <- fixed(-0.35765); label("Morphine log10 olive oil:water partition coefficient (unitless)") # S1 File line 572: Povo = 10^(-0.35765), calculated using Simcyp
     pka <- fixed(8.21); label("Morphine basic pKa (unitless)") # Table 1, pKa morphine = 8.21 (base)
-    ep <- fixed(1.34); label("Morphine erythrocyte:plasma concentration ratio (unitless)") # Table 1, EP morphine = 1.34
+    kp_rbc <- fixed(1.34); label("Morphine erythrocyte:plasma concentration ratio (unitless)") # Table 1, EP morphine = 1.34
     logp_m6g <- fixed(-2.9); label("M6G log10 octanol:water partition coefficient (unitless)") # Table 1, LogP M6G = -2.9
     logpvo_m6g <- fixed(-4.5835); label("M6G log10 olive oil:water partition coefficient (unitless)") # S1 File line 591: PovoM = 10^(-4.5835), calculated using Simcyp
     pka_m6g <- fixed(2.87); label("M6G acidic pKa (unitless)") # Table 1, pKa M6G = 2.87 (acid)
     pkb_m6g <- fixed(9.12); label("M6G basic pKa (unitless)") # Table 1, pKa M6G = 9.12 (base)
-    ep_m6g <- fixed(0.15); label("M6G erythrocyte:plasma concentration ratio (unitless)") # Table 1, EP M6G = 0.15
+    kp_rbc_m6g <- fixed(0.15); label("M6G erythrocyte:plasma concentration ratio (unitless)") # Table 1, EP M6G = 0.15
     kpscalar_m6g <- fixed(0.5); label("Scalar applied to all M6G tissue partition coefficients (unitless)") # Methods: 'M6G Kp values were optimized using a kp-scalar of 0.5'; S1 File line 599
 
     # ---- Binding (Table 1; blood unbound fractions from the S1 File).
     fu <- fixed(0.64); label("Morphine fraction unbound in plasma (fraction)") # Table 1, Fupl morphine = 0.64
-    bp_fubb <- fixed(1.14); label("Morphine blood:plasma ratio used to convert fu plasma to fu blood (unitless)") # S1 File line 475: Fubb = 0.64/1.14 (Fupl/BP)
+    bpr <- fixed(1.14); label("Morphine blood:plasma ratio used to convert fu plasma to fu blood (unitless)") # S1 File line 475: Fubb = 0.64/1.14 (Fupl/BP)
     fu_br <- fixed(0.5); label("Morphine fraction unbound in brain mass (fraction)") # Table 1, Fubm morphine = 0.5
     fu_csf <- fixed(1); label("Morphine fraction unbound in CSF (fraction)") # Table 1, FuCSF morphine = 1
     fu_m6g <- fixed(0.83); label("M6G fraction unbound in plasma, also used for brain blood (fraction)") # Table 1, Fupl M6G = 0.83; S1 File line 480: FubbM = 0.83 (=Fupl)
@@ -233,8 +233,8 @@ Verscheijden_2021_morphine_pbpk <- function() {
 
     # ---- Brain barrier permeability-surface-area products (Table 1),
     # expressed per kg of brain (Vbrain * 1.04 kg/L).
-    lpsb <- fixed(log(0.2112)); label("Morphine blood-brain barrier PS product per kg brain (L/h/kg)") # Table 1, PSb morphine = 0.2112*(Vbrain*1.04)
-    lpsb_m6g <- fixed(log(0.0072)); label("M6G blood-brain barrier PS product per kg brain (L/h/kg)") # Table 1, PSb M6G = 0.0072*(Vbrain*1.04)
+    lps_bbb_density <- fixed(log(0.2112)); label("Morphine blood-brain barrier PS product per kg brain (L/h/kg)") # Table 1, PSb morphine = 0.2112*(Vbrain*1.04)
+    lps_bbb_density_m6g <- fixed(log(0.0072)); label("M6G blood-brain barrier PS product per kg brain (L/h/kg)") # Table 1, PSb M6G = 0.0072*(Vbrain*1.04)
     f_psc <- fixed(0.5); label("Blood-CSF barrier PS product as a fraction of the blood-brain barrier PS product (fraction)") # Table 1, PSc = PSb*0.5, 'Surface area ~50% of BBB'
     lpse <- fixed(log(300)); label("Brain mass to cranial CSF PS product, both analytes (L/h)") # Table 1, PSe = 300, 'Assumed to be no barrier'
 
@@ -464,9 +464,9 @@ Verscheijden_2021_morphine_pbpk <- function() {
       ((53 - ((37.4 * AGE^1.12 / (0.05^1.12 + AGE^1.12)) * (1 + (-0.80 * AGE^0.25 / (0.10^0.25 + AGE^0.25))))) / 100) * fem
     hct_a <- exp(lhct_adult_male) * (1 - fem) + exp(lhct_adult_female) * fem
     hct <- (hct_p * (1 - adult) + hct_a * adult) * exp(etalhct * (1 + (0.071 / 0.065 - 1) * fem))
-    bp <- 1 - hct + ep * hct
-    bp_m6g <- 1 - hct + ep_m6g * hct
-    fu_bb <- fu / bp_fubb
+    bp <- 1 - hct + kp_rbc * hct
+    bp_m6g <- 1 - hct + kp_rbc_m6g * hct
+    fu_bb <- fu / bpr
     fu_bb_m6g <- fu_m6g
 
     # =====================================================================
@@ -606,10 +606,10 @@ Verscheijden_2021_morphine_pbpk <- function() {
     f_form <- frac_m6g * mw_m6g / mw
 
     brain_kg <- v_brain * 1.04
-    psb <- exp(lpsb) * brain_kg
-    psc <- f_psc * psb
-    psb_m6g <- exp(lpsb_m6g) * brain_kg
-    psc_m6g <- f_psc * psb_m6g
+    ps_bbb_density <- exp(lps_bbb_density) * brain_kg
+    psc <- f_psc * ps_bbb_density
+    ps_bbb_density_m6g <- exp(lps_bbb_density_m6g) * brain_kg
+    psc_m6g <- f_psc * ps_bbb_density_m6g
     pse <- exp(lpse)
 
     # P-gp efflux clearance (L/h), Methods Eqs 2-3: uL-scale unit chain
@@ -695,10 +695,10 @@ Verscheijden_2021_morphine_pbpk <- function() {
       q_liver * c_li / kp_liver * bp
     # Brain model (Verscheijden 2019 Eqs 2-5) with Pgp efflux from brain
     # mass to brain blood (S1 File Qtransport term).
-    d/dt(brain_vascular) <- q_brain * (c_art - c_bb) + psb * (fu_br * c_bm - fu_bb * c_bb) +
+    d/dt(brain_vascular) <- q_brain * (c_art - c_bb) + ps_bbb_density * (fu_br * c_bm - fu_bb * c_bb) +
       psc * (fu_csf * c_ccsf - fu_bb * c_bb) + q_ssink * c_scsf + q_csink * c_ccsf +
       q_pgp * c_bm * fu_br
-    d/dt(brain) <- psb * (fu_bb * c_bb - fu_br * c_bm) + pse * (fu_csf * c_ccsf - fu_br * c_bm) -
+    d/dt(brain) <- ps_bbb_density * (fu_bb * c_bb - fu_br * c_bm) + pse * (fu_csf * c_ccsf - fu_br * c_bm) -
       q_bulk * c_bm - q_pgp * c_bm * fu_br
     d/dt(brain_csf_sas_cranial) <- pse * (fu_br * c_bm - fu_csf * c_ccsf) + psc * (fu_bb * c_bb - fu_csf * c_ccsf) +
       q_bulk * c_bm + q_sout * c_scsf - q_sin * c_ccsf - q_csink * c_ccsf
@@ -729,9 +729,9 @@ Verscheijden_2021_morphine_pbpk <- function() {
     d/dt(gut_m6g) <- q_gut * (m_art - m_gu / kp_gut_m6g * bp_m6g)
     d/dt(liver_m6g) <- q_ha * m_art + q_gut * m_gu / kp_gut_m6g * bp_m6g + q_spleen * m_sp / kp_spleen_m6g * bp_m6g -
       q_liver * m_li / kp_liver_m6g * bp_m6g
-    d/dt(brain_vascular_m6g) <- q_brain * (m_art - m_bb) + psb_m6g * (fu_br_m6g * m_bm - fu_bb_m6g * m_bb) +
+    d/dt(brain_vascular_m6g) <- q_brain * (m_art - m_bb) + ps_bbb_density_m6g * (fu_br_m6g * m_bm - fu_bb_m6g * m_bb) +
       psc_m6g * (fu_csf_m6g * m_ccsf - fu_bb_m6g * m_bb) + q_ssink * m_scsf + q_csink * m_ccsf
-    d/dt(brain_m6g) <- psb_m6g * (fu_bb_m6g * m_bb - fu_br_m6g * m_bm) + pse * (fu_csf_m6g * m_ccsf - fu_br_m6g * m_bm) -
+    d/dt(brain_m6g) <- ps_bbb_density_m6g * (fu_bb_m6g * m_bb - fu_br_m6g * m_bm) + pse * (fu_csf_m6g * m_ccsf - fu_br_m6g * m_bm) -
       q_bulk * m_bm
     d/dt(brain_csf_sas_cranial_m6g) <- pse * (fu_br_m6g * m_bm - fu_csf_m6g * m_ccsf) +
       psc_m6g * (fu_bb_m6g * m_bb - fu_csf_m6g * m_ccsf) +

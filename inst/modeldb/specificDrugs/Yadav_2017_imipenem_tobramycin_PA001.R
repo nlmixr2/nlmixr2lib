@@ -73,8 +73,8 @@ Yadav_2017_imipenem_tobramycin_PA001 <- function() {
 
   ini({
     # --- Bacterial growth and subpopulations (Table 3, FADDI-PA001, footnote a = tobramycin fit) ---
-    log10cfu0   <- 7.92;  label("Initial inoculum (log10 CFU/mL)")                                     # Table 3 footnote a: Log CFU0 = 7.92 (SE 1.2%)
-    log10cfumax <- 9.23;  label("Maximum population size; PLAT half-saturation (log10 CFU/mL)")        # Table 3: CFUmax = 9.23 (SE 0.7%)
+    log10_cfu0   <- 7.92;  label("Initial inoculum (log10 CFU/mL)")                                     # Table 3 footnote a: Log CFU0 = 7.92 (SE 1.2%)
+    log10_cfumax <- 9.23;  label("Maximum population size; PLAT half-saturation (log10 CFU/mL)")        # Table 3: CFUmax = 9.23 (SE 0.7%)
     lk21        <- fixed(log(50.0)); label("Log replication rate constant k21 (1/h)")           # Table 3: k21 = 50 (fixed)
 
     mgt_ss <- 45.3; label("Mean generation time, SS subpop (min)")                                     # Table 3: k12,SS row = 45.3 (SE 10.9%)
@@ -110,8 +110,8 @@ Yadav_2017_imipenem_tobramycin_PA001 <- function() {
 
   model({
     k21     <- exp(lk21)
-    cfumax  <- 10^log10cfumax
-    cfu0    <- 10^log10cfu0
+    cfumax  <- 10^log10_cfumax
+    cfu0    <- 10^log10_cfu0
     ic50sig <- 10^log10ic50sig
     k12ss   <- 60 / mgt_ss
     k12ri   <- 60 / mgt_ri

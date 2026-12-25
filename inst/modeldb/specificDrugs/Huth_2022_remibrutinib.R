@@ -270,7 +270,7 @@ Huth_2022_remibrutinib <- function() {
     # Table S5 row 'CL iv' = 70.1 L/h (clinical DDI study data); equals
     # the observed mean CL in Table 2 (70.1 +/- 12.8 L/h).
 
-    lcl_3a4 <- fixed(log(28.72973))
+    lcl_hepatic_cyp3a4 <- fixed(log(28.72973))
     label("Hepatic CYP3A4-mediated clearance arm (L/h)")
     # 0.978 * (70.1 - 39.5 - 1.224) = 0.978 * 29.376 L/h. 39.5 L/h is
     # Table S5 row 'Additional CL' (additional systemic clearance) and
@@ -361,7 +361,7 @@ Huth_2022_remibrutinib <- function() {
     # mediated and are left unchanged.
     # ------------------------------------------------------------------
     cl_ref <- exp(lcl)
-    cl_hep <- exp(lcl_3a4) / fm_cyp3a4
+    cl_hep <- exp(lcl_hepatic_cyp3a4) / fm_cyp3a4
     ah <- 1 - fm_cyp3a4 + fm_cyp3a4 * a3a4
     hfac <- 1 - eh + eh * ah
     cl <- (cl_ref - cl_hep) + cl_hep * ah / hfac

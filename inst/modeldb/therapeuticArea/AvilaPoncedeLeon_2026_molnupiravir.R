@@ -79,7 +79,7 @@ AvilaPoncedeLeon_2026_molnupiravir <- function() {
     kpl <- fixed(2.36)    ; label("Transfer rate constant, plasma to lung tissue (1/day)") # Table S4, molnupiravir (kPL)
     klp <- fixed(0.71)    ; label("Transfer rate constant, lung tissue to plasma (1/day)") # Table S4, molnupiravir (kLP)
     kcl <- fixed(13.55)   ; label("Elimination rate constant from plasma (1/day)")         # Table S4, molnupiravir (kcl)
-    vol <- fixed(92569.9) ; label("Apparent plasma volume (mL)")                            # Table S4, molnupiravir (Vol)
+    v_plasma <- fixed(92569.9) ; label("Apparent plasma volume (mL)")                            # Table S4, molnupiravir (Vol)
 
     # ---- Hill pharmacodynamics (drug drives lethal mutagenesis) -----------
     # Emax and Hill fixed from in-vitro Calu-3 delta data (Esmaeili 2025
@@ -107,7 +107,7 @@ AvilaPoncedeLeon_2026_molnupiravir <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot + klp * peripheral1 - (kcl + kpl) * central
     d/dt(peripheral1) <- kpl * central - klp * peripheral1
-    Cp <- central / vol * 1e6  # plasma concentration, ng/mL
+    Cp <- central / v_plasma * 1e6  # plasma concentration, ng/mL
 
     # ---- PD: Hill efficacy driving mutagenesis ----------------------------
     eff <- emax * Cp^hill / (Cp^hill + ec50^hill)

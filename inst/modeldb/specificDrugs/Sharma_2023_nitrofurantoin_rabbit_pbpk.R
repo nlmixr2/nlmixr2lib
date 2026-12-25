@@ -91,12 +91,12 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     fqkidney   <- fixed(0.151)    ; label("Fraction of cardiac output to kidney (unitless)")            # Table S2 'Fractional kidney blood flow'
     fqfat      <- fixed(0.0604)   ; label("Fraction of cardiac output to fat (unitless)")               # deposited file FQfat = 0.0604 (Table S2 rounds to 0.06)
     fqgut      <- fixed(0.2094)   ; label("Fraction of cardiac output to gut (unitless)")               # deposited file FQgut = 0.2094 (Table S2 rounds to 0.209)
-    fliver     <- fixed(0.04)     ; label("Liver volume as a fraction of body weight (unitless)")       # Table S2 'Fractional liver volume'
-    fkidney    <- fixed(0.006)    ; label("Kidney volume as a fraction of body weight (unitless)")      # Table S2 'Fractional kidney volume'
+    fvol_liver     <- fixed(0.04)     ; label("Liver volume as a fraction of body weight (unitless)")       # Table S2 'Fractional liver volume'
+    fvol_kidney    <- fixed(0.006)    ; label("Kidney volume as a fraction of body weight (unitless)")      # Table S2 'Fractional kidney volume'
     ffiltrate  <- fixed(0.0006)   ; label("Tubular filtrate volume as a fraction of body weight (unitless)")  # Table S2 'Fractional filtrate volume' (10% of kidney volume)
-    ffat       <- fixed(0.048)    ; label("Fat volume as a fraction of body weight (unitless)")         # Table S2 'Fractional fat volume'
+    fvol_fat       <- fixed(0.048)    ; label("Fat volume as a fraction of body weight (unitless)")         # Table S2 'Fractional fat volume'
     fvol_gut       <- fixed(0.048)    ; label("Gut volume as a fraction of body weight (unitless)")         # Table S2 'Fractional gut volume'
-    fplasma    <- fixed(0.08594)  ; label("Plasma volume as a fraction of body weight (unitless)")      # deposited file Fplasma = 0.08594 (Table S2 rounds to 0.085)
+    fvol_plasma    <- fixed(0.08594)  ; label("Plasma volume as a fraction of body weight (unitless)")      # deposited file Fplasma = 0.08594 (Table S2 rounds to 0.085)
     qfiltrate  <- fixed(0.631)    ; label("Glomerular filtration rate (L/h)")                           # deposited file Qfilterate = 0.631 (Table S2 rounds to 0.62; Michigoshi 2012)
 
     # ------------------------------------------------------------------
@@ -113,7 +113,7 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     kp_rest <- 0.423        ; label("Rest-of-body:plasma partition coefficient (unitless)")    # Table S4, Fitted, 0.423 (0.39-0.45); V4 posterior mean 0.4213
 
     fu  <- fixed(0.4149) ; label("Fraction unbound in plasma (unitless)")                               # deposited file fu = 0.4149; Table S4 rounds to 0.42 (Watari 1985)
-    kbp <- fixed(0.76)   ; label("Blood:plasma partition coefficient (unitless)")                       # Table S4 Kbp = 0.76 (Zhang 2022)
+    bpr <- fixed(0.76)   ; label("Blood:plasma partition coefficient (unitless)")                       # Table S4 Kbp = 0.76 (Zhang 2022)
 
     # ------------------------------------------------------------------
     # Renal parameters -- Table S4, Type = "Fitted" (MCMC on rabbit IV plasma
@@ -183,11 +183,11 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     #    non-perfused mass -- that the model does not distribute drug into).
     # ================================================================
     v_gut      <- fvol_gut      * bw
-    v_liver    <- fliver    * bw
-    v_kidney   <- fkidney   * bw
+    v_liver    <- fvol_liver    * bw
+    v_kidney   <- fvol_kidney   * bw
     v_filtrate <- ffiltrate * bw
-    v_fat      <- ffat      * bw
-    v_plasma   <- fplasma   * bw
+    v_fat      <- fvol_fat      * bw
+    v_plasma   <- fvol_plasma   * bw
     v_rest     <- 0.84 * bw - v_liver - v_kidney - v_fat - v_plasma - v_gut - v_filtrate
 
     # ================================================================
@@ -219,7 +219,7 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     #    Every flow term in the supplement's ODEs carries fu/Kbp on the
     #    plasma side and (fu/Kbp)/K<tissue>_plasma on the tissue side.
     # ================================================================
-    fu_bp     <- fu / kbp
+    fu_bp     <- fu / bpr
     cu_plasma <- Cc      * fu_bp
     cu_gut    <- c_gut   * fu_bp / kp_gut
     cu_liver  <- c_liver * fu_bp / kp_liver

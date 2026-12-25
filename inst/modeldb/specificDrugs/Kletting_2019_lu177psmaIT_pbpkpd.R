@@ -203,26 +203,47 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
   )
 
   paper_specific_parameters <- c(
+
     "abratio_kidney",
+
     "abratio_tumor",
+
     "kg_tumor1",
+
     "kg_tumor2",
+
     "kg_tumorrest",
+
     "kps_salgland",
+
     "krepair_kidney",
+
     "krepair_tumor",
-    "lfperf_kidney",
-    "lfperf_tumor1",
-    "lfperf_tumor2",
-    "lfperf_tumorrest",
+
+    "lq_kidney_density",
+
+    "lq_tumor1_density",
+
+    "lq_tumor2_density",
+
+    "lq_tumor_rest_density",
+
     "lrdens_tumor1",
+
     "lrdens_tumor2",
+
     "rfrac_gi",
+
     "rfrac_liver",
+
     "rfrac_prostate",
+
     "rfrac_spleen",
+
     "rfrac_tumorrest",
+
     "xk"
+
   )
 
   compartmentData <- list(
@@ -478,10 +499,10 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
     lkrel_kidney   <- log(2.2e-4) ; label("Release rate, kidneys and PSMA-positive normal tissue (1/min)") # Supplemental Table C1, lambda_K,release = 2.2e-4 +/- 6.0e-5 /min
     lkrel_tumor1   <- log(1.4e-4) ; label("Release rate, tumour lesion 1 (1/min)")               # Supplemental Table C1, lambda_TU,release = 1.4e-4 +/- 6.0e-5 /min
     lkrel_tumor2   <- log(1.4e-4) ; label("Release rate, tumour lesion 2 (1/min)")               # Supplemental Table C1, lambda_TU,release = 1.4e-4 +/- 6.0e-5 /min
-    lfperf_tumor1    <- log(0.14) ; label("Serum flow density, tumour lesion 1 (mL/min/g)")      # Supplemental Table C1, f_TU,0 = 0.14 +/- 0.12 ml/min/g
-    lfperf_tumor2    <- log(0.14) ; label("Serum flow density, tumour lesion 2 (mL/min/g)")      # Supplemental Table C1, f_TU,0 = 0.14 +/- 0.12 ml/min/g
-    lfperf_tumorrest <- log(0.06) ; label("Serum flow density, tumour remainder (mL/min/g)")     # Supplemental Table C1, f_TU,Rest = 0.06 +/- 0.034 ml/min/g
-    lfperf_kidney    <- log(4.0)  ; label("Age-independent kidney blood flow density f_K,C (mL/min/g)") # Supplemental Table C1, f_K,C = 4.0 +/- 0.39 ml/min/g
+    lq_tumor1_density    <- log(0.14) ; label("Serum flow density, tumour lesion 1 (mL/min/g)")      # Supplemental Table C1, f_TU,0 = 0.14 +/- 0.12 ml/min/g
+    lq_tumor2_density    <- log(0.14) ; label("Serum flow density, tumour lesion 2 (mL/min/g)")      # Supplemental Table C1, f_TU,0 = 0.14 +/- 0.12 ml/min/g
+    lq_tumor_rest_density <- log(0.06) ; label("Serum flow density, tumour remainder (mL/min/g)")     # Supplemental Table C1, f_TU,Rest = 0.06 +/- 0.034 ml/min/g
+    lq_kidney_density    <- log(4.0)  ; label("Age-independent kidney blood flow density f_K,C (mL/min/g)") # Supplemental Table C1, f_K,C = 4.0 +/- 0.39 ml/min/g
 
     # ---- Radiobiology (Tumor Effect Model; Table 2; Supplemental Table A2) ----
     lalpha_tumor <- log(0.0172) ; label("Radiosensitivity of PSMA-positive tumour cells alpha_TU (1/Gy)") # Results and Table 2, alpha_TU = 0.0172 +/- 0.0084 /Gy (PSA-positive population)
@@ -501,12 +522,12 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
     rfrac_liver    <- fixed(0.05)  ; label("Liver binding-site density relative to prostate (unitless)") # Supplemental Table A1, [R_L,0] = [R_PRO,0] * 0.05
     rfrac_spleen   <- fixed(0.2)   ; label("Spleen binding-site density relative to kidneys (unitless)") # Supplemental Table A1, [R_S,0] = [R_K,0] * 0.2
     rfrac_gi       <- fixed(0.06)  ; label("GI plus pancreas binding-site density relative to prostate (unitless)") # Supplemental Table A1, [R_GI,0] = [R_PRO,0] * 0.06
-    fperf_prostate <- fixed(0.18)  ; label("Serum flow density, prostate, before the (1-H) factor (mL/min/g)") # Supplemental Table A1, f_PRO = 0.18*(1-H)
+    q_prostate_density <- fixed(0.18)  ; label("Serum flow density, prostate, before the (1-H) factor (mL/min/g)") # Supplemental Table A1, f_PRO = 0.18*(1-H)
     fperf_salgland <- fixed(0.16)  ; label("Serum flow density, salivary and lacrimal glands (mL/min/g)") # Supplemental Table A1, f_SAL = 0.16; f_LAC = f_SUB = f_SAL
-    kps_tumor      <- fixed(0.6)   ; label("Permeability-surface density, tumour lesions and remainder (mL/min/g)") # Supplemental Table A1, k_TU = 0.6; k_TU,Rest = k_TU
-    kps_muscle     <- fixed(0.02)  ; label("Permeability-surface density, muscle-like tissue (mL/min/g)") # Supplemental Table A1, k_MUS = 0.02; k_GI, k_SKIN, k_ADI, k_HRT, k_BONE, k_REST set equal to it
-    kps_liver      <- fixed(2)     ; label("Permeability-surface density, liver-like tissue (mL/min/g)") # Supplemental Table A1, k_L = k_MUS*100; k_S = k_L, k_LU = k_MUS*100, k_RM = k_L
-    kps_prostate   <- fixed(0.1)   ; label("Permeability-surface density, prostate (mL/min/g)")  # Supplemental Table A1, k_PRO = 0.1
+    ps_tumor_density      <- fixed(0.6)   ; label("Permeability-surface density, tumour lesions and remainder (mL/min/g)") # Supplemental Table A1, k_TU = 0.6; k_TU,Rest = k_TU
+    ps_muscle_density     <- fixed(0.02)  ; label("Permeability-surface density, muscle-like tissue (mL/min/g)") # Supplemental Table A1, k_MUS = 0.02; k_GI, k_SKIN, k_ADI, k_HRT, k_BONE, k_REST set equal to it
+    ps_liver_density      <- fixed(2)     ; label("Permeability-surface density, liver-like tissue (mL/min/g)") # Supplemental Table A1, k_L = k_MUS*100; k_S = k_L, k_LU = k_MUS*100, k_RM = k_L
+    ps_prostate_density   <- fixed(0.1)   ; label("Permeability-surface density, prostate (mL/min/g)")  # Supplemental Table A1, k_PRO = 0.1
     kps_salgland   <- fixed(0.4)   ; label("Permeability-surface density, salivary and lacrimal glands (mL/min/g)") # Supplemental Table A1, k_SAL = 0.4; k_LAC = k_SUB = k_SAL
 
     # ---- Renal handling ----
@@ -523,10 +544,10 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
     etalkrel_kidney     ~ 0.0718   # Table C1: 6.0e-5/2.2e-4 = 27.3% -> log(1 + 0.273^2)
     etalkrel_tumor1     ~ 0.1686   # Table C1: 6.0e-5/1.4e-4 = 42.9% -> log(1 + 0.429^2)
     etalkrel_tumor2     ~ 0.1686   # Table C1: 6.0e-5/1.4e-4 = 42.9% -> log(1 + 0.429^2)
-    etalfperf_tumor1    ~ 0.5508   # Table C1: 0.12/0.14 = 85.7% -> log(1 + 0.857^2)
-    etalfperf_tumor2    ~ 0.5508   # Table C1: 0.12/0.14 = 85.7% -> log(1 + 0.857^2)
-    etalfperf_tumorrest ~ 0.2784   # Table C1: 0.034/0.06 = 56.7% -> log(1 + 0.567^2)
-    etalfperf_kidney    ~ 0.00946  # Table C1: 0.39/4.0 = 9.75% -> log(1 + 0.0975^2)
+    etalq_tumor1_density    ~ 0.5508   # Table C1: 0.12/0.14 = 85.7% -> log(1 + 0.857^2)
+    etalq_tumor2_density    ~ 0.5508   # Table C1: 0.12/0.14 = 85.7% -> log(1 + 0.857^2)
+    etalq_tumor_rest_density ~ 0.2784   # Table C1: 0.034/0.06 = 56.7% -> log(1 + 0.567^2)
+    etalq_kidney_density    ~ 0.00946  # Table C1: 0.39/4.0 = 9.75% -> log(1 + 0.0975^2)
     etalalpha_tumor     ~ 0.2139   # Table 2 / Results: 0.0084/0.0172 = 48.8% -> log(1 + 0.488^2)
   })
 
@@ -540,10 +561,10 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
     krel_kidney     <- exp(lkrel_kidney + etalkrel_kidney)
     krel_tumor1     <- exp(lkrel_tumor1 + etalkrel_tumor1)
     krel_tumor2     <- exp(lkrel_tumor2 + etalkrel_tumor2)
-    fperf_tumor1    <- exp(lfperf_tumor1 + etalfperf_tumor1)
-    fperf_tumor2    <- exp(lfperf_tumor2 + etalfperf_tumor2)
-    fperf_tumorrest <- exp(lfperf_tumorrest + etalfperf_tumorrest)
-    fperf_kidney_c  <- exp(lfperf_kidney + etalfperf_kidney)
+    q_tumor1_density    <- exp(lq_tumor1_density + etalq_tumor1_density)
+    q_tumor2_density    <- exp(lq_tumor2_density + etalq_tumor2_density)
+    q_tumor_rest_density <- exp(lq_tumor_rest_density + etalq_tumor_rest_density)
+    fperf_kidney_c  <- exp(lq_kidney_density + etalq_kidney_density)
     alpha_tumor     <- exp(lalpha_tumor + etalalpha_tumor)
 
     # =====================================================================
@@ -664,8 +685,8 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
     vintra_kidney <- (vtot_kidney - vi_kidney - vv_kidney) * 2 / 3  # footnote d
 
     # ---- Serum flows ----
-    fperf_kidney  <- fperf_kidney_c - 0.026 * AGE                   # f_K = f_K,C - 0.026*Age
-    fq_kidney     <- fperf_kidney * vtot_kidney * (1 - hct_frac)    # F_K = f_K*V_K,total*(1-H)
+    q_kidney_density  <- fperf_kidney_c - 0.026 * AGE                   # f_K = f_K,C - 0.026*Age
+    fq_kidney     <- q_kidney_density * vtot_kidney * (1 - hct_frac)    # F_K = f_K*V_K,total*(1-H)
     fq_liver      <- 0.065  * fserum
     fq_spleen     <- 0.03   * fserum
     fq_muscle     <- 0.17   * fserum
@@ -676,11 +697,11 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
     fq_bone       <- 0.05   * fserum
     fq_heart      <- 0.04   * fserum
     fq_brain      <- 0.12   * fserum
-    fq_prostate   <- fperf_prostate * (1 - hct_frac) * vtot_prostate  # f_PRO * V_PRO,total
+    fq_prostate   <- q_prostate_density * (1 - hct_frac) * vtot_prostate  # f_PRO * V_PRO,total
     fq_salgland   <- fperf_salgland * vtot_salgland                   # f_SAL * V_SAL,total
-    fq_tumor1     <- fperf_tumor1 * vtot_tumor1                       # f_TU * V_TU,total
-    fq_tumor2     <- fperf_tumor2 * vtot_tumor2
-    fq_tumorrest  <- fperf_tumorrest * vtot_tumorrest                 # f_TU,Rest * V_TU,Rest,total
+    fq_tumor1     <- q_tumor1_density * vtot_tumor1                       # f_TU * V_TU,total
+    fq_tumor2     <- q_tumor2_density * vtot_tumor2
+    fq_tumorrest  <- q_tumor_rest_density * vtot_tumorrest                 # f_TU,Rest * V_TU,Rest,total
     # F_REST = F - sum of F_i, i = all organs except tumour
     fq_rest <- fserum - fq_prostate - fq_salgland -
       fq_liver -
@@ -698,22 +719,22 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
     fq_total <- fserum + fq_tumor1 + fq_tumor2 + fq_tumorrest
 
     # ---- Permeability-surface-area products, PS_i = k_i * V_i,total ----
-    ps_tumor1     <- kps_tumor    * vtot_tumor1
-    ps_tumor2     <- kps_tumor    * vtot_tumor2
-    ps_tumorrest  <- kps_tumor    * vtot_tumorrest
+    ps_tumor1     <- ps_tumor_density    * vtot_tumor1
+    ps_tumor2     <- ps_tumor_density    * vtot_tumor2
+    ps_tumorrest  <- ps_tumor_density    * vtot_tumorrest
     ps_salgland   <- kps_salgland * vtot_salgland
-    ps_liver      <- kps_liver    * vtot_liver
-    ps_spleen     <- kps_liver    * vtot_spleen
-    ps_lungs      <- kps_liver    * vtot_lungs
-    ps_redmarrow  <- kps_liver    * vtot_redmarrow
-    ps_prostate   <- kps_prostate * vtot_prostate
-    ps_gi         <- kps_muscle   * vtot_gi
-    ps_muscle     <- kps_muscle   * vtot_muscle
-    ps_skin       <- kps_muscle   * vtot_skin
-    ps_adipose    <- kps_muscle   * vtot_adipose
-    ps_heart      <- kps_muscle   * vtot_heart
-    ps_bone       <- kps_muscle   * vtot_bone
-    ps_rest       <- kps_muscle   * vtot_rest
+    ps_liver      <- ps_liver_density    * vtot_liver
+    ps_spleen     <- ps_liver_density    * vtot_spleen
+    ps_lungs      <- ps_liver_density    * vtot_lungs
+    ps_redmarrow  <- ps_liver_density    * vtot_redmarrow
+    ps_prostate   <- ps_prostate_density * vtot_prostate
+    ps_gi         <- ps_muscle_density   * vtot_gi
+    ps_muscle     <- ps_muscle_density   * vtot_muscle
+    ps_skin       <- ps_muscle_density   * vtot_skin
+    ps_adipose    <- ps_muscle_density   * vtot_adipose
+    ps_heart      <- ps_muscle_density   * vtot_heart
+    ps_bone       <- ps_muscle_density   * vtot_bone
+    ps_rest       <- ps_muscle_density   * vtot_rest
     # Brain PS = 0: no interstitial state.
 
     # ---- Renal filtration and excretion ----

@@ -251,7 +251,7 @@ Braniff_2025_lorlatinib_qsp <- function() {
     # Fixed structural constants.
     # ---------------------------------------------------------------------
     eps_bifurc  <- fixed(0.015)   ; label("Offset of the necrotic fraction below its stasis value (unitless)")                  # Braniff 2025 Supplement S2: "We thus require that (1 - epsilon) * phi_n^SS = phi_n to ensure a positive growth rate; here we use epsilon = 0.015."
-    cell_vol    <- fixed(1e-5)    ; label("Volume of a single tumor cell (mm^3)")                                               # Braniff 2025 Supplement S1: "can be converted to a volume by assuming 1e5 cells per uL", i.e. 1 cell = 1e-5 uL = 1e-5 mm^3
+    v_tumor_cell    <- fixed(1e-5)    ; label("Volume of a single tumor cell (mm^3)")                                               # Braniff 2025 Supplement S1: "can be converted to a volume by assuming 1e5 cells per uL", i.e. 1 cell = 1e-5 uL = 1e-5 mm^3
     mw_drug     <- fixed(406.41)  ; label("Molar mass of lorlatinib (g/mol)")                                                   # Physical constant for lorlatinib (C21H19FN6O2); required because Braniff Table S1 reports IC50 in nM while the PK model returns mg/L. Not a Braniff parameter - see vignette Errata.
 
     # ---------------------------------------------------------------------
@@ -311,7 +311,7 @@ Braniff_2025_lorlatinib_qsp <- function() {
     #    constant is recovered from the supplement's own statement that
     #    there are 1e5 cells per microlitre. See vignette Errata.
     # =====================================================================
-    rad_const <- (3 * cell_vol / (4 * pi)) ^ (1 / 3)
+    rad_const <- (3 * v_tumor_cell / (4 * pi)) ^ (1 / 3)
 
     # Proliferating-cell count implied by the shell thickness and the
     # core-shell ratio (Braniff Supplement S2, "Initial condition

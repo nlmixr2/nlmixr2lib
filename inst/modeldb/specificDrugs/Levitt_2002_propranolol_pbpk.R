@@ -62,7 +62,7 @@ Levitt_2002_propranolol_pbpk <- function() {
     "fperkg_muscle",
     "fperkg_other",
     "fperkg_skin",
-    "ltclr",
+    "lclint_liver",
     "v_adipose_ref",
     "v_bone_ref",
     "v_heart_ref",
@@ -186,7 +186,7 @@ Levitt_2002_propranolol_pbpk <- function() {
 
     # Intrinsic liver clearance (Tclr), relating the rate of metabolism to
     # the free-water liver concentration (Q_liver = Tclr * c_free_water).
-    ltclr <- fixed(log(52.0)); label("Intrinsic liver clearance on free-water concentration (L/min)") # prop_iv_fagen Tclr[liver] = 52
+    lclint_liver <- fixed(log(52.0)); label("Intrinsic liver clearance on free-water concentration (L/min)") # prop_iv_fagen Tclr[liver] = 52
 
     # Residual error - the paper reports no residual-error model
     # (deterministic fit to mean plasma data). propSd is a placeholder so
@@ -246,7 +246,7 @@ Levitt_2002_propranolol_pbpk <- function() {
     kp_adipose <- exp(lkp_adipose)
     fup        <- exp(lfup)
     bp         <- exp(lbp)
-    tclr       <- exp(ltclr)
+    clint_liver       <- exp(lclint_liver)
 
     # Plasma water fraction (liters water per liter plasma). Physiological
     # constant used only to convert Levitt's intrinsic clearance (defined
@@ -259,7 +259,7 @@ Levitt_2002_propranolol_pbpk <- function() {
     # leaving the liver: Levitt's metabolism rate is Tclr * c_free_water,
     # and c_free_water = (free effluent-plasma conc) / watfrpl, so the
     # clearance on the free effluent-plasma concentration is Tclr/watfrpl.
-    cl_liver_free <- tclr / watfrpl
+    cl_liver_free <- clint_liver / watfrpl
 
     # ================= Concentrations (mg/L) =================
     # Tissue total concentrations and blood concentrations (amount /

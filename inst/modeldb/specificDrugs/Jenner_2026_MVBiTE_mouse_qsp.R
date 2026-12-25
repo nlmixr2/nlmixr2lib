@@ -107,7 +107,7 @@ Jenner_2026_MVBiTE_mouse_qsp <- function() {
     # ---- viral infection and replication ----
     beta <- fixed(25)
     label("Viral infectivity rate (1/day)") # Table 2 (beta in vivo = 25 1/day; in vitro 270.8, S1 Fig)
-    kminf <- fixed(9.04e5)
+    km_inf <- fixed(9.04e5)
     label("Infection half-effect (Michaelis-Menten half-saturation) (cells)") # Table 2 (eta = 9.04e5 cells, S1 Fig)
     dvir <- fixed(23.11)
     label("Virus decay rate (1/day)") # Table 2 (dV = 23.11 1/day, S1 Fig)
@@ -119,7 +119,7 @@ Jenner_2026_MVBiTE_mouse_qsp <- function() {
     label("T-cell killing rate (1/day)") # Table 2 (k in vivo = 0.2567 1/day, Fig 4C-4E; in vitro 0.1973, S2 Fig)
     ebase <- fixed(0.98)
     label("Basal T-cell killing constant (unitless)") # Table 2 (epsilon in vivo = 0.98, Fig 4C-4E; in vitro 0.1716, S2 Fig)
-    kmbite <- fixed(4.25e-3)
+    km_bite <- fixed(4.25e-3)
     label("BiTE half-effect (Michaelis-Menten half-saturation) (ug/mL)") # Table 2 (gamma = 4.25e-3 ug/mL, S2 Fig)
     alphab <- fixed(4.6e4)
     label("BiTE molecules released per lysed cell (1/cell)") # Table 2 (alphaB = 4.6e4 BiTEs/cell, Fig 4C-4E)
@@ -153,9 +153,9 @@ Jenner_2026_MVBiTE_mouse_qsp <- function() {
     NtotPos <- max(Ntot, 1e-30)
 
     # Saturable infection flux beta*U*V/(U+eta) (shared by Eqs 1-4).
-    infFlux <- beta * tumor * virus / (tumor + kminf)
+    infFlux <- beta * tumor * virus / (tumor + km_inf)
     # T-cell-mediated kill flux k*U*T/N*(epsilon + B/(B+gamma)) (Eqs 1-2).
-    killFlux <- k * tumor * tcell / NtotPos * (ebase + bite / (bite + kmbite))
+    killFlux <- k * tumor * tcell / NtotPos * (ebase + bite / (bite + km_bite))
 
     # Eq 1: uninfected tumour cells (Gompertzian growth, infection loss, kill).
     d/dt(tumor) <- r * tumor * log(l / tumorPos) - infFlux - killFlux

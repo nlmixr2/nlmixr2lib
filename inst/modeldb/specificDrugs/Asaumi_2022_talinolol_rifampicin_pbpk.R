@@ -346,15 +346,15 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     # ------------------------------------------------------------------
     q_liver <- fixed(1.24)
     label("Hepatic blood flow (L/h/kg)") # Table S1A Liver (total) 1.24
-    q_hart <- fixed(0.310)
+    q_hepatic_artery <- fixed(0.310)
     label("Hepatic arterial blood flow (L/h/kg)") # Table S1A Hepatic arterial 0.310
     q_serosa <- fixed(0.744)
     label("Intestinal serosa blood flow (L/h/kg)") # Table S1A Serosa 0.744
-    q_muc_duo <- fixed(0.0164)
+    q_duodenum_mucosa <- fixed(0.0164)
     label("Duodenum mucosal blood flow (L/h/kg)") # Table S1A Mucosal blood, duodenum part 0.0164
-    q_muc_jej <- fixed(0.0900)
+    q_jejunum_mucosa <- fixed(0.0900)
     label("Jejunum mucosal blood flow (L/h/kg)") # Table S1A Mucosal blood, jejunum part 0.0900
-    q_muc_ile <- fixed(0.0796)
+    q_ileum_mucosa <- fixed(0.0796)
     label("Ileum mucosal blood flow (L/h/kg)") # Table S1A Mucosal blood, ileum part 0.0796
     q_muscle <- fixed(0.642)
     label("Muscle blood flow (L/h/kg)") # Table S1A Muscle 0.642
@@ -601,11 +601,11 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     # 1. Physiology scaled to body weight.
     # ------------------------------------------------------------------
     qh <- q_liver * WT
-    qhart <- q_hart * WT
+    qhart <- q_hepatic_artery * WT
     qser <- q_serosa * WT
-    qmd <- q_muc_duo * WT
-    qmj <- q_muc_jej * WT
-    qmi <- q_muc_ile * WT
+    qmd <- q_duodenum_mucosa * WT
+    qmj <- q_jejunum_mucosa * WT
+    qmi <- q_ileum_mucosa * WT
     qm <- q_muscle * WT
     qs <- q_skin * WT
     qa <- q_adipose * WT

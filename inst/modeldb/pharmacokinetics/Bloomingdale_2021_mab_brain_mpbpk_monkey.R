@@ -105,7 +105,7 @@ Bloomingdale_2021_mab_brain_mpbpk_monkey <- function() {
     qt     <- fixed(20.9253); label("Lumped tissue plasma flow QT (L/h)")         # MOESM1 p.tissue_flow_plasma (Table 1: 20.9)
     q_brain     <- fixed(1.5081);  label("Brain plasma flow QB (L/h)")                 # MOESM1 p.brain_flow_plasma (Table 1: 1.51)
     q_brain_extracellular <- fixed(0.00123); label("Brain extracellular fluid flow QBECF (L/h)") # Table 1 & MOESM1 p.ECF_flow_total
-    qb_csf <- fixed(0.00246); label("Brain CSF flow QBCSF (L/h)")                 # Table 1 & MOESM1 p.CSF_flow_total
+    q_brain_csf <- fixed(0.00246); label("Brain CSF flow QBCSF (L/h)")                 # Table 1 & MOESM1 p.CSF_flow_total
   })
 
   model({
@@ -119,7 +119,7 @@ Bloomingdale_2021_mab_brain_mpbpk_monkey <- function() {
 
     # 2. Derived physiological flows, endosomal volumes, and uptake clearances (Eqs. 4, 6-12)
     lt         <- 0.002 * qt
-    lb         <- q_brain_extracellular + qb_csf
+    lb         <- q_brain_extracellular + q_brain_csf
     v_bbb_e    <- v_brain_endosomal * f_bbb
     v_bcsfb_e  <- v_brain_endosomal * (1 - f_bbb)
     clup_t     <- kclup_t * v_tissue_e
@@ -184,7 +184,7 @@ Bloomingdale_2021_mab_brain_mpbpk_monkey <- function() {
     d/dt(brain_vascular) <- q_brain * c_plasma -
       (q_brain - lb) * c_brain_vasc -
       (1 - sigma_bbb) * q_brain_extracellular * c_brain_vasc -
-      (1 - sigma_bcsfb) * qb_csf * c_brain_vasc -
+      (1 - sigma_bcsfb) * q_brain_csf * c_brain_vasc -
       clup_b * c_brain_vasc +
       clup_bbb * fr_brain * c_bbb_eb +
       clup_bcsfb * fr_brain * c_bcsfb_eb
@@ -216,16 +216,16 @@ Bloomingdale_2021_mab_brain_mpbpk_monkey <- function() {
       clup_bcsfb * c_bcsfb_eb
 
     # 12. Brain CSF
-    d/dt(csf) <- (1 - sigma_bcsfb) * qb_csf * c_brain_vasc -
+    d/dt(csf) <- (1 - sigma_bcsfb) * q_brain_csf * c_brain_vasc -
       clup_bcsfb * c_csf +
       clup_bcsfb * (1 - fr_brain) * c_bcsfb_eb +
       q_brain_extracellular * c_brain_isf -
-      (1 - sigma_csf) * qb_csf * c_csf -
+      (1 - sigma_csf) * q_brain_csf * c_csf -
       q_brain_extracellular * c_csf
 
     # 13. Lymph
     d/dt(lymph) <- (1 - sigma_tl) * lt * c_tissue_isf +
-      (1 - sigma_csf) * qb_csf * c_csf +
+      (1 - sigma_csf) * q_brain_csf * c_csf +
       (1 - sigma_isf) * q_brain_extracellular * c_brain_isf -
       (lt + lb) * c_lymph
 

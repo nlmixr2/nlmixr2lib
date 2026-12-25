@@ -108,16 +108,16 @@ Terranova_2013_drugC5_irinotecan_mouse <- function() {
     lk21_irinotecan <- fixed(log(1.48)); label("Irinotecan peripheral-to-central rate constant (1/day)") # Supplementary Table 1 'Irinotecan': K21 = 1.48 1/day
 
     # --- Tumor growth and single-agent effects: Supplementary Table 2, Experiment f ---
-    ltumorexpgrowth <- log(0.231); label("Exponential-phase tumor growth rate lambda0 (1/day)") # Supplementary Table 2 Experiment f: lambda0 = 0.231 1/day (7%)
-    ltumorlingrowth <- log(0.252); label("Linear-phase tumor growth rate lambda1 (g/day)") # Supplementary Table 2 Experiment f: lambda1 = 0.252 g/day (13%)
+    ltumor_exp_growth <- log(0.231); label("Exponential-phase tumor growth rate lambda0 (1/day)") # Supplementary Table 2 Experiment f: lambda0 = 0.231 1/day (7%)
+    ltumor_lin_growth <- log(0.252); label("Linear-phase tumor growth rate lambda1 (g/day)") # Supplementary Table 2 Experiment f: lambda1 = 0.252 g/day (13%)
     # Terranova 2013 keeps the Simeoni 2004 growth equation (Methods, Pharmacodynamic
     # model) without printing psi; Simeoni 2004 sets psi = 20 for a sharp switch.
     psi <- fixed(20); label("Exponential-to-linear growth switch sharpness psi (unitless)") # Simeoni 2004: psi = 20 (not printed in Terranova 2013)
     lrbase_tumor <- log(0.0361); label("Tumor weight at implantation w0 (g)") # Supplementary Table 2 Experiment f: w0 = 0.0361 g (15%)
-    ldamagetransit_drugc5 <- log(1.30); label("Drug C5 damaged-cell transit rate constant k1a (1/day)") # Supplementary Table 2 Experiment f: k1A = 1.30 1/day (31%)
-    ldrugslope_drugc5 <- log(0.292); label("Drug C5 potency k2a (1/(uM*day))") # Supplementary Table 2 Experiment f: k2A = 0.292 1/(uM*day) (10%)
-    ldamagetransit_irinotecan <- log(0.109); label("Irinotecan damaged-cell transit rate constant k1b (1/day)") # Supplementary Table 2 Experiment f: k1B = 0.109 1/day (36%)
-    ldrugslope_irinotecan <- log(1.65); label("Irinotecan potency k2b (1/(uM*day))") # Supplementary Table 2 Experiment f: k2B = 1.65 1/(uM*day) (9%)
+    ldamage_transit_drugc5 <- log(1.30); label("Drug C5 damaged-cell transit rate constant k1a (1/day)") # Supplementary Table 2 Experiment f: k1A = 1.30 1/day (31%)
+    ldrug_slope_drugc5 <- log(0.292); label("Drug C5 potency k2a (1/(uM*day))") # Supplementary Table 2 Experiment f: k2A = 0.292 1/(uM*day) (10%)
+    ldamage_transit_irinotecan <- log(0.109); label("Irinotecan damaged-cell transit rate constant k1b (1/day)") # Supplementary Table 2 Experiment f: k1B = 0.109 1/day (36%)
+    ldrug_slope_irinotecan <- log(1.65); label("Irinotecan potency k2b (1/(uM*day))") # Supplementary Table 2 Experiment f: k2B = 1.65 1/(uM*day) (9%)
 
     # --- Drug-effect interaction: Results ---
     # The Results print the unit as uM^-2 day^-2; Equation 1 multiplies gamma by
@@ -151,13 +151,13 @@ Terranova_2013_drugC5_irinotecan_mouse <- function() {
     Cc_irinotecan <- central_irinotecan / vc_irinotecan
 
     # --- Tumor growth inhibition (Terranova 2013 Equations 1-3, Figure 1 right panel) ---
-    tumorExpGrowth <- exp(ltumorexpgrowth)
-    tumorLinGrowth <- exp(ltumorlingrowth)
+    tumorExpGrowth <- exp(ltumor_exp_growth)
+    tumorLinGrowth <- exp(ltumor_lin_growth)
     rbase_tumor <- exp(lrbase_tumor)
-    damageTransit_drugc5 <- exp(ldamagetransit_drugc5)
-    drugSlope_drugc5 <- exp(ldrugslope_drugc5)
-    damageTransit_irinotecan <- exp(ldamagetransit_irinotecan)
-    drugSlope_irinotecan <- exp(ldrugslope_irinotecan)
+    damageTransit_drugc5 <- exp(ldamage_transit_drugc5)
+    drugSlope_drugc5 <- exp(ldrug_slope_drugc5)
+    damageTransit_irinotecan <- exp(ldamage_transit_irinotecan)
+    drugSlope_irinotecan <- exp(ldrug_slope_irinotecan)
 
     killRate_drugc5 <- drugSlope_drugc5 * Cc_drugc5
     killRate_irinotecan <- drugSlope_irinotecan * Cc_irinotecan

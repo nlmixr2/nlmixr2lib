@@ -103,7 +103,7 @@ Marcantonio_2022_adalimumab <- function() {
     # reports no uncertainty and no IIV). Values from Marcantonio 2022 Table 2.
     # -------------------------------------------------------------------------
     lka       <- fixed(log(log(2) / 2.5));    label("First-order SC absorption rate constant; from t1/2 = 2.5 days (1/day)")           # Marcantonio 2022 Case Study 1 text; assumed typical mAb SC t1/2 (Kagan 2014)
-    lkclearab <- fixed(log(log(2) / 20));     label("First-order adalimumab elimination rate constant; from t1/2 = 20 days (1/day)")   # Marcantonio 2022 Table 2 Adalimumab Half-Life (Weisman 2003, Ternant 2015)
+    lkclear_ab <- fixed(log(log(2) / 20));     label("First-order adalimumab elimination rate constant; from t1/2 = 20 days (1/day)")   # Marcantonio 2022 Table 2 Adalimumab Half-Life (Weisman 2003, Ternant 2015)
     kd_drug   <- fixed(0.0086);               label("Adalimumab-TNF equilibrium dissociation constant (nM)")                            # Marcantonio 2022 Table 2 Adalimumab KD = 8.6 pM (Kaymakcalan 2009); Assess JSON stores 0.008 nM (~5% rounding)
     valency   <- fixed(1);                    label("Effective drug valency for TNF-alpha binding (unitless)")                     # Marcantonio 2022 Table 2 (Tran 2017, Lim 2018); floor(valency/2) gates second-arm kinetics
 
@@ -113,9 +113,9 @@ Marcantonio_2022_adalimumab <- function() {
     l1_conc      <- fixed(5.73e-5);             label("Baseline plasma soluble TNF-alpha concentration in RA patients (nM)")            # Marcantonio 2022 Table 2 TNF Concentration (Takeuchi 2011)
     r1_conc      <- fixed(0.23);                label("Baseline total TNFR1 concentration; bottom-up estimate (nM)")                    # Marcantonio 2022 Table 2 TNFR Concentration (bottom-up per methods)
     s1_conc      <- fixed(0);                   label("Baseline soluble-shed TNFR concentration (nM)")                                    # Marcantonio 2022 Assess run file default (shed_css_1_central = 0)
-    lkclearl1    <- fixed(log(log(2) / (30 / 1440))); label("First-order TNF-alpha elimination rate constant; from t1/2 = 30 min (1/day)") # Marcantonio 2022 Table 2 TNF Half-Life (Moritz 1989)
-    lkclearr1    <- fixed(log(log(2) / (540 / 1440))); label("First-order TNFR1 elimination rate constant; from t1/2 = 9 hr (1/day)")     # Marcantonio 2022 Table 2 TNFR receptor half-life (Higuchi 1994); 540 min = 9 hr
-    lkclears1    <- fixed(log(log(2) / (30 / 1440))); label("First-order soluble-shed-TNFR elimination rate constant (1/day)")           # Marcantonio 2022 Assess run file default (shed_half_1 = 30 min); unused when S1_conc = 0
+    lkclear_l1    <- fixed(log(log(2) / (30 / 1440))); label("First-order TNF-alpha elimination rate constant; from t1/2 = 30 min (1/day)") # Marcantonio 2022 Table 2 TNF Half-Life (Moritz 1989)
+    lkclear_r1    <- fixed(log(log(2) / (540 / 1440))); label("First-order TNFR1 elimination rate constant; from t1/2 = 9 hr (1/day)")     # Marcantonio 2022 Table 2 TNFR receptor half-life (Higuchi 1994); 540 min = 9 hr
+    lkclear_s1    <- fixed(log(log(2) / (30 / 1440))); label("First-order soluble-shed-TNFR elimination rate constant (1/day)")           # Marcantonio 2022 Assess run file default (shed_half_1 = 30 min); unused when S1_conc = 0
     kd_lr        <- fixed(0.019);               label("TNF:TNFR1 equilibrium dissociation constant (nM)")                                 # Marcantonio 2022 Table 2 TNF:TNFR KD = 19 pM (Grell 1998)
 
     # -------------------------------------------------------------------------
@@ -138,10 +138,10 @@ Marcantonio_2022_adalimumab <- function() {
     # Rate constants and equilibrium constants (all derived from ini() values).
     # -------------------------------------------------------------------------
     ka         <- exp(lka)
-    kclearAb   <- exp(lkclearab)
-    kclearL1   <- exp(lkclearl1)
-    kclearR1   <- exp(lkclearr1)
-    kclearS1   <- exp(lkclears1)
+    kclearAb   <- exp(lkclear_ab)
+    kclearL1   <- exp(lkclear_l1)
+    kclearR1   <- exp(lkclear_r1)
+    kclearS1   <- exp(lkclear_s1)
     kclearL1R1 <- kclearR1
     kon1Ab     <- kon
     kon2Ab     <- floor(valency / 2) * kon

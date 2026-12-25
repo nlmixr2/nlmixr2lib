@@ -37,8 +37,8 @@ Mahadevan_2026_polymyxinB_mbm <- function() {
     "bact_r2"
   )
   paper_specific_parameters <- c(
-    "addsd_1010",
-    "addsd_936",
+    "addSd_1010",
+    "addSd_936",
     "kslope_r_1010",
     "kslope_r_936",
     "kslope_s_1010",
@@ -136,7 +136,7 @@ Mahadevan_2026_polymyxinB_mbm <- function() {
     kslope_s_936 <- 5.48; label("PMB kill slope on the susceptible subpopulation, GR936 (1/h)")      # Table S7 GR936 Kslope,PMB,S = 5.48 (CV 8.35%)
     kslope_r_936 <- 0.13; label("PMB kill slope on the resistant subpopulation, GR936 (1/h)")        # Table S7 GR936 Kslope,PMB,R = 0.13 (CV 6.78%)
     hill_936 <- 0.68; label("Hill coefficient of the PMB kill function, GR936 (unitless)")                # Table S7 GR936 Hill coefficient = 0.68 (CV 5.58%)
-    addsd_936 <- 0.32; label("Additive residual SD on log10 bacterial count, GR936 (log10 CFU/mL)")       # Table S7 GR936 additive residual variability = 0.32 (CV 17.8%)
+    addSd_936 <- 0.32; label("Additive residual SD on log10 bacterial count, GR936 (log10 CFU/mL)")       # Table S7 GR936 additive residual variability = 0.32 (CV 17.8%)
 
     # ---- Strain GR1010 (Table S7) ----------------------------------------
     logcfu0_1010 <- 6.69; label("Initial bacterial inoculum, GR1010 (log10 CFU/mL)")                      # Table S7 GR1010 LogCFU0 = 6.69 (CV 5.09%)
@@ -147,7 +147,7 @@ Mahadevan_2026_polymyxinB_mbm <- function() {
     kslope_s_1010 <- 9.93; label("PMB kill slope on the susceptible subpopulation, GR1010 (1/h)")     # Table S7 GR1010 Kslope,PMB,S = 9.93 (CV 16.9%)
     kslope_r_1010 <- 0.47; label("PMB kill slope on the resistant subpopulation, GR1010 (1/h)")       # Table S7 GR1010 Kslope,PMB,R = 0.47 (CV 6.01%)
     hill_1010 <- 0.71; label("Hill coefficient of the PMB kill function, GR1010 (unitless)")              # Table S7 GR1010 Hill coefficient = 0.71 (CV 5.29%)
-    addsd_1010 <- 0.24; label("Additive residual SD on log10 bacterial count, GR1010 (log10 CFU/mL)")     # Table S7 GR1010 additive residual variability = 0.24 (CV 19.2%)
+    addSd_1010 <- 0.24; label("Additive residual SD on log10 bacterial count, GR1010 (log10 CFU/mL)")     # Table S7 GR1010 additive residual variability = 0.24 (CV 19.2%)
   })
 
   model({
@@ -161,7 +161,7 @@ Mahadevan_2026_polymyxinB_mbm <- function() {
       kslope_s <- kslope_s_1010
       kslope_r <- kslope_r_1010
       hill <- hill_1010
-      addsd <- addsd_1010
+      addSd <- addSd_1010
     } else {
       logcfu0 <- logcfu0_936
       logcfumax <- logcfumax_936
@@ -171,7 +171,7 @@ Mahadevan_2026_polymyxinB_mbm <- function() {
       kslope_s <- kslope_s_936
       kslope_r <- kslope_r_936
       hill <- hill_936
-      addsd <- addsd_936
+      addSd <- addSd_936
     }
 
     k21 <- exp(lk21)
@@ -217,6 +217,6 @@ Mahadevan_2026_polymyxinB_mbm <- function() {
 
     # ---- 7. Observation ---------------------------------------------------
     log_cfu <- log10(cfu_tot + 1e-6)
-    log_cfu ~ add(addsd)
+    log_cfu ~ add(addSd)
   })
 }

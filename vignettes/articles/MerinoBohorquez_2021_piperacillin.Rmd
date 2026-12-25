@@ -218,7 +218,7 @@ draw_cohort <- function(crcl_lo, crcl_hi, seed) {
   data.frame(
     id = seq_len(n_per_arm),
     CRCL = stats::runif(n_per_arm, crcl_lo, crcl_hi),
-    etalcl_nonrenal = stats::rnorm(n_per_arm, 0, sqrt(om[["etalcl_nonren"]])),
+    etalcl_nonrenal = stats::rnorm(n_per_arm, 0, sqrt(om[["etalcl_nonrenal"]])),
     etalcl_renal = stats::rnorm(n_per_arm, 0, sqrt(om[["etalcl_renal"]])),
     etalvc = stats::rnorm(n_per_arm, 0, sqrt(om[["etalvc"]]))
   )

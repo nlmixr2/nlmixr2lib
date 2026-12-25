@@ -118,7 +118,7 @@ regimens R2-R8: Figure 3 plots the first column's kill rate (0.003) at %T>MIC
 
 ```{r pen-sets}
 pen_sets <- tibble::tribble(
-  ~regimen, ~ftmic, ~kgrow_res, ~kmut, ~log10cfumax, ~kkill,
+  ~regimen, ~ftmic, ~kgrow_res, ~kmut, ~log10_cfumax, ~kkill,
   "R2", 20, 0.76, 0.36, 8.34, 0.003,
   "R3", 40, 0.77, 0.44, 7.96, 0.35,
   "R4", 50, 0.75, 0.124, 7.94, 0.55,
@@ -133,7 +133,7 @@ pen_sets |>
     "%T>MIC" = ftmic,
     "rm (1/day)" = kgrow_res,
     "m (1/day)" = kmut,
-    "Kmax (log10 CFU/mL)" = log10cfumax,
+    "Kmax (log10 CFU/mL)" = log10_cfumax,
     "gamma_s (1/day)" = kkill
   ) |>
   knitr::kable()
@@ -146,7 +146,7 @@ ini_pen <- mod_pen$iniDf
 stopifnot(
   isTRUE(all.equal(exp(ini_pen$est[ini_pen$name == "lkgrow_res"]), 0.25)),
   isTRUE(all.equal(exp(ini_pen$est[ini_pen$name == "lkmut"]), 4.4e-5)),
-  isTRUE(all.equal(ini_pen$est[ini_pen$name == "log10cfumax"], 8.13)),
+  isTRUE(all.equal(ini_pen$est[ini_pen$name == "log10_cfumax"], 8.13)),
   isTRUE(all.equal(exp(ini_pen$est[ini_pen$name == "lkkill"]), 0.98))
 )
 ```
@@ -174,7 +174,7 @@ pen_sim <- dplyr::bind_rows(lapply(seq_len(nrow(pen_sets)), function(i) {
     data.frame(
       lkgrow_res = log(s$kgrow_res),
       lkmut = log(s$kmut),
-      log10cfumax = s$log10cfumax,
+      log10_cfumax = s$log10_cfumax,
       lkkill = log(s$kkill)
     ),
     s$regimen

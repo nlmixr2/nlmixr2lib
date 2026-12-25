@@ -154,7 +154,7 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     lkp_rest    <- fixed(log(0.20)); label("Maternal rest-of-body-to-plasma partition coefficient PRest (unitless)") # HMod LHumanPBPK 'PRest' = 0.20
 
     lpmilk_m <- fixed(log(1.9));       label("Milk-to-mammary-gland partition coefficient PMilkM (unitless)")   # HMod LHumanPBPK 'PMilkM' = 1.9
-    lpamilk  <- fixed(log(0.0028404)); label("Mammary-to-milk permeability-area product PAMilkC (L/h/kg)")  # LFit_H calibrated 'PAMilkC' = 0.0028404 (Table 2 human lactating 0.0028)
+    lps_mammary_milk  <- fixed(log(0.0028404)); label("Mammary-to-milk permeability-area product PAMilkC (L/h/kg)")  # LFit_H calibrated 'PAMilkC' = 0.0028404 (Table 2 human lactating 0.0028)
 
     lkbile  <- fixed(log(1.3e-4)); label("Maternal biliary elimination rate constant KbileC (1/h/kg^-0.25)")  # HMod LHumanPBPK 'KbileC' = 1.3e-4
     lkurine <- fixed(log(0.096));  label("Maternal urinary elimination rate constant KurineC (1/h/kg^-0.25)") # HMod LHumanPBPK 'KurineC' = 0.096
@@ -198,7 +198,7 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     PM       <- exp(lkp_mammary)
     PRest    <- exp(lkp_rest)
     PMilkM   <- exp(lpmilk_m)
-    PAMilkC  <- exp(lpamilk)
+    PAMilkC  <- exp(lps_mammary_milk)
     KbileC   <- exp(lkbile)
     KurineC  <- exp(lkurine)
     Vmax_baso_invitro   <- exp(lvmax_baso_invitro)

@@ -407,13 +407,13 @@ Abdelgawad_2025_rifampicin <- function() {
     # high-dose / standard-dose ratio is 46.1/33.1 = 1.39 at day 3 but
     # 70.2/41.4 = 1.70 at day 28, so no 2 x 2 multiplicative form reproduces
     # all four.
-    lclint_max_std_d3 <- log(33.1219 / 0.2)
+    lclint_hepatic_max_std_d3 <- log(33.1219 / 0.2)
     label("Maximal intrinsic hepatic clearance CLint,max, standard dose at the day-3 visit, at the reference fat-free mass of 46 kg (L/h)")   # Table 2 CLint,max*fu standard dose visit 1 = 33.1 L/h (25.2-42.9), / fu 0.2 = 165.6 L/h; control stream $THETA (0,33.1219,1000) ; 15 CL_Day3_Std
-    lclint_max_std_d28 <- log(41.411 / 0.2)
+    lclint_hepatic_max_std_d28 <- log(41.411 / 0.2)
     label("Maximal intrinsic hepatic clearance CLint,max, standard dose at the day-28 visit, at the reference fat-free mass of 46 kg (L/h)")  # Table 2 CLint,max*fu standard dose visit 2 = 41.4 L/h (28.0-58.3), / fu 0.2 = 207.1 L/h; control stream $THETA (0,41.411,1000) ; 17 CL_Day28_Std
-    lclint_max_high_d3 <- log(46.1064 / 0.2)
+    lclint_hepatic_max_high_d3 <- log(46.1064 / 0.2)
     label("Maximal intrinsic hepatic clearance CLint,max, high dose at the day-3 visit, at the reference fat-free mass of 46 kg (L/h)")       # Table 2 CLint,max*fu high dose visit 1 = 46.1 L/h (34.2-62.3), / fu 0.2 = 230.5 L/h; control stream $THETA (0,46.1064,1000) ; 14 CL_Day3_High
-    lclint_max_high_d28 <- log(70.2333 / 0.2)
+    lclint_hepatic_max_high_d28 <- log(70.2333 / 0.2)
     label("Maximal intrinsic hepatic clearance CLint,max, high dose at the day-28 visit, at the reference fat-free mass of 46 kg (L/h)")      # Table 2 CLint,max*fu high dose visit 2 = 70.2 L/h (51.0-95.5), / fu 0.2 = 351.2 L/h; control stream $THETA (0,70.2333,1000) ; 16 CL_Day28_High
 
     # ----- CSF effect compartment -----------------------------------------
@@ -424,7 +424,7 @@ Abdelgawad_2025_rifampicin <- function() {
     # log(2) / 3.19641 h = 0.216845 1/h.
     lke0 <- log(log(2) / 3.19641)
     label("Plasma-to-CSF equilibration rate constant ke0; equivalent to the reported equilibration half-life of 3.20 h (1/h)")  # Table 2 "Equilibration half-life to CSF, HL plasma-CSF, h: 3.20 (2.06-4.93)"; control stream $THETA (0,3.19641,10) ; 18 EQHR --> KE0
-    lppc <- log(0.059288)
+    lkp_csf <- log(0.059288)
     label("Pseudo-partition coefficient PPC, the steady-state ratio of total CSF to total plasma rifampicin (fraction)")        # Table 2 "Pseudo-partition coefficient to CSF, PPC plasma-CSF: 0.0593 (0.0544-0.0672)"; control stream $THETA (0,0.059288,1) ; 19 PPC
 
     # ----- Allometric exponents, fixed a priori ---------------------------
@@ -554,10 +554,10 @@ Abdelgawad_2025_rifampicin <- function() {
     #     The four control-stream branches, written as mutually exclusive
     #     indicator products so the solver sees no discontinuity in code path.
     lclint_max_tv <-
-      (1 - DOSE_HIGH) * (1 - DAY28) * lclint_max_std_d3 +
-      (1 - DOSE_HIGH) * DAY28       * lclint_max_std_d28 +
-      DOSE_HIGH       * (1 - DAY28) * lclint_max_high_d3 +
-      DOSE_HIGH       * DAY28       * lclint_max_high_d28
+      (1 - DOSE_HIGH) * (1 - DAY28) * lclint_hepatic_max_std_d3 +
+      (1 - DOSE_HIGH) * DAY28       * lclint_hepatic_max_std_d28 +
+      DOSE_HIGH       * (1 - DAY28) * lclint_hepatic_max_high_d3 +
+      DOSE_HIGH       * DAY28       * lclint_hepatic_max_high_d28
 
     # --- 4. Individual parameters. -----------------------------------------
     clint_max <- exp(lclint_max_tv + etalclint_max) * allm_cl
@@ -572,7 +572,7 @@ Abdelgawad_2025_rifampicin <- function() {
     v_liver     <- exp(lv_liver) * allm_vh
     km     <- exp(lkm)
     ke0    <- exp(lke0)
-    ppc    <- exp(lppc)
+    kp_csf    <- exp(lkp_csf)
 
     # Maximal elimination rate, mg/h. Control stream $PK:
     # VMAX = CL*EXP(LOGKM), where its CL variable is the CLint,max * fu
@@ -623,7 +623,7 @@ Abdelgawad_2025_rifampicin <- function() {
     # compartment is assumed to have negligible volume and negligible mass
     # transfer with plasma (supplementary "Effect compartment modelling for
     # CSF"), and $ERROR reads the CSF prediction as CE = A(5) directly.
-    d/dt(csf) <- ke0 * (ppc * Cc - csf)
+    d/dt(csf) <- ke0 * (kp_csf * Cc - csf)
 
     # F1 = 0 in the control stream: the oral dose event must not deposit a
     # bolus into the absorption compartment because transit() already feeds

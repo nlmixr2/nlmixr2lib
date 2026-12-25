@@ -139,7 +139,7 @@ Yamamoto_2017_methotrexate_rat_pbpk <- function() {
     v_third_fourth_ventricle <- fixed(50 / 1000);   label("Third + fourth ventricle CSF volume (mL)")  # Table 3: 50 uL
     v_cisterna_magna  <- fixed(17 / 1000);   label("Cisterna-magna CSF volume (mL)")  # Table 3: 17 uL
     v_subarachnoid_space <- fixed(180 / 1000);  label("Subarachnoid-space CSF volume (mL)")  # Table 3: 180 uL
-    v_mv  <- fixed(60 / 1000);   label("Brain microvascular volume (mL)")  # Table 3: 60 uL
+    v_brain_microvascular  <- fixed(60 / 1000);   label("Brain microvascular volume (mL)")  # Table 3: 60 uL
 
     q_brain <- fixed(1.2);    label("Cerebral blood flow (mL/min)")  # Table 3
     q_ecf <- fixed(0.0002); label("Brain extracellular-fluid bulk flow (mL/min)")  # Table 3
@@ -200,7 +200,7 @@ Yamamoto_2017_methotrexate_rat_pbpk <- function() {
 
     # ---- 4. Compartment concentrations ----
     C_PL  <- central / vc
-    C_MV  <- brain_vascular / v_mv
+    C_MV  <- brain_vascular / v_brain_microvascular
     C_ECF <- brain_ecf / v_ecf
     C_ICF <- brain_icf / v_icf
     C_LYS <- brain_lysosome / v_lys

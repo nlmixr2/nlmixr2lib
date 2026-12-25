@@ -130,7 +130,7 @@ Yamamoto_2017_risperidone_rat_pbpk <- function() {
     # ---- Rat CNS physiology (Table 3); identical for all ten drugs ----
     # Table 3 reports volumes in uL; converted to mL to match the mL/min
     # flows and the ng / (ng/mL) dosing and concentration units.
-    v_tot <- fixed(1880 / 1000); label("Total brain volume (mL)")  # Table 3: 1880 uL
+    v_brain <- fixed(1880 / 1000); label("Total brain volume (mL)")  # Table 3: 1880 uL
     v_ecf <- fixed(290 / 1000);  label("Brain extracellular fluid volume (mL)")  # Table 3: 290 uL
     v_icf <- fixed(1440 / 1000); label("Brain intracellular fluid volume (mL)")  # Table 3: 1440 uL
     v_lys <- fixed(18 / 1000);   label("Total lysosomal volume (mL)")  # Table 3: 18 uL (1:80 of brain ICF)
@@ -138,7 +138,7 @@ Yamamoto_2017_risperidone_rat_pbpk <- function() {
     v_third_fourth_ventricle <- fixed(50 / 1000);   label("Third + fourth ventricle CSF volume (mL)")  # Table 3: 50 uL
     v_cisterna_magna  <- fixed(17 / 1000);   label("Cisterna-magna CSF volume (mL)")  # Table 3: 17 uL
     v_subarachnoid_space <- fixed(180 / 1000);  label("Subarachnoid-space CSF volume (mL)")  # Table 3: 180 uL
-    v_mv  <- fixed(60 / 1000);   label("Brain microvascular volume (mL)")  # Table 3: 60 uL
+    v_brain_microvascular  <- fixed(60 / 1000);   label("Brain microvascular volume (mL)")  # Table 3: 60 uL
 
     q_brain <- fixed(1.2);    label("Cerebral blood flow (mL/min)")  # Table 3
     q_ecf <- fixed(0.0002); label("Brain extracellular-fluid bulk flow (mL/min)")  # Table 3
@@ -195,7 +195,7 @@ Yamamoto_2017_risperidone_rat_pbpk <- function() {
 
     # ---- 4. Compartment concentrations ----
     C_PL  <- central / vc
-    C_MV  <- brain_vascular / v_mv
+    C_MV  <- brain_vascular / v_brain_microvascular
     C_ECF <- brain_ecf / v_ecf
     C_ICF <- brain_icf / v_icf
     C_LYS <- brain_lysosome / v_lys
@@ -240,7 +240,7 @@ Yamamoto_2017_risperidone_rat_pbpk <- function() {
     # Total brain tissue: bound drug in the extracellular space plus the
     # free extracellular, intracellular and lysosomal amounts, over total
     # brain volume (control stream $ERROR, DBR).
-    Cbrain_total <- (brain_ecf * bf + brain_ecf + brain_icf + brain_lysosome) / v_tot
+    Cbrain_total <- (brain_ecf * bf + brain_ecf + brain_icf + brain_lysosome) / v_brain
     Cc ~ prop(propSd) + add(addSd)
   })
 }

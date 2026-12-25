@@ -165,9 +165,9 @@ Righetti_2025_asyn_acidic_qsp <- function() {
     Kp <- fixed(5.25); label("Heterogeneous nucleation equilibrium constant (uM)") # Table 2(b) 'KP' = 5.25 uM (heterogeneous nucleation equilibrium constant), carried from Table 2(a)
 
     # --- Secondary nucleation (pure fibril surfaces only) ----------------
-    kmaxiip <- fixed(7.89e-03); label("Secondary nucleation rate on pure fibril surfaces (1/h)") # Table 2(b) 'kmax,II' = 7.89e-03 1/h (secondary nucleation on pure fibrils), fitted
-    kmaxiil <- fixed(0); label("Secondary nucleation rate on lipidic fibril surfaces (1/h)") # lipidic-fibril secondary nucleation off (no lipids)
-    kmaxiistar <- fixed(0); label("Secondary nucleation rate on newly generated fibril surfaces (1/h)") # newly-generated-fibril secondary nucleation off (Supp Fig 4 + code; kmax,II,* = 0)
+    kmax_iip <- fixed(7.89e-03); label("Secondary nucleation rate on pure fibril surfaces (1/h)") # Table 2(b) 'kmax,II' = 7.89e-03 1/h (secondary nucleation on pure fibrils), fitted
+    kmax_iil <- fixed(0); label("Secondary nucleation rate on lipidic fibril surfaces (1/h)") # lipidic-fibril secondary nucleation off (no lipids)
+    kmax_iistar <- fixed(0); label("Secondary nucleation rate on newly generated fibril surfaces (1/h)") # newly-generated-fibril secondary nucleation off (Supp Fig 4 + code; kmax,II,* = 0)
     Ks <- fixed(2.13); label("Secondary nucleation equilibrium constant (uM)") # Table 2(b) 'KS' = 2.13 uM (secondary nucleation equilibrium constant), fitted
 
     # --- Oligomer conversion / dissociation ------------------------------
@@ -189,8 +189,8 @@ Righetti_2025_asyn_acidic_qsp <- function() {
 
     # --- Experimental initial conditions (set per simulation) ------------
     m0 <- fixed(50); label("Initial free monomer concentration (uM)") # initial monomer concentration m_tot (uM); representative acidic + seeding value
-    seedmass <- fixed(1); label("Initial preformed pure fibril seed mass (uM)") # preformed pure fibril seed mass MF,p(0) = 1 uM (Fig 2-II, Supp Fig 1-II)
-    seedlen <- fixed(180); label("Monomers per preformed seed fibril (unitless)") # monomers per preformed seed fibril (~180, Supp Note 2); seed number = seedMass/seedLen
+    seed_mass <- fixed(1); label("Initial preformed pure fibril seed mass (uM)") # preformed pure fibril seed mass MF,p(0) = 1 uM (Fig 2-II, Supp Fig 1-II)
+    seed_len <- fixed(180); label("Monomers per preformed seed fibril (unitless)") # monomers per preformed seed fibril (~180, Supp Note 2); seed number = seedMass/seedLen
     dmps0 <- fixed(0); label("Initial total DMPS lipid concentration (uM)") # no DMPS vesicles in the acidic + seeding scenario
   })
 
@@ -220,9 +220,9 @@ Righetti_2025_asyn_acidic_qsp <- function() {
     # (lipidic) elongation.
     d/dt(monomer) <- -n * kn * monomer^n -
       n * kmaxi * hillP -
-      n * kmaxiip * hillS * massPureTilde -
-      n * kmaxiil * hillS * massLipTilde -
-      n * kmaxiistar * hillS * massNew +
+      n * kmax_iip * hillS * massPureTilde -
+      n * kmax_iil * hillS * massLipTilde -
+      n * kmax_iistar * hillS * massNew +
       n * kdis * oligA +
       ms / gamma * (-kbind_on * monomer * vesFree + kbind_off * vesCoat) -
       kl1 * monomer * fibPure -
@@ -232,9 +232,9 @@ Righetti_2025_asyn_acidic_qsp <- function() {
     # conversion to type-B (kc1) and dissociation (kd).
     d/dt(oligA) <- kn * monomer^n +
       kmaxi * hillP +
-      kmaxiip * hillS * massPureTilde +
-      kmaxiil * hillS * massLipTilde +
-      kmaxiistar * hillS * massNew -
+      kmax_iip * hillS * massPureTilde +
+      kmax_iil * hillS * massLipTilde +
+      kmax_iistar * hillS * massNew -
       kc1 * oligA -
       kdis * oligA
 
@@ -264,8 +264,8 @@ Righetti_2025_asyn_acidic_qsp <- function() {
 
     # Experimental initial conditions (these override an inits= argument).
     monomer(0) <- m0
-    massPure(0) <- seedmass
-    fibPure(0) <- seedmass / seedlen
+    massPure(0) <- seed_mass
+    fibPure(0) <- seed_mass / seed_len
     vesFree(0) <- dmps0 / ms
 
     # Derived outputs. Fibril totals subtract the double-counted newly

@@ -110,7 +110,7 @@ Franken_2026_guanabenz <- function() {
     # fitted to human data, which cannot be sampled), so they are fixed() here
     # and the brain output is an illustrative prediction only.
     lke0 <- fixed(log(14.1)); label("Plasma-to-brain equilibration rate KPT, extrapolated from rat (1/h)")     # Table 1 final: KPT 14.1 (extrapolated 'd')
-    lratio_brain_central <- fixed(log(140.03)); label("Brain:plasma concentration ratio RPT, extrapolated from rat (unitless)") # Table 1 final: RPT 140.03 (extrapolated 'd')
+    lkp_brain <- fixed(log(140.03)); label("Brain:plasma concentration ratio RPT, extrapolated from rat (unitless)") # Table 1 final: RPT 140.03 (extrapolated 'd')
 
     # Interindividual variability. Table 1 reports CV%; the supplementary Eq. 10
     # defines CV% = sqrt(exp(omega^2) - 1), so omega^2 = log(CV%^2 + 1).
@@ -135,7 +135,7 @@ Franken_2026_guanabenz <- function() {
     cl <- exp(lcl + etalcl) * (WT / 15)^e_wt_cl
     vc <- exp(lvc + etalvc) * (WT / 15)^e_wt_vc
     ke0 <- exp(lke0)
-    ratio_brain_central <- exp(lratio_brain_central)
+    kp_brain <- exp(lkp_brain)
 
     # 2. Micro-constant.
     kel <- cl / vc
@@ -152,7 +152,7 @@ Franken_2026_guanabenz <- function() {
     # `brain` is a CONCENTRATION state, so no brain volume appears. At
     # equilibrium the brain:plasma concentration ratio equals RPT (~140), which
     # reproduces the supplementary Table S1 brain/plasma AUC ratio.
-    d/dt(brain) <- ke0 * (ratio_brain_central * Cc - brain)
+    d/dt(brain) <- ke0 * (kp_brain * Cc - brain)
 
     # 5. Observations and residual error. Only plasma is fitted; Cbrain is a
     # prediction with no residual.

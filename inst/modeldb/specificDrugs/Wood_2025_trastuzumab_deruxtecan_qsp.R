@@ -78,12 +78,12 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     "pmemb_agneg",
     "rcap",
     "rkrogh",
+    "v_tumor_cell",
+    "v_tumor_initial",
     "vce_adc",
     "vce_pay",
-    "vcell",
     "vpe_adc",
-    "vpe_pay",
-    "vtu_init"
+    "vpe_pay"
   )
 
   covariateData <- list()
@@ -225,7 +225,7 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     label("Krogh cylinder radius (um)") # Table D 'RKrogh'
     rcap <- fixed(8)
     label("Capillary radius (um)") # Table D 'Rcap'
-    vcell <- fixed(2e-12)
+    v_tumor_cell <- fixed(2e-12)
     label("Tumor cell volume (L/cell)") # Table D 'Vcell'
     rho <- fixed(1e6)
     label("HER2 target number per cell (molecule/cell)") # Table D 'rho'
@@ -264,7 +264,7 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     # ---- Average DAR and tumor initial condition -------------------------
     mdar <- fixed(8)
     label("Starting drug-to-antibody ratio (unitless)") # Table D 'gamma0'
-    vtu_init <- fixed(0.0016)
+    v_tumor_initial <- fixed(0.0016)
     label("Initial tumor volume (L)") # Table D 'Vtu,0'
     delta <- fixed(4)
     label("Initial Ag-:Ag+ ratio, bystander models (unitless)") # Table D 'delta'
@@ -277,14 +277,14 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     pi_ <- 3.141592653589793
 
     # --- Cell geometry (constant): Vcell = (4/3) pi Rcell^3 ---------------
-    cell_radius <- (3 * vcell / (4 * pi_ * L_per_um3))^(1 / 3) # um
+    cell_radius <- (3 * v_tumor_cell / (4 * pi_ * L_per_um3))^(1 / 3) # um
     surf_per_cell <- 4 * pi_ * cell_radius^2 # um^2/cell
 
     # --- Cell pools and tumor volume -------------------------------------
     tot_Agpos <- cell_tu + cell_2_tu + cell_3_tu + cell_4_tu
     tot_Agneg <- cell_Ag_neg_tu + cell_2_Ag_neg_tu + cell_3_Ag_neg_tu + cell_4_Ag_neg_tu
     tot_cells <- tot_Agpos + tot_Agneg
-    Vtu <- tot_cells * vcell / (1 - eps_pay) # tumor volume (L)
+    Vtu <- tot_cells * v_tumor_cell / (1 - eps_pay) # tumor volume (L)
     tot_surf_Agpos <- surf_per_cell * tot_Agpos
 
     # --- PK micro-constants ----------------------------------------------
@@ -379,10 +379,10 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     d/dt(Average_DAR) <- -kdc * Average_DAR
 
     # --- Initial conditions (S1 Text 1.7) --------------------------------
-    cell_vol_init <- vtu_init * (1 - eps_pay)
-    cell_Agpos_init <- (1 - flag_one_cell) * (1 / (delta + 1)) * (cell_vol_init / vcell) +
-      flag_one_cell * (cell_vol_init / vcell)
-    cell_Agneg_init <- (1 - flag_one_cell) * (delta / (delta + 1)) * (cell_vol_init / vcell)
+    cell_vol_init <- v_tumor_initial * (1 - eps_pay)
+    cell_Agpos_init <- (1 - flag_one_cell) * (1 / (delta + 1)) * (cell_vol_init / v_tumor_cell) +
+      flag_one_cell * (cell_vol_init / v_tumor_cell)
+    cell_Agneg_init <- (1 - flag_one_cell) * (delta / (delta + 1)) * (cell_vol_init / v_tumor_cell)
     cell_tu(0) <- cell_Agpos_init
     cell_Ag_neg_tu(0) <- cell_Agneg_init
     T_tu(0) <- cell_Agpos_init * rho / mol_per_nmol

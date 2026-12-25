@@ -581,7 +581,7 @@ recalculated from the rat Kp,uu with the human physiology of each scenario.
 ```{r csf-scenarios}
 base_csf <- typical_model("Saleh_2021_acetaminophen_human_pbpk")
 drug_props <- tibble::tribble(
-  ~drug, ~mwt, ~logp, ~pka, ~pkb, ~kp_ecf, ~kp_lv, ~kp_cm,
+  ~drug, ~mw, ~logp, ~pka, ~pkb, ~kp_ecf, ~kp_lv, ~kp_cm,
   "acetaminophen", 151.16, 0.46, 9.46, -4.4, 0.51, 0.51, 0.51,
   "atenolol", 266.34, 0.16, 14.08, 9.67, 0.037, 0.037, 0.037,
   "methotrexate", 454.45, -1.85, 3.41, 2.81, 0.018, 0.0066, 0.0024,
@@ -603,7 +603,7 @@ scen <- tidyr::expand_grid(
 run_csf <- function(dp, fv, fq) {
   mod <- rxode2::ini(
     base_csf,
-    mwt = dp$mwt, logp = dp$logp, pka = dp$pka, pkb = dp$pkb,
+    mw = dp$mw, logp = dp$logp, pka = dp$pka, pkb = dp$pkb,
     kpuu_ecf = dp$kp_ecf, kpuu_lateral_ventricle = dp$kp_lv, kpuu_cisterna_magna = dp$kp_cm,
     v_lateral_ventricle = 20 * fv, v_third_fourth_ventricle = 3 * fv, v_cisterna_magna = 1 * fv, v_subarachnoid_space = 116 * fv,
     q_csf = 0.42 * fq

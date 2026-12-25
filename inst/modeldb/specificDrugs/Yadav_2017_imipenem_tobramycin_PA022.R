@@ -72,8 +72,8 @@ Yadav_2017_imipenem_tobramycin_PA022 <- function() {
   )
 
   ini({
-    log10cfu0   <- 6.99;  label("Initial inoculum (log10 CFU/mL)")                                     # Table 3: Log CFU0 = 6.99 (SE 1.3%)
-    log10cfumax <- 9.54;  label("Maximum population size; PLAT half-saturation (log10 CFU/mL)")        # Table 3: CFUmax = 9.54 (SE 2.9%)
+    log10_cfu0   <- 6.99;  label("Initial inoculum (log10 CFU/mL)")                                     # Table 3: Log CFU0 = 6.99 (SE 1.3%)
+    log10_cfumax <- 9.54;  label("Maximum population size; PLAT half-saturation (log10 CFU/mL)")        # Table 3: CFUmax = 9.54 (SE 2.9%)
     lk21        <- fixed(log(50.0)); label("Log replication rate constant k21 (1/h)")           # Table 3: k21 = 50 (fixed)
 
     mgt_ss <- 63.8; label("Mean generation time, SS subpop (min)")                                     # Table 3: k12,SS row = 63.8 (SE 10.8%)
@@ -111,8 +111,8 @@ Yadav_2017_imipenem_tobramycin_PA022 <- function() {
 
   model({
     k21     <- exp(lk21)
-    cfumax  <- 10^log10cfumax
-    cfu0    <- 10^log10cfu0
+    cfumax  <- 10^log10_cfumax
+    cfu0    <- 10^log10_cfu0
     ic50sig <- 10^log10ic50sig
     k12ss   <- 60 / mgt_ss
     k12ri   <- 60 / mgt_ri

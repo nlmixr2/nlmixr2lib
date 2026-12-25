@@ -182,7 +182,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     # =================================================================
     beta_hep <- 0.658
     label("Fraction of hepatocyte disposition that is elimination rather than sinusoidal efflux (unitless)") # Table 2 beta, median 0.658
-    lcl_int_all <- log(12900)
+    lclint_hepatic_overall <- log(12900)
     label("Overall hepatic intrinsic clearance, unbound (L/h)") # Table 2 CLint,all, median 12,900
     f_bile <- 0.882
     label("Fraction of hepatocyte elimination that is P-gp biliary excretion rather than CYP3A metabolism (unitless)") # Table 2 fbile, median 0.882
@@ -198,7 +198,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     label("Lumen-to-enterocyte relative to basolateral passive diffusion clearance, PSdif,ent,LE/PSdif,ent,BE (unitless)") # Table 2 LR, median 0.668
     lps_dif_ent_be <- log(3.86)
     label("Passive diffusion clearance across the enterocyte basolateral membrane, blood to enterocyte (L/h)") # Table 2 PSdif,ent,BE, median 3.86
-    lkpuu <- log(71.4)
+    lkpuu_liver <- log(71.4)
     label("Liver-to-blood unbound concentration ratio Kp,uu (unitless)") # Table 2 Kp,uu, median 71.4
 
     # =================================================================
@@ -285,7 +285,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     label("Body weight (kg)") # Table S1A BW 70, assumed
     v_central_kg <- fixed(0.0743)
     label("Central (blood) volume per kg (L/kg)") # deposited code 0.0743*BW
-    v_is_liver_kg <- fixed(0.0067)
+    fvol_liver_extracellular <- fixed(0.0067)
     label("Hepatic extracellular volume per kg (L/kg)") # deposited code 0.0067*BW, split over 5 segments
     v_int_liver_kg <- fixed(0.0174)
     label("Hepatocyte volume per kg (L/kg)") # deposited code 0.0174*BW, split over 5 segments
@@ -347,19 +347,19 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     # -----------------------------------------------------------------
     # 1. Back-transform and scale to the 70 kg body.
     # -----------------------------------------------------------------
-    cl_int_all <- exp(lcl_int_all)
+    clint_hepatic_overall <- exp(lclint_hepatic_overall)
     km_oatp1b1 <- exp(lkm_oatp1b1)
     km_cyp3a <- exp(lkm_cyp3a)
     km_pgp <- exp(lkm_pgp)
     ps_dif_ent_be <- exp(lps_dif_ent_be)
-    kpuu <- exp(lkpuu)
+    kpuu_liver <- exp(lkpuu_liver)
     pc_adipose <- exp(lpc_adipose)
     pc_gut <- exp(lpc_gut)
     pc_muscle <- exp(lpc_muscle)
     pc_skin <- exp(lpc_skin)
 
     v_central <- v_central_kg * bw
-    v_is_seg <- 0.2 * v_is_liver_kg * bw
+    v_is_seg <- 0.2 * fvol_liver_extracellular * bw
     v_int_seg <- 0.2 * v_int_liver_kg * bw
     v_muscle <- v_muscle_kg * bw
     v_skin <- v_skin_kg * bw
@@ -392,11 +392,11 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     #    Rdif = PSdif,inf / PSact,inf follows from Kp,uu, gamma and beta;
     #    CLint,all = (PSact,inf + PSdif,inf) * beta.
     # -----------------------------------------------------------------
-    r_dif <- gamma_hep * (1 - beta_hep) / (kpuu - gamma_hep * (1 - beta_hep))
-    ps_act_inf <- cl_int_all / beta_hep / (1 + r_dif)
-    ps_dif_inf <- r_dif / (1 + r_dif) * cl_int_all / beta_hep
+    r_dif <- gamma_hep * (1 - beta_hep) / (kpuu_liver - gamma_hep * (1 - beta_hep))
+    ps_act_inf <- clint_hepatic_overall / beta_hep / (1 + r_dif)
+    ps_dif_inf <- r_dif / (1 + r_dif) * clint_hepatic_overall / beta_hep
     ps_dif_eff <- ps_dif_inf / gamma_hep
-    cl_int_elim <- cl_int_all / (1 - beta_hep) * r_dif / (1 + r_dif) / gamma_hep
+    cl_int_elim <- clint_hepatic_overall / (1 - beta_hep) * r_dif / (1 + r_dif) / gamma_hep
 
     # OATP1B1 activity is reduced in c.521 CC subjects (the deposited
     # code's MT_GZR states multiply only this term by RA_mt).

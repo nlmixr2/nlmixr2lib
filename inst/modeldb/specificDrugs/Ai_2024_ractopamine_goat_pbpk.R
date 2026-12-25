@@ -113,7 +113,7 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     # Errata for what that implies about the renal route.
     # ---------------------------------------------------------------------
     lcl_hepatic_per_kg  <- fixed(log(0.06243522));   label("Hepatic clearance per unit body weight (L/h/kg)")      # Ai 2024 Table 4 (0.0624) / supplement `clhe=0.06243522`
-    lclre  <- fixed(log(0.0001090409)); label("Renal clearance per unit body weight (L/h/kg)")        # Ai 2024 Table 4 (0.0001) / supplement `clre=0.0001090409`
+    lcl_renal_per_kg  <- fixed(log(0.0001090409)); label("Renal clearance per unit body weight (L/h/kg)")        # Ai 2024 Table 4 (0.0001) / supplement `clre=0.0001090409`
     lpbind <- fixed(log(0.1651634));    label("Plasma protein binding ratio; fraction bound (fraction)")       # supplement `pbind=0.1651634` (not tabulated in the paper; appears in Ai 2024 Table 6 as a sensitivity parameter)
 
     # ---------------------------------------------------------------------
@@ -187,7 +187,7 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     ka     <- exp(lka)
     kgut   <- exp(lkgut)
     cl_hepatic_per_kg   <- exp(lcl_hepatic_per_kg)
-    clre   <- exp(lclre)
+    cl_renal_per_kg   <- exp(lcl_renal_per_kg)
     pbind  <- exp(lpbind)
     kp_liver  <- exp(lkp_liver)
     kp_kidney  <- exp(lkp_kidney)
@@ -275,7 +275,7 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
 
     # Clearances scaled to the animal (L/h); supplement `CCLhe=clhe*bw`.
     cl_hepatic <- cl_hepatic_per_kg * WT
-    cl_renal   <- clre * WT
+    cl_renal   <- cl_renal_per_kg * WT
 
     # ------------------------------------------------------------------
     # Compartment concentrations (ug/L, or ug/kg at unit tissue density).

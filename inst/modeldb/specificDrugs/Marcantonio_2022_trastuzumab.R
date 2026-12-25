@@ -160,7 +160,7 @@ Marcantonio_2022_trastuzumab <- function() {
 
   ini({
     lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption placeholder rate constant; unused for IV dosing (1/day)")   # Assess default
-    lkclearab <- fixed(log(log(2) / 25));          label("First-order trastuzumab elimination rate constant; from t1/2 = 25 days (1/day)")     # Marcantonio 2022 Table S7 Drug Half Life (Quartino 2019 popPK)
+    lkclear_ab <- fixed(log(log(2) / 25));          label("First-order trastuzumab elimination rate constant; from t1/2 = 25 days (1/day)")     # Marcantonio 2022 Table S7 Drug Half Life (Quartino 2019 popPK)
     kd_drug   <- fixed(0.1);                       label("Trastuzumab-HER2 equilibrium dissociation constant (nM)")                             # Marcantonio 2022 Table S7 Trastuzumab KD (Li 2013, Troise 2008)
     valency   <- fixed(2);                         label("Effective drug valency for HER2 binding (unitless)")                              # Marcantonio 2022 Table S7 Drug Valency (assumed mAb)
 
@@ -169,8 +169,8 @@ Marcantonio_2022_trastuzumab <- function() {
     s1_conc_c    <- fixed(7);                      label("Soluble shed HER2 concentration in central compartment (nM)")                          # Marcantonio 2022 Table S7 soluble HER2 receptor expression central (Baselga 2001)
     s1_conc_p    <- fixed(7);                      label("Soluble shed HER2 concentration in peripheral compartment (nM)")                       # Marcantonio 2022 Table S7 soluble HER2 receptor expression peripheral (assumed equal to central)
 
-    lkclearr1    <- fixed(log(log(2) / (24 / 24)));    label("First-order HER2 membrane elimination rate constant; from t1/2 = 24 hr (1/day)")   # Marcantonio 2022 Table S7 HER2 receptor half-life (Pereira 2018 in vitro)
-    lkclears1    <- fixed(log(log(2) / (1 / 24)));     label("First-order soluble HER2 elimination rate constant; from t1/2 = 1 hr (1/day)")     # Marcantonio 2022 Table S7 soluble HER2 half-life (Betts 2020, Li 2014 PBPK estimates)
+    lkclear_r1    <- fixed(log(log(2) / (24 / 24)));    label("First-order HER2 membrane elimination rate constant; from t1/2 = 24 hr (1/day)")   # Marcantonio 2022 Table S7 HER2 receptor half-life (Pereira 2018 in vitro)
+    lkclear_s1    <- fixed(log(log(2) / (1 / 24)));     label("First-order soluble HER2 elimination rate constant; from t1/2 = 1 hr (1/day)")     # Marcantonio 2022 Table S7 soluble HER2 half-life (Betts 2020, Li 2014 PBPK estimates)
 
     Vc          <- fixed(3);                       label("Central compartment volume (L)")                                                        # Marcantonio 2022 Table S7 Central compartment volume (plasma volume; Shah 2012)
     Vp          <- fixed(13);                      label("Peripheral compartment volume (L)")                                                     # Marcantonio 2022 Table S7 Peripheral compartment volume (interstitial peripheral tissues; Shah 2012)
@@ -185,9 +185,9 @@ Marcantonio_2022_trastuzumab <- function() {
 
   model({
     ka         <- exp(lka)
-    kclearAb   <- exp(lkclearab)
-    kclearR1   <- exp(lkclearr1)
-    kclearS1   <- exp(lkclears1)
+    kclearAb   <- exp(lkclear_ab)
+    kclearR1   <- exp(lkclear_r1)
+    kclearS1   <- exp(lkclear_s1)
     kon1Ab     <- kon
     kon2Ab     <- floor(valency / 2) * kon
     koffAb     <- kon * kd_drug

@@ -171,7 +171,7 @@ Minucci_2024_CART_qsp <- function() {
     # Table S1 V = 5
 
     # Fraction of infused CAR T-cells assumed viable -- Methods 2.3.2
-    lfviable <- fixed(log(1))
+    lf_viable <- fixed(log(1))
     label("Fraction of dosed CAR T-cells assumed viable (unitless)")
     # Table S1 fViable = 1
 
@@ -188,12 +188,12 @@ Minucci_2024_CART_qsp <- function() {
 
     # Tumor cell doubling time -- Methods 2.3.3 (hand-tuned to match
     # B-cell aplasia rebound). Enters via ktumdiv = log(2) / tDivTumor_d.
-    ltdivtumor_d <- fixed(log(16))
+    lt_div_tumor_d <- fixed(log(16))
     label("Tumor cell doubling time (day)")
     # Table S1 tDivTumor_d = 16
 
     # CD19 antigen expression per B cell -- Methods 2.3.1 (D'Arena 2000).
-    lmagpercell <- fixed(log(5000))
+    lm_ag_per_cell <- fixed(log(5000))
     label("CD19 density per B / tumor cell (receptors/cell)")
     # Table S1 mAgperCell = 5000. Note: Table S1 also lists
     # RPC_CD19 = 15877 with the same description "Antigen expression
@@ -224,10 +224,10 @@ Minucci_2024_CART_qsp <- function() {
     # T-cell activation times -- Methods 2.3.2 (Henrickson 2008 / Cui
     # 2010 for CD8; Kaech 2002 for CD4). Enter via k_act_max =
     # 24 / (activation time h).
-    lcd4tactivationtime_h <- fixed(log(36))
+    lcd4t_activation_time_h <- fixed(log(36))
     label("CD4+ CAR T-cell mean activation time (h)")
     # Table S1 CD4TactivationTime_h = 36
-    lcd8tactivationtime_h <- fixed(log(18))
+    lcd8t_activation_time_h <- fixed(log(18))
     label("CD8+ CAR T-cell mean activation time (h)")
     # Table S1 CD8TactivationTime_h = 18
 
@@ -237,27 +237,27 @@ Minucci_2024_CART_qsp <- function() {
 
     # Drug-product (infused) cell lifespan -- Methods 2.3.3 (fitted
     # globally). Enters as k_death_inf = 1 / CARTdpLifespan_d.
-    lcartdplifespan_d <- fixed(log(9.606881))
+    lcart_dp_lifespan_d <- fixed(log(9.606881))
     label("Lifespan of infused CAR T-cells; fitted globally (day)")
     # Table S1 CARTdpLifespan_d = 9.606881
 
     # Effector-cell lifespan -- Methods 2.3.3 (fitted globally).
-    lcartefflifespan_d <- fixed(log(3.101849))
+    lcart_eff_lifespan_d <- fixed(log(3.101849))
     label("Lifespan of effector CAR T-cells; fitted globally (day)")
     # Table S1 CARTeffLifespan_d = 3.101849
 
     # Memory-cell lifespans -- Methods 2.3.2 (Borghans 2018).
-    lcd8tmemlifespan_d <- fixed(log(180))
+    lcd8t_mem_lifespan_d <- fixed(log(180))
     label("Lifespan of memory CD8+ CAR T-cells (day)")
     # Table S1 CD8TmemLifespan_d = 180
-    lcd4tmemlifespan_d <- fixed(log(240))
+    lcd4t_mem_lifespan_d <- fixed(log(240))
     label("Lifespan of memory CD4+ CAR T-cells (day)")
     # Table S1 CD4TmemLifespan_d = 240
 
     # Maximum tumor-cell killing rate -- Methods 2.3.3 (fitted
     # / calibrated). Enters as kmaxKill_per_d = kmaxKill * 86400 in
     # units of 1/(day * cell).
-    lkmaxkill_per_s <- fixed(log(1e-9))
+    lkmax_kill_per_s <- fixed(log(1e-9))
     label("Maximum tumor-cell killing rate constant (1/(s*cell))")
     # Table S1 kmaxKill = 1e-9
 
@@ -265,18 +265,18 @@ Minucci_2024_CART_qsp <- function() {
     # says 10^9 per L but Table S1 has 5e8 per L; the Table S1 (final)
     # value is used here because the tabulated final value takes
     # precedence over the prose. See vignette Errata.
-    lendolympho_perl <- fixed(log(5e8))
+    lendo_lympho_per_l <- fixed(log(5e8))
     label("Endogenous lymphocyte concentration at steady state (cells/L)")
     # Table S1 EndoLympho_perL = 5e8
 
     # Endogenous lymphocyte lifespan -- Methods 2.3.1 (Hakim 2005).
-    lendolympholifespan_d <- fixed(log(30))
+    lendo_lympho_lifespan_d <- fixed(log(30))
     label("Endogenous lymphocyte lifespan (day)")
     # Table S1 EndoLymphoLifespan_d = 30
 
     # Fraction of lymphocytes depleted by pre-conditioning chemotherapy
     # -- Methods 2.3.1 (Ying 2019).
-    lflymphodepletion <- fixed(log(0.9))
+    lf_lymphodepletion <- fixed(log(0.9))
     label("Fraction of endogenous lymphocytes depleted by lymphodepleting chemotherapy (unitless)")
     # Table S1 fLymphodepletion = 0.9
 
@@ -299,20 +299,20 @@ Minucci_2024_CART_qsp <- function() {
 
     # ---- Global structural parameters back-transformed to natural scale ----
     V                 <- exp(lv)
-    fViable           <- exp(lfviable)
+    fViable           <- exp(lf_viable)
     Kd_nM             <- exp(lkdantigen_nm)
-    mAg_per_cell      <- exp(lmagpercell)
-    tDivTumor_d       <- exp(ltdivtumor_d)
-    CD4actTime_h      <- exp(lcd4tactivationtime_h)
-    CD8actTime_h      <- exp(lcd8tactivationtime_h)
-    dpLifespan_d      <- exp(lcartdplifespan_d)
-    effLifespan_d     <- exp(lcartefflifespan_d)
-    CD8memLifespan_d  <- exp(lcd8tmemlifespan_d)
-    CD4memLifespan_d  <- exp(lcd4tmemlifespan_d)
-    kmaxKill_per_s    <- exp(lkmaxkill_per_s)
-    endoLymphPerL     <- exp(lendolympho_perl)
-    endoLifespan_d    <- exp(lendolympholifespan_d)
-    fLymphodepletion  <- exp(lflymphodepletion)
+    mAg_per_cell      <- exp(lm_ag_per_cell)
+    tDivTumor_d       <- exp(lt_div_tumor_d)
+    CD4actTime_h      <- exp(lcd4t_activation_time_h)
+    CD8actTime_h      <- exp(lcd8t_activation_time_h)
+    dpLifespan_d      <- exp(lcart_dp_lifespan_d)
+    effLifespan_d     <- exp(lcart_eff_lifespan_d)
+    CD8memLifespan_d  <- exp(lcd8t_mem_lifespan_d)
+    CD4memLifespan_d  <- exp(lcd4t_mem_lifespan_d)
+    kmaxKill_per_s    <- exp(lkmax_kill_per_s)
+    endoLymphPerL     <- exp(lendo_lympho_per_l)
+    endoLifespan_d    <- exp(lendo_lympho_lifespan_d)
+    fLymphodepletion  <- exp(lf_lymphodepletion)
 
     # ---- Derived rates (all in /day) ----
     k_tum_div     <- log(2) / tDivTumor_d

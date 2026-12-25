@@ -113,16 +113,16 @@ Sottile_2026_adalimumab_qsp <- function() {
     "mhe",
     "mnk",
     "mps",
-    "mtxonactb",
-    "mtxonactt",
-    "mtxonapc",
-    "mtxonbreg",
-    "mtxonnk",
+    "mtx_on_act_b",
+    "mtx_on_act_t",
+    "mtx_on_apc",
+    "mtx_on_breg",
+    "mtx_on_nk",
     "mu10",
     "nk1_0",
     "pa",
     "pprob",
-    "qprob",
+    "q_prob",
     "rba",
     "rbm",
     "rha",
@@ -243,7 +243,7 @@ Sottile_2026_adalimumab_qsp <- function() {
     h_n <- fixed(0.0063); label("Activation threshold weight for naive T cells h_n (unitless)")  # ADAhighVP.xlsx mean; Table I ADA-high 0.01
     h_m <- fixed(0.0062); label("Activation threshold weight for memory T cells h_m (unitless)")  # ADAhighVP.xlsx mean; Table I ADA-high 0.0093
     pprob <- fixed(0.5); label("Probability of T-cell differentiation to memory p (unitless)")  # Table I (p = 0.5 for ADA-pos; 0 for transient)
-    qprob <- fixed(0.5); label("Probability of activated T-cell proliferation q (unitless)")  # Table I (q = 0.5 for ADA-pos; 0.9 for transient)
+    q_prob <- fixed(0.5); label("Probability of activated T-cell proliferation q (unitless)")  # Table I (q = 0.5 for ADA-pos; 0.9 for transient)
 
     # ---- NK cells (Table F/I; MTX+ defaults) ----
     mnk <- fixed(0.05); label("NK cell death rate mu_NK (1/day)")  # Table I (mu_NK = 0.05 (day)^-1); code mNK=0.05 in production run
@@ -286,11 +286,11 @@ Sottile_2026_adalimumab_qsp <- function() {
     # respective equation. Default = scenario 28 = MTX apoptosis of activated
     # CD4+ T cells only (the paper's selected best-fit mechanism). Override to
     # reproduce any of the 31 scenarios in Table 2.
-    mtxonapc <- fixed(0); label("Switch: MTX suppression of APCs (0/1) (unitless)")  # Table 2 scenario 28 column 1 = 0
-    mtxonactt <- fixed(1); label("Switch: MTX apoptosis of activated T cells (0/1) (unitless)")  # Table 2 scenario 28 column 2 = 1
-    mtxonnk <- fixed(0); label("Switch: MTX suppression of NK cells (0/1) (unitless)")  # Table 2 scenario 28 column 3 = 0
-    mtxonbreg <- fixed(0); label("Switch: MTX stimulation of B10/Breg cells (0/1) (unitless)")  # Table 2 scenario 28 column 4 = 0
-    mtxonactb <- fixed(0); label("Switch: MTX apoptosis of activated B cells (0/1) (unitless)")  # Table 2 scenario 28 column 5 = 0
+    mtx_on_apc <- fixed(0); label("Switch: MTX suppression of APCs (0/1) (unitless)")  # Table 2 scenario 28 column 1 = 0
+    mtx_on_act_t <- fixed(1); label("Switch: MTX apoptosis of activated T cells (0/1) (unitless)")  # Table 2 scenario 28 column 2 = 1
+    mtx_on_nk <- fixed(0); label("Switch: MTX suppression of NK cells (0/1) (unitless)")  # Table 2 scenario 28 column 3 = 0
+    mtx_on_breg <- fixed(0); label("Switch: MTX stimulation of B10/Breg cells (0/1) (unitless)")  # Table 2 scenario 28 column 4 = 0
+    mtx_on_act_b <- fixed(0); label("Switch: MTX apoptosis of activated B cells (0/1) (unitless)")  # Table 2 scenario 28 column 5 = 0
   })
 
   model({
@@ -329,7 +329,7 @@ Sottile_2026_adalimumab_qsp <- function() {
 
     # --- antigen-presenting cells ---
     d/dt(D0) <- md * KD0 * (1 - D0 / KD0) - aapc_u * D0 * central -
-      mtxonapc * phiApc
+      mtx_on_apc * phiApc
     d/dt(Dstar) <- aapc_u * D0 * central -
       alpha1 / c10 * (1 + tnfFactor) * Dstar
     d/dt(D1) <- alpha1 / c10 * (1 + tnfFactor) * Dstar -
@@ -338,17 +338,17 @@ Sottile_2026_adalimumab_qsp <- function() {
     # --- CD4+ T lymphocytes ---
     d/dt(H0) <- -at_apc / c10 * D1 / (D1 + h_n * Hsum) * (tnfFactor + 1) * H0
     d/dt(Ha) <- at_apc / c10 * D1 / (D1 + h_n * Hsum) * (tnfFactor + 1) * H0 +
-      qprob * rha / c10 * (D1 / (D1 + h_n * Hsum)) * Ha -
-      mha * Ha / (1 + tnfFactor) - mtxonactt * phiActT_Ha
-    d/dt(Hm) <- (1 - qprob) * pprob / c10 *
+      q_prob * rha / c10 * (D1 / (D1 + h_n * Hsum)) * Ha -
+      mha * Ha / (1 + tnfFactor) - mtx_on_act_t * phiActT_Ha
+    d/dt(Hm) <- (1 - q_prob) * pprob / c10 *
       ((D1 / (D1 + h_n * Hsum)) * rha * Ha +
         (D1 / (D1 + h_m * Hsum)) * rhm * Hma) -
       atm_apc / c10 * D1 / (D1 + h_m * Hsum) * (tnfFactor + 1) * Hm +
       atm_apc / c10 * (tnfFactor + 1) * Hm * (1 - Hm / khm)
     d/dt(Hma) <- at_apc / c10 * D1 / (D1 + h_m * Hsum) * (tnfFactor + 1) * Hm +
-      qprob * rhm / c10 * (D1 / (D1 + h_m * Hsum)) * Hma -
-      mha * Hma / (1 + tnfFactor) - mtxonactt * phiActT_Hma
-    d/dt(He) <- (1 - pprob) * (1 - qprob) / c10 *
+      q_prob * rhm / c10 * (D1 / (D1 + h_m * Hsum)) * Hma -
+      mha * Hma / (1 + tnfFactor) - mtx_on_act_t * phiActT_Hma
+    d/dt(He) <- (1 - pprob) * (1 - q_prob) / c10 *
       ((D1 / (D1 + h_n * Hsum)) * rha * Ha +
         (D1 / (D1 + h_m * Hsum)) * rhm * Hma) -
       mhe * He / (1 + tnfFactor)
@@ -357,7 +357,7 @@ Sottile_2026_adalimumab_qsp <- function() {
     d/dt(B0) <- -ab_t * He / (He + b_n * Bsum) * B0
     d/dt(Ba) <- ab_t * He / (He + b_n * Bsum) * B0 +
       sprob * rba * (He / (He + b_n * Bsum)) * Ba -
-      mba * Ba - rps * Ba - mtxonactb * phiActB_Ba
+      mba * Ba - rps * Ba - mtx_on_act_b * phiActB_Ba
     d/dt(Bm) <- rprob * (1 - sprob) *
       (rba * (He / (He + b_n * Bsum)) * Ba +
         rbm * (He / (He + b_m * Bsum)) * Bma) -
@@ -365,7 +365,7 @@ Sottile_2026_adalimumab_qsp <- function() {
       abm_t * Bm * (1 - Bm / KBm)
     d/dt(Bma) <- abm_t * He / (He + b_m * Bsum) * Bm +
       sprob * rbm * (He / (He + b_m * Bsum)) * Bma -
-      mba * Bma - mtxonactb * phiActB_Bma
+      mba * Bma - mtx_on_act_b * phiActB_Bma
 
     # --- short- and long-lived plasma cells ---
     d/dt(Ps) <- rps * Ba - mps * Ps
@@ -374,12 +374,12 @@ Sottile_2026_adalimumab_qsp <- function() {
         rbm * (He / (He + b_m * Bsum)) * Bma) - mP * P
 
     # --- NK cells ---
-    d/dt(NK0) <- mnk * (k_nk - NK0) - mtxonnk * phiNK0
+    d/dt(NK0) <- mnk * (k_nk - NK0) - mtx_on_nk * phiNK0
     d/dt(NK1) <- alpha2 * (1 + tnfFactor) * (NK0 - NK1) - mnk * NK1 -
-      mtxonnk * phiNK1
+      mtx_on_nk * phiNK1
 
     # --- B regulatory (B10) cells ---
-    d/dt(B10) <- mu10 * (K10 + mtxonbreg * phiBreg - B10)
+    d/dt(B10) <- mu10 * (K10 + mtx_on_breg * phiBreg - B10)
 
     # --- initial conditions (biological baseline before treatment) ---
     depotAda(0) <- 0

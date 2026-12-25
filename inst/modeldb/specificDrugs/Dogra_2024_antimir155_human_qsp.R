@@ -271,7 +271,7 @@ Dogra_2024_antimir155_human_qsp <- function() {
     len_ic <- fixed(0.01) ; label("Characteristic intercapillary distance in tumor interstitium (cm)") # Table S1 Len = 0.01 cm (ref 18)
     dx_cap <- fixed(0.0005) ; label("Capillary wall thickness (cm)") # Table S1 Delta x = 0.0005 cm (ref 19)
     f_int <- fixed(0.275) ; label("Tumor interstitial volume fraction (fraction)") # Table S1 f_I = 27.5% (ref 1)
-    f_vasc <- fixed(0.17) ; label("Tumor vascular volume fraction (fraction)") # Table S1 f_V = 17% (ref 2)
+    fvasc_tumor <- fixed(0.17) ; label("Tumor vascular volume fraction (fraction)") # Table S1 f_V = 17% (ref 2)
 
     # --- anti-miR-155 (Table S2, 'Anti-mir-155 related parameters')
     ec50_am <- 0.19 ; label("anti-miR-155 EC50 for enhancing miR-155 degradation (mg/mL)") # Table S2 EC50,AM = 0.19 mg/cm3 (Fit)
@@ -317,7 +317,7 @@ Dogra_2024_antimir155_human_qsp <- function() {
     # and vascular space (Supplementary text after Eq. S27); the interstitial
     # volume is f_int * vtumor (text after Eq. S18).
     vcell <- tumor + tam + cd8
-    vtumor <- vcell / (1 - f_int - f_vasc)
+    vtumor <- vcell / (1 - f_int - fvasc_tumor)
     vint <- f_int * vtumor
 
     # miR-155 regulating function H(t) of Eq. S10: multiplies proliferation

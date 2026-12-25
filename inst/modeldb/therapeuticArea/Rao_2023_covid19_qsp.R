@@ -609,10 +609,10 @@ Rao_2023_covid19_qsp <- function() {
     a_fer_c           <- 2.03865e-2 ; label("Basal plasma ferritin production rate (pmol/mL/h)")                   # PAR a_FER_c
     k_ctl_i_fer       <- 0.1        ; label("Ferritin release per CTL-killed infected cell (1/cell)")              # PAR k_CTL_I_Fer
     k_livercrp        <- 520        ; label("Scaling of hepatic CRP production by plasma IL-6 (pmol/mL/h)")        # PAR k_livercrp
-    liver             <- 1660       ; label("Liver volume (mL)")                                                   # PAR Liver
+    v_liver             <- 1660       ; label("Liver volume (mL)")                                                   # PAR Liver
     kcrpsecretion     <- 1.979167e-2; label("Rate constant for secretion of hepatic CRP (1/h)")                    # PAR kCRPSecretion
-    kcrp_livertoblood <- 3.685031e-2; label("Transit rate of CRP from liver to blood (1/h)")                       # PAR kCRP_LivertoBlood
-    kcrp_bloodtoliver <- 3.7875e-2  ; label("Transit rate of CRP from blood to liver (1/h)")                       # PAR kCRP_BloodtoLiver
+    k_crp_liver_to_blood <- 3.685031e-2; label("Transit rate of CRP from liver to blood (1/h)")                       # PAR kCRP_LivertoBlood
+    k_crp_blood_to_liver <- 3.7875e-2  ; label("Transit rate of CRP from blood to liver (1/h)")                       # PAR kCRP_BloodtoLiver
     kdeg_CRP          <- 0.12       ; label("Degradation rate of CRP (1/h)")                                       # PAR kdeg_CRP
     kbasal_crp        <- 7.816667   ; label("Basal production rate of CRP in blood (pmol/mL/h)")                   # PAR kbasal_CRP
 
@@ -649,7 +649,7 @@ Rao_2023_covid19_qsp <- function() {
     thalf_Igx   <- 51   ; label("Half-life parameter of the endogenous antibody (h)")                              # DXDT thalf_Igx
     v_ab_igx    <- 3.5  ; label("Distribution volume of the endogenous antibody (L)")                              # DXDT V_Ab_Igx
     ic50_igx    <- 3    ; label("Neutralization IC50 of the endogenous antibody (ug/mL)")                          # DXDT IC50_Igx (post tau_Ab_Igx)
-    imaxigx     <- 1    ; label("Maximal neutralization by the endogenous antibody (unitless)")                    # DXDT ImaxIgx
+    imax_igx     <- 1    ; label("Maximal neutralization by the endogenous antibody (unitless)")                    # DXDT ImaxIgx
   })
 
   model({
@@ -699,7 +699,7 @@ Rao_2023_covid19_qsp <- function() {
       (CONC1^nhillab / (CONC1^nhillab + ic50_bnab1^nhillab) +
          CONC2^nhillab / (CONC2^nhillab + ic50_bnab2^nhillab))
 
-    igx_inhib <- 1 - imaxigx * CONC_Igx / (CONC_Igx + ic50_igx)
+    igx_inhib <- 1 - imax_igx * CONC_Igx / (CONC_Igx + ic50_igx)
 
     # =====================================================================
     # 2. Abortive-infection latch
@@ -945,12 +945,12 @@ Rao_2023_covid19_qsp <- function() {
     # =====================================================================
     # 9. C-reactive protein (Suppl. Eq. 25)
     # =====================================================================
-    Liver_CRP      <- k_livercrp * liver * (IL6_c * liver)
+    Liver_CRP      <- k_livercrp * v_liver * (IL6_c * v_liver)
     prod_CRP_liver <- kcrpsecretion * Liver_CRP
-    tr_CRP         <- kcrp_bloodtoliver * Blood_CRP -
-      kcrp_livertoblood * Liver_CRP / liver
+    tr_CRP         <- k_crp_blood_to_liver * Blood_CRP -
+      k_crp_liver_to_blood * Liver_CRP / v_liver
 
-    d/dt(CRPExtracellular) <- prod_CRP_liver + tr_CRP * liver -
+    d/dt(CRPExtracellular) <- prod_CRP_liver + tr_CRP * v_liver -
       kdeg_CRP * CRPExtracellular
     d/dt(Blood_CRP)        <- -tr_CRP + kbasal_crp - kdeg_CRP * Blood_CRP
 

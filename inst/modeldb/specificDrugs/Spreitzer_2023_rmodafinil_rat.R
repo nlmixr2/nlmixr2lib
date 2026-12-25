@@ -85,10 +85,10 @@ Spreitzer_2023_rmodafinil_rat <- function() {
     lvc <- fixed(log(1.022))
     label("Apparent (total) volume of distribution Vd (L)") # Table S4 'Apparent volume of distribution, Vd' = 1.022 L
 
-    lclin <- fixed(log(0.025))
+    lcl_bbb_influx <- fixed(log(0.025))
     label("Blood-brain-barrier influx clearance CLin (L/h)") # Table S4 'Clin' = 0.025 L/h
 
-    lclef <- fixed(log(0.261))
+    lcl_bbb_efflux <- fixed(log(0.261))
     label("Blood-brain-barrier efflux clearance CLef (L/h)") # Table S4 'Clout' = 0.261 L/h
 
     lv_brain <- fixed(log(0.006714))
@@ -109,8 +109,8 @@ Spreitzer_2023_rmodafinil_rat <- function() {
   model({
     cl <- exp(lcl)
     vc <- exp(lvc)
-    clin <- exp(lclin)
-    clef <- exp(lclef)
+    cl_bbb_influx <- exp(lcl_bbb_influx)
+    cl_bbb_efflux <- exp(lcl_bbb_efflux)
     v_brain <- exp(lv_brain)
 
     # Observed concentrations: Cc is total plasma; Cbrain = brain / Vu,brain is
@@ -123,8 +123,8 @@ Spreitzer_2023_rmodafinil_rat <- function() {
     # influx, and regains drug by BBB efflux. The brain state has no metabolism
     # or other loss, only BBB exchange. Infusion (R0) enters central via the
     # event table.
-    d/dt(central) <- -cl * Cc - clin * fu * Cc + clef * Cbrain
-    d/dt(brain) <- clin * fu * Cc - clef * Cbrain
+    d/dt(central) <- -cl * Cc - cl_bbb_influx * fu * Cc + cl_bbb_efflux * Cbrain
+    d/dt(brain) <- cl_bbb_influx * fu * Cc - cl_bbb_efflux * Cbrain
 
     Cc ~ prop(propSd)
     Cbrain ~ prop(propSd_Cbrain)

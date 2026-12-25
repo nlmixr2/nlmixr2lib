@@ -102,13 +102,13 @@ Salgado_2022_bevacizumab_nsclc_pbpk <- function() {
 
     # Organ-specific physiological parameters (Table 1)
     lvc <- fixed(log(5.0)); label("Plasma volume Vp (L)") # Table 1 row 'NSCLC [17]' Vp = 5.0 L
-    l_organ <- fixed(0.012); label("Organ-specific lymph flow Lorgan, 0.2% of organ blood flow (L/h)") # Table 1 row 'NSCLC [17]' Lorgan = 0.012 L/h (footnote a)
+    q_lymph_organ <- fixed(0.012); label("Organ-specific lymph flow Lorgan, 0.2% of organ blood flow (L/h)") # Table 1 row 'NSCLC [17]' Lorgan = 0.012 L/h (footnote a)
     v_isf_tumor <- fixed(0.175); label("Primary-tumor interstitial fluid volume VISF,PT, 20% of organ volume (L)") # Table 1 row 'NSCLC [17]' VISF,PT = 0.175 L (footnote b)
 
     # Parameters shared by every organ system (Table 1 and Table 2 footnotes)
     sigma_l <- fixed(0.2); label("Lymphatic reflection coefficient sigma_L (unitless)") # Table 1 footnote: sigma_L = 0.2 (ref 27)
-    l_aff <- fixed(0.004); label("Afferent lymph flow from the tumor to the TDLN Laff (L/h)") # Table 1 footnote: Laff = 0.004 L/h (ref 28)
-    l_eff <- fixed(0.004); label("Efferent lymph flow from the TDLN to plasma Leff (L/h)") # Table 1 footnote: Leff = 0.004 L/h (ref 28)
+    q_tumor_lymph_node <- fixed(0.004); label("Afferent lymph flow from the tumor to the TDLN Laff (L/h)") # Table 1 footnote: Laff = 0.004 L/h (ref 28)
+    q_lymph_node_plasma <- fixed(0.004); label("Efferent lymph flow from the TDLN to plasma Leff (L/h)") # Table 1 footnote: Leff = 0.004 L/h (ref 28)
     lv_lnode <- fixed(log(0.0000584)); label("TDLN interstitial fluid volume VISF,TDLN, 20% of an average lymph node (L)") # Table 1 footnote: VISF,TDLN = 0.0000584 L (ref 28)
     fcrn <- fixed(40000); label("FcRn concentration in lymphatic endothelial cells; 40 uM (nM)") # Table 1 footnote: [FcRn] = 40 uM (ref 29)
     f_fcrn_base <- fixed(0.418); label("Fraction of antibody trafficked through the lymphatics independently of FcRn (unitless)") # Appendix B: baseline 0.418 added to Eq. A15 (ref 47, FcRn-knockout mice)
@@ -172,19 +172,19 @@ Salgado_2022_bevacizumab_nsclc_pbpk <- function() {
 
     # Eq. A1: plasma (single tumor / TDLN channel; the sum over channels
     # applies only when metastases are added)
-    d/dt(central) <- -(1 - sigma_v) * l_organ * Cc - cl * Cc +
-      l_eff * cf_lnode * fcrnb_lnode
+    d/dt(central) <- -(1 - sigma_v) * q_lymph_organ * Cc - cl * Cc +
+      q_lymph_node_plasma * cf_lnode * fcrnb_lnode
     # Eq. A2: total antibody in the primary-tumor interstitium
-    d/dt(is_tumor) <- (1 - sigma_v) * l_organ * Cc -
-      (1 - sigma_l) * l_aff * cf_tumor * fcrnb_tumor -
+    d/dt(is_tumor) <- (1 - sigma_v) * q_lymph_organ * Cc -
+      (1 - sigma_l) * q_tumor_lymph_node * cf_tumor * fcrnb_tumor -
       kint * complex_tumor * v_isf_tumor
     # Eq. A3: total target in the primary tumor (IC = R01)
     d/dt(total_target_tumor) <- ksyn_tumor -
       kdeg * (total_target_tumor - complex_tumor) - kint * complex_tumor
     total_target_tumor(0) <- r0_tumor
     # Eq. A4: total antibody in the TDLN interstitium
-    d/dt(lnode) <- (1 - sigma_l) * l_aff * cf_tumor * fcrnb_tumor -
-      l_eff * cf_lnode * fcrnb_lnode - kint * complex_lnode * v_lnode
+    d/dt(lnode) <- (1 - sigma_l) * q_tumor_lymph_node * cf_tumor * fcrnb_tumor -
+      q_lymph_node_plasma * cf_lnode * fcrnb_lnode - kint * complex_lnode * v_lnode
     # Eq. A5: total target in the TDLN (IC = R02)
     d/dt(total_target_lnode) <- ksyn_lnode -
       kdeg * (total_target_lnode - complex_lnode) - kint * complex_lnode

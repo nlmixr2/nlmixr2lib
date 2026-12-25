@@ -112,7 +112,7 @@ Wittau_2015_meropenem <- function() {
     # construction.
     # =========================================================================
     lfsc <- log(0.721); label("Subcutaneous-tissue:plasma AUC ratio FSC (unitless)")                 # Table 2 row 'Ratio of AUC values in subcutaneous tissue and plasma'
-    lfpf <- log(0.943); label("Peritoneal-fluid:plasma AUC ratio FPF (unitless)")                    # Table 2 row 'Ratio of AUC values in peritoneal fluid and plasma'
+    lkp_peritoneal_fluid <- log(0.943); label("Peritoneal-fluid:plasma AUC ratio FPF (unitless)")                    # Table 2 row 'Ratio of AUC values in peritoneal fluid and plasma'
 
     # =========================================================================
     # Allometric exponents on FFM. The paper states 'standard allometric
@@ -139,7 +139,7 @@ Wittau_2015_meropenem <- function() {
     etalvc  ~ 0.010758    # CV  10.4% -> log(0.104^2  + 1) = 0.010758 - Table 2 'Volume of distribution of central compartment' BSV
     etalvp  ~ 0.001779    # CV  4.22% -> log(0.0422^2 + 1) = 0.001779 - Table 2 'Volume of distribution of peripheral compartment' BSV
     etalfsc ~ log(1 + 1.12^2)  # CV   112%  - Table 2 'Ratio of AUC values in subcutaneous tissue and plasma' BSV
-    etalfpf ~ log(1 + 0.311^2)  # CV  31.1%  - Table 2 'Ratio of AUC values in peritoneal fluid and plasma' BSV
+    etalkp_peritoneal_fluid ~ log(1 + 0.311^2)  # CV  31.1%  - Table 2 'Ratio of AUC values in peritoneal fluid and plasma' BSV
 
     # =========================================================================
     # Residual error - combined additive + proportional per observation site
@@ -174,7 +174,7 @@ Wittau_2015_meropenem <- function() {
     # 2. Site-to-plasma AUC ratios (no body-size dependence in the source).
     # -----------------------------------------------------------------------
     fsc <- exp(lfsc + etalfsc)
-    fpf <- exp(lfpf + etalfpf)
+    kp_peritoneal_fluid <- exp(lkp_peritoneal_fluid + etalkp_peritoneal_fluid)
 
     # -----------------------------------------------------------------------
     # 3. Micro-rate constants.
@@ -197,7 +197,7 @@ Wittau_2015_meropenem <- function() {
     # -----------------------------------------------------------------------
     Cc  <- central / vc
     Csc <- fsc * Cc
-    Cpf <- fpf * Cc
+    Cpf <- kp_peritoneal_fluid * Cc
 
     Cc  ~ add(addSd)     + prop(propSd)
     Csc ~ add(addSd_Csc) + prop(propSd_Csc)

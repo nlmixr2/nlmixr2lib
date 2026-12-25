@@ -101,7 +101,7 @@ between-subject variability.
 
 ```{r helpers}
 fit_sets <- tibble::tribble(
-  ~fit, ~WT, ~dose_uCi, ~ps_inf_liver, ~ps_eff_liver, ~cl_bile, ~ps_inf_other, ~ps_eff_other,
+  ~fit, ~WT, ~dose_uCi, ~ps_liver_uptake, ~ps_liver_efflux, ~cl_bile, ~ps_other_uptake, ~ps_other_efflux,
   "Subject 8 (control)", 81.9, 2719, 91, 1.2, 3.3, 9.4, 6.7,
   "Subject 17 (2 x 300 mg ritonavir)", 76.9, 2543, 49, 7.4, 2.5, 7.0, 3.0,
   "Mean control data", 79.4, 2400, 88, 1.7, 2.2, 15, 2.3
@@ -117,11 +117,11 @@ solve_set <- function(set, times) {
     WT = set$WT
   )
   pars <- c(
-    lps_inf_liver = log(set$ps_inf_liver),
-    lps_eff_liver = log(set$ps_eff_liver),
+    lps_liver_uptake = log(set$ps_liver_uptake),
+    lps_liver_efflux = log(set$ps_liver_efflux),
     lcl_bile = log(set$cl_bile),
-    lps_inf_other = log(set$ps_inf_other),
-    lps_eff_other = log(set$ps_eff_other)
+    lps_other_uptake = log(set$ps_other_uptake),
+    lps_other_efflux = log(set$ps_other_efflux)
   )
   out <- as.data.frame(rxode2::rxSolve(mod, ev, params = pars, returnType = "data.frame"))
   out$fit <- set$fit
@@ -521,7 +521,7 @@ mean-control value, and the fold change in blood AUC0-180, liver AUC0-180 and
 180-min biliary recovery is reported.
 
 ```{r fig3}
-pars <- c("ps_inf_liver", "ps_eff_liver", "cl_bile", "ps_inf_other", "ps_eff_other")
+pars <- c("ps_liver_uptake", "ps_liver_efflux", "cl_bile", "ps_other_uptake", "ps_other_efflux")
 base_out <- scen_summary[scen_summary$fit == "Mean control", ]
 sens <- bind_rows(lapply(pars, function(p) {
   bind_rows(lapply(c(0.1, 10), function(fold) {
@@ -551,7 +551,7 @@ sens |>
 
 stopifnot(
   # Blood exposure is most sensitive to hepatic uptake.
-  sens$blood[sens$parameter == "ps_inf_liver" & sens$fold == 0.1] ==
+  sens$blood[sens$parameter == "ps_liver_uptake" & sens$fold == 0.1] ==
     max(sens$blood[sens$fold == 0.1]),
   # Liver exposure is most sensitive to biliary clearance.
   sens$liver[sens$parameter == "cl_bile" & sens$fold == 0.1] ==

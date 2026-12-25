@@ -171,7 +171,7 @@ Huang_2026_cholecalciferol_pbpk <- function() {
     # ---------------------------------------------------------------
     lclmax <- -3.32
     label("Maximum 25(OH)D3 clearance rate constant at 30 kg (h^-1)")  # Huang 2026 Table S4 Model 3: est. in natural log -3.32, SE 0.138, %RSE 4.17; linear 0.0362 (95% CI 0.0276, 0.0474) h^-1
-    lkp_other_25d3 <- -1.22
+    lpc_other_25d3 <- -1.22
     label("25(OH)D3 rest-of-body:venous-blood partition coefficient Kp25rb (unitless)")  # Huang 2026 Table S4 Model 3: est. in natural log -1.22, SE 0.336, %RSE 27.6; linear 0.296 (95% CI 0.153, 0.571)
 
     # ---------------------------------------------------------------
@@ -186,16 +186,16 @@ Huang_2026_cholecalciferol_pbpk <- function() {
     label("Vitamin D3 first-order absorption rate constant (h^-1)")  # Muhamad 2025 Table S4 (Huang 2026 Model 2 physiology): Ka = 0.19 h^-1
     lmclh <- fixed(log(0.222))
     label("Vitamin D3 hepatic clearance after repeated daily dosing MCLH (L/h)")  # Muhamad 2025 Table S4: MCLH = 0.222 (see vignette Errata on the unit label)
-    lkp_liver <- fixed(log(1))
+    lpc_liver <- fixed(log(1))
     label("Vitamin D3 liver:venous-blood partition coefficient Kpl (unitless)")  # Muhamad 2025 Table S4: Kpl = 1
-    lkp_other <- fixed(log(0.09))
+    lpc_other <- fixed(log(0.09))
     label("Vitamin D3 rest-of-body:venous-blood partition coefficient Kprb (unitless)")  # Muhamad 2025 Table S4: Kprb = 0.09
 
     # ---------------------------------------------------------------
     # FIXED - 25(OH)D3 disposition and the sigmoidal clearance shape.
     # Same physiological parameters as Model 2 (Muhamad 2025 Table S4).
     # ---------------------------------------------------------------
-    lkp_liver_25d3 <- fixed(log(1))
+    lpc_liver_25d3 <- fixed(log(1))
     label("25(OH)D3 liver:venous-blood partition coefficient Kp25l (unitless)")  # Muhamad 2025 Table S4: Kp25l = 1
     lc50 <- fixed(log(86.3))
     label("25(OH)D3 concentration at half-maximum clearance rate C50 (nmol/L)")  # Muhamad 2025 Table S4: C50 = 86.3 nmol/L
@@ -219,7 +219,7 @@ Huang_2026_cholecalciferol_pbpk <- function() {
     # Check against the reported IIV CV%: sqrt(exp(0.320)-1) = 61.4% vs
     # 61.5 for Kp25rb; sqrt(exp(0.367)-1) = 66.6% vs 66.6 for CLmax.
     # ---------------------------------------------------------------
-    etalkp_other_25d3 + etalclmax ~ c(
+    etalpc_other_25d3 + etalclmax ~ c(
       0.320,
       -0.178, 0.367
     )
@@ -257,10 +257,10 @@ Huang_2026_cholecalciferol_pbpk <- function() {
     # =================================================================
     ka <- exp(lka)
     mclh <- exp(lmclh)
-    kp_liver <- exp(lkp_liver)
-    kp_other <- exp(lkp_other)
-    kp_liver_25d3 <- exp(lkp_liver_25d3)
-    kp_other_25d3 <- exp(lkp_other_25d3 + etalkp_other_25d3)
+    pc_liver <- exp(lpc_liver)
+    pc_other <- exp(lpc_other)
+    pc_liver_25d3 <- exp(lpc_liver_25d3)
+    pc_other_25d3 <- exp(lpc_other_25d3 + etalpc_other_25d3)
     c50 <- exp(lc50)
     hill <- exp(lhill)
 
@@ -289,8 +289,8 @@ Huang_2026_cholecalciferol_pbpk <- function() {
     #    external-validation data are all repeated daily dosing, so the
     #    hepatic clearance is MCLH throughout).
     # =================================================================
-    cliver <- liver / (v_liver * kp_liver)
-    cother <- other / (v_other * kp_other)
+    cliver <- liver / (v_liver * pc_liver)
+    cother <- other / (v_other * pc_other)
     cvenous <- venous / v_venous
     carterial <- arterial / v_arterial
 
@@ -308,8 +308,8 @@ Huang_2026_cholecalciferol_pbpk <- function() {
     #    which rises with 25(OH)D3 and so makes exposure less than
     #    proportional to dose.
     # =================================================================
-    c25_liver <- liver_25d3 / (v_liver * kp_liver_25d3)
-    c25_other <- other_25d3 / (v_other * kp_other_25d3)
+    c25_liver <- liver_25d3 / (v_liver * pc_liver_25d3)
+    c25_other <- other_25d3 / (v_other * pc_other_25d3)
     c25_venous <- venous_25d3 / v_venous
     c25_arterial <- arterial_25d3 / v_arterial
 
@@ -332,12 +332,12 @@ Huang_2026_cholecalciferol_pbpk <- function() {
     # =================================================================
     depot(0) <- 0
     venous(0) <- endog / mclh * v_venous
-    liver(0) <- endog / mclh * v_liver * kp_liver
-    other(0) <- endog / mclh * v_other * kp_other
+    liver(0) <- endog / mclh * v_liver * pc_liver
+    other(0) <- endog / mclh * v_other * pc_other
     arterial(0) <- endog / mclh * v_arterial
     venous_25d3(0) <- D25OH_BL * v_venous
-    liver_25d3(0) <- D25OH_BL * v_liver * kp_liver_25d3
-    other_25d3(0) <- D25OH_BL * v_other * kp_other_25d3
+    liver_25d3(0) <- D25OH_BL * v_liver * pc_liver_25d3
+    other_25d3(0) <- D25OH_BL * v_other * pc_other_25d3
     arterial_25d3(0) <- D25OH_BL * v_arterial
 
     # =================================================================

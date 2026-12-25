@@ -149,7 +149,7 @@ Ali_2026_dolutegravir <- function() {
     # CSF effect compartment (second, sequential step)
     lke0 <- log(0.38)
     label("Plasma-to-CSF equilibration rate constant ke0 (1/h)") # Table 2 KE0 0.38 1/h (RSE 30.8%, 95% CI 0.151-0.609), half-life 1.82 h; Data S1 CSF THETA(4)
-    lppc <- log(0.00146)
+    lkp_csf <- log(0.00146)
     label("CSF-to-plasma pseudo-partition coefficient PPC (unitless)") # Data S1 CSF THETA(3) 0.00146; Table 2 prints 0.0015 rounded (RSE 7.8%, 95% CI 0.00124-0.00168, midpoint 0.00146)
 
     # IIV. Data S1 plasma $OMEGA: '0.151 ; CL', with V and KA '0 FIX'; the
@@ -176,14 +176,14 @@ Ali_2026_dolutegravir <- function() {
     vc <- exp(lvc) * (WT / 70)^e_wt_vc
     kel <- cl / vc
     ke0 <- exp(lke0)
-    ppc <- exp(lppc)
+    kp_csf <- exp(lkp_csf)
 
     # ODE system (Data S1 CSF $DES)
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central
     Cc <- central / vc
     # The CSF state is the CSF concentration (mg/L), CE_CSF = A(3).
-    d/dt(csf) <- ke0 * (ppc * Cc - csf)
+    d/dt(csf) <- ke0 * (kp_csf * Cc - csf)
 
     alag(depot) <- exp(ltlag)
 

@@ -148,7 +148,7 @@ Yang_2026_copd_fev1_ipd <- function() {
 
     # ---- Residual error: SD = powSd_FEV1 * FEV1^powExp_FEV1 * exp(etapowSd_FEV1) --------
     powExp_FEV1 <- 0.645 ; label("Power of the prediction in the residual-error model (unitless)")  # Table S2 'Power on prediction of residual error' = 0.645 (RSE 4.50%)
-    powsd_fev1  <- sqrt(0.00603) ; label("Residual-error scale; SD of EPS1; L^(1-powExp_FEV1) (not stated)")         # Table S2 'Variance of residual error' = 0.00603 (RSE 2.50%); NONMEM $SIGMA is a VARIANCE, so the SD nlmixr2 wants is sqrt(0.00603) = 0.0777
+    powSd_fev1  <- sqrt(0.00603) ; label("Residual-error scale; SD of EPS1; L^(1-powExp_FEV1) (not stated)")         # Table S2 'Variance of residual error' = 0.00603 (RSE 2.50%); NONMEM $SIGMA is a VARIANCE, so the SD nlmixr2 wants is sqrt(0.00603) = 0.0777
 
     # ==================================================================
     # Random effects. Table S2 reports every one of these on the VARIANCE
@@ -163,7 +163,7 @@ Yang_2026_copd_fev1_ipd <- function() {
     etabase       ~ 0.0534   # Table S2 'IIV variance of baseline' = 0.0534 (RSE 3.50%)
     etadps        ~ 0.0605   # Table S2 'IIV variance of disease progression slope' = 0.0605 (RSE 8.60%)
     etaeffref_vi  ~ 0.00698  # Table S2 'IIV variance of the efficacy of vilanterol' = 0.00698 (RSE 19.20%)
-    etapowsd_fev1        ~ 0.128    # Table S2 'IIV variance of residual error' = 0.128 (RSE 6.10%)
+    etapowSd_fev1        ~ 0.128    # Table S2 'IIV variance of residual error' = 0.128 (RSE 6.10%)
   })
 
   model({
@@ -227,7 +227,7 @@ Yang_2026_copd_fev1_ipd <- function() {
 
     # Power residual error whose magnitude carries its own log-normal IIV
     # (source control stream: 'W = F**THETA(9)*EXP(ETA(4))', 'Y = F + EPS(1)*W').
-    ruvScale <- powsd_fev1 * exp(etapowsd_fev1)
+    ruvScale <- powSd_fev1 * exp(etapowSd_fev1)
     FEV1 ~ pow(ruvScale, powExp_FEV1)
   })
 }

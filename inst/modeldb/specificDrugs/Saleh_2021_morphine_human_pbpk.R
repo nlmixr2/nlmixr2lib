@@ -65,7 +65,7 @@ Saleh_2021_morphine_human_pbpk <- function() {
     lvp <- log(95400); label("Peripheral 1 volume, Vper1 (mL)")  # Table 4 Vper1 95400
 
     # ---- Drug physicochemical properties: Table 2 ----
-    mwt <- fixed(285.34); label("Molecular weight (g/mol)")  # Table 2
+    mw <- fixed(285.34); label("Molecular weight (g/mol)")  # Table 2
     logp <- fixed(0.87); label("Octanol/water partition coefficient, logP (unitless)")  # Table 2
     pka <- fixed(10.26); label("Ionization constant of the strongest acidic group, pKa (unitless)")  # Table 2
     pkb <- fixed(9.12); label("Ionization constant of the strongest basic group, pKb (unitless)")  # Table 2
@@ -83,7 +83,7 @@ Saleh_2021_morphine_human_pbpk <- function() {
     faf_bcsfb <- fixed(1 / 3); label("Human translation factor on the BCSFB asymmetry factors (unitless)")  # Back-calculated: Table 2 AFout,LV 671.8 and AFout,CM 677.2 = closed form / 3
 
     # ---- Human CNS physiology: Supplementary table 2 ----
-    v_mv <- fixed(45); label("Brain microvasculature volume (mL)")  # Suppl. table 2
+    v_brain_microvascular <- fixed(45); label("Brain microvasculature volume (mL)")  # Suppl. table 2
     v_ecf <- fixed(253); label("Brain ECF volume (mL)")  # Suppl. table 2
     v_icf <- fixed(1000); label("Brain ICF volume (mL)")  # Suppl. table 2
     v_lys <- fixed(12.5); label("Brain cell lysosome volume (mL)")  # Suppl. table 2
@@ -146,7 +146,7 @@ Saleh_2021_morphine_human_pbpk <- function() {
     # ---- 3. Passive transport (Supplementary equations) ----
     # log10 Daq (cm^2/s) = -4.113 - 0.4609 log10 MW; log10 P0 (cm/s) =
     # 0.939 logP - 6.21. Both are per second; x 60 gives per minute.
-    Daq <- 10^(-4.113 - 0.4609 * log10(mwt)) * 60
+    Daq <- 10^(-4.113 - 0.4609 * log10(mw)) * 60
     P0 <- 10^(0.939 * logp - 6.21) * 60
     # Each BCSFB (lateral ventricles; third + fourth ventricles) has half the
     # total BCSFB surface area (Suppl. table 2 footnote).
@@ -218,7 +218,7 @@ Saleh_2021_morphine_human_pbpk <- function() {
     # The plasma model describes unbound concentrations, so the
     # microvasculature carries unbound drug as well.
     C_PL <- central / vc
-    C_MV <- brain_vascular / v_mv
+    C_MV <- brain_vascular / v_brain_microvascular
     C_ECF <- brain_ecf / v_ecf
     C_BCM <- brain_cell_membrane / v_brain_cell_membrane
     C_ICF <- brain_icf / v_icf

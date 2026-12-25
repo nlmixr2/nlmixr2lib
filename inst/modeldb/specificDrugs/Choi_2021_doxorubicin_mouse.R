@@ -68,11 +68,11 @@ Choi_2021_doxorubicin_mouse <- function() {
     # --- Tumor growth and inhibition: Choi 2021 Table 2, 'Dox' column -------
     # L0 and L1 were estimated from the vehicle-control arm and held fixed
     # in the doxorubicin fit (Table 2 footnote a).
-    ltumorexpgrowth <- fixed(log(0.107)); label("Exponential-phase tumor growth rate L0 (1/day)")           # Table 2 Dox: L0 = 0.107 1/day (fixed; Control estimate, 8.40 %CV)
-    ltumorlingrowth <- fixed(log(0.148)); label("Linear-phase tumor growth rate L1 (cm^3/day)")             # Table 2 Dox: L1 = 0.148 cm^3/day (fixed; Control estimate, 0.809 %CV)
+    ltumor_exp_growth <- fixed(log(0.107)); label("Exponential-phase tumor growth rate L0 (1/day)")           # Table 2 Dox: L0 = 0.107 1/day (fixed; Control estimate, 8.40 %CV)
+    ltumor_lin_growth <- fixed(log(0.148)); label("Linear-phase tumor growth rate L1 (cm^3/day)")             # Table 2 Dox: L1 = 0.148 cm^3/day (fixed; Control estimate, 0.809 %CV)
     lrbase_tumor    <- log(0.0386);       label("Initial tumor volume w0 (cm^3)")                           # Table 2 Dox: w0 = 0.0386 cm^3 (10.9 %CV)
-    ldamagetransit  <- log(0.130);        label("Damaged-cell transit rate constant k1 (1/day)")            # Table 2 Dox: k1 = 0.130 1/day (6.00 %CV)
-    ldrugslope      <- log(13.8);         label("Doxorubicin potency k2 (L/mg/day)")                        # Table 2 Dox: k2 = 13.8 L/mg/day (8.91 %CV)
+    ldamage_transit  <- log(0.130);        label("Damaged-cell transit rate constant k1 (1/day)")            # Table 2 Dox: k1 = 0.130 1/day (6.00 %CV)
+    ldrug_slope      <- log(13.8);         label("Doxorubicin potency k2 (L/mg/day)")                        # Table 2 Dox: k2 = 13.8 L/mg/day (8.91 %CV)
 
     # --- Residual error ------------------------------------------------------
     # Choi 2021 Methods: 'the exponential model showing better goodness of
@@ -92,11 +92,11 @@ Choi_2021_doxorubicin_mouse <- function() {
     k21 <- exp(lk21) * 24
     kel <- exp(lkel) * 24
 
-    tumorExpGrowth <- exp(ltumorexpgrowth)
-    tumorLinGrowth <- exp(ltumorlingrowth)
+    tumorExpGrowth <- exp(ltumor_exp_growth)
+    tumorLinGrowth <- exp(ltumor_lin_growth)
     rbase_tumor    <- exp(lrbase_tumor)
-    damageTransit  <- exp(ldamagetransit)
-    drugSlope      <- exp(ldrugslope)
+    damageTransit  <- exp(ldamage_transit)
+    drugSlope      <- exp(ldrug_slope)
 
     # --- Doxorubicin PK (Choi 2021 Equations 1-2; amounts in mg) ------------
     d/dt(central)     <- -k12 * central - kel * central + k21 * peripheral1

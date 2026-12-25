@@ -138,7 +138,7 @@ Aoki_2024_bosentan_pbpk <- function() {
     # values in that table are profile-likelihood interquartile ranges,
     # not standard errors, and are not encoded here.
     # -----------------------------------------------------------------
-    lcl_met <- log(9.23)
+    lclint_hepatic_metabolic <- log(9.23)
     label("Hepatic intrinsic metabolic clearance, unbound (L/h)")                        # Table S2: CL_met 9.23 [7.7, 14]
     lkd <- log(0.0108)
     label("Endothelin-receptor dissociation equilibrium constant (umol/L)")              # Table S2: Kd 0.0108 [0.0026, 0.03]
@@ -174,7 +174,7 @@ Aoki_2024_bosentan_pbpk <- function() {
     label("Adipose plasma flow (L/h)")                                                   # s004.r parameter block: Qa=17.4
     lv_liver <- fixed(log(1.36))
     label("Total hepatocyte (intracellular) volume (L)")                                 # s004.r parameter block: Vh=1.36
-    lv_liver_ex <- fixed(log(0.521))
+    lv_liver_extracellular <- fixed(log(0.521))
     label("Total hepatic extracellular (sinusoidal) volume (L)")                         # s004.r parameter block: Vhe=0.521
     lv_muscle <- fixed(log(33.4))
     label("Muscle volume (L)")                                                           # s004.r parameter block: Vm=33.4
@@ -214,7 +214,7 @@ Aoki_2024_bosentan_pbpk <- function() {
 
   model({
     # 1. Back-transform to the natural scale.
-    cl_met <- exp(lcl_met)
+    clint_hepatic_metabolic <- exp(lclint_hepatic_metabolic)
     kd <- exp(lkd)
     km <- exp(lkm)
     ps_dif <- exp(lps_dif)
@@ -229,7 +229,7 @@ Aoki_2024_bosentan_pbpk <- function() {
     q_skin <- exp(lq_skin)
     q_adipose <- exp(lq_adipose)
     v_liver <- exp(lv_liver)
-    v_liver_ex <- exp(lv_liver_ex)
+    v_liver_extracellular <- exp(lv_liver_extracellular)
     v_muscle <- exp(lv_muscle)
     v_skin <- exp(lv_skin)
     v_adipose <- exp(lv_adipose)
@@ -287,28 +287,28 @@ Aoki_2024_bosentan_pbpk <- function() {
     #    one receives the outflow of its predecessor, so is_liver5 is
     #    what returns to plasma above.
     d/dt(is_liver1) <- (q_liver * central - q_liver * is_liver1 -
-      fdisp * upt1 + fdisp * eff1) / (fdisp * v_liver_ex)
+      fdisp * upt1 + fdisp * eff1) / (fdisp * v_liver_extracellular)
     d/dt(is_liver2) <- (q_liver * is_liver1 - q_liver * is_liver2 -
-      fdisp * upt2 + fdisp * eff2) / (fdisp * v_liver_ex)
+      fdisp * upt2 + fdisp * eff2) / (fdisp * v_liver_extracellular)
     d/dt(is_liver3) <- (q_liver * is_liver2 - q_liver * is_liver3 -
-      fdisp * upt3 + fdisp * eff3) / (fdisp * v_liver_ex)
+      fdisp * upt3 + fdisp * eff3) / (fdisp * v_liver_extracellular)
     d/dt(is_liver4) <- (q_liver * is_liver3 - q_liver * is_liver4 -
-      fdisp * upt4 + fdisp * eff4) / (fdisp * v_liver_ex)
+      fdisp * upt4 + fdisp * eff4) / (fdisp * v_liver_extracellular)
     d/dt(is_liver5) <- (q_liver * is_liver4 - q_liver * is_liver5 -
-      fdisp * upt5 + fdisp * eff5) / (fdisp * v_liver_ex)
+      fdisp * upt5 + fdisp * eff5) / (fdisp * v_liver_extracellular)
 
     #    Hepatocyte (intracellular) chain: uptake in, passive efflux out,
     #    unbound intrinsic metabolic clearance out.
     d/dt(int_liver1) <- (fdisp * upt1 - fdisp * eff1 -
-      fdisp * cl_met * fu_liver * int_liver1) / (fdisp * v_liver)
+      fdisp * clint_hepatic_metabolic * fu_liver * int_liver1) / (fdisp * v_liver)
     d/dt(int_liver2) <- (fdisp * upt2 - fdisp * eff2 -
-      fdisp * cl_met * fu_liver * int_liver2) / (fdisp * v_liver)
+      fdisp * clint_hepatic_metabolic * fu_liver * int_liver2) / (fdisp * v_liver)
     d/dt(int_liver3) <- (fdisp * upt3 - fdisp * eff3 -
-      fdisp * cl_met * fu_liver * int_liver3) / (fdisp * v_liver)
+      fdisp * clint_hepatic_metabolic * fu_liver * int_liver3) / (fdisp * v_liver)
     d/dt(int_liver4) <- (fdisp * upt4 - fdisp * eff4 -
-      fdisp * cl_met * fu_liver * int_liver4) / (fdisp * v_liver)
+      fdisp * clint_hepatic_metabolic * fu_liver * int_liver4) / (fdisp * v_liver)
     d/dt(int_liver5) <- (fdisp * upt5 - fdisp * eff5 -
-      fdisp * cl_met * fu_liver * int_liver5) / (fdisp * v_liver)
+      fdisp * clint_hepatic_metabolic * fu_liver * int_liver5) / (fdisp * v_liver)
 
     #    Perfusion-limited, well-stirred peripheral tissues.
     d/dt(muscle) <- q_muscle * (central - muscle / kp_muscle) / v_muscle

@@ -97,10 +97,10 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     # ============================================================
     bx     <- 8.94;          label("Baseline amount of xanthine BX in serum (mg)")                                 # Table 1 theta_1, Estimated
     vx     <- 333;           label("Volume of xanthine distribution VX (dL)")                                       # Table 1 theta_2, Estimated
-    clx    <- fixed(10.57);  label("Renal clearance of xanthine CLX (dL/h)")                                        # Table 1 theta_3, Literature
+    cl_renal_x    <- fixed(10.57);  label("Renal clearance of xanthine CLX (dL/h)")                                        # Table 1 theta_3, Literature
     bua    <- 703;           label("Baseline amount of uric acid BUA in serum (mg)")                                # Table 1 theta_4, Estimated
     vua    <- 154;           label("Volume of uric acid distribution VUA (dL)")                                     # Table 1 theta_5, Estimated
-    clua   <- fixed(4.11);   label("Renal clearance of uric acid CLUA (dL/h)")                                      # Table 1 theta_6, Literature
+    cl_renal_ua   <- fixed(4.11);   label("Renal clearance of uric acid CLUA (dL/h)")                                      # Table 1 theta_6, Literature
 
     # ============================================================
     # Febuxostat PD: indirect inhibition INH1 (on k0, xanthine production)
@@ -218,8 +218,8 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     # k0 = (k1 + k2) * BX (no-drug steady state of d(A_X)/dt = 0)
     m_x  <- 152.11   # xanthine MW (g/mol)
     m_ua <- 168.11   # uric acid MW (g/mol)
-    k2 <- clx  / vx
-    k3 <- clua / vua
+    k2 <- cl_renal_x  / vx
+    k3 <- cl_renal_ua / vua
     k1 <- k3 * bua / (bx * (m_ua / m_x))
     k0 <- (k1 + k2) * bx
 

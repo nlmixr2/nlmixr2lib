@@ -321,8 +321,8 @@ ratio_chk <- auc_u |>
   select(arm, id, auc_u = PPORRES) |>
   inner_join(auc_b |> filter(PPTESTCD == "aucinf.obs") |>
                select(id, auc_b = PPORRES), by = "id") |>
-  inner_join(bolus_sim |> distinct(id, clin, clef), by = "id") |>
-  mutate(ratio = auc_b / auc_u, expected = clin / clef,
+  inner_join(bolus_sim |> distinct(id, cl_brain_ecf_influx, cl_brain_ecf_efflux), by = "id") |>
+  mutate(ratio = auc_b / auc_u, expected = cl_brain_ecf_influx / cl_brain_ecf_efflux,
          pct_diff = 100 * (ratio - expected) / expected)
 
 ratio_chk |>

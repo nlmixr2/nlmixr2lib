@@ -270,7 +270,7 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     # by the blood:plasma ratio RGCDCA in model(); stored here as numerators
     # to match the deposited code (e.g. PF = 0.05 / RGCDCA).
     # =====================================================================
-    rgcdca <- fixed(0.55)
+    bpr_gcdca <- fixed(0.55)
     label("GCDCA blood:plasma ratio; 1 - Hct, assumption (unitless)") # Suppl. II, RGCDCA; Table 1
     pfnum <- fixed(0.05)
     label("GCDCA fat:plasma partition numerator (unitless)") # Suppl. II, PF = 0.05 / RGCDCA
@@ -290,7 +290,7 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     label("GCDCA absorption rate, intestinal lumen to liver (1/h)") # Suppl. II, ka (fitted; Hepner 1977, De Leon 1978)
     ksperh <- fixed(46.8)
     label("GCDCA de novo hepatic synthesis rate; before sens scaling (umol/h)") # Suppl. II, Ks = 0.78 * 60 (Kullak-Ublick 2004)
-    vmaxbsepc <- fixed(5.848)
+    vmax_bsepc <- fixed(5.848)
     label("BSEP Vmax for GCDCA efflux; mg BSEP (umol/min/mg)") # Suppl. II, VmaxBSEPc (Kis 2009, +cholesterol)
     kmbsep <- fixed(4.3)
     label("BSEP Michaelis constant for GCDCA efflux (umol/L)") # Suppl. II, KmBSEP (Kis 2009)
@@ -300,7 +300,7 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     label("BSEP molecular weight (g/mol)") # Suppl. II, 140 kDa
     hep <- fixed(99)
     label("Hepatocellularity; hepatocytes, liver (10^6 cells/g)") # Suppl. II, Hep (Barter 2007)
-    livergperkg <- fixed(20)
+    liver_g_per_kg <- fixed(20)
     label("Liver weight per kg body weight (g/kg)") # Suppl. II, WL = 20 * BW (Soars 2002)
     qibfrac <- fixed(0.5)
     label("Fraction of biliary GCDCA going directly to intestinal lumen (unitless)") # Suppl. II, QIb (Molino 1986)
@@ -324,29 +324,29 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     # Bosentan physicochemical parameters -- Suppl. II (partition numerators
     # over the blood:plasma ratio Rbos).
     # =====================================================================
-    rbos <- fixed(0.6)
+    bpr_bos <- fixed(0.6)
     label("Bosentan blood:plasma ratio (unitless)") # Suppl. II, Rbos; Table 1 (EMA 2004, Meyer 1996)
-    pfbosnum <- fixed(0.05)
+    kp_fat_numerator_bos <- fixed(0.05)
     label("Bosentan fat:plasma partition numerator (unitless)") # Suppl. II, PFbos = 0.05 / Rbos
-    plbosnum <- fixed(0.11)
+    kp_liver_numerator_bos <- fixed(0.11)
     label("Bosentan liver:plasma partition numerator (unitless)") # Suppl. II, PLbos = 0.11 / Rbos
-    prbosnum <- fixed(0.14)
+    kp_rapidly_perfused_numerator_bos <- fixed(0.14)
     label("Bosentan rapidly perfused:plasma partition numerator (unitless)") # Suppl. II, PRbos = 0.14 / Rbos
-    psbosnum <- fixed(0.21)
+    kp_slowly_perfused_numerator_bos <- fixed(0.21)
     label("Bosentan slowly perfused:plasma partition numerator (unitless)") # Suppl. II, PSbos = 0.21 / Rbos
 
     # =====================================================================
     # RO 47-8634 (desmethyl bosentan) physicochemical parameters -- Suppl. II.
     # =====================================================================
-    rdes <- fixed(0.55)
+    bpr_des <- fixed(0.55)
     label("RO 47-8634 blood:plasma ratio; 1 - Hct, assumption (unitless)") # Suppl. II, RDES; Table 1
-    pfdesnum <- fixed(0.06)
+    kp_fat_numerator_des <- fixed(0.06)
     label("RO 47-8634 fat:plasma partition numerator (unitless)") # Suppl. II, PFDES = 0.06 / RDES
-    pldesnum <- fixed(0.15)
+    kp_liver_numerator_des <- fixed(0.15)
     label("RO 47-8634 liver:plasma partition numerator (unitless)") # Suppl. II, PLDES = 0.15 / RDES
-    prdesnum <- fixed(0.18)
+    kp_rapidly_perfused_numerator_des <- fixed(0.18)
     label("RO 47-8634 rapidly perfused:plasma partition numerator (unitless)") # Suppl. II, PRDES = 0.18 / RDES
-    psdesnum <- fixed(0.30)
+    kp_slowly_perfused_numerator_des <- fixed(0.30)
     label("RO 47-8634 slowly perfused:plasma partition numerator (unitless)") # Suppl. II, PSDES = 0.30 / RDES
 
     # =====================================================================
@@ -358,15 +358,15 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     label("Bosentan absorption rate, stomach to liver (1/h)") # Suppl. II, kabos (fitted; Weber 1999)
     kbilebos <- fixed(23.660)
     label("Bosentan biliary excretion rate (1/h)") # Suppl. II, kbilebos (fitted; Weber 1999)
-    kbiledes <- fixed(133.924)
+    kbile_des <- fixed(133.924)
     label("RO 47-8634 biliary excretion rate (1/h)") # Suppl. II, kbileDES (fitted; Weber 1999)
     fa <- fixed(0.5)
     label("Bosentan fraction absorbed (unitless)") # Suppl. II, Fa (Weber 1996)
     mppgl <- fixed(32)
     label("Microsomal protein per gram of liver (mg/g)") # Suppl. II, MPPGL (Barter 2007)
-    vmaxohc <- fixed(16.4)
+    vmax_ohc <- fixed(16.4)
     label("Unscaled Vmax, RO 48-5033 (hydroxy-bosentan) formation; per mg microsomal protein (pmol/min/mg)") # Suppl. II, VmaxOHc (Sato 2018)
-    vmaxdesc <- fixed(7.53)
+    vmax_desc <- fixed(7.53)
     label("Unscaled Vmax, RO 47-8634 (desmethyl-bosentan) formation; per mg microsomal protein (pmol/min/mg)") # Suppl. II, VmaxDESc (Sato 2018)
     kmoh <- fixed(6.4)
     label("Km, RO 48-5033 formation (umol/L)") # Suppl. II, KmOH (Sato 2018)
@@ -407,21 +407,21 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     # =====================================================================
     # Partition coefficients (numerator / blood:plasma ratio).
     # =====================================================================
-    PF <- pfnum / rgcdca
-    PL <- plnum / rgcdca
-    PR <- prnum / rgcdca
-    PS <- psnum / rgcdca
-    PG <- pgnum / rgcdca
+    PF <- pfnum / bpr_gcdca
+    PL <- plnum / bpr_gcdca
+    PR <- prnum / bpr_gcdca
+    PS <- psnum / bpr_gcdca
+    PG <- pgnum / bpr_gcdca
 
-    PFbos <- pfbosnum / rbos
-    PLbos <- plbosnum / rbos
-    PRbos <- prbosnum / rbos
-    PSbos <- psbosnum / rbos
+    PFbos <- kp_fat_numerator_bos / bpr_bos
+    PLbos <- kp_liver_numerator_bos / bpr_bos
+    PRbos <- kp_rapidly_perfused_numerator_bos / bpr_bos
+    PSbos <- kp_slowly_perfused_numerator_bos / bpr_bos
 
-    PFdes <- pfdesnum / rdes
-    PLdes <- pldesnum / rdes
-    PRdes <- prdesnum / rdes
-    PSdes <- psdesnum / rdes
+    PFdes <- kp_fat_numerator_des / bpr_des
+    PLdes <- kp_liver_numerator_des / bpr_des
+    PRdes <- kp_rapidly_perfused_numerator_des / bpr_des
+    PSdes <- kp_slowly_perfused_numerator_des / bpr_des
 
     # =====================================================================
     # Sens-scaled pool quantities and BSEP Vmax IVIVE.
@@ -431,15 +431,15 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     CBfs <- cbfs0 * sens # fasting plasma GCDCA (umol/L)
     Gdose <- gdose0 * sens # gall-bladder GCDCA content at start (umol)
 
-    WL <- livergperkg * bw # liver weight (g)
+    WL <- liver_g_per_kg * bw # liver weight (g)
     # scaling factor (mg BSEP/entire liver); 60 min/h, 1e-9 pg->mg (Suppl. II Eq. 2)
     SF <- absep * mwbsep * hep * WL * 60 * 1e-9
-    VmaxBSEP <- vmaxbsepc * SF # umol/h/entire liver
+    VmaxBSEP <- vmax_bsepc * SF # umol/h/entire liver
 
     # bosentan-metabolite liver Vmax (pmol/min/mg -> umol/h/entire liver) and
     # non-saturable clearance (uL/min/mg -> L/h/entire liver).
-    VmaxOH <- vmaxohc * mppgl * WL * 60 * 1e-6
-    VmaxDES <- vmaxdesc * mppgl * WL * 60 * 1e-6
+    VmaxOH <- vmax_ohc * mppgl * WL * 60 * 1e-6
+    VmaxDES <- vmax_desc * mppgl * WL * 60 * 1e-6
     CLOH <- clohc * mppgl * WL * 60 * 1e-6
     CLDES <- cldesc * mppgl * WL * 60 * 1e-6
 
@@ -546,7 +546,7 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     # RO 47-8634 (desmethyl bosentan) sub-model ODEs (Suppl. II). Formation
     # from bosentan enters the liver (+rMDES); rbileDES is biliary excretion.
     # =====================================================================
-    rbileDES <- kbiledes * des_liver
+    rbileDES <- kbile_des * des_liver
 
     d/dt(des_liver) <- QL * (CBdes - CVLdes) + rMDES - rbileDES
     d/dt(des_bile) <- rbileDES
@@ -562,8 +562,8 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     # fasting systemic plasma concentration CBfs (Suppl. II CBtot).
     # Deterministic model: de Bruijn 2022 reports no residual error / IIV.
     # =====================================================================
-    Cc <- CB / rgcdca + CBfs # systemic plasma GCDCA
-    Cc_bosentan <- CBbos / rbos # plasma bosentan
-    Cc_desmethyl <- CBdes / rdes # plasma RO 47-8634
+    Cc <- CB / bpr_gcdca + CBfs # systemic plasma GCDCA
+    Cc_bosentan <- CBbos / bpr_bos # plasma bosentan
+    Cc_desmethyl <- CBdes / bpr_des # plasma RO 47-8634
   })
 }

@@ -95,28 +95,28 @@ Rodallec_2026_docetaxel_mouse <- function() {
     # Reduced-Gompertz + Simeoni-resistance PD (Rodallec 2026 Table S3,
     # free drugs). Structural parameters lognormal (Eq. 6).
     lp <- log(0.0705); label("Reduced-Gompertz growth rate beta (1/day)") # Table S3 free drugs: beta = 0.0705 (RSE 5.37%)
-    ldrugslope <- log(0.196); label("Linear drug potency e0 on plasma docetaxel amount (1/(day*mg/kg))") # Table S3 free drugs: e0 = 0.196 (RSE 0.726%), no random effect
+    ldrug_slope <- log(0.196); label("Linear drug potency e0 on plasma docetaxel amount (1/(day*mg/kg))") # Table S3 free drugs: e0 = 0.196 (RSE 0.726%), no random effect
     lres <- log(1 / 4.71); label("Resistance decay rate 1/lambda of the drug effect (1/day)") # Table S3 free drugs: lambda = 4.71 day (RSE 61%); res = 1 / lambda
-    gompceiling <- fixed(10.4); label("Reduced-Gompertz ceiling k = log(K/Vinj) (unitless)") # Results: k = log(2600/0.08) ~ 10.4, fixed
+    gomp_ceiling <- fixed(10.4); label("Reduced-Gompertz ceiling k = log(K/Vinj) (unitless)") # Results: k = log(2600/0.08) ~ 10.4, fixed
     lvinj <- fixed(log(0.08)); label("Injected-cell volume Vinj, the proliferating-pool initial volume (mm^3)") # Results: Vinj = 0.08 mm^3, fixed
-    ldamagetransit <- fixed(log(0.523)); label("Damaged-cell transit rate constant k1 (1/day)") # Results: k1 = 0.523 1/day, fixed from ref [26]
+    ldamage_transit <- fixed(log(0.523)); label("Damaged-cell transit rate constant k1 (1/day)") # Results: k1 = 0.523 1/day, fixed from ref [26]
     t0adm <- fixed(18); label("Day of the first administration t0,adm (day)") # Results: first injection on day 18, fixed
 
     # Between-animal variability: Monolix omega is the random-effect SD, so
     # the nlmixr2 variance is its square.
     etalp ~ 0.0229^2 # Table S3 free drugs: omega beta = 0.0229 (SD)
     etalres ~ 0.0009^2 # Table S3 free drugs: omega lambda = 0.0009 (SD); same variance on 1/lambda
-    etaldamagetransit ~ fixed(0.141^2) # Results: omega k1 = 0.141 (SD), from ref [26]
+    etaldamage_transit ~ fixed(0.141^2) # Results: omega k1 = 0.141 (SD), from ref [26]
 
     propSd_tumor_vol <- 0.282; label("Proportional residual error on tumor volume (fraction)") # Table S3 free drugs: sigma_v = 0.282 (RSE 9.57%)
   })
   model({
     kc <- exp(lkc)
     p <- exp(lp + etalp)
-    drugSlope <- exp(ldrugslope)
+    drugSlope <- exp(ldrug_slope)
     res <- exp(lres + etalres)
     vinj <- exp(lvinj)
-    damageTransit <- exp(ldamagetransit + etaldamagetransit)
+    damageTransit <- exp(ldamage_transit + etaldamage_transit)
 
     # One-compartment plasma docetaxel amount in mg/kg (Eq. 4); the dose
     # enters central and the amount is the free-drug exposure.
@@ -130,7 +130,7 @@ Rodallec_2026_docetaxel_mouse <- function() {
     drugEffect <- drugSlope * exp(-res * (t - t0adm) * (t > t0adm)) * central * cycling_cells
     tumor_vol <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3
     cycling_cells(0) <- vinj
-    d/dt(cycling_cells) <- p * (gompceiling - log(cycling_cells / vinj)) * cycling_cells - drugEffect
+    d/dt(cycling_cells) <- p * (gomp_ceiling - log(cycling_cells / vinj)) * cycling_cells - drugEffect
     d/dt(damaged_cells1) <- drugEffect - damageTransit * damaged_cells1
     d/dt(damaged_cells2) <- damageTransit * (damaged_cells1 - damaged_cells2)
     d/dt(damaged_cells3) <- damageTransit * (damaged_cells2 - damaged_cells3)

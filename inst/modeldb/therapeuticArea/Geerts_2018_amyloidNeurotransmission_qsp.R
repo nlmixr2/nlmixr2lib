@@ -223,7 +223,7 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # as a units->SUVR conversion because the paper gives only the single
     # anchor plus cohort-average SUVRs (1.0 for A-beta-, 1.5 for A-beta+),
     # which do not determine the assumed linear slopes.
-    abetacutoff <- fixed(3)
+    abeta_cutoff <- fixed(3)
     label("A-beta+ / A-beta- classification cutoff on each load axis; A-beta load units (unitless)")
 
     # ----- A-beta deposition -----
@@ -261,9 +261,9 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # 0.35%/week) and synapses (0.04%/week), values that were constrained
     # from historical clinical trials. We assume this neuronal degeneration
     # is independent from A-beta deposition.'
-    klossneuron <- fixed(0.0035)
+    kloss_neuron <- fixed(0.0035)
     label("Linear cortical neuron loss rate, fraction of baseline density per week (1/week)")
-    klosssynapse <- fixed(0.0004)
+    kloss_synapse <- fixed(0.0004)
     label("Linear cortical synapse loss rate, fraction of baseline density per week (1/week)")
     # Methods, 'APOE genotype': synaptic density '-20% for APOE4+/+ and
     # +20% for APOE4-/- relative to the APOE4+/- heterozygote genotype'.
@@ -280,11 +280,11 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # in cholinergic tone'.
     sw_mci <- fixed(0)
     label("Scenario switch: 0 = mild-to-moderate AD (default), 1 = MCI population (unitless)")
-    denslossmci <- fixed(0.03)
+    dens_loss_mci <- fixed(0.03)
     label("Baseline neuron and synapse density decrease in the MCI population (fraction)")
-    choldefad <- fixed(0.30)
+    chol_defad <- fixed(0.30)
     label("Cholinergic tone deficit in the mild-to-moderate AD population (fraction)")
-    cholincmci <- fixed(0.30)
+    chol_inc_mci <- fixed(0.30)
     label("Compensatory cholinergic tone increase in the MCI population (fraction)")
 
     # ----- Baseline A-beta load (initial conditions) -----
@@ -293,9 +293,9 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # (4 units which is above the cutoff level of 3)"). Figure 6b uses a
     # high load of 8 units and Figure 6a a low load below the 3-unit
     # cutoff; override these to reproduce those arms.
-    abeta40bl <- fixed(4)
+    abeta40_bl <- fixed(4)
     label("Baseline A-beta40 load at trial start; A-beta load units (unitless)")
-    abeta42bl <- fixed(4)
+    abeta42_bl <- fixed(4)
     label("Baseline A-beta42 load at trial start; A-beta load units (unitless)")
 
     # ----- Amyloid-lowering treatment -----
@@ -312,9 +312,9 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     #   verubecestat (BACE-I)  fracRed40 0.80-0.90, fracRed42 0.60-0.80
     #   semagacestat (GSI)     fracRed40 0.30-0.50, fracRed42 0.15-0.30
     #   solanezumab            fracRed40 0.05-0.10, fracRed42 0.30-0.50
-    fracred40 <- fixed(0)
+    frac_red40 <- fixed(0)
     label("Fractional reduction of the A-beta40 deposition rate by treatment, 0 = placebo (unitless)")
-    fracred42 <- fixed(0)
+    frac_red42 <- fixed(0)
     label("Fractional reduction of the A-beta42 deposition rate by treatment, 0 = placebo (unitless)")
   })
 
@@ -330,28 +330,28 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # Disease-state baselines. MCI lowers BOTH densities by 3%; APOE acts on
     # synapses only. The AD arm starts at the trial baseline (1), since the
     # paper's neurodegeneration rates are quoted per week of trial duration.
-    neuron0 <- 1 - denslossmci * sw_mci
-    synapse0 <- apoeSyn * (1 - denslossmci * sw_mci)
+    neuron0 <- 1 - dens_loss_mci * sw_mci
+    synapse0 <- apoeSyn * (1 - dens_loss_mci * sw_mci)
 
     # Cholinergic tone relative to a cognitively normal control: 0.70 in the
     # AD arm (30% deficit), 1.30 in the MCI arm (30% compensatory increase).
     # Reported for completeness -- it is an input to the upstream cortical
     # network, not to Equations 1A/1B or 2.
-    cholTone <- (1 - choldefad) * (1 - sw_mci) + (1 + cholincmci) * sw_mci
+    cholTone <- (1 - chol_defad) * (1 - sw_mci) + (1 + chol_inc_mci) * sw_mci
 
     # ---- 2. ODE system ----
     # Linear (zero-order) A-beta accumulation, reduced proportionally by
     # treatment target engagement.
-    d/dt(abeta40) <- kdep40 * apoeDep * (1 - fracred40)
-    d/dt(abeta42) <- kdep42 * apoeDep * (1 - fracred42)
-    abeta40(0) <- abeta40bl
-    abeta42(0) <- abeta42bl
+    d/dt(abeta40) <- kdep40 * apoeDep * (1 - frac_red40)
+    d/dt(abeta42) <- kdep42 * apoeDep * (1 - frac_red42)
+    abeta40(0) <- abeta40_bl
+    abeta42(0) <- abeta42_bl
 
     # Linear neurodegeneration, assumed independent of A-beta deposition.
     # 'Linear loss' means a CONSTANT absolute rate, referenced to that
     # subject's own baseline density -- not first-order decay.
-    d/dt(neuron) <- -klossneuron * neuron0
-    d/dt(synapse) <- -klosssynapse * synapse0
+    d/dt(neuron) <- -kloss_neuron * neuron0
+    d/dt(synapse) <- -kloss_synapse * synapse0
     neuron(0) <- neuron0
     synapse(0) <- synapse0
 
@@ -378,6 +378,6 @@ Geerts_2018_amyloidNeurotransmission_qsp <- function() {
     # Figure 2 legend: 'A-beta- subjects with x <= 2 and y <= 2, A-beta+
     # subjects with x > 2 and y > 2'; equivalently a cutoff of 3 units on
     # the integer load matrix.
-    abetaPos <- (abeta40 >= abetacutoff) * (abeta42 >= abetacutoff)
+    abetaPos <- (abeta40 >= abeta_cutoff) * (abeta42 >= abeta_cutoff)
   })
 }

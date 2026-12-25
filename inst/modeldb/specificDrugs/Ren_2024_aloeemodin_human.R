@@ -201,7 +201,7 @@ Ren_2024_aloeemodin_human <- function() {
     "slow_rhein",
     "blood_rhein"
   )
-  paper_specific_parameters <- c("clintrh")
+  paper_specific_parameters <- c("clint_hepatic_rh")
 
   population <- list(
     species = "human",
@@ -268,28 +268,28 @@ Ren_2024_aloeemodin_human <- function() {
     # =====================================================================
     bprae <- fixed(0.55)
     label("Aloe-emodin blood/plasma ratio (unitless)") # Table S2; SI code BPRAE = 0.55 (1 - hematocrit, assumed)
-    pfae <- fixed(6.42)
+    pc_fat_ae <- fixed(6.42)
     label("Aloe-emodin fat/blood partition coefficient (unitless)") # Table S2; SI code PFAE
-    plae <- fixed(1.89)
+    pc_liver_ae <- fixed(1.89)
     label("Aloe-emodin liver/blood partition coefficient (unitless)") # Table S2; SI code PLAE
-    pkae <- fixed(1.85)
+    pc_kidney_ae <- fixed(1.85)
     label("Aloe-emodin kidney/blood partition coefficient (unitless)") # Table S2; SI code PKAE
-    prae <- fixed(2.44)
+    pc_rapidly_perfused_ae <- fixed(2.44)
     label("Aloe-emodin rapidly perfused tissue/blood partition coefficient (unitless)") # Table S2; SI code PRAE
-    psae <- fixed(2.77)
+    pc_slowly_perfused_ae <- fixed(2.77)
     label("Aloe-emodin slowly perfused tissue/blood partition coefficient (unitless)") # Table S2; SI code PSAE
 
     bprrh <- fixed(0.96)
     label("Rhein blood/plasma ratio (unitless)") # Table S2 (human); SI code BPRRH = 0.96
-    pfrh <- fixed(0.14)
+    pc_fat_rh <- fixed(0.14)
     label("Rhein fat/blood partition coefficient (unitless)") # Table S2; SI code PFRH
-    plrh <- fixed(0.32)
+    pc_liver_rh <- fixed(0.32)
     label("Rhein liver/blood partition coefficient (unitless)") # Table S2 (human); SI code PLRH = 0.32
-    pkrh <- fixed(0.41)
+    pc_kidney_rh <- fixed(0.41)
     label("Rhein kidney/blood partition coefficient (unitless)") # Table S2; SI code PKRH
-    prrh <- fixed(0.39)
+    pc_rapidly_perfused_rh <- fixed(0.39)
     label("Rhein rapidly perfused tissue/blood partition coefficient (unitless)") # Table S2; SI code PRRH
-    psrh <- fixed(0.34)
+    pc_slowly_perfused_rh <- fixed(0.34)
     label("Rhein slowly perfused tissue/blood partition coefficient (unitless)") # Table S2; SI code PSRH
 
     # =====================================================================
@@ -316,7 +316,7 @@ Ren_2024_aloeemodin_human <- function() {
     # Hepatic conversion of aloe-emodin to rhein (microsomes) -- Table 1
     # unscaled Vmax {nmol/min/mg microsomal protein}; Km {uM}
     # =====================================================================
-    vmaxrhc <- fixed(0.07859)
+    vmax_rhc <- fixed(0.07859)
     label("Unscaled Vmax, aloe-emodin to rhein; per mg microsomal protein (nmol/min/mg)") # SI code VmaxRHc; Table 1 unscaled Vmax 0.0786 (human)
     kmrh <- fixed(16.88)
     label("Km, aloe-emodin to rhein (uM)") # SI code KmRH; Table 1 Km 16.9 (human)
@@ -325,11 +325,11 @@ Ren_2024_aloeemodin_human <- function() {
     # Hepatic glucuronidation of aloe-emodin (liver S9) -- Table 3 (human)
     # unscaled Vmax {nmol/min/mg S9 protein}; Km {uM}
     # =====================================================================
-    vmaxag1c <- fixed(0.1291)
+    vmax_ag1c <- fixed(0.1291)
     label("Unscaled Vmax, aloe-emodin glucuronide 1 (AEG1); per mg S9 (nmol/min/mg)") # SI code VmaxAG1c; Table 3 AEG1 Vmax 0.129 (human)
-    vmaxag2c <- fixed(0.1307)
+    vmax_ag2c <- fixed(0.1307)
     label("Unscaled Vmax, aloe-emodin glucuronide 2 (AEG2); per mg S9 (nmol/min/mg)") # SI code VmaxAG2c; Table 3 AEG2 Vmax 0.131 (human)
-    vmaxag3c <- fixed(0.09611)
+    vmax_ag3c <- fixed(0.09611)
     label("Unscaled Vmax, aloe-emodin glucuronide 3 (AEG3); per mg S9 (nmol/min/mg)") # SI code VmaxAG3c; Table 3 AEG3 Vmax 0.0961 (human)
     kmag1 <- fixed(11.37)
     label("Km, aloe-emodin glucuronide 1 (AEG1) (uM)") # SI code KmAG1; Table 3 AEG1 Km 11.4 (human)
@@ -343,7 +343,7 @@ Ren_2024_aloeemodin_human <- function() {
     # primary human hepatocyte incubations); the rhein sub-model therefore
     # has no hepatic clearance term.
     # =====================================================================
-    clintrh <- fixed(0)
+    clint_hepatic_rh <- fixed(0)
     label("Rhein scaled hepatic intrinsic clearance (L/h)") # SI code / Section 3.2: human in vitro clearance of rhein = 0
   })
 
@@ -369,39 +369,39 @@ Ren_2024_aloeemodin_human <- function() {
     GFR <- gf / 1000 * bw * 60
     # ---- scaled Vmax values (umol/h) ------------------------------------
     # Microsomal: nmol/min/mg -> umol/h over the whole liver microsomal pool.
-    VmaxRH <- vmaxrhc / 1000 * 60 * mpl * VL * 1000
+    VmaxRH <- vmax_rhc / 1000 * 60 * mpl * VL * 1000
     # Liver S9: nmol/min/mg -> umol/h over the whole liver S9 pool.
-    VmaxAG1 <- vmaxag1c / 1000 * 60 * vls9 * VL * 1000
-    VmaxAG2 <- vmaxag2c / 1000 * 60 * vls9 * VL * 1000
-    VmaxAG3 <- vmaxag3c / 1000 * 60 * vls9 * VL * 1000
+    VmaxAG1 <- vmax_ag1c / 1000 * 60 * vls9 * VL * 1000
+    VmaxAG2 <- vmax_ag2c / 1000 * 60 * vls9 * VL * 1000
+    VmaxAG3 <- vmax_ag3c / 1000 * 60 * vls9 * VL * 1000
 
     # =====================================================================
     # Concentrations (umol/L). CV* are venous-equilibrium concentrations
     # leaving each tissue (tissue concentration / partition coefficient).
     # =====================================================================
     CLAE <- liver / VL
-    CVLAE <- CLAE / plae
+    CVLAE <- CLAE / pc_liver_ae
     CKAE <- kidney / VK
-    CVKAE <- CKAE / pkae
+    CVKAE <- CKAE / pc_kidney_ae
     CFAE <- fat / VF
-    CVFAE <- CFAE / pfae
+    CVFAE <- CFAE / pc_fat_ae
     CRAE <- rapid / VR
-    CVRAE <- CRAE / prae
+    CVRAE <- CRAE / pc_rapidly_perfused_ae
     CSAE <- slow / VS
-    CVSAE <- CSAE / psae
+    CVSAE <- CSAE / pc_slowly_perfused_ae
     CBAE <- blood / VB
     CPAE <- CBAE / bprae
 
     CLRH <- liver_rhein / VL
-    CVLRH <- CLRH / plrh
+    CVLRH <- CLRH / pc_liver_rh
     CKRH <- kidney_rhein / VK
-    CVKRH <- CKRH / pkrh
+    CVKRH <- CKRH / pc_kidney_rh
     CFRH <- fat_rhein / VF
-    CVFRH <- CFRH / pfrh
+    CVFRH <- CFRH / pc_fat_rh
     CRRH <- rapid_rhein / VR
-    CVRRH <- CRRH / prrh
+    CVRRH <- CRRH / pc_rapidly_perfused_rh
     CSRH <- slow_rhein / VS
-    CVSRH <- CSRH / psrh
+    CVSRH <- CSRH / pc_slowly_perfused_rh
     CBRH <- blood_rhein / VB
     CPRH <- CBRH / bprrh
 
@@ -416,7 +416,7 @@ Ren_2024_aloeemodin_human <- function() {
     rAEG3 <- VmaxAG3 * CVLAE / (kmag3 + CVLAE)
     rBile <- kb * liver
     rGFae <- GFR * CVKAE
-    rRHcl <- clintrh * CVLRH
+    rRHcl <- clint_hepatic_rh * CVLRH
     rGFrh <- GFR * CVKRH
 
     # =====================================================================

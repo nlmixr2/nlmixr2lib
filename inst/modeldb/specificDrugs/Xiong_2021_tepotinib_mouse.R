@@ -71,11 +71,11 @@ Xiong_2021_tepotinib_mouse <- function() {
     lq <- fixed(log(241)); label("Apparent inter-compartmental clearance Cl2/F (mL/h/kg)") # Phoenix code 'fixef(tvCl2 (freeze) = c(, 241 , ))'
 
     # ---- Simeoni TGI (Supplementary Table S2) ----
-    ltumorexpgrowth <- log(0.00678); label("Exponential tumour growth rate L0 (1/h)") # Table S2 'L0' = 0.00678 1/h (CV 11.5%)
-    ltumorlingrowth <- log(3.99); label("Linear tumour growth rate L1 (mm^3/h)") # Table S2 'L1' = 3.99 (CV 6.9%); units printed as 1/h, zero-order rate so mm^3/h
+    ltumor_exp_growth <- log(0.00678); label("Exponential tumour growth rate L0 (1/h)") # Table S2 'L0' = 0.00678 1/h (CV 11.5%)
+    ltumor_lin_growth <- log(3.99); label("Linear tumour growth rate L1 (mm^3/h)") # Table S2 'L1' = 3.99 (CV 6.9%); units printed as 1/h, zero-order rate so mm^3/h
     lkkill <- log(0.0088); label("Maximum drug-induced kill rate Kmax (1/h)") # Table S2 'Kmax' = 0.0088 1/h (CV 12.5%)
     lkc50 <- log(23.9); label("Plasma tepotinib concentration at half-maximal kill rate KC50 (ng/mL)") # Table S2 'KC50' = 23.9 ng/mL (CV 44.4%)
-    ldamagetransit <- log(0.136); label("Damaged-cell transit rate constant K1 (1/h)") # Table S2 'K1' = 0.136 1/h (CV 85.9%)
+    ldamage_transit <- log(0.136); label("Damaged-cell transit rate constant K1 (1/h)") # Table S2 'K1' = 0.136 1/h (CV 85.9%)
     lrbase_tumor <- log(239); label("Tumour volume at the start of treatment TV0 (mm^3)") # Table S2 'TV0' = 239 mm^3 (CV 7.4%)
     psi <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Phoenix code 'fixef(psi (freeze) = c(, 20, ))'
 
@@ -90,11 +90,11 @@ Xiong_2021_tepotinib_mouse <- function() {
     vp <- exp(lvp)
     cl <- exp(lcl)
     q <- exp(lq)
-    tumorExpGrowth <- exp(ltumorexpgrowth)
-    tumorLinGrowth <- exp(ltumorlingrowth)
+    tumorExpGrowth <- exp(ltumor_exp_growth)
+    tumorLinGrowth <- exp(ltumor_lin_growth)
     kmax <- exp(lkkill)
     kc50 <- exp(lkc50)
-    damageTransit <- exp(ldamagetransit)
+    damageTransit <- exp(ldamage_transit)
     rbase_tumor <- exp(lrbase_tumor)
 
     # Plasma PK. Dose in mg/kg into depot; mg/kg / (mL/kg) x 1e6 = ng/mL.

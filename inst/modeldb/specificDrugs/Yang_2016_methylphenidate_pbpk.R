@@ -444,7 +444,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     # ---- Blood flows (fraction of cardiac output unless stated) ----
     qcc <- fixed(15.87); label("Cardiac output (L/h/kg^0.75)") # S1 File QCC = 15.87; S1 Table QCC 15.87
     fq_fat <- fixed(0.053); label("Fat blood flow, male; fraction of QC (fraction)") # S1 File QFatC = 0.053
-    fq_fat_f <- fixed(0.091); label("Fat blood flow, female; fraction of QC (fraction)") # S1 File QFatC comment 'female: 0.091'; S1 Table
+    fq_adipose_f <- fixed(0.091); label("Fat blood flow, female; fraction of QC (fraction)") # S1 File QFatC comment 'female: 0.091'; S1 Table
     fq_brain <- fixed(0.11); label("Brain blood flow; fraction of QC (fraction)") # S1 File QbrainC = 0.11
     fq_gonad <- fixed(0.00054); label("Gonad blood flow, male; fraction of QC (fraction)") # S1 File QgonadC = 0.00054
     fq_gonad_f <- fixed(0.00022); label("Gonad blood flow, female; fraction of QC (fraction)") # S1 File QgonadC comment 'female: 0.00022'
@@ -470,14 +470,14 @@ Yang_2016_methylphenidate_pbpk <- function() {
     fvol_slow_tot <- fixed(0.60); label("Slowly perfused + fat + heart volume; fraction of BW (fraction)") # S1 File 'VS = 0.60*BW - VFat - Vheart'
     fvol_rich_tot <- fixed(0.33); label("Richly perfused + liver + plasma + gonad + brain + gut-wall volume; fraction of BW (fraction)") # S1 File 'VR = 0.33*BW - VLiver - Vplasma - ...'
     fvol_body <- fixed(0.6); label("Ritalinic acid distribution volume; fraction of BW (fraction)") # S1 File VbodyC = 0.6
-    fvol_ent_duodenum <- fixed(0.000767); label("Duodenal wall volume, male; fraction of BW (fraction)") # S1 File VMEMDUOC = 0.000767; Table 1 0.00077
-    fvol_ent_duodenum_f <- fixed(0.000877); label("Duodenal wall volume, female; fraction of BW (fraction)") # S1 File comment 'Female: 0.000877'; Table 1 0.00088
-    fvol_ent_jejunum <- fixed(0.00192); label("Wall volume of each jejunum segment; fraction of BW; both sexes (fraction)") # S1 File VMEMJEJ1C = VMEMJEJ2C = 0.00192 ('Female 0.00192')
-    fvol_ent_ileum <- fixed(0.00142); label("Wall volume of each ileum segment, male; fraction of BW (fraction)") # S1 File VMEMILL1C..3C = 0.00142; Table 1 0.0014
-    fvol_ent_ileum_f <- fixed(0.00149); label("Wall volume of each ileum segment, female; fraction of BW (fraction)") # S1 File comment 'Female 0.00149'; Table 1 0.0015
-    fvol_ent_cecum <- fixed(0.0004); label("Cecum wall volume; fraction of BW; both sexes (fraction)") # S1 File VMEMCECUMMEMC = 0.0004; Table 1 0.0004/0.0004
-    fvol_ent_colon <- fixed(0.000848); label("Ascending-colon wall volume, male; fraction of BW (fraction)") # S1 File VMEMASCENDINGMEMC = 0.000848; Table 1 0.00085
-    fvol_ent_colon_f <- fixed(0.00093); label("Ascending-colon wall volume, female; fraction of BW (fraction)") # S1 File comment '0.00093'; Table 1 0.00093
+    fvol_duodenum_wall <- fixed(0.000767); label("Duodenal wall volume, male; fraction of BW (fraction)") # S1 File VMEMDUOC = 0.000767; Table 1 0.00077
+    fvol_duodenum_wall_f <- fixed(0.000877); label("Duodenal wall volume, female; fraction of BW (fraction)") # S1 File comment 'Female: 0.000877'; Table 1 0.00088
+    fvol_jejunum_wall <- fixed(0.00192); label("Wall volume of each jejunum segment; fraction of BW; both sexes (fraction)") # S1 File VMEMJEJ1C = VMEMJEJ2C = 0.00192 ('Female 0.00192')
+    fvol_ileum_wall <- fixed(0.00142); label("Wall volume of each ileum segment, male; fraction of BW (fraction)") # S1 File VMEMILL1C..3C = 0.00142; Table 1 0.0014
+    fvol_ileum_wall_f <- fixed(0.00149); label("Wall volume of each ileum segment, female; fraction of BW (fraction)") # S1 File comment 'Female 0.00149'; Table 1 0.0015
+    fvol_cecum_wall <- fixed(0.0004); label("Cecum wall volume; fraction of BW; both sexes (fraction)") # S1 File VMEMCECUMMEMC = 0.0004; Table 1 0.0004/0.0004
+    fvol_colon_wall <- fixed(0.000848); label("Ascending-colon wall volume, male; fraction of BW (fraction)") # S1 File VMEMASCENDINGMEMC = 0.000848; Table 1 0.00085
+    fvol_colon_wall_f <- fixed(0.00093); label("Ascending-colon wall volume, female; fraction of BW (fraction)") # S1 File comment '0.00093'; Table 1 0.00093
 
     # ---- Partition coefficients (tissue:blood) ----
     pc_adipose <- fixed(1.79); label("Fat:blood partition coefficient (unitless)") # S1 File PFat = 1.79
@@ -588,7 +588,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     # ---- Body-weight and sex scaling (S1 File DERIVATIVE block) ----
     bw075 <- WT^0.75
     qc <- qcc * bw075
-    qfat <- (fq_fat * (1 - SEXF) + fq_fat_f * SEXF) * qc
+    qfat <- (fq_fat * (1 - SEXF) + fq_adipose_f * SEXF) * qc
     qbrain <- fq_brain * qc
     qgonad <- (fq_gonad * (1 - SEXF) + fq_gonad_f * SEXF) * qc
     qheart <- (fq_heart * (1 - SEXF) + fq_heart_f * SEXF) * qc
@@ -604,14 +604,14 @@ Yang_2016_methylphenidate_pbpk <- function() {
     vheart <- (fvol_heart * (1 - SEXF) + fvol_heart_f * SEXF) * WT
     vliver <- fvol_liver * WT
     vbody <- fvol_body * WT
-    vent_duodenum <- (fvol_ent_duodenum * (1 - SEXF) + fvol_ent_duodenum_f * SEXF) * WT
-    vent_jejunum1 <- fvol_ent_jejunum * WT
-    vent_jejunum2 <- fvol_ent_jejunum * WT
-    vent_ileum1 <- (fvol_ent_ileum * (1 - SEXF) + fvol_ent_ileum_f * SEXF) * WT
+    vent_duodenum <- (fvol_duodenum_wall * (1 - SEXF) + fvol_duodenum_wall_f * SEXF) * WT
+    vent_jejunum1 <- fvol_jejunum_wall * WT
+    vent_jejunum2 <- fvol_jejunum_wall * WT
+    vent_ileum1 <- (fvol_ileum_wall * (1 - SEXF) + fvol_ileum_wall_f * SEXF) * WT
     vent_ileum2 <- vent_ileum1
     vent_ileum3 <- vent_ileum1
-    vent_cecum <- fvol_ent_cecum * WT
-    vent_colon <- (fvol_ent_colon * (1 - SEXF) + fvol_ent_colon_f * SEXF) * WT
+    vent_cecum <- fvol_cecum_wall * WT
+    vent_colon <- (fvol_colon_wall * (1 - SEXF) + fvol_colon_wall_f * SEXF) * WT
     vslow <- fvol_slow_tot * WT - vfat - vheart
     vrich <- fvol_rich_tot * WT - vliver - vplasma - vgonad - vbrain - vent_duodenum -
       vent_jejunum1 - vent_jejunum2 - vent_ileum1 - vent_ileum2 - vent_ileum3 -

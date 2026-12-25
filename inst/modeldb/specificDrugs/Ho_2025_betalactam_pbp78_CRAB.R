@@ -117,7 +117,7 @@ Ho_2025_betalactam_pbp78_CRAB <- function() {
 
   ini({
     # ---- Bacterial growth and subpopulation structure (Table 1) ------------
-    log10cfumax <- 8.20; label("Maximum carrying-capacity population size (log10 CFU/mL)")                 # Table 1: LOGCFUmax = 8.20 (0.91%)
+    log10_cfumax <- 8.20; label("Maximum carrying-capacity population size (log10 CFU/mL)")                 # Table 1: LOGCFUmax = 8.20 (0.91%)
     log10inoc <- 6.71; label("Starting inoculum (log10 CFU/mL)")                                          # Table 1: LOGINOC = 6.71 (0.38%)
     log10mutr <- 5.03; label("Negative log10 population mutation frequency; MUTR = 10^-log10mutr (unitless)") # Table 1: LOGMUTR = 5.03 (0.21%); eq S5-5: MUTR = 10^(-1*LOGMUTR)
     mgts <- 75.3; label("Mean generation time of the susceptible (S) subpopulation (min)")                # Table 1: MGTS = 75.3 (0.51%)
@@ -179,7 +179,7 @@ Ho_2025_betalactam_pbp78_CRAB <- function() {
   model({
     # ---- 1. Back-transforms and derived rate constants (equations S5-1,2,5) ----
     kdiv <- exp(lkdiv)
-    cfumax <- 10^log10cfumax
+    cfumax <- 10^log10_cfumax
     inoc <- 10^log10inoc
     mutr <- 10^(-log10mutr)
     kgr_s <- 60 / mgts

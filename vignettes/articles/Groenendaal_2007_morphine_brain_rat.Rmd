@@ -504,7 +504,7 @@ influx is least saturated at 165 min. Even there it is 85% saturated in the
 
 ```{r saturation}
 c50   <- exp(mod$theta[["lc50"]])
-nstar <- exp(mod$theta[["lnstarmax"]])
+nstar <- exp(mod$theta[["lnstar_max"]])
 
 sat <- typ_sim |>
   filter(time > 0, time <= 165) |>

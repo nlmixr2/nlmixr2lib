@@ -85,8 +85,8 @@ SanchezDengra_2021_caffeine_rat_pbpk_hcmec <- function() {
     # fitted profiles of Figure 2 are reproduced with them (see vignette).
     lv_brain <- fixed(log(1.28)); label("Brain volume Vb (mL)") # Methods 2.4: Vb = 1.28 cm^3 (ref 14)
     lv_csf <- fixed(log(0.25)); label("CSF volume VCSF (mL)") # Methods 2.4: VCSF = 0.25 cm^3 (ref 14)
-    qbulk <- fixed(0.012); label("Brain interstitial bulk flow to CSF Qbulk (mL/s)") # Methods 2.4: Qbulk = 0.012 cm^3/s (ref 14)
-    qsink <- fixed(0.132); label("CSF sink (drainage) flow back to plasma Qsink (mL/s)") # Methods 2.4: Qsink = 0.132 cm^3/s (ref 14)
+    q_brain_interstitial_csf <- fixed(0.012); label("Brain interstitial bulk flow to CSF Qbulk (mL/s)") # Methods 2.4: Qbulk = 0.012 cm^3/s (ref 14)
+    q_csf_plasma <- fixed(0.132); label("CSF sink (drainage) flow back to plasma Qsink (mL/s)") # Methods 2.4: Qsink = 0.132 cm^3/s (ref 14)
     s_bbb <- fixed(187.5); label("Blood-brain barrier surface area SBBB (cm^2)") # Methods 2.4: SBBB = 187.5 cm^2 (ref 14)
     s_bcsfb <- fixed(0.0375); label("Blood-CSF barrier surface area SBCSFB (cm^2)") # Methods 2.4: SBCSFB = 0.0375 cm^2 (ref 15)
   })
@@ -116,10 +116,10 @@ SanchezDengra_2021_caffeine_rat_pbpk_hcmec <- function() {
     # Equation 9 (the zero-order input k0 is supplied as an infusion event
     # into central rather than written into the ODE)
     d/dt(central) <- - ps_bbb_in * Cu + ps_bbb_out * Cu_brain -
-      ps_bcsfb_in * Cu + ps_bcsfb_out * Ccsf + qsink * Ccsf - kel * central
+      ps_bcsfb_in * Cu + ps_bcsfb_out * Ccsf + q_csf_plasma * Ccsf - kel * central
     # Equation 5
-    d/dt(brain) <- ps_bbb_in * Cu - ps_bbb_out * Cu_brain - qbulk * Cu_brain
+    d/dt(brain) <- ps_bbb_in * Cu - ps_bbb_out * Cu_brain - q_brain_interstitial_csf * Cu_brain
     # Equation 6
-    d/dt(csf) <- ps_bcsfb_in * Cu - ps_bcsfb_out * Ccsf - qsink * Ccsf + qbulk * Cu_brain
+    d/dt(csf) <- ps_bcsfb_in * Cu - ps_bcsfb_out * Ccsf - q_csf_plasma * Ccsf + q_brain_interstitial_csf * Cu_brain
   })
 }

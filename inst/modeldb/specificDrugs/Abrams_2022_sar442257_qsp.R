@@ -4684,11 +4684,11 @@ Abrams_2022_sar442257_qsp <- function() {
     c_m_mm <- fixed(1.00e6); label("In vitro multiple myeloma carrying capacity (cells)") # Table S2 'C_M_MM' = 1.00e6, literature [77]
 
     # Killing and resistance
-    kkillmm_cd8 <- fixed(64.2663); label("Tumour-cell killing rate by an active CD8+ T cell in synapse (1/h)") # Table S2 'kkillMM_CD8' = 64.2663, calibrated to the cytotoxicity assay
-    kkillmm_cd4 <- fixed(6.4266); label("Tumour-cell killing rate by an active CD4+ T cell in synapse (1/h)") # Table S2 'kkillMM_CD4' = 6.4266, one order of magnitude below CD8
+    kkill_mm_cd8 <- fixed(64.2663); label("Tumour-cell killing rate by an active CD8+ T cell in synapse (1/h)") # Table S2 'kkillMM_CD8' = 64.2663, calibrated to the cytotoxicity assay
+    kkill_mm_cd4 <- fixed(6.4266); label("Tumour-cell killing rate by an active CD4+ T cell in synapse (1/h)") # Table S2 'kkillMM_CD4' = 6.4266, one order of magnitude below CD8
     kmut_SYN <- fixed(14.2651); label("Rate at which T cell-MM synapses become resistant to killing (1/h)") # Table S2 'kmut_SYN' = 14.2651, calibrated to the cytotoxicity assay
-    kkilltrgt_cd8 <- fixed(1.17e-4); label("CD38+ PBMC killing rate by an active CD8+ T cell in synapse (1/h)") # Table S2 'kkillTRGT_CD8' = 1.17e-4, calibrated to the MIMIC assay
-    kkilltrgt_cd4 <- fixed(3.71e-6); label("CD38+ PBMC killing rate by an active CD4+ T cell in synapse (1/h)") # Table S2 'kkillTRGT_CD4' = 3.71e-6, calibrated to the MIMIC assay
+    kkill_trgt_cd8 <- fixed(1.17e-4); label("CD38+ PBMC killing rate by an active CD8+ T cell in synapse (1/h)") # Table S2 'kkillTRGT_CD8' = 1.17e-4, calibrated to the MIMIC assay
+    kkill_trgt_cd4 <- fixed(3.71e-6); label("CD38+ PBMC killing rate by an active CD4+ T cell in synapse (1/h)") # Table S2 'kkillTRGT_CD4' = 3.71e-6, calibrated to the MIMIC assay
 
     # Cytokine production (molecules/cell/h); MM-cell rates equal the CD38+ PBMC rates
     kprod_cd8_a_ifng <- fixed(1.56e3); label("Production rate of IFN-gamma by active CD8+ T cells (molecules/cell/h)") # Table S2 'kprod_CD8_A_IFNg' = 1.56e3, calibrated to the MIMIC assay
@@ -4725,8 +4725,8 @@ Abrams_2022_sar442257_qsp <- function() {
     kdeg_IL10 <- fixed(0); label("Degradation rate of IL-10 (1/h)") # Table S2 'kdeg_IFNg/TNFa/IL6/IL10' = 0, no significant in vitro degradation
 
     # Soluble CD38
-    kshedmm_s38 <- fixed(0.005); label("Shedding rate of soluble CD38 per MM-cell CD38 receptor (1/h)") # Table S2 'kshedMM_s38' = 0.005, calibrated to the cytotoxicity assay
-    kshedtrgt_s38 <- fixed(0); label("Shedding rate of soluble CD38 per CD38+ PBMC CD38 receptor (1/h)") # Table S2 'kshedTRGT_s38' = 0, only MM shedding assumed significant
+    kshed_mm_s38 <- fixed(0.005); label("Shedding rate of soluble CD38 per MM-cell CD38 receptor (1/h)") # Table S2 'kshedMM_s38' = 0.005, calibrated to the cytotoxicity assay
+    kshed_trgt_s38 <- fixed(0); label("Shedding rate of soluble CD38 per CD38+ PBMC CD38 receptor (1/h)") # Table S2 'kshedTRGT_s38' = 0, only MM shedding assumed significant
     kdeg_sCD38 <- fixed(0); label("Degradation rate of soluble CD38 (1/h)") # Table S2 'kdeg_sCD38' = 0, no significant in vitro degradation
 
     # T-cell activation
@@ -4758,7 +4758,7 @@ Abrams_2022_sar442257_qsp <- function() {
     # Synapse formation
     kcoll <- fixed(82.7); label("Collision factor, propensity of two cells to collide (unitless)") # Table S2 'kcoll' = 82.7, calibrated to the activation assay
     br_pers <- fixed(14.2); label("Number of receptor bridges per synapse (unitless)") # Table S2 'Br_perS' = 14.2, calibrated to the activation assay
-    kdis <- fixed(2.68e-4); label("Dissociation rate of synapses that can dissociate (1/h)") # Table S2 'kDis' = 2.68e-4, calibrated to the activation assay
+    k_dis <- fixed(2.68e-4); label("Dissociation rate of synapses that can dissociate (1/h)") # Table S2 'kDis' = 2.68e-4, calibrated to the activation assay
     cd8_n_0 <- fixed(20274); label("Scaling cell number for CD8_N in the synapse-formation term (cells)") # Table S2 'CD8_N_0' = 20274, 'Set to initial cell number'
     cd8_em_0 <- fixed(20274); label("Scaling cell number for CD8_EM in the synapse-formation term (cells)") # Table S2 'CD8_EM_0' = 20274, 'Set to initial cell number'
     cd8_a_0 <- fixed(20274); label("Scaling cell number for CD8_A in the synapse-formation term (cells)") # Table S2 'CD8_A_0' = 20274, 'Set to initial cell number'
@@ -5580,72 +5580,72 @@ Abrams_2022_sar442257_qsp <- function() {
       CD8_N*MM - kf_CD8_EM_CD3_CD8_N_CD28*CD8_EM*CD8_N - kf_CD8_A_CD3_CD8_N_CD28*CD8_A*CD8_N - kf_CD4_N_CD3_CD8_N_CD28*
       CD4_N*CD8_N - kf_CD4_EM_CD3_CD8_N_CD28*CD4_EM*CD8_N - kf_CD4_A_CD3_CD8_N_CD28*CD4_A*CD8_N - kf_CD8_N_CD3_TRGT_CD38*
       CD8_N*TRGT - kf_CD8_N_CD3_MM_CD38*CD8_N*MM - kf_CD8_N_CD28_TRGT_CD38*CD8_N*TRGT - kf_CD8_N_CD28_MM_CD38*
-      CD8_N*MM + kdis*S_CD4_A_CD3_CD8_N_CD28 + kdis*S_CD4_EM_CD3_CD8_N_CD28 + kdis*S_CD4_N_CD3_CD8_N_CD28 +
-       kdis*S_CD8_A_CD3_CD8_N_CD28 + kdis*S_CD8_EM_CD3_CD8_N_CD28 + kdis*S_CD8_N_CD28_MM_CD38 + kdis*
-      S_CD8_N_CD28_TRGT_CD38 + kdis*S_CD8_N_CD3_CD4_A_CD28 + kdis*S_CD8_N_CD3_CD4_EM_CD28 + kdis*S_CD8_N_CD3_CD4_N_CD28 +
-       kdis*S_CD8_N_CD3_CD8_A_CD28 + kdis*S_CD8_N_CD3_CD8_EM_CD28 + kdis*S_CD8_N_CD3_CD8_N_CD28 + kdis*
-      S_CD8_N_CD3_CD8_N_CD28 + kdis*S_CD8_N_CD3_MM_CD28 + kdis*S_CD8_N_CD3_MM_CD38 + kdis*S_CD8_N_CD3_TRGT_CD38
+      CD8_N*MM + k_dis*S_CD4_A_CD3_CD8_N_CD28 + k_dis*S_CD4_EM_CD3_CD8_N_CD28 + k_dis*S_CD4_N_CD3_CD8_N_CD28 +
+       k_dis*S_CD8_A_CD3_CD8_N_CD28 + k_dis*S_CD8_EM_CD3_CD8_N_CD28 + k_dis*S_CD8_N_CD28_MM_CD38 + k_dis*
+      S_CD8_N_CD28_TRGT_CD38 + k_dis*S_CD8_N_CD3_CD4_A_CD28 + k_dis*S_CD8_N_CD3_CD4_EM_CD28 + k_dis*S_CD8_N_CD3_CD4_N_CD28 +
+       k_dis*S_CD8_N_CD3_CD8_A_CD28 + k_dis*S_CD8_N_CD3_CD8_EM_CD28 + k_dis*S_CD8_N_CD3_CD8_N_CD28 + k_dis*
+      S_CD8_N_CD3_CD8_N_CD28 + k_dis*S_CD8_N_CD3_MM_CD28 + k_dis*S_CD8_N_CD3_MM_CD38 + k_dis*S_CD8_N_CD3_TRGT_CD38
     d/dt(CD8_EM) <- +ksyn_CD8_EM - kdeg_CD8_EM*CD8_EM - kf_CD8_N_CD3_CD8_EM_CD28*CD8_N*CD8_EM - kf_CD8_EM_CD3_CD8_N_CD28*
       CD8_EM*CD8_N - kf_CD8_EM_CD3_CD8_EM_CD28*CD8_EM*CD8_EM - kf_CD8_EM_CD3_CD8_EM_CD28*CD8_EM*CD8_EM -
        kf_CD8_EM_CD3_CD8_A_CD28*CD8_EM*CD8_A - kf_CD8_EM_CD3_CD4_N_CD28*CD8_EM*CD4_N - kf_CD8_EM_CD3_CD4_EM_CD28*
       CD8_EM*CD4_EM - kf_CD8_EM_CD3_CD4_A_CD28*CD8_EM*CD4_A - kf_CD8_EM_CD3_MM_CD28*CD8_EM*MM - kf_CD8_A_CD3_CD8_EM_CD28*
       CD8_A*CD8_EM - kf_CD4_N_CD3_CD8_EM_CD28*CD4_N*CD8_EM - kf_CD4_EM_CD3_CD8_EM_CD28*CD4_EM*CD8_EM -
        kf_CD4_A_CD3_CD8_EM_CD28*CD4_A*CD8_EM - kf_CD8_EM_CD3_TRGT_CD38*CD8_EM*TRGT - kf_CD8_EM_CD3_MM_CD38*
-      CD8_EM*MM - kf_CD8_EM_CD28_TRGT_CD38*CD8_EM*TRGT - kf_CD8_EM_CD28_MM_CD38*CD8_EM*MM + kdis*S_CD4_A_CD3_CD8_EM_CD28 +
-       kdis*S_CD4_EM_CD3_CD8_EM_CD28 + kdis*S_CD4_N_CD3_CD8_EM_CD28 + kdis*S_CD8_A_CD3_CD8_EM_CD28 + kdis*
-      S_CD8_EM_CD28_MM_CD38 + kdis*S_CD8_EM_CD28_TRGT_CD38 + kdis*S_CD8_EM_CD3_CD4_A_CD28 + kdis*S_CD8_EM_CD3_CD4_EM_CD28 +
-       kdis*S_CD8_EM_CD3_CD4_N_CD28 + kdis*S_CD8_EM_CD3_CD8_A_CD28 + kdis*S_CD8_EM_CD3_CD8_EM_CD28 + kdis*
-      S_CD8_EM_CD3_CD8_EM_CD28 + kdis*S_CD8_EM_CD3_CD8_N_CD28 + kdis*S_CD8_EM_CD3_MM_CD28 + kdis*S_CD8_EM_CD3_MM_CD38 +
-       kdis*S_CD8_EM_CD3_TRGT_CD38 + kdis*S_CD8_N_CD3_CD8_EM_CD28
+      CD8_EM*MM - kf_CD8_EM_CD28_TRGT_CD38*CD8_EM*TRGT - kf_CD8_EM_CD28_MM_CD38*CD8_EM*MM + k_dis*S_CD4_A_CD3_CD8_EM_CD28 +
+       k_dis*S_CD4_EM_CD3_CD8_EM_CD28 + k_dis*S_CD4_N_CD3_CD8_EM_CD28 + k_dis*S_CD8_A_CD3_CD8_EM_CD28 + k_dis*
+      S_CD8_EM_CD28_MM_CD38 + k_dis*S_CD8_EM_CD28_TRGT_CD38 + k_dis*S_CD8_EM_CD3_CD4_A_CD28 + k_dis*S_CD8_EM_CD3_CD4_EM_CD28 +
+       k_dis*S_CD8_EM_CD3_CD4_N_CD28 + k_dis*S_CD8_EM_CD3_CD8_A_CD28 + k_dis*S_CD8_EM_CD3_CD8_EM_CD28 + k_dis*
+      S_CD8_EM_CD3_CD8_EM_CD28 + k_dis*S_CD8_EM_CD3_CD8_N_CD28 + k_dis*S_CD8_EM_CD3_MM_CD28 + k_dis*S_CD8_EM_CD3_MM_CD38 +
+       k_dis*S_CD8_EM_CD3_TRGT_CD38 + k_dis*S_CD8_N_CD3_CD8_EM_CD28
     d/dt(CD8_A) <- -kdeg_CD8_A*CD8_A + kpr_cd8*CD8_A - kf_CD8_N_CD3_CD8_A_CD28*CD8_N*CD8_A - kf_CD8_EM_CD3_CD8_A_CD28*
       CD8_EM*CD8_A - kf_CD8_A_CD3_CD8_N_CD28*CD8_A*CD8_N - kf_CD8_A_CD3_CD8_EM_CD28*CD8_A*CD8_EM - kf_CD8_A_CD3_CD8_A_CD28*
       CD8_A*CD8_A - kf_CD8_A_CD3_CD8_A_CD28*CD8_A*CD8_A - kf_CD8_A_CD3_CD4_N_CD28*CD8_A*CD4_N - kf_CD8_A_CD3_CD4_EM_CD28*
       CD8_A*CD4_EM - kf_CD8_A_CD3_CD4_A_CD28*CD8_A*CD4_A - kf_CD8_A_CD3_MM_CD28*CD8_A*MM - kf_CD4_N_CD3_CD8_A_CD28*
       CD4_N*CD8_A - kf_CD4_EM_CD3_CD8_A_CD28*CD4_EM*CD8_A - kf_CD4_A_CD3_CD8_A_CD28*CD4_A*CD8_A - kf_CD8_A_CD3_TRGT_CD38*
       CD8_A*TRGT - kf_CD8_A_CD3_MM_CD38*CD8_A*MM - kf_CD8_A_CD28_TRGT_CD38*CD8_A*TRGT - kf_CD8_A_CD28_MM_CD38*
-      CD8_A*MM + kkillmm_cd8*S_CD8_A_CD28_MM_CD38 + kkilltrgt_cd8*S_CD8_A_CD28_TRGT_CD38 + kkillmm_cd8*
-      S_CD8_A_CD3_MM_CD28 + kkillmm_cd8*S_CD8_A_CD3_MM_CD38 + kkilltrgt_cd8*S_CD8_A_CD3_TRGT_CD38 + kdis*
-      S_CD4_A_CD3_CD8_A_CD28 + kdis*S_CD4_EM_CD3_CD8_A_CD28 + kdis*S_CD4_N_CD3_CD8_A_CD28 + kdis*S_CD8_A_CD28_TRGT_CD38 +
-       kdis*S_CD8_A_CD3_CD4_A_CD28 + kdis*S_CD8_A_CD3_CD4_EM_CD28 + kdis*S_CD8_A_CD3_CD4_N_CD28 + kdis*
-      S_CD8_A_CD3_CD8_A_CD28 + kdis*S_CD8_A_CD3_CD8_A_CD28 + kdis*S_CD8_A_CD3_CD8_EM_CD28 + kdis*S_CD8_A_CD3_CD8_N_CD28 +
-       kdis*S_CD8_A_CD3_TRGT_CD38 + kdis*S_CD8_EM_CD3_CD8_A_CD28 + kdis*S_CD8_N_CD3_CD8_A_CD28 + kdis*
-      S_CD8_A_CD28_MM_CD38_MUT + kdis*S_CD8_A_CD3_MM_CD28_MUT + kdis*S_CD8_A_CD3_MM_CD38_MUT
+      CD8_A*MM + kkill_mm_cd8*S_CD8_A_CD28_MM_CD38 + kkill_trgt_cd8*S_CD8_A_CD28_TRGT_CD38 + kkill_mm_cd8*
+      S_CD8_A_CD3_MM_CD28 + kkill_mm_cd8*S_CD8_A_CD3_MM_CD38 + kkill_trgt_cd8*S_CD8_A_CD3_TRGT_CD38 + k_dis*
+      S_CD4_A_CD3_CD8_A_CD28 + k_dis*S_CD4_EM_CD3_CD8_A_CD28 + k_dis*S_CD4_N_CD3_CD8_A_CD28 + k_dis*S_CD8_A_CD28_TRGT_CD38 +
+       k_dis*S_CD8_A_CD3_CD4_A_CD28 + k_dis*S_CD8_A_CD3_CD4_EM_CD28 + k_dis*S_CD8_A_CD3_CD4_N_CD28 + k_dis*
+      S_CD8_A_CD3_CD8_A_CD28 + k_dis*S_CD8_A_CD3_CD8_A_CD28 + k_dis*S_CD8_A_CD3_CD8_EM_CD28 + k_dis*S_CD8_A_CD3_CD8_N_CD28 +
+       k_dis*S_CD8_A_CD3_TRGT_CD38 + k_dis*S_CD8_EM_CD3_CD8_A_CD28 + k_dis*S_CD8_N_CD3_CD8_A_CD28 + k_dis*
+      S_CD8_A_CD28_MM_CD38_MUT + k_dis*S_CD8_A_CD3_MM_CD28_MUT + k_dis*S_CD8_A_CD3_MM_CD38_MUT
     d/dt(CD4_N) <- +ksyn_CD4_N - kdeg_CD4_N*CD4_N - kf_CD8_N_CD3_CD4_N_CD28*CD8_N*CD4_N - kf_CD8_EM_CD3_CD4_N_CD28*
       CD8_EM*CD4_N - kf_CD8_A_CD3_CD4_N_CD28*CD8_A*CD4_N - kf_CD4_N_CD3_CD8_N_CD28*CD4_N*CD8_N - kf_CD4_N_CD3_CD8_EM_CD28*
       CD4_N*CD8_EM - kf_CD4_N_CD3_CD8_A_CD28*CD4_N*CD8_A - kf_CD4_N_CD3_CD4_N_CD28*CD4_N*CD4_N - kf_CD4_N_CD3_CD4_N_CD28*
       CD4_N*CD4_N - kf_CD4_N_CD3_CD4_EM_CD28*CD4_N*CD4_EM - kf_CD4_N_CD3_CD4_A_CD28*CD4_N*CD4_A - kf_CD4_N_CD3_MM_CD28*
       CD4_N*MM - kf_CD4_EM_CD3_CD4_N_CD28*CD4_EM*CD4_N - kf_CD4_A_CD3_CD4_N_CD28*CD4_A*CD4_N - kf_CD4_N_CD3_TRGT_CD38*
       CD4_N*TRGT - kf_CD4_N_CD3_MM_CD38*CD4_N*MM - kf_CD4_N_CD28_TRGT_CD38*CD4_N*TRGT - kf_CD4_N_CD28_MM_CD38*
-      CD4_N*MM + kdis*S_CD4_A_CD3_CD4_N_CD28 + kdis*S_CD4_EM_CD3_CD4_N_CD28 + kdis*S_CD4_N_CD28_MM_CD38 +
-       kdis*S_CD4_N_CD28_TRGT_CD38 + kdis*S_CD4_N_CD3_CD4_A_CD28 + kdis*S_CD4_N_CD3_CD4_EM_CD28 + kdis*
-      S_CD4_N_CD3_CD4_N_CD28 + kdis*S_CD4_N_CD3_CD4_N_CD28 + kdis*S_CD4_N_CD3_CD8_A_CD28 + kdis*S_CD4_N_CD3_CD8_EM_CD28 +
-       kdis*S_CD4_N_CD3_CD8_N_CD28 + kdis*S_CD4_N_CD3_MM_CD28 + kdis*S_CD4_N_CD3_MM_CD38 + kdis*S_CD4_N_CD3_TRGT_CD38 +
-       kdis*S_CD8_A_CD3_CD4_N_CD28 + kdis*S_CD8_EM_CD3_CD4_N_CD28 + kdis*S_CD8_N_CD3_CD4_N_CD28
+      CD4_N*MM + k_dis*S_CD4_A_CD3_CD4_N_CD28 + k_dis*S_CD4_EM_CD3_CD4_N_CD28 + k_dis*S_CD4_N_CD28_MM_CD38 +
+       k_dis*S_CD4_N_CD28_TRGT_CD38 + k_dis*S_CD4_N_CD3_CD4_A_CD28 + k_dis*S_CD4_N_CD3_CD4_EM_CD28 + k_dis*
+      S_CD4_N_CD3_CD4_N_CD28 + k_dis*S_CD4_N_CD3_CD4_N_CD28 + k_dis*S_CD4_N_CD3_CD8_A_CD28 + k_dis*S_CD4_N_CD3_CD8_EM_CD28 +
+       k_dis*S_CD4_N_CD3_CD8_N_CD28 + k_dis*S_CD4_N_CD3_MM_CD28 + k_dis*S_CD4_N_CD3_MM_CD38 + k_dis*S_CD4_N_CD3_TRGT_CD38 +
+       k_dis*S_CD8_A_CD3_CD4_N_CD28 + k_dis*S_CD8_EM_CD3_CD4_N_CD28 + k_dis*S_CD8_N_CD3_CD4_N_CD28
     d/dt(CD4_EM) <- +ksyn_CD4_EM - kdeg_CD4_EM*CD4_EM - kf_CD8_N_CD3_CD4_EM_CD28*CD8_N*CD4_EM - kf_CD8_EM_CD3_CD4_EM_CD28*
       CD8_EM*CD4_EM - kf_CD8_A_CD3_CD4_EM_CD28*CD8_A*CD4_EM - kf_CD4_N_CD3_CD4_EM_CD28*CD4_N*CD4_EM -
        kf_CD4_EM_CD3_CD8_N_CD28*CD4_EM*CD8_N - kf_CD4_EM_CD3_CD8_EM_CD28*CD4_EM*CD8_EM - kf_CD4_EM_CD3_CD8_A_CD28*
       CD4_EM*CD8_A - kf_CD4_EM_CD3_CD4_N_CD28*CD4_EM*CD4_N - kf_CD4_EM_CD3_CD4_EM_CD28*CD4_EM*CD4_EM -
        kf_CD4_EM_CD3_CD4_EM_CD28*CD4_EM*CD4_EM - kf_CD4_EM_CD3_CD4_A_CD28*CD4_EM*CD4_A - kf_CD4_EM_CD3_MM_CD28*
       CD4_EM*MM - kf_CD4_A_CD3_CD4_EM_CD28*CD4_A*CD4_EM - kf_CD4_EM_CD3_TRGT_CD38*CD4_EM*TRGT - kf_CD4_EM_CD3_MM_CD38*
-      CD4_EM*MM - kf_CD4_EM_CD28_TRGT_CD38*CD4_EM*TRGT - kf_CD4_EM_CD28_MM_CD38*CD4_EM*MM + kdis*S_CD4_A_CD3_CD4_EM_CD28 +
-       kdis*S_CD4_EM_CD28_MM_CD38 + kdis*S_CD4_EM_CD28_TRGT_CD38 + kdis*S_CD4_EM_CD3_CD4_A_CD28 + kdis*
-      S_CD4_EM_CD3_CD4_EM_CD28 + kdis*S_CD4_EM_CD3_CD4_EM_CD28 + kdis*S_CD4_EM_CD3_CD4_N_CD28 + kdis*
-      S_CD4_EM_CD3_CD8_A_CD28 + kdis*S_CD4_EM_CD3_CD8_EM_CD28 + kdis*S_CD4_EM_CD3_CD8_N_CD28 + kdis*S_CD4_EM_CD3_MM_CD28 +
-       kdis*S_CD4_EM_CD3_MM_CD38 + kdis*S_CD4_EM_CD3_TRGT_CD38 + kdis*S_CD4_N_CD3_CD4_EM_CD28 + kdis*
-      S_CD8_A_CD3_CD4_EM_CD28 + kdis*S_CD8_EM_CD3_CD4_EM_CD28 + kdis*S_CD8_N_CD3_CD4_EM_CD28
+      CD4_EM*MM - kf_CD4_EM_CD28_TRGT_CD38*CD4_EM*TRGT - kf_CD4_EM_CD28_MM_CD38*CD4_EM*MM + k_dis*S_CD4_A_CD3_CD4_EM_CD28 +
+       k_dis*S_CD4_EM_CD28_MM_CD38 + k_dis*S_CD4_EM_CD28_TRGT_CD38 + k_dis*S_CD4_EM_CD3_CD4_A_CD28 + k_dis*
+      S_CD4_EM_CD3_CD4_EM_CD28 + k_dis*S_CD4_EM_CD3_CD4_EM_CD28 + k_dis*S_CD4_EM_CD3_CD4_N_CD28 + k_dis*
+      S_CD4_EM_CD3_CD8_A_CD28 + k_dis*S_CD4_EM_CD3_CD8_EM_CD28 + k_dis*S_CD4_EM_CD3_CD8_N_CD28 + k_dis*S_CD4_EM_CD3_MM_CD28 +
+       k_dis*S_CD4_EM_CD3_MM_CD38 + k_dis*S_CD4_EM_CD3_TRGT_CD38 + k_dis*S_CD4_N_CD3_CD4_EM_CD28 + k_dis*
+      S_CD8_A_CD3_CD4_EM_CD28 + k_dis*S_CD8_EM_CD3_CD4_EM_CD28 + k_dis*S_CD8_N_CD3_CD4_EM_CD28
     d/dt(CD4_A) <- -kdeg_CD4_A*CD4_A + kpr_cd4*CD4_A - kf_CD8_N_CD3_CD4_A_CD28*CD8_N*CD4_A - kf_CD8_EM_CD3_CD4_A_CD28*
       CD8_EM*CD4_A - kf_CD8_A_CD3_CD4_A_CD28*CD8_A*CD4_A - kf_CD4_N_CD3_CD4_A_CD28*CD4_N*CD4_A - kf_CD4_EM_CD3_CD4_A_CD28*
       CD4_EM*CD4_A - kf_CD4_A_CD3_CD8_N_CD28*CD4_A*CD8_N - kf_CD4_A_CD3_CD8_EM_CD28*CD4_A*CD8_EM - kf_CD4_A_CD3_CD8_A_CD28*
       CD4_A*CD8_A - kf_CD4_A_CD3_CD4_N_CD28*CD4_A*CD4_N - kf_CD4_A_CD3_CD4_EM_CD28*CD4_A*CD4_EM - kf_CD4_A_CD3_CD4_A_CD28*
       CD4_A*CD4_A - kf_CD4_A_CD3_CD4_A_CD28*CD4_A*CD4_A - kf_CD4_A_CD3_MM_CD28*CD4_A*MM - kf_CD4_A_CD3_TRGT_CD38*
       CD4_A*TRGT - kf_CD4_A_CD3_MM_CD38*CD4_A*MM - kf_CD4_A_CD28_TRGT_CD38*CD4_A*TRGT - kf_CD4_A_CD28_MM_CD38*
-      CD4_A*MM + kkillmm_cd4*S_CD4_A_CD28_MM_CD38 + kkilltrgt_cd4*S_CD4_A_CD28_TRGT_CD38 + kkillmm_cd4*
-      S_CD4_A_CD3_MM_CD28 + kkillmm_cd4*S_CD4_A_CD3_MM_CD38 + kkilltrgt_cd4*S_CD4_A_CD3_TRGT_CD38 + kdis*
-      S_CD4_A_CD28_TRGT_CD38 + kdis*S_CD4_A_CD3_CD4_A_CD28 + kdis*S_CD4_A_CD3_CD4_A_CD28 + kdis*S_CD4_A_CD3_CD4_EM_CD28 +
-       kdis*S_CD4_A_CD3_CD4_N_CD28 + kdis*S_CD4_A_CD3_CD8_A_CD28 + kdis*S_CD4_A_CD3_CD8_EM_CD28 + kdis*
-      S_CD4_A_CD3_CD8_N_CD28 + kdis*S_CD4_A_CD3_TRGT_CD38 + kdis*S_CD4_EM_CD3_CD4_A_CD28 + kdis*S_CD4_N_CD3_CD4_A_CD28 +
-       kdis*S_CD8_A_CD3_CD4_A_CD28 + kdis*S_CD8_EM_CD3_CD4_A_CD28 + kdis*S_CD8_N_CD3_CD4_A_CD28 + kdis*
-      S_CD4_A_CD28_MM_CD38_MUT + kdis*S_CD4_A_CD3_MM_CD28_MUT + kdis*S_CD4_A_CD3_MM_CD38_MUT
+      CD4_A*MM + kkill_mm_cd4*S_CD4_A_CD28_MM_CD38 + kkill_trgt_cd4*S_CD4_A_CD28_TRGT_CD38 + kkill_mm_cd4*
+      S_CD4_A_CD3_MM_CD28 + kkill_mm_cd4*S_CD4_A_CD3_MM_CD38 + kkill_trgt_cd4*S_CD4_A_CD3_TRGT_CD38 + k_dis*
+      S_CD4_A_CD28_TRGT_CD38 + k_dis*S_CD4_A_CD3_CD4_A_CD28 + k_dis*S_CD4_A_CD3_CD4_A_CD28 + k_dis*S_CD4_A_CD3_CD4_EM_CD28 +
+       k_dis*S_CD4_A_CD3_CD4_N_CD28 + k_dis*S_CD4_A_CD3_CD8_A_CD28 + k_dis*S_CD4_A_CD3_CD8_EM_CD28 + k_dis*
+      S_CD4_A_CD3_CD8_N_CD28 + k_dis*S_CD4_A_CD3_TRGT_CD38 + k_dis*S_CD4_EM_CD3_CD4_A_CD28 + k_dis*S_CD4_N_CD3_CD4_A_CD28 +
+       k_dis*S_CD8_A_CD3_CD4_A_CD28 + k_dis*S_CD8_EM_CD3_CD4_A_CD28 + k_dis*S_CD8_N_CD3_CD4_A_CD28 + k_dis*
+      S_CD4_A_CD28_MM_CD38_MUT + k_dis*S_CD4_A_CD3_MM_CD28_MUT + k_dis*S_CD4_A_CD3_MM_CD38_MUT
     d/dt(MM) <- -kdeg_MM*MM + kpr_mm*(1 - MM/c_m_mm)*MM - kf_CD8_N_CD3_MM_CD28*CD8_N*MM - kf_CD8_EM_CD3_MM_CD28*
       CD8_EM*MM - kf_CD8_A_CD3_MM_CD28*CD8_A*MM - kf_CD4_N_CD3_MM_CD28*CD4_N*MM - kf_CD4_EM_CD3_MM_CD28*
       CD4_EM*MM - kf_CD4_A_CD3_MM_CD28*CD4_A*MM - kf_CD8_N_CD3_MM_CD38*CD8_N*MM - kf_CD8_EM_CD3_MM_CD38*
@@ -5653,154 +5653,154 @@ Abrams_2022_sar442257_qsp <- function() {
       CD4_EM*MM - kf_CD4_A_CD3_MM_CD38*CD4_A*MM - kf_CD8_N_CD28_MM_CD38*CD8_N*MM - kf_CD8_EM_CD28_MM_CD38*
       CD8_EM*MM - kf_CD8_A_CD28_MM_CD38*CD8_A*MM - kf_CD4_N_CD28_MM_CD38*CD4_N*MM - kf_CD4_EM_CD28_MM_CD38*
       CD4_EM*MM - kf_CD4_A_CD28_MM_CD38*CD4_A*MM - kf_MM_CD28_TRGT_CD38*MM*TRGT - kf_MM_CD28_MM_CD38*
-      MM*MM - kf_MM_CD28_MM_CD38*MM*MM + kdis*S_CD4_EM_CD28_MM_CD38 + kdis*S_CD4_EM_CD3_MM_CD28 + kdis*
-      S_CD4_EM_CD3_MM_CD38 + kdis*S_CD4_N_CD28_MM_CD38 + kdis*S_CD4_N_CD3_MM_CD28 + kdis*S_CD4_N_CD3_MM_CD38 +
-       kdis*S_CD8_EM_CD28_MM_CD38 + kdis*S_CD8_EM_CD3_MM_CD28 + kdis*S_CD8_EM_CD3_MM_CD38 + kdis*S_CD8_N_CD28_MM_CD38 +
-       kdis*S_CD8_N_CD3_MM_CD28 + kdis*S_CD8_N_CD3_MM_CD38 + kdis*S_MM_CD28_MM_CD38 + kdis*S_MM_CD28_MM_CD38 +
-       kdis*S_MM_CD28_TRGT_CD38 + kdis*S_CD4_A_CD28_MM_CD38_MUT + kdis*S_CD4_A_CD3_MM_CD28_MUT + kdis*
-      S_CD4_A_CD3_MM_CD38_MUT + kdis*S_CD8_A_CD28_MM_CD38_MUT + kdis*S_CD8_A_CD3_MM_CD28_MUT + kdis*S_CD8_A_CD3_MM_CD38_MUT
+      MM*MM - kf_MM_CD28_MM_CD38*MM*MM + k_dis*S_CD4_EM_CD28_MM_CD38 + k_dis*S_CD4_EM_CD3_MM_CD28 + k_dis*
+      S_CD4_EM_CD3_MM_CD38 + k_dis*S_CD4_N_CD28_MM_CD38 + k_dis*S_CD4_N_CD3_MM_CD28 + k_dis*S_CD4_N_CD3_MM_CD38 +
+       k_dis*S_CD8_EM_CD28_MM_CD38 + k_dis*S_CD8_EM_CD3_MM_CD28 + k_dis*S_CD8_EM_CD3_MM_CD38 + k_dis*S_CD8_N_CD28_MM_CD38 +
+       k_dis*S_CD8_N_CD3_MM_CD28 + k_dis*S_CD8_N_CD3_MM_CD38 + k_dis*S_MM_CD28_MM_CD38 + k_dis*S_MM_CD28_MM_CD38 +
+       k_dis*S_MM_CD28_TRGT_CD38 + k_dis*S_CD4_A_CD28_MM_CD38_MUT + k_dis*S_CD4_A_CD3_MM_CD28_MUT + k_dis*
+      S_CD4_A_CD3_MM_CD38_MUT + k_dis*S_CD8_A_CD28_MM_CD38_MUT + k_dis*S_CD8_A_CD3_MM_CD28_MUT + k_dis*S_CD8_A_CD3_MM_CD38_MUT
     d/dt(TRGT) <- -kdeg_TRGT*TRGT - kf_CD8_N_CD3_TRGT_CD38*CD8_N*TRGT - kf_CD8_EM_CD3_TRGT_CD38*CD8_EM*
       TRGT - kf_CD8_A_CD3_TRGT_CD38*CD8_A*TRGT - kf_CD4_N_CD3_TRGT_CD38*CD4_N*TRGT - kf_CD4_EM_CD3_TRGT_CD38*
       CD4_EM*TRGT - kf_CD4_A_CD3_TRGT_CD38*CD4_A*TRGT - kf_CD8_N_CD28_TRGT_CD38*CD8_N*TRGT - kf_CD8_EM_CD28_TRGT_CD38*
       CD8_EM*TRGT - kf_CD8_A_CD28_TRGT_CD38*CD8_A*TRGT - kf_CD4_N_CD28_TRGT_CD38*CD4_N*TRGT - kf_CD4_EM_CD28_TRGT_CD38*
-      CD4_EM*TRGT - kf_CD4_A_CD28_TRGT_CD38*CD4_A*TRGT - kf_MM_CD28_TRGT_CD38*MM*TRGT + kdis*S_CD4_A_CD28_TRGT_CD38 +
-       kdis*S_CD4_A_CD3_TRGT_CD38 + kdis*S_CD4_EM_CD28_TRGT_CD38 + kdis*S_CD4_EM_CD3_TRGT_CD38 + kdis*
-      S_CD4_N_CD28_TRGT_CD38 + kdis*S_CD4_N_CD3_TRGT_CD38 + kdis*S_CD8_A_CD28_TRGT_CD38 + kdis*S_CD8_A_CD3_TRGT_CD38 +
-       kdis*S_CD8_EM_CD28_TRGT_CD38 + kdis*S_CD8_EM_CD3_TRGT_CD38 + kdis*S_CD8_N_CD28_TRGT_CD38 + kdis*
-      S_CD8_N_CD3_TRGT_CD38 + kdis*S_MM_CD28_TRGT_CD38
-    d/dt(sCD38) <- +kshedmm_s38*R_MM_CD38 + kshedtrgt_s38*R_TRGT_CD38 - kdeg_sCD38*sCD38
-    d/dt(S_CD4_A_CD28_MM_CD38) <- +kf_CD4_A_CD28_MM_CD38*CD4_A*MM - kkillmm_cd4*S_CD4_A_CD28_MM_CD38 -
+      CD4_EM*TRGT - kf_CD4_A_CD28_TRGT_CD38*CD4_A*TRGT - kf_MM_CD28_TRGT_CD38*MM*TRGT + k_dis*S_CD4_A_CD28_TRGT_CD38 +
+       k_dis*S_CD4_A_CD3_TRGT_CD38 + k_dis*S_CD4_EM_CD28_TRGT_CD38 + k_dis*S_CD4_EM_CD3_TRGT_CD38 + k_dis*
+      S_CD4_N_CD28_TRGT_CD38 + k_dis*S_CD4_N_CD3_TRGT_CD38 + k_dis*S_CD8_A_CD28_TRGT_CD38 + k_dis*S_CD8_A_CD3_TRGT_CD38 +
+       k_dis*S_CD8_EM_CD28_TRGT_CD38 + k_dis*S_CD8_EM_CD3_TRGT_CD38 + k_dis*S_CD8_N_CD28_TRGT_CD38 + k_dis*
+      S_CD8_N_CD3_TRGT_CD38 + k_dis*S_MM_CD28_TRGT_CD38
+    d/dt(sCD38) <- +kshed_mm_s38*R_MM_CD38 + kshed_trgt_s38*R_TRGT_CD38 - kdeg_sCD38*sCD38
+    d/dt(S_CD4_A_CD28_MM_CD38) <- +kf_CD4_A_CD28_MM_CD38*CD4_A*MM - kkill_mm_cd4*S_CD4_A_CD28_MM_CD38 -
        kmut_SYN*S_CD4_A_CD28_MM_CD38
-    d/dt(S_CD4_A_CD28_TRGT_CD38) <- +kf_CD4_A_CD28_TRGT_CD38*CD4_A*TRGT - kkilltrgt_cd4*S_CD4_A_CD28_TRGT_CD38 -
-       kdis*S_CD4_A_CD28_TRGT_CD38
+    d/dt(S_CD4_A_CD28_TRGT_CD38) <- +kf_CD4_A_CD28_TRGT_CD38*CD4_A*TRGT - kkill_trgt_cd4*S_CD4_A_CD28_TRGT_CD38 -
+       k_dis*S_CD4_A_CD28_TRGT_CD38
     d/dt(S_CD4_A_CD3_CD4_A_CD28) <- +kf_CD4_A_CD3_CD4_A_CD28*CD4_A*CD4_A + kact_EM*S_CD4_EM_CD3_CD4_A_CD28 +
-       ka_CD4_N_CD3_CD4_A_CD28*S_CD4_N_CD3_CD4_A_CD28 - kdis*S_CD4_A_CD3_CD4_A_CD28
+       ka_CD4_N_CD3_CD4_A_CD28*S_CD4_N_CD3_CD4_A_CD28 - k_dis*S_CD4_A_CD3_CD4_A_CD28
     d/dt(S_CD4_A_CD3_CD4_EM_CD28) <- +kf_CD4_A_CD3_CD4_EM_CD28*CD4_A*CD4_EM + kact_EM*S_CD4_EM_CD3_CD4_EM_CD28 +
-       ka_CD4_N_CD3_CD4_EM_CD28*S_CD4_N_CD3_CD4_EM_CD28 - kdis*S_CD4_A_CD3_CD4_EM_CD28
+       ka_CD4_N_CD3_CD4_EM_CD28*S_CD4_N_CD3_CD4_EM_CD28 - k_dis*S_CD4_A_CD3_CD4_EM_CD28
     d/dt(S_CD4_A_CD3_CD4_N_CD28) <- +kf_CD4_A_CD3_CD4_N_CD28*CD4_A*CD4_N + kact_EM*S_CD4_EM_CD3_CD4_N_CD28 +
-       ka_CD4_N_CD3_CD4_N_CD28*S_CD4_N_CD3_CD4_N_CD28 - kdis*S_CD4_A_CD3_CD4_N_CD28
+       ka_CD4_N_CD3_CD4_N_CD28*S_CD4_N_CD3_CD4_N_CD28 - k_dis*S_CD4_A_CD3_CD4_N_CD28
     d/dt(S_CD4_A_CD3_CD8_A_CD28) <- +kf_CD4_A_CD3_CD8_A_CD28*CD4_A*CD8_A + kact_EM*S_CD4_EM_CD3_CD8_A_CD28 +
-       ka_CD4_N_CD3_CD8_A_CD28*S_CD4_N_CD3_CD8_A_CD28 - kdis*S_CD4_A_CD3_CD8_A_CD28
+       ka_CD4_N_CD3_CD8_A_CD28*S_CD4_N_CD3_CD8_A_CD28 - k_dis*S_CD4_A_CD3_CD8_A_CD28
     d/dt(S_CD4_A_CD3_CD8_EM_CD28) <- +kf_CD4_A_CD3_CD8_EM_CD28*CD4_A*CD8_EM + kact_EM*S_CD4_EM_CD3_CD8_EM_CD28 +
-       ka_CD4_N_CD3_CD8_EM_CD28*S_CD4_N_CD3_CD8_EM_CD28 - kdis*S_CD4_A_CD3_CD8_EM_CD28
+       ka_CD4_N_CD3_CD8_EM_CD28*S_CD4_N_CD3_CD8_EM_CD28 - k_dis*S_CD4_A_CD3_CD8_EM_CD28
     d/dt(S_CD4_A_CD3_CD8_N_CD28) <- +kf_CD4_A_CD3_CD8_N_CD28*CD4_A*CD8_N + kact_EM*S_CD4_EM_CD3_CD8_N_CD28 +
-       ka_CD4_N_CD3_CD8_N_CD28*S_CD4_N_CD3_CD8_N_CD28 - kdis*S_CD4_A_CD3_CD8_N_CD28
-    d/dt(S_CD4_A_CD3_MM_CD28) <- +kf_CD4_A_CD3_MM_CD28*CD4_A*MM - kkillmm_cd4*S_CD4_A_CD3_MM_CD28 - kmut_SYN*
+       ka_CD4_N_CD3_CD8_N_CD28*S_CD4_N_CD3_CD8_N_CD28 - k_dis*S_CD4_A_CD3_CD8_N_CD28
+    d/dt(S_CD4_A_CD3_MM_CD28) <- +kf_CD4_A_CD3_MM_CD28*CD4_A*MM - kkill_mm_cd4*S_CD4_A_CD3_MM_CD28 - kmut_SYN*
       S_CD4_A_CD3_MM_CD28 + kact_EM*S_CD4_EM_CD3_MM_CD28 + ka_CD4_N_CD3_MM_CD28*S_CD4_N_CD3_MM_CD28
-    d/dt(S_CD4_A_CD3_MM_CD38) <- +kf_CD4_A_CD3_MM_CD38*CD4_A*MM - kkillmm_cd4*S_CD4_A_CD3_MM_CD38 - kmut_SYN*
+    d/dt(S_CD4_A_CD3_MM_CD38) <- +kf_CD4_A_CD3_MM_CD38*CD4_A*MM - kkill_mm_cd4*S_CD4_A_CD3_MM_CD38 - kmut_SYN*
       S_CD4_A_CD3_MM_CD38 + kact_EM*S_CD4_EM_CD3_MM_CD38 + ka_CD4_N_CD3_MM_CD38*S_CD4_N_CD3_MM_CD38
-    d/dt(S_CD4_A_CD3_TRGT_CD38) <- +kf_CD4_A_CD3_TRGT_CD38*CD4_A*TRGT - kkilltrgt_cd4*S_CD4_A_CD3_TRGT_CD38 +
-       kact_EM*S_CD4_EM_CD3_TRGT_CD38 + ka_CD4_N_CD3_TRGT_CD38*S_CD4_N_CD3_TRGT_CD38 - kdis*S_CD4_A_CD3_TRGT_CD38
-    d/dt(S_CD4_EM_CD28_MM_CD38) <- +kf_CD4_EM_CD28_MM_CD38*CD4_EM*MM - kdis*S_CD4_EM_CD28_MM_CD38
-    d/dt(S_CD4_EM_CD28_TRGT_CD38) <- +kf_CD4_EM_CD28_TRGT_CD38*CD4_EM*TRGT - kdis*S_CD4_EM_CD28_TRGT_CD38
+    d/dt(S_CD4_A_CD3_TRGT_CD38) <- +kf_CD4_A_CD3_TRGT_CD38*CD4_A*TRGT - kkill_trgt_cd4*S_CD4_A_CD3_TRGT_CD38 +
+       kact_EM*S_CD4_EM_CD3_TRGT_CD38 + ka_CD4_N_CD3_TRGT_CD38*S_CD4_N_CD3_TRGT_CD38 - k_dis*S_CD4_A_CD3_TRGT_CD38
+    d/dt(S_CD4_EM_CD28_MM_CD38) <- +kf_CD4_EM_CD28_MM_CD38*CD4_EM*MM - k_dis*S_CD4_EM_CD28_MM_CD38
+    d/dt(S_CD4_EM_CD28_TRGT_CD38) <- +kf_CD4_EM_CD28_TRGT_CD38*CD4_EM*TRGT - k_dis*S_CD4_EM_CD28_TRGT_CD38
     d/dt(S_CD4_EM_CD3_CD4_A_CD28) <- +kf_CD4_EM_CD3_CD4_A_CD28*CD4_EM*CD4_A - kact_EM*S_CD4_EM_CD3_CD4_A_CD28 -
-       kdis*S_CD4_EM_CD3_CD4_A_CD28
+       k_dis*S_CD4_EM_CD3_CD4_A_CD28
     d/dt(S_CD4_EM_CD3_CD4_EM_CD28) <- +kf_CD4_EM_CD3_CD4_EM_CD28*CD4_EM*CD4_EM - kact_EM*S_CD4_EM_CD3_CD4_EM_CD28 -
-       kdis*S_CD4_EM_CD3_CD4_EM_CD28
+       k_dis*S_CD4_EM_CD3_CD4_EM_CD28
     d/dt(S_CD4_EM_CD3_CD4_N_CD28) <- +kf_CD4_EM_CD3_CD4_N_CD28*CD4_EM*CD4_N - kact_EM*S_CD4_EM_CD3_CD4_N_CD28 -
-       kdis*S_CD4_EM_CD3_CD4_N_CD28
+       k_dis*S_CD4_EM_CD3_CD4_N_CD28
     d/dt(S_CD4_EM_CD3_CD8_A_CD28) <- +kf_CD4_EM_CD3_CD8_A_CD28*CD4_EM*CD8_A - kact_EM*S_CD4_EM_CD3_CD8_A_CD28 -
-       kdis*S_CD4_EM_CD3_CD8_A_CD28
+       k_dis*S_CD4_EM_CD3_CD8_A_CD28
     d/dt(S_CD4_EM_CD3_CD8_EM_CD28) <- +kf_CD4_EM_CD3_CD8_EM_CD28*CD4_EM*CD8_EM - kact_EM*S_CD4_EM_CD3_CD8_EM_CD28 -
-       kdis*S_CD4_EM_CD3_CD8_EM_CD28
+       k_dis*S_CD4_EM_CD3_CD8_EM_CD28
     d/dt(S_CD4_EM_CD3_CD8_N_CD28) <- +kf_CD4_EM_CD3_CD8_N_CD28*CD4_EM*CD8_N - kact_EM*S_CD4_EM_CD3_CD8_N_CD28 -
-       kdis*S_CD4_EM_CD3_CD8_N_CD28
-    d/dt(S_CD4_EM_CD3_MM_CD28) <- +kf_CD4_EM_CD3_MM_CD28*CD4_EM*MM - kact_EM*S_CD4_EM_CD3_MM_CD28 - kdis*
+       k_dis*S_CD4_EM_CD3_CD8_N_CD28
+    d/dt(S_CD4_EM_CD3_MM_CD28) <- +kf_CD4_EM_CD3_MM_CD28*CD4_EM*MM - kact_EM*S_CD4_EM_CD3_MM_CD28 - k_dis*
       S_CD4_EM_CD3_MM_CD28
-    d/dt(S_CD4_EM_CD3_MM_CD38) <- +kf_CD4_EM_CD3_MM_CD38*CD4_EM*MM - kact_EM*S_CD4_EM_CD3_MM_CD38 - kdis*
+    d/dt(S_CD4_EM_CD3_MM_CD38) <- +kf_CD4_EM_CD3_MM_CD38*CD4_EM*MM - kact_EM*S_CD4_EM_CD3_MM_CD38 - k_dis*
       S_CD4_EM_CD3_MM_CD38
     d/dt(S_CD4_EM_CD3_TRGT_CD38) <- +kf_CD4_EM_CD3_TRGT_CD38*CD4_EM*TRGT - kact_EM*S_CD4_EM_CD3_TRGT_CD38 -
-       kdis*S_CD4_EM_CD3_TRGT_CD38
-    d/dt(S_CD4_N_CD28_MM_CD38) <- +kf_CD4_N_CD28_MM_CD38*CD4_N*MM - kdis*S_CD4_N_CD28_MM_CD38
-    d/dt(S_CD4_N_CD28_TRGT_CD38) <- +kf_CD4_N_CD28_TRGT_CD38*CD4_N*TRGT - kdis*S_CD4_N_CD28_TRGT_CD38
+       k_dis*S_CD4_EM_CD3_TRGT_CD38
+    d/dt(S_CD4_N_CD28_MM_CD38) <- +kf_CD4_N_CD28_MM_CD38*CD4_N*MM - k_dis*S_CD4_N_CD28_MM_CD38
+    d/dt(S_CD4_N_CD28_TRGT_CD38) <- +kf_CD4_N_CD28_TRGT_CD38*CD4_N*TRGT - k_dis*S_CD4_N_CD28_TRGT_CD38
     d/dt(S_CD4_N_CD3_CD4_A_CD28) <- +kf_CD4_N_CD3_CD4_A_CD28*CD4_N*CD4_A - ka_CD4_N_CD3_CD4_A_CD28*S_CD4_N_CD3_CD4_A_CD28 -
-       kdis*S_CD4_N_CD3_CD4_A_CD28
+       k_dis*S_CD4_N_CD3_CD4_A_CD28
     d/dt(S_CD4_N_CD3_CD4_EM_CD28) <- +kf_CD4_N_CD3_CD4_EM_CD28*CD4_N*CD4_EM - ka_CD4_N_CD3_CD4_EM_CD28*
-      S_CD4_N_CD3_CD4_EM_CD28 - kdis*S_CD4_N_CD3_CD4_EM_CD28
+      S_CD4_N_CD3_CD4_EM_CD28 - k_dis*S_CD4_N_CD3_CD4_EM_CD28
     d/dt(S_CD4_N_CD3_CD4_N_CD28) <- +kf_CD4_N_CD3_CD4_N_CD28*CD4_N*CD4_N - ka_CD4_N_CD3_CD4_N_CD28*S_CD4_N_CD3_CD4_N_CD28 -
-       kdis*S_CD4_N_CD3_CD4_N_CD28
+       k_dis*S_CD4_N_CD3_CD4_N_CD28
     d/dt(S_CD4_N_CD3_CD8_A_CD28) <- +kf_CD4_N_CD3_CD8_A_CD28*CD4_N*CD8_A - ka_CD4_N_CD3_CD8_A_CD28*S_CD4_N_CD3_CD8_A_CD28 -
-       kdis*S_CD4_N_CD3_CD8_A_CD28
+       k_dis*S_CD4_N_CD3_CD8_A_CD28
     d/dt(S_CD4_N_CD3_CD8_EM_CD28) <- +kf_CD4_N_CD3_CD8_EM_CD28*CD4_N*CD8_EM - ka_CD4_N_CD3_CD8_EM_CD28*
-      S_CD4_N_CD3_CD8_EM_CD28 - kdis*S_CD4_N_CD3_CD8_EM_CD28
+      S_CD4_N_CD3_CD8_EM_CD28 - k_dis*S_CD4_N_CD3_CD8_EM_CD28
     d/dt(S_CD4_N_CD3_CD8_N_CD28) <- +kf_CD4_N_CD3_CD8_N_CD28*CD4_N*CD8_N - ka_CD4_N_CD3_CD8_N_CD28*S_CD4_N_CD3_CD8_N_CD28 -
-       kdis*S_CD4_N_CD3_CD8_N_CD28
+       k_dis*S_CD4_N_CD3_CD8_N_CD28
     d/dt(S_CD4_N_CD3_MM_CD28) <- +kf_CD4_N_CD3_MM_CD28*CD4_N*MM - ka_CD4_N_CD3_MM_CD28*S_CD4_N_CD3_MM_CD28 -
-       kdis*S_CD4_N_CD3_MM_CD28
+       k_dis*S_CD4_N_CD3_MM_CD28
     d/dt(S_CD4_N_CD3_MM_CD38) <- +kf_CD4_N_CD3_MM_CD38*CD4_N*MM - ka_CD4_N_CD3_MM_CD38*S_CD4_N_CD3_MM_CD38 -
-       kdis*S_CD4_N_CD3_MM_CD38
+       k_dis*S_CD4_N_CD3_MM_CD38
     d/dt(S_CD4_N_CD3_TRGT_CD38) <- +kf_CD4_N_CD3_TRGT_CD38*CD4_N*TRGT - ka_CD4_N_CD3_TRGT_CD38*S_CD4_N_CD3_TRGT_CD38 -
-       kdis*S_CD4_N_CD3_TRGT_CD38
-    d/dt(S_CD8_A_CD28_MM_CD38) <- +kf_CD8_A_CD28_MM_CD38*CD8_A*MM - kkillmm_cd8*S_CD8_A_CD28_MM_CD38 -
+       k_dis*S_CD4_N_CD3_TRGT_CD38
+    d/dt(S_CD8_A_CD28_MM_CD38) <- +kf_CD8_A_CD28_MM_CD38*CD8_A*MM - kkill_mm_cd8*S_CD8_A_CD28_MM_CD38 -
        kmut_SYN*S_CD8_A_CD28_MM_CD38
-    d/dt(S_CD8_A_CD28_TRGT_CD38) <- +kf_CD8_A_CD28_TRGT_CD38*CD8_A*TRGT - kkilltrgt_cd8*S_CD8_A_CD28_TRGT_CD38 -
-       kdis*S_CD8_A_CD28_TRGT_CD38
+    d/dt(S_CD8_A_CD28_TRGT_CD38) <- +kf_CD8_A_CD28_TRGT_CD38*CD8_A*TRGT - kkill_trgt_cd8*S_CD8_A_CD28_TRGT_CD38 -
+       k_dis*S_CD8_A_CD28_TRGT_CD38
     d/dt(S_CD8_A_CD3_CD4_A_CD28) <- +kf_CD8_A_CD3_CD4_A_CD28*CD8_A*CD4_A + kact_EM*S_CD8_EM_CD3_CD4_A_CD28 +
-       ka_CD8_N_CD3_CD4_A_CD28*S_CD8_N_CD3_CD4_A_CD28 - kdis*S_CD8_A_CD3_CD4_A_CD28
+       ka_CD8_N_CD3_CD4_A_CD28*S_CD8_N_CD3_CD4_A_CD28 - k_dis*S_CD8_A_CD3_CD4_A_CD28
     d/dt(S_CD8_A_CD3_CD4_EM_CD28) <- +kf_CD8_A_CD3_CD4_EM_CD28*CD8_A*CD4_EM + kact_EM*S_CD8_EM_CD3_CD4_EM_CD28 +
-       ka_CD8_N_CD3_CD4_EM_CD28*S_CD8_N_CD3_CD4_EM_CD28 - kdis*S_CD8_A_CD3_CD4_EM_CD28
+       ka_CD8_N_CD3_CD4_EM_CD28*S_CD8_N_CD3_CD4_EM_CD28 - k_dis*S_CD8_A_CD3_CD4_EM_CD28
     d/dt(S_CD8_A_CD3_CD4_N_CD28) <- +kf_CD8_A_CD3_CD4_N_CD28*CD8_A*CD4_N + kact_EM*S_CD8_EM_CD3_CD4_N_CD28 +
-       ka_CD8_N_CD3_CD4_N_CD28*S_CD8_N_CD3_CD4_N_CD28 - kdis*S_CD8_A_CD3_CD4_N_CD28
+       ka_CD8_N_CD3_CD4_N_CD28*S_CD8_N_CD3_CD4_N_CD28 - k_dis*S_CD8_A_CD3_CD4_N_CD28
     d/dt(S_CD8_A_CD3_CD8_A_CD28) <- +kf_CD8_A_CD3_CD8_A_CD28*CD8_A*CD8_A + kact_EM*S_CD8_EM_CD3_CD8_A_CD28 +
-       ka_CD8_N_CD3_CD8_A_CD28*S_CD8_N_CD3_CD8_A_CD28 - kdis*S_CD8_A_CD3_CD8_A_CD28
+       ka_CD8_N_CD3_CD8_A_CD28*S_CD8_N_CD3_CD8_A_CD28 - k_dis*S_CD8_A_CD3_CD8_A_CD28
     d/dt(S_CD8_A_CD3_CD8_EM_CD28) <- +kf_CD8_A_CD3_CD8_EM_CD28*CD8_A*CD8_EM + kact_EM*S_CD8_EM_CD3_CD8_EM_CD28 +
-       ka_CD8_N_CD3_CD8_EM_CD28*S_CD8_N_CD3_CD8_EM_CD28 - kdis*S_CD8_A_CD3_CD8_EM_CD28
+       ka_CD8_N_CD3_CD8_EM_CD28*S_CD8_N_CD3_CD8_EM_CD28 - k_dis*S_CD8_A_CD3_CD8_EM_CD28
     d/dt(S_CD8_A_CD3_CD8_N_CD28) <- +kf_CD8_A_CD3_CD8_N_CD28*CD8_A*CD8_N + kact_EM*S_CD8_EM_CD3_CD8_N_CD28 +
-       ka_CD8_N_CD3_CD8_N_CD28*S_CD8_N_CD3_CD8_N_CD28 - kdis*S_CD8_A_CD3_CD8_N_CD28
-    d/dt(S_CD8_A_CD3_MM_CD28) <- +kf_CD8_A_CD3_MM_CD28*CD8_A*MM - kkillmm_cd8*S_CD8_A_CD3_MM_CD28 - kmut_SYN*
+       ka_CD8_N_CD3_CD8_N_CD28*S_CD8_N_CD3_CD8_N_CD28 - k_dis*S_CD8_A_CD3_CD8_N_CD28
+    d/dt(S_CD8_A_CD3_MM_CD28) <- +kf_CD8_A_CD3_MM_CD28*CD8_A*MM - kkill_mm_cd8*S_CD8_A_CD3_MM_CD28 - kmut_SYN*
       S_CD8_A_CD3_MM_CD28 + kact_EM*S_CD8_EM_CD3_MM_CD28 + ka_CD8_N_CD3_MM_CD28*S_CD8_N_CD3_MM_CD28
-    d/dt(S_CD8_A_CD3_MM_CD38) <- +kf_CD8_A_CD3_MM_CD38*CD8_A*MM - kkillmm_cd8*S_CD8_A_CD3_MM_CD38 - kmut_SYN*
+    d/dt(S_CD8_A_CD3_MM_CD38) <- +kf_CD8_A_CD3_MM_CD38*CD8_A*MM - kkill_mm_cd8*S_CD8_A_CD3_MM_CD38 - kmut_SYN*
       S_CD8_A_CD3_MM_CD38 + kact_EM*S_CD8_EM_CD3_MM_CD38 + ka_CD8_N_CD3_MM_CD38*S_CD8_N_CD3_MM_CD38
-    d/dt(S_CD8_A_CD3_TRGT_CD38) <- +kf_CD8_A_CD3_TRGT_CD38*CD8_A*TRGT - kkilltrgt_cd8*S_CD8_A_CD3_TRGT_CD38 +
-       kact_EM*S_CD8_EM_CD3_TRGT_CD38 + ka_CD8_N_CD3_TRGT_CD38*S_CD8_N_CD3_TRGT_CD38 - kdis*S_CD8_A_CD3_TRGT_CD38
-    d/dt(S_CD8_EM_CD28_MM_CD38) <- +kf_CD8_EM_CD28_MM_CD38*CD8_EM*MM - kdis*S_CD8_EM_CD28_MM_CD38
-    d/dt(S_CD8_EM_CD28_TRGT_CD38) <- +kf_CD8_EM_CD28_TRGT_CD38*CD8_EM*TRGT - kdis*S_CD8_EM_CD28_TRGT_CD38
+    d/dt(S_CD8_A_CD3_TRGT_CD38) <- +kf_CD8_A_CD3_TRGT_CD38*CD8_A*TRGT - kkill_trgt_cd8*S_CD8_A_CD3_TRGT_CD38 +
+       kact_EM*S_CD8_EM_CD3_TRGT_CD38 + ka_CD8_N_CD3_TRGT_CD38*S_CD8_N_CD3_TRGT_CD38 - k_dis*S_CD8_A_CD3_TRGT_CD38
+    d/dt(S_CD8_EM_CD28_MM_CD38) <- +kf_CD8_EM_CD28_MM_CD38*CD8_EM*MM - k_dis*S_CD8_EM_CD28_MM_CD38
+    d/dt(S_CD8_EM_CD28_TRGT_CD38) <- +kf_CD8_EM_CD28_TRGT_CD38*CD8_EM*TRGT - k_dis*S_CD8_EM_CD28_TRGT_CD38
     d/dt(S_CD8_EM_CD3_CD4_A_CD28) <- +kf_CD8_EM_CD3_CD4_A_CD28*CD8_EM*CD4_A - kact_EM*S_CD8_EM_CD3_CD4_A_CD28 -
-       kdis*S_CD8_EM_CD3_CD4_A_CD28
+       k_dis*S_CD8_EM_CD3_CD4_A_CD28
     d/dt(S_CD8_EM_CD3_CD4_EM_CD28) <- +kf_CD8_EM_CD3_CD4_EM_CD28*CD8_EM*CD4_EM - kact_EM*S_CD8_EM_CD3_CD4_EM_CD28 -
-       kdis*S_CD8_EM_CD3_CD4_EM_CD28
+       k_dis*S_CD8_EM_CD3_CD4_EM_CD28
     d/dt(S_CD8_EM_CD3_CD4_N_CD28) <- +kf_CD8_EM_CD3_CD4_N_CD28*CD8_EM*CD4_N - kact_EM*S_CD8_EM_CD3_CD4_N_CD28 -
-       kdis*S_CD8_EM_CD3_CD4_N_CD28
+       k_dis*S_CD8_EM_CD3_CD4_N_CD28
     d/dt(S_CD8_EM_CD3_CD8_A_CD28) <- +kf_CD8_EM_CD3_CD8_A_CD28*CD8_EM*CD8_A - kact_EM*S_CD8_EM_CD3_CD8_A_CD28 -
-       kdis*S_CD8_EM_CD3_CD8_A_CD28
+       k_dis*S_CD8_EM_CD3_CD8_A_CD28
     d/dt(S_CD8_EM_CD3_CD8_EM_CD28) <- +kf_CD8_EM_CD3_CD8_EM_CD28*CD8_EM*CD8_EM - kact_EM*S_CD8_EM_CD3_CD8_EM_CD28 -
-       kdis*S_CD8_EM_CD3_CD8_EM_CD28
+       k_dis*S_CD8_EM_CD3_CD8_EM_CD28
     d/dt(S_CD8_EM_CD3_CD8_N_CD28) <- +kf_CD8_EM_CD3_CD8_N_CD28*CD8_EM*CD8_N - kact_EM*S_CD8_EM_CD3_CD8_N_CD28 -
-       kdis*S_CD8_EM_CD3_CD8_N_CD28
-    d/dt(S_CD8_EM_CD3_MM_CD28) <- +kf_CD8_EM_CD3_MM_CD28*CD8_EM*MM - kact_EM*S_CD8_EM_CD3_MM_CD28 - kdis*
+       k_dis*S_CD8_EM_CD3_CD8_N_CD28
+    d/dt(S_CD8_EM_CD3_MM_CD28) <- +kf_CD8_EM_CD3_MM_CD28*CD8_EM*MM - kact_EM*S_CD8_EM_CD3_MM_CD28 - k_dis*
       S_CD8_EM_CD3_MM_CD28
-    d/dt(S_CD8_EM_CD3_MM_CD38) <- +kf_CD8_EM_CD3_MM_CD38*CD8_EM*MM - kact_EM*S_CD8_EM_CD3_MM_CD38 - kdis*
+    d/dt(S_CD8_EM_CD3_MM_CD38) <- +kf_CD8_EM_CD3_MM_CD38*CD8_EM*MM - kact_EM*S_CD8_EM_CD3_MM_CD38 - k_dis*
       S_CD8_EM_CD3_MM_CD38
     d/dt(S_CD8_EM_CD3_TRGT_CD38) <- +kf_CD8_EM_CD3_TRGT_CD38*CD8_EM*TRGT - kact_EM*S_CD8_EM_CD3_TRGT_CD38 -
-       kdis*S_CD8_EM_CD3_TRGT_CD38
-    d/dt(S_CD8_N_CD28_MM_CD38) <- +kf_CD8_N_CD28_MM_CD38*CD8_N*MM - kdis*S_CD8_N_CD28_MM_CD38
-    d/dt(S_CD8_N_CD28_TRGT_CD38) <- +kf_CD8_N_CD28_TRGT_CD38*CD8_N*TRGT - kdis*S_CD8_N_CD28_TRGT_CD38
+       k_dis*S_CD8_EM_CD3_TRGT_CD38
+    d/dt(S_CD8_N_CD28_MM_CD38) <- +kf_CD8_N_CD28_MM_CD38*CD8_N*MM - k_dis*S_CD8_N_CD28_MM_CD38
+    d/dt(S_CD8_N_CD28_TRGT_CD38) <- +kf_CD8_N_CD28_TRGT_CD38*CD8_N*TRGT - k_dis*S_CD8_N_CD28_TRGT_CD38
     d/dt(S_CD8_N_CD3_CD4_A_CD28) <- +kf_CD8_N_CD3_CD4_A_CD28*CD8_N*CD4_A - ka_CD8_N_CD3_CD4_A_CD28*S_CD8_N_CD3_CD4_A_CD28 -
-       kdis*S_CD8_N_CD3_CD4_A_CD28
+       k_dis*S_CD8_N_CD3_CD4_A_CD28
     d/dt(S_CD8_N_CD3_CD4_EM_CD28) <- +kf_CD8_N_CD3_CD4_EM_CD28*CD8_N*CD4_EM - ka_CD8_N_CD3_CD4_EM_CD28*
-      S_CD8_N_CD3_CD4_EM_CD28 - kdis*S_CD8_N_CD3_CD4_EM_CD28
+      S_CD8_N_CD3_CD4_EM_CD28 - k_dis*S_CD8_N_CD3_CD4_EM_CD28
     d/dt(S_CD8_N_CD3_CD4_N_CD28) <- +kf_CD8_N_CD3_CD4_N_CD28*CD8_N*CD4_N - ka_CD8_N_CD3_CD4_N_CD28*S_CD8_N_CD3_CD4_N_CD28 -
-       kdis*S_CD8_N_CD3_CD4_N_CD28
+       k_dis*S_CD8_N_CD3_CD4_N_CD28
     d/dt(S_CD8_N_CD3_CD8_A_CD28) <- +kf_CD8_N_CD3_CD8_A_CD28*CD8_N*CD8_A - ka_CD8_N_CD3_CD8_A_CD28*S_CD8_N_CD3_CD8_A_CD28 -
-       kdis*S_CD8_N_CD3_CD8_A_CD28
+       k_dis*S_CD8_N_CD3_CD8_A_CD28
     d/dt(S_CD8_N_CD3_CD8_EM_CD28) <- +kf_CD8_N_CD3_CD8_EM_CD28*CD8_N*CD8_EM - ka_CD8_N_CD3_CD8_EM_CD28*
-      S_CD8_N_CD3_CD8_EM_CD28 - kdis*S_CD8_N_CD3_CD8_EM_CD28
+      S_CD8_N_CD3_CD8_EM_CD28 - k_dis*S_CD8_N_CD3_CD8_EM_CD28
     d/dt(S_CD8_N_CD3_CD8_N_CD28) <- +kf_CD8_N_CD3_CD8_N_CD28*CD8_N*CD8_N - ka_CD8_N_CD3_CD8_N_CD28*S_CD8_N_CD3_CD8_N_CD28 -
-       kdis*S_CD8_N_CD3_CD8_N_CD28
+       k_dis*S_CD8_N_CD3_CD8_N_CD28
     d/dt(S_CD8_N_CD3_MM_CD28) <- +kf_CD8_N_CD3_MM_CD28*CD8_N*MM - ka_CD8_N_CD3_MM_CD28*S_CD8_N_CD3_MM_CD28 -
-       kdis*S_CD8_N_CD3_MM_CD28
+       k_dis*S_CD8_N_CD3_MM_CD28
     d/dt(S_CD8_N_CD3_MM_CD38) <- +kf_CD8_N_CD3_MM_CD38*CD8_N*MM - ka_CD8_N_CD3_MM_CD38*S_CD8_N_CD3_MM_CD38 -
-       kdis*S_CD8_N_CD3_MM_CD38
+       k_dis*S_CD8_N_CD3_MM_CD38
     d/dt(S_CD8_N_CD3_TRGT_CD38) <- +kf_CD8_N_CD3_TRGT_CD38*CD8_N*TRGT - ka_CD8_N_CD3_TRGT_CD38*S_CD8_N_CD3_TRGT_CD38 -
-       kdis*S_CD8_N_CD3_TRGT_CD38
-    d/dt(S_MM_CD28_MM_CD38) <- +kf_MM_CD28_MM_CD38*MM*MM - kdis*S_MM_CD28_MM_CD38
-    d/dt(S_MM_CD28_TRGT_CD38) <- +kf_MM_CD28_TRGT_CD38*MM*TRGT - kdis*S_MM_CD28_TRGT_CD38
-    d/dt(S_CD4_A_CD28_MM_CD38_MUT) <- +kmut_SYN*S_CD4_A_CD28_MM_CD38 - kdis*S_CD4_A_CD28_MM_CD38_MUT
-    d/dt(S_CD4_A_CD3_MM_CD28_MUT) <- +kmut_SYN*S_CD4_A_CD3_MM_CD28 - kdis*S_CD4_A_CD3_MM_CD28_MUT
-    d/dt(S_CD4_A_CD3_MM_CD38_MUT) <- +kmut_SYN*S_CD4_A_CD3_MM_CD38 - kdis*S_CD4_A_CD3_MM_CD38_MUT
-    d/dt(S_CD8_A_CD28_MM_CD38_MUT) <- +kmut_SYN*S_CD8_A_CD28_MM_CD38 - kdis*S_CD8_A_CD28_MM_CD38_MUT
-    d/dt(S_CD8_A_CD3_MM_CD28_MUT) <- +kmut_SYN*S_CD8_A_CD3_MM_CD28 - kdis*S_CD8_A_CD3_MM_CD28_MUT
-    d/dt(S_CD8_A_CD3_MM_CD38_MUT) <- +kmut_SYN*S_CD8_A_CD3_MM_CD38 - kdis*S_CD8_A_CD3_MM_CD38_MUT
+       k_dis*S_CD8_N_CD3_TRGT_CD38
+    d/dt(S_MM_CD28_MM_CD38) <- +kf_MM_CD28_MM_CD38*MM*MM - k_dis*S_MM_CD28_MM_CD38
+    d/dt(S_MM_CD28_TRGT_CD38) <- +kf_MM_CD28_TRGT_CD38*MM*TRGT - k_dis*S_MM_CD28_TRGT_CD38
+    d/dt(S_CD4_A_CD28_MM_CD38_MUT) <- +kmut_SYN*S_CD4_A_CD28_MM_CD38 - k_dis*S_CD4_A_CD28_MM_CD38_MUT
+    d/dt(S_CD4_A_CD3_MM_CD28_MUT) <- +kmut_SYN*S_CD4_A_CD3_MM_CD28 - k_dis*S_CD4_A_CD3_MM_CD28_MUT
+    d/dt(S_CD4_A_CD3_MM_CD38_MUT) <- +kmut_SYN*S_CD4_A_CD3_MM_CD38 - k_dis*S_CD4_A_CD3_MM_CD38_MUT
+    d/dt(S_CD8_A_CD28_MM_CD38_MUT) <- +kmut_SYN*S_CD8_A_CD28_MM_CD38 - k_dis*S_CD8_A_CD28_MM_CD38_MUT
+    d/dt(S_CD8_A_CD3_MM_CD28_MUT) <- +kmut_SYN*S_CD8_A_CD3_MM_CD28 - k_dis*S_CD8_A_CD3_MM_CD28_MUT
+    d/dt(S_CD8_A_CD3_MM_CD38_MUT) <- +kmut_SYN*S_CD8_A_CD3_MM_CD38 - k_dis*S_CD8_A_CD3_MM_CD38_MUT
     d/dt(R_CD8_N_CD3) <- +ksyn_CD8_N*cd3per_cd8 - kdeg_CD8_N*R_CD8_N_CD3 - kon_cd3*R_CD8_N_CD3*tsAb +
        koff_cd3*R_CD8_N_CD3_tsAb - kb1_CD8_N_CD3_CD8_N_CD28 - kf_CD8_N_CD3_CD8_N_CD28*R_CD8_N_CD3*CD8_N -
        kf_CD8_N_CD3_CD8_N_CD28*R_CD8_N_CD3*CD8_N - kb1_CD8_N_CD3_CD8_EM_CD28 - kf_CD8_N_CD3_CD8_EM_CD28*
@@ -5811,16 +5811,16 @@ Abrams_2022_sar442257_qsp <- function() {
       R_CD8_N_CD3*CD8_A - kf_CD4_N_CD3_CD8_N_CD28*R_CD8_N_CD3*CD4_N - kf_CD4_EM_CD3_CD8_N_CD28*R_CD8_N_CD3*
       CD4_EM - kf_CD4_A_CD3_CD8_N_CD28*R_CD8_N_CD3*CD4_A - kb1_CD8_N_CD3_TRGT_CD38 - kf_CD8_N_CD3_TRGT_CD38*
       R_CD8_N_CD3*TRGT - kb1_CD8_N_CD3_MM_CD38 - kf_CD8_N_CD3_MM_CD38*R_CD8_N_CD3*MM - kf_CD8_N_CD28_TRGT_CD38*
-      R_CD8_N_CD3*TRGT - kf_CD8_N_CD28_MM_CD38*R_CD8_N_CD3*MM + kdis*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD3 +
-       kdis*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD3 + kdis*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD3 + kdis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD3 +
-       kdis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD3 + kdis*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD3 + kdis*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD3 +
-       kdis*S_CD8_N_CD3_CD4_A_CD28_Br + kdis*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3 + kdis*S_CD8_N_CD3_CD4_EM_CD28_Br +
-       kdis*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3 + kdis*S_CD8_N_CD3_CD4_N_CD28_Br + kdis*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3 +
-       kdis*S_CD8_N_CD3_CD8_A_CD28_Br + kdis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3 + kdis*S_CD8_N_CD3_CD8_EM_CD28_Br +
-       kdis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3 + kdis*S_CD8_N_CD3_CD8_N_CD28_Br + kdis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3 +
-       kdis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3 + kdis*S_CD8_N_CD3_MM_CD28_Br + kdis*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3 +
-       kdis*S_CD8_N_CD3_MM_CD38_Br + kdis*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3 + kdis*S_CD8_N_CD3_TRGT_CD38_Br +
-       kdis*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3
+      R_CD8_N_CD3*TRGT - kf_CD8_N_CD28_MM_CD38*R_CD8_N_CD3*MM + k_dis*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD3 +
+       k_dis*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD3 + k_dis*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD3 + k_dis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD3 +
+       k_dis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD3 + k_dis*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD3 + k_dis*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD3 +
+       k_dis*S_CD8_N_CD3_CD4_A_CD28_Br + k_dis*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3 + k_dis*S_CD8_N_CD3_CD4_EM_CD28_Br +
+       k_dis*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3 + k_dis*S_CD8_N_CD3_CD4_N_CD28_Br + k_dis*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3 +
+       k_dis*S_CD8_N_CD3_CD8_A_CD28_Br + k_dis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3 + k_dis*S_CD8_N_CD3_CD8_EM_CD28_Br +
+       k_dis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3 + k_dis*S_CD8_N_CD3_CD8_N_CD28_Br + k_dis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3 +
+       k_dis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3 + k_dis*S_CD8_N_CD3_MM_CD28_Br + k_dis*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3 +
+       k_dis*S_CD8_N_CD3_MM_CD38_Br + k_dis*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3 + k_dis*S_CD8_N_CD3_TRGT_CD38_Br +
+       k_dis*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3
     d/dt(R_CD8_EM_CD3) <- +ksyn_CD8_EM*cd3per_cd8 - kdeg_CD8_EM*R_CD8_EM_CD3 - kon_cd3*R_CD8_EM_CD3*tsAb +
        koff_cd3*R_CD8_EM_CD3_tsAb - kf_CD8_N_CD3_CD8_EM_CD28*R_CD8_EM_CD3*CD8_N - kb1_CD8_EM_CD3_CD8_N_CD28 -
        kf_CD8_EM_CD3_CD8_N_CD28*R_CD8_EM_CD3*CD8_N - kb1_CD8_EM_CD3_CD8_EM_CD28 - kf_CD8_EM_CD3_CD8_EM_CD28*
@@ -5832,15 +5832,15 @@ Abrams_2022_sar442257_qsp <- function() {
       R_CD8_EM_CD3*CD4_N - kf_CD4_EM_CD3_CD8_EM_CD28*R_CD8_EM_CD3*CD4_EM - kf_CD4_A_CD3_CD8_EM_CD28*R_CD8_EM_CD3*
       CD4_A - kb1_CD8_EM_CD3_TRGT_CD38 - kf_CD8_EM_CD3_TRGT_CD38*R_CD8_EM_CD3*TRGT - kb1_CD8_EM_CD3_MM_CD38 -
        kf_CD8_EM_CD3_MM_CD38*R_CD8_EM_CD3*MM - kf_CD8_EM_CD28_TRGT_CD38*R_CD8_EM_CD3*TRGT - kf_CD8_EM_CD28_MM_CD38*
-      R_CD8_EM_CD3*MM + kdis*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3 + kdis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3 +
-       kdis*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3 + kdis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3 + kdis*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD3 +
-       kdis*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD3 + kdis*S_CD8_EM_CD3_CD4_A_CD28_Br + kdis*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD3 +
-       kdis*S_CD8_EM_CD3_CD4_EM_CD28_Br + kdis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD3 + kdis*S_CD8_EM_CD3_CD4_N_CD28_Br +
-       kdis*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD3 + kdis*S_CD8_EM_CD3_CD8_A_CD28_Br + kdis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD3 +
-       kdis*S_CD8_EM_CD3_CD8_EM_CD28_Br + kdis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3 + kdis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3 +
-       kdis*S_CD8_EM_CD3_CD8_N_CD28_Br + kdis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD3 + kdis*S_CD8_EM_CD3_MM_CD28_Br +
-       kdis*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD3 + kdis*S_CD8_EM_CD3_MM_CD38_Br + kdis*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD3 +
-       kdis*S_CD8_EM_CD3_TRGT_CD38_Br + kdis*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD3 + kdis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3
+      R_CD8_EM_CD3*MM + k_dis*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3 + k_dis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3 +
+       k_dis*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3 + k_dis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3 + k_dis*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD3 +
+       k_dis*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD3 + k_dis*S_CD8_EM_CD3_CD4_A_CD28_Br + k_dis*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD3 +
+       k_dis*S_CD8_EM_CD3_CD4_EM_CD28_Br + k_dis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD3 + k_dis*S_CD8_EM_CD3_CD4_N_CD28_Br +
+       k_dis*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD3 + k_dis*S_CD8_EM_CD3_CD8_A_CD28_Br + k_dis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD3 +
+       k_dis*S_CD8_EM_CD3_CD8_EM_CD28_Br + k_dis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3 + k_dis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3 +
+       k_dis*S_CD8_EM_CD3_CD8_N_CD28_Br + k_dis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD3 + k_dis*S_CD8_EM_CD3_MM_CD28_Br +
+       k_dis*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD3 + k_dis*S_CD8_EM_CD3_MM_CD38_Br + k_dis*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD3 +
+       k_dis*S_CD8_EM_CD3_TRGT_CD38_Br + k_dis*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD3 + k_dis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3
     d/dt(R_CD8_A_CD3) <- -kdeg_CD8_A*R_CD8_A_CD3 + kpr_cd8*CD8_A*cd3per_cd8 - kon_cd3*R_CD8_A_CD3*tsAb +
        koff_cd3*R_CD8_A_CD3_tsAb - kf_CD8_N_CD3_CD8_A_CD28*R_CD8_A_CD3*CD8_N - kf_CD8_EM_CD3_CD8_A_CD28*
       R_CD8_A_CD3*CD8_EM - kb1_CD8_A_CD3_CD8_N_CD28 - kf_CD8_A_CD3_CD8_N_CD28*R_CD8_A_CD3*CD8_N - kb1_CD8_A_CD3_CD8_EM_CD28 -
@@ -5851,19 +5851,19 @@ Abrams_2022_sar442257_qsp <- function() {
       MM - kf_CD4_N_CD3_CD8_A_CD28*R_CD8_A_CD3*CD4_N - kf_CD4_EM_CD3_CD8_A_CD28*R_CD8_A_CD3*CD4_EM - kf_CD4_A_CD3_CD8_A_CD28*
       R_CD8_A_CD3*CD4_A - kb1_CD8_A_CD3_TRGT_CD38 - kf_CD8_A_CD3_TRGT_CD38*R_CD8_A_CD3*TRGT - kb1_CD8_A_CD3_MM_CD38 -
        kf_CD8_A_CD3_MM_CD38*R_CD8_A_CD3*MM - kf_CD8_A_CD28_TRGT_CD38*R_CD8_A_CD3*TRGT - kf_CD8_A_CD28_MM_CD38*
-      R_CD8_A_CD3*MM + kkillmm_cd8*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD3 + kkilltrgt_cd8*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3 +
-       kkillmm_cd8*S_CD8_A_CD3_MM_CD28_Br + kkillmm_cd8*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD3 + kkillmm_cd8*
-      S_CD8_A_CD3_MM_CD38_Br + kkillmm_cd8*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD3 + kkilltrgt_cd8*S_CD8_A_CD3_TRGT_CD38_Br +
-       kkilltrgt_cd8*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3 + kdis*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD3 + kdis*
-      S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD3 + kdis*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD3 + kdis*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3 +
-       kdis*S_CD8_A_CD3_CD4_A_CD28_Br + kdis*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD3 + kdis*S_CD8_A_CD3_CD4_EM_CD28_Br +
-       kdis*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD3 + kdis*S_CD8_A_CD3_CD4_N_CD28_Br + kdis*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD3 +
-       kdis*S_CD8_A_CD3_CD8_A_CD28_Br + kdis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3 + kdis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3 +
-       kdis*S_CD8_A_CD3_CD8_EM_CD28_Br + kdis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD3 + kdis*S_CD8_A_CD3_CD8_N_CD28_Br +
-       kdis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD3 + kdis*S_CD8_A_CD3_TRGT_CD38_Br + kdis*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3 +
-       kdis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD3 + kdis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD3 + kdis*S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD3 +
-       kdis*S_CD8_A_CD3_MM_CD28_MUT_Br + kdis*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD3 + kdis*S_CD8_A_CD3_MM_CD38_MUT_Br +
-       kdis*S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD3
+      R_CD8_A_CD3*MM + kkill_mm_cd8*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD3 + kkill_trgt_cd8*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3 +
+       kkill_mm_cd8*S_CD8_A_CD3_MM_CD28_Br + kkill_mm_cd8*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD3 + kkill_mm_cd8*
+      S_CD8_A_CD3_MM_CD38_Br + kkill_mm_cd8*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD3 + kkill_trgt_cd8*S_CD8_A_CD3_TRGT_CD38_Br +
+       kkill_trgt_cd8*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3 + k_dis*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD3 + k_dis*
+      S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD3 + k_dis*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD3 + k_dis*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3 +
+       k_dis*S_CD8_A_CD3_CD4_A_CD28_Br + k_dis*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD3 + k_dis*S_CD8_A_CD3_CD4_EM_CD28_Br +
+       k_dis*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD3 + k_dis*S_CD8_A_CD3_CD4_N_CD28_Br + k_dis*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD3 +
+       k_dis*S_CD8_A_CD3_CD8_A_CD28_Br + k_dis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3 + k_dis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3 +
+       k_dis*S_CD8_A_CD3_CD8_EM_CD28_Br + k_dis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD3 + k_dis*S_CD8_A_CD3_CD8_N_CD28_Br +
+       k_dis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD3 + k_dis*S_CD8_A_CD3_TRGT_CD38_Br + k_dis*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3 +
+       k_dis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD3 + k_dis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD3 + k_dis*S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD3 +
+       k_dis*S_CD8_A_CD3_MM_CD28_MUT_Br + k_dis*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD3 + k_dis*S_CD8_A_CD3_MM_CD38_MUT_Br +
+       k_dis*S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD3
     d/dt(R_CD4_N_CD3) <- +ksyn_CD4_N*cd3per_cd4 - kdeg_CD4_N*R_CD4_N_CD3 - kon_cd3*R_CD4_N_CD3*tsAb +
        koff_cd3*R_CD4_N_CD3_tsAb - kf_CD8_N_CD3_CD4_N_CD28*R_CD4_N_CD3*CD8_N - kf_CD8_EM_CD3_CD4_N_CD28*
       R_CD4_N_CD3*CD8_EM - kf_CD8_A_CD3_CD4_N_CD28*R_CD4_N_CD3*CD8_A - kb1_CD4_N_CD3_CD8_N_CD28 - kf_CD4_N_CD3_CD8_N_CD28*
@@ -5874,15 +5874,15 @@ Abrams_2022_sar442257_qsp <- function() {
        kf_CD4_N_CD3_MM_CD28*R_CD4_N_CD3*MM - kf_CD4_EM_CD3_CD4_N_CD28*R_CD4_N_CD3*CD4_EM - kf_CD4_A_CD3_CD4_N_CD28*
       R_CD4_N_CD3*CD4_A - kb1_CD4_N_CD3_TRGT_CD38 - kf_CD4_N_CD3_TRGT_CD38*R_CD4_N_CD3*TRGT - kb1_CD4_N_CD3_MM_CD38 -
        kf_CD4_N_CD3_MM_CD38*R_CD4_N_CD3*MM - kf_CD4_N_CD28_TRGT_CD38*R_CD4_N_CD3*TRGT - kf_CD4_N_CD28_MM_CD38*
-      R_CD4_N_CD3*MM + kdis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD3 + kdis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD3 +
-       kdis*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD3 + kdis*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD3 + kdis*S_CD4_N_CD3_CD4_A_CD28_Br +
-       kdis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3 + kdis*S_CD4_N_CD3_CD4_EM_CD28_Br + kdis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3 +
-       kdis*S_CD4_N_CD3_CD4_N_CD28_Br + kdis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3 + kdis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3 +
-       kdis*S_CD4_N_CD3_CD8_A_CD28_Br + kdis*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3 + kdis*S_CD4_N_CD3_CD8_EM_CD28_Br +
-       kdis*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3 + kdis*S_CD4_N_CD3_CD8_N_CD28_Br + kdis*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3 +
-       kdis*S_CD4_N_CD3_MM_CD28_Br + kdis*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3 + kdis*S_CD4_N_CD3_MM_CD38_Br +
-       kdis*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3 + kdis*S_CD4_N_CD3_TRGT_CD38_Br + kdis*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3 +
-       kdis*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD3 + kdis*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD3 + kdis*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD3
+      R_CD4_N_CD3*MM + k_dis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD3 + k_dis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD3 +
+       k_dis*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD3 + k_dis*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD3 + k_dis*S_CD4_N_CD3_CD4_A_CD28_Br +
+       k_dis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3 + k_dis*S_CD4_N_CD3_CD4_EM_CD28_Br + k_dis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3 +
+       k_dis*S_CD4_N_CD3_CD4_N_CD28_Br + k_dis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3 + k_dis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3 +
+       k_dis*S_CD4_N_CD3_CD8_A_CD28_Br + k_dis*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3 + k_dis*S_CD4_N_CD3_CD8_EM_CD28_Br +
+       k_dis*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3 + k_dis*S_CD4_N_CD3_CD8_N_CD28_Br + k_dis*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3 +
+       k_dis*S_CD4_N_CD3_MM_CD28_Br + k_dis*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3 + k_dis*S_CD4_N_CD3_MM_CD38_Br +
+       k_dis*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3 + k_dis*S_CD4_N_CD3_TRGT_CD38_Br + k_dis*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3 +
+       k_dis*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD3 + k_dis*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD3 + k_dis*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD3
     d/dt(R_CD4_EM_CD3) <- +ksyn_CD4_EM*cd3per_cd4 - kdeg_CD4_EM*R_CD4_EM_CD3 - kon_cd3*R_CD4_EM_CD3*tsAb +
        koff_cd3*R_CD4_EM_CD3_tsAb - kf_CD8_N_CD3_CD4_EM_CD28*R_CD4_EM_CD3*CD8_N - kf_CD8_EM_CD3_CD4_EM_CD28*
       R_CD4_EM_CD3*CD8_EM - kf_CD8_A_CD3_CD4_EM_CD28*R_CD4_EM_CD3*CD8_A - kf_CD4_N_CD3_CD4_EM_CD28*R_CD4_EM_CD3*
@@ -5893,16 +5893,16 @@ Abrams_2022_sar442257_qsp <- function() {
        kb1_CD4_EM_CD3_CD4_A_CD28 - kf_CD4_EM_CD3_CD4_A_CD28*R_CD4_EM_CD3*CD4_A - kb1_CD4_EM_CD3_MM_CD28 -
        kf_CD4_EM_CD3_MM_CD28*R_CD4_EM_CD3*MM - kf_CD4_A_CD3_CD4_EM_CD28*R_CD4_EM_CD3*CD4_A - kb1_CD4_EM_CD3_TRGT_CD38 -
        kf_CD4_EM_CD3_TRGT_CD38*R_CD4_EM_CD3*TRGT - kb1_CD4_EM_CD3_MM_CD38 - kf_CD4_EM_CD3_MM_CD38*R_CD4_EM_CD3*
-      MM - kf_CD4_EM_CD28_TRGT_CD38*R_CD4_EM_CD3*TRGT - kf_CD4_EM_CD28_MM_CD38*R_CD4_EM_CD3*MM + kdis*
-      S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3 + kdis*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD3 + kdis*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD3 +
-       kdis*S_CD4_EM_CD3_CD4_A_CD28_Br + kdis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD3 + kdis*S_CD4_EM_CD3_CD4_EM_CD28_Br +
-       kdis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3 + kdis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3 + kdis*
-      S_CD4_EM_CD3_CD4_N_CD28_Br + kdis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD3 + kdis*S_CD4_EM_CD3_CD8_A_CD28_Br +
-       kdis*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD3 + kdis*S_CD4_EM_CD3_CD8_EM_CD28_Br + kdis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD3 +
-       kdis*S_CD4_EM_CD3_CD8_N_CD28_Br + kdis*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD3 + kdis*S_CD4_EM_CD3_MM_CD28_Br +
-       kdis*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD3 + kdis*S_CD4_EM_CD3_MM_CD38_Br + kdis*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD3 +
-       kdis*S_CD4_EM_CD3_TRGT_CD38_Br + kdis*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD3 + kdis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3 +
-       kdis*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3 + kdis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3 + kdis*
+      MM - kf_CD4_EM_CD28_TRGT_CD38*R_CD4_EM_CD3*TRGT - kf_CD4_EM_CD28_MM_CD38*R_CD4_EM_CD3*MM + k_dis*
+      S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3 + k_dis*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD3 + k_dis*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD3 +
+       k_dis*S_CD4_EM_CD3_CD4_A_CD28_Br + k_dis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD3 + k_dis*S_CD4_EM_CD3_CD4_EM_CD28_Br +
+       k_dis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3 + k_dis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3 + k_dis*
+      S_CD4_EM_CD3_CD4_N_CD28_Br + k_dis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD3 + k_dis*S_CD4_EM_CD3_CD8_A_CD28_Br +
+       k_dis*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD3 + k_dis*S_CD4_EM_CD3_CD8_EM_CD28_Br + k_dis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD3 +
+       k_dis*S_CD4_EM_CD3_CD8_N_CD28_Br + k_dis*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD3 + k_dis*S_CD4_EM_CD3_MM_CD28_Br +
+       k_dis*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD3 + k_dis*S_CD4_EM_CD3_MM_CD38_Br + k_dis*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD3 +
+       k_dis*S_CD4_EM_CD3_TRGT_CD38_Br + k_dis*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD3 + k_dis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3 +
+       k_dis*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3 + k_dis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3 + k_dis*
       S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3
     d/dt(R_CD4_A_CD3) <- -kdeg_CD4_A*R_CD4_A_CD3 + kpr_cd4*CD4_A*cd3per_cd4 - kon_cd3*R_CD4_A_CD3*tsAb +
        koff_cd3*R_CD4_A_CD3_tsAb - kf_CD8_N_CD3_CD4_A_CD28*R_CD4_A_CD3*CD8_N - kf_CD8_EM_CD3_CD4_A_CD28*
@@ -5914,20 +5914,20 @@ Abrams_2022_sar442257_qsp <- function() {
        kf_CD4_A_CD3_CD4_A_CD28*R_CD4_A_CD3*CD4_A - kf_CD4_A_CD3_CD4_A_CD28*R_CD4_A_CD3*CD4_A - kb1_CD4_A_CD3_MM_CD28 -
        kf_CD4_A_CD3_MM_CD28*R_CD4_A_CD3*MM - kb1_CD4_A_CD3_TRGT_CD38 - kf_CD4_A_CD3_TRGT_CD38*R_CD4_A_CD3*
       TRGT - kb1_CD4_A_CD3_MM_CD38 - kf_CD4_A_CD3_MM_CD38*R_CD4_A_CD3*MM - kf_CD4_A_CD28_TRGT_CD38*R_CD4_A_CD3*
-      TRGT - kf_CD4_A_CD28_MM_CD38*R_CD4_A_CD3*MM + kkillmm_cd4*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD3 + kkilltrgt_cd4*
-      S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3 + kkillmm_cd4*S_CD4_A_CD3_MM_CD28_Br + kkillmm_cd4*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD3 +
-       kkillmm_cd4*S_CD4_A_CD3_MM_CD38_Br + kkillmm_cd4*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD3 + kkilltrgt_cd4*
-      S_CD4_A_CD3_TRGT_CD38_Br + kkilltrgt_cd4*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3 + kdis*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3 +
-       kdis*S_CD4_A_CD3_CD4_A_CD28_Br + kdis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3 + kdis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3 +
-       kdis*S_CD4_A_CD3_CD4_EM_CD28_Br + kdis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD3 + kdis*S_CD4_A_CD3_CD4_N_CD28_Br +
-       kdis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD3 + kdis*S_CD4_A_CD3_CD8_A_CD28_Br + kdis*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD3 +
-       kdis*S_CD4_A_CD3_CD8_EM_CD28_Br + kdis*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD3 + kdis*S_CD4_A_CD3_CD8_N_CD28_Br +
-       kdis*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD3 + kdis*S_CD4_A_CD3_TRGT_CD38_Br + kdis*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3 +
-       kdis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD3 + kdis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD3 + kdis*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD3 +
-       kdis*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD3 + kdis*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD3 + kdis*S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD3 +
-       kdis*S_CD4_A_CD3_MM_CD28_MUT_Br + kdis*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD3 + kdis*S_CD4_A_CD3_MM_CD38_MUT_Br +
-       kdis*S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD3
-    d/dt(R_MM_CD38) <- -kdeg_MM*R_MM_CD38 + kpr_mm*(1 - MM/c_m_mm)*MM*cd38per_mm - kshedmm_s38*R_MM_CD38 -
+      TRGT - kf_CD4_A_CD28_MM_CD38*R_CD4_A_CD3*MM + kkill_mm_cd4*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD3 + kkill_trgt_cd4*
+      S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3 + kkill_mm_cd4*S_CD4_A_CD3_MM_CD28_Br + kkill_mm_cd4*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD3 +
+       kkill_mm_cd4*S_CD4_A_CD3_MM_CD38_Br + kkill_mm_cd4*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD3 + kkill_trgt_cd4*
+      S_CD4_A_CD3_TRGT_CD38_Br + kkill_trgt_cd4*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3 + k_dis*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3 +
+       k_dis*S_CD4_A_CD3_CD4_A_CD28_Br + k_dis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3 + k_dis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3 +
+       k_dis*S_CD4_A_CD3_CD4_EM_CD28_Br + k_dis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD3 + k_dis*S_CD4_A_CD3_CD4_N_CD28_Br +
+       k_dis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD3 + k_dis*S_CD4_A_CD3_CD8_A_CD28_Br + k_dis*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD3 +
+       k_dis*S_CD4_A_CD3_CD8_EM_CD28_Br + k_dis*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD3 + k_dis*S_CD4_A_CD3_CD8_N_CD28_Br +
+       k_dis*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD3 + k_dis*S_CD4_A_CD3_TRGT_CD38_Br + k_dis*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3 +
+       k_dis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD3 + k_dis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD3 + k_dis*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD3 +
+       k_dis*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD3 + k_dis*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD3 + k_dis*S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD3 +
+       k_dis*S_CD4_A_CD3_MM_CD28_MUT_Br + k_dis*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD3 + k_dis*S_CD4_A_CD3_MM_CD38_MUT_Br +
+       k_dis*S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD3
+    d/dt(R_MM_CD38) <- -kdeg_MM*R_MM_CD38 + kpr_mm*(1 - MM/c_m_mm)*MM*cd38per_mm - kshed_mm_s38*R_MM_CD38 -
        kon_cd38*R_MM_CD38*tsAb + koff_cd38*R_MM_CD38_tsAb - kf_CD8_N_CD3_MM_CD28*R_MM_CD38*CD8_N - kf_CD8_EM_CD3_MM_CD28*
       R_MM_CD38*CD8_EM - kf_CD8_A_CD3_MM_CD28*R_MM_CD38*CD8_A - kf_CD4_N_CD3_MM_CD28*R_MM_CD38*CD4_N -
        kf_CD4_EM_CD3_MM_CD28*R_MM_CD38*CD4_EM - kf_CD4_A_CD3_MM_CD28*R_MM_CD38*CD4_A - kb2_CD8_N_CD3_MM_CD38 -
@@ -5940,19 +5940,19 @@ Abrams_2022_sar442257_qsp <- function() {
        kf_CD4_N_CD28_MM_CD38*R_MM_CD38*CD4_N - kb2_CD4_EM_CD28_MM_CD38 - kf_CD4_EM_CD28_MM_CD38*R_MM_CD38*
       CD4_EM - kb2_CD4_A_CD28_MM_CD38 - kf_CD4_A_CD28_MM_CD38*R_MM_CD38*CD4_A - kf_MM_CD28_TRGT_CD38*
       R_MM_CD38*TRGT - kb2_MM_CD28_MM_CD38 - kf_MM_CD28_MM_CD38*R_MM_CD38*MM - kf_MM_CD28_MM_CD38*R_MM_CD38*
-      MM + kdis*S_CD4_EM_CD28_MM_CD38_Br + kdis*S_CD4_EM_CD28_MM_CD38_R_MM_CD38 + kdis*S_CD4_EM_CD3_MM_CD28_R_MM_CD38 +
-       kdis*S_CD4_EM_CD3_MM_CD38_Br + kdis*S_CD4_EM_CD3_MM_CD38_R_MM_CD38 + kdis*S_CD4_N_CD28_MM_CD38_Br +
-       kdis*S_CD4_N_CD28_MM_CD38_R_MM_CD38 + kdis*S_CD4_N_CD3_MM_CD28_R_MM_CD38 + kdis*S_CD4_N_CD3_MM_CD38_Br +
-       kdis*S_CD4_N_CD3_MM_CD38_R_MM_CD38 + kdis*S_CD8_EM_CD28_MM_CD38_Br + kdis*S_CD8_EM_CD28_MM_CD38_R_MM_CD38 +
-       kdis*S_CD8_EM_CD3_MM_CD28_R_MM_CD38 + kdis*S_CD8_EM_CD3_MM_CD38_Br + kdis*S_CD8_EM_CD3_MM_CD38_R_MM_CD38 +
-       kdis*S_CD8_N_CD28_MM_CD38_Br + kdis*S_CD8_N_CD28_MM_CD38_R_MM_CD38 + kdis*S_CD8_N_CD3_MM_CD28_R_MM_CD38 +
-       kdis*S_CD8_N_CD3_MM_CD38_Br + kdis*S_CD8_N_CD3_MM_CD38_R_MM_CD38 + kdis*S_MM_CD28_MM_CD38_Br +
-       kdis*S_MM_CD28_MM_CD38_R_MM_CD38 + kdis*S_MM_CD28_MM_CD38_R_MM_CD38 + kdis*S_MM_CD28_TRGT_CD38_R_MM_CD38 +
-       kdis*S_CD4_A_CD28_MM_CD38_MUT_Br + kdis*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD38 + kdis*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD38 +
-       kdis*S_CD4_A_CD3_MM_CD38_MUT_Br + kdis*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD38 + kdis*S_CD8_A_CD28_MM_CD38_MUT_Br +
-       kdis*S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD38 + kdis*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD38 + kdis*S_CD8_A_CD3_MM_CD38_MUT_Br +
-       kdis*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD38
-    d/dt(R_TRGT_CD38) <- -kdeg_TRGT*R_TRGT_CD38 - kshedtrgt_s38*R_TRGT_CD38 - kon_cd38*R_TRGT_CD38*tsAb +
+      MM + k_dis*S_CD4_EM_CD28_MM_CD38_Br + k_dis*S_CD4_EM_CD28_MM_CD38_R_MM_CD38 + k_dis*S_CD4_EM_CD3_MM_CD28_R_MM_CD38 +
+       k_dis*S_CD4_EM_CD3_MM_CD38_Br + k_dis*S_CD4_EM_CD3_MM_CD38_R_MM_CD38 + k_dis*S_CD4_N_CD28_MM_CD38_Br +
+       k_dis*S_CD4_N_CD28_MM_CD38_R_MM_CD38 + k_dis*S_CD4_N_CD3_MM_CD28_R_MM_CD38 + k_dis*S_CD4_N_CD3_MM_CD38_Br +
+       k_dis*S_CD4_N_CD3_MM_CD38_R_MM_CD38 + k_dis*S_CD8_EM_CD28_MM_CD38_Br + k_dis*S_CD8_EM_CD28_MM_CD38_R_MM_CD38 +
+       k_dis*S_CD8_EM_CD3_MM_CD28_R_MM_CD38 + k_dis*S_CD8_EM_CD3_MM_CD38_Br + k_dis*S_CD8_EM_CD3_MM_CD38_R_MM_CD38 +
+       k_dis*S_CD8_N_CD28_MM_CD38_Br + k_dis*S_CD8_N_CD28_MM_CD38_R_MM_CD38 + k_dis*S_CD8_N_CD3_MM_CD28_R_MM_CD38 +
+       k_dis*S_CD8_N_CD3_MM_CD38_Br + k_dis*S_CD8_N_CD3_MM_CD38_R_MM_CD38 + k_dis*S_MM_CD28_MM_CD38_Br +
+       k_dis*S_MM_CD28_MM_CD38_R_MM_CD38 + k_dis*S_MM_CD28_MM_CD38_R_MM_CD38 + k_dis*S_MM_CD28_TRGT_CD38_R_MM_CD38 +
+       k_dis*S_CD4_A_CD28_MM_CD38_MUT_Br + k_dis*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD38 + k_dis*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD38 +
+       k_dis*S_CD4_A_CD3_MM_CD38_MUT_Br + k_dis*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD38 + k_dis*S_CD8_A_CD28_MM_CD38_MUT_Br +
+       k_dis*S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD38 + k_dis*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD38 + k_dis*S_CD8_A_CD3_MM_CD38_MUT_Br +
+       k_dis*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD38
+    d/dt(R_TRGT_CD38) <- -kdeg_TRGT*R_TRGT_CD38 - kshed_trgt_s38*R_TRGT_CD38 - kon_cd38*R_TRGT_CD38*tsAb +
        koff_cd38*R_TRGT_CD38_tsAb - kb2_CD8_N_CD3_TRGT_CD38 - kf_CD8_N_CD3_TRGT_CD38*R_TRGT_CD38*CD8_N -
        kb2_CD8_EM_CD3_TRGT_CD38 - kf_CD8_EM_CD3_TRGT_CD38*R_TRGT_CD38*CD8_EM - kb2_CD8_A_CD3_TRGT_CD38 -
        kf_CD8_A_CD3_TRGT_CD38*R_TRGT_CD38*CD8_A - kb2_CD4_N_CD3_TRGT_CD38 - kf_CD4_N_CD3_TRGT_CD38*R_TRGT_CD38*
@@ -5962,16 +5962,16 @@ Abrams_2022_sar442257_qsp <- function() {
        kf_CD8_A_CD28_TRGT_CD38*R_TRGT_CD38*CD8_A - kb2_CD4_N_CD28_TRGT_CD38 - kf_CD4_N_CD28_TRGT_CD38*
       R_TRGT_CD38*CD4_N - kb2_CD4_EM_CD28_TRGT_CD38 - kf_CD4_EM_CD28_TRGT_CD38*R_TRGT_CD38*CD4_EM - kb2_CD4_A_CD28_TRGT_CD38 -
        kf_CD4_A_CD28_TRGT_CD38*R_TRGT_CD38*CD4_A - kb2_MM_CD28_TRGT_CD38 - kf_MM_CD28_TRGT_CD38*R_TRGT_CD38*
-      MM + kdis*S_CD4_A_CD28_TRGT_CD38_Br + kdis*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38 + kdis*S_CD4_A_CD3_TRGT_CD38_Br +
-       kdis*S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38 + kdis*S_CD4_EM_CD28_TRGT_CD38_Br + kdis*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD38 +
-       kdis*S_CD4_EM_CD3_TRGT_CD38_Br + kdis*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD38 + kdis*S_CD4_N_CD28_TRGT_CD38_Br +
-       kdis*S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD38 + kdis*S_CD4_N_CD3_TRGT_CD38_Br + kdis*S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD38 +
-       kdis*S_CD8_A_CD28_TRGT_CD38_Br + kdis*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38 + kdis*S_CD8_A_CD3_TRGT_CD38_Br +
-       kdis*S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38 + kdis*S_CD8_EM_CD28_TRGT_CD38_Br + kdis*S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD38 +
-       kdis*S_CD8_EM_CD3_TRGT_CD38_Br + kdis*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD38 + kdis*S_CD8_N_CD28_TRGT_CD38_Br +
-       kdis*S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD38 + kdis*S_CD8_N_CD3_TRGT_CD38_Br + kdis*S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD38 +
-       kdis*S_MM_CD28_TRGT_CD38_Br + kdis*S_MM_CD28_TRGT_CD38_R_TRGT_CD38
-    d/dt(R_sCD38_CD38) <- +kshedmm_s38*R_MM_CD38 + kshedtrgt_s38*R_TRGT_CD38 - kdeg_sCD38*R_sCD38_CD38 -
+      MM + k_dis*S_CD4_A_CD28_TRGT_CD38_Br + k_dis*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38 + k_dis*S_CD4_A_CD3_TRGT_CD38_Br +
+       k_dis*S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38 + k_dis*S_CD4_EM_CD28_TRGT_CD38_Br + k_dis*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD38 +
+       k_dis*S_CD4_EM_CD3_TRGT_CD38_Br + k_dis*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD38 + k_dis*S_CD4_N_CD28_TRGT_CD38_Br +
+       k_dis*S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD38 + k_dis*S_CD4_N_CD3_TRGT_CD38_Br + k_dis*S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD38 +
+       k_dis*S_CD8_A_CD28_TRGT_CD38_Br + k_dis*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38 + k_dis*S_CD8_A_CD3_TRGT_CD38_Br +
+       k_dis*S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38 + k_dis*S_CD8_EM_CD28_TRGT_CD38_Br + k_dis*S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD38 +
+       k_dis*S_CD8_EM_CD3_TRGT_CD38_Br + k_dis*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD38 + k_dis*S_CD8_N_CD28_TRGT_CD38_Br +
+       k_dis*S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD38 + k_dis*S_CD8_N_CD3_TRGT_CD38_Br + k_dis*S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD38 +
+       k_dis*S_MM_CD28_TRGT_CD38_Br + k_dis*S_MM_CD28_TRGT_CD38_R_TRGT_CD38
+    d/dt(R_sCD38_CD38) <- +kshed_mm_s38*R_MM_CD38 + kshed_trgt_s38*R_TRGT_CD38 - kdeg_sCD38*R_sCD38_CD38 -
        kon_cd38*R_sCD38_CD38*tsAb + koff_cd38*R_sCD38_CD38_tsAb
     d/dt(R_CD8_N_CD3_tsAb) <- -kdeg_CD8_N*R_CD8_N_CD3_tsAb + kon_cd3*R_CD8_N_CD3*tsAb - koff_cd3*R_CD8_N_CD3_tsAb -
        kb2_CD8_N_CD3_CD8_N_CD28 - kf_CD8_N_CD3_CD8_N_CD28*R_CD8_N_CD3_tsAb*CD8_N - kf_CD8_N_CD3_CD8_N_CD28*
@@ -5984,14 +5984,14 @@ Abrams_2022_sar442257_qsp <- function() {
       CD4_N - kf_CD4_EM_CD3_CD8_N_CD28*R_CD8_N_CD3_tsAb*CD4_EM - kf_CD4_A_CD3_CD8_N_CD28*R_CD8_N_CD3_tsAb*
       CD4_A - kb2_CD8_N_CD3_TRGT_CD38 - kf_CD8_N_CD3_TRGT_CD38*R_CD8_N_CD3_tsAb*TRGT - kb2_CD8_N_CD3_MM_CD38 -
        kf_CD8_N_CD3_MM_CD38*R_CD8_N_CD3_tsAb*MM - kf_CD8_N_CD28_TRGT_CD38*R_CD8_N_CD3_tsAb*TRGT - kf_CD8_N_CD28_MM_CD38*
-      R_CD8_N_CD3_tsAb*MM + kdis*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + kdis*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb +
-       kdis*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + kdis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + kdis*
-      S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + kdis*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD3_tsAb + kdis*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD3_tsAb +
-       kdis*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3_tsAb + kdis*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3_tsAb +
-       kdis*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3_tsAb + kdis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3_tsAb + kdis*
-      S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3_tsAb + kdis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + kdis*
-      S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + kdis*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3_tsAb + kdis*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3_tsAb +
-       kdis*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3_tsAb
+      R_CD8_N_CD3_tsAb*MM + k_dis*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + k_dis*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb +
+       k_dis*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + k_dis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + k_dis*
+      S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + k_dis*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD3_tsAb + k_dis*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD3_tsAb +
+       k_dis*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3_tsAb + k_dis*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3_tsAb +
+       k_dis*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3_tsAb + k_dis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3_tsAb + k_dis*
+      S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3_tsAb + k_dis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + k_dis*
+      S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + k_dis*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3_tsAb + k_dis*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3_tsAb +
+       k_dis*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3_tsAb
     d/dt(R_CD8_EM_CD3_tsAb) <- -kdeg_CD8_EM*R_CD8_EM_CD3_tsAb + kon_cd3*R_CD8_EM_CD3*tsAb - koff_cd3*
       R_CD8_EM_CD3_tsAb - kf_CD8_N_CD3_CD8_EM_CD28*R_CD8_EM_CD3_tsAb*CD8_N - kb2_CD8_EM_CD3_CD8_N_CD28 -
        kf_CD8_EM_CD3_CD8_N_CD28*R_CD8_EM_CD3_tsAb*CD8_N - kb2_CD8_EM_CD3_CD8_EM_CD28 - kf_CD8_EM_CD3_CD8_EM_CD28*
@@ -6003,15 +6003,15 @@ Abrams_2022_sar442257_qsp <- function() {
        kf_CD4_N_CD3_CD8_EM_CD28*R_CD8_EM_CD3_tsAb*CD4_N - kf_CD4_EM_CD3_CD8_EM_CD28*R_CD8_EM_CD3_tsAb*
       CD4_EM - kf_CD4_A_CD3_CD8_EM_CD28*R_CD8_EM_CD3_tsAb*CD4_A - kb2_CD8_EM_CD3_TRGT_CD38 - kf_CD8_EM_CD3_TRGT_CD38*
       R_CD8_EM_CD3_tsAb*TRGT - kb2_CD8_EM_CD3_MM_CD38 - kf_CD8_EM_CD3_MM_CD38*R_CD8_EM_CD3_tsAb*MM - kf_CD8_EM_CD28_TRGT_CD38*
-      R_CD8_EM_CD3_tsAb*TRGT - kf_CD8_EM_CD28_MM_CD38*R_CD8_EM_CD3_tsAb*MM + kdis*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb +
-       kdis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb + kdis*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb +
-       kdis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb + kdis*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD3_tsAb +
-       kdis*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD3_tsAb + kdis*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD3_tsAb +
-       kdis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD3_tsAb + kdis*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD3_tsAb +
-       kdis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD3_tsAb + kdis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb +
-       kdis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb + kdis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD3_tsAb +
-       kdis*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD3_tsAb + kdis*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD3_tsAb + kdis*
-      S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD3_tsAb + kdis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb
+      R_CD8_EM_CD3_tsAb*TRGT - kf_CD8_EM_CD28_MM_CD38*R_CD8_EM_CD3_tsAb*MM + k_dis*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb +
+       k_dis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb + k_dis*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb +
+       k_dis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb + k_dis*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD3_tsAb +
+       k_dis*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD3_tsAb + k_dis*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD3_tsAb +
+       k_dis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD3_tsAb + k_dis*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD3_tsAb +
+       k_dis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD3_tsAb + k_dis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb +
+       k_dis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb + k_dis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD3_tsAb +
+       k_dis*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD3_tsAb + k_dis*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD3_tsAb + k_dis*
+      S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD3_tsAb + k_dis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb
     d/dt(R_CD8_A_CD3_tsAb) <- -kdeg_CD8_A*R_CD8_A_CD3_tsAb + kon_cd3*R_CD8_A_CD3*tsAb - koff_cd3*R_CD8_A_CD3_tsAb -
        kf_CD8_N_CD3_CD8_A_CD28*R_CD8_A_CD3_tsAb*CD8_N - kf_CD8_EM_CD3_CD8_A_CD28*R_CD8_A_CD3_tsAb*CD8_EM -
        kb2_CD8_A_CD3_CD8_N_CD28 - kf_CD8_A_CD3_CD8_N_CD28*R_CD8_A_CD3_tsAb*CD8_N - kb2_CD8_A_CD3_CD8_EM_CD28 -
@@ -6023,16 +6023,16 @@ Abrams_2022_sar442257_qsp <- function() {
       CD4_N - kf_CD4_EM_CD3_CD8_A_CD28*R_CD8_A_CD3_tsAb*CD4_EM - kf_CD4_A_CD3_CD8_A_CD28*R_CD8_A_CD3_tsAb*
       CD4_A - kb2_CD8_A_CD3_TRGT_CD38 - kf_CD8_A_CD3_TRGT_CD38*R_CD8_A_CD3_tsAb*TRGT - kb2_CD8_A_CD3_MM_CD38 -
        kf_CD8_A_CD3_MM_CD38*R_CD8_A_CD3_tsAb*MM - kf_CD8_A_CD28_TRGT_CD38*R_CD8_A_CD3_tsAb*TRGT - kf_CD8_A_CD28_MM_CD38*
-      R_CD8_A_CD3_tsAb*MM + kkillmm_cd8*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD3_tsAb + kkilltrgt_cd8*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3_tsAb +
-       kkillmm_cd8*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD3_tsAb + kkillmm_cd8*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD3_tsAb +
-       kkilltrgt_cd8*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3_tsAb + kdis*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb +
-       kdis*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb + kdis*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb +
-       kdis*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3_tsAb + kdis*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD3_tsAb + kdis*
-      S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD3_tsAb + kdis*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD3_tsAb + kdis*
-      S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb + kdis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb + kdis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD3_tsAb +
-       kdis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD3_tsAb + kdis*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3_tsAb + kdis*
-      S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb + kdis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb + kdis*
-      S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD3_tsAb + kdis*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD3_tsAb + kdis*
+      R_CD8_A_CD3_tsAb*MM + kkill_mm_cd8*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD3_tsAb + kkill_trgt_cd8*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3_tsAb +
+       kkill_mm_cd8*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD3_tsAb + kkill_mm_cd8*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD3_tsAb +
+       kkill_trgt_cd8*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3_tsAb + k_dis*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb +
+       k_dis*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb + k_dis*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb +
+       k_dis*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3_tsAb + k_dis*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD3_tsAb + k_dis*
+      S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD3_tsAb + k_dis*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD3_tsAb + k_dis*
+      S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb + k_dis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb + k_dis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD3_tsAb +
+       k_dis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD3_tsAb + k_dis*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3_tsAb + k_dis*
+      S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb + k_dis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb + k_dis*
+      S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD3_tsAb + k_dis*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD3_tsAb + k_dis*
       S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD3_tsAb
     d/dt(R_CD4_N_CD3_tsAb) <- -kdeg_CD4_N*R_CD4_N_CD3_tsAb + kon_cd3*R_CD4_N_CD3*tsAb - koff_cd3*R_CD4_N_CD3_tsAb -
        kf_CD8_N_CD3_CD4_N_CD28*R_CD4_N_CD3_tsAb*CD8_N - kf_CD8_EM_CD3_CD4_N_CD28*R_CD4_N_CD3_tsAb*CD8_EM -
@@ -6045,14 +6045,14 @@ Abrams_2022_sar442257_qsp <- function() {
       R_CD4_N_CD3_tsAb*MM - kf_CD4_EM_CD3_CD4_N_CD28*R_CD4_N_CD3_tsAb*CD4_EM - kf_CD4_A_CD3_CD4_N_CD28*
       R_CD4_N_CD3_tsAb*CD4_A - kb2_CD4_N_CD3_TRGT_CD38 - kf_CD4_N_CD3_TRGT_CD38*R_CD4_N_CD3_tsAb*TRGT -
        kb2_CD4_N_CD3_MM_CD38 - kf_CD4_N_CD3_MM_CD38*R_CD4_N_CD3_tsAb*MM - kf_CD4_N_CD28_TRGT_CD38*R_CD4_N_CD3_tsAb*
-      TRGT - kf_CD4_N_CD28_MM_CD38*R_CD4_N_CD3_tsAb*MM + kdis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb +
-       kdis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb + kdis*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD3_tsAb + kdis*
-      S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD3_tsAb + kdis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3_tsAb + kdis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3_tsAb +
-       kdis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb + kdis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb + kdis*
-      S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3_tsAb + kdis*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3_tsAb + kdis*
-      S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3_tsAb + kdis*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3_tsAb + kdis*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3_tsAb +
-       kdis*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3_tsAb + kdis*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb + kdis*
-      S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb + kdis*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb
+      TRGT - kf_CD4_N_CD28_MM_CD38*R_CD4_N_CD3_tsAb*MM + k_dis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb +
+       k_dis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb + k_dis*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD3_tsAb + k_dis*
+      S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD3_tsAb + k_dis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3_tsAb + k_dis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3_tsAb +
+       k_dis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb + k_dis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb + k_dis*
+      S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3_tsAb + k_dis*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3_tsAb + k_dis*
+      S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3_tsAb + k_dis*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3_tsAb + k_dis*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3_tsAb +
+       k_dis*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3_tsAb + k_dis*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb + k_dis*
+      S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb + k_dis*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb
     d/dt(R_CD4_EM_CD3_tsAb) <- -kdeg_CD4_EM*R_CD4_EM_CD3_tsAb + kon_cd3*R_CD4_EM_CD3*tsAb - koff_cd3*
       R_CD4_EM_CD3_tsAb - kf_CD8_N_CD3_CD4_EM_CD28*R_CD4_EM_CD3_tsAb*CD8_N - kf_CD8_EM_CD3_CD4_EM_CD28*
       R_CD4_EM_CD3_tsAb*CD8_EM - kf_CD8_A_CD3_CD4_EM_CD28*R_CD4_EM_CD3_tsAb*CD8_A - kf_CD4_N_CD3_CD4_EM_CD28*
@@ -6064,15 +6064,15 @@ Abrams_2022_sar442257_qsp <- function() {
       R_CD4_EM_CD3_tsAb*CD4_A - kb2_CD4_EM_CD3_MM_CD28 - kf_CD4_EM_CD3_MM_CD28*R_CD4_EM_CD3_tsAb*MM -
        kf_CD4_A_CD3_CD4_EM_CD28*R_CD4_EM_CD3_tsAb*CD4_A - kb2_CD4_EM_CD3_TRGT_CD38 - kf_CD4_EM_CD3_TRGT_CD38*
       R_CD4_EM_CD3_tsAb*TRGT - kb2_CD4_EM_CD3_MM_CD38 - kf_CD4_EM_CD3_MM_CD38*R_CD4_EM_CD3_tsAb*MM - kf_CD4_EM_CD28_TRGT_CD38*
-      R_CD4_EM_CD3_tsAb*TRGT - kf_CD4_EM_CD28_MM_CD38*R_CD4_EM_CD3_tsAb*MM + kdis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb +
-       kdis*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD3_tsAb + kdis*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD3_tsAb +
-       kdis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD3_tsAb + kdis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb +
-       kdis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb + kdis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD3_tsAb +
-       kdis*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD3_tsAb + kdis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD3_tsAb +
-       kdis*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD3_tsAb + kdis*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD3_tsAb +
-       kdis*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD3_tsAb + kdis*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD3_tsAb + kdis*
-      S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb + kdis*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb + kdis*
-      S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb + kdis*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb
+      R_CD4_EM_CD3_tsAb*TRGT - kf_CD4_EM_CD28_MM_CD38*R_CD4_EM_CD3_tsAb*MM + k_dis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb +
+       k_dis*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD3_tsAb + k_dis*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD3_tsAb +
+       k_dis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD3_tsAb + k_dis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb +
+       k_dis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb + k_dis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD3_tsAb +
+       k_dis*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD3_tsAb + k_dis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD3_tsAb +
+       k_dis*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD3_tsAb + k_dis*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD3_tsAb +
+       k_dis*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD3_tsAb + k_dis*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD3_tsAb + k_dis*
+      S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb + k_dis*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb + k_dis*
+      S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb + k_dis*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb
     d/dt(R_CD4_A_CD3_tsAb) <- -kdeg_CD4_A*R_CD4_A_CD3_tsAb + kon_cd3*R_CD4_A_CD3*tsAb - koff_cd3*R_CD4_A_CD3_tsAb -
        kf_CD8_N_CD3_CD4_A_CD28*R_CD4_A_CD3_tsAb*CD8_N - kf_CD8_EM_CD3_CD4_A_CD28*R_CD4_A_CD3_tsAb*CD8_EM -
        kf_CD8_A_CD3_CD4_A_CD28*R_CD4_A_CD3_tsAb*CD8_A - kf_CD4_N_CD3_CD4_A_CD28*R_CD4_A_CD3_tsAb*CD4_N -
@@ -6084,16 +6084,16 @@ Abrams_2022_sar442257_qsp <- function() {
        kf_CD4_A_CD3_CD4_A_CD28*R_CD4_A_CD3_tsAb*CD4_A - kb2_CD4_A_CD3_MM_CD28 - kf_CD4_A_CD3_MM_CD28*
       R_CD4_A_CD3_tsAb*MM - kb2_CD4_A_CD3_TRGT_CD38 - kf_CD4_A_CD3_TRGT_CD38*R_CD4_A_CD3_tsAb*TRGT - kb2_CD4_A_CD3_MM_CD38 -
        kf_CD4_A_CD3_MM_CD38*R_CD4_A_CD3_tsAb*MM - kf_CD4_A_CD28_TRGT_CD38*R_CD4_A_CD3_tsAb*TRGT - kf_CD4_A_CD28_MM_CD38*
-      R_CD4_A_CD3_tsAb*MM + kkillmm_cd4*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD3_tsAb + kkilltrgt_cd4*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3_tsAb +
-       kkillmm_cd4*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD3_tsAb + kkillmm_cd4*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD3_tsAb +
-       kkilltrgt_cd4*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3_tsAb + kdis*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3_tsAb +
-       kdis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb + kdis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb + kdis*
-      S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD3_tsAb + kdis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD3_tsAb + kdis*
-      S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD3_tsAb + kdis*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD3_tsAb + kdis*
-      S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD3_tsAb + kdis*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3_tsAb + kdis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb +
-       kdis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb + kdis*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb + kdis*
-      S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb + kdis*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb + kdis*
-      S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD3_tsAb + kdis*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD3_tsAb + kdis*
+      R_CD4_A_CD3_tsAb*MM + kkill_mm_cd4*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD3_tsAb + kkill_trgt_cd4*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3_tsAb +
+       kkill_mm_cd4*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD3_tsAb + kkill_mm_cd4*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD3_tsAb +
+       kkill_trgt_cd4*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3_tsAb + k_dis*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3_tsAb +
+       k_dis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb + k_dis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb + k_dis*
+      S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD3_tsAb + k_dis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD3_tsAb + k_dis*
+      S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD3_tsAb + k_dis*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD3_tsAb + k_dis*
+      S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD3_tsAb + k_dis*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3_tsAb + k_dis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb +
+       k_dis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb + k_dis*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb + k_dis*
+      S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb + k_dis*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb + k_dis*
+      S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD3_tsAb + k_dis*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD3_tsAb + k_dis*
       S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD3_tsAb
     d/dt(R_MM_CD38_tsAb) <- -kdeg_MM*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*tsAb - koff_cd38*R_MM_CD38_tsAb -
        kf_CD8_N_CD3_MM_CD28*R_MM_CD38_tsAb*CD8_N - kf_CD8_EM_CD3_MM_CD28*R_MM_CD38_tsAb*CD8_EM - kf_CD8_A_CD3_MM_CD28*
@@ -6107,14 +6107,14 @@ Abrams_2022_sar442257_qsp <- function() {
        kf_CD8_A_CD28_MM_CD38*R_MM_CD38_tsAb*CD8_A - kb1_CD4_N_CD28_MM_CD38 - kf_CD4_N_CD28_MM_CD38*R_MM_CD38_tsAb*
       CD4_N - kb1_CD4_EM_CD28_MM_CD38 - kf_CD4_EM_CD28_MM_CD38*R_MM_CD38_tsAb*CD4_EM - kb1_CD4_A_CD28_MM_CD38 -
        kf_CD4_A_CD28_MM_CD38*R_MM_CD38_tsAb*CD4_A - kf_MM_CD28_TRGT_CD38*R_MM_CD38_tsAb*TRGT - kb1_MM_CD28_MM_CD38 -
-       kf_MM_CD28_MM_CD38*R_MM_CD38_tsAb*MM - kf_MM_CD28_MM_CD38*R_MM_CD38_tsAb*MM + kdis*S_CD4_EM_CD28_MM_CD38_R_MM_CD38_tsAb +
-       kdis*S_CD4_EM_CD3_MM_CD28_R_MM_CD38_tsAb + kdis*S_CD4_EM_CD3_MM_CD38_R_MM_CD38_tsAb + kdis*S_CD4_N_CD28_MM_CD38_R_MM_CD38_tsAb +
-       kdis*S_CD4_N_CD3_MM_CD28_R_MM_CD38_tsAb + kdis*S_CD4_N_CD3_MM_CD38_R_MM_CD38_tsAb + kdis*S_CD8_EM_CD28_MM_CD38_R_MM_CD38_tsAb +
-       kdis*S_CD8_EM_CD3_MM_CD28_R_MM_CD38_tsAb + kdis*S_CD8_EM_CD3_MM_CD38_R_MM_CD38_tsAb + kdis*S_CD8_N_CD28_MM_CD38_R_MM_CD38_tsAb +
-       kdis*S_CD8_N_CD3_MM_CD28_R_MM_CD38_tsAb + kdis*S_CD8_N_CD3_MM_CD38_R_MM_CD38_tsAb + kdis*S_MM_CD28_MM_CD38_R_MM_CD38_tsAb +
-       kdis*S_MM_CD28_MM_CD38_R_MM_CD38_tsAb + kdis*S_MM_CD28_TRGT_CD38_R_MM_CD38_tsAb + kdis*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD38_tsAb +
-       kdis*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD38_tsAb + kdis*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD38_tsAb + kdis*
-      S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD38_tsAb + kdis*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD38_tsAb + kdis*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD38_tsAb
+       kf_MM_CD28_MM_CD38*R_MM_CD38_tsAb*MM - kf_MM_CD28_MM_CD38*R_MM_CD38_tsAb*MM + k_dis*S_CD4_EM_CD28_MM_CD38_R_MM_CD38_tsAb +
+       k_dis*S_CD4_EM_CD3_MM_CD28_R_MM_CD38_tsAb + k_dis*S_CD4_EM_CD3_MM_CD38_R_MM_CD38_tsAb + k_dis*S_CD4_N_CD28_MM_CD38_R_MM_CD38_tsAb +
+       k_dis*S_CD4_N_CD3_MM_CD28_R_MM_CD38_tsAb + k_dis*S_CD4_N_CD3_MM_CD38_R_MM_CD38_tsAb + k_dis*S_CD8_EM_CD28_MM_CD38_R_MM_CD38_tsAb +
+       k_dis*S_CD8_EM_CD3_MM_CD28_R_MM_CD38_tsAb + k_dis*S_CD8_EM_CD3_MM_CD38_R_MM_CD38_tsAb + k_dis*S_CD8_N_CD28_MM_CD38_R_MM_CD38_tsAb +
+       k_dis*S_CD8_N_CD3_MM_CD28_R_MM_CD38_tsAb + k_dis*S_CD8_N_CD3_MM_CD38_R_MM_CD38_tsAb + k_dis*S_MM_CD28_MM_CD38_R_MM_CD38_tsAb +
+       k_dis*S_MM_CD28_MM_CD38_R_MM_CD38_tsAb + k_dis*S_MM_CD28_TRGT_CD38_R_MM_CD38_tsAb + k_dis*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD38_tsAb +
+       k_dis*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD38_tsAb + k_dis*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD38_tsAb + k_dis*
+      S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD38_tsAb + k_dis*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD38_tsAb + k_dis*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD38_tsAb
     d/dt(R_TRGT_CD38_tsAb) <- -kdeg_TRGT*R_TRGT_CD38_tsAb + kon_cd38*R_TRGT_CD38*tsAb - koff_cd38*R_TRGT_CD38_tsAb -
        kb1_CD8_N_CD3_TRGT_CD38 - kf_CD8_N_CD3_TRGT_CD38*R_TRGT_CD38_tsAb*CD8_N - kb1_CD8_EM_CD3_TRGT_CD38 -
        kf_CD8_EM_CD3_TRGT_CD38*R_TRGT_CD38_tsAb*CD8_EM - kb1_CD8_A_CD3_TRGT_CD38 - kf_CD8_A_CD3_TRGT_CD38*
@@ -6125,12 +6125,12 @@ Abrams_2022_sar442257_qsp <- function() {
       CD8_EM - kb1_CD8_A_CD28_TRGT_CD38 - kf_CD8_A_CD28_TRGT_CD38*R_TRGT_CD38_tsAb*CD8_A - kb1_CD4_N_CD28_TRGT_CD38 -
        kf_CD4_N_CD28_TRGT_CD38*R_TRGT_CD38_tsAb*CD4_N - kb1_CD4_EM_CD28_TRGT_CD38 - kf_CD4_EM_CD28_TRGT_CD38*
       R_TRGT_CD38_tsAb*CD4_EM - kb1_CD4_A_CD28_TRGT_CD38 - kf_CD4_A_CD28_TRGT_CD38*R_TRGT_CD38_tsAb*CD4_A -
-       kb1_MM_CD28_TRGT_CD38 - kf_MM_CD28_TRGT_CD38*R_TRGT_CD38_tsAb*MM + kdis*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb +
-       kdis*S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb + kdis*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb + kdis*
-      S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb + kdis*S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD38_tsAb + kdis*S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb +
-       kdis*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb + kdis*S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb + kdis*
-      S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb + kdis*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb + kdis*
-      S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD38_tsAb + kdis*S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb + kdis*S_MM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb
+       kb1_MM_CD28_TRGT_CD38 - kf_MM_CD28_TRGT_CD38*R_TRGT_CD38_tsAb*MM + k_dis*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb +
+       k_dis*S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb + k_dis*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb + k_dis*
+      S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb + k_dis*S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD38_tsAb + k_dis*S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb +
+       k_dis*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb + k_dis*S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb + k_dis*
+      S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb + k_dis*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb + k_dis*
+      S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD38_tsAb + k_dis*S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb + k_dis*S_MM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb
     d/dt(R_sCD38_CD38_tsAb) <- -kdeg_sCD38*R_sCD38_CD38_tsAb + kon_cd38*R_sCD38_CD38*tsAb - koff_cd38*
       R_sCD38_CD38_tsAb
     d/dt(R_CD8_N_CD28) <- +ksyn_CD8_N*cd28per_cd8 - kdeg_CD8_N*R_CD8_N_CD28 - kon_cd28*R_CD8_N_CD28*tsAb +
@@ -6143,15 +6143,15 @@ Abrams_2022_sar442257_qsp <- function() {
       R_CD8_N_CD28*CD4_N - kb2_CD4_EM_CD3_CD8_N_CD28 - kf_CD4_EM_CD3_CD8_N_CD28*R_CD8_N_CD28*CD4_EM -
        kb2_CD4_A_CD3_CD8_N_CD28 - kf_CD4_A_CD3_CD8_N_CD28*R_CD8_N_CD28*CD4_A - kf_CD8_N_CD3_TRGT_CD38*
       R_CD8_N_CD28*TRGT - kf_CD8_N_CD3_MM_CD38*R_CD8_N_CD28*MM - kb1_CD8_N_CD28_TRGT_CD38 - kf_CD8_N_CD28_TRGT_CD38*
-      R_CD8_N_CD28*TRGT - kb1_CD8_N_CD28_MM_CD38 - kf_CD8_N_CD28_MM_CD38*R_CD8_N_CD28*MM + kdis*S_CD4_A_CD3_CD8_N_CD28_Br +
-       kdis*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD28 + kdis*S_CD4_EM_CD3_CD8_N_CD28_Br + kdis*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD28 +
-       kdis*S_CD4_N_CD3_CD8_N_CD28_Br + kdis*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD28 + kdis*S_CD8_A_CD3_CD8_N_CD28_Br +
-       kdis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD28 + kdis*S_CD8_EM_CD3_CD8_N_CD28_Br + kdis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD28 +
-       kdis*S_CD8_N_CD28_MM_CD38_Br + kdis*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD28 + kdis*S_CD8_N_CD28_TRGT_CD38_Br +
-       kdis*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD28 + kdis*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28 + kdis*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28 +
-       kdis*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28 + kdis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28 + kdis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28 +
-       kdis*S_CD8_N_CD3_CD8_N_CD28_Br + kdis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28 + kdis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28 +
-       kdis*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28 + kdis*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28 + kdis*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28
+      R_CD8_N_CD28*TRGT - kb1_CD8_N_CD28_MM_CD38 - kf_CD8_N_CD28_MM_CD38*R_CD8_N_CD28*MM + k_dis*S_CD4_A_CD3_CD8_N_CD28_Br +
+       k_dis*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD28 + k_dis*S_CD4_EM_CD3_CD8_N_CD28_Br + k_dis*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD28 +
+       k_dis*S_CD4_N_CD3_CD8_N_CD28_Br + k_dis*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD28 + k_dis*S_CD8_A_CD3_CD8_N_CD28_Br +
+       k_dis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD28 + k_dis*S_CD8_EM_CD3_CD8_N_CD28_Br + k_dis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD28 +
+       k_dis*S_CD8_N_CD28_MM_CD38_Br + k_dis*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD28 + k_dis*S_CD8_N_CD28_TRGT_CD38_Br +
+       k_dis*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD28 + k_dis*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28 + k_dis*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28 +
+       k_dis*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28 + k_dis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28 + k_dis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28 +
+       k_dis*S_CD8_N_CD3_CD8_N_CD28_Br + k_dis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28 + k_dis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28 +
+       k_dis*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28 + k_dis*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28 + k_dis*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28
     d/dt(R_CD8_EM_CD28) <- +ksyn_CD8_EM*cd28per_cd8 - kdeg_CD8_EM*R_CD8_EM_CD28 - kon_cd28*R_CD8_EM_CD28*
       tsAb + koff_cd28*R_CD8_EM_CD28_tsAb - kb2_CD8_N_CD3_CD8_EM_CD28 - kf_CD8_N_CD3_CD8_EM_CD28*R_CD8_EM_CD28*
       CD8_N - kf_CD8_EM_CD3_CD8_N_CD28*R_CD8_EM_CD28*CD8_N - kb2_CD8_EM_CD3_CD8_EM_CD28 - kf_CD8_EM_CD3_CD8_EM_CD28*
@@ -6163,15 +6163,15 @@ Abrams_2022_sar442257_qsp <- function() {
       R_CD8_EM_CD28*CD4_EM - kb2_CD4_A_CD3_CD8_EM_CD28 - kf_CD4_A_CD3_CD8_EM_CD28*R_CD8_EM_CD28*CD4_A -
        kf_CD8_EM_CD3_TRGT_CD38*R_CD8_EM_CD28*TRGT - kf_CD8_EM_CD3_MM_CD38*R_CD8_EM_CD28*MM - kb1_CD8_EM_CD28_TRGT_CD38 -
        kf_CD8_EM_CD28_TRGT_CD38*R_CD8_EM_CD28*TRGT - kb1_CD8_EM_CD28_MM_CD38 - kf_CD8_EM_CD28_MM_CD38*
-      R_CD8_EM_CD28*MM + kdis*S_CD4_A_CD3_CD8_EM_CD28_Br + kdis*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28 +
-       kdis*S_CD4_EM_CD3_CD8_EM_CD28_Br + kdis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28 + kdis*S_CD4_N_CD3_CD8_EM_CD28_Br +
-       kdis*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28 + kdis*S_CD8_A_CD3_CD8_EM_CD28_Br + kdis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28 +
-       kdis*S_CD8_EM_CD28_MM_CD38_Br + kdis*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD28 + kdis*S_CD8_EM_CD28_TRGT_CD38_Br +
-       kdis*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD28 + kdis*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD28 + kdis*
-      S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD28 + kdis*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD28 + kdis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD28 +
-       kdis*S_CD8_EM_CD3_CD8_EM_CD28_Br + kdis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28 + kdis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28 +
-       kdis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD28 + kdis*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD28 + kdis*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD28 +
-       kdis*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28 + kdis*S_CD8_N_CD3_CD8_EM_CD28_Br + kdis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28
+      R_CD8_EM_CD28*MM + k_dis*S_CD4_A_CD3_CD8_EM_CD28_Br + k_dis*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28 +
+       k_dis*S_CD4_EM_CD3_CD8_EM_CD28_Br + k_dis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28 + k_dis*S_CD4_N_CD3_CD8_EM_CD28_Br +
+       k_dis*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28 + k_dis*S_CD8_A_CD3_CD8_EM_CD28_Br + k_dis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28 +
+       k_dis*S_CD8_EM_CD28_MM_CD38_Br + k_dis*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD28 + k_dis*S_CD8_EM_CD28_TRGT_CD38_Br +
+       k_dis*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD28 + k_dis*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD28 + k_dis*
+      S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD28 + k_dis*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD28 + k_dis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD28 +
+       k_dis*S_CD8_EM_CD3_CD8_EM_CD28_Br + k_dis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28 + k_dis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28 +
+       k_dis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD28 + k_dis*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD28 + k_dis*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD28 +
+       k_dis*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28 + k_dis*S_CD8_N_CD3_CD8_EM_CD28_Br + k_dis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28
     d/dt(R_CD8_A_CD28) <- -kdeg_CD8_A*R_CD8_A_CD28 + kpr_cd8*CD8_A*cd28per_cd8 - kon_cd28*R_CD8_A_CD28*
       tsAb + koff_cd28*R_CD8_A_CD28_tsAb - kb2_CD8_N_CD3_CD8_A_CD28 - kf_CD8_N_CD3_CD8_A_CD28*R_CD8_A_CD28*
       CD8_N - kb2_CD8_EM_CD3_CD8_A_CD28 - kf_CD8_EM_CD3_CD8_A_CD28*R_CD8_A_CD28*CD8_EM - kf_CD8_A_CD3_CD8_N_CD28*
@@ -6182,18 +6182,18 @@ Abrams_2022_sar442257_qsp <- function() {
       CD4_N - kb2_CD4_EM_CD3_CD8_A_CD28 - kf_CD4_EM_CD3_CD8_A_CD28*R_CD8_A_CD28*CD4_EM - kb2_CD4_A_CD3_CD8_A_CD28 -
        kf_CD4_A_CD3_CD8_A_CD28*R_CD8_A_CD28*CD4_A - kf_CD8_A_CD3_TRGT_CD38*R_CD8_A_CD28*TRGT - kf_CD8_A_CD3_MM_CD38*
       R_CD8_A_CD28*MM - kb1_CD8_A_CD28_TRGT_CD38 - kf_CD8_A_CD28_TRGT_CD38*R_CD8_A_CD28*TRGT - kb1_CD8_A_CD28_MM_CD38 -
-       kf_CD8_A_CD28_MM_CD38*R_CD8_A_CD28*MM + kkillmm_cd8*S_CD8_A_CD28_MM_CD38_Br + kkillmm_cd8*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD28 +
-       kkilltrgt_cd8*S_CD8_A_CD28_TRGT_CD38_Br + kkilltrgt_cd8*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28 + kkillmm_cd8*
-      S_CD8_A_CD3_MM_CD28_R_CD8_A_CD28 + kkillmm_cd8*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD28 + kkilltrgt_cd8*
-      S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28 + kdis*S_CD4_A_CD3_CD8_A_CD28_Br + kdis*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD28 +
-       kdis*S_CD4_EM_CD3_CD8_A_CD28_Br + kdis*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD28 + kdis*S_CD4_N_CD3_CD8_A_CD28_Br +
-       kdis*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD28 + kdis*S_CD8_A_CD28_TRGT_CD38_Br + kdis*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28 +
-       kdis*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD28 + kdis*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD28 + kdis*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD28 +
-       kdis*S_CD8_A_CD3_CD8_A_CD28_Br + kdis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28 + kdis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28 +
-       kdis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD28 + kdis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD28 + kdis*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28 +
-       kdis*S_CD8_EM_CD3_CD8_A_CD28_Br + kdis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD28 + kdis*S_CD8_N_CD3_CD8_A_CD28_Br +
-       kdis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD28 + kdis*S_CD8_A_CD28_MM_CD38_MUT_Br + kdis*S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD28 +
-       kdis*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD28 + kdis*S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD28
+       kf_CD8_A_CD28_MM_CD38*R_CD8_A_CD28*MM + kkill_mm_cd8*S_CD8_A_CD28_MM_CD38_Br + kkill_mm_cd8*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD28 +
+       kkill_trgt_cd8*S_CD8_A_CD28_TRGT_CD38_Br + kkill_trgt_cd8*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28 + kkill_mm_cd8*
+      S_CD8_A_CD3_MM_CD28_R_CD8_A_CD28 + kkill_mm_cd8*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD28 + kkill_trgt_cd8*
+      S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28 + k_dis*S_CD4_A_CD3_CD8_A_CD28_Br + k_dis*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD28 +
+       k_dis*S_CD4_EM_CD3_CD8_A_CD28_Br + k_dis*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD28 + k_dis*S_CD4_N_CD3_CD8_A_CD28_Br +
+       k_dis*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD28 + k_dis*S_CD8_A_CD28_TRGT_CD38_Br + k_dis*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28 +
+       k_dis*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD28 + k_dis*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD28 + k_dis*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD28 +
+       k_dis*S_CD8_A_CD3_CD8_A_CD28_Br + k_dis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28 + k_dis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28 +
+       k_dis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD28 + k_dis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD28 + k_dis*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28 +
+       k_dis*S_CD8_EM_CD3_CD8_A_CD28_Br + k_dis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD28 + k_dis*S_CD8_N_CD3_CD8_A_CD28_Br +
+       k_dis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD28 + k_dis*S_CD8_A_CD28_MM_CD38_MUT_Br + k_dis*S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD28 +
+       k_dis*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD28 + k_dis*S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD28
     d/dt(R_CD4_N_CD28) <- +ksyn_CD4_N*cd28per_cd4 - kdeg_CD4_N*R_CD4_N_CD28 - kon_cd28*R_CD4_N_CD28*tsAb +
        koff_cd28*R_CD4_N_CD28_tsAb - kb2_CD8_N_CD3_CD4_N_CD28 - kf_CD8_N_CD3_CD4_N_CD28*R_CD4_N_CD28*
       CD8_N - kb2_CD8_EM_CD3_CD4_N_CD28 - kf_CD8_EM_CD3_CD4_N_CD28*R_CD4_N_CD28*CD8_EM - kb2_CD8_A_CD3_CD4_N_CD28 -
@@ -6204,15 +6204,15 @@ Abrams_2022_sar442257_qsp <- function() {
        kf_CD4_EM_CD3_CD4_N_CD28*R_CD4_N_CD28*CD4_EM - kb2_CD4_A_CD3_CD4_N_CD28 - kf_CD4_A_CD3_CD4_N_CD28*
       R_CD4_N_CD28*CD4_A - kf_CD4_N_CD3_TRGT_CD38*R_CD4_N_CD28*TRGT - kf_CD4_N_CD3_MM_CD38*R_CD4_N_CD28*
       MM - kb1_CD4_N_CD28_TRGT_CD38 - kf_CD4_N_CD28_TRGT_CD38*R_CD4_N_CD28*TRGT - kb1_CD4_N_CD28_MM_CD38 -
-       kf_CD4_N_CD28_MM_CD38*R_CD4_N_CD28*MM + kdis*S_CD4_A_CD3_CD4_N_CD28_Br + kdis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD28 +
-       kdis*S_CD4_EM_CD3_CD4_N_CD28_Br + kdis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD28 + kdis*S_CD4_N_CD28_MM_CD38_Br +
-       kdis*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD28 + kdis*S_CD4_N_CD28_TRGT_CD38_Br + kdis*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD28 +
-       kdis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28 + kdis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28 + kdis*S_CD4_N_CD3_CD4_N_CD28_Br +
-       kdis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28 + kdis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28 + kdis*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28 +
-       kdis*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28 + kdis*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28 + kdis*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28 +
-       kdis*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28 + kdis*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28 + kdis*S_CD8_A_CD3_CD4_N_CD28_Br +
-       kdis*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD28 + kdis*S_CD8_EM_CD3_CD4_N_CD28_Br + kdis*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD28 +
-       kdis*S_CD8_N_CD3_CD4_N_CD28_Br + kdis*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD28
+       kf_CD4_N_CD28_MM_CD38*R_CD4_N_CD28*MM + k_dis*S_CD4_A_CD3_CD4_N_CD28_Br + k_dis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD28 +
+       k_dis*S_CD4_EM_CD3_CD4_N_CD28_Br + k_dis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD28 + k_dis*S_CD4_N_CD28_MM_CD38_Br +
+       k_dis*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD28 + k_dis*S_CD4_N_CD28_TRGT_CD38_Br + k_dis*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD28 +
+       k_dis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28 + k_dis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28 + k_dis*S_CD4_N_CD3_CD4_N_CD28_Br +
+       k_dis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28 + k_dis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28 + k_dis*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28 +
+       k_dis*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28 + k_dis*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28 + k_dis*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28 +
+       k_dis*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28 + k_dis*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28 + k_dis*S_CD8_A_CD3_CD4_N_CD28_Br +
+       k_dis*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD28 + k_dis*S_CD8_EM_CD3_CD4_N_CD28_Br + k_dis*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD28 +
+       k_dis*S_CD8_N_CD3_CD4_N_CD28_Br + k_dis*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD28
     d/dt(R_CD4_EM_CD28) <- +ksyn_CD4_EM*cd28per_cd4 - kdeg_CD4_EM*R_CD4_EM_CD28 - kon_cd28*R_CD4_EM_CD28*
       tsAb + koff_cd28*R_CD4_EM_CD28_tsAb - kb2_CD8_N_CD3_CD4_EM_CD28 - kf_CD8_N_CD3_CD4_EM_CD28*R_CD4_EM_CD28*
       CD8_N - kb2_CD8_EM_CD3_CD4_EM_CD28 - kf_CD8_EM_CD3_CD4_EM_CD28*R_CD4_EM_CD28*CD8_EM - kb2_CD8_A_CD3_CD4_EM_CD28 -
@@ -6224,16 +6224,16 @@ Abrams_2022_sar442257_qsp <- function() {
        kf_CD4_EM_CD3_MM_CD28*R_CD4_EM_CD28*MM - kb2_CD4_A_CD3_CD4_EM_CD28 - kf_CD4_A_CD3_CD4_EM_CD28*
       R_CD4_EM_CD28*CD4_A - kf_CD4_EM_CD3_TRGT_CD38*R_CD4_EM_CD28*TRGT - kf_CD4_EM_CD3_MM_CD38*R_CD4_EM_CD28*
       MM - kb1_CD4_EM_CD28_TRGT_CD38 - kf_CD4_EM_CD28_TRGT_CD38*R_CD4_EM_CD28*TRGT - kb1_CD4_EM_CD28_MM_CD38 -
-       kf_CD4_EM_CD28_MM_CD38*R_CD4_EM_CD28*MM + kdis*S_CD4_A_CD3_CD4_EM_CD28_Br + kdis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28 +
-       kdis*S_CD4_EM_CD28_MM_CD38_Br + kdis*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD28 + kdis*S_CD4_EM_CD28_TRGT_CD38_Br +
-       kdis*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD28 + kdis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD28 + kdis*
-      S_CD4_EM_CD3_CD4_EM_CD28_Br + kdis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28 + kdis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28 +
-       kdis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD28 + kdis*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD28 + kdis*
-      S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD28 + kdis*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD28 + kdis*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD28 +
-       kdis*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD28 + kdis*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28 + kdis*S_CD4_N_CD3_CD4_EM_CD28_Br +
-       kdis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28 + kdis*S_CD8_A_CD3_CD4_EM_CD28_Br + kdis*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28 +
-       kdis*S_CD8_EM_CD3_CD4_EM_CD28_Br + kdis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28 + kdis*S_CD8_N_CD3_CD4_EM_CD28_Br +
-       kdis*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28
+       kf_CD4_EM_CD28_MM_CD38*R_CD4_EM_CD28*MM + k_dis*S_CD4_A_CD3_CD4_EM_CD28_Br + k_dis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28 +
+       k_dis*S_CD4_EM_CD28_MM_CD38_Br + k_dis*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD28 + k_dis*S_CD4_EM_CD28_TRGT_CD38_Br +
+       k_dis*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD28 + k_dis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD28 + k_dis*
+      S_CD4_EM_CD3_CD4_EM_CD28_Br + k_dis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28 + k_dis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28 +
+       k_dis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD28 + k_dis*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD28 + k_dis*
+      S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD28 + k_dis*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD28 + k_dis*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD28 +
+       k_dis*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD28 + k_dis*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28 + k_dis*S_CD4_N_CD3_CD4_EM_CD28_Br +
+       k_dis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28 + k_dis*S_CD8_A_CD3_CD4_EM_CD28_Br + k_dis*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28 +
+       k_dis*S_CD8_EM_CD3_CD4_EM_CD28_Br + k_dis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28 + k_dis*S_CD8_N_CD3_CD4_EM_CD28_Br +
+       k_dis*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28
     d/dt(R_CD4_A_CD28) <- -kdeg_CD4_A*R_CD4_A_CD28 + kpr_cd4*CD4_A*cd28per_cd4 - kon_cd28*R_CD4_A_CD28*
       tsAb + koff_cd28*R_CD4_A_CD28_tsAb - kb2_CD8_N_CD3_CD4_A_CD28 - kf_CD8_N_CD3_CD4_A_CD28*R_CD4_A_CD28*
       CD8_N - kb2_CD8_EM_CD3_CD4_A_CD28 - kf_CD8_EM_CD3_CD4_A_CD28*R_CD4_A_CD28*CD8_EM - kb2_CD8_A_CD3_CD4_A_CD28 -
@@ -6244,19 +6244,19 @@ Abrams_2022_sar442257_qsp <- function() {
       CD4_EM - kb2_CD4_A_CD3_CD4_A_CD28 - kf_CD4_A_CD3_CD4_A_CD28*R_CD4_A_CD28*CD4_A - kf_CD4_A_CD3_CD4_A_CD28*
       R_CD4_A_CD28*CD4_A - kf_CD4_A_CD3_MM_CD28*R_CD4_A_CD28*MM - kf_CD4_A_CD3_TRGT_CD38*R_CD4_A_CD28*
       TRGT - kf_CD4_A_CD3_MM_CD38*R_CD4_A_CD28*MM - kb1_CD4_A_CD28_TRGT_CD38 - kf_CD4_A_CD28_TRGT_CD38*
-      R_CD4_A_CD28*TRGT - kb1_CD4_A_CD28_MM_CD38 - kf_CD4_A_CD28_MM_CD38*R_CD4_A_CD28*MM + kkillmm_cd4*
-      S_CD4_A_CD28_MM_CD38_Br + kkillmm_cd4*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD28 + kkilltrgt_cd4*S_CD4_A_CD28_TRGT_CD38_Br +
-       kkilltrgt_cd4*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28 + kkillmm_cd4*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD28 +
-       kkillmm_cd4*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD28 + kkilltrgt_cd4*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28 +
-       kdis*S_CD4_A_CD28_TRGT_CD38_Br + kdis*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28 + kdis*S_CD4_A_CD3_CD4_A_CD28_Br +
-       kdis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28 + kdis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28 + kdis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD28 +
-       kdis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD28 + kdis*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD28 + kdis*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD28 +
-       kdis*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD28 + kdis*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28 + kdis*S_CD4_EM_CD3_CD4_A_CD28_Br +
-       kdis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD28 + kdis*S_CD4_N_CD3_CD4_A_CD28_Br + kdis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD28 +
-       kdis*S_CD8_A_CD3_CD4_A_CD28_Br + kdis*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD28 + kdis*S_CD8_EM_CD3_CD4_A_CD28_Br +
-       kdis*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD28 + kdis*S_CD8_N_CD3_CD4_A_CD28_Br + kdis*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD28 +
-       kdis*S_CD4_A_CD28_MM_CD38_MUT_Br + kdis*S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD28 + kdis*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD28 +
-       kdis*S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD28
+      R_CD4_A_CD28*TRGT - kb1_CD4_A_CD28_MM_CD38 - kf_CD4_A_CD28_MM_CD38*R_CD4_A_CD28*MM + kkill_mm_cd4*
+      S_CD4_A_CD28_MM_CD38_Br + kkill_mm_cd4*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD28 + kkill_trgt_cd4*S_CD4_A_CD28_TRGT_CD38_Br +
+       kkill_trgt_cd4*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28 + kkill_mm_cd4*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD28 +
+       kkill_mm_cd4*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD28 + kkill_trgt_cd4*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28 +
+       k_dis*S_CD4_A_CD28_TRGT_CD38_Br + k_dis*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28 + k_dis*S_CD4_A_CD3_CD4_A_CD28_Br +
+       k_dis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28 + k_dis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28 + k_dis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD28 +
+       k_dis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD28 + k_dis*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD28 + k_dis*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD28 +
+       k_dis*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD28 + k_dis*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28 + k_dis*S_CD4_EM_CD3_CD4_A_CD28_Br +
+       k_dis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD28 + k_dis*S_CD4_N_CD3_CD4_A_CD28_Br + k_dis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD28 +
+       k_dis*S_CD8_A_CD3_CD4_A_CD28_Br + k_dis*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD28 + k_dis*S_CD8_EM_CD3_CD4_A_CD28_Br +
+       k_dis*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD28 + k_dis*S_CD8_N_CD3_CD4_A_CD28_Br + k_dis*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD28 +
+       k_dis*S_CD4_A_CD28_MM_CD38_MUT_Br + k_dis*S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD28 + k_dis*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD28 +
+       k_dis*S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD28
     d/dt(R_MM_CD28) <- -kdeg_MM*R_MM_CD28 + kpr_mm*(1 - MM/c_m_mm)*MM*cd28per_mm - kon_cd28*R_MM_CD28*
       tsAb + koff_cd28*R_MM_CD28_tsAb - kb2_CD8_N_CD3_MM_CD28 - kf_CD8_N_CD3_MM_CD28*R_MM_CD28*CD8_N -
        kb2_CD8_EM_CD3_MM_CD28 - kf_CD8_EM_CD3_MM_CD28*R_MM_CD28*CD8_EM - kb2_CD8_A_CD3_MM_CD28 - kf_CD8_A_CD3_MM_CD28*
@@ -6268,27 +6268,27 @@ Abrams_2022_sar442257_qsp <- function() {
       R_MM_CD28*CD8_EM - kf_CD8_A_CD28_MM_CD38*R_MM_CD28*CD8_A - kf_CD4_N_CD28_MM_CD38*R_MM_CD28*CD4_N -
        kf_CD4_EM_CD28_MM_CD38*R_MM_CD28*CD4_EM - kf_CD4_A_CD28_MM_CD38*R_MM_CD28*CD4_A - kb1_MM_CD28_TRGT_CD38 -
        kf_MM_CD28_TRGT_CD38*R_MM_CD28*TRGT - kb1_MM_CD28_MM_CD38 - kf_MM_CD28_MM_CD38*R_MM_CD28*MM - kf_MM_CD28_MM_CD38*
-      R_MM_CD28*MM + kdis*S_CD4_EM_CD28_MM_CD38_R_MM_CD28 + kdis*S_CD4_EM_CD3_MM_CD28_Br + kdis*S_CD4_EM_CD3_MM_CD28_R_MM_CD28 +
-       kdis*S_CD4_EM_CD3_MM_CD38_R_MM_CD28 + kdis*S_CD4_N_CD28_MM_CD38_R_MM_CD28 + kdis*S_CD4_N_CD3_MM_CD28_Br +
-       kdis*S_CD4_N_CD3_MM_CD28_R_MM_CD28 + kdis*S_CD4_N_CD3_MM_CD38_R_MM_CD28 + kdis*S_CD8_EM_CD28_MM_CD38_R_MM_CD28 +
-       kdis*S_CD8_EM_CD3_MM_CD28_Br + kdis*S_CD8_EM_CD3_MM_CD28_R_MM_CD28 + kdis*S_CD8_EM_CD3_MM_CD38_R_MM_CD28 +
-       kdis*S_CD8_N_CD28_MM_CD38_R_MM_CD28 + kdis*S_CD8_N_CD3_MM_CD28_Br + kdis*S_CD8_N_CD3_MM_CD28_R_MM_CD28 +
-       kdis*S_CD8_N_CD3_MM_CD38_R_MM_CD28 + kdis*S_MM_CD28_MM_CD38_Br + kdis*S_MM_CD28_MM_CD38_R_MM_CD28 +
-       kdis*S_MM_CD28_MM_CD38_R_MM_CD28 + kdis*S_MM_CD28_TRGT_CD38_Br + kdis*S_MM_CD28_TRGT_CD38_R_MM_CD28 +
-       kdis*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD28 + kdis*S_CD4_A_CD3_MM_CD28_MUT_Br + kdis*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD28 +
-       kdis*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD28 + kdis*S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD28 + kdis*S_CD8_A_CD3_MM_CD28_MUT_Br +
-       kdis*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD28 + kdis*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD28
+      R_MM_CD28*MM + k_dis*S_CD4_EM_CD28_MM_CD38_R_MM_CD28 + k_dis*S_CD4_EM_CD3_MM_CD28_Br + k_dis*S_CD4_EM_CD3_MM_CD28_R_MM_CD28 +
+       k_dis*S_CD4_EM_CD3_MM_CD38_R_MM_CD28 + k_dis*S_CD4_N_CD28_MM_CD38_R_MM_CD28 + k_dis*S_CD4_N_CD3_MM_CD28_Br +
+       k_dis*S_CD4_N_CD3_MM_CD28_R_MM_CD28 + k_dis*S_CD4_N_CD3_MM_CD38_R_MM_CD28 + k_dis*S_CD8_EM_CD28_MM_CD38_R_MM_CD28 +
+       k_dis*S_CD8_EM_CD3_MM_CD28_Br + k_dis*S_CD8_EM_CD3_MM_CD28_R_MM_CD28 + k_dis*S_CD8_EM_CD3_MM_CD38_R_MM_CD28 +
+       k_dis*S_CD8_N_CD28_MM_CD38_R_MM_CD28 + k_dis*S_CD8_N_CD3_MM_CD28_Br + k_dis*S_CD8_N_CD3_MM_CD28_R_MM_CD28 +
+       k_dis*S_CD8_N_CD3_MM_CD38_R_MM_CD28 + k_dis*S_MM_CD28_MM_CD38_Br + k_dis*S_MM_CD28_MM_CD38_R_MM_CD28 +
+       k_dis*S_MM_CD28_MM_CD38_R_MM_CD28 + k_dis*S_MM_CD28_TRGT_CD38_Br + k_dis*S_MM_CD28_TRGT_CD38_R_MM_CD28 +
+       k_dis*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD28 + k_dis*S_CD4_A_CD3_MM_CD28_MUT_Br + k_dis*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD28 +
+       k_dis*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD28 + k_dis*S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD28 + k_dis*S_CD8_A_CD3_MM_CD28_MUT_Br +
+       k_dis*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD28 + k_dis*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD28
     d/dt(R_TRGT_CD28) <- -kdeg_TRGT*R_TRGT_CD28 - kon_cd28*R_TRGT_CD28*tsAb + koff_cd28*R_TRGT_CD28_tsAb -
        kf_CD8_N_CD3_TRGT_CD38*R_TRGT_CD28*CD8_N - kf_CD8_EM_CD3_TRGT_CD38*R_TRGT_CD28*CD8_EM - kf_CD8_A_CD3_TRGT_CD38*
       R_TRGT_CD28*CD8_A - kf_CD4_N_CD3_TRGT_CD38*R_TRGT_CD28*CD4_N - kf_CD4_EM_CD3_TRGT_CD38*R_TRGT_CD28*
       CD4_EM - kf_CD4_A_CD3_TRGT_CD38*R_TRGT_CD28*CD4_A - kf_CD8_N_CD28_TRGT_CD38*R_TRGT_CD28*CD8_N -
        kf_CD8_EM_CD28_TRGT_CD38*R_TRGT_CD28*CD8_EM - kf_CD8_A_CD28_TRGT_CD38*R_TRGT_CD28*CD8_A - kf_CD4_N_CD28_TRGT_CD38*
       R_TRGT_CD28*CD4_N - kf_CD4_EM_CD28_TRGT_CD38*R_TRGT_CD28*CD4_EM - kf_CD4_A_CD28_TRGT_CD38*R_TRGT_CD28*
-      CD4_A - kf_MM_CD28_TRGT_CD38*R_TRGT_CD28*MM + kdis*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28 + kdis*S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28 +
-       kdis*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD28 + kdis*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD28 + kdis*S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD28 +
-       kdis*S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD28 + kdis*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28 + kdis*S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28 +
-       kdis*S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD28 + kdis*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD28 + kdis*S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD28 +
-       kdis*S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD28 + kdis*S_MM_CD28_TRGT_CD38_R_TRGT_CD28
+      CD4_A - kf_MM_CD28_TRGT_CD38*R_TRGT_CD28*MM + k_dis*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28 + k_dis*S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28 +
+       k_dis*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD28 + k_dis*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD28 + k_dis*S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD28 +
+       k_dis*S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD28 + k_dis*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28 + k_dis*S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28 +
+       k_dis*S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD28 + k_dis*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD28 + k_dis*S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD28 +
+       k_dis*S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD28 + k_dis*S_MM_CD28_TRGT_CD38_R_TRGT_CD28
     d/dt(R_CD8_N_CD28_tsAb) <- -kdeg_CD8_N*R_CD8_N_CD28_tsAb + kon_cd28*R_CD8_N_CD28*tsAb - koff_cd28*
       R_CD8_N_CD28_tsAb - kb1_CD8_N_CD3_CD8_N_CD28 - kf_CD8_N_CD3_CD8_N_CD28*R_CD8_N_CD28_tsAb*CD8_N -
        kf_CD8_N_CD3_CD8_N_CD28*R_CD8_N_CD28_tsAb*CD8_N - kf_CD8_N_CD3_CD8_EM_CD28*R_CD8_N_CD28_tsAb*CD8_EM -
@@ -6300,15 +6300,15 @@ Abrams_2022_sar442257_qsp <- function() {
        kf_CD4_EM_CD3_CD8_N_CD28*R_CD8_N_CD28_tsAb*CD4_EM - kb1_CD4_A_CD3_CD8_N_CD28 - kf_CD4_A_CD3_CD8_N_CD28*
       R_CD8_N_CD28_tsAb*CD4_A - kf_CD8_N_CD3_TRGT_CD38*R_CD8_N_CD28_tsAb*TRGT - kf_CD8_N_CD3_MM_CD38*
       R_CD8_N_CD28_tsAb*MM - kb2_CD8_N_CD28_TRGT_CD38 - kf_CD8_N_CD28_TRGT_CD38*R_CD8_N_CD28_tsAb*TRGT -
-       kb2_CD8_N_CD28_MM_CD38 - kf_CD8_N_CD28_MM_CD38*R_CD8_N_CD28_tsAb*MM + kdis*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb +
-       kdis*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb + kdis*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb +
-       kdis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb + kdis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb +
-       kdis*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD28_tsAb + kdis*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD28_tsAb + kdis*
-      S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28_tsAb + kdis*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28_tsAb + kdis*
-      S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28_tsAb + kdis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28_tsAb + kdis*
-      S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28_tsAb + kdis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb + kdis*
-      S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb + kdis*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28_tsAb + kdis*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28_tsAb +
-       kdis*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28_tsAb
+       kb2_CD8_N_CD28_MM_CD38 - kf_CD8_N_CD28_MM_CD38*R_CD8_N_CD28_tsAb*MM + k_dis*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb +
+       k_dis*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb + k_dis*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb +
+       k_dis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb + k_dis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb +
+       k_dis*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD28_tsAb + k_dis*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD28_tsAb + k_dis*
+      S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28_tsAb + k_dis*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28_tsAb + k_dis*
+      S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28_tsAb + k_dis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28_tsAb + k_dis*
+      S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28_tsAb + k_dis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb + k_dis*
+      S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb + k_dis*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28_tsAb + k_dis*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28_tsAb +
+       k_dis*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28_tsAb
     d/dt(R_CD8_EM_CD28_tsAb) <- -kdeg_CD8_EM*R_CD8_EM_CD28_tsAb + kon_cd28*R_CD8_EM_CD28*tsAb - koff_cd28*
       R_CD8_EM_CD28_tsAb - kb1_CD8_N_CD3_CD8_EM_CD28 - kf_CD8_N_CD3_CD8_EM_CD28*R_CD8_EM_CD28_tsAb*CD8_N -
        kf_CD8_EM_CD3_CD8_N_CD28*R_CD8_EM_CD28_tsAb*CD8_N - kb1_CD8_EM_CD3_CD8_EM_CD28 - kf_CD8_EM_CD3_CD8_EM_CD28*
@@ -6320,15 +6320,15 @@ Abrams_2022_sar442257_qsp <- function() {
        kf_CD4_EM_CD3_CD8_EM_CD28*R_CD8_EM_CD28_tsAb*CD4_EM - kb1_CD4_A_CD3_CD8_EM_CD28 - kf_CD4_A_CD3_CD8_EM_CD28*
       R_CD8_EM_CD28_tsAb*CD4_A - kf_CD8_EM_CD3_TRGT_CD38*R_CD8_EM_CD28_tsAb*TRGT - kf_CD8_EM_CD3_MM_CD38*
       R_CD8_EM_CD28_tsAb*MM - kb2_CD8_EM_CD28_TRGT_CD38 - kf_CD8_EM_CD28_TRGT_CD38*R_CD8_EM_CD28_tsAb*
-      TRGT - kb2_CD8_EM_CD28_MM_CD38 - kf_CD8_EM_CD28_MM_CD38*R_CD8_EM_CD28_tsAb*MM + kdis*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb +
-       kdis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb + kdis*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb +
-       kdis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb + kdis*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD28_tsAb +
-       kdis*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD28_tsAb + kdis*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD28_tsAb +
-       kdis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD28_tsAb + kdis*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD28_tsAb +
-       kdis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD28_tsAb + kdis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb +
-       kdis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb + kdis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD28_tsAb +
-       kdis*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD28_tsAb + kdis*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD28_tsAb + kdis*
-      S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28_tsAb + kdis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb
+      TRGT - kb2_CD8_EM_CD28_MM_CD38 - kf_CD8_EM_CD28_MM_CD38*R_CD8_EM_CD28_tsAb*MM + k_dis*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb +
+       k_dis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb + k_dis*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb +
+       k_dis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb + k_dis*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD28_tsAb +
+       k_dis*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD28_tsAb + k_dis*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD28_tsAb +
+       k_dis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD28_tsAb + k_dis*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD28_tsAb +
+       k_dis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD28_tsAb + k_dis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb +
+       k_dis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb + k_dis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD28_tsAb +
+       k_dis*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD28_tsAb + k_dis*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD28_tsAb + k_dis*
+      S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28_tsAb + k_dis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb
     d/dt(R_CD8_A_CD28_tsAb) <- -kdeg_CD8_A*R_CD8_A_CD28_tsAb + kon_cd28*R_CD8_A_CD28*tsAb - koff_cd28*
       R_CD8_A_CD28_tsAb - kb1_CD8_N_CD3_CD8_A_CD28 - kf_CD8_N_CD3_CD8_A_CD28*R_CD8_A_CD28_tsAb*CD8_N -
        kb1_CD8_EM_CD3_CD8_A_CD28 - kf_CD8_EM_CD3_CD8_A_CD28*R_CD8_A_CD28_tsAb*CD8_EM - kf_CD8_A_CD3_CD8_N_CD28*
@@ -6340,18 +6340,18 @@ Abrams_2022_sar442257_qsp <- function() {
       R_CD8_A_CD28_tsAb*CD4_EM - kb1_CD4_A_CD3_CD8_A_CD28 - kf_CD4_A_CD3_CD8_A_CD28*R_CD8_A_CD28_tsAb*
       CD4_A - kf_CD8_A_CD3_TRGT_CD38*R_CD8_A_CD28_tsAb*TRGT - kf_CD8_A_CD3_MM_CD38*R_CD8_A_CD28_tsAb*
       MM - kb2_CD8_A_CD28_TRGT_CD38 - kf_CD8_A_CD28_TRGT_CD38*R_CD8_A_CD28_tsAb*TRGT - kb2_CD8_A_CD28_MM_CD38 -
-       kf_CD8_A_CD28_MM_CD38*R_CD8_A_CD28_tsAb*MM + kkillmm_cd8*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD28_tsAb +
-       kkilltrgt_cd8*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28_tsAb + kkillmm_cd8*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD28_tsAb +
-       kkillmm_cd8*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD28_tsAb + kkilltrgt_cd8*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28_tsAb +
-       kdis*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb + kdis*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb +
-       kdis*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb + kdis*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28_tsAb +
-       kdis*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD28_tsAb + kdis*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD28_tsAb +
-       kdis*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD28_tsAb + kdis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb +
-       kdis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb + kdis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD28_tsAb +
-       kdis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD28_tsAb + kdis*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28_tsAb +
-       kdis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb + kdis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb +
-       kdis*S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD28_tsAb + kdis*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD28_tsAb +
-       kdis*S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD28_tsAb
+       kf_CD8_A_CD28_MM_CD38*R_CD8_A_CD28_tsAb*MM + kkill_mm_cd8*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD28_tsAb +
+       kkill_trgt_cd8*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28_tsAb + kkill_mm_cd8*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD28_tsAb +
+       kkill_mm_cd8*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD28_tsAb + kkill_trgt_cd8*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28_tsAb +
+       k_dis*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb + k_dis*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb +
+       k_dis*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb + k_dis*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28_tsAb +
+       k_dis*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD28_tsAb + k_dis*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD28_tsAb +
+       k_dis*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD28_tsAb + k_dis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb +
+       k_dis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb + k_dis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD28_tsAb +
+       k_dis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD28_tsAb + k_dis*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28_tsAb +
+       k_dis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb + k_dis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb +
+       k_dis*S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD28_tsAb + k_dis*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD28_tsAb +
+       k_dis*S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD28_tsAb
     d/dt(R_CD4_N_CD28_tsAb) <- -kdeg_CD4_N*R_CD4_N_CD28_tsAb + kon_cd28*R_CD4_N_CD28*tsAb - koff_cd28*
       R_CD4_N_CD28_tsAb - kb1_CD8_N_CD3_CD4_N_CD28 - kf_CD8_N_CD3_CD4_N_CD28*R_CD4_N_CD28_tsAb*CD8_N -
        kb1_CD8_EM_CD3_CD4_N_CD28 - kf_CD8_EM_CD3_CD4_N_CD28*R_CD4_N_CD28_tsAb*CD8_EM - kb1_CD8_A_CD3_CD4_N_CD28 -
@@ -6363,15 +6363,15 @@ Abrams_2022_sar442257_qsp <- function() {
        kf_CD4_EM_CD3_CD4_N_CD28*R_CD4_N_CD28_tsAb*CD4_EM - kb1_CD4_A_CD3_CD4_N_CD28 - kf_CD4_A_CD3_CD4_N_CD28*
       R_CD4_N_CD28_tsAb*CD4_A - kf_CD4_N_CD3_TRGT_CD38*R_CD4_N_CD28_tsAb*TRGT - kf_CD4_N_CD3_MM_CD38*
       R_CD4_N_CD28_tsAb*MM - kb2_CD4_N_CD28_TRGT_CD38 - kf_CD4_N_CD28_TRGT_CD38*R_CD4_N_CD28_tsAb*TRGT -
-       kb2_CD4_N_CD28_MM_CD38 - kf_CD4_N_CD28_MM_CD38*R_CD4_N_CD28_tsAb*MM + kdis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb +
-       kdis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb + kdis*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD28_tsAb +
-       kdis*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD28_tsAb + kdis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28_tsAb +
-       kdis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28_tsAb + kdis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb +
-       kdis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb + kdis*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28_tsAb +
-       kdis*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28_tsAb + kdis*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28_tsAb +
-       kdis*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28_tsAb + kdis*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28_tsAb + kdis*
-      S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28_tsAb + kdis*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb + kdis*
-      S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb + kdis*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb
+       kb2_CD4_N_CD28_MM_CD38 - kf_CD4_N_CD28_MM_CD38*R_CD4_N_CD28_tsAb*MM + k_dis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb +
+       k_dis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb + k_dis*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD28_tsAb +
+       k_dis*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD28_tsAb + k_dis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28_tsAb +
+       k_dis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28_tsAb + k_dis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb +
+       k_dis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb + k_dis*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28_tsAb +
+       k_dis*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28_tsAb + k_dis*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28_tsAb +
+       k_dis*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28_tsAb + k_dis*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28_tsAb + k_dis*
+      S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28_tsAb + k_dis*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb + k_dis*
+      S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb + k_dis*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb
     d/dt(R_CD4_EM_CD28_tsAb) <- -kdeg_CD4_EM*R_CD4_EM_CD28_tsAb + kon_cd28*R_CD4_EM_CD28*tsAb - koff_cd28*
       R_CD4_EM_CD28_tsAb - kb1_CD8_N_CD3_CD4_EM_CD28 - kf_CD8_N_CD3_CD4_EM_CD28*R_CD4_EM_CD28_tsAb*CD8_N -
        kb1_CD8_EM_CD3_CD4_EM_CD28 - kf_CD8_EM_CD3_CD4_EM_CD28*R_CD4_EM_CD28_tsAb*CD8_EM - kb1_CD8_A_CD3_CD4_EM_CD28 -
@@ -6383,15 +6383,15 @@ Abrams_2022_sar442257_qsp <- function() {
       CD4_A - kf_CD4_EM_CD3_MM_CD28*R_CD4_EM_CD28_tsAb*MM - kb1_CD4_A_CD3_CD4_EM_CD28 - kf_CD4_A_CD3_CD4_EM_CD28*
       R_CD4_EM_CD28_tsAb*CD4_A - kf_CD4_EM_CD3_TRGT_CD38*R_CD4_EM_CD28_tsAb*TRGT - kf_CD4_EM_CD3_MM_CD38*
       R_CD4_EM_CD28_tsAb*MM - kb2_CD4_EM_CD28_TRGT_CD38 - kf_CD4_EM_CD28_TRGT_CD38*R_CD4_EM_CD28_tsAb*
-      TRGT - kb2_CD4_EM_CD28_MM_CD38 - kf_CD4_EM_CD28_MM_CD38*R_CD4_EM_CD28_tsAb*MM + kdis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb +
-       kdis*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD28_tsAb + kdis*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD28_tsAb +
-       kdis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD28_tsAb + kdis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb +
-       kdis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb + kdis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD28_tsAb +
-       kdis*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD28_tsAb + kdis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD28_tsAb +
-       kdis*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD28_tsAb + kdis*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD28_tsAb +
-       kdis*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD28_tsAb + kdis*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28_tsAb +
-       kdis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb + kdis*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb +
-       kdis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb + kdis*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb
+      TRGT - kb2_CD4_EM_CD28_MM_CD38 - kf_CD4_EM_CD28_MM_CD38*R_CD4_EM_CD28_tsAb*MM + k_dis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb +
+       k_dis*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD28_tsAb + k_dis*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD28_tsAb +
+       k_dis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD28_tsAb + k_dis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb +
+       k_dis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb + k_dis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD28_tsAb +
+       k_dis*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD28_tsAb + k_dis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD28_tsAb +
+       k_dis*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD28_tsAb + k_dis*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD28_tsAb +
+       k_dis*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD28_tsAb + k_dis*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28_tsAb +
+       k_dis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb + k_dis*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb +
+       k_dis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb + k_dis*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb
     d/dt(R_CD4_A_CD28_tsAb) <- -kdeg_CD4_A*R_CD4_A_CD28_tsAb + kon_cd28*R_CD4_A_CD28*tsAb - koff_cd28*
       R_CD4_A_CD28_tsAb - kb1_CD8_N_CD3_CD4_A_CD28 - kf_CD8_N_CD3_CD4_A_CD28*R_CD4_A_CD28_tsAb*CD8_N -
        kb1_CD8_EM_CD3_CD4_A_CD28 - kf_CD8_EM_CD3_CD4_A_CD28*R_CD4_A_CD28_tsAb*CD8_EM - kb1_CD8_A_CD3_CD4_A_CD28 -
@@ -6403,18 +6403,18 @@ Abrams_2022_sar442257_qsp <- function() {
       R_CD4_A_CD28_tsAb*CD4_A - kf_CD4_A_CD3_CD4_A_CD28*R_CD4_A_CD28_tsAb*CD4_A - kf_CD4_A_CD3_MM_CD28*
       R_CD4_A_CD28_tsAb*MM - kf_CD4_A_CD3_TRGT_CD38*R_CD4_A_CD28_tsAb*TRGT - kf_CD4_A_CD3_MM_CD38*R_CD4_A_CD28_tsAb*
       MM - kb2_CD4_A_CD28_TRGT_CD38 - kf_CD4_A_CD28_TRGT_CD38*R_CD4_A_CD28_tsAb*TRGT - kb2_CD4_A_CD28_MM_CD38 -
-       kf_CD4_A_CD28_MM_CD38*R_CD4_A_CD28_tsAb*MM + kkillmm_cd4*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD28_tsAb +
-       kkilltrgt_cd4*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28_tsAb + kkillmm_cd4*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD28_tsAb +
-       kkillmm_cd4*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD28_tsAb + kkilltrgt_cd4*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28_tsAb +
-       kdis*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28_tsAb + kdis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb +
-       kdis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb + kdis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD28_tsAb +
-       kdis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD28_tsAb + kdis*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD28_tsAb +
-       kdis*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD28_tsAb + kdis*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD28_tsAb +
-       kdis*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28_tsAb + kdis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb +
-       kdis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb + kdis*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb +
-       kdis*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb + kdis*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb +
-       kdis*S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD28_tsAb + kdis*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD28_tsAb +
-       kdis*S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD28_tsAb
+       kf_CD4_A_CD28_MM_CD38*R_CD4_A_CD28_tsAb*MM + kkill_mm_cd4*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD28_tsAb +
+       kkill_trgt_cd4*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28_tsAb + kkill_mm_cd4*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD28_tsAb +
+       kkill_mm_cd4*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD28_tsAb + kkill_trgt_cd4*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28_tsAb +
+       k_dis*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28_tsAb + k_dis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb +
+       k_dis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb + k_dis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD28_tsAb +
+       k_dis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD28_tsAb + k_dis*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD28_tsAb +
+       k_dis*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD28_tsAb + k_dis*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD28_tsAb +
+       k_dis*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28_tsAb + k_dis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb +
+       k_dis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb + k_dis*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb +
+       k_dis*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb + k_dis*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb +
+       k_dis*S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD28_tsAb + k_dis*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD28_tsAb +
+       k_dis*S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD28_tsAb
     d/dt(R_MM_CD28_tsAb) <- -kdeg_MM*R_MM_CD28_tsAb + kon_cd28*R_MM_CD28*tsAb - koff_cd28*R_MM_CD28_tsAb -
        kb1_CD8_N_CD3_MM_CD28 - kf_CD8_N_CD3_MM_CD28*R_MM_CD28_tsAb*CD8_N - kb1_CD8_EM_CD3_MM_CD28 - kf_CD8_EM_CD3_MM_CD28*
       R_MM_CD28_tsAb*CD8_EM - kb1_CD8_A_CD3_MM_CD28 - kf_CD8_A_CD3_MM_CD28*R_MM_CD28_tsAb*CD8_A - kb1_CD4_N_CD3_MM_CD28 -
@@ -6426,14 +6426,14 @@ Abrams_2022_sar442257_qsp <- function() {
       R_MM_CD28_tsAb*CD8_EM - kf_CD8_A_CD28_MM_CD38*R_MM_CD28_tsAb*CD8_A - kf_CD4_N_CD28_MM_CD38*R_MM_CD28_tsAb*
       CD4_N - kf_CD4_EM_CD28_MM_CD38*R_MM_CD28_tsAb*CD4_EM - kf_CD4_A_CD28_MM_CD38*R_MM_CD28_tsAb*CD4_A -
        kb2_MM_CD28_TRGT_CD38 - kf_MM_CD28_TRGT_CD38*R_MM_CD28_tsAb*TRGT - kb2_MM_CD28_MM_CD38 - kf_MM_CD28_MM_CD38*
-      R_MM_CD28_tsAb*MM - kf_MM_CD28_MM_CD38*R_MM_CD28_tsAb*MM + kdis*S_CD4_EM_CD28_MM_CD38_R_MM_CD28_tsAb +
-       kdis*S_CD4_EM_CD3_MM_CD28_R_MM_CD28_tsAb + kdis*S_CD4_EM_CD3_MM_CD38_R_MM_CD28_tsAb + kdis*S_CD4_N_CD28_MM_CD38_R_MM_CD28_tsAb +
-       kdis*S_CD4_N_CD3_MM_CD28_R_MM_CD28_tsAb + kdis*S_CD4_N_CD3_MM_CD38_R_MM_CD28_tsAb + kdis*S_CD8_EM_CD28_MM_CD38_R_MM_CD28_tsAb +
-       kdis*S_CD8_EM_CD3_MM_CD28_R_MM_CD28_tsAb + kdis*S_CD8_EM_CD3_MM_CD38_R_MM_CD28_tsAb + kdis*S_CD8_N_CD28_MM_CD38_R_MM_CD28_tsAb +
-       kdis*S_CD8_N_CD3_MM_CD28_R_MM_CD28_tsAb + kdis*S_CD8_N_CD3_MM_CD38_R_MM_CD28_tsAb + kdis*S_MM_CD28_MM_CD38_R_MM_CD28_tsAb +
-       kdis*S_MM_CD28_MM_CD38_R_MM_CD28_tsAb + kdis*S_MM_CD28_TRGT_CD38_R_MM_CD28_tsAb + kdis*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD28_tsAb +
-       kdis*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD28_tsAb + kdis*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD28_tsAb + kdis*
-      S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD28_tsAb + kdis*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD28_tsAb + kdis*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD28_tsAb
+      R_MM_CD28_tsAb*MM - kf_MM_CD28_MM_CD38*R_MM_CD28_tsAb*MM + k_dis*S_CD4_EM_CD28_MM_CD38_R_MM_CD28_tsAb +
+       k_dis*S_CD4_EM_CD3_MM_CD28_R_MM_CD28_tsAb + k_dis*S_CD4_EM_CD3_MM_CD38_R_MM_CD28_tsAb + k_dis*S_CD4_N_CD28_MM_CD38_R_MM_CD28_tsAb +
+       k_dis*S_CD4_N_CD3_MM_CD28_R_MM_CD28_tsAb + k_dis*S_CD4_N_CD3_MM_CD38_R_MM_CD28_tsAb + k_dis*S_CD8_EM_CD28_MM_CD38_R_MM_CD28_tsAb +
+       k_dis*S_CD8_EM_CD3_MM_CD28_R_MM_CD28_tsAb + k_dis*S_CD8_EM_CD3_MM_CD38_R_MM_CD28_tsAb + k_dis*S_CD8_N_CD28_MM_CD38_R_MM_CD28_tsAb +
+       k_dis*S_CD8_N_CD3_MM_CD28_R_MM_CD28_tsAb + k_dis*S_CD8_N_CD3_MM_CD38_R_MM_CD28_tsAb + k_dis*S_MM_CD28_MM_CD38_R_MM_CD28_tsAb +
+       k_dis*S_MM_CD28_MM_CD38_R_MM_CD28_tsAb + k_dis*S_MM_CD28_TRGT_CD38_R_MM_CD28_tsAb + k_dis*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD28_tsAb +
+       k_dis*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD28_tsAb + k_dis*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD28_tsAb + k_dis*
+      S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD28_tsAb + k_dis*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD28_tsAb + k_dis*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD28_tsAb
     d/dt(R_TRGT_CD28_tsAb) <- -kdeg_TRGT*R_TRGT_CD28_tsAb + kon_cd28*R_TRGT_CD28*tsAb - koff_cd28*R_TRGT_CD28_tsAb -
        kf_CD8_N_CD3_TRGT_CD38*R_TRGT_CD28_tsAb*CD8_N - kf_CD8_EM_CD3_TRGT_CD38*R_TRGT_CD28_tsAb*CD8_EM -
        kf_CD8_A_CD3_TRGT_CD38*R_TRGT_CD28_tsAb*CD8_A - kf_CD4_N_CD3_TRGT_CD38*R_TRGT_CD28_tsAb*CD4_N -
@@ -6441,1952 +6441,1952 @@ Abrams_2022_sar442257_qsp <- function() {
        kf_CD8_N_CD28_TRGT_CD38*R_TRGT_CD28_tsAb*CD8_N - kf_CD8_EM_CD28_TRGT_CD38*R_TRGT_CD28_tsAb*CD8_EM -
        kf_CD8_A_CD28_TRGT_CD38*R_TRGT_CD28_tsAb*CD8_A - kf_CD4_N_CD28_TRGT_CD38*R_TRGT_CD28_tsAb*CD4_N -
        kf_CD4_EM_CD28_TRGT_CD38*R_TRGT_CD28_tsAb*CD4_EM - kf_CD4_A_CD28_TRGT_CD38*R_TRGT_CD28_tsAb*CD4_A -
-       kf_MM_CD28_TRGT_CD38*R_TRGT_CD28_tsAb*MM + kdis*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb + kdis*
-      S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb + kdis*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb + kdis*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb +
-       kdis*S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD28_tsAb + kdis*S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb + kdis*
-      S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb + kdis*S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb + kdis*S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb +
-       kdis*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb + kdis*S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD28_tsAb + kdis*
-      S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb + kdis*S_MM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb
-    d/dt(S_CD4_A_CD28_MM_CD38_R_CD4_A_CD3) <- +kf_CD4_A_CD28_MM_CD38*R_CD4_A_CD3*MM - kkillmm_cd4*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD3 -
+       kf_MM_CD28_TRGT_CD38*R_TRGT_CD28_tsAb*MM + k_dis*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb + k_dis*
+      S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb + k_dis*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb + k_dis*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb +
+       k_dis*S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD28_tsAb + k_dis*S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb + k_dis*
+      S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb + k_dis*S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb + k_dis*S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb +
+       k_dis*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb + k_dis*S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD28_tsAb + k_dis*
+      S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb + k_dis*S_MM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb
+    d/dt(S_CD4_A_CD28_MM_CD38_R_CD4_A_CD3) <- +kf_CD4_A_CD28_MM_CD38*R_CD4_A_CD3*MM - kkill_mm_cd4*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD3 -
        kmut_SYN*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD3 - kon_cd3*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD3*tsAb + koff_cd3*
       S_CD4_A_CD28_MM_CD38_R_CD4_A_CD3_tsAb
-    d/dt(S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3) <- +kf_CD4_A_CD28_TRGT_CD38*R_CD4_A_CD3*TRGT - kkilltrgt_cd4*
+    d/dt(S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3) <- +kf_CD4_A_CD28_TRGT_CD38*R_CD4_A_CD3*TRGT - kkill_trgt_cd4*
       S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3 - kon_cd3*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3*tsAb + koff_cd3*
-      S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3_tsAb - kdis*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3
+      S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3_tsAb - k_dis*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3
     d/dt(S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3) <- +kf_CD4_A_CD3_CD4_A_CD28*R_CD4_A_CD3*CD4_A + kf_CD4_A_CD3_CD4_A_CD28*
       R_CD4_A_CD3*CD4_A + kact_EM*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD3 + kact_EM*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD3 +
        ka_CD4_N_CD3_CD4_A_CD28*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3 + ka_CD4_N_CD3_CD4_A_CD28*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD3 -
        kon_cd3*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3*tsAb + koff_cd3*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3 - kdis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3
+       k_dis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3 - k_dis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3
     d/dt(S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD3) <- +kf_CD4_A_CD3_CD4_EM_CD28*R_CD4_A_CD3*CD4_EM + kact_EM*
       S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3 + ka_CD4_N_CD3_CD4_EM_CD28*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3 -
        kon_cd3*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD3*tsAb + koff_cd3*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD3
+       k_dis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD3
     d/dt(S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD3) <- +kf_CD4_A_CD3_CD4_N_CD28*R_CD4_A_CD3*CD4_N + kact_EM*
       S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD3 + ka_CD4_N_CD3_CD4_N_CD28*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3 -
        kon_cd3*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD3*tsAb + koff_cd3*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD3
+       k_dis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD3
     d/dt(S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD3) <- +kf_CD4_A_CD3_CD8_A_CD28*R_CD4_A_CD3*CD8_A + kact_EM*
       S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD3 + ka_CD4_N_CD3_CD8_A_CD28*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3 -
        kon_cd3*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD3*tsAb + koff_cd3*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD3
+       k_dis*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD3
     d/dt(S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD3) <- +kf_CD4_A_CD3_CD8_EM_CD28*R_CD4_A_CD3*CD8_EM + kact_EM*
       S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD3 + ka_CD4_N_CD3_CD8_EM_CD28*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3 -
        kon_cd3*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD3*tsAb + koff_cd3*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD3
+       k_dis*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD3
     d/dt(S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD3) <- +kf_CD4_A_CD3_CD8_N_CD28*R_CD4_A_CD3*CD8_N + kact_EM*
       S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD3 + ka_CD4_N_CD3_CD8_N_CD28*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3 -
        kon_cd3*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD3*tsAb + koff_cd3*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD3
-    d/dt(S_CD4_A_CD3_MM_CD28_R_CD4_A_CD3) <- +kf_CD4_A_CD3_MM_CD28*R_CD4_A_CD3*MM - kkillmm_cd4*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD3 -
+       k_dis*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD3
+    d/dt(S_CD4_A_CD3_MM_CD28_R_CD4_A_CD3) <- +kf_CD4_A_CD3_MM_CD28*R_CD4_A_CD3*MM - kkill_mm_cd4*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD3 -
        kmut_SYN*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD3 + kact_EM*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD3 + ka_CD4_N_CD3_MM_CD28*
       S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3 - kon_cd3*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD3*tsAb + koff_cd3*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD3_tsAb
-    d/dt(S_CD4_A_CD3_MM_CD38_R_CD4_A_CD3) <- +kf_CD4_A_CD3_MM_CD38*R_CD4_A_CD3*MM - kkillmm_cd4*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD3 -
+    d/dt(S_CD4_A_CD3_MM_CD38_R_CD4_A_CD3) <- +kf_CD4_A_CD3_MM_CD38*R_CD4_A_CD3*MM - kkill_mm_cd4*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD3 -
        kmut_SYN*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD3 + kact_EM*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD3 + ka_CD4_N_CD3_MM_CD38*
       S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3 - kon_cd3*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD3*tsAb + koff_cd3*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD3_tsAb
-    d/dt(S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3) <- +kf_CD4_A_CD3_TRGT_CD38*R_CD4_A_CD3*TRGT - kkilltrgt_cd4*
+    d/dt(S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3) <- +kf_CD4_A_CD3_TRGT_CD38*R_CD4_A_CD3*TRGT - kkill_trgt_cd4*
       S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3 + kact_EM*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD3 + ka_CD4_N_CD3_TRGT_CD38*
       S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3 - kon_cd3*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3*tsAb + koff_cd3*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3_tsAb -
-       kdis*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3
+       k_dis*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3
     d/dt(S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD3) <- +kf_CD4_EM_CD28_MM_CD38*R_CD4_EM_CD3*MM - kon_cd3*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD3*
-      tsAb + koff_cd3*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD3_tsAb - kdis*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD3
+      tsAb + koff_cd3*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD3_tsAb - k_dis*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD3
     d/dt(S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD3) <- +kf_CD4_EM_CD28_TRGT_CD38*R_CD4_EM_CD3*TRGT - kon_cd3*
       S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD3*tsAb + koff_cd3*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD3_tsAb -
-       kdis*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD3
+       k_dis*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD3
     d/dt(S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD3) <- +kf_CD4_EM_CD3_CD4_A_CD28*R_CD4_EM_CD3*CD4_A - kact_EM*
       S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD3 - kon_cd3*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD3*tsAb + koff_cd3*
-      S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD3_tsAb - kdis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD3
+      S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD3
     d/dt(S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3) <- +kf_CD4_EM_CD3_CD4_EM_CD28*R_CD4_EM_CD3*CD4_EM + kf_CD4_EM_CD3_CD4_EM_CD28*
       R_CD4_EM_CD3*CD4_EM - kact_EM*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3 - kact_EM*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3 -
        kon_cd3*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3*tsAb + koff_cd3*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb -
-       kdis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3 - kdis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3
+       k_dis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3 - k_dis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3
     d/dt(S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD3) <- +kf_CD4_EM_CD3_CD4_N_CD28*R_CD4_EM_CD3*CD4_N - kact_EM*
       S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD3 - kon_cd3*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD3*tsAb + koff_cd3*
-      S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD3_tsAb - kdis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD3
+      S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD3
     d/dt(S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD3) <- +kf_CD4_EM_CD3_CD8_A_CD28*R_CD4_EM_CD3*CD8_A - kact_EM*
       S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD3 - kon_cd3*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD3*tsAb + koff_cd3*
-      S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD3_tsAb - kdis*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD3
+      S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD3
     d/dt(S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD3) <- +kf_CD4_EM_CD3_CD8_EM_CD28*R_CD4_EM_CD3*CD8_EM - kact_EM*
       S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD3 - kon_cd3*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD3*tsAb + koff_cd3*
-      S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD3_tsAb - kdis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD3
+      S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD3
     d/dt(S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD3) <- +kf_CD4_EM_CD3_CD8_N_CD28*R_CD4_EM_CD3*CD8_N - kact_EM*
       S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD3 - kon_cd3*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD3*tsAb + koff_cd3*
-      S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD3_tsAb - kdis*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD3
+      S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD3
     d/dt(S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD3) <- +kf_CD4_EM_CD3_MM_CD28*R_CD4_EM_CD3*MM - kact_EM*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD3 -
        kon_cd3*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD3*tsAb + koff_cd3*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD3_tsAb -
-       kdis*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD3
+       k_dis*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD3
     d/dt(S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD3) <- +kf_CD4_EM_CD3_MM_CD38*R_CD4_EM_CD3*MM - kact_EM*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD3 -
        kon_cd3*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD3*tsAb + koff_cd3*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD3_tsAb -
-       kdis*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD3
+       k_dis*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD3
     d/dt(S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD3) <- +kf_CD4_EM_CD3_TRGT_CD38*R_CD4_EM_CD3*TRGT - kact_EM*
       S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD3 - kon_cd3*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD3*tsAb + koff_cd3*
-      S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD3_tsAb - kdis*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD3
+      S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD3_tsAb - k_dis*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD3
     d/dt(S_CD4_N_CD28_MM_CD38_R_CD4_N_CD3) <- +kf_CD4_N_CD28_MM_CD38*R_CD4_N_CD3*MM - kon_cd3*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD3*
-      tsAb + koff_cd3*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD3_tsAb - kdis*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD3
+      tsAb + koff_cd3*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD3_tsAb - k_dis*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD3
     d/dt(S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD3) <- +kf_CD4_N_CD28_TRGT_CD38*R_CD4_N_CD3*TRGT - kon_cd3*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD3*
-      tsAb + koff_cd3*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD3_tsAb - kdis*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD3
+      tsAb + koff_cd3*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD3_tsAb - k_dis*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD3
     d/dt(S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3) <- +kf_CD4_N_CD3_CD4_A_CD28*R_CD4_N_CD3*CD4_A - ka_CD4_N_CD3_CD4_A_CD28*
       S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3 - kon_cd3*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3*tsAb + koff_cd3*
-      S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3_tsAb - kdis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3
+      S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3_tsAb - k_dis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3
     d/dt(S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3) <- +kf_CD4_N_CD3_CD4_EM_CD28*R_CD4_N_CD3*CD4_EM - ka_CD4_N_CD3_CD4_EM_CD28*
       S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3 - kon_cd3*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3*tsAb + koff_cd3*
-      S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3_tsAb - kdis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3
+      S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3_tsAb - k_dis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3
     d/dt(S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3) <- +kf_CD4_N_CD3_CD4_N_CD28*R_CD4_N_CD3*CD4_N + kf_CD4_N_CD3_CD4_N_CD28*
       R_CD4_N_CD3*CD4_N - ka_CD4_N_CD3_CD4_N_CD28*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3 - ka_CD4_N_CD3_CD4_N_CD28*
       S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3 - kon_cd3*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3*tsAb + koff_cd3*
-      S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb - kdis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3 - kdis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3
+      S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb - k_dis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3 - k_dis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3
     d/dt(S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3) <- +kf_CD4_N_CD3_CD8_A_CD28*R_CD4_N_CD3*CD8_A - ka_CD4_N_CD3_CD8_A_CD28*
       S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3 - kon_cd3*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3*tsAb + koff_cd3*
-      S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3_tsAb - kdis*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3
+      S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3_tsAb - k_dis*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3
     d/dt(S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3) <- +kf_CD4_N_CD3_CD8_EM_CD28*R_CD4_N_CD3*CD8_EM - ka_CD4_N_CD3_CD8_EM_CD28*
       S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3 - kon_cd3*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3*tsAb + koff_cd3*
-      S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3_tsAb - kdis*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3
+      S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3_tsAb - k_dis*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3
     d/dt(S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3) <- +kf_CD4_N_CD3_CD8_N_CD28*R_CD4_N_CD3*CD8_N - ka_CD4_N_CD3_CD8_N_CD28*
       S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3 - kon_cd3*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3*tsAb + koff_cd3*
-      S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3_tsAb - kdis*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3
+      S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3_tsAb - k_dis*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3
     d/dt(S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3) <- +kf_CD4_N_CD3_MM_CD28*R_CD4_N_CD3*MM - ka_CD4_N_CD3_MM_CD28*
       S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3 - kon_cd3*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3*tsAb + koff_cd3*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3_tsAb -
-       kdis*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3
+       k_dis*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3
     d/dt(S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3) <- +kf_CD4_N_CD3_MM_CD38*R_CD4_N_CD3*MM - ka_CD4_N_CD3_MM_CD38*
       S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3 - kon_cd3*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3*tsAb + koff_cd3*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3_tsAb -
-       kdis*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3
+       k_dis*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3
     d/dt(S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3) <- +kf_CD4_N_CD3_TRGT_CD38*R_CD4_N_CD3*TRGT - ka_CD4_N_CD3_TRGT_CD38*
       S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3 - kon_cd3*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3*tsAb + koff_cd3*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3_tsAb -
-       kdis*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3
-    d/dt(S_CD8_A_CD28_MM_CD38_R_CD8_A_CD3) <- +kf_CD8_A_CD28_MM_CD38*R_CD8_A_CD3*MM - kkillmm_cd8*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD3 -
+       k_dis*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3
+    d/dt(S_CD8_A_CD28_MM_CD38_R_CD8_A_CD3) <- +kf_CD8_A_CD28_MM_CD38*R_CD8_A_CD3*MM - kkill_mm_cd8*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD3 -
        kmut_SYN*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD3 - kon_cd3*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD3*tsAb + koff_cd3*
       S_CD8_A_CD28_MM_CD38_R_CD8_A_CD3_tsAb
-    d/dt(S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3) <- +kf_CD8_A_CD28_TRGT_CD38*R_CD8_A_CD3*TRGT - kkilltrgt_cd8*
+    d/dt(S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3) <- +kf_CD8_A_CD28_TRGT_CD38*R_CD8_A_CD3*TRGT - kkill_trgt_cd8*
       S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3 - kon_cd3*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3*tsAb + koff_cd3*
-      S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3_tsAb - kdis*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3
+      S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3_tsAb - k_dis*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3
     d/dt(S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD3) <- +kf_CD8_A_CD3_CD4_A_CD28*R_CD8_A_CD3*CD4_A + kact_EM*
       S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD3 + ka_CD8_N_CD3_CD4_A_CD28*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3 -
        kon_cd3*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD3*tsAb + koff_cd3*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD3
+       k_dis*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD3
     d/dt(S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD3) <- +kf_CD8_A_CD3_CD4_EM_CD28*R_CD8_A_CD3*CD4_EM + kact_EM*
       S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD3 + ka_CD8_N_CD3_CD4_EM_CD28*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3 -
        kon_cd3*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD3*tsAb + koff_cd3*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD3
+       k_dis*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD3
     d/dt(S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD3) <- +kf_CD8_A_CD3_CD4_N_CD28*R_CD8_A_CD3*CD4_N + kact_EM*
       S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD3 + ka_CD8_N_CD3_CD4_N_CD28*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3 -
        kon_cd3*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD3*tsAb + koff_cd3*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD3
+       k_dis*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD3
     d/dt(S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3) <- +kf_CD8_A_CD3_CD8_A_CD28*R_CD8_A_CD3*CD8_A + kf_CD8_A_CD3_CD8_A_CD28*
       R_CD8_A_CD3*CD8_A + kact_EM*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD3 + kact_EM*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD3 +
        ka_CD8_N_CD3_CD8_A_CD28*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3 + ka_CD8_N_CD3_CD8_A_CD28*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD3 -
        kon_cd3*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3*tsAb + koff_cd3*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3 - kdis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3
+       k_dis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3 - k_dis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3
     d/dt(S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD3) <- +kf_CD8_A_CD3_CD8_EM_CD28*R_CD8_A_CD3*CD8_EM + kact_EM*
       S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3 + ka_CD8_N_CD3_CD8_EM_CD28*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3 -
        kon_cd3*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD3*tsAb + koff_cd3*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD3
+       k_dis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD3
     d/dt(S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD3) <- +kf_CD8_A_CD3_CD8_N_CD28*R_CD8_A_CD3*CD8_N + kact_EM*
       S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD3 + ka_CD8_N_CD3_CD8_N_CD28*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3 -
        kon_cd3*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD3*tsAb + koff_cd3*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD3
-    d/dt(S_CD8_A_CD3_MM_CD28_R_CD8_A_CD3) <- +kf_CD8_A_CD3_MM_CD28*R_CD8_A_CD3*MM - kkillmm_cd8*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD3 -
+       k_dis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD3
+    d/dt(S_CD8_A_CD3_MM_CD28_R_CD8_A_CD3) <- +kf_CD8_A_CD3_MM_CD28*R_CD8_A_CD3*MM - kkill_mm_cd8*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD3 -
        kmut_SYN*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD3 + kact_EM*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD3 + ka_CD8_N_CD3_MM_CD28*
       S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3 - kon_cd3*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD3*tsAb + koff_cd3*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD3_tsAb
-    d/dt(S_CD8_A_CD3_MM_CD38_R_CD8_A_CD3) <- +kf_CD8_A_CD3_MM_CD38*R_CD8_A_CD3*MM - kkillmm_cd8*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD3 -
+    d/dt(S_CD8_A_CD3_MM_CD38_R_CD8_A_CD3) <- +kf_CD8_A_CD3_MM_CD38*R_CD8_A_CD3*MM - kkill_mm_cd8*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD3 -
        kmut_SYN*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD3 + kact_EM*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD3 + ka_CD8_N_CD3_MM_CD38*
       S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3 - kon_cd3*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD3*tsAb + koff_cd3*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD3_tsAb
-    d/dt(S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3) <- +kf_CD8_A_CD3_TRGT_CD38*R_CD8_A_CD3*TRGT - kkilltrgt_cd8*
+    d/dt(S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3) <- +kf_CD8_A_CD3_TRGT_CD38*R_CD8_A_CD3*TRGT - kkill_trgt_cd8*
       S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3 + kact_EM*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD3 + ka_CD8_N_CD3_TRGT_CD38*
       S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3 - kon_cd3*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3*tsAb + koff_cd3*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3_tsAb -
-       kdis*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3
+       k_dis*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3
     d/dt(S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD3) <- +kf_CD8_EM_CD28_MM_CD38*R_CD8_EM_CD3*MM - kon_cd3*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD3*
-      tsAb + koff_cd3*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD3_tsAb - kdis*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD3
+      tsAb + koff_cd3*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD3_tsAb - k_dis*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD3
     d/dt(S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD3) <- +kf_CD8_EM_CD28_TRGT_CD38*R_CD8_EM_CD3*TRGT - kon_cd3*
       S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD3*tsAb + koff_cd3*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD3_tsAb -
-       kdis*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD3
+       k_dis*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD3
     d/dt(S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD3) <- +kf_CD8_EM_CD3_CD4_A_CD28*R_CD8_EM_CD3*CD4_A - kact_EM*
       S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD3 - kon_cd3*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD3*tsAb + koff_cd3*
-      S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD3_tsAb - kdis*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD3
+      S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD3
     d/dt(S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD3) <- +kf_CD8_EM_CD3_CD4_EM_CD28*R_CD8_EM_CD3*CD4_EM - kact_EM*
       S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD3 - kon_cd3*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD3*tsAb + koff_cd3*
-      S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD3_tsAb - kdis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD3
+      S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD3
     d/dt(S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD3) <- +kf_CD8_EM_CD3_CD4_N_CD28*R_CD8_EM_CD3*CD4_N - kact_EM*
       S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD3 - kon_cd3*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD3*tsAb + koff_cd3*
-      S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD3_tsAb - kdis*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD3
+      S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD3
     d/dt(S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD3) <- +kf_CD8_EM_CD3_CD8_A_CD28*R_CD8_EM_CD3*CD8_A - kact_EM*
       S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD3 - kon_cd3*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD3*tsAb + koff_cd3*
-      S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD3_tsAb - kdis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD3
+      S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD3
     d/dt(S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3) <- +kf_CD8_EM_CD3_CD8_EM_CD28*R_CD8_EM_CD3*CD8_EM + kf_CD8_EM_CD3_CD8_EM_CD28*
       R_CD8_EM_CD3*CD8_EM - kact_EM*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3 - kact_EM*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3 -
        kon_cd3*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3*tsAb + koff_cd3*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb -
-       kdis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3 - kdis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3
+       k_dis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3 - k_dis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3
     d/dt(S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD3) <- +kf_CD8_EM_CD3_CD8_N_CD28*R_CD8_EM_CD3*CD8_N - kact_EM*
       S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD3 - kon_cd3*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD3*tsAb + koff_cd3*
-      S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD3_tsAb - kdis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD3
+      S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD3
     d/dt(S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD3) <- +kf_CD8_EM_CD3_MM_CD28*R_CD8_EM_CD3*MM - kact_EM*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD3 -
        kon_cd3*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD3*tsAb + koff_cd3*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD3_tsAb -
-       kdis*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD3
+       k_dis*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD3
     d/dt(S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD3) <- +kf_CD8_EM_CD3_MM_CD38*R_CD8_EM_CD3*MM - kact_EM*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD3 -
        kon_cd3*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD3*tsAb + koff_cd3*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD3_tsAb -
-       kdis*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD3
+       k_dis*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD3
     d/dt(S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD3) <- +kf_CD8_EM_CD3_TRGT_CD38*R_CD8_EM_CD3*TRGT - kact_EM*
       S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD3 - kon_cd3*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD3*tsAb + koff_cd3*
-      S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD3_tsAb - kdis*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD3
+      S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD3_tsAb - k_dis*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD3
     d/dt(S_CD8_N_CD28_MM_CD38_R_CD8_N_CD3) <- +kf_CD8_N_CD28_MM_CD38*R_CD8_N_CD3*MM - kon_cd3*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD3*
-      tsAb + koff_cd3*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD3_tsAb - kdis*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD3
+      tsAb + koff_cd3*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD3_tsAb - k_dis*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD3
     d/dt(S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD3) <- +kf_CD8_N_CD28_TRGT_CD38*R_CD8_N_CD3*TRGT - kon_cd3*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD3*
-      tsAb + koff_cd3*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD3_tsAb - kdis*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD3
+      tsAb + koff_cd3*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD3_tsAb - k_dis*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD3
     d/dt(S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3) <- +kf_CD8_N_CD3_CD4_A_CD28*R_CD8_N_CD3*CD4_A - ka_CD8_N_CD3_CD4_A_CD28*
       S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3 - kon_cd3*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3*tsAb + koff_cd3*
-      S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3_tsAb - kdis*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3
+      S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3_tsAb - k_dis*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3
     d/dt(S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3) <- +kf_CD8_N_CD3_CD4_EM_CD28*R_CD8_N_CD3*CD4_EM - ka_CD8_N_CD3_CD4_EM_CD28*
       S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3 - kon_cd3*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3*tsAb + koff_cd3*
-      S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3_tsAb - kdis*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3
+      S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3_tsAb - k_dis*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3
     d/dt(S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3) <- +kf_CD8_N_CD3_CD4_N_CD28*R_CD8_N_CD3*CD4_N - ka_CD8_N_CD3_CD4_N_CD28*
       S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3 - kon_cd3*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3*tsAb + koff_cd3*
-      S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3_tsAb - kdis*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3
+      S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3_tsAb - k_dis*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3
     d/dt(S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3) <- +kf_CD8_N_CD3_CD8_A_CD28*R_CD8_N_CD3*CD8_A - ka_CD8_N_CD3_CD8_A_CD28*
       S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3 - kon_cd3*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3*tsAb + koff_cd3*
-      S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3_tsAb - kdis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3
+      S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3_tsAb - k_dis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3
     d/dt(S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3) <- +kf_CD8_N_CD3_CD8_EM_CD28*R_CD8_N_CD3*CD8_EM - ka_CD8_N_CD3_CD8_EM_CD28*
       S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3 - kon_cd3*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3*tsAb + koff_cd3*
-      S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3_tsAb - kdis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3
+      S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3_tsAb - k_dis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3
     d/dt(S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3) <- +kf_CD8_N_CD3_CD8_N_CD28*R_CD8_N_CD3*CD8_N + kf_CD8_N_CD3_CD8_N_CD28*
       R_CD8_N_CD3*CD8_N - ka_CD8_N_CD3_CD8_N_CD28*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3 - ka_CD8_N_CD3_CD8_N_CD28*
       S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3 - kon_cd3*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3*tsAb + koff_cd3*
-      S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb - kdis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3 - kdis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3
+      S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb - k_dis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3 - k_dis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3
     d/dt(S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3) <- +kf_CD8_N_CD3_MM_CD28*R_CD8_N_CD3*MM - ka_CD8_N_CD3_MM_CD28*
       S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3 - kon_cd3*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3*tsAb + koff_cd3*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3_tsAb -
-       kdis*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3
+       k_dis*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3
     d/dt(S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3) <- +kf_CD8_N_CD3_MM_CD38*R_CD8_N_CD3*MM - ka_CD8_N_CD3_MM_CD38*
       S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3 - kon_cd3*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3*tsAb + koff_cd3*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3_tsAb -
-       kdis*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3
+       k_dis*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3
     d/dt(S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3) <- +kf_CD8_N_CD3_TRGT_CD38*R_CD8_N_CD3*TRGT - ka_CD8_N_CD3_TRGT_CD38*
       S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3 - kon_cd3*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3*tsAb + koff_cd3*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3_tsAb -
-       kdis*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3
+       k_dis*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3
     d/dt(S_MM_CD28_MM_CD38_R_MM_CD38) <- +kf_MM_CD28_MM_CD38*R_MM_CD38*MM + kf_MM_CD28_MM_CD38*R_MM_CD38*
-      MM - kon_cd38*S_MM_CD28_MM_CD38_R_MM_CD38*tsAb + koff_cd38*S_MM_CD28_MM_CD38_R_MM_CD38_tsAb - kdis*
-      S_MM_CD28_MM_CD38_R_MM_CD38 - kdis*S_MM_CD28_MM_CD38_R_MM_CD38
+      MM - kon_cd38*S_MM_CD28_MM_CD38_R_MM_CD38*tsAb + koff_cd38*S_MM_CD28_MM_CD38_R_MM_CD38_tsAb - k_dis*
+      S_MM_CD28_MM_CD38_R_MM_CD38 - k_dis*S_MM_CD28_MM_CD38_R_MM_CD38
     d/dt(S_MM_CD28_TRGT_CD38_R_MM_CD38) <- +kf_MM_CD28_TRGT_CD38*R_MM_CD38*TRGT - kon_cd38*S_MM_CD28_TRGT_CD38_R_MM_CD38*
-      tsAb + koff_cd38*S_MM_CD28_TRGT_CD38_R_MM_CD38_tsAb - kdis*S_MM_CD28_TRGT_CD38_R_MM_CD38
+      tsAb + koff_cd38*S_MM_CD28_TRGT_CD38_R_MM_CD38_tsAb - k_dis*S_MM_CD28_TRGT_CD38_R_MM_CD38
     d/dt(S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD3) <- +kmut_SYN*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD3 - kon_cd3*
       S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD3*tsAb + koff_cd3*S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD3_tsAb -
-       kdis*S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD3
+       k_dis*S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD3
     d/dt(S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD3) <- +kmut_SYN*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD3 - kon_cd3*
-      S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD3*tsAb + koff_cd3*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD3_tsAb - kdis*
+      S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD3*tsAb + koff_cd3*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD3_tsAb - k_dis*
       S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD3
     d/dt(S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD3) <- +kmut_SYN*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD3 - kon_cd3*
-      S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD3*tsAb + koff_cd3*S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD3_tsAb - kdis*
+      S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD3*tsAb + koff_cd3*S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD3_tsAb - k_dis*
       S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD3
     d/dt(S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD3) <- +kmut_SYN*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD3 - kon_cd3*
       S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD3*tsAb + koff_cd3*S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD3_tsAb -
-       kdis*S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD3
+       k_dis*S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD3
     d/dt(S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD3) <- +kmut_SYN*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD3 - kon_cd3*
-      S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD3*tsAb + koff_cd3*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD3_tsAb - kdis*
+      S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD3*tsAb + koff_cd3*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD3_tsAb - k_dis*
       S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD3
     d/dt(S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD3) <- +kmut_SYN*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD3 - kon_cd3*
-      S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD3*tsAb + koff_cd3*S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD3_tsAb - kdis*
+      S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD3*tsAb + koff_cd3*S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD3_tsAb - k_dis*
       S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD3
-    d/dt(S_CD4_A_CD28_MM_CD38_R_CD4_A_CD3_tsAb) <- +kf_CD4_A_CD28_MM_CD38*R_CD4_A_CD3_tsAb*MM - kkillmm_cd4*
+    d/dt(S_CD4_A_CD28_MM_CD38_R_CD4_A_CD3_tsAb) <- +kf_CD4_A_CD28_MM_CD38*R_CD4_A_CD3_tsAb*MM - kkill_mm_cd4*
       S_CD4_A_CD28_MM_CD38_R_CD4_A_CD3_tsAb - kmut_SYN*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD3_tsAb + kon_cd3*
       S_CD4_A_CD28_MM_CD38_R_CD4_A_CD3*tsAb - koff_cd3*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD3_tsAb
     d/dt(S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3_tsAb) <- +kf_CD4_A_CD28_TRGT_CD38*R_CD4_A_CD3_tsAb*TRGT -
-       kkilltrgt_cd4*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3_tsAb + kon_cd3*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3*
-      tsAb - koff_cd3*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3_tsAb - kdis*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3_tsAb
+       kkill_trgt_cd4*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3_tsAb + kon_cd3*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3*
+      tsAb - koff_cd3*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3_tsAb - k_dis*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD3_tsAb
     d/dt(S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb) <- +kf_CD4_A_CD3_CD4_A_CD28*R_CD4_A_CD3_tsAb*CD4_A +
        kf_CD4_A_CD3_CD4_A_CD28*R_CD4_A_CD3_tsAb*CD4_A + kact_EM*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD3_tsAb +
        kact_EM*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb + ka_CD4_N_CD3_CD4_A_CD28*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3_tsAb +
        ka_CD4_N_CD3_CD4_A_CD28*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb + kon_cd3*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3*
-      tsAb - koff_cd3*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb - kdis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb - k_dis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb -
+       k_dis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb
     d/dt(S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD3_tsAb) <- +kf_CD4_A_CD3_CD4_EM_CD28*R_CD4_A_CD3_tsAb*CD4_EM +
        kact_EM*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb + ka_CD4_N_CD3_CD4_EM_CD28*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3_tsAb +
        kon_cd3*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD3*tsAb - koff_cd3*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD3_tsAb
+       k_dis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD3_tsAb
     d/dt(S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD3_tsAb) <- +kf_CD4_A_CD3_CD4_N_CD28*R_CD4_A_CD3_tsAb*CD4_N +
        kact_EM*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD3_tsAb + ka_CD4_N_CD3_CD4_N_CD28*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb +
        kon_cd3*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD3*tsAb - koff_cd3*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD3_tsAb
+       k_dis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD3_tsAb
     d/dt(S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD3_tsAb) <- +kf_CD4_A_CD3_CD8_A_CD28*R_CD4_A_CD3_tsAb*CD8_A +
        kact_EM*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD3_tsAb + ka_CD4_N_CD3_CD8_A_CD28*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3_tsAb +
        kon_cd3*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD3*tsAb - koff_cd3*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD3_tsAb
+       k_dis*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD3_tsAb
     d/dt(S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD3_tsAb) <- +kf_CD4_A_CD3_CD8_EM_CD28*R_CD4_A_CD3_tsAb*CD8_EM +
        kact_EM*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD3_tsAb + ka_CD4_N_CD3_CD8_EM_CD28*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3_tsAb +
        kon_cd3*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD3*tsAb - koff_cd3*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD3_tsAb
+       k_dis*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD3_tsAb
     d/dt(S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD3_tsAb) <- +kf_CD4_A_CD3_CD8_N_CD28*R_CD4_A_CD3_tsAb*CD8_N +
        kact_EM*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD3_tsAb + ka_CD4_N_CD3_CD8_N_CD28*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3_tsAb +
        kon_cd3*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD3*tsAb - koff_cd3*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD3_tsAb
-    d/dt(S_CD4_A_CD3_MM_CD28_R_CD4_A_CD3_tsAb) <- +kf_CD4_A_CD3_MM_CD28*R_CD4_A_CD3_tsAb*MM - kkillmm_cd4*
+       k_dis*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD3_tsAb
+    d/dt(S_CD4_A_CD3_MM_CD28_R_CD4_A_CD3_tsAb) <- +kf_CD4_A_CD3_MM_CD28*R_CD4_A_CD3_tsAb*MM - kkill_mm_cd4*
       S_CD4_A_CD3_MM_CD28_R_CD4_A_CD3_tsAb - kmut_SYN*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD3_tsAb + kact_EM*
       S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD3_tsAb + ka_CD4_N_CD3_MM_CD28*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3_tsAb +
        kon_cd3*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD3*tsAb - koff_cd3*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD3_tsAb
-    d/dt(S_CD4_A_CD3_MM_CD38_R_CD4_A_CD3_tsAb) <- +kf_CD4_A_CD3_MM_CD38*R_CD4_A_CD3_tsAb*MM - kkillmm_cd4*
+    d/dt(S_CD4_A_CD3_MM_CD38_R_CD4_A_CD3_tsAb) <- +kf_CD4_A_CD3_MM_CD38*R_CD4_A_CD3_tsAb*MM - kkill_mm_cd4*
       S_CD4_A_CD3_MM_CD38_R_CD4_A_CD3_tsAb - kmut_SYN*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD3_tsAb + kact_EM*
       S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD3_tsAb + ka_CD4_N_CD3_MM_CD38*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3_tsAb +
        kon_cd3*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD3*tsAb - koff_cd3*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD3_tsAb
-    d/dt(S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3_tsAb) <- +kf_CD4_A_CD3_TRGT_CD38*R_CD4_A_CD3_tsAb*TRGT - kkilltrgt_cd4*
+    d/dt(S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3_tsAb) <- +kf_CD4_A_CD3_TRGT_CD38*R_CD4_A_CD3_tsAb*TRGT - kkill_trgt_cd4*
       S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3_tsAb + kact_EM*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD3_tsAb + ka_CD4_N_CD3_TRGT_CD38*
       S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3_tsAb + kon_cd3*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3*tsAb - koff_cd3*
-      S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3_tsAb - kdis*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3_tsAb
+      S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3_tsAb - k_dis*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD3_tsAb
     d/dt(S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD3_tsAb) <- +kf_CD4_EM_CD28_MM_CD38*R_CD4_EM_CD3_tsAb*MM + kon_cd3*
-      S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD3*tsAb - koff_cd3*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD3_tsAb - kdis*
+      S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD3*tsAb - koff_cd3*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD3_tsAb - k_dis*
       S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD3_tsAb
     d/dt(S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD3_tsAb) <- +kf_CD4_EM_CD28_TRGT_CD38*R_CD4_EM_CD3_tsAb*TRGT +
        kon_cd3*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD3*tsAb - koff_cd3*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD3_tsAb -
-       kdis*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD3_tsAb
+       k_dis*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD3_tsAb
     d/dt(S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD3_tsAb) <- +kf_CD4_EM_CD3_CD4_A_CD28*R_CD4_EM_CD3_tsAb*CD4_A -
        kact_EM*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD3_tsAb + kon_cd3*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD3*
-      tsAb - koff_cd3*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD3_tsAb - kdis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD3_tsAb
     d/dt(S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb) <- +kf_CD4_EM_CD3_CD4_EM_CD28*R_CD4_EM_CD3_tsAb*
       CD4_EM + kf_CD4_EM_CD3_CD4_EM_CD28*R_CD4_EM_CD3_tsAb*CD4_EM - kact_EM*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb -
        kact_EM*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb + kon_cd3*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3*
-      tsAb - koff_cd3*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb - kdis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb -
-       kdis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb -
+       k_dis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb
     d/dt(S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD3_tsAb) <- +kf_CD4_EM_CD3_CD4_N_CD28*R_CD4_EM_CD3_tsAb*CD4_N -
        kact_EM*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD3_tsAb + kon_cd3*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD3*
-      tsAb - koff_cd3*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD3_tsAb - kdis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD3_tsAb
     d/dt(S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD3_tsAb) <- +kf_CD4_EM_CD3_CD8_A_CD28*R_CD4_EM_CD3_tsAb*CD8_A -
        kact_EM*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD3_tsAb + kon_cd3*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD3*
-      tsAb - koff_cd3*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD3_tsAb - kdis*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD3_tsAb
     d/dt(S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD3_tsAb) <- +kf_CD4_EM_CD3_CD8_EM_CD28*R_CD4_EM_CD3_tsAb*
       CD8_EM - kact_EM*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD3_tsAb + kon_cd3*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD3*
-      tsAb - koff_cd3*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD3_tsAb - kdis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD3_tsAb
     d/dt(S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD3_tsAb) <- +kf_CD4_EM_CD3_CD8_N_CD28*R_CD4_EM_CD3_tsAb*CD8_N -
        kact_EM*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD3_tsAb + kon_cd3*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD3*
-      tsAb - koff_cd3*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD3_tsAb - kdis*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD3_tsAb
     d/dt(S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD3_tsAb) <- +kf_CD4_EM_CD3_MM_CD28*R_CD4_EM_CD3_tsAb*MM - kact_EM*
       S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD3_tsAb + kon_cd3*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD3*tsAb - koff_cd3*
-      S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD3_tsAb - kdis*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD3_tsAb
+      S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD3_tsAb - k_dis*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD3_tsAb
     d/dt(S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD3_tsAb) <- +kf_CD4_EM_CD3_MM_CD38*R_CD4_EM_CD3_tsAb*MM - kact_EM*
       S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD3_tsAb + kon_cd3*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD3*tsAb - koff_cd3*
-      S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD3_tsAb - kdis*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD3_tsAb
+      S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD3_tsAb - k_dis*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD3_tsAb
     d/dt(S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD3_tsAb) <- +kf_CD4_EM_CD3_TRGT_CD38*R_CD4_EM_CD3_tsAb*TRGT -
        kact_EM*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD3_tsAb + kon_cd3*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD3*
-      tsAb - koff_cd3*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD3_tsAb - kdis*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD3_tsAb - k_dis*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD3_tsAb
     d/dt(S_CD4_N_CD28_MM_CD38_R_CD4_N_CD3_tsAb) <- +kf_CD4_N_CD28_MM_CD38*R_CD4_N_CD3_tsAb*MM + kon_cd3*
-      S_CD4_N_CD28_MM_CD38_R_CD4_N_CD3*tsAb - koff_cd3*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD3_tsAb - kdis*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD3_tsAb
+      S_CD4_N_CD28_MM_CD38_R_CD4_N_CD3*tsAb - koff_cd3*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD3_tsAb - k_dis*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD3_tsAb
     d/dt(S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD3_tsAb) <- +kf_CD4_N_CD28_TRGT_CD38*R_CD4_N_CD3_tsAb*TRGT +
        kon_cd3*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD3*tsAb - koff_cd3*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD3_tsAb -
-       kdis*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD3_tsAb
+       k_dis*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD3_tsAb
     d/dt(S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3_tsAb) <- +kf_CD4_N_CD3_CD4_A_CD28*R_CD4_N_CD3_tsAb*CD4_A -
        ka_CD4_N_CD3_CD4_A_CD28*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3_tsAb + kon_cd3*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3*
-      tsAb - koff_cd3*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3_tsAb - kdis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3_tsAb - k_dis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD3_tsAb
     d/dt(S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3_tsAb) <- +kf_CD4_N_CD3_CD4_EM_CD28*R_CD4_N_CD3_tsAb*CD4_EM -
        ka_CD4_N_CD3_CD4_EM_CD28*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3_tsAb + kon_cd3*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3*
-      tsAb - koff_cd3*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3_tsAb - kdis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3_tsAb - k_dis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD3_tsAb
     d/dt(S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb) <- +kf_CD4_N_CD3_CD4_N_CD28*R_CD4_N_CD3_tsAb*CD4_N +
        kf_CD4_N_CD3_CD4_N_CD28*R_CD4_N_CD3_tsAb*CD4_N - ka_CD4_N_CD3_CD4_N_CD28*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb -
        ka_CD4_N_CD3_CD4_N_CD28*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb + kon_cd3*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3*
-      tsAb - koff_cd3*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb - kdis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb -
-       kdis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb - k_dis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb -
+       k_dis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb
     d/dt(S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3_tsAb) <- +kf_CD4_N_CD3_CD8_A_CD28*R_CD4_N_CD3_tsAb*CD8_A -
        ka_CD4_N_CD3_CD8_A_CD28*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3_tsAb + kon_cd3*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3*
-      tsAb - koff_cd3*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3_tsAb - kdis*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3_tsAb - k_dis*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD3_tsAb
     d/dt(S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3_tsAb) <- +kf_CD4_N_CD3_CD8_EM_CD28*R_CD4_N_CD3_tsAb*CD8_EM -
        ka_CD4_N_CD3_CD8_EM_CD28*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3_tsAb + kon_cd3*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3*
-      tsAb - koff_cd3*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3_tsAb - kdis*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3_tsAb - k_dis*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD3_tsAb
     d/dt(S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3_tsAb) <- +kf_CD4_N_CD3_CD8_N_CD28*R_CD4_N_CD3_tsAb*CD8_N -
        ka_CD4_N_CD3_CD8_N_CD28*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3_tsAb + kon_cd3*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3*
-      tsAb - koff_cd3*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3_tsAb - kdis*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3_tsAb - k_dis*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD3_tsAb
     d/dt(S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3_tsAb) <- +kf_CD4_N_CD3_MM_CD28*R_CD4_N_CD3_tsAb*MM - ka_CD4_N_CD3_MM_CD28*
       S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3_tsAb + kon_cd3*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3*tsAb - koff_cd3*
-      S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3_tsAb - kdis*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3_tsAb
+      S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3_tsAb - k_dis*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD3_tsAb
     d/dt(S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3_tsAb) <- +kf_CD4_N_CD3_MM_CD38*R_CD4_N_CD3_tsAb*MM - ka_CD4_N_CD3_MM_CD38*
       S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3_tsAb + kon_cd3*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3*tsAb - koff_cd3*
-      S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3_tsAb - kdis*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3_tsAb
+      S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3_tsAb - k_dis*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD3_tsAb
     d/dt(S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3_tsAb) <- +kf_CD4_N_CD3_TRGT_CD38*R_CD4_N_CD3_tsAb*TRGT - ka_CD4_N_CD3_TRGT_CD38*
       S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3_tsAb + kon_cd3*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3*tsAb - koff_cd3*
-      S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3_tsAb - kdis*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3_tsAb
-    d/dt(S_CD8_A_CD28_MM_CD38_R_CD8_A_CD3_tsAb) <- +kf_CD8_A_CD28_MM_CD38*R_CD8_A_CD3_tsAb*MM - kkillmm_cd8*
+      S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3_tsAb - k_dis*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD3_tsAb
+    d/dt(S_CD8_A_CD28_MM_CD38_R_CD8_A_CD3_tsAb) <- +kf_CD8_A_CD28_MM_CD38*R_CD8_A_CD3_tsAb*MM - kkill_mm_cd8*
       S_CD8_A_CD28_MM_CD38_R_CD8_A_CD3_tsAb - kmut_SYN*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD3_tsAb + kon_cd3*
       S_CD8_A_CD28_MM_CD38_R_CD8_A_CD3*tsAb - koff_cd3*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD3_tsAb
     d/dt(S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3_tsAb) <- +kf_CD8_A_CD28_TRGT_CD38*R_CD8_A_CD3_tsAb*TRGT -
-       kkilltrgt_cd8*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3_tsAb + kon_cd3*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3*
-      tsAb - koff_cd3*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3_tsAb - kdis*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3_tsAb
+       kkill_trgt_cd8*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3_tsAb + kon_cd3*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3*
+      tsAb - koff_cd3*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3_tsAb - k_dis*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD3_tsAb
     d/dt(S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD3_tsAb) <- +kf_CD8_A_CD3_CD4_A_CD28*R_CD8_A_CD3_tsAb*CD4_A +
        kact_EM*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD3_tsAb + ka_CD8_N_CD3_CD4_A_CD28*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3_tsAb +
        kon_cd3*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD3*tsAb - koff_cd3*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD3_tsAb
+       k_dis*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD3_tsAb
     d/dt(S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD3_tsAb) <- +kf_CD8_A_CD3_CD4_EM_CD28*R_CD8_A_CD3_tsAb*CD4_EM +
        kact_EM*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD3_tsAb + ka_CD8_N_CD3_CD4_EM_CD28*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3_tsAb +
        kon_cd3*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD3*tsAb - koff_cd3*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD3_tsAb
+       k_dis*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD3_tsAb
     d/dt(S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD3_tsAb) <- +kf_CD8_A_CD3_CD4_N_CD28*R_CD8_A_CD3_tsAb*CD4_N +
        kact_EM*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD3_tsAb + ka_CD8_N_CD3_CD4_N_CD28*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3_tsAb +
        kon_cd3*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD3*tsAb - koff_cd3*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD3_tsAb
+       k_dis*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD3_tsAb
     d/dt(S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb) <- +kf_CD8_A_CD3_CD8_A_CD28*R_CD8_A_CD3_tsAb*CD8_A +
        kf_CD8_A_CD3_CD8_A_CD28*R_CD8_A_CD3_tsAb*CD8_A + kact_EM*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD3_tsAb +
        kact_EM*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb + ka_CD8_N_CD3_CD8_A_CD28*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3_tsAb +
        ka_CD8_N_CD3_CD8_A_CD28*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb + kon_cd3*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3*
-      tsAb - koff_cd3*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb - kdis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb - k_dis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb -
+       k_dis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb
     d/dt(S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD3_tsAb) <- +kf_CD8_A_CD3_CD8_EM_CD28*R_CD8_A_CD3_tsAb*CD8_EM +
        kact_EM*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb + ka_CD8_N_CD3_CD8_EM_CD28*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3_tsAb +
        kon_cd3*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD3*tsAb - koff_cd3*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD3_tsAb
+       k_dis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD3_tsAb
     d/dt(S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD3_tsAb) <- +kf_CD8_A_CD3_CD8_N_CD28*R_CD8_A_CD3_tsAb*CD8_N +
        kact_EM*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD3_tsAb + ka_CD8_N_CD3_CD8_N_CD28*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb +
        kon_cd3*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD3*tsAb - koff_cd3*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD3_tsAb
-    d/dt(S_CD8_A_CD3_MM_CD28_R_CD8_A_CD3_tsAb) <- +kf_CD8_A_CD3_MM_CD28*R_CD8_A_CD3_tsAb*MM - kkillmm_cd8*
+       k_dis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD3_tsAb
+    d/dt(S_CD8_A_CD3_MM_CD28_R_CD8_A_CD3_tsAb) <- +kf_CD8_A_CD3_MM_CD28*R_CD8_A_CD3_tsAb*MM - kkill_mm_cd8*
       S_CD8_A_CD3_MM_CD28_R_CD8_A_CD3_tsAb - kmut_SYN*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD3_tsAb + kact_EM*
       S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD3_tsAb + ka_CD8_N_CD3_MM_CD28*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3_tsAb +
        kon_cd3*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD3*tsAb - koff_cd3*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD3_tsAb
-    d/dt(S_CD8_A_CD3_MM_CD38_R_CD8_A_CD3_tsAb) <- +kf_CD8_A_CD3_MM_CD38*R_CD8_A_CD3_tsAb*MM - kkillmm_cd8*
+    d/dt(S_CD8_A_CD3_MM_CD38_R_CD8_A_CD3_tsAb) <- +kf_CD8_A_CD3_MM_CD38*R_CD8_A_CD3_tsAb*MM - kkill_mm_cd8*
       S_CD8_A_CD3_MM_CD38_R_CD8_A_CD3_tsAb - kmut_SYN*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD3_tsAb + kact_EM*
       S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD3_tsAb + ka_CD8_N_CD3_MM_CD38*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3_tsAb +
        kon_cd3*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD3*tsAb - koff_cd3*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD3_tsAb
-    d/dt(S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3_tsAb) <- +kf_CD8_A_CD3_TRGT_CD38*R_CD8_A_CD3_tsAb*TRGT - kkilltrgt_cd8*
+    d/dt(S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3_tsAb) <- +kf_CD8_A_CD3_TRGT_CD38*R_CD8_A_CD3_tsAb*TRGT - kkill_trgt_cd8*
       S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3_tsAb + kact_EM*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD3_tsAb + ka_CD8_N_CD3_TRGT_CD38*
       S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3_tsAb + kon_cd3*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3*tsAb - koff_cd3*
-      S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3_tsAb - kdis*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3_tsAb
+      S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3_tsAb - k_dis*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD3_tsAb
     d/dt(S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD3_tsAb) <- +kf_CD8_EM_CD28_MM_CD38*R_CD8_EM_CD3_tsAb*MM + kon_cd3*
-      S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD3*tsAb - koff_cd3*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD3_tsAb - kdis*
+      S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD3*tsAb - koff_cd3*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD3_tsAb - k_dis*
       S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD3_tsAb
     d/dt(S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD3_tsAb) <- +kf_CD8_EM_CD28_TRGT_CD38*R_CD8_EM_CD3_tsAb*TRGT +
        kon_cd3*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD3*tsAb - koff_cd3*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD3_tsAb -
-       kdis*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD3_tsAb
+       k_dis*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD3_tsAb
     d/dt(S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD3_tsAb) <- +kf_CD8_EM_CD3_CD4_A_CD28*R_CD8_EM_CD3_tsAb*CD4_A -
        kact_EM*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD3_tsAb + kon_cd3*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD3*
-      tsAb - koff_cd3*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD3_tsAb - kdis*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD3_tsAb
     d/dt(S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD3_tsAb) <- +kf_CD8_EM_CD3_CD4_EM_CD28*R_CD8_EM_CD3_tsAb*
       CD4_EM - kact_EM*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD3_tsAb + kon_cd3*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD3*
-      tsAb - koff_cd3*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD3_tsAb - kdis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD3_tsAb
     d/dt(S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD3_tsAb) <- +kf_CD8_EM_CD3_CD4_N_CD28*R_CD8_EM_CD3_tsAb*CD4_N -
        kact_EM*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD3_tsAb + kon_cd3*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD3*
-      tsAb - koff_cd3*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD3_tsAb - kdis*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD3_tsAb
     d/dt(S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD3_tsAb) <- +kf_CD8_EM_CD3_CD8_A_CD28*R_CD8_EM_CD3_tsAb*CD8_A -
        kact_EM*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD3_tsAb + kon_cd3*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD3*
-      tsAb - koff_cd3*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD3_tsAb - kdis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD3_tsAb
     d/dt(S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb) <- +kf_CD8_EM_CD3_CD8_EM_CD28*R_CD8_EM_CD3_tsAb*
       CD8_EM + kf_CD8_EM_CD3_CD8_EM_CD28*R_CD8_EM_CD3_tsAb*CD8_EM - kact_EM*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb -
        kact_EM*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb + kon_cd3*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3*
-      tsAb - koff_cd3*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb - kdis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb -
-       kdis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb -
+       k_dis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb
     d/dt(S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD3_tsAb) <- +kf_CD8_EM_CD3_CD8_N_CD28*R_CD8_EM_CD3_tsAb*CD8_N -
        kact_EM*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD3_tsAb + kon_cd3*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD3*
-      tsAb - koff_cd3*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD3_tsAb - kdis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD3_tsAb
     d/dt(S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD3_tsAb) <- +kf_CD8_EM_CD3_MM_CD28*R_CD8_EM_CD3_tsAb*MM - kact_EM*
       S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD3_tsAb + kon_cd3*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD3*tsAb - koff_cd3*
-      S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD3_tsAb - kdis*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD3_tsAb
+      S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD3_tsAb - k_dis*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD3_tsAb
     d/dt(S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD3_tsAb) <- +kf_CD8_EM_CD3_MM_CD38*R_CD8_EM_CD3_tsAb*MM - kact_EM*
       S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD3_tsAb + kon_cd3*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD3*tsAb - koff_cd3*
-      S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD3_tsAb - kdis*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD3_tsAb
+      S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD3_tsAb - k_dis*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD3_tsAb
     d/dt(S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD3_tsAb) <- +kf_CD8_EM_CD3_TRGT_CD38*R_CD8_EM_CD3_tsAb*TRGT -
        kact_EM*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD3_tsAb + kon_cd3*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD3*
-      tsAb - koff_cd3*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD3_tsAb - kdis*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD3_tsAb - k_dis*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD3_tsAb
     d/dt(S_CD8_N_CD28_MM_CD38_R_CD8_N_CD3_tsAb) <- +kf_CD8_N_CD28_MM_CD38*R_CD8_N_CD3_tsAb*MM + kon_cd3*
-      S_CD8_N_CD28_MM_CD38_R_CD8_N_CD3*tsAb - koff_cd3*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD3_tsAb - kdis*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD3_tsAb
+      S_CD8_N_CD28_MM_CD38_R_CD8_N_CD3*tsAb - koff_cd3*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD3_tsAb - k_dis*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD3_tsAb
     d/dt(S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD3_tsAb) <- +kf_CD8_N_CD28_TRGT_CD38*R_CD8_N_CD3_tsAb*TRGT +
        kon_cd3*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD3*tsAb - koff_cd3*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD3_tsAb -
-       kdis*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD3_tsAb
+       k_dis*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD3_tsAb
     d/dt(S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3_tsAb) <- +kf_CD8_N_CD3_CD4_A_CD28*R_CD8_N_CD3_tsAb*CD4_A -
        ka_CD8_N_CD3_CD4_A_CD28*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3_tsAb + kon_cd3*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3*
-      tsAb - koff_cd3*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3_tsAb - kdis*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3_tsAb - k_dis*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD3_tsAb
     d/dt(S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3_tsAb) <- +kf_CD8_N_CD3_CD4_EM_CD28*R_CD8_N_CD3_tsAb*CD4_EM -
        ka_CD8_N_CD3_CD4_EM_CD28*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3_tsAb + kon_cd3*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3*
-      tsAb - koff_cd3*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3_tsAb - kdis*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3_tsAb - k_dis*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD3_tsAb
     d/dt(S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3_tsAb) <- +kf_CD8_N_CD3_CD4_N_CD28*R_CD8_N_CD3_tsAb*CD4_N -
        ka_CD8_N_CD3_CD4_N_CD28*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3_tsAb + kon_cd3*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3*
-      tsAb - koff_cd3*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3_tsAb - kdis*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3_tsAb - k_dis*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD3_tsAb
     d/dt(S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3_tsAb) <- +kf_CD8_N_CD3_CD8_A_CD28*R_CD8_N_CD3_tsAb*CD8_A -
        ka_CD8_N_CD3_CD8_A_CD28*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3_tsAb + kon_cd3*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3*
-      tsAb - koff_cd3*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3_tsAb - kdis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3_tsAb - k_dis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD3_tsAb
     d/dt(S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3_tsAb) <- +kf_CD8_N_CD3_CD8_EM_CD28*R_CD8_N_CD3_tsAb*CD8_EM -
        ka_CD8_N_CD3_CD8_EM_CD28*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3_tsAb + kon_cd3*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3*
-      tsAb - koff_cd3*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3_tsAb - kdis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3_tsAb - k_dis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD3_tsAb
     d/dt(S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb) <- +kf_CD8_N_CD3_CD8_N_CD28*R_CD8_N_CD3_tsAb*CD8_N +
        kf_CD8_N_CD3_CD8_N_CD28*R_CD8_N_CD3_tsAb*CD8_N - ka_CD8_N_CD3_CD8_N_CD28*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb -
        ka_CD8_N_CD3_CD8_N_CD28*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + kon_cd3*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3*
-      tsAb - koff_cd3*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb - kdis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb -
-       kdis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb - k_dis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb -
+       k_dis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb
     d/dt(S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3_tsAb) <- +kf_CD8_N_CD3_MM_CD28*R_CD8_N_CD3_tsAb*MM - ka_CD8_N_CD3_MM_CD28*
       S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3_tsAb + kon_cd3*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3*tsAb - koff_cd3*
-      S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3_tsAb - kdis*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3_tsAb
+      S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3_tsAb - k_dis*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD3_tsAb
     d/dt(S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3_tsAb) <- +kf_CD8_N_CD3_MM_CD38*R_CD8_N_CD3_tsAb*MM - ka_CD8_N_CD3_MM_CD38*
       S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3_tsAb + kon_cd3*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3*tsAb - koff_cd3*
-      S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3_tsAb - kdis*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3_tsAb
+      S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3_tsAb - k_dis*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD3_tsAb
     d/dt(S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3_tsAb) <- +kf_CD8_N_CD3_TRGT_CD38*R_CD8_N_CD3_tsAb*TRGT - ka_CD8_N_CD3_TRGT_CD38*
       S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3_tsAb + kon_cd3*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3*tsAb - koff_cd3*
-      S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3_tsAb - kdis*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3_tsAb
+      S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3_tsAb - k_dis*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD3_tsAb
     d/dt(S_MM_CD28_MM_CD38_R_MM_CD38_tsAb) <- +kf_MM_CD28_MM_CD38*R_MM_CD38_tsAb*MM + kf_MM_CD28_MM_CD38*
       R_MM_CD38_tsAb*MM + kon_cd38*S_MM_CD28_MM_CD38_R_MM_CD38*tsAb - koff_cd38*S_MM_CD28_MM_CD38_R_MM_CD38_tsAb -
-       kdis*S_MM_CD28_MM_CD38_R_MM_CD38_tsAb - kdis*S_MM_CD28_MM_CD38_R_MM_CD38_tsAb
+       k_dis*S_MM_CD28_MM_CD38_R_MM_CD38_tsAb - k_dis*S_MM_CD28_MM_CD38_R_MM_CD38_tsAb
     d/dt(S_MM_CD28_TRGT_CD38_R_MM_CD38_tsAb) <- +kf_MM_CD28_TRGT_CD38*R_MM_CD38_tsAb*TRGT + kon_cd38*
-      S_MM_CD28_TRGT_CD38_R_MM_CD38*tsAb - koff_cd38*S_MM_CD28_TRGT_CD38_R_MM_CD38_tsAb - kdis*S_MM_CD28_TRGT_CD38_R_MM_CD38_tsAb
+      S_MM_CD28_TRGT_CD38_R_MM_CD38*tsAb - koff_cd38*S_MM_CD28_TRGT_CD38_R_MM_CD38_tsAb - k_dis*S_MM_CD28_TRGT_CD38_R_MM_CD38_tsAb
     d/dt(S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD3_tsAb) <- +kmut_SYN*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD3_tsAb +
        kon_cd3*S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD3*tsAb - koff_cd3*S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD3_tsAb -
-       kdis*S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD3_tsAb
+       k_dis*S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD3_tsAb
     d/dt(S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD3_tsAb) <- +kmut_SYN*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD3_tsAb +
        kon_cd3*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD3*tsAb - koff_cd3*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD3_tsAb -
-       kdis*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD3_tsAb
+       k_dis*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD3_tsAb
     d/dt(S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD3_tsAb) <- +kmut_SYN*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD3_tsAb +
        kon_cd3*S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD3*tsAb - koff_cd3*S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD3_tsAb -
-       kdis*S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD3_tsAb
+       k_dis*S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD3_tsAb
     d/dt(S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD3_tsAb) <- +kmut_SYN*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD3_tsAb +
        kon_cd3*S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD3*tsAb - koff_cd3*S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD3_tsAb -
-       kdis*S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD3_tsAb
+       k_dis*S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD3_tsAb
     d/dt(S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD3_tsAb) <- +kmut_SYN*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD3_tsAb +
        kon_cd3*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD3*tsAb - koff_cd3*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD3_tsAb -
-       kdis*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD3_tsAb
+       k_dis*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD3_tsAb
     d/dt(S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD3_tsAb) <- +kmut_SYN*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD3_tsAb +
        kon_cd3*S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD3*tsAb - koff_cd3*S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD3_tsAb -
-       kdis*S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD3_tsAb
-    d/dt(S_CD4_A_CD28_MM_CD38_R_CD4_A_CD28) <- +kf_CD4_A_CD28_MM_CD38*R_CD4_A_CD28*MM - kkillmm_cd4*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD28 -
+       k_dis*S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD3_tsAb
+    d/dt(S_CD4_A_CD28_MM_CD38_R_CD4_A_CD28) <- +kf_CD4_A_CD28_MM_CD38*R_CD4_A_CD28*MM - kkill_mm_cd4*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD28 -
        kmut_SYN*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD28 - kon_cd28*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD28*tsAb +
        koff_cd28*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD28_tsAb
-    d/dt(S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28) <- +kf_CD4_A_CD28_TRGT_CD38*R_CD4_A_CD28*TRGT - kkilltrgt_cd4*
+    d/dt(S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28) <- +kf_CD4_A_CD28_TRGT_CD38*R_CD4_A_CD28*TRGT - kkill_trgt_cd4*
       S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28 - kon_cd28*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28*tsAb + koff_cd28*
-      S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28_tsAb - kdis*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28
+      S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28_tsAb - k_dis*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28
     d/dt(S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28) <- +kf_CD4_A_CD3_CD4_A_CD28*R_CD4_A_CD28*CD4_A + kf_CD4_A_CD3_CD4_A_CD28*
       R_CD4_A_CD28*CD4_A + kact_EM*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD28 + kact_EM*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD28 +
        ka_CD4_N_CD3_CD4_A_CD28*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28 + ka_CD4_N_CD3_CD4_A_CD28*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD28 -
        kon_cd28*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28*tsAb + koff_cd28*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28 - kdis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28
+       k_dis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28 - k_dis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28
     d/dt(S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD28) <- +kf_CD4_A_CD3_CD4_EM_CD28*R_CD4_A_CD28*CD4_EM + kact_EM*
       S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28 + ka_CD4_N_CD3_CD4_EM_CD28*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28 -
        kon_cd28*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD28*tsAb + koff_cd28*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD28
+       k_dis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD28
     d/dt(S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD28) <- +kf_CD4_A_CD3_CD4_N_CD28*R_CD4_A_CD28*CD4_N + kact_EM*
       S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD28 + ka_CD4_N_CD3_CD4_N_CD28*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28 -
        kon_cd28*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD28*tsAb + koff_cd28*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD28
+       k_dis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD28
     d/dt(S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD28) <- +kf_CD4_A_CD3_CD8_A_CD28*R_CD4_A_CD28*CD8_A + kact_EM*
       S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD28 + ka_CD4_N_CD3_CD8_A_CD28*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28 -
        kon_cd28*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD28*tsAb + koff_cd28*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD28
+       k_dis*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD28
     d/dt(S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD28) <- +kf_CD4_A_CD3_CD8_EM_CD28*R_CD4_A_CD28*CD8_EM + kact_EM*
       S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD28 + ka_CD4_N_CD3_CD8_EM_CD28*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28 -
        kon_cd28*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD28*tsAb + koff_cd28*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD28
+       k_dis*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD28
     d/dt(S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD28) <- +kf_CD4_A_CD3_CD8_N_CD28*R_CD4_A_CD28*CD8_N + kact_EM*
       S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD28 + ka_CD4_N_CD3_CD8_N_CD28*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28 -
        kon_cd28*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD28*tsAb + koff_cd28*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD28
-    d/dt(S_CD4_A_CD3_MM_CD28_R_CD4_A_CD28) <- +kf_CD4_A_CD3_MM_CD28*R_CD4_A_CD28*MM - kkillmm_cd4*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD28 -
+       k_dis*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD28
+    d/dt(S_CD4_A_CD3_MM_CD28_R_CD4_A_CD28) <- +kf_CD4_A_CD3_MM_CD28*R_CD4_A_CD28*MM - kkill_mm_cd4*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD28 -
        kmut_SYN*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD28 + kact_EM*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD28 + ka_CD4_N_CD3_MM_CD28*
       S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28 - kon_cd28*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD28*tsAb + koff_cd28*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD28_tsAb
-    d/dt(S_CD4_A_CD3_MM_CD38_R_CD4_A_CD28) <- +kf_CD4_A_CD3_MM_CD38*R_CD4_A_CD28*MM - kkillmm_cd4*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD28 -
+    d/dt(S_CD4_A_CD3_MM_CD38_R_CD4_A_CD28) <- +kf_CD4_A_CD3_MM_CD38*R_CD4_A_CD28*MM - kkill_mm_cd4*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD28 -
        kmut_SYN*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD28 + kact_EM*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD28 + ka_CD4_N_CD3_MM_CD38*
       S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28 - kon_cd28*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD28*tsAb + koff_cd28*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD28_tsAb
-    d/dt(S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28) <- +kf_CD4_A_CD3_TRGT_CD38*R_CD4_A_CD28*TRGT - kkilltrgt_cd4*
+    d/dt(S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28) <- +kf_CD4_A_CD3_TRGT_CD38*R_CD4_A_CD28*TRGT - kkill_trgt_cd4*
       S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28 + kact_EM*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28 + ka_CD4_N_CD3_TRGT_CD38*
       S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28 - kon_cd28*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28*tsAb + koff_cd28*
-      S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28_tsAb - kdis*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28
+      S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28_tsAb - k_dis*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28
     d/dt(S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD28) <- +kf_CD4_EM_CD28_MM_CD38*R_CD4_EM_CD28*MM - kon_cd28*
       S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD28*tsAb + koff_cd28*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD28_tsAb -
-       kdis*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD28
+       k_dis*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD28
     d/dt(S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD28) <- +kf_CD4_EM_CD28_TRGT_CD38*R_CD4_EM_CD28*TRGT - kon_cd28*
       S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD28*tsAb + koff_cd28*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD28_tsAb -
-       kdis*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD28
+       k_dis*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD28
     d/dt(S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD28) <- +kf_CD4_EM_CD3_CD4_A_CD28*R_CD4_EM_CD28*CD4_A - kact_EM*
       S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD28 - kon_cd28*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD28*tsAb + koff_cd28*
-      S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD28_tsAb - kdis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD28
+      S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD28
     d/dt(S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28) <- +kf_CD4_EM_CD3_CD4_EM_CD28*R_CD4_EM_CD28*CD4_EM +
        kf_CD4_EM_CD3_CD4_EM_CD28*R_CD4_EM_CD28*CD4_EM - kact_EM*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28 -
        kact_EM*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28 - kon_cd28*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28*
-      tsAb + koff_cd28*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb - kdis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28 -
-       kdis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28
+      tsAb + koff_cd28*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28 -
+       k_dis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28
     d/dt(S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD28) <- +kf_CD4_EM_CD3_CD4_N_CD28*R_CD4_EM_CD28*CD4_N - kact_EM*
       S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD28 - kon_cd28*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD28*tsAb + koff_cd28*
-      S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD28_tsAb - kdis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD28
+      S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD28
     d/dt(S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD28) <- +kf_CD4_EM_CD3_CD8_A_CD28*R_CD4_EM_CD28*CD8_A - kact_EM*
       S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD28 - kon_cd28*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD28*tsAb + koff_cd28*
-      S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD28_tsAb - kdis*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD28
+      S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD28
     d/dt(S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD28) <- +kf_CD4_EM_CD3_CD8_EM_CD28*R_CD4_EM_CD28*CD8_EM -
        kact_EM*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD28 - kon_cd28*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD28*
-      tsAb + koff_cd28*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD28_tsAb - kdis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD28
+      tsAb + koff_cd28*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD28
     d/dt(S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD28) <- +kf_CD4_EM_CD3_CD8_N_CD28*R_CD4_EM_CD28*CD8_N - kact_EM*
       S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD28 - kon_cd28*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD28*tsAb + koff_cd28*
-      S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD28_tsAb - kdis*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD28
+      S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD28
     d/dt(S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD28) <- +kf_CD4_EM_CD3_MM_CD28*R_CD4_EM_CD28*MM - kact_EM*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD28 -
        kon_cd28*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD28*tsAb + koff_cd28*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD28_tsAb -
-       kdis*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD28
+       k_dis*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD28
     d/dt(S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD28) <- +kf_CD4_EM_CD3_MM_CD38*R_CD4_EM_CD28*MM - kact_EM*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD28 -
        kon_cd28*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD28*tsAb + koff_cd28*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD28_tsAb -
-       kdis*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD28
+       k_dis*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD28
     d/dt(S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28) <- +kf_CD4_EM_CD3_TRGT_CD38*R_CD4_EM_CD28*TRGT - kact_EM*
       S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28 - kon_cd28*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28*tsAb + koff_cd28*
-      S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28_tsAb - kdis*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28
+      S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28_tsAb - k_dis*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28
     d/dt(S_CD4_N_CD28_MM_CD38_R_CD4_N_CD28) <- +kf_CD4_N_CD28_MM_CD38*R_CD4_N_CD28*MM - kon_cd28*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD28*
-      tsAb + koff_cd28*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD28_tsAb - kdis*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD28
+      tsAb + koff_cd28*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD28_tsAb - k_dis*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD28
     d/dt(S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD28) <- +kf_CD4_N_CD28_TRGT_CD38*R_CD4_N_CD28*TRGT - kon_cd28*
       S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD28*tsAb + koff_cd28*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD28_tsAb -
-       kdis*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD28
+       k_dis*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD28
     d/dt(S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28) <- +kf_CD4_N_CD3_CD4_A_CD28*R_CD4_N_CD28*CD4_A - ka_CD4_N_CD3_CD4_A_CD28*
       S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28 - kon_cd28*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28*tsAb + koff_cd28*
-      S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28_tsAb - kdis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28
+      S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28_tsAb - k_dis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28
     d/dt(S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28) <- +kf_CD4_N_CD3_CD4_EM_CD28*R_CD4_N_CD28*CD4_EM - ka_CD4_N_CD3_CD4_EM_CD28*
       S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28 - kon_cd28*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28*tsAb + koff_cd28*
-      S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28_tsAb - kdis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28
+      S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28_tsAb - k_dis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28
     d/dt(S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28) <- +kf_CD4_N_CD3_CD4_N_CD28*R_CD4_N_CD28*CD4_N + kf_CD4_N_CD3_CD4_N_CD28*
       R_CD4_N_CD28*CD4_N - ka_CD4_N_CD3_CD4_N_CD28*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28 - ka_CD4_N_CD3_CD4_N_CD28*
       S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28 - kon_cd28*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28*tsAb + koff_cd28*
-      S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb - kdis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28 - kdis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28
+      S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb - k_dis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28 - k_dis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28
     d/dt(S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28) <- +kf_CD4_N_CD3_CD8_A_CD28*R_CD4_N_CD28*CD8_A - ka_CD4_N_CD3_CD8_A_CD28*
       S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28 - kon_cd28*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28*tsAb + koff_cd28*
-      S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28_tsAb - kdis*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28
+      S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28_tsAb - k_dis*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28
     d/dt(S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28) <- +kf_CD4_N_CD3_CD8_EM_CD28*R_CD4_N_CD28*CD8_EM - ka_CD4_N_CD3_CD8_EM_CD28*
       S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28 - kon_cd28*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28*tsAb + koff_cd28*
-      S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28_tsAb - kdis*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28
+      S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28_tsAb - k_dis*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28
     d/dt(S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28) <- +kf_CD4_N_CD3_CD8_N_CD28*R_CD4_N_CD28*CD8_N - ka_CD4_N_CD3_CD8_N_CD28*
       S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28 - kon_cd28*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28*tsAb + koff_cd28*
-      S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28_tsAb - kdis*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28
+      S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28_tsAb - k_dis*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28
     d/dt(S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28) <- +kf_CD4_N_CD3_MM_CD28*R_CD4_N_CD28*MM - ka_CD4_N_CD3_MM_CD28*
       S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28 - kon_cd28*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28*tsAb + koff_cd28*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28_tsAb -
-       kdis*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28
+       k_dis*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28
     d/dt(S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28) <- +kf_CD4_N_CD3_MM_CD38*R_CD4_N_CD28*MM - ka_CD4_N_CD3_MM_CD38*
       S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28 - kon_cd28*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28*tsAb + koff_cd28*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28_tsAb -
-       kdis*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28
+       k_dis*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28
     d/dt(S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28) <- +kf_CD4_N_CD3_TRGT_CD38*R_CD4_N_CD28*TRGT - ka_CD4_N_CD3_TRGT_CD38*
       S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28 - kon_cd28*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28*tsAb + koff_cd28*
-      S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28_tsAb - kdis*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28
-    d/dt(S_CD8_A_CD28_MM_CD38_R_CD8_A_CD28) <- +kf_CD8_A_CD28_MM_CD38*R_CD8_A_CD28*MM - kkillmm_cd8*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD28 -
+      S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28_tsAb - k_dis*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28
+    d/dt(S_CD8_A_CD28_MM_CD38_R_CD8_A_CD28) <- +kf_CD8_A_CD28_MM_CD38*R_CD8_A_CD28*MM - kkill_mm_cd8*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD28 -
        kmut_SYN*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD28 - kon_cd28*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD28*tsAb +
        koff_cd28*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD28_tsAb
-    d/dt(S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28) <- +kf_CD8_A_CD28_TRGT_CD38*R_CD8_A_CD28*TRGT - kkilltrgt_cd8*
+    d/dt(S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28) <- +kf_CD8_A_CD28_TRGT_CD38*R_CD8_A_CD28*TRGT - kkill_trgt_cd8*
       S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28 - kon_cd28*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28*tsAb + koff_cd28*
-      S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28_tsAb - kdis*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28
+      S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28_tsAb - k_dis*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28
     d/dt(S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD28) <- +kf_CD8_A_CD3_CD4_A_CD28*R_CD8_A_CD28*CD4_A + kact_EM*
       S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD28 + ka_CD8_N_CD3_CD4_A_CD28*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28 -
        kon_cd28*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD28*tsAb + koff_cd28*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD28
+       k_dis*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD28
     d/dt(S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD28) <- +kf_CD8_A_CD3_CD4_EM_CD28*R_CD8_A_CD28*CD4_EM + kact_EM*
       S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD28 + ka_CD8_N_CD3_CD4_EM_CD28*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28 -
        kon_cd28*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD28*tsAb + koff_cd28*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD28
+       k_dis*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD28
     d/dt(S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD28) <- +kf_CD8_A_CD3_CD4_N_CD28*R_CD8_A_CD28*CD4_N + kact_EM*
       S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD28 + ka_CD8_N_CD3_CD4_N_CD28*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28 -
        kon_cd28*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD28*tsAb + koff_cd28*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD28
+       k_dis*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD28
     d/dt(S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28) <- +kf_CD8_A_CD3_CD8_A_CD28*R_CD8_A_CD28*CD8_A + kf_CD8_A_CD3_CD8_A_CD28*
       R_CD8_A_CD28*CD8_A + kact_EM*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD28 + kact_EM*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD28 +
        ka_CD8_N_CD3_CD8_A_CD28*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28 + ka_CD8_N_CD3_CD8_A_CD28*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD28 -
        kon_cd28*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28*tsAb + koff_cd28*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28 - kdis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28
+       k_dis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28 - k_dis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28
     d/dt(S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD28) <- +kf_CD8_A_CD3_CD8_EM_CD28*R_CD8_A_CD28*CD8_EM + kact_EM*
       S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28 + ka_CD8_N_CD3_CD8_EM_CD28*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28 -
        kon_cd28*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD28*tsAb + koff_cd28*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD28
+       k_dis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD28
     d/dt(S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD28) <- +kf_CD8_A_CD3_CD8_N_CD28*R_CD8_A_CD28*CD8_N + kact_EM*
       S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD28 + ka_CD8_N_CD3_CD8_N_CD28*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28 -
        kon_cd28*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD28*tsAb + koff_cd28*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD28
-    d/dt(S_CD8_A_CD3_MM_CD28_R_CD8_A_CD28) <- +kf_CD8_A_CD3_MM_CD28*R_CD8_A_CD28*MM - kkillmm_cd8*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD28 -
+       k_dis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD28
+    d/dt(S_CD8_A_CD3_MM_CD28_R_CD8_A_CD28) <- +kf_CD8_A_CD3_MM_CD28*R_CD8_A_CD28*MM - kkill_mm_cd8*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD28 -
        kmut_SYN*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD28 + kact_EM*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD28 + ka_CD8_N_CD3_MM_CD28*
       S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28 - kon_cd28*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD28*tsAb + koff_cd28*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD28_tsAb
-    d/dt(S_CD8_A_CD3_MM_CD38_R_CD8_A_CD28) <- +kf_CD8_A_CD3_MM_CD38*R_CD8_A_CD28*MM - kkillmm_cd8*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD28 -
+    d/dt(S_CD8_A_CD3_MM_CD38_R_CD8_A_CD28) <- +kf_CD8_A_CD3_MM_CD38*R_CD8_A_CD28*MM - kkill_mm_cd8*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD28 -
        kmut_SYN*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD28 + kact_EM*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD28 + ka_CD8_N_CD3_MM_CD38*
       S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28 - kon_cd28*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD28*tsAb + koff_cd28*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD28_tsAb
-    d/dt(S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28) <- +kf_CD8_A_CD3_TRGT_CD38*R_CD8_A_CD28*TRGT - kkilltrgt_cd8*
+    d/dt(S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28) <- +kf_CD8_A_CD3_TRGT_CD38*R_CD8_A_CD28*TRGT - kkill_trgt_cd8*
       S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28 + kact_EM*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28 + ka_CD8_N_CD3_TRGT_CD38*
       S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28 - kon_cd28*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28*tsAb + koff_cd28*
-      S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28_tsAb - kdis*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28
+      S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28_tsAb - k_dis*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28
     d/dt(S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD28) <- +kf_CD8_EM_CD28_MM_CD38*R_CD8_EM_CD28*MM - kon_cd28*
       S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD28*tsAb + koff_cd28*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD28_tsAb -
-       kdis*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD28
+       k_dis*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD28
     d/dt(S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD28) <- +kf_CD8_EM_CD28_TRGT_CD38*R_CD8_EM_CD28*TRGT - kon_cd28*
       S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD28*tsAb + koff_cd28*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD28_tsAb -
-       kdis*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD28
+       k_dis*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD28
     d/dt(S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD28) <- +kf_CD8_EM_CD3_CD4_A_CD28*R_CD8_EM_CD28*CD4_A - kact_EM*
       S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD28 - kon_cd28*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD28*tsAb + koff_cd28*
-      S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD28_tsAb - kdis*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD28
+      S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD28
     d/dt(S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD28) <- +kf_CD8_EM_CD3_CD4_EM_CD28*R_CD8_EM_CD28*CD4_EM -
        kact_EM*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD28 - kon_cd28*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD28*
-      tsAb + koff_cd28*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD28_tsAb - kdis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD28
+      tsAb + koff_cd28*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD28
     d/dt(S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD28) <- +kf_CD8_EM_CD3_CD4_N_CD28*R_CD8_EM_CD28*CD4_N - kact_EM*
       S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD28 - kon_cd28*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD28*tsAb + koff_cd28*
-      S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD28_tsAb - kdis*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD28
+      S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD28
     d/dt(S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD28) <- +kf_CD8_EM_CD3_CD8_A_CD28*R_CD8_EM_CD28*CD8_A - kact_EM*
       S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD28 - kon_cd28*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD28*tsAb + koff_cd28*
-      S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD28_tsAb - kdis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD28
+      S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD28
     d/dt(S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28) <- +kf_CD8_EM_CD3_CD8_EM_CD28*R_CD8_EM_CD28*CD8_EM +
        kf_CD8_EM_CD3_CD8_EM_CD28*R_CD8_EM_CD28*CD8_EM - kact_EM*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28 -
        kact_EM*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28 - kon_cd28*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28*
-      tsAb + koff_cd28*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb - kdis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28 -
-       kdis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28
+      tsAb + koff_cd28*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28 -
+       k_dis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28
     d/dt(S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD28) <- +kf_CD8_EM_CD3_CD8_N_CD28*R_CD8_EM_CD28*CD8_N - kact_EM*
       S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD28 - kon_cd28*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD28*tsAb + koff_cd28*
-      S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD28_tsAb - kdis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD28
+      S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD28
     d/dt(S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD28) <- +kf_CD8_EM_CD3_MM_CD28*R_CD8_EM_CD28*MM - kact_EM*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD28 -
        kon_cd28*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD28*tsAb + koff_cd28*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD28_tsAb -
-       kdis*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD28
+       k_dis*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD28
     d/dt(S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD28) <- +kf_CD8_EM_CD3_MM_CD38*R_CD8_EM_CD28*MM - kact_EM*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD28 -
        kon_cd28*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD28*tsAb + koff_cd28*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD28_tsAb -
-       kdis*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD28
+       k_dis*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD28
     d/dt(S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28) <- +kf_CD8_EM_CD3_TRGT_CD38*R_CD8_EM_CD28*TRGT - kact_EM*
       S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28 - kon_cd28*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28*tsAb + koff_cd28*
-      S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28_tsAb - kdis*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28
+      S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28_tsAb - k_dis*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28
     d/dt(S_CD8_N_CD28_MM_CD38_R_CD8_N_CD28) <- +kf_CD8_N_CD28_MM_CD38*R_CD8_N_CD28*MM - kon_cd28*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD28*
-      tsAb + koff_cd28*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD28_tsAb - kdis*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD28
+      tsAb + koff_cd28*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD28_tsAb - k_dis*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD28
     d/dt(S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD28) <- +kf_CD8_N_CD28_TRGT_CD38*R_CD8_N_CD28*TRGT - kon_cd28*
       S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD28*tsAb + koff_cd28*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD28_tsAb -
-       kdis*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD28
+       k_dis*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD28
     d/dt(S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28) <- +kf_CD8_N_CD3_CD4_A_CD28*R_CD8_N_CD28*CD4_A - ka_CD8_N_CD3_CD4_A_CD28*
       S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28 - kon_cd28*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28*tsAb + koff_cd28*
-      S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28_tsAb - kdis*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28
+      S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28_tsAb - k_dis*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28
     d/dt(S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28) <- +kf_CD8_N_CD3_CD4_EM_CD28*R_CD8_N_CD28*CD4_EM - ka_CD8_N_CD3_CD4_EM_CD28*
       S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28 - kon_cd28*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28*tsAb + koff_cd28*
-      S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28_tsAb - kdis*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28
+      S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28_tsAb - k_dis*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28
     d/dt(S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28) <- +kf_CD8_N_CD3_CD4_N_CD28*R_CD8_N_CD28*CD4_N - ka_CD8_N_CD3_CD4_N_CD28*
       S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28 - kon_cd28*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28*tsAb + koff_cd28*
-      S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28_tsAb - kdis*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28
+      S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28_tsAb - k_dis*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28
     d/dt(S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28) <- +kf_CD8_N_CD3_CD8_A_CD28*R_CD8_N_CD28*CD8_A - ka_CD8_N_CD3_CD8_A_CD28*
       S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28 - kon_cd28*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28*tsAb + koff_cd28*
-      S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28_tsAb - kdis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28
+      S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28_tsAb - k_dis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28
     d/dt(S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28) <- +kf_CD8_N_CD3_CD8_EM_CD28*R_CD8_N_CD28*CD8_EM - ka_CD8_N_CD3_CD8_EM_CD28*
       S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28 - kon_cd28*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28*tsAb + koff_cd28*
-      S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28_tsAb - kdis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28
+      S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28_tsAb - k_dis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28
     d/dt(S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28) <- +kf_CD8_N_CD3_CD8_N_CD28*R_CD8_N_CD28*CD8_N + kf_CD8_N_CD3_CD8_N_CD28*
       R_CD8_N_CD28*CD8_N - ka_CD8_N_CD3_CD8_N_CD28*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28 - ka_CD8_N_CD3_CD8_N_CD28*
       S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28 - kon_cd28*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28*tsAb + koff_cd28*
-      S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb - kdis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28 - kdis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28
+      S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb - k_dis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28 - k_dis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28
     d/dt(S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28) <- +kf_CD8_N_CD3_MM_CD28*R_CD8_N_CD28*MM - ka_CD8_N_CD3_MM_CD28*
       S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28 - kon_cd28*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28*tsAb + koff_cd28*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28_tsAb -
-       kdis*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28
+       k_dis*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28
     d/dt(S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28) <- +kf_CD8_N_CD3_MM_CD38*R_CD8_N_CD28*MM - ka_CD8_N_CD3_MM_CD38*
       S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28 - kon_cd28*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28*tsAb + koff_cd28*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28_tsAb -
-       kdis*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28
+       k_dis*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28
     d/dt(S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28) <- +kf_CD8_N_CD3_TRGT_CD38*R_CD8_N_CD28*TRGT - ka_CD8_N_CD3_TRGT_CD38*
       S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28 - kon_cd28*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28*tsAb + koff_cd28*
-      S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28_tsAb - kdis*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28
+      S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28_tsAb - k_dis*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28
     d/dt(S_MM_CD28_MM_CD38_R_MM_CD28) <- +kf_MM_CD28_MM_CD38*R_MM_CD28*MM + kf_MM_CD28_MM_CD38*R_MM_CD28*
-      MM - kon_cd28*S_MM_CD28_MM_CD38_R_MM_CD28*tsAb + koff_cd28*S_MM_CD28_MM_CD38_R_MM_CD28_tsAb - kdis*
-      S_MM_CD28_MM_CD38_R_MM_CD28 - kdis*S_MM_CD28_MM_CD38_R_MM_CD28
+      MM - kon_cd28*S_MM_CD28_MM_CD38_R_MM_CD28*tsAb + koff_cd28*S_MM_CD28_MM_CD38_R_MM_CD28_tsAb - k_dis*
+      S_MM_CD28_MM_CD38_R_MM_CD28 - k_dis*S_MM_CD28_MM_CD38_R_MM_CD28
     d/dt(S_MM_CD28_TRGT_CD38_R_MM_CD28) <- +kf_MM_CD28_TRGT_CD38*R_MM_CD28*TRGT - kon_cd28*S_MM_CD28_TRGT_CD38_R_MM_CD28*
-      tsAb + koff_cd28*S_MM_CD28_TRGT_CD38_R_MM_CD28_tsAb - kdis*S_MM_CD28_TRGT_CD38_R_MM_CD28
+      tsAb + koff_cd28*S_MM_CD28_TRGT_CD38_R_MM_CD28_tsAb - k_dis*S_MM_CD28_TRGT_CD38_R_MM_CD28
     d/dt(S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD28) <- +kmut_SYN*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD28 - kon_cd28*
       S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD28*tsAb + koff_cd28*S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD28_tsAb -
-       kdis*S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD28
+       k_dis*S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD28
     d/dt(S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD28) <- +kmut_SYN*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD28 - kon_cd28*
       S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD28*tsAb + koff_cd28*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD28_tsAb -
-       kdis*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD28
+       k_dis*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD28
     d/dt(S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD28) <- +kmut_SYN*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD28 - kon_cd28*
       S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD28*tsAb + koff_cd28*S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD28_tsAb -
-       kdis*S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD28
+       k_dis*S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD28
     d/dt(S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD28) <- +kmut_SYN*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD28 - kon_cd28*
       S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD28*tsAb + koff_cd28*S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD28_tsAb -
-       kdis*S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD28
+       k_dis*S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD28
     d/dt(S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD28) <- +kmut_SYN*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD28 - kon_cd28*
       S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD28*tsAb + koff_cd28*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD28_tsAb -
-       kdis*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD28
+       k_dis*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD28
     d/dt(S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD28) <- +kmut_SYN*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD28 - kon_cd28*
       S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD28*tsAb + koff_cd28*S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD28_tsAb -
-       kdis*S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD28
-    d/dt(S_CD4_A_CD28_MM_CD38_R_CD4_A_CD28_tsAb) <- +kf_CD4_A_CD28_MM_CD38*R_CD4_A_CD28_tsAb*MM - kkillmm_cd4*
+       k_dis*S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD28
+    d/dt(S_CD4_A_CD28_MM_CD38_R_CD4_A_CD28_tsAb) <- +kf_CD4_A_CD28_MM_CD38*R_CD4_A_CD28_tsAb*MM - kkill_mm_cd4*
       S_CD4_A_CD28_MM_CD38_R_CD4_A_CD28_tsAb - kmut_SYN*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD28_tsAb + kon_cd28*
       S_CD4_A_CD28_MM_CD38_R_CD4_A_CD28*tsAb - koff_cd28*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD28_tsAb
     d/dt(S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28_tsAb) <- +kf_CD4_A_CD28_TRGT_CD38*R_CD4_A_CD28_tsAb*TRGT -
-       kkilltrgt_cd4*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28_tsAb + kon_cd28*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28*
-      tsAb - koff_cd28*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28_tsAb - kdis*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28_tsAb
+       kkill_trgt_cd4*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28_tsAb + kon_cd28*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28*
+      tsAb - koff_cd28*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28_tsAb - k_dis*S_CD4_A_CD28_TRGT_CD38_R_CD4_A_CD28_tsAb
     d/dt(S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb) <- +kf_CD4_A_CD3_CD4_A_CD28*R_CD4_A_CD28_tsAb*CD4_A +
        kf_CD4_A_CD3_CD4_A_CD28*R_CD4_A_CD28_tsAb*CD4_A + kact_EM*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD28_tsAb +
        kact_EM*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb + ka_CD4_N_CD3_CD4_A_CD28*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28_tsAb +
        ka_CD4_N_CD3_CD4_A_CD28*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb + kon_cd28*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28*
-      tsAb - koff_cd28*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb - kdis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb - k_dis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb -
+       k_dis*S_CD4_A_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb
     d/dt(S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD28_tsAb) <- +kf_CD4_A_CD3_CD4_EM_CD28*R_CD4_A_CD28_tsAb*CD4_EM +
        kact_EM*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb + ka_CD4_N_CD3_CD4_EM_CD28*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28_tsAb +
        kon_cd28*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD28*tsAb - koff_cd28*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD28_tsAb
+       k_dis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_A_CD28_tsAb
     d/dt(S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD28_tsAb) <- +kf_CD4_A_CD3_CD4_N_CD28*R_CD4_A_CD28_tsAb*CD4_N +
        kact_EM*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD28_tsAb + ka_CD4_N_CD3_CD4_N_CD28*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb +
        kon_cd28*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD28*tsAb - koff_cd28*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD28_tsAb
+       k_dis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_A_CD28_tsAb
     d/dt(S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD28_tsAb) <- +kf_CD4_A_CD3_CD8_A_CD28*R_CD4_A_CD28_tsAb*CD8_A +
        kact_EM*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD28_tsAb + ka_CD4_N_CD3_CD8_A_CD28*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28_tsAb +
        kon_cd28*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD28*tsAb - koff_cd28*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD28_tsAb
+       k_dis*S_CD4_A_CD3_CD8_A_CD28_R_CD4_A_CD28_tsAb
     d/dt(S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD28_tsAb) <- +kf_CD4_A_CD3_CD8_EM_CD28*R_CD4_A_CD28_tsAb*CD8_EM +
        kact_EM*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD28_tsAb + ka_CD4_N_CD3_CD8_EM_CD28*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28_tsAb +
        kon_cd28*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD28*tsAb - koff_cd28*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD28_tsAb
+       k_dis*S_CD4_A_CD3_CD8_EM_CD28_R_CD4_A_CD28_tsAb
     d/dt(S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD28_tsAb) <- +kf_CD4_A_CD3_CD8_N_CD28*R_CD4_A_CD28_tsAb*CD8_N +
        kact_EM*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD28_tsAb + ka_CD4_N_CD3_CD8_N_CD28*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28_tsAb +
        kon_cd28*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD28*tsAb - koff_cd28*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD28_tsAb
-    d/dt(S_CD4_A_CD3_MM_CD28_R_CD4_A_CD28_tsAb) <- +kf_CD4_A_CD3_MM_CD28*R_CD4_A_CD28_tsAb*MM - kkillmm_cd4*
+       k_dis*S_CD4_A_CD3_CD8_N_CD28_R_CD4_A_CD28_tsAb
+    d/dt(S_CD4_A_CD3_MM_CD28_R_CD4_A_CD28_tsAb) <- +kf_CD4_A_CD3_MM_CD28*R_CD4_A_CD28_tsAb*MM - kkill_mm_cd4*
       S_CD4_A_CD3_MM_CD28_R_CD4_A_CD28_tsAb - kmut_SYN*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD28_tsAb + kact_EM*
       S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD28_tsAb + ka_CD4_N_CD3_MM_CD28*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28_tsAb +
        kon_cd28*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD28*tsAb - koff_cd28*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD28_tsAb
-    d/dt(S_CD4_A_CD3_MM_CD38_R_CD4_A_CD28_tsAb) <- +kf_CD4_A_CD3_MM_CD38*R_CD4_A_CD28_tsAb*MM - kkillmm_cd4*
+    d/dt(S_CD4_A_CD3_MM_CD38_R_CD4_A_CD28_tsAb) <- +kf_CD4_A_CD3_MM_CD38*R_CD4_A_CD28_tsAb*MM - kkill_mm_cd4*
       S_CD4_A_CD3_MM_CD38_R_CD4_A_CD28_tsAb - kmut_SYN*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD28_tsAb + kact_EM*
       S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD28_tsAb + ka_CD4_N_CD3_MM_CD38*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28_tsAb +
        kon_cd28*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD28*tsAb - koff_cd28*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD28_tsAb
     d/dt(S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28_tsAb) <- +kf_CD4_A_CD3_TRGT_CD38*R_CD4_A_CD28_tsAb*TRGT -
-       kkilltrgt_cd4*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28_tsAb + kact_EM*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28_tsAb +
+       kkill_trgt_cd4*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28_tsAb + kact_EM*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28_tsAb +
        ka_CD4_N_CD3_TRGT_CD38*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28_tsAb + kon_cd28*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28*
-      tsAb - koff_cd28*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28_tsAb - kdis*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28_tsAb - k_dis*S_CD4_A_CD3_TRGT_CD38_R_CD4_A_CD28_tsAb
     d/dt(S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD28_tsAb) <- +kf_CD4_EM_CD28_MM_CD38*R_CD4_EM_CD28_tsAb*MM +
        kon_cd28*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD28*tsAb - koff_cd28*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD28_tsAb -
-       kdis*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD28_tsAb
+       k_dis*S_CD4_EM_CD28_MM_CD38_R_CD4_EM_CD28_tsAb
     d/dt(S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD28_tsAb) <- +kf_CD4_EM_CD28_TRGT_CD38*R_CD4_EM_CD28_tsAb*
       TRGT + kon_cd28*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD28*tsAb - koff_cd28*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD28_tsAb -
-       kdis*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD28_tsAb
+       k_dis*S_CD4_EM_CD28_TRGT_CD38_R_CD4_EM_CD28_tsAb
     d/dt(S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD28_tsAb) <- +kf_CD4_EM_CD3_CD4_A_CD28*R_CD4_EM_CD28_tsAb*
       CD4_A - kact_EM*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD28_tsAb + kon_cd28*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD28*
-      tsAb - koff_cd28*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD28_tsAb - kdis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_EM_CD28_tsAb
     d/dt(S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb) <- +kf_CD4_EM_CD3_CD4_EM_CD28*R_CD4_EM_CD28_tsAb*
       CD4_EM + kf_CD4_EM_CD3_CD4_EM_CD28*R_CD4_EM_CD28_tsAb*CD4_EM - kact_EM*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb -
        kact_EM*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb + kon_cd28*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28*
-      tsAb - koff_cd28*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb - kdis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb -
-       kdis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb -
+       k_dis*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb
     d/dt(S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD28_tsAb) <- +kf_CD4_EM_CD3_CD4_N_CD28*R_CD4_EM_CD28_tsAb*
       CD4_N - kact_EM*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD28_tsAb + kon_cd28*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD28*
-      tsAb - koff_cd28*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD28_tsAb - kdis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_EM_CD28_tsAb
     d/dt(S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD28_tsAb) <- +kf_CD4_EM_CD3_CD8_A_CD28*R_CD4_EM_CD28_tsAb*
       CD8_A - kact_EM*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD28_tsAb + kon_cd28*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD28*
-      tsAb - koff_cd28*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD28_tsAb - kdis*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD8_A_CD28_R_CD4_EM_CD28_tsAb
     d/dt(S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD28_tsAb) <- +kf_CD4_EM_CD3_CD8_EM_CD28*R_CD4_EM_CD28_tsAb*
       CD8_EM - kact_EM*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD28_tsAb + kon_cd28*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD28*
-      tsAb - koff_cd28*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD28_tsAb - kdis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD4_EM_CD28_tsAb
     d/dt(S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD28_tsAb) <- +kf_CD4_EM_CD3_CD8_N_CD28*R_CD4_EM_CD28_tsAb*
       CD8_N - kact_EM*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD28_tsAb + kon_cd28*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD28*
-      tsAb - koff_cd28*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD28_tsAb - kdis*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD8_N_CD28_R_CD4_EM_CD28_tsAb
     d/dt(S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD28_tsAb) <- +kf_CD4_EM_CD3_MM_CD28*R_CD4_EM_CD28_tsAb*MM - kact_EM*
       S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD28_tsAb + kon_cd28*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD28*tsAb - koff_cd28*
-      S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD28_tsAb - kdis*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD28_tsAb
+      S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD28_tsAb - k_dis*S_CD4_EM_CD3_MM_CD28_R_CD4_EM_CD28_tsAb
     d/dt(S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD28_tsAb) <- +kf_CD4_EM_CD3_MM_CD38*R_CD4_EM_CD28_tsAb*MM - kact_EM*
       S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD28_tsAb + kon_cd28*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD28*tsAb - koff_cd28*
-      S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD28_tsAb - kdis*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD28_tsAb
+      S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD28_tsAb - k_dis*S_CD4_EM_CD3_MM_CD38_R_CD4_EM_CD28_tsAb
     d/dt(S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28_tsAb) <- +kf_CD4_EM_CD3_TRGT_CD38*R_CD4_EM_CD28_tsAb*TRGT -
        kact_EM*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28_tsAb + kon_cd28*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28*
-      tsAb - koff_cd28*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28_tsAb - kdis*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28_tsAb - k_dis*S_CD4_EM_CD3_TRGT_CD38_R_CD4_EM_CD28_tsAb
     d/dt(S_CD4_N_CD28_MM_CD38_R_CD4_N_CD28_tsAb) <- +kf_CD4_N_CD28_MM_CD38*R_CD4_N_CD28_tsAb*MM + kon_cd28*
-      S_CD4_N_CD28_MM_CD38_R_CD4_N_CD28*tsAb - koff_cd28*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD28_tsAb - kdis*
+      S_CD4_N_CD28_MM_CD38_R_CD4_N_CD28*tsAb - koff_cd28*S_CD4_N_CD28_MM_CD38_R_CD4_N_CD28_tsAb - k_dis*
       S_CD4_N_CD28_MM_CD38_R_CD4_N_CD28_tsAb
     d/dt(S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD28_tsAb) <- +kf_CD4_N_CD28_TRGT_CD38*R_CD4_N_CD28_tsAb*TRGT +
        kon_cd28*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD28*tsAb - koff_cd28*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD28_tsAb -
-       kdis*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD28_tsAb
+       k_dis*S_CD4_N_CD28_TRGT_CD38_R_CD4_N_CD28_tsAb
     d/dt(S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28_tsAb) <- +kf_CD4_N_CD3_CD4_A_CD28*R_CD4_N_CD28_tsAb*CD4_A -
        ka_CD4_N_CD3_CD4_A_CD28*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28_tsAb + kon_cd28*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28*
-      tsAb - koff_cd28*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28_tsAb - kdis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28_tsAb - k_dis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_N_CD28_tsAb
     d/dt(S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28_tsAb) <- +kf_CD4_N_CD3_CD4_EM_CD28*R_CD4_N_CD28_tsAb*CD4_EM -
        ka_CD4_N_CD3_CD4_EM_CD28*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28_tsAb + kon_cd28*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28*
-      tsAb - koff_cd28*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28_tsAb - kdis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28_tsAb - k_dis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_N_CD28_tsAb
     d/dt(S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb) <- +kf_CD4_N_CD3_CD4_N_CD28*R_CD4_N_CD28_tsAb*CD4_N +
        kf_CD4_N_CD3_CD4_N_CD28*R_CD4_N_CD28_tsAb*CD4_N - ka_CD4_N_CD3_CD4_N_CD28*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb -
        ka_CD4_N_CD3_CD4_N_CD28*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb + kon_cd28*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28*
-      tsAb - koff_cd28*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb - kdis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb -
-       kdis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb - k_dis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb -
+       k_dis*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb
     d/dt(S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28_tsAb) <- +kf_CD4_N_CD3_CD8_A_CD28*R_CD4_N_CD28_tsAb*CD8_A -
        ka_CD4_N_CD3_CD8_A_CD28*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28_tsAb + kon_cd28*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28*
-      tsAb - koff_cd28*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28_tsAb - kdis*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28_tsAb - k_dis*S_CD4_N_CD3_CD8_A_CD28_R_CD4_N_CD28_tsAb
     d/dt(S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28_tsAb) <- +kf_CD4_N_CD3_CD8_EM_CD28*R_CD4_N_CD28_tsAb*CD8_EM -
        ka_CD4_N_CD3_CD8_EM_CD28*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28_tsAb + kon_cd28*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28*
-      tsAb - koff_cd28*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28_tsAb - kdis*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28_tsAb - k_dis*S_CD4_N_CD3_CD8_EM_CD28_R_CD4_N_CD28_tsAb
     d/dt(S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28_tsAb) <- +kf_CD4_N_CD3_CD8_N_CD28*R_CD4_N_CD28_tsAb*CD8_N -
        ka_CD4_N_CD3_CD8_N_CD28*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28_tsAb + kon_cd28*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28*
-      tsAb - koff_cd28*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28_tsAb - kdis*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28_tsAb - k_dis*S_CD4_N_CD3_CD8_N_CD28_R_CD4_N_CD28_tsAb
     d/dt(S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28_tsAb) <- +kf_CD4_N_CD3_MM_CD28*R_CD4_N_CD28_tsAb*MM - ka_CD4_N_CD3_MM_CD28*
       S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28_tsAb + kon_cd28*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28*tsAb - koff_cd28*
-      S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28_tsAb - kdis*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28_tsAb
+      S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28_tsAb - k_dis*S_CD4_N_CD3_MM_CD28_R_CD4_N_CD28_tsAb
     d/dt(S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28_tsAb) <- +kf_CD4_N_CD3_MM_CD38*R_CD4_N_CD28_tsAb*MM - ka_CD4_N_CD3_MM_CD38*
       S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28_tsAb + kon_cd28*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28*tsAb - koff_cd28*
-      S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28_tsAb - kdis*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28_tsAb
+      S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28_tsAb - k_dis*S_CD4_N_CD3_MM_CD38_R_CD4_N_CD28_tsAb
     d/dt(S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28_tsAb) <- +kf_CD4_N_CD3_TRGT_CD38*R_CD4_N_CD28_tsAb*TRGT -
        ka_CD4_N_CD3_TRGT_CD38*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28_tsAb + kon_cd28*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28*
-      tsAb - koff_cd28*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28_tsAb - kdis*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28_tsAb
-    d/dt(S_CD8_A_CD28_MM_CD38_R_CD8_A_CD28_tsAb) <- +kf_CD8_A_CD28_MM_CD38*R_CD8_A_CD28_tsAb*MM - kkillmm_cd8*
+      tsAb - koff_cd28*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28_tsAb - k_dis*S_CD4_N_CD3_TRGT_CD38_R_CD4_N_CD28_tsAb
+    d/dt(S_CD8_A_CD28_MM_CD38_R_CD8_A_CD28_tsAb) <- +kf_CD8_A_CD28_MM_CD38*R_CD8_A_CD28_tsAb*MM - kkill_mm_cd8*
       S_CD8_A_CD28_MM_CD38_R_CD8_A_CD28_tsAb - kmut_SYN*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD28_tsAb + kon_cd28*
       S_CD8_A_CD28_MM_CD38_R_CD8_A_CD28*tsAb - koff_cd28*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD28_tsAb
     d/dt(S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28_tsAb) <- +kf_CD8_A_CD28_TRGT_CD38*R_CD8_A_CD28_tsAb*TRGT -
-       kkilltrgt_cd8*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28_tsAb + kon_cd28*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28*
-      tsAb - koff_cd28*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28_tsAb - kdis*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28_tsAb
+       kkill_trgt_cd8*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28_tsAb + kon_cd28*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28*
+      tsAb - koff_cd28*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28_tsAb - k_dis*S_CD8_A_CD28_TRGT_CD38_R_CD8_A_CD28_tsAb
     d/dt(S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD28_tsAb) <- +kf_CD8_A_CD3_CD4_A_CD28*R_CD8_A_CD28_tsAb*CD4_A +
        kact_EM*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD28_tsAb + ka_CD8_N_CD3_CD4_A_CD28*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28_tsAb +
        kon_cd28*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD28*tsAb - koff_cd28*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD28_tsAb
+       k_dis*S_CD8_A_CD3_CD4_A_CD28_R_CD8_A_CD28_tsAb
     d/dt(S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD28_tsAb) <- +kf_CD8_A_CD3_CD4_EM_CD28*R_CD8_A_CD28_tsAb*CD4_EM +
        kact_EM*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD28_tsAb + ka_CD8_N_CD3_CD4_EM_CD28*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28_tsAb +
        kon_cd28*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD28*tsAb - koff_cd28*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD28_tsAb
+       k_dis*S_CD8_A_CD3_CD4_EM_CD28_R_CD8_A_CD28_tsAb
     d/dt(S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD28_tsAb) <- +kf_CD8_A_CD3_CD4_N_CD28*R_CD8_A_CD28_tsAb*CD4_N +
        kact_EM*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD28_tsAb + ka_CD8_N_CD3_CD4_N_CD28*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28_tsAb +
        kon_cd28*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD28*tsAb - koff_cd28*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD28_tsAb
+       k_dis*S_CD8_A_CD3_CD4_N_CD28_R_CD8_A_CD28_tsAb
     d/dt(S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb) <- +kf_CD8_A_CD3_CD8_A_CD28*R_CD8_A_CD28_tsAb*CD8_A +
        kf_CD8_A_CD3_CD8_A_CD28*R_CD8_A_CD28_tsAb*CD8_A + kact_EM*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD28_tsAb +
        kact_EM*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb + ka_CD8_N_CD3_CD8_A_CD28*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28_tsAb +
        ka_CD8_N_CD3_CD8_A_CD28*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb + kon_cd28*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28*
-      tsAb - koff_cd28*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb - kdis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb - k_dis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb -
+       k_dis*S_CD8_A_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb
     d/dt(S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD28_tsAb) <- +kf_CD8_A_CD3_CD8_EM_CD28*R_CD8_A_CD28_tsAb*CD8_EM +
        kact_EM*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb + ka_CD8_N_CD3_CD8_EM_CD28*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28_tsAb +
        kon_cd28*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD28*tsAb - koff_cd28*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD28_tsAb
+       k_dis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_A_CD28_tsAb
     d/dt(S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD28_tsAb) <- +kf_CD8_A_CD3_CD8_N_CD28*R_CD8_A_CD28_tsAb*CD8_N +
        kact_EM*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD28_tsAb + ka_CD8_N_CD3_CD8_N_CD28*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb +
        kon_cd28*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD28*tsAb - koff_cd28*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD28_tsAb
-    d/dt(S_CD8_A_CD3_MM_CD28_R_CD8_A_CD28_tsAb) <- +kf_CD8_A_CD3_MM_CD28*R_CD8_A_CD28_tsAb*MM - kkillmm_cd8*
+       k_dis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_A_CD28_tsAb
+    d/dt(S_CD8_A_CD3_MM_CD28_R_CD8_A_CD28_tsAb) <- +kf_CD8_A_CD3_MM_CD28*R_CD8_A_CD28_tsAb*MM - kkill_mm_cd8*
       S_CD8_A_CD3_MM_CD28_R_CD8_A_CD28_tsAb - kmut_SYN*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD28_tsAb + kact_EM*
       S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD28_tsAb + ka_CD8_N_CD3_MM_CD28*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28_tsAb +
        kon_cd28*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD28*tsAb - koff_cd28*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD28_tsAb
-    d/dt(S_CD8_A_CD3_MM_CD38_R_CD8_A_CD28_tsAb) <- +kf_CD8_A_CD3_MM_CD38*R_CD8_A_CD28_tsAb*MM - kkillmm_cd8*
+    d/dt(S_CD8_A_CD3_MM_CD38_R_CD8_A_CD28_tsAb) <- +kf_CD8_A_CD3_MM_CD38*R_CD8_A_CD28_tsAb*MM - kkill_mm_cd8*
       S_CD8_A_CD3_MM_CD38_R_CD8_A_CD28_tsAb - kmut_SYN*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD28_tsAb + kact_EM*
       S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD28_tsAb + ka_CD8_N_CD3_MM_CD38*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28_tsAb +
        kon_cd28*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD28*tsAb - koff_cd28*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD28_tsAb
     d/dt(S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28_tsAb) <- +kf_CD8_A_CD3_TRGT_CD38*R_CD8_A_CD28_tsAb*TRGT -
-       kkilltrgt_cd8*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28_tsAb + kact_EM*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28_tsAb +
+       kkill_trgt_cd8*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28_tsAb + kact_EM*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28_tsAb +
        ka_CD8_N_CD3_TRGT_CD38*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28_tsAb + kon_cd28*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28*
-      tsAb - koff_cd28*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28_tsAb - kdis*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28_tsAb - k_dis*S_CD8_A_CD3_TRGT_CD38_R_CD8_A_CD28_tsAb
     d/dt(S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD28_tsAb) <- +kf_CD8_EM_CD28_MM_CD38*R_CD8_EM_CD28_tsAb*MM +
        kon_cd28*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD28*tsAb - koff_cd28*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD28_tsAb -
-       kdis*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD28_tsAb
+       k_dis*S_CD8_EM_CD28_MM_CD38_R_CD8_EM_CD28_tsAb
     d/dt(S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD28_tsAb) <- +kf_CD8_EM_CD28_TRGT_CD38*R_CD8_EM_CD28_tsAb*
       TRGT + kon_cd28*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD28*tsAb - koff_cd28*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD28_tsAb -
-       kdis*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD28_tsAb
+       k_dis*S_CD8_EM_CD28_TRGT_CD38_R_CD8_EM_CD28_tsAb
     d/dt(S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD28_tsAb) <- +kf_CD8_EM_CD3_CD4_A_CD28*R_CD8_EM_CD28_tsAb*
       CD4_A - kact_EM*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD28_tsAb + kon_cd28*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD28*
-      tsAb - koff_cd28*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD28_tsAb - kdis*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD4_A_CD28_R_CD8_EM_CD28_tsAb
     d/dt(S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD28_tsAb) <- +kf_CD8_EM_CD3_CD4_EM_CD28*R_CD8_EM_CD28_tsAb*
       CD4_EM - kact_EM*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD28_tsAb + kon_cd28*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD28*
-      tsAb - koff_cd28*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD28_tsAb - kdis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD8_EM_CD28_tsAb
     d/dt(S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD28_tsAb) <- +kf_CD8_EM_CD3_CD4_N_CD28*R_CD8_EM_CD28_tsAb*
       CD4_N - kact_EM*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD28_tsAb + kon_cd28*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD28*
-      tsAb - koff_cd28*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD28_tsAb - kdis*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD4_N_CD28_R_CD8_EM_CD28_tsAb
     d/dt(S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD28_tsAb) <- +kf_CD8_EM_CD3_CD8_A_CD28*R_CD8_EM_CD28_tsAb*
       CD8_A - kact_EM*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD28_tsAb + kon_cd28*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD28*
-      tsAb - koff_cd28*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD28_tsAb - kdis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_EM_CD28_tsAb
     d/dt(S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb) <- +kf_CD8_EM_CD3_CD8_EM_CD28*R_CD8_EM_CD28_tsAb*
       CD8_EM + kf_CD8_EM_CD3_CD8_EM_CD28*R_CD8_EM_CD28_tsAb*CD8_EM - kact_EM*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb -
        kact_EM*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb + kon_cd28*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28*
-      tsAb - koff_cd28*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb - kdis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb -
-       kdis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb -
+       k_dis*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb
     d/dt(S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD28_tsAb) <- +kf_CD8_EM_CD3_CD8_N_CD28*R_CD8_EM_CD28_tsAb*
       CD8_N - kact_EM*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD28_tsAb + kon_cd28*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD28*
-      tsAb - koff_cd28*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD28_tsAb - kdis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_EM_CD28_tsAb
     d/dt(S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD28_tsAb) <- +kf_CD8_EM_CD3_MM_CD28*R_CD8_EM_CD28_tsAb*MM - kact_EM*
       S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD28_tsAb + kon_cd28*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD28*tsAb - koff_cd28*
-      S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD28_tsAb - kdis*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD28_tsAb
+      S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD28_tsAb - k_dis*S_CD8_EM_CD3_MM_CD28_R_CD8_EM_CD28_tsAb
     d/dt(S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD28_tsAb) <- +kf_CD8_EM_CD3_MM_CD38*R_CD8_EM_CD28_tsAb*MM - kact_EM*
       S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD28_tsAb + kon_cd28*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD28*tsAb - koff_cd28*
-      S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD28_tsAb - kdis*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD28_tsAb
+      S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD28_tsAb - k_dis*S_CD8_EM_CD3_MM_CD38_R_CD8_EM_CD28_tsAb
     d/dt(S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28_tsAb) <- +kf_CD8_EM_CD3_TRGT_CD38*R_CD8_EM_CD28_tsAb*TRGT -
        kact_EM*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28_tsAb + kon_cd28*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28*
-      tsAb - koff_cd28*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28_tsAb - kdis*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28_tsAb - k_dis*S_CD8_EM_CD3_TRGT_CD38_R_CD8_EM_CD28_tsAb
     d/dt(S_CD8_N_CD28_MM_CD38_R_CD8_N_CD28_tsAb) <- +kf_CD8_N_CD28_MM_CD38*R_CD8_N_CD28_tsAb*MM + kon_cd28*
-      S_CD8_N_CD28_MM_CD38_R_CD8_N_CD28*tsAb - koff_cd28*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD28_tsAb - kdis*
+      S_CD8_N_CD28_MM_CD38_R_CD8_N_CD28*tsAb - koff_cd28*S_CD8_N_CD28_MM_CD38_R_CD8_N_CD28_tsAb - k_dis*
       S_CD8_N_CD28_MM_CD38_R_CD8_N_CD28_tsAb
     d/dt(S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD28_tsAb) <- +kf_CD8_N_CD28_TRGT_CD38*R_CD8_N_CD28_tsAb*TRGT +
        kon_cd28*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD28*tsAb - koff_cd28*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD28_tsAb -
-       kdis*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD28_tsAb
+       k_dis*S_CD8_N_CD28_TRGT_CD38_R_CD8_N_CD28_tsAb
     d/dt(S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28_tsAb) <- +kf_CD8_N_CD3_CD4_A_CD28*R_CD8_N_CD28_tsAb*CD4_A -
        ka_CD8_N_CD3_CD4_A_CD28*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28_tsAb + kon_cd28*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28*
-      tsAb - koff_cd28*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28_tsAb - kdis*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28_tsAb - k_dis*S_CD8_N_CD3_CD4_A_CD28_R_CD8_N_CD28_tsAb
     d/dt(S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28_tsAb) <- +kf_CD8_N_CD3_CD4_EM_CD28*R_CD8_N_CD28_tsAb*CD4_EM -
        ka_CD8_N_CD3_CD4_EM_CD28*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28_tsAb + kon_cd28*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28*
-      tsAb - koff_cd28*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28_tsAb - kdis*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28_tsAb - k_dis*S_CD8_N_CD3_CD4_EM_CD28_R_CD8_N_CD28_tsAb
     d/dt(S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28_tsAb) <- +kf_CD8_N_CD3_CD4_N_CD28*R_CD8_N_CD28_tsAb*CD4_N -
        ka_CD8_N_CD3_CD4_N_CD28*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28_tsAb + kon_cd28*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28*
-      tsAb - koff_cd28*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28_tsAb - kdis*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28_tsAb - k_dis*S_CD8_N_CD3_CD4_N_CD28_R_CD8_N_CD28_tsAb
     d/dt(S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28_tsAb) <- +kf_CD8_N_CD3_CD8_A_CD28*R_CD8_N_CD28_tsAb*CD8_A -
        ka_CD8_N_CD3_CD8_A_CD28*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28_tsAb + kon_cd28*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28*
-      tsAb - koff_cd28*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28_tsAb - kdis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28_tsAb - k_dis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_N_CD28_tsAb
     d/dt(S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28_tsAb) <- +kf_CD8_N_CD3_CD8_EM_CD28*R_CD8_N_CD28_tsAb*CD8_EM -
        ka_CD8_N_CD3_CD8_EM_CD28*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28_tsAb + kon_cd28*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28*
-      tsAb - koff_cd28*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28_tsAb - kdis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28_tsAb - k_dis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_N_CD28_tsAb
     d/dt(S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb) <- +kf_CD8_N_CD3_CD8_N_CD28*R_CD8_N_CD28_tsAb*CD8_N +
        kf_CD8_N_CD3_CD8_N_CD28*R_CD8_N_CD28_tsAb*CD8_N - ka_CD8_N_CD3_CD8_N_CD28*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb -
        ka_CD8_N_CD3_CD8_N_CD28*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb + kon_cd28*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28*
-      tsAb - koff_cd28*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb - kdis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb -
-       kdis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb - k_dis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb -
+       k_dis*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb
     d/dt(S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28_tsAb) <- +kf_CD8_N_CD3_MM_CD28*R_CD8_N_CD28_tsAb*MM - ka_CD8_N_CD3_MM_CD28*
       S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28_tsAb + kon_cd28*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28*tsAb - koff_cd28*
-      S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28_tsAb - kdis*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28_tsAb
+      S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28_tsAb - k_dis*S_CD8_N_CD3_MM_CD28_R_CD8_N_CD28_tsAb
     d/dt(S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28_tsAb) <- +kf_CD8_N_CD3_MM_CD38*R_CD8_N_CD28_tsAb*MM - ka_CD8_N_CD3_MM_CD38*
       S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28_tsAb + kon_cd28*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28*tsAb - koff_cd28*
-      S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28_tsAb - kdis*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28_tsAb
+      S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28_tsAb - k_dis*S_CD8_N_CD3_MM_CD38_R_CD8_N_CD28_tsAb
     d/dt(S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28_tsAb) <- +kf_CD8_N_CD3_TRGT_CD38*R_CD8_N_CD28_tsAb*TRGT -
        ka_CD8_N_CD3_TRGT_CD38*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28_tsAb + kon_cd28*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28*
-      tsAb - koff_cd28*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28_tsAb - kdis*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28_tsAb - k_dis*S_CD8_N_CD3_TRGT_CD38_R_CD8_N_CD28_tsAb
     d/dt(S_MM_CD28_MM_CD38_R_MM_CD28_tsAb) <- +kf_MM_CD28_MM_CD38*R_MM_CD28_tsAb*MM + kf_MM_CD28_MM_CD38*
       R_MM_CD28_tsAb*MM + kon_cd28*S_MM_CD28_MM_CD38_R_MM_CD28*tsAb - koff_cd28*S_MM_CD28_MM_CD38_R_MM_CD28_tsAb -
-       kdis*S_MM_CD28_MM_CD38_R_MM_CD28_tsAb - kdis*S_MM_CD28_MM_CD38_R_MM_CD28_tsAb
+       k_dis*S_MM_CD28_MM_CD38_R_MM_CD28_tsAb - k_dis*S_MM_CD28_MM_CD38_R_MM_CD28_tsAb
     d/dt(S_MM_CD28_TRGT_CD38_R_MM_CD28_tsAb) <- +kf_MM_CD28_TRGT_CD38*R_MM_CD28_tsAb*TRGT + kon_cd28*
-      S_MM_CD28_TRGT_CD38_R_MM_CD28*tsAb - koff_cd28*S_MM_CD28_TRGT_CD38_R_MM_CD28_tsAb - kdis*S_MM_CD28_TRGT_CD38_R_MM_CD28_tsAb
+      S_MM_CD28_TRGT_CD38_R_MM_CD28*tsAb - koff_cd28*S_MM_CD28_TRGT_CD38_R_MM_CD28_tsAb - k_dis*S_MM_CD28_TRGT_CD38_R_MM_CD28_tsAb
     d/dt(S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD28_tsAb) <- +kmut_SYN*S_CD4_A_CD28_MM_CD38_R_CD4_A_CD28_tsAb +
        kon_cd28*S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD28*tsAb - koff_cd28*S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD28_tsAb -
-       kdis*S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD28_tsAb
+       k_dis*S_CD4_A_CD28_MM_CD38_MUT_R_CD4_A_CD28_tsAb
     d/dt(S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD28_tsAb) <- +kmut_SYN*S_CD4_A_CD3_MM_CD28_R_CD4_A_CD28_tsAb +
        kon_cd28*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD28*tsAb - koff_cd28*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD28_tsAb -
-       kdis*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD28_tsAb
+       k_dis*S_CD4_A_CD3_MM_CD28_MUT_R_CD4_A_CD28_tsAb
     d/dt(S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD28_tsAb) <- +kmut_SYN*S_CD4_A_CD3_MM_CD38_R_CD4_A_CD28_tsAb +
        kon_cd28*S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD28*tsAb - koff_cd28*S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD28_tsAb -
-       kdis*S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD28_tsAb
+       k_dis*S_CD4_A_CD3_MM_CD38_MUT_R_CD4_A_CD28_tsAb
     d/dt(S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD28_tsAb) <- +kmut_SYN*S_CD8_A_CD28_MM_CD38_R_CD8_A_CD28_tsAb +
        kon_cd28*S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD28*tsAb - koff_cd28*S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD28_tsAb -
-       kdis*S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD28_tsAb
+       k_dis*S_CD8_A_CD28_MM_CD38_MUT_R_CD8_A_CD28_tsAb
     d/dt(S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD28_tsAb) <- +kmut_SYN*S_CD8_A_CD3_MM_CD28_R_CD8_A_CD28_tsAb +
        kon_cd28*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD28*tsAb - koff_cd28*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD28_tsAb -
-       kdis*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD28_tsAb
+       k_dis*S_CD8_A_CD3_MM_CD28_MUT_R_CD8_A_CD28_tsAb
     d/dt(S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD28_tsAb) <- +kmut_SYN*S_CD8_A_CD3_MM_CD38_R_CD8_A_CD28_tsAb +
        kon_cd28*S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD28*tsAb - koff_cd28*S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD28_tsAb -
-       kdis*S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD28_tsAb
-    d/dt(S_CD4_A_CD28_MM_CD38_R_MM_CD38) <- +kf_CD4_A_CD28_MM_CD38*R_MM_CD38*CD4_A - kkillmm_cd4*S_CD4_A_CD28_MM_CD38_R_MM_CD38 -
+       k_dis*S_CD8_A_CD3_MM_CD38_MUT_R_CD8_A_CD28_tsAb
+    d/dt(S_CD4_A_CD28_MM_CD38_R_MM_CD38) <- +kf_CD4_A_CD28_MM_CD38*R_MM_CD38*CD4_A - kkill_mm_cd4*S_CD4_A_CD28_MM_CD38_R_MM_CD38 -
        kmut_SYN*S_CD4_A_CD28_MM_CD38_R_MM_CD38 - kon_cd38*S_CD4_A_CD28_MM_CD38_R_MM_CD38*tsAb + koff_cd38*
       S_CD4_A_CD28_MM_CD38_R_MM_CD38_tsAb
-    d/dt(S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38) <- +kf_CD4_A_CD28_TRGT_CD38*R_TRGT_CD38*CD4_A - kkilltrgt_cd4*
+    d/dt(S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38) <- +kf_CD4_A_CD28_TRGT_CD38*R_TRGT_CD38*CD4_A - kkill_trgt_cd4*
       S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38 - kon_cd38*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38*tsAb + koff_cd38*
-      S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb - kdis*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38
+      S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb - k_dis*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38
     d/dt(S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3) <- +kf_CD4_A_CD3_CD4_EM_CD28*R_CD4_EM_CD3*CD4_A + kact_EM*
       S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3 + ka_CD4_N_CD3_CD4_EM_CD28*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3 -
        kon_cd3*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3*tsAb + koff_cd3*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3
+       k_dis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3
     d/dt(S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD3) <- +kf_CD4_A_CD3_CD4_N_CD28*R_CD4_N_CD3*CD4_A + kact_EM*
       S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD3 + ka_CD4_N_CD3_CD4_N_CD28*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3 -
        kon_cd3*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD3*tsAb + koff_cd3*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD3
+       k_dis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD3
     d/dt(S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD3) <- +kf_CD4_A_CD3_CD8_A_CD28*R_CD8_A_CD3*CD4_A + kact_EM*
       S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD3 + ka_CD4_N_CD3_CD8_A_CD28*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD3 -
        kon_cd3*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD3*tsAb + koff_cd3*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD3
+       k_dis*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD3
     d/dt(S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3) <- +kf_CD4_A_CD3_CD8_EM_CD28*R_CD8_EM_CD3*CD4_A + kact_EM*
       S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3 + ka_CD4_N_CD3_CD8_EM_CD28*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3 -
        kon_cd3*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3*tsAb + koff_cd3*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3
+       k_dis*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3
     d/dt(S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD3) <- +kf_CD4_A_CD3_CD8_N_CD28*R_CD8_N_CD3*CD4_A + kact_EM*
       S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD3 + ka_CD4_N_CD3_CD8_N_CD28*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD3 -
        kon_cd3*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD3*tsAb + koff_cd3*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD3
-    d/dt(S_CD4_A_CD3_MM_CD28_R_MM_CD38) <- +kf_CD4_A_CD3_MM_CD28*R_MM_CD38*CD4_A - kkillmm_cd4*S_CD4_A_CD3_MM_CD28_R_MM_CD38 -
+       k_dis*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD3
+    d/dt(S_CD4_A_CD3_MM_CD28_R_MM_CD38) <- +kf_CD4_A_CD3_MM_CD28*R_MM_CD38*CD4_A - kkill_mm_cd4*S_CD4_A_CD3_MM_CD28_R_MM_CD38 -
        kmut_SYN*S_CD4_A_CD3_MM_CD28_R_MM_CD38 + kact_EM*S_CD4_EM_CD3_MM_CD28_R_MM_CD38 + ka_CD4_N_CD3_MM_CD28*
       S_CD4_N_CD3_MM_CD28_R_MM_CD38 - kon_cd38*S_CD4_A_CD3_MM_CD28_R_MM_CD38*tsAb + koff_cd38*S_CD4_A_CD3_MM_CD28_R_MM_CD38_tsAb
-    d/dt(S_CD4_A_CD3_MM_CD38_R_MM_CD38) <- +kf_CD4_A_CD3_MM_CD38*R_MM_CD38*CD4_A - kkillmm_cd4*S_CD4_A_CD3_MM_CD38_R_MM_CD38 -
+    d/dt(S_CD4_A_CD3_MM_CD38_R_MM_CD38) <- +kf_CD4_A_CD3_MM_CD38*R_MM_CD38*CD4_A - kkill_mm_cd4*S_CD4_A_CD3_MM_CD38_R_MM_CD38 -
        kmut_SYN*S_CD4_A_CD3_MM_CD38_R_MM_CD38 + kact_EM*S_CD4_EM_CD3_MM_CD38_R_MM_CD38 + ka_CD4_N_CD3_MM_CD38*
       S_CD4_N_CD3_MM_CD38_R_MM_CD38 - kon_cd38*S_CD4_A_CD3_MM_CD38_R_MM_CD38*tsAb + koff_cd38*S_CD4_A_CD3_MM_CD38_R_MM_CD38_tsAb
-    d/dt(S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38) <- +kf_CD4_A_CD3_TRGT_CD38*R_TRGT_CD38*CD4_A - kkilltrgt_cd4*
+    d/dt(S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38) <- +kf_CD4_A_CD3_TRGT_CD38*R_TRGT_CD38*CD4_A - kkill_trgt_cd4*
       S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38 + kact_EM*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD38 + ka_CD4_N_CD3_TRGT_CD38*
       S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD38 - kon_cd38*S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38*tsAb + koff_cd38*
-      S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - kdis*S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38
+      S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - k_dis*S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38
     d/dt(S_CD4_EM_CD28_MM_CD38_R_MM_CD38) <- +kf_CD4_EM_CD28_MM_CD38*R_MM_CD38*CD4_EM - kon_cd38*S_CD4_EM_CD28_MM_CD38_R_MM_CD38*
-      tsAb + koff_cd38*S_CD4_EM_CD28_MM_CD38_R_MM_CD38_tsAb - kdis*S_CD4_EM_CD28_MM_CD38_R_MM_CD38
+      tsAb + koff_cd38*S_CD4_EM_CD28_MM_CD38_R_MM_CD38_tsAb - k_dis*S_CD4_EM_CD28_MM_CD38_R_MM_CD38
     d/dt(S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD38) <- +kf_CD4_EM_CD28_TRGT_CD38*R_TRGT_CD38*CD4_EM - kon_cd38*
       S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD38*tsAb + koff_cd38*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb -
-       kdis*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD38
+       k_dis*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD38
     d/dt(S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD3) <- +kf_CD4_EM_CD3_CD4_A_CD28*R_CD4_A_CD3*CD4_EM - kact_EM*
       S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD3 - kon_cd3*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD3*tsAb + koff_cd3*
-      S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb - kdis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD3
+      S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD3
     d/dt(S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD3) <- +kf_CD4_EM_CD3_CD4_N_CD28*R_CD4_N_CD3*CD4_EM - kact_EM*
       S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD3 - kon_cd3*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD3*tsAb + koff_cd3*
-      S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb - kdis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD3
+      S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD3
     d/dt(S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD3) <- +kf_CD4_EM_CD3_CD8_A_CD28*R_CD8_A_CD3*CD4_EM - kact_EM*
       S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD3 - kon_cd3*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD3*tsAb + koff_cd3*
-      S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb - kdis*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD3
+      S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD3
     d/dt(S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3) <- +kf_CD4_EM_CD3_CD8_EM_CD28*R_CD8_EM_CD3*CD4_EM - kact_EM*
       S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3 - kon_cd3*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3*tsAb + koff_cd3*
-      S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb - kdis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3
+      S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3
     d/dt(S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD3) <- +kf_CD4_EM_CD3_CD8_N_CD28*R_CD8_N_CD3*CD4_EM - kact_EM*
       S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD3 - kon_cd3*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD3*tsAb + koff_cd3*
-      S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb - kdis*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD3
+      S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD3
     d/dt(S_CD4_EM_CD3_MM_CD28_R_MM_CD38) <- +kf_CD4_EM_CD3_MM_CD28*R_MM_CD38*CD4_EM - kact_EM*S_CD4_EM_CD3_MM_CD28_R_MM_CD38 -
        kon_cd38*S_CD4_EM_CD3_MM_CD28_R_MM_CD38*tsAb + koff_cd38*S_CD4_EM_CD3_MM_CD28_R_MM_CD38_tsAb -
-       kdis*S_CD4_EM_CD3_MM_CD28_R_MM_CD38
+       k_dis*S_CD4_EM_CD3_MM_CD28_R_MM_CD38
     d/dt(S_CD4_EM_CD3_MM_CD38_R_MM_CD38) <- +kf_CD4_EM_CD3_MM_CD38*R_MM_CD38*CD4_EM - kact_EM*S_CD4_EM_CD3_MM_CD38_R_MM_CD38 -
        kon_cd38*S_CD4_EM_CD3_MM_CD38_R_MM_CD38*tsAb + koff_cd38*S_CD4_EM_CD3_MM_CD38_R_MM_CD38_tsAb -
-       kdis*S_CD4_EM_CD3_MM_CD38_R_MM_CD38
+       k_dis*S_CD4_EM_CD3_MM_CD38_R_MM_CD38
     d/dt(S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD38) <- +kf_CD4_EM_CD3_TRGT_CD38*R_TRGT_CD38*CD4_EM - kact_EM*
       S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD38 - kon_cd38*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD38*tsAb + koff_cd38*
-      S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - kdis*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD38
+      S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - k_dis*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD38
     d/dt(S_CD4_N_CD28_MM_CD38_R_MM_CD38) <- +kf_CD4_N_CD28_MM_CD38*R_MM_CD38*CD4_N - kon_cd38*S_CD4_N_CD28_MM_CD38_R_MM_CD38*
-      tsAb + koff_cd38*S_CD4_N_CD28_MM_CD38_R_MM_CD38_tsAb - kdis*S_CD4_N_CD28_MM_CD38_R_MM_CD38
+      tsAb + koff_cd38*S_CD4_N_CD28_MM_CD38_R_MM_CD38_tsAb - k_dis*S_CD4_N_CD28_MM_CD38_R_MM_CD38
     d/dt(S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD38) <- +kf_CD4_N_CD28_TRGT_CD38*R_TRGT_CD38*CD4_N - kon_cd38*
-      S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD38*tsAb + koff_cd38*S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD38_tsAb - kdis*
+      S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD38*tsAb + koff_cd38*S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD38_tsAb - k_dis*
       S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD38
     d/dt(S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD3) <- +kf_CD4_N_CD3_CD4_A_CD28*R_CD4_A_CD3*CD4_N - ka_CD4_N_CD3_CD4_A_CD28*
       S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD3 - kon_cd3*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD3*tsAb + koff_cd3*
-      S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb - kdis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD3
+      S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb - k_dis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD3
     d/dt(S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3) <- +kf_CD4_N_CD3_CD4_EM_CD28*R_CD4_EM_CD3*CD4_N - ka_CD4_N_CD3_CD4_EM_CD28*
       S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3 - kon_cd3*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3*tsAb + koff_cd3*
-      S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb - kdis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3
+      S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb - k_dis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3
     d/dt(S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD3) <- +kf_CD4_N_CD3_CD8_A_CD28*R_CD8_A_CD3*CD4_N - ka_CD4_N_CD3_CD8_A_CD28*
       S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD3 - kon_cd3*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD3*tsAb + koff_cd3*
-      S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb - kdis*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD3
+      S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb - k_dis*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD3
     d/dt(S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3) <- +kf_CD4_N_CD3_CD8_EM_CD28*R_CD8_EM_CD3*CD4_N - ka_CD4_N_CD3_CD8_EM_CD28*
       S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3 - kon_cd3*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3*tsAb + koff_cd3*
-      S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb - kdis*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3
+      S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb - k_dis*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3
     d/dt(S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD3) <- +kf_CD4_N_CD3_CD8_N_CD28*R_CD8_N_CD3*CD4_N - ka_CD4_N_CD3_CD8_N_CD28*
       S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD3 - kon_cd3*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD3*tsAb + koff_cd3*
-      S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb - kdis*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD3
+      S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb - k_dis*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD3
     d/dt(S_CD4_N_CD3_MM_CD28_R_MM_CD38) <- +kf_CD4_N_CD3_MM_CD28*R_MM_CD38*CD4_N - ka_CD4_N_CD3_MM_CD28*
       S_CD4_N_CD3_MM_CD28_R_MM_CD38 - kon_cd38*S_CD4_N_CD3_MM_CD28_R_MM_CD38*tsAb + koff_cd38*S_CD4_N_CD3_MM_CD28_R_MM_CD38_tsAb -
-       kdis*S_CD4_N_CD3_MM_CD28_R_MM_CD38
+       k_dis*S_CD4_N_CD3_MM_CD28_R_MM_CD38
     d/dt(S_CD4_N_CD3_MM_CD38_R_MM_CD38) <- +kf_CD4_N_CD3_MM_CD38*R_MM_CD38*CD4_N - ka_CD4_N_CD3_MM_CD38*
       S_CD4_N_CD3_MM_CD38_R_MM_CD38 - kon_cd38*S_CD4_N_CD3_MM_CD38_R_MM_CD38*tsAb + koff_cd38*S_CD4_N_CD3_MM_CD38_R_MM_CD38_tsAb -
-       kdis*S_CD4_N_CD3_MM_CD38_R_MM_CD38
+       k_dis*S_CD4_N_CD3_MM_CD38_R_MM_CD38
     d/dt(S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD38) <- +kf_CD4_N_CD3_TRGT_CD38*R_TRGT_CD38*CD4_N - ka_CD4_N_CD3_TRGT_CD38*
       S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD38 - kon_cd38*S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD38*tsAb + koff_cd38*
-      S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - kdis*S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD38
-    d/dt(S_CD8_A_CD28_MM_CD38_R_MM_CD38) <- +kf_CD8_A_CD28_MM_CD38*R_MM_CD38*CD8_A - kkillmm_cd8*S_CD8_A_CD28_MM_CD38_R_MM_CD38 -
+      S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - k_dis*S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD38
+    d/dt(S_CD8_A_CD28_MM_CD38_R_MM_CD38) <- +kf_CD8_A_CD28_MM_CD38*R_MM_CD38*CD8_A - kkill_mm_cd8*S_CD8_A_CD28_MM_CD38_R_MM_CD38 -
        kmut_SYN*S_CD8_A_CD28_MM_CD38_R_MM_CD38 - kon_cd38*S_CD8_A_CD28_MM_CD38_R_MM_CD38*tsAb + koff_cd38*
       S_CD8_A_CD28_MM_CD38_R_MM_CD38_tsAb
-    d/dt(S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38) <- +kf_CD8_A_CD28_TRGT_CD38*R_TRGT_CD38*CD8_A - kkilltrgt_cd8*
+    d/dt(S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38) <- +kf_CD8_A_CD28_TRGT_CD38*R_TRGT_CD38*CD8_A - kkill_trgt_cd8*
       S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38 - kon_cd38*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38*tsAb + koff_cd38*
-      S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb - kdis*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38
+      S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb - k_dis*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38
     d/dt(S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD3) <- +kf_CD8_A_CD3_CD4_A_CD28*R_CD4_A_CD3*CD8_A + kact_EM*
       S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD3 + ka_CD8_N_CD3_CD4_A_CD28*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD3 -
        kon_cd3*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD3*tsAb + koff_cd3*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD3
+       k_dis*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD3
     d/dt(S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3) <- +kf_CD8_A_CD3_CD4_EM_CD28*R_CD4_EM_CD3*CD8_A + kact_EM*
       S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3 + ka_CD8_N_CD3_CD4_EM_CD28*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3 -
        kon_cd3*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3*tsAb + koff_cd3*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3
+       k_dis*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3
     d/dt(S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD3) <- +kf_CD8_A_CD3_CD4_N_CD28*R_CD4_N_CD3*CD8_A + kact_EM*
       S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD3 + ka_CD8_N_CD3_CD4_N_CD28*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD3 -
        kon_cd3*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD3*tsAb + koff_cd3*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD3
+       k_dis*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD3
     d/dt(S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3) <- +kf_CD8_A_CD3_CD8_EM_CD28*R_CD8_EM_CD3*CD8_A + kact_EM*
       S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3 + ka_CD8_N_CD3_CD8_EM_CD28*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3 -
        kon_cd3*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3*tsAb + koff_cd3*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3
+       k_dis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3
     d/dt(S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD3) <- +kf_CD8_A_CD3_CD8_N_CD28*R_CD8_N_CD3*CD8_A + kact_EM*
       S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD3 + ka_CD8_N_CD3_CD8_N_CD28*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3 -
        kon_cd3*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD3*tsAb + koff_cd3*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD3
-    d/dt(S_CD8_A_CD3_MM_CD28_R_MM_CD38) <- +kf_CD8_A_CD3_MM_CD28*R_MM_CD38*CD8_A - kkillmm_cd8*S_CD8_A_CD3_MM_CD28_R_MM_CD38 -
+       k_dis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD3
+    d/dt(S_CD8_A_CD3_MM_CD28_R_MM_CD38) <- +kf_CD8_A_CD3_MM_CD28*R_MM_CD38*CD8_A - kkill_mm_cd8*S_CD8_A_CD3_MM_CD28_R_MM_CD38 -
        kmut_SYN*S_CD8_A_CD3_MM_CD28_R_MM_CD38 + kact_EM*S_CD8_EM_CD3_MM_CD28_R_MM_CD38 + ka_CD8_N_CD3_MM_CD28*
       S_CD8_N_CD3_MM_CD28_R_MM_CD38 - kon_cd38*S_CD8_A_CD3_MM_CD28_R_MM_CD38*tsAb + koff_cd38*S_CD8_A_CD3_MM_CD28_R_MM_CD38_tsAb
-    d/dt(S_CD8_A_CD3_MM_CD38_R_MM_CD38) <- +kf_CD8_A_CD3_MM_CD38*R_MM_CD38*CD8_A - kkillmm_cd8*S_CD8_A_CD3_MM_CD38_R_MM_CD38 -
+    d/dt(S_CD8_A_CD3_MM_CD38_R_MM_CD38) <- +kf_CD8_A_CD3_MM_CD38*R_MM_CD38*CD8_A - kkill_mm_cd8*S_CD8_A_CD3_MM_CD38_R_MM_CD38 -
        kmut_SYN*S_CD8_A_CD3_MM_CD38_R_MM_CD38 + kact_EM*S_CD8_EM_CD3_MM_CD38_R_MM_CD38 + ka_CD8_N_CD3_MM_CD38*
       S_CD8_N_CD3_MM_CD38_R_MM_CD38 - kon_cd38*S_CD8_A_CD3_MM_CD38_R_MM_CD38*tsAb + koff_cd38*S_CD8_A_CD3_MM_CD38_R_MM_CD38_tsAb
-    d/dt(S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38) <- +kf_CD8_A_CD3_TRGT_CD38*R_TRGT_CD38*CD8_A - kkilltrgt_cd8*
+    d/dt(S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38) <- +kf_CD8_A_CD3_TRGT_CD38*R_TRGT_CD38*CD8_A - kkill_trgt_cd8*
       S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38 + kact_EM*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD38 + ka_CD8_N_CD3_TRGT_CD38*
       S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD38 - kon_cd38*S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38*tsAb + koff_cd38*
-      S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - kdis*S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38
+      S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - k_dis*S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38
     d/dt(S_CD8_EM_CD28_MM_CD38_R_MM_CD38) <- +kf_CD8_EM_CD28_MM_CD38*R_MM_CD38*CD8_EM - kon_cd38*S_CD8_EM_CD28_MM_CD38_R_MM_CD38*
-      tsAb + koff_cd38*S_CD8_EM_CD28_MM_CD38_R_MM_CD38_tsAb - kdis*S_CD8_EM_CD28_MM_CD38_R_MM_CD38
+      tsAb + koff_cd38*S_CD8_EM_CD28_MM_CD38_R_MM_CD38_tsAb - k_dis*S_CD8_EM_CD28_MM_CD38_R_MM_CD38
     d/dt(S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD38) <- +kf_CD8_EM_CD28_TRGT_CD38*R_TRGT_CD38*CD8_EM - kon_cd38*
       S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD38*tsAb + koff_cd38*S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb -
-       kdis*S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD38
+       k_dis*S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD38
     d/dt(S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD3) <- +kf_CD8_EM_CD3_CD4_A_CD28*R_CD4_A_CD3*CD8_EM - kact_EM*
       S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD3 - kon_cd3*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD3*tsAb + koff_cd3*
-      S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb - kdis*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD3
+      S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD3
     d/dt(S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3) <- +kf_CD8_EM_CD3_CD4_EM_CD28*R_CD4_EM_CD3*CD8_EM - kact_EM*
       S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3 - kon_cd3*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3*tsAb + koff_cd3*
-      S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb - kdis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3
+      S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3
     d/dt(S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD3) <- +kf_CD8_EM_CD3_CD4_N_CD28*R_CD4_N_CD3*CD8_EM - kact_EM*
       S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD3 - kon_cd3*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD3*tsAb + koff_cd3*
-      S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb - kdis*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD3
+      S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD3
     d/dt(S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD3) <- +kf_CD8_EM_CD3_CD8_A_CD28*R_CD8_A_CD3*CD8_EM - kact_EM*
       S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD3 - kon_cd3*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD3*tsAb + koff_cd3*
-      S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb - kdis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD3
+      S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD3
     d/dt(S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD3) <- +kf_CD8_EM_CD3_CD8_N_CD28*R_CD8_N_CD3*CD8_EM - kact_EM*
       S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD3 - kon_cd3*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD3*tsAb + koff_cd3*
-      S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb - kdis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD3
+      S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD3
     d/dt(S_CD8_EM_CD3_MM_CD28_R_MM_CD38) <- +kf_CD8_EM_CD3_MM_CD28*R_MM_CD38*CD8_EM - kact_EM*S_CD8_EM_CD3_MM_CD28_R_MM_CD38 -
        kon_cd38*S_CD8_EM_CD3_MM_CD28_R_MM_CD38*tsAb + koff_cd38*S_CD8_EM_CD3_MM_CD28_R_MM_CD38_tsAb -
-       kdis*S_CD8_EM_CD3_MM_CD28_R_MM_CD38
+       k_dis*S_CD8_EM_CD3_MM_CD28_R_MM_CD38
     d/dt(S_CD8_EM_CD3_MM_CD38_R_MM_CD38) <- +kf_CD8_EM_CD3_MM_CD38*R_MM_CD38*CD8_EM - kact_EM*S_CD8_EM_CD3_MM_CD38_R_MM_CD38 -
        kon_cd38*S_CD8_EM_CD3_MM_CD38_R_MM_CD38*tsAb + koff_cd38*S_CD8_EM_CD3_MM_CD38_R_MM_CD38_tsAb -
-       kdis*S_CD8_EM_CD3_MM_CD38_R_MM_CD38
+       k_dis*S_CD8_EM_CD3_MM_CD38_R_MM_CD38
     d/dt(S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD38) <- +kf_CD8_EM_CD3_TRGT_CD38*R_TRGT_CD38*CD8_EM - kact_EM*
       S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD38 - kon_cd38*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD38*tsAb + koff_cd38*
-      S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - kdis*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD38
+      S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - k_dis*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD38
     d/dt(S_CD8_N_CD28_MM_CD38_R_MM_CD38) <- +kf_CD8_N_CD28_MM_CD38*R_MM_CD38*CD8_N - kon_cd38*S_CD8_N_CD28_MM_CD38_R_MM_CD38*
-      tsAb + koff_cd38*S_CD8_N_CD28_MM_CD38_R_MM_CD38_tsAb - kdis*S_CD8_N_CD28_MM_CD38_R_MM_CD38
+      tsAb + koff_cd38*S_CD8_N_CD28_MM_CD38_R_MM_CD38_tsAb - k_dis*S_CD8_N_CD28_MM_CD38_R_MM_CD38
     d/dt(S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD38) <- +kf_CD8_N_CD28_TRGT_CD38*R_TRGT_CD38*CD8_N - kon_cd38*
-      S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD38*tsAb + koff_cd38*S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD38_tsAb - kdis*
+      S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD38*tsAb + koff_cd38*S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD38_tsAb - k_dis*
       S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD38
     d/dt(S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD3) <- +kf_CD8_N_CD3_CD4_A_CD28*R_CD4_A_CD3*CD8_N - ka_CD8_N_CD3_CD4_A_CD28*
       S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD3 - kon_cd3*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD3*tsAb + koff_cd3*
-      S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb - kdis*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD3
+      S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb - k_dis*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD3
     d/dt(S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3) <- +kf_CD8_N_CD3_CD4_EM_CD28*R_CD4_EM_CD3*CD8_N - ka_CD8_N_CD3_CD4_EM_CD28*
       S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3 - kon_cd3*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3*tsAb + koff_cd3*
-      S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb - kdis*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3
+      S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb - k_dis*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3
     d/dt(S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD3) <- +kf_CD8_N_CD3_CD4_N_CD28*R_CD4_N_CD3*CD8_N - ka_CD8_N_CD3_CD4_N_CD28*
       S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD3 - kon_cd3*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD3*tsAb + koff_cd3*
-      S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb - kdis*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD3
+      S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb - k_dis*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD3
     d/dt(S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD3) <- +kf_CD8_N_CD3_CD8_A_CD28*R_CD8_A_CD3*CD8_N - ka_CD8_N_CD3_CD8_A_CD28*
       S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD3 - kon_cd3*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD3*tsAb + koff_cd3*
-      S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb - kdis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD3
+      S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb - k_dis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD3
     d/dt(S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3) <- +kf_CD8_N_CD3_CD8_EM_CD28*R_CD8_EM_CD3*CD8_N - ka_CD8_N_CD3_CD8_EM_CD28*
       S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3 - kon_cd3*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3*tsAb + koff_cd3*
-      S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb - kdis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3
+      S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb - k_dis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3
     d/dt(S_CD8_N_CD3_MM_CD28_R_MM_CD38) <- +kf_CD8_N_CD3_MM_CD28*R_MM_CD38*CD8_N - ka_CD8_N_CD3_MM_CD28*
       S_CD8_N_CD3_MM_CD28_R_MM_CD38 - kon_cd38*S_CD8_N_CD3_MM_CD28_R_MM_CD38*tsAb + koff_cd38*S_CD8_N_CD3_MM_CD28_R_MM_CD38_tsAb -
-       kdis*S_CD8_N_CD3_MM_CD28_R_MM_CD38
+       k_dis*S_CD8_N_CD3_MM_CD28_R_MM_CD38
     d/dt(S_CD8_N_CD3_MM_CD38_R_MM_CD38) <- +kf_CD8_N_CD3_MM_CD38*R_MM_CD38*CD8_N - ka_CD8_N_CD3_MM_CD38*
       S_CD8_N_CD3_MM_CD38_R_MM_CD38 - kon_cd38*S_CD8_N_CD3_MM_CD38_R_MM_CD38*tsAb + koff_cd38*S_CD8_N_CD3_MM_CD38_R_MM_CD38_tsAb -
-       kdis*S_CD8_N_CD3_MM_CD38_R_MM_CD38
+       k_dis*S_CD8_N_CD3_MM_CD38_R_MM_CD38
     d/dt(S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD38) <- +kf_CD8_N_CD3_TRGT_CD38*R_TRGT_CD38*CD8_N - ka_CD8_N_CD3_TRGT_CD38*
       S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD38 - kon_cd38*S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD38*tsAb + koff_cd38*
-      S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - kdis*S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD38
+      S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - k_dis*S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD38
     d/dt(S_MM_CD28_TRGT_CD38_R_TRGT_CD38) <- +kf_MM_CD28_TRGT_CD38*R_TRGT_CD38*MM - kon_cd38*S_MM_CD28_TRGT_CD38_R_TRGT_CD38*
-      tsAb + koff_cd38*S_MM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb - kdis*S_MM_CD28_TRGT_CD38_R_TRGT_CD38
+      tsAb + koff_cd38*S_MM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb - k_dis*S_MM_CD28_TRGT_CD38_R_TRGT_CD38
     d/dt(S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD38) <- +kmut_SYN*S_CD4_A_CD28_MM_CD38_R_MM_CD38 - kon_cd38*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD38*
-      tsAb + koff_cd38*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD38_tsAb - kdis*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD38
+      tsAb + koff_cd38*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD38_tsAb - k_dis*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD38
     d/dt(S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD38) <- +kmut_SYN*S_CD4_A_CD3_MM_CD28_R_MM_CD38 - kon_cd38*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD38*
-      tsAb + koff_cd38*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD38_tsAb - kdis*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD38
+      tsAb + koff_cd38*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD38_tsAb - k_dis*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD38
     d/dt(S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD38) <- +kmut_SYN*S_CD4_A_CD3_MM_CD38_R_MM_CD38 - kon_cd38*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD38*
-      tsAb + koff_cd38*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD38_tsAb - kdis*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD38
+      tsAb + koff_cd38*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD38_tsAb - k_dis*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD38
     d/dt(S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD38) <- +kmut_SYN*S_CD8_A_CD28_MM_CD38_R_MM_CD38 - kon_cd38*S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD38*
-      tsAb + koff_cd38*S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD38_tsAb - kdis*S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD38
+      tsAb + koff_cd38*S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD38_tsAb - k_dis*S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD38
     d/dt(S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD38) <- +kmut_SYN*S_CD8_A_CD3_MM_CD28_R_MM_CD38 - kon_cd38*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD38*
-      tsAb + koff_cd38*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD38_tsAb - kdis*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD38
+      tsAb + koff_cd38*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD38_tsAb - k_dis*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD38
     d/dt(S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD38) <- +kmut_SYN*S_CD8_A_CD3_MM_CD38_R_MM_CD38 - kon_cd38*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD38*
-      tsAb + koff_cd38*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD38_tsAb - kdis*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD38
-    d/dt(S_CD4_A_CD28_MM_CD38_R_MM_CD38_tsAb) <- +kf_CD4_A_CD28_MM_CD38*R_MM_CD38_tsAb*CD4_A - kkillmm_cd4*
+      tsAb + koff_cd38*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD38_tsAb - k_dis*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD38
+    d/dt(S_CD4_A_CD28_MM_CD38_R_MM_CD38_tsAb) <- +kf_CD4_A_CD28_MM_CD38*R_MM_CD38_tsAb*CD4_A - kkill_mm_cd4*
       S_CD4_A_CD28_MM_CD38_R_MM_CD38_tsAb - kmut_SYN*S_CD4_A_CD28_MM_CD38_R_MM_CD38_tsAb + kon_cd38*S_CD4_A_CD28_MM_CD38_R_MM_CD38*
       tsAb - koff_cd38*S_CD4_A_CD28_MM_CD38_R_MM_CD38_tsAb
     d/dt(S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb) <- +kf_CD4_A_CD28_TRGT_CD38*R_TRGT_CD38_tsAb*CD4_A -
-       kkilltrgt_cd4*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb + kon_cd38*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38*
-      tsAb - koff_cd38*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb - kdis*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb
+       kkill_trgt_cd4*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb + kon_cd38*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38*
+      tsAb - koff_cd38*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb - k_dis*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb
     d/dt(S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb) <- +kf_CD4_A_CD3_CD4_EM_CD28*R_CD4_EM_CD3_tsAb*CD4_A +
        kact_EM*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb + ka_CD4_N_CD3_CD4_EM_CD28*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb +
        kon_cd3*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3*tsAb - koff_cd3*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb
+       k_dis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb
     d/dt(S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb) <- +kf_CD4_A_CD3_CD4_N_CD28*R_CD4_N_CD3_tsAb*CD4_A +
        kact_EM*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb + ka_CD4_N_CD3_CD4_N_CD28*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb +
        kon_cd3*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD3*tsAb - koff_cd3*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb
+       k_dis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb
     d/dt(S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb) <- +kf_CD4_A_CD3_CD8_A_CD28*R_CD8_A_CD3_tsAb*CD4_A +
        kact_EM*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb + ka_CD4_N_CD3_CD8_A_CD28*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb +
        kon_cd3*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD3*tsAb - koff_cd3*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb
+       k_dis*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb
     d/dt(S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb) <- +kf_CD4_A_CD3_CD8_EM_CD28*R_CD8_EM_CD3_tsAb*CD4_A +
        kact_EM*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb + ka_CD4_N_CD3_CD8_EM_CD28*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb +
        kon_cd3*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3*tsAb - koff_cd3*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb
+       k_dis*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb
     d/dt(S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb) <- +kf_CD4_A_CD3_CD8_N_CD28*R_CD8_N_CD3_tsAb*CD4_A +
        kact_EM*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + ka_CD4_N_CD3_CD8_N_CD28*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb +
        kon_cd3*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD3*tsAb - koff_cd3*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb -
-       kdis*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb
-    d/dt(S_CD4_A_CD3_MM_CD28_R_MM_CD38_tsAb) <- +kf_CD4_A_CD3_MM_CD28*R_MM_CD38_tsAb*CD4_A - kkillmm_cd4*
+       k_dis*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb
+    d/dt(S_CD4_A_CD3_MM_CD28_R_MM_CD38_tsAb) <- +kf_CD4_A_CD3_MM_CD28*R_MM_CD38_tsAb*CD4_A - kkill_mm_cd4*
       S_CD4_A_CD3_MM_CD28_R_MM_CD38_tsAb - kmut_SYN*S_CD4_A_CD3_MM_CD28_R_MM_CD38_tsAb + kact_EM*S_CD4_EM_CD3_MM_CD28_R_MM_CD38_tsAb +
        ka_CD4_N_CD3_MM_CD28*S_CD4_N_CD3_MM_CD28_R_MM_CD38_tsAb + kon_cd38*S_CD4_A_CD3_MM_CD28_R_MM_CD38*
       tsAb - koff_cd38*S_CD4_A_CD3_MM_CD28_R_MM_CD38_tsAb
-    d/dt(S_CD4_A_CD3_MM_CD38_R_MM_CD38_tsAb) <- +kf_CD4_A_CD3_MM_CD38*R_MM_CD38_tsAb*CD4_A - kkillmm_cd4*
+    d/dt(S_CD4_A_CD3_MM_CD38_R_MM_CD38_tsAb) <- +kf_CD4_A_CD3_MM_CD38*R_MM_CD38_tsAb*CD4_A - kkill_mm_cd4*
       S_CD4_A_CD3_MM_CD38_R_MM_CD38_tsAb - kmut_SYN*S_CD4_A_CD3_MM_CD38_R_MM_CD38_tsAb + kact_EM*S_CD4_EM_CD3_MM_CD38_R_MM_CD38_tsAb +
        ka_CD4_N_CD3_MM_CD38*S_CD4_N_CD3_MM_CD38_R_MM_CD38_tsAb + kon_cd38*S_CD4_A_CD3_MM_CD38_R_MM_CD38*
       tsAb - koff_cd38*S_CD4_A_CD3_MM_CD38_R_MM_CD38_tsAb
-    d/dt(S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb) <- +kf_CD4_A_CD3_TRGT_CD38*R_TRGT_CD38_tsAb*CD4_A - kkilltrgt_cd4*
+    d/dt(S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb) <- +kf_CD4_A_CD3_TRGT_CD38*R_TRGT_CD38_tsAb*CD4_A - kkill_trgt_cd4*
       S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb + kact_EM*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb + ka_CD4_N_CD3_TRGT_CD38*
       S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb + kon_cd38*S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38*tsAb - koff_cd38*
-      S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - kdis*S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb
+      S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - k_dis*S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb
     d/dt(S_CD4_EM_CD28_MM_CD38_R_MM_CD38_tsAb) <- +kf_CD4_EM_CD28_MM_CD38*R_MM_CD38_tsAb*CD4_EM + kon_cd38*
-      S_CD4_EM_CD28_MM_CD38_R_MM_CD38*tsAb - koff_cd38*S_CD4_EM_CD28_MM_CD38_R_MM_CD38_tsAb - kdis*S_CD4_EM_CD28_MM_CD38_R_MM_CD38_tsAb
+      S_CD4_EM_CD28_MM_CD38_R_MM_CD38*tsAb - koff_cd38*S_CD4_EM_CD28_MM_CD38_R_MM_CD38_tsAb - k_dis*S_CD4_EM_CD28_MM_CD38_R_MM_CD38_tsAb
     d/dt(S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb) <- +kf_CD4_EM_CD28_TRGT_CD38*R_TRGT_CD38_tsAb*CD4_EM +
        kon_cd38*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD38*tsAb - koff_cd38*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb -
-       kdis*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb
+       k_dis*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb
     d/dt(S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb) <- +kf_CD4_EM_CD3_CD4_A_CD28*R_CD4_A_CD3_tsAb*CD4_EM -
        kact_EM*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb + kon_cd3*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD3*
-      tsAb - koff_cd3*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb - kdis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb
     d/dt(S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb) <- +kf_CD4_EM_CD3_CD4_N_CD28*R_CD4_N_CD3_tsAb*CD4_EM -
        kact_EM*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb + kon_cd3*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD3*
-      tsAb - koff_cd3*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb - kdis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb
     d/dt(S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb) <- +kf_CD4_EM_CD3_CD8_A_CD28*R_CD8_A_CD3_tsAb*CD4_EM -
        kact_EM*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb + kon_cd3*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD3*
-      tsAb - koff_cd3*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb - kdis*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb
     d/dt(S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb) <- +kf_CD4_EM_CD3_CD8_EM_CD28*R_CD8_EM_CD3_tsAb*
       CD4_EM - kact_EM*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb + kon_cd3*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3*
-      tsAb - koff_cd3*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb - kdis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb
     d/dt(S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb) <- +kf_CD4_EM_CD3_CD8_N_CD28*R_CD8_N_CD3_tsAb*CD4_EM -
        kact_EM*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + kon_cd3*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD3*
-      tsAb - koff_cd3*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb - kdis*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb - k_dis*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb
     d/dt(S_CD4_EM_CD3_MM_CD28_R_MM_CD38_tsAb) <- +kf_CD4_EM_CD3_MM_CD28*R_MM_CD38_tsAb*CD4_EM - kact_EM*
       S_CD4_EM_CD3_MM_CD28_R_MM_CD38_tsAb + kon_cd38*S_CD4_EM_CD3_MM_CD28_R_MM_CD38*tsAb - koff_cd38*
-      S_CD4_EM_CD3_MM_CD28_R_MM_CD38_tsAb - kdis*S_CD4_EM_CD3_MM_CD28_R_MM_CD38_tsAb
+      S_CD4_EM_CD3_MM_CD28_R_MM_CD38_tsAb - k_dis*S_CD4_EM_CD3_MM_CD28_R_MM_CD38_tsAb
     d/dt(S_CD4_EM_CD3_MM_CD38_R_MM_CD38_tsAb) <- +kf_CD4_EM_CD3_MM_CD38*R_MM_CD38_tsAb*CD4_EM - kact_EM*
       S_CD4_EM_CD3_MM_CD38_R_MM_CD38_tsAb + kon_cd38*S_CD4_EM_CD3_MM_CD38_R_MM_CD38*tsAb - koff_cd38*
-      S_CD4_EM_CD3_MM_CD38_R_MM_CD38_tsAb - kdis*S_CD4_EM_CD3_MM_CD38_R_MM_CD38_tsAb
+      S_CD4_EM_CD3_MM_CD38_R_MM_CD38_tsAb - k_dis*S_CD4_EM_CD3_MM_CD38_R_MM_CD38_tsAb
     d/dt(S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb) <- +kf_CD4_EM_CD3_TRGT_CD38*R_TRGT_CD38_tsAb*CD4_EM -
        kact_EM*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb + kon_cd38*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD38*
-      tsAb - koff_cd38*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - kdis*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb
+      tsAb - koff_cd38*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - k_dis*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb
     d/dt(S_CD4_N_CD28_MM_CD38_R_MM_CD38_tsAb) <- +kf_CD4_N_CD28_MM_CD38*R_MM_CD38_tsAb*CD4_N + kon_cd38*
-      S_CD4_N_CD28_MM_CD38_R_MM_CD38*tsAb - koff_cd38*S_CD4_N_CD28_MM_CD38_R_MM_CD38_tsAb - kdis*S_CD4_N_CD28_MM_CD38_R_MM_CD38_tsAb
+      S_CD4_N_CD28_MM_CD38_R_MM_CD38*tsAb - koff_cd38*S_CD4_N_CD28_MM_CD38_R_MM_CD38_tsAb - k_dis*S_CD4_N_CD28_MM_CD38_R_MM_CD38_tsAb
     d/dt(S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD38_tsAb) <- +kf_CD4_N_CD28_TRGT_CD38*R_TRGT_CD38_tsAb*CD4_N +
        kon_cd38*S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD38*tsAb - koff_cd38*S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD38_tsAb -
-       kdis*S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD38_tsAb
+       k_dis*S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD38_tsAb
     d/dt(S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb) <- +kf_CD4_N_CD3_CD4_A_CD28*R_CD4_A_CD3_tsAb*CD4_N -
        ka_CD4_N_CD3_CD4_A_CD28*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb + kon_cd3*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD3*
-      tsAb - koff_cd3*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb - kdis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb - k_dis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb
     d/dt(S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb) <- +kf_CD4_N_CD3_CD4_EM_CD28*R_CD4_EM_CD3_tsAb*CD4_N -
        ka_CD4_N_CD3_CD4_EM_CD28*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb + kon_cd3*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3*
-      tsAb - koff_cd3*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb - kdis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb - k_dis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb
     d/dt(S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb) <- +kf_CD4_N_CD3_CD8_A_CD28*R_CD8_A_CD3_tsAb*CD4_N -
        ka_CD4_N_CD3_CD8_A_CD28*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb + kon_cd3*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD3*
-      tsAb - koff_cd3*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb - kdis*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb - k_dis*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb
     d/dt(S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb) <- +kf_CD4_N_CD3_CD8_EM_CD28*R_CD8_EM_CD3_tsAb*CD4_N -
        ka_CD4_N_CD3_CD8_EM_CD28*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb + kon_cd3*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3*
-      tsAb - koff_cd3*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb - kdis*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb - k_dis*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb
     d/dt(S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb) <- +kf_CD4_N_CD3_CD8_N_CD28*R_CD8_N_CD3_tsAb*CD4_N -
        ka_CD4_N_CD3_CD8_N_CD28*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + kon_cd3*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD3*
-      tsAb - koff_cd3*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb - kdis*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb
+      tsAb - koff_cd3*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb - k_dis*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb
     d/dt(S_CD4_N_CD3_MM_CD28_R_MM_CD38_tsAb) <- +kf_CD4_N_CD3_MM_CD28*R_MM_CD38_tsAb*CD4_N - ka_CD4_N_CD3_MM_CD28*
       S_CD4_N_CD3_MM_CD28_R_MM_CD38_tsAb + kon_cd38*S_CD4_N_CD3_MM_CD28_R_MM_CD38*tsAb - koff_cd38*S_CD4_N_CD3_MM_CD28_R_MM_CD38_tsAb -
-       kdis*S_CD4_N_CD3_MM_CD28_R_MM_CD38_tsAb
+       k_dis*S_CD4_N_CD3_MM_CD28_R_MM_CD38_tsAb
     d/dt(S_CD4_N_CD3_MM_CD38_R_MM_CD38_tsAb) <- +kf_CD4_N_CD3_MM_CD38*R_MM_CD38_tsAb*CD4_N - ka_CD4_N_CD3_MM_CD38*
       S_CD4_N_CD3_MM_CD38_R_MM_CD38_tsAb + kon_cd38*S_CD4_N_CD3_MM_CD38_R_MM_CD38*tsAb - koff_cd38*S_CD4_N_CD3_MM_CD38_R_MM_CD38_tsAb -
-       kdis*S_CD4_N_CD3_MM_CD38_R_MM_CD38_tsAb
+       k_dis*S_CD4_N_CD3_MM_CD38_R_MM_CD38_tsAb
     d/dt(S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb) <- +kf_CD4_N_CD3_TRGT_CD38*R_TRGT_CD38_tsAb*CD4_N - ka_CD4_N_CD3_TRGT_CD38*
       S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb + kon_cd38*S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD38*tsAb - koff_cd38*
-      S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - kdis*S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb
-    d/dt(S_CD8_A_CD28_MM_CD38_R_MM_CD38_tsAb) <- +kf_CD8_A_CD28_MM_CD38*R_MM_CD38_tsAb*CD8_A - kkillmm_cd8*
+      S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - k_dis*S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb
+    d/dt(S_CD8_A_CD28_MM_CD38_R_MM_CD38_tsAb) <- +kf_CD8_A_CD28_MM_CD38*R_MM_CD38_tsAb*CD8_A - kkill_mm_cd8*
       S_CD8_A_CD28_MM_CD38_R_MM_CD38_tsAb - kmut_SYN*S_CD8_A_CD28_MM_CD38_R_MM_CD38_tsAb + kon_cd38*S_CD8_A_CD28_MM_CD38_R_MM_CD38*
       tsAb - koff_cd38*S_CD8_A_CD28_MM_CD38_R_MM_CD38_tsAb
     d/dt(S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb) <- +kf_CD8_A_CD28_TRGT_CD38*R_TRGT_CD38_tsAb*CD8_A -
-       kkilltrgt_cd8*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb + kon_cd38*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38*
-      tsAb - koff_cd38*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb - kdis*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb
+       kkill_trgt_cd8*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb + kon_cd38*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38*
+      tsAb - koff_cd38*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb - k_dis*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb
     d/dt(S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb) <- +kf_CD8_A_CD3_CD4_A_CD28*R_CD4_A_CD3_tsAb*CD8_A +
        kact_EM*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb + ka_CD8_N_CD3_CD4_A_CD28*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb +
        kon_cd3*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD3*tsAb - koff_cd3*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb
+       k_dis*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb
     d/dt(S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb) <- +kf_CD8_A_CD3_CD4_EM_CD28*R_CD4_EM_CD3_tsAb*CD8_A +
        kact_EM*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb + ka_CD8_N_CD3_CD4_EM_CD28*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb +
        kon_cd3*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3*tsAb - koff_cd3*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb
+       k_dis*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb
     d/dt(S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb) <- +kf_CD8_A_CD3_CD4_N_CD28*R_CD4_N_CD3_tsAb*CD8_A +
        kact_EM*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb + ka_CD8_N_CD3_CD4_N_CD28*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb +
        kon_cd3*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD3*tsAb - koff_cd3*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb
+       k_dis*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb
     d/dt(S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb) <- +kf_CD8_A_CD3_CD8_EM_CD28*R_CD8_EM_CD3_tsAb*CD8_A +
        kact_EM*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb + ka_CD8_N_CD3_CD8_EM_CD28*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb +
        kon_cd3*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3*tsAb - koff_cd3*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb
+       k_dis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb
     d/dt(S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb) <- +kf_CD8_A_CD3_CD8_N_CD28*R_CD8_N_CD3_tsAb*CD8_A +
        kact_EM*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + ka_CD8_N_CD3_CD8_N_CD28*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb +
        kon_cd3*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD3*tsAb - koff_cd3*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb -
-       kdis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb
-    d/dt(S_CD8_A_CD3_MM_CD28_R_MM_CD38_tsAb) <- +kf_CD8_A_CD3_MM_CD28*R_MM_CD38_tsAb*CD8_A - kkillmm_cd8*
+       k_dis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb
+    d/dt(S_CD8_A_CD3_MM_CD28_R_MM_CD38_tsAb) <- +kf_CD8_A_CD3_MM_CD28*R_MM_CD38_tsAb*CD8_A - kkill_mm_cd8*
       S_CD8_A_CD3_MM_CD28_R_MM_CD38_tsAb - kmut_SYN*S_CD8_A_CD3_MM_CD28_R_MM_CD38_tsAb + kact_EM*S_CD8_EM_CD3_MM_CD28_R_MM_CD38_tsAb +
        ka_CD8_N_CD3_MM_CD28*S_CD8_N_CD3_MM_CD28_R_MM_CD38_tsAb + kon_cd38*S_CD8_A_CD3_MM_CD28_R_MM_CD38*
       tsAb - koff_cd38*S_CD8_A_CD3_MM_CD28_R_MM_CD38_tsAb
-    d/dt(S_CD8_A_CD3_MM_CD38_R_MM_CD38_tsAb) <- +kf_CD8_A_CD3_MM_CD38*R_MM_CD38_tsAb*CD8_A - kkillmm_cd8*
+    d/dt(S_CD8_A_CD3_MM_CD38_R_MM_CD38_tsAb) <- +kf_CD8_A_CD3_MM_CD38*R_MM_CD38_tsAb*CD8_A - kkill_mm_cd8*
       S_CD8_A_CD3_MM_CD38_R_MM_CD38_tsAb - kmut_SYN*S_CD8_A_CD3_MM_CD38_R_MM_CD38_tsAb + kact_EM*S_CD8_EM_CD3_MM_CD38_R_MM_CD38_tsAb +
        ka_CD8_N_CD3_MM_CD38*S_CD8_N_CD3_MM_CD38_R_MM_CD38_tsAb + kon_cd38*S_CD8_A_CD3_MM_CD38_R_MM_CD38*
       tsAb - koff_cd38*S_CD8_A_CD3_MM_CD38_R_MM_CD38_tsAb
-    d/dt(S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb) <- +kf_CD8_A_CD3_TRGT_CD38*R_TRGT_CD38_tsAb*CD8_A - kkilltrgt_cd8*
+    d/dt(S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb) <- +kf_CD8_A_CD3_TRGT_CD38*R_TRGT_CD38_tsAb*CD8_A - kkill_trgt_cd8*
       S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb + kact_EM*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb + ka_CD8_N_CD3_TRGT_CD38*
       S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb + kon_cd38*S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38*tsAb - koff_cd38*
-      S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - kdis*S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb
+      S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - k_dis*S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb
     d/dt(S_CD8_EM_CD28_MM_CD38_R_MM_CD38_tsAb) <- +kf_CD8_EM_CD28_MM_CD38*R_MM_CD38_tsAb*CD8_EM + kon_cd38*
-      S_CD8_EM_CD28_MM_CD38_R_MM_CD38*tsAb - koff_cd38*S_CD8_EM_CD28_MM_CD38_R_MM_CD38_tsAb - kdis*S_CD8_EM_CD28_MM_CD38_R_MM_CD38_tsAb
+      S_CD8_EM_CD28_MM_CD38_R_MM_CD38*tsAb - koff_cd38*S_CD8_EM_CD28_MM_CD38_R_MM_CD38_tsAb - k_dis*S_CD8_EM_CD28_MM_CD38_R_MM_CD38_tsAb
     d/dt(S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb) <- +kf_CD8_EM_CD28_TRGT_CD38*R_TRGT_CD38_tsAb*CD8_EM +
        kon_cd38*S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD38*tsAb - koff_cd38*S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb -
-       kdis*S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb
+       k_dis*S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb
     d/dt(S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb) <- +kf_CD8_EM_CD3_CD4_A_CD28*R_CD4_A_CD3_tsAb*CD8_EM -
        kact_EM*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb + kon_cd3*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD3*
-      tsAb - koff_cd3*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb - kdis*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb
     d/dt(S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb) <- +kf_CD8_EM_CD3_CD4_EM_CD28*R_CD4_EM_CD3_tsAb*
       CD8_EM - kact_EM*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb + kon_cd3*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3*
-      tsAb - koff_cd3*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb - kdis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb
     d/dt(S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb) <- +kf_CD8_EM_CD3_CD4_N_CD28*R_CD4_N_CD3_tsAb*CD8_EM -
        kact_EM*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb + kon_cd3*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD3*
-      tsAb - koff_cd3*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb - kdis*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb
     d/dt(S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb) <- +kf_CD8_EM_CD3_CD8_A_CD28*R_CD8_A_CD3_tsAb*CD8_EM -
        kact_EM*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb + kon_cd3*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD3*
-      tsAb - koff_cd3*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb - kdis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb
     d/dt(S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb) <- +kf_CD8_EM_CD3_CD8_N_CD28*R_CD8_N_CD3_tsAb*CD8_EM -
        kact_EM*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb + kon_cd3*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD3*
-      tsAb - koff_cd3*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb - kdis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb - k_dis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD3_tsAb
     d/dt(S_CD8_EM_CD3_MM_CD28_R_MM_CD38_tsAb) <- +kf_CD8_EM_CD3_MM_CD28*R_MM_CD38_tsAb*CD8_EM - kact_EM*
       S_CD8_EM_CD3_MM_CD28_R_MM_CD38_tsAb + kon_cd38*S_CD8_EM_CD3_MM_CD28_R_MM_CD38*tsAb - koff_cd38*
-      S_CD8_EM_CD3_MM_CD28_R_MM_CD38_tsAb - kdis*S_CD8_EM_CD3_MM_CD28_R_MM_CD38_tsAb
+      S_CD8_EM_CD3_MM_CD28_R_MM_CD38_tsAb - k_dis*S_CD8_EM_CD3_MM_CD28_R_MM_CD38_tsAb
     d/dt(S_CD8_EM_CD3_MM_CD38_R_MM_CD38_tsAb) <- +kf_CD8_EM_CD3_MM_CD38*R_MM_CD38_tsAb*CD8_EM - kact_EM*
       S_CD8_EM_CD3_MM_CD38_R_MM_CD38_tsAb + kon_cd38*S_CD8_EM_CD3_MM_CD38_R_MM_CD38*tsAb - koff_cd38*
-      S_CD8_EM_CD3_MM_CD38_R_MM_CD38_tsAb - kdis*S_CD8_EM_CD3_MM_CD38_R_MM_CD38_tsAb
+      S_CD8_EM_CD3_MM_CD38_R_MM_CD38_tsAb - k_dis*S_CD8_EM_CD3_MM_CD38_R_MM_CD38_tsAb
     d/dt(S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb) <- +kf_CD8_EM_CD3_TRGT_CD38*R_TRGT_CD38_tsAb*CD8_EM -
        kact_EM*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb + kon_cd38*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD38*
-      tsAb - koff_cd38*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - kdis*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb
+      tsAb - koff_cd38*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - k_dis*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD38_tsAb
     d/dt(S_CD8_N_CD28_MM_CD38_R_MM_CD38_tsAb) <- +kf_CD8_N_CD28_MM_CD38*R_MM_CD38_tsAb*CD8_N + kon_cd38*
-      S_CD8_N_CD28_MM_CD38_R_MM_CD38*tsAb - koff_cd38*S_CD8_N_CD28_MM_CD38_R_MM_CD38_tsAb - kdis*S_CD8_N_CD28_MM_CD38_R_MM_CD38_tsAb
+      S_CD8_N_CD28_MM_CD38_R_MM_CD38*tsAb - koff_cd38*S_CD8_N_CD28_MM_CD38_R_MM_CD38_tsAb - k_dis*S_CD8_N_CD28_MM_CD38_R_MM_CD38_tsAb
     d/dt(S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD38_tsAb) <- +kf_CD8_N_CD28_TRGT_CD38*R_TRGT_CD38_tsAb*CD8_N +
        kon_cd38*S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD38*tsAb - koff_cd38*S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD38_tsAb -
-       kdis*S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD38_tsAb
+       k_dis*S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD38_tsAb
     d/dt(S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb) <- +kf_CD8_N_CD3_CD4_A_CD28*R_CD4_A_CD3_tsAb*CD8_N -
        ka_CD8_N_CD3_CD4_A_CD28*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb + kon_cd3*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD3*
-      tsAb - koff_cd3*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb - kdis*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb - k_dis*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD3_tsAb
     d/dt(S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb) <- +kf_CD8_N_CD3_CD4_EM_CD28*R_CD4_EM_CD3_tsAb*CD8_N -
        ka_CD8_N_CD3_CD4_EM_CD28*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb + kon_cd3*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3*
-      tsAb - koff_cd3*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb - kdis*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb - k_dis*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD3_tsAb
     d/dt(S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb) <- +kf_CD8_N_CD3_CD4_N_CD28*R_CD4_N_CD3_tsAb*CD8_N -
        ka_CD8_N_CD3_CD4_N_CD28*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb + kon_cd3*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD3*
-      tsAb - koff_cd3*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb - kdis*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb - k_dis*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD3_tsAb
     d/dt(S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb) <- +kf_CD8_N_CD3_CD8_A_CD28*R_CD8_A_CD3_tsAb*CD8_N -
        ka_CD8_N_CD3_CD8_A_CD28*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb + kon_cd3*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD3*
-      tsAb - koff_cd3*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb - kdis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb - k_dis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD3_tsAb
     d/dt(S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb) <- +kf_CD8_N_CD3_CD8_EM_CD28*R_CD8_EM_CD3_tsAb*CD8_N -
        ka_CD8_N_CD3_CD8_EM_CD28*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb + kon_cd3*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3*
-      tsAb - koff_cd3*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb - kdis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb
+      tsAb - koff_cd3*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb - k_dis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD3_tsAb
     d/dt(S_CD8_N_CD3_MM_CD28_R_MM_CD38_tsAb) <- +kf_CD8_N_CD3_MM_CD28*R_MM_CD38_tsAb*CD8_N - ka_CD8_N_CD3_MM_CD28*
       S_CD8_N_CD3_MM_CD28_R_MM_CD38_tsAb + kon_cd38*S_CD8_N_CD3_MM_CD28_R_MM_CD38*tsAb - koff_cd38*S_CD8_N_CD3_MM_CD28_R_MM_CD38_tsAb -
-       kdis*S_CD8_N_CD3_MM_CD28_R_MM_CD38_tsAb
+       k_dis*S_CD8_N_CD3_MM_CD28_R_MM_CD38_tsAb
     d/dt(S_CD8_N_CD3_MM_CD38_R_MM_CD38_tsAb) <- +kf_CD8_N_CD3_MM_CD38*R_MM_CD38_tsAb*CD8_N - ka_CD8_N_CD3_MM_CD38*
       S_CD8_N_CD3_MM_CD38_R_MM_CD38_tsAb + kon_cd38*S_CD8_N_CD3_MM_CD38_R_MM_CD38*tsAb - koff_cd38*S_CD8_N_CD3_MM_CD38_R_MM_CD38_tsAb -
-       kdis*S_CD8_N_CD3_MM_CD38_R_MM_CD38_tsAb
+       k_dis*S_CD8_N_CD3_MM_CD38_R_MM_CD38_tsAb
     d/dt(S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb) <- +kf_CD8_N_CD3_TRGT_CD38*R_TRGT_CD38_tsAb*CD8_N - ka_CD8_N_CD3_TRGT_CD38*
       S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb + kon_cd38*S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD38*tsAb - koff_cd38*
-      S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - kdis*S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb
+      S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb - k_dis*S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD38_tsAb
     d/dt(S_MM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb) <- +kf_MM_CD28_TRGT_CD38*R_TRGT_CD38_tsAb*MM + kon_cd38*
-      S_MM_CD28_TRGT_CD38_R_TRGT_CD38*tsAb - koff_cd38*S_MM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb - kdis*S_MM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb
+      S_MM_CD28_TRGT_CD38_R_TRGT_CD38*tsAb - koff_cd38*S_MM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb - k_dis*S_MM_CD28_TRGT_CD38_R_TRGT_CD38_tsAb
     d/dt(S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD38_tsAb) <- +kmut_SYN*S_CD4_A_CD28_MM_CD38_R_MM_CD38_tsAb + kon_cd38*
-      S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD38*tsAb - koff_cd38*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD38_tsAb - kdis*
+      S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD38*tsAb - koff_cd38*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD38_tsAb - k_dis*
       S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD38_tsAb
     d/dt(S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD38_tsAb) <- +kmut_SYN*S_CD4_A_CD3_MM_CD28_R_MM_CD38_tsAb + kon_cd38*
-      S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD38*tsAb - koff_cd38*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD38_tsAb - kdis*
+      S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD38*tsAb - koff_cd38*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD38_tsAb - k_dis*
       S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD38_tsAb
     d/dt(S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD38_tsAb) <- +kmut_SYN*S_CD4_A_CD3_MM_CD38_R_MM_CD38_tsAb + kon_cd38*
-      S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD38*tsAb - koff_cd38*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD38_tsAb - kdis*
+      S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD38*tsAb - koff_cd38*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD38_tsAb - k_dis*
       S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD38_tsAb
     d/dt(S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD38_tsAb) <- +kmut_SYN*S_CD8_A_CD28_MM_CD38_R_MM_CD38_tsAb + kon_cd38*
-      S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD38*tsAb - koff_cd38*S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD38_tsAb - kdis*
+      S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD38*tsAb - koff_cd38*S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD38_tsAb - k_dis*
       S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD38_tsAb
     d/dt(S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD38_tsAb) <- +kmut_SYN*S_CD8_A_CD3_MM_CD28_R_MM_CD38_tsAb + kon_cd38*
-      S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD38*tsAb - koff_cd38*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD38_tsAb - kdis*
+      S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD38*tsAb - koff_cd38*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD38_tsAb - k_dis*
       S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD38_tsAb
     d/dt(S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD38_tsAb) <- +kmut_SYN*S_CD8_A_CD3_MM_CD38_R_MM_CD38_tsAb + kon_cd38*
-      S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD38*tsAb - koff_cd38*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD38_tsAb - kdis*
+      S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD38*tsAb - koff_cd38*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD38_tsAb - k_dis*
       S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD38_tsAb
-    d/dt(S_CD4_A_CD28_MM_CD38_R_MM_CD28) <- +kf_CD4_A_CD28_MM_CD38*R_MM_CD28*CD4_A - kkillmm_cd4*S_CD4_A_CD28_MM_CD38_R_MM_CD28 -
+    d/dt(S_CD4_A_CD28_MM_CD38_R_MM_CD28) <- +kf_CD4_A_CD28_MM_CD38*R_MM_CD28*CD4_A - kkill_mm_cd4*S_CD4_A_CD28_MM_CD38_R_MM_CD28 -
        kmut_SYN*S_CD4_A_CD28_MM_CD38_R_MM_CD28 - kon_cd28*S_CD4_A_CD28_MM_CD38_R_MM_CD28*tsAb + koff_cd28*
       S_CD4_A_CD28_MM_CD38_R_MM_CD28_tsAb
-    d/dt(S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28) <- +kf_CD4_A_CD28_TRGT_CD38*R_TRGT_CD28*CD4_A - kkilltrgt_cd4*
+    d/dt(S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28) <- +kf_CD4_A_CD28_TRGT_CD38*R_TRGT_CD28*CD4_A - kkill_trgt_cd4*
       S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28 - kon_cd28*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28*tsAb + koff_cd28*
-      S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb - kdis*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28
+      S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb - k_dis*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28
     d/dt(S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28) <- +kf_CD4_A_CD3_CD4_EM_CD28*R_CD4_EM_CD28*CD4_A + kact_EM*
       S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28 + ka_CD4_N_CD3_CD4_EM_CD28*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28 -
        kon_cd28*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28*tsAb + koff_cd28*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28
+       k_dis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28
     d/dt(S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD28) <- +kf_CD4_A_CD3_CD4_N_CD28*R_CD4_N_CD28*CD4_A + kact_EM*
       S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD28 + ka_CD4_N_CD3_CD4_N_CD28*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28 -
        kon_cd28*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD28*tsAb + koff_cd28*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD28
+       k_dis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD28
     d/dt(S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD28) <- +kf_CD4_A_CD3_CD8_A_CD28*R_CD8_A_CD28*CD4_A + kact_EM*
       S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD28 + ka_CD4_N_CD3_CD8_A_CD28*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD28 -
        kon_cd28*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD28*tsAb + koff_cd28*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD28
+       k_dis*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD28
     d/dt(S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28) <- +kf_CD4_A_CD3_CD8_EM_CD28*R_CD8_EM_CD28*CD4_A + kact_EM*
       S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28 + ka_CD4_N_CD3_CD8_EM_CD28*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28 -
        kon_cd28*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28*tsAb + koff_cd28*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28
+       k_dis*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28
     d/dt(S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD28) <- +kf_CD4_A_CD3_CD8_N_CD28*R_CD8_N_CD28*CD4_A + kact_EM*
       S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD28 + ka_CD4_N_CD3_CD8_N_CD28*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD28 -
        kon_cd28*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD28*tsAb + koff_cd28*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD28
-    d/dt(S_CD4_A_CD3_MM_CD28_R_MM_CD28) <- +kf_CD4_A_CD3_MM_CD28*R_MM_CD28*CD4_A - kkillmm_cd4*S_CD4_A_CD3_MM_CD28_R_MM_CD28 -
+       k_dis*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD28
+    d/dt(S_CD4_A_CD3_MM_CD28_R_MM_CD28) <- +kf_CD4_A_CD3_MM_CD28*R_MM_CD28*CD4_A - kkill_mm_cd4*S_CD4_A_CD3_MM_CD28_R_MM_CD28 -
        kmut_SYN*S_CD4_A_CD3_MM_CD28_R_MM_CD28 + kact_EM*S_CD4_EM_CD3_MM_CD28_R_MM_CD28 + ka_CD4_N_CD3_MM_CD28*
       S_CD4_N_CD3_MM_CD28_R_MM_CD28 - kon_cd28*S_CD4_A_CD3_MM_CD28_R_MM_CD28*tsAb + koff_cd28*S_CD4_A_CD3_MM_CD28_R_MM_CD28_tsAb
-    d/dt(S_CD4_A_CD3_MM_CD38_R_MM_CD28) <- +kf_CD4_A_CD3_MM_CD38*R_MM_CD28*CD4_A - kkillmm_cd4*S_CD4_A_CD3_MM_CD38_R_MM_CD28 -
+    d/dt(S_CD4_A_CD3_MM_CD38_R_MM_CD28) <- +kf_CD4_A_CD3_MM_CD38*R_MM_CD28*CD4_A - kkill_mm_cd4*S_CD4_A_CD3_MM_CD38_R_MM_CD28 -
        kmut_SYN*S_CD4_A_CD3_MM_CD38_R_MM_CD28 + kact_EM*S_CD4_EM_CD3_MM_CD38_R_MM_CD28 + ka_CD4_N_CD3_MM_CD38*
       S_CD4_N_CD3_MM_CD38_R_MM_CD28 - kon_cd28*S_CD4_A_CD3_MM_CD38_R_MM_CD28*tsAb + koff_cd28*S_CD4_A_CD3_MM_CD38_R_MM_CD28_tsAb
-    d/dt(S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28) <- +kf_CD4_A_CD3_TRGT_CD38*R_TRGT_CD28*CD4_A - kkilltrgt_cd4*
+    d/dt(S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28) <- +kf_CD4_A_CD3_TRGT_CD38*R_TRGT_CD28*CD4_A - kkill_trgt_cd4*
       S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28 + kact_EM*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD28 + ka_CD4_N_CD3_TRGT_CD38*
       S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD28 - kon_cd28*S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28*tsAb + koff_cd28*
-      S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - kdis*S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28
+      S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - k_dis*S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28
     d/dt(S_CD4_EM_CD28_MM_CD38_R_MM_CD28) <- +kf_CD4_EM_CD28_MM_CD38*R_MM_CD28*CD4_EM - kon_cd28*S_CD4_EM_CD28_MM_CD38_R_MM_CD28*
-      tsAb + koff_cd28*S_CD4_EM_CD28_MM_CD38_R_MM_CD28_tsAb - kdis*S_CD4_EM_CD28_MM_CD38_R_MM_CD28
+      tsAb + koff_cd28*S_CD4_EM_CD28_MM_CD38_R_MM_CD28_tsAb - k_dis*S_CD4_EM_CD28_MM_CD38_R_MM_CD28
     d/dt(S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD28) <- +kf_CD4_EM_CD28_TRGT_CD38*R_TRGT_CD28*CD4_EM - kon_cd28*
       S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD28*tsAb + koff_cd28*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb -
-       kdis*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD28
+       k_dis*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD28
     d/dt(S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD28) <- +kf_CD4_EM_CD3_CD4_A_CD28*R_CD4_A_CD28*CD4_EM - kact_EM*
       S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD28 - kon_cd28*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD28*tsAb + koff_cd28*
-      S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb - kdis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD28
+      S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD28
     d/dt(S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD28) <- +kf_CD4_EM_CD3_CD4_N_CD28*R_CD4_N_CD28*CD4_EM - kact_EM*
       S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD28 - kon_cd28*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD28*tsAb + koff_cd28*
-      S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb - kdis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD28
+      S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD28
     d/dt(S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD28) <- +kf_CD4_EM_CD3_CD8_A_CD28*R_CD8_A_CD28*CD4_EM - kact_EM*
       S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD28 - kon_cd28*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD28*tsAb + koff_cd28*
-      S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb - kdis*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD28
+      S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD28
     d/dt(S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28) <- +kf_CD4_EM_CD3_CD8_EM_CD28*R_CD8_EM_CD28*CD4_EM -
        kact_EM*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28 - kon_cd28*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28*
-      tsAb + koff_cd28*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb - kdis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28
+      tsAb + koff_cd28*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28
     d/dt(S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD28) <- +kf_CD4_EM_CD3_CD8_N_CD28*R_CD8_N_CD28*CD4_EM - kact_EM*
       S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD28 - kon_cd28*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD28*tsAb + koff_cd28*
-      S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb - kdis*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD28
+      S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD28
     d/dt(S_CD4_EM_CD3_MM_CD28_R_MM_CD28) <- +kf_CD4_EM_CD3_MM_CD28*R_MM_CD28*CD4_EM - kact_EM*S_CD4_EM_CD3_MM_CD28_R_MM_CD28 -
        kon_cd28*S_CD4_EM_CD3_MM_CD28_R_MM_CD28*tsAb + koff_cd28*S_CD4_EM_CD3_MM_CD28_R_MM_CD28_tsAb -
-       kdis*S_CD4_EM_CD3_MM_CD28_R_MM_CD28
+       k_dis*S_CD4_EM_CD3_MM_CD28_R_MM_CD28
     d/dt(S_CD4_EM_CD3_MM_CD38_R_MM_CD28) <- +kf_CD4_EM_CD3_MM_CD38*R_MM_CD28*CD4_EM - kact_EM*S_CD4_EM_CD3_MM_CD38_R_MM_CD28 -
        kon_cd28*S_CD4_EM_CD3_MM_CD38_R_MM_CD28*tsAb + koff_cd28*S_CD4_EM_CD3_MM_CD38_R_MM_CD28_tsAb -
-       kdis*S_CD4_EM_CD3_MM_CD38_R_MM_CD28
+       k_dis*S_CD4_EM_CD3_MM_CD38_R_MM_CD28
     d/dt(S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD28) <- +kf_CD4_EM_CD3_TRGT_CD38*R_TRGT_CD28*CD4_EM - kact_EM*
       S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD28 - kon_cd28*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD28*tsAb + koff_cd28*
-      S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - kdis*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD28
+      S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - k_dis*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD28
     d/dt(S_CD4_N_CD28_MM_CD38_R_MM_CD28) <- +kf_CD4_N_CD28_MM_CD38*R_MM_CD28*CD4_N - kon_cd28*S_CD4_N_CD28_MM_CD38_R_MM_CD28*
-      tsAb + koff_cd28*S_CD4_N_CD28_MM_CD38_R_MM_CD28_tsAb - kdis*S_CD4_N_CD28_MM_CD38_R_MM_CD28
+      tsAb + koff_cd28*S_CD4_N_CD28_MM_CD38_R_MM_CD28_tsAb - k_dis*S_CD4_N_CD28_MM_CD38_R_MM_CD28
     d/dt(S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD28) <- +kf_CD4_N_CD28_TRGT_CD38*R_TRGT_CD28*CD4_N - kon_cd28*
-      S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD28*tsAb + koff_cd28*S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD28_tsAb - kdis*
+      S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD28*tsAb + koff_cd28*S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD28_tsAb - k_dis*
       S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD28
     d/dt(S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD28) <- +kf_CD4_N_CD3_CD4_A_CD28*R_CD4_A_CD28*CD4_N - ka_CD4_N_CD3_CD4_A_CD28*
       S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD28 - kon_cd28*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD28*tsAb + koff_cd28*
-      S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb - kdis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD28
+      S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb - k_dis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD28
     d/dt(S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28) <- +kf_CD4_N_CD3_CD4_EM_CD28*R_CD4_EM_CD28*CD4_N - ka_CD4_N_CD3_CD4_EM_CD28*
       S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28 - kon_cd28*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28*tsAb + koff_cd28*
-      S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb - kdis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28
+      S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb - k_dis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28
     d/dt(S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD28) <- +kf_CD4_N_CD3_CD8_A_CD28*R_CD8_A_CD28*CD4_N - ka_CD4_N_CD3_CD8_A_CD28*
       S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD28 - kon_cd28*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD28*tsAb + koff_cd28*
-      S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb - kdis*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD28
+      S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb - k_dis*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD28
     d/dt(S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28) <- +kf_CD4_N_CD3_CD8_EM_CD28*R_CD8_EM_CD28*CD4_N - ka_CD4_N_CD3_CD8_EM_CD28*
       S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28 - kon_cd28*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28*tsAb + koff_cd28*
-      S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb - kdis*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28
+      S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb - k_dis*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28
     d/dt(S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD28) <- +kf_CD4_N_CD3_CD8_N_CD28*R_CD8_N_CD28*CD4_N - ka_CD4_N_CD3_CD8_N_CD28*
       S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD28 - kon_cd28*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD28*tsAb + koff_cd28*
-      S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb - kdis*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD28
+      S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb - k_dis*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD28
     d/dt(S_CD4_N_CD3_MM_CD28_R_MM_CD28) <- +kf_CD4_N_CD3_MM_CD28*R_MM_CD28*CD4_N - ka_CD4_N_CD3_MM_CD28*
       S_CD4_N_CD3_MM_CD28_R_MM_CD28 - kon_cd28*S_CD4_N_CD3_MM_CD28_R_MM_CD28*tsAb + koff_cd28*S_CD4_N_CD3_MM_CD28_R_MM_CD28_tsAb -
-       kdis*S_CD4_N_CD3_MM_CD28_R_MM_CD28
+       k_dis*S_CD4_N_CD3_MM_CD28_R_MM_CD28
     d/dt(S_CD4_N_CD3_MM_CD38_R_MM_CD28) <- +kf_CD4_N_CD3_MM_CD38*R_MM_CD28*CD4_N - ka_CD4_N_CD3_MM_CD38*
       S_CD4_N_CD3_MM_CD38_R_MM_CD28 - kon_cd28*S_CD4_N_CD3_MM_CD38_R_MM_CD28*tsAb + koff_cd28*S_CD4_N_CD3_MM_CD38_R_MM_CD28_tsAb -
-       kdis*S_CD4_N_CD3_MM_CD38_R_MM_CD28
+       k_dis*S_CD4_N_CD3_MM_CD38_R_MM_CD28
     d/dt(S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD28) <- +kf_CD4_N_CD3_TRGT_CD38*R_TRGT_CD28*CD4_N - ka_CD4_N_CD3_TRGT_CD38*
       S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD28 - kon_cd28*S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD28*tsAb + koff_cd28*
-      S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - kdis*S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD28
-    d/dt(S_CD8_A_CD28_MM_CD38_R_MM_CD28) <- +kf_CD8_A_CD28_MM_CD38*R_MM_CD28*CD8_A - kkillmm_cd8*S_CD8_A_CD28_MM_CD38_R_MM_CD28 -
+      S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - k_dis*S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD28
+    d/dt(S_CD8_A_CD28_MM_CD38_R_MM_CD28) <- +kf_CD8_A_CD28_MM_CD38*R_MM_CD28*CD8_A - kkill_mm_cd8*S_CD8_A_CD28_MM_CD38_R_MM_CD28 -
        kmut_SYN*S_CD8_A_CD28_MM_CD38_R_MM_CD28 - kon_cd28*S_CD8_A_CD28_MM_CD38_R_MM_CD28*tsAb + koff_cd28*
       S_CD8_A_CD28_MM_CD38_R_MM_CD28_tsAb
-    d/dt(S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28) <- +kf_CD8_A_CD28_TRGT_CD38*R_TRGT_CD28*CD8_A - kkilltrgt_cd8*
+    d/dt(S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28) <- +kf_CD8_A_CD28_TRGT_CD38*R_TRGT_CD28*CD8_A - kkill_trgt_cd8*
       S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28 - kon_cd28*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28*tsAb + koff_cd28*
-      S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb - kdis*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28
+      S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb - k_dis*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28
     d/dt(S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD28) <- +kf_CD8_A_CD3_CD4_A_CD28*R_CD4_A_CD28*CD8_A + kact_EM*
       S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD28 + ka_CD8_N_CD3_CD4_A_CD28*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD28 -
        kon_cd28*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD28*tsAb + koff_cd28*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD28
+       k_dis*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD28
     d/dt(S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28) <- +kf_CD8_A_CD3_CD4_EM_CD28*R_CD4_EM_CD28*CD8_A + kact_EM*
       S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28 + ka_CD8_N_CD3_CD4_EM_CD28*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28 -
        kon_cd28*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28*tsAb + koff_cd28*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28
+       k_dis*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28
     d/dt(S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD28) <- +kf_CD8_A_CD3_CD4_N_CD28*R_CD4_N_CD28*CD8_A + kact_EM*
       S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD28 + ka_CD8_N_CD3_CD4_N_CD28*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD28 -
        kon_cd28*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD28*tsAb + koff_cd28*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD28
+       k_dis*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD28
     d/dt(S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28) <- +kf_CD8_A_CD3_CD8_EM_CD28*R_CD8_EM_CD28*CD8_A + kact_EM*
       S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28 + ka_CD8_N_CD3_CD8_EM_CD28*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28 -
        kon_cd28*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28*tsAb + koff_cd28*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28
+       k_dis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28
     d/dt(S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD28) <- +kf_CD8_A_CD3_CD8_N_CD28*R_CD8_N_CD28*CD8_A + kact_EM*
       S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD28 + ka_CD8_N_CD3_CD8_N_CD28*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28 -
        kon_cd28*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD28*tsAb + koff_cd28*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD28
-    d/dt(S_CD8_A_CD3_MM_CD28_R_MM_CD28) <- +kf_CD8_A_CD3_MM_CD28*R_MM_CD28*CD8_A - kkillmm_cd8*S_CD8_A_CD3_MM_CD28_R_MM_CD28 -
+       k_dis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD28
+    d/dt(S_CD8_A_CD3_MM_CD28_R_MM_CD28) <- +kf_CD8_A_CD3_MM_CD28*R_MM_CD28*CD8_A - kkill_mm_cd8*S_CD8_A_CD3_MM_CD28_R_MM_CD28 -
        kmut_SYN*S_CD8_A_CD3_MM_CD28_R_MM_CD28 + kact_EM*S_CD8_EM_CD3_MM_CD28_R_MM_CD28 + ka_CD8_N_CD3_MM_CD28*
       S_CD8_N_CD3_MM_CD28_R_MM_CD28 - kon_cd28*S_CD8_A_CD3_MM_CD28_R_MM_CD28*tsAb + koff_cd28*S_CD8_A_CD3_MM_CD28_R_MM_CD28_tsAb
-    d/dt(S_CD8_A_CD3_MM_CD38_R_MM_CD28) <- +kf_CD8_A_CD3_MM_CD38*R_MM_CD28*CD8_A - kkillmm_cd8*S_CD8_A_CD3_MM_CD38_R_MM_CD28 -
+    d/dt(S_CD8_A_CD3_MM_CD38_R_MM_CD28) <- +kf_CD8_A_CD3_MM_CD38*R_MM_CD28*CD8_A - kkill_mm_cd8*S_CD8_A_CD3_MM_CD38_R_MM_CD28 -
        kmut_SYN*S_CD8_A_CD3_MM_CD38_R_MM_CD28 + kact_EM*S_CD8_EM_CD3_MM_CD38_R_MM_CD28 + ka_CD8_N_CD3_MM_CD38*
       S_CD8_N_CD3_MM_CD38_R_MM_CD28 - kon_cd28*S_CD8_A_CD3_MM_CD38_R_MM_CD28*tsAb + koff_cd28*S_CD8_A_CD3_MM_CD38_R_MM_CD28_tsAb
-    d/dt(S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28) <- +kf_CD8_A_CD3_TRGT_CD38*R_TRGT_CD28*CD8_A - kkilltrgt_cd8*
+    d/dt(S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28) <- +kf_CD8_A_CD3_TRGT_CD38*R_TRGT_CD28*CD8_A - kkill_trgt_cd8*
       S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28 + kact_EM*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD28 + ka_CD8_N_CD3_TRGT_CD38*
       S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD28 - kon_cd28*S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28*tsAb + koff_cd28*
-      S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - kdis*S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28
+      S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - k_dis*S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28
     d/dt(S_CD8_EM_CD28_MM_CD38_R_MM_CD28) <- +kf_CD8_EM_CD28_MM_CD38*R_MM_CD28*CD8_EM - kon_cd28*S_CD8_EM_CD28_MM_CD38_R_MM_CD28*
-      tsAb + koff_cd28*S_CD8_EM_CD28_MM_CD38_R_MM_CD28_tsAb - kdis*S_CD8_EM_CD28_MM_CD38_R_MM_CD28
+      tsAb + koff_cd28*S_CD8_EM_CD28_MM_CD38_R_MM_CD28_tsAb - k_dis*S_CD8_EM_CD28_MM_CD38_R_MM_CD28
     d/dt(S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD28) <- +kf_CD8_EM_CD28_TRGT_CD38*R_TRGT_CD28*CD8_EM - kon_cd28*
       S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD28*tsAb + koff_cd28*S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb -
-       kdis*S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD28
+       k_dis*S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD28
     d/dt(S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD28) <- +kf_CD8_EM_CD3_CD4_A_CD28*R_CD4_A_CD28*CD8_EM - kact_EM*
       S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD28 - kon_cd28*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD28*tsAb + koff_cd28*
-      S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb - kdis*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD28
+      S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD28
     d/dt(S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28) <- +kf_CD8_EM_CD3_CD4_EM_CD28*R_CD4_EM_CD28*CD8_EM -
        kact_EM*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28 - kon_cd28*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28*
-      tsAb + koff_cd28*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb - kdis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28
+      tsAb + koff_cd28*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28
     d/dt(S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD28) <- +kf_CD8_EM_CD3_CD4_N_CD28*R_CD4_N_CD28*CD8_EM - kact_EM*
       S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD28 - kon_cd28*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD28*tsAb + koff_cd28*
-      S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb - kdis*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD28
+      S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD28
     d/dt(S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD28) <- +kf_CD8_EM_CD3_CD8_A_CD28*R_CD8_A_CD28*CD8_EM - kact_EM*
       S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD28 - kon_cd28*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD28*tsAb + koff_cd28*
-      S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb - kdis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD28
+      S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD28
     d/dt(S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD28) <- +kf_CD8_EM_CD3_CD8_N_CD28*R_CD8_N_CD28*CD8_EM - kact_EM*
       S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD28 - kon_cd28*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD28*tsAb + koff_cd28*
-      S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb - kdis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD28
+      S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD28
     d/dt(S_CD8_EM_CD3_MM_CD28_R_MM_CD28) <- +kf_CD8_EM_CD3_MM_CD28*R_MM_CD28*CD8_EM - kact_EM*S_CD8_EM_CD3_MM_CD28_R_MM_CD28 -
        kon_cd28*S_CD8_EM_CD3_MM_CD28_R_MM_CD28*tsAb + koff_cd28*S_CD8_EM_CD3_MM_CD28_R_MM_CD28_tsAb -
-       kdis*S_CD8_EM_CD3_MM_CD28_R_MM_CD28
+       k_dis*S_CD8_EM_CD3_MM_CD28_R_MM_CD28
     d/dt(S_CD8_EM_CD3_MM_CD38_R_MM_CD28) <- +kf_CD8_EM_CD3_MM_CD38*R_MM_CD28*CD8_EM - kact_EM*S_CD8_EM_CD3_MM_CD38_R_MM_CD28 -
        kon_cd28*S_CD8_EM_CD3_MM_CD38_R_MM_CD28*tsAb + koff_cd28*S_CD8_EM_CD3_MM_CD38_R_MM_CD28_tsAb -
-       kdis*S_CD8_EM_CD3_MM_CD38_R_MM_CD28
+       k_dis*S_CD8_EM_CD3_MM_CD38_R_MM_CD28
     d/dt(S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD28) <- +kf_CD8_EM_CD3_TRGT_CD38*R_TRGT_CD28*CD8_EM - kact_EM*
       S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD28 - kon_cd28*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD28*tsAb + koff_cd28*
-      S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - kdis*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD28
+      S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - k_dis*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD28
     d/dt(S_CD8_N_CD28_MM_CD38_R_MM_CD28) <- +kf_CD8_N_CD28_MM_CD38*R_MM_CD28*CD8_N - kon_cd28*S_CD8_N_CD28_MM_CD38_R_MM_CD28*
-      tsAb + koff_cd28*S_CD8_N_CD28_MM_CD38_R_MM_CD28_tsAb - kdis*S_CD8_N_CD28_MM_CD38_R_MM_CD28
+      tsAb + koff_cd28*S_CD8_N_CD28_MM_CD38_R_MM_CD28_tsAb - k_dis*S_CD8_N_CD28_MM_CD38_R_MM_CD28
     d/dt(S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD28) <- +kf_CD8_N_CD28_TRGT_CD38*R_TRGT_CD28*CD8_N - kon_cd28*
-      S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD28*tsAb + koff_cd28*S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD28_tsAb - kdis*
+      S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD28*tsAb + koff_cd28*S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD28_tsAb - k_dis*
       S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD28
     d/dt(S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD28) <- +kf_CD8_N_CD3_CD4_A_CD28*R_CD4_A_CD28*CD8_N - ka_CD8_N_CD3_CD4_A_CD28*
       S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD28 - kon_cd28*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD28*tsAb + koff_cd28*
-      S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb - kdis*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD28
+      S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb - k_dis*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD28
     d/dt(S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28) <- +kf_CD8_N_CD3_CD4_EM_CD28*R_CD4_EM_CD28*CD8_N - ka_CD8_N_CD3_CD4_EM_CD28*
       S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28 - kon_cd28*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28*tsAb + koff_cd28*
-      S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb - kdis*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28
+      S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb - k_dis*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28
     d/dt(S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD28) <- +kf_CD8_N_CD3_CD4_N_CD28*R_CD4_N_CD28*CD8_N - ka_CD8_N_CD3_CD4_N_CD28*
       S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD28 - kon_cd28*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD28*tsAb + koff_cd28*
-      S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb - kdis*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD28
+      S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb - k_dis*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD28
     d/dt(S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD28) <- +kf_CD8_N_CD3_CD8_A_CD28*R_CD8_A_CD28*CD8_N - ka_CD8_N_CD3_CD8_A_CD28*
       S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD28 - kon_cd28*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD28*tsAb + koff_cd28*
-      S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb - kdis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD28
+      S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb - k_dis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD28
     d/dt(S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28) <- +kf_CD8_N_CD3_CD8_EM_CD28*R_CD8_EM_CD28*CD8_N - ka_CD8_N_CD3_CD8_EM_CD28*
       S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28 - kon_cd28*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28*tsAb + koff_cd28*
-      S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb - kdis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28
+      S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb - k_dis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28
     d/dt(S_CD8_N_CD3_MM_CD28_R_MM_CD28) <- +kf_CD8_N_CD3_MM_CD28*R_MM_CD28*CD8_N - ka_CD8_N_CD3_MM_CD28*
       S_CD8_N_CD3_MM_CD28_R_MM_CD28 - kon_cd28*S_CD8_N_CD3_MM_CD28_R_MM_CD28*tsAb + koff_cd28*S_CD8_N_CD3_MM_CD28_R_MM_CD28_tsAb -
-       kdis*S_CD8_N_CD3_MM_CD28_R_MM_CD28
+       k_dis*S_CD8_N_CD3_MM_CD28_R_MM_CD28
     d/dt(S_CD8_N_CD3_MM_CD38_R_MM_CD28) <- +kf_CD8_N_CD3_MM_CD38*R_MM_CD28*CD8_N - ka_CD8_N_CD3_MM_CD38*
       S_CD8_N_CD3_MM_CD38_R_MM_CD28 - kon_cd28*S_CD8_N_CD3_MM_CD38_R_MM_CD28*tsAb + koff_cd28*S_CD8_N_CD3_MM_CD38_R_MM_CD28_tsAb -
-       kdis*S_CD8_N_CD3_MM_CD38_R_MM_CD28
+       k_dis*S_CD8_N_CD3_MM_CD38_R_MM_CD28
     d/dt(S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD28) <- +kf_CD8_N_CD3_TRGT_CD38*R_TRGT_CD28*CD8_N - ka_CD8_N_CD3_TRGT_CD38*
       S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD28 - kon_cd28*S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD28*tsAb + koff_cd28*
-      S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - kdis*S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD28
+      S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - k_dis*S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD28
     d/dt(S_MM_CD28_TRGT_CD38_R_TRGT_CD28) <- +kf_MM_CD28_TRGT_CD38*R_TRGT_CD28*MM - kon_cd28*S_MM_CD28_TRGT_CD38_R_TRGT_CD28*
-      tsAb + koff_cd28*S_MM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb - kdis*S_MM_CD28_TRGT_CD38_R_TRGT_CD28
+      tsAb + koff_cd28*S_MM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb - k_dis*S_MM_CD28_TRGT_CD38_R_TRGT_CD28
     d/dt(S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD28) <- +kmut_SYN*S_CD4_A_CD28_MM_CD38_R_MM_CD28 - kon_cd28*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD28*
-      tsAb + koff_cd28*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD28_tsAb - kdis*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD28
+      tsAb + koff_cd28*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD28_tsAb - k_dis*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD28
     d/dt(S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD28) <- +kmut_SYN*S_CD4_A_CD3_MM_CD28_R_MM_CD28 - kon_cd28*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD28*
-      tsAb + koff_cd28*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD28_tsAb - kdis*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD28
+      tsAb + koff_cd28*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD28_tsAb - k_dis*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD28
     d/dt(S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD28) <- +kmut_SYN*S_CD4_A_CD3_MM_CD38_R_MM_CD28 - kon_cd28*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD28*
-      tsAb + koff_cd28*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD28_tsAb - kdis*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD28
+      tsAb + koff_cd28*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD28_tsAb - k_dis*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD28
     d/dt(S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD28) <- +kmut_SYN*S_CD8_A_CD28_MM_CD38_R_MM_CD28 - kon_cd28*S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD28*
-      tsAb + koff_cd28*S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD28_tsAb - kdis*S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD28
+      tsAb + koff_cd28*S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD28_tsAb - k_dis*S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD28
     d/dt(S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD28) <- +kmut_SYN*S_CD8_A_CD3_MM_CD28_R_MM_CD28 - kon_cd28*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD28*
-      tsAb + koff_cd28*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD28_tsAb - kdis*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD28
+      tsAb + koff_cd28*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD28_tsAb - k_dis*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD28
     d/dt(S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD28) <- +kmut_SYN*S_CD8_A_CD3_MM_CD38_R_MM_CD28 - kon_cd28*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD28*
-      tsAb + koff_cd28*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD28_tsAb - kdis*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD28
-    d/dt(S_CD4_A_CD28_MM_CD38_R_MM_CD28_tsAb) <- +kf_CD4_A_CD28_MM_CD38*R_MM_CD28_tsAb*CD4_A - kkillmm_cd4*
+      tsAb + koff_cd28*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD28_tsAb - k_dis*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD28
+    d/dt(S_CD4_A_CD28_MM_CD38_R_MM_CD28_tsAb) <- +kf_CD4_A_CD28_MM_CD38*R_MM_CD28_tsAb*CD4_A - kkill_mm_cd4*
       S_CD4_A_CD28_MM_CD38_R_MM_CD28_tsAb - kmut_SYN*S_CD4_A_CD28_MM_CD38_R_MM_CD28_tsAb + kon_cd28*S_CD4_A_CD28_MM_CD38_R_MM_CD28*
       tsAb - koff_cd28*S_CD4_A_CD28_MM_CD38_R_MM_CD28_tsAb
     d/dt(S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb) <- +kf_CD4_A_CD28_TRGT_CD38*R_TRGT_CD28_tsAb*CD4_A -
-       kkilltrgt_cd4*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb + kon_cd28*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28*
-      tsAb - koff_cd28*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb - kdis*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb
+       kkill_trgt_cd4*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb + kon_cd28*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28*
+      tsAb - koff_cd28*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb - k_dis*S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb
     d/dt(S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb) <- +kf_CD4_A_CD3_CD4_EM_CD28*R_CD4_EM_CD28_tsAb*
       CD4_A + kact_EM*S_CD4_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb + ka_CD4_N_CD3_CD4_EM_CD28*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb +
        kon_cd28*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28*tsAb - koff_cd28*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb
+       k_dis*S_CD4_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb
     d/dt(S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb) <- +kf_CD4_A_CD3_CD4_N_CD28*R_CD4_N_CD28_tsAb*CD4_A +
        kact_EM*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb + ka_CD4_N_CD3_CD4_N_CD28*S_CD4_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb +
        kon_cd28*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD28*tsAb - koff_cd28*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb
+       k_dis*S_CD4_A_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb
     d/dt(S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb) <- +kf_CD4_A_CD3_CD8_A_CD28*R_CD8_A_CD28_tsAb*CD4_A +
        kact_EM*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb + ka_CD4_N_CD3_CD8_A_CD28*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb +
        kon_cd28*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD28*tsAb - koff_cd28*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb
+       k_dis*S_CD4_A_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb
     d/dt(S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb) <- +kf_CD4_A_CD3_CD8_EM_CD28*R_CD8_EM_CD28_tsAb*
       CD4_A + kact_EM*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb + ka_CD4_N_CD3_CD8_EM_CD28*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb +
        kon_cd28*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28*tsAb - koff_cd28*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb
+       k_dis*S_CD4_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb
     d/dt(S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb) <- +kf_CD4_A_CD3_CD8_N_CD28*R_CD8_N_CD28_tsAb*CD4_A +
        kact_EM*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb + ka_CD4_N_CD3_CD8_N_CD28*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb +
        kon_cd28*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD28*tsAb - koff_cd28*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb -
-       kdis*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb
-    d/dt(S_CD4_A_CD3_MM_CD28_R_MM_CD28_tsAb) <- +kf_CD4_A_CD3_MM_CD28*R_MM_CD28_tsAb*CD4_A - kkillmm_cd4*
+       k_dis*S_CD4_A_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb
+    d/dt(S_CD4_A_CD3_MM_CD28_R_MM_CD28_tsAb) <- +kf_CD4_A_CD3_MM_CD28*R_MM_CD28_tsAb*CD4_A - kkill_mm_cd4*
       S_CD4_A_CD3_MM_CD28_R_MM_CD28_tsAb - kmut_SYN*S_CD4_A_CD3_MM_CD28_R_MM_CD28_tsAb + kact_EM*S_CD4_EM_CD3_MM_CD28_R_MM_CD28_tsAb +
        ka_CD4_N_CD3_MM_CD28*S_CD4_N_CD3_MM_CD28_R_MM_CD28_tsAb + kon_cd28*S_CD4_A_CD3_MM_CD28_R_MM_CD28*
       tsAb - koff_cd28*S_CD4_A_CD3_MM_CD28_R_MM_CD28_tsAb
-    d/dt(S_CD4_A_CD3_MM_CD38_R_MM_CD28_tsAb) <- +kf_CD4_A_CD3_MM_CD38*R_MM_CD28_tsAb*CD4_A - kkillmm_cd4*
+    d/dt(S_CD4_A_CD3_MM_CD38_R_MM_CD28_tsAb) <- +kf_CD4_A_CD3_MM_CD38*R_MM_CD28_tsAb*CD4_A - kkill_mm_cd4*
       S_CD4_A_CD3_MM_CD38_R_MM_CD28_tsAb - kmut_SYN*S_CD4_A_CD3_MM_CD38_R_MM_CD28_tsAb + kact_EM*S_CD4_EM_CD3_MM_CD38_R_MM_CD28_tsAb +
        ka_CD4_N_CD3_MM_CD38*S_CD4_N_CD3_MM_CD38_R_MM_CD28_tsAb + kon_cd28*S_CD4_A_CD3_MM_CD38_R_MM_CD28*
       tsAb - koff_cd28*S_CD4_A_CD3_MM_CD38_R_MM_CD28_tsAb
-    d/dt(S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb) <- +kf_CD4_A_CD3_TRGT_CD38*R_TRGT_CD28_tsAb*CD4_A - kkilltrgt_cd4*
+    d/dt(S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb) <- +kf_CD4_A_CD3_TRGT_CD38*R_TRGT_CD28_tsAb*CD4_A - kkill_trgt_cd4*
       S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb + kact_EM*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb + ka_CD4_N_CD3_TRGT_CD38*
       S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb + kon_cd28*S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28*tsAb - koff_cd28*
-      S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - kdis*S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb
+      S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - k_dis*S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb
     d/dt(S_CD4_EM_CD28_MM_CD38_R_MM_CD28_tsAb) <- +kf_CD4_EM_CD28_MM_CD38*R_MM_CD28_tsAb*CD4_EM + kon_cd28*
-      S_CD4_EM_CD28_MM_CD38_R_MM_CD28*tsAb - koff_cd28*S_CD4_EM_CD28_MM_CD38_R_MM_CD28_tsAb - kdis*S_CD4_EM_CD28_MM_CD38_R_MM_CD28_tsAb
+      S_CD4_EM_CD28_MM_CD38_R_MM_CD28*tsAb - koff_cd28*S_CD4_EM_CD28_MM_CD38_R_MM_CD28_tsAb - k_dis*S_CD4_EM_CD28_MM_CD38_R_MM_CD28_tsAb
     d/dt(S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb) <- +kf_CD4_EM_CD28_TRGT_CD38*R_TRGT_CD28_tsAb*CD4_EM +
        kon_cd28*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD28*tsAb - koff_cd28*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb -
-       kdis*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb
+       k_dis*S_CD4_EM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb
     d/dt(S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb) <- +kf_CD4_EM_CD3_CD4_A_CD28*R_CD4_A_CD28_tsAb*CD4_EM -
        kact_EM*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb + kon_cd28*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD28*
-      tsAb - koff_cd28*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb - kdis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb
     d/dt(S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb) <- +kf_CD4_EM_CD3_CD4_N_CD28*R_CD4_N_CD28_tsAb*CD4_EM -
        kact_EM*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb + kon_cd28*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD28*
-      tsAb - koff_cd28*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb - kdis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb
     d/dt(S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb) <- +kf_CD4_EM_CD3_CD8_A_CD28*R_CD8_A_CD28_tsAb*CD4_EM -
        kact_EM*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb + kon_cd28*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD28*
-      tsAb - koff_cd28*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb - kdis*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb
     d/dt(S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb) <- +kf_CD4_EM_CD3_CD8_EM_CD28*R_CD8_EM_CD28_tsAb*
       CD4_EM - kact_EM*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb + kon_cd28*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28*
-      tsAb - koff_cd28*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb - kdis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb
     d/dt(S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb) <- +kf_CD4_EM_CD3_CD8_N_CD28*R_CD8_N_CD28_tsAb*CD4_EM -
        kact_EM*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb + kon_cd28*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD28*
-      tsAb - koff_cd28*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb - kdis*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb - k_dis*S_CD4_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb
     d/dt(S_CD4_EM_CD3_MM_CD28_R_MM_CD28_tsAb) <- +kf_CD4_EM_CD3_MM_CD28*R_MM_CD28_tsAb*CD4_EM - kact_EM*
       S_CD4_EM_CD3_MM_CD28_R_MM_CD28_tsAb + kon_cd28*S_CD4_EM_CD3_MM_CD28_R_MM_CD28*tsAb - koff_cd28*
-      S_CD4_EM_CD3_MM_CD28_R_MM_CD28_tsAb - kdis*S_CD4_EM_CD3_MM_CD28_R_MM_CD28_tsAb
+      S_CD4_EM_CD3_MM_CD28_R_MM_CD28_tsAb - k_dis*S_CD4_EM_CD3_MM_CD28_R_MM_CD28_tsAb
     d/dt(S_CD4_EM_CD3_MM_CD38_R_MM_CD28_tsAb) <- +kf_CD4_EM_CD3_MM_CD38*R_MM_CD28_tsAb*CD4_EM - kact_EM*
       S_CD4_EM_CD3_MM_CD38_R_MM_CD28_tsAb + kon_cd28*S_CD4_EM_CD3_MM_CD38_R_MM_CD28*tsAb - koff_cd28*
-      S_CD4_EM_CD3_MM_CD38_R_MM_CD28_tsAb - kdis*S_CD4_EM_CD3_MM_CD38_R_MM_CD28_tsAb
+      S_CD4_EM_CD3_MM_CD38_R_MM_CD28_tsAb - k_dis*S_CD4_EM_CD3_MM_CD38_R_MM_CD28_tsAb
     d/dt(S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb) <- +kf_CD4_EM_CD3_TRGT_CD38*R_TRGT_CD28_tsAb*CD4_EM -
        kact_EM*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb + kon_cd28*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD28*
-      tsAb - koff_cd28*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - kdis*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - k_dis*S_CD4_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb
     d/dt(S_CD4_N_CD28_MM_CD38_R_MM_CD28_tsAb) <- +kf_CD4_N_CD28_MM_CD38*R_MM_CD28_tsAb*CD4_N + kon_cd28*
-      S_CD4_N_CD28_MM_CD38_R_MM_CD28*tsAb - koff_cd28*S_CD4_N_CD28_MM_CD38_R_MM_CD28_tsAb - kdis*S_CD4_N_CD28_MM_CD38_R_MM_CD28_tsAb
+      S_CD4_N_CD28_MM_CD38_R_MM_CD28*tsAb - koff_cd28*S_CD4_N_CD28_MM_CD38_R_MM_CD28_tsAb - k_dis*S_CD4_N_CD28_MM_CD38_R_MM_CD28_tsAb
     d/dt(S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD28_tsAb) <- +kf_CD4_N_CD28_TRGT_CD38*R_TRGT_CD28_tsAb*CD4_N +
        kon_cd28*S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD28*tsAb - koff_cd28*S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD28_tsAb -
-       kdis*S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD28_tsAb
+       k_dis*S_CD4_N_CD28_TRGT_CD38_R_TRGT_CD28_tsAb
     d/dt(S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb) <- +kf_CD4_N_CD3_CD4_A_CD28*R_CD4_A_CD28_tsAb*CD4_N -
        ka_CD4_N_CD3_CD4_A_CD28*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb + kon_cd28*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD28*
-      tsAb - koff_cd28*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb - kdis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb - k_dis*S_CD4_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb
     d/dt(S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb) <- +kf_CD4_N_CD3_CD4_EM_CD28*R_CD4_EM_CD28_tsAb*
       CD4_N - ka_CD4_N_CD3_CD4_EM_CD28*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb + kon_cd28*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28*
-      tsAb - koff_cd28*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb - kdis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb - k_dis*S_CD4_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb
     d/dt(S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb) <- +kf_CD4_N_CD3_CD8_A_CD28*R_CD8_A_CD28_tsAb*CD4_N -
        ka_CD4_N_CD3_CD8_A_CD28*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb + kon_cd28*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD28*
-      tsAb - koff_cd28*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb - kdis*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb - k_dis*S_CD4_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb
     d/dt(S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb) <- +kf_CD4_N_CD3_CD8_EM_CD28*R_CD8_EM_CD28_tsAb*
       CD4_N - ka_CD4_N_CD3_CD8_EM_CD28*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb + kon_cd28*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28*
-      tsAb - koff_cd28*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb - kdis*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb - k_dis*S_CD4_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb
     d/dt(S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb) <- +kf_CD4_N_CD3_CD8_N_CD28*R_CD8_N_CD28_tsAb*CD4_N -
        ka_CD4_N_CD3_CD8_N_CD28*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb + kon_cd28*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD28*
-      tsAb - koff_cd28*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb - kdis*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb
+      tsAb - koff_cd28*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb - k_dis*S_CD4_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb
     d/dt(S_CD4_N_CD3_MM_CD28_R_MM_CD28_tsAb) <- +kf_CD4_N_CD3_MM_CD28*R_MM_CD28_tsAb*CD4_N - ka_CD4_N_CD3_MM_CD28*
       S_CD4_N_CD3_MM_CD28_R_MM_CD28_tsAb + kon_cd28*S_CD4_N_CD3_MM_CD28_R_MM_CD28*tsAb - koff_cd28*S_CD4_N_CD3_MM_CD28_R_MM_CD28_tsAb -
-       kdis*S_CD4_N_CD3_MM_CD28_R_MM_CD28_tsAb
+       k_dis*S_CD4_N_CD3_MM_CD28_R_MM_CD28_tsAb
     d/dt(S_CD4_N_CD3_MM_CD38_R_MM_CD28_tsAb) <- +kf_CD4_N_CD3_MM_CD38*R_MM_CD28_tsAb*CD4_N - ka_CD4_N_CD3_MM_CD38*
       S_CD4_N_CD3_MM_CD38_R_MM_CD28_tsAb + kon_cd28*S_CD4_N_CD3_MM_CD38_R_MM_CD28*tsAb - koff_cd28*S_CD4_N_CD3_MM_CD38_R_MM_CD28_tsAb -
-       kdis*S_CD4_N_CD3_MM_CD38_R_MM_CD28_tsAb
+       k_dis*S_CD4_N_CD3_MM_CD38_R_MM_CD28_tsAb
     d/dt(S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb) <- +kf_CD4_N_CD3_TRGT_CD38*R_TRGT_CD28_tsAb*CD4_N - ka_CD4_N_CD3_TRGT_CD38*
       S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb + kon_cd28*S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD28*tsAb - koff_cd28*
-      S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - kdis*S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb
-    d/dt(S_CD8_A_CD28_MM_CD38_R_MM_CD28_tsAb) <- +kf_CD8_A_CD28_MM_CD38*R_MM_CD28_tsAb*CD8_A - kkillmm_cd8*
+      S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - k_dis*S_CD4_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb
+    d/dt(S_CD8_A_CD28_MM_CD38_R_MM_CD28_tsAb) <- +kf_CD8_A_CD28_MM_CD38*R_MM_CD28_tsAb*CD8_A - kkill_mm_cd8*
       S_CD8_A_CD28_MM_CD38_R_MM_CD28_tsAb - kmut_SYN*S_CD8_A_CD28_MM_CD38_R_MM_CD28_tsAb + kon_cd28*S_CD8_A_CD28_MM_CD38_R_MM_CD28*
       tsAb - koff_cd28*S_CD8_A_CD28_MM_CD38_R_MM_CD28_tsAb
     d/dt(S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb) <- +kf_CD8_A_CD28_TRGT_CD38*R_TRGT_CD28_tsAb*CD8_A -
-       kkilltrgt_cd8*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb + kon_cd28*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28*
-      tsAb - koff_cd28*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb - kdis*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb
+       kkill_trgt_cd8*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb + kon_cd28*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28*
+      tsAb - koff_cd28*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb - k_dis*S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb
     d/dt(S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb) <- +kf_CD8_A_CD3_CD4_A_CD28*R_CD4_A_CD28_tsAb*CD8_A +
        kact_EM*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb + ka_CD8_N_CD3_CD4_A_CD28*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb +
        kon_cd28*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD28*tsAb - koff_cd28*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb
+       k_dis*S_CD8_A_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb
     d/dt(S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb) <- +kf_CD8_A_CD3_CD4_EM_CD28*R_CD4_EM_CD28_tsAb*
       CD8_A + kact_EM*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb + ka_CD8_N_CD3_CD4_EM_CD28*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb +
        kon_cd28*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28*tsAb - koff_cd28*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb
+       k_dis*S_CD8_A_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb
     d/dt(S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb) <- +kf_CD8_A_CD3_CD4_N_CD28*R_CD4_N_CD28_tsAb*CD8_A +
        kact_EM*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb + ka_CD8_N_CD3_CD4_N_CD28*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb +
        kon_cd28*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD28*tsAb - koff_cd28*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb
+       k_dis*S_CD8_A_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb
     d/dt(S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb) <- +kf_CD8_A_CD3_CD8_EM_CD28*R_CD8_EM_CD28_tsAb*
       CD8_A + kact_EM*S_CD8_EM_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb + ka_CD8_N_CD3_CD8_EM_CD28*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb +
        kon_cd28*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28*tsAb - koff_cd28*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb
+       k_dis*S_CD8_A_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb
     d/dt(S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb) <- +kf_CD8_A_CD3_CD8_N_CD28*R_CD8_N_CD28_tsAb*CD8_A +
        kact_EM*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb + ka_CD8_N_CD3_CD8_N_CD28*S_CD8_N_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb +
        kon_cd28*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD28*tsAb - koff_cd28*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb -
-       kdis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb
-    d/dt(S_CD8_A_CD3_MM_CD28_R_MM_CD28_tsAb) <- +kf_CD8_A_CD3_MM_CD28*R_MM_CD28_tsAb*CD8_A - kkillmm_cd8*
+       k_dis*S_CD8_A_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb
+    d/dt(S_CD8_A_CD3_MM_CD28_R_MM_CD28_tsAb) <- +kf_CD8_A_CD3_MM_CD28*R_MM_CD28_tsAb*CD8_A - kkill_mm_cd8*
       S_CD8_A_CD3_MM_CD28_R_MM_CD28_tsAb - kmut_SYN*S_CD8_A_CD3_MM_CD28_R_MM_CD28_tsAb + kact_EM*S_CD8_EM_CD3_MM_CD28_R_MM_CD28_tsAb +
        ka_CD8_N_CD3_MM_CD28*S_CD8_N_CD3_MM_CD28_R_MM_CD28_tsAb + kon_cd28*S_CD8_A_CD3_MM_CD28_R_MM_CD28*
       tsAb - koff_cd28*S_CD8_A_CD3_MM_CD28_R_MM_CD28_tsAb
-    d/dt(S_CD8_A_CD3_MM_CD38_R_MM_CD28_tsAb) <- +kf_CD8_A_CD3_MM_CD38*R_MM_CD28_tsAb*CD8_A - kkillmm_cd8*
+    d/dt(S_CD8_A_CD3_MM_CD38_R_MM_CD28_tsAb) <- +kf_CD8_A_CD3_MM_CD38*R_MM_CD28_tsAb*CD8_A - kkill_mm_cd8*
       S_CD8_A_CD3_MM_CD38_R_MM_CD28_tsAb - kmut_SYN*S_CD8_A_CD3_MM_CD38_R_MM_CD28_tsAb + kact_EM*S_CD8_EM_CD3_MM_CD38_R_MM_CD28_tsAb +
        ka_CD8_N_CD3_MM_CD38*S_CD8_N_CD3_MM_CD38_R_MM_CD28_tsAb + kon_cd28*S_CD8_A_CD3_MM_CD38_R_MM_CD28*
       tsAb - koff_cd28*S_CD8_A_CD3_MM_CD38_R_MM_CD28_tsAb
-    d/dt(S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb) <- +kf_CD8_A_CD3_TRGT_CD38*R_TRGT_CD28_tsAb*CD8_A - kkilltrgt_cd8*
+    d/dt(S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb) <- +kf_CD8_A_CD3_TRGT_CD38*R_TRGT_CD28_tsAb*CD8_A - kkill_trgt_cd8*
       S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb + kact_EM*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb + ka_CD8_N_CD3_TRGT_CD38*
       S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb + kon_cd28*S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28*tsAb - koff_cd28*
-      S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - kdis*S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb
+      S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - k_dis*S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb
     d/dt(S_CD8_EM_CD28_MM_CD38_R_MM_CD28_tsAb) <- +kf_CD8_EM_CD28_MM_CD38*R_MM_CD28_tsAb*CD8_EM + kon_cd28*
-      S_CD8_EM_CD28_MM_CD38_R_MM_CD28*tsAb - koff_cd28*S_CD8_EM_CD28_MM_CD38_R_MM_CD28_tsAb - kdis*S_CD8_EM_CD28_MM_CD38_R_MM_CD28_tsAb
+      S_CD8_EM_CD28_MM_CD38_R_MM_CD28*tsAb - koff_cd28*S_CD8_EM_CD28_MM_CD38_R_MM_CD28_tsAb - k_dis*S_CD8_EM_CD28_MM_CD38_R_MM_CD28_tsAb
     d/dt(S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb) <- +kf_CD8_EM_CD28_TRGT_CD38*R_TRGT_CD28_tsAb*CD8_EM +
        kon_cd28*S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD28*tsAb - koff_cd28*S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb -
-       kdis*S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb
+       k_dis*S_CD8_EM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb
     d/dt(S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb) <- +kf_CD8_EM_CD3_CD4_A_CD28*R_CD4_A_CD28_tsAb*CD8_EM -
        kact_EM*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb + kon_cd28*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD28*
-      tsAb - koff_cd28*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb - kdis*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb
     d/dt(S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb) <- +kf_CD8_EM_CD3_CD4_EM_CD28*R_CD4_EM_CD28_tsAb*
       CD8_EM - kact_EM*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb + kon_cd28*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28*
-      tsAb - koff_cd28*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb - kdis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb
     d/dt(S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb) <- +kf_CD8_EM_CD3_CD4_N_CD28*R_CD4_N_CD28_tsAb*CD8_EM -
        kact_EM*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb + kon_cd28*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD28*
-      tsAb - koff_cd28*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb - kdis*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb
     d/dt(S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb) <- +kf_CD8_EM_CD3_CD8_A_CD28*R_CD8_A_CD28_tsAb*CD8_EM -
        kact_EM*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb + kon_cd28*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD28*
-      tsAb - koff_cd28*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb - kdis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb
     d/dt(S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb) <- +kf_CD8_EM_CD3_CD8_N_CD28*R_CD8_N_CD28_tsAb*CD8_EM -
        kact_EM*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb + kon_cd28*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD28*
-      tsAb - koff_cd28*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb - kdis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb - k_dis*S_CD8_EM_CD3_CD8_N_CD28_R_CD8_N_CD28_tsAb
     d/dt(S_CD8_EM_CD3_MM_CD28_R_MM_CD28_tsAb) <- +kf_CD8_EM_CD3_MM_CD28*R_MM_CD28_tsAb*CD8_EM - kact_EM*
       S_CD8_EM_CD3_MM_CD28_R_MM_CD28_tsAb + kon_cd28*S_CD8_EM_CD3_MM_CD28_R_MM_CD28*tsAb - koff_cd28*
-      S_CD8_EM_CD3_MM_CD28_R_MM_CD28_tsAb - kdis*S_CD8_EM_CD3_MM_CD28_R_MM_CD28_tsAb
+      S_CD8_EM_CD3_MM_CD28_R_MM_CD28_tsAb - k_dis*S_CD8_EM_CD3_MM_CD28_R_MM_CD28_tsAb
     d/dt(S_CD8_EM_CD3_MM_CD38_R_MM_CD28_tsAb) <- +kf_CD8_EM_CD3_MM_CD38*R_MM_CD28_tsAb*CD8_EM - kact_EM*
       S_CD8_EM_CD3_MM_CD38_R_MM_CD28_tsAb + kon_cd28*S_CD8_EM_CD3_MM_CD38_R_MM_CD28*tsAb - koff_cd28*
-      S_CD8_EM_CD3_MM_CD38_R_MM_CD28_tsAb - kdis*S_CD8_EM_CD3_MM_CD38_R_MM_CD28_tsAb
+      S_CD8_EM_CD3_MM_CD38_R_MM_CD28_tsAb - k_dis*S_CD8_EM_CD3_MM_CD38_R_MM_CD28_tsAb
     d/dt(S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb) <- +kf_CD8_EM_CD3_TRGT_CD38*R_TRGT_CD28_tsAb*CD8_EM -
        kact_EM*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb + kon_cd28*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD28*
-      tsAb - koff_cd28*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - kdis*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - k_dis*S_CD8_EM_CD3_TRGT_CD38_R_TRGT_CD28_tsAb
     d/dt(S_CD8_N_CD28_MM_CD38_R_MM_CD28_tsAb) <- +kf_CD8_N_CD28_MM_CD38*R_MM_CD28_tsAb*CD8_N + kon_cd28*
-      S_CD8_N_CD28_MM_CD38_R_MM_CD28*tsAb - koff_cd28*S_CD8_N_CD28_MM_CD38_R_MM_CD28_tsAb - kdis*S_CD8_N_CD28_MM_CD38_R_MM_CD28_tsAb
+      S_CD8_N_CD28_MM_CD38_R_MM_CD28*tsAb - koff_cd28*S_CD8_N_CD28_MM_CD38_R_MM_CD28_tsAb - k_dis*S_CD8_N_CD28_MM_CD38_R_MM_CD28_tsAb
     d/dt(S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD28_tsAb) <- +kf_CD8_N_CD28_TRGT_CD38*R_TRGT_CD28_tsAb*CD8_N +
        kon_cd28*S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD28*tsAb - koff_cd28*S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD28_tsAb -
-       kdis*S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD28_tsAb
+       k_dis*S_CD8_N_CD28_TRGT_CD38_R_TRGT_CD28_tsAb
     d/dt(S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb) <- +kf_CD8_N_CD3_CD4_A_CD28*R_CD4_A_CD28_tsAb*CD8_N -
        ka_CD8_N_CD3_CD4_A_CD28*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb + kon_cd28*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD28*
-      tsAb - koff_cd28*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb - kdis*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb - k_dis*S_CD8_N_CD3_CD4_A_CD28_R_CD4_A_CD28_tsAb
     d/dt(S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb) <- +kf_CD8_N_CD3_CD4_EM_CD28*R_CD4_EM_CD28_tsAb*
       CD8_N - ka_CD8_N_CD3_CD4_EM_CD28*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb + kon_cd28*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28*
-      tsAb - koff_cd28*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb - kdis*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb - k_dis*S_CD8_N_CD3_CD4_EM_CD28_R_CD4_EM_CD28_tsAb
     d/dt(S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb) <- +kf_CD8_N_CD3_CD4_N_CD28*R_CD4_N_CD28_tsAb*CD8_N -
        ka_CD8_N_CD3_CD4_N_CD28*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb + kon_cd28*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD28*
-      tsAb - koff_cd28*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb - kdis*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb - k_dis*S_CD8_N_CD3_CD4_N_CD28_R_CD4_N_CD28_tsAb
     d/dt(S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb) <- +kf_CD8_N_CD3_CD8_A_CD28*R_CD8_A_CD28_tsAb*CD8_N -
        ka_CD8_N_CD3_CD8_A_CD28*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb + kon_cd28*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD28*
-      tsAb - koff_cd28*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb - kdis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb - k_dis*S_CD8_N_CD3_CD8_A_CD28_R_CD8_A_CD28_tsAb
     d/dt(S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb) <- +kf_CD8_N_CD3_CD8_EM_CD28*R_CD8_EM_CD28_tsAb*
       CD8_N - ka_CD8_N_CD3_CD8_EM_CD28*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb + kon_cd28*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28*
-      tsAb - koff_cd28*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb - kdis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb
+      tsAb - koff_cd28*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb - k_dis*S_CD8_N_CD3_CD8_EM_CD28_R_CD8_EM_CD28_tsAb
     d/dt(S_CD8_N_CD3_MM_CD28_R_MM_CD28_tsAb) <- +kf_CD8_N_CD3_MM_CD28*R_MM_CD28_tsAb*CD8_N - ka_CD8_N_CD3_MM_CD28*
       S_CD8_N_CD3_MM_CD28_R_MM_CD28_tsAb + kon_cd28*S_CD8_N_CD3_MM_CD28_R_MM_CD28*tsAb - koff_cd28*S_CD8_N_CD3_MM_CD28_R_MM_CD28_tsAb -
-       kdis*S_CD8_N_CD3_MM_CD28_R_MM_CD28_tsAb
+       k_dis*S_CD8_N_CD3_MM_CD28_R_MM_CD28_tsAb
     d/dt(S_CD8_N_CD3_MM_CD38_R_MM_CD28_tsAb) <- +kf_CD8_N_CD3_MM_CD38*R_MM_CD28_tsAb*CD8_N - ka_CD8_N_CD3_MM_CD38*
       S_CD8_N_CD3_MM_CD38_R_MM_CD28_tsAb + kon_cd28*S_CD8_N_CD3_MM_CD38_R_MM_CD28*tsAb - koff_cd28*S_CD8_N_CD3_MM_CD38_R_MM_CD28_tsAb -
-       kdis*S_CD8_N_CD3_MM_CD38_R_MM_CD28_tsAb
+       k_dis*S_CD8_N_CD3_MM_CD38_R_MM_CD28_tsAb
     d/dt(S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb) <- +kf_CD8_N_CD3_TRGT_CD38*R_TRGT_CD28_tsAb*CD8_N - ka_CD8_N_CD3_TRGT_CD38*
       S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb + kon_cd28*S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD28*tsAb - koff_cd28*
-      S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - kdis*S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb
+      S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb - k_dis*S_CD8_N_CD3_TRGT_CD38_R_TRGT_CD28_tsAb
     d/dt(S_MM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb) <- +kf_MM_CD28_TRGT_CD38*R_TRGT_CD28_tsAb*MM + kon_cd28*
-      S_MM_CD28_TRGT_CD38_R_TRGT_CD28*tsAb - koff_cd28*S_MM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb - kdis*S_MM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb
+      S_MM_CD28_TRGT_CD38_R_TRGT_CD28*tsAb - koff_cd28*S_MM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb - k_dis*S_MM_CD28_TRGT_CD38_R_TRGT_CD28_tsAb
     d/dt(S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD28_tsAb) <- +kmut_SYN*S_CD4_A_CD28_MM_CD38_R_MM_CD28_tsAb + kon_cd28*
-      S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD28*tsAb - koff_cd28*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD28_tsAb - kdis*
+      S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD28*tsAb - koff_cd28*S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD28_tsAb - k_dis*
       S_CD4_A_CD28_MM_CD38_MUT_R_MM_CD28_tsAb
     d/dt(S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD28_tsAb) <- +kmut_SYN*S_CD4_A_CD3_MM_CD28_R_MM_CD28_tsAb + kon_cd28*
-      S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD28*tsAb - koff_cd28*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD28_tsAb - kdis*
+      S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD28*tsAb - koff_cd28*S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD28_tsAb - k_dis*
       S_CD4_A_CD3_MM_CD28_MUT_R_MM_CD28_tsAb
     d/dt(S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD28_tsAb) <- +kmut_SYN*S_CD4_A_CD3_MM_CD38_R_MM_CD28_tsAb + kon_cd28*
-      S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD28*tsAb - koff_cd28*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD28_tsAb - kdis*
+      S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD28*tsAb - koff_cd28*S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD28_tsAb - k_dis*
       S_CD4_A_CD3_MM_CD38_MUT_R_MM_CD28_tsAb
     d/dt(S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD28_tsAb) <- +kmut_SYN*S_CD8_A_CD28_MM_CD38_R_MM_CD28_tsAb + kon_cd28*
-      S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD28*tsAb - koff_cd28*S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD28_tsAb - kdis*
+      S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD28*tsAb - koff_cd28*S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD28_tsAb - k_dis*
       S_CD8_A_CD28_MM_CD38_MUT_R_MM_CD28_tsAb
     d/dt(S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD28_tsAb) <- +kmut_SYN*S_CD8_A_CD3_MM_CD28_R_MM_CD28_tsAb + kon_cd28*
-      S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD28*tsAb - koff_cd28*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD28_tsAb - kdis*
+      S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD28*tsAb - koff_cd28*S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD28_tsAb - k_dis*
       S_CD8_A_CD3_MM_CD28_MUT_R_MM_CD28_tsAb
     d/dt(S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD28_tsAb) <- +kmut_SYN*S_CD8_A_CD3_MM_CD38_R_MM_CD28_tsAb + kon_cd28*
-      S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD28*tsAb - koff_cd28*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD28_tsAb - kdis*
+      S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD28*tsAb - koff_cd28*S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD28_tsAb - k_dis*
       S_CD8_A_CD3_MM_CD38_MUT_R_MM_CD28_tsAb
-    d/dt(S_CD4_A_CD28_MM_CD38_Br) <- +kb1_CD4_A_CD28_MM_CD38 + kb2_CD4_A_CD28_MM_CD38 - kkillmm_cd4*S_CD4_A_CD28_MM_CD38_Br -
+    d/dt(S_CD4_A_CD28_MM_CD38_Br) <- +kb1_CD4_A_CD28_MM_CD38 + kb2_CD4_A_CD28_MM_CD38 - kkill_mm_cd4*S_CD4_A_CD28_MM_CD38_Br -
        kmut_SYN*S_CD4_A_CD28_MM_CD38_Br
-    d/dt(S_CD4_A_CD28_TRGT_CD38_Br) <- +kb1_CD4_A_CD28_TRGT_CD38 + kb2_CD4_A_CD28_TRGT_CD38 - kkilltrgt_cd4*
-      S_CD4_A_CD28_TRGT_CD38_Br - kdis*S_CD4_A_CD28_TRGT_CD38_Br
+    d/dt(S_CD4_A_CD28_TRGT_CD38_Br) <- +kb1_CD4_A_CD28_TRGT_CD38 + kb2_CD4_A_CD28_TRGT_CD38 - kkill_trgt_cd4*
+      S_CD4_A_CD28_TRGT_CD38_Br - k_dis*S_CD4_A_CD28_TRGT_CD38_Br
     d/dt(S_CD4_A_CD3_CD4_A_CD28_Br) <- +kb1_CD4_A_CD3_CD4_A_CD28 + kb2_CD4_A_CD3_CD4_A_CD28 + kact_EM*
-      S_CD4_EM_CD3_CD4_A_CD28_Br + ka_CD4_N_CD3_CD4_A_CD28*S_CD4_N_CD3_CD4_A_CD28_Br - kdis*S_CD4_A_CD3_CD4_A_CD28_Br
+      S_CD4_EM_CD3_CD4_A_CD28_Br + ka_CD4_N_CD3_CD4_A_CD28*S_CD4_N_CD3_CD4_A_CD28_Br - k_dis*S_CD4_A_CD3_CD4_A_CD28_Br
     d/dt(S_CD4_A_CD3_CD4_EM_CD28_Br) <- +kb1_CD4_A_CD3_CD4_EM_CD28 + kb2_CD4_A_CD3_CD4_EM_CD28 + kact_EM*
-      S_CD4_EM_CD3_CD4_EM_CD28_Br + ka_CD4_N_CD3_CD4_EM_CD28*S_CD4_N_CD3_CD4_EM_CD28_Br - kdis*S_CD4_A_CD3_CD4_EM_CD28_Br
+      S_CD4_EM_CD3_CD4_EM_CD28_Br + ka_CD4_N_CD3_CD4_EM_CD28*S_CD4_N_CD3_CD4_EM_CD28_Br - k_dis*S_CD4_A_CD3_CD4_EM_CD28_Br
     d/dt(S_CD4_A_CD3_CD4_N_CD28_Br) <- +kb1_CD4_A_CD3_CD4_N_CD28 + kb2_CD4_A_CD3_CD4_N_CD28 + kact_EM*
-      S_CD4_EM_CD3_CD4_N_CD28_Br + ka_CD4_N_CD3_CD4_N_CD28*S_CD4_N_CD3_CD4_N_CD28_Br - kdis*S_CD4_A_CD3_CD4_N_CD28_Br
+      S_CD4_EM_CD3_CD4_N_CD28_Br + ka_CD4_N_CD3_CD4_N_CD28*S_CD4_N_CD3_CD4_N_CD28_Br - k_dis*S_CD4_A_CD3_CD4_N_CD28_Br
     d/dt(S_CD4_A_CD3_CD8_A_CD28_Br) <- +kb1_CD4_A_CD3_CD8_A_CD28 + kb2_CD4_A_CD3_CD8_A_CD28 + kact_EM*
-      S_CD4_EM_CD3_CD8_A_CD28_Br + ka_CD4_N_CD3_CD8_A_CD28*S_CD4_N_CD3_CD8_A_CD28_Br - kdis*S_CD4_A_CD3_CD8_A_CD28_Br
+      S_CD4_EM_CD3_CD8_A_CD28_Br + ka_CD4_N_CD3_CD8_A_CD28*S_CD4_N_CD3_CD8_A_CD28_Br - k_dis*S_CD4_A_CD3_CD8_A_CD28_Br
     d/dt(S_CD4_A_CD3_CD8_EM_CD28_Br) <- +kb1_CD4_A_CD3_CD8_EM_CD28 + kb2_CD4_A_CD3_CD8_EM_CD28 + kact_EM*
-      S_CD4_EM_CD3_CD8_EM_CD28_Br + ka_CD4_N_CD3_CD8_EM_CD28*S_CD4_N_CD3_CD8_EM_CD28_Br - kdis*S_CD4_A_CD3_CD8_EM_CD28_Br
+      S_CD4_EM_CD3_CD8_EM_CD28_Br + ka_CD4_N_CD3_CD8_EM_CD28*S_CD4_N_CD3_CD8_EM_CD28_Br - k_dis*S_CD4_A_CD3_CD8_EM_CD28_Br
     d/dt(S_CD4_A_CD3_CD8_N_CD28_Br) <- +kb1_CD4_A_CD3_CD8_N_CD28 + kb2_CD4_A_CD3_CD8_N_CD28 + kact_EM*
-      S_CD4_EM_CD3_CD8_N_CD28_Br + ka_CD4_N_CD3_CD8_N_CD28*S_CD4_N_CD3_CD8_N_CD28_Br - kdis*S_CD4_A_CD3_CD8_N_CD28_Br
-    d/dt(S_CD4_A_CD3_MM_CD28_Br) <- +kb1_CD4_A_CD3_MM_CD28 + kb2_CD4_A_CD3_MM_CD28 - kkillmm_cd4*S_CD4_A_CD3_MM_CD28_Br -
+      S_CD4_EM_CD3_CD8_N_CD28_Br + ka_CD4_N_CD3_CD8_N_CD28*S_CD4_N_CD3_CD8_N_CD28_Br - k_dis*S_CD4_A_CD3_CD8_N_CD28_Br
+    d/dt(S_CD4_A_CD3_MM_CD28_Br) <- +kb1_CD4_A_CD3_MM_CD28 + kb2_CD4_A_CD3_MM_CD28 - kkill_mm_cd4*S_CD4_A_CD3_MM_CD28_Br -
        kmut_SYN*S_CD4_A_CD3_MM_CD28_Br + kact_EM*S_CD4_EM_CD3_MM_CD28_Br + ka_CD4_N_CD3_MM_CD28*S_CD4_N_CD3_MM_CD28_Br
-    d/dt(S_CD4_A_CD3_MM_CD38_Br) <- +kb1_CD4_A_CD3_MM_CD38 + kb2_CD4_A_CD3_MM_CD38 - kkillmm_cd4*S_CD4_A_CD3_MM_CD38_Br -
+    d/dt(S_CD4_A_CD3_MM_CD38_Br) <- +kb1_CD4_A_CD3_MM_CD38 + kb2_CD4_A_CD3_MM_CD38 - kkill_mm_cd4*S_CD4_A_CD3_MM_CD38_Br -
        kmut_SYN*S_CD4_A_CD3_MM_CD38_Br + kact_EM*S_CD4_EM_CD3_MM_CD38_Br + ka_CD4_N_CD3_MM_CD38*S_CD4_N_CD3_MM_CD38_Br
-    d/dt(S_CD4_A_CD3_TRGT_CD38_Br) <- +kb1_CD4_A_CD3_TRGT_CD38 + kb2_CD4_A_CD3_TRGT_CD38 - kkilltrgt_cd4*
+    d/dt(S_CD4_A_CD3_TRGT_CD38_Br) <- +kb1_CD4_A_CD3_TRGT_CD38 + kb2_CD4_A_CD3_TRGT_CD38 - kkill_trgt_cd4*
       S_CD4_A_CD3_TRGT_CD38_Br + kact_EM*S_CD4_EM_CD3_TRGT_CD38_Br + ka_CD4_N_CD3_TRGT_CD38*S_CD4_N_CD3_TRGT_CD38_Br -
-       kdis*S_CD4_A_CD3_TRGT_CD38_Br
-    d/dt(S_CD4_EM_CD28_MM_CD38_Br) <- +kb1_CD4_EM_CD28_MM_CD38 + kb2_CD4_EM_CD28_MM_CD38 - kdis*S_CD4_EM_CD28_MM_CD38_Br
-    d/dt(S_CD4_EM_CD28_TRGT_CD38_Br) <- +kb1_CD4_EM_CD28_TRGT_CD38 + kb2_CD4_EM_CD28_TRGT_CD38 - kdis*
+       k_dis*S_CD4_A_CD3_TRGT_CD38_Br
+    d/dt(S_CD4_EM_CD28_MM_CD38_Br) <- +kb1_CD4_EM_CD28_MM_CD38 + kb2_CD4_EM_CD28_MM_CD38 - k_dis*S_CD4_EM_CD28_MM_CD38_Br
+    d/dt(S_CD4_EM_CD28_TRGT_CD38_Br) <- +kb1_CD4_EM_CD28_TRGT_CD38 + kb2_CD4_EM_CD28_TRGT_CD38 - k_dis*
       S_CD4_EM_CD28_TRGT_CD38_Br
     d/dt(S_CD4_EM_CD3_CD4_A_CD28_Br) <- +kb1_CD4_EM_CD3_CD4_A_CD28 + kb2_CD4_EM_CD3_CD4_A_CD28 - kact_EM*
-      S_CD4_EM_CD3_CD4_A_CD28_Br - kdis*S_CD4_EM_CD3_CD4_A_CD28_Br
+      S_CD4_EM_CD3_CD4_A_CD28_Br - k_dis*S_CD4_EM_CD3_CD4_A_CD28_Br
     d/dt(S_CD4_EM_CD3_CD4_EM_CD28_Br) <- +kb1_CD4_EM_CD3_CD4_EM_CD28 + kb2_CD4_EM_CD3_CD4_EM_CD28 - kact_EM*
-      S_CD4_EM_CD3_CD4_EM_CD28_Br - kdis*S_CD4_EM_CD3_CD4_EM_CD28_Br
+      S_CD4_EM_CD3_CD4_EM_CD28_Br - k_dis*S_CD4_EM_CD3_CD4_EM_CD28_Br
     d/dt(S_CD4_EM_CD3_CD4_N_CD28_Br) <- +kb1_CD4_EM_CD3_CD4_N_CD28 + kb2_CD4_EM_CD3_CD4_N_CD28 - kact_EM*
-      S_CD4_EM_CD3_CD4_N_CD28_Br - kdis*S_CD4_EM_CD3_CD4_N_CD28_Br
+      S_CD4_EM_CD3_CD4_N_CD28_Br - k_dis*S_CD4_EM_CD3_CD4_N_CD28_Br
     d/dt(S_CD4_EM_CD3_CD8_A_CD28_Br) <- +kb1_CD4_EM_CD3_CD8_A_CD28 + kb2_CD4_EM_CD3_CD8_A_CD28 - kact_EM*
-      S_CD4_EM_CD3_CD8_A_CD28_Br - kdis*S_CD4_EM_CD3_CD8_A_CD28_Br
+      S_CD4_EM_CD3_CD8_A_CD28_Br - k_dis*S_CD4_EM_CD3_CD8_A_CD28_Br
     d/dt(S_CD4_EM_CD3_CD8_EM_CD28_Br) <- +kb1_CD4_EM_CD3_CD8_EM_CD28 + kb2_CD4_EM_CD3_CD8_EM_CD28 - kact_EM*
-      S_CD4_EM_CD3_CD8_EM_CD28_Br - kdis*S_CD4_EM_CD3_CD8_EM_CD28_Br
+      S_CD4_EM_CD3_CD8_EM_CD28_Br - k_dis*S_CD4_EM_CD3_CD8_EM_CD28_Br
     d/dt(S_CD4_EM_CD3_CD8_N_CD28_Br) <- +kb1_CD4_EM_CD3_CD8_N_CD28 + kb2_CD4_EM_CD3_CD8_N_CD28 - kact_EM*
-      S_CD4_EM_CD3_CD8_N_CD28_Br - kdis*S_CD4_EM_CD3_CD8_N_CD28_Br
+      S_CD4_EM_CD3_CD8_N_CD28_Br - k_dis*S_CD4_EM_CD3_CD8_N_CD28_Br
     d/dt(S_CD4_EM_CD3_MM_CD28_Br) <- +kb1_CD4_EM_CD3_MM_CD28 + kb2_CD4_EM_CD3_MM_CD28 - kact_EM*S_CD4_EM_CD3_MM_CD28_Br -
-       kdis*S_CD4_EM_CD3_MM_CD28_Br
+       k_dis*S_CD4_EM_CD3_MM_CD28_Br
     d/dt(S_CD4_EM_CD3_MM_CD38_Br) <- +kb1_CD4_EM_CD3_MM_CD38 + kb2_CD4_EM_CD3_MM_CD38 - kact_EM*S_CD4_EM_CD3_MM_CD38_Br -
-       kdis*S_CD4_EM_CD3_MM_CD38_Br
+       k_dis*S_CD4_EM_CD3_MM_CD38_Br
     d/dt(S_CD4_EM_CD3_TRGT_CD38_Br) <- +kb1_CD4_EM_CD3_TRGT_CD38 + kb2_CD4_EM_CD3_TRGT_CD38 - kact_EM*
-      S_CD4_EM_CD3_TRGT_CD38_Br - kdis*S_CD4_EM_CD3_TRGT_CD38_Br
-    d/dt(S_CD4_N_CD28_MM_CD38_Br) <- +kb1_CD4_N_CD28_MM_CD38 + kb2_CD4_N_CD28_MM_CD38 - kdis*S_CD4_N_CD28_MM_CD38_Br
-    d/dt(S_CD4_N_CD28_TRGT_CD38_Br) <- +kb1_CD4_N_CD28_TRGT_CD38 + kb2_CD4_N_CD28_TRGT_CD38 - kdis*S_CD4_N_CD28_TRGT_CD38_Br
+      S_CD4_EM_CD3_TRGT_CD38_Br - k_dis*S_CD4_EM_CD3_TRGT_CD38_Br
+    d/dt(S_CD4_N_CD28_MM_CD38_Br) <- +kb1_CD4_N_CD28_MM_CD38 + kb2_CD4_N_CD28_MM_CD38 - k_dis*S_CD4_N_CD28_MM_CD38_Br
+    d/dt(S_CD4_N_CD28_TRGT_CD38_Br) <- +kb1_CD4_N_CD28_TRGT_CD38 + kb2_CD4_N_CD28_TRGT_CD38 - k_dis*S_CD4_N_CD28_TRGT_CD38_Br
     d/dt(S_CD4_N_CD3_CD4_A_CD28_Br) <- +kb1_CD4_N_CD3_CD4_A_CD28 + kb2_CD4_N_CD3_CD4_A_CD28 - ka_CD4_N_CD3_CD4_A_CD28*
-      S_CD4_N_CD3_CD4_A_CD28_Br - kdis*S_CD4_N_CD3_CD4_A_CD28_Br
+      S_CD4_N_CD3_CD4_A_CD28_Br - k_dis*S_CD4_N_CD3_CD4_A_CD28_Br
     d/dt(S_CD4_N_CD3_CD4_EM_CD28_Br) <- +kb1_CD4_N_CD3_CD4_EM_CD28 + kb2_CD4_N_CD3_CD4_EM_CD28 - ka_CD4_N_CD3_CD4_EM_CD28*
-      S_CD4_N_CD3_CD4_EM_CD28_Br - kdis*S_CD4_N_CD3_CD4_EM_CD28_Br
+      S_CD4_N_CD3_CD4_EM_CD28_Br - k_dis*S_CD4_N_CD3_CD4_EM_CD28_Br
     d/dt(S_CD4_N_CD3_CD4_N_CD28_Br) <- +kb1_CD4_N_CD3_CD4_N_CD28 + kb2_CD4_N_CD3_CD4_N_CD28 - ka_CD4_N_CD3_CD4_N_CD28*
-      S_CD4_N_CD3_CD4_N_CD28_Br - kdis*S_CD4_N_CD3_CD4_N_CD28_Br
+      S_CD4_N_CD3_CD4_N_CD28_Br - k_dis*S_CD4_N_CD3_CD4_N_CD28_Br
     d/dt(S_CD4_N_CD3_CD8_A_CD28_Br) <- +kb1_CD4_N_CD3_CD8_A_CD28 + kb2_CD4_N_CD3_CD8_A_CD28 - ka_CD4_N_CD3_CD8_A_CD28*
-      S_CD4_N_CD3_CD8_A_CD28_Br - kdis*S_CD4_N_CD3_CD8_A_CD28_Br
+      S_CD4_N_CD3_CD8_A_CD28_Br - k_dis*S_CD4_N_CD3_CD8_A_CD28_Br
     d/dt(S_CD4_N_CD3_CD8_EM_CD28_Br) <- +kb1_CD4_N_CD3_CD8_EM_CD28 + kb2_CD4_N_CD3_CD8_EM_CD28 - ka_CD4_N_CD3_CD8_EM_CD28*
-      S_CD4_N_CD3_CD8_EM_CD28_Br - kdis*S_CD4_N_CD3_CD8_EM_CD28_Br
+      S_CD4_N_CD3_CD8_EM_CD28_Br - k_dis*S_CD4_N_CD3_CD8_EM_CD28_Br
     d/dt(S_CD4_N_CD3_CD8_N_CD28_Br) <- +kb1_CD4_N_CD3_CD8_N_CD28 + kb2_CD4_N_CD3_CD8_N_CD28 - ka_CD4_N_CD3_CD8_N_CD28*
-      S_CD4_N_CD3_CD8_N_CD28_Br - kdis*S_CD4_N_CD3_CD8_N_CD28_Br
+      S_CD4_N_CD3_CD8_N_CD28_Br - k_dis*S_CD4_N_CD3_CD8_N_CD28_Br
     d/dt(S_CD4_N_CD3_MM_CD28_Br) <- +kb1_CD4_N_CD3_MM_CD28 + kb2_CD4_N_CD3_MM_CD28 - ka_CD4_N_CD3_MM_CD28*
-      S_CD4_N_CD3_MM_CD28_Br - kdis*S_CD4_N_CD3_MM_CD28_Br
+      S_CD4_N_CD3_MM_CD28_Br - k_dis*S_CD4_N_CD3_MM_CD28_Br
     d/dt(S_CD4_N_CD3_MM_CD38_Br) <- +kb1_CD4_N_CD3_MM_CD38 + kb2_CD4_N_CD3_MM_CD38 - ka_CD4_N_CD3_MM_CD38*
-      S_CD4_N_CD3_MM_CD38_Br - kdis*S_CD4_N_CD3_MM_CD38_Br
+      S_CD4_N_CD3_MM_CD38_Br - k_dis*S_CD4_N_CD3_MM_CD38_Br
     d/dt(S_CD4_N_CD3_TRGT_CD38_Br) <- +kb1_CD4_N_CD3_TRGT_CD38 + kb2_CD4_N_CD3_TRGT_CD38 - ka_CD4_N_CD3_TRGT_CD38*
-      S_CD4_N_CD3_TRGT_CD38_Br - kdis*S_CD4_N_CD3_TRGT_CD38_Br
-    d/dt(S_CD8_A_CD28_MM_CD38_Br) <- +kb1_CD8_A_CD28_MM_CD38 + kb2_CD8_A_CD28_MM_CD38 - kkillmm_cd8*S_CD8_A_CD28_MM_CD38_Br -
+      S_CD4_N_CD3_TRGT_CD38_Br - k_dis*S_CD4_N_CD3_TRGT_CD38_Br
+    d/dt(S_CD8_A_CD28_MM_CD38_Br) <- +kb1_CD8_A_CD28_MM_CD38 + kb2_CD8_A_CD28_MM_CD38 - kkill_mm_cd8*S_CD8_A_CD28_MM_CD38_Br -
        kmut_SYN*S_CD8_A_CD28_MM_CD38_Br
-    d/dt(S_CD8_A_CD28_TRGT_CD38_Br) <- +kb1_CD8_A_CD28_TRGT_CD38 + kb2_CD8_A_CD28_TRGT_CD38 - kkilltrgt_cd8*
-      S_CD8_A_CD28_TRGT_CD38_Br - kdis*S_CD8_A_CD28_TRGT_CD38_Br
+    d/dt(S_CD8_A_CD28_TRGT_CD38_Br) <- +kb1_CD8_A_CD28_TRGT_CD38 + kb2_CD8_A_CD28_TRGT_CD38 - kkill_trgt_cd8*
+      S_CD8_A_CD28_TRGT_CD38_Br - k_dis*S_CD8_A_CD28_TRGT_CD38_Br
     d/dt(S_CD8_A_CD3_CD4_A_CD28_Br) <- +kb1_CD8_A_CD3_CD4_A_CD28 + kb2_CD8_A_CD3_CD4_A_CD28 + kact_EM*
-      S_CD8_EM_CD3_CD4_A_CD28_Br + ka_CD8_N_CD3_CD4_A_CD28*S_CD8_N_CD3_CD4_A_CD28_Br - kdis*S_CD8_A_CD3_CD4_A_CD28_Br
+      S_CD8_EM_CD3_CD4_A_CD28_Br + ka_CD8_N_CD3_CD4_A_CD28*S_CD8_N_CD3_CD4_A_CD28_Br - k_dis*S_CD8_A_CD3_CD4_A_CD28_Br
     d/dt(S_CD8_A_CD3_CD4_EM_CD28_Br) <- +kb1_CD8_A_CD3_CD4_EM_CD28 + kb2_CD8_A_CD3_CD4_EM_CD28 + kact_EM*
-      S_CD8_EM_CD3_CD4_EM_CD28_Br + ka_CD8_N_CD3_CD4_EM_CD28*S_CD8_N_CD3_CD4_EM_CD28_Br - kdis*S_CD8_A_CD3_CD4_EM_CD28_Br
+      S_CD8_EM_CD3_CD4_EM_CD28_Br + ka_CD8_N_CD3_CD4_EM_CD28*S_CD8_N_CD3_CD4_EM_CD28_Br - k_dis*S_CD8_A_CD3_CD4_EM_CD28_Br
     d/dt(S_CD8_A_CD3_CD4_N_CD28_Br) <- +kb1_CD8_A_CD3_CD4_N_CD28 + kb2_CD8_A_CD3_CD4_N_CD28 + kact_EM*
-      S_CD8_EM_CD3_CD4_N_CD28_Br + ka_CD8_N_CD3_CD4_N_CD28*S_CD8_N_CD3_CD4_N_CD28_Br - kdis*S_CD8_A_CD3_CD4_N_CD28_Br
+      S_CD8_EM_CD3_CD4_N_CD28_Br + ka_CD8_N_CD3_CD4_N_CD28*S_CD8_N_CD3_CD4_N_CD28_Br - k_dis*S_CD8_A_CD3_CD4_N_CD28_Br
     d/dt(S_CD8_A_CD3_CD8_A_CD28_Br) <- +kb1_CD8_A_CD3_CD8_A_CD28 + kb2_CD8_A_CD3_CD8_A_CD28 + kact_EM*
-      S_CD8_EM_CD3_CD8_A_CD28_Br + ka_CD8_N_CD3_CD8_A_CD28*S_CD8_N_CD3_CD8_A_CD28_Br - kdis*S_CD8_A_CD3_CD8_A_CD28_Br
+      S_CD8_EM_CD3_CD8_A_CD28_Br + ka_CD8_N_CD3_CD8_A_CD28*S_CD8_N_CD3_CD8_A_CD28_Br - k_dis*S_CD8_A_CD3_CD8_A_CD28_Br
     d/dt(S_CD8_A_CD3_CD8_EM_CD28_Br) <- +kb1_CD8_A_CD3_CD8_EM_CD28 + kb2_CD8_A_CD3_CD8_EM_CD28 + kact_EM*
-      S_CD8_EM_CD3_CD8_EM_CD28_Br + ka_CD8_N_CD3_CD8_EM_CD28*S_CD8_N_CD3_CD8_EM_CD28_Br - kdis*S_CD8_A_CD3_CD8_EM_CD28_Br
+      S_CD8_EM_CD3_CD8_EM_CD28_Br + ka_CD8_N_CD3_CD8_EM_CD28*S_CD8_N_CD3_CD8_EM_CD28_Br - k_dis*S_CD8_A_CD3_CD8_EM_CD28_Br
     d/dt(S_CD8_A_CD3_CD8_N_CD28_Br) <- +kb1_CD8_A_CD3_CD8_N_CD28 + kb2_CD8_A_CD3_CD8_N_CD28 + kact_EM*
-      S_CD8_EM_CD3_CD8_N_CD28_Br + ka_CD8_N_CD3_CD8_N_CD28*S_CD8_N_CD3_CD8_N_CD28_Br - kdis*S_CD8_A_CD3_CD8_N_CD28_Br
-    d/dt(S_CD8_A_CD3_MM_CD28_Br) <- +kb1_CD8_A_CD3_MM_CD28 + kb2_CD8_A_CD3_MM_CD28 - kkillmm_cd8*S_CD8_A_CD3_MM_CD28_Br -
+      S_CD8_EM_CD3_CD8_N_CD28_Br + ka_CD8_N_CD3_CD8_N_CD28*S_CD8_N_CD3_CD8_N_CD28_Br - k_dis*S_CD8_A_CD3_CD8_N_CD28_Br
+    d/dt(S_CD8_A_CD3_MM_CD28_Br) <- +kb1_CD8_A_CD3_MM_CD28 + kb2_CD8_A_CD3_MM_CD28 - kkill_mm_cd8*S_CD8_A_CD3_MM_CD28_Br -
        kmut_SYN*S_CD8_A_CD3_MM_CD28_Br + kact_EM*S_CD8_EM_CD3_MM_CD28_Br + ka_CD8_N_CD3_MM_CD28*S_CD8_N_CD3_MM_CD28_Br
-    d/dt(S_CD8_A_CD3_MM_CD38_Br) <- +kb1_CD8_A_CD3_MM_CD38 + kb2_CD8_A_CD3_MM_CD38 - kkillmm_cd8*S_CD8_A_CD3_MM_CD38_Br -
+    d/dt(S_CD8_A_CD3_MM_CD38_Br) <- +kb1_CD8_A_CD3_MM_CD38 + kb2_CD8_A_CD3_MM_CD38 - kkill_mm_cd8*S_CD8_A_CD3_MM_CD38_Br -
        kmut_SYN*S_CD8_A_CD3_MM_CD38_Br + kact_EM*S_CD8_EM_CD3_MM_CD38_Br + ka_CD8_N_CD3_MM_CD38*S_CD8_N_CD3_MM_CD38_Br
-    d/dt(S_CD8_A_CD3_TRGT_CD38_Br) <- +kb1_CD8_A_CD3_TRGT_CD38 + kb2_CD8_A_CD3_TRGT_CD38 - kkilltrgt_cd8*
+    d/dt(S_CD8_A_CD3_TRGT_CD38_Br) <- +kb1_CD8_A_CD3_TRGT_CD38 + kb2_CD8_A_CD3_TRGT_CD38 - kkill_trgt_cd8*
       S_CD8_A_CD3_TRGT_CD38_Br + kact_EM*S_CD8_EM_CD3_TRGT_CD38_Br + ka_CD8_N_CD3_TRGT_CD38*S_CD8_N_CD3_TRGT_CD38_Br -
-       kdis*S_CD8_A_CD3_TRGT_CD38_Br
-    d/dt(S_CD8_EM_CD28_MM_CD38_Br) <- +kb1_CD8_EM_CD28_MM_CD38 + kb2_CD8_EM_CD28_MM_CD38 - kdis*S_CD8_EM_CD28_MM_CD38_Br
-    d/dt(S_CD8_EM_CD28_TRGT_CD38_Br) <- +kb1_CD8_EM_CD28_TRGT_CD38 + kb2_CD8_EM_CD28_TRGT_CD38 - kdis*
+       k_dis*S_CD8_A_CD3_TRGT_CD38_Br
+    d/dt(S_CD8_EM_CD28_MM_CD38_Br) <- +kb1_CD8_EM_CD28_MM_CD38 + kb2_CD8_EM_CD28_MM_CD38 - k_dis*S_CD8_EM_CD28_MM_CD38_Br
+    d/dt(S_CD8_EM_CD28_TRGT_CD38_Br) <- +kb1_CD8_EM_CD28_TRGT_CD38 + kb2_CD8_EM_CD28_TRGT_CD38 - k_dis*
       S_CD8_EM_CD28_TRGT_CD38_Br
     d/dt(S_CD8_EM_CD3_CD4_A_CD28_Br) <- +kb1_CD8_EM_CD3_CD4_A_CD28 + kb2_CD8_EM_CD3_CD4_A_CD28 - kact_EM*
-      S_CD8_EM_CD3_CD4_A_CD28_Br - kdis*S_CD8_EM_CD3_CD4_A_CD28_Br
+      S_CD8_EM_CD3_CD4_A_CD28_Br - k_dis*S_CD8_EM_CD3_CD4_A_CD28_Br
     d/dt(S_CD8_EM_CD3_CD4_EM_CD28_Br) <- +kb1_CD8_EM_CD3_CD4_EM_CD28 + kb2_CD8_EM_CD3_CD4_EM_CD28 - kact_EM*
-      S_CD8_EM_CD3_CD4_EM_CD28_Br - kdis*S_CD8_EM_CD3_CD4_EM_CD28_Br
+      S_CD8_EM_CD3_CD4_EM_CD28_Br - k_dis*S_CD8_EM_CD3_CD4_EM_CD28_Br
     d/dt(S_CD8_EM_CD3_CD4_N_CD28_Br) <- +kb1_CD8_EM_CD3_CD4_N_CD28 + kb2_CD8_EM_CD3_CD4_N_CD28 - kact_EM*
-      S_CD8_EM_CD3_CD4_N_CD28_Br - kdis*S_CD8_EM_CD3_CD4_N_CD28_Br
+      S_CD8_EM_CD3_CD4_N_CD28_Br - k_dis*S_CD8_EM_CD3_CD4_N_CD28_Br
     d/dt(S_CD8_EM_CD3_CD8_A_CD28_Br) <- +kb1_CD8_EM_CD3_CD8_A_CD28 + kb2_CD8_EM_CD3_CD8_A_CD28 - kact_EM*
-      S_CD8_EM_CD3_CD8_A_CD28_Br - kdis*S_CD8_EM_CD3_CD8_A_CD28_Br
+      S_CD8_EM_CD3_CD8_A_CD28_Br - k_dis*S_CD8_EM_CD3_CD8_A_CD28_Br
     d/dt(S_CD8_EM_CD3_CD8_EM_CD28_Br) <- +kb1_CD8_EM_CD3_CD8_EM_CD28 + kb2_CD8_EM_CD3_CD8_EM_CD28 - kact_EM*
-      S_CD8_EM_CD3_CD8_EM_CD28_Br - kdis*S_CD8_EM_CD3_CD8_EM_CD28_Br
+      S_CD8_EM_CD3_CD8_EM_CD28_Br - k_dis*S_CD8_EM_CD3_CD8_EM_CD28_Br
     d/dt(S_CD8_EM_CD3_CD8_N_CD28_Br) <- +kb1_CD8_EM_CD3_CD8_N_CD28 + kb2_CD8_EM_CD3_CD8_N_CD28 - kact_EM*
-      S_CD8_EM_CD3_CD8_N_CD28_Br - kdis*S_CD8_EM_CD3_CD8_N_CD28_Br
+      S_CD8_EM_CD3_CD8_N_CD28_Br - k_dis*S_CD8_EM_CD3_CD8_N_CD28_Br
     d/dt(S_CD8_EM_CD3_MM_CD28_Br) <- +kb1_CD8_EM_CD3_MM_CD28 + kb2_CD8_EM_CD3_MM_CD28 - kact_EM*S_CD8_EM_CD3_MM_CD28_Br -
-       kdis*S_CD8_EM_CD3_MM_CD28_Br
+       k_dis*S_CD8_EM_CD3_MM_CD28_Br
     d/dt(S_CD8_EM_CD3_MM_CD38_Br) <- +kb1_CD8_EM_CD3_MM_CD38 + kb2_CD8_EM_CD3_MM_CD38 - kact_EM*S_CD8_EM_CD3_MM_CD38_Br -
-       kdis*S_CD8_EM_CD3_MM_CD38_Br
+       k_dis*S_CD8_EM_CD3_MM_CD38_Br
     d/dt(S_CD8_EM_CD3_TRGT_CD38_Br) <- +kb1_CD8_EM_CD3_TRGT_CD38 + kb2_CD8_EM_CD3_TRGT_CD38 - kact_EM*
-      S_CD8_EM_CD3_TRGT_CD38_Br - kdis*S_CD8_EM_CD3_TRGT_CD38_Br
-    d/dt(S_CD8_N_CD28_MM_CD38_Br) <- +kb1_CD8_N_CD28_MM_CD38 + kb2_CD8_N_CD28_MM_CD38 - kdis*S_CD8_N_CD28_MM_CD38_Br
-    d/dt(S_CD8_N_CD28_TRGT_CD38_Br) <- +kb1_CD8_N_CD28_TRGT_CD38 + kb2_CD8_N_CD28_TRGT_CD38 - kdis*S_CD8_N_CD28_TRGT_CD38_Br
+      S_CD8_EM_CD3_TRGT_CD38_Br - k_dis*S_CD8_EM_CD3_TRGT_CD38_Br
+    d/dt(S_CD8_N_CD28_MM_CD38_Br) <- +kb1_CD8_N_CD28_MM_CD38 + kb2_CD8_N_CD28_MM_CD38 - k_dis*S_CD8_N_CD28_MM_CD38_Br
+    d/dt(S_CD8_N_CD28_TRGT_CD38_Br) <- +kb1_CD8_N_CD28_TRGT_CD38 + kb2_CD8_N_CD28_TRGT_CD38 - k_dis*S_CD8_N_CD28_TRGT_CD38_Br
     d/dt(S_CD8_N_CD3_CD4_A_CD28_Br) <- +kb1_CD8_N_CD3_CD4_A_CD28 + kb2_CD8_N_CD3_CD4_A_CD28 - ka_CD8_N_CD3_CD4_A_CD28*
-      S_CD8_N_CD3_CD4_A_CD28_Br - kdis*S_CD8_N_CD3_CD4_A_CD28_Br
+      S_CD8_N_CD3_CD4_A_CD28_Br - k_dis*S_CD8_N_CD3_CD4_A_CD28_Br
     d/dt(S_CD8_N_CD3_CD4_EM_CD28_Br) <- +kb1_CD8_N_CD3_CD4_EM_CD28 + kb2_CD8_N_CD3_CD4_EM_CD28 - ka_CD8_N_CD3_CD4_EM_CD28*
-      S_CD8_N_CD3_CD4_EM_CD28_Br - kdis*S_CD8_N_CD3_CD4_EM_CD28_Br
+      S_CD8_N_CD3_CD4_EM_CD28_Br - k_dis*S_CD8_N_CD3_CD4_EM_CD28_Br
     d/dt(S_CD8_N_CD3_CD4_N_CD28_Br) <- +kb1_CD8_N_CD3_CD4_N_CD28 + kb2_CD8_N_CD3_CD4_N_CD28 - ka_CD8_N_CD3_CD4_N_CD28*
-      S_CD8_N_CD3_CD4_N_CD28_Br - kdis*S_CD8_N_CD3_CD4_N_CD28_Br
+      S_CD8_N_CD3_CD4_N_CD28_Br - k_dis*S_CD8_N_CD3_CD4_N_CD28_Br
     d/dt(S_CD8_N_CD3_CD8_A_CD28_Br) <- +kb1_CD8_N_CD3_CD8_A_CD28 + kb2_CD8_N_CD3_CD8_A_CD28 - ka_CD8_N_CD3_CD8_A_CD28*
-      S_CD8_N_CD3_CD8_A_CD28_Br - kdis*S_CD8_N_CD3_CD8_A_CD28_Br
+      S_CD8_N_CD3_CD8_A_CD28_Br - k_dis*S_CD8_N_CD3_CD8_A_CD28_Br
     d/dt(S_CD8_N_CD3_CD8_EM_CD28_Br) <- +kb1_CD8_N_CD3_CD8_EM_CD28 + kb2_CD8_N_CD3_CD8_EM_CD28 - ka_CD8_N_CD3_CD8_EM_CD28*
-      S_CD8_N_CD3_CD8_EM_CD28_Br - kdis*S_CD8_N_CD3_CD8_EM_CD28_Br
+      S_CD8_N_CD3_CD8_EM_CD28_Br - k_dis*S_CD8_N_CD3_CD8_EM_CD28_Br
     d/dt(S_CD8_N_CD3_CD8_N_CD28_Br) <- +kb1_CD8_N_CD3_CD8_N_CD28 + kb2_CD8_N_CD3_CD8_N_CD28 - ka_CD8_N_CD3_CD8_N_CD28*
-      S_CD8_N_CD3_CD8_N_CD28_Br - kdis*S_CD8_N_CD3_CD8_N_CD28_Br
+      S_CD8_N_CD3_CD8_N_CD28_Br - k_dis*S_CD8_N_CD3_CD8_N_CD28_Br
     d/dt(S_CD8_N_CD3_MM_CD28_Br) <- +kb1_CD8_N_CD3_MM_CD28 + kb2_CD8_N_CD3_MM_CD28 - ka_CD8_N_CD3_MM_CD28*
-      S_CD8_N_CD3_MM_CD28_Br - kdis*S_CD8_N_CD3_MM_CD28_Br
+      S_CD8_N_CD3_MM_CD28_Br - k_dis*S_CD8_N_CD3_MM_CD28_Br
     d/dt(S_CD8_N_CD3_MM_CD38_Br) <- +kb1_CD8_N_CD3_MM_CD38 + kb2_CD8_N_CD3_MM_CD38 - ka_CD8_N_CD3_MM_CD38*
-      S_CD8_N_CD3_MM_CD38_Br - kdis*S_CD8_N_CD3_MM_CD38_Br
+      S_CD8_N_CD3_MM_CD38_Br - k_dis*S_CD8_N_CD3_MM_CD38_Br
     d/dt(S_CD8_N_CD3_TRGT_CD38_Br) <- +kb1_CD8_N_CD3_TRGT_CD38 + kb2_CD8_N_CD3_TRGT_CD38 - ka_CD8_N_CD3_TRGT_CD38*
-      S_CD8_N_CD3_TRGT_CD38_Br - kdis*S_CD8_N_CD3_TRGT_CD38_Br
-    d/dt(S_MM_CD28_MM_CD38_Br) <- +kb1_MM_CD28_MM_CD38 + kb2_MM_CD28_MM_CD38 - kdis*S_MM_CD28_MM_CD38_Br
-    d/dt(S_MM_CD28_TRGT_CD38_Br) <- +kb1_MM_CD28_TRGT_CD38 + kb2_MM_CD28_TRGT_CD38 - kdis*S_MM_CD28_TRGT_CD38_Br
-    d/dt(S_CD4_A_CD28_MM_CD38_MUT_Br) <- +kmut_SYN*S_CD4_A_CD28_MM_CD38_Br - kdis*S_CD4_A_CD28_MM_CD38_MUT_Br
-    d/dt(S_CD4_A_CD3_MM_CD28_MUT_Br) <- +kmut_SYN*S_CD4_A_CD3_MM_CD28_Br - kdis*S_CD4_A_CD3_MM_CD28_MUT_Br
-    d/dt(S_CD4_A_CD3_MM_CD38_MUT_Br) <- +kmut_SYN*S_CD4_A_CD3_MM_CD38_Br - kdis*S_CD4_A_CD3_MM_CD38_MUT_Br
-    d/dt(S_CD8_A_CD28_MM_CD38_MUT_Br) <- +kmut_SYN*S_CD8_A_CD28_MM_CD38_Br - kdis*S_CD8_A_CD28_MM_CD38_MUT_Br
-    d/dt(S_CD8_A_CD3_MM_CD28_MUT_Br) <- +kmut_SYN*S_CD8_A_CD3_MM_CD28_Br - kdis*S_CD8_A_CD3_MM_CD28_MUT_Br
-    d/dt(S_CD8_A_CD3_MM_CD38_MUT_Br) <- +kmut_SYN*S_CD8_A_CD3_MM_CD38_Br - kdis*S_CD8_A_CD3_MM_CD38_MUT_Br
+      S_CD8_N_CD3_TRGT_CD38_Br - k_dis*S_CD8_N_CD3_TRGT_CD38_Br
+    d/dt(S_MM_CD28_MM_CD38_Br) <- +kb1_MM_CD28_MM_CD38 + kb2_MM_CD28_MM_CD38 - k_dis*S_MM_CD28_MM_CD38_Br
+    d/dt(S_MM_CD28_TRGT_CD38_Br) <- +kb1_MM_CD28_TRGT_CD38 + kb2_MM_CD28_TRGT_CD38 - k_dis*S_MM_CD28_TRGT_CD38_Br
+    d/dt(S_CD4_A_CD28_MM_CD38_MUT_Br) <- +kmut_SYN*S_CD4_A_CD28_MM_CD38_Br - k_dis*S_CD4_A_CD28_MM_CD38_MUT_Br
+    d/dt(S_CD4_A_CD3_MM_CD28_MUT_Br) <- +kmut_SYN*S_CD4_A_CD3_MM_CD28_Br - k_dis*S_CD4_A_CD3_MM_CD28_MUT_Br
+    d/dt(S_CD4_A_CD3_MM_CD38_MUT_Br) <- +kmut_SYN*S_CD4_A_CD3_MM_CD38_Br - k_dis*S_CD4_A_CD3_MM_CD38_MUT_Br
+    d/dt(S_CD8_A_CD28_MM_CD38_MUT_Br) <- +kmut_SYN*S_CD8_A_CD28_MM_CD38_Br - k_dis*S_CD8_A_CD28_MM_CD38_MUT_Br
+    d/dt(S_CD8_A_CD3_MM_CD28_MUT_Br) <- +kmut_SYN*S_CD8_A_CD3_MM_CD28_Br - k_dis*S_CD8_A_CD3_MM_CD28_MUT_Br
+    d/dt(S_CD8_A_CD3_MM_CD38_MUT_Br) <- +kmut_SYN*S_CD8_A_CD3_MM_CD38_Br - k_dis*S_CD8_A_CD3_MM_CD38_MUT_Br
     d/dt(IFNg) <- +kprod_cd8_a_ifng*CD8_A + kprod_cd4_a_ifng*CD4_A - kdeg_IFNg*IFNg + (kprod_cd4_a_ifng +
        kprod_trgt_ifng)*S_CD4_A_CD28_MM_CD38 + (kprod_cd4_a_ifng + kprod_trgt_ifng)*S_CD4_A_CD28_TRGT_CD38 +
        (kprod_cd4_a_ifng + kprod_cd4_a_ifng)*S_CD4_A_CD3_CD4_A_CD28 + (kprod_cd4_a_ifng + kprod_cd4_em_ifng)*
@@ -8554,12 +8554,12 @@ Abrams_2022_sar442257_qsp <- function() {
     d/dt(TcellDeg) <- +kdeg_CD8_N*CD8_N + kdeg_CD8_EM*CD8_EM + kdeg_CD8_A*CD8_A + kdeg_CD4_N*CD4_N + kdeg_CD4_EM*
       CD4_EM + kdeg_CD4_A*CD4_A
     d/dt(MMcellSyn) <- +kpr_mm*(1 - MM/c_m_mm)*MM
-    d/dt(MMcellDeg) <- +kdeg_MM*MM + kkillmm_cd4*S_CD4_A_CD28_MM_CD38 + kkillmm_cd4*S_CD4_A_CD3_MM_CD28 +
-       kkillmm_cd4*S_CD4_A_CD3_MM_CD38 + kkillmm_cd8*S_CD8_A_CD28_MM_CD38 + kkillmm_cd8*S_CD8_A_CD3_MM_CD28 +
-       kkillmm_cd8*S_CD8_A_CD3_MM_CD38
+    d/dt(MMcellDeg) <- +kdeg_MM*MM + kkill_mm_cd4*S_CD4_A_CD28_MM_CD38 + kkill_mm_cd4*S_CD4_A_CD3_MM_CD28 +
+       kkill_mm_cd4*S_CD4_A_CD3_MM_CD38 + kkill_mm_cd8*S_CD8_A_CD28_MM_CD38 + kkill_mm_cd8*S_CD8_A_CD3_MM_CD28 +
+       kkill_mm_cd8*S_CD8_A_CD3_MM_CD38
     d/dt(TRGTcellSyn) <- 0
-    d/dt(TRGTcellDeg) <- +kdeg_TRGT*TRGT + kkilltrgt_cd4*S_CD4_A_CD28_TRGT_CD38 + kkilltrgt_cd4*S_CD4_A_CD3_TRGT_CD38 +
-       kkilltrgt_cd8*S_CD8_A_CD28_TRGT_CD38 + kkilltrgt_cd8*S_CD8_A_CD3_TRGT_CD38
+    d/dt(TRGTcellDeg) <- +kdeg_TRGT*TRGT + kkill_trgt_cd4*S_CD4_A_CD28_TRGT_CD38 + kkill_trgt_cd4*S_CD4_A_CD3_TRGT_CD38 +
+       kkill_trgt_cd8*S_CD8_A_CD28_TRGT_CD38 + kkill_trgt_cd8*S_CD8_A_CD3_TRGT_CD38
     d/dt(CD3Syn) <- +ksyn_CD8_N*cd3per_cd8 + ksyn_CD8_EM*cd3per_cd8 + kpr_cd8*CD8_A*cd3per_cd8 + ksyn_CD4_N*
       cd3per_cd4 + ksyn_CD4_EM*cd3per_cd4 + kpr_cd4*CD4_A*cd3per_cd4
     d/dt(CD3Deg) <- +kdeg_CD8_N*(R_CD8_N_CD3 + R_CD8_N_CD3_tsAb) + kdeg_CD8_EM*(R_CD8_EM_CD3 + R_CD8_EM_CD3_tsAb) +
@@ -8570,28 +8570,28 @@ Abrams_2022_sar442257_qsp <- function() {
     d/dt(CD28Deg) <- +kdeg_CD8_N*(R_CD8_N_CD28 + R_CD8_N_CD28_tsAb) + kdeg_CD8_EM*(R_CD8_EM_CD28 + R_CD8_EM_CD28_tsAb) +
        kdeg_CD8_A*(R_CD8_A_CD28 + R_CD8_A_CD28_tsAb) + kdeg_CD4_N*(R_CD4_N_CD28 + R_CD4_N_CD28_tsAb) +
        kdeg_CD4_EM*(R_CD4_EM_CD28 + R_CD4_EM_CD28_tsAb) + kdeg_CD4_A*(R_CD4_A_CD28 + R_CD4_A_CD28_tsAb) +
-       kdeg_MM*(R_MM_CD28 + R_MM_CD28_tsAb) + kdeg_TRGT*(R_TRGT_CD28 + R_TRGT_CD28_tsAb) + kkillmm_cd4*
-      (S_CD4_A_CD28_MM_CD38_R_MM_CD28 + S_CD4_A_CD28_MM_CD38_R_MM_CD28_tsAb) + kkilltrgt_cd4*(S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28 +
-       S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb) + kkillmm_cd4*(S_CD4_A_CD3_MM_CD28_R_MM_CD28 + S_CD4_A_CD3_MM_CD28_R_MM_CD28_tsAb) +
-       kkillmm_cd4*S_CD4_A_CD3_MM_CD28_Br + kkillmm_cd4*(S_CD4_A_CD3_MM_CD38_R_MM_CD28 + S_CD4_A_CD3_MM_CD38_R_MM_CD28_tsAb) +
-       kkilltrgt_cd4*(S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28 + S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb) + kkillmm_cd8*
-      (S_CD8_A_CD28_MM_CD38_R_MM_CD28 + S_CD8_A_CD28_MM_CD38_R_MM_CD28_tsAb) + kkilltrgt_cd8*(S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28 +
-       S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb) + kkillmm_cd8*(S_CD8_A_CD3_MM_CD28_R_MM_CD28 + S_CD8_A_CD3_MM_CD28_R_MM_CD28_tsAb) +
-       kkillmm_cd8*S_CD8_A_CD3_MM_CD28_Br + kkillmm_cd8*(S_CD8_A_CD3_MM_CD38_R_MM_CD28 + S_CD8_A_CD3_MM_CD38_R_MM_CD28_tsAb) +
-       kkilltrgt_cd8*(S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28 + S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb)
+       kdeg_MM*(R_MM_CD28 + R_MM_CD28_tsAb) + kdeg_TRGT*(R_TRGT_CD28 + R_TRGT_CD28_tsAb) + kkill_mm_cd4*
+      (S_CD4_A_CD28_MM_CD38_R_MM_CD28 + S_CD4_A_CD28_MM_CD38_R_MM_CD28_tsAb) + kkill_trgt_cd4*(S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28 +
+       S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb) + kkill_mm_cd4*(S_CD4_A_CD3_MM_CD28_R_MM_CD28 + S_CD4_A_CD3_MM_CD28_R_MM_CD28_tsAb) +
+       kkill_mm_cd4*S_CD4_A_CD3_MM_CD28_Br + kkill_mm_cd4*(S_CD4_A_CD3_MM_CD38_R_MM_CD28 + S_CD4_A_CD3_MM_CD38_R_MM_CD28_tsAb) +
+       kkill_trgt_cd4*(S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28 + S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb) + kkill_mm_cd8*
+      (S_CD8_A_CD28_MM_CD38_R_MM_CD28 + S_CD8_A_CD28_MM_CD38_R_MM_CD28_tsAb) + kkill_trgt_cd8*(S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28 +
+       S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD28_tsAb) + kkill_mm_cd8*(S_CD8_A_CD3_MM_CD28_R_MM_CD28 + S_CD8_A_CD3_MM_CD28_R_MM_CD28_tsAb) +
+       kkill_mm_cd8*S_CD8_A_CD3_MM_CD28_Br + kkill_mm_cd8*(S_CD8_A_CD3_MM_CD38_R_MM_CD28 + S_CD8_A_CD3_MM_CD38_R_MM_CD28_tsAb) +
+       kkill_trgt_cd8*(S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28 + S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD28_tsAb)
     d/dt(CD38Syn) <- +kpr_mm*(1 - MM/c_m_mm)*MM*cd38per_mm
     d/dt(CD38Deg) <- +kdeg_MM*(R_MM_CD38 + R_MM_CD38_tsAb) + kdeg_TRGT*(R_TRGT_CD38 + R_TRGT_CD38_tsAb) +
-       kdeg_sCD38*(R_sCD38_CD38 + R_sCD38_CD38_tsAb) + kkillmm_cd4*(S_CD4_A_CD28_MM_CD38_R_MM_CD38 + S_CD4_A_CD28_MM_CD38_R_MM_CD38_tsAb) +
-       kkillmm_cd4*S_CD4_A_CD28_MM_CD38_Br + kkilltrgt_cd4*(S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38 + S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb) +
-       kkilltrgt_cd4*S_CD4_A_CD28_TRGT_CD38_Br + kkillmm_cd4*(S_CD4_A_CD3_MM_CD28_R_MM_CD38 + S_CD4_A_CD3_MM_CD28_R_MM_CD38_tsAb) +
-       kkillmm_cd4*(S_CD4_A_CD3_MM_CD38_R_MM_CD38 + S_CD4_A_CD3_MM_CD38_R_MM_CD38_tsAb) + kkillmm_cd4*
-      S_CD4_A_CD3_MM_CD38_Br + kkilltrgt_cd4*(S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38 + S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb) +
-       kkilltrgt_cd4*S_CD4_A_CD3_TRGT_CD38_Br + kkillmm_cd8*(S_CD8_A_CD28_MM_CD38_R_MM_CD38 + S_CD8_A_CD28_MM_CD38_R_MM_CD38_tsAb) +
-       kkillmm_cd8*S_CD8_A_CD28_MM_CD38_Br + kkilltrgt_cd8*(S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38 + S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb) +
-       kkilltrgt_cd8*S_CD8_A_CD28_TRGT_CD38_Br + kkillmm_cd8*(S_CD8_A_CD3_MM_CD28_R_MM_CD38 + S_CD8_A_CD3_MM_CD28_R_MM_CD38_tsAb) +
-       kkillmm_cd8*(S_CD8_A_CD3_MM_CD38_R_MM_CD38 + S_CD8_A_CD3_MM_CD38_R_MM_CD38_tsAb) + kkillmm_cd8*
-      S_CD8_A_CD3_MM_CD38_Br + kkilltrgt_cd8*(S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38 + S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb) +
-       kkilltrgt_cd8*S_CD8_A_CD3_TRGT_CD38_Br
+       kdeg_sCD38*(R_sCD38_CD38 + R_sCD38_CD38_tsAb) + kkill_mm_cd4*(S_CD4_A_CD28_MM_CD38_R_MM_CD38 + S_CD4_A_CD28_MM_CD38_R_MM_CD38_tsAb) +
+       kkill_mm_cd4*S_CD4_A_CD28_MM_CD38_Br + kkill_trgt_cd4*(S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38 + S_CD4_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb) +
+       kkill_trgt_cd4*S_CD4_A_CD28_TRGT_CD38_Br + kkill_mm_cd4*(S_CD4_A_CD3_MM_CD28_R_MM_CD38 + S_CD4_A_CD3_MM_CD28_R_MM_CD38_tsAb) +
+       kkill_mm_cd4*(S_CD4_A_CD3_MM_CD38_R_MM_CD38 + S_CD4_A_CD3_MM_CD38_R_MM_CD38_tsAb) + kkill_mm_cd4*
+      S_CD4_A_CD3_MM_CD38_Br + kkill_trgt_cd4*(S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38 + S_CD4_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb) +
+       kkill_trgt_cd4*S_CD4_A_CD3_TRGT_CD38_Br + kkill_mm_cd8*(S_CD8_A_CD28_MM_CD38_R_MM_CD38 + S_CD8_A_CD28_MM_CD38_R_MM_CD38_tsAb) +
+       kkill_mm_cd8*S_CD8_A_CD28_MM_CD38_Br + kkill_trgt_cd8*(S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38 + S_CD8_A_CD28_TRGT_CD38_R_TRGT_CD38_tsAb) +
+       kkill_trgt_cd8*S_CD8_A_CD28_TRGT_CD38_Br + kkill_mm_cd8*(S_CD8_A_CD3_MM_CD28_R_MM_CD38 + S_CD8_A_CD3_MM_CD28_R_MM_CD38_tsAb) +
+       kkill_mm_cd8*(S_CD8_A_CD3_MM_CD38_R_MM_CD38 + S_CD8_A_CD3_MM_CD38_R_MM_CD38_tsAb) + kkill_mm_cd8*
+      S_CD8_A_CD3_MM_CD38_Br + kkill_trgt_cd8*(S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38 + S_CD8_A_CD3_TRGT_CD38_R_TRGT_CD38_tsAb) +
+       kkill_trgt_cd8*S_CD8_A_CD3_TRGT_CD38_Br
     d/dt(SynFormation) <- +kf_CD8_N_CD3_CD8_N_CD28*CD8_N*CD8_N + kf_CD8_N_CD3_CD8_EM_CD28*CD8_N*CD8_EM +
        kf_CD8_N_CD3_CD8_A_CD28*CD8_N*CD8_A + kf_CD8_N_CD3_CD4_N_CD28*CD8_N*CD4_N + kf_CD8_N_CD3_CD4_EM_CD28*
       CD8_N*CD4_EM + kf_CD8_N_CD3_CD4_A_CD28*CD8_N*CD4_A + kf_CD8_N_CD3_MM_CD28*CD8_N*MM + kf_CD8_EM_CD3_CD8_N_CD28*

@@ -431,21 +431,21 @@ kd_invitro <- exp(th_iv[["lkd"]])
 translation <- tibble::tribble(
   ~Strain,        ~Organ,   ~knet_invitro, ~knet_invivo, ~slope_invitro, ~slope_invivo,
   "EN591",       "Kidney",
-    knet(exp(th_iv[["lkgen591"]]), kd_invitro),
-    knet(exp(th_mo[["lkg1ken591"]]), exp(th_mo[["lkdken591"]])),
-    th_iv[["slopesen591ph74"]], th_mo[["slopesk"]],
+    knet(exp(th_iv[["lkg_en591"]]), kd_invitro),
+    knet(exp(th_mo[["lkg1ken591"]]), exp(th_mo[["lkdk_en591"]])),
+    th_iv[["slope_s_en591_ph74"]], th_mo[["slope_sk"]],
   "EN591",       "Bladder",
-    knet(exp(th_iv[["lkgen591"]]), kd_invitro),
-    knet(exp(th_mo[["lkg1ben591"]]), exp(th_mo[["lkdben591"]])),
-    th_iv[["slopesen591ph6"]], th_mo[["slopesb"]],
+    knet(exp(th_iv[["lkg_en591"]]), kd_invitro),
+    knet(exp(th_mo[["lkg1ben591"]]), exp(th_mo[["lkdb_en591"]])),
+    th_iv[["slope_s_en591_ph6"]], th_mo[["slope_sb"]],
   "ATCC 700336", "Kidney",
-    knet(exp(th_iv[["lkgatcc"]]), kd_invitro),
-    knet(exp(th_mo[["lkg1katcc"]]), exp(th_mo[["lkdkatcc"]])),
-    th_iv[["slopesatcc"]], th_mo[["slopesk"]],
+    knet(exp(th_iv[["lkg_atcc"]]), kd_invitro),
+    knet(exp(th_mo[["lkg1k_atcc"]]), exp(th_mo[["lkdk_atcc"]])),
+    th_iv[["slope_s_atcc"]], th_mo[["slope_sk"]],
   "ATCC 700336", "Bladder",
-    knet(exp(th_iv[["lkgatcc"]]), kd_invitro),
-    knet(exp(th_mo[["lkg1batcc"]]), exp(th_mo[["lkdbatcc"]])),
-    th_iv[["slopesatcc"]], th_mo[["slopesb"]]
+    knet(exp(th_iv[["lkg_atcc"]]), kd_invitro),
+    knet(exp(th_mo[["lkg1batcc"]]), exp(th_mo[["lkdb_atcc"]])),
+    th_iv[["slope_s_atcc"]], th_mo[["slope_sb"]]
 ) |>
   dplyr::mutate(
     `Net-growth reduction (%)` = 100 * (1 - knet_invivo / knet_invitro),

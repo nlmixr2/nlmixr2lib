@@ -126,7 +126,7 @@ Kim_2022_SCR430_rat_repeatedDosing_pbpk <- function() {
     # ------------------------------------------------------------------
     q_liver <- fixed(3.69)
     label("Hepatic blood flow Qh (L/h/kg)") # Table 3 Blood flow Liver 3.69 L/h/kg [ref 28]; Section 2.7 Qh 3.69 L/h/kg
-    v_is_liver <- fixed(0.01)
+    v_liver_extracellular <- fixed(0.01)
     label("Liver extracellular space volume Vhe, sum of five units (L/kg)") # Table 3 'Extracellular space in the liver' 0.01 L/kg [ref 44]
     v_int_liver <- fixed(0.027)
     label("Hepatocyte volume Vhc, sum of five units (L/kg)") # Table 3 'Hepatocytes' 0.027 L/kg [ref 44]; with Vhe sums to Table 3 Liver 0.037 L/kg
@@ -196,7 +196,7 @@ Kim_2022_SCR430_rat_repeatedDosing_pbpk <- function() {
     fub <- fup / bpr
     ps_upt <- sf_ps * (ps_inf_act + ps_dif)
     ps_eff <- sf_ps * ps_dif
-    v_is_seg <- v_is_liver / 5
+    v_is_seg <- v_liver_extracellular / 5
     v_int_seg <- v_int_liver / 5
 
     # 3. Concentrations (mg/L = ug/mL)

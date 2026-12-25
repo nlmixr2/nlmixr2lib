@@ -99,7 +99,7 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
     label("Arterial blood volume; V_ab (mL)") # Table S2 V_ab = 0.8585 mL (50 percent of total blood volume)
     v_venous <- fixed(0.8585)
     label("Venous blood volume; V_vb (mL)") # Table S2 V_vb = 0.8585 mL (50 percent of total blood volume)
-    l_lung <- fixed(0.746)
+    q_lymph_lung <- fixed(0.746)
     label("Lung lymph flow; L_Lungs (mL/h)") # Table S2 L_Lungs = 0.746 mL/hr
     v_lung_vascular <- fixed(0.0536)
     label("Lung vascular volume; Vv_Lungs (mL)") # Table S2 Vv_Lungs = 0.0536 mL
@@ -111,7 +111,7 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
     label("T cell elimination rate constant in the lung interstitium; k_el (1/h)") # Table S2 k_eli = 0.84 1/hr (Zhu 1996)
     q_other <- fixed(678)
     label("Blood flow into other tissues; Q_ot (mL/h)") # Table S2 Q_ot = 678 mL/hr
-    l_other <- fixed(0.904)
+    q_lymph_other <- fixed(0.904)
     label("Lymph flow of other tissues; L_ot (mL/h)") # Table S2 L_ot = 0.904 mL/hr
     v_other_vascular <- fixed(1.432)
     label("Vascular volume of other tissues; Vv_ot (mL)") # Table S2 Vv_ot = 1.432 mL
@@ -123,9 +123,9 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
     label("Total lymph flow through the lymph nodes; L_total_Lymph (mL/h)") # Table S2 L_total_Lymph = 1.65 mL/hr
     lv_lnode <- fixed(log(0.113))
     label("Total lymph node volume; Vtotal_LN (mL)") # Table S2 Vtotal_LN = 0.113 mL
-    l_pleural <- fixed(0.033)
+    q_lymph_pleural_space <- fixed(0.033)
     label("Pleural space lymph flow; L_PS (mL/h)") # Table S2 L_PS = 0.033 mL/hr (2 percent of lung lymph, as in dogs; Miserocchi 1997)
-    vi_pleural <- fixed(0.00728)
+    v_pleural_space <- fixed(0.00728)
     label("Pleural cavity volume; Vi_PS (mL)") # Table S2 Vi_PS = 0.00728 mL (human 0.26 mL/kg; Noppen 2000)
 
     # ---------------------------------------------------------------------
@@ -192,7 +192,7 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
     # Tumor volume adds to the pleural distribution volume (Supplementary
     # Model Equations, Compartment 6).
     v_tumor <- v_cell_tumor * tumor / (1 - f_isf_tumor)
-    v_pleural <- vi_pleural + v_tumor
+    v_pleural <- v_pleural_space + v_tumor
 
     c_arterial <- a_arterial / v_arterial
     c_venous <- a_venous / v_venous
@@ -208,16 +208,16 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
     proliferation <- kpro / (1 + tumor / ki) * complex
 
     d/dt(a_arterial) <- c_lung_vas * q_blood - c_arterial * q_other
-    d/dt(a_venous) <- c_other_vas * (q_other - l_other) + c_lnode * l_lymph -
-      c_venous * (q_blood + l_lung)
-    d/dt(vp_lung) <- c_venous * (q_blood + l_lung) - j_lung * vp_lung - c_lung_vas * q_blood
-    d/dt(is_lung) <- j_lung * vp_lung - c_lung_int * (l_lung - l_pleural) - kel * is_lung -
+    d/dt(a_venous) <- c_other_vas * (q_other - q_lymph_other) + c_lnode * l_lymph -
+      c_venous * (q_blood + q_lymph_lung)
+    d/dt(vp_lung) <- c_venous * (q_blood + q_lymph_lung) - j_lung * vp_lung - c_lung_vas * q_blood
+    d/dt(is_lung) <- j_lung * vp_lung - c_lung_int * (q_lymph_lung - q_lymph_pleural_space) - kel * is_lung -
       j_pleural * is_lung
-    d/dt(vp_other) <- c_arterial * q_other - j_other * vp_other - c_other_vas * (q_other - l_other)
-    d/dt(is_other) <- j_other * vp_other - c_other_int * l_other
-    d/dt(lnode) <- c_lung_int * (l_lung - l_pleural) + l_pleural / r_pleural * c_pleural +
-      c_other_int * l_other - c_lnode * l_lymph
-    d/dt(pleural_space) <- j_pleural * is_lung - l_pleural / r_pleural * c_pleural - binding +
+    d/dt(vp_other) <- c_arterial * q_other - j_other * vp_other - c_other_vas * (q_other - q_lymph_other)
+    d/dt(is_other) <- j_other * vp_other - c_other_int * q_lymph_other
+    d/dt(lnode) <- c_lung_int * (q_lymph_lung - q_lymph_pleural_space) + q_lymph_pleural_space / r_pleural * c_pleural +
+      c_other_int * q_lymph_other - c_lnode * l_lymph
+    d/dt(pleural_space) <- j_pleural * is_lung - q_lymph_pleural_space / r_pleural * c_pleural - binding +
       koff * complex + kkill * complex + proliferation
     d/dt(tumor) <- kg * (tumor - complex) - kkill * complex
     d/dt(complex) <- binding - koff * complex - kkill * complex

@@ -329,7 +329,7 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
   - `SALIVA` -- Nguyen 2026 supplementary Table S7 `$MODEL COMP = (SALIVA)`; the same paper's Figure 1 calls it "the saliva bio-compartment".
   - `Contamination` -- Kruizinga 2022 Equations 1 and 3 ("saliva contamination compartment").
 - **Example models:** `Guan_2020_oxitriptan.R` (the observation output `Csaliva` only, with no `saliva` state: salivary cortisol is an algebraic power function of free serum cortisol, `Csaliva <- rsaliva * Cfree_cortisol^pow_saliva`, in nmol/L), `Nguyen_2026_linezolid.R` (founding example; oral linezolid in MDR-TB, saliva carried as a driven hypothetical effect compartment sharing the central volume), `Kruizinga_2022_clonazepam.R` (oral-solution residue left in the mouth: dosed directly with the fraction `fcontam_saliva` of the dose, emptied by `kel_saliva`, 1 mL fixed volume, not connected to `central`; the plasma-driven part of the saliva concentration is algebraic, `Cc * fsaliva`).
-- **Notes:** Distinct from two neighbours that are deliberately different things. `salivary_gland` is the lumped salivary-gland *tissue* state of PSMA radioligand dosimetry models (`Siebinga_2023_lu177psma617.R`) -- gland parenchyma, not the secreted fluid. `fsaliva` / `lfsaliva` in `parameter-names.md` is the saliva:plasma *scale factor* for the no-kinetics case (`Xu_2023_busulfan.R`), and that entry rules itself out whenever a paper retains a separate compartment with its own rate constants, which is exactly the `saliva` case. The two structures are genuinely competing model forms and papers split both ways on the same question: Xu 2023 selected the scale factor over a distinct saliva compartment for busulfan (dOFV = -82.52), while Nguyen 2026 selected the distinct compartment over the scale factor for linezolid (d-2LL = -43.084, 2 df, p < 0.001). The canonical name carries no commitment as to whether the saliva state is mass-balance-coupled to central or driven (non-depleting) -- Nguyen 2026 is the latter -- nor to whether it has its own volume; when it shares the central volume, write `Csaliva <- saliva / vc`. Registered alongside the bare fluid-matrix compartments `csf`, `isf`, `ecf`, `elf`, `milk` and `urine`; `saliva` was already in the `specimenVocabulary` of `R/conventions.R` as a matrix before it became a compartment. Ratified 2026-09-02 with the Nguyen 2026 extraction.
+- **Notes:** Distinct from two neighbours that are deliberately different things. `salivary_gland` is the lumped salivary-gland *tissue* state of PSMA radioligand dosimetry models (`Siebinga_2023_lu177psma617.R`) -- gland parenchyma, not the secreted fluid. `kp_saliva` / `lkp_saliva` in `parameter-names.md` is the saliva:plasma *scale factor* for the no-kinetics case (`Xu_2023_busulfan.R`), and that entry rules itself out whenever a paper retains a separate compartment with its own rate constants, which is exactly the `saliva` case. The two structures are genuinely competing model forms and papers split both ways on the same question: Xu 2023 selected the scale factor over a distinct saliva compartment for busulfan (dOFV = -82.52), while Nguyen 2026 selected the distinct compartment over the scale factor for linezolid (d-2LL = -43.084, 2 df, p < 0.001). The canonical name carries no commitment as to whether the saliva state is mass-balance-coupled to central or driven (non-depleting) -- Nguyen 2026 is the latter -- nor to whether it has its own volume; when it shares the central volume, write `Csaliva <- saliva / vc`. Registered alongside the bare fluid-matrix compartments `csf`, `isf`, `ecf`, `elf`, `milk` and `urine`; `saliva` was already in the `specimenVocabulary` of `R/conventions.R` as a matrix before it became a compartment. Ratified 2026-09-02 with the Nguyen 2026 extraction.
 
 ### peritoneum (**canonical peritoneal-cavity fluid compartment**)
 - **Type:** compartment
@@ -343,7 +343,7 @@ The following pattern constants remain hard-coded in `R/conventions.R::.nlmixr2l
 
 ### synovial (**canonical synovial-fluid compartment**)
 - **Type:** compartment
-- **Role:** Synovial fluid of a joint as a kinetically distinct, mass-balanced state: the space an intra-articular dose is injected into and the matrix a joint aspirate samples. Exchanges with plasma `central` through the influx / efflux permeation pair `clin_synovial` / `clef_synovial` (see `lclin_<tissue>` in `parameter-names.md`), has its own volume `v_synovial`, and is observed as `Csynovial` with a `propSd_Csynovial` residual.
+- **Role:** Synovial fluid of a joint as a kinetically distinct, mass-balanced state: the space an intra-articular dose is injected into and the matrix a joint aspirate samples. Exchanges with plasma `central` through the influx / efflux permeation pair `ps_synovial_influx` / `ps_synovial_efflux` (see `lclin_<tissue>` in `parameter-names.md`), has its own volume `v_synovial`, and is observed as `Csynovial` with a `propSd_Csynovial` residual.
 - **Source aliases:**
   - `C2` / `V2` -- Liu 2026 Methods Eqs. 1-3 and Figure 1 ('Synovial fluid (V2)').
   - `joint` -- `Yu_2026_dexamethasone_horse_mpbpk.R` names the same space with an unregistered paper-specific `joint` (and `joint_inflamed1..3`), already observed there as `Csynovial` / `propSd_Csynovial`.
@@ -461,14 +461,14 @@ The `brain_<region>` namespace was adopted 2026-05-28 to disambiguate brain-anat
 
 ### brain_cell_membrane (**canonical brain cell-membrane phospholipid compartment**)
 - **Type:** compartment
-- **Role:** Non-specific phospholipid binding compartment representing the brain cell membranes, introduced in LeiCNS-PK3.0 to replace the instantaneous "binding factor" of LeiCNS-PK1.0. It sits between `brain_ecf` and `brain_icf` and exchanges with BOTH faces using the same water-to-oil / oil-to-water clearance pair (`CL_wo` = `P0` x `SA_BCM`, `CL_ow` = `CL_wo` / 10^logP), so at equilibrium the membrane-to-ECF concentration ratio equals the octanol/water partition coefficient. Its volume is the brain phospholipid volume fraction (0.05) times total brain volume.
+- **Role:** Non-specific phospholipid binding compartment representing the brain cell membranes, introduced in LeiCNS-PK3.0 to replace the instantaneous "binding factor" of LeiCNS-PK1.0. It sits between `brain_ecf` and `brain_icf` and exchanges with BOTH faces using the same water-to-oil / oil-to-water clearance pair (`CL_wo` = `P0` x `sa_bcm`, `CL_ow` = `CL_wo` / 10^logP), so at equilibrium the membrane-to-ECF concentration ratio equals the octanol/water partition coefficient. Its volume is the brain phospholipid volume fraction (0.05) times total brain volume.
 - **Source aliases:** `BCM`, `brain_BCM`, `brainCellMembrane`, `phospholipid`.
 - **Example models:** `Saleh_2023_quinidine_mouse_pbpk.R` (founding example; the LeiCNS-PK3.0 mouse family, 10 drugs).
 - **Notes:** Named for the anatomical structure rather than the binding substance so it composes with the `brain_<region>` namespace. Because equilibration across the membrane is fast (half-life well under a minute for lipophilic drugs), this state is numerically near-instantaneous; it is nonetheless carried explicitly because it is what makes the intra-brain steady-state identity `P_oct/water = C_BCM / (C_ECF x PHF_ECF)` hold.
 
 ### brain_lysosome (**canonical brain lysosomal compartment**)
 - **Type:** compartment
-- **Role:** Aggregate acidic lysosomal space of the brain cells (pH 5.5) in whole-CNS PBPK models that account for lysosomal trapping of basic drugs. Exchanges only with `brain_icf` across the lysosomal membrane at `Q_LYSO` = `P0` x `SA_LYSO`, with the neutral fraction on each side (`PHF_ICF`, `PHF_LYS`) gating the transfer; the large pH gradient is what drives accumulation of bases. Mouse volume is 1.25 percent of the brain ICF volume (3.6 uL).
+- **Role:** Aggregate acidic lysosomal space of the brain cells (pH 5.5) in whole-CNS PBPK models that account for lysosomal trapping of basic drugs. Exchanges only with `brain_icf` across the lysosomal membrane at `Q_LYSO` = `P0` x `sa_lyso`, with the neutral fraction on each side (`PHF_ICF`, `PHF_LYS`) gating the transfer; the large pH gradient is what drives accumulation of bases. Mouse volume is 1.25 percent of the brain ICF volume (3.6 uL).
 - **Source aliases:** `lysosome`, `LYSO`, `brain_LYS`.
 - **Example models:** `Saleh_2023_quinidine_mouse_pbpk.R` (founding example; the LeiCNS-PK3.0 mouse family, 10 drugs).
 - **Notes:** Prefixed under the `brain_<region>` namespace even though lysosomes are subcellular rather than anatomical regions, so that the whole intra-brain unit (`brain_ecf` / `brain_cell_membrane` / `brain_icf` / `brain_lysosome`) shares one prefix. A non-brain lysosomal compartment in a whole-body PBPK model would need its own registered name.
@@ -481,7 +481,7 @@ The `brain_<region>` namespace was adopted 2026-05-28 to disambiguate brain-anat
 
 ### brain_vascular (**canonical brain vascular compartment**)
 - **Type:** compartment
-- **Role:** Drug in cerebral capillary blood (volume `Vbv`, fed by cerebral blood flow `CLbv` from systemic central) in hybrid physiology-based PK-PD models that resolve the blood-brain barrier transport as two coupled states. In whole-CNS PBPK models this is also the brain microvasculature: the intravascular space that exchanges with systemic plasma at cerebral blood flow `Q_CBF` and is the donor compartment for BOTH the blood-brain barrier and the blood-CSF barrier.
+- **Role:** Drug in cerebral capillary blood (volume `Vbv`, fed by cerebral blood flow `CLbv` from systemic central) in hybrid physiology-based PK-PD models that resolve the blood-brain barrier transport as two coupled states. In whole-CNS PBPK models this is also the brain microvasculature: the intravascular space that exchanges with systemic plasma at cerebral blood flow `q_brain` and is the donor compartment for BOTH the blood-brain barrier and the blood-CSF barrier.
 - **Source aliases:** `brain_MV`, `brainMV`, `MV`, `microvasculature`.
 - **Example models:** `Johnson_2011_olanzapine_rat.R`; `Saleh_2023_quinidine_mouse_pbpk.R` (LeiCNS-PK3.0 mouse family, where the compartment is the paper's `brainMV`, volume 5 uL).
 - **Notes:** The LeiCNS-PK3.0 family's `brainMV` is this role, not a new one -- it holds the total drug concentration in cerebral capillary blood and the unbound driving concentration is `fu_plasma` times the total. A separate `brain_mv` canonical was proposed during extraction of the LeiCNS mouse family and rejected as a synonym of this entry.
@@ -500,7 +500,7 @@ Adopted 2026-08-06 with the first lactation model in the library (`Wattanakul_20
 
 A lactation-transfer model has two structurally distinct sides. The maternal side is an ordinary popPK model plus one breast-milk compartment per analyte; that compartment is a physiologic matrix like `csf` or `isf`, so it gets the bare canonical `milk` (metabolite forms `milk_<metab>`). The infant side is a *second person's* complete PK model carried inside the same model object, so bare compartment names would collide with the mother's: `central` would be ambiguous between the two members of the dyad. The `infant_<canonical>` prefix resolves this the same way `brain_<region>` resolves the bare-`cortex` collision -- every canonical compartment name may be prefixed with `infant_` to denote the breastfed-partner copy of that state, and metabolite suffixes compose normally (`infant_central_<metab>`).
 
-The corresponding derived observation variables are `Cmilk` / `Cmilk_<metab>` and `Cinfant` / `Cinfant_<metab>`. Infant-partner covariates are `WT_INFANT` and `AGE_INFANT` (see `covariate-columns.md`); the milk-transfer parameters are `lq_milk`, `pcmilk`, `cfcap`, and `kmilkinf` (see `parameter-names.md`).
+The corresponding derived observation variables are `Cmilk` / `Cmilk_<metab>` and `Cinfant` / `Cinfant_<metab>`. Infant-partner covariates are `WT_INFANT` and `AGE_INFANT` (see `covariate-columns.md`); the milk-transfer parameters are `lq_milk`, `kp_milk`, `cfcap`, and `kmilkinf` (see `parameter-names.md`).
 
 ### milk (**canonical breast-milk compartment**)
 - **Type:** compartment
@@ -1784,28 +1784,28 @@ A continuous-time Markov model (CTMM) of a categorical status written as ODEs ca
 
 ### BMD_LS (**canonical lumbar-spine bone mineral density**)
 - **Type:** compartment
-- **Role:** Lumbar-spine (L2-L4) bone mineral density ODE state, reported in g/cm^2. Used by mechanistic bone-remodelling models that treat the lumbar-spine DXA region as an ODE compartment distinct from the femoral-neck / total-hip region (Berkhout 2015 indirect-response BMD equation, driven by relative osteoblast (`osteoblast`) production coefficient D_AOB and relative osteoclast (`osteoclast`) degradation coefficient D_AOC). The state's initial condition is a BMI-corrected baseline `BMD_LS_0 * (1 + BMI_frac_LS * (BMI - BMI_ref))` with exponential IIV.
+- **Role:** Lumbar-spine (L2-L4) bone mineral density ODE state, reported in g/cm^2. Used by mechanistic bone-remodelling models that treat the lumbar-spine DXA region as an ODE compartment distinct from the femoral-neck / total-hip region (Berkhout 2015 indirect-response BMD equation, driven by relative osteoblast (`osteoblast`) production coefficient D_AOB and relative osteoclast (`osteoclast`) degradation coefficient D_AOC). The state's initial condition is a BMI-corrected baseline `bmd_ls_0 * (1 + bmi_frac_ls * (BMI - BMI_ref))` with exponential IIV.
 - **Source aliases:** `LS-BMD`, `LSBMD`, `B_LSBMD` (Berkhout 2015 NONMEM compartment name).
 - **Example models:** `Berkhout_2015_osteoporosis_placebo_qsp.R`., `AbbasSuleiman_2020_elagolix.R` (indirect-response state started at the individual baseline BMD; the paper writes the same equation for the relative BMD R = BMD_LS / baseline)
 - **Notes:** Capitalisation matches the parent `BMD` canonical. Founding example Berkhout 2015 (doi:10.1002/psp4.12006). Distinct from the general `BMD` canonical (algebraic in Plan 2012; ODE state here) by anatomical region.
 
 ### BMD_TH (**canonical total-hip bone mineral density**)
 - **Type:** compartment
-- **Role:** Total-hip (femoral neck + trochanter + intertrochanteric area) bone mineral density ODE state, reported in g/cm^2. Sibling of `BMD_LS` for models with two co-fit DXA regions (Berkhout 2015 indirect-response BMD equation). Same functional form as `BMD_LS` with independent baseline (`BMD_TH_0`), BMI covariate coefficient (`BMI_frac_TH`), and turnover rate (`k_in_TH`); the two states share the D_AOB / D_AOC osteoblast / osteoclast coupling coefficients.
+- **Role:** Total-hip (femoral neck + trochanter + intertrochanteric area) bone mineral density ODE state, reported in g/cm^2. Sibling of `BMD_LS` for models with two co-fit DXA regions (Berkhout 2015 indirect-response BMD equation). Same functional form as `BMD_LS` with independent baseline (`bmd_th_0`), BMI covariate coefficient (`bmi_frac_th`), and turnover rate (`k_in_th`); the two states share the D_AOB / D_AOC osteoblast / osteoclast coupling coefficients.
 - **Source aliases:** `TH-BMD`, `THBMD`, `B_THBMD` (Berkhout 2015 NONMEM compartment name).
 - **Example models:** `Berkhout_2015_osteoporosis_placebo_qsp.R`.
 - **Notes:** Founding example Berkhout 2015 (doi:10.1002/psp4.12006).
 
 ### osteoblast (**canonical relative active-osteoblast state (bone-remodelling QSP)**)
 - **Type:** compartment
-- **Role:** Dimensionless relative active-osteoblast state (y = B / B_0) in reduced Lemaire / Post 2013 bone-remodelling QSP models. Starts at 1 at menopause onset (baseline). Driven by k_B * (piz1 - y) where piz1 = pi_z / pi_1 and pi_z = z / (z + z_s). Feeds the BSAP transducer (`BSAP = BSAP_0 * y^q_BSAP`) and the BMD indirect-response production term (`(1 + D_AOB * osteoblast)`).
+- **Role:** Dimensionless relative active-osteoblast state (y = B / B_0) in reduced Lemaire / Post 2013 bone-remodelling QSP models. Starts at 1 at menopause onset (baseline). Driven by k_B * (piz1 - y) where piz1 = pi_z / pi_1 and pi_z = z / (z + z_s). Feeds the BSAP transducer (`BSAP = bsap_0 * y^q_BSAP`) and the BMD indirect-response production term (`(1 + d_aob * osteoblast)`).
 - **Source aliases:** `y`, `AOB`, `BM_AOR` (Berkhout 2015 NONMEM compartment name).
 - **Example models:** `Berkhout_2015_osteoporosis_placebo_qsp.R`.
 - **Notes:** Founding example Berkhout 2015 (doi:10.1002/psp4.12006); the state originates in the mechanistic model of Lemaire et al. J Theor Biol 2004 as reduced by Schmidt et al. 2011 and applied to placebo-arm osteoporosis by Post et al. 2013 / Berkhout et al. 2015. Sibling state `osteoclast`.
 
 ### osteoclast (**canonical relative active-osteoclast state (bone-remodelling QSP)**)
 - **Type:** compartment
-- **Role:** Dimensionless relative active-osteoclast state (z = C / C_0) in reduced Lemaire / Post 2013 bone-remodelling QSP models. Starts at 1 at menopause onset (baseline). Driven by D_A * pi_1 * (fdbf - piz1 * z) where fdbf = (y * (1 + b_baseline) / (1 + f(t) * piz1^2)) * PCa carries the disease-progression `f(t) = exp(-k_estrogen * t)` and the placebo (calcium) modulation `PCa`. Feeds the NTX transducer (`NTX = NTX_0 * z^q_NTX`) and the BMD indirect-response degradation term (`(1 + D_AOC * osteoclast)`).
+- **Role:** Dimensionless relative active-osteoclast state (z = C / C_0) in reduced Lemaire / Post 2013 bone-remodelling QSP models. Starts at 1 at menopause onset (baseline). Driven by D_A * pi_1 * (fdbf - piz1 * z) where fdbf = (y * (1 + b_baseline) / (1 + f(t) * piz1^2)) * PCa carries the disease-progression `f(t) = exp(-k_estrogen * t)` and the placebo (calcium) modulation `PCa`. Feeds the NTX transducer (`NTX = ntx_0 * z^q_NTX`) and the BMD indirect-response degradation term (`(1 + d_aoc * osteoclast)`).
 - **Source aliases:** `z`, `AOC`, `BN_AOB` (Berkhout 2015 NONMEM compartment name; note the paper's NONMEM $MODEL block has a typographic swap of AOR / AOB labels between compartments 2 and 3 but the equations DADT(2) / DADT(3) match this canonical assignment where osteoblast is `y` and osteoclast is `z`).
 - **Example models:** `Berkhout_2015_osteoporosis_placebo_qsp.R`.
 - **Notes:** Founding example Berkhout 2015 (doi:10.1002/psp4.12006). Sibling state `osteoblast`.
@@ -1935,7 +1935,7 @@ PBPK organ-amount compartments used by mass-balance whole-body PBPK extractions.
 - **Source aliases:**
   - `sp` -- Boger 2018 (Appendix S1 Eq. S8 and the deposited `+phys/pbpk.csv` compartment key).
 - **Example models:** `Boger_2018_inhaled_pbpk.R` (founding example).
-- **Notes:** Routine spelled-out-organ extension of the `a_<organ>` namespace, added alongside the already-registered `a_liver`, `a_kidney`, `a_heart`, `a_brain` and `a_gut`. Pair with `kpspleen` and `qspleen`; the corresponding membrane-limited sub-compartment prefix (`bc_spleen`, `is_spleen`, ...) already exists in `pbpkSubCompartmentRegex`.
+- **Notes:** Routine spelled-out-organ extension of the `a_<organ>` namespace, added alongside the already-registered `a_liver`, `a_kidney`, `a_heart`, `a_brain` and `a_gut`. Pair with `kp_spleen` and `q_spleen`; the corresponding membrane-limited sub-compartment prefix (`bc_spleen`, `is_spleen`, ...) already exists in `pbpkSubCompartmentRegex`.
 
 ### a_venous (**canonical PBPK venous-blood compartment**)
 - **Type:** compartment
@@ -2113,7 +2113,7 @@ PBPK organ-amount compartments used by mass-balance whole-body PBPK extractions.
 
 ### a_conducting_airway (**canonical PBPK conducting-airway submucosa compartment**)
 - **Type:** compartment
-- **Role:** Perfused submucosal tissue of the conducting airways (trachea and bronchi) in respiratory-tract PBPK extractions. Flow-limited against arterial blood on its own fractional blood flow `QCAC`.
+- **Role:** Perfused submucosal tissue of the conducting airways (trachea and bronchi) in respiratory-tract PBPK extractions. Flow-limited against arterial blood on its own fractional blood flow `fq_conducting_airway`.
 - **Source aliases:**
   - `ACAS` / `CVCAS` -- Salehi 2025 and Rostami 2022 nicotine PBPK MCSim listings.
 - **Example models:** `Salehi_2025_nicotine_pbpk.R` (founding example).
@@ -2121,7 +2121,7 @@ PBPK organ-amount compartments used by mass-balance whole-body PBPK extractions.
 
 ### a_transitional_airway (**canonical PBPK transitional-airway submucosa compartment**)
 - **Type:** compartment
-- **Role:** Perfused submucosal tissue of the transitional (bronchiolar) airways, between the conducting airways and the alveolar region. Flow-limited against arterial blood on its own fractional blood flow `QTAC`.
+- **Role:** Perfused submucosal tissue of the transitional (bronchiolar) airways, between the conducting airways and the alveolar region. Flow-limited against arterial blood on its own fractional blood flow `fq_transitional_airway`.
 - **Source aliases:**
   - `ATAS` / `CVTAS` -- Salehi 2025 and Rostami 2022 nicotine PBPK MCSim listings.
 - **Example models:** `Salehi_2025_nicotine_pbpk.R` (founding example).
@@ -4649,7 +4649,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Role:** Indirect-response turnover state and single-output PD endpoint for the MOTHER NAS (Modification of Finnegan / Modified Neonatal Abstinence Scoring) severity score in neonatal opioid withdrawal syndrome (NOWS). The state carries the ODE `d/dt(nows) = kin * (1 + nowst) - kout * nows * effect_drug` (Eudy-Byrne 2021 Results / Model development), where `nowst = nowsmax * exp(-nowsm * PNA_days)` describes the natural withdrawal-severity decay with postnatal age and `effect_drug = 1 + emax * C / (ec50 + C)` describes opioid-agonist stimulation of NAS-score elimination.
 - **Source aliases:** `NOWS`, `MOTHER_NAS`, `MNAS`, `NAS` -- equivalent paper notation for the same clinical scoring endpoint. NOWS = Neonatal Opioid Withdrawal Syndrome; NAS = Neonatal Abstinence Syndrome (older synonymous term); MOTHER NAS = the specific 19-item Modified Neonatal Abstinence scoring instrument used in the MOTHER, BBORN, and BPHORE clinical trials.
 - **Example models:** `EudyByrne_2021_buprenorphine.R`.
-- **Notes:** Companion paper-specific parameters `nowsmax` (unitless score baseline at PNA = 0) and `nowsm` (natural NAS decay rate, 1/day) live in `parameter-names.md`. Holds a NAS severity score (unitless integer scale, typically 0-40), not a drug concentration; the paired drug driver is buprenorphine plasma concentration supplied via the covariate `Cbuprenorphine`.
+- **Notes:** Companion paper-specific parameters `nowsmax` (unitless score baseline at PNA = 0) and `nowsm` (natural NAS decay rate, 1/day) live in `parameter-names.md`. Holds a NAS severity score (unitless integer scale, typically 0-40), not a drug concentration; the paired drug driver is buprenorphine plasma concentration supplied via the covariate `CP_BUPRENORPHINE_NGML`.
 
 ---
 
@@ -5939,7 +5939,7 @@ One family in this section is validated by shape rather than by enumeration -- s
 
 ### skin_fat (**canonical bare lumped skin + fat compartment**)
 - **Type:** compartment
-- **Role:** Skin and subcutaneous fat lumped into a **single** well-stirred tissue compartment carrying one volume, one plasma flow and one tissue:plasma partition coefficient. Distinct from the separate bare `skin` and `adipose` canonicals: this is the combined tissue, used when a source model does not resolve the two organs independently. Use it only when the source genuinely lumps them -- a model that reports separate partition coefficients for skin and fat must use `skin` + `adipose`. The motivating case is veterinary residue-depletion PBPK: "skin and fat in natural proportions" is the statutory edible-tissue matrix against which both the Chinese (GB 31650) and European (Reg. 37/2010) maximum residue limits for poultry are set, so the combined tissue is the regulated unit and cannot be split without inventing per-organ partition coefficients the source does not report. Component volume fractions may still be documented separately (e.g. Yang 2023 Table 4 gives `Vcsk` 13.38% and `Vcfa` 13.40% of body weight, summing to the 26.78% of the combined compartment) while the ODE system carries exactly one state. Expected to recur across the poultry and swine residue-PBPK family. The associated partition coefficient follows the `lk_<organ>` pattern as `lk_skf`.
+- **Role:** Skin and subcutaneous fat lumped into a **single** well-stirred tissue compartment carrying one volume, one plasma flow and one tissue:plasma partition coefficient. Distinct from the separate bare `skin` and `adipose` canonicals: this is the combined tissue, used when a source model does not resolve the two organs independently. Use it only when the source genuinely lumps them -- a model that reports separate partition coefficients for skin and fat must use `skin` + `adipose`. The motivating case is veterinary residue-depletion PBPK: "skin and fat in natural proportions" is the statutory edible-tissue matrix against which both the Chinese (GB 31650) and European (Reg. 37/2010) maximum residue limits for poultry are set, so the combined tissue is the regulated unit and cannot be split without inventing per-organ partition coefficients the source does not report. Component volume fractions may still be documented separately (e.g. Yang 2023 Table 4 gives `Vcsk` 13.38% and `Vcfa` 13.40% of body weight, summing to the 26.78% of the combined compartment) while the ODE system carries exactly one state. Expected to recur across the poultry and swine residue-PBPK family. The associated partition coefficient follows the `lk_<organ>` pattern as `lkp_skin_fat`.
 - **Source aliases:** `skin + fat`, `skin+fat`, `sf` (Yang 2023 subscript).
 - **Example models:** `Yang_2023_diclazuril_chicken_pbpk.R` (founding example).
 
@@ -6578,7 +6578,7 @@ State variables specific to the Cardilin combination radiation + radiosensitizer
 
 ### rad_dose_cum (**canonical accumulated effective radiation dose**)
 - **Type:** compartment
-- **Role:** Accumulated effective radiation dose (Gy). Starts at 0 and, at each fraction, jumps by the fraction dose scaled by any radiosensitizer enhancement (Cardilin 2019 Eq. 7: `IR_Tot(t+) = IR_Tot(t-) + (1 + b C) D`), driven through the same `rad_depot` trigger so that `d/dt(rad_dose_cum) <- (1 + b * Cc) * radDose * krad * rad_depot`. It never decays and feeds a permanent growth inhibition such as `exp(-gamma * rad_dose_cum)`.
+- **Role:** Accumulated effective radiation dose (Gy). Starts at 0 and, at each fraction, jumps by the fraction dose scaled by any radiosensitizer enhancement (Cardilin 2019 Eq. 7: `IR_Tot(t+) = IR_Tot(t-) + (1 + b C) D`), driven through the same `rad_depot` trigger so that `d/dt(rad_dose_cum) <- (1 + b * Cc) * rad_dose * krad * rad_depot`. It never decays and feeds a permanent growth inhibition such as `exp(-gamma * rad_dose_cum)`.
 - **Source aliases:**
   - `IR_Tot` -- Cardilin 2019 notation (Eqs. 4, 7, 8).
 - **Example models:** `Cardilin_2019_radiation_radiosensitizer_mouse.R` (founding example; the permanent growth inhibition of Eq. 4, `kg * exp(-gamma * IR_Tot)`), `Baaz_2023_radiation_radiosensitizer_mouse.R` (the linear inhibition `kg * (1 - gamma * D_Acc)` of Eqs. 1 and 9), `Husband_2021_radiation_dipg_mouse.R` (undecayed, un-sensitized delivered dose, Mlxtran `ddt_Dacc = A1*100`, driving a Hill inhibition of logistic growth with IC50 32.8 Gy and fixed Hill coefficient 5).
@@ -8335,7 +8335,7 @@ The `depot_<route>` pattern distinguishes parallel dosing routes when a model ca
 - **Role:** Intraperitoneal depot used in parallel-route preclinical PK models, typically alongside `depot_sc`. Each route carries its own absorption rate constant (`lka_ip` / `ka_ip`).
 - **Source aliases:**
   - `A1` -- Fan 2025 notation for the IP amount in eq 1.
-- **Example models:** `Fan_2025_nb457trimer_mouse.R` (founding example), `Fan_2025_ibalizumab_mouse.R`, `Fan_2025_nb457trimer_human.R`, `Fan_2025_ibalizumab_human.R`, `DeBonis_2025_il12_ip_qsp.R` and `DeBonis_2025_il12_iplocal_qsp.R` (single-route i.p. models in which the peritoneal cavity is also an observed space: the i.p. concentration is `Cip = depot_ip / v_ip`, so the route-named state is kept rather than a bare `depot`), `Lindemalm_2005_cladribine.R` (alongside `depot_oral`), `Clark_2026_avb001.R` (peritoneal IL-2 mass fed by in-situ production from `capsule`, not dosed directly).
+- **Example models:** `Fan_2025_nb457trimer_mouse.R` (founding example), `Fan_2025_ibalizumab_mouse.R`, `Fan_2025_nb457trimer_human.R`, `Fan_2025_ibalizumab_human.R`, `DeBonis_2025_il12_ip_qsp.R` and `DeBonis_2025_il12_iplocal_qsp.R` (single-route i.p. models in which the peritoneal cavity is also an observed space: the i.p. concentration is `Cip = depot_ip / v_peritoneal_cavity`, so the route-named state is kept rather than a bare `depot`), `Lindemalm_2005_cladribine.R` (alongside `depot_oral`), `Clark_2026_avb001.R` (peritoneal IL-2 mass fed by in-situ production from `capsule`, not dosed directly).
 - **Notes:** Deliberately preferred over the numbered `depot1` / `depot2` form because the route is load-bearing: the two depots in a parallel-route model are not interchangeable, they carry route-specific absorption rate constants, and a study arm selects exactly one of them.
 
 
@@ -8676,7 +8676,7 @@ K-PD (kinetic-pharmacodynamic) models treat dose as entering a hypothetical body
 
 ### sorafenib (**canonical sorafenib drug-name suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Sorafenib drug-name suffix for combination-therapy compartments, parameters and residual SDs (`depot_sorafenib`, `central_sorafenib`, `peripheral1_sorafenib`, `lka_sorafenib`, `lvc_sorafenib`, `lvp_sorafenib`, `lk12_sorafenib`, `lk21_sorafenib`, `lkel_sorafenib`, `ldrugSlope_sorafenib`, `Cc_sorafenib`, `expSd_sorafenib`).
+- **Role:** Sorafenib drug-name suffix for combination-therapy compartments, parameters and residual SDs (`depot_sorafenib`, `central_sorafenib`, `peripheral1_sorafenib`, `lka_sorafenib`, `lvc_sorafenib`, `lvp_sorafenib`, `lk12_sorafenib`, `lk21_sorafenib`, `lkel_sorafenib`, `ldrug_slope_sorafenib`, `Cc_sorafenib`, `expSd_sorafenib`).
 - **Source aliases:**
   - `Sor` -- Choi 2021 notation.
 - **Example models:** `Choi_2021_doxorubicin_sorafenib_mouse.R` (founding example), `Choi_2021_doxorubicin_sorafenib_c1_mouse.R`, `Choi_2021_doxorubicin_sorafenib_c2_mouse.R`.
@@ -8684,14 +8684,14 @@ K-PD (kinetic-pharmacodynamic) models treat dose as entering a hypothetical body
 
 ### men1611 (**canonical MEN1611 drug-name suffix**)
 - **Type:** metabolite-suffix
-- **Role:** MEN1611 (oral PI3K inhibitor) drug-name suffix for combination-therapy compartments, parameters and outputs (`depot_men1611`, `central_men1611`, `peripheral1_men1611`, `lka_men1611`, `lcl_men1611`, `lvc_men1611`, `lq_men1611`, `lvp_men1611`, `lfdepot_men1611`, `ldrugSlope_men1611`, `ldamageTransit_men1611`, `Cc_men1611`).
+- **Role:** MEN1611 (oral PI3K inhibitor) drug-name suffix for combination-therapy compartments, parameters and outputs (`depot_men1611`, `central_men1611`, `peripheral1_men1611`, `lka_men1611`, `lcl_men1611`, `lvc_men1611`, `lq_men1611`, `lvp_men1611`, `lfdepot_men1611`, `ldrug_slope_men1611`, `ldamage_transit_men1611`, `Cc_men1611`).
 - **Source aliases:** `MEN1611` -- Tosca 2023 notation (`k1,MEN1611`, `k2,MEN1611`, `C_MEN1611`).
 - **Example models:** `Tosca_2023_men1611_trastuzumab_kpl4_mouse.R` (founding example) and its six sibling per-xenograft files `Tosca_2023_men1611_trastuzumab_<line>_mouse.R`.
 - **Notes:** Development code, lowercased, because MEN1611 has no INN; the INN replaces it if one is assigned. Registered because the Tosca 2023 2D tumor-growth-inhibition models carry the PK of MEN1611 and trastuzumab side by side against one shared tumor, so both arms are suffixed (`men1611` / `trastuzumab`). The standalone mouse PK model `Tosca_2023_men1611_mouse.R` keeps bare canonical names because MEN1611 is its sole analyte.
 
 ### trastuzumab (**canonical trastuzumab drug-name suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Trastuzumab drug-name suffix for combination-therapy compartments, parameters and outputs (`depot_trastuzumab`, `central_trastuzumab`, `peripheral1_trastuzumab`, `lka_trastuzumab`, `lcl_trastuzumab`, `lvc_trastuzumab`, `lq_trastuzumab`, `lvp_trastuzumab`, `lfdepot_trastuzumab`, `ldrugSlope_trastuzumab`, `ldamageTransit_trastuzumab`, `Cc_trastuzumab`).
+- **Role:** Trastuzumab drug-name suffix for combination-therapy compartments, parameters and outputs (`depot_trastuzumab`, `central_trastuzumab`, `peripheral1_trastuzumab`, `lka_trastuzumab`, `lcl_trastuzumab`, `lvc_trastuzumab`, `lq_trastuzumab`, `lvp_trastuzumab`, `lfdepot_trastuzumab`, `ldrug_slope_trastuzumab`, `ldamage_transit_trastuzumab`, `Cc_trastuzumab`).
 - **Source aliases:** `TZB` -- Tosca 2023 abbreviation (`k1,TZB`, `k2,TZB`, `C_TZB`).
 - **Example models:** `Tosca_2023_men1611_trastuzumab_kpl4_mouse.R` (founding example) and its six sibling per-xenograft files `Tosca_2023_men1611_trastuzumab_<line>_mouse.R`.
 - **Notes:** Full INN name (lowercase) per the `sunitinib` / `irinotecan` / `osimertinib` / `sorafenib` precedent for whole co-administered agents; the abbreviation `tzb` is not used. Standalone trastuzumab models (`Tosca_2023_trastuzumab_mouse.R`, `Bruno_2005_trastuzumab.R`, ...) keep bare canonical names because trastuzumab is their sole analyte.
@@ -8712,49 +8712,49 @@ K-PD (kinetic-pharmacodynamic) models treat dose as entering a hypothetical body
 
 ### drugc1 (**canonical Terranova 2013 coded compound Drug C1 suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Drug-name suffix for the undisclosed Nerviano Medical Sciences Aurora kinase inhibitor that Terranova 2013 and Rocchetti 2009 call Drug C1, used for its PK cascade and tumor-effect parameters in two-drug tumor-growth-inhibition models (`central_drugc1`, `peripheral1_drugc1`, `lvc_drugc1`, `lkel_drugc1`, `lk12_drugc1`, `lk21_drugc1`, `ldrugSlope_drugc1`, `ldamageTransit_drugc1`, `Cc_drugc1`).
+- **Role:** Drug-name suffix for the undisclosed Nerviano Medical Sciences Aurora kinase inhibitor that Terranova 2013 and Rocchetti 2009 call Drug C1, used for its PK cascade and tumor-effect parameters in two-drug tumor-growth-inhibition models (`central_drugc1`, `peripheral1_drugc1`, `lvc_drugc1`, `lkel_drugc1`, `lk12_drugc1`, `lk21_drugc1`, `ldrug_slope_drugc1`, `ldamage_transit_drugc1`, `Cc_drugc1`).
 - **Source aliases:** `Drug C1` -- Terranova 2013 / Rocchetti 2009 notation.
 - **Example models:** `Terranova_2013_drugC1_gemcitabine_mouse.R` (founding example), `Terranova_2013_drugC1_cisplatin_mouse.R`.
 - **Notes:** The source codes the compound and discloses no INN or development code, so the suffix is the source's own code, lowercased. Replace it with the INN if the compound is identified. `drugc2`, `drugc4` and `drugc5` are its siblings from the same paper; the paper has no Drug C3.
 
 ### drugc2 (**canonical Terranova 2013 coded compound Drug C2 suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Drug-name suffix for the undisclosed oral polo-like kinase inhibitor that Terranova 2013 and Rocchetti 2009 call Drug C2 (`depot_drugc2`, `central_drugc2`, `peripheral1_drugc2`, `lka_drugc2`, `lvc_drugc2`, `lkel_drugc2`, `lk12_drugc2`, `lk21_drugc2`, `ldrugSlope_drugc2`, `ldamageTransit_drugc2`, `Cc_drugc2`).
+- **Role:** Drug-name suffix for the undisclosed oral polo-like kinase inhibitor that Terranova 2013 and Rocchetti 2009 call Drug C2 (`depot_drugc2`, `central_drugc2`, `peripheral1_drugc2`, `lka_drugc2`, `lvc_drugc2`, `lkel_drugc2`, `lk12_drugc2`, `lk21_drugc2`, `ldrug_slope_drugc2`, `ldamage_transit_drugc2`, `Cc_drugc2`).
 - **Source aliases:** `Drug C2` -- Terranova 2013 / Rocchetti 2009 notation.
 - **Example models:** `Terranova_2013_drugC2_irinotecan_mouse.R` (founding example), `Terranova_2013_drugC2_fluorouracil_mouse.R`.
 - **Notes:** Coded compound with no disclosed INN; see `drugc1`.
 
 ### drugc4 (**canonical Terranova 2013 coded compound Drug C4 suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Drug-name suffix for the undisclosed oral multikinase inhibitor that Terranova 2013 calls Drug C4 (`depot_drugc4`, `central_drugc4`, `lka_drugc4`, `lvc_drugc4`, `lkel_drugc4`, `ldrugSlope_drugc4`, `ldamageTransit_drugc4`, `Cc_drugc4`).
+- **Role:** Drug-name suffix for the undisclosed oral multikinase inhibitor that Terranova 2013 calls Drug C4 (`depot_drugc4`, `central_drugc4`, `lka_drugc4`, `lvc_drugc4`, `lkel_drugc4`, `ldrug_slope_drugc4`, `ldamage_transit_drugc4`, `Cc_drugc4`).
 - **Source aliases:** `Drug C4` -- Terranova 2013 notation.
 - **Example models:** `Terranova_2013_drugC4_gemcitabine_mouse.R`.
 - **Notes:** Coded compound with no disclosed INN; see `drugc1`.
 
 ### drugc5 (**canonical Terranova 2013 coded compound Drug C5 suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Drug-name suffix for the undisclosed intravenous multikinase inhibitor that Terranova 2013 calls Drug C5 (`central_drugc5`, `peripheral1_drugc5`, `lvc_drugc5`, `lkel_drugc5`, `lk12_drugc5`, `lk21_drugc5`, `ldrugSlope_drugc5`, `ldamageTransit_drugc5`, `Cc_drugc5`).
+- **Role:** Drug-name suffix for the undisclosed intravenous multikinase inhibitor that Terranova 2013 calls Drug C5 (`central_drugc5`, `peripheral1_drugc5`, `lvc_drugc5`, `lkel_drugc5`, `lk12_drugc5`, `lk21_drugc5`, `ldrug_slope_drugc5`, `ldamage_transit_drugc5`, `Cc_drugc5`).
 - **Source aliases:** `Drug C5` -- Terranova 2013 notation.
 - **Example models:** `Terranova_2013_drugC5_irinotecan_mouse.R`.
 - **Notes:** Coded compound with no disclosed INN; see `drugc1`.
 
 ### compounda1 (**canonical Cardilin 2022 coded radiosensitizer compound A1 suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Drug-name suffix for the undisclosed early-discovery radiosensitizer that Cardilin 2022 calls compound A1, used for its one-compartment PK and its radiation-enhancement parameter in a radiation + radiosensitizer tumor model (`central_compounda1`, `lkel_compounda1`, `lvc_compounda1`, `lbRad_compounda1`, `Cc_compounda1`, `propSd_compounda1`).
+- **Role:** Drug-name suffix for the undisclosed early-discovery radiosensitizer that Cardilin 2022 calls compound A1, used for its one-compartment PK and its radiation-enhancement parameter in a radiation + radiosensitizer tumor model (`central_compounda1`, `lkel_compounda1`, `lvc_compounda1`, `lb_rad_compounda1`, `Cc_compounda1`, `propSd_compounda1`).
 - **Source aliases:** `A1`, `compound A1` -- Cardilin 2022 notation (`C1`, `a1` for its concentration and potency).
 - **Example models:** `Cardilin_2022_radiation_radiosensitizer_mouse.R` (founding example).
 - **Notes:** Coded compound with no disclosed INN; the suffix is the source's own code, lowercased, per the `drugc1` rule. The word `compound` is kept because the bare code `a1` would collide with existing `_a1` names (`p_a1`, `k_a1` in `Mo_2014_paclitaxel_mouse.R` and `Landersdorfer_2012_vildagliptin_qsp.R`) that the checker would then misread as sibling-drug parameters. `compounda2` and `compounda3` are its siblings from the same paper. Replace with the INN if the compound is identified.
 
 ### compounda2 (**canonical Cardilin 2022 coded radiosensitizer compound A2 suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Drug-name suffix for the undisclosed early-discovery radiosensitizer that Cardilin 2022 calls compound A2 (`central_compounda2`, `lkel_compounda2`, `lvc_compounda2`, `lbRad_compounda2`, `Cc_compounda2`, `propSd_compounda2`).
+- **Role:** Drug-name suffix for the undisclosed early-discovery radiosensitizer that Cardilin 2022 calls compound A2 (`central_compounda2`, `lkel_compounda2`, `lvc_compounda2`, `lb_rad_compounda2`, `Cc_compounda2`, `propSd_compounda2`).
 - **Source aliases:** `A2`, `compound A2` -- Cardilin 2022 notation.
 - **Example models:** `Cardilin_2022_radiation_radiosensitizer_mouse.R` (founding example).
 - **Notes:** Coded compound with no disclosed INN; see `compounda1`.
 
 ### compounda3 (**canonical Cardilin 2022 coded radiosensitizer compound A3 suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Drug-name suffix for the undisclosed early-discovery radiosensitizer that Cardilin 2022 calls compound A3 (`central_compounda3`, `lkel_compounda3`, `lvc_compounda3`, `lbRad_compounda3`, `Cc_compounda3`, `propSd_compounda3`).
+- **Role:** Drug-name suffix for the undisclosed early-discovery radiosensitizer that Cardilin 2022 calls compound A3 (`central_compounda3`, `lkel_compounda3`, `lvc_compounda3`, `lb_rad_compounda3`, `Cc_compounda3`, `propSd_compounda3`).
 - **Source aliases:** `A3`, `compound A3` -- Cardilin 2022 notation.
 - **Example models:** `Cardilin_2022_radiation_radiosensitizer_mouse.R` (founding example).
 - **Notes:** Coded compound with no disclosed INN; see `compounda1`.
@@ -9373,7 +9373,7 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 
 ### ac5asa (**canonical N-acetyl-5-aminosalicylic acid suffix**)
 - **Type:** metabolite-suffix
-- **Role:** N-acetyl-5-aminosalicylic acid (Ac-5-ASA, N-acetylmesalamine), the NAT1-catalysed acetylation product of mesalamine (5-aminosalicylic acid, 5-ASA) formed in the intestinal epithelium and the liver. It is the predominant circulating and urinary species after oral mesalamine and is pharmacologically inactive. Joint 5-ASA + Ac-5-ASA popPK models carry it as a second plasma analyte, with its own renal clearance into `urine_ac5asa`. Gives `central_ac5asa` / `urine_ac5asa` compartments, `lvc_ac5asa` / `lcl_renal_ac5asa` / `lcl_nonren_ac5asa` parameters, the `Cc_ac5asa` observation and the `propSd_ac5asa` / `propSd_urine_ac5asa` residual SDs.
+- **Role:** N-acetyl-5-aminosalicylic acid (Ac-5-ASA, N-acetylmesalamine), the NAT1-catalysed acetylation product of mesalamine (5-aminosalicylic acid, 5-ASA) formed in the intestinal epithelium and the liver. It is the predominant circulating and urinary species after oral mesalamine and is pharmacologically inactive. Joint 5-ASA + Ac-5-ASA popPK models carry it as a second plasma analyte, with its own renal clearance into `urine_ac5asa`. Gives `central_ac5asa` / `urine_ac5asa` compartments, `lvc_ac5asa` / `lcl_renal_ac5asa` / `lcl_nonrenal_ac5asa` parameters, the `Cc_ac5asa` observation and the `propSd_ac5asa` / `propSd_urine_ac5asa` residual SDs.
 - **Source aliases:** `Ac-5-ASA`, `N-Ac-5-ASA`, `acetyl-5-ASA`, `N-acetylmesalamine`.
 - **Example models:** `Cuffari_2016_mesalamine.R` (founding example; Ac-5-ASA held in mg of Ac-5-ASA, formed from 5-ASA with the 195.15 / 153.14 molecular-weight conversion).
 - **Notes:** The `ac` + parent-abbreviation construction follows `acinh` and `acdap`. Mesalamine itself keeps the bare canonical names (`central`, `Cc`) in a single-drug model.
@@ -11442,7 +11442,7 @@ Antibiotic combination-PK drug suffixes (linezolid, vancomycin, meropenem long f
 
 ### benat (**canonical benazeprilat metabolite suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Benazeprilat, the pharmacologically active diacid metabolite of the ester prodrug benazepril, formed by hepatic carboxylesterase 1 (CES1) hydrolysis and eliminated renally. Drives `central_benat` / `peripheral1_benat` / `liver_benat` / `kidney_benat` compartments, `lvc_benat` / `lcl_int_k_benat` / `kp_liver_benat` parameters and the `Cc_benat` plasma-concentration observation.
+- **Role:** Benazeprilat, the pharmacologically active diacid metabolite of the ester prodrug benazepril, formed by hepatic carboxylesterase 1 (CES1) hydrolysis and eliminated renally. Drives `central_benat` / `peripheral1_benat` / `liver_benat` / `kidney_benat` compartments, `lvc_benat` / `lclint_renal_benat` / `kp_liver_benat` parameters and the `Cc_benat` plasma-concentration observation.
 - **Source aliases:** none.
 - **Example models:** `Luo_2024_benazepril_pbpk.R`.
 - **Notes:** Follows the `enaat` (enalaprilat) precedent: drug stem plus `at` for the active diacid of an ACE-inhibitor ester prodrug.

@@ -77,7 +77,7 @@ Saleh_2023_topotecan_mouse_pbpk <- function() {
     lvp <- log(18.36); label("Peripheral compartment volume (mL)")  # Table IV
 
     # ---- Drug physicochemical properties: Table I ----
-    mwt  <- fixed(421); label("Molecular weight (g/mol)")  # Table I
+    mw  <- fixed(421); label("Molecular weight (g/mol)")  # Table I
     logp <- fixed(1.84); label("Lipophilicity, logP (unitless)")  # Table I (ALOGPS)
     pka  <- fixed(8); label("Acidic ionization constant (unitless)")  # Table I (Chemaxon)
     pkb  <- fixed(9.75); label("Basic ionization constant (unitless)")  # Table I (Chemaxon)
@@ -98,7 +98,7 @@ Saleh_2023_topotecan_mouse_pbpk <- function() {
     # ---- Mouse CNS physiology: Table III ----
     # Volumes are reported in uL; converted to mL for consistency with the
     # mL/min flows and the ng / (ng/mL) dosing and concentration units.
-    v_mv  <- fixed(5 / 1000);      label("Brain microvasculature volume (mL)")  # Table III: 5 uL
+    v_brain_microvascular  <- fixed(5 / 1000);      label("Brain microvasculature volume (mL)")  # Table III: 5 uL
     v_ecf <- fixed(67 / 1000);     label("Brain ECF volume (mL)")  # Table III: 67 uL
     v_icf <- fixed(288 / 1000);    label("Brain ICF volume (mL)")  # Table III: 288 uL (80% of total brain)
     v_lys <- fixed(3.6 / 1000);    label("Total lysosome volume (mL)")  # Table III: 3.6 uL (1.25% of brain ICF)
@@ -107,7 +107,7 @@ Saleh_2023_topotecan_mouse_pbpk <- function() {
     v_cisterna_magna  <- fixed(2.13 / 1000);   label("Cisterna magna CSF volume (mL)")  # Table III: 2.13 uL
     v_subarachnoid_space <- fixed(16.88 / 1000);  label("Subarachnoid space CSF volume (mL)")  # Table III: 16.88 uL
     # Brain phospholipid (cell membrane) volume = 0.05 x total brain volume
-    v_bcm <- fixed(0.05 * 360 / 1000); label("Brain phospholipid volume (mL)")  # Table III: 0.05 volume fraction x 360 uL total brain
+    v_brain_phospholipid <- fixed(0.05 * 360 / 1000); label("Brain phospholipid volume (mL)")  # Table III: 0.05 volume fraction x 360 uL total brain
 
     q_brain <- fixed(0.46134);   label("Cerebral blood flow (mL/min)")  # Table III
     q_ecf <- fixed(0.0003744); label("Brain ECF bulk flow (mL/min)")  # Table III
@@ -166,7 +166,7 @@ Saleh_2023_topotecan_mouse_pbpk <- function() {
     # Both regressions return per-second units; x 60 converts to per-minute,
     # pinned numerically against the published rat values in Yamamoto 2017
     # Tables 4-5. Saleh 2021 supplementary equations.
-    Daq <- 10^(-4.113 - 0.4609 * log10(mwt)) * 60
+    Daq <- 10^(-4.113 - 0.4609 * log10(mw)) * 60
     P0  <- 10^(0.939 * logp - 6.21) * 60
 
     # ---- 4. Barrier and intracellular clearances ----
@@ -201,9 +201,9 @@ Saleh_2023_topotecan_mouse_pbpk <- function() {
     # ---- 6. CNS compartment concentrations ----
     # Every CNS state holds an amount; each compartment carries the TOTAL
     # unbound concentration, of which the fraction PHF is uncharged.
-    C_MVu <- fu_plasma * (brain_vascular / v_mv)
+    C_MVu <- fu_plasma * (brain_vascular / v_brain_microvascular)
     C_ECF <- brain_ecf / v_ecf
-    C_BCM <- brain_cell_membrane / v_bcm
+    C_BCM <- brain_cell_membrane / v_brain_phospholipid
     C_ICF <- brain_icf / v_icf
     C_LYS <- brain_lysosome / v_lys
     C_LV  <- brain_csf_lv / v_lateral_ventricle
@@ -228,7 +228,7 @@ Saleh_2023_topotecan_mouse_pbpk <- function() {
     d/dt(peripheral1) <- (q / vc) * central - (q / vp) * peripheral1
 
     # ---- 9. CNS PBPK system ----
-    d/dt(brain_vascular)      <- q_brain * (central / vc - brain_vascular / v_mv) -
+    d/dt(brain_vascular)      <- q_brain * (central / vc - brain_vascular / v_brain_microvascular) -
                                  inBBB + efBBB - inLV + efLV - inTFV + efTFV
     d/dt(brain_ecf)           <- inBBB - efBBB - q_ecf * C_ECF -
                                  CL_wo * PHF_ECF * C_ECF + CL_ow * C_BCM

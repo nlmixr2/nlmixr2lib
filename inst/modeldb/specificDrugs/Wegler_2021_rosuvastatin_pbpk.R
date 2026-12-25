@@ -213,7 +213,7 @@ Wegler_2021_rosuvastatin_pbpk <- function() {
     label("Biliary clearance per million hepatocytes (uL/min/10^6)") # Table S2 CLbile 1.23 uL/min/10^6 hepatocytes
     cl_efflux <- fixed(0)
     label("Active efflux clearance from liver to blood (L/h)") # Table S2 CLefflux 0
-    lcl_met <- fixed(log(3.52))
+    lcl_hepatic_metabolism <- fixed(log(3.52))
     label("Hepatic metabolic clearance (L/h)") # Table S2 CLmet 3.52 L/h (Martin 2003)
     lcl_renal <- fixed(log(13.6))
     label("Renal clearance from blood (L/h)") # Table S2 CLrenal 13.6 L/h (Martin 2003)
@@ -248,7 +248,7 @@ Wegler_2021_rosuvastatin_pbpk <- function() {
     cl_uptake <- cl_uptake_g * wliver * ul_min_to_l_h
     cl_passive <- clint_passive * homppgl * wliver * ul_min_to_l_h
     cl_bile <- clint_bile * hepatocellularity * wliver * ul_min_to_l_h
-    cl_met <- exp(lcl_met)
+    cl_hepatic_metabolism <- exp(lcl_hepatic_metabolism)
     cl_renal <- exp(lcl_renal)
 
     ka <- exp(lka)
@@ -260,7 +260,7 @@ Wegler_2021_rosuvastatin_pbpk <- function() {
     # single term used here conserves mass with Eq. 5 and Figure 4a.
     d/dt(intestine) <- kehc * gallbladder - ka * intestine
     d/dt(liver) <- ka * intestine * fa + (cl_uptake + cl_passive) * central / vc -
-      (cl_passive + cl_efflux + cl_bile + cl_met) * liver / v_liver
+      (cl_passive + cl_efflux + cl_bile + cl_hepatic_metabolism) * liver / v_liver
     d/dt(gallbladder) <- cl_bile * liver / v_liver - kehc * gallbladder
     d/dt(central) <- (cl_passive + cl_efflux) * liver / v_liver -
       (cl_passive + cl_uptake + cl_renal) * central / vc

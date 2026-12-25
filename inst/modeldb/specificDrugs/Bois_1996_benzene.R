@@ -115,27 +115,27 @@ Bois_1996_benzene <- function() {
     lvpr <- log(1.7)
     label("Ventilation/perfusion ratio Qalv/Qc (unitless)") # Table 2 VPR exp(mu) = 1.7
 
-    lscfwp <- log(0.34)
+    lq_rapidly_perfused_density <- log(0.34)
     label("Blood flow per unit mass, well-perfused tissues (1/min)") # Table 2 Fwp exp(mu) = 0.34
-    lscfpp <- log(0.041)
+    lq_slowly_perfused_density <- log(0.041)
     label("Blood flow per unit mass, poorly perfused tissues (1/min)") # Table 2 Fpp exp(mu) = 0.041
-    lscff <- log(0.029)
+    lq_fat_density <- log(0.029)
     label("Blood flow per unit mass, fat (1/min)") # Table 2 Ff exp(mu) = 0.029
-    lscfbm <- log(0.19)
+    lq_bone_marrow_density <- log(0.19)
     label("Blood flow per unit mass, bone marrow (1/min)") # Table 2 Fbm exp(mu) = 0.19
-    lscfl <- log(1.0)
+    lq_liver_density <- log(1.0)
     label("Blood flow per unit mass, liver (1/min)") # Table 2 Fl exp(mu) = 1.0
 
-    lscvwp <- log(0.23)
+    lfvol_rapidly_perfused <- log(0.23)
     label("Well-perfused tissue volume as fraction of lean body mass (unitless)") # Table 2 Vwp exp(mu) = 0.23
-    lscvf <- log(0.25)
+    lfvol_fat <- log(0.25)
     label("Fat mass as fraction of body weight (unitless)") # Table 2 Vf exp(mu) = 0.25
-    lscvbm <- log(0.052)
+    lfvol_bone_marrow <- log(0.052)
     label("Bone marrow volume as fraction of lean body mass (unitless)") # Table 2 Vbm exp(mu) = 0.052
-    lscvl <- log(0.031)
+    lfvol_liver <- log(0.031)
     label("Liver volume as fraction of lean body mass (unitless)") # Table 2 Vl exp(mu) = 0.031
 
-    lpba <- log(9.65)
+    lpc_blood_air <- log(9.65)
     label("Blood/air partition coefficient (unitless)") # Table 2 Pba exp(mu) = 9.65
     lpc_rapidly_perfused <- log(1.0)
     label("Well-perfused tissue/blood partition coefficient (unitless)") # Table 2 Pwp exp(mu) = 1.0
@@ -169,16 +169,16 @@ Bois_1996_benzene <- function() {
     # Between-subject variability: variance = log(exp(Sigma))^2 from the
     # Table 2 population-SD column (geometric SDs). Applied lognormally.
     etalvpr ~ 0.017168 # Table 2 VPR exp(Sigma) = 1.14
-    etalscfwp ~ 0.003395 # Table 2 Fwp exp(Sigma) = 1.06
-    etalscfpp ~ 0.002380 # Table 2 Fpp exp(Sigma) = 1.05
-    etalscff ~ 0.002380 # Table 2 Ff exp(Sigma) = 1.05
-    etalscfbm ~ 0.002380 # Table 2 Fbm exp(Sigma) = 1.05
-    etalscfl ~ 0.002380 # Table 2 Fl exp(Sigma) = 1.05
-    etalscvwp ~ 0.002380 # Table 2 Vwp exp(Sigma) = 1.05
-    etalscvf ~ 0.036336 # Table 2 Vf exp(Sigma) = 1.21
-    etalscvbm ~ 0.002380 # Table 2 Vbm exp(Sigma) = 1.05
-    etalscvl ~ 0.002380 # Table 2 Vl exp(Sigma) = 1.05
-    etalpba ~ 0.017168 # Table 2 Pba exp(Sigma) = 1.14
+    etalq_rapidly_perfused_density ~ 0.003395 # Table 2 Fwp exp(Sigma) = 1.06
+    etalq_slowly_perfused_density ~ 0.002380 # Table 2 Fpp exp(Sigma) = 1.05
+    etalq_fat_density ~ 0.002380 # Table 2 Ff exp(Sigma) = 1.05
+    etalq_bone_marrow_density ~ 0.002380 # Table 2 Fbm exp(Sigma) = 1.05
+    etalq_liver_density ~ 0.002380 # Table 2 Fl exp(Sigma) = 1.05
+    etalfvol_rapidly_perfused ~ 0.002380 # Table 2 Vwp exp(Sigma) = 1.05
+    etalfvol_fat ~ 0.036336 # Table 2 Vf exp(Sigma) = 1.21
+    etalfvol_bone_marrow ~ 0.002380 # Table 2 Vbm exp(Sigma) = 1.05
+    etalfvol_liver ~ 0.002380 # Table 2 Vl exp(Sigma) = 1.05
+    etalpc_blood_air ~ 0.017168 # Table 2 Pba exp(Sigma) = 1.14
     etalpc_rapidly_perfused ~ 0.017168 # Table 2 Pwp exp(Sigma) = 1.14
     etalpc_slowly_perfused ~ 0.017168 # Table 2 Ppp exp(Sigma) = 1.14
     etalpc_fat ~ 0.017168 # Table 2 Pf exp(Sigma) = 1.14
@@ -216,16 +216,16 @@ Bois_1996_benzene <- function() {
     # 0. Back-transform scaling coefficients (lognormal IIV)
     # ================================================================
     vpr <- exp(lvpr + etalvpr)
-    scfwp <- exp(lscfwp + etalscfwp)
-    scfpp <- exp(lscfpp + etalscfpp)
-    scff <- exp(lscff + etalscff)
-    scfbm <- exp(lscfbm + etalscfbm)
-    scfl <- exp(lscfl + etalscfl)
-    scvwp <- exp(lscvwp + etalscvwp)
-    scvf <- exp(lscvf + etalscvf)
-    scvbm <- exp(lscvbm + etalscvbm)
-    scvl <- exp(lscvl + etalscvl)
-    pba <- exp(lpba + etalpba)
+    q_rapidly_perfused_density <- exp(lq_rapidly_perfused_density + etalq_rapidly_perfused_density)
+    q_slowly_perfused_density <- exp(lq_slowly_perfused_density + etalq_slowly_perfused_density)
+    q_fat_density <- exp(lq_fat_density + etalq_fat_density)
+    q_bone_marrow_density <- exp(lq_bone_marrow_density + etalq_bone_marrow_density)
+    q_liver_density <- exp(lq_liver_density + etalq_liver_density)
+    fvol_rapidly_perfused <- exp(lfvol_rapidly_perfused + etalfvol_rapidly_perfused)
+    fvol_fat <- exp(lfvol_fat + etalfvol_fat)
+    fvol_bone_marrow <- exp(lfvol_bone_marrow + etalfvol_bone_marrow)
+    fvol_liver <- exp(lfvol_liver + etalfvol_liver)
+    pc_blood_air <- exp(lpc_blood_air + etalpc_blood_air)
     pc_rapidly_perfused <- exp(lpc_rapidly_perfused + etalpc_rapidly_perfused)
     pc_slowly_perfused <- exp(lpc_slowly_perfused + etalpc_slowly_perfused)
     pc_fat <- exp(lpc_fat + etalpc_fat)
@@ -246,21 +246,21 @@ Bois_1996_benzene <- function() {
     #    Lean body mass LM = WT - fat mass. Vpp by difference so organ
     #    masses + skeleton (17% of LM) sum to WT (Table 1 footnote e).
     # ================================================================
-    fatmass <- scvf * WT
+    fatmass <- fvol_fat * WT
     LM <- WT - fatmass
     Vfat <- fatmass / 0.92
-    Vwp <- scvwp * LM
-    Vbm <- scvbm * LM
-    Vliv <- scvl * LM
+    Vwp <- fvol_rapidly_perfused * LM
+    Vbm <- fvol_bone_marrow * LM
+    Vliv <- fvol_liver * LM
     skel <- 0.17 * LM
     Vpp <- WT - Vwp - Vbm - Vliv - skel - fatmass
 
     # Blood flows per unit mass (fat flow is per unit fat MASS = Vfat*0.92)
-    Fwp <- scfwp * Vwp
-    Fpp <- scfpp * Vpp
-    Ffat <- scff * Vfat * 0.92
-    Fbm <- scfbm * Vbm
-    Fliv <- scfl * Vliv
+    Fwp <- q_rapidly_perfused_density * Vwp
+    Fpp <- q_slowly_perfused_density * Vpp
+    Ffat <- q_fat_density * Vfat * 0.92
+    Fbm <- q_bone_marrow_density * Vbm
+    Fliv <- q_liver_density * Vliv
     Qc <- Fwp + Fpp + Ffat + Fbm + Fliv
     Qalv <- vpr * Qc
 
@@ -283,7 +283,7 @@ Bois_1996_benzene <- function() {
     venflux <-
       Fpp * Cpp / pc_slowly_perfused + Fwp * Cwp / pc_rapidly_perfused + Ffat * Cfat / pc_fat +
       Fbm * Cbm / pc_bone_marrow + Fliv * Cliv / pc_liver
-    Cart <- (venflux + Qalv * Cinh) / (Qc + Qalv / pba)
+    Cart <- (venflux + Qalv * Cinh) / (Qc + Qalv / pc_blood_air)
     Cven <- venflux / Qc
 
     # Michaelis-Menten metabolic loss (concentration rate, mg/L/min).
@@ -319,7 +319,7 @@ Bois_1996_benzene <- function() {
     #    of the metabolite excretion rate divided by the urine rate).
     # ================================================================
     Cc <- Cven
-    Cexh <- Cart / pba
+    Cexh <- Cart / pc_blood_air
     Cphu <- fp * ke * Amet / fu
 
     Cc ~ lnorm(expSd)

@@ -107,12 +107,12 @@ Luu_2001_d4_human <- function() {
     # FIXED; deterministic model.
     # -------------------------------------------------------------------
     lpc_rapidly_perfused <- fixed(log(10)); label("Richly-perfused tissue:blood distribution coefficient (unitless)") # Table 3 'Dr' = 10
-    ldf1 <- fixed(log(700)); label("Weakly-bound fat:blood distribution coefficient (unitless)") # Table 3 'Df1' = 700
-    ldf2 <- fixed(log(2000)); label("Strongly-bound fat:blood distribution coefficient (unitless)") # Table 3 'Df2' = 2,000
+    lpc_fat_weakly_bound <- fixed(log(700)); label("Weakly-bound fat:blood distribution coefficient (unitless)") # Table 3 'Df1' = 700
+    lpc_fat_strongly_bound <- fixed(log(2000)); label("Strongly-bound fat:blood distribution coefficient (unitless)") # Table 3 'Df2' = 2,000
     lpc_liver <- fixed(log(7.4)); label("Liver:blood distribution coefficient (unitless)") # Table 3 'Dl' human = 7.4
     lpc_gut <- fixed(log(0.41)); label("GI tract:blood distribution coefficient (unitless)") # Table 3 'Dgi' = 0.41
     lpc_kidney <- fixed(log(40)); label("Kidney:blood distribution coefficient (unitless)") # Table 3 'Dk' = 40
-    lhair <- fixed(log(20)); label("Blood:air partition constant (unitless)") # Table 3 'Hair' = 20.0
+    lpc_blood_air <- fixed(log(20)); label("Blood:air partition constant (unitless)") # Table 3 'Hair' = 20.0
 
     lkel <- fixed(log(728)); label("Hepatic metabolism rate constant (1/h)") # Table 3 'kel' human = 728 /h (= 9 x (70/0.20)^0.75)
 
@@ -140,12 +140,12 @@ Luu_2001_d4_human <- function() {
     # 0. Back-transforms (Table 3 human parameters)
     # ===================================================================
     Dr <- exp(lpc_rapidly_perfused)
-    Df1 <- exp(ldf1)
-    Df2 <- exp(ldf2)
+    Df1 <- exp(lpc_fat_weakly_bound)
+    Df2 <- exp(lpc_fat_strongly_bound)
     Dl <- exp(lpc_liver)
     Dgi <- exp(lpc_gut)
     pc_kidney <- exp(lpc_kidney)
-    Hair <- exp(lhair)
+    Hair <- exp(lpc_blood_air)
     kel <- exp(lkel)
     kwi <- exp(lkwi)
     kwo <- exp(lkwo)

@@ -34,7 +34,7 @@ Eaton_2026_dabigatran_idarucizumab_sheep_cpb <- function() {
   # (COMP(DIGAB), COMP(PERIPH), COMP(PUMP), COMP(EFFECT), COMP(IDA); S1 = V1,
   # S2 = V2, S3 = V3, so states 1-3 and 5 are amounts, while state 4 is scaled
   # by the NONMEM default S4 = 1 and is therefore already a concentration).
-  paper_specific_parameters <- c("vcircuit")
+  paper_specific_parameters <- c("v_circuit")
 
   compartmentData <- list(
     central = list(analyte = "dabigatran", units = "mg", specimen = "plasma", verified = TRUE),
@@ -177,7 +177,7 @@ Eaton_2026_dabigatran_idarucizumab_sheep_cpb <- function() {
     # clearance). Encoded with the canonical circuit factor fcircuit on the
     # flow and a fixed vcircuit on the volume (Eaton scales the two separately,
     # unlike Gebreyesus 2024, which uses one fcircuit for both).
-    vcircuit <- fixed(0.45); label("Cardiopulmonary bypass circuit volume (L)")                          # Eaton 2026 Methods 'circuit (volume 0.45 L)'; S3 THETA POP_V3 = 0.45 FIX
+    v_circuit <- fixed(0.45); label("Cardiopulmonary bypass circuit volume (L)")                          # Eaton 2026 Methods 'circuit (volume 0.45 L)'; S3 THETA POP_V3 = 0.45 FIX
     fcircuit <- fixed(1);    label("Scaling factor turning CPB circuit flow into exchange clearance (unitless)") # supplement S3 THETA POP_Q3 = 1 FIX (Q3 = POP_Q3*FLOW)
 
     # -----------------------------------------------------------------
@@ -274,7 +274,7 @@ Eaton_2026_dabigatran_idarucizumab_sheep_cpb <- function() {
     # CPB circuit exchange (supplement $PK: Q3 = POP_Q3*FLOW; $DES uses Q3*CPB).
     qcircuit <- fcircuit * Q_CPB
     k_central_circuit <- qcircuit / vc
-    k_circuit_central <- qcircuit / vcircuit
+    k_circuit_central <- qcircuit / v_circuit
 
     # 2. Two-compartment dabigatran disposition plus the gated CPB circuit.
     #    Supplement $DES: DADT(1) = DC2*Q + DC3*Q3*CPB - DCP*(CL+Q+Q3*CPB),

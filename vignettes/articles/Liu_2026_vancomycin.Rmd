@@ -104,8 +104,8 @@ draw_cohort <- function(n, id_offset = 0L, CRCL = NULL, AGE = NULL) {
     CRCL = if (is.null(CRCL)) draw_trunc(n, 104.5, (128.4 - 80.6) / 1.349, 25, 250) else CRCL,
     AGE = if (is.null(AGE)) draw_trunc(n, 68, (73 - 59) / 1.349, 18, 95) else AGE,
     etalcl = rnorm(n, 0, sqrt(omega_of("etalcl"))),
-    etalclin_synovial = rnorm(n, 0, sqrt(omega_of("etalclin_synovial"))),
-    etalclef_synovial = rnorm(n, 0, sqrt(omega_of("etalclef_synovial")))
+    etalps_synovial_influx = rnorm(n, 0, sqrt(omega_of("etalps_synovial_influx"))),
+    etalps_synovial_efflux = rnorm(n, 0, sqrt(omega_of("etalps_synovial_efflux")))
   )
 }
 
@@ -400,12 +400,12 @@ nca_wide <- as.data.frame(nca_res$result) |>
 
 indiv <- cf_sim |>
   dplyr::filter(time == 336) |>
-  dplyr::select(id, cl, clin_synovial, clef_synovial)
+  dplyr::select(id, cl, ps_synovial_influx, ps_synovial_efflux)
 cf <- dplyr::left_join(nca_wide, indiv, by = "id") |>
   dplyr::mutate(
     dose = dplyr::if_else(treatment == "500 mg IA qd", 500, 1000),
     mass_balance = Cc_auclast * cl / dose,
-    ratio_err = (Csynovial_auclast / Cc_auclast) / (clin_synovial / clef_synovial) - 1
+    ratio_err = (Csynovial_auclast / Cc_auclast) / (ps_synovial_influx / ps_synovial_efflux) - 1
   )
 
 cf |>

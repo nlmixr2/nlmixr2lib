@@ -130,7 +130,7 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     "blood",
     "auc"
   )
-  paper_specific_parameters <- c("pinum")
+  paper_specific_parameters <- c("pc_intestine_numerator")
 
   population <- list(
     species = "human",
@@ -181,7 +181,7 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     label("Blood volume fraction of BW (unitless)") # S2, VBc; Table S2
     fvol_intestine <- fixed(0.009)
     label("Intestinal tissue volume fraction of BW (unitless)") # S2, VIc; Table S2
-    vlu <- fixed(0.561)
+    v_colon_lumen <- fixed(0.561)
     label("Large-intestine (colon) lumen content volume (L)") # S2, VLU = 0.561 {L} (Pritchard 2014)
 
     fq_liver <- fixed(0.046)
@@ -202,19 +202,19 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     # resulting tissue/blood ratios match Table S1 (liver 1.17, rapid 1.21,
     # slow 0.99, fat 0.28, intestine 1.12).
     # =====================================================================
-    rdon <- fixed(0.6523)
+    bpr_don <- fixed(0.6523)
     label("DON blood:plasma ratio (unitless)") # S2, RDON = 0.6523 (Simcyp in silico)
     fudon <- fixed(0.862)
     label("DON fraction unbound in plasma (unitless)") # S2, FuDON = 0.862 (Simcyp in silico)
-    plnum <- fixed(0.76)
+    pc_liver_numerator <- fixed(0.76)
     label("DON liver:blood partition numerator (unitless)") # S2, PLDON = 0.76 / RDON (Table S1 ratio 1.17)
-    prnum <- fixed(0.79)
+    pc_rapidly_perfused_numerator <- fixed(0.79)
     label("DON rapidly perfused:blood partition numerator (unitless)") # S2, PRDON = 0.79 / RDON (Table S1 ratio 1.21)
-    psnum <- fixed(0.64)
+    pc_slowly_perfused_numerator <- fixed(0.64)
     label("DON slowly perfused:blood partition numerator (unitless)") # S2, PSDON = 0.64 / RDON (Table S1 ratio 0.99)
-    pfnum <- fixed(0.18)
+    pc_fat_numerator <- fixed(0.18)
     label("DON fat:blood partition numerator (unitless)") # S2, PFDON = 0.18 / RDON (Table S1 ratio 0.28)
-    pinum <- fixed(0.73)
+    pc_intestine_numerator <- fixed(0.73)
     label("DON intestine:blood partition numerator (unitless)") # S2, PIDON = 0.73 / RDON (Table S1 ratio 1.12)
 
     # =====================================================================
@@ -223,7 +223,7 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     # segment-specific absorption constants from intestinal geometry in
     # model(). Transit rates from Kimura & Higaki 2002.
     # =====================================================================
-    pappdonc <- fixed(1.2883)
+    papp_donc <- fixed(1.2883)
     label("DON in vivo apparent permeability coefficient (10^-4 cm/s)") # S2, PappDONc = 1.2883 (scaled from Caco-2 3.3e-6 cm/s)
     dint <- fixed(0.5)
     label("Average diameter of small / large intestine (dm)") # S2, D = 0.5 {dm} (Kararli 1995)
@@ -245,7 +245,7 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     # Faeste 2018) scaled with microsomal protein yield; renal glomerular
     # filtration of the unbound fraction.
     # =====================================================================
-    clintdonc <- fixed(0.008)
+    clint_donc <- fixed(0.008)
     label("Unscaled hepatic intrinsic clearance; per mg microsomal protein (mL/min/mg)") # S2, CLintDONc = 0.008 (Faeste 2018)
     vlm <- fixed(32)
     label("Hepatic microsomal protein yield per gram liver (mg/g)") # S2, VLM = 32 (Barter 2007)
@@ -275,18 +275,18 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     # =====================================================================
     # Partition coefficients (numerator / blood:plasma ratio).
     # =====================================================================
-    PLDON <- plnum / rdon
-    PRDON <- prnum / rdon
-    PSDON <- psnum / rdon
-    PFDON <- pfnum / rdon
-    PIDON <- pinum / rdon
+    PLDON <- pc_liver_numerator / bpr_don
+    PRDON <- pc_rapidly_perfused_numerator / bpr_don
+    PSDON <- pc_slowly_perfused_numerator / bpr_don
+    PFDON <- pc_fat_numerator / bpr_don
+    PIDON <- pc_intestine_numerator / bpr_don
 
     # =====================================================================
     # Intestinal absorption constants (S2). Papp (x10^-4 cm/s) -> dm/h;
     # luminal volumes and surface areas from intestinal geometry; kab =
     # Papp * surface area / lumen volume.
     # =====================================================================
-    PappDON <- pappdonc / 10000 * 3600 / 10 # dm/h
+    PappDON <- papp_donc / 10000 * 3600 / 10 # dm/h
     Vin1 <- 3.14 * (dint / 2) * (dint / 2) * l1 # jejunum lumen volume (L)
     SAin1 <- 3.14 * dint * l1 # jejunum lumen surface area (dm^2)
     kab1 <- PappDON * SAin1 / Vin1 # jejunum absorption constant (1/h)
@@ -294,14 +294,14 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     SAin2 <- 3.14 * dint * l2 # ileum lumen surface area (dm^2)
     kab2 <- PappDON * SAin2 / Vin2 # ileum absorption constant (1/h)
     SAin3 <- 3.14 * dint * l3 # large-intestine surface area (dm^2)
-    kab3 <- PappDON * SAin3 / vlu # large-intestine absorption constant (1/h)
+    kab3 <- PappDON * SAin3 / v_colon_lumen # large-intestine absorption constant (1/h)
 
     # =====================================================================
     # Clearances. Hepatic: mL/min/mg -> L/h/entire liver with liver grams
     # per kg (VLc * 1000) and whole-body scaling (S2 CLintDON). Renal:
     # mL/min/kg -> L/h (S2 GF).
     # =====================================================================
-    CLintDON <- clintdonc * vlm * (fvol_liver * 1000) * bw * 60 / 1000 # L/h
+    CLintDON <- clint_donc * vlm * (fvol_liver * 1000) * bw * 60 / 1000 # L/h
     GF <- gfr / 1000 * bw * 60 # L/h
 
     # =====================================================================
@@ -310,7 +310,7 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     # =====================================================================
     Cin1 <- jejunum_lumen / Vin1
     Cin2 <- ileum_lumen / Vin2
-    CLIDON <- colon_lumen / vlu
+    CLIDON <- colon_lumen / v_colon_lumen
     CIDON <- intestine / VI
     CVIDON <- CIDON / PIDON
     CLDON <- liver / VL
@@ -351,7 +351,7 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     # corrected intestinal venous plasma concentration driving the IL-1beta
     # reverse dosimetry (S2 CVIPDON). Deterministic: no residual error / IIV.
     # =====================================================================
-    Cc <- CB / rdon # systemic plasma DON
-    Cven_intestine <- CVIDON / rdon # intestinal venous plasma DON (reverse-dosimetry driver)
+    Cc <- CB / bpr_don # systemic plasma DON
+    Cven_intestine <- CVIDON / bpr_don # intestinal venous plasma DON (reverse-dosimetry driver)
   })
 }

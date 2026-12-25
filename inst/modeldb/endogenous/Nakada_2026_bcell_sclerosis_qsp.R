@@ -180,13 +180,13 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     "kelm_rtx",
     "kkillpc_ineb",
     "kls",
-    "kpbm_mp",
+    "kp_bone_marrow_mp",
     "ktrans_afnb",
     "ktrans_gcb",
-    "ltot",
     "mw_ineb",
     "mw_rtx",
     "q_bone_marrow",
+    "q_lymph_total",
     "qperi",
     "rd20",
     "sbw",
@@ -199,7 +199,7 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     "v_bone_marrow",
     "v_le",
     "v_lymph",
-    "v_perist",
+    "v_peri_st",
     "v_serum",
     "v_slo",
     "v_sys",
@@ -259,13 +259,13 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     kkill_RTX <- fixed(1) ; label("Maximum RTX apoptotic induction on CD20+ cells (unitless)")   # S4 Step-3 kkill,RTX=1 FIX
     kkillpc_ineb <- fixed(2147.5) ; label("Maximum INEB apoptotic induction on ASCs (unitless)")   # S4 Step-2c kkill,ASC,INEB=2.15e3 (CV 13.3%)
     kls <- fixed(6.6667) ; label("B-cell/ASC migration rate constant between compartments (1/h)")   # Table S1/S3; B cells migrated irrespective of the direction of blood flow usually
-    Kp_bm <- fixed(0.17) ; label("mAb partition coefficient to bone marrow (unitless)")   # Table S1/S3; [131]I-Rituximab for NHL patients. Red marrow-to-plasma activity concentration r
-    kpbm_mp <- fixed(0.86064) ; label("Methylprednisolone partition coefficient to BM (unitless)")   # Table S1/S3; In silico calculation [Nakada T & Mager DE, RA-BCD model].
+    kp_bone_marrow <- fixed(0.17) ; label("mAb partition coefficient to bone marrow (unitless)")   # Table S1/S3; [131]I-Rituximab for NHL patients. Red marrow-to-plasma activity concentration r
+    kp_bone_marrow_mp <- fixed(0.86064) ; label("Methylprednisolone partition coefficient to BM (unitless)")   # Table S1/S3; In silico calculation [Nakada T & Mager DE, RA-BCD model].
     ktrans_afnb <- fixed(0.027778) ; label("NB-to-PB transduction transit rate constant (1/h)")   # Table S1/S3; NB-to-PB transit, median time ~1.5 days (Cyster & Allen 2019)
     ktrans_gcb <- fixed(0.002) ; label("GCB transduction transit rate constant (1/h)")   # Table S1/S3; Ag-specific GCB cells have been widely observed for 14-28 days (median, 21 days)
     l1 <- fixed(0.04028) ; label("One-third of total lymph flow (L/h)")   # Table S1/S3 (physiological/systems parameter)
     l2 <- fixed(0.08056) ; label("Two-thirds of total lymph flow (L/h)")   # Table S1/S3 (physiological/systems parameter)
-    ltot <- fixed(0.1208) ; label("Total lymph flow (L/h)")   # Table S1/S3 (physiological/systems parameter)
+    q_lymph_total <- fixed(0.1208) ; label("Total lymph flow (L/h)")   # Table S1/S3 (physiological/systems parameter)
     mw_ineb <- fixed(149000) ; label("Molecular weight of INEB (g/mol)")   # Table S1/S3 (physiological/systems parameter)
     mw_rtx <- fixed(144510) ; label("Molecular weight of RTX (ng/nmol)")   # Table S1/S3 (physiological/systems parameter)
     q_bone_marrow <- fixed(2.554) ; label("Bone-marrow blood flow (L/h)")   # Table S1/S3 (physiological/systems parameter)
@@ -283,7 +283,7 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     v_bone_marrow <- fixed(1.12192) ; label("Bone-marrow volume (L)")   # Table S1/S3; [Sender R et al, 2023]
     v_le <- fixed(4.368) ; label("Leaky (fenestrated-endothelium) tissue volume (L)")   # Table S1/S3 (physiological/systems parameter)
     v_lymph <- fixed(5.2) ; label("Total lymph volume (L)")   # Table S1/S3 (physiological/systems parameter)
-    v_perist <- fixed(41.4985) ; label("Peripheral steroid distribution volume (L)")   # Table S1/S3 (physiological/systems parameter)
+    v_peri_st <- fixed(41.4985) ; label("Peripheral steroid distribution volume (L)")   # Table S1/S3 (physiological/systems parameter)
     v_serum <- fixed(3) ; label("Serum volume (L)")   # Table S1/S3 (physiological/systems parameter)
     v_slo <- fixed(0.38164) ; label("Secondary lymphoid organ volume (L)")   # Table S1/S3; [Sender R et al, 2023]
     v_sys <- fixed(5.274) ; label("Systemic circulation (peripheral blood) volume (L)")   # Table S1/S3; [Sender R et al, 2023]
@@ -304,10 +304,10 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     Vsys <- v_sys*WT/sbw
     Vslo <- v_slo*WT/sbw
     Vbm <- v_bone_marrow*WT/sbw
-    Vperi <- v_perist*WT/sbw
+    Vperi <- v_peri_st*WT/sbw
     L1_BW <- l1*WT/sbw
     L2_BW <- l2*WT/sbw
-    Ltot_BW <- ltot*WT/sbw
+    Ltot_BW <- q_lymph_total*WT/sbw
     Qbm_BW <- q_bone_marrow*WT/sbw
     Qperi_BW <- qperi*WT/sbw
     CL_INEB_BW <- cl_ineb*WT/sbw
@@ -440,9 +440,9 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     r_Apop_TB_b1 <- kap_b*TB_bm1/k_bm_b*(1+kkill_INEB*INEB_bm/(kc50_ineb+INEB_bm))*(1+kkill_RTX*RTX_bm/(KC50_RTX+RTX_bm))*(1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_bm)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_bm/kc50_mp)+1))
     r_Apop_NB_b <- kap_b*NB_bm/k_bm_b*(1+kkill_INEB*INEB_bm/(kc50_ineb+INEB_bm))*(1+kkill_RTX*RTX_bm/(KC50_RTX+RTX_bm)) * (1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_bm)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_bm/kc50_mp)+1))
     r_Apop_PC_b <- kap_bm*PC_bm/k_bm_pc
-    r_Dist_bm_to_s_RTX <- Qbm_BW*(RTX_s-RTX_bm/Kp_bm)
+    r_Dist_bm_to_s_RTX <- Qbm_BW*(RTX_s-RTX_bm/kp_bone_marrow)
     r_Differentiation_to_PC_in_GCB <- kin_PC * vGCB2 * Eff_IL6_df
-    r_Dist_bm_to_pl_MP <- Qbm_BW*(MP_pl-MP_bm/kpbm_mp)
+    r_Dist_bm_to_pl_MP <- Qbm_BW*(MP_pl-MP_bm/kp_bone_marrow_mp)
     r_Dist_pe_to_pl_MP <- Qperi_BW*(MP_pl-MP_pe)
     r_MP_CL <- CL_MP_BW*MP_pl
     r_Differentiation_ProB_1a <- ckdf*ProB_bm/k_bm_b*(1+smax_mp*Eff_MPbm)
@@ -470,7 +470,7 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     r_Drug_Mediated_Int_MBs <- kon_RTX*(RTX_s)*(MB_s)-koff_RTX*RMB_s*AVO/rd20
     r_Apop_trMBs <- kelm_rtx*RMB_s
     r_INEB_CL <- CL_INEB_BW*INEB_s
-    r_Dist_bm_to_s_INEB <- Qbm_BW*(INEB_s-INEB_bm/Kp_bm)
+    r_Dist_bm_to_s_INEB <- Qbm_BW*(INEB_s-INEB_bm/kp_bone_marrow)
     r_Dist_ly_to_s_INEB <- Ltot_BW*INEB_ly
     r_Dist_ti_to_ly_INEB <- (1-sigmal)*L1_BW*INEB_ti
     r_Dist_s_to_ti_INEB <- (1-sigma1_ineb)*L1_BW*INEB_s

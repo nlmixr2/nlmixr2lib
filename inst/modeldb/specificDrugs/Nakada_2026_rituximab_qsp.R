@@ -111,12 +111,10 @@ Nakada_2026_rituximab_qsp <- function() {
     "k_slo_pc",
     "kc50_mp",
     "kc50_pn",
-    "kp_bm_fpnl",
-    "kp_bm_mp",
-    "kp_bm_pns",
+    "kp_bone_marrow_fpnl",
+    "kp_bone_marrow_mp",
+    "kp_bone_marrow_pns",
     "kp_bone_marrow_rtx",
-    "l1_lymph",
-    "l2_lymph",
     "lc50_afnb",
     "lkap_b",
     "lkap_bm",
@@ -126,7 +124,9 @@ Nakada_2026_rituximab_qsp <- function() {
     "lkc50_rtx",
     "lkelm_cd20_rtx",
     "lkm_pns",
-    "ltot_lymph",
+    "q_lymph_leaky",
+    "q_lymph_tight",
+    "q_lymph_total",
     "rb_it",
     "rb_nt",
     "rb_pi",
@@ -318,11 +318,11 @@ Nakada_2026_rituximab_qsp <- function() {
     label("Systemic peripheral blood volume for B cell pools at 70 kg (L)") # Data S2 V_sys = 5.274 (Sender 2023)
     v_slo <- fixed(0.38164)
     label("Secondary lymphoid organs volume at 70 kg (L)") # Table S2 (0.382, Sender 2023); Data S2 V_slo = 0.38164
-    l1_lymph <- fixed(0.04028)
+    q_lymph_tight <- fixed(0.04028)
     label("Lymph flow rate through tight tissue at 70 kg (L/h)") # Table S1 (0.0403, Cao & Jusko 2014); Data S2 L1 = 0.04028
-    l2_lymph <- fixed(0.08056)
+    q_lymph_leaky <- fixed(0.08056)
     label("Lymph flow rate through leaky tissue at 70 kg (L/h)") # Table S1 (0.0806, Cao & Jusko 2014); Data S2 L2 = 0.08056
-    ltot_lymph <- fixed(0.1208)
+    q_lymph_total <- fixed(0.1208)
     label("Total lymph flow rate at 70 kg (L/h)") # Table S1 (0.121, Cao & Jusko 2014); Data S2 Ltot = 0.1208
     q_bone_marrow <- fixed(2.554)
     label("Bone marrow blood flow rate at 70 kg (L/h)") # Table S1 (2.55, Shah & Betts 2012); Data S2 Qbm = 2.554
@@ -354,11 +354,11 @@ Nakada_2026_rituximab_qsp <- function() {
     label("Plasma unbound fraction of methylprednisolone (fraction)") # Table S1 (0.768, Szefler 1986); Data S2 fu_MP = 0.768
     fu_pns <- fixed(0.5)
     label("Plasma unbound fraction of prednisone (fraction)") # Table S1 (0.500, Frey & Frey 1990); Data S2 fu_PNS = 0.5
-    kp_bm_mp <- fixed(0.86064)
+    kp_bone_marrow_mp <- fixed(0.86064)
     label("Methylprednisolone bone marrow partition coefficient (unitless)") # Table S1 (0.861, Simcyp V20); Data S2 Kpbm_MP = 0.86064
-    kp_bm_fpnl <- fixed(0.39681)
+    kp_bone_marrow_fpnl <- fixed(0.39681)
     label("Free prednisolone bone marrow partition coefficient (unitless)") # Table S1 (0.397, Simcyp V20); Data S2 Kpbm_PNL = 0.39681
-    kp_bm_pns <- fixed(1.0268)
+    kp_bone_marrow_pns <- fixed(1.0268)
     label("Prednisone bone marrow partition coefficient (unitless)") # Table S1 (1.03, Simcyp V20); Data S2 Kpbm_PNS = 1.0268
 
     # ---------------------------------------------------------------------
@@ -492,9 +492,9 @@ Nakada_2026_rituximab_qsp <- function() {
     vslo <- v_slo * wt_scale
     vpe <- exp(lvp_gc) * wt_scale
 
-    l1 <- l1_lymph * wt_scale
-    l2 <- l2_lymph * wt_scale
-    ltot <- ltot_lymph * wt_scale
+    l1 <- q_lymph_tight * wt_scale
+    l2 <- q_lymph_leaky * wt_scale
+    ltot <- q_lymph_total * wt_scale
     qbm <- q_bone_marrow * wt_scale
     qpe <- exp(lq_gc) * wt_scale
 
@@ -634,17 +634,17 @@ Nakada_2026_rituximab_qsp <- function() {
     # Methylprednisolone (MP) IV prodrug PK (Supp S1.1 Eqs. 1-4)
     d/dt(mp_pro) <- -kbcv_mp * mp_pro
     d/dt(mp_pl) <- kbcv_mp * mp_pro -
-      qbm * (c_mp_pl - c_mp_bm / kp_bm_mp) -
+      qbm * (c_mp_pl - c_mp_bm / kp_bone_marrow_mp) -
       qpe * (c_mp_pl - c_mp_pe) -
       cl_mp * c_mp_pl
-    d/dt(mp_bm) <- qbm * (c_mp_pl - c_mp_bm / kp_bm_mp)
+    d/dt(mp_bm) <- qbm * (c_mp_pl - c_mp_bm / kp_bone_marrow_mp)
     d/dt(mp_pe) <- qpe * (c_mp_pl - c_mp_pe)
 
     # Free prednisolone (fPNL) IV PK (Supp S1.2 Eqs. 5-7)
-    d/dt(fpnl_pl) <- -qbm * (c_fpnl_pl - c_fpnl_bm / kp_bm_fpnl) -
+    d/dt(fpnl_pl) <- -qbm * (c_fpnl_pl - c_fpnl_bm / kp_bone_marrow_fpnl) -
       qpe * (c_fpnl_pl - c_fpnl_pe) -
       cl_fpnl * c_fpnl_pl
-    d/dt(fpnl_bm) <- qbm * (c_fpnl_pl - c_fpnl_bm / kp_bm_fpnl)
+    d/dt(fpnl_bm) <- qbm * (c_fpnl_pl - c_fpnl_bm / kp_bone_marrow_fpnl)
     d/dt(fpnl_pe) <- qpe * (c_fpnl_pl - c_fpnl_pe)
 
     # Prednisone (PNS) PO PK with saturable absorption (Supp S1.3 Eqs. 8-12;
@@ -653,10 +653,10 @@ Nakada_2026_rituximab_qsp <- function() {
     d/dt(pns_abs) <- -pns_abs_rate
     d/dt(pns_tr) <- pns_abs_rate - kbcv_pns * pns_tr
     d/dt(pns_pl) <- kbcv_pns * pns_tr -
-      qbm * (c_pns_pl - c_pns_bm / kp_bm_pns) -
+      qbm * (c_pns_pl - c_pns_bm / kp_bone_marrow_pns) -
       qpe * (c_pns_pl - c_pns_pe) -
       fu_mp * cl_pns * c_pns_pl
-    d/dt(pns_bm) <- qbm * (c_pns_pl - c_pns_bm / kp_bm_pns)
+    d/dt(pns_bm) <- qbm * (c_pns_pl - c_pns_bm / kp_bone_marrow_pns)
     d/dt(pns_pe) <- qpe * (c_pns_pl - c_pns_pe)
 
     # ---------------------------------------------------------------------

@@ -180,15 +180,15 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     # ---- Brain ----
     kpuu_brain <- fixed(0.032); label("Unbound brain-to-plasma partition coefficient, Kp,uu,BRN (unitless)") # Table III Kp,uu,BRN = 0.032 FIX
     kpuucell_brain <- fixed(11.2); label("Unbound ICF-to-ECF concentration ratio in brain, Kp,uu,cell,BRN (unitless)") # Table III Kp,uu,cell,BRN = 11.2 FIX
-    lclout_brain <- log(23.6918); label("Efflux clearance across the blood-brain barrier, CLout,BBB (uL/h)") # Table III CLout,BBB = 23.7 uL/h; $THETA(16) = 23.6918
+    lcl_bbb_efflux <- log(23.6918); label("Efflux clearance across the blood-brain barrier, CLout,BBB (uL/h)") # Table III CLout,BBB = 23.7 uL/h; $THETA(16) = 23.6918
     lq_brain <- log(6.46732); label("Intercompartmental clearance between brain ECF compartments, Qend,BRN (uL/h)") # Table III Qend,BRN = 6.47 uL/h; $THETA(17) = 6.46732
     lvp_brain <- log(3.22582); label("Volume of the second brain compartment, Vend,BRN (mL)") # Table III Vend,BRN = 3.23 mL; $THETA(18) = 3.22582
     lbmax_brain <- log(0.025915); label("Initial tubulin binding capacity in brain cells, Bmax,BRN,initial (mg/L)") # Table III Bmax,BRN,initial = 0.0259; $THETA(19) = 0.025915
     kd_brain <- fixed(4.208248); label("Paclitaxel-tubulin dissociation constant in brain cells, Kd_BRN (ug/L)") # Table III Kd_BRN = 4.208 ug/L FIX (Kuh 2000); Supplement 1 KD_BRN = 0.004208248 mg/L
     wt_brain_rat <- fixed(1.8); label("Rat brain weight at 0.300 kg body weight, WT_BRN (g)") # Table III WT_BRN = 1.8 g (rat) FIX
     wt_brain_mouse <- fixed(0.4); label("Mouse brain weight, WT_BRN (g)") # Table III WT_BRN = 0.4 g (mice) FIX
-    fecf_brain <- fixed(0.2); label("Extracellular fluid volume of brain, V_ECF,BRN; per g tissue (mL/g)") # Table III V_ECF,BRN = 0.2 FIX
-    ficf_brain <- fixed(0.8); label("Intracellular fluid volume of brain, V_ICF,BRN; per g tissue (mL/g)") # Table III V_ICF,BRN = 0.8 FIX
+    few_brain <- fixed(0.2); label("Extracellular fluid volume of brain, V_ECF,BRN; per g tissue (mL/g)") # Table III V_ECF,BRN = 0.2 FIX
+    fiw_brain <- fixed(0.8); label("Intracellular fluid volume of brain, V_ICF,BRN; per g tissue (mL/g)") # Table III V_ICF,BRN = 0.8 FIX
 
     # ---- NfL kinetics (rat) ----
     lrbase_nfl_serum <- log(17.6446); label("Baseline serum NfL concentration, NfL_baseline,serum (pg/mL)") # Table IV NfL_baseline,serum = 17.64; $THETA(27) = 17.6446
@@ -237,16 +237,16 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
     vicf_drg <- ficf_drg * wtl_drg
     vecf_pn <- fecf_pn * wtl_pn
     vicf_pn <- ficf_pn * wtl_pn
-    vecf_brain <- fecf_brain * wtl_brain
-    vicf_brain <- ficf_brain * wtl_brain
+    vecf_brain <- few_brain * wtl_brain
+    vicf_brain <- fiw_brain * wtl_brain
 
     # Blood-tissue barrier clearances (uL/h -> L/h); CLin = Kp,uu x CLout
     clout_drg <- exp(lclout_drg) / 1e6 * wt_rat^0.75
     clout_pn <- exp(lclout_pn) / 1e6 * wt_rat^0.75
-    clout_brain <- exp(lclout_brain) / 1e6 * wt_rat^0.75
+    cl_bbb_efflux <- exp(lcl_bbb_efflux) / 1e6 * wt_rat^0.75
     clin_drg <- kpuu_drg * clout_drg
     clin_pn <- kpuu_pn * clout_pn
-    clin_brain <- kpuu_brain * clout_brain
+    clin_brain <- kpuu_brain * cl_bbb_efflux
     q_brain <- exp(lq_brain) / 1e6 * wt_rat^0.75
     vp_brain <- exp(lvp_brain) / 1e3 * wt_rat
 
@@ -292,7 +292,7 @@ Ibrahim_2026_paclitaxel_rodent <- function() {
 
     d/dt(ecf_drg) <- clin_drg / vc * a_avail - clout_drg / vecf_drg * ecf_drg
     d/dt(ecf_pn) <- clin_pn / vc * a_avail - clout_pn / vecf_pn * ecf_pn
-    d/dt(brain_ecf) <- clin_brain / vc * a_avail - clout_brain / vecf_brain * brain_ecf - q_brain / vecf_brain * brain_ecf + q_brain / vp_brain * brain_ecf2
+    d/dt(brain_ecf) <- clin_brain / vc * a_avail - cl_bbb_efflux / vecf_brain * brain_ecf - q_brain / vecf_brain * brain_ecf + q_brain / vp_brain * brain_ecf2
     d/dt(brain_ecf2) <- q_brain / vecf_brain * brain_ecf - q_brain / vp_brain * brain_ecf2
 
     # ---- Intracellular paclitaxel and tubulin binding (Eqs. 2-3, 7-8) ----

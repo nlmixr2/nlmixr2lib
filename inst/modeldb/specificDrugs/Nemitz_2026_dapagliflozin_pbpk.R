@@ -291,7 +291,7 @@ Nemitz_2026_dapagliflozin_pbpk <- function() {
 
     fvol_arterial <- fixed(0.0257);  label("Arterial blood fractional volume (L/kg)")        # SBML FVar
     fvol_gut <- fixed(0.0171);  label("Gut fractional volume (L/kg)")                   # Methods 2.2 'FV gu = 1.71%'
-    fvhv <- fixed(0.001);   label("Hepatic venous fractional volume (L/kg)")        # SBML FVhv
+    fvol_hepatic_vein <- fixed(0.001);   label("Hepatic venous fractional volume (L/kg)")        # SBML FVhv
     fvol_kidney <- fixed(0.0044);  label("Kidney fractional volume (L/kg)")                # Methods 2.2 'FV ki = 0.44%'
     fvol_liver <- fixed(0.021);   label("Liver fractional volume (L/kg)")                 # Methods 2.2 'FV li = 2.10%'
     fvol_lung <- fixed(0.0076);  label("Lung fractional volume (L/kg)")                  # Methods 2.2 'FV lu = 0.76%'
@@ -299,7 +299,7 @@ Nemitz_2026_dapagliflozin_pbpk <- function() {
     fvol_venous <- fixed(0.0514);  label("Venous blood fractional volume (L/kg)")          # SBML FVve
 
     fq_gut <- fixed(0.18);   label("Gut fractional blood flow (unitless)")                     # Methods 2.2 'FQ gu = 18.00%'
-    fqh  <- fixed(0.215);  label("Hepatic venous-side fractional blood flow (unitless)")     # Methods 2.2 'FQ h = 21.50%'
+    fq_hepatic_vein  <- fixed(0.215);  label("Hepatic venous-side fractional blood flow (unitless)")     # Methods 2.2 'FQ h = 21.50%'
     fq_kidney <- fixed(0.19);   label("Kidney fractional blood flow (unitless)")                  # Methods 2.2 'FQ ki = 19.00%'
     fq_lung <- fixed(1);      label("Lung fractional blood flow (unitless)")                    # Methods 2.2 'FQ lu = 100%'
 
@@ -401,8 +401,8 @@ Nemitz_2026_dapagliflozin_pbpk <- function() {
     # within the organ volumes.
     var_  <- WT * fvol_arterial - (fvol_arterial / (fvol_arterial + fvol_venous)) * WT * fblood * (1 - fvol_venous - fvol_arterial)
     vve   <- WT * fvol_venous - (fvol_venous / (fvol_arterial + fvol_venous)) * WT * fblood * (1 - fvol_venous - fvol_arterial)
-    vpo   <- (1 - hct) * (WT * fvpo - (fvpo / (fvol_arterial + fvol_venous + fvpo + fvhv)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvpo + fvhv)))
-    vhv   <- (1 - hct) * (WT * fvhv - (fvhv / (fvol_arterial + fvol_venous + fvpo + fvhv)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvpo + fvhv)))
+    vpo   <- (1 - hct) * (WT * fvpo - (fvpo / (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)))
+    vhv   <- (1 - hct) * (WT * fvol_hepatic_vein - (fvol_hepatic_vein / (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)))
 
     vgu_plasma <- vgu * fblood * (1 - hct)
     vki_plasma <- vki * fblood * (1 - hct)
@@ -421,10 +421,10 @@ Nemitz_2026_dapagliflozin_pbpk <- function() {
     co <- fcardio * WT * covbw
     qc <- (co / 1000) * 60
 
-    fqre <- 1 - (fq_kidney + fqh)
+    fqre <- 1 - (fq_kidney + fq_hepatic_vein)
 
     qgu <- qc * fq_gut
-    qh  <- qc * fqh
+    qh  <- qc * fq_hepatic_vein
     qki <- qc * fq_kidney
     qlu <- qc * fq_lung
     qre <- qc * fqre

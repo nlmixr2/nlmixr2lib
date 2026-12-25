@@ -108,7 +108,7 @@ Song_2024_dexamethasone_monkey <- function() {
 
     # --- Placental transfer (Table 1). For monkeys CLPD was estimated (the
     #     perfusion-limited fixing used in sheep failed on the sparse data).
-    clpd <- 0.214
+    cl_placenta_passive_diffusion <- 0.214
     label("Placental passive-diffusion clearance CLPD (L/h)") # Table 1 CLPD = 0.214 L/h (CV 8%)
     clpgp <- 0.42
     label("Placental P-gp active-efflux clearance CLp-gp (L/h)") # Table 1 CLp-gp = 0.42 L/h (CV 10%)
@@ -154,11 +154,11 @@ Song_2024_dexamethasone_monkey <- function() {
     # maternal central, so fetal exposure sits below maternal.
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot -
-      (cl + q + clpd) / vc * central +
+      (cl + q + cl_placenta_passive_diffusion) / vc * central +
       q / vp * peripheral1 +
-      (clpd + clpgp) / vf * fetal
+      (cl_placenta_passive_diffusion + clpgp) / vf * fetal
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
-    d/dt(fetal) <- clpd / vc * central - (clpd + clpgp) / vf * fetal
+    d/dt(fetal) <- cl_placenta_passive_diffusion / vc * central - (cl_placenta_passive_diffusion + clpgp) / vf * fetal
 
     Cc <- central / vc # maternal plasma DEX (ng/mL)
     Cf <- fetal / vf # fetal DEX (ng/mL)

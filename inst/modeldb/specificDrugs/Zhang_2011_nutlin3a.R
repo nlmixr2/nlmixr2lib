@@ -75,7 +75,7 @@ Zhang_2011_nutlin3a <- function() {
     # estimated point values in the paper; encoded here as log-transformed
     # constants so users can perturb via rxSolve(params=) if desired.
     lkp_adipose   <- log(1.61)    ; label("Adipose tissue:plasma partition coefficient (unitless)")  # Table 2 (K_ADI)
-    lk_adr   <- log(2.05)    ; label("Adrenal gland tissue:plasma partition coefficient (unitless)") # Table 2 (K_ADR)
+    lkp_adrenal   <- log(2.05)    ; label("Adrenal gland tissue:plasma partition coefficient (unitless)") # Table 2 (K_ADR)
     lkp_brain   <- log(0.055)   ; label("Brain tissue:plasma partition coefficient (unitless)")    # Table 2 (K_BRA)
     lkp_intestine   <- log(12.2)    ; label("Intestine tissue:plasma partition coefficient (unitless)") # Table 2 (K_INT)
     lkp_liver   <- log(7.54)    ; label("Liver tissue:plasma partition coefficient (unitless)")    # Table 2 (K_LIV)
@@ -83,13 +83,13 @@ Zhang_2011_nutlin3a <- function() {
     lkp_muscle   <- log(2.08)    ; label("Muscle tissue:plasma partition coefficient (unitless)")   # Table 2 (K_MUS)
     lk_ret   <- log(4.01)    ; label("Retina tissue:plasma partition coefficient (unitless)")   # Table 2 (K_RET)
     lkp_spleen   <- log(2.72)    ; label("Spleen tissue:plasma partition coefficient (unitless)")   # Table 2 (K_SPL)
-    lk_vit   <- log(0.012)   ; label("Vitreous tissue:plasma partition coefficient (unitless)") # Table 2 (K_VIT)
+    lkp_vitreous   <- log(0.012)   ; label("Vitreous tissue:plasma partition coefficient (unitless)") # Table 2 (K_VIT)
     lkp_bone_marrow   <- fixed(log(1.0)) ; label("Bone marrow tissue:plasma partition coefficient; not reported in Table 2 (unitless)") # see vignette Errata
     lk_res   <- log(4.8)     ; label("Residual diffusion-limited tissue:plasma partition coefficient (unitless)") # Table 2 (K_RES)
 
     # Permeability-surface area products for diffusion-limited compartments
     # (Table 2). Encoded in L/h to match the L/h flow units used in model().
-    lpa_vit  <- log(0.0036)  ; label("Vitreous permeability-surface area product PA_VIT (L/h)")  # Table 2 (PA_VIT)
+    lps_vitreous  <- log(0.0036)  ; label("Vitreous permeability-surface area product PA_VIT (L/h)")  # Table 2 (PA_VIT)
     lpa_res  <- log(0.0048)  ; label("Residual permeability-surface area product PA_RES (L/h)")  # Table 2 (PA_RES)
 
     # In-vitro derived (Results, p.18): blood/plasma concentration ratio. Used
@@ -132,7 +132,7 @@ Zhang_2011_nutlin3a <- function() {
     km      <- exp(lkm)
 
     kp_adipose   <- exp(lkp_adipose)
-    k_adr   <- exp(lk_adr)
+    kp_adrenal   <- exp(lkp_adrenal)
     kp_brain   <- exp(lkp_brain)
     kp_intestine   <- exp(lkp_intestine)
     kp_liver   <- exp(lkp_liver)
@@ -140,11 +140,11 @@ Zhang_2011_nutlin3a <- function() {
     kp_muscle   <- exp(lkp_muscle)
     k_ret   <- exp(lk_ret)
     kp_spleen   <- exp(lkp_spleen)
-    k_vit   <- exp(lk_vit)
+    kp_vitreous   <- exp(lkp_vitreous)
     kp_bone_marrow   <- exp(lkp_bone_marrow)
     k_res   <- exp(lk_res)
 
-    pa_vit  <- exp(lpa_vit)
+    ps_vitreous  <- exp(lps_vitreous)
     pa_res  <- exp(lpa_res)
     bp      <- exp(lbp)
 
@@ -228,7 +228,7 @@ Zhang_2011_nutlin3a <- function() {
     # the venous pool inflow.
     d/dt(venous) <-
         q_adi * (c_adi / kp_adipose) +
-        q_adr * (c_adr / k_adr) +
+        q_adr * (c_adr / kp_adrenal) +
         q_mrw * (c_mrw / kp_bone_marrow) +
         q_bra * (c_bra / kp_brain) +
         q_mus * (c_mus / kp_muscle) +
@@ -250,7 +250,7 @@ Zhang_2011_nutlin3a <- function() {
 
     # Perfusion-limited tissues. dA_i/dt = Q_i x (C_ART - C_i/K_i).
     d/dt(adipose)    <- q_adi * (c_art - c_adi / kp_adipose)
-    d/dt(adrenal)    <- q_adr * (c_art - c_adr / k_adr)
+    d/dt(adrenal)    <- q_adr * (c_art - c_adr / kp_adrenal)
     d/dt(bonemarrow) <- q_mrw * (c_art - c_mrw / kp_bone_marrow)
     d/dt(brain)      <- q_bra * (c_art - c_bra / kp_brain)
     d/dt(muscle)     <- q_mus * (c_art - c_mus / kp_muscle)
@@ -278,8 +278,8 @@ Zhang_2011_nutlin3a <- function() {
     # vitreous (no direct blood flow to vitreous). "Input into the
     # vitreous was by diffusion from the retina."
     d/dt(retina)   <- q_ret * (c_art - c_ret / k_ret) -
-                      pa_vit * (c_ret - c_vit / k_vit)
-    d/dt(vitreous) <- pa_vit * (c_ret - c_vit / k_vit)
+                      ps_vitreous * (c_ret - c_vit / kp_vitreous)
+    d/dt(vitreous) <- ps_vitreous * (c_ret - c_vit / kp_vitreous)
 
     # Residual diffusion-limited -- vascular subspace coupled to tissue
     # subspace via permeability product. "Modeling this compartment as

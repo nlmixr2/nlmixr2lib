@@ -441,7 +441,7 @@ equilibrium in four hours is set entirely by the basal permeability**.
 scan_ratio <- function(drug, dose, nat2_slow = NULL) {
   vapply(c(1, 0.5, 0.2, 0.1, 0.05, 0.02), function(rb) {
     s <- solve_arm(drug, dose, n_dose = 5, nat2_slow = nat2_slow, tmax = 120,
-                   by = 1, params = c(ratiopdbasal = rb))
+                   by = 1, params = c(ratio_pdbasal = rb))
     r <- s[which.min(abs(s$time - (4 * 24 + 4))), ]
     r$Cmass_rl / r$Cc
   }, numeric(1))

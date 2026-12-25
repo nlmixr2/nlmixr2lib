@@ -253,7 +253,7 @@ and total nanoparticle mass should be conserved across the five
 compartments to numerical precision. The check below confirms this.
 
 ```{r mass-balance}
-mod_closed <- mod |> ini(lkk = log(1e-12))
+mod_closed <- mod |> ini(lcl_renal = log(1e-12))
 sim_closed <- as.data.frame(rxSolve(
   mod_closed,
   events = et(seq(0, 60, by = 0.5))

@@ -420,16 +420,16 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
   - `VELF`, `V ELF`, `V_ELF` -- Abouelhassan 2024 Results and Parmar 2023 Table 2.
   - `Vc/F` -- Abouelhassan 2024 Table 2, for the murine one-compartment ELF fit whose only disposition compartment IS the ELF.
 - **Example models:** `Abouelhassan_2024_sulbactam_human.R` (VELF = 2.44 L in a plasma + peripheral + ELF model), `Abouelhassan_2024_sulbactam_mouse.R` (apparent ELF Vc/F = 0.5125 L/kg).
-- **Notes:** Member of the `lv<compartment>` family that names a volume after the canonical compartment it scales, following the existing `lvcsf` / `lvcns` precedent in `Luu_2017_nusinersen.R`. Distinct from `lvc`: `lvelf` never scales a plasma concentration. `Parmar_2023_spectinamide_1599_mouse_pbpk.R` carries the same quantity as a hardcoded physiologic constant `v_elf` inside `model` rather than as an `ini` parameter, which is correct for a PBPK model where the volume is anatomy rather than a fitted parameter.
+- **Notes:** Member of the `lv<compartment>` family that names a volume after the canonical compartment it scales, following the existing `lv_csf` / `lvcns` precedent in `Luu_2017_nusinersen.R`. Distinct from `lvc`: `lvelf` never scales a plasma concentration. `Parmar_2023_spectinamide_1599_mouse_pbpk.R` carries the same quantity as a hardcoded physiologic constant `v_elf` inside `model` rather than as an `ini` parameter, which is correct for a PBPK model where the volume is anatomy rather than a fitted parameter.
 
-### lvcsf (**canonical log-transformed CSF / CNS compartment volume**)
+### lv_csf, v_csf (**canonical CSF / CNS compartment volume**)
 - **Type:** log-transformed-pk
-- **Role:** Apparent volume of the canonical `csf` compartment, used to convert the CSF drug amount to the CSF concentration `Ccsf <- csf / vcsf` (volume). Applies to plasma-plus-CSF popPK models in which `csf` is a lumbar-puncture-sampled distribution compartment. When the source paper writes the volume as `V/F` or `Vcns/F` the value is apparent and also absorbs bioavailability; say so in the `label` and the source-trace comment.
+- **Role:** Apparent volume of the canonical `csf` compartment, used to convert the CSF drug amount to the CSF concentration `Ccsf <- csf / v_csf` (volume). Applies to plasma-plus-CSF popPK models in which `csf` is a lumbar-puncture-sampled distribution compartment. When the source paper writes the volume as `V/F` or `Vcns/F` the value is apparent and also absorbs bioavailability; say so in the `label` and the source-trace comment.
 - **Source aliases:**
   - `V_CSF` -- Luu 2017 Table 2.
   - `Vcns`, `Vcns/F` -- Stott 2023 Table 1, where the paper names the compartment "CNS" but samples it by lumbar puncture and reports the observation as a CSF concentration.
 - **Example models:** `Luu_2017_nusinersen.R` (V_CSF = 0.433 L, intrathecal antisense oligonucleotide), `Stott_2023_flucytosine.R` (apparent Vcns/F = 41.73 L, oral flucytosine), `Chiang_2024_ondansetron_male_rat.R` and `Chiang_2024_ondansetron_female_rat.R` (VCSF = 0.25 mL fixed, cisterna-magna CSF).
-- **Notes:** Member of the `lv<compartment>` family that names a volume after the canonical compartment it scales, alongside `lvelf`. Distinct from `lvc`: `lvcsf` never scales a plasma concentration. Pairs with `k_central_csf` / `k_csf_central` when the CSF leg is parameterised by rate constants rather than by an inter-compartmental clearance.
+- **Notes:** Member of the `lv<compartment>` family that names a volume after the canonical compartment it scales, alongside `lvelf`. Distinct from `lvc`: `lv_csf` never scales a plasma concentration. Pairs with `k_central_csf` / `k_csf_central` when the CSF leg is parameterised by rate constants rather than by an inter-compartmental clearance.
 
 ### lv_milk (**canonical log-transformed breast-milk compartment volume**)
 - **Type:** log-transformed-pk
@@ -437,7 +437,7 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Source aliases:**
   - `Vb`, `Vb/F` -- Bustinduy 2020 Methods output equation `Y(2) = X(4) / Vb` and Table 2.
 - **Example models:** `Bustinduy_2020_praziquantel.R` (Vb/F = 612.130 L, oral praziquantel).
-- **Notes:** Member of the `lv<compartment>` family alongside `lvelf` and `lvcsf`. Pairs with `k_central_milk` / `k_milk_central`.
+- **Notes:** Member of the `lv<compartment>` family alongside `lvelf` and `lv_csf`. Pairs with `k_central_milk` / `k_milk_central`.
 
 ### lk12, lk21, lk13, lk31 (**canonical log-transformed inter-compartmental rate constants**)
 - **Type:** log-transformed-pk
@@ -563,6 +563,18 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Source aliases:** none.
 - **Example models:** TMDD models, saturable-elimination popPK extractions.
 - **Notes:** Replaces the deprecated `vm` / `lvm` names (see `deprecatedVmaxNames`).
+
+### lkm (**canonical log-transformed Michaelis-Menten constant**)
+- **Type:** log-transformed-pk
+- **Role:** Log of the concentration at half the maximal rate of a saturable elimination. Pairs with `lvmax`. A constant of one named process takes a suffix (`lkm_<process>`).
+- **Source aliases:** `Km`, `KM`, `Km1`.
+- **Example models:** `Jager_2011_gemtuzumab.R`, `Kloft_2004_sibrotuzumab.R`, `Svensson_2018_rifampicin.R`.
+
+### lqcsf (**canonical log-transformed inter-compartmental clearance between central and CSF**)
+- **Type:** log-transformed-pk
+- **Role:** Log of the distribution clearance between `central` and `csf` (volume / time). Not the bulk flow of CSF, which is `q_csf`.
+- **Source aliases:** `QCSF`, `Q2`.
+- **Example models:** `Busker_2022_temozolomide.R`, `Kane_2021_fosfomycin.R`, `Kumta_2025_piperacillin.R`.
 
 ### lk0_elimination (**canonical log-transformed zero-order elimination rate**)
 - **Type:** log-transformed-pk
@@ -822,8 +834,8 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Role:** CYP3A4-mediated metabolic clearance arm of a total clearance decomposed by metabolic route. Sibling of `lcl_2b6` / `lcl_2a6` / `lcl_2c9`. In a CYP2C9-genotype model this arm is genotype-invariant, and that invariance is what converts a table of per-genotype fractions metabolised into per-genotype total clearances.
 - **Source aliases:**
   - `fm,CYP3A4` -- reported as a fraction metabolised; multiply by the total clearance before use (Huth 2019 Table 5 section 4: fm CYP3A4 = 0.175 against CL = 3.12 L/h).
-- **Example models:** `Huth_2019_siponimod.R` (0.546 L/h, genotype-invariant; scaled by the relative CYP3A4 activity of each of seven coadministered perpetrators, back-solved from the published AUC ratios), `Tian_2025_pirtobrutinib.R` (0.676 L/h CYP3A4 arm of the systemic clearance; used the name before it had a register entry).
-- **Notes:** Registered 2026-09-24 with the Huth 2019 siponimod extraction, backfilling a name `Tian_2025_pirtobrutinib.R` already shipped with the same meaning. The bare counterpart is `cl_3a4`. Do not confuse with the covariate column `CYP3A4` (an individual metabolic-activity score) registered in `covariate-columns.md`.
+- **Example models:** `Huth_2019_siponimod.R` (0.546 L/h, genotype-invariant; scaled by the relative CYP3A4 activity of each of seven coadministered perpetrators, back-solved from the published AUC ratios), `Yang_2025_rifampicin.R` (0.0179 L/h/kg hepatic arm).
+- **Notes:** `lcl_cyp3a4` in `Tian_2025_pirtobrutinib.R` is the same quantity under the full enzyme name. Registered 2026-09-24 with the Huth 2019 siponimod extraction. The bare counterpart is `cl_3a4`. Do not confuse with the covariate column `CYP3A4` (an individual metabolic-activity score) registered in `covariate-columns.md`.
 
 ### lcl_ugt (**canonical log-transformed UGT-mediated clearance arm**)
 - **Type:** log-transformed-pk
@@ -926,7 +938,7 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
   - `lalag` -- legacy.
   - `llag` -- legacy.
 - **Example models:** delayed-absorption oral PK models.
-- **Notes:** Replaces the legacy `lalag` / `llag` forms.
+- **Notes:** Replaces the legacy `ltlag` / `llag` forms.
 
 ### ldtlag2 (**canonical log-transformed increment of the second absorption arm's lag time over the first**)
 - **Type:** log-transformed-pk
@@ -1005,11 +1017,11 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Source aliases:** none.
 - **Example models:** `Campagne_2019_cyclophosphamide_mouse.R`.
 
-### lclin_<tissue>, lclef_<tissue>, clin_<tissue>, clef_<tissue> (**canonical destination-suffixed permeation clearance pair**)
+### lcl_<tissue>_influx, lcl_<tissue>_efflux, cl_<tissue>_influx, cl_<tissue>_efflux (**canonical destination-suffixed permeation clearance pair**)
 - **Type:** log-transformed-pk
 - **Role:** Influx / efflux permeation clearance pair across a membrane INSIDE a resolved tissue, i.e. between two named sub-spaces of one organ rather than between plasma and a tissue (volume / time). Destination-suffixed members of the bare `lclin` / `lclef` pair, added for the same reason the `lq_<destination>` family exists: bare `lclin` / `lclef` are scoped to "plasma central to a tissue ECF compartment", so a transfer whose donor is itself a tissue sub-space needs its own token or a reader will mis-assign the donor compartment.
 - **Source aliases:** `fb*PSinf` (influx), `fu*PSeff` (efflux) -- Yoshii 2016 Table I and eqs. (3), (4).
-- **Example models:** `Yoshii_2016_acotiamide_rat_pbpk.R` (`lclin_stomach` = `fb*PSinf` = 0.174 mL/min fixed from the authors' earlier integration-plot analysis; `lclef_stomach` = `fu*PSeff` = 0.00600 mL/min fitted); `Dias_2026_vildagliptin_rat.R` and `Dias_2026_vildagliptin_human.R` (plasma-to-tissue use: `lclin_muscle` / `lclef_muscle` = Qin,muscle / Qout,muscle and `lclin_liver` / `lclef_liver` = Qin,liver / Qout,liver, Dias 2026 Table 1, with `lv_muscle` / `lv_liver` for the tissue volumes); `Liu_2026_vancomycin.R` (plasma-to-synovial-fluid use: `lclin_synovial` = PS1 = 0.0064 L/h and `lclef_synovial` = PS2 = 0.0067 L/h, each with its own IIV, and a power age effect `e_age_clef_synovial` on the efflux leg, Liu 2026 Table II), `Levitt_2023_bilirubin.R` (`lclef_liver` = RMRP, hepatocyte-to-plasma MRP efflux of conjugated bilirubin, used without an `lclin_liver` partner because hepatic uptake is saturable OATP transport, `lvmax` / `lkm_cb`).
+- **Example models:** `Yoshii_2016_acotiamide_rat_pbpk.R` (`lcl_stomach_influx` = `fb*PSinf` = 0.174 mL/min fixed from the authors' earlier integration-plot analysis; `lcl_stomach_efflux` = `fu*PSeff` = 0.00600 mL/min fitted); `Dias_2026_vildagliptin_rat.R` and `Dias_2026_vildagliptin_human.R` (plasma-to-tissue use: `lcl_muscle_influx` / `lcl_muscle_efflux` = Qin,muscle / Qout,muscle and `lcl_liver_influx` / `lcl_liver_efflux` = Qin,liver / Qout,liver, Dias 2026 Table 1, with `lv_muscle` / `lv_liver` for the tissue volumes); `Liu_2026_vancomycin.R` (plasma-to-synovial-fluid use: `lps_synovial_influx` = PS1 = 0.0064 L/h and `lps_synovial_efflux` = PS2 = 0.0067 L/h, each with its own IIV, and a power age effect `e_age_ps_synovial_efflux` on the efflux leg, Liu 2026 Table II), `Levitt_2023_bilirubin.R` (`lcl_liver_efflux` = RMRP, hepatocyte-to-plasma MRP efflux of conjugated bilirubin, used without an `lcl_liver_influx` partner because hepatic uptake is saturable OATP transport, `lvmax` / `lkm_cb`).
 - **Notes:** The two legs are independent, not a single clearance applied in both directions -- in the founding example influx exceeds efflux by a factor of 29, which is what makes the drug accumulate in the organ. A permeation clearance of this kind is typically a *permeability-surface-area product multiplied by a free fraction*, so it is blood-flow independent; that independence is the usual published evidence for carrier-mediated rather than perfusion-limited uptake, and it is why such a model carries this pair ALONGSIDE `lq_<organ>` rather than instead of it. **Second use: plasma central to more than one named tissue.** A compartmental model in which plasma `central` exchanges with two or more named tissue compartments, each through its own influx and efflux clearance (typically microdialysis models sampling several tissues), cannot use the bare `lclin` / `lclef` pair, which names only one tissue. There the suffix names the tissue compartment that exchanges with `central`: `clin_<tissue>` moves drug from `central` into `<tissue>` (`clin_<tissue> / vc * central`) and `clef_<tissue>` moves it back (`clef_<tissue> / v_<tissue> * <tissue>`). Read the donor of each leg off the model's ODEs: in this use it is always `central`, whereas in the founding PBPK use it is another sub-space of the same organ.
 
 ### lkamax (**canonical log-transformed Weibull-absorption asymptotic maximum rate constant**)
@@ -1180,12 +1192,12 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 
 ### lkp_<tissue> (**canonical log-transformed tissue-to-plasma partition coefficients**)
 - **Type:** log-transformed-pk
-- **Role:** Log of the tissue-to-plasma (or tissue-to-serum) partition coefficient Kp for one named anatomical tissue, i.e. the equilibrium ratio of tissue concentration to plasma concentration. Unitless. The family shape is `lkp_<tissue>`, where `<tissue>` is the same lowercase anatomical token used for the corresponding PBPK compartment name, so `lkp_liver` is the partition coefficient of the `liver` compartment. Each drives the perfusion- or permeability-limited distribution term for its tissue (e.g. `d/dt(liver) <- q_liver * (Cc - liver / vliver / kp_liver) -...`). The bare counterparts inside `model()` are `kp_<tissue>`, registered below. Usually fixed from the source paper's physicochemical predictions (Rodgers-Rowland, Poulin-Theil) or measured tissue:plasma ratios, but may be estimated when the paper fits them.
+- **Role:** Log of the tissue-to-plasma (or tissue-to-serum) partition coefficient Kp for one named anatomical tissue, i.e. the equilibrium ratio of tissue concentration to plasma concentration. Unitless. The family shape is `lkp_<tissue>`, where `<tissue>` is the same lowercase anatomical token used for the corresponding PBPK compartment name, so `lpc_liver` is the partition coefficient of the `liver` compartment. Each drives the perfusion- or permeability-limited distribution term for its tissue (e.g. `d/dt(liver) <- q_liver * (Cc - liver / vliver / pc_liver) -...`). The bare counterparts inside `model()` are `kp_<tissue>`, registered below. Usually fixed from the source paper's physicochemical predictions (Rodgers-Rowland, Poulin-Theil) or measured tissue:plasma ratios, but may be estimated when the paper fits them.
 - **Source aliases:**
   - `Kp` -- near-universal PBPK notation, subscripted by tissue in the source tables.
   - `Kt` / `Ptp` -- tissue:plasma partition notation used by some perfusion-limited PBPK papers.
-- **Example models:** `Levitt_2005_propofol_pbpk.R` (`lkp_adipose`, `lkp_brain`, `lkp_liver`, `lkp_intestine`, `lkp_rest`), `Mi_2023_cefquinome_pbpk.R` (`lkp_liver`, `lkp_kidney`, `lkp_lung`, `lkp_muscle`, `lkp_other`), `Kang_2023_artesunate_hamster_pbpk.R` and `Kang_2023_pyronaridine_hamster_pbpk.R` (`lkp_lung`, `lkp_trachea`, `lkp_other`, plus metabolite-suffixed `lkp_lung_dihydroart` etc.), `Tan_2021_cefadroxil_mouse_pbpk.R` and its rat / human siblings (thirteen tissues including `lkp_reproductive_organ`, `lkp_red_marrow` and `lkp_yellow_marrow`, the GastroPlus default tissues), `Amice_2021_nicotine_pbpk.R` (`lkp_fat`, `lkp_slowly_perfused`, `lkp_rapidly_perfused` for the `a_fat` / `a_slowly_perfused` / `a_rapidly_perfused` compartments, plus cotinine-suffixed `lkp_fat_cot` etc.), `TarnokiZach_2023_tb501_invitro.R` (`lkp_monolayer`, the cell-membrane partition coefficient of the `monolayer_slab<n>` chain, `Kcell` = 250), `Himstedt_2020_lung_retention_rat.R` (drug-suffixed `lkp_trachea_<drug>`, `lkp_bronchi_<drug>`, `lkp_alveolar_<drug>`, estimated per drug and tissue).
-- **Notes:** This entry formally registers a family that had been de-facto in use across the PBPK model files listed above since before the register existed; `<tissue>` is any anatomical tissue spelled out in full, matching the model's own compartment name. A tissue:**blood** coefficient is `lpc_<tissue>`, registered next; decide from the ratio the source defines, not from the symbol it uses. `lkp_milk` is the lactation member: the milk:plasma partition coefficient for mechanistic milk-compartment models. `lkp_monolayer` is the in-vitro member: its reference phase is the culture medium, not plasma -- it is the equilibrium ratio of drug concentration in the apical membrane of a cell monolayer to that in the adjacent `apical` medium (Tarnoki-Zach 2023 Equation 19, `Kcell`), and `<tissue>` is the stem of the `monolayer_slab<n>` chain. Distinct from `lkpu<n>`, which is a *cluster*-indexed unbound partition coefficient shared by several tissues rather than one named organ, and from `sf<n>`, which scales a predicted Kpu rather than replacing it. Distinct from `lcmpr` above, which is an estimated popPK milk:plasma **concentration ratio** rather than a mechanistic partition constant. Two existing names collide on prefix but are NOT members of this family and must not be read as partition coefficients: `lkp_f` and `lkp_hb` in `Li_2015_taspoglutide_mbma.R` are placebo-response rate constants for fasting plasma glucose and HbA1c, and `lkpin` / `lkpout` are precursor-pool turnover rate constants. Family registered 2026-08-05 alongside the Li 2023 ornidazole extraction; extended 2026-12-19 to tuberculosis lung-lesion penetration ratios (`lkp_lesion`, `lkp_lesion_outer`, `lkp_lesion_inner`, `lkp_caseum_outer`, `lkp_caseum_inner` alongside `lkp_lung` in `Strydom_2024_tbi223_combination.R` and `Strydom_2024_linezolid_combination.R`).
+- **Example models:** `Levitt_2005_propofol_pbpk.R` (`lpc_adipose`, `lpc_brain`, `lpc_liver`, `lpc_intestine`, `lpc_rest`), `Mi_2023_cefquinome_pbpk.R` (`lkp_liver`, `lkp_kidney`, `lkp_lung`, `lkp_muscle`, `lkp_other`), `Kang_2023_artesunate_hamster_pbpk.R` and `Kang_2023_pyronaridine_hamster_pbpk.R` (`lpc_lung`, `lpc_trachea`, `lpc_other`, plus metabolite-suffixed `lpc_lung_dihydroart` etc.), `Tan_2021_cefadroxil_mouse_pbpk.R` and its rat / human siblings (thirteen tissues including `lkp_reproductive_organ`, `lkp_red_marrow` and `lkp_yellow_marrow`, the GastroPlus default tissues), `Amice_2021_nicotine_pbpk.R` (`lpc_fat`, `lpc_slowly_perfused`, `lpc_rapidly_perfused` for the `a_fat` / `a_slowly_perfused` / `a_rapidly_perfused` compartments, plus cotinine-suffixed `lpc_fat_cot` etc.), `TarnokiZach_2023_tb501_invitro.R` (`lkp_monolayer`, the cell-membrane partition coefficient of the `monolayer_slab<n>` chain, `Kcell` = 250), `Himstedt_2020_lung_retention_rat.R` (drug-suffixed `lkp_trachea_<drug>`, `lkp_bronchi_<drug>`, `lkp_alveolar_<drug>`, estimated per drug and tissue).
+- **Notes:** This entry formally registers a family that had been de-facto in use across the PBPK model files listed above since before the register existed; `<tissue>` is any anatomical tissue spelled out in full, matching the model's own compartment name. A tissue:**blood** coefficient is `lpc_<tissue>`, registered next; decide from the ratio the source defines, not from the symbol it uses. `lkp_milk` is the lactation member: the milk:plasma partition coefficient for mechanistic milk-compartment models. `lkp_monolayer` is the in-vitro member: its reference phase is the culture medium, not plasma -- it is the equilibrium ratio of drug concentration in the apical membrane of a cell monolayer to that in the adjacent `apical` medium (Tarnoki-Zach 2023 Equation 19, `Kcell`), and `<tissue>` is the stem of the `monolayer_slab<n>` chain. Distinct from `lkpu<n>`, which is a *cluster*-indexed unbound partition coefficient shared by several tissues rather than one named organ, and from `sf<n>`, which scales a predicted Kpu rather than replacing it. Distinct from `lcmpr` above, which is an estimated popPK milk:plasma **concentration ratio** rather than a mechanistic partition constant. Two existing names collide on prefix but are NOT members of this family and must not be read as partition coefficients: `lkp_f` and `lkp_hb` in `Li_2015_taspoglutide_mbma.R` are placebo-response rate constants for fasting plasma glucose and HbA1c, and `lkpin` / `lkpout` are precursor-pool turnover rate constants. Family registered 2026-08-05 alongside the Li 2023 ornidazole extraction; extended 2026-12-19 to tuberculosis lung-lesion penetration ratios (`lkp_lesion`, `lkp_lesion_outer`, `lkp_lesion_inner`, `lkp_caseum_outer`, `lkp_caseum_inner` alongside `lpc_lung` in `Strydom_2024_tbi223_combination.R` and `Strydom_2024_linezolid_combination.R`).
 
 ### lpc_<tissue> (**canonical log-transformed tissue-to-blood partition coefficients**)
 - **Type:** log-transformed-pk
@@ -1859,15 +1871,15 @@ The bare counterparts of the log-transformed parameters above. Used when the sou
 
 ### k_central_csf, k_csf_central (**canonical bare central-to-CSF and CSF-to-central rate constants**)
 - **Type:** bare-pk
-- **Role:** First-order transfer rate constants between `central` and the canonical `csf` compartment (1 / time). Deliberately a directional PAIR rather than a single inter-compartmental clearance, for the same reason as `k_central_elf` / `k_elf_central`: plasma-to-CSF distribution is asymmetric, and the ratio `k_central_csf / k_csf_central` scaled by `vc / vcsf` is exactly the steady-state CSF:plasma penetration ratio that a CNS-infection PK analysis turns on. A symmetric `q` / `vcsf` parameterisation cannot express it -- in `Stott_2023_flucytosine.R` the two implied flows differ by 38% (`k_central_csf * vc` = 272 L/h against `k_csf_central * vcsf` = 376 L/h). The log-transformed `lk_central_csf` / `lk_csf_central` forms are used in `ini`.
+- **Role:** First-order transfer rate constants between `central` and the canonical `csf` compartment (1 / time). Deliberately a directional PAIR rather than a single inter-compartmental clearance, for the same reason as `k_central_elf` / `k_elf_central`: plasma-to-CSF distribution is asymmetric, and the ratio `k_central_csf / k_csf_central` scaled by `vc / v_csf` is exactly the steady-state CSF:plasma penetration ratio that a CNS-infection PK analysis turns on. A symmetric `q` / `v_csf` parameterisation cannot express it -- in `Stott_2023_flucytosine.R` the two implied flows differ by 38% (`k_central_csf * vc` = 272 L/h against `k_csf_central * v_csf` = 376 L/h). The log-transformed `lk_central_csf` / `lk_csf_central` forms are used in `ini`.
 - **Source aliases:**
   - `K23` / `K32` -- Stott 2023 Equations 2-3 and Table 1. The paper numbers its states 1 = gut, 2 = circulation, 3 = CNS, 4 = peripheral, so its `K23` / `K32` are the central-to-CSF pair and its `K24` / `K42` are the ordinary central-to-`peripheral1` pair (`k12` / `k21`).
 - **Example models:** `Stott_2023_flucytosine.R`; `Chiang_2024_ondansetron_male_rat.R` and `Chiang_2024_ondansetron_female_rat.R` (Chiang 2024 `k15` / `k51`).
-- **Notes:** Member of the established `k_<from>_<to>` directional-transfer family already used for `k_central_elf` / `k_elf_central` (`Abouelhassan_2024_sulbactam_human.R`), `k_central_milk` / `k_milk_central` (`Wattanakul_2024_primaquine.R`) and `k_csf_plasma` / `k_csf_brain` / `k_brain_csf` (`Biliouris_2018_nusinersen.R`). Use this family, not `k13` / `k31`, whenever a transfer connects `central` to a named non-numbered compartment: `k13` / `k31` are reserved for `central` <-> `peripheral2`, and a source paper's own subscripts index its own state numbering, so the digits carry no transferable meaning. Pairs with `lvcsf`. Distinct from `k_csf_plasma`, which names a one-way CSF-to-plasma efflux in a model that has no reciprocal plasma-to-CSF leg.
+- **Notes:** Member of the established `k_<from>_<to>` directional-transfer family already used for `k_central_elf` / `k_elf_central` (`Abouelhassan_2024_sulbactam_human.R`), `k_central_milk` / `k_milk_central` (`Wattanakul_2024_primaquine.R`) and `k_csf_plasma` / `k_csf_brain` / `k_brain_csf` (`Biliouris_2018_nusinersen.R`). Use this family, not `k13` / `k31`, whenever a transfer connects `central` to a named non-numbered compartment: `k13` / `k31` are reserved for `central` <-> `peripheral2`, and a source paper's own subscripts index its own state numbering, so the digits carry no transferable meaning. Pairs with `lv_csf`. Distinct from `k_csf_plasma`, which names a one-way CSF-to-plasma efflux in a model that has no reciprocal plasma-to-CSF leg.
 
 ### k_central_milk, k_milk_central (**canonical bare central-to-milk and milk-to-central rate constants**)
 - **Type:** bare-pk
-- **Role:** First-order transfer rate constants between `central` and the canonical `milk` compartment (1 / time), for a lactation model in which breast milk exchanges reversibly with plasma. The log-transformed `lk_central_milk` / `lk_milk_central` forms are used in `ini` when the pair is estimated directly. When milk has no elimination of its own, it behaves as a sampled second peripheral compartment, and `(k_central_milk / k_milk_central) * (vc / vmilk)` is exactly the model's milk:plasma AUC(0-inf) ratio.
+- **Role:** First-order transfer rate constants between `central` and the canonical `milk` compartment (1 / time), for a lactation model in which breast milk exchanges reversibly with plasma. The log-transformed `lk_central_milk` / `lk_milk_central` forms are used in `ini` when the pair is estimated directly. When milk has no elimination of its own, it behaves as a sampled second peripheral compartment, and `(k_central_milk / k_milk_central) * (vc / v_milk)` is exactly the model's milk:plasma AUC(0-inf) ratio.
 - **Source aliases:**
   - `Kcb` / `Kbc` -- Bustinduy 2020 Methods equations (2) and (4) and Table 2 (c = central, b = breast milk).
   - `K28` / `K82` -- Wattanakul 2024, where the pair is derived in `model()` from `q_milk`, `vc` and `kp_milk` rather than estimated.
@@ -1927,6 +1939,18 @@ The bare counterparts of the log-transformed parameters above. Used when the sou
 - **Source aliases:** none.
 - **Example models:** TMDD and saturable-elimination popPK extractions.
 - **Notes:** Replaces the deprecated `vm` name.
+
+### km (**canonical bare Michaelis-Menten constant**)
+- **Type:** bare-pk
+- **Role:** Bare counterpart of `lkm`, on the linear scale. Pairs with `vmax`; `km_<process>` and `km_<enzyme>` name one of several constants.
+- **Source aliases:** `Km`, `KM`.
+- **Example models:** `Kovalenko_2016_dupilumab_ddmore.R`, `Guiastrennec_2016_gastric_emptying.R`, `Guiastrennec_2018_bile_acids.R`.
+
+### qcc (**canonical allometric cardiac-output constant**)
+- **Type:** bare-pk
+- **Role:** Cardiac output per unit of scaled body weight; `model()` multiplies it by the body-weight term to give the cardiac output `qc`. Where the source prints an absolute cardiac output for the reference subject under this symbol, the label says so.
+- **Source aliases:** `QCC`.
+- **Example models:** `Zurlinden_2016_paracetamol.R`, `Campbell_2023_manganese_human_pbpk.R`, `Iulini_2024_pfhxs_pbpk.R`.
 
 ### k0_elimination (**canonical bare zero-order elimination rate**)
 - **Type:** bare-pk
@@ -2188,7 +2212,7 @@ The form is valid only over the time span the source studied.
 - **Role:** Peak of a transient back-flow of creatinine (or drug) from the renal tubules to plasma, relative to the urine flow (unitless), in a Gaussian back-flow `q_uf <- qmax_uf * exp(-k_backflow^2 / 2 * (PNA - pnap)^2)` that raises serum creatinine by the factor `1 + q_uf`.
 - **Source aliases:** `Qmax/UF` -- Krzyzanski 2021 Table 1 and Krzyzanski 2023 Table II.
 - **Example models:** `Krzyzanski_2023_creatinine.R` (0.575 at GA 34.2 weeks, fixed).
-- **Notes:** Ratified 2026-12-10. `uf` is the registered urine-flow token ([[luf]]).
+- **Notes:** Ratified 2026-12-10. `uf` abbreviates the urine flow, registered on its own as `q_urine`.
 
 ### lpnap, pnap (**canonical log-transformed postnatal age at the tubular back-flow peak**)
 - **Type:** log-transformed-pk
@@ -2280,7 +2304,7 @@ The form is valid only over the time span the source studied.
 - **Type:** bare-pk
 - **Role:** Bare counterpart of `lkel_nonrenal`. Non-renal component of an additive renal + non-renal elimination rate constant (1 / time); like `kel_renal`, also used for the value derived as `cl_nonrenal / vc`.
 - **Source aliases:** none.
-- **Example models:** `Liu_2020_cefepime.R` (estimated arm); `Bulitta_2011_cefpirome.R`, `Borghardt_2016_olodaterol.R` (derived from `cl_nonrenal`).
+- **Example models:** `Liu_2020_cefepime.R` (estimated arm); `Heitzmann_2022_daptomycin.R`, `Notario_2024_trimethoprim.R`.
 
 ### crcl_hinge (**canonical breakpoint of a piecewise-linear renal-function covariate relationship**)
 - **Type:** bare-pk
@@ -2555,7 +2579,7 @@ The form is valid only over the time span the source studied.
 
 ### kp_<tissue> (**canonical bare tissue-to-plasma partition coefficients**)
 - **Type:** bare-pk
-- **Role:** Bare counterparts of the `lkp_<tissue>` family. Unitless equilibrium ratio of concentration in one named anatomical tissue to concentration in plasma (or serum), used inside `model` either as the exponentiated form of an `ini` entry (`kp_liver <- exp(lkp_liver)`) or as a value computed in place from the source paper's physicochemical prediction equations.
+- **Role:** Bare counterparts of the `lkp_<tissue>` family. Unitless equilibrium ratio of concentration in one named anatomical tissue to concentration in plasma (or serum), used inside `model` either as the exponentiated form of an `ini` entry (`pc_liver <- exp(lpc_liver)`) or as a value computed in place from the source paper's physicochemical prediction equations.
 - **Source aliases:**
   - `Kp` -- near-universal PBPK notation, subscripted by tissue.
 - **Example models:** `Levitt_2005_propofol_pbpk.R`, `Mi_2023_cefquinome_pbpk.R`, `Gaohua_2012_pregnancy_pbpk_midazolam.R`, `Litjens_2023_linezolid_cns_pbpk.R`, `Yang_2023_diclazuril_chicken_pbpk.R`, `Kang_2023_artesunate_hamster_pbpk.R`, `TarnokiZach_2023_tb501_invitro.R` (`kp_monolayer`, cell-membrane to culture-medium), `Himstedt_2020_lung_retention_rat.R`.
@@ -2821,7 +2845,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Source aliases:**
   - `R0`, `Base`, `BASE`, `BL`, `S0`, `TS0`, `R_baseline` -- common source-paper notations; all translate to `lrbase` without a separate ruling.
 - **Example models:** 187 shipped models, e.g. `Zhang_2022_ormutivimab.R`, `Hansson_2013_sunitinib_dbp.R`, `Ibrahim_2023_ibrutinib_sbp.R`.
-- **Notes:** Documented 2026-09-01 as part of the Dings 2026 extraction. This entry records a long-standing convention that had never been written into the register: `lrbase` was already in consistent use across 187 model files (log baseline testosterone, baseline COWA score, baseline endogenous FVIII,...) and was cross-referenced from `le0`'s Notes as though registered. The deprecated legacy forms `lr0`, `lbl`, `lbase`, `lBase`, `ls0`, `lts0` should be migrated to `lrbase`. `lbl`, `lbl_<output>` and `lbl<output>` were migrated on 2026-12-09 in 26 models (`lbl_vegf` -> `lrbase_vegf` in `Hansson_2013a_sunitinib.R`, `lblsdma` -> `lrbase_sdma` in `Guo_2022_PF_06939999.R`, `lbl` -> `lrbase` in `Lindauer_2025_risperidone_panss.R`); the bare `bl_<output>` names inside `model()` were left as they were. `Gevertz_2025_teclistamab_qsp.R` still carries `lbl_cd3_bm` / `lbl_mbcma_bm`, baselines of the two molecules teclistamab binds, pending a ruling on their `lrbase_target` spelling. Distinct from `lemax` (an effect *increment*) and from `lrmax_<output>` (the plateau *level* reached under maximal drug effect); `lrbase` and `lrmax_<output>` are the two ends of the same scale, and `emax = rmax - rbase` relates them.
+- **Notes:** Documented 2026-09-01 as part of the Dings 2026 extraction. This entry records a long-standing convention that had never been written into the register: `lrbase` was already in consistent use across 187 model files (log baseline testosterone, baseline COWA score, baseline endogenous FVIII,...) and was cross-referenced from `le0`'s Notes as though registered. The deprecated legacy forms `lr0`, `lbl`, `lbase`, `lrbase`, `ls0`, `lts0` should be migrated to `lrbase`. `lbl`, `lbl_<output>` and `lbl<output>` were migrated on 2026-12-09 in 26 models (`lbl_vegf` -> `lrbase_vegf` in `Hansson_2013a_sunitinib.R`, `lblsdma` -> `lrbase_sdma` in `Guo_2022_PF_06939999.R`, `lbl` -> `lrbase` in `Lindauer_2025_risperidone_panss.R`); the bare `bl_<output>` names inside `model()` were left as they were. `Gevertz_2025_teclistamab_qsp.R` still carries `lbl_cd3_bm` / `lbl_mbcma_bm`, baselines of the two molecules teclistamab binds, pending a ruling on their `lrbase_target` spelling. Distinct from `lemax` (an effect *increment*) and from `lrmax_<output>` (the plateau *level* reached under maximal drug effect); `lrbase` and `lrmax_<output>` are the two ends of the same scale, and `emax = rmax - rbase` relates them.
 
 ### lrbase_ttp (**canonical log-transformed time to positivity at the start of treatment**)
 - **Type:** paper-named-param
@@ -3290,13 +3314,13 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 
 ### ppc (**canonical effect-compartment pseudo-partition coefficient**)
 - **Type:** paper-named-param
-- **Role:** Steady-state ratio of the effect-compartment concentration to the central (plasma) concentration in a Sheiner-style effect-compartment model, `d Ce / dt = ke0 * (ppc * Cc - Ce)` (unitless fraction). Unlike a plain effect compartment, where the steady-state ratio is 1 by construction, `ppc` scales the driving concentration so the effect compartment equilibrates to a fraction (or multiple) of plasma -- the standard way to describe tissue penetration when only a delayed, partitioned site-of-action concentration is measured. Inside `model` the bare name is `ppc`; the log-transformed `lppc` form is used in `ini`, since the coefficient is strictly positive.
+- **Role:** Steady-state ratio of the effect-compartment concentration to the central (plasma) concentration in a Sheiner-style effect-compartment model, `d Ce / dt = ke0 * (ppc * Cc - Ce)` (unitless fraction). Unlike a plain effect compartment, where the steady-state ratio is 1 by construction, `ppc` scales the driving concentration so the effect compartment equilibrates to a fraction (or multiple) of plasma -- the standard way to describe tissue penetration when only a delayed, partitioned site-of-action concentration is measured. Inside `model` the bare name is `ppc`; the log-transformed `lkp_csf` form is used in `ini`, since the coefficient is strictly positive.
 - **Source aliases:**
   - `PPC` -- Abdelgawad 2024 paper and control-stream notation (`PPC plasma-CSF`).
   - `Kp,uu`-style "penetration ratio" / "partition coefficient" prose in CSF- and tissue-penetration papers, when the quantity is the steady-state ratio of an effect compartment rather than a physiologic tissue-to-plasma partition.
   - `Rcb` -- Ojara 2024 notation for the lamivudine milk-to-plasma concentration ratio, the gain of a breast-milk partitioned effect compartment (`dA3/dt = Kcb * (Rcb * A2/VC - A3)`).
-- **Example models:** `Abdelgawad_2024_linezolid.R` (founding example -- `lppc = log(0.365)`, the maximal CSF-to-plasma pseudo-partition coefficient for linezolid in tuberculous meningitis, modulated by CSF total protein through the covariate-effect parameter `e_csftpro_ppc`), `Ojara_2024_lamivudine.R` (`lppc = log(1.77)`, the milk-to-plasma concentration ratio of a breast-milk partitioned effect compartment; the first `ppc` above 1, exercising the "or multiple" case), `Kane_2021_fosfomycin.R` and `Kane_2021_fosfomycin_adult.R` (`logitppc`, the registered `logit` transform prefix on this root, for a fosfomycin CSF:plasma ratio of 0.321 in neonates and 0.195 in adults; here the CSF compartment carries mass exchanged with `central` through a clearance `qcsf`, the plasma-to-CSF leg scaled by `ppc` (`k_central_csf = qcsf * ppc / vc`, `k_csf_central = qcsf / vcsf`), which gives the same steady state `Ccsf / Cc = ppc`; the neonatal CSF-protein effect multiplies the logit, `e_csftpro_logitppc`).
-- **Notes:** Distinct from `ke0`, which sets how fast the effect compartment equilibrates, whereas `ppc` sets the level it equilibrates to; a model with a partitioned effect compartment needs both. Distinct from the PBPK `kpu<n>` family (clustered unbound tissue-to-plasma partition coefficients derived from tissue composition), which are physiologic constants of a whole-body model rather than an estimated effect-compartment parameter. Covariate effects on `ppc` follow the standard `e_<cov>_ppc` shape. **Lactation models: `ppc` is the right canonical when a milk-to-plasma ratio is the gain of a partitioned effect compartment**, and is distinct from the two other lactation ratio canonicals -- use `cmpr`/`lcmpr` when the milk observable is derived purely algebraically (`Cmilk <- cmpr * Cc`, no milk state), and `kp_milk` when the paper supplies a mechanistic partition coefficient entering a central-to-milk micro-rate constant (`k = (q_milk / vc) * pcmilk`). All three generate a milk:plasma concentration ratio at pseudo-equilibrium; the discriminator is which structure the paper actually parameterised.
+- **Example models:** `Ojara_2024_lamivudine.R` (`lppc = log(1.77)`, the milk-to-plasma concentration ratio of a breast-milk partitioned effect compartment; the first `ppc` above 1, exercising the "or multiple" case), `Franken_2022_tacrolimus.R` (PBMC to whole blood), `Jayachandran_2026_rifapentine.R` (breast milk to plasma), `VanWart_2025_tobramycin.R`.
+- **Notes:** When the partitioned effect compartment is a named tissue and the reference phase is plasma, the ratio is a member of the `kp_<tissue>` family instead: the CSF models (`Abdelgawad_2024_linezolid.R`, `Kane_2021_fosfomycin.R`) carry it as `lkp_csf` / `logitkp_csf`. Distinct from `ke0`, which sets how fast the effect compartment equilibrates, whereas `ppc` sets the level it equilibrates to; a model with a partitioned effect compartment needs both. Distinct from the PBPK `kpu<n>` family (clustered unbound tissue-to-plasma partition coefficients derived from tissue composition), which are physiologic constants of a whole-body model rather than an estimated effect-compartment parameter. Covariate effects on `ppc` follow the standard `e_<cov>_ppc` shape. **Lactation models: `ppc` is the right canonical when a milk-to-plasma ratio is the gain of a partitioned effect compartment**, and is distinct from the two other lactation ratio canonicals -- use `cmpr`/`lcmpr` when the milk observable is derived purely algebraically (`Cmilk <- cmpr * Cc`, no milk state), and `kp_milk` when the paper supplies a mechanistic partition coefficient entering a central-to-milk micro-rate constant (`k = (q_milk / vc) * kp_milk`). All three generate a milk:plasma concentration ratio at pseudo-equilibrium; the discriminator is which structure the paper actually parameterised.
 
 ### lec50 (**canonical log-transformed effect-compartment EC50**)
 - **Type:** paper-named-param
@@ -3311,6 +3335,24 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Role:** Bare counterpart of `lec50`; the half-maximal effect concentration on the linear scale.
 - **Source aliases:** none.
 - **Example models:** widespread sigmoid-Emax PD extractions.
+
+### lic50 (**canonical log-transformed half-maximal inhibitory concentration**)
+- **Type:** paper-named-param
+- **Role:** Log of the driving concentration (or exposure index) that gives half of the maximal inhibition. Pairs with `limax`; `lec50` is its counterpart for stimulation.
+- **Source aliases:** `IC50`.
+- **Example models:** `Hansson_2013a_sunitinib.R`, `Terranova_2018_paclitaxel.R`, `Zierhut_2008_osteoprotegerin.R`.
+
+### ic50 (**canonical bare half-maximal inhibitory concentration**)
+- **Type:** paper-named-param
+- **Role:** Bare counterpart of `lic50`, on the linear scale.
+- **Source aliases:** `IC50`.
+- **Example models:** `Herrgardh_2023_insulinResistance_qsp.R`, `Liu_2023_inflammation_cyp3a4_gfr.R`, `Alhadab_2020_venetoclax_digoxin.R`.
+
+### lkc50 (**canonical log-transformed concentration of half-maximal kill rate**)
+- **Type:** paper-named-param
+- **Role:** Log of the drug concentration at which a saturable cell-kill rate reaches half its maximum.
+- **Source aliases:** `KC50`, `kc50`, `C50`.
+- **Example models:** `Tam_2011_aucDependentKill.R`, `Betts_2019_pf_06671008_qsp.R`, `Betts_2020_PF06804103_bt474_mouse_tgi.R`.
 
 ### lea50 (**canonical log-transformed competitive-antagonist potency concentration**)
 - **Type:** paper-named-param
@@ -3365,6 +3407,120 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
   - `b0` -- Chiesa 2020 Methods equation and Table 2 (with `b1` -> `e_logauc_cloglog`, `b2` -> `e_logauc_cloglog_quad`).
 - **Example models:** `Chiesa_2020_treosulfan_success.R` (founding example; quadratic in log cumulative treosulfan AUC, `cloglog_ref = -138.16`).
 - **Notes:** Use only when the source fits a complementary log-log link; a logit fit keeps `logit_ref`. The two links give different curves for the same coefficients and must not be converted into each other.
+
+### logit_ref (**canonical intercept of a logistic exposure-response model**)
+- **Type:** paper-named-param
+- **Role:** Logit of the event or response probability at the reference exposure and covariate values. Logistic counterpart of `cloglog_ref`.
+- **Source aliases:** none.
+- **Example models:** `Akce_2021_niraparib_thrombocytopenia.R`, `Assmus_2022_emodepside_eye_disorder.R`, `Babel_2026_telisotuzumab_corneal.R`.
+
+### pmax (**canonical maximum placebo effect**)
+- **Type:** paper-named-param
+- **Role:** Largest effect the placebo response reaches, in the units of the endpoint or as a fraction of baseline.
+- **Source aliases:** `Pmax`.
+- **Example models:** `Bjornsson_2011_naproxcinod.R`, `Briggs_2023_dupilumab_easi.R`, `Hughes_2025_ervogastat_clesacostat_liverfat.R`.
+
+### psi (**canonical switch sharpness between exponential and linear tumour growth**)
+- **Type:** paper-named-param
+- **Role:** Exponent of the Simeoni tumour-growth function that sets how abruptly exponential growth turns linear, `(1 + (lambda0 * w / lambda1)^psi)^(1 / psi)` (unitless; commonly fixed at 20).
+- **Source aliases:** `Psi`.
+- **Example models:** `Betts_2020_PF06804103_bt474_mouse_tgi.R`, `Daryani_2016_fluorouracil_mouse.R`, `Hoeben_2026_calaspargasePegol_human_tgi.R`.
+
+### ldelta (**canonical log-transformed loss rate of infected cells**)
+- **Type:** paper-named-param
+- **Role:** Log of the first-order loss rate constant of productively infected cells in a viral-dynamics model (1 / time).
+- **Source aliases:** `delta`.
+- **Example models:** `Xiang_2018_baicalein.R`, `Beaulieu_2024_tixagevimab_cilgavimab.R`, `Chigutsa_2021_bamlanivimab_etesevimab.R`.
+
+### lcirc0 (**canonical log-transformed baseline circulating blood-cell count**)
+- **Type:** paper-named-param
+- **Role:** Log of the circulating cell count at baseline in a Friberg-type myelosuppression model.
+- **Source aliases:** `Circ0`, `CIRC0`.
+- **Example models:** `Friberg_2002_paclitaxel.R`, `Centanni_2025_sunitinib_thrombocytopenia.R`, `Thorsted_2023_neutrophil_mouse.R`.
+
+### lrtot (**canonical log-transformed total target concentration**)
+- **Type:** paper-named-param
+- **Role:** Log of the total (free plus bound) receptor or target concentration of a binding model in which it is constant.
+- **Source aliases:** `Rtot`.
+- **Example models:** `Aoki_2024_intratarget_microdosing_pbpk.R`, `Ayyar_2024_givosiran.R`, `Gao_2012_exenatide_glucose_insulin_rat.R`.
+
+### lalfa_haz (**canonical log-transformed Weibull shape of a baseline hazard**)
+- **Type:** paper-named-param
+- **Role:** Log of the shape parameter of a Weibull time-to-event or dropout hazard.
+- **Source aliases:** `alpha`, `gamma`, `p`, `k`.
+- **Example models:** `Zecchin_2016_survival.R`, `Hansson_2013_sunitinib_os.R`, `Baaz_2023_panitumumab_folfox_dropout.R`.
+
+### log10_cfu0 (**canonical log10 bacterial or fungal density at the start**)
+- **Type:** paper-named-param
+- **Role:** Base-10 logarithm of the starting microbial density of an in-vitro, ex-vivo or animal infection model.
+- **Source aliases:** `LOGINOC` -- Ho 2025.
+- **Example models:** `Bulitta_2010_colistin_PAO1.R`, `Wen_2016_enrofloxacin_MIC0p01.R`, `Yu_2016_LL1729.R`.
+
+### log10_cfumax (**canonical log10 maximum microbial population size**)
+- **Type:** paper-named-param
+- **Role:** Base-10 logarithm of the carrying capacity of a microbial growth model.
+- **Source aliases:** `CFUmax`, `BMAX`, `Nmax`, `Kmax`.
+- **Example models:** `Bulitta_2009_ceftazidime.R`, `Cheah_2016_polymyxin_AB3070294.R`, `Lacroix_2025_polymyxinB_AB121D0.R`.
+
+### mw (**canonical molecular weight**)
+- **Type:** paper-named-param
+- **Role:** Molecular weight (g/mol) used in `model()` to convert between mass and molar units.
+- **Source aliases:** none.
+- **Example models:** `Hazra_2008_methylprednisolone_ureacycle_qsp.R`, `Scholze_2020_linuron_pbpk.R`, `Guo_2025_mucus_spatial_pk.R`.
+
+### logp (**canonical octanol:water partition coefficient, log10**)
+- **Type:** paper-named-param
+- **Role:** Base-10 logarithm of the octanol:water partition coefficient, an input to a tissue-composition partition or permeability equation. A partition coefficient of a tissue is `pc_<tissue>`.
+- **Source aliases:** `logP`.
+- **Example models:** `Bartelink_2022_afatinib_pbpk.R`, `Gulave_2025_morphine_pbpk.R`, `Hirasawa_2022_acetaminophen_microdialysis_rat_pbpk.R`.
+
+### pka, pka1, pka2 (**canonical ionization constant**)
+- **Type:** paper-named-param
+- **Role:** Negative log10 acid dissociation constant of an ionizable group. `pka1` and `pka2` are the first and second groups of a molecule with two.
+- **Source aliases:** `pKa`.
+- **Example models:** `Bartelink_2022_afatinib_pbpk.R`, `Bermejo_2020_ibuprofen.R`, `Gulave_2025_morphine_pbpk.R`.
+
+### papp, papp_ab, papp_ba (**canonical in-vitro apparent permeability**)
+- **Type:** paper-named-param
+- **Role:** Apparent permeability measured across a cell monolayer (length / time). `papp_ab` is apical to basolateral, `papp_ba` basolateral to apical, and `papp` applies when the source does not give a direction.
+- **Source aliases:** `Papp`, `Papp A-B`, `Papp B-A`.
+- **Example models:** `Bigonne_2025_bisphenolAF_pbpk.R`, `Granda_2024_kynurenicacid_pbpk.R`, `Stader_2021_bictegravir_ddi_pbpk.R`.
+
+### lpeff (**canonical log-transformed effective intestinal permeability**)
+- **Type:** paper-named-param
+- **Role:** Log of the effective permeability of the intestinal wall (length / time) that drives absorption in a segmental gut model.
+- **Source aliases:** `Peff`.
+- **Example models:** `GonzalezAlvarez_2024_valsartan.R`, `Gu_2025_digoxin_pbpk.R`, `Han_2025_midazolam_pbpk.R`.
+
+### sigma_leaky, sigma_tight (**canonical vascular reflection coefficients of leaky and tight tissues**)
+- **Type:** paper-named-param
+- **Role:** Reflection coefficient (0..1) of the vascular endothelium of leaky (for example liver and gut) and tight (for example muscle and skin) tissues in a minimal PBPK antibody model.
+- **Source aliases:** `sigma_2` (leaky).
+- **Example models:** `Cao_2013_mab7E3.R`, `Ayyar_2022_ixekizumab_mpbpk.R`, `ChandralayamAyyappaMenon_2026_isb2001_qsp.R`.
+
+### sigma_l (**canonical lymphatic reflection coefficient**)
+- **Type:** paper-named-param
+- **Role:** Reflection coefficient (0..1) of the lymphatic capillaries in an antibody distribution model.
+- **Source aliases:** `sigma_L`.
+- **Example models:** `Ayyar_2022_ixekizumab_mpbpk.R`, `ChandralayamAyyappaMenon_2026_isb2001_qsp.R`, `Salgado_2022_MMOT0530A_ovarian_pbpk.R`.
+
+### sigma_v (**canonical vascular reflection coefficient of one tissue**)
+- **Type:** paper-named-param
+- **Role:** Reflection coefficient (0..1) of the vascular endothelium where a model has a single one, such as a tumour.
+- **Source aliases:** `sigma_V`.
+- **Example models:** `Pressly_2023_trastuzumab_mpbpk.R`, `Salgado_2022_MMOT0530A_ovarian_pbpk.R`.
+
+### wt_ref (**canonical reference body weight**)
+- **Type:** paper-named-param
+- **Role:** Body weight (kg) at which the allometric or physiological scaling of the model is centred, carried as a fixed value.
+- **Source aliases:** none.
+- **Example models:** `AbdullahKoolmees_2024_posaconazole_pbpk.R`, `Chakravartula_2024_fentanyl_pk_pediatric.R`, `Kim_2016_piperacillin.R`.
+
+### pma_hill (**canonical Hill coefficient of a maturation function**)
+- **Type:** paper-named-param
+- **Role:** Hill coefficient of the sigmoid that relates clearance or filtration to postmenstrual age. Pairs with the postmenstrual age at half maturation.
+- **Source aliases:** none.
+- **Example models:** `Alsultan_2023_vancomycin.R`, `Chen_2023_vancomycin.R`, `Chen_2026_vancomycin.R`.
 
 ### lslope, slope (**canonical log-transformed steepness of a logistic exposure-response sigmoid**)
 - **Type:** paper-named-param
@@ -3762,7 +3918,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
   - `kphagocytosis` -- Moc Willeford 2024 Table 1 / 2 typeset name.
   - `k_phag` -- Saporta 2026 Figure 2 and equations 1-3 typeset name.
 - **Example models:** `MocWilleford_2024_rlyb212.R` (RLYB212 anti-HPA-1a IgG1 with threshold-gated phagocytic elimination of HPA-1a-positive platelets; founding example of shape (a), `lkphag` estimated directly in `ini()`), `Saporta_2026_meropenem.R` (founding example of shape (b): ungated granulocyte phagocytosis of *Klebsiella pneumoniae* into a `bact_phagocytosed` state in a mouse lung infection model).
-- **Notes:** Paired with the canonical `thres` receptor-occupancy threshold **in shape (a) only** -- the threshold gate is a Moc Willeford-specific feature of that model, not part of this canonical's definition. Broadened from "threshold-gated phagocytic elimination rate" to cover ungated phagocytic uptake on 2026-09-01 (maintainers' ruling, PMC13041408); the previous Notes directed the ungated case to `kdeg`, which is wrong whenever the uptake is a transfer into a counted compartment rather than a degradation. A paper may parameterize `kphag` indirectly: `Saporta_2026_meropenem.R` carries it as a sum of additive immune-state increments (`irNeu`, `irInt`, `irCom` -- the paper's `IR_neu` / `IR_int` / `IR_com`) selected by the `IMMUNE_STATE` covariate, and derives `kphag` inside `model()`. When a paper reports a separate phagosomal digestion rate that it constrains to equal `kphag`, write it as the derived local `kdig <- kphag` inside `model()` rather than registering a canonical for a parameter that was never independently estimated (same ruling).
+- **Notes:** Paired with the canonical `thres` receptor-occupancy threshold **in shape (a) only** -- the threshold gate is a Moc Willeford-specific feature of that model, not part of this canonical's definition. Broadened from "threshold-gated phagocytic elimination rate" to cover ungated phagocytic uptake on 2026-09-01 (maintainers' ruling, PMC13041408); the previous Notes directed the ungated case to `kdeg`, which is wrong whenever the uptake is a transfer into a counted compartment rather than a degradation. A paper may parameterize `kphag` indirectly: `Saporta_2026_meropenem.R` carries it as a sum of additive immune-state increments (`ir_neu`, `ir_int`, `ir_com` -- the paper's `IR_neu` / `IR_int` / `IR_com`) selected by the `IMMUNE_STATE` covariate, and derives `kphag` inside `model()`. When a paper reports a separate phagosomal digestion rate that it constrains to equal `kphag`, write it as the derived local `kdig <- kphag` inside `model()` rather than registering a canonical for a parameter that was never independently estimated (same ruling).
 
 ### thres (**canonical receptor-occupancy threshold**)
 - **Type:** paper-named-param
@@ -3777,7 +3933,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Role:** Threshold *drug concentration* above which a gated downstream pharmacodynamic input accrues, in the model's concentration units. Below the threshold the gated term contributes exactly zero; at or above it, the gated term is the excess over the threshold. The canonical hard-switch form is `cact = max(Cc - cthres, 0)`, and the gated quantity `cact` then drives the downstream state (an effect compartment, a turnover input, or a hazard). Inside `model` the bare name is `cthres`; the log-transformed `lcthres` form is used in `ini`, since the threshold is strictly positive. Use `cthres` whenever a paper estimates a concentration below which the drug is modelled as having no pharmacodynamic effect at all.
 - **Source aliases:**
   - `x`, `x_pop` -- Sun 2025 notation (Equation 1 and Table 2; the paper writes the gate as `f(x)`, so the threshold itself carries the bare symbol `x`).
-- **Example models:** `Sun_2025_paclitaxel.R` (`lcthres = log(1735.75)` for the paclitaxel plasma concentration above which chemotherapy-induced peripheral neuropathy accrues; the gated excess drives a pure-integrator effect compartment feeding a CIPN8 turnover pool; founding example). `Eigenmann_2017_erlotinib_gefitinib_mouse.R` (`lcthres = fixed(log(7152))` ug/L, the total plasma erlotinib concentration equivalent to a 1 uM in-vitro killing threshold at fu 0.055; Eigenmann 2017 Equations 17-18. A variant of the gate: above the threshold the term is the FULL concentration, `drugSlope_resistant * Cc`, not the excess over `cthres`, and the threshold is fixed from in-vitro data rather than estimated.)
+- **Example models:** `Sun_2025_paclitaxel.R` (`lcthres = log(1735.75)` for the paclitaxel plasma concentration above which chemotherapy-induced peripheral neuropathy accrues; the gated excess drives a pure-integrator effect compartment feeding a CIPN8 turnover pool; founding example). `Eigenmann_2017_erlotinib_gefitinib_mouse.R` (`lcthres = fixed(log(7152))` ug/L, the total plasma erlotinib concentration equivalent to a 1 uM in-vitro killing threshold at fu 0.055; Eigenmann 2017 Equations 17-18. A variant of the gate: above the threshold the term is the FULL concentration, `drug_slope_resistant * Cc`, not the excess over `cthres`, and the threshold is fixed from in-vitro data rather than estimated.)
 - **Notes:** The leading `c` marks that the gated quantity is a concentration, distinguishing it from the occupancy-scoped `thres` (a percent or fraction), with which it is otherwise a direct sibling; both are hard switches. Distinct from `mic` on provenance rather than form: `mic` is a *measured* susceptibility property of a pathogen isolate and is normally held `fixed`, whereas `cthres` is an *estimated* patient-level PD parameter reported with a standard error (Sun 2025: SE 1.84, RSE 0.106%). Distinct from `ec50` / `lec50` on functional form: `ec50` parameterises a smooth saturable curve in which effect accrues at every non-zero concentration, whereas `cthres` gates a discontinuous switch that contributes exactly nothing below the threshold. Do not substitute `lec50` for a hard-switch threshold; doing so misrepresents the published structure. A model whose gate is applied to an effect-site rather than a central concentration still uses `cthres` -- the canonical names the threshold, not the compartment it is compared against.
 
 ### qp (**canonical target inter-compartmental clearance**)
@@ -4194,7 +4350,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
   - `NN` -- NONMEM control-stream notation for the transit-chain shape parameter (Abdelgawad 2024 `$THETA 6 NN`, Svensson 2018 rifampicin `THETA(9)`).
   - `N`, `n_transit`, `NTR` -- equivalent paper notation.
 - **Example models:** `Abdelgawad_2024_linezolid.R` (founding example -- `lntr = log(5.68)`, an estimated chain length feeding rxode2's analytical `transit`).
-- **Notes:** `ntr` is the canonical name for new extractions. Do NOT use `lnn` / `nn` for a transit-chain length: the `lnn` / `nn_fix` form is reserved for the Wang and co-authors sigmoidicity exponent in specific BDE / morphine-like models, so reusing it here would be a role collision. Legacy files predating this entry (`Svensson_2018_rifampicin.R`, `Smythe_2013_gatifloxacin.R`) still carry `lnn` / `nn` and are not retrofitted. Distinct from `ktr`, which is the per-compartment rate, and from `mtt`, which is the mean time through the whole chain.
+- **Notes:** `ntr` is the canonical name for new extractions. Do NOT use `lnn` / `nn` for a transit-chain length: the `lnn` / `ntr` form is reserved for the Wang and co-authors sigmoidicity exponent in specific BDE / morphine-like models, so reusing it here would be a role collision. Legacy files predating this entry (`Svensson_2018_rifampicin.R`, `Smythe_2013_gatifloxacin.R`) still carry `lnn` / `nn` and are not retrofitted. Distinct from `ktr`, which is the per-compartment rate, and from `mtt`, which is the mean time through the whole chain.
 
 ### kmet (**canonical metabolite-formation rate constant**)
 - **Type:** paper-named-param
@@ -4462,7 +4618,7 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Source aliases:**
   - `PS3` -- Liu 2026 Table II ('theta PS3, L/h' = 0.161) and Methods Eqs. 2-3.
 - **Example models:** `Liu_2026_vancomycin.R` (founding example).
-- **Notes:** A member of the `lq_<destination>` family whose donor is `synovial` rather than `central`. A single destination token suffices because `joint_tissue` exchanges only with `synovial`, so the donor is unambiguous; contrast `lq_elf_lung`, where `lung` could also exchange with `central`. Distinct from the `lclin_synovial` / `lclef_synovial` pair, which carries the asymmetric plasma-to-synovial-fluid exchange. Ratified 2026-12-23 with the Liu 2026 extraction.
+- **Notes:** A member of the `lq_<destination>` family whose donor is `synovial` rather than `central`. A single destination token suffices because `joint_tissue` exchanges only with `synovial`, so the donor is unambiguous; contrast `lq_elf_lung`, where `lung` could also exchange with `central`. Distinct from the `lps_synovial_influx` / `lps_synovial_efflux` pair, which carries the asymmetric plasma-to-synovial-fluid exchange. Ratified 2026-12-23 with the Liu 2026 extraction.
 
 ### lf_vitreous (**canonical log-transformed bioavailability of an intravitreal dose**)
 - **Type:** log-transformed-pk
@@ -4570,7 +4726,7 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Type:** log-transformed-pk
 - **Role:** Volume of a `kidney` compartment in a hybrid-physiological (semi-PBPK) model (volume). Second member of the `lv_<space>` family founded by `lv_elf`, for the reason given there: the bare volume canonicals `lvc` / `lvp` / `lvp2` / `lvp3` are reserved for the central and numbered peripheral compartments of a classical-PK model, and a named organ is not a numbered peripheral compartment. The bare form `v_kidney` is used inside `model()`, and the organ concentration is `kidney / v_kidney`.
 - **Source aliases:** `Vkidney` -- Felmlee 2010 Table I ("Kidney volume") and eqs. (5), (6).
-- **Example models:** `Felmlee_2010_ghb_rat.R` (`Vkidney = 4.0 mL`, fixed to the rat physiological value; Table I footnote a).
+- **Example models:** `Felmlee_2010_ghb_rat.R` (`v_kidney = 4.0 mL`, fixed to the rat physiological value; Table I footnote a).
 - **Notes:** Ratified by the maintainers 2026-09-02 (PMC2895455). Paired with `lq_kidney` in the founding example but independent of it -- a model may carry a kidney volume without an explicit perfusion flow, or vice versa.
 
 ### ltiainv_kidney, tiainv_kidney (**canonical log-transformed inverse of the kidney time-integrated activity**)
@@ -4586,7 +4742,7 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Source aliases:**
   - `Vbrain`, `V2` (intranasal tables), `Vbrain_PO` / `Vbrain_IN` -- Kaikousidis 2023 Tables 2-4.
 - **Example models:** `Kaikousidis_2023_donepezil_oral_meandata_mouse.R` (`Vbrain = 0.018 L`) and its siblings; `Kaikousidis_2023_donepezil_combined_mouse.R` carries route-stratified `lv_brain_oral` / `lv_brain_intranasal`; `Chiang_2024_ondansetron_male_rat.R` and `Chiang_2024_ondansetron_female_rat.R` (`Vbrain = 1.8 mL`, fixed to the anatomical rat brain volume).
-- **Notes:** An apparent volume, scaled by the unknown fraction of the dose reaching the brain, so in the founding paper it differs between routes (0.015 L oral vs 0.005 L intranasal in the joint fit) rather than approximating the anatomical brain volume. Distinct from `lvcsf` (a CSF / CNS fluid compartment) and from the `brain_<region>` extracellular-fluid volumes of brain-PBPK models.
+- **Notes:** An apparent volume, scaled by the unknown fraction of the dose reaching the brain, so in the founding paper it differs between routes (0.015 L oral vs 0.005 L intranasal in the joint fit) rather than approximating the anatomical brain volume. Distinct from `lv_csf` (a CSF / CNS fluid compartment) and from the `brain_<region>` extracellular-fluid volumes of brain-PBPK models.
 
 ### lv_liver, lv_spleen, lv_pancreas, v_liver, v_spleen, v_pancreas (**canonical log-transformed apparent organ volumes of compartmental organ-distribution models**)
 - **Type:** log-transformed-pk
@@ -4686,12 +4842,12 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Example models:** `Felmlee_2010_ghb_rat.R` (`GFR = 10 mL/min/kg`, entering as `gfr <- exp(lgfr) * WT`; the only weight-scaled term in that model).
 - **Notes:** Ratified by the maintainers 2026-09-02 (PMC2895455). Physiology tables report GFR per unit body weight, so a source value is usually per-kg even when every other flow in the same table is an absolute per-animal value -- check the units column before wiring it in, and scale by `WT` inside `model()` rather than baking a body weight into the `ini()` value.
 
-### luf, uf (**canonical urine flow through the renal tubule**)
+### lq_urine, q_urine (**canonical urine flow through the renal tubule**)
 - **Type:** log-transformed-pk
-- **Role:** Volumetric flow of ultrafiltrate along the renal tubule (volume / time), carrying drug by convection from one ultrafiltrate compartment to the next and finally into a cumulative `urine` compartment. The bare form `uf` is used inside `model()`.
+- **Role:** Volumetric flow of ultrafiltrate along the renal tubule (volume / time), carrying drug by convection from one ultrafiltrate compartment to the next and finally into a cumulative `urine` compartment. The bare form `q_urine` is used inside `model()`.
 - **Source aliases:** `UF` -- Felmlee 2010 Table I ("Urine flow") and eqs. (6), (7), (8).
 - **Example models:** `Felmlee_2010_ghb_rat.R` (`UF = 0.1 mL/min`, fixed to the rat physiological value with an estimated 114% CV between-subject variability; Table I footnote a).
-- **Notes:** Ratified by the maintainers 2026-09-02 (PMC2895455, in preference to widening the registered `lurprod` / `urprod`). Kept distinct from `urprod` deliberately: `urprod` is scoped to an ESTIMATED zero-order rate of urine production that integrates the canonical `urine_vol` volume state, whereas `uf` is a FIXED physiological flow that moves drug mass between tubular compartments and never integrates a volume. The two are the same physical dimension and could be numerically equal in a given paper, but they occupy different structural roles, and the register's standing warning against giving one name two meanings applies.
+- **Notes:** Ratified by the maintainers 2026-09-02 (PMC2895455, in preference to widening the registered `lurprod` / `urprod`). Kept distinct from `urprod` deliberately: `urprod` is scoped to an ESTIMATED zero-order rate of urine production that integrates the canonical `urine_vol` volume state, whereas `q_urine` is a FIXED physiological flow that moves drug mass between tubular compartments and never integrates a volume. The two are the same physical dimension and could be numerically equal in a given paper, but they occupy different structural roles, and the register's standing warning against giving one name two meanings applies.
 
 ### lvmax_reab, vmax_reab (**canonical maximum rate of saturable renal tubular reabsorption**)
 - **Type:** log-transformed-pk
@@ -4721,6 +4877,12 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Source aliases:** `F1` (estimated as `THETA` with `F1 = EXP(PHI)/(1+EXP(PHI))`) -- Kurup 2024 Table 1 and supplement eqs. (8)-(9), (13).
 - **Example models:** `Kurup_2024_DZIF10c.R` (inhaled lung deposition, human `F1h = 29.6%`; the species-specific sibling is `logitfdepot_macaque` at `F1m = 1.00%`).
 - **Notes:** Follows the `logit`-transform-prefix family (`logitffo`, `logitemax`, `logitfm`) applied to the existing `fdepot` root. Prefer `logitfdepot` over `lfdepot` when the source paper's control stream estimates the fraction on the logit scale, for the reason given in the `logitfm` entry: a log-scale encoding of a bounded quantity can leak above 1 under moderate eta or covariate values. Species-specific and stratum-specific values take the usual suffix (`logitfdepot_macaque`, per the `lfdepot_macaque` precedent in `Nagy_2017_obiltoxaximab.R`), with the reference species keeping the bare name.
+
+### logitffo (**canonical logit of the dose fraction absorbed by first order**)
+- **Type:** paper-named-param
+- **Role:** Logit of the fraction of a dose that enters by the first-order route when the rest enters by zero order.
+- **Source aliases:** `F1`; `1 - Fr`.
+- **Example models:** `Aoyama_2017_meloxicam.R`, `Bartels_2021_indacaterol.R`, `Baverel_2015_tralokinumab.R`.
 
 ### logitfdepot_depot2 (**canonical logit-transformed bioavailability of a second parallel depot**)
 - **Type:** log-transformed-pk
@@ -4808,7 +4970,7 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Source aliases:**
   - `beta` -- Guan 2020 Equation 7 and Table 2.
 - **Example models:** `Guan_2020_oxitriptan.R` (founding example; `lrsaliva = log(1.01)`, salivary cortisol in nmol/L from FREE serum cortisol in ng/mL, paired with `lpow_saliva`).
-- **Notes:** The driver need not be the total plasma concentration of a dosed drug. In the founding model it is the endogenous unbound concentration `Cfree_cortisol`, which the source found a better predictor than total cortisol, so the label and the model equation name the driver. Distinct from `fsaliva` / `lfsaliva`, a unitless constant saliva:plasma ratio for a proportional link; with `pow_saliva = 1` and matching units the two coincide. Ratified by the maintainers on 2026-12-07 with the Guan 2020 extraction.
+- **Notes:** The driver need not be the total plasma concentration of a dosed drug. In the founding model it is the endogenous unbound concentration `Cfree_cortisol`, which the source found a better predictor than total cortisol, so the label and the model equation name the driver. Distinct from `fsaliva` / `lkp_saliva`, a unitless constant saliva:plasma ratio for a proportional link; with `pow_saliva = 1` and matching units the two coincide. Ratified by the maintainers on 2026-12-07 with the Guan 2020 extraction.
 
 ### lpow_saliva, pow_saliva (**canonical exponent of a serum-to-saliva power link**)
 - **Type:** paper-named-param
@@ -5131,7 +5293,7 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Role:** Dimensionless fractions of the liver's blood supply delivered by the hepatic artery (`fha`) and the portal vein (`fpv`), used to build a dual input function `C_in = fha * C_HA + fpv * C_PV` for a liver tissue-kinetics model.
 - **Source aliases:**
   - `f_HA`, `f_PV` -- Hernandez Lozano 2019 Eq. 3 (fixed at 0.25 and 0.75).
-- **Example models:** `HernandezLozano_2019_erlotinib_3c_dif.R`, `HernandezLozano_2019_erlotinib_4c_dif.R`, `Xiong_2025_fludeoxyglucose.R` (`fha_norm` = 0.293 in normal liver, `fha_hcc` = 0.824 in HCC lesions, weighting the aorta and portal-vein blood inputs).
+- **Example models:** `HernandezLozano_2019_erlotinib_3c_dif.R`, `HernandezLozano_2019_erlotinib_4c_dif.R`, `Xiong_2025_fludeoxyglucose.R` (`fha_norm` = 0.293 in normal liver, `fq_hepatic_artery_hcc` = 0.824 in HCC lesions, weighting the aorta and portal-vein blood inputs).
 - **Notes:** Fractions of HEPATIC inflow, not of cardiac output; distinct from `fq_<organ>`. The two normally sum to 1, but both are registered because sources print and fix them separately.
 
 ### beta_pv (**canonical portal-vein impulse-response parameter of a mathematically derived portal input**)
@@ -5204,7 +5366,7 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Source aliases:**
   - `Vmax` -- Huang 2026 Table 3 (`theta_Vmax`, "the maximum reaction rate") and Equation 8.
 - **Example models:** `Huang_2026_tiapride.R` (`Vmax = 34.7 mg/h`, estimated with RSE 13%; oral tiapride in children, plasma-saliva joint model).
-- **Notes:** Distinct from the bare `vmax`, which is registered for saturable ELIMINATION. Saturable rather than linear transport is a substantive model-selection result, not a default: Huang 2026 reports that a linear plasma-to-saliva transfer "resulted in marked overprediction of saliva concentration in the high-concentration range", which is the signature of the ion-trapping ceiling the Discussion attributes to salivary buffering capacity and limited proton supply. Whenever a paper instead selects a plain saliva:plasma scale factor with no saliva kinetics, the right name is `fsaliva` / `lfsaliva`, not this pair.
+- **Notes:** Distinct from the bare `vmax`, which is registered for saturable ELIMINATION. Saturable rather than linear transport is a substantive model-selection result, not a default: Huang 2026 reports that a linear plasma-to-saliva transfer "resulted in marked overprediction of saliva concentration in the high-concentration range", which is the signature of the ion-trapping ceiling the Discussion attributes to salivary buffering capacity and limited proton supply. Whenever a paper instead selects a plain saliva:plasma scale factor with no saliva kinetics, the right name is `fsaliva` / `lkp_saliva`, not this pair.
 
 ### lkm_saliva, km_saliva (**canonical Michaelis constant for saturable central-to-saliva transport**)
 - **Type:** log-transformed-pk
@@ -5249,12 +5411,12 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Example models:** `Oostenbrink_2024_atlg.R` (`Tm` = 3,540 AU/mL, printed as AU/L in Table 1, with IIV `etalkm_peripheral1`; founding example).
 - **Notes:** Paired with `lvmax_peripheral1`. Distinct from bare `lkm` (Michaelis-Menten elimination from central) and `lkt_abs` (saturable absorption from depot). Because `Tm` can lie well above typical peak concentrations when saturation is weak, check parameter RSE and bootstrap stability.
 
-### lvsaliva, vsaliva (**canonical apparent saliva compartment volume**)
+### lv_saliva, v_saliva (**canonical apparent saliva compartment volume**)
 - **Type:** log-transformed-pk
-- **Role:** Apparent volume of the canonical `saliva` compartment, used to convert the salivary drug amount to the observed salivary concentration, `Csaliva <- saliva / vsaliva` (volume). Member of the `lv<compartment>` family that names a volume after the canonical compartment it scales, alongside `lvcsf` and `lvelf`.
+- **Role:** Apparent volume of the canonical `saliva` compartment, used to convert the salivary drug amount to the observed salivary concentration, `Csaliva <- saliva / v_saliva` (volume). Member of the `lv<compartment>` family that names a volume after the canonical compartment it scales, alongside `lv_csf` and `lvelf`.
 - **Source aliases:**
   - The divisor `0.001` (L) in Kruizinga 2022 Equation 3, "the volume of the saliva compartment in litres", fixed to 1 mL (Results 3.1).
-- **Example models:** `Huang_2026_tiapride.R` (`vsaliva = 1.35 L`, fixed; NOT reported by the paper and recovered from the published visual predictive check), `Kruizinga_2022_clonazepam.R` (`vsaliva = 0.001 L`, fixed and printed by the paper).
+- **Example models:** `Huang_2026_tiapride.R` (`v_saliva = 1.35 L`, fixed; NOT reported by the paper and recovered from the published visual predictive check), `Kruizinga_2022_clonazepam.R` (`v_saliva = 0.001 L`, fixed and printed by the paper).
 - **Notes:** Use only when the saliva state has its own scale. When the saliva compartment instead shares the central volume, write `Csaliva <- saliva / vc` and register no volume at all -- that is what `Nguyen_2026_linezolid.R` does. **This quantity is a known under-reporting trap.** Papers that fit a saliva compartment with the NONMEM ADVAN6 subroutine routinely tabulate the transport and elimination parameters while leaving the compartment's scaling term (`S3`, or an apparent volume) out of the parameter table entirely, because in the control stream it is a scale statement rather than a `$THETA`. The saliva concentration output is then not reconstructable from the published record at all: in the founding example, candidate recoveries spanned 1 L to 3.2 L, a range over which every reported saliva number moves more than threefold. Treat a missing saliva scale as a reporting gap to be recovered explicitly and annotated, never as a value to be assumed silently, and state the recovery and its uncertainty in the vignette Errata.
 
 ### lfcontam_saliva, fcontam_saliva (**canonical fraction of an oral dose left as residue in the saliva compartment**)
@@ -5537,14 +5699,14 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 
 ### f<matrix> (**canonical secondary-matrix:plasma equilibrium concentration ratio**)
 - **Type:** paper-named-param
-- **Role:** Unitless multiplicative scale factor converting a plasma / central-compartment concentration into the concentration observed in a second sampling matrix that is **not** modelled as a kinetically distinct compartment: `C<matrix> <- f<matrix> * Cc` (or `f<matrix> * <state> / v<state>` when the matrix has its own volume). The log-transform prefix is `lf<matrix>`; IIV, when the source paper estimates it, is `etalf<matrix>`. Named for the matrix, not the drug: `fsaliva`, `fcortical`, `fcancellous`. Use this whenever a paper concludes that a secondary matrix equilibrates rapidly enough with plasma that a scale factor outperforms a separate compartment -- the pairing with the `C<matrix>` output name and a `propSd_C<matrix>` residual is what makes the encoding self-describing.
+- **Role:** Unitless multiplicative scale factor converting a plasma / central-compartment concentration into the concentration observed in a second sampling matrix that is **not** modelled as a kinetically distinct compartment: `C<matrix> <- f<matrix> * Cc` (or `f<matrix> * <state> / v<state>` when the matrix has its own volume). The log-transform prefix is `lf<matrix>`; IIV, when the source paper estimates it, is `etalf<matrix>`. Named for the matrix, not the drug: `kp_saliva`, `fcortical`, `fcancellous`. Use this whenever a paper concludes that a secondary matrix equilibrates rapidly enough with plasma that a scale factor outperforms a separate compartment -- the pairing with the `C<matrix>` output name and a `propSd_C<matrix>` residual is what makes the encoding self-describing.
 - **Source aliases:**
   - `scale-factor` / `Scale-factor` -- Xu 2023 Table 3 and Figure 1 (saliva).
   - `bone:serum ratio` -- Landersdorfer 2009 Table 1 (cortical and cancellous bone).
   - `Ratio` -- Ji 2025 Table 1 and supplement eq. 12 (ELF distribution ratio, `C_free,ELF / C_free,central`).
   - `ARU` (urine accumulation ratio) -- Else 2024 Supplementary Table S2 (spot-urine:plasma ratio).
   - `Rss` (steady-state urine-to-plasma ratio) -- Kuroda 2022 flunixin Tables 2 and 3 (urine).
-- **Example models:** `Landersdorfer_2009_moxifloxacin.R` (founding example: `lfcortical` = log(0.803) and `lfcancellous` = log(0.775), the cortical- and cancellous-bone:serum equilibrium concentration ratios, each with estimated IIV), `Xu_2023_busulfan.R` (`lfsaliva` = log(0.88), the saliva:plasma ratio; no IIV, the authors' estimate shrank 100% and was dropped), `Ji_2025_eravacycline.R` (`lfelf` = log(8.26), the ELF:plasma ratio of UNBOUND concentrations, so the scaled quantity is the unbound plasma concentration `Cu` rather than `Cc`: `Celf <- felf * Cu`; no IIV), `Kuroda_2022_flunixin_horse.R` (`lfurine` = log(36.8), the steady-state urine:plasma ratio of flunixin in horses, fitted only to urine collected from 24 h after a dose; IIV 55.5% CV), `Else_2024_tenofovir.R`, `Else_2024_dolutegravir.R` (`lfurine` = log(244) and log(0.0862), the spot-urine:plasma ratios of tenofovir and dolutegravir, each with IIV `etalfurine`; output `Curine <- furine * Cc`. Distinct from the `urine` compartment of cumulative-excretion models and from `Curine <- urine / URINE_VOL_INTERVAL`, which carry real excretion kinetics).
+- **Example models:** `Landersdorfer_2009_moxifloxacin.R` (founding example: `lfcortical` = log(0.803) and `lfcancellous` = log(0.775), the cortical- and cancellous-bone:serum equilibrium concentration ratios, each with estimated IIV), `Xu_2023_busulfan.R` (`lkp_saliva` = log(0.88), the saliva:plasma ratio; no IIV, the authors' estimate shrank 100% and was dropped), `Ji_2025_eravacycline.R` (`lfelf` = log(8.26), the ELF:plasma ratio of UNBOUND concentrations, so the scaled quantity is the unbound plasma concentration `Cu` rather than `Cc`: `Celf <- felf * Cu`; no IIV), `Kuroda_2022_flunixin_horse.R` (`lfurine` = log(36.8), the steady-state urine:plasma ratio of flunixin in horses, fitted only to urine collected from 24 h after a dose; IIV 55.5% CV), `Else_2024_tenofovir.R`, `Else_2024_dolutegravir.R` (`lfurine` = log(244) and log(0.0862), the spot-urine:plasma ratios of tenofovir and dolutegravir, each with IIV `etalfurine`; output `Curine <- furine * Cc`. Distinct from the `urine` compartment of cumulative-excretion models and from `Curine <- urine / URINE_VOL_INTERVAL`, which carry real excretion kinetics).
 - **Notes:** Distinct from `sf<n>` (which corrects a bottom-up *predicted* PBPK partition coefficient and is cluster-indexed, not matrix-named) and from `kpu<n>` / `kp_<tissue>` (unbound tissue:plasma partition coefficients inside a mechanistic distribution model, which carry real tissue kinetics). Also distinct from `cal_slope_<assay>` / `cal_int_<assay>`: those recalibrate two *assays* measuring the same physical state onto a common scale and describe the measurement process, whereas `f<matrix>` is a biological distribution ratio between two genuinely different matrices and takes no intercept. `f<matrix>` deliberately implies **no** kinetics: the ratio is time-invariant, so the matrix profile is the plasma profile rescaled and the two are parallel on a log scale. Do not use it when the paper retains a separate compartment for the matrix with its own transfer and elimination rate constants -- that is an ordinary compartment plus a penetration ratio (see `csf`, `lesion`, `ecf` in `compartment-names.md`). Documented alongside the Xu 2023 busulfan saliva extraction; the pattern itself dates to the Landersdorfer 2009 moxifloxacin extraction.
 
 ### lfsaliva_max, fsaliva_max, lkm_fsaliva, km_fsaliva (**canonical maximum and half-saturation concentration of a SATURABLE saliva:plasma ratio**)
@@ -6827,7 +6989,7 @@ Vocabulary for permeability-limited whole-body PBPK models, in which each tissue
 - **Role:** Physical decay rate constant of the radionuclide label (1/time), `ln(2) / T1/2,phys`. Normally `fixed()`. Subtracted as `lambda_phy * <state>` from every labelled state, so the model's amounts and concentrations are physical activities that are NOT decay-corrected; a model that works in decay-corrected units omits it.
 - **Source aliases:** `lambda`, `lambda_phy`, `lambda_p`
 - **Example models:** `Neira_2021_i131iopofosine.R` (131I, fixed from the ICRP 107 half-life because the paper does not print it), `Kletting_2016_lu177psmaIT_pbpk.R`, `Golzaryan_2025_lu177psmaIT_pbpk.R` (177Lu), `Budiansah_2025_dotatate_pbpk.R` (111In).
-- **Notes:** `Kletting_2015_antiCD66_pbpk_model1.R` and `Kletting_2015_antiCD66_pbpk_model2.R` carry the same quantity as `lambdaPhy`, and `Zaid_2021_pb212dotamtate_mouse_pbpk.R` carries one decay constant per nuclide of a decay chain (`lam_pb`, `lam_bia`, `lam_bib`, `lam_tl`).
+- **Notes:** `Kletting_2015_antiCD66_pbpk_model1.R` and `Kletting_2015_antiCD66_pbpk_model2.R` carry the same quantity as `lambda_phy`, and `Zaid_2021_pb212dotamtate_mouse_pbpk.R` carries one decay constant per nuclide of a decay chain (`lam_pb`, `lam_bia`, `lam_bib`, `lam_tl`).
 
 ### frb_<organ> (**canonical residual blood volume fraction**)
 - **Type:** paper-named-param
@@ -6929,15 +7091,15 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 - **Example models:** `McKnite_2026_midazolam_crrt.R` (founding example)
 - **Notes:** Zero for a pure hemofiltration (CVVH) prescription; non-zero for CVVHD and CVVHDF.
 
-### qpbp (**canonical pre-blood pump flow rate**)
+### q_pre_blood_pump (**canonical pre-blood pump flow rate**)
 - **Type:** paper-named-param
-- **Role:** Pre-blood pump replacement fluid flow rate, infused into the blood line upstream of the filter. Dilutes the blood entering the filter, which is why the pre-filter haematocrit is `hct * qbfr / (qbfr + qpbp)`.
+- **Role:** Pre-blood pump replacement fluid flow rate, infused into the blood line upstream of the filter. Dilutes the blood entering the filter, which is why the pre-filter haematocrit is `hct * qbfr / (qbfr + q_pre_blood_pump)`.
 - **Source aliases:** `Q_PBP`, `PBP`, `pre-blood pump`
 - **Example models:** `McKnite_2026_midazolam_crrt.R` (founding example)
 
 ### qrep (**canonical replacement fluid flow rate**)
 - **Type:** paper-named-param
-- **Role:** Total post-filter replacement fluid flow rate. Contributes to the blood-to-dialysate filtration flow `qfil = qpbp + qrep + qpfr` and is subtracted from the return-line flow.
+- **Role:** Total post-filter replacement fluid flow rate. Contributes to the blood-to-dialysate filtration flow `qfil = q_pre_blood_pump + qrep + qpfr` and is subtracted from the return-line flow.
 - **Source aliases:** `Q_REP`, `REP`, `replacement fluids`
 - **Example models:** `McKnite_2026_midazolam_crrt.R` (founding example)
 
@@ -7048,16 +7210,16 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 - **Example models:** `TarnokiZach_2023_tb501_invitro.R` (founding example; 0.5 mL and 1.7 mL)
 - **Notes:** The basolateral volume is the well-mixed medium of the transport model; a separate sampling sub-volume (Tarnoki-Zach 2023 Equation 17, 110 uL) belongs to a sampling model and is not this parameter.
 
-### krbc (**canonical red-cell to plasma concentration ratio**)
+### kp_rbc (**canonical red-cell to plasma concentration ratio**)
 - **Type:** paper-named-param
-- **Role:** Equilibrium ratio of the drug concentration in red blood cells to that in plasma; the target of the permeability-limited plasma / red-cell exchange, `flux = PS * (C_plasma - C_rbc / krbc)`. Related to the blood-to-plasma ratio by `B:P = krbc * hct + 1 - hct`.
+- **Role:** Equilibrium ratio of the drug concentration in red blood cells to that in plasma; the target of the permeability-limited plasma / red-cell exchange, `flux = PS * (C_plasma - C_rbc / kp_rbc)`. Related to the blood-to-plasma ratio by `B:P = kp_rbc * hct + 1 - hct`.
 - **Source aliases:** `K_rbc`, `Partition coefficient (blood cells/plasma)`
-- **Example models:** `McKnite_2026_midazolam_crrt.R` (founding example), `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (`krbc <- fixed(0.08)` for cefazolin, `krbc_van <- fixed(0.333)` for vancomycin), `Tikiso_2023_linezolid.R` (enters the IDP adjusted blood flow `Qblood * (1 - Hct + Hct * krbc)` of the post-filter observable, not a red-cell exchange; fixed to 0 from the IDP framework control stream because the paper prints no value)
+- **Example models:** `McKnite_2026_midazolam_crrt.R` (founding example), `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (`kp_rbc <- fixed(0.08)` for cefazolin, `kp_rbc_van <- fixed(0.333)` for vancomycin), `Tikiso_2023_linezolid.R` (enters the IDP adjusted blood flow `Qblood * (1 - Hct + Hct * kp_rbc)` of the post-filter observable, not a red-cell exchange; fixed to 0 from the IDP framework control stream because the paper prints no value)
 - **Notes:** PK-Sim and similar platforms compute this internally from lipophilicity and the red-cell composition rather than exposing it as an input; when extracting from such a paper, evaluate the platform's own stored formula rather than substituting a literature blood-to-plasma ratio, and check the implied B:P against the published value.
 
 ### thalf_eq_rbc (**canonical red-cell partitioning equilibration half-time**)
 - **Type:** paper-named-param
-- **Role:** Equilibration half-time of drug partitioning between plasma water (non-cellular fluid) and erythrocytes, in time units (`keq_rbc = log(2) / thalf_eq_rbc`). Pairs with [[krbc]] (erythrocyte-to-plasma partition coefficient).
+- **Role:** Equilibration half-time of drug partitioning between plasma water (non-cellular fluid) and erythrocytes, in time units (`keq_rbc = log(2) / thalf_eq_rbc`). Pairs with [[kp_rbc]] (erythrocyte-to-plasma partition coefficient).
 - **Source aliases:**
   - `TEQ_RBC_CEF` -- O'Hanlon 2024 Methods ('equilibration half-time of cefazolin/red blood cell partitioning was assumed to be 5 min') and Data S1 (`TEQ_RBC_CEF = 5/60 ; H`).
 - **Example models:** `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (`thalf_eq_rbc <- fixed(5)` min).

@@ -63,16 +63,16 @@ Marcantonio_2022_belimumab <- function() {
 
   ini({
     lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption rate constant; from t1/2 = 2.5 days (1/day)")            # Assess default
-    lkclearab <- fixed(log(log(2) / 19.4));        label("First-order belimumab elimination rate constant; from t1/2 = 19.4 days (1/day)")   # Marcantonio 2022 Table S5 Drug Half Life (SumR BLA; linear PK)
+    lkclear_ab <- fixed(log(log(2) / 19.4));        label("First-order belimumab elimination rate constant; from t1/2 = 19.4 days (1/day)")   # Marcantonio 2022 Table S5 Drug Half Life (SumR BLA; linear PK)
     kd_drug   <- fixed(0.274);                     label("Belimumab-BAFF equilibrium dissociation constant (nM)")                             # Marcantonio 2022 Table S5 KD = 274 pM (PharmR BLA)
     valency   <- fixed(1);                         label("Effective drug valency for BAFF binding (unitless)")                            # Marcantonio 2022 Table S5 Drug Valency = 1 (BAFF trimer 3:3 stoichiometry, Shin 2018)
 
     l1_conc      <- fixed(0.294);                  label("Baseline plasma BAFF concentration (nM)")                                             # Marcantonio 2022 Table S5 BAFF Concentration = 1.47 nmols; 1.47/5 = 0.294 nM
     r1_conc      <- fixed(0.058);                  label("Baseline BAFF-R receptor concentration (nM)")                                          # Marcantonio 2022 Table S5 Receptor Concentration = 290 pmols; 290e-3/5 = 0.058 nM
     s1_conc      <- fixed(0);                      label("Baseline soluble-shed BAFF-R concentration (nM)")                                       # Assess run file default
-    lkclearl1    <- fixed(log(log(2) / (60 / 1440)));  label("First-order BAFF elimination rate constant; from t1/2 = 60 min (1/day)")           # Marcantonio 2022 Table S5 BAFF Half Life (Moritz 1989, TNF-alpha analog)
-    lkclearr1    <- fixed(log(log(2) / (120 / 1440))); label("First-order BAFF-R elimination rate constant; from t1/2 = 2 hr (1/day)")           # Marcantonio 2022 Table S5 Receptor Internalization = 2 h (standard)
-    lkclears1    <- fixed(log(log(2) / (30 / 1440)));  label("First-order shed-receptor elimination rate constant; unused (1/day)")               # Assess default
+    lkclear_l1    <- fixed(log(log(2) / (60 / 1440)));  label("First-order BAFF elimination rate constant; from t1/2 = 60 min (1/day)")           # Marcantonio 2022 Table S5 BAFF Half Life (Moritz 1989, TNF-alpha analog)
+    lkclear_r1    <- fixed(log(log(2) / (120 / 1440))); label("First-order BAFF-R elimination rate constant; from t1/2 = 2 hr (1/day)")           # Marcantonio 2022 Table S5 Receptor Internalization = 2 h (standard)
+    lkclear_s1    <- fixed(log(log(2) / (30 / 1440)));  label("First-order shed-receptor elimination rate constant; unused (1/day)")               # Assess default
     kd_lr        <- fixed(15);                     label("BAFF:BAFF-R equilibrium dissociation constant (nM)")                                   # Marcantonio 2022 Table S5 BAFF:Receptor KD = 15 nM for BAFF-R (Day 2005); BCMA 1550 nM and TACI 1.3 nM not modelled
 
     v           <- fixed(5);                       label("Central compartment volume of distribution (L)")                                        # Table S5 Volume
@@ -83,10 +83,10 @@ Marcantonio_2022_belimumab <- function() {
 
   model({
     ka         <- exp(lka)
-    kclearAb   <- exp(lkclearab)
-    kclearL1   <- exp(lkclearl1)
-    kclearR1   <- exp(lkclearr1)
-    kclearS1   <- exp(lkclears1)
+    kclearAb   <- exp(lkclear_ab)
+    kclearL1   <- exp(lkclear_l1)
+    kclearR1   <- exp(lkclear_r1)
+    kclearS1   <- exp(lkclear_s1)
     kclearL1R1 <- kclearR1
     kon1Ab     <- kon
     kon2Ab     <- floor(valency / 2) * kon

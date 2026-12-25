@@ -164,7 +164,7 @@ SanchezPena_2005_enoxaparin <- function() {
     # Fixed basal anti-Xa activity. The chromogenic assay returns a non-zero
     # pre-dose reading; the paper added this constant to the dose-driven
     # prediction and held it fixed during estimation.
-    bl_antixa <- fixed(0.0725)
+    bl_anti_xa <- fixed(0.0725)
     label("Basal anti-Xa activity (IU/mL)")  # Sanchez-Pena 2005 Table 2: Basal anti-Xa = 0.0725 IU/mL (FIXED)
 
     # Inter-individual variability. CL and V use an exponential (log-normal)
@@ -201,7 +201,7 @@ SanchezPena_2005_enoxaparin <- function() {
     # Observation. Dose is entered in IU and V is in L, so central / vc has
     # units IU/L; divide by 1000 to obtain IU/mL (the assay unit reported
     # throughout the paper) and add the fixed endogenous basal level.
-    Cc <- central / vc / 1000 + bl_antixa
+    Cc <- central / vc / 1000 + bl_anti_xa
 
     Cc ~ add(addSd)
   })

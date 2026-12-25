@@ -767,7 +767,7 @@ Yu_2024_endothelin1_qsp <- function() {
     "map_rsna_scale",
     "map_rsna_slope",
     "max_cd_reabs_rate",
-    "max_deltaloh_reabs",
+    "max_delta_loh_reabs",
     "max_s1_na_reabs",
     "max_s2_na_reabs",
     "max_s3_na_reabs",
@@ -861,7 +861,7 @@ Yu_2024_endothelin1_qsp <- function() {
     "pressure_natriuresis_pt_slope",
     "pt_capillary_volume",
     "pt_na_oxygen_ratio",
-    "pt_na_reab_perunitsa_0",
+    "pt_na_reab_per_unit_sa_0",
     "pt_overload_threshold",
     "r_venous",
     "rap_anp_intercept",
@@ -922,7 +922,7 @@ Yu_2024_endothelin1_qsp <- function() {
     "tissue_autoreg_scale",
     "tubular_compliance",
     "urea_permeability_pt",
-    "v_biget",
+    "v_big_et",
     "v_cent",
     "v_peri",
     "vascular_responsiveness_scale",
@@ -1015,7 +1015,7 @@ Yu_2024_endothelin1_qsp <- function() {
     loh_flow_dependence <- fixed(0.75); label("LoH flow dependence (not stated)") # calcNomParams.R line 147: 0.75
     max_s2_na_reabs <- fixed(1); label("max s2 Na reabs (not stated)") # calcNomParams.R line 149: 1
     max_s3_na_reabs <- fixed(1); label("max s3 Na reabs (not stated)") # calcNomParams.R line 150: 1
-    max_deltaloh_reabs <- fixed(7.5e-07); label("max deltaLoH reabs (not stated)") # calcNomParams.R line 151: 7.5e-07
+    max_delta_loh_reabs <- fixed(7.5e-07); label("max deltaLoH reabs (not stated)") # calcNomParams.R line 151: 7.5e-07
 
     # Renal Glucose reabsorption
     nom_glucose_reabs_per_unit_length_s1 <- fixed(2.6e-05); label("nom glucose reabs per unit length s1 (not stated)") # calcNomParams.R line 157: (5.2e-05)/2; '95% of filtered glucose 5.4e-5'
@@ -1072,7 +1072,7 @@ Yu_2024_endothelin1_qsp <- function() {
     nom_loh_na_outflow <- fixed(0.788161141552869); label("nom LoH Na outflow (not stated)") # calcNomParams.R line 281: derived, nom_PT_Na_outflow * (1 - nominal_loh_na_reabsorption)
     nominal_cd_na_reabsorption <- fixed(0.822371349437292); label("nominal cd na reabsorption (not stated)") # calcNomParams.R line 283: derived, 1 - Na_intake_rate/nom_DT_Na_outflow
     nom_peritubular_resistance <- fixed(5.65527299035938); label("nom peritubular resistance (not stated)") # calcNomParams.R line 289: derived, nom_RVR - (nom_preafferent_arteriole_resistance + L_m3 * viscosity_length_constant * (1/nom_afferent_diameter^4 + 1/nom_efferent_diameter^4)/baseline_nephrons)
-    pt_na_reab_perunitsa_0 <- fixed(4.15024360083698); label("PT Na reab perUnitSA 0 (not stated)") # calcNomParams.R line 292: derived, (nom_filtered_sodium_load/baseline_nephrons) * nominal_pt_na_reabsorption/(3.14 * Dc_pt_nom * (L_pt_s1_nom + L_pt_s2_nom + L_pt_s3_nom))
+    pt_na_reab_per_unit_sa_0 <- fixed(4.15024360083698); label("PT Na reab perUnitSA 0 (not stated)") # calcNomParams.R line 292: derived, (nom_filtered_sodium_load/baseline_nephrons) * nominal_pt_na_reabsorption/(3.14 * Dc_pt_nom * (L_pt_s1_nom + L_pt_s2_nom + L_pt_s3_nom))
     nom_systemic_arterial_resistance <- fixed(12.2); label("nom systemic arterial resistance (not stated)") # calcNomParams.R line 304: derived, nom_TPR - R_venous
     venous_return_scale <- fixed(28.1428571428571); label("venous return scale (unitless)") # calcNomParams.R line 308: derived, (8 * R_venous + nom_systemic_arterial_resistance)/nom_resistance_to_venous_return
     nom_peritubular_cap_kf <- fixed(0.00462608871567258); label("nom peritubular cap Kf (not stated)") # calcNomParams.R line 315: derived, -tubular_reabsorption/((nom_postglomerular_pressure + nom_right_atrial_pressure)/2 - RIHP0 - (nom_oncotic_pressure_peritubular - interstitial_oncotic_pressure))
@@ -1092,7 +1092,7 @@ Yu_2024_endothelin1_qsp <- function() {
     etb_internalization_fraction_cent <- fixed(0.8); label("ETB internalization fraction cent (unitless)") # calcNomParams.R line 374: 0.8
     v_cent <- fixed(82.036); label("V cent (L)") # calcNomParams.R line 376: 82.036; 'L'
     v_peri <- fixed(2.4019); label("V peri (L)") # calcNomParams.R line 377: 2.4019; 'L'
-    v_biget <- fixed(2.4019); label("V bigET (L)") # calcNomParams.R line 378: 2.4019; 'L  needed for BigET dosing in Hunter et al.'
+    v_big_et <- fixed(2.4019); label("V bigET (L)") # calcNomParams.R line 378: 2.4019; 'L  needed for BigET dosing in Hunter et al.'
     ece_conc <- fixed(49492.2); label("ECE conc (not stated)") # calcNomParams.R line 383: 49492.2
     k_et1_pc <- fixed(0.9786695); label("K ET1 pc (not stated)") # calcNomParams.R line 386: 97.86695/100
     k_et1_cp <- fixed(1.640916); label("K ET1 cp (not stated)") # calcNomParams.R line 387: 1.640916
@@ -1365,7 +1365,7 @@ Yu_2024_endothelin1_qsp <- function() {
     RISF(0) <- risf_nom
     right_atrial_pressure_delayed(0) <- nom_right_atrial_pressure
     ANP_delayed(0) <- nom_anp
-    BigET_amt(0) <- biget0 * v_biget
+    BigET_amt(0) <- biget0 * v_big_et
     ET1_total_peri_amt(0) <- et1_total_peri0 * v_peri
     ET1_total_cent_amt(0) <- et1_total_cent0 * v_cent
     R_ET1_ETB_effect_on_aff(0) <- 1
@@ -1390,7 +1390,7 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # Endothelin Kinetics ################################
 
-      BigET <- BigET_amt/v_biget
+      BigET <- BigET_amt/v_big_et
       ET1_total_peri <- ET1_total_peri_amt/v_peri
       ET1_total_cent <- ET1_total_cent_amt/v_cent
       ET1_total_peri_labeled <-ET1_total_peri_labeled_amt/v_peri
@@ -1561,7 +1561,7 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # ------------------------- ET1 production from Big-ET
     # pmol/min
-      ET1_production_from_BIGET <-  e_ece_biget * BigET * ece_conc * v_biget
+      ET1_production_from_BIGET <-  e_ece_biget * BigET * ece_conc * v_big_et
 
     # ------------------------- ET1 distribution between compartments
     # pmol/min
@@ -2128,7 +2128,7 @@ Yu_2024_endothelin1_qsp <- function() {
     # Tubular sodium reabsorption per unit SA as the driver of tubular hypertrophy
     PT_Na_reab_perUnitSA <- (SN_filtered_Na_load - Na_pt_out_s3)/(3.14*Dc_pt*(L_pt_s1+L_pt_s2+L_pt_s3))
 
-    normalized_PT_reabsorption_density <- PT_Na_reab_perUnitSA/pt_na_reab_perunitsa_0
+    normalized_PT_reabsorption_density <- PT_Na_reab_perUnitSA/pt_na_reab_per_unit_sa_0
     PT_Na_reabs_effect_increasing_tubular_length <- 0
     PT_Na_reabs_effect_increasing_tubular_diameter <- 0
 
@@ -2157,7 +2157,7 @@ Yu_2024_endothelin1_qsp <- function() {
     # The rate of reabsorption per unit length may be flow-dependent, and may be modulated by tubular pressure-natriuresis
     # If LoH_flow_dependence = 0, then no flow dependence.
 
-    deltaLoH_NaFlow <- min(max_deltaloh_reabs,loh_flow_dependence*(Na_out_DescLoH-nom_na_in_ascloh))
+    deltaLoH_NaFlow <- min(max_delta_loh_reabs,loh_flow_dependence*(Na_out_DescLoH-nom_na_in_ascloh))
     AscLoH_Reab_Rate <-(2*nominal_loh_na_reabsorption*(nom_na_in_ascloh+deltaLoH_NaFlow)*loop_diuretic_effect)/l_lh_des # osmoles reabsorbed per unit length per minute. factor of 2 because osmoles = 2
 
     effective_AscLoH_Reab_Rate <-AscLoH_Reab_Rate*pressure_natriuresis_LoH_effect # osmoles reabsorbed per unit length per minute. factor of 2 because osmoles = 2*Na

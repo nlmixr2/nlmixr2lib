@@ -37,12 +37,19 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
+
     "dr",
+
+    "fvasc_tumor",
+
     "lymph_ratio",
+
     "nr",
+
     "tumor_mass0",
-    "vleaky",
-    "vtv_per_g"
+
+    "vleaky"
+
   )
 
   compartmentData <- list(
@@ -766,7 +773,7 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     q_leaky0 <- fixed(97.519); label("Leaky-tissue plasma flow before tumour-flow correction (L/h)") # SBML rule 'Ql = 97.519 - 0.5*(Qtm - Qtm_initial)'
     q_tumor0 <- fixed(0.063); label("Tumour plasma flow at the baseline tumour mass (L/h)") # SBML parameter 'Qtm_initial' = 0.063 L/h
     lymph_ratio <- fixed(500); label("Ratio of plasma flow to lymph flow for every tissue (unitless)") # SBML rules 'Qtlm = Qt/500', 'Qllm = Ql/500', 'Qtmlm = Qtm/500'
-    vtv_per_g <- fixed(0.07); label("Tumour vascular volume per gram of tumour (mL/g)") # SBML rule 'Tumor_Vascular = 0.07*wt/1000'
+    fvasc_tumor <- fixed(0.07); label("Tumour vascular volume per gram of tumour (mL/g)") # SBML rule 'Tumor_Vascular = 0.07*wt/1000'
     # Plasma elimination. The paper fitted Vmax and Km to the TDM3569g mean
     # Cmax / AUC but prints neither value; these are the SBML values.
     lvmax <- log(7.0); label("Maximum Michaelis-Menten plasma elimination rate of T-DM1 (nmol/h)") # SBML parameter 'Vmax' = 7 nmol/h (not printed in the paper)
@@ -824,7 +831,7 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     # Tumour-dependent flows and volume (SBML rules). Tumour plasma flow is
     # taken equally from tight and leaky tissue; every lymph flow is the
     # tissue plasma flow divided by lymph_ratio.
-    vtv <- vtv_per_g * tumor_vol / 1000
+    vtv <- fvasc_tumor * tumor_vol / 1000
     qtm <- q_tumor * tumor_vol * 3600 / 1000
     qtmlm <- qtm / lymph_ratio
     qt <- q_tight0 - 0.5 * (qtm - q_tumor0)

@@ -204,9 +204,9 @@ Hanley_2017_bortezomib <- function() {
     # postdose sample. Reported as %CV and converted with the same exact
     # log-normal relation used for the IIV above: sd = sqrt(log(CV^2 + 1)).
     # --------------------------------------------------------------------
-    expsdaall07p1 <- sqrt(log(1 + 0.468^2))
+    expSd_aall07p1 <- sqrt(log(1 + 0.468^2))
     label("Log-scale residual SD, study AALL07P1; relapsed ALL (unitless)") # Table 2: 'Residual error for study AALL07P1,%CV' 46.8% (95%CI 37.5-57.7)
-    expsdaaml1031 <- sqrt(log(1 + 0.219^2))
+    expSd_aaml1031 <- sqrt(log(1 + 0.219^2))
     label("Log-scale residual SD, study AAML1031; de novo AML (unitless)") # Table 2: 'Residual error for study AAML1031,%CV' 21.9% (95%CI 16.0-29.1)
   })
 
@@ -249,7 +249,7 @@ Hanley_2017_bortezomib <- function() {
     Cc <- 1000 * central / vc
 
     # Study-specific log-scale residual SD.
-    expSd <- STUDY_AALL07P1 * expsdaall07p1 + (1 - STUDY_AALL07P1) * expsdaaml1031
+    expSd <- STUDY_AALL07P1 * expSd_aall07p1 + (1 - STUDY_AALL07P1) * expSd_aaml1031
     Cc ~ lnorm(expSd)
   })
 }

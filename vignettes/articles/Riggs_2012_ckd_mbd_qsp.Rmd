@@ -251,7 +251,7 @@ term, or a mistyped baseline in any one of the 31 equations shows up as drift.
 hold <- solve_arm(
   rxode2::et(seq(0, 10 * yr, by = yr / 12)),
   "GFR held at 100 mL/min",
-  params = c(gfrasymptote = 100, gfrdecline = 0)
+  params = c(gfr_asymptote = 100, gfr_decline = 0)
 )
 
 # urineCa is a cumulative counter and casrAgonist an undosed switch; neither
@@ -302,7 +302,7 @@ flux <- tibble::tibble(
               "fast bone exchange (plasma <-> exchangeable bone)",
               "slow bone exchange (exchangeable <-> deep bone)",
               "phosphate: absorption vs renal excretion + net cell uptake"),
-  `in` = c(unname(pars["oralca"]) * b$T85, b$J14, b$J14a, b$J53),
+  `in` = c(unname(pars["oral_ca"]) * b$T85, b$J14, b$J14a, b$J53),
   out = c(b$J27, b$J15, b$J15a, b$J48 + b$J54 - b$J56)
 ) |>
   dplyr::mutate(pct_diff = 100 * (`in` - out) / out)
@@ -354,10 +354,10 @@ The two candidate values are compared below.
 
 ```{r ctriol50}
 p <- ui$theta
-gam <- unname(p["ctriolptgam"])
-cmax <- unname(p["ctriolmax"])
-cmin <- unname(p["ctriolmin"])
-c0 <- unname(p["ctriolinit"]) / unname(p["V1"])   # 90 pmol/L
+gam <- unname(p["ctriol_ptgam"])
+cmax <- unname(p["ctriol_max"])
+cmin <- unname(p["ctriol_min"])
+c0 <- unname(p["ctriol_init"]) / unname(p["V1"])   # 90 pmol/L
 
 hyper_effect <- function(ec50) cmax - (cmax - cmin) * c0^gam / (c0^gam + ec50^gam)
 
@@ -394,12 +394,12 @@ mw_calcitriol <- 27 * 12.011 + 44 * 1.008 + 3 * 15.999   # C27H44O3
 
 perturb <- dplyr::bind_rows(
   solve_arm(recov_grid, "undisturbed",
-            params = c(gfrasymptote = 100, gfrdecline = 0)),
+            params = c(gfr_asymptote = 100, gfr_decline = 0)),
   solve_arm(
-    rxode2::et(recov_grid, amt = 3 * unname(ui$theta["ctriolinit"]),
+    rxode2::et(recov_grid, amt = 3 * unname(ui$theta["ctriol_init"]),
                time = 0.5 * yr, cmt = "calcitriol"),
     "calcitriol bolus, 3x the baseline pool",
-    params = c(gfrasymptote = 100, gfrdecline = 0)
+    params = c(gfr_asymptote = 100, gfr_decline = 0)
   )
 )
 

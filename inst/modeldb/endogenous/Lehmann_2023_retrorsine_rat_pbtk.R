@@ -234,7 +234,7 @@ Lehmann_2023_retrorsine_rat_pbtk <- function() {
     label("Total liver volume (L)") # Table S1 Vliv rat; Brown et al. (1997)
     v_liver_intracellular <- fixed(6.61e-3)
     label("Liver cellular-space volume (L)") # Table S1 Vliv^c rat; Kawai et al. (1994)
-    vliv_vi <- fixed(2.54e-3)
+    v_liver_vascular_interstitial <- fixed(2.54e-3)
     label("Liver vascular/interstitial-space volume (L)") # Table S1 Vliv^vi rat; Kawai et al. (1994)
     v_lung <- fixed(1.25e-3)
     label("Lung volume (L)") # Table S1 Vlun rat; Brown et al. (1997)
@@ -258,7 +258,7 @@ Lehmann_2023_retrorsine_rat_pbtk <- function() {
     label("Heart blood flow (L/h)") # Table S1 Qhea rat
     q_kidney <- fixed(0.703)
     label("Kidney blood flow (L/h)") # Table S1 Qkid rat
-    qliv <- fixed(0.867)
+    q_liver <- fixed(0.867)
     label("Total liver blood flow (L/h)") # Table S1 Qliv rat
     q_muscle <- fixed(1.39)
     label("Muscle blood flow (L/h)") # Table S1 Qmus rat
@@ -386,7 +386,7 @@ Lehmann_2023_retrorsine_rat_pbtk <- function() {
     c_spl <- spleen / v_spleen
     c_kid <- kidney / v_kidney
     c_gut <- gut / v_gut
-    c_liv_vi <- liver_vi / vliv_vi
+    c_liv_vi <- liver_vi / v_liver_vascular_interstitial
     c_liv_c <- liver_c / v_liver_intracellular
 
     # Saturable hepatic metabolism (nmol/h); the fractions f_* split this
@@ -409,7 +409,7 @@ Lehmann_2023_retrorsine_rat_pbtk <- function() {
     d/dt(venous) <- q_adipose * c_adi / kp_adipose + q_bone * c_bon / kp_bone +
       q_brain * c_bra / kp_brain + q_heart * c_hea / kp_heart + q_kidney * c_kid / kp_kidney +
       q_muscle * c_mus / kp_muscle + q_skin * c_ski / kp_skin +
-      qliv * kliv_vasvi * c_liv_vi - qc * c_ven
+      q_liver * kliv_vasvi * c_liv_vi - qc * c_ven
     # Arterial blood (Eq. S4).
     d/dt(arterial) <- qc * (c_lun / kp_lung - c_art)
     # Lung (Eq. S5).
@@ -434,9 +434,9 @@ Lehmann_2023_retrorsine_rat_pbtk <- function() {
     # arterial + splenic + gut (portal) inflow, lumped-space outflow,
     # active+passive uptake into cells, active+passive efflux from cells.
     d/dt(liver_vi) <- kper * peritoneum +
-      (qliv - q_spleen - q_gut) * c_art +
+      (q_liver - q_spleen - q_gut) * c_art +
       q_spleen * c_spl / kp_spleen + q_gut * c_gut / kp_gut -
-      qliv * kliv_vasvi * c_liv_vi -
+      q_liver * kliv_vasvi * c_liv_vi -
       (clactin_o + psdiff_o) * kliv_intuvi * c_liv_vi +
       clactef_o * fuc_liv * c_liv_c +
       psdiff_o * (fnc_liv / fnint_liv) * fuc_liv * c_liv_c

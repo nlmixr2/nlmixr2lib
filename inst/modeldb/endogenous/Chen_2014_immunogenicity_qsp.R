@@ -135,23 +135,23 @@ Chen_2014_immunogenicity_qsp <- function() {
     # === All parameters fixed (deterministic QSP, no data fit; Table S2 human values) ===
 
     # 1) Maturation signal (LPS) & dendritic cells (paper section 1)
-    betams  <- fixed(0.3696);   label("MS (LPS) elimination rate (1/day)")                        # Table S2 (Shi 2008 ref 2)
-    betaid  <- fixed(0.0924);   label("Immature DC death & homeostatic production rate (1/day)")  # Table S2 (Merad 2009 ref 4)
-    deltaid <- fixed(1.5);      label("Maximum immature DC activation rate (1/day)")              # Table S2 (Lee 2009 ref 5)
+    beta_ms  <- fixed(0.3696);   label("MS (LPS) elimination rate (1/day)")                        # Table S2 (Shi 2008 ref 2)
+    beta_id  <- fixed(0.0924);   label("Immature DC death & homeostatic production rate (1/day)")  # Table S2 (Merad 2009 ref 4)
+    delta_id <- fixed(1.5);      label("Maximum immature DC activation rate (1/day)")              # Table S2 (Lee 2009 ref 5)
     kms     <- fixed(9852);     label("MS concentration for half-max ID activation (ng/L)")       # Table S2 (Saito 2006 ref 6)
-    betamd  <- fixed(0.2310);   label("Mature DC death rate (1/day)")                             # Table S2 (Diao 2006 ref 7)
+    beta_md  <- fixed(0.2310);   label("Mature DC death rate (1/day)")                             # Table S2 (Diao 2006 ref 7)
     idc0    <- fixed(5e7);      label("Initial immature DC number (cells)")                       # Table S2 (Castiglione 2005 ref 26)
 
     # 2) Antigen presentation on DCs (paper section 2)
-    alphaage  <- fixed(14.4);      label("Antigen internalization rate into DC endosome (1/day)")               # Table S2 (Agrawal 1996 ref 8)
-    betaage   <- fixed(17.28);     label("Antigen degradation rate in endosome (1/day)")                        # Table S2 (Agrawal 1996 ref 8)
-    betapep   <- fixed(144);       label("Epitope-peptide degradation rate in endosome (1/day)")                # Table S2 (Agrawal 1996 ref 8)
-    betamhc   <- fixed(1.663);     label("MHC-II degradation rate (1/day)")                                     # Table S2 (Cella 1997 ref 9)
-    betapm    <- fixed(0.1663);    label("Peptide-MHC complex degradation rate (1/day)")                        # Table S2 (Cella 1997 ref 9)
-    kext      <- fixed(28.8);      label("Exocytosis rate of peptide-MHC complex; endosome -> membrane (1/day)")# Table S2 (Agrawal 1996 ref 8)
-    kintcplx  <- fixed(14.4);      label("Internalization rate of peptide-MHC & Ag-BCR; membrane -> endosome (1/day)")# Table S2 (Agrawal 1996 ref 8)
+    alpha_ag_e  <- fixed(14.4);      label("Antigen internalization rate into DC endosome (1/day)")               # Table S2 (Agrawal 1996 ref 8)
+    beta_ag_e   <- fixed(17.28);     label("Antigen degradation rate in endosome (1/day)")                        # Table S2 (Agrawal 1996 ref 8)
+    beta_pep   <- fixed(144);       label("Epitope-peptide degradation rate in endosome (1/day)")                # Table S2 (Agrawal 1996 ref 8)
+    beta_mhc   <- fixed(1.663);     label("MHC-II degradation rate (1/day)")                                     # Table S2 (Cella 1997 ref 9)
+    beta_pm    <- fixed(0.1663);    label("Peptide-MHC complex degradation rate (1/day)")                        # Table S2 (Cella 1997 ref 9)
+    k_ext      <- fixed(28.8);      label("Exocytosis rate of peptide-MHC complex; endosome -> membrane (1/day)")# Table S2 (Agrawal 1996 ref 8)
+    k_int_cplx  <- fixed(14.4);      label("Internalization rate of peptide-MHC & Ag-BCR; membrane -> endosome (1/day)")# Table S2 (Agrawal 1996 ref 8)
     vendo     <- fixed(4e-16);     label("Endosome volume in one dendritic cell (L)")                           # Table S2 (Agrawal 1996 ref 8)
-    konmhc    <- fixed(8.64e-3);   label("On-rate constant for peptide-MHC-II binding (1/(pM*day))")            # Table S2 (Foote 1995 ref 1)
+    kon_mhc    <- fixed(8.64e-3);   label("On-rate constant for peptide-MHC-II binding (1/(pM*day))")            # Table S2 (Foote 1995 ref 1)
     kpmn      <- fixed(400);       label("Number of peptide-MHC on DC for half-max naive T activation (unitless)")# Table S2 (Kimachi 1997 ref 10)
     kpmm      <- fixed(40);        label("Number of peptide-MHC on DC for half-max memory T activation (unitless)")# Table S2 (Kimachi 1997 ref 10)
     cp0pl     <- fixed(3.025e8);   label("Endogenous competing-protein amount in plasma (pmol)")               # Table S2 (Agrawal 1996 ref 8)
@@ -159,27 +159,27 @@ Chen_2014_immunogenicity_qsp <- function() {
     kofft     <- fixed(150000 * 8.64e-3); label("Off-rate constant for T-epitope-MHC binding (1/day)")       # Ag-specific (Table S2 'koff'); Kd = koff/kon (supplement Eqs 5-8) with the demo T-epitope's Kd = 150 nmol/L = 150000 pM (Methods) and konMHC = 8.64e-3 /(pM*day) (Table S2): 150000 * 8.64e-3 = 1296 /day
 
     # 3) T helper cell kinetics (paper section 3)
-    betant   <- fixed(0.0029);     label("Naive T-cell death rate (1/day)")                          # Table S2 (McCune 2000 ref 12)
-    deltant  <- fixed(1.5);        label("Maximum naive T-cell activation rate (1/day)")             # Table S2 (Lee 2009 ref 5)
-    rhoat    <- fixed(0.5973);     label("Maximum activated T-cell proliferation rate (1/day)")      # Table S2 (Croft 1994 / Sundrud 2004 refs 14-15)
-    betaat   <- fixed(0.18);       label("Activated T-cell death rate (1/day)")                      # Table S2 (Kohler 2007 ref 16)
-    deltamt  <- fixed(1.5);        label("Maximum memory T-cell activation rate (1/day)")            # Table S2 (Lee 2009 ref 5)
-    betamt   <- fixed(2.7397e-4);  label("Memory T-cell death rate (1/day)")                         # Table S2 (Hammarlund 2003 ref 17)
-    betaft   <- fixed(0.18);       label("Functional T-cell death rate (1/day)")                     # Table S2 (Lee 2009 ref 5)
-    fract1   <- fixed(0.5);        label("Fraction of activated T cells differentiating to memory T cells (unitless)")# Table S2 (Bell 1970 ref 18)
+    beta_nt   <- fixed(0.0029);     label("Naive T-cell death rate (1/day)")                          # Table S2 (McCune 2000 ref 12)
+    delta_nt  <- fixed(1.5);        label("Maximum naive T-cell activation rate (1/day)")             # Table S2 (Lee 2009 ref 5)
+    rho_at    <- fixed(0.5973);     label("Maximum activated T-cell proliferation rate (1/day)")      # Table S2 (Croft 1994 / Sundrud 2004 refs 14-15)
+    beta_at   <- fixed(0.18);       label("Activated T-cell death rate (1/day)")                      # Table S2 (Kohler 2007 ref 16)
+    delta_mt  <- fixed(1.5);        label("Maximum memory T-cell activation rate (1/day)")            # Table S2 (Lee 2009 ref 5)
+    beta_mt   <- fixed(2.7397e-4);  label("Memory T-cell death rate (1/day)")                         # Table S2 (Hammarlund 2003 ref 17)
+    beta_ft   <- fixed(0.18);       label("Functional T-cell death rate (1/day)")                     # Table S2 (Lee 2009 ref 5)
+    frac_t1   <- fixed(0.5);        label("Fraction of activated T cells differentiating to memory T cells (unitless)")# Table S2 (Bell 1970 ref 18)
     nt0      <- fixed(1445);       label("Initial naive T-cell number; per T-epitope (cells)")       # Table S2 (Castiglione 2005 / Delluc 2011 refs 26, 32)
 
     # 4) B cell kinetics (paper section 4)
-    deltanb  <- fixed(3);          label("Maximum naive B-cell activation rate (1/day)")             # Table S2 (Lee 2009 ref 5)
-    deltamb  <- fixed(3);          label("Maximum memory B-cell activation rate (1/day)")            # Table S2 (Lee 2009 ref 5)
-    betamb   <- fixed(7.83e-5);    label("Memory B-cell death rate (1/day)")                         # Table S2 (Crotty 2004 ref 25)
-    betasp   <- fixed(0.2310);     label("Short-lived plasma-cell death rate (1/day)")               # Table S2 (Castiglione 2005 ref 26)
-    betalp   <- fixed(0.0050);     label("Long-lived plasma-cell death rate (1/day)")                # Table S2 (Slifka 1998 ref 27)
-    rhoabn   <- fixed(0.3333);     label("Maximum activated-B proliferation rate (1/day)")# Table S2 (Tangye 2003 / Fecteau 2009 refs 22-23)
-    rhoabm   <- fixed(0.7273);     label("Maximum activated-B proliferation rate (1/day)")# Table S2 (Tangye 2003 / Fecteau 2009 refs 22-23)
+    delta_nb  <- fixed(3);          label("Maximum naive B-cell activation rate (1/day)")             # Table S2 (Lee 2009 ref 5)
+    delta_mb  <- fixed(3);          label("Maximum memory B-cell activation rate (1/day)")            # Table S2 (Lee 2009 ref 5)
+    beta_mb   <- fixed(7.83e-5);    label("Memory B-cell death rate (1/day)")                         # Table S2 (Crotty 2004 ref 25)
+    beta_sp   <- fixed(0.2310);     label("Short-lived plasma-cell death rate (1/day)")               # Table S2 (Castiglione 2005 ref 26)
+    beta_lp   <- fixed(0.0050);     label("Long-lived plasma-cell death rate (1/day)")                # Table S2 (Slifka 1998 ref 27)
+    rho_abn   <- fixed(0.3333);     label("Maximum activated-B proliferation rate (1/day)")# Table S2 (Tangye 2003 / Fecteau 2009 refs 22-23)
+    rho_abm   <- fixed(0.7273);     label("Maximum activated-B proliferation rate (1/day)")# Table S2 (Tangye 2003 / Fecteau 2009 refs 22-23)
     beta_bcell_death   <- fixed(0.2518);     label("Activated B-cell death rate (1/day)")                      # Table S2 (Lee 2009 / Fecteau 2009 refs 5, 23)
-    fracb1   <- fixed(0.5);        label("Fraction of activated B cells differentiating to memory B (unitless)")# Table S2 (Bell 1970 ref 18)
-    fracb2   <- fixed(0.4);        label("Fraction of activated B cells differentiating to short-lived plasma (unitless)")# Table S2 (data fitting per Table S2 note)
+    frac_b1   <- fixed(0.5);        label("Fraction of activated B cells differentiating to memory B (unitless)")# Table S2 (Bell 1970 ref 18)
+    frac_b2   <- fixed(0.4);        label("Fraction of activated B cells differentiating to short-lived plasma (unitless)")# Table S2 (data fitting per Table S2 note)
     ccn      <- fixed(10);         label("Carrying capacity of one FT cell for naive B activation (unitless)")# Table S2 (data fitting per Table S2 note)
     ccm      <- fixed(100);        label("Carrying capacity of one FT cell for memory B activation (unitless)")# Table S2 (Yefenof 1986 ref 21)
     brn      <- fixed(75000);      label("BCR number per B cell (receptors/cell)")                   # Table S2 (Greer 2004 ref 20)
@@ -188,12 +188,12 @@ Chen_2014_immunogenicity_qsp <- function() {
     nb0      <- fixed(5200);       label("Initial naive B-cell number; i=1 lumped over 17 sub-clones (cells)")# Table S2 (Castiglione 2005 / Crotty 2003 refs 26, 33)
 
     # 5) ADA (antibody) disposition (paper section 5)
-    alphaab  <- fixed(8.64e8);     label("Ab secretion rate per plasma cell (molecules/(cell*day))") # Table S2 (Auner / Hibi refs 28-29)
+    alpha_ab  <- fixed(8.64e8);     label("Ab secretion rate per plasma cell (molecules/(cell*day))") # Table S2 (Auner / Hibi refs 28-29)
     beta_ab_elim   <- fixed(0.0301);     label("Free Ab elimination rate (1/day)")                         # Table S2 (Castiglione 2005 ref 26)
-    betacmp  <- fixed(0.0301);     label("Ag-Ab immune complex elimination rate; (paper notes as Ag-specific; set equal to betaAb here as the neutral default) (1/day)")# paper 'Ag-specific'; see vignette Errata
+    beta_cmp  <- fixed(0.0301);     label("Ag-Ab immune complex elimination rate; (paper notes as Ag-specific; set equal to betaAb here as the neutral default) (1/day)")# paper 'Ag-specific'; see vignette Errata
 
     # 6) Antigen (therapeutic protein) PK (paper section 6, 1-compartment reduction of the extended 2-cpt model)
-    kelag    <- fixed(log(2) / 2); label("Antigen plasma elimination rate; from paper t1/2 = 2 days (1/day)")# paper Methods (hypothetical Ag t1/2 = 2 days)
+    kel_ag    <- fixed(log(2) / 2); label("Antigen plasma elimination rate; from paper t1/2 = 2 days (1/day)")# paper Methods (hypothetical Ag t1/2 = 2 days)
     kaag     <- fixed(0);          label("Antigen absorption rate from injection site; 0 for IV dose (1/day)")# paper Methods (IV bolus)
     Vp       <- fixed(2.75);       label("Plasma volume (L)")                                        # Table S2
 
@@ -204,9 +204,9 @@ Chen_2014_immunogenicity_qsp <- function() {
   model({
     # --- 1) Maturation signal & DC dynamics (Eqs 1-3) ---
     actFrac <- MS / (kms * Vp + MS + 1e-12)
-    d/dt(MS)  <- -betams * MS
-    d/dt(iDC) <- betaid * idc0 - betaid * iDC - deltaid * actFrac * iDC
-    d/dt(mDC) <- deltaid * actFrac * iDC - betamd * mDC
+    d/dt(MS)  <- -beta_ms * MS
+    d/dt(iDC) <- beta_id * idc0 - beta_id * iDC - delta_id * actFrac * iDC
+    d/dt(mDC) <- delta_id * actFrac * iDC - beta_md * mDC
 
     # --- 6) Antigen (therapeutic protein) PK; needed early so subcellular can reference AgConc ---
     AgConc <- Ag / Vp
@@ -225,23 +225,23 @@ Chen_2014_immunogenicity_qsp <- function() {
     #   mhcM  = free MHC-II on DC membrane (pmole)
     # Endosomal MHC-II synthesis (order-of-magnitude value; paper 'alphaM' not tabulated).
     # See vignette Errata for the rationale.
-    Msynth <- betamhc * 1e-6
+    Msynth <- beta_mhc * 1e-6
 
-    AgEinflux <- alphaage * AgConc * vendo
-    cpEinflux <- alphaage * (cp0pl / Vp) * vendo
+    AgEinflux <- alpha_ag_e * AgConc * vendo
+    cpEinflux <- alpha_ag_e * (cp0pl / Vp) * vendo
 
-    d/dt(AgE)  <- AgEinflux - betaage * AgE
-    d/dt(pE)   <- betaage * AgE - betapep * pE - konmhc * pE * mhcE + kofft * pmE
-    d/dt(cpE)  <- cpEinflux - betaage * cpE
-    d/dt(cptE) <- betaage * cpE - betapep * cptE - konmhc * cptE * mhcE + koffc * cpmE
-    d/dt(mhcE) <- Msynth - betamhc * mhcE - konmhc * pE * mhcE + kofft * pmE - konmhc * cptE * mhcE + koffc * cpmE + kintcplx * mhcM
-    d/dt(pmE)  <- konmhc * pE * mhcE - kofft * pmE - betapm * pmE - kext * pmE
-    d/dt(cpmE) <- konmhc * cptE * mhcE - koffc * cpmE - betapm * cpmE - kext * cpmE
+    d/dt(AgE)  <- AgEinflux - beta_ag_e * AgE
+    d/dt(pE)   <- beta_ag_e * AgE - beta_pep * pE - kon_mhc * pE * mhcE + kofft * pmE
+    d/dt(cpE)  <- cpEinflux - beta_ag_e * cpE
+    d/dt(cptE) <- beta_ag_e * cpE - beta_pep * cptE - kon_mhc * cptE * mhcE + koffc * cpmE
+    d/dt(mhcE) <- Msynth - beta_mhc * mhcE - kon_mhc * pE * mhcE + kofft * pmE - kon_mhc * cptE * mhcE + koffc * cpmE + k_int_cplx * mhcM
+    d/dt(pmE)  <- kon_mhc * pE * mhcE - kofft * pmE - beta_pm * pmE - k_ext * pmE
+    d/dt(cpmE) <- kon_mhc * cptE * mhcE - koffc * cpmE - beta_pm * cpmE - k_ext * cpmE
     # Supplement Eqs 8, 12, 13: membrane complexes dissociate, releasing free
     # MHC-II on the membrane, which is internalized back to the endosome.
-    d/dt(pmM)  <- kext * pmE - kofft * pmM
-    d/dt(cpmM) <- kext * cpmE - koffc * cpmM
-    d/dt(mhcM) <- -kintcplx * mhcM + kofft * pmM + koffc * cpmM
+    d/dt(pmM)  <- k_ext * pmE - kofft * pmM
+    d/dt(cpmM) <- k_ext * cpmE - koffc * cpmM
+    d/dt(mhcM) <- -k_int_cplx * mhcM + kofft * pmM + koffc * cpmM
 
     # Total peptide-MHC on all DC membranes, in molecule number (Eq 14.2 with k=1, j=1):
     #   pM_j = pmM [pmole/DC] * 1e-12 [mol/pmole] * N_A [molec/mol] * mDC [DCs]
@@ -265,11 +265,11 @@ Chen_2014_immunogenicity_qsp <- function() {
     diffTn <- 1 - prolTn
     diffTm <- 1 - prolTm
 
-    d/dt(NT)  <- betant * nt0 - betant * NT - deltant * Dn * NT
-    d/dt(aTn) <- deltant * Dn * NT + rhoat * prolTn * aTn - betaat * aTn
-    d/dt(aTm) <- deltamt * Dm * MT + rhoat * prolTm * aTm - betaat * aTm
-    d/dt(MT)  <- rhoat * diffTn * fract1 * aTn + rhoat * diffTm * fract1 * aTm - deltamt * Dm * MT - betamt * MT
-    d/dt(FT)  <- rhoat * diffTn * (1 - fract1) * aTn + rhoat * diffTm * (1 - fract1) * aTm - betaft * FT
+    d/dt(NT)  <- beta_nt * nt0 - beta_nt * NT - delta_nt * Dn * NT
+    d/dt(aTn) <- delta_nt * Dn * NT + rho_at * prolTn * aTn - beta_at * aTn
+    d/dt(aTm) <- delta_mt * Dm * MT + rho_at * prolTm * aTm - beta_at * aTm
+    d/dt(MT)  <- rho_at * diffTn * frac_t1 * aTn + rho_at * diffTm * frac_t1 * aTm - delta_mt * Dm * MT - beta_mt * MT
+    d/dt(FT)  <- rho_at * diffTn * (1 - frac_t1) * aTn + rho_at * diffTm * (1 - frac_t1) * aTm - beta_ft * FT
 
     # --- 4) B cell activation & differentiation (Eqs 19-24, i=1 lumped ADA clone) ---
     # Free-Ag / BCR / Ab binding (Eqs 4.1.x), i=1:
@@ -288,25 +288,25 @@ Chen_2014_immunogenicity_qsp <- function() {
     prolB  <- (Hfun + 1) / 2
     diffB  <- 1 - prolB
 
-    d/dt(NB)  <- -deltanb * Ffun * Pn * NB
-    d/dt(aBn) <- deltanb * Gfun * Pn * NB + rhoabn * prolB * Pn * aBn - beta_bcell_death * aBn
-    d/dt(aBm) <- deltamb * Gfun * Pm * MB + rhoabm * prolB * Pm * aBm - beta_bcell_death * aBm
-    d/dt(MB)  <- rhoabn * diffB * Pn * fracb1 * aBn + rhoabm * diffB * Pm * fracb1 * aBm - deltamb * Ffun * Pm * MB - betamb * MB
-    d/dt(SP)  <- rhoabn * diffB * Pn * fracb2 * aBn + rhoabm * diffB * Pm * fracb2 * aBm - betasp * SP
-    d/dt(LP)  <- rhoabn * diffB * Pn * (1 - fracb1 - fracb2) * aBn + rhoabm * diffB * Pm * (1 - fracb1 - fracb2) * aBm - betalp * LP
+    d/dt(NB)  <- -delta_nb * Ffun * Pn * NB
+    d/dt(aBn) <- delta_nb * Gfun * Pn * NB + rho_abn * prolB * Pn * aBn - beta_bcell_death * aBn
+    d/dt(aBm) <- delta_mb * Gfun * Pm * MB + rho_abm * prolB * Pm * aBm - beta_bcell_death * aBm
+    d/dt(MB)  <- rho_abn * diffB * Pn * frac_b1 * aBn + rho_abm * diffB * Pm * frac_b1 * aBm - delta_mb * Ffun * Pm * MB - beta_mb * MB
+    d/dt(SP)  <- rho_abn * diffB * Pn * frac_b2 * aBn + rho_abm * diffB * Pm * frac_b2 * aBm - beta_sp * SP
+    d/dt(LP)  <- rho_abn * diffB * Pn * (1 - frac_b1 - frac_b2) * aBn + rho_abm * diffB * Pm * (1 - frac_b1 - frac_b2) * aBm - beta_lp * LP
 
     # --- 5) ADA (Ab) disposition (Eq 25); alphaAb in molecules/(cell.day), so /N_A -> pmole/(cell.day) ---
-    AbProd <- (alphaab / 6.02e11) * (SP + LP)
+    AbProd <- (alpha_ab / 6.02e11) * (SP + LP)
     freeFrac  <- (1 - ro) * (1 - ro)          # (1 - ro)^2
     boundFrac <- 2 * ro - ro * ro             # 2*ro - ro^2
-    d/dt(Ab) <- AbProd - beta_ab_elim * freeFrac * Ab - betacmp * boundFrac * Ab
+    d/dt(Ab) <- AbProd - beta_ab_elim * freeFrac * Ab - beta_cmp * boundFrac * Ab
 
     # --- 6) Antigen PK with immune-mediated clearance (Eq 27 reduced form) ---
     totBcells <- NB + aBn + aBm + MB
     BCRpmole  <- (brn / 6.02e11) * totBcells
-    AgSink    <- 2 * ro * betacmp * Ab + kintcplx * ro * BCRpmole
+    AgSink    <- 2 * ro * beta_cmp * Ab + k_int_cplx * ro * BCRpmole
     d/dt(AgIS) <- -kaag * AgIS
-    d/dt(Ag)   <-  kaag * AgIS - kelag * Ag - AgSink
+    d/dt(Ag)   <-  kaag * AgIS - kel_ag * Ag - AgSink
 
     # === Initial conditions (paper Table S2 human) ===
     iDC(0) <- idc0

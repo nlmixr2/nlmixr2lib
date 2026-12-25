@@ -86,8 +86,8 @@ Mahadevan_2026_polymyxinB_meropenem_fosfomycin_BRKP61 <- function() {
 
   ini({
     # ---- Bacterial growth and subpopulations (Table 2, column BRKP61) -------
-    log10cfu0 <- 6.11; label("Bacterial initial inoculum (log10 CFU/mL)")                                 # Table 2: LogCFU0 = 6.11 (%CV 0.64)
-    log10cfumax <- 9.33; label("Maximum population size (log10 CFU/mL)")                                  # Table 2: LogCFUmax = 9.33 (%CV 1.87)
+    log10_cfu0 <- 6.11; label("Bacterial initial inoculum (log10 CFU/mL)")                                 # Table 2: LogCFU0 = 6.11 (%CV 0.64)
+    log10_cfumax <- 9.33; label("Maximum population size (log10 CFU/mL)")                                  # Table 2: LogCFUmax = 9.33 (%CV 1.87)
     lk21 <- fixed(log(50)); label("Log replication rate constant, state 2 to state 1 (1/h)")              # Table 2: k21 = 50 (fixed); Methods: "k21 was fixed to 50 h-1"
 
     mgt_irr <- 83.3; label("Mean generation time, PMB-I / MEM-R / FOF-R subpopulation (min)")             # Table 2: MGT, PMB_I/MEM_R/FOF_R = 83.3 (%CV 3.73)
@@ -130,8 +130,8 @@ Mahadevan_2026_polymyxinB_meropenem_fosfomycin_BRKP61 <- function() {
   model({
     # ---- 1. Back-transforms and derived rate constants ---------------------
     k21 <- exp(lk21)
-    cfu0 <- 10^log10cfu0
-    cfumax <- 10^log10cfumax
+    cfu0 <- 10^log10_cfu0
+    cfumax <- 10^log10_cfumax
     # Table 2 reports the mean generation time in minutes; k12 is its inverse
     # (Methods: "k12,IRR, the inverse of mean replication time from state 1 to
     # state 2"), so 60 converts min to 1/h.

@@ -45,11 +45,13 @@ Bagga_2023_thyroidHormones_pbk <- function() {
   # blood, RB = RB blood, L = Liver blood, RBT = RB tissue proper, LT = Liver
   # tissue proper.
   paper_specific_parameters <- c(
-    "albtotconc",
+    "alb_tot_conc",
     "fut3lt",
     "fut3rbt",
     "fut4lt",
     "fut4rbt",
+    "fvasc_liver",
+    "fvasc_thyroid",
     "k20",
     "k24base",
     "k25",
@@ -70,11 +72,9 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     "kdt4ttr",
     "kdxtbg",
     "kdxttr",
-    "tbgtotconc",
-    "ttrtotconc",
-    "vlbc",
-    "vrbbc",
-    "vtbc"
+    "tbg_tot_conc",
+    "ttr_tot_conc",
+    "vrbbc"
   )
 
   compartmentData <- list(
@@ -173,9 +173,9 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     label("Plasma fractional volume of BW (fraction)") # Table S1 (Poulin and Theil 2002)
     # VRBC = 0.91 - VTC - VLC - VPC derived in model()
     # --- Fractional blood volumes of each tissue --------------------------
-    vtbc <- fixed(0.18)
+    fvasc_thyroid <- fixed(0.18)
     label("Thyroid fractional blood volume of tissue (fraction)") # Table S1 (rat value, Brown 1997)
-    vlbc <- fixed(0.11)
+    fvasc_liver <- fixed(0.11)
     label("Liver fractional blood volume of tissue (fraction)") # Table S1 (Brown 1997)
     vrbbc <- fixed(0.0236)
     label("RB fractional blood volume of tissue (fraction)") # Table S1 (weighted tissue average)
@@ -189,11 +189,11 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     fut3lt <- fixed(0.01)
     label("Free fraction of T3 in Liver tissue (fraction)") # MATLAB CMD; value immaterial (cancels, footnote ff)
     # --- Total plasma binding-protein concentrations ----------------------
-    tbgtotconc <- fixed(3.515e5)
+    tbg_tot_conc <- fixed(3.515e5)
     label("Total plasma TBG concentration (pM)") # Table S1, 3.515E5 pM (~19 ug/ml)
-    ttrtotconc <- fixed(5.35e6)
+    ttr_tot_conc <- fixed(5.35e6)
     label("Total plasma TTR concentration (pM)") # Table S1, 5.35E6 pM (~294 mg/L)
-    albtotconc <- fixed(6.45e8)
+    alb_tot_conc <- fixed(6.45e8)
     label("Total plasma ALB concentration (pM)") # Table S1, 6.45E8 pM (~42893 mg/L)
     # --- TH-THBP dissociation constants -----------------------------------
     kdt4tbg <- fixed(60)
@@ -287,17 +287,17 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     VT <- fvol_thyroid * bw # thyroid tissue volume (L)
     VRB <- VRBC * bw # RB tissue volume (L)
     VL <- fvol_liver * bw # liver tissue volume (L)
-    VTB <- VT * vtbc * (1 - HCT) # thyroid blood plasma volume (L)
+    VTB <- VT * fvasc_thyroid * (1 - HCT) # thyroid blood plasma volume (L)
     VRBB <- VRB * vrbbc * (1 - HCT) # RB blood plasma volume (L)
     VRBT <- VRB * (1 - vrbbc) # RB tissue-proper volume (L)
-    VLB <- VL * vlbc * (1 - HCT) # liver blood plasma volume (L)
-    VLT <- VL * (1 - vlbc) # liver tissue-proper volume (L)
+    VLB <- VL * fvasc_liver * (1 - HCT) # liver blood plasma volume (L)
+    VLT <- VL * (1 - fvasc_liver) # liver tissue-proper volume (L)
     VB <- VPtot - VTB - VRBB - VLB # Body Blood plasma volume (L)
 
     # Total binding-protein amounts (pmol) = concentration x total plasma volume
-    TBGtot <- tbgtotconc * VPtot
-    TTRtot <- ttrtotconc * VPtot
-    ALBtot <- albtotconc * VPtot
+    TBGtot <- tbg_tot_conc * VPtot
+    TTRtot <- ttr_tot_conc * VPtot
+    ALBtot <- alb_tot_conc * VPtot
 
     # Association rate constants (1/pM/s): k_on = k_off / Kd
     k1 <- k2 / kdt4tbg

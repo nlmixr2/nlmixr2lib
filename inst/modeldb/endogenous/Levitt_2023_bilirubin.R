@@ -62,7 +62,7 @@ Levitt_2023_bilirubin <- function() {
     lcl_ugt <- fixed(log(714)); label("Hepatocyte UB glucuronidation clearance RGlu (dL/day)") # Table 2 'RGlu' = 714 dL/day (calculation, eq. 9)
     lcl_bile <- fixed(log(2082)); label("Hepatocyte CB biliary secretion clearance RBile (dL/day)") # Table 2 'RBile' = 2082 dL/day (calculation, eq. 10)
     lps_liver <- fixed(log(151)); label("Passive UB permeability between plasma and hepatocyte P (dL/day)") # Table 2 'P' = 151 dL/day (calculation, eq. 13)
-    lclef_liver <- fixed(log(495)); label("Hepatocyte-to-plasma MRP efflux clearance of CB, RMRP (dL/day)") # Table 2 'RMRP' = 495 dL/day (calculation, eq. 12)
+    lcl_liver_efflux <- fixed(log(495)); label("Hepatocyte-to-plasma MRP efflux clearance of CB, RMRP (dL/day)") # Table 2 'RMRP' = 495 dL/day (calculation, eq. 12)
     lkm_cb <- fixed(log(0.2)); label("OATP Michaelis constant for CB, KCB (mg/dL)") # Table 2 'KCB' = 0.2 mg/dl (estimate from mouse OATP1B1 Km and 1-2% free CB)
     lkm_ub <- fixed(log(1.382)); label("OATP Michaelis constant for UB, KUB (mg/dL)") # Table 2 'KUB' = 1.382 mg/dl (calculation, eqs. 8 and 14)
     lvmax <- fixed(log(1296)); label("OATP maximum uptake rate VM, shared by UB and CB (mg/day)") # Table 2 'VM' = 1296 mg/day (calculation, eq. 14)
@@ -84,7 +84,7 @@ Levitt_2023_bilirubin <- function() {
     vmax <- exp(lvmax) * fr_liver
     cl_bile <- exp(lcl_bile) * frac_cl_bile * fr_liver
     cl_ugt <- exp(lcl_ugt) * frac_cl_ugt * kappa * fr_liver
-    clef_liver <- exp(lclef_liver) * kappa * fr_liver
+    cl_liver_efflux <- exp(lcl_liver_efflux) * kappa * fr_liver
     ps_liver <- exp(lps_liver) * kappa * fr_liver
     km_ub <- exp(lkm_ub)
     km_cb <- exp(lkm_cb)
@@ -96,7 +96,7 @@ Levitt_2023_bilirubin <- function() {
     j_cb <- vmax * central_cb / (central_cb + km_cb + central_ub * km_cb / km_ub)
     j_p <- ps_liver * (central_ub - liver_ub)
     j_glu <- cl_ugt * liver_ub
-    j_mrp <- clef_liver * liver_cb
+    j_mrp <- cl_liver_efflux * liver_cb
     j_bile <- cl_bile * liver_cb
     j_renal <- cl_renal * central_cb
 

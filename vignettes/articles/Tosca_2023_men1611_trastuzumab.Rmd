@@ -506,7 +506,7 @@ s9_peak <- bind_rows(lapply(names(s9_pub), function(s) {
 s9 <- s9_peak |>
   rowwise() |>
   mutate(
-    k2_tzb = exp(tgi_models[[study]]$theta[["ldrugslope_trastuzumab"]]),
+    k2_tzb = exp(tgi_models[[study]]$theta[["ldrug_slope_trastuzumab"]]),
     gamma = exp(tgi_models[[study]]$theta[["lsynergy"]]),
     simulated = k2_tzb * (1 + gamma * cmax_men1611),
     published = s9_pub[[study]],
@@ -592,9 +592,9 @@ tgi_theta <- bind_rows(lapply(names(tgi_models), function(s) {
   th <- tgi_models[[s]]$theta
   tibble(
     study = s,
-    lambda0 = exp(th[["ltumorexpgrowth"]]),
-    k2_tzb = exp(th[["ldrugslope_trastuzumab"]]),
-    k2_men = exp(th[["ldrugslope_men1611"]]),
+    lambda0 = exp(th[["ltumor_exp_growth"]]),
+    k2_tzb = exp(th[["ldrug_slope_trastuzumab"]]),
+    k2_men = exp(th[["ldrug_slope_men1611"]]),
     gamma = if ("lsynergy" %in% names(th)) exp(th[["lsynergy"]]) else 0
   )
 }))

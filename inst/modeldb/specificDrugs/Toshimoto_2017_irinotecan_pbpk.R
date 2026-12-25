@@ -643,7 +643,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("SN-38 hepatic passive-to-active uptake ratio Rdif,h (unitless)") # Suppl Table 4B ID 2: Rdif,h 0.188
     inv_beta_sn38 <- 1.388
     label("SN-38 reciprocal of the hepatic elimination fraction beta (unitless)") # Suppl Table 4B ID 2: 1/beta 1.388
-    lclint_all_sn38 <- log(12.078)
+    lclint_hepatic_overall_sn38 <- log(12.078)
     label("SN-38 hepatic overall intrinsic clearance (L/h/kg)") # Suppl Table 4B ID 2: CLint,all 12.078
     inv_fglu_sn38 <- 1.319
     label("SN-38 reciprocal of the glucuronidated fraction fglu (unitless)") # Suppl Table 4B ID 2: 1/fglu 1.319; Suppl Table 4 footnote a: fglu = 1 - fbile
@@ -665,7 +665,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("SN-38G hepatic passive-to-active uptake ratio Rdif,h (unitless)") # Suppl Table 4C ID 2: Rdif,h 0.924
     inv_beta_sn38g <- 9.95
     label("SN-38G reciprocal of the hepatic elimination fraction beta (unitless)") # Suppl Table 4C ID 2: 1/beta 9.950
-    lclint_all_sn38g <- log(0.156)
+    lclint_hepatic_overall_sn38g <- log(0.156)
     label("SN-38G hepatic overall intrinsic clearance (L/h/kg)") # Suppl Table 4C ID 2: CLint,all 0.156
     lkbile_sn38g <- log(0.156)
     label("SN-38G biliary transit rate constant (1/h)") # Suppl Table 4C ID 2: kbile 0.156
@@ -686,7 +686,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("NPC lumen-to-enterocyte absorption rate constant (1/h)") # Suppl Table 4D ID 2: ka 2.147
     inv_beta_npc <- 3.631
     label("NPC reciprocal of the hepatic elimination fraction beta (unitless)") # Suppl Table 4D ID 2: 1/beta 3.631
-    lclint_all_npc <- log(13.652)
+    lclint_hepatic_overall_npc <- log(13.652)
     label("NPC hepatic overall intrinsic clearance (L/h/kg)") # Suppl Table 4D ID 2: CLint,all 13.652
     inv_fbile_npc <- 1.441
     label("NPC reciprocal of the biliary fraction fbile (unitless)") # Suppl Table 4D ID 2: 1/fbile 1.441
@@ -702,7 +702,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("APC lumen-to-enterocyte absorption rate constant (1/h)") # Suppl Table 4E ID 2: ka 0.253
     inv_beta_apc <- 16.932
     label("APC reciprocal of the hepatic elimination fraction beta (unitless)") # Suppl Table 4E ID 2: 1/beta 16.932
-    lclint_all_apc <- log(1.428)
+    lclint_hepatic_overall_apc <- log(1.428)
     label("APC hepatic overall intrinsic clearance (L/h/kg)") # Suppl Table 4E ID 2: CLint,all 1.428
     lkbile_apc <- log(4.031)
     label("APC biliary transit rate constant (1/h)") # Suppl Table 4E ID 2: kbile 4.031
@@ -990,7 +990,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     r_met_cyp3a <- exp(lr_met_cyp3a)
     v_central_sn38 <- exp(lv_central_sn38)
     ka_sn38 <- exp(lka_sn38)
-    clint_all_sn38 <- exp(lclint_all_sn38)
+    clint_hepatic_overall_sn38 <- exp(lclint_hepatic_overall_sn38)
     kbile_sn38 <- exp(lkbile_sn38)
     kfeces_sn38 <- exp(lkfeces_sn38)
     r_ugt_h_ent_sn38 <- exp(lr_ugt_h_ent_sn38)
@@ -1020,18 +1020,18 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     cl_renal_apc <- exp(lcl_renal_apc)
     v_central_sn38g <- exp(lv_central_sn38g)
     ka_sn38g <- exp(lka_sn38g)
-    clint_all_sn38g <- exp(lclint_all_sn38g)
+    clint_hepatic_overall_sn38g <- exp(lclint_hepatic_overall_sn38g)
     kbile_sn38g <- exp(lkbile_sn38g)
     kfeces_sn38g <- exp(lkfeces_sn38g)
     kdec_sn38g <- exp(lkdec_sn38g)
     v_central_npc <- exp(lv_central_npc)
     ka_npc <- exp(lka_npc)
-    clint_all_npc <- exp(lclint_all_npc)
+    clint_hepatic_overall_npc <- exp(lclint_hepatic_overall_npc)
     kbile_npc <- exp(lkbile_npc)
     kfeces_npc <- exp(lkfeces_npc)
     v_central_apc <- exp(lv_central_apc)
     ka_apc <- exp(lka_apc)
-    clint_all_apc <- exp(lclint_all_apc)
+    clint_hepatic_overall_apc <- exp(lclint_hepatic_overall_apc)
     kbile_apc <- exp(lkbile_apc)
     kfeces_apc <- exp(lkfeces_apc)
 
@@ -1138,7 +1138,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    Table 4 footnote a: fglu = 1 - fbile).
     beta_sn38 <- 1 / inv_beta_sn38
     fglu_sn38 <- 1 / inv_fglu_sn38
-    ps_act_inf_h_sn38_pop <- clint_all_sn38 / beta_sn38 / (1 + rdif_h_sn38)
+    ps_act_inf_h_sn38_pop <- clint_hepatic_overall_sn38 / beta_sn38 / (1 + rdif_h_sn38)
     ps_dif_eff_h_sn38_pop <- ps_act_inf_h_sn38_pop * rdif_h_sn38
     cl_elim_h_sn38 <- ps_dif_eff_h_sn38_pop * beta_sn38 / (1 - beta_sn38)
     cl_glu_h_pop <- cl_elim_h_sn38 * fglu_sn38
@@ -1152,7 +1152,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    fbile = 1 by Equation 4 and is not an optimised unknown -- which
     #    is why Table I leaves the 1/fbile cell for SN-38G empty.
     beta_sn38g <- 1 / inv_beta_sn38g
-    ps_act_inf_h_sn38g_pop <- clint_all_sn38g / beta_sn38g / (1 + rdif_h_sn38g)
+    ps_act_inf_h_sn38g_pop <- clint_hepatic_overall_sn38g / beta_sn38g / (1 + rdif_h_sn38g)
     ps_dif_eff_h_sn38g_pop <- ps_act_inf_h_sn38g_pop * rdif_h_sn38g
     cl_bile_sn38g_pop <- ps_dif_eff_h_sn38g_pop * beta_sn38g / (1 - beta_sn38g)
     ps_dif_eff_ent_sn38g_pop <- ps_dif_eff_h_sn38g_pop / sar
@@ -1167,7 +1167,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    optimises 1/fbile for NPC and for no other compound.
     beta_npc <- 1 / inv_beta_npc
     fbile_npc <- 1 / inv_fbile_npc
-    ps_dif_eff_h_npc_pop <- clint_all_npc / beta_npc
+    ps_dif_eff_h_npc_pop <- clint_hepatic_overall_npc / beta_npc
     cl_elim_h_npc <- ps_dif_eff_h_npc_pop * beta_npc / (1 - beta_npc)
     cl_bile_npc_pop <- cl_elim_h_npc * fbile_npc
     cl_sn38_h_npc_pop <- cl_elim_h_npc * (1 - fbile_npc)
@@ -1176,7 +1176,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
 
     #    APC: no active uptake and no metabolism, so fbile = 1.
     beta_apc <- 1 / inv_beta_apc
-    ps_dif_eff_h_apc_pop <- clint_all_apc / beta_apc
+    ps_dif_eff_h_apc_pop <- clint_hepatic_overall_apc / beta_apc
     cl_bile_apc_pop <- ps_dif_eff_h_apc_pop * beta_apc / (1 - beta_apc)
     ps_dif_eff_ent_apc_pop <- ps_dif_eff_h_apc_pop / sar
 

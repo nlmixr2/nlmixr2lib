@@ -56,7 +56,7 @@ Yang_2023_diclazuril_chicken_pbpk <- function() {
     # FIXED at the published point estimates.
     # ---------------------------------------------------------------------
     lkp_muscle <- fixed(log(0.1299)); label("Muscle:plasma partition coefficient (unitless)")       # Yang 2023 Table 3 / Section 3.1 (area method)
-    lk_skf <- fixed(log(0.0955)); label("Skin + fat:plasma partition coefficient (unitless)")   # Yang 2023 Table 3 / Section 3.1 (area method)
+    lkp_skin_fat <- fixed(log(0.0955)); label("Skin + fat:plasma partition coefficient (unitless)")   # Yang 2023 Table 3 / Section 3.1 (area method)
     lkp_kidney <- fixed(log(0.6813)); label("Kidney:plasma partition coefficient (unitless)")       # Yang 2023 Table 3 / Section 3.1 (area method)
     lkp_liver <- fixed(log(0.9613)); label("Liver:plasma partition coefficient (unitless)")        # Yang 2023 Table 3 + footnote 5 / Section 3.1 (optimised)
     lkp_lung <- fixed(log(0.5603)); label("Lung:plasma partition coefficient (unitless)")         # Yang 2023 Table 3 + footnote 5 / Section 3.1 (optimised)
@@ -134,7 +134,7 @@ Yang_2023_diclazuril_chicken_pbpk <- function() {
     kgut       <- exp(lkgut)
     cl_hepatic_per_kg       <- exp(lcl_hepatic_per_kg)
     kp_muscle      <- exp(lkp_muscle)
-    k_skf      <- exp(lk_skf)
+    kp_skin_fat      <- exp(lkp_skin_fat)
     kp_kidney      <- exp(lkp_kidney)
     kp_liver      <- exp(lkp_liver)
     kp_lung      <- exp(lkp_lung)
@@ -204,13 +204,13 @@ Yang_2023_diclazuril_chicken_pbpk <- function() {
                       q_liver * (c_arterial - Cliver / kp_liver) -
                       cl_hepatic * Cliver / kp_liver                       # absorption is into the liver (first pass)
     d/dt(kidney)   <- q_kidney   * (c_arterial - Ckidney   / kp_kidney)
-    d/dt(skin_fat) <- q_skin_fat * (c_arterial - Cskin_fat / k_skf)
+    d/dt(skin_fat) <- q_skin_fat * (c_arterial - Cskin_fat / kp_skin_fat)
     d/dt(muscle)   <- q_muscle   * (c_arterial - Cmuscle   / kp_muscle)
     d/dt(other)    <- q_other    * (c_arterial - c_other   / kp_other)
     d/dt(lung)     <- q_lung     * (Cc         - Clung     / kp_lung)      # venous plasma perfuses the lung
     d/dt(arterial) <- q_lung     * (Clung / kp_lung - c_arterial)
     d/dt(venous)   <- q_muscle   * Cmuscle   / kp_muscle +
-                      q_skin_fat * Cskin_fat / k_skf +
+                      q_skin_fat * Cskin_fat / kp_skin_fat +
                       q_kidney   * Ckidney   / kp_kidney +
                       q_liver    * Cliver    / kp_liver +
                       q_other    * c_other   / kp_other -

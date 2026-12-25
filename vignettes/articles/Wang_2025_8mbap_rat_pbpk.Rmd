@@ -341,12 +341,12 @@ solve_cmax_3oh <- function(theta_vec, route_cmt) {
 
 # Parameters evaluated in Figure 7 (matching the paper's symbols)
 sens_params <- c(
-  "VLc"         = "f_vol_liver",
+  "VLc"         = "fvol_liver",
   "VABc"        = "f_vol_arterial",
   "VVBc"        = "f_vol_venous",
   "VSc"         = "f_vol_slow",
-  "QFc"         = "f_q_fat",
-  "QLc"         = "f_q_liver",
+  "QFc"         = "fq_fat",
+  "QLc"         = "fq_liver",
   "kin"         = "k_int_transit",
   "PR8MBaP"     = "lpc_rapidly_perfused",
   "PS8MBaP"     = "lpc_slowly_perfused",
@@ -386,12 +386,12 @@ for (r_name in names(routes_map)) {
       p0 <- exp(theta_base[[p_nm]])
       p1 <- p0 * 1.1
       th[[p_nm]] <- log(p1)
-    } else if (p_nm %in% c("f_q_fat", "f_q_liver")) {
+    } else if (p_nm %in% c("fq_fat", "fq_liver")) {
       # Keep total systemic fractional blood flow (QFc + QLc + QRc + QSc) = 1
       p0 <- theta_base[[p_nm]]
       p1 <- p0 * 1.1
       delta <- p1 - p0
-      other_q <- setdiff(c("f_q_fat", "f_q_liver", "f_q_rapid", "f_q_slow"), p_nm)
+      other_q <- setdiff(c("fq_fat", "fq_liver", "fq_rapidly_perfused", "fq_slowly_perfused"), p_nm)
       other_sum <- sum(theta_base[other_q])
       th[[p_nm]] <- p1
       th[other_q] <- theta_base[other_q] * (1 - delta / other_sum)

@@ -92,8 +92,8 @@ Pool_2026_atgam_active <- function() {
     # Residual variability (Online Supplementary Table S2 Model 5, Table S4, and p. 13 $ERROR/$THETA).
     # The NONMEM control stream switches proportional SD at 60 AU/mL (THETA(5) = 0.3 for >= 60 AU/mL,
     # THETA(7) = 0.579 for < 60 AU/mL; Table S4 tabulates only 0.3) with additive SD fixed to 0.0001 AU/mL.
-    propsdhigh <- 0.3;          label("Proportional residual SD for active ATGAM >= 60 AU/mL (fraction)") # Table S4 'Proportional error (CV%)' = 0.3 (RSE 12%, bootstrap 0.30 [0.23-0.57]); Supp p. 13 THETA(5) = 0.3
-    propsdlow  <- 0.579;        label("Proportional residual SD for active ATGAM < 60 AU/mL (fraction)")  # Supp p. 13 THETA(7) = 0.579; Table S2 Model 5 'different proportional error >=60AU/mL and <60AU/mL'
+    propSd_high <- 0.3;          label("Proportional residual SD for active ATGAM >= 60 AU/mL (fraction)") # Table S4 'Proportional error (CV%)' = 0.3 (RSE 12%, bootstrap 0.30 [0.23-0.57]); Supp p. 13 THETA(5) = 0.3
+    propSd_low  <- 0.579;        label("Proportional residual SD for active ATGAM < 60 AU/mL (fraction)")  # Supp p. 13 THETA(7) = 0.579; Table S2 Model 5 'different proportional error >=60AU/mL and <60AU/mL'
     addSd      <- fixed(0.0001); label("Additive residual SD for active ATGAM; AU/mL (unitless)")         # Table S4 'Additional error (AU/mL)' = 0.0001 fixed; Supp p. 13 THETA(6) = (0.0001) FIX
   })
 
@@ -120,7 +120,7 @@ Pool_2026_atgam_active <- function() {
     # observed DV (< 60 vs >= 60 AU/mL); for forward simulation in rxode2/nlmixr2,
     # the threshold is evaluated on predicted Cc.
     low_bin <- (Cc < 60)
-    propSd  <- propsdlow * low_bin + propsdhigh * (1 - low_bin)
+    propSd  <- propSd_low * low_bin + propSd_high * (1 - low_bin)
     Cc ~ add(addSd) + prop(propSd)
   })
 }

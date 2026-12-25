@@ -95,12 +95,12 @@ Sharma_2023_nitrofurantoin_rat_pbpk <- function() {
     fqkidney   <- fixed(0.141)    ; label("Fraction of cardiac output to kidney (unitless)")            # deposited rat file; Table S1 0.141 (agrees; Brown 1997)
     fqfat      <- fixed(0.07)     ; label("Fraction of cardiac output to fat (unitless)")               # deposited rat file; Table S1 0.07 (agrees; Campbell 2016)
     fqgut      <- fixed(0.075)    ; label("Fraction of cardiac output to gut (unitless)")               # deposited rat file FQgut = 0.075 (Table S1 prints 0.021 -- not used, see Errata)
-    fliver     <- fixed(0.036)    ; label("Liver volume as a fraction of body weight (unitless)")       # deposited rat file (Table S1 prints the human 0.026)
-    fkidney    <- fixed(0.0073)   ; label("Kidney volume as a fraction of body weight (unitless)")      # deposited rat file; Table S1 0.0073 (agrees)
+    fvol_liver     <- fixed(0.036)    ; label("Liver volume as a fraction of body weight (unitless)")       # deposited rat file (Table S1 prints the human 0.026)
+    fvol_kidney    <- fixed(0.0073)   ; label("Kidney volume as a fraction of body weight (unitless)")      # deposited rat file; Table S1 0.0073 (agrees)
     ffiltrate  <- fixed(0.00073)  ; label("Tubular filtrate volume as a fraction of body weight (unitless)")  # deposited rat file; Table S1 0.00073, 10% of kidney volume (agrees)
-    ffat       <- fixed(0.07)     ; label("Fat volume as a fraction of body weight (unitless)")         # deposited rat file (Table S1 prints the human 0.187)
+    fvol_fat       <- fixed(0.07)     ; label("Fat volume as a fraction of body weight (unitless)")         # deposited rat file (Table S1 prints the human 0.187)
     fvol_gut       <- fixed(0.027)    ; label("Gut volume as a fraction of body weight (unitless)")         # deposited rat file (Table S1 has no fractional-gut-volume row)
-    fplasma    <- fixed(0.074)    ; label("Plasma volume as a fraction of body weight (unitless)")      # deposited rat file (Table S1 prints the human 0.0428)
+    fvol_plasma    <- fixed(0.074)    ; label("Plasma volume as a fraction of body weight (unitless)")      # deposited rat file (Table S1 prints the human 0.0428)
     qfiltrate  <- fixed(0.129)    ; label("Glomerular filtration rate (L/h)")                           # deposited rat file; Table S1 0.129 (agrees; Katayama 2010)
 
     # ------------------------------------------------------------------
@@ -115,7 +115,7 @@ Sharma_2023_nitrofurantoin_rat_pbpk <- function() {
     kp_rest <- 0.423        ; label("Rest-of-body:plasma partition coefficient (unitless)")    # Table S4, Fitted, 0.423 (0.39-0.45); V4 posterior mean 0.4213 (deposited rat file rounds to 0.421)
 
     fu  <- fixed(0.4149) ; label("Fraction unbound in plasma (unitless)")                               # deposited rat file fu = 0.4149; Table S4 rounds to 0.42 (Watari 1985)
-    kbp <- fixed(0.76)   ; label("Blood:plasma partition coefficient (unitless)")                       # Table S4 Kbp = 0.76 (Zhang 2022)
+    bpr <- fixed(0.76)   ; label("Blood:plasma partition coefficient (unitless)")                       # Table S4 Kbp = 0.76 (Zhang 2022)
 
     # ------------------------------------------------------------------
     # Renal and hepatic-metabolism parameters -- Table S4, Fitted on RABBIT IV
@@ -167,11 +167,11 @@ Sharma_2023_nitrofurantoin_rat_pbpk <- function() {
     #    by subtraction.
     # ================================================================
     v_gut      <- fvol_gut      * bw
-    v_liver    <- fliver    * bw
-    v_kidney   <- fkidney   * bw
+    v_liver    <- fvol_liver    * bw
+    v_kidney   <- fvol_kidney   * bw
     v_filtrate <- ffiltrate * bw
-    v_fat      <- ffat      * bw
-    v_plasma   <- fplasma   * bw
+    v_fat      <- fvol_fat      * bw
+    v_plasma   <- fvol_plasma   * bw
     v_rest     <- 0.84 * bw - v_liver - v_kidney - v_fat - v_plasma - v_gut - v_filtrate
 
     # ================================================================
@@ -199,7 +199,7 @@ Sharma_2023_nitrofurantoin_rat_pbpk <- function() {
     # ================================================================
     # 5. Unbound, partition-corrected driving concentrations
     # ================================================================
-    fu_bp     <- fu / kbp
+    fu_bp     <- fu / bpr
     cu_plasma <- Cc       * fu_bp
     cu_gut    <- c_gut    * fu_bp / kp_gut
     cu_liver  <- c_liver  * fu_bp / kp_liver

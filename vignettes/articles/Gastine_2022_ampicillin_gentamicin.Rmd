@@ -91,8 +91,8 @@ ui <- rxode2::rxode(mod)
 om <- ui$omega
 cv_pct <- 100 * sqrt(exp(diag(om)) - 1)
 cv_t2 <- c(etalcl_renal = 38.5, etalcl_nonrenal = 45.4, etalvc_gentamicin = 40.6)
-rho <- om["etalcl_renal", "etalcl_nonren"] /
-  sqrt(om["etalcl_renal", "etalcl_renal"] * om["etalcl_nonren", "etalcl_nonren"])
+rho <- om["etalcl_renal", "etalcl_nonrenal"] /
+  sqrt(om["etalcl_renal", "etalcl_renal"] * om["etalcl_nonrenal", "etalcl_nonrenal"])
 knitr::kable(
   data.frame(eta = names(cv_t2), model = round(cv_pct[names(cv_t2)], 2), Table_2 = cv_t2),
   row.names = FALSE,

@@ -69,7 +69,7 @@ Franken_2026_guanabenz_rat <- function() {
     # (reported with RSE, so not fixed). These are the values scaled forward to
     # the pediatric model.
     lke0 <- log(1.43); label("Plasma-to-brain equilibration rate KPT (1/h)")                    # Table 1 Rat: KPT 1.43 (9% RSE)
-    lratio_brain_central <- log(14.2); label("Brain:plasma concentration ratio RPT (unitless)") # Table 1 Rat: RPT 14.2 (2% RSE)
+    lkp_brain <- log(14.2); label("Brain:plasma concentration ratio RPT (unitless)") # Table 1 Rat: RPT 14.2 (2% RSE)
 
     # Residual error. Separate proportional models for plasma and brain.
     propSd <- 0.22; label("Proportional residual error, plasma (fraction)")                     # Table 1 Rat: CV% prop. error venous 22 (4% RSE)
@@ -83,7 +83,7 @@ Franken_2026_guanabenz_rat <- function() {
     vp <- exp(lvp)
     q <- exp(lq)
     ke0 <- exp(lke0)
-    ratio_brain_central <- exp(lratio_brain_central)
+    kp_brain <- exp(lkp_brain)
 
     # 2. Micro-constants.
     k10 <- cl / vc
@@ -101,7 +101,7 @@ Franken_2026_guanabenz_rat <- function() {
 
     # 4. Brain-tissue partitioned effect compartment (supplementary Eq. 8),
     # `brain` a concentration state (no brain volume).
-    d/dt(brain) <- ke0 * (ratio_brain_central * Cc - brain)
+    d/dt(brain) <- ke0 * (kp_brain * Cc - brain)
 
     # 5. Observations and residual error.
     Cbrain <- brain

@@ -167,10 +167,10 @@ solve_ss_cbody <- function(dose_daily, params = th) {
 
 cbody_ss <- solve_ss_cbody(th[["dose_daily"]])
 hf_ss <- th[["f_min"]] + (th[["f_max"]] - th[["f_min"]]) * cbody_ss / (th[["k_half"]] + cbody_ss)
-ca_ss <- (cbody_ss / th[["wa"]]) * (1 - hf_ss)
+ca_ss <- (cbody_ss / th[["fvol_adipose"]]) * (1 - hf_ss)
 flux_in <- th[["dose_daily"]] * 30 * th[["f_ab"]] / 1000
 flux_hep <- th[["ke_hep"]] * cbody_ss * hf_ss
-flux_adip <- th[["ka_lipid"]] * ca_ss * th[["wa"]]
+flux_adip <- th[["ka_lipid"]] * ca_ss * th[["fvol_adipose"]]
 net_flux <- flux_in - flux_hep - flux_adip
 
 stopifnot(abs(net_flux) < 1e-12)
@@ -205,7 +205,7 @@ pert_df <- lapply(pert_scales, function(sc) {
     cmt = "cbody",
     SEXF = 1L
   )
-  mc_init <- sc * cbody_ss / th[["f_fat_birth"]]
+  mc_init <- sc * cbody_ss / th[["fvol_adipose_birth"]]
   s <- rxode2::rxSolve(
     mod,
     ev,

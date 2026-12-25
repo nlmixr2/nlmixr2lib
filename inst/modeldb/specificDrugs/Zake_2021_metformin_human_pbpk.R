@@ -165,8 +165,8 @@ Zake_2021_metformin_human_pbpk <- function() {
     lkp_gut <- fixed(log(4.6)); label("Small-intestine:plasma partition coefficient (unitless)") # Table 3 / S2 Table 03.5 Ktp = 4.6
 
     # ---- Gastrointestinal transit (S2 Table, estimated) ----
-    lq_gastric <- fixed(log(350)); label("Stomach-lumen-to-intestine-lumen emptying clearance (mL/h)") # S2 Table 01. k1 = 350 mL/h
-    lq_fecal <- fixed(log(650)); label("Intestine-lumen-to-faeces transit clearance (mL/h)") # S2 Table 02. k1 = 650 mL/h
+    lq_stomach_lumen_gut_lumen <- fixed(log(350)); label("Stomach-lumen-to-intestine-lumen emptying clearance (mL/h)") # S2 Table 01. k1 = 350 mL/h
+    lq_gut_lumen_feces <- fixed(log(650)); label("Intestine-lumen-to-faeces transit clearance (mL/h)") # S2 Table 02. k1 = 650 mL/h
 
     # ---- Intestinal absorption, mouse (Caco-2) values before scale-up (S1/S2 Table) ----
     lvmax_pmat <- fixed(log(1271)); label("Vmax, lumen-to-enterocyte PMAT/OCT3 uptake before scale-up (nmol/h)") # S2 Table 03.2 V: 1271 (Proctor 2008)
@@ -243,8 +243,8 @@ Zake_2021_metformin_human_pbpk <- function() {
     kp_stomach <- exp(lkp_stomach)
     kp_gut <- exp(lkp_gut)
 
-    q_gastric <- exp(lq_gastric)
-    q_fecal <- exp(lq_fecal)
+    q_stomach_lumen_gut_lumen <- exp(lq_stomach_lumen_gut_lumen)
+    q_gut_lumen_feces <- exp(lq_gut_lumen_feces)
     q_urine <- exp(lq_urine)
     q_rbc_in <- exp(lq_rbc_in)
     q_rbc_out <- exp(lq_rbc_out)
@@ -290,8 +290,8 @@ Zake_2021_metformin_human_pbpk <- function() {
     c_rbc <- a_rbc * nmol_per_mg / v_rbc
 
     # ---- Reaction fluxes (nmol/h), numbered as in the source model ----
-    r01 <- q_gastric * c_stomach_lumen
-    r02 <- q_fecal * c_gut_lumen
+    r01 <- q_stomach_lumen_gut_lumen * c_stomach_lumen
+    r02 <- q_gut_lumen_feces * c_gut_lumen
     r031 <- q_gut * c_arterial
     r032 <- vmax_pmat * c_gut_lumen / (km_pmat + c_gut_lumen)
     r033 <- vmax_oct1_gut * c_enterocytes / (km_oct1_gut + c_enterocytes)

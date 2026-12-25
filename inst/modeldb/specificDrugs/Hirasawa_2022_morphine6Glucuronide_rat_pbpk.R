@@ -90,7 +90,7 @@ Hirasawa_2022_morphine6Glucuronide_rat_pbpk <- function() {
     # swapped: the MW 285.3 base row is morphine (C17H19NO3) and the
     # MW 461.5 zwitterion row is M6G (C23H27NO9). Each row's values and
     # citations are internally consistent, so whole rows are reassigned.
-    mwt <- fixed(461.5); label("Molecular weight (g/mol)")  # Table S2
+    mw <- fixed(461.5); label("Molecular weight (g/mol)")  # Table S2
     logp <- fixed(0.13); label("Octanol/water partition coefficient, logP (unitless)")  # Table S2
     pka <- fixed(2.87); label("Acidic ionization constant (unitless)")  # Table S2
     pkb <- fixed(9.12); label("Basic ionization constant (unitless)")  # Table S2
@@ -171,7 +171,7 @@ Hirasawa_2022_morphine6Glucuronide_rat_pbpk <- function() {
 
     # ---- 3. Passive diffusion (Saleh 2021 Supplementary equations) ----
     # Both regressions are per-second; x 60 gives per-minute.
-    Daq <- 10^(-4.113 - 0.4609 * log10(mwt)) * 60
+    Daq <- 10^(-4.113 - 0.4609 * log10(mw)) * 60
     P0 <- 10^(0.939 * logp - 6.21) * 60
     # CFPPA scales the paracellular clearance at the BBB and both BCSFBs.
     Qp_BBB <- cf_ppa * (Daq / w_bbb) * sa_bbb * f_para_bbb

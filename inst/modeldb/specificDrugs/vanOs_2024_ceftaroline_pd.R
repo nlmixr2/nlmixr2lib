@@ -96,7 +96,7 @@ vanOs_2024_ceftaroline_pd <- function() {
 
   ini({
     # ---- In vitro pharmacodynamic model (Table 3, Ceftaroline) -------------
-    log10cfu0 <- 5.87; label("Initial inoculum size CFUt0 (log10 CFU/mL)")      # Table 3: CFUt0 5.87, %RSE 0.3 (shared)
+    log10_cfu0 <- 5.87; label("Initial inoculum size CFUt0 (log10 CFU/mL)")      # Table 3: CFUt0 5.87, %RSE 0.3 (shared)
     kg <- 1.01; label("Bacterial growth rate constant kg (1/h)")               # Table 3: kg 1.01, %RSE 2.9 (shared)
     log10bmax <- 8.57; label("Maximum bacterial density Bmax (log10 CFU/mL)")  # Table 3: Bmax 8.57, %RSE 0.4 (shared)
 
@@ -129,7 +129,7 @@ vanOs_2024_ceftaroline_pd <- function() {
     kkill <- emax * drug^hill / (ec_eff^hill + drug^hill)
 
     d/dt(bacteria) <- kg * (1 - bacteria / bmax) * bacteria - kkill * (1 - resistance) * bacteria
-    bacteria(0) <- 10^log10cfu0
+    bacteria(0) <- 10^log10_cfu0
 
     log_cfu <- log10(max(bacteria, eps))
     log_cfu ~ add(addSd)

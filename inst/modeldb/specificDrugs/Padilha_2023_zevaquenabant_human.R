@@ -93,9 +93,9 @@ Padilha_2023_zevaquenabant_human <- function() {
   )
 
   ini({
-    lclperkg <- fixed(log(0.0372))
+    lcl_per_kg <- fixed(log(0.0372))
     label("Clearance per kg body weight (L/h/kg)") # Table 5 human CLp 0.62 mL/min/kg x 0.06 = 0.0372 L/h/kg
-    lvcperkg <- fixed(log(1.68))
+    lvc_per_kg <- fixed(log(1.68))
     label("Steady-state volume of distribution per kg body weight (L/kg)") # Table 5 human Vdss 1.68 L/kg
     addSd <- fixed(0)
     label("Additive residual error; not published by Padilha 2023 (mg/L)")
@@ -108,8 +108,8 @@ Padilha_2023_zevaquenabant_human <- function() {
     # human IV disposition; the clinical doses are oral but the ACAT absorption
     # model is platform-internal, so F = 1 here. For a one-compartment reduction
     # the steady-state volume equals the central volume, so Vdss is used as Vc.
-    cl <- exp(lclperkg) * WT
-    vc <- exp(lvcperkg) * WT
+    cl <- exp(lcl_per_kg) * WT
+    vc <- exp(lvc_per_kg) * WT
     kel <- cl / vc
 
     d/dt(central) <- -kel * central

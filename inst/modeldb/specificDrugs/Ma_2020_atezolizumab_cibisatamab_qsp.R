@@ -476,7 +476,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     # ---- compartment capacities (SBML listOfCompartments) ----
     vol_v_c <- fixed(5); label("Central compartment volume (L)")  # SBML compartment V_C = 5 liter
     vol_v_p <- fixed(60); label("Peripheral compartment volume (L)")  # SBML compartment V_P = 60 liter
-    vol_v_ln <- fixed(0.00137444678595); label("Tumour-draining lymph node volume (L)")  # SBML compartment V_LN = 1374.446786 millimeter^3
+    v_lymph_node <- fixed(0.00137444678595); label("Tumour-draining lymph node volume (L)")  # SBML compartment V_LN = 1374.446786 millimeter^3
     vol_v_e <- fixed(4e-16); label("APC endosomal volume (L)")  # SBML compartment V_e = 4e-16 litre
     vol_a_e <- fixed(1.5e-09); label("APC endosomal surface area (dm^2)")  # SBML compartment A_e = 15 micrometer^2
     vol_a_s <- fixed(9e-08); label("APC surface area (dm^2)")  # SBML compartment A_s = 900 micrometer^2
@@ -644,7 +644,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     # ---- compartment capacities ----
     m_V_C <- vol_v_c
     m_V_P <- vol_v_p
-    m_V_LN <- vol_v_ln
+    m_V_LN <- v_lymph_node
     m_V_e <- vol_v_e
     m_A_e <- vol_a_e
     m_A_s <- vol_a_s

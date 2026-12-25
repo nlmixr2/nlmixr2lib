@@ -109,11 +109,11 @@ Jiang_2024_daraxonrasib_h441_mouse_tgi <- function() {
     lvc <- fixed(log(10.199248)); label("Apparent volume of distribution V/F per kg; the table prints L (L/kg)") # Supplementary Table, NCI-H441 PKPD: V/F = 10.20
     lcl <- fixed(log(2.9107614)); label("Apparent clearance CL/F per kg; the table prints L/h (L/h/kg)") # Supplementary Table, NCI-H441 PKPD: CL/F = 2.911
 
-    ltumorexpgrowth <- fixed(log(7.1991303e-3)); label("Exponential-phase tumour growth rate lambda0 (1/h)") # Supplementary Table, NCI-H441 PK-Efficacy: lambda0 = 7.199e-3 1/h, Fixed (vehicle fit)
-    ltumorlingrowth <- fixed(log(4.3136272)); label("Linear-phase tumour growth rate lambda1 (mm^3/h)") # Supplementary Table, NCI-H441 PK-Efficacy: lambda1 = 4.314 mm3/h, Fixed (vehicle fit)
+    ltumor_exp_growth <- fixed(log(7.1991303e-3)); label("Exponential-phase tumour growth rate lambda0 (1/h)") # Supplementary Table, NCI-H441 PK-Efficacy: lambda0 = 7.199e-3 1/h, Fixed (vehicle fit)
+    ltumor_lin_growth <- fixed(log(4.3136272)); label("Linear-phase tumour growth rate lambda1 (mm^3/h)") # Supplementary Table, NCI-H441 PK-Efficacy: lambda1 = 4.314 mm3/h, Fixed (vehicle fit)
     psi <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Supplementary Table, NCI-H441 PK-Efficacy: Psi = 20, Fixed
-    ldrugslope <- log(4.6862601e-5); label("Drug potency k2 on the whole-blood concentration (L/(h*nmol))") # Supplementary Table, NCI-H441 PK-Efficacy: K2 = 4.686e-5, 'Reported for 10 mg/kg level'
-    ldamagetransit <- log(6.5116752); label("Damaged-cell transit rate constant k1 (1/h)") # Supplementary Table, NCI-H441 PK-Efficacy: K1 = 6.512 1/h, 10 mg/kg level
+    ldrug_slope <- log(4.6862601e-5); label("Drug potency k2 on the whole-blood concentration (L/(h*nmol))") # Supplementary Table, NCI-H441 PK-Efficacy: K2 = 4.686e-5, 'Reported for 10 mg/kg level'
+    ldamage_transit <- log(6.5116752); label("Damaged-cell transit rate constant k1 (1/h)") # Supplementary Table, NCI-H441 PK-Efficacy: K1 = 6.512 1/h, 10 mg/kg level
   })
   model({
     # Molecular weight of daraxonrasib (g/mol), implied by the deposited
@@ -124,10 +124,10 @@ Jiang_2024_daraxonrasib_h441_mouse_tgi <- function() {
     cl <- exp(lcl)
     vc <- exp(lvc)
     kel <- cl / vc
-    tumorExpGrowth <- exp(ltumorexpgrowth)
-    tumorLinGrowth <- exp(ltumorlingrowth)
-    drugSlope <- exp(ldrugslope)
-    damageTransit <- exp(ldamagetransit)
+    tumorExpGrowth <- exp(ltumor_exp_growth)
+    tumorLinGrowth <- exp(ltumor_lin_growth)
+    drugSlope <- exp(ldrug_slope)
+    damageTransit <- exp(ldamage_transit)
 
     # Whole-blood concentration C = A1 / V in nmol/L (mg/kg / (L/kg) = mg/L).
     Cc <- central / vc * 1e6 / mw

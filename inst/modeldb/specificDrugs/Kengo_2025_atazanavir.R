@@ -305,7 +305,7 @@ Kengo_2025_atazanavir <- function() {
     # exact inversion of the reported quantity: log(2) / 0.963 = 0.71979 1/h.
     lke0 <- log(log(2) / 0.963)
     label("Plasma-to-PBMC equilibration rate constant (1/h)")                                        # Table 2 PBMC equilibration half-life 0.963 h (0.546-1.51); THETA 17
-    lppc <- log(0.653)
+    lkp_pbmc <- log(0.653)
     label("Plasma-to-PBMC pseudo-partition coefficient (fraction)")                                  # Table 2 PBMC pseudo-partition coefficient 0.653 (0.538-0.797); THETA 18
 
     # --- Regimen covariate effects. The source encodes rifampicin through a
@@ -475,7 +475,7 @@ Kengo_2025_atazanavir <- function() {
     nn <- exp(lnn)
     fdepot <- exp(lfdepot + iov_fdepot * iov_scale) * fdepot_rif
     ke0 <- exp(lke0)
-    ppc <- exp(lppc)
+    kp_pbmc <- exp(lkp_pbmc)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -499,7 +499,7 @@ Kengo_2025_atazanavir <- function() {
     # The PBMC state holds a concentration, not an amount: $DES integrates
     # DADT(4) = KE0*(PPC*C2 - A(4)) against C2 = A(2)/V, and $ERROR reads the
     # state back directly as CC = A(4).
-    d/dt(effect) <- ke0 * (ppc * Cc - effect)
+    d/dt(effect) <- ke0 * (kp_pbmc * Cc - effect)
 
     f(depot) <- 0
 

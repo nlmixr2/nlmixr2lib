@@ -385,11 +385,11 @@ s2 <- tibble::tribble(
   "V1 (L)",          "vc",          61.64,
   "Q1 (L/h)",        "q",           27.65,
   "V2 (L)",          "vp",          168.35,
-  "Qin,muscle (L/h)",  "clin_muscle", 47.36,
-  "Qout,muscle (L/h)", "clef_muscle", 324.07,
+  "Qin,muscle (L/h)",  "cl_muscle_influx", 47.36,
+  "Qout,muscle (L/h)", "cl_muscle_efflux", 324.07,
   "V3 (L)",          "v_muscle",    232.05,
-  "Qin,liver (L/h)",   "clin_liver",  56.65,
-  "Qout,liver (L/h)",  "clef_liver",  446.44,
+  "Qin,liver (L/h)",   "cl_liver_influx",  56.65,
+  "Qout,liver (L/h)",  "cl_liver_efflux",  446.44,
   "V4 (L)",          "v_liver",     77.90
 ) |>
   mutate(model = vapply(col, \(x) pars[[x]][1], numeric(1)),

@@ -33,11 +33,11 @@ Cardilin_2022_radiation_radiosensitizer_mouse <- function() {
 
   paper_specific_parameters <- c(
 
-    "lbrad_compounda1",
+    "lb_rad_compounda1",
 
-    "lbrad_compounda2",
+    "lb_rad_compounda2",
 
-    "lbrad_compounda3"
+    "lb_rad_compounda3"
 
   )
 
@@ -120,9 +120,9 @@ Cardilin_2022_radiation_radiosensitizer_mouse <- function() {
     abratio <- fixed(10); label("LQ alpha/beta ratio (Gy)") # Methods, Computational methods: ratio between alpha and beta set to 10
 
     # --- Radiosensitizer potency a_j (Eq. 3): Table 2 ---
-    lbrad_compounda1 <- log(0.27); label("Compound A1 enhancement of the LQ radiation kill a1 (mL/ug)") # Table 2: a1 = 0.27 mL/ug (RSE 33%)
-    lbrad_compounda2 <- log(0.038); label("Compound A2 enhancement of the LQ radiation kill a2 (mL/ug)") # Table 2: a2 = 0.038 mL/ug (RSE 36%)
-    lbrad_compounda3 <- log(0.028); label("Compound A3 enhancement of the LQ radiation kill a3 (mL/ug)") # Table 2: a3 = 0.028 mL/ug (RSE 35%)
+    lb_rad_compounda1 <- log(0.27); label("Compound A1 enhancement of the LQ radiation kill a1 (mL/ug)") # Table 2: a1 = 0.27 mL/ug (RSE 33%)
+    lb_rad_compounda2 <- log(0.038); label("Compound A2 enhancement of the LQ radiation kill a2 (mL/ug)") # Table 2: a2 = 0.038 mL/ug (RSE 36%)
+    lb_rad_compounda3 <- log(0.028); label("Compound A3 enhancement of the LQ radiation kill a3 (mL/ug)") # Table 2: a3 = 0.028 mL/ug (RSE 35%)
 
     # --- Radiosensitizer one-compartment PK: Table 1 ---
     # ke is printed in 1/h and converted to 1/day (x 24) for the day-based tumor
@@ -137,7 +137,7 @@ Cardilin_2022_radiation_radiosensitizer_mouse <- function() {
 
     # Radiation dose per fraction (Gy): an experimental input, not a fitted
     # parameter. Override per scenario (e.g. to explore the TSE curve).
-    raddose <- fixed(2); label("Radiation dose per fraction; experimental input (Gy)") # Methods, Experimental data: 2 Gy per dose
+    rad_dose <- fixed(2); label("Radiation dose per fraction; experimental input (Gy)") # Methods, Experimental data: 2 Gy per dose
 
     # --- Between-subject variability ---
     # Tables 1-2 report BSV% = sqrt(omega^2) x 100 (table footnote a), so the
@@ -172,9 +172,9 @@ Cardilin_2022_radiation_radiosensitizer_mouse <- function() {
     rbase <- exp(lrbase + etalrbase)
     alpha <- exp(lalpha)
     beta <- alpha / abratio
-    bRad_compounda1 <- exp(lbrad_compounda1)
-    bRad_compounda2 <- exp(lbrad_compounda2)
-    bRad_compounda3 <- exp(lbrad_compounda3)
+    bRad_compounda1 <- exp(lb_rad_compounda1)
+    bRad_compounda2 <- exp(lb_rad_compounda2)
+    bRad_compounda3 <- exp(lb_rad_compounda3)
     kel_compounda1 <- exp(lkel_compounda1 + etalkel_compounda1)
     vc_compounda1 <- exp(lvc_compounda1 + etalvc_compounda1)
     kel_compounda2 <- exp(lkel_compounda2 + etalkel_compounda2)
@@ -200,7 +200,7 @@ Cardilin_2022_radiation_radiosensitizer_mouse <- function() {
     # parameter.
     krad <- 5000
     sens <- 1 + bRad_compounda1 * Cc_compounda1 + bRad_compounda2 * Cc_compounda2 + bRad_compounda3 * Cc_compounda3
-    lethal <- sens * (alpha * raddose + beta * raddose * raddose)
+    lethal <- sens * (alpha * rad_dose + beta * rad_dose * rad_dose)
     killHaz <- lethal * krad * rad_depot
 
     d/dt(rad_depot) <- -krad * rad_depot

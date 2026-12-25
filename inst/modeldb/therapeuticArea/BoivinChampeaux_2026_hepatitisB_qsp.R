@@ -605,7 +605,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     n_pb               <- 2          ; label("Number of plasmablast transit compartments (unitless)")                    # T3
     mtt_pb             <- 9.5        ; label("Mean transit time of plasmablasts (day)")                                  # T3
     f_cccdna           <- 0.99       ; label("Fraction of newly infected hepatocytes harbouring cccDNA (unitless)")       # T3
-    f_liver_vasc       <- 0.15       ; label("Liver vascular volume fraction (unitless)")                                # T3
+    fvasc_liver       <- 0.15       ; label("Liver vascular volume fraction (unitless)")                                # T3
     f_svp_hbv          <- 100        ; label("Fold excess of SVPs over infectious virions; reported, unused in Eq. S1-S89 (unitless)")  # T3
 
     # =====================================================================
@@ -638,12 +638,12 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     kd_hbv             <- 450        ; label("Binding affinity between HBV and NTCP; reported, enters via pct_bound_HBV (nM)")  # T3
     pct_bound_hbv      <- 0.25       ; label("Fraction of plasma HBV bound to NTCP (unitless)")                          # T3
     ntcp               <- 225        ; label("NTCP receptor molar concentration in liver; reported, enters via pct_bound_HBV (nM)")  # T3
-    kon_antihbs        <- 1e-12      ; label("Association rate of anti-HBs with HBV or SVP (mL/molecule/day)")           # T3
-    koff_antihbs       <- 10         ; label("Dissociation rate of anti-HBs complexes (1/day)")                          # T3
-    kon_antihbe        <- 50         ; label("Association rate of anti-HBe with HBeAg (mL/IU/day)")                       # T3
-    koff_antihbe       <- 10         ; label("Dissociation rate of anti-HBe complexes (1/day)")                          # T3
-    kon_antihbc        <- 1e-9       ; label("Association rate of anti-HBc with HBcAg (mL/molecule/day)")                # T3
-    koff_antihbc       <- 10         ; label("Dissociation rate of anti-HBc complexes (1/day)")                          # T3
+    kon_anti_hbs        <- 1e-12      ; label("Association rate of anti-HBs with HBV or SVP (mL/molecule/day)")           # T3
+    koff_anti_hbs       <- 10         ; label("Dissociation rate of anti-HBs complexes (1/day)")                          # T3
+    kon_anti_hbe        <- 50         ; label("Association rate of anti-HBe with HBeAg (mL/IU/day)")                       # T3
+    koff_anti_hbe       <- 10         ; label("Dissociation rate of anti-HBe complexes (1/day)")                          # T3
+    kon_anti_hbc        <- 1e-9       ; label("Association rate of anti-HBc with HBcAg (mL/molecule/day)")                # T3
+    koff_anti_hbc       <- 10         ; label("Dissociation rate of anti-HBc complexes (1/day)")                          # T3
 
     # =====================================================================
     # Activity constants (T3)
@@ -859,7 +859,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     HBV_rep_inhibition <- 1 - q_IFNg_HBV * q_IFNa_HBV * q_TNFa_HBV                       # Rule HBV_rep_inhibition
 
     # ---- NTCP-mediated viral entry --------------------------------------
-    HBV_int_rate     <- k_hbv_intern * (pct_bound_hbv * HBV_PL * f_liver_vasc * v_plasma)     # Rule HBV_int_rate
+    HBV_int_rate     <- k_hbv_intern * (pct_bound_hbv * HBV_PL * fvasc_liver * v_plasma)     # Rule HBV_int_rate
     HBV_int_rate_tot <- HBV_int_rate * Hep_LV /
       (iHep1_LV + Hep_LV + iHep2_LV) / v_liver                                              # Rule HBV_int_rate_tot
 
@@ -1153,24 +1153,24 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
         (Hep_LV / (iHep1_LV + Hep_LV + iHep2_LV)) -
       kdeg_HBV_PL * HBV_PL +
       klv_pl_hbv * expHBV_LV * (v_liver / v_plasma) -
-      kon_antihbs * HBV_PL * antiHBs_PL +
-      koff_antihbs * cpxHBV_PL                                                           # Eq. S30
+      kon_anti_hbs * HBV_PL * antiHBs_PL +
+      koff_anti_hbs * cpxHBV_PL                                                           # Eq. S30
 
     d/dt(SVP_PL) <- ksyn_SVP_cccDNA * iHep1_LV * (1 - HBV_rep_inhibition) -
       kdeg_SVP_PL * SVP_PL -
-      kon_antihbs * SVP_PL * antiHBs_PL +
-      koff_antihbs * cpxSVP_PL +
+      kon_anti_hbs * SVP_PL * antiHBs_PL +
+      koff_anti_hbs * cpxSVP_PL +
       ksyn_SVP_iDNA * iHep2_LV                                                           # Eq. S31
 
     d/dt(HBeAg_PL) <- -kdeg_HBeAg_PL * HBeAg_PL +
       ksyn_HBeAg_cccDNA * iHep1_LV * (1 - HBV_rep_inhibition) -
-      kon_antihbe * antiHBe_PL * HBeAg_PL +
-      koff_antihbe * cpxHBeAg_PL                                                         # Eq. S32
+      kon_anti_hbe * antiHBe_PL * HBeAg_PL +
+      koff_anti_hbe * cpxHBeAg_PL                                                         # Eq. S32
 
     d/dt(HBcAg_PL) <- ksyn_HBcAg_cccDNA * iHep1_LV * (1 - HBV_rep_inhibition) -
       kdeg_HBcAg_PL * HBcAg_PL -
-      kon_antihbc * HBcAg_PL * antiHBc_PL +
-      koff_antihbc * cpxHBcAg_PL                                                         # Eq. S33
+      kon_anti_hbc * HBcAg_PL * antiHBc_PL +
+      koff_anti_hbc * cpxHBcAg_PL                                                         # Eq. S33
 
     d/dt(ALT_PL) <- -kdeg_ALT * ALT_PL +
       ksyn_ALT * (NK_lysis_rate_Hep + NK_lysis_rate_iHep1 +
@@ -1217,35 +1217,35 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
 
     d/dt(antiHBs_PL) <- kprod_ab_hbs * PCs_LN -
       kdeg_antiHBs * antiHBs_PL -
-      kon_antihbs * HBV_PL * antiHBs_PL -
-      kon_antihbs * SVP_PL * antiHBs_PL +
-      koff_antihbs * cpxSVP_PL +
-      koff_antihbs * cpxHBV_PL                                                           # Eq. S43
+      kon_anti_hbs * HBV_PL * antiHBs_PL -
+      kon_anti_hbs * SVP_PL * antiHBs_PL +
+      koff_anti_hbs * cpxSVP_PL +
+      koff_anti_hbs * cpxHBV_PL                                                           # Eq. S43
 
     d/dt(antiHBe_PL) <- kprod_ab_hbe * PCe_LN * 2.7e-16 * 13.43 -
       kdeg_antiHBe * antiHBe_PL -
-      kon_antihbe * antiHBe_PL * HBeAg_PL +
-      koff_antihbe * cpxHBeAg_PL                                                         # Eq. S44
+      kon_anti_hbe * antiHBe_PL * HBeAg_PL +
+      koff_anti_hbe * cpxHBeAg_PL                                                         # Eq. S44
 
     d/dt(antiHBc_PL) <- kprod_ab_hbc * PCc_LN -
       kdeg_antiHBc * antiHBc_PL -
-      kon_antihbc * HBcAg_PL * antiHBc_PL +
-      koff_antihbc * cpxHBcAg_PL                                                         # Eq. S45
+      kon_anti_hbc * HBcAg_PL * antiHBc_PL +
+      koff_anti_hbc * cpxHBcAg_PL                                                         # Eq. S45
 
-    d/dt(cpxHBV_PL) <- kon_antihbs * HBV_PL * antiHBs_PL -
+    d/dt(cpxHBV_PL) <- kon_anti_hbs * HBV_PL * antiHBs_PL -
       kdeg_complexHBV * cpxHBV_PL -
-      koff_antihbs * cpxHBV_PL                                                           # Eq. S46
+      koff_anti_hbs * cpxHBV_PL                                                           # Eq. S46
 
-    d/dt(cpxSVP_PL) <- kon_antihbs * SVP_PL * antiHBs_PL -
+    d/dt(cpxSVP_PL) <- kon_anti_hbs * SVP_PL * antiHBs_PL -
       kdeg_complexHBsAg * cpxSVP_PL -
-      koff_antihbs * cpxSVP_PL                                                           # Eq. S47
+      koff_anti_hbs * cpxSVP_PL                                                           # Eq. S47
 
     d/dt(cpxHBeAg_PL) <- -kdeg_complexHBeAg * cpxHBeAg_PL +
-      kon_antihbe * antiHBe_PL * HBeAg_PL -
-      koff_antihbe * cpxHBeAg_PL                                                         # Eq. S48
+      kon_anti_hbe * antiHBe_PL * HBeAg_PL -
+      koff_anti_hbe * cpxHBeAg_PL                                                         # Eq. S48
 
-    d/dt(cpxHBcAg_PL) <- kon_antihbc * HBcAg_PL * antiHBc_PL -
-      koff_antihbc * cpxHBcAg_PL -
+    d/dt(cpxHBcAg_PL) <- kon_anti_hbc * HBcAg_PL * antiHBc_PL -
+      koff_anti_hbc * cpxHBcAg_PL -
       kdeg_complexHBcAg * cpxHBcAg_PL                                                    # Eq. S49
 
     # =====================================================================

@@ -160,7 +160,7 @@ the precision the Results text gives, where Table 2 rounds the same estimate to
 
 ```{r table2-audit}
 table2 <- list(
-  BRKP61 = c(log10cfu0 = 6.11, log10cfumax = 9.33, lk21 = log(50),
+  BRKP61 = c(log10_cfu0 = 6.11, log10_cfumax = 9.33, lk21 = log(50),
              mgt_irr = 83.3, mgt_rii = 13.5, log10mf_rii = -5.10,
              kmax_pmb = 13.42, kc50_pmb_i = 0.82, kc50_pmb_r = 41.03, hill_pmb = 0.64,
              kmax_mem = 2.13, kc50_mem_i = 24.7, kc50_mem_r = 61.4, hill_mem = 1.85,
@@ -168,7 +168,7 @@ table2 <- list(
              imax_mem_pmb = 0.84, ic50_mem_pmb = 0.51, hill_syn_mem = 0.88,
              imax_fof_pmb = 0.99, ic50_fof_pmb = 0.64, hill_syn_fof = 0.72,
              addSd = 0.39),
-  BRKP76 = c(log10cfu0 = 6.18, log10cfumax = 9.05, lk21 = log(50),
+  BRKP76 = c(log10_cfu0 = 6.18, log10_cfumax = 9.05, lk21 = log(50),
              mgt_iii = 72.1, mgt_rrr = 30.92, log10mf_rrr = -5.48,
              kmax_pmb = 11.2, kc50_pmb_i = 2.20, kc50_pmb_r = 79.2, hill_pmb = 1.01,
              kmax_mem = 5.41, kc50_mem_i = 18.9, kc50_mem_r = 328, hill_mem = 1.26,
@@ -176,7 +176,7 @@ table2 <- list(
              imax_mem_pmb = 0.83, ic50_mem_pmb = 0.49, hill_syn_mem = 0.54,
              imax_fof_pmb = 0.81, ic50_fof_pmb = 0.58, hill_syn_fof = 0.52,
              addSd = 0.54),
-  `KP0016-1` = c(log10cfu0 = 6.0, log10cfumax = 8.43, lk21 = log(50),
+  `KP0016-1` = c(log10_cfu0 = 6.0, log10_cfumax = 8.43, lk21 = log(50),
              mgt_iii = 98.3, mgt_rrr = 69.26, log10mf_rrr = -4.29,
              kmax_pmb = 10.9, kc50_pmb_i = 6.56, kc50_pmb_r = 61.16, hill_pmb = 1.09,
              kmax_mem = 1.56, kc50_mem_i = 112, kc50_mem_r = 424, hill_mem = 1.99,
@@ -184,19 +184,19 @@ table2 <- list(
              imax_mem_pmb = 0.88, ic50_mem_pmb = 0.50, hill_syn_mem = 0.63,
              imax_fof_pmb = 0.89, ic50_fof_pmb = 0.59, hill_syn_fof = 0.56,
              addSd = 0.45),
-  `KP0052-1` = c(log10cfu0 = 5.86, log10cfumax = 9.10, lk21 = log(50),
+  `KP0052-1` = c(log10_cfu0 = 5.86, log10_cfumax = 9.10, lk21 = log(50),
              mgt_iii = 43.3, mgt_rrr = 32.5, log10mf_rrr = -5.15,
              kmax_pmb = 6.61, kc50_pmb_i = 2.68, kc50_pmb_r = 38.34, hill_pmb = 0.79,
              kmax_mem = 3.05, kc50_mem_i = 44.2, kc50_mem_r = 284, hill_mem = 0.84,
              kmax_fof = 4.01, kc50_fof_i = 26.1, kc50_fof_r = 761.7, hill_fof = 0.77,
              addSd = 0.77),
-  BRKP67 = c(log10cfu0 = 5.93, log10cfumax = 9.44, lk21 = log(50),
+  BRKP67 = c(log10_cfu0 = 5.93, log10_cfumax = 9.44, lk21 = log(50),
              mgt_iii = 32.3, mgt_rrr = 31.9, log10mf_rrr = -4.80,
              kmax_pmb = 9.08, kc50_pmb_i = 2.77, kc50_pmb_r = 96.78, hill_pmb = 0.82,
              kmax_mem = 4.16, kc50_mem_i = 8.91, kc50_mem_r = 227, hill_mem = 1.17,
              kmax_fof = 3.45, kc50_fof_i = 20.4, kc50_fof_r = 1000, hill_fof = 0.36,
              addSd = 0.52),
-  BRKP28 = c(log10cfu0 = 6.32, log10cfumax = 9.35, lk21 = log(50),
+  BRKP28 = c(log10_cfu0 = 6.32, log10_cfumax = 9.35, lk21 = log(50),
              mgt_rri = 44.25, mgt_rrr = 19.1, log10mf_rrr = -6.55,
              kmax_pmb = 3.61, kc50_pmb_r = 38.82, hill_pmb = 1.44,
              kmax_mem = 3.70, kc50_mem_r = 228, hill_mem = 1.43,
@@ -300,9 +300,9 @@ gc <- lapply(mahadevan_models, function(m) {
   data.frame(
     isolate       = unname(isolate_label[m]),
     inoculum_sim  = s$log_cfu[1],
-    inoculum_tab  = unname(th[["log10cfu0"]]),
+    inoculum_tab  = unname(th[["log10_cfu0"]]),
     plateau_sim   = max(s$log_cfu),
-    plateau_tab   = unname(th[["log10cfumax"]])
+    plateau_tab   = unname(th[["log10_cfumax"]])
   )
 }) |> do.call(rbind, args = _)
 
@@ -420,7 +420,7 @@ companion concentrations are given in the Results as MEM 40 mg/L + FOF 75 mg/L.
 ```{r bactericidal-triple}
 delta24 <- function(m, pmb, mem, fof) {
   s <- solve_sctk(uis[[m]], pmb = pmb, mem = mem, fof = fof, tmax = 24, by = 0.25)
-  s$log_cfu[nrow(s)] - unname(uis[[m]]$theta[["log10cfu0"]])
+  s$log_cfu[nrow(s)] - unname(uis[[m]]$theta[["log10_cfu0"]])
 }
 
 triple <- tidyr::crossing(model = mahadevan_models, pmb = c(2, 4)) |>

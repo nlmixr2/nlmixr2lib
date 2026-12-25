@@ -230,8 +230,8 @@ Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp <- function() {
 
   ini({
     # ---- Systemic / physiological parameters (Table S1 "Systemic parameters") ----
-    q_ln <- fixed(151.776); label("Blood plasma flow to lymph nodes (L/day)")  # Table S1 Q_ln = 152 L/day; model code Const Q_ln = 151.776 (cardiac output x LN fraction, ICRP 89)
-    q_bm <- fixed(267.84); label("Blood plasma flow to bone marrow (L/day)")  # Table S1 Q_bm = 268 L/day; model code Const Q_bm = 267.84 (cardiac output x BM fraction, ICRP 89)
+    q_lymph_node <- fixed(151.776); label("Blood plasma flow to lymph nodes (L/day)")  # Table S1 Q_ln = 152 L/day; model code Const Q_ln = 151.776 (cardiac output x LN fraction, ICRP 89)
+    q_bone_marrow <- fixed(267.84); label("Blood plasma flow to bone marrow (L/day)")  # Table S1 Q_bm = 268 L/day; model code Const Q_bm = 267.84 (cardiac output x BM fraction, ICRP 89)
     v_lymph_node_interstitial <- fixed(0.051); label("Interstitial-fluid volume of lymph nodes (L)")  # model code Compartment LN_isf = 0.051 L (0.186 L total LN volume x 0.273 ISF fraction)
     v_bone_marrow_interstitial <- fixed(0.2); label("Interstitial-fluid volume of bone marrow (L)")  # model code Compartment BM_isf = 0.2 L (1.0 L total BM volume x 0.2 ISF fraction)
     bl_btk <- fixed(561.3); label("Baseline total intracellular BTK concentration in CLL cells (nmol/L)")  # Table S1 BTK_base = 561 nM; model code Const BTK_cell_base = 561.3
@@ -474,16 +474,16 @@ Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp <- function() {
     cisf_bm_acp <- isf_bm_acp / v_bone_marrow_interstitial
     cisf_bm_ibr <- isf_bm_ibr / v_bone_marrow_interstitial
     cisf_bm_pci <- isf_bm_pci / v_bone_marrow_interstitial
-    d/dt(isf_ln_zan) <- q_ln * (cpls_zan * fup_zan - cisf_ln_zan / kp_isf_zan)
-    d/dt(isf_ln_aca) <- q_ln * (cpls_aca * fup_aca - cisf_ln_aca / kp_isf_aca)
-    d/dt(isf_ln_acp) <- q_ln * (cpls_acp * fup_acp - cisf_ln_acp / kp_isf_acp)
-    d/dt(isf_ln_ibr) <- q_ln * (cpls_ibr * fup_ibr - cisf_ln_ibr / kp_isf_ibr)
-    d/dt(isf_ln_pci) <- q_ln * (cpls_pci * fup_pci - cisf_ln_pci / kp_isf_pci)
-    d/dt(isf_bm_zan) <- q_bm * (cpls_zan * fup_zan - cisf_bm_zan / kp_isf_zan)
-    d/dt(isf_bm_aca) <- q_bm * (cpls_aca * fup_aca - cisf_bm_aca / kp_isf_aca)
-    d/dt(isf_bm_acp) <- q_bm * (cpls_acp * fup_acp - cisf_bm_acp / kp_isf_acp)
-    d/dt(isf_bm_ibr) <- q_bm * (cpls_ibr * fup_ibr - cisf_bm_ibr / kp_isf_ibr)
-    d/dt(isf_bm_pci) <- q_bm * (cpls_pci * fup_pci - cisf_bm_pci / kp_isf_pci)
+    d/dt(isf_ln_zan) <- q_lymph_node * (cpls_zan * fup_zan - cisf_ln_zan / kp_isf_zan)
+    d/dt(isf_ln_aca) <- q_lymph_node * (cpls_aca * fup_aca - cisf_ln_aca / kp_isf_aca)
+    d/dt(isf_ln_acp) <- q_lymph_node * (cpls_acp * fup_acp - cisf_ln_acp / kp_isf_acp)
+    d/dt(isf_ln_ibr) <- q_lymph_node * (cpls_ibr * fup_ibr - cisf_ln_ibr / kp_isf_ibr)
+    d/dt(isf_ln_pci) <- q_lymph_node * (cpls_pci * fup_pci - cisf_ln_pci / kp_isf_pci)
+    d/dt(isf_bm_zan) <- q_bone_marrow * (cpls_zan * fup_zan - cisf_bm_zan / kp_isf_zan)
+    d/dt(isf_bm_aca) <- q_bone_marrow * (cpls_aca * fup_aca - cisf_bm_aca / kp_isf_aca)
+    d/dt(isf_bm_acp) <- q_bone_marrow * (cpls_acp * fup_acp - cisf_bm_acp / kp_isf_acp)
+    d/dt(isf_bm_ibr) <- q_bone_marrow * (cpls_ibr * fup_ibr - cisf_bm_ibr / kp_isf_ibr)
+    d/dt(isf_bm_pci) <- q_bone_marrow * (cpls_pci * fup_pci - cisf_bm_pci / kp_isf_pci)
 
     # ---------------- Intracellular concentrations in CLL cells (nmol/L, equation 2) ----------------
     # PBMC: driven by total plasma concentration via the erythrocyte-to-plasma

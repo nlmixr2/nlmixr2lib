@@ -78,15 +78,15 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     "krecyp",
     "nblood",
     "ntum",
-    "rbloodipc",
-    "rbloodppc",
+    "r_blood_ipc",
+    "r_blood_ppc",
+    "r_tum_ipc",
+    "r_tum_ppc",
     "rcell",
-    "rnkbloodipc",
-    "rnktumipc",
+    "rnk_blood_ipc",
+    "rnk_tum_ipc",
     "rpi",
     "rpp",
-    "rtumipc",
-    "rtumppc",
     "vblood",
     "vtum"
   )
@@ -184,17 +184,17 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
 
     # ================= Fixed receptor counts (Table S2) =================
     # Receptors per cell; converted to molar baselines in model() via Eq. 1.
-    rbloodipc <- fixed(800) # Table S2: R_I,pc^blood = 800 IL-2 receptors per T cell in blood, 'In-house data'
+    r_blood_ipc <- fixed(800) # Table S2: R_I,pc^blood = 800 IL-2 receptors per T cell in blood, 'In-house data'
     label("IL-2 receptors per T cell in blood (receptors/cell)")
-    rbloodppc <- fixed(1200) # Table S2: R_P,pc^blood = 1200 PD-1 receptors per T cell in blood, 'In-house data'
+    r_blood_ppc <- fixed(1200) # Table S2: R_P,pc^blood = 1200 PD-1 receptors per T cell in blood, 'In-house data'
     label("PD-1 receptors per T cell in blood (receptors/cell)")
-    rnkbloodipc <- fixed(5000) # Table S2: R_I,pc^NK,blood = 5000 IL-2 receptors per NK cell in blood, 'In-house data'
+    rnk_blood_ipc <- fixed(5000) # Table S2: R_I,pc^NK,blood = 5000 IL-2 receptors per NK cell in blood, 'In-house data'
     label("IL-2 receptors per NK cell in blood (receptors/cell)")
-    rtumipc <- fixed(800) # Table S2: R_I,pc^tumour = 800 IL-2 receptors per T cell in tumour, 'In-house data'
+    r_tum_ipc <- fixed(800) # Table S2: R_I,pc^tumour = 800 IL-2 receptors per T cell in tumour, 'In-house data'
     label("IL-2 receptors per T cell in tumour (receptors/cell)")
-    rtumppc <- fixed(5500) # Table S2: R_P,pc^tumour = 5500 PD-1 receptors per T cell in tumour, 'In-house data'
+    r_tum_ppc <- fixed(5500) # Table S2: R_P,pc^tumour = 5500 PD-1 receptors per T cell in tumour, 'In-house data'
     label("PD-1 receptors per T cell in tumour (receptors/cell)")
-    rnktumipc <- fixed(5000) # Table S2: R_I,pc^NK,tumour = 5000 IL-2 receptors per NK cell in tumour, 'In-house data'
+    rnk_tum_ipc <- fixed(5000) # Table S2: R_I,pc^NK,tumour = 5000 IL-2 receptors per NK cell in tumour, 'In-house data'
     label("IL-2 receptors per NK cell in tumour (receptors/cell)")
 
     # ================= Fixed TMDD / turnover parameters (Table S2) =================
@@ -256,12 +256,12 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
 
     # ---- molar receptor baselines (Eq. 1: receptors/cell * cells/L / NA,
     # expressed in nM so * 1e9 mol->nmol) ----
-    ri_bt0 <- rbloodipc * nblood / NAv * 1e9
-    rp_bt0 <- rbloodppc * nblood / NAv * 1e9
-    ri_bn0 <- rnkbloodipc * nblood / NAv * 1e9
-    ri_tt0 <- rtumipc * ntum / NAv * 1e9
-    rp_tt0 <- rtumppc * ntum / NAv * 1e9
-    ri_tn0 <- rnktumipc * ntum / NAv * 1e9
+    ri_bt0 <- r_blood_ipc * nblood / NAv * 1e9
+    rp_bt0 <- r_blood_ppc * nblood / NAv * 1e9
+    ri_bn0 <- rnk_blood_ipc * nblood / NAv * 1e9
+    ri_tt0 <- r_tum_ipc * ntum / NAv * 1e9
+    rp_tt0 <- r_tum_ppc * ntum / NAv * 1e9
+    ri_tn0 <- rnk_tum_ipc * ntum / NAv * 1e9
 
     # ---- IL-2R turnover-in rates: kinI = koutI * RI(t=0) holds each
     # population's free-IL-2R baseline before drug (Table S2 kinI row). ----

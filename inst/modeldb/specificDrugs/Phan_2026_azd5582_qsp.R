@@ -46,7 +46,7 @@ Phan_2026_azd5582_qsp <- function() {
     "bzetarhmab",
     "deltai",
     "dlatent",
-    "epsapop",
+    "eps_apop",
     "gammapop",
     "kelz",
     "l0init",
@@ -270,7 +270,7 @@ Phan_2026_azd5582_qsp <- function() {
     label("Activation transit rate gamma, bounds [0.1, 10] (1/day)")  # Table E 'gamma' = 2.25 (gamma_pop)
     omegarpop <- 0.040016
     label("Refractory transit rate omega, bounds [0.01, 10] (1/day)")  # Table E 'omega' = 0.0400 (omega_pop); least well determined (RSE 398%)
-    epsapop <- 0.158653
+    eps_apop <- 0.158653
     label("Relative reactivation efficiency ratio epsA, bounds [0.01, 1] (unitless)")  # Table E 'epsA' = 0.159 (eps_A_pop)
     zeta10pop <- 1.28224
     label("log10 of CA-DNA scaling zeta, reference cohort (anti-CD8alpha + AZD), bounds [1, 3] (unitless)")  # Table E 'log10 zeta1' = 1.28 (L_scale_exp_pop)
@@ -316,7 +316,7 @@ Phan_2026_azd5582_qsp <- function() {
     alphar <- expit(logit(alphapop, 0.01, 100) + etaalpha, 0.01, 100)
     kact <- expit(logit(gammapop, 0.1, 10) + etagamma, 0.1, 10)
     kref <- expit(logit(omegarpop, 0.01, 10) + etaomegar, 0.01, 10)
-    epsA <- expit(logit(epsapop, 0.01, 1) + etaepsA, 0.01, 1)
+    epsA <- expit(logit(eps_apop, 0.01, 1) + etaepsA, 0.01, 1)
     zeta10i <- expit(
       logit(zeta10pop, 1, 3) + bzetarhmab * CONMED_RHMAB + bzetan803 * CONMED_N803 + etazeta,
       1, 3

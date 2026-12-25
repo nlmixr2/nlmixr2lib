@@ -129,12 +129,12 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     "kon_bil",
     "krecycle_base",
     "ktranslate",
-    "l_liver_ref",
     "l_ln_ref",
-    "l_lung_ref",
-    "l_oo_ref",
     "l_po_ref",
     "liver_mass_ref",
+    "q_lymph_liver_ref",
+    "q_lymph_lung_ref",
+    "q_lymph_other_ref",
     "v_arterial_mac_ref",
     "v_ln_mac_ref",
     "v_lung_isf_ref",
@@ -639,13 +639,13 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
 
     # Reference plasma and lymphatic flows (L/h) at 280 g rat (DataSheet2.xlsx Parameters R72-R80)
     q_lung_ref <- fixed(2.945) ; label("Reference lung plasma flow at 280 g (L/h)")              # DataSheet2.xlsx Q_Lung_base
-    l_lung_ref <- fixed(5.89e-3) ; label("Reference lung lymphatic flow at 280 g (L/h)")         # DataSheet2.xlsx L_Lung_base
+    q_lymph_lung_ref <- fixed(5.89e-3) ; label("Reference lung lymphatic flow at 280 g (L/h)")         # DataSheet2.xlsx L_Lung_base
     q_po_ref <- fixed(0.7984) ; label("Reference portal organs plasma flow at 280 g (L/h)")      # DataSheet2.xlsx Q_PO_base
     l_po_ref <- fixed(1.5968e-3) ; label("Reference portal organs lymphatic flow at 280 g (L/h)") # DataSheet2.xlsx L_PO_base
     q_other_ref <- fixed(2.1089) ; label("Reference other organs plasma flow at 280 g (L/h)")       # DataSheet2.xlsx Q_OO_base
-    l_oo_ref <- fixed(4.2178e-3) ; label("Reference other organs lymphatic flow at 280 g (L/h)") # DataSheet2.xlsx L_OO_base
+    q_lymph_other_ref <- fixed(4.2178e-3) ; label("Reference other organs lymphatic flow at 280 g (L/h)") # DataSheet2.xlsx L_OO_base
     q_liver_ref <- fixed(2.11e-2) ; label("Reference hepatic arterial plasma flow at 280 g (L/h)") # DataSheet2.xlsx Q_Liver_base
-    l_liver_ref <- fixed(4.22e-5) ; label("Reference liver lymphatic flow at 280 g (L/h)")       # DataSheet2.xlsx L_Liver_base
+    q_lymph_liver_ref <- fixed(4.22e-5) ; label("Reference liver lymphatic flow at 280 g (L/h)")       # DataSheet2.xlsx L_Liver_base
     l_ln_ref <- fixed(1.15e-3) ; label("Reference lymph node outflow to venous blood at 280 g (L/h)") # DataSheet2.xlsx L_LN_base
   })
 
@@ -679,13 +679,13 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     v_ln_mac <- v_ln_mac_ref * sf_vol
 
     q_lung <- q_lung_ref * sf_flow
-    l_lung <- l_lung_ref * sf_flow
+    l_lung <- q_lymph_lung_ref * sf_flow
     q_po <- q_po_ref * sf_flow
     l_po <- l_po_ref * sf_flow
     q_oo <- q_other_ref * sf_flow
-    l_oo <- l_oo_ref * sf_flow
+    l_oo <- q_lymph_other_ref * sf_flow
     q_liver <- q_liver_ref * sf_flow
-    l_liver <- l_liver_ref * sf_flow
+    l_liver <- q_lymph_liver_ref * sf_flow
     l_ln <- l_ln_ref * sf_flow
 
     # ========================================================================

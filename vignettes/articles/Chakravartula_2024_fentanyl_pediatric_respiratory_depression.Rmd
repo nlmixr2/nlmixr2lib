@@ -269,7 +269,7 @@ check available.
 mann <- readModelDb("Mann_2022_respiratory_physiology")
 
 adult_overrides <- c(
-  qb0_lmin = 0.750, qt0_lmin = 4.250, v_a = 3.280, v_brain = 1.320, v_t = 38.680,
+  q_brain = 0.750, qt0_lmin = 4.250, v_a = 3.280, v_brain = 1.320, v_t = 38.680,
   brain_weight_g = 1500, m_b_co2_lmin = 0.040, m_b_o2_0_lmin = -0.050,
   m_t_co2_lmin = 0.160, m_t_o2_0_lmin = -0.200, wmax_drive = 6.620,
   w_baseline = 6.620, p_b_co2_0 = 45.27, f_pc_0 = 3.670,

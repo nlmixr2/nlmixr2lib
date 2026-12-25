@@ -97,13 +97,13 @@ Deshpande_2024_ceftriaxone_hfs <- function() {
     # Carrying capacity: estimated with r from the controls (Methods) but not
     # tabulated; read by the maintainers from the plateau of the model curve in
     # Supplementary Figure S3F (all strains), 8.5 log10 CFU/mL.
-    log10cfumax <- fixed(8.5); label("Carrying capacity Kmax (log10 CFU/mL)") # Digitised by the maintainers from Supplementary Figure S3F plateau (all strains)
+    log10_cfumax <- fixed(8.5); label("Carrying capacity Kmax (log10 CFU/mL)") # Digitised by the maintainers from Supplementary Figure S3F plateau (all strains)
 
     # Kill rate of the arm (ceftriaxone monotherapy, all strains).
     lkkill <- log(0.49); label("Kill rate gamma (1/day)") # Table 1, row 'All', 'Ceftriaxone gamma' = 0.49 (.47-.52)
 
     # Baseline inoculum (the fitted B0).
-    log10cfu0 <- 5.51; label("Baseline inoculum B0 (log10 CFU/mL)") # Table 1, row 'All', 'Baseline Inoculum' = 5.51 (5.38-5.66)
+    log10_cfu0 <- 5.51; label("Baseline inoculum B0 (log10 CFU/mL)") # Table 1, row 'All', 'Baseline Inoculum' = 5.51 (5.38-5.66)
 
     # Residual error: Gaussian likelihood, variance not printed.
     addSd <- fixed(0); label("Additive residual error on log10 CFU/mL; not reported (log10 CFU/mL)") # not reported in the source
@@ -111,11 +111,11 @@ Deshpande_2024_ceftriaxone_hfs <- function() {
   model({
     kgrow <- exp(lkgrow)
     kkill <- exp(lkkill)
-    cfumax <- 10^log10cfumax
+    cfumax <- 10^log10_cfumax
 
     # Eq. 1: dB/dt = r * B * (1 - B / Kmax) - gamma * B. The rates are first-order
     # on the linear CFU/mL scale although Table 1 labels them 'log10 CFU/mL/d'.
-    cfu(0) <- 10^log10cfu0
+    cfu(0) <- 10^log10_cfu0
     d/dt(cfu) <- kgrow * cfu * (1 - cfu / cfumax) - kkill * cfu
 
     log_cfu <- log10(cfu)

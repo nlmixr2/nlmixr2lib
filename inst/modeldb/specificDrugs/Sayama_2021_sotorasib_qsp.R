@@ -129,7 +129,7 @@ Sayama_2021_sotorasib_qsp <- function() {
     lkcentral_tumor <- fixed(log(0.0059)); label("Blood-to-tumor rate constant k12 (1/day)") # Table 2 k12 = 0.0059 (assumed equal to the ASP2453 xenograft value)
     lktumor_central <- fixed(log(0.0051)); label("Tumor-to-blood rate constant k21 before V1/V2 scaling (1/day)") # Table 2 k21 = 0.0051 (assumed equal to the ASP2453 xenograft value)
     lfdepot <- fixed(log(1)); label("Oral bioavailability Fa (fraction)") # Supplement VPOP.mat: Fa = 1
-    vtumor <- fixed(0.1); label("Tumor volume V2 (L)") # Supplement VPOP.mat: V2 = 0.1 L
+    v_tumor <- fixed(0.1); label("Tumor volume V2 (L)") # Supplement VPOP.mat: V2 = 0.1 L
     fb <- fixed(0.9926); label("Fraction of sotorasib bound to plasma protein (fraction)") # Table 2 fb = 0.9926 (assumed equal to the ASP2453 human value)
     lkon <- log(12000); label("Association rate constant kon of sotorasib with KRAS G12C-GDP (1/M/s)") # Table 2 kon = 12,000 M-1 s-1 (estimated from published in vitro data)
     mw <- fixed(560.6); label("Sotorasib molecular weight (g/mol)") # Not reported in Sayama 2021; PubChem CID 137278711 (C30H30F2N6O3, 560.6 g/mol). Reproduces the authors' VPOP.mat 6-week sotorasib responses (see vignette)
@@ -202,13 +202,13 @@ Sayama_2021_sotorasib_qsp <- function() {
     k12 <- exp(lk12)
     k21 <- k12 * vc / vp
     kct <- exp(lkcentral_tumor)
-    ktc <- exp(lktumor_central) * vc / vtumor
+    ktc <- exp(lktumor_central) * vc / v_tumor
     fdepot <- exp(lfdepot)
 
     # Covalent binding: kon (1/M/s) converted to 1/M/day; drug states in mg,
     # RAS states in nmol/L of tumor volume.
     kon_day <- exp(lkon) * 86400
-    ctumor_molar <- tumor_drug / vtumor * 1e-3 / mw
+    ctumor_molar <- tumor_drug / v_tumor * 1e-3 / mw
     kbind <- kon_day * (1 - fb) * ctumor_molar
 
     # RAS turnover: kdeg = log(2)/RAS_thalf and synthesis = RAS_ss * kdeg
@@ -279,7 +279,7 @@ Sayama_2021_sotorasib_qsp <- function() {
     td(0) <- 1
 
     Cc <- central / vc
-    Ctumor <- tumor_drug / vtumor
+    Ctumor <- tumor_drug / v_tumor
     Cc ~ prop(propSd)
     Ctumor ~ prop(propSd_Ctumor)
     tumor_vol ~ prop(propSd_tumor_vol)

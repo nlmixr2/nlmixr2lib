@@ -468,7 +468,7 @@ control_closed <- function(time, n, tv0) {
   th <- ui[[as.character(n)]]$theta
   p0 <- tv0 / 1000
   r <- th[["lambda_g"]] - th[["lambda_d"]]
-  k <- th[["pmax"]] * (1 - th[["lambda_d"]] / th[["lambda_g"]])
+  k <- th[["popmax"]] * (1 - th[["lambda_d"]] / th[["lambda_g"]])
   k / (1 + (k / p0 - 1) * exp(-r * time)) / p0
 }
 tgi_ctl <- models |>

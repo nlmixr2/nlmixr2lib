@@ -73,12 +73,12 @@ Hartung_2025_aluminium_pbpk <- function() {
     "lgfrh",
     "lgfrr",
     "lgut2blo",
-    "lkcit2mix",
-    "lklsk",
+    "lk_cit2_mix",
     "logitfbio",
     "logitibra",
     "logitilsk",
     "logitimus",
+    "lpc_liver_spleen_kidney",
     "lpc_muscle",
     "lpc_other",
     "ltk0",
@@ -244,13 +244,13 @@ Hartung_2025_aluminium_pbpk <- function() {
 
     lgut2blo <- log(2.81752510029737)
     label("Log first-order oral absorption rate constant gut2blo (1/h)")   # run041 gut2blo_pop = 2.8175 (logNormal)
-    lklsk <- fixed(log(75593.7787374092))
+    lpc_liver_spleen_kidney <- fixed(log(75593.7787374092))
     label("Log tissue:blood partition coefficient, liver/spleen/kidney Klsk (unitless)")   # run041 Klsk_pop = 75593.78 (logNormal, no IIV)
     lpc_muscle <- fixed(log(110.192303817762))
     label("Log tissue:blood partition coefficient, muscle Kmus (unitless)")   # run041 Kmus_pop = 110.19 (logNormal, no IIV)
     lpc_other <- fixed(log(0.549733987600164))
     label("Log tissue:blood partition coefficient, rest of body Krob (unitless)")   # run041 Krob_pop = 0.5497 (logNormal, no IIV)
-    lkcit2mix <- fixed(log(0.0308563980400948))
+    lk_cit2_mix <- fixed(log(0.0308563980400948))
     label("Log citrate-to-mix conversion rate constant kCit2Mix (1/h)")   # run041 kCit2Mix_pop = 0.030856 (logNormal, no IIV)
     lalpha <- log(0.565918930604242)
     label("Log Al:Ca bone-uptake proportionality factor alpha (unitless)")   # run041 alpha_pop = 0.56592 (logNormal)
@@ -516,10 +516,10 @@ Hartung_2025_aluminium_pbpk <- function() {
     # Individual structural parameters (back-transformed with IIV).
     # ======================================================================
     gut2blo <- exp(lgut2blo + etalgut2blo)
-    Klsk <- exp(lklsk)
+    Klsk <- exp(lpc_liver_spleen_kidney)
     Kmus <- exp(lpc_muscle)
     Krob <- exp(lpc_other)
-    kCit2Mix <- exp(lkcit2mix)
+    kCit2Mix <- exp(lk_cit2_mix)
     alpha <- exp(lalpha + etalalpha)
     beta <- exp(lbeta + etalbeta)
     GFRH <- exp(lgfrh + etalgfrh)

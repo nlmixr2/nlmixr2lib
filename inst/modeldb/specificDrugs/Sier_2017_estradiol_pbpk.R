@@ -176,7 +176,7 @@ Sier_2017_estradiol_pbpk <- function() {
     label("First-order loss of unabsorbed oral dose (faecal excretion) (1/h)") # Main text Results: first order rate constant of 0.01 h-1; Additional file 1 v37 k1 = 0.01 h-1
 
     # Elimination ----------------------------------------------------------
-    clint_per_g <- fixed(0.018466)
+    clint_hepatic_density <- fixed(0.018466)
     label("Hepatic intrinsic clearance per gram of liver (1/h/g)") # Additional file 1 v11: k1 = (0.018466*liver weight) h-1
     kcleh <- fixed(5)
     label("Extra-hepatic clearance rate constant acting on kidney E2 (1/h)") # Additional file 1 v10 k1 = 5 h-1
@@ -276,7 +276,7 @@ Sier_2017_estradiol_pbpk <- function() {
       q_kidney + q_liver_artery + q_muscle + q_pancreas + q_other + q_skin +
       q_spleen + q_stomach + q_thymus
 
-    clint <- clint_per_g * v_liver * 1000 * 1.03 # v11; liver weight (g) = Liver_cells * 1000 * 1.03
+    clint <- clint_hepatic_density * v_liver * 1000 * 1.03 # v11; liver weight (g) = Liver_cells * 1000 * 1.03
     ka <- exp(lka)
 
     # ---- Fluxes (nM/h) ----

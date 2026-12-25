@@ -240,13 +240,13 @@ Roy_2023_erythropoiesis_qsp <- function() {
     mw_esa <- 6.16e-11 ; label("Molecular weight of darbepoetin alfa (ng/molecule)")                       # PD MW_ESA
 
     # ---- rHuEPO (epoetin alfa) PK (section 3.3.5) -------------------------
-    ka1_esa_sctoplasma <- 0.0362 ; label("rHuEPO subcutaneous absorption rate constant (1/h)")             # PD ka1_ESA_SCtoPlasma
+    ka1_esa_sc_to_plasma <- 0.0362 ; label("rHuEPO subcutaneous absorption rate constant (1/h)")             # PD ka1_ESA_SCtoPlasma
     kel_ESA_plasma <- 0.02 ; label("rHuEPO non-specific plasma elimination rate constant (1/h)")           # PD kel_ESA_plasma
     k_esa_cp <- 0.038 ; label("rHuEPO central-to-peripheral rate constant (1/h)")                          # PD k_esa_cp
     k_esa_pc <- 0.01  ; label("rHuEPO peripheral-to-central rate constant (1/h)")                          # PD k_esa_pc
 
     # ---- Darbepoetin alfa PK/binding (section 3.3.6) ----------------------
-    ka1_darbe_sctoplasma <- 0.03 ; label("Darbepoetin subcutaneous absorption rate constant (1/h)")        # PD ka1_darbe_SCtoPlasma
+    ka1_darbe_sc_to_plasma <- 0.03 ; label("Darbepoetin subcutaneous absorption rate constant (1/h)")        # PD ka1_darbe_SCtoPlasma
     kel_darbe_plasma <- 0.018 ; label("Darbepoetin plasma elimination rate constant (1/h)")                # PD kel_darbe_plasma
     k_darbe_cp <- 0.03  ; label("Darbepoetin central-to-peripheral rate constant (1/h)")                   # PD k_darbe_cp
     k_darbe_pc <- 0.006 ; label("Darbepoetin peripheral-to-central rate constant (1/h)")                   # PD k_darbe_pc
@@ -260,25 +260,25 @@ Roy_2023_erythropoiesis_qsp <- function() {
     # CLD_PHI 0.173, Vmax_nonlinearClearance 115, Vc 5.38).
     vmax_drug_phd <- 1.27 ; label("Vmax of the PHI effect on PHD; vadadustat (unitless)")                  # PD Vmax_DRUG_PHD, Vada row
     km_phi_drug   <- 1e-4 ; label("Km of the PHI effect on PHD; drug conc in ug/mL (unitless)")            # PD Km_PHI_drug
-    n_phieffphd   <- 0.17 ; label("Hill coefficient of the PHI effect on PHD (unitless)")                  # PD n_PHIeffPHD
+    n_phieff_phd   <- 0.17 ; label("Hill coefficient of the PHI effect on PHD (unitless)")                  # PD n_PHIeffPHD
     ka_gutToPlasma <- 0.36 ; label("PHI gut-to-plasma absorption rate constant; vadadustat (1/h)")         # PD ka_gutToPlasma, Vada row
     kel_PHI <- 0.1  ; label("PHI linear plasma elimination rate constant; vadadustat (1/h)")               # PD kel_VADA, Vada row
     cld_phi <- 900  ; label("PHI central-peripheral distribution clearance; vadadustat (mL/h)")            # PD CLD_VADA, Vada row
-    vmax_nonlinearclearance <- 0 ; label("Vmax of saturable PHI clearance; 0 for vadadustat (ng/mL/h)")     # PD Vmax_non-linearClearanceDapro, Vada row
-    km_nonlinearclearance <- 4.52 ; label("Km of saturable PHI clearance (ng/mL)")                          # PD Km_non-linearClearanceDapro
+    vmax_nonlinear_clearance <- 0 ; label("Vmax of saturable PHI clearance; 0 for vadadustat (ng/mL/h)")     # PD Vmax_non-linearClearanceDapro, Vada row
+    km_nonlinear_clearance <- 4.52 ; label("Km of saturable PHI clearance (ng/mL)")                          # PD Km_non-linearClearanceDapro
 
     # ---- Erythroid maturation chain (Eq. 14-27) ---------------------------
     kprod_prog <- 1.5e9 ; label("[VP-varying] Zero-order progenitor production rate (molecule/L/h)")        # PD kprod_prog, CKD 4 column
     k_deg_prog <- 0.026 ; label("[VP-varying] Baseline progenitor apoptosis rate constant (1/h)")           # PD k_deg_prog, CKD 4 column
-    k_progenitorstoprecursors <- 0.0046 ; label("Progenitor-to-precursor differentiation rate constant (1/h)") # PD k_progenitorsToPrecursors
-    progenitoramplification <- 32 ; label("Precursors generated per differentiating progenitor (unitless)") # sbproj reaction_29 hard-coded factor 32
+    k_progenitors_to_precursors <- 0.0046 ; label("Progenitor-to-precursor differentiation rate constant (1/h)") # PD k_progenitorsToPrecursors
+    progenitor_amplification <- 32 ; label("Precursors generated per differentiating progenitor (unitless)") # sbproj reaction_29 hard-coded factor 32
     vmax_epo_epor_effective <- 0.99 ; label("Maximal fractional rescue of progenitors by EPO-EPOR (unitless)") # PD Vmax_EPO-EPOR_effective
     km_epo_epor_progenitors <- 2.5e12 ; label("[VP-varying] Km of the EPO-EPOR rescue of progenitors (molecule/L)") # PD Km_EPO-EPOR_Progenitors, CKD 4 column
     nepo_epor_to_progenitors <- 4 ; label("Hill coefficient of the EPO-EPOR rescue of progenitors (unitless)") # PD nEPO-EPOR_to_Progenitors
     kdeg_Precursors <- 0.05 ; label("Precursor loss rate constant (1/h)")                                  # PD kdeg_Precursors
-    k_precursorstopretics <- 0.04 ; label("Precursor-to-reticulocyte release rate constant (1/h)")          # PD k_PrecursorsToPretics
+    k_precursors_to_pretics <- 0.04 ; label("Precursor-to-reticulocyte release rate constant (1/h)")          # PD k_PrecursorsToPretics
     kdeg_Retics_Plasma <- 0.03 ; label("Plasma reticulocyte loss rate constant (1/h)")                     # PD kdeg_Retics_Plasma
-    k_reticstorbcm <- 0.027 ; label("Reticulocyte-to-erythrocyte maturation rate constant (1/h)")          # PD k_ReticsToRBCM
+    k_retics_to_rbcm <- 0.027 ; label("Reticulocyte-to-erythrocyte maturation rate constant (1/h)")          # PD k_ReticsToRBCM
     kdeg_RBCM <- 0.000473 ; label("[VP-varying] Erythrocyte loss rate constant (1/h)")                     # PD kdeg_RBCM, CKD 4 column
 
     # ---- Hemoglobin and reporting scalars (Eq. 28; rules 1-2) -------------
@@ -322,8 +322,8 @@ Roy_2023_erythropoiesis_qsp <- function() {
     # derivative at zero, which stalls the integrator in the undosed
     # (steady-state) run. It is numerically negligible at any dosed level.
     PHIugmL <- PHI_Plasma / ngPerUg + 1e-24
-    PHIeffect <- vmax_drug_phd * PHIugmL^n_phieffphd /
-      (km_phi_drug^n_phieffphd + PHIugmL^n_phieffphd)
+    PHIeffect <- vmax_drug_phd * PHIugmL^n_phieff_phd /
+      (km_phi_drug^n_phieff_phd + PHIugmL^n_phieff_phd)
     HGBeffect <- k_modulate_hgb_efffect_on_phd / (km_hgb_hif + HGB^n_hgb_phd)
     PHD <- phd_total / (1 + PHIeffect + HGBeffect)                         # Eq. 1 / rule_14
 
@@ -367,9 +367,9 @@ Roy_2023_erythropoiesis_qsp <- function() {
       kint_ESA_LR * darbe_LR_complex                                       # reaction_28
 
     # ---- rHuEPO (epoetin alfa) PK -----------------------------------------
-    d/dt(rhuEPO_SC_Dose) <- -ka1_esa_sctoplasma * rhuEPO_SC_Dose
+    d/dt(rhuEPO_SC_Dose) <- -ka1_esa_sc_to_plasma * rhuEPO_SC_Dose
     d/dt(rhuEPO_plasma) <-
-      ka1_esa_sctoplasma * rhuEPO_SC_Dose / (Vc * mLperL) -
+      ka1_esa_sc_to_plasma * rhuEPO_SC_Dose / (Vc * mLperL) -
       kel_ESA_plasma * rhuEPO_plasma -
       (k_esa_cp * rhuEPO_plasma - k_esa_pc * rhuEPO_periphery) -
       bindRHU * mw_epo / mLperL
@@ -377,9 +377,9 @@ Roy_2023_erythropoiesis_qsp <- function() {
       k_esa_pc * rhuEPO_periphery
 
     # ---- Darbepoetin alfa PK ----------------------------------------------
-    d/dt(darbe_SC_Dose) <- -ka1_darbe_sctoplasma * darbe_SC_Dose
+    d/dt(darbe_SC_Dose) <- -ka1_darbe_sc_to_plasma * darbe_SC_Dose
     d/dt(Darbe_plasma) <-
-      ka1_darbe_sctoplasma * darbe_SC_Dose / (Vc * mLperL) -
+      ka1_darbe_sc_to_plasma * darbe_SC_Dose / (Vc * mLperL) -
       kel_darbe_plasma * Darbe_plasma -
       (k_darbe_cp * Darbe_plasma - k_darbe_pc * darbe_periphery) -
       bindDAR * mw_esa / mLperL
@@ -392,21 +392,21 @@ Roy_2023_erythropoiesis_qsp <- function() {
     d/dt(PHI_Plasma) <- ka_gutToPlasma * PHI_Dose_Gut / Vc -
       kel_PHI * PHI_Plasma -
       cld_phi * (PHI_Plasma - PHI_periphery) / (Vc * mLperL) -
-      vmax_nonlinearclearance * PHI_Plasma /
-        (km_nonlinearclearance + PHI_Plasma)
+      vmax_nonlinear_clearance * PHI_Plasma /
+        (km_nonlinear_clearance + PHI_Plasma)
     d/dt(PHI_periphery) <- cld_phi * (PHI_Plasma - PHI_periphery) /
       (Vp * mLperL)
 
     # ---- Erythroid maturation chain (Eq. 14-27) ---------------------------
     d/dt(Progenitors) <- kprod_prog -
-      k_progenitorstoprecursors * Progenitors -
+      k_progenitors_to_precursors * Progenitors -
       k_deg_prog * Progenitors * (1 - fEPO)
     d/dt(Precursors) <-
-      k_progenitorstoprecursors * Progenitors * progenitoramplification -
-      kdeg_Precursors * Precursors - k_precursorstopretics * Precursors
-    d/dt(Retics_plasma) <- k_precursorstopretics * Precursors -
-      k_reticstorbcm * Retics_plasma - kdeg_Retics_Plasma * Retics_plasma
-    d/dt(RBCM) <- k_reticstorbcm * Retics_plasma - kdeg_RBCM * RBCM
+      k_progenitors_to_precursors * Progenitors * progenitor_amplification -
+      kdeg_Precursors * Precursors - k_precursors_to_pretics * Precursors
+    d/dt(Retics_plasma) <- k_precursors_to_pretics * Precursors -
+      k_retics_to_rbcm * Retics_plasma - kdeg_Retics_Plasma * Retics_plasma
+    d/dt(RBCM) <- k_retics_to_rbcm * Retics_plasma - kdeg_RBCM * RBCM
 
     # ---- Initial conditions ------------------------------------------------
     # Supplementary Parameter Dashboard, sheet "Species", column

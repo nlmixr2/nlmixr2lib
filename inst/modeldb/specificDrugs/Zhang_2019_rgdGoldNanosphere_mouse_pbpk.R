@@ -167,12 +167,12 @@ Zhang_2019_rgdGoldNanosphere_mouse_pbpk <- function() {
     qc_spleen <- fixed(0.01125) ; label("Fraction of cardiac output to spleen (unitless)")  # Supp 2, QSC = 0.01125
     qc_tumor  <- fixed(0.0225)  ; label("Fraction of cardiac output to tumour (unitless)")  # Supp 2, QTC = 0.0225
 
-    vc_lung   <- fixed(0.007)  ; label("Lung volume as a fraction of body weight (unitless)")    # Supp 2, VLuC = 0.007
-    vc_liver  <- fixed(0.0549) ; label("Liver volume as a fraction of body weight (unitless)")   # Supp 2, VLC = 0.0549
-    vc_spleen <- fixed(0.005)  ; label("Spleen volume as a fraction of body weight (unitless)")  # Supp 2, VSC = 0.005
-    vc_kidney <- fixed(0.0167) ; label("Kidney volume as a fraction of body weight (unitless)")  # Supp 2, VKC = 0.0167
-    vc_tumor  <- fixed(0.015)  ; label("Tumour volume as a fraction of body weight (unitless)")  # Supp 2, VTC = 0.015
-    vc_blood  <- fixed(0.085)  ; label("Blood volume as a fraction of body weight (unitless)")   # Supp 2, VBloodC = 0.085
+    fvol_lung   <- fixed(0.007)  ; label("Lung volume as a fraction of body weight (unitless)")    # Supp 2, VLuC = 0.007
+    fvol_liver  <- fixed(0.0549) ; label("Liver volume as a fraction of body weight (unitless)")   # Supp 2, VLC = 0.0549
+    fvol_spleen <- fixed(0.005)  ; label("Spleen volume as a fraction of body weight (unitless)")  # Supp 2, VSC = 0.005
+    fvol_kidney <- fixed(0.0167) ; label("Kidney volume as a fraction of body weight (unitless)")  # Supp 2, VKC = 0.0167
+    fvol_tumor  <- fixed(0.015)  ; label("Tumour volume as a fraction of body weight (unitless)")  # Supp 2, VTC = 0.015
+    fvol_blood  <- fixed(0.085)  ; label("Blood volume as a fraction of body weight (unitless)")   # Supp 2, VBloodC = 0.085
     f_arterial <- fixed(0.2)   ; label("Arterial fraction of total blood volume (unitless)")    # Supp 2, VA = 0.2*VBloodC*BW (VV = 0.8*VBloodC*BW)
 
     # Vascular (VES) fraction of each organ volume. The code's tissue
@@ -266,15 +266,15 @@ Zhang_2019_rgdGoldNanosphere_mouse_pbpk <- function() {
 
     # Supp 2, VBoC = 1 - (VLC + VKC + VSC + VTC + VBloodC); the lung volume
     # is not subtracted in the code and is not subtracted here.
-    vc_other <- 1 - (vc_liver + vc_kidney + vc_spleen + vc_tumor + vc_blood)
+    vc_other <- 1 - (fvol_liver + fvol_kidney + fvol_spleen + fvol_tumor + fvol_blood)
 
-    v_venous   <- 1000 * (1 - f_arterial) * vc_blood * WT
-    v_arterial <- 1000 * f_arterial * vc_blood * WT
-    v_lung   <- 1000 * vc_lung * WT
-    v_liver  <- 1000 * vc_liver * WT
-    v_spleen <- 1000 * vc_spleen * WT
-    v_kidney <- 1000 * vc_kidney * WT
-    v_tumor  <- 1000 * vc_tumor * WT
+    v_venous   <- 1000 * (1 - f_arterial) * fvol_blood * WT
+    v_arterial <- 1000 * f_arterial * fvol_blood * WT
+    v_lung   <- 1000 * fvol_lung * WT
+    v_liver  <- 1000 * fvol_liver * WT
+    v_spleen <- 1000 * fvol_spleen * WT
+    v_kidney <- 1000 * fvol_kidney * WT
+    v_tumor  <- 1000 * fvol_tumor * WT
     v_other  <- 1000 * vc_other * WT
 
     vb_lung   <- bv_lung * v_lung

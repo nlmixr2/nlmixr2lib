@@ -499,15 +499,15 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
     label("Body weight (kg)")  # Results, Monkey model parameterization: "The body weight of 2.5 kg corresponded to the average weight of the monkeys in Dorman et al. (2006a)"; Table 1 footnote a directs use of study-specific weights, its generic monkey value being 5.0 kg
 
     # ---- tissue volumes as fraction of body weight (Table 1) ------------
-    f_blood <- fixed(0.0734)
+    fvol_blood <- fixed(0.0734)
     label("Blood volume as fraction of body weight (unitless)")  # Table 1, row Blood, monkey
-    f_bone <- fixed(0.144)
+    fvol_bone <- fixed(0.144)
     label("Bone volume as fraction of body weight (unitless)")  # Table 1, row Bone, monkey (footnote c: set to human value)
-    f_brain <- fixed(0.018)
+    fvol_brain <- fixed(0.018)
     label("Brain volume as fraction of body weight (unitless)")  # Table 1, row Brain, monkey
-    f_liver <- fixed(0.030)
+    fvol_liver <- fixed(0.030)
     label("Liver volume as fraction of body weight (unitless)")  # Table 1, row Liver, monkey
-    f_lung <- fixed(0.0066)
+    fvol_lung <- fixed(0.0066)
     label("Lung volume as fraction of body weight (unitless)")  # Table 1, row Lung, monkey
 
     # ---- brain-region volumes as fraction of BRAIN (Table 1) ------------
@@ -536,13 +536,13 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
     label("Cardiac output (L/h/kg^0.75)")  # Table 1, row Cardiac output, monkey
     vent_alveolar <- fixed(30.0)
     label("Alveolar ventilation (L/h/kg^0.75)")  # Table 1, row Pulmonary ventilation, monkey
-    f_q_bone <- fixed(0.042)
+    fq_bone <- fixed(0.042)
     label("Bone blood flow as fraction of cardiac output (unitless)")  # Table 1, monkey
-    f_q_brain <- fixed(0.065)
+    fq_brain <- fixed(0.065)
     label("Brain blood flow as fraction of cardiac output (unitless)")  # Table 1, monkey
-    f_q_liver <- fixed(0.201)
+    fq_liver <- fixed(0.201)
     label("Liver blood flow as fraction of cardiac output (unitless)")  # Table 1, monkey
-    f_q_nasal <- fixed(0.01)
+    fq_nasal <- fixed(0.01)
     label("Nasal blood flow as fraction of cardiac output (unitless)")  # Table 1, monkey (footnote c)
 
     # =====================================================================
@@ -723,11 +723,11 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
     # Scaling (supplement, Dynamics "Scaling calculations")
     # =====================================================================
     # ---- tissue volumes (L) ---------------------------------------------
-    v_blood <- f_blood * bw
-    v_bone  <- f_bone * bw
-    v_liver <- f_liver * bw
-    v_lung  <- f_lung * bw
-    v_brain <- f_brain * bw
+    v_blood <- fvol_blood * bw
+    v_bone  <- fvol_bone * bw
+    v_liver <- fvol_liver * bw
+    v_lung  <- fvol_lung * bw
+    v_brain <- fvol_brain * bw
     v_gp    <- f_globus_pallidus * v_brain
     v_cb    <- f_cerebellum * v_brain
     v_ob    <- f_olfactory_bulb * v_brain
@@ -745,7 +745,7 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
     # ---- blood flows (L/h) ----------------------------------------------
     qc <- qcc * bw^0.75
     vent_alv <- vent_alveolar * bw^0.75
-    q_liver <- f_q_liver * qc
+    q_liver <- fq_liver * qc
     # Brain flow is apportioned to the resolved regions. The published
     # expression divides the summed region fractions by the brain fraction
     # of body weight; that is dimensionally odd (the region fractions are
@@ -753,10 +753,10 @@ Campbell_2023_manganese_monkey_pbpk <- function() {
     # reproduces Figure 3: the printed form gives globus pallidus, pituitary
     # and cerebellum within 8-13% of the published curves, while dropping
     # the divisor moves them to 42-61% off. See the vignette Errata.
-    q_brain <- f_q_brain * qc *
-      ((f_globus_pallidus + f_olfactory_bulb + f_cerebellum + f_pituitary) / f_brain)
-    q_bone <- f_q_bone * qc
-    q_nose <- f_q_nasal * qc
+    q_brain <- fq_brain * qc *
+      ((f_globus_pallidus + f_olfactory_bulb + f_cerebellum + f_pituitary) / fvol_brain)
+    q_bone <- fq_bone * qc
+    q_nose <- fq_nasal * qc
     q_other <- qc - q_bone - q_brain - q_liver - q_nose
     q_bile_abs <- q_bile * bw
     cl_bile_abs <- cl_bile * bw^0.75

@@ -74,7 +74,7 @@ S1 and S2 (Humphries does not reprint the oral `ka` and `fa`).
 ```{r gaohua-identity}
 humphries <- data.frame(
   drug = rep(c("isoniazid", "ethambutol", "pyrazinamide"), each = 6),
-  param = rep(c("bpr", "fup", "lvc", "lcl_renal", "pefflung", "fumass"), 3),
+  param = rep(c("bpr", "fup", "lvc", "lcl_renal", "peff_lung", "fu_mass"), 3),
   humphries = c(0.825, 0.95, log(0.50), log(2.76), 0.21e-4, 0.984,
                 1.3, 0.75, log(1.23), log(25.55), 0.479e-4, 0.359,
                 0.63, 0.9, log(0.46), log(0.11), 0.0138e-4, 0.985)
@@ -91,7 +91,7 @@ knitr::kable(dplyr::filter(identity_tab, !same), digits = 4,
 stopifnot(
   sum(!identity_tab$same) == 1L,
   identity_tab$drug[!identity_tab$same] == "ethambutol",
-  identity_tab$param[!identity_tab$same] == "fumass"
+  identity_tab$param[!identity_tab$same] == "fu_mass"
 )
 ```
 

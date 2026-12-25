@@ -74,9 +74,9 @@ Zhu_2023_pfos_mouse_nasal_pbpk <- function() {
     lkp_liver    <- fixed(log(3.58))    ; label("Liver:plasma partition coefficient (unitless)")   # Table S7 PFOS nasal 3.58
     lkp_kidney    <- fixed(log(9.55e-2)) ; label("Kidney:plasma partition coefficient (unitless)")   # Table S7 PFOS nasal 9.55E-2
     lkp_lung <- fixed(log(0.03))    ; label("Lung:plasma partition coefficient (unitless)")     # Table S7 PFOS nasal 0.03
-    lpder  <- fixed(log(0.32))    ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Table S7 PFOS nasal 0.32
+    lkp_skin  <- fixed(log(0.32))    ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Table S7 PFOS nasal 0.32
     lkp_rest <- fixed(log(0.55))    ; label("Rest-of-body:plasma partition coefficient (unitless)")   # Table S7 PFOS nasal 0.55
-    lplunga <- fixed(log(2238.40)); label("Lung:exhaled-breath partition coefficient (unitless)")   # Table S7 PFOS 2238.40
+    lpc_lung_air <- fixed(log(2238.40)); label("Lung:exhaled-breath partition coefficient (unitless)")   # Table S7 PFOS 2238.40
 
     free    <- fixed(4.30e-2) ; label("Free fraction of PFOS in plasma (unitless)")           # Table S7 PFOS 4.30E-2
     kbile  <- fixed(5.56e-3) ; label("Biliary elimination rate constant (1/h/g^-0.25)")      # Table S7 PFOS nasal 5.56E-3
@@ -126,9 +126,9 @@ Zhu_2023_pfos_mouse_nasal_pbpk <- function() {
     PL     <- exp(lkp_liver)
     PK     <- exp(lkp_kidney)
     PLung  <- exp(lkp_lung)
-    PDer   <- exp(lpder)
+    PDer   <- exp(lkp_skin)
     PRest  <- exp(lkp_rest)
-    PLungA <- exp(lplunga)
+    PLungA <- exp(lpc_lung_air)
 
     CA     <- plasma / (VPlas * free)
     Cliver <- liver / VL

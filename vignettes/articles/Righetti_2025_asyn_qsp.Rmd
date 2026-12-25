@@ -127,10 +127,10 @@ cons <- function(mod, label, ...) {
 
 cons_tab <- rbind(
   cons(mod_agit, "agitation", m0 = 50),
-  cons(mod_acid, "acidic + seeding", m0 = 50, seedmass = 1),
+  cons(mod_acid, "acidic + seeding", m0 = 50, seed_mass = 1),
   cons(mod_lip, "lipidic", m0 = 50, dmps0 = 500),
   cons(mod_unified, "unified pure+lipidic", m0 = 50, dmps0 = 500),
-  cons(mod_phys, "physiological", m0 = 100, seedmass = 1)
+  cons(mod_phys, "physiological", m0 = 100, seed_mass = 1)
 )
 knitr::kable(cons_tab)
 
@@ -181,7 +181,7 @@ initial monomer gives a faster rise and a higher plateau.
 m0_grid <- c(10, 25, 50)
 ev <- et(seq(0, 120, length.out = 400)) |> et(id = seq_along(m0_grid))
 acid <- rxSolve(mod_acid, ev,
-  params = data.frame(m0 = m0_grid, seedmass = 1),
+  params = data.frame(m0 = m0_grid, seed_mass = 1),
   returnType = "data.frame"
 ) |>
   mutate(m0 = m0_grid[id])
@@ -290,7 +290,7 @@ calibrations.
 seed_grid <- c(0, 0.1, 1) # 0%, 0.1%, 1% seeds of m_tot = 100 uM
 ev <- et(seq(0, 50, length.out = 400)) |> et(id = seq_along(seed_grid))
 phys <- rxSolve(mod_phys, ev,
-  params = data.frame(m0 = 100, seedmass = seed_grid),
+  params = data.frame(m0 = 100, seed_mass = seed_grid),
   returnType = "data.frame"
 ) |>
   mutate(seed_pct = c("0%", "0.1%", "1%")[id])

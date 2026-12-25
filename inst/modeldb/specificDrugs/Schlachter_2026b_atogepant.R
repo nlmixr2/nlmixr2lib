@@ -225,8 +225,8 @@ Schlachter_2026b_atogepant <- function() {
     etaemax ~ 1.67 # Table 4 'IIV on atogepant Emax' 1.67 (208 %CV, shrinkage 17.6%); atogepant patients only
 
     # Table 4 prints the residual VARIANCES (days^2); SD = sqrt(variance).
-    addsdepisodic <- sqrt(3.34); label("Additive residual SD for episodic migraine (day/month)") # Table 4 'Additive error episodic (days2)' 3.34 (RSE 0.835%); Data S1 SIGMA1
-    addsdchronic <- sqrt(7.98); label("Additive residual SD for chronic migraine (day/month)") # Table 4 'Additive error chronic (days2)' 7.98 (RSE 1.99%); Data S1 SIGMA2
+    addSd_episodic <- sqrt(3.34); label("Additive residual SD for episodic migraine (day/month)") # Table 4 'Additive error episodic (days2)' 3.34 (RSE 0.835%); Data S1 SIGMA1
+    addSd_chronic <- sqrt(7.98); label("Additive residual SD for chronic migraine (day/month)") # Table 4 'Additive error chronic (days2)' 7.98 (RSE 1.99%); Data S1 SIGMA2
   })
 
   model({
@@ -261,9 +261,9 @@ Schlachter_2026b_atogepant <- function() {
     # Predicted monthly migraine days (Data S1 IPRED).
     migraine_days <- MIGRAINE_DAYS_BL * (1 - e1 * (1 - exp(-time * log(2) / t50)))
 
-    addSd_ind <- addsdepisodic *
+    addSd_ind <- addSd_episodic *
       (1 - DIS_MIGRAINE_CHRONIC) +
-      addsdchronic * DIS_MIGRAINE_CHRONIC
+      addSd_chronic * DIS_MIGRAINE_CHRONIC
     migraine_days ~ add(addSd_ind)
   })
 }

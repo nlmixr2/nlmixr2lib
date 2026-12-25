@@ -164,7 +164,7 @@ Decrane_2023_oxyfluorfen_human <- function() {
     # and GFR is literature (footnote 4). All therefore fixed().
     # =====================================================================
     ps_thyroid         <- fixed(0.005)     ; label("Thyroid blood-to-tissue permeability-area product (L/h)")  # Table 4, PAThy human (footnote 6: assumed like the rat value)
-    clr                <- fixed(118)       ; label("Hepatic metabolic clearance (L/h)")                        # Table 4, CLR human (footnote 1: calculated from in vitro hepatic clearance of 7.88 ul/min/10^6 cells, Wetmore et al. 2012)
+    cl_hepatic                <- fixed(118)       ; label("Hepatic metabolic clearance (L/h)")                        # Table 4, CLR human (footnote 1: calculated from in vitro hepatic clearance of 7.88 ul/min/10^6 cells, Wetmore et al. 2012)
     lka                <- fixed(log(0.00375)) ; label("Log first-order oral absorption rate constant from gut lumen (1/h)")  # Table 4, Ka human = 0.00375 (footnote 6: assumed like the rat value)
     frac               <- fixed(0.08)      ; label("Fraction of oxyfluorfen unbound in blood (unitless)")      # Table 4, frac (footnote 2: GastroPlus 9.8)
     gfr                <- fixed(107)       ; label("Glomerular filtration rate; as printed; see Errata (L/h)")   # Table 4, GFR human (footnote 4: Delanaye et al. 2012)
@@ -322,7 +322,7 @@ Decrane_2023_oxyfluorfen_human <- function() {
     d/dt(a_gut)              <- q_portal_vein * (c_art - cv_gut) + ka * stomach
 
     d/dt(a_liver)            <- q_hepatic_artery * c_art - q_ven_liver * cv_liver +
-                                q_portal_vein * cv_gut - clr * cv_liver
+                                q_portal_vein * cv_gut - cl_hepatic * cv_liver
 
     # NB the renal sink uses the TISSUE concentration c_kidney, per the
     # printed equation.

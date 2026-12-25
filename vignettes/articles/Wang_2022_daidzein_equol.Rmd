@@ -113,9 +113,9 @@ mod_prod <- rxode2::rxode2(readModelDb("Wang_2022_daidzein_equol_pbpk"))
 
 mod_nonprod <- mod_prod |>
   rxode2::ini(
-    vmaxliequc = 0, # no microbial S-equol formation in nonproducers
-    vmaxlidhdc = 0.008, kmlidhd = 2.55, # Table 2, nonproducers DHD
-    vmaxliodmac = 0.0007, kmliodma = 5.12 # Table 2, nonproducers O-DMA
+    vmax_liequc = 0, # no microbial S-equol formation in nonproducers
+    vmax_lidhdc = 0.008, kmlidhd = 2.55, # Table 2, nonproducers DHD
+    vmax_liodmac = 0.0007, kmliodma = 5.12 # Table 2, nonproducers O-DMA
   )
 
 ev1 <- make_events(1) # 1 mg/kg, the Figure 5 dose

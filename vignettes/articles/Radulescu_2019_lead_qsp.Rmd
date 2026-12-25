@@ -229,7 +229,7 @@ nonlinear threshold the paper builds the model to explain.
 ```{r fig3-dose-response}
 pgrid <- seq(0.1, 1.6, by = 0.05)
 dr <- do.call(rbind, lapply(pgrid, function(p) {
-  f <- ss_scn(params = c(pbintake = p))
+  f <- ss_scn(params = c(pb_intake = p))
   data.frame(p = p, blood_Pb = f$blood_Pb, blood_Ca = f$blood_Ca,
              brain_Pb = f$brain_Pb, brain_Ca = f$brain_Ca)
 }))
@@ -245,8 +245,8 @@ ggplot(dr_long, aes(p, content, colour = compartment)) +
        title = "Equilibrium vs lead intake (replicates Figure 3)") +
   theme_bw()
 
-lo <- ss_scn(params = c(pbintake = 0.1))
-hi <- ss_scn(params = c(pbintake = 1.5))
+lo <- ss_scn(params = c(pb_intake = 0.1))
+hi <- ss_scn(params = c(pb_intake = 1.5))
 stopifnot(
   # Lead content rises with intake in every compartment.
   hi$blood_Pb  > lo$blood_Pb,
@@ -261,8 +261,8 @@ stopifnot(
   hi$soft_Ca   < lo$soft_Ca,
   # Brain lead is low across the low-exposure range, then jumps: the value at
   # p = 1.5 is many-fold the value at p = 0.5 (the steep threshold).
-  ss_scn(params = c(pbintake = 1.5))$brain_Pb >
-    10 * ss_scn(params = c(pbintake = 0.5))$brain_Pb
+  ss_scn(params = c(pb_intake = 1.5))$brain_Pb >
+    10 * ss_scn(params = c(pb_intake = 0.5))$brain_Pb
 )
 ```
 
@@ -291,7 +291,7 @@ cc_sim <- withr::with_options(
   suppressWarnings(rxode2::rxSolve(
     ui,
     events = rxode2::et(seq(0, 400, by = 1), id = seq_along(cgrid)),
-    params = data.frame(id = seq_along(cgrid), caintake = cgrid),
+    params = data.frame(id = seq_along(cgrid), ca_intake = cgrid),
     returnType = "data.frame"
   ))
 )
@@ -309,8 +309,8 @@ ggplot(cc, aes(c)) +
        title = "Blood Pb and Ca vs calcium intake (replicates Figure 6)") +
   theme_bw()
 
-lowc <- ss_scn(params = c(caintake = 5))
-highc <- ss_scn(params = c(caintake = 15))
+lowc <- ss_scn(params = c(ca_intake = 5))
+highc <- ss_scn(params = c(ca_intake = 15))
 stopifnot(
   highc$blood_Pb < lowc$blood_Pb,  # more dietary calcium -> less blood lead
   highc$blood_Ca > lowc$blood_Ca   # more dietary calcium -> more blood calcium
@@ -325,7 +325,7 @@ and lower brain calcium steady states."
 ```{r fig14-bbb}
 bgrid <- seq(0.6, 0.95, by = 0.025)
 bb <- do.call(rbind, lapply(bgrid, function(bval) {
-  f <- ss_scn(params = c(bbbeff = bval))
+  f <- ss_scn(params = c(bbb_eff = bval))
   data.frame(B = bval, brain_Pb = f$brain_Pb, brain_Ca = f$brain_Ca)
 }))
 ggplot(bb, aes(B)) +
@@ -336,8 +336,8 @@ ggplot(bb, aes(B)) +
        title = "Brain Pb and Ca vs BBB efficiency (replicates Figure 14)") +
   theme_bw()
 
-loB <- ss_scn(params = c(bbbeff = 0.7))
-hiB <- ss_scn(params = c(bbbeff = 0.9))
+loB <- ss_scn(params = c(bbb_eff = 0.7))
+hiB <- ss_scn(params = c(bbb_eff = 0.9))
 stopifnot(
   loB$brain_Pb > hiB$brain_Pb,  # weaker barrier -> more brain lead
   loB$brain_Ca < hiB$brain_Ca   # weaker barrier -> less brain calcium
@@ -351,8 +351,8 @@ as well as lead" -- most visibly at high lead intake and low calcium, where the
 renal feedback `exp(-k K_Pb)` shuts excretion down.
 
 ```{r fig8-kidney}
-loK <- ss_scn(params = c(krenalsens = 0.05, pbintake = 1.5, caintake = 5))
-hiK <- ss_scn(params = c(krenalsens = 0.5, pbintake = 1.5, caintake = 5))
+loK <- ss_scn(params = c(k_renal_sens = 0.05, pb_intake = 1.5, ca_intake = 5))
+hiK <- ss_scn(params = c(k_renal_sens = 0.5, pb_intake = 1.5, ca_intake = 5))
 knitr::kable(
   data.frame(
     `Kidney sensitivity k` = c(0.05, 0.5),

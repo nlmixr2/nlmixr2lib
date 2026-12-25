@@ -338,7 +338,7 @@ and Discussion).
 ```{r tsc}
 tsc_tab <- lapply(list(ROS1 = mod_ros1, ALK = mod_alk), function(m) {
   ini <- rxode2::rxode(m)$theta
-  l0 <- exp(ini[["ltumorexpgrowth"]])
+  l0 <- exp(ini[["ltumor_exp_growth"]])
   kc50 <- exp(ini[["lkc50"]])
   kmax <- exp(ini[["lkkill"]])
   tsc <- l0 * kc50 / (kmax - l0)

@@ -353,7 +353,7 @@ log-scale variance of the paper's stated range, `Uniform[log(0.67), log(1.5)]`:
 ```{r iiv-variance}
 c(printed_ranef       = log(1.5),
   variance_of_range   = (log(1.5) - log(0.67))^2 / 12,
-  encoded             = mods[[1]]$iniDf$est[mods[[1]]$iniDf$name == "etalcl_int_h"]) |>
+  encoded             = mods[[1]]$iniDf$est[mods[[1]]$iniDf$name == "etalclint_hepatic"]) |>
   round(6)
 ```
 

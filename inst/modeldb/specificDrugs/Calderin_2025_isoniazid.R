@@ -246,7 +246,7 @@ Calderin_2025_isoniazid <- function() {
     # control stream, whose $THETA block holds initial estimates only.
     lke0 <- log(log(2) / 3.87)
     label("Log of the plasma-to-CSF equilibration rate constant (1/h)")                           # Table 2 Plasma-to-CSF equilibrium half-life 3.87 h (2.47-7.59) -> ke0 = log(2)/3.87 = 0.179 1/h
-    lppc <- log(1.04)
+    lkp_csf <- log(1.04)
     label("Log of the CSF-to-plasma pseudo-partition coefficient (unitless)")                     # Table 2 CSF-to-plasma pseudo-partition coefficient 1.04 (0.76-1.38)
 
     # --- Random effects. As for the companion pyrazinamide model, Table 2
@@ -332,7 +332,7 @@ Calderin_2025_isoniazid <- function() {
     ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot)
     ke0 <- exp(lke0)
-    ppc <- exp(lppc)
+    kp_csf <- exp(lkp_csf)
 
     # 4. Well-stirred liver. EH is the fraction extracted on a single pass;
     # FH is the fraction of the absorbed dose surviving first pass, and
@@ -381,7 +381,7 @@ Calderin_2025_isoniazid <- function() {
       k23 * central + k32 * peripheral1
     d/dt(peripheral1) <- k23 * central - k32 * peripheral1
     # The CSF state holds a concentration, not an amount (supplementary S2).
-    d/dt(csf) <- ke0 * (ppc * Cc - csf)
+    d/dt(csf) <- ke0 * (kp_csf * Cc - csf)
 
     # The dose amount is delivered entirely through the transit density, so
     # the ordinary bolus into the depot is suppressed (S10 $PK sets F1 = 0).

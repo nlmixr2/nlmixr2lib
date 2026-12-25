@@ -180,16 +180,16 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     "don_urine"
   )
   paper_specific_parameters <- c(
-    "kabottom",
-    "kahill",
-    "kalogec50",
-    "katop",
+    "ka_bottom",
+    "ka_hill",
+    "ka_log_ec50",
+    "ka_top",
     "kffrac",
-    "pfdonnum",
-    "pidonnum",
-    "pldonnum",
-    "prdonnum",
-    "psdonnum"
+    "pc_fat_numerator_don",
+    "pc_intestine_numerator_don",
+    "pc_liver_numerator_don",
+    "pc_rapidly_perfused_numerator_don",
+    "pc_slowly_perfused_numerator_don"
   )
 
   # DON enters don_stomach as three daily meal boluses; the gall-bladder GCDCA
@@ -264,7 +264,7 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     fq_intestine <- fixed(0.181)
     label("Fraction of cardiac output to intestines (unitless)") # S3, QIc
 
-    vlu <- fixed(0.561)
+    v_colon_lumen <- fixed(0.561)
     label("Large-intestine (colon) lumen content volume (L)") # S3, VLUDON = 0.561 {L}
 
     # =====================================================================
@@ -272,7 +272,7 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # tissue:plasma numerators divided by the blood:plasma ratio RGCDCA in
     # model() (e.g. PL = 0.09 / RGCDCA).
     # =====================================================================
-    rgcdca <- fixed(0.55)
+    bpr_gcdca <- fixed(0.55)
     label("GCDCA blood:plasma ratio; 1 - Hct, assumption (unitless)") # S3, RGCDCA = 0.55
     pfnum <- fixed(0.05)
     label("GCDCA fat:plasma partition numerator (unitless)") # S3, PF = 0.05 / RGCDCA
@@ -290,7 +290,7 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # =====================================================================
     kffrac <- fixed(0.05)
     label("GCDCA faecal-escape fraction of the ileum-lumen amount per hour (1/h)") # S3, Kf = 0.05 * ALu (de novo synthesis Ks = Kf)
-    vmaxbsepc <- fixed(5.848)
+    vmax_bsepc <- fixed(5.848)
     label("BSEP Vmax for GCDCA efflux; mg BSEP (umol/min/mg)") # S3, VmaxBSEPc (Kis 2009, +cholesterol)
     kmbsep <- fixed(4.3)
     label("BSEP Michaelis constant for GCDCA efflux (umol/L)") # S3, KmBSEP (Kis 2009)
@@ -300,7 +300,7 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     label("BSEP molecular weight (g/mol)") # S3, 140 kDa
     hep <- fixed(99)
     label("Hepatocellularity; hepatocytes, liver (10^6 cells/g)") # S3, Hep (Barter 2007)
-    livergperkg <- fixed(20)
+    liver_g_per_kg <- fixed(20)
     label("Liver weight per kg body weight (g/kg)") # S3, WL = 20 * BW (Soars 2002)
     qibfrac <- fixed(0.5)
     label("Fraction of biliary GCDCA going directly to ileum lumen (unitless)") # S3, QIb (Molino 1986)
@@ -316,13 +316,13 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # fitted to the Caco-2 transport data (Figure 5A / main-text equation).
     # ka = kaBottom + (kaTop - kaBottom) / (1 + 10^((kaLogEC50 - Cdon_ileum) * kaHill))
     # =====================================================================
-    kabottom <- fixed(-231.5)
+    ka_bottom <- fixed(-231.5)
     label("GCDCA reabsorption logistic bottom asymptote (1/h)") # S3, ka equation constant -231.5
-    katop <- fixed(0.9222)
+    ka_top <- fixed(0.9222)
     label("GCDCA reabsorption logistic top asymptote; zero-inhibitor ka (1/h)") # S3, ka equation 0.9222
-    kalogec50 <- fixed(7.360)
+    ka_log_ec50 <- fixed(7.360)
     label("GCDCA reabsorption logistic midpoint on the DON ileum-concentration scale (umol/L)") # S3, ka equation 7.360
-    kahill <- fixed(-0.3966)
+    ka_hill <- fixed(-0.3966)
     label("GCDCA reabsorption logistic slope (unitless)") # S3, ka equation -0.3966
 
     # =====================================================================
@@ -330,25 +330,25 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # numerators over the blood:plasma ratio RDON; resulting ratios match
     # Table S1.
     # =====================================================================
-    rdon <- fixed(0.6523)
+    bpr_don <- fixed(0.6523)
     label("DON blood:plasma ratio (unitless)") # S3, RDON = 0.6523
     fudon <- fixed(0.862)
     label("DON fraction unbound in plasma (unitless)") # S3, FuDON = 0.862
-    pldonnum <- fixed(0.76)
+    pc_liver_numerator_don <- fixed(0.76)
     label("DON liver:blood partition numerator (unitless)") # S3, PLDON = 0.76 / RDON (Table S1 1.17)
-    prdonnum <- fixed(0.79)
+    pc_rapidly_perfused_numerator_don <- fixed(0.79)
     label("DON rapidly perfused:blood partition numerator (unitless)") # S3, PRDON = 0.79 / RDON (Table S1 1.21)
-    psdonnum <- fixed(0.64)
+    pc_slowly_perfused_numerator_don <- fixed(0.64)
     label("DON slowly perfused:blood partition numerator (unitless)") # S3, PSDON = 0.64 / RDON (Table S1 0.99)
-    pfdonnum <- fixed(0.18)
+    pc_fat_numerator_don <- fixed(0.18)
     label("DON fat:blood partition numerator (unitless)") # S3, PFDON = 0.18 / RDON (Table S1 0.28)
-    pidonnum <- fixed(0.73)
+    pc_intestine_numerator_don <- fixed(0.73)
     label("DON intestine:blood partition numerator (unitless)") # S3, PIDON = 0.73 / RDON (Table S1 1.12)
 
     # =====================================================================
     # DON absorption / transit -- S3 (DON sub-model).
     # =====================================================================
-    pappdonc <- fixed(1.2883)
+    papp_donc <- fixed(1.2883)
     label("DON in vivo apparent permeability coefficient (10^-4 cm/s)") # S3, PappDONc = 1.2883
     dint <- fixed(0.5)
     label("Average diameter of small / large intestine (dm)") # S3, D = 0.5 {dm}
@@ -368,7 +368,7 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # =====================================================================
     # DON clearance -- S3 (DON sub-model).
     # =====================================================================
-    clintdonc <- fixed(0.008)
+    clint_donc <- fixed(0.008)
     label("Unscaled hepatic intrinsic clearance; per mg microsomal protein (mL/min/mg)") # S3, CLintDONc = 0.008 (Faeste 2018)
     vlm <- fixed(32)
     label("Hepatic microsomal protein yield per gram liver (mg/g)") # S3, VLM = 32 (Barter 2007)
@@ -400,23 +400,23 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # =====================================================================
     # Partition coefficients (numerator / blood:plasma ratio).
     # =====================================================================
-    PF <- pfnum / rgcdca
-    PL <- plnum / rgcdca
-    PR <- prnum / rgcdca
-    PS <- psnum / rgcdca
-    PG <- pgnum / rgcdca
+    PF <- pfnum / bpr_gcdca
+    PL <- plnum / bpr_gcdca
+    PR <- prnum / bpr_gcdca
+    PS <- psnum / bpr_gcdca
+    PG <- pgnum / bpr_gcdca
 
-    PLDON <- pldonnum / rdon
-    PRDON <- prdonnum / rdon
-    PSDON <- psdonnum / rdon
-    PFDON <- pfdonnum / rdon
-    PIDON <- pidonnum / rdon
+    PLDON <- pc_liver_numerator_don / bpr_don
+    PRDON <- pc_rapidly_perfused_numerator_don / bpr_don
+    PSDON <- pc_slowly_perfused_numerator_don / bpr_don
+    PFDON <- pc_fat_numerator_don / bpr_don
+    PIDON <- pc_intestine_numerator_don / bpr_don
 
     # =====================================================================
     # DON intestinal absorption constants (S3). Papp (x10^-4 cm/s) -> dm/h;
     # luminal volumes / surface areas from intestinal geometry.
     # =====================================================================
-    PappDON <- pappdonc / 10000 * 3600 / 10 # dm/h
+    PappDON <- papp_donc / 10000 * 3600 / 10 # dm/h
     Vin1 <- 3.14 * (dint / 2) * (dint / 2) * l1
     SAin1 <- 3.14 * dint * l1
     kab1 <- PappDON * SAin1 / Vin1
@@ -424,7 +424,7 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     SAin2 <- 3.14 * dint * l2
     kab2 <- PappDON * SAin2 / Vin2
     SAin3 <- 3.14 * dint * l3
-    kab3 <- PappDON * SAin3 / vlu
+    kab3 <- PappDON * SAin3 / v_colon_lumen
 
     # =====================================================================
     # Sens-scaled pool quantities and BSEP Vmax IVIVE (S3). CLint and renal
@@ -432,11 +432,11 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # =====================================================================
     CBfs <- cbfs0 * sens # fasting plasma GCDCA (umol/L)
     Gdose <- gdose0 * sens # gall-bladder GCDCA content at start (umol)
-    WL <- livergperkg * bw # liver weight (g)
+    WL <- liver_g_per_kg * bw # liver weight (g)
     SF <- absep * mwbsep * hep * WL * 60 * 1e-9 # mg BSEP / entire liver
-    VmaxBSEP <- vmaxbsepc * SF # umol/h/entire liver
+    VmaxBSEP <- vmax_bsepc * SF # umol/h/entire liver
 
-    CLintDON <- clintdonc * vlm * (fvol_liver * 1000) * bw * 60 / 1000 # L/h
+    CLintDON <- clint_donc * vlm * (fvol_liver * 1000) * bw * 60 / 1000 # L/h
     GF <- gfr / 1000 * bw * 60 # L/h
 
     # =====================================================================
@@ -476,8 +476,8 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # logistic in the DON ileum-lumen concentration). At zero DON this is
     # ~0.64/h.
     # =====================================================================
-    ka_gcdca <- kabottom + (katop - kabottom) /
-      (1 + 10^((kalogec50 - Cdon_ileum) * kahill))
+    ka_gcdca <- ka_bottom + (ka_top - ka_bottom) /
+      (1 + 10^((ka_log_ec50 - Cdon_ileum) * ka_hill))
 
     # =====================================================================
     # GCDCA fluxes. BSEP efflux split 50/50 to gall bladder (QGbfrac) and
@@ -551,6 +551,6 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # CBtot). Cdon_ileum is the DON ileum-lumen concentration driving the
     # reabsorption inhibition. Deterministic: no residual error / IIV.
     # =====================================================================
-    Cc <- CB / rgcdca + CBfs # systemic plasma GCDCA
+    Cc <- CB / bpr_gcdca + CBfs # systemic plasma GCDCA
   })
 }

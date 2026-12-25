@@ -127,12 +127,12 @@ Bordeau_2022_trastuzumabEmtansine_mouse_qsp <- function() {
     "sad",
     "tub",
     "tv0_mm3",
+    "v_tumor_layer_a",
+    "v_tumor_layer_b",
+    "v_tumor_layer_d",
+    "v_tumor_layer_e",
     "vcih",
     "vctd",
-    "vla",
-    "vlb",
-    "vld",
-    "vle",
     "vpih",
     "vptd",
     "vsa"
@@ -620,15 +620,15 @@ Bordeau_2022_trastuzumabEmtansine_mouse_qsp <- function() {
     # --- Sphere geometry (Table 1; W = IVR/5, IVR = 75 um) ---
     w <- fixed(1.5e-3)
     label("tumor layer width (cm)") # Table 1 'Width of tumor layer W' = 1.5E-3 cm (= IVR/5)
-    vla <- fixed(1.4e-11)
+    v_tumor_layer_a <- fixed(1.4e-11)
     label("tumor layer A volume (L)") # Table 1 'Tumor layer A volume Va' = 1.4E-11 L
-    vlb <- fixed(9.9e-11)
+    v_tumor_layer_b <- fixed(9.9e-11)
     label("tumor layer B volume (L)") # Table 1 'Tumor layer B volume Vb' = 9.9E-11 L
-    vlc <- fixed(2.7e-10)
+    v_tumor_layer_c <- fixed(2.7e-10)
     label("tumor layer C volume (L)") # Table 1 'Tumor layer C volume Vc' = 2.7E-10 L
-    vld <- fixed(5.2e-10)
+    v_tumor_layer_d <- fixed(5.2e-10)
     label("tumor layer D volume (L)") # Table 1 'Tumor layer D volume Vd' = 5.2E-10 L
-    vle <- fixed(8.6e-10)
+    v_tumor_layer_e <- fixed(8.6e-10)
     label("tumor layer E volume (L)") # Table 1 'Tumor layer E volume Ve' = 8.6E-10 L
     saa <- fixed(2.8e-5)
     label("surface area between layers A and B (cm^2)") # Table 1 'Surface area layer A SAa' = 2.8E-5 cm2 (= 4 pi W^2)
@@ -658,11 +658,11 @@ Bordeau_2022_trastuzumabEmtansine_mouse_qsp <- function() {
 
   model({
     # Interstitial (void) volume of each layer = layer volume * void fraction (Table 1: VaVF..VeVF)
-    vaVF <- vla * vf
-    vbVF <- vlb * vf
-    vcVF <- vlc * vf
-    vdVF <- vld * vf
-    veVF <- vle * vf
+    vaVF <- v_tumor_layer_a * vf
+    vbVF <- v_tumor_layer_b * vf
+    vcVF <- v_tumor_layer_c * vf
+    vdVF <- v_tumor_layer_d * vf
+    veVF <- v_tumor_layer_e * vf
 
     # Inter-layer diffusion clearances (Table 1 source column: CLd = D * SA / (10^3 * W)).
     # Table 1 tabulates CLdAB..CLdDE and CLdAB2; CLdBC2/CLdCD2/CLdDE2 follow the same formula.
@@ -684,7 +684,7 @@ Bordeau_2022_trastuzumabEmtansine_mouse_qsp <- function() {
     ksyn <- kint * ag0
 
     # Single-vessel sphere volume and the time-varying whole-tumor/sphere scaling ratio TVs
-    vsphere <- vla + vlb + vlc + vld + vle
+    vsphere <- v_tumor_layer_a + v_tumor_layer_b + v_tumor_layer_c + v_tumor_layer_d + v_tumor_layer_e
     TVs <- (vtum_a + vtum_b + vtum_c + vtum_d + vtum_e) / vsphere
 
     # Cell-kill rate is gated off below the minimum tubulin-bound DM1 concentration (120 nM)
@@ -800,11 +800,11 @@ Bordeau_2022_trastuzumabEmtansine_mouse_qsp <- function() {
     tc_her2(0) <- ag0
     td_her2(0) <- ag0
     te_her2(0) <- ag0
-    vtum_a(0) <- vla * tv0_mm3 * 1e-6 / vsphere
-    vtum_b(0) <- vlb * tv0_mm3 * 1e-6 / vsphere
-    vtum_c(0) <- vlc * tv0_mm3 * 1e-6 / vsphere
-    vtum_d(0) <- vld * tv0_mm3 * 1e-6 / vsphere
-    vtum_e(0) <- vle * tv0_mm3 * 1e-6 / vsphere
+    vtum_a(0) <- v_tumor_layer_a * tv0_mm3 * 1e-6 / vsphere
+    vtum_b(0) <- v_tumor_layer_b * tv0_mm3 * 1e-6 / vsphere
+    vtum_c(0) <- v_tumor_layer_c * tv0_mm3 * 1e-6 / vsphere
+    vtum_d(0) <- v_tumor_layer_d * tv0_mm3 * 1e-6 / vsphere
+    vtum_e(0) <- v_tumor_layer_e * tv0_mm3 * 1e-6 / vsphere
 
     # ---- Observables ----
     # Central free T-DM1 plasma concentration (canonical central observation)

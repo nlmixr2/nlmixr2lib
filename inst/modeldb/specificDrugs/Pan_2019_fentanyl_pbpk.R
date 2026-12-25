@@ -81,58 +81,58 @@ Pan_2019_fentanyl_pbpk <- function() {
     v_arterial <- fixed(2.0); label("Arterial blood volume (L)") # S1A 'Vart = 2.0'
 
     v_brain <- fixed(1.4); label("Brain volume (L)") # S1A 'Vbra = 1.4'
-    qn_brain <- fixed(0.56); label("Brain blood flow per kg tissue (L/min/kg)") # S1A 'Qbra = 0.56*Vbra'
+    q_brain_density <- fixed(0.56); label("Brain blood flow per kg tissue (L/min/kg)") # S1A 'Qbra = 0.56*Vbra'
     lpc_brain <- fixed(log(4)); label("Brain:blood partition coefficient (unitless)") # S1A 'KPbra = 4'
 
     v_heart <- fixed(0.33); label("Heart volume (L)") # S1A 'Vhea = 0.33'
-    qn_heart <- fixed(0.8); label("Heart blood flow per kg tissue (L/min/kg)") # S1A 'Qhea = 0.8*Vhea'
+    q_heart_density <- fixed(0.8); label("Heart blood flow per kg tissue (L/min/kg)") # S1A 'Qhea = 0.8*Vhea'
     lpc_heart <- fixed(log(5.1)); label("Heart:blood partition coefficient (unitless)") # S1A 'KPhea = 5.1'
 
     v_kidney <- fixed(0.31); label("Kidney volume (L)") # S1A 'Vkid = 0.31'
-    qn_kidney <- fixed(4); label("Kidney blood flow per kg tissue (L/min/kg)") # S1A 'Qkid = 4*Vkid'
+    q_kidney_density <- fixed(4); label("Kidney blood flow per kg tissue (L/min/kg)") # S1A 'Qkid = 4*Vkid'
     lpc_kidney <- fixed(log(13.7)); label("Kidney:blood partition coefficient (unitless)") # S1A 'KPkid = 13.7'
 
     v_liver <- fixed(1.8); label("Liver volume (L)") # S1A 'Vliv = 1.8'
-    qn_liver <- fixed(0.96); label("Liver blood flow per kg tissue (L/min/kg)") # S1A 'Qliv = 0.96*Vliv'
+    q_liver_density <- fixed(0.96); label("Liver blood flow per kg tissue (L/min/kg)") # S1A 'Qliv = 0.96*Vliv'
     lpc_liver <- fixed(log(4.3)); label("Liver:blood partition coefficient (unitless)") # S1A 'KPliv = 4.3'
 
     v_muscle <- fixed(30); label("Muscle volume (L)") # S1A 'Vmus = 30'
-    qn_muscle <- fixed(0.038); label("Muscle blood flow per kg tissue (L/min/kg)") # S1A 'Qmus = 0.038*Vmus'
+    q_muscle_density <- fixed(0.038); label("Muscle blood flow per kg tissue (L/min/kg)") # S1A 'Qmus = 0.038*Vmus'
     lpc_muscle <- fixed(log(3.5)); label("Muscle:blood partition coefficient (unitless)") # S1A 'KPmus = 3.5'
 
     v_skin <- fixed(3.3); label("Skin volume (L)") # S1A 'Vski = 3.3'
-    qn_skin <- fixed(0.12); label("Skin blood flow per kg tissue (L/min/kg)") # S1A 'Qski = 0.12*Vski'
+    q_skin_density <- fixed(0.12); label("Skin blood flow per kg tissue (L/min/kg)") # S1A 'Qski = 0.12*Vski'
     lpc_skin <- fixed(log(2.3)); label("Skin:blood partition coefficient (unitless)") # S1A 'KPski = 2.3'
 
     v_adipose <- fixed(12.5); label("Adipose volume (L)") # S1A 'Vfat = 12.5'
-    qn_adipose <- fixed(0.028); label("Adipose blood flow per kg tissue (L/min/kg)") # S1A 'Qfat = 0.028*Vfat'
+    q_adipose_density <- fixed(0.028); label("Adipose blood flow per kg tissue (L/min/kg)") # S1A 'Qfat = 0.028*Vfat'
     lpc_adipose <- fixed(log(30.3)); label("Adipose:blood partition coefficient (unitless)") # S1A 'KPfat = 30.3'
 
     v_other <- fixed(15.5); label("Carcass volume (L)") # S1A 'Vcar = 15.5'
-    qn_other <- fixed(0.04); label("Carcass blood flow per kg tissue (L/min/kg)") # S1A 'Qcar = 0.04*Vcar'
+    q_other_density <- fixed(0.04); label("Carcass blood flow per kg tissue (L/min/kg)") # S1A 'Qcar = 0.04*Vcar'
     lpc_other <- fixed(log(1)); label("Carcass:blood partition coefficient, assumed (unitless)") # S1A 'KPcar = 1; (not available)'
 
     v_gut <- fixed(1.2); label("Gut volume, also the first gut compartment volume (L)") # S1A 'Vgut = 1.2', 'Vgut_1 = Vgut'
-    qn_gut <- fixed(0.83); label("Gut blood flow per kg tissue (L/min/kg)") # S1A 'Qgut = 0.83*Vgut'
+    q_gut_density <- fixed(0.83); label("Gut blood flow per kg tissue (L/min/kg)") # S1A 'Qgut = 0.83*Vgut'
     lpc_gut <- fixed(log(9)); label("Gut:blood partition coefficient (unitless)") # S1A 'KPgut = 9'
 
     # Pancreas + spleen: Bjorkman 1994 pancreas and spleen values averaged.
     v_spleen <- fixed(0.14); label("Pancreas + spleen volume, mean of the two organs (L)") # S1A 'Vpas = (0.18+0.10)/2'
-    qn_spleen <- fixed(0.9); label("Pancreas + spleen blood flow per kg tissue, mean of the two organs (L/min/kg)") # S1A 'Qpas = (0.6+1.2)/2*Vpas'
+    q_spleen_density <- fixed(0.9); label("Pancreas + spleen blood flow per kg tissue, mean of the two organs (L/min/kg)") # S1A 'Qpas = (0.6+1.2)/2*Vpas'
     lpc_spleen <- fixed(log(27.7)); label("Pancreas + spleen:blood partition coefficient, mean of the two organs (unitless)") # S1A 'KPpas = (24.1+31.3)/2'
 
     # Intra-organ sub-model constants, per kg of the organ (Bjorkman 1994 p 388
     # reports them in mL/min per g and mL per g; Section 1A converts to L/min
     # and L by multiplying by the organ volume in kg).
     cln_spleen_deep <- fixed(2.21); label("Pancreas + spleen shallow-deep exchange clearance per kg tissue (L/min/kg)") # S1A 'CL12_pas = 2.21*Vpas'
-    vn_spleen <- fixed(0.082); label("Pancreas + spleen first (perfused) compartment volume per kg tissue (L/kg)") # S1A 'Vpas_1 = 0.082*Vpas'
-    vn_spleen_deep <- fixed(22.3); label("Pancreas + spleen deep compartment volume per kg tissue (L/kg)") # S1A 'Vpas_2 = 22.3*Vpas'
+    fvol_spleen <- fixed(0.082); label("Pancreas + spleen first (perfused) compartment volume per kg tissue (L/kg)") # S1A 'Vpas_1 = 0.082*Vpas'
+    fvol_spleen_deep <- fixed(22.3); label("Pancreas + spleen deep compartment volume per kg tissue (L/kg)") # S1A 'Vpas_2 = 22.3*Vpas'
     cln_liver_deep <- fixed(0.35); label("Liver shallow-deep exchange clearance per kg tissue (L/min/kg)") # S1A 'CL12_hep = 0.35*Vliv'
-    cln_liver <- fixed(0.095); label("Hepatic elimination clearance per kg liver (L/min/kg)") # S1A 'CL10_hep = 0.095*Vliv' (95 mL/min per kg)
-    vn_liver_deep <- fixed(8.7); label("Liver deep compartment volume per kg tissue (L/kg)") # S1A 'Vhep_2 = 8.7*Vliv'
+    cl_hepatic_density <- fixed(0.095); label("Hepatic elimination clearance per kg liver (L/min/kg)") # S1A 'CL10_hep = 0.095*Vliv' (95 mL/min per kg)
+    fvol_liver_deep <- fixed(8.7); label("Liver deep compartment volume per kg tissue (L/kg)") # S1A 'Vhep_2 = 8.7*Vliv'
     cln_gut_deep <- fixed(0.89); label("Gut first-to-second compartment exchange clearance per kg tissue (L/min/kg)") # S1A 'CL12_gut = 0.89*Vgut'
     cln_gut_deep2 <- fixed(0.03); label("Gut second-to-third compartment exchange clearance per kg tissue (L/min/kg)") # S1A 'CL23_gut = 0.03*Vgut'
-    vn_gut_deep <- fixed(6.4); label("Gut second compartment volume per kg tissue (L/kg)") # S1A 'Vgut_2 = 6.4*Vgut'
+    fvol_gut_deep <- fixed(6.4); label("Gut second compartment volume per kg tissue (L/kg)") # S1A 'Vgut_2 = 6.4*Vgut'
     vn_gut_deep2 <- fixed(3.26); label("Gut third compartment volume per kg tissue (L/kg)") # S1A 'Vgut_3 = 3.26*Vgut'
   })
 
@@ -150,16 +150,16 @@ Pan_2019_fentanyl_pbpk <- function() {
 
     # Blood flows (L/min) and tissue efflux rate constants KT = Q / (V * KP)
     # (1/min), as in Section 1A.
-    q_brain <- qn_brain * v_brain
-    q_heart <- qn_heart * v_heart
-    q_kidney <- qn_kidney * v_kidney
-    q_liver <- qn_liver * v_liver
-    q_muscle <- qn_muscle * v_muscle
-    q_skin <- qn_skin * v_skin
-    q_adipose <- qn_adipose * v_adipose
-    q_other <- qn_other * v_other
-    q_gut <- qn_gut * v_gut
-    q_spleen <- qn_spleen * v_spleen
+    q_brain <- q_brain_density * v_brain
+    q_heart <- q_heart_density * v_heart
+    q_kidney <- q_kidney_density * v_kidney
+    q_liver <- q_liver_density * v_liver
+    q_muscle <- q_muscle_density * v_muscle
+    q_skin <- q_skin_density * v_skin
+    q_adipose <- q_adipose_density * v_adipose
+    q_other <- q_other_density * v_other
+    q_gut <- q_gut_density * v_gut
+    q_spleen <- q_spleen_density * v_spleen
 
     kt_brain <- q_brain / (v_brain * pc_brain)
     kt_heart <- q_heart / (v_heart * pc_heart)
@@ -174,14 +174,14 @@ Pan_2019_fentanyl_pbpk <- function() {
 
     # Intra-organ sub-models (L/min and L).
     cl_spleen_deep <- cln_spleen_deep * v_spleen
-    v_spleen1 <- vn_spleen * v_spleen
-    v_spleen_deep <- vn_spleen_deep * v_spleen
+    v_spleen1 <- fvol_spleen * v_spleen
+    v_spleen_deep <- fvol_spleen_deep * v_spleen
     cl_liver_deep <- cln_liver_deep * v_liver
-    cl_liver <- cln_liver * v_liver
-    v_liver_deep <- vn_liver_deep * v_liver
+    cl_liver <- cl_hepatic_density * v_liver
+    v_liver_deep <- fvol_liver_deep * v_liver
     cl_gut_deep <- cln_gut_deep * v_gut
     cl_gut_deep2 <- cln_gut_deep2 * v_gut
-    v_gut_deep <- vn_gut_deep * v_gut
+    v_gut_deep <- fvol_gut_deep * v_gut
     v_gut_deep2 <- vn_gut_deep2 * v_gut
 
     # ODEs: rows 1-16 of the Section 1B matrix K, in its state order. States

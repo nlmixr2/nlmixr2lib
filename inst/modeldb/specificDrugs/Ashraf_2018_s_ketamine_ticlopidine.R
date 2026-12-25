@@ -199,7 +199,7 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     lclint_gut <- log(1.19)
     label("S-ketamine intrinsic gut-wall clearance CLint,GW (L/h)") # Table 2, CL INT,GW,SK = 1.19 L/h (RSE 39.5%; the 1:253 gut-to-liver ratio quoted in Results)
 
-    clperm <- fixed(4.1)
+    ps_gut_mucosa <- fixed(4.1)
     label("S-ketamine gut-mucosal permeability clearance CLp for the QGUT model (L/h)") # $THETA 9 = 4.1 FIX; derived in Suppl. S2 from PAMPA Papp 1.49e-6 cm/s -> Peff,man 1.74e-4 cm/s x 0.66 m2 = 1.15 cm3/s = 4.1 L/h
 
     dur_iv <- fixed(0.03333)
@@ -414,7 +414,7 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     # 4. Well-stirred extraction at the gut wall and the liver
     # =================================================================
     # S-ketamine gut wall, with the QGUT permeability model
-    qgut <- qvi * clperm / (qvi + clperm)
+    qgut <- qvi * ps_gut_mucosa / (qvi + ps_gut_mucosa)
     fgut <- qgut / (qgut + clint_gut * fu_gut)
 
     # S-ketamine liver, using the (possibly inhibited) intrinsic clearance

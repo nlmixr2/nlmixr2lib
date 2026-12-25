@@ -131,9 +131,9 @@ Dong_2015_snx2112_nanocrystal_rat_pbpk <- function() {
     # Nanoparticle-specific parameters -- Table 4, estimated from the
     # nanocrystal arm (no footnote).
     # ----------------------------------------------------------------
-    lclup_liver <- log(0.0906)
+    lcl_liver_uptake <- log(0.0906)
     label("Log apparent nanoparticle uptake clearance from plasma into liver Upli (L/h)") # Table 4 row 'Upli' = 0.0906 L/h (%CV 36.0)
-    lclup_spleen <- log(0.182)
+    lcl_spleen_uptake <- log(0.182)
     label("Log apparent nanoparticle uptake clearance from plasma into spleen Upsp (L/h)") # Table 4 row 'Upsp' = 0.1820 L/h (%CV 26.0)
     lkrel <- log(0.0257)
     label("Log first-order in vivo release rate constant of dissolved drug from nanocrystals Krel (1/h)") # Table 4 row 'Krel' = 0.0257 1/h (%CV 24.0)
@@ -151,8 +151,8 @@ Dong_2015_snx2112_nanocrystal_rat_pbpk <- function() {
     kp_lung <- exp(lkp_lung)
     kp_other <- exp(lkp_other)
     cl_hepatic <- exp(lcl_hepatic)
-    clup_liver <- exp(lclup_liver)
-    clup_spleen <- exp(lclup_spleen)
+    cl_liver_uptake <- exp(lcl_liver_uptake)
+    cl_spleen_uptake <- exp(lcl_spleen_uptake)
     krel <- exp(lkrel)
 
     # The single Table 1 liver flow enters Eq 17 as Qha and Eqs 17 and 19
@@ -180,14 +180,14 @@ Dong_2015_snx2112_nanocrystal_rat_pbpk <- function() {
     # Eq 9
     d/dt(plasma) <- qc * (c_lung / kp_lung - c_plasma) + rel_plasma
     # Eq 10: the nanocrystal bolus is dosed into this compartment.
-    d/dt(plasma_np) <- -rel_plasma - clup_liver * c_plasma_np -
-      clup_spleen * c_plasma_np
+    d/dt(plasma_np) <- -rel_plasma - cl_liver_uptake * c_plasma_np -
+      cl_spleen_uptake * c_plasma_np
     # Eq 11
     d/dt(heart) <- q_heart * (c_plasma - c_heart / kp_heart)
     # Eq 12
     d/dt(spleen) <- q_spleen * (c_plasma - c_spleen / kp_spleen) + rel_spleen
     # Eq 13
-    d/dt(spleen_np) <- clup_spleen * c_plasma_np - rel_spleen
+    d/dt(spleen_np) <- cl_spleen_uptake * c_plasma_np - rel_spleen
     # Eq 14
     d/dt(intestine) <- q_intestine * (c_plasma - c_intestine / kp_intestine)
     # Eq 15
@@ -202,7 +202,7 @@ Dong_2015_snx2112_nanocrystal_rat_pbpk <- function() {
       cl_hepatic * c_liver +
       rel_liver
     # Eq 18
-    d/dt(liver_np) <- clup_liver * c_plasma_np - rel_liver
+    d/dt(liver_np) <- cl_liver_uptake * c_plasma_np - rel_liver
     # Eq 19
     d/dt(lung) <- q_liver * c_liver / kp_liver +
       q_heart * c_heart / kp_heart +

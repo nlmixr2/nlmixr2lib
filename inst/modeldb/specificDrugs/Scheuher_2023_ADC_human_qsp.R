@@ -167,8 +167,8 @@ Scheuher_2023_ADC_human_qsp <- function() {
     lbw          <- fixed(log(70));  label("Body weight (kg)")                    # Table S2d: 70 kg
 
     # Normal cell counts (calibrated to human PK)
-    lncellcentral <- fixed(log(2.74e8)); label("HER2+ normal cells in central compartment (cells)") # Table S2d: 2.74e8
-    lncellperi    <- fixed(log(2.08e11)); label("HER2+ normal cells in peripheral compartment (cells)") # Table S2d: 2.08e11
+    lncell_central <- fixed(log(2.74e8)); label("HER2+ normal cells in central compartment (cells)") # Table S2d: 2.74e8
+    lncell_peri    <- fixed(log(2.08e11)); label("HER2+ normal cells in peripheral compartment (cells)") # Table S2d: 2.08e11
 
     # Soluble HER2 physiology
     lcsher2_c <- log(8);    label("Baseline sHER2 concentration in central; healthy (ng/mL)")  # Table S2d: 8 ng/mL (Jensen 2003)
@@ -181,7 +181,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
     ltdist12_sher2 <- log(8);  label("sHER2 central-peripheral distribution time (h)")     # Table S2d: 8 hour
     lpdist12_sher2 <- fixed(log(1)); label("sHER2 partition coefficient (unitless)")          # Table S2d: 1
     ltdist13_sher2 <- log(8);  label("sHER2 central-tumor distribution time (h)")          # Table S2d: 8 hour
-    lpdist13_sher2 <- fixed(log(0.24)); label("sHER2 tumor partition coefficient (unitless)")            # Table S2d: 0.24
+    lkp_tumor_sher2 <- fixed(log(0.24)); label("sHER2 tumor partition coefficient (unitless)")            # Table S2d: 0.24
 
     # Systemic elimination half-lives
     lthalf_ab <- log(11.6 * 24); label("ADC/Ab elimination half-life (h)")
@@ -208,7 +208,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
     # -------------------------------------------------------------------
     lpsi <- fixed(log(20)); label("Growth-phase switch psi (unitless)")
     lv_tumor_max <- fixed(log(0.5238));  label("Max human tumor volume V_tumor_max (L)")  # Table S2d: 0.5238 L
-    lvtumor_i   <- log(0.0016); label("Initial human tumor volume V_tumor_i (L)")         # Table S2d: 0.0016 L
+    lv_tumor_initial   <- log(0.0016); label("Initial human tumor volume V_tumor_i (L)")         # Table S2d: 0.0016 L
 
     ltdouble <- log(25 * 24); label("Human tumor doubling time (h)")                   # Table S2d: 25 day
     lklin    <- log(621 / 24); label("Human linear tumor growth k_lin (mm^3/h)")       # Table S2d: 621 mm^3/day
@@ -217,7 +217,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
     lkkill_max <- log(0.139 / 24); label("Kill max k_kill_max; T-DM1 mean (1/h)")       # Table S2e: mean 1.39e-1 /day
     ltau      <- log(0.25 * 24); label("Kill delay tau; N87 (h)")                       # Table S2c: 0.25 day (N87 T-DM1)
     lkc50     <- log(23.8); label("Kill kc_50; T-DM1 mean (nM)")                           # Table S2e: 23.8 nM (calibrated)
-    lnhill    <- fixed(log(1)); label("Hill coefficient; N87 T-DM1 (unitless)")                      # Table S2c: 1
+    ln_hill    <- fixed(log(1)); label("Hill coefficient; N87 T-DM1 (unitless)")                      # Table S2c: 1
 
     # Residual error placeholder
     propSd <- fixed(0.15); label("Proportional residual error; assumption; paper deterministic (fraction)")
@@ -238,7 +238,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
     RPCher2    <- exp(lrpcher2); RPCnormal <- exp(lrpcnormal)
     Tpercell   <- exp(ltpercell)
     Vcentral   <- exp(lvcentral); Vperi <- exp(lvperipheral); BW <- exp(lbw)
-    NcellCentral <- exp(lncellcentral); NcellPeri <- exp(lncellperi)
+    NcellCentral <- exp(lncell_central); NcellPeri <- exp(lncell_peri)
 
     CsHER2_c    <- exp(lcsher2_c)
     chi_shed_ab <- exp(lchi_shed_ab)
@@ -247,7 +247,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
     thalf_sher2_ab <- exp(lthalf_sher2_ab)
 
     tdist12_sher2 <- exp(ltdist12_sher2); Pdist12_sher2 <- exp(lpdist12_sher2)
-    tdist13_sher2 <- exp(ltdist13_sher2); Pdist13_sher2 <- exp(lpdist13_sher2)
+    tdist13_sher2 <- exp(ltdist13_sher2); Pdist13_sher2 <- exp(lkp_tumor_sher2)
 
     thalf_ab <- exp(lthalf_ab); thalf_pl <- exp(lthalf_pl)
     tdist12_ab <- exp(ltdist12_ab); Pdist12_ab <- exp(lpdist12_ab)
@@ -256,9 +256,9 @@ Scheuher_2023_ADC_human_qsp <- function() {
     Pab <- exp(lpab); Dab <- exp(ldab); Ppl <- exp(lppl); Dpl <- exp(ldpl)
     Rcap <- exp(lrcap); Rkrogh <- exp(lrkrogh); eps_ab <- exp(leps_ab); eps_pl <- exp(leps_pl)
 
-    psi <- exp(lpsi); Vtumor_max <- exp(lv_tumor_max); Vtumor_i <- exp(lvtumor_i)
+    psi <- exp(lpsi); Vtumor_max <- exp(lv_tumor_max); Vtumor_i <- exp(lv_tumor_initial)
     tdouble <- exp(ltdouble); klin_h <- exp(lklin)
-    kkill_max <- exp(lkkill_max); tau_kill <- exp(ltau); kc50 <- exp(lkc50); nHill <- exp(lnhill)
+    kkill_max <- exp(lkkill_max); tau_kill <- exp(ltau); kc50 <- exp(lkc50); nHill <- exp(ln_hill)
 
     # -------------------------------------------------------------------
     # Derived quantities

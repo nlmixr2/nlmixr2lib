@@ -169,7 +169,7 @@ Geldof_2008_fluvoxamine_sert_brain_rat <- function() {
     lkin      <- fixed(log(0.2031)); label("Brain influx rate constant kin (1/min)")                         # Geldof 2008 BJP Table 2, 'Brain sampling + microdialysis' row: kin = 0.2031 /min
     lkout     <- fixed(log(0.0183)); label("Brain efflux rate constant kout (1/min)")                        # Geldof 2008 BJP Table 2, row 1: kout = 0.0183 /min
     lc50      <- fixed(log(710));    label("Deep-brain fluvoxamine concentration at 50% saturation of the active removal flux, C50 (ng/mL)")  # Geldof 2008 BJP Table 2, row 1: C50 = 710 ng/mL
-    lnstarmax <- fixed(log(30700));  label("Lumped saturable active-efflux capacity N***max (ng/mL)")        # NOT reported in the present BJP paper. Carried from the companion paper Geldof 2008 Pharm Res 25:792-804 Table II: N***max = 30,700 (CV 92.5%), and from the already-extracted upstream model file inst/modeldb/specificDrugs/Geldof_2008_fluvoxamine_rat.R. Pharm Res Table II prints the unit as ng.h^-1, which is dimensionally inconsistent with N***max appearing as an additive term against CT and C50 in the partition quadratic; treated there and here as a typo for ng/mL. See vignette Errata.
+    lnstar_max <- fixed(log(30700));  label("Lumped saturable active-efflux capacity N***max (ng/mL)")        # NOT reported in the present BJP paper. Carried from the companion paper Geldof 2008 Pharm Res 25:792-804 Table II: N***max = 30,700 (CV 92.5%), and from the already-extracted upstream model file inst/modeldb/specificDrugs/Geldof_2008_fluvoxamine_rat.R. Pharm Res Table II prints the unit as ng.h^-1, which is dimensionally inconsistent with N***max appearing as an additive term against CT and C50 in the partition quadratic; treated there and here as a typo for ng/mL. See vignette Errata.
 
     # ------------------------------------------------------------------
     # PD -- hyperbolic Bmax (Emax) model, estimated in THIS paper
@@ -196,7 +196,7 @@ Geldof_2008_fluvoxamine_sert_brain_rat <- function() {
     kin      <- exp(lkin)
     kout     <- exp(lkout)
     c50      <- exp(lc50)
-    NstarMax <- exp(lnstarmax)
+    NstarMax <- exp(lnstar_max)
 
     emax <- exp(lemax)
     ec50 <- exp(lec50 + etalec50)

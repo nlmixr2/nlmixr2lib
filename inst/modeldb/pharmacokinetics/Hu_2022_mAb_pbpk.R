@@ -39,23 +39,23 @@ Hu_2022_mAb_pbpk <- function() {
 
   paper_specific_parameters <- c(
 
-    "clpino_gi",
+    "cl_gut_vascular_pinocytosis",
 
-    "clpino_heart",
+    "cl_heart_vascular_pinocytosis",
 
-    "clpino_kidney",
+    "cl_kidney_vascular_pinocytosis",
 
-    "clpino_liver",
+    "cl_liver_vascular_pinocytosis",
 
-    "clpino_lung",
+    "cl_lung_vascular_pinocytosis",
 
-    "clpino_muscle",
+    "cl_muscle_vascular_pinocytosis",
 
-    "clpino_other",
+    "cl_other_vascular_pinocytosis",
 
-    "clpino_skin",
+    "cl_skin_vascular_pinocytosis",
 
-    "clpino_spleen",
+    "cl_spleen_vascular_pinocytosis",
 
     "f_recyc",
 
@@ -689,73 +689,73 @@ Hu_2022_mAb_pbpk <- function() {
     v_lung_vascular <- fixed(58.11); label("Lung vascular volume (mL)") # Table 3, Lung row, Vascular volume = 58.11
     v_lung_interstitial <- fixed(151.2); label("Lung interstitial volume (mL)") # Table 3, Lung row, Interstitial volume = 151.2
     q_lung <- fixed(5.148e6); label("Lung plasma flow (mL/day)") # Table 3, Lung row, Plasma flow = 5.148e6
-    l_lung <- fixed(4.015e3); label("Lung lymph flow (mL/day)") # Table 3, Lung row, Lymph flow = 4.015e3
+    q_lymph_lung <- fixed(4.015e3); label("Lung lymph flow (mL/day)") # Table 3, Lung row, Lymph flow = 4.015e3
     fcrn_lung <- fixed(33000); label("Lung endosomal FcRn concentration (nM)") # Table 3, Lung row, FcRn = 33000
-    clpino_lung <- fixed(1.083); label("Lung vascular IgG pinocytosis clearance (mL/day)") # Table 3, Lung row, CLpino = 1.083
+    cl_lung_vascular_pinocytosis <- fixed(1.083); label("Lung vascular IgG pinocytosis clearance (mL/day)") # Table 3, Lung row, CLpino = 1.083
     v_lung_endosomal <- fixed(8.120e-3); label("Lung endosomal volume (mL)") # Table 3, Lung row, Endosomal volume = 8.120e-3
     # Heart
     v_heart_vascular <- fixed(2.571); label("Heart vascular volume (mL)") # Table 3, Heart row, Vascular volume = 2.571
     v_heart_interstitial <- fixed(47.67); label("Heart interstitial volume (mL)") # Table 3, Heart row, Interstitial volume = 47.67
     q_heart <- fixed(2.059e5); label("Heart plasma flow (mL/day)") # Table 3, Heart row, Plasma flow = 2.059e5
-    l_heart <- fixed(1.606e2); label("Heart lymph flow (mL/day)") # Table 3, Heart row, Lymph flow = 1.606e2
+    q_lymph_heart <- fixed(1.606e2); label("Heart lymph flow (mL/day)") # Table 3, Heart row, Lymph flow = 1.606e2
     fcrn_heart <- fixed(20200); label("Heart endosomal FcRn concentration (nM)") # Table 3, Heart row, FcRn = 20200
-    clpino_heart <- fixed(0.7286); label("Heart vascular IgG pinocytosis clearance (mL/day)") # Table 3, Heart row, CLpino = 0.7286
+    cl_heart_vascular_pinocytosis <- fixed(0.7286); label("Heart vascular IgG pinocytosis clearance (mL/day)") # Table 3, Heart row, CLpino = 0.7286
     v_heart_endosomal <- fixed(5.460e-3); label("Heart endosomal volume (mL)") # Table 3, Heart row, Endosomal volume = 5.460e-3
     # Liver
     v_liver_vascular <- fixed(25.71); label("Liver vascular volume (mL)") # Table 3, Liver row, Vascular volume = 25.71
     v_liver_interstitial <- fixed(382.5); label("Liver interstitial volume (mL)") # Table 3, Liver row, Interstitial volume = 382.5
     q_liver <- fixed(3.346e5); label("Liver plasma flow (mL/day)") # Table 3, Liver row, Plasma flow = 3.346e5; hepatic ARTERY plasma flow -- the nine Table 3 flows sum to the 5.148e6 mL/day cardiac output
-    l_liver <- fixed(2.610e2); label("Liver lymph flow (mL/day)") # Table 3, Liver row, Lymph flow = 2.610e2
+    q_lymph_liver <- fixed(2.610e2); label("Liver lymph flow (mL/day)") # Table 3, Liver row, Lymph flow = 2.610e2
     fcrn_liver <- fixed(33000); label("Liver endosomal FcRn concentration (nM)") # Table 3, Liver row, FcRn = 33000
-    clpino_liver <- fixed(3.975); label("Liver vascular IgG pinocytosis clearance (mL/day)") # Table 3, Liver row, CLpino = 3.975
+    cl_liver_vascular_pinocytosis <- fixed(3.975); label("Liver vascular IgG pinocytosis clearance (mL/day)") # Table 3, Liver row, CLpino = 3.975
     v_liver_endosomal <- fixed(2.980e-2); label("Liver endosomal volume (mL)") # Table 3, Liver row, Endosomal volume = 2.980e-2
     # Spleen
     v_spleen_vascular <- fixed(3.600); label("Spleen vascular volume (mL)") # Table 3, Spleen row, Vascular volume = 3.600
     v_spleen_interstitial <- fixed(32.59); label("Spleen interstitial volume (mL)") # Table 3, Spleen row, Interstitial volume = 32.59
     q_spleen <- fixed(1.544e5); label("Spleen plasma flow (mL/day)") # Table 3, Spleen row, Plasma flow = 1.544e5
-    l_spleen <- fixed(1.205e2); label("Spleen lymph flow (mL/day)") # Table 3, Spleen row, Lymph flow = 1.205e2
+    q_lymph_spleen <- fixed(1.205e2); label("Spleen lymph flow (mL/day)") # Table 3, Spleen row, Lymph flow = 1.205e2
     fcrn_spleen <- fixed(33000); label("Spleen endosomal FcRn concentration (nM)") # Table 3, Spleen row, FcRn = 33000
-    clpino_spleen <- fixed(0.3249); label("Spleen vascular IgG pinocytosis clearance (mL/day)") # Table 3, Spleen row, CLpino = 0.3249
+    cl_spleen_vascular_pinocytosis <- fixed(0.3249); label("Spleen vascular IgG pinocytosis clearance (mL/day)") # Table 3, Spleen row, CLpino = 0.3249
     v_spleen_endosomal <- fixed(2.430e-3); label("Spleen endosomal volume (mL)") # Table 3, Spleen row, Endosomal volume = 2.430e-3
     # GI Tract
     v_gut_vascular <- fixed(18.00); label("GI Tract vascular volume (mL)") # Table 3, GI Tract row, Vascular volume = 18.00
     v_gut_interstitial <- fixed(335.1); label("GI Tract interstitial volume (mL)") # Table 3, GI Tract row, Interstitial volume = 335.1
     q_gut <- fixed(7.722e5); label("GI Tract plasma flow (mL/day)") # Table 3, GI Tract row, Plasma flow = 7.722e5
-    l_gi <- fixed(6.023e2); label("GI Tract lymph flow (mL/day)") # Table 3, GI Tract row, Lymph flow = 6.023e2
+    q_lymph_gut <- fixed(6.023e2); label("GI Tract lymph flow (mL/day)") # Table 3, GI Tract row, Lymph flow = 6.023e2
     fcrn_gi <- fixed(4180); label("GI Tract endosomal FcRn concentration (nM)") # Table 3, GI Tract row, FcRn = 4180
-    clpino_gi <- fixed(4.484); label("GI Tract vascular IgG pinocytosis clearance (mL/day)") # Table 3, GI Tract row, CLpino = 4.484
+    cl_gut_vascular_pinocytosis <- fixed(4.484); label("GI Tract vascular IgG pinocytosis clearance (mL/day)") # Table 3, GI Tract row, CLpino = 4.484
     v_gut_endosomal <- fixed(3.360e-2); label("GI Tract endosomal volume (mL)") # Table 3, GI Tract row, Endosomal volume = 3.360e-2
     # Kidney
     v_kidney_vascular <- fixed(5.143); label("Kidney vascular volume (mL)") # Table 3, Kidney row, Vascular volume = 5.143
     v_kidney_interstitial <- fixed(46.85); label("Kidney interstitial volume (mL)") # Table 3, Kidney row, Interstitial volume = 46.85
     q_kidney <- fixed(9.781e5); label("Kidney plasma flow (mL/day)") # Table 3, Kidney row, Plasma flow = 9.781e5
-    l_kidney <- fixed(7.629e2); label("Kidney lymph flow (mL/day)") # Table 3, Kidney row, Lymph flow = 7.629e2
+    q_lymph_kidney <- fixed(7.629e2); label("Kidney lymph flow (mL/day)") # Table 3, Kidney row, Lymph flow = 7.629e2
     fcrn_kidney <- fixed(33000); label("Kidney endosomal FcRn concentration (nM)") # Table 3, Kidney row, FcRn = 33000
-    clpino_kidney <- fixed(0.6714); label("Kidney vascular IgG pinocytosis clearance (mL/day)") # Table 3, Kidney row, CLpino = 0.6714
+    cl_kidney_vascular_pinocytosis <- fixed(0.6714); label("Kidney vascular IgG pinocytosis clearance (mL/day)") # Table 3, Kidney row, CLpino = 0.6714
     v_kidney_endosomal <- fixed(5.036e-3); label("Kidney endosomal volume (mL)") # Table 3, Kidney row, Endosomal volume = 5.036e-3
     # Muscle
     v_muscle_vascular <- fixed(36.00); label("Muscle vascular volume (mL)") # Table 3, Muscle row, Vascular volume = 36.00
     v_muscle_interstitial <- fixed(3702); label("Muscle interstitial volume (mL)") # Table 3, Muscle row, Interstitial volume = 3702
     q_muscle <- fixed(8.752e5); label("Muscle plasma flow (mL/day)") # Table 3, Muscle row, Plasma flow = 8.752e5
-    l_muscle <- fixed(6.826e2); label("Muscle lymph flow (mL/day)") # Table 3, Muscle row, Lymph flow = 6.826e2
+    q_lymph_muscle <- fixed(6.826e2); label("Muscle lymph flow (mL/day)") # Table 3, Muscle row, Lymph flow = 6.826e2
     fcrn_muscle <- fixed(33000); label("Muscle endosomal FcRn concentration (nM)") # Table 3, Muscle row, FcRn = 33000
-    clpino_muscle <- fixed(63.36); label("Muscle vascular IgG pinocytosis clearance (mL/day)") # Table 3, Muscle row, CLpino = 63.36
+    cl_muscle_vascular_pinocytosis <- fixed(63.36); label("Muscle vascular IgG pinocytosis clearance (mL/day)") # Table 3, Muscle row, CLpino = 63.36
     v_muscle_endosomal <- fixed(4.751e-1); label("Muscle endosomal volume (mL)") # Table 3, Muscle row, Endosomal volume = 4.751e-1
     # Skin
     v_skin_vascular <- fixed(7.714); label("Skin vascular volume (mL)") # Table 3, Skin row, Vascular volume = 7.714
     v_skin_interstitial <- fixed(1099); label("Skin interstitial volume (mL)") # Table 3, Skin row, Interstitial volume = 1099
     q_skin <- fixed(2.574e5); label("Skin plasma flow (mL/day)") # Table 3, Skin row, Plasma flow = 2.574e5
-    l_skin <- fixed(2.008e2); label("Skin lymph flow (mL/day)") # Table 3, Skin row, Lymph flow = 2.008e2
+    q_lymph_skin <- fixed(2.008e2); label("Skin lymph flow (mL/day)") # Table 3, Skin row, Lymph flow = 2.008e2
     fcrn_skin <- fixed(33000); label("Skin endosomal FcRn concentration (nM)") # Table 3, Skin row, FcRn = 33000
-    clpino_skin <- fixed(7.286); label("Skin vascular IgG pinocytosis clearance (mL/day)") # Table 3, Skin row, CLpino = 7.286
+    cl_skin_vascular_pinocytosis <- fixed(7.286); label("Skin vascular IgG pinocytosis clearance (mL/day)") # Table 3, Skin row, CLpino = 7.286
     v_skin_endosomal <- fixed(5.460e-2); label("Skin endosomal volume (mL)") # Table 3, Skin row, Endosomal volume = 5.460e-2
     # Other
     v_other_vascular <- fixed(46.54); label("Other vascular volume (mL)") # Table 3, Other row, Vascular volume = 46.54
     v_other_interstitial <- fixed(4677); label("Other interstitial volume (mL)") # Table 3, Other row, Interstitial volume = 4677
     q_other <- fixed(1.570e6); label("Other plasma flow (mL/day)") # Table 3, Other row, Plasma flow = 1.570e6
-    l_other <- fixed(1.225e3); label("Other lymph flow (mL/day)") # Table 3, Other row, Lymph flow = 1.225e3
+    q_lymph_other <- fixed(1.225e3); label("Other lymph flow (mL/day)") # Table 3, Other row, Lymph flow = 1.225e3
     fcrn_other <- fixed(33000); label("Other endosomal FcRn concentration (nM)") # Table 3, Other row, FcRn = 33000
-    clpino_other <- fixed(59.49); label("Other vascular IgG pinocytosis clearance (mL/day)") # Table 3, Other row, CLpino = 59.49
+    cl_other_vascular_pinocytosis <- fixed(59.49); label("Other vascular IgG pinocytosis clearance (mL/day)") # Table 3, Other row, CLpino = 59.49
     v_other_endosomal <- fixed(4.461e-1); label("Other endosomal volume (mL)") # Table 3, Other row, Endosomal volume = 4.461e-1
 
     # ---- Between-antibody prediction uncertainty --------------------------
@@ -873,21 +873,21 @@ Hu_2022_mAb_pbpk <- function() {
     c_lymves_mab <- 1000 * lymves_mab / v_lymves
 
     # ==== Lung ====
-    tp_igg_lung <- (pss_igg * l_lung * (c_vasc_igg_lung - c_inter_igg_lung) * dfs_igg + psl_igg * l_lung * (c_vasc_igg_lung - c_inter_igg_lung) * dfl_igg + fjl * l_lung * (1 - sigma_l_igg) * c_vasc_igg_lung + fjs * l_lung * (1 - sigma_s_igg) * c_vasc_igg_lung)
-    exo_igg_lung <- clpino_lung * e74b_igg_lung
-    d/dt(vasc_igg_lung) <- (q_lung * c_venous_igg - (q_lung - l_lung) * c_vasc_igg_lung - clpino_lung * c_vasc_igg_lung + f_recyc * exo_igg_lung - tp_igg_lung) / 1000
-    d/dt(inter_igg_lung) <- ((1 - f_recyc) * exo_igg_lung - clpino_lung * c_inter_igg_lung - (1 - sigma_lymph) * l_lung * c_inter_igg_lung + tp_igg_lung) / 1000
-    d/dt(e74a_igg_lung) <- clpino_lung * (c_vasc_igg_lung + c_inter_igg_lung) / vsub_lung + koff74 * e74a_iggfc_lung - kon74 * e74a_igg_lung * e74a_fcrn_lung - e74a_igg_lung / tau
+    tp_igg_lung <- (pss_igg * q_lymph_lung * (c_vasc_igg_lung - c_inter_igg_lung) * dfs_igg + psl_igg * q_lymph_lung * (c_vasc_igg_lung - c_inter_igg_lung) * dfl_igg + fjl * q_lymph_lung * (1 - sigma_l_igg) * c_vasc_igg_lung + fjs * q_lymph_lung * (1 - sigma_s_igg) * c_vasc_igg_lung)
+    exo_igg_lung <- cl_lung_vascular_pinocytosis * e74b_igg_lung
+    d/dt(vasc_igg_lung) <- (q_lung * c_venous_igg - (q_lung - q_lymph_lung) * c_vasc_igg_lung - cl_lung_vascular_pinocytosis * c_vasc_igg_lung + f_recyc * exo_igg_lung - tp_igg_lung) / 1000
+    d/dt(inter_igg_lung) <- ((1 - f_recyc) * exo_igg_lung - cl_lung_vascular_pinocytosis * c_inter_igg_lung - (1 - sigma_lymph) * q_lymph_lung * c_inter_igg_lung + tp_igg_lung) / 1000
+    d/dt(e74a_igg_lung) <- cl_lung_vascular_pinocytosis * (c_vasc_igg_lung + c_inter_igg_lung) / vsub_lung + koff74 * e74a_iggfc_lung - kon74 * e74a_igg_lung * e74a_fcrn_lung - e74a_igg_lung / tau
     d/dt(e74a_iggfc_lung) <- kon74 * e74a_igg_lung * e74a_fcrn_lung - koff74 * e74a_iggfc_lung + (e74b_iggfc_lung - e74a_iggfc_lung) / tau
     d/dt(e60_igg_lung) <- koff60 * e60_iggfc_lung - kon60_igg * e60_igg_lung * e60_fcrn_lung + (e74a_igg_lung - e60_igg_lung) / tau
     d/dt(e60_iggfc_lung) <- kon60_igg * e60_igg_lung * e60_fcrn_lung - koff60 * e60_iggfc_lung + (e74a_iggfc_lung - e60_iggfc_lung) / tau
     d/dt(e74b_igg_lung) <- koff74 * e74b_iggfc_lung - kon74 * e74b_igg_lung * e74b_fcrn_lung - exo_igg_lung / vsub_lung
     d/dt(e74b_iggfc_lung) <- kon74 * e74b_igg_lung * e74b_fcrn_lung - koff74 * e74b_iggfc_lung + (e60_iggfc_lung - e74b_iggfc_lung) / tau
-    tp_mab_lung <- sdiffconv * (pss_mab * l_lung * (c_vasc_mab_lung - c_inter_mab_lung) * dfs_mab + psl_mab * l_lung * (c_vasc_mab_lung - c_inter_mab_lung) * dfl_mab + fjl * l_lung * (1 - sigma_l_mab) * c_vasc_mab_lung + fjs * l_lung * (1 - sigma_s_mab) * c_vasc_mab_lung)
-    exo_mab_lung <- spino * clpino_lung * e74b_mab_lung
-    d/dt(vasc_mab_lung) <- (q_lung * c_venous_mab - (q_lung - l_lung) * c_vasc_mab_lung - spino * clpino_lung * c_vasc_mab_lung + f_recyc * exo_mab_lung - tp_mab_lung) / 1000
-    d/dt(inter_mab_lung) <- ((1 - f_recyc) * exo_mab_lung - spino * clpino_lung * c_inter_mab_lung - (1 - sigma_lymph) * l_lung * c_inter_mab_lung + tp_mab_lung) / 1000
-    d/dt(e74a_mab_lung) <- spino * clpino_lung * (c_vasc_mab_lung + c_inter_mab_lung) / vsub_lung + koff74 * e74a_mabfc_lung - kon74 * e74a_mab_lung * e74a_fcrn_lung - e74a_mab_lung / tau
+    tp_mab_lung <- sdiffconv * (pss_mab * q_lymph_lung * (c_vasc_mab_lung - c_inter_mab_lung) * dfs_mab + psl_mab * q_lymph_lung * (c_vasc_mab_lung - c_inter_mab_lung) * dfl_mab + fjl * q_lymph_lung * (1 - sigma_l_mab) * c_vasc_mab_lung + fjs * q_lymph_lung * (1 - sigma_s_mab) * c_vasc_mab_lung)
+    exo_mab_lung <- spino * cl_lung_vascular_pinocytosis * e74b_mab_lung
+    d/dt(vasc_mab_lung) <- (q_lung * c_venous_mab - (q_lung - q_lymph_lung) * c_vasc_mab_lung - spino * cl_lung_vascular_pinocytosis * c_vasc_mab_lung + f_recyc * exo_mab_lung - tp_mab_lung) / 1000
+    d/dt(inter_mab_lung) <- ((1 - f_recyc) * exo_mab_lung - spino * cl_lung_vascular_pinocytosis * c_inter_mab_lung - (1 - sigma_lymph) * q_lymph_lung * c_inter_mab_lung + tp_mab_lung) / 1000
+    d/dt(e74a_mab_lung) <- spino * cl_lung_vascular_pinocytosis * (c_vasc_mab_lung + c_inter_mab_lung) / vsub_lung + koff74 * e74a_mabfc_lung - kon74 * e74a_mab_lung * e74a_fcrn_lung - e74a_mab_lung / tau
     d/dt(e74a_mabfc_lung) <- kon74 * e74a_mab_lung * e74a_fcrn_lung - koff74 * e74a_mabfc_lung + (e74b_mabfc_lung - e74a_mabfc_lung) / tau
     d/dt(e60_mab_lung) <- koff60 * e60_mabfc_lung - kon60_mab * e60_mab_lung * e60_fcrn_lung + (e74a_mab_lung - e60_mab_lung) / tau
     d/dt(e60_mabfc_lung) <- kon60_mab * e60_mab_lung * e60_fcrn_lung - koff60 * e60_mabfc_lung + (e74a_mabfc_lung - e60_mabfc_lung) / tau
@@ -897,21 +897,21 @@ Hu_2022_mAb_pbpk <- function() {
     d/dt(e60_fcrn_lung) <- koff60 * (e60_iggfc_lung + e60_mabfc_lung) - (kon60_igg * e60_igg_lung + kon60_mab * e60_mab_lung) * e60_fcrn_lung + (e74a_fcrn_lung - e60_fcrn_lung) / tau
     d/dt(e74b_fcrn_lung) <- koff74 * (e74b_iggfc_lung + e74b_mabfc_lung) - kon74 * (e74b_igg_lung + e74b_mab_lung) * e74b_fcrn_lung + (e60_fcrn_lung - e74b_fcrn_lung) / tau
     # ==== Heart ====
-    tp_igg_heart <- (pss_igg * l_heart * (c_vasc_igg_heart - c_inter_igg_heart) * dfs_igg + psl_igg * l_heart * (c_vasc_igg_heart - c_inter_igg_heart) * dfl_igg + fjl * l_heart * (1 - sigma_l_igg) * c_vasc_igg_heart + fjs * l_heart * (1 - sigma_s_igg) * c_vasc_igg_heart)
-    exo_igg_heart <- clpino_heart * e74b_igg_heart
-    d/dt(vasc_igg_heart) <- (q_heart * c_arterial_igg - (q_heart - l_heart) * c_vasc_igg_heart - clpino_heart * c_vasc_igg_heart + f_recyc * exo_igg_heart - tp_igg_heart) / 1000
-    d/dt(inter_igg_heart) <- ((1 - f_recyc) * exo_igg_heart - clpino_heart * c_inter_igg_heart - (1 - sigma_lymph) * l_heart * c_inter_igg_heart + tp_igg_heart) / 1000
-    d/dt(e74a_igg_heart) <- clpino_heart * (c_vasc_igg_heart + c_inter_igg_heart) / vsub_heart + koff74 * e74a_iggfc_heart - kon74 * e74a_igg_heart * e74a_fcrn_heart - e74a_igg_heart / tau
+    tp_igg_heart <- (pss_igg * q_lymph_heart * (c_vasc_igg_heart - c_inter_igg_heart) * dfs_igg + psl_igg * q_lymph_heart * (c_vasc_igg_heart - c_inter_igg_heart) * dfl_igg + fjl * q_lymph_heart * (1 - sigma_l_igg) * c_vasc_igg_heart + fjs * q_lymph_heart * (1 - sigma_s_igg) * c_vasc_igg_heart)
+    exo_igg_heart <- cl_heart_vascular_pinocytosis * e74b_igg_heart
+    d/dt(vasc_igg_heart) <- (q_heart * c_arterial_igg - (q_heart - q_lymph_heart) * c_vasc_igg_heart - cl_heart_vascular_pinocytosis * c_vasc_igg_heart + f_recyc * exo_igg_heart - tp_igg_heart) / 1000
+    d/dt(inter_igg_heart) <- ((1 - f_recyc) * exo_igg_heart - cl_heart_vascular_pinocytosis * c_inter_igg_heart - (1 - sigma_lymph) * q_lymph_heart * c_inter_igg_heart + tp_igg_heart) / 1000
+    d/dt(e74a_igg_heart) <- cl_heart_vascular_pinocytosis * (c_vasc_igg_heart + c_inter_igg_heart) / vsub_heart + koff74 * e74a_iggfc_heart - kon74 * e74a_igg_heart * e74a_fcrn_heart - e74a_igg_heart / tau
     d/dt(e74a_iggfc_heart) <- kon74 * e74a_igg_heart * e74a_fcrn_heart - koff74 * e74a_iggfc_heart + (e74b_iggfc_heart - e74a_iggfc_heart) / tau
     d/dt(e60_igg_heart) <- koff60 * e60_iggfc_heart - kon60_igg * e60_igg_heart * e60_fcrn_heart + (e74a_igg_heart - e60_igg_heart) / tau
     d/dt(e60_iggfc_heart) <- kon60_igg * e60_igg_heart * e60_fcrn_heart - koff60 * e60_iggfc_heart + (e74a_iggfc_heart - e60_iggfc_heart) / tau
     d/dt(e74b_igg_heart) <- koff74 * e74b_iggfc_heart - kon74 * e74b_igg_heart * e74b_fcrn_heart - exo_igg_heart / vsub_heart
     d/dt(e74b_iggfc_heart) <- kon74 * e74b_igg_heart * e74b_fcrn_heart - koff74 * e74b_iggfc_heart + (e60_iggfc_heart - e74b_iggfc_heart) / tau
-    tp_mab_heart <- sdiffconv * (pss_mab * l_heart * (c_vasc_mab_heart - c_inter_mab_heart) * dfs_mab + psl_mab * l_heart * (c_vasc_mab_heart - c_inter_mab_heart) * dfl_mab + fjl * l_heart * (1 - sigma_l_mab) * c_vasc_mab_heart + fjs * l_heart * (1 - sigma_s_mab) * c_vasc_mab_heart)
-    exo_mab_heart <- spino * clpino_heart * e74b_mab_heart
-    d/dt(vasc_mab_heart) <- (q_heart * c_arterial_mab - (q_heart - l_heart) * c_vasc_mab_heart - spino * clpino_heart * c_vasc_mab_heart + f_recyc * exo_mab_heart - tp_mab_heart) / 1000
-    d/dt(inter_mab_heart) <- ((1 - f_recyc) * exo_mab_heart - spino * clpino_heart * c_inter_mab_heart - (1 - sigma_lymph) * l_heart * c_inter_mab_heart + tp_mab_heart) / 1000
-    d/dt(e74a_mab_heart) <- spino * clpino_heart * (c_vasc_mab_heart + c_inter_mab_heart) / vsub_heart + koff74 * e74a_mabfc_heart - kon74 * e74a_mab_heart * e74a_fcrn_heart - e74a_mab_heart / tau
+    tp_mab_heart <- sdiffconv * (pss_mab * q_lymph_heart * (c_vasc_mab_heart - c_inter_mab_heart) * dfs_mab + psl_mab * q_lymph_heart * (c_vasc_mab_heart - c_inter_mab_heart) * dfl_mab + fjl * q_lymph_heart * (1 - sigma_l_mab) * c_vasc_mab_heart + fjs * q_lymph_heart * (1 - sigma_s_mab) * c_vasc_mab_heart)
+    exo_mab_heart <- spino * cl_heart_vascular_pinocytosis * e74b_mab_heart
+    d/dt(vasc_mab_heart) <- (q_heart * c_arterial_mab - (q_heart - q_lymph_heart) * c_vasc_mab_heart - spino * cl_heart_vascular_pinocytosis * c_vasc_mab_heart + f_recyc * exo_mab_heart - tp_mab_heart) / 1000
+    d/dt(inter_mab_heart) <- ((1 - f_recyc) * exo_mab_heart - spino * cl_heart_vascular_pinocytosis * c_inter_mab_heart - (1 - sigma_lymph) * q_lymph_heart * c_inter_mab_heart + tp_mab_heart) / 1000
+    d/dt(e74a_mab_heart) <- spino * cl_heart_vascular_pinocytosis * (c_vasc_mab_heart + c_inter_mab_heart) / vsub_heart + koff74 * e74a_mabfc_heart - kon74 * e74a_mab_heart * e74a_fcrn_heart - e74a_mab_heart / tau
     d/dt(e74a_mabfc_heart) <- kon74 * e74a_mab_heart * e74a_fcrn_heart - koff74 * e74a_mabfc_heart + (e74b_mabfc_heart - e74a_mabfc_heart) / tau
     d/dt(e60_mab_heart) <- koff60 * e60_mabfc_heart - kon60_mab * e60_mab_heart * e60_fcrn_heart + (e74a_mab_heart - e60_mab_heart) / tau
     d/dt(e60_mabfc_heart) <- kon60_mab * e60_mab_heart * e60_fcrn_heart - koff60 * e60_mabfc_heart + (e74a_mabfc_heart - e60_mabfc_heart) / tau
@@ -921,21 +921,21 @@ Hu_2022_mAb_pbpk <- function() {
     d/dt(e60_fcrn_heart) <- koff60 * (e60_iggfc_heart + e60_mabfc_heart) - (kon60_igg * e60_igg_heart + kon60_mab * e60_mab_heart) * e60_fcrn_heart + (e74a_fcrn_heart - e60_fcrn_heart) / tau
     d/dt(e74b_fcrn_heart) <- koff74 * (e74b_iggfc_heart + e74b_mabfc_heart) - kon74 * (e74b_igg_heart + e74b_mab_heart) * e74b_fcrn_heart + (e60_fcrn_heart - e74b_fcrn_heart) / tau
     # ==== Liver ====
-    tp_igg_liver <- (pss_igg * l_liver * (c_vasc_igg_liver - c_inter_igg_liver) * dfs_igg + psl_igg * l_liver * (c_vasc_igg_liver - c_inter_igg_liver) * dfl_igg + fjl * l_liver * (1 - sigma_l_igg) * c_vasc_igg_liver + fjs * l_liver * (1 - sigma_s_igg) * c_vasc_igg_liver)
-    exo_igg_liver <- clpino_liver * e74b_igg_liver
-    d/dt(vasc_igg_liver) <- (q_liver * c_arterial_igg + (q_gut - l_gi) * c_vasc_igg_gi + (q_spleen - l_spleen) * c_vasc_igg_spleen - (q_liver + q_gut - l_gi + q_spleen - l_spleen - l_liver) * c_vasc_igg_liver - clpino_liver * c_vasc_igg_liver + f_recyc * exo_igg_liver - tp_igg_liver) / 1000
-    d/dt(inter_igg_liver) <- ((1 - f_recyc) * exo_igg_liver - clpino_liver * c_inter_igg_liver - (1 - sigma_lymph) * l_liver * c_inter_igg_liver + tp_igg_liver) / 1000
-    d/dt(e74a_igg_liver) <- clpino_liver * (c_vasc_igg_liver + c_inter_igg_liver) / vsub_liver + koff74 * e74a_iggfc_liver - kon74 * e74a_igg_liver * e74a_fcrn_liver - e74a_igg_liver / tau
+    tp_igg_liver <- (pss_igg * q_lymph_liver * (c_vasc_igg_liver - c_inter_igg_liver) * dfs_igg + psl_igg * q_lymph_liver * (c_vasc_igg_liver - c_inter_igg_liver) * dfl_igg + fjl * q_lymph_liver * (1 - sigma_l_igg) * c_vasc_igg_liver + fjs * q_lymph_liver * (1 - sigma_s_igg) * c_vasc_igg_liver)
+    exo_igg_liver <- cl_liver_vascular_pinocytosis * e74b_igg_liver
+    d/dt(vasc_igg_liver) <- (q_liver * c_arterial_igg + (q_gut - q_lymph_gut) * c_vasc_igg_gi + (q_spleen - q_lymph_spleen) * c_vasc_igg_spleen - (q_liver + q_gut - q_lymph_gut + q_spleen - q_lymph_spleen - q_lymph_liver) * c_vasc_igg_liver - cl_liver_vascular_pinocytosis * c_vasc_igg_liver + f_recyc * exo_igg_liver - tp_igg_liver) / 1000
+    d/dt(inter_igg_liver) <- ((1 - f_recyc) * exo_igg_liver - cl_liver_vascular_pinocytosis * c_inter_igg_liver - (1 - sigma_lymph) * q_lymph_liver * c_inter_igg_liver + tp_igg_liver) / 1000
+    d/dt(e74a_igg_liver) <- cl_liver_vascular_pinocytosis * (c_vasc_igg_liver + c_inter_igg_liver) / vsub_liver + koff74 * e74a_iggfc_liver - kon74 * e74a_igg_liver * e74a_fcrn_liver - e74a_igg_liver / tau
     d/dt(e74a_iggfc_liver) <- kon74 * e74a_igg_liver * e74a_fcrn_liver - koff74 * e74a_iggfc_liver + (e74b_iggfc_liver - e74a_iggfc_liver) / tau
     d/dt(e60_igg_liver) <- koff60 * e60_iggfc_liver - kon60_igg * e60_igg_liver * e60_fcrn_liver + (e74a_igg_liver - e60_igg_liver) / tau
     d/dt(e60_iggfc_liver) <- kon60_igg * e60_igg_liver * e60_fcrn_liver - koff60 * e60_iggfc_liver + (e74a_iggfc_liver - e60_iggfc_liver) / tau
     d/dt(e74b_igg_liver) <- koff74 * e74b_iggfc_liver - kon74 * e74b_igg_liver * e74b_fcrn_liver - exo_igg_liver / vsub_liver
     d/dt(e74b_iggfc_liver) <- kon74 * e74b_igg_liver * e74b_fcrn_liver - koff74 * e74b_iggfc_liver + (e60_iggfc_liver - e74b_iggfc_liver) / tau
-    tp_mab_liver <- sdiffconv * (pss_mab * l_liver * (c_vasc_mab_liver - c_inter_mab_liver) * dfs_mab + psl_mab * l_liver * (c_vasc_mab_liver - c_inter_mab_liver) * dfl_mab + fjl * l_liver * (1 - sigma_l_mab) * c_vasc_mab_liver + fjs * l_liver * (1 - sigma_s_mab) * c_vasc_mab_liver)
-    exo_mab_liver <- spino * clpino_liver * e74b_mab_liver
-    d/dt(vasc_mab_liver) <- (q_liver * c_arterial_mab + (q_gut - l_gi) * c_vasc_mab_gi + (q_spleen - l_spleen) * c_vasc_mab_spleen - (q_liver + q_gut - l_gi + q_spleen - l_spleen - l_liver) * c_vasc_mab_liver - spino * clpino_liver * c_vasc_mab_liver + f_recyc * exo_mab_liver - tp_mab_liver) / 1000
-    d/dt(inter_mab_liver) <- ((1 - f_recyc) * exo_mab_liver - spino * clpino_liver * c_inter_mab_liver - (1 - sigma_lymph) * l_liver * c_inter_mab_liver + tp_mab_liver) / 1000
-    d/dt(e74a_mab_liver) <- spino * clpino_liver * (c_vasc_mab_liver + c_inter_mab_liver) / vsub_liver + koff74 * e74a_mabfc_liver - kon74 * e74a_mab_liver * e74a_fcrn_liver - e74a_mab_liver / tau
+    tp_mab_liver <- sdiffconv * (pss_mab * q_lymph_liver * (c_vasc_mab_liver - c_inter_mab_liver) * dfs_mab + psl_mab * q_lymph_liver * (c_vasc_mab_liver - c_inter_mab_liver) * dfl_mab + fjl * q_lymph_liver * (1 - sigma_l_mab) * c_vasc_mab_liver + fjs * q_lymph_liver * (1 - sigma_s_mab) * c_vasc_mab_liver)
+    exo_mab_liver <- spino * cl_liver_vascular_pinocytosis * e74b_mab_liver
+    d/dt(vasc_mab_liver) <- (q_liver * c_arterial_mab + (q_gut - q_lymph_gut) * c_vasc_mab_gi + (q_spleen - q_lymph_spleen) * c_vasc_mab_spleen - (q_liver + q_gut - q_lymph_gut + q_spleen - q_lymph_spleen - q_lymph_liver) * c_vasc_mab_liver - spino * cl_liver_vascular_pinocytosis * c_vasc_mab_liver + f_recyc * exo_mab_liver - tp_mab_liver) / 1000
+    d/dt(inter_mab_liver) <- ((1 - f_recyc) * exo_mab_liver - spino * cl_liver_vascular_pinocytosis * c_inter_mab_liver - (1 - sigma_lymph) * q_lymph_liver * c_inter_mab_liver + tp_mab_liver) / 1000
+    d/dt(e74a_mab_liver) <- spino * cl_liver_vascular_pinocytosis * (c_vasc_mab_liver + c_inter_mab_liver) / vsub_liver + koff74 * e74a_mabfc_liver - kon74 * e74a_mab_liver * e74a_fcrn_liver - e74a_mab_liver / tau
     d/dt(e74a_mabfc_liver) <- kon74 * e74a_mab_liver * e74a_fcrn_liver - koff74 * e74a_mabfc_liver + (e74b_mabfc_liver - e74a_mabfc_liver) / tau
     d/dt(e60_mab_liver) <- koff60 * e60_mabfc_liver - kon60_mab * e60_mab_liver * e60_fcrn_liver + (e74a_mab_liver - e60_mab_liver) / tau
     d/dt(e60_mabfc_liver) <- kon60_mab * e60_mab_liver * e60_fcrn_liver - koff60 * e60_mabfc_liver + (e74a_mabfc_liver - e60_mabfc_liver) / tau
@@ -945,21 +945,21 @@ Hu_2022_mAb_pbpk <- function() {
     d/dt(e60_fcrn_liver) <- koff60 * (e60_iggfc_liver + e60_mabfc_liver) - (kon60_igg * e60_igg_liver + kon60_mab * e60_mab_liver) * e60_fcrn_liver + (e74a_fcrn_liver - e60_fcrn_liver) / tau
     d/dt(e74b_fcrn_liver) <- koff74 * (e74b_iggfc_liver + e74b_mabfc_liver) - kon74 * (e74b_igg_liver + e74b_mab_liver) * e74b_fcrn_liver + (e60_fcrn_liver - e74b_fcrn_liver) / tau
     # ==== Spleen ====
-    tp_igg_spleen <- (pss_igg * l_spleen * (c_vasc_igg_spleen - c_inter_igg_spleen) * dfs_igg + psl_igg * l_spleen * (c_vasc_igg_spleen - c_inter_igg_spleen) * dfl_igg + fjl * l_spleen * (1 - sigma_l_igg) * c_vasc_igg_spleen + fjs * l_spleen * (1 - sigma_s_igg) * c_vasc_igg_spleen)
-    exo_igg_spleen <- clpino_spleen * e74b_igg_spleen
-    d/dt(vasc_igg_spleen) <- (q_spleen * c_arterial_igg - (q_spleen - l_spleen) * c_vasc_igg_spleen - clpino_spleen * c_vasc_igg_spleen + f_recyc * exo_igg_spleen - tp_igg_spleen) / 1000
-    d/dt(inter_igg_spleen) <- ((1 - f_recyc) * exo_igg_spleen - clpino_spleen * c_inter_igg_spleen - (1 - sigma_lymph) * l_spleen * c_inter_igg_spleen + tp_igg_spleen) / 1000
-    d/dt(e74a_igg_spleen) <- clpino_spleen * (c_vasc_igg_spleen + c_inter_igg_spleen) / vsub_spleen + koff74 * e74a_iggfc_spleen - kon74 * e74a_igg_spleen * e74a_fcrn_spleen - e74a_igg_spleen / tau
+    tp_igg_spleen <- (pss_igg * q_lymph_spleen * (c_vasc_igg_spleen - c_inter_igg_spleen) * dfs_igg + psl_igg * q_lymph_spleen * (c_vasc_igg_spleen - c_inter_igg_spleen) * dfl_igg + fjl * q_lymph_spleen * (1 - sigma_l_igg) * c_vasc_igg_spleen + fjs * q_lymph_spleen * (1 - sigma_s_igg) * c_vasc_igg_spleen)
+    exo_igg_spleen <- cl_spleen_vascular_pinocytosis * e74b_igg_spleen
+    d/dt(vasc_igg_spleen) <- (q_spleen * c_arterial_igg - (q_spleen - q_lymph_spleen) * c_vasc_igg_spleen - cl_spleen_vascular_pinocytosis * c_vasc_igg_spleen + f_recyc * exo_igg_spleen - tp_igg_spleen) / 1000
+    d/dt(inter_igg_spleen) <- ((1 - f_recyc) * exo_igg_spleen - cl_spleen_vascular_pinocytosis * c_inter_igg_spleen - (1 - sigma_lymph) * q_lymph_spleen * c_inter_igg_spleen + tp_igg_spleen) / 1000
+    d/dt(e74a_igg_spleen) <- cl_spleen_vascular_pinocytosis * (c_vasc_igg_spleen + c_inter_igg_spleen) / vsub_spleen + koff74 * e74a_iggfc_spleen - kon74 * e74a_igg_spleen * e74a_fcrn_spleen - e74a_igg_spleen / tau
     d/dt(e74a_iggfc_spleen) <- kon74 * e74a_igg_spleen * e74a_fcrn_spleen - koff74 * e74a_iggfc_spleen + (e74b_iggfc_spleen - e74a_iggfc_spleen) / tau
     d/dt(e60_igg_spleen) <- koff60 * e60_iggfc_spleen - kon60_igg * e60_igg_spleen * e60_fcrn_spleen + (e74a_igg_spleen - e60_igg_spleen) / tau
     d/dt(e60_iggfc_spleen) <- kon60_igg * e60_igg_spleen * e60_fcrn_spleen - koff60 * e60_iggfc_spleen + (e74a_iggfc_spleen - e60_iggfc_spleen) / tau
     d/dt(e74b_igg_spleen) <- koff74 * e74b_iggfc_spleen - kon74 * e74b_igg_spleen * e74b_fcrn_spleen - exo_igg_spleen / vsub_spleen
     d/dt(e74b_iggfc_spleen) <- kon74 * e74b_igg_spleen * e74b_fcrn_spleen - koff74 * e74b_iggfc_spleen + (e60_iggfc_spleen - e74b_iggfc_spleen) / tau
-    tp_mab_spleen <- sdiffconv * (pss_mab * l_spleen * (c_vasc_mab_spleen - c_inter_mab_spleen) * dfs_mab + psl_mab * l_spleen * (c_vasc_mab_spleen - c_inter_mab_spleen) * dfl_mab + fjl * l_spleen * (1 - sigma_l_mab) * c_vasc_mab_spleen + fjs * l_spleen * (1 - sigma_s_mab) * c_vasc_mab_spleen)
-    exo_mab_spleen <- spino * clpino_spleen * e74b_mab_spleen
-    d/dt(vasc_mab_spleen) <- (q_spleen * c_arterial_mab - (q_spleen - l_spleen) * c_vasc_mab_spleen - spino * clpino_spleen * c_vasc_mab_spleen + f_recyc * exo_mab_spleen - tp_mab_spleen) / 1000
-    d/dt(inter_mab_spleen) <- ((1 - f_recyc) * exo_mab_spleen - spino * clpino_spleen * c_inter_mab_spleen - (1 - sigma_lymph) * l_spleen * c_inter_mab_spleen + tp_mab_spleen) / 1000
-    d/dt(e74a_mab_spleen) <- spino * clpino_spleen * (c_vasc_mab_spleen + c_inter_mab_spleen) / vsub_spleen + koff74 * e74a_mabfc_spleen - kon74 * e74a_mab_spleen * e74a_fcrn_spleen - e74a_mab_spleen / tau
+    tp_mab_spleen <- sdiffconv * (pss_mab * q_lymph_spleen * (c_vasc_mab_spleen - c_inter_mab_spleen) * dfs_mab + psl_mab * q_lymph_spleen * (c_vasc_mab_spleen - c_inter_mab_spleen) * dfl_mab + fjl * q_lymph_spleen * (1 - sigma_l_mab) * c_vasc_mab_spleen + fjs * q_lymph_spleen * (1 - sigma_s_mab) * c_vasc_mab_spleen)
+    exo_mab_spleen <- spino * cl_spleen_vascular_pinocytosis * e74b_mab_spleen
+    d/dt(vasc_mab_spleen) <- (q_spleen * c_arterial_mab - (q_spleen - q_lymph_spleen) * c_vasc_mab_spleen - spino * cl_spleen_vascular_pinocytosis * c_vasc_mab_spleen + f_recyc * exo_mab_spleen - tp_mab_spleen) / 1000
+    d/dt(inter_mab_spleen) <- ((1 - f_recyc) * exo_mab_spleen - spino * cl_spleen_vascular_pinocytosis * c_inter_mab_spleen - (1 - sigma_lymph) * q_lymph_spleen * c_inter_mab_spleen + tp_mab_spleen) / 1000
+    d/dt(e74a_mab_spleen) <- spino * cl_spleen_vascular_pinocytosis * (c_vasc_mab_spleen + c_inter_mab_spleen) / vsub_spleen + koff74 * e74a_mabfc_spleen - kon74 * e74a_mab_spleen * e74a_fcrn_spleen - e74a_mab_spleen / tau
     d/dt(e74a_mabfc_spleen) <- kon74 * e74a_mab_spleen * e74a_fcrn_spleen - koff74 * e74a_mabfc_spleen + (e74b_mabfc_spleen - e74a_mabfc_spleen) / tau
     d/dt(e60_mab_spleen) <- koff60 * e60_mabfc_spleen - kon60_mab * e60_mab_spleen * e60_fcrn_spleen + (e74a_mab_spleen - e60_mab_spleen) / tau
     d/dt(e60_mabfc_spleen) <- kon60_mab * e60_mab_spleen * e60_fcrn_spleen - koff60 * e60_mabfc_spleen + (e74a_mabfc_spleen - e60_mabfc_spleen) / tau
@@ -969,21 +969,21 @@ Hu_2022_mAb_pbpk <- function() {
     d/dt(e60_fcrn_spleen) <- koff60 * (e60_iggfc_spleen + e60_mabfc_spleen) - (kon60_igg * e60_igg_spleen + kon60_mab * e60_mab_spleen) * e60_fcrn_spleen + (e74a_fcrn_spleen - e60_fcrn_spleen) / tau
     d/dt(e74b_fcrn_spleen) <- koff74 * (e74b_iggfc_spleen + e74b_mabfc_spleen) - kon74 * (e74b_igg_spleen + e74b_mab_spleen) * e74b_fcrn_spleen + (e60_fcrn_spleen - e74b_fcrn_spleen) / tau
     # ==== GI Tract ====
-    tp_igg_gi <- (pss_igg * l_gi * (c_vasc_igg_gi - c_inter_igg_gi) * dfs_igg + psl_igg * l_gi * (c_vasc_igg_gi - c_inter_igg_gi) * dfl_igg + fjl * l_gi * (1 - sigma_l_igg) * c_vasc_igg_gi + fjs * l_gi * (1 - sigma_s_igg) * c_vasc_igg_gi)
-    exo_igg_gi <- clpino_gi * e74b_igg_gi
-    d/dt(vasc_igg_gi) <- (q_gut * c_arterial_igg - (q_gut - l_gi) * c_vasc_igg_gi - clpino_gi * c_vasc_igg_gi + f_recyc * exo_igg_gi - tp_igg_gi) / 1000
-    d/dt(inter_igg_gi) <- ((1 - f_recyc) * exo_igg_gi - clpino_gi * c_inter_igg_gi - (1 - sigma_lymph) * l_gi * c_inter_igg_gi + tp_igg_gi) / 1000
-    d/dt(e74a_igg_gi) <- clpino_gi * (c_vasc_igg_gi + c_inter_igg_gi) / vsub_gi + koff74 * e74a_iggfc_gi - kon74 * e74a_igg_gi * e74a_fcrn_gi - e74a_igg_gi / tau
+    tp_igg_gi <- (pss_igg * q_lymph_gut * (c_vasc_igg_gi - c_inter_igg_gi) * dfs_igg + psl_igg * q_lymph_gut * (c_vasc_igg_gi - c_inter_igg_gi) * dfl_igg + fjl * q_lymph_gut * (1 - sigma_l_igg) * c_vasc_igg_gi + fjs * q_lymph_gut * (1 - sigma_s_igg) * c_vasc_igg_gi)
+    exo_igg_gi <- cl_gut_vascular_pinocytosis * e74b_igg_gi
+    d/dt(vasc_igg_gi) <- (q_gut * c_arterial_igg - (q_gut - q_lymph_gut) * c_vasc_igg_gi - cl_gut_vascular_pinocytosis * c_vasc_igg_gi + f_recyc * exo_igg_gi - tp_igg_gi) / 1000
+    d/dt(inter_igg_gi) <- ((1 - f_recyc) * exo_igg_gi - cl_gut_vascular_pinocytosis * c_inter_igg_gi - (1 - sigma_lymph) * q_lymph_gut * c_inter_igg_gi + tp_igg_gi) / 1000
+    d/dt(e74a_igg_gi) <- cl_gut_vascular_pinocytosis * (c_vasc_igg_gi + c_inter_igg_gi) / vsub_gi + koff74 * e74a_iggfc_gi - kon74 * e74a_igg_gi * e74a_fcrn_gi - e74a_igg_gi / tau
     d/dt(e74a_iggfc_gi) <- kon74 * e74a_igg_gi * e74a_fcrn_gi - koff74 * e74a_iggfc_gi + (e74b_iggfc_gi - e74a_iggfc_gi) / tau
     d/dt(e60_igg_gi) <- koff60 * e60_iggfc_gi - kon60_igg * e60_igg_gi * e60_fcrn_gi + (e74a_igg_gi - e60_igg_gi) / tau
     d/dt(e60_iggfc_gi) <- kon60_igg * e60_igg_gi * e60_fcrn_gi - koff60 * e60_iggfc_gi + (e74a_iggfc_gi - e60_iggfc_gi) / tau
     d/dt(e74b_igg_gi) <- koff74 * e74b_iggfc_gi - kon74 * e74b_igg_gi * e74b_fcrn_gi - exo_igg_gi / vsub_gi
     d/dt(e74b_iggfc_gi) <- kon74 * e74b_igg_gi * e74b_fcrn_gi - koff74 * e74b_iggfc_gi + (e60_iggfc_gi - e74b_iggfc_gi) / tau
-    tp_mab_gi <- sdiffconv * (pss_mab * l_gi * (c_vasc_mab_gi - c_inter_mab_gi) * dfs_mab + psl_mab * l_gi * (c_vasc_mab_gi - c_inter_mab_gi) * dfl_mab + fjl * l_gi * (1 - sigma_l_mab) * c_vasc_mab_gi + fjs * l_gi * (1 - sigma_s_mab) * c_vasc_mab_gi)
-    exo_mab_gi <- spino * clpino_gi * e74b_mab_gi
-    d/dt(vasc_mab_gi) <- (q_gut * c_arterial_mab - (q_gut - l_gi) * c_vasc_mab_gi - spino * clpino_gi * c_vasc_mab_gi + f_recyc * exo_mab_gi - tp_mab_gi) / 1000
-    d/dt(inter_mab_gi) <- ((1 - f_recyc) * exo_mab_gi - spino * clpino_gi * c_inter_mab_gi - (1 - sigma_lymph) * l_gi * c_inter_mab_gi + tp_mab_gi) / 1000
-    d/dt(e74a_mab_gi) <- spino * clpino_gi * (c_vasc_mab_gi + c_inter_mab_gi) / vsub_gi + koff74 * e74a_mabfc_gi - kon74 * e74a_mab_gi * e74a_fcrn_gi - e74a_mab_gi / tau
+    tp_mab_gi <- sdiffconv * (pss_mab * q_lymph_gut * (c_vasc_mab_gi - c_inter_mab_gi) * dfs_mab + psl_mab * q_lymph_gut * (c_vasc_mab_gi - c_inter_mab_gi) * dfl_mab + fjl * q_lymph_gut * (1 - sigma_l_mab) * c_vasc_mab_gi + fjs * q_lymph_gut * (1 - sigma_s_mab) * c_vasc_mab_gi)
+    exo_mab_gi <- spino * cl_gut_vascular_pinocytosis * e74b_mab_gi
+    d/dt(vasc_mab_gi) <- (q_gut * c_arterial_mab - (q_gut - q_lymph_gut) * c_vasc_mab_gi - spino * cl_gut_vascular_pinocytosis * c_vasc_mab_gi + f_recyc * exo_mab_gi - tp_mab_gi) / 1000
+    d/dt(inter_mab_gi) <- ((1 - f_recyc) * exo_mab_gi - spino * cl_gut_vascular_pinocytosis * c_inter_mab_gi - (1 - sigma_lymph) * q_lymph_gut * c_inter_mab_gi + tp_mab_gi) / 1000
+    d/dt(e74a_mab_gi) <- spino * cl_gut_vascular_pinocytosis * (c_vasc_mab_gi + c_inter_mab_gi) / vsub_gi + koff74 * e74a_mabfc_gi - kon74 * e74a_mab_gi * e74a_fcrn_gi - e74a_mab_gi / tau
     d/dt(e74a_mabfc_gi) <- kon74 * e74a_mab_gi * e74a_fcrn_gi - koff74 * e74a_mabfc_gi + (e74b_mabfc_gi - e74a_mabfc_gi) / tau
     d/dt(e60_mab_gi) <- koff60 * e60_mabfc_gi - kon60_mab * e60_mab_gi * e60_fcrn_gi + (e74a_mab_gi - e60_mab_gi) / tau
     d/dt(e60_mabfc_gi) <- kon60_mab * e60_mab_gi * e60_fcrn_gi - koff60 * e60_mabfc_gi + (e74a_mabfc_gi - e60_mabfc_gi) / tau
@@ -993,21 +993,21 @@ Hu_2022_mAb_pbpk <- function() {
     d/dt(e60_fcrn_gi) <- koff60 * (e60_iggfc_gi + e60_mabfc_gi) - (kon60_igg * e60_igg_gi + kon60_mab * e60_mab_gi) * e60_fcrn_gi + (e74a_fcrn_gi - e60_fcrn_gi) / tau
     d/dt(e74b_fcrn_gi) <- koff74 * (e74b_iggfc_gi + e74b_mabfc_gi) - kon74 * (e74b_igg_gi + e74b_mab_gi) * e74b_fcrn_gi + (e60_fcrn_gi - e74b_fcrn_gi) / tau
     # ==== Kidney ====
-    tp_igg_kidney <- (pss_igg * l_kidney * (c_vasc_igg_kidney - c_inter_igg_kidney) * dfs_igg + psl_igg * l_kidney * (c_vasc_igg_kidney - c_inter_igg_kidney) * dfl_igg + fjl * l_kidney * (1 - sigma_l_igg) * c_vasc_igg_kidney + fjs * l_kidney * (1 - sigma_s_igg) * c_vasc_igg_kidney)
-    exo_igg_kidney <- clpino_kidney * e74b_igg_kidney
-    d/dt(vasc_igg_kidney) <- (q_kidney * c_arterial_igg - (q_kidney - l_kidney) * c_vasc_igg_kidney - clpino_kidney * c_vasc_igg_kidney + f_recyc * exo_igg_kidney - tp_igg_kidney) / 1000
-    d/dt(inter_igg_kidney) <- ((1 - f_recyc) * exo_igg_kidney - clpino_kidney * c_inter_igg_kidney - (1 - sigma_lymph) * l_kidney * c_inter_igg_kidney + tp_igg_kidney) / 1000
-    d/dt(e74a_igg_kidney) <- clpino_kidney * (c_vasc_igg_kidney + c_inter_igg_kidney) / vsub_kidney + koff74 * e74a_iggfc_kidney - kon74 * e74a_igg_kidney * e74a_fcrn_kidney - e74a_igg_kidney / tau
+    tp_igg_kidney <- (pss_igg * q_lymph_kidney * (c_vasc_igg_kidney - c_inter_igg_kidney) * dfs_igg + psl_igg * q_lymph_kidney * (c_vasc_igg_kidney - c_inter_igg_kidney) * dfl_igg + fjl * q_lymph_kidney * (1 - sigma_l_igg) * c_vasc_igg_kidney + fjs * q_lymph_kidney * (1 - sigma_s_igg) * c_vasc_igg_kidney)
+    exo_igg_kidney <- cl_kidney_vascular_pinocytosis * e74b_igg_kidney
+    d/dt(vasc_igg_kidney) <- (q_kidney * c_arterial_igg - (q_kidney - q_lymph_kidney) * c_vasc_igg_kidney - cl_kidney_vascular_pinocytosis * c_vasc_igg_kidney + f_recyc * exo_igg_kidney - tp_igg_kidney) / 1000
+    d/dt(inter_igg_kidney) <- ((1 - f_recyc) * exo_igg_kidney - cl_kidney_vascular_pinocytosis * c_inter_igg_kidney - (1 - sigma_lymph) * q_lymph_kidney * c_inter_igg_kidney + tp_igg_kidney) / 1000
+    d/dt(e74a_igg_kidney) <- cl_kidney_vascular_pinocytosis * (c_vasc_igg_kidney + c_inter_igg_kidney) / vsub_kidney + koff74 * e74a_iggfc_kidney - kon74 * e74a_igg_kidney * e74a_fcrn_kidney - e74a_igg_kidney / tau
     d/dt(e74a_iggfc_kidney) <- kon74 * e74a_igg_kidney * e74a_fcrn_kidney - koff74 * e74a_iggfc_kidney + (e74b_iggfc_kidney - e74a_iggfc_kidney) / tau
     d/dt(e60_igg_kidney) <- koff60 * e60_iggfc_kidney - kon60_igg * e60_igg_kidney * e60_fcrn_kidney + (e74a_igg_kidney - e60_igg_kidney) / tau
     d/dt(e60_iggfc_kidney) <- kon60_igg * e60_igg_kidney * e60_fcrn_kidney - koff60 * e60_iggfc_kidney + (e74a_iggfc_kidney - e60_iggfc_kidney) / tau
     d/dt(e74b_igg_kidney) <- koff74 * e74b_iggfc_kidney - kon74 * e74b_igg_kidney * e74b_fcrn_kidney - exo_igg_kidney / vsub_kidney
     d/dt(e74b_iggfc_kidney) <- kon74 * e74b_igg_kidney * e74b_fcrn_kidney - koff74 * e74b_iggfc_kidney + (e60_iggfc_kidney - e74b_iggfc_kidney) / tau
-    tp_mab_kidney <- sdiffconv * (pss_mab * l_kidney * (c_vasc_mab_kidney - c_inter_mab_kidney) * dfs_mab + psl_mab * l_kidney * (c_vasc_mab_kidney - c_inter_mab_kidney) * dfl_mab + fjl * l_kidney * (1 - sigma_l_mab) * c_vasc_mab_kidney + fjs * l_kidney * (1 - sigma_s_mab) * c_vasc_mab_kidney)
-    exo_mab_kidney <- spino * clpino_kidney * e74b_mab_kidney
-    d/dt(vasc_mab_kidney) <- (q_kidney * c_arterial_mab - (q_kidney - l_kidney) * c_vasc_mab_kidney - spino * clpino_kidney * c_vasc_mab_kidney + f_recyc * exo_mab_kidney - tp_mab_kidney) / 1000
-    d/dt(inter_mab_kidney) <- ((1 - f_recyc) * exo_mab_kidney - spino * clpino_kidney * c_inter_mab_kidney - (1 - sigma_lymph) * l_kidney * c_inter_mab_kidney + tp_mab_kidney) / 1000
-    d/dt(e74a_mab_kidney) <- spino * clpino_kidney * (c_vasc_mab_kidney + c_inter_mab_kidney) / vsub_kidney + koff74 * e74a_mabfc_kidney - kon74 * e74a_mab_kidney * e74a_fcrn_kidney - e74a_mab_kidney / tau
+    tp_mab_kidney <- sdiffconv * (pss_mab * q_lymph_kidney * (c_vasc_mab_kidney - c_inter_mab_kidney) * dfs_mab + psl_mab * q_lymph_kidney * (c_vasc_mab_kidney - c_inter_mab_kidney) * dfl_mab + fjl * q_lymph_kidney * (1 - sigma_l_mab) * c_vasc_mab_kidney + fjs * q_lymph_kidney * (1 - sigma_s_mab) * c_vasc_mab_kidney)
+    exo_mab_kidney <- spino * cl_kidney_vascular_pinocytosis * e74b_mab_kidney
+    d/dt(vasc_mab_kidney) <- (q_kidney * c_arterial_mab - (q_kidney - q_lymph_kidney) * c_vasc_mab_kidney - spino * cl_kidney_vascular_pinocytosis * c_vasc_mab_kidney + f_recyc * exo_mab_kidney - tp_mab_kidney) / 1000
+    d/dt(inter_mab_kidney) <- ((1 - f_recyc) * exo_mab_kidney - spino * cl_kidney_vascular_pinocytosis * c_inter_mab_kidney - (1 - sigma_lymph) * q_lymph_kidney * c_inter_mab_kidney + tp_mab_kidney) / 1000
+    d/dt(e74a_mab_kidney) <- spino * cl_kidney_vascular_pinocytosis * (c_vasc_mab_kidney + c_inter_mab_kidney) / vsub_kidney + koff74 * e74a_mabfc_kidney - kon74 * e74a_mab_kidney * e74a_fcrn_kidney - e74a_mab_kidney / tau
     d/dt(e74a_mabfc_kidney) <- kon74 * e74a_mab_kidney * e74a_fcrn_kidney - koff74 * e74a_mabfc_kidney + (e74b_mabfc_kidney - e74a_mabfc_kidney) / tau
     d/dt(e60_mab_kidney) <- koff60 * e60_mabfc_kidney - kon60_mab * e60_mab_kidney * e60_fcrn_kidney + (e74a_mab_kidney - e60_mab_kidney) / tau
     d/dt(e60_mabfc_kidney) <- kon60_mab * e60_mab_kidney * e60_fcrn_kidney - koff60 * e60_mabfc_kidney + (e74a_mabfc_kidney - e60_mabfc_kidney) / tau
@@ -1017,21 +1017,21 @@ Hu_2022_mAb_pbpk <- function() {
     d/dt(e60_fcrn_kidney) <- koff60 * (e60_iggfc_kidney + e60_mabfc_kidney) - (kon60_igg * e60_igg_kidney + kon60_mab * e60_mab_kidney) * e60_fcrn_kidney + (e74a_fcrn_kidney - e60_fcrn_kidney) / tau
     d/dt(e74b_fcrn_kidney) <- koff74 * (e74b_iggfc_kidney + e74b_mabfc_kidney) - kon74 * (e74b_igg_kidney + e74b_mab_kidney) * e74b_fcrn_kidney + (e60_fcrn_kidney - e74b_fcrn_kidney) / tau
     # ==== Muscle ====
-    tp_igg_muscle <- (pss_igg * l_muscle * (c_vasc_igg_muscle - c_inter_igg_muscle) * dfs_igg + psl_igg * l_muscle * (c_vasc_igg_muscle - c_inter_igg_muscle) * dfl_igg + fjl * l_muscle * (1 - sigma_l_igg) * c_vasc_igg_muscle + fjs * l_muscle * (1 - sigma_s_igg) * c_vasc_igg_muscle)
-    exo_igg_muscle <- clpino_muscle * e74b_igg_muscle
-    d/dt(vasc_igg_muscle) <- (q_muscle * c_arterial_igg - (q_muscle - l_muscle) * c_vasc_igg_muscle - clpino_muscle * c_vasc_igg_muscle + f_recyc * exo_igg_muscle - tp_igg_muscle) / 1000
-    d/dt(inter_igg_muscle) <- ((1 - f_recyc) * exo_igg_muscle - clpino_muscle * c_inter_igg_muscle - (1 - sigma_lymph) * l_muscle * c_inter_igg_muscle + tp_igg_muscle) / 1000
-    d/dt(e74a_igg_muscle) <- clpino_muscle * (c_vasc_igg_muscle + c_inter_igg_muscle) / vsub_muscle + koff74 * e74a_iggfc_muscle - kon74 * e74a_igg_muscle * e74a_fcrn_muscle - e74a_igg_muscle / tau
+    tp_igg_muscle <- (pss_igg * q_lymph_muscle * (c_vasc_igg_muscle - c_inter_igg_muscle) * dfs_igg + psl_igg * q_lymph_muscle * (c_vasc_igg_muscle - c_inter_igg_muscle) * dfl_igg + fjl * q_lymph_muscle * (1 - sigma_l_igg) * c_vasc_igg_muscle + fjs * q_lymph_muscle * (1 - sigma_s_igg) * c_vasc_igg_muscle)
+    exo_igg_muscle <- cl_muscle_vascular_pinocytosis * e74b_igg_muscle
+    d/dt(vasc_igg_muscle) <- (q_muscle * c_arterial_igg - (q_muscle - q_lymph_muscle) * c_vasc_igg_muscle - cl_muscle_vascular_pinocytosis * c_vasc_igg_muscle + f_recyc * exo_igg_muscle - tp_igg_muscle) / 1000
+    d/dt(inter_igg_muscle) <- ((1 - f_recyc) * exo_igg_muscle - cl_muscle_vascular_pinocytosis * c_inter_igg_muscle - (1 - sigma_lymph) * q_lymph_muscle * c_inter_igg_muscle + tp_igg_muscle) / 1000
+    d/dt(e74a_igg_muscle) <- cl_muscle_vascular_pinocytosis * (c_vasc_igg_muscle + c_inter_igg_muscle) / vsub_muscle + koff74 * e74a_iggfc_muscle - kon74 * e74a_igg_muscle * e74a_fcrn_muscle - e74a_igg_muscle / tau
     d/dt(e74a_iggfc_muscle) <- kon74 * e74a_igg_muscle * e74a_fcrn_muscle - koff74 * e74a_iggfc_muscle + (e74b_iggfc_muscle - e74a_iggfc_muscle) / tau
     d/dt(e60_igg_muscle) <- koff60 * e60_iggfc_muscle - kon60_igg * e60_igg_muscle * e60_fcrn_muscle + (e74a_igg_muscle - e60_igg_muscle) / tau
     d/dt(e60_iggfc_muscle) <- kon60_igg * e60_igg_muscle * e60_fcrn_muscle - koff60 * e60_iggfc_muscle + (e74a_iggfc_muscle - e60_iggfc_muscle) / tau
     d/dt(e74b_igg_muscle) <- koff74 * e74b_iggfc_muscle - kon74 * e74b_igg_muscle * e74b_fcrn_muscle - exo_igg_muscle / vsub_muscle
     d/dt(e74b_iggfc_muscle) <- kon74 * e74b_igg_muscle * e74b_fcrn_muscle - koff74 * e74b_iggfc_muscle + (e60_iggfc_muscle - e74b_iggfc_muscle) / tau
-    tp_mab_muscle <- sdiffconv * (pss_mab * l_muscle * (c_vasc_mab_muscle - c_inter_mab_muscle) * dfs_mab + psl_mab * l_muscle * (c_vasc_mab_muscle - c_inter_mab_muscle) * dfl_mab + fjl * l_muscle * (1 - sigma_l_mab) * c_vasc_mab_muscle + fjs * l_muscle * (1 - sigma_s_mab) * c_vasc_mab_muscle)
-    exo_mab_muscle <- spino * clpino_muscle * e74b_mab_muscle
-    d/dt(vasc_mab_muscle) <- (q_muscle * c_arterial_mab - (q_muscle - l_muscle) * c_vasc_mab_muscle - spino * clpino_muscle * c_vasc_mab_muscle + f_recyc * exo_mab_muscle - tp_mab_muscle) / 1000
-    d/dt(inter_mab_muscle) <- ((1 - f_recyc) * exo_mab_muscle - spino * clpino_muscle * c_inter_mab_muscle - (1 - sigma_lymph) * l_muscle * c_inter_mab_muscle + tp_mab_muscle) / 1000
-    d/dt(e74a_mab_muscle) <- spino * clpino_muscle * (c_vasc_mab_muscle + c_inter_mab_muscle) / vsub_muscle + koff74 * e74a_mabfc_muscle - kon74 * e74a_mab_muscle * e74a_fcrn_muscle - e74a_mab_muscle / tau
+    tp_mab_muscle <- sdiffconv * (pss_mab * q_lymph_muscle * (c_vasc_mab_muscle - c_inter_mab_muscle) * dfs_mab + psl_mab * q_lymph_muscle * (c_vasc_mab_muscle - c_inter_mab_muscle) * dfl_mab + fjl * q_lymph_muscle * (1 - sigma_l_mab) * c_vasc_mab_muscle + fjs * q_lymph_muscle * (1 - sigma_s_mab) * c_vasc_mab_muscle)
+    exo_mab_muscle <- spino * cl_muscle_vascular_pinocytosis * e74b_mab_muscle
+    d/dt(vasc_mab_muscle) <- (q_muscle * c_arterial_mab - (q_muscle - q_lymph_muscle) * c_vasc_mab_muscle - spino * cl_muscle_vascular_pinocytosis * c_vasc_mab_muscle + f_recyc * exo_mab_muscle - tp_mab_muscle) / 1000
+    d/dt(inter_mab_muscle) <- ((1 - f_recyc) * exo_mab_muscle - spino * cl_muscle_vascular_pinocytosis * c_inter_mab_muscle - (1 - sigma_lymph) * q_lymph_muscle * c_inter_mab_muscle + tp_mab_muscle) / 1000
+    d/dt(e74a_mab_muscle) <- spino * cl_muscle_vascular_pinocytosis * (c_vasc_mab_muscle + c_inter_mab_muscle) / vsub_muscle + koff74 * e74a_mabfc_muscle - kon74 * e74a_mab_muscle * e74a_fcrn_muscle - e74a_mab_muscle / tau
     d/dt(e74a_mabfc_muscle) <- kon74 * e74a_mab_muscle * e74a_fcrn_muscle - koff74 * e74a_mabfc_muscle + (e74b_mabfc_muscle - e74a_mabfc_muscle) / tau
     d/dt(e60_mab_muscle) <- koff60 * e60_mabfc_muscle - kon60_mab * e60_mab_muscle * e60_fcrn_muscle + (e74a_mab_muscle - e60_mab_muscle) / tau
     d/dt(e60_mabfc_muscle) <- kon60_mab * e60_mab_muscle * e60_fcrn_muscle - koff60 * e60_mabfc_muscle + (e74a_mabfc_muscle - e60_mabfc_muscle) / tau
@@ -1041,21 +1041,21 @@ Hu_2022_mAb_pbpk <- function() {
     d/dt(e60_fcrn_muscle) <- koff60 * (e60_iggfc_muscle + e60_mabfc_muscle) - (kon60_igg * e60_igg_muscle + kon60_mab * e60_mab_muscle) * e60_fcrn_muscle + (e74a_fcrn_muscle - e60_fcrn_muscle) / tau
     d/dt(e74b_fcrn_muscle) <- koff74 * (e74b_iggfc_muscle + e74b_mabfc_muscle) - kon74 * (e74b_igg_muscle + e74b_mab_muscle) * e74b_fcrn_muscle + (e60_fcrn_muscle - e74b_fcrn_muscle) / tau
     # ==== Skin ====
-    tp_igg_skin <- (pss_igg * l_skin * (c_vasc_igg_skin - c_inter_igg_skin) * dfs_igg + psl_igg * l_skin * (c_vasc_igg_skin - c_inter_igg_skin) * dfl_igg + fjl * l_skin * (1 - sigma_l_igg) * c_vasc_igg_skin + fjs * l_skin * (1 - sigma_s_igg) * c_vasc_igg_skin)
-    exo_igg_skin <- clpino_skin * e74b_igg_skin
-    d/dt(vasc_igg_skin) <- (q_skin * c_arterial_igg - (q_skin - l_skin) * c_vasc_igg_skin - clpino_skin * c_vasc_igg_skin + f_recyc * exo_igg_skin - tp_igg_skin) / 1000
-    d/dt(inter_igg_skin) <- ((1 - f_recyc) * exo_igg_skin - clpino_skin * c_inter_igg_skin - (1 - sigma_lymph) * l_skin * c_inter_igg_skin + tp_igg_skin) / 1000
-    d/dt(e74a_igg_skin) <- clpino_skin * (c_vasc_igg_skin + c_inter_igg_skin) / vsub_skin + koff74 * e74a_iggfc_skin - kon74 * e74a_igg_skin * e74a_fcrn_skin - e74a_igg_skin / tau
+    tp_igg_skin <- (pss_igg * q_lymph_skin * (c_vasc_igg_skin - c_inter_igg_skin) * dfs_igg + psl_igg * q_lymph_skin * (c_vasc_igg_skin - c_inter_igg_skin) * dfl_igg + fjl * q_lymph_skin * (1 - sigma_l_igg) * c_vasc_igg_skin + fjs * q_lymph_skin * (1 - sigma_s_igg) * c_vasc_igg_skin)
+    exo_igg_skin <- cl_skin_vascular_pinocytosis * e74b_igg_skin
+    d/dt(vasc_igg_skin) <- (q_skin * c_arterial_igg - (q_skin - q_lymph_skin) * c_vasc_igg_skin - cl_skin_vascular_pinocytosis * c_vasc_igg_skin + f_recyc * exo_igg_skin - tp_igg_skin) / 1000
+    d/dt(inter_igg_skin) <- ((1 - f_recyc) * exo_igg_skin - cl_skin_vascular_pinocytosis * c_inter_igg_skin - (1 - sigma_lymph) * q_lymph_skin * c_inter_igg_skin + tp_igg_skin) / 1000
+    d/dt(e74a_igg_skin) <- cl_skin_vascular_pinocytosis * (c_vasc_igg_skin + c_inter_igg_skin) / vsub_skin + koff74 * e74a_iggfc_skin - kon74 * e74a_igg_skin * e74a_fcrn_skin - e74a_igg_skin / tau
     d/dt(e74a_iggfc_skin) <- kon74 * e74a_igg_skin * e74a_fcrn_skin - koff74 * e74a_iggfc_skin + (e74b_iggfc_skin - e74a_iggfc_skin) / tau
     d/dt(e60_igg_skin) <- koff60 * e60_iggfc_skin - kon60_igg * e60_igg_skin * e60_fcrn_skin + (e74a_igg_skin - e60_igg_skin) / tau
     d/dt(e60_iggfc_skin) <- kon60_igg * e60_igg_skin * e60_fcrn_skin - koff60 * e60_iggfc_skin + (e74a_iggfc_skin - e60_iggfc_skin) / tau
     d/dt(e74b_igg_skin) <- koff74 * e74b_iggfc_skin - kon74 * e74b_igg_skin * e74b_fcrn_skin - exo_igg_skin / vsub_skin
     d/dt(e74b_iggfc_skin) <- kon74 * e74b_igg_skin * e74b_fcrn_skin - koff74 * e74b_iggfc_skin + (e60_iggfc_skin - e74b_iggfc_skin) / tau
-    tp_mab_skin <- sdiffconv * (pss_mab * l_skin * (c_vasc_mab_skin - c_inter_mab_skin) * dfs_mab + psl_mab * l_skin * (c_vasc_mab_skin - c_inter_mab_skin) * dfl_mab + fjl * l_skin * (1 - sigma_l_mab) * c_vasc_mab_skin + fjs * l_skin * (1 - sigma_s_mab) * c_vasc_mab_skin)
-    exo_mab_skin <- spino * clpino_skin * e74b_mab_skin
-    d/dt(vasc_mab_skin) <- (q_skin * c_arterial_mab - (q_skin - l_skin) * c_vasc_mab_skin - spino * clpino_skin * c_vasc_mab_skin + f_recyc * exo_mab_skin - tp_mab_skin) / 1000
-    d/dt(inter_mab_skin) <- ((1 - f_recyc) * exo_mab_skin - spino * clpino_skin * c_inter_mab_skin - (1 - sigma_lymph) * l_skin * c_inter_mab_skin + tp_mab_skin) / 1000
-    d/dt(e74a_mab_skin) <- spino * clpino_skin * (c_vasc_mab_skin + c_inter_mab_skin) / vsub_skin + koff74 * e74a_mabfc_skin - kon74 * e74a_mab_skin * e74a_fcrn_skin - e74a_mab_skin / tau
+    tp_mab_skin <- sdiffconv * (pss_mab * q_lymph_skin * (c_vasc_mab_skin - c_inter_mab_skin) * dfs_mab + psl_mab * q_lymph_skin * (c_vasc_mab_skin - c_inter_mab_skin) * dfl_mab + fjl * q_lymph_skin * (1 - sigma_l_mab) * c_vasc_mab_skin + fjs * q_lymph_skin * (1 - sigma_s_mab) * c_vasc_mab_skin)
+    exo_mab_skin <- spino * cl_skin_vascular_pinocytosis * e74b_mab_skin
+    d/dt(vasc_mab_skin) <- (q_skin * c_arterial_mab - (q_skin - q_lymph_skin) * c_vasc_mab_skin - spino * cl_skin_vascular_pinocytosis * c_vasc_mab_skin + f_recyc * exo_mab_skin - tp_mab_skin) / 1000
+    d/dt(inter_mab_skin) <- ((1 - f_recyc) * exo_mab_skin - spino * cl_skin_vascular_pinocytosis * c_inter_mab_skin - (1 - sigma_lymph) * q_lymph_skin * c_inter_mab_skin + tp_mab_skin) / 1000
+    d/dt(e74a_mab_skin) <- spino * cl_skin_vascular_pinocytosis * (c_vasc_mab_skin + c_inter_mab_skin) / vsub_skin + koff74 * e74a_mabfc_skin - kon74 * e74a_mab_skin * e74a_fcrn_skin - e74a_mab_skin / tau
     d/dt(e74a_mabfc_skin) <- kon74 * e74a_mab_skin * e74a_fcrn_skin - koff74 * e74a_mabfc_skin + (e74b_mabfc_skin - e74a_mabfc_skin) / tau
     d/dt(e60_mab_skin) <- koff60 * e60_mabfc_skin - kon60_mab * e60_mab_skin * e60_fcrn_skin + (e74a_mab_skin - e60_mab_skin) / tau
     d/dt(e60_mabfc_skin) <- kon60_mab * e60_mab_skin * e60_fcrn_skin - koff60 * e60_mabfc_skin + (e74a_mabfc_skin - e60_mabfc_skin) / tau
@@ -1065,21 +1065,21 @@ Hu_2022_mAb_pbpk <- function() {
     d/dt(e60_fcrn_skin) <- koff60 * (e60_iggfc_skin + e60_mabfc_skin) - (kon60_igg * e60_igg_skin + kon60_mab * e60_mab_skin) * e60_fcrn_skin + (e74a_fcrn_skin - e60_fcrn_skin) / tau
     d/dt(e74b_fcrn_skin) <- koff74 * (e74b_iggfc_skin + e74b_mabfc_skin) - kon74 * (e74b_igg_skin + e74b_mab_skin) * e74b_fcrn_skin + (e60_fcrn_skin - e74b_fcrn_skin) / tau
     # ==== Other ====
-    tp_igg_other <- (pss_igg * l_other * (c_vasc_igg_other - c_inter_igg_other) * dfs_igg + psl_igg * l_other * (c_vasc_igg_other - c_inter_igg_other) * dfl_igg + fjl * l_other * (1 - sigma_l_igg) * c_vasc_igg_other + fjs * l_other * (1 - sigma_s_igg) * c_vasc_igg_other)
-    exo_igg_other <- clpino_other * e74b_igg_other
-    d/dt(vasc_igg_other) <- (q_other * c_arterial_igg - (q_other - l_other) * c_vasc_igg_other - clpino_other * c_vasc_igg_other + f_recyc * exo_igg_other - tp_igg_other) / 1000
-    d/dt(inter_igg_other) <- ((1 - f_recyc) * exo_igg_other - clpino_other * c_inter_igg_other - (1 - sigma_lymph) * l_other * c_inter_igg_other + tp_igg_other) / 1000
-    d/dt(e74a_igg_other) <- clpino_other * (c_vasc_igg_other + c_inter_igg_other) / vsub_other + koff74 * e74a_iggfc_other - kon74 * e74a_igg_other * e74a_fcrn_other - e74a_igg_other / tau
+    tp_igg_other <- (pss_igg * q_lymph_other * (c_vasc_igg_other - c_inter_igg_other) * dfs_igg + psl_igg * q_lymph_other * (c_vasc_igg_other - c_inter_igg_other) * dfl_igg + fjl * q_lymph_other * (1 - sigma_l_igg) * c_vasc_igg_other + fjs * q_lymph_other * (1 - sigma_s_igg) * c_vasc_igg_other)
+    exo_igg_other <- cl_other_vascular_pinocytosis * e74b_igg_other
+    d/dt(vasc_igg_other) <- (q_other * c_arterial_igg - (q_other - q_lymph_other) * c_vasc_igg_other - cl_other_vascular_pinocytosis * c_vasc_igg_other + f_recyc * exo_igg_other - tp_igg_other) / 1000
+    d/dt(inter_igg_other) <- ((1 - f_recyc) * exo_igg_other - cl_other_vascular_pinocytosis * c_inter_igg_other - (1 - sigma_lymph) * q_lymph_other * c_inter_igg_other + tp_igg_other) / 1000
+    d/dt(e74a_igg_other) <- cl_other_vascular_pinocytosis * (c_vasc_igg_other + c_inter_igg_other) / vsub_other + koff74 * e74a_iggfc_other - kon74 * e74a_igg_other * e74a_fcrn_other - e74a_igg_other / tau
     d/dt(e74a_iggfc_other) <- kon74 * e74a_igg_other * e74a_fcrn_other - koff74 * e74a_iggfc_other + (e74b_iggfc_other - e74a_iggfc_other) / tau
     d/dt(e60_igg_other) <- koff60 * e60_iggfc_other - kon60_igg * e60_igg_other * e60_fcrn_other + (e74a_igg_other - e60_igg_other) / tau
     d/dt(e60_iggfc_other) <- kon60_igg * e60_igg_other * e60_fcrn_other - koff60 * e60_iggfc_other + (e74a_iggfc_other - e60_iggfc_other) / tau
     d/dt(e74b_igg_other) <- koff74 * e74b_iggfc_other - kon74 * e74b_igg_other * e74b_fcrn_other - exo_igg_other / vsub_other
     d/dt(e74b_iggfc_other) <- kon74 * e74b_igg_other * e74b_fcrn_other - koff74 * e74b_iggfc_other + (e60_iggfc_other - e74b_iggfc_other) / tau
-    tp_mab_other <- sdiffconv * (pss_mab * l_other * (c_vasc_mab_other - c_inter_mab_other) * dfs_mab + psl_mab * l_other * (c_vasc_mab_other - c_inter_mab_other) * dfl_mab + fjl * l_other * (1 - sigma_l_mab) * c_vasc_mab_other + fjs * l_other * (1 - sigma_s_mab) * c_vasc_mab_other)
-    exo_mab_other <- spino * clpino_other * e74b_mab_other
-    d/dt(vasc_mab_other) <- (q_other * c_arterial_mab - (q_other - l_other) * c_vasc_mab_other - spino * clpino_other * c_vasc_mab_other + f_recyc * exo_mab_other - tp_mab_other) / 1000
-    d/dt(inter_mab_other) <- ((1 - f_recyc) * exo_mab_other - spino * clpino_other * c_inter_mab_other - (1 - sigma_lymph) * l_other * c_inter_mab_other + tp_mab_other) / 1000
-    d/dt(e74a_mab_other) <- spino * clpino_other * (c_vasc_mab_other + c_inter_mab_other) / vsub_other + koff74 * e74a_mabfc_other - kon74 * e74a_mab_other * e74a_fcrn_other - e74a_mab_other / tau
+    tp_mab_other <- sdiffconv * (pss_mab * q_lymph_other * (c_vasc_mab_other - c_inter_mab_other) * dfs_mab + psl_mab * q_lymph_other * (c_vasc_mab_other - c_inter_mab_other) * dfl_mab + fjl * q_lymph_other * (1 - sigma_l_mab) * c_vasc_mab_other + fjs * q_lymph_other * (1 - sigma_s_mab) * c_vasc_mab_other)
+    exo_mab_other <- spino * cl_other_vascular_pinocytosis * e74b_mab_other
+    d/dt(vasc_mab_other) <- (q_other * c_arterial_mab - (q_other - q_lymph_other) * c_vasc_mab_other - spino * cl_other_vascular_pinocytosis * c_vasc_mab_other + f_recyc * exo_mab_other - tp_mab_other) / 1000
+    d/dt(inter_mab_other) <- ((1 - f_recyc) * exo_mab_other - spino * cl_other_vascular_pinocytosis * c_inter_mab_other - (1 - sigma_lymph) * q_lymph_other * c_inter_mab_other + tp_mab_other) / 1000
+    d/dt(e74a_mab_other) <- spino * cl_other_vascular_pinocytosis * (c_vasc_mab_other + c_inter_mab_other) / vsub_other + koff74 * e74a_mabfc_other - kon74 * e74a_mab_other * e74a_fcrn_other - e74a_mab_other / tau
     d/dt(e74a_mabfc_other) <- kon74 * e74a_mab_other * e74a_fcrn_other - koff74 * e74a_mabfc_other + (e74b_mabfc_other - e74a_mabfc_other) / tau
     d/dt(e60_mab_other) <- koff60 * e60_mabfc_other - kon60_mab * e60_mab_other * e60_fcrn_other + (e74a_mab_other - e60_mab_other) / tau
     d/dt(e60_mabfc_other) <- kon60_mab * e60_mab_other * e60_fcrn_other - koff60 * e60_mabfc_other + (e74a_mabfc_other - e60_mabfc_other) / tau
@@ -1090,15 +1090,15 @@ Hu_2022_mAb_pbpk <- function() {
     d/dt(e74b_fcrn_other) <- koff74 * (e74b_iggfc_other + e74b_mabfc_other) - kon74 * (e74b_igg_other + e74b_mab_other) * e74b_fcrn_other + (e60_fcrn_other - e74b_fcrn_other) / tau
 
     # ==== Central venous and arterial plasma (Supplement S5, Plasma) ====
-    d/dt(venous_igg) <- igg0 + ((q_liver + q_gut - l_gi + q_spleen - l_spleen - l_liver) * c_vasc_igg_liver + (q_heart - l_heart) * c_vasc_igg_heart + (q_kidney - l_kidney) * c_vasc_igg_kidney + (q_muscle - l_muscle) * c_vasc_igg_muscle + (q_skin - l_skin) * c_vasc_igg_skin + (q_other - l_other) * c_vasc_igg_other - q_lung * c_venous_igg + q_lymves * c_lymves_igg) / 1000
-    d/dt(arterial_igg) <- ((q_lung - l_lung) * c_vasc_igg_lung - (q_heart + q_liver + q_spleen + q_gut + q_kidney + q_muscle + q_skin + q_other) * c_arterial_igg) / 1000
-    d/dt(venous_mab) <- ((q_liver + q_gut - l_gi + q_spleen - l_spleen - l_liver) * c_vasc_mab_liver + (q_heart - l_heart) * c_vasc_mab_heart + (q_kidney - l_kidney) * c_vasc_mab_kidney + (q_muscle - l_muscle) * c_vasc_mab_muscle + (q_skin - l_skin) * c_vasc_mab_skin + (q_other - l_other) * c_vasc_mab_other - q_lung * c_venous_mab + q_lymves * c_lymves_mab) / 1000
-    d/dt(arterial_mab) <- ((q_lung - l_lung) * c_vasc_mab_lung - (q_heart + q_liver + q_spleen + q_gut + q_kidney + q_muscle + q_skin + q_other) * c_arterial_mab) / 1000
+    d/dt(venous_igg) <- igg0 + ((q_liver + q_gut - q_lymph_gut + q_spleen - q_lymph_spleen - q_lymph_liver) * c_vasc_igg_liver + (q_heart - q_lymph_heart) * c_vasc_igg_heart + (q_kidney - q_lymph_kidney) * c_vasc_igg_kidney + (q_muscle - q_lymph_muscle) * c_vasc_igg_muscle + (q_skin - q_lymph_skin) * c_vasc_igg_skin + (q_other - q_lymph_other) * c_vasc_igg_other - q_lung * c_venous_igg + q_lymves * c_lymves_igg) / 1000
+    d/dt(arterial_igg) <- ((q_lung - q_lymph_lung) * c_vasc_igg_lung - (q_heart + q_liver + q_spleen + q_gut + q_kidney + q_muscle + q_skin + q_other) * c_arterial_igg) / 1000
+    d/dt(venous_mab) <- ((q_liver + q_gut - q_lymph_gut + q_spleen - q_lymph_spleen - q_lymph_liver) * c_vasc_mab_liver + (q_heart - q_lymph_heart) * c_vasc_mab_heart + (q_kidney - q_lymph_kidney) * c_vasc_mab_kidney + (q_muscle - q_lymph_muscle) * c_vasc_mab_muscle + (q_skin - q_lymph_skin) * c_vasc_mab_skin + (q_other - q_lymph_other) * c_vasc_mab_other - q_lung * c_venous_mab + q_lymves * c_lymves_mab) / 1000
+    d/dt(arterial_mab) <- ((q_lung - q_lymph_lung) * c_vasc_mab_lung - (q_heart + q_liver + q_spleen + q_gut + q_kidney + q_muscle + q_skin + q_other) * c_arterial_mab) / 1000
 
     # ==== Lymph node and lymphatic vessel (Hu & D'Argenio 2020 Eqs. 23-26) ====
-    d/dt(lymnode_igg) <- ((1 - sigma_lymph) * l_lung * c_inter_igg_lung + (1 - sigma_lymph) * l_heart * c_inter_igg_heart + (1 - sigma_lymph) * l_liver * c_inter_igg_liver + (1 - sigma_lymph) * l_spleen * c_inter_igg_spleen + (1 - sigma_lymph) * l_gi * c_inter_igg_gi + (1 - sigma_lymph) * l_kidney * c_inter_igg_kidney + (1 - sigma_lymph) * l_muscle * c_inter_igg_muscle + (1 - sigma_lymph) * l_skin * c_inter_igg_skin + (1 - sigma_lymph) * l_other * c_inter_igg_other) / 1000 - k_lymnode * lymnode_igg
+    d/dt(lymnode_igg) <- ((1 - sigma_lymph) * q_lymph_lung * c_inter_igg_lung + (1 - sigma_lymph) * q_lymph_heart * c_inter_igg_heart + (1 - sigma_lymph) * q_lymph_liver * c_inter_igg_liver + (1 - sigma_lymph) * q_lymph_spleen * c_inter_igg_spleen + (1 - sigma_lymph) * q_lymph_gut * c_inter_igg_gi + (1 - sigma_lymph) * q_lymph_kidney * c_inter_igg_kidney + (1 - sigma_lymph) * q_lymph_muscle * c_inter_igg_muscle + (1 - sigma_lymph) * q_lymph_skin * c_inter_igg_skin + (1 - sigma_lymph) * q_lymph_other * c_inter_igg_other) / 1000 - k_lymnode * lymnode_igg
     d/dt(lymves_igg) <- k_lymnode * lymnode_igg - q_lymves * c_lymves_igg / 1000
-    d/dt(lymnode_mab) <- ((1 - sigma_lymph) * l_lung * c_inter_mab_lung + (1 - sigma_lymph) * l_heart * c_inter_mab_heart + (1 - sigma_lymph) * l_liver * c_inter_mab_liver + (1 - sigma_lymph) * l_spleen * c_inter_mab_spleen + (1 - sigma_lymph) * l_gi * c_inter_mab_gi + (1 - sigma_lymph) * l_kidney * c_inter_mab_kidney + (1 - sigma_lymph) * l_muscle * c_inter_mab_muscle + (1 - sigma_lymph) * l_skin * c_inter_mab_skin + (1 - sigma_lymph) * l_other * c_inter_mab_other) / 1000 - k_lymnode * lymnode_mab
+    d/dt(lymnode_mab) <- ((1 - sigma_lymph) * q_lymph_lung * c_inter_mab_lung + (1 - sigma_lymph) * q_lymph_heart * c_inter_mab_heart + (1 - sigma_lymph) * q_lymph_liver * c_inter_mab_liver + (1 - sigma_lymph) * q_lymph_spleen * c_inter_mab_spleen + (1 - sigma_lymph) * q_lymph_gut * c_inter_mab_gi + (1 - sigma_lymph) * q_lymph_kidney * c_inter_mab_kidney + (1 - sigma_lymph) * q_lymph_muscle * c_inter_mab_muscle + (1 - sigma_lymph) * q_lymph_skin * c_inter_mab_skin + (1 - sigma_lymph) * q_lymph_other * c_inter_mab_other) / 1000 - k_lymnode * lymnode_mab
     d/dt(lymves_mab) <- k_lymnode * lymnode_mab - q_lymves * c_lymves_mab / 1000
 
     # ==== Initial conditions ====

@@ -111,7 +111,7 @@ om <- ui_pk$omega
 cv <- function(nm) 100 * sqrt(exp(om[nm, nm]) - 1)
 omega_tab <- data.frame(
   eta = c("etaiov_cl_1", "etalvc", "etalka", "etaiov_mtt_1",
-          "etaiov_logitfdepot_1", "etalq", "etalppc"),
+          "etaiov_logitfdepot_1", "etalq", "etalkp_csf"),
   printed = c(24.8, 147, 88.3, 67.7, 134, 126, 36.3)
 )
 omega_tab$recomputed <- vapply(omega_tab$eta, cv, numeric(1))
@@ -252,7 +252,7 @@ csf_ratio <- function(prot) {
 r_med <- csf_ratio(1.65)
 r_hi <- csf_ratio(16.5)
 c(median_protein = r_med, tenfold_protein = r_hi, ratio = r_hi / r_med)
-stopifnot(abs(r_med / exp(ui_pk$theta[["lppc"]]) - 1) < 1e-3)
+stopifnot(abs(r_med / exp(ui_pk$theta[["lkp_csf"]]) - 1) < 1e-3)
 stopifnot(abs(r_hi / r_med - (1 + 0.630943 / log10(165))) < 1e-3)
 ```
 

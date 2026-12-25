@@ -179,7 +179,7 @@ Kozielska_2012_risperidone_rat <- function() {
     label("Intercompartmental clearance, paliperidone QPALI (L/h/kg)") # Table II: QPALI = 0.269 (RSE 128%)
 
     # ----- Brain PK and receptor binding: Table III -----
-    lcl_bev <- log(2.13)
+    lcl_bbb_passive <- log(2.13)
     label("Passive BBB clearance CLbev, shared by risperidone and paliperidone (L/h/kg)") # Table III: CLbev-RIS = CLbev-PALI = 2.13 (RSE 29%)
     lcl_efflux <- log(9.97)
     label("Active BBB efflux clearance, risperidone CLefflux-RIS (L/h/kg)") # Table III: CLefflux-RIS = 9.97 (RSE 28%)
@@ -207,9 +207,9 @@ Kozielska_2012_risperidone_rat <- function() {
     label("Striatum volume Vstr (L/kg)") # Methods: 0.0002 L/kg (refs 17, 18)
     lvcor <- fixed(log(0.0035))
     label("Frontal cortex volume Vcor (L/kg)") # Methods: 0.0035 L/kg (ref 22)
-    lcl_bv <- fixed(log(0.312))
+    lcl_plasma_brain_vascular <- fixed(log(0.312))
     label("Plasma to brain vascular clearance CLbv = cerebral blood flow, both drugs (L/h/kg)") # Methods: 0.312 L/h/kg (ref 17)
-    lcl_str <- fixed(log(500))
+    lcl_brain_extravascular_striatum <- fixed(log(500))
     label("Brain extravascular to striatum clearance CLstr (L/h/kg)") # Methods: fixed to a high value, 500 L/h/kg
     lcl_cor <- fixed(log(500))
     label("Brain extravascular to frontal cortex clearance CLcor (L/h/kg)") # Methods: 'As for striatum, we assumed fast equilibration'; value assumed equal to CLstr = 500
@@ -276,11 +276,11 @@ Kozielska_2012_risperidone_rat <- function() {
     v_brain_extravascular <- exp(lv_brain_extravascular)
     vstr <- exp(lvstr)
     vcor <- exp(lvcor)
-    cl_bv <- exp(lcl_bv)
-    cl_bev <- exp(lcl_bev)
+    cl_plasma_brain_vascular <- exp(lcl_plasma_brain_vascular)
+    cl_bbb_passive <- exp(lcl_bbb_passive)
     cl_efflux <- exp(lcl_efflux)
     cl_efflux_9oh <- exp(lcl_efflux_9oh)
-    cl_str <- exp(lcl_str)
+    cl_brain_extravascular_striatum <- exp(lcl_brain_extravascular_striatum)
     cl_cor <- exp(lcl_cor)
     kd_d2 <- exp(lkd_d2)
     koff_d2 <- exp(lkoff_d2)
@@ -326,15 +326,15 @@ Kozielska_2012_risperidone_rat <- function() {
     # ----- Brain kinetics and receptor binding, risperidone (Appendix) -----
     # Plasma loses no drug to the brain (the plasma equations carry no brain
     # term). Only unbound drug crosses the BBB; efflux is linear.
-    d/dt(brain_vascular) <- cl_bv * Cp - cl_bv * Cbv -
-      cl_bev * fu_plasma * Cbv + cl_bev * fu_brain * Cbev +
+    d/dt(brain_vascular) <- cl_plasma_brain_vascular * Cp - cl_plasma_brain_vascular * Cbv -
+      cl_bbb_passive * fu_plasma * Cbv + cl_bbb_passive * fu_brain * Cbev +
       cl_efflux * fu_brain * Cbev
-    d/dt(brain_extravascular) <- cl_bev * fu_plasma * Cbv -
-      cl_bev * fu_brain * Cbev - cl_efflux * fu_brain * Cbev -
-      cl_str * fu_brain * Cbev + cl_str * fu_brain * Cstr -
+    d/dt(brain_extravascular) <- cl_bbb_passive * fu_plasma * Cbv -
+      cl_bbb_passive * fu_brain * Cbev - cl_efflux * fu_brain * Cbev -
+      cl_brain_extravascular_striatum * fu_brain * Cbev + cl_brain_extravascular_striatum * fu_brain * Cstr -
       cl_cor * fu_brain * Cbev + cl_cor * fu_brain * Ccor
-    d/dt(brain_striatum) <- cl_str * fu_brain * Cbev -
-      cl_str * fu_brain * Cstr -
+    d/dt(brain_striatum) <- cl_brain_extravascular_striatum * fu_brain * Cbev -
+      cl_brain_extravascular_striatum * fu_brain * Cstr -
       kon_d2 * fu_brain * brain_striatum * free_d2 + koff_d2 * complex_d2
     d/dt(complex_d2) <- kon_d2 * fu_brain * brain_striatum * free_d2 -
       koff_d2 * complex_d2
@@ -346,16 +346,16 @@ Kozielska_2012_risperidone_rat <- function() {
       koff_5ht2a * complex_5ht2a
 
     # ----- Brain kinetics and receptor binding, paliperidone (Appendix) -----
-    d/dt(brain_vascular_9oh) <- cl_bv * Cp_9oh - cl_bv * Cbv_9oh -
-      cl_bev * fu_plasma_9oh * Cbv_9oh + cl_bev * fu_brain_9oh * Cbev_9oh +
+    d/dt(brain_vascular_9oh) <- cl_plasma_brain_vascular * Cp_9oh - cl_plasma_brain_vascular * Cbv_9oh -
+      cl_bbb_passive * fu_plasma_9oh * Cbv_9oh + cl_bbb_passive * fu_brain_9oh * Cbev_9oh +
       cl_efflux_9oh * fu_brain_9oh * Cbev_9oh
-    d/dt(brain_extravascular_9oh) <- cl_bev * fu_plasma_9oh * Cbv_9oh -
-      cl_bev * fu_brain_9oh * Cbev_9oh -
+    d/dt(brain_extravascular_9oh) <- cl_bbb_passive * fu_plasma_9oh * Cbv_9oh -
+      cl_bbb_passive * fu_brain_9oh * Cbev_9oh -
       cl_efflux_9oh * fu_brain_9oh * Cbev_9oh -
-      cl_str * fu_brain_9oh * Cbev_9oh + cl_str * fu_brain_9oh * Cstr_9oh -
+      cl_brain_extravascular_striatum * fu_brain_9oh * Cbev_9oh + cl_brain_extravascular_striatum * fu_brain_9oh * Cstr_9oh -
       cl_cor * fu_brain_9oh * Cbev_9oh + cl_cor * fu_brain_9oh * Ccor_9oh
-    d/dt(brain_striatum_9oh) <- cl_str * fu_brain_9oh * Cbev_9oh -
-      cl_str * fu_brain_9oh * Cstr_9oh -
+    d/dt(brain_striatum_9oh) <- cl_brain_extravascular_striatum * fu_brain_9oh * Cbev_9oh -
+      cl_brain_extravascular_striatum * fu_brain_9oh * Cstr_9oh -
       kon_d2 * fu_brain_9oh * brain_striatum_9oh * free_d2 +
       koff_d2 * complex_d2_9oh
     d/dt(complex_d2_9oh) <- kon_d2 * fu_brain_9oh * brain_striatum_9oh * free_d2 -

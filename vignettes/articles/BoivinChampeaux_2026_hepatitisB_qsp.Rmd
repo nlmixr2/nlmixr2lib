@@ -194,7 +194,7 @@ local sensitivity analysis (Figure 5) ranked as most influential.
 ```{r param-table}
 lsa_params <- c(
   "k_cccdna_inc", "k_hbv_intern", "ntcp", "kd_hbv", "f_cccdna",
-  "kdeg_HBV_LV", "kdeg_HBV_PL", "klv_pl_hbv", "f_liver_vasc", "kdeath_iHep",
+  "kdeg_HBV_LV", "kdeg_HBV_PL", "klv_pl_hbv", "fvasc_liver", "kdeath_iHep",
   "kprol_pb", "kdeath_plasmablasts", "emax_il4_pbprol", "emax_il21_pbdiff",
   "kdeath_Bnaive_LN", "ec50_il4_pbprol", "kprod_ab_hbs", "n_pb", "mtt_pb",
   "kdiff_cd8_ln", "kdeath_eCD8", "n_hbv_mdc", "max_hep_lv"
@@ -202,7 +202,7 @@ lsa_params <- c(
 published <- c(
   k_cccdna_inc = 0.0024, k_hbv_intern = 7.33, ntcp = 225, kd_hbv = 450,
   f_cccdna = 0.99, kdeg_HBV_LV = 0.67, kdeg_HBV_PL = 0.67, klv_pl_hbv = 1,
-  f_liver_vasc = 0.15, kdeath_iHep = 0.062, kprol_pb = 0.3333,
+  fvasc_liver = 0.15, kdeath_iHep = 0.062, kprol_pb = 0.3333,
   kdeath_plasmablasts = 0.2518, emax_il4_pbprol = 1.8, emax_il21_pbdiff = 1.5,
   kdeath_Bnaive_LN = 0.2, ec50_il4_pbprol = 20, kprod_ab_hbs = 1.5e6,
   n_pb = 2, mtt_pb = 9.5, kdiff_cd8_ln = 0.0012, kdeath_eCD8 = 0.03,

@@ -327,23 +327,23 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     # Partition coefficients -- SI2 'Physicochemical parameters'
     # (QPPR of DeJongh et al. 1997, reference 2 in SI2)
     # =====================================================================
-    pidai <- fixed(1.29)
+    pc_intestine_dai <- fixed(1.29)
     label("Daidzein intestine/blood partition coefficient (unitless)") # SI2, PIDAI
-    pldai <- fixed(1.29)
+    pc_liver_dai <- fixed(1.29)
     label("Daidzein liver/blood partition coefficient (unitless)") # SI2, PLDAI
-    prdai <- fixed(1.29)
+    pc_rapidly_perfused_dai <- fixed(1.29)
     label("Daidzein rapidly perfused tissue/blood partition coefficient (unitless)") # SI2, PRDAI
-    psdai <- fixed(0.56)
+    pc_slowly_perfused_dai <- fixed(0.56)
     label("Daidzein slowly perfused tissue/blood partition coefficient (unitless)") # SI2, PSDAI
-    pfdai <- fixed(39.9)
+    pc_fat_dai <- fixed(39.9)
     label("Daidzein fat/blood partition coefficient (unitless)") # SI2, PFDAI
-    plequ <- fixed(1.83)
+    pc_liver_equ <- fixed(1.83)
     label("S-equol liver/blood partition coefficient (unitless)") # SI2, PLEQU
-    prequ <- fixed(1.83)
+    pc_rapidly_perfused_equ <- fixed(1.83)
     label("S-equol rapidly perfused tissue/blood partition coefficient (unitless)") # SI2, PREQU
-    psequ <- fixed(0.65)
+    pc_slowly_perfused_equ <- fixed(0.65)
     label("S-equol slowly perfused tissue/blood partition coefficient (unitless)") # SI2, PSEQU
-    pfequ <- fixed(77.2)
+    pc_fat_equ <- fixed(77.2)
     label("S-equol fat/blood partition coefficient (unitless)") # SI2, PFEQU
 
     # =====================================================================
@@ -370,11 +370,11 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     # Small-intestine daidzein phase-II kinetics -- SI2 (Islam et al. 2014)
     # unscaled Vmax {nmol/min/mg S9 protein}; Km {umol/L}
     # =====================================================================
-    vmaxsidai7gc <- fixed(0.2)
+    vmax_sidai7gc <- fixed(0.2)
     label("Unscaled Vmax, daidzein-7-O-glucuronide by small intestine; per mg S9 (nmol/min/mg)") # SI2, VmaxSIDAI7Gc (reference 6)
-    vmaxsidai4igc <- fixed(0.1)
+    vmax_sidai4igc <- fixed(0.1)
     label("Unscaled Vmax, daidzein-4'-O-glucuronide by small intestine; per mg S9 (nmol/min/mg)") # SI2, VmaxSIDAI4iGc (reference 6)
-    vmaxsidaisc <- fixed(0.02)
+    vmax_sidaisc <- fixed(0.02)
     label("Unscaled Vmax, daidzein sulfate by small intestine; per mg S9 (nmol/min/mg)") # SI2, VmaxSIDAISc (reference 6)
     kmsidai7g <- fixed(2.7)
     label("Km, daidzein-7-O-glucuronide by small intestine (umol/L)") # SI2, KmSIDAI7G (reference 6)
@@ -387,11 +387,11 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     # Large-intestine (microbial) daidzein kinetics -- Table 2, S-equol
     # PRODUCER column; unscaled Vmax {umol/h/g feces}; Km {umol/L}
     # =====================================================================
-    vmaxlidhdc <- fixed(0.024)
+    vmax_lidhdc <- fixed(0.024)
     label("Unscaled Vmax, DHD formation by gut microbiota; feces (umol/h/g)") # Table 2, producers DHD Vmax 0.024; SI2 VmaxLIDHDc
-    vmaxliequc <- fixed(0.009)
+    vmax_liequc <- fixed(0.009)
     label("Unscaled Vmax, S-equol formation by gut microbiota; feces (umol/h/g)") # Table 2, producers S-equol Vmax 0.009; SI2 VmaxLIEQUc. Set to 0 for nonproducers.
-    vmaxliodmac <- fixed(0.001)
+    vmax_liodmac <- fixed(0.001)
     label("Unscaled Vmax, O-DMA formation by gut microbiota; feces (umol/h/g)") # Table 2, producers O-DMA Vmax 0.001; SI2 VmaxLIODMAc
     kmlidhd <- fixed(6.239)
     label("Km, DHD formation by gut microbiota (umol/L)") # SI2, KmLIDHD (Table 2 producers DHD Km 6.24)
@@ -404,11 +404,11 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     # Liver daidzein phase-II kinetics -- SI2 (Islam et al. 2014)
     # unscaled Vmax {nmol/min/mg S9 protein}; Km {umol/L}
     # =====================================================================
-    vmaxldai7gc <- fixed(1.0)
+    vmax_ldai7gc <- fixed(1.0)
     label("Unscaled Vmax, daidzein-7-O-glucuronide by liver; per mg S9 (nmol/min/mg)") # SI2, VmaxLDAI7Gc (reference 6)
-    vmaxldai4igc <- fixed(0.2)
+    vmax_ldai4igc <- fixed(0.2)
     label("Unscaled Vmax, daidzein-4'-O-glucuronide by liver; per mg S9 (nmol/min/mg)") # SI2, VmaxLDAI4iGc (reference 6)
-    vmaxldaisc <- fixed(0.02)
+    vmax_ldaisc <- fixed(0.02)
     label("Unscaled Vmax, daidzein sulfate by liver; per mg S9 (nmol/min/mg)") # SI2, VmaxLDAISc (reference 6)
     kmldai7g <- fixed(18.9)
     label("Km, daidzein-7-O-glucuronide by liver (umol/L)") # SI2, KmLDAI7G (reference 6)
@@ -421,11 +421,11 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     # Liver S-equol phase-II kinetics -- Table 3; from human liver S9
     # incubations. unscaled Vmax {nmol/min/mg S9 protein}; Km {umol/L}
     # =====================================================================
-    vmaxlequg1c <- fixed(4.62)
+    vmax_lequg1c <- fixed(4.62)
     label("Unscaled Vmax, S-equol glucuronide-1 by liver; per mg S9 (nmol/min/mg)") # Table 3, S-equol glucuronide-1 Vmax 4.62; SI2 VmaxLEQUG1c
-    vmaxlequg2c <- fixed(0.61)
+    vmax_lequg2c <- fixed(0.61)
     label("Unscaled Vmax, S-equol glucuronide-2 by liver; per mg S9 (nmol/min/mg)") # Table 3, S-equol glucuronide-2 Vmax 0.61; SI2 VmaxLEQUG2c
-    vmaxlequsc <- fixed(9.24)
+    vmax_lequsc <- fixed(9.24)
     label("Unscaled Vmax, S-equol sulfate by liver; per mg S9 (nmol/min/mg)") # Table 3, S-equol sulfate Vmax 9.24; SI2 VmaxLEQUSc
     kmlequg1 <- fixed(20.28)
     label("Km, S-equol glucuronide-1 by liver (umol/L)") # Table 3, S-equol glucuronide-1 Km 20.28; SI2 KmLEQUG1
@@ -458,46 +458,46 @@ Wang_2022_daidzein_equol_pbpk <- function() {
 
     # ---- scaled Vmax values (umol/h) ------------------------------------
     # Small-intestine S9: nmol/min/mg -> umol/h over the whole SI S9 pool.
-    VmaxSIDAI7G <- vmaxsidai7gc / 1000 * 60 * s9si * SI * bw
-    VmaxSIDAI4iG <- vmaxsidai4igc / 1000 * 60 * s9si * SI * bw
-    VmaxSIDAIS <- vmaxsidaisc / 1000 * 60 * s9si * SI * bw
+    VmaxSIDAI7G <- vmax_sidai7gc / 1000 * 60 * s9si * SI * bw
+    VmaxSIDAI4iG <- vmax_sidai4igc / 1000 * 60 * s9si * SI * bw
+    VmaxSIDAIS <- vmax_sidaisc / 1000 * 60 * s9si * SI * bw
     # Large-intestine microbiota: umol/h/g feces -> umol/h over fecal mass.
-    VmaxLIDHD <- vmaxlidhdc * 1000 * vmb * bw
-    VmaxLIEQU <- vmaxliequc * 1000 * vmb * bw
-    VmaxLIODMA <- vmaxliodmac * 1000 * vmb * bw
+    VmaxLIDHD <- vmax_lidhdc * 1000 * vmb * bw
+    VmaxLIEQU <- vmax_liequc * 1000 * vmb * bw
+    VmaxLIODMA <- vmax_liodmac * 1000 * vmb * bw
     # Liver S9: nmol/min/mg -> umol/h over the whole liver S9 pool.
-    VmaxLDAI7G <- vmaxldai7gc / 1000 * 60 * vls9 * L * bw
-    VmaxLDAI4iG <- vmaxldai4igc / 1000 * 60 * vls9 * L * bw
-    VmaxLDAIS <- vmaxldaisc / 1000 * 60 * vls9 * L * bw
-    VmaxLEQUG1 <- vmaxlequg1c / 1000 * 60 * vls9 * L * bw
-    VmaxLEQUG2 <- vmaxlequg2c / 1000 * 60 * vls9 * L * bw
-    VmaxLEQUS <- vmaxlequsc / 1000 * 60 * vls9 * L * bw
+    VmaxLDAI7G <- vmax_ldai7gc / 1000 * 60 * vls9 * L * bw
+    VmaxLDAI4iG <- vmax_ldai4igc / 1000 * 60 * vls9 * L * bw
+    VmaxLDAIS <- vmax_ldaisc / 1000 * 60 * vls9 * L * bw
+    VmaxLEQUG1 <- vmax_lequg1c / 1000 * 60 * vls9 * L * bw
+    VmaxLEQUG2 <- vmax_lequg2c / 1000 * 60 * vls9 * L * bw
+    VmaxLEQUS <- vmax_lequsc / 1000 * 60 * vls9 * L * bw
 
     # =====================================================================
     # Concentrations (umol/L). CV* are venous-equilibrium concentrations
     # leaving each tissue (tissue concentration / partition coefficient).
     # =====================================================================
     CSIDAI <- si_tissue / VSI
-    CVSIDAI <- CSIDAI / pidai
+    CVSIDAI <- CSIDAI / pc_intestine_dai
     CLIDAI <- li_lumen / (vmb * bw)
     CLDAI <- liver / VL
-    CVLDAI <- CLDAI / pldai
+    CVLDAI <- CLDAI / pc_liver_dai
     CF <- fat / VF
-    CVF <- CF / pfdai
+    CVF <- CF / pc_fat_dai
     CR <- rapid / VR
-    CVR <- CR / prdai
+    CVR <- CR / pc_rapidly_perfused_dai
     CS <- slow / VS
-    CVS <- CS / psdai
+    CVS <- CS / pc_slowly_perfused_dai
     CB <- blood / VB
 
     CLEQU <- liver_equol / VL
-    CVLEQU <- CLEQU / plequ
+    CVLEQU <- CLEQU / pc_liver_equ
     CFEQU <- fat_equol / VF
-    CVFEQU <- CFEQU / pfequ
+    CVFEQU <- CFEQU / pc_fat_equ
     CREQU <- rapid_equol / VR
-    CVREQU <- CREQU / prequ
+    CVREQU <- CREQU / pc_rapidly_perfused_equ
     CSEQU <- slow_equol / VS
-    CVSEQU <- CSEQU / psequ
+    CVSEQU <- CSEQU / pc_slowly_perfused_equ
     CBEQU <- blood_equol / VB
 
     # =====================================================================

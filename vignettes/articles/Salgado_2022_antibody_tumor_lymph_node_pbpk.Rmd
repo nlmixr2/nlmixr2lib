@@ -174,7 +174,7 @@ the organ- and antibody-specific values (Salgado 2022 Tables 1 and 2).
 
 ```{r source-trace}
 param_names <- c(
-  "sigma_v", "l_organ", "v_isf_tumor", "lvc", "r0_tumor", "r0_lnode",
+  "sigma_v", "q_lymph_organ", "v_isf_tumor", "lvc", "r0_tumor", "r0_lnode",
   "kd", "kd_fcrn", "dln", "lcl"
 )
 ptab <- lapply(seq_len(nrow(models)), function(i) {
@@ -183,7 +183,7 @@ ptab <- lapply(seq_len(nrow(models)), function(i) {
   data.frame(
     panel = models$panel[i],
     sigma_V = est[["sigma_v"]],
-    Lorgan = est[["l_organ"]],
+    Lorgan = est[["q_lymph_organ"]],
     VISF_PT = est[["v_isf_tumor"]],
     Vp = exp(est[["lvc"]]),
     R01 = est[["r0_tumor"]],
@@ -327,9 +327,9 @@ brA_ini <- stats::setNames(rxode2::rxode(brA)$iniDf$est, rxode2::rxode(brA)$iniD
 resected <- c(r0_tumor = 0.001, r0_lnode = 2.5, dln = 5)
 fig4 <- dplyr::bind_rows(
   simulate_suv(brA) |> dplyr::mutate(scenario = "Neoadjuvant (Table 2 breast, atezolizumab)"),
-  simulate_suv(brA, params = c(resected, l_organ = 0.5 * brA_ini[["l_organ"]], l_aff = 0.5 * brA_ini[["l_aff"]])) |>
+  simulate_suv(brA, params = c(resected, q_lymph_organ = 0.5 * brA_ini[["q_lymph_organ"]], q_tumor_lymph_node = 0.5 * brA_ini[["q_tumor_lymph_node"]])) |>
     dplyr::mutate(scenario = "Adjuvant, lymph flows -50%"),
-  simulate_suv(brA, params = c(resected, l_organ = 0.2 * brA_ini[["l_organ"]], l_aff = 0.2 * brA_ini[["l_aff"]])) |>
+  simulate_suv(brA, params = c(resected, q_lymph_organ = 0.2 * brA_ini[["q_lymph_organ"]], q_tumor_lymph_node = 0.2 * brA_ini[["q_tumor_lymph_node"]])) |>
     dplyr::mutate(scenario = "Adjuvant, lymph flows -80%")
 )
 ggplot(fig4, aes(time, TDLN, linetype = scenario)) +
@@ -368,14 +368,14 @@ The values are used exactly as printed, including the CLp column.
 
 ```{r figure-5}
 brT <- mods[["e"]]
-appE_common <- c(sigma_v = 0.87, l_organ = 0.008, v_isf_tumor = 0.1122, lvc = log(5),
+appE_common <- c(sigma_v = 0.87, q_lymph_organ = 0.008, v_isf_tumor = 0.1122, lvc = log(5),
                  r0_tumor = 500, kd = 5, kd_fcrn = 2400, dln = 5)
 fig5 <- dplyr::bind_rows(
-  simulate_suv(brT, params = c(appE_common, l_aff = 0.04, l_eff = 0.004, r0_lnode = 100, lcl = log(0.004))) |>
+  simulate_suv(brT, params = c(appE_common, q_tumor_lymph_node = 0.04, q_lymph_node_plasma = 0.004, r0_lnode = 100, lcl = log(0.004))) |>
     dplyr::mutate(scenario = "Peritumoral"),
-  simulate_suv(brT, params = c(appE_common, l_aff = 0.00001, l_eff = 0.00001, r0_lnode = 100, lcl = log(0.00001))) |>
+  simulate_suv(brT, params = c(appE_common, q_tumor_lymph_node = 0.00001, q_lymph_node_plasma = 0.00001, r0_lnode = 100, lcl = log(0.00001))) |>
     dplyr::mutate(scenario = "(+)-Intratumoral"),
-  simulate_suv(brT, params = c(appE_common, l_aff = 0.004, l_eff = 0.004, r0_lnode = 0, lcl = log(0.004))) |>
+  simulate_suv(brT, params = c(appE_common, q_tumor_lymph_node = 0.004, q_lymph_node_plasma = 0.004, r0_lnode = 0, lcl = log(0.004))) |>
     dplyr::mutate(scenario = "(-)-Intratumoral")
 )
 ggplot(fig5[fig5$TDLN > 0, ], aes(time, TDLN, linetype = scenario)) +

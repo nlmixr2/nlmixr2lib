@@ -93,7 +93,7 @@ Yeung_2025_indomethacin_vumc <- function() {
     etalcl_nonrenal ~ log(1 + 0.698^2) # Table S2, VUMC 'IIV CLH (%)' = 69.8
 
     expSd <- fixed(0.312730); label("Log-scale residual SD, plasma concentrations (unitless)") # Table S2, VUMC 'epsilon2 plasma' = NA (no plasma data); CMH re-estimate sqrt(0.0978)
-    expsddbs <- 0.425441; label("Log-scale residual SD, dried blood spot concentrations (unitless)") # Table S2, VUMC 'epsilon2 log-normal DBS' = 0.181 (RSE 23.9%); sqrt(0.181)
+    expSd_dbs <- 0.425441; label("Log-scale residual SD, dried blood spot concentrations (unitless)") # Table S2, VUMC 'epsilon2 log-normal DBS' = 0.181 (RSE 23.9%); sqrt(0.181)
     expSd_Aurine <- fixed(0.310483); label("Log-scale residual SD, cumulative urine amount (unitless)") # Table S2, VUMC 'epsilon2 urine' = NA (no urine data); CMH re-estimate sqrt(0.0964)
   })
 
@@ -110,7 +110,7 @@ Yeung_2025_indomethacin_vumc <- function() {
     Cc <- central / vc
     Aurine <- urine
 
-    expSdCc <- expSd * (1 - SAMPLE_DBS) + expsddbs * SAMPLE_DBS
+    expSdCc <- expSd * (1 - SAMPLE_DBS) + expSd_dbs * SAMPLE_DBS
     Cc ~ lnorm(expSdCc)
     Aurine ~ lnorm(expSd_Aurine)
   })

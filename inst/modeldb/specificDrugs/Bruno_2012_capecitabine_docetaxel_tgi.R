@@ -137,10 +137,10 @@ Bruno_2012_capecitabine_docetaxel_tgi <- function() {
     # study-specific residual VARIANCES sigma^2 in mm^2; the source $ERROR block
     # takes their square root ("REE = SQRT(THETA(6))" / "REE = SQRT(THETA(9))")
     # with $SIGMA 1 FIXED, so the values below are the corresponding SDs.
-    addsdstudyso14999 <- sqrt(332)
+    addSd_study_so14999 <- sqrt(332)
     label("Additive residual SD on tumor size in study SO14999 (mm)")                               # Bruno 2012 Supplementary Table S1: sigma^2_Study SO14999 = 332 mm^2 (RSE 11%) -> SD = sqrt(332) = 18.22 mm; source $THETA(6)
 
-    addsdstudyno16853 <- sqrt(112)
+    addSd_study_no16853 <- sqrt(112)
     label("Additive residual SD on tumor size in study NO16853 (mm)")                               # Bruno 2012 Supplementary Table S1: sigma^2_Study NO16853 = 112 mm^2 (RSE 18%) -> SD = sqrt(112) = 10.58 mm; source $THETA(9)
   })
   model({
@@ -194,8 +194,8 @@ Bruno_2012_capecitabine_docetaxel_tgi <- function() {
 
     # 6. Study-specific additive residual error (source $ERROR:
     #    "Y = F + REE * ERR(1)" with REE selected by the STUD flag).
-    addSd <- (1 - STUDY_NO16853) * addsdstudyso14999 +
-      STUDY_NO16853 * addsdstudyno16853
+    addSd <- (1 - STUDY_NO16853) * addSd_study_so14999 +
+      STUDY_NO16853 * addSd_study_no16853
     tumor_size ~ add(addSd)
   })
 }

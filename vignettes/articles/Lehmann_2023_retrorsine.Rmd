@@ -118,7 +118,7 @@ par_of <- function(mod) {
 clliv_mlminkg <- function(p, bw_kg) {
   # Convert per-g-liver inputs; vliv (L) * 1000 = liver weight (g).
   wliv_g <- p$v_liver * 1000
-  qliv_mlming <- p$qliv * 1000 / 60 / wliv_g # L/h -> mL/min/g liver
+  qliv_mlming <- p$q_liver * 1000 / 60 / wliv_g # L/h -> mL/min/g liver
   clmet <- p$vmaxliv / p$kmliv # nmol/min/g / (uM = nmol/mL) = mL/min/g
   num <- qliv_mlming * p$fup * p$clactin * (clmet + p$clbile)
   den <- qliv_mlming * (p$clactef + clmet + p$clbile) +

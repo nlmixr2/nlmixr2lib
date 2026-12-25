@@ -78,7 +78,7 @@ Sun_2025_acyclovir_pbpk <- function() {
     lfdepot <- fixed(log(0.545)); label("Bioavailability of acyclovir from oral valacyclovir (fraction)")  # Table S1: F 54.5% (fixed; not used in the IV simulations)
 
     # ---- Acyclovir physicochemical properties: Table S1 (DrugBank) ----
-    mwt <- fixed(225.2); label("Molecular weight (g/mol)")  # Table S1
+    mw <- fixed(225.2); label("Molecular weight (g/mol)")  # Table S1
     logp <- fixed(-0.95); label("Lipophilicity, logP (unitless)")  # Table S1
     pka <- fixed(11.98); label("Acidic ionization constant (unitless)")  # Table S1
     pkb <- fixed(3.02); label("Basic ionization constant (unitless)")  # Table S1
@@ -103,7 +103,7 @@ Sun_2025_acyclovir_pbpk <- function() {
     pz_bbb_ref <- fixed(0.0007); label("Reference (healthy) BBB pore size (um)")  # Table S2: PZ_BBB healthy mean 0.0007 um
 
     # ---- Fixed human CNS physiology: Table S1 (from Saleh 2021) ----
-    v_mv <- fixed(47); label("Brain microvasculature volume (mL)")  # Table S1: VMV 47 mL
+    v_brain_microvascular <- fixed(47); label("Brain microvasculature volume (mL)")  # Table S1: VMV 47 mL
     v_ecf <- fixed(253); label("Brain ECF volume (mL)")  # Table S1: VECF 253 mL
     v_icf <- fixed(1000); label("Brain ICF volume (mL)")  # Table S1: VICF 1000 mL
     v_lys <- fixed(12.5); label("Total lysosome volume (mL)")  # Table S1: VLYS 12.5 mL
@@ -112,7 +112,7 @@ Sun_2025_acyclovir_pbpk <- function() {
     v_cisterna_magna <- fixed(1); label("Cisterna magna CSF volume (mL)")  # Table S1: VCM 1 mL
     # Brain phospholipid (cell-membrane) volume: 5% of total brain volume
     # (Saleh 2021); total brain volume 1250 mL from Table S1.
-    v_bcm <- fixed(0.05 * 1250); label("Brain phospholipid volume (mL)")  # Saleh 2021: 5% of Vtot; Table S1: Vtot 1250 mL
+    v_brain_phospholipid <- fixed(0.05 * 1250); label("Brain phospholipid volume (mL)")  # Saleh 2021: 5% of Vtot; Table S1: Vtot 1250 mL
 
     q_brain <- fixed(689); label("Cerebral blood flow (mL/min)")  # Table S1: QCBF 689 mL/min
     q_ecf <- fixed(0.2); label("Brain ECF bulk flow (mL/min)")  # Table S1: QECF 0.2 mL/min
@@ -161,7 +161,7 @@ Sun_2025_acyclovir_pbpk <- function() {
 
     # ---- 3. Passive diffusivity and permeability (Saleh 2021) ----
     # Both regressions return per-second units; x 60 converts to per-minute.
-    Daq <- 10^(-4.113 - 0.4609 * log10(mwt)) * 60
+    Daq <- 10^(-4.113 - 0.4609 * log10(mw)) * 60
     P0 <- 10^(0.939 * logp - 6.21) * 60
 
     # ---- 4. Barrier and intracellular clearances ----
@@ -199,9 +199,9 @@ Sun_2025_acyclovir_pbpk <- function() {
       (kpuu_cm * PHF_CSF * Qt_BCSFB * q_brain)
 
     # ---- 6. CNS compartment concentrations (mg/mL) ----
-    C_MVu <- fu_plasma * (brain_vascular / v_mv)
+    C_MVu <- fu_plasma * (brain_vascular / v_brain_microvascular)
     C_ECF <- brain_ecf / v_ecf
-    C_BCM <- brain_cell_membrane / v_bcm
+    C_BCM <- brain_cell_membrane / v_brain_phospholipid
     C_ICF <- brain_icf / v_icf
     C_LYS <- brain_lysosome / v_lys
     C_LV <- brain_csf_lv / v_lateral_ventricle
@@ -225,7 +225,7 @@ Sun_2025_acyclovir_pbpk <- function() {
     f(depot) <- exp(lfdepot)
 
     # ---- 9. CNS PBPK system ----
-    d/dt(brain_vascular) <- q_brain * (central / vc - brain_vascular / v_mv) -
+    d/dt(brain_vascular) <- q_brain * (central / vc - brain_vascular / v_brain_microvascular) -
       inBBB + efBBB - inLV + efLV - inTFV + efTFV
     d/dt(brain_ecf) <- inBBB - efBBB - q_ecf * C_ECF -
       CL_wo * PHF_ECF * C_ECF + CL_ow * C_BCM

@@ -92,7 +92,7 @@ closed <- rxode2::rxSolve(
   full,
   params = c(
     dose_lens = 0, dose_tear = 1, dose_vitreous = 0,
-    flow_tear = 0, flow_aqueous = 0, flow_conj = 0,
+    flow_tear = 0, q_aqueous = 0, flow_conj = 0,
     flow_sclera = 0, flow_choroid = 0, kdeg_retina = 0
   ),
   events = ev, returnType = "data.frame", atol = 1e-12, rtol = 1e-10

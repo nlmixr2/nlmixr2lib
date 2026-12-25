@@ -475,7 +475,7 @@ f_age <- 1 + age_slope * (ages - 57)
 # AUC = 24/tau * dose * F / CL varies with eta_F and eta_CL; the ELF AUC picks
 # up eta_PC as well.
 sd_plasma <- sqrt(var_of("etalfdepot") + var_of("etalcl"))
-sd_elf    <- sqrt(var_of("etalfdepot") + var_of("etalcl") + var_of("etalpcelf"))
+sd_elf    <- sqrt(var_of("etalfdepot") + var_of("etalcl") + var_of("etalkpu_elf"))
 
 mixture_median <- function(mu, sdlog) {
   stats::uniroot(function(x) mean(stats::pnorm((x - mu) / sdlog)) - 0.5,

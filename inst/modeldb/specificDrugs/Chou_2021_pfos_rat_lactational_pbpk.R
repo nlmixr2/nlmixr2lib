@@ -153,7 +153,7 @@ Chou_2021_pfos_rat_lactational_pbpk <- function() {
     lkp_rest    <- fixed(log(0.0327343)); label("Dam rest-of-body-to-plasma partition coefficient PRest (unitless)") # LFit_R calibrated 'PRest' = 0.0327343 (Table 2 rat lactating 0.03)
 
     lpmilk_m  <- fixed(log(1.9));  label("Milk-to-mammary-gland partition coefficient PMilkM (unitless)")   # RMod LRatPBPK 'PMilkM' = 1.9
-    lpamilk   <- fixed(log(0.5));  label("Mammary-to-milk permeability-area product PAMilkC (L/h/kg)")  # RMod LRatPBPK 'PAMilkC' = 0.5
+    lps_mammary_milk   <- fixed(log(0.5));  label("Mammary-to-milk permeability-area product PAMilkC (L/h/kg)")  # RMod LRatPBPK 'PAMilkC' = 0.5
     lkmilk0   <- fixed(log(0.278959)); label("Milk suckling/production rate constant KMilk0 (L/h/kg)")  # LFit_R calibrated 'KMilk0' = 0.278959 (Table 2 rat lactating 0.28)
 
     lkbile  <- fixed(log(0.0026)); label("Dam biliary elimination rate constant KbileC (1/h/kg^-0.25)")  # RMod LRatPBPK 'KbileC' = 0.0026
@@ -197,7 +197,7 @@ Chou_2021_pfos_rat_lactational_pbpk <- function() {
     PM       <- exp(lkp_mammary)
     PRest    <- exp(lkp_rest)
     PMilkM   <- exp(lpmilk_m)
-    PAMilkC  <- exp(lpamilk)
+    PAMilkC  <- exp(lps_mammary_milk)
     KMilk0   <- exp(lkmilk0)
     KbileC   <- exp(lkbile)
     KurineC  <- exp(lkurine)

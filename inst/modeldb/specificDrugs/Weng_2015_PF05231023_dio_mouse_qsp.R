@@ -104,7 +104,7 @@ Weng_2015_PF05231023_dio_mouse_qsp <- function() {
     thalf_ct <- fixed(1.7); label("C-terminus clipping half-life, intact -> N-only (h)") # Methods: 'DIO mouse-measured half-lives of 1.7 hours and 26.2 hours were assumed for the intact CT and NT'
     thalf_nt <- fixed(26.2); label("N-terminus clipping half-life, loss of activity (h)") # Methods: same sentence
     lvc <- fixed(log(2.4)); label("Central volume (mL)") # Methods: 'central compartment with volume 2.4 ml (based on a 45 g body weight and 7% total Vss ...)'
-    lvadipose <- fixed(log(0.8)); label("Adipose extracellular volume (mL)") # Methods: 'volume 0.8 ml (assuming 20 g of fat with 4% extracellular space)'
+    lv_adipose_extracellular <- fixed(log(0.8)); label("Adipose extracellular volume (mL)") # Methods: 'volume 0.8 ml (assuming 20 g of fat with 4% extracellular space)'
     lq <- fixed(log(0.0167)); label("Central-adipose exchange flow (mL/h)") # Methods: 'A first-order transport rate of 0.0167 ml/hr was symmetrically applied between these compartments' (= 0.8 mL / 48 h)
     lkp_adipose <- fixed(log(1)); label("Adipose:central equilibrium concentration ratio (unitless)") # Not printed; 'symmetrically applied' exchange implies 1 (Vss = Vc + Vadipose = 7% of 45 g). Not a paper parameter -- see the article for the reading that reproduces Fig 5b/7b/7c
     mw <- fixed(192000); label("Molecular weight of PF-05231023 (g/mol)") # Not printed; read from Fig 5a (10 mg/kg IV, ~1300 nM at t = 0 in 4% of body weight)
@@ -138,13 +138,13 @@ Weng_2015_PF05231023_dio_mouse_qsp <- function() {
     kct <- log(2) / thalf_ct
     knt <- log(2) / thalf_nt
     vc <- exp(lvc)
-    vadipose <- exp(lvadipose)
+    v_adipose_extracellular <- exp(lv_adipose_extracellular)
     q <- exp(lq)
     kp_adipose <- exp(lkp_adipose)
 
     # PK. Doses: IV into central, SC into depot (amounts in mg).
-    flux_i <- q * (central / vc - adipose / (vadipose * kp_adipose))
-    flux_n <- q * (central_nonly / vc - adipose_nonly / (vadipose * kp_adipose))
+    flux_i <- q * (central / vc - adipose / (v_adipose_extracellular * kp_adipose))
+    flux_n <- q * (central_nonly / vc - adipose_nonly / (v_adipose_extracellular * kp_adipose))
     d/dt(depot) <- -(ka + kct + knt) * depot
     d/dt(depot_nonly) <- kct * depot - (ka + knt) * depot_nonly
     d/dt(central) <- ka * depot - (kct + knt) * central - flux_i
@@ -155,8 +155,8 @@ Weng_2015_PF05231023_dio_mouse_qsp <- function() {
     # Concentrations in nM: mg/mL = g/L, / mw -> mol/L
     Cc <- central / vc * 1e9 / mw
     Cc_nonly <- central_nonly / vc * 1e9 / mw
-    Cadipose <- adipose / vadipose * 1e9 / mw
-    Cadipose_nonly <- adipose_nonly / vadipose * 1e9 / mw
+    Cadipose <- adipose / v_adipose_extracellular * 1e9 / mw
+    Cadipose_nonly <- adipose_nonly / v_adipose_extracellular * 1e9 / mw
 
     # Eq 4: rapid-equilibrium competitive binding in adipose. Free receptor
     # is the root in (0, rtot] of R^3 + a R^2 + b R + c = 0 (trigonometric

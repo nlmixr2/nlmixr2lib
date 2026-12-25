@@ -341,7 +341,7 @@ Scholze_2020_linuron_pbpk <- function() {
     label("Maternal body weight at GD0 (kg)") # Eq. 34 / Table S2 BW_GD0 = 0.197
     q_cardiac_gd0 <- fixed(12.5)
     label("Cardiac-output scaling constant at GD0 (L/h)") # Table S2 Q_Cardiac_GD0 = 12.5
-    rplasma <- fixed(0.55)
+    bpr <- fixed(0.55)
     label("Blood-to-serum partition ratio RPlasma; applied to all species (unitless)") # Methods 'Kinetic Parameters'; code K_PLASMA = K_PLASMA_M1 = K_PLASMA_M2 = 0.55
     qf_liver <- fixed(0.18)
     label("Fraction of cardiac output to liver (unitless)") # Table S2 Q_Liver_F = 0.18
@@ -644,15 +644,15 @@ Scholze_2020_linuron_pbpk <- function() {
     # enters gut via the event table.
     # ==================================================================
     d/dt(gut) <- -rate_feces - rate_portal + rate_biliary # Eq. 5
-    d/dt(fat) <- rplasma * q_fat * (c_plasma - cv_fat) # Eq. 2
-    d/dt(poorp) <- rplasma * q_poorp * (c_plasma - cv_poorp) # Eq. 2
-    d/dt(wellp) <- rplasma * q_wellp * (c_plasma - cv_wellp) # Eq. 2
-    d/dt(liver) <- rplasma * q_liver * (c_plasma - cv_liver) + rate_portal -
+    d/dt(fat) <- bpr * q_fat * (c_plasma - cv_fat) # Eq. 2
+    d/dt(poorp) <- bpr * q_poorp * (c_plasma - cv_poorp) # Eq. 2
+    d/dt(wellp) <- bpr * q_wellp * (c_plasma - cv_wellp) # Eq. 2
+    d/dt(liver) <- bpr * q_liver * (c_plasma - cv_liver) + rate_portal -
       rate_metab - rate_change_m1 - rate_change_m2 - rate_biliary # Eq. 9
-    d/dt(kidney) <- rplasma * q_kidney * (c_plasma - cv_kidney) - rate_urine # Eq. 13
-    d/dt(pla_yolk) <- rplasma * q_pla_yolk * (c_plasma - cv_pla_yolk) -
+    d/dt(kidney) <- bpr * q_kidney * (c_plasma - cv_kidney) - rate_urine # Eq. 13
+    d/dt(pla_yolk) <- bpr * q_pla_yolk * (c_plasma - cv_pla_yolk) -
       rate_yolk_fet + rate_fet_to_yolk # Eq. 17
-    d/dt(pla_chorio) <- rplasma * q_pla_chorio * (c_plasma - cv_pla_chorio) -
+    d/dt(pla_chorio) <- bpr * q_pla_chorio * (c_plasma - cv_pla_chorio) -
       rate_chorio_fet + rate_fet_to_chorio # Eq. 21
     d/dt(fet_yolk) <- rate_yolk_fet - rate_fet_to_yolk # Eq. 25
     d/dt(fet_chorio) <- rate_chorio_fet - rate_fet_to_chorio # Eq. 29
@@ -660,15 +660,15 @@ Scholze_2020_linuron_pbpk <- function() {
     # ==================================================================
     # DPMU (M1) ODEs. Formed from parent in the liver via rate_change_m1.
     # ==================================================================
-    d/dt(fat_m1) <- rplasma * q_fat * (c_plasma_m1 - cv_fat_m1)
-    d/dt(poorp_m1) <- rplasma * q_poorp * (c_plasma_m1 - cv_poorp_m1)
-    d/dt(wellp_m1) <- rplasma * q_wellp * (c_plasma_m1 - cv_wellp_m1)
-    d/dt(liver_m1) <- rplasma * q_liver * (c_plasma_m1 - cv_liver_m1) +
+    d/dt(fat_m1) <- bpr * q_fat * (c_plasma_m1 - cv_fat_m1)
+    d/dt(poorp_m1) <- bpr * q_poorp * (c_plasma_m1 - cv_poorp_m1)
+    d/dt(wellp_m1) <- bpr * q_wellp * (c_plasma_m1 - cv_wellp_m1)
+    d/dt(liver_m1) <- bpr * q_liver * (c_plasma_m1 - cv_liver_m1) +
       rate_change_m1 - rate_metab_m1
-    d/dt(kidney_m1) <- rplasma * q_kidney * (c_plasma_m1 - cv_kidney_m1) - rate_urine_m1
-    d/dt(pla_yolk_m1) <- rplasma * q_pla_yolk * (c_plasma_m1 - cv_pla_yolk_m1) -
+    d/dt(kidney_m1) <- bpr * q_kidney * (c_plasma_m1 - cv_kidney_m1) - rate_urine_m1
+    d/dt(pla_yolk_m1) <- bpr * q_pla_yolk * (c_plasma_m1 - cv_pla_yolk_m1) -
       rate_yolk_fet_m1 + rate_fet_to_yolk_m1
-    d/dt(pla_chorio_m1) <- rplasma * q_pla_chorio * (c_plasma_m1 - cv_pla_chorio_m1) -
+    d/dt(pla_chorio_m1) <- bpr * q_pla_chorio * (c_plasma_m1 - cv_pla_chorio_m1) -
       rate_chorio_fet_m1 + rate_fet_to_chorio_m1
     d/dt(fet_yolk_m1) <- rate_yolk_fet_m1 - rate_fet_to_yolk_m1
     d/dt(fet_chorio_m1) <- rate_chorio_fet_m1 - rate_fet_to_chorio_m1
@@ -676,15 +676,15 @@ Scholze_2020_linuron_pbpk <- function() {
     # ==================================================================
     # DPU (M2) ODEs. Formed from parent in the liver via rate_change_m2.
     # ==================================================================
-    d/dt(fat_m2) <- rplasma * q_fat * (c_plasma_m2 - cv_fat_m2)
-    d/dt(poorp_m2) <- rplasma * q_poorp * (c_plasma_m2 - cv_poorp_m2)
-    d/dt(wellp_m2) <- rplasma * q_wellp * (c_plasma_m2 - cv_wellp_m2)
-    d/dt(liver_m2) <- rplasma * q_liver * (c_plasma_m2 - cv_liver_m2) +
+    d/dt(fat_m2) <- bpr * q_fat * (c_plasma_m2 - cv_fat_m2)
+    d/dt(poorp_m2) <- bpr * q_poorp * (c_plasma_m2 - cv_poorp_m2)
+    d/dt(wellp_m2) <- bpr * q_wellp * (c_plasma_m2 - cv_wellp_m2)
+    d/dt(liver_m2) <- bpr * q_liver * (c_plasma_m2 - cv_liver_m2) +
       rate_change_m2 - rate_metab_m2
-    d/dt(kidney_m2) <- rplasma * q_kidney * (c_plasma_m2 - cv_kidney_m2) - rate_urine_m2
-    d/dt(pla_yolk_m2) <- rplasma * q_pla_yolk * (c_plasma_m2 - cv_pla_yolk_m2) -
+    d/dt(kidney_m2) <- bpr * q_kidney * (c_plasma_m2 - cv_kidney_m2) - rate_urine_m2
+    d/dt(pla_yolk_m2) <- bpr * q_pla_yolk * (c_plasma_m2 - cv_pla_yolk_m2) -
       rate_yolk_fet_m2 + rate_fet_to_yolk_m2
-    d/dt(pla_chorio_m2) <- rplasma * q_pla_chorio * (c_plasma_m2 - cv_pla_chorio_m2) -
+    d/dt(pla_chorio_m2) <- bpr * q_pla_chorio * (c_plasma_m2 - cv_pla_chorio_m2) -
       rate_chorio_fet_m2 + rate_fet_to_chorio_m2
     d/dt(fet_yolk_m2) <- rate_yolk_fet_m2 - rate_fet_to_yolk_m2
     d/dt(fet_chorio_m2) <- rate_chorio_fet_m2 - rate_fet_to_chorio_m2

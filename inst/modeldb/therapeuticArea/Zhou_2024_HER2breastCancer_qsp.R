@@ -325,7 +325,7 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     vp_pyr  <- fixed(0.06)     ; label("Peripheral volume for pyrotinib (L)")                        # Compartments: Vp_pyr, fitted
     v_cap   <- fixed(0.04)     ; label("Apparent distribution volume for capecitabine (L)")          # Compartments: V_cap, fitted
     v_met   <- fixed(0.03)     ; label("Apparent distribution volume for capecitabine metabolites (L)")  # Compartments: V_met, fitted
-    cell    <- fixed(1e-12)    ; label("Volume of a single tumour cell (L)")                         # Compartments: Cell, PMID 28374319
+    v_tumor_cell    <- fixed(1e-12)    ; label("Volume of a single tumour cell (L)")                         # Compartments: Cell, PMID 28374319
 
     # -----------------------------------------------------------------
     # ADC and payload disposition (Table S1 sheet Parameters; 1/day)
@@ -634,103 +634,103 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     v22 <- (kcl_pyr * pyr_central) * Vc
 
     # ---- ErbB receptor turnover -------------------------------------
-    v23 <- ks1 * cell
-    v24 <- (kd1 * E1) * cell
-    v25 <- ks2 * cell
-    v26 <- (kd2 * E2) * cell
-    v27 <- (ks3 * (1 - (feedback / s0)^kE3 / (kme3 + (feedback / s0)^kE3))) * cell
-    v28 <- (kd3 * E3) * cell
-    v29 <- ks4 * cell
-    v30 <- (kd4 * E4) * cell
+    v23 <- ks1 * v_tumor_cell
+    v24 <- (kd1 * E1) * v_tumor_cell
+    v25 <- ks2 * v_tumor_cell
+    v26 <- (kd2 * E2) * v_tumor_cell
+    v27 <- (ks3 * (1 - (feedback / s0)^kE3 / (kme3 + (feedback / s0)^kE3))) * v_tumor_cell
+    v28 <- (kd3 * E3) * v_tumor_cell
+    v29 <- ks4 * v_tumor_cell
+    v30 <- (kd4 * E4) * v_tumor_cell
 
     # ---- EGF / EGFR / HER2 arm --------------------------------------
-    v31 <- (k1on * EGF * E1) * cell - (k1off * EGF_E1) * cell
-    v32 <- (k2on * EGF_E1 * E2) * cell - (k2off * EGF_E1_E2) * cell
+    v31 <- (k1on * EGF * E1) * v_tumor_cell - (k1off * EGF_E1) * v_tumor_cell
+    v32 <- (k2on * EGF_E1 * E2) * v_tumor_cell - (k2off * EGF_E1_E2) * v_tumor_cell
     v33 <- (k3on *
               (1 - (lap_tumor / s0)^n1 / (km1 + (lap_tumor / s0)^n1)) *
               (1 - (pyr_tumor / s0)^n15 / (km15 + (pyr_tumor / s0)^n15)) *
-              EGF_E1_E2 - k3off * EGF_E1_E2p) * cell
+              EGF_E1_E2 - k3off * EGF_E1_E2p) * v_tumor_cell
     v34 <- (kd12 * ((lap_tumor / s0)^n2 / (km2 + (lap_tumor / s0)^n2) +
                       (pyr_tumor / s0)^n22 / (km22 + (pyr_tumor / s0)^n22)) *
-              EGF_E1_E2) * cell
-    v35 <- (kd12p * EGF_E1_E2p) * cell
+              EGF_E1_E2) * v_tumor_cell
+    v35 <- (kd12p * EGF_E1_E2p) * v_tumor_cell
 
     # ---- HER2 homodimer arm -----------------------------------------
-    v36 <- (k4on * E2 * E2) * cell - (k4off * E2_E2) * cell
+    v36 <- (k4on * E2 * E2) * v_tumor_cell - (k4off * E2_E2) * v_tumor_cell
     v37 <- (k5on *
               (1 - (lap_tumor / s0)^n3 / (km3 + (lap_tumor / s0)^n3)) *
               (1 - (pyr_tumor / s0)^n16 / (km16 + (pyr_tumor / s0)^n16)) *
-              E2_E2 - k5off * E2_E2p) * cell
+              E2_E2 - k5off * E2_E2p) * v_tumor_cell
     v38 <- (kd22 * ((lap_tumor / s0)^n4 / (km4 + (lap_tumor / s0)^n4) +
                       (pyr_tumor / s0)^n23 / (km23 + (pyr_tumor / s0)^n23)) *
-              E2_E2) * cell
-    v39 <- (kd22p * E2_E2p) * cell
+              E2_E2) * v_tumor_cell
+    v39 <- (kd22p * E2_E2p) * v_tumor_cell
 
     # ---- ligand-independent HER2/HER3 arm ---------------------------
-    v40 <- (k6on * E2 * E3) * cell - (k6off * E2_E3) * cell
+    v40 <- (k6on * E2 * E3) * v_tumor_cell - (k6off * E2_E3) * v_tumor_cell
     v41 <- (k7on *
               (1 - (lap_tumor / s0)^n5 / (km5 + (lap_tumor / s0)^n5)) *
               (1 - (pyr_tumor / s0)^n17 / (km17 + (pyr_tumor / s0)^n17)) *
-              E2_E3 - k7off * E2_E3p) * cell
+              E2_E3 - k7off * E2_E3p) * v_tumor_cell
     v42 <- (kd23_2 * ((lap_tumor / s0)^n6 / (km6 + (lap_tumor / s0)^n6) +
                         (pyr_tumor / s0)^n24 / (km24 + (pyr_tumor / s0)^n24)) *
-              E2_E3) * cell
-    v43 <- (kd23p_2 * E2_E3p) * cell
+              E2_E3) * v_tumor_cell
+    v43 <- (kd23p_2 * E2_E3p) * v_tumor_cell
 
     # ---- NRG1 / HER3 / HER2 arm -------------------------------------
-    v44 <- (k8on * NRG1 * E3) * cell - (k8off * NRG1_E3) * cell
-    v45 <- (k9on * NRG1_E3 * E2) * cell - (k9off * NRG1_E2_E3) * cell
+    v44 <- (k8on * NRG1 * E3) * v_tumor_cell - (k8off * NRG1_E3) * v_tumor_cell
+    v45 <- (k9on * NRG1_E3 * E2) * v_tumor_cell - (k9off * NRG1_E2_E3) * v_tumor_cell
     v46 <- (k10on *
               (1 - (lap_tumor / s0)^n7 / (km7 + (lap_tumor / s0)^n7)) *
               (1 - (pyr_tumor / s0)^n18 / (km18 + (pyr_tumor / s0)^n18)) *
-              NRG1_E2_E3 - k10off * NRG1_E2_E3p) * cell
+              NRG1_E2_E3 - k10off * NRG1_E2_E3p) * v_tumor_cell
     v47 <- (kd23_1 * ((lap_tumor / s0)^n8 / (km8 + (lap_tumor / s0)^n8) +
                         (pyr_tumor / s0)^n25 / (km25 + (pyr_tumor / s0)^n25)) *
-              NRG1_E2_E3) * cell
-    v48 <- (kd23p_1 * NRG1_E2_E3p) * cell
+              NRG1_E2_E3) * v_tumor_cell
+    v48 <- (kd23p_1 * NRG1_E2_E3p) * v_tumor_cell
 
     # ---- NRG1 / HER4 / HER2 arm (lapatinib has no HER4 activity) ----
-    v49 <- (k11on * NRG1 * E4) * cell - (k11off * NRG1_E4) * cell
-    v50 <- (k12on * NRG1_E4 * E2) * cell - (k12off * NRG1_E2_E4) * cell
+    v49 <- (k11on * NRG1 * E4) * v_tumor_cell - (k11off * NRG1_E4) * v_tumor_cell
+    v50 <- (k12on * NRG1_E4 * E2) * v_tumor_cell - (k12off * NRG1_E2_E4) * v_tumor_cell
     v51 <- (k13on *
               (1 - (pyr_tumor / s0)^n19 / (km19 + (pyr_tumor / s0)^n19)) *
-              NRG1_E2_E4 - k13off * NRG1_E2_E4p) * cell
+              NRG1_E2_E4 - k13off * NRG1_E2_E4p) * v_tumor_cell
     v52 <- (kd24 * ((pyr_tumor / s0)^n20 / (km20 + (pyr_tumor / s0)^n20)) *
-              NRG1_E2_E4) * cell
-    v53 <- (kd24p * NRG1_E2_E4p) * cell
+              NRG1_E2_E4) * v_tumor_cell
+    v53 <- (kd24p * NRG1_E2_E4p) * v_tumor_cell
 
     # ---- Ras / MAPK, PI3K / AKT, feedback and BTK --------------------
     v54 <- (kon_raf * Raf * (w6 * EGF_E1_E2p + w7 * E2_E2p + w8 * E2_E3p +
-                               w9 * NRG1_E2_E3p + w10 * NRG1_E2_E4p)) * cell
-    v55 <- (koff_raf * Raf_p) * cell
-    v56 <- (kon_erk * ERK * ((Raf_p / s0)^n9 / (km9 + (Raf_p / s0)^n9))) * cell
-    v57 <- (koff_erk * ERK_p) * cell
+                               w9 * NRG1_E2_E3p + w10 * NRG1_E2_E4p)) * v_tumor_cell
+    v55 <- (koff_raf * Raf_p) * v_tumor_cell
+    v56 <- (kon_erk * ERK * ((Raf_p / s0)^n9 / (km9 + (Raf_p / s0)^n9))) * v_tumor_cell
+    v57 <- (koff_erk * ERK_p) * v_tumor_cell
     v58 <- (kon_pi3k * PI3K * (w1 * EGF_E1_E2p + w2 * E2_E2p + w3 * E2_E3p +
-                                 w4 * NRG1_E2_E3p + w5 * NRG1_E2_E4p)) * cell
-    v59 <- (koff_pi3k * PI3K_p) * cell
+                                 w4 * NRG1_E2_E3p + w5 * NRG1_E2_E4p)) * v_tumor_cell
+    v59 <- (koff_pi3k * PI3K_p) * v_tumor_cell
     v60 <- (kon_akt * AKT * ((PI3K_p / s0)^n11 / (km11 + (PI3K_p / s0)^n11)) *
-              (1 - ((pten / s0)^n12 / (km12 + (pten / s0)^n12)))) * cell
-    v61 <- (koff_akt * AKT_p) * cell
-    v62 <- (kfb1 * AKT_p) * cell
-    v63 <- (kfb2 * feedback) * cell
+              (1 - ((pten / s0)^n12 / (km12 + (pten / s0)^n12)))) * v_tumor_cell
+    v61 <- (koff_akt * AKT_p) * v_tumor_cell
+    v62 <- (kfb1 * AKT_p) * v_tumor_cell
+    v63 <- (kfb2 * feedback) * v_tumor_cell
     v64 <- (kon_btk * BTK *
               (w16 * NRG1_E2_E3p / s0 + w17 * NRG1_E2_E4p / s0)^n21 /
-              (km21 + (w16 * NRG1_E2_E3p / s0 + w17 * NRG1_E2_E4p / s0)^n21)) * cell
-    v65 <- (koff_btk * BTK_p) * cell
+              (km21 + (w16 * NRG1_E2_E3p / s0 + w17 * NRG1_E2_E4p / s0)^n21)) * v_tumor_cell
+    v65 <- (koff_btk * BTK_p) * v_tumor_cell
 
     # ---- ADC trafficking in the tumour ------------------------------
     v66 <- (rx * p3 * adc_central) * Vc
-    v67 <- (kon_adc * ADC_ex * E2) * cell - (koff_adc * ADC_E2) * cell
-    v68 <- (kint_ADC * ADC_E2) * cell
-    v69 <- (kdeg_ADC_1 * ADC_E2_int) * cell
-    v70 <- (kdeg_ADC_2 * dar * ADC_E2_int) * cell
-    v71 <- (kout_PL * PL_cell) * cell
-    v72 <- (kper_pl * PL_cell) * cell - (kper_pl * PL_ex) * cell
-    v73 <- (kdec_ADC_3 * ADC_ex) * cell
-    v74 <- (kdec_ADC_4 * dar * ADC_ex) * cell
-    v75 <- (kdec_ADC_3 * ADC_E2) * cell
-    v76 <- (kdec_ADC_4 * dar * ADC_E2) * cell
-    v77 <- (kcl_PL * PL_ex) * cell
+    v67 <- (kon_adc * ADC_ex * E2) * v_tumor_cell - (koff_adc * ADC_E2) * v_tumor_cell
+    v68 <- (kint_ADC * ADC_E2) * v_tumor_cell
+    v69 <- (kdeg_ADC_1 * ADC_E2_int) * v_tumor_cell
+    v70 <- (kdeg_ADC_2 * dar * ADC_E2_int) * v_tumor_cell
+    v71 <- (kout_PL * PL_cell) * v_tumor_cell
+    v72 <- (kper_pl * PL_cell) * v_tumor_cell - (kper_pl * PL_ex) * v_tumor_cell
+    v73 <- (kdec_ADC_3 * ADC_ex) * v_tumor_cell
+    v74 <- (kdec_ADC_4 * dar * ADC_ex) * v_tumor_cell
+    v75 <- (kdec_ADC_3 * ADC_E2) * v_tumor_cell
+    v76 <- (kdec_ADC_4 * dar * ADC_E2) * v_tumor_cell
+    v77 <- (kcl_PL * PL_ex) * v_tumor_cell
 
     # ---- tumour growth and death ------------------------------------
     growthDrive <- w11 * ERK_p / s0 + w12 * AKT_p / s0 + w13 * BTK_p / s0
@@ -762,44 +762,44 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     d/dt(pyr_central)    <- 1 / Vc * (v20 - v21 - v22)
     d/dt(pyr_peripheral) <- 1 / vp_pyr * (v21)
 
-    d/dt(EGF)  <- 1 / cell * (-v31)
-    d/dt(NRG1) <- 1 / cell * (-v44 - v49)
-    d/dt(E1)   <- 1 / cell * (-v31 + v23 - v24)
-    d/dt(E2)   <- 1 / cell * (-v32 - 2 * v36 - v40 - v45 - v50 - v67 + v25 - v26)
-    d/dt(E3)   <- 1 / cell * (-v40 - v44 + v27 - v28)
-    d/dt(E4)   <- 1 / cell * (-v49 + v29 - v30)
+    d/dt(EGF)  <- 1 / v_tumor_cell * (-v31)
+    d/dt(NRG1) <- 1 / v_tumor_cell * (-v44 - v49)
+    d/dt(E1)   <- 1 / v_tumor_cell * (-v31 + v23 - v24)
+    d/dt(E2)   <- 1 / v_tumor_cell * (-v32 - 2 * v36 - v40 - v45 - v50 - v67 + v25 - v26)
+    d/dt(E3)   <- 1 / v_tumor_cell * (-v40 - v44 + v27 - v28)
+    d/dt(E4)   <- 1 / v_tumor_cell * (-v49 + v29 - v30)
 
-    d/dt(EGF_E1)     <- 1 / cell * (v31 - v32)
-    d/dt(EGF_E1_E2)  <- 1 / cell * (v32 - v33 - v34)
-    d/dt(EGF_E1_E2p) <- 1 / cell * (v33 - v35)
-    d/dt(E2_E2)      <- 1 / cell * (v36 - v37 - v38)
-    d/dt(E2_E2p)     <- 1 / cell * (v37 - v39)
-    d/dt(E2_E3)      <- 1 / cell * (v40 - v41 - v42)
-    d/dt(E2_E3p)     <- 1 / cell * (v41 - v43)
-    d/dt(NRG1_E3)     <- 1 / cell * (v44 - v45)
-    d/dt(NRG1_E2_E3)  <- 1 / cell * (v45 - v46 - v47)
-    d/dt(NRG1_E2_E3p) <- 1 / cell * (v46 - v48)
-    d/dt(NRG1_E4)     <- 1 / cell * (v49 - v50)
-    d/dt(NRG1_E2_E4)  <- 1 / cell * (v50 - v51 - v52)
-    d/dt(NRG1_E2_E4p) <- 1 / cell * (v51 - v53)
+    d/dt(EGF_E1)     <- 1 / v_tumor_cell * (v31 - v32)
+    d/dt(EGF_E1_E2)  <- 1 / v_tumor_cell * (v32 - v33 - v34)
+    d/dt(EGF_E1_E2p) <- 1 / v_tumor_cell * (v33 - v35)
+    d/dt(E2_E2)      <- 1 / v_tumor_cell * (v36 - v37 - v38)
+    d/dt(E2_E2p)     <- 1 / v_tumor_cell * (v37 - v39)
+    d/dt(E2_E3)      <- 1 / v_tumor_cell * (v40 - v41 - v42)
+    d/dt(E2_E3p)     <- 1 / v_tumor_cell * (v41 - v43)
+    d/dt(NRG1_E3)     <- 1 / v_tumor_cell * (v44 - v45)
+    d/dt(NRG1_E2_E3)  <- 1 / v_tumor_cell * (v45 - v46 - v47)
+    d/dt(NRG1_E2_E3p) <- 1 / v_tumor_cell * (v46 - v48)
+    d/dt(NRG1_E4)     <- 1 / v_tumor_cell * (v49 - v50)
+    d/dt(NRG1_E2_E4)  <- 1 / v_tumor_cell * (v50 - v51 - v52)
+    d/dt(NRG1_E2_E4p) <- 1 / v_tumor_cell * (v51 - v53)
 
-    d/dt(Raf)      <- 1 / cell * (-v54 + v55)
-    d/dt(Raf_p)    <- 1 / cell * (v54 - v55)
-    d/dt(ERK)      <- 1 / cell * (-v56 + v57)
-    d/dt(ERK_p)    <- 1 / cell * (v56 - v57)
-    d/dt(PI3K)     <- 1 / cell * (-v58 + v59)
-    d/dt(PI3K_p)   <- 1 / cell * (v58 - v59)
-    d/dt(AKT)      <- 1 / cell * (-v60 + v61)
-    d/dt(AKT_p)    <- 1 / cell * (v60 - v61)
-    d/dt(feedback) <- 1 / cell * (v62 - v63)
-    d/dt(BTK)      <- 1 / cell * (-v64 + v65)
-    d/dt(BTK_p)    <- 1 / cell * (v64 - v65)
+    d/dt(Raf)      <- 1 / v_tumor_cell * (-v54 + v55)
+    d/dt(Raf_p)    <- 1 / v_tumor_cell * (v54 - v55)
+    d/dt(ERK)      <- 1 / v_tumor_cell * (-v56 + v57)
+    d/dt(ERK_p)    <- 1 / v_tumor_cell * (v56 - v57)
+    d/dt(PI3K)     <- 1 / v_tumor_cell * (-v58 + v59)
+    d/dt(PI3K_p)   <- 1 / v_tumor_cell * (v58 - v59)
+    d/dt(AKT)      <- 1 / v_tumor_cell * (-v60 + v61)
+    d/dt(AKT_p)    <- 1 / v_tumor_cell * (v60 - v61)
+    d/dt(feedback) <- 1 / v_tumor_cell * (v62 - v63)
+    d/dt(BTK)      <- 1 / v_tumor_cell * (-v64 + v65)
+    d/dt(BTK_p)    <- 1 / v_tumor_cell * (v64 - v65)
 
-    d/dt(ADC_ex)     <- 1 / cell * (-v67 - v73 + v66)
-    d/dt(ADC_E2)     <- 1 / cell * (v67 - v68 - v75)
-    d/dt(ADC_E2_int) <- 1 / cell * (v68 - v69)
-    d/dt(PL_cell)    <- 1 / cell * (-v71 + v70 - v72)
-    d/dt(PL_ex)      <- 1 / cell * (v71 + v76 + v74 - v77 + v72)
+    d/dt(ADC_ex)     <- 1 / v_tumor_cell * (-v67 - v73 + v66)
+    d/dt(ADC_E2)     <- 1 / v_tumor_cell * (v67 - v68 - v75)
+    d/dt(ADC_E2_int) <- 1 / v_tumor_cell * (v68 - v69)
+    d/dt(PL_cell)    <- 1 / v_tumor_cell * (-v71 + v70 - v72)
+    d/dt(PL_ex)      <- 1 / v_tumor_cell * (v71 + v76 + v74 - v77 + v72)
     d/dt(Cells)      <- v78 - v79
 
     # =================================================================

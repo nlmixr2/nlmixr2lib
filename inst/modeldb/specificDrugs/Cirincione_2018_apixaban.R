@@ -194,11 +194,11 @@ Cirincione_2018_apixaban <- function() {
     # Residual error: Table 3, 'stage 2 final model' column. The source fits
     # log-transformed observations with an additive error on the log scale
     # and SIGMA fixed to 1, so these thetas ARE the log-scale residual SDs.
-    expsdhvjapan <- 0.31
+    expSd_hv_japan <- 0.31
     label("Log-scale residual SD for phase I healthy volunteers and the Japan NVAF / Japan ACS phase II studies; theta21 (unitless)")
-    expsdappraise1 <- 0.668
+    expSd_appraise1 <- 0.668
     label("Log-scale residual SD for the APPRAISE-1 phase II study; theta22 (unitless)")
-    expsdaristotle <- 0.460
+    expSd_aristotle <- 0.460
     label("Log-scale residual SD for the ARISTOTLE phase III study; theta23 (unitless)")
   })
   model({
@@ -265,9 +265,9 @@ Cirincione_2018_apixaban <- function() {
     # Study-specific log-scale residual SD, Supplemental File S2 $ERROR:
     #   W = THETA(21); IF (STUDYID.EQ.23) W = THETA(22)
     #                  IF (STUDYID.EQ.30) W = THETA(23)
-    expSd <- expsdappraise1 * STUDY_APPRAISE1 +
-      expsdaristotle * STUDY_ARISTOTLE +
-      expsdhvjapan * (1 - STUDY_APPRAISE1 - STUDY_ARISTOTLE)
+    expSd <- expSd_appraise1 * STUDY_APPRAISE1 +
+      expSd_aristotle * STUDY_ARISTOTLE +
+      expSd_hv_japan * (1 - STUDY_APPRAISE1 - STUDY_ARISTOTLE)
     Cc ~ lnorm(expSd)
   })
 }

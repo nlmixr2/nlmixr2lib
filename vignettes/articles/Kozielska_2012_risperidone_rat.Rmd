@@ -412,8 +412,8 @@ ss_end <- ss[ss$time == 72, ]
 kpuu_sim <- th[["fu_brain"]] * ss_end$Cbev / (th[["fu_plasma"]] * ss_end$Cc)
 kpuu_sim_9oh <- th[["fu_brain_9oh"]] * ss_end$Cbev_9oh / (th[["fu_plasma_9oh"]] * ss_end$Cc_9oh)
 p <- exp(th)
-kpuu <- p[["lcl_bev"]] / (p[["lcl_bev"]] + p[["lcl_efflux"]])
-kpuu_9oh <- p[["lcl_bev"]] / (p[["lcl_bev"]] + p[["lcl_efflux_9oh"]])
+kpuu <- p[["lcl_bbb_passive"]] / (p[["lcl_bbb_passive"]] + p[["lcl_efflux"]])
+kpuu_9oh <- p[["lcl_bbb_passive"]] / (p[["lcl_bbb_passive"]] + p[["lcl_efflux_9oh"]])
 cf <- data.frame(
   quantity = c(
     "Kp,uu risperidone", "Kp,uu paliperidone",
@@ -427,7 +427,7 @@ cf <- data.frame(
   model = c(
     kpuu_sim, kpuu_sim_9oh,
     p[["lkoff_d2"]] / p[["lkd_d2"]], p[["lkoff_5ht2a"]] / p[["lkd_5ht2a"]],
-    p[["lcl_efflux"]] / p[["lcl_bev"]], p[["lcl_efflux_9oh"]] / p[["lcl_bev"]],
+    p[["lcl_efflux"]] / p[["lcl_bbb_passive"]], p[["lcl_efflux_9oh"]] / p[["lcl_bbb_passive"]],
     ss_end$D2RO, ss_end$RO_5HT2A
   )
 )

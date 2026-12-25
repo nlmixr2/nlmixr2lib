@@ -45,8 +45,8 @@ AvilaPoncedeLeon_2026_nirmatrelvir_molnupiravir <- function() {
     "klp_nir",
     "kpl_mol",
     "kpl_nir",
-    "vol_mol",
-    "vol_nir"
+    "v_plasma_mol",
+    "v_plasma_nir"
   )
 
   dosing <- c("depot_nir", "depot_mol")
@@ -108,14 +108,14 @@ AvilaPoncedeLeon_2026_nirmatrelvir_molnupiravir <- function() {
     kpl_nir <- fixed(2.81)    ; label("Nirmatrelvir plasma-to-lung transfer rate (1/day)")       # Table S4 (kPL)
     klp_nir <- fixed(1.21)    ; label("Nirmatrelvir lung-to-plasma transfer rate (1/day)")       # Table S4 (kLP)
     kcl_nir <- fixed(30.81)   ; label("Nirmatrelvir elimination rate constant (1/day)")          # Table S4 (kcl)
-    vol_nir <- fixed(25058.3) ; label("Nirmatrelvir apparent plasma volume (mL)")                # Table S4 (Vol)
+    v_plasma_nir <- fixed(25058.3) ; label("Nirmatrelvir apparent plasma volume (mL)")                # Table S4 (Vol)
 
     # ---- Molnupiravir two-compartment oral PK (Table S4; fixed) -----------
     ka_mol <- fixed(16.48)    ; label("Molnupiravir absorption rate constant (1/day)")           # Table S4
     kpl_mol <- fixed(2.36)    ; label("Molnupiravir plasma-to-lung transfer rate (1/day)")       # Table S4 (kPL)
     klp_mol <- fixed(0.71)    ; label("Molnupiravir lung-to-plasma transfer rate (1/day)")       # Table S4 (kLP)
     kcl_mol <- fixed(13.55)   ; label("Molnupiravir elimination rate constant (1/day)")          # Table S4 (kcl)
-    vol_mol <- fixed(92569.9) ; label("Molnupiravir apparent plasma volume (mL)")                # Table S4 (Vol)
+    v_plasma_mol <- fixed(92569.9) ; label("Molnupiravir apparent plasma volume (mL)")                # Table S4 (Vol)
 
     # ---- Hill pharmacodynamics for each drug (nasal in-vivo EC50) ---------
     emax_nir <- fixed(0.999) ; label("Nirmatrelvir maximum efficacy (fraction)")  # Esmaeili 2024 Table S4
@@ -144,13 +144,13 @@ AvilaPoncedeLeon_2026_nirmatrelvir_molnupiravir <- function() {
     d/dt(depot_nir) <- -ka_nir * depot_nir
     d/dt(central_nir) <- ka_nir * depot_nir + klp_nir * peripheral1_nir - (kcl_nir + kpl_nir) * central_nir
     d/dt(peripheral1_nir) <- kpl_nir * central_nir - klp_nir * peripheral1_nir
-    Cp_nir <- central_nir / vol_nir * 1e6  # ng/mL
+    Cp_nir <- central_nir / v_plasma_nir * 1e6  # ng/mL
 
     # ---- Molnupiravir PK --------------------------------------------------
     d/dt(depot_mol) <- -ka_mol * depot_mol
     d/dt(central_mol) <- ka_mol * depot_mol + klp_mol * peripheral1_mol - (kcl_mol + kpl_mol) * central_mol
     d/dt(peripheral1_mol) <- kpl_mol * central_mol - klp_mol * peripheral1_mol
-    Cp_mol <- central_mol / vol_mol * 1e6  # ng/mL
+    Cp_mol <- central_mol / v_plasma_mol * 1e6  # ng/mL
 
     # ---- Hill efficacies --------------------------------------------------
     effp <- emax_nir * Cp_nir^hill_nir / (Cp_nir^hill_nir + ec50_nir^hill_nir)  # nirmatrelvir: blocks production
