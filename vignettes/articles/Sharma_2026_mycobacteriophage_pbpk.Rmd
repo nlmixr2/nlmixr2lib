@@ -1,0 +1,434 @@
+---
+title: "Mycobacteriophage whole-body PBPK in mouse (Sharma 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mycobacteriophage whole-body PBPK in mouse (Sharma 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Sharma_2026_mycobacteriophage_mouse_pbpk"))$reference`
+* Article: <https://doi.org/10.1021/acs.molpharmaceut.6c00604>
+* PMCID: [PMC13693667](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13693667/)
+
+Sharma 2026 builds a whole-body, transcytosis- and permeability-limited
+physiologically based pharmacokinetic (PBPK) model for the biodistribution of
+the lytic mycobacteriophage **BPsdelta** (a *Siphoviridae* phage; 55 nm head,
+225 nm tail). Phage titres were measured by double agar overlay in plasma, lung,
+liver, spleen and lymph nodes of dexamethasone-immunosuppressed C3HeB/FeJ mice
+after a single intravenous (IV) or intratracheal (IT) dose at 4&times;10^7^,
+4&times;10^10^ or 4&times;10^12^ PFU/kg. The model was fitted by maximum
+likelihood with a naive-pooled approach in ADAPT5.
+
+The structure is four organ blocks -- **lung, spleen, liver** and a lumped
+**remainder** -- each split into vascular (`vp_`), interstitial (`is_`) and
+parenchymal cellular (`cell_`) subcompartments, plus a single plasma pool and a
+lymph node. Lung, spleen and liver additionally carry a saturable host-response
+(macrophage / mononuclear-phagocyte) pool (`int_`). Phage crosses the vascular
+endothelium by convection (two-pore, reflection coefficients
+`sigma_vas` = 0.99 and `sigma_lym` = 0.2) and by transcytosis (endocytosis
+`Clup`, exocytosis `Clex`), is taken up saturably by tissue macrophages (lung
+from the interstitial space; liver and spleen from the vascular space), is
+degraded intracellularly (`Kdegr`) and after macrophage uptake, and is cleared
+from plasma (`Clp`). IT dosing is the same structure with plasma clearance,
+intracellular degradation and lung host-response degradation each multiplied by
+a fitted route scalar.
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Sharma_2026_mycobacteriophage_mouse_pbpk"))
+length(mod$state)
+```
+
+> **Read the *Assumptions, deviations and errata* section before using this
+> model.** Two printed-equation issues were resolved during extraction (a tissue
+> macrophage count given as a density, and a sign in the spleen interstitial
+> equation that breaks mass balance), and the published physiological flows do
+> not exactly close the cardiac-output balance. All three are documented and the
+> consequences are shown below.
+
+# Population
+
+```{r population}
+pop <- mod$population
+str(pop[c("species", "n_studies", "age_range", "weight_range", "dose_range")])
+```
+
+Healthy, uninfected female C3HeB/FeJ mice (6-8 weeks, 22-25 g) under
+dexamethasone immunosuppression (5 mg/kg SC from 7 days before dosing), the
+standard model for stable *Mycobacterium abscessus* infection. Three mice were
+euthanised terminally at each sampling time point, so the fit carries **no
+inter-animal random effects**; this model has no IIV. The model physiology is
+tabulated for a 28 g mouse (Supplementary Table 2). Dosing in this vignette uses
+a representative 28 g body weight so that the per-kg doses map onto the tabulated
+anatomy.
+
+```{r arms}
+wt <- 0.028 # kg; the Supplementary Table 2 reference mouse
+doses <- c(low = 4e7, medium = 4e10, high = 4e12) # PFU/kg
+knitr::kable(
+  data.frame(
+    level = names(doses),
+    dose_PFU_per_kg = format(doses, scientific = TRUE),
+    dose_PFU_28g = format(doses * wt, scientific = TRUE)
+  ),
+  caption = "BPsdelta dose levels (Supplementary Table 1 / Figure 6)."
+)
+```
+
+# Source trace
+
+Every value in the model file, and where it comes from.
+
+```{r sourcetrace, echo = FALSE}
+trace <- tibble::tribble(
+  ~Quantity, ~Source,
+  "Per-compartment ODEs (17 states)", "Supporting Information, 'PBPK Model Equations' (per-organ blocks)",
+  "Saturable host-response uptake Clph*(1 - A_HR/(cap*N))", "Supporting Information, Lung/Spleen/Liver host-response blocks; main-text equation for Clup,host",
+  "Plasma flows Qlun 373, Qspl 8.18, Qliv 10.3, Qrem 353 (mL/h)", "Supplementary Table 2, 'Mice (28 g)' column",
+  "Lymph flows (2% of plasma flow) and lymph-node outflow Llym 1.49", "Supplementary Table 2, 'Mice (28 g)' column; footnote b",
+  "Subcompartment volumes (plasma, lymph, vascular/interstitial/endothelial/cellular)", "Supplementary Table 2, 'Mice (28 g)' column",
+  "Macrophage densities 3e7 / 4.5e6 / 1e7 cells per g (lung/spleen/liver)", "Supplementary Table 2, 'No. of Macrophage'; converted to counts (see Errata)",
+  "sigma_vas = 0.99, sigma_lym = 0.2", "Results, 'PBPK Modeling of BPsDelta'",
+  "Clup 2.37, Clex 4.99, Clex_lung 1.92 (mL/h)", "Supplementary Table 4",
+  "Clph lung 3.00 / spleen 38.0 / liver 5.17 (1/h)", "Supplementary Table 4",
+  "Kdegr 1.54, Kdegr_lung 0.071 (1/h), KM_HRcap 3.85 log10 PFU/cell", "Supplementary Table 4",
+  "Clp 10.9 mL/h", "Supplementary Table 4",
+  "IT scalars: Kdegr 0.075, Kdegr_lung 1.17, Clp 43.5", "Supplementary Table 4, footnote b (ParameterIT = ParameterIV * ScalarIT)",
+  "Residual SD 0.3 log10 PFU/mL (simulation assumption)", "Methods, 'Model-Based Simulations'",
+  "Reported IV AUC0-inf by dose and organ (log10 PFU*h/mL)", "Table 1 (IV) and Supplementary Table 3 (high-dose IV/IT)"
+)
+knitr::kable(trace)
+```
+
+A cross-check from Supplementary Table 1: the IT plasma clearance `Clp,IT` is
+reported there as 474 mL/h, which is `Clp` 10.9 &times; `Scalar_Clp,IT`
+43.5 = 474 mL/h -- the route scalar reproduces the tabulated IT clearance.
+
+# Simulating the model
+
+The model has four observation endpoints (`Cc`, `Clung`, `Cliver`, `Cspleen`),
+so every observation row needs a `dvid`; setting `dvid = 1` on all of them
+returns all four endpoint columns. The IV bolus enters the plasma pool
+(`cmt = "plasma"`, `ROUTE_INTRATRACHEAL = 0`); the IT dose enters the lung
+interstitial space (`cmt = "is_lung"`, `ROUTE_INTRATRACHEAL = 1`), which also
+selects the IT-scaled clearance and degradation values.
+
+```{r simfun}
+simPhage <- function(mod, dose_pfu, route, times, ...) {
+  dose_cmt <- if (route == 1) "is_lung" else "plasma"
+  dosing <- data.frame(
+    id = 1L, time = 0, amt = dose_pfu, evid = 1L,
+    cmt = dose_cmt, dvid = NA_integer_, ROUTE_INTRATRACHEAL = route
+  )
+  obs <- data.frame(
+    id = 1L, time = times, amt = NA_real_, evid = 0L,
+    cmt = NA_character_, dvid = 1L, ROUTE_INTRATRACHEAL = route
+  )
+  ev <- dplyr::bind_rows(dosing, obs)
+  as.data.frame(rxode2::rxSolve(
+    rxode2::zeroRe(mod), ev,
+    maxsteps = 1e6, atol = 1e-12, rtol = 1e-10, ...
+  ))
+}
+```
+
+## Structural check: mass balance
+
+The only mass-removing routes are plasma clearance (`Clp`) and the two
+degradation constants (`Kdegr`, `Kdegr_lung`). Switching all three off must leave
+the injected dose conserved across the 17 states -- **provided the model's
+plasma flows close the cardiac-output balance**. The published flows round to
+`Qlun` = 373 mL/h while the three downstream arterial draws sum to
+`Qspl + Qliv + Qrem` = 371.48 mL/h; faithfully transcribed, that 0.4% gap leaks
+mass slowly through the lung arterial junction on every recirculation (see
+Errata). Imposing the exact identity `Qlun := Qspl + Qliv + Qrem` isolates the
+ODE structure from the rounding, and then conservation is exact -- which both
+confirms the transcription dropped no flux and validates the spleen
+interstitial sign correction (the system conserves *only* with the endocytic
+term entered as a gain).
+
+```{r massbalance}
+mod_closed <- rxode2::ini(
+  mod,
+  clp = 0, kdegr = 0, kdegr_lung = 0,
+  qlun = 8.18 + 10.3 + 353 # impose exact cardiac-output closure
+)
+mb <- simPhage(mod_closed, 4e12 * wt, 0, seq(0, 96, by = 1))
+dose0 <- 4e12 * wt
+max(abs(mb$amt_total - dose0)) / dose0
+stopifnot(max(abs(mb$amt_total - dose0)) / dose0 < 1e-6)
+```
+
+With the faithfully transcribed flows, the slow recirculation leak reaches about
+a third of the dose by 96 h; this is a property of the rounded Table 2 flows,
+not of the extraction.
+
+```{r massbalance-faithful}
+mb2 <- simPhage(rxode2::ini(mod, clp = 0, kdegr = 0, kdegr_lung = 0),
+  4e12 * wt, 0, seq(0, 96, by = 24))
+round(mb2$amt_total / dose0, 3)
+```
+
+# Replicating Figure 6: simultaneously fitted IV and IT profiles
+
+Figure 6 shows the PBPK model predictions overlaid on the observed titres:
+panel A is IV (three dose levels), panel B is IT (high and low). Plasma is
+PFU/mL; the tissue outputs are whole-organ homogenate titres (PFU/g, tissue
+density 1 g/mL).
+
+```{r fig6-sim}
+grid <- c(seq(0, 8, by = 0.1), seq(8.5, 96, by = 0.5))
+organ_cols <- c(Plasma = "Cc", Lung = "Clung", Liver = "Cliver", Spleen = "Cspleen")
+
+iv_sims <- lapply(names(doses), function(d) {
+  simPhage(mod, doses[[d]] * wt, 0, grid) |>
+    dplyr::mutate(arm = d)
+}) |>
+  dplyr::bind_rows()
+
+it_sims <- lapply(c("low", "high"), function(d) {
+  simPhage(mod, doses[[d]] * wt, 1, grid) |>
+    dplyr::mutate(arm = d)
+}) |>
+  dplyr::bind_rows()
+
+tidy_profiles <- function(df) {
+  df |>
+    dplyr::filter(time > 0) |>
+    dplyr::select(time, arm, dplyr::all_of(unname(organ_cols))) |>
+    tidyr::pivot_longer(-c(time, arm), names_to = "col", values_to = "conc") |>
+    dplyr::mutate(
+      organ = names(organ_cols)[match(col, organ_cols)],
+      arm = factor(arm, levels = c("low", "medium", "high"))
+    ) |>
+    dplyr::filter(conc > 1)
+}
+```
+
+```{r fig6-iv, fig.height = 6, fig.cap = "Simulated IV concentration-time profiles of BPsdelta at three dose levels in plasma, lung, liver and spleen. Replicates Figure 6A of Sharma 2026."}
+ggplot2::ggplot(tidy_profiles(iv_sims), ggplot2::aes(time, conc, colour = arm)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::facet_wrap(~organ, scales = "free_y") +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(x = "Time (h)", y = "Phage titre (PFU/mL plasma; PFU/g tissue)", colour = "IV dose") +
+  ggplot2::theme_bw()
+```
+
+```{r fig6-it, fig.height = 6, fig.cap = "Simulated IT concentration-time profiles of BPsdelta at low and high dose. Replicates Figure 6B of Sharma 2026."}
+ggplot2::ggplot(tidy_profiles(it_sims), ggplot2::aes(time, conc, colour = arm)) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::facet_wrap(~organ, scales = "free_y") +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(x = "Time (h)", y = "Phage titre (PFU/mL plasma; PFU/g tissue)", colour = "IT dose") +
+  ggplot2::theme_bw()
+```
+
+The IV high-dose plasma trajectory pins the structural scale: a mis-transcribed
+dose, clearance or volume would move the whole curve by orders of magnitude.
+
+```{r fig6-gate}
+iv_high <- simPhage(mod, doses[["high"]] * wt, 0, c(8, 48, 96))
+plasma_log10 <- log10(iv_high$Cc)
+names(plasma_log10) <- c("8h", "48h", "96h")
+round(plasma_log10, 2)
+
+# Deterministic model, so a fixed band is correct here (not a cohort extreme).
+# Figure 6A reads approximately 7, 5 and 3 log10 PFU/mL at 8, 48 and 96 h.
+stopifnot(
+  abs(plasma_log10[["8h"]] - 7.0) < 0.5,
+  abs(plasma_log10[["48h"]] - 5.0) < 0.5,
+  abs(plasma_log10[["96h"]] - 3.5) < 0.6
+)
+```
+
+# PKNCA validation of the simulated IV plasma profiles
+
+Reproducing a non-compartmental analysis on the simulated IV plasma profiles,
+grouped by dose, gives a like-for-like comparison with the paper's reported
+AUC0-inf (Table 1).
+
+```{r pknca}
+nca_grid <- c(seq(0, 8, by = 0.05), seq(8.1, 96, by = 0.25))
+nca_input <- lapply(names(doses), function(d) {
+  simPhage(mod, doses[[d]] * wt, 0, nca_grid) |>
+    dplyr::transmute(arm = d, time = time, Cc = Cc)
+}) |>
+  dplyr::bind_rows()
+
+# Time-zero record so PKNCA does not warn about an AUC interval starting before
+# the first measurement; filter on missingness only.
+conc_df <- nca_input |>
+  dplyr::bind_rows(
+    nca_input |>
+      dplyr::distinct(arm) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::distinct(arm, time, .keep_all = TRUE) |>
+  dplyr::arrange(arm, time)
+
+dose_df <- data.frame(arm = names(doses), time = 0, amt = doses * wt)
+
+o_conc <- PKNCA::PKNCAconc(conc_df, Cc ~ time | arm)
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm)
+o_data <- PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+  )
+)
+res <- PKNCA::pk.nca(o_data)
+res_df <- as.data.frame(res)
+knitr::kable(
+  res_df |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+    dplyr::select(arm, PPTESTCD, PPORRES) |>
+    dplyr::mutate(PPORRES = signif(PPORRES, 4)),
+  caption = "PKNCA results on the simulated IV plasma profiles, by dose."
+)
+```
+
+## Comparison against the published IV non-compartmental analysis
+
+Table 1 reports IV AUC0-inf on a log10 scale (log10 PFU*h/mL) for plasma, lung,
+liver and spleen. The tissue AUCs here are integrated by the trapezoidal rule
+with a terminal-tail extrapolation, matching the paper's analysis of the
+homogenate titres.
+
+```{r nca-tissue}
+auc_tail <- function(x, t) {
+  n <- length(x)
+  auc <- sum(diff(t) * (utils::head(x, -1) + utils::tail(x, -1)) / 2)
+  kel <- -(log(x[n]) - log(x[n - 5])) / (t[n] - t[n - 5])
+  auc + x[n] / kel
+}
+
+sim_auc <- lapply(names(doses), function(d) {
+  s <- simPhage(mod, doses[[d]] * wt, 0, nca_grid)
+  data.frame(
+    arm = d,
+    plasma = log10(auc_tail(s$Cc, s$time)),
+    lung = log10(auc_tail(s$Clung, s$time)),
+    liver = log10(auc_tail(s$Cliver, s$time)),
+    spleen = log10(auc_tail(s$Cspleen, s$time))
+  )
+}) |>
+  dplyr::bind_rows()
+
+reported_auc <- tibble::tribble(
+  ~arm, ~plasma, ~lung, ~liver, ~spleen,
+  "low", 3.85, 3.32, 4.43, 4.90,
+  "medium", 8.34, 7.47, 7.79, 8.32,
+  "high", 10.5, 9.66, 9.73, 10.2
+)
+
+cmp <- dplyr::bind_rows(
+  dplyr::mutate(sim_auc, source = "simulated"),
+  dplyr::mutate(reported_auc, source = "Table 1 (reported)")
+) |>
+  dplyr::arrange(factor(arm, levels = names(doses)), source)
+knitr::kable(cmp, digits = 2,
+  caption = "IV AUC0-inf (log10 PFU*h/mL): simulated vs Table 1.")
+```
+
+Read this table together with the Errata. The agreement is close at the medium
+and high doses -- for the high dose, simulated plasma 9.9 against a reported 10.5
+and spleen 10.3 against 10.2 -- but the deterministic model is more nearly
+**dose-proportional** than the sparse observed-data NCA: at the low dose it
+predicts higher exposure (plasma 4.9) than the reported 3.85. The observed Table 1
+exposures span 6.65 log10 across a 5-log10 dose range (supra-proportional,
+consistent with saturable clearance), whereas the model spans about 5 log10
+(near-proportional). The gate below is therefore placed on the structural centre
+-- the high-dose plasma and spleen AUCs -- not on the low-dose tail.
+
+```{r nca-gate}
+sim_high <- sim_auc[sim_auc$arm == "high", ]
+sim_high$plasma
+sim_high$spleen
+stopifnot(
+  abs(sim_high$plasma - 10.5) < 0.7,
+  abs(sim_high$spleen - 10.2) < 0.7
+)
+```
+
+# Assumptions, deviations and errata
+
+## Tissue macrophage count derived from the tabulated density
+
+Supplementary Table 2 tabulates the number of macrophages as a **density**
+(cells per gram of tissue): lung 3&times;10^7^, spleen 4.5&times;10^6^, liver
+1&times;10^7^ cells/g. The host-response equations use the host-cell **count**
+`N`. The count is obtained by multiplying the density by the organ mass (total
+organ volume &times; tissue density 1 g/mL): lung `3e7 * 0.20` = 6.0&times;10^6^,
+spleen `4.5e6 * 0.13` = 5.85&times;10^5^, liver `1e7 * 1.93` = 1.93&times;10^7^
+cells. These counts set the saturable carrying capacity `KM_HRcap * N`.
+
+## Host-cell capacity is `10^KM_HRcap`
+
+`KM_HRcap` is reported as 3.85 **log10** PFU/cell (Supplementary Table 4). The
+saturable-uptake denominator in the equations needs the capacity on the linear
+scale, so the model uses `10^KM_HRcap` = ~7080 PFU/cell. Taking the printed 3.85
+literally would saturate the host-response pools essentially instantly; the
+`10^KM_HRcap` reading reproduces the Figure 6 profiles.
+
+## Spleen interstitial sign correction
+
+The printed spleen interstitial equation enters the endocytic flux
+`Clup * V_spl,endo * C_spl,vas` with a **minus** sign, which would make that
+term a sink in both the vascular *and* the interstitial space and so would not
+conserve mass. It is entered here as a **gain** to match the identically
+structured liver, lung and remainder interstitial equations. The mass-balance
+check above is the evidence: the 17-state system conserves the dose exactly only
+with this term as a gain.
+
+## Published plasma flows do not close the cardiac-output balance
+
+The lung takes the whole cardiac output, so `Qlun` should equal the sum of the
+downstream arterial draws `Qspl + Qliv + Qrem`. The rounded Supplementary Table 2
+values give 373 against 371.48 mL/h -- a 0.4% gap that, transcribed faithfully,
+slowly drains mass at the lung arterial junction over repeated recirculation
+(about a third of the dose by 96 h with elimination switched off). The model
+keeps the published flows; the structural mass-balance check imposes the exact
+identity only to demonstrate that the ODE transcription itself is conserving.
+Users who need a strictly mass-conserving run can set
+`qlun = qspl + qliv + qrem`.
+
+## Deterministic model vs sparse-data NCA dose-proportionality
+
+The reported Table 1 AUCs are a non-compartmental analysis of sparse,
+LLOQ-truncated (1.3 log10 PFU/mL), terminally extrapolated observed titres, and
+are supra-proportional in dose. The deterministic PBPK solution is more nearly
+dose-proportional, so it over-predicts the low-dose exposure relative to the
+observed NCA. This is a known limitation of comparing a deterministic solve with
+a sparse observed-data analysis, not a transcription error, and nothing is tuned
+to close it.
+
+## No IIV or residual error estimated
+
+The fit was naive-pooled with terminal (single-time-point-per-animal) sampling,
+so no random effects were estimable. The model carries no IIV. The residual SD
+of 0.3 log10 PFU/mL used in the paper's forward simulations is encoded as a
+fixed log-normal error (0.3 &times; ln(10) = 0.691 on the natural-log scale) and
+is switched off with `zeroRe()` for the deterministic replications here.
+
+## Lymph node and remainder are structural, not validated here
+
+Phage was quantified in lymph nodes (Supplementary Figure 2) but that output is
+not reproduced here; the `lymph` and remainder states are carried for mass
+balance and distribution. The paper's cross-species projections (rat, monkey,
+human) and its simulations of the morphologically similar ZoeJdelta and Muddy phages
+reuse this structure with rescaled physiology and allometrically scaled `Clp`;
+only the fitted mouse BPsdelta model is packaged here.

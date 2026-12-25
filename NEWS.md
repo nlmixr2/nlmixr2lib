@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Budiansah 2026 [177Lu]Lu-PSMA-617 renal time-activity curve ([doi:10.1002/mp.70736](https://doi.org/10.1002/mp.70736)) -- men with low-volume metastatic hormone-sensitive prostate cancer over two treatment cycles. Also ratifies the `lsoe_a<j>` / `lsoe_lambda<j>` sum-of-exponentials fit-function parameters and the `cycle<n>` treatment-cycle stratum level.
+- Add Sharma 2026 mycobacteriophage BPsdelta whole-body PBPK ([doi:10.1021/acs.molpharmaceut.6c00604](https://doi.org/10.1021/acs.molpharmaceut.6c00604)) -- dexamethasone-immunosuppressed C3HeB/FeJ mice dosed IV or intratracheally.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
