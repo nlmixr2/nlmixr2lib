@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Li 2025 cefquinome PK/PD ([doi:10.3389/fmicb.2025.1533892](https://doi.org/10.3389/fmicb.2025.1533892)) -- in vitro dynamic model against *Streptococcus uberis* from bovine mastitis (apparatus PK, static kill rate, %T>MBC and AUC0-72h/MBC models).
+- Add Ponce 2025 mRNA COVID-19 booster binding-antibody kinetics (WT and BA.1 spike IgG and IgA) ([doi:10.1002/jmv.70521](https://doi.org/10.1002/jmv.70521)) -- infection-naive adults in Singapore after a third-dose BNT162b2 or mRNA-1273 booster.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
