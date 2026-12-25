@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gardiner 2018 flucloxacillin unbound plasma population PK model under fasting and high-fat-meal conditions ([doi:10.1371/journal.pone.0199370](https://doi.org/10.1371/journal.pone.0199370)) -- healthy adult volunteers.
+- Add Sturrock 2018 bevacizumab + FOLFOX vascular tumour growth models ([doi:10.1038/s41598-018-29318-5](https://doi.org/10.1038/s41598-018-29318-5)) -- mice with HCT116 colorectal-cancer xenografts.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
