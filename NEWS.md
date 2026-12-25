@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Campbell 2016 atrazine PBPK for atrazine and its chlorotriazine metabolites (DIA, DEA, DACT) in rat and human ([doi:10.1093/toxsci/kfw014](https://doi.org/10.1093/toxsci/kfw014)) -- deterministic whole-body toxicokinetic model (rat and human-scaled files).
+- Add Bendell 2015 onatasertib (CC-223) direct Imax models of pS6RP, p4EBP1 and pAKT inhibition in stimulated blood cells ([doi:10.1002/cncr.29422](https://doi.org/10.1002/cncr.29422)) -- adults with advanced solid tumors or multiple myeloma (registers the covariate `CP_ONATASERTIB_NGML`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
