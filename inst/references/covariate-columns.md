@@ -6277,6 +6277,17 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Example models:** `Esmaeili_2025_molnupiravir_covid19.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. The column duplicates the dose amount carried on the `amt` of the dosing records because, inside an ODE right-hand side, the dose coefficient `kPL` needs the per-administration dose level, which cannot be recovered from an oral bolus record there. Set it to the planned dose even for control (untreated) subjects -- they receive no dosing events, so the central compartment and the efficacy `eps` stay zero regardless.
 
+### DOSE_MRK560_UMOLKG (**canonical for administered MRK-560 dose per kilogram of body weight**)
+- **Description:** The MRK-560 dose administered on the current dose record, expressed in umol/kg. Per-dose-record covariate.
+- **Units:** umol/kg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the vehicle-1 oral dose-dependent bioavailability `F = theta1 + theta2 * DOSE^theta3` (Parkinson 2013 Eq. 1 and Table 2, `theta2 = 0.22`, `theta3 = 0.5`, `theta1` study-specific in 0.0001-0.2). Mouse dose range 0.5-70 umol/kg.
+- **Source aliases:**
+  - `Doses (umol/kg)` -- Parkinson 2013 Table 1 column heading. Same orientation and units, no value transformation.
+- **Example models:** `Parkinson_2013_MRK560.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_CARBOPLATIN_MGKG`, `DOSE_MTX_MGM2`), so no separate ratification was required. A dedicated column rather than the general `DOSE` canonical because the published bioavailability function is a non-linear function of the dose level itself (`DOSE^0.5`), so the dose must be readable as a covariate on each record; set it equal to the `amt` (umol/kg) of the dose record. Applies to vehicle-1 oral dosing only; the paper used a constant relative bioavailability for vehicles 2 and 3 and for the s.c. route.
+
 ## Cardiometabolic / target biomarkers
 
 ### HDLC (**canonical for high-density lipoprotein cholesterol**)
@@ -14180,6 +14191,50 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
   - `AUC0-24`, `AUC0-24/MIC` (numerator) -- Ferro 2025 Figure 3A x-axis (the ratio) and Supplementary Data Table S3.
 - **Example models:** `Ferro_2025_ceftaroline_hfs.R` (hollow-fiber M. abscessus day-by-day inhibitory sigmoid Emax on log10 CFU/mL).
 - **Notes:** Member of the `AUC_<DRUG>` family, which `AUC_EMPA`'s Notes declare extensible; INN spelled out, as for `AUC_ETHAMBUTOL` and `AUC_AMIKACIN`. The absolute-AUC form (rather than an `AUCMIC_<DRUG>` ratio column) follows the `AUCMIC_TYLO` rule because the source reports the challenge-strain MIC (16 mg/L, Supplementary Data Table S1; the Methods confirm it through the 3x MIC = 48 mg/L resistance plates). Avibactam (about 1 mg/L equivalent) was co-infused in the founding study, so this is a ceftaroline-avibactam exposure; a model that supplies a ceftaroline-alone AUC (MIC 32 mg/L) should say so in its covariate notes. Not a plasma AUC: Ferro 2025 matched the hollow-fiber exposures to ceftaroline intrapulmonary (epithelial-lining-fluid) rather than plasma concentration-time profiles.
+
+### CMAX_CEFQUINOME (**canonical for per-dosing-interval peak concentration of cefquinome, as the numerator of the Cmax/MIC index**)
+- **Description:** Cefquinome peak concentration of the current dosing interval, supplied as a piecewise-constant time-varying covariate (one value per dosing interval) to an antibacterial sigmoid Emax PK/PD-index model that has no PK ODE of its own; the model divides it by its own `mic` parameter to form Cmax/MIC. In the founding model it is the observed peak in tissue-cage fluid of a piglet tissue-cage infection model after each 12 h intramuscular dose. Units: equivalently `mg/L`. Document the matrix and interval per model via `covariateData[[CMAX_CEFQUINOME]]`.
+- **Units:** ug/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for drug-free intervals so the sigmoid term vanishes and the predicted 12 h change reduces to the zero-exposure value `e0`.
+- **Source aliases:**
+  - `Cmax` -- printed name in Gu 2015 Methods (PK/PD integration and modeling, "the maximum concentration measured in the tissue-cage fluid") and Table 2 (six-dose means 0.135-2.069 ug/mL after 0.2-4 mg/kg every 12 h); Figure 2 right panel plots Cmax/MIC against the MIC of 0.128 ug/mL.
+- **Example models:** `Gu_2015_cefquinome_cmaxmic.R` (Gu 2015 inhibitory sigmoid Emax fit against a clinical *Escherichia coli* strain in a piglet tissue-cage model; `CMAX_CEFQUINOME / mic` drives the per-interval signed change in log10 CFU/mL).
+- **Notes:** Specific scope -- cefquinome-specific. Member of the `CMAX_<DRUG>` family (`CMAX_APTM`, `CMAX_AMIKACIN`, `CMAX_DOXYCYCLINE`, `CMAX_NEMONOXACIN`); INN spelled out per the new-canonical naming policy, although the older cefquinome siblings are abbreviated (`AUC_CEFQ`, `FTMIC_CEFQ`, `CMAXMIC_CEFQ`). Absolute form plus a model `mic` parameter because the source reports a single challenge-strain MIC, per the `AUCMIC_TYLO` rule; `CMAXMIC_CEFQ` remains the already-formed-ratio form for sources whose denominator is not a single strain MIC.
+
+### CP_MOXIFLOXACIN_NM (**canonical for instantaneous moxifloxacin plasma concentration as a time-varying concentration-QT driver**)
+- **Description:** Instantaneous plasma concentration of moxifloxacin (a fluoroquinolone antibacterial used as the positive-control QT-prolonging reference compound in thorough-QT work), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in the PD-only concentration-QT models of Dubois 2016, which take moxifloxacin exposure as an external input to the linear concentration-effect term of an absolute-QT model (QT-RR power correction plus a 24-h circadian baseline plus `slope * C`).
+- **Units:** nM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as the linear term `slope_i * CP_MOXIFLOXACIN_NM`; the slope is reported in ms per nM (Dubois 2016 Table IV), so no in-model unit rescaling is needed. Set to 0 at the pre-dose baseline / placebo records, whereupon the drug term collapses to 0. Reference values observed (Cmax, Dubois 2016 Table IV): 112,930 nM in dogs (3/10/30 mg/kg), 31,400 nM in cynomolgus monkeys (90 mg/kg) and 10,300 nM in humans (400 mg oral).
+- **Source aliases:**
+  - `C` (Dubois 2016 Eq. 1, "the concentration of drug at the time of QT measurements") -- the predicted (popPK, dogs and humans) or deconvolved (monkeys) moxifloxacin plasma concentration; no value transformation.
+- **Example models:** `Dubois_2016_moxifloxacin_dog.R`, `Dubois_2016_moxifloxacin_monkey.R`, `Dubois_2016_moxifloxacin_human.R` (interspecies concentration-QT comparison).
+- **Notes:** Specific scope; plasma matrix; molar units. Member of the `CP_<drug>_<units>` family and, within it, of the concentration-QTc PD-driver group (`CP_VALEMETOSTAT_NGML`, `CP_OLMESARTAN_NGML`, `CP_FRUQUINTINIB_NGML`). Molar (nM) rather than mass units because Dubois 2016 reports both the concentrations and the drug-specific slope in molar units (ms/nM). Distinct from `Morganroth_2015_moxifloxacin.R`, a separate moxifloxacin QTc model that drives its placebo-corrected DeltaDeltaQTcF endpoint from an embedded 1-compartment PK `Cc` in ug/mL rather than from this covariate.
+
+### CP_NCE05_NM (**canonical for instantaneous NCE05 plasma concentration as a time-varying concentration-QT driver**)
+- **Description:** Instantaneous plasma concentration of NCE05, an undisclosed investigational candidate molecule evaluated as the prospective-use example in Dubois 2016, supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in the PD-only concentration-QT models of Dubois 2016, which take NCE05 exposure as an external input to the linear concentration-effect term of an absolute-QT model (QT-RR power correction plus a 24-h circadian baseline plus `slope * C`).
+- **Units:** nM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as the linear term `slope_i * CP_NCE05_NM`; the slope is reported in ms per nM (Dubois 2016 Table IV), so no in-model unit rescaling is needed. Set to 0 at the pre-dose baseline / placebo records (including the human 1 mg arm, set to zero near the LLOQ), whereupon the drug term collapses to 0. Reference values observed (Cmax, Dubois 2016 Table IV): 8660 nM in cynomolgus monkeys (25/40 mg/kg) and 101 nM in humans (1-30 mg oral), an 86-fold species difference in peak exposure.
+- **Source aliases:**
+  - `C` (Dubois 2016 Eq. 1) -- the deconvolved NCE05 plasma concentration; no value transformation.
+- **Example models:** `Dubois_2016_NCE05_monkey.R`, `Dubois_2016_NCE05_human.R` (prospective candidate-molecule arm of the interspecies concentration-QT comparison).
+- **Notes:** Specific scope; plasma matrix; molar units. Member of the `CP_<drug>_<units>` family and sibling of `CP_MOXIFLOXACIN_NM` from the same paper. The token keeps the paper's development code (NCE05) because the compound is undisclosed and has no INN, following the `CP_BMS911543_UM` / `CP_GDC_UM` precedent for code-named compounds. Molar (nM) to match the reported slope units (ms/nM).
+
+### CP_ONATASERTIB_NGML (**canonical for instantaneous onatasertib plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous total plasma concentration of onatasertib (CC-223; an investigational oral dual mTORC1/mTORC2 kinase inhibitor), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Drives the direct inhibitory (Imax) concentration-effect models of stimulated-blood phosphoprotein biomarkers (pS6RP, p4EBP1, pAKT) in Bendell 2015.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters every term `-imax * CP_ONATASERTIB_NGML / (ec50 + CP_ONATASERTIB_NGML)`; the EC50 values are printed in ng/mL, so no in-model unit rescaling is needed. Set to 0 outside the drug-exposure window (every predicted change is then exactly 0). Reference values observed: geometric mean Cmax 188, 269 and 319 ng/mL after a single 30, 45 and 60 mg dose and 293, 417 and 480 ng/mL on day 15 of once-daily dosing; mean steady-state average concentration about 60 and 87 ng/mL at 30 and 45 mg/d (Bendell 2015 Supporting Table S1 and Results).
+- **Source aliases:**
+  - `CC-223 (ng/mL)` / `CC-223 concentrations` (Bendell 2015 Figure 4 x-axis and Results 'Exposure-Response Analysis and PK/PD Correlation'; measured by a validated chiral LC-MS method, reported in ng/mL, no value transformation) -- used in `Bendell_2015_onatasertib.R`.
+- **Example models:** `Bendell_2015_onatasertib.R` (PD-only direct Imax models of the percent change from baseline in five stimulated-blood phosphoproteins in patients with advanced solid tumors or multiple myeloma).
+- **Notes:** Specific scope; plasma matrix. Named with the INN, spelled out per the 2026-11-25 ruling on new covariate names; the source uses only the development code CC-223. Follows the `CP_<drug>_<units>` precedent (`CP_SAPANISERTIB_NGML`, another mTORC1/mTORC2 inhibitor). Bendell 2015 reports the PK only as summary parameters and no onatasertib popPK model exists in the registry, so a downstream user must supply the concentration trajectory.
 
 ## Count / Markov-feedback PD covariates
 
@@ -26271,6 +26326,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Ji_2026_ribociclib_QTcF.R` (additive -0.60 ms shift on the DeltaQTcF intercept and +2.87 ms shift on the log-concentration slope relative to ribociclib + NSAI; Ji 2026 Table 2).
 - **Notes:** Auto-approved member of the `CONMED_<INN>` family. Forms a mutually exclusive pair with `CONMED_ANTINEO_NONE` in `Ji_2026_ribociclib_QTcF.R` (at most one of the two indicators is 1 for any observation; both 0 encodes the NSAI combination reference arm).
 
+### CONMED_CYP2D6_INH_POTENT (**canonical for concomitant potent (strong) CYP2D6 inhibitor coadministration indicator**)
+- **Description:** 1 = record with concomitant coadministration of a potent (strong) CYP2D6 inhibitor, 0 = otherwise. Time-varying per record. Strength-stratified companion of `CONMED_CYP2D6_INH`.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (no potent CYP2D6 inhibitor; the record may carry a weak or moderate one).
+- **Source aliases:**
+  - `potent CYP2D6 inhibitor` -- Puszkiel 2021 Table 2: clomipramine, flecainide, fluoxetine, fusidic acid, imatinib, paroxetine, propafenone, terbinafine (Table 1 footnote c), or a summed potency score of 3 or more across several inhibitors.
+- **Example models:** `Puszkiel_2021_tamoxifen.R`, `Puszkiel_2021_tamoxifen_diplotype.R` (multiplier 0.434 / 0.407 on the N-desmethyltamoxifen -> endoxifen rate constant in CYP2D6 normal and ultrarapid metabolizers only).
+- **Notes:** "Potent" is the source's word for the FDA "strong" tier; it is kept because the source's tiering is a summed score, not the FDA AUC-ratio classification. Mutually exclusive with `CONMED_CYP2D6_INH_WEAKMOD`.
+
 ## Disease / treatment history
 
 **`TRTPH_<phase>` -- canonical family for protocol-defined treatment-phase / treatment-block indicators.** Mutually exclusive binary indicators identifying which named phase (block, course, element) of a multi-phase treatment protocol a record falls in. Time-varying per record. Intended for regimens whose protocol is divided into named blocks that differ materially in concomitant therapy, intensity, or physiological state -- most commonly pediatric and adult oncology protocols (ALL, AML, lymphoma), but the concept generalises to any multi-block regimen. Source papers normally report this as a single multi-level categorical covariate ("treatment phase", "protocol element", "treatment block") with one row per level in the parameter table; decompose it into one `TRTPH_<phase>` binary per non-reference level, following the register's decomposed-binary convention for multi-level categoricals (`ICU_ADM_*`, `RACE_*`, `TUMTP_*`). The protocol's induction (or first) phase is the reference category and is encoded as all indicators 0, so no `TRTPH_` column is registered for it.
@@ -36516,6 +36582,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Park_2025_rosiglitazone_invitro.R` (selects the fitted 125/230/686-mesh Weibull diffusion parameters of Table 1).
 - **Notes:** Categorical rather than continuous: although mesh count is numeric and correlates with pore size (`Pore size = 10^(-2.509*log10(Mesh) + 9.441)`, Table 1), the founding model consumes it as a lookup key for discrete fitted parameter sets, not as a continuous covariate. Distinct from the derived pore size itself, which is not carried as a column.
 
+### FORM_ZIPRASIDONE_SUSP (**canonical for the ziprasidone oral suspension indicator**)
+- **Description:** 1 = ziprasidone given as the oral suspension, 0 = ziprasidone capsule (GEODON).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (capsule).
+- **Source aliases:**
+  - `Formulation` -- FDA review of NDA 20-825 pediatric supplement (2009), PDF p. 30 (0 = capsule, 1 = oral suspension).
+- **Example models:** `FDA_2009_ziprasidone_pooled_susp.R` (selects a separate suspension ka of 0.109 1/h and enters the lag time and relative bioavailability as theta^FORMULATION: suspension lag 1.41 h, F 0.889).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. The oral suspension is not bioequivalent to the capsule for Cmax under fasting conditions (review PDF p. 52).
+
 ## Occasion / period (IOV)
 
 ### OCC (**canonical for the integer-valued occasion / period column**)
@@ -40865,3 +40942,113 @@ is the experimental condition itself, held constant for the whole solve.
   - `Test period of trial II` -- Hsin 2020 Table 2 (Model 3), Table 3 (`KAT = 0.201 1/h` vs `Ka = 0.636 1/h`), and Table 4.
 - **Example models:** `Hsin_2020_digoxin.R` (scales the first-order absorption rate constant `ka` by `1 + e_study_nct02743260_test_ka * STUDY_NCT02743260_TEST` with `e_study_nct02743260_test_ka = 0.201 / 0.636 - 1 = -0.683962`, reproducing `KAT = 0.201 1/h`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family (period-qualified study arm following `STUDY_SAWYER_PART1` and `STUDY_TWUM1981_IV`).
+
+### STUDY_KPL914C001 (**canonical for the rilonacept Phase 2 open-label recurrent pericarditis study KPL-914-C001 indicator**)
+- **Description:** 1 = subject enrolled in the Phase 2 open-label pilot study KPL-914-C001 of rilonacept in recurrent pericarditis (N = 26, 256 PK observations; one subject enrolled twice); 0 = subject enrolled in the Phase 3 double-blind randomized-withdrawal RHAPSODY study KPL-914-C002 (N = 86 including 7 pediatric subjects aged 12-17 years, 512 PK observations). Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Phase 3 study KPL-914-C002, where relative subcutaneous bioavailability F = 1 FIX and observed exposures match the historical CAPS reference).
+- **Source aliases:**
+  - `Study KPL-914-C001`, `KPL-914-C001`, `C001` -- FDA sBLA 125249/S-049 Clinical Pharmacology Review Table 1 (PDF pp. 172 and 176), row 'Fractional Increase in F for Study KPL-914-C001'.
+- **Example models:** `FDA_2021_rilonacept.R` (multiplies relative subcutaneous bioavailability `fdepot` by `1 + e_study_kpl914c001_fdepot * STUDY_KPL914C001`, with `e_study_kpl914c001_fdepot = 0.411`).
+- **Notes:** Member of the `STUDY_<id>` family with protocol hyphens dropped. Captures an unexplained ~41% higher apparent bioavailability (and ~40-50% higher median observed concentration) in Phase 2 KPL-914-C001 relative to Phase 3 KPL-914-C002 despite identical formulation and assay; FDA reviewers noted less robust trough-collection timing in C001 and confirmed C002 exposures match prior CAPS data, so standard simulations for recurrent pericarditis labeling set `STUDY_KPL914C001 = 0`.
+
+### STUDY_T08_T09 (**canonical for the ustekinumab adult psoriasis Phase 3 studies C0743T08 / C0743T09 indicator**)
+- **Description:** 1 = subject from the adult moderate-to-severe plaque psoriasis Phase 3 pivotal studies C0743T08 (PHOENIX 1) or C0743T09 (PHOENIX 2), whose serum ustekinumab concentrations were assayed on the discontinued BioVeris ECLIA platform; 0 = subject from the adolescent moderate-to-severe plaque psoriasis Phase 3 study CNTO1275PSO3006 (CADMUS), assayed on the current Meso Scale Discovery (MSD) ECLIA platform. Subject-level (time-fixed) binary indicator.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (CNTO1275PSO3006 / CADMUS, assayed on the MSD ECLIA platform; relative bioavailability F1 = 1).
+- **Source aliases:**
+  - `T08/T09` -- FDA Clinical Pharmacology Review for BLA 125261 Supplement 138 (ustekinumab, 2017-10-13), Tables 13 and 14 rows 'Assay bias (F1, T08/T09)', 'Prop error (T08/T09)', and 'Add error (T08/T09)'.
+- **Example models:** `FDA_2017_ustekinumab_fbw.R`, `FDA_2017_ustekinumab_ebw.R` (relative bioavailability F1 = 0.654 for T08/T09 versus F1 = 1 reference for CADMUS, plus separate combined proportional and additive residual error SDs for T08/T09 versus CADMUS).
+- **Notes:** Member of the `STUDY_<id>` family (pooled-id precedent `STUDY_BDQ_C208_C209`). The BioVeris versus MSD ECLIA assay platform difference is 100% confounded with study and age population (adults in C0743T08/C0743T09 vs adolescents in CADMUS); as the FDA reviewer notes (p. 23), concentration differences due to bioanalytical assay change cannot be separated from study or study-population differences in this pooled model. Set `STUDY_T08_T09 = 0` when simulating prospective exposures on the current MSD ECLIA assay scale (as in Table 15 and Figure 9 of the review).
+
+### STUDY_M11612 (**canonical for the paricalcitol pediatric CKD Stage 5 study M11-612 indicator**)
+- **Description:** 1 = the subject belongs to AbbVie study M11-612 (open-label, single-arm, 12-week oral paricalcitol in patients 10 to 16 years of age with CKD Stage 5 on hemodialysis or peritoneal dialysis, sparse PK sampling); 0 = study M10-149 (CKD Stages 3 and 4; serial single-dose profiles in Part 1 and sparse samples in Part 2), the other study of the pooled pediatric analysis. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (study M10-149).
+- **Source aliases:**
+  - `M10-149` / `M11-612` row labels of the proportional error terms -- FDA pediatric review of NDA 21-606 (2016), Table 6; the review also calls the study `11612`.
+- **Example models:** `FDA_2016_paricalcitol.R` (selects the proportional residual SD: `propSd_Cc_study10149` = 0.204 when 0, `propSd_Cc_study11612` = 0.533 when 1).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. Because every M11-612 subject had CKD Stage 5, the indicator is also a CKD Stage 5 flag within this analysis; it carries no PK effect, only the residual-error switch.
+
+### STUDY_A6141077 (**canonical for the eplerenone pediatric long-term safety study A6141077 indicator**)
+- **Description:** 1 = record from Study A6141077, the open-label long-term safety study of eplerenone in children aged 6-16 years with hypertension (sparse PK sampling at Weeks 6 and 12); 0 = Study NE3-01-02-055, the single-dose pediatric/adult PK study with intensive sampling, pooled into the same analysis. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Study NE3-01-02-055).
+- **Source aliases:**
+  - `sigma_55` / `sigma_1077` -- FDA NDA 021437 SUPPL-5 Clinical Pharmacology BPCA review, Table 6 (study-dependent residual error of sponsor report RR 754-00063).
+- **Example models:** `FDA_2008_eplerenone.R` (selects the log-scale residual SD: 0.177 for NE3-01-02-055, 0.293 for A6141077; no effect on any PK parameter).
+- **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family. Acts on the residual error only, so simulations of a new population choose the study whose sampling design is meant.
+
+### STUDY_BLU285_0101_0102 (**canonical for the avapritinib healthy-volunteer studies BLU-285-0101 and BLU-285-0102 indicator**)
+- **Description:** 1 = subject enrolled in avapritinib Phase 1 healthy-volunteer relative-bioavailability study BLU-285-0101 (N = 30) or food-effect study BLU-285-0102 (N = 30, fasted observations only); 0 = other study in the pooled avapritinib population PK dataset. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (reference study depends on the dataset: Study BLU-285-2203 [ISM] in `FDA_2023_avapritinib.R`; BLU-285-0101/0102 itself serves as the reference stratum in the 2021 NDA 212608 AdvSM review).
+- **Source aliases:**
+  - `Study BLU-285-0101/BLU-285-0102` -- FDA NDA 212608/S-013 Integrated Review (2023) Table 52 and Table 55.
+- **Example models:** `FDA_2023_avapritinib.R` (selects proportional residual error `propSd_Cc_blu285_0101_0102` = 0.172 [17.2% CV]).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. Paired with `STUDY_BLU285_0105`, `STUDY_BLU285_1101`, and `STUDY_BLU285_2101_2202` to select study-specific proportional residual unexplained variability across the pooled avapritinib clinical development program.
+
+### STUDY_BLU285_0105 (**canonical for the avapritinib healthy-volunteer bioequivalence study BLU-285-0105 indicator**)
+- **Description:** 1 = subject enrolled in avapritinib Phase 1 healthy-volunteer tablet bioequivalence study BLU-285-0105 (N = 62; 4 x 100 mg vs 1 x 400 mg tablet); 0 = other study in the pooled avapritinib population PK dataset. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Study BLU-285-2203 [ISM] in `FDA_2023_avapritinib.R`; Study BLU-285-0101/0102 in the 2021 NDA 212608 AdvSM review).
+- **Source aliases:**
+  - `Study BLU-285-0105` -- FDA NDA 212608/S-013 Integrated Review (2023) Table 52 and Table 55.
+- **Example models:** `FDA_2023_avapritinib.R` (selects proportional residual error `propSd_Cc_blu285_0105` = 0.183 [18.3% CV]).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. Shared across the 2021 and 2023 FDA avapritinib population PK extractions.
+
+### STUDY_BLU285_1101 (**canonical for the avapritinib GIST/solid-tumor study BLU-285-1101 [NAVIGATOR] indicator**)
+- **Description:** 1 = subject enrolled in avapritinib Phase 1 first-in-human study BLU-285-1101 (NAVIGATOR, N = 221) in patients with gastrointestinal stromal tumors (GIST) and other relapsed/refractory solid tumors; 0 = other study in the pooled avapritinib population PK dataset. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Study BLU-285-2203 [ISM] in `FDA_2023_avapritinib.R`; Study BLU-285-0101/0102 in the 2021 NDA 212608 AdvSM review).
+- **Source aliases:**
+  - `Study BLU-285-1101` -- FDA NDA 212608/S-013 Integrated Review (2023) Table 52 and Table 55.
+- **Example models:** `FDA_2023_avapritinib.R` (selects proportional residual error `propSd_Cc_blu285_1101` = 0.266 [26.6% CV]).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. Shared across the 2021 and 2023 FDA avapritinib population PK extractions. Distinct from `TUMTP_GIST` (disease-state indicator affecting F1), although in this dataset all GIST subjects originate from BLU-285-1101.
+
+### STUDY_BLU285_2101_2202 (**canonical for the avapritinib AdvSM studies BLU-285-2101 [EXPLORER] and BLU-285-2202 [PATHFINDER] indicator**)
+- **Description:** 1 = subject enrolled in avapritinib AdvSM studies BLU-285-2101 (EXPLORER, Phase 1, N = 86) or BLU-285-2202 (PATHFINDER, Phase 2, N = 58); 0 = other study in the pooled avapritinib population PK dataset. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Study BLU-285-2203 [ISM] in `FDA_2023_avapritinib.R`; Study BLU-285-0101/0102 in the 2021 NDA 212608 AdvSM review).
+- **Source aliases:**
+  - `Study BLU-285-2101/BLU-285-2202` -- FDA NDA 212608/S-013 Integrated Review (2023) Table 52 and Table 55.
+- **Example models:** `FDA_2023_avapritinib.R` (selects proportional residual error `propSd_Cc_blu285_2101_2202` = 0.233 [23.3% CV]).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. Shared across the 2021 and 2023 FDA avapritinib population PK extractions. Distinct from `TUMTP_SM_ADVANCED` (disease-state indicator affecting CL/F, time-dependent CL/F, KTR, and F1), although in this dataset all AdvSM subjects originate from BLU-285-2101 and BLU-285-2202.
+
+### CP_VIXOTRIGINE_NGML (**canonical for instantaneous vixotrigine plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous **total** plasma concentration of vixotrigine (formerly BIIB074 / CNV1014802, a state- and use-dependent Nav1.7 sodium channel blocker), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in the PD-only linear mixed-effects concentration-blood pressure models of Fong 2019, which take paired observed vixotrigine plasma concentration as an external input to direct-effect systolic and diastolic blood pressure equations.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as the linear term `slope * CP_VIXOTRIGINE_NGML` (Fong 2019 reports slopes in mmHg/(ng/mL), so no in-model unit rescaling is needed). Set to 0 for placebo. Reference values observed in Fong 2019 Table 2 (geometric mean, repeat-dose day 14 and day 35): Cmax 3990-4030 ng/mL and C12h 1310-1440 ng/mL in women at 300 mg twice daily; Cmax 4410-4790 ng/mL and C12h 1460-1590 ng/mL in men at 400 mg twice daily; paired inpatient concentrations in Supplementary Figure S2 span 0 to ~8770 ng/mL (assay LLOQ 10 ng/mL, ULOQ 10,000 ng/mL).
+- **Source aliases:**
+  - `C` / `x` / `vixotrigine plasma concentration` (Fong 2019 Results p. 95, Supplementary Methods p. 1, and Supplementary Figure S2; observed HPLC-MS/MS plasma concentration paired with inpatient ABPM readings, set to 0 for placebo, no value transformation) -- used in `Fong_2019_vixotrigine_sbp.R` and `Fong_2019_vixotrigine_dbp.R`.
+- **Example models:** `Fong_2019_vixotrigine_sbp.R`, `Fong_2019_vixotrigine_dbp.R` (PD-only concentration-blood pressure models in healthy adults).
+- **Notes:** Specific scope; plasma matrix; parent vixotrigine. Follows the established `CP_<drug>_<units>` family (cf. `CP_SERTRALINE_NGML`, `CP_FRUQUINTINIB_NGML`, `CP_GLASDEGIB_NGML`). No vixotrigine population PK model exists in the registry as of 2026-12-25, so a user supplies observed or externally simulated plasma concentrations.
+
+### STUDY_DEPICT2 (**canonical for the DEPICT-2 dapagliflozin T1DM phase 3 trial indicator**)
+- **Description:** 1 = subject enrolled in DEPICT-2 (NCT02460978, sponsor study 230), the second 24-week randomized, double-blind, placebo-controlled phase 3 trial of dapagliflozin 5 or 10 mg once daily as an adjunct to insulin in adults with type 1 diabetes mellitus; 0 = subject enrolled in DEPICT-1 (NCT02268214, sponsor study 229). Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (DEPICT-1 / NCT02268214 / study 229).
+- **Source aliases:**
+  - `study 229` / `study 230` -- Parkinson 2019 Table S4 (placebo effect rows stratified by study 229 = DEPICT-1 and study 230 = DEPICT-2; confirmed against Supporting Figure S2 panels A and B).
+- **Example models:** `Parkinson_2019_dapagliflozin.R` (selects the study-specific longitudinal placebo HbA1c trajectory at weeks 4, 8, 12, 18 and 24).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. Both trials shared the same design, 8-week lead-in period and insulin-reduction recommendations (Parkinson 2019 Table S1), but placebo HbA1c trajectories were estimated separately per study.
