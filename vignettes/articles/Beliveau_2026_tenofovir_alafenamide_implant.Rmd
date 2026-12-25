@@ -206,7 +206,7 @@ durH <- 8064
 
 ncaFor <- function(concCol, followH, doseUg) {
   tms <- sort(unique(c(
-    seq(0, 48, by = 0.25), seq(48, durH, by = 168),
+    seq(0, 48, by = 0.25), seq(48, durH, by = 24),
     seq(durH, durH + min(followH, 48), by = 0.25),
     seq(durH, durH + followH, length.out = 300)
   )))
