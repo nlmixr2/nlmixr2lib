@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wang 2019 sinomenine acupoint PK/PD ([doi:10.1155/2019/5135692](https://doi.org/10.1155/2019/5135692)) -- rabbit ovalbumin model of rheumatoid arthritis.
+- Add Adehin 2019 quinine ([doi:10.1016/j.curtheres.2019.100567](https://doi.org/10.1016/j.curtheres.2019.100567)) -- Nigerian healthy volunteers and patients with acute uncomplicated malaria (first 48 h and post-48 h chronic dosing).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
