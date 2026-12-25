@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2019 lamotrigine population PK models, the sponsor's and the FDA reviewer's (`FDA_2019_lamotrigine_sponsor` and `FDA_2019_lamotrigine_reviewer`, [NDA 020241 S-032 Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020241s032_020764s025_lamotrigine_Lamictal_ClinPharmRev.pdf)) -- infants aged 1-24 months with partial seizures on concomitant antiepileptic drugs.
+- Add FDA 2004 irinotecan and SN-38 pediatric population PK (`FDA_2004_irinotecan`; NDA 020571 SUPPL-21 Pediatric Clinical Pharmacology Review, June 24, 2004) -- 5-compartment joint CPT-11/SN-38 model fitted by the FDA pharmacometrics reviewer to 109 pediatric solid tumor patients across 6 trials.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
