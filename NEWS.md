@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lues 2015 varoglutamstat (PQ912) glutaminyl cyclase inhibition and CSF projection ([doi:10.1016/j.trci.2015.08.002](https://doi.org/10.1016/j.trci.2015.08.002)) -- healthy nonelderly and elderly adults.
+- Add Duwal 2018 dolutegravir ([doi:10.1371/journal.pcbi.1006155](https://doi.org/10.1371/journal.pcbi.1006155)) -- healthy adults and virologically suppressed HIV-1-infected adults (HIV-1 prophylaxis PK-PD/QSP).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
