@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Peronnet 2012 deuterium oxide one- and two-compartment water kinetics ([doi:10.1007/s00421-011-2194-7](https://doi.org/10.1007/s00421-011-2194-7)) -- healthy young adult males ingesting D2O-labeled low-mineral water.
+- Add Volkova 2012 ceftiofur plasmid-mediated resistance QSP model ([doi:10.1371/journal.pone.0036738](https://doi.org/10.1371/journal.pone.0036738)) -- commensal enteric *Escherichia coli* carrying *blaCMY-2* plasmids in the large intestine of cattle without treatment and during parenteral ceftiofur therapy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
