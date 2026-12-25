@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Tarek 2020 hydroxychloroquine SARS-CoV-2 viral dynamics QSP ([doi:10.1007/s13318-020-00640-6](https://doi.org/10.1007/s13318-020-00640-6)) -- early-stage human nasopharyngeal COVID-19 infection.
+- Add Zhang 2020 cefquinome plasma and thigh microdialysis `%fT>MIC` inhibitory sigmoid Emax PK/PD-integration models against *Actinobacillus pleuropneumoniae* ([doi:10.3389/fvets.2020.00448](https://doi.org/10.3389/fvets.2020.00448)) -- neutropenic female ICR mice with thigh infection.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 

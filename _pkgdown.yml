@@ -2536,8 +2536,10 @@ navbar:
         href: articles/Zhou_2015_cefquinome.html
       - text: "Cefquinome mouse aucmic (Yu 2016)"
         href: articles/Yu_2016_cefquinome.html
-      - text: "Cefquinome mouse aucmic (Yu 2017)"
-        href: articles/Yu_2017_cefquinome.html
+      - text: "Cefquinome mouse plasma (Zhang 2020)"
+        href: articles/Zhang_2020_cefquinome.html
+      - text: "Cefquinome mouse thigh (Zhang 2020)"
+        href: articles/Zhang_2020_cefquinome.html
       - text: "Cefquinome mouse tmic (Yu 2016)"
         href: articles/Yu_2016_cefquinome.html
       - text: "Cefquinome pbpk (Mi 2023)"
@@ -19670,7 +19672,7 @@ articles:
   - articles/Zhang_2019_goldNanoprobes
   - articles/Zhang_2019_nivolumab
   - articles/Zhang_2019b_nivolumab
-  - articles/Zhang_2020_TB_adaptiveImmune
+  - articles/Zhang_2020_cefquinome
   - articles/Zhang_2020_teicoplanin
   - articles/Zhang_2021_ceftolozane_tazobactam
   - articles/Zhang_2021_dupilumab
