@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cote 2014 cypermethrin / permethrin toxicokinetics ([doi:10.1371/journal.pone.0088517](https://doi.org/10.1371/journal.pone.0088517)) -- human urinary-biomarker (cis-DCCA, trans-DCCA, 3-PBA) dose-reconstruction model for the pyrethroid insecticides.
+- Add Shiran 2011 methadone ([PMC3939965](https://pmc.ncbi.nlm.nih.gov/articles/PMC3939965/)) -- Iranian men on methadone maintenance treatment.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
