@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Benson 2017 cholesterol biosynthesis mevalonate-pathway QSP model ([doi:10.1111/bph.14037](https://doi.org/10.1111/bph.14037)) -- mammalian mevalonate pathway with eight competitive small-molecule inhibitors.
+- Add Canini 2017 daclatasvir + asunaprevir HCV viral kinetics ([doi:10.1371/journal.pone.0187409](https://doi.org/10.1371/journal.pone.0187409)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
