@@ -2274,6 +2274,8 @@ navbar:
         href: articles/Li_2012_clozapine.html
       - text: "Clozapine (Olmos 2019)"
         href: articles/Olmos_2019_clozapine.html
+      - text: "Cmsulfamidase rat (Janson 2020)"
+        href: articles/Janson_2020_sulfamidase_brain_distribution.html
       - text: "Cobicistat (Overbeek 2025)"
         href: articles/Overbeek_2025_cobicistat_olaparib_boosting.html
       - text: "Cobimetinib (Duong 2026)"
@@ -9656,6 +9658,8 @@ navbar:
         href: articles/Leegwater_2025_cotrimoxazole.html
       - text: "Sulfamethoxazole mouse qsp (Liu 2018)"
         href: articles/Liu_2018_pneumocystis_qsp.html
+      - text: "Sulfamidase rat (Janson 2020)"
+        href: articles/Janson_2020_sulfamidase_brain_distribution.html
       - text: "Sumatriptan (Lee 2015)"
         href: articles/Lee_2015_sumatriptan.html
       - text: "Sumatriptan (Ohk 2022)"
@@ -12861,6 +12865,7 @@ articles:
   - articles/Jang_2023_zaltoprofen
   - articles/Jang_2025_lacosamide
   - articles/Jansen_2023_itraconazole
+  - articles/Janson_2020_sulfamidase_brain_distribution
   - articles/Janssen_2017_cabazitaxel_phenotyping
   - articles/Janssen_2023_pregnancy_cytotoxics
   - articles/Janssen_2025_rifapentine_isoniazid

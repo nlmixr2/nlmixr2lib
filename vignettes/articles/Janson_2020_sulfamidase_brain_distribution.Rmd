@@ -1,0 +1,304 @@
+---
+title: "Sulfamidase serum / CSF / brain-ISF distribution (Janson 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sulfamidase serum / CSF / brain-ISF distribution (Janson 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This paper studies two enzyme-replacement candidates for mucopolysaccharidosis
+IIIA (MPS IIIA): recombinant human sulfamidase (**rhSulfamidase**) and a
+glycan-modified form (**CM-rhSulfamidase**) whose reduced affinity to the
+cation-independent mannose-6-phosphate receptor was intended to prolong systemic
+exposure. Each compound was given as a single 30 mg/kg IV dose to awake,
+freely-moving male Sprague Dawley rats, with serum, repeated cisterna-magna CSF,
+and push-pull prefrontal-cortex microdialysis brain interstitial-fluid (ISF)
+sampling to 100 h. The authors fit a separate population model to each compound.
+
+* Article: [Mol Genet Metab Rep 2020;22:100554](https://doi.org/10.1016/j.ymgmr.2019.100554)
+
+**CM-rhSulfamidase**
+
+* Citation: `r rxode2::rxode(readModelDb("Janson_2020_cmsulfamidase_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Janson_2020_cmsulfamidase_rat"))$description`
+
+**rhSulfamidase**
+
+* Citation: `r rxode2::rxode(readModelDb("Janson_2020_sulfamidase_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Janson_2020_sulfamidase_rat"))$description`
+
+Both compounds share a three-compartment serum disposition, an asymmetric
+central&harr;CSF exchange, and a transit-delayed central&rarr;brain-ISF
+distribution with direct ISF-to-serum return. rhSulfamidase additionally
+required a second (deep) distribution compartment on both the CSF and the
+brain-ISF compartments for an adequate fit (Fig. 4 of the paper).
+
+# Population
+
+Thirty-one male Sprague Dawley rats (308-510 g, Envigo / Charles River) were used
+across three independent experiments; seven rats per compound contributed the
+representative data modelled here (Methods). All animals were healthy; the model
+is a preclinical distribution model for an MPS IIIA enzyme-replacement therapy.
+The single dose was 30 mg/kg IV via the tail vein. No between-subject variability
+or residual-error magnitudes are reported (Table 2 lists only the structural
+estimates and their %RSE), so both models are deterministic typical-value
+reproductions.
+
+The same information is available programmatically via each model's `population`
+metadata (`readModelDb("Janson_2020_cmsulfamidase_rat")()$population`).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its location in the
+paper. All structural estimates come from **Table 2**; volumes are stored in
+L/kg and clearances in L/kg/h (the printed mL/kg values times 1e-3) so that a
+molar dose yields serum concentration in nmol/L. The paper fits directional CSF
+and brain-ISF transfer **clearances**; these are encoded as the canonical
+directional rate-constant pair (transfer rate = clearance / source-compartment
+volume), the library's encoding for an asymmetric physiologic-compartment
+partition.
+
+| Parameter | CM-rhSulfamidase | rhSulfamidase | Source (Table 2) |
+|-----------|------------------|---------------|------------------|
+| `lvc` (central volume) | 53 mL/kg | 21 mL/kg | Serum V |
+| `lcl` (central clearance) | 11 mL/kg/h | 136 mL/kg/h | Serum CL |
+| `lvp` / `lq` (peripheral 1) | 27 mL/kg / 7.6 mL/kg/h | 13 mL/kg / 0.25 mL/kg/h | Serum V2 / CL2 |
+| `lvp2` / `lq2` (peripheral 2) | 27 mL/kg / 1.2 mL/kg/h | 1.0 mL/kg / 0.40 mL/kg/h | Serum V3 / CL3 |
+| `lvcsf` (CSF volume) | 1.0 mL/kg | 0.56 mL/kg | CSF V |
+| `lk_central_csf` | CL to CSF 1.2e-3 / Vc | CL to CSF 1.8e-3 / Vc | CSF CL to CSF |
+| `lk_csf_central` | CL from CSF 0.36 / Vcsf | CL from CSF 0.43 / Vcsf | CSF CL from CSF |
+| `lk_central_transit1` | CL to BIF 2.1e-3 / Vc | CL to BIF 1.3e-2 / Vc | BIF CL to BIF |
+| `lktr` (ktrans) | 0.15 1/h | 1.2 1/h | BIF ktrans |
+| `lk_isf_central` | CL from BIF 0.42 / Vbif | CL from BIF 13 / Vbif | BIF CL from BIF |
+| `lvisf` (brain-ISF volume) | 0.18 mL/kg | 17 mL/kg | BIF V |
+| `lvcsfdeep`, `lk_csf_csfdeep`, `lk_csfdeep_csf` | n/a | V4 16 mL/kg, CLCSF2 0.59 | CSF V4 / CLCSF2 |
+| `lvisfdeep`, `lk_isf_isfdeep`, `lk_isfdeep_isf` | n/a | V5 312 mL/kg, CLBIF2 5.1 | BIF V5 / CLBIF2 |
+
+# Simulation
+
+Both models are deterministic (no IIV, residual error fixed to zero), so a single
+typical-value solve per compound reproduces the published profiles. The dose is
+30 mg/kg IV; the models convert the mg dose to nmol internally (monomer molar
+basis) via `f(central)`.
+
+```{r simulate}
+compounds <- c(
+  "CM-rhSulfamidase" = "Janson_2020_cmsulfamidase_rat",
+  "rhSulfamidase"    = "Janson_2020_sulfamidase_rat"
+)
+
+dose_mgkg <- 30
+
+# Observe each endpoint on the ODE state it is computed from, tagged by dvid.
+solve_times <- function(model_name, times_by_cmt) {
+  mod <- rxode2::zeroRe(readModelDb(model_name))
+  ev <- rxode2::et(amt = dose_mgkg, cmt = "central", time = 0)
+  for (cmt in names(times_by_cmt)) {
+    ev <- rxode2::et(ev, time = times_by_cmt[[cmt]], cmt = cmt)
+  }
+  ev$dvid <- ifelse(ev$evid == 0L, match(ev$cmt, c("central", "csf", "isf")), NA_integer_)
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  s[!duplicated(s$time), ]
+}
+
+# Dense grid for the figures.
+dense <- sort(unique(c(seq(0, 6, by = 0.02), seq(6, 100, by = 0.25))))
+fig_long <- bind_rows(lapply(names(compounds), function(cp) {
+  s <- solve_times(compounds[[cp]], list(central = dense, csf = dense, isf = dense))
+  tibble(
+    compound = cp, time = s$time,
+    Serum = s$Cc, CSF = s$Ccsf, `Brain ISF` = s$Cisf
+  )
+})) |>
+  pivot_longer(c(Serum, CSF, `Brain ISF`), names_to = "matrix", values_to = "conc")
+```
+
+# Replicate published figures
+
+```{r figure-1-2}
+# Replicates Fig. 1 (CM-rhSulfamidase) and Fig. 2 (rhSulfamidase): serum, CSF
+# and brain-ISF concentration vs time after a 30 mg/kg IV dose.
+fig_long |>
+  filter(conc > 0) |>
+  ggplot(aes(time, conc, colour = matrix)) +
+  geom_line() +
+  facet_wrap(~compound, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Concentration (nmol/L)", colour = NULL,
+    title = "Figs. 1-2 - serum / CSF / brain-ISF profiles",
+    caption = "Replicates Figs. 1 and 2 of Janson 2020 (typical-value profiles)."
+  )
+```
+
+```{r figure-3}
+# Replicates Fig. 3: CM-rhSulfamidase (solid) vs rhSulfamidase (dashed) per
+# matrix. Chemical modification raises exposure in all three matrices.
+fig_long |>
+  filter(conc > 0) |>
+  ggplot(aes(time, conc, colour = compound, linetype = compound)) +
+  geom_line() +
+  facet_wrap(~matrix, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Concentration (nmol/L)", colour = NULL, linetype = NULL,
+    title = "Fig. 3 - CM-rhSulfamidase vs rhSulfamidase by matrix",
+    caption = "Replicates Fig. 3 of Janson 2020."
+  )
+```
+
+# PKNCA validation
+
+The paper reports NCA parameters (Table 1) computed per animal from the sparse
+study sampling schedule. To mirror that method, the model is sampled at the
+**study's nominal sampling times** for each matrix (not on the dense grid), and
+NCA is run on the resulting typical-value profiles. The grouping variable is the
+compound.
+
+```{r nca-sample}
+# Study sampling times (Methods). Serum and CSF are sampled directly; brain-ISF
+# microdialysate values are appointed to the collection mid-points.
+serum_t <- c(0, 0.083, 0.5, 1, 2, 6, 24, 30, 48, 72, 96, 100)
+csf_t   <- c(0, 0.5, 1, 2, 6, 24, 48, 72, 96, 100)
+bif_t   <- c(0, 0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 25, 27, 29, 49, 51, 53, 73, 75, 77)
+
+nca_frame <- function(out_col) {
+  tcol <- switch(out_col, Cc = serum_t, Ccsf = csf_t, Cisf = bif_t)
+  scol <- switch(out_col, Cc = "central", Ccsf = "csf", Cisf = "isf")
+  bind_rows(lapply(names(compounds), function(cp) {
+    s <- solve_times(compounds[[cp]], setNames(list(tcol), scol))
+    tibble(compound = cp, id = match(cp, names(compounds)),
+           time = s$time, conc = s[[out_col]])
+  }))
+}
+```
+
+```{r nca-run}
+run_nca <- function(out_col) {
+  df <- nca_frame(out_col) |> filter(!is.na(conc))
+  conc_obj <- PKNCA::PKNCAconc(df, conc ~ time | compound + id)
+  dose_df <- tibble(compound = names(compounds), id = seq_along(compounds),
+                    time = 0, amt = dose_mgkg)
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | compound + id)
+  intervals <- data.frame(start = 0, end = Inf,
+                          cmax = TRUE, tmax = TRUE,
+                          auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_serum <- run_nca("Cc")
+nca_csf   <- run_nca("Ccsf")
+nca_bif   <- run_nca("Cisf")
+```
+
+## Comparison against published NCA (Table 1)
+
+```{r nca-compare}
+published <- list(
+  Serum = tibble::tribble(
+    ~compound,          ~cmax,  ~tmax, ~auclast, ~aucinf.obs, ~half.life,
+    "CM-rhSulfamidase", 9950,   0.27,  49600,    49700,       16.1,
+    "rhSulfamidase",    8090,   0.08,  2690,     2690,        29.3
+  ),
+  CSF = tibble::tribble(
+    ~compound,          ~cmax,  ~tmax, ~auclast, ~aucinf.obs, ~half.life,
+    "CM-rhSulfamidase", 13.8,   1.7,   145,      146,         12.4,
+    "rhSulfamidase",    7.08,   0.7,   17.6,     21.3,        28.6
+  ),
+  `Brain ISF` = tibble::tribble(
+    ~compound,          ~cmax,  ~tmax, ~auclast, ~aucinf.obs, ~half.life,
+    "CM-rhSulfamidase", 22.9,   5.6,   224,      227,         11.4,
+    "rhSulfamidase",    2.14,   1.8,   4.68,     4.76,        12.2
+  )
+)
+
+make_cmp <- function(nca_res, matrix_name) {
+  nlmixr2lib::ncaComparisonTable(
+    simulated = nca_res,
+    reference = published[[matrix_name]],
+    by = "compound",
+    units = c(cmax = "nmol/L", auclast = "h*nmol/L", aucinf.obs = "h*nmol/L",
+              tmax = "h", half.life = "h"),
+    tolerance_pct = 20
+  ) |>
+    mutate(Matrix = matrix_name, .before = 1)
+}
+
+cmp_all <- bind_rows(
+  make_cmp(nca_serum, "Serum"),
+  make_cmp(nca_csf, "CSF"),
+  make_cmp(nca_bif, "Brain ISF")
+)
+
+knitr::kable(
+  cmp_all,
+  caption = "Simulated (model) vs published (Table 1) NCA. * differs by >20%.",
+  digits = 3
+)
+```
+
+The structural metric that pins a correct transcription is the serum exposure.
+For **CM-rhSulfamidase** the model serum AUC&infin; matches the published value
+of 49 700 h&middot;nmol/L to within ~1 % (it equals Dose / CL exactly for a
+linearly eliminating model), confirming the molecular-weight and dose handling.
+
+Starred rows are expected and reflect the method, not a transcription error:
+
+* **Cmax / Tmax** of a deterministic IV-bolus profile peak at or near the first
+  sample, where the smooth typical-value curve differs from a single noisy
+  observed maximum - especially for the microdialysis brain-ISF Cmax, whose
+  published value is the extreme individual reading.
+* **rhSulfamidase serum AUC**: the model reproduces Table 2's clearance exactly,
+  so its AUC&infin; (Dose / CL = 4010 h&middot;nmol/L) is higher than the
+  sparse-sample NCA AUClast of 2690 reported in Table 1. This is a difference
+  between the paper's own two analyses (population model vs NCA on rapidly
+  declining data), not a change introduced here.
+
+# Assumptions and deviations
+
+- **Molecular weight / dose unit.** Serum concentrations are reported in nmol/L.
+  The 30 mg/kg mass dose is converted to a molar amount using a monomer molar
+  basis (the active molecule is a dimer with an unglycosylated MW of 110 kDa, so
+  the monomer is ~55 kDa). The maintainers adopted the monomer basis because it
+  reproduces the published serum Cmax and AUC (for CM-rhSulfamidase the implied
+  C0 = Dose/Vc = 10 290 nmol/L sits just above the observed Cmax of 9950, and the
+  model serum AUC matches Table 1 to ~1 %); the dimer basis would halve the molar
+  dose and make C0 fall below the observed Cmax, which is impossible for an IV
+  bolus.
+- **Residual error and IIV not reported.** Table 2 reports only structural
+  estimates and their %RSE (the between-brackets coefficient of variation is the
+  relative standard error of the estimate, not IIV). Residual error is therefore
+  fixed to zero and no IIV is encoded; the models are deterministic typical-value
+  reproductions.
+- **Directional transfer clearances encoded as rate constants.** The paper fits
+  asymmetric CSF and brain-ISF transfer clearances (CL to / CL from each
+  compartment). These are stored as the canonical directional rate-constant pair
+  (`k_central_csf` / `k_csf_central`, etc.), each equal to the fitted clearance
+  divided by its source-compartment volume. The model is mathematically identical
+  to the published clearance parameterisation.
+- **Deep CSF / brain-ISF compartments (rhSulfamidase only).** The second
+  distribution compartments the authors added to rhSulfamidase (Table 2 V4/CLCSF2
+  and V5/CLBIF2; Fig. 4 "CSF2" and "Brain interstitial fluid 2") are declared as
+  paper-specific compartments `csfdeep` and `isfdeep`; they hold no observed
+  concentration.
+- **CSF turnover omitted.** The authors explored adding CSF turnover but rejected
+  it because it did not improve the fit (Discussion); it is therefore not in the
+  model.
+- **Brain-ISF NCA sampling times** are approximated at the microdialysis
+  collection mid-points described in Methods, consistent with how the authors
+  appointed dialysate values to mid-time-points.
+- No correction or erratum notice for this article was found as of 2026-12-25.
+```
