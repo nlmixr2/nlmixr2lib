@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2021 rilonacept (ARCALYST) one-compartment subcutaneous population PK model ([BLA 125249 SUPPL-49](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2025/125249Orig1s049.pdf)) -- adults and adolescents aged 12 years and older with recurrent pericarditis (applicant-fitted, FDA-reviewed; registers `STUDY_KPL914C001`).
+- Add FDA 2013 (BLA 125261 SUPPL-103) ustekinumab population PK model ([FDA review PDF](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2013/125261Orig1s103.pdf)) -- adults with active psoriatic arthritis (PSUMMIT 1 and PSUMMIT 2).
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
