@@ -7910,6 +7910,14 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
   - `endx` -- prior canonical name (pre-2026-06-19 readability standardization).
 - **Example models:** `TerHeine_2014_tamoxifen.R`.
 
+### dhari (**canonical dehydro-aripiprazole suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Dehydro-aripiprazole (OPC-14857), the active metabolite of aripiprazole formed by CYP3A4- and CYP2D6-mediated dehydrogenation. Used as the suffix on the metabolite states (`central_dhari`, `peripheral1_dhari`), the apparent disposition parameters (`lcl_dhari`, `lvc_dhari`, `lq_dhari`, `lvp_dhari`), the baseline `lc0_dhari`, the output `Cc_dhari` and the residual `propSd_dhari` in a joint aripiprazole + dehydro-aripiprazole popPK model. Aripiprazole itself takes the bare canonical names.
+- **Source aliases:**
+  - `DHA` -- Hard 2017 (J Clin Psychopharmacol) Supplemental Data Content and Supplemental Table 2 (`CLM/F/fm`, `VCM/F/fm`, `DHA(0)`).
+- **Example models:** `Hard_2017b_aripiprazole_lauroxil.R`.
+- **Notes:** Spelled `dhari` (dehydro + ARI) rather than the source's bare `DHA`, which elsewhere names dihydroartemisinin and docosahexaenoic acid; the `ari` stem keeps the aripiprazole parentage explicit.
+
 ### ndmtam (**canonical N-desmethyltamoxifen suffix**)
 - **Type:** metabolite-suffix
 - **Role:** N-desmethyltamoxifen (NDMT), the quantitatively dominant primary tamoxifen metabolite (CYP3A-mediated N-demethylation) and the immediate precursor of endoxifen (CYP2D6-mediated 4-hydroxylation). Carries a full set of whole-body PBPK states in a coupled tamoxifen metabolite model (`central_ndmtam`, `liver1_ndmtam`, ..., `intestine_ent_ndmtam`), with the observed blood concentration output `Cc_ndmtam`.

@@ -1,0 +1,727 @@
+---
+title: "Aripiprazole lauroxil, aripiprazole and dehydro-aripiprazole (Hard 2017, J Clin Psychopharmacol)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aripiprazole lauroxil, aripiprazole and dehydro-aripiprazole (Hard 2017, J Clin Psychopharmacol)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+ui <- rxode2::rxode(readModelDb("Hard_2017b_aripiprazole_lauroxil"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.1097/JCP.0000000000000691> (open access, PMC5400404)
+* Supplemental Digital Content 1 (model development text, Supplemental
+  Tables 1 and 2): <http://links.lww.com/JCP/A432>
+
+Aripiprazole lauroxil is an intramuscular (IM) extended-release prodrug of
+aripiprazole. The prodrug is not routinely measurable in plasma, so the model
+describes aripiprazole and its active metabolite dehydro-aripiprazole. This is
+the first aripiprazole lauroxil population PK model of this group, fitted to
+616 patients from five studies. Its successor, the 2-month-regimen model of the
+same authors (`modellib("Hard_2017_aripiprazole_lauroxil")`, CNS Drugs 2017),
+drops dehydro-aripiprazole and carries this model's Vp/F, Q/F and 70 kg weight
+centring forward unchanged.
+
+## Structure
+
+Figure 2 of the paper draws four IM depots and one oral depot feeding the
+aripiprazole central compartment, a two-compartment disposition for
+aripiprazole, and a two-compartment disposition for dehydro-aripiprazole that
+receives all aripiprazole clearance. The supplement states that one IM depot was
+used per injection, up to the four injections given in the clinical studies,
+and that the depots share their parameters. Each depot contributes a zero-order
+input of duration `D1` starting `ALAG` after the injection, so the four depots
+superpose exactly onto a single lagged modelled-duration input to `central`.
+That is how the model is encoded here, and it removes the four-injection
+ceiling.
+
+Dehydro-aripiprazole parameters are apparent values divided by the fraction of
+aripiprazole metabolised to it (`/fm`), with the stated assumption that all
+aripiprazole is converted to dehydro-aripiprazole. The cleared aripiprazole
+amount therefore enters `central_dhari` unscaled.
+
+```{r structure}
+cat(paste(rxode2::modelExtract(ui), collapse = "\n"))
+```
+
+Consequences for a user's data set:
+
+* **IM aripiprazole lauroxil doses** use `cmt = "central"` with `rate = -2`, so
+  rxode2 uses the modelled duration `dur(central) <- d1`, and the
+  aripiprazole-**equivalent** dose in mg (441, 662 and 882 mg aripiprazole
+  lauroxil = 300, 450 and 600 mg aripiprazole; Methods). Without `rate = -2`
+  rxode2 delivers a bolus.
+* **Oral aripiprazole doses** use `cmt = "depot"`; oral aripiprazole is the
+  `FPO = 1` reference route.
+* The two outputs `Cc` (aripiprazole) and `Cc_dhari` (dehydro-aripiprazole) are
+  algebraic endpoints. Observation rows select the endpoint with `dvid` (1 =
+  `Cc`, 2 = `Cc_dhari`) and leave `cmt` empty; both columns are returned on
+  every observation row either way.
+* `FORM_ARIPIPRAZOLELAUROXIL_F1 = 0` for the marketed product.
+
+# Population
+
+```{r population}
+str(ui$population, max.level = 1)
+```
+
+The model was fitted to 21,620 aripiprazole and dehydro-aripiprazole plasma
+concentrations from 616 patients with schizophrenia (Table 1): four phase 1
+studies in chronic stable schizophrenia (ALK9072-001, single ascending dose,
+n = 40; -002, multiple dose, n = 84; -101, gluteal vs deltoid, n = 46; -102,
+deltoid multiple dose, n = 39) and the phase 3 acute-exacerbation trial
+ALK9072-003 (n = 407). Per-study median ages were 40-47 years and 64-77% of
+patients were male. Body weight in the data set ranged from 43 to 144 kg
+(median 81.7 kg; supplement, "Final Model"). The paper does not tabulate
+pooled race or CYP2D6 phenotype counts.
+
+# Source trace
+
+Every `ini()` entry in
+`inst/modeldb/specificDrugs/Hard_2017b_aripiprazole_lauroxil.R` carries an
+in-file comment pointing at its source. They are collected here; "ST2" is
+Supplemental Table 2.
+
+| Parameter / equation | Value | Source location |
+|---|---|---|
+| `lka` (Ka) | 0.574 1/h | ST2 row `Ka (h-1)` |
+| `lfdepot` (FPO) | 1, fixed | ST2 row `FPO`, footnote "Fixed as 1.0" |
+| `lfdepot_im` (FIM, Formulation 2) | 0.581 | ST2 row `FIM FORM 2` |
+| `ld1` (D1) | 854 h | ST2 row `D1 (h)` |
+| `ltlag` (ALAG, Formulation 2) | 129 h | ST2 row `ALAG (h) FORM 2` |
+| `lcl` (CL/F, non-PM) | 2.02 L/h | ST2 row `CL/F (L/h) non-PM` |
+| `lvc` (VC/F at 70 kg) | 268 L | ST2 row `VC/F (L)` |
+| `lq` (Q/F) | 0.423 L/h | ST2 row `Q/F (L/h)` |
+| `lvp` (VP/F) | 2122 L | ST2 row `VP/F (L)` |
+| `lcl_dhari` (CLM/F/fm) | 5.16 L/h | ST2 row `CLM/F/fm (L/h)` |
+| `lvc_dhari` (VCM/F/fm) | 354 L | ST2 row `VCM/F/fm (L)` |
+| `lq_dhari` (QM/F/fm) | 0.868 L/h | ST2 row `QM/F/fm (L/h)` |
+| `lvp_dhari` (VPM/F/fm) | 351 L | ST2 row `VPM/F/fm (L)` |
+| `lc0` (ARI(0)) | 0.915 ng/mL | ST2 row `ARI(0) (ng/mL)` |
+| `lc0_dhari` (DHA(0)) | 0.188 ng/mL | ST2 row `DHA(0) (ng/mL)` |
+| `e_wt_vc`, 70 kg centring | 1, fixed | ST2 row `WT on VC/F` and footnote; supplement "VC/F = 268 * (WT/70)^1.0" |
+| `e_cyp2d6_pm_cl` | 0.767 | ST2 row `CL/F PMs` |
+| `e_form_f1_fdepot_im` | 1.57 | ST2 row `FIM FORM1` |
+| `e_form_f1_tlag` | 0.247 | ST2 row `ALAG FORM 1` |
+| IIV variances (14 etas) | see model file | ST2 "Inter-individual variability" Value column |
+| Correlations CL/F-CLM/F/fm 0.892, CLM/F/fm-VCM/F/fm 0.806, ARI(0)-DHA(0) 0.784 | | Supplement, "Final Model" |
+| Correlation CL/F-VCM/F/fm | 0.70 | Not reported; see *Assumptions and deviations* |
+| `propSd`, `propSd_dhari` | 0.261, 0.221 | ST2 residual rows; supplement "26.1% and 22.1%" |
+| Topology (IM depots + oral depot -> ARI central <-> peripheral -> DHA central <-> peripheral) | | Figure 2; supplement "Description of Base Model" |
+| Lagged zero-order IM input; first-order oral input; all ARI converted to DHA | | Supplement "Description of Base Model" |
+
+## The IIV column is a variance
+
+The Value column of the IIV block holds `omega^2` on the log scale: its CV%
+column equals `100 * sqrt(omega^2)` in every row. The check reproduces the
+published CV% from the encoded variances.
+
+```{r iiv-check}
+om <- ui$omega
+published_cv <- c(
+  etalka = 209, etalfdepot_im = 62.8, etald1 = 49.7, etaltlag = 93.1,
+  etalvc = 62.9, etalq = 108, etalvp = 132, etalq_dhari = 175,
+  etalvp_dhari = 96.9, etalcl = 57.4, etalcl_dhari = 62.4,
+  etalvc_dhari = 82.8, etalc0 = 160, etalc0_dhari = 147
+)
+iiv <- tibble::tibble(
+  eta = names(published_cv),
+  omega2 = diag(om)[names(published_cv)],
+  `CV% = 100 sqrt(omega2)` = 100 * sqrt(omega2),
+  `Published CV%` = published_cv
+)
+knitr::kable(iiv, digits = 3)
+# Arithmetic on fixed numbers, so a tight bound is correct.
+stopifnot(nrow(iiv) == 14L, all(abs(iiv[[3]] - iiv[[4]]) < 0.6))
+```
+
+## The correlated blocks
+
+```{r omega-blocks}
+blk <- c("etalcl", "etalcl_dhari", "etalvc_dhari")
+blk_cor <- stats::cov2cor(om[blk, blk])
+bl <- c("etalc0", "etalc0_dhari")
+bl_cor <- stats::cov2cor(om[bl, bl])
+knitr::kable(blk_cor, digits = 3,
+             caption = "Correlation matrix of the CL/F, CLM/F/fm, VCM/F/fm block.")
+stopifnot(
+  abs(blk_cor["etalcl", "etalcl_dhari"] - 0.892) < 1e-4,
+  abs(blk_cor["etalcl_dhari", "etalvc_dhari"] - 0.806) < 1e-4,
+  abs(blk_cor["etalcl", "etalvc_dhari"] - 0.70) < 1e-4,
+  abs(bl_cor[1, 2] - 0.784) < 1e-4,
+  all(eigen(om, only.values = TRUE)$values > 0)
+)
+```
+
+# Structural checks
+
+These solve the typical-value model (`zeroRe()`) and compare it with
+closed-form identities, so their tolerances are numerical.
+
+```{r typical-model}
+mod_tv <- rxode2::zeroRe(ui)
+th <- ui$theta
+cl_typ <- exp(th[["lcl"]])
+clm_typ <- exp(th[["lcl_dhari"]])
+fim <- exp(th[["lfdepot_im"]])
+d1_typ <- exp(th[["ld1"]])
+tlag_typ <- exp(th[["ltlag"]])
+a0 <- exp(th[["lc0"]]) * exp(th[["lvc"]]) / 1000 # mg, at 70 kg
+a0m <- exp(th[["lc0_dhari"]]) * exp(th[["lvc_dhari"]]) / 1000 # mg
+
+covs <- data.frame(WT = 70, CYP2D6_PM = 0, FORM_ARIPIPRAZOLELAUROXIL_F1 = 0)
+
+dose_rows <- function(id, time, amt, route) {
+  data.frame(
+    id = id, time = time, amt = amt, evid = 1L,
+    cmt = if (route == "im") "central" else "depot",
+    rate = if (route == "im") -2 else NA_real_, dvid = NA_integer_
+  )
+}
+obs_rows <- function(id, times) {
+  data.frame(id = id, time = times, amt = NA_real_, evid = 0L,
+             cmt = NA_character_, rate = NA_real_, dvid = 1L)
+}
+build <- function(...) {
+  d <- dplyr::bind_rows(...)
+  d <- cbind(d, covs[rep(1, nrow(d)), , drop = FALSE])
+  dplyr::arrange(d, id, time, dplyr::desc(evid))
+}
+solve_tv <- function(events, keep = NULL) {
+  rxode2::rxSolve(mod_tv, events, addDosing = FALSE, keep = keep) |>
+    as.data.frame()
+}
+trap <- function(tm, cc) sum(diff(tm) * (head(cc, -1) + tail(cc, -1)) / 2)
+```
+
+## Mass balance for both analytes
+
+With all aripiprazole converted to dehydro-aripiprazole, the amount cleared as
+aripiprazole, `CL/F * AUC(ARI)`, must equal `FIM * Dose + A0(ARI)`, and the
+amount cleared as dehydro-aripiprazole, `CLM/F/fm * AUC(DHA)`, must equal that
+plus `A0(DHA)`. A mis-transcribed clearance, bioavailability, unit factor or
+metabolite input cannot survive both.
+
+```{r mass-balance}
+grid <- sort(unique(c(seq(0, 48, by = 0.25), seq(0, 1.2e5, by = 12))))
+im <- solve_tv(build(dose_rows(1L, 672 * (0:5), 300, "im"), obs_rows(1L, grid)))
+po <- solve_tv(build(dose_rows(1L, 0, 15, "oral"), obs_rows(1L, grid)))
+
+mb <- tibble::tibble(
+  Route = c("IM, 6 x 300 mg q4wk", "Oral, single 15 mg"),
+  dose_in = c(fim * 6 * 300, 15),
+  `ARI: CL/F x AUC / (F x Dose + A0)` =
+    c(cl_typ * trap(im$time, im$Cc) / 1000, cl_typ * trap(po$time, po$Cc) / 1000) /
+      (dose_in + a0),
+  `DHA: CLM/F/fm x AUC / (F x Dose + A0 + A0m)` =
+    c(clm_typ * trap(im$time, im$Cc_dhari) / 1000,
+      clm_typ * trap(po$time, po$Cc_dhari) / 1000) /
+      (dose_in + a0 + a0m)
+) |>
+  dplyr::select(-dose_in)
+knitr::kable(mb, digits = 5)
+# Both sides use the same parameters; the only error is quadrature and tail
+# truncation.
+stopifnot(all(abs(as.matrix(mb[, -1]) - 1) < 0.005))
+```
+
+## The zero-order input window and the covariates
+
+After a single IM dose the aripiprazole peak must sit at `ALAG + D1`, the moment
+the input stops (the paper's "approximately 41 days"). The CYP2D6 poor-metabolizer
+effect is a pure clearance multiplier, so aripiprazole AUC must rise by exactly
+`1 / 0.767`; the formulation-1 effect multiplies FIM, so AUC must rise by 1.57.
+
+```{r input-window}
+sd <- solve_tv(build(dose_rows(1L, 0, 300, "im"), obs_rows(1L, seq(0, 3000, by = 1))))
+tmax_obs <- sd$time[which.max(sd$Cc)]
+
+auc_with <- function(var, value) {
+  ev <- build(dose_rows(1L, 672 * (0:5), 300, "im"), obs_rows(1L, grid))
+  ev[[var]] <- value
+  s <- solve_tv(ev)
+  trap(s$time, s$Cc)
+}
+auc_ref <- trap(im$time, im$Cc)
+checks <- tibble::tibble(
+  Check = c("Tmax after a single IM dose (days)",
+            "AUC ratio, CYP2D6 PM vs non-PM",
+            "AUC ratio, Formulation 1 vs Formulation 2"),
+  Simulated = c(tmax_obs / 24,
+                auc_with("CYP2D6_PM", 1) / auc_ref,
+                auc_with("FORM_ARIPIPRAZOLELAUROXIL_F1", 1) / auc_ref),
+  Expected = c((tlag_typ + d1_typ) / 24, 1 / th[["e_cyp2d6_pm_cl"]],
+               th[["e_form_f1_fdepot_im"]])
+)
+knitr::kable(checks, digits = 4)
+stopifnot(
+  abs(checks$Simulated[1] - checks$Expected[1]) <= 1 / 24, # 1 h grid
+  # The baseline A0 enters both AUCs unchanged, so the ratios are exact only
+  # to about 1e-3.
+  all(abs(checks$Simulated[2:3] / checks$Expected[2:3] - 1) < 2e-3)
+)
+```
+
+# Replicating Figure 3: multiple-dose regimens with oral lead-in
+
+Figure 3 shows the median simulated aripiprazole concentration for 441, 662
+and 882 mg every 4 weeks and 882 mg every 6 weeks, each started with oral
+aripiprazole 15 mg once daily for 21 days. The paper simulated 500 patients per
+regimen with "the structural model parameters and relevant covariates" without
+listing the covariate distributions; here 200 patients per regimen are drawn
+with log-normal body weight around the 81.7 kg data-set median (clipped to
+43-144 kg) and all CYP2D6 non-poor-metabolizers.
+
+```{r cohort}
+regimens <- tibble::tribble(
+  ~regimen,      ~eq, ~tau_d, ~n_inj,
+  "441 mg q4wk", 300, 28,     14,
+  "662 mg q4wk", 450, 28,     14,
+  "882 mg q4wk", 600, 28,     14,
+  "882 mg q6wk", 600, 42,     10
+)
+regimens$regimen <- factor(regimens$regimen, levels = regimens$regimen)
+obs_times <- seq(0, 52 * 7 * 24, by = 24)
+
+make_regimen <- function(i, ids, wt) {
+  r <- regimens[i, ]
+  one <- function(k) {
+    d <- dplyr::bind_rows(
+      dose_rows(ids[k], (seq_len(r$n_inj) - 1) * r$tau_d * 24, r$eq, "im"),
+      dose_rows(ids[k], (0:20) * 24, 15, "oral"),
+      obs_rows(ids[k], obs_times)
+    )
+    d$WT <- wt[k]
+    d
+  }
+  out <- dplyr::bind_rows(lapply(seq_along(ids), one))
+  out$CYP2D6_PM <- 0
+  out$FORM_ARIPIPRAZOLELAUROXIL_F1 <- 0
+  out$regimen <- r$regimen
+  dplyr::arrange(out, id, time, dplyr::desc(evid))
+}
+
+# Typical value: one subject per regimen at the median weight.
+ev_tv <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  make_regimen(i, ids = i, wt = 81.7)
+}))
+sim_tv <- solve_tv(ev_tv, keep = "regimen")
+
+# set.seed() drives the weight draw; rxSetSeed() fixes rxode2's own stream
+# within one rxode2 build only, so every assertion below is on a cohort centre.
+set.seed(2017)
+rxode2::rxSetSeed(2017)
+n_per_arm <- 200
+ev_cohort <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  wt <- pmin(pmax(exp(stats::rnorm(n_per_arm, log(81.7), 0.2)), 43), 144)
+  make_regimen(i, ids = (i - 1L) * 1000L + seq_len(n_per_arm), wt = wt)
+}))
+sim <- rxode2::rxSolve(ui, ev_cohort, keep = "regimen", addDosing = FALSE) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$Cc_dhari))
+```
+
+```{r figure-3}
+med <- sim |>
+  dplyr::group_by(regimen, time) |>
+  dplyr::summarise(Cc = median(Cc), .groups = "drop")
+ggplot(med, aes(time / 168, Cc, colour = regimen)) +
+  annotate("rect", xmin = 0, xmax = 3, ymin = -Inf, ymax = Inf, alpha = 0.15) +
+  geom_line() +
+  geom_line(data = sim_tv, linetype = 2, alpha = 0.6) +
+  scale_x_continuous(breaks = seq(0, 52, by = 4)) +
+  labs(x = "Time (weeks)", y = "Aripiprazole (ng/mL)", colour = NULL,
+       caption = paste("Replicates Figure 3 of Hard 2017. Solid = median of 200",
+                       "simulated patients per regimen; dashed = typical value at",
+                       "81.7 kg. Shaded = 21-day oral aripiprazole lead-in."))
+```
+
+The overall shape of Figure 3 is reproduced: a peak at the end of the oral
+lead-in, a trough around week 5-6 as the oral drug washes out before the IM
+input has built up, then slow accumulation, with 882 mg every 6 weeks between
+the 441 and 662 mg monthly regimens. The levels the medians reach differ from
+the figure. Read by eye, Figure 3 has the end-of-lead-in peak at about
+250 ng/mL and the week-52 medians at about 140, 190, 253 and 175 ng/mL. The
+check below compares the simulated medians with these approximate readings and
+with the closed-form steady-state average of a linear model,
+`FIM * Dose / (CL/F * tau)`.
+
+```{r figure-3-check}
+fig3 <- tibble::tibble(
+  regimen = factor(levels(regimens$regimen), levels = levels(regimens$regimen)),
+  `Figure 3, week 52 (approx.)` = c(140, 190, 253, 175)
+)
+wk52 <- med |>
+  dplyr::filter(time == 52 * 168) |>
+  dplyr::select(regimen, `Simulated median, week 52` = Cc)
+peak_lead_in <- med |>
+  dplyr::filter(time <= 22 * 24) |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(`Simulated median, lead-in peak` = max(Cc))
+cmp3 <- fig3 |>
+  dplyr::left_join(wk52, by = "regimen") |>
+  dplyr::left_join(peak_lead_in, by = "regimen") |>
+  dplyr::left_join(dplyr::select(regimens, regimen, eq, tau_d), by = "regimen") |>
+  dplyr::mutate(
+    `Closed-form Cavg,ss (typical)` = 1000 * fim * eq / (cl_typ * tau_d * 24)
+  ) |>
+  dplyr::select(-eq, -tau_d)
+knitr::kable(cmp3, digits = 0)
+
+pct3 <- with(cmp3, 100 * (`Simulated median, week 52` - `Figure 3, week 52 (approx.)`) /
+  `Figure 3, week 52 (approx.)`)
+# Centre of a 200-subject cohort against values read by eye; the structural
+# failure this catches (a wrong dose mapping, FIM or CL/F) moves every regimen
+# by tens of percent in the same direction.
+stopifnot(abs(median(pct3)) < 25)
+```
+
+The simulated week-52 medians are between 1% and 23% below the eye readings
+of Figure 3 and close to the closed-form steady state, with the largest gaps in
+the two lower monthly doses. Single-day medians of a 200-patient cohort carry
+several percent of sampling noise, and the eye readings carry their own error.
+The simulated end-of-lead-in peak, 250-320 ng/mL, is at or somewhat above the
+figure's roughly 250 ng/mL.
+
+# Steady-state exposure (Table 2)
+
+Table 2 reports the median and quartiles of simulated steady-state Cmin, Cmax
+and Cavg. The paper states that steady state is reached after the fourth
+injection, so the PKNCA interval is the dosing interval that follows the fourth
+injection of each regimen (weeks 12-16 every 4 weeks, weeks 18-24 every
+6 weeks).
+
+```{r pknca}
+nca_conc <- sim |>
+  dplyr::select(id, time, Cc, Cc_dhari, regimen)
+nca_dose <- ev_cohort |>
+  dplyr::filter(evid == 1, cmt == "central") |>
+  dplyr::select(id, time, amt, regimen)
+intervals <- regimens |>
+  dplyr::transmute(regimen, start = 3 * tau_d * 24, end = 4 * tau_d * 24,
+                   cmin = TRUE, cmax = TRUE, cav = TRUE, auclast = TRUE)
+
+nca_for <- function(analyte) {
+  conc_obj <- PKNCA::PKNCAconc(
+    nca_conc, stats::as.formula(paste(analyte, "~ time | regimen + id")),
+    concu = "ng/mL", timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | regimen + id, doseu = "mg")
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+nca_ari <- nca_for("Cc")
+nca_dha <- nca_for("Cc_dhari")
+```
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~regimen,      ~cmin, ~cmax, ~cav,
+  "441 mg q4wk", 112,   122,   117,
+  "662 mg q4wk", 166,   184,   178,
+  "882 mg q4wk", 219,   234,   225,
+  "882 mg q6wk", 128,   168,   150
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ari,
+  reference = published,
+  by = "regimen",
+  params = c("cmin", "cmax", "cav"),
+  units = c(cmin = "ng/mL", cmax = "ng/mL", cav = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste("Median simulated aripiprazole steady-state",
+                                  "exposure vs Hard 2017 Table 2 medians.",
+                                  attr(cmp, "footnote")))
+```
+
+```{r quartiles}
+res_ari <- as.data.frame(nca_ari$result)
+quart <- res_ari |>
+  dplyr::filter(PPTESTCD %in% c("cmin", "cmax", "cav")) |>
+  dplyr::group_by(regimen, PPTESTCD) |>
+  dplyr::summarise(q25 = quantile(PPORRES, 0.25), q50 = median(PPORRES),
+                   q75 = quantile(PPORRES, 0.75), .groups = "drop") |>
+  dplyr::left_join(
+    tibble::tribble(
+      ~regimen,      ~PPTESTCD, ~pub_q25, ~pub_q75,
+      "441 mg q4wk", "cmin", 70,  175, "441 mg q4wk", "cmax", 78,  186,
+      "441 mg q4wk", "cav",  76,  180, "662 mg q4wk", "cmin", 100, 253,
+      "662 mg q4wk", "cmax", 115, 273, "662 mg q4wk", "cav",  107, 263,
+      "882 mg q4wk", "cmin", 137, 333, "882 mg q4wk", "cmax", 150, 352,
+      "882 mg q4wk", "cav",  144, 343, "882 mg q6wk", "cmin", 77,  218,
+      "882 mg q6wk", "cmax", 107, 270, "882 mg q6wk", "cav",  97,  241
+    ),
+    by = c("regimen", "PPTESTCD")
+  ) |>
+  dplyr::rename("Regimen" = regimen, "Parameter" = PPTESTCD,
+                "Simulated 25th" = q25, "Simulated median" = q50,
+                "Simulated 75th" = q75, "Table 2 25th" = pub_q25,
+                "Table 2 75th" = pub_q75)
+knitr::kable(quart, digits = 0,
+             caption = "Simulated quartiles vs the quartiles of Hard 2017 Table 2.")
+
+cav_pct <- res_ari |>
+  dplyr::filter(PPTESTCD == "cav") |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(sim = median(PPORRES)) |>
+  dplyr::inner_join(published, by = "regimen") |>
+  dplyr::mutate(pct = 100 * (sim - cav) / cav)
+# Cavg is fixed by FIM, dose and CL/F; the median of a 200-subject cohort has a
+# standard error near 8% here, so the bound is on the centre across regimens
+# with a looser per-regimen envelope.
+stopifnot(abs(median(cav_pct$pct)) < 10, all(abs(cav_pct$pct) < 25))
+```
+
+Median Cavg matches Table 2 in every regimen, as it must: at steady state it
+is set by FIM, the dose and CL/F alone. The simulated Cmin medians are lower and
+the Cmax medians higher than Table 2. Each injection delivers a rectangular
+41-day input that overlaps the next injection's input for only part of a 4-week
+interval, so even the typical patient's concentration swings within an interval
+(Figure 5 section below), whereas Table 2 reports Cmin and Cmax medians only
+10-15 ng/mL apart. The simulated quartile ranges are also wider than Table 2's,
+which the unpublished off-diagonal part of the structural OMEGA block (only
+three correlations were reported) can explain; see *Assumptions and deviations*.
+
+## Dehydro-aripiprazole exposure
+
+The paper reports that dehydro-aripiprazole exposure was about 38% of
+aripiprazole exposure at steady state. With all aripiprazole converted and
+linear kinetics, the steady-state AUC ratio equals `(CL/F) / (CLM/F/fm)` =
+`r sprintf("%.3f", cl_typ / clm_typ)` for a non-poor-metabolizer.
+
+```{r dha-ratio}
+res_dha <- as.data.frame(nca_dha$result)
+ratio <- res_ari |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(regimen, id, auc_ari = PPORRES) |>
+  dplyr::inner_join(
+    res_dha |>
+      dplyr::filter(PPTESTCD == "auclast") |>
+      dplyr::select(regimen, id, auc_dha = PPORRES),
+    by = c("regimen", "id")
+  ) |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(`Median AUC(DHA) / AUC(ARI)` = median(auc_dha / auc_ari))
+knitr::kable(ratio, digits = 3)
+stopifnot(all(abs(ratio$`Median AUC(DHA) / AUC(ARI)` - 0.38) < 0.08))
+
+sim |>
+  dplyr::filter(regimen == "882 mg q4wk") |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(Aripiprazole = median(Cc),
+                   `Dehydro-aripiprazole` = median(Cc_dhari)) |>
+  tidyr::pivot_longer(-time, names_to = "Analyte", values_to = "conc") |>
+  ggplot(aes(time / 168, conc, colour = Analyte)) +
+  geom_line() +
+  labs(x = "Time (weeks)", y = "Median concentration (ng/mL)", colour = NULL,
+       caption = "882 mg every 4 weeks with 21-day oral lead-in, 200 simulated patients.")
+```
+
+# Replicating Figure 5: a missed dose at steady state
+
+Figure 5 follows median aripiprazole concentrations for 8 weeks after an
+injection given at steady state when the next injection is missed. The paper
+also states that concentrations fall by less than 10% by 6 weeks and by less
+than 25% by 8 weeks after the last injection, and by more than 50% only after
+12 weeks. The replication below gives 13 monthly (or 9 six-weekly) injections
+without an oral lead-in and then stops, for 200 simulated patients per regimen
+(70 kg, non-poor-metabolizers) and for the typical patient.
+
+```{r figure-5}
+md_regimens <- tibble::tribble(
+  ~regimen,      ~eq, ~tau_d, ~n_inj,
+  "441 mg q4wk", 300, 28,     13,
+  "662 mg q4wk", 450, 28,     13,
+  "882 mg q4wk", 600, 28,     13,
+  "882 mg q6wk", 600, 42,     9
+)
+md_events <- function(i, ids) {
+  r <- md_regimens[i, ]
+  last <- (r$n_inj - 1) * r$tau_d * 24
+  ev <- build(
+    dplyr::bind_rows(lapply(ids, function(k) {
+      dose_rows(k, (seq_len(r$n_inj) - 1) * r$tau_d * 24, r$eq, "im")
+    })),
+    dplyr::bind_rows(lapply(ids, function(k) {
+      obs_rows(k, last + seq(0, 12 * 168, by = 24))
+    }))
+  )
+  ev$regimen <- r$regimen
+  ev$last <- last
+  ev
+}
+md_ev_tv <- dplyr::bind_rows(lapply(seq_len(nrow(md_regimens)), function(i) md_events(i, i)))
+md_tv <- solve_tv(md_ev_tv, keep = c("regimen", "last")) |>
+  dplyr::mutate(weeks_after = (time - last) / 168)
+
+md_ev <- dplyr::bind_rows(lapply(seq_len(nrow(md_regimens)), function(i) {
+  md_events(i, (i - 1L) * 1000L + seq_len(n_per_arm))
+}))
+md_sim <- rxode2::rxSolve(ui, md_ev, keep = c("regimen", "last"), addDosing = FALSE) |>
+  as.data.frame() |>
+  dplyr::mutate(weeks_after = (time - last) / 168)
+md_med <- md_sim |>
+  dplyr::group_by(regimen, weeks_after) |>
+  dplyr::summarise(Cc = median(Cc), .groups = "drop")
+
+ggplot(md_med, aes(weeks_after, Cc, colour = regimen)) +
+  geom_line() +
+  geom_line(data = md_tv, linetype = 2, alpha = 0.6) +
+  geom_vline(xintercept = c(6, 8, 12), linetype = 3, colour = "grey50") +
+  labs(x = "Weeks after last injection", y = "Aripiprazole (ng/mL)", colour = NULL,
+       caption = paste("Compare with Figure 5 of Hard 2017. Solid = median of 200",
+                       "simulated patients; dashed = typical value at 70 kg."))
+
+decline_tbl <- function(d, label) {
+  d |>
+    dplyr::group_by(regimen) |>
+    dplyr::summarise(
+      `6 weeks` = 100 * (1 - Cc[weeks_after == 6] / Cc[weeks_after == 0]),
+      `8 weeks` = 100 * (1 - Cc[weeks_after == 8] / Cc[weeks_after == 0]),
+      `12 weeks` = 100 * (1 - Cc[weeks_after == 12] / Cc[weeks_after == 0]),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(Profile = label, .before = 1)
+}
+decline <- dplyr::bind_rows(decline_tbl(md_med, "Cohort median"),
+                            decline_tbl(md_tv, "Typical value"))
+knitr::kable(decline, digits = 1,
+             caption = "Percent decline from the concentration at the last injection. Paper: < 10% at 6 weeks, < 25% at 8 weeks, > 50% only by 12 weeks.")
+
+# The model is linear, so the typical-value decline is identical for the three
+# monthly regimens -- a structural check, not a comparison with the paper.
+tv_q4 <- decline |>
+  dplyr::filter(Profile == "Typical value", regimen != "882 mg q6wk")
+stopifnot(nrow(tv_q4) == 3L, diff(range(tv_q4$`8 weeks`)) < 1e-3)
+```
+
+The model does **not** reproduce the slow decline that Figure 5 and the text
+describe. Once the input from the last injection ends, `ALAG + D1` = 41 days
+after it, aripiprazole falls with the distribution half-life of a few days
+(CL/F = 2.02 L/h against VC/F = 268 L), and the slow return from the large
+peripheral compartment (Q/F = 0.423 L/h) supports only a small fraction of the
+pre-stop level. The median of the simulated cohort declines more slowly than the
+typical patient, because patients with long lag times and long input durations
+are still absorbing, but it still falls well past the paper's thresholds by
+8 weeks. Nothing in the published structure or parameters allows a slower
+decline; see *Assumptions and deviations*.
+
+# Claims the paper makes about the model
+
+```{r claims}
+claims <- tibble::tibble(
+  Claim = c(
+    "Aripiprazole appears after a lag of 5.4 days",
+    "Release continues for about 36 days",
+    "Peak about 41 days after a single injection",
+    "IM bioavailability (Formulation 2) is 58% of oral",
+    "CL/F is 23% lower in CYP2D6 poor metabolizers",
+    "VC/F = 165, 313 and 551 L at 43, 81.7 and 144 kg"
+  ),
+  Achieved = c(
+    sprintf("%.2f days", tlag_typ / 24),
+    sprintf("%.1f days", d1_typ / 24),
+    sprintf("%.1f days", (tlag_typ + d1_typ) / 24),
+    sprintf("%.1f%%", 100 * fim),
+    sprintf("%.1f%%", 100 * (1 - th[["e_cyp2d6_pm_cl"]])),
+    paste(sprintf("%.0f", exp(th[["lvc"]]) * c(43, 81.7, 144) / 70), collapse = ", ")
+  ),
+  Pass = c(
+    abs(tlag_typ / 24 - 5.4) < 0.05,
+    abs(d1_typ / 24 - 36) < 0.5,
+    abs((tlag_typ + d1_typ) / 24 - 41) < 0.5,
+    abs(100 * fim - 58) < 0.5,
+    abs(100 * (1 - th[["e_cyp2d6_pm_cl"]]) - 23) < 0.5,
+    all(abs(exp(th[["lvc"]]) * c(43, 81.7, 144) / 70 - c(165, 313, 551)) < 1)
+  )
+)
+knitr::kable(claims)
+stopifnot(all(claims$Pass))
+```
+
+# Assumptions and deviations
+
+* **The structural OMEGA block is only partly published.** The supplement
+  says the structural IIV terms sat in a full OMEGA block, with a separate
+  block for ARI(0) and DHA(0), but it reports only the variances and the three
+  correlations above 0.7: CL/F with CLM/F/fm (0.892), CLM/F/fm with VCM/F/fm
+  (0.806) and ARI(0) with DHA(0) (0.784). The ARI(0)-DHA(0) block is therefore
+  complete. In the structural block, the CL/F-VCM/F/fm correlation cannot be
+  zero: the 3 x 3 matrix is then not positive definite. It must lie between
+  0.452 and 0.70 (below 0.70 because only three correlations exceeded 0.7), and
+  it is set to 0.70, the value in that range that maximises the determinant of
+  the matrix (the least informative completion). All other structural
+  off-diagonals are unpublished and set to zero. Typical-value predictions are
+  unaffected, but between-patient spread is likely wider than in the paper's
+  simulations (Table 2 quartiles above).
+* **The residual-error values are standard deviations.** Supplemental Table 2
+  labels them `sigma2prop` but gives a CV of 26.1% for the value 0.261, and the
+  supplement text gives "two proportional residual error terms ... 26.1% and
+  22.1%". A variance of 0.261 would be a 51% CV, so 0.261 and 0.221 are used as
+  proportional SDs. The paper used the M3 method for data below 1.00 ng/mL;
+  that affects estimation only.
+* **The Formulation 1 effect on the lag time is a multiplier of 0.247.**
+  Supplemental Table 2 gives 0.247 "in reference to ALAG FORM2", with a
+  confidence interval symmetric on the log scale, the same form as the CL/F
+  poor-metabolizer multiplier (0.767, "23% lower"). Formulation 1 therefore has
+  a lag of 0.247 x 129 = 32 h. The supplement text calls it a "slower ALAG",
+  which conflicts with the table; the table is followed. Formulation 1 was
+  given only in study ALK9072-001 and is not the marketed product.
+* **The CYP2D6 effect uses the final table value 0.767.** The supplement's
+  covariate narrative quotes 0.760 (95% CI 0.685-0.845) from an intermediate
+  model and the main text says "20% decrease"; Supplemental Table 2 gives the
+  final 0.767.
+* **The four IM depots are encoded as one lagged zero-order input to
+  `central`.** They are equivalent by superposition (the multiple-dose mass
+  balance above), and the encoding has no four-injection ceiling. As a
+  consequence `f(central)` carries FIM, so an intravenous dose written to
+  `central` would also be scaled; the data contained no intravenous route.
+* **ARI(0) and DHA(0) are initial conditions** on the two central compartments
+  (`c0 * vc / 1000`), so they wash out with each analyte's disposition, the
+  behaviour of residual drug from earlier exposure. The supplement does not say
+  whether the baselines were initial amounts or additive offsets; its
+  abbreviation list calls them "baseline amount". The later model of the same
+  group (`Hard_2017_aripiprazole_lauroxil`) uses the same form.
+* **No molar conversion between the analytes.** The metabolite parameters are
+  apparent values divided by `fm`, so the molecular-weight ratio of
+  dehydro-aripiprazole to aripiprazole (446.4 / 448.4 g/mol) is absorbed into
+  them, as in the fitted model.
+* **The paper's simulation covariates are not stated.** The cohorts here draw
+  log-normal body weight with median 81.7 kg (log-scale SD 0.2, clipped to the
+  43-144 kg data-set range) and are all CYP2D6 non-poor-metabolizers on
+  Formulation 2. The paper does not report the share of poor metabolizers.
+* **The missed-dose claims of the paper are not reproduced.** The text says
+  concentrations fall by less than 10% by 6 weeks and less than 25% by 8 weeks
+  after the last injection at steady state, and Figure 5 shows a similarly slow
+  decline. With the published lag (129 h), input duration (854 h), CL/F, VC/F,
+  Q/F and VP/F, the input from the last injection ends 41 days after it and
+  aripiprazole then falls within days to a small fraction of its earlier level,
+  so the simulated declines at 8 weeks are about 50-70% for the cohort median
+  and 81% for the typical patient. The same mechanism makes the simulated Cmin
+  lower and Cmax higher than Table 2 (more fluctuation within a dosing
+  interval). The parameter values were checked against the supplement and the
+  simulated Cavg, the dehydro-aripiprazole ratio and the single-dose time to
+  peak all agree with the paper, so the model is shipped as published and the
+  discrepancy is recorded here rather than adjusted. The paper's simulations
+  were run in Pharsight Trial Simulator, and how its zero-order input was set
+  up there is not described.
+* **Figure 3 values are eye readings**, not digitised data, and serve only as
+  an approximate check.
+* **The study count.** The paper's 616 patients come from five studies; the
+  phase 3 extension study listed in Table 1 was not part of the model data.
