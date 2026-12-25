@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhang 2020 cefquinome plasma and thigh microdialysis `%fT>MIC` inhibitory sigmoid Emax PK/PD-integration models against *Actinobacillus pleuropneumoniae* ([doi:10.3389/fvets.2020.00448](https://doi.org/10.3389/fvets.2020.00448)) -- neutropenic female ICR mice with thigh infection.
+- Add Kovar 2020 nicotine heart rate circadian and acute-tolerance PD model ([doi:10.1007/s40262-020-00880-4](https://doi.org/10.1007/s40262-020-00880-4)) -- healthy adult smokers and non-smokers (PD layer only; PK-Sim / MoBi whole-body PBPK backbone omitted).
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
