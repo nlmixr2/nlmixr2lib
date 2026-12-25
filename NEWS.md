@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Samtani 2012 doripenem in CVVH and CVVHDF ([doi:10.5402/2012/782656](https://doi.org/10.5402/2012/782656)) -- adults with stage 5 chronic kidney disease on continuous renal replacement therapy.
+- Add Gawronska-Szklarz 2012 pantoprazole ([doi:10.1007/s00228-012-1252-3](https://doi.org/10.1007/s00228-012-1252-3)) -- healthy Polish adults selected by CYP2C19 genotype.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
