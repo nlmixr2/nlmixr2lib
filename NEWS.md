@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Schirm 2014 combined human erythropoiesis and granulopoiesis QSP model under growth factor (EPO derivatives, Filgrastim, Pegfilgrastim) and cytotoxic chemotherapy treatment ([doi:10.1186/1742-4682-11-24](https://doi.org/10.1186/1742-4682-11-24)) -- 87-ODE mechanistic model calibrated across 104 healthy-volunteer and oncology scenarios (CHOP/CHOEP, BEACOPP, EC-T/E-T-C, ESHAP).
+- Add Yap 2014 Naja sumatrana venom, phospholipase A2, neurotoxin, and cardiotoxin (purified and in-venom) ([doi:10.1371/journal.pntd.0002890](https://doi.org/10.1371/journal.pntd.0002890)) -- New Zealand white rabbits.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
