@@ -6,7 +6,7 @@
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
-- Add FDA 1985 mexiletine (NDA 18-873 Summary Basis of Approval; [review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/pre96/018873Orig1s000rev.pdf); patients model from Vozeh 1982, [doi:10.1007/BF00605996](https://doi.org/10.1007/BF00605996)) -- adults with ventricular arrhythmias and healthy male volunteers.
+- Add FDA 2003 transdermal fentanyl (FDA reviewers' NONMEM model, NDA 19-813/S-036, [Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2003/019813_S036_DURAGESIC.pdf)) -- children aged 2-16 years with chronic pain.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
