@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cooper 2018 intranasal and intravenous droperidol ([doi:10.1177/2050312118813283](https://doi.org/10.1177/2050312118813283)) -- healthy adult male volunteers in a single-dose crossover study.
+- Add Boonsathorn 2019 posaconazole ([doi:10.1007/s40262-018-0658-1](https://doi.org/10.1007/s40262-018-0658-1)) -- immunocompromised infants and children (6 months to 18 years) receiving oral suspension or tablets.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
