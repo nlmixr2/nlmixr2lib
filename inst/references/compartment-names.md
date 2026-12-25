@@ -7019,6 +7019,14 @@ K-PD (kinetic-pharmacodynamic) models treat dose as entering a hypothetical body
 - **Example models:** `Schneider_2025_bevacizumab_nsclc_tgi.R` (bevacizumab as the anti-VEGF backbone of every regimen: its own two-compartment PK, a tau-delayed copy of that PK driving vascular normalisation, a direct anti-VEGF injury effect and an AUC-driven resistance term), `Zhang_2014_sunitinib_vegfr_qsp.R` (two-compartment IV PK whose plasma concentration sequesters tumor VEGF; `lkon_bevacizumab`, `lkoff_bevacizumab`).
 - **Notes:** Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan` / `capecitabine` / `docetaxel` / `olaparib` for whole co-administered agents in oncology combination models. A standalone model of this drug keeps the bare canonical names.
 
+### folfox (**canonical FOLFOX regimen sibling-drug suffix**)
+- **Type:** metabolite-suffix
+- **Role:** FOLFOX (folinic acid + 5-fluorouracil + oxaliplatin) suffix for combination models that treat the whole chemotherapy regimen as ONE pharmacokinetic agent with a single dose amount and a single set of rate constants (`central_folfox`, `peripheral1_folfox`, `Cc_folfox`, `lk12_folfox`, `lk21_folfox`, `lkel_folfox`, drug-effect `kkill_folfox`).
+- **Source aliases:**
+  - `F` prefix (`Fk12`, `Fk21`, `Fke`), `I2`, `D2` -- Sturrock 2018 notation.
+- **Example models:** `Sturrock_2018_bevacizumab_folfox_ts1.R`, `Sturrock_2018_bevacizumab_folfox_ts2.R` (founding examples; FOLFOX dosed as 56 mg/kg of combined constituents with two-compartment PK, alongside `bevacizumab`).
+- **Notes:** A regimen acronym, not an INN; use it only when the source lumps the regimen's constituents into one agent. A model that carries 5-fluorouracil or oxaliplatin as separate species uses the constituent suffixes (`5fu`, or an `oxaliplatin` drug suffix) instead.
+
 ### buparlisib (**canonical buparlisib sibling-drug suffix**)
 - **Type:** metabolite-suffix
 - **Role:** Buparlisib (BKM120, oral pan-class-I PI3K inhibitor) drug-name suffix for combination-therapy compartments, parameters and outputs (`depot_buparlisib`, `central_buparlisib`, `peripheral1_buparlisib`, `lka_buparlisib`, `lcl_buparlisib`, `lvc_buparlisib`, `lq_buparlisib`, `lvp_buparlisib`, `lki_buparlisib`, `Cc_buparlisib`).

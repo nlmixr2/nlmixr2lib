@@ -1190,6 +1190,10 @@ navbar:
         href: articles/Panoilia_2015_bevacizumab.html
       - text: "Bevacizumab breast pbpk (Salgado 2022)"
         href: articles/Salgado_2022_antibody_tumor_lymph_node_pbpk.html
+      - text: "Bevacizumab folfox ts1 (Sturrock 2018)"
+        href: articles/Sturrock_2018_bevacizumab_folfox.html
+      - text: "Bevacizumab folfox ts2 (Sturrock 2018)"
+        href: articles/Sturrock_2018_bevacizumab_folfox.html
       - text: "Bevacizumab mouse (Wu 2012)"
         href: articles/Wu_2012_bevacizumab_mouse.html
       - text: "Bevacizumab mpbpk (Tsiros 2026)"
@@ -14411,6 +14415,7 @@ articles:
   - articles/Struemper_2017_belimumab
   - articles/Struemper_2025_tumorsize_OS_nsclc
   - articles/Sturm_2017_sembragiline
+  - articles/Sturrock_2018_bevacizumab_folfox
   - articles/Su_2016_dexmedetomidine
   - articles/Su_2024_tigecycline
   - articles/Su_2025_dual_targeted_cart
