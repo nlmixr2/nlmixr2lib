@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Elbadawy 2019 tylvalosin ([doi:10.3389/fvets.2019.00355](https://doi.org/10.3389/fvets.2019.00355)) -- healthy broiler turkeys given single intravenous and oral doses.
+- Add Birbeck 2019 levetiracetam ([doi:10.1186/s12887-019-1766-2](https://doi.org/10.1186/s12887-019-1766-2)) -- Malawian children with acute cerebral malaria.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
