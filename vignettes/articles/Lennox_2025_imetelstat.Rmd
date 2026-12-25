@@ -1,0 +1,368 @@
+---
+title: "Imetelstat concentration-QTc (Lennox 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Imetelstat concentration-QTc (Lennox 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Lennox_2025_imetelstat_ddQTcF")()$reference`
+* Article: <https://doi.org/10.1111/cts.70169>
+
+Lennox et al. (2025) assess the proarrhythmic risk of imetelstat, a
+first-in-class lipid-conjugated oligonucleotide telomerase inhibitor approved
+for transfusion-dependent lower-risk myelodysplastic syndromes (LR-MDS). The
+paper combines three pieces of evidence:
+
+1. an in vitro hERG patch-clamp assay (no inhibition up to 750 ug/mL imetelstat
+   sodium, so no IC50 could be estimated);
+2. a telemetry study in four cynomolgus monkeys (no change in QTcF after single
+   infusions of 5-15 mg/kg imetelstat sodium);
+3. a **concentration-QTc analysis** of the ventricular repolarization substudy
+   of the phase III IMerge trial.
+
+Only the third piece is a model. It is the prespecified linear mixed-effects
+model of Garnett et al. (2018):
+
+DeltaQTcF = theta0 + theta_trt * TRT + slope * C + theta_bl * (QTcF_bl -
+mean QTcF_bl) + time_k + eta_i,
+
+with C the time-matched imetelstat plasma concentration (0 for placebo). The
+random slope was dropped because the random-effects covariance matrix was not
+positive definite, leaving a random intercept per patient. The paper reports
+only the two terms that survive in the time-matched active-minus-placebo
+difference, so the packaged model is the placebo-corrected form
+
+DeltaDeltaQTcF = 4.51 * ON_TREATMENT - 0.024 * CP_IMETELSTAT_UGML,
+
+the equation printed in the Figure 4 caption. The model is PD-only.
+`GonzalezSales_2024_imetelstat`, the population PK model the paper cites for
+the exposure it reports, can supply the concentration column. Its `Cc` is in
+umol/L of imetelstat sodium, so it is multiplied by 4.896 (4896 g/mol / 1000)
+to give ug/mL.
+
+# Population
+
+```{r population}
+meta <- readModelDb("Lennox_2025_imetelstat_ddQTcF")()
+str(meta$population[c("n_subjects", "disease_state", "dose_range", "notes")])
+```
+
+The IMerge QTc substudy randomised 54 patients with transfusion-dependent
+LR-MDS (IPSS low or intermediate-1) to imetelstat 7.1 mg/kg active dose (7.5
+mg/kg imetelstat sodium) as a 2-h IV infusion every 4 weeks (n = 35) or placebo
+(n = 19). Of these, 45 were analysed (29 imetelstat, 16 placebo). Triplicate
+ECGs extracted from continuous Holter recordings at -1.0, -0.5 and 0 h before
+the dose and 0.5, 1, 2, 4, 6 and 8 h after the start of infusion on cycle 1, day
+1 were each paired with a plasma sample. The paper gives no demographic table
+for the substudy.
+
+# Source trace
+
+| Item | Value | Source location |
+|---|---|---|
+| `e_on_treatment_e0` (treatment-specific intercept) | 4.51 ms (90% CI -0.346 to 9.364) | Results, concentration-QTc paragraph; Figure 4 caption equation |
+| `slope` | -0.024 ms per ug/mL (90% CI -0.0827 to 0.0347) | Results, concentration-QTc paragraph; Figure 4 caption equation |
+| Random intercept / residual variance | not reported, so `addSd` is `fixed(0)` and no eta is declared | Results (random slope removed; variances not printed) |
+| Model equation | DeltaDeltaQTcF = 4.51 - 0.024 x C | Methods, 'Clinical QTc Substudy Analyses'; Figure 4 caption |
+| Placebo concentration = 0 | `CP_IMETELSTAT_UGML = 0`, `ON_TREATMENT = 0` | Methods, 'Clinical QTc Substudy Analyses' |
+| Prediction at geometric-mean Cmax | 2.36 ms (90% CI -3.04 to 7.76) at 89.5 ug/mL | Results; Abstract; Figure 4c |
+| 10 ms exclusion statement | "can be excluded ... up to approximately 117 ug/mL" | Discussion |
+| Reference exposure (7.1 mg/kg q4w) | Cmax 89.5 ug/mL, AUC0-28d 559 ug*h/mL (geometric means) | Introduction (citing Gonzalez-Sales 2024) |
+| By-time-point DeltaDeltaQTcF | 0.7 ms (4 h) to 5.6 ms (8 h) | Results; Figure 5b (MMRM, not a concentration model) |
+
+# Typical-value predictions
+
+```{r load-model}
+mod <- readModelDb("Lennox_2025_imetelstat_ddQTcF")
+
+# Typical-value DeltaDeltaQTcF at a set of concentrations. The model is
+# algebraic, so all rows sit in one subject at successive solver times.
+predict_ddqtc <- function(conc, on_treatment = 1L) {
+  n <- length(conc)
+  ev <- data.frame(
+    id = 1L,
+    time = seq_len(n),
+    evid = 0L,
+    amt = 0,
+    CP_IMETELSTAT_UGML = conc,
+    ON_TREATMENT = rep_len(on_treatment, n)
+  )
+  as.data.frame(rxode2::rxSolve(mod, events = ev))$QTcF
+}
+```
+
+## Prediction at the geometric-mean Cmax
+
+The paper predicts DeltaDeltaQTcF = 2.36 ms at 89.5 ug/mL. The packaged model
+reproduces it exactly, and the placebo arm (no drug, `ON_TREATMENT = 0`)
+predicts zero by construction.
+
+```{r cmax-gate}
+gate <- data.frame(
+  case = c("imetelstat, geometric-mean Cmax", "placebo"),
+  conc_ugmL = c(89.5, 0),
+  ON_TREATMENT = c(1L, 0L),
+  published_ms = c(2.36, 0)
+)
+gate$model_ms <- c(predict_ddqtc(89.5, 1L), predict_ddqtc(0, 0L))
+knitr::kable(gate, digits = 3)
+stopifnot(all(abs(gate$model_ms - gate$published_ms) < 0.005))
+```
+
+## Confidence intervals
+
+The three printed 90% intervals are symmetric about their point estimates:
+their centres are 4.509 ms for the intercept, -0.024 ms per ug/mL for the
+slope and 2.36 ms at Cmax. That is the normal-theory (Wald) form, so the
+standard errors follow from the half-widths. The paper does not print the
+intercept-slope covariance. Back-solving it from the interval at Cmax, purely
+as a check here (it is not a model parameter), gives the confidence band
+plotted below.
+
+```{r ci}
+q <- qnorm(0.95)
+se_int <- (9.364 - (-0.346)) / 2 / q
+se_slope <- (0.0347 - (-0.0827)) / 2 / q
+se_cmax <- (7.76 - (-3.04)) / 2 / q
+cov_is <- (se_cmax^2 - se_int^2 - 89.5^2 * se_slope^2) / (2 * 89.5)
+
+ci_tab <- data.frame(
+  quantity = c("intercept", "slope", "prediction at 89.5 ug/mL"),
+  lower = c(-0.346, -0.0827, -3.04),
+  upper = c(9.364, 0.0347, 7.76),
+  point = c(4.51, -0.024, 2.36)
+) |>
+  mutate(centre = (lower + upper) / 2)
+knitr::kable(ci_tab, digits = 4)
+stopifnot(all(abs(ci_tab$centre - ci_tab$point) < 0.002))
+
+band <- function(conc) {
+  se <- sqrt(se_int^2 + conc^2 * se_slope^2 + 2 * conc * cov_is)
+  mid <- predict_ddqtc(conc)
+  data.frame(conc = conc, mid = mid, lo = mid - q * se, hi = mid + q * se)
+}
+upper_10 <- uniroot(
+  function(x) band(x)$hi - 10,
+  c(50, 400)
+)$root
+c(cov_intercept_slope = cov_is, upper_bound_reaches_10ms_at_ugmL = upper_10)
+```
+
+The upper bound reaches 10 ms only at about `r round(upper_10)` ug/mL. The
+Discussion's statement that a 10 ms effect "can be excluded" up to
+approximately 117 ug/mL is therefore conservative. The paper does not say how
+117 ug/mL was obtained, and it is not the crossing implied by the printed
+intervals. With the covariance set to zero, the crossing would be about 112
+ug/mL, but that assumption does not reproduce the printed interval at Cmax
+(upper bound 9.5 vs 7.76 ms). The 117 ug/mL figure may be a reported high
+exposure rather than a crossing. Either way, the paper's conclusion stands,
+because the upper bound stays below 10 ms well beyond the therapeutic Cmax.
+
+## Figure 4: concentration-QTc relationship
+
+```{r figure4, fig.width = 6, fig.height = 4}
+fig4 <- band(seq(0, 150, by = 1))
+ggplot(fig4, aes(conc, mid)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey80") +
+  geom_line() +
+  geom_hline(yintercept = 10, linetype = "dashed", colour = "firebrick") +
+  geom_pointrange(
+    data = data.frame(conc = 89.5, mid = 2.36, lo = -3.04, hi = 7.76),
+    aes(ymin = lo, ymax = hi), colour = "steelblue"
+  ) +
+  labs(
+    x = "Imetelstat plasma concentration (ug/mL)",
+    y = "DeltaDeltaQTcF (ms)",
+    title = "Model-predicted DeltaDeltaQTcF with 90% CI",
+    caption = "Replicates Figure 4a/c of Lennox 2025 (blue: published prediction at Cmax)."
+  ) +
+  theme_minimal()
+```
+
+# Simulation driven by the imetelstat population PK model
+
+To show the model in use, a virtual LR-MDS cohort is given one 7.5 mg/kg
+imetelstat sodium dose (7.1 mg/kg active dose) as a 2-h infusion and
+simulated with `GonzalezSales_2024_imetelstat`. The cohort follows that
+model's vignette: weight drawn from N(77.2, 15) kg truncated to 40-165 kg, 41.7%
+female, no myelofibrosis or multiple myeloma. The simulated plasma
+concentrations at the substudy's ECG times then drive the concentration-QTc
+model. The placebo arm has zero concentration and zero DeltaDeltaQTcF.
+
+```{r pk-cohort}
+set.seed(20250220)
+rxode2::rxSetSeed(20250220)
+mw_imetelstat <- 4896 # g/mol, imetelstat sodium (as in GonzalezSales_2024_imetelstat)
+n_sub <- 200
+
+wt <- pmax(40, pmin(165, rnorm(n_sub, mean = 77.2, sd = 15)))
+amt_umol <- 7.5 * wt * 1000 / mw_imetelstat
+cov_df <- data.frame(
+  id = seq_len(n_sub),
+  WT = wt,
+  SEXF = rbinom(n_sub, size = 1, prob = 0.417),
+  DIS_MF = 0L,
+  DIS_MM = 0L,
+  SPLV = 3010,
+  DOSE = amt_umol,
+  amt_umol = amt_umol
+)
+ecg_times <- c(0, 0.5, 1, 2, 4, 6, 8)
+dense_times <- c(12, 24, 48, 72, 168, 336, 504, 672)
+dose_df <- cov_df |>
+  mutate(time = 0, evid = 1L, amt = amt_umol, rate = amt_umol / 2, cmt = "central")
+obs_df <- cov_df |>
+  tidyr::expand_grid(time = c(ecg_times, dense_times)) |>
+  mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+pk_events <- bind_rows(dose_df, obs_df) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, rate, cmt, WT, SEXF, DIS_MF, DIS_MM, SPLV, DOSE)
+
+mod_pk <- readModelDb("GonzalezSales_2024_imetelstat")
+pk_sim <- as.data.frame(rxode2::rxSolve(mod_pk, events = pk_events)) |>
+  mutate(Cc_ugmL = Cc * mw_imetelstat / 1000)
+```
+
+## PKNCA check of the driving exposure
+
+The paper's concentration-QTc predictions are anchored to the geometric-mean
+Cmax of 89.5 ug/mL (and AUC0-28d of 559 ug*h/mL) at this dose, both taken
+from the Gonzalez-Sales 2024 analysis.
+
+```{r pknca}
+conc_nca <- pk_sim |>
+  filter(!is.na(Cc_ugmL)) |>
+  mutate(treatment = "imetelstat 7.1 mg/kg active dose") |>
+  select(id, time, Cc_ugmL, treatment)
+dose_nca <- dose_df |>
+  mutate(treatment = "imetelstat 7.1 mg/kg active dose", amt_mg = 7.5 * WT) |>
+  select(id, time, amt_mg, treatment)
+
+o_conc <- PKNCA::PKNCAconc(conc_nca, Cc_ugmL ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_nca, amt_mg ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 672, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+
+published <- data.frame(
+  treatment = "imetelstat 7.1 mg/kg active dose",
+  cmax = 89.5,
+  auclast = 559
+)
+nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", auclast = "h*ug/mL"),
+  tolerance_pct = 20
+) |>
+  knitr::kable(caption = "Simulated (median) vs published (geometric mean) NCA; * marks a difference above 20%.")
+```
+
+Cmax, the quantity the concentration-QTc prediction uses, and AUC over 28
+days both fall within 20% of the published geometric means. The simulated
+values are cohort medians, so they are not strictly the same statistic. Any
+remaining PK difference belongs to the PK model and is discussed in the
+`GonzalezSales_2024_imetelstat` vignette. The concentration-QTc model itself is
+driven only by the concentration at each ECG.
+
+## Predicted DeltaDeltaQTcF over the substudy's ECG window
+
+```{r ddqtc-time, fig.width = 6, fig.height = 4}
+ecg <- pk_sim |>
+  filter(time %in% ecg_times) |>
+  select(id, time, Cc_ugmL)
+ecg$ddQTcF <- predict_ddqtc(ecg$Cc_ugmL, 1L)
+
+ddqtc_sum <- ecg |>
+  filter(time %in% ecg_times[-1]) |>
+  group_by(time) |>
+  summarise(
+    conc_median = median(Cc_ugmL),
+    median = median(ddQTcF),
+    p05 = quantile(ddQTcF, 0.05),
+    p95 = quantile(ddQTcF, 0.95),
+    .groups = "drop"
+  )
+knitr::kable(ddqtc_sum, digits = 2)
+
+ggplot(ddqtc_sum, aes(time, median)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "grey80") +
+  geom_line() +
+  geom_point() +
+  annotate("rect",
+    xmin = 0.4, xmax = 8.1, ymin = 0.7, ymax = 5.6,
+    alpha = 0.15, fill = "steelblue"
+  ) +
+  geom_hline(yintercept = 10, linetype = "dashed", colour = "firebrick") +
+  labs(
+    x = "Time after start of infusion (h)",
+    y = "DeltaDeltaQTcF (ms)",
+    title = "Typical DeltaDeltaQTcF across simulated concentrations",
+    caption = paste(
+      "Line and band: median and 5th-95th percentile over the simulated cohort.",
+      "Blue box: range of the published by-time-point estimates (Figure 5b)."
+    )
+  ) +
+  theme_minimal()
+
+# Structural check: the treatment intercept and slope fix the predicted
+# effect to at most 4.51 ms (zero concentration) and to about 2.4 ms at the
+# typical Cmax, so the cohort median must stay between those, well under 10 ms.
+stopifnot(
+  all(ddqtc_sum$median <= 4.51 + 1e-8),
+  all(ddqtc_sum$median > 0),
+  quantile(ecg$ddQTcF[ecg$time %in% ecg_times[-1]], 0.9) < 10
+)
+```
+
+The paper's by-time-point estimates (0.7-5.6 ms) come from a separate
+mixed-effects model for repeated measures with time as a categorical factor.
+They are not predictions of the concentration-QTc model and are shown only for
+context. The concentration-QTc model attributes most of its predicted
+placebo-corrected effect to the treatment intercept, which is largest when the
+concentration is lowest. That is the signature of a non-significant, slightly
+negative slope rather than a drug effect.
+
+# Assumptions and deviations
+
+* **Placebo-corrected form only.** The paper reports only the treatment-specific
+  intercept and the slope. The overall intercept, the coefficient on centred
+  baseline QTcF, the centring value, the categorical time effects, the random
+  intercept variance and the residual variance are not printed. All but the
+  last two cancel in the time-matched active-minus-placebo difference, so the
+  packaged model gives DeltaDeltaQTcF and not DeltaQTcF. Baseline QTcF and
+  nominal time are listed in `covariatesDataExcluded` for that reason.
+* **No random effects.** The random intercept variance is unreported, so no
+  eta is declared. The residual SD is `fixed(0)`. Stochastic simulation with
+  this model therefore reflects only the variability of the supplied
+  concentrations.
+* **Concentration units and salt basis.** The slope is per ug/mL of measured
+  imetelstat. The paper takes its reference Cmax (89.5 ug/mL) from Gonzalez-Sales
+  2024, whose concentrations convert from umol/L with the imetelstat-sodium
+  molecular weight of 4896 g/mol. The same conversion is used here.
+* **10 ms exclusion concentration.** The printed intervals imply that the
+  upper bound reaches 10 ms at about `r round(upper_10)` ug/mL, not at the
+  approximately 117 ug/mL stated in the Discussion. The stated figure is not
+  reproduced and nothing in the model was adjusted toward it. The covariance
+  used for the band is back-solved from the interval at Cmax and serves only
+  as a plotting device.
+* **Not modelled.** The hERG assay (no inhibition, no IC50), the monkey
+  telemetry study (end-of-infusion concentrations 57.7-237.1 ug/mL, no QTcF
+  change), the by-time-point MMRM and the heart-rate analysis
+  (DeltaDeltaHR < 10 bpm) give no concentration-effect parameters.
+* **Virtual cohort.** The paper reports no demographics for the substudy. The
+  cohort reuses the LR-MDS covariate distribution of the
+  `GonzalezSales_2024_imetelstat` vignette.

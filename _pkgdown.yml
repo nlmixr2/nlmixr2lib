@@ -4896,6 +4896,8 @@ navbar:
         href: articles/Huang_2026_coupled_pk_ddi.html
       - text: "Imetelstat (GonzalezSales 2024)"
         href: articles/GonzalezSales_2024_imetelstat.html
+      - text: "Imetelstat ddQTcF (Lennox 2025)"
+        href: articles/Lennox_2025_imetelstat.html
       - text: "Iminobiotin (Admiraal 2023)"
         href: articles/Admiraal_2023_iminobiotin.html
       - text: "Iminobiotin (Vos 2025)"
@@ -13274,6 +13276,7 @@ articles:
   - articles/Lei_2026_meropenem
   - articles/Leil_2014_4betaHydroxycholesterol
   - articles/Leil_2021_rheumatoidArthritis_das28_mbma
+  - articles/Lennox_2025_imetelstat
   - articles/Leroux_2016_cefotaxime
   - articles/Leroux_2018_fluconazole_micafungin
   - articles/Leroux_2021_vancomycin
