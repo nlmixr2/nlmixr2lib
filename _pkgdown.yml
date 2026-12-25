@@ -8248,8 +8248,8 @@ navbar:
         href: articles/Gebhard_2023_leukemia_maintenance_therapy.html
       - text: "Mercaptopurine (Hawwa 2008)"
         href: articles/Hawwa_2008_mercaptopurine.html
-      - text: "Mercaptopurine (Jayachandran 2015)"
-        href: articles/Jayachandran_2015_mercaptopurine.html
+      - text: "Mercaptopurine (Jost 2020)"
+        href: articles/Jost_2020_mercaptopurine.html
       - text: "Mercaptopurine anc (Gebhard 2023)"
         href: articles/Gebhard_2023_leukemia_maintenance_therapy.html
       - text: "Mercaptopurine qsp (Jayachandran 2014)"
@@ -16942,6 +16942,7 @@ articles:
   - articles/Jonsson_2021_emicizumab
   - articles/Jorga_2000_tolcapone
   - articles/Joshi_2017_vancomycin_rat
+  - articles/Jost_2020_mercaptopurine
   - articles/Jovanovic_2026_adalimumab
   - articles/Jullien_2005_abacavir
   - articles/Jullien_2006_lopinavir

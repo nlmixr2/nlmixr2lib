@@ -1,0 +1,364 @@
+---
+title: "6-Mercaptopurine myelosuppression in childhood ALL (Jost 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{6-Mercaptopurine myelosuppression in childhood ALL (Jost 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Jost et al. (2020) built a semi-mechanistic PK/PD model to simulate neutrophil
+dynamics during oral maintenance therapy of childhood acute lymphoblastic
+leukemia (ALL). A fixed first-order 6-mercaptopurine (6MP) plasma model feeds an
+active-metabolite 6-thioguanine-nucleotide (6-TGN) compartment, whose
+concentration linearly impairs the proliferation rate of a Friberg-style
+myelosuppression chain. The single estimated output is the absolute neutrophil
+count (ANC). The model was fitted to 4747 ANC measurements from 116 children.
+
+| Model file | Paper's model | Parameter source | Output |
+|---|---|---|---|
+| `Jost_2020_mercaptopurine` | Final PK/PD model (Equation 1) | Table 2 (fixed PK) + Table 5 in-sample (estimated PD) | ANC |
+
+* Article: <https://doi.org/10.3389/fphys.2020.00217>
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Jost_2020_mercaptopurine"))
+```
+
+* Citation: `r mod$reference`
+
+The 6MP PK layer is taken unchanged from Hawwa et al. (2008) and is also
+packaged standalone as `Hawwa_2008_mercaptopurine`. Methotrexate -- co-administered
+weekly during maintenance -- is deliberately absent: Jost et al. found that the
+near-constant 6MP:methotrexate dosing ratio made a separate methotrexate effect
+unidentifiable, so the final model folds both drugs' effects into the single
+6-TGN-driven term.
+
+# Population
+
+The analysis pooled 116 children (64 male, 52 female) with de novo precursor-B-cell
+or T-cell ALL treated on the AIEOP-BFM 2000 and 2009 protocols at the university
+hospitals of Erlangen and Dresden. Median age 4.75 years (range 1.1-17.1), weight
+22 kg (10-90), height 112.45 cm (80-182.7), body surface area 0.82 m^2 (0.47-1.98).
+Maintenance therapy was daily oral 6MP (median 40 mg, range 5-150; roughly
+43 mg/m^2/day) plus weekly oral methotrexate (median 15 mg). After excluding 1150
+measurements within two weeks of a C-reactive-protein level above 5 mg/L (probable
+infection), 4747 ANC measurements remained, 56% of them below 2 G/L and 2% below
+0.5 G/L. Mean follow-up was 459 days (Jost 2020 Table 1 and section 2.1).
+
+# Source trace
+
+Every value in the model file is traced below to its location in Jost 2020.
+The PK constants are fixed from Hawwa 2008 as reproduced in Jost Table 2; the four
+PD parameters and the residual error are the only estimated quantities (Jost
+Table 5, in-sample / whole-data-set column).
+
+| Symbol | Model name | Value | Source |
+|---|---|---|---|
+| ka | `lka` | 31.2 1/day | Table 2 (Hawwa 2008; = 1.3 1/h) |
+| k20 | `lcl` (V=1 L) | 12.72 1/day | Table 2 (= 0.53 1/h) |
+| kme/k20 | `e_fmet` | 0.78 | Table 2 (kme = 9.9216 1/day) |
+| FM3 | `lfm3` | 0.019 | Table 2 |
+| F | `lfdepot` | 0.22 | Table 2 |
+| CL6tgn | `lcl_tgn`, `e_bsa_cl_tgn` | 0.219 * BSA^1.16 L/day | Table 2 / Equation 2 |
+| kma | `lkout` | 2.3765 1/day | Table 2 |
+| Base | `lrbase_anc` | 2.34 G/L | Table 5 in-sample |
+| ktr (= kprol) | `lktr` | 0.148 1/day | Table 5 in-sample |
+| slope | `lslope` | 0.242 L/mg | Table 5 in-sample |
+| gamma | `lgamma` | 0.769 | Table 5 in-sample |
+| IIV CV% | `etal*` | 23.1 / 16.5 / 44.9 / 10.7 % | Table 5 in-sample |
+| residual | `propSd_ANC` | sqrt(0.226) | Table 5 in-sample (Equation 9, variance) |
+
+## ODE structure and dimensional analysis
+
+The model (Jost 2020 Equation 1) is eight ODE states: three for the 6MP -> 6-TGN
+PK chain and five for the Friberg neutrophil chain. The 6MP apparent volumes are
+fixed to 1 L (the ADVAN6 convention of the Hawwa 2008 model), so the 6-TGN state
+is numerically a concentration (mg/L) and the clearance term `CL6tgn * central_tgn`
+has mass-flow units. Units balance on every line:
+
+| ODE term | Units | Gives |
+|---|---|---|
+| `-ka * depot` | (1/day)(mg) | mg/day |
+| `ka * depot - kel * central` | (1/day)(mg) | mg/day |
+| `fm3 * kme * central` | (1)(1/day)(mg) | mg/day |
+| `(cl_tgn/vc_tgn) * central_tgn` | (L/day / L)(mg) | mg/day |
+| `edrug = slope * Cc_tgn` | (L/mg)(mg/L) | unitless |
+| `ktr * precursor_k` | (1/day)(G/L) | G/L/day |
+| `kout * circ` | (1/day)(G/L) | G/L/day |
+
+The feedback term `(Base/ANC)^gamma` and the drug term `(1 - edrug)` are both
+dimensionless, so the proliferation line is dimensionally consistent.
+
+# Structural checks
+
+Typical-value (between-subject variability zeroed) solves are deterministic, so
+the identities below are asserted to tight tolerances.
+
+## Drug-free steady state
+
+With no dose, 6MP and 6-TGN stay at zero, `edrug = 0`, and the feedback ratio is
+one at `ANC = Base`, so every derivative vanishes and the ANC holds at the
+baseline 2.34 G/L indefinitely. This confirms the initial conditions
+(`precursor_k(0) = Base * kma / ktr`, `circ(0) = Base`) are the system's steady
+state.
+
+```{r steady-state}
+typ <- rxode2::zeroRe(mod)
+
+ev_ss <- rxode2::et(seq(0, 120, by = 1))
+ev_ss$BSA <- 0.82
+ss <- as.data.frame(rxode2::rxSolve(typ, ev_ss))
+
+stopifnot(
+  !anyNA(ss$ANC),
+  isTRUE(all.equal(range(ss$ANC), c(2.34, 2.34), tolerance = 1e-5))
+)
+```
+
+## Flux balance at steady state
+
+At the drug-free baseline the production into the circulating pool (`ktr *
+precursor4`) must exactly offset its elimination (`kma * ANC`). With
+`precursor4 = Base * kma / ktr` and `ANC = Base`, both equal `kma * Base`.
+
+```{r flux-balance}
+Base <- 2.34
+kma <- 2.3765
+ktr <- 0.148
+prod <- ktr * (Base * kma / ktr) # ktr * precursor4(0)
+loss <- kma * Base # kma * circ(0)
+stopifnot(isTRUE(all.equal(prod, loss, tolerance = 1e-12)))
+```
+
+## Perturbation and recovery
+
+Daily 6MP (here 50 mg/m^2 for a BSA of 0.82 m^2) suppresses the ANC to a nadir
+well below baseline; when dosing stops the ANC rebounds -- overshooting the
+baseline through the proliferation feedback before settling, exactly the damped
+oscillation Jost et al. describe (section 4.3). This exercises the model's only
+stable attractor via its actual input, since the initial conditions are fixed in
+`model()` and cannot be displaced through `inits`.
+
+```{r perturbation, fig.width = 6, fig.height = 3.4}
+ev_pt <- rxode2::et(amt = 50 * 0.82, cmt = "depot", ii = 1, until = 100, evid = 1) |>
+  rxode2::et(seq(0, 400, by = 1))
+ev_pt$BSA <- 0.82
+pt <- as.data.frame(rxode2::rxSolve(typ, ev_pt, addlKeepsCov = FALSE))
+
+nadir <- min(pt$ANC)
+recovered <- pt$ANC[pt$time == 400]
+stopifnot(
+  !anyNA(pt$ANC),
+  nadir < 2.0, # myelosuppression below baseline during dosing
+  recovered > 2.0 # recovered toward / above baseline after washout
+)
+
+ggplot(pt, aes(time, ANC)) +
+  geom_line(colour = "#2c7fb8") +
+  geom_hline(yintercept = Base, linetype = 2) +
+  annotate("rect", xmin = 0, xmax = 100, ymin = -Inf, ymax = Inf, alpha = 0.08) +
+  labs(
+    x = "Time (days)", y = "ANC (G/L)",
+    title = "Daily 6MP for 100 days, then washout",
+    subtitle = "Shaded = dosing period; dashed = drug-free baseline (2.34 G/L)"
+  ) +
+  theme_bw()
+```
+
+# Dose-effect relationship (reproduces Jost 2020 Figure 4)
+
+The paper's headline simulation result is a linear relationship between the daily
+6MP dose and the resulting ANC: as the dose rises through 25, 50, 75 and
+100 mg/m^2/day (Table 3 protocols 3-6), the minimal, median and maximal ANC all
+fall linearly. The typical-value curves below reproduce that linearity exactly.
+
+```{r dose-response-typical}
+protocols <- c(25, 50, 75, 100)
+bsa_typ <- 0.82
+
+window_anc <- function(dose_mgm2) {
+  ev <- rxode2::et(amt = dose_mgm2 * bsa_typ, cmt = "depot", ii = 1, until = 300, evid = 1) |>
+    rxode2::et(seq(0, 300, by = 1))
+  ev$BSA <- bsa_typ
+  s <- as.data.frame(rxode2::rxSolve(typ, ev, addlKeepsCov = FALSE))
+  w <- s$ANC[s$time >= 150 & s$time <= 300] # maintenance window, past the transient
+  c(min = min(w), median = median(w), max = max(w))
+}
+
+dr <- as.data.frame(t(vapply(protocols, window_anc, numeric(3))))
+dr$dose <- protocols
+knitr::kable(
+  dr |> dplyr::select(dose, min, median, max) |>
+    dplyr::rename("6MP dose (mg/m^2/day)" = dose, "min ANC" = min,
+                  "median ANC" = median, "max ANC" = max),
+  digits = 3, caption = "Typical-subject ANC summaries over the maintenance window."
+)
+
+# Monotone decrease with dose, and the decrease is linear.
+stopifnot(
+  all(diff(dr$median) < 0),
+  all(diff(dr$min) < 0),
+  all(diff(dr$max) < 0)
+)
+fit <- lm(median ~ dose, data = dr)
+stopifnot(summary(fit)$r.squared > 0.99) # linear dose-effect
+```
+
+```{r dose-response-fig, fig.width = 6, fig.height = 3.4}
+dr |>
+  tidyr::pivot_longer(c(min, median, max), names_to = "statistic", values_to = "anc") |>
+  ggplot(aes(dose, anc, colour = statistic)) +
+  geom_line() +
+  geom_point() +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 0.5, ymax = 2.0, alpha = 0.08) +
+  labs(
+    x = "Daily 6MP dose (mg/m^2)", y = "ANC (G/L)",
+    colour = "Window statistic",
+    title = "Linear dose-effect relationship (reproduces Jost 2020 Figure 4)",
+    subtitle = "Shaded = NOPHO/UK target range 0.5-2.0 G/L"
+  ) +
+  theme_bw()
+```
+
+## Stochastic virtual cohort
+
+A cohort of 100 virtual children (body-surface areas sampled across the Table 1
+range) is simulated under each protocol with common random numbers (the same
+seed, hence the same between-subject draws, per arm), so differences between arms
+come only from the dose. The distribution of each subject's median maintenance-window
+ANC shifts downward with dose, matching Figure 4. Only the cohort medians -- robust
+across rxode2 builds -- are asserted; the extremes are not.
+
+```{r cohort}
+n_sub <- 100L
+set.seed(20200217)
+bsa_cohort <- pmin(pmax(rlnorm(n_sub, log(0.82), 0.35), 0.47), 1.98)
+
+arm_medians <- function(dose_mgm2) {
+  ev <- lapply(seq_len(n_sub), function(i) {
+    e <- rxode2::et(amt = dose_mgm2 * bsa_cohort[i], cmt = "depot",
+                    ii = 1, until = 300, evid = 1) |>
+      rxode2::et(seq(0, 300, by = 7)) |>
+      rxode2::et(id = i)
+    e <- as.data.frame(e)
+    e$BSA <- bsa_cohort[i]
+    e
+  })
+  ev <- dplyr::bind_rows(ev)
+  rxode2::rxSetSeed(42)
+  s <- as.data.frame(rxode2::rxSolve(mod, ev, addlKeepsCov = FALSE))
+  s |>
+    dplyr::filter(time >= 150, time <= 300, !is.na(ANC)) |>
+    dplyr::group_by(id) |>
+    dplyr::summarise(median_anc = median(ANC), .groups = "drop") |>
+    dplyr::mutate(dose = dose_mgm2)
+}
+
+cohort <- dplyr::bind_rows(lapply(protocols, arm_medians))
+
+cohort_med <- cohort |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(cohort_median = median(median_anc), .groups = "drop") |>
+  dplyr::arrange(dose)
+stopifnot(all(diff(cohort_med$cohort_median) < 0))
+```
+
+```{r cohort-fig, fig.width = 6, fig.height = 3.4}
+ggplot(cohort, aes(factor(dose), median_anc)) +
+  geom_boxplot(fill = "#a6bddb", outlier.size = 0.6) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 0.5, ymax = 2.0, alpha = 0.08) +
+  labs(
+    x = "Daily 6MP dose (mg/m^2)", y = "Per-subject median ANC (G/L)",
+    title = "Virtual-cohort ANC by protocol (n = 100 per arm)",
+    subtitle = "Shaded = NOPHO/UK target range 0.5-2.0 G/L"
+  ) +
+  theme_bw()
+```
+
+# Single-patient profiles (reproduces Jost 2020 Figure 5)
+
+For one typical child, the ANC and the active-metabolite 6-TGN concentration are
+shown across the actual-dosing surrogate (43 mg/m^2) and the four fixed protocols.
+As the dose rises the ANC is driven to lower values while the 6-TGN exposure rises
+proportionally, matching Figure 5 panels (a) and (b).
+
+```{r figure5, fig.width = 7, fig.height = 4}
+profiles <- dplyr::bind_rows(lapply(c(43, 25, 50, 75, 100), function(d) {
+  ev <- rxode2::et(amt = d * bsa_typ, cmt = "depot", ii = 1, until = 300, evid = 1) |>
+    rxode2::et(seq(0, 300, by = 1))
+  ev$BSA <- bsa_typ
+  s <- as.data.frame(rxode2::rxSolve(typ, ev, addlKeepsCov = FALSE))
+  data.frame(time = s$time, ANC = s$ANC, Cc_tgn = s$Cc_tgn,
+             protocol = paste0(d, " mg/m^2"))
+}))
+profiles$protocol <- factor(profiles$protocol,
+  levels = paste0(c(43, 25, 50, 75, 100), " mg/m^2"))
+
+profiles |>
+  tidyr::pivot_longer(c(ANC, Cc_tgn), names_to = "state", values_to = "value") |>
+  dplyr::mutate(state = dplyr::recode(state,
+    ANC = "ANC (G/L)", Cc_tgn = "6-TGN (mg/L)")) |>
+  ggplot(aes(time, value, colour = protocol)) +
+  geom_line() +
+  facet_wrap(~state, scales = "free_y", ncol = 1) +
+  labs(x = "Time (days)", y = NULL, colour = "Daily 6MP dose",
+       title = "ANC and 6-TGN under five dosing protocols (typical subject)") +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **PKNCA is not applicable.** The source reports no plasma-PK observations
+  (6MP was not measured in this cohort) and the single estimated endpoint is a
+  cell count, so non-compartmental analysis is not a meaningful validation.
+  Following the endogenous/mechanistic validation strategy, the checks above are
+  steady-state hold, flux balance, perturbation-recovery, dimensional analysis
+  and figure replication.
+* **Hour vs. day scaling of the 6-TGN clearance.** Jost Equation 2 prints the
+  clearance coefficient as 0.00914 (on the 1/h scale inherited from Hawwa 2008)
+  while Table 2 prints it as 0.219 L/day. These are the same quantity
+  (0.00914 * 24 = 0.219); the whole model runs in days (ANC is sampled weekly
+  over ~459 days), so the file uses 0.219 L/day.
+* **Apparent volumes fixed to 1 L.** The 6MP central and 6-TGN apparent volumes
+  are not identifiable (6MP plasma was not observed) and are fixed to 1 L, the
+  ADVAN6 convention of the Hawwa 2008 PK model this layer is taken from. The
+  6-TGN state is therefore numerically a concentration in mg/L.
+* **Methotrexate omitted.** The weekly methotrexate dose is not modelled; Jost
+  et al. found the constant 6MP:methotrexate ratio prevented identifying a
+  separate methotrexate effect, so both drugs' effects are folded into the single
+  6-TGN-driven term (section 3.1).
+* **Residual error read as a variance.** Table 5 reports the proportional error
+  as 0.226; Equation 9 is a purely proportional model `y = xma * (1 + eps)`, so
+  the file uses `propSd_ANC = sqrt(0.226)` (a 47.5% proportional SD).
+* **Drug-free baseline initialisation.** Table 2 initialises the chain at the
+  drug-free steady state (`precursor_k(0) = Base * kma / ktr`, `circ(0) = Base`),
+  used verbatim here. (The sibling `Gebhard_2023_mercaptopurine_anc` instead
+  initialises mid-therapy, because that cohort's records start weeks into
+  treatment.)
+* **In-sample estimates.** The file uses the in-sample (whole-data-set) column of
+  Table 5; the out-of-sample column (fit to the first 70% of each patient's ANC)
+  is a cross-validation variant, not the final model.
+* **Known model limitation.** The estimated mean maturation time
+  `ntr/ktr = 20.3 days` is biologically implausibly long (neutrophil maturation
+  is ~3.9 days). Jost et al. discuss this as a known limitation of the model class
+  (section 4.2); it is reproduced as published and not "corrected".
+* **Metabolite registration.** `tgn` (6-thioguanine nucleotides) and `mmpn`
+  (6-methylmercaptopurine nucleotides) were added to the package's registered
+  metabolite suffixes so the `central_tgn` / `central_mmpn` compartments of this
+  model and of `Hawwa_2008_mercaptopurine` are canonical.
+* **Virtual cohort.** Body-surface areas are sampled by the maintainers from a
+  lognormal distribution matched to the Table 1 median (0.82 m^2) and clipped to
+  the observed range (0.47-1.98 m^2); the source does not publish the joint
+  covariate distribution.

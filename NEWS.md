@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Nagase 2020 gefitinib vs. carboplatin/paclitaxel NSCLC tumor growth and resistance model ([doi:10.1002/psp4.12490](https://doi.org/10.1002/psp4.12490)) -- East Asian adults with advanced non-small cell lung cancer (IPASS).
+- Add Jost 2020 6-mercaptopurine myelosuppression ([doi:10.3389/fphys.2020.00217](https://doi.org/10.3389/fphys.2020.00217)) -- children on maintenance therapy for acute lymphoblastic leukemia (registers the `tgn` and `mmpn` metabolite suffixes).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
