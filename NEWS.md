@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wang 2012 pamidronate and denosumab pharmacokinetics ([doi:10.1371/journal.pone.0044868](https://doi.org/10.1371/journal.pone.0044868)) -- the PK sub-models of an in-silico multiple-myeloma bone-disease investigation (adults with myeloma, breast-cancer bone metastases or osteoporosis).
+- Add Gasselhuber 2012 doxorubicin liposomal-delivery QSP model ([doi:10.1371/journal.pone.0047453](https://doi.org/10.1371/journal.pone.0047453)) -- preclinical (20 g tumor-bearing mouse); compares free, Stealth and temperature-sensitive liposomal doxorubicin.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

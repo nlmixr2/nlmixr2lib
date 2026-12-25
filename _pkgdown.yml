@@ -3980,8 +3980,8 @@ navbar:
         href: articles/Andrean_2025_doxorubicin_invitro.html
       - text: "Doxorubicin liposomal human qsp (Hendriks 2012)"
         href: articles/Hendriks_2012_doxorubicin_liposomal.html
-      - text: "Doxorubicin liposomal mouse (Gombos 2026)"
-        href: articles/Gombos_2026_doxorubicin_liposomal_mouse.html
+      - text: "Doxorubicin liposomal mouse qsp (Gasselhuber 2012)"
+        href: articles/Gasselhuber_2012_doxorubicin_liposomal.html
       - text: "Doxorubicin liposomal mouse qsp (Hendriks 2012)"
         href: articles/Hendriks_2012_doxorubicin_liposomal.html
       - text: "Doxorubicin mdamb231 pd (McKenna 2017)"
@@ -15898,6 +15898,7 @@ articles:
   - articles/Garrett_2023_bosutinib_exposure_response
   - articles/Gaspar_2023_apixaban
   - articles/Gaspar_2025_fexofenadine
+  - articles/Gasselhuber_2012_doxorubicin_liposomal
   - articles/Gasthuys_2018_desmopressin_piglet
   - articles/Gasthuys_2023_paracetamol
   - articles/Gastine_2019_micafungin
