@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Prados 2014 cephalexin ([doi:10.1155/2014/789353](https://doi.org/10.1155/2014/789353)) -- healthy adult and aged Beagle and mixed-breed dogs given a single oral dose.
+- Add Donadello 2014 vancomycin ([doi:10.1186/s13054-014-0632-8](https://doi.org/10.1186/s13054-014-0632-8)) -- critically ill adults with and without ECMO, receiving continuous-infusion vancomycin.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
