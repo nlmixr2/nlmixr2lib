@@ -2,7 +2,9 @@
 
 # development version
 
-- Add Khamwan 2016 [18F]fluorodeoxyglucose (FDG) whole-body radiotracer PK ([doi:10.1186/s13550-016-0179-6](https://doi.org/10.1186/s13550-016-0179-6)) -- premature infants and newborns through 5-year-olds.
+- Add Zhang 2016 tilmicosin ([doi:10.3389/fmicb.2016.00385](https://doi.org/10.3389/fmicb.2016.00385)) -- healthy crossbred pigs after a single oral dose.
+
+- `ncaParamLabel()` now labels PKNCA's `mrt.last` code as MRT0-t instead of warning that the code is unknown.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
