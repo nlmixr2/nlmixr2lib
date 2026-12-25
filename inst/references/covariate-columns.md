@@ -1504,38 +1504,16 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Example models:** `Liu_2014_ironOxideNanoparticle_mouse.R` (selects the liposome column of Table 3 for Kin, Kout and Ke as log-ratio effects against the untreated 10 mg Fe/kg group).
 - **Notes:** Member of the auto-approved `CONMED_<INN>` family, named for the liposome's lipid because a blank liposome carries no drug. Distinct from `CONMED_CLODRONATE` (macrophage depletion) and from the `FORM_<drug>_<formulation>` liposomal-formulation indicators, which describe the modelled drug's own carrier rather than a separate pretreatment.
 
-### CONMED_RHMAB (**canonical for SIV Env-specific rhesus monoclonal antibody co-treatment indicator**)
-- **Description:** 1 = the animal received SIV Env-specific rhesus monoclonal antibodies (RhmAbs) alongside the modelled drug, 0 = not. Per-animal (per-cohort) indicator.
-- **Units:** (binary)
-- **Type:** categorical
-- **Scope:** specific
-- **Reference category:** 0 (no RhmAbs).
-- **Source aliases:**
-  - `Group` -- Phan 2026 deposited Monolix project: a 3-level categorical covariate (`CD8 depleted-AZD5582`, `RhmAb-AZD5582`, `RhmAb-AZD5582 N803`) on the CA-DNA scaling constant `L_scale_exp`. The reference level (no RhmAbs) is the anti-CD8alpha cohort; this indicator is 1 for both RhmAb-containing cohorts.
-- **Example models:** `Phan_2026_azd5582_qsp.R` (founding example; AZD5582 SIV latency-reversal viral-dynamics model, together with `CONMED_N803`).
-- **Notes:** Member of the auto-approved `CONMED_<INN>` family, with the reagent class (rhesus monoclonal antibodies, no INN) in place of an INN as in `CONMED_ANTIVENOM`. Phan 2026 fit treatment group as a single 3-level categorical covariate on `L_scale_exp`; the three cohorts are re-expressed here with the additive pair `CONMED_RHMAB` / `CONMED_N803`, which reproduces the deposited per-category estimates exactly. The MT807R1 anti-CD8alpha antibody of the reference cohort is not carried as a covariate because its only modelled effect (raising the effector-cell death rate) is absent from the best model M26, which has no effector compartment.
-
-### CONMED_N803 (**canonical for N-803 (IL-15 superagonist) co-treatment indicator**)
-- **Description:** 1 = the animal received N-803 (nogapendekin alfa, an IL-15 superagonist) alongside the modelled drug and RhmAbs, 0 = not. Per-animal (per-cohort) indicator.
-- **Units:** (binary)
-- **Type:** categorical
-- **Scope:** specific
-- **Reference category:** 0 (no N-803).
-- **Source aliases:**
-  - `Group` -- Phan 2026 deposited Monolix project (see `CONMED_RHMAB`); 1 only for the `RhmAb-AZD5582 N803` cohort.
-- **Example models:** `Phan_2026_azd5582_qsp.R` (founding example; used additively with `CONMED_RHMAB` on the CA-DNA scaling constant).
-- **Notes:** Member of the auto-approved `CONMED_<INN>` family (dev-code token N-803 in place of an INN). Present only in combination with `CONMED_RHMAB`; see that entry for how the paper's 3-level treatment-group covariate was decomposed.
-
-### CONMED_NITROPRUSSIDE (**canonical for concomitant intravenous sodium nitroprusside indicator**)
-- **Description:** 1 = intravenous sodium nitroprusside (SNP) co-infused with the modelled drug, 0 = placebo. Per-occasion (time-fixed within a visit) covariate.
+### CONMED_ASIALOFETUIN (**canonical for asialofetuin ASGPR-blockade pretreatment indicator**)
+- **Description:** 1 = the animal received asialofetuin before the modelled dose to saturate the hepatic asialoglycoprotein receptor (ASGPR), 0 = not pretreated. Per-subject (per-group) covariate.
 - **Units:** (binary)
 - **Type:** binary
-- **Scope:** general
-- **Reference category:** 0 (placebo).
+- **Scope:** specific
+- **Reference category:** 0 (no asialofetuin; ASGPR available).
 - **Source aliases:**
-  - `SNP` -- Kamp 2020 Methods and Table 1 (i.v. sodium nitroprusside 0.5 ug/kg/min on two of four visits).
-- **Example models:** `Kamp_2020_ketamine.R` (raises ketamine elimination clearance by 9.2 percent and ketamine intercompartmental clearance by 21.6 percent; no effect on the metabolites).
-- **Notes:** Member of the auto-approved `CONMED_<INN>` family; the drug token matches the shipped `Barrett_2015_nitroprusside.R` spelling. Deliberately distinct from the genetic `SNP_<GENE>_RS<rsid>` family: here `SNP` is the drug sodium nitroprusside, not a single-nucleotide polymorphism, which is why the column is spelled out as `CONMED_NITROPRUSSIDE`. A model of nitroprusside's own pharmacokinetics or pharmacodynamics (`Barrett_2015_nitroprusside.R`) carries it as the dosed drug rather than as this indicator.
+  - `+ Asialofetuin` -- Steen-Louws 2019 Fig. 4 legend / 'F-slow' table (30 mg asialofetuin IV 10 min before IL4-10 FP lowSA).
+- **Example models:** `SteenLouws_2019_il410fp_rat.R` (sets the fraction of dose escaping rapid clearance to 1, i.e. abolishes the fast ASGPR route; the paper assumed the fast-clearance proportion to be zero in pretreated rats).
+- **Notes:** Member of the auto-approved `CONMED_<INN>` family, named for the competing glycoprotein ligand (asialofetuin has no INN). Mechanistically parallel to the `CONMED_CLODRONATE` / `CONMED_PHOSPHATIDYLCHOLINE` hepatic-uptake blockade pretreatments: it blocks a clearance receptor rather than carrying its own PK. Distinct from `FORM_IL410FP_HIGHSA`, which encodes the dosed protein's own sialylation (the property that determines whether the ASGPR recognises it); the two covariates act through the same receptor but one is the ligand property and the other a competitive block.
 
 ## Vital signs
 
@@ -40538,37 +40516,16 @@ is the experimental condition itself, held constant for the whole solve.
 - **Example models:** `Kim_2019_sildenafil_dog.R` (in vivo Vmax/dose 0.219 1/h), `Kim_2019_sildenafil_dog_ivivc.R`, `Kim_2019_sildenafil_invitro.R` (in vitro Vmax/dose 0.124 1/h).
 - **Notes:** Sibling of `FORM_SILDENAFIL_SRFAST`, whose Notes apply here.
 
-### FORM_TICAGRELOR_V1 (**canonical for the ticagrelor 'V1' fast-releasing sustained-release tablet indicator**)
-- **Description:** 1 = the ticagrelor dose was the V1 fast-releasing sustained-release matrix tablet of Song 2026 (10 mg ticagrelor; HPMC 2208 release-rate modifier; wet-granulated), 0 = any other ticagrelor tablet. Per-dose-record indicator.
+### FORM_IL410FP_HIGHSA (**canonical for the high-sialylated IL4-10 fusion-protein glycoform indicator**)
+- **Description:** 1 = the dosed IL4-10 fusion protein was the highly sialylated glycoform (IL4-10 FP highSA, produced by clone CHO372, MAA/ECL lectin ratio 3.8); 0 = the poorly sialylated glycoform (IL4-10 FP lowSA, produced by clone CHO38, MAA/ECL ratio 0.7). Per-subject (per-group) covariate recording which research batch each rat received.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
-- **Reference category:** 0. `FORM_TICAGRELOR_V1 = FORM_TICAGRELOR_V5 = 0` selects the V3 medium-releasing tablet, the model reference.
+- **Reference category:** 0 (low-sialylated glycoform, IL4-10 FP lowSA).
 - **Source aliases:**
-  - `V1 (fast)` -- Song 2026 formulation label (Tables 1-6).
-- **Example models:** `Song_2026_ticagrelor.R` (selects the fitted in vivo maximum dissolution rate Vmax,in vivo = 0.483 1/h; founding example).
-- **Notes:** Member of the `FORM_<drug>_<formulation>` family, with sibling `FORM_TICAGRELOR_V5`; the two are mutually exclusive and the reference (both 0) is the V3 medium tablet. The tablets are laboratory formulations made for the founding study, not marketed products, and differ in the HPMC release-modifier fraction (Avicel balancing). The indicator switches a dissolution rate, not a bioavailability: the three formulations' extents of absorption are comparable (Song 2026 Table 3) while only the rate differs.
-
-### FORM_TICAGRELOR_V5 (**canonical for the ticagrelor 'V5' slow-releasing sustained-release tablet indicator**)
-- **Description:** 1 = the ticagrelor dose was the V5 slow-releasing sustained-release matrix tablet of Song 2026 (10 mg ticagrelor; higher HPMC 2208 fraction than V1/V3), 0 = any other ticagrelor tablet. Per-dose-record indicator.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (V3 medium-releasing tablet when both `FORM_TICAGRELOR_*` indicators are 0).
-- **Source aliases:**
-  - `V5 (slow)` -- Song 2026 formulation label (Tables 1-6).
-- **Example models:** `Song_2026_ticagrelor.R` (selects the fitted in vivo maximum dissolution rate Vmax,in vivo = 0.178 1/h).
-- **Notes:** Sibling of `FORM_TICAGRELOR_V1`, whose Notes apply here.
-
-### DOSE_TICAGRELOR_MG (**canonical for the administered ticagrelor dose in milligrams**)
-- **Description:** Nominal administered ticagrelor dose per record in milligrams (10 mg per oral sustained-release tablet in Song 2026; 0 on records that bypass tablet dissolution, such as an intravenous dose). Used to set the bioavailable Michaelis-Menten dissolution pool Fabs*Dose.
-- **Units:** mg
-- **Type:** continuous
-- **Scope:** specific
-- **Source aliases:**
-  - `Dose` -- Song 2026 Eqs 3-4 and Table 1.
-- **Example models:** `Song_2026_ticagrelor.R` (founding example; `d0 = fabs * DOSE_TICAGRELOR_MG` normalises the dose-normalised in vivo dissolution kinetics).
-- **Notes:** Member of the `DOSE_<drug>_<units>` auto-approve family. Carries the tablet strength only on the oral dissolution records; intravenous records set it to 0 because they dose the central compartment directly and do not pass through the dissolution pool.
+  - `IL4-10 FP highSA` -- Steen-Louws 2019 Fig. 4 and 'F-slow' table (the high-sialylation batch).
+- **Example models:** `SteenLouws_2019_il410fp_rat.R` (selects the glycoform-specific fraction of the dose that escapes rapid ASGPR-mediated clearance: 0.67 for highSA vs 0.17 for lowSA, Fig. 4c).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family; here the "formulation" is the glycan sialylation state engineered into the product, which governs hepatic ASGPR recognition and hence initial clearance. Distinct from `CONMED_ASIALOFETUIN`, which blocks the ASGPR receptor by competition and is a separate pretreatment, not a property of the dosed protein. Only the lowSA and highSA batches were produced, so the single binary indicator is sufficient.
 
 ### STUDY_FIH_MAD (**canonical for the GLPG1690 first-in-human multiple-ascending-dose study-part indicator**)
 - **Description:** 1 = record from the multiple-ascending-dose (MAD) part of the GLPG1690 first-in-human study NCT02179502 (healthy male volunteers; 150 mg twice daily, 600 mg or 1000 mg once daily for 14 days), 0 = any other study or study part. Subject-level (time-fixed).

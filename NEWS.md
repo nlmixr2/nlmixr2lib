@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yoneyama 2019 irinotecan GI toxicity QST models, rat and human ([doi:10.1002/psp4.12475](https://doi.org/10.1002/psp4.12475)) -- Sprague-Dawley rats and translational human oncology projection.
+- Add Steen-Louws 2019 sialylation-engineered IL4-10 fusion protein, IL-4 and IL-10 PK ([doi:10.1007/s11095-019-2744-y](https://doi.org/10.1007/s11095-019-2744-y)) -- female Wistar rats (registers the covariates `FORM_IL410FP_HIGHSA` and `CONMED_ASIALOFETUIN`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
