@@ -9642,6 +9642,10 @@ navbar:
         href: articles/Abouelhassan_2024_sulbactam_elf_pneumonia.html
       - text: "Sulbactam qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
+      - text: "Sulfadiazine goat (Elbadawy 2016)"
+        href: articles/Elbadawy_2016_sulfonamides_goat.html
+      - text: "Sulfadimidine goat (Elbadawy 2016)"
+        href: articles/Elbadawy_2016_sulfonamides_goat.html
       - text: "Sulfadoxine (Karunajeewa 2009)"
         href: articles/Karunajeewa_2009_sulfadoxinePyrimethamine.html
       - text: "SulfadoxinePyrimethamine (Odongo 2015)"
@@ -9656,6 +9660,8 @@ navbar:
         href: articles/Leegwater_2025_cotrimoxazole.html
       - text: "Sulfamethoxazole mouse qsp (Liu 2018)"
         href: articles/Liu_2018_pneumocystis_qsp.html
+      - text: "Sulfanilamide goat (Elbadawy 2016)"
+        href: articles/Elbadawy_2016_sulfonamides_goat.html
       - text: "Sumatriptan (Lee 2015)"
         href: articles/Lee_2015_sumatriptan.html
       - text: "Sumatriptan (Ohk 2022)"
@@ -12333,6 +12339,7 @@ articles:
   - articles/Ekobena_2025_bictegravir
   - articles/ElKhateeb_2023_tacrolimus
   - articles/ElassaissSchaap_2017_pembrolizumab
+  - articles/Elbadawy_2016_sulfonamides_goat
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke
   - articles/Elhefnawy_2023_recurrent_ischemic_stroke_diabetes
   - articles/Elias_2025_glimepiride_pbpk
