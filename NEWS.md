@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Radhakrishnan 2019 busulfan ([doi:10.1177/0963689719880541](https://doi.org/10.1177/0963689719880541)) -- elderly patients with multiple myeloma undergoing autologous stem cell transplantation.
+- Add Yoneyama 2019 irinotecan GI toxicity QST models, rat and human ([doi:10.1002/psp4.12475](https://doi.org/10.1002/psp4.12475)) -- Sprague-Dawley rats and translational human oncology projection.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
