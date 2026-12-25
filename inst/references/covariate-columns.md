@@ -6429,7 +6429,7 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Reference category:** n/a -- in the founding model the column is the input rate of a steady-state concentration relation, `Css = (DOSE_LEV_MGD / 24) / CL`, and has no effect on clearance. Must be strictly positive.
 - **Source aliases:**
   - `R0` (multiplied by 24) -- used in `Majid_2016_levetiracetam.R` (Majid 2016 Methods: `Cavss = R0 / CL`, "R0 = total daily dose per 24 hours").
-- **Example models:** `Majid_2016_levetiracetam.R` (index-drug daily dose of a steady-state apparent-clearance model fitted to sparse concentrations from pooled perampanel Phase III trials; parameter estimates in Majid 2016 Supplemental Table S5).
+- **Example models:** `Majid_2016_levetiracetam.R` (index-drug daily dose of a steady-state apparent-clearance model fitted to sparse concentrations from pooled perampanel Phase III trials; parameter estimates in Majid 2016 Supplemental Table S5), `FDA_2008_levetiracetam_doseresponse.R` (the exposure of an Emax dose-response model of the percentage reduction in seizure frequency, with an ED50 per age group: 437, 943 and 2953 mg/day; the source labels the dose only as 'mg', read as the total daily dose).
 - **Notes:** Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family, using the antiepileptic-drug abbreviation of its siblings [[DOSE_CBZ_MGD]], [[DOSE_VPA_MGD]], [[DOSE_LTG_MGD]] and [[DOSE_TPM_MGD]]. Distinct from the event column `amt`, which carries the amount of one administration; a model that uses this column as its input rate needs no dosing records at all.
 
 ### DOSE_OXC_MGD (**canonical for total daily oxcarbazepine dose**)
@@ -6787,6 +6787,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
   - `AUC_0-12` -- the printed variable name in Koloskoff 2025 (Methods Section 2.3, Eq. 1, and Table 1). Q24h dosing intervals are entered as `AUC_0-24 / 2` so all data live in the q12h framework (Koloskoff 2025 Methods Section 2.1).
 - **Example models:** `Koloskoff_2025_ganciclovir.R` (Koloskoff 2025 indirect viral turnover model for CMV viral load in pediatric SOT / HSCT recipients; AUC_GCV enters the ODE via `kout * (1 + Emax * AUC_GCV / (EC50 + AUC_GCV)) * viral_load`).
 - **Notes:** Specific scope -- the column meaning is tied to ganciclovir as the drug and to a q12h interval-averaging convention. Sibling drug-specific AUC canonicals (`AUC_CARBO`, `AUC_GEM`, `AUC_BAST_FW`, `AUC_PAZO`) follow the same `AUC_<DRUG>` naming pattern; a future PK/PD model that uses a different exposure metric for ganciclovir (e.g., trough concentration, instantaneous concentration) should register a parallel canonical rather than overload `AUC_GCV`. Koloskoff 2025 Monte Carlo simulations are reported under AUC_0-24 (Tables 3 and 4) assuming AUC_0-24 = 2 x AUC_0-12 at steady state; nlmixr2 simulations should set AUC_GCV to the q12h-interval value (i.e., AUC_0-24 / 2).
+
+### AUC_LEVETIRACETAM (**canonical for steady-state dosing-interval AUC of levetiracetam**)
+- **Description:** Per-subject steady-state area under the levetiracetam plasma concentration-time curve over one dosing interval (AUC0-tau,ss; tau = 12 h under the usual twice-daily regimen), supplied as a static drug-exposure column to exposure-response models that carry no PK compartments of their own. At steady state it equals the per-administration dose divided by the individual apparent clearance CL/F.
+- **Units:** mg*h/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the Emax term `emax * AUC / (auc50 + AUC)` uncentred. Set to 0 for placebo records, so the model's E0 is the placebo response.
+- **Source aliases:**
+  - `AUC0ss-tau` -- FDA 2008 levetiracetam review notation (`AUC_0-tau^ss`, Section 3.3.2.2), printed with the unit 'mg/L/hr'.
+- **Example models:** `FDA_2008_levetiracetam_exposureresponse.R` (AUC50 = 662 mg*h/L, identical across children aged 1 month to 4 years, children aged 4-16 years and adults; the reviewer imputed each subject's AUC from the sponsor's N01288 population PK model, packaged as `FDA_2008_levetiracetam_n01288.R`).
+- **Notes:** Member of the `AUC_<DRUG>` family, spelled out per the standing rule for new canonicals. A once-daily (24 h) AUC is twice this value under twice-daily dosing and should not be supplied under this name. Distinct from `DOSE_LEV_MGD`, the total daily dose that drives the companion dose-response model.
 
 ### AUC_LCM (**canonical for daily AUC of lacosamide at steady state**)
 - **Description:** Daily area under the plasma concentration-time curve of lacosamide (LCM) at steady state (mg*h/L), used as the drug-exposure covariate on the seizure hazard in time-to-seizure models of LCM anti-epileptic therapy. Dose-step-varying (the value tracks the patient's currently assigned LCM target dose level: 100 -> 200 -> 400 -> 600 mg/day). Set to 0 for subjects not on lacosamide so the centred-deviation covariate contribution is gated by a treatment-arm indicator (`CONMED_LCM`) inside the model rather than by the covariate value itself. Units: document per-model via `covariateData[[AUC_LCM]]$units` if a different exposure unit is reported.
