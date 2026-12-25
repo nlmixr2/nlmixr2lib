@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Xiao 2016 tiamulin AUC24h/MIC sigmoid Emax ([doi:10.3389/fvets.2016.00075](https://doi.org/10.3389/fvets.2016.00075)) -- neutropenic chickens with intratracheal *Mycoplasma gallisepticum* infection. Registers the `AUC_TIAMULIN` covariate; `checkModelConventions()` now accepts `ccu` (colour change unit) in label units.
+- Add Mawby 2016 posaconazole IV and oral suspension ([doi:10.1111/jvim.14523](https://doi.org/10.1111/jvim.14523)) -- healthy adult cats.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
