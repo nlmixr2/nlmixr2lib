@@ -5180,6 +5180,8 @@ navbar:
         href: articles/BurmeisterGetz_2025_iptacopan.html
       - text: "Iptacopan severe hepatic (BurmeisterGetz 2025)"
         href: articles/BurmeisterGetz_2025_iptacopan.html
+      - text: "Irinotecan (FDA 2004)"
+        href: articles/FDA_2004_irinotecan.html
       - text: "Irinotecan (Minichmayr 2021)"
         href: articles/Minichmayr_2021_irinotecan.html
       - text: "Irinotecan (Rietveld 2024)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2004_irinotecan
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
