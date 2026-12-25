@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2007 oxaliplatin ([NDA 021492 SUPPL-8 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021492s008_oxaliplatin_Eloxatin-ClinPharmRev.pdf)) -- three-compartment ultrafilterable platinum population PK model in 105 pediatric cancer patients.
+- Add FDA 2012 fosamprenavir sponsor and reviewer models ([NDA 021548/S-28](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/21548%20fosamprenavir%20clinpharm%20bpca-prea.pdf)) -- HIV-1-infected pediatric patients aged 2 months to 18 years.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
