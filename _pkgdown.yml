@@ -2044,8 +2044,14 @@ navbar:
         href: articles/Dhondt_2017_cox2inhibitors_cockatiel.html
       - text: "Celecoxib cockatiel oral std (Dhondt 2017)"
         href: articles/Dhondt_2017_cox2inhibitors_cockatiel.html
+      - text: "Celecoxib er auc (FDA 2006)"
+        href: articles/FDA_2006_celecoxib.html
+      - text: "Celecoxib er dose (FDA 2006)"
+        href: articles/FDA_2006_celecoxib.html
       - text: "Celecoxib painrelief (Thiel 2018)"
         href: articles/Thiel_2018_cox2_pge2_painrelief.html
+      - text: "Celecoxib pk (FDA 2006)"
+        href: articles/FDA_2006_celecoxib.html
       - text: "Cemiplimab (Nguyen 2022)"
         href: articles/Nguyen_2022_cemiplimab.html
       - text: "Cemiplimab (Yang 2021)"
@@ -12349,6 +12355,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2006_celecoxib
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat

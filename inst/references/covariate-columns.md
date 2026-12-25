@@ -337,7 +337,7 @@ A register entry whose unit is chosen per model (a dose whose unit differs by dr
   - `adult_calve` -- used in `Winter_2024_oxytetracycline_cattle.R` (and in the raw data set distributed with Winter 2024 as `code_adult_calve`) as the calf-vs-adult-cattle indicator on all three volumes and all three clearances. Same coding as the canonical: 0 = adult, 1 = calf.
   - `AGEgr` -- used in `CarlssonPetri_2015_liraglutide.R` as the paper's pediatric-vs-adult age-category contrast (ESM Table 1 row `Cov CL-AGEgr`). Same coding as the canonical: 0 = adult, 1 = pediatric.
   - `adult` -- used in `Papathanasiou_2021_somatropin.R` (Methods section 2.6, 'adult is a discrete value taking 1 or 0'), switching the typical Emax and its weight relationship and the GH residual error between adults and children. INVERTED coding relative to the canonical: `CHILD = 1 - adult`.
-- **Example models:** `CarlssonPetri_2015_liraglutide.R`, `CarlssonPetri_2021_liraglutide.R`, `Papathanasiou_2021_somatropin.R`, `Schoemaker_2018_levetiracetam.R` (DDMODEL00000239), `Winter_2024_oxytetracycline_cattle.R`, `Chen_2020_sodiumOxybate.R` (children 7-11 y paired with `ADOLESCENT` 12-17 y; the source's 'pediatric (7-17 y)' indicator is re-expressed as `CHILD + ADOLESCENT` and its 'child (7-11 y)' indicator as `CHILD`, both log-scale shifts on Vc).
+- **Example models:** `CarlssonPetri_2015_liraglutide.R`, `CarlssonPetri_2021_liraglutide.R`, `Papathanasiou_2021_somatropin.R`, `Schoemaker_2018_levetiracetam.R` (DDMODEL00000239), `Winter_2024_oxytetracycline_cattle.R`, `Chen_2020_sodiumOxybate.R` (children 7-11 y paired with `ADOLESCENT` 12-17 y; the source's 'pediatric (7-17 y)' indicator is re-expressed as `CHILD + ADOLESCENT` and its 'child (7-11 y)' indicator as `CHILD`, both log-scale shifts on Vc), `FDA_2006_celecoxib_pk.R` (JRA children and adolescents 2 to <17 y vs adult RA; switches the proportional residual SD only).
 - **Notes:** Paper's age cutoffs must be captured in `covariateData[[CHILD]]$notes`. That requirement is load-bearing for veterinary and preclinical models, where the cutoff is species-specific and bears no relation to the human paediatric ranges (Winter 2024 defines a calf as under 6 months of age, or any animal the original study authors declared to be a calf). `CHILD` is often paired with `ADOLESCENT` when a paper splits the immature population into two bands (`CarlssonPetri_2021_liraglutide.R`: children 7-11 y, adolescents 12-17 y), but it is equally the right column when a paper models a *single* pediatric-vs-adult contrast and `ADOLESCENT` would have no referent -- `CarlssonPetri_2015_liraglutide.R` uses `CHILD` alone for its 10-17 y pediatric cohort against a 33-73 y adult cohort, and `Schoemaker_2018_levetiracetam.R` likewise. Record which band the indicator spans in the per-model `notes` so the two usages are never confused.
 
 ### ADOLESCENT (**canonical for adolescent age-cohort indicator**)
@@ -4414,6 +4414,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Gebhard_2023_methotrexate.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_EMPA_MGD`, `DOSE_PHT_MGKGD`). A dedicated column is required rather than the general `DOSE` canonical because `Gebhard_2023_methotrexate.R` supplies its `amt` in umol/m^2 (the unit the model's concentration states demand) while the published bioavailability formula is calibrated in mg/m^2; carrying both in one `DOSE` column would silently mix units. Convert with the methotrexate molecular weight 454.44 g/mol: `amt [umol/m^2] = DOSE_MTX_MGM2 [mg/m^2] * 1000 / 454.44`.
 
+### DOSE_CELECOXIB_MG (**canonical for celecoxib dose per administration**)
+- **Description:** The celecoxib dose given at each administration of a twice-daily regimen, in mg (for a weight-band regimen, the subject's band dose).
+- **Units:** mg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters a linear slope on the logit of the JRA-30 DOI response probability, `e_dose_logit * DOSE_CELECOXIB_MG` (FDA 2006 celecoxib pharmacometrics review, E-R Model 8, slope 0.006 per mg).
+- **Source aliases:**
+  - `DRG` -- the review's generic drug-effect regressor, read as dose in mg for E-R Models 4 and 8.
+- **Example models:** `FDA_2006_celecoxib_er_dose.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. In the source JRA trial the suspension was given as fixed weight-band doses (25, 50, 75, 100 or 150 mg BID in the 3 mg/kg arm; 50, 100, 150, 200 or 300 mg BID in the 6 mg/kg arm), so the column is the per-administration band dose, not a mg/kg dose or a daily total.
+
 ### DOSE_CARFILZOMIB_MGM2 (**canonical for carfilzomib dose per administration per body-surface area**)
 - **Description:** The carfilzomib dose per administration of a study arm, normalised to body-surface area and expressed in mg/m^2.
 - **Units:** mg/m^2
@@ -6665,6 +6676,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
   - `AUCtau,ss` / `AUCss` -- Okubo 2021 notation (Methods 2.5, Results 3.3, Table 5).
 - **Example models:** `Okubo_2021_apremilast_pasi75.R`, `Okubo_2021_apremilast_pasi50.R`, `Okubo_2021_apremilast_spga.R` (longitudinal logistic PASI-75 / PASI-50 / sPGA exposure-response models in moderate to severe plaque psoriasis).
 - **Notes:** Member of the `AUC_<DRUG>` family. Compute it from `modellib('Okubo_2021_apremilast')` as individual `dose / cl` (dose in mg times 1000 for ng*h/mL with CL in L/h), or by integrating `Cc` over one 12 h interval at steady state. A once-daily-equivalent (24 h) apremilast AUC is twice this value and should not be supplied under this name.
+
+### AUC_CELECOXIB (**canonical for steady-state dosing-interval AUC of celecoxib**)
+- **Description:** Per-subject (time-fixed) celecoxib plasma AUC over the 12 h twice-daily dosing interval at steady state, AUC(0-12), supplied as a static exposure column to an exposure-response model that carries no PK compartments.
+- **Units:** ug*h/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters a linear slope on the logit of the JRA-30 DOI response probability, `e_auc_logit * AUC_CELECOXIB` (FDA 2006 celecoxib pharmacometrics review, E-R Model 7, slope 0.253 per ug*h/mL).
+- **Source aliases:**
+  - `Typical AUC(0-12)` / `DRG` -- the review's typical-individual AUC(0-12), dose divided by the typical CL/F for the subject's weight and sex from the final PK model.
+- **Example models:** `FDA_2006_celecoxib_er_auc.R`.
+- **Notes:** Member of the `AUC_<DRUG>` family. The source model used the TYPICAL-individual AUC (no eta); the Bayes-predicted AUC gave a non-significant slope (Model 6, 0.106) and is a different column definition. Compute from `modellib('FDA_2006_celecoxib_pk')` as `dose / cl` with the etas zeroed (dose in mg and CL/F in L/h give mg*h/L = ug*h/mL). The review's figures quote values in ng*h/mL; divide by 1000.
 
 ### AUC_ATEZO (**canonical for Cycle-1 atezolizumab serum AUC over the day 0 to day 21 dosing interval**)
 - **Description:** Per-subject, time-fixed model-predicted atezolizumab serum AUC from day 0 to day 21 following the first dose (Cycle 1), used as the exposure regressor in exposure-response analyses. Not an observed quantity: it is derived from the individual empirical-Bayes parameters of a population PK model, which is precisely why it exists as a canonical column -- Chan 2025 used it as a **co-primary endpoint of a registrational phase III study**, the first population-PK-derived measure to serve that role in a pivotal PK non-inferiority trial. The 21-day window is the Q3W dosing interval; do not substitute a steady-state AUC (`AUCss`) or an AUC over a different interval, because the exposure-response coefficients are calibrated to the Cycle-1 value and the two differ by roughly a factor of two under Q3W accumulation. Units: equivalently mg*day/L. Document per-model via `covariateData[[AUC_ATEZO]]$units`. Note that the source exposure-response tables rescale it by 1000 when reporting coefficients ("Increase by 1000 ug*day/mL"); that rescaling belongs in `model()`, not in the column.

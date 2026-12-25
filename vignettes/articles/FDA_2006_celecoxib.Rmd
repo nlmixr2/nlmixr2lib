@@ -1,0 +1,490 @@
+---
+title: "Celecoxib in juvenile rheumatoid arthritis (FDA 2006)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Celecoxib in juvenile rheumatoid arthritis (FDA 2006)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2006_celecoxib_pk"))$reference`
+* Description (PK): `r rxode2::rxode(readModelDb("FDA_2006_celecoxib_pk"))$description`
+* Description (E-R, AUC): `r rxode2::rxode(readModelDb("FDA_2006_celecoxib_er_auc"))$description`
+* Description (E-R, dose): `r rxode2::rxode(readModelDb("FDA_2006_celecoxib_er_dose"))$description`
+* Review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020998s021_celecoxib_Celebrex-ClinPharmRev.pdf>
+
+The FDA Clinical Pharmacology Review of the Celebrex pediatric supplement (NDA
+20-998 SE5-021; reviewer S. C. Nallani, pharmacometrics reviewer A.
+Bhattaram) appends a pharmacometrics review that restates the **sponsor's
+(Pfizer's)** population PK and exposure-response analyses of study
+N49-01-02-195, a 12-week non-inferiority trial of celecoxib oral suspension
+3 or 6 mg/kg BID against naproxen in juvenile rheumatoid arthritis (JRA). All
+three models packaged here were fitted by the sponsor in NONMEM; the FDA
+reviewer reproduced and used them (for the capsule dose bridging and the
+exposure-response simulations) but did not fit new models.
+
+Three model files come from the review:
+
+* `FDA_2006_celecoxib_pk` -- the Final Model population PK model
+  (one-compartment, first-order absorption, weight and sex covariates).
+* `FDA_2006_celecoxib_er_auc` -- E-R Model 7: logistic model of the JRA-30
+  Definition of Improvement (ACR Pedi 30) response with an exponential time
+  effect and a linear slope in the typical-individual AUC(0-12).
+* `FDA_2006_celecoxib_er_dose` -- E-R Model 8: the same time model with a
+  linear slope in dose.
+
+The review used Models 7 and 8 (with the time-only Model 5 as the
+reference) for its population simulations of percent responders against
+AUC and dose (review Figures 7 and 8); the linear-time Models 1-4 and the
+non-significant Bayes-AUC Models 2 and 6 are printed in the same table but are
+not packaged. Other celecoxib models in the library describe different
+species or endpoints (`Dhondt_2017_celecoxib_cockatiel_*` in birds,
+`Thiel_2018_celecoxib_painrelief` for dental pain); none uses these data.
+
+# Population
+
+The PK analysis pooled 188 subjects and 797 plasma concentrations
+(Pharmacometrics Review PDF p. 50; demographics table PDF p. 51): 73 JRA
+subjects on 3 mg/kg BID (266 observations), 79 JRA subjects on 6 mg/kg BID
+(279 observations), and 36 adults with rheumatoid arthritis (RA) on 200 mg BID
+suspension (252 observations). JRA subjects were 2.0-16.9 years old (median
+about 11 years) and weighed 10.6-92.7 kg; adults were 18.9-83.2 years and
+53.3-112.8 kg (median 81.7 kg). 71% of JRA subjects and 61% of adults were
+female. The JRA suspension was given as fixed weight-band doses (PDF p. 3):
+
+| Arm | 9-12 kg | 13-25 kg | 26-37 kg | 38-50 kg | > 50 kg |
+|-----|---------|----------|----------|----------|---------|
+| 3 mg/kg BID | 25 mg | 50 mg | 75 mg | 100 mg | 150 mg |
+| 6 mg/kg BID | 50 mg | 100 mg | 150 mg | 200 mg | 300 mg |
+
+The exposure-response analysis used 570 observed (not carried forward) JRA-30
+DOI outcomes at Weeks 2, 4, 8 and 12 from the 152 JRA subjects.
+
+# Source trace
+
+All page numbers are pages of the review PDF; the pharmacometrics review's own
+page numbers are given in parentheses.
+
+| Element | Source | Value |
+|---------|--------|-------|
+| Structure: 1-compartment, first-order absorption | PDF p. 54 (83), Results PK | -- |
+| CL/F equation `theta3 * (WT/41)^theta7 * (1 + theta8 * Sex) * exp(eta)` | PDF p. 55 (84) | -- |
+| V/F equation `theta2 * (WT/41)^theta6 * exp(eta)`; Frel = 1 | PDF p. 55 (84) | -- |
+| `lcl` (CL/F) | PDF p. 56 (85), Final Model | 35.2 L/h |
+| `lvc` (V/F) | PDF p. 56 (85), Final Model | 406 L |
+| `lka` (Ka) | PDF p. 56 (85), Final Model | 0.778 1/h |
+| `e_wt_cl` | PDF p. 56 (85), CL/F Weight | 0.265 |
+| `e_wt_vc` | PDF p. 56 (85), V/F Weight | 0.499 |
+| `e_male_cl` | PDF p. 56 (85), CL/F Gender | 0.206 |
+| `etalcl`, `etalvc` variances | PDF p. 56 (85), IIV table, Final Model | 0.211, 0.297 |
+| eta correlation (CL/F, V/F) | PDF p. 56 (85) | 0.89 (covariance 0.2228) |
+| `propSd_Cc_ped` / `propSd_Cc_adult` | PDF p. 56 (85), Residual Variability (%CV) | 49.5% / 37.8% |
+| Logistic link and exponential time model with linear drug term | PDF p. 52 (81) | -- |
+| Model 7 `logite0`, `logite_inf`, `lkpbo`, `e_auc_logit`, `etalogit` | PDF p. 59 (88), Model 7 | -3.17, 1.3, 0.253, 0.253, 3.14 |
+| Model 8 `logite0`, `logite_inf`, `lkpbo`, `e_dose_logit`, `etalogit` | PDF p. 59 (88), Model 8 | -3.08, 1.39, 0.253, 0.006, 3.09 |
+| Units of theta4: per ug*h/mL typical AUC(0-12); per mg dose | PDF p. 59 (88), footnote a | -- |
+| Predicted percent responders at AUC 2000/4000 and dose 100/200 mg | PDF p. 63 (92) | see below |
+
+# PK model
+
+```{r pk-model}
+mod_pk <- readModelDb("FDA_2006_celecoxib_pk")
+ini_pk <- rxode2::rxode(mod_pk)$theta
+```
+
+## Weight effect on CL/F
+
+The review states that "CL/F in subjects weighing 10 kg and 30 kg are
+predicted to be 40% and 20% lower, respectively, than that for a 70-kg
+subject" (PDF p. 65). The typical CL/F of the packaged model reproduces this
+exactly (the ratio does not depend on sex):
+
+```{r wt-check}
+cl_typ <- function(wt, sexf = 1) {
+  exp(ini_pk[["lcl"]]) * (wt / 41)^ini_pk[["e_wt_cl"]] *
+    (1 + ini_pk[["e_male_cl"]] * (1 - sexf))
+}
+wt_tab <- tibble(
+  `Weight (kg)` = c(10, 30, 70),
+  `Typical CL/F, female (L/h)` = cl_typ(c(10, 30, 70)),
+  `Percent below 70 kg` = 100 * (1 - cl_typ(c(10, 30, 70)) / cl_typ(70))
+)
+knitr::kable(wt_tab, digits = 1)
+stopifnot(
+  abs(wt_tab$`Percent below 70 kg`[1] - 40) < 1,
+  abs(wt_tab$`Percent below 70 kg`[2] - 20) < 1
+)
+```
+
+## Virtual cohort
+
+The cohort follows the age-group summary table of the review (PDF p. 64):
+weight medians 15.4, 28.1 and 43.8 kg in the 2 to <=5, >5 to <=11 and >11 to
+<17 year groups and 81.7 kg in adults, sampled log-normally and truncated to
+each group's printed range. Each JRA subject receives the band dose of the
+table above for the arm; adults receive 200 mg BID. 71% of JRA subjects and
+61% of adults are female. Group sizes are the review's PK numbers per arm
+(13/15, 22/25, 38/39 and 36), scaled up five-fold to stabilise the summary
+statistics while staying under 200 per arm.
+
+```{r cohort}
+set.seed(20061215)
+grp <- tribble(
+  ~agegrp, ~arm, ~n, ~wt_med, ~wt_lo, ~wt_hi, ~pfem,
+  "2 to <=5 y", "3 mg/kg", 13, 15.4, 10.6, 37.5, 0.71,
+  "2 to <=5 y", "6 mg/kg", 15, 15.4, 10.6, 37.5, 0.71,
+  ">5 to <=11 y", "3 mg/kg", 22, 28.1, 15.0, 58.0, 0.71,
+  ">5 to <=11 y", "6 mg/kg", 25, 28.1, 15.0, 58.0, 0.71,
+  ">11 to <17 y", "3 mg/kg", 38, 43.8, 22.5, 92.7, 0.71,
+  ">11 to <17 y", "6 mg/kg", 39, 43.8, 22.5, 92.7, 0.71,
+  "Adult RA", "200 mg", 36, 81.7, 53.3, 112.8, 0.61
+)
+
+band_dose <- function(wt, arm) {
+  lo <- c(25, 50, 75, 100, 150)
+  i <- findInterval(wt, c(-Inf, 13, 25.5, 37.5, 50.5, Inf))
+  ifelse(arm == "200 mg", 200, ifelse(arm == "3 mg/kg", lo[i], 2 * lo[i]))
+}
+
+draw_wt <- function(n, med, lo, hi) {
+  sdlog <- (log(hi) - log(lo)) / 4
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rlnorm(4 * n, log(med), sdlog)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+cohort <- grp |>
+  mutate(n = 5L * n) |>
+  rowwise() |>
+  reframe(
+    agegrp = agegrp, arm = arm,
+    WT = draw_wt(n, wt_med, wt_lo, wt_hi),
+    SEXF = rbinom(n, 1, pfem)
+  ) |>
+  mutate(
+    id = row_number(),
+    dose = band_dose(WT, arm),
+    CHILD = as.integer(agegrp != "Adult RA"),
+    treatment = paste(agegrp, arm, sep = " / ")
+  )
+cohort |>
+  group_by(agegrp, arm) |>
+  summarise(N = n(), `Median WT (kg)` = median(WT), `Female (%)` = 100 * mean(SEXF), .groups = "drop") |>
+  knitr::kable(digits = 1)
+```
+
+## Steady-state simulation
+
+Twenty BID doses reach steady state (half-life about 8 h); the last 12 h
+interval is observed.
+
+```{r pk-sim}
+tobs <- 228 + c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12)
+ev_dose <- cohort |>
+  transmute(id, time = 0, amt = dose, evid = 1L, cmt = "depot", ii = 12, addl = 19L)
+ev_obs <- cohort |>
+  select(id) |>
+  tidyr::crossing(time = tobs) |>
+  mutate(amt = 0, evid = 0L, cmt = "central", ii = 0, addl = 0L)
+ev <- bind_rows(ev_dose, ev_obs) |>
+  left_join(select(cohort, id, WT, SEXF, CHILD), by = "id") |>
+  arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(20061215)
+sim_pk <- rxode2::rxSolve(mod_pk, events = ev, returnType = "data.frame", keep = c("WT", "SEXF"))
+sim_pk <- sim_pk |>
+  left_join(select(cohort, id, treatment, agegrp, arm, dose), by = "id") |>
+  mutate(tad = time - 228)
+```
+
+## PKNCA AUC(0-12) by age group and arm
+
+```{r pknca}
+conc_df <- sim_pk |>
+  filter(!is.na(Cc)) |>
+  select(id, treatment, tad, Cc)
+dose_df <- cohort |>
+  transmute(id, treatment, tad = 0, dose)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ tad | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ tad | treatment + id)
+intervals <- data.frame(start = 0, end = 12, auclast = TRUE, cmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+The review's table reports the arithmetic **mean** of the individual
+(empirical Bayes) AUC(0-12) per age group and arm (PDF p. 64). The
+comparison table below pools the simulated subjects by median, which for a
+log-normal clearance sits below the mean by about the factor
+`exp(omega^2 / 2)` (11% here), so a simulated median somewhat below the
+published mean is expected; the simulated means follow in the next table.
+
+```{r nca-compare}
+published <- tribble(
+  ~treatment, ~auclast,
+  "2 to <=5 y / 3 mg/kg", 1500.3,
+  "2 to <=5 y / 6 mg/kg", 3200.4,
+  ">5 to <=11 y / 3 mg/kg", 2304.3,
+  ">5 to <=11 y / 6 mg/kg", 5041.5,
+  ">11 to <17 y / 3 mg/kg", 3243.9,
+  ">11 to <17 y / 6 mg/kg", 4864.1,
+  "Adult RA / 200 mg", 5403.6
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = "auclast",
+  units = c(auclast = "ng*h/mL"),
+  tolerance_pct = 25
+)
+knitr::kable(cmp, caption = "Simulated median vs. review mean AUC(0-12) at steady state. * differs by more than 25%.")
+```
+
+The arithmetic means of the simulated AUC(0-12), the statistic the review
+printed, are:
+
+```{r nca-means}
+auc_means <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(treatment) |>
+  summarise(sim_mean = mean(PPORRES), .groups = "drop") |>
+  left_join(published, by = "treatment") |>
+  mutate(pct_diff = 100 * (sim_mean - auclast) / auclast)
+auc_means |>
+  dplyr::rename(
+    "Group / arm" = treatment, "Simulated mean (ng*h/mL)" = sim_mean,
+    "Review mean (ng*h/mL)" = auclast, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+# Centre and robust spread across the seven groups: a mis-transcribed CL/F,
+# weight exponent or unit shifts every group by tens of percent.
+stopifnot(
+  abs(median(auc_means$pct_diff)) < 15,
+  median(abs(auc_means$pct_diff)) < 25
+)
+```
+
+Across the seven groups the simulated means are centred on the review's
+values (median difference within a few percent), with individual groups
+scattered by up to about a third either side. The scatter comes from the
+virtual cohort rather than from the model: the review's means are over 13 to
+39 real subjects per group, with the actual weights and band doses of those
+subjects, whereas the simulation draws weights from a log-normal fitted to
+each group's median and range, so the share of subjects falling just above
+or below a weight-band edge (which changes the dose by 50%) differs from the
+trial. The review also notes
+that the observed concentrations of the lightest subjects were well below the
+typical predictions (median noncompartmental AUC(0-12) of the 10-13 kg
+subjects about 20% of the adult value, PDF p. 70), which the
+simulation does not reproduce.
+
+## Typical steady-state profiles (review Figures 1 and 2)
+
+Typical-individual (no IIV) steady-state profiles for a female at the
+centre of each weight band, matching the population-prediction lines of the
+review's Figures 1 and 2, whose 3 mg/kg and 6 mg/kg panels are drawn per
+band dose.
+
+```{r typical-profiles, fig.width = 7, fig.height = 4}
+typ <- tribble(
+  ~WT, ~band,
+  11, "9-12 kg", 19, "13-25 kg", 31, "26-37 kg", 44, "38-50 kg", 60, "> 50 kg"
+) |>
+  tidyr::crossing(arm = c("3 mg/kg", "6 mg/kg")) |>
+  mutate(id = row_number(), SEXF = 1L, CHILD = 1L, dose = band_dose(WT, arm))
+ev_t <- bind_rows(
+  typ |> transmute(id, time = 0, amt = dose, evid = 1L, cmt = "depot", ii = 12, addl = 19L),
+  typ |> select(id) |> tidyr::crossing(time = 228 + seq(0, 12, by = 0.25)) |>
+    mutate(amt = 0, evid = 0L, cmt = "central", ii = 0, addl = 0L)
+) |>
+  left_join(select(typ, id, WT, SEXF, CHILD), by = "id") |>
+  arrange(id, time, desc(evid))
+sim_t <- rxode2::rxSolve(rxode2::zeroRe(mod_pk), events = ev_t, returnType = "data.frame") |>
+  left_join(select(typ, id, band, arm, dose), by = "id") |>
+  mutate(label = paste0(dose, " mg BID (", band, ")"))
+ggplot(sim_t, aes(time - 228, Cc, colour = label)) +
+  geom_line() +
+  facet_wrap(~arm) +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Celecoxib (ng/mL)", colour = NULL,
+       caption = "Typical steady-state profiles; compare review Figures 1 and 2 (PDF pp. 54-55).")
+```
+
+# Exposure-response models
+
+```{r er-models}
+mod_auc <- readModelDb("FDA_2006_celecoxib_er_auc")
+mod_dose <- readModelDb("FDA_2006_celecoxib_er_dose")
+om_auc <- 3.14
+om_dose <- 3.09
+```
+
+## Population-average percent responders
+
+The review simulated 1000 subjects' random effects to obtain the
+unconditional (population-average) percent of responders for typical
+AUC(0-12) values and doses, and quotes four contrasts (PDF p. 63):
+
+* AUC(0-12) 2000 vs 4000 ng*h/mL: 35 vs 43% at Week 2, 74 vs 80% at Week 12;
+* dose 100 vs 200 mg: 38 vs 48% at Week 2, 76 vs 83% at Week 12.
+
+Here the typical logit comes from the packaged model with the random effect
+set to zero, and the average over the random effect is computed by numerical
+integration over its normal distribution rather than by sampling, so the
+result does not depend on a random seed.
+
+```{r er-popmean}
+pop_mean_prob <- function(logit, omega2) {
+  vapply(logit, function(l) {
+    stats::integrate(function(e) plogis(l + e) * dnorm(e, 0, sqrt(omega2)), -Inf, Inf)$value
+  }, numeric(1))
+}
+
+grid_auc <- tidyr::crossing(AUC_CELECOXIB = c(2, 4), time = c(2, 12)) |>
+  mutate(id = row_number(), evid = 0L, amt = 0)
+pa <- rxode2::rxSolve(rxode2::zeroRe(mod_auc), events = grid_auc, returnType = "data.frame", keep = "AUC_CELECOXIB") |>
+  mutate(pct = 100 * pop_mean_prob(logit_acrpedi30, om_auc), driver = paste(AUC_CELECOXIB * 1000, "ng*h/mL"))
+
+grid_dose <- tidyr::crossing(DOSE_CELECOXIB_MG = c(100, 200), time = c(2, 12)) |>
+  mutate(id = row_number(), evid = 0L, amt = 0)
+pd <- rxode2::rxSolve(rxode2::zeroRe(mod_dose), events = grid_dose, returnType = "data.frame", keep = "DOSE_CELECOXIB_MG") |>
+  mutate(pct = 100 * pop_mean_prob(logit_acrpedi30, om_dose), driver = paste(DOSE_CELECOXIB_MG, "mg"))
+
+er_cmp <- bind_rows(
+  pa |> transmute(model = "Model 7 (AUC)", driver, week = time, pct),
+  pd |> transmute(model = "Model 8 (dose)", driver, week = time, pct)
+) |>
+  mutate(review = c(35, 74, 43, 80, 38, 76, 48, 83))
+er_cmp |>
+  dplyr::rename(
+    "Model" = model, "Driver" = driver, "Week" = week,
+    "Simulated (%)" = pct, "Review (%)" = review
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(all(abs(er_cmp$pct - er_cmp$review) < 1.5))
+```
+
+All eight values agree with the review's rounded figures to within one
+percentage point, which confirms the time-model form, the units of the
+slopes (per ug*h/mL and per mg) and that the last column of the estimates
+table is the random-effect variance.
+
+## Percent responders against dose and AUC by week (review Figures 7 and 8)
+
+```{r er-curves, fig.width = 7, fig.height = 4}
+g_auc <- tidyr::crossing(AUC_CELECOXIB = seq(0.894, 7.458, length.out = 25), time = c(2, 4, 8, 12)) |>
+  mutate(id = row_number(), evid = 0L, amt = 0)
+c_auc <- rxode2::rxSolve(rxode2::zeroRe(mod_auc), events = g_auc, returnType = "data.frame", keep = "AUC_CELECOXIB") |>
+  mutate(pct = 100 * pop_mean_prob(logit_acrpedi30, om_auc), x = 1000 * AUC_CELECOXIB, panel = "Model 7: typical AUC(0-12) (ng*h/mL)")
+g_dose <- tidyr::crossing(DOSE_CELECOXIB_MG = seq(25, 300, length.out = 25), time = c(2, 4, 8, 12)) |>
+  mutate(id = row_number(), evid = 0L, amt = 0)
+c_dose <- rxode2::rxSolve(rxode2::zeroRe(mod_dose), events = g_dose, returnType = "data.frame", keep = "DOSE_CELECOXIB_MG") |>
+  mutate(pct = 100 * pop_mean_prob(logit_acrpedi30, om_dose), x = DOSE_CELECOXIB_MG, panel = "Model 8: dose (mg BID)")
+ggplot(bind_rows(c_auc, c_dose), aes(x, pct, colour = factor(time))) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_x") +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(x = NULL, y = "Population-average responders (%)", colour = "Week",
+       caption = "Replicates the model lines of review Figures 7 and 8 (PDF pp. 62-63).")
+```
+
+## Stochastic simulation of the trial arms
+
+A stochastic check with the random effect sampled: 150 JRA subjects per arm,
+drawn at random from the virtual PK cohort, receive their band dose; Model 7 is driven by
+each subject's typical-individual AUC(0-12) = dose / typical CL/F, as in the
+sponsor's analysis. The mean probability per arm and week is the model
+prediction shown in review Figures 5 and 6.
+
+```{r er-stochastic, fig.width = 6, fig.height = 3.5}
+jra <- cohort |>
+  filter(CHILD == 1) |>
+  group_by(arm) |>
+  slice_sample(n = 150) |>
+  ungroup() |>
+  mutate(id = row_number(), AUC_CELECOXIB = dose / cl_typ(WT, SEXF))
+ev_er <- jra |>
+  select(id, arm, AUC_CELECOXIB) |>
+  tidyr::crossing(time = c(2, 4, 8, 12)) |>
+  mutate(evid = 0L, amt = 0)
+rxode2::rxSetSeed(20061216)
+sim_er <- rxode2::rxSolve(mod_auc, events = ev_er, returnType = "data.frame", keep = "arm")
+er_arm <- sim_er |>
+  group_by(arm, week = time) |>
+  summarise(mean_prob = 100 * mean(prob_acrpedi30), .groups = "drop")
+ggplot(er_arm, aes(week, mean_prob, colour = arm)) +
+  geom_line() +
+  geom_point() +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(x = "Week", y = "Mean predicted responders (%)", colour = NULL)
+stopifnot(
+  with(er_arm, all(mean_prob[week == 12] > mean_prob[week == 2])),
+  with(er_arm, median(mean_prob[week == 12]) > 60)
+)
+```
+
+# Assumptions and deviations
+
+* **Who fitted the models.** All three models were fitted by the sponsor
+  (Pfizer) and are reproduced from the FDA pharmacometrics review's summary
+  of the sponsor's report; the FDA reviewer did not refit them.
+* **Sex coding.** The review prints `CL = theta3 * (Weight/41)^theta7 *
+  (1 + theta8 * Sex)` with theta8 = 0.206 but does not say which sex is coded
+  1. The maintainers took Sex = 1 as male (male CL/F 20.6% higher; the printed
+  35.2 L/h is the female value), implemented with the canonical `SEXF` as
+  `(1 + e_male_cl * (1 - SEXF))`. Two statements in the review support this:
+  the reviewer simulated a **female** to set the upper (safety) exposure
+  boundary for the capsule bridging (PDF pp. 22 and 67), which is the
+  conservative choice only if females have the lower clearance; and the mean
+  individual CL/F of the adult RA group (44.9 L/h, 61% female, median 81.7
+  kg) is closer to the population mean implied by this coding than by the
+  reverse. If the opposite coding was used, female CL/F would be 20.6% higher
+  than modelled here.
+* **Residual error.** The review reports residual variability as a %CV for
+  JRA and adult RA subjects. The maintainers encoded it as proportional
+  error (`propSd_Cc_ped` = 0.495, `propSd_Cc_adult` = 0.378), switched by
+  the canonical `CHILD` indicator (1 for the JRA subjects, who span 2 to <17
+  years). The negative NONMEM objective function suggests the sponsor fitted
+  log-transformed concentrations with additive error, which is equivalent
+  to proportional error on the linear scale.
+* **IIV.** The %CV values in the review are the square roots of the variances
+  (0.211 gives 45.9%), so the variances are used directly. The covariance is
+  computed from the printed correlation 0.89.
+* **E-R residual.** The E-R likelihood is Bernoulli; the models carry a fixed
+  placeholder additive error on the probability (0.001) so that they have an
+  endpoint, as other logistic models in the library do.
+* **E-R time.** Time in the E-R models is the nominal visit week (2, 4, 8,
+  12), counted from the start of treatment. The exposure (typical AUC or
+  dose) is constant from Week 2 to Week 12, as in the sponsor's analysis.
+* **E-R parameter names.** The source intercept theta1 (logit at week 0 without
+  drug) is `logite0`; the asymptote theta2 is `logite_inf`; the time-effect
+  rate theta3 is `lkpbo` (log scale, as in other placebo-onset logistic models
+  of the library, although this trial had no placebo arm); the drug slopes are
+  `e_auc_logit` and `e_dose_logit`; the subject random effect added to the
+  whole logit is `etalogit`.
+* **Capsule bridging parameter sets not packaged.** The review's Table 15
+  (PDF p. 67) lists the historical adult capsule parameters (Parameter Set 1:
+  lag time 0.409 h, Ka 0.554 1/h, a dose effect of -0.483) and the sets used to
+  simulate pediatric capsule profiles (Parameter Sets 3 and 4), but the table
+  is cut off at the page break and the remaining rows (CL/F, V/F and their
+  covariate terms for the capsule model) are not printed anywhere in the
+  review. The capsule model therefore cannot be rebuilt and is not packaged.
+* **Virtual cohort.** Weights are log-normal around each age group's median,
+  truncated to the printed range; the weight-band edges between integers are
+  placed at 25.5, 37.5 and 50.5 kg. Race does not enter the model.
