@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Fukuda 2013 morphine with an OCT1 (SLC22A1) genotype effect on clearance ([doi:10.2217/pgs.13.94](https://doi.org/10.2217/pgs.13.94)) -- children aged 6-15 years undergoing adenotonsillectomy.
+- Add Martin-Liberal 2014 gemcitabine ([doi:10.1038/bjc.2014.370](https://doi.org/10.1038/bjc.2014.370)) -- adults with advanced solid tumours receiving gemcitabine with sirolimus.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
