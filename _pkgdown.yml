@@ -548,6 +548,10 @@ navbar:
         href: articles/Li_2026_anakinra.html
       - text: "Anakinra (Urien 2013)"
         href: articles/Urien_2013_anakinra.html
+      - text: "Anastrozole fda (FDA 2008)"
+        href: articles/FDA_2008_anastrozole.html
+      - text: "Anastrozole sponsor (FDA 2008)"
+        href: articles/FDA_2008_anastrozole.html
       - text: "Andrographolide (Songvut 2026)"
         href: articles/Songvut_2026_andrographolide.html
       - text: "Angiotensin (BuchwalderCsajka 1999)"
@@ -12349,6 +12353,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2008_anastrozole
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2008 anastrozole (Arimidex, NDA 022214 ORIG-1) pediatric population PK models -- both the sponsor final model (`FDA_2008_anastrozole_sponsor`, sex and BSA covariates, constant steady-state volume `Vss/F`) and the FDA pharmacometrics reviewer's allometric body-weight re-analysis (`FDA_2008_anastrozole_fda`) in girls <= 10 years with McCune-Albright syndrome and pubertal boys 11-18 years with gynecomastia (registers the canonical parameters `lvss` / `vss` in `inst/references/parameter-names.md`).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

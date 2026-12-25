@@ -335,6 +335,14 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Paioni_2021_gentamicin.R` (founding example; `V2'` = exp(-0.174) = 0.840 L at 4 kg, with its own IIV `etalvparea` and weight exponent `e_wt_vparea`).
 - **Notes:** Ratified 2026-09-29 with the Paioni 2021 extraction (PMC8541459). Use `lvparea` only when the source fits this apparent volume as a parameter (it carries its own IIV and covariates, so re-expressing it as `lvp` would change the model); derive `vp`, `q`, `k12` and `k21` from it inside `model()` via `k21 = alpha * lambda_z / kel` (Paioni 2021 Equation 3) and `k12 = alpha + lambda_z - kel - k21`. Pairs with `lalpha` for the distribution-phase rate constant.
 
+### lvss (**canonical log-transformed steady-state volume of distribution**)
+- **Type:** log-transformed-pk
+- **Role:** Total steady-state volume of distribution `Vss = Vc + Vp` in two-compartment models parameterised with NONMEM `ADVAN3`/`ADVAN4` `TRANS3` (`CL, V, Q, VSS`), where peripheral volume is derived as `vp <- vss - vc` (volume). Bare form inside `model()` is `vss`.
+- **Source aliases:**
+  - `VSS`, `Vss`, `Vss/F` -- FDA NDA 022214 (2008) Table 6 / Table 4 (anastrozole Sponsor model COVMOD207, `Vss/F = 194 L`).
+- **Example models:** `FDA_2008_anastrozole_sponsor.R` (founding example; `Vss/F = 194 L` held constant across subjects while `vc` varies with BSA and IIV, so `vp <- vss - vc` varies inversely).
+- **Notes:** Use `lvss` only when the source estimates `Vss` directly as a primary parameter (e.g. NONMEM `TRANS3`) and `vp = vss - vc` cannot be rewritten as an independent `lvp` without altering covariate or IIV propagation. Supported by `pkTrans("vss")` (`k21 <- q / (vss - vc)`). Ratified 2026-12-25.
+
 ### lvelf (**canonical log-transformed epithelial-lining-fluid compartment volume**)
 - **Type:** log-transformed-pk
 - **Role:** Apparent volume of the canonical `elf` compartment, used to convert the ELF drug amount to the ELF concentration `Celf <- elf / velf` (volume). Applies both to a plasma-plus-ELF popPK model in which `elf` is a distribution compartment sampled by bronchoalveolar lavage, and to a single-compartment model fitted directly to ELF concentrations, where the value is an apparent volume that also absorbs bioavailability (the paper's `Vc/F`).
@@ -1409,6 +1417,12 @@ The bare counterparts of the log-transformed parameters above. Used when the sou
 - **Role:** Apparent third-peripheral volume in 4-compartment popPK models (volume).
 - **Source aliases:** none.
 - **Example models:** `Schmitt_2018_vinflunine.R`, `Li_2017_brentuximab.R`, `Weatherley_2009_maraviroc_iv.R`.
+
+### vss (**canonical bare steady-state volume of distribution**)
+- **Type:** bare-pk
+- **Role:** Total steady-state volume of distribution `Vss = Vc + Vp` (volume), bare counterpart of `lvss` in `ADVAN3`/`ADVAN4` `TRANS3` models.
+- **Source aliases:** `VSS`, `Vss`, `Vss/F`.
+- **Example models:** `FDA_2008_anastrozole_sponsor.R`.
 
 ### q (**canonical bare first inter-compartmental clearance**)
 - **Type:** bare-pk
