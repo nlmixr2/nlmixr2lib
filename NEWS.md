@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sawaguchi 2016 diclofenac and acetaminophen ([doi:10.1292/jvms.16-0202](https://doi.org/10.1292/jvms.16-0202)) -- castrated male Holstein cattle (intravenous and oral).
+- Add Srivastava 2016 linezolid and moxifloxacin Monte Carlo priors by age group ([doi:10.1093/cid/ciw483](https://doi.org/10.1093/cid/ciw483)) -- neonates, infants and children with disseminated tuberculosis (registers `lratio_csf_central`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
