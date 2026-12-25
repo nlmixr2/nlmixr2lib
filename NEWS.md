@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bouazza 2011 cysteamine and white-blood-cell cystine ([doi:10.1186/1750-1172-6-86](https://doi.org/10.1186/1750-1172-6-86)) -- children and adults with nephropathic cystinosis.
+- Add Cheng 2011 BTEX (benzene, toluene, ethylbenzene, m-xylene) inhalation PBPK with shared-CYP2E1 competitive metabolism ([doi:10.1289/ehp.1103510](https://doi.org/10.1289/ehp.1103510)) -- rats (inhalation toxicokinetics).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
