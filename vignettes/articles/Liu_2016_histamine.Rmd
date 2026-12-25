@@ -1,0 +1,324 @@
+---
+title: "Histamine iontophoresis laser Doppler response (Liu 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Histamine iontophoresis laser Doppler response (Liu 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Liu 2016 characterised the local skin response to histamine delivered by
+iontophoresis and monitored continuously with laser-Doppler flowmetry (the
+"HILD" method) in children and adolescents with asthma. Two models were
+developed and are packaged here:
+
+* **`Liu_2016_histamine`** -- the headline population PK/PD linked-effect model.
+  A one-compartment local PK model (first-order absorption with a lag, first-order
+  loss) drives a direct-response fractional Emax model of the blood-flow response.
+* **`Liu_2016_histamine_plasma`** -- a supporting plasma-PK model fitted to
+  digitised literature data (histamine plasma concentrations after subcutaneous
+  injection) to confirm that the local-to-systemic partitioning rate of the
+  headline model is physiologically plausible.
+
+```{r models}
+mod <- readModelDb("Liu_2016_histamine")
+modp <- readModelDb("Liu_2016_histamine_plasma")
+```
+
+* Citation: `r rxode2::rxode(mod)$reference`
+* Article: <https://doi.org/10.1007/s10928-016-9478-9>
+
+The HILD model is expressed as
+
+```
+d/dt(depot)   = -ka * depot
+d/dt(central) =  ka * depot - kel * central      kel = CLpar / V1
+Cc            = central / V1
+E (flux)      = E0 * (1 + Emax * Cc / (EC50 + Cc))
+```
+
+Here `central` is the local (dermal) compartment whose histamine concentration
+`Cc` drives the response. The paper writes an additional downstream plasma
+compartment, but it does not influence the observed local response and carries
+no estimated parameters in the headline fit (Table 2); it is therefore omitted
+from `Liu_2016_histamine` and realised instead in the companion plasma-PK model.
+
+# Population
+
+The model was built from 169 children and adolescents with asthma enrolled at a
+single centre (Children's Mercy Hospital, Kansas City, MO); 13 were excluded for
+data quality, leaving 156 subjects and 2494 reduced observations (Results;
+Table 1). Baseline characteristics (Table 1): age 12.2 years (range 7-18.9),
+weight 52.3 kg (18.6-130.9), 43.6 % female; race 53.2 % Caucasian, 36.5 % African
+American, 1.9 % Asian, 8.3 % more than one race. The plasma-PK model was fitted to
+averaged plasma histamine profiles digitised from published subcutaneous-injection
+studies (Middleton 1 mg; Li 0.5 and 1 mg).
+
+The metadata are available programmatically:
+
+```{r population}
+rxode2::rxode(mod)$population$disease_state
+rxode2::rxode(mod)$population$age_range
+```
+
+# Source trace
+
+Every value is recorded in an in-file comment next to its `ini()` entry; they
+are collected here for review.
+
+| Model | Parameter / equation | Value | Source |
+|-------|----------------------|-------|--------|
+| HILD | `ka` | 0.094 /min | Table 2 (final) |
+| HILD | `Tlag` | 2.72 min | Table 2 (final) |
+| HILD | `CLpar/F` (`cl`) | 0.0006 L/min | Table 2 (final) |
+| HILD | `V1/F` (`vc`) | 0.006 L (fixed) | Table 2; Discussion (flare-volume calc) |
+| HILD | `E0` (`rbase`) | 13.1 flux units | Table 2 (final) |
+| HILD | `Emax` | 13.4 | Table 2 (final) |
+| HILD | `EC50` | 31.3 mg/L | Table 2 (final) |
+| HILD | age power on Tlag | 0.148 | Table 2 (beta1, Age-Tlag) |
+| HILD | African American on EC50 | +0.79 | Table 2 (beta2, Race-EC50) |
+| HILD | Asian on EC50 | +1.01 | Table 2 (beta2, Race-EC50) |
+| HILD | BSV CLpar / E0 / Emax | 0.42 / 0.09 / 0.07 | Table 2 (omega^2, final) |
+| HILD | additive residual | sigma^2 = 277 | Table 2 (final) |
+| Plasma | `ka` | 0.094 /min (fixed) | Table 3 |
+| Plasma | partitioning rate `ktr` = CLpar/V1 | 0.1 /min (fixed) | Table 3 (CLpar 0.0006, V1 0.006); Discussion |
+| Plasma | `CL/F` (`cl`) | 5.09 L/min | Table 3 |
+| Plasma | `V2/F` (`vc`) | 50.5 L | Table 3 |
+| Plasma | BSV CL / V2 / CLpar | 0.124 / 0.306 / 0.488 | Table 3 (omega^2) |
+| Plasma | additive residual | sigma^2 = 0.98 (ug/L)^2 | Table 3 |
+
+```{r structural-checks}
+ui <- rxode2::rxode(mod)
+th <- ui$theta
+# kel = CLpar/V1 and the plasma-model partitioning rate ktr must agree: this is
+# the paper's own validation argument (Discussion: CLpar/V1 ~ ka2 ~ 0.1 /min).
+kel_hild <- exp(th[["lcl"]]) / exp(th[["lvc"]])
+ktr_plasma <- exp(rxode2::rxode(modp)$theta[["lktr"]])
+stopifnot(abs(kel_hild - 0.1) < 1e-9, abs(ktr_plasma - 0.1) < 1e-9)
+cat(sprintf("kel (HILD) = %.3f /min; ktr (plasma) = %.3f /min\n", kel_hild, ktr_plasma))
+```
+
+# HILD response: typical-value profile
+
+A single illustrative iontophoretic dose is simulated (the absolute dose used in
+the clinic is given in the HILD method reference, not in this paper; see
+Assumptions and deviations). With the random effects zeroed this is the
+typical-value response, which rises from the baseline `E0` toward the fractional
+plateau `E0 * (1 + Emax)` and returns to baseline as the local histamine clears.
+
+```{r hild-typical}
+ill_dose <- 1 # mg histamine into the local absorption depot (illustrative)
+ev <- rxode2::et(amt = ill_dose, cmt = "depot") |>
+  rxode2::et(seq(0, 120, by = 0.5))
+ev$AGE <- 12.2
+ev$RACE_BLACK <- 0
+ev$RACE_ASIAN <- 0
+sim_t <- rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")
+
+ceiling_flux <- exp(th[["lrbase"]]) * (1 + exp(th[["lemax"]]))
+# Baseline is exactly E0 before any histamine arrives; the peak sits above
+# baseline and below the fractional-Emax ceiling (deterministic known answers).
+stopifnot(
+  abs(sim_t$flux[sim_t$time == 0] - exp(th[["lrbase"]])) < 1e-6,
+  max(sim_t$flux) > exp(th[["lrbase"]]),
+  max(sim_t$flux) < ceiling_flux
+)
+
+ggplot(sim_t, aes(time, flux)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = exp(th[["lrbase"]]), linetype = 2) +
+  geom_hline(yintercept = ceiling_flux, linetype = 3) +
+  labs(
+    x = "Time after dose (min)", y = "HILD response (flux units)",
+    title = "Typical-value histamine response (illustrative dose)",
+    caption = "Dashed: baseline E0. Dotted: fractional-Emax ceiling E0*(1+Emax). Cf. Liu 2016 Figure 3."
+  )
+```
+
+# Covariate effects
+
+Age enters as a power function on the absorption lag (older children have a
+slightly longer lag), and race enters linearly on EC50 (African American and
+Asian subjects have higher EC50, i.e. a right-shifted concentration-response
+relative to the pooled Caucasian / multiracial reference).
+
+```{r covariate-effects}
+age_grid <- c(7, 12.2, 18.9)
+tlag_age <- exp(th[["ltlag"]]) * (age_grid / 12.2)^th[["e_age_tlag"]]
+stopifnot(tlag_age[1] < tlag_age[2], tlag_age[2] < tlag_age[3]) # monotone in age
+
+ec50_ref <- exp(th[["lec50"]])
+ec50_black <- ec50_ref * (1 + th[["e_race_black_ec50"]])
+ec50_asian <- ec50_ref * (1 + th[["e_race_asian_ec50"]])
+stopifnot(ec50_ref < ec50_black, ec50_black < ec50_asian) # ref < Black < Asian
+
+data.frame(
+  Race = c("Caucasian / multiracial (ref)", "African American", "Asian"),
+  EC50_mg_L = round(c(ec50_ref, ec50_black, ec50_asian), 1)
+) |>
+  dplyr::rename("EC50 (mg/L)" = EC50_mg_L) |>
+  knitr::kable(caption = "EC50 by race group (Liu 2016 Table 2 covariate model).")
+
+# Response curves by race at a shared local concentration grid.
+conc <- seq(0, 150, by = 1)
+resp <- function(ec50) exp(th[["lrbase"]]) * (1 + exp(th[["lemax"]]) * conc / (ec50 + conc))
+tibble::tibble(
+  Cc = rep(conc, 3),
+  flux = c(resp(ec50_ref), resp(ec50_black), resp(ec50_asian)),
+  Race = rep(c("Caucasian / multiracial", "African American", "Asian"), each = length(conc))
+) |>
+  ggplot(aes(Cc, flux, colour = Race)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Local histamine concentration (mg/L)", y = "HILD response (flux units)",
+    title = "Direct-response fractional Emax by race",
+    caption = "Right-shift of EC50 for African American and Asian groups. Cf. Liu 2016 Figure 5."
+  )
+```
+
+# HILD response: between-subject variability
+
+Exponential BSV was retained on CLpar, E0 and Emax. A cohort of 200 subjects at
+the reference covariates illustrates the variability band of the response
+(a visual predictive check in the spirit of Liu 2016 Figure 3).
+
+```{r hild-vpc}
+set.seed(74)
+n_sub <- 200L
+make_hild <- function(n, dose, age, rb, ra, id_offset = 0L) {
+  subj <- tibble::tibble(id = id_offset + seq_len(n), AGE = age, RACE_BLACK = rb, RACE_ASIAN = ra)
+  dosing <- subj |> dplyr::mutate(time = 0, amt = dose, evid = 1L, cmt = "depot")
+  obs <- tidyr::crossing(subj, time = seq(0, 120, by = 2)) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+  dplyr::bind_rows(dosing, obs) |> dplyr::arrange(id, time, dplyr::desc(evid))
+}
+ev_vpc <- make_hild(n_sub, ill_dose, 12.2, 0L, 0L)
+sim_vpc <- rxode2::rxSolve(mod, ev_vpc, returnType = "data.frame")
+
+# rxSolve output carries id, time and model outputs (flux, Cc, states) but no
+# evid column; summarise flux across subjects at each solved time directly.
+sim_vpc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(flux, 0.05), Q50 = quantile(flux, 0.50), Q95 = quantile(flux, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time after dose (min)", y = "HILD response (flux units)",
+    title = "Simulated response VPC (200 subjects, reference covariates)",
+    caption = "Median with 5th-95th percentile band. Cf. Liu 2016 Figure 3."
+  )
+```
+
+# Plasma PK model and NCA
+
+The companion model reproduces plasma histamine PK after a subcutaneous dose.
+Histamine is absorbed first-order into a local subcutaneous compartment and
+partitions into plasma at the fixed rate `CLpar/V1 = 0.1 /min` carried over
+from the HILD model, where it is cleared. Because absorption (`ka = 0.094`) is
+slower than the partitioning and elimination rates, the terminal phase is
+absorption-rate-limited (flip-flop), with a half-life near `ln(2)/ka ~ 7.4 min`.
+
+```{r plasma-typical}
+sc_dose <- 1000 # ug (1 mg) subcutaneous, as in the digitised Middleton / Li data
+evp <- rxode2::et(amt = sc_dose, cmt = "depot") |>
+  rxode2::et(seq(0, 120, by = 0.5))
+simp_t <- rxode2::rxSolve(rxode2::zeroRe(modp), evp, returnType = "data.frame")
+
+ggplot(simp_t, aes(time, Cc)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time after dose (min)", y = "Plasma histamine (ug/L)",
+    title = "Typical-value plasma histamine after 1 mg SC",
+    caption = "Cf. Liu 2016 Figure 4 (VPC of digitised plasma PK)."
+  )
+```
+
+```{r plasma-nca}
+# Time-zero row guaranteed; filter only on NA so AUC0-inf is anchored.
+sim_nca <- simp_t |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L) |>
+  dplyr::select(id, time, Cc)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | id)
+dose_obj <- PKNCA::PKNCAdose(data.frame(id = 1L, time = 0, amt = sc_dose), amt ~ time | id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- nca_res$result |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+hl <- nca_wide$half.life
+# Deterministic typical-value solve: terminal half-life is absorption-limited
+# (flip-flop), bracketing ln(2)/ka = 7.4 min. The band brackets that value with
+# headroom for PKNCA's lambda.z window selection; a mis-transcribed rate would
+# move it well outside.
+stopifnot(hl > 6, hl < 12, nca_wide$cmax > 0, nca_wide$tmax > 0)
+
+tibble::tibble(
+  Parameter = c("Cmax", "Tmax", "AUC0-inf (obs)", "Half-life"),
+  Value = round(c(nca_wide$cmax, nca_wide$tmax, nca_wide$aucinf.obs, hl), 2),
+  Units = c("ug/L", "min", "ug*min/L", "min")
+) |>
+  knitr::kable(caption = "Simulated plasma NCA for a 1 mg SC dose (no published NCA table to compare; the paper validated this model graphically, Figure 4).")
+```
+
+# Assumptions and deviations
+
+- **Illustrative HILD dose.** The absolute milligram amount of histamine
+  delivered by iontophoresis is specified in the HILD method reference cited by
+  Liu 2016, not in this paper. The HILD model structure and all estimated
+  parameters come from Table 2; the vignette uses a 1 mg illustrative dose so
+  the typical-value response spans baseline to a clear sub-plateau level. The
+  dose is a simulation input, not a model parameter.
+- **Age centring for the Tlag covariate.** Liu 2016 normalise continuous
+  covariates to the dataset median, but the median age is not reported. The mean
+  age of 12.2 years (Table 1) is used as the normalising value; this changes only
+  the reference point of the age effect, not its strength.
+- **Race reference category.** Table 2 pools Caucasian and "more than one race"
+  as the EC50 reference (effect 0). The model encodes African American
+  (`RACE_BLACK`) and Asian (`RACE_ASIAN`) indicators; both = 0 selects the pooled
+  Caucasian / multiracial reference. Ethnicity (Hispanic) was screened but not
+  retained and is not in the model.
+- **Omitted plasma sink in the HILD model.** The paper's full equation set
+  includes a downstream plasma compartment (A2), but it does not feed back into
+  the observed local response and carries no estimated CL or V2 in the headline
+  fit (Table 2). It is omitted from `Liu_2016_histamine`; its disposition is
+  realised separately in `Liu_2016_histamine_plasma` (Table 3).
+- **Plasma-model partitioning rate.** In the plasma model the local-to-plasma
+  transfer `(A1/V1) * CLpar` is first-order at `CLpar/V1 = 0.1 /min` because V1
+  is fixed. It is encoded as a transit rate `ktr`, with the CLpar between-subject
+  variability (Table 3) carried on `ktr`. Dosing is carried in micrograms so that
+  `central / vc` is directly in ug/L, matching the paper's units; the 0.5 and
+  1 mg subcutaneous doses are 500 and 1000 ug.
+- **Plasma model data source.** The plasma model was fitted to averaged plasma
+  histamine profiles digitised from published subcutaneous-injection studies, not
+  to the study's own HILD data, and the paper validated it graphically (Figure 4)
+  rather than with a numeric NCA table; no published NCA values are therefore
+  available to compare against.
+- No correction or erratum to Liu 2016 was found as of 2026-12-25.

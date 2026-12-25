@@ -5056,6 +5056,13 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Bienert_2010_bodyTemperature.R` (founding example; propofol-sedated adult ICU patients, mesor 37.0 degC, fractional amplitude 0.00326, acrophase 21.4 h, proportional residual error).
 - **Notes:** Holds a temperature, not a drug concentration. Spelled out per the maintainers' output-naming rule and kept lowercase so the predicted output stays distinct from the `BODYTEMP` *covariate* column in `covariate-columns.md` (an observed temperature used as an input) -- the same output/input split as `hr` / `HR`. Not for ambient, water or incubation temperatures (e.g. in fish or in-vitro models), which are environmental inputs rather than a physiological output. Residual error follows the standard per-output rule (`propSd` / `addSd` for a single-output model, `propSd_body_temperature` when multi-output).
 
+### flux (**canonical laser-Doppler blood-flow PD output**)
+- **Type:** compartment
+- **Role:** Local cutaneous blood-flow response measured by laser-Doppler flowmetry, in arbitrary flux units. In the founding example it is the algebraic direct-response fractional Emax output `flux = rbase * (1 + emax * Cc / (ec50 + Cc))` driven by the local histamine concentration Cc, with a baseline E0 and no response delay (gamma fixed to 1).
+- **Source aliases:** none (the paper's symbol is `E`; the measured quantity is the "HILD read").
+- **Example models:** `Liu_2016_histamine.R` (founding example; direct-response fractional Emax model of the histamine iontophoresis laser-Doppler response in children with asthma).
+- **Notes:** Holds a laser-Doppler perfusion flux in arbitrary units, not a drug concentration, so parameter and residual labels use the `unitless` slot (arbitrary assay units). Single-output residual error uses the bare `addSd` (`addSd_flux` when multi-output).
+
 ## Adaptive-resistance bacterial states
 
 ### aron (**canonical adaptive-resistance on state**)
