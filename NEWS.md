@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ohta 2014 subcutaneous tocilizumab ([doi:10.1002/jcph.185](https://doi.org/10.1002/jcph.185)) -- Japanese adults with rheumatoid arthritis (MATSURI).
+- Add Cote 2014 cypermethrin / permethrin toxicokinetics ([doi:10.1371/journal.pone.0088517](https://doi.org/10.1371/journal.pone.0088517)) -- human urinary-biomarker (cis-DCCA, trans-DCCA, 3-PBA) dose-reconstruction model for the pyrethroid insecticides.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
