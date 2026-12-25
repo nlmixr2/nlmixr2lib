@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Papich 2017 ciprofloxacin ([doi:10.1111/jvim.14788](https://doi.org/10.1111/jvim.14788)) -- clinical canine patients.
+- Add Carrillo-Bustamante 2017 ribavirin Lassa-virus QSP viral-dynamics model with an AST cell-damage biomarker ([doi:10.1038/s41598-017-10198-0](https://doi.org/10.1038/s41598-017-10198-0)) -- Lassa-virus-infected mice on ribavirin and/or favipiravir therapy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
