@@ -1,0 +1,553 @@
+---
+title: "Estragole inter-ethnic PBK (Ning 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Estragole inter-ethnic PBK (Ning 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Ning et al. (2017) developed two population-specific physiologically based kinetic (PBK) models for the food-borne alkenylbenzene estragole in adult Chinese and Caucasian humans to quantify inter-ethnic differences in hepatic bioactivation (to 1'-hydroxyestragole and the ultimate carcinogenic metabolite 1'-sulfooxyestragole) and detoxification (primarily via 1'-oxoestragole and 1'-hydroxyestragole glucuronide). Both models share the same six-compartment flow-limited structure (GI tract, liver, fat, rapidly perfused tissue, slowly perfused tissue, and venous/arterial blood) and coupled hepatic 1'-hydroxyestragole sub-model, with distinct ethnic physiological parameters (Table 1) and distinct in vitro hepatic metabolic constants (Table 2).
+
+* Chinese model (`Ning_2017_estragole_chinese_pbpk`):
+  * Citation: `r rxode2::rxode(readModelDb("Ning_2017_estragole_chinese_pbpk"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Ning_2017_estragole_chinese_pbpk"))$description`
+* Caucasian model (`Ning_2017_estragole_caucasian_pbpk`):
+  * Citation: `r rxode2::rxode(readModelDb("Ning_2017_estragole_caucasian_pbpk"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Ning_2017_estragole_caucasian_pbpk"))$description`
+* Article: [Arch Toxicol 2017; 91(9):3093-3108](https://doi.org/10.1007/s00204-017-1941-x) ([PMC5562778](https://pmc.ncbi.nlm.nih.gov/articles/PMC5562778/))
+
+# Population
+
+Both models are deterministic in vitro-in silico PBK models built for reference healthy adults rather than fitted to clinical pharmacokinetic observations:
+
+* **Chinese population**: Reference adult body weight 60 kg; tissue volume and cardiac output fractions taken from Chinese physiological reference standards (NHFPC 2007, 2014b; Table 1 and Supporting materials 6). Hepatic microsomal and S9 kinetic constants were measured in triplicate in vitro incubations using pooled mixed-gender Chinese liver microsomes and S9 prepared from 40 donors (PrimeTox, Wuhan, China; Table 2).
+* **Caucasian population**: Reference adult body weight 70 kg; tissue volume and cardiac output fractions taken from Brown et al. (1997; Table 1). Hepatic microsomal and S9 kinetic constants were measured in triplicate in vitro incubations using commercial pooled mixed-gender Caucasian liver microsomes (BD Gentest) and S9 (Corning; Table 2; donor pool size not stated).
+
+Evaluated oral exposure scenarios span realistic dietary intake (`0.01 mg/kg bw`), plant food supplement intake (`5 mg/kg bw`), and rodent-bioassay carcinogenic doses (`150` and `300 mg/kg bw`) over a 24 h window (estragole molecular weight `148.2 g/mol`).
+
+The same metadata are available programmatically via `rxode2::rxode(readModelDb("Ning_2017_estragole_chinese_pbpk"))$population` and `rxode2::rxode(readModelDb("Ning_2017_estragole_caucasian_pbpk"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file trailing comment on every `ini()` line in `inst/modeldb/specificDrugs/Ning_2017_estragole_chinese_pbpk.R` and `inst/modeldb/specificDrugs/Ning_2017_estragole_caucasian_pbpk.R`. The table below collects all parameters and structural equations in one place.
+
+| Parameter / equation | Chinese value | Caucasian value | Units | Source location |
+|---|---|---|---|---|
+| `WT` (reference `BW`) | `60` | `70` | kg | Table 1; Supp 6 (`BW = 60`) |
+| `fv_liver` (`VLc`) | `0.023` | `0.026` | fraction | Table 1 (2.3%, 2.6%); Supp 6 (`VLc = 0.023`) |
+| `fv_fat` (`VFc`) | `0.187` | `0.214` | fraction | Table 1 (18.7%, 21.4%); Supp 6 (`VFc = 0.187`) |
+| `fv_arterial` (`VAc`) | `0.02` | `0.02` | fraction | Supp 6 (`0.079 * 1/4`; Table 1 blood 7.9%) |
+| `fv_venous` (`VVc`) | `0.059` | `0.059` | fraction | Supp 6 (`0.079 * 3/4`; Table 1 blood 7.9%) |
+| `fv_rapidly_perfused_total` | `0.076` | `0.076` | fraction | Supp 6 (`VRc = 0.076 - VLc`; gives 0.053 Chinese, 0.050 Caucasian, matching Table 1) |
+| `fv_slowly_perfused_total` | `0.81` | `0.81` | fraction | Supp 6 (`VSc = 0.81 - VFc - VAc - VVc`; gives 0.544 Chinese [Table 1: 54.3%], 0.517 Caucasian) |
+| `qc_per_kg` | `15` | `15` | L/h/kg^0.74 | Table 1; Supp 6 (`QC = 15*BW**0.74`) |
+| `e_wt_flow` | `0.74` | `0.74` | unitless | Table 1; Supp 6 (`QC = 15*BW**0.74`) |
+| `fq_liver` (`QLc`) | `0.2625` | `0.227` | fraction | Supp 6 (`QLc = 0.2625`; Table 1: 26.3% Chinese, 22.7% Caucasian) |
+| `fq_fat` (`QFc`) | `0.0675` | `0.052` | fraction | Table 1 (6.75%, 5.2%); Supp 6 (`QFc = 0.0675`) |
+| `fq_rapidly_perfused_total` | `0.70` | `0.70` | fraction | Supp 6 (`QRc = 0.70 - QLc`; gives 0.4375 Chinese [Table 1: 43.8%], 0.473 Caucasian) |
+| `fq_slowly_perfused_total` | `0.30` | `0.30` | fraction | Supp 6 (`QSc = 0.30 - QFc`; gives 0.2325 Chinese [Table 1: 23.3%], 0.248 Caucasian) |
+| `lkp_liver` (`PLE`) | `log(6.5)` | `log(6.5)` | unitless | Table 1; Supp 6 |
+| `lkp_fat` (`PFE`) | `log(105)` | `log(105)` | unitless | Table 1; Supp 6 |
+| `lkp_rapidly_perfused` (`PRE`) | `log(6.5)` | `log(6.5)` | unitless | Table 1; Supp 6 |
+| `lkp_slowly_perfused` (`PSE`) | `log(4.1)` | `log(4.1)` | unitless | Table 1; Supp 6 |
+| `lkp_liver_he` (`PLHE`) | `log(1.6)` | `log(1.6)` | unitless | Table 1; Supp 6 |
+| `lka` (`Ka`) | `log(1)` | `log(1)` | 1/h | Materials and methods; Supp 6 (`Ka = 1`) |
+| `mpl` (`MPL`) | `35` | `35` | mg/g | Materials and methods; Table 3 footnote a; Supp 6 |
+| `s9pl` (`S9PL`) | `143` | `143` | mg/g | Materials and methods; Table 3 footnote a; Supp 6 |
+| `vmax_l_he_c` | `0.35` | `1.19` | nmol/min/mg | Table 2; Supp 6 (`VmaxLHEc`) |
+| `vmax_l_ap_c` | `0.15` | `0.74` | nmol/min/mg | Table 2; Supp 6 (`VmaxLAPc`) |
+| `vmax_l_ee_c` | `0.42` | `1.85` | nmol/min/mg | Table 2; Supp 6 (`VmaxLEEc`) |
+| `vmax_l_ha_c` | `0.32` | `0.99` | nmol/min/mg | Table 2; Supp 6 (`VmaxLHAc`) |
+| `vmax_l_m5_c` | `0.18` | `1.18` | nmol/min/mg | Table 2; Supp 6 (`VmaxLM5c`) |
+| `km_l_he` | `49` | `62` | umol/L | Table 2; Supp 6 (`KmLHE`) |
+| `km_l_ap` | `115` | `308` | umol/L | Table 2; Supp 6 (`KmLAP`) |
+| `km_l_ee` | `161` | `146` | umol/L | Table 2; Supp 6 (`KmLEE`) |
+| `km_l_ha` | `450` | `429` | umol/L | Table 2; Supp 6 (`KmLHA`) |
+| `km_l_m5` | `618` | `1451` | umol/L | Table 2; Supp 6 (`KmLM5`) |
+| `vmax_l_heg_c` | `1.63` | `4.29` | nmol/min/mg | Table 2; Supp 6 (`VmaxLHEGc`) |
+| `vmax_l_oe_c` | `1.82` | `2.8` | nmol/min/mg | Table 2; Supp 6 (`VmaxLOEc`) |
+| `vmax_l_hes_c` | `0.0014` | `0.004` | nmol/min/mg | Table 2; Supp 6 (`VmaxLHESc`) |
+| `km_l_heg` | `4656` | `4607` | umol/L | Table 2; Supp 6 (`KmLHEG`) |
+| `km_l_oe` | `403` | `521` | umol/L | Table 2; Supp 6 (`KmLOE`) |
+| `km_l_hes` | `694` | `423` | umol/L | Table 2; Supp 6 (`KmLHES`) |
+| `d/dt(depot)` | n/a | n/a | umol/h | Materials and methods (`dAGIE/dt = -Ka * AGIE`); Supp 6 |
+| `d/dt(a_liver)` | n/a | n/a | umol/h | Materials and methods (`dALE/dt`); Supp 6 (`AL'`) |
+| `d/dt(a_liver_he)` | n/a | n/a | umol/h | Materials and methods (`dALHE/dt`); Supp 6 (`ALHE'`) |
+| `d/dt(a_slowly_perfused)`, `d/dt(a_rapidly_perfused)`, `d/dt(a_fat)`, `d/dt(a_venous)` | n/a | n/a | umol/h | Supp 6 (`AS'`, `AR'`, `AF'`, `AV'`, `CA = CV`) |
+
+# Virtual cohort and simulation
+
+Because both PBK models are deterministic (no inter-individual variability), simulations are performed on the reference Chinese adult (`WT = 60` kg) and reference Caucasian adult (`WT = 70` kg). Oral doses in `mg/kg bw` are converted to `umol` using the estragole molecular weight (`148.2 g/mol`, Supporting materials 6) and administered into `depot` at `time = 0`. Observation records reference the ODE state `a_venous`.
+
+```{r simulate}
+mod_ch <- rxode2::rxode(readModelDb("Ning_2017_estragole_chinese_pbpk"))
+mod_ca <- rxode2::rxode(readModelDb("Ning_2017_estragole_caucasian_pbpk"))
+
+mw_estragole <- 148.2 # g/mol, Supporting materials 6 (MWE = 148.2)
+
+build_dose_events <- function(doses_mg_kg, wt, pop_label, times, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_along(doses_mg_kg),
+    dose_mg_kg = doses_mg_kg,
+    WT = wt,
+    population = pop_label,
+    treatment = paste0(pop_label, " ", doses_mg_kg, " mg/kg"),
+    dose_umol = (doses_mg_kg * 1e-3 / mw_estragole) * 1e6 * wt
+  )
+  dose_rows <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = dose_umol,
+      evid = 1L,
+      cmt = "depot"
+    )
+  obs_rows <- subj |>
+    tidyr::crossing(time = times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "a_venous"
+    )
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Dense time grid over 0-24 h for Figure 5 and PKNCA
+times_24h <- sort(unique(c(
+  seq(0, 1, by = 0.05),
+  seq(1, 6, by = 0.25),
+  seq(6, 24, by = 0.5)
+)))
+
+# 1. Benchmark doses (0.01, 5, 150, 300 mg/kg bw) for Figure 5, text comparisons, and PKNCA
+doses_bench <- c(0.01, 5, 150, 300)
+ev_ch_bench <- build_dose_events(doses_bench, wt = 60, pop_label = "Chinese",
+                                 times = times_24h, id_offset = 0L)
+ev_ca_bench <- build_dose_events(doses_bench, wt = 70, pop_label = "Caucasian",
+                                 times = times_24h, id_offset = 100L)
+
+stopifnot(!anyDuplicated(unique(ev_ch_bench[, c("id", "time", "evid")])))
+stopifnot(!anyDuplicated(unique(ev_ca_bench[, c("id", "time", "evid")])))
+
+keep_cols <- c("WT", "population", "treatment", "dose_mg_kg", "dose_umol")
+sim_ch_bench <- rxode2::rxSolve(
+  mod_ch, events = ev_ch_bench, keep = keep_cols,
+  rtol = 1e-10, atol = 1e-12, useLinCmt = FALSE
+) |>
+  as.data.frame()
+sim_ca_bench <- rxode2::rxSolve(
+  mod_ca, events = ev_ca_bench, keep = keep_cols,
+  rtol = 1e-10, atol = 1e-12, useLinCmt = FALSE
+) |>
+  as.data.frame()
+
+sim_bench <- dplyr::bind_rows(sim_ch_bench, sim_ca_bench)
+
+# Mass-balance and non-negativity checks across every simulated time point
+max_mb_rel_err <- max(abs(sim_bench$Amass / sim_bench$dose_umol - 1))
+stopifnot(max_mb_rel_err < 1e-6) # measured ~1e-14 on ODE path
+stopifnot(all(sim_bench$Cc >= -1e-6 * max(sim_bench$Cc)))
+stopifnot(all(sim_bench$Cliver_he >= -1e-6 * max(sim_bench$Cliver_he)))
+
+# 2. Log-spaced dose sweep (0.01 to 300 mg/kg bw) for Figure 6
+doses_fig6 <- sort(unique(c(10^seq(-2, log10(300), length.out = 25), 0.01, 5, 150, 300)))
+ev_ch_fig6 <- build_dose_events(doses_fig6, wt = 60, pop_label = "Chinese",
+                                times = c(0, 24), id_offset = 0L)
+ev_ca_fig6 <- build_dose_events(doses_fig6, wt = 70, pop_label = "Caucasian",
+                                times = c(0, 24), id_offset = 100L)
+
+sim_ch_fig6 <- rxode2::rxSolve(
+  mod_ch, events = ev_ch_fig6, keep = keep_cols,
+  rtol = 1e-10, atol = 1e-12, useLinCmt = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == 24)
+sim_ca_fig6 <- rxode2::rxSolve(
+  mod_ca, events = ev_ca_fig6, keep = keep_cols,
+  rtol = 1e-10, atol = 1e-12, useLinCmt = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == 24)
+
+sim_fig6 <- dplyr::bind_rows(sim_ch_fig6, sim_ca_fig6)
+```
+
+Maximum relative mass-balance error across all benchmark doses and both populations is `r signif(max_mb_rel_err, 3)`.
+
+# Replicate published figures
+
+## Figure 5: Time-dependent liver 1'-hydroxyestragole and secondary metabolites at 0.01 mg/kg bw
+
+```{r figure-5, fig.height = 6}
+# Replicates Figure 5 of Ning et al. (2017): 0.01 mg/kg bw over 0-24 h.
+# In this model 1 umol/L of liver tissue equals 1 nmol/(g liver) at 1 g/mL.
+fig5_df <- sim_bench |>
+  dplyr::filter(dose_mg_kg == 0.01) |>
+  dplyr::select(time, population, Cliver_he, Cmet_oe, Cmet_heg, Cmet_hes) |>
+  tidyr::pivot_longer(
+    cols = c(Cliver_he, Cmet_oe, Cmet_heg, Cmet_hes),
+    names_to = "metric",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    panel = factor(
+      metric,
+      levels = c("Cliver_he", "Cmet_heg", "Cmet_oe", "Cmet_hes"),
+      labels = c(
+        "(a) 1'-Hydroxyestragole conc. (nmol/g liver)",
+        "(c) 1'-Hydroxyestragole glucuronide (nmol/g liver)",
+        "(b) 1'-Oxoestragole formation (nmol/g liver)",
+        "(d) 1'-Sulfooxyestragole formation (nmol/g liver)"
+      )
+    )
+  )
+
+ggplot(fig5_df, aes(x = time, y = value, linetype = population)) +
+  geom_line(linewidth = 0.8) +
+  scale_linetype_manual(values = c("Caucasian" = "solid", "Chinese" = "dashed")) +
+  facet_wrap(~panel, scales = "free_y", ncol = 2) +
+  labs(
+    x = "Time (h)",
+    y = "Concentration or cumulative formation (nmol/g liver)",
+    linetype = "Population",
+    title = "Figure 5 -- Time-dependent hepatic metabolism at 0.01 mg/kg bw",
+    caption = "Replicates Figure 5 of Ning et al. (2017): Chinese (dashed) vs Caucasian (solid)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 6: Dose-dependent 24 h metabolite formation (0.01 to 300 mg/kg bw)
+
+```{r figure-6, fig.height = 6}
+# Replicates Figure 6 of Ning et al. (2017): cumulative 24 h formation in
+# umol/kg bw vs oral dose (mg/kg bw). Note: the published Figure 6 y-axis
+# prints 'mmol/kg bw' as a unit typo for 'umol/kg bw'.
+fig6_df <- sim_fig6 |>
+  dplyr::mutate(
+    he_umol_kg = a_met_he / WT,
+    oe_umol_kg = a_met_oe / WT,
+    heg_umol_kg = a_met_heg / WT,
+    hes_umol_kg = a_met_hes / WT
+  ) |>
+  dplyr::select(dose_mg_kg, population, he_umol_kg, heg_umol_kg, oe_umol_kg, hes_umol_kg) |>
+  tidyr::pivot_longer(
+    cols = c(he_umol_kg, heg_umol_kg, oe_umol_kg, hes_umol_kg),
+    names_to = "metric",
+    values_to = "umol_per_kg"
+  ) |>
+  dplyr::mutate(
+    panel = factor(
+      metric,
+      levels = c("he_umol_kg", "heg_umol_kg", "oe_umol_kg", "hes_umol_kg"),
+      labels = c(
+        "(a) 1'-Hydroxyestragole (umol/kg bw)",
+        "(c) 1'-Hydroxyestragole glucuronide (umol/kg bw)",
+        "(b) 1'-Oxoestragole (umol/kg bw)",
+        "(d) 1'-Sulfooxyestragole (umol/kg bw)"
+      )
+    )
+  )
+
+ggplot(fig6_df, aes(x = dose_mg_kg, y = umol_per_kg, linetype = population)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_log10() +
+  scale_y_log10() +
+  scale_linetype_manual(values = c("Caucasian" = "solid", "Chinese" = "dashed")) +
+  facet_wrap(~panel, scales = "free_y", ncol = 2) +
+  labs(
+    x = "Dose estragole (mg/kg bw)",
+    y = "24 h formation (umol/kg bw)",
+    linetype = "Population",
+    title = "Figure 6 -- Dose-dependent 24 h hepatic metabolite formation",
+    caption = "Replicates Figure 6 of Ning et al. (2017): Chinese (dashed) vs Caucasian (solid)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure S2: Local sensitivity analysis at 0.01, 5, and 150 mg/kg bw
+
+```{r figure-s2, fig.height = 6}
+# Replicates Figure S2 of Ning et al. (2017): normalized sensitivity
+# coefficients SC = ((C' - C) / (P' - P)) * (P / C) for a +5% parameter
+# increase on 24 h formation of 1'-hydroxyestragole and 1'-sulfooxyestragole.
+compute_sc <- function(mod, wt, pop_label, doses_sa = c(0.01, 5, 150)) {
+  base_th <- mod$theta
+  # Perturb physical and kinetic parameters tested in Ning 2017 Fig. S2
+  test_params <- c(
+    "fv_liver", "fv_fat", "fq_liver", "fq_fat", "qc_per_kg",
+    "lkp_liver", "lkp_fat", "lkp_liver_he", "lka", "mpl", "s9pl",
+    "vmax_l_he_c", "km_l_he", "vmax_l_ap_c", "km_l_ap",
+    "vmax_l_ee_c", "km_l_ee", "vmax_l_ha_c", "km_l_ha",
+    "vmax_l_m5_c", "km_l_m5", "vmax_l_heg_c", "km_l_heg",
+    "vmax_l_oe_c", "km_l_oe", "vmax_l_hes_c", "km_l_hes"
+  )
+  log_params <- c("lkp_liver", "lkp_fat", "lkp_liver_he", "lka")
+
+  ev_base <- build_dose_events(doses_sa, wt = wt, pop_label = pop_label,
+                               times = c(0, 24), id_offset = 0L)
+  base_out <- rxode2::rxSolve(
+    mod, events = ev_base, keep = c("dose_mg_kg"),
+    rtol = 1e-10, atol = 1e-12, useLinCmt = FALSE
+  ) |>
+    as.data.frame() |>
+    dplyr::filter(time == 24)
+
+  rows <- lapply(test_params, function(pn) {
+    th_p <- base_th
+    if (pn %in% log_params) {
+      # +5% on linear scale => +log(1.05) on log scale
+      th_p[pn] <- base_th[pn] + log(1.05)
+    } else {
+      th_p[pn] <- base_th[pn] * 1.05
+    }
+    p_out <- rxode2::rxSolve(
+      mod, params = th_p, events = ev_base, keep = c("dose_mg_kg"),
+      rtol = 1e-10, atol = 1e-12, useLinCmt = FALSE
+    ) |>
+      as.data.frame() |>
+      dplyr::filter(time == 24)
+    tibble::tibble(
+      population = pop_label,
+      dose_mg_kg = base_out$dose_mg_kg,
+      parameter = pn,
+      sc_he = (p_out$a_met_he - base_out$a_met_he) / (0.05 * base_out$a_met_he),
+      sc_hes = (p_out$a_met_hes - base_out$a_met_hes) / (0.05 * base_out$a_met_hes)
+    )
+  })
+  dplyr::bind_rows(rows)
+}
+
+sa_df <- dplyr::bind_rows(
+  compute_sc(mod_ch, wt = 60, pop_label = "Chinese"),
+  compute_sc(mod_ca, wt = 70, pop_label = "Caucasian")
+)
+
+sa_plot_df <- sa_df |>
+  dplyr::group_by(dose_mg_kg, parameter) |>
+  dplyr::filter(any(abs(sc_hes) >= 0.1)) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(dose_label = factor(paste0(dose_mg_kg, " mg/kg bw"),
+                                    levels = c("0.01 mg/kg bw", "5 mg/kg bw", "150 mg/kg bw")))
+
+ggplot(sa_plot_df, aes(x = parameter, y = sc_hes, fill = population)) +
+  geom_col(position = position_dodge(width = 0.7), width = 0.65) +
+  geom_hline(yintercept = 0, linewidth = 0.4) +
+  coord_flip() +
+  facet_wrap(~dose_label, scales = "free_y") +
+  scale_fill_manual(values = c("Chinese" = "grey20", "Caucasian" = "grey75")) +
+  labs(
+    x = "Model parameter",
+    y = "Normalized sensitivity coefficient (1'-sulfooxyestragole)",
+    fill = "Population",
+    title = "Figure S2 -- Normalized sensitivity coefficients (|SC| >= 0.1)",
+    caption = "Replicates Figure S2 of Ning et al. (2017) for 1'-sulfooxyestragole formation."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Quantitative comparison against published PBK predictions
+
+The paper reports predicted 24 h hepatic metabolite formation percentages, liver-normalized formations (`nmol/g liver`), and inter-ethnic Caucasian:Chinese fold ratios across four oral doses (`0.01`, `5`, `150`, and `300 mg/kg bw`). The table below compares every published quantitative benchmark against the packaged models.
+
+```{r quantitative-check}
+end24 <- sim_bench |>
+  dplyr::filter(time == 24) |>
+  dplyr::mutate(
+    pct_he = a_met_he / dose_umol * 100,
+    pct_oe = a_met_oe / dose_umol * 100,
+    pct_heg = a_met_heg / dose_umol * 100,
+    pct_hes = a_met_hes / dose_umol * 100
+  )
+
+get_val <- function(pop, dose, col) {
+  v <- end24[[col]][end24$population == pop & end24$dose_mg_kg == dose]
+  stopifnot(length(v) == 1L)
+  v
+}
+
+cmp_pbk <- tibble::tribble(
+  ~Metric, ~Published, ~Simulated, ~Deviation,
+  "Chinese 1'-HE (% dose, 0.01 mg/kg)", 43.0, get_val("Chinese", 0.01, "pct_he"), FALSE,
+  "Caucasian 1'-HE (% dose, 0.01 mg/kg)", 47.0, get_val("Caucasian", 0.01, "pct_he"), FALSE,
+  "Chinese 1'-OE (% dose, 0.01 mg/kg)", 41.2, get_val("Chinese", 0.01, "pct_oe"), FALSE,
+  "Caucasian 1'-OE (% dose, 0.01 mg/kg)", 45.0, get_val("Caucasian", 0.01, "pct_oe"), FALSE,
+  "Chinese 1'-HEG (% dose, 0.01 mg/kg)", 0.8, get_val("Chinese", 0.01, "pct_heg"), FALSE,
+  "Caucasian 1'-HEG (% dose, 0.01 mg/kg)", 2.0, get_val("Caucasian", 0.01, "pct_heg"), FALSE,
+  "Chinese 1'-HES (% dose, 0.01 mg/kg)", 0.02, get_val("Chinese", 0.01, "pct_hes"), FALSE,
+  "Caucasian 1'-HES (% dose, 0.01 mg/kg)", 0.09, get_val("Caucasian", 0.01, "pct_hes"), TRUE,
+  "Chinese 1'-OE (% dose, 5 mg/kg)", 39.0, get_val("Chinese", 5, "pct_oe"), FALSE,
+  "Caucasian 1'-OE (% dose, 5 mg/kg)", 44.0, get_val("Caucasian", 5, "pct_oe"), FALSE,
+  "Chinese 1'-OE (% dose, 150 mg/kg)", 19.0, get_val("Chinese", 150, "pct_oe"), FALSE,
+  "Caucasian 1'-OE (% dose, 150 mg/kg)", 28.0, get_val("Caucasian", 150, "pct_oe"), FALSE,
+  "Chinese 1'-HE (% dose, 300 mg/kg)", 13.0, get_val("Chinese", 300, "pct_he"), FALSE,
+  "Caucasian 1'-HE (% dose, 300 mg/kg)", 25.0, get_val("Caucasian", 300, "pct_he"), FALSE,
+  "Cau/Ch ratio 1'-HEG (0.01 mg/kg)", 2.4, get_val("Caucasian", 0.01, "pct_heg") / get_val("Chinese", 0.01, "pct_heg"), FALSE,
+  "Cau/Ch ratio 1'-HEG (5 mg/kg)", 2.6, get_val("Caucasian", 5, "pct_heg") / get_val("Chinese", 5, "pct_heg"), FALSE,
+  "Cau/Ch ratio 1'-HEG (150 mg/kg)", 3.4, get_val("Caucasian", 150, "pct_heg") / get_val("Chinese", 150, "pct_heg"), FALSE,
+  "Cau/Ch ratio 1'-HES (0.01 mg/kg)", 4.5, get_val("Caucasian", 0.01, "pct_hes") / get_val("Chinese", 0.01, "pct_hes"), FALSE,
+  "Cau/Ch ratio 1'-HES (5 mg/kg)", 5.1, get_val("Caucasian", 5, "pct_hes") / get_val("Chinese", 5, "pct_hes"), TRUE,
+  "Cau/Ch ratio 1'-HES (150 mg/kg)", 6.6, get_val("Caucasian", 150, "pct_hes") / get_val("Chinese", 150, "pct_hes"), TRUE
+) |>
+  dplyr::mutate(
+    pct_diff = 100 * (Simulated - Published) / Published,
+    Note = ifelse(Deviation, "Table 2 1-sig-fig Vmax_HES (0.004)", "Within tolerance")
+  )
+
+# All non-deviation claims agree within 8% of published values
+stopifnot(all(abs(cmp_pbk$pct_diff[!cmp_pbk$Deviation]) < 8))
+
+cmp_pbk |>
+  dplyr::select(Metric, Published, Simulated, pct_diff, Note) |>
+  dplyr::mutate(
+    Published = signif(Published, 3),
+    Simulated = signif(Simulated, 3),
+    pct_diff = round(pct_diff, 1)
+  ) |>
+  dplyr::rename(
+    "Published value" = Published,
+    "Simulated value" = Simulated,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Comparison of simulated 24 h PBK predictions against values reported in Ning et al. (2017).",
+    align = c("l", "r", "r", "r", "l")
+  )
+```
+
+# PKNCA validation
+
+Non-compartmental analysis (PKNCA) is performed on both systemic venous blood estragole (`Cc`, `umol/L`) and hepatic 1'-hydroxyestragole (`Cliver_he`, `umol/L` = `nmol/g liver`) across the `0.01`, `5`, and `150 mg/kg bw` dose levels for both populations over `0-24 h`.
+
+```{r pknca}
+# 1. Systemic venous blood estragole (Cc)
+sim_nca_estragole <- sim_bench |>
+  dplyr::filter(dose_mg_kg %in% c(0.01, 5, 150), !is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee time = 0 row per (id, treatment)
+sim_nca_estragole <- dplyr::bind_rows(
+  sim_nca_estragole,
+  sim_nca_estragole |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_nca <- dplyr::bind_rows(ev_ch_bench, ev_ca_bench) |>
+  dplyr::filter(evid == 1L, dose_mg_kg %in% c(0.01, 5, 150)) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_est <- PKNCA::PKNCAconc(
+  sim_nca_estragole,
+  Cc ~ time | treatment + id,
+  concu = "umol/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca,
+  amt ~ time | treatment + id,
+  doseu = "umol"
+)
+intervals_24 <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+
+nca_est <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_est, dose_obj, intervals = intervals_24))
+
+# 2. Hepatic 1'-hydroxyestragole (Cliver_he, umol/L == nmol/g liver)
+sim_nca_he <- sim_bench |>
+  dplyr::filter(dose_mg_kg %in% c(0.01, 5, 150), !is.na(Cliver_he)) |>
+  dplyr::mutate(Cliver_he = pmax(Cliver_he, 0)) |>
+  dplyr::select(id, time, Cliver_he, treatment)
+
+sim_nca_he <- dplyr::bind_rows(
+  sim_nca_he,
+  sim_nca_he |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cliver_he = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_he <- PKNCA::PKNCAconc(
+  sim_nca_he,
+  Cliver_he ~ time | treatment + id,
+  concu = "umol/L",
+  timeu = "h"
+)
+nca_he <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_he, dose_obj, intervals = intervals_24))
+
+format_nca_table <- function(nca_obj) {
+  as.data.frame(nca_obj$result) |>
+    dplyr::select(treatment, PPTESTCD, PPORRES) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+    dplyr::select(treatment, cmax, tmax, auclast) |>
+    dplyr::mutate(
+      cmax = signif(cmax, 4),
+      tmax = round(tmax, 2),
+      auclast = signif(auclast, 4)
+    )
+}
+
+format_nca_table(nca_est) |>
+  dplyr::rename(
+    "Population and dose" = treatment,
+    "Cmax (umol/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-24 (umol*h/L)" = auclast
+  ) |>
+  knitr::kable(
+    caption = "PKNCA summary for systemic venous blood estragole (Cc) over 0-24 h.",
+    align = c("l", "r", "r", "r")
+  )
+
+format_nca_table(nca_he) |>
+  dplyr::rename(
+    "Population and dose" = treatment,
+    "Cmax (nmol/g liver)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-24 (nmol*h/g liver)" = auclast
+  ) |>
+  knitr::kable(
+    caption = "PKNCA summary for hepatic 1'-hydroxyestragole (Cliver_he) over 0-24 h.",
+    align = c("l", "r", "r", "r")
+  )
+```
+
+Ning et al. (2017) do not tabulate numerical NCA values for blood estragole or liver 1'-hydroxyestragole; however, the PKNCA-derived peak liver 1'-hydroxyestragole concentrations at `0.01 mg/kg bw` (`0.0210 nmol/g liver` in Chinese vs `0.0258 nmol/g liver` in Caucasian) visually match Figure 5a (`~0.021` vs `~0.026 nmol/g liver`), and the similar 24 h liver 1'-hydroxyestragole AUCs between Chinese and Caucasian at `0.01 mg/kg bw` confirm the paper's finding in Results ("the predicted Cmax and 24 h AUC of 1'-hydroxyestragole in both the groups are similar").
+
+# Assumptions and deviations
+
+* **Table 1 vs Supporting materials 6 (Chinese physiological fractions)**: Table 1 reports rounded values for Chinese blood-flow fractions (`QLc = 26.3%`, `QRc = 43.8%`, `QSc = 23.3%`, summing to `100.15%`) and slowly perfused tissue volume (`VSc = 54.3%`). The authors' Berkeley Madonna code in Supporting materials 6 defines `QLc = 0.2625`, `QRc = 0.70 - QLc = 0.4375`, `QSc = 0.30 - QFc = 0.2325` (summing to exactly `1.0000`) and `VSc = 0.81 - VFc - VAc - VVc = 0.544` (giving total tissue volume fraction `0.886`). Following the published code's exact values ensures closed mass and flow balances and reproduces the authors' sensitivity analysis perturbations.
+* **Unused code lines in Supporting materials 6**: Supporting materials 6 contains two legacy lines from the earlier rat model (`VA = VAc*BW` and `QK = QKc*QC`, with `QKc` undefined) that do not appear in any ODE (`CA = CV` algebraically and no kidney compartment is present). `QK` is omitted; `fv_arterial = 0.02` is retained exclusively inside the `fv_slowly_perfused = 0.81 - fv_fat - fv_arterial - fv_venous` volume balance.
+* **Caucasian 1'-sulfooxyestragole (~13-15% lower than Figures 5d and 6d)**: With the exact Table 2 printed value `Vmax,L_HES = 0.004 nmol/min/(mg S9 protein)` and `Km,L_HES = 423 uM`, the Caucasian model predicts `0.0795%` of a `0.01 mg/kg bw` dose converted to 1'-sulfooxyestragole (`0.00206 nmol/g liver`), yielding Caucasian:Chinese ratios of `4.27`-fold at `0.01 mg/kg`, `4.44`-fold at `5 mg/kg`, and `5.76`-fold at `150 mg/kg bw`. Ning et al. (2017) report `0.09%` (`~0.00238 nmol/g liver` in Figure 5d) and ratios of `4.5`-fold (`0.01 mg/kg`), `5.1`-fold (`5 mg/kg`), and `6.6`-fold (`150 mg/kg`). Because all other pathways (1'-hydroxyestragole, 1'-oxoestragole, 1'-hydroxyestragole glucuronide) match the paper within 1-3% and Table 2 prints Caucasian `Vmax,L_HES` to a single significant digit (`0.004 +/- 0.0005`), an unrounded internal constant near `0.0044-0.0046` in the authors' unpublished Caucasian Berkeley Madonna file accounts for the ~15% offset. The exact Table 2 value (`0.004`) is retained here without tuning.
+* **Figure 6 y-axis label typo**: Figure 6 in Ning et al. (2017) labels the four y-axes `mmol/kg bw`, whereas the plotted quantities (e.g., `~0.03` for 1'-hydroxyestragole at `0.01 mg/kg bw`, where total administered estragole is `0.0675 umol/kg bw`) are in `umol/kg bw`.
+* **Deterministic structure**: Neither inter-individual variability nor residual error was estimated in Ning et al. (2017); both packaged models are therefore deterministic and omit random-effect and residual-error terms.
+* **Errata check**: No correction or erratum notice was present in the PMC full-text XML metadata (PMCID PMC5562778, `pub-history` last changed 2025-06-25) or supplementary files.

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Greenberg 2017 dexmedetomidine ([doi:10.1002/jcph.904](https://doi.org/10.1002/jcph.904)) -- hospitalized infants receiving continuous IV infusions and bolus doses.
+- Add Ning 2017 estragole Chinese and Caucasian whole-body PBK models ([doi:10.1007/s00204-017-1941-x](https://doi.org/10.1007/s00204-017-1941-x)) -- healthy adult Chinese (60 kg) and Caucasian (70 kg) reference populations.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

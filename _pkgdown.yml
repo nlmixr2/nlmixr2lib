@@ -4886,8 +4886,10 @@ navbar:
         href: articles/Sier_2017_estradiol.html
       - text: "Estradiol pbpk (Sier 2017)"
         href: articles/Sier_2017_estradiol.html
-      - text: "Eszopiclone (FDA 2012)"
-        href: articles/FDA_2012_eszopiclone.html
+      - text: "Estragole caucasian pbpk (Ning 2017)"
+        href: articles/Ning_2017_estragole.html
+      - text: "Estragole chinese pbpk (Ning 2017)"
+        href: articles/Ning_2017_estragole.html
       - text: "Etanercept (Fang 2010)"
         href: articles/Fang_2010_etanercept.html
       - text: "Etanercept (Ling 2024)"
@@ -17769,7 +17771,7 @@ articles:
   - articles/Nikitich_2024_tcell_mouse_pbpk
   - articles/Niloy_2026_MTMSATrp_mouse
   - articles/Niloy_2026b_MTMSATrp_mouse
-  - articles/Nishioka_2024_3hydroxybutyrate
+  - articles/Ning_2017_estragole
   - articles/Nishiyama_2019_metformin_cimetidine
   - articles/Niu_2017_veliparib
   - articles/Niu_2020_caspofungin
