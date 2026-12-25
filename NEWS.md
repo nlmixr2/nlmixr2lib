@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Spalding 2018 meropenem in vitro QSP models (`Spalding_2018_meropenem_elimination_qsp` and `Spalding_2018_meropenem_recovery_qsp`; [doi:10.1371/journal.pcbi.1006012](https://doi.org/10.1371/journal.pcbi.1006012)) -- four-ODE mechanistic model of rod-to-spherical morphological transition in *Pseudomonas aeruginosa* PA1008 under meropenem exposure (parameter sets Theta1 and Theta2).
+- Add Hwang 2017 GSK3532795 HIV-1 RNA exposure-response ([doi:10.1093/cid/cix239](https://doi.org/10.1093/cid/cix239)) -- adults with HIV-1 subtype B on 10-day monotherapy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
