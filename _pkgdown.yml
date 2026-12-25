@@ -13232,8 +13232,8 @@ navbar:
         href: articles/Frey_2013_tocilizumab.html
       - text: "Tocilizumab (Moes 2022)"
         href: articles/Moes_2022_tocilizumab.html
-      - text: "Tocilizumab (Nolan 2024)"
-        href: articles/Nolan_2024_rHuPH20_antibodies.html
+      - text: "Tocilizumab (Ohta 2014)"
+        href: articles/Ohta_2014_tocilizumab.html
       - text: "Tocilizumab crs (Jamois 2025)"
         href: articles/Jamois_2025_tocilizumab.html
       - text: "Tocilizumab ra (Jamois 2025)"
@@ -17559,6 +17559,7 @@ articles:
   - articles/Oh_2025_remimazolam_mbp
   - articles/Ohara_2014_warfarin_s
   - articles/Ohk_2022_sumatriptan
+  - articles/Ohta_2014_tocilizumab
   - articles/Oishi_2014_fesoterodine
   - articles/Ojara_2023_paclitaxel_nsclc
   - articles/Ojara_2024_lamivudine
