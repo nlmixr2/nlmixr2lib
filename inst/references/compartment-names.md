@@ -3426,6 +3426,34 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Chan_2020_fenebrutinib_acr.R` (fenebrutinib; ACR20, ACR50 and ACR70 fitted jointly with a shared placebo Emax time course, a shared AUC-driven Emax drug effect and a Markov term on the previous response); continuous-time Markov form: `Mohamed_2019_upadacitinib_tnfir.R` and `Mohamed_2019_upadacitinib_mtxir.R` (upadacitinib; five-state no-response / ACR20 / ACR50 / ACR70 / dropout Markov chain solved as state-occupancy ODEs, the output summing the occupancy of every state at or above the threshold, so dropouts count as non-responders). Landmark (static) form in psoriatic arthritis: `Dumortier_2025_secukinumab_psa_w16_acr70.R` and `Dumortier_2025_secukinumab_psa_w52_acr70.R` (secukinumab; see `prob_acr20`); `Menon_2025_tofacitinib_acr.R` (tofacitinib in psoriatic arthritis; a four-category ordered-categorical logit model at Month 3 only, so the output does not vary with time), arm-level MBMA form in psoriatic arthritis; `Suzuki_2020_tofacitinib_acr70.R` (tofacitinib in rheumatoid arthritis; landmark logit-domain Emax model of the randomized dose per administration at Week 12, with a multiplicative Japanese-study effect on Emax, fitted separately for each threshold), `Javidi_2026_psa_acr50_acr70_wk16_mbma.R`, `Javidi_2026_psa_acr50_acr70_wk24_mbma.R` (see `prob_acr50`).
 - **Notes:** A probability, not a measured score; carries a placeholder additive residual because the source likelihood is Bernoulli (or, in the landmark ordered-categorical form, multinomial). The name is not restricted to rheumatoid arthritis: the ACR criteria are also the standard joint endpoint in psoriatic arthritis, and the disease is recorded in each model's `population`. Distinct from the cumulative-probit ACR outputs of `Williams_2016_rituximab_acr.R` and from arm-level MBMA responder percentages.
 
+### prob_jiaacr30 (**canonical landmark JIAACR30 responder probability output**)
+- **Type:** compartment
+- **Role:** Cumulative probability (0..1) that a pediatric patient with polyarticular juvenile idiopathic arthritis (pJIA) meets the American College of Rheumatology Pediatric 30% improvement criteria (ACR Pedi 30 / JIAACR30) at a landmark assessment (Month 4 / Day 113) in a static exposure-response proportional-odds model.
+- **Source aliases:** `P(JIAACR30)` (FDA BLA 125118 SUPPL-211, Appendix 2 Section 2.2.3, pp. 41-42).
+- **Example models:** `FDA_2017_abatacept_jiaacr.R` (abatacept in pJIA ages 6-17 years; four-threshold proportional-odds logit model driven by `log(CTROUGH / 20.23 ug/mL)` at Month 4).
+- **Notes:** Distinct from adult `prob_acr20` / `prob_acr50` / `prob_acr70` because pediatric JIA uses the ACR Pediatric core set and starts at the 30% threshold (JIAACR30, 50, 70, 100). A probability, not a measured score; carries a placeholder additive residual because the source likelihood is ordered-categorical (multinomial).
+
+### prob_jiaacr50 (**canonical landmark JIAACR50 responder probability output**)
+- **Type:** compartment
+- **Role:** Cumulative probability (0..1) that a pediatric patient with pJIA meets the ACR Pediatric 50% improvement criteria (JIAACR50) at a landmark assessment in a static exposure-response proportional-odds model.
+- **Source aliases:** `P(JIAACR50)` (FDA BLA 125118 SUPPL-211, Appendix 2 Section 2.2.3, pp. 41-42).
+- **Example models:** `FDA_2017_abatacept_jiaacr.R` (see `prob_jiaacr30`).
+- **Notes:** See `prob_jiaacr30`.
+
+### prob_jiaacr70 (**canonical landmark JIAACR70 responder probability output**)
+- **Type:** compartment
+- **Role:** Cumulative probability (0..1) that a pediatric patient with pJIA meets the ACR Pediatric 70% improvement criteria (JIAACR70) at a landmark assessment in a static exposure-response proportional-odds model.
+- **Source aliases:** `P(JIAACR70)` (FDA BLA 125118 SUPPL-211, Appendix 2 Section 2.2.3, pp. 41-42).
+- **Example models:** `FDA_2017_abatacept_jiaacr.R` (see `prob_jiaacr30`).
+- **Notes:** See `prob_jiaacr30`.
+
+### prob_jiaacr100 (**canonical landmark JIAACR100 responder probability output**)
+- **Type:** compartment
+- **Role:** Cumulative probability (0..1) that a pediatric patient with pJIA meets the ACR Pediatric 100% improvement criteria (JIAACR100) at a landmark assessment in a static exposure-response proportional-odds model.
+- **Source aliases:** `P(JIAACR100)` (FDA BLA 125118 SUPPL-211, Appendix 2 Section 2.2.3, pp. 41-42).
+- **Example models:** `FDA_2017_abatacept_jiaacr.R` (see `prob_jiaacr30`).
+- **Notes:** See `prob_jiaacr30`.
+
 ### prob_orr_central (**canonical central-assessment overall-response probability output**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a patient achieves an overall response (complete response, including uncertified CR, or partial response) as adjudicated by **independent central review**, in a static landmark exposure-response logistic model. The central-vs-investigator distinction is load-bearing and is why this is a separate canonical from `prob_orr_investigator`: the two adjudications are separate endpoints fit as separate models on different analysis sets, and central review is the regulatory-grade assessment.
