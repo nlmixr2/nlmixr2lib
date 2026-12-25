@@ -11326,6 +11326,10 @@ navbar:
         href: articles/Fauchet_2013_zidovudine.html
       - text: "Zidovudine (Tang 2026)"
         href: articles/Tang_2026_zidovudine.html
+      - text: "Zidovudine reviewer (FDA 2009)"
+        href: articles/FDA_2009_zidovudine.html
+      - text: "Zidovudine sponsor (FDA 2009)"
+        href: articles/FDA_2009_zidovudine.html
       - text: "Ziftomenib (Mitra 2026)"
         href: articles/Mitra_2026_ziftomenib.html
       - text: "Zika FAV HFIM (PiresdeMello 2018)"
@@ -12349,6 +12353,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2009_zidovudine
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
