@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Rees 2019 tobramycin + ciprofloxacin ([doi:10.3390/pharmaceutics11090470](https://doi.org/10.3390/pharmaceutics11090470)) -- in vitro static time-kill against four *Pseudomonas aeruginosa* strains (PAO1, hypermutable PAOdelta-mutS, and clinical hypermutable cystic fibrosis isolates CW19 and CW44).
+- Add Mathes 2019 indocyanine green ([doi:10.3390/diagnostics9030108](https://doi.org/10.3390/diagnostics9030108)) -- anesthetized Sprague-Dawley rats under sham, hemorrhagic shock and moderate/severe endotoxemia (four two-compartment models).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
