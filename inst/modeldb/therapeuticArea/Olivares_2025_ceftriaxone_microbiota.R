@@ -40,6 +40,10 @@ Olivares_2025_ceftriaxone_microbiota <- function() {
     "charcoal",
     "SI"
   )
+  paper_specific_parameters <- c(
+    "lkcharc",
+    "lkt_dav"
+  )
 
   compartmentData <- list(
     central = list(analyte = "ceftriaxone", units = "mg", specimen = "plasma", verified = TRUE),

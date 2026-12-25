@@ -15,10 +15,12 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
     "quiescent_cells_resistant"
   )
   paper_specific_parameters <- c(
+    "growth_fraction",
     "kqp",
     "lsp2",
     "lsq",
     "lsq2",
+    "lt_cell_cycle",
     "rind",
     "tshift"
   )

@@ -51,6 +51,12 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lkfn",
+    "lksf",
+    "lksn"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "rifampicin", units = "mg/kg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "rifampicin", units = "mg/kg", specimen = "whole blood", verified = TRUE),

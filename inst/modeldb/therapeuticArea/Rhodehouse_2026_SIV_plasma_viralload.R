@@ -51,6 +51,13 @@ Rhodehouse_2026_SIV_plasma_viralload <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "logitf_controller_first",
+    "logitf_noncontroller_first",
+    "y0log10_ctrl",
+    "y0log10_nonctrl"
+  )
+
   compartmentData <- list(
     viral_load = list(
       analyte = "SIVmac239-deltaGY RNA (pig-tailed macaque, Macaca nemestrina)",

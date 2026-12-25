@@ -48,12 +48,6 @@ Xu_2024_sertralineUp_bepridilDown <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "ic50_bepridil_amp",
-    "ic50_bepridil_int",
-    "ic50_bepridil_kconc"
-  )
-
   population <- list(
     species = "in vitro (Huh7 human hepatoma cells; Ebola virus)",
     n_subjects = 36L,

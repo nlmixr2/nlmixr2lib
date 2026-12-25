@@ -39,6 +39,11 @@ Kreig_2026_hiv_mouse_mom <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c(
+    "lmu_m",
+    "logitfphase1"
+  )
+
   population <- list(
     species = "mouse (humanized myeloid-only mouse, MOM; NOD/SCID background)",
     n_subjects = 78L,

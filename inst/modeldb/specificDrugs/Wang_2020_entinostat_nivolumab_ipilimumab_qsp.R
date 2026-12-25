@@ -47,6 +47,13 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c(
+    "k_cell_clear",
+    "p0_50",
+    "p1_50",
+    "vol_cell"
+  )
+
   compartmentData <- list(
     q_V_C_T0 = list(
       analyte = "Number of T0 cells in the central compartment",

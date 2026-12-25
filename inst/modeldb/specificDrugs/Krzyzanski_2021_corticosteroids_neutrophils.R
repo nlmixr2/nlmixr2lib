@@ -58,6 +58,12 @@ Krzyzanski_2021_corticosteroids_neutrophils <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lcosine_coefficient",
+    "lsc50_bet",
+    "lsc50_dex"
+  )
+
   compartmentData <- list(
     depot1 = list(
       analyte = "dexamethasone or betamethasone (IM phosphate)",

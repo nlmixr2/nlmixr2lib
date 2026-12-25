@@ -27,6 +27,18 @@ Bloomingdale_2021_mab_brain_mpbpk_rat <- function() {
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
   dosing <- "central"
 
+  paper_specific_parameters <- c(
+    "f_bbb",
+    "lkclup_b",
+    "lkclup_t",
+    "sigma_bbb",
+    "sigma_bcsfb",
+    "sigma_csf",
+    "sigma_isf",
+    "sigma_tl",
+    "sigma_tv"
+  )
+
   compartmentData <- list(
     central        = list(analyte = "mAb", units = "nmol", specimen = "plasma", verified = TRUE),
     tissue_vasc    = list(analyte = "mAb", units = "nmol", specimen = "plasma", verified = TRUE),

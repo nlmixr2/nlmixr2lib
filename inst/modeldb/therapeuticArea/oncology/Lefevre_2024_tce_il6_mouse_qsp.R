@@ -41,6 +41,13 @@ Lefevre_2024_tce_il6_mouse_qsp <- function() {
     "tactdelay5",
     "tdesens"
   )
+  paper_specific_parameters <- c(
+    "alpha_cyt",
+    "k_apop",
+    "k_delay",
+    "k_il2",
+    "kdelay_tumor"
+  )
 
   # Time is hours; dosing into `central` is in ug (for a standard 20 g mouse,
   # 0.5 mg/kg = 10 ug, yielding Cpla(0+) = 10 ug / 2.3 mL = 4.35 ug/mL);

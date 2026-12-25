@@ -40,8 +40,7 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
   paper_specific_compartments <- c("eclipse", "virus_ni")
   paper_specific_parameters <- c(
     "i10",
-    "lpmut0",
-    "v_skin_lesion"
+    "lpmut0"
   )
 
   units <- list(

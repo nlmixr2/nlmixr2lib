@@ -53,6 +53,11 @@ Yamazaki_2010_midazolam_rcyp3a4 <- function() {
     "fluconazole",
     "voriconazole"
   )
+  paper_specific_parameters <- c(
+    "lki_fluconazole",
+    "lki_itraconazole",
+    "lki_voriconazole"
+  )
 
   compartmentData <- list(
     midazolam = list(

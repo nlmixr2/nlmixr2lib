@@ -46,6 +46,7 @@ Miyano_2022_atopicDermatitis_qsp <- function() {
     "tslp",
     "ox40l"
   )
+  paper_specific_parameters <- c("lb1")
 
   units <- list(
     time = "week",

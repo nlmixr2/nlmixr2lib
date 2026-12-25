@@ -45,8 +45,6 @@ Schulz_2022_voriconazole_rcyp2c19 <- function() {
     )
   )
 
-  paper_specific_parameters <- c("km_rcyp2c19")
-
   population <- list(
     species = "in vitro (recombinant human CYP2C19)",
     n_subjects = NA_integer_,

@@ -46,6 +46,16 @@ Phan_2024_bamlanivimab_innate_qsp <- function() {
     "virus_sensitive",
     "virus_resistant"
   )
+  paper_specific_parameters <- c(
+    "delta_max_ratio",
+    "dur_bam",
+    "gamma_c_ratio",
+    "le10",
+    "le20",
+    "logitbeta_ratio",
+    "lsigma_adapt",
+    "lt_adapt"
+  )
 
   units <- list(
     time = "day",

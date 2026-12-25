@@ -45,6 +45,14 @@ Igler_2021_antibiotic_resistance_qsp <- function() {
   # follow the registry-wide "^bact_" paper-specific compartment family.
   paper_specific_compartment_pattern <- "^bact_"
 
+  paper_specific_parameters <- c(
+    "benefit_mut",
+    "cost_int",
+    "cost_slope",
+    "lbact0",
+    "u_mut"
+  )
+
   compartmentData <- list(
     central = list(
       analyte = "antibiotic (conventional bactericidal AB class)",

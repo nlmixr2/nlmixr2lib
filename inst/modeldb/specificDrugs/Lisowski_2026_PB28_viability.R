@@ -52,7 +52,8 @@ Lisowski_2026_PB28_viability <- function() {
 
   paper_specific_parameters <- c(
     "amin",
-    "lcc50"
+    "lcc50",
+    "lviability_max"
   )
 
   population <- list(

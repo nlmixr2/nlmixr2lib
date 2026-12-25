@@ -40,6 +40,19 @@ Bachler_2015_goldNanoparticle_mouse_pbpk <- function() {
     weight = "kg"
   )
 
+  paper_specific_parameters <- c(
+    "b_trans_bile",
+    "b_trans_ct1",
+    "b_trans_ct2",
+    "b_trans_ct3",
+    "b_trans_ct4",
+    "b_trans_urine",
+    "f_bbb_return",
+    "k_lung_blood",
+    "k_organ_blood",
+    "k_storage_lung"
+  )
+
   compartmentData <- list(
     depot_lung = list(
       analyte = "gold nanoparticles (AuNP)",

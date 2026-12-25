@@ -34,19 +34,11 @@ Eissing_2027_finerenone_ntprobnp <- function() {
   )
 
   paper_specific_parameters <- c(
-
-    "addSd_log",
-
     "lbsl_pop1",
-
     "lbsl_pop2",
-
     "lbsl_pop3",
-
     "ratio_ss_pop1",
-
     "ratio_ss_pop3"
-
   )
 
   compartmentData <- list(

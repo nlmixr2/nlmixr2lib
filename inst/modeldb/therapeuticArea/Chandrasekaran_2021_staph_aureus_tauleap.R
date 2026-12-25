@@ -14,10 +14,14 @@ Chandrasekaran_2021_staph_aureus_tauleap <- function() {
   # MRG32k3a generator and kseg the output-segment counter.
   paper_specific_compartments <- c("unadjusted", "adjusted", "mrg1", "mrg2", "mrg3", "mrg4", "mrg5", "mrg6", "kseg")
   paper_specific_parameters <- c(
+    "area",
+    "dens_max",
     "dt_seg",
+    "hyp_soap",
     "ied",
     "int32_counts",
     "kcoop",
+    "klogis",
     "ncrit"
   )
 

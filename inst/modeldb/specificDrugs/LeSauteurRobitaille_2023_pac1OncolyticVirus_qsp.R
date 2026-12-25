@@ -78,9 +78,12 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     "k12p",
     "k21p",
     "kep",
+    "kprod_immune_cell",
     "kq",
     "potency",
     "psihalf",
+    "trail_homeostatic",
+    "trail_receptor_total",
     "vpac"
   )
 

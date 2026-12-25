@@ -22,6 +22,12 @@ Svensson_2016_rifampicin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lkfn",
+    "lksf",
+    "lksn"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "Rifampicin", units = "mg", specimen = "administration site", verified = FALSE),
     transit1 = list(analyte = "Rifampicin", units = "mg", specimen = "administration site", verified = FALSE),

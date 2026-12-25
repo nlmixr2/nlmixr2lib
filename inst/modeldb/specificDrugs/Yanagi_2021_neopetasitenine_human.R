@@ -52,6 +52,7 @@ Yanagi_2021_neopetasitenine_human <- function() {
     "central_peta",
     "kidney_peta"
   )
+  paper_specific_parameters <- c("fup_peta")
 
   compartmentData <- list(
     depot = list(analyte = "neopetasitenine", units = "ug", specimen = "administration site", verified = TRUE),

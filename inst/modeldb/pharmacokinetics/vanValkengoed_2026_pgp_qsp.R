@@ -82,6 +82,7 @@ vanValkengoed_2026_pgp_qsp <- function() {
   paper_specific_parameters <- c(
     "cpgptot",
     "dose",
+    "k_efflux_pgp",
     "kao",
     "kbo",
     "kil",

@@ -42,11 +42,13 @@ Perkins_1995_methanol_ethanol <- function() {
   )
 
   paper_specific_parameters <- c(
+    "bl_meoh",
+    "cinh",
     "inhib_hi",
     "inhib_lo",
     "inhib_max",
     "inhib_mid",
-    "km_ethanol"
+    "vvent"
   )
 
   compartmentData <- list(

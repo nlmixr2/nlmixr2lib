@@ -66,6 +66,8 @@ Franco_2023_uv4b_eidd1931_omicron <- function() {
     )
   )
 
+  paper_specific_parameters <- c("greco_alpha")
+
   population <- list(
     species = "in vitro (ACE2-A549 human lung epithelial cells)",
     n_subjects = 36L,

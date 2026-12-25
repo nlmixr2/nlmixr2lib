@@ -38,6 +38,8 @@ Zhang_2019_rgdGoldNanorod_mouse_pbpk <- function() {
   units <- list(time = "h", dosing = "%ID", concentration = "%ID/mL")
   dosing <- "venous"
 
+  paper_specific_parameters <- c("bv_tumor")
+
   compartmentData <- list(
     venous = list(
       analyte = "125I-labelled gold nanoparticles",

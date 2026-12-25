@@ -71,6 +71,8 @@ Kowalski_2008_valdecoxib_painrelief <- function() {
     )
   )
 
+  paper_specific_parameters <- c("chi_time")
+
   population <- list(
     species = "human",
     n_subjects = 1433L,

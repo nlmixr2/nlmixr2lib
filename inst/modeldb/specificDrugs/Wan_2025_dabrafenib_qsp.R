@@ -4,6 +4,16 @@ Wan_2025_dabrafenib_qsp <- function() {
   vignette <- "Wan_2025_tki_cardiotoxicity"
 
   paper_specific_compartments <- c("fnor", "finj1", "finj2", "finj3", "mmp", "atp", "sv", "edv", "tpr", "aemmp")
+  paper_specific_parameters <- c(
+    "latp50_ref",
+    "lcth",
+    "lfb0",
+    "lfb_lvesv",
+    "lfb_lvesv_dcm",
+    "lfb_lvesv_hypert",
+    "lkinj",
+    "n_atp"
+  )
 
   units <- list(
     time = "h",

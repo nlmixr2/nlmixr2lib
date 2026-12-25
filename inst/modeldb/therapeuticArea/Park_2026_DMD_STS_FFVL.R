@@ -55,8 +55,13 @@ Park_2026_DMD_STS_FFVL <- function() {
 
   paper_specific_parameters <- c(
     "e_ff_vl_bl_old_emax_ff_vl",
+    "e_ff_vl_bl_old_hill_ff_vl",
     "e_ff_vl_bl_old_rmax_supine_stand_vel",
-    "e_supine_stand_vel_bl_young_t50max_ff_vl"
+    "e_ff_vl_bl_young_e0_ff_vl",
+    "e_supine_stand_vel_bl_old_t50max_supine_stand_vel",
+    "e_supine_stand_vel_bl_young_rmax_supine_stand_vel",
+    "e_supine_stand_vel_bl_young_t50max_ff_vl",
+    "e_supine_stand_vel_bl_young_t50max_supine_stand_vel"
   )
 
   population <- list(

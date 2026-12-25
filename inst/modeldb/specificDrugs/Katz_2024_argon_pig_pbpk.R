@@ -24,6 +24,10 @@ Katz_2024_argon_pig_pbpk <- function() {
   # (Table 1 lists 'Fat (poorly perfused)' as NA for the pig); the state keeps
   # the name it has in the human siblings.
   paper_specific_compartments <- c("a_fat_richly_perfused")
+  paper_specific_parameters <- c(
+    "conc_air_pct",
+    "f_shunt"
+  )
 
   covariateData <- list()
 

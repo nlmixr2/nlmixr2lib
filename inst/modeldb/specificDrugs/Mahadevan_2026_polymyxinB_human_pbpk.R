@@ -28,15 +28,12 @@ Mahadevan_2026_polymyxinB_human_pbpk <- function() {
   paper_specific_compartment_pattern <- "^a_"
 
   paper_specific_parameters <- c(
-
-    "cl_plasma_rabbit",
-
-    "papp_lung",
-
-    "q_urine",
-
-    "sa_lung"
-
+    "kbind",
+    "kunbind",
+    "sa_kid",
+    "sa_lung",
+    "skp_lung",
+    "skpu_lung"
   )
 
   compartmentData <- list(

@@ -48,12 +48,6 @@ Xu_2024_sertralineUp_toremifeneDown <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "ic50_toremifene_amp",
-    "ic50_toremifene_int",
-    "ic50_toremifene_kconc"
-  )
-
   population <- list(
     species = "in vitro (Huh7 human hepatoma cells; Ebola virus)",
     n_subjects = 36L,

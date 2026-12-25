@@ -44,7 +44,10 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
   # interferon-protected refractory cells (R), eclipse-phase infected cells (I1),
   # free non-infectious virions (Vni), and antibody-bound non-infectious virions (CBni).
   paper_specific_compartments <- c("refractory", "eclipse", "virus_ni", "complex_ni")
-  paper_specific_parameters <- c("ld_evusheld")
+  paper_specific_parameters <- c(
+    "ld_evusheld",
+    "lk_gompertz"
+  )
 
   units <- list(
     time = "day",

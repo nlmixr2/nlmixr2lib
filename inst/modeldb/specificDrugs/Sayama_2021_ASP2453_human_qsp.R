@@ -49,6 +49,29 @@ Sayama_2021_ASP2453_human_qsp <- function() {
     "fb4",
     "td"
   )
+  paper_specific_parameters <- c(
+    "gain_fb1",
+    "gain_fb2",
+    "gain_fb3",
+    "gain_fb4",
+    "kf_mut",
+    "kf_wt",
+    "kprod_fb1",
+    "kprod_fb2",
+    "kprod_fb3",
+    "kprod_fb4",
+    "kr_mut",
+    "kr_wt",
+    "ktd",
+    "lkcentral_tumor",
+    "lktumor_central",
+    "ras_ss",
+    "ras_thalf",
+    "rasmut_ss",
+    "rtk1_max",
+    "w_erk_s6",
+    "w_ras_pi3k"
+  )
 
   compartmentData <- list(
     depot = list(analyte = "ASP2453", units = "mg", specimen = "administration site", verified = TRUE),

@@ -47,6 +47,8 @@ Storelli_2021_verapamil_bbb <- function() {
     "basal_membrane",
     "brain"
   )
+  paper_specific_parameters <- c("cli")
+
   compartmentData <- list(
     central = list(
       analyte = "verapamil (total blood)",

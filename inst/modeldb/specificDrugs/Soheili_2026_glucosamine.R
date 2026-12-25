@@ -75,7 +75,6 @@ Soheili_2026_glucosamine <- function() {
     "ceff_ref",
     "gag0",
     "gamma_jsw",
-    "ic50_deg",
     "jsw0",
     "lfhcl",
     "lfsulfate",

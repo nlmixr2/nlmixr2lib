@@ -36,6 +36,12 @@ Rodallec_2026_docetaxel_mouse <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c(
+    "gomp_ceiling",
+    "lvinj",
+    "t0adm"
+  )
+
   compartmentData <- list(
     central = list(
       analyte = "docetaxel",

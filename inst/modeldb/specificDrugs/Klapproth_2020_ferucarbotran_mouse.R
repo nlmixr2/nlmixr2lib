@@ -34,6 +34,7 @@ Klapproth_2020_ferucarbotran_mouse <- function() {
   # tail-vein injection site, measured ex vivo); the paper prints no equation
   # for it and it is not a registered compartment name.
   paper_specific_compartments <- c("tail")
+  paper_specific_parameters <- c("lk_intestine_colon")
 
   covariateData <- list()
 

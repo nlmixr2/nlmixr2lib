@@ -175,6 +175,12 @@ Zheng_2024_methylglyoxal_human <- function() {
     "a_metabolized",
     "auc"
   )
+  paper_specific_parameters <- c(
+    "clapp",
+    "kfe",
+    "sain",
+    "vin"
+  )
 
   population <- list(
     species = "human",

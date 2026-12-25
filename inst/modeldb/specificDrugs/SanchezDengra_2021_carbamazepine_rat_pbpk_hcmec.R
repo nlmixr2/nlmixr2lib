@@ -34,6 +34,14 @@ SanchezDengra_2021_carbamazepine_rat_pbpk_hcmec <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c(
+    "s_bbb",
+    "s_bcsfb",
+    "sc1",
+    "sc2",
+    "sc3"
+  )
+
   compartmentData <- list(
     central = list(analyte = "carbamazepine", units = "ng", specimen = "plasma", verified = TRUE),
     brain = list(analyte = "carbamazepine", units = "ng", specimen = "tissue", verified = TRUE),

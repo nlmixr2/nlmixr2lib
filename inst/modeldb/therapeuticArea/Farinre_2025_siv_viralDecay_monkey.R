@@ -75,6 +75,7 @@ Farinre_2025_siv_viralDecay_monkey <- function() {
   )
 
   paper_specific_parameters <- c(
+    "b1",
     "log10a",
     "log10v0"
   )

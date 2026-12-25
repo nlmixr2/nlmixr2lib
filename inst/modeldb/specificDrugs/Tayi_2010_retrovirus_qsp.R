@@ -62,7 +62,6 @@ Tayi_2010_retrovirus_qsp <- function() {
   paper_specific_parameters <- c(
     "cf_init",
     "ct_max",
-    "density_vector",
     "g_force",
     "ldiam_v",
     "ldiff_v",

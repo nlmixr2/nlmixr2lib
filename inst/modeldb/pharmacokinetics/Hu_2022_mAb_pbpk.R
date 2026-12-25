@@ -38,141 +38,35 @@ Hu_2022_mAb_pbpk <- function() {
   covariateData <- list()
 
   paper_specific_parameters <- c(
-
-    "cl_gut_vascular_pinocytosis",
-
-    "cl_heart_vascular_pinocytosis",
-
-    "cl_kidney_vascular_pinocytosis",
-
-    "cl_liver_vascular_pinocytosis",
-
-    "cl_lung_vascular_pinocytosis",
-
-    "cl_muscle_vascular_pinocytosis",
-
-    "cl_other_vascular_pinocytosis",
-
-    "cl_skin_vascular_pinocytosis",
-
-    "cl_spleen_vascular_pinocytosis",
-
     "f_recyc",
-
     "fcrn_gi",
-
     "fcrn_heart",
-
     "fcrn_kidney",
-
     "fcrn_liver",
-
     "fcrn_lung",
-
     "fcrn_muscle",
-
     "fcrn_other",
-
     "fcrn_rt",
-
     "fcrn_skin",
-
     "fcrn_spleen",
-
     "hep_rt",
-
     "heprt_mean",
-
     "heprt_sxx",
-
     "igg0",
-
     "k_lymnode",
-
     "kd60_0",
-
     "koff60",
-
     "koff74",
-
     "kon60_igg",
-
     "kon74",
-
-    "mw_igg",
-
     "n_mab_reg",
-
     "r_l",
-
     "r_s",
-
     "rse_sdiffconv",
-
     "rse_spino",
-
     "sdiffconv_int",
-
     "spino_int",
-
-    "v_gut_endosomal",
-
-    "v_gut_interstitial",
-
-    "v_gut_vascular",
-
-    "v_heart_endosomal",
-
-    "v_heart_interstitial",
-
-    "v_heart_vascular",
-
-    "v_kidney_endosomal",
-
-    "v_kidney_interstitial",
-
-    "v_kidney_vascular",
-
-    "v_liver_endosomal",
-
-    "v_liver_interstitial",
-
-    "v_liver_vascular",
-
-    "v_lung_endosomal",
-
-    "v_lung_interstitial",
-
-    "v_lung_vascular",
-
-    "v_lymves",
-
-    "v_muscle_endosomal",
-
-    "v_muscle_interstitial",
-
-    "v_muscle_vascular",
-
-    "v_other_endosomal",
-
-    "v_other_interstitial",
-
-    "v_other_vascular",
-
-    "v_skin_endosomal",
-
-    "v_skin_interstitial",
-
-    "v_skin_vascular",
-
-    "v_spleen_endosomal",
-
-    "v_spleen_interstitial",
-
-    "v_spleen_vascular",
-
     "x_p"
-
   )
 
   compartmentData <- list(

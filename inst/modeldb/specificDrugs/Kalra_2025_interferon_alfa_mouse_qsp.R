@@ -93,9 +93,7 @@ Kalra_2025_interferon_alfa_mouse_qsp <- function() {
     "stat1c_0",
     "stat1n_0",
     "stat2c_0",
-    "stat2n_0",
-    "v_cell",
-    "v_nuc"
+    "stat2n_0"
   )
 
   compartmentData <- list(

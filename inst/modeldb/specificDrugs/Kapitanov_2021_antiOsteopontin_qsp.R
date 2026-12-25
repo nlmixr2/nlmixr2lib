@@ -50,6 +50,7 @@ Kapitanov_2021_antiOsteopontin_qsp <- function() {
     "complex_plasma",
     "complex2_plasma"
   )
+  paper_specific_parameters <- c("tp0")
 
   compartmentData <- list(
     depot = list(analyte = "anti-osteopontin mAb", units = "nmol", specimen = "administration site", verified = TRUE),

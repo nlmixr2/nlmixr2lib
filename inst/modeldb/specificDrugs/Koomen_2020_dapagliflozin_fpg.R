@@ -63,7 +63,10 @@ Koomen_2020_dapagliflozin_fpg <- function() {
     )
   )
 
-  paper_specific_parameters <- c("ltd_pbo")
+  paper_specific_parameters <- c(
+    "alpha_pbo",
+    "ltd_pbo"
+  )
 
   population <- list(
     species = "human",

@@ -39,6 +39,11 @@ Rodallec_2026_docetaxelAnc_mouse <- function() {
   )
   dosing <- c("central")
   paper_specific_compartments <- c("tumor_anc")
+  paper_specific_parameters <- c(
+    "gomp_ceiling",
+    "lvinj",
+    "t0adm"
+  )
 
   covariateData <- list()
 

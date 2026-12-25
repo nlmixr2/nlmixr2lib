@@ -21,6 +21,10 @@ AvilaPoncedeLeon_2026_nirmatrelvir <- function() {
   units <- list(time = "day", dosing = "mg", concentration = "ng/mL")
 
   paper_specific_compartments <- c("S", "Ecl", "Icell", "Rref", "Vpfu", "Vni")
+  paper_specific_parameters <- c(
+    "k_central_lung",
+    "pvir"
+  )
 
   compartmentData <- list(
     depot = list(analyte = "nirmatrelvir", units = "mg", specimen = "administration site", verified = TRUE),

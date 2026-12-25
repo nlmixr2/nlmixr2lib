@@ -9,6 +9,10 @@ Roychowdhury_2023_colistin <- function() {
   )
 
   paper_specific_compartments <- c("viable", "dead")
+  paper_specific_parameters <- c(
+    "betadiff",
+    "bl_viable"
+  )
 
   compartmentData <- list(
     viable = list(

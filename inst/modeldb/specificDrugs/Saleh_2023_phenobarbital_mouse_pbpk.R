@@ -39,6 +39,8 @@ Saleh_2023_phenobarbital_mouse_pbpk <- function() {
 
   units <- list(time = "min", dosing = "ng", concentration = "ng/mL")
 
+  paper_specific_parameters <- c("f_trans")
+
   compartmentData <- list(
     central = list(analyte = "phenobarbital", units = "ng", specimen = "plasma", verified = TRUE),
     brain_vascular = list(analyte = "phenobarbital", units = "ng", specimen = "plasma", verified = TRUE),

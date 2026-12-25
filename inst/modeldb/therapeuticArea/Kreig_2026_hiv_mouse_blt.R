@@ -40,6 +40,11 @@ Kreig_2026_hiv_mouse_blt <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c(
+    "lmu_m",
+    "logitfphase1"
+  )
+
   population <- list(
     species = "mouse (humanized bone marrow/liver/thymus mouse, BLT; NSG background)",
     n_subjects = 33L,

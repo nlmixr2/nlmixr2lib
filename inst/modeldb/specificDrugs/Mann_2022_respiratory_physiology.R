@@ -55,6 +55,8 @@ Mann_2022_respiratory_physiology <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("p2")
+
   compartmentData <- list(
     palv_co2 = list(
       analyte = "CO2 partial pressure in alveoli",

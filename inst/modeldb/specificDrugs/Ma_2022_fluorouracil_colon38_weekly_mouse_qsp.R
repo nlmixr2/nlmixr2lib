@@ -26,6 +26,7 @@ Ma_2022_fluorouracil_colon38_weekly_mouse_qsp <- function() {
     "dsb",
     "dsb_baseline"
   )
+  paper_specific_parameters <- c("k56")
 
   units <- list(
     time = "min",

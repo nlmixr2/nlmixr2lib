@@ -71,8 +71,29 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     "temDelay"
   )
   paper_specific_parameters <- c(
-    "hill_grow",
-    "ltcell50"
+    "bio_ab",
+    "clb_coef",
+    "clp_coef",
+    "drv",
+    "exp_frc",
+    "frc_mem",
+    "hl_apc",
+    "hl_depot_deg",
+    "hl_uptake",
+    "immune_lit",
+    "kapd",
+    "ket_mult",
+    "kmab",
+    "kmt_mult",
+    "koni_mhc",
+    "kpep50",
+    "ltcell50",
+    "pow_tum_tc",
+    "smtt_pep",
+    "vcb_coef",
+    "vcp_coef",
+    "wtiln",
+    "wtpln"
   )
 
   covariateData <- list(

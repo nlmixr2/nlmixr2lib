@@ -56,6 +56,48 @@ Poulin_2002_vss_human_pbpk <- function() {
   # per-subject covariate columns.
   covariateData <- list()
 
+  paper_specific_parameters <- c(
+    "log_dvow_star",
+    "log_pow",
+    "vnl_adipose",
+    "vnl_bone",
+    "vnl_brain",
+    "vnl_gut",
+    "vnl_heart",
+    "vnl_kidney",
+    "vnl_liver",
+    "vnl_lung",
+    "vnl_muscle",
+    "vnl_plasma",
+    "vnl_skin",
+    "vnl_spleen",
+    "vph_adipose",
+    "vph_bone",
+    "vph_brain",
+    "vph_gut",
+    "vph_heart",
+    "vph_kidney",
+    "vph_liver",
+    "vph_lung",
+    "vph_muscle",
+    "vph_plasma",
+    "vph_skin",
+    "vph_spleen",
+    "vt_erythrocyte",
+    "vw_adipose",
+    "vw_bone",
+    "vw_brain",
+    "vw_gut",
+    "vw_heart",
+    "vw_kidney",
+    "vw_liver",
+    "vw_lung",
+    "vw_muscle",
+    "vw_plasma",
+    "vw_skin",
+    "vw_spleen"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 0L,

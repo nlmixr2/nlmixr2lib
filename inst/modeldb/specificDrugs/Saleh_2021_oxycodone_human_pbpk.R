@@ -28,6 +28,8 @@ Saleh_2021_oxycodone_human_pbpk <- function() {
 
   units <- list(time = "min", dosing = "ng", concentration = "ng/mL")
 
+  paper_specific_parameters <- c("f_trans")
+
   compartmentData <- list(
     central = list(analyte = "oxycodone", units = "ng", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "oxycodone", units = "ng", specimen = "tissue", verified = TRUE),

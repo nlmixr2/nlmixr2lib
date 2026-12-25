@@ -86,11 +86,6 @@ Tosca_2024_givinostat <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lcirc0_hct",
-    "lcirc0_wbc"
-  )
-
   compartmentData <- list(
     depot = list(analyte = "givinostat", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "givinostat", units = "mg", specimen = "plasma", verified = TRUE),

@@ -142,8 +142,7 @@ Sanchez_2024_fap41bbl_qsp <- function() {
     "kain",
     "kon_41bb",
     "kon_fap",
-    "prop_fibroblasts",
-    "v_tumor"
+    "prop_fibroblasts"
   )
 
   dosing <- "central"

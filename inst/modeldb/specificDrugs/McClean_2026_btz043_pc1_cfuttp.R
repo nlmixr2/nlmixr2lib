@@ -18,6 +18,7 @@ McClean_2026_btz043_pc1_cfuttp <- function() {
   # No d/dt() states: pc1 is an algebraic prediction of a principal-component
   # score. It is not a registered output, so it is declared paper-specific.
   paper_specific_compartments <- c("pc1")
+  paper_specific_parameters <- c("lslope2_pc1")
 
   covariateData <- list(
     AUC_BTZ043TOT = list(

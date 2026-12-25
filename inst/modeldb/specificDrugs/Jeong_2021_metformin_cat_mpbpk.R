@@ -34,6 +34,11 @@ Jeong_2021_metformin_cat_mpbpk <- function() {
   # (the non-blood body other than skin and muscle) and `peripheral2` is
   # Tissue 2 (skin plus muscle); `depot` is the oral absorption site Xa of
   # Eqs. 13-14.
+  paper_specific_parameters <- c(
+    "fd_tissue1",
+    "fd_tissue2"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "metformin", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "metformin", units = "mg", specimen = "whole blood", verified = TRUE),

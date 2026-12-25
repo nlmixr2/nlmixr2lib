@@ -106,6 +106,8 @@ Wang_2009_nsclc_os_1l <- function() {
     )
   )
 
+  paper_specific_parameters <- c("sigma_os")
+
   population <- list(
     species = "human",
     n_subjects = 1538L,

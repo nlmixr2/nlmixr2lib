@@ -80,6 +80,7 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     "c_fsh_estradiol",
     "c_fsh_progesterone",
     "c_lh_estradiol",
+    "c_lh_progesterone",
     "d_sc1",
     "d_sc2",
     "e1",
@@ -104,16 +105,18 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     "init_rplh",
     "init_sc1",
     "init_sc2",
+    "k3",
+    "k4",
     "k_fsh",
     "k_lh",
     "ki_fsh_inh",
     "ki_lh_p",
-    "km_lh",
+    "p1",
+    "p2",
     "rba_dng",
     "rba_ee",
     "v0_lh",
     "v1_lh",
-    "v_fsh",
     "w_fsh"
   )
 

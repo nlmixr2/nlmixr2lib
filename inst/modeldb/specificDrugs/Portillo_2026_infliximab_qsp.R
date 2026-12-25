@@ -51,10 +51,7 @@ Portillo_2026_infliximab_qsp <- function() {
   # fraction in [0, 1]) is specific to the Jit (2005) / Portillo (2026)
   # receptor-occupancy formulation.
   paper_specific_compartments <- c("occ_tnfr")
-  paper_specific_parameters <- c(
-    "ic50_kel",
-    "rtot_tnfr"
-  )
+  paper_specific_parameters <- c("rtot_tnfr")
 
   compartmentData <- list(
     target = list(

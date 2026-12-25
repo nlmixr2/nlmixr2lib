@@ -45,6 +45,8 @@ Delobel_2023_temozolomide <- function() {
   )
   paper_specific_parameters <- c(
     "e_switch",
+    "lk_persister_resistant",
+    "lk_sensitive_persister",
     "lrho1",
     "lrho2"
   )

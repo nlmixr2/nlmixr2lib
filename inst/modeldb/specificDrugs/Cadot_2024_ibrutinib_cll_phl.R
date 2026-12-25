@@ -28,6 +28,13 @@ Cadot_2024_ibrutinib_cll_phl <- function() {
     "nk_blood",
     "treg_blood"
   )
+  paper_specific_parameters <- c(
+    "lmu_cd4",
+    "lmu_cd8",
+    "lmu_nk",
+    "lmu_treg"
+  )
+
   units <- list(
     time = "day",
     dosing = "n/a (no dosing events; time 0 is the start of continuous ibrutinib treatment)",

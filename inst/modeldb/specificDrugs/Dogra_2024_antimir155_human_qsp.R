@@ -90,6 +90,40 @@ Dogra_2024_antimir155_human_qsp <- function() {
     "cis_int",
     "cis_tumor"
   )
+  paper_specific_parameters <- c(
+    "a_am",
+    "a_mir",
+    "bl_cd8",
+    "bl_mir",
+    "bl_pd1",
+    "bl_pdl1",
+    "bl_tam",
+    "bl_tumor",
+    "clatezo",
+    "clchemo",
+    "clpembro",
+    "d_chemo",
+    "d_np",
+    "dx_cap",
+    "eps_cplx",
+    "eps_mir",
+    "g0_mir",
+    "g0_pd1",
+    "g0_pdl1",
+    "gamma0_cd8",
+    "gamma0_tam",
+    "gtran_mir",
+    "kcl_np",
+    "koff_atezo",
+    "koff_pembro",
+    "kon_atezo",
+    "kon_pembro",
+    "len_ic",
+    "sa_tumor",
+    "vatezo",
+    "vchemo",
+    "vpembro"
+  )
 
   compartmentData <- list(
     mir_tumor = list(analyte = "miR-155 in cancer cells", units = "pM", specimen = "tumor", verified = TRUE),

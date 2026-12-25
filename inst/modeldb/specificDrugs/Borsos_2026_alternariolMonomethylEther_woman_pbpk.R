@@ -59,6 +59,20 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     "metabGluc",
     "uterus"
   )
+  paper_specific_parameters <- c(
+    "areali",
+    "areasi",
+    "gestc",
+    "gfrate",
+    "kmgluc",
+    "kmp1",
+    "logpapp",
+    "tpassli",
+    "tpasssi",
+    "vlmp",
+    "vmaxglucc",
+    "vmaxp1c"
+  )
 
   # All PBPK states carry amounts in umol (issue #482).
   compartmentData <- list(

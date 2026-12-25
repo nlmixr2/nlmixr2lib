@@ -37,19 +37,11 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-
     "dr",
-
-    "fvasc_tumor",
-
     "lymph_ratio",
-
     "nr",
-
     "tumor_mass0",
-
     "vleaky"
-
   )
 
   compartmentData <- list(

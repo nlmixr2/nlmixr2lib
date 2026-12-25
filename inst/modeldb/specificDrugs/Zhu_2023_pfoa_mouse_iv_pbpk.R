@@ -37,6 +37,10 @@ Zhu_2023_pfoa_mouse_iv_pbpk <- function() {
   dosing <- "plasma"
 
   paper_specific_compartments <- c("plasma", "lung", "rest", "filtrate")
+  paper_specific_parameters <- c(
+    "perfused_frac",
+    "qfilc"
+  )
 
   compartmentData <- list(
     plasma = list(analyte = "PFOA", units = "ng", specimen = "plasma", verified = TRUE),

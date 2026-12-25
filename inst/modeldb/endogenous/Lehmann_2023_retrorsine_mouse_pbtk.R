@@ -166,6 +166,28 @@ Lehmann_2023_retrorsine_mouse_pbtk <- function() {
     "dhr_prot",
     "dhr_dna"
   )
+  paper_specific_parameters <- c(
+    "clactef",
+    "clactin",
+    "f_dna",
+    "f_gsh",
+    "f_prot",
+    "fnc_liv",
+    "fnint_liv",
+    "fuc_liv",
+    "fugut",
+    "k_dna",
+    "kagut",
+    "kliv_intuvi",
+    "kliv_vasvi",
+    "kmliv",
+    "lambda1_dna",
+    "lambda2_dna",
+    "lambda_gsh",
+    "lambda_prot",
+    "psdiff",
+    "vmaxliv"
+  )
 
   population <- list(
     species = "mouse (CD-1; pooled literature kinetic studies)",

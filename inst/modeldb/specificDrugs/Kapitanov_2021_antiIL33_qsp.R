@@ -58,7 +58,9 @@ Kapitanov_2021_antiIL33_qsp <- function() {
     "il33p0",
     "il33s0",
     "kon_st2",
-    "sst2p0"
+    "kpst",
+    "sst2p0",
+    "vs"
   )
 
   # Issue #482: what each ODE state holds. Drug/target/complex/decoy states are

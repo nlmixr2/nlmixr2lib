@@ -22,7 +22,8 @@ Roychowdhury_2023_tobramycin_colistin <- function() {
     "alpha_col",
     "alpha_tob",
     "betadiff_col",
-    "betadiff_tob"
+    "betadiff_tob",
+    "bl_viable"
   )
 
   compartmentData <- list(

@@ -53,6 +53,18 @@ Righetti_2025_asyn_lipidic_qsp <- function() {
     "vesFree",
     "vesCoat"
   )
+  paper_specific_parameters <- c(
+    "dmps0",
+    "kbind_off",
+    "kmax_iil",
+    "kmax_iip",
+    "kmax_iistar",
+    "kmaxi",
+    "ms",
+    "seed_len",
+    "seed_mass",
+    "y"
+  )
 
   compartmentData <- list(
     monomer = list(

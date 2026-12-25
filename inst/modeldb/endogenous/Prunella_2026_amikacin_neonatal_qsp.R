@@ -52,9 +52,7 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     "ec50r0",
     "ec50s0",
     "kcap",
-    "kgrow_susceptible",
-    "pc_heart",
-    "pc_kidney"
+    "vss_target"
   )
 
   units <- list(

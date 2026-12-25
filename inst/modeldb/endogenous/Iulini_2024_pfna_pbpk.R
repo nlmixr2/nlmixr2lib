@@ -167,6 +167,18 @@ Iulini_2024_pfna_pbpk <- function() {
     "urine",
     "cumdose"
   )
+  paper_specific_parameters <- c(
+    "bwbirth",
+    "decline",
+    "dermconc",
+    "drinkconc",
+    "milkconsumption",
+    "oralexpo",
+    "pfasmaternal",
+    "pt",
+    "skinarea",
+    "skinthickness"
+  )
 
   ini({
     # =====================================================================

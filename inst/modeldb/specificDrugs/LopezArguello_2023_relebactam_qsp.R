@@ -15,6 +15,28 @@ LopezArguello_2023_relebactam_qsp <- function() {
     "npbp56",
     "nperi"
   )
+  paper_specific_parameters <- c(
+    "fini_1a",
+    "fini_1b",
+    "fini_2",
+    "fini_3",
+    "fini_4",
+    "fini_5",
+    "n_pbp1a_0",
+    "n_pbp1b_0",
+    "n_pbp2_0",
+    "n_pbp3_0",
+    "n_pbp4_0",
+    "n_pbp56_0",
+    "n_peri_lysed",
+    "noise_1a",
+    "noise_1b",
+    "noise_2",
+    "noise_3",
+    "noise_4",
+    "noise_5",
+    "rate_influx_scaled"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the

@@ -110,6 +110,11 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     "akt_pip3_pp2a",
     "auc_pakt"
   )
+  paper_specific_parameters <- c(
+    "k3",
+    "k56",
+    "k_inactivation_pi3k"
+  )
 
   compartmentData <- list(
     hrg = list(analyte = "heregulin-beta (free ligand)", units = "nM", specimen = "not applicable", verified = TRUE),

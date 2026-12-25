@@ -55,7 +55,7 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     "log10phi",
     "log10pi",
     "log10rho",
-    "lv_plasma",
+    "logitt_symptom_onset",
     "molmass",
     "vzero"
   )

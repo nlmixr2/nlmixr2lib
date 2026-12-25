@@ -144,29 +144,15 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
   )
 
   paper_specific_parameters <- c(
-
     "conc_alb",
-
     "kps_brain",
-
     "kps_tumor1",
-
     "kps_tumor2",
-
     "kps_tumorrest",
-
     "kpsalb_tumor1",
-
     "kpsalb_tumor2",
-
     "kpsalb_tumorrest",
-
-    "q_tumor1_density",
-
-    "q_tumor2_density",
-
     "r0_tumorrest"
-
   )
 
   compartmentData <- list(

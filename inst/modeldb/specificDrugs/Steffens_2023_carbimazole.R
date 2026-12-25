@@ -73,7 +73,6 @@ Steffens_2023_carbimazole <- function() {
   # Free thyroxine is the model's only observed output; no registered PD-output
   # name covers it, and a single paper does not mint one.
   paper_specific_compartments <- c("ft4")
-  paper_specific_parameters <- c("lv_t4_serum")
 
   population <- list(
     species = "human",

@@ -26,6 +26,15 @@ Kowalski_2008_SC75416_dropout <- function() {
     concentration = "not applicable (the output sur is the probability of not yet having dropped out)"
   )
 
+  paper_specific_parameters <- c(
+    "kappa_drop",
+    "llambda_drop_pr0",
+    "llambda_drop_pr1",
+    "llambda_drop_pr2",
+    "llambda_drop_pr3",
+    "llambda_drop_pr4"
+  )
+
   compartmentData <- list(
     cumhaz = list(
       analyte = "dropout (rescue medication) hazard",

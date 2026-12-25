@@ -29,43 +29,27 @@ Linninger_2023_aso_monkey <- function() {
   dosing <- c("depot", "infusate_volume")
 
   paper_specific_parameters <- c(
-
     "beta12",
-
     "beta15",
-
     "beta25",
-
     "beta34",
-
     "beta45",
-
     "beta56",
-
+    "dispersion_csf",
     "hw_psf",
-
+    "k3",
+    "k4",
     "phi_cerebellum",
-
     "phi_hippocampus",
-
     "phi_pons",
-
     "u12",
-
     "u13",
-
     "u15",
-
     "u25",
-
     "u34",
-
     "u45",
-
     "u56",
-
     "x_inj"
-
   )
 
   compartmentData <- list(

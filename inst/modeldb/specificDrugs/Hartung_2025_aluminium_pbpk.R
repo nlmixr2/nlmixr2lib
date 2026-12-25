@@ -70,6 +70,7 @@ Hartung_2025_aluminium_pbpk <- function() {
     "other"
   )
   paper_specific_parameters <- c(
+    "lf_baseline_newborn",
     "lgfrh",
     "lgfrr",
     "lgut2blo",
@@ -78,9 +79,6 @@ Hartung_2025_aluminium_pbpk <- function() {
     "logitibra",
     "logitilsk",
     "logitimus",
-    "lpc_liver_spleen_kidney",
-    "lpc_muscle",
-    "lpc_other",
     "ltk0",
     "ltk0_im_ah",
     "ltk0_im_ap",

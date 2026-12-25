@@ -31,7 +31,11 @@ Krzyzanski_2021_corticosteroids_cortisol <- function() {
   # Suppressible adrenal cortisol pool (A(6) in MOESM1_ESM.txt); total plasma
   # cortisol observation is cortisol = cort0 + cortisol_adrenal.
   paper_specific_compartments <- c("cortisol_adrenal")
-  paper_specific_parameters <- c("aa0")
+  paper_specific_parameters <- c(
+    "aa0",
+    "lcort0",
+    "lcosine_coefficient"
+  )
 
   covariateData <- list(
     TRT_BETAMETHASONE = list(

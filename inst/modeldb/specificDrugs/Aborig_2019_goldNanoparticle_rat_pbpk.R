@@ -19,6 +19,16 @@ Aborig_2019_goldNanoparticle_rat_pbpk <- function() {
   # the intraperitoneal depot (aip) stays empty. rnp defaults to the Balasubramanian
   # 30 nm particle; set rnp = 23 for the Fraga dataset. See the vignette source-trace.
 
+  paper_specific_parameters <- c(
+    "fbio",
+    "fmrec",
+    "fmup",
+    "fportal",
+    "frec",
+    "lpup",
+    "rnp"
+  )
+
   compartmentData <- list(
     aip = list(analyte = "gold", units = "ug", specimen = "administration site", verified = TRUE),
     aplasma = list(analyte = "gold", units = "ug", specimen = "plasma", verified = TRUE),

@@ -57,21 +57,14 @@ Vaccari_2024_pfos_pbpk <- function() {
     "rest"
   )
   paper_specific_parameters <- c(
-    "c0_gut",
-    "c0_kidney",
-    "c0_liver",
-    "c0_plasma_free",
-    "c0_rest",
     "drinkconc_tap1",
     "drinkconc_tap2",
     "drinkconc_well",
     "dur_intake",
     "fil_frac",
-    "hct",
     "n_menst",
     "oraldose",
-    "t2017",
-    "water_intake"
+    "t2017"
   )
 
   compartmentData <- list(

@@ -55,6 +55,10 @@ Snowden_2018_midazolam_chemotaxis_qsp <- function() {
     "cheb",
     "chebp"
   )
+  paper_specific_parameters <- c(
+    "k3",
+    "km2"
+  )
 
   compartmentData <- list(
     depot = list(

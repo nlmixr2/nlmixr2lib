@@ -62,6 +62,7 @@ Ugolkov_2026_bcell_mouse_qsp <- function() {
     "asc_peripheral",
     "igg_blood"
   )
+  paper_specific_parameters <- c("k4")
 
   units <- list(
     time = "day",

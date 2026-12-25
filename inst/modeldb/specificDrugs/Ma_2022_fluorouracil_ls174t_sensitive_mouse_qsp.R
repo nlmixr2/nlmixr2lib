@@ -26,6 +26,7 @@ Ma_2022_fluorouracil_ls174t_sensitive_mouse_qsp <- function() {
     "dsb",
     "dsb_baseline"
   )
+  paper_specific_parameters <- c("k56")
 
   units <- list(
     time = "min",

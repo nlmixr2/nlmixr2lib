@@ -16,6 +16,7 @@ Stoddard_2023_mrna1273_igg <- function() {
   )
 
   paper_specific_compartments <- c("antibody")
+  paper_specific_parameters <- c("ltprod")
 
   compartmentData <- list(
     antibody = list(

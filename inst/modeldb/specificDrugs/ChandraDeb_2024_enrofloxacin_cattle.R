@@ -50,6 +50,7 @@ ChandraDeb_2024_enrofloxacin_cattle <- function() {
     "growth_pmult",
     "k_ce",
     "k_le",
+    "k_plasma_colon",
     "k_plasma_lung",
     "kmax_ecoli",
     "kmax_pmult",

@@ -19,6 +19,12 @@ Pawaskar_2022_garadacimab_mpbpk_human <- function() {
   # `depot` / `central`.
   dosing <- c("plasma", "depot")
 
+  paper_specific_parameters <- c(
+    "alpha_kal",
+    "aptt_int",
+    "aptt_slope"
+  )
+
   compartmentData <- list(
     plasma = list(
       analyte = "garadacimab (total: free + FXII(a)-bound)",

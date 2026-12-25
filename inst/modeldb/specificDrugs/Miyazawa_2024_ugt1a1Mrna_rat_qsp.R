@@ -131,23 +131,7 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     "ktranslate",
     "l_ln_ref",
     "l_po_ref",
-    "liver_mass_ref",
-    "q_lymph_liver_ref",
-    "q_lymph_lung_ref",
-    "q_lymph_other_ref",
-    "v_arterial_mac_ref",
-    "v_ln_mac_ref",
-    "v_lung_isf_ref",
-    "v_lung_mac_ref",
-    "v_lung_vascular_ref",
-    "v_lymph_node_ref",
-    "v_oo_mac_ref",
-    "v_other_interstitial_ref",
-    "v_other_vascular_ref",
-    "v_po_isf_ref",
-    "v_po_mac_ref",
-    "v_po_vas_ref",
-    "v_venous_mac_ref"
+    "liver_mass_ref"
   )
 
   compartmentData <- list(

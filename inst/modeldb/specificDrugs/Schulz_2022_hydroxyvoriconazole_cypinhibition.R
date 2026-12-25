@@ -71,6 +71,11 @@ Schulz_2022_hydroxyvoriconazole_cypinhibition <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ki_2c19",
+    "ki_2c9"
+  )
+
   population <- list(
     species = "in vitro (pooled human liver microsomes)",
     n_subjects = NA_integer_,

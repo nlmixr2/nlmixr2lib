@@ -102,27 +102,13 @@ Wang_2025_8mbap_rat_pbpk <- function() {
   paper_specific_parameters <- c(
     "f_vol_arterial",
     "f_vol_venous",
-    "fq_fat",
-    "fq_lung",
-    "fq_rapidly_perfused",
-    "fq_slowly_perfused",
     "fub_3oh8mbap",
-    "fvol_fat",
-    "fvol_liver",
-    "fvol_lung",
-    "fvol_slow",
     "k_bile_3oh8mbap",
     "k_int_transit",
     "k_iv_needle",
     "k_trachea",
-    "lpc_rapidly_perfused",
-    "lpc_rapidly_perfused_3oh8mbap",
-    "lpc_slowly_perfused",
-    "lpc_slowly_perfused_3oh8mbap",
     "msl",
-    "papp_caco2_log10",
-    "sa_int_seg",
-    "v_int_seg"
+    "sa_int_seg"
   )
 
   compartmentData <- list(

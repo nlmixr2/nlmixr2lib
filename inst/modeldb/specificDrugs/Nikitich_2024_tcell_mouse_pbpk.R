@@ -78,7 +78,6 @@ Nikitich_2024_tcell_mouse_pbpk <- function() {
     "lmu45",
     "lmu51",
     "lmu65",
-    "lv_lymph_node",
     "lvinf_thymus"
   )
 

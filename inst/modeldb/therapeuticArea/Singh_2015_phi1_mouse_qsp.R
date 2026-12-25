@@ -37,6 +37,7 @@ Singh_2015_phi1_mouse_qsp <- function() {
     "retic",
     "rbc_m"
   )
+  paper_specific_parameters <- c("g2")
 
   compartmentData <- list(
     depot = list(

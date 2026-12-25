@@ -53,6 +53,14 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     "urine",
     "urineex"
   )
+  paper_specific_parameters <- c(
+    "ga",
+    "gd",
+    "gku",
+    "gw0",
+    "jmax",
+    "qbile"
+  )
 
   compartmentData <- list(
     lumen = list(analyte = "PFOS", units = "mg", specimen = "administration site", verified = TRUE),

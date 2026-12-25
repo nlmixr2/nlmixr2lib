@@ -72,8 +72,6 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
     "theat_end",
     "theat_start",
     "ttran",
-    "v_systemic_plasma",
-    "v_tumor_plasma",
     "vdist"
   )
 

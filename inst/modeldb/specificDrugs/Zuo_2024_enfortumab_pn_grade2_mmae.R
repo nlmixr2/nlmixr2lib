@@ -28,6 +28,8 @@ Zuo_2024_enfortumab_pn_grade2_mmae <- function() {
     )
   )
 
+  paper_specific_parameters <- c("pn_grade2_intercept")
+
   population <- list(
     species = "human",
     n_subjects = 748L,

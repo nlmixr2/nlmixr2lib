@@ -33,6 +33,8 @@ Sun_2025_acyclovir_pbpk <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c("f_trans")
+
   compartmentData <- list(
     depot = list(analyte = "valacyclovir", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "acyclovir", units = "mg", specimen = "plasma", verified = TRUE),

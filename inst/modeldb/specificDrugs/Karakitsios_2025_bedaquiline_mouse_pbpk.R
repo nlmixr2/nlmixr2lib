@@ -30,6 +30,11 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
   # infected lung"; Walter 2023 laser-capture ring dissection). `caseum<n>` is
   # a canonical chain prefix -- see inst/references/compartment-names.md.
 
+  paper_specific_parameters <- c(
+    "lperm_cells",
+    "sa_cells"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "bedaquiline", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "bedaquiline", units = "mg", specimen = "plasma", verified = TRUE),

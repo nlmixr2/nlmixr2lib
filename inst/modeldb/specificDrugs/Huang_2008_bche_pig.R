@@ -35,6 +35,8 @@ Huang_2008_bche_pig <- function() {
   # Issue #482: what each ODE state holds. Both states carry BChE activity
   # (Ellman-assay units) of the tetramer-enriched preparation in plasma
   # (Huang 2008 Table 1, 2-compartment model).
+  paper_specific_parameters <- c("bl_bche")
+
   compartmentData <- list(
     central = list(
       analyte = "butyrylcholinesterase",

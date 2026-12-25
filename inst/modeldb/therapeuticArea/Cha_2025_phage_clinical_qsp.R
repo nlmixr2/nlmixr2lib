@@ -73,7 +73,15 @@ Cha_2025_phage_clinical_qsp <- function() {
     "PA", "PB"
   )
   paper_specific_parameters <- c(
+    "burst_mpa",
+    "burst_ppa",
+    "kdp",
     "lerr1",
+    "log10c",
+    "log10kinfm_mpa",
+    "log10kinfm_ppa",
+    "log10kinfw_mpa",
+    "log10kinfw_ppa",
     "od_baseline"
   )
 

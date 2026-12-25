@@ -56,45 +56,22 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
   dosing <- c("central") # morphine IV infusion into plasma (Table 1)
 
   paper_specific_parameters <- c(
-
     "erc",
-
     "f_sa_bcsfb_para",
-
     "f_sa_trans",
-
     "pgp_vitro",
-
     "pgp_vivo",
-
     "ph_csf",
-
     "ph_ecf",
-
     "ph_icf",
-
     "ph_lyso",
-
     "ph_mv",
-
-    "q_brain",
-
-    "q_brain_ecf",
-
-    "q_csf",
-
     "sa_bbb",
-
     "sa_bcm",
-
     "sa_bcsfb",
-
     "sa_lyso",
-
     "vphb",
-
     "width_bbb"
-
   )
 
   compartmentData <- list(

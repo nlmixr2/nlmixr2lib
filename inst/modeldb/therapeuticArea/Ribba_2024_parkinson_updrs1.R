@@ -74,6 +74,8 @@ Ribba_2024_parkinson_updrs1 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("dose_levodopa_equivalent_ref")
+
   compartmentData <- list(
     updrs_part1_natural = list(
       analyte = "MDS-UPDRS part I natural-history score",

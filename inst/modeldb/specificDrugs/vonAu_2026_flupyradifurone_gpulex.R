@@ -31,6 +31,8 @@ vonAu_2026_flupyradifurone_gpulex <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c("cw_uptake")
+
   compartmentData <- list(
     central = list(
       analyte = "flupyradifurone",

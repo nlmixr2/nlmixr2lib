@@ -64,6 +64,15 @@ Witzany_2022_antibiotic_bactericidal_qsp <- function() {
     "bact_mp_persister",
     "bact_mp_res"
   )
+  paper_specific_parameters <- c(
+    "c_mut",
+    "c_res",
+    "k_growing_persister",
+    "k_persister_growing",
+    "mu_hm",
+    "mu_hp",
+    "mu_res"
+  )
 
   compartmentData <- list(
     central = list(

@@ -61,16 +61,7 @@ Levitt_2002_propranolol_pbpk <- function() {
     "fperkg_liver",
     "fperkg_muscle",
     "fperkg_other",
-    "fperkg_skin",
-    "lclint_liver",
-    "v_adipose_ref",
-    "v_bone_ref",
-    "v_heart_ref",
-    "v_intestine_ref",
-    "v_kidney_ref",
-    "v_lung_ref",
-    "v_muscle_ref",
-    "v_skin_ref"
+    "fperkg_skin"
   )
 
   compartmentData <- list(

@@ -61,6 +61,8 @@ Kowalski_2008_SC75416_painrelief <- function() {
     )
   )
 
+  paper_specific_parameters <- c("chi_time")
+
   population <- list(
     species = "human",
     n_subjects = 248L,

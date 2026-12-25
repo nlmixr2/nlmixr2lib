@@ -55,6 +55,8 @@ Mishina_2025_erlotinib_lexp <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lambda_tumor_size")
+
   population <- list(
     species = "human",
     n_subjects = 381L,

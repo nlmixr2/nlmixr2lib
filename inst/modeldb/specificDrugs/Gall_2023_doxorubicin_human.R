@@ -43,6 +43,13 @@ Gall_2023_doxorubicin_human <- function() {
     "vapo",
     "citr"
   )
+  paper_specific_parameters <- c(
+    "b1",
+    "lambda_s",
+    "mm",
+    "pss",
+    "sss"
+  )
 
   units <- list(
     time = "h",

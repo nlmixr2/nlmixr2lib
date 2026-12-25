@@ -43,10 +43,12 @@ Phan_2025_nirmatrelvir_qsp <- function() {
   paper_specific_parameters <- c(
     "delta0",
     "delta_max_fold",
+    "eclipse_cells_0",
     "lkrho",
     "nlbeta",
     "nlphi",
-    "rho_pop"
+    "rho_pop",
+    "t_adaptive_immunity"
   )
 
   units <- list(

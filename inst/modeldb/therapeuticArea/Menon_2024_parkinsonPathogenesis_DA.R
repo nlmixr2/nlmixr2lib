@@ -41,6 +41,10 @@ Menon_2024_parkinsonPathogenesis_DA <- function() {
   )
   vignette <- "Menon_2024_parkinsonPathogenesis"
   paper_specific_compartments <- c("alpha_syn", "ros", "da_ves", "da_cyto")
+  paper_specific_parameters <- c(
+    "k3",
+    "k4"
+  )
 
   units <- list(
     time = "h",

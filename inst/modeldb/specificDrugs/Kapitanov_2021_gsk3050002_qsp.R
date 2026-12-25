@@ -53,6 +53,11 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
     "ccl20_plasma",
     "ccl20_soa"
   )
+  paper_specific_parameters <- c(
+    "kpst",
+    "tp0",
+    "vs"
+  )
 
   compartmentData <- list(
     depot = list(analyte = "GSK3050002", units = "nmol", specimen = "administration site", verified = TRUE),

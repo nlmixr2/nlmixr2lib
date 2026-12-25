@@ -27,6 +27,12 @@ Campanile_2026_trastuzumab_mouse_pbpk <- function() {
   # (*_lnode), and Campanile 2026 adds a phenomenological LNP circulation
   # chain (lnp_blood, lnp_other2..Nc) not in the canonical compartment list.
   paper_specific_compartments <- c("vp_gut", "vp_lnode", "is_lnode", "eu_lnode", "eb_lnode", "fr_lnode", "lnp_blood", "lnp_other2", "lnp_other3", "lnp_other4", "lnp_other5", "lnp_other6")
+  paper_specific_parameters <- c(
+    "iadj",
+    "lkchain",
+    "lktransfer",
+    "lktranslate"
+  )
 
   # All antibody and LNP/mRNA ODE states are amounts in ug; free endosomal
   # FcRn states (when present) are amounts in pmol.

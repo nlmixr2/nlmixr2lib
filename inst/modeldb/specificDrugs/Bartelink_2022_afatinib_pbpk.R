@@ -44,6 +44,8 @@ Bartelink_2022_afatinib_pbpk <- function() {
     )
   )
   covariateData <- list()
+  paper_specific_parameters <- c("ph_bc")
+
   population <- list(
     species = "human",
     n_subjects = 7L,

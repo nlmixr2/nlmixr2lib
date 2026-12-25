@@ -35,8 +35,6 @@ Xin_2021_teprotumumab_proptosis <- function() {
     )
   )
 
-  paper_specific_parameters <- c("logit_ref_proptosis")
-
   population <- list(
     species = "human",
     n_subjects = 83L,

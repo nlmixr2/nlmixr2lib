@@ -242,9 +242,13 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "f_oral_sen",
+    "f_oral_seno",
     "fbw",
     "fubsen",
     "fubseno",
+    "k_ileum_cecum_sen",
+    "k_ileum_cecum_seno",
+    "k_small_intestine_liver",
     "kb1",
     "kb2",
     "kmlim1",
@@ -253,19 +257,7 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     "lslopec",
     "mwsen",
     "mwseno",
-    "pc_fat_sen",
-    "pc_fat_seno",
-    "pc_kidney_sen",
-    "pc_kidney_seno",
-    "pc_liver_sen",
-    "pc_liver_seno",
-    "pc_rapidly_perfused_sen",
-    "pc_rapidly_perfused_seno",
-    "pc_slowly_perfused_sen",
-    "pc_slowly_perfused_seno",
-    "s9l",
-    "vmax_lim1c",
-    "vmax_lm2c"
+    "s9l"
   )
 
   population <- list(

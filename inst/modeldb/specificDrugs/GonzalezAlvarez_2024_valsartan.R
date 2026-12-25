@@ -59,11 +59,25 @@ GonzalezAlvarez_2024_valsartan <- function() {
     "jejunum_undissolved"
   )
   paper_specific_parameters <- c(
+    "cend_stomach",
     "dflat",
     "fsys",
-    "lpeff_low",
-    "lpeff_supra",
+    "lkpre",
+    "lkpre_low",
+    "lkpre_supra",
+    "lzd",
+    "lzd_low",
+    "lzd_supra",
+    "lzj",
+    "lzj_low",
+    "lzj_supra",
+    "lzs",
+    "lzs_low",
+    "lzs_supra",
     "radius",
+    "sol_intestine",
+    "sol_stomach",
+    "tcap",
     "tcut",
     "tcut_low",
     "tcut_supra"

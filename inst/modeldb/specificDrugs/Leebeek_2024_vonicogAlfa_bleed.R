@@ -47,6 +47,10 @@ Leebeek_2024_vonicogAlfa_bleed <- function() {
     "peripheral1_lag24",
     "auc_central_lag24"
   )
+  paper_specific_parameters <- c(
+    "bl_vwf_type3",
+    "lbl_vwf"
+  )
 
   compartmentData <- list(
     central = list(

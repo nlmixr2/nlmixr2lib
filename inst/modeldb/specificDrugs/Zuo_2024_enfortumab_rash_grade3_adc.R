@@ -28,6 +28,8 @@ Zuo_2024_enfortumab_rash_grade3_adc <- function() {
     )
   )
 
+  paper_specific_parameters <- c("rash_grade3_intercept")
+
   population <- list(
     species = "human",
     n_subjects = 748L,

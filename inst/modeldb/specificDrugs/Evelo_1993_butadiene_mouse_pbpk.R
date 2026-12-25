@@ -107,6 +107,14 @@ Evelo_1993_butadiene_mouse_pbpk <- function() {
     "a_inhaled",
     "a_exhaled"
   )
+  paper_specific_parameters <- c(
+    "cair0_ppm",
+    "closed_chamber",
+    "n_animals",
+    "vmaxbr_perkg",
+    "vmaxli_perkg",
+    "vmaxpu_perkg"
+  )
 
   population <- list(
     species = "mouse (B6C3F1)",

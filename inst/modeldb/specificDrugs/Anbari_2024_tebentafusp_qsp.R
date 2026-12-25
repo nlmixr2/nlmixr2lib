@@ -171,6 +171,7 @@ Anbari_2024_tebentafusp_qsp <- function() {
     "gamma_p_teben",
     "gamma_t_teben",
     "gp100_cd3_50",
+    "k_cell_clear",
     "k_cl_teben",
     "koff_cd3_teben",
     "koff_gp100_teben",
@@ -178,7 +179,10 @@ Anbari_2024_tebentafusp_qsp <- function() {
     "kon_cd3_teben2",
     "kon_gp100_teben",
     "kon_gp100_teben2",
-    "n_gp100_cd3"
+    "n_gp100_cd3",
+    "p0_50",
+    "p1_50",
+    "vol_cell"
   )
 
   units <- list(

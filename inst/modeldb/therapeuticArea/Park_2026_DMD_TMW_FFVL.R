@@ -56,6 +56,13 @@ Park_2026_DMD_TMW_FFVL <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "e_ff_vl_bl_old_hill_ff_vl",
+    "e_ff_vl_bl_young_e0_ff_vl",
+    "e_walk_run_vel_bl_old_rmax_walk_run_vel",
+    "e_walk_run_vel_bl_young_rmax_walk_run_vel"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 128L,

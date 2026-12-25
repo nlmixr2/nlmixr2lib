@@ -16,6 +16,17 @@ Wan_2025_vandetanib_qsp <- function() {
     "aemmp",
     "aeaac"
   )
+  paper_specific_parameters <- c(
+    "latp50_ref",
+    "lcth",
+    "leec",
+    "lfb0",
+    "lfb_lvesv",
+    "lfb_lvesv_dcm",
+    "lfb_lvesv_hypert",
+    "lkinj",
+    "n_atp"
+  )
 
   units <- list(
     time = "h",

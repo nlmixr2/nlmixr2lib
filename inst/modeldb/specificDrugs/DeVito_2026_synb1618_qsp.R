@@ -76,11 +76,11 @@ DeVito_2026_synb1618_qsp <- function() {
     "ci_max",
     "ju_ap_max",
     "ju_bl_max",
-    "km_ap",
-    "km_bl",
-    "km_ci",
-    "km_pal",
-    "v_stomach"
+    "k_ct",
+    "k_gastric_emptying",
+    "vol_co1",
+    "vol_co2",
+    "vol_co3"
   )
 
   compartmentData <- list(

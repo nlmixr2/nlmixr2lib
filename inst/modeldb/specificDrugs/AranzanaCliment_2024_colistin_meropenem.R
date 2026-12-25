@@ -38,8 +38,6 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
     "kada_2092",
     "kg_1845",
     "kg_2092",
-    "logit_ref_clinfail",
-    "logit_ref_death",
     "ofv_1845",
     "ofv_2092"
   )

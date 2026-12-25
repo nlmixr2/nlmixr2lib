@@ -271,6 +271,8 @@ Dasti_2025_bnt162b2_qsp <- function() {
     "Ab16",
     "Ab17"
   )
+  paper_specific_parameters <- c("g2")
+
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Descriptions transcribed from SI Table S1;
   # verified = TRUE means checked against that table. Sub-anatomical sites

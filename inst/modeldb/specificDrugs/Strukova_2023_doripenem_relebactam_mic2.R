@@ -43,6 +43,11 @@ Strukova_2023_doripenem_relebactam_mic2 <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "gauss_center",
+    "lgauss_sd"
+  )
+
   population <- list(
     species = "in vitro (Klebsiella pneumoniae KPC-producing clinical isolates)",
     n_subjects = NA_integer_,

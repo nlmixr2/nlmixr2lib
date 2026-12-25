@@ -56,6 +56,24 @@ GonzalezAlvarez_2024_valsartan_gis <- function() {
     "duodenum_undissolved",
     "jejunum_undissolved"
   )
+  paper_specific_parameters <- c(
+    "cend_stomach",
+    "lkpre",
+    "lkpre_low",
+    "lkpre_supra",
+    "lzd",
+    "lzd_low",
+    "lzd_supra",
+    "lzj",
+    "lzj_low",
+    "lzj_supra",
+    "lzs",
+    "lzs_low",
+    "lzs_supra",
+    "sol_intestine",
+    "sol_stomach",
+    "tcap"
+  )
 
   compartmentData <- list(
     stomach_undissolved = list(

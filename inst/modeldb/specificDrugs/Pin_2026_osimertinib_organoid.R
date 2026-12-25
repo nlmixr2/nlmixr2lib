@@ -26,6 +26,13 @@ Pin_2026_osimertinib_organoid <- function() {
   vignette <- "Pin_2026_intestinal_organoid_gi_toxicity"
 
   paper_specific_compartments <- c("prolif", "nonprolif", "dead", "waste")
+  paper_specific_parameters <- c(
+    "c50arrest",
+    "c50kill",
+    "hillarrest",
+    "hillkill",
+    "karrest"
+  )
 
   units <- list(
     time = "h",

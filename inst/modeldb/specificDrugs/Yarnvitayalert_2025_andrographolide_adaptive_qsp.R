@@ -41,8 +41,11 @@ Yarnvitayalert_2025_andrographolide_adaptive_qsp <- function() {
 
   paper_specific_compartments <- c("eclipse", "immune")
   paper_specific_parameters <- c(
-    "ldelta_t",
-    "llambda_t"
+    "eps_bar",
+    "lg_imm",
+    "llambda_t",
+    "lomega_imm",
+    "lsigma"
   )
 
   units <- list(

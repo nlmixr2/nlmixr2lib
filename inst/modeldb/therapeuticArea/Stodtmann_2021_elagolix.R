@@ -82,6 +82,10 @@ Stodtmann_2021_elagolix <- function() {
     "BMDls",
     "urineCa"
   )
+  paper_specific_parameters <- c(
+    "k3",
+    "k4"
+  )
 
   # There is no drug compartment: the dose-E2 model is a steady-state
   # function of the total daily elagolix dose, supplied as the time-varying

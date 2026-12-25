@@ -42,6 +42,13 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c(
+    "k_cell_clear",
+    "p0_50",
+    "p1_50",
+    "vol_cell"
+  )
+
   compartmentData <- list(
     q_V_C_T1 = list(
       analyte = "Number of T1 cells in the central compartment",

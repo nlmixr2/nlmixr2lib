@@ -39,6 +39,11 @@ Hirasawa_2022_inulin_rat_pbpk <- function() {
   # Choroid-plexus microvessels, separated from the whole-brain microvessels
   # in LeiCNS-PK3.1 as the donor for both blood-CSF barriers.
   paper_specific_compartments <- c("brain_choroid_plexus_vascular")
+  paper_specific_parameters <- c(
+    "cf_ppa",
+    "f_trans",
+    "ud_ratio"
+  )
 
   compartmentData <- list(
     central = list(analyte = "inulin", units = "ng", specimen = "plasma", verified = TRUE),

@@ -80,7 +80,6 @@ Ngwalero_2021_bedaquiline <- function() {
 
   paper_specific_parameters <- c(
     "f_kp_pbmc_t0",
-    "lkp_pbmc_m2",
     "t_kp_pbmc_max"
   )
 

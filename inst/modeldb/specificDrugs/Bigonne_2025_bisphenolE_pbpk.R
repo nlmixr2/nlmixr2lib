@@ -68,6 +68,18 @@ Bigonne_2025_bisphenolE_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "ehcr",
+    "gest",
+    "gfrc",
+    "height_m",
+    "ls9",
+    "sali",
+    "sasi",
+    "sfg",
+    "ttransi"
+  )
+
   compartmentData <- list(
     # --- Bisphenol E (parent), amounts in nmol ---
     stomach = list(analyte = "Bisphenol E", units = "nmol", specimen = "administration site", verified = TRUE),

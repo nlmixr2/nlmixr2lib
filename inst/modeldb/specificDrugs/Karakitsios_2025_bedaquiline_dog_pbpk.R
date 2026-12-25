@@ -24,6 +24,11 @@ Karakitsios_2025_bedaquiline_dog_pbpk <- function() {
   vignette <- "Karakitsios_2025_bedaquiline_lung_pbpk"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
+  paper_specific_parameters <- c(
+    "lperm_cells",
+    "sa_cells"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "bedaquiline", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "bedaquiline", units = "mg", specimen = "plasma", verified = TRUE),

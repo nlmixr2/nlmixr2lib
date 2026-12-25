@@ -18,6 +18,16 @@ Aborig_2019_goldNanoparticle_mouse_pbpk <- function() {
   # volume to express them as amounts). Every concentration is recovered as
   # amount / volume. See the vignette source-trace table.
 
+  paper_specific_parameters <- c(
+    "fbio",
+    "fmrec",
+    "fmup",
+    "fportal",
+    "frec",
+    "lpup",
+    "rnp"
+  )
+
   compartmentData <- list(
     aip = list(analyte = "gold", units = "ug", specimen = "administration site", verified = TRUE),
     aplasma = list(analyte = "gold", units = "ug", specimen = "plasma", verified = TRUE),

@@ -67,12 +67,11 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
   )
   paper_specific_parameters <- c(
     "av",
-    "kint_il2rbg",
-    "kint_pd1",
     "kinup",
+    "koff_il2v",
     "koff_pd1",
+    "kon_il2v",
     "kon_pd1",
-    "kout_il2rbg",
     "koutup",
     "krecy_il2rbg",
     "krecy_pd1",

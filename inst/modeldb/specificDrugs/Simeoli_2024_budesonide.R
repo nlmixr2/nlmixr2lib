@@ -17,11 +17,6 @@ Simeoli_2024_budesonide <- function() {
   # rate = -2 (zero-order arm, scaled by 1 - ffo, duration d2, lag tlag).
   dosing <- c("depot", "central")
 
-  paper_specific_parameters <- c(
-    "logitffo_mix1",
-    "logitffo_mix2"
-  )
-
   compartmentData <- list(
     depot = list(analyte = "budesonide", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "budesonide", units = "mg", specimen = "plasma", verified = TRUE),

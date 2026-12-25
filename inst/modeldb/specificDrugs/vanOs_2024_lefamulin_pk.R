@@ -33,6 +33,15 @@ vanOs_2024_lefamulin_pk <- function() {
     "muscle",
     "muscle_deep"
   )
+  paper_specific_parameters <- c(
+    "lqmus",
+    "lqmus_deep",
+    "lqsub",
+    "lqsub_deep",
+    "pbmax",
+    "vsub",
+    "vsub_deep"
+  )
 
   compartmentData <- list(
     central = list(analyte = "lefamulin (unbound)", units = "mg", specimen = "plasma", verified = TRUE),

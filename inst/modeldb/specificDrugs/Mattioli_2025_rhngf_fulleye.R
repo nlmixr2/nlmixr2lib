@@ -61,6 +61,7 @@ Mattioli_2025_rhngf_fulleye <- function() {
     "diff_vitreous",
     "dose_lens",
     "dose_tear",
+    "dose_vitreous",
     "f_sclera",
     "flow_choroid",
     "flow_conj",
@@ -76,7 +77,7 @@ Mattioli_2025_rhngf_fulleye <- function() {
     "perm_conj",
     "perm_cornea",
     "perm_retina",
-    "q_aqueous",
+    "rel_rate",
     "sa_aqueous_vitreous",
     "sa_choroid_retina",
     "sa_choroid_vitreous",
@@ -85,13 +86,7 @@ Mattioli_2025_rhngf_fulleye <- function() {
     "sa_sclera_choroid",
     "sa_tear_conj",
     "sa_tear_cornea",
-    "sa_vitreous_retina",
-    "v_aqueous",
-    "v_choroid",
-    "v_conj",
-    "v_cornea",
-    "v_lens",
-    "v_sclera"
+    "sa_vitreous_retina"
   )
 
   units <- list(

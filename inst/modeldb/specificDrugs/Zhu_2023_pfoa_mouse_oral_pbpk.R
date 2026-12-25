@@ -45,6 +45,13 @@ Zhu_2023_pfoa_mouse_oral_pbpk <- function() {
     "intestine",
     "filtrate"
   )
+  paper_specific_parameters <- c(
+    "gec",
+    "kabsc",
+    "kunabsc",
+    "perfused_frac",
+    "qfilc"
+  )
 
   compartmentData <- list(
     plasma = list(analyte = "PFOA", units = "ng", specimen = "plasma", verified = TRUE),

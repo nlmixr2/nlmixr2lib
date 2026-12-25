@@ -38,27 +38,14 @@ Edhlund_2025_pfos_cattle <- function() {
   )
 
   paper_specific_parameters <- c(
-
     "birthwt",
-
     "cowwater",
-
-    "fvol_muscle",
-
     "gaindaily",
-
-    "kp_muscle",
-
     "mbratio",
-
     "milktf",
-
     "soilfrac",
-
     "watermult",
-
     "weanday"
-
   )
 
   compartmentData <- list(

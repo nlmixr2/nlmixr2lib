@@ -58,6 +58,8 @@ Periclou_2020_cariprazine_ymrs <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lpow_placebo")
+
   population <- list(
     species = "human",
     n_subjects = 802L,

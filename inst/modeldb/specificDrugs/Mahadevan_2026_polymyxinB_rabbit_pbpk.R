@@ -41,7 +41,11 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     "fv_kidney_vascular",
     "fv_tubule",
     "kasc",
-    "ps_lung_elf"
+    "kbind",
+    "kunbind",
+    "sa_kid",
+    "skp_lung",
+    "skpu_lung"
   )
 
   compartmentData <- list(

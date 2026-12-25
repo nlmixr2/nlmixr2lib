@@ -151,12 +151,11 @@ Kim_2007_naphthalene_pbpk <- function() {
     "dermdose",
     "exp_dur",
     "exp_start",
-    "fvol_fat",
     "kuptake",
     "perm_ve",
     "surfa_coef",
     "td_ve",
-    "v_blood_coef"
+    "thickness_stratum_corneum"
   )
 
   population <- list(

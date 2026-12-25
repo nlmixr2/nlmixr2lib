@@ -37,6 +37,15 @@ Alexandre_2025_delafloxacin <- function() {
   vignette <- "Alexandre_2025_delafloxacin_ciprofloxacin"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
+  paper_specific_parameters <- c(
+    "cfu0r",
+    "linoc_atcc",
+    "linoc_ec02",
+    "linoc_ec11",
+    "lkg_ec02",
+    "lkg_ec11"
+  )
+
   compartmentData <- list(
     central = list(
       analyte = "delafloxacin",

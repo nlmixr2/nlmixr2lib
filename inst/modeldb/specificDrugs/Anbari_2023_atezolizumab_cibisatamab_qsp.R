@@ -40,6 +40,13 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c(
+    "k_cell_clear",
+    "p0_50",
+    "p1_50",
+    "vol_cell"
+  )
+
   population <- list(
     species = "human (in silico virtual cohort)",
     n_subjects = 500L,

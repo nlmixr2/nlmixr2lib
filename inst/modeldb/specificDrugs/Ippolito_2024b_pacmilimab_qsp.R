@@ -280,6 +280,12 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     "q_syn_M_C_CD80",
     "q_syn_M_C_CD80m"
   )
+  paper_specific_parameters <- c(
+    "k_cell_clear",
+    "p0_50",
+    "p1_50",
+    "vol_cell"
+  )
 
   units <- list(
     time = "day",

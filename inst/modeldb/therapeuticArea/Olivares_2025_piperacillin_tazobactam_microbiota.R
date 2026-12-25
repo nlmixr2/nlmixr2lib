@@ -44,8 +44,10 @@ Olivares_2025_piperacillin_tazobactam_microbiota <- function() {
   )
   paper_specific_parameters <- c(
     "lkad_taz",
+    "lkcharc",
     "lkct_taz",
     "lke_taz",
+    "lkt_dav",
     "lkt_taz"
   )
 

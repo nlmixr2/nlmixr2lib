@@ -63,12 +63,8 @@ Tunc_2023_HIV_nrti_qsp <- function() {
     "init_macro",
     "init_tcell",
     "init_virus",
+    "kprol_macrophage",
     "kprol_t_cell",
-    "lic50_3tc",
-    "lic50_abc",
-    "lic50_d4t",
-    "lic50_ddi",
-    "lic50_zdv",
     "s_m",
     "s_t"
   )

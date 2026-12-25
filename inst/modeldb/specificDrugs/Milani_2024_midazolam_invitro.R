@@ -34,9 +34,8 @@ Milani_2024_midazolam_invitro <- function() {
     "lkev_liver",
     "lncell_ent",
     "lncell_hep",
-    "lpapp",
-    "lpapp_1ohm",
     "nperm",
+    "sa_transwell",
     "vcell_ent",
     "vcell_hep"
   )

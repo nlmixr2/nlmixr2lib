@@ -201,7 +201,14 @@ Ren_2024_aloeemodin_human <- function() {
     "slow_rhein",
     "blood_rhein"
   )
-  paper_specific_parameters <- c("clint_hepatic_rh")
+  paper_specific_parameters <- c(
+    "bprae",
+    "bprrh",
+    "kmag1",
+    "kmag2",
+    "kmag3",
+    "kmrh"
+  )
 
   population <- list(
     species = "human",

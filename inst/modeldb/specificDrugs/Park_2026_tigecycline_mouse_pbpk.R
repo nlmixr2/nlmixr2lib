@@ -49,41 +49,7 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
   # Non-canonical whole-body PBPK states: the subcutaneous administration
   # depot, the gastrointestinal tract, and the lumped rest-of-body.
   paper_specific_compartments <- c("scdepot", "gi", "rest")
-  paper_specific_parameters <- c(
-    "fipa",
-    "ic50_lu",
-    "kp_ki_adj",
-    "kp_li_adj",
-    "kp_lu_adj",
-    "kp_rest",
-    "kp_sp_adj",
-    "kpu_ad",
-    "kpu_bn",
-    "kpu_br",
-    "kpu_gi",
-    "kpu_ht",
-    "kpu_ki",
-    "kpu_li",
-    "kpu_lu",
-    "kpu_ms",
-    "kpu_pc",
-    "kpu_sp",
-    "v_adipose",
-    "v_bone",
-    "v_brain",
-    "v_gut",
-    "v_heart",
-    "v_kidney",
-    "v_liver",
-    "v_lung",
-    "v_muscle",
-    "v_pancreas",
-    "v_pl",
-    "v_pla",
-    "v_rest",
-    "v_sc",
-    "v_spleen"
-  )
+  paper_specific_parameters <- c("fipa")
 
   # Every state holds a CONCENTRATION (ug/mL), as written in the authors'
   # Mlxtran code; model() therefore reads each state directly as a

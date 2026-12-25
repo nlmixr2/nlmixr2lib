@@ -28,7 +28,10 @@ Saleh_2021_morphine_human_pbpk <- function() {
 
   units <- list(time = "min", dosing = "ng", concentration = "ng/mL")
 
-  paper_specific_parameters <- c("faf_bcsfb")
+  paper_specific_parameters <- c(
+    "f_trans",
+    "faf_bcsfb"
+  )
 
   compartmentData <- list(
     central = list(analyte = "morphine", units = "ng", specimen = "plasma", verified = TRUE),

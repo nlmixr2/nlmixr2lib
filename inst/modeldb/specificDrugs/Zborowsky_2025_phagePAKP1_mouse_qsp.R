@@ -81,7 +81,6 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     "lnb0",
     "lnl0",
     "lomega_p",
-    "lpsi_n",
     "w_r"
   )
 

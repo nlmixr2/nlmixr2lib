@@ -34,6 +34,14 @@ Srinivasula_2023_tenofovir_kinase_monkey_pbpk <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c(
+    "lk_int_lnode_pbmc",
+    "lk_int_lnode_pbmc_late",
+    "lk_pbmc_int_lnode",
+    "lk_pbmc_int_lnode_late",
+    "t50_transition"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "tenofovir", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "tenofovir", units = "mg", specimen = "plasma", verified = TRUE),

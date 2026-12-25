@@ -11,6 +11,12 @@ Deroche_2023_ceftolozanetazobactam_PaRrev <- function() {
   # Drug concentration is a user-dosed state held constant within each
   # static-concentration time-kill; `cdrug` is not a canonical compartment name.
   paper_specific_compartments <- c("cdrug")
+  paper_specific_parameters <- c(
+    "ec50off",
+    "ec50on",
+    "tlag1",
+    "tlag2"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # matrix. Verified against the paper (Fig 5 schematic, Suppl Text S1).

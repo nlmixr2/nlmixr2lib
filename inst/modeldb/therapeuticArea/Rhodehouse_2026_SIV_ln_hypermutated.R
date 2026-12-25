@@ -49,6 +49,13 @@ Rhodehouse_2026_SIV_ln_hypermutated <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "logitf_controller_first",
+    "logitf_noncontroller_first",
+    "y0log10_ctrl",
+    "y0log10_nonctrl"
+  )
+
   compartmentData <- list(
     proviral_dna = list(
       analyte = "SIVmac239-deltaGY hypermutated proviruses (HPDA), peripheral lymph node (pig-tailed macaque, Macaca nemestrina)",

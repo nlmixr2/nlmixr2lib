@@ -34,8 +34,8 @@ Krzyzanski_2021_corticosteroids_glucose <- function() {
   paper_specific_compartments <- c("gut_lunch", "gut_dinner")
   paper_specific_parameters <- c(
     "lgluc0",
-    "lv_dinner",
-    "lv_lunch"
+    "lsc50_bet",
+    "lsc50_dex"
   )
 
   covariateData <- list(

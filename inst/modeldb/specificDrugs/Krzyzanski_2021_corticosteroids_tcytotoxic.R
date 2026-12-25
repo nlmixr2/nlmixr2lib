@@ -35,6 +35,14 @@ Krzyzanski_2021_corticosteroids_tcytotoxic <- function() {
   # Auxiliary periodic-baseline states (tc0, tc1, Appendix 2 analogue of
   # MOESM3_ESM.txt) and embedded suppressible adrenal cortisol state.
   paper_specific_compartments <- c("tc0", "tc1", "cortisol_adrenal")
+  paper_specific_parameters <- c(
+    "a2_cort",
+    "aa0_cort",
+    "b2_cort",
+    "la1_cort",
+    "lb1_cort",
+    "lcort0"
+  )
 
   covariateData <- list(
     TRT_BETAMETHASONE = list(

@@ -180,16 +180,13 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     "don_urine"
   )
   paper_specific_parameters <- c(
-    "ka_bottom",
-    "ka_hill",
-    "ka_log_ec50",
-    "ka_top",
+    "dint",
+    "fudon",
+    "k_ileum_large_intestine",
+    "k_jejunum_ileum",
     "kffrac",
-    "pc_fat_numerator_don",
-    "pc_intestine_numerator_don",
-    "pc_liver_numerator_don",
-    "pc_rapidly_perfused_numerator_don",
-    "pc_slowly_perfused_numerator_don"
+    "l3",
+    "vlm"
   )
 
   # DON enters don_stomach as three daily meal boluses; the gall-bladder GCDCA

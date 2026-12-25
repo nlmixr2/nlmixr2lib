@@ -207,8 +207,13 @@ Ren_2024_aloeemodin_rat <- function() {
     "blood_rhein"
   )
   paper_specific_parameters <- c(
+    "bprae",
+    "bprrh",
     "cell_dl",
-    "clint_hepatic_rh"
+    "kmag1",
+    "kmag2",
+    "kmag3",
+    "kmrh"
   )
 
   population <- list(

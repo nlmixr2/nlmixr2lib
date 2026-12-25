@@ -49,6 +49,13 @@ Rhodehouse_2026_SIV_blood_2ltrtotal <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "logitf_controller_first",
+    "logitf_noncontroller_first",
+    "y0log10_ctrl",
+    "y0log10_nonctrl"
+  )
+
   compartmentData <- list(
     proviral_dna = list(
       analyte = "SIVmac239-deltaGY total 2LTR circles (env-2LTRc), peripheral blood (pig-tailed macaque, Macaca nemestrina)",

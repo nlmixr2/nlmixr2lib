@@ -12,6 +12,13 @@ Chandrasekaran_2021_staph_aureus <- function() {
 
   # The un-adjusted (S1) and host-adjusted (S2) bacterial states have no canonical compartment analogue.
   paper_specific_compartments <- c("unadjusted", "adjusted")
+  paper_specific_parameters <- c(
+    "area",
+    "dens_max",
+    "hyp_soap",
+    "klogis"
+  )
+
   dosing <- "unadjusted"
 
   units <- list(

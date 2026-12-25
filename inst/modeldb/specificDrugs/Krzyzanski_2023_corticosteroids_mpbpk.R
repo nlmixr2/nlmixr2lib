@@ -54,7 +54,6 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
   )
   paper_specific_parameters <- c(
     "lqco_fetal",
-    "lv_placenta",
     "lvamniotic",
     "lvblood_fetal",
     "rb_fetal",

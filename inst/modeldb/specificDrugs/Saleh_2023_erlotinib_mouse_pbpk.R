@@ -40,6 +40,8 @@ Saleh_2023_erlotinib_mouse_pbpk <- function() {
   units <- list(time = "min", dosing = "ng", concentration = "ng/mL")
   dosing <- c("depot", "central")
 
+  paper_specific_parameters <- c("f_trans")
+
   compartmentData <- list(
     depot = list(analyte = "erlotinib", units = "ng", specimen = "administration site", verified = TRUE),
     central = list(analyte = "erlotinib", units = "ng", specimen = "plasma", verified = TRUE),

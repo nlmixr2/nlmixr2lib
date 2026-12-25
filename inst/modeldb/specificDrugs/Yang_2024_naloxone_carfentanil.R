@@ -57,6 +57,11 @@ Yang_2024_naloxone_carfentanil <- function() {
   )
   dosing <- c("central", "depot_naloxone")
 
+  paper_specific_parameters <- c(
+    "p1",
+    "p2"
+  )
+
   compartmentData <- list(
     central = list(analyte = "carfentanil", units = "ug", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "carfentanil", units = "ug", specimen = "plasma", verified = TRUE),

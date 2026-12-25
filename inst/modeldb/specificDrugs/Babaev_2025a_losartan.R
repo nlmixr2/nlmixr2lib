@@ -36,10 +36,7 @@ Babaev_2025a_losartan <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "nmol/L")
   dosing <- c("stomach")
   paper_specific_compartments <- c("central_e3174", "auc_central_e3174")
-  paper_specific_parameters <- c(
-    "mw_losartan_k",
-    "tper_pylorus"
-  )
+  paper_specific_parameters <- c("tper_pylorus")
 
   covariateData <- list(
     CYP2C9_S1_COUNT = list(

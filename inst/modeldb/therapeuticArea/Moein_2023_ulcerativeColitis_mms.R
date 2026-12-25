@@ -64,8 +64,6 @@ Moein_2023_ulcerativeColitis_mms <- function() {
     "lsd_pga",
     "lsd_rb",
     "lsd_sf",
-    "pmax_irt",
-    "pmax_pga",
     "probitbase_endo",
     "probitbase_pga",
     "probitbase_rb",

@@ -37,6 +37,12 @@ Zhu_2023_pfos_mouse_dermal_pbpk <- function() {
   dosing <- "chamber"
 
   paper_specific_compartments <- c("plasma", "lung", "rest", "filtrate", "chamber")
+  paper_specific_parameters <- c(
+    "kvol",
+    "perfused_frac",
+    "permeability_skin",
+    "qfilc"
+  )
 
   compartmentData <- list(
     plasma = list(analyte = "PFOS", units = "ng", specimen = "plasma", verified = TRUE),

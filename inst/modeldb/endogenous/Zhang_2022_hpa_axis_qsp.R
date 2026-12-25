@@ -39,6 +39,7 @@ Zhang_2022_hpa_axis_qsp <- function() {
     "k_acth",
     "k_cor",
     "k_crh",
+    "k_relaxation_gr",
     "kstress",
     "r0_acth",
     "r0_cor",

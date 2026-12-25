@@ -21,11 +21,7 @@ Levitt_2023_bilirubin <- function() {
   vignette <- "Levitt_2023_bilirubin"
   units <- list(time = "day", dosing = "mg", concentration = "mg/dL")
 
-  paper_specific_parameters <- c(
-    "fold_kin",
-    "lkm_cb",
-    "lkm_ub"
-  )
+  paper_specific_parameters <- c("fold_kin")
 
   compartmentData <- list(
     central_ub = list(analyte = "unconjugated bilirubin", units = "mg/dL", specimen = "plasma", verified = TRUE),

@@ -47,6 +47,8 @@ vanderAartvanderBeek_2021_dapagliflozin_uacr <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logratio_placebo")
+
   population <- list(
     species = "human",
     n_subjects = 48L,

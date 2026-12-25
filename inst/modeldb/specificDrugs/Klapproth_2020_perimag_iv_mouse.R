@@ -31,6 +31,8 @@ Klapproth_2020_perimag_iv_mouse <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c("lk_intestine_colon")
+
   compartmentData <- list(
     central = list(
       analyte = "89Zr-Perimag-COOH iron oxide nanoparticle",

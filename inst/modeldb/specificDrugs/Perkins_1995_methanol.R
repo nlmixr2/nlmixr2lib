@@ -42,6 +42,12 @@ Perkins_1995_methanol <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "bl_meoh",
+    "cinh",
+    "vvent"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "methanol", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "methanol", units = "mg", specimen = "whole blood", verified = TRUE)

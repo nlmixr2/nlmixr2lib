@@ -157,6 +157,12 @@ RuizMartinez_2022_nivolumab_qsp <- function() {
     "q_syn_T_APC_CTLA4_ipi",
     "q_syn_T_APC_CTLA4_ipi_CTLA4"
   )
+  paper_specific_parameters <- c(
+    "k_cell_clear",
+    "p0_50",
+    "p1_50",
+    "vol_cell"
+  )
 
   units <- list(
     time = "day",

@@ -9,6 +9,8 @@ Chang_2019_mAb_brain_mouse_pbpk <- function() {
   )
   dosing <- "plasma"
 
+  paper_specific_parameters <- c("lclup_brain")
+
   compartmentData <- list(
     vp_heart = list(analyte = "mAb", units = "nmol", specimen = "plasma", verified = TRUE),
     vp_lung = list(analyte = "mAb", units = "nmol", specimen = "plasma", verified = TRUE),

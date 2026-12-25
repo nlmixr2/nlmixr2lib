@@ -36,19 +36,9 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
   units <- list(time = "day", dosing = "radiation fraction (unit trigger)", concentration = "mm^3")
 
   paper_specific_parameters <- c(
-
-    "lgamma_rad_study1",
-
-    "lgamma_rad_study2",
-
-    "lgamma_rad_study3",
-
     "lv0_study1",
-
     "lv0_study2",
-
     "lv0_study3"
-
   )
 
   compartmentData <- list(

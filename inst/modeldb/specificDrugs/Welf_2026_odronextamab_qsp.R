@@ -65,8 +65,6 @@ Welf_2026_odronextamab_qsp <- function() {
     "lbcell_blood0",
     "lcs_mac0",
     "lcs_tcell0",
-    "lic50_inh",
-    "lic50_syn",
     "lkdact",
     "lkg_act",
     "lkg_b_blood",

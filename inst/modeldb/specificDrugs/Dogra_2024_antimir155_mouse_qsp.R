@@ -121,10 +121,42 @@ Dogra_2024_antimir155_mouse_qsp <- function() {
     "cis_tumor"
   )
   paper_specific_parameters <- c(
+    "a_am",
+    "a_mir",
+    "bl_cd8",
+    "bl_mir",
+    "bl_pd1",
+    "bl_pdl1",
+    "bl_tam",
+    "bl_tumor",
+    "clatezo",
+    "clchemo",
+    "clpembro",
+    "d_chemo",
+    "d_np",
+    "dx_cap",
+    "eps_cplx",
+    "eps_mir",
+    "g0_mir",
+    "g0_pd1",
+    "g0_pdl1",
+    "gamma0_cd8",
+    "gamma0_tam",
     "gamma0_tam_chen2021",
     "gamma0_tam_wang2018",
+    "gtran_mir",
     "kabs_ab",
-    "kabs_chemo"
+    "kabs_chemo",
+    "kcl_np",
+    "koff_atezo",
+    "koff_pembro",
+    "kon_atezo",
+    "kon_pembro",
+    "len_ic",
+    "sa_tumor",
+    "vatezo",
+    "vchemo",
+    "vpembro"
   )
 
   compartmentData <- list(

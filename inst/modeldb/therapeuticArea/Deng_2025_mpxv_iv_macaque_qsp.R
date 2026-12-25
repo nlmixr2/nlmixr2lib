@@ -42,6 +42,12 @@ Deng_2025_mpxv_iv_macaque_qsp <- function() {
   # tecovirimat (V_NI) follow the paper-specific compartment naming used by
   # Neant_2023_covid19_news2 and Dodds_2021_covid19_viralkinetic.
   paper_specific_compartments <- c("eclipse", "virus_ni")
+  paper_specific_parameters <- c(
+    "eps_tecovirimat",
+    "lc_max",
+    "mu_imm",
+    "phi_trans"
+  )
 
   units <- list(
     time = "day",

@@ -37,8 +37,6 @@ Mahadevan_2026_polymyxinB_mbm <- function() {
     "bact_r2"
   )
   paper_specific_parameters <- c(
-    "addSd_1010",
-    "addSd_936",
     "kslope_r_1010",
     "kslope_r_936",
     "kslope_s_1010",

@@ -30,14 +30,6 @@ Ho_2024_nicotine_placentaperfusion <- function() {
     "fetal_vein",
     "fetal_reservoir"
   )
-  paper_specific_parameters <- c(
-    "v_fc",
-    "v_fr",
-    "v_fv",
-    "v_ma",
-    "v_maternal_placenta",
-    "v_mr"
-  )
 
   # The reservoirs and the perfusate compartments hold the cell-culture media
   # perfusate, which is not a biological matrix in the specimen vocabulary;

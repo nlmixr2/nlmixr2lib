@@ -40,6 +40,14 @@ Lin_2025_methylenechloride_pbtk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "c_air",
+    "e_flow",
+    "k_renal",
+    "l_skin",
+    "vurine_ref"
+  )
+
   compartmentData <- list(
     a_blood = list(analyte = "methylene chloride", units = "ng", specimen = "whole blood", verified = TRUE),
     a_fat = list(analyte = "methylene chloride", units = "ng", specimen = "tissue", verified = TRUE),

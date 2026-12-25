@@ -44,6 +44,8 @@ vanderAartvanderBeek_2021_dapagliflozin_mgfr <- function() {
     )
   )
 
+  paper_specific_parameters <- c("cfb_placebo")
+
   population <- list(
     species = "human",
     n_subjects = 48L,

@@ -24,6 +24,10 @@ Katz_2024_argon_adultfemale_pbpk <- function() {
   # (Katz 2015 Figure 1, after Lockwood 2010). The richly perfused fat is
   # kept distinct from `a_fat` so that the pair reads symmetrically.
   paper_specific_compartments <- c("a_fat_richly_perfused", "a_fat_poorly_perfused")
+  paper_specific_parameters <- c(
+    "conc_air_pct",
+    "f_shunt"
+  )
 
   covariateData <- list()
 

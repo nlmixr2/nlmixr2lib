@@ -39,6 +39,11 @@ Kreig_2026_hiv_mouse_tom <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c(
+    "lmu_m",
+    "logitfphase1"
+  )
+
   population <- list(
     species = "mouse (humanized T-cell-only mouse, TOM; NSG background)",
     n_subjects = 8L,

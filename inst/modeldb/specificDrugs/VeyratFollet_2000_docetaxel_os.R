@@ -29,6 +29,8 @@ VeyratFollet_2000_docetaxel_os <- function() {
     concentration = "probability (sur is the survival probability, 0-1)"
   )
 
+  paper_specific_parameters <- c("pow_haz")
+
   compartmentData <- list(
     cumhaz = list(
       analyte = "cumulative hazard of death",

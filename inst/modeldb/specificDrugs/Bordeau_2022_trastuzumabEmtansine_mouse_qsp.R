@@ -117,25 +117,26 @@ Bordeau_2022_trastuzumabEmtansine_mouse_qsp <- function() {
     "dmab",
     "kgex",
     "killmin",
+    "koff_1he",
     "koff_trastuzumab",
     "koff_tubulin",
+    "kon_1he",
     "kon_trastuzumab",
     "kon_tubulin",
+    "p1",
+    "p2",
     "saa",
     "sab",
     "sac",
     "sad",
     "tub",
     "tv0_mm3",
-    "v_tumor_layer_a",
-    "v_tumor_layer_b",
-    "v_tumor_layer_d",
-    "v_tumor_layer_e",
     "vcih",
     "vctd",
     "vpih",
     "vptd",
-    "vsa"
+    "vsa",
+    "width_tumor_layer"
   )
 
   compartmentData <- list(

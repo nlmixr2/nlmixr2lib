@@ -40,6 +40,8 @@ vonAu_2026_thiacloprid_hazteca <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c("cw_uptake")
+
   compartmentData <- list(
     central = list(
       analyte = "thiacloprid",

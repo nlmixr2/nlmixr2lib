@@ -39,8 +39,6 @@ Schulz_2022_voriconazole_him <- function() {
     )
   )
 
-  paper_specific_parameters <- c("km_him")
-
   population <- list(
     species = "in vitro (pooled human intestine microsomes)",
     n_subjects = NA_integer_,

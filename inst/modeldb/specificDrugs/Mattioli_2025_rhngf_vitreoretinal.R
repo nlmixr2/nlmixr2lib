@@ -34,7 +34,9 @@ Mattioli_2025_rhngf_vitreoretinal <- function() {
   paper_specific_parameters <- c(
     "clr_retina",
     "clr_vitreous",
-    "k_transport"
+    "dose_vitreous",
+    "k_transport",
+    "rel_rate"
   )
 
   units <- list(

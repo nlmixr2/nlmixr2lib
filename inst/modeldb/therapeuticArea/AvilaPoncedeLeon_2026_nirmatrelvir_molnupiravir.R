@@ -41,12 +41,7 @@ AvilaPoncedeLeon_2026_nirmatrelvir_molnupiravir <- function() {
   paper_specific_parameters <- c(
     "k_central_lung_mol",
     "k_central_lung_nir",
-    "k_lung_central_mol",
-    "k_lung_central_nir",
-    "kel_mol",
-    "kel_nir",
-    "v_plasma_mol",
-    "v_plasma_nir"
+    "pvir"
   )
 
   dosing <- c("depot_nir", "depot_mol")

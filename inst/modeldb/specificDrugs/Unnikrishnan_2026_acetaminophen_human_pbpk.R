@@ -41,6 +41,13 @@ Unnikrishnan_2026_acetaminophen_human_pbpk <- function() {
   # BW for volumes) is written into model().
   covariateData <- list()
 
+  paper_specific_parameters <- c(
+    "kpbbb",
+    "lkgutabs",
+    "qcardiacc",
+    "qgfrc"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "acetaminophen", units = "umol", specimen = "administration site", verified = TRUE),
     gut = list(analyte = "acetaminophen", units = "umol", specimen = "tissue", verified = TRUE),

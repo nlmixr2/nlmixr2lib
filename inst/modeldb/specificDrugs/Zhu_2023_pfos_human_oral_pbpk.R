@@ -47,6 +47,13 @@ Zhu_2023_pfos_human_oral_pbpk <- function() {
     "intestine",
     "filtrate"
   )
+  paper_specific_parameters <- c(
+    "gec",
+    "kabsc",
+    "kunabsc",
+    "perfused_frac",
+    "qfilc"
+  )
 
   compartmentData <- list(
     plasma = list(analyte = "PFOS", units = "ng", specimen = "plasma", verified = TRUE),

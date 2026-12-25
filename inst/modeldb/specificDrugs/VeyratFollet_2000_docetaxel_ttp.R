@@ -27,6 +27,8 @@ VeyratFollet_2000_docetaxel_ttp <- function() {
     concentration = "probability (sur is the probability of remaining free of progression, 0-1)"
   )
 
+  paper_specific_parameters <- c("pow_haz")
+
   compartmentData <- list(
     cumhaz = list(
       analyte = "cumulative hazard of disease progression",

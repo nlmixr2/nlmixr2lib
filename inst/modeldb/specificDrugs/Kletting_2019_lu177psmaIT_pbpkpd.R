@@ -203,47 +203,22 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
   )
 
   paper_specific_parameters <- c(
-
     "abratio_kidney",
-
     "abratio_tumor",
-
     "kg_tumor1",
-
     "kg_tumor2",
-
     "kg_tumorrest",
-
     "kps_salgland",
-
     "krepair_kidney",
-
     "krepair_tumor",
-
-    "lq_kidney_density",
-
-    "lq_tumor1_density",
-
-    "lq_tumor2_density",
-
-    "lq_tumor_rest_density",
-
     "lrdens_tumor1",
-
     "lrdens_tumor2",
-
     "rfrac_gi",
-
     "rfrac_liver",
-
     "rfrac_prostate",
-
     "rfrac_spleen",
-
     "rfrac_tumorrest",
-
     "xk"
-
   )
 
   compartmentData <- list(

@@ -32,6 +32,14 @@ SanchezDengra_2021_zolpidem_rat_pbpk_mdck <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c(
+    "s_bbb",
+    "s_bcsfb",
+    "sc1",
+    "sc2",
+    "sc3"
+  )
+
   compartmentData <- list(
     central = list(analyte = "zolpidem", units = "ng", specimen = "plasma", verified = TRUE),
     brain = list(analyte = "zolpidem", units = "ng", specimen = "tissue", verified = TRUE),

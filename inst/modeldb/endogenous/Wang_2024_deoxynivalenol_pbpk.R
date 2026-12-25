@@ -130,7 +130,14 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     "blood",
     "auc"
   )
-  paper_specific_parameters <- c("pc_intestine_numerator")
+  paper_specific_parameters <- c(
+    "dint",
+    "fudon",
+    "k_ileum_large_intestine",
+    "k_jejunum_ileum",
+    "l3",
+    "vlm"
+  )
 
   population <- list(
     species = "human",

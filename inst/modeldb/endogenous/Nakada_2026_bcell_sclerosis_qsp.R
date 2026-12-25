@@ -180,13 +180,8 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     "kelm_rtx",
     "kkillpc_ineb",
     "kls",
-    "kp_bone_marrow_mp",
     "ktrans_afnb",
     "ktrans_gcb",
-    "mw_ineb",
-    "mw_rtx",
-    "q_bone_marrow",
-    "q_lymph_total",
     "qperi",
     "rd20",
     "sbw",
@@ -195,15 +190,7 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     "sigma1_rtx",
     "sigma2_ineb",
     "sigma2_rtx",
-    "sigmal",
-    "v_bone_marrow",
-    "v_le",
-    "v_lymph",
-    "v_peri_st",
-    "v_serum",
-    "v_slo",
-    "v_sys",
-    "v_ti"
+    "sigmal"
   )
 
   population <- list(

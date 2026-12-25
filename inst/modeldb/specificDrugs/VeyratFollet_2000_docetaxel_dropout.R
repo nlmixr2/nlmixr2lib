@@ -26,6 +26,8 @@ VeyratFollet_2000_docetaxel_dropout <- function() {
     concentration = "probability (sur is the probability of not having dropped out, 0-1)"
   )
 
+  paper_specific_parameters <- c("pow_haz")
+
   compartmentData <- list(
     cumhaz = list(
       analyte = "cumulative hazard of drop-out",

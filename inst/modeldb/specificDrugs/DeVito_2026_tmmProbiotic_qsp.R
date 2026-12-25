@@ -68,8 +68,11 @@ DeVito_2026_tmmProbiotic_qsp <- function() {
     "bact_co",
     "bact_si1",
     "eeq_tmm",
-    "km_bact",
-    "km_tmm"
+    "k_ct",
+    "k_gastric_emptying",
+    "vol_co1",
+    "vol_co2",
+    "vol_co3"
   )
 
   compartmentData <- list(

@@ -64,6 +64,12 @@ Salgado_2022_bevacizumab_renal_pbpk <- function() {
   # 2022 Eqs. A3 and A5, R_T,PT and R_T,TDLN); the registered location
   # suffixes for target states do not include a tumor or a lymph node.
   paper_specific_compartments <- c("total_target_tumor", "total_target_lnode")
+  paper_specific_parameters <- c(
+    "dln",
+    "f_fcrn_base",
+    "r0_lnode",
+    "r0_tumor"
+  )
 
   population <- list(
     species = "human",

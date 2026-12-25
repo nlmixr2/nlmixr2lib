@@ -29,6 +29,7 @@ Guo_2026_imipenem_biofilm <- function() {
 
   # In vitro assay state for imipenem concentration in broth (Cdrug_exp).
   paper_specific_compartments <- c("cdrug")
+  paper_specific_parameters <- c("neglog10ksr")
 
   compartmentData <- list(
     cdrug = list(

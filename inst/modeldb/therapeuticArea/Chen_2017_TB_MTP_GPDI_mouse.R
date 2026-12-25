@@ -26,6 +26,12 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lkfn",
+    "lksf",
+    "lksn"
+  )
+
   compartmentData <- list(
     depot_rif = list(analyte = "Rifampicin", units = NA_character_, specimen = "administration site", verified = FALSE),
     central_rif = list(analyte = "Rifampicin", units = NA_character_, specimen = "plasma", verified = FALSE),

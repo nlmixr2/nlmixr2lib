@@ -46,6 +46,10 @@ Menon_2024_parkinsonPathogenesis <- function() {
   )
   vignette <- "Menon_2024_parkinsonPathogenesis"
   paper_specific_compartments <- c("alpha_syn", "fagg", "pfree", "pcomplex", "ros")
+  paper_specific_parameters <- c(
+    "k3",
+    "k4"
+  )
 
   units <- list(
     time = "h",

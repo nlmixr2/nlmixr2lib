@@ -57,8 +57,7 @@ Lehmann_2024_retrorsine_rifampicin_pbpk <- function() {
     "fn_liver_int",
     "ke_rif_gut",
     "ke_rif_liver",
-    "ki_rif",
-    "km_ret"
+    "ki_rif"
   )
 
   covariateData <- list()

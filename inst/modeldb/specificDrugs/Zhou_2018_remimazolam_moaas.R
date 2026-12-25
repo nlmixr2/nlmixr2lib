@@ -40,6 +40,8 @@ Zhou_2018_remimazolam_moaas <- function() {
   # dCe/dt = keo * (Cp - Ce), which makes the effect state a concentration
   # rather than an amount. The category probabilities are algebraic in the
   # effect-site concentration and carry no ODE state of their own.
+  paper_specific_parameters <- c("b1")
+
   compartmentData <- list(
     central = list(analyte = "remimazolam", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "remimazolam", units = "mg", specimen = "plasma", verified = TRUE),

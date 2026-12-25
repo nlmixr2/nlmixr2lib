@@ -150,6 +150,12 @@ Chen_2023_fenitrothion_human_pbpk <- function() {
     "blood_mnp",
     "urine_mnp"
   )
+  paper_specific_parameters <- c(
+    "fup_fno",
+    "fupliver_fno",
+    "fupliver_fnt",
+    "mpb"
+  )
 
   population <- list(
     species = "human",

@@ -94,6 +94,10 @@ Song_2024_dexamethasone_sheep <- function() {
   # role: the fetal distribution compartment, the cortisol turnover state, and
   # the DSPC indirect-response state.
   paper_specific_compartments <- c("fetal", "cort", "dspc")
+  paper_specific_parameters <- c(
+    "cortbl",
+    "dspcbl"
+  )
 
   ini({
     # --- Maternal two-compartment DEX PK (Table 1, pregnant sheep column).

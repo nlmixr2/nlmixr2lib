@@ -28,6 +28,8 @@ Zuo_2024_enfortumab_trae_grade3_mmae <- function() {
     )
   )
 
+  paper_specific_parameters <- c("trae_grade3_intercept")
+
   population <- list(
     species = "human",
     n_subjects = 748L,

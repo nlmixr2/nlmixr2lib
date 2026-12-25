@@ -42,8 +42,6 @@ Alhadab_2020_venetoclax_ritonavir <- function() {
     )
   )
 
-  paper_specific_parameters <- c("ic50_rtv")
-
   compartmentData <- list(
     depot = list(analyte = "venetoclax", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "venetoclax", units = "mg", specimen = "plasma", verified = TRUE),

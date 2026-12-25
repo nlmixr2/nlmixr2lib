@@ -37,6 +37,18 @@ Pin_2026_ribociclib_human <- function() {
     "varr",
     "vdead"
   )
+  paper_specific_parameters <- c(
+    "c50arrest",
+    "c50kill",
+    "g2",
+    "hillarrest",
+    "hillkill",
+    "karrest",
+    "lambda_s",
+    "mm",
+    "pss",
+    "sss"
+  )
 
   units <- list(
     time = "h",

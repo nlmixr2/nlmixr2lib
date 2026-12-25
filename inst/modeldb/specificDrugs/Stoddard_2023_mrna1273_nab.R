@@ -28,6 +28,7 @@ Stoddard_2023_mrna1273_nab <- function() {
   paper_specific_parameters <- c(
     "conv_titer",
     "fold_evasion",
+    "ltprod",
     "sd_log10_titer"
   )
 

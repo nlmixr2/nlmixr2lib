@@ -98,6 +98,16 @@ Jenner_2026_MVBiTE_human_qsp <- function() {
 
   # Mechanistic QSP states that are not canonical nlmixr2lib compartments.
   paper_specific_compartments <- c("tumor", "dead", "virus", "bite", "tcell")
+  paper_specific_parameters <- c(
+    "alphab",
+    "alphav",
+    "dbite",
+    "ddead",
+    "dtcell",
+    "dvir",
+    "ebase",
+    "k_recruitment_t_cell"
+  )
 
   ini({
     # ---- tumour growth (Gompertzian) ----

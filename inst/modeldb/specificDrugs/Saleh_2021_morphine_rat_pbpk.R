@@ -44,7 +44,7 @@ Saleh_2021_morphine_rat_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("kpuu_ecf_highdose")
+  paper_specific_parameters <- c("f_trans")
 
   compartmentData <- list(
     central = list(analyte = "morphine", units = "ng", specimen = "plasma", verified = TRUE),

@@ -57,7 +57,10 @@ Koomen_2020_dapagliflozin_uacr <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lpower_pbo")
+  paper_specific_parameters <- c(
+    "alpha_pbo",
+    "lpower_pbo"
+  )
 
   population <- list(
     species = "human",

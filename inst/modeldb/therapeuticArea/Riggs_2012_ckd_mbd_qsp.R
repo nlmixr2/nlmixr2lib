@@ -90,6 +90,10 @@ Riggs_2012_ckd_mbd_qsp <- function() {
     "urineCa",
     "casrAgonist"
   )
+  paper_specific_parameters <- c(
+    "k3",
+    "k4"
+  )
 
   # buildModelDb() infers the registry's dosing column only from states
   # literally named "depot" or "central"; neither exists here. Exogenous

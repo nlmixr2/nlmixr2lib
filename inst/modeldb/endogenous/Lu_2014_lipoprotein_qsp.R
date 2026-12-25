@@ -64,6 +64,7 @@ Lu_2014_lipoprotein_qsp <- function() {
     "lk_cetp_hv",
     "lk_cetp_lh",
     "lk_dissoc",
+    "lk_hdl_fusion",
     "lk_holo_c",
     "lk_kidney",
     "lk_out_ldl",
@@ -73,17 +74,13 @@ Lu_2014_lipoprotein_qsp <- function() {
     "ln_alpha0",
     "lr_in",
     "lr_in_vldl",
-    "mw_apoa1",
-    "mw_fc",
     "n_aa_apoa1",
     "n_apoa1_nascent",
     "r_tg_ce",
     "scale_abca1",
     "scale_apoa1_syn",
     "scale_cetp",
-    "t_surf",
-    "v_ce",
-    "v_tg"
+    "t_surf"
   )
 
   units <- list(

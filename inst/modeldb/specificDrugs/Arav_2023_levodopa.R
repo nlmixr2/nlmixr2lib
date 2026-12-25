@@ -69,7 +69,6 @@ Arav_2023_levodopa <- function() {
     "fold_max",
     "hvilli_dist",
     "hvilli_prox",
-    "km_lnaa",
     "ldu",
     "lje",
     "phimax",

@@ -28,6 +28,8 @@ Zuo_2024_enfortumab_dose_adjustment_mmae <- function() {
     )
   )
 
+  paper_specific_parameters <- c("dose_adjustment_intercept")
+
   population <- list(
     species = "human",
     n_subjects = 748L,

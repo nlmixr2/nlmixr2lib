@@ -57,6 +57,8 @@ Kuroda_2026_betamethasone_horse <- function() {
   )
   dosing <- c("central", "depot_im", "depot_nasal")
 
+  paper_specific_parameters <- c("lfurine")
+
   compartmentData <- list(
     depot_im = list(analyte = "betamethasone", units = "ug/kg", specimen = "administration site", verified = TRUE),
     depot_nasal = list(analyte = "betamethasone", units = "ug/kg", specimen = "administration site", verified = TRUE),

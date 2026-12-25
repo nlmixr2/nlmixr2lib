@@ -49,11 +49,8 @@ Gu_2022_alteplase_qsp <- function() {
     "k_mg",
     "k_pai",
     "kleak",
-    "km_fbg",
-    "km_plg",
     "koff_ap",
     "kon_ap",
-    "mw_tpa",
     "vrel"
   )
 

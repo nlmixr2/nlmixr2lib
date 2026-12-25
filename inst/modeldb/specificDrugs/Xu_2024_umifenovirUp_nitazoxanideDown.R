@@ -49,12 +49,6 @@ Xu_2024_umifenovirUp_nitazoxanideDown <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "ic50_nitazoxanide_quad",
-    "ic50_nitazoxanide_slope",
-    "ic50_umifenovir"
-  )
-
   population <- list(
     species = "in vitro (Vero E6 African green monkey kidney cells; SARS-CoV-2)",
     n_subjects = 36L,
