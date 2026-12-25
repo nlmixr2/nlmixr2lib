@@ -1,0 +1,292 @@
+---
+title: "Whole-body retinol kinetics in children (Ford 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Whole-body retinol kinetics in children (Ford 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Ford 2020 applied model-based compartmental analysis and a "super-child"
+design to estimate whole-body retinol (vitamin A) kinetics and vitamin A total
+body stores (TBS) in young children from three lower-income countries, the
+GloVitAS project. Each child ingested an oral `[13C10]`retinyl acetate tracer
+dose and contributed 1 or 2 blood samples between 6 h and 28 d; the per-child
+fractions of dose in plasma retinol were pooled into one composite
+(group-geometric-mean) curve per country and fitted deterministically with
+WinSAAM. There is no between-subject variability and no residual-error model:
+the deliverable is one set of group typical values per country.
+
+The three country arms were fitted jointly with a partially-parallel model that
+shared most parameters across groups; the final parameters are Ford 2020
+Table 1. This package ships one model file per country arm, each carrying that
+arm's Table 1 column:
+
+```{r models}
+mods <- c(
+  Bangladesh  = "Ford_2020_retinol_bangladesh",
+  Philippines = "Ford_2020_retinol_philippines",
+  Guatemala   = "Ford_2020_retinol_guatemala"
+)
+cat(rxode2::rxode(readModelDb(mods[["Philippines"]]))$reference)
+```
+
+* Article: [J Nutr 2020;150(1):186-197](https://doi.org/10.1093/jn/nxz225)
+
+The model structure (Ford 2020 Figure 1): an oral tracer enters an absorption
+delay (chylomicron digestion and processing until hepatocyte uptake), reaches a
+hepatocyte pool, is secreted bound to retinol-binding protein into a plasma
+pool (the sampling site), and exchanges with a larger exchangeable
+extravascular store (retinyl esters) and a smaller exchangeable store.
+Irreversible loss occurs from the larger store and from plasma to
+non-recycling tissues.
+
+# Population
+
+The three arms differ in age, dietary vitamin A intake, and vitamin A stores
+(Ford 2020 Results "Group characteristics"):
+
+```{r population}
+pop <- lapply(mods, function(m) {
+  p <- readModelDb(m)()$population
+  data.frame(
+    Arm = p$regions,
+    N = p$n_subjects,
+    Age = p$age_range,
+    `Mean weight` = p$weight_median,
+    check.names = FALSE
+  )
+})
+do.call(rbind, pop) |>
+  dplyr::rename("Region" = "Arm") |>
+  knitr::kable(row.names = FALSE)
+```
+
+Group mean plasma retinol concentrations were 0.785, 1.02, and 1.24 umol/L and
+geometric-mean dietary vitamin A intakes were 352, 727, and 764 ug retinol
+activity equivalents (RAE)/d for the Bangladeshi, Filipino, and Guatemalan
+children, respectively. Model-predicted TBS (Ford 2020 Table 2) was 198, 533,
+and 1062 umol. The full `population` metadata for any arm is available via
+`readModelDb("<model>")()$population`.
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments beside each `ini()`
+entry. All fractional transfer coefficients `L(I,J)` (fraction of retinol in
+compartment J moved to compartment I per day) and the absorption delay time
+`DT(3)` are Ford 2020 Table 1 (partially-parallel model). The steady-state
+plasma pool mass `M(5)` and extravascular masses `M(6)`, `M(7)` used to derive
+the retinol-isotope-dilution (RID) coefficient below are Ford 2020 Table 2 and
+the Supplemental WinSAAM deck.
+
+| Parameter | Bangladesh | Philippines | Guatemala | Source |
+|-----------|-----------|-------------|-----------|--------|
+| `DT(3)` absorption delay, d | 0.206 | 0.206 | 0.206 | Table 1 |
+| `L(4,3)` absorbed fraction | 0.8 | 0.8 | 0.8 | Table 1 |
+| `L(5,4)` hepatocyte -> plasma | 2.15 | 1.22 | 1.22 | Table 1 |
+| `L(6,5)` plasma -> larger store | 12.3 | 12.3 | 12.3 | Table 1 |
+| `L(5,6)` larger store -> plasma | 0.0217 | 0.00884 | 0.00884 | Table 1 |
+| `L(7,5)` plasma -> smaller store | 13.9 | 3.07 | 3.07 | Table 1 |
+| `L(5,7)` smaller store -> plasma | 1.59 | 0.340 | 0.340 | Table 1 |
+| `L(10,6)` loss from larger store | 0.00246 | 0.00194 | 0.00108 | Table 1 |
+| `L(8,5)` plasma -> non-recycling loss (fixed) | 1.30 | 2.21 | 1.34 | Table 1 |
+| `M(5)` plasma retinol pool, umol | 0.382 | 0.462 | 0.848 | Table 2 / deck |
+| `M(6)` larger store, umol | 195 | 529 | 1054 | Table 2 / deck |
+| `M(7)` smaller store, umol | 3.34 | 4.17 | 7.65 | Table 2 / deck |
+
+# Simulation of the tracer response
+
+The oral tracer dose is normalised to 1 and administered into the first
+absorption-delay sub-element, so every state is a fraction of dose and the
+plasma state is directly the observed quantity. The model has no random
+effects, so a single deterministic solve per arm reproduces the group curve.
+
+```{r simulate}
+sim_arm <- function(model_name, tmax = 40) {
+  mod <- rxode2::rxode2(readModelDb(model_name))
+  ev <- rxode2::et(amt = 1, cmt = "absorb1")
+  ev <- rxode2::et(ev, seq(0, tmax, length.out = 801))
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  data.frame(time = s$time, frac_dose_plasma = s$plasma)
+}
+
+pred <- dplyr::bind_rows(
+  lapply(names(mods), function(a) {
+    d <- sim_arm(mods[[a]])
+    d$Arm <- a
+    d
+  })
+)
+```
+
+## Replicate Figure 2: observed vs predicted plasma tracer
+
+The composite (super-child) observed geometric-mean plasma fractions of dose
+are taken from the Supplemental WinSAAM deck (the `H DAT` blocks, one per arm).
+Overlaying them on the simulated curves reproduces Ford 2020 Figure 2 (plasma
+fraction of dose vs time).
+
+```{r observed}
+observed <- dplyr::tribble(
+  ~Arm,          ~time,         ~frac_dose_plasma,
+  "Philippines", 0.24819662,    0.026361583,
+  "Philippines", 0.369220693,   0.04586997,
+  "Philippines", 0.493377025,   0.043454498,
+  "Philippines", 0.9580861,     0.027169027,
+  "Philippines", 1.963451096,   0.009556731,
+  "Philippines", 3.995176137,   0.002181794,
+  "Philippines", 6.993033117,   0.001045432,
+  "Philippines", 10.92628846,   0.000553514,
+  "Philippines", 15.93270898,   0.000522024,
+  "Philippines", 21.95402784,   0.000388812,
+  "Philippines", 28.03872142,   0.000352375,
+  "Bangladesh",  0.255070515,   0.039304484,
+  "Bangladesh",  0.379283989,   0.054793611,
+  "Bangladesh",  0.498899587,   0.046096319,
+  "Bangladesh",  0.993991584,   0.019386832,
+  "Bangladesh",  2.001794497,   0.015871874,
+  "Bangladesh",  3.927820427,   0.003016679,
+  "Bangladesh",  6.993672175,   0.001439822,
+  "Bangladesh",  10.99022327,   0.00094098,
+  "Bangladesh",  16.00226079,   0.001032172,
+  "Bangladesh",  22.00956505,   0.001148056,
+  "Bangladesh",  28.04110436,   0.001200537,
+  "Guatemala",   0.253637423,   0.035501178,
+  "Guatemala",   0.368441789,   0.044641924,
+  "Guatemala",   0.491466246,   0.045459892,
+  "Guatemala",   1.022452771,   0.026679538,
+  "Guatemala",   2.050807582,   0.00975629,
+  "Guatemala",   3.992746907,   0.002251418,
+  "Guatemala",   7.116623055,   0.001131295,
+  "Guatemala",   11.05266214,   0.000565315,
+  "Guatemala",   16.06009991,   0.000534231,
+  "Guatemala",   22.04308722,   0.000400275,
+  "Guatemala",   28.13302869,   0.000506924
+)
+
+ggplot(pred, aes(time, frac_dose_plasma, colour = Arm)) +
+  geom_line() +
+  geom_point(data = observed, aes(time, frac_dose_plasma, colour = Arm)) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (days)",
+    y = "Fraction of dose in plasma retinol",
+    colour = "Arm",
+    title = "Ford 2020 Figure 2: observed (points) vs model (lines)"
+  ) +
+  theme_bw()
+```
+
+The simulated curves pass through the composite observed points for all three
+arms, matching the published fits.
+
+# Validation: RID coefficient FaS (Supplemental Table 3)
+
+Ford 2020 derived group-specific values of the composite coefficient `FaS` for
+use in a retinol-isotope-dilution equation. From the model,
+`FaS(t) = [F(6)t + F(7)t] * {[F(5)t / M(5)] / [(F(6)t + F(7)t) / (M(6) + M(7))]}`,
+which simplifies algebraically to `FaS(t) = (F(5)t / M(5)) * (M(6) + M(7))`,
+where `F(I)t` is the fraction of the tracer dose in compartment I at time t
+(Supplemental Table 3 footnote). Reproducing the published `FaS` values is a
+strong end-to-end check: it couples the whole simulated plasma trajectory to
+the steady-state masses.
+
+```{r fas}
+masses <- list(
+  Bangladesh  = c(M5 = 0.382, M6 = 195,  M7 = 3.34),
+  Philippines = c(M5 = 0.462, M6 = 529,  M7 = 4.17),
+  Guatemala   = c(M5 = 0.848, M6 = 1054, M7 = 7.65)
+)
+
+fas_at <- function(arm, t) {
+  s <- sim_arm(mods[[arm]])
+  f5 <- stats::approx(s$time, s$frac_dose_plasma, t)$y
+  m <- masses[[arm]]
+  (f5 / m[["M5"]]) * (m[["M6"]] + m[["M7"]])
+}
+
+reported <- dplyr::tribble(
+  ~time, ~Bangladesh, ~Philippines, ~Guatemala,
+  4,     1.58,        2.44,         2.93,
+  7,     0.673,       1.06,         1.31,
+  10,    0.578,       0.712,        0.882,
+  14,    0.559,       0.536,        0.670,
+  21,    0.542,       0.456,        0.575,
+  28,    0.525,       0.436,        0.555
+)
+
+fas_tab <- reported |>
+  tidyr::pivot_longer(-time, names_to = "Arm", values_to = "Reported") |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    Simulated = fas_at(Arm, time),
+    `Pct diff` = 100 * (Simulated - Reported) / Reported
+  ) |>
+  dplyr::ungroup()
+
+fas_tab |>
+  dplyr::mutate(dplyr::across(c(Reported, Simulated, `Pct diff`), \(x) round(x, 3))) |>
+  dplyr::rename("Time (d)" = time) |>
+  knitr::kable()
+```
+
+The simulated `FaS` values reproduce Supplemental Table 3 across all three arms
+and times. The differences are consistent with rounding of the three-significant-
+figure Table 1 parameters and Table 2 masses:
+
+```{r fas-gate}
+stopifnot(
+  # Deterministic reproduction; the gap is pure digitisation / rounding of the
+  # published 3-sig-fig parameters, so a tight bound is appropriate (see the
+  # repository's CRAN / cohort-assertion note).
+  max(abs(fas_tab$`Pct diff`)) < 5
+)
+```
+
+# Assumptions and deviations
+
+* **Non-recycling tissue loss modelled as first-order plasma loss.** Ford 2020
+  Figure 1 routes retinol lost irreversibly from plasma through a delay
+  component (component 8, `DT(8) = 75 min`, implemented in WinSAAM as an
+  8-element delay) before it leaves the system. Because that component never
+  recycles to any observed state, it is mathematically equivalent to a
+  first-order plasma loss at rate `L(8,5)` for every observable (plasma and the
+  two stores). The paper itself states that the value assigned to `DT(8)` does
+  not influence model results (Supplemental Methods). The 8-element loss delay
+  and the terminal loss accumulator are therefore not carried as states; the
+  loss term `L(8,5)` is applied directly to plasma.
+* **Unabsorbed loss not tracked.** The `L(0,3) = 0.2` unabsorbed fraction and
+  the `L(10,6)` and `L(8,5)` system losses leave the model as outflows with no
+  destination state, matching WinSAAM's loss compartment 0 / 10. Only the
+  states needed for the observed plasma curve and the derived masses are
+  carried.
+* **Absorption delay as an explicit 8-element chain.** `DT(3)` is a WinSAAM
+  delay element with `DN(3) = 8` sub-elements (Supplemental deck), reproduced
+  here as eight sequential compartments with per-element rate constant
+  `8 / DT(3)`, giving the exact mean delay. rxode2's analytical `transit()`
+  is a different (Savic) approximation and is not used.
+* **Partially-parallel parameters shared across arms.** `DT(3)`, `L(4,3)`,
+  `L(6,5)`, and (for Philippines and Guatemala) `L(5,4)`, `L(7,5)`, `L(5,7)`,
+  `L(5,6)` were constrained equal across the relevant groups in the joint fit;
+  each shipped file reproduces that group's resulting Table 1 column. The
+  Bangladesh arm has independent `L(5,4)`, `L(7,5)`, `L(5,7)`, `L(5,6)`, and all
+  three arms have an independent `L(10,6)` and a group-specific fixed `L(8,5)`.
+* **Masses are model inputs, not tracer-simulation outputs.** `M(5)`, `M(6)`,
+  `M(7)` come from the WinSAAM steady-state solution (Table 2 / deck) and are
+  used here only to derive `FaS`; the fraction-of-dose tracer model alone does
+  not fix the absolute masses.
+* **Deterministic group model.** No between-subject variability and no
+  residual-error model are present in the source (the super-child design pools
+  samples into one composite curve weighted by a fractional standard deviation
+  of 0.05), so none are encoded.
