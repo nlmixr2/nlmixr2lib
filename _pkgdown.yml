@@ -4452,10 +4452,8 @@ navbar:
         href: articles/Schoemaker_1996_low_molecular_weight_heparin_modeling.html
       - text: "Enoxaparin (Shenkoya 2026)"
         href: articles/Shenkoya_2026_enoxaparin.html
-      - text: "Enrofloxacin blackRockfish 13C (Jeong 2026)"
-        href: articles/Jeong_2026_enrofloxacin_blackRockfish.html
-      - text: "Enrofloxacin blackRockfish 22C (Jeong 2026)"
-        href: articles/Jeong_2026_enrofloxacin_blackRockfish.html
+      - text: "Enrofloxacin chicken (Sun 2026)"
+        href: articles/Sun_2026_enrofloxacin_chicken.html
       - text: "Enrofloxacin chicken (Temmerman 2021)"
         href: articles/Temmerman_2021_enrofloxacin_chicken.html
       - text: "Enrofloxacin chicken healthy (Li 2017)"
@@ -18146,6 +18144,7 @@ articles:
   - articles/Sun_2025_maribavir
   - articles/Sun_2025_paclitaxel
   - articles/Sun_2025_teicoplanin
+  - articles/Sun_2026_enrofloxacin_chicken
   - articles/Sun_2026_tilmicosin
   - articles/Sundell_2021_rifampicin
   - articles/Sundell_2025_balcinrenone
