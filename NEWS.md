@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Fors 2020 rifampicin, isoniazid, pyrazinamide and ethambutol tuberculosis QSP model ([doi:10.1371/journal.pcbi.1008107](https://doi.org/10.1371/journal.pcbi.1008107)) -- 58-state multi-drug host-immune, granuloma and mono-resistance systems pharmacology model (TBsim) for active pulmonary tuberculosis.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

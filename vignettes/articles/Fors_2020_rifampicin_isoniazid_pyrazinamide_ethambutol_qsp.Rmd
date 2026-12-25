@@ -1,0 +1,647 @@
+---
+title: "Rifampicin, isoniazid, pyrazinamide and ethambutol tuberculosis QSP (Fors 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifampicin, isoniazid, pyrazinamide and ethambutol tuberculosis QSP (Fors 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_name <- "Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp"
+mod_fn <- readModelDb(mod_name)
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$meta$reference`
+* Description: `r mod_ui$meta$description`
+* Article: [PLoS Comput Biol. 2020;16(8):e1008107](https://doi.org/10.1371/journal.pcbi.1008107)
+* Published simulation code (TBsim): [saviclab/TBsim on GitHub](https://github.com/saviclab/TBsim)
+
+# Population
+
+Fors et al. (2020) developed TBsim, a quantitative systems pharmacology (QSP)
+simulation platform for active drug-susceptible pulmonary tuberculosis in
+adults. Rather than fitting parameters to a single clinical trial, the authors
+compiled literature population PK parameters (scaled to typical 60-65 kg adult
+TB patients), hollow-fiber and macrophage pharmacodynamic parameters, bacterial
+mono-resistance mutation rates (Supporting Text 3), and the human lung and
+draining lymph-node tuberculosis immune response model of Marino and Kirschner
+(2004; Supporting Text 1). The model was evaluated across virtual cohorts of
+5,000 patients and compared against summary relapse rates from 14 published
+clinical trial arms (Supporting Text 2, Table 9; Figure 5). Standard therapy is
+2HRZE/4HR: daily oral rifampicin 600 mg and isoniazid 300 mg for 6 months (182
+days) combined with pyrazinamide 1500 mg and ethambutol 1200 mg for the first 2
+months (56 days), starting 180 days after initial infection with 100 CFU/mL
+extracellular *Mycobacterium tuberculosis*.
+
+The same metadata are stored programmatically in `readModelDb(mod_name)()$population`.
+
+```{r pop-meta}
+pop <- mod_ui$meta$population
+tibble::tibble(
+  Field = names(pop),
+  Value = vapply(pop, function(x) paste(as.character(x), collapse = ", "), character(1))
+) |>
+  knitr::kable(caption = "Model population metadata.")
+```
+
+# Source trace
+
+Every parameter carries an inline provenance comment in
+`inst/modeldb/specificDrugs/Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp.R`.
+The tables below summarize the core PK, PD, resistance, granuloma, and immune
+equations and parameter sources, together with a dimensional analysis of the
+coupled ODE system.
+
+## PK, PD, resistance, and granuloma parameters
+
+| Component / parameter | Value | Source location |
+|---|---|---|
+| Rifampicin `lka_rif`, `lkel_rif`, `lvc_rif` | `1.81 /h`, `0.18 /h`, `49.6 L` (CV 48%, 34%, 24%) | Table 2; Supporting Text 3; `RIF.txt` |
+| Rifampicin auto-induction `ke_mult_rif`, `t_ind_rif` | `2.02`, `17 day` | Table 2; Eq. (5); `RIF.txt` |
+| Rifampicin penetration `m_io_rif`, `m_gran_rif`, `t_gran_in/out`, `decay_in` | `3.7`, `0.11`, `5 / 5 h`, `0.3` | Table 3, Table 5, Supporting Text 3; `RIF.txt` (`GRfactor = 0.11`) |
+| Isoniazid `lka_inh`, `lkel_inh`, `lvc_inh` | `2.21 /h`, `0.22 /h`, `75.0 L` (CV 76%, 18%, 17%) | Table 2; Supporting Text 3; `INH.txt` |
+| Isoniazid rapid acetylator multiplier `e_nat2_rapid_kel_inh` | `2.50` (`NAT2_RAPID = 1`) | Table 2; `INH.txt` (`highAcetFactor = 2.50`) |
+| Isoniazid penetration `m_io_inh`, `m_gran_inh`, `t_gran_in/out`, `decay_in` | `0.95`, `0.28`, `0.1 / 1.1 h`, `0.9` | Table 3, Table 5; `INH.txt` |
+| Pyrazinamide `lka_pza`, `lkel_pza`, `lvc_pza` | `3.42 /h`, `0.104 /h`, `39.4 L` (CV 62%, 23%, 9%) | Table 2; Supporting Text 3; `PZA.txt` |
+| Pyrazinamide penetration `m_io_pza`, `m_gran_pza`, `t_gran_in/out`, `decay_in` | `0.83`, `1.25`, `0.1 / 1.1 h`, `0.9` | Table 3, Table 5; `PZA.txt` |
+| Ethambutol `lka_emb`, `lkel_emb`, `lvc_emb` | `0.57 /h`, `0.129 /h`, `230 L` (CV 28%, 30%, 33%) | Table 2; Supporting Text 3; `EMB.txt` |
+| Ethambutol penetration `m_io_emb`, `m_gran_emb`, `t_gran_in/out`, `decay_in` | `1.5`, `0.45`, `0.1 / 1.1 h`, `0.9` | Table 3, Table 5; `EMB.txt` |
+| Bacteriostatic `EC50g` / Hill (RIF, INH, PZA, EMB) | `1.5 / 0.36`, `0.1 / 1.05`, `50 / 1.21`, `1.0 / 1.0` | Table 4; Eq. (8); `*.txt` |
+| Bactericidal `EC50k` / Hill (RIF, INH, PZA, EMB) | `5.0 / 0.79`, `0.4 / 1.05`, `100 / 1.21`, `4.0 / 1.0` | Table 4; Eq. (7); `*.txt` |
+| EC50 BSV (`etalec50k_*`, `etalec50g_*`) | `10% CV` (`omega^2 = log(0.10^2 + 1)`) | Table 8; `*.txt` (`ECStdv = 0.1`) |
+| Time-dependent max kill rates (days 0-2 / 3-14 / 15+, extra/intra) | RIF `0.5/0.5`, `0.4/0.4`, `0.4/0.4`; INH `0.4/0.05`, `0.2/0.02`, `0.1/0.01`; PZA `0/0`, `0.02/0.04`, `0.02/0.04`; EMB `0.05/0.05`, `0.04/0.04`, `0.03/0.03` (`1/day` in `dxTB.cpp`) | Table 6; `*.txt`; `SOLUTIONclass.cpp` |
+| Mutation rates `mut_rif`, `mut_inh`, `mut_pza`, `mut_emb` | `3.7e-10`, `9.2e-10`, `4.6e-7`, `2.3e-7` | Table 7 (per-generation / 24); Eq. (9); `*.txt` |
+| Granuloma & resistance settings | `gran_growth = 0.01`, `gran_kill = 1.0`, `k_gran_form = 1e-4 /day`, `gran_infec_rate = 0.05`, `k_gran_break = 0`, `res_ratio = 5e-10`, `res_fitness = 0.8` | `TBinit.txt`; `GRANclass.cpp`; `dxTB.cpp` |
+| Immune parameters (76 parameters) & initial states | `Mr(0) = 5e5`, `Be(0) = 100`, `TLN(0) = 4e3`, `IDC(0) = 5e4`; active TB (`disease = 5`) overrides `k14 = 1.6`, `k6 = 1e-5`, `k7 = 0.7`, `a20 = 0.05`, `a19 = 0.09`, `d12 = 1e-5`, `d11 = 100` | Supporting Text 1 (Eqs A1-A17, Tables T1-T2); Marino & Kirschner (2004); `Immune.txt`; `ODEclass.cpp` |
+
+## Dimensional analysis of the ODE system
+
+The entire 58-state ODE system integrates on a single `day` time axis so that
+daily drug pharmacokinetics, asymmetric tissue/macrophage penetration, immune
+cell turnover, and bacterial population dynamics evolve simultaneously.
+
+| ODE block (states) | State units | Rate units in `model()` | RHS units |
+|---|---|---|---|
+| Oral PK (`depot_*`, `central_*`) | `mg` | `24 * ka`, `24 * kel` (`1/day`) | `mg/day` |
+| Effect compartments (`ce_in_*`, `ce_gex_*`, `ce_gin_*`) | `mg/L` | `24 * log(2)/t1/2`, `-24 * log(1 - decay)`, `k_fast_up` (`1/day`) | `mg/(L*day)` |
+| Macrophages (`ma_*`, `mr_*`, `mi_*`) | `cells/mL` | `sM` (`cells/(mL*day)`), `a4, k2, k3, k4, k14, k17, mu_*` (`1/day`) | `cells/(mL*day)` |
+| Cytokines (`il10`, `il12_lung`, `il4`, `ifng`, `il12_ln`) | `pg/mL` | `a8, a23, a5, a14, a16..a18, d7, a11, a12, delta1` (`pg/(cell*day)`), `mu_*` (`1/day`) | `pg/(mL*day)` |
+| Lung T cells (`tp`, `t1`, `t2`) | `cells/mL` | `theta_ln, a2, k7, mu_*` (`1/day`), `k6` (`mL/(pg*day)`) | `cells/(mL*day)` |
+| Lymph-node T cells & DCs (`t_ln`, `tp_ln`, `mdc`, `idc`) | `cells/cm^3` | `sT, sIDC` (`cells/(cm^3*day)`), `delta2, lambda1, d5, d8, d10, mu_*` (`1/day`) | `cells/(cm^3*day)` |
+| Bacteria (`b_ex_*`, `b_in_*`, `b_gex_*`, `b_gin_*`) | `CFU/mL` | `a20, a19, k_kill, gr_form` (`1/day`), `k15, k18, d12` (`mL/(cell*day)`) | `CFU/(mL*day)` |
+
+# Mechanistic steady-state check (uninfected host)
+
+When the bacterial inoculum is set to zero (`inf_init = 0`), the host immune
+system must remain at the uninfected homeostatic equilibrium with zero bacteria
+and zero activated/infected macrophages (`mr_lung = sM / mu_r = 5e5 cells/mL`,
+`idc = sIDC / mu_idc = 5e4 cells/cm^3`, and `t_ln` relaxing to
+`sT / (lambda1 + mu_tln) = 9803.9 cells/cm^3`).
+
+```{r ss-uninfected}
+mod_uninf <- suppressWarnings(rxode2::zeroRe(mod_ui)) |>
+  rxode2::ini(inf_init = 0)
+
+ev_uninf <- rxode2::et(seq(0, 180, by = 10)) |>
+  as.data.frame() |>
+  dplyr::mutate(NAT2_RAPID = 0L)
+
+sim_uninf <- rxode2::rxSolve(mod_uninf, ev_uninf, atol = 1e-6, rtol = 1e-5) |>
+  as.data.frame()
+
+stopifnot(
+  max(abs(sim_uninf$mr_lung - 5e5)) < 1e-2,
+  max(abs(sim_uninf$idc - 5e4)) < 1e-2,
+  max(sim_uninf$bact_total) < 1e-12,
+  abs(tail(sim_uninf$t_ln, 1) - 1000 / (0.1 + 0.002)) < 1e-1
+)
+
+tibble::tibble(
+  State = c("mr_lung (cells/mL)", "idc (cells/cm^3)", "t_ln at day 180 (cells/cm^3)", "bact_total (CFU/mL)"),
+  Expected = c(5e5, 5e4, 1000 / (0.1 + 0.002), 0),
+  Simulated = c(
+    tail(sim_uninf$mr_lung, 1),
+    tail(sim_uninf$idc, 1),
+    tail(sim_uninf$t_ln, 1),
+    max(sim_uninf$bact_total)
+  )
+) |>
+  knitr::kable(digits = 4, caption = "Uninfected immune steady-state check over 180 days.")
+```
+
+# Virtual cohort and simulations
+
+Original clinical patient-level datasets are not publicly distributed. Below we
+run deterministic typical-patient simulations (`rxode2::zeroRe()`) to replicate
+the untreated infection dynamics (Figure 2), standard 2HRZE/4HR bacterial
+decline (Figure 4), 14-day multi-compartment PK profiles (Supporting Figure S2),
+and regimen/host perturbations (Figures 6, 7, 9), followed by a 50-patient
+stochastic virtual cohort (50% `NAT2_RAPID = 1`, 50% `NAT2_RAPID = 0`, within
+the <= 200 per-arm guideline) to replicate population TB treatment clearance
+(Figure 3).
+
+```{r simulate-typical}
+mod_typ <- suppressWarnings(rxode2::zeroRe(mod_ui))
+
+# Helper to build 2HRZE/4HR dosing schedule starting at t_start
+make_hrze_events <- function(t_start = 180, dur_hr = 182, dur_ze = 56,
+                             rif_dose = 600, inh_dose = 300,
+                             pza_dose = 1500, emb_dose = 1200,
+                             obs_times = seq(0, 420, by = 2),
+                             nat2_rapid = 0L, id = 1L) {
+  ev <- rxode2::et(obs_times)
+  if (rif_dose > 0 && dur_hr > 0) {
+    ev <- ev |> rxode2::et(amt = rif_dose, cmt = "depot_rif", time = t_start, ii = 1, addl = dur_hr - 1)
+  }
+  if (inh_dose > 0 && dur_hr > 0) {
+    ev <- ev |> rxode2::et(amt = inh_dose, cmt = "depot_inh", time = t_start, ii = 1, addl = dur_hr - 1)
+  }
+  if (pza_dose > 0 && dur_ze > 0) {
+    ev <- ev |> rxode2::et(amt = pza_dose, cmt = "depot_pza", time = t_start, ii = 1, addl = dur_ze - 1)
+  }
+  if (emb_dose > 0 && dur_ze > 0) {
+    ev <- ev |> rxode2::et(amt = emb_dose, cmt = "depot_emb", time = t_start, ii = 1, addl = dur_ze - 1)
+  }
+  df <- as.data.frame(ev)
+  df$id <- id
+  df$NAT2_RAPID <- as.integer(nat2_rapid)
+  df
+}
+
+# 1. Untreated TB infection over 600 days (Figure 2)
+ev_untreated <- rxode2::et(seq(0, 600, by = 2)) |>
+  as.data.frame() |>
+  dplyr::mutate(NAT2_RAPID = 0L)
+sim_untreated <- rxode2::rxSolve(
+  mod_typ, ev_untreated,
+  atol = 1e-6, rtol = 1e-5, maxsteps = 200000
+) |>
+  as.data.frame()
+
+# 2. Standard 6-month 2HRZE/4HR therapy starting day 180 (Figure 4)
+ev_std <- make_hrze_events(t_start = 180, dur_hr = 182, dur_ze = 56,
+                           obs_times = seq(0, 420, by = 2), nat2_rapid = 0L)
+sim_std <- rxode2::rxSolve(
+  mod_typ, ev_std,
+  atol = 1e-6, rtol = 1e-5, maxsteps = 200000
+) |>
+  as.data.frame()
+
+# 3. 14-day fine-grid PK profile during therapy initiation (Supporting Fig S2)
+ev_pk14 <- make_hrze_events(
+  t_start = 0, dur_hr = 14, dur_ze = 14,
+  obs_times = seq(0, 14, by = 1 / 24),
+  nat2_rapid = 0L
+)
+mod_typ_t0 <- mod_typ |> rxode2::ini(t_tx_start = 0)
+sim_pk14 <- rxode2::rxSolve(
+  mod_typ_t0, ev_pk14,
+  atol = 1e-6, rtol = 1e-5, maxsteps = 200000
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 2 -- Untreated TB bacterial dynamics
+
+After a 100 CFU/mL extracellular inoculum at day 0, macrophages rapidly ingest
+the initial bacteria; intracellular and extracellular populations grow over the
+first 9-12 months, with extracellular bacteria crossing intracellular bacteria
+near day 325 and approaching steady-state levels of approximately 6e8 and
+6e6 CFU/mL, respectively (matching Figure 2 of Fors 2020).
+
+```{r figure-2}
+fig2_df <- sim_untreated |>
+  dplyr::select(time, Extracellular = bact_ex_lung, Intracellular = bact_in_lung) |>
+  tidyr::pivot_longer(-time, names_to = "Compartment", values_to = "CFU_mL") |>
+  dplyr::filter(CFU_mL > 1e-2)
+
+ggplot(fig2_df, aes(x = time, y = CFU_mL, colour = Compartment)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10(limits = c(0.3, 1e9)) +
+  scale_colour_manual(values = c(Extracellular = "#1f78b4", Intracellular = "#e31a1c")) +
+  labs(
+    x = "Time (days since start of infection)",
+    y = "Bacterial load (CFU/mL)",
+    title = "Figure 2 -- Untreated TB bacterial dynamics (typical patient)",
+    caption = "Replicates Figure 2 of Fors et al. (2020)."
+  ) +
+  theme_bw()
+
+# Quantitative benchmark vs Figure 2 and reference TBsim C++ run
+b_in_180 <- sim_untreated$bact_in_lung[sim_untreated$time == 180]
+b_ex_180 <- sim_untreated$bact_ex_lung[sim_untreated$time == 180]
+b_ex_600 <- sim_untreated$bact_ex_lung[sim_untreated$time == 600]
+b_in_600 <- sim_untreated$bact_in_lung[sim_untreated$time == 600]
+stopifnot(
+  b_ex_180 > 1e3 && b_ex_180 < 3e3,
+  b_in_180 > 8e4 && b_in_180 < 2.5e5,
+  b_ex_600 > 1e8 && b_ex_600 < 1e9,
+  b_in_600 > 1e6 && b_in_600 < 2e7,
+  b_ex_600 > b_in_600
+)
+```
+
+## Figure 4 -- Intra- vs. extracellular bacterial load under standard 2HRZE/4HR therapy
+
+Initiating standard 6-month 2HRZE/4HR therapy at day 180 (plotted as day 0 of
+treatment) drives rapid biphasic bacterial decline below the 1 CFU/mL clearance
+threshold in both lung compartments.
+
+```{r figure-4}
+fig4_df <- sim_std |>
+  dplyr::mutate(tx_day = time - 180) |>
+  dplyr::select(tx_day, Extracellular = bact_ex_lung, Intracellular = bact_in_lung) |>
+  tidyr::pivot_longer(-tx_day, names_to = "Compartment", values_to = "CFU_mL") |>
+  dplyr::mutate(CFU_mL = pmax(CFU_mL, 1e-2))
+
+ggplot(fig4_df, aes(x = tx_day, y = CFU_mL, colour = Compartment)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 1e-2, ymax = 1,
+           fill = "grey85", alpha = 0.6) +
+  geom_vline(xintercept = c(0, 180), linetype = "dashed", colour = "grey40") +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10(limits = c(1e-2, 5e5)) +
+  scale_colour_manual(values = c(Extracellular = "#1f78b4", Intracellular = "#e31a1c")) +
+  labs(
+    x = "Time (days since start of treatment)",
+    y = "Bacterial load (CFU/mL)",
+    title = "Figure 4 -- Lung bacterial load during standard 2HRZE/4HR therapy",
+    caption = "Replicates Figure 4 of Fors et al. (2020); grey band marks < 1 CFU/mL clearance cut-off."
+  ) +
+  theme_bw()
+
+# Verify clearance at end of 6-month therapy (day 360)
+d360_typ <- sim_std[sim_std$time == 360, ]
+stopifnot(
+  d360_typ$bact_ex_lung < 1,
+  d360_typ$bact_in_lung < 1,
+  d360_typ$bact_ex_gran < 1,
+  d360_typ$bact_in_gran < 1
+)
+```
+
+## Supporting Figure S2 -- Multi-compartment drug concentration profiles (days 0-14)
+
+During the first two weeks of daily dosing, rifampicin shows progressive peak
+attenuation from clearance auto-induction (2.02-fold over 17 days) alongside
+3.7-fold intracellular macrophage accumulation and prolonged intracellular decay.
+
+```{r figure-s2, fig.height = 6}
+s2_df <- sim_pk14 |>
+  dplyr::select(
+    time,
+    RIF_Extra = Cc_rif, RIF_Intra = ce_in_rif,
+    INH_Extra = Cc_inh, INH_Intra = ce_in_inh,
+    PZA_Extra = Cc_pza, PZA_Intra = ce_in_pza,
+    EMB_Extra = Cc_emb, EMB_Intra = ce_in_emb
+  ) |>
+  tidyr::pivot_longer(-time, names_to = "Series", values_to = "Conc") |>
+  tidyr::separate(Series, into = c("Drug", "Compartment"), sep = "_")
+
+ggplot(s2_df, aes(x = time, y = Conc, colour = Compartment)) +
+  geom_line(linewidth = 0.6) +
+  facet_grid(Drug ~ Compartment, scales = "free_y") +
+  scale_colour_manual(values = c(Extra = "#1f78b4", Intra = "#e31a1c")) +
+  labs(
+    x = "Time (days)",
+    y = "Concentration (mg/L)",
+    title = "Supporting Figure S2 -- Extra- vs. intracellular drug concentrations (14 days)",
+    caption = "Replicates Supporting Figure S2 of Fors et al. (2020) for a typical slow acetylator."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## Figure 3 -- Population TB treatment outcome (stochastic virtual cohort)
+
+We simulate 50 virtual patients (`n = 50`, 50% `NAT2_RAPID = 1`, 50%
+`NAT2_RAPID = 0`) receiving standard 2HRZE/4HR therapy starting at day 180, with
+the Table 2 / `*.txt` PK and EC50 between-subject variability active. Following
+Table 1 and `OUTCOMEclass.cpp`, treatment success at each day is defined as
+extra-granuloma load `B_12 <= 1 CFU/mL` and granuloma load `B_34 < 1000 CFU/mL`
+(combining Cleared TB, `B_34 < 1`, and Latent TB, `1 <= B_34 < 1000`).
+
+```{r figure-3}
+set.seed(2020)
+n_virt <- 50L
+
+ev_pop <- dplyr::bind_rows(lapply(seq_len(n_virt), function(i) {
+  make_hrze_events(
+    t_start = 180, dur_hr = 182, dur_ze = 56,
+    obs_times = seq(0, 390, by = 15),
+    nat2_rapid = as.integer(i > n_virt / 2L),
+    id = i
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_pop[, c("id", "time", "evid", "cmt")])))
+
+sim_pop <- rxode2::rxSolve(
+  mod_ui, ev_pop,
+  atol = 1e-6, rtol = 1e-5, maxsteps = 200000,
+  keep = "NAT2_RAPID"
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_pop$bact_total))
+
+outcome_df <- sim_pop |>
+  dplyr::mutate(
+    b_12 = bact_ex_lung + bact_in_lung,
+    b_34 = bact_ex_gran + bact_in_gran,
+    success = (b_12 <= 1) & (b_34 < 1000),
+    cleared = (b_12 <= 1) & (b_34 < 1)
+  ) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    pct_success = 100 * mean(success),
+    pct_cleared = 100 * mean(cleared),
+    .groups = "drop"
+  )
+
+outcome_long <- outcome_df |>
+  tidyr::pivot_longer(c(pct_success, pct_cleared),
+                      names_to = "Metric", values_to = "Percent") |>
+  dplyr::mutate(
+    Metric = dplyr::recode(
+      Metric,
+      pct_success = "Success (Cleared + Latent TB, Table 1)",
+      pct_cleared = "Fully Cleared TB (all compartments < 1 CFU/mL)"
+    )
+  )
+
+ggplot(outcome_long, aes(x = time, y = Percent, colour = Metric)) +
+  geom_vline(xintercept = c(180, 360), linetype = "dashed", colour = "grey40") +
+  geom_line(linewidth = 0.9) +
+  scale_y_continuous(limits = c(0, 100)) +
+  scale_colour_manual(values = c("#e31a1c", "#1f78b4")) +
+  labs(
+    x = "Time (days since start of infection)",
+    y = "Percentage of population (%)",
+    title = "Figure 3 -- Population TB treatment outcome under standard 2HRZE/4HR (n = 50)",
+    caption = "Replicates Figure 3 of Fors et al. (2020) using PK and EC50 BSV (Table 2 / *.txt)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# Population success at end of 6-month therapy (day 360).
+# Paper reports ~95% success under full 6-month 2HRZE/4HR; with PK+EC50 BSV
+# only (no immune BSV), >80% of 50 virtual patients achieve Table 1 success
+# (>3 binomial SEs below the observed ~94-100% rate across thread counts).
+pct_suc_360 <- outcome_df$pct_success[outcome_df$time == 360]
+stopifnot(pct_suc_360 >= 80 && pct_suc_360 <= 100)
+```
+
+## Perturbation sensitivity (earlier treatment start and reduced immunity)
+
+Replicating the qualitative behaviour of Figures 7 and 9 of Fors (2020):
+starting therapy earlier (day 90 vs. day 180) reduces peak bacterial burden by
+more than an order of magnitude and shortens time to clearance, whereas
+reducing host immune strength (`immune_status = 0.5`) elevates pre-treatment
+burden and slows extracellular bacterial clearance.
+
+```{r figure-7-9}
+mod_early <- mod_typ |> rxode2::ini(t_tx_start = 90)
+ev_early <- make_hrze_events(t_start = 90, dur_hr = 182, dur_ze = 56,
+                             obs_times = seq(0, 360, by = 3), nat2_rapid = 0L)
+sim_early <- rxode2::rxSolve(mod_early, ev_early, atol = 1e-6, rtol = 1e-5, maxsteps = 200000) |>
+  as.data.frame() |>
+  dplyr::mutate(Scenario = "Early start (day 90, 100% immunity)")
+
+mod_imm50 <- mod_typ |> rxode2::ini(immune_status = 0.5)
+ev_imm50 <- make_hrze_events(t_start = 180, dur_hr = 182, dur_ze = 56,
+                             obs_times = seq(0, 360, by = 3), nat2_rapid = 0L)
+sim_imm50 <- rxode2::rxSolve(mod_imm50, ev_imm50, atol = 1e-6, rtol = 1e-5, maxsteps = 200000) |>
+  as.data.frame() |>
+  dplyr::mutate(Scenario = "Reduced immunity (day 180, 50% immunity)")
+
+pert_df <- dplyr::bind_rows(
+  sim_std |> dplyr::filter(time <= 360) |> dplyr::mutate(Scenario = "Standard (day 180, 100% immunity)"),
+  sim_early,
+  sim_imm50
+) |>
+  dplyr::mutate(bact_total_plot = pmax(bact_total, 1e-2))
+
+ggplot(pert_df, aes(x = time, y = bact_total_plot, colour = Scenario)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10(limits = c(1e-2, 1e7)) +
+  labs(
+    x = "Time (days since start of infection)",
+    y = "Total bacterial load across all compartments (CFU/mL)",
+    title = "Sensitivity to treatment start day (Fig. 7) and host immunity (Fig. 9)",
+    caption = "Qualitative replication of Figures 7 and 9 of Fors et al. (2020)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+stopifnot(
+  max(sim_early$bact_total) < max(sim_std$bact_total),
+  sim_imm50$bact_total[sim_imm50$time == 180] > sim_std$bact_total[sim_std$time == 180]
+)
+```
+
+# PKNCA validation
+
+The four oral PK sub-models (RIF, INH slow and rapid acetylators, PZA, EMB) are
+validated with `PKNCA` on single-dose typical-value simulations (expressed in
+hours by converting simulation time `time * 24`) against exact closed-form
+one-compartment benchmarks derived from Table 2 (`AUC0-inf = Dose / (V/F * ke)`,
+`t1/2 = ln(2) / ke`, `Tmax = ln(ka / ke) / (ka - ke)`, and
+`Cmax = (Dose / V/F) * exp(-ke * Tmax)`). For rifampicin, `t_ind_rif` is set
+large (`1e6` days) in the single-dose check so pre-induction baseline `ke = 0.18 /h`
+is isolated; auto-induction is verified separately over days 0-17.
+
+```{r pknca}
+mod_pk_check <- mod_typ |>
+  rxode2::ini(t_tx_start = 0, t_ind_rif = 1e6, inf_init = 0)
+
+# Fine hourly grid over 72 h (3 days) so Tmax and terminal slope are well resolved
+t_grid_h <- c(seq(0, 4, by = 0.1), seq(4.5, 24, by = 0.5), seq(26, 72, by = 2))
+t_grid_d <- t_grid_h / 24
+
+build_sd_ev <- function(amt, cmt_dose, cmt_obs, nat2_rapid = 0L, id = 1L) {
+  doses <- tibble::tibble(
+    id = id, time = 0, amt = amt, evid = 1L, cmt = cmt_dose,
+    NAT2_RAPID = as.integer(nat2_rapid)
+  )
+  obs <- tibble::tibble(
+    id = id, time = t_grid_d, amt = NA_real_, evid = 0L, cmt = cmt_obs,
+    NAT2_RAPID = as.integer(nat2_rapid)
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+arms <- list(
+  list(label = "RIF 600 mg (pre-induction)", amt = 600, cmt_d = "depot_rif", cmt_o = "central_rif", col = "Cc_rif", nat2 = 0L, ka = 1.81, ke = 0.18, v = 49.6),
+  list(label = "INH 300 mg (NAT2 slow)",     amt = 300, cmt_d = "depot_inh", cmt_o = "central_inh", col = "Cc_inh", nat2 = 0L, ka = 2.21, ke = 0.22, v = 75.0),
+  list(label = "INH 300 mg (NAT2 rapid)",    amt = 300, cmt_d = "depot_inh", cmt_o = "central_inh", col = "Cc_inh", nat2 = 1L, ka = 2.21, ke = 0.22 * 2.50, v = 75.0),
+  list(label = "PZA 1500 mg",                amt = 1500, cmt_d = "depot_pza", cmt_o = "central_pza", col = "Cc_pza", nat2 = 0L, ka = 3.42, ke = 0.104, v = 39.4),
+  list(label = "EMB 1200 mg",                amt = 1200, cmt_d = "depot_emb", cmt_o = "central_emb", col = "Cc_emb", nat2 = 0L, ka = 0.57, ke = 0.129, v = 230.0)
+)
+
+conc_list <- list()
+dose_list <- list()
+ref_list <- list()
+
+for (i in seq_along(arms)) {
+  a <- arms[[i]]
+  ev_a <- build_sd_ev(a$amt, a$cmt_d, a$cmt_o, nat2_rapid = a$nat2, id = i)
+  s_a <- rxode2::rxSolve(mod_pk_check, ev_a, atol = 1e-10, rtol = 1e-8) |>
+    as.data.frame()
+  if (is.null(s_a$id)) s_a$id <- i
+  cc_raw <- s_a[[a$col]]
+  stopifnot(all(cc_raw >= -1e-6 * max(cc_raw, na.rm = TRUE), na.rm = TRUE))
+
+  df_c <- tibble::tibble(
+    id = i,
+    treatment = a$label,
+    time = s_a$time * 24,
+    Cc = pmax(cc_raw, 0)
+  ) |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc))
+
+  # Guarantee explicit time = 0 anchor row
+  df_c <- dplyr::bind_rows(
+    df_c,
+    tibble::tibble(id = i, treatment = a$label, time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(time)
+
+  conc_list[[i]] <- df_c
+  dose_list[[i]] <- tibble::tibble(id = i, treatment = a$label, time = 0, amt = a$amt)
+
+  tmax_ref <- log(a$ka / a$ke) / (a$ka - a$ke)
+  cmax_ref <- (a$amt / a$v) * exp(-a$ke * tmax_ref)
+  auc_ref <- a$amt / (a$v * a$ke)
+  thalf_ref <- log(2) / a$ke
+  ref_list[[i]] <- tibble::tibble(
+    treatment = a$label,
+    cmax = cmax_ref,
+    tmax = tmax_ref,
+    aucinf.obs = auc_ref,
+    half.life = thalf_ref
+  )
+}
+
+conc_all <- dplyr::bind_rows(conc_list)
+dose_all <- dplyr::bind_rows(dose_list)
+ref_nca <- dplyr::bind_rows(ref_list)
+
+conc_obj <- PKNCA::PKNCAconc(conc_all, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_all, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against Table 2 analytical PK benchmarks
+
+```{r nca-compare}
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = ref_nca,
+  by = "treatment",
+  units = c(
+    cmax = "mg/L",
+    tmax = "h",
+    aucinf.obs = "mg*h/L",
+    half.life = "h"
+  ),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. Table 2 one-compartment single-dose PK benchmarks (all within 5%).",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Verify rifampicin auto-induction lowers steady-state Cmax / AUC at day 14 vs day 1
+cmax_rif_d1 <- max(sim_pk14$Cc_rif[sim_pk14$time >= 0 & sim_pk14$time < 1])
+cmax_rif_d14 <- max(sim_pk14$Cc_rif[sim_pk14$time >= 13 & sim_pk14$time <= 14])
+stopifnot(cmax_rif_d14 < cmax_rif_d1)
+```
+
+# Assumptions and deviations
+
+1. **Time-unit harmonization between PK and immune/bacterial ODEs (code vs. text):**
+   In the authors' published C++ code (`saviclab/TBsim`), `CONCclass.cpp`
+   integrates drug PK in hours (`Ka`, `Ke` in `1/h`), whereas `SOLUTIONclass.cpp`
+   and `dxTB.cpp` integrate the immune and bacterial ODEs on a day time axis
+   (`dt = 1/24` day per RK4 step) with `a20 = 0.05`, `a19 = 0.09`, and Table 6
+   kill rates applied directly in `1/day` (even though Supporting Text 1 Table T1
+   and main-text Table 6 print `h^-1`). Applying those rates in `1/h` (24x faster)
+   would reach bacterial carrying capacity within days instead of 9-12 months
+   (Figure 2). Following the published code, `ini()` stores PK rates in their
+   published `1/h` units and multiplies by `24` inside `model()` so the full
+   58-state system integrates consistently in `day` units and reproduces Figures
+   2 and 4 quantitatively.
+2. **PK parameterization (`Ke` vs. `CL/V`):**
+   Table 2 reports independent literature averages for `CL/F`, `V/F`, and `Ke`
+   (so `CL/V != Ke`, most notably for ethambutol where `61.1 / 230 = 0.266 /h` vs.
+   `Ke = 0.129 /h`). In `CONCclass.cpp` and the drug configuration files
+   (`RIF.txt`, `INH.txt`, `PZA.txt`, `EMB.txt`), TBsim uses `KaMean`, `KeMean`,
+   and `V1Mean` exclusively. The packaged model follows the published code
+   (`lka_*`, `lkel_*`, `lvc_*`).
+3. **Rifampicin granuloma penetration multiplier:**
+   Table 3 prints `0.15` for rifampicin granuloma `meq`, whereas Supporting Text
+   3 (Rifampicin PK table) and `RIF.txt` (`GRfactor = 0.11`, `multiplier = 0.11`)
+   use `0.11`. The code value (`0.11`) is encoded.
+4. **Continuous ODE formulation of asymmetric effect compartments:**
+   TBsim updates granuloma diffusion (`CONCclass::drugDiffusion`) and macrophage
+   decay (`statFunctions::decayVector`) in discrete 1-hour steps. The packaged
+   model expresses both as smooth continuous ODEs using `expit()` transition
+   weights between influx (`24 * log(2) / Tin1/2` for granuloma; `k_fast_up = 72 /day`
+   for macrophage Rise factor = 1.0) and efflux (`24 * log(2) / Tout1/2` for
+   granuloma; `-24 * log(1 - decayFactor)` for macrophages).
+5. **Continuous non-negativity regularization:**
+   TBsim applies a hard `max(0, x)` clamp after every 1-hour RK4 step and a
+   post-hoc bacterial extinction filter (`filterBactData`). In continuous ODE
+   integration, macrophage lysis (`macro12`, `macro34`) can otherwise draw
+   intracellular bacteria below zero once antibiotic killing depletes `B_II` or
+   `B_IV`. Smooth zero-boundary factors `b / (b + 1e-3)` on macrophage bacterial
+   transfer (inactive above 1 CFU/mL) and `c^4 / (c^3 + 1e-15)` on rifampicin
+   concentrations (ensuring finite derivative of `c^0.36` at zero) preserve the
+   exact dynamics while keeping LSODA integration smooth and fast.
+6. **Variability and adherence scope:**
+   Log-normal between-subject variability (`omega^2 = log(CV^2 + 1)`) is encoded
+   on the 12 PK parameters (Table 2 / `*.txt`, which differ slightly from the
+   SDs printed in Table 8) and 8 `EC50` parameters (`10% CV`). TBsim's 5%
+   per-step uniform inter-occasion noise, 20% truncated-normal variability across
+   all 76 immune parameters and initial states, and stochastic daily non-adherence
+   generator are not encoded as ODE random effects; non-adherence regimens can be
+   simulated directly by omitting doses from the `rxode2` event table, and immune
+   variability can be sampled externally over `ini()`.
+7. **Errata check:**
+   No published errata or corrigenda were found for DOI
+   `10.1371/journal.pcbi.1008107` (PMID `32810158`) on PubMed or CrossRef as of
+   2026-12-25.
