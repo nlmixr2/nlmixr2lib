@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cheng 2011 BTEX (benzene, toluene, ethylbenzene, m-xylene) inhalation PBPK with shared-CYP2E1 competitive metabolism ([doi:10.1289/ehp.1103510](https://doi.org/10.1289/ehp.1103510)) -- rats (inhalation toxicokinetics).
+- Add Li 2012 DPDFT organotin antitumor complex rat IV PK ([doi:10.1155/2012/210682](https://doi.org/10.1155/2012/210682)) -- preclinical Wistar rats.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
