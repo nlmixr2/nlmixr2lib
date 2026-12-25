@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Altcheh 2014 benznidazole ([doi:10.1371/journal.pntd.0002907](https://doi.org/10.1371/journal.pntd.0002907)) -- children 2-12 years with Chagas disease, pooled with published adult data.
+- Add Schirm 2014 combined human erythropoiesis and granulopoiesis QSP model under growth factor (EPO derivatives, Filgrastim, Pegfilgrastim) and cytotoxic chemotherapy treatment ([doi:10.1186/1742-4682-11-24](https://doi.org/10.1186/1742-4682-11-24)) -- 87-ODE mechanistic model calibrated across 104 healthy-volunteer and oncology scenarios (CHOP/CHOEP, BEACOPP, EC-T/E-T-C, ESHAP).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
