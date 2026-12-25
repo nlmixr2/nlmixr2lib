@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sturrock 2018 bevacizumab + FOLFOX vascular tumour growth models ([doi:10.1038/s41598-018-29318-5](https://doi.org/10.1038/s41598-018-29318-5)) -- mice with HCT116 colorectal-cancer xenografts.
+- Add Ke 2018 grazoprevir multistrain HCV viral-dynamics QSP models with infected-cell cure and superinfection for Subjects 1-5 ([doi:10.1073/pnas.1805267115](https://doi.org/10.1073/pnas.1805267115)) -- adults with chronic HCV genotype 1a/1b infection on 7-day grazoprevir monotherapy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
