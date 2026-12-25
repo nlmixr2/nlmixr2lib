@@ -4648,6 +4648,10 @@ navbar:
         href: articles/Iwaki_2021_guselkumab.html
       - text: "Guselkumab (Yao 2018)"
         href: articles/Yao_2018_guselkumab.html
+      - text: "H56ic31 human qsp (Rhodes 2018)"
+        href: articles/Rhodes_2018_h56ic31_qsp.html
+      - text: "H56ic31 mouse qsp (Rhodes 2018)"
+        href: articles/Rhodes_2018_h56ic31_qsp.html
       - text: "HL2351 (Jung 2023)"
         href: articles/Jung_2023_fractal_kinetics.html
       - text: "HL2351 (Ngo 2020)"
@@ -14035,6 +14039,7 @@ articles:
   - articles/Revilla_2010_vancomycin
   - articles/Rezaee_2025_dextromethorphan
   - articles/Rhee_2022_sildenafil
+  - articles/Rhodes_2018_h56ic31_qsp
   - articles/Ribba_2022_ctdna_tumor_size
   - articles/Riccobene_2016_ceftaroline
   - articles/Riccobene_2017_ceftaroline

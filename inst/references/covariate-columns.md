@@ -5275,6 +5275,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Jakobsson_2026_velsecorat.R`.
 - **Notes:** Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings [[DOSE_REVEFENACIN_UG]], [[DOSE_EE_UG]]). The model consumes no dose events: the dose effect is applied from randomisation onward as a covariate.
 
+### DOSE_H56_UG (**canonical for the administered H56 tuberculosis vaccine antigen dose per vaccination in ug**)
+- **Description:** Administered H56 tuberculosis subunit vaccine antigen dose (Ag85B-ESAT-6-Rv2660c, formulated with constant IC31 adjuvant) per prime-boost vaccination, in ug. Constant within a subject across primary and booster vaccinations.
+- **Units:** ug
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** 5 ug (middle dose group in CB6F1 mice, Rhodes 2018 Table 1 and Supplementary Methods p. 31-32). Selects the mouse dose-group-stratified TEM-to-CM transition rate `beta_tem`: Low (`DOSE_H56_UG < 2.5`, covering 0.1, 0.5 and 1 ug) -> 0.23 /day; Middle (`2.5 <= DOSE_H56_UG <= 10`, covering 5 ug) -> 0.15 /day; High (`DOSE_H56_UG > 10`, covering 15 ug) -> 0.05 /day.
+- **Source aliases:**
+  - `Dose group` / `Dose` -- Rhodes 2018 Table 1 and Supplementary Table S1 (0.1, 0.5, 1, 5, and 15 ug H56 + 100 nmol IC31 in mice).
+- **Example models:** `Rhodes_2018_h56ic31_mouse_qsp.R`.
+- **Notes:** Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings [[DOSE_REVEFENACIN_UG]], [[DOSE_LYSERGIDE_UG]], [[DOSE_VELSECORAT_UG]]). The IS/ID model consumes no drug-amount dosing events: vaccination timing is time-driven via the Gaussian recruitment curve and revaccination window, and the antigen dose level acts as a categorical-band covariate on `beta_tem`.
+
 ### DOSE_CEFOTIAM_MG (**canonical for the administered cefotiam dose in milligrams**)
 - **Description:** Milligram dose of cefotiam administered in the current dosing interval, carried as a covariate so that a cumulative-urinary-recovery endpoint can be expressed as a PERCENT OF DOSE rather than as an amount. Time-varying across dosing intervals in a multiple-dose regimen; constant in the single-dose study that founds the name.
 - **Units:** mg
