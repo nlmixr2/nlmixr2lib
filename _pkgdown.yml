@@ -5422,6 +5422,8 @@ navbar:
         href: articles/Adamiszak_2025_fluconazole.html
       - text: "Fluconazole (Han 2013)"
         href: articles/Han_2013_fluconazole.html
+      - text: "Fluconazole (Hope 2019)"
+        href: articles/Hope_2019_fluconazole.html
       - text: "Fluconazole (Leroux 2018)"
         href: articles/Leroux_2018_fluconazole_micafungin.html
       - text: "Fluconazole (Mackova 2026)"
@@ -5446,22 +5448,8 @@ navbar:
         href: articles/Watt_2015_fluconazole.html
       - text: "Fluconazole (Zhang 2025)"
         href: articles/Zhang_2025_fluconazole.html
-      - text: "Fluconazole gmellonella calbicans clsi cfu (Kroustali 2026)"
-        href: articles/Kroustali_2026_fluconazole_gmellonella.html
-      - text: "Fluconazole gmellonella calbicans clsi surv (Kroustali 2026)"
-        href: articles/Kroustali_2026_fluconazole_gmellonella.html
-      - text: "Fluconazole gmellonella calbicans eucast cfu (Kroustali 2026)"
-        href: articles/Kroustali_2026_fluconazole_gmellonella.html
-      - text: "Fluconazole gmellonella calbicans eucast surv (Kroustali 2026)"
-        href: articles/Kroustali_2026_fluconazole_gmellonella.html
-      - text: "Fluconazole gmellonella cauris clsi cfu (Kroustali 2026)"
-        href: articles/Kroustali_2026_fluconazole_gmellonella.html
-      - text: "Fluconazole gmellonella cauris clsi surv (Kroustali 2026)"
-        href: articles/Kroustali_2026_fluconazole_gmellonella.html
-      - text: "Fluconazole gmellonella cauris eucast cfu (Kroustali 2026)"
-        href: articles/Kroustali_2026_fluconazole_gmellonella.html
-      - text: "Fluconazole gmellonella cauris eucast surv (Kroustali 2026)"
-        href: articles/Kroustali_2026_fluconazole_gmellonella.html
+      - text: "Fluconazole mouse (Hope 2019)"
+        href: articles/Hope_2019_fluconazole.html
       - text: "Flucytosine (Stott 2023)"
         href: articles/Stott_2023_flucytosine.html
       - text: "Fludarabine (Ivaturi 2017)"
@@ -16670,7 +16658,7 @@ articles:
   - articles/Hong_2025_datopotamab
   - articles/Hong_2026_datopotamab_exposure_response
   - articles/Hood_2021_medi7836
-  - articles/Hooper_2025_iohexol_iopamidol
+  - articles/Hope_2019_fluconazole
   - articles/Hopkins_2015_leflunomide
   - articles/Hopkins_2016_dasotraline
   - articles/Hopkins_2017_doxycycline
