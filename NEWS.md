@@ -2,9 +2,7 @@
 
 # development version
 
-- Add Levitt 2006 ramipril and ramiprilat whole-body PBPK ([doi:10.1186/1472-6904-6-1](https://doi.org/10.1186/1472-6904-6-1)) -- healthy young male adults; two-site time-dependent ACE binding.
-
-- Add Lin 2026 ciprofol probit for suppressing the cardiovascular response to tracheal intubation ([doi:10.2147/DDDT.S658705](https://doi.org/10.2147/DDDT.S658705)) -- adults aged 45-79 years with sufentanil-esketamine co-induction for elective surgery (registers the output `prob_no_cvresp_intubation`).
+- Add Klima 2026 tamoxifen, Z-endoxifen and Z4'-endoxifen ([doi:10.1002/cpt.70560](https://doi.org/10.1002/cpt.70560)) -- breast-cancer patients from the international CEPAM database (registers the `lcl_2d6` clearance arm, the `z4endox` / `totendox` metabolite suffixes, and the `NONADHERENT` / `CONMED_CYP2D6_INH_WEAKMOD` / `CONMED_CYP2D6_INH_STRONG` covariates).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
