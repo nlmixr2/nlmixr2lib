@@ -6,7 +6,7 @@
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
-- Add FDA 2009 ziprasidone population PK (sponsor) and concentration-QTcF (FDA reviewer) models from the NDA 20-825 pediatric supplement review ([FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020825_Ziprasidone_Clinpharm_PREA.pdf)) -- children and adolescents with bipolar I disorder, and pooled pediatric and adult patients.
+- Add FDA 2004 leflunomide (NDA 20-905 S-012 review, [Arava](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2004/020905_S012_ARAVA.pdf); same model as Shi 2005, [doi:10.1007/s10928-005-0049-8](https://doi.org/10.1007/s10928-005-0049-8)) -- children and adolescents with polyarticular course juvenile rheumatoid arthritis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
