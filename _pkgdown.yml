@@ -7568,6 +7568,8 @@ navbar:
         href: articles/Cheng_2021_paclitaxel_nanoMSC.html
       - text: "Paclitaxel tgi (Ojara 2023)"
         href: articles/Ojara_2023_paclitaxel_nsclc.html
+      - text: "Paclitaxel trastuzumab qsp (Jarrett 2019)"
+        href: articles/Jarrett_2019_paclitaxel_trastuzumab_qsp.html
       - text: "Pacmilimab qsp (Ippolito 2024)"
         href: articles/Ippolito_2024_pacmilimab_qsp.html
       - text: "Pacmilimab qsp (Ippolito 2024b)"
@@ -12865,6 +12867,7 @@ articles:
   - articles/Janssen_2023_pregnancy_cytotoxics
   - articles/Janssen_2025_rifapentine_isoniazid
   - articles/Jansson_2008_eflornithine
+  - articles/Jarrett_2019_paclitaxel_trastuzumab_qsp
   - articles/Jarugula_2025_apixaban
   - articles/Javidi_2026_psoriaticDisease_mbma
   - articles/Jaworowicz_2006_levalbuterol
