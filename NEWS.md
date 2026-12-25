@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sun 2015 marbofloxacin in vitro dynamic PK/PD, AUC24h/MIC and Cmax/MIC sigmoid Emax models ([doi:10.1186/s12917-015-0604-5](https://doi.org/10.1186/s12917-015-0604-5)) -- *Haemophilus parasuis* serovar 5 strain V5 in a one-compartment model of porcine marbofloxacin PK (registers `CMAX_MARBOFLOXACIN`).
+- Add Burger 2015 biphasic early-bactericidal-activity models of sputum log10 CFU for the six NC001 tuberculosis regimens: bedaquiline, bedaquiline + pyrazinamide, bedaquiline + pretomanid, pretomanid + pyrazinamide, pretomanid + pyrazinamide + moxifloxacin, and Rifafour (HRZE) ([doi:10.1080/10543406.2014.971170](https://doi.org/10.1080/10543406.2014.971170)) -- adults with smear-positive pulmonary tuberculosis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

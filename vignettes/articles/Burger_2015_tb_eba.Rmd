@@ -1,0 +1,353 @@
+---
+title: "Early bactericidal activity of six TB regimens: biphasic log10 CFU models (Burger 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Early bactericidal activity of six TB regimens: biphasic log10 CFU models (Burger 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Burger and Schall (2015) propose a biphasic nonlinear regression model for
+the decline in sputum colony-forming-unit (CFU) count of *Mycobacterium
+tuberculosis* during a 14-day early-bactericidal-activity (EBA) trial. They
+fit it as a Bayesian nonlinear mixed-effects model (OpenBUGS) to the NC001
+trial (Diacon et al. 2012), in which 85 patients were randomized to six
+regimens. The primary model ("Model 1": Student t residuals, "default"
+Wishart prior) is fitted jointly to all six arms, but every parameter
+(means, between-subject covariance, node, smoothness, residual scale and
+degrees of freedom) is arm-specific, so the arms share no parameter. The
+library therefore carries one model per arm:
+
+| Model | NC001 arm | Regimen |
+|---|---|---|
+| `Burger_2015_bedaquiline_bacterialload` | J | bedaquiline (TMC207) |
+| `Burger_2015_bedaquiline_pyrazinamide_bacterialload` | J-Z | bedaquiline + pyrazinamide |
+| `Burger_2015_bedaquiline_pretomanid_bacterialload` | J-Pa | bedaquiline + pretomanid (PA-824) |
+| `Burger_2015_pretomanid_pyrazinamide_bacterialload` | Pa-Z | pretomanid + pyrazinamide |
+| `Burger_2015_pretomanid_pyrazinamide_moxifloxacin_bacterialload` | Pa-Z-M | pretomanid + pyrazinamide + moxifloxacin |
+| `Burger_2015_hrze_bacterialload` | Rifafour | Rifafour e-275 (rifampicin, isoniazid, pyrazinamide, ethambutol) |
+
+* Citation: `r rxode2::rxode(readModelDb("Burger_2015_bedaquiline_bacterialload"))$reference`
+* Article: <https://doi.org/10.1080/10543406.2014.971170>
+
+The rate of decline of log10 CFU moves from an early rate $\lambda_1$ to a
+late rate $\lambda_2$ along a hyperbolic tangent (Equation 12),
+
+$$
+\lambda(t) = \frac{\lambda_1 + \lambda_2}{2} + \frac{\lambda_2 - \lambda_1}{2}
+\tanh\!\left(\frac{t - \kappa}{\gamma}\right),
+$$
+
+and integrating it from 0 to $t$ (Equations 13 and 14) gives
+
+$$
+\log_{10} \text{CFU}(t) = \alpha - \beta_1 t - \beta_2 \gamma
+\ln\!\left(\frac{\cosh((t - \kappa)/\gamma)}{\cosh(\kappa/\gamma)}\right),
+\qquad \beta_1 = \frac{\lambda_1 + \lambda_2}{2},\;
+\beta_2 = \frac{\lambda_2 - \lambda_1}{2}.
+$$
+
+$\kappa$ is the node (days), $\gamma$ the width of the transition (days),
+and the bilinear model is the limit $\gamma \to 0$. A negative $\beta_2$
+means a fast early decline followed by a slower one; a positive $\beta_2$
+the reverse. In Model 1 (Equation 15) $\alpha$, $\beta_1$, $\beta_2$ carry
+additive multivariate-normal random effects, $\kappa$ and $\gamma$
+truncated-normal ones (bounds 2 to 11 and 0.1 to 2 days), and the residual
+is Student t.
+
+# Population
+
+NC001 enrolled adults with sputum-smear-microscopy-positive pulmonary
+tuberculosis: 15 per experimental arm and 10 on Rifafour, 85 in total
+(Burger 2015 Table 1). Overnight sputum was collected daily from Day -2 to
+Day 14. Model 1 used all randomized patients of each arm (Table 4), and
+zero counts were treated as left-censored at log10 CFU < 1. The doses are
+those of NC001 (Diacon et al. 2012); Burger 2015 does not restate them, and
+the models have no dose input.
+
+# Source trace
+
+| Quantity | Source | Encoded as |
+|---|---|---|
+| Biphasic structure | Equations 12-15 | `model()` |
+| $\alpha$, $\beta_1$, $\beta_2$, $\kappa$, $\gamma$ per arm | Supplementary Table B.1 (posterior means) | `e0_cfu`, `slope_avg_cfu`, `slope_hdiff_cfu`, `node_time`, `node_width` |
+| $\lambda_1$, $\lambda_2$ per arm | Supplementary Table B.1 | derived `slope1_cfu`, `slope2_cfu` (checked below) |
+| Bounds of $\kappa$ (2, 11) and $\gamma$ (0.1, 2) | Section 3.1 | comments only |
+| Between-subject variance of $\beta_2$ | Table B.1 rows $\beta_{2f}$ and $\beta_2$ (back-solved) | `etaslope_hdiff_cfu` |
+| Covariance of $\alpha$, $\beta_1$; variances of $\kappa$, $\gamma$ | not reported | `fixed(0)` |
+| Residual scale and degrees of freedom (Student t) | not reported | `addSd_log_cfu = fixed(0)` |
+| EBA(0-2), EBA(2-14), EBA(0-14) per arm | Table 4 | validation targets below |
+
+The supplementary material is the authors' file deposited with the article
+(Taylor & Francis figshare, doi:10.6084/m9.figshare.1206367).
+
+```{r models}
+arms <- tibble::tribble(
+  ~arm,       ~model,
+  "J",        "Burger_2015_bedaquiline_bacterialload",
+  "J-Z",      "Burger_2015_bedaquiline_pyrazinamide_bacterialload",
+  "J-Pa",     "Burger_2015_bedaquiline_pretomanid_bacterialload",
+  "Pa-Z",     "Burger_2015_pretomanid_pyrazinamide_bacterialload",
+  "Pa-Z-M",   "Burger_2015_pretomanid_pyrazinamide_moxifloxacin_bacterialload",
+  "Rifafour", "Burger_2015_hrze_bacterialload"
+)
+arms$arm <- factor(arms$arm, levels = arms$arm)
+mods <- lapply(arms$model, function(m) rxode2::rxode(readModelDb(m)))
+names(mods) <- as.character(arms$arm)
+```
+
+# Typical-value check
+
+## Rates of decline (Table B.1)
+
+Table B.1 prints $\lambda_1$ and $\lambda_2$ alongside $\beta_1$ and
+$\beta_2$. The model derives them as $\beta_1 \mp \beta_2$; the printed
+values must agree to rounding.
+
+```{r lambda-check}
+tv_solve <- function(mod, times) {
+  ev <- data.frame(id = 1L, time = times, evid = 0L, amt = 0)
+  # zeroRe() reports every eta it zeroes; the message is expected here.
+  suppressMessages(rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame"))
+}
+
+lam_pub <- tibble::tribble(
+  ~arm,       ~lambda1, ~lambda2,
+  "J",        -0.002,   0.164,
+  "J-Z",       0.066,   0.167,
+  "J-Pa",      0.105,   0.095,
+  "Pa-Z",      0.179,   0.119,
+  "Pa-Z-M",    0.316,   0.209,
+  "Rifafour",  0.155,   0.146
+)
+
+lam_mod <- bind_rows(lapply(names(mods), function(a) {
+  s <- tv_solve(mods[[a]], 0)
+  tibble(arm = a, lambda1_model = s$slope1_cfu, lambda2_model = s$slope2_cfu)
+}))
+lam_chk <- left_join(lam_pub, lam_mod, by = "arm")
+knitr::kable(lam_chk, digits = 3)
+# Both sides come from the same rounded Table B.1 row (three decimals), so
+# they can differ by at most one unit in the last place.
+stopifnot(
+  all(abs(lam_chk$lambda1 - lam_chk$lambda1_model) <= 0.0015),
+  all(abs(lam_chk$lambda2 - lam_chk$lambda2_model) <= 0.0015)
+)
+```
+
+## Early bactericidal activity (Table 4)
+
+$\text{EBA}(t_1 - t_2) = (\log_{10}\text{CFU}(t_1) - \log_{10}\text{CFU}(t_2)) / (t_2 - t_1)$
+(Equation 2). Table 4 gives the posterior means of the EBA of the mean
+curve for each arm. The typical-value solve evaluates the curve at the
+posterior means of the parameters; because the curve is nonlinear in
+$\kappa$ and $\gamma$, whose posteriors are wide, the two can differ
+slightly, so the check allows 0.01 log10 CFU/day (about 7% of a typical
+EBA). A mis-transcribed intercept, slope or node moves an EBA by several
+times that.
+
+```{r eba-check}
+eba_pub <- tibble::tribble(
+  ~arm,       ~eba_0_2, ~eba_2_14, ~eba_0_14,
+  "J",        -0.002,   0.086,     0.074,
+  "J-Z",       0.069,   0.144,     0.133,
+  "J-Pa",      0.105,   0.100,     0.101,
+  "Pa-Z",      0.179,   0.149,     0.154,
+  "Pa-Z-M",    0.313,   0.238,     0.248,
+  "Rifafour",  0.154,   0.145,     0.146
+)
+
+eba_mod <- bind_rows(lapply(names(mods), function(a) {
+  s <- tv_solve(mods[[a]], c(0, 2, 14))
+  y <- s$log_cfu
+  tibble(
+    arm = a,
+    eba_0_2_model = (y[1] - y[2]) / 2,
+    eba_2_14_model = (y[2] - y[3]) / 12,
+    eba_0_14_model = (y[1] - y[3]) / 14
+  )
+}))
+eba_chk <- left_join(eba_pub, eba_mod, by = "arm")
+knitr::kable(
+  eba_chk[, c("arm", "eba_0_2", "eba_0_2_model", "eba_2_14", "eba_2_14_model", "eba_0_14", "eba_0_14_model")],
+  digits = 3,
+  col.names = c("Arm", "EBA(0-2) Table 4", "model", "EBA(2-14) Table 4", "model", "EBA(0-14) Table 4", "model")
+)
+diffs <- with(eba_chk, c(
+  eba_0_2 - eba_0_2_model, eba_2_14 - eba_2_14_model, eba_0_14 - eba_0_14_model
+))
+max(abs(diffs))
+stopifnot(all(abs(diffs) < 0.01))
+```
+
+All 18 values agree within 0.007 log10 CFU/day; the largest gaps are in
+the Pa-Z-M arm, whose node has the widest posterior (2.1 to 9.9 days).
+
+## Mean log10 CFU over time (Figure 3a)
+
+```{r figure-3a, fig.height = 5}
+grid <- seq(0, 14, by = 0.25)
+curves <- bind_rows(lapply(names(mods), function(a) {
+  s <- tv_solve(mods[[a]], grid)
+  tibble(arm = a, time = s$time, log_cfu = s$log_cfu)
+}))
+curves$arm <- factor(curves$arm, levels = levels(arms$arm))
+ggplot(curves, aes(time, log_cfu)) +
+  geom_line(colour = "firebrick") +
+  facet_wrap(~arm, ncol = 3, labeller = label_both) +
+  scale_x_continuous(breaks = seq(0, 14, 2)) +
+  coord_cartesian(ylim = c(1, 8)) +
+  labs(x = "Day", y = "log10 CFU count", title = "Typical log10 CFU over 14 days by NC001 arm")
+```
+
+The curves overlay the posterior-mean curves of Figure 3a: J stays near
+6.0 until about Day 6 and then falls (slow then fast), J-Pa is effectively
+linear, and Pa-Z-M falls fastest, from 5.8 to about 2.4 by Day 14.
+
+```{r day14-check}
+day14 <- curves |> filter(time %in% c(0, 14)) |>
+  pivot_wider(names_from = time, values_from = log_cfu, names_prefix = "day")
+knitr::kable(day14, digits = 2)
+# Day 0 equals alpha (Table B.1); Day 14 equals alpha - 14 * EBA(0-14) of
+# Table 4 to within the EBA tolerance above (14 * 0.01 log10 CFU).
+alpha_pub <- c(5.965, 5.912, 6.535, 5.934, 5.844, 5.507)
+stopifnot(
+  all(abs(day14$day0 - alpha_pub) < 1e-6),
+  all(abs(day14$day14 - (alpha_pub - 14 * eba_pub$eba_0_14)) < 0.14)
+)
+```
+
+# Between-subject variability of $\beta_2$ (Figure 3b)
+
+Only one random-effect variance can be recovered from the publication.
+Table B.1 row $\beta_{2f}$ is the posterior predictive distribution of a
+future patient's $\beta_2$ (Section 3.9), which is $N(\mu_{\beta_2},
+\omega^2_{\beta_2})$ averaged over the posterior. Its variance is
+therefore about $\omega^2_{\beta_2}$ plus the posterior variance of
+$\mu_{\beta_2}$, and with each standard deviation taken as the 95%
+interval width divided by $2 \times 1.96$:
+
+```{r omega-back-solve}
+b2 <- tibble::tribble(
+  ~arm,       ~mu_lo,  ~mu_hi, ~f_lo,  ~f_hi,
+  "J",         0.002,  0.167, -0.213,  0.384,
+  "J-Z",      -0.038,  0.140, -0.290,  0.387,
+  "J-Pa",     -0.080,  0.073, -0.268,  0.267,
+  "Pa-Z",     -0.118,  0.059, -0.345,  0.285,
+  "Pa-Z-M",   -0.223,  0.136, -0.651,  0.563,
+  "Rifafour", -0.128,  0.118, -0.381,  0.388
+) |>
+  mutate(
+    sd_f = (f_hi - f_lo) / (2 * qnorm(0.975)),
+    sd_mu = (mu_hi - mu_lo) / (2 * qnorm(0.975)),
+    omega2_backsolved = sd_f^2 - sd_mu^2
+  )
+b2$omega2_model <- vapply(mods, function(m) {
+  m$iniDf$est[m$iniDf$name == "etaslope_hdiff_cfu"]
+}, numeric(1))
+knitr::kable(b2[, c("arm", "sd_f", "sd_mu", "omega2_backsolved", "omega2_model")], digits = 4)
+stopifnot(all(abs(b2$omega2_backsolved - b2$omega2_model) / b2$omega2_backsolved < 0.001))
+```
+
+A simulated cohort of 200 patients per arm shows the spread of individual
+$\beta_2$ this implies. The share of patients with $\beta_2 > 0$ (slow
+early decline followed by a faster one) is highest for J and J-Z, the
+two arms whose Figure 3b densities sit right of zero; the other four
+centre on or just left of zero.
+
+```{r beta2-sim}
+rxode2::rxSetSeed(20150612)
+sim_b2 <- bind_rows(lapply(names(mods), function(a) {
+  ev <- data.frame(id = seq_len(200), time = 0, evid = 0L, amt = 0)
+  s <- rxode2::rxSolve(mods[[a]], ev, returnType = "data.frame")
+  tibble(arm = a, beta2 = s$beta2)
+}))
+sim_b2$arm <- factor(sim_b2$arm, levels = levels(arms$arm))
+b2_summary <- sim_b2 |>
+  group_by(arm) |>
+  summarise(
+    median = median(beta2),
+    sd = sd(beta2),
+    p_slow_then_fast = mean(beta2 > 0),
+    .groups = "drop"
+  ) |>
+  left_join(
+    tibble(arm = levels(arms$arm), beta2_pub = c(0.083, 0.051, -0.005, -0.030, -0.053, -0.004),
+           omega = sqrt(b2$omega2_model)),
+    by = "arm"
+  )
+knitr::kable(b2_summary, digits = 3)
+# Centre and spread, not extremes: the simulated median sits on the Table B.1
+# mean and the SD on the back-solved omega (200 draws give the SD to about
+# +/- 10%).
+stopifnot(
+  all(abs(b2_summary$median - b2_summary$beta2_pub) < 0.5 * b2_summary$omega),
+  all(abs(b2_summary$sd / b2_summary$omega - 1) < 0.3)
+)
+
+ggplot(sim_b2, aes(beta2, colour = arm)) +
+  geom_density() +
+  geom_vline(xintercept = 0, linetype = 2) +
+  coord_cartesian(xlim = c(-1, 1)) +
+  labs(x = expression(beta[2] ~ "(log10 CFU/day)"), y = "Density",
+       title = "Simulated individual beta2 by arm (compare Figure 3b)")
+```
+
+# PKNCA
+
+Not applicable: the models describe a bacterial-load biomarker with no
+drug concentration and no dosing, so there is nothing for a
+noncompartmental analysis to check. The EBA comparison against Table 4
+above is the paper's own summary of the curves.
+
+# What is not reproduced
+
+* The full random-effects structure: the 3 x 3 covariance of $\alpha$,
+  $\beta_1$, $\beta_2$ (only the $\beta_2$ variance is recoverable), and
+  the truncated-normal variances of $\kappa$ and $\gamma$. A stochastic
+  simulation from these models varies only $\beta_2$ and understates the
+  between-patient spread of log10 CFU.
+* The Student t residual error (scale $\sigma_{\epsilon_j}$ and degrees of
+  freedom $\nu_j$ per arm); not reported.
+* Left-censoring of zero counts at log10 CFU < 1, a data-handling rule for
+  fitting.
+* The alternative Models 2 to 8 (prior sensitivity, normal residuals,
+  bilinear and monolinear forms): the paper reports no parameter values
+  for them, only model-comparison statistics (Table 3) and figures.
+* The by-patient maximum-likelihood fits of the empirical study (Table 2,
+  trials CL001, CL007, CL010 and NC001), which summarise individual
+  profiles rather than a population model.
+
+# Assumptions and deviations
+
+* **One file per arm.** Model 1 was fitted to all six arms in one run, but
+  no parameter is shared between arms, so the arms are independent models.
+* **Typical values are posterior means.** Bayesian posterior means stand in
+  for the point estimates of a frequentist fit.
+* **$\gamma$ is not informed by the data.** Its posterior mean (1.03 to
+  1.10 days) and 95% interval (about 0.15 to 1.95) reproduce the
+  Uniform(0.1, 2) prior in every arm. The value is kept as published.
+* **$\beta_2$ variance back-solved.** The variance was derived by treating
+  the $\beta_{2f}$ and $\beta_2$ intervals as normal; the posterior
+  predictive is a scale mixture of normals, so the value is approximate.
+  The predictive standard deviations implied by the Figure 3b peak heights
+  (1 / (peak x 2.51)) are within about 10% of the interval-based ones.
+* **Unreported variances fixed to zero** (`fixed(0)`), and the residual
+  error encoded as an additive error on log10 CFU, fixed to zero, rather
+  than a Student t.
+* **Time origin.** Time is days since the start of treatment and
+  $\log_{10}\text{CFU}(0) = \alpha$. How the two pre-treatment samples
+  (Days -2 and -1) entered the fit is not stated.
+* **Units.** Burger 2015 calls the outcome "log(CFU) count" without a
+  volume; the scale is that of the NC001 trial's sputum counts.
