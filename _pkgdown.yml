@@ -808,8 +808,8 @@ navbar:
         href: articles/FDA_2008_argatroban.html
       - text: "Arginine (Brussee 2016)"
         href: articles/Brussee_2016_arginine.html
-      - text: "Aripiprazole (FDA 2007)"
-        href: articles/FDA_2007_aripiprazole.html
+      - text: "Aripiprazole (He 2026)"
+        href: articles/He_2026_aripiprazole.html
       - text: "Aripiprazole (Kim 2008)"
         href: articles/Kim_2008_aripiprazole.html
       - text: "Aripiprazole (Knights 2015)"
@@ -16028,7 +16028,7 @@ articles:
   - articles/He_2022_tacrolimus_wuzhi_schizandrol_cyp3a
   - articles/He_2025_YPEGrhGH
   - articles/He_2025_lidocaine
-  - articles/Healy_2023_gabapentin_tramadol
+  - articles/He_2026_aripiprazole
   - articles/Healy_2025_tramadol
   - articles/Heathman_2024_efavirenz
   - articles/HeermavanVoss_2024_docetaxel

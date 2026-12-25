@@ -4,6 +4,8 @@
 
 - Add Jayachandran 2026 rifapentine and desacetyl rifapentine in plasma and breast milk ([doi:10.1002/cpt.70479](https://doi.org/10.1002/cpt.70479)) -- pregnant and postpartum women with latent tuberculosis infection, with or without HIV (ratifies the HIV x pregnancy-status stratum levels `hiv_neg_antepartum`, `hiv_neg_postpartum`, `hiv_pos_antepartum` and `hiv_pos_postpartum`).
 
+- Add He 2026 aripiprazole subtherapeutic-concentration nomogram ([doi:10.2147/DDDT.S642609](https://doi.org/10.2147/DDDT.S642609)) -- hospitalised Chinese adults with schizophrenia.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
