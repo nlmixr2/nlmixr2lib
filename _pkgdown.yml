@@ -722,6 +722,8 @@ navbar:
         href: articles/Troy_2020_arylsulfataseA.html
       - text: "Asc10a (Lv 2025)"
         href: articles/Lv_2025_asc10a.html
+      - text: "AscorbicAcid dog (Musser 2019)"
+        href: articles/Musser_2019_ascorbicAcid_dog.html
       - text: "Asenapine (Dogterom 2018)"
         href: articles/Dogterom_2018_asenapine.html
       - text: "AsparaginaseErwiniaRecombinant (Lin 2021)"
@@ -13693,6 +13695,7 @@ articles:
   - articles/Munn_2024_carprofen_moxidectin_internal_standard
   - articles/Muntau_2017_sapropterin
   - articles/Murinova_2022_oxacillin
+  - articles/Musser_2019_ascorbicAcid_dog
   - articles/Muthukrishnan_2025_clazakizumab
   - articles/Muto_2015_voriconazole
   - articles/NA_NA_lidocaine
