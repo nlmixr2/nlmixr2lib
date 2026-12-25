@@ -2,7 +2,9 @@
 
 # development version
 
-- Add Eissing 2027 finerenone population PK, serum-potassium PK/PD, NT-proBNP PK/PD and cardiovascular-outcome repeated time-to-event models ([doi:10.1111/dom.71493](https://doi.org/10.1111/dom.71493)) -- adults with heart failure and mildly reduced or preserved ejection fraction (FINEARTS-HF).
+- Add He 2026 busulfan ([doi:10.2147/DDDT.S648167](https://doi.org/10.2147/DDDT.S648167)) -- Chinese children (<13 years) undergoing hematopoietic stem cell transplantation.
+
+- `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
