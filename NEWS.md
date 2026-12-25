@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2013 (BLA 125261 SUPPL-103) ustekinumab population PK model ([FDA review PDF](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2013/125261Orig1s103.pdf)) -- adults with active psoriatic arthritis (PSUMMIT 1 and PSUMMIT 2).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
