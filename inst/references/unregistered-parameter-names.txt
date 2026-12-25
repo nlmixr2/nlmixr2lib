@@ -8235,7 +8235,6 @@ lkexp_max_cd4
 lkexp_max_cd8
 lkfb
 lkfe
-lkfec
 lkfeces
 lkfeces_apc
 lkfeces_caecum

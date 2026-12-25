@@ -102,7 +102,7 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     # ---------------------------------------------------------------------
     lkst  <- fixed(log(0.09103672)); label("First-order gastric emptying rate constant (1/h)")                        # Ai 2024 Table 4 (0.0910) / supplement `kst=0.09103672`
     lka   <- fixed(log(0.9861192));  label("First-order absorption rate constant from intestinal contents (1/h)")      # Ai 2024 Table 4 (0.9861) / supplement `ka=0.9861192`
-    lkfec <- fixed(log(0.9016421));  label("First-order fecal excretion rate constant for unabsorbed drug (1/h)")    # Ai 2024 Table 4 "K int" (0.9016) / supplement `kint=0.9016421`
+    lkfeces <- fixed(log(0.9016421));  label("First-order fecal excretion rate constant for unabsorbed drug (1/h)")    # Ai 2024 Table 4 "K int" (0.9016) / supplement `kint=0.9016421`
 
     # ---------------------------------------------------------------------
     # Elimination and plasma protein binding. Both clearances act on the
@@ -185,7 +185,7 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     # ------------------------------------------------------------------
     kst    <- exp(lkst)
     ka     <- exp(lka)
-    kfec   <- exp(lkfec)
+    kfeces   <- exp(lkfeces)
     cl_hepatic_per_kg   <- exp(lcl_hepatic_per_kg)
     cl_renal_per_kg   <- exp(lcl_renal_per_kg)
     pbind  <- exp(lpbind)
@@ -204,7 +204,7 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     pa_other <- exp(lpa_other)
 
     fu     <- 1 - pbind                    # unbound fraction; supplement `pfree=1-pbind`
-    f_oral <- ka / (ka + kfec)              # bioavailability; Ai 2024 Section 2.5 / supplement `F=ka/(ka+kint)`
+    f_oral <- ka / (ka + kfeces)              # bioavailability; Ai 2024 Section 2.5 / supplement `F=ka/(ka+kint)`
 
     # ------------------------------------------------------------------
     # Compartment volumes (L, or kg taken as L at unit tissue density).
@@ -314,7 +314,7 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     # property of the data, not of the model.
     # ------------------------------------------------------------------
     d/dt(stomach) <- -kst * stomach                                        # supplement `rsto=Rdosepo-kst*asto`
-    d/dt(a_gut)   <- kst * stomach - kfec * a_gut - ka * f_oral * a_gut     # supplement `rgut=kst*asto-kint*agut-ka*F*agut`
+    d/dt(a_gut)   <- kst * stomach - kfeces * a_gut - ka * f_oral * a_gut     # supplement `rgut=kst*asto-kint*agut-ka*F*agut`
 
     # Liver: hepatic-artery-plus-portal inflow, splenic venous inflow,
     # the absorbed oral dose (first pass), and hepatic elimination of the

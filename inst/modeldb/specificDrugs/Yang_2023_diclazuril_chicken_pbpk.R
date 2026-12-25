@@ -70,7 +70,7 @@ Yang_2023_diclazuril_chicken_pbpk <- function() {
     # uncertainty for sensitivity analysis, not estimated random effects.
     # ---------------------------------------------------------------------
     lka       <- fixed(log(0.1234));   label("First-order absorption rate constant from intestinal contents (1/h)")        # Yang 2023 Section 3.1 / Table 4 / supplement `constant ka=0.1234`
-    lkfec     <- fixed(log(0.3838));   label("First-order fecal excretion rate constant for unabsorbed drug (1/h)")      # Yang 2023 Section 3.1 / Table 4 / supplement `CONSTANT kgut=0.3838`
+    lkfeces     <- fixed(log(0.3838));   label("First-order fecal excretion rate constant for unabsorbed drug (1/h)")      # Yang 2023 Section 3.1 / Table 4 / supplement `CONSTANT kgut=0.3838`
     lcl_hepatic_per_kg     <- fixed(log(0.00344));  label("Hepatic clearance per unit body weight (L/h/kg)")                          # Yang 2023 Section 3.1 / Table 4 / supplement `constant clhe=0.00344`
 
     # ---------------------------------------------------------------------
@@ -131,7 +131,7 @@ Yang_2023_diclazuril_chicken_pbpk <- function() {
     # Drug-specific parameters, back-transformed from the log scale.
     # ------------------------------------------------------------------
     ka         <- exp(lka)
-    kfec       <- exp(lkfec)
+    kfeces       <- exp(lkfeces)
     cl_hepatic_per_kg       <- exp(lcl_hepatic_per_kg)
     kp_muscle      <- exp(lkp_muscle)
     kp_skin_fat      <- exp(lkp_skin_fat)
@@ -199,7 +199,7 @@ Yang_2023_diclazuril_chicken_pbpk <- function() {
     # here it is carried by the event table (rate / duration on the dose
     # record), so tlen is a property of the data, not of the model.
     # ------------------------------------------------------------------
-    d/dt(a_gut)    <- -ka * a_gut - kfec * a_gut                           # supplement: ragicon = Rdose - rabsp - routgut
+    d/dt(a_gut)    <- -ka * a_gut - kfeces * a_gut                           # supplement: ragicon = Rdose - rabsp - routgut
     d/dt(liver)    <- ka * a_gut +
                       q_liver * (c_arterial - Cliver / kp_liver) -
                       cl_hepatic * Cliver / kp_liver                       # absorption is into the liver (first pass)
