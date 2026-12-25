@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jun 2019 propofol OAA/S sedation-probability PD model ([doi:10.4097/kja.d.19.00019](https://doi.org/10.4097/kja.d.19.00019)) -- ASA I-II adults sedated with propofol TCI for upper-limb surgery under a brachial-plexus block.
+- Add Li 2019 ceftiofur ex vivo PK/PD against *Haemophilus parasuis* ([doi:10.1186/s12917-019-2008-4](https://doi.org/10.1186/s12917-019-2008-4)) -- plasma from healthy and *H. parasuis*-infected six-week-old pigs.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
