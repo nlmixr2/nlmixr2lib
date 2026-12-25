@@ -1824,7 +1824,24 @@
   if (!length(exact)) {
     return(NA_character_)
   }
-  stems$concepts[[exact[[1L]]]]
+  hits <- stems$concepts[exact]
+  # `concepts` holds canonical names and source-alias spellings together, so a
+  # match can land on either. Prefer a canonical: only a canonical is a name a
+  # model may use, and the caller puts this value in a message that tells the
+  # reader to use it.
+  canonical <- hits[hits %in% stems$names]
+  if (length(canonical)) {
+    return(canonical[[1L]])
+  }
+  # The match landed on a source alias, so report the canonical that alias
+  # belongs to rather than the alias itself. `lK0C` matches the alias `K0C`,
+  # whose entry is `lk0`; naming `K0C` would tell the reader to use a spelling
+  # the register does not accept.
+  owner <- stems$aliases[[hits[[1L]]]]
+  if (is.null(owner) || is.na(owner)) {
+    return(NA_character_)
+  }
+  owner
 }
 
 # What a model declares its own mechanism contributes, from its meta. The two
