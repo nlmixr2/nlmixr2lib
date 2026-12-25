@@ -644,6 +644,8 @@ navbar:
         href: articles/Rohatagi_2008_apricoxib.html
       - text: "Apx3330 (Silva 2024)"
         href: articles/Silva_2024_apx3330.html
+      - text: "Argatroban (FDA 2008)"
+        href: articles/FDA_2008_argatroban.html
       - text: "Arginine (Brussee 2016)"
         href: articles/Brussee_2016_arginine.html
       - text: "Aripiprazole (Kim 2008)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2008_argatroban
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
