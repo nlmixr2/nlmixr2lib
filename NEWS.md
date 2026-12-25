@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2017 gadoterate meglumine (Dotarem) adult (`FDA_2017_gadoterate_adult`), FDA reviewer pediatric (`FDA_2017_gadoterate_pediatric_reviewer`), and applicant pediatric (`FDA_2017_gadoterate_pediatric_applicant`) population PK models ([FDA NDA 204781 SUPPL-1 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/174_204781S1-gadoterate-clinpharm-prea.pdf)) -- healthy adults (Study DGD-3-48) and pediatric patients aged birth to 23 months undergoing contrast-enhanced MRI (Study DGD-44-063).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

@@ -4320,6 +4320,12 @@ navbar:
         href: articles/Silvola_2025_gabapentin.html
       - text: "Gabapentin mpr (Silvola 2025)"
         href: articles/Silvola_2025_gabapentin.html
+      - text: "Gadoterate adult (FDA 2017)"
+        href: articles/FDA_2017_gadoterate.html
+      - text: "Gadoterate pediatric applicant (FDA 2017)"
+        href: articles/FDA_2017_gadoterate.html
+      - text: "Gadoterate pediatric reviewer (FDA 2017)"
+        href: articles/FDA_2017_gadoterate.html
       - text: "Gadoxetate rat pbpk (Melillo 2023)"
         href: articles/Melillo_2023_gadoxetate_rat_pbpk.html
       - text: "Gadoxetate rat pbpk (Scotcher 2021)"
@@ -12349,6 +12355,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2017_gadoterate
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat

@@ -1,0 +1,733 @@
+---
+title: "Gadoterate meglumine (FDA 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gadoterate meglumine (FDA 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates the three fitted population pharmacokinetic
+(PopPK) models reported in the U.S. FDA Pediatric Clinical Pharmacology Review
+for Dotarem (gadoterate meglumine injection, NDA 204781 SUPPL-1 / SDN 113,
+Reference ID 4135215, signed 2017-08-04, decision date 2017-08-25), supporting
+expansion of the approved intravenous MRI contrast indication (0.1 mmol/kg) to
+pediatric patients from birth (term neonates) to 23 months of age.
+
+* **Review document**: [FDA NDA 204781 SUPPL-1 Pediatric Clinical Pharmacology Review (2017)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/174_204781S1-gadoterate-clinpharm-prea.pdf)
+* **`FDA_2017_gadoterate_adult`** (fitted by the **applicant**, Guerbet LLC; Table 6, p. 12): `r rxode2::rxode(readModelDb("FDA_2017_gadoterate_adult"))$description`
+* **`FDA_2017_gadoterate_pediatric_reviewer`** (fitted by the **FDA pharmacometrics reviewer**, Lian Ma, PhD; Table 1, p. 5 and Section 4.1.3, pp. 21-24): `r rxode2::rxode(readModelDb("FDA_2017_gadoterate_pediatric_reviewer"))$description`
+* **`FDA_2017_gadoterate_pediatric_applicant`** (fitted by the **applicant**, Guerbet LLC; Table 7, p. 14): `r rxode2::rxode(readModelDb("FDA_2017_gadoterate_pediatric_applicant"))$description`
+
+All three models share the same regulatory citation:
+
+* **Citation**: `r rxode2::rxode(readModelDb("FDA_2017_gadoterate_pediatric_reviewer"))$reference`
+
+Because the applicant's pediatric model (`FDA_2017_gadoterate_pediatric_applicant`)
+yielded physiologically unrealistic estimates of steady-state distribution volume
+(`Vss = 0.047 L/kg`, versus `0.20 L/kg` in adults) and underestimated clearance
+relative to published renal maturation (Anderson et al. 2009), the FDA
+pharmacometrics reviewer performed an independent re-analysis
+(`FDA_2017_gadoterate_pediatric_reviewer`) that added fixed linear body-weight
+scaling `(WT/70)^1` to `Vss`, reduced the objective function value by 7 points
+(from 963 to 956), and aligned predicted pediatric clearance with mechanistic
+renal maturation. Both pediatric models and the adult reference model are
+packaged so users can reproduce both the applicant's submitted comparisons and
+the FDA reviewer's final regulatory conclusions.
+
+# Population
+
+Two separate clinical studies informed the adult and pediatric PopPK models
+(the review notes that no PK data were available in children aged 2 to 17 years):
+
+1. **Adult Study DGD-3-48** (Table 4, p. 10; `FDA_2017_gadoterate_adult`):
+   32 healthy adult volunteers (16 female [50.0%], 16 male [50.0%]) contributing
+   415 serum samples quantified for total gadolinium by ICP-OES. Group A
+   (n = 16) received a single IV bolus of 0.1 mmol/kg; Group B (n = 16) received
+   0.1 mmol/kg followed 20 minutes later by 0.2 mmol/kg. Baseline demographics:
+   age median 27.00 years (mean 29.8, SD 6.7, range 20.0-44.0 years); height
+   median 172.5 cm (mean 172.5, SD 9.3, range 152-189 cm); body weight median
+   65.8 kg (mean 67.5, SD 9.6, range 52-88 kg); Cockcroft-Gault creatinine
+   clearance median 112.4 mL/min (mean 112.4, SD 20.6, range 84-169 mL/min).
+
+2. **Pediatric Study DGD-44-063** (Table 5, p. 11;
+   `FDA_2017_gadoterate_pediatric_reviewer` and
+   `FDA_2017_gadoterate_pediatric_applicant`):
+   45 pediatric patients aged from term neonate to 23 months undergoing
+   contrast-enhanced MRI (23 female [51.1%], 22 male [48.9%]), each receiving a
+   single 0.1 mmol/kg IV bolus of Dotarem with 3 randomized sparse blood samples
+   (10-60 min, 2-4 h, and 6-8 h post-injection; 135 plasma samples total,
+   quantified for gadoteric acid by validated LC-MS/MS). Baseline demographics:
+   age median 38.00 weeks (mean 42.0, SD 31.8, range 0.5-103.0 weeks); height
+   median 71.0 cm (mean 68.8, SD 11.5, range 47-87 cm); body weight median
+   8.0 kg (mean 8.1, SD 3.1, range 3-15 kg); Schwartz eGFR median
+   138.0 mL/min/1.73 m^2 (mean 133.8, SD 46.5, range 52-281 mL/min/1.73 m^2).
+
+The same structured metadata are available programmatically from each model via
+`rxode2::rxode(readModelDb("<model_name>"))$population`.
+
+# Source trace
+
+The per-parameter provenance is also recorded inline next to each `ini()` entry
+in the corresponding files under `inst/modeldb/specificDrugs/`. The tables below
+collect all equations and parameter estimates from the FDA review in one place.
+
+## Adult model (`FDA_2017_gadoterate_adult`, Applicant, Run R204, OFV 2707.654)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`theta1`, CL typical at 70 kg, CrCl 112 mL/min) | `log(7.07)` L/h (2.35% RSE; 95% CI 6.74-7.40) | Table 6, p. 12 |
+| `lvc` (`theta2`, V1 typical at 70 kg) | `log(7.52)` L (5.69% RSE; 95% CI 6.68-8.36) | Table 6, p. 12 |
+| `lq` (`theta3`, Q2 typical at 70 kg) | `log(18.1)` L/h (8.90% RSE; 95% CI 14.9-21.3) | Table 6, p. 12 |
+| `lvp` (`theta4`, V2 typical at 70 kg) | `log(4.92)` L (6.83% RSE; 95% CI 4.26-5.58) | Table 6, p. 12 |
+| `lq2` (`theta5`, Q3 typical at 70 kg) | `log(0.454)` L/h (20.4% RSE; 95% CI 0.272-0.636) | Table 6, p. 12 |
+| `lvp2` (`theta6`, V3 typical at 70 kg) | `log(1.49)` L (6.91% RSE; 95% CI 1.29-1.69) | Table 6, p. 12 |
+| `e_wt_cl_q` (allometric WT exponent on CL, Q2, Q3) | `fixed(0.75)` | Table 6, p. 12 |
+| `e_wt_vc_vp` (allometric WT exponent on V1, V2, V3) | `fixed(1)` | Table 6, p. 12 |
+| `e_crcl_cl` (`theta7`, linear CrCl slope on CL) | `0.0210` L/h/(mL/min) (30.2% RSE; 95% CI 0.00855-0.0334) | Table 6, p. 12 |
+| `etalcl` (`eta1`, IIV CL variance) | `0.0174` (24.3% RSE; CV 13.2%) | Table 6, p. 12 |
+| `etalvc` (`eta2`, IIV V1 variance) | `0.0505` (26.3% RSE; CV 22.5%) | Table 6, p. 12 |
+| `Cov(etalcl, etalvc)` (`Cov(CL, V1)`) | `0.0205` (28.7% RSE; R = 0.692) | Table 6, p. 12 |
+| `etalvp` (`eta4`, IIV V2 variance) | `0.0568` (29.9% RSE; CV 23.8%) | Table 6, p. 12 |
+| `eta3`, `eta5`, `eta6` (IIV on Q2, Q3, V3) | `0 FIX` (omitted) | Table 6, p. 12 |
+| `propSd` (`eps1`, proportional residual SD) | `0.0788` (var 0.00621, 18.7% RSE, CV 7.88%) | Table 6, p. 12 |
+| `addSd` (`eps2`, additive residual SD) | `1.31` umol/L (var 1.72, 48.2% RSE, SD 1.31) | Table 6, p. 12 |
+| `cl = (exp(lcl)*(WT/70)^0.75 + e_crcl_cl*(CRCL-112))*exp(etalcl)` | 3-compartment IV ODEs (`central`, `peripheral1`, `peripheral2`) | Section 4.1.1, p. 11; Table 6, p. 12 |
+
+## Pediatric reviewer model (`FDA_2017_gadoterate_pediatric_reviewer`, FDA Reviewer, OFV 956)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL typical at 70 kg, eGFR 138) | `log(6.2)` L/h (6.3% RSE; 95% CI 5.4-7.0) | Table 1, p. 5 |
+| `lvc` (V1 typical at 70 kg) | `log(17.4)` L (8.7% RSE; 95% CI 14.4-20.4) | Table 1, p. 5 |
+| `lq` (inter-compartmental clearance Q) | `log(0.548)` L/h (40% RSE; 95% CI 0.12-0.98) | Table 1, p. 5 |
+| `lvp` (`Vss - V` typical at 70 kg) | `log(2.87)` L (26.8% RSE; 95% CI 1.4-4.4) | Table 1, p. 5 |
+| `e_wt_cl` (allometric WT exponent on CL) | `fixed(0.75)` | Table 1, p. 5 |
+| `e_wt_vc_vp` (allometric WT exponent on V and Vss - V) | `fixed(1)` | Table 1, p. 5; Section 4.1.3.5, p. 22 |
+| `e_crcl_cl` (power exponent of eGFR on CL) | `0.83` (11.4% RSE; 95% CI 0.6-1.0) | Table 1, p. 5 |
+| `etalcl` (IIV CL variance) | `0.1491` (`log(0.401^2 + 1)` from 40.1% CV; shrinkage 1.8%, 13% RSE) | Table 1, p. 5 |
+| `etalvc` (IIV V1 variance) | `0.1874` (`log(0.454^2 + 1)` from 45.4% CV; shrinkage 6.5%, 14% RSE) | Table 1, p. 5 |
+| `Cov(etalcl, etalvc)` | Not reported in Table 1 (omitted; diagonal OMEGA) | Section 4.1.3.5, p. 22; Table 1, p. 5 |
+| `propSd` (proportional residual SD) | `0.14` (14% CV; shrinkage 36%, 26% RSE; 95% CI 10.4-17.7%) | Table 1, p. 5 |
+| `cl = exp(lcl+etalcl)*(WT/70)^0.75*(CRCL/138)^0.83` | 2-compartment IV ODEs (`central`, `peripheral1`); `vp = exp(lvp)*(WT/70)` | Table 1, p. 5; Table 7, p. 14; Section 4.1.3.5, p. 22 |
+
+## Pediatric applicant model (`FDA_2017_gadoterate_pediatric_applicant`, Applicant, Run R106, OFV 963.175)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`theta1`, CL typical at 70 kg, eGFR 138) | `log(2.51)` L/h (11.7% RSE; 95% CI 1.93-3.09) | Table 7, p. 14 |
+| `lvc` (`theta2`, V typical at 70 kg) | `log(0.161)` L (37.6% RSE; 95% CI 0.0422-0.280) | Table 7, p. 14 |
+| `lq` (`theta3`, Q typical) | `log(0.335)` L/h (28.1% RSE; 95% CI 0.150-0.520) | Table 7, p. 14 |
+| `lvss` (`theta4`, Vss typical, unscaled) | `log(0.408)` L (20.1% RSE; 95% CI 0.247-0.569) | Table 7, p. 14 |
+| `e_wt_cl` (allometric WT exponent on CL) | `fixed(0.75)` | Table 7, p. 14 |
+| `e_wt_vc` (allometric WT exponent on V) | `fixed(1)` | Table 7, p. 14 |
+| `e_crcl_cl` (`theta5`, power exponent of eGFR on CL) | `0.268` (42.9% RSE; 95% CI 0.0426-0.493) | Table 7, p. 14 |
+| `etalcl` (`eta1`, IIV CL variance) | `0.0593` (21.9% RSE; CV 24.4%) | Table 7, p. 14 |
+| `etalvss` (`eta4`, IIV Vss variance) | `0.0267` (39.3% RSE; CV 16.3%) | Table 7, p. 14 |
+| `eta2`, `eta3` (IIV on V and Q) | `0 FIX` (omitted) | Table 7, p. 14 |
+| `propSd` (`eps1`, proportional residual SD) | `0.1631` (var 0.0266, 22.7% RSE, CV 16.3%) | Table 7, p. 14 |
+| `vp = vss - vc` | 2-compartment IV ODEs (`central`, `peripheral1`) | Table 7, p. 14 |
+
+# Virtual cohort
+
+Original individual subject data from Studies DGD-3-48 and DGD-44-063 are not
+publicly available. We construct virtual cohorts matching the summary
+demographics reported in Tables 4 and 5 of the FDA review:
+
+* **Adults (150 subjects per arm)**: Group A (single IV bolus 0.1 mmol/kg =
+  100 umol/kg) and Group B (0.1 mmol/kg at t = 0 followed by 0.2 mmol/kg at
+  t = 20 min = 1/3 h), with body weight and Cockcroft-Gault CrCl drawn from
+  truncated normal distributions matching Table 4.
+* **Pediatrics (< 2 years, 160 subjects total across 4 age groups)**:
+  stratified into `0-<2 months` (n = 25), `2-<6 months` (n = 30), `6-<12 months`
+  (n = 45), and `12-<24 months` (n = 60) so the overall cohort mirrors Table 5
+  (median age ~38 weeks, median weight ~8.0 kg, median Schwartz eGFR ~138
+  mL/min/1.73 m^2) with WHO-consistent weight-for-age and maturational eGFR
+  increases across age bands.
+
+```{r cohort}
+set.seed(20170825)
+
+rtruncnorm <- function(n, mean, sd, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rnorm(n * 2L, mean, sd)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+# Adult cohorts (Table 4: WT mean 67.5, SD 9.6, [52, 88]; CrCl mean 112.4, SD 20.6, [84, 169])
+make_adult_cohort <- function(n, group_label, second_dose = FALSE, id_offset = 0L) {
+  subj <- tibble(
+    id        = id_offset + seq_len(n),
+    WT        = rtruncnorm(n, mean = 67.5, sd = 9.6, lo = 52, hi = 88),
+    CRCL      = rtruncnorm(n, mean = 112.4, sd = 20.6, lo = 84, hi = 169),
+    age_group = "Adults (>= 18 yr)",
+    treatment = group_label
+  )
+  dose1 <- subj |>
+    mutate(time = 0, amt = 100 * WT, evid = 1L, cmt = "central")
+  if (second_dose) {
+    dose2 <- subj |>
+      mutate(time = 20 / 60, amt = 200 * WT, evid = 1L, cmt = "central")
+    doses <- bind_rows(dose1, dose2)
+    obs_times <- c(
+      0, 5 / 60, 10 / 60, 20 / 60, 21 / 60, 25 / 60, 30 / 60,
+      0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 12
+    )
+  } else {
+    doses <- dose1
+    obs_times <- c(
+      0, 2 / 60, 5 / 60, 10 / 60, 20 / 60, 30 / 60,
+      0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 12
+    )
+  }
+  obs <- subj |>
+    crossing(time = obs_times) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = "central")
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+events_adult <- bind_rows(
+  make_adult_cohort(150L, "Adult 0.1 mmol/kg (Group A)",       second_dose = FALSE, id_offset = 0L),
+  make_adult_cohort(150L, "Adult 0.1 + 0.2 mmol/kg (Group B)", second_dose = TRUE,  id_offset = 150L)
+)
+stopifnot(!anyDuplicated(unique(events_adult[, c("id", "time", "evid")])))
+
+# Pediatric cohort (Table 5: Age 0.5-103 wk [med 38], WT 3-15 kg [med 8.0], eGFR 52-281 [med 138])
+make_ped_band <- function(n, age_lo, age_hi, wt_mean, wt_sd, gfr_mean, gfr_sd, label, id_offset) {
+  tibble(
+    id        = id_offset + seq_len(n),
+    AGE_WK    = runif(n, age_lo, age_hi),
+    WT        = rtruncnorm(n, wt_mean, wt_sd, 3, 15),
+    CRCL      = rtruncnorm(n, gfr_mean, gfr_sd, 52, 281),
+    age_group = label
+  )
+}
+
+ped_subj <- bind_rows(
+  make_ped_band(25L,  0.5,   8.7,  4.4, 0.8,  85, 20, "0-<2 months",   1000L),
+  make_ped_band(30L,  8.7,  26.0,  6.8, 1.1, 118, 26, "2-<6 months",   1025L),
+  make_ped_band(45L, 26.0,  52.0,  8.6, 1.3, 145, 32, "6-<12 months",  1055L),
+  make_ped_band(60L, 52.0, 103.0, 11.1, 1.6, 162, 36, "12-<24 months", 1100L)
+)
+
+# Observation grids: reviewer model (0-12 h) and applicant model (dense 0-10 min grid to capture rapid alpha phase)
+obs_times_ped_rev <- c(
+  0, 5 / 60, 10 / 60, 20 / 60, 30 / 60,
+  0.75, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 10, 12
+)
+obs_times_ped_app <- c(
+  0, 0.001, 0.002, 0.005, 0.01, 0.02, 0.04, 0.07, 0.1,
+  10 / 60, 20 / 60, 30 / 60, 0.75, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 10, 12
+)
+
+build_ped_events <- function(subj, obs_times, trt_label) {
+  doses <- subj |>
+    mutate(time = 0, amt = 100 * WT, evid = 1L, cmt = "central", treatment = trt_label)
+  obs <- subj |>
+    crossing(time = obs_times) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = "central", treatment = trt_label)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+events_ped_rev <- build_ped_events(ped_subj, obs_times_ped_rev, "Pediatric 0.1 mmol/kg (FDA reviewer)")
+events_ped_app <- build_ped_events(ped_subj, obs_times_ped_app, "Pediatric 0.1 mmol/kg (Applicant)")
+stopifnot(!anyDuplicated(unique(events_ped_rev[, c("id", "time", "evid")])))
+stopifnot(!anyDuplicated(unique(events_ped_app[, c("id", "time", "evid")])))
+
+ped_demo_summary <- tibble(
+  Characteristic = c("Age (weeks)", "Weight (kg)", "Schwartz eGFR (mL/min/1.73 m^2)"),
+  `Study DGD-44-063 median [range]` = c("38.0 [0.5-103.0]", "8.0 [3-15]", "138.0 [52-281]"),
+  `Virtual cohort median [range]` = c(
+    sprintf("%.1f [%.1f-%.1f]", median(ped_subj$AGE_WK), min(ped_subj$AGE_WK), max(ped_subj$AGE_WK)),
+    sprintf("%.1f [%.1f-%.1f]", median(ped_subj$WT), min(ped_subj$WT), max(ped_subj$WT)),
+    sprintf("%.1f [%.1f-%.1f]", median(ped_subj$CRCL), min(ped_subj$CRCL), max(ped_subj$CRCL))
+  )
+)
+knitr::kable(ped_demo_summary, caption = "Virtual pediatric cohort demographics compared with Study DGD-44-063 (Table 5).")
+```
+
+# Simulation
+
+We load all three models from `nlmixr2lib` and run stochastic cohort simulations
+plus deterministic typical-value (`rxode2::zeroRe()`) checks against the exact
+analytical 2- and 3-compartment AUC identity (`AUC0-inf = Dose / CL`).
+
+```{r simulate}
+mod_adult   <- readModelDb("FDA_2017_gadoterate_adult")
+mod_ped_rev <- readModelDb("FDA_2017_gadoterate_pediatric_reviewer")
+mod_ped_app <- readModelDb("FDA_2017_gadoterate_pediatric_applicant")
+
+sim_adult <- rxode2::rxSolve(
+  mod_adult, events = events_adult,
+  keep = c("treatment", "age_group", "WT", "CRCL"),
+  rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+
+sim_ped_rev <- rxode2::rxSolve(
+  mod_ped_rev, events = events_ped_rev,
+  keep = c("treatment", "age_group", "AGE_WK", "WT", "CRCL"),
+  rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+
+sim_ped_app <- rxode2::rxSolve(
+  mod_ped_app, events = events_ped_app,
+  keep = c("treatment", "age_group", "AGE_WK", "WT", "CRCL"),
+  rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+
+# Non-negativity floor check (numerical ODE integration)
+stopifnot(all(sim_adult$Cc   >= -1e-6 * max(sim_adult$Cc,   na.rm = TRUE), na.rm = TRUE))
+stopifnot(all(sim_ped_rev$Cc >= -1e-6 * max(sim_ped_rev$Cc, na.rm = TRUE), na.rm = TRUE))
+stopifnot(all(sim_ped_app$Cc >= -1e-6 * max(sim_ped_app$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Deterministic typical-value checks (reference adult: 70 kg, CrCl 112; reference infant: 8 kg, eGFR 138)
+typ_adult_ev <- bind_rows(
+  tibble(id = 1L, time = 0, amt = 7000, evid = 1L, cmt = "central", WT = 70, CRCL = 112),
+  tibble(id = 1L, time = c(0, 10 / 60, 20 / 60, 30 / 60, 1, 2, 4, 8, 12),
+         amt = NA_real_, evid = 0L, cmt = "central", WT = 70, CRCL = 112)
+)
+typ_adult <- rxode2::rxSolve(
+  mod_adult |> rxode2::zeroRe(), events = typ_adult_ev,
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+typ_ped_ev <- bind_rows(
+  tibble(id = 1L, time = 0, amt = 800, evid = 1L, cmt = "central", WT = 8, CRCL = 138),
+  tibble(id = 1L, time = c(0, 10 / 60, 20 / 60, 30 / 60, 1, 2, 4, 6, 8),
+         amt = NA_real_, evid = 0L, cmt = "central", WT = 8, CRCL = 138)
+)
+typ_ped_rev <- rxode2::rxSolve(
+  mod_ped_rev |> rxode2::zeroRe(), events = typ_ped_ev,
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+typ_ped_app <- rxode2::rxSolve(
+  mod_ped_app |> rxode2::zeroRe(), events = typ_ped_ev,
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+# Exact typical-value verification (no RNG dependence)
+stopifnot(abs(typ_adult$cl[1] - 7.07) < 1e-8)
+stopifnot(abs(typ_adult$Cc[abs(typ_adult$time - 20 / 60) < 1e-6] - 454.21) < 0.2)
+stopifnot(abs(typ_ped_rev$cl[1] - 6.2 * (8 / 70)^0.75) < 1e-8)
+stopifnot(abs(typ_ped_rev$Cc[abs(typ_ped_rev$time - 20 / 60) < 1e-6] - 306.18) < 0.2)
+stopifnot(abs(typ_ped_app$cl[1] - 2.51 * (8 / 70)^0.75) < 1e-8)
+stopifnot(abs(typ_ped_app$Cc[abs(typ_ped_app$time - 10 / 60) < 1e-6] - 335.56) < 0.2)
+```
+
+# Replicate published figures
+
+## Figure 4 -- Adult VPC (Applicant model, Study DGD-3-48)
+
+```{r figure-4, fig.width = 7.5, fig.height = 4}
+# Replicates Figure 4 of FDA NDA 204781 SUPPL-1 Review (p. 13):
+# Adult VPC for Group A (0.1 mmol/kg) and Group B (0.1 + 0.2 mmol/kg at 20 min).
+sim_adult |>
+  filter(!is.na(Cc), time <= 12) |>
+  group_by(treatment, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(color = "firebrick", linewidth = 0.8) +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (umol/L)",
+    title = "Figure 4 -- Adult model VPC (Group A and Group B)",
+    caption = "Replicates Figure 4 of FDA NDA 204781 SUPPL-1 Review (p. 13). Shaded band: 5th-95th percentiles; line: median."
+  ) +
+  theme_bw()
+```
+
+## Figures 6 and 14 -- Pediatric VPCs (Applicant vs. FDA Reviewer models)
+
+```{r figure-6-14, fig.width = 7.5, fig.height = 4}
+# Replicates Figure 6 (p. 16, applicant pediatric model) and Figure 14 (p. 24,
+# FDA reviewer modified pediatric model) over the 0-8 h Study DGD-44-063 sampling window.
+bind_rows(
+  sim_ped_app |> filter(!is.na(Cc), time >= 10 / 60, time <= 8) |> mutate(model = "Applicant model (Figure 6)"),
+  sim_ped_rev |> filter(!is.na(Cc), time >= 10 / 60, time <= 8) |> mutate(model = "FDA reviewer model (Figure 14)")
+) |>
+  group_by(model, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(color = "firebrick", linewidth = 0.8) +
+  facet_wrap(~model) +
+  coord_cartesian(ylim = c(0, 700)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma concentration (umol/L)",
+    title = "Figures 6 and 14 -- Pediatric (< 2 yr) VPC over 10 min to 8 h",
+    caption = "Replicates Figure 6 (p. 16) and Figure 14 (p. 24) of FDA NDA 204781 SUPPL-1 Review. Both models fit the 10 min-8 h window similarly despite differing before 10 min."
+  ) +
+  theme_bw()
+```
+
+## Figures 2 and 8 -- Simulated AUC across pediatric age groups vs. adults
+
+```{r figure-2-8, fig.width = 7.5, fig.height = 4.2}
+# Replicates Figure 2 (p. 6, reviewer analysis) and Figure 8 (p. 17, applicant analysis):
+# AUC0-inf (= Dose / CL) following 0.1 mmol/kg across pediatric age bands vs. adults.
+age_levels <- c("0-<2 months", "2-<6 months", "6-<12 months", "12-<24 months", "Adults (>= 18 yr)")
+
+auc_adult_a <- sim_adult |>
+  filter(treatment == "Adult 0.1 mmol/kg (Group A)") |>
+  distinct(id, age_group, WT, cl) |>
+  mutate(AUC = 100 * WT / cl)
+
+auc_ped_rev <- sim_ped_rev |>
+  distinct(id, age_group, WT, cl) |>
+  mutate(AUC = 100 * WT / cl, Analysis = "FDA reviewer model (Figure 2)")
+
+auc_ped_app <- sim_ped_app |>
+  distinct(id, age_group, WT, cl) |>
+  mutate(AUC = 100 * WT / cl, Analysis = "Applicant model (Figure 8)")
+
+auc_plot_df <- bind_rows(
+  auc_ped_rev,
+  auc_adult_a |> mutate(Analysis = "FDA reviewer model (Figure 2)"),
+  auc_ped_app,
+  auc_adult_a |> mutate(Analysis = "Applicant model (Figure 8)")
+) |>
+  mutate(age_group = factor(age_group, levels = age_levels))
+
+ggplot(auc_plot_df, aes(x = age_group, y = AUC, fill = age_group)) +
+  geom_boxplot(outlier.alpha = 0.25, show.legend = FALSE) +
+  facet_wrap(~Analysis, scales = "free_y") +
+  labs(
+    x = "Age group",
+    y = "AUC0-inf (umol*h/L)",
+    title = "Figures 2 and 8 -- Predicted AUC after 0.1 mmol/kg by age group",
+    caption = "Replicates Figure 2 (p. 6; reviewer model shows decreasing AUC with age, comparable to adults) and Figure 8 (p. 17; applicant model predicts elevated pediatric AUC ~1600 umol*h/L)."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 25, hjust = 1))
+```
+
+## Figures 3 and 7 -- Early plasma concentrations (C20 and C30) vs. adults
+
+```{r figure-3-7, fig.width = 7.5, fig.height = 4.2}
+# Replicates Figure 3 (p. 6, reviewer model) and Figure 7 (p. 17, applicant model):
+# Predicted concentrations at 20 and 30 min after 0.1 mmol/kg in pediatrics vs. adults.
+extract_early <- function(df, analysis_label) {
+  df |>
+    filter(abs(time - 20 / 60) < 1e-6 | abs(time - 30 / 60) < 1e-6) |>
+    mutate(
+      time_label = ifelse(abs(time - 20 / 60) < 1e-6, "20 min", "30 min"),
+      Analysis   = analysis_label
+    ) |>
+    select(id, age_group, time_label, Cc, Analysis)
+}
+
+adult_early <- sim_adult |>
+  filter(treatment == "Adult 0.1 mmol/kg (Group A)")
+
+early_plot_df <- bind_rows(
+  extract_early(sim_ped_rev, "FDA reviewer model (Figure 3)"),
+  extract_early(adult_early, "FDA reviewer model (Figure 3)"),
+  extract_early(sim_ped_app, "Applicant model (Figure 7)"),
+  extract_early(adult_early, "Applicant model (Figure 7)")
+) |>
+  mutate(age_group = factor(age_group, levels = age_levels))
+
+ggplot(early_plot_df, aes(x = time_label, y = Cc, fill = age_group)) +
+  geom_boxplot(outlier.alpha = 0.2) +
+  facet_wrap(~Analysis) +
+  coord_cartesian(ylim = c(0, 700)) +
+  labs(
+    x = "Time post-dose",
+    y = "Concentration (umol/L)",
+    fill = "Age group",
+    title = "Figures 3 and 7 -- Predicted C20 and C30 after 0.1 mmol/kg",
+    caption = "Replicates Figure 3 (p. 6) and Figure 7 (p. 17) of FDA NDA 204781 SUPPL-1 Review. Early pediatric concentrations are ~25-35% lower than adults (~300 vs ~430-450 umol/L at 20 min)."
+  ) +
+  theme_bw()
+```
+
+## Figures 9 and 10 -- Pediatric clearance relative to Anderson et al. (2009) renal maturation
+
+```{r figure-9-10, fig.width = 7.5, fig.height = 4}
+# Replicates Figure 9 (p. 18) and Figure 10 (p. 19):
+# Ratio of individual predicted CL to the Anderson et al. (2009) mechanistic
+# renal maturation reference CL = 7.07 * (WT/70)^0.75 * PMA^3.4 / (47.7^3.4 + PMA^3.4),
+# assuming term gestational age of 40 weeks (PMA = 40 + AGE_WK).
+cl_ratio_df <- bind_rows(
+  sim_ped_app |>
+    distinct(id, AGE_WK, WT, cl) |>
+    mutate(Model = "Applicant model (Figure 9)"),
+  sim_ped_rev |>
+    distinct(id, AGE_WK, WT, cl) |>
+    mutate(Model = "FDA reviewer model (Figure 10)")
+) |>
+  mutate(
+    PMA     = 40 + AGE_WK,
+    cl_mech = 7.07 * (WT / 70)^0.75 * (PMA^3.4 / (47.7^3.4 + PMA^3.4)),
+    ratio   = cl / cl_mech
+  )
+
+ggplot(cl_ratio_df, aes(x = AGE_WK, y = ratio)) +
+  geom_point(alpha = 0.5, color = "navy") +
+  geom_hline(yintercept = 1, color = "firebrick", linewidth = 0.7) +
+  geom_hline(yintercept = c(0.5, 2), linetype = "dashed", color = "grey40") +
+  facet_wrap(~Model) +
+  scale_y_log10(breaks = c(0.125, 0.25, 0.5, 1, 2, 4, 8), limits = c(0.125, 8)) +
+  labs(
+    x = "Age (weeks)",
+    y = "CL (model) / CL (Anderson 2009 mechanistic)",
+    title = "Figures 9 and 10 -- Predicted pediatric CL relative to mechanistic renal maturation",
+    caption = "Replicates Figure 9 (p. 18; applicant CL ~0.4-0.5x mechanistic) and Figure 10 (p. 19; reviewer CL centered around 1.0x mechanistic)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` across all three models
+(adult Group A single dose 0.1 mmol/kg, adult Group B 0.1 + 0.2 mmol/kg over
+0-12 h, pediatric FDA reviewer model 0.1 mmol/kg, and pediatric applicant model
+0.1 mmol/kg). Time-zero concentrations (`Cc(0) = Dose / Vc`) are retained from
+the IV bolus simulations, and numerical integration noise is floored before
+`PKNCA::pk.nca()`.
+
+```{r pknca}
+prep_pknca_conc <- function(sim_df) {
+  out <- sim_df |>
+    filter(!is.na(Cc)) |>
+    mutate(Cc = pmax(Cc, 0)) |>
+    group_by(id, treatment) |>
+    filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    ungroup() |>
+    select(id, time, Cc, treatment)
+  # Defensive time-zero guarantee (existing time=0 IV bolus rows take precedence)
+  bind_rows(
+    out,
+    out |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+  ) |>
+    distinct(id, treatment, time, .keep_all = TRUE) |>
+    arrange(id, treatment, time)
+}
+
+run_single_dose_nca <- function(sim_df, ev_df) {
+  conc_df <- prep_pknca_conc(sim_df)
+  dose_df <- ev_df |>
+    filter(evid == 1L) |>
+    select(id, time, amt, treatment)
+  conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id,
+                               concu = "umol/L", timeu = "h")
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                               doseu = "umol")
+  intervals <- data.frame(
+    start      = 0,
+    end        = Inf,
+    cmax       = TRUE,
+    aucinf.obs = TRUE,
+    half.life  = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+# Single-dose NCA for Adult Group A, Pediatric (FDA reviewer), and Pediatric (Applicant)
+nca_adult_a <- run_single_dose_nca(
+  sim_adult |> filter(treatment == "Adult 0.1 mmol/kg (Group A)"),
+  events_adult |> filter(treatment == "Adult 0.1 mmol/kg (Group A)")
+)
+nca_ped_rev <- run_single_dose_nca(sim_ped_rev, events_ped_rev)
+nca_ped_app <- run_single_dose_nca(sim_ped_app, events_ped_app)
+
+# Multiple-dose Group B (0.1 + 0.2 mmol/kg, AUC0-12h matching Section 4.2 AUC0-t)
+conc_adult_b <- prep_pknca_conc(
+  sim_adult |> filter(treatment == "Adult 0.1 + 0.2 mmol/kg (Group B)")
+)
+dose_adult_b <- events_adult |>
+  filter(treatment == "Adult 0.1 + 0.2 mmol/kg (Group B)", evid == 1L) |>
+  select(id, time, amt, treatment)
+nca_adult_b <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_adult_b, Cc ~ time | treatment + id, concu = "umol/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_adult_b, amt ~ time | treatment + id, doseu = "umol"),
+  intervals = data.frame(start = 0, end = 12, cmax = TRUE, auclast = TRUE)
+))
+```
+
+## Comparison against published NCA
+
+The table below combines all four regimens into a single side-by-side comparison
+using `nlmixr2lib::ncaComparisonTable()` against the summary exposure values
+reported in Section 2.2 (p. 4) and Section 4.2 (pp. 26-27) of the FDA review.
+For ranges reported in Section 4.2 across adult studies (`AUC0-inf`: 867-1061
+umol*h/L, `Cmax`: 799-837 umol/L, `t1/2`: 1.3-2.0 h; multiple-dose `AUC0-t`:
+2897-3015 umol*h/L, `Cmax` after 2nd injection: 1778-2166 umol/L), the midpoint
+is used as the reference anchor.
+
+```{r nca-compare}
+sim_nca_all <- bind_rows(
+  as.data.frame(nca_adult_a$result),
+  as.data.frame(nca_adult_b$result),
+  as.data.frame(nca_ped_rev$result),
+  as.data.frame(nca_ped_app$result)
+)
+
+published_ref <- tibble::tribble(
+  ~treatment,                              ~cmax,  ~aucinf.obs, ~auclast, ~half.life,
+  "Adult 0.1 mmol/kg (Group A)",            818,    964,         NA_real_, 1.65,
+  "Adult 0.1 + 0.2 mmol/kg (Group B)",     1972,    NA_real_,    2956,     NA_real_,
+  "Pediatric 0.1 mmol/kg (FDA reviewer)",   NA_real_, 666,       NA_real_, 1.35,
+  "Pediatric 0.1 mmol/kg (Applicant)",      NA_real_, 1591,      NA_real_, 1.35
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = sim_nca_all,
+  reference     = published_ref,
+  by            = "treatment",
+  units         = c(
+    cmax       = "umol/L",
+    aucinf.obs = "umol*h/L",
+    auclast    = "umol*h/L",
+    half.life  = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (cohort median) vs. published exposure metrics from FDA NDA 204781 SUPPL-1 Review (Section 2.2, p. 4; Section 4.2, pp. 26-27). * differs from reference midpoint by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Also summarize early imaging-window concentrations (C10, C20, C30) vs. Table 2 (p. 7) and Section 4.2 (p. 26)
+early_summary <- tibble(
+  Cohort = c(
+    "Adult 0.1 mmol/kg (Group A)",
+    "Pediatric 0.1 mmol/kg (FDA reviewer)",
+    "Pediatric 0.1 mmol/kg (Applicant)"
+  ),
+  Metric = c("C20 / C30 (umol/L)", "C20 (umol/L)", "C10 (umol/L)"),
+  `Published (FDA Review)` = c(
+    "~455 / ~385 (Figure 3, p. 6)",
+    "321 [213, 383] (Table 2, p. 7)",
+    "320.9 (Section 4.2, p. 26)"
+  ),
+  `Simulated median [5th, 95th]` = c(
+    sprintf(
+      "%.1f [%.1f, %.1f] / %.1f [%.1f, %.1f]",
+      median(sim_adult$Cc[sim_adult$treatment == "Adult 0.1 mmol/kg (Group A)" & abs(sim_adult$time - 20 / 60) < 1e-6]),
+      quantile(sim_adult$Cc[sim_adult$treatment == "Adult 0.1 mmol/kg (Group A)" & abs(sim_adult$time - 20 / 60) < 1e-6], 0.05),
+      quantile(sim_adult$Cc[sim_adult$treatment == "Adult 0.1 mmol/kg (Group A)" & abs(sim_adult$time - 20 / 60) < 1e-6], 0.95),
+      median(sim_adult$Cc[sim_adult$treatment == "Adult 0.1 mmol/kg (Group A)" & abs(sim_adult$time - 30 / 60) < 1e-6]),
+      quantile(sim_adult$Cc[sim_adult$treatment == "Adult 0.1 mmol/kg (Group A)" & abs(sim_adult$time - 30 / 60) < 1e-6], 0.05),
+      quantile(sim_adult$Cc[sim_adult$treatment == "Adult 0.1 mmol/kg (Group A)" & abs(sim_adult$time - 30 / 60) < 1e-6], 0.95)
+    ),
+    sprintf(
+      "%.1f [%.1f, %.1f]",
+      median(sim_ped_rev$Cc[abs(sim_ped_rev$time - 20 / 60) < 1e-6]),
+      quantile(sim_ped_rev$Cc[abs(sim_ped_rev$time - 20 / 60) < 1e-6], 0.05),
+      quantile(sim_ped_rev$Cc[abs(sim_ped_rev$time - 20 / 60) < 1e-6], 0.95)
+    ),
+    sprintf(
+      "%.1f [%.1f, %.1f]",
+      median(sim_ped_app$Cc[abs(sim_ped_app$time - 10 / 60) < 1e-6]),
+      quantile(sim_ped_app$Cc[abs(sim_ped_app$time - 10 / 60) < 1e-6], 0.05),
+      quantile(sim_ped_app$Cc[abs(sim_ped_app$time - 10 / 60) < 1e-6], 0.95)
+    )
+  )
+)
+knitr::kable(early_summary, caption = "Early imaging-window concentrations (C10, C20, C30) compared with FDA review targets.")
+
+# Thread-invariant magnitude assertions (checked across thread counts)
+med_auc_adult   <- median(as.data.frame(nca_adult_a$result) |> filter(PPTESTCD == "aucinf.obs") |> pull(PPORRES))
+med_auc_ped_rev <- median(as.data.frame(nca_ped_rev$result) |> filter(PPTESTCD == "aucinf.obs") |> pull(PPORRES))
+med_auc_ped_app <- median(as.data.frame(nca_ped_app$result) |> filter(PPTESTCD == "aucinf.obs") |> pull(PPORRES))
+med_c20_ped_rev <- median(sim_ped_rev$Cc[abs(sim_ped_rev$time - 20 / 60) < 1e-6])
+med_c10_ped_app <- median(sim_ped_app$Cc[abs(sim_ped_app$time - 10 / 60) < 1e-6])
+
+# Bounds give comfortable headroom beyond Monte-Carlo spread while still breaking on parameter/unit errors
+stopifnot(abs(med_auc_adult   / 964   - 1) < 0.15)
+stopifnot(abs(med_auc_ped_rev / 666   - 1) < 0.20)
+stopifnot(abs(med_auc_ped_app / 1591  - 1) < 0.15)
+stopifnot(abs(med_c20_ped_rev / 321   - 1) < 0.20)
+stopifnot(abs(med_c10_ped_app / 320.9 - 1) < 0.15)
+```
+
+All simulated AUC and early imaging-window (`C10`, `C20`, `C30`) metrics agree
+closely with the FDA review values. For the adult three-compartment model, the
+simulated terminal half-life over 0-12 h (~2.2-2.4 h) reflects the slow third
+peripheral compartment (`V3 = 1.49 L`, `Q3 = 0.454 L/h`, `k31 = 0.305 /h`,
+yielding a gamma-phase half-life of ~2.4 h), whereas Section 4.2 quotes the
+predominant beta-phase elimination half-life (`1.3-2.0 h`) reported across adult
+clinical pharmacology studies. Similarly, instantaneous IV bolus `Cmax` at
+`t = 0` (`Dose / Vc`) slightly exceeds clinical post-injection blood-draw `Cmax`
+values (`799-837 umol/L` in Group A and `1778-2166 umol/L` after the second
+injection in Group B).
+
+# Assumptions and deviations
+
+* **Unreported IIV covariance in the FDA reviewer pediatric model
+  (`FDA_2017_gadoterate_pediatric_reviewer`)**: Section 4.1.3.5 (p. 22) notes
+  that the covariance between CL and V was estimated in the reviewer's modified
+  model, but Table 1 (p. 5) prints only the diagonal `%CV` estimates for CL
+  (40.1%) and V1 (45.4%). The packaged model therefore uses diagonal IIVs
+  (`Cov(CL, V1) = 0`). Marginal distributions of CL (and AUC) and V1 are
+  unaffected, while individual `t1/2` dispersion is slightly wider than under a
+  positive CL-V1 correlation.
+* **Reference eGFR in the FDA reviewer pediatric model**: Table 1 (p. 5) lists
+  the power exponent `0.83` for eGFR on CL without re-printing the full
+  covariate equation. Because the reviewer modified the applicant's pediatric
+  model (Table 7, p. 14), the same centering value of `138 mL/min/1.73 m^2`
+  (the exact Study DGD-44-063 cohort median in Table 5, p. 11) is used. Note
+  that the univariate screening text on p. 13 contains a typographical `238`
+  for `138`. Using `138` reproduces the reviewer's reported median AUC
+  (`666 umol*h/L`), median CL (`1.09 L/h`), and ~1.0 ratio to the Anderson et
+  al. (2009) mechanistic clearance model in Figure 10.
+* **CV% to log-normal variance conversion**: Table 1 (p. 5) reports IIV only as
+  `%CV` (`40.1%` on CL, `45.4%` on V1), which is converted to internal
+  log-normal variance via `omega^2 = log(CV^2 + 1)` (`0.1491` and `0.1874`).
+  Tables 6 and 7 report NONMEM `$OMEGA` variances directly alongside `%CV` and
+  are entered verbatim.
+* **Bioanalytical assay difference**: As noted in Section 4.1.1 (p. 11), the
+  adult model was fitted to serum total gadolinium concentrations measured by
+  ICP-OES, whereas the pediatric models were fitted to plasma gadoteric acid
+  concentrations measured by LC-MS/MS; because gadoterate is not metabolized,
+  the two analytes are expected to be nearly identical.
+* **Applicant pediatric model physiological caveat
+  (`FDA_2017_gadoterate_pediatric_applicant`)**: With `V1 = 0.161 * (WT/70)`
+  (`0.0184 L` for an 8 kg infant) and unscaled `Vss = 0.408 L`, the applicant's
+  pediatric model produces an artificial sub-minute alpha phase (`C0 ~ 43,500
+  umol/L`) that eliminates roughly 60% of the dose before the first 10-minute
+  sample, inflating `AUC0-inf` to ~1600 umol*h/L despite matching observed
+  10 min-8 h concentrations. Users simulating pediatric gadoterate PK should
+  prefer `FDA_2017_gadoterate_pediatric_reviewer`.
+* **Virtual cohort demographics**: Individual subject records from Studies
+  DGD-3-48 and DGD-44-063 are not published in the FDA review; virtual cohorts
+  were generated from truncated normal and uniform age-band distributions
+  matching the summary statistics in Tables 4 and 5.
+* **Reviewer mechanistic simulation (Section 4.1.2)**: The review also describes
+  a forward simulation grafting fixed Anderson et al. (2009) renal maturation
+  parameters (`TM50 = 47.7` weeks PMA, `Hill = 3.4`) onto the adult model; as
+  this was not a fitted model, it is reproduced in Figures 9-10 above rather
+  than packaged as a separate model file.
