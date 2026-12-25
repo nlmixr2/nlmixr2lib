@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Tsamandouras 2017 in-vitro hepatic metabolic-depletion models for phenacetin, diclofenac, lidocaine, ibuprofen, propranolol and prednisolone ([doi:10.1124/jpet.116.237495](https://doi.org/10.1124/jpet.116.237495)) -- human primary cryopreserved hepatocytes from 5 donors in a perfused 3D liver microphysiological system.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

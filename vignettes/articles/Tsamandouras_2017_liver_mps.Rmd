@@ -1,0 +1,394 @@
+---
+title: "Hepatic drug metabolism in a liver microphysiological system (Tsamandouras 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hepatic drug metabolism in a liver microphysiological system (Tsamandouras 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Tsamandouras et al. (2017) measured the metabolic depletion of six marker
+compounds -- **phenacetin, diclofenac, lidocaine, ibuprofen, propranolol and
+prednisolone** -- in a perfused three-dimensional human liver
+microphysiological system (the LiverChip), using cryopreserved primary
+hepatocytes from five different donors (three replicate wells each) plus a
+pooled-hepatocyte sample. Each compound's depletion was described with a
+one-compartment (monoexponential) mixed-effects model, and the unbound
+intrinsic clearance was estimated together with two nested levels of
+variability: interdonor (IDV) and interwell (IWV).
+
+* Citation: `r rxode2::rxode(readModelDb("Tsamandouras_2017_lidocaine"))$reference`
+* Article: <https://doi.org/10.1124/jpet.116.237495> (PMCID: PMC5193075)
+
+Each compound is packaged as its own model file (`Tsamandouras_2017_<drug>`);
+this article walks the shared structure and validates all six against Table 1
+of the paper.
+
+```{r models}
+drugs <- c("phenacetin", "diclofenac", "lidocaine", "ibuprofen",
+           "propranolol", "prednisolone")
+
+# Published values (Tsamandouras 2017). Individual-donor Table 1: typical
+# CLint(u) (uL/min/10^6 cell) and the CV% of each variability level; fu_med
+# from Results 'Drug Binding'; pooled-hepatocyte CLint(u) from Table 1
+# (lower panel). Sampling windows from Materials and Methods.
+published <- tibble::tribble(
+  ~drug,          ~clint, ~fu,   ~idv,  ~iwv,  ~rv,   ~pooled, ~tmax,
+  "phenacetin",    8.91,  0.98,  24.1,  26.1,  14.2,  9.67,    24,
+  "diclofenac",   17.80,  0.13,  36.2,   6.0,  20.0, 18.60,    48,
+  "lidocaine",     4.38,  0.88,  28.5,  11.3,   8.4,  4.24,    48,
+  "ibuprofen",     5.02,  0.31,  32.6,  30.7,   9.6,  3.54,    48,
+  "propranolol",   3.88,  0.98,  66.8,  32.9,  21.6,  6.34,    48,
+  "prednisolone",  0.81,  0.94,  29.3,  21.5,  10.3,  0.91,    72
+)
+
+# Sampling times per compound (Materials and Methods, 'Drug-Metabolism Study').
+sample_times <- list(
+  phenacetin   = c(0, 1, 4, 6, 24),
+  diclofenac   = c(0, 1, 4, 24, 48),
+  lidocaine    = c(0, 1, 4, 24, 48),
+  ibuprofen    = c(0, 1, 4, 24, 48),
+  propranolol  = c(0, 1, 4, 24, 48),
+  prednisolone = c(0, 4, 24, 48, 72)
+)
+
+# Resolve each model to an rxUi once.
+uis <- lapply(stats::setNames(drugs, drugs), function(d)
+  rxode2::rxode(readModelDb(paste0("Tsamandouras_2017_", d))))
+
+# In-vitro system constants shared by all six (Methods; eq. 1).
+VMED_UL <- 1800 # medium volume 1.8 mL in uL
+NCELL   <- 0.6 # 6e5 cells per well, in units of 10^6 cells
+```
+
+# Population
+
+Primary cryopreserved human hepatocytes from five donors (lots Hu1601, Hu1604,
+Hu1624, Hu8150, Hu8181; three male, two female; all Caucasian; 21-72 years)
+were seeded at 6e5 cells per scaffold into the LiverChip, with three replicate
+wells per donor. On culture day 4 each well received a single marker compound
+at a nominal 1 uM in a 1.8 mL medium volume; supernatant (medium) samples were
+taken over 24-72 h depending on the compound. The drug depletion data were fit
+with NONMEM 7.3 (first-order conditional estimation with interaction). The
+fraction unbound in medium was measured separately by rapid equilibrium
+dialysis.
+
+The per-model `population` metadata is available via
+`readModelDb("Tsamandouras_2017_lidocaine")()$population`.
+
+# Model structure
+
+For each compound the medium concentration `Cc` declines monoexponentially
+(Tsamandouras 2017 eq. 1):
+
+```
+Cc(t) = Cc(0) * exp(-kel * t),   kel = fu_med * CLint(u) * Ncell / V_med
+```
+
+`CLint(u)` is the unbound intrinsic clearance (the estimated quantity),
+`fu_med` the measured fraction unbound in medium, `Ncell = 0.6` (in units of
+10^6 cells per well) and `V_med = 1.8 mL`. The elimination-rate expression
+converts `CLint(u)` (uL/min/10^6 cell) to a rate constant per hour (mL to uL
+via x1000, min to h via x60). Clearance carries a log-normal interdonor random
+effect (subject level) and a log-normal interwell random effect (occasion
+level, NONMEM SAME option: one shared interwell variance; eq. 2), with a
+log-scale additive residual error (eq. 3).
+
+**Nesting in nlmixr2.** The donor is the subject (`id`) and carries the
+interdonor effect `etalclint`; the well is encoded as the occasion column
+`OCC` and carries the interwell effect `etalclintiw ~ ... | OCC`. The parallel
+in-vitro wells are statistically an occasion level, so a distinct `OCC` value
+per well gives every well an independent interwell draw (see Assumptions).
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments beside each `ini()`
+entry in `inst/modeldb/specificDrugs/Tsamandouras_2017_<drug>.R`. The key
+provenance:
+
+| Equation / parameter | Source location |
+|----------------------|-----------------|
+| `Cc = Cc0 * exp(-(fu*CLint/V) t)` (eq. 1) | Materials and Methods, 'Pharmacokinetic Analysis', eq. 1 |
+| `CLint = CLint_typ * exp(eta_IDV + eta_IWV)` (eq. 2) | eq. 2 (log-normal, interdonor + interwell) |
+| additive residual on log scale (eq. 3) | eq. 3 |
+| Typical `CLint(u)`, IDV%, IWV%, RV% per compound | Table 1 (individual-donor panel) |
+| `fu_med` per compound | Results, 'Drug Binding ... Tissue Culture Medium' |
+| `V_med = 1.8 mL`, `6e5 cells/well` | Materials and Methods, 'Drug-Metabolism Study' |
+| CV% <-> variance: `CV% = sqrt(exp(var) - 1) * 100` | Table 1 footnote |
+
+```{r source-trace-table}
+published |>
+  dplyr::transmute(
+    Compound = drug,
+    `CLint(u)` = clint,
+    `fu_med` = fu,
+    `IDV %CV` = idv,
+    `IWV %CV` = iwv,
+    `RV %CV` = rv
+  ) |>
+  knitr::kable(caption = "Tsamandouras 2017 Table 1 (individual-donor model) and fu_med.")
+```
+
+# Typical-value depletion profiles
+
+With the random effects zeroed, each model reduces to the deterministic
+monoexponential decay. (The occasion-nesting syntax needs at least two `OCC`
+levels present in the event table even under `zeroRe()`, so each typical solve
+carries two wells and we read the first.)
+
+```{r typical}
+typ_curve <- function(d, grid) {
+  ev <- dplyr::bind_rows(lapply(1:2, function(w) dplyr::bind_rows(
+    data.frame(id = w, OCC = w, time = 0, amt = 1, evid = 1, cmt = "central"),
+    data.frame(id = w, OCC = w, time = grid, amt = 0, evid = 0, cmt = "central")
+  )))
+  s <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(uis[[d]]), ev))
+  s[s$id == 1, c("time", "Cc", "kel")]
+}
+
+typ <- dplyr::bind_rows(lapply(drugs, function(d) {
+  g <- seq(0, published$tmax[published$drug == d], length.out = 80)
+  cbind(drug = d, typ_curve(d, g))
+}))
+
+ggplot(typ, aes(time, Cc)) +
+  geom_line(colour = "#b2182b") +
+  facet_wrap(~drug, scales = "free_x") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Fraction of nominal (1 uM)",
+       title = "Typical-value in-vitro depletion profiles",
+       caption = "Reproduces the median trend of Tsamandouras 2017 Fig. 5 (individual-donor VPCs).")
+```
+
+**Structural round-trip.** The depletion half-life recovers the published
+`CLint(u)` exactly: back-calculating `CLint = kel * V_med / (fu * Ncell)` from
+each typical `kel` must return the Table 1 value. A mis-encoded clearance,
+unbound fraction, volume or cell number would move this immediately.
+
+```{r typical-clint-check}
+clint_from_kel <- function(kel, fu) kel * VMED_UL / (fu * NCELL) / 60
+
+typ_kel <- typ |>
+  dplyr::group_by(drug) |>
+  dplyr::summarise(kel = dplyr::first(kel), .groups = "drop") |>
+  dplyr::left_join(published |> dplyr::select(drug, clint, fu), by = "drug") |>
+  dplyr::mutate(
+    clint_recovered = clint_from_kel(kel, fu),
+    rel_err = abs(clint_recovered / clint - 1)
+  )
+
+# Deterministic identity: the numeric ODE path reproduces the analytic CLint to
+# well under 0.1%; 1% leaves ample headroom while still catching a transcription
+# error (which moves CLint by tens of percent).
+stopifnot(all(typ_kel$rel_err < 0.01))
+
+typ_kel |>
+  dplyr::transmute(
+    Compound = drug,
+    `kel (1/h)` = round(kel, 5),
+    `t1/2 (h)` = round(log(2) / kel, 2),
+    `CLint recovered` = round(clint_recovered, 3),
+    `CLint Table 1` = clint,
+    `rel. error` = signif(rel_err, 2)
+  ) |>
+  knitr::kable(caption = "Half-life round-trip: CLint(u) recovered from the simulated depletion vs Table 1.")
+```
+
+# Stochastic depletion (interdonor + interwell variability)
+
+Each simulated well is an independent incubation carrying its own interdonor
+and interwell draw. We simulate 150 wells per compound (a distinct `OCC` per
+well, so each well receives an independent interwell draw) and show the median
+with the 5th-95th percentile band -- the quantities Fig. 5 displays.
+
+```{r stochastic}
+rxode2::rxSetSeed(20170101)
+NWELL <- 150L
+
+sim_cohort <- function(d) {
+  g <- seq(0, published$tmax[published$drug == d], length.out = 40)
+  ev <- dplyr::bind_rows(lapply(seq_len(NWELL), function(w) dplyr::bind_rows(
+    data.frame(id = w, OCC = w, time = 0, amt = 1, evid = 1, cmt = "central"),
+    data.frame(id = w, OCC = w, time = g, amt = 0, evid = 0, cmt = "central")
+  )))
+  s <- as.data.frame(rxode2::rxSolve(uis[[d]], ev, nStud = 1))
+  s$drug <- d
+  s
+}
+
+sims <- dplyr::bind_rows(lapply(drugs, sim_cohort))
+
+sims |>
+  dplyr::group_by(drug, time) |>
+  dplyr::summarise(
+    lo = quantile(Cc, 0.05), md = quantile(Cc, 0.50), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, md)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25, fill = "#2166ac") +
+  geom_line(colour = "#2166ac") +
+  facet_wrap(~drug, scales = "free_x") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Fraction of nominal (1 uM)",
+       title = "Simulated depletion: median and 5th-95th percentile band",
+       caption = "Reproduces Tsamandouras 2017 Fig. 5 (individual-donor VPCs incorporating IDV + IWV + residual).")
+```
+
+# Variance-component recovery
+
+The nested random-effects structure is validated by simulating a structured
+cohort (150 donors x 3 wells) and decomposing the drawn `CLint(u)` into its
+between-donor (IDV) and within-donor-between-well (IWV) components. We read the
+model variable `clint` directly, so no dosing is needed.
+
+```{r variance-decomp}
+rxode2::rxSetSeed(424242)
+NDONOR <- 150L
+
+decomp_one <- function(d) {
+  ev <- dplyr::bind_rows(lapply(seq_len(NDONOR), function(i) dplyr::bind_rows(
+    lapply(1:3, function(w)
+      data.frame(id = i, OCC = w, time = 0, amt = 0, evid = 0, cmt = "central"))
+  )))
+  s <- as.data.frame(rxode2::rxSolve(uis[[d]], ev, nStud = 1))
+  # Each donor carries three wells (three OCC levels), so rxode2 draws an
+  # independent interwell effect per (donor, well); assert it rather than trust
+  # it (rxode2 silently shares one draw per level when no subject has >= 2).
+  nlmixr2lib:::assertDrawsPerLevel(s, eta = "etalclintiw", by = "OCC")
+  lcl <- log(s$clint)
+  donor_mean <- tapply(lcl, s$id, mean)
+  idv_sd <- stats::sd(donor_mean)
+  within <- lcl - donor_mean[as.character(s$id)]
+  iwv_sd <- sqrt(mean(tapply(within, s$id, stats::var)))
+  tibble::tibble(
+    drug = d,
+    idv_rec = sqrt(exp(idv_sd^2) - 1) * 100,
+    iwv_rec = sqrt(exp(iwv_sd^2) - 1) * 100
+  )
+}
+
+decomp <- dplyr::bind_rows(lapply(drugs, decomp_one)) |>
+  dplyr::left_join(published |> dplyr::select(drug, idv, iwv), by = "drug")
+
+# Cohort statistics carry sampling error and depend on the solver thread count,
+# so bound the recovery loosely (pattern 12 of known-vignette-failure-patterns).
+# Realised |recovered - published| was <= ~3 CV-points across the six compounds
+# at 16 threads; 10 points leaves headroom while still catching a swapped or
+# mis-scaled variance (which would move a component by tens of points).
+stopifnot(all(abs(decomp$idv_rec - decomp$idv) < 10))
+stopifnot(all(abs(decomp$iwv_rec - decomp$iwv) < 10))
+
+decomp |>
+  dplyr::transmute(
+    Compound = drug,
+    `IDV %CV (sim)` = round(idv_rec, 1), `IDV %CV (Table 1)` = idv,
+    `IWV %CV (sim)` = round(iwv_rec, 1), `IWV %CV (Table 1)` = iwv
+  ) |>
+  knitr::kable(caption = "Recovered interdonor / interwell CV% vs Tsamandouras 2017 Table 1.")
+```
+
+# PKNCA half-life and CLint comparison
+
+The paper reports `CLint(u)`, not NCA parameters, so the validation instrument
+is the depletion half-life: PKNCA fits the terminal log-linear slope of each
+typical profile, and `CLint(u) = lambda_z * V_med / (fu * Ncell)` back-solves
+the published clearance. Because the profile is a pure exponential, every
+sampled point lies on the terminal slope.
+
+```{r pknca}
+nca_one <- function(d) {
+  s <- typ_curve(d, sample_times[[d]])
+  conc <- data.frame(id = 1L, drug = d, time = s$time, Cc = s$Cc)
+  conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | drug + id)
+  ivl <- data.frame(start = 0, end = Inf, half.life = TRUE, lambda.z = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, intervals = ivl))
+  out <- as.data.frame(res$result)
+  lz <- out$PPORRES[out$PPTESTCD == "lambda.z"]
+  tibble::tibble(drug = d, lambda_z = lz, half_life = log(2) / lz)
+}
+
+nca <- dplyr::bind_rows(lapply(drugs, nca_one)) |>
+  dplyr::left_join(published |> dplyr::select(drug, clint, fu), by = "drug") |>
+  dplyr::mutate(
+    clint_nca = lambda_z * VMED_UL / (fu * NCELL) / 60,
+    rel_err = abs(clint_nca / clint - 1)
+  )
+
+# PKNCA's terminal-slope fit of a clean exponential recovers lambda_z to well
+# under 1%; 2% is a safe gate on the deterministic path.
+stopifnot(all(nca$rel_err < 0.02))
+
+nca |>
+  dplyr::transmute(
+    Compound = drug,
+    `t1/2 (h)` = round(half_life, 2),
+    `CLint via PKNCA` = round(clint_nca, 3),
+    `CLint Table 1` = clint,
+    `rel. error` = signif(rel_err, 2)
+  ) |>
+  knitr::kable(caption = "PKNCA-derived half-life and back-solved CLint(u) vs Table 1.")
+```
+
+# Pooled-hepatocyte comparison
+
+The paper also fit the pooled-hepatocyte depletion data (interwell variability
+only). Those `CLint(u)` estimates are reported here for reference; the packaged
+models encode the individual-donor fits (which additionally capture the
+interdonor variability that is the paper's focus).
+
+```{r pooled}
+published |>
+  dplyr::transmute(
+    Compound = drug,
+    `CLint(u) individual-donor` = clint,
+    `CLint(u) pooled` = pooled,
+    `ratio (indiv / pooled)` = round(clint / pooled, 2)
+  ) |>
+  knitr::kable(caption = "Individual-donor vs pooled-hepatocyte CLint(u) (Tsamandouras 2017 Table 1).")
+```
+
+# Assumptions and deviations
+
+- **Nesting encoding.** The donor is the subject (`id`, interdonor random
+  effect) and the well is the occasion (`OCC`, interwell random effect). The
+  in-vitro wells are physically independent parallel incubations rather than
+  sequential dosing periods, but their random-effects structure is identical to
+  a subject/occasion nesting, so this mapping is faithful to the model. A
+  distinct `OCC` value per well is required so each well draws an independent
+  interwell effect; `rxSolve()` otherwise shares one draw across wells on the
+  same occasion level. Any `rxSolve()` call must supply an `OCC` column, and a
+  typical-value (`zeroRe()`) solve needs at least two `OCC` levels in the event
+  table.
+- **Cell-number and volume scaling.** `CLint(u)` is reported per 10^6 cells;
+  the models scale by the per-well cell number (6e5 = 0.6 x 10^6 cells) and the
+  1.8 mL medium volume to obtain the first-order depletion rate constant, as in
+  eq. 1.
+- **Fraction unbound is fixed.** `fu_med` was measured by equilibrium dialysis
+  (not estimated with the depletion model) and is held fixed.
+- **Diclofenac.** The authors note a biexponential decline might fit diclofenac
+  marginally better, but show (Supplemental section 2.3) that the
+  monoexponential assumption introduces no substantial bias; the packaged model
+  follows the published monoexponential fit.
+- **Pooled-hepatocyte fits are not packaged** as separate models. They share
+  the individual-donor structure (dropping the interdonor level) and are
+  tabulated above for comparison.
+- **Population PBPK translation not packaged.** The paper also develops a
+  14-state population physiologically based pharmacokinetic model for lidocaine
+  (MATLAB) to translate the in-vitro clearance to in-vivo
+  concentration-time profiles (Fig. 6). Its system- and drug-parameter
+  distributions are given only in the paper's Supplemental Material (sections
+  1.8-1.10), which is not available to the maintainers; that model is therefore
+  not packaged here. No correction notice for this article was found as of
+  2026-12-25.

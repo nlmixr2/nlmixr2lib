@@ -2852,6 +2852,8 @@ navbar:
         href: articles/Standing_2008_diclofenac.html
       - text: "Diclofenac (Szederkenyi 2024)"
         href: articles/Szederkenyi_2024_transdermal_skinonachip.html
+      - text: "Diclofenac (Tsamandouras 2017)"
+        href: articles/Tsamandouras_2017_liver_mps.html
       - text: "Diclofenac painrelief (Thiel 2018)"
         href: articles/Thiel_2018_cox2_pge2_painrelief.html
       - text: "Didanosine (Hirt 2009)"
@@ -4782,6 +4784,8 @@ navbar:
         href: articles/Hirt_2008_ibuprofen.html
       - text: "Ibuprofen (Morse 2022)"
         href: articles/Morse_2022_acetaminophen_ibuprofen.html
+      - text: "Ibuprofen (Tsamandouras 2017)"
+        href: articles/Tsamandouras_2017_liver_mps.html
       - text: "Ibuprofen microgravity (Idkaidek 2011)"
         href: articles/Idkaidek_2011_ibuprofen.html
       - text: "Ibuprofen normalGravity (Idkaidek 2011)"
@@ -5692,6 +5696,8 @@ navbar:
         href: articles/He_2025_lidocaine.html
       - text: "Lidocaine (Osborne 2025)"
         href: articles/Osborne_2025_lidocaine.html
+      - text: "Lidocaine (Tsamandouras 2017)"
+        href: articles/Tsamandouras_2017_liver_mps.html
       - text: "Lidocaine dog (Choquette 2017)"
         href: articles/Choquette_2017_lidocaine_dog.html
       - text: "Ligelizumab (Bienczak 2025)"
@@ -7914,6 +7920,8 @@ navbar:
         href: articles/Echterhof_2026_phage_pbpk.html
       - text: "Phage rat pbpk (Echterhof 2026)"
         href: articles/Echterhof_2026_phage_pbpk.html
+      - text: "Phenacetin (Tsamandouras 2017)"
+        href: articles/Tsamandouras_2017_liver_mps.html
       - text: "Phenobarbital (Back 2019)"
         href: articles/Back_2019_pediatric_size_maturation.html
       - text: "Phenobarbital (Grasela 1985)"
@@ -8254,6 +8262,8 @@ navbar:
         href: articles/Bouazza_2025_prednisolone.html
       - text: "Prednisolone (Mohlmann 2026)"
         href: articles/Mohlmann_2026_prednisolone.html
+      - text: "Prednisolone (Tsamandouras 2017)"
+        href: articles/Tsamandouras_2017_liver_mps.html
       - text: "Pregabalin (Chan 2021)"
         href: articles/Chan_2021_pregabalin.html
       - text: "Pregabalin (Hong 2016)"
@@ -8360,6 +8370,8 @@ navbar:
         href: articles/DelFrari_2018_propranolol.html
       - text: "Propranolol (Takechi 2018)"
         href: articles/Takechi_2018_propranolol.html
+      - text: "Propranolol (Tsamandouras 2017)"
+        href: articles/Tsamandouras_2017_liver_mps.html
       - text: "Propranolol pbpk (Pardridge 2023)"
         href: articles/Pardridge_2023_brain_plasma_protein_binding.html
       - text: "PropyleneGlycol (DeCock 2012)"
@@ -14605,6 +14617,7 @@ articles:
   - articles/Tsai_2022_cart_local_delivery
   - articles/Tsai_2023_ceftriaxone
   - articles/Tsai_2024_vancomycin
+  - articles/Tsamandouras_2017_liver_mps
   - articles/Tsamandouras_2024_brepocitinib
   - articles/Tse_2020_tofacitinib
   - articles/Tseng_2025_SR9009
