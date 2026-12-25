@@ -1,0 +1,309 @@
+---
+title: "Hydroxychloroquine in pregnancy (Balevic 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hydroxychloroquine in pregnancy (Balevic 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Balevic_2019_hydroxychloroquine")()$reference`
+* Description: `r readModelDb("Balevic_2019_hydroxychloroquine")()$description`
+* Article: <https://doi.org/10.1007/s40262-018-0712-z> (open access at
+  PMC6397666)
+
+# Population
+
+Balevic 2019 analysed serum hydroxychloroquine (HCQ) concentrations from women
+in the Duke Autoimmunity in Pregnancy Registry (Durham, North Carolina, USA;
+November 2013 to December 2016) who took HCQ before pregnancy and continued it
+throughout a singleton pregnancy. Their own rheumatologists prescribed the
+drug; most took 400 mg once daily. Samples were drawn at standard-of-care
+visits (typically 2-4 per woman in pregnancy and postpartum) and the time of
+the last dose was imputed as 08:00 on the visit day.
+
+Fifty women gave 145 serum samples. The median age was 31 years (IQR 29-35),
+the median body-mass index at the first pregnancy visit was 27.1 kg/m^2 (IQR
+23.9-31.6) and 64% were white. Diagnoses were systemic lupus erythematosus
+(56%), rheumatoid or juvenile arthritis (14%), undifferentiated connective
+tissue disease (10%) and other rheumatic diseases. Five women whose average
+concentration was below 100 ng/mL were classed as non-adherent and excluded,
+leaving 45 women in the model. Twenty-five had paired pregnancy and postpartum
+samples; postpartum visits were a median 7 weeks (IQR 5-8) after delivery.
+The source is the Results section 'Subject demographics'; the paper has no
+demographics table and does not report body weight.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | 1-compartment, first-order absorption with lag, first-order elimination | Results; Eqs. 2-5; Table 1 model 7 |
+| `lka` | fixed(log(1.15)) 1/h | Methods; Table 2 'Ka*' (fixed) |
+| `ltlag` | fixed(log(0.39)) h | Methods; Eq. 5 |
+| `lcl` | log(51) L/h | Table 2 'CL/F' |
+| `lvc` | log(1850) L for 70 kg | Table 2 'V/F (L/70kg)' |
+| `e_wt_vc` | fixed(1) | Table 2 'dVdWT*'; Table 1 model 3; Eq. 3 |
+| WT form | `V = tvV * (WT/70)^dVdWT` | Eq. 3 |
+| CL form | `CL = tvCL * exp(eta_CL)` | Eq. 4 |
+| `etalcl` | log(1 + 0.44^2) = 0.17696 | Table 2 'BSV CL (% CV)' = 44 |
+| `propSd` | 0.37 | Table 2 'Residual error (%)' = 0.37 |
+| Observation | serum, ng/mL; dose in mg | Methods 'Analytical methods' |
+| Steady-state profile | Eq. 1 | Methods 'Predicted drug concentration profiles' |
+
+```{r model}
+mod <- readModelDb("Balevic_2019_hydroxychloroquine")
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+# Virtual cohort
+
+The paper does not report body weight, so weights are drawn log-normally around
+72 kg (the weight of a 1.63 m woman at the reported median BMI of 27.1
+kg/m^2), with a spread that roughly spans the reported BMI interquartile
+range, truncated to 50-130 kg. Weight only scales V/F, so it moves the shape of
+the dosing-interval profile but not the AUC.
+
+```{r cohort}
+set.seed(2019)
+rxode2::rxSetSeed(2019)
+n_sub <- 200
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  WT = pmin(pmax(exp(rnorm(n_sub, log(72), 0.18)), 50), 130)
+)
+summary(cohort$WT)
+```
+
+# Simulation at 400 mg once daily
+
+Every woman takes 400 mg once daily for 28 days. With a typical half-life of
+`r round(log(2) * 1850 / 51, 1)` h, and longer half-lives in the low-clearance
+tail, day 28 is at steady state for the whole cohort.
+
+```{r sim}
+tau <- 24
+n_dose <- 28
+t_ss <- (n_dose - 1) * tau
+obs_grid <- sort(unique(c(seq(0, t_ss, by = 24), t_ss + c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24))))
+
+ev <- dplyr::bind_rows(
+  tidyr::crossing(id = cohort$id, time = (seq_len(n_dose) - 1) * tau) |>
+    dplyr::mutate(amt = 400, evid = 1L, cmt = "depot"),
+  tidyr::crossing(id = cohort$id, time = obs_grid) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::left_join(cohort, by = "id") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim <- as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame", keep = "WT"))
+```
+
+```{r vpc}
+ss_prof <- sim |>
+  dplyr::filter(time >= t_ss) |>
+  dplyr::mutate(tad = time - t_ss) |>
+  dplyr::group_by(tad) |>
+  dplyr::summarise(
+    q05 = quantile(Cc, 0.05), q50 = median(Cc), q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(ss_prof, aes(tad)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = q50), colour = "steelblue4") +
+  geom_hline(yintercept = 100, linetype = "dashed", colour = "grey40") +
+  labs(
+    x = "Time after the day-28 dose (h)", y = "Serum HCQ (ng/mL)",
+    caption = "Median and 90% interval of the individual predictions with residual error; dashed line: 100 ng/mL non-adherence threshold"
+  ) +
+  theme_bw()
+```
+
+# Pregnancy and postpartum profiles (Figure 1)
+
+Figure 1 of the paper plots steady-state profiles at 400 mg once daily computed
+with Eq. 1 from the per-subject empirical Bayes estimates (EBEs) of the
+separate pregnancy and postpartum fits. Those fits are reported only as EBE
+summaries (Table 3), so this section draws the profile of a 70 kg woman whose
+V/F and CL/F are the Table 3 medians: 4631.5 L and 52.5 L/h in pregnancy,
+1720.7 L and 52.2 L/h postpartum. The packaged model is solved with those
+values substituted and checked against Eq. 1 evaluated directly.
+
+```{r fig1}
+period_pars <- data.frame(
+  period = c("Pregnancy", "Postpartum"),
+  vc = c(4631.5, 1720.7),
+  cl = c(52.5, 52.2)
+)
+
+n_dose_long <- 60
+t_last <- (n_dose_long - 1) * tau
+t_fig <- t_last + seq(0, 24, by = 0.25)
+ev_fig <- dplyr::bind_rows(
+  data.frame(id = 1L, time = (seq_len(n_dose_long) - 1) * tau, amt = 400, evid = 1L, cmt = "depot"),
+  data.frame(id = 1L, time = t_fig, amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::mutate(WT = 70) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+# Eq. 1 for every time point: time after the dose taken at td, shifted by the
+# lag and wrapped into one dosing interval.
+eq1 <- function(t, dose, vc, cl, ka = 1.15, tlag = 0.39, tau = 24) {
+  k <- cl / vc
+  s <- (t - tlag) %% tau
+  1000 * dose / vc * ka / (ka - k) *
+    (exp(-k * s) / (1 - exp(-k * tau)) - exp(-ka * s) / (1 - exp(-ka * tau)))
+}
+
+fig1 <- dplyr::bind_rows(lapply(seq_len(nrow(period_pars)), function(i) {
+  p <- period_pars[i, ]
+  m <- mod_typ |> rxode2::ini(lvc = log(p$vc), lcl = log(p$cl))
+  s <- as.data.frame(rxode2::rxSolve(m, ev_fig, returnType = "data.frame", rtol = 1e-10, atol = 1e-12))
+  data.frame(
+    period = p$period,
+    tad = s$time - t_last,
+    Cc = s$Cc,
+    eq1 = eq1(s$time, 400, p$vc, p$cl)
+  )
+}))
+
+ggplot(fig1, aes(tad, Cc, colour = period)) +
+  geom_line() +
+  labs(x = "Time after dose (h)", y = "Serum HCQ (ng/mL)", colour = NULL) +
+  theme_bw()
+
+rel_err <- max(abs(fig1$Cc / fig1$eq1 - 1))
+rel_err
+# The two sides share every parameter, so the difference is solver error and
+# the residual approach to steady state (exp(-k * 59 * 24) < 1e-6 for the
+# slower pregnancy elimination).
+stopifnot(rel_err < 1e-4)
+```
+
+Replicates Figure 1 of Balevic 2019 qualitatively: with clearance unchanged,
+the larger pregnancy V/F flattens the profile, lowering the peak and raising
+the trough, while the average concentration (dose / CL / tau, about
+`r round(1000 * 400 / 52.5 / 24)` ng/mL) is the same in both periods. The
+figure image itself was not available to the maintainers for a numeric
+overlay, and the published curves were computed per subject rather than at the
+median parameters.
+
+```{r fig1-summary}
+fig1 |>
+  dplyr::group_by(period) |>
+  dplyr::summarise(Cmax = max(Cc), Cmin = min(Cc), Cav = mean(Cc), .groups = "drop") |>
+  dplyr::rename(
+    "Period" = period, "Cmax (ng/mL)" = Cmax, "Cmin (ng/mL)" = Cmin,
+    "Mean over the interval (ng/mL)" = Cav
+  ) |>
+  knitr::kable(digits = 0)
+```
+
+# PKNCA validation
+
+PKNCA is run on the day-28 dosing interval of the stochastic cohort. The paper
+reports AUC24/F, computed as dose / CL/F from the EBEs of the 25 women with
+paired samples (Table 3: median 7.6 mg*h/L in pregnancy and 7.7 mg*h/L
+postpartum). The final model has no pregnancy effect on CL/F, so a single
+simulated cohort is compared against both reported medians.
+
+```{r nca}
+conc_nca <- sim |>
+  dplyr::filter(!is.na(Cc), time >= t_ss) |>
+  dplyr::mutate(treatment = "400 mg QD")
+dose_nca <- ev |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt) |>
+  dplyr::mutate(treatment = "400 mg QD")
+
+conc_obj <- PKNCA::PKNCAconc(conc_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = t_ss, end = t_ss + tau,
+  cmax = TRUE, cmin = TRUE, tmax = TRUE, auclast = TRUE, cav = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca)
+```
+
+```{r nca-compare}
+nca_res <- as.data.frame(nca$result)
+sim_long <- dplyr::bind_rows(
+  dplyr::mutate(nca_res, period = "Pregnancy (Table 3)"),
+  dplyr::mutate(nca_res, period = "Postpartum (Table 3)")
+)
+reference <- data.frame(
+  period = c("Pregnancy (Table 3)", "Postpartum (Table 3)"),
+  auclast = c(7.6, 7.7) * 1000
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_long, reference,
+  by = "period", params = "auclast",
+  units = c(auclast = "ng*h/mL")
+)
+knitr::kable(cmp)
+
+auc_sim <- nca_res |> dplyr::filter(PPTESTCD == "auclast")
+# A single 400 mg dose per 24 h and no lost doses give AUC24 = 1000 * 400 / CL
+# exactly; the cohort median of 1/CL is 1/51 because CL is log-normal.
+auc_theory <- 1000 * 400 / 51
+stopifnot(
+  abs(median(auc_sim$PPORRES) / auc_theory - 1) < 0.10,
+  abs(median(auc_sim$PPORRES) / 7650 - 1) < 0.10
+)
+```
+
+The simulated median AUC24 is within a few percent of both published medians.
+The published values come from the 25-woman paired subgroup, the individual
+prescribed doses and the per-period refits, so an exact match is not expected.
+
+# Assumptions and deviations
+
+* **Residual error.** Table 2 prints 'Residual error (%)' = 0.37. A literal
+  0.37% is implausible against a between-run assay precision of 4.4-9.5%; the
+  value is read as a proportional standard deviation of 0.37 (37%), the form
+  Phoenix NLME reports for a proportional error model.
+* **Between-subject variability.** Table 2 reports BSV on CL/F as 44% CV. The
+  variance is taken as log(1 + 0.44^2) = 0.177 for the log-normal eta; the
+  paper does not say how the CV was derived from omega. Taking 0.44^2 = 0.194
+  instead changes the variance by under 10%.
+* **Lag time.** Table 2 lists only Ka as a fixed literature value, but the
+  Methods and Eq. 5 fix Tlag at 0.39 h as well; both are encoded with
+  `fixed()`.
+* **Dose.** The paper records the prescribed HCQ dose (most commonly 400 mg
+  once daily) without converting the labelled hydroxychloroquine sulfate
+  amount to base, and Table 3 computes AUC24/F as that dose divided by CL/F
+  (400 / 52.5 = 7.6 mg*h/L). The model therefore takes the prescribed dose in
+  mg as written on the label.
+* **Body weight.** Not reported; the virtual cohort is centred on 72 kg from
+  the median BMI and an assumed height of 1.63 m.
+* **Pregnancy and postpartum sub-models.** The paper fitted separate
+  pregnancy and postpartum models to the 25 paired women but reports them only
+  as EBE summaries (Table 3), not as population estimates, so they cannot be
+  packaged as model files. The Figure 1 section uses the Table 3 medians.
+* **Sensitivity models.** Models B and C (excluding concentrations, or
+  subjects, below 100 ng/mL) are reported only as V/F and CL/F values in the
+  text and are not packaged.
+* **Online Resources 1-4** (diagnostic plots, the model B and C fits, EBE
+  histograms and the dose-timing sensitivity analysis) were not available to
+  the maintainers. As the paper describes them, none carries a final-model
+  parameter value.
+* **Covariates screened but not retained** (disease, race, maternal age,
+  gestational age, time since delivery, pregnancy status, and weight on CL/F)
+  are listed in the model's `covariatesDataExcluded`. The paper's
+  'postnatal age' for the mother, 'the time elapsed since birth', is read as
+  time since delivery.
+* No erratum or correction is linked to the article's PubMed record
+  (PMID 30255310, checked 2026-12-25).

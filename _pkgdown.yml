@@ -4716,6 +4716,8 @@ navbar:
         href: articles/Gao_2026_hydromorphone.html
       - text: "Hydroxychloroquine (Alvarez 2022)"
         href: articles/Alvarez_2022_hydroxychloroquine.html
+      - text: "Hydroxychloroquine (Balevic 2019)"
+        href: articles/Balevic_2019_hydroxychloroquine.html
       - text: "Hydroxychloroquine (Carmichael 2003)"
         href: articles/Carmichael_2003_hydroxychloroquine.html
       - text: "Hydroxychloroquine (Themans 2020)"
@@ -11705,6 +11707,7 @@ articles:
   - articles/Baklouti_2021_iohexol_dog
   - articles/Baklouti_2026_amoxicillin
   - articles/Balakirouchenane_2020_dabrafenib_trametinib
+  - articles/Balevic_2019_hydroxychloroquine
   - articles/Balice_2022_daptomycin
   - articles/Balis_2025_busulfan
   - articles/Bamgboye_2026_topiramate
