@@ -1480,6 +1480,8 @@ navbar:
         href: articles/Neroutsos_2022_busulfan.html
       - text: "Busulfan (Protzenko 2025)"
         href: articles/Protzenko_2025_busulfan.html
+      - text: "Busulfan (Radhakrishnan 2019)"
+        href: articles/Radhakrishnan_2019_busulfan.html
       - text: "Busulfan (Schreib 2024)"
         href: articles/Schreib_2024_busulfan.html
       - text: "Busulfan (Shukla 2020)"
@@ -13991,6 +13993,7 @@ articles:
   - articles/Quintairos_2021_tacrolimus_mycophenolic_acid
   - articles/Rabie_2020_abacavir
   - articles/Rachedi_2025_avalglucosidaseAlfa
+  - articles/Radhakrishnan_2019_busulfan
   - articles/Radulescu_2019_lead_qsp
   - articles/Raigani_2017_mtpa
   - articles/Ramachandran_2023_tuberculosis_eptb_pbpk
