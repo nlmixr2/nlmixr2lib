@@ -6,7 +6,7 @@
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
-- Add FDA 2013 vigabatrin population PK (FDA Clinical Pharmacology Review of NDA 20-427 S011 / 22-006 S012; same model as Nielsen 2014, [doi:10.1007/s40262-014-0172-z](https://doi.org/10.1007/s40262-014-0172-z)) -- adults and children with refractory complex partial seizures and children with infantile spasms.
+- Add FDA 1996 docetaxel population PK and first-cycle grade IV / febrile neutropenia models ([NDA 20-449 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/pre96/020449Orig1s000rev.pdf)) -- adults with advanced solid tumours.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
