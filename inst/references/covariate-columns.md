@@ -23744,7 +23744,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `SCH_CDD` (`SCHCDD`) -- Khosravan 2021 sunitinib Eqs. 6 and 10.
   - `SCH` -- Khosravan 2016 sunitinib ESM, coded 1 for continuous daily dosing.
-- **Example models:** `Khosravan_2021_sunitinib_sld.R` (`(1 - 0.403 x SCH_CDD)` on the baseline tumour sum of longest diameters), `Khosravan_2021_sunitinib_dbp.R` (`(1 - 0.357 x SCH_CDD)` on the linear sunitinib effect kPD on diastolic blood pressure).
+- **Example models:** `Khosravan_2021_sunitinib_sld.R` (`(1 - 0.403 x SCH_CDD)` on the baseline tumour sum of longest diameters), `Khosravan_2021_sunitinib_dbp.R` (`(1 - 0.357 x SCH_CDD)` on the linear sunitinib effect kPD on diastolic blood pressure), `Khosravan_2016_sunitinib_sld.R` (`(1 - 0.430 x SCH)` on baseline SLD, `(1 + 1.01 x SCH)` on Kout, and `(1 + 2.43 x SCH)` on EC50; Eqs. 5-7), `Khosravan_2016_sunitinib_lymphocytes.R` (`(1 - 0.417 x SCH)` on lymphocyte KPD; Eq. 16).
 - **Notes:** Member of the `REGI_*` regimen-indicator family. The dosing records already carry the schedule, so the indicator does not encode exposure: it is an empirical regimen-level effect. In Khosravan 2021 only one study (A6181047, 26 adults with GIST on 37.5 mg daily) used continuous daily dosing, so the effect cannot be separated from a study effect; an effect on a pre-treatment baseline (as on the SLD baseline) can only be a cohort difference. Distinct from `REGI_QD` (once-daily vs twice-daily frequency): every arm here is once daily, and the contrast is the presence of planned off-treatment weeks.
 
 ### MIL_REGIMEN (**canonical for miltefosine monotherapy vs combination-with-LAmB regimen indicator**)

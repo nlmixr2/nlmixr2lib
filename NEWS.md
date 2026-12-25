@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Khosravan 2016 sunitinib and SU12662 PK, tumor SLD efficacy, and seven safety PK-PD models (platelets, ANC, lymphocytes, AST, ALT, LVEF, and diastolic BP) ([doi:10.1007/s40262-016-0404-5](https://doi.org/10.1007/s40262-016-0404-5)) -- adults with advanced renal cell carcinoma (RCC) or imatinib-resistant/intolerant gastrointestinal stromal tumor (GIST) comparing Schedule 4/2 versus Schedule 2/1.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

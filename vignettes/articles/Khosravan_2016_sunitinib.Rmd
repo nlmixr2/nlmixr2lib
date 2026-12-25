@@ -1,0 +1,731 @@
+---
+title: "Sunitinib PK, efficacy, and safety PK-PD by dosing schedule in RCC and GIST (Khosravan 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sunitinib PK, efficacy, and safety PK-PD by dosing schedule in RCC and GIST (Khosravan 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Khosravan_2016_sunitinib"))$reference`
+* Article: <https://doi.org/10.1007/s40262-016-0404-5>
+* Open-access text (PMC): <https://pmc.ncbi.nlm.nih.gov/articles/PMC5526090/>
+
+Khosravan et al. (2016) pooled 10 prospective phase I-III clinical studies of
+oral sunitinib in adults with advanced renal cell carcinoma (RCC) or
+imatinib-resistant/intolerant gastrointestinal stromal tumor (GIST) to compare
+the traditional 4-weeks-on/2-weeks-off regimen (Schedule 4/2) against the
+2-weeks-on/1-week-off regimen (Schedule 2/1). The authors developed two
+separate population PK models (parent sunitinib and its active metabolite
+SU12662) and eight sequential PK-PD models (one efficacy endpoint and seven
+continuous safety endpoints), packaged in `nlmixr2lib` as 10 model files:
+
+| Model file | What it describes | Khosravan 2016 source |
+|---|---|---|
+| `Khosravan_2016_sunitinib` | Sunitinib (parent) 2-compartment PK with absorption lag | Table 2, Eqs. 1-2 |
+| `Khosravan_2016_sunitinib_su12662` | SU12662 (active metabolite) 2-compartment PK, no lag, 21% dose conversion | Table 2, Eqs. 3-4, ESM 1 |
+| `Khosravan_2016_sunitinib_sld` | Target tumor SLD: indirect response, Emax on kin, tolerance on kout | Table 3, Eqs. 5-7, Fig. 5B |
+| `Khosravan_2016_sunitinib_plt` | Platelet count: 3-transit feedback model, sigmoid Emax | Table 3, Eqs. 17-20, Fig. 5A |
+| `Khosravan_2016_sunitinib_anc` | ANC: 3-transit feedback model, sigmoid Emax | Table 3, Eq. 13, Fig. 5A |
+| `Khosravan_2016_sunitinib_ast` | AST: indirect response, reciprocal kPD inhibition on kout | Table 3, Eqs. 9-10, Fig. 5B |
+| `Khosravan_2016_sunitinib_alt` | ALT: indirect response, reciprocal kPD inhibition on kout | Table 3, Eq. 8, Fig. 5B |
+| `Khosravan_2016_sunitinib_lymphocytes` | Lymphocyte count: 3-transit feedback model, linear kPD | Table 3, Eqs. 14-16, Fig. 5A |
+| `Khosravan_2016_sunitinib_lvef` | LVEF: indirect response, linear kPD stimulation on kout | Table 3, Eq. 11, Fig. 5B |
+| `Khosravan_2016_sunitinib_dbp` | Diastolic BP: indirect response, reciprocal kPD inhibition on kout | Table 3, Eq. 12, Fig. 5B |
+
+All eight PK-PD models were fitted sequentially using final sunitinib PK
+POSTHOC predictions (including SU12662 did not improve the objective function;
+Results, Sequential PK/PD Models, and ESM 1 Section 1.2). Each PD file
+therefore embeds the Khosravan 2016 sunitinib PK layer with its parameters and
+IIV variances wrapped in `fixed()`.
+
+# Population
+
+The working PK dataset (70% split of pooled data; 30% reserved for external
+validation) comprised `N = 647` adult patients with at least one measurable PK
+sample across 10 studies: 395 patients (61.1%) with advanced RCC from 6 studies
+and 252 patients (38.9%) with advanced GIST from 4 studies (Table 1). Mean (SD)
+age was 57.6 (11.2) years (median 58, range 23-84); mean body weight 77.4
+(19.3) kg (median 77.2, range 39.1-154, `n = 641`); mean BSA 1.87 (0.255) m^2
+(range 1.24-2.6, `n = 629`); 34.2% were female; 73.0% White, 15.9% Asian, 4.5%
+Hispanic, 3.2% Black, and 3.4% Unknown; baseline ECOG PS was 0 in 45.9%, 1 in
+33.4%, 2 in 20.4%, and unknown in 0.3%. Oral sunitinib doses spanned 25-75 mg
+once daily across Schedule 4/2 (63.4%), continuous daily dosing (CDD, 32.8%),
+Schedule 2/2 (3.1%), and Schedule 2/1 (0.8%).
+
+The same information is available programmatically via
+`readModelDb("Khosravan_2016_sunitinib")()$population`.
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment stating its source location. The
+table below collects all parameters from the 10 installed model files (listing
+the shared sunitinib PK layer once from `Khosravan_2016_sunitinib`; the eight
+PD files hold those same PK parameters in `fixed()`).
+
+```{r source-trace}
+model_files <- c(
+  "specificDrugs/Khosravan_2016_sunitinib",
+  "specificDrugs/Khosravan_2016_sunitinib_su12662",
+  paste0("pharmacodynamics/Khosravan_2016_sunitinib_", c(
+    "sld", "plt", "anc", "ast", "alt", "lymphocytes", "lvef", "dbp"
+  ))
+)
+trace_rows <- function(path) {
+  f <- system.file("modeldb", paste0(path, ".R"), package = "nlmixr2lib")
+  txt <- readLines(f)
+  rng <- seq(grep("^  ini\\(\\{", txt), grep("^  \\}\\)", txt)[1])
+  ln <- txt[rng]
+  ln <- ln[grepl("^ +[A-Za-z_0-9]+ *(<-|~).*#", ln)]
+  data.frame(
+    model = basename(path),
+    parameter = trimws(sub("^ +([A-Za-z_0-9]+).*", "\\1", ln)),
+    value = trimws(sub(";.*|#.*", "", sub("^ +[A-Za-z_0-9]+ *(<-|~)", "", ln))),
+    source = trimws(sub(".*# ", "", ln))
+  )
+}
+trace <- do.call(rbind, lapply(model_files, trace_rows))
+pk_names <- trace$parameter[trace$model == "Khosravan_2016_sunitinib"]
+pk_names <- setdiff(pk_names, "propSd")
+trace <- trace[trace$model == "Khosravan_2016_sunitinib" |
+  trace$model == "Khosravan_2016_sunitinib_su12662" |
+  !(trace$parameter %in% pk_names), ]
+knitr::kable(trace, row.names = FALSE)
+```
+
+| Equation / structure | Source |
+|---|---|
+| Sunitinib 2-compartment PK, first-order absorption with lag (`tlag`), FOCEI | Methods; Results, PK Models; Table 2; ESM 1 Section 1.1 |
+| SU12662 2-compartment PK, first-order input without lag (`tlag = NA`), fitted separately; 21% dose conversion following Houk et al. 2009 [31] | Results, PK Models; Table 2; ESM 1 Section 1.1; confirmed vs Fig. 6c-d and ESM 1 Section 2.1.1 |
+| Covariate equations for sunitinib and SU12662 (`CL/F`, `Vc/F`) | Eqs. 1-4; categorical coding in ESM 1 Section 1.1 |
+| SLD indirect-response model: Emax (fixed 1) inhibiting `kin`, tolerance `kout * exp(-ktol * t)` on `kout` | Results, Efficacy Endpoint; Fig. 5B; Eqs. 5-7 |
+| ALT, AST, DBP indirect-response models: reciprocal `kout / (1 + kPD * Cc)` inhibition on `kout` | Results, Safety Endpoints ("first-order rate constant K_PD on K_out"); Fig. 5B; Eqs. 8-10, 12; confirmed vs Fig. 7E, 7G, 7H |
+| LVEF indirect-response model: linear `kout * (1 + kPD * Cc)` stimulation on `kout` | Results, Safety Endpoints ("K_PD on K_out"); Fig. 5B; Eq. 11; confirmed vs Fig. 7C |
+| Platelets, ANC, Lymphocytes transit-compartment feedback model (`n = 3`, `ktr = 4 / MTT`, feedback `(BASE / circ)^POW`) | Results, Safety Endpoints; Fig. 5A; Eqs. 13-20 |
+
+# Virtual cohort
+
+Original subject-level data are not publicly available. Four virtual cohorts of
+150 patients each (<= 200 per arm, disjoint subject IDs) approximate Table 1
+demographics for RCC (`TUMTP_GIST = 0`) and GIST (`TUMTP_GIST = 1`) on
+50 mg/day Schedule 4/2 (28 days on / 14 days off) and Schedule 2/1 (14 days on
+/ 7 days off).
+
+```{r cohort}
+rxode2::rxSetSeed(2016)
+set.seed(2016)
+n_arm <- 150L
+
+draw_trunc <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- rnorm(sum(bad), mean, sd)
+  x
+}
+
+make_arm <- function(n, tumor, schedule, id_offset) {
+  data.frame(
+    id = id_offset + seq_len(n),
+    tumor = tumor,
+    schedule = schedule,
+    treatment = paste(tumor, schedule),
+    AGE = draw_trunc(n, 57.6, 11.2, 23, 84),
+    WT = draw_trunc(n, 77.4, 19.3, 39.1, 154),
+    SEXF = rbinom(n, 1, 0.342),
+    RACE_ASIAN = rbinom(n, 1, 0.159),
+    ECOG_GE1 = rbinom(n, 1, 0.540),
+    TUMTP_GIST = ifelse(tumor == "GIST", 1, 0),
+    REGI_CDD = 0
+  )
+}
+
+cohort <- bind_rows(
+  make_arm(n_arm, "RCC", "Schedule 4/2", 0L),
+  make_arm(n_arm, "RCC", "Schedule 2/1", n_arm),
+  make_arm(n_arm, "GIST", "Schedule 4/2", 2L * n_arm),
+  make_arm(n_arm, "GIST", "Schedule 2/1", 3L * n_arm)
+)
+stopifnot(!anyDuplicated(cohort$id))
+
+cohort |>
+  group_by(treatment) |>
+  summarise(
+    n = n(),
+    age_med = median(AGE),
+    wt_med = median(WT),
+    female_pct = 100 * mean(SEXF),
+    asian_pct = 100 * mean(RACE_ASIAN),
+    ecog_ge1_pct = 100 * mean(ECOG_GE1),
+    .groups = "drop"
+  ) |>
+  rename(
+    "Arm" = treatment,
+    "N" = n,
+    "Median age (y)" = age_med,
+    "Median WT (kg)" = wt_med,
+    "Female (%)" = female_pct,
+    "Asian (%)" = asian_pct,
+    "ECOG >= 1 (%)" = ecog_ge1_pct
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+```{r events-helper}
+dose_times_for <- function(schedule, n_cycles) {
+  if (schedule == "Schedule 4/2") {
+    unlist(lapply(0:(n_cycles - 1L), function(k) (k * 42 + 0:27) * 24))
+  } else {
+    unlist(lapply(0:(n_cycles - 1L), function(k) (k * 42 + c(0:13, 21:34)) * 24))
+  }
+}
+
+make_events <- function(cv, obs_times, obs_cmt, n_cycles = 3L, dose_mg = 50) {
+  build_one <- function(sub_cv) {
+    dtimes <- dose_times_for(sub_cv$schedule[1], n_cycles)
+    doses <- tidyr::expand_grid(id = sub_cv$id, time = dtimes) |>
+      mutate(amt = dose_mg, evid = 1L, cmt = "depot")
+    obs <- tidyr::expand_grid(id = sub_cv$id, time = obs_times) |>
+      mutate(amt = 0, evid = 0L, cmt = obs_cmt)
+    bind_rows(doses, obs) |>
+      arrange(id, time, desc(evid)) |>
+      left_join(sub_cv, by = "id")
+  }
+  out <- bind_rows(lapply(split(cv, cv$schedule), build_one)) |>
+    arrange(id, time, desc(evid))
+  stopifnot(!anyDuplicated(out[, c("id", "time", "evid")]))
+  out
+}
+```
+
+# PK simulation, Figure 6 replication, and PKNCA validation
+
+Sunitinib and SU12662 concentrations are simulated for three 42-day cycles in
+both RCC and GIST patients on Schedule 4/2 and Schedule 2/1. Weekly trough
+samples during Cycle 3 replicate Figure 6a and 6c; 3-hourly sampling on the
+last day of the on-drug period (Cycle 3 Day 28 for Schedule 4/2; Cycle 3 Day 35
+for Schedule 2/1) replicates Figure 6b and 6d and feeds PKNCA.
+
+```{r pk-sim}
+mod_pk <- readModelDb("Khosravan_2016_sunitinib")
+mod_m <- readModelDb("Khosravan_2016_sunitinib_su12662")
+
+# Weekly trough grid over 3 cycles + dense 3-hourly profile on last on-drug day
+# Schedule 4/2 last on-drug day: cycle 3 day 27 -> 28 (hours 2664 to 2688)
+# Schedule 2/1 last on-drug day: cycle 3 day 34 -> 35 (hours 2832 to 2856)
+t_weekly <- seq(0, 3 * 42, by = 7) * 24
+t_last_42 <- (2 * 42 + 27) * 24 + seq(0, 24, by = 3)
+t_last_21 <- (2 * 42 + 34) * 24 + seq(0, 24, by = 3)
+obs_pk <- sort(unique(c(t_weekly, t_last_42, t_last_21)))
+
+ev_pk <- make_events(cohort, obs_pk, "central", n_cycles = 3L)
+ev_m <- make_events(cohort, obs_pk, "central_su12662", n_cycles = 3L)
+
+sim_pk <- rxode2::rxSolve(
+  mod_pk, ev_pk,
+  keep = c("tumor", "schedule", "treatment"),
+  addlKeepsCov = FALSE,
+  returnType = "data.frame"
+)
+sim_m <- rxode2::rxSolve(
+  mod_m, ev_m,
+  keep = c("tumor", "schedule", "treatment"),
+  addlKeepsCov = FALSE,
+  returnType = "data.frame"
+)
+```
+
+```{r figure-6, fig.height = 6.5, fig.cap = "Replicates Figure 6 of Khosravan 2016: simulated geometric mean plasma concentrations of sunitinib (top) and SU12662 (bottom) in RCC patients receiving 50 mg/day on Schedule 4/2 or Schedule 2/1 during weekly trough assessments (left) and the last day of the on-drug period (right)."}
+gmean <- function(x) exp(mean(log(x[x > 0])))
+
+rcc_weekly <- bind_rows(
+  sim_pk |> filter(tumor == "RCC", time %in% t_weekly) |>
+    transmute(schedule, week = time / 168, conc = Cc, analyte = "Sunitinib"),
+  sim_m |> filter(tumor == "RCC", time %in% t_weekly) |>
+    transmute(schedule, week = time / 168, conc = Cc_su12662, analyte = "SU12662")
+) |>
+  group_by(analyte, schedule, week) |>
+  summarise(gm = ifelse(all(conc <= 0), 0, gmean(conc)), .groups = "drop") |>
+  mutate(panel = "Weekly troughs (Cycles 1-3)", x = week)
+
+rcc_lastday <- bind_rows(
+  sim_pk |> filter(
+    tumor == "RCC",
+    (schedule == "Schedule 4/2" & time %in% t_last_42) |
+      (schedule == "Schedule 2/1" & time %in% t_last_21)
+  ) |>
+    mutate(hr = ifelse(schedule == "Schedule 4/2", time - min(t_last_42), time - min(t_last_21))) |>
+    transmute(schedule, hr, conc = Cc, analyte = "Sunitinib"),
+  sim_m |> filter(
+    tumor == "RCC",
+    (schedule == "Schedule 4/2" & time %in% t_last_42) |
+      (schedule == "Schedule 2/1" & time %in% t_last_21)
+  ) |>
+    mutate(hr = ifelse(schedule == "Schedule 4/2", time - min(t_last_42), time - min(t_last_21))) |>
+    transmute(schedule, hr, conc = Cc_su12662, analyte = "SU12662")
+) |>
+  group_by(analyte, schedule, hr) |>
+  summarise(gm = gmean(conc), .groups = "drop") |>
+  mutate(panel = "Last on-drug day (h post-dose)", x = hr)
+
+fig6_df <- bind_rows(rcc_weekly, rcc_lastday) |>
+  mutate(
+    analyte = factor(analyte, levels = c("Sunitinib", "SU12662")),
+    panel = factor(panel, levels = c("Weekly troughs (Cycles 1-3)", "Last on-drug day (h post-dose)"))
+  )
+
+ggplot(fig6_df, aes(x, gm, colour = schedule, shape = schedule)) +
+  geom_line() +
+  geom_point(size = 1.6) +
+  facet_grid(analyte ~ panel, scales = "free") +
+  labs(
+    x = "Week (left) / Hours post-dose (right)",
+    y = "Geometric mean concentration (ng/mL)",
+    colour = NULL, shape = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## PKNCA comparison on the last on-drug day
+
+PKNCA calculates `cav`, `cmin`, and `cmax` over the 24-hour dosing interval on
+the last on-drug day of Cycle 3 across all four `(tumor, schedule)` arms and
+compares them side-by-side against Khosravan 2016 Figure 6b/6d (RCC) and ESM 1
+Section 2.1.1 (GIST).
+
+```{r pknca-lastday}
+run_lastday_nca <- function(sim, conc_col) {
+  conc <- sim |>
+    filter(
+      (schedule == "Schedule 4/2" & time %in% t_last_42) |
+        (schedule == "Schedule 2/1" & time %in% t_last_21)
+    ) |>
+    mutate(
+      t_rel = ifelse(schedule == "Schedule 4/2", time - min(t_last_42), time - min(t_last_21)),
+      Cc = pmax(.data[[conc_col]], 0)
+    ) |>
+    filter(!is.na(Cc)) |>
+    select(id, treatment, time = t_rel, Cc)
+
+  dose <- sim |>
+    distinct(id, treatment) |>
+    mutate(time = 0, amt = 50)
+
+  o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h")
+  o_dose <- PKNCA::PKNCAdose(dose, amt ~ time | treatment + id, doseu = "mg")
+  intervals <- data.frame(start = 0, end = 24, cav = TRUE, cmin = TRUE, cmax = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+}
+
+nca_sun <- run_lastday_nca(sim_pk, "Cc")
+nca_su <- run_lastday_nca(sim_m, "Cc_su12662")
+
+# Published mean concentrations on last on-drug day:
+# RCC from Figure 6b/6d (average, minimum, maximum); GIST average from ESM 1 Section 2.1.1
+ref_sun <- tibble::tribble(
+  ~treatment,          ~cav, ~cmin, ~cmax,
+  "RCC Schedule 4/2",  67.3,  63.1,  71.2,
+  "RCC Schedule 2/1",  65.5,  60.9,  68.9,
+  "GIST Schedule 4/2", 52.1,    NA,    NA,
+  "GIST Schedule 2/1", 50.4,    NA,    NA
+)
+ref_su <- tibble::tribble(
+  ~treatment,          ~cav, ~cmin, ~cmax,
+  "RCC Schedule 4/2",  29.5,  28.2,  30.5,
+  "RCC Schedule 2/1",  27.7,  26.4,  28.6,
+  "GIST Schedule 4/2", 22.1,    NA,    NA,
+  "GIST Schedule 2/1", 20.5,    NA,    NA
+)
+
+cmp_sun <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sun,
+  reference = ref_sun,
+  by = "treatment",
+  params = c("cav", "cmin", "cmax"),
+  units = c(cav = "ng/mL", cmin = "ng/mL", cmax = "ng/mL"),
+  tolerance_pct = 20
+)
+cmp_su <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_su,
+  reference = ref_su,
+  by = "treatment",
+  params = c("cav", "cmin", "cmax"),
+  units = c(cav = "ng/mL", cmin = "ng/mL", cmax = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(cmp_sun, caption = "Sunitinib last on-drug day (Cycle 3): simulated vs. published (Fig. 6b and ESM 1 Section 2.1.1).")
+knitr::kable(cmp_su, caption = "SU12662 last on-drug day (Cycle 3): simulated vs. published (Fig. 6d and ESM 1 Section 2.1.1).")
+```
+
+```{r pk-gates}
+check_cav <- function(nca, ref) {
+  sim_med <- as.data.frame(nca$result) |>
+    filter(PPTESTCD == "cav") |>
+    group_by(treatment) |>
+    summarise(sim_cav = median(PPORRES), .groups = "drop")
+  left_join(ref[, c("treatment", "cav")], sim_med, by = "treatment") |>
+    mutate(pct_diff = 100 * (sim_cav / cav - 1))
+}
+chk_sun <- check_cav(nca_sun, ref_sun)
+chk_su <- check_cav(nca_su, ref_su)
+# Gate: median Cav within 20% of published across all 4 arms for both analytes;
+# a wrong CL/F, dose conversion, or unit scaling shifts these by 30-400%.
+stopifnot(
+  nrow(chk_sun) == 4L,
+  nrow(chk_su) == 4L,
+  all(abs(chk_sun$pct_diff) < 20),
+  all(abs(chk_su$pct_diff) < 20)
+)
+```
+
+## PKNCA single-dose closed-form mass-balance check
+
+For a linear two-compartment PK model after a single 50 mg oral dose,
+`AUC0-inf * CL/F` must recover `50 mg` for sunitinib and `0.21 * 50 = 10.5 mg`
+for SU12662 in every subject.
+
+```{r pknca-sd}
+rcc_sub <- cohort[cohort$treatment == "RCC Schedule 4/2", ][1:60, ]
+sd_times <- sort(unique(c(seq(0, 24, by = 0.5), seq(24, 240, by = 4), seq(240, 12000, by = 48))))
+
+make_sd_ev <- function(cv, obs_cmt) {
+  doses <- cv |> mutate(time = 0, amt = 50, evid = 1L, cmt = "depot")
+  obs <- tidyr::expand_grid(id = cv$id, time = sd_times) |>
+    mutate(amt = 0, evid = 0L, cmt = obs_cmt) |>
+    left_join(cv, by = "id")
+  bind_rows(doses, obs) |> arrange(id, time, desc(evid))
+}
+
+sd_sun <- rxode2::rxSolve(
+  mod_pk, make_sd_ev(rcc_sub, "central"),
+  keep = "treatment", addlKeepsCov = FALSE, returnType = "data.frame"
+)
+sd_su <- rxode2::rxSolve(
+  mod_m, make_sd_ev(rcc_sub, "central_su12662"),
+  keep = "treatment", addlKeepsCov = FALSE, returnType = "data.frame"
+)
+
+run_sd_nca <- function(sim, conc_col) {
+  stopifnot(all(sim[[conc_col]] >= -1e-6 * max(sim[[conc_col]], na.rm = TRUE), na.rm = TRUE))
+  conc <- sim |>
+    transmute(id, time, treatment, Cc = pmax(.data[[conc_col]], 0)) |>
+    filter(!is.na(Cc)) |>
+    group_by(id) |>
+    filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    ungroup()
+  conc <- bind_rows(
+    conc,
+    conc |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+  ) |>
+    distinct(id, treatment, time, .keep_all = TRUE) |>
+    arrange(id, treatment, time)
+  dose <- sim |> distinct(id, treatment) |> mutate(time = 0, amt = 50)
+  o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h")
+  o_dose <- PKNCA::PKNCAdose(dose, amt ~ time | treatment + id, doseu = "mg")
+  intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+}
+
+nca_sd_sun <- run_sd_nca(sd_sun, "Cc")
+nca_sd_su <- run_sd_nca(sd_su, "Cc_su12662")
+
+auc_identity <- function(nca, sim, cl_col, frac) {
+  auc <- as.data.frame(nca$result) |>
+    filter(PPTESTCD == "aucinf.obs") |>
+    select(id, auc = PPORRES)
+  indiv <- sim |> distinct(id, cl = .data[[cl_col]])
+  left_join(auc, indiv, by = "id") |>
+    mutate(pct_err = 100 * (auc * cl / 1000 / (frac * 50) - 1))
+}
+
+id_sun <- auc_identity(nca_sd_sun, sd_sun, "cl", 1)
+id_su <- auc_identity(nca_sd_su, sd_su, "cl_su12662", 0.21)
+
+rbind(
+  Sunitinib = quantile(id_sun$pct_err, c(0.05, 0.5, 0.95)),
+  SU12662 = quantile(id_su$pct_err, c(0.05, 0.5, 0.95))
+) |> signif(3)
+
+stopifnot(all(abs(id_sun$pct_err) < 2), all(abs(id_su$pct_err) < 2))
+```
+
+# Efficacy and safety PK-PD simulations (Figure 7 replication)
+
+All eight sequential PK-PD endpoints are simulated for RCC patients on Schedule
+4/2 versus Schedule 2/1; SLD and platelet count are additionally simulated in
+GIST patients to verify the GIST benchmarks reported in ESM 1 Sections 2.1.2
+and 2.1.3.
+
+```{r pd-sim}
+rcc_cohort <- cohort[cohort$tumor == "RCC", ]
+
+# Simulate 6 cycles (36 weeks = 252 days) for SLD and LVEF; 3 cycles (18 weeks = 126 days) for fast endpoints
+t_6c <- seq(0, 6 * 42, by = 7) * 24
+t_3c <- sort(unique(c(seq(0, 3 * 42, by = 2), seq(0, 3 * 42, by = 7)))) * 24
+
+pd_specs <- tibble::tribble(
+  ~endpoint,      ~stem,          ~state, ~cmt,   ~n_cycles, ~use_amean,
+  "SLD (cm)",     "sld",          "sld",  "sld",  6L,        FALSE,
+  "Platelets",    "plt",          "circ", "circ", 3L,        FALSE,
+  "ANC",          "anc",          "circ", "circ", 3L,        FALSE,
+  "Lymphocytes",  "lymphocytes",  "circ", "circ", 3L,        FALSE,
+  "AST (U/L)",    "ast",          "ast",  "ast",  3L,        FALSE,
+  "ALT (U/L)",    "alt",          "alt",  "alt",  3L,        FALSE,
+  "LVEF (%)",     "lvef",         "lvef", "lvef", 6L,        FALSE,
+  "DBP (mmHg)",   "dbp",          "dbp",  "dbp",  3L,        TRUE
+)
+
+pd_sims <- lapply(seq_len(nrow(pd_specs)), function(i) {
+  sp <- pd_specs[i, ]
+  mod <- readModelDb(paste0("Khosravan_2016_sunitinib_", sp$stem))
+  cv <- if (sp$stem %in% c("sld", "plt")) cohort else rcc_cohort
+  obs_t <- if (sp$n_cycles == 6L) t_6c else t_3c
+  ev <- make_events(cv, obs_t, sp$cmt, n_cycles = sp$n_cycles)
+  s <- rxode2::rxSolve(
+    mod, ev,
+    keep = c("tumor", "schedule", "treatment"),
+    addlKeepsCov = FALSE,
+    returnType = "data.frame"
+  )
+  s |> transmute(
+    id, tumor, schedule, treatment, time,
+    value = .data[[sp$state]],
+    obs_val = pmax(sim, 1e-6),
+    endpoint = sp$endpoint,
+    use_amean = sp$use_amean
+  )
+})
+pd_all <- bind_rows(pd_sims)
+```
+
+```{r figure-7, fig.height = 8, fig.cap = "Replicates Figure 7 of Khosravan 2016: simulated mean trajectories (geometric mean for SLD, platelets, ANC, lymphocytes, AST, ALT, LVEF; arithmetic mean for DBP) in RCC patients receiving sunitinib 50 mg/day on Schedule 4/2 versus Schedule 2/1."}
+fig7_df <- pd_all |>
+  filter(tumor == "RCC") |>
+  group_by(endpoint, use_amean, schedule, time) |>
+  summarise(
+    avg = ifelse(first(use_amean), mean(value), gmean(value)),
+    .groups = "drop"
+  ) |>
+  mutate(
+    week = time / 168,
+    endpoint = factor(endpoint, levels = pd_specs$endpoint)
+  )
+
+ggplot(fig7_df, aes(week, avg, colour = schedule)) +
+  geom_line() +
+  facet_wrap(~endpoint, scales = "free", ncol = 2) +
+  labs(x = "Weeks after first dose", y = "Predicted mean", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Quantitative comparison against published efficacy and safety benchmarks
+
+The hallmark clinical conclusion of Khosravan 2016 is that Schedule 2/1 yields
+comparable tumor SLD reduction to Schedule 4/2 while producing a higher
+platelet nadir (less severe thrombocytopenia) during Cycle 3 in both RCC and
+GIST patients.
+
+```{r pd-benchmarks}
+# Platelet Cycle 3 individual nadir on weekly assessments (days 84, 91, 98, 105, 112, 119, 126)
+# using simulated observations (including 24% proportional residual variability, per ESM 1 Section 1.3)
+t_c3_weekly <- seq(2 * 42, 3 * 42, by = 7) * 24
+plt_nadir <- pd_all |>
+  filter(endpoint == "Platelets", time %in% t_c3_weekly) |>
+  group_by(tumor, schedule, id) |>
+  summarise(nadir_obs = min(obs_val), nadir_ipred = min(value), .groups = "drop") |>
+  group_by(tumor, schedule) |>
+  summarise(
+    sim_med = median(nadir_obs),
+    sim_med_ipred = median(nadir_ipred),
+    .groups = "drop"
+  )
+
+# Cycle 3 Day 28 (on-drug) summary for RCC Schedule 4/2 across safety endpoints
+c3_d28 <- (2 * 42 + 28) * 24
+c6_end <- 6 * 42 * 24
+
+rcc_42_c3 <- pd_all |>
+  filter(tumor == "RCC", schedule == "Schedule 4/2", time == c3_d28) |>
+  group_by(endpoint, use_amean) |>
+  summarise(
+    sim_val = ifelse(first(use_amean), mean(value), gmean(value)),
+    .groups = "drop"
+  )
+
+sld_c6 <- pd_all |>
+  filter(endpoint == "SLD (cm)", time == c6_end) |>
+  group_by(tumor, schedule) |>
+  summarise(sim_med = median(value), sim_gmean = gmean(value), .groups = "drop")
+
+bench <- tibble::tribble(
+  ~Metric, ~Published, ~Simulated,
+  "RCC Schedule 4/2 platelet Cycle 3 median nadir (10^9/L)",
+    104, plt_nadir$sim_med[plt_nadir$tumor == "RCC" & plt_nadir$schedule == "Schedule 4/2"],
+  "RCC Schedule 2/1 platelet Cycle 3 median nadir (10^9/L)",
+    119, plt_nadir$sim_med[plt_nadir$tumor == "RCC" & plt_nadir$schedule == "Schedule 2/1"],
+  "GIST Schedule 4/2 platelet Cycle 3 median nadir (10^9/L)",
+    122, plt_nadir$sim_med[plt_nadir$tumor == "GIST" & plt_nadir$schedule == "Schedule 4/2"],
+  "GIST Schedule 2/1 platelet Cycle 3 median nadir (10^9/L)",
+    136, plt_nadir$sim_med[plt_nadir$tumor == "GIST" & plt_nadir$schedule == "Schedule 2/1"],
+  "RCC Schedule 4/2 ANC Cycle 3 Day 28 gmean (10^9/L, Fig. 7F)",
+    2.1, rcc_42_c3$sim_val[rcc_42_c3$endpoint == "ANC"],
+  "RCC Schedule 4/2 Lymphocytes Cycle 3 Day 28 gmean (10^9/L, Fig. 7D)",
+    1.15, rcc_42_c3$sim_val[rcc_42_c3$endpoint == "Lymphocytes"],
+  "RCC Schedule 4/2 AST Cycle 3 Day 28 gmean (U/L, Fig. 7G)",
+    30.5, rcc_42_c3$sim_val[rcc_42_c3$endpoint == "AST (U/L)"],
+  "RCC Schedule 4/2 ALT Cycle 3 Day 28 gmean (U/L, Fig. 7E)",
+    27.0, rcc_42_c3$sim_val[rcc_42_c3$endpoint == "ALT (U/L)"],
+  "RCC Schedule 4/2 LVEF Cycle 3 Day 28 gmean (%, Fig. 7C)",
+    60.0, rcc_42_c3$sim_val[rcc_42_c3$endpoint == "LVEF (%)"],
+  "RCC Schedule 4/2 DBP Cycle 3 Day 28 mean (mmHg, Fig. 7H)",
+    85.0, rcc_42_c3$sim_val[rcc_42_c3$endpoint == "DBP (mmHg)"]
+) |>
+  mutate(Pct_diff = 100 * (Simulated / Published - 1))
+
+bench |>
+  rename("Relative diff (%)" = Pct_diff) |>
+  knitr::kable(digits = 1, caption = "Simulated PK-PD endpoints vs. published Figure 7 and ESM 1 values (weekly observed nadirs for platelets; smooth geometric/arithmetic means for Figure 7C-H).")
+```
+
+Weekly simulated platelet nadirs (including the 24% proportional residual
+variability, matching ESM 1 Section 1.3) land within ~10% of the published
+Cycle 3 medians across both RCC and GIST and reproduce the higher nadir
+(reduced thrombocytopenia severity) on Schedule 2/1 relative to Schedule 4/2.
+
+```{r pd-gates}
+# Schedule 2/1 produces a higher platelet nadir than Schedule 4/2 in both RCC and GIST
+# (core conclusion of Khosravan 2016), and all 10 benchmarks land within 20%
+rcc_plt_42 <- plt_nadir$sim_med[plt_nadir$tumor == "RCC" & plt_nadir$schedule == "Schedule 4/2"]
+rcc_plt_21 <- plt_nadir$sim_med[plt_nadir$tumor == "RCC" & plt_nadir$schedule == "Schedule 2/1"]
+gist_plt_42 <- plt_nadir$sim_med[plt_nadir$tumor == "GIST" & plt_nadir$schedule == "Schedule 4/2"]
+gist_plt_21 <- plt_nadir$sim_med[plt_nadir$tumor == "GIST" & plt_nadir$schedule == "Schedule 2/1"]
+
+stopifnot(
+  rcc_plt_21 > rcc_plt_42 + 5,
+  gist_plt_21 > gist_plt_42 + 5,
+  all(abs(bench$Pct_diff[1:4]) < 20),
+  all(abs(bench$Pct_diff[5:10]) < 15)
+)
+```
+
+## Drug-free control and SLD exact quadrature check
+
+Without drug (`dose = 0`, deterministic via `rxode2::zeroRe()`), all seven
+safety endpoints must hold steady at their initial baseline values. Untreated
+SLD grows because `kout * exp(-ktol * t)` decays with time; its exact linear
+ODE solution is
+`SLD(t) = exp(-K(t)) * (BASE + kin * integral_0^t exp(K(s)) ds)` with
+`K(t) = kout * (1 - exp(-ktol * t)) / ktol`.
+
+```{r drug-free-control}
+typ <- rcc_cohort[1, ]
+ctl_t <- seq(0, 3600, by = 24)
+ctl_res <- lapply(seq_len(nrow(pd_specs)), function(i) {
+  sp <- pd_specs[i, ]
+  mod <- rxode2::zeroRe(readModelDb(paste0("Khosravan_2016_sunitinib_", sp$stem)))
+  ev <- make_events(typ, ctl_t, sp$cmt, n_cycles = 1L, dose_mg = 0)
+  s <- rxode2::rxSolve(mod, ev, addlKeepsCov = FALSE, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+  v <- s[[sp$state]]
+  list(
+    row = data.frame(
+      endpoint = sp$endpoint,
+      max_rel_dev = max(abs(v / v[1] - 1)),
+      end_rel_change = v[length(v)] / v[1] - 1
+    ),
+    sim = s
+  )
+})
+ctl_tbl <- bind_rows(lapply(ctl_res, `[[`, "row"))
+ctl_tbl |>
+  rename(
+    "Endpoint" = endpoint,
+    "Max relative deviation" = max_rel_dev,
+    "Day-150 relative change" = end_rel_change
+  ) |>
+  knitr::kable(digits = 6)
+
+stopifnot(all(ctl_tbl$max_rel_dev[ctl_tbl$endpoint != "SLD (cm)"] < 1e-6))
+
+# Exact quadrature check for untreated SLD
+s_sld_ctl <- ctl_res[[1]]$sim
+ko <- s_sld_ctl$kout[1]
+kt <- 0.0000141
+b0 <- s_sld_ctl$sld[1]
+big_k <- function(tt) ko * (1 - exp(-kt * tt)) / kt
+sld_exact <- sapply(ctl_t, function(tt) {
+  if (tt == 0) return(b0)
+  exp(-big_k(tt)) * (b0 + b0 * ko * integrate(function(s) exp(big_k(s)), 0, tt, rel.tol = 1e-10)$value)
+})
+max_sld_err <- max(abs(s_sld_ctl$sld / sld_exact - 1))
+c(day150_sim = s_sld_ctl$sld[length(ctl_t)], day150_exact = sld_exact[length(ctl_t)], max_rel_err = max_sld_err)
+stopifnot(max_sld_err < 1e-4)
+```
+
+# Assumptions and deviations
+
+* **IDR drug-effect form on `kout` for ALT, AST, LVEF, and DBP.** Khosravan
+  2016 states that for ALT, AST, LVEF, and DBP, an indirect-response model
+  with first-order rate constant `K_PD` acting on `K_out` was selected
+  (Results, Safety Endpoints), but does not print the differential equations.
+  The packaged models use reciprocal inhibition `kout / (1 + K_PD * Cc)` for
+  ALT, AST, and DBP (which rise on sunitinib) and linear stimulation
+  `kout * (1 + K_PD * Cc)` for LVEF (which declines on sunitinib). Both forms
+  act on `kout` as stated, remain strictly positive at all exposures, and
+  reproduce all four Figure 7 panels (ALT ~27 U/L, AST ~30.5 U/L, DBP ~85 mmHg,
+  LVEF ~59%). By contrast, linear `kout * (1 - K_PD * Cc)` overshoots AST to
+  ~42 U/L against Figure 7G's 30.5 U/L and overshoots ALT and DBP, while linear
+  `kin * (1 - K_PD * Cc)` drives LVEF negative in high-IIV subjects. (Note that
+  the later pediatric-extrapolation models in `Khosravan_2021_sunitinib_*`
+  used `kout * (1 - K_PD * Cc)` for ALT/AST and `kin` effects for LVEF/DBP to
+  match Khosravan 2021 Table 4.)
+* **Figure 5 panel label swap.** The published Figure 5 image labels the
+  transit-compartment feedback schematic as Panel A and the indirect-response
+  schematic as Panel B, whereas the text caption swaps (a) and (b). Model
+  comments follow the panel letters shown in the figure itself.
+* **Assumed 21% SU12662 dose conversion.** Khosravan 2016 ESM 1 Section 1.1
+  states that the sunitinib and SU12662 PK models were built consistently with
+  Houk et al. (2009) [31], which assumed 21% conversion of the oral sunitinib
+  dose to SU12662. The SU12662 model applies `lfdepot <- fixed(log(0.21))` to
+  the mg sunitinib dose (without molecular-weight adjustment), which reproduces
+  both the RCC (Fig. 6c-d) and GIST (ESM 1 Section 2.1.1) SU12662
+  concentrations within a few percent.
+* **Intersubject variability conversion.** Tables 2 and 3 report intersubject
+  variability as %CV; the models convert to log-normal variance via
+  `omega^2 = log(1 + CV^2)`.
+* **Hill exponent (`LAM`) scale.** Table 3 reports `LAM` for platelets (3.09,
+  95% CI 2.82-3.36) and ANC (1.72, 95% CI 1.41-2.03) with symmetric CIs and no
+  log transformation stated, so both files encode `hill` on its natural scale.
+* **Reference body weight.** Equation 2 (sunitinib `Vc/F`) uses `BWT / 77.4`,
+  whereas Equations 4, 8, 12, 17, and 19 (SU12662 `Vc/F`, ALT, DBP, and
+  platelets) use `77.3` kg; each model file reproduces the exact printed value.
+* **Table 3 CI typo.** Table 3 prints the lymphocyte `SCH on K_PD` estimate as
+  `-0.417 (-0.555 to -279)` (missing `0.` in the upper CI `-0.279`); the point
+  estimate `-0.417` agrees with Equation 16.
+* **Supplementary Material 2 (ESM 2).** ESM 1 (DOCX) contains the complete
+  supplementary methods, GIST trial simulation results, and captions for
+  Supplementary Figures S1-S4; ESM 2 (PDF) holds only those four supplementary
+  figures (weighted-residual diagnostic plots and GIST simulation curves) and
+  no additional parameter values, equations, or model code.
+* **Virtual cohort demographics and non-reproduced survival endpoints.**
+  Table 1 reports pooled RCC + GIST demographics rather than separate RCC and
+  GIST covariate distributions, so the virtual RCC and GIST cohorts here share
+  the Table 1 demographic distribution (differing in `TUMTP_GIST`). CTCAE
+  AE grade incidences, and RECIST-derived PFS/TTP/ORR (which depend on
+  trial-specific censoring and progression rules) are not replicated.
+* **Covariate interpolation and lagged dosing.** All covariates are time-fixed
+  per subject; every `rxSolve()` call passes `addlKeepsCov = FALSE` explicitly.
+* **Errata.** No erratum, corrigendum, or retraction notice was found in PubMed
+  or EuropePMC as of 2026-12-25.
