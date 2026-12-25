@@ -1,0 +1,546 @@
+---
+title: "Esomeprazole IV and oral PK in hepatic impairment (FDA 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Esomeprazole IV and oral PK in hepatic impairment (FDA 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+The FDA Office of Clinical Pharmacology review of the Nexium I.V.
+(esomeprazole sodium) supplement NDA 021689 S-014 (complete response reviewed
+in July 2013, supplement approved 2014-03-04) summarises three parameter sets
+from the sponsor, AstraZeneca. All three were **fitted or assembled by the
+sponsor**; the FDA reviewers did not re-estimate any of them.
+
+1. `FDA_2014_esomeprazole_iv` -- the IV model ("Run36", Table 3), a
+   two-compartment model fitted to 65 healthy volunteers from Studies
+   D961DC00004 and D9615C00015. The reviewer called it "reasonable".
+2. `FDA_2014_esomeprazole_oral` -- the oral model (Table 5), fitted to 12
+   cirrhotic patients with mild, moderate or severe hepatic impairment after
+   40 mg once daily. Clearance falls linearly with the Child-Pugh group. The
+   reviewer judged that modelling these 12 subjects added nothing over the
+   noncompartmental summary, and that extrapolating to normal hepatic function
+   was not supported.
+3. `FDA_2014_esomeprazole_iv_hepatic` -- the sponsor's simulation model
+   (Table 6). It combines the IV disposition with the oral model's fractional
+   Child-Pugh effect on clearance, and the sponsor used it to choose infusion
+   rates in hepatic impairment (Table 7). The FDA did not accept the resulting
+   proposal and based the label on IV omeprazole data instead (6 mg/h in mild
+   and moderate, 4 mg/h in severe impairment).
+
+```{r citation, echo = FALSE, results = "asis"}
+for (nm in c("FDA_2014_esomeprazole_iv", "FDA_2014_esomeprazole_oral", "FDA_2014_esomeprazole_iv_hepatic")) {
+  m <- rxode2::rxode(readModelDb(nm))
+  cat("* **", nm, "**: ", m$description, "\n\n", sep = "")
+}
+cat("* Citation: ", rxode2::rxode(readModelDb("FDA_2014_esomeprazole_iv"))$reference, "\n", sep = "")
+```
+
+* Review: <https://www.accessdata.fda.gov/drugsatfda_docs/nda/2022/021689Orig1s014.pdf>
+  (Clinical Pharmacology review, pp. 6-9 of 14; PDF pp. 633-636)
+
+No esomeprazole model was in nlmixr2lib before these. The library's omeprazole
+models (`Solana_2014_omeprazole`, `Zhao_2018_omeprazole`,
+`Soliman_2025_omeprazole`) describe the racemate, not the S-isomer.
+
+# Population
+
+**IV model.** 65 healthy adult volunteers from two studies (review Section
+3.3). Study D9615C00015 was a five-period crossover of IV regimens (40-120 mg
+loading infusion over 30 min or 2 h, followed by 4-8 mg/h for 23.5 h) in 26
+H. pylori-negative Caucasians (17 extensive, 8 intermediate and 1 poor CYP2C19
+metabolizer; Section 3.1). Study D961DC00004 was a two-way esomeprazole /
+omeprazole crossover at 80 mg + 8 mg/h in 39 healthy volunteers (Section 3.5).
+The review gives no age, weight or sex data.
+
+**Oral model.** 12 cirrhotic patients, 4 each with mild, moderate and severe
+hepatic impairment (Child-Pugh), who took esomeprazole 40 mg once daily for 5
+days with sampling to 24 h on Day 5 (Section 3.4, Table 4). None had normal
+hepatic function. The normal-function row in Table 4 (36 GERD patients) comes
+from a separate study and was not in the fit.
+
+```{r population}
+str(readModelDb("FDA_2014_esomeprazole_iv")()$population[c("n_subjects", "studies", "disease_state")])
+str(readModelDb("FDA_2014_esomeprazole_oral")()$population[c("n_subjects", "hepatic_function", "dose_range")])
+```
+
+# Source trace
+
+All values are from the review's Clinical Pharmacology section. Its tables
+reproduce Appendix C of the sponsor's Complete Response.
+
+| Model | Parameter / equation | Value | Source location |
+|---|---|---|---|
+| iv | `lcl_study004` | log(7.31 L/h) | Table 3 'CL for study D961DC00004' (RSE 4.8%) |
+| iv | `lcl_study015` | log(6.21 L/h) | Table 3 'CL for study D9615C00015' (RSE 6.3%) |
+| iv | `lvc` | log(9.86 L) | Table 3 'V' |
+| iv | `lq` | log(15.81 L/h) | Table 3 'Q' |
+| iv | `lvp` | log(13.82 L) | Table 3 'VP' |
+| iv | `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.28^2, 0.30^2, 0.39^2, 0.85^2 | Table 3 'IIV % CV' (CL 'SAME' for both studies) |
+| iv | `etaiov_lcl` (by `OCC`, Study D9615C00015 only) | 0.22^2 | Table 3 'IOV % CV' |
+| iv | `propSd_Cc_study004`, `propSd_Cc_study015` | 0.0985, 0.175 | Table 3 'Proportional residual error (%)' |
+| oral | `lmtt` | log(0.98 h) | Table 5 'Mean transit time' |
+| oral | `lnn` | log(9.11) | Table 5 'Number of transit compartments' |
+| oral | `lfdepot` | fixed(log(1)) | Table 5 'Bioavailability 1 FIX' |
+| oral | `lcl` | log(9.32 L/h) | Table 5 'CL/F (no hepatic impairment)' |
+| oral | `lvc` | log(18.0 L) | Table 5 'V/F' |
+| oral | `e_hepimp_cl` | 0.226 | Table 5 'Frct' |
+| oral | `etalmtt`, `etalnn`, `etalfdepot`, `etalvc` | 0.31^2, 0.63^2, 0.29^2, 0.35^2 | Table 5 IIV column (CL/F and frct 'Not significant') |
+| oral | `propSd` | 0.24 | Table 5 'Proportional residual error (%)' |
+| oral, iv_hepatic | `cl <- CL * (1 - e_hepimp_cl * CPG)` | n/a | Section 3.4 equation 'TVCL = TVCLno impairment x (1 - frct x CPG)' |
+| iv_hepatic | `lcl`, `e_hepimp_cl`, `lvc`, `lq`, `lvp` | log(7.3), 0.23, log(9.9), log(15.8), log(13.8) | Table 6 'simulation model' |
+| iv_hepatic | `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.28^2, 0.30^2, 0.39^2, 0.85^2 | Table 6 second column |
+| iv_hepatic | `propSd` | 0.0985 | Not in Table 6; carried from Table 3 (Study D961DC00004) |
+| all | `Cc <- central / vc * 1000 / 345.4` | n/a | Molecular weight 345.4 g/mol (label section 11 in the review); concentrations in umol/L as in Tables 4 and 7 |
+
+# IV model (Run36)
+
+## Virtual cohort and simulation
+
+Two cohorts receive the proposed regimen, 80 mg over 30 min followed by
+8 mg/h for 23.5 h. The Study D9615C00015 cohort receives it in two crossover
+periods a week apart (`OCC` = 1 and 2), so the between-occasion variability on
+CL is exercised. The Study D961DC00004 cohort receives one period.
+
+```{r iv-cohort}
+rxode2::rxSetSeed(20140304)
+n_iv <- 100L
+obs_t <- c(0, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24)
+
+make_iv_period <- function(ids, t0, occ, study) {
+  doses <- tidyr::expand_grid(
+    id = ids,
+    tibble(time = t0 + c(0, 0.5), amt = c(80, 8 * 23.5), rate = c(160, 8))
+  ) |>
+    mutate(evid = 1L)
+  obs <- tidyr::expand_grid(id = ids, time = t0 + obs_t) |>
+    mutate(amt = 0, rate = 0, evid = 0L)
+  bind_rows(doses, obs) |>
+    mutate(cmt = "central", OCC = occ, STUDY_D9615C00015 = study, period_start = t0)
+}
+
+ids015 <- seq_len(n_iv)
+ids004 <- n_iv + seq_len(n_iv)
+ev_iv <- bind_rows(
+  make_iv_period(ids015, 0, 1L, 1L),
+  make_iv_period(ids015, 168, 2L, 1L),
+  make_iv_period(ids004, 0, 1L, 0L)
+) |>
+  mutate(study = ifelse(STUDY_D9615C00015 == 1, "D9615C00015", "D961DC00004")) |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(ev_iv[ev_iv$evid == 0, c("id", "time")]))
+```
+
+```{r iv-simulate}
+mod_iv <- readModelDb("FDA_2014_esomeprazole_iv")
+sim_iv <- rxode2::rxSolve(mod_iv, events = ev_iv, keep = c("study", "period_start")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_iv$Cc))
+# Study D9615C00015 subjects carry occasions 1 and 2, so rxode2 must draw the
+# occasion effect per subject and occasion; a shared draw would fail here.
+nlmixr2lib:::assertDrawsPerLevel(sim_iv, eta = "etaiov_lcl", by = "OCC")
+```
+
+```{r iv-vpc}
+sim_iv |>
+  mutate(tp = time - period_start, period = paste("Period", OCC)) |>
+  group_by(study, period, tp) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tp, Q50, colour = study, fill = study)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~period) +
+  labs(
+    x = "Time after start of loading infusion (h)",
+    y = "Esomeprazole (umol/L)",
+    colour = "Study", fill = "Study",
+    title = "IV model: 80 mg over 30 min + 8 mg/h, median and 90% interval"
+  )
+```
+
+## Steady-state check
+
+With a constant 8 mg/h infusion the steady-state concentration of a linear
+model is the rate divided by CL. A long typical-value infusion must reach it in
+each study; both sides use the same parameters, so the bound is tight.
+
+```{r iv-ss}
+ev_ss <- bind_rows(
+  data.frame(id = 1:2, time = 0, amt = 8 * 300, rate = 8, evid = 1L),
+  tidyr::expand_grid(id = 1:2, time = c(150, 300)) |> mutate(amt = 0, rate = 0, evid = 0L)
+) |>
+  mutate(cmt = "central", OCC = 1L, STUDY_D9615C00015 = id - 1L)
+# rxode2 needs a second OCC level somewhere in the table to solve an
+# OCC-nested eta; one extra record after the check time supplies it.
+ev_ss <- bind_rows(
+  ev_ss,
+  data.frame(id = 1L, time = 301, amt = 0, rate = 0, evid = 0L, cmt = "central", OCC = 2L, STUDY_D9615C00015 = 0L)
+) |>
+  arrange(id, time, desc(evid))
+ss_iv <- rxode2::rxSolve(rxode2::zeroRe(mod_iv), events = ev_ss) |>
+  as.data.frame() |>
+  filter(time == 300) |>
+  mutate(
+    cl_typ = ifelse(STUDY_D9615C00015 == 1, 6.21, 7.31),
+    css_closed = 8 / cl_typ * 1000 / 345.4
+  )
+knitr::kable(
+  ss_iv |>
+    select(STUDY_D9615C00015, Cc, css_closed) |>
+    dplyr::rename(
+      "Study D9615C00015" = STUDY_D9615C00015,
+      "Simulated Css (umol/L)" = Cc,
+      "Rate / CL (umol/L)" = css_closed
+    ),
+  digits = 3
+)
+stopifnot(all(abs(ss_iv$Cc / ss_iv$css_closed - 1) < 1e-3))
+```
+
+## PKNCA: first-day exposure by study
+
+```{r iv-pknca}
+nca_iv_conc <- sim_iv |>
+  filter(OCC == 1, !is.na(Cc)) |>
+  select(id, time, Cc, study)
+nca_iv_dose <- ev_iv |>
+  filter(evid == 1, OCC == 1, time == 0) |>
+  select(id, time, amt, study)
+iv_int <- data.frame(start = 0, end = 24, cmax = TRUE, auclast = TRUE, cav = TRUE)
+nca_iv <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_iv_conc, Cc ~ time | study + id),
+  PKNCA::PKNCAdose(nca_iv_dose, amt ~ time | study + id),
+  intervals = iv_int
+))
+iv_summary <- as.data.frame(nca_iv$result) |>
+  filter(PPTESTCD %in% c("cmax", "auclast", "cav")) |>
+  group_by(study, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+knitr::kable(
+  iv_summary |>
+    dplyr::rename(
+      "Study" = study,
+      "Cmax (umol/L)" = cmax,
+      "AUC0-24 (umol*h/L)" = auclast,
+      "Cav0-24 (umol/L)" = cav
+    ),
+  digits = 2,
+  caption = "Median simulated first-period NCA for 80 mg + 8 mg/h (no published comparator in the review)."
+)
+```
+
+# Oral model in hepatic impairment
+
+## Virtual cohort and simulation
+
+Each Child-Pugh group gets 100 virtual patients on 40 mg once daily for 5
+days, with Day-5 sampling as in the study. A normal-function group
+(CPG = 0) is included to show the model's extrapolation. Table 4 also has
+normal-function data, but from a separate study of 36 GERD patients.
+
+```{r oral-cohort}
+rxode2::rxSetSeed(20140305)
+n_oral <- 100L
+grp <- tibble(
+  group = factor(c("Normal", "Mild", "Moderate", "Severe"),
+                 levels = c("Normal", "Mild", "Moderate", "Severe")),
+  HEPIMP_MILD = c(0L, 1L, 0L, 0L),
+  HEPIMP_MOD = c(0L, 0L, 1L, 0L),
+  HEPIMP_SEV = c(0L, 0L, 0L, 1L)
+) |>
+  mutate(gi = row_number())
+subj_oral <- tidyr::expand_grid(grp, k = seq_len(n_oral)) |>
+  mutate(id = (gi - 1L) * n_oral + k)
+day5_t <- 96 + c(0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24)
+ev_oral <- bind_rows(
+  tidyr::expand_grid(subj_oral, time = 24 * 0:4) |>
+    mutate(amt = 40, evid = 1L, cmt = "depot"),
+  tidyr::expand_grid(subj_oral, time = day5_t) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  select(id, time, amt, evid, cmt, group, HEPIMP_MILD, HEPIMP_MOD, HEPIMP_SEV) |>
+  arrange(id, time, desc(evid))
+```
+
+```{r oral-simulate}
+mod_oral <- readModelDb("FDA_2014_esomeprazole_oral")
+sim_oral <- rxode2::rxSolve(mod_oral, events = ev_oral, keep = "group") |>
+  as.data.frame()
+stopifnot(!anyNA(sim_oral$Cc))
+```
+
+```{r oral-vpc}
+sim_oral |>
+  group_by(group, time) |>
+  summarise(Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot(aes(time - 96, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~group) +
+  labs(
+    x = "Time after the Day-5 dose (h)", y = "Esomeprazole (umol/L)",
+    title = "Oral model: 40 mg once daily, Day 5, median and 90% interval",
+    caption = "Normal = CPG 0, an extrapolation; the fit had only impaired subjects."
+  )
+```
+
+The transit input empties the depot completely: one day after the last dose
+the depot amount is negligible against the 40 mg given.
+
+```{r oral-mass}
+depot_end <- sim_oral |> filter(time == 120) |> pull(depot)
+stopifnot(max(abs(depot_end)) < 1e-3 * 40)
+```
+
+## PKNCA against Table 4
+
+```{r oral-pknca}
+nca_oral_conc <- sim_oral |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, group)
+nca_oral_dose <- ev_oral |>
+  filter(evid == 1) |>
+  select(id, time, amt, group)
+oral_int <- data.frame(start = 96, end = 120, cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE)
+nca_oral <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_oral_conc, Cc ~ time | group + id),
+  PKNCA::PKNCAdose(nca_oral_dose, amt ~ time | group + id),
+  intervals = oral_int
+))
+
+# Table 4: Cmax, AUCtau and t1/2 are geometric means, tmax is an estimated
+# mean. The normal-function row is a separate study, not in the fit.
+published_oral <- tibble::tribble(
+  ~group,     ~cmax, ~tmax, ~auclast, ~half.life,
+  "Normal",     4.7,   1.6,     12.8,        1.5,
+  "Mild",       6.5,   1.7,     18.2,        1.3,
+  "Moderate",   5.4,   2.3,     22.6,        2.4,
+  "Severe",     6.4,   1.8,     30.0,        3.1
+)
+cmp_oral <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_oral,
+  reference = published_oral,
+  by = "group",
+  units = c(cmax = "umol/L", tmax = "h", auclast = "umol*h/L", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_oral,
+  caption = "Simulated (median) vs Table 4 Day-5 NCA. * differs from reference by >20%."
+)
+```
+
+```{r oral-check}
+auc_sim <- as.data.frame(nca_oral$result) |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(group) |>
+  summarise(auc = median(PPORRES), .groups = "drop") |>
+  left_join(published_oral |> mutate(group = factor(group, levels = levels(grp$group))), by = "group") |>
+  mutate(pct = 100 * (auc / auclast - 1))
+# The moderate group sits at the centre of the linear CPG trend, where the fit
+# is best determined; a mis-transcribed CL/F, frct, dose or molecular weight
+# moves its AUC by tens of percent.
+stopifnot(abs(auc_sim$pct[auc_sim$group == "Moderate"]) < 10)
+```
+
+The moderate group's AUC matches Table 4. The mild and severe groups miss by
+more, low and high respectively, because the linear CPG trend cannot pass
+through all three group means with only 4 subjects in each. Median Cmax is
+below the published geometric means in every group. Simulated Tmax (about
+1.5 h) is earlier than the published 1.7-2.3 h in the impaired groups, and the
+model's elimination half-life in severe impairment is longer than the NCA
+value. The extrapolated normal-function group lands close to the separate
+normal-function study in Table 4, which was not part of the fit.
+
+# Simulation model (Table 6) and Table 7
+
+The sponsor simulated 80 mg over 30 min followed by 2-8 mg/h for 47.5 h. The
+table below uses 200 virtual patients per row (the sponsor used 2000) and
+reports the median and 95% interval of the concentration at 24 h and at the
+end of the infusion (48 h). The review calls the Table 7 values steady-state
+concentrations. They match the model's concentration at about 24 h, when the
+loading dose still contributes. They do not match the 48-h value, which is
+the true steady state, rate / CL. In severe impairment the 48-h concentration
+is about 20% lower than Table 7 at 2 mg/h.
+
+```{r hep-cohort}
+rxode2::rxSetSeed(20140306)
+n_hep <- 200L
+table7 <- tibble::tribble(
+  ~group,     ~rate, ~med_pub, ~lo_pub, ~hi_pub,
+  "Normal",       8,      3.2,     1.8,     5.5,
+  "Mild",         8,      4.2,     2.3,     7.1,
+  "Moderate",     4,      3.2,     1.8,     5.6,
+  "Moderate",     6,      4.5,     2.6,     7.9,
+  "Moderate",     8,      5.9,     3.3,     9.9,
+  "Severe",       2,      3.4,     1.7,     6.0,
+  "Severe",       3,      4.4,     2.4,     7.5,
+  "Severe",       4,      5.4,     3.0,     9.2
+) |>
+  mutate(
+    arm = row_number(),
+    regimen = paste0("80/", rate),
+    HEPIMP_MILD = as.integer(group == "Mild"),
+    HEPIMP_MOD = as.integer(group == "Moderate"),
+    HEPIMP_SEV = as.integer(group == "Severe")
+  )
+subj_hep <- tidyr::expand_grid(table7, k = seq_len(n_hep)) |>
+  mutate(id = (arm - 1L) * n_hep + k)
+ev_hep <- bind_rows(
+  subj_hep |> mutate(time = 0, amt = 80, rate_inf = 160, evid = 1L),
+  subj_hep |> mutate(time = 0.5, amt = rate * 47.5, rate_inf = rate, evid = 1L),
+  tidyr::expand_grid(subj_hep, time = c(0, 24, 48)) |> mutate(amt = 0, rate_inf = 0, evid = 0L)
+) |>
+  mutate(cmt = "central") |>
+  select(id, time, amt, rate = rate_inf, evid, cmt, arm, HEPIMP_MILD, HEPIMP_MOD, HEPIMP_SEV) |>
+  arrange(id, time, desc(evid))
+```
+
+```{r hep-simulate}
+mod_hep <- readModelDb("FDA_2014_esomeprazole_iv_hepatic")
+sim_hep <- rxode2::rxSolve(mod_hep, events = ev_hep, keep = "arm") |>
+  as.data.frame()
+stopifnot(!anyNA(sim_hep$Cc))
+
+# Cc is the prediction without residual error; the Table 7 intervals match
+# between-subject variability in CL alone.
+hep_summary <- sim_hep |>
+  filter(time %in% c(24, 48)) |>
+  group_by(arm, time) |>
+  summarise(
+    med = median(Cc), lo = quantile(Cc, 0.025), hi = quantile(Cc, 0.975),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = time, values_from = c(med, lo, hi)) |>
+  left_join(table7, by = "arm") |>
+  mutate(pct_med24 = 100 * (med_24 / med_pub - 1))
+knitr::kable(
+  hep_summary |>
+    transmute(
+      group, regimen,
+      pub = sprintf("%.1f (%.1f-%.1f)", med_pub, lo_pub, hi_pub),
+      s24 = sprintf("%.2f (%.2f-%.2f)", med_24, lo_24, hi_24),
+      s48 = sprintf("%.2f (%.2f-%.2f)", med_48, lo_48, hi_48),
+      pct_med24 = round(pct_med24, 1)
+    ) |>
+    dplyr::rename(
+      "Liver function" = group,
+      "Dose (mg / mg/h)" = regimen,
+      "Table 7 median (95% PI)" = pub,
+      "Simulated 24 h" = s24,
+      "Simulated 48 h" = s48,
+      "Median 24 h vs Table 7 (%)" = pct_med24
+    ),
+  caption = "Esomeprazole concentration (umol/L): Table 7 vs the packaged simulation model."
+)
+```
+
+```{r hep-check}
+stopifnot(
+  # A mis-transcribed TVCL, frct, dose or molecular weight shifts every
+  # row by tens of percent; the 24-h medians sit within about 5% of Table 7.
+  abs(median(hep_summary$pct_med24)) < 5,
+  max(abs(hep_summary$pct_med24)) < 15
+)
+```
+
+```{r hep-figure}
+ev_typ <- table7 |>
+  filter(rate == 8 | (group == "Severe" & rate == 4)) |>
+  mutate(id = row_number())
+ev_typ <- bind_rows(
+  ev_typ |> mutate(time = 0, amt = 80, rate_inf = 160, evid = 1L),
+  ev_typ |> mutate(time = 0.5, amt = rate * 47.5, rate_inf = rate, evid = 1L),
+  tidyr::expand_grid(ev_typ, time = seq(0, 48, by = 0.25)) |> mutate(amt = 0, rate_inf = 0, evid = 0L)
+) |>
+  mutate(cmt = "central", label = paste(group, regimen)) |>
+  select(id, time, amt, rate = rate_inf, evid, cmt, label, HEPIMP_MILD, HEPIMP_MOD, HEPIMP_SEV) |>
+  arrange(id, time, desc(evid))
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod_hep), events = ev_typ, keep = "label") |>
+  as.data.frame()
+ggplot(sim_typ, aes(time, Cc, colour = label)) +
+  geom_line() +
+  geom_vline(xintercept = 24, linetype = "dashed") +
+  labs(
+    x = "Time (h)", y = "Esomeprazole (umol/L)", colour = "Group, regimen",
+    title = "Typical-value profiles from the Table 6 simulation model",
+    caption = "Dashed line: 24 h, where the model reproduces the Table 7 medians."
+  )
+```
+
+# Assumptions and deviations
+
+- **Who fitted the models.** All three parameter sets are the sponsor's
+  (AstraZeneca); the FDA reviewers reproduced them from Appendix C of the
+  Complete Response and did not refit them.
+- **IIV convention.** The tables print IIV as "% CV". The maintainers encoded
+  variance = (CV/100)^2. That convention reproduces the Table 7 95% prediction
+  intervals (normal function: 1.83-5.49 vs printed 1.8-5.5; mild: 2.38-7.13 vs
+  2.3-7.1). The exact log-normal form log(1 + CV^2) gives 1.85-5.43 and
+  2.40-7.06, which do not round to the printed values. The same convention is
+  used for the IOV and for the oral model.
+- **IV model, study-specific terms.** Table 3 gives one CL and one residual SD
+  per study, so the model keeps two parameters each (`lcl_study004` /
+  `lcl_study015`, `propSd_Cc_study004` / `propSd_Cc_study015`), selected by
+  `STUDY_D9615C00015`. IIV on CL is shared ('SAME'). IOV on CL (22%) is printed
+  only for Study D9615C00015, the five-period crossover, so the occasion effect
+  is multiplied by the study indicator. The review does not define an
+  occasion; a crossover period is assumed.
+- **Oral model, one compartment.** Section 3.2 says that the sponsor's earlier
+  esomeprazole model was "a two compartment model with oral absorption
+  described by a transit compartment model". Table 5, however, lists only
+  CL/F and V/F for disposition, and it prints fixed values ('Bioavailability
+  1 FIX'). The maintainers therefore treated the oral fit as one-compartment.
+  The moderate-group half-life this gives (2.4 h for the typical patient)
+  agrees with the NCA value in Table 4 (2.4 h).
+- **Oral model, transit absorption.** Table 5 has no absorption rate constant,
+  so the Savic transit input (ktr = (NN + 1) / MTT, continuous NN) goes
+  straight into the central compartment. It is written out explicitly with
+  `podo()` / `tad()` rather than with rxode2's `transit()`. Like `transit()`,
+  it follows the most recent dose only, which is exact here: the absorption
+  is over within a few hours of each once-daily dose.
+- **Oral model, bioavailability.** F is fixed at 1 with 29% IIV. Log-normal
+  IIV (F = exp(eta)) is assumed, so an individual F can exceed 1. CL/F and
+  V/F are apparent values.
+- **Child-Pugh group.** CPG = 0 normal, 1 mild, 2 moderate, 3 severe, built
+  from the mutually exclusive `HEPIMP_MILD`, `HEPIMP_MOD` and `HEPIMP_SEV`
+  indicators. The Table 7 footnote gives the score bands (0-4, 5-6, 7-9,
+  >10). The oral fit had no subject with CPG = 0, so its normal-function
+  clearance is an extrapolation of the linear trend. The reviewer did not
+  accept this extrapolation; part of the reasoning is redacted in the review.
+- **Drug name in Section 3.4.** The text says subjects took "40 mg of oral
+  omeprazole". Table 4 and the rest of the section say esomeprazole, and the
+  model is treated as an esomeprazole model.
+- **Simulation model residual error.** Table 6 prints no residual error. The
+  maintainers carried the 9.85% proportional error of the Table 3 Study
+  D961DC00004 arm, whose clearance (7.31, rounded to 7.3) Table 6 uses. The
+  Table 7 comparison uses the prediction without residual error.
+- **Table 7 timing.** The review labels the Table 7 values steady-state
+  concentrations after "XX mg bolus infusion during 30 min followed by X mg
+  per h for 47.5 hrs". The packaged model reproduces them at 24 h, not at
+  48 h. The sponsor probably evaluated the concentration at about 24 h, the
+  end of the 23.5-h infusion used in its clinical studies, while the loading
+  dose still contributed. The maintainers did not tune anything to close the
+  48-h gap.
+- **Units.** Doses are in mg of esomeprazole. Concentrations are reported in
+  umol/L, as in Tables 4 and 7, using the parent molecular weight of 345.4
+  g/mol quoted in the label section of the review.
+- **Redacted text.** Several sentences in Sections 1.1.2 and 3.4 are redacted
+  ("(b) (4)"). No redacted value enters any model.
