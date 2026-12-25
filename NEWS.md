@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bednarska 2013 thiamethoxam toxicokinetic body-burden model ([doi:10.1007/s10646-013-1047-z](https://doi.org/10.1007/s10646-013-1047-z)) -- rats (insecticide risk assessment).
+- Add Zozaya 2013 doxycycline long-acting oral pastes (poloxamer and beta-cyclodextrin) ([doi:10.1186/1751-0147-55-21](https://doi.org/10.1186/1751-0147-55-21)) -- healthy non-fasted adult horses.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
