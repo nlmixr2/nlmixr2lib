@@ -2158,6 +2158,8 @@ navbar:
         href: articles/Abdulla_2020_ciprofloxacin.html
       - text: "Ciprofloxacin (Alihodzic 2022)"
         href: articles/Alihodzic_2022_ciprofloxacin.html
+      - text: "Ciprofloxacin (Gieling 2020)"
+        href: articles/Gieling_2020_ciprofloxacin.html
       - text: "Ciprofloxacin (Guo 2022)"
         href: articles/Guo_2022_ciprofloxacin.html
       - text: "Ciprofloxacin (Schaefer 1996)"
@@ -12529,6 +12531,7 @@ articles:
   - articles/Gibiansky_2021_rituximab
   - articles/Gibiansky_2022_tisotumab
   - articles/Gidal_2018_eslicarbazepine_exposure_response
+  - articles/Gieling_2020_ciprofloxacin
   - articles/Gijsen_2022_meropenem
   - articles/Gilkey_2015_DiRnanoparticle
   - articles/Girard_2012_pimasertib
