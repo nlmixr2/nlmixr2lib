@@ -5770,6 +5770,8 @@ navbar:
         href: articles/Srivastava_2017_linezolid.html
       - text: "Linezolid intermittent (Hui 2024)"
         href: articles/Hui_2024_linezolid.html
+      - text: "Linezolid invitro (Zhou 2019)"
+        href: articles/Zhou_2019_linezolid.html
       - text: "Linvencorvir (Cosson 2021)"
         href: articles/Cosson_2021_linvencorvir.html
       - text: "Linzagolix (Pohl 2022)"
@@ -15181,6 +15183,7 @@ articles:
   - articles/Zhou_2018_alisertib
   - articles/Zhou_2018_remimazolam
   - articles/Zhou_2019_acalabrutinib
+  - articles/Zhou_2019_linezolid
   - articles/Zhou_2019_vancomycin
   - articles/Zhou_2020_paclitaxel_liposomal
   - articles/Zhou_2021_belimumab
