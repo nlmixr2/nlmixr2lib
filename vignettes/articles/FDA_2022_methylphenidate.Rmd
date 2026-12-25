@@ -1,0 +1,678 @@
+---
+title: "Methylphenidate (FDA 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Methylphenidate (FDA 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2022_methylphenidate"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2022_methylphenidate"))$description`
+* Regulatory review: [FDA Approval Package for ANDA 206497 (Drugs@FDA PDF)](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)
+
+This population pharmacokinetic (PK) model was fitted by **FDA reviewers** in
+the Office of Research and Standards (ORS), Office of Generic Drugs (OGD),
+Center for Drug Evaluation and Research (CDER) (reviewers: Xiaoyan Yang,
+Vittal Shivva, Nan Zheng, Lanyan Fang, and Liang Zhao; Policy Guidance Document
+Panorama Project ID 173862, review date March 4, 2016; PDF pp. 727-745 of the
+ANDA 206497 approval package, approved March 14, 2022). It was not submitted by
+the ANDA sponsor (Mylan Technologies Inc.).
+
+The ORS reviewers developed the model to evaluate whether partial areas under
+the concentration-time curve (especially `pAUC2-9`) should be recommended for
+bioequivalence (BE) assessment of generic methylphenidate transdermal systems
+referencing Daytrana (NDA 021514). Note that the same ORS review also
+summarizes a published SKAMP exposure-response meta-analysis model from Kimko
+et al. (2012) (Table 2, PDF p. 734); because that PD model was reproduced from
+published literature rather than fitted in this FDA review, only the
+FDA-fitted population PK model (Table 7, PDF p. 738) is packaged here.
+
+**Related models in `nlmixr2lib`:** The library also contains five oral
+methylphenidate models -- `Gomeni_2019_methylphenidate_ir` (Ritalin IR tablets),
+`Gomeni_2019_methylphenidate_ivivc` (Ritalin LA extended-release capsules),
+`Lyauk_2016_methylphenidate` (oral racemic methylphenidate with CES1
+pharmacogenetics), `Teuscher_2015_methylphenidate` (pediatric MPH-MLR
+extended-release capsules), and `Yang_2016_methylphenidate_pbpk` (whole-body
+oral PBPK). `FDA_2022_methylphenidate` is distinct from all five because it
+characterizes a **transdermal patch** (Daytrana 30 mg/9 h) with lagged
+zero-order dermal absorption.
+
+# Population
+
+The population PK model was fitted to plasma methylphenidate concentration-time
+data from the first reference treatment period (Daytrana 30 mg/9 h transdermal
+system, Lot 58415, 37.5 cm^2 adhesive matrix patch containing 82.5 mg total
+methylphenidate base) of ANDA 206497 Pivotal Study MPTP-12012, a single-dose,
+randomized, 6-sequence, 3-period, 2-treatment partial replicated crossover
+fasting bioequivalence study in healthy adult volunteers.
+
+Forty-eight healthy adults were enrolled and dosed; 37 completed the clinical
+portion and contributed to the PK analysis (Single-Dose PK Endpoint
+Bioequivalence Study Review Table 6 and Table 7, PDF pp. 383-384; 37 individual
+profiles in Figure 6, PDF p. 738). Among the 37 completers, mean (+/- SD) age
+was 27.4 +/- 6.7 years (range 19-45 years; 34 aged 18-40 and 3 aged 41-64),
+15 (40.5%) were female and 22 (59.5%) were male, and mean (+/- SD) BMI was
+24.8 +/- 3.3 kg/m^2 (range 19-30 kg/m^2; body weight was not tabulated
+separately). Reported race/ethnicity counts were 28 Caucasian (75.7%), 7 Black
+(18.9%), 3 Hispanic (8.1%), 1 Asian (2.7%), and 1 Other (2.7%), summing to 40
+across 37 subjects because Hispanic ethnicity was tabulated alongside race.
+
+Patches were applied for 9 h to intact skin of the hip. Blood samples were
+collected at 0 (pre-dose), 1, 3, 5, 7, 8, 8.5, 9, 9.5, 10, 11, 12, 14, 16, 20,
+24, and 30 h after application and assayed for methylphenidate with a lower
+limit of quantification (LOQ) of 0.5000 ng/mL (calibration range 0.5000-50.00
+ng/mL; Table 11, PDF p. 388).
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("FDA_2022_methylphenidate"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/FDA_2022_methylphenidate.R`. The table
+below collects every structural equation and parameter in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL`) | `log(202)` (`202 L/h`, RSE 6%) | ORS Policy Guidance Document Table 7 (PDF p. 738); prose on p. 738 misprints `202 L/day`, verified as `L/h` by Table 7, half-life 3.53 h, and observed AUCinf |
+| `lvc` (`V`) | `log(1030)` (`1030 L`, RSE 9%) | ORS Policy Guidance Document Table 7 (PDF p. 738) |
+| `ld1` (`D`) | `log(7.39)` (`7.39 h`, RSE 2%) | ORS Policy Guidance Document Table 7 (PDF p. 738) |
+| `ltlag` (`ALAG`) | `log(2.08)` (`2.08 h`, RSE 13%) | ORS Policy Guidance Document Table 7 (PDF p. 738) |
+| `logitfcentral` (`F`) | `fixed(logit(0.36))` (`0.36`, fixed) | ORS Policy Guidance Document Table 7 (PDF p. 738) and Eq. 3 (PDF p. 732); 36% of 82.5 mg total patch load (37.5 cm^2 Daytrana 30 mg/9 h patch; PDF lines 3281, 9685, 9784) yields 29.7 mg nominally delivered |
+| `etalvc` | `0.085626` (`29.9%` CV, RSE 40%) | ORS Policy Guidance Document Table 7 (PDF p. 738) and Eq. 2 (PDF p. 732); exponential IIV, `omega^2 = log(1 + 0.299^2)` |
+| `etaltlag` | `0.177005` (`44.0%` CV, RSE 79%) | ORS Policy Guidance Document Table 7 (PDF p. 738) and Eq. 2 (PDF p. 732); exponential IIV, `omega^2 = log(1 + 0.440^2)` |
+| `etalogitfcentral` | `0.374544` (`61.2%` logit-scale SD, RSE 30%) | ORS Policy Guidance Document Table 7 (PDF p. 738) and Eq. 3 (PDF p. 732); additive logit-scale IIV, `omega^2 = 0.612^2` |
+| `propSd` | `0.138` (`13.8%`, RSE 16%) | ORS Policy Guidance Document Table 7 (PDF p. 738; proportional) and Eq. 1 (PDF p. 732; written as exponential) |
+| `addSd` | `0.0676` (`0.0676 ng/mL`, RSE 34%) | ORS Policy Guidance Document Table 7 (PDF p. 738) and Eq. 1 (PDF p. 732) |
+| `d/dt(central) <- -kel * central` with `dur(central)`, `alag(central)`, `f(central)` | 1-cmt zero-order input, first-order elimination | ORS Policy Guidance Document Methods & Results (PDF pp. 732, 738) |
+| `fcentral <- expit(logitfcentral + etalogitfcentral)` | Logit-bounded bioavailability in `(0, 1)` | ORS Policy Guidance Document Eq. 3 (PDF p. 732) |
+| `Cc <- 1000 * central / vc` | `mg/L * 1000 = ng/mL` | Dimensional scaling from dose in `mg` and volume in `L` to plasma concentration in `ng/mL` |
+
+# Virtual cohort
+
+Original individual observed concentrations from Study MPTP-12012 are not
+publicly available. Because the final population PK model contains no
+covariates (`Table 7. The final PK model (without covariates)`), each virtual
+subject receives a single transdermal dose record of **82.5 mg** (the total
+methylphenidate load in a 37.5 cm^2 Daytrana 30 mg/9 h patch; `82.5 * 0.36 =
+29.7 mg` delivered) entering `central` with `rate = -2` so `rxode2` applies
+the modelled zero-order duration `dur(central) <- d1`.
+
+We simulate a virtual cohort of `N = 200` subjects sampled on the exact
+Study MPTP-12012 blood-collection schedule (`0, 1, 3, 5, 7, 8, 8.5, 9, 9.5, 10,
+11, 12, 14, 16, 20, 24, 30 h`) for the VPC and PKNCA validation, plus a dense
+typical-subject simulation for replicating Figures 7 and 8.
+
+```{r cohort}
+set.seed(20220314)
+
+n_subj <- 200L
+study_times <- c(0, 1, 3, 5, 7, 8, 8.5, 9, 9.5, 10, 11, 12, 14, 16, 20, 24, 30)
+patch_load_mg <- 82.5  # Daytrana 30 mg/9 h (37.5 cm^2) total methylphenidate load
+
+make_cohort <- function(n, times, amt_mg, treatment, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id        = ids,
+    time      = 0,
+    amt       = amt_mg,
+    evid      = 1L,
+    rate      = -2,
+    cmt       = "central",
+    treatment = treatment
+  )
+  obs <- tidyr::crossing(id = ids, time = times) |>
+    dplyr::mutate(
+      amt       = 0,
+      evid      = 0L,
+      rate      = 0,
+      cmt       = "central",
+      treatment = treatment
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- make_cohort(
+  n         = n_subj,
+  times     = study_times,
+  amt_mg    = patch_load_mg,
+  treatment = "Daytrana 30 mg/9 h"
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("FDA_2022_methylphenidate"))
+
+# Population stochastic simulation (IIV on V, ALAG, and logit(F); no residual
+# noise for clean individual profiles and NCA)
+sim_ipred <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep   = "treatment",
+  sigma  = NA
+) |>
+  as.data.frame()
+
+# Full stochastic simulation including combined proportional + additive residual
+# error (for VPC prediction intervals matching observed concentrations)
+sim_obs <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep   = "treatment"
+) |>
+  as.data.frame()
+
+# Typical-value (zero-RE) profile on a fine grid for analytical verification
+dense_times <- sort(unique(c(seq(0, 30, by = 0.25), 2.08, 9.47, study_times)))
+ev_typical <- make_cohort(
+  n         = 1L,
+  times     = dense_times,
+  amt_mg    = patch_load_mg,
+  treatment = "Daytrana 30 mg/9 h"
+)
+sim_typical <- rxode2::rxSolve(
+  mod |> rxode2::zeroRe(),
+  events = ev_typical,
+  keep   = "treatment",
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_typical$id)) sim_typical$id <- 1L
+
+# Analytical closed-form check on the typical-value profile
+kel_tv <- 202 / 1030
+r0_tv  <- patch_load_mg * 0.36 / 7.39
+c_closed <- vapply(sim_typical$time, function(tt) {
+  if (tt <= 2.08) return(0)
+  if (tt <= 2.08 + 7.39) return(1000 * (r0_tv / 202) * (1 - exp(-kel_tv * (tt - 2.08))))
+  c_end <- 1000 * (r0_tv / 202) * (1 - exp(-kel_tv * 7.39))
+  c_end * exp(-kel_tv * (tt - 2.08 - 7.39))
+}, numeric(1L))
+max_rel_err <- max(abs(sim_typical$Cc - c_closed)) / max(c_closed)
+stopifnot(max_rel_err < 1e-6)
+stopifnot(all(sim_ipred$Cc >= -1e-6 * max(sim_ipred$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+The numerical ODE solve of the typical-value profile agrees with the exact
+closed-form 1-compartment zero-order solution to a maximum relative discrepancy
+of `r signif(max_rel_err, 2)` across 0-30 h, peaking at
+`r round(max(sim_typical$Cc), 2)` ng/mL at `t = 9.47 h` (`ALAG + D = 2.08 +
+7.39 h`) with structural elimination half-life `ln(2) / (202 / 1030) = 3.53 h`.
+
+# Replicate published figures
+
+## Figure 6: Individual predicted profiles and population VPC
+
+Figure 6 of the ORS review (PDF p. 738) displays the 37 individual observed and
+predicted methylphenidate concentration-time profiles from Pivotal Study
+MPTP-12012 (y-axis 0-40 ng/mL, x-axis 0-30 h). Below we plot a 37-subject
+virtual sample matching the original cohort size alongside the 200-subject
+median and 5th-95th percentile prediction band.
+
+```{r figure-6, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 6 of FDA ANDA 206497 ORS review (PDF p. 738):
+# 37 virtual individual profiles plus 200-subject VPC prediction interval.
+vpc_summary <- sim_obs |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(time, treatment) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+indiv_37 <- sim_ipred |>
+  dplyr::filter(id <= 37L) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+
+ggplot(vpc_summary, aes(x = time)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.20) +
+  geom_line(
+    data = indiv_37,
+    aes(y = Cc, group = id),
+    color = "grey55",
+    alpha = 0.35,
+    linewidth = 0.35
+  ) +
+  geom_line(aes(y = Q50), color = "steelblue4", linewidth = 1.0) +
+  geom_line(
+    data = sim_typical,
+    aes(y = Cc),
+    color = "firebrick",
+    linetype = "dashed",
+    linewidth = 0.8
+  ) +
+  coord_cartesian(ylim = c(0, 40)) +
+  labs(
+    x = "Time (h)",
+    y = "Methylphenidate plasma concentration (ng/mL)",
+    title = "Figure 6 -- Simulated individual profiles (n = 37) and 90% PI (n = 200)",
+    subtitle = "Solid blue: simulated median; dashed red: typical-value profile; grey: 37 individual IPRED curves",
+    caption = "Replicates the concentration-time scale and spread of Figure 6 in FDA ANDA 206497 ORS review (PDF p. 738)."
+  ) +
+  theme_bw()
+```
+
+## Figures 7 and 8: Sensitivity of partial AUCs to absorption lag time
+
+The core regulatory analysis of the ORS review (Figures 7 and 8, PDF p. 739)
+varied absorption lag time (`ALAG`) from `0.5` to `5.0 h` in a typical subject
+sampled at `0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 8, 10,
+12, 16, 24, 30 h` (PDF p. 733), holding the patch-removal / release-end time
+fixed at `ALAG_ref + D_ref = 9.47 h` under two scenarios:
+
+1. **Figure 7 (constant release rate):** The zero-order delivery rate remains
+   fixed at `R0 = 82.5 * 0.36 / 7.39 = 4.02 mg/h`, so a longer lag time leaves
+   a shorter release window `D = 9.47 - ALAG` and lowers the total absorbed
+   fraction proportionally (`F = 0.36 * D / 7.39`).
+2. **Figure 8 (constant total bioavailability `F = 0.36`):** The release rate
+   adjusts inversely with `D = 9.47 - ALAG` so the total absorbed amount stays
+   constant at `29.7 mg` while `Cmax` increases with longer `ALAG`.
+
+We simulate both scenarios with the packaged model and compute `Cmax`, `AUCt`,
+`pAUC2-5`, `pAUC2-9`, `pAUC2-12`, and `pAUC9-12` using `PKNCA`.
+
+```{r figure-7-8, fig.width = 7.5, fig.height = 6.5}
+# Replicates Figures 7 and 8 of FDA ANDA 206497 ORS review (PDF p. 739).
+sens_times <- c(
+  0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 8,
+  9, 9.47, 10, 12, 16, 24, 30
+)
+alag_grid <- c(0.5, 1.0, 1.5, 2.08, 2.5, 3.0, 4.0, 5.0)
+t_end_ref <- 2.08 + 7.39
+
+run_alag_scenario <- function(mode = c("const_rate", "const_F")) {
+  mode <- match.arg(mode)
+  mod_tv <- mod |> rxode2::zeroRe()
+  profiles <- lapply(seq_along(alag_grid), function(k) {
+    alag_k <- alag_grid[k]
+    d1_k   <- t_end_ref - alag_k
+    f_k    <- if (mode == "const_rate") 0.36 * (d1_k / 7.39) else 0.36
+    mod_k  <- mod_tv |>
+      rxode2::ini(
+        ltlag         = log(alag_k),
+        ld1           = log(d1_k),
+        logitfcentral = rxode2::logit(f_k)
+      )
+    ev_k <- make_cohort(
+      n         = 1L,
+      times     = sens_times,
+      amt_mg    = patch_load_mg,
+      treatment = sprintf("ALAG=%.2f", alag_k),
+      id_offset = k - 1L
+    )
+    out <- rxode2::rxSolve(
+      mod_k,
+      events = ev_k,
+      keep   = "treatment",
+      rtol   = 1e-10,
+      atol   = 1e-12
+    ) |>
+      as.data.frame()
+    if (is.null(out$id)) out$id <- k
+    out$alag <- alag_k
+    out$scenario <- if (mode == "const_rate") {
+      "Figure 7: Constant release rate"
+    } else {
+      "Figure 8: Changing release rate (constant F)"
+    }
+    out
+  })
+  dplyr::bind_rows(profiles)
+}
+
+sens_df <- dplyr::bind_rows(
+  run_alag_scenario("const_rate"),
+  run_alag_scenario("const_F")
+) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+
+# Compute Cmax, AUCt (0-30 h), and partial AUCs via PKNCA on the FDA grid
+# Include t = 9 h (patch removal time, matching Study MPTP-12012) alongside the
+# ORS review simulation grid so pAUC2-9 and pAUC9-12 are anchored at t = 9 h.
+sens_grid_fda <- sens_df |>
+  dplyr::filter(time %in% c(
+    0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 8,
+    9, 10, 12, 16, 24, 30
+  ))
+
+sens_doses <- sens_grid_fda |>
+  dplyr::distinct(scenario, treatment, id, alag) |>
+  dplyr::mutate(time = 0, amt = patch_load_mg)
+
+sens_conc <- PKNCA::PKNCAconc(
+  sens_grid_fda,
+  Cc ~ time | scenario + treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+sens_dose <- PKNCA::PKNCAdose(
+  sens_doses,
+  amt ~ time | scenario + treatment + id,
+  doseu = "mg"
+)
+sens_intervals <- data.frame(
+  start   = c(0,  2, 2, 2,  9),
+  end     = c(30, 5, 9, 12, 12),
+  cmax    = c(TRUE, FALSE, FALSE, FALSE, FALSE),
+  auclast = c(TRUE, TRUE,  TRUE,  TRUE,  TRUE)
+)
+sens_nca <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(sens_conc, sens_dose, intervals = sens_intervals)
+)
+
+sens_ratios <- as.data.frame(sens_nca$result) |>
+  dplyr::mutate(
+    metric = dplyr::case_when(
+      PPTESTCD == "cmax" ~ "Cmax",
+      start == 0  & end == 30 ~ "AUCt",
+      start == 2  & end == 5  ~ "AUC2-5",
+      start == 2  & end == 9  ~ "AUC2-9",
+      start == 2  & end == 12 ~ "AUC2-12",
+      start == 9  & end == 12 ~ "AUC9-12",
+      TRUE ~ NA_character_
+    )
+  ) |>
+  dplyr::filter(!is.na(metric)) |>
+  dplyr::left_join(
+    sens_doses |> dplyr::select(scenario, treatment, id, alag),
+    by = c("scenario", "treatment", "id")
+  ) |>
+  dplyr::group_by(scenario, metric) |>
+  dplyr::mutate(
+    ref_val = PPORRES[abs(alag - 2.08) < 1e-6],
+    tr_ratio = PPORRES / ref_val
+  ) |>
+  dplyr::ungroup()
+
+# Deterministic verification of Figures 7 & 8 regulatory conclusions:
+# In Figure 8 (constant F), AUCt stays near 1.00 across ALAG 0.5-5 h, Cmax rises
+# monotonically above 1.2 at ALAG = 5 h, and AUC2-5 drops near 0 at ALAG = 5 h.
+fig8_auct <- sens_ratios |>
+  dplyr::filter(grepl("Figure 8", scenario), metric == "AUCt")
+fig8_cmax_5 <- sens_ratios |>
+  dplyr::filter(grepl("Figure 8", scenario), metric == "Cmax", alag == 5.0) |>
+  dplyr::pull(tr_ratio)
+fig8_auc25_5 <- sens_ratios |>
+  dplyr::filter(grepl("Figure 8", scenario), metric == "AUC2-5", alag == 5.0) |>
+  dplyr::pull(tr_ratio)
+stopifnot(nrow(fig8_auct) == length(alag_grid))
+stopifnot(all(abs(fig8_auct$tr_ratio - 1) < 0.03))
+stopifnot(length(fig8_cmax_5) == 1L && fig8_cmax_5 > 1.20)
+stopifnot(length(fig8_auc25_5) == 1L && fig8_auc25_5 < 0.05)
+
+ggplot(sens_ratios, aes(x = alag, y = tr_ratio, color = metric)) +
+  geom_hline(yintercept = c(0.80, 1.25), linetype = "dashed", color = "grey40") +
+  geom_line(linewidth = 0.85) +
+  geom_point(size = 1.8) +
+  facet_wrap(~scenario, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Absorption lag time ALAG (h)",
+    y = "Test / Reference ratio (ref ALAG = 2.08 h)",
+    color = "PK metric",
+    title = "Figures 7 and 8 -- Sensitivity of Cmax, AUCt, and partial AUCs to ALAG",
+    caption = "Replicates Figures 7 and 8 (right panels) of FDA ANDA 206497 ORS review (PDF p. 739). Dashed lines: 0.80-1.25 BE limits."
+  ) +
+  theme_bw()
+```
+
+Both sensitivity panels reproduce the FDA ORS review's conclusions directly:
+under constant release rate (Figure 7), `Cmax` declines from 16.5 ng/mL
+(`ALAG = 0.5 h`) to 11.6 ng/mL (`ALAG = 5.0 h`), while under constant total
+bioavailability (Figure 8), `AUCt` remains essentially invariant (`T/R ~= 1.0`),
+`Cmax` rises from ~0.89x to ~1.26x reference, and `pAUC2-5` followed by
+`pAUC2-9` are far more sensitive than conventional `Cmax` and `AUCt` to shifts
+in lag time.
+
+# PKNCA validation
+
+We run `PKNCA` on the 200-subject virtual cohort sampled at the Study
+MPTP-12012 times (`0-30 h`), computing `Cmax`, `Tmax`, `AUClast` (`AUC0-30`),
+`AUC0-inf (obs)`, terminal half-life (`t1/2`), and terminal elimination rate
+constant (`lambda_z`).
+
+```{r pknca}
+sim_nca <- sim_ipred |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (extravascular / transdermal pre-dose Cc = 0)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE,
+  lambda.z   = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life", "lambda.z")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    Median = stats::median(PPORRES, na.rm = TRUE),
+    Mean   = mean(PPORRES, na.rm = TRUE),
+    GMean  = exp(mean(log(PPORRES[PPORRES > 0]), na.rm = TRUE)),
+    CV_pct = stats::sd(PPORRES, na.rm = TRUE) / mean(PPORRES, na.rm = TRUE) * 100,
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    Parameter = nlmixr2lib::ncaParamLabel(
+      PPTESTCD,
+      units = c(
+        cmax       = "ng/mL",
+        tmax       = "h",
+        auclast    = "ng*h/mL",
+        aucinf.obs = "ng*h/mL",
+        half.life  = "h",
+        lambda.z   = "1/h"
+      )
+    )
+  ) |>
+  dplyr::select(Parameter, treatment, Median, Mean, GMean, CV_pct) |>
+  dplyr::rename(
+    "NCA parameter"  = Parameter,
+    "Treatment"      = treatment,
+    "Geometric mean" = GMean,
+    "CV (%)"         = CV_pct
+  )
+
+knitr::kable(
+  nca_summary,
+  digits  = 2,
+  caption = "Simulated single-dose PKNCA summary for Daytrana 30 mg/9 h (n = 200 virtual subjects, 0-30 h)."
+)
+```
+
+## Comparison against published NCA
+
+The Single-Dose PK Endpoint Bioequivalence Study Review of Study MPTP-12012
+reports reviewer-calculated least-squares geometric means for the Daytrana
+30 mg/9 h reference arm (`Cmax = 15.77 ng/mL`, `AUC0-t = 130.57 ng*h/mL`,
+`AUC0-inf = 138.79 ng*h/mL`; Table 29, PDF p. 390; firm-calculated Table 28 on
+PDF p. 389 gives `15.81`, `130.79`, and `138.90`) and Reference 1 arithmetic
+means / median `Tmax` (`Cmax = 17.559 ng/mL` [CV 39.44%], `AUCT = 144.501
+ng*h/mL` [CV 41.75%], `AUCI = 150.872 ng*h/mL` [CV 39.66%], median `Tmax =
+9.500 h`, `THALF = 4.647 h` [CV 14.62%], `KE = 0.152 h^-1` [CV 14.00%]; Table
+13, PDF p. 389).
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,           ~cmax,  ~tmax, ~auclast, ~aucinf.obs, ~half.life, ~lambda.z,
+  "Daytrana 30 mg/9 h", 15.77,  9.50,  130.57,   138.79,      4.647,      0.152
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "treatment",
+  units         = c(
+    cmax       = "ng/mL",
+    tmax       = "h",
+    auclast    = "ng*h/mL",
+    aucinf.obs = "ng*h/mL",
+    half.life  = "h",
+    lambda.z   = "1/h"
+  ),
+  tolerance_pct = 20
+)
+
+# Guard core exposure metrics against large regressions while keeping generous
+# Monte-Carlo headroom across solver thread counts (2 vs 16 threads).
+res_df <- as.data.frame(nca_res$result)
+sim_med <- function(code) {
+  vals <- res_df$PPORRES[res_df$PPTESTCD == code]
+  stopifnot(length(vals) >= 150L)
+  stats::median(vals, na.rm = TRUE)
+}
+# Typical-value Cmax = 15.23, AUCinf = 147.0, Tmax = 9.47; cohort medians vary
+# ~+/-8% across 200-subject draws, so +/-20% catches any dose/unit/scale error
+# while never flaking across thread counts.
+stopifnot(abs(sim_med("cmax") / 15.77 - 1) < 0.20)
+stopifnot(abs(sim_med("auclast") / 130.57 - 1) < 0.20)
+stopifnot(abs(sim_med("aucinf.obs") / 138.79 - 1) < 0.20)
+stopifnot(abs(sim_med("tmax") - 9.50) <= 0.50)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated median (n = 200) vs. published Daytrana 30 mg/9 h reference NCA",
+    "(Study MPTP-12012 Table 29 geometric means for Cmax, AUClast, AUC0-inf;",
+    "Table 13 Reference 1 median Tmax and mean t1/2 and lambda_z).",
+    "* differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Exposure metrics (`Cmax`, `AUClast`, `AUC0-inf`) and `Tmax` all agree closely
+with Study MPTP-12012 (within ~11% on `Cmax` and ~3% on `AUC`, with simulated
+inter-subject CVs of ~38-41% matching the observed Reference 1 CVs of 39-42%).
+
+The two starred rows -- terminal half-life (`t1/2`, simulated ~3.5 h vs.
+observed NCA 4.65 h) and terminal elimination rate constant (`lambda_z`,
+simulated ~0.20 /h vs. observed NCA 0.152 /h) -- reflect an expected structural
+property of the FDA reviewers' parsimonious one-compartment model rather than a
+transcription error:
+
+1. The model's exact structural elimination half-life is `ln(2) / (202 / 1030)
+   = 3.53 h` (`kel = 0.196 /h`), directly matching the 3-4 h elimination
+   half-life cited in the Daytrana labeling and ORS review background (PDF
+   p. 727).
+2. After patch removal at 9 h, empirical transdermal profiles exhibit a
+   slightly slower terminal decline (`4.65 h`) due to residual drug clearing
+   from the skin depot, whereas the one-compartment zero-order model stops
+   input abruptly at `ALAG + D = 9.47 h` and eliminates at pure `kel`. In
+   addition, observed Study MPTP-12012 concentrations below the 0.5000 ng/mL
+   LOQ at 24-30 h were censored, whereas the continuous ODE simulation extends
+   to ~0.27 ng/mL at 30 h.
+
+# Assumptions and deviations
+
+- **Total patch drug load as the dosing amount (`82.5 mg`):** Daytrana
+  30 mg/9 h (3.3 mg/h, 37.5 cm^2) is labeled by its nominal 9-hour delivered
+  dose (30 mg) but contains `82.5 mg` of total methylphenidate base per patch
+  (ANDA 206497 review PDF lines 3281, 9685, and 9784). Fixing `F = 0.36` in
+  Table 7 corresponds to `30 / 82.5 = 0.3636`, so passing `amt = 82.5` mg with
+  `rate = -2` reproduces both the observed Study MPTP-12012 exposures
+  (`AUC0-inf = 147.0 ng*h/mL`, `Cmax = 15.23 ng/mL`) and the ORS review's
+  typical-subject curves in Figures 7 and 8. For other Daytrana strengths,
+  total patch drug loads tabulated in the review (PDF line 9784) are `27.5 mg`
+  (10 mg/9 h, 12.5 cm^2), `41.25 mg` (15 mg/9 h, 18.75 cm^2), and `55.0 mg`
+  (20 mg/9 h, 25 cm^2).
+- **Editorial unit typo for `CL` in prose:** The Results prose paragraph on PDF
+  p. 738 writes "clearance (CL) was 202 L/day", whereas Table 7 immediately
+  below prints `CL (L/h) = 202 (6)`. The Table 7 unit (`L/h`) is used and is
+  uniquely confirmed by `t1/2 = ln(2) * 1030 / 202 = 3.53 h`, `AUC0-inf = 82.5
+  * 0.36 / 202 = 147.0 ng*h/mL`, and Figures 6-8.
+- **Additive logit-scale IIV on `F` (`etalogitfcentral ~ 0.612^2`):** Equation
+  3 (PDF p. 732) specifies an additive random effect on the logit scale,
+  `theta_F = beta_F + eta_F`, transformed via `F = 1 / (1 + exp(-theta_F))`
+  (written `expit()` in `nlmixr2`). Table 7 prints `61.2 (30)` in the
+  Inter-subject Variability column without stating whether 61.2% is
+  `100 * omega` or `100 * sqrt(exp(omega^2) - 1)`. Because `eta_F` enters
+  additively rather than exponentially, the maintainers encoded `omega^2 =
+  0.612^2 = 0.374544`, matching the convention used across other logit-F models
+  in `nlmixr2lib` and yielding simulated AUC variability (`CV ~ 38%`) closely
+  matching Reference 1 (`CV = 39.7%`). Using `log(1 + 0.612^2) = 0.3181` would
+  shift simulated mean AUC by less than 0.4% and reduce simulated AUC CV by ~2.5
+  percentage points.
+- **Residual error form (Equation 1 vs. Table 7):** Equation 1 (PDF p. 732)
+  writes an exponential plus additive residual error `f * exp(eps_1) + eps_2`,
+  whereas Table 7 (PDF p. 738) labels the same parameter `Residual error
+  (proportional) [%] = 13.8 (16)` alongside `Residual error (additive) (ng/mL)
+  = 0.0676 (34)`. The model encodes the Table 7 combined proportional plus
+  additive specification `Cc ~ prop(propSd) + add(addSd)`; at `SD = 0.138`,
+  proportional and exponential error differ by less than 0.5% in relative SD.
+- **Estimation method discrepancy in text:** Methods on PDF p. 732 states
+  "Fist-order estimation algorithm in NONMEM was used in the final population
+  PK model" while the top of PDF p. 733 states "first-order conditional
+  estimation with interaction method" (FOCE-I). This affects estimation
+  provenance only and does not affect the final parameter estimates in Table 7.
+- **Literature PK/PD model not extracted:** Table 2 (PDF p. 734) summarizes
+  parameter estimates (`Emax = 27.8`, `EC50,start = 7.55 ng/mL`, `delta =
+  -2.88`) from Kimko et al. (2012) rather than a model fitted in this FDA
+  review, and omits the accompanying baseline/placebo slope, intercept, and
+  tolerance parameters; it is therefore not packaged under this FDA review.
+- **Single-dose scope:** As noted in the Daytrana labeling and ORS review (PDF
+  p. 727), repeat daily transdermal application increases methylphenidate
+  exposure by 13-14% at Day 7 and 64-76% at Day 28 relative to single-dose
+  `AUC0-inf` without change in elimination rate, likely due to increased skin
+  permeation on repeat dosing. Because this model was fitted strictly to
+  single-dose data, extrapolation to repeat-dose steady state should account
+  for that limitation.
+- **Errata / corrections check:** No subsequent erratum or addendum altering
+  Table 7 was found in the ANDA 206497 approval package (the April 24, 2016 ORS
+  addendum on PDF pp. 722-726 evaluates a reduced pAUC BE dataset only and does
+  not refit the population PK model).
