@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Schertz 2018 fumonisin B1 and hydrolyzed fumonisin B1 ([doi:10.3390/toxins10040150](https://doi.org/10.3390/toxins10040150)) -- growing German Landrace pigs.
+- Add Lewis 2018 vancomycin ([doi:10.1177/2050312118773257](https://doi.org/10.1177/2050312118773257)) -- simulated anuric critically ill adults receiving prolonged intermittent renal replacement therapy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
