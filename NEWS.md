@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Li 2020 cyclosporine and voclosporin ([doi:10.2147/CPAA.S255789](https://doi.org/10.2147/CPAA.S255789)) -- healthy adults.
+- Add del Amo 2020 opticin intravitreal supernatant and collagen-pellet PK models ([doi:10.1021/acs.molpharmaceut.0c00151](https://doi.org/10.1021/acs.molpharmaceut.0c00151)) -- healthy male New Zealand White rabbits.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

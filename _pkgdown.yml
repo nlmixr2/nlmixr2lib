@@ -9700,14 +9700,10 @@ navbar:
         href: articles/Qin_2026_onradivir.html
       - text: "Ontamalimab (Wang 2020)"
         href: articles/Wang_2020_ontamalimab.html
-      - text: "OrganicChemicals onecompartmentA (Stadnicka 2012)"
-        href: articles/Stadnicka_2012_fish_toxicokinetics.html
-      - text: "OrganicChemicals onecompartmentB (Stadnicka 2012)"
-        href: articles/Stadnicka_2012_fish_toxicokinetics.html
-      - text: "OrganicChemicals pbtk fatheadMinnow (Stadnicka 2012)"
-        href: articles/Stadnicka_2012_fish_toxicokinetics.html
-      - text: "OrganicChemicals pbtk rainbowTrout (Stadnicka 2012)"
-        href: articles/Stadnicka_2012_fish_toxicokinetics.html
+      - text: "Opticin pellet rabbit (delAmo 2020)"
+        href: articles/delAmo_2020_opticin_rabbit.html
+      - text: "Opticin supernatant rabbit (delAmo 2020)"
+        href: articles/delAmo_2020_opticin_rabbit.html
       - text: "Orin1001 (Li 2024)"
         href: articles/Li_2024_orin1001.html
       - text: "Orismilast (Warren 2025)"
@@ -19845,7 +19841,7 @@ articles:
   - articles/deWinter_2009_mycophenolic_acid
   - articles/deWit_2016_everolimus
   - articles/deWitte_2018_morphine_rat_eeg
-  - articles/denHollander_2025_alternariol_ame_pig
+  - articles/delAmo_2020_opticin_rabbit
   - articles/elDesoky_1997_theophylline_pediatric_asthma
   - articles/igg_kim_2006
   - articles/leNoble_2024_lormetazepam
