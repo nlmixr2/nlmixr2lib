@@ -1,0 +1,485 @@
+---
+title: "Danofloxacin in swine (Yang 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Danofloxacin in swine (Yang 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(readModelDb("Yang_2019_danofloxacin_swine"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Article: [BMC Vet Res 2019;15:51](https://doi.org/10.1186/s12917-019-1783-2)\n")
+cat("* Open access full text (PMC): <https://pmc.ncbi.nlm.nih.gov/articles/PMC6360659/>\n")
+```
+
+`r ui$description`
+
+Yang 2019 combined three components to propose a susceptibility breakpoint for
+danofloxacin against swine *Escherichia coli*: (1) an epidemiological cut-off
+value (ECV = 8 ug/mL) derived from 1233 swine *E. coli* isolates, (2) a
+qualitative in vitro time-kill experiment showing concentration-dependent
+killing against *E. coli* JLP95 (Figure 3, no PD model fitted), and (3) an
+intramuscular pharmacokinetic study in six healthy pigs fitted to a
+two-compartment model in WinNonlin v.5.2.1 (Table 2, Figure 4) to support a
+Monte Carlo pharmacodynamic cut-off analysis (CO_PD = 0.03 ug/mL at target
+AUC0-24/MIC >= 125; Figure 5). This package entry implements the swine
+two-compartment intramuscular PK model.
+
+# Population
+
+Six healthy 5-month-old fragrance pigs weighing 14 to 16 kg (sex not reported)
+were acclimatised for one week on a drug-free commercial diet at Northeast
+Agricultural University (Harbin, Heilongjiang Province, China; Methods,
+"Animals"). Each pig received a single intramuscular injection of danofloxacin
+at 2.5 mg/kg body weight. Brachiocephalic vein blood (5 mL) was collected into
+EDTA-K2 tubes at 0, 0.25 (printed as 0.15 h in the Methods text and 0.25 h in
+the Figure 4 caption), 0.5, 1, 2, 4, 6, 8, 12, 24, 48 and 72 h post-dose.
+Plasma danofloxacin was quantified by HPLC with fluorescence detection (LOD
+0.005 ug/mL, LOQ 0.01 ug/mL, linear 0.01 to 1.5 ug/mL, R^2 = 0.9999); plasma
+levels remained detectable through 48 h and fell below LOQ after 72 h.
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Yang_2019_danofloxacin_swine"))$population`):
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+Every parameter in `inst/modeldb/specificDrugs/Yang_2019_danofloxacin_swine.R`
+carries an in-file trailing comment pointing to its source location. The table
+below collects all equations and parameters in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Two-compartment extravascular model, first-order IM absorption, no lag | n/a | Results, "Pharmacokinetic characteristics of DANO in plasma" (best fit for all 6 pigs by MAICE in WinNonlin v.5.2.1); Table 2 |
+| `d/dt(depot) = -ka * depot` | n/a | Standard first-order IM absorption corresponding to Table 2 `Ka` |
+| `d/dt(central) = ka * depot - kel * central - k12 * central + k21 * peripheral1` | n/a | Standard 2-compartment central ODE corresponding to Table 2 `Ka`, `K10`, `K12`, `K21` |
+| `d/dt(peripheral1) = k12 * central - k21 * peripheral1` | n/a | Standard 2-compartment peripheral ODE corresponding to Table 2 `K12`, `K21` |
+| `Cc = central / vc` | n/a | Amount (mg/kg) / apparent central volume (L/kg) = mg/L = ug/mL |
+| `lka` (`Ka`) | 2.00 1/h | Table 2, `Ka` = 2.00 +/- 0.51 1/h (n = 6) |
+| `lkel` (`K10`) | 0.25 1/h | Table 2, `K10` = 0.25 +/- 0.08 1/h (n = 6) |
+| `lk12` (`K12`) | 0.32 1/h | Table 2, `K12` = 0.32 +/- 0.20 1/h (n = 6) |
+| `lk21` (`K21`) | 0.34 1/h | Table 2, `K21` = 0.34 +/- 0.23 1/h (n = 6) |
+| `lvc` (`Vc/F`) | 2.28 L/kg | Table 2, `Vc` = 2.28 +/- 0.39 liter/kg (n = 6) |
+| `addSd` | 0 ug/mL (fixed) | Not reported; WinNonlin two-stage fits report parameter means +/- SD only |
+
+## Cross-check of Table 2 micro- and macro-parameters
+
+Because Table 2 prints both the micro-constants (`Ka`, `K10`, `K12`, `K21`,
+`Vc`) and the derived macro-constants, volumes and half-lives (`alpha`, `beta`,
+`T1/2Ka`, `T1/2alpha`, `T1/2beta`, `Vp`, `Vss`, `CL`), the packaged five-parameter
+set can be checked directly against every secondary parameter in Table 2.
+
+```{r crosscheck-table2}
+ka_v  <- 2.00
+k10_v <- 0.25
+k12_v <- 0.32
+k21_v <- 0.34
+vc_v  <- 2.28
+
+s_micro <- k10_v + k12_v + k21_v
+p_micro <- k10_v * k21_v
+alpha_m <- (s_micro + sqrt(s_micro^2 - 4 * p_micro)) / 2
+beta_m  <- (s_micro - sqrt(s_micro^2 - 4 * p_micro)) / 2
+vp_m    <- vc_v * k12_v / k21_v
+vss_m   <- vc_v + vp_m
+cl_kg   <- vc_v * k10_v
+
+# Exact trace identity: k10 + k12 + k21 == alpha + beta
+stopifnot(abs(s_micro - (0.81 + 0.10)) < 1e-12)
+# Implied peripheral volume matches Table 2 Vp within 1%
+stopifnot(abs((vp_m - 2.16) / 2.16) < 0.01)
+
+sec_tbl <- tibble::tibble(
+  parameter = c(
+    "alpha + beta (1/h)",
+    "alpha (1/h)",
+    "beta (1/h)",
+    "T1/2Ka (h)",
+    "T1/2alpha (h)",
+    "T1/2beta (h)",
+    "Vp/F (L/kg)",
+    "Vss/F (L/kg)",
+    "CL/F at 15 kg midpoint (L/h)"
+  ),
+  published = c(0.91, 0.81, 0.10, 0.37, 1.07, 7.28, 2.16, 4.17, 7.75),
+  implied   = c(
+    s_micro, alpha_m, beta_m,
+    log(2) / ka_v, log(2) / alpha_m, log(2) / beta_m,
+    vp_m, vss_m, cl_kg * 15
+  )
+) |>
+  dplyr::mutate(pct_diff = round(100 * (implied - published) / published, 1),
+                implied  = round(implied, 3))
+
+sec_tbl |>
+  dplyr::rename(
+    "Secondary parameter"   = parameter,
+    "Yang 2019 Table 2"     = published,
+    "Implied by model"      = implied,
+    "% diff"                = pct_diff
+  ) |>
+  knitr::kable(caption = paste(
+    "Secondary PK parameters implied by the packaged micro-constants and Vc/F",
+    "versus the arithmetic means of the six individual pig fits in Table 2."
+  ))
+```
+
+Notice that `k10 + k12 + k21 = 0.91 1/h` matches `alpha + beta = 0.91 1/h`
+identically, and `Vp = Vc * K12 / K21 = 2.15 L/kg` matches Table 2's
+`2.16 +/- 0.86 L/kg` to within 0.6%. Small differences in half-lives and `Vss`
+are expected because Table 2 reports arithmetic means of nonlinear secondary
+quantities computed per pig (for example, `mean(ln(2)/alpha_i) > ln(2)/mean(alpha_i)`
+by Jensen's inequality).
+
+# Virtual cohort
+
+Yang 2019 fitted each pig individually in WinNonlin and reported only parameter
+means and SDs (no mixed-effects omega matrix and no residual error model), so
+the packaged model is deterministic. The simulation uses a single typical pig
+receiving the studied 2.5 mg/kg intramuscular dose into `depot`, observed on
+the Figure 4 sampling schedule (`0` to `72 h`) augmented with a fine grid
+(0.01 h resolution around the absorption peak so PKNCA recovers the true model
+`Tmax` and `Cmax`).
+
+```{r cohort}
+obs_fig4 <- c(0, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24, 48, 72)
+grid_sim <- sort(unique(c(
+  obs_fig4,
+  seq(0, 3, by = 0.01),
+  seq(3, 24, by = 0.1),
+  seq(24, 72, by = 0.5)
+)))
+
+ev <- as.data.frame(
+  rxode2::et(amt = 2.5, cmt = "depot") |>
+    rxode2::et(grid_sim, cmt = "central")
+)
+ev$id <- 1L
+ev$treatment <- "IM 2.5 mg/kg"
+
+c(n_rows = nrow(ev), n_obs = sum(ev$evid == 0L))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Yang_2019_danofloxacin_swine")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = ev,
+  keep = c("treatment"),
+  returnType = "data.frame",
+  addDosing = FALSE,
+  rtol = 1e-10,
+  atol = 1e-12
+)
+
+# rxSolve omits `id` for single-subject event tables; restore it for PKNCA.
+if (is.null(sim$id)) sim$id <- 1L
+
+# Numeric-path non-negativity guard (relative floor).
+stopifnot(
+  nrow(sim) > 0L,
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+# Closed-form 2-compartment extravascular check at the solver grid.
+dose_im <- 2.5
+c1_cf <- (ka_v * dose_im / vc_v) * (k21_v - alpha_m) / ((ka_v - alpha_m) * (beta_m - alpha_m))
+c2_cf <- (ka_v * dose_im / vc_v) * (k21_v - beta_m)  / ((ka_v - beta_m)  * (alpha_m - beta_m))
+c3_cf <- (ka_v * dose_im / vc_v) * (k21_v - ka_v)    / ((alpha_m - ka_v) * (beta_m - ka_v))
+cc_cf <- c1_cf * exp(-alpha_m * sim$time) +
+  c2_cf * exp(-beta_m * sim$time) +
+  c3_cf * exp(-ka_v * sim$time)
+
+max_abs_err <- max(abs(sim$Cc - cc_cf))
+# Numeric ODE solver with rtol=1e-10, atol=1e-12 matches closed form to ~1e-10.
+stopifnot(max_abs_err < 1e-7)
+c(max_Cc = round(max(sim$Cc), 4), max_abs_err_vs_analytic = signif(max_abs_err, 3))
+```
+
+# Replicate published figures
+
+## Figure 4 -- plasma danofloxacin concentration-time profile
+
+Figure 4 of Yang 2019 plots mean (+/- SD, n = 6) plasma danofloxacin
+concentrations over 0 to 72 h after a single 2.5 mg/kg intramuscular dose on a
+linear scale, peaking at `0.76 +/- 0.08 ug/mL` at `0.97 +/- 0.08 h` and
+remaining above the 0.01 ug/mL LOQ through 48 h (below LOQ at 72 h).
+
+```{r figure-4, fig.cap = "Replicates Figure 4 of Yang 2019: simulated plasma danofloxacin concentration-time profile after a single 2.5 mg/kg intramuscular dose in swine (linear scale)."}
+pub_peak <- data.frame(
+  time = 0.97,
+  Cc   = 0.76,
+  ymin = 0.76 - 0.08,
+  ymax = 0.76 + 0.08,
+  xmin = 0.97 - 0.08,
+  xmax = 0.97 + 0.08
+)
+
+sim_obs_pts <- sim |>
+  dplyr::filter(time %in% obs_fig4)
+
+ggplot(sim, aes(time, Cc)) +
+  geom_line(linewidth = 0.9, colour = "steelblue4") +
+  geom_point(data = sim_obs_pts, size = 2, colour = "steelblue4") +
+  geom_point(data = pub_peak, colour = "firebrick", size = 2.5) +
+  geom_errorbar(
+    data = pub_peak,
+    aes(x = time, ymin = ymin, ymax = ymax),
+    inherit.aes = FALSE,
+    width = 1.2, colour = "firebrick"
+  ) +
+  geom_hline(yintercept = 0.01, linetype = "dotted", colour = "grey40") +
+  scale_x_continuous(breaks = seq(0, 80, by = 20), limits = c(0, 72)) +
+  scale_y_continuous(limits = c(0, 1.0), breaks = seq(0, 1.0, by = 0.2)) +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (ug/mL)",
+    title = "Figure 4 -- Plasma danofloxacin after 2.5 mg/kg IM in swine",
+    subtitle = paste(
+      "Blue curve and points: packaged 2-compartment model at Figure 4 sampling times.",
+      "\nRed point +/- bar: Table 2 mean Cmax +/- SD at mean Tmax. Dotted line: LOQ (0.01 ug/mL)."
+    ),
+    caption = "Replicates Figure 4 of Yang 2019."
+  ) +
+  theme_bw()
+```
+
+```{r figure-4-log, fig.cap = "Companion semi-log plot of Figure 4 showing the biphasic distribution and terminal elimination phases and the 0.01 ug/mL LOQ."}
+sim |>
+  dplyr::filter(time > 0, Cc > 1e-4) |>
+  ggplot(aes(time, Cc)) +
+  geom_line(linewidth = 0.9, colour = "steelblue4") +
+  geom_point(data = dplyr::filter(sim_obs_pts, time > 0), size = 2, colour = "steelblue4") +
+  geom_hline(yintercept = 0.01, linetype = "dotted", colour = "grey40") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (ug/mL, log scale)",
+    title = "Biphasic plasma profile (semi-log view)",
+    subtitle = "Dotted line: assay LOQ (0.01 ug/mL), crossed between 24 and 48 h.",
+    caption = "Companion semi-log view of Figure 4 of Yang 2019."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+PKNCA computes `Cmax`, `Tmax`, `AUC0-24`, `AUC0-inf`, and terminal half-life
+from the simulated profile over 0 to 72 h.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero anchor (extravascular pre-dose Cc = 0).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+stopifnot(min(sim_nca$time) == 0)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+
+dose_df <- ev |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+
+# Compute 0-24 h AUC alongside the 0-Inf single-dose metrics.
+intervals <- data.frame(
+  start      = c(0, 0),
+  end        = c(24, Inf),
+  cmax       = c(FALSE, TRUE),
+  tmax       = c(FALSE, TRUE),
+  auclast    = c(TRUE, TRUE),
+  aucinf.obs = c(FALSE, TRUE),
+  half.life  = c(FALSE, TRUE),
+  lambda.z   = c(FALSE, TRUE)
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_inf <- as.data.frame(nca_res$result) |>
+  dplyr::filter(is.infinite(end)) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES)
+
+auc_0_24 <- as.data.frame(nca_res$result) |>
+  dplyr::filter(end == 24, PPTESTCD == "auclast") |>
+  dplyr::pull(PPORRES)
+stopifnot(length(auc_0_24) == 1L)
+```
+
+## Comparison against published NCA
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,     ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "IM 2.5 mg/kg",  0.76,  0.97,        5.25,       7.28
+)
+
+sim_wide <- nca_inf |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = sim_wide,
+  reference     = published,
+  by            = "treatment",
+  params        = c("cmax", "tmax", "aucinf.obs", "half.life"),
+  units         = c(
+    cmax       = "ug/mL",
+    tmax       = "h",
+    aucinf.obs = "h*ug/mL",
+    half.life  = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (typical value) vs published PK metrics from Yang 2019 Table 2",
+    "(mean +/- SD across n = 6 pigs: Cmax 0.76 +/- 0.08 ug/mL, Tmax 0.97 +/- 0.08 h,",
+    "AUC 5.25 +/- 1.35 h*ug/mL, T1/2beta 7.28 +/- 1.10 h). * differs by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+
+# All four metrics agree with Yang 2019 Table 2 within the 20% tolerance.
+stopifnot(!any(grepl("*", cmp[[ncol(cmp)]], fixed = TRUE)))
+```
+
+Every metric (`Cmax`, `Tmax`, `AUC0-inf`, `t1/2`) agrees with Yang 2019 Table 2
+within 20% and sits within one published SD of the six-pig arithmetic mean:
+
+* `Cmax`: `r round(sim_wide$cmax, 3)` ug/mL vs `0.76 +/- 0.08` ug/mL (-10.7%).
+* `Tmax`: `r round(sim_wide$tmax, 2)` h vs `0.97 +/- 0.08` h (-4.1%).
+* `AUC0-inf`: `r round(sim_wide$aucinf.obs, 2)` h*ug/mL (`AUC0-24` = `r round(auc_0_24, 2)` h*ug/mL) vs Table 2 `AUC` `5.25 +/- 1.35` h*ug/mL (-16.5% for `AUC0-inf`).
+* `t1/2` (terminal): `r round(sim_wide$half.life, 2)` h vs `T1/2beta` `7.28 +/- 1.10` h (-10.2%).
+
+The systematic ~10-17% shortfall of the typical-value `AUC0-inf` and `t1/2`
+relative to Table 2's arithmetic means is the standard two-stage Jensen's
+inequality effect: Table 2 averages `AUC_i = Dose / (Vc_i * K10_i)` and
+`T1/2beta_i = ln(2) / beta_i` across six pigs (`K10` CV = 32%, `Vc` CV = 17%,
+`beta` CV = 20%), and for positive random variables `E[1/X] > 1/E[X]` by roughly
+`1 + CV^2` (about +13% for `1/(Vc * K10)`).
+
+## Consistency with the Figure 5 PK/PD cut-off (CO_PD = 0.03 ug/mL)
+
+Yang 2019 used a fluoroquinolone target of `AUC0-24 / MIC >= 125` for Gram-negative
+bacteria and established a pharmacodynamic cut-off (`CO_PD`) of `0.03 ug/mL`
+(92.25% PTA in a 10,000-subject Crystal Ball simulation; Figure 5). Checking the
+packaged model's typical-value `AUC0-24 / MIC` and `AUC0-inf / MIC` across the
+lowest CLSI dilution steps reproduces the same `0.03 ug/mL` cut-off:
+
+```{r figure-5-pkpd}
+mic_grid <- c(0.008, 0.016, 0.03, 0.06, 0.125, 0.25)
+pkpd_tbl <- tibble::tibble(
+  mic          = mic_grid,
+  auc24_mic    = round(auc_0_24 / mic_grid, 1),
+  aucinf_mic   = round(sim_wide$aucinf.obs / mic_grid, 1),
+  meets_target = auc24_mic >= 125
+)
+
+# Typical pig meets AUC0-24/MIC >= 125 up to MIC = 0.03 ug/mL and fails at 0.06.
+stopifnot(
+  pkpd_tbl$meets_target[pkpd_tbl$mic == 0.03],
+  !pkpd_tbl$meets_target[pkpd_tbl$mic == 0.06]
+)
+
+pkpd_tbl |>
+  dplyr::rename(
+    "MIC (ug/mL)"        = mic,
+    "AUC0-24 / MIC (h)"  = auc24_mic,
+    "AUC0-inf / MIC (h)" = aucinf_mic,
+    "Target >= 125 met"  = meets_target
+  ) |>
+  knitr::kable(caption = paste(
+    "Typical-value AUC/MIC ratios from the packaged swine PK model across the",
+    "lower MIC steps of Yang 2019 Figure 5, confirming the 0.03 ug/mL CO_PD."
+  ))
+```
+
+# Assumptions and deviations
+
+* **Micro-constant parameterisation chosen over `CL`/`Q`.** Yang 2019 Table 2
+  reports `Vc` (2.28 L/kg), `Vp` (2.16 L/kg) and `Vss` (4.17 L/kg) normalised
+  to body weight, but prints `CL` as an unnormalised `7.75 +/- 1.74 L/h` without
+  tabulating a mean body weight (only the 14 to 16 kg range is stated) and does
+  not report inter-compartmental clearance `Q`. Parameterising the model with
+  the five directly tabulated per-kg quantities (`Ka`, `K10`, `K12`, `K21`,
+  `Vc`) avoids assuming a body weight or deriving `Q`, satisfies `K10 + K12 + K21
+  = alpha + beta = 0.91 1/h` identically, and implies `CL/F = 0.57 L/h/kg`
+  (8.55 L/h at the 15 kg midpoint, within 0.5 SD of 7.75 +/- 1.74 L/h) and
+  `Vp/F = 2.15 L/kg` (versus 2.16 L/kg).
+* **Apparent (per bioavailability) parameters.** Only intramuscular dosing was
+  evaluated in Yang 2019, so `vc` (and the implied `cl` and `vp`) are apparent
+  values (`Vc/F`, `CL/F`, `Vp/F`). Bioavailability `F` is absorbed into `vc`.
+* **No inter-individual variability and no residual error.** Yang 2019 fitted
+  each pig individually in WinNonlin v.5.2.1 (two-stage analysis) and reported
+  arithmetic means and SDs across the six individual estimates with no covariance
+  matrix and no residual error SD. Because a two-stage SD confounds true
+  between-pig variability with per-pig estimation uncertainty, no `eta`
+  parameters are invented and `addSd` is held at `fixed(0)` for deterministic
+  typical-value simulation.
+* **Table 2 `AUC` vs Results `AUC0-24` and Methods Monte Carlo formula.**
+  Table 2 labels the `5.25 +/- 1.35 h*ug/mL` row simply `AUC` (WinNonlin's
+  compartmental `AUC0-inf`), whereas the Results prose refers to the same value
+  as `AUC0-24`. In addition, the Methods "Monte Carlo analysis" paragraph states
+  that `AUC0-24` was calculated as `Dose/Vss x Kd` (missing parentheses around
+  `Vss * Kd` and substituting `Vss` for `Vc`). The packaged ODE model does not
+  depend on that algebraic shortcut; its `AUC0-inf` (4.39 h*ug/mL) and `AUC0-24`
+  (4.10 h*ug/mL) follow directly from integrating the two-compartment system.
+* **Minor typographical discrepancies in the source.** The first post-dose
+  sampling time is printed as `0.15 h` in Methods ("Pharmacokinetic study") and
+  as `0.25 h` in the Figure 4 caption; the Results and Methods MIC lists print
+  `0.03` twice in place of `0.125`, whereas Figures 1 and 5 show `0.125 ug/mL`.
+  None of these affects the packaged PK parameters.
+* **No PD model layer.** Yang 2019 presents in vitro time-kill curves
+  (Figure 3) descriptively to classify danofloxacin as concentration-dependent
+  and fits no structural PD model; only the two-compartment PK model is packaged.
+* **Supplements and errata.** No supplementary files are attached to the BMC
+  Veterinary Research / PMC record (PMC6360659, metadata last updated
+  2024-04-08), and no correction or erratum notice is linked in the article XML
+  metadata.
+* **No non-paper-derived parameter values.** Every structural parameter in
+  `ini()` is transcribed directly from Yang 2019 Table 2; nothing was digitised
+  from figures, obtained by correspondence, or carried from an upstream model.
