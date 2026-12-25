@@ -171,7 +171,7 @@ Level vocabulary per stratifier:
 | regimen | `mono`, `combo` | entries below (`COMBO_<drug>` = 0 / 1) |
 | route | `iv`, `sc`, `im`, `oral`, and every `ROUTE_<X>` covariate as `<x>` | entries below plus covariate-columns.md |
 | tumour type | every `TUMTP_<X>` covariate as `<x>` (`hcc`, `crc`, `nsclc_squam`, `mcc`, `scchn`, `lymph`, `other`), plus `nsclc_nonsquam` | covariate-columns.md plus the entry below |
-| study or phase | every `STUDY_<X>` covariate as `<x>` (`micp220`, `ames`); paper-local `study<n>` (`study1`, `study101`, `study2b`); pooled phases `phase<n>` (`phase1`, `phase3`, `phase12`, `phase23`) | covariate-columns.md plus `R/conventions.R::stratumLevelPatterns` |
+| study or phase | every `STUDY_<X>` covariate as `<x>` (`micp220`, `ames`, `t08_t09`); complement study entries below (`cadmus`); paper-local `study<n>` (`study1`, `study101`, `study2b`); pooled phases `phase<n>` (`phase1`, `phase3`, `phase12`, `phase23`) | covariate-columns.md plus entries below and `R/conventions.R::stratumLevelPatterns` |
 | population | `hv`, `patient` | entry below (`DIS_HEALTHY` = 1 / 0, or the paper's disease indicator) |
 | assay or matrix | `elisa`, `eclia`, `lcms`, `immuno`, `ria`, `cmia`, `emit`, `dbs` | entry below |
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
@@ -225,6 +225,12 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Role:** Non-squamous non-small-cell lung cancer, the complement of `TUMTP_NSCLC_SQUAM` within NSCLC; the other tumour-type levels come from the `TUMTP_<X>` covariates.
 - **Source aliases:** `nsqNSCLC`, `non-sq NSCLC`.
 - **Example models:** `Wang_2026_serplulimab.R` (`lcl_nsclc_nonsquam` beside `lcl_nsclc_squam`, `lcl_hcc`, `lcl_crc`, `lcl_sclc`, `lcl_escc`, `lcl_other`).
+
+### cadmus (**CADMUS adolescent psoriasis study stratum level**)
+- **Type:** stratum-level (study)
+- **Role:** Study CNTO1275PSO3006 (CADMUS, adolescent plaque psoriasis assayed on the MSD ECLIA platform), the complement of `STUDY_T08_T09` (adult Phase 3 studies C0743T08 and C0743T09 assayed on the BioVeris ECLIA platform).
+- **Source aliases:** `CADMUS`.
+- **Example models:** `FDA_2017_ustekinumab_fbw.R`, `FDA_2017_ustekinumab_ebw.R` (`propSd_Cc_cadmus` and `addSd_Cc_cadmus` beside `propSd_Cc_t08_t09`, `addSd_Cc_t08_t09`, and `lfdepot_t08_t09`).
 
 ### hv, patient (**population stratum levels**)
 - **Type:** stratum-level (population)

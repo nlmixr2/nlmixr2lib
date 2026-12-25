@@ -32404,3 +32404,14 @@ is the experimental condition itself, held constant for the whole solve.
   - `STUDY`, `Study I` / `Study II` -- Bienert 2020 Table 2 ('alphaCO ~ AGE + STUDY'), Table 3 (betaSTUDY) and Table 1S.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
+
+### STUDY_T08_T09 (**canonical for the ustekinumab adult psoriasis Phase 3 studies C0743T08 / C0743T09 indicator**)
+- **Description:** 1 = subject from the adult moderate-to-severe plaque psoriasis Phase 3 pivotal studies C0743T08 (PHOENIX 1) or C0743T09 (PHOENIX 2), whose serum ustekinumab concentrations were assayed on the discontinued BioVeris ECLIA platform; 0 = subject from the adolescent moderate-to-severe plaque psoriasis Phase 3 study CNTO1275PSO3006 (CADMUS), assayed on the current Meso Scale Discovery (MSD) ECLIA platform. Subject-level (time-fixed) binary indicator.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (CNTO1275PSO3006 / CADMUS, assayed on the MSD ECLIA platform; relative bioavailability F1 = 1).
+- **Source aliases:**
+  - `T08/T09` -- FDA Clinical Pharmacology Review for BLA 125261 Supplement 138 (ustekinumab, 2017-10-13), Tables 13 and 14 rows 'Assay bias (F1, T08/T09)', 'Prop error (T08/T09)', and 'Add error (T08/T09)'.
+- **Example models:** `FDA_2017_ustekinumab_fbw.R`, `FDA_2017_ustekinumab_ebw.R` (relative bioavailability F1 = 0.654 for T08/T09 versus F1 = 1 reference for CADMUS, plus separate combined proportional and additive residual error SDs for T08/T09 versus CADMUS).
+- **Notes:** Member of the `STUDY_<id>` family (pooled-id precedent `STUDY_BDQ_C208_C209`). The BioVeris versus MSD ECLIA assay platform difference is 100% confounded with study and age population (adults in C0743T08/C0743T09 vs adolescents in CADMUS); as the FDA reviewer notes (p. 23), concentration differences due to bioanalytical assay change cannot be separated from study or study-population differences in this pooled model. Set `STUDY_T08_T09 = 0` when simulating prospective exposures on the current MSD ECLIA assay scale (as in Table 15 and Figure 9 of the review).

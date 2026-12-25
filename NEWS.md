@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2017 ustekinumab FBW and EBW population PK models ([BLA 125261 SUPPL-138](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/203_125261%20ustekinumab%20clinpharm%20prea.pdf)) -- adults and adolescents with moderate-to-severe plaque psoriasis (registers `STUDY_T08_T09` and the `cadmus` study stratum level).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
