@@ -1702,6 +1702,8 @@ navbar:
         href: articles/Spinosa_2026_bispecific_mpbpk.html
       - text: "Bivalirudin (Zhang 2012)"
         href: articles/Zhang_2012_bivalirudin.html
+      - text: "Bixin pbpk (Suparmi 2020)"
+        href: articles/Suparmi_2020_bixin_crocetin_pbpk.html
       - text: "Blinatumomab (Clements 2020)"
         href: articles/Clements_2020_blinatumomab.html
       - text: "Blinatumomab qsp (Besbassi 2026)"
@@ -3158,6 +3160,8 @@ navbar:
         href: articles/Yamazaki_2008_crizotinib_mouse.html
       - text: "Crizotinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
+      - text: "Crocetin pbpk (Suparmi 2020)"
+        href: articles/Suparmi_2020_bixin_crocetin_pbpk.html
       - text: "Crovalimab (Cosson 2025)"
         href: articles/Cosson_2025_crovalimab.html
       - text: "Csx1004 squirrelmonkey (Kumar 2026)"
@@ -18771,6 +18775,7 @@ articles:
   - articles/Sundell_2025_balcinrenone
   - articles/Sunkaraneni_2018_eslicarbazepine
   - articles/Sunnaker_2026_mitiperstat
+  - articles/Suparmi_2020_bixin_crocetin_pbpk
   - articles/Suri_2018_brentuximab
   - articles/Suri_2019_brentuximab
   - articles/Sutter_2026_gadoquatrane

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhou 2019 linezolid in vitro concentration-effect potency with and without rifampicin ([doi:10.3389/fmicb.2019.03080](https://doi.org/10.3389/fmicb.2019.03080)) -- ten cfr-positive and -negative MRSA isolates.
+- Add Suparmi 2020 bixin and crocetin PBK models ([doi:10.1002/mnfr.201900880](https://doi.org/10.1002/mnfr.201900880)) -- reference 70 kg adult human (flow-limited in vitro-in silico PBK).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

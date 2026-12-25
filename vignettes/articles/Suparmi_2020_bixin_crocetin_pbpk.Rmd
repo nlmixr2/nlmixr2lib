@@ -1,0 +1,525 @@
+---
+title: "Bixin and crocetin PBK (Suparmi 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bixin and crocetin PBK (Suparmi 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models}
+ui_bixin <- rxode2::rxode(readModelDb("Suparmi_2020_bixin_pbpk"))
+ui_crocetin <- rxode2::rxode(readModelDb("Suparmi_2020_crocetin_pbpk"))
+```
+
+* Citation: `r ui_bixin$reference`
+* Bixin model description (`Suparmi_2020_bixin_pbpk`): `r ui_bixin$description`
+* Crocetin model description (`Suparmi_2020_crocetin_pbpk`): `r ui_crocetin$description`
+* Article: [Mol Nutr Food Res 2020;64(2):1900880](https://doi.org/10.1002/mnfr.201900880)
+* Open-access full text: [PMC7003908](https://pmc.ncbi.nlm.nih.gov/articles/PMC7003908/)
+
+# Population
+
+Suparmi et al. (2020) developed deterministic, bottom-up physiologically based kinetic (PBK) models for two dietary carotenoids, bixin and crocetin, in a reference 70 kg adult human (Caucasian adult physiology from Brown et al. 1997, Supporting Information Table S1). No individual-level clinical PK data were fitted during model development (`n_subjects = 0`).
+
+Tissue:blood partition coefficients were calculated in silico using the Berezhkovskiy (2004) method (Table S2). Hepatic intrinsic clearance was determined in vitro via substrate depletion (3 uM initial concentration, 0 to 60 min, n = 3 independent replicates) in cryopreserved pooled mixed-gender primary human hepatocytes (HEP10), and scaled to whole-body in vivo hepatic intrinsic clearance using a liver weight of 20 g/kg body weight and a human hepatocellularity of 120 x 10^6 cells/g liver (Soars et al. 2002; Equation 2). For bixin, in vitro intrinsic clearance was 36.13 uL/min/10^6 cells (scaled to 364.2 L/h at 70 kg); for crocetin, no depletion was observed over 60 min and hepatic clearance was set to zero (`CLint,in vivo = 0`). Model predictions were evaluated against published single-dose human blood `Cmax` data for bixin (0.23 mg/kg bw, Levy et al. 1997) and crocetin (0.125, 0.25, and 0.374 mg/kg bw, Umigai et al. 2011).
+
+The same metadata are stored programmatically in `readModelDb("Suparmi_2020_bixin_pbpk")()$population` and `readModelDb("Suparmi_2020_crocetin_pbpk")()$population`.
+
+# Source trace
+
+Per-parameter origins are recorded inline in `inst/modeldb/specificDrugs/Suparmi_2020_bixin_pbpk.R` and `inst/modeldb/specificDrugs/Suparmi_2020_crocetin_pbpk.R`. The table below collects every parameter and differential equation across both models.
+
+| Equation / parameter | Bixin value | Crocetin value | Source location |
+|---|---|---|---|
+| `WT` (`BW`) | 70 kg (ref) | 70 kg (ref) | Table S1; SI3 `BW = 70 {Kg}` (Brown et al. 1997) |
+| `qcc` | 15 L/h/kg^0.74 | 15 L/h/kg^0.74 | Table S1 `QC = 15`; SI3 `QC = 15*BW^0.74` |
+| `e_wt_qc` | 0.74 | 0.74 | Table S1 `L/h/kg0.74`; SI3 `BW^0.74` |
+| `fv_fat` (`VFc`) | 0.214 | 0.214 | Table S1 `21.4%`; SI3 `VFc = 0.214` |
+| `fv_liver` (`VLc`) | 0.026 | 0.026 | Table S1 `2.6%`; SI3 `VLc = 0.026` |
+| `fv_blood` (`VBc`) | 0.079 | 0.079 | Table S1 `7.9%`; SI3 `VBc = 0.079` |
+| `fv_rapidly_perfused` (`VRc`) | 0.05 | 0.05 | Table S1 `5.0%`; SI3 `VRc = 0.05` |
+| `fv_slowly_perfused` (`VSc`) | 0.596 | 0.596 | Table S1 `59.6%`; SI3 `VSc = 0.596` |
+| `fq_fat` (`QFc`) | 0.052 | 0.052 | Table S1 `5.2%`; SI3 `QFc = 0.052` |
+| `fq_liver` (`QLc`) | 0.227 | 0.227 | Table S1 `22.7%`; SI3 `QLc = 0.227` |
+| `fq_rapidly_perfused` (`QRc`) | 0.473 | 0.473 | Table S1 `47.3%`; SI3 `QRc = 0.473` |
+| `fq_slowly_perfused` (`QSc`) | 0.248 | 0.248 | Table S1 `24.8%`; SI3 `QSc = 0.248` |
+| `lkp_fat` (`PF`) | `log(0.73)` | `log(1.5)` | Table S2 Fat:blood; SI3 `PF = 0.73` |
+| `lkp_liver` (`PL`) | `log(9)` | `log(10)` | Table S2 Liver:blood; SI3 `PL = 9` |
+| `lkp_rapidly_perfused` (`PR`) | `log(9)` | `log(10)` | Table S2 Rapidly perfused:blood; SI3 `PR = 9` |
+| `lkp_slowly_perfused` (`PS`) | `log(5.5)` | `log(6.1)` | Table S2 Slowly perfused:blood; SI3 `PS = 5.5` |
+| `lka` (`ka`) | `log(1)` (1/h) | `log(1)` (1/h) | Experimental Section; SI3 `ka = 1 {/hr}` |
+| `clint_invitro` | 36.13 uL/min/10^6 cells | 0 (omitted) | Results; SI3 `CLint_invitro = 36.13`; crocetin `CLint,in vivo = 0` |
+| `liver_g_per_kg` (`WL/BW`) | 20 g/kg | n/a | Equation 2 `WL = 20 g/kg bw`; SI3 `WL = 20*BW` (Soars et al. 2002) |
+| `hepatocellularity` (`Hep`) | 120 x 10^6 cells/g | n/a | Equation 2 `Hep = 120 x 10^6 cells/g`; SI3 `Hepatocellurarity = 120` |
+| `d/dt(stomach)` | `-ka * stomach` | `-ka * stomach` | SI3 `Ast' = -ka*Ast` |
+| `d/dt(a_liver)` | `ka*stomach + q_liver*(c_blood - cv_liver) - clint*cv_liver` | `ka*stomach + q_liver*(c_blood - cv_liver)` | SI3 `AL' = ka*Ast + QL*(CB - CVL) - AML'` |
+| `d/dt(a_metabolized)` | `clint * cv_liver` | omitted (`CLint = 0`) | SI3 `AML' = CLint*CVL` |
+| `d/dt(a_fat)` | `q_fat * (c_blood - cv_fat)` | `q_fat * (c_blood - cv_fat)` | SI3 `AF' = QF*(CB - CVF)` |
+| `d/dt(a_rapidly_perfused)` | `q_rapidly_perfused * (c_blood - cv_rapidly_perfused)` | `q_rapidly_perfused * (c_blood - cv_rapidly_perfused)` | SI3 `AR' = QR*(CB - CVR)` |
+| `d/dt(a_slowly_perfused)` | `q_slowly_perfused * (c_blood - cv_slowly_perfused)` | `q_slowly_perfused * (c_blood - cv_slowly_perfused)` | SI3 `AS' = QS*(CB - CVS)` |
+| `d/dt(a_blood)` | `sum(q_i * cv_i) - qc * c_blood` | `sum(q_i * cv_i) - qc * c_blood` | SI3 `AB' = QF*CVF + QL*CVL + QS*CVS + QR*CVR - QC*CB` |
+| `Cc` | `a_blood / v_blood` (umol/L) | `a_blood / v_blood` (umol/L) | SI3 `CB = AB/VB` |
+
+# Virtual cohort and dosing scenarios
+
+Both PBK models are deterministic typical-value systems evaluated at the 70 kg reference human adult (`WT = 70` kg). Oral doses in mg/kg bw are converted to umol using the Table S2 molecular weights (`MW = 394.5` g/mol for bixin, `MW = 328.4` g/mol for crocetin) and administered as bolus inputs into `stomach`, matching Supporting Information 3 (`ODOSEumol = ODOSEmg * 1e-3 / MW * 1e6 * BW`). Observation records target the `a_blood` ODE state on a dense 0 to 24 h grid (0.01 h spacing across the 0 to 2 h absorption peak and 0.1 h spacing thereafter) so `Tmax`, `Cmax`, and trapezoidal AUC are resolved accurately.
+
+```{r cohort}
+mw_bixin <- 394.5
+mw_crocetin <- 328.4
+wt_ref <- 70
+
+obs_times <- sort(unique(c(
+  seq(0, 2, by = 0.01),
+  seq(2, 24, by = 0.1)
+)))
+
+make_oral_events <- function(dose_mg_kg, mw, label, id_val, wt = wt_ref, times = obs_times) {
+  amt_umol <- dose_mg_kg * 1e-3 / mw * 1e6 * wt
+  doses <- tibble::tibble(
+    id = id_val,
+    time = 0,
+    evid = 1L,
+    amt = amt_umol,
+    cmt = "stomach",
+    WT = wt,
+    treatment = label
+  )
+  obs <- tibble::tibble(
+    id = id_val,
+    time = times,
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "a_blood",
+    WT = wt,
+    treatment = label
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_bixin <- make_oral_events(
+  dose_mg_kg = 0.23,
+  mw = mw_bixin,
+  label = "Bixin 0.23 mg/kg",
+  id_val = 1L
+)
+
+ev_crocetin <- dplyr::bind_rows(
+  make_oral_events(0.125, mw_crocetin, "Crocetin 0.125 mg/kg", id_val = 1L),
+  make_oral_events(0.250, mw_crocetin, "Crocetin 0.25 mg/kg", id_val = 2L),
+  make_oral_events(0.374, mw_crocetin, "Crocetin 0.374 mg/kg", id_val = 3L)
+)
+
+stopifnot(!anyDuplicated(unique(ev_bixin[, c("id", "time", "evid")])))
+stopifnot(!anyDuplicated(unique(ev_crocetin[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim_bixin <- rxode2::rxSolve(
+  ui_bixin,
+  events = ev_bixin,
+  keep = c("treatment", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_bixin$id)) {
+  sim_bixin$id <- 1L
+}
+
+sim_crocetin <- rxode2::rxSolve(
+  ui_crocetin,
+  events = ev_crocetin,
+  keep = c("treatment", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Verify non-negativity and closed mass balance (SI3 Mass balance calculations)
+stopifnot(all(sim_bixin$Cc >= -1e-6 * max(sim_bixin$Cc)))
+stopifnot(all(sim_crocetin$Cc >= -1e-6 * max(sim_crocetin$Cc)))
+
+dose_bixin_umol <- ev_bixin$amt[ev_bixin$evid == 1L]
+mb_bixin <- with(
+  sim_bixin,
+  stomach + a_liver + a_metabolized + a_fat + a_rapidly_perfused + a_slowly_perfused + a_blood
+)
+mb_bixin_rel <- max(abs(mb_bixin - dose_bixin_umol)) / dose_bixin_umol
+
+mb_crocetin_rel <- sim_crocetin |>
+  dplyr::mutate(
+    total_amt = stomach + a_liver + a_fat + a_rapidly_perfused + a_slowly_perfused + a_blood
+  ) |>
+  dplyr::left_join(
+    ev_crocetin |> dplyr::filter(evid == 1L) |> dplyr::select(id, dose_amt = amt),
+    by = "id"
+  ) |>
+  dplyr::summarise(max_rel = max(abs(total_amt - dose_amt) / dose_amt)) |>
+  dplyr::pull(max_rel)
+
+stopifnot(mb_bixin_rel < 1e-7)
+stopifnot(mb_crocetin_rel < 1e-7)
+
+# Check scaled in vivo hepatic CLint for bixin at 70 kg (paper text: 364.16 L/h;
+# SI3 CLint_invitro = 36.13 gives 364.19 L/h)
+clint_bixin_70 <- 20 * 70 * 120 * 36.13 * 60 * 1e-6
+stopifnot(abs(clint_bixin_70 - 364.16) / 364.16 < 0.001)
+```
+
+Mass balance closes to within `r signif(mb_bixin_rel, 2)` (relative) for bixin and `r signif(mb_crocetin_rel, 2)` (relative) for crocetin across the entire 24 h simulation window.
+
+# Replicate published results and figures
+
+## Blood concentration-time profiles and evaluation doses
+
+Suparmi et al. (2020) evaluated the bixin model at a single oral dose of 0.23 mg/kg bw (reported literature `Cmax` = 0.029 uM, Levy et al. 1997; PBK-predicted `Cmax` = 0.027 uM) and the crocetin model at 0.125, 0.25, and 0.374 mg/kg bw (reported literature `Cmax` = 0.31, 0.61, and 0.85 uM, Umigai et al. 2011; PBK-predicted `Cmax` = 0.12, 0.25, and 0.37 uM). Because bixin undergoes rapid hepatic clearance (`CLint,in vivo` = 364.2 L/h at 70 kg) while crocetin has zero hepatic clearance in the PBK model, bixin clears rapidly after peaking at ~0.49 h whereas crocetin reaches a peak at ~1.20 h and approaches a post-distribution tissue-blood equilibrium plateau.
+
+```{r profiles-plot, fig.width = 7, fig.height = 4}
+ref_lines <- tibble::tibble(
+  treatment = c(
+    "Bixin 0.23 mg/kg",
+    "Crocetin 0.125 mg/kg",
+    "Crocetin 0.25 mg/kg",
+    "Crocetin 0.374 mg/kg"
+  ),
+  compound = c("Bixin", "Crocetin", "Crocetin", "Crocetin"),
+  pbk_cmax = c(0.027, 0.12, 0.25, 0.37),
+  lit_cmax = c(0.029, 0.31, 0.61, 0.85)
+)
+
+sim_plot <- dplyr::bind_rows(
+  sim_bixin |> dplyr::mutate(compound = "Bixin"),
+  sim_crocetin |> dplyr::mutate(compound = "Crocetin")
+)
+
+ggplot(sim_plot, aes(x = time, y = Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(
+    data = ref_lines,
+    aes(yintercept = pbk_cmax, colour = treatment),
+    linetype = "dashed",
+    linewidth = 0.5,
+    alpha = 0.8
+  ) +
+  facet_wrap(~compound, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Blood concentration Cc (umol/L)",
+    colour = "Dose group",
+    title = "Simulated blood concentration-time profiles at evaluation doses",
+    caption = "Solid lines: packaged PBK model predictions; dashed lines: Suparmi et al. (2020) published PBK Cmax."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 5: Normalized sensitivity analysis
+
+Suparmi et al. (2020) evaluated normalized sensitivity coefficients (`SC = ((C' - C) / (P' - P)) * (P / C)`) for blood `Cmax` following a 5% increase in each model parameter at 0.23 mg/kg bw (bixin) and 0.25 mg/kg bw (crocetin), plotting every parameter with `|SC| > 0.1` in Figure 5. Because body weight enters `ODOSEumol = ODOSEmg * 1e-3 / MW * 1e6 * BW` in Supporting Information 3, perturbing `bw` by +5% scales both the physiology and the total molar dose at fixed mg/kg bw. Perturbing a single blood-flow fraction while holding `QC` constant would break `QFc + QLc + QRc + QSc = 1`, so flow-fraction sensitivity is not independently varied here (matching Figure 5, where none of the blood-flow parameters appear).
+
+```{r figure-5, fig.width = 7.5, fig.height = 4.2}
+calc_cmax_bixin <- function(wt = 70, params = list()) {
+  ev <- make_oral_events(0.23, mw_bixin, "bixin", id_val = 1L, wt = wt)
+  mod <- ui_bixin
+  if (length(params) > 0L) {
+    mod <- mod |> rxode2::ini(params)
+  }
+  out <- rxode2::rxSolve(mod, events = ev, rtol = 1e-10, atol = 1e-12)
+  max(out$Cc)
+}
+
+calc_cmax_crocetin <- function(wt = 70, params = list()) {
+  ev <- make_oral_events(0.25, mw_crocetin, "crocetin", id_val = 1L, wt = wt)
+  mod <- ui_crocetin
+  if (length(params) > 0L) {
+    mod <- mod |> rxode2::ini(params)
+  }
+  out <- rxode2::rxSolve(mod, events = ev, rtol = 1e-10, atol = 1e-12)
+  max(out$Cc)
+}
+
+sc_one <- function(c0, c1, frac = 0.05) {
+  ((c1 - c0) / (frac * 1)) * (1 / c0)
+}
+
+c0_bix <- calc_cmax_bixin()
+c0_cro <- calc_cmax_crocetin()
+
+# Parameters evaluated in Figure 5 (exact order along the x-axis of Figure 5)
+fig5_params <- c("bw", "VLc", "VRc", "VSc", "PL", "PR", "PS", "ka", "CLint_invitro", "Hep")
+
+sc_bix <- c(
+  bw = sc_one(c0_bix, calc_cmax_bixin(wt = 70 * 1.05)),
+  VLc = sc_one(c0_bix, calc_cmax_bixin(params = list(fv_liver = 0.026 * 1.05))),
+  VRc = sc_one(c0_bix, calc_cmax_bixin(params = list(fv_rapidly_perfused = 0.05 * 1.05))),
+  VSc = sc_one(c0_bix, calc_cmax_bixin(params = list(fv_slowly_perfused = 0.596 * 1.05))),
+  PL = sc_one(c0_bix, calc_cmax_bixin(params = list(lkp_liver = log(9 * 1.05)))),
+  PR = sc_one(c0_bix, calc_cmax_bixin(params = list(lkp_rapidly_perfused = log(9 * 1.05)))),
+  PS = sc_one(c0_bix, calc_cmax_bixin(params = list(lkp_slowly_perfused = log(5.5 * 1.05)))),
+  ka = sc_one(c0_bix, calc_cmax_bixin(params = list(lka = log(1 * 1.05)))),
+  CLint_invitro = sc_one(c0_bix, calc_cmax_bixin(params = list(clint_invitro = 36.13 * 1.05))),
+  Hep = sc_one(c0_bix, calc_cmax_bixin(params = list(hepatocellularity = 120 * 1.05)))
+)
+
+sc_cro <- c(
+  bw = sc_one(c0_cro, calc_cmax_crocetin(wt = 70 * 1.05)),
+  VLc = sc_one(c0_cro, calc_cmax_crocetin(params = list(fv_liver = 0.026 * 1.05))),
+  VRc = sc_one(c0_cro, calc_cmax_crocetin(params = list(fv_rapidly_perfused = 0.05 * 1.05))),
+  VSc = sc_one(c0_cro, calc_cmax_crocetin(params = list(fv_slowly_perfused = 0.596 * 1.05))),
+  PL = sc_one(c0_cro, calc_cmax_crocetin(params = list(lkp_liver = log(10 * 1.05)))),
+  PR = sc_one(c0_cro, calc_cmax_crocetin(params = list(lkp_rapidly_perfused = log(10 * 1.05)))),
+  PS = sc_one(c0_cro, calc_cmax_crocetin(params = list(lkp_slowly_perfused = log(6.1 * 1.05)))),
+  ka = sc_one(c0_cro, calc_cmax_crocetin(params = list(lka = log(1 * 1.05)))),
+  CLint_invitro = 0,
+  Hep = 0
+)
+
+# Verify dominant Figure 5 directions and magnitudes
+stopifnot(sc_bix["ka"] > 0.60 && sc_bix["ka"] < 0.72)
+stopifnot(sc_bix["CLint_invitro"] < -0.78 && sc_bix["CLint_invitro"] > -0.90)
+stopifnot(abs(sc_bix["CLint_invitro"] - sc_bix["Hep"]) < 1e-6)
+stopifnot(sc_cro["ka"] > 0.38 && sc_cro["ka"] < 0.48)
+stopifnot(sc_cro["bw"] > 0.08 && sc_cro["bw"] < 0.15)
+
+sc_df <- tibble::tibble(
+  Parameter = factor(rep(fig5_params, 2), levels = fig5_params),
+  Compound = rep(c("Bixin (0.23 mg/kg)", "Crocetin (0.25 mg/kg)"), each = length(fig5_params)),
+  SC = c(unname(sc_bix), unname(sc_cro))
+) |>
+  dplyr::mutate(SC_plot = dplyr::if_else(abs(SC) > 0.1, SC, 0))
+
+ggplot(sc_df, aes(x = Parameter, y = SC_plot, fill = Compound)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.65, colour = "black") +
+  geom_hline(yintercept = 0, linewidth = 0.5) +
+  scale_fill_manual(values = c("Bixin (0.23 mg/kg)" = "white", "Crocetin (0.25 mg/kg)" = "grey70")) +
+  scale_y_continuous(limits = c(-1.0, 1.0)) +
+  labs(
+    x = "Parameter",
+    y = "Normalized sensitivity coefficient",
+    title = "Figure 5 -- Normalized sensitivity coefficients on blood Cmax (|SC| > 0.1)",
+    caption = "Replicates Figure 5 of Suparmi et al. (2020)."
+  ) +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(angle = 35, hjust = 1),
+    legend.position = "top"
+  )
+```
+
+## Reverse-dosimetry dose-Cmax linearity
+
+Because all transport and elimination terms in both PBK models are strictly linear in concentration, peak blood concentration `Cmax` is directly proportional to oral dose (`mg/kg bw`). At the 70 kg reference body weight, 1 mg/kg bw yields `Cmax` = `r round(c0_bix / 0.23, 4)` uM for bixin versus `r round(c0_cro / 0.25, 4)` uM for crocetin -- an `r round((c0_cro / 0.25) / (c0_bix / 0.23), 1)`-fold higher blood `Cmax` per mg/kg dose for crocetin, which together with the in vitro-to-in vivo free-fraction correction (Supporting Information 4) drives the ~30-fold lower predicted `BMD50` for crocetin (115 mg/kg bw) relative to bixin (3505 mg/kg bw; Table 1 and Figure 6).
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` across all four evaluation dose arms (0 to 24 h for `Cmax`, `Tmax`, and `AUC0-24`), with an additional terminal-phase NCA (`AUC0-inf`, `t1/2`) for bixin. Because crocetin has zero hepatic clearance in the PBK model, its blood concentration approaches a steady post-distribution plateau rather than decaying exponentially, so terminal `lambda.z`, `t1/2`, and `AUC0-inf` are not defined for crocetin.
+
+```{r pknca}
+# Combine all four evaluation arms with disjoint subject IDs (1..4)
+sim_all <- dplyr::bind_rows(
+  sim_bixin |> dplyr::mutate(id = 1L),
+  sim_crocetin |> dplyr::mutate(id = as.integer(id) + 1L)
+)
+
+ev_all <- dplyr::bind_rows(
+  ev_bixin |> dplyr::mutate(id = 1L),
+  ev_crocetin |> dplyr::mutate(id = as.integer(id) + 1L)
+)
+stopifnot(!anyDuplicated(unique(ev_all[, c("id", "time", "evid")])))
+
+# PKNCA input: filter only !is.na(Cc) and guarantee a time = 0 row per (id, treatment)
+sim_nca <- sim_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- ev_all |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "umol/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "umol"
+)
+
+intervals_24 <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+
+nca_res_24 <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_24)
+)
+
+# Full terminal NCA for bixin (0 to Inf; bixin clears rapidly)
+sim_bix_nca <- sim_nca |>
+  dplyr::filter(treatment == "Bixin 0.23 mg/kg") |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc))
+dose_bix_nca <- dose_df |>
+  dplyr::filter(treatment == "Bixin 0.23 mg/kg")
+
+nca_bix_inf <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_bix_nca, Cc ~ time | treatment + id, concu = "umol/L", timeu = "h"),
+    PKNCA::PKNCAdose(dose_bix_nca, amt ~ time | treatment + id, doseu = "umol"),
+    intervals = data.frame(
+      start = 0,
+      end = Inf,
+      cmax = TRUE,
+      tmax = TRUE,
+      aucinf.obs = TRUE,
+      half.life = TRUE
+    )
+  )
+)
+
+bix_summary <- as.data.frame(nca_bix_inf$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+bix_summary |>
+  dplyr::mutate(
+    cmax = round(cmax, 4),
+    tmax = round(tmax, 2),
+    aucinf.obs = round(aucinf.obs, 4),
+    half.life = round(half.life, 2)
+  ) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (umol/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (umol*h/L)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "PKNCA single-dose summary for bixin (0.23 mg/kg bw, 70 kg adult)."
+  )
+```
+
+## Comparison against published NCA
+
+The table below compares PKNCA-derived `Cmax` from the packaged models against the PBK-predicted `Cmax` values reported in the Results section of Suparmi et al. (2020) using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+published_pbk <- tibble::tribble(
+  ~treatment,              ~cmax,
+  "Bixin 0.23 mg/kg",      0.027,
+  "Crocetin 0.125 mg/kg",  0.12,
+  "Crocetin 0.25 mg/kg",   0.25,
+  "Crocetin 0.374 mg/kg",  0.37
+)
+
+cmp_pbk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res_24,
+  reference = published_pbk,
+  by = "treatment",
+  units = c(cmax = "umol/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_pbk,
+  caption = "Simulated vs. published PBK-predicted Cmax (Suparmi et al. 2020 Results). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Assert every PBK prediction reproduces the published PBK Cmax within 3%
+sim_cmax_vec <- as.data.frame(nca_res_24$result) |>
+  dplyr::filter(PPTESTCD == "cmax") |>
+  dplyr::left_join(published_pbk, by = "treatment") |>
+  dplyr::mutate(rel_pct = abs(PPORRES - cmax) / cmax * 100)
+
+stopifnot(nrow(sim_cmax_vec) == 4L)
+stopifnot(all(sim_cmax_vec$rel_pct < 3))
+```
+
+All four dose groups reproduce Suparmi et al.'s (2020) published PBK-predicted `Cmax` values within 2.5% (bixin: 0.0272 vs. 0.027 uM; crocetin: 0.1228 vs. 0.12 uM, 0.2456 vs. 0.25 uM, and 0.3674 vs. 0.37 uM). For context, the table below also places the PBK predictions beside the clinical human `Cmax` observations cited in the paper (Levy et al. 1997 for bixin; Umigai et al. 2011 for crocetin), confirming the paper's reported 2.3- to 2.5-fold under-prediction ratio for crocetin.
+
+```{r lit-compare}
+lit_tbl <- as.data.frame(nca_res_24$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    tibble::tibble(
+      treatment = c(
+        "Bixin 0.23 mg/kg",
+        "Crocetin 0.125 mg/kg",
+        "Crocetin 0.25 mg/kg",
+        "Crocetin 0.374 mg/kg"
+      ),
+      lit_cmax = c(0.029, 0.31, 0.61, 0.85),
+      lit_source = c("Levy et al. 1997", "Umigai et al. 2011", "Umigai et al. 2011", "Umigai et al. 2011")
+    ),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(
+    fold_obs_over_pred = round(lit_cmax / cmax, 2),
+    cmax = round(cmax, 4),
+    tmax = round(tmax, 2),
+    auclast = round(auclast, 3)
+  ) |>
+  dplyr::select(treatment, cmax, tmax, auclast, lit_cmax, fold_obs_over_pred, lit_source)
+
+lit_tbl |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "PBK Cmax (umol/L)" = cmax,
+    "PBK Tmax (h)" = tmax,
+    "PBK AUC0-24 (umol*h/L)" = auclast,
+    "Clinical Cmax (umol/L)" = lit_cmax,
+    "Obs / Pred ratio" = fold_obs_over_pred,
+    "Clinical source" = lit_source
+  ) |>
+  knitr::kable(
+    caption = "Simulated PBK exposure metrics compared with clinical human Cmax observations cited in Suparmi et al. (2020)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Deterministic typical-value models (no IIV, no residual error):** Suparmi et al. (2020) constructed deterministic bottom-up PBK models without inter-individual variability or residual error; neither is fabricated here.
+- **Rounding of bixin scaled hepatic clearance:** Supporting Information 3 and the Results text both give `CLint,in vitro = 36.13 uL/min/10^6 cells`. Applying Equation 2 (`WL * BW * Hep * CLint,in vitro * 60 * 1e-6` with `WL = 20 g/kg`, `BW = 70 kg`, `Hep = 120 x 10^6 cells/g`) yields `CLint,in vivo = 364.19 L/h`, whereas the Results text prints `364.16 L/h` (a 0.008% difference consistent with computing from an unrounded intermediate `36.127 uL/min/10^6 cells`). The packaged model preserves `clint_invitro = 36.13` verbatim from Supporting Information 3 and reproduces the published `Cmax = 0.027 uM`.
+- **Unit typos in Supporting Information 3 comments:** Supporting Information 3 annotates `AML' = CLint*CVL {umol/min}` and `AUC' = CB ;umol*min/L`, whereas all rate constants (`ka` in `/h`, `QC` in `L/h`, `CLint` in `L/h`) and simulation limits (`Starttime = 0`, `Stoptime = 24 ; in hr`) are in hours. The packaged models use `h` consistently and omit the unused `AUC` integrator state because `PKNCA` computes AUC from simulated concentrations.
+- **Separate hepatic scaling liver weight (`WL`) and distribution liver volume (`VL`):** Following Supporting Information 3 verbatim, liver tissue volume for perfusion distribution is `v_liver = 0.026 * WT` (Brown et al. 1997, Table S1), while liver mass for hepatocyte clearance scaling is `wl = 20 * WT` g (Soars et al. 2002, Equation 2).
+- **Crocetin zero hepatic clearance:** Because crocetin showed no depletion over 60 min in HEP10 hepatocytes, Suparmi et al. (2020) set `CLint,in vivo = 0`. `Suparmi_2020_crocetin_pbpk` accordingly omits the inactive `a_metabolized` state and hepatocyte-scaling constants. As a consequence of zero elimination, simulated crocetin blood concentrations plateau after tissue equilibration and terminal half-life is undefined (consistent with the authors' Discussion on limited in vivo elimination).
+- **Reverse dosimetry and PPARgamma concentration-response not encoded as ODEs:** The in vitro PPARgamma CALUX reporter assay (Figure 3; only `EC50` values reported, without baseline, Emax, or Hill slope), the ChemBioDraw Ultra 14.0 `log Kow` values used in the Guldens-Seibert protein/lipid free-fraction equation (Supporting Information 4), and the PROAST 5-parameter exponential BMD50 curves (Supporting Information 5, Table 1) are static post-processing analyses applied to PBK `Cmax` rather than dynamic PK/PD ODEs, and are therefore outside the packaged ODE models.
+- **Sensitivity analysis flow conservation:** In Figure 5, individual tissue blood-flow fractions (`QFc`, `QLc`, `QRc`, `QSc`) are not independently perturbed without renormalizing because `QFc + QLc + QRc + QSc = 1` is required to conserve blood flow in `d/dt(a_blood)`.
+- **Errata check:** The PMC JATS XML record (`PMC7003908`, version 1) contains no erratum or corrigendum notice.
