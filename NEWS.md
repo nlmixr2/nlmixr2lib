@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gong 2011 S-warfarin PK/PD and INR during initiation ([doi:10.1371/journal.pone.0027808](https://doi.org/10.1371/journal.pone.0027808)) -- adults (95% Caucasian) starting warfarin for atrial fibrillation or venous thromboembolism (registers the covariates `PIVKA2_BASE` and `DIS_VTE`).
+- Add Hadjibabaie 2011 oral busulfan ([PMC3232103](https://pmc.ncbi.nlm.nih.gov/articles/PMC3232103/)) -- Iranian adolescents and adults undergoing hematopoietic stem cell transplantation.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
