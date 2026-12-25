@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Vinnard 2017 pyrazinamide ([doi:10.1371/journal.pone.0187624](https://doi.org/10.1371/journal.pone.0187624)) -- HIV/tuberculosis co-infected adults in Botswana.
+- Add Belova 2017 GDNF striatal pharmacokinetics ([doi:10.1007/s11517-017-1650-x](https://doi.org/10.1007/s11517-017-1650-x)) -- preclinical two-compartment model in the rat striatum after convection-enhanced delivery.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
