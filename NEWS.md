@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Shanechi 2013 propofol burst-suppression control model ([doi:10.1371/journal.pcbi.1003284](https://doi.org/10.1371/journal.pcbi.1003284)) -- preclinical (rat) model of medically-induced coma.
+- Add Tanigawara 2013 sitafloxacin popPK and bacteriological-eradication exposure-response ([doi:10.1007/s10156-013-0580-2](https://doi.org/10.1007/s10156-013-0580-2)) -- Japanese healthy, elderly and renally impaired subjects and patients with community-acquired respiratory tract infection.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
