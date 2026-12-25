@@ -1051,6 +1051,7 @@
     "cells",
     "CFU",
     "PFU",
+    "FFU",
     "copy",
     "copies",
     "molecule",

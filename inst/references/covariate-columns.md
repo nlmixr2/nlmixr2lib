@@ -6566,6 +6566,28 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Riggs_2012_albinterferon.R` (power effect on apparent clearance with exponent 0.0436 against a 1200 mg/day reference, per Table I row "RBV present". The effect is a SPLIT term rather than a plain power function: when the daily dose is non-zero the multiplier is `(DOSE_RBV_MGD / 1200)^0.0436`, and when it is zero the multiplier switches to a separate estimated constant 1.1, per Table I row "RBV not present". A plain power term cannot express this because `0^0.0436` is 0 rather than the estimated no-ribavirin factor, so the model carries an explicit indicator).
 - **Notes:** Distinct from `CSS_RBV`, which is an individual post-hoc ribavirin steady-state plasma CONCENTRATION from an upstream PK fit rather than an administered dose, and from `K_RBV`. Also distinct from the generic `DOSE` column, which `rxode2::etTrans` consumes before `model` sees it -- never name a dose covariate bare `DOSE`. Papers that report ribavirin as a weight-banded regimen (e.g. 1000 mg/day below 75 kg, 1200 mg/day at or above 75 kg) should populate the per-subject administered daily dose, not the band label, and record the banding rule in `covariateData[[DOSE_RBV_MGD]]$notes`. When a source reports ribavirin only as present/absent with no dose, use a `CONMED_RIBAVIRIN` binary instead of forcing a nominal dose into this column.
 
+### DOSE_FAVIPIRAVIR_MGKG (**canonical for per-group favipiravir dose in mg/kg**)
+- **Description:** Favipiravir dose administered to the animal group, in mg/kg body weight, used as the driver of favipiravir's dose-dependent Emax effect in a within-host viral-dynamics model that has no PK compartment. A per-group constant, not a time-course: the drug effect is an instantaneous Emax function of the nominal mg/kg dose rather than of a simulated plasma concentration.
+- **Units:** mg/kg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as the Emax effectiveness `eps = DOSE_FAVIPIRAVIR_MGKG / (DOSE_FAVIPIRAVIR_MGKG + ED50F)`; 0 = favipiravir not administered (placebo and ribavirin-only groups), for which `eps = 0`.
+- **Source aliases:**
+  - `DF` -- Carrillo-Bustamante 2017 symbol for the given favipiravir dose.
+- **Example models:** `CarrilloBustamante_2017_ribavirin_qsp.R` (reduces the viral production rate p by `(1 - eps)` during the treatment window; doses 75, 150 or 300 mg/kg twice daily per os).
+- **Notes:** A `DOSE_<DRUG>_MGKG` sibling of `DOSE_RIBAVIRIN_MGKG`, weight-normalised (mg/kg) rather than a total daily amount. Gated to `[t_treat_start, t_treat_end]` in the model. Distinct from the generic `DOSE` column, which `rxode2::etTrans` consumes before `model` sees it -- never name a dose covariate bare `DOSE`.
+
+### DOSE_RIBAVIRIN_MGKG (**canonical for per-group ribavirin dose in mg/kg**)
+- **Description:** Ribavirin dose administered to the animal group, in mg/kg body weight, used as the driver of ribavirin's dose-dependent Emax effect in a within-host viral-dynamics model that has no PK compartment. A per-group constant, not a time-course.
+- **Units:** mg/kg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as the Emax effectiveness `gamma = DOSE_RIBAVIRIN_MGKG / (DOSE_RIBAVIRIN_MGKG + ED50R)`; 0 = ribavirin not administered (placebo and favipiravir-only groups), for which `gamma = 0`.
+- **Source aliases:**
+  - `DR` -- Carrillo-Bustamante 2017 symbol for the given ribavirin dose.
+- **Example models:** `CarrilloBustamante_2017_ribavirin_qsp.R` (Model C: reduces the infected-cell death rate delta by `(1 - gamma)` during the treatment window; doses 80 or 160 mg/kg daily i.p.).
+- **Notes:** Distinct from `DOSE_RBV_MGD`, which is a total daily oral ribavirin co-medication dose in mg/day (not weight-normalised) recorded as a concomitant-medication intensity in chronic-HCV popPK models. This column is the modelled drug's own weight-normalised per-kg dose in a preclinical LASV viral-dynamics model, so both the units (mg/kg vs mg/day) and the role (own-drug driver vs co-med) differ. Gated to `[t_treat_start, t_treat_end]` in the model.
+
 ### DOSE_EVEROLIMUS_MGD (**canonical for total daily everolimus dose**)
 - **Description:** The patient's own total daily everolimus dose, in mg/day, summed across the day's administrations (0.5 mg b.i.d. -> `DOSE_EVEROLIMUS_MGD` = 1.0). Per-record covariate; constant within a dosing interval and updated whenever the prescriber alters the dose, which in a therapeutic-drug-monitoring cohort happens often.
 - **Units:** mg/day

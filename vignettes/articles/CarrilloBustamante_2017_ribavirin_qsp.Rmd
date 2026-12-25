@@ -1,0 +1,331 @@
+---
+title: "Lassa virus dynamics and ribavirin mechanism of action (Carrillo-Bustamante 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lassa virus dynamics and ribavirin mechanism of action (Carrillo-Bustamante 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("CarrilloBustamante_2017_ribavirin_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("CarrilloBustamante_2017_ribavirin_qsp"))$description`
+* Article: [Sci Rep 7:11693](https://doi.org/10.1038/s41598-017-10198-0)
+
+This is a within-host viral-dynamics model fit to Lassa-virus-infected mice, coupled
+to an aspartate-aminotransferase (AST) cell-damage biomarker. The authors fit four
+mutually exclusive candidate mechanisms of ribavirin (models A-D) plus three
+extensions of the best model (C1-C3), and selected the lowest-BIC model
+(Model C: ribavirin protects infected cells from dying). This vignette packages
+**Model C**, the published best model.
+
+# Population
+
+```{r population}
+pop <- readModelDb("CarrilloBustamante_2017_ribavirin_qsp")()$population
+str(pop, max.level = 1)
+```
+
+The parameters were estimated from a mono-therapy cohort of 37 chimeric
+Ifnar-/- B6 C57BL/6 mice (placebo n = 12, ribavirin n = 10, favipiravir n = 15),
+each infected intraperitoneally with 1000 FFU of Lassa virus Ba366 and treated
+from day 4 post infection. Viral load was quantified by immunofocus assay (FFU)
+with a 2 log10 FFU/mL limit of detection; AST was measured in blood. Parameters
+were estimated in MONOLIX 4.2.6 (SAEM). The underlying experimental data are from
+Oestereich et al. (2016) PLoS Negl Trop Dis 10(5):e0004715.
+
+# Source trace
+
+The equations are Eqs (1)-(4) and the Model C treatment-effect forms in the
+Materials and Methods; the parameter values are the Model C column of Table 1.
+
+## Structural equations (Methods, Eqs 1-4; Model C substitutions)
+
+| Equation | Form |
+|----------|------|
+| `d/dt(target)`   | `-beta * virus * target` |
+| `d/dt(infected)` | `beta * virus * target - delta * (1 - gamma) * infected` |
+| `d/dt(virus)`    | `p * (1 - eps) * infected - c * virus` |
+| `d/dt(ast)`      | `sx + alpha * delta * (1 - gamma) * infected - cA * ast` |
+| infection rate   | `beta = R0 * c * delta / (p * T0)` |
+| favipiravir Emax | `eps = DF / (DF + ED50F)` (reduces production p) |
+| ribavirin Emax   | `gamma = DR / (DR + ED50R)` (Model C: reduces death rate delta) |
+
+## Parameters (Table 1, Model C column)
+
+| Parameter | Value | r.s.e. (%) | Source |
+|-----------|-------|-----------|--------|
+| `R0`    | 4.96   | 13 | estimated |
+| `delta` | 0.60 /day | 16 | estimated |
+| `p`     | 1.82 FFU/day | 22 | estimated |
+| `alpha` | 18.0e-4 | 15 | estimated |
+| `sx`    | 66.80 U/L/day | 6 | estimated |
+| `ED50F` | 3.9 mg/kg | 49 | estimated |
+| `ED50R` | 6.71 mg/kg | 37 | estimated |
+| `c`     | 20 /day | -- | fixed |
+| `cA`    | 1 /day | -- | fixed |
+| `T0`    | 1e6 cells/mL | -- | fixed |
+| `V0`    | 10 FFU/mL | -- | fixed |
+| `sigma_a` (additive, log10 VL) | 0.71 | 7 | estimated |
+| `sigma_b` (proportional, AST)  | 0.22 | 11 | estimated |
+
+## Dimensional check (per ODE term)
+
+| Term | Units | Result |
+|------|-------|--------|
+| `beta * virus * target` | (mL/FFU/day)(FFU/mL)(cells/mL) | cells/mL/day |
+| `delta * infected` | (1/day)(cells/mL) | cells/mL/day |
+| `p * infected` | (FFU/day per cell/mL)(cells/mL) | FFU/mL/day |
+| `c * virus` | (1/day)(FFU/mL) | FFU/mL/day |
+| `sx` | U/L/day | U/L/day |
+| `alpha * delta * infected` | (U*mL/L/cells)(1/day)(cells/mL) | U/L/day |
+| `cA * ast` | (1/day)(U/L) | U/L/day |
+
+Every ODE right-hand side has units of its state divided by day, as required.
+
+# Model structure
+
+```{r build}
+mod <- readModelDb("CarrilloBustamante_2017_ribavirin_qsp")
+mod <- rxode2::rxode2(mod)
+print(mod$theta)
+```
+
+```{r helpers}
+# Build a mono/combi-therapy event table: an observation grid carrying the two
+# per-group mg/kg dose covariates. The model has no dosing compartment; the
+# drug effect is an Emax function of these covariates, gated to the treatment
+# window. Observe on an ODE state (`virus`); rxode2 returns every algebraic
+# output (log10vl, ast) as a column regardless of which state is sampled.
+sim_scenario <- function(mod, dose_favi, dose_riba, label,
+                         tmax = 11, by = 0.1) {
+  ev <- as.data.frame(rxode2::et(seq(0, tmax, by = by), cmt = "log10vl"))
+  ev$DOSE_FAVIPIRAVIR_MGKG <- dose_favi
+  ev$DOSE_RIBAVIRIN_MGKG <- dose_riba
+  s <- rxode2::rxSolve(mod, ev, covsInterpolation = "locf",
+                       returnType = "data.frame")
+  s$scenario <- label
+  s$dose_favi <- dose_favi
+  s$dose_riba <- dose_riba
+  s
+}
+```
+
+# Pre-infection baseline and flux balance
+
+Before infection (`infected = 0`) the biomarker sits at its source/clearance
+balance `sx / cA`. The model initialises `ast(0)` to exactly this value, so at
+`t = 0` the AST state equals `sx / cA`, and the source and clearance fluxes
+cancel there.
+
+```{r steady-state}
+sx <- exp(mod$theta[["lsx"]])
+cA <- exp(mod$theta[["lcA"]])
+baseline_ast <- sx / cA
+baseline_ast
+
+# The model's AST initial condition is the pre-infection baseline.
+ev0 <- as.data.frame(rxode2::et(seq(0, 1, by = 0.5), cmt = "log10vl"))
+ev0$DOSE_FAVIPIRAVIR_MGKG <- 0
+ev0$DOSE_RIBAVIRIN_MGKG <- 0
+s0 <- rxode2::rxSolve(mod, ev0, returnType = "data.frame")
+
+stopifnot(
+  # AST starts at sx/cA.
+  isTRUE(all.equal(s0$ast[1], baseline_ast, tolerance = 1e-6)),
+  # Flux balance at baseline: source sx == clearance cA * A.
+  isTRUE(all.equal(sx, cA * baseline_ast, tolerance = 1e-10)),
+  # Target-cell pool starts undepleted at T0.
+  isTRUE(all.equal(s0$target[1], 1e6, tolerance = 1e-3))
+)
+```
+
+# Structural quantities
+
+```{r structural}
+th <- mod$theta
+R0 <- exp(th[["lR0"]])
+delta <- exp(th[["ldelta"]])
+# Infected-cell half-life (Methods: ln(2)/delta_I).
+infected_half_life <- log(2) / delta
+infected_half_life # ~1.16 days; Methods reports ~1.3 days
+
+# beta recovered from R0 and vice versa (Methods: beta = R0 c delta / (p T0)).
+p <- exp(th[["lp"]]); cc <- exp(th[["lc"]]); T0 <- exp(th[["lT0"]])
+beta <- R0 * cc * delta / (p * T0)
+R0_check <- beta * p * T0 / (cc * delta)
+stopifnot(isTRUE(all.equal(R0_check, R0, tolerance = 1e-8)))
+
+c(R0 = R0, delta = delta, infected_half_life = infected_half_life, beta = beta)
+```
+
+# Natural history and mono-therapy (Figures 1, 3, 4)
+
+Favipiravir (75/150/300 mg/kg) and ribavirin (80/160 mg/kg) are given from
+day 4 to day 11; placebo receives no drug. The maintainers reproduce the
+typical-value (population) trajectories; the paper's Figures 3-4 show individual
+Model C fits and Figure 1 the group medians.
+
+```{r mono-sim}
+mono <- dplyr::bind_rows(
+  sim_scenario(mod, 0, 0, "Placebo"),
+  sim_scenario(mod, 75, 0, "Favipiravir 75"),
+  sim_scenario(mod, 150, 0, "Favipiravir 150"),
+  sim_scenario(mod, 300, 0, "Favipiravir 300"),
+  sim_scenario(mod, 0, 80, "Ribavirin 80"),
+  sim_scenario(mod, 0, 160, "Ribavirin 160")
+)
+mono$scenario <- factor(
+  mono$scenario,
+  levels = c("Placebo", "Favipiravir 75", "Favipiravir 150",
+             "Favipiravir 300", "Ribavirin 80", "Ribavirin 160")
+)
+```
+
+```{r figure-3-vl, fig.width = 7, fig.height = 4.5}
+# Replicates the viral-load panels of Figures 1 and 3 of Carrillo-Bustamante 2017.
+ggplot(mono, aes(time, log10vl, colour = scenario)) +
+  geom_hline(yintercept = 2, linetype = "dotted") + # 2 log10 FFU/mL LOD
+  geom_line(linewidth = 0.8) +
+  labs(x = "Days post infection", y = "Viral load (log10 FFU/mL)",
+       colour = NULL,
+       title = "Viral-load dynamics by mono-therapy group",
+       caption = "Replicates the VL panels of Figures 1/3 of Carrillo-Bustamante 2017.")
+```
+
+```{r figure-4-ast, fig.width = 7, fig.height = 4.5}
+# Replicates the AST panels of Figures 1 and 4 of Carrillo-Bustamante 2017.
+ggplot(mono, aes(time, ast, colour = scenario)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Days post infection", y = "AST (U/L)", colour = NULL,
+       title = "AST (cell-damage) dynamics by mono-therapy group",
+       caption = "Replicates the AST panels of Figures 1/4 of Carrillo-Bustamante 2017.")
+```
+
+The two figures together show the paper's central result: favipiravir suppresses
+viral load in a dose-dependent manner, while ribavirin barely changes viral load
+(the characteristic "plateau") yet markedly lowers AST.
+
+```{r mechanism-check}
+peak_by <- mono |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(
+    peak_vl = max(log10vl),
+    end_vl = dplyr::last(log10vl),
+    peak_ast = max(ast),
+    .groups = "drop"
+  )
+peak_by
+
+pl <- peak_by$peak_vl[peak_by$scenario == "Placebo"]
+f150 <- peak_by$peak_vl[peak_by$scenario == "Favipiravir 150"]
+f300 <- peak_by$peak_vl[peak_by$scenario == "Favipiravir 300"]
+r160_vl <- peak_by$peak_vl[peak_by$scenario == "Ribavirin 160"]
+r160_ast <- peak_by$peak_ast[peak_by$scenario == "Ribavirin 160"]
+pl_ast <- peak_by$peak_ast[peak_by$scenario == "Placebo"]
+
+# These are deterministic typical-value trajectories (no random draws), so the
+# relations below are exact and reproducible across machines.
+stopifnot(
+  # Favipiravir lowers peak viral load; more drug -> lower end viral load.
+  f150 < pl,
+  peak_by$end_vl[peak_by$scenario == "Favipiravir 300"] <
+    peak_by$end_vl[peak_by$scenario == "Favipiravir 150"],
+  # Ribavirin leaves peak viral load essentially unchanged vs placebo (plateau).
+  abs(r160_vl - pl) < 0.5,
+  # Ribavirin markedly lowers AST relative to placebo.
+  r160_ast < 0.5 * pl_ast
+)
+```
+
+# Combination-therapy prediction (Figure 5)
+
+The paper predicts combination therapy from the mono-therapy Model C estimates.
+Two regimens over the day 4-11 window (150 mg/kg favipiravir + 80 or 160 mg/kg
+ribavirin), and the longer day 4-15 window for the first regimen.
+
+```{r combi-sim}
+# Short window (day 4-11) is the model default; the long window (day 4-15)
+# overrides t_treat_end via the model ini(), matching Figure 5c.
+mod_long <- rxode2::ini(mod, t_treat_end = 15)
+combi <- dplyr::bind_rows(
+  sim_scenario(mod, 150, 80, "Favi150 + Riba80 (d4-11)", tmax = 15),
+  sim_scenario(mod, 150, 160, "Favi150 + Riba160 (d4-11)", tmax = 15),
+  sim_scenario(mod_long, 150, 80, "Favi150 + Riba80 (d4-15)", tmax = 15)
+)
+```
+
+```{r figure-5, fig.width = 7, fig.height = 5}
+combi_long_fmt <- tidyr::pivot_longer(
+  combi, c(log10vl, ast), names_to = "output", values_to = "value"
+)
+combi_long_fmt$output <- factor(
+  combi_long_fmt$output, levels = c("log10vl", "ast"),
+  labels = c("Viral load (log10 FFU/mL)", "AST (U/L)")
+)
+
+# Replicates Figure 5 of Carrillo-Bustamante 2017 (median combi predictions).
+ggplot(combi_long_fmt, aes(time, value, colour = scenario)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~output, scales = "free_y", ncol = 1) +
+  labs(x = "Days post infection", y = NULL, colour = NULL,
+       title = "Combination-therapy predictions",
+       caption = "Replicates Figure 5 of Carrillo-Bustamante 2017.")
+```
+
+```{r combi-check}
+# Extending ribavirin exposure (longer window, higher dose) keeps AST lower.
+combi_peak <- combi |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(peak_ast = max(ast), peak_vl = max(log10vl), .groups = "drop")
+combi_peak
+# All combination regimens keep peak AST well below the placebo peak.
+stopifnot(all(combi_peak$peak_ast < pl_ast))
+```
+
+# Assumptions and deviations
+
+- **Model C only.** The paper fits seven models (A-D and C1-C3) as competing
+  mechanistic hypotheses and selects Model C (lowest BIC, 2129.41). This file
+  packages Model C, the published best model; the rejected alternatives are a
+  model-selection path, not final results, and are not packaged.
+- **Between-subject variability not reproduced.** The authors fit log-normal IIV
+  with MONOLIX but report only population means and their relative standard
+  errors (Table 1); the omega (IIV) values are not tabulated anywhere in the
+  paper or its tables. The model is therefore encoded as the typical-value form
+  with the reported additive (log10 viral load, sigma_a = 0.71) and proportional
+  (AST, sigma_b = 0.22) residual error. The paper's Figure 5 predictive intervals
+  were produced by sampling the (unreported) parameter distributions and cannot
+  be reproduced; the maintainers show the typical-value (median) trajectories
+  instead.
+- **Fixed design constants.** `c = 20 /day`, `cA = 1 /day`, `T0 = 1e6 cells/mL`
+  and `V0 = 10 FFU/mL` were fixed by the authors (Methods, Parameter estimation;
+  `c` and `cA` are unidentifiable, `T0`/`V0` are design choices profiled in the
+  sensitivity analyses of Tables 2-3). They are wrapped in `fixed()`.
+- **Treatment window.** Drug effect enters only during `[t_treat_start,
+  t_treat_end]` (day 4 to day 11 by default, matching the mono-therapy fits).
+  `t_treat_end` is exposed so the longer day-4-15 combi window of Figure 5c can be
+  reproduced by overriding it.
+- **AST baseline scaling.** The paper notes a 2.8-fold difference between the
+  mono-therapy baseline AST (`sx` ~ 69 U/L) and the lower combi-therapy baseline
+  (26.5 U/L), and scales the observed combi data to compare with model
+  predictions. The packaged model uses the fitted mono-therapy `sx`; users
+  comparing against raw combi-therapy AST data should apply the same scaling the
+  authors describe.
+- **Dose covariates.** `DOSE_FAVIPIRAVIR_MGKG` and `DOSE_RIBAVIRIN_MGKG` are the
+  per-group administered mg/kg doses (the paper's `DF`/`DR`), entering the Emax
+  drug-effect terms directly; there is no PK compartment. The maintainers
+  registered `FFU` (focus-forming units) as a count-unit entity alongside the
+  existing `PFU`/`CFU` when adding this model.
+- **No correction notice** for this article was found as of 2026-12-25.
+```
