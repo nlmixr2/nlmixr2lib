@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Canini 2017 lonafarnib PK/PD/viral kinetics ([doi:10.1002/hep4.1043](https://doi.org/10.1002/hep4.1043)) -- adults with chronic hepatitis delta virus infection.
+- Add Benguigui 2018 paclitaxel mouse host-response PK/PD ([doi:10.18632/oncotarget.23514](https://doi.org/10.18632/oncotarget.23514)) -- non-tumor bearing BALB/c mice (viable CEPs, ex vivo MDA-MB-231 migration and invasion).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
