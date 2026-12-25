@@ -860,6 +860,10 @@ navbar:
         href: articles/Saeheng_2024_atractylodesLancea.html
       - text: "AtractylodesLancea group2day28 (Saeheng 2024)"
         href: articles/Saeheng_2024_atractylodesLancea.html
+      - text: "Atrazine human pbpk (Campbell 2016)"
+        href: articles/Campbell_2016_atrazine.html
+      - text: "Atrazine rat pbpk (Campbell 2016)"
+        href: articles/Campbell_2016_atrazine.html
       - text: "Avadomide (Cheng 2021)"
         href: articles/Cheng_2021_avadomide.html
       - text: "Avadomide dlbcl (Abbiati 2021)"
@@ -11909,6 +11913,7 @@ articles:
   - articles/Cammarata_2024_sulbactam_durlobactam
   - articles/Campagne_2019_cyclophosphamide_mouse
   - articles/Campagne_2024_methotrexate
+  - articles/Campbell_2016_atrazine
   - articles/Campbell_2023_chloroprene
   - articles/Campbell_2023_manganese
   - articles/Candelaria_2018_rituximab
