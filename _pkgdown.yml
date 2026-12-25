@@ -7326,6 +7326,8 @@ navbar:
         href: articles/Trivedi_2021_omecamtivMecarbil.html
       - text: "Omega3PUFA (Wang 2024)"
         href: articles/Wang_2024_omega3PUFA.html
+      - text: "Omeprazole (FDA 2016)"
+        href: articles/FDA_2016_omeprazole.html
       - text: "Omeprazole (Solana 2014)"
         href: articles/Solana_2014_omeprazole.html
       - text: "Omeprazole (Soliman 2025)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2016_omeprazole
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat

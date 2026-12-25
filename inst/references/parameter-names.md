@@ -1806,7 +1806,7 @@ The form is valid only over the time span the source studied.
 - **Role:** Age, in years, over which the remaining fractional deficit of a parameter halves in the exponential maturation form `cl <- exp(lcl) * (1 - e_age_cl * exp(-log(2) * AGE / thalf_age_cl))`, where `e_age_cl` is the fractional reduction at birth (AGE = 0). The family is `thalf_age_<param>`: substitute the parameter's own stem for other parameters.
 - **Source aliases:**
   - `t1/2,matur` -- Jamois 2025 Table S1 (2.44 years); `THETA(22)` in Table S6.
-- **Example models:** `Jamois_2025_tocilizumab_ra.R` (founding example; `thalf_age_cl` = 2.44 years with `e_age_cl` = 0.262).
+- **Example models:** `Jamois_2025_tocilizumab_ra.R` (founding example; `thalf_age_cl` = 2.44 years with `e_age_cl` = 0.262), `FDA_2016_omeprazole.R` (`thalf_age_cl = log(2)/4.95` from a printed rate KCLAGE = 4.95 1/year, with `e_age_cl` = 0.683; both fixed).
 - **Notes:** Ratified 2026-12-02. Quantity-first like its hyperbolic sibling [[age50_kel]] (`age50_<param>`, the age at HALF of the effect), with the same `age` axis in years; this one is the half-life of an exponential approach, so the two are not interchangeable. Distinct from the postnatal-age decay RATE `l<param>_pna_kdes` (1/day of postnatal age) and from the time-on-study half-time [[cl_t50]].
 
 ### crcl_ega0 (**canonical baseline creatinine clearance at gestational age zero**)
