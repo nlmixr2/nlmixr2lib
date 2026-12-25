@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gawronska-Szklarz 2012 pantoprazole ([doi:10.1007/s00228-012-1252-3](https://doi.org/10.1007/s00228-012-1252-3)) -- healthy Polish adults selected by CYP2C19 genotype.
+- Add Wang 2012 pamidronate and denosumab pharmacokinetics ([doi:10.1371/journal.pone.0044868](https://doi.org/10.1371/journal.pone.0044868)) -- the PK sub-models of an in-silico multiple-myeloma bone-disease investigation (adults with myeloma, breast-cancer bone metastases or osteoporosis).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
