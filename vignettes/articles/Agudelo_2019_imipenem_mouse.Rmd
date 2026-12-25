@@ -1,0 +1,631 @@
+---
+title: "Imipenem innovator and generic in neutropenic mice (Agudelo 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Imipenem innovator and generic in neutropenic mice (Agudelo 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-ui, include = FALSE}
+ui_innov <- rxode2::rxode(readModelDb("Agudelo_2019_imipenem_innovator_mouse"))
+ui_gener <- rxode2::rxode(readModelDb("Agudelo_2019_imipenem_generic_mouse"))
+```
+
+* Citation: `r ui_innov$reference`
+* Article: <https://doi.org/10.1371/journal.pone.0211096> (open access, CC BY 4.0; PMC6364906)
+
+Agudelo et al. (2019) compared an innovator formulation of imipenem-cilastatin
+(Tienam, Merck; 1:1 imipenem-to-cilastatin) against a commercial generic
+formulation (Inem, IVAX/Ranbaxy; measured 1:0.7 imipenem-to-cilastatin) across
+in vitro susceptibility testing, pharmaceutical equivalence, analytical stability
+(HPLC-UV and LC/MS), single-dose serum population pharmacokinetics in
+neutropenic infected mice, and in vivo antibacterial efficacy in neutropenic
+mouse thigh, lung, and brain infection models.
+
+For the pharmacokinetic bioequivalence comparison, the authors fitted a
+two-compartment subcutaneous absorption model with linear elimination separately
+to each product using the non-parametric adaptive grid (NPAG) algorithm in
+Pmetrics (Agudelo 2019, S3 Table). Both products are packaged as separate model
+files matching the authors' independent fits:
+
+| Model | Product | NPAG support points | Role |
+|---|---|---|---|
+| `Agudelo_2019_imipenem_innovator_mouse` | Innovator (Tienam, Merck) | 17 | Reference 2-cmt SC popPK in neutropenic mice |
+| `Agudelo_2019_imipenem_generic_mouse` | Generic (Inem, IVAX/Ranbaxy) | 24 | Test 2-cmt SC popPK in neutropenic mice |
+
+* Innovator description: `r ui_innov$description`
+* Generic description: `r ui_gener$description`
+
+# Population
+
+Single-dose serum pharmacokinetics were evaluated in 6-week-old female MPF
+Udea:ICR(CD-1) mice weighing 23-27 g, rendered neutropenic with intraperitoneal
+cyclophosphamide (150 mg/kg 4 days before infection and 100 mg/kg 1 day before
+infection) and infected in the thighs with *Pseudomonas aeruginosa* GRP-0019
+(imipenem MIC 0.50 mg/L, S2 Table). Two hours after infection, two simultaneous
+treatment arms (innovator and generic) received a single 0.2 mL subcutaneous
+injection at one of three dose levels included in the population PK analysis:
+10, 20, or 40 mg/kg imipenem. Nine mice were studied per dose level per product
+(27 mice per product, 54 mice total), divided into three subgroups of 3 mice
+bled three times each by retro-orbital puncture at 5/45/90 min, 15/60/105 min,
+or 30/75/120 min post-dose (81 serum samples per product). Serum active
+imipenem concentrations were measured immediately in duplicate by
+microbiological bioassay (*Kocuria rhizophila* ATCC 9341). A fourth dose level
+of 80 mg/kg reached the aqueous solubility limit of imipenem-cilastatin
+(10 mg/mL), exhibited precipitation (with the generic peak one-third lower than
+the innovator), and was excluded by the authors from the population PK fit.
+
+The same information is available programmatically via each model's
+`population` metadata:
+
+```{r population}
+str(ui_innov$population)
+```
+
+# Source trace
+
+Every parameter carries an in-file provenance comment in
+`inst/modeldb/specificDrugs/Agudelo_2019_imipenem_innovator_mouse.R` and
+`inst/modeldb/specificDrugs/Agudelo_2019_imipenem_generic_mouse.R`. The table
+below consolidates the equations and parameter values against Agudelo 2019.
+
+| Equation / parameter | Innovator (Tienam) | Generic (Inem) | Source location |
+|---|---|---|---|
+| Structural model: 2-cmt, 1st-order SC absorption, linear elimination (`depot -> central <-> peripheral1`) | `Ka, Ke, V, KCP, KPC` | `Ka, Ke, V, KCP, KPC` | Methods ('Single-dose serum pharmacokinetics...'), Results, S3 Table |
+| NPAG support points | 17 | 24 | S3 Table |
+| `lka` (`Ka`, 1/h) | `log(9.31)` (Mean 9.85, SD 4.29) | `log(8.86)` (Mean 7.67, SD 2.53) | S3 Table (Median used as typical value) |
+| `lkel` (`Ke`, 1/h) | `log(4.47)` (Mean 5.09, SD 2.13) | `log(4.82)` (Mean 4.81, SD 2.31) | S3 Table (Median used as typical value) |
+| `lvc` (`V`, L; absolute) | `log(0.01)` (Mean 0.01, SD 0.005) | `log(0.01)` (Mean 0.01, SD 0.004) | S3 Table (Median used as typical value) |
+| `lk12` (`KCP`, 1/h) | `log(20.6)` (Mean 21.6, SD 12.2) | `log(12.5)` (Mean 10.1, SD 7.20) | S3 Table (Median used as typical value) |
+| `lk21` (`KPC`, 1/h) | `log(7.92)` (Mean 13.5, SD 13.8) | `log(4.03)` (Mean 5.01, SD 3.48) | S3 Table (Median used as typical value) |
+| `etalka` (`omega^2 = log((SD/Mean)^2 + 1)`) | `0.173692` (CV 43.6%) | `0.103283` (CV 33.0%) | Derived from S3 Table Mean and SD |
+| `etalkel` (`omega^2 = log((SD/Mean)^2 + 1)`) | `0.161366` (CV 41.8%) | `0.207534` (CV 48.0%) | Derived from S3 Table Mean and SD |
+| `etalvc` (`omega^2 = log((SD/Mean)^2 + 1)`) | `0.223144` (CV 50.0%) | `0.148420` (CV 40.0%) | Derived from S3 Table Mean and SD |
+| `etalk12` (`omega^2 = log((SD/Mean)^2 + 1)`) | `0.276886` (CV 56.5%) | `0.410907` (CV 71.3%) | Derived from S3 Table Mean and SD |
+| `etalk21` (`omega^2 = log((SD/Mean)^2 + 1)`) | `0.715368` (CV 102.2%) | `0.393719` (CV 69.5%) | Derived from S3 Table Mean and SD |
+| `propSd` | `fixed(0)` | `fixed(0)` | Not reported in Agudelo 2019 |
+| Published PK validation target: geometric mean AUC ratio (Generic / Innovator) | Reference | 95% (90% CI 95-104%) | Results ('Single-dose serum pharmacokinetics...') |
+
+# Virtual cohort
+
+Original concentration-time observations are not included in the publication or
+supplements. Because `V` is parameterised in absolute litres (0.01 L) for
+23-27 g mice, the three study dose levels (10, 20, and 40 mg/kg SC) are
+converted to absolute doses using the midpoint body weight of 25 g (0.025 kg):
+0.25, 0.50, and 1.00 mg.
+
+We simulate 100 virtual mice per dose level per product (below the 200-per-arm
+cap) over 0-6 h (approximately 8-10 terminal half-lives), with dense early
+sampling to resolve the rapid subcutaneous absorption peak (around 6 min) and
+coverage of the experimental 5-120 min (0.083-2.0 h) blood sampling window.
+
+```{r cohort}
+set.seed(20190206)
+
+ref_wt_kg <- 0.025 # Midpoint of reported 23-27 g mouse body weight range
+obs_times <- sort(unique(c(
+  0,
+  seq(0.01, 0.25, by = 0.01),
+  seq(0.30, 2.00, by = 0.05),
+  seq(2.25, 6.00, by = 0.25)
+)))
+
+make_cohort <- function(n, dose_mgkg, id_offset = 0L) {
+  amt_mg <- dose_mgkg * ref_wt_kg
+  trt_label <- paste0(dose_mgkg, " mg/kg (", format(amt_mg, trim = TRUE), " mg)")
+  ids <- id_offset + seq_len(n)
+
+  doses <- tibble::tibble(
+    id        = ids,
+    time      = 0,
+    amt       = amt_mg,
+    evid      = 1L,
+    cmt       = "depot",
+    dose_mgkg = dose_mgkg,
+    treatment = trt_label
+  )
+
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt       = 0,
+      evid      = 0L,
+      cmt       = "central",
+      dose_mgkg = dose_mgkg,
+      treatment = trt_label
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 100L
+events_stoch <- dplyr::bind_rows(
+  make_cohort(n_per_arm, 10, id_offset = 0L),
+  make_cohort(n_per_arm, 20, id_offset = n_per_arm),
+  make_cohort(n_per_arm, 40, id_offset = 2L * n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events_stoch[, c("id", "time", "evid")])))
+
+events_typ <- dplyr::bind_rows(
+  make_cohort(1L, 10, id_offset = 0L),
+  make_cohort(1L, 20, id_offset = 1L),
+  make_cohort(1L, 40, id_offset = 2L)
+)
+stopifnot(!anyDuplicated(unique(events_typ[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We first verify that the ODE implementation of both models reproduces the exact
+closed-form two-compartment first-order absorption concentration-time curve at
+the typical (median) parameter values, and then simulate the 100-mouse-per-arm
+virtual cohorts for both products.
+
+```{r simulate}
+mod_innov <- readModelDb("Agudelo_2019_imipenem_innovator_mouse")
+mod_gener <- readModelDb("Agudelo_2019_imipenem_generic_mouse")
+
+# Typical-value (deterministic) solves at tight ODE tolerances
+sim_typ_innov <- rxode2::rxSolve(
+  mod_innov |> rxode2::zeroRe(),
+  events = events_typ,
+  keep   = c("dose_mgkg", "treatment"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(product = "Innovator (Tienam)")
+
+sim_typ_gener <- rxode2::rxSolve(
+  mod_gener |> rxode2::zeroRe(),
+  events = events_typ,
+  keep   = c("dose_mgkg", "treatment"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(product = "Generic (Inem)")
+
+# Closed-form 2-compartment first-order absorption check
+check_analytic <- function(sim_df, ui) {
+  ka  <- exp(ui$theta[["lka"]])
+  kel <- exp(ui$theta[["lkel"]])
+  vc  <- exp(ui$theta[["lvc"]])
+  k12 <- exp(ui$theta[["lk12"]])
+  k21 <- exp(ui$theta[["lk21"]])
+  ksum  <- kel + k12 + k21
+  alpha <- (ksum + sqrt(ksum^2 - 4 * kel * k21)) / 2
+  beta  <- (ksum - sqrt(ksum^2 - 4 * kel * k21)) / 2
+
+  amt_mg <- sim_df$dose_mgkg * ref_wt_kg
+  t <- sim_df$time
+  A <- ka * amt_mg / vc * (k21 - alpha) / ((ka - alpha) * (beta - alpha))
+  B <- ka * amt_mg / vc * (k21 - beta)  / ((ka - beta)  * (alpha - beta))
+  C <- ka * amt_mg / vc * (k21 - ka)    / ((alpha - ka) * (beta - ka))
+  cf <- A * exp(-alpha * t) + B * exp(-beta * t) + C * exp(-ka * t)
+  max(abs(sim_df$Cc - cf))
+}
+
+err_innov <- check_analytic(sim_typ_innov, ui_innov)
+err_gener <- check_analytic(sim_typ_gener, ui_gener)
+# Measured ~1e-9 mg/L at rtol = 1e-10, atol = 1e-12; 1e-5 gives >1000x headroom
+stopifnot(err_innov < 1e-5, err_gener < 1e-5)
+
+# Stochastic population solves (100 virtual mice per dose level per product)
+sim_stoch_innov <- rxode2::rxSolve(
+  mod_innov,
+  events = events_stoch,
+  keep   = c("dose_mgkg", "treatment"),
+  rtol   = 1e-8,
+  atol   = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(product = "Innovator (Tienam)")
+
+sim_stoch_gener <- rxode2::rxSolve(
+  mod_gener,
+  events = events_stoch,
+  keep   = c("dose_mgkg", "treatment"),
+  rtol   = 1e-8,
+  atol   = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(product = "Generic (Inem)")
+
+sim_stoch <- dplyr::bind_rows(sim_stoch_innov, sim_stoch_gener) |>
+  dplyr::mutate(
+    product = factor(product, levels = c("Innovator (Tienam)", "Generic (Inem)")),
+    treatment = factor(
+      treatment,
+      levels = c("10 mg/kg (0.25 mg)", "20 mg/kg (0.5 mg)", "40 mg/kg (1 mg)")
+    )
+  )
+
+sim_typ <- dplyr::bind_rows(sim_typ_innov, sim_typ_gener) |>
+  dplyr::mutate(
+    product = factor(product, levels = c("Innovator (Tienam)", "Generic (Inem)")),
+    treatment = factor(
+      treatment,
+      levels = c("10 mg/kg (0.25 mg)", "20 mg/kg (0.5 mg)", "40 mg/kg (1 mg)")
+    )
+  )
+
+# Confirm numeric non-negativity within solver tolerance
+stopifnot(
+  all(sim_typ$Cc   >= -1e-6 * max(sim_typ$Cc, na.rm = TRUE),   na.rm = TRUE),
+  all(sim_stoch$Cc >= -1e-6 * max(sim_stoch$Cc, na.rm = TRUE), na.rm = TRUE)
+)
+```
+
+Maximum absolute deviation between the rxode2 ODE solution and the analytical
+two-compartment first-order absorption equation across all three doses was
+`r signif(err_innov, 3)` mg/L for the innovator and `r signif(err_gener, 3)` mg/L
+for the generic.
+
+# Simulated serum profiles (bioequivalence comparison)
+
+Agudelo et al. (2019) did not publish a serum concentration-time figure (Figures
+1-8 show bioassay standard curves, cilastatin HPLC-UV, chemical stability,
+dose-response pharmacodynamics, and LC/MS spectra); instead, the pharmacokinetic
+results are summarised in S3 Table and by the bioequivalence ratio (geometric
+mean AUC generic/innovator ratio 95%, 90% CI 95-104%). The figure below displays
+the simulated median and 5th-95th percentile serum imipenem profiles for both
+products across the 0-2 h (5-120 min) experimental sampling window alongside the
+*P. aeruginosa* GRP-0019 MIC (0.50 mg/L, S2 Table).
+
+```{r figure-pk-profiles, fig.width = 7.5, fig.height = 4.2}
+vpc_df <- sim_stoch |>
+  dplyr::filter(time >= 0.01, time <= 2) |>
+  dplyr::group_by(product, treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = time, y = Q50, color = product, fill = product)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 1e-2), ymax = Q95), alpha = 0.18, color = NA) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 0.50, linetype = "dashed", color = "grey40") +
+  facet_wrap(~treatment, scales = "free_y") +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 2, by = 0.5)) +
+  labs(
+    x = "Time post-dose (h)",
+    y = "Serum imipenem concentration (mg/L)",
+    color = "Product",
+    fill = "Product",
+    title = "Simulated single-dose serum imipenem PK in neutropenic mice",
+    subtitle = "Median and 5th-95th percentiles (n = 100/arm, 25 g mouse); dashed line = P. aeruginosa GRP-0019 MIC (0.5 mg/L)",
+    caption = "Simulated from Agudelo et al. (2019) S3 Table Pmetrics NPAG models over the 0-2 h experimental sampling window."
+  ) +
+  theme_bw(base_size = 11) +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with PKNCA on both the deterministic
+typical-value profiles and the 100-mouse-per-arm stochastic cohorts, grouped by
+product and dose level (`Cc ~ time | product + treatment + id`). Because the
+ODE solver can produce tiny negative values near the machine floor in the far
+tail, concentrations are checked against the relative floor above, clamped at 0,
+and truncated post-peak below `1e-6 * max(Cc)` before log-linear terminal-slope
+estimation.
+
+```{r pknca}
+run_pknca <- function(sim_df, ev_df) {
+  # Give each product disjoint IDs so product + treatment + id is unique
+  prod_levels <- levels(sim_df$product)
+  max_id <- max(ev_df$id)
+
+  conc_df <- sim_df |>
+    dplyr::mutate(
+      id = id + (as.integer(product) - 1L) * max_id,
+      Cc = pmax(Cc, 0)
+    ) |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::group_by(id, product, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup() |>
+    dplyr::select(id, time, Cc, product, treatment)
+
+  # Guarantee a time = 0, Cc = 0 anchor row for every extravascular subject
+  conc_df <- dplyr::bind_rows(
+    conc_df,
+    conc_df |>
+      dplyr::distinct(id, product, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, product, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, product, treatment, time)
+
+  dose_df <- tidyr::crossing(
+    product = factor(prod_levels, levels = prod_levels),
+    ev_df |>
+      dplyr::filter(evid == 1L) |>
+      dplyr::select(id, time, amt, treatment)
+  ) |>
+    dplyr::mutate(
+      id = id + (as.integer(product) - 1L) * max_id,
+      treatment = factor(treatment, levels = levels(sim_df$treatment))
+    ) |>
+    dplyr::select(id, time, amt, product, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df,
+    Cc ~ time | product + treatment + id,
+    concu = "mg/L",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | product + treatment + id,
+    doseu = "mg"
+  )
+
+  intervals <- data.frame(
+    start      = c(0, 0),
+    end        = c(2, Inf),
+    cmax       = c(TRUE, TRUE),
+    tmax       = c(TRUE, TRUE),
+    auclast    = c(TRUE, FALSE),
+    aucinf.obs = c(FALSE, TRUE),
+    half.life  = c(FALSE, TRUE)
+  )
+
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_typ   <- run_pknca(sim_typ,   events_typ)
+nca_stoch <- run_pknca(sim_stoch, events_stoch)
+
+typ_tbl <- as.data.frame(nca_typ$result) |>
+  dplyr::filter(
+    (end == 2 & PPTESTCD == "auclast") |
+      (is.infinite(end) & PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life"))
+  ) |>
+  dplyr::mutate(
+    metric = dplyr::if_else(end == 2 & PPTESTCD == "auclast", "auc0_2", PPTESTCD)
+  ) |>
+  dplyr::select(product, treatment, metric, PPORRES) |>
+  tidyr::pivot_wider(names_from = metric, values_from = PPORRES) |>
+  dplyr::arrange(treatment, product) |>
+  dplyr::select(treatment, product, cmax, tmax, auc0_2, aucinf.obs, half.life)
+
+typ_tbl |>
+  dplyr::mutate(
+    cmax       = round(cmax, 2),
+    tmax       = round(tmax, 2),
+    auc0_2     = round(auc0_2, 2),
+    aucinf.obs = round(aucinf.obs, 2),
+    half.life  = round(half.life, 3)
+  ) |>
+  dplyr::rename(
+    "Dose (25 g mouse)"     = treatment,
+    "Product"               = product,
+    "Cmax (mg/L)"           = cmax,
+    "Tmax (h)"              = tmax,
+    "AUC0-2 (mg*h/L)"       = auc0_2,
+    "AUC0-inf (mg*h/L)"     = aucinf.obs,
+    "Terminal t1/2 (h)"     = half.life
+  ) |>
+  knitr::kable(
+    caption = "Typical-value (median parameter) PKNCA summary across the three studied subcutaneous doses.",
+    align   = c("l", "l", "r", "r", "r", "r", "r")
+  )
+```
+
+```{r pknca-stoch-table}
+gmean <- function(x) exp(mean(log(x[x > 0]), na.rm = TRUE))
+
+stoch_res <- as.data.frame(nca_stoch$result) |>
+  dplyr::filter(
+    (end == 2 & PPTESTCD == "auclast") |
+      (is.infinite(end) & PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life"))
+  ) |>
+  dplyr::mutate(
+    metric = dplyr::if_else(end == 2 & PPTESTCD == "auclast", "auc0_2", PPTESTCD)
+  )
+
+stoch_tbl <- stoch_res |>
+  dplyr::group_by(treatment, product, metric) |>
+  dplyr::summarise(
+    val = dplyr::if_else(
+      dplyr::first(metric) == "tmax",
+      stats::median(PPORRES, na.rm = TRUE),
+      gmean(PPORRES)
+    ),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = metric, values_from = val) |>
+  dplyr::arrange(treatment, product) |>
+  dplyr::select(treatment, product, cmax, tmax, auc0_2, aucinf.obs, half.life)
+
+stoch_tbl |>
+  dplyr::mutate(
+    cmax       = round(cmax, 2),
+    tmax       = round(tmax, 2),
+    auc0_2     = round(auc0_2, 2),
+    aucinf.obs = round(aucinf.obs, 2),
+    half.life  = round(half.life, 3)
+  ) |>
+  dplyr::rename(
+    "Dose (25 g mouse)"           = treatment,
+    "Product"                     = product,
+    "Geo. mean Cmax (mg/L)"       = cmax,
+    "Median Tmax (h)"             = tmax,
+    "Geo. mean AUC0-2 (mg*h/L)"   = auc0_2,
+    "Geo. mean AUC0-inf (mg*h/L)" = aucinf.obs,
+    "Geo. mean t1/2 (h)"          = half.life
+  ) |>
+  knitr::kable(
+    caption = "Stochastic virtual-cohort (n = 100/arm) PKNCA summary across the three studied subcutaneous doses.",
+    align   = c("l", "l", "r", "r", "r", "r", "r")
+  )
+```
+
+## Comparison against published bioequivalence target
+
+Agudelo et al. (2019) did not publish per-dose NCA tables; the sole quantitative
+PK validation metric reported in the text is the overall bioequivalence
+comparison of the generic against the innovator across the 10, 20, and 40 mg/kg
+doses:
+
+> "The comparison of the geometric mean AUC generic/innovator ratio was 95%
+> (90% CI 95-104), well within the 80% to 125% range accepted by DRA
+> everywhere." (Results, 'Single-dose serum pharmacokinetics...')
+
+For a linear two-compartment subcutaneous model with complete absorption
+($F = 1$), the analytical $\mathrm{AUC}_{0\text{-}\infty} = \mathrm{Dose} / (K_e \cdot V)$,
+so the typical-value generic-to-innovator AUC ratio is
+$(4.47 \times 0.01) / (4.82 \times 0.01) = 92.7\%$ (dose-independent). Below we
+compare both the typical-value PKNCA AUC ratio and the dose-normalised
+stochastic virtual-cohort geometric mean ratio against the published 95% target.
+
+```{r be-compare}
+# 1. Deterministic typical-value PKNCA AUC0-inf ratio (identical across doses)
+typ_auc <- typ_tbl |>
+  dplyr::select(treatment, product, aucinf.obs) |>
+  tidyr::pivot_wider(names_from = product, values_from = aucinf.obs) |>
+  dplyr::mutate(
+    ratio_pct = 100 * `Generic (Inem)` / `Innovator (Tienam)`
+  )
+typ_ratio_pct <- mean(typ_auc$ratio_pct)
+
+# Check PKNCA AUC0-inf agrees with analytical Dose / (Ke * V)
+theo_innov_20 <- (20 * ref_wt_kg) / (4.47 * 0.01)
+theo_gener_20 <- (20 * ref_wt_kg) / (4.82 * 0.01)
+pknca_innov_20 <- typ_tbl$aucinf.obs[typ_tbl$treatment == "20 mg/kg (0.5 mg)" & typ_tbl$product == "Innovator (Tienam)"]
+pknca_gener_20 <- typ_tbl$aucinf.obs[typ_tbl$treatment == "20 mg/kg (0.5 mg)" & typ_tbl$product == "Generic (Inem)"]
+stopifnot(
+  abs(pknca_innov_20 / theo_innov_20 - 1) < 0.01,
+  abs(pknca_gener_20 / theo_gener_20 - 1) < 0.01,
+  abs(typ_ratio_pct - 100 * 4.47 / 4.82) < 0.2
+)
+
+# 2. Stochastic dose-normalised geometric mean AUC0-inf ratio (generic / innovator)
+auc_dn <- stoch_res |>
+  dplyr::filter(metric == "aucinf.obs") |>
+  dplyr::mutate(
+    dose_mg = as.numeric(sub(".*\\(([0-9.]+) mg\\)", "\\1", treatment)),
+    auc_dn  = PPORRES / dose_mg
+  )
+
+log_gener <- log(auc_dn$auc_dn[auc_dn$product == "Generic (Inem)"])
+log_innov <- log(auc_dn$auc_dn[auc_dn$product == "Innovator (Tienam)"])
+tt <- stats::t.test(log_gener, log_innov, conf.level = 0.90)
+stoch_gmr_pct <- 100 * exp(diff(rev(tt$estimate)))
+stoch_ci_lo   <- 100 * exp(tt$conf.int[1])
+stoch_ci_hi   <- 100 * exp(tt$conf.int[2])
+
+# Thread-count-independent stochastic sanity check (n = 300/product; SE of log GMR ~ 0.055,
+# so 99.9% sampling range around 92.7% is roughly 78-111%; 75-115% admits Monte Carlo noise
+# while still failing on a transcription error in Ke or V).
+stopifnot(stoch_gmr_pct > 75, stoch_gmr_pct < 115)
+
+be_tbl <- tibble::tibble(
+  comparison = c(
+    "Published (Agudelo 2019 Results)",
+    "Simulated typical-value PKNCA (AUC0-inf)",
+    "Simulated stochastic cohort PKNCA (n = 300/product, dose-normalised AUC0-inf)"
+  ),
+  gmr_pct  = c(95.0, round(typ_ratio_pct, 1), round(stoch_gmr_pct, 1)),
+  ci90_pct = c(
+    "95-104%",
+    "n/a (deterministic)",
+    sprintf("%.1f-%.1f%%", stoch_ci_lo, stoch_ci_hi)
+  ),
+  pct_diff = c(
+    0.0,
+    round(100 * (typ_ratio_pct - 95.0) / 95.0, 1),
+    round(100 * (stoch_gmr_pct - 95.0) / 95.0, 1)
+  )
+)
+
+be_tbl |>
+  dplyr::rename(
+    "Comparison"                                  = comparison,
+    "Generic / Innovator AUC ratio (%)"           = gmr_pct,
+    "90% CI"                                      = ci90_pct,
+    "% diff vs published 95%"                     = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Bioequivalence validation: simulated vs published geometric mean AUC ratio (generic / innovator).",
+    align   = c("l", "r", "r", "r")
+  )
+```
+
+Both the deterministic typical-value ratio (`r round(typ_ratio_pct, 1)`%,
+`r round(100 * (typ_ratio_pct - 95.0) / 95.0, 1)`% relative to 95%) and the
+stochastic virtual-cohort geometric mean ratio (`r round(stoch_gmr_pct, 1)`%,
+90% CI `r sprintf("%.1f-%.1f%%", stoch_ci_lo, stoch_ci_hi)`) agree closely with
+the published 95% bioequivalence ratio and fall within the standard 80-125%
+bioequivalence window. Note that the simulated 90% CI is slightly wider than the
+published 95-104% interval because the log-normal marginal approximation omits
+any positive correlation between `Ke` and `V` (or across support points) present
+in the discrete NPAG joint distribution.
+
+# Assumptions and deviations
+
+- **Approximation of the Pmetrics NPAG discrete distribution**: Pmetrics NPAG
+  estimates a discrete joint distribution of support points (17 for innovator,
+  24 for generic) rather than parametric multivariate log-normal random effects.
+  Because only marginal summaries (Median, Mean, and SD) are printed in S3
+  Table, the packaged models use the published NPAG medians as typical values
+  and approximate between-subject variability with independent log-normal
+  marginals whose variances match the published `CV = SD / Mean` via
+  `omega^2 = log((SD / Mean)^2 + 1)`. Using the published medians rather than
+  the arithmetic means reproduces the published 95% generic-to-innovator
+  geometric mean AUC ratio closely (92.7% typical, versus 105.8% if arithmetic
+  means were used as log-normal medians) and avoids inflating right-skewed
+  parameters such as innovator `KPC` (Median 7.92, Mean 13.5, SD 13.8 h^-1).
+  Parameter covariances are not reported and are omitted.
+- **Rounding of central volume `V`**: S3 Table prints `V = 0.01 L` (one
+  significant digit) for both Median and Mean of both products (SD 0.005 L for
+  innovator, 0.004 L for generic). These printed values are carried verbatim;
+  any sub-millilitre difference between products below the 0.01 L rounding
+  precision cannot be recovered from S3 Table.
+- **Unreported residual unexplained variability**: Neither the Pmetrics
+  assay-error polynomial coefficients (`C0`-`C3`) nor the selected `gamma` /
+  `lambda` error parameter is reported in Agudelo 2019 or its supplements.
+  `propSd` is therefore carried as `fixed(0)` rather than assumed.
+- **Absolute dosing units**: Because `V` is reported in absolute litres for
+  23-27 g mice (not L/kg), doses are entered in absolute mg (0.25, 0.50, and
+  1.00 mg for 10, 20, and 40 mg/kg in a 25 g reference mouse), matching the
+  convention of the same laboratory's sibling murine PK model
+  `JimenezToro_2020_ampicillin_mouse`.
+- **Excluded 80 mg/kg dose**: Consistent with Agudelo 2019 Results, the 80 mg/kg
+  dose level (which reached the 10 mg/mL solubility limit and precipitated) is
+  excluded from the PK model and validation simulations.
+- **Pharmacodynamic dose-response regressions (S5 Table, Figures 5-7) not
+  packaged**: Agudelo 2019 also performed 24 separate pairwise nonlinear
+  dose-response regressions in GraphPad Prism 5.0 (S5 Table) comparing generic
+  and innovator 24-h bacterial killing across thigh (*S. aureus* GRP-0057), lung
+  (*K. pneumoniae* GRP-0107), and brain (*P. aeruginosa* GRP-0019, GRP-0049,
+  GRP-0036, ATCC 27853) infection models. Those static dose-response curves are
+  not linked to the PK model and are not packaged as separate nlmixr2lib models
+  because: (i) the pooled fits plotted in Figures 5 and 7A do not report full
+  parameter sets (`ED50` and Hill slope `N` are omitted from the text and S5
+  Table); (ii) the Gaussian / Christopoulos equation used for the generic's
+  paradoxical Eagle effect in the lung model (Figure 6) is cited without
+  printing its algebraic formula or mapping the S5 Table columns onto Gaussian
+  parameters; and (iii) several individual-experiment rows in S5 Table fail
+  regression diagnostics (`NS` / infinite SE, multicollinearity, or
+  homoscedasticity violations).
+- **Errata check**: No correction or erratum notice was present in the PMC
+  version 1 XML record (`PMC6364906.1`) as of 2026-12-25.
