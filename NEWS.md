@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2017 ustekinumab FBW and EBW population PK models ([BLA 125261 SUPPL-138](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/203_125261%20ustekinumab%20clinpharm%20prea.pdf)) -- adults and adolescents with moderate-to-severe plaque psoriasis (registers `STUDY_T08_T09` and the `cadmus` study stratum level).
+- Add FDA 2020 ofatumumab population PK model (`FDA_2020_ofatumumab`, [BLA 125326 SUPPL-70](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2024/125326Orig1s070.pdf)) -- sponsor-fitted two-compartment QSS-TMDD model in adults with relapsing multiple sclerosis.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
