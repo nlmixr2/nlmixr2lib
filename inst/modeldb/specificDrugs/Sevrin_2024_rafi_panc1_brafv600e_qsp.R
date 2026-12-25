@@ -37,6 +37,8 @@ Sevrin_2024_rafi_panc1_brafv600e_qsp <- function() {
     "brafv600e_0",
     "brafwt_0",
     "cobimetinib_0",
+    "cooperativity_f",
+    "cooperativity_g",
     "diff_v600e_dim",
     "egfr_0",
     "erbbi_0",
@@ -196,10 +198,10 @@ Sevrin_2024_rafi_panc1_brafv600e_qsp <- function() {
     vmax_erkt753 <- fixed(0.1); label("VmaxERKT753") # SBML export (Zenodo 13273202), PANC1 + BRAF V600E model; base constant parameter 'VmaxERKT753'
     basal_ras_activation <- fixed(0.0); label("basal_RAS_activation") # SBML export (Zenodo 13273202), PANC1 + BRAF V600E model; base constant parameter 'basal_RAS_activation'
     diff_v600e_dim <- fixed(0.2); label("diff_V600E_dim") # SBML export (Zenodo 13273202), PANC1 + BRAF V600E model; base constant parameter 'diff_V600E_dim'
-    f <- fixed(0.1); label("f") # SBML export (Zenodo 13273202), PANC1 + BRAF V600E model; base constant parameter 'f'
+    cooperativity_f <- fixed(0.1); label("f") # SBML export (Zenodo 13273202), PANC1 + BRAF V600E model; base constant parameter 'f'
     fa <- fixed(1.0); label("fa") # SBML export (Zenodo 13273202), PANC1 + BRAF V600E model; base constant parameter 'fa'
     fb <- fixed(1.0); label("fb") # SBML export (Zenodo 13273202), PANC1 + BRAF V600E model; base constant parameter 'fb'
-    g <- fixed(5.0); label("g") # SBML export (Zenodo 13273202), PANC1 + BRAF V600E model; base constant parameter 'g'
+    cooperativity_g <- fixed(5.0); label("g") # SBML export (Zenodo 13273202), PANC1 + BRAF V600E model; base constant parameter 'g'
     g1a <- fixed(1.0); label("g1a") # SBML export (Zenodo 13273202), PANC1 + BRAF V600E model; base constant parameter 'g1a'
     g1b <- fixed(1.0); label("g1b") # SBML export (Zenodo 13273202), PANC1 + BRAF V600E model; base constant parameter 'g1b'
     g2a <- fixed(1.0); label("g2a") # SBML export (Zenodo 13273202), PANC1 + BRAF V600E model; base constant parameter 'g2a'
@@ -880,18 +882,18 @@ Sevrin_2024_rafi_panc1_brafv600e_qsp <- function() {
     k605 <- exp((-(phi * (-log(kon_typ) + log((kd_craf_pperk * kon_typ)))) + (phi * log((kd_craf_pperk * kon_typ))) + ((1 - phi) * log(kon_typ))))
     k606 <- exp((-(phi * (-log(kon_typ) + log(pec) + log((kd_craf_pperk * kon_typ)))) + (phi * log((kd_craf_pperk * kon_typ))) + ((1 - phi) * log(kon_typ))))
     k607 <- exp((-(phi * (-log(kon_typ) + log((kd_egfr_egfr * kon_typ)))) + (phi * log((kd_egfr_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
-    k608 <- exp((-(phi * (log(f) - log(kon_typ) + log((kd_egfr_egfr * kon_typ)))) + (phi * log((kd_egfr_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
-    k609 <- exp((-(phi * (log(g) - log(kon_typ) + log((kd_egfr_egfr * kon_typ)))) + (phi * log((kd_egfr_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
-    k610 <- exp((-(phi * (log((f ^ 2)) - log(kon_typ) + log((kd_egfr_egfr * kon_typ)))) + (phi * log((kd_egfr_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
-    k611 <- exp((-(phi * (log(f) + log(g) - log(kon_typ) + log((kd_egfr_egfr * kon_typ)))) + (phi * log((kd_egfr_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
-    k612 <- exp((-(phi * (log((g ^ 2)) - log(kon_typ) + log((kd_egfr_egfr * kon_typ)))) + (phi * log((kd_egfr_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
-    k613 <- exp((-(phi * (log((f ^ 2)) + log(g) - log(kon_typ) + log((kd_egfr_egfr * kon_typ)))) + (phi * log((kd_egfr_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
-    k614 <- exp((-(phi * (log((g ^ 2)) + log(f) - log(kon_typ) + log((kd_egfr_egfr * kon_typ)))) + (phi * log((kd_egfr_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
-    k615 <- exp((-(phi * (log((f ^ 2)) + log((g ^ 2)) - log(kon_typ) + log((kd_egfr_egfr * kon_typ)))) + (phi * log((kd_egfr_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
+    k608 <- exp((-(phi * (log(cooperativity_f) - log(kon_typ) + log((kd_egfr_egfr * kon_typ)))) + (phi * log((kd_egfr_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
+    k609 <- exp((-(phi * (log(cooperativity_g) - log(kon_typ) + log((kd_egfr_egfr * kon_typ)))) + (phi * log((kd_egfr_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
+    k610 <- exp((-(phi * (log((cooperativity_f ^ 2)) - log(kon_typ) + log((kd_egfr_egfr * kon_typ)))) + (phi * log((kd_egfr_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
+    k611 <- exp((-(phi * (log(cooperativity_f) + log(cooperativity_g) - log(kon_typ) + log((kd_egfr_egfr * kon_typ)))) + (phi * log((kd_egfr_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
+    k612 <- exp((-(phi * (log((cooperativity_g ^ 2)) - log(kon_typ) + log((kd_egfr_egfr * kon_typ)))) + (phi * log((kd_egfr_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
+    k613 <- exp((-(phi * (log((cooperativity_f ^ 2)) + log(cooperativity_g) - log(kon_typ) + log((kd_egfr_egfr * kon_typ)))) + (phi * log((kd_egfr_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
+    k614 <- exp((-(phi * (log((cooperativity_g ^ 2)) + log(cooperativity_f) - log(kon_typ) + log((kd_egfr_egfr * kon_typ)))) + (phi * log((kd_egfr_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
+    k615 <- exp((-(phi * (log((cooperativity_f ^ 2)) + log((cooperativity_g ^ 2)) - log(kon_typ) + log((kd_egfr_egfr * kon_typ)))) + (phi * log((kd_egfr_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
     k616 <- exp((-(phi * (-log(kon_typ) + log((kd_egfr_grb2 * kon_typ)))) + (phi * log((kd_egfr_grb2 * kon_typ))) + ((1 - phi) * log(kon_typ))))
     k617 <- exp((-(phi * (-log(kon_typ) + log((kd_egf_egfr * kon_typ)))) + (phi * log((kd_egf_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
-    k618 <- exp((-(phi * (log(f) - log(kon_typ) + log((kd_egf_egfr * kon_typ)))) + (phi * log((kd_egf_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
-    k619 <- exp((-(phi * (log((f ^ 2)) - log(f) - log(kon_typ) + log((kd_egf_egfr * kon_typ)))) + (phi * log((kd_egf_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
+    k618 <- exp((-(phi * (log(cooperativity_f) - log(kon_typ) + log((kd_egf_egfr * kon_typ)))) + (phi * log((kd_egf_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
+    k619 <- exp((-(phi * (log((cooperativity_f ^ 2)) - log(cooperativity_f) - log(kon_typ) + log((kd_egf_egfr * kon_typ)))) + (phi * log((kd_egf_egfr * kon_typ))) + ((1 - phi) * log(kon_typ))))
     Ea0_ARAF_ARAF <- (-(phi * log((kd_araf_araf * kon_typ))) - ((1 - phi) * log(kon_typ)))
     Ea0_ARAF_RAFi1 <- (-(phi * log((kd_araf_rafi1 * kon_typ))) - ((1 - phi) * log(kon_typ)))
     Ea0_ARAF_RAFi2 <- (-(phi * log((kd_araf_rafi2 * kon_typ))) - ((1 - phi) * log(kon_typ)))
@@ -944,7 +946,7 @@ Sevrin_2024_rafi_panc1_brafv600e_qsp <- function() {
     Gf_RASgtp_BRAF <- (-log(kon_typ) + log((kd_rasgtp_braf * kon_typ)))
     Gf_RASgtp_CRAF <- (-log(kon_typ) + log((kd_rasgtp_craf * kon_typ)))
     Gf_diff_V600E_dim <- log(diff_v600e_dim)
-    Gf_f <- log(f)
+    Gf_f <- log(cooperativity_f)
     Gf_fa <- log(fa)
     Gf_fa_g1a <- (log(fa) + log(g1a))
     Gf_fa_g1a_g2a <- (log(fa) + log(g1a) + log(g2a))
@@ -953,15 +955,15 @@ Sevrin_2024_rafi_panc1_brafv600e_qsp <- function() {
     Gf_fb_g1b <- (log(fb) + log(g1b))
     Gf_fb_g1b_g2b <- (log(fb) + log(g1b) + log(g2b))
     Gf_fb_g2b <- (log(fb) + log(g2b))
-    Gf_ff <- log((f ^ 2))
-    Gf_g <- log(g)
+    Gf_ff <- log((cooperativity_f ^ 2))
+    Gf_g <- log(cooperativity_g)
     Gf_g1a <- log(g1a)
     Gf_g1b <- log(g1b)
     Gf_g2a <- log(g2a)
     Gf_g2b <- log(g2b)
     Gf_g3a <- log(g3a)
     Gf_g3b <- log(g3b)
-    Gf_gg <- log((g ^ 2))
+    Gf_gg <- log((cooperativity_g ^ 2))
     Gf_mTOR_mTORi <- (-log(kon_typ) + log((kd_mtor_mtori * kon_typ)))
     Gf_p1 <- log(p1)
     Gf_p2 <- log(p2)
@@ -2711,18 +2713,18 @@ Sevrin_2024_rafi_panc1_brafv600e_qsp <- function() {
     k1258 <- exp(((phi * log((kd_craf_pperk * kon_typ))) + ((1 - phi) * (-log(kon_typ) + log((kd_craf_pperk * kon_typ)))) + ((1 - phi) * log(kon_typ))))
     k1259 <- exp(((phi * log((kd_craf_pperk * kon_typ))) - ((1 - phi) * (log(kon_typ) - log(pec) - log((kd_craf_pperk * kon_typ)))) + ((1 - phi) * log(kon_typ))))
     k1260 <- exp(((phi * log((kd_egfr_egfr * kon_typ))) + ((1 - phi) * (-log(kon_typ) + log((kd_egfr_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
-    k1261 <- exp(((phi * log((kd_egfr_egfr * kon_typ))) - ((1 - phi) * (-log(f) + log(kon_typ) - log((kd_egfr_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
-    k1262 <- exp(((phi * log((kd_egfr_egfr * kon_typ))) - ((1 - phi) * (-log(g) + log(kon_typ) - log((kd_egfr_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
-    k1263 <- exp(((phi * log((kd_egfr_egfr * kon_typ))) - ((1 - phi) * (-log((f ^ 2)) + log(kon_typ) - log((kd_egfr_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
-    k1264 <- exp(((phi * log((kd_egfr_egfr * kon_typ))) - ((1 - phi) * (-log(f) - log(g) + log(kon_typ) - log((kd_egfr_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
-    k1265 <- exp(((phi * log((kd_egfr_egfr * kon_typ))) - ((1 - phi) * (-log((g ^ 2)) + log(kon_typ) - log((kd_egfr_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
-    k1266 <- exp(((phi * log((kd_egfr_egfr * kon_typ))) - ((1 - phi) * (-log((f ^ 2)) - log(g) + log(kon_typ) - log((kd_egfr_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
-    k1267 <- exp(((phi * log((kd_egfr_egfr * kon_typ))) - ((1 - phi) * (-log((g ^ 2)) - log(f) + log(kon_typ) - log((kd_egfr_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
-    k1268 <- exp(((phi * log((kd_egfr_egfr * kon_typ))) - ((1 - phi) * (-log((f ^ 2)) - log((g ^ 2)) + log(kon_typ) - log((kd_egfr_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
+    k1261 <- exp(((phi * log((kd_egfr_egfr * kon_typ))) - ((1 - phi) * (-log(cooperativity_f) + log(kon_typ) - log((kd_egfr_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
+    k1262 <- exp(((phi * log((kd_egfr_egfr * kon_typ))) - ((1 - phi) * (-log(cooperativity_g) + log(kon_typ) - log((kd_egfr_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
+    k1263 <- exp(((phi * log((kd_egfr_egfr * kon_typ))) - ((1 - phi) * (-log((cooperativity_f ^ 2)) + log(kon_typ) - log((kd_egfr_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
+    k1264 <- exp(((phi * log((kd_egfr_egfr * kon_typ))) - ((1 - phi) * (-log(cooperativity_f) - log(cooperativity_g) + log(kon_typ) - log((kd_egfr_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
+    k1265 <- exp(((phi * log((kd_egfr_egfr * kon_typ))) - ((1 - phi) * (-log((cooperativity_g ^ 2)) + log(kon_typ) - log((kd_egfr_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
+    k1266 <- exp(((phi * log((kd_egfr_egfr * kon_typ))) - ((1 - phi) * (-log((cooperativity_f ^ 2)) - log(cooperativity_g) + log(kon_typ) - log((kd_egfr_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
+    k1267 <- exp(((phi * log((kd_egfr_egfr * kon_typ))) - ((1 - phi) * (-log((cooperativity_g ^ 2)) - log(cooperativity_f) + log(kon_typ) - log((kd_egfr_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
+    k1268 <- exp(((phi * log((kd_egfr_egfr * kon_typ))) - ((1 - phi) * (-log((cooperativity_f ^ 2)) - log((cooperativity_g ^ 2)) + log(kon_typ) - log((kd_egfr_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
     k1269 <- exp(((phi * log((kd_egfr_grb2 * kon_typ))) + ((1 - phi) * (-log(kon_typ) + log((kd_egfr_grb2 * kon_typ)))) + ((1 - phi) * log(kon_typ))))
     k1270 <- exp(((phi * log((kd_egf_egfr * kon_typ))) + ((1 - phi) * (-log(kon_typ) + log((kd_egf_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
-    k1271 <- exp(((phi * log((kd_egf_egfr * kon_typ))) - ((1 - phi) * (-log(f) + log(kon_typ) - log((kd_egf_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
-    k1272 <- exp(((phi * log((kd_egf_egfr * kon_typ))) - ((1 - phi) * (-log((f ^ 2)) + log(f) + log(kon_typ) - log((kd_egf_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
+    k1271 <- exp(((phi * log((kd_egf_egfr * kon_typ))) - ((1 - phi) * (-log(cooperativity_f) + log(kon_typ) - log((kd_egf_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
+    k1272 <- exp(((phi * log((kd_egf_egfr * kon_typ))) - ((1 - phi) * (-log((cooperativity_f ^ 2)) + log(cooperativity_f) + log(kon_typ) - log((kd_egf_egfr * kon_typ)))) + ((1 - phi) * log(kon_typ))))
     k1273 <- exp(((phi * log((kd_grb2_sos * kon_typ))) + ((1 - phi) * (-log(kon_typ) + log((kd_grb2_sos * kon_typ)))) + ((1 - phi) * log(kon_typ))))
     k1274 <- exp(((phi * log((kd_grb2_sos * kon_typ))) - ((1 - phi) * (log(kon_typ) - log(p4) - log((kd_grb2_sos * kon_typ)))) + ((1 - phi) * log(kon_typ))))
     k1275 <- exp(((phi * log((kd_irs_pi3k * kon_typ))) + ((1 - phi) * (-log(kon_typ) + log((kd_irs_pi3k * kon_typ)))) + ((1 - phi) * log(kon_typ))))
