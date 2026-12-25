@@ -5782,6 +5782,8 @@ navbar:
         href: articles/CarlssonPetri_2015_liraglutide.html
       - text: "Liraglutide (CarlssonPetri 2021)"
         href: articles/CarlssonPetri_2021_liraglutide.html
+      - text: "Liraglutide (FDA 2019)"
+        href: articles/FDA_2019_liraglutide.html
       - text: "Liraglutide (Overgaard 2016)"
         href: articles/Overgaard_2016_liraglutide.html
       - text: "Liraglutide (Watson 2010)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2019_liraglutide
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat

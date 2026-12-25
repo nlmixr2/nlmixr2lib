@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2019 liraglutide (`FDA_2019_liraglutide`; FDA Pediatric Clinical Pharmacology Review, NDA 022341 SUPPL-31, approved 2019-06-17) -- sponsor-fitted one-compartment population PK model in pediatric (10 to <18 years) and adult patients with type 2 diabetes mellitus across four pooled clinical trials (NN2211-3659, NN2211-1800, NN2211-3534, NN2211-3673).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
