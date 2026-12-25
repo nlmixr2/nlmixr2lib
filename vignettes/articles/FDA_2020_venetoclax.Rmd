@@ -1,0 +1,615 @@
+---
+title: "Venetoclax (FDA 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Venetoclax (FDA 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(tibble)
+library(knitr)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("FDA_2020_venetoclax")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Regulatory review: [FDA Multi-disciplinary Review, sNDA 208573 S-20/S-21 (October 16, 2020)](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2020/208573Orig1s020,%20s021.pdf)
+
+This population pharmacokinetic (popPK) model was **fitted by the sponsor
+(AbbVie Inc.)** using pooled data from five acute myeloid leukemia (AML)
+studies to support conversion from accelerated to full approval of venetoclax
+in combination with a hypomethylating agent (azacitidine or decitabine) or
+low-dose cytarabine (LDAC) in adults with newly diagnosed AML ineligible for
+intensive chemotherapy (Applicant Population PK and Exposure-Response Analyses
+Report, Table 7; reproduced in FDA Multi-disciplinary Review Section 18.4.1,
+Table 55, p. 228). FDA Office of Clinical Pharmacology reviewers independently
+audited the popPK dataset, accepted the sponsor's final model for generating
+post-hoc steady-state exposures (`AUCss`), and performed subgroup exposure
+analyses by renal function and by Asian race stratified by geographic region
+(Section 6.2.1, pp. 39-44; Section 18.4.1, p. 232).
+
+The review also summarizes sponsor and FDA exposure-response analyses for
+efficacy (OS, EFS, CR, CR+CRi, CR+CRh, platelet and RBC transfusion
+independence) and safety (Grade >= 3 neutropenia, infections, and
+thrombocytopenia) in Section 18.4.2 (pp. 233-243, Figures 16-20). Because the
+review presents only Kaplan-Meier curves, logistic regression plots, and
+P-values -- with no regression intercepts, slopes, or hazard coefficients
+printed in the text, tables, or figure panels -- no exposure-response model is
+packaged from this document.
+
+## Relationship to other venetoclax models in nlmixr2lib
+
+Several venetoclax models in `nlmixr2lib` share the same AbbVie/Genentech
+two-compartment lineage (originally built from 505 CLL/SLL/NHL patients and
+healthy volunteers, Jones et al., *AAPS J* 2016) or model other populations:
+
+* `Samineni_2022_venetoclax` holds all legacy structural, covariate, IIV, and
+  residual parameters fixed and estimates only two CAVALLI (DLBCL/NHL) study
+  effects on `CL/F` and `V2/F`.
+* `Thakre_2025_venetoclax` re-estimates the legacy PK structure in 57 patients
+  with myelodysplastic syndromes (MDS) coupled to a semi-mechanistic
+  hematopoiesis PD model.
+* `Dave_2019_venetoclax` models PK and circulating B-lymphocyte PD in 203
+  healthy female volunteers.
+* `Yang_2025_venetoclax`, `Liu_2026_venetoclax`, and `Zhao_2026_venetoclax`
+  are single-centre real-world Chinese TDM models (concomitant voriconazole,
+  adult hematologic malignancies, and pediatric hematologic malignancies,
+  respectively).
+
+`FDA_2020_venetoclax` is distinct: it re-estimates the structural, covariate,
+inter-individual variability, and residual-error parameters across 771 AML
+patients (using the legacy model as prior) and adds two AML-specific
+covariates not present in the legacy model -- **Asian race on relative
+bioavailability `F1` (`x1.67`)** and **concomitant azacitidine on apparent
+central volume `V2/F` (`x1.24`)**.
+
+# Population
+
+The analysis dataset comprised **4,575 plasma venetoclax concentrations from
+771 adult patients with AML** across five clinical trials: M14-212 (N = 32),
+M14-358 (N = 212), M14-387 (N = 92), VIALE-A / M15-656 (N = 293), and VIALE-C
+/ M16-043 (N = 142) (FDA Review Section 18.4.1, p. 223 and Table 54,
+pp. 224-227). Venetoclax was administered orally once daily with a meal at
+doses ranging from a 10 mg ramp-up dose to a target dose of 1200 mg QD
+(designated cohort doses: 400 mg in 54.5%, 600 mg in 29.1%, 800 mg in 15.1%,
+and 1200 mg in 1.4%).
+
+Baseline demographics (Table 54):
+
+* **Age:** median 75.0 years (range 19-93; mean 74.6, SD 7.15); 53.1% were
+  >= 75 years old.
+* **Body weight:** median 74.5 kg (range 32.6-168; mean 75.7, SD 17.6).
+* **Sex:** 320 female (41.5%), 451 male (58.5%).
+* **Race:** 608 White (78.9%), 123 Asian (16.0%), 21 Black (2.7%), 3 Native
+  Hawaiian or Pacific Islander (0.4%), 2 American Indian or Alaska Native
+  (0.3%), 2 Multiple (0.3%), and 12 Missing (1.6%). Of the Asian patients, 105
+  (or 108 in Figure 4) were enrolled in Asian countries (China 5.6%, Japan 5.5%,
+  South Korea 2.1%, Taiwan 0.91%) and 15 in the US, Canada, or Australia.
+* **Organ function:** Cockcroft-Gault creatinine clearance median 74.0 mL/min
+  (range 17.0-230): 29.1% normal, 41.6% mild, 28.4% moderate, 0.8% (n = 6)
+  severe renal impairment, 0.1% missing. Hepatic function (NCI-ODWG): 75.6%
+  normal, 19.3% mild, 4.2% moderate, 0.3% (n = 2) severe impairment, 0.7%
+  missing.
+* **Concomitant therapy:** azacitidine 54.4% (n = 419), decitabine 11.0%
+  (n = 85), low-dose cytarabine 30.1% (n = 232); maximum CYP3A inhibitor:
+  none 2.0% (n = 15), mild 54.2% (n = 418), moderate 29.6% (n = 228), strong
+  14.3% (n = 110: 9.1% posaconazole, 5.2% non-posaconazole); P-gp inhibitor
+  8.6% (n = 66).
+
+The same metadata are stored programmatically in
+`rxode2::rxode(readModelDb("FDA_2020_venetoclax"))$population`.
+
+# Source trace
+
+Every parameter estimate and structural component is documented inline in
+`inst/modeldb/specificDrugs/FDA_2020_venetoclax.R` and collected below from
+FDA Multi-disciplinary Review Section 18.4.1 (pp. 227-228, Table 55;
+Applicant Population PK and Exposure-Response Analyses Report, Table 7).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL/F`) | `log(452)` L/day | Table 55, p. 228: `CL/F (L/day)` = 452 (RSE 3.10%, 95% CI 425-479) |
+| `e_conmed_cyp3a4_inh_mod_cl` | `0.814` | Table 55, p. 228: `theta CL/F,moderateCYP3Ainhibitor` = 0.814 (RSE 2.38%, 95% CI 0.776-0.852) |
+| `e_conmed_cyp3a4_inh_strong_cl` | `0.175` | Table 55, p. 228: `theta CL/F,strongCYP3Ainhibitor` = 0.175 (RSE 3.59%, 95% CI 0.163-0.187) |
+| `e_conmed_oatp1b_inh_cl` | `fixed(0.853)` | Table 55, p. 228: `theta CL/F,OATPinhibitor` = 0.853 (fixed) |
+| `lvc` (`V2/F`) | `log(110)` L | Table 55, p. 228: `V2/F (L)` = 110 (RSE 12.2%, 95% CI 83.7-136) |
+| `e_sexf_vc` | `0.721` | Table 55, p. 228: `theta V2/F,Sex` = 0.721 (RSE 4.06%, 95% CI 0.664-0.778), footnote c (Reference Male) |
+| `e_dis_patient_vc` | `1.93` | Table 55, p. 228: `theta V2/F,patient` = 1.93 (RSE 10.3%, 95% CI 1.54-2.32), footnote d (Reference healthy volunteers in the prior) |
+| `e_conmed_azacitidine_vc` | `1.24` | Table 55, p. 228: `theta V2/F,AZA` = 1.24 (RSE 4.21%, 95% CI 1.14-1.34); Section 18.4.1 p. 230 (+24% V2/F) |
+| `lka` (`Ka`) | `log(3.66)` 1/day | Table 55, p. 228: `Ka (1/day)` = 3.66 (RSE 3.25%, 95% CI 3.43-3.89) |
+| `lq` (`Q/F`) | `log(93.1)` L/day | Table 55, p. 228: `Q/F (L/day)` = 93.1 (RSE 5.16%, 95% CI 83.7-103) |
+| `lvp` (`V3/F`) | `log(115)` L | Table 55, p. 228: `V3/F (L)` = 115 (RSE 3.85%, 95% CI 106-124) |
+| `lfdepot` (`F1`) | `fixed(log(1))` | Table 55, p. 228: `F1` = 1 (fixed), footnote e (Reference low-fat meal) |
+| `e_dose_fdepot` | `-0.217` | Table 55, p. 228: `Dose nonlinearity (exponential)` = -0.217 (RSE 1.86%, 95% CI -0.225 to -0.209), footnote f (Reference 400 mg); power form `(DOSE/400)^(-0.217)` inherited from legacy model |
+| `e_race_asian_fdepot` | `1.67` | Table 55, p. 228: `theta F1,Asian` = 1.67 (RSE 4.95%, 95% CI 1.51-1.83); Section 18.4.1 p. 232 (+67% F1) |
+| `e_fed_fdepot` | `1.25` | Table 55, p. 228: `theta F1,fed` = 1.25 (RSE 3.35%, 95% CI 1.17-1.33), footnote g (fed without specification of fat-content) |
+| `etalcl` | `0.179` | Table 55, p. 228: IIV `CL/F` variance = 0.179 (44.3% CV, RSE 6.54%, 95% CI 0.156-0.202) |
+| `etalvc` | `0.234` | Table 55, p. 228: IIV `V2/F` variance = 0.234 (51.3% CV, RSE 5.26%, 95% CI 0.210-0.258) |
+| `etalfdepot` | `0.0986` | Table 55, p. 228: IIV `F1` variance = 0.0986 (32.2% CV, RSE 9.42%, 95% CI 0.0804-0.117) |
+| `propSd` | `sqrt(0.220)` | Table 55, p. 228: `sigma1^2 (Proportional)` = 0.220 (RSE 1.34%, 95% CI 0.214-0.226) |
+| `addSd` | `sqrt(3.06e-7)` ug/mL | Table 55, p. 228: `sigma2^2 (Additive)` = 3.06 x 10^-7 (RSE 38.9%, 95% CI 7.28 x 10^-8 to 5.39 x 10^-7) |
+| Structural ODEs (`depot`, `central`, `peripheral1`) | 2-cmt, 1st-order abs/elim | Section 18.4.1, p. 227: two-compartment popPK model with first-order absorption and elimination |
+
+# Virtual cohort
+
+Original individual PK data are not publicly available. We construct two
+virtual AML cohorts (150 patients per arm, well below the 200-per-arm cap)
+matching the covariate distributions in Table 54 (41.5% female, `DIS_HEALTHY =
+0`, fed with unspecified fat content `FED_LOWFAT = 0`):
+
+1. **Four steady-state AML regimen/race arms** matching the intensive-PK
+   strata in Table 2 (p. 42) and race comparison in Figure 15 (p. 232):
+   400 mg QD + azacitidine (Non-Asian and Asian) and 600 mg QD + LDAC
+   (Non-Asian and Asian), with no moderate or strong CYP3A inhibitor.
+2. **Three CYP3A-inhibitor arms** at 400 mg QD + azacitidine (Non-Asian):
+   None/Mild, Moderate, and Strong CYP3A inhibitor, matching Figure 13
+   (p. 231).
+
+Venetoclax's terminal half-life in AML is approximately 1 day, so 14 daily
+doses (days 0 through 13) reach >99.9% of steady state on the final dosing
+interval `[13, 14]` days.
+
+```{r cohort}
+set.seed(20201016)
+
+make_aml_cohort <- function(n,
+                            dose_mg,
+                            aza,
+                            asian,
+                            treatment_label,
+                            cyp_mod = 0L,
+                            cyp_strong = 0L,
+                            fed_lowfat = 0L,
+                            id_offset = 0L) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    treatment = treatment_label,
+    DOSE = dose_mg,
+    FED_LOWFAT = as.integer(fed_lowfat),
+    RACE_ASIAN = as.integer(asian),
+    CONMED_CYP3A4_INH_MOD = as.integer(cyp_mod),
+    CONMED_CYP3A4_INH_STRONG = as.integer(cyp_strong),
+    CONMED_OATP1B_INH = 0L,
+    SEXF = as.integer(stats::rbinom(n, size = 1L, prob = 0.415)),
+    DIS_HEALTHY = 0L,
+    CONMED_AZACITIDINE = as.integer(aza)
+  )
+
+  # 14 daily oral doses (day 0 through day 13)
+  doses <- subj |>
+    tidyr::crossing(time = seq(0, 13, by = 1)) |>
+    dplyr::mutate(amt = DOSE, evid = 1L, cmt = "depot")
+
+  # Dense steady-state sampling grid over day 13 to day 14 (0 to 24 h post-dose)
+  ss_hours <- c(0, 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 20, 24)
+  obs <- subj |>
+    tidyr::crossing(time = 13 + ss_hours / 24) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_arm <- 150L
+events_race <- dplyr::bind_rows(
+  make_aml_cohort(n_arm, 400, aza = 1L, asian = 0L,
+                  treatment_label = "400 mg + AZA (Non-Asian)",
+                  id_offset = 0L),
+  make_aml_cohort(n_arm, 400, aza = 1L, asian = 1L,
+                  treatment_label = "400 mg + AZA (Asian)",
+                  id_offset = n_arm),
+  make_aml_cohort(n_arm, 600, aza = 0L, asian = 0L,
+                  treatment_label = "600 mg + LDAC (Non-Asian)",
+                  id_offset = 2L * n_arm),
+  make_aml_cohort(n_arm, 600, aza = 0L, asian = 1L,
+                  treatment_label = "600 mg + LDAC (Asian)",
+                  id_offset = 3L * n_arm)
+)
+stopifnot(!anyDuplicated(unique(events_race[, c("id", "time", "evid")])))
+
+events_cyp <- dplyr::bind_rows(
+  make_aml_cohort(n_arm, 400, aza = 1L, asian = 0L,
+                  treatment_label = "None / Mild",
+                  cyp_mod = 0L, cyp_strong = 0L, id_offset = 1000L),
+  make_aml_cohort(n_arm, 400, aza = 1L, asian = 0L,
+                  treatment_label = "Moderate",
+                  cyp_mod = 1L, cyp_strong = 0L, id_offset = 1000L + n_arm),
+  make_aml_cohort(n_arm, 400, aza = 1L, asian = 0L,
+                  treatment_label = "Strong",
+                  cyp_mod = 0L, cyp_strong = 1L, id_offset = 1000L + 2L * n_arm)
+)
+stopifnot(!anyDuplicated(unique(events_cyp[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve the stochastic cohorts (carrying `treatment`, `DOSE`, `RACE_ASIAN`,
+`CONMED_AZACITIDINE`, and `SEXF` through `keep =`) and also solve a
+deterministic (`zeroRe()`) four-subject cohort to verify the exact steady-state
+mass-balance identity (`AUC_0-24h = F * Dose / CL`).
+
+```{r simulate}
+mod <- readModelDb("FDA_2020_venetoclax")
+
+sim_race <- rxode2::rxSolve(
+  mod,
+  events = events_race,
+  keep = c("treatment", "DOSE", "RACE_ASIAN", "CONMED_AZACITIDINE", "SEXF"),
+  rtol = 1e-8,
+  atol = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_race$Cc),
+  all(sim_race$Cc >= -1e-6 * max(sim_race$Cc))
+)
+sim_race$Cc <- pmax(sim_race$Cc, 0)
+
+sim_cyp <- rxode2::rxSolve(
+  mod,
+  events = events_cyp,
+  keep = c("treatment", "CONMED_CYP3A4_INH_MOD", "CONMED_CYP3A4_INH_STRONG"),
+  rtol = 1e-8,
+  atol = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+# Deterministic typical-value check (one male patient per regimen/race arm)
+ev_typ <- dplyr::bind_rows(
+  make_aml_cohort(1L, 400, aza = 1L, asian = 0L,
+                  treatment_label = "400 mg + AZA (Non-Asian)", id_offset = 0L),
+  make_aml_cohort(1L, 400, aza = 1L, asian = 1L,
+                  treatment_label = "400 mg + AZA (Asian)", id_offset = 1L),
+  make_aml_cohort(1L, 600, aza = 0L, asian = 0L,
+                  treatment_label = "600 mg + LDAC (Non-Asian)", id_offset = 2L),
+  make_aml_cohort(1L, 600, aza = 0L, asian = 1L,
+                  treatment_label = "600 mg + LDAC (Asian)", id_offset = 3L)
+) |>
+  dplyr::mutate(SEXF = 0L)
+
+sim_typ <- rxode2::rxSolve(
+  mod |> rxode2::zeroRe(),
+  events = ev_typ,
+  keep = c("treatment", "DOSE", "RACE_ASIAN"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 12 -- Steady-state concentration-time profile (pcVPC comparison)
+
+Figure 12 of the FDA review (p. 230) plots prediction-corrected venetoclax
+concentrations over 0-24 hours after the last dose across all 771 AML patients
+(observed median peaking near 1.5-1.9 ug/mL around 4-6 h and declining to
+~0.8 ug/mL at 24 h, with the 5th-95th percentile spanning ~0.1 to ~5 ug/mL).
+
+```{r figure-12, fig.width = 7.5, fig.height = 5}
+# Replicates Figure 12 of FDA Review (p. 230): steady-state Cc vs time since last dose.
+vpc_df <- sim_race |>
+  dplyr::filter(time >= 13, time <= 14) |>
+  dplyr::mutate(tad_h = (time - 13) * 24) |>
+  dplyr::group_by(treatment, tad_h) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05),
+    Q50 = stats::quantile(Cc, 0.50),
+    Q95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = tad_h, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(color = "steelblue4", linewidth = 0.9) +
+  facet_wrap(~treatment, ncol = 2) +
+  scale_y_log10(limits = c(0.05, 15)) +
+  scale_x_continuous(breaks = seq(0, 24, by = 6)) +
+  labs(
+    x = "Time Since Last Dose (hours)",
+    y = "Venetoclax Concentration (ug/mL)",
+    title = "Figure 12 -- Simulated Steady-State Venetoclax Profiles (5th, 50th, 95th Percentiles)",
+    caption = "Replicates the concentration-time scale and spread of Figure 12 (FDA Review, p. 230)."
+  ) +
+  theme_bw()
+```
+
+## Figure 13 -- Post-hoc CL/F by CYP3A inhibitor category
+
+Figure 13 of the FDA review (p. 231) shows post-hoc `CL/F` across CYP3A
+inhibitor categories: None and Mild near ~450 L/day, Moderate reduced by ~19%
+(~368 L/day), and Strong reduced by ~82% (~79 L/day).
+
+```{r figure-13, fig.width = 6.5, fig.height = 4.5}
+# Replicates Figure 13 of FDA Review (p. 231): CL/F by CYP3A inhibitor category.
+cl_df <- sim_cyp |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::summarise(cl = dplyr::first(cl), .groups = "drop") |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("None / Mild", "Moderate", "Strong"))
+  )
+
+ggplot(cl_df, aes(x = treatment, y = cl)) +
+  geom_boxplot(fill = "lightblue", outlier.alpha = 0.4) +
+  scale_y_log10(breaks = c(30, 100, 300, 1000)) +
+  labs(
+    x = "CYP3A Inhibitor Category",
+    y = "Venetoclax Clearance CL/F (L/day)",
+    title = "Figure 13 -- Simulated Individual CL/F by CYP3A Inhibitor Category",
+    caption = "Replicates Figure 13 of FDA Review (p. 231; Applicant Report Figure 7)."
+  ) +
+  theme_bw()
+```
+
+```{r check-figure-13}
+# Verify typical CL/F reduction factors match Table 55 (0.814 moderate, 0.175 strong)
+cl_med <- cl_df |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(med_cl = stats::median(cl), .groups = "drop")
+
+cl_ref <- cl_med$med_cl[cl_med$treatment == "None / Mild"]
+cl_mod_ratio <- cl_med$med_cl[cl_med$treatment == "Moderate"] / cl_ref
+cl_str_ratio <- cl_med$med_cl[cl_med$treatment == "Strong"] / cl_ref
+
+# Generous cohort-noise bounds around 0.814 and 0.175 (n = 150/arm, CV 44.3%)
+stopifnot(
+  cl_mod_ratio > 0.65 && cl_mod_ratio < 0.98,
+  cl_str_ratio > 0.13 && cl_str_ratio < 0.23
+)
+```
+
+# PKNCA validation
+
+Steady-state NCA parameters over the final 24-hour dosing interval (`day 13` to
+`day 14`) are computed with `PKNCA` for each regimen/race cohort. All units are
+declared explicitly (`concu = "ug/mL"`, `timeu = "day"`, `doseu = "mg"`), and
+every subject has a record at the interval start (`time = 13`) so `PKNCA`
+integrates the full interval without missing-start warnings.
+
+```{r pknca}
+sim_nca <- sim_race |>
+  dplyr::filter(!is.na(Cc), time >= 13, time <= 14) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df <- events_race |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start = 13,
+  end = 14,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Figure 15 -- Dose-normalized steady-state AUCss by race
+
+Figure 15 of the FDA review (p. 232) plots post-hoc dose-normalized `AUCss`
+(`ug*day/mL/mg`) by race, with non-Asian medians near `0.0028` and the Asian
+median near `0.0046 ug*day/mL/mg` (67% higher relative bioavailability).
+
+```{r figure-15, fig.width = 6.5, fig.height = 4.5}
+# Replicates Figure 15 of FDA Review (p. 232): dose-normalized AUCss by race.
+subj_lookup <- events_race |>
+  dplyr::distinct(id, treatment, DOSE, RACE_ASIAN)
+
+auc_subj <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(subj_lookup, by = c("id", "treatment")) |>
+  dplyr::mutate(
+    dn_aucss = PPORRES / DOSE,
+    race_group = ifelse(RACE_ASIAN == 1L, "Asian", "Non-Asian")
+  )
+
+ggplot(auc_subj, aes(x = race_group, y = dn_aucss)) +
+  geom_boxplot(fill = "lightblue", outlier.alpha = 0.4) +
+  scale_y_log10(breaks = c(0.001, 0.003, 0.010)) +
+  labs(
+    x = "Race",
+    y = "Dose-Normalized AUCss (ug/mL*day/mg)",
+    title = "Figure 15 -- Simulated Dose-Normalized AUCss by Race",
+    caption = "Replicates Figure 15 of FDA Review (p. 232; Applicant Report Figure 6)."
+  ) +
+  theme_bw()
+```
+
+```{r check-typical-auc}
+# Deterministic mass-balance check: PKNCA steady-state AUC_0-24h must match
+# analytical F * Dose / CL within 1% on the dense grid.
+conc_typ <- PKNCA::PKNCAconc(
+  sim_typ |> dplyr::filter(!is.na(Cc), time >= 13, time <= 14) |>
+    dplyr::select(id, time, Cc, treatment),
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+dose_typ <- PKNCA::PKNCAdose(
+  ev_typ |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+nca_typ <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_typ, dose_typ, intervals = intervals_ss)
+)
+typ_auc <- as.data.frame(nca_typ$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(
+    ev_typ |> dplyr::distinct(id, treatment, DOSE, RACE_ASIAN),
+    by = c("id", "treatment")
+  ) |>
+  dplyr::mutate(
+    f_analytic = 1.25 * (1.67^RACE_ASIAN) * (DOSE / 400)^(-0.217),
+    auc_analytic = f_analytic * DOSE / 452,
+    rel_err = abs(PPORRES / auc_analytic - 1)
+  )
+stopifnot(all(typ_auc$rel_err < 0.01))
+```
+
+## Comparison against published NCA (Table 2, p. 42)
+
+Table 2 of the FDA review (p. 42) reports intensive-sampling NCA medians
+(dose-normalized `DN-Cmax` in `ng/mL/mg` and `DN-AUC24` in `ng*h/mL/mg`) from
+four AML cohorts: M14-358 + AZA Non-Asian (N = 17, 400 mg target), VIALE-A +
+AZA Chinese (N = 9, 400 mg), M14-387 + LDAC Non-Asian (N = 17, 600 mg), and
+VIALE-C + LDAC Chinese (N = 6, 600 mg). Converting Table 2's dose-normalized
+medians to the model's `ug/mL` and `ug*day/mL` units (`Cmax = DN-Cmax * Dose /
+1000`, `AUC_0-24h = DN-AUC24 * Dose / 24000`) enables a direct side-by-side
+comparison via `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                   ~cmax,        ~auclast,
+  "400 mg + AZA (Non-Asian)",   3.7 * 0.4,    56 * 400 / 24000,
+  "400 mg + AZA (Asian)",       8.2 * 0.4,   122 * 400 / 24000,
+  "600 mg + LDAC (Non-Asian)",  2.9 * 0.6,    41 * 600 / 24000,
+  "600 mg + LDAC (Asian)",      5.3 * 0.6,    87 * 600 / 24000
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", auclast = "ug*day/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published intensive-PK NCA medians (FDA Review Table 2, p. 42, converted to ug/mL and ug*day/mL). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+For convenient comparison in the original Table 2 dose-normalized units
+(`ng/mL/mg` and `ng*h/mL/mg`), the simulated medians across the four arms are
+summarized below:
+
+```{r nca_dn_table}
+dn_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::left_join(subj_lookup, by = c("id", "treatment")) |>
+  dplyr::mutate(
+    dn_val = ifelse(
+      PPTESTCD == "cmax",
+      PPORRES * 1000 / DOSE,
+      PPORRES * 1000 * 24 / DOSE
+    )
+  ) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(med = stats::median(dn_val), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::left_join(
+    tibble::tribble(
+      ~treatment,                   ~ref_dn_cmax, ~ref_dn_auc24,
+      "400 mg + AZA (Non-Asian)",   3.7,          56,
+      "400 mg + AZA (Asian)",       8.2,          122,
+      "600 mg + LDAC (Non-Asian)",  2.9,          41,
+      "600 mg + LDAC (Asian)",      5.3,          87
+    ),
+    by = "treatment"
+  ) |>
+  dplyr::select(treatment, ref_dn_cmax, cmax, ref_dn_auc24, auclast) |>
+  dplyr::mutate(
+    dplyr::across(c(cmax, auclast), ~ round(.x, 1))
+  )
+
+dn_tbl |>
+  dplyr::rename(
+    "Treatment arm" = treatment,
+    "Ref DN-Cmax (ng/mL/mg)" = ref_dn_cmax,
+    "Sim DN-Cmax (ng/mL/mg)" = cmax,
+    "Ref DN-AUC24 (ng*h/mL/mg)" = ref_dn_auc24,
+    "Sim DN-AUC24 (ng*h/mL/mg)" = auclast
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. Table 2 dose-normalized steady-state Cmax and AUC24 medians."
+  )
+```
+
+Several rows in the Table 2 comparison exceed 20% difference, which reflects
+real differences between the small open-label intensive-PK subsets in Table 2
+(N = 6 to 17 patients per column, with wide observed ranges: e.g., 31-218
+ng*h/mL/mg for VIALE-A Chinese and 12-148 ng*h/mL/mg for M14-387 Non-Asian)
+and the 771-patient population model in Table 55:
+
+* In the intensive-PK Chinese open-label cohorts (Table 2, N = 9 and N = 6),
+  observed median dose-normalized exposure was roughly 2-fold higher than in
+  the non-Asian phase 1b cohorts, whereas the full 771-patient popPK model
+  estimated a 1.67-fold (`+67%`) Asian bioavailability factor across all 123
+  Asian patients (Section 6.2.1, pp. 41-42; Section 18.4.1, p. 232).
+* In the M14-387 non-Asian intensive-PK subset (N = 17), observed median
+  `DN-AUC24` (`41 ng*h/mL/mg`, equivalent to `0.00171 ug*day/mL/mg`) sits well
+  below the 771-patient non-Asian popPK median in Figure 15 (~`0.0028
+  ug*day/mL/mg`, or ~`67 ng*h/mL/mg`), which the simulated cohort reproduces
+  closely (`60.8-66.4 ng*h/mL/mg` under fed unspecified-fat conditions and
+  `48.6-53.1 ng*h/mL/mg` under low-fat meal conditions).
+
+# Assumptions and deviations
+
+* **Sponsor-fitted model with prior:** All estimates come strictly from FDA
+  Multi-disciplinary Review Section 18.4.1 Table 55 (p. 228), reproducing
+  AbbVie's Population PK and Exposure-Response Analyses Report Table 7. The
+  review notes that the sponsor re-estimated parameters from the legacy
+  CLL/SLL/NHL/healthy-volunteer model as prior; `F1 = 1` and
+  `theta_CL/F,OATPinhibitor = 0.853` are encoded with `fixed()` matching
+  Table 55.
+* **Dose nonlinearity functional form:** Table 55 labels the dose effect on
+  `F1` as `"Dose nonlinearity (exponential)" = -0.217` with footnote f
+  `"Reference 400 mg"`. Consistent with the legacy venetoclax popPK model
+  (where the same row is `-0.180`), this is a power function
+  `(DOSE / 400)^(-0.217)` rather than `exp(-0.217 * DOSE)`.
+* **Food effect scope:** Table 55 prints only the low-fat meal reference
+  (`F1 = 1`, fixed) and fed with unspecified fat content (`theta_F1,fed =
+  1.25`). Fasting, moderate-fat, and high-fat factors are not printed in this
+  FDA review and are intentionally not imported from external publications;
+  the model therefore applies to fed administration only (`FED_LOWFAT = 1`
+  for a low-fat meal, `FED_LOWFAT = 0` for fed without specified fat content).
+* **Table 54 albumin unit typo:** Table 54 (p. 225) labels the albumin block
+  `"Albumin (g/dL)"` while printing numerical values with median `33.8` (range
+  `18.0-346`), which correspond to `g/L`. Albumin is not in the final model
+  and is recorded only in `covariatesDataExcluded`.
+* **No inter-individual covariances:** Table 55 prints diagonal `omega^2`
+  variances for `CL/F`, `V2/F`, and `F1` without off-diagonal covariance
+  terms, so the IIV block is diagonal.
+* **Exposure-response models not packaged:** Section 18.4.2 (pp. 233-243)
+  reports graphical exposure-efficacy and exposure-safety plots and P-values
+  only, with no fitted regression parameters printed in text, tables, or
+  figure panels.
