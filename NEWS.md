@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Fenneteau 2009 domperidone whole-body PBPK ([doi:10.1186/1742-4682-6-2](https://doi.org/10.1186/1742-4682-6-2)) -- P-glycoprotein wild-type and mdr1a/1b knockout mice.
+- Add Barbosa 2009 propofol BIS sigmoid Emax models, on-pump (CPB) and off-pump (OPCAB) coronary surgery ([doi:10.1590/S1807-59322009000300012](https://doi.org/10.1590/S1807-59322009000300012)) -- adults having coronary artery bypass graft surgery.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

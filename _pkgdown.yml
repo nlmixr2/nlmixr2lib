@@ -10540,10 +10540,10 @@ navbar:
         href: articles/Kawata_2024_propofol.html
       - text: "Propofol mouse (Shortal 2018)"
         href: articles/Shortal_2018_propofol_mouse.html
-      - text: "Propofol nhpA (Chakravarty 2023)"
-        href: articles/Chakravarty_2023_propofol.html
-      - text: "Propofol nhpB (Chakravarty 2023)"
-        href: articles/Chakravarty_2023_propofol.html
+      - text: "Propofol offpump (Barbosa 2009)"
+        href: articles/Barbosa_2009_propofol.html
+      - text: "Propofol onpump (Barbosa 2009)"
+        href: articles/Barbosa_2009_propofol.html
       - text: "Propofol pbpk (Levitt 2005)"
         href: articles/Levitt_2005_propofol_pbpk.html
       - text: "Propofol rat (Knibbe 2005)"
@@ -14874,6 +14874,7 @@ articles:
   - articles/Baranda_2024_sar439459
   - articles/Barau_2012_mycophenolic_acid
   - articles/Barbolosi_2017_radioiodine
+  - articles/Barbosa_2009_propofol
   - articles/Bardhi_2026_ampicillin_foal
   - articles/Bardol_2025_clonidine_midazolam_sedation
   - articles/Barnett_2018_coproporphyrin_I

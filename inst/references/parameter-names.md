@@ -3168,21 +3168,13 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Chen_2026_danicopan.R` (`rmax_alternative_pathway_activity` = 3.05% against a typical baseline of 29.1%).
 - **Notes:** Do not encode the source's `Imax` as `limax`: that name is an increment, and reading 3.05 as the amount of activity removed would leave a typical patient at about 26% rather than about 3% at full inhibition.
 
-### lrmax_platelet_aggregation (**canonical log-transformed floor level of platelet aggregation under maximal inhibition**)
+### lrmax_bis (**canonical log-transformed minimum attainable Bispectral Index under maximal hypnotic effect**)
 - **Type:** paper-named-param
-- **Role:** Log of the maximal platelet aggregation (%) reached at saturating antiplatelet drug concentration, in the output's own units. A member of the `lrmax_<output>` family: the source estimates the attained level, not the decrement, so the inhibitory term is written `platelet_aggregation = base - (base - rmax) * U^hill / (1 + U^hill)`. Inside `model()` the bare name is `rmax_platelet_aggregation`.
+- **Role:** Log of the minimum Bispectral Index (BIS, a unitless 0-100 processed-EEG sedation index) reached at saturating hypnotic concentration -- the plateau-level counterpart of `le0`/`lrbase` for the `BIS` output. A member of the `lrmax_<output>` family: the source estimates the attained minimum level, not the decrement, so the inhibitory sigmoid is written `BIS = rmax_bis + (e0 - rmax_bis) * ec50^hill / (ec50^hill + conc^hill)`. Inside `model()` the bare name is `rmax_bis`. Log-transformed because the minimum BIS is strictly positive; use the bare `rmax_bis` only where a source makes the value signed or gives it an additive random effect.
 - **Source aliases:**
-  - `Imax` -- Noh 2018 Table 1 and equation image e002 (`E = Base - (Base - Imax) * U^gamma / (U50^gamma + U^gamma)`).
-- **Example models:** `Noh_2018_indobufen.R` (`rmax_platelet_aggregation` = 6.38% against a typical drug-free baseline near 90%, exponential IIV of 98.4% CV).
-- **Notes:** Do not encode the source's `Imax` as `limax`: that name is an increment, and reading 6.38 as the aggregation removed would leave a typical sample near 84% rather than near 6% at full inhibition.
-
-### lrmax_sara (**canonical log-transformed maximum SARA score of a disease-progression model**)
-- **Type:** paper-named-param
-- **Role:** Log of the upper plateau of the Scale for the Assessment and Rating of Ataxia (SARA) total score (0-40 points) that a disease-progression trajectory approaches as the disease advances, in SARA points. A member of the `lrmax_<output>` family: the source estimates the attained level, not the rise above the score at onset, so the curve is written `sara = rmax_sara + (rbase - rmax_sara) * g(t)` with `g(0) = 1` and `g(t) -> 0`. Inside `model()` the bare name is `rmax_sara`.
-- **Source aliases:**
-  - `S_max`, `Smax`, `mu_Smax`, `s_max` -- Hendrickx 2024 Eq. 3, Table II and Zenodo code `growth.log_param`.
-- **Example models:** `Hendrickx_2024_arsacs_sara.R` (`rmax_sara` = 34.3 points in women, with a male-sex effect of +0.08 on the log scale, against a score at onset `rbase` of 8.1 points).
-- **Notes:** Not `lemax`: reading 34.3 as an increment above the score at onset would put the plateau at 42.4, beyond the 40-point ceiling of the scale. The progression span is recovered as `rmax_sara - rbase` when needed.
+  - `Emax`, `EMAX` -- Barbosa 2009 Table 3, defined there as the "minimum BIS value" (the bottom of the GraphPad sigmoid Emax curve), i.e. a level, not an increment.
+- **Example models:** `Barbosa_2009_propofol_onpump.R` (`rmax_bis` = 30.4 against a baseline `e0` = 93) and `Barbosa_2009_propofol_offpump.R` (`rmax_bis` = 38.0 against `e0` = 92).
+- **Notes:** Do not encode the source's "Emax" as `lemax`: that name is an increment, and reading 30.4 as the amount of BIS removed would leave a typical patient near 63 rather than near 30 at full hypnotic effect. Pairs with `le0` (drug-free baseline BIS), `lec50` (half-maximal concentration) and `hill` (the GraphPad natural-scale Hill slope). The `BIS` output canonical is registered in `compartment-names.md`.
 
 ### rmax_lsr28 (**canonical bare maximum attainable level of the log 28-day seizure rate intercept**)
 - **Type:** paper-named-param
