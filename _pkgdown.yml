@@ -9122,6 +9122,10 @@ navbar:
         href: articles/Li_2024_norepinephrine.html
       - text: "Norepinephrine (Oualha 2014)"
         href: articles/Oualha_2014_norepinephrine.html
+      - text: "Norfloxacin pig iv (Chang 2007)"
+        href: articles/Chang_2007_norfloxacin.html
+      - text: "Norfloxacin pig oral (Chang 2007)"
+        href: articles/Chang_2007_norfloxacin.html
       - text: "Nortriptyline (Vos 2025)"
         href: articles/Vos_2025_nortriptyline.html
       - text: "Norvancomycin (Li 2024)"
@@ -15204,7 +15208,7 @@ articles:
   - articles/Chandorkar_2015_ceftolozane_tazobactam
   - articles/ChandraDeb_2024_enrofloxacin_cattle
   - articles/ChandralayamAyyappaMenon_2026_isb2001
-  - articles/Chandrasekaran_2021_staph_aureus
+  - articles/Chang_2007_norfloxacin
   - articles/Chang_2011_PF04455242_prolactin
   - articles/Chang_2019_mAb_brain_pbpk
   - articles/Chang_2021_natalizumab

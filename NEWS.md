@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sinek 2009 doxorubicin and cisplatin tumour-cell PK/PD QSP models ([doi:10.1007/s00285-008-0214-y](https://doi.org/10.1007/s00285-008-0214-y)) -- in vitro / monolayer prototypical tumour cell (cellular multi-compartment uptake, DNA binding and Hill-type cell inhibition).
+- Add Chang 2007 norfloxacin (norfloxacin-glycine acetate) IV and oral PK ([doi:10.4142/jvs.2007.8.4.353](https://doi.org/10.4142/jvs.2007.8.4.353)) -- healthy male pigs.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
