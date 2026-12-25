@@ -2326,6 +2326,14 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Chan_2021_pregabalin_lsr28.R` (`rmax_lsr28` = -0.924, common to children and adults, with population-specific intercepts 0.110 (adults) and -0.409 (children)).
 - **Notes:** Do not use `emax` here. Because the level is shared while the intercepts differ, the implied increment `int - rmax_lsr28` is 1.034 for adults and 0.515 for children; encoding the paper's value as an increment would give both populations the same drug effect, which is not the fitted model.
 
+### lrmax_gastric_ph (**canonical log-transformed maximum attainable intragastric pH**)
+- **Type:** paper-named-param
+- **Role:** Log of the intragastric pH reached at saturating antisecretory-drug concentration, in pH units. A member of the `lrmax_<output>` family for the `gastric_ph` output: the source estimates the attained pH ceiling, not the rise above baseline, so the sigmoid is written `gastric_ph = e0 + (rmax_gastric_ph - e0) * C^hill / (C^hill + ec50^hill)`. Inside `model()` the bare name is `rmax_gastric_ph`.
+- **Source aliases:**
+  - `Emax` -- Kent 2014 Table 3 and Methods equation `E = E0 + (Emax - E0) * C^gamma / (C^gamma + EC50^gamma)`, where the text defines Emax as "the maximal intragastric pH".
+- **Example models:** `Kent_2014_famotidine.R`, `Kent_2014_famotidine_ibuprofen.R` (`rmax_gastric_ph` = 7.11 against a baseline `e0` of 2.13).
+- **Notes:** Do not encode a pH ceiling as `lemax`, which is an increment: reading 7.11 as a rise above a 2.13 baseline would predict a pH near 9. The Kent 2014 concentration thresholds for pH 3, 3.5 and 4 (26.2, 27.7 and 29.1 ng/mL) are reproduced only by the level form. `Jeong_2023_rabeprazole.R` estimates an increment and correctly uses `lemax` on the same output.
+
 ### lrmin_alt, lrmin_ast, lrmin_egfr (**canonical log-transformed asymptotic plateau level of a declining PD output**)
 - **Type:** paper-named-param
 - **Role:** Log-transformed level that a DECLINING PD endpoint approaches as time goes to infinity, in the endpoint's own clinical units -- the floor counterpart of the `lrmax_<output>` ceiling. It is an asymptotic PLATEAU, not the pre-treatment value: in a decline-to-asymptote model `y(t) = rmin + amplitude * g(t)` with `g(0) = 1` and `g(Inf) = 0`, the pre-treatment value is `rmin + amplitude`. Inside `model()` the bare names are `rmin_alt`, `rmin_ast` (or a bare `rmin` when the file has one output); the per-output suffix follows the `lrmax_<output>` precedent.

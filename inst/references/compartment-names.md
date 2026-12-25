@@ -5671,7 +5671,8 @@ Standard clinical-biomarker / endogenous-output compartments. Widely-recognised 
 - **Source aliases:**
   - `pH` -- Jeong 2023 Table 6 PD endpoint.
   - `pH` from `Hobs` -- Soliman 2025 supplementary Equation S8 (`pH = -log10(Hobs)`, Hobs in mol/L).
-- **Example models:** `Jeong_2023_rabeprazole.R` (direct sigmoid Emax on plasma rabeprazole, alongside the `Cc` output), `Soliman_2025_omeprazole.R` (single output; `-log10` of the meal-diluted H+ of an irreversible H+/K+-ATPase inhibition model, capped at pH 7.4).
+  - `E` (intragastric pH) -- Kent 2014 Methods equation.
+- **Example models:** `Jeong_2023_rabeprazole.R` (direct sigmoid Emax on plasma rabeprazole, alongside the `Cc` output), `Soliman_2025_omeprazole.R` (single output; `-log10` of the meal-diluted H+ of an irreversible H+/K+-ATPase inhibition model, capped at pH 7.4), `Kent_2014_famotidine.R` and `Kent_2014_famotidine_ibuprofen.R` (direct sigmoid Emax on plasma famotidine with an estimated pH ceiling `rmax_gastric_ph`).
 - **Notes:** Use `gastric_ph` for a time course of pH. Summary endpoints such as the percentage of a day with pH above 4 are derived quantities and are not this output.
 
 ### hc24 (**canonical 24S-hydroxycholesterol PD output**)
