@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ford 2020 whole-body retinol (vitamin A) kinetics ([doi:10.1093/jn/nxz225](https://doi.org/10.1093/jn/nxz225)) -- deterministic WinSAAM super-child compartmental models for young children in Bangladesh, the Philippines and Guatemala (one file per country arm).
+- Add Netterberg 2020 atezolizumab PK, IL-18, tumor-size and overall-survival models across four censoring strategies ([doi:10.1002/psp4.12489](https://doi.org/10.1002/psp4.12489)) -- adults with relapsed or refractory non-small cell lung cancer.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
