@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2011 (BLA 125166/S-172) eculizumab population PK models (`FDA_2011_eculizumab` for the pooled N = 57 adult and pediatric aHUS cohort adopted in US label Section 12.3, and `FDA_2011_eculizumab_prospective` for the Step 1 N = 37 prospective adult/adolescent cohort), registering `APHERESIS_PLASMA_ACTIVE` and `lcl_plasma_exchange` / `cl_plasma_exchange` (`plasma_exchange` in `clComponents`) for therapeutic plasma exchange clearance.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

@@ -704,7 +704,11 @@
     "hemoadsorption",
     # Target-mediated clearance arm (`cl_tmdd`), e.g. the IFN-gamma-driven
     # emapalumab clearance of Brossard 2025. Operator ruling 2026-12-02.
-    "tmdd"
+    "tmdd",
+    # Extracorporeal therapeutic plasma exchange (plasmapheresis) clearance
+    # arm (`cl_plasma_exchange`), gated by `APHERESIS_PLASMA_ACTIVE`
+    # (e.g. FDA_2011_eculizumab: total CL switches to 3.66 L/h during PE).
+    "plasma_exchange"
   ),
   # Third-token suffixes for the two coefficients of a power-function
   # body-weight-dependent exponent (BDE) on a covariate effect, where the
