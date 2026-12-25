@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sharan 2014 sunitinib circulating angiogenic factors QSP ([doi:10.1038/psp.2014.36](https://doi.org/10.1038/psp.2014.36)) -- preclinical mouse (host + tumour VEGF / PlGF / sVEGFR2) and clinical human (VEGF in mRCC) systems-pharmacology models.
+- Add Katz 2015 xenon inert-gas PBPK ([doi:10.1186/s13618-015-0029-z](https://doi.org/10.1186/s13618-015-0029-z)) -- 70 kg adult human reference physiology (whole-body perfusion-limited PBPK, reparameterisable for pig, rat, mouse and argon).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
