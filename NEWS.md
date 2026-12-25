@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hallow 2017 renal function and blood pressure regulation QSP model ([doi:10.1002/psp4.12178](https://doi.org/10.1002/psp4.12178)) -- healthy normotensive reference adult (22-ODE renal vasculature, tubular reabsorption, systemic hemodynamics, RAAS, TGF, pressure-natriuresis, and vasopressin/cardiac-output PI control).
+- Add Zekavat 2017 retinal cholesterol dynamics QSP model ([doi:10.1194/jlr.M074088](https://doi.org/10.1194/jlr.M074088)) -- human outer retina physiology and dry age-related macular degeneration (drusen growth and macrophage-mediated regression).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
