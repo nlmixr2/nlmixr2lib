@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhang 2020 M. tuberculosis infection with adaptive immune effect ([doi:10.1128/aac.01727-19](https://doi.org/10.1128/aac.01727-19)) -- aerosol-infected BALB/c and athymic nude mice (two mechanistic bacterial-growth models).
+- Add Wasmann 2020 posaconazole ([doi:10.1093/jac/dkz546](https://doi.org/10.1093/jac/dkz546)) -- morbidly obese adults undergoing bariatric surgery and normal-weight healthy volunteers.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
