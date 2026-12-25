@@ -6504,6 +6504,8 @@ navbar:
         href: articles/Kwak_2025_mg1113.html
       - text: "Micafungin (Gastine 2019)"
         href: articles/Gastine_2019_micafungin.html
+      - text: "Micafungin (Kovanda 2018)"
+        href: articles/Kovanda_2018_micafungin.html
       - text: "Micafungin (Leroux 2018)"
         href: articles/Leroux_2018_fluconazole_micafungin.html
       - text: "Micafungin (Martial 2017)"
@@ -13137,6 +13139,7 @@ articles:
   - articles/Kovalenko_2021_dupilumab
   - articles/Kovalenko_2025_alirocumab
   - articles/Kovanda_2017_isavuconazole
+  - articles/Kovanda_2018_micafungin
   - articles/Kovar_2020_buprenorphine
   - articles/Kozielska_2012_risperidone_rat
   - articles/Kratochwil_2018_antiIL17_mouse

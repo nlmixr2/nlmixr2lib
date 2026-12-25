@@ -1,0 +1,456 @@
+---
+title: "Micafungin (Kovanda 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Micafungin (Kovanda 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse   = TRUE,
+  comment    = "#>",
+  fig.width  = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta}
+mod <- readModelDb("Kovanda_2018_micafungin")
+mod_meta <- rxode2::rxode(mod)$meta
+```
+
+* Citation: `r mod_meta$reference`
+* Description: `r mod_meta$description`
+* Article (DOI): <https://doi.org/10.1097/INF.0000000000001957>
+
+Kovanda and colleagues pooled micafungin plasma concentrations from four
+paediatric clinical trials (64 infants aged 3-119 days) and fitted a
+two-compartment model in Pmetrics, a non-parametric (NPAG) population PK
+program. Clearance is scaled allometrically to body weight with an exponent of
+0.75 and central volume linearly, both normalised to the population mean
+weight of 1.8 kg. The Bayesian posterior exposures of the 29 infants with
+invasive candidiasis were then related to mycologic response by logistic
+regression; no exposure-response relationship was found (P > 0.3), so that
+layer has no coefficients to package (see "Exposure-response layer" below).
+
+# Population
+
+`r mod_meta$population$n_subjects` infants from `r mod_meta$population$n_studies`
+trials contributed 287 concentrations (Kovanda 2018 Results and Table 1):
+
+| Trial (Table 1) | n | Age (days) | Weight (kg) | Dose (mg/kg) | Infusion | Duration (days) |
+|---|---|---|---|---|---|---|
+| Heresi 2006 | 22 | 3.6-61.9 | 0.6-2.0 | 0.75, 1, 3 | 30 min | 1 |
+| Benjamin 2010 | 13 | 3.0-118.7 | 0.54-1.4 | 7, 10 | 1 h | 4-5 |
+| Queiroz-Telles 2008 / Undre 2012 | 17 | 3.6-94.6 | 0.9-3.3 | 2 (to 4) | 1 h | up to 42 |
+| Benjamin 2015 | 12 | 12.0-116.8 | 0.7-4.8 | 10 | 2 h | up to 42 |
+
+Overall: 35 males (55%), mean (SD) postnatal age 35 (27) days, mean (SD;
+range) weight 1.8 (1.1; 0.5-4.8) kg, treatment duration 1-34 days (mean 6.8).
+The exposure-response subset was the 29 infants with proven invasive
+candidiasis from the last two trials: 17 at 2 mg/kg and 12 at 10 mg/kg, median
+weight 1.95 kg (0.68-4.85 kg), median treatment duration 14 days (1-34).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | 2-compartment, IV infusion into central | Equations 1-2 |
+| `lcl` | log(0.06) L/h per 1.8 kg | Table 2, CLstd median |
+| `lvc` | log(0.43) L per 1.8 kg | Table 2, Vstd median |
+| `lk12` | log(0.99) 1/h | Table 2, Kcp median |
+| `lk21` | log(2.00) 1/h | Table 2, Kpc median |
+| `e_wt_cl` | 0.75 (fixed) | Equation 1, (weight/1.8)^0.75 |
+| `e_wt_vc` | 1 (fixed) | Equation 1, Vstd * weight/1.8 |
+| Weight reference | 1.8 kg | Methods (population mean weight) and Equation 1 |
+| `etalcl` | log(1 + 0.688^2) | Table 2, CLstd %CV 68.8 |
+| `etalvc` | log(1 + 0.859^2) | Table 2, Vstd %CV 85.9 |
+| `etalk12` | log(1 + 0.899^2) | Table 2, Kcp %CV 89.9 |
+| `etalk21` | log(1 + 0.671^2) | Table 2, Kpc %CV 67.1 |
+| `addSd`, `propSd` | 0 (fixed) | Methods: assay-variance weighting, no coefficients reported |
+
+# Which Table 2 column is the typical value
+
+Table 2 prints the mean, median, SD and %CV of each parameter's support-point
+distribution. The Abstract quotes the means (CL 0.07, V 0.61), the medians
+are lower (0.06 and 0.43), and for the transfer rate constants the two differ
+by up to 76%. The paper's own exposure summaries arbitrate: Table 3 gives the
+median posterior AUCave (total AUC over the course divided by the days of
+therapy) as 62 mg*h/L at 2 mg/kg and 401 mg*h/L at 10 mg/kg. Solving each
+parameter vector deterministically at the exposure-response subset's median
+weight (1.95 kg) for a 14-day q24h course (the median duration) gives:
+
+```{r column-arbiter}
+param_sets <- list(
+  mean   = c(lcl = log(0.07), lvc = log(0.61), lk12 = log(1.74), lk21 = log(1.92)),
+  median = c(lcl = log(0.06), lvc = log(0.43), lk12 = log(0.99), lk21 = log(2.00))
+)
+arms <- data.frame(
+  arm = c("2 mg/kg", "10 mg/kg"),
+  mgkg = c(2, 10),
+  dur = c(1, 2),
+  table3_aucave = c(62, 401)
+)
+wt_arb <- 1.95
+
+aucave_typical <- function(pars, mgkg, dur, wt) {
+  dose <- mgkg * wt
+  ev <- rbind(
+    data.frame(
+      id = 1L, time = seq(0, 312, by = 24), amt = dose, rate = dose / dur,
+      evid = 1L, cmt = "central"
+    ),
+    data.frame(
+      id = 1L, time = seq(0, 336, by = 0.25), amt = 0, rate = 0,
+      evid = 0L, cmt = "central"
+    )
+  )
+  ev$WT <- wt
+  ev <- ev[order(ev$time, -ev$evid), ]
+  m <- rxode2::zeroRe(mod)
+  m <- do.call(rxode2::ini, c(list(m), as.list(pars)))
+  s <- as.data.frame(rxode2::rxSolve(m, ev, returnType = "data.frame"))
+  s <- s[!duplicated(s$time), ]
+  auc <- sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
+  auc / 14
+}
+
+arbiter <- do.call(rbind, lapply(names(param_sets), function(nm) {
+  do.call(rbind, lapply(seq_len(nrow(arms)), function(i) {
+    a <- aucave_typical(param_sets[[nm]], arms$mgkg[i], arms$dur[i], wt_arb)
+    data.frame(
+      column = nm, arm = arms$arm[i], table3 = arms$table3_aucave[i],
+      aucave = a, pct = 100 * (a / arms$table3_aucave[i] - 1)
+    )
+  }))
+}))
+
+arbiter |>
+  dplyr::rename(
+    "Table 2 column" = column, "Arm" = arm,
+    "Table 3 median AUCave (mg*h/L)" = table3,
+    "Typical-value AUCave (mg*h/L)" = aucave, "% difference" = pct
+  ) |>
+  knitr::kable(digits = 1)
+
+pct_of <- function(col, a) arbiter$pct[arbiter$column == col & arbiter$arm == a]
+stopifnot(
+  # Deterministic (no random draws): the medians are closer on both arms.
+  abs(pct_of("median", "2 mg/kg")) < abs(pct_of("mean", "2 mg/kg")),
+  abs(pct_of("median", "10 mg/kg")) < abs(pct_of("mean", "10 mg/kg")),
+  abs(pct_of("median", "2 mg/kg")) < 5
+)
+```
+
+The medians reproduce the 2 mg/kg arm almost exactly and are closer at 10
+mg/kg too; the Results also report a slightly better observed-versus-predicted
+fit for the median vector (r^2 0.945 versus 0.941 for the means). The packaged
+model therefore uses the medians. The remaining 10 mg/kg gap is discussed
+under "Assumptions and deviations".
+
+# Typical-value profiles
+
+Day-1 concentration-time profiles for a 1.8 kg infant at each dose level and
+infusion duration used in the pooled trials (Table 1).
+
+```{r typical-profiles}
+regimens <- data.frame(
+  regimen = c(
+    "0.75 mg/kg over 30 min", "1 mg/kg over 30 min", "3 mg/kg over 30 min",
+    "2 mg/kg over 1 h", "7 mg/kg over 1 h", "10 mg/kg over 1 h",
+    "10 mg/kg over 2 h"
+  ),
+  mgkg = c(0.75, 1, 3, 2, 7, 10, 10),
+  dur = c(0.5, 0.5, 0.5, 1, 1, 1, 2)
+)
+wt_ref <- 1.8
+ev_typ <- do.call(rbind, lapply(seq_len(nrow(regimens)), function(i) {
+  dose <- regimens$mgkg[i] * wt_ref
+  rbind(
+    data.frame(
+      id = i, time = 0, amt = dose, rate = dose / regimens$dur[i],
+      evid = 1L, cmt = "central"
+    ),
+    data.frame(
+      id = i, time = seq(0, 24, by = 0.1), amt = 0, rate = 0,
+      evid = 0L, cmt = "central"
+    )
+  )
+}))
+ev_typ$WT <- wt_ref
+ev_typ <- ev_typ[order(ev_typ$id, ev_typ$time, -ev_typ$evid), ]
+
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_typ, returnType = "data.frame") |>
+  dplyr::left_join(regimens |> dplyr::mutate(id = dplyr::row_number()), by = "id")
+
+ggplot(sim_typ, aes(time, Cc, colour = regimen)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time after first dose (h)", y = "Micafungin Cc (mg/L)",
+    colour = NULL,
+    title = "Typical-value day-1 profiles, 1.8 kg infant"
+  ) +
+  theme_bw()
+```
+
+# Closed-form check
+
+For a linear model the area under the curve to infinity after a single dose
+must equal Dose / CL. This is a solver check (both sides use the same
+parameters), so the bound is tight.
+
+```{r closed-form}
+dose_cf <- 10 * wt_ref
+ev_cf <- rbind(
+  data.frame(id = 1L, time = 0, amt = dose_cf, rate = dose_cf / 2, evid = 1L, cmt = "central"),
+  data.frame(id = 1L, time = seq(0, 600, by = 0.1), amt = 0, rate = 0, evid = 0L, cmt = "central")
+)
+ev_cf$WT <- wt_ref
+s_cf <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_cf, returnType = "data.frame")
+s_cf <- s_cf[!duplicated(s_cf$time), ]
+auc_cf <- sum(diff(s_cf$time) * (head(s_cf$Cc, -1) + tail(s_cf$Cc, -1)) / 2)
+auc_expected <- dose_cf / 0.06
+c(numerical = auc_cf, dose_over_cl = auc_expected)
+stopifnot(abs(auc_cf / auc_expected - 1) < 0.01)
+```
+
+# Virtual cohort: the exposure-response arms
+
+Two arms mirror the exposure-response subset: 2 mg/kg/d over 1 h and 10
+mg/kg/d over 2 h, each for 14 days (the subset's median duration), 150 infants
+per arm. Weight is drawn log-normally around the subset's median of 1.95 kg and
+truncated to its observed range (0.68-4.85 kg). Residual error is zero in the
+model, so the simulated concentrations are individual predictions, which is
+the same footing as the paper's posterior AUCs.
+
+```{r cohort}
+set.seed(2018)
+n_per_arm <- 150
+draw_wt <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    w <- stats::rlnorm(n, log(1.95), 0.5)
+    out <- c(out, w[w >= 0.68 & w <= 4.85])
+  }
+  out[seq_len(n)]
+}
+subjects <- data.frame(
+  id = seq_len(2 * n_per_arm),
+  arm = rep(arms$arm, each = n_per_arm),
+  mgkg = rep(arms$mgkg, each = n_per_arm),
+  dur = rep(arms$dur, each = n_per_arm),
+  WT = draw_wt(2 * n_per_arm)
+)
+
+obs_times <- sort(unique(c(seq(0, 24, by = 0.25), seq(24, 336, by = 1))))
+ev_coh <- do.call(rbind, lapply(seq_len(nrow(subjects)), function(i) {
+  s <- subjects[i, ]
+  dose <- s$mgkg * s$WT
+  rbind(
+    data.frame(
+      id = s$id, time = seq(0, 312, by = 24), amt = dose, rate = dose / s$dur,
+      evid = 1L, cmt = "central", WT = s$WT
+    ),
+    data.frame(
+      id = s$id, time = obs_times, amt = 0, rate = 0,
+      evid = 0L, cmt = "central", WT = s$WT
+    )
+  )
+}))
+ev_coh <- ev_coh[order(ev_coh$id, ev_coh$time, -ev_coh$evid), ]
+
+rxode2::rxSetSeed(2018)
+sim_coh <- rxode2::rxSolve(mod, ev_coh, returnType = "data.frame") |>
+  dplyr::left_join(subjects |> dplyr::select(id, arm), by = "id")
+```
+
+```{r vpc-day1, fig.height = 4}
+sim_coh |>
+  dplyr::filter(time <= 24) |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~arm, scales = "free_y") +
+  labs(
+    x = "Time after first dose (h)", y = "Micafungin Cc (mg/L)",
+    title = "Simulated day-1 median and 90% interval"
+  ) +
+  theme_bw()
+```
+
+# PKNCA
+
+Per-subject NCA over the whole 14-day course (AUC0-336, divided by 14 to give
+the paper's AUCave) and over the first dosing interval.
+
+```{r pknca}
+# A few fast-clearing simulated infants decay to ~1e-10 mg/L between doses,
+# where the ODE solver returns tiny negative values; clamp those at zero.
+conc_df <- sim_coh |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::distinct(id, time, .keep_all = TRUE) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, arm)
+
+dose_df <- ev_coh |>
+  dplyr::filter(evid == 1) |>
+  dplyr::left_join(subjects |> dplyr::select(id, arm), by = "id") |>
+  dplyr::select(id, time, amt, arm)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id)
+intervals <- data.frame(
+  start = c(0, 0),
+  end = c(24, 336),
+  cmax = c(TRUE, FALSE),
+  tmax = c(TRUE, FALSE),
+  auclast = c(TRUE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res)
+
+nca_tab |>
+  dplyr::filter(end == 24) |>
+  dplyr::group_by(arm, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::rename(
+    "Arm" = arm, "Day-1 AUC0-24 (mg*h/L)" = auclast,
+    "Day-1 Cmax (mg/L)" = cmax, "Day-1 Tmax (h)" = tmax
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated day-1 NCA medians.")
+```
+
+# Comparison against published exposure
+
+```{r nca-compare}
+aucave_df <- nca_tab |>
+  dplyr::filter(end == 336, PPTESTCD == "auclast") |>
+  dplyr::mutate(aucave = PPORRES / 14)
+
+simulated_long <- aucave_df |>
+  dplyr::transmute(id, arm, PPTESTCD = "aucave", PPORRES = aucave)
+
+published <- data.frame(arm = c("10 mg/kg", "2 mg/kg"), aucave = c(401, 62))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = simulated_long,
+  reference = published,
+  by = "arm",
+  units = c(aucave = "mg*h/L"),
+  tolerance_pct = 20
+)
+cmp |>
+  dplyr::mutate(`NCA parameter` = sub("aucave", "AUCave", `NCA parameter`)) |>
+  dplyr::rename("Arm" = arm) |>
+  knitr::kable(caption = paste(
+    "Simulated median AUCave versus the median Bayesian posterior AUCave of",
+    "Kovanda 2018 Table 3 (17 infants at 2 mg/kg, 12 at 10 mg/kg)."
+  ))
+
+target <- aucave_df |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    median = median(aucave),
+    cv_pct = 100 * sd(aucave) / mean(aucave),
+    pct_at_target = 100 * mean(aucave >= 166.5),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    data.frame(
+      arm = c("10 mg/kg", "2 mg/kg"),
+      pub_cv = c(43, 68), pub_target = c(100, 12)
+    ),
+    by = "arm"
+  )
+target |>
+  dplyr::rename(
+    "Arm" = arm, "Simulated median AUCave" = median,
+    "Simulated %CV" = cv_pct, "Table 3 %CV" = pub_cv,
+    "Simulated % >= 166.5 mg*h/L" = pct_at_target,
+    "Table 3 % >= 166.5 mg*h/L" = pub_target
+  ) |>
+  knitr::kable(digits = 1, caption = paste(
+    "AUCave spread and attainment of the 166.5 mg*h/L CNS PD target from the",
+    "rabbit Candida meningoencephalitis model."
+  ))
+
+med_pct <- function(a) {
+  100 * (median(aucave_df$aucave[aucave_df$arm == a]) /
+    published$aucave[published$arm == a] - 1)
+}
+stopifnot(
+  # Centre of the 2 mg/kg arm: a mis-transcribed clearance or weight scaling
+  # moves it by tens of percent.
+  abs(med_pct("2 mg/kg")) < 20,
+  # 10 mg/kg arm: the deterministic typical-value gap is about -24% (see the
+  # column arbiter); the bound allows for sampling of the median.
+  abs(med_pct("10 mg/kg")) < 40
+)
+```
+
+The 2 mg/kg arm is within about 10% of Table 3. The 10 mg/kg median is about
+a quarter lower than published; the same gap appears for a deterministic
+typical infant (column arbiter above), so it is not a sampling artefact. The
+simulated spread is wider than Table 3's at 10 mg/kg, so some simulated
+infants fall below the PD target where none of the 12 study infants did, and
+fewer 2 mg/kg infants reach it than the published 12% (2 of 17). The paper's
+values are shrunk Bayesian posteriors of a small, specific cohort, while the
+simulation draws from the full log-normal approximation of the population
+distribution.
+
+# Exposure-response layer
+
+The paper relates AUCave and AUCave:MIC to mycologic response with a logistic
+regression, `logit(P(Y = 1)) = beta0 + beta * x`. Neither predictor reached the
+retention threshold (P > 0.3), and the paper reports no intercept or slope
+estimates, only response proportions by dose group and by PD-target attainment
+(Table 4: success in 86% of infants reaching AUCave >= 166.5 mg*h/L versus 73%
+below it, P = 0.396). There is therefore no fitted exposure-response model to
+package; only the PK model is distributed.
+
+# Assumptions and deviations
+
+* **Typical values are the Table 2 medians**, not the means quoted in the
+  Abstract, as decided by the paper's own Table 3 exposures (see above).
+* **Log-normal IIV from %CV.** NPAG estimates a discrete joint distribution.
+  Each variance is `log(1 + CV^2)` of the printed %CV, which keeps the median
+  but cannot reproduce the published mean for parameters whose distribution
+  is far from log-normal: implied means are 0.073 (CL, printed 0.07), 0.57
+  (V, 0.61), 1.33 (Kcp, 1.74) and 2.41 (Kpc, 1.92; the printed mean is below
+  the median, so this marginal is left-skewed). No covariances are published,
+  so the etas are independent.
+* **Residual error fixed to zero.** The observations were weighted by the
+  inverse of an assay variance whose polynomial coefficients, gamma and lambda
+  are not reported, and the article has no supplement. The Pmetrics form
+  (additive plus proportional summed linearly, `combined1()`) is kept with
+  both terms fixed at zero.
+* **10 mg/kg exposure gap.** The simulated median AUCave at 10 mg/kg is about
+  24% below Table 3's 401 mg*h/L. The 12 infants were all from one trial
+  (Benjamin 2015, 2-h infusions), and their posterior clearances may sit below
+  the pooled population median; individual posteriors are not published, so
+  this cannot be checked further. The parameters were not tuned.
+* **Virtual cohort.** Weight is log-normal (median 1.95 kg, log-SD 0.5)
+  truncated to 0.68-4.85 kg; the paper gives only the median and range. Every
+  simulated infant receives exactly 14 days of therapy at a fixed mg/kg dose;
+  the trials allowed 1-34 days and an increase from 2 to 4 mg/kg in the
+  Queiroz-Telles trial, which the paper does not quantify. Weight is held
+  constant over the course.
+* **Postnatal age** is reported but not in the model; gestational age was not
+  available for all trials.
+* **No erratum** was found in a Europe PMC search on 2026-12-25.
