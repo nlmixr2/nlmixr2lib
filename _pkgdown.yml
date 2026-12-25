@@ -7376,6 +7376,8 @@ navbar:
         href: articles/Li_2014_oseltamivir_amantadine_influenza.html
       - text: "Oseltamivir ferret (Reddy 2015)"
         href: articles/Reddy_2015_oseltamivir_ferret.html
+      - text: "Oseltamivir ir qsp (Cao 2017)"
+        href: articles/Cao_2017_oseltamivir_influenza.html
       - text: "Oseltamivir pbpk (Luo 2024)"
         href: articles/Luo_2024_CES1_cirrhosis.html
       - text: "Oseltamivir qsp (Kamal 2017)"
@@ -7386,6 +7388,8 @@ navbar:
         href: articles/Rayner_2013_oseltamivir_exposure_response.html
       - text: "Oseltamivir symptomscore (Rayner 2013)"
         href: articles/Rayner_2013_oseltamivir_exposure_response.html
+      - text: "Oseltamivir tiv qsp (Cao 2017)"
+        href: articles/Cao_2017_oseltamivir_influenza.html
       - text: "Oseltamivircarboxylate pbpk (Granda 2024)"
         href: articles/Granda_2024_kidney_pbpk.html
       - text: "Osimertinib (Brown 2017)"
@@ -11928,6 +11932,7 @@ articles:
   - articles/Cao_2013_tefibazumab
   - articles/Cao_2013_visilizumab
   - articles/Cao_2017_dha_artemisinin_stress_model
+  - articles/Cao_2017_oseltamivir_influenza
   - articles/Cao_2022_pemetrexed
   - articles/Cao_2025_busulfan
   - articles/Cao_2025_ferricCarboxymaltose
