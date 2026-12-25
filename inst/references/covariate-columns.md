@@ -6275,6 +6275,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Moffett_2017_antithrombin.R` (linear-additive effect on AT clearance: `CL_dL_h = 0.917 * (WT/70)^0.75 + 0.129 * (DOSE_UFH_UH / 173)`; reference 173 units/h from Moffett 2017 Table 3).
 - **Notes:** Specific scope until a second antithrombin / anticoagulation-covariate model ratifies the canonical. UFH is a heterogeneous polymeric anticoagulant that acts by potentiating endogenous antithrombin; concurrent UFH therefore accelerates depletion of dosed exogenous antithrombin, motivating its inclusion as a covariate on AT clearance. Future models parameterizing the same covariate on a per-kg basis (units/kg/h) should either add a source alias here with the value transformation `DOSE_UFH_UKGH = DOSE_UFH_UH / WT` documented, or register a sibling canonical `DOSE_UFH_UKGH` if the effect coefficient's meaning changes. Distinct from the AT-related coagulation biomarker `AT_BL_UDL` (baseline antithrombin activity, used as a covariate on VD in the same Moffett 2017 model). Set to 0 for patients not receiving concurrent UFH; the additive covariate term collapses to zero and the clearance reduces to the baseline weight-scaled arm.
 
+### DOSE_RINGERACETATE_MLKGMIN (**canonical for the infusion rate of Ringer's acetate per kg body weight**)
+- **Description:** Rate at which Ringer's acetate (a buffered crystalloid infusion fluid) is infused intravenously, divided by body weight, for the infusion experiment the record belongs to. A design covariate of volume-kinetic models: it is fixed for one infusion, and a subject who receives several infusions on separate occasions takes a separate value for each.
+- **Units:** mL/kg/min
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- used algebraically. Hahn 2016 enters it as a power term on the central fluid space normalised to the cohort mean 0.82 mL/kg/min, `Vc = tvVc * (DOSE_RINGERACETATE_MLKGMIN / 0.82)^0.385` (the measured mean in the deposited data is 0.825); studied range 0.31-1.66 mL/kg/min.
+- **Source aliases:**
+  - `Dose (ml/kg/min)` -- Hahn 2016 Additional file 1 data column; same quantity, no value transformation. Table 1 calls it "Infusion rate (ml/min/kg)" and Table 2 "Dose/min/kg"; the Phoenix output names the effect `dVdDosemlkgmi`.
+- **Example models:** `Hahn_2016_ringerAcetate.R` (founding example; two-volume population volume-kinetic model of Ringer's acetate in 70 healthy volunteers, 111 infusions. A faster infusion per kg gives a larger apparent central space, i.e. a smaller plasma dilution per mL infused).
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_UFH_UH`, a rate in absolute units per hour). A covariate column is needed because the infusion rate of a dosing record is not readable inside `model()`; it must agree with the `rate` of the infusion record divided by the subject's weight. Specific scope; a later volume-kinetic model of a different crystalloid (lactated Ringer's, 0.9 % saline) should register its own `DOSE_<fluid>_MLKGMIN` sibling rather than reuse this one, because the effect is fluid-specific.
+
 ### DOSE_PHT_MGKGD (**canonical for daily phenytoin dose per kg body weight**)
 - **Description:** Patient's own total daily dose of phenytoin (mg) divided by current body weight (kg), expressed as mg/kg/d. Per-dose-record covariate; constant within an inter-dose interval and updated when the prescriber alters the daily dose.
 - **Units:** mg/kg/d
