@@ -7598,6 +7598,8 @@ navbar:
         href: articles/Yamamoto_2017_cns_pbpk_rat.html
       - text: "Palivizumab (Robbie 2012)"
         href: articles/Robbie_2012_palivizumab.html
+      - text: "Palonosetron (FDA 2014)"
+        href: articles/FDA_2014_palonosetron.html
       - text: "Pamiparib (Wickramasinghe 2025)"
         href: articles/Wickramasinghe_2025_pamiparib.html
       - text: "Pamiparib unbound (Wickramasinghe 2025)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2014_palonosetron
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
