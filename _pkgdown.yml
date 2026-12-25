@@ -58,6 +58,12 @@ navbar:
         href: articles/Snelder_2020_ASP8232.html
       - text: "AT9283 (Duong 2017)"
         href: articles/Duong_2017_AT9283.html
+      - text: "AZ1 rat (Gardiner 2016)"
+        href: articles/Gardiner_2016_DPP1_NSP.html
+      - text: "AZ2 human (Gardiner 2016)"
+        href: articles/Gardiner_2016_DPP1_NSP.html
+      - text: "AZ2 rat (Gardiner 2016)"
+        href: articles/Gardiner_2016_DPP1_NSP.html
       - text: "AZD6088 rat (Viberg 2012)"
         href: articles/Viberg_2012_AZD6088_rat.html
       - text: "AZD7687 human (MorentinGutierrez 2019)"
@@ -12488,6 +12494,7 @@ articles:
   - articles/GarciaHervalejo_2026_teicoplanin
   - articles/GarciaMartinez_2022_daptomycin
   - articles/Garcia_2025_garadacimab
+  - articles/Gardiner_2016_DPP1_NSP
   - articles/Garessus_2019_isoniazid_breast_milk
   - articles/Garg_2014_pertuzumab
   - articles/Garmann_2017_BAY81_8973
