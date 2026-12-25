@@ -8222,6 +8222,10 @@ navbar:
         href: articles/Winchell_2024_posaconazole.html
       - text: "Posaconazole (vanIersel 2018)"
         href: articles/vanIersel_2018_posaconazole.html
+      - text: "Posaconazole iv cat (Mawby 2016)"
+        href: articles/Mawby_2016_posaconazole_cat.html
+      - text: "Posaconazole oral cat (Mawby 2016)"
+        href: articles/Mawby_2016_posaconazole_cat.html
       - text: "Posaconazole pbpk (AbdullahKoolmees 2024)"
         href: articles/AbdullahKoolmees_2024_voriconazole_flucloxacillin_ddi.html
       - text: "Posdinemab (PerezRuixo 2025)"
@@ -13545,6 +13549,7 @@ articles:
   - articles/Mathis_2022_berotralstat
   - articles/Matsumoto_2005_TF_505
   - articles/Mauro_2025_nilotinib
+  - articles/Mawby_2016_posaconazole_cat
   - articles/Mawdsley_2016_triptans_mbma
   - articles/Maximova_2022_acyclovir
   - articles/May_2025_potravitug
