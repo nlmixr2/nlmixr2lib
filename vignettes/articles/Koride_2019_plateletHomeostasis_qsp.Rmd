@@ -1,0 +1,347 @@
+---
+title: "Platelet homeostasis and JAK inhibition (Koride 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Platelet homeostasis and JAK inhibition (Koride 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Koride_2019_plateletHomeostasis_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Koride_2019_plateletHomeostasis_qsp"))$description`
+* Article: [CPT Pharmacometrics Syst Pharmacol 2019;8(7):478-488](https://doi.org/10.1002/psp4.12419)
+
+Koride et al. built a quantitative systems-pharmacology (QSP) model of human
+platelet homeostasis centred on the JAK-STAT pathways that regulate
+thrombopoietin (TPO) and platelet production, then used it to explain why three
+Janus-kinase inhibitors with different isoform selectivity produce opposite
+effects on platelet counts. This article packages the systems model and shows
+that a simulation from it reproduces the paper's drug-free steady state, the
+counter-intuitive platelet response to loss of the TPO (mpl/JAK2) signal, and
+the longitudinal platelet changes seen with the three inhibitors.
+
+# Model structure
+
+The model carries twelve mechanistic states (all in the `model()` ODE block):
+
+* a three-stage megakaryoblast maturation chain `MB` -> `MB1` -> `MB2`;
+* a three-stage megakaryocyte chain `MK` -> `MK1` -> `MK2` with TPO-stimulated
+  differentiation and TPO-limited expansion;
+* new and aged circulating platelets `Pnew`, `Paged`;
+* TPO in liver, blood and bone-marrow compartments `TL`, `TB`, `TBM`;
+* interleukin-6 `IL6`.
+
+Feedback and feedforward loops are hyperbolic (Hill) functions embedded in the
+differential equations: IL-6 (JAK1) and TPO (JAK2) drive megakaryoblast
+production; TPO (JAK2) stimulates megakaryocyte differentiation while limiting
+megakaryocyte expansion; aged platelets (JAK2) and IL-6 (JAK1) drive hepatic
+TPO production; and platelets internalise blood TPO. The observable platelet
+count is `PLT = Pnew + Paged` (cells/nL) and `TPOblood = TB` (ng/mL).
+
+Six JAK-dependent signals are each attenuated by the plasma JAK-inhibitor
+concentration `CP_NGML` (ng/mL, supplied as a forcing function) through its own
+apparent IC50 (main-text Eq. 2): a signal `X` becomes
+`X * IC50 / (IC50 + CP_NGML)`. With `CP_NGML = 0` the model reduces to drug-free
+platelet homeostasis.
+
+```{r model}
+mod <- readModelDb("Koride_2019_plateletHomeostasis_qsp")
+```
+
+# Population
+
+This is a mechanistic systems model rather than an observed cohort. The systems
+parameters were seeded from the haematology literature (Table S1 "Reference"
+column) and fixed by steady-state optimisation to literature mean platelet and
+TPO values; the six drug apparent-IC50 parameters and the cell-transit rates
+were then fit to the mean clinical platelet percentage-change-from-baseline data
+of three JAK inhibitors across seven dose groups (main-text Eq. 5, nonweighted
+least squares): PF842 (abrocitinib, PF-04965842) and tofacitinib in psoriasis
+patients, and baricitinib in rheumatoid-arthritis patients. The normal
+physiological platelet count is taken as 150-450 cells/nL (mean ~290) and blood
+TPO as 100-1000 pg/mL.
+
+The `population` metadata is available programmatically via
+`readModelDb("Koride_2019_plateletHomeostasis_qsp")()$population`.
+
+# Source trace
+
+Every parameter value, unit and initial condition is recorded as an in-file
+comment next to the corresponding `ini()` entry and `model()` state in
+`inst/modeldb/therapeuticArea/Koride_2019_plateletHomeostasis_qsp.R`. The model
+equations are from the Supplementary "Model species description and related
+equations" (the megakaryoblast equation is also Eq. 1 of the main text; the
+JAK-inhibitor attenuation is Eq. 2). The table below collects the key origins.
+
+| Equation / parameter | Value / form | Source location |
+|----------------------|--------------|-----------------|
+| `d/dt(MB)` ... `d/dt(IL6)` (12 ODEs) | hyperbolic feedback forms | Supplement, "Model species description and related equations"; Eq. 1 (MB) |
+| JAK-inhibitor attenuation `X * IC50/(IC50 + CP_NGML)` | n/a | Main text Eq. 2 |
+| Systems parameters (`basalT`, `kPJ1`, `kPJ2`, `kMB`, `gMK`, `kd`, `PMK`, `dPaging`, ...) | Table S1 values | Supplementary Table S1 |
+| Fixed Hill coefficients `beta`, `gamma`, `delta`, `eps` = 2 | 2 | Table S1 ("Fixed"); Supplement |
+| `alpha` (MB-via-TPO Hill) | 1 | Table S1 ("Fit"); = 6 gives the oscillatory regime |
+| Initial conditions (MB..IL6) | Table S1 "Initial Values" | Supplementary Table S1 |
+| PF842 / tofacitinib / baricitinib apparent IC50s (ng/mL) | Table 1 | Main-text Table 1 |
+| Drug PK (used to derive the driving concentration) | Table S2 | Supplementary Table S2 |
+
+# Drug-free platelet homeostasis
+
+With no drug (`CP_NGML = 0`) the model settles to a stable steady state. The
+solver is run forward from the Table S1 initial conditions; the platelet count
+and blood TPO reach a stable physiological level.
+
+```{r steady-state}
+grid <- seq(0, 400, by = 1)
+ev0 <- rxode2::et(grid)
+ev0$CP_NGML <- 0
+
+ss <- rxode2::rxSolve(mod, ev0, returnType = "data.frame")
+
+plt_ss <- tail(ss$PLT, 1)
+tpo_ss <- tail(ss$TPOblood, 1)
+c(PLT_cells_per_nL = round(plt_ss, 1),
+  TPO_pg_per_mL = round(tpo_ss * 1000, 0))
+
+# Structural gate: a mis-transcribed rate constant, flux or unit would move the
+# steady state out of the physiological window or make it drift. The system is
+# deterministic, so these are exact-solve bounds (no cohort variability).
+plt_tail <- tail(ss$PLT, 100)
+stopifnot(
+  plt_ss > 150, plt_ss < 450,              # normal platelet count 150-450 cells/nL
+  tpo_ss * 1000 > 100, tpo_ss * 1000 < 1000, # normal blood TPO 100-1000 pg/mL
+  diff(range(plt_tail)) < 1e-3             # steady (flat over the last 100 days)
+)
+```
+
+```{r steady-state-plot, echo = FALSE}
+ss |>
+  select(time, PLT, TPOblood) |>
+  mutate(TPO_pg_mL = TPOblood * 1000) |>
+  select(time, `Platelets (cells/nL)` = PLT, `Blood TPO (pg/mL)` = TPO_pg_mL) |>
+  pivot_longer(-time) |>
+  ggplot(aes(time, value)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Time (days)", y = NULL,
+       title = "Drug-free platelet homeostasis reaches a stable steady state")
+```
+
+# Figure 2: loss of the TPO (mpl/JAK2) signal
+
+Koride et al. reproduce a counter-intuitive observation: silencing the
+TPO-mediated signals (as in mpl/JAK2-deficient cells) lowers platelet and
+megakaryocyte counts by about half while blood TPO rises, because less TPO is
+consumed. Silencing the TPO drive on megakaryoblast production (`gJ2 = 0`) and on
+megakaryocyte differentiation (`Emax = 0`) reproduces the direction and the
+~50% platelet drop (the paper notes the magnitude matches mouse data only
+qualitatively).
+
+```{r figure-2}
+mpl <- rxode2::rxSolve(mod, ev0, params = c(gJ2 = 0, Emax = 0), returnType = "data.frame")
+
+plt_mpl <- tail(mpl$PLT, 1)
+tpo_mpl <- tail(mpl$TPOblood, 1)
+pct_plt <- 100 * (plt_mpl - plt_ss) / plt_ss
+c(PLT_pct_change = round(pct_plt, 0),
+  TPO_fold = round(tpo_mpl / tpo_ss, 2))
+
+# Direction is the robust, reproducible claim (Figure 2a): platelets fall by
+# roughly half and TPO rises. (The nine-fold TPO rise the authors quote is
+# mouse data they state matches only qualitatively.)
+stopifnot(
+  pct_plt < -30, pct_plt > -70,   # ~50% platelet decrease
+  tpo_mpl > tpo_ss                # blood TPO rises
+)
+```
+
+# Figure 5: platelet effects of three JAK inhibitors
+
+The authors drove the drug effects with the mean JAK-inhibitor concentration
+over time, taken from each compound's population-PK model (Table S2). Because
+platelet dynamics evolve over days-to-weeks while the PK equilibrates within
+hours, the biologically relevant driver is the dosing-interval-average
+steady-state concentration, `Css,avg = daily dose / CL`, computed here from the
+Table S2 clearances. Each drug is simulated with its own apparent-IC50 set
+(Table 1) applied to the same systems model, started after a drug-free lead-in.
+
+```{r drug-params}
+# Apparent IC50 sets, ng/mL (main-text Table 1). The model ships the PF842 set
+# as its default ini() values; tofacitinib and baricitinib are applied as
+# parameter overrides.
+ic50 <- list(
+  PF842       = c(ic50MBil6 = 1.5,    ic50TPOil6 = 2.9, ic50MBtpo = 91.4,
+                  ic50TPOplt = 14.5,  ic50MKprolif = 7907.2, ic50MKdiff = 992.4),
+  tofacitinib = c(ic50MBil6 = 1634.6, ic50TPOil6 = 0.2, ic50MBtpo = 36.3,
+                  ic50TPOplt = 80,    ic50MKprolif = 20.5,   ic50MKdiff = 369.4),
+  baricitinib = c(ic50MBil6 = 7,      ic50TPOil6 = 2.1, ic50MBtpo = 8.9,
+                  ic50TPOplt = 11.7,  ic50MKprolif = 1.9,    ic50MKdiff = 291)
+)
+
+# Clearances from Table S2 (L/day). PF842 clearance is dose-dependent;
+# tofacitinib is a flat 487.2 L/day; baricitinib is 16.8 L/hr = 403.2 L/day.
+pf_cl <- function(daily_mg, freq) 7320 * (daily_mg^-0.381) * (0.85^freq)
+css_avg <- function(daily_mg, cl_l_day) daily_mg / cl_l_day * 1000 # ng/mL
+
+# Dosing groups (Figure 5) with the derived Css,avg (ng/mL).
+regimens <- tibble::tribble(
+  ~drug,         ~label,      ~daily_mg, ~css,
+  "PF842",       "200 mg qd",  200,      css_avg(200, pf_cl(200, 1)),
+  "PF842",       "200 mg bid", 400,      css_avg(400, pf_cl(400, 2)),
+  "PF842",       "400 mg qd",  400,      css_avg(400, pf_cl(400, 1)),
+  "tofacitinib", "5 mg bid",   10,       css_avg(10, 487.2),
+  "tofacitinib", "10 mg bid",  20,       css_avg(20, 487.2),
+  "tofacitinib", "30 mg bid",  60,       css_avg(60, 487.2),
+  "tofacitinib", "60 mg qd",   60,       css_avg(60, 487.2),
+  "baricitinib", "2 mg qd",    2,        css_avg(2, 403.2),
+  "baricitinib", "4 mg qd",    4,        css_avg(4, 403.2)
+)
+knitr::kable(regimens |> mutate(css = round(css, 1)) |>
+  dplyr::rename("Drug" = drug, "Regimen" = label,
+                "Daily dose (mg)" = daily_mg, "Css,avg (ng/mL)" = css),
+  caption = "Driving steady-state average concentrations derived from Table S2.")
+```
+
+```{r figure-5}
+lead_in <- 40   # drug-free days before dosing
+treat <- 84     # ~12 weeks of dosing
+grid5 <- seq(0, 160, by = 1)
+
+sim_one <- function(drug, label, css) {
+  ev <- rxode2::et(grid5)
+  ev$CP_NGML <- ifelse(ev$time >= lead_in & ev$time < lead_in + treat, css, 0)
+  s <- rxode2::rxSolve(mod, ev, params = ic50[[drug]], returnType = "data.frame")
+  base <- s$PLT[s$time == lead_in]
+  s |>
+    filter(time >= lead_in) |>
+    mutate(week = (time - lead_in) / 7,
+           pcfb = 100 * (PLT - base) / base,
+           drug = drug, label = label)
+}
+
+sim5 <- regimens |>
+  rowwise() |>
+  group_split() |>
+  lapply(function(r) sim_one(r$drug, r$label, r$css)) |>
+  bind_rows()
+
+ggplot(sim5, aes(week, pcfb, colour = label)) +
+  geom_hline(yintercept = 0, linewidth = 0.3, colour = "grey60") +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~drug) +
+  labs(x = "Weeks on treatment", y = "Platelet change from baseline (%)",
+       colour = "Regimen",
+       title = "Figure 5: PF842 lowers platelets (nadir ~week 3); tofacitinib and baricitinib raise them",
+       caption = "Replicates Figure 5 of Koride 2019 (percentage change from baseline).")
+```
+
+```{r figure-5-gate}
+# Reproduce the paper's qualitative signatures (Figure 5, Results):
+#  - PF842 lowers platelets, with the nadir around week 3 at every dose;
+#  - tofacitinib and baricitinib raise platelets early (peak around weeks 1-2).
+# Deterministic solves, so these are exact signatures, not cohort statistics.
+sig <- sim5 |>
+  group_by(drug, label) |>
+  summarise(nadir_pct = min(pcfb),
+            nadir_wk = week[which.min(pcfb)],
+            peak_pct = max(pcfb),
+            peak_wk = week[which.max(pcfb)],
+            .groups = "drop")
+
+pf <- sig |> filter(drug == "PF842")
+stopifnot(
+  all(pf$nadir_pct < -10),              # PF842 clearly lowers platelets
+  all(pf$nadir_wk >= 2 & pf$nadir_wk <= 4) # nadir around week 3
+)
+
+up <- sig |> filter(drug %in% c("tofacitinib", "baricitinib"))
+stopifnot(
+  all(up$peak_pct > 0),                 # both raise platelets
+  all(up$peak_wk <= 3)                  # early peak (weeks 1-2)
+)
+knitr::kable(sig |> mutate(across(where(is.numeric), ~round(.x, 1))),
+  caption = "Nadir and peak platelet change by regimen (deterministic).")
+```
+
+# Figure 6b: long-term PF842 dosing
+
+Using the PF842 parameters, the authors predicted the platelet time course on
+24 weeks of continuous dosing: a maximum decrease around week 3, then a rise to
+a new steady state below baseline. Continuous 200 mg qd dosing reproduces this.
+
+```{r figure-6b}
+grid6 <- seq(0, 40 + 168, by = 1)   # 24 weeks = 168 days of dosing after lead-in
+ev6 <- rxode2::et(grid6)
+ev6$CP_NGML <- ifelse(ev6$time >= 40, regimens$css[regimens$label == "200 mg qd"], 0)
+s6 <- rxode2::rxSolve(mod, ev6, returnType = "data.frame")   # PF842 default ini()
+base6 <- s6$PLT[s6$time == 40]
+s6 <- s6 |> filter(time >= 40) |> mutate(week = (time - 40) / 7,
+                                         pcfb = 100 * (PLT - base6) / base6)
+
+ggplot(s6, aes(week, pcfb)) +
+  geom_hline(yintercept = 0, linewidth = 0.3, colour = "grey60") +
+  geom_line(linewidth = 0.8, colour = "#2c7fb8") +
+  labs(x = "Weeks on treatment", y = "Platelet change from baseline (%)",
+       title = "Figure 6b: long-term PF842 (200 mg qd) - nadir ~week 3, then a new lower steady state",
+       caption = "Replicates Figure 6b of Koride 2019.")
+
+nadir_wk6 <- s6$week[which.min(s6$pcfb)]
+end_pct <- tail(s6$pcfb, 1)
+# Nadir near week 3, and a partial recovery to a new steady state still below
+# baseline by the end of 24 weeks.
+stopifnot(
+  nadir_wk6 >= 2 & nadir_wk6 <= 4,
+  end_pct < 0,
+  end_pct > min(s6$pcfb)   # recovered above the nadir
+)
+c(nadir_week = round(nadir_wk6, 1), week24_pct = round(end_pct, 1))
+```
+
+# Assumptions and deviations
+
+* **Drug exposure is an input, not an embedded PK model.** The authors drove the
+  systems model with mean JAK-inhibitor concentrations from separate
+  population-PK models (Table S2). This package follows that design: the drug
+  concentration enters as the `CP_NGML` forcing function (`linear(CP_NGML)`), so
+  any JAK-inhibitor exposure profile can drive the model. The vignette supplies
+  the dosing-interval-average steady-state concentration `Css,avg = daily dose /
+  CL` (from the Table S2 clearances) as a constant during each dosing window.
+  This is the "mean concentration" driver the authors describe and is adequate
+  because platelet dynamics are slow relative to PK equilibration; the full
+  concentration-time profiles (including PF842's dose-dependent clearance and
+  mixed zero/first-order absorption, and baricitinib's two-compartment
+  disposition) are therefore not reproduced in detail.
+* **Default drug = PF842 (abrocitinib).** The shipped `ini()` apparent-IC50
+  values are the lead-compound (PF842) set from Table 1; the tofacitinib and
+  baricitinib sets are applied in this vignette as parameter overrides. The
+  single `CP_NGML` driver column carries whichever JAK inhibitor is being
+  simulated.
+* **Non-oscillatory steady state is shipped.** The model can also show
+  low-amplitude platelet oscillations (Figure 4) when the Hill coefficient
+  `alpha` of the TPO effect on megakaryoblast production is raised and the
+  companion periodicity parameters are shifted. The full oscillatory parameter
+  set is published only as Supplementary Table S3 (a plotted figure, not a
+  numeric table), so it is not transcribed here; the shipped model uses the
+  non-oscillatory steady state (`alpha = 1`) that the authors used for all drug
+  analysis, and exposes `alpha` so users can explore the oscillatory regime.
+* **Species silencing for Figure 2.** The mpl/JAK2 deletion was represented by
+  zeroing the TPO drive on megakaryoblast production (`gJ2`) and megakaryocyte
+  differentiation (`Emax`). This reproduces the ~50% platelet decrease and the
+  directional TPO rise; the authors state the nine-fold TPO increase is mouse
+  data that matches their human-parameterised model only qualitatively.
+* **No IIV or residual error.** The paper fit drug parameters to mean platelet
+  data by nonweighted least squares and reports no between-subject variability
+  or residual-error model, so the packaged model is purely structural
+  (deterministic). Assertions above are therefore exact-solve bounds, not cohort
+  statistics.
+* **No correction notice** for this article was found as of 2026-12-25.
