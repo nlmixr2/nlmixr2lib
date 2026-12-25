@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Baston 2016 levodopa effect on the basal ganglia and alternate finger tapping ([doi:10.3389/fnhum.2016.00280](https://doi.org/10.3389/fnhum.2016.00280)) -- six adults with Parkinson's disease (stable and wearing-off responders).
+- Add Elbadawy 2016 sulfadimidine, sulfadiazine and sulfanilamide ([doi:10.1292/jvms.15-0601](https://doi.org/10.1292/jvms.15-0601)) -- healthy male Shiba goats given 10 mg/kg intravenously and orally.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
