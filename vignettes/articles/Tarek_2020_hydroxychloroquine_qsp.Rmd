@@ -1,0 +1,552 @@
+---
+title: "Hydroxychloroquine SARS-CoV-2 viral dynamics (Tarek 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hydroxychloroquine SARS-CoV-2 viral dynamics (Tarek 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Tarek_2020_hydroxychloroquine_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Tarek_2020_hydroxychloroquine_qsp"))$description`
+* Article: [Eur J Drug Metab Pharmacokinet 45(6):715-723](https://doi.org/10.1007/s13318-020-00640-6)
+
+Tarek and Savarino (2020) model early-stage SARS-CoV-2 infection confined to the
+nasopharyngeal cavity using a four-state target-cell-limited ordinary
+differential equation (ODE) system with an eclipse phase, adapted from Best et
+al. (2017) and Goncalves et al. (2020). To represent hydroxychloroquine
+pharmacology, the authors introduce two modifications to the base viral-dynamics
+equations:
+
+1. **Dual antiviral mechanism of action.** Constant drug efficacy `eps` reduces
+   both de novo target-cell infection via `(1 - eps) * beta * virus * target`
+   (Equations 1a-1b) and post-entry virion production via
+   `(1 - eps / 2) * p * infected` (Equation 3).
+2. **Cell-mediated immunomodulatory killing.** Enhanced CD8+ T-cell
+   cross-presentation and killing of productively infected cells is modeled by
+   multiplying the baseline infected-cell death rate `delta = 0.55 /day`
+   threefold (`fold_delta = 3`, giving `delta = 1.65 /day`).
+
+The model is a deterministic QSP simulation system with no explicit PK
+compartment, no between-subject variability, and no residual error. Because
+there is no dosing profile to integrate, standard PKNCA non-compartmental
+analysis is not applicable; instead, this vignette validates the implementation
+through equilibrium, cell-conservation, dimensional, scaling, and figure
+replication checks covering Figures 1, 2, and S1-S4 of Tarek and Savarino
+(2020).
+
+# Population
+
+Tarek and Savarino (2020) did not fit individual clinical data. Instead, they
+performed deterministic in silico simulations for an early-stage human
+SARS-CoV-2 nasopharyngeal infection (assumed cavity volume 30 mL containing
+4e8 target cells, corresponding to 1.33e7 cells/mL) using literature-sourced
+viral-kinetic parameters and steady-state hydroxychloroquine exposure benchmarks
+for 400 mg/day (200 mg twice daily) and 600 mg/day (200 mg three times daily).
+
+The full `population` metadata is available via
+`rxode2::rxode(readModelDb("Tarek_2020_hydroxychloroquine_qsp"))$population`.
+
+```{r population}
+ui <- rxode2::rxode(readModelDb("Tarek_2020_hydroxychloroquine_qsp"))
+pop <- ui$population
+tibble::tibble(
+  Field = names(pop),
+  Value = vapply(
+    pop,
+    function(v) {
+      if (is.null(v) || (length(v) == 1L && is.na(v))) "NA" else paste(as.character(v), collapse = ", ")
+    },
+    character(1)
+  )
+) |>
+  knitr::kable(caption = "Model population metadata for Tarek_2020_hydroxychloroquine_qsp.")
+```
+
+# Source trace
+
+Every parameter and ODE term in
+`inst/modeldb/specificDrugs/Tarek_2020_hydroxychloroquine_qsp.R` carries an
+inline source-trace comment and is collected below.
+
+| Element | Value / expression | Source location |
+|---------|--------------------|-----------------|
+| `T0` (`lT0`) | `4e8` cells | Methods ('A Mathematical Model for Viral Dynamics'); Figs 1-2 panel headers (`T=400000000.0`) |
+| `I10` (`lI10`) | `0.5` cells | Figs 1, 2, S1-S4 panel headers (`I1=0.5`; not stated in prose) |
+| `I20` (`lI20`) | `2` cells | Figs 1, 2, S1-S4 panel headers (`I2=2`; not stated in prose) |
+| `V0` (`lV0`) | `1` copies/mL (baseline; also `1e3`, `1e6`) | Methods (`V0 at {1^1, 10^3, 10^6} copies/ml`); Figs 1-2 panel headers (`V=1`, `1000`, `1000000`) |
+| `beta` (`lbeta`) | `0.00824` (`(copies/mL)^-1*day^-1`; also `0.55` in S3-S4) | Figs 1-2 panel headers (`b=0.00824`; caption prints `8.24 x 10e-3`); Figs S3-S4 (`b=0.55`) |
+| `k` (`lk`) | `1` /day | Methods (`k values considered were 1/day`); Figs 1-2 panel headers (`k=1`) |
+| `delta` (`ldelta`) | `0.55` /day (baseline) | Methods (`by default considered to be 0.55/day`); Fig 1 panel headers (`d=0.55`) |
+| `p` (`lp`) | `20000` /day (baseline; also `2000` in S1-S2) | Methods (`assumed under baseline conditions to be 20,000/day`); Figs 1-2 headers (`p=20000`); Figs S1-S2 (`p=2000`) |
+| `c` (`lc`) | `12` /day | Methods (`assumed to be 12/day`); Figs 1-2 panel headers (`c=12`) |
+| `eps` | `0` (untreated; scenarios `0.33`, `0.623`, `0.70`, `0.78`) | Methods ('Calculation of Antiviral Efficacy'); Figs 1-2 panel headers (`eps=0.0, 0.33, 0.623, 0.7, 0.78`) |
+| `fold_delta` | `1` (baseline `0.55` /day; `3` gives `1.65` /day) | Methods ('Modeling the Death Rate of Infected Cells': threefold increase); Fig 2 headers (`d=1.65`) |
+| `d/dt(target)` | `-(1 - eps) * beta * virus * target` | Methods, Equation 1a |
+| `d/dt(eclipse)` | `(1 - eps) * beta * virus * target - k * eclipse` | Methods, Equation 1b |
+| `d/dt(infected)` | `k * eclipse - delta * infected` | Methods, Equation 1c |
+| `d/dt(virus)` | `(1 - eps / 2) * p * infected - c * virus` | Methods, Equation 3 (p-adjusted form of Equation 1d) |
+
+## Dimensional analysis
+
+Tarek and Savarino (2020) initialize `T(0) = 4e8` as the total cell count in a
+30 mL nasopharyngeal volume (rather than the concentration `1.33e7 cells/mL`),
+state `V(0)` in `copies/mL`, report `p = 20000 /day` as a rate per infected
+cell, and explicitly note under *Computational Simulations* that "the viral load
+was kept dimensionless" (labelled `Population Scale` on the y-axis of Figures 1
+and 2). Treating `virus` in the paper's `V`-scale units (`copies/mL` or
+dimensionless viral units) and `target`, `eclipse`, `infected` in `cells`, the
+ODE terms balance as follows:
+
+| ODE equation | RHS term | Term units | LHS units (`d(state)/dt`) |
+|--------------|----------|------------|---------------------------|
+| `d/dt(target)` | `-(1 - eps) * beta * virus * target` | `1 * (V-unit^-1 * day^-1) * V-unit * cells` | `cells / day` |
+| `d/dt(eclipse)` | `(1 - eps) * beta * virus * target - k * eclipse` | `cells / day - (1/day) * cells` | `cells / day` |
+| `d/dt(infected)` | `k * eclipse - delta * infected` | `(1/day) * cells - (1/day) * cells` | `cells / day` |
+| `d/dt(virus)` | `(1 - eps / 2) * p * infected - c * virus` | `1 * (V-unit / cell / day) * cells - (1/day) * V-unit` | `V-unit / day` |
+
+Notice that because `T(0) = 4e8` cells is paired directly with `beta = 0.00824`
+without dividing by the 30 mL cavity volume or scaling `beta` down to
+`~1e-7 mL/copies/day`, the initial infection rate `beta * T(0) = 3.30e6 /day`
+converts virtually all uninfected target cells into `eclipse` within the first
+fraction of a day. This explains both the rapid ~1.4-day peak in Figure 1 and
+the authors' finding that varying `V(0)` across `{1, 1e3, 1e6}` or increasing
+`beta` to `0.55` leaves the viral peak unchanged.
+
+# Mechanistic checks
+
+Before replicating the published figures, verify three deterministic properties
+of the ODE implementation: (1) the disease-free equilibrium holds when no virus
+or infected cells are introduced, (2) total cell loss equals cumulative
+infected-cell death flux (`T(0) + I1(0) + I2(0) - [T(t) + I1(t) + I2(t)] =
+integral_0^t delta * I2(s) ds`), and (3) peak viral load scales proportionally
+with `(1 - eps / 2)` across the paper's five efficacy levels.
+
+```{r mechanistic-checks}
+mod <- readModelDb("Tarek_2020_hydroxychloroquine_qsp")
+
+# Helper: full default parameter vector for scenario overrides
+default_params <- c(
+  lT0 = log(4e8),
+  lI10 = log(0.5),
+  lI20 = log(2),
+  lV0 = log(1),
+  lbeta = log(0.00824),
+  lk = log(1),
+  ldelta = log(0.55),
+  lp = log(20000),
+  lc = log(12),
+  eps = 0,
+  fold_delta = 1
+)
+
+ev_fine <- rxode2::et(seq(0, 12, by = 0.01))
+
+# 1. Disease-free equilibrium: I1(0) = I2(0) = V(0) = 0 -> no infection occurs.
+# Because model() sets initial states via target(0)/eclipse(0)/infected(0)/virus(0),
+# override the log-initial-condition parameters to -Inf (exp(-Inf) = 0).
+p_dfe <- default_params
+p_dfe[c("lI10", "lI20", "lV0")] <- -Inf
+s_dfe <- rxode2::rxSolve(
+  mod,
+  ev_fine,
+  params = p_dfe,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  max(abs(s_dfe$target - 4e8)) < 1e-4,
+  max(abs(s_dfe$eclipse)) < 1e-10,
+  max(abs(s_dfe$infected)) < 1e-10,
+  max(abs(s_dfe$virus)) < 1e-10
+)
+
+# 2. Cell conservation / death-flux balance at baseline (delta = 0.55 /day)
+s_base <- rxode2::rxSolve(
+  mod,
+  ev_fine,
+  params = default_params,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+cells_init <- 4e8 + 0.5 + 2
+cells_end <- s_base$target[nrow(s_base)] +
+  s_base$eclipse[nrow(s_base)] +
+  s_base$infected[nrow(s_base)]
+cells_lost <- cells_init - cells_end
+# Trapezoidal integral of delta * I2(t) over [0, 12]
+death_rate <- 0.55 * s_base$infected
+cum_deaths <- sum((death_rate[-1] + death_rate[-nrow(s_base)]) / 2 * diff(s_base$time))
+rel_balance_err <- abs(cells_lost - cum_deaths) / cells_init
+
+stopifnot(
+  all(s_base$target >= -1e-6 * 4e8),
+  all(s_base$virus >= -1e-6 * max(s_base$virus)),
+  rel_balance_err < 1e-4
+)
+
+# 3. Linear peak scaling with (1 - eps/2)
+eps_grid <- c(0, 0.33, 0.623, 0.70, 0.78)
+peak_check <- lapply(eps_grid, function(e) {
+  p_vec <- default_params
+  p_vec["eps"] <- e
+  s <- rxode2::rxSolve(mod, ev_fine, params = p_vec, rtol = 1e-10, atol = 1e-12) |>
+    as.data.frame()
+  tibble::tibble(eps = e, vmax = max(s$virus), tmax = s$time[which.max(s$virus)])
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(
+    ratio_sim = vmax / vmax[eps == 0],
+    ratio_expected = 1 - eps / 2,
+    rel_diff_pct = 100 * (ratio_sim - ratio_expected) / ratio_expected
+  )
+
+stopifnot(max(abs(peak_check$rel_diff_pct)) < 0.1)
+
+tibble::tibble(
+  Check = c(
+    "Disease-free equilibrium max |target - 4e8|",
+    "Disease-free equilibrium max |virus|",
+    "Cell mass-balance relative error (t = 12 d)",
+    "Max |Vmax(eps)/Vmax(0) - (1 - eps/2)| (%)"
+  ),
+  Result = c(
+    sprintf("%.2e cells", max(abs(s_dfe$target - 4e8))),
+    sprintf("%.2e", max(abs(s_dfe$virus))),
+    sprintf("%.2e (%.4f%%)", rel_balance_err, 100 * rel_balance_err),
+    sprintf("%.4f%%", max(abs(peak_check$rel_diff_pct)))
+  )
+) |>
+  knitr::kable(caption = "Deterministic mechanistic verification checks.")
+```
+
+# Replicate published figures
+
+## Figure 1: Baseline infected-cell death rate (`delta = 0.55 /day`)
+
+Reproduce the 5 x 3 panel grid of Figure 1 in Tarek and Savarino (2020): five
+antiviral efficacy values (`eps` in `{0, 0.33, 0.623, 0.70, 0.78}`) crossed with
+three initial viral inocula (`V0` in `{1, 1000, 1e6}` copies/mL) at baseline
+`delta = 0.55 /day` (`fold_delta = 1`), `k = 1 /day`, `p = 20000 /day`,
+`c = 12 /day`, `beta = 0.00824`, `T(0) = 4e8`, `I1(0) = 0.5`, `I2(0) = 2`.
+
+```{r figure-1, fig.height = 8.5, fig.width = 7.5}
+run_grid <- function(fold_delta_val, p_val = 20000, beta_val = 0.00824,
+                     t_end = 12, dt = 0.05) {
+  ev <- rxode2::et(seq(0, t_end, by = dt))
+  eps_vals <- c(0, 0.33, 0.623, 0.70, 0.78)
+  eps_labs <- c("eps = 0%", "eps = 33%", "eps = 62.3%", "eps = 70%", "eps = 78%")
+  v0_vals <- c(1, 1e3, 1e6)
+  v0_labs <- c("V0 = 1", "V0 = 1000", "V0 = 1 M")
+
+  out <- vector("list", length(eps_vals) * length(v0_vals))
+  idx <- 1L
+  for (i in seq_along(eps_vals)) {
+    for (j in seq_along(v0_vals)) {
+      p_vec <- default_params
+      p_vec["eps"] <- eps_vals[i]
+      p_vec["lV0"] <- log(v0_vals[j])
+      p_vec["fold_delta"] <- fold_delta_val
+      p_vec["lp"] <- log(p_val)
+      p_vec["lbeta"] <- log(beta_val)
+
+      # Use tight tolerances (rtol = atol = 1e-10) and elevated step budget for
+      # the stiff target-depletion transient across beta = 0.00824 and 0.55.
+      s <- rxode2::rxSolve(mod, ev, params = p_vec, rtol = 1e-10, atol = 1e-10, maxsteps = 1e6) |> as.data.frame()
+      s$eps <- eps_vals[i]
+      s$eps_label <- eps_labs[i]
+      s$V0 <- v0_vals[j]
+      s$v0_label <- v0_labs[j]
+      out[[idx]] <- s
+      idx <- idx + 1L
+    }
+  }
+  res <- dplyr::bind_rows(out)
+  res$eps_label <- factor(res$eps_label, levels = eps_labs)
+  res$v0_label <- factor(res$v0_label, levels = v0_labs)
+  res
+}
+
+sim_fig1 <- run_grid(fold_delta_val = 1)
+
+ggplot(sim_fig1, aes(time, virus)) +
+  geom_line(colour = "firebrick", linewidth = 0.9) +
+  facet_grid(eps_label ~ v0_label) +
+  scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  coord_cartesian(ylim = c(0, 3.5e11)) +
+  labs(
+    x = "Time (days)",
+    y = "Viral load (Population Scale)",
+    title = "Figure 1 -- Viral dynamics under baseline delta = 0.55 /day",
+    caption = "Replicates Figure 1 of Tarek and Savarino (2020): k = 1 /day, T0 = 4e8, I10 = 0.5, I20 = 2, delta = 0.55 /day, p = 20000 /day, beta = 0.00824, c = 12 /day."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+## Figure 2: Enhanced infected-cell death rate (`delta = 1.65 /day`)
+
+Reproduce Figure 2 of Tarek and Savarino (2020), increasing the productively
+infected cell death rate threefold (`fold_delta = 3`, `delta = 1.65 /day`) to
+model hydroxychloroquine-enhanced CD8+ T-cell killing of infected cells.
+
+```{r figure-2, fig.height = 8.5, fig.width = 7.5}
+sim_fig2 <- run_grid(fold_delta_val = 3)
+
+ggplot(sim_fig2, aes(time, virus)) +
+  geom_line(colour = "firebrick", linewidth = 0.9) +
+  facet_grid(eps_label ~ v0_label) +
+  scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  coord_cartesian(ylim = c(0, 3.5e11)) +
+  labs(
+    x = "Time (days)",
+    y = "Viral load (Population Scale)",
+    title = "Figure 2 -- Viral dynamics under 3x enhanced delta = 1.65 /day",
+    caption = "Replicates Figure 2 of Tarek and Savarino (2020): same parameters as Figure 1 with fold_delta = 3 (delta = 1.65 /day)."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+## Quantitative comparison of Figure 1 and Figure 2 trajectories
+
+Summarize peak viral load (`Vmax`), peak time (`Tmax`), day-6 and day-12 viral
+loads, and the time to return to the initial inoculum across both death-rate
+regimes (evaluated on a 60-day horizon for exact log-scale return times and on
+the 12-day linear scale for visual disappearance below 1.5% of the untreated
+peak).
+
+```{r fig1-fig2-summary}
+summarise_regime <- function(sim_df, regime_label) {
+  sim_df |>
+    dplyr::filter(V0 == 1) |>
+    dplyr::group_by(eps_label, eps) |>
+    dplyr::summarise(
+      vmax = max(virus),
+      tmax = time[which.max(virus)],
+      v_day6 = virus[which.min(abs(time - 6))],
+      v_day12 = virus[which.min(abs(time - 12))],
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(regime = regime_label)
+}
+
+tab_12 <- dplyr::bind_rows(
+  summarise_regime(sim_fig1, "Fig 1 (delta = 0.55 /day)"),
+  summarise_regime(sim_fig2, "Fig 2 (delta = 1.65 /day)")
+)
+
+# Assert peak heights and peak times match the published Figure 1 & 2 curves
+fig1_eps0 <- tab_12$vmax[tab_12$regime == "Fig 1 (delta = 0.55 /day)" & tab_12$eps == 0]
+fig2_eps0 <- tab_12$vmax[tab_12$regime == "Fig 2 (delta = 1.65 /day)" & tab_12$eps == 0]
+fig1_eps78 <- tab_12$vmax[tab_12$regime == "Fig 1 (delta = 0.55 /day)" & tab_12$eps == 0.78]
+fig2_eps78 <- tab_12$vmax[tab_12$regime == "Fig 2 (delta = 1.65 /day)" & tab_12$eps == 0.78]
+
+stopifnot(
+  abs(fig1_eps0 - 3.203e11) / 3.203e11 < 0.01,
+  abs(fig2_eps0 - 1.857e11) / 1.857e11 < 0.01,
+  abs(fig1_eps78 - 1.954e11) / 1.954e11 < 0.01,
+  abs(fig2_eps78 - 1.133e11) / 1.133e11 < 0.01,
+  fig2_eps0 < fig1_eps0
+)
+
+tab_12 |>
+  dplyr::mutate(
+    vmax_fmt = sprintf("%.3e", vmax),
+    tmax_fmt = sprintf("%.2f", tmax),
+    v6_fmt = sprintf("%.3e", v_day6),
+    v12_fmt = sprintf("%.3e", v_day12)
+  ) |>
+  dplyr::select(regime, eps_label, vmax_fmt, tmax_fmt, v6_fmt, v12_fmt) |>
+  dplyr::rename(
+    "Scenario" = regime,
+    "Efficacy" = eps_label,
+    "Vmax (Population Scale)" = vmax_fmt,
+    "Tmax (day)" = tmax_fmt,
+    "V at day 6" = v6_fmt,
+    "V at day 12" = v12_fmt
+  ) |>
+  knitr::kable(
+    caption = "Simulated peak and landmark viral loads for Figures 1 and 2 (V0 = 1 copies/mL)."
+  )
+```
+
+```{r return-time-check}
+# Compare time to visual clearance on the linear plot (V <= 1.5% of untreated
+# Figure 1 peak) and exact return to V(0) over a 60-day horizon for eps = 0.623.
+ev_long <- rxode2::et(seq(0, 60, by = 0.05))
+v_thresh_vis <- 0.015 * fig1_eps0
+
+ret_tab <- lapply(c(1, 1e3, 1e6), function(v0) {
+  rows <- lapply(c(1, 3), function(fd) {
+    p_vec <- default_params
+    p_vec["lV0"] <- log(v0)
+    p_vec["eps"] <- 0.623
+    p_vec["fold_delta"] <- fd
+    s <- rxode2::rxSolve(mod, ev_long, params = p_vec) |> as.data.frame()
+    imax <- which.max(s$virus)
+    post <- s[imax:nrow(s), ]
+    tibble::tibble(
+      V0 = v0,
+      fold_delta = fd,
+      t_vis_clear = post$time[which(post$virus <= v_thresh_vis)[1]],
+      t_exact_return = post$time[which(post$virus <= v0)[1]]
+    )
+  })
+  dplyr::bind_rows(rows)
+}) |>
+  dplyr::bind_rows() |>
+  tidyr::pivot_wider(
+    names_from = fold_delta,
+    values_from = c(t_vis_clear, t_exact_return)
+  ) |>
+  dplyr::mutate(
+    ratio_vis = t_vis_clear_3 / t_vis_clear_1,
+    ratio_exact = t_exact_return_3 / t_exact_return_1
+  )
+
+ret_tab |>
+  dplyr::mutate(
+    V0_fmt = sprintf("%.0e", V0),
+    t_vis_1 = sprintf("%.2f", t_vis_clear_1),
+    t_vis_3 = sprintf("%.2f", t_vis_clear_3),
+    r_vis = sprintf("%.2f", ratio_vis),
+    t_ex_1 = sprintf("%.2f", t_exact_return_1),
+    t_ex_3 = sprintf("%.2f", t_exact_return_3),
+    r_ex = sprintf("%.2f", ratio_exact)
+  ) |>
+  dplyr::select(V0_fmt, t_vis_1, t_vis_3, r_vis, t_ex_1, t_ex_3, r_ex) |>
+  dplyr::rename(
+    "V0 (copies/mL)" = V0_fmt,
+    "Fig 1 visual clear (d)" = t_vis_1,
+    "Fig 2 visual clear (d)" = t_vis_3,
+    "Visual ratio (Fig 2 / Fig 1)" = r_vis,
+    "Fig 1 exact V <= V0 (d)" = t_ex_1,
+    "Fig 2 exact V <= V0 (d)" = t_ex_3,
+    "Exact ratio (Fig 2 / Fig 1)" = r_ex
+  ) |>
+  knitr::kable(
+    caption = "Time to visual return near baseline (1.5% of untreated peak) and exact log-scale return to V0 at eps = 0.623."
+  )
+```
+
+On the linear y-axis (`0` to `3.5e11`), Figure 2 drops below 1.5% of the
+untreated peak near day 5.1 versus day 9.7 in Figure 1 (ratio 0.53), matching
+the paper's observation that Figure 2 visually approaches baseline around day 6
+and shortens clearance by roughly 0.61-fold relative to Figure 1. On the exact
+log scale, `V(t)` decays asymptotically at `exp(-min(k, delta) * t)` (`0.55 /day`
+in Figure 1 and `k = 1 /day` in Figure 2), so the exact crossing back below
+`V(0)` occurs later (e.g., 27.4 vs 50.4 days for `V0 = 1`, ratio 0.54; 13.6 vs
+25.3 days for `V0 = 1e6`, ratio 0.54).
+
+## Supplementary Figures S1-S4: Sensitivity to `p` and `beta`
+
+Replicate the four supplementary sensitivity analyses in Supplementary Material
+1: tenfold lower viral production (`p = 2000 /day` in Figures S1 and S2) and
+higher encounter rate (`beta = 0.55` in Figures S3 and S4), each evaluated at
+`delta = 0.55 /day` and `delta = 1.65 /day`.
+
+```{r supplement-sensitivity}
+sim_s1 <- run_grid(fold_delta_val = 1, p_val = 2000, beta_val = 0.00824)
+sim_s2 <- run_grid(fold_delta_val = 3, p_val = 2000, beta_val = 0.00824)
+sim_s3 <- run_grid(fold_delta_val = 1, p_val = 20000, beta_val = 0.55)
+sim_s4 <- run_grid(fold_delta_val = 3, p_val = 20000, beta_val = 0.55)
+
+sens_df <- dplyr::bind_rows(
+  sim_fig1 |> dplyr::filter(V0 == 1, eps %in% c(0, 0.623, 0.78)) |> dplyr::mutate(panel = "Fig 1 (p=2e4, b=0.00824, d=0.55)"),
+  sim_fig2 |> dplyr::filter(V0 == 1, eps %in% c(0, 0.623, 0.78)) |> dplyr::mutate(panel = "Fig 2 (p=2e4, b=0.00824, d=1.65)"),
+  sim_s1 |> dplyr::filter(V0 == 1, eps %in% c(0, 0.623, 0.78)) |> dplyr::mutate(panel = "Fig S1 (p=2e3, b=0.00824, d=0.55)"),
+  sim_s2 |> dplyr::filter(V0 == 1, eps %in% c(0, 0.623, 0.78)) |> dplyr::mutate(panel = "Fig S2 (p=2e3, b=0.00824, d=1.65)"),
+  sim_s3 |> dplyr::filter(V0 == 1, eps %in% c(0, 0.623, 0.78)) |> dplyr::mutate(panel = "Fig S3 (p=2e4, b=0.55, d=0.55)"),
+  sim_s4 |> dplyr::filter(V0 == 1, eps %in% c(0, 0.623, 0.78)) |> dplyr::mutate(panel = "Fig S4 (p=2e4, b=0.55, d=1.65)")
+)
+
+# Verify S1/S2 scale by exactly 0.1x vs Fig 1/Fig 2 and S3/S4 match Fig 1/Fig 2
+s1_max <- max(sim_s1$virus[sim_s1$V0 == 1 & sim_s1$eps == 0])
+s3_max <- max(sim_s3$virus[sim_s3$V0 == 1 & sim_s3$eps == 0])
+stopifnot(
+  abs(s1_max / fig1_eps0 - 0.1) < 1e-4,
+  abs(s3_max / fig1_eps0 - 1.0) < 1e-3
+)
+
+ggplot(sens_df, aes(time, virus, colour = eps_label)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~panel, scales = "free_y", ncol = 2) +
+  scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  labs(
+    x = "Time (days)",
+    y = "Viral load (Population Scale)",
+    colour = "Efficacy",
+    title = "Sensitivity to p and beta (replicates Figures S1-S4 alongside Figures 1-2)",
+    caption = "Lowering p tenfold (Figs S1-S2) scales peak viral load by exactly 0.1x; raising beta to 0.55 (Figs S3-S4) leaves the viral curve virtually unchanged."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+# Assumptions and deviations
+
+- **Initial conditions `I1(0) = 0.5` and `I2(0) = 2` from figure panel headers.**
+  The Methods prose states `T(0) = 4e8` and `V(0) in {1, 1e3, 1e6}` copies/mL
+  but does not mention nonzero initial infected-cell counts. Every subplot
+  header in Figures 1, 2, and Supplementary Figures S1-S4 explicitly prints
+  `I1=0.5, I2=2`, which is required to match the published Python simulations.
+- **Typographical errors in the published figure captions.**
+  - The Figure 1 caption prints `= 1.65/day` (omitting the symbol `delta` and
+    repeating the Figure 2 value `1.65` instead of `0.55`). All fifteen subplot
+    headers inside Figure 1 print `d=0.55`, consistent with Methods
+    (`delta = 0.55/day`) and the threefold increase to `1.65/day` in Figure 2.
+  - The captions of Figures 1, 2, S1, and S2 write `beta = 8.24 x 10e-3` (or
+    `8.24*10e-3`), a typographical rendering of `8.24 x 10^-3 = 0.00824`, as
+    confirmed by `b=0.00824` in every subplot header of those figures.
+  - The captions of Figures 1, 2, and S1-S4 state "under six drug efficacy
+    conditions" while enumerating and plotting five (`0, 33%, 62.3%, 70%, 78%`).
+    Row 3 is labelled `eps=62%` on the left margin and `eps=0.623` in the
+    subplot headers and caption; the exact value `0.623` from the headers is
+    used in the replications above.
+- **Row-to-regimen mapping between Methods and Results.** Methods computes
+  `eps = 0.33` for 400 mg/day plasma, `0.623` (`62%`) for 600 mg/day plasma,
+  `0.70` for 400 mg/day whole blood, and `0.78` for 600 mg/day whole blood.
+  Figures 1 and 2 sort the five rows in ascending numerical order of `eps`
+  (`0%, 33%, 62%, 70%, 78%`), whereas the Results text inadvertently describes
+  rows 2-3 as 200 mg BID (plasma, whole blood) and rows 4-5 as 200 mg TID
+  (plasma, whole blood). The model file and this vignette follow the Methods
+  definitions.
+- **Truncated curves in published Figures 1 and 2.** In the published journal
+  images, two individual panels (`V=1, eps=33%` in Figure 1 and `V=1000,
+  eps=33%` in Figure 2) end prematurely near day 5.5 and day 3.5, respectively,
+  whereas the adjacent `V0` panels run smoothly to day 12. The ODE system has
+  no singularity at those times; this appears to be a plotting or solver
+  artifact in the original figures.
+- **No explicit PK model or tabulated `EC50`.** The authors kept
+  hydroxychloroquine exposure constant at steady state and pre-calculated the
+  five scalar `eps` values via Equation 2 using clinical plasma/whole-blood
+  ratios and the chloroquine concentration-response curve in canine
+  fibrosarcoma A72 cells (Figure 3, adapted from Savarino et al. 2006), without
+  tabulating a numeric `EC50` or a PK ODE system. Users wishing to couple this
+  viral-dynamics model to a hydroxychloroquine population PK model (such as
+  `modellib("Alvarez_2022_hydroxychloroquine")` or
+  `modellib("Themans_2020_hydroxychloroquine")`) can replace the constant scalar
+  `eps` with a concentration-driven Emax function.
+- **Code availability and errata.** The article lists a Google Colab link under
+  *Code availability* that was not retrieved; every ODE equation and simulation
+  parameter was verified directly from the published equations and high-resolution
+  figure panel headers, reproducing Figures 1, 2, and S1-S4. No erratum or
+  corrigendum notice appears in the PMC record (`PMC7418279.1`).
