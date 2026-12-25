@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Zheng 2020 JNJ-61178104, golimumab, and CNTO 6785 TNF-alpha/IL-17A quasi-equilibrium TMDD models ([doi:10.1080/19420862.2020.1770018](https://doi.org/10.1080/19420862.2020.1770018)) -- cynomolgus monkeys and healthy human subjects (allometric projection and observed FIH PK).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

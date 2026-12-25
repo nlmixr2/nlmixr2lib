@@ -2274,6 +2274,8 @@ navbar:
         href: articles/Li_2012_clozapine.html
       - text: "Clozapine (Olmos 2019)"
         href: articles/Olmos_2019_clozapine.html
+      - text: "Cnto6785 cyno (Zheng 2020)"
+        href: articles/Zheng_2020_jnj61178104.html
       - text: "Cobicistat (Overbeek 2025)"
         href: articles/Overbeek_2025_cobicistat_olaparib_boosting.html
       - text: "Cobimetinib (Duong 2026)"
@@ -4628,6 +4630,8 @@ navbar:
         href: articles/Sadaf_2024_glutamine.html
       - text: "Glycopyrronium (Bartels 2021)"
         href: articles/Bartels_2021_indacaterol_glycopyrronium_mometasone.html
+      - text: "Golimumab cyno (Zheng 2020)"
+        href: articles/Zheng_2020_jnj61178104.html
       - text: "Gprc5dbcmacart 41BB invitro (Su 2025)"
         href: articles/Su_2025_dual_targeted_cart.html
       - text: "Gprc5dbcmacart CD28 invitro (Su 2025)"
@@ -5364,6 +5368,12 @@ navbar:
         href: articles/Xu_2020_jnj54175446.html
       - text: "Jnj54175446 ro monkey (Xu 2020)"
         href: articles/Xu_2020_jnj54175446.html
+      - text: "Jnj61178104 cyno (Zheng 2020)"
+        href: articles/Zheng_2020_jnj61178104.html
+      - text: "Jnj61178104 human (Zheng 2020)"
+        href: articles/Zheng_2020_jnj61178104.html
+      - text: "Jnj61178104 human allometric (Zheng 2020)"
+        href: articles/Zheng_2020_jnj61178104.html
       - text: "KSQmAb qsp (Spinosa 2021)"
         href: articles/Spinosa_2021_anti_nkg2a_qsp.html
       - text: "Kaempferol3OGlucoside rat (Chen 2024)"
@@ -15170,6 +15180,7 @@ articles:
   - articles/Zheng_2016_sifalimumab
   - articles/Zheng_2018_azithromycin
   - articles/Zheng_2020_CNTO5048_mouse_mpbpk
+  - articles/Zheng_2020_jnj61178104
   - articles/Zhi_2018_cefathiamidine
   - articles/Zhong_2026_abatacept
   - articles/Zhou_2010_digoxin

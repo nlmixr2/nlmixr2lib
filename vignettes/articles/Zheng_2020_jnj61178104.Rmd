@@ -1,0 +1,685 @@
+---
+title: "JNJ-61178104, golimumab, and CNTO 6785 TNF/IL-17A target engagement (Zheng 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{JNJ-61178104, golimumab, and CNTO 6785 TNF/IL-17A target engagement (Zheng 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This validation article covers the five quasi-equilibrium target-mediated drug
+disposition (QE-TMDD) PK/target-engagement (PK/TE) models reported in Table 2
+of Zheng et al. (2020) for JNJ-61178104 (abbreviated JNJ-8104, a monovalent
+bispecific anti-TNF-alpha/anti-IL-17A IgG1 DuoBody) and its bivalent parental
+antibodies golimumab (CNTO 148, anti-TNF-alpha) and CNTO 6785 (anti-IL-17A):
+
+* `Zheng_2020_jnj61178104_cyno`: `r rxode2::rxode(readModelDb("Zheng_2020_jnj61178104_cyno"))$description`
+* `Zheng_2020_golimumab_cyno`: `r rxode2::rxode(readModelDb("Zheng_2020_golimumab_cyno"))$description`
+* `Zheng_2020_cnto6785_cyno`: `r rxode2::rxode(readModelDb("Zheng_2020_cnto6785_cyno"))$description`
+* `Zheng_2020_jnj61178104_human_allometric`: `r rxode2::rxode(readModelDb("Zheng_2020_jnj61178104_human_allometric"))$description`
+* `Zheng_2020_jnj61178104_human`: `r rxode2::rxode(readModelDb("Zheng_2020_jnj61178104_human"))$description`
+
+Links to the primary source:
+
+* Citation: `r rxode2::rxode(readModelDb("Zheng_2020_jnj61178104_cyno"))$reference`
+* Article: [mAbs 2020;12(1):1770018](https://doi.org/10.1080/19420862.2020.1770018)
+* Open-access full text: [PMC7531573](https://pmc.ncbi.nlm.nih.gov/articles/PMC7531573/)
+
+# Population
+
+The models were developed from two cynomolgus monkey studies and evaluated
+against a first-in-human (FIH) healthy-volunteer study (Materials and Methods):
+
+1. **Cynomolgus monkey PK/TE and toxicology studies** (Charles River Labs, Reno,
+   NV, USA; biologics-naive monkeys; nominal 3.0 kg body weight used for
+   allometric scaling):
+   * Main single-dose PK/TE study (N = 4 per group): single IV bolus doses of
+     JNJ-61178104 (0.3, 1, or 10 mg/kg), golimumab (0.15 or 0.5 mg/kg), or
+     CNTO 6785 (0.15 mg/kg).
+   * Two 3-month GLP toxicology studies: 14 weekly IV doses (Days 1, 8, ...,
+     92) of golimumab 50 mg/kg (N = 10), golimumab 50 mg/kg + CNTO 6785
+     50 mg/kg (N = 4), or JNJ-61178104 100 mg/kg (N = 3).
+   * Baseline free TNF-alpha was measured in 14 quantifiable monkeys
+     (0.61 +/- 0.30 pg/mL, or 0.012 +/- 0.005 pM; 6 of 20 below the 0.075 pg/mL
+     LLOQ). Baseline free IL-17A was 1.36 +/- 0.69 pg/mL (0.039 +/- 0.02 pM,
+     N = 10; LLOQ 0.5 pg/mL).
+2. **First-in-human study in healthy subjects** (NCT02758392; Akpalu et al.
+   2019): 54 healthy subjects enrolled across five single IV dose cohorts (0.1,
+   0.3, 1, 3, and 10 mg/kg) and one 1 mg/kg SC cohort (9 subjects per cohort:
+   6 active, 3 placebo; nominal 70 kg body weight assumed for allometric
+   scaling). Pre-dose total TNF-alpha and total IL-17A were below the 10 pg/mL
+   assay LLOQ in all subjects.
+
+Programmatic access to each model's population metadata is available via
+`rxode2::rxode(readModelDb("<model>"))$population`.
+
+# Source trace
+
+Every parameter value and structural equation in the five model files is traced
+to Zheng et al. (2020) Table 2, Results, Materials and Methods, and Supplement 1
+(NONMEM control stream):
+
+| Model / scope | Equation or parameter | Value | Source location |
+|---|---|---|---|
+| All models | Quasi-equilibrium binding (`KD = Rfree * Cfree / RC`, `Rfree` quadratic) | Structural | Equations (2)-(3); Materials and Methods, "PK/TE model"; Supplement 1 `$DES` |
+| All models | Total target ODE (`dRtot/dt = ksyn - kdeg * Rtot - (kint - kdeg) * RC`) | Structural | Equation (1); Supplement 1 `$DES` `DADT(3)` |
+| All models | Two-compartment drug ODE (`dA1/dt`, `dA2/dt`) | Structural | Figure 4a; Supplement 1 `$DES` `DADT(1)`-`DADT(2)` |
+| All models | Molecular weights: mAb 150 kDa, IL-17A dimer 35 kDa, TNF-alpha trimer 51 kDa | 150 / 35 / 51 kDa | Supplement 1 `$ERROR` (`0.15/1000`, `*35`); Results (`0.612 pg/mL = 0.012 pM`) |
+| All models | Binding valency: JNJ-61178104 = 1 per target; golimumab & CNTO 6785 = 2 | 1 vs 2 sites/mAb | Materials and Methods, "PK/TE model" |
+| `jnj61178104_cyno` | `CL`, `V1`, `V2`, `Q` | 0.0077 L/day/kg (4%), 0.0375 L/kg (5%), 0.0217 L/kg (9%), 0.0224 L/day/kg (11%) | Table 2, col "JNJ-8104 Cyno, estimated" |
+| `jnj61178104_cyno` | TNF-alpha `kdeg`, `Baseline`, `kel_complex`, `KD` | 596 1/day (fixed), 0.612 pg/mL = 0.012 pM (fixed), 0.365 1/day (fixed), 1610 pM (10%) | Table 2 & Results "TMDD model for TNF" |
+| `jnj61178104_cyno` | IL-17A `kdeg`, `Baseline`, `kel_complex`, `KD` | 100 1/day (fixed), 0.763 pg/mL = 0.0218 pM (29%), 0.317 1/day (25%), 254 pM (21%) | Table 2 & Supplement 1 `$THETA` |
+| `golimumab_cyno` | `CL`, `V1`, `V2`, `Q` | 0.0131 L/day/kg (10%), 0.0588 L/kg (4%), 0.0342 L/kg (9%), 0.0353 L/day/kg (11%) | Table 2, col "Golimumab Cyno, estimated" |
+| `golimumab_cyno` | TNF-alpha `kdeg`, `Baseline`, `kel_complex`, `KD` | 596 1/day (fixed), 0.612 pg/mL = 0.012 pM (fixed), 0.365 1/day (fixed), 65.7 pM (10%) | Table 2, col "Golimumab Cyno, estimated" |
+| `cnto6785_cyno` | `CL`, `V1`, `V2`, `Q` | 0.0072 L/day/kg (14%), 0.0405 L/kg (6%), 0.0302 L/kg (5%), 0.023 L/day/kg (9%) | Table 2, col "CNTO 6785 Cyno, estimated" |
+| `cnto6785_cyno` | IL-17A `kdeg`, `Baseline`, `kel_complex`, `KD` | 100 1/day (31%), 1.365 pg/mL = 0.039 pM (fixed), 0.504 1/day (39%), 38.9 pM (41%) | Table 2, col "CNTO 6785 Cyno, estimated" |
+| `jnj61178104_human_allometric` | `CL`, `V1`, `V2`, `Q` (scaled from cyno, 70 vs 3 kg) | 0.0048, 0.0375, 0.0217, 0.0140 (all fixed) | Table 2, col "JNJ-8104 Human, predicted (allometric scaling)" |
+| `jnj61178104_human_allometric` | TNF-alpha `kdeg`, `Baseline`, `kel_complex`, `KD` | 271.18 1/day, 0.9 pg/mL (0.01765 pM), 0.17 1/day, 1610 pM (all fixed) | Table 2 & Materials and Methods |
+| `jnj61178104_human_allometric` | IL-17A `kdeg`, `Baseline`, `kel_complex`, `KD` | 45.50 1/day, 1.365 pg/mL (0.039 pM), 0.14 1/day, 254 pM (all fixed) | Table 2 & Materials and Methods |
+| `jnj61178104_human` | Observed FIH `CL`, `V1`, `V2`, `Q` | 0.00549, 0.0464, 0.0341, 0.00598 | Table 2, col "JNJ-8104 Human, predicted (observed human PK)" |
+| `jnj61178104_human` | TNF-alpha & IL-17A `kel_complex` | 0.12 1/day (fixed to `CL / V1`) | Table 2 & footnote 2 |
+| `jnj61178104_human` | TNF-alpha & IL-17A `kdeg`, `Baseline`, `KD` | Same fixed values as allometric model | Table 2 |
+
+# Virtual cohort and simulation setup
+
+All five packaged models are deterministic structural mean models (the paper
+reports only mean model predictions in Figures 4c, 5, 6, 7, and 8 and does not
+report final `$OMEGA` or `$SIGMA` estimates). Each dosing arm is simulated with
+a distinct integer subject ID and tight ODE tolerances (`rtol = 1e-10`,
+`atol = 1e-12`).
+
+```{r helpers}
+# Load and compile all five models once
+mod_jnj_cyno <- rxode2::rxode(readModelDb("Zheng_2020_jnj61178104_cyno"))
+mod_gol_cyno <- rxode2::rxode(readModelDb("Zheng_2020_golimumab_cyno"))
+mod_cnt_cyno <- rxode2::rxode(readModelDb("Zheng_2020_cnto6785_cyno"))
+mod_jnj_hum_allom <- rxode2::rxode(readModelDb("Zheng_2020_jnj61178104_human_allometric"))
+mod_jnj_hum_obs <- rxode2::rxode(readModelDb("Zheng_2020_jnj61178104_human"))
+
+# Helper to build a single- or multi-dose IV bolus event table with disjoint IDs
+make_iv_events <- function(doses_mgkg, times_obs, dose_times = 0,
+                           labels = paste0(doses_mgkg, " mg/kg"),
+                           id_offset = 0L) {
+  ev_list <- lapply(seq_along(doses_mgkg), function(i) {
+    id_i <- as.integer(id_offset + i)
+    dose_rows <- tibble::tibble(
+      id = id_i,
+      time = as.numeric(dose_times),
+      amt = as.numeric(doses_mgkg[[i]]),
+      evid = 1L,
+      cmt = "central",
+      dvid = NA_integer_,
+      treatment = labels[[i]]
+    )
+    obs_rows <- tibble::tibble(
+      id = id_i,
+      time = as.numeric(times_obs),
+      amt = NA_real_,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 1L,
+      treatment = labels[[i]]
+    )
+    dplyr::bind_rows(dose_rows, obs_rows) |>
+      dplyr::arrange(time, dplyr::desc(evid))
+  })
+  ev <- dplyr::bind_rows(ev_list)
+  stopifnot(!anyDuplicated(ev[, c("id", "time", "evid")]))
+  ev
+}
+
+solve_clean <- function(mod, ev, keep = "treatment") {
+  out <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    keep = keep,
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame()
+  if (is.null(out$id)) out$id <- 1L
+  out
+}
+```
+
+## Baseline steady-state verification
+
+Before simulating drug administration, confirm that every model holds its
+endogenous target baseline flat at zero dose (no unperturbed drift).
+
+```{r baseline-hold}
+ev_zero <- tibble::tibble(
+  id = 1L,
+  time = c(0, 1, 7, 28, 84),
+  amt = NA_real_,
+  evid = 0L,
+  cmt = NA_character_,
+  dvid = 1L,
+  treatment = "Zero dose"
+)
+
+s_jnj0 <- solve_clean(mod_jnj_cyno, ev_zero)
+s_gol0 <- solve_clean(mod_gol_cyno, ev_zero)
+s_cnt0 <- solve_clean(mod_cnt_cyno, ev_zero)
+s_ha0  <- solve_clean(mod_jnj_hum_allom, ev_zero)
+s_ho0  <- solve_clean(mod_jnj_hum_obs, ev_zero)
+
+stopifnot(
+  max(abs(s_jnj0$Ctotal_tnf - 0.612)) < 1e-8,
+  max(abs(s_jnj0$Ctotal_il17a - 0.763)) < 1e-8,
+  max(abs(s_gol0$Ctotal_target - 0.612)) < 1e-8,
+  max(abs(s_cnt0$Ctotal_target - 1.365)) < 1e-8,
+  max(abs(s_ha0$Ctotal_tnf - 0.900)) < 1e-8,
+  max(abs(s_ha0$Ctotal_il17a - 1.365)) < 1e-8,
+  max(abs(s_ho0$Ctotal_tnf - 0.900)) < 1e-8,
+  max(abs(s_ho0$Ctotal_il17a - 1.365)) < 1e-8
+)
+```
+
+# Replicate published figures
+
+## Figure 4c: High-dose weekly TNF-alpha accumulation in cynomolgus monkeys
+
+Following 14 weekly IV doses of golimumab 50 mg/kg or JNJ-61178104 100 mg/kg in
+cynomolgus monkeys, serum mAb concentrations exceed total TNF-alpha by roughly
+six orders of magnitude, driving total TNF-alpha toward the analytical ceiling
+`Css,complex = ksyn / kel_complex = 365 / 0.365 = 1000 pg/mL`. Because
+JNJ-61178104 has a ~25-fold higher apparent in vivo `KD` (1610 vs 65.7 pM) and
+half the TNF-alpha binding valency of bivalent golimumab, its steady-state
+plateau sits slightly below golimumab (~777 vs ~980 pg/mL), reproducing the
+separation between the dashed curves in Figure 4c.
+
+```{r figure-4c}
+# Replicates Figure 4c of Zheng 2020: total TNF-alpha following 14 weekly IV
+# doses of golimumab 50 mg/kg or JNJ-61178104 100 mg/kg in cynos.
+weekly_times <- seq(0, 84, by = 7)
+obs_4c <- sort(unique(c(seq(0, 7, by = 0.25), seq(7, 84, by = 1))))
+
+ev_4c_gol <- make_iv_events(
+  doses_mgkg = 50,
+  times_obs = obs_4c,
+  dose_times = weekly_times,
+  labels = "Golimumab, weekly 50 mg/kg",
+  id_offset = 0L
+)
+ev_4c_jnj <- make_iv_events(
+  doses_mgkg = 100,
+  times_obs = obs_4c,
+  dose_times = weekly_times,
+  labels = "JNJ-8104, weekly 100 mg/kg",
+  id_offset = 10L
+)
+
+sim_4c <- dplyr::bind_rows(
+  solve_clean(mod_gol_cyno, ev_4c_gol) |>
+    dplyr::transmute(time, treatment, total_tnf_pg = Ctotal_target),
+  solve_clean(mod_jnj_cyno, ev_4c_jnj) |>
+    dplyr::transmute(time, treatment, total_tnf_pg = Ctotal_tnf)
+)
+
+ss_4c <- sim_4c |>
+  dplyr::filter(time == 84)
+stopifnot(
+  abs(ss_4c$total_tnf_pg[ss_4c$treatment == "Golimumab, weekly 50 mg/kg"] - 980) < 20,
+  abs(ss_4c$total_tnf_pg[ss_4c$treatment == "JNJ-8104, weekly 100 mg/kg"] - 777) < 20
+)
+
+ggplot(sim_4c, aes(x = time, y = total_tnf_pg, linetype = treatment, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 10, linetype = "dotted", color = "grey40") +
+  annotate("text", x = 82, y = 12, label = "LLOQ (10 pg/mL)", hjust = 1, size = 3, color = "grey30") +
+  scale_y_log10(limits = c(1, 10000), breaks = c(1, 10, 100, 1000, 10000)) +
+  scale_x_continuous(breaks = seq(0, 84, by = 7)) +
+  labs(
+    x = "Time (day)",
+    y = "Total TNF-alpha Conc. (pg/mL)",
+    color = NULL,
+    linetype = NULL,
+    title = "Figure 4c -- High-dose weekly total TNF-alpha in cynomolgus monkeys",
+    caption = "Replicates Figure 4c of Zheng et al. (2020)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 5a and 5b: Cyno PK and total TNF-alpha for JNJ-61178104 and golimumab
+
+```{r figure-5}
+# Replicates Figure 5a (JNJ-8104 0.3, 1, 10 mg/kg) and Figure 5b (golimumab
+# 0.15, 0.5 mg/kg) of Zheng 2020: total mAb and total TNF-alpha in nM.
+obs_5a <- sort(unique(c(seq(0, 1, by = 0.05), seq(1, 24, by = 0.25))))
+obs_5b <- sort(unique(c(seq(0, 1, by = 0.05), seq(1, 7, by = 0.1))))
+
+ev_5a <- make_iv_events(
+  doses_mgkg = c(0.3, 1, 10),
+  times_obs = obs_5a,
+  labels = c("0.3 mg/kg", "1 mg/kg", "10 mg/kg"),
+  id_offset = 0L
+)
+ev_5b <- make_iv_events(
+  doses_mgkg = c(0.15, 0.5),
+  times_obs = obs_5b,
+  labels = c("0.15 mg/kg", "0.5 mg/kg"),
+  id_offset = 10L
+)
+
+sim_5a <- solve_clean(mod_jnj_cyno, ev_5a) |>
+  dplyr::filter(
+    (treatment == "0.3 mg/kg" & time <= 7) |
+      (treatment == "1 mg/kg" & time <= 10) |
+      (treatment == "10 mg/kg" & time <= 24)
+  ) |>
+  dplyr::select(time, treatment, PK = Cc_nM, Rtot_TNF = Ctotal_tnf_nM) |>
+  tidyr::pivot_longer(cols = c(PK, Rtot_TNF), names_to = "analyte", values_to = "conc_nM") |>
+  dplyr::mutate(panel = "a. JNJ-61178104 (cyno)")
+
+sim_5b <- solve_clean(mod_gol_cyno, ev_5b) |>
+  dplyr::select(time, treatment, PK = Cc_nM, Rtot_TNF = Ctotal_target_nM) |>
+  tidyr::pivot_longer(cols = c(PK, Rtot_TNF), names_to = "analyte", values_to = "conc_nM") |>
+  dplyr::mutate(panel = "b. Golimumab (cyno)")
+
+sim_5 <- dplyr::bind_rows(sim_5a, sim_5b)
+
+# Verify peak total TNF-alpha (nM) reproduces Figure 5a and 5b curves
+pk_5a_10 <- max(sim_5a$conc_nM[sim_5a$treatment == "10 mg/kg" & sim_5a$analyte == "Rtot_TNF"])
+pk_5b_05 <- max(sim_5b$conc_nM[sim_5b$treatment == "0.5 mg/kg" & sim_5b$analyte == "Rtot_TNF"])
+stopifnot(
+  abs(pk_5a_10 - 4.76e-3) / 4.76e-3 < 0.02,
+  abs(pk_5b_05 - 6.00e-3) / 6.00e-3 < 0.02
+)
+
+ggplot(sim_5, aes(x = time, y = conc_nM, color = treatment, linetype = analyte)) +
+  geom_line(linewidth = 0.85) +
+  geom_hline(yintercept = 10 / 51 / 1000, linetype = "dotted", color = "grey40") +
+  facet_wrap(~panel, scales = "free_x") +
+  scale_y_log10(limits = c(1e-4, 1e4), breaks = 10^seq(-4, 4, by = 1)) +
+  labs(
+    x = "Time (day)",
+    y = "Concentration (nM)",
+    color = "Dose",
+    linetype = "Analyte",
+    title = "Figure 5 -- Cyno PK and total TNF-alpha for JNJ-61178104 and golimumab",
+    caption = "Replicates Figure 5a-b of Zheng et al. (2020). Dotted line: total TNF-alpha LLOQ (10 pg/mL = 1.96e-4 nM)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 6a and 6b: Cyno PK, total IL-17A, and free IL-17A for JNJ-61178104 and CNTO 6785
+
+```{r figure-6}
+# Replicates Figure 6a (JNJ-8104 0.3, 1, 10 mg/kg) and Figure 6b (CNTO 6785
+# 0.15 mg/kg) of Zheng 2020: total mAb, total IL-17A, and free IL-17A in nM.
+obs_6a <- sort(unique(c(seq(0, 1, by = 0.05), seq(1, 21, by = 0.25))))
+obs_6b <- sort(unique(c(seq(0, 1, by = 0.05), seq(1, 49, by = 0.5))))
+
+ev_6a <- make_iv_events(
+  doses_mgkg = c(0.3, 1, 10),
+  times_obs = obs_6a,
+  labels = c("0.3 mg/kg", "1 mg/kg", "10 mg/kg"),
+  id_offset = 0L
+)
+ev_6b <- make_iv_events(
+  doses_mgkg = 0.15,
+  times_obs = obs_6b,
+  labels = "0.15 mg/kg",
+  id_offset = 10L
+)
+
+sim_6a <- solve_clean(mod_jnj_cyno, ev_6a) |>
+  dplyr::filter(
+    (treatment == "0.3 mg/kg" & time <= 7) |
+      (treatment == "1 mg/kg" & time <= 10) |
+      (treatment == "10 mg/kg" & time <= 21)
+  ) |>
+  dplyr::select(time, treatment, PK = Cc_nM, Rtot_IL17 = Ctotal_il17a_nM, Rfree_IL17 = Cfree_il17a_nM) |>
+  tidyr::pivot_longer(cols = c(PK, Rtot_IL17, Rfree_IL17), names_to = "analyte", values_to = "conc_nM") |>
+  dplyr::mutate(panel = "a. JNJ-61178104 (cyno)")
+
+sim_6b <- solve_clean(mod_cnt_cyno, ev_6b) |>
+  dplyr::select(time, treatment, PK = Cc_nM, Rtot_IL17 = Ctotal_target_nM, Rfree_IL17 = Cfree_target_nM) |>
+  tidyr::pivot_longer(cols = c(PK, Rtot_IL17, Rfree_IL17), names_to = "analyte", values_to = "conc_nM") |>
+  dplyr::mutate(panel = "b. CNTO 6785 (cyno)")
+
+sim_6 <- dplyr::bind_rows(sim_6a, sim_6b)
+
+# Verify peak total IL-17A (nM) reproduces Figure 6a and 6b curves
+pk_6a_10 <- max(sim_6a$conc_nM[sim_6a$treatment == "10 mg/kg" & sim_6a$analyte == "Rtot_IL17"])
+pk_6b_15 <- max(sim_6b$conc_nM[sim_6b$treatment == "0.15 mg/kg" & sim_6b$analyte == "Rtot_IL17"])
+stopifnot(
+  abs(pk_6a_10 - 5.55e-3) / 5.55e-3 < 0.02,
+  abs(pk_6b_15 - 5.24e-3) / 5.24e-3 < 0.02
+)
+
+ggplot(sim_6, aes(x = time, y = conc_nM, color = treatment, linetype = analyte)) +
+  geom_line(linewidth = 0.85) +
+  geom_hline(yintercept = 0.5 / 35 / 1000, linetype = "dotted", color = "grey40") +
+  facet_wrap(~panel, scales = "free_x") +
+  scale_y_log10(limits = c(1e-6, 1e4), breaks = 10^seq(-6, 4, by = 1)) +
+  labs(
+    x = "Time (day)",
+    y = "Concentration (nM)",
+    color = "Dose",
+    linetype = "Analyte",
+    title = "Figure 6 -- Cyno PK, total IL-17A, and free IL-17A for JNJ-61178104 and CNTO 6785",
+    caption = "Replicates Figure 6a-b of Zheng et al. (2020). Dotted line: free IL-17A LLOQ (0.5 pg/mL = 1.43e-5 nM)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 7a-f: Human total TNF-alpha and JNJ-61178104 PK predictions
+
+```{r figure-7}
+# Replicates Figure 7a-e (human total TNF-alpha, allometric solid vs observed
+# FIH PK dashed) and Figure 7f (human serum JNJ-8104 PK, allometric scaling).
+human_doses <- c(0.1, 0.3, 1, 3, 10)
+human_labels <- c("0.1 mg/kg IV", "0.3 mg/kg IV", "1 mg/kg IV", "3 mg/kg IV", "10 mg/kg IV")
+human_max_t <- c(15, 29, 56, 84, 112)
+obs_hum <- sort(unique(c(seq(0, 2, by = 0.05), seq(2, 112, by = 0.5))))
+
+ev_hum <- make_iv_events(
+  doses_mgkg = human_doses,
+  times_obs = obs_hum,
+  labels = human_labels,
+  id_offset = 0L
+)
+
+sim_hum_allom <- solve_clean(mod_jnj_hum_allom, ev_hum) |>
+  dplyr::mutate(model = "Allometric scaling (solid)")
+sim_hum_obs <- solve_clean(mod_jnj_hum_obs, ev_hum) |>
+  dplyr::mutate(model = "Observed FIH human PK (dashed)")
+
+sim_hum <- dplyr::bind_rows(sim_hum_allom, sim_hum_obs) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = human_labels),
+    max_t = human_max_t[match(as.character(treatment), human_labels)]
+  )
+
+sim_7ae <- sim_hum |>
+  dplyr::filter(time <= max_t)
+
+ggplot(sim_7ae, aes(x = time, y = Ctotal_tnf, linetype = model)) +
+  geom_line(linewidth = 0.85) +
+  geom_hline(yintercept = 10, linetype = "dotted", color = "grey40") +
+  facet_wrap(~treatment, scales = "free_x", ncol = 3) +
+  scale_y_log10(limits = c(1, 1000), breaks = c(1, 10, 100, 1000)) +
+  scale_linetype_manual(values = c("Allometric scaling (solid)" = "solid",
+                                   "Observed FIH human PK (dashed)" = "dashed")) +
+  labs(
+    x = "Time (day)",
+    y = "Total TNF-alpha Concentration (pg/mL)",
+    linetype = NULL,
+    title = "Figure 7a-e -- Human total TNF-alpha predictions after single IV JNJ-61178104",
+    caption = "Replicates Figure 7a-e of Zheng et al. (2020). Dotted line: LLOQ (10 pg/mL)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-7f}
+# Replicates Figure 7f of Zheng 2020: simulated human serum JNJ-8104 PK (ug/mL)
+# based on allometric scaling from cyno over 84 days.
+sim_7f <- sim_hum_allom |>
+  dplyr::filter(time <= 84) |>
+  dplyr::mutate(treatment = factor(treatment, levels = human_labels))
+
+ggplot(sim_7f, aes(x = time, y = Cc, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 0.08, linetype = "dashed", color = "grey30") +
+  scale_y_log10(limits = c(0.01, 1000), breaks = c(0.01, 0.1, 1, 10, 100, 1000)) +
+  scale_x_continuous(breaks = seq(0, 84, by = 7)) +
+  labs(
+    x = "Time (day)",
+    y = "JNJ-8104 Serum Concentration (ug/mL)",
+    color = "Dose",
+    title = "Figure 7f -- Allometrically predicted human serum JNJ-61178104 PK",
+    caption = "Replicates Figure 7f of Zheng et al. (2020). Dashed line: PK assay LLOQ (~0.08 ug/mL)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 8a-e: Human total IL-17A predictions
+
+```{r figure-8}
+# Replicates Figure 8a-e of Zheng 2020: human total IL-17A predictions
+# (allometric solid vs observed FIH human PK dashed).
+il17_max_t <- c(29, 57, 98, 112, 112)
+sim_8 <- sim_hum |>
+  dplyr::mutate(max_t_il17 = il17_max_t[match(as.character(treatment), human_labels)]) |>
+  dplyr::filter(time <= max_t_il17)
+
+ggplot(sim_8, aes(x = time, y = Ctotal_il17a, linetype = model)) +
+  geom_line(linewidth = 0.85) +
+  geom_hline(yintercept = 10, linetype = "dotted", color = "grey40") +
+  facet_wrap(~treatment, scales = "free_x", ncol = 3) +
+  scale_y_log10(limits = c(1, 2000), breaks = c(1, 10, 100, 1000)) +
+  scale_linetype_manual(values = c("Allometric scaling (solid)" = "solid",
+                                   "Observed FIH human PK (dashed)" = "dashed")) +
+  labs(
+    x = "Time (day)",
+    y = "Total IL-17A Concentration (pg/mL)",
+    linetype = NULL,
+    title = "Figure 8a-e -- Human total IL-17A predictions after single IV JNJ-61178104",
+    caption = "Replicates Figure 8a-e of Zheng et al. (2020). Dotted line: LLOQ (10 pg/mL)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Because Zheng et al. (2020) does not publish an NCA summary table, we validate
+the single-dose IV PK of all five models with PKNCA and cross-check the
+computed `Cmax`, `AUC0-inf`, and terminal half-life (`t1/2`) against the exact
+linear two-compartment analytical identities (`Dose / V1`, `Dose / CL`, and
+`log(2) / beta`, which hold to within ~0.1% because target-mediated drug loss is
+negligible at therapeutic mAb concentrations). We also verify the free-target
+half-lives explicitly stated in the paper's Discussion.
+
+```{r pknca}
+obs_nca <- sort(unique(c(
+  0, 0.01, 0.04, 0.1, 0.25, 0.5, 1, 2, 3, 4, 7, 10, 14, 21, 28,
+  35, 42, 56, 70, 84, 112, 140
+)))
+
+run_single_model_nca <- function(mod, label, dose_mgkg, id_offset) {
+  ev <- make_iv_events(
+    doses_mgkg = dose_mgkg,
+    times_obs = obs_nca,
+    labels = label,
+    id_offset = id_offset
+  )
+  sim <- solve_clean(mod, ev)
+  stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+
+  conc_df <- sim |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  dose_df <- ev |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::select(id, time, amt, treatment)
+
+  list(conc = conc_df, dose = dose_df)
+}
+
+arms <- list(
+  run_single_model_nca(mod_jnj_cyno,      "JNJ-61178104 cyno (1 mg/kg IV)",               1.0,  0L),
+  run_single_model_nca(mod_gol_cyno,      "Golimumab cyno (0.5 mg/kg IV)",                0.5, 10L),
+  run_single_model_nca(mod_cnt_cyno,      "CNTO 6785 cyno (0.15 mg/kg IV)",              0.15, 20L),
+  run_single_model_nca(mod_jnj_hum_allom, "JNJ-61178104 human allometric (1 mg/kg IV)",   1.0, 30L),
+  run_single_model_nca(mod_jnj_hum_obs,   "JNJ-61178104 human observed PK (1 mg/kg IV)",  1.0, 40L)
+)
+
+conc_all <- dplyr::bind_rows(lapply(arms, `[[`, "conc"))
+dose_all <- dplyr::bind_rows(lapply(arms, `[[`, "dose"))
+
+conc_obj <- PKNCA::PKNCAconc(
+  conc_all,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_all,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+
+intervals <- data.frame(
+  start       = 0,
+  end         = Inf,
+  cmax        = TRUE,
+  aucinf.obs  = TRUE,
+  half.life   = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+# Analytical 2-compartment identities (Dose/V1, Dose/CL, log(2)/beta)
+two_cmt_ref <- function(treatment, dose, cl, v1, v2, q) {
+  k10 <- cl / v1
+  k12 <- q / v1
+  k21 <- q / v2
+  s <- k10 + k12 + k21
+  beta <- 0.5 * (s - sqrt(s^2 - 4 * k10 * k21))
+  tibble::tibble(
+    treatment = treatment,
+    cmax = dose / v1,
+    aucinf.obs = dose / cl,
+    half.life = log(2) / beta
+  )
+}
+
+ref_tbl <- dplyr::bind_rows(
+  two_cmt_ref("JNJ-61178104 cyno (1 mg/kg IV)",              1.0,  0.0077,  0.0375, 0.0217, 0.0224),
+  two_cmt_ref("Golimumab cyno (0.5 mg/kg IV)",               0.5,  0.0131,  0.0588, 0.0342, 0.0353),
+  two_cmt_ref("CNTO 6785 cyno (0.15 mg/kg IV)",              0.15, 0.0072,  0.0405, 0.0302, 0.0230),
+  two_cmt_ref("JNJ-61178104 human allometric (1 mg/kg IV)",  1.0,  0.0048,  0.0375, 0.0217, 0.0140),
+  two_cmt_ref("JNJ-61178104 human observed PK (1 mg/kg IV)", 1.0,  0.00549, 0.0464, 0.0341, 0.00598)
+)
+
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = ref_tbl,
+  by = "treatment",
+  units = c(cmax = "ug/mL", aucinf.obs = "day*ug/mL", half.life = "day"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp_nca,
+  caption = "Simulated PKNCA metrics vs. analytical two-compartment PK identities across all five models.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Assert tight agreement (< 2%) between PKNCA and analytical 2-cmt PK identities
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(ref_tbl, by = "treatment", suffix = c("_sim", "_ref"))
+
+stopifnot(
+  max(abs(nca_wide$cmax_sim / nca_wide$cmax_ref - 1)) < 0.01,
+  max(abs(nca_wide$aucinf.obs_sim / nca_wide$aucinf.obs_ref - 1)) < 0.02,
+  max(abs(nca_wide$half.life_sim / nca_wide$half.life_ref - 1)) < 0.02
+)
+```
+
+## Endogenous target half-life checks against Discussion claims
+
+Zheng et al. (2020) Discussion explicitly reports the implied free-cytokine
+half-lives (`log(2) / kdeg * 1440 min/day`): ~1.7 min for cyno TNF-alpha, ~3.7
+min for human TNF-alpha, ~10 min for cyno IL-17A, and ~22 min for human IL-17A.
+
+```{r target-halflife-check}
+hl_tbl <- tibble::tribble(
+  ~Species, ~Target,      ~kdeg_per_day, ~Published_t12_min,
+  "Cyno",   "TNF-alpha",  596,           1.7,
+  "Human",  "TNF-alpha",  271.18,        3.7,
+  "Cyno",   "IL-17A",     100,           10.0,
+  "Human",  "IL-17A",     45.50,         22.0
+) |>
+  dplyr::mutate(
+    Computed_t12_min = round(log(2) / kdeg_per_day * 1440, 2)
+  )
+
+stopifnot(max(abs(hl_tbl$Computed_t12_min / hl_tbl$Published_t12_min - 1)) < 0.05)
+
+hl_tbl |>
+  dplyr::rename(
+    "kdeg (1/day)"          = kdeg_per_day,
+    "Published t1/2 (min)"  = Published_t12_min,
+    "Model t1/2 (min)"      = Computed_t12_min
+  ) |>
+  knitr::kable(
+    caption = "Free endogenous target half-lives derived from kdeg compared against values stated in Zheng et al. (2020) Discussion."
+  )
+```
+
+# Assumptions and deviations
+
+- **Unreported IIV and residual-error estimates**: Supplement 1 (NONMEM control
+  stream for JNJ-61178104 cyno IL-17A) declares diagonal log-normal IIV on `CL`,
+  `VC`, and baseline IL-17A (initial variances `0.1`) and combined proportional
+  plus additive residual errors (initial `0.1` and `0.001 FIX`), but Table 2
+  reports only typical-value structural parameters and RSEs. Final `$OMEGA` and
+  `$SIGMA` estimates are absent from the publication, and all model figures
+  (Figures 4c, 5, 6, 7, and 8) show mean model predictions. Accordingly, no
+  random effects are encoded and residual error parameters are fixed to zero
+  with `not reported` noted in their labels.
+- **Concurrent dual-target packaging for JNJ-61178104**: In the paper, TNF-alpha
+  and IL-17A target engagement were fitted sequentially (PK + total TNF-alpha
+  first, then PK fixed to fit total and free IL-17A; Supplement 1 shows the
+  single-target IL-17A control stream). Because JNJ-61178104 carries one
+  independent Fab arm for TNF-alpha and one for IL-17A and target concentrations
+  (pM) are 5-6 orders of magnitude below mAb concentrations (nM-uM), the
+  concurrent two-target formulation (`total_target_tnf` and
+  `total_target_il17a`) reproduces the separate single-target trajectories to
+  more than five significant digits while letting users simulate concurrent
+  target suppression from a single model call.
+- **Total vs. free drug in linear elimination and distribution terms**: The
+  published NONMEM control stream (Supplement 1 `$DES`) uses total central drug
+  `A(1)` in the linear elimination and distribution fluxes
+  (`-CL/VC*A(1) - Q/VC*A(1) + Q/VP*A(2)`) rather than free drug `CF*VC`. Per
+  published-code precedence, the packaged models follow Supplement 1 verbatim;
+  at therapeutic mAb concentrations (`Ctot >> RC`), the two forms are
+  numerically indistinguishable.
+- **Bivalent binding stoichiometry**: Materials and Methods ("PK/TE model")
+  states that golimumab and CNTO 6785 each provide two independent target
+  binding sites per antibody molecule, whereas JNJ-61178104 provides one binding
+  site per target. Applying `valency = 2` to golimumab and CNTO 6785 reproduces
+  Figures 4c, 5b, and 6b quantitatively.
+- **Molecular weights**: Supplement 1 `$ERROR` fixes the mAb conversion factor
+  (`0.15/1000` ug/mL per pM, corresponding to 150 kDa) and IL-17A homodimer
+  molecular weight (`35` kDa). Trimeric TNF-alpha molecular weight (`51` kDa) is
+  derived from the paper's stated baseline equivalence `0.612 pg/mL = 0.012 pM`
+  (Results) and matches the 10 pg/mL (`1.96e-4 nM`) LLOQ line plotted in
+  Figure 5.
+- **Human observed-PK `kel_complex`**: Table 2 prints `0.12 1/day` for both
+  TNF-alpha and IL-17A complex elimination in the observed-PK human model
+  (footnote: set equal to `CL/V1 = 0.00549 / 0.0464 = 0.1183 1/day`). The
+  packaged model uses Table 2's printed `0.12 1/day`.
+- **Errata check**: No correction notice or erratum appears in the PMC version
+  of record (`PMC7531573`, checked 2026-12-25).
