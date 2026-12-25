@@ -1518,12 +1518,10 @@ navbar:
         href: articles/Kaur_2026_benzathine_benzylpenicillin_g.html
       - text: "Benzene (Bois 1996)"
         href: articles/Bois_1996_benzene.html
-      - text: "Benzene femaleNonsmoker (Thomas 2025)"
-        href: articles/Thomas_2025_benzene_metabolism.html
-      - text: "Benzene maleNonsmoker (Thomas 2025)"
-        href: articles/Thomas_2025_benzene_metabolism.html
-      - text: "Benzene maleSmoker (Thomas 2025)"
-        href: articles/Thomas_2025_benzene_metabolism.html
+      - text: "Benzene onepathway (Rappaport 2009)"
+        href: articles/Rappaport_2009_benzene.html
+      - text: "Benzene twopathway (Rappaport 2009)"
+        href: articles/Rappaport_2009_benzene.html
       - text: "Benznidazole (Altcheh 2023)"
         href: articles/Altcheh_2023_benznidazole.html
       - text: "Benznidazole (Assmus 2025)"
@@ -17663,6 +17661,7 @@ articles:
   - articles/Rantanen_2026_methylprednisolone
   - articles/Rao_2021_antituberculosis_critical_illness
   - articles/Rao_2023_covid19_qsp
+  - articles/Rappaport_2009_benzene
   - articles/Rascher_2025_empagliflozin
   - articles/Rathi_2021_belantamab
   - articles/Raths_2023_thiacloprid
