@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gasselhuber 2012 doxorubicin liposomal-delivery QSP model ([doi:10.1371/journal.pone.0047453](https://doi.org/10.1371/journal.pone.0047453)) -- preclinical (20 g tumor-bearing mouse); compares free, Stealth and temperature-sensitive liposomal doxorubicin.
+- Add Argasinski 2012 metal toxicokinetics cell demography (TKCD) model ([doi:10.1007/s10646-012-0972-6](https://doi.org/10.1007/s10646-012-0972-6)) -- gut epithelial cells of a terrestrial invertebrate (ground beetle, *Pterostichus oblongopunctatus*).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
