@@ -2094,6 +2094,10 @@ navbar:
         href: articles/AbdRahman_2020_chloroquine.html
       - text: "Chloroquine wholeblood (AbdRahman 2020)"
         href: articles/AbdRahman_2020_chloroquine.html
+      - text: "Chlorpyrifos caucasian pbpk (Zhao 2019)"
+        href: articles/Zhao_2019_chlorpyrifos.html
+      - text: "Chlorpyrifos chinese pbpk (Zhao 2019)"
+        href: articles/Zhao_2019_chlorpyrifos.html
       - text: "Cholecalciferol (Lang 2023)"
         href: articles/Lang_2023_cholecalciferol.html
       - text: "Cholecalciferol (Tuey 2024)"
@@ -15153,6 +15157,7 @@ articles:
   - articles/Zhao_2015_teicoplanin
   - articles/Zhao_2018_omeprazole
   - articles/Zhao_2018_tulathromycin
+  - articles/Zhao_2019_chlorpyrifos
   - articles/Zhao_2021_vancomycin
   - articles/Zhao_2024_ciprofloxacin_colistin
   - articles/Zhao_2024_tacrolimus

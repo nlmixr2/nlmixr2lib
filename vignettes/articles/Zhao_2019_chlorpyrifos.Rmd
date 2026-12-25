@@ -1,0 +1,277 @@
+---
+title: "Chlorpyrifos PBPK and interethnic toxicokinetics (Zhao 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Chlorpyrifos PBPK and interethnic toxicokinetics (Zhao 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Zhao_2019_chlorpyrifos_caucasian_pbpk"))$reference`
+* Article: [Toxicol Sci 2019;172(1):86-99](https://doi.org/10.1093/toxsci/kfz134)
+
+Zhao et al. 2019 built a physiologically based kinetic (PBK / PBPK) model for the
+organophosphate insecticide chlorpyrifos (CPF), modified from Timchalk et al.
+2002, to quantify interethnic differences in toxicokinetics, urinary biomarker
+formation and predicted red-blood-cell acetylcholinesterase (AChE) inhibition
+between the Caucasian and Chinese populations. The same model structure was
+parameterised separately for each population from population-specific
+physiological constants (Table 1) and from Michaelis-Menten kinetic constants
+measured in pooled Caucasian and Chinese liver microsomes (Table 2). This
+package therefore ships **one model file per population**:
+
+```{r models}
+cau <- readModelDb("Zhao_2019_chlorpyrifos_caucasian_pbpk")
+chi <- readModelDb("Zhao_2019_chlorpyrifos_chinese_pbpk")
+cauUi <- rxode2::rxode2(cau)
+chiUi <- rxode2::rxode2(chi)
+```
+
+# Model structure
+
+CPF disposition is a flow-limited whole-body PBPK with five lumped compartments
+-- GI tract, liver, fat, richly perfused and slowly perfused tissue -- and blood
+as the mixing compartment (Figure 2; Supplementary Data I). Oral CPF is absorbed
+first order from the GI tract (only a fraction `fa` of the dose is absorbed) and
+delivered to the liver, where cytochrome P450 saturably **bioactivates** it to
+the toxic oxon chlorpyrifos-oxon (CPO; `Vmax1`/`Km1`) and saturably
+**detoxifies** it to 3,5,6-trichloro-2-pyridinol (TCPy) plus diethylthiophosphate
+(DETP; `Vmax2`/`Km2`).
+
+A parallel CPO sub-model distributes CPO through the same tissues. CPO is
+detoxified to TCPy plus diethylphosphate (DEP) by A-esterase (paraoxonase, PON1)
+in the liver (`Vmax3`/`Km3`) and in the blood (`Vmax4`/`Km4`). TCPy and the
+dialkylphosphates (DAP = DETP + DEP) are excreted first order into urine with
+rate constants `ke_tcpy` and `ke_dap`.
+
+The toxicologically key model output is the **blood Cmax of CPO**, because CPO is
+the species that inhibits AChE. The authors converted an external in-vitro
+CPO concentration-response curve for RBC-AChE inhibition (Eyer et al. 2009) into
+in-vivo dose-response curves by reverse dosimetry. That concentration-response
+curve and the reverse-dosimetry step are **not** reproduced here (the curve is
+from a separate publication, not on disk); the packaged model stops at the CPO
+blood concentration that feeds it. See Errata.
+
+The model is deterministic: the publication reports no between-subject
+variability and no residual error, so every parameter is a measured constant
+(`fixed()`), and the model carries no `eta` or residual-error term.
+
+```{r structure}
+cauUi$ini
+```
+
+# Interethnic parameter differences (Table 2)
+
+The two population models differ in their physiological constants (Table 1) and,
+critically, in the hepatic-microsomal kinetic constants (Table 2). Relative to
+the Caucasian, the Chinese population has slower CPF bioactivation (lower
+`vmax_cpf_cpo`, higher `km_cpf_cpo`) and faster CPO hepatic detoxification
+(higher `vmax_cpo_tcpy`):
+
+```{r params}
+pick <- c(
+  "vmax_cpf_cpo", "km_cpf_cpo", "vmax_cpf_tcpy", "km_cpf_tcpy",
+  "vmax_cpo_tcpy", "km_cpo_tcpy", "bw", "qc"
+)
+data.frame(
+  parameter = pick,
+  Caucasian = cauUi$theta[pick],
+  Chinese = chiUi$theta[pick],
+  row.names = NULL
+)
+```
+
+# Source trace
+
+Every structural parameter is traced to the source in the model file's in-file
+comments. The table below summarises the provenance.
+
+| Element | Source location |
+| --- | --- |
+| Body weight, tissue volume fractions, blood flow fractions | Table 1 (Caucasian / Chinese columns) |
+| Tissue:blood partition coefficients (CPF, CPO) | Table 1 (clogP-derived; same both populations) |
+| `Km1`/`Vmax1` (CPF->CPO), `Km2`/`Vmax2` (CPF->TCPy) | Table 2, hepatic, in-vivo scaled Vmax (umol/h/kg liver) |
+| `Km3`/`Vmax3` (CPO->TCPy liver) | Table 2, hepatic |
+| `Km4`/`Vmax4c` (CPO->TCPy blood, PON1) | Table 2, blood; `Vmax4 = Vmax4c * bw^0.75` |
+| Absorption `ka = 0.46/h`, `fa` | Bouchard 2005 (`ka`); Timchalk 2002 `fa = 0.224` (0.462, 0.70 also used) |
+| Urinary `ke_tcpy = 0.026/h`, `ke_dap = 0.199/h` | Bouchard 2005 |
+| Differential equations, compartment structure | Supplementary Data I; Figure 2 |
+
+# Simulation setup
+
+Doses in the paper are given in mg CPF/kg body weight; the model works in umol,
+so a dose is converted with the CPF molecular weight (350.59 g/mol). Absorption
+is handled by the model's bioavailability `fa`, which we override per scenario.
+
+```{r simsetup}
+mw_cpf <- 350.59 # g/mol, chlorpyrifos C9H11Cl3NO3PS
+
+dose_umol <- function(mgkg, bw) mgkg * bw / mw_cpf * 1000
+
+simulate <- function(ui, mgkg, bw, fa, tmax = 120, by = 0.5) {
+  ev <- rxode2::et(amt = dose_umol(mgkg, bw), cmt = "depot")
+  ev <- rxode2::et(ev, seq(0, tmax, by = by))
+  rxode2::rxSolve(
+    ui, ev,
+    params = c(fa = fa),
+    returnType = "data.frame", atol = 1e-9, rtol = 1e-9
+  )
+}
+```
+
+# Replicate Figure 4 -- validation against Nolan 1984 (Caucasian, fa = 0.70)
+
+Figure 4 compares the Caucasian model against the human volunteer data of Nolan
+et al. 1984 after an oral dose of 0.5 mg CPF/kg bw with `fa = 0.70`:
+cumulative urinary TCPy (panel A) and blood TCPy concentration (panel B), using
+the physiological TCPy volume of distribution (Vd = blood volume = 5.53 L).
+
+```{r fig4, fig.height=3.5}
+s_nolan <- simulate(cauUi, 0.5, 70, 0.70, tmax = 125)
+
+p_a <- ggplot(s_nolan, aes(time, tcpy_cum_urine)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Cumulative urinary TCPy (umol)",
+       title = "Fig 4A: urinary TCPy, Caucasian 0.5 mg/kg, fa = 0.70")
+
+p_b <- ggplot(s_nolan, aes(time, Ctcpy)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Blood TCPy (umol/L)",
+       title = "Fig 4B: blood TCPy")
+
+p_a
+p_b
+```
+
+The model reproduces the published simulation: cumulative urinary TCPy plateaus
+near 65 umol by ~120 h (Figure 4A simulation line) and the blood TCPy peak is
+~8-9 umol/L (Figure 4B, Vd = 5.53 L line).
+
+# Replicate Figure 8 -- interethnic predictions (fa = 0.224)
+
+Panel A: the dose-dependent blood Cmax of CPO is 5- to 8-fold higher in the
+Caucasian than the Chinese population. Panels B/C: cumulative urinary TCPy over
+time at 0.5 and 180 mg/kg.
+
+```{r fig8a}
+doses <- c(1, 2, 5, 10, 20, 30, 40, 50)
+cpo_cmax <- function(ui, bw) {
+  vapply(doses, function(d) max(simulate(ui, d, bw, 0.224, tmax = 72)$Ccpo),
+         numeric(1))
+}
+f8a <- rbind(
+  data.frame(dose = doses, cmax = cpo_cmax(cauUi, 70), pop = "Caucasian"),
+  data.frame(dose = doses, cmax = cpo_cmax(chiUi, 58.5), pop = "Chinese")
+)
+ggplot(f8a, aes(dose, cmax, colour = pop)) +
+  geom_line() +
+  labs(x = "Dose (mg/kg bw)", y = "Blood CPO Cmax (umol/L)",
+       colour = NULL, title = "Fig 8A: dose-dependent CPO Cmax")
+```
+
+```{r fig8bc, fig.height=3.5}
+s_lo_c <- simulate(cauUi, 0.5, 70, 0.224, tmax = 140)
+s_lo_z <- simulate(chiUi, 0.5, 58.5, 0.224, tmax = 140)
+s_hi_c <- simulate(cauUi, 180, 70, 0.224, tmax = 140)
+s_hi_z <- simulate(chiUi, 180, 58.5, 0.224, tmax = 140)
+
+lo <- rbind(
+  transform(s_lo_c[c("time", "tcpy_cum_urine")], pop = "Caucasian"),
+  transform(s_lo_z[c("time", "tcpy_cum_urine")], pop = "Chinese")
+)
+ggplot(lo, aes(time, tcpy_cum_urine, colour = pop)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Cumulative urinary TCPy (umol)",
+       colour = NULL, title = "Fig 8B: urinary TCPy, 0.5 mg/kg")
+```
+
+# Quantitative validation
+
+The checks below pin the model against values digitised from the published
+figures. Because the model is deterministic, these are exact reproductions of
+the authors' own simulations (not a stochastic fit), so the tolerances reflect
+figure-reading error only.
+
+```{r validate}
+# --- Mass balance: with fa, cumulative urinary TCPy must approach the
+# absorbed dose (nearly all absorbed CPF ends as TCPy via both pathways).
+absorbed <- dose_umol(0.5, 70) * 0.70
+stopifnot(
+  # Fig 4A: urinary TCPy plateau ~65 umol (absorbed = 69.9 umol)
+  abs(tail(s_nolan$tcpy_cum_urine, 1) - 65) < 8,
+  tail(s_nolan$tcpy_cum_urine, 1) < absorbed, # cannot exceed absorbed dose
+  # Fig 4B: blood TCPy Cmax ~8-9 umol/L (Vd = 5.53 L)
+  abs(max(s_nolan$Ctcpy) - 8.5) < 2
+)
+
+# --- Fig 8B/8C: cumulative urinary TCPy at fa = 0.224
+stopifnot(
+  abs(tail(s_lo_c$tcpy_cum_urine, 1) - 20) < 4, # Caucasian 0.5 mg/kg ~20
+  abs(tail(s_lo_z$tcpy_cum_urine, 1) - 16) < 4, # Chinese 0.5 mg/kg ~16
+  abs(tail(s_hi_c$tcpy_cum_urine, 1) - 7000) < 1000, # Caucasian 180 mg/kg ~7000
+  abs(tail(s_hi_z$tcpy_cum_urine, 1) - 5000) < 1000 # Chinese 180 mg/kg ~5000
+)
+
+# --- Fig 8A: CPO blood Cmax at 50 mg/kg and the interethnic fold-difference
+cpo_cau_50 <- max(simulate(cauUi, 50, 70, 0.224, tmax = 72)$Ccpo)
+cpo_chi_50 <- max(simulate(chiUi, 50, 58.5, 0.224, tmax = 72)$Ccpo)
+fold <- cpo_cau_50 / cpo_chi_50
+stopifnot(
+  abs(cpo_cau_50 - 0.15) < 0.04, # Caucasian ~0.15 umol/L
+  abs(cpo_chi_50 - 0.03) < 0.015, # Chinese ~0.03 umol/L
+  fold > 5 && fold < 8 # paper: 5- to 8-fold higher in Caucasian
+)
+
+c(cpo_cau_50 = cpo_cau_50, cpo_chi_50 = cpo_chi_50, fold = fold)
+```
+
+All assertions pass: the model reproduces the Nolan 1984 validation data, the
+dose-dependent urinary TCPy predictions, and the central result of the paper --
+a 5- to 8-fold higher blood CPO Cmax in the Caucasian than the Chinese
+population, driven by more efficient CPF bioactivation and less efficient CPO
+detoxification.
+
+# Assumptions and deviations / Errata
+
+* **Reverse-dosimetry / AChE layer not reproduced.** The packaged model stops at
+  the blood CPO concentration. The CPO concentration-response curve for RBC-AChE
+  inhibition (Eyer et al. 2009), used by the authors to convert CPO Cmax into
+  in-vivo dose-response curves and points of departure, is from a separate
+  publication not on disk and is not part of this model.
+* **Fraction absorbed `fa`.** The paper uses three literature values (0.224,
+  0.462, 0.70). The model default is `fa = 0.224` (Timchalk 2002, the primary
+  value in the main-text figures); override `fa` to reproduce the other
+  scenarios, as done above for the Nolan 1984 validation (`fa = 0.70`).
+* **TCPy volume of distribution.** The blood TCPy output `Ctcpy` uses Vd = blood
+  volume (the authors' physiological assumption; 5.53 L for the Caucasian).
+  The paper notes a fitted Vd = 15 L gives a closer match to the later part of
+  some blood-TCPy curves, but states that changing Vd does not affect the CPO
+  prediction or the resulting AChE inhibition. The DETP, DEP and DAP amount
+  states are tracked, but only their urinary cumulative amounts (not blood
+  concentrations, whose Vd values the paper does not report) are used.
+* **Chinese blood PON1 (`Vmax4`).** Chinese plasma was not available, so
+  `Vmax4` for the Chinese model was scaled from the Caucasian plasma `Vmax4c`
+  (4.4 umol/h/kg^0.75) by the Chinese bw^0.75, and `Km4` kept unchanged. The
+  sensitivity analysis showed blood PON1 has negligible impact on CPO Cmax, so
+  this has little effect on the model output.
+* **Dose units.** Doses are entered in umol (mg CPF/kg bw * bw / 350.59 * 1000);
+  the helper `dose_umol()` performs this conversion in the vignette.
+* **No PKNCA.** This is a deterministic mechanistic PBPK model whose published
+  validation targets are cumulative urinary metabolite amounts and the CPO
+  blood Cmax, not plasma-concentration NCA parameters, so the validation uses
+  figure-reproduction and mass-balance checks rather than PKNCA.
+```
