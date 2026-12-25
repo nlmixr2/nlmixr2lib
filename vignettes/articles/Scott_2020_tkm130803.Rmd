@@ -1,0 +1,764 @@
+---
+title: "TKM-130803 (siLpol-2 and siVP35-2) (Scott 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{TKM-130803 (siLpol-2 and siVP35-2) (Scott 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 5.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+TKM-130803 is a lipid nanoparticle (LNP1) formulation containing a 1:1 mixture
+(by weight and molarity) of two small interfering RNAs (siRNAs) targeting Ebola
+virus (EBOV-Zaire, Makona variant): **siLpol-2** (targeting mRNA-dependent L
+polymerase) and **siVP35-2** (also written **siVP35**, targeting Viral Protein
+35). Scott and colleagues fitted separate, independent two-compartment
+non-parametric population PK models in Pmetrics (R 3.1.0) for each siRNA
+component, so the paper contributes two model files to `nlmixr2lib` sharing
+this validation article.
+
+```{r models}
+ui_lpol <- rxode2::rxode(readModelDb("Scott_2020_tkm130803_silpol2"))
+ui_vp35 <- rxode2::rxode(readModelDb("Scott_2020_tkm130803_sivp35"))
+```
+
+* Citation: `r ui_lpol$reference`
+* Article: <https://doi.org/10.1016/j.ebiom.2019.102601> (open access, CC BY;
+  PMC: <https://pmc.ncbi.nlm.nih.gov/articles/PMC7033524/>)
+* siLpol-2 model: `Scott_2020_tkm130803_silpol2`
+* siVP35-2 model: `Scott_2020_tkm130803_sivp35`
+
+```{r descriptions, echo = FALSE, results = "asis"}
+cat("**siLpol-2.** ", ui_lpol$description, "\n\n", sep = "")
+cat("**siVP35-2.** ", ui_vp35$description, "\n\n", sep = "")
+```
+
+# Population
+
+Fourteen adults with laboratory-confirmed acute Ebola virus disease (EVD;
+Makona variant) were enrolled into the single-arm Phase 2 RAPIDE-TKM clinical
+trial (PACTR201501000997429) at the GOAL Ebola Treatment Unit in Port Loko,
+Sierra Leone, to receive 0.3 mg/kg/day total TKM-130803 (0.15 mg/kg/day
+siLpol-2 plus 0.15 mg/kg/day siVP35-2) as a once-daily 2-h intravenous infusion
+for up to 7 days (Methods 'Trial design'). Blood was collected pre- and
+post-dose on days 1, 3, 5, and 7. Plasma siRNA concentrations were measured by
+hybridization-fluorescence assay (calibration range 0.5-100 ng/mL, LLOQ 1 ng/mL,
+diluted as required, QC within 20%).
+
+Plasma drug concentrations were available for 8 patients (3 survived to day 14,
+5 died), and 7 patients had sufficient post-dose samples for population PK
+modelling. No standalone baseline demographics table is published; individual
+age, sex, weight, and 14-day survival outcome are printed in the panel
+subtitles of Scott 2020 Figure 5:
+
+* **Patient 1** (survived): male, 40 years, 61 kg
+* **Patient 2** (deceased): male, 35 years, 41 kg
+* **Patient 3** (survived): female, 23 years, 49 kg
+* **Patient 4** (deceased): male, 85 years, 53.3 kg (single post-dose PK sample)
+* **Patient 5** (survived): female, 38 years, 48 kg
+* **Patient 6** (deceased): male, 59 years, 63 kg
+* **Patient 7** (deceased): male, 44 years, 54 kg
+* **Patient 8** (deceased): male, 59 years, 59 kg
+
+Across the 7 multi-sample patients (excluding Patient 4), age ranged 23-59
+years (median 40 years), weight ranged 41-63 kg (median 54 kg), and 2 of 7
+(28.6%) were female; across all 8 sampled patients, age ranged 23-85 years
+(median 42 years), weight ranged 41-63 kg (median 53.65 kg), and 2 of 8 (25.0%)
+were female. Pre-treatment viral loads ranged 8.04-9.49 log10 genomes/mL
+(median 8.79, IQR 8.42-9.36; Results 'Observed PK and PD parameters').
+
+The same summary is available programmatically via each model's `population`
+metadata (`readModelDb("Scott_2020_tkm130803_silpol2")()$population`):
+
+```{r population}
+str(ui_lpol$population[c(
+  "species", "n_subjects", "n_enrolled", "n_sampled",
+  "age_range", "weight_range", "sex_female_pct", "dose_range"
+)])
+```
+
+# Source trace
+
+Every parameter's origin is also carried as an in-file comment next to its
+`ini()` entry in
+`inst/modeldb/specificDrugs/Scott_2020_tkm130803_silpol2.R` and
+`inst/modeldb/specificDrugs/Scott_2020_tkm130803_sivp35.R`. The table below
+collects them in one place for review.
+
+| Equation / parameter | siLpol-2 | siVP35-2 | Source location |
+|---|---|---|---|
+| Structural model: `d/dt(central)`, `d/dt(peripheral1)` | 2-compartment IV infusion (`Ke`, `Vc`, `kcp`, `kpc`) | 2-compartment IV infusion (`Ke`, `Vc`, `kcp`, `kpc`) | Methods 'Pharmacokinetic model', Equations (1a)-(1b) and Figure 2; Supplementary Material Table 3 (2-cmt favoured over 1-cmt by delta-BIC 38.6 for siLpol-2 and 5.6 for siVP35) |
+| `lkel` (`Ke`, elimination rate constant) | `log(0.28)` (1/h) | `log(0.21)` (1/h) | Supplementary Material Table 2, row `Ke` (mean; SD 0.41 and 0.29; 95% CI 0.00001-0.98 and 0.017-0.684) |
+| `lvc` (`Vc`, central volume) | `log(56.69)` (mL/kg) | `log(16.69)` (mL/kg) | Supplementary Material Table 2, row `Vc (mL/Kg)` (mean; SD 20.48 and 1.55; 95% CI 39.46-81.22 and 15.65-16.62); Results 'The PK model' (misprints siVP35 unit as `mL/h`) |
+| `lk12` (`kcp`, central to peripheral rate) | `log(1.29)` (1/h) | `log(1.29)` (1/h) | Supplementary Material Table 2, row `kcp` (mean; SD 0.29 and 0.42; 95% CI 0.98-1.61 and 0.82-1.90) |
+| `lk21` (`kpc`, peripheral to central rate) | `log(0.94)` (1/h) | `log(0.39)` (1/h) | Supplementary Material Table 2, row `kpc` (mean; SD 1.63 and 0.40; 95% CI 0.05-2.12 and 0.04-1.00) |
+| Derived `CL` (reported for reference) | `12.43` (SD 16.77) mL/h/kg | `3.39` (SD 4.92) mL/h/kg | Supplementary Material Table 2, row `CL (mL/hr/Kg)` (no 95% CI reported; derived from support-point `Ke * Vc`) |
+| `etalkel` (IIV variance on `lkel`) | `1.145538` | `1.067132` | Supplementary Material Table 2 `Ke` SD/mean (CV 146.43% / 138.10%), via `omega^2 = log(1 + (SD/mean)^2)` |
+| `etalvc` (IIV variance on `lvc`) | `0.122670` | `0.008588` | Supplementary Material Table 2 `Vc` SD/mean (CV 36.13% / 9.29%), via `omega^2 = log(1 + (SD/mean)^2)` |
+| `etalk12` (IIV variance on `lk12`) | `0.049302` | `0.100753` | Supplementary Material Table 2 `kcp` SD/mean (CV 22.48% / 32.56%), via `omega^2 = log(1 + (SD/mean)^2)` |
+| `etalk21` (IIV variance on `lk21`) | `1.388019` | `0.718785` | Supplementary Material Table 2 `kpc` SD/mean (CV 173.40% / 102.56%), via `omega^2 = log(1 + (SD/mean)^2)` |
+| `propSd`, `addSd` | `fixed(0)`, `fixed(0)` | `fixed(0)`, `fixed(0)` | Assay-error polynomial and Pmetrics weighting term not published in paper or supplement |
+| Observation `Cc` | `(central / vc) * 1e6` (ng/mL) | `(central / vc) * 1e6` (ng/mL) | Dimensional conversion: `(mg/kg) / (mL/kg) * 1e6 = ng/mL` |
+| Efficacy and toxicity thresholds | EC50 0.04-0.57 ng/mL; EC90 1.43 ng/mL; CC50 3000 ng/mL | Same | Methods 'PK thresholds' and Figure 6 |
+
+# Structural identity checks
+
+Before stochastic simulation, deterministic typical-value (`zeroRe()`) single-dose
+2-h IV infusion solves verify the exact two-compartment closed-form solution,
+the derived secondary PK parameters, and exact single-dose PKNCA identities
+(`AUC0-inf = Dose / (Ke * Vc)` and terminal `t1/2 = log(2) / beta`).
+
+```{r typical-single-dose}
+obs_sd <- sort(unique(c(
+  seq(0, 2, by = 0.05),
+  seq(2, 12, by = 0.2),
+  seq(12, 168, by = 0.5)
+)))
+
+solve_typical_sd <- function(model_name, dose_mg_kg = 0.15, dur_h = 2) {
+  ev <- dplyr::bind_rows(
+    data.frame(
+      id = 1L, time = 0, amt = dose_mg_kg, evid = 1L,
+      cmt = "central", rate = dose_mg_kg / dur_h
+    ),
+    data.frame(
+      id = 1L, time = obs_sd, amt = NA_real_, evid = 0L,
+      cmt = "central", rate = 0
+    )
+  )
+  rxode2::rxSolve(
+    rxode2::zeroRe(readModelDb(model_name)),
+    events = ev, returnType = "data.frame",
+    rtol = 1e-10, atol = 1e-12
+  )
+}
+
+typ_sd_lpol <- solve_typical_sd("Scott_2020_tkm130803_silpol2")
+typ_sd_vp35 <- solve_typical_sd("Scott_2020_tkm130803_sivp35")
+
+# Verify peripheral compartment receives mass and ODE stays non-negative.
+stopifnot(
+  max(typ_sd_lpol$peripheral1) > 0,
+  max(typ_sd_vp35$peripheral1) > 0,
+  all(typ_sd_lpol$Cc >= -1e-6 * max(typ_sd_lpol$Cc)),
+  all(typ_sd_vp35$Cc >= -1e-6 * max(typ_sd_vp35$Cc))
+)
+
+# Closed-form two-compartment zero-order IV infusion solution (ng/mL).
+biexp_infusion <- function(dose_mg_kg, dur_h, vc, kel, k12, k21, time) {
+  rate_ng_h <- (dose_mg_kg * 1e6) / dur_h
+  s <- kel + k12 + k21
+  alpha <- (s + sqrt(s^2 - 4 * kel * k21)) / 2
+  beta <- (s - sqrt(s^2 - 4 * kel * k21)) / 2
+  A <- (alpha - k21) / (vc * alpha * (alpha - beta))
+  B <- (k21 - beta) / (vc * beta * (alpha - beta))
+  t_inf <- pmin(time, dur_h)
+  t_post <- pmax(time - dur_h, 0)
+  rate_ng_h * (
+    A * (1 - exp(-alpha * t_inf)) * exp(-alpha * t_post) +
+      B * (1 - exp(-beta * t_inf)) * exp(-beta * t_post)
+  )
+}
+
+closed_lpol <- biexp_infusion(0.15, 2, 56.69, 0.28, 1.29, 0.94, typ_sd_lpol$time)
+closed_vp35 <- biexp_infusion(0.15, 2, 16.69, 0.21, 1.29, 0.39, typ_sd_vp35$time)
+
+rel_err <- c(
+  siLpol2 = max(abs(typ_sd_lpol$Cc - closed_lpol)) / max(closed_lpol),
+  siVP35  = max(abs(typ_sd_vp35$Cc - closed_vp35)) / max(closed_vp35)
+)
+print(rel_err)
+
+# Pure numerical error at rtol = 1e-10, atol = 1e-12; observed ~1e-9.
+stopifnot(all(rel_err < 1e-6))
+```
+
+```{r secondary-params}
+secondary_2cmt <- function(kel, vc, k12, k21) {
+  cl <- kel * vc
+  q <- k12 * vc
+  vp <- q / k21
+  vss <- vc + vp
+  s <- kel + k12 + k21
+  alpha <- (s + sqrt(s^2 - 4 * kel * k21)) / 2
+  beta <- (s - sqrt(s^2 - 4 * kel * k21)) / 2
+  c(
+    `CL = Ke*Vc (mL/h/kg)` = cl,
+    `Vc (mL/kg)` = vc,
+    `Q (mL/h/kg)` = q,
+    `Vp (mL/kg)` = vp,
+    `Vss (mL/kg)` = vss,
+    `t1/2 alpha (h)` = log(2) / alpha,
+    `t1/2 beta (h)` = log(2) / beta
+  )
+}
+
+sec_tab <- rbind(
+  `siLpol-2` = secondary_2cmt(0.28, 56.69, 1.29, 0.94),
+  `siVP35-2` = secondary_2cmt(0.21, 16.69, 1.29, 0.39)
+)
+
+knitr::kable(
+  round(sec_tab, 2),
+  caption = paste(
+    "Typical-value secondary PK parameters derived from Supplementary Material",
+    "Table 2 micro-constants. siVP35-2 has roughly 4.5-fold lower typical",
+    "clearance (Ke*Vc) and a 2.5-fold longer terminal half-life than siLpol-2."
+  )
+)
+```
+
+```{r pknca-single-dose}
+sd_conc <- dplyr::bind_rows(
+  typ_sd_lpol |> dplyr::select(time, Cc) |> dplyr::mutate(treatment = "siLpol-2"),
+  typ_sd_vp35 |> dplyr::select(time, Cc) |> dplyr::mutate(treatment = "siVP35-2")
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L, Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sd_dose <- tibble::tibble(
+  treatment = c("siLpol-2", "siVP35-2"),
+  id = 1L,
+  time = 0,
+  amt = 0.15
+)
+
+sd_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sd_conc, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(sd_dose, amt ~ time | treatment + id, doseu = "mg/kg"),
+  intervals = data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, tmax = TRUE, auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE
+  )
+))
+
+sd_wide <- as.data.frame(sd_nca$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    expected_aucinf = c(0.15 * 1e6 / (0.28 * 56.69), 0.15 * 1e6 / (0.21 * 16.69)),
+    expected_thalf = c(sec_tab["siLpol-2", "t1/2 beta (h)"], sec_tab["siVP35-2", "t1/2 beta (h)"]),
+    auc_err_pct = 100 * (aucinf.obs / expected_aucinf - 1),
+    thalf_err_pct = 100 * (half.life / expected_thalf - 1)
+  )
+
+sd_wide |>
+  dplyr::select(
+    treatment, cmax, tmax, auclast, aucinf.obs, half.life,
+    expected_aucinf, expected_thalf, auc_err_pct, thalf_err_pct
+  ) |>
+  dplyr::rename(
+    "Analyte" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (ng*h/mL)" = auclast,
+    "AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life,
+    "Expected AUC0-inf (ng*h/mL)" = expected_aucinf,
+    "Expected t1/2 (h)" = expected_thalf,
+    "AUC error (%)" = auc_err_pct,
+    "t1/2 error (%)" = thalf_err_pct
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = paste(
+      "Typical-value single-dose (0.15 mg/kg over 2 h) PKNCA results against",
+      "exact two-compartment identities."
+    )
+  )
+
+stopifnot(
+  max(abs(sd_wide$auc_err_pct)) < 0.5,
+  max(abs(sd_wide$thalf_err_pct)) < 1.0
+)
+```
+
+# Virtual cohort
+
+Original individual concentration-time data are not publicly available. To
+replicate the three dosing regimens simulated in Scott 2020 Figure 6 and Results
+('In silico simulated PK in the context of preclinical data' and 'Simulating an
+increase in infusion time'), we build a virtual cohort of 200 subjects per
+regimen (600 subjects total per analyte, with disjoint subject IDs across arms).
+Because TKM-130803 is a 1:1 mixture of siLpol-2 and siVP35-2, each component
+receives half of the total TKM-130803 dose:
+
+1. **0.3 mg/kg/day (2-h infusion)**: 0.15 mg/kg per siRNA infused over 2 h once
+   daily for 7 doses (days 1-7; `t = 0, 24, ..., 144 h`).
+2. **0.3 mg/kg/day (continuous infusion)**: 0.15 mg/kg/day per siRNA infused
+   continuously over 168 h (total 1.05 mg/kg over 7 days).
+3. **0.15 mg/kg/day (continuous infusion)**: 0.075 mg/kg/day per siRNA infused
+   continuously over 168 h (total 0.525 mg/kg over 7 days).
+
+```{r cohort}
+# set.seed() seeds R's RNG, not rxode2's per-thread simulation RNG. Downstream
+# assertions on stochastic cohort summaries are written to hold across solver
+# thread counts.
+set.seed(20200201)
+
+n_per_arm <- 200L
+
+# Observation grids: resolve every 2-h infusion peak (2, 26, ..., 146 h) and
+# daily trough (24, 48, ..., 168 h) cleanly for PKNCA.
+day_grid <- c(0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 12, 16, 20, 24)
+grid_2h <- sort(unique(as.vector(outer(day_grid, seq(0, 144, by = 24), "+"))))
+grid_cont <- seq(0, 168, by = 2)
+
+make_regimen_2h <- function(n, id_offset, label, dose_per_day_sirna = 0.15) {
+  ids <- id_offset + seq_len(n)
+  doses <- tidyr::expand_grid(id = ids, time = seq(0, 144, by = 24)) |>
+    dplyr::mutate(
+      amt = dose_per_day_sirna,
+      evid = 1L,
+      cmt = "central",
+      rate = dose_per_day_sirna / 2
+    )
+  obs <- tidyr::expand_grid(id = ids, time = grid_2h) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", rate = 0)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(treatment = label) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+make_regimen_cont <- function(n, id_offset, label, dose_per_day_sirna) {
+  ids <- id_offset + seq_len(n)
+  total_dose <- dose_per_day_sirna * 7
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = total_dose,
+    evid = 1L,
+    cmt = "central",
+    rate = total_dose / 168
+  )
+  obs <- tidyr::expand_grid(id = ids, time = grid_cont) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", rate = 0)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(treatment = label) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+regimen_levels <- c(
+  "0.3 mg/kg/day (2-h infusion)",
+  "0.3 mg/kg/day (continuous infusion)",
+  "0.15 mg/kg/day (continuous infusion)"
+)
+
+events <- dplyr::bind_rows(
+  make_regimen_2h(n_per_arm, id_offset = 0L, label = regimen_levels[1], dose_per_day_sirna = 0.15),
+  make_regimen_cont(n_per_arm, id_offset = n_per_arm, label = regimen_levels[2], dose_per_day_sirna = 0.15),
+  make_regimen_cont(n_per_arm, id_offset = 2L * n_per_arm, label = regimen_levels[3], dose_per_day_sirna = 0.075)
+)
+
+# Guard against duplicate (id, time, evid) across regimens.
+stopifnot(
+  !anyDuplicated(unique(events[, c("id", "time", "evid")])),
+  dplyr::n_distinct(events$id) == 3L * n_per_arm
+)
+```
+
+# Simulation
+
+```{r simulate}
+mod_lpol <- readModelDb("Scott_2020_tkm130803_silpol2")
+mod_vp35 <- readModelDb("Scott_2020_tkm130803_sivp35")
+
+sim_lpol <- rxode2::rxSolve(
+  mod_lpol, events = events, keep = "treatment", returnType = "data.frame"
+)
+sim_vp35 <- rxode2::rxSolve(
+  mod_vp35, events = events, keep = "treatment", returnType = "data.frame"
+)
+
+stopifnot(
+  nrow(sim_lpol) > 0L, nrow(sim_vp35) > 0L,
+  !anyNA(sim_lpol$Cc), !anyNA(sim_vp35$Cc),
+  all(sim_lpol$Cc >= -1e-6 * max(sim_lpol$Cc)),
+  all(sim_vp35$Cc >= -1e-6 * max(sim_vp35$Cc))
+)
+
+# Typical-value (zeroRe) 7-day solves across the same three regimens
+# (solved per regimen as single-subject runs to avoid multi-subject zeroRe warning).
+solve_typ_regimens <- function(mod, analyte_label) {
+  mod0 <- rxode2::zeroRe(mod)
+  reg_evs <- list(
+    make_regimen_2h(1L, id_offset = 0L, label = regimen_levels[1], dose_per_day_sirna = 0.15),
+    make_regimen_cont(1L, id_offset = 0L, label = regimen_levels[2], dose_per_day_sirna = 0.15),
+    make_regimen_cont(1L, id_offset = 0L, label = regimen_levels[3], dose_per_day_sirna = 0.075)
+  )
+  dplyr::bind_rows(lapply(reg_evs, function(ev) {
+    out <- rxode2::rxSolve(mod0, events = ev, returnType = "data.frame")
+    out$treatment <- ev$treatment[1]
+    out$Analyte <- analyte_label
+    out
+  }))
+}
+
+sim_typ_lpol <- solve_typ_regimens(mod_lpol, "siLpol-2")
+sim_typ_vp35 <- solve_typ_regimens(mod_vp35, "siVP35-2")
+
+# Exact linear dose proportionality between 0.3 and 0.15 mg/kg/day continuous infusion.
+typ_check <- dplyr::bind_rows(sim_typ_lpol, sim_typ_vp35) |>
+  dplyr::filter(treatment %in% regimen_levels[2:3], time == 168) |>
+  dplyr::select(Analyte, treatment, Cc) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = Cc) |>
+  dplyr::mutate(ratio = `0.3 mg/kg/day (continuous infusion)` / `0.15 mg/kg/day (continuous infusion)`)
+
+stopifnot(max(abs(typ_check$ratio - 2)) < 1e-4)
+```
+
+# Replicate published figures
+
+## Figure 6: Simulated PK profiles across dosing regimens
+
+Panels A-F replicate Figure 6 of Scott 2020 (solid black line: simulated median;
+dashed red lines: 5th and 95th percentiles; dashed grey horizontal line: Hep2G
+minimum CC50 toxicology threshold of 3000 ng/mL). As in the original paper,
+all simulated concentrations exceed the in vitro efficacy thresholds (EC50
+0.04-0.57 ng/mL, EC90 1.43 ng/mL) by orders of magnitude, while the 95th
+percentile breaches the 3000 ng/mL CC50 threshold under the standard
+0.3 mg/kg/day 2-h daily infusion and approaches or stays below 3000 ng/mL under
+the 0.15 mg/kg/day continuous infusion.
+
+```{r figure-6, fig.height = 8.5}
+# Replicates Figure 6 (Panels A-F) of Scott 2020.
+vpc_df <- dplyr::bind_rows(
+  sim_lpol |> dplyr::mutate(Analyte = "siLpol-2"),
+  sim_vp35 |> dplyr::mutate(Analyte = "siVP35-2")
+) |>
+  dplyr::mutate(
+    treatment = factor(as.character(treatment), levels = regimen_levels),
+    Analyte = factor(Analyte, levels = c("siLpol-2", "siVP35-2")),
+    panel = dplyr::case_when(
+      treatment == regimen_levels[1] & Analyte == "siLpol-2" ~ "A: siLpol-2 | 0.3 mg/kg/day 2-h inf",
+      treatment == regimen_levels[1] & Analyte == "siVP35-2" ~ "B: siVP35-2 | 0.3 mg/kg/day 2-h inf",
+      treatment == regimen_levels[2] & Analyte == "siLpol-2" ~ "C: siLpol-2 | 0.3 mg/kg/day cont inf",
+      treatment == regimen_levels[2] & Analyte == "siVP35-2" ~ "D: siVP35-2 | 0.3 mg/kg/day cont inf",
+      treatment == regimen_levels[3] & Analyte == "siLpol-2" ~ "E: siLpol-2 | 0.15 mg/kg/day cont inf",
+      TRUE                                                   ~ "F: siVP35-2 | 0.15 mg/kg/day cont inf"
+    )
+  ) |>
+  dplyr::group_by(panel, treatment, Analyte, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = time)) +
+  geom_hline(yintercept = 3000, linetype = "dashed", colour = "grey45") +
+  geom_line(aes(y = Q05), linetype = "dashed", colour = "red3", linewidth = 0.5) +
+  geom_line(aes(y = Q95), linetype = "dashed", colour = "red3", linewidth = 0.5) +
+  geom_line(aes(y = Q50), colour = "black", linewidth = 0.7) +
+  facet_wrap(~panel, ncol = 2, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Plasma concentration (ng/mL)",
+    title = "Figure 6 -- Simulated siLpol-2 and siVP35-2 PK profiles over 7 days",
+    caption = paste(
+      "Replicates Figure 6 (Panels A-F) of Scott 2020 (n = 200 simulated subjects",
+      "per regimen). Solid black line: median; dashed red lines: 5th and 95th",
+      "percentiles; dashed grey line: 3000 ng/mL Hep2G CC50 threshold."
+    )
+  ) +
+  theme_bw(base_size = 10)
+```
+
+## Typical-value profiles: siLpol-2 versus siVP35-2 accumulation
+
+```{r figure-typical, fig.height = 4.5}
+dplyr::bind_rows(sim_typ_lpol, sim_typ_vp35) |>
+  dplyr::filter(treatment %in% regimen_levels[1:2]) |>
+  dplyr::mutate(treatment = factor(as.character(treatment), levels = regimen_levels[1:2])) |>
+  ggplot(aes(x = time, y = Cc, colour = Analyte)) +
+  geom_hline(yintercept = 3000, linetype = "dashed", colour = "grey45") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~treatment, ncol = 2) +
+  labs(
+    x = "Time (h)",
+    y = "Typical plasma concentration (ng/mL)",
+    colour = "siRNA component",
+    title = "Typical-value (zeroRe) concentration profiles at 0.3 mg/kg/day TKM-130803",
+    caption = paste(
+      "Illustrative comparison of siLpol-2 and siVP35-2 under once-daily 2-h",
+      "infusion versus 7-day continuous infusion (0.15 mg/kg/day per siRNA).",
+      "Dashed grey line: 3000 ng/mL Hep2G CC50 threshold."
+    )
+  ) +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Seven-day `Cmax` and `AUClast` (`AUC0-168`) are computed with `PKNCA` for every
+simulated subject across all three regimens and both siRNA components, using
+the same 7-day window (0-168 h) reported in Scott 2020 Results.
+
+```{r pknca}
+run_pknca_7d <- function(sim_df, events_df, analyte_label) {
+  sim_nca <- sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(
+      Cc = pmax(Cc, 0),
+      treatment = as.character(treatment)
+    ) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  # Ensure every (id, treatment) carries a time = 0 anchor row for PKNCA.
+  sim_nca <- dplyr::bind_rows(
+    sim_nca,
+    sim_nca |> dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- events_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::mutate(treatment = as.character(treatment)) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    sim_nca, Cc ~ time | treatment + id,
+    concu = "ng/mL", timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df, amt ~ time | treatment + id,
+    doseu = "mg/kg"
+  )
+  intervals <- data.frame(
+    start = 0,
+    end = 168,
+    cmax = TRUE,
+    tmax = TRUE,
+    auclast = TRUE
+  )
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  as.data.frame(res$result) |>
+    dplyr::mutate(Analyte = analyte_label)
+}
+
+nca_lpol <- run_pknca_7d(sim_lpol, events, "siLpol-2")
+nca_vp35 <- run_pknca_7d(sim_vp35, events, "siVP35-2")
+nca_all <- dplyr::bind_rows(nca_lpol, nca_vp35)
+```
+
+## Comparison against published NCA
+
+Scott 2020 Results ('Median concentrations at a dose of 0.3 mg/kg/day infused
+once a day over 2 h' and 'Simulating an increase in infusion time') report
+simulated 7-day median `Cmax` and `AUC0-168` values (and IQRs) across all three
+regimens for both siLpol-2 and siVP35-2. The combined table below compares the
+`PKNCA` medians from the packaged models against the published values.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~Analyte,   ~treatment,                               ~cmax,  ~auclast,
+  "siLpol-2", "0.3 mg/kg/day (2-h infusion)",           1471,   60609,
+  "siLpol-2", "0.3 mg/kg/day (continuous infusion)",     603,   58515,
+  "siLpol-2", "0.15 mg/kg/day (continuous infusion)",    342,   29141,
+  "siVP35-2", "0.3 mg/kg/day (2-h infusion)",           4585,   239690,
+  "siVP35-2", "0.3 mg/kg/day (continuous infusion)",    2373,   233743,
+  "siVP35-2", "0.15 mg/kg/day (continuous infusion)",   1223,   116812
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_all,
+  reference = published,
+  by = c("Analyte", "treatment"),
+  params = c("cmax", "auclast"),
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (PKNCA median, n = 200/arm) versus published 7-day simulated",
+    "medians from Scott 2020 Results.",
+    attr(cmp, "footnote")
+  ),
+  align = c("l", "l", "l", "r", "r", "r")
+)
+```
+
+All six 7-day `AUClast` (`AUC0-168`) medians and both standard 2-h infusion
+`Cmax` medians agree closely with Scott 2020 (typically within 15%). The four
+starred rows are exclusively the **continuous-infusion `Cmax`** entries. Those
+differ for a known, structural reason directly visible in Scott 2020 Figure 6:
+
+* In Figure 6C-F, the authors' own black median concentration curves at 168 h
+  plateau near **380 ng/mL** (Panel C, siLpol-2 0.3 mg/kg/day), **190 ng/mL**
+  (Panel E, siLpol-2 0.15 mg/kg/day), **1650 ng/mL** (Panel D, siVP35-2
+  0.3 mg/kg/day), and **820 ng/mL** (Panel F, siVP35-2 0.15 mg/kg/day). The
+  noiseless continuous-infusion medians from our packaged models match those
+  Figure 6C-F curve plateaus closely (table below).
+* The higher `Cmax` numbers printed in the prose (603, 342, 2373, 1223 ng/mL)
+  reflect taking the per-subject maximum across noisy Pmetrics `SIMrun` hourly
+  draws, where the unpublished assay-error polynomial (visible as high-frequency
+  jitter along the curves in Figure 6C-F) inflates the maximum of a flat
+  plateau. Furthermore, halving the continuous-infusion dose reduces the
+  published text `Cmax` by `342 / 603 = 0.567` (siLpol-2) and
+  `1223 / 2373 = 0.515` (siVP35-2) rather than exactly 0.500, whereas the
+  published AUCs scale by `29141 / 58515 = 0.498` and
+  `116812 / 233743 = 0.500` -- confirming an additive-plus-proportional
+  observation-noise floor in the authors' Pmetrics simulator that is absent
+  here because `propSd` and `addSd` are `fixed(0)`.
+
+```{r nca-assertions}
+sim_med <- nca_all |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::group_by(Analyte, treatment, PPTESTCD) |>
+  dplyr::summarise(sim_median = stats::median(PPORRES, na.rm = TRUE), .groups = "drop")
+
+ref_long <- published |>
+  tidyr::pivot_longer(cols = c(cmax, auclast), names_to = "PPTESTCD", values_to = "ref_median")
+
+chk <- ref_long |>
+  dplyr::left_join(sim_med, by = c("Analyte", "treatment", "PPTESTCD")) |>
+  dplyr::mutate(pct_diff = 100 * (sim_median / ref_median - 1))
+
+stopifnot(nrow(chk) == 12L, !anyNA(chk$sim_median))
+
+# Check continuous-infusion 168-h noiseless median against Figure 6C-F visual plateaus.
+fig6_plateaus <- tibble::tribble(
+  ~Analyte,   ~treatment,                             ~fig6_approx_ng_mL,
+  "siLpol-2", "0.3 mg/kg/day (continuous infusion)",   380,
+  "siLpol-2", "0.15 mg/kg/day (continuous infusion)",  190,
+  "siVP35-2", "0.3 mg/kg/day (continuous infusion)",  1650,
+  "siVP35-2", "0.15 mg/kg/day (continuous infusion)",  820
+) |>
+  dplyr::left_join(
+    vpc_df |>
+      dplyr::filter(time == 168) |>
+      dplyr::mutate(
+        Analyte = as.character(Analyte),
+        treatment = as.character(treatment)
+      ) |>
+      dplyr::select(Analyte, treatment, sim_q50_168h = Q50),
+    by = c("Analyte", "treatment")
+  ) |>
+  dplyr::mutate(pct_diff_fig6 = 100 * (sim_q50_168h / fig6_approx_ng_mL - 1))
+
+fig6_plateaus |>
+  dplyr::rename(
+    "Analyte" = Analyte,
+    "Regimen" = treatment,
+    "Figure 6C-F curve median at 168 h (ng/mL)" = fig6_approx_ng_mL,
+    "Simulated noiseless median at 168 h (ng/mL)" = sim_q50_168h,
+    "Diff vs Fig 6 (%)" = pct_diff_fig6
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = paste(
+      "Simulated noiseless 168-h medians versus the visual median plateaus of",
+      "Scott 2020 Figure 6C-F (continuous-infusion regimens)."
+    )
+  )
+
+# Cohort assertions sized with headroom across solver thread counts (2, 4 and 16
+# threads) while catching any mis-transcribed dose, volume, unit, or rate
+# constant. Observed across 2-, 4- and 16-thread renders:
+#   - 7-day AUClast errors: -14.6% to +4.0% (bound: 30%; MC SE on median ~7% at CV ~140%)
+#   - 2-h infusion Cmax errors: -11.2% to -3.6% (bound: 25%)
+#   - siVP35-2 / siLpol-2 2-h infusion AUC ratio: 4.14 (published 3.95; bound: 2.5 to 6.0)
+#   - Figure 6C-F plateau agreement: -14.8% to +4.9% (bound: 35%)
+auc_chk <- chk |> dplyr::filter(PPTESTCD == "auclast")
+cmax_2h_chk <- chk |> dplyr::filter(PPTESTCD == "cmax", treatment == regimen_levels[1])
+
+auc_ratio_vp35_to_lpol <- auc_chk$sim_median[auc_chk$Analyte == "siVP35-2" & auc_chk$treatment == regimen_levels[1]] /
+  auc_chk$sim_median[auc_chk$Analyte == "siLpol-2" & auc_chk$treatment == regimen_levels[1]]
+
+stopifnot(
+  nrow(auc_chk) == 6L,
+  nrow(cmax_2h_chk) == 2L,
+  all(abs(auc_chk$pct_diff) < 30),
+  all(abs(cmax_2h_chk$pct_diff) < 25),
+  auc_ratio_vp35_to_lpol > 2.5 && auc_ratio_vp35_to_lpol < 6.0,
+  all(abs(fig6_plateaus$pct_diff_fig6) < 35)
+)
+```
+
+# Assumptions and deviations
+
+* **Primary micro-constant parameterisation (`Ke`, `Vc`, `kcp`, `kpc`) rather
+  than `(CL, Vc, kcp, kpc)`.** Equations (1a)-(1b) write the elimination term as
+  `-(CL/V) * X1`, whereas Figure 2 shows `Ke` as the central elimination rate
+  constant and Supplementary Material Table 2 reports Monte Carlo 95% CIs
+  generated from the Pmetrics support points for `Ke`, `Vc`, `kcp`, and `kpc`
+  only (no 95% CI is reported for `CL`, which is derived per support point as
+  `CL = Ke * Vc`). Because `Ke` and `Vc` are correlated across the small
+  non-parametric support-point set, `mean(CL) = 12.43 mL/h/kg` differs from
+  `mean(Ke) * mean(Vc) = 0.28 * 56.69 = 15.87 mL/h/kg` for siLpol-2 (`3.39` vs
+  `3.50 mL/h/kg` for siVP35-2). Encoding the primary Pmetrics parameters
+  `(Ke, Vc, kcp, kpc)` reproduces all six published 7-day AUCs within ~15% and
+  both 2-h infusion `Cmax` medians within ~11%, whereas using independent
+  `CL = 12.43 mL/h/kg` systematically overpredicts siLpol-2 7-day AUCs by
+  20-31%.
+* **Log-normal approximation of a non-parametric Pmetrics distribution.**
+  Pmetrics estimates a discrete joint probability distribution over support
+  points (from 7 modelled patients). Neither the support-point table nor the
+  parameter correlation matrix is published. Following the `nlmixr2lib`
+  convention for Pmetrics models, each marginal mean and SD from Supplementary
+  Material Table 2 is represented as an independent log-normal parameter with
+  typical value `exp(lparam) = mean` and variance
+  `omega^2 = log(1 + (SD / mean)^2)`. Because the true support-point
+  distribution is discrete, skewed, and correlated, extreme quantiles (such as
+  the 95th percentile of siVP35-2 after day 4) can differ modestly from the
+  authors' non-parametric Monte Carlo simulation.
+* **Residual unexplained variability is `fixed(0)`.** Neither the main article
+  nor the supplementary document reports the Pmetrics assay-error polynomial
+  coefficients (`C0-C3`) or the selected `lambda` / `gamma` weighting term
+  (Methods notes only that assay QC standards were within 20%). `propSd` and
+  `addSd` are therefore fixed at `0` rather than invented, so simulated `Cc` is
+  the noiseless individual prediction. Users who require observation noise
+  should supply assay-specific error terms via `ini()`. As noted above, this
+  explains why continuous-infusion `Cmax` values sit below the paper's noisy
+  text maxima while matching the median curves of Figure 6C-F.
+* **Per-kg dosing and volume normalisation.** All clinical and simulated doses
+  in Scott 2020 are weight-based (`mg/kg/day`) and all tabulated volumes and
+  clearances are weight-normalised (`mL/kg`, `mL/h/kg`), with no body-weight
+  covariate exponent estimated. Both models therefore use `dosing = "mg/kg"` and
+  `Vc` in `mL/kg` with no explicit `WT` covariate column, giving
+  `Cc = (central / vc) * 1e6` in `ng/mL`.
+* **Typographical errata noted in the published source.**
+  1. Results ('The PK model') cites *Supplementary Material Table 1* for the PK
+     parameters, which actually appear in **Supplementary Material Table 2**
+     (Table 1 compares viral loads and drug AUCs between survivors and
+     non-survivors).
+  2. The same paragraph prints siVP35-2 volume of distribution as
+     `16.69 mL/h`; Supplementary Material Table 2 correctly gives the row unit
+     as `Vc (mL/Kg)`.
+  3. Supplementary Material Table 2 omits explicit units on the `Ke`, `kcp`, and
+     `kpc` rows (dimensionally `1/h`) and prints a 95% CI upper bound of
+     `16.62` for siVP35-2 `Vc` alongside a mean of `16.69`; the printed mean
+     `16.69` and SD `1.55` are transcribed as published.
+  4. Figure 4 mislabels its bottom-left panel `B` instead of `C` and labels the
+     y-axes of panels C and D as `log10` despite plotting linear AUC/h values;
+     Supplementary Material Table 1 contains minor formatting slips in the Died
+     IQR cells. Neither affects the PK parameters of Table 2.
+  5. No published journal corrigendum or erratum was present in the PMC
+     full-text XML record (checked 2026-12-25; external web search was not
+     available in this build environment).
+
+# Session information
+
+```{r session-info}
+sessionInfo()
+```

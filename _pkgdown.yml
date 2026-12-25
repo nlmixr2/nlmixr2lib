@@ -10280,6 +10280,10 @@ navbar:
         href: articles/Clegg_2024_tixagevimab_cilgavimab.html
       - text: "Tixagevimab cilgavimab (Clegg 2024)"
         href: articles/Clegg_2024_tixagevimab_cilgavimab.html
+      - text: "Tkm130803 silpol2 (Scott 2020)"
+        href: articles/Scott_2020_tkm130803.html
+      - text: "Tkm130803 sivp35 (Scott 2020)"
+        href: articles/Scott_2020_tkm130803.html
       - text: "Tld 1 (McLaughlin 2024)"
         href: articles/McLaughlin_2024_tld_1.html
       - text: "Tobra (Hennig 2013)"
@@ -14206,6 +14210,7 @@ articles:
   - articles/Schutte_2018_desmopressin
   - articles/Scotcher_2020_creatinine
   - articles/Scotcher_2021_gadoxetate_rat_pbpk
+  - articles/Scott_2020_tkm130803
   - articles/Selig_2022_piperacillin_tazobactam
   - articles/Selvaggio_2021_mRNA_vaccine_QSP
   - articles/SemereGebreyesus_2024_rifabutin
