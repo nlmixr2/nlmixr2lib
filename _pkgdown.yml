@@ -2258,6 +2258,8 @@ navbar:
         href: articles/Kleiber_2017_clonidine.html
       - text: "Clopidogrel (Danielak 2017)"
         href: articles/Danielak_2017_clopidogrel.html
+      - text: "Clopidogrel (Jiang 2016)"
+        href: articles/Jiang_2016_clopidogrel.html
       - text: "Clopidogrel (Jung 2024)"
         href: articles/Jung_2024_clopidogrel.html
       - text: "Clopidogrel (Pejcic 2024)"
@@ -12900,6 +12902,7 @@ articles:
   - articles/Jian_2025_peginterferon_alfa_2b
   - articles/Jian_2026_peginterferon_alfa_2b_myelosuppression
   - articles/Jiang_2008_gemcitabine
+  - articles/Jiang_2016_clopidogrel
   - articles/Jiang_2016_harmaline_meodmt_mouse
   - articles/Jiang_2019_iopamidol
   - articles/Jiang_2021_ivosidenib
