@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Boonsathorn 2019 posaconazole ([doi:10.1007/s40262-018-0658-1](https://doi.org/10.1007/s40262-018-0658-1)) -- immunocompromised infants and children (6 months to 18 years) receiving oral suspension or tablets.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

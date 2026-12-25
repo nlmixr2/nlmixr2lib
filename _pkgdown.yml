@@ -8210,6 +8210,8 @@ navbar:
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Ponezumab (Nicholas 2009)"
         href: articles/Nicholas_2009_ponezumab.html
+      - text: "Posaconazole (Boonsathorn 2019)"
+        href: articles/Boonsathorn_2019_posaconazole.html
       - text: "Posaconazole (Dvorackova 2023)"
         href: articles/Dvorackova_2023_posaconazole.html
       - text: "Posaconazole (Kohl 2010)"
@@ -11817,6 +11819,7 @@ articles:
   - articles/Bonifacio_2020_batiraxcept
   - articles/Bonner_2015_gastric_emptying
   - articles/Boone_2025_vinylchloride
+  - articles/Boonsathorn_2019_posaconazole
   - articles/Borghardt_2016_olodaterol
   - articles/BorsukDeMoor_2018_tigecycline
   - articles/BorsukDeMoor_2020_caspofungin

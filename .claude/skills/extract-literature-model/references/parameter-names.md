@@ -25,6 +25,9 @@ Log-transform any parameter that must be positive. Prefix `l` (lower-case L).
 - `lfdepot_dose50`, `lfdepot_dosemax` — dose-scale constants (mg) of a
   bioavailability that falls with the administered amount,
   `f <- fdepot_dosemax / (fdepot_dose50 + DOSE_<DRUG>_MG)` (Lanke 2019)
+  or, with `fdepot_dose50` alone, `f <- fdepot - D / (D + fdepot_dose50)`
+  where `fdepot_dose50` is the dose giving half the reference F
+  (Boonsathorn 2019, dose in mg/m^2)
 - `lvmax` — Michaelis-Menten vmax (for nonlinear / saturable elimination)
 
 Derived quantities inside `model()` are un-prefixed:
