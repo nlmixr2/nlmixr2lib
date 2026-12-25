@@ -4102,6 +4102,8 @@ navbar:
         href: articles/Hosseini_2024_flt3lfc.html
       - text: "Flt3lfc human (Hosseini 2024)"
         href: articles/Hosseini_2024_flt3lfc.html
+      - text: "Flucloxacillin (Gardiner 2018)"
+        href: articles/Gardiner_2018_flucloxacillin.html
       - text: "Flucloxacillin (Jager 2020)"
         href: articles/Jager_2020_flucloxacillin.html
       - text: "Flucloxacillin (Landersdorfer 2007)"
@@ -12488,6 +12490,7 @@ articles:
   - articles/GarciaHervalejo_2026_teicoplanin
   - articles/GarciaMartinez_2022_daptomycin
   - articles/Garcia_2025_garadacimab
+  - articles/Gardiner_2018_flucloxacillin
   - articles/Garessus_2019_isoniazid_breast_milk
   - articles/Garg_2014_pertuzumab
   - articles/Garmann_2017_BAY81_8973

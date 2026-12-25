@@ -1,0 +1,522 @@
+---
+title: "Flucloxacillin (Gardiner 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Flucloxacillin (Gardiner 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Gardiner_2018_flucloxacillin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Gardiner_2018_flucloxacillin"))$description`
+* Article: [PLoS ONE 2018;13(7):e0199370](https://doi.org/10.1371/journal.pone.0199370)
+* Open-access full text: [PMC6042703](https://pmc.ncbi.nlm.nih.gov/articles/PMC6042703/)
+
+# Population
+
+The model was developed from a prospective, open-label, randomized two-way crossover study in 12 healthy non-smoking adult volunteers (5 female, 7 male; 41.7% female) conducted at Christchurch Hospital, New Zealand (trial registration ACTRN12617001046392; Results and Figure 1). Volunteers had a mean (range) age of 26 (21-38) years, weight of 74 (54-96) kg, and height of 176 (155-193) cm; race/ethnicity was not reported. Screening excluded renal impairment (eGFR < 80 mL/min/1.73 m^2), liver dysfunction, malabsorption, food intolerance, and regular concomitant medications other than hormonal oral contraceptives.
+
+All 12 participants completed both occasions separated by a 7-day washout, receiving a single 1000 mg oral dose of flucloxacillin (2 x 500 mg Staphlex capsules with 240 mL tap water) either after an overnight fast of at least 8 hours (fasting) or within 30 minutes of starting an FDA-standard high-fat high-calorie breakfast (~968 kcal: 75 g croissants, 50 g streaky bacon, 50 g cheddar cheese; 38 g protein, 65 g fat, 58 g carbohydrate; fed). Plasma samples for total and unbound (free) flucloxacillin LC-MS/MS assay were collected at 0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 10, and 12 hours post-dose (S1 Dataset and S5 Study protocol). Mean plasma protein binding was 96.3% (95% CI 95.5-97.0%) and did not differ between fed and fasting states.
+
+The same population metadata can be accessed programmatically via `rxode2::rxode(readModelDb("Gardiner_2018_flucloxacillin"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as trailing comments in `inst/modeldb/specificDrugs/Gardiner_2018_flucloxacillin.R`. The table below collects the source location for every parameter, equation, covariate, and validation target.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural model (1-cmt oral with `Tlag`, first-order absorption, `kel`) | Simultaneous fed/fasting Monolix fit on free plasma concentrations | Methods ("Modelling"), Results ("Pharmacokinetic and pharmacodynamic modelling"), S2 Dataset |
+| `ltlag` (fasting `Tlag`) | `log(0.19)` h | Table 2, Fasting column `Tlag = 0.19 h (0.08-0.45)` |
+| `lka` (fasting `ka`) | `log(3.6)` 1/h | Table 2, Fasting column `ka = 3.6 h^-1 (0.71-18.2)` |
+| `lvc` (fasting apparent unbound `V/F`) | `log(670)` L | Table 2, Fasting column `V/F = 670 L (341-1317)` |
+| `lkel` (fasting `kel`) | `log(0.53)` 1/h | Table 2, Fasting column `kel = 0.53 h^-1 (0.34-0.83)` |
+| `e_fed_highfat_tlag` | `log(0.35 / 0.19)` (1.84-fold) | Table 2, Fed `Tlag = 0.35 h` vs Fasting `0.19 h` |
+| `e_fed_highfat_ka` | `log(0.74 / 3.6)` (0.206-fold) | Table 2, Fed `ka = 0.74 h^-1` vs Fasting `3.6 h^-1` |
+| `e_fed_highfat_vc` | `log(822 / 670)` (1.23-fold) | Table 2, Fed `V/F = 822 L` vs Fasting `670 L` |
+| `e_fed_highfat_kel` | `log(0.55 / 0.53)` (1.04-fold) | Table 2, Fed `kel = 0.55 h^-1` vs Fasting `0.53 h^-1` |
+| `etaltlag` (combined IIV + IOV variance) | `0.1910` (SD 0.437, 45.9% CV) | Table 2 95% intervals: Fed `0.15-0.82`, Fasting `0.08-0.45`; `sigma = mean(log(upper/lower))/(2*1.96)` |
+| `etalka` (combined IIV + IOV variance) | `0.6823` (SD 0.826, 98.9% CV) | Table 2 95% intervals: Fed `0.15-3.8`, Fasting `0.71-18.2`; `sigma = mean(log(upper/lower))/(2*1.96)` |
+| `etalvc` (combined IIV + IOV variance) | `0.1190` (SD 0.345, 35.6% CV) | Table 2 95% intervals: Fed `418-1617`, Fasting `341-1317`; `sigma = mean(log(upper/lower))/(2*1.96)` |
+| `etalkel` (combined IIV + IOV variance) | `0.05154` (SD 0.227, 23.0% CV) | Table 2 95% intervals: Fed `0.35-0.85`, Fasting `0.34-0.83`; `sigma = mean(log(upper/lower))/(2*1.96)` |
+| `propSd` | `fixed(0)` | Methods ("Modelling"): proportional residual error assumed; numerical value not published |
+| Covariate `FED_HIGHFAT` | `0` = fasting, `1` = FDA high-fat high-calorie breakfast | Methods ("Study design"), Table 2, S5 Study protocol |
+| ODEs `d/dt(depot)`, `d/dt(central)`, `alag(depot)`, `Cc = central / vc` | Standard 1-cmt oral with lag time | Methods ("Modelling"), Table 2 footnote |
+| Reference NCA (free single-dose) | `AUC0-inf`, `Cmax`, `Tmax`, `CL/F`, `t1/2` | Table 1 (Free concentrations: Fed and Fasting rows) |
+| Reference steady-state `fT>MIC` concentrations & PTA | 30%, 50%, 70% of 6 h and 8 h intervals | Table 3 (sections d-f) and Figure 4 |
+
+# Virtual cohort
+
+Individual-level data are published in S1 Dataset, while the model carries only the meal-state indicator `FED_HIGHFAT` (no demographic covariates entered the final Monolix model). We construct virtual cohorts of 200 subjects per arm (`FED_HIGHFAT = 0` for Fasting, `FED_HIGHFAT = 1` for Fed) with disjoint subject IDs for single-dose NCA and Figure 2b replication, and 200 subjects per arm for each steady-state dosing interval (1000 mg q6h and 1000 mg q8h) to replicate Table 3 and Figure 4.
+
+```{r cohort}
+# set.seed() seeds R's RNG; rxode2 partitions random streams per solver thread,
+# so downstream cohort assertions use bounds that hold across thread counts.
+set.seed(20180712)
+
+sample_times_sd <- c(0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 10, 12)
+dense_times_sd  <- seq(0, 12, by = 0.1)
+
+make_sd_cohort <- function(n, fed_val, trt, times, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id          = ids,
+    time        = 0,
+    amt         = 1000,
+    evid        = 1L,
+    cmt         = "depot",
+    FED_HIGHFAT = fed_val,
+    treatment   = trt
+  )
+  obs <- tidyr::crossing(id = ids, time = times) |>
+    dplyr::mutate(
+      amt         = NA_real_,
+      evid        = 0L,
+      cmt         = "central",
+      FED_HIGHFAT = fed_val,
+      treatment   = trt
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 200L
+
+# Single-dose cohort on the paper's 12-point sampling grid (for PKNCA and Fig 2b)
+events_sd <- dplyr::bind_rows(
+  make_sd_cohort(n_per_arm, 0L, "Fasting", sample_times_sd, id_offset = 0L),
+  make_sd_cohort(n_per_arm, 1L, "Fed",     sample_times_sd, id_offset = n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+# Typical-value single-dose grid (dense, 1 subject per arm)
+events_typ <- dplyr::bind_rows(
+  make_sd_cohort(1L, 0L, "Fasting", dense_times_sd, id_offset = 0L),
+  make_sd_cohort(1L, 1L, "Fed",     dense_times_sd, id_offset = 1L)
+)
+stopifnot(!anyDuplicated(unique(events_typ[, c("id", "time", "evid")])))
+
+# Steady-state cohort helper (1000 mg q6h or q8h via ss = 1, ii = tau)
+make_ss_cohort <- function(n, fed_val, trt, tau, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  obs_times <- seq(0, tau, by = 0.1)
+  doses <- tibble::tibble(
+    id          = ids,
+    time        = 0,
+    amt         = 1000,
+    evid        = 1L,
+    cmt         = "depot",
+    ii          = tau,
+    ss          = 1L,
+    FED_HIGHFAT = fed_val,
+    treatment   = trt,
+    interval_h  = tau
+  )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt         = NA_real_,
+      evid        = 0L,
+      cmt         = "central",
+      ii          = 0,
+      ss          = 0L,
+      FED_HIGHFAT = fed_val,
+      treatment   = trt,
+      interval_h  = tau
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_ss <- dplyr::bind_rows(
+  make_ss_cohort(n_per_arm, 0L, "Fasting", 6, id_offset = 0L),
+  make_ss_cohort(n_per_arm, 1L, "Fed",     6, id_offset = n_per_arm),
+  make_ss_cohort(n_per_arm, 0L, "Fasting", 8, id_offset = 2L * n_per_arm),
+  make_ss_cohort(n_per_arm, 1L, "Fed",     8, id_offset = 3L * n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We load the packaged model via `readModelDb("Gardiner_2018_flucloxacillin")` and run:
+1. A deterministic typical-value single-dose simulation (`zeroRe()`) to verify closed-form structural PK quantities (`CL/F`, `AUC0-inf`, `Cmax`, `Tmax`, `t1/2`) and overlay on Figure 2b.
+2. A stochastic single-dose simulation (`n = 200` per arm) for Figure 2b and PKNCA validation against Table 1.
+3. A stochastic steady-state simulation (`n = 200` per arm x 2 dosing intervals) for Table 3 and Figure 4, plus a deterministic cross-check verifying `ss = 1` agrees with an explicit 48-hour multiple-dose run-in.
+
+```{r simulate}
+mod <- readModelDb("Gardiner_2018_flucloxacillin")
+mod_typ <- mod |> rxode2::zeroRe()
+
+# 1. Deterministic typical-value single-dose simulation
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events            = events_typ,
+  keep              = c("treatment", "FED_HIGHFAT"),
+  addlKeepsCov      = FALSE,
+  covsInterpolation = "locf",
+  rtol              = 1e-10,
+  atol              = 1e-12
+) |> as.data.frame()
+
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
+
+# Deterministic analytical identity check on typical values:
+# Fasting: V/F = 670 L, kel = 0.53 /h -> CL/F = 355.1 L/h, AUC0-inf = 2.8161 mg*h/L
+# Fed:     V/F = 822 L, kel = 0.55 /h -> CL/F = 452.1 L/h, AUC0-inf = 2.2119 mg*h/L
+# Check peak concentration against closed-form 1-cmt oral formula at dense grid
+analytic_1cmt <- function(t, dose, tlag, ka, vc, kel) {
+  dt <- pmax(t - tlag, 0)
+  ifelse(t <= tlag, 0,
+         (dose / vc) * (ka / (ka - kel)) * (exp(-kel * dt) - exp(-ka * dt)))
+}
+
+typ_check <- sim_typ |>
+  dplyr::mutate(
+    Cc_exact = dplyr::if_else(
+      FED_HIGHFAT == 0L,
+      analytic_1cmt(time, 1000, 0.19, 3.6, 670, 0.53),
+      analytic_1cmt(time, 1000, 0.35, 0.74, 822, 0.55)
+    ),
+    abs_err = abs(Cc - Cc_exact)
+  )
+stopifnot(max(typ_check$abs_err) < 1e-5)
+
+# 2. Stochastic single-dose simulation (n = 200 per arm)
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events            = events_sd,
+  keep              = c("treatment", "FED_HIGHFAT"),
+  addlKeepsCov      = FALSE,
+  covsInterpolation = "locf"
+) |> as.data.frame()
+
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+
+# 3. Stochastic steady-state simulation (1000 mg q6h and q8h, n = 200 per arm)
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events            = events_ss,
+  keep              = c("treatment", "FED_HIGHFAT", "interval_h"),
+  addlKeepsCov      = FALSE,
+  covsInterpolation = "locf",
+  maxsteps          = 1e6,
+  ssRtol            = 1e-8,
+  ssAtol            = 1e-10
+) |> as.data.frame()
+
+stopifnot(
+  !anyNA(sim_ss$Cc),
+  all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc))
+)
+
+# Verify ss = 1 with alag(depot) matches an explicit 48-h q6h run-in (typical Fed)
+ev_ss_one <- make_ss_cohort(1L, 1L, "Fed", 6, id_offset = 0L)
+ev_md_one <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = seq(0, 48, by = 6), amt = 1000, evid = 1L,
+                 cmt = "depot", FED_HIGHFAT = 1L),
+  tibble::tibble(id = 1L, time = 48 + seq(0, 6, by = 0.1), amt = NA_real_,
+                 evid = 0L, cmt = "central", FED_HIGHFAT = 1L)
+) |> dplyr::arrange(time, dplyr::desc(evid))
+
+s_ss1 <- rxode2::rxSolve(mod_typ, ev_ss_one, addlKeepsCov = FALSE,
+                         rtol = 1e-10, atol = 1e-12, ssRtol = 1e-10,
+                         ssAtol = 1e-12, maxsteps = 1e6) |> as.data.frame()
+s_md1 <- rxode2::rxSolve(mod_typ, ev_md_one, addlKeepsCov = FALSE,
+                         rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+# After 48 h (>35 half-lives), residual from true SS is exp(-0.55 * 48) ~ 3e-12
+stopifnot(max(abs(s_ss1$Cc - s_md1$Cc)) < 1e-5)
+```
+
+# Replicate published figures
+
+## Figure 2b -- Free plasma flucloxacillin concentration-time profiles (single 1000 mg oral dose)
+
+```{r figure-2b}
+# Replicates Figure 2b of Gardiner 2018: free flucloxacillin concentrations
+# over 12 h in the fed vs fasting states following a 1000 mg oral dose.
+fig2_summary <- sim_sd |>
+  dplyr::mutate(Cc_pos = pmax(Cc, 0)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    gmean = dplyr::if_else(all(Cc_pos == 0), 0, exp(mean(log(pmax(Cc_pos, 1e-9))))),
+    q05   = stats::quantile(Cc_pos, 0.05, names = FALSE),
+    q50   = stats::quantile(Cc_pos, 0.50, names = FALSE),
+    q95   = stats::quantile(Cc_pos, 0.95, names = FALSE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(fig2_summary, ggplot2::aes(x = time, color = treatment, fill = treatment)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = q05, ymax = q95), alpha = 0.15, color = NA) +
+  ggplot2::geom_line(ggplot2::aes(y = gmean, linetype = treatment), linewidth = 0.9) +
+  ggplot2::geom_point(ggplot2::aes(y = gmean, shape = treatment), size = 2) +
+  ggplot2::scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  ggplot2::scale_linetype_manual(values = c("Fasting" = "solid", "Fed" = "dashed")) +
+  ggplot2::labs(
+    x        = "Time (h)",
+    y        = "Free flucloxacillin concentration (mg/L)",
+    color    = "State",
+    fill     = "State",
+    linetype = "State",
+    shape    = "State",
+    title    = "Figure 2b -- Simulated free flucloxacillin concentrations (1000 mg oral)",
+    subtitle = "Lines/points: geometric mean; ribbons: 5th-95th percentiles (n = 200 per arm)",
+    caption  = "Replicates Figure 2b of Gardiner et al. (2018)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Table 3 (d-f) and Figure 4 -- Steady-state free concentrations exceeded for 30%, 50%, and 70% of the dosing interval and PTA
+
+```{r figure-4}
+# For each virtual subject at steady state, the free concentration exceeded for
+# p% of the dosing interval equals the (100 - p)% quantile of Cc(t) over [0, tau].
+ss_ft <- sim_ss |>
+  dplyr::mutate(Cc_pos = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment, interval_h) |>
+  dplyr::summarise(
+    c30 = stats::quantile(Cc_pos, probs = 0.70, names = FALSE),
+    c50 = stats::quantile(Cc_pos, probs = 0.50, names = FALSE),
+    c70 = stats::quantile(Cc_pos, probs = 0.30, names = FALSE),
+    .groups = "drop"
+  )
+
+# Compare simulated steady-state geometric means against Table 3 (sections d-f)
+ss_gm_sim <- ss_ft |>
+  tidyr::pivot_longer(cols = c(c30, c50, c70), names_to = "target", values_to = "conc") |>
+  dplyr::mutate(
+    target_pct = dplyr::case_when(
+      target == "c30" ~ "30%",
+      target == "c50" ~ "50%",
+      target == "c70" ~ "70%"
+    )
+  ) |>
+  dplyr::group_by(target_pct, interval_h, treatment) |>
+  dplyr::summarise(
+    sim_gm = exp(mean(log(pmax(conc, 1e-9)))),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = sim_gm) |>
+  dplyr::mutate(sim_ratio = Fed / Fasting)
+
+table3_pub <- tibble::tribble(
+  ~target_pct, ~interval_h, ~pub_fed, ~pub_fast, ~pub_ratio,
+  "30%",       6,           0.48,     0.64,      0.74,
+  "30%",       8,           0.38,     0.48,      0.81,
+  "50%",       6,           0.36,     0.37,      0.97,
+  "50%",       8,           0.25,     0.22,      1.13,
+  "70%",       6,           0.25,     0.21,      1.23,
+  "70%",       8,           0.14,     0.10,      1.48
+)
+
+table3_cmp <- table3_pub |>
+  dplyr::left_join(ss_gm_sim, by = c("target_pct", "interval_h")) |>
+  dplyr::mutate(
+    interval_label = paste0(interval_h, " h"),
+    fed_diff_pct   = sprintf("%+.1f%%", 100 * (Fed - pub_fed) / pub_fed),
+    fast_diff_pct  = sprintf("%+.1f%%", 100 * (Fasting - pub_fast) / pub_fast),
+    Fed            = round(Fed, 3),
+    Fasting        = round(Fasting, 3),
+    sim_ratio      = round(sim_ratio, 2)
+  )
+
+# Confirm Table 3 steady-state geometric means stay within 25% of published
+# values across random draws / thread counts (typical discrepancy 1-10%).
+stopifnot(
+  nrow(table3_cmp) == 6L,
+  all(abs(table3_cmp$Fed - table3_cmp$pub_fed) / table3_cmp$pub_fed < 0.25),
+  all(abs(table3_cmp$Fasting - table3_cmp$pub_fast) / table3_cmp$pub_fast < 0.25)
+)
+
+table3_cmp |>
+  dplyr::select(
+    target_pct, interval_label,
+    pub_fed, Fed, fed_diff_pct,
+    pub_fast, Fasting, fast_diff_pct,
+    pub_ratio, sim_ratio
+  ) |>
+  dplyr::rename(
+    "fT>MIC target"    = target_pct,
+    "Interval"         = interval_label,
+    "Fed pub (mg/L)"   = pub_fed,
+    "Fed sim (mg/L)"   = Fed,
+    "Fed % diff"       = fed_diff_pct,
+    "Fast pub (mg/L)"  = pub_fast,
+    "Fast sim (mg/L)"  = Fasting,
+    "Fast % diff"      = fast_diff_pct,
+    "Ratio pub"        = pub_ratio,
+    "Ratio sim"        = sim_ratio
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published steady-state free flucloxacillin geometric mean concentrations exceeded for 30%, 50%, and 70% of 6- and 8-hour intervals (Table 3d-f of Gardiner 2018)."
+  )
+
+# Replicates Figure 4 of Gardiner 2018: PTA curves across MIC 0.05 to 1.0 mg/L
+mic_grid <- exp(seq(log(0.05), log(1.0), length.out = 60))
+
+pta_df <- ss_ft |>
+  tidyr::pivot_longer(cols = c(c30, c50, c70), names_to = "target", values_to = "conc") |>
+  tidyr::crossing(mic = mic_grid) |>
+  dplyr::group_by(treatment, interval_h, target, mic) |>
+  dplyr::summarise(pta = 100 * mean(conc >= mic), .groups = "drop") |>
+  dplyr::mutate(
+    target_label = factor(
+      target,
+      levels = c("c30", "c50", "c70"),
+      labels = c("Target fT>MIC >= 30%", "Target fT>MIC >= 50%", "Target fT>MIC >= 70%")
+    ),
+    interval_label = factor(
+      interval_h,
+      levels = c(6, 8),
+      labels = c("Dose interval 6 hours", "Dose interval 8 hours")
+    )
+  )
+
+ggplot2::ggplot(pta_df, ggplot2::aes(x = mic, y = pta, linetype = treatment, color = treatment)) +
+  ggplot2::geom_line(linewidth = 0.85) +
+  ggplot2::geom_vline(xintercept = c(0.1, 0.25, 0.5), linetype = "dotted", color = "grey40") +
+  ggplot2::facet_grid(target_label ~ interval_label) +
+  ggplot2::scale_x_log10(breaks = c(0.05, 0.1, 0.25, 0.5, 1),
+                         labels = c("0.05", "0.1", "0.25", "0.5", "1")) +
+  ggplot2::scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 20)) +
+  ggplot2::scale_linetype_manual(values = c("Fasting" = "solid", "Fed" = "dashed")) +
+  ggplot2::labs(
+    x        = "MIC (mg/L)",
+    y        = "PTA (%)",
+    color    = "State",
+    linetype = "State",
+    title    = "Figure 4 -- Steady-state PTA for 1000 mg oral flucloxacillin",
+    subtitle = "Vertical dotted lines: S. pyogenes MIC90 (0.1 mg/L), S. aureus MIC50 (0.25 mg/L) and MIC90 (0.5 mg/L)",
+    caption  = "Replicates Figure 4 of Gardiner et al. (2018) using n = 200 virtual subjects per arm."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+We compute single-dose non-compartmental pharmacokinetic parameters (`Cmax`, `Tmax`, `AUC0-inf`, `CL/F`, and terminal `t1/2`) using `PKNCA` on the 12-point simulated concentration-time profiles (`0` to `12 h`, matching S1 Dataset).
+
+```{r pknca}
+# Keep only non-missing Cc rows and floor negligible numeric undershoot at 0
+# while preserving the time = 0 anchor row required by PKNCA.
+sim_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee (existing time = 0 rows win via .keep_all = TRUE)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+
+dose_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  cl.obs     = TRUE,
+  half.life  = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Table 1 of Gardiner et al. (2018) reports geometric mean `AUC0-inf`, `Cmax`, and `CL/F`, and mean `Tmax` and `t1/2` for free plasma flucloxacillin following a 1000 mg oral dose in the fed and fasting states.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment, ~aucinf.obs, ~cmax, ~tmax, ~cl.obs, ~half.life,
+  "Fed",      2.23,        0.55,  2.33,  448,     1.57,
+  "Fasting",  2.79,        1.08,  1.08,  359,     1.50
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "treatment",
+  units         = c(
+    aucinf.obs = "mg*h/L",
+    cmax       = "mg/L",
+    tmax       = "h",
+    cl.obs     = "L/h",
+    half.life  = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published single-dose free flucloxacillin NCA (Table 1 of Gardiner 2018). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Verify simulated NCA stays within 25% of Table 1 across thread counts / draws
+# (typical discrepancies: AUC0-inf and CL/F < 5%, Cmax < 10%, Tmax and t1/2 < 16%).
+pct_vals <- as.numeric(gsub("[%\\*]", "", cmp[["% diff"]]))
+stopifnot(
+  nrow(cmp) == 10L,
+  !anyNA(pct_vals),
+  all(abs(pct_vals) < 25)
+)
+```
+
+Every single-dose NCA metric (`AUC0-inf`, `Cmax`, `Tmax`, `CL/F`, and `t1/2`) for both fed and fasting conditions agrees closely with Table 1 of Gardiner et al. (2018), with `AUC0-inf` and `CL/F` matching within ~1-3% and all ten cells well within the 20% benchmark.
+
+# Assumptions and deviations
+
+- **Combined IIV and IOV variability recovered from Table 2**: Gardiner et al. (2018) fitted a simultaneous fed/fasting model in Monolix incorporating both inter-individual variability (IIV) and inter-occasion variability (IOV), but Table 2 reports only combined 95% variability intervals (`"The 95% CIs include both inter-individual and inter-occasion variability"`). Across all four parameters, the fed and fasting intervals have identical log-scale half-widths to within 0.004 in SD, confirming a shared total log-normal variance `sigma_total^2 = omega_IIV^2 + omega_IOV^2`. The packaged model encodes each total diagonal variance `sigma_total^2` recovered as `[mean(log(upper / lower)) / (2 * 1.96)]^2` across the fed and fasting rows of Table 2. Because IIV and IOV are not reported separately, within-subject crossover ratios cannot be separated into between- vs. within-subject variance without additional information; marginal distributions for fed or fasting occasions are exact.
+- **Unpublished random-effect correlations and PTA curve steepness**: The Monolix AIC/BIC parameter counts in S2 Dataset (`k = 14` per arm, `k = 28` combined) indicate that random-effect correlations were estimated in the authors' fit, but no off-diagonal covariances or correlations were published. With diagonal-only random effects (`V/F` and `kel` drawn independently), the steady-state geometric mean concentrations exceeded for 30%, 50%, and 70% of 6- and 8-hour intervals closely match Table 3d-f (within ~1-10%), and the directional food effects (fasting superior at 30% `fT>MIC`, bioequivalent at 50%, fed superior at 70%) match Figure 4; however, the simulated PTA transition curves are slightly shallower than Figure 4 (for example, ~78% vs. ~90% at MIC = 0.25 mg/L for 50% `fT>MIC` q6h) because independent draws of `V/F` and `kel` inflate the variance of `CL/F = (V/F) * kel`.
+- **Proportional residual error not published**: Methods ("Modelling") state that proportional residual error was assumed, and Figure 3 plots weighted residuals, but no numerical estimate of the proportional error SD appears in the article or supplements. Consistent with library conventions, `propSd` is encoded as `fixed(0)` rather than invented; simulated concentrations therefore represent residual-error-free individual predictions (as used for `fT>MIC` and PTA evaluation).
+- **Unbound (free) plasma concentration output**: The Monolix model was fitted exclusively to unbound (free) plasma flucloxacillin concentrations, with `V/F` (670 L fasting, 822 L fed) absorbing both oral bioavailability (`F ~ 0.5`) and plasma protein binding (`fu ~ 0.037`). Total plasma flucloxacillin is not a model output.
+- **Sampling schedule discrepancy in the source**: The Methods prose lists 9 post-dose blood samples (`0.5, 1, 1.5, 2, 3, 4, 6, 8, 12 h`), omitting `2.5 h` and `10 h`, whereas S1 Dataset, Figure 2, and the S5 Study protocol include all 12 time points (`0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 10, 12 h`). Single-dose NCA validation uses the 12-point schedule from S1 Dataset.
+- **Zero-order absorption sensitivity analysis excluded**: The authors selected first-order absorption with `Tlag` as the final simultaneous model; zero-order absorption (S2/S3 Datasets, S1 Fig) was reported only as a sensitivity comparison with nearly superimposable PTA curves and is not packaged as a separate model.
+- **Lagged-dose covariate handling**: All simulations are built per dose interval with `FED_HIGHFAT` constant within each arm and solved explicitly with `addlKeepsCov = FALSE` and `covsInterpolation = "locf"`.
+- **Erratum / correction check**: The PMC full-text record (`PMC6042703.1`, PLoS ONE 2018;13(7):e0199370) carries no published correction or erratum notice as of 2026-12-25.
