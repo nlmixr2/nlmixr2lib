@@ -2,7 +2,9 @@
 
 # development version
 
-- Add El-Tahtawy 2008 ivermectin with and without azithromycin, non-mixture and mixture models ([doi:10.1371/journal.pntd.0000236](https://doi.org/10.1371/journal.pntd.0000236)) -- healthy adult volunteers (ratifies a comedication stratifier: every `CONMED_<X>` covariate supplies the stratum level `<x>`, as in `propSd_Cc_azithromycin`).
+- Add Dittrich 2007 carboplatin population PK and indisulam + carboplatin thrombocytopenia exposure-response models ([doi:10.1038/sj.bjc.6603606](https://doi.org/10.1038/sj.bjc.6603606)) -- adults with refractory solid tumours (registers the covariate `AUC_INDISULAM` and broadens `AUC_CARBO`).
+
+- `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

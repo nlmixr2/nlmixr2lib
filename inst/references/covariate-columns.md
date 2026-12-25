@@ -8336,38 +8336,28 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Example models:** `Fuhr_2020_dabigatran.R` (drives aPTT and TT as combined linear plus Emax functions and dTT and ECT as linear functions, ESM Equations 16-19).
 - **Notes:** Specific scope; dabigatran-specific. A family-conforming sibling of `CU_ASP8232`, whose Notes prescribe a drug-specific `CU_<DRUG>` canonical for this pattern; the `_UM` unit suffix follows the `CP_<DRUG>_<UNITS>` convention (`CP_RIF_UM`, `CP_GDC_UM`). **Unbound, not total**: dabigatran plasma protein binding is about 35% (fu about 0.65, Fuhr 2020 Introduction), so supplying a total concentration overstates the driver by about 1.5-fold. **Sum of parent and glucuronide**: the assays in the founding studies hydrolysed the acyl-glucuronide before measurement, and the glucuronide (10-24% of total dabigatran) is assumed equipotent. Idarucizumab-bound drug is excluded, so after an idarucizumab dose this column should fall to near zero. Distinct from the total-concentration `Cc` output of the dabigatran PK models in the registry (`Liesenfeld_2013_dabigatran.R`, `Yang_2024_dabigatran.R`, in ng/mL). Founding example: `Fuhr_2020_dabigatran.R`.
 
-### CU_IMIPENEM_MGL (**canonical for time-varying unbound imipenem plasma concentration as a PD driver**)
-- **Description:** Unbound imipenem plasma concentration
-- **Units:** mg/L
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- continuous; the reference is read from the model equations
-- **Source aliases:**
-  - `Cipm` -- spelling in `Yadav_2017_imipenem_tobramycin.R`.
-- **Example models:** `Yadav_2017_imipenem_tobramycin.R`.
-- **Notes:** Time-varying covariate supplied externally; the murine experiment delivered humanized exposure via imipenem 60 or 77 mg/kg s.c. every 2 h (total daily doses 720 or 924 mg/kg), targeting the plasma unbound concentration profiles of 4 or 5 g/day continuous infusion (with a 1 g loading dose) in critically ill patients. The driver PK is the one-compartment s.c. model of equations 1-3 with ka, ke, V/F and fu from the murine imipenem PK reference (Katsube 2008) -- numerical PK parameter values not reported in the present paper. Preclinical experimental input -- not in inst/references/covariate-columns.md (the canonical register is for human pop-PK covariates and does not apply to this in-vivo murine PD model).
-
-### CU_TOBRAMYCIN_MGL (**canonical for time-varying unbound tobramycin plasma concentration as a PD driver**)
-- **Description:** Unbound tobramycin plasma concentration
-- **Units:** mg/L
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- continuous; the reference is read from the model equations
-- **Source aliases:**
-  - `Ctob` -- spelling in `Yadav_2017_imipenem_tobramycin.R`.
-- **Example models:** `Yadav_2017_imipenem_tobramycin.R`.
-- **Notes:** Time-varying covariate supplied externally; the murine experiment delivered humanized exposure via tobramycin s.c. fractionated doses (33.3 percent at 0 h; 16.65 percent at 4, 8, and 12 h; 8.37 percent at 16 and 20 h; total daily 73 mg/kg) targeting the plasma unbound profile of 7 mg/kg q24h as a 0.5 h infusion in humans. The driver PK is the one-compartment s.c. model of equations 1-3 with ka, ke, V/F and fu from the murine tobramycin PK reference (Moffie 1993) -- numerical PK parameter values not reported in the present paper. Preclinical experimental input -- not in inst/references/covariate-columns.md.
-
-### AUC_CARBO (**canonical for per-cycle average AUC of carboplatin**)
-- **Description:** Per-cycle average AUC of carboplatin used as the time-varying drug-exposure covariate driving cytotoxic tumour-death rates in tumour-size-dynamics models of platinum-based chemotherapy. The value is held step-wise constant over each chemotherapy cycle and resets at the start of the next cycle. Units: carboplatin AUC units (typically `mg*min/mL`); document per-model via `covariateData[[AUC_CARBO]]$units`.
+### AUC_CARBO (**canonical for per-cycle or cycle-1 AUC of carboplatin**)
+- **Description:** Area under the free (ultrafilterable) carboplatin plasma concentration-time curve used as a drug-exposure covariate in pharmacodynamic or exposure-response models. Covers both per-cycle average AUC held step-wise constant across chemotherapy cycles (driving cytotoxic tumour-death rates in tumour-size-dynamics models of platinum-based chemotherapy) and per-subject, time-fixed cycle-1 AUC (driving myelosuppression / nadir-platelet exposure-response models). Units: carboplatin AUC units (typically `mg*min/mL`); document per-model via `covariateData[[AUC_CARBO]]$units`.
 - **Units:** (model-specific)
 - **Type:** continuous
 - **Scope:** specific
-- **Reference category:** n/a -- set to 0 in cycles where carboplatin is not administered (e.g., post-discontinuation or non-platinum arms).
+- **Reference category:** n/a -- set to 0 in cycles or subjects where carboplatin is not administered (e.g., post-discontinuation or non-platinum arms).
 - **Source aliases:**
   - `CB` (NONMEM `$INPUT` column in DDMODEL00000217 / DDMODEL00000218) -- used in `Zecchin_2016_tumorovarian.R` and `Zecchin_2016_survival.R`. The DDMORE bundles ship the simulated datasets with the column re-labelled `AUC0`; downstream consumers should map `AUC0` -> `AUC_CARBO`.
-- **Example models:** `Zecchin_2016_tumorovarian.R` (Zecchin 2016 SLD model for advanced ovarian cancer, DDMODEL00000217), `Zecchin_2016_survival.R` (Zecchin 2016 OS model, DDMODEL00000218; the OS model integrates the same SLD ODE inline, with the prior IPP-fit subject-level KG/KD0/KD1/IBASE supplied via the dataset).
-- **Notes:** Specific scope because the column meaning is tied to a particular cytotoxic agent (carboplatin) and a particular per-cycle averaging convention. Reusing the same column for another platinum analogue (cisplatin, oxaliplatin) is not appropriate -- register a sibling canonical (`AUC_CISPLATIN`, `AUC_OXALIPLATIN`) when needed. The Zecchin 2016 SLD and OS models use the value directly in the death-rate term `kd0 * AUC_CARBO * tumorSize`, with an internal `/1000` numerical scaling carried verbatim from the source `$DES` block.
+  - `AUCcarb` -- Dittrich 2007 Equation 3 and Figure 3B (`Dittrich_2007_indisulam_carboplatin_thrombocytopenia.R`), cycle-1 ultrafiltrable carboplatin AUC in `mg*min/mL`.
+- **Example models:** `Zecchin_2016_tumorovarian.R` (Zecchin 2016 SLD model for advanced ovarian cancer, DDMODEL00000217), `Zecchin_2016_survival.R` (Zecchin 2016 OS model, DDMODEL00000218; the OS model integrates the same SLD ODE inline, with the prior IPP-fit subject-level KG/KD0/KD1/IBASE supplied via the dataset), `Dittrich_2007_indisulam_carboplatin_thrombocytopenia.R` (Dittrich 2007 cycle-1 thrombocytopenia exposure-response model in combination with indisulam; per-subject cycle-1 ultrafiltrable carboplatin AUC in `mg*min/mL`).
+- **Notes:** Specific scope because the column meaning is tied to a particular cytotoxic agent (carboplatin). Reusing the same column for another platinum analogue (cisplatin, oxaliplatin) is not appropriate -- register a sibling canonical (`AUC_CISPLATIN`, `AUC_OXALIPLATIN`) when needed. The Zecchin 2016 SLD and OS models use the value directly in the death-rate term `kd0 * AUC_CARBO * tumorSize`, with an internal `/1000` numerical scaling carried verbatim from the source `$DES` block; Dittrich 2007 uses it unscaled in `mg*min/mL` inside a sigmoidal Hill inhibition term with `AUC50 = 7.74 mg*min/mL`.
+
+### AUC_INDISULAM (**canonical for cycle-1 plasma AUC of indisulam**)
+- **Description:** Per-subject, time-fixed area under the indisulam (E7070) plasma concentration-time curve during cycle 1, supplied as a static drug-exposure covariate to exposure-response models of indisulam-containing regimens. Units: `mg*min/mL` in the founding model; document per-model via `covariateData[[AUC_INDISULAM]]$units`.
+- **Units:** mg*min/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- set to 0 for an unexposed reference (the indisulam inhibition term in Dittrich 2007 Equation 3 vanishes at `AUC_INDISULAM = 0`).
+- **Source aliases:**
+  - `AUCind` -- Dittrich 2007 Methods ('Pharmacokinetic-pharmacodynamic analysis'), Equation 3, and Figure 3A (cycle-1 plasma indisulam AUC in `mg*min/mL`, derived from the previously published Zandvliet 2006 multi-compartment indisulam population PK model).
+- **Example models:** `Dittrich_2007_indisulam_carboplatin_thrombocytopenia.R` (Dittrich 2007 Equation 3 combination thrombocytopenia exposure-response model; enters alongside `AUC_CARBO` in a multiplicative Hill equation with `AUC50_ind = 28.5 mg*min/mL` and `gamma_1 = 1`).
+- **Notes:** Member of the drug-suffixed `AUC_<INN>` family (ratified by the maintainers 2026-12-25 as the indisulam sibling of `AUC_CARBO`). Spelled out in full (`AUC_INDISULAM`) to avoid any collision with `AUC_INDO` (indomethacin). In Dittrich 2007, observed median cycle-1 indisulam AUCs were 47, 94, and 116 `mg*min/mL` at dose levels of 350, 500, and 600 mg/m^2, with an overall range of 25-198 `mg*min/mL`.
 
 ### AUC_TILM (**canonical for tilmicosin area under the tissue-cage-fluid concentration-time curve over the current 24 h**)
 - **Description:** Tilmicosin area under the tissue-cage-fluid concentration-time curve over the current 24 h dosing interval

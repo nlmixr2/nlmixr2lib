@@ -2170,6 +2170,8 @@ navbar:
         href: articles/Wach_2026_levodopa_carbidopa.html
       - text: "Carboplatin (DeCarlo 2026)"
         href: articles/DeCarlo_2026_carboplatin.html
+      - text: "Carboplatin (Dittrich 2007)"
+        href: articles/Dittrich_2007_indisulam_carboplatin.html
       - text: "Carboplatin (Ekhart 2008)"
         href: articles/Ekhart_2008_carboplatin.html
       - text: "Carboplatin (Kloft 2003)"
@@ -6364,8 +6366,8 @@ navbar:
         href: articles/Pfister_2003_efavirenz_nelfinavir_indinavir.html
       - text: "Indisulam (Keizer 2015)"
         href: articles/Keizer_2015_indisulam.html
-      - text: "Indobufen (Noh 2018)"
-        href: articles/Noh_2018_indobufen.html
+      - text: "Indisulam carboplatin thrombocytopenia (Dittrich 2007)"
+        href: articles/Dittrich_2007_indisulam_carboplatin.html
       - text: "IndocyanineGreen pbpk (Koller 2021)"
         href: articles/Koller_2021_indocyanineGreen_pbpk.html
       - text: "Indomethacin (Szederkenyi 2024)"
@@ -15539,7 +15541,7 @@ articles:
   - articles/Dirks_2008_cetuximab
   - articles/Disma_2023_dexmedetomidine
   - articles/Dissanayake_2018_metformin
-  - articles/Djabarouti_2026_pazopanib_mouse
+  - articles/Dittrich_2007_indisulam_carboplatin
   - articles/Djebli_2017_FV60165_rabbit
   - articles/Djebli_2017_alirocumab
   - articles/Djebli_2024_interleukin6_cyp_pbpk
