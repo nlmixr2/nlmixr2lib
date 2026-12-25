@@ -7320,6 +7320,8 @@ navbar:
         href: articles/Zhu_2023_omalizumab_pediatric.html
       - text: "Omalizumab qsp (Aston 2017)"
         href: articles/Aston_2017_receptor_rebound.html
+      - text: "Omaveloxolone monkey (Reisman 2019)"
+        href: articles/Reisman_2019_omaveloxolone.html
       - text: "Ombitasvir (Mensing 2017)"
         href: articles/Mensing_2017_3D_HCV_regimen.html
       - text: "OmecamtivMecarbil (Trivedi 2021)"
@@ -14024,6 +14026,7 @@ articles:
   - articles/ReigLopez_2020_mbq167
   - articles/Reijers_2016_trastuzumab
   - articles/Reinecke_2018_levonorgestrel_contraceptives
+  - articles/Reisman_2019_omaveloxolone
   - articles/Rekic_2011_atazanavir
   - articles/Ren_2026_rivaroxaban
   - articles/Renard_2011_indacaterol

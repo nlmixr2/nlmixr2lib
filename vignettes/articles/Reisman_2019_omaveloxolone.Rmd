@@ -1,0 +1,504 @@
+---
+title: "Omaveloxolone Nrf2 target gene pharmacodynamics (Reisman 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Omaveloxolone Nrf2 target gene pharmacodynamics (Reisman 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE, fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Reisman_2019_omaveloxolone_monkey"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Reisman_2019_omaveloxolone_monkey"))$description`
+* Article: [Drug Des Devel Ther 2019;13:1259-1270](https://doi.org/10.2147/DDDT.S193889)
+
+Omaveloxolone (CDDO-DFPA; RTA 408) is a semi-synthetic oleanane triterpenoid
+that activates nuclear factor (erythroid-derived 2)-like-2 factor (Nrf2), a
+transcription factor regulating antioxidative, redox-homeostasis, and
+mitochondrial bioenergetic genes. Reisman et al. (2019) evaluated omaveloxolone
+pharmacokinetics (PK), tissue distribution, and Nrf2 target gene mRNA induction
+in cynomolgus monkeys, compared systemic exposures with Part 1 of the clinical
+Phase II MOXIe trial in patients with Friedreich's ataxia (NCT02255435), and
+fitted a sequential population PK/PD model in Phoenix NLME (Build 8.0.0.3176,
+QRPEM engine) linking monkey plasma omaveloxolone concentrations to peripheral
+blood mononuclear cell (PBMC) mRNA expression fold-changes for five Nrf2 target
+genes: *SRXN1*, *NQO1*, *TXNRD1*, *PGD*, and *GSR*.
+
+The authors first optimized a one-compartment PK model with additive residual
+error on the monkey plasma data, and then coupled it to a direct-effect Emax
+model with baseline for the five PBMC mRNA endpoints:
+
+  mRNA_fold(gene) = E0 + Emax(gene) * Cp / (EC50(gene) + Cp),
+
+where `Cp` is the omaveloxolone plasma concentration (ng/mL) and `mRNA_fold` is
+the gene expression standardized to internal control *RPL13A* and expressed as
+fold change relative to pre-dose baseline. Because Reisman et al. (2019) do not
+publish the stage-1 compartmental PK parameters (Tables 1 and 2 report
+non-compartmental WinNonlin summaries only), the packaged model
+`Reisman_2019_omaveloxolone_monkey` encodes the five-output direct-effect PD
+layer driven by the external plasma concentration covariate
+`CP_OMAVELOXOLONE_NGML` (ng/mL).
+
+# Population
+
+The Phoenix NLME PK/PD model was developed from a single-dose study in healthy
+male and female cynomolgus monkeys (`n = 3`/sex/dose group; 24 monkeys total
+including vehicle control, 18 active-dosed) conducted at MPI Research
+(Mattawan, MI, USA). Monkeys received a single oral gavage administration of
+omaveloxolone in sesame oil (5 mL/kg) at 0 (vehicle), 10, 30, or 100 mg/kg.
+Blood was collected pre-dose and at 4, 8, 12, and 24 hours post-dose for plasma
+LC-MS/MS quantification and PBMC isolation (CPT tubes; mRNA quantified by
+Quantigene Plex 2.0, standardized to *RPL13A*, and presented as fold baseline).
+Age and body weight of the monkeys were not reported.
+
+Reisman et al. (2019) also report two additional monkey cohorts (a 28-day
+repeat-dose PK study at 10, 30, and 100 mg/kg/day, `n = 5`/sex/dose, Table 1
+and Figure 1; and a 14-day tissue-distribution and tissue-mRNA study in liver,
+lung, and brain, `n = 2`/sex/dose, Figures 3-4) and interim steady-state PK
+data from Part 1 of the MOXIe clinical trial in Friedreich's ataxia patients
+(2.5-300 mg once daily, `n = 5-6` per cohort except `n = 12` at 160 mg, mean
+body weight 56.5-86.8 kg across cohorts, Table 2 and Figure 2). The monkey
+`tvEC50` estimates from the PBMC PK/PD model were overlaid on individual
+patient steady-state `Cmax` values in Figure 6 to support clinical dose
+selection (80-160 mg, with 150 mg selected for MOXIe Part 2).
+
+The structured population metadata are also stored on the model object
+(`readModelDb("Reisman_2019_omaveloxolone_monkey")()$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded as an inline comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Reisman_2019_omaveloxolone_monkey.R`.
+The table below collects every equation and parameter in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural PD form `E0 + Emax * Cp / (EC50 + Cp)` | Direct Emax with baseline (Phoenix NLME QRPEM) | Methods "PK/PD modeling" (p. 1261); Results "PK/PD modeling of monkey data" (p. 1265) |
+| `le0` (`E0`) | `fixed(log(1))` (unitless fold-baseline) | Assumed pre-dose fold-baseline anchor (`1.0` at `t = 0` in Figure 5B-F); `tvE0` not printed in source |
+| `lemax_srxn1` (`tvEmax`, SRXN1) | `log(9.1)` (fold increase from baseline) | Results "PK/PD modeling of monkey data" (p. 1265) |
+| `lec50_srxn1` (`tvEC50`, SRXN1) | `log(82.5)` ng/mL | Results "PK/PD modeling of monkey data" (p. 1265); Figure 6 |
+| `lemax_nqo1` (`tvEmax`, NQO1) | `log(10.8)` (fold increase from baseline) | Results "PK/PD modeling of monkey data" (p. 1265) |
+| `lec50_nqo1` (`tvEC50`, NQO1) | `log(66.6)` ng/mL | Results "PK/PD modeling of monkey data" (p. 1265); Figure 6 |
+| `lemax_txnrd1` (`tvEmax`, TXNRD1) | `log(2.5)` (fold increase from baseline) | Results "PK/PD modeling of monkey data" (p. 1265) |
+| `lec50_txnrd1` (`tvEC50`, TXNRD1) | `log(41.7)` ng/mL | Results "PK/PD modeling of monkey data" (p. 1265); Figure 6 |
+| `lemax_pgd` (`tvEmax`, PGD) | `log(3.5)` (fold increase from baseline) | Results "PK/PD modeling of monkey data" (p. 1265) |
+| `lec50_pgd` (`tvEC50`, PGD) | `log(38.3)` ng/mL | Results "PK/PD modeling of monkey data" (p. 1265); Figure 6 |
+| `lemax_gsr` (`tvEmax`, GSR) | `log(2.7)` (fold increase from baseline) | Results "PK/PD modeling of monkey data" (p. 1265) |
+| `lec50_gsr` (`tvEC50`, GSR) | `log(26.8)` ng/mL | Results "PK/PD modeling of monkey data" (p. 1265); Figure 6 |
+| `addSd_<gene>_mrna` (all 5 outputs) | `fixed(0)` (unitless) | Not reported in source; fixed at 0 for deterministic typical-value predictions |
+| Between-subject variability (IIV) | None encoded | Not reported in source |
+| Stage-1 monkey 1-compartment PK model | External covariate `CP_OMAVELOXOLONE_NGML` | Compartmental PK parameters not reported in source (Tables 1-2 report WinNonlin NCA only) |
+
+# Simulation
+
+Because the model has no differential equation states and no reported random
+effects, simulation evaluates the five direct Emax curves deterministically on
+any user-supplied concentration grid or concentration-time profile.
+
+```{r simulate-grid}
+ui <- rxode2::rxode(readModelDb("Reisman_2019_omaveloxolone_monkey"))
+
+gene_meta <- tibble::tribble(
+  ~output,       ~gene,    ~emax_pub, ~ec50_pub,
+  "srxn1_mrna",  "SRXN1",   9.1,       82.5,
+  "nqo1_mrna",   "NQO1",   10.8,       66.6,
+  "txnrd1_mrna", "TXNRD1",  2.5,       41.7,
+  "pgd_mrna",    "PGD",     3.5,       38.3,
+  "gsr_mrna",    "GSR",     2.7,       26.8
+)
+
+# Verify stored ini() parameters match the published estimates exactly
+stored_check <- gene_meta |>
+  dplyr::mutate(
+    emax_mod = vapply(
+      tolower(gene),
+      function(g) exp(ui$theta[[paste0("lemax_", g)]]),
+      numeric(1)
+    ),
+    ec50_mod = vapply(
+      tolower(gene),
+      function(g) exp(ui$theta[[paste0("lec50_", g)]]),
+      numeric(1)
+    )
+  )
+
+stopifnot(
+  abs(exp(ui$theta[["le0"]]) - 1) < 1e-12,
+  max(abs(stored_check$emax_mod - stored_check$emax_pub)) < 1e-10,
+  max(abs(stored_check$ec50_mod - stored_check$ec50_pub)) < 1e-10
+)
+
+conc_grid <- sort(unique(c(
+  0,
+  gene_meta$ec50_pub,
+  exp(seq(log(0.5), log(500), length.out = 180))
+)))
+
+ev_grid <- data.frame(
+  id = 1L,
+  time = seq_along(conc_grid) - 1,
+  evid = 0L,
+  amt = 0,
+  CP_OMAVELOXOLONE_NGML = conc_grid
+)
+
+sim_grid <- as.data.frame(
+  rxode2::rxSolve(ui, events = ev_grid, keep = "CP_OMAVELOXOLONE_NGML")
+)
+
+sim_long <- sim_grid |>
+  dplyr::select(CP_OMAVELOXOLONE_NGML, srxn1_mrna, nqo1_mrna, txnrd1_mrna, pgd_mrna, gsr_mrna) |>
+  tidyr::pivot_longer(
+    cols = -CP_OMAVELOXOLONE_NGML,
+    names_to = "output",
+    values_to = "mrna_fold"
+  ) |>
+  dplyr::left_join(gene_meta, by = "output") |>
+  dplyr::mutate(
+    gene = factor(gene, levels = c("NQO1", "SRXN1", "TXNRD1", "GSR", "PGD"))
+  )
+
+head(sim_long)
+```
+
+## Closed-form agreement and EC50 landmarks
+
+Every prediction is deterministic, so the `rxSolve()` outputs must match the
+closed-form Emax expression `1 + tvEmax * Cp / (tvEC50 + Cp)` to numerical
+precision, equal `1.0` at `Cp = 0`, and equal `1 + 0.5 * tvEmax` at
+`Cp = tvEC50`.
+
+```{r closed-form}
+closed <- 1 + sim_long$emax_pub * sim_long$CP_OMAVELOXOLONE_NGML /
+  (sim_long$ec50_pub + sim_long$CP_OMAVELOXOLONE_NGML)
+max_abs_dev <- max(abs(sim_long$mrna_fold - closed))
+
+ec50_rows <- sim_long |>
+  dplyr::filter(abs(CP_OMAVELOXOLONE_NGML - ec50_pub) < 1e-12) |>
+  dplyr::mutate(expected_halfmax = 1 + 0.5 * emax_pub)
+
+stopifnot(
+  nrow(ec50_rows) == 5L,
+  max_abs_dev < 1e-10,
+  all(abs(sim_long$mrna_fold[sim_long$CP_OMAVELOXOLONE_NGML == 0] - 1) < 1e-12),
+  max(abs(ec50_rows$mrna_fold - ec50_rows$expected_halfmax)) < 1e-10
+)
+
+ec50_rows |>
+  dplyr::select(gene, ec50_pub, emax_pub, mrna_fold, expected_halfmax) |>
+  dplyr::rename(
+    "Nrf2 target gene" = gene,
+    "tvEC50 (ng/mL)" = ec50_pub,
+    "tvEmax (fold increase)" = emax_pub,
+    "Simulated fold at tvEC50" = mrna_fold,
+    "Expected (1 + tvEmax/2)" = expected_halfmax
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+# Replicate published figures
+
+## Concentration-response curves across the five Nrf2 target genes
+
+```{r conc-response-plot, fig.height = 5}
+ggplot(sim_long |> dplyr::filter(CP_OMAVELOXOLONE_NGML > 0),
+       aes(CP_OMAVELOXOLONE_NGML, mrna_fold, colour = gene)) +
+  geom_line(linewidth = 1) +
+  geom_point(
+    data = ec50_rows,
+    aes(x = ec50_pub, y = mrna_fold, colour = gene),
+    size = 2.5
+  ) +
+  scale_x_log10(breaks = c(1, 3, 10, 30, 100, 300)) +
+  labs(
+    x = "Omaveloxolone plasma concentration (ng/mL, log scale)",
+    y = "PBMC mRNA expression (fold baseline)",
+    colour = "Gene",
+    title = "Direct Emax PBMC Nrf2 target gene induction curves",
+    caption = "Points mark each gene's tvEC50 (Reisman 2019, p. 1265)."
+  ) +
+  theme_bw()
+```
+
+## Figure 5 -- PBMC mRNA time courses driven by monkey plasma profiles
+
+Figure 5A of Reisman et al. (2019) plots the mean monkey plasma omaveloxolone
+concentrations at 0, 4, 8, 12, and 24 hours after single oral doses of 10, 30,
+and 100 mg/kg (`n = 3`/sex/dose). Because the stage-1 compartmental PK
+parameters are not published, we drive `Reisman_2019_omaveloxolone_monkey` with
+the approximate mean plasma concentrations read from Figure 5A by the
+maintainers to illustrate the resulting time courses for panels B-F.
+
+```{r figure-5, fig.height = 6.5}
+# Approximate mean monkey plasma omaveloxolone concentrations (ng/mL) read from
+# Figure 5A of Reisman 2019 (single oral dose, n = 3/sex/dose).
+fig5a_pk <- tibble::tribble(
+  ~dose,        ~time, ~CP_OMAVELOXOLONE_NGML,
+  "Vehicle",     0,      0,
+  "Vehicle",     4,      0,
+  "Vehicle",     8,      0,
+  "Vehicle",    12,      0,
+  "Vehicle",    24,      0,
+  "10 mg/kg",    0,      0,
+  "10 mg/kg",    4,     15,
+  "10 mg/kg",    8,     20,
+  "10 mg/kg",   12,     21,
+  "10 mg/kg",   24,     13,
+  "30 mg/kg",    0,      0,
+  "30 mg/kg",    4,     84,
+  "30 mg/kg",    8,     78,
+  "30 mg/kg",   12,     99,
+  "30 mg/kg",   24,     35,
+  "100 mg/kg",   0,      0,
+  "100 mg/kg",   4,    111,
+  "100 mg/kg",   8,    135,
+  "100 mg/kg",  12,    143,
+  "100 mg/kg",  24,    102
+) |>
+  dplyr::mutate(
+    id = 1L,
+    evid = 0L,
+    amt = 0
+  )
+
+sim_fig5 <- dplyr::bind_rows(lapply(split(fig5a_pk, fig5a_pk$dose), function(df) {
+  out <- as.data.frame(rxode2::rxSolve(ui, events = df, keep = "CP_OMAVELOXOLONE_NGML"))
+  out$dose <- df$dose[1]
+  out
+}))
+
+fig5_long <- sim_fig5 |>
+  dplyr::select(dose, time, srxn1_mrna, nqo1_mrna, txnrd1_mrna, pgd_mrna, gsr_mrna) |>
+  tidyr::pivot_longer(
+    cols = c(srxn1_mrna, nqo1_mrna, txnrd1_mrna, pgd_mrna, gsr_mrna),
+    names_to = "output",
+    values_to = "mrna_fold"
+  ) |>
+  dplyr::left_join(gene_meta, by = "output") |>
+  dplyr::mutate(
+    dose = factor(dose, levels = c("Vehicle", "10 mg/kg", "30 mg/kg", "100 mg/kg")),
+    gene = factor(gene, levels = c("NQO1", "SRXN1", "TXNRD1", "GSR", "PGD"))
+  )
+
+# Replicates Figure 5B-F of Reisman 2019 using Figure 5A mean plasma profiles
+ggplot(fig5_long, aes(time, mrna_fold, colour = dose, shape = dose)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  facet_wrap(~gene, scales = "free_y", ncol = 2) +
+  scale_x_continuous(breaks = c(0, 4, 8, 12, 24)) +
+  labs(
+    x = "Time (hours)",
+    y = "Predicted PBMC mRNA expression (fold baseline)",
+    colour = "Single oral dose",
+    shape = "Single oral dose",
+    title = "Figure 5B-F -- model-predicted monkey PBMC mRNA time courses",
+    caption = "Driven by approximate Figure 5A mean plasma profiles (Reisman 2019)."
+  ) +
+  theme_bw()
+```
+
+At the 100 mg/kg 12-hour plasma peak (`~143 ng/mL` in Figure 5A), the direct
+Emax model predicts `8.4`-fold induction for *NQO1*, `6.8`-fold for *SRXN1*,
+`2.9`-fold for *TXNRD1*, `3.3`-fold for *GSR*, and `3.8`-fold for *PGD*,
+consistent in magnitude and rank order with the observed Figure 5B-F profiles
+(where peak observed means reach approximately `13`, `7-8`, `3.1`, `3.4-4.3`,
+and `3.1`-fold, respectively). Because the model is a direct Emax link without
+an effect compartment or turnover delay, predicted induction tracks plasma
+concentration instantaneously, whereas observed *NQO1* and *SRXN1* mRNA levels
+show a modest lag between 4 and 8-12 hours.
+
+## Figure 6 -- clinical Friedreich's ataxia Cmax overlaid with monkey tvEC50
+
+Figure 6 of Reisman et al. (2019) compares individual steady-state `Cmax`
+values from Friedreich's ataxia patients in MOXIe Part 1 against the five
+monkey `tvEC50` horizontal thresholds. Individual patient points are not
+tabulated, so the plot below reproduces Figure 6 using the Table 2 group means
+and SDs (doses 5-300 mg, matching the Figure 6 x-axis; Table 2 also reports
+2.5 mg with mean `Cmax = 2.20 +/- 0.94 ng/mL`).
+
+```{r figure-6, fig.height = 5}
+# Table 2 of Reisman 2019: steady-state Cmax (mean +/- SD) in Friedreich's ataxia patients
+clin_tab2 <- tibble::tribble(
+  ~dose_mg, ~n,  ~cmax_mean, ~cmax_sd,
+    2.5,     6L,   2.20,       0.94,
+    5,       5L,   5.16,       3.55,
+   10,       6L,  10.3,        4.8,
+   20,       5L,  18.1,        6.4,
+   40,       6L,  24.9,        6.6,
+   80,       6L,  48.0,       26.6,
+  160,      12L, 112.0,       52.0,
+  300,       5L, 162.0,       35.0
+)
+
+fig6_df <- clin_tab2 |>
+  dplyr::filter(dose_mg >= 5) |>
+  dplyr::mutate(
+    dose_lbl = factor(as.character(dose_mg), levels = c("5", "10", "20", "40", "80", "160", "300")),
+    cmax_lo = pmax(0.5, cmax_mean - cmax_sd),
+    cmax_hi = cmax_mean + cmax_sd
+  )
+
+ec50_lines <- gene_meta |>
+  dplyr::mutate(
+    label = paste0(gene, " EC50 (", ec50_pub, " ng/mL)"),
+    gene = factor(gene, levels = c("SRXN1", "NQO1", "TXNRD1", "PGD", "GSR"))
+  )
+
+# Replicates Figure 6 of Reisman 2019
+ggplot(fig6_df, aes(dose_lbl, cmax_mean)) +
+  geom_hline(
+    data = ec50_lines,
+    aes(yintercept = ec50_pub, colour = gene),
+    linetype = "dashed",
+    linewidth = 0.8
+  ) +
+  geom_errorbar(aes(ymin = cmax_lo, ymax = cmax_hi), width = 0.2, colour = "black") +
+  geom_point(size = 3, shape = 21, fill = "white", stroke = 1.1, colour = "black") +
+  scale_y_log10(limits = c(0.5, 1000), breaks = c(1, 10, 100, 1000)) +
+  scale_colour_manual(
+    values = c(
+      SRXN1 = "#111111",
+      NQO1 = "#1f5aa6",
+      TXNRD1 = "#d62728",
+      PGD = "#2ca02c",
+      GSR = "#7f7f7f"
+    )
+  ) +
+  labs(
+    x = "Clinical dose in Friedreich's ataxia patients (mg QD)",
+    y = "Steady-state Cmax (ng/mL, mean +/- SD, log scale)",
+    colour = "Monkey tvEC50",
+    title = "Figure 6 -- patient steady-state Cmax vs. monkey PBMC tvEC50",
+    caption = "Replicates Figure 6 of Reisman 2019 using Table 2 clinical mean +/- SD Cmax."
+  ) +
+  theme_bw()
+```
+
+# PD validation checks (no PKNCA)
+
+Because `Reisman_2019_omaveloxolone_monkey` is a PD-only direct Emax model driven
+by an external plasma concentration covariate (no PK states and no dosing
+compartment), PKNCA validation of a model-simulated PK profile does not apply.
+Instead, we verify the model against the translational exposure-response
+conclusions reported in Reisman et al. (2019) using the Table 2 clinical
+steady-state `Cmax` values.
+
+```{r translational-check}
+ev_clin <- clin_tab2 |>
+  dplyr::transmute(
+    id = 1L,
+    time = seq_len(dplyr::n()) - 1,
+    evid = 0L,
+    amt = 0,
+    dose_mg = dose_mg,
+    CP_OMAVELOXOLONE_NGML = cmax_mean
+  )
+
+sim_clin <- as.data.frame(
+  rxode2::rxSolve(ui, events = ev_clin, keep = c("dose_mg", "CP_OMAVELOXOLONE_NGML"))
+)
+
+clin_summary <- sim_clin |>
+  dplyr::mutate(
+    n_genes_above_ec50 = (CP_OMAVELOXOLONE_NGML >= 82.5) +
+      (CP_OMAVELOXOLONE_NGML >= 66.6) +
+      (CP_OMAVELOXOLONE_NGML >= 41.7) +
+      (CP_OMAVELOXOLONE_NGML >= 38.3) +
+      (CP_OMAVELOXOLONE_NGML >= 26.8),
+    frac_emax_nqo1 = (nqo1_mrna - 1) / 10.8,
+    frac_emax_srxn1 = (srxn1_mrna - 1) / 9.1,
+    frac_emax_gsr = (gsr_mrna - 1) / 2.7
+  )
+
+clin_summary |>
+  dplyr::select(
+    dose_mg, CP_OMAVELOXOLONE_NGML, n_genes_above_ec50,
+    srxn1_mrna, nqo1_mrna, txnrd1_mrna, pgd_mrna, gsr_mrna
+  ) |>
+  dplyr::rename(
+    "Dose (mg)" = dose_mg,
+    "Mean Cmax (ng/mL)" = CP_OMAVELOXOLONE_NGML,
+    "Genes >= tvEC50" = n_genes_above_ec50,
+    "SRXN1 (fold)" = srxn1_mrna,
+    "NQO1 (fold)" = nqo1_mrna,
+    "TXNRD1 (fold)" = txnrd1_mrna,
+    "PGD (fold)" = pgd_mrna,
+    "GSR (fold)" = gsr_mrna
+  ) |>
+  knitr::kable(digits = 2)
+
+# Verify the paper's key translational conclusions (Abstract, Results p. 1265, Discussion):
+# 1. Doses <= 40 mg sit below all five monkey tvEC50 thresholds.
+# 2. 80 mg exceeds a majority (>= 3 of 5) of the monkey tvEC50 thresholds.
+# 3. 160 mg and 300 mg exceed all 5 monkey tvEC50 thresholds (> 50% of tvEmax for every gene).
+# 4. Monotonicity across increasing clinical Cmax.
+stopifnot(
+  all(clin_summary$n_genes_above_ec50[clin_summary$dose_mg <= 40] == 0L),
+  clin_summary$n_genes_above_ec50[clin_summary$dose_mg == 80] == 3L,
+  all(clin_summary$n_genes_above_ec50[clin_summary$dose_mg >= 160] == 5L),
+  all(diff(clin_summary$nqo1_mrna) > 0),
+  all(diff(clin_summary$srxn1_mrna) > 0),
+  all(diff(clin_summary$txnrd1_mrna) > 0),
+  all(diff(clin_summary$pgd_mrna) > 0),
+  all(diff(clin_summary$gsr_mrna) > 0)
+)
+```
+
+This quantitatively confirms the central translational conclusion of Reisman et
+al. (2019): mean steady-state `Cmax` remains below every monkey PBMC `tvEC50`
+through 40 mg QD, surpasses 3 of 5 `tvEC50` values at 80 mg QD (`48.0 ng/mL`,
+reaching 54%-64% of `tvEmax` for *TXNRD1*, *PGD*, and *GSR*), and surpasses all
+5 `tvEC50` values at 160 mg QD (`112 ng/mL`, reaching 58%-81% of `tvEmax`
+across all five Nrf2 target genes) and 300 mg QD (`162 ng/mL`).
+
+# Assumptions and deviations
+
+* **Unpublished stage-1 monkey PK model.** Reisman et al. (2019) state that a
+  one-compartment PK model with additive residual error was optimized in
+  Phoenix NLME (QRPEM) prior to PK/PD modeling, but no compartmental PK
+  parameter estimates (`ka`, `CL/F`, `V/F`, IIV, or residual error) are printed
+  anywhere in the paper or its supplement (Table S1 lists only IRB/ethics
+  committees; Tables 1 and 2 report WinNonlin NCA summaries). The packaged
+  model therefore implements the PD layer driven by the external covariate
+  `CP_OMAVELOXOLONE_NGML` (ng/mL).
+* **Baseline parameter `E0` fixed at 1.** The source states that a
+  "PK/maximum effect (Emax) model with a baseline Emax best described the data"
+  and reports `tvEmax` as "fold increase from baseline" alongside `tvEC50`, but
+  does not print separate estimated `tvE0` values. Because all PBMC mRNA
+  observations are normalized to pre-dose baseline (`fold baseline/pre-dose`,
+  starting at `1.0` at `t = 0` in Figure 5B-F), `le0` is held at `fixed(log(1))`
+  (`e0 = 1`). Note that the vehicle control group in Figure 5B-F shows modest
+  post-dose fluctuations (up to approximately 1.3-2.3 fold at 8-12 h), which a
+  direct static `e0 = 1` baseline does not model.
+* **No IIV or residual-error magnitudes reported.** Although Phoenix NLME
+  (QRPEM) is a nonlinear mixed-effects framework, the paper reports only typical
+  population values (`tvEC50` and `tvEmax`) with no standard errors, IIV
+  variances (`omega`), or PD residual error (`sigma`). No IIV is invented and
+  all five additive residual SDs (`addSd_<gene>_mrna`) are set to `fixed(0)`,
+  yielding deterministic typical-value predictions.
+* **Single five-output file.** All five Nrf2 target genes were assayed
+  simultaneously in the same monkey PBMC samples (Quantigene Plex 2.0) and
+  described as a single final PK/PD model, so all five outputs are packaged
+  together in `Reisman_2019_omaveloxolone_monkey`.
+* **Figure 5A driving profiles.** The monkey plasma concentrations used in the
+  Figure 5 replication chunk were read approximately from Figure 5A by the
+  maintainers for illustration only; no parameter in `ini()` is derived from a
+  figure.
+* **Minor source typographical notes.** Results (p. 1265) once prints `TXNDR1`
+  where *TXNRD1* (thioredoxin reductase 1) is intended; the canonical HGNC gene
+  symbol `txnrd1` is used throughout. In Table 2 (clinical PK), the 40-mg
+  `AUC(0-24 h)` SD is printed as `0.627` against a mean of `0.326 h*ug/mL`
+  (almost certainly a decimal-place typo relative to the ~31% CV across cohorts
+  stated in Results), which does not affect any packaged parameter.
+* **Errata check.** The PMC full-text XML record (last updated 2026-03-01)
+  carries no correction, erratum, or retraction notice.
