@@ -1,0 +1,644 @@
+---
+title: "Gefitinib vs. chemotherapy tumor growth and resistance in NSCLC (Nagase 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gefitinib vs. chemotherapy tumor growth and resistance in NSCLC (Nagase 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+library(tibble)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("Nagase_2020_gefitinib_nsclc_tgi")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [CPT Pharmacometrics Syst Pharmacol 2020;9(3):143-152](https://doi.org/10.1002/psp4.12490)
+* Open-access archive: [PMC7080537](https://pmc.ncbi.nlm.nih.gov/articles/PMC7080537/)
+
+# Population
+
+Nagase et al. (2020) analyzed longitudinal tumor burden data from the randomized,
+open-label, multicenter phase III Iressa Pan-Asia Study (IPASS; NCT00322452),
+which compared first-line oral gefitinib against carboplatin plus paclitaxel
+chemotherapy in clinically selected East Asian patients with locally advanced or
+metastatic non-small cell lung cancer (NSCLC). The modeling analysis set
+(Methods, Clinical data, p. 144) comprised **344 patients** contributing
+**1,837 RECIST target-lesion measurements** (sum of longest diameters, SLD, of
+up to five target lesions; mean 5.34 measurements per patient, maximum 17; mean
+imaging follow-up 25.94 weeks, maximum 96.86 weeks). Patient age ranged from 27
+to 82 years (first quartile 51, median 59, third quartile 67 years); ethnicity
+comprised 124 Chinese-descent (36.0%), 91 Japanese (26.5%), 128 other Asian
+(37.2%), and 1 other (0.3%) patient. Sex and body weight were not reported in
+Nagase et al. (2020).
+
+Patients were stratified into four groups by biopsy-confirmed epidermal growth
+factor receptor (EGFR) activating mutation status (`TUM_EGFR_MUT`: 219 positive,
+125 negative) and randomized treatment arm (`TRT_GEFITINIB`: 170 gefitinib, 174
+chemotherapy): 111 gefitinib/EGFR+, 108 chemotherapy/EGFR+, 59 gefitinib/EGFR-,
+and 66 chemotherapy/EGFR-. The same metadata are available programmatically via
+`rxode2::rxode(readModelDb("Nagase_2020_gefitinib_nsclc_tgi"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/Nagase_2020_gefitinib_nsclc_tgi.R`. Because the
+model is PK-independent (treatment enters through the binary indicator
+`TRT_GEFITINIB` rather than drug dosing), the table below pairs every parameter
+and equation with its source location and dimensional analysis.
+
+| Equation / parameter | Packaged value | Units | Source location |
+|---|---|---|---|
+| `lrbase_egfr_neg` (`Y0`, EGFR-) | `log(292.70)` | `cm^3` | Table 1 mean `292.70`; Stan `TV_Y0[1]` (EGFR- per Supporting Information R/Stan script and Table S4 `TV_Y0_0 = 5.664`) |
+| `lrbase_egfr_pos` (`Y0`, EGFR+) | `log(133.94)` | `cm^3` | Table 1 mean `133.94`; Stan `TV_Y0[2]` (EGFR+ per Supporting Information R/Stan script and Table S4 `TV_Y0_egfr = 4.889`) |
+| `lkgrow_gefi_egfr_pos` (`kgr`, Gefi+) | `log(0.0092)` | `1/week` | Table 1 `TV_kgr` Gefi+ mean `0.0092` (SD `0.0020`, median `0.0090`) |
+| `lkgrow_chemo_egfr_pos` (`kgr`, Ch+) | `log(0.0101)` | `1/week` | Table 1 `TV_kgr` Ch+ mean `0.0101` (SD `0.0022`, median `0.0098`) |
+| `lkgrow_gefi_egfr_neg` (`kgr`, Gefi-) | `log(0.0227)` | `1/week` | Table 1 `TV_kgr` Gefi- mean `0.0227` (SD `0.0081`, median `0.0217`) |
+| `lkgrow_chemo_egfr_neg` (`kgr`, Ch-) | `log(0.0176)` | `1/week` | Table 1 `TV_kgr` Ch- mean `0.0176` (SD `0.0058`, median `0.0167`) |
+| `lkkill_gefi_egfr_pos` (`Delta_lambda`, Gefi+) | `log(0.3099)` | `1/week` | Table 1 `TV_Delta_lambda` Gefi+ mean `0.3099` (SD `0.0335`, median `0.3088`) |
+| `lkkill_chemo_egfr_pos` (`Delta_lambda`, Ch+) | `log(0.2325)` | `1/week` | Table 1 `TV_Delta_lambda` Ch+ mean `0.2325` (SD `0.0303`, median `0.2307`) |
+| `lkkill_gefi_egfr_neg` (`Delta_lambda`, Gefi-) | `log(0.0410)` | `1/week` | Table 1 `TV_Delta_lambda` Gefi- mean `0.0410` (SD `0.0248`, median `0.0355`) |
+| `lkkill_chemo_egfr_neg` (`Delta_lambda`, Ch-) | `log(0.1758)` | `1/week` | Table 1 `TV_Delta_lambda` Ch- mean `0.1758` (SD `0.0391`, median `0.1713`) |
+| `lres_gefi_egfr_pos` (`alpha`, Gefi+) | `log(0.1356)` | `1/week` | Table 1 `TV_alpha` Gefi+ mean `0.1356` (SD `0.0183`, median `0.1341`) |
+| `lres_chemo_egfr_pos` (`alpha`, Ch+) | `log(0.1956)` | `1/week` | Table 1 `TV_alpha` Ch+ mean `0.1956` (SD `0.0340`, median `0.1922`) |
+| `lres_gefi_egfr_neg` (`alpha`, Gefi-) | `log(0.1810)` | `1/week` | Table 1 `TV_alpha` Gefi- mean `0.1810` (SD `0.2728`, median `0.1031`) |
+| `lres_chemo_egfr_neg` (`alpha`, Ch-) | `log(0.1838)` | `1/week` | Table 1 `TV_alpha` Ch- mean `0.1838` (SD `0.0628`, median `0.1733`) |
+| `etalrbase` (`omega_Y0^2`) | `1.902^2 = 3.618` | `unitless` | Supplementary Table S4 `omega_K0` (Stan `omega_Y0`) mean `1.902` (SD `0.076`) |
+| `etalkgrow` (`omega_kgr^2`) | `1.057^2 = 1.117` | `unitless` | Supplementary Table S4 `omega_kgr` mean `1.057` (SD `0.077`) |
+| `etalkkill` (`omega_Delta^2`) | `0.788^2 = 0.621` | `unitless` | Supplementary Table S4 `omega_Delta` mean `0.788` (SD `0.060`) |
+| `etalres` (`omega_alpha^2`) | `0.903^2 = 0.815` | `unitless` | Supplementary Table S4 `omega_alpha` mean `0.903` (SD `0.090`) |
+| `expSd` (`sigma`) | `0.400` | `unitless` | Supplementary Table S4 `sigma` mean `0.400` (SD `0.010`, 95% CrI `0.381-0.420`) |
+| `log_tumor_vol` | `lrbase_i + kgrow * t - (kkill / res) * (1 - exp(-res * t))` | `log(cm^3)` | Methods Eq. 2 (p. 145) and Stan `transformed parameters` (`lhat_y`); exact solution of Eq. 1 |
+| `tumor_vol ~ lnorm(expSd)` | `log(m) ~ N(log(y_t), sigma)` | `unitless` | Methods Measurement model (p. 145); Stan `ly[i] ~ normal(lhat_y[i], sigma)` |
+
+## Dimensional analysis
+
+Every term in the closed-form tumor volume equation, the underlying
+differential equation (Eq. 1), and the sphere volume-to-SLD conversion is
+dimensionally consistent:
+
+- `res * t`: `(1/week) * week = unitless`, so `exp(-res * t)` is dimensionless.
+- `kgrow * t`: `(1/week) * week = unitless`.
+- `kkill / res`: `(1/week) / (1/week) = unitless`.
+- `tumor_vol = Y0 * exp(...)`: `cm^3 * unitless = cm^3`, and its derivative `d/dt(tumor_vol) = (kgrow - kkill * exp(-res * t)) * tumor_vol` has units `(1/week) * cm^3 = cm^3/week`.
+- Inverse spherical mapping to RECIST SLD: `SLD = 2 * (3 * tumor_vol / (4 * pi))^(1/3)` has units `(cm^3)^(1/3) = cm` (multiply by 10 for mm).
+
+# Deterministic verification and Figure 6 replication
+
+We zero all random effects (`rxode2::zeroRe()`) and verify that the packaged
+model reproduces Equation 2 of Nagase et al. (2020),
+$$y(t) = Y_0 \exp\!\left(k_{gr} t - \frac{\Delta_\lambda}{\alpha}(1 - e^{-\alpha t})\right),$$
+satisfies the underlying differential equation
+$dy/dt = (k_{gr} - \Delta_\lambda e^{-\alpha t}) y$, and matches every
+summary annotation printed in Figure 6 of Nagase et al. (2020).
+
+```{r deterministic-check}
+mod_typ <- ui |> rxode2::zeroRe()
+
+group_defs <- tibble::tibble(
+  id = 1:4,
+  group = factor(
+    c("GEFI./EGFR+", "CHEMO./EGFR+", "GEFI./EGFR-", "CHEMO./EGFR-"),
+    levels = c("GEFI./EGFR+", "CHEMO./EGFR+", "GEFI./EGFR-", "CHEMO./EGFR-")
+  ),
+  TRT_GEFITINIB = c(1, 0, 1, 0),
+  TUM_EGFR_MUT = c(1, 1, 0, 0),
+  y0_ref = c(133.94, 133.94, 292.70, 292.70),
+  kgr_ref = c(0.0092, 0.0101, 0.0227, 0.0176),
+  delta_ref = c(0.3099, 0.2325, 0.0410, 0.1758),
+  alpha_ref = c(0.1356, 0.1956, 0.1810, 0.1838),
+  fig6_tnadir = c(25.91, 16.04, 3.27, 12.52),
+  fig6_drop = c(0.898, 0.695, 0.203, 0.616),
+  fig6_growth = c(1.009, 1.010, 1.023, 1.018)
+)
+
+dt <- 0.25
+ev_typ <- tidyr::crossing(group_defs, time = seq(0, 100, by = dt)) |>
+  dplyr::mutate(evid = 0L, amt = 0) |>
+  dplyr::arrange(id, time)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("group", "TRT_GEFITINIB", "TUM_EGFR_MUT")
+) |>
+  as.data.frame() |>
+  dplyr::left_join(
+    group_defs |>
+      dplyr::select(group, y0_ref, kgr_ref, delta_ref, alpha_ref),
+    by = "group"
+  ) |>
+  dplyr::mutate(
+    analytic = y0_ref *
+      exp(kgr_ref * time - (delta_ref / alpha_ref) * (1 - exp(-alpha_ref * time))),
+    rel_err = abs(tumor_vol / analytic - 1),
+    frac_change = tumor_vol / y0_ref,
+    asymp_line = exp(kgr_ref * time - delta_ref / alpha_ref)
+  )
+
+max_rel_err <- max(sim_typ$rel_err)
+stopifnot(max_rel_err < 1e-12)
+
+# Verify consistency with the differential equation dy/dt = (kgr - Delta*exp(-alpha*t))*y
+# via central finite differences of log(tumor_vol) on interior grid points.
+ode_check <- sim_typ |>
+  dplyr::group_by(group) |>
+  dplyr::mutate(
+    dlog_num = (dplyr::lead(log(tumor_vol)) - dplyr::lag(log(tumor_vol))) / (2 * dt),
+    dlog_rhs = kgr_ref - delta_ref * exp(-alpha_ref * time)
+  ) |>
+  dplyr::filter(!is.na(dlog_num)) |>
+  dplyr::summarise(max_ode_err = max(abs(dlog_num - dlog_rhs)), .groups = "drop")
+
+stopifnot(max(ode_check$max_ode_err) < 1e-4)
+```
+
+Across all 4 groups and 401 time points (0 to 100 weeks), the packaged model
+matches Equation 2 to maximum relative error `r sprintf("%.2e", max_rel_err)`
+and satisfies Equation 1 (maximum finite-difference residual
+`r sprintf("%.2e", max(ode_check$max_ode_err))` `/week`).
+
+```{r figure-6, fig.width = 7, fig.height = 5}
+# Replicates Figure 6 of Nagase et al. (2020): typical fractional change from
+# baseline tumor volume with nadir markers and asymptotic regrowth lines.
+fig6_summary <- sim_typ |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    sim_tnadir = time[which.min(frac_change)],
+    sim_nadir_frac = min(frac_change),
+    sim_asymp_drop = 1 - exp(-first(delta_ref) / first(alpha_ref)),
+    sim_weekly_growth = exp(first(kgr_ref)),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    group_defs |>
+      dplyr::select(group, fig6_tnadir, fig6_drop, fig6_growth),
+    by = "group"
+  )
+
+# Deterministic agreement against Figure 6 printed annotations (nadir grid 0.25 wk).
+stopifnot(
+  max(abs(fig6_summary$sim_tnadir - fig6_summary$fig6_tnadir)) < 0.30,
+  max(abs(fig6_summary$sim_asymp_drop - fig6_summary$fig6_drop)) < 0.002,
+  max(abs(fig6_summary$sim_weekly_growth - fig6_summary$fig6_growth)) < 0.001
+)
+
+fig6_summary |>
+  dplyr::mutate(
+    sim_tnadir = round(sim_tnadir, 2),
+    sim_nadir_frac = round(sim_nadir_frac, 3),
+    sim_asymp_drop = round(sim_asymp_drop, 3),
+    sim_weekly_growth = round(sim_weekly_growth, 3)
+  ) |>
+  dplyr::rename(
+    "Group" = group,
+    "Sim t_nadir (wk)" = sim_tnadir,
+    "Fig 6 t_nadir (wk)" = fig6_tnadir,
+    "Sim nadir y/Y0" = sim_nadir_frac,
+    "Sim asymp. drop" = sim_asymp_drop,
+    "Fig 6 asymp. drop" = fig6_drop,
+    "Sim exp(kgr)" = sim_weekly_growth,
+    "Fig 6 exp(kgr)" = fig6_growth
+  ) |>
+  knitr::kable(
+    caption = "Deterministic comparison against published Figure 6 annotations (Nagase et al. 2020)."
+  )
+
+ggplot(sim_typ, aes(x = time, y = frac_change, color = group)) +
+  geom_line(linewidth = 1) +
+  geom_line(aes(y = asymp_line), linetype = "dashed", linewidth = 0.6) +
+  geom_point(
+    data = fig6_summary,
+    aes(x = sim_tnadir, y = sim_nadir_frac, color = group),
+    size = 2.5
+  ) +
+  geom_hline(yintercept = 1, linetype = "dotted", color = "grey40") +
+  scale_y_log10(
+    breaks = c(0.1, 0.2, 0.5, 1.0, 2.0, 5.0),
+    limits = c(0.1, 5.0)
+  ) +
+  coord_cartesian(xlim = c(0, 100), ylim = c(0.1, 5.0)) +
+  labs(
+    x = "Time (week)",
+    y = "Fraction change from baseline in volume",
+    color = "Group",
+    title = "Figure 6 -- Typical volumetric tumor trajectories by treatment and EGFR status",
+    caption = "Replicates Figure 6 of Nagase et al. (2020). Solid: model trajectory; dashed: resistant asymptote; points: nadir."
+  ) +
+  theme_bw()
+```
+
+# Virtual cohort and stochastic simulation
+
+Original individual IPASS measurements are not publicly available. To replicate
+the stochastic posterior predictive checks (Figures 2, 3, and 4, and
+Supplementary Tables S2 and S3), we simulate a virtual cohort of **200 patients
+per group** (800 subjects total) over 0 to 100 weeks with full inter-individual
+variability (`etalrbase`, `etalkgrow`, `etalkkill`, `etalres`) and log-normal
+residual error (`expSd = 0.400`).
+
+```{r cohort-and-simulate}
+# `set.seed()` seeds R's RNG; rxode2 draws its per-thread simulation streams
+# independently, so downstream checks on stochastic summaries use bounds with
+# headroom verified across 1, 2, 4, and 8 solver threads.
+set.seed(202003)
+
+n_per_arm <- 200L
+time_grid <- sort(unique(c(seq(0, 100, by = 2), 6, 12, 18, 24, 30, 36)))
+
+make_cohort <- function(n, trt_gefi, egfr_mut, grp_label, id_offset = 0L) {
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    TRT_GEFITINIB = trt_gefi,
+    TUM_EGFR_MUT = egfr_mut,
+    group = grp_label
+  ) |>
+    tidyr::crossing(time = time_grid) |>
+    dplyr::mutate(evid = 0L, amt = 0)
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(n_per_arm, 1, 1, "GEFI./EGFR+", id_offset = 0L),
+  make_cohort(n_per_arm, 0, 1, "CHEMO./EGFR+", id_offset = n_per_arm),
+  make_cohort(n_per_arm, 1, 0, "GEFI./EGFR-", id_offset = 2L * n_per_arm),
+  make_cohort(n_per_arm, 0, 0, "CHEMO./EGFR-", id_offset = 3L * n_per_arm)
+) |>
+  dplyr::mutate(
+    group = factor(
+      group,
+      levels = c("GEFI./EGFR+", "CHEMO./EGFR+", "GEFI./EGFR-", "CHEMO./EGFR-")
+    )
+  ) |>
+  dplyr::arrange(id, time)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+sim <- rxode2::rxSolve(
+  ui,
+  events = events,
+  keep = c("group", "TRT_GEFITINIB", "TUM_EGFR_MUT")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    log_vol = log(sim),
+    sld_cm = 2 * (3 * sim / (4 * pi))^(1 / 3)
+  )
+
+stopifnot(
+  all(is.finite(sim$log_vol)),
+  all(sim$sim > 0)
+)
+```
+
+# Replicate published figures
+
+## Figure 2 and Supplementary Table S2: Longitudinal log tumor volume VPC
+
+```{r figure-2, fig.width = 8, fig.height = 6}
+# Replicates Figure 2 of Nagase et al. (2020): simulated median, IQR (25-75%),
+# and 95% prediction interval (2.5-97.5%) of log tumor volume (cm^3) over 100 weeks.
+vpc_df <- sim |>
+  dplyr::group_by(group, time) |>
+  dplyr::summarise(
+    q025 = quantile(log_vol, 0.025, na.rm = TRUE),
+    q25 = quantile(log_vol, 0.25, na.rm = TRUE),
+    q50 = quantile(log_vol, 0.50, na.rm = TRUE),
+    q75 = quantile(log_vol, 0.75, na.rm = TRUE),
+    q975 = quantile(log_vol, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+spaghetti_ids <- sim |>
+  dplyr::distinct(group, id) |>
+  dplyr::group_by(group) |>
+  dplyr::slice_head(n = 25) |>
+  dplyr::ungroup()
+
+ggplot(vpc_df, aes(x = time)) +
+  geom_ribbon(aes(ymin = q025, ymax = q975), fill = "forestgreen", alpha = 0.15) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), fill = "forestgreen", alpha = 0.30) +
+  geom_line(
+    data = sim |> dplyr::semi_join(spaghetti_ids, by = c("group", "id")),
+    aes(y = log_vol, group = id),
+    color = "grey30",
+    alpha = 0.25,
+    linewidth = 0.3
+  ) +
+  geom_line(aes(y = q50), color = "forestgreen", linewidth = 1) +
+  facet_wrap(~group, ncol = 2) +
+  coord_cartesian(xlim = c(0, 100), ylim = c(-3, 12)) +
+  labs(
+    x = "Time (week)",
+    y = "log tumor volume (cm^3)",
+    title = "Figure 2 -- Simulated longitudinal log tumor volume profiles",
+    caption = "Replicates Figure 2 of Nagase et al. (2020). Green line: median; ribbons: IQR and 95% PI; grey: 25 virtual subjects/arm."
+  ) +
+  theme_bw()
+```
+
+```{r table-s2-compare}
+# Compare simulated median and IQR of log tumor volume against Supplementary Table S2
+# posterior predictive sample (PPS) summaries at weeks 0, 6, 12, 18, and 24.
+pub_s2 <- tibble::tribble(
+  ~group,         ~time, ~pps_q25, ~pps_q50, ~pps_q75,
+  "GEFI./EGFR+",   0,     3.58,     4.89,     6.15,
+  "GEFI./EGFR+",   6,     1.94,     3.43,     5.00,
+  "GEFI./EGFR+",  12,     1.19,     2.99,     4.67,
+  "GEFI./EGFR+",  18,     0.67,     2.79,     4.57,
+  "GEFI./EGFR+",  24,     0.39,     2.69,     4.55,
+  "CHEMO./EGFR+",  0,     3.56,     4.86,     6.12,
+  "CHEMO./EGFR+",  6,     2.51,     3.98,     5.41,
+  "CHEMO./EGFR+", 12,     2.12,     3.75,     5.22,
+  "CHEMO./EGFR+", 18,     1.91,     3.68,     5.22,
+  "CHEMO./EGFR+", 24,     1.88,     3.69,     5.34,
+  "GEFI./EGFR-",   0,     4.36,     5.67,     7.02,
+  "GEFI./EGFR-",   6,     4.39,     5.70,     7.04,
+  "GEFI./EGFR-",  12,     4.43,     5.83,     7.17,
+  "GEFI./EGFR-",  18,     4.49,     5.94,     7.32,
+  "GEFI./EGFR-",  24,     4.58,     6.03,     7.55,
+  "CHEMO./EGFR-",  0,     4.33,     5.65,     7.03,
+  "CHEMO./EGFR-",  6,     3.64,     5.10,     6.50,
+  "CHEMO./EGFR-", 12,     3.45,     4.97,     6.42,
+  "CHEMO./EGFR-", 18,     3.37,     5.00,     6.55,
+  "CHEMO./EGFR-", 24,     3.35,     5.04,     6.65
+) |>
+  dplyr::mutate(
+    group = factor(
+      group,
+      levels = c("GEFI./EGFR+", "CHEMO./EGFR+", "GEFI./EGFR-", "CHEMO./EGFR-")
+    )
+  )
+
+cmp_s2 <- vpc_df |>
+  dplyr::filter(time %in% c(0, 6, 12, 18, 24)) |>
+  dplyr::select(group, time, sim_q25 = q25, sim_q50 = q50, sim_q75 = q75) |>
+  dplyr::inner_join(pub_s2, by = c("group", "time")) |>
+  dplyr::mutate(diff_q50 = sim_q50 - pps_q50)
+
+stopifnot(nrow(cmp_s2) == 20L)
+# Realised max |sim_q50 - pps_q50| across 1/2/4/8 threads: 0.48 / 0.35 / 0.59 / 0.58.
+# Bound of 1.00 admits sampling noise (median SE ~0.18 at n = 200, SD ~2.0)
+# while still failing on a unit error (mm^3 vs cm^3 shifts log_vol by 6.9).
+stopifnot(max(abs(cmp_s2$diff_q50)) < 1.00)
+
+cmp_s2 |>
+  dplyr::mutate(
+    dplyr::across(c(sim_q25, sim_q50, sim_q75, diff_q50), ~ round(.x, 2))
+  ) |>
+  dplyr::rename(
+    "Group" = group,
+    "Week" = time,
+    "Sim 25%" = sim_q25,
+    "Sim 50%" = sim_q50,
+    "Sim 75%" = sim_q75,
+    "Table S2 25%" = pps_q25,
+    "Table S2 50%" = pps_q50,
+    "Table S2 75%" = pps_q75,
+    "Sim - Ref (50%)" = diff_q50
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published Supplementary Table S2 posterior predictive log tumor volume quantiles (cm^3)."
+  )
+```
+
+## Figure 3: Proportion achieving at least 30% SLD shrinkage
+
+Nagase et al. (2020) Figure 3 evaluates the proportion of patients whose linear
+SLD (`2 * (3 * y / (4 * pi))^(1/3)`) shrinks by at least 30% from baseline
+(`min(SLD_post) / SLD_0 < 0.7`) across on-treatment scans. Using a fixed 6-week
+scan schedule through week 24 (5 visits, approximating the IPASS cohort mean of
+5.34 visits and 25.94 weeks of follow-up), we compare simulated proportions
+against the published Figure 3 predictions and observations.
+
+```{r figure-3, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 3 of Nagase et al. (2020): proportion of patients achieving
+# >= 30% shrinkage in linear SLD from baseline.
+scan_times <- c(0, 6, 12, 18, 24)
+
+shrink_subj <- sim |>
+  dplyr::filter(time %in% scan_times) |>
+  dplyr::group_by(group, id) |>
+  dplyr::summarise(
+    sld0 = sld_cm[time == 0],
+    min_post = min(sld_cm[time > 0]),
+    resp30 = (min_post / sld0) < 0.7,
+    .groups = "drop"
+  )
+
+pub_fig3 <- tibble::tribble(
+  ~group,         ~obs_prop, ~pred_prop, ~pred_lo, ~pred_hi,
+  "GEFI./EGFR+",   0.78,      0.81,       0.75,     0.87,
+  "CHEMO./EGFR+",  0.55,      0.61,       0.53,     0.68,
+  "GEFI./EGFR-",   0.05,      0.08,       0.03,     0.15,
+  "CHEMO./EGFR-",  0.41,      0.43,       0.32,     0.54
+) |>
+  dplyr::mutate(
+    group = factor(
+      group,
+      levels = c("GEFI./EGFR+", "CHEMO./EGFR+", "GEFI./EGFR-", "CHEMO./EGFR-")
+    )
+  )
+
+fig3_cmp <- shrink_subj |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    sim_prop = mean(resp30),
+    sim_se = sqrt(sim_prop * (1 - sim_prop) / dplyr::n()),
+    .groups = "drop"
+  ) |>
+  dplyr::inner_join(pub_fig3, by = "group")
+
+stopifnot(nrow(fig3_cmp) == 4L)
+# Realised across 1/2/4/8 threads: GEFI./EGFR+ 0.71-0.82, CHEMO./EGFR+ 0.56-0.57,
+# GEFI./EGFR- 0.10, CHEMO./EGFR- 0.41-0.54 (n = 200, binomial SE <= 0.035).
+stopifnot(
+  fig3_cmp$sim_prop[fig3_cmp$group == "GEFI./EGFR+"] > 0.60,
+  fig3_cmp$sim_prop[fig3_cmp$group == "GEFI./EGFR-"] < 0.25,
+  fig3_cmp$sim_prop[fig3_cmp$group == "CHEMO./EGFR+"] >
+    fig3_cmp$sim_prop[fig3_cmp$group == "GEFI./EGFR-"]
+)
+
+fig3_cmp |>
+  dplyr::mutate(
+    sim_prop = round(sim_prop, 2),
+    sim_se = round(sim_se, 3)
+  ) |>
+  dplyr::rename(
+    "Group" = group,
+    "Sim proportion" = sim_prop,
+    "Sim SE" = sim_se,
+    "Fig 3 Obs" = obs_prop,
+    "Fig 3 Pred (50%)" = pred_prop,
+    "Fig 3 Pred (2.5%)" = pred_lo,
+    "Fig 3 Pred (97.5%)" = pred_hi
+  ) |>
+  knitr::kable(
+    caption = "Simulated (6-week scans through week 24) vs. published Figure 3 proportion achieving >= 30% SLD shrinkage."
+  )
+
+fig3_plot <- fig3_cmp |>
+  dplyr::select(group, Simulated = sim_prop, `Published Pred` = pred_prop, `Published Obs` = obs_prop) |>
+  tidyr::pivot_longer(-group, names_to = "source", values_to = "proportion")
+
+ggplot(fig3_plot, aes(x = group, y = proportion, fill = source)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7, alpha = 0.85) +
+  ylim(0, 1) +
+  labs(
+    x = NULL,
+    y = "Proportion achieving >= 30% SLD shrinkage",
+    fill = NULL,
+    title = "Figure 3 -- Proportion of patients with >= 30% SLD shrinkage",
+    caption = "Replicates Figure 3 of Nagase et al. (2020) using a 6-week scan schedule through week 24."
+  ) +
+  theme_bw()
+```
+
+## Figure 4 and Supplementary Table S3: Initial rate of SLD change at week 6
+
+Nagase et al. (2020) Figure 4 and Supplementary Table S3 summarize the initial
+fractional rate of change in linear SLD per week between baseline and the first
+post-baseline assessment (`(SLD_6 - SLD_0) / (6 * SLD_0)`).
+
+```{r figure-4, fig.width = 8, fig.height = 6}
+# Replicates Figure 4 and Supplementary Table S3 of Nagase et al. (2020):
+# distribution of initial fractional SLD change per week (baseline to week 6).
+wk6_change <- sim |>
+  dplyr::filter(time %in% c(0, 6)) |>
+  dplyr::group_by(group, id) |>
+  dplyr::summarise(
+    sld0 = sld_cm[time == 0],
+    sld6 = sld_cm[time == 6],
+    rate_wk = (sld6 - sld0) / (6 * sld0),
+    .groups = "drop"
+  )
+
+pub_s3 <- tibble::tribble(
+  ~group,         ~ref_q25, ~ref_q50, ~ref_q75,
+  "GEFI./EGFR+",   -0.079,   -0.055,   -0.030,
+  "CHEMO./EGFR+",  -0.064,   -0.038,   -0.012,
+  "GEFI./EGFR-",   -0.024,    0.001,    0.028,
+  "CHEMO./EGFR-",  -0.049,   -0.026,   -0.001
+) |>
+  dplyr::mutate(
+    group = factor(
+      group,
+      levels = c("GEFI./EGFR+", "CHEMO./EGFR+", "GEFI./EGFR-", "CHEMO./EGFR-")
+    )
+  )
+
+s3_cmp <- wk6_change |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    sim_q25 = quantile(rate_wk, 0.25, na.rm = TRUE),
+    sim_q50 = quantile(rate_wk, 0.50, na.rm = TRUE),
+    sim_q75 = quantile(rate_wk, 0.75, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::inner_join(pub_s3, by = "group")
+
+stopifnot(nrow(s3_cmp) == 4L)
+# Realised max |sim_q50 - ref_q50| across 1/2/4/8 threads: 0.0053-0.0110.
+stopifnot(max(abs(s3_cmp$sim_q50 - s3_cmp$ref_q50)) < 0.03)
+
+s3_cmp |>
+  dplyr::mutate(dplyr::across(c(sim_q25, sim_q50, sim_q75), ~ round(.x, 3))) |>
+  dplyr::rename(
+    "Group" = group,
+    "Sim 25%" = sim_q25,
+    "Sim 50%" = sim_q50,
+    "Sim 75%" = sim_q75,
+    "Table S3 Pred 25%" = ref_q25,
+    "Table S3 Pred 50%" = ref_q50,
+    "Table S3 Pred 75%" = ref_q75
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published Supplementary Table S3 week-6 initial SLD change per week (fraction/week)."
+  )
+
+ggplot(wk6_change, aes(x = rate_wk)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    binwidth = 0.02,
+    fill = "orchid",
+    color = "orchid4",
+    alpha = 0.35
+  ) +
+  geom_density(color = "blue", linewidth = 0.8) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "grey40") +
+  facet_wrap(~group, ncol = 2) +
+  coord_cartesian(xlim = c(-0.2, 0.2)) +
+  labs(
+    x = "Initial fractional change in SLD per week (baseline to week 6)",
+    y = "Density",
+    title = "Figure 4 -- Simulated initial rate of SLD change per week",
+    caption = "Replicates Figure 4 of Nagase et al. (2020)."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+- **Tumor volume units (`cm^3`, not `mm^3` as printed in Table 1):** Table 1 and
+  the Figure S3 caption of Nagase et al. (2020) print baseline tumor volume
+  units as `mm^3`. However, the authors' published R script
+  (`psp412490-sup-0016-Supinfo.docx`) explicitly converts RECIST SLD from
+  millimeters to centimeters (`datap$VALUE = datap$VALUE/10`) before computing
+  spherical volume (`4/3 * pi * (datap$VALUE/2)^3`). This is independently
+  confirmed by Supplementary Table S2 (baseline `log(y)` medians of 4.77-5.98,
+  corresponding to SLD 6.3-8.2 cm, whereas `mm^3` would imply sub-centimeter
+  SLD) and Figure S2 (SLD axis 0-37 cm). Following the authors' code, the
+  packaged model expresses `tumor_vol` and `Y0` in `cm^3`.
+- **Corrected EGFR+/EGFR- mapping of baseline tumor volume `TV_Y0`:** In the
+  published R and Stan script (`psp412490-sup-0016-Supinfo.docx`), `EFGR = 1`
+  for EGFR-positive and `0` for EGFR-negative, and `EGFR = EFGR + 1` indexes
+  `lTV_Y0[1]` (`292.70 cm^3`, Table S4 `TV_Y0_0 = 5.664`) to EGFR-negative and
+  `lTV_Y0[2]` (`133.94 cm^3`, Table S4 `TV_Y0_egfr = 4.889`) to EGFR-positive.
+  Stan's `generated quantities` block (which produced Figure 2 and Table S2)
+  pairs `pred_lY0[2]` with `GR = 1, 2` (EGFR+) and `pred_lY0[1]` with
+  `GR = 3, 4` (EGFR-). In contrast, the script's export lines for Table 1 and
+  Figure 5 swapped the labels, placing `TV_Y0[1]` under `Gefi+/Ch+` and
+  `TV_Y0[2]` under `Gefi-/Ch-` (and the Results text repeated that swapped
+  comparison). Following the fitted Stan model, the packaged model assigns
+  `292.70 cm^3` to EGFR-negative (`TUM_EGFR_MUT = 0`) and `133.94 cm^3` to
+  EGFR-positive (`TUM_EGFR_MUT = 1`), matching Figure 2 and Table S2.
+- **Closed-form Equation 2 implementation matching Stan:** Rather than
+  integrating Equation 1 numerically in linear volume (where extreme tail IIV
+  draws can underflow below ODE solver absolute tolerance or overflow double
+  precision over 100 weeks), the packaged model evaluates the exact closed-form
+  Equation 2 on the natural-log scale (clamped only at `[-500, 500]` to prevent
+  IEEE-754 underflow/overflow), matching the authors' Stan `transformed
+  parameters` and `generated quantities` blocks verbatim.
+- **Posterior means vs. log-scale posterior means and MCMC uncertainty:** The
+  packaged model uses the Table 1 posterior means for all typical values, which
+  reproduce every annotation in Figure 6 and match the Table S2 medians across
+  all four groups (including `GEFI./EGFR-`, where the wide posterior SD of
+  `lTV_alpha[3]`, 1.175, separates the mean `0.1810 /week` from
+  `exp(-0.031)/10 = 0.097 /week`). Forward simulations with rxode2 hold typical
+  values fixed at their posterior means rather than integrating across the
+  4,000 Stan posterior draws.
+- **Untruncated log-normal IIV on `kgr`:** During Stan MCMC estimation,
+  `slkgr[i]` carried a `<lower=0>` constraint (`kgr >= 0.001 /week`), whereas
+  Stan's `generated quantities` drew untruncated
+  `normal_rng(slTV_kgr, omega_kgr)`. The packaged model uses untruncated
+  log-normal IIV (`etalkgrow ~ 1.057^2`), matching `generated quantities`.
+- **Fixed scan schedule without dropout:** Individual IPASS observation times
+  and dropout patterns are not publicly available; Figures 3 and 4 use fixed
+  6-week scan grids (weeks 0-24 for Figure 3; week 6 for Figure 4) with no
+  informative dropout.
+- **Errata check:** No published corrigendum or erratum was present in the PMC
+  open-access record (converted 2020-03-18) or supporting files as of
+  2026-12-25.

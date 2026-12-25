@@ -4400,6 +4400,8 @@ navbar:
         href: articles/Qin_2026_acid_reducing_agent_ddi.html
       - text: "Gefitinib (Wanika 2024)"
         href: articles/Wanika_2024_tki_nsclc_invitro.html
+      - text: "Gefitinib nsclc tgi (Nagase 2020)"
+        href: articles/Nagase_2020_gefitinib_nsclc_tgi.html
       - text: "Gefitinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Gemcitabine (Jiang 2008)"
@@ -13707,6 +13709,7 @@ articles:
   - articles/Na_2024_tovecimig
   - articles/Na_2025_hosu53
   - articles/Nader_2017_adalimumab
+  - articles/Nagase_2020_gefitinib_nsclc_tgi
   - articles/Nagy_2017_obiltoxaximab
   - articles/Naik_2013_fasiglifam
   - articles/Naik_2013_peginesatide
