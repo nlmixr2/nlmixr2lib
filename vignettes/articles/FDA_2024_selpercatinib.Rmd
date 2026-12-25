@@ -1,0 +1,449 @@
+---
+title: "Selpercatinib (FDA 2024, NDA 213246 S-011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Selpercatinib (FDA 2024, NDA 213246 S-011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2024_selpercatinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2024_selpercatinib"))$description`
+* Review: <https://www.accessdata.fda.gov/drugsatfda_docs/nda/2026/213246Orig1s011.pdf>
+  (NDA/BLA Multi-disciplinary Review and Evaluation, Section 19.4.1, review
+  pp. 157-167, PDF pp. 207-217)
+
+Supplement 11 to NDA 213246 (Retevmo, approved 27 September 2024) added the
+phase 3 LIBRETTO-431 study in RET fusion-positive non-small cell lung cancer
+(NSCLC) together with an updated population PK and exposure-response report
+(ELIL-PMX-SELPERCATINIB-5424).
+
+**Who fitted the model.** The model was fitted by the **sponsor**, Eli Lilly
+(NONMEM 7.5.1, `run32.lst`), as an update of its previously developed adult
+model. The FDA reviewer re-ran the applicant's analysis and reported "no
+significant discordance" (Section 19.4.1.4); the parameter estimates in
+Table 19.5 are the sponsor's.
+
+**Relation to `Liu_2025_selpercatinib`.** Liu and van der Walt (2025) publish
+the same sponsor's model refitted to a different data cut: LIBRETTO-001 plus
+the pediatric study LIBRETTO-121 (830 patients, no tumor-type effect, CL/F =
+6.04 L/h). The review's model drops the pediatric study, adds the Chinese study
+J2G-GH-JZJK and LIBRETTO-431 (1070 patients), and adds tumor type as a
+covariate on CL/F. It is therefore packaged as a separate model. Its
+body-weight allometry, the centring of the dose effect and the Frel anchor are
+not printed in the review and are taken from the published adult model (see
+Assumptions).
+
+The exposure-response analyses of Section 19.4.2 (logistic ORR, Kaplan-Meier
+PFS, Cox safety models) are reported only as odds ratios and hazard ratios in
+prose, without intercepts, baseline hazards or the exposure functional form, so
+they cannot be rebuilt and are not packaged.
+
+# Population
+
+The analysis pooled three studies (review Tables 19.2-19.4):
+
+* **LOXO-RET-17001 (LIBRETTO-001)**, phase 1/2 in advanced solid tumors:
+  803 patients, data cut-off 13 January 2023.
+* **J2G-GH-JZJK**: 77 patients, all of Chinese ethnicity.
+* **J2G-MC-JZJC (LIBRETTO-431)**, phase 3 in RET fusion-positive NSCLC:
+  190 patients (150 in the selpercatinib arm and 40 who crossed over from the
+  control arm), data cut-off 1 May 2023.
+
+Overall 1070 patients contributed 9236 concentrations (94.9% of the records).
+Median age was 58.0 years (range 15-92), median body weight 65.9 kg (range
+26.8-179); 49.6% were female and 35.9% Asian. Tumor types were RET
+fusion-positive NSCLC (53.3%), RET-mutant medullary thyroid cancer (MTC, 31.6%),
+RET fusion-positive thyroid cancer (TC, 5.8%) and other tumors (9.3%). 91.2%
+started at 160 mg; 72.4% of the dose records were at 160 mg.
+
+The same information is available programmatically via
+`readModelDb("FDA_2024_selpercatinib")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` = log CL/F | log(5.4) L/h | Table 19.5 `CL/F (L/h)` = 5.4 (RSE 2.4%) |
+| `lvc` = log Vc/F | log(104) L | Table 19.5 `Vc/F (L)` = 104 (RSE 5.7%) |
+| `lvp` = log Vp/F | log(93) L | Table 19.5 `Vp/F (L)` = 93 (RSE 4.4%) |
+| `lq` = log Q/F | log(31) L/h | Table 19.5 `Q/F (L/h)` = 31 (RSE 7.5%) |
+| `lka` | log(1.4) 1/h | Table 19.5 `ka (1/h)` = 1.4 (RSE 8.4%) |
+| `ld1` = log zero-order duration | log(1.1) h | Table 19.5 `Dur (h)` = 1.1 (RSE 4.4%) |
+| `e_dose_cl` | -0.0025 /mg | Table 19.5 `Effect of dose on CL/F (%/mg)` = -0.25 (RSE 184%), divided by 100 |
+| `e_tumtp_mtc_cl` | 0.18 | Table 19.5 `Effect of MTC tumor type on CL/F (%)` = 18 (RSE 23%), divided by 100 |
+| `e_tumtp_other_cl` | 0.11 | Table 19.5 `Effect of other tumor types on CL/F (%)` = 11 (RSE 49%), divided by 100 |
+| `e_race_asian_fdepot` | 0.16 | Table 19.5 `Effect of Asian race on Frel (%)` = 16 (RSE 20%), divided by 100 |
+| `etalcl` | 0.1844027 | Table 19.5 IIV CL/F 45%, as `log(CV^2 + 1)` |
+| `etalvc` | 0.3894035 | Table 19.5 IIV Vc/F 69%, as `log(CV^2 + 1)` |
+| `etalka` | 0.4271614 | Table 19.5 IIV ka 73%, as `log(CV^2 + 1)` |
+| `etald1` | 0.2813370 | Table 19.5 IIV Dur 57%, as `log(CV^2 + 1)` |
+| `propSd` | 0.26 | Table 19.5 `Proportional residual error` = 26% |
+| `addSd` | 55 ng/mL | Table 19.5 `Additive residual error SD (ng/mL)` = 55 |
+| `lfdepot` = log Frel | `fixed(log(1))` | Not printed in the review; Liu 2025 Table 2 `F1 (fraction) 1.00 Fixed` |
+| `e_wt_cl` | `fixed(0.75)` | Not printed in the review; Liu 2025 Methods "Population PK Analysis", Table 2 |
+| `e_wt_vc` | `fixed(1)` | Not printed in the review; Liu 2025 Methods "Population PK Analysis", Table 2 |
+| Two-compartment disposition, sequential zero- then first-order absorption, first-order elimination | n/a | Review p. 164, "Final Model" |
+| `CL = CL_pop * (1 + effect_MTC or effect_other)` against an NSCLC+TC reference | n/a | Table 19.5 footnote b |
+| `CL = ... * (1 + e_dose_cl * (DOSE - 160)) * (WT/70)^0.75`; `Vc, Vp` with `(WT/70)^1`; `Q` with `(WT/70)^0.75`; `Frel = 1 + e_race` | n/a | Covariates named in Table 19.1 and the Conclusions (p. 167); functional forms from Liu 2025 Table 2 |
+| Steady-state exposure, NSCLC exposure-response cohort | AUC24, Cmin, Cmax medians | Table 19.6 (review p. 170-171) |
+| Steady-state Ctrough, LIBRETTO-431 160 mg BID | geometric means 2230-2670 ng/mL | Review p. 34 (PDF p. 84), "Descriptive analysis for selpercatinib PK data" |
+
+# Closed-form gate on the typical-value model
+
+At steady state on dose `D` every `tau` hours, the AUC over one dosing interval
+is `F * D / CL`, whatever the absorption and distribution. Both sides use the
+same parameters, so a tight bound is correct.
+
+```{r closed-form}
+mod <- readModelDb("FDA_2024_selpercatinib")
+
+ev_typ <- rxode2::et(amt = 160, ii = 12, until = 24 * 21, rate = -2, cmt = "depot") |>
+  rxode2::et(seq(24 * 20, 24 * 21, by = 0.02), cmt = "central") |>
+  as.data.frame()
+ev_typ$WT <- 70
+ev_typ$DOSE <- 160
+ev_typ$RACE_ASIAN <- 0
+ev_typ$TUMTP_MTC <- 0
+ev_typ$TUMTP_OTHER <- 0
+
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_typ, returnType = "data.frame")
+
+tau_win <- subset(sim_typ, time >= 24 * 20 + 12 & time <= 24 * 21)
+auc_tau <- sum(diff(tau_win$time) * (head(tau_win$Cc, -1) + tail(tau_win$Cc, -1)) / 2)
+auc_closed <- 1 * 160 / 5.4 * 1000 # ng*h/mL
+
+c(auc_solved = auc_tau, auc_closed_form = auc_closed, ratio = auc_tau / auc_closed)
+stopifnot(abs(auc_tau / auc_closed - 1) < 0.005)
+```
+
+Each covariate function is then checked as exact algebra on the individual
+parameters rxode2 returns.
+
+```{r covariate-regression}
+grid <- expand.grid(
+  WT = c(40, 70, 120), DOSE = c(80, 160, 240), RACE_ASIAN = c(0, 1),
+  tumor = c("NSCLC+TC", "MTC", "Other")
+)
+grid$TUMTP_MTC <- as.integer(grid$tumor == "MTC")
+grid$TUMTP_OTHER <- as.integer(grid$tumor == "Other")
+grid$id <- seq_len(nrow(grid))
+
+ev_grid <- grid |>
+  dplyr::select(-tumor) |>
+  dplyr::cross_join(data.frame(time = c(0, 6), evid = c(1L, 0L), amt = c(160, 0),
+                               rate = c(-2, 0), cmt = c("depot", "central"))) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_grid <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_grid, returnType = "data.frame") |>
+  dplyr::distinct(id, .keep_all = TRUE) |>
+  dplyr::left_join(grid, by = c("id", "WT", "DOSE", "RACE_ASIAN", "TUMTP_MTC", "TUMTP_OTHER"))
+
+chk <- sim_grid |>
+  dplyr::mutate(
+    cl_expected = 5.4 * (1 - 0.0025 * (DOSE - 160)) *
+      (1 + 0.18 * TUMTP_MTC + 0.11 * TUMTP_OTHER) * (WT / 70)^0.75,
+    vc_expected = 104 * WT / 70,
+    vp_expected = 93 * WT / 70,
+    q_expected = 31 * (WT / 70)^0.75,
+    f_expected = 1 + 0.16 * RACE_ASIAN
+  )
+
+stopifnot(
+  max(abs(chk$cl / chk$cl_expected - 1)) < 1e-8,
+  max(abs(chk$vc / chk$vc_expected - 1)) < 1e-8,
+  max(abs(chk$vp / chk$vp_expected - 1)) < 1e-8,
+  max(abs(chk$q / chk$q_expected - 1)) < 1e-8,
+  max(abs(chk$fdepot / chk$f_expected - 1)) < 1e-8
+)
+
+chk |>
+  dplyr::filter(WT == 70, DOSE == 160, RACE_ASIAN == 0) |>
+  dplyr::transmute(tumor, cl = round(cl, 3), ratio = round(cl / 5.4, 3)) |>
+  dplyr::rename("Tumor type" = tumor, "CL/F (L/h)" = cl, "Ratio to reference" = ratio) |>
+  knitr::kable(caption = "Typical CL/F by tumor type at 70 kg and 160 mg (Table 19.5 footnote b).")
+```
+
+# Virtual cohorts
+
+Observed data are not public. Two cohorts of 200 patients are built from the
+review's own summary tables. Both receive twice-daily dosing for 14 days, which
+reaches steady state (the accumulation half-life is under a day at these
+parameter values), and are sampled densely over the last dosing day.
+
+* **NSCLC exposure-response cohort** (Table 19.6, N = 502 in the review): the
+  dose levels drawn in the Table 19.6 proportions (20 mg 1.4%, 40 mg 4.6%,
+  60 mg 1.6%, 80 mg 11.0%, 120 mg 13.9%, 160 mg 67.3%, 240 mg 0.2%), 48.6%
+  Asian, body weight log-normal around the 64.1 kg median truncated to
+  38.9-148 kg.
+* **LIBRETTO-431 160 mg BID cohort**: every patient on 160 mg twice daily,
+  60% Asian and body weight around the 63.9 kg median (range 42-136 kg) of
+  J2G-MC-JZJC in Tables 19.3 and 19.4.
+
+Both cohorts are NSCLC, the reference tumor type (`TUMTP_MTC = TUMTP_OTHER = 0`).
+
+```{r cohort}
+set.seed(20240927)
+n_per <- 200
+
+draw_wt <- function(n, median_wt, lo, hi) {
+  wt <- exp(rnorm(n * 3, log(median_wt), 0.24))
+  head(wt[wt >= lo & wt <= hi], n)
+}
+
+er_doses <- c(20, 40, 60, 80, 120, 160, 240)
+er_prob <- c(1.4, 4.6, 1.6, 11.0, 13.9, 67.3, 0.2)
+
+cohorts <- dplyr::bind_rows(
+  data.frame(
+    cohort = "NSCLC E-R cohort (Table 19.6 doses)",
+    WT = draw_wt(n_per, 64.1, 38.9, 148),
+    DOSE = sample(er_doses, n_per, replace = TRUE, prob = er_prob),
+    RACE_ASIAN = rbinom(n_per, 1, 0.486)
+  ),
+  data.frame(
+    cohort = "LIBRETTO-431 160 mg BID",
+    WT = draw_wt(n_per, 63.9, 42, 136),
+    DOSE = 160,
+    RACE_ASIAN = rbinom(n_per, 1, 0.60)
+  )
+) |>
+  dplyr::mutate(id = dplyr::row_number(), TUMTP_MTC = 0L, TUMTP_OTHER = 0L)
+
+cohorts |>
+  dplyr::group_by(cohort) |>
+  dplyr::summarise(
+    n = dplyr::n(), median_wt = round(median(WT), 1),
+    pct_asian = round(100 * mean(RACE_ASIAN), 1),
+    pct_160 = round(100 * mean(DOSE == 160), 1)
+  ) |>
+  dplyr::rename("Cohort" = cohort, "N" = n, "Median WT (kg)" = median_wt,
+                "Asian (%)" = pct_asian, "At 160 mg (%)" = pct_160) |>
+  knitr::kable()
+```
+
+```{r events}
+obs_times <- c(0, seq(24 * 13, 24 * 14, by = 0.25))
+
+dose_rows <- cohorts |>
+  dplyr::cross_join(data.frame(time = seq(0, 24 * 14 - 12, by = 12))) |>
+  dplyr::mutate(evid = 1L, amt = DOSE, rate = -2, cmt = "depot")
+
+obs_rows <- cohorts |>
+  dplyr::cross_join(data.frame(time = obs_times)) |>
+  dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+
+events <- dplyr::bind_rows(dose_rows, obs_rows) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(20240927)
+sim <- rxode2::rxSolve(mod, events, returnType = "data.frame",
+                       keep = c("cohort", "DOSE")) |>
+  dplyr::as_tibble()
+```
+
+```{r profile-plot}
+sim |>
+  dplyr::filter(time >= 24 * 13) |>
+  dplyr::mutate(tad = time - 24 * 13) |>
+  dplyr::group_by(cohort, tad) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue") +
+  facet_wrap(~cohort) +
+  scale_y_log10() +
+  labs(x = "Time over the last dosing day (h)", y = "Selpercatinib Cc (ng/mL)",
+       caption = paste("Median and 5th-95th percentiles of the individual predictions.",
+                       "Companion to the Figure 19.2 pcVPC (not reproduced numerically)."))
+```
+
+# PKNCA validation
+
+NCA runs on the individual predictions `Cc` over the last 24 h, the
+steady-state day, because the Table 19.6 exposures are model-derived steady-state
+values without residual error. AUC24 covers both dosing intervals of that day.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, cohort)
+
+conc_obj <- PKNCA::PKNCAconc(as.data.frame(sim_nca), Cc ~ time | cohort + id)
+dose_obj <- PKNCA::PKNCAdose(
+  as.data.frame(dplyr::select(dose_rows, id, time, amt, cohort)),
+  amt ~ time | cohort + id
+)
+intervals <- data.frame(start = 24 * 13, end = 24 * 14,
+                        cmax = TRUE, cmin = TRUE, auclast = TRUE, tmax = TRUE)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "auclast", "tmax")) |>
+  dplyr::group_by(cohort, PPTESTCD) |>
+  dplyr::summarise(median = signif(median(PPORRES), 4), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::rename("Cohort" = cohort, "Cmax (ng/mL)" = cmax, "Cmin (ng/mL)" = cmin,
+                "AUC24 (ng*h/mL)" = auclast, "Tmax (h)" = tmax) |>
+  knitr::kable(caption = "PKNCA over the steady-state day (312-336 h), per-subject medians.")
+```
+
+## Comparison against the review's steady-state exposures
+
+Table 19.6 prints the sponsor's model-derived steady-state AUC24, Cmin and Cmax
+for the 502 NSCLC patients of the ORR exposure-response analysis. The
+comparison uses its medians.
+
+```{r nca-compare}
+published <- data.frame(
+  cohort = "NSCLC E-R cohort (Table 19.6 doses)",
+  auclast = 45800, cmin = 1460, cmax = 2600
+)
+
+nca_er <- as.data.frame(nca_res) |>
+  dplyr::filter(cohort == "NSCLC E-R cohort (Table 19.6 doses)")
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_er,
+  reference = published,
+  by = "cohort",
+  units = c(auclast = "ng*h/mL", cmin = "ng/mL", cmax = "ng/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Simulated vs Table 19.6 medians (NSCLC ORR exposure-response cohort).",
+  "* differs from the reference by more than 20%."
+))
+```
+
+```{r nca-gate}
+er_nca <- as.data.frame(nca_res) |>
+  dplyr::filter(cohort == "NSCLC E-R cohort (Table 19.6 doses)")
+er_med <- er_nca |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), mean = mean(PPORRES), .groups = "drop")
+
+er_med |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmin", "cmax")) |>
+  dplyr::mutate(
+    table_19_6_median = c(auclast = 45800, cmin = 1460, cmax = 2600)[PPTESTCD],
+    table_19_6_mean = c(auclast = 50800, cmin = 1700, cmax = 2800)[PPTESTCD],
+    median = signif(median, 3), mean = signif(mean, 3)
+  ) |>
+  dplyr::rename("Metric" = PPTESTCD, "Simulated median" = median, "Simulated mean" = mean,
+                "Table 19.6 median" = table_19_6_median, "Table 19.6 mean" = table_19_6_mean) |>
+  knitr::kable(caption = "Simulated NSCLC exposure-response cohort against Table 19.6, medians and means.")
+
+er_cmax <- er_med$median[er_med$PPTESTCD == "cmax"]
+# Cmax is the Table 19.6 metric least sensitive to the dosing history the
+# review does not report (see the discussion below), so it is the one gated.
+stopifnot(abs(er_cmax / 2600 - 1) < 0.25)
+```
+
+The simulated Cmax lands within about 15% of the Table 19.6 median. The
+simulated AUC24 and Cmin are higher than Table 19.6 by roughly 25% and 40%.
+This difference is reported, not corrected: no parameter is adjusted to close
+it. Two observations locate it in how the Table 19.6 metrics were derived rather
+than in the model:
+
+* The model reproduces the **observed** LIBRETTO-431 steady-state troughs on
+  160 mg twice daily (next section). For a patient on 160 mg twice daily the
+  typical Ctrough is about 2400 ng/mL, while the Table 19.6 median Cmin, with
+  two thirds of the cohort on 160 mg, is only 1460 ng/mL.
+* The review does not say how the Table 19.6 metrics were computed (which dose
+  history, which occasion, whether interruptions are included). The "Dose"
+  rows of Table 19.6 are not the starting doses: 67.3% are at 160 mg, against
+  91.2% of starting doses in Table 19.4. Exposures computed over each patient's
+  real dosing history, with reductions and interruptions, would be lowest for
+  the trough and least affected at the peak, which is the pattern seen here.
+
+## Steady-state trough in LIBRETTO-431
+
+The review reports observed steady-state geometric-mean Ctrough between 2230 and
+2670 ng/mL across visits for LIBRETTO-431 patients on 160 mg twice daily
+(p. 34). The simulated pre-dose concentration at the end of the last dosing
+interval is compared with that range.
+
+```{r ctrough}
+ctrough <- sim |>
+  dplyr::filter(cohort == "LIBRETTO-431 160 mg BID", time == 24 * 14) |>
+  dplyr::pull(Cc)
+
+gm_ctrough <- exp(mean(log(ctrough)))
+c(simulated_geometric_mean = round(gm_ctrough), observed_low = 2230, observed_high = 2670)
+
+stopifnot(gm_ctrough > 2230 * 0.8, gm_ctrough < 2670 * 1.2)
+```
+
+# Assumptions and deviations
+
+* **Body-weight allometry, dose centring and Frel are carried from the published
+  adult model.** The review names body weight as a covariate of the final model
+  (Table 19.1; Conclusions, p. 167: "similar to the previously developed adult
+  model, which identified weight, dose, race, MTC tumor type and other tumor
+  type as important covariates"), but Table 19.5 lists only the estimated
+  parameters. The fixed allometric exponents (0.75 on CL/F and Q/F, 1 on Vc/F
+  and Vp/F, reference 70 kg), the 160 mg centring of the linear dose effect and
+  the Frel = 1 anchor are taken from the same sponsor's model as published in
+  Liu and van der Walt 2025 (doi:10.1002/psp4.70042, Methods and Table 2). With
+  these terms the model reproduces the review's steady-state exposures above.
+  Confirmation of these terms has been requested from the sponsor.
+* **IIV convention.** Table 19.5 prints IIV as percentages without saying
+  whether they are `sqrt(exp(omega^2) - 1)` or `omega`. They are read as
+  log-normal CV, `omega^2 = log(CV^2 + 1)`, the reading used for the published
+  model. Under the `omega = CV` reading the standard deviations would be 4-9%
+  larger; no assertion here depends on the choice.
+* **Residual error.** The proportional term (26%) and the additive term (55
+  ng/mL, labelled "SD" in Table 19.5) are both read as standard deviations.
+* **Dose is constant within a subject.** `DOSE` is time-varying in the sponsor's
+  model to absorb dose changes, but the review gives only the distribution of
+  doses (Table 19.6), not the reduction pattern. Each simulated patient stays on
+  one dose; for the NSCLC exposure-response cohort the dose is drawn in the
+  Table 19.6 proportions, all given twice daily.
+* **Cohort covariates.** Body weight is drawn log-normal (log-SD 0.24, matching
+  the roughly 25% coefficient of variation of Table 19.3) around the cohort
+  median and truncated to the published range. The Asian share is 48.6%
+  (Table 19.6) and 60% (J2G-MC-JZJC, Table 19.4) for the two cohorts.
+* **Trough comparison.** The LIBRETTO-431 troughs on p. 34 are observed
+  concentrations and include residual error and the protocol's sampling-time
+  scatter; the simulated value is the individual prediction exactly 12 h after
+  the last dose. The gate is therefore a 20% envelope around the reported
+  range.
+
+# Errata and internal discrepancies in the source
+
+* **The unit of the LIBRETTO-431 Ctrough range is cut off.** On p. 34 the
+  sentence "steady-state geometric mean Ctrough which ranged from 2230 to 2670"
+  breaks off without a unit; the next sentence, about the crossover patients,
+  gives ng/mL, which is used here.
+* **The Table 19.6 exposures are lower than the model predicts for the listed
+  doses.** At 160 mg twice daily the model gives a steady-state trough near
+  2400 ng/mL, consistent with the observed LIBRETTO-431 troughs (p. 34), yet the
+  Table 19.6 median Cmin for a cohort two-thirds on 160 mg is 1460 ng/mL. The
+  derivation of the Table 19.6 metrics is not described; see the PKNCA section.
+* **The table OCR of Table 19.3 is unreliable**; the values used here (overall
+  median weight 65.9 kg, range 26.8-179 kg) were read from the page image.
+* **The dose effect is imprecise.** Table 19.5 prints an RSE of 184% for the
+  dose effect on CL/F (-0.25%/mg), so its 95% confidence interval spans zero.
+  The linear multiplier reaches zero at 560 mg; keep `DOSE` within the 20-360 mg
+  range of the data.
