@@ -1,0 +1,305 @@
+---
+title: "Lisdexamfetamine vs D-amphetamine PK (Dolder 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lisdexamfetamine vs D-amphetamine PK (Dolder 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Lisdexamfetamine is an inactive prodrug of D-amphetamine, marketed for
+attention-deficit/hyperactivity disorder and promoted as having a slower,
+longer pharmacokinetic profile than immediate-release D-amphetamine. Dolder
+2017 compared the two head-to-head: 24 healthy adults received equimolar single
+oral doses of D-amphetamine (40.3 mg D-amphetamine sulfate) and lisdexamfetamine
+(100 mg lisdexamfetamine dimesylate), both equivalent to 29.6 mg D-amphetamine
+base, in a randomised, double-blind, placebo-controlled crossover. Only plasma
+*amphetamine* was measured (lisdexamfetamine itself was not); the two arms
+describe the same analyte after two formulations.
+
+The analysis is a **two-stage** one: every subject's plasma amphetamine profile
+was fitted on its own in Phoenix WinNonlin with a one-compartment model with
+first-order input and lag time, and the paper reports the geometric means of
+the individual estimates (Table 1), not a population model. The same structure
+was fitted separately to each arm, so the paper contributes two model files that
+share one vignette.
+
+```{r models}
+amp_models <- c(
+  "Dolder_2017_dextroamphetamine", # D-amphetamine 40.3 mg sulfate
+  "Dolder_2017_lisdexamfetamine"   # lisdexamfetamine 100 mg dimesylate
+)
+mods <- lapply(stats::setNames(amp_models, amp_models), function(m) {
+  rxode2::rxode(readModelDb(m))
+})
+```
+
+* Citation: `r mods[[1]]$reference`
+* Article: [Front Pharmacol 2017;8:617](https://doi.org/10.3389/fphar.2017.00617) (open access)
+* Supplement: Supplementary Table S1 (non-compartmental PK parameters, used
+  below as an independent cross-check)
+
+```{r description}
+for (m in amp_models) {
+  cat(m, "\n", sep = "")
+  cat(strwrap(mods[[m]]$description, 76), sep = "\n")
+  cat("\n\n")
+}
+```
+
+# Population
+
+Twenty-four healthy adults (12 men, 12 women; mean age 25.3 +/- 3.0 years, body
+mass index 18-27 kg/m^2) took part. Doses were given fasted and resting, with a
+washout of at least 7 days between the three sessions. Plasma amphetamine was
+sampled to 24 h. The intravenous catheter could not be placed in one subject in
+the D-amphetamine condition, so the D-amphetamine geometric means are over
+n = 23 and the lisdexamfetamine means over n = 24. No sex difference in the
+pharmacokinetics was found.
+
+```{r population}
+str(mods[["Dolder_2017_dextroamphetamine"]]$population)
+```
+
+# Source trace
+
+Each `ini()` value carries its source location as an in-file comment. The two
+files share structure and differ only in the arm-specific primary parameters.
+
+| Parameter / equation | D-amphetamine | Lisdexamfetamine | Source |
+|---|---|---|---|
+| `lka` (k01) | 1.3 1/h | 0.78 1/h | Table 1 |
+| `ltlag` (tlag) | 0.8 h | 1.5 h | Table 1 |
+| `lcl` (CL/F) | 17.16 L/h | 16.37 L/h | Table 1 (= lambda x Vd/F; see below) |
+| `lvc` (Vd/F) | 195 L | 186 L | Table 1 |
+| `propSd` | 0 (fixed) | 0 (fixed) | Not reported |
+| One compartment, first-order input with lag | n/a | n/a | Methods 'Pharmacokinetic ... Analyses'; Results 'Pharmacokinetics' |
+| Dose = 29.6 mg amphetamine base, F anchored at 1 | n/a | n/a | Study Drugs (equimolar 29.6 mg base) |
+
+Table 1 reports lambda (the terminal elimination rate constant) and Vd/F as the
+primary fit outputs and CL/F as the derived product. Encoding
+`CL/F = lambda x Vd/F` (0.088 x 195 = 17.16 L/h for D-amphetamine, 0.088 x 186 =
+16.37 L/h for lisdexamfetamine; Table 1 rounds these to 17 and 16) reproduces
+the fitted lambda, and hence the half-life and AUC, exactly.
+
+```{r cl-derivation}
+# CL/F = lambda * Vd/F reproduces the reported AUCinf to <1% (a rounded CL/F = 17
+# would miss it). Dose = 29.6 mg amphetamine base, so AUCinf = Dose / (CL/F).
+dose_base <- 29.6
+ref <- tibble::tribble(
+  ~drug,              ~k01,  ~lambda, ~vd,  ~cl_tab, ~tlag, ~cmax, ~tmax, ~thalf, ~aucinf,
+  "D-amphetamine",    1.3,   0.088,   195,  17,      0.8,   120,   3.3,   7.9,    1727,
+  "Lisdexamfetamine", 0.78,  0.088,   186,  16,      1.5,   118,   4.6,   7.9,    1817
+) |>
+  dplyr::mutate(cl = lambda * vd, aucinf_from_cl = 1000 * dose_base / cl)
+stopifnot(all(abs(ref$aucinf_from_cl / ref$aucinf - 1) < 0.01))
+ref |> dplyr::select(drug, lambda, vd, cl, cl_tab, aucinf_from_cl, aucinf)
+```
+
+# Dosing
+
+Both arms deliver 29.6 mg amphetamine base: the models' clearance is apparent
+(CL/F) relative to this base dose, so the input amount is 29.6 mg into `depot`
+with bioavailability anchored at 1.
+
+```{r doses}
+times <- seq(0, 24, by = 1 / 60) # 1-min grid for Cmax/tmax resolution
+make_events <- function() {
+  dplyr::bind_rows(
+    data.frame(id = 1L, time = 0, amt = dose_base, evid = 1L, cmt = "depot"),
+    data.frame(id = 1L, time = times, amt = 0, evid = 0L, cmt = "central")
+  )
+}
+
+solve_arm <- function(model_name) {
+  s <- rxode2::rxSolve(mods[[model_name]], make_events())
+  as.data.frame(s) |>
+    dplyr::mutate(
+      drug = c(
+        Dolder_2017_dextroamphetamine = "D-amphetamine",
+        Dolder_2017_lisdexamfetamine = "Lisdexamfetamine"
+      )[[model_name]],
+      id = match(model_name, amp_models)
+    )
+}
+sim <- dplyr::bind_rows(lapply(amp_models, solve_arm)) |>
+  dplyr::mutate(drug = factor(drug, levels = c("D-amphetamine", "Lisdexamfetamine")))
+```
+
+# Pharmacokinetics
+
+## Concentration-time profiles (Figure 1)
+
+The typical-value curves reproduce the right-shift of the lisdexamfetamine arm
+(longer lag, later and slightly lower peak) with a near-identical terminal
+slope, which is the paper's central finding.
+
+```{r fig1, fig.cap = "Replicates Figure 1 of Dolder 2017: typical-value amphetamine plasma concentration after D-amphetamine and lisdexamfetamine. The published panel shows the mean +/- SEM of the measured concentrations; here the two one-compartment typical-value fits are overlaid."}
+ggplot(sim, aes(time, Cc, colour = drug)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Amphetamine (ng/mL)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Secondary parameters in closed form
+
+Table 1's secondary parameters follow from the primary ones
+(ke = (CL/F)/(Vd/F), t1/2 = ln 2/ke, tmax = ln(ka/ke)/(ka - ke) + tlag). Applied
+to each arm's typical values they match Table 1, with the small offset expected
+because the paper reports geometric means of individual secondary values, which
+do not equal the value at the geometric-mean parameters.
+
+```{r secondary-closed-form}
+secondary <- ref |>
+  dplyr::mutate(
+    ke = cl / vd,
+    thalf_cf = log(2) / ke,
+    tmax_cf = log(k01 / ke) / (k01 - ke) + tlag
+  )
+secondary |> dplyr::select(drug, thalf_cf, thalf, tmax_cf, tmax)
+# Terminal half-life is an exact function of the primary parameters.
+stopifnot(all(abs(secondary$thalf_cf - secondary$thalf) < 0.1))
+# tmax from the geometric-mean parameters is within ~10% of the reported
+# geometric-mean tmax.
+stopifnot(all(abs(secondary$tmax_cf / secondary$tmax - 1) < 0.12))
+```
+
+## PKNCA validation against Table 1
+
+Running PKNCA on each solved typical-value profile returns Cmax, tmax, t1/2 and
+AUC-infinity, which are compared with the compartmental Table 1. AUC and
+half-life are exact functions of the primary parameters and match closely; Cmax
+and tmax carry the geometric-mean-noncommute offset.
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, drug)
+# Defensive time-zero row (the grid already starts at 0, so this is a no-op
+# guard against the "AUC range starting before the first measurement" warning).
+conc <- dplyr::bind_rows(
+  conc,
+  conc |> dplyr::distinct(id, drug) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, drug, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, drug, time)
+
+dose_df <- data.frame(
+  id = seq_along(amp_models),
+  drug = c("D-amphetamine", "Lisdexamfetamine"),
+  time = 0, amt = dose_base
+)
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | drug + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | drug + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca,
+  reference = ref |>
+    dplyr::select(drug, cmax, tmax, aucinf.obs = aucinf, half.life = thalf),
+  by = "drug",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "h*ng/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Typical-value model vs Table 1 (compartmental). * differs from the",
+    "reference by more than 20%."
+  )
+)
+```
+
+```{r pknca-gate}
+nca_df <- as.data.frame(nca) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(drug, PPTESTCD, PPORRES) |>
+  dplyr::left_join(
+    ref |>
+      dplyr::transmute(drug, cmax, aucinf.obs = aucinf, half.life = thalf) |>
+      tidyr::pivot_longer(-drug, names_to = "PPTESTCD", values_to = "refval"),
+    by = c("drug", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES / refval - 1))
+# AUCinf = Dose/(CL/F) and t1/2 = ln2/ke are exact; a salt-factor or unit slip
+# (29.6 mg base vs 40.3/100 mg salt, or mg/L vs ng/mL) would move AUCinf by tens
+# of percent. Cmax depends on ka and carries the geometric-mean offset.
+stopifnot(
+  all(abs(nca_df$pct_diff[nca_df$PPTESTCD == "aucinf.obs"]) < 3),
+  all(abs(nca_df$pct_diff[nca_df$PPTESTCD == "half.life"]) < 6),
+  all(abs(nca_df$pct_diff[nca_df$PPTESTCD == "cmax"]) < 10)
+)
+nca_df
+```
+
+## Cross-check against the non-compartmental Table S1
+
+Supplementary Table S1 reports an independent non-compartmental analysis of the
+same data. The compartmental model is not expected to match it exactly (NCA
+AUC-infinity extrapolates a log-linear tail and runs 4-8% higher than the
+compartmental AUC), but the two should agree in direction: lisdexamfetamine has
+the later tmax and the marginally higher AUC in both analyses.
+
+```{r table-s1}
+nca_s1 <- tibble::tribble(
+  ~drug,              ~cmax_nca, ~tmax_nca, ~thalf_nca, ~auc24_nca, ~aucinf_nca,
+  "D-amphetamine",    130,       3.1,       8.5,        1494,       1800,
+  "Lisdexamfetamine", 126,       4.3,       9.2,        1564,       1955
+)
+# Direction check: lisdexamfetamine's tmax is later and its AUCinf higher than
+# D-amphetamine, in both the compartmental fit and the NCA.
+stopifnot(
+  ref$tmax[ref$drug == "Lisdexamfetamine"] > ref$tmax[ref$drug == "D-amphetamine"],
+  nca_s1$tmax_nca[nca_s1$drug == "Lisdexamfetamine"] > nca_s1$tmax_nca[nca_s1$drug == "D-amphetamine"],
+  nca_s1$aucinf_nca[nca_s1$drug == "Lisdexamfetamine"] > nca_s1$aucinf_nca[nca_s1$drug == "D-amphetamine"]
+)
+knitr::kable(nca_s1, caption = "Supplementary Table S1 (non-compartmental analysis).")
+```
+
+# Assumptions and deviations
+
+* **Two-stage source, typical values only.** Dolder 2017 fitted each subject's
+  profile individually in Phoenix WinNonlin and reported the geometric means of
+  the individual estimates (Table 1), so the models carry no between-subject
+  variability. The 95% confidence intervals of the geometric means were not
+  converted into between-subject variances: an individual-fit spread mixes true
+  variability with estimation error and is not a population-model omega.
+* **Residual error fixed at zero.** A one-compartment model was fitted but the
+  residual-error magnitude is not reported.
+* **Clearance parameterisation.** Table 1 reports lambda and Vd/F as the primary
+  fit outputs and CL/F as the derived product. `lcl` is encoded as
+  `lambda x Vd/F` (17.16 and 16.37 L/h), which Table 1 rounds to 17 and 16;
+  this reproduces the fitted lambda, half-life and AUC-infinity exactly, whereas
+  the rounded CL/F would miss AUC-infinity by about 1%.
+* **Dose and bioavailability.** Both arms are dosed as 29.6 mg amphetamine base
+  (the equimolar content of 40.3 mg D-amphetamine sulfate and 100 mg
+  lisdexamfetamine dimesylate), with F anchored at 1; CL/F and Vd/F are apparent
+  relative to this base dose. Confirmed by Dose/(CL/F) reproducing the reported
+  AUC-infinity.
+* **Empirical prodrug input.** For lisdexamfetamine, only plasma amphetamine was
+  measured, and the single first-order input is an empirical description of the
+  combined prodrug hydrolysis and absorption, not a mechanistic conversion
+  model. The slower `k01` (0.78 vs 1.3 1/h) and longer lag (1.5 vs 0.8 h) absorb
+  the extra step.
+* **Single dose level.** One relatively high dose was studied (chosen to mimic
+  misuse); the models should not be extrapolated to other dose levels, and no
+  dose-dependence of absorption is modelled.
+```
