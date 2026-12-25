@@ -2180,6 +2180,8 @@ navbar:
         href: articles/Sadiq_2017_ciprofloxacin.html
       - text: "Ciprofloxacin plasma dog (Mag 2026)"
         href: articles/Mag_2026_enrofloxacin_ciprofloxacin_dog.html
+      - text: "Ciprofol (Lin 2026)"
+        href: articles/Lin_2026_ciprofol.html
       - text: "Ciprofol (Liu 2024)"
         href: articles/Liu_2024_ciprofol.html
       - text: "Ciprofol (Wang 2026)"
@@ -13379,6 +13381,7 @@ articles:
   - articles/Lin_2024_adverseEvent_markov
   - articles/Lin_2024_casirivimab
   - articles/Lin_2024_pozelimab
+  - articles/Lin_2026_ciprofol
   - articles/Lin_2026_sc1cmt_coxTte
   - articles/Lindauer_2017_lacosamide
   - articles/Lindauer_2017_pembrolizumab

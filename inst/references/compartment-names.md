@@ -6559,6 +6559,13 @@ The Ait-Oudhia 2012 canakinumab IL-1beta -> CRP transit cascade: `crp1` / `crp2`
 - **Example models:** `Vellinga_2025_remimazolam_tots.R` (founding example; same form as `prob_tol` with its own C50 and remifentanil EC50).
 - **Notes:** Time-varying, as for `prob_tol`. The observation is fitted through `p0_tots = 1 - prob_tots`. See `tots`.
 
+### prob_no_cvresp_intubation (**canonical probability that the cardiovascular response to tracheal intubation is absent**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that tracheal intubation provokes no haemodynamic response, in a static concentration-response model of the induction-agent concentration at intubation. In the founding paper a response was a MAP or HR increase of at least 20 percent from the pre-induction baseline within 3 min of tube placement, HR above 120 beats/min at tube placement, or SBP above 180 mmHg in that window.
+- **Source aliases:** `Phi(alpha + beta * Ce)` -- Lin 2026 Figure 3 legend and Methods ('probability of no cardiovascular response to tracheal intubation', absence of the response coded 1).
+- **Example models:** `Lin_2026_ciprofol.R` (founding example; probit in the pump-predicted ciprofol effect-site target concentration with age-cohort intercept and slope shifts, during sufentanil-esketamine co-induction).
+- **Notes:** A probability output in `[0, 1]`, following the `prob_<endpoint>` shape. The endpoint is HAEMODYNAMIC, so it is distinct from `prob_tol` (no movement or verbal response to laryngoscopy) and `prob_tots` (no response to tetanic stimulation), which score somatic responses. The founding paper also counted inadequate hypnotic depth at the target as a response; a source whose definition differs in thresholds or window should say so in its model description.
+
 ### prob_oversedation (**canonical probability of oversedation, COMFORT-B score below 11**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a COMFORT-B assessment falls below 11; the model-predicted probability behind the binary observation `oversedation`.
