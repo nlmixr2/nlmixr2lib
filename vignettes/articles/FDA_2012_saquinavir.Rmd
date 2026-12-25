@@ -463,7 +463,13 @@ Ctrough medians use the same doses and ritonavir distribution as the sponsor.
   fractional change (a factor of -0.19 would make F negative). The high-fat
   row has the same wording, so it is encoded the same way: F1 = 1 + 1.28 =
   2.28 relative to a low-fat meal, and 1 - 0.19 = 0.81 when fasting. None of
-  the review's own simulations use a non-reference meal.
+  the review's own simulations use a non-reference meal. The alternative
+  reading, a multiplicative factor (F1 = 1.28, with a 95% CI of 0.66-1.90
+  that spans 1), would give a high-fat to fasting ratio of 1.58 instead of
+  2.8. The Invirase prescribing information, which comes from a different
+  study and lies outside this review, reports a smaller fed-fasted difference
+  in exposure, closer to the multiplicative reading. Use the high-fat effect
+  with caution. A query about the form has been sent to the review's authors.
 - **Residual error scale (reviewer model).** Table 13 gives 'Additive Error'
   0.011 and 'Proportional Error' 0.38 with no unit or scale. They are read as
   standard deviations (0.011 mg/L and 38%). A variance estimated from 1443
