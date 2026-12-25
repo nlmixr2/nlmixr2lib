@@ -4234,6 +4234,10 @@ navbar:
         href: articles/Zufferey_2018_fondaparinux.html
       - text: "Fosamprenavir (Fisher 2008)"
         href: articles/Fisher_2008_fosamprenavir.html
+      - text: "Fosamprenavir reviewer (FDA 2012)"
+        href: articles/FDA_2012_fosamprenavir.html
+      - text: "Fosamprenavir sponsor (FDA 2012)"
+        href: articles/FDA_2012_fosamprenavir.html
       - text: "Fosdagrocorat (Weatherley 2018)"
         href: articles/Weatherley_2018_fosdagrocorat.html
       - text: "Fosdagrocorat oc (Shoji 2017)"
@@ -12349,6 +12353,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2012_fosamprenavir
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
