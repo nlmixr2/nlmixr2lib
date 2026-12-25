@@ -6652,6 +6652,8 @@ navbar:
         href: articles/An_2012_mitoxantrone_pbpk.html
       - text: "Mizoribine (Honda 2006)"
         href: articles/Honda_2006_mizoribine.html
+      - text: "Mizoribine (Saito 2017)"
+        href: articles/Saito_2017_mizoribine.html
       - text: "MkAsodnLiposome human pbpk (Bai 2021)"
         href: articles/Bai_2021_mkAsodnLiposome_pbpk.html
       - text: "MkAsodnLiposome monkey pbpk (Bai 2021)"
@@ -14107,6 +14109,7 @@ articles:
   - articles/Sahasrabudhe_2026_ceftibuten_avibactam
   - articles/Sahota_2015_miridesap
   - articles/Said_2025_imatinib
+  - articles/Saito_2017_mizoribine
   - articles/Saito_2019_ipragliflozin
   - articles/Sakamoto_2021_fluconazole
   - articles/Sakares_2025_deferasirox
