@@ -86,7 +86,7 @@ Cheng_2021_paclitaxel_nanoMSC_mouse <- function() {
     lfu_np <- fixed(log(0.003)); label("Plasma-to-blood scaling factor of NP-encapsulated PTX fuNP (unitless)") # control stream FUPLNP = 0.003 (Table 1 prints 0.00302)
     lperm_np <- fixed(log(0.00035)); label("Permeability of PTX-PLGA NPs PNP (cm/h)") # Table 1: 0.00035, literature [43]
     ldif_np <- fixed(log(3.6e-6)); label("Diffusion coefficient of PTX-PLGA NPs DNP (cm^2/h)") # Table 1: 3.6e-6, literature [44]
-    leps_np <- fixed(log(0.055)); label("Tumor fraction accessible by PTX-PLGA NPs ENP (unitless)") # Table 1: 0.055, literature [33]
+    lvoid_frac_np <- fixed(log(0.055)); label("Tumor fraction accessible by PTX-PLGA NPs ENP (unitless)") # Table 1: 0.055, literature [33]
     lkrel <- fixed(log(0.0085)); label("First-order free-PTX release rate from NPs and MSCs Krel (1/h)") # Table 1: 0.0085; Results 3.2
 
     # Free-PTX layer, fixed at the PTX-solution estimates (control stream $PK constants)
@@ -97,7 +97,7 @@ Cheng_2021_paclitaxel_nanoMSC_mouse <- function() {
     lfu <- fixed(log(0.0237)); label("Plasma-to-blood scaling factor of free PTX fuPTX (unitless)") # Table 1: 0.0237
     lperm <- fixed(log(0.0875)); label("Permeability of free PTX PPTX (cm/h)") # Table 1: 0.0875, literature [31,33]
     ldif <- fixed(log(0.01)); label("Diffusion coefficient of free PTX DPTX (cm^2/h)") # Table 1: 0.01, literature [31,33]
-    leps <- fixed(log(0.44)); label("Tumor fraction accessible by free PTX EPTX (unitless)") # Table 1: 0.44, literature [31,33]
+    lvoid_frac <- fixed(log(0.44)); label("Tumor fraction accessible by free PTX EPTX (unitless)") # Table 1: 0.44, literature [31,33]
 
     # Tumor geometry, fixed (Table 1; control stream $PK constants)
     lr_krogh <- fixed(log(0.0008)); label("Inter-capillary (Krogh) distance Rkrogh, as coded (cm)") # Table 1: 0.0008; control stream RKROGH = 0.0008
@@ -124,7 +124,7 @@ Cheng_2021_paclitaxel_nanoMSC_mouse <- function() {
     fu_np <- exp(lfu_np)
     perm_np <- exp(lperm_np)
     dif_np <- exp(ldif_np)
-    eps_np <- exp(leps_np)
+    void_frac_np <- exp(lvoid_frac_np)
     krel <- exp(lkrel)
 
     cl <- exp(lcl)
@@ -134,7 +134,7 @@ Cheng_2021_paclitaxel_nanoMSC_mouse <- function() {
     fu <- exp(lfu)
     perm <- exp(lperm)
     dif <- exp(ldif)
-    eps <- exp(leps)
+    void_frac <- exp(lvoid_frac)
 
     r_krogh <- exp(lr_krogh)
     r_capillary <- exp(lr_capillary)
@@ -152,8 +152,8 @@ Cheng_2021_paclitaxel_nanoMSC_mouse <- function() {
     ct <- tumor_ptx / v_tumor
     cp <- peripheral1 / vp
 
-    flux_tumor_np <- kx_np * v_tumor * (cc_np * eps_np - ct_np)
-    flux_tumor <- kx * v_tumor * (cc_blood * eps - ct)
+    flux_tumor_np <- kx_np * v_tumor * (cc_np * void_frac_np - ct_np)
+    flux_tumor <- kx * v_tumor * (cc_blood * void_frac - ct)
 
     # MSC-carried PTX (Eqs 10-12). The control stream writes each loss as
     # rate * concentration * volume, which reduces to rate * amount, so the

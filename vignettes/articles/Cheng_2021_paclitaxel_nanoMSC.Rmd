@@ -77,10 +77,10 @@ four files share are listed once.
 | Parameter | Value | Source |
 |-----------|-------|--------|
 | `lcl`, `lq`, `lvc`, `lvp`, `lfu` (free PTX) | 0.909 mL/h, 0.336 mL/h, 6.64 mL, 18.5 mL, 0.0237 | Table 1 (estimated in the PTX-solution fit; fixed in later fits) |
-| `lperm`, `ldif`, `leps` (free PTX) | 0.0875 cm/h, 0.01 cm^2/h, 0.44 | Table 1, literature refs 31, 33 (fixed) |
+| `lperm`, `ldif`, `lvoid_frac` (free PTX) | 0.0875 cm/h, 0.01 cm^2/h, 0.44 | Table 1, literature refs 31, 33 (fixed) |
 | `lcl_np`, `lq_np`, `lvc_np`, `lvp_np` | 0.241 mL/h, 0.0627 mL/h, 1.32 mL, 43.2 mL | Table 1 (estimated in the NP fit) |
 | `lfu_np` | 0.00302 (NP model); 0.003 (nano-MSC and PK-PD models) | Table 1; control streams `FUPLNP = 0.003` |
-| `lperm_np`, `ldif_np`, `leps_np` | 0.00035 cm/h, 3.6e-6 cm^2/h, 0.055 | Table 1, literature refs 43, 44, 33 (fixed) |
+| `lperm_np`, `ldif_np`, `lvoid_frac_np` | 0.00035 cm/h, 3.6e-6 cm^2/h, 0.055 | Table 1, literature refs 43, 44, 33 (fixed) |
 | `lkrel` | 0.0085 1/h | Table 1; Results 3.2 (first-order fit of in vitro release) |
 | `lkexo` | 0.081 1/h | Table 1; Results 3.2 (0.56 1/h x 0.148 mg PTX/mg NP = 0.083, then profiled to 0.081) |
 | `lkct`, `lk12` | 1.45 1/h, 10.2 1/h | Table 1 (estimated in the nano-MSC fit) |
@@ -618,7 +618,7 @@ to that translation and is not tuned away.
   mouse follow from the paper's own equivalences (5 ug = 0.25 mg/kg;
   1e6 nano-MSCs = 25 ug = 1.25 mg/kg). The NONMEM `AMT` unit is not printed;
   ng is the only unit consistent with the mL volumes and the ng/mL IC50s.
-- **Residual error below zero.** `Y = IPRED * (1 + SD * eps)` can be negative
+- **Residual error below zero.** `Y = IPRED * (1 + SD * void_frac)` can be negative
   for the large PK proportional errors, as in NONMEM; nothing truncates it.
 - **Literature check.** No correction notice was found for this article on
   EuropePMC as of 2026-12-02.

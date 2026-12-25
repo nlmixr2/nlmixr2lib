@@ -199,7 +199,7 @@ Humphries_2021_kanamycin <- function() {
     # Appendix S1 eq 1).  Humphries 2021 Table S2 prints Henry's constant for
     # kanamycin; body temperature is not printed and is taken as 37 degC.
     henry <- fixed(2.95e-33); label("Henry's constant (Pa*m^3/mol)")        # Table S2 "Henry's Constant" (2.95 E-33; footnote d, predicted using EPI Suite)
-    tempk <- fixed(310.15);   label("Body temperature (K)")                  # NOT PRINTED: 37 degC assumed; enters only K_AF = H / (R * T), which is ~1e-36 here
+    temp_k <- fixed(310.15);   label("Body temperature (K)")                  # NOT PRINTED: 37 degC assumed; enters only K_AF = H / (R * T), which is ~1e-36 here
 
     # ================= Compound file: kanamycin =================
     # Humphries 2021 Supplementary Tables S1 and S2 unless noted.  The
@@ -242,7 +242,7 @@ Humphries_2021_kanamycin <- function() {
     fniBlood <- 1 / (1 + 10^(pka1 - ph_blood))
 
     # Gaohua 2015 Appendix S1 eq 1 with R = 8.314 Pa*m^3/mol/K.
-    kaf <- henry / (8.314 * tempk)
+    kaf <- henry / (8.314 * temp_k)
 
     # Kanamycin is cleared renally only (Table S2: metabolic elimination 0).
     cl <- exp(lcl_renal)

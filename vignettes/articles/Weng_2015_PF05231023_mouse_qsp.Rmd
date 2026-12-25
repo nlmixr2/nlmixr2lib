@@ -99,7 +99,7 @@ collected here.
 | `mw` | 192000 g/mol | Not printed; Fig 5a |
 | `rtot` | 4.15 nM | Methods, receptor complex concentration |
 | `kd_intact` | 0.5 nM | Methods, "set to 0.5 nM based on in vitro hASC measurements" |
-| `kd_nonly`, `beta`, `delta`, `rho`, `eps` | 94 nM, 1.3, 0.48, 3, 2.3 | Fig 7a table |
+| `kd_nonly`, `beta`, `delta`, `rho`, `energy_expenditure_per_fat` | 94 nM, 1.3, 0.48, 3, 2.3 | Fig 7a table |
 | `rmr` | 0.86 kJ/(day g FFM) | Methods, reference 23 |
 | `tat_slope`, `tat_int` | 0.46, 9.9 g | Eq 6 |
 | `ed_fat`, `ed_lean` | 39.5, 7.6 kJ/g | Methods, reference 22; Eq 7 and Eq 13 |

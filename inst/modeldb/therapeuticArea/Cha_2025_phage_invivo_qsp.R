@@ -204,7 +204,7 @@ Cha_2025_phage_invivo_qsp <- function() {
     label("Immune activation rate constant alpha (mL/CFU/h)") # immunity_and_cocktail.r alpha = 200
     beta <- fixed(1)
     label("Immune decay rate constant beta (1/h)") # phage_model_func_241023.r beta = 1
-    eps <- fixed(5e-7)
+    kkill_immune <- fixed(5e-7)
     label("Immune-mediated bacterial kill rate constant epsilon, per immune unit (1/h)") # immunity_and_cocktail.r eps = 5e-7 (full immune function)
     b50 <- fixed(1e6)
     label("Half-saturation proliferating-bacteria load for immune kill B50 (CFU/mL)") # phage_model_func_241023.r log10B50 = 6
@@ -253,7 +253,7 @@ Cha_2025_phage_invivo_qsp <- function() {
 
     kPD <- B / C
     # Saturable immune clearance factor applied to proliferating bacteria.
-    immkill <- eps * I / (1 + BP / b50)
+    immkill <- kkill_immune * I / (1 + BP / b50)
 
     BP000(0) <- fr000 * bacteria_0 * 2e8
     BP001(0) <- fr001 * bacteria_0 * 2e8

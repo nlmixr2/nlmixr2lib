@@ -89,7 +89,7 @@ not report body weights.
 | `r_capillary`, `r_krogh` | 8.0, 75.0 um | Table 1 |
 | `perm`, `perm_mmae` | 334, 21000 um/day | Table 1 (PADC, PDrug) |
 | `dif`, `dif_mmae` | 0.022, 0.25 cm^2/day | Table 1 (DADC, DDrug) |
-| `eps`, `eps_mmae` | 0.24, 0.44 | Table 1 (tumor void fractions) |
+| `void_frac`, `void_frac_mmae` | 0.24, 0.44 | Table 1 (tumor void fractions) |
 | `kon`, `koff` | 0.03 1/nM/h, 0.014 1/h | Table 1 (KonADC, KoffADC) |
 | `kint`, `kdeg` | 0.11, 0.353 1/h | Table 1 (KintADC, KdegADC) |
 | `kon_tub`, `koff_tub` | 0.0183 1/nM/h, 0.545 1/h | Table 1 (KonTub, KoffTub) |

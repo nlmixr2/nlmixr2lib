@@ -86,7 +86,7 @@ Karakitsios_2024_isoniazid_mouse_pbpk <- function() {
     bw_ref  <- fixed(0.025)           ; label("Reference body weight of a typical mouse (kg)")         # Table S2 mouse body weight = 0.025 kg
     lka     <- fixed(log(12.6))       ; label("Absorption rate constant ka (1/h)")                     # Chen 2016 Table 5 INH ka = 12.6 1/h
     lcl     <- fixed(log(855 / 1000)) ; label("Blood clearance at a 0.2 mg/kg dose TVCL (L/h/kg)")     # Chen 2016 Table 5 INH CL = 855 mL/h/kg (typical clearance at 0.2 mg/kg, Results 3.2)
-    clmax   <- fixed(0.752)           ; label("Maximum fractional decrease in clearance CLMAX (fraction)")  # Chen 2016 Table 5 INH CLMAX = 75.2%
+    emax_cl   <- fixed(0.752)           ; label("Maximum fractional decrease in clearance CLMAX (fraction)")  # Chen 2016 Table 5 INH CLMAX = 75.2%
     cl50    <- fixed(17.5)            ; label("Dose giving half of CLMAX CL50 (mg/kg)")                # Chen 2016 Table 5 INH CL50 = 17,500 ug/kg
     lvc     <- fixed(log(989 / 1000)) ; label("Volume of distribution V (L/kg)")                       # Chen 2016 Table 5 INH V = 989 mL/kg (doses above the lowest)
     lfdepot <- fixed(log(0.843))      ; label("Oral bioavailability F (fraction)")                     # Chen 2016 Table 5 INH F = 84.3%
@@ -127,7 +127,7 @@ Karakitsios_2024_isoniazid_mouse_pbpk <- function() {
     # 1. Blood layer (Chen 2016): dose-dependent clearance, per kg times
     #    the reference body weight.
     ka <- exp(lka)
-    cl <- exp(lcl) * (1 - clmax * (DOSE_ISONIAZID_MGKG - 0.2) /
+    cl <- exp(lcl) * (1 - emax_cl * (DOSE_ISONIAZID_MGKG - 0.2) /
       (cl50 + (DOSE_ISONIAZID_MGKG - 0.2))) * bw_ref
     vc <- exp(lvc) * bw_ref
 

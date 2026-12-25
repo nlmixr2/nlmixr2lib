@@ -783,7 +783,7 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     # Krogh cylinder (Table S1; SI units as in the SBML file).
     d_ab <- fixed(3.6e-8); label("T-DM1 diffusivity in tumour interstitium (m^2/h)") # Table S1 'D' = 3.6e-8 m2 h-1
     p_ab <- fixed(7.2e-5); label("T-DM1 capillary permeability (m/h)") # Table S1 'P' = 7.2e-5 m h-1
-    eps <- fixed(0.24); label("Tumour void volume fraction available to T-DM1 (unitless)") # Table S1 'epsilon' = 0.24
+    void_frac <- fixed(0.24); label("Tumour void volume fraction available to T-DM1 (unitless)") # Table S1 'epsilon' = 0.24
     r_krogh <- fixed(7.8e-5); label("Krogh cylinder radius (m)") # Table S1 'R_Krogh' = 78 um
     r_capillary <- fixed(8e-6); label("Capillary radius (m)") # Table S1 'R_capillary' = 8 um
     dr <- fixed(5e-6); label("Distance between radial points (m)") # Table S1 'dR' = 5 um
@@ -852,15 +852,15 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     d/dt(lymph) <- (1 - sigma_l) * (qtlm * c_tight + qllm * c_leaky) - qlm * c_lymph
     # Capillary permeation (Eq S1 as coded): flux into the boundary species,
     # which then feeds radial point 1 without being depleted by it.
-    d/dt(vp_tumor) <- qtm * c_plasma - (qtm - qtmlm) * c_vtumor - kperm * (c_vtumor - adc_free_slab1 / eps) * vtv
-    d/dt(adc_free_slab0) <- kperm * (c_vtumor - adc_free_slab1 / eps) * vtv
+    d/dt(vp_tumor) <- qtm * c_plasma - (qtm - qtmlm) * c_vtumor - kperm * (c_vtumor - adc_free_slab1 / void_frac) * vtv
+    d/dt(adc_free_slab0) <- kperm * (c_vtumor - adc_free_slab1 / void_frac) * vtv
 
     # Every tumour species except the proliferating cells starts at zero, as
     # in the SBML file; free HER2 therefore rises to ag0 over the first hours.
 
     # Radial point 1: r = rcap + 1 * dr; diffusion scaled by the boundary compartment volume as in SBML reaction 13
     diff_slab1 <- vtv * d_ab * ((c_capwall - 2 * adc_free_slab1 + adc_free_slab2) / dr^2 + (adc_free_slab2 - c_capwall) / (2 * dr * (r_capillary + 1 * dr)))
-    bind_slab1 <- kon * adc_free_slab1 * target_free_slab1 / eps - koff * adc_bound_slab1
+    bind_slab1 <- kon * adc_free_slab1 * target_free_slab1 / void_frac - koff * adc_bound_slab1
     kill_slab1 <- kkill * (emax * mdar * adc_internal_slab1 / (ic50 + mdar * adc_internal_slab1)) * cycling_cells_slab1
     d/dt(adc_free_slab1) <- diff_slab1 - bind_slab1
     d/dt(target_free_slab1) <- kint * rbase_target * w_slab1 / (tumor_mass0 / nr) - kdeg * target_free_slab1 - bind_slab1
@@ -874,7 +874,7 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
 
     # Radial point 2: r = rcap + 2 * dr
     diff_slab2 <- d_ab * ((adc_free_slab1 - 2 * adc_free_slab2 + adc_free_slab3) / dr^2 + (adc_free_slab3 - adc_free_slab1) / (2 * dr * (r_capillary + 2 * dr)))
-    bind_slab2 <- kon * adc_free_slab2 * target_free_slab2 / eps - koff * adc_bound_slab2
+    bind_slab2 <- kon * adc_free_slab2 * target_free_slab2 / void_frac - koff * adc_bound_slab2
     kill_slab2 <- kkill * (emax * mdar * adc_internal_slab2 / (ic50 + mdar * adc_internal_slab2)) * cycling_cells_slab2
     d/dt(adc_free_slab2) <- diff_slab2 - bind_slab2
     d/dt(target_free_slab2) <- kint * rbase_target * w_slab2 / (tumor_mass0 / nr) - kdeg * target_free_slab2 - bind_slab2
@@ -888,7 +888,7 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
 
     # Radial point 3: r = rcap + 3 * dr
     diff_slab3 <- d_ab * ((adc_free_slab2 - 2 * adc_free_slab3 + adc_free_slab4) / dr^2 + (adc_free_slab4 - adc_free_slab2) / (2 * dr * (r_capillary + 3 * dr)))
-    bind_slab3 <- kon * adc_free_slab3 * target_free_slab3 / eps - koff * adc_bound_slab3
+    bind_slab3 <- kon * adc_free_slab3 * target_free_slab3 / void_frac - koff * adc_bound_slab3
     kill_slab3 <- kkill * (emax * mdar * adc_internal_slab3 / (ic50 + mdar * adc_internal_slab3)) * cycling_cells_slab3
     d/dt(adc_free_slab3) <- diff_slab3 - bind_slab3
     d/dt(target_free_slab3) <- kint * rbase_target * w_slab3 / (tumor_mass0 / nr) - kdeg * target_free_slab3 - bind_slab3
@@ -902,7 +902,7 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
 
     # Radial point 4: r = rcap + 4 * dr
     diff_slab4 <- d_ab * ((adc_free_slab3 - 2 * adc_free_slab4 + adc_free_slab5) / dr^2 + (adc_free_slab5 - adc_free_slab3) / (2 * dr * (r_capillary + 4 * dr)))
-    bind_slab4 <- kon * adc_free_slab4 * target_free_slab4 / eps - koff * adc_bound_slab4
+    bind_slab4 <- kon * adc_free_slab4 * target_free_slab4 / void_frac - koff * adc_bound_slab4
     kill_slab4 <- kkill * (emax * mdar * adc_internal_slab4 / (ic50 + mdar * adc_internal_slab4)) * cycling_cells_slab4
     d/dt(adc_free_slab4) <- diff_slab4 - bind_slab4
     d/dt(target_free_slab4) <- kint * rbase_target * w_slab4 / (tumor_mass0 / nr) - kdeg * target_free_slab4 - bind_slab4
@@ -916,7 +916,7 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
 
     # Radial point 5: r = rcap + 5 * dr
     diff_slab5 <- d_ab * ((adc_free_slab4 - 2 * adc_free_slab5 + adc_free_slab6) / dr^2 + (adc_free_slab6 - adc_free_slab4) / (2 * dr * (r_capillary + 5 * dr)))
-    bind_slab5 <- kon * adc_free_slab5 * target_free_slab5 / eps - koff * adc_bound_slab5
+    bind_slab5 <- kon * adc_free_slab5 * target_free_slab5 / void_frac - koff * adc_bound_slab5
     kill_slab5 <- kkill * (emax * mdar * adc_internal_slab5 / (ic50 + mdar * adc_internal_slab5)) * cycling_cells_slab5
     d/dt(adc_free_slab5) <- diff_slab5 - bind_slab5
     d/dt(target_free_slab5) <- kint * rbase_target * w_slab5 / (tumor_mass0 / nr) - kdeg * target_free_slab5 - bind_slab5
@@ -930,7 +930,7 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
 
     # Radial point 6: r = rcap + 6 * dr
     diff_slab6 <- d_ab * ((adc_free_slab5 - 2 * adc_free_slab6 + adc_free_slab7) / dr^2 + (adc_free_slab7 - adc_free_slab5) / (2 * dr * (r_capillary + 6 * dr)))
-    bind_slab6 <- kon * adc_free_slab6 * target_free_slab6 / eps - koff * adc_bound_slab6
+    bind_slab6 <- kon * adc_free_slab6 * target_free_slab6 / void_frac - koff * adc_bound_slab6
     kill_slab6 <- kkill * (emax * mdar * adc_internal_slab6 / (ic50 + mdar * adc_internal_slab6)) * cycling_cells_slab6
     d/dt(adc_free_slab6) <- diff_slab6 - bind_slab6
     d/dt(target_free_slab6) <- kint * rbase_target * w_slab6 / (tumor_mass0 / nr) - kdeg * target_free_slab6 - bind_slab6
@@ -944,7 +944,7 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
 
     # Radial point 7: r = rcap + 7 * dr
     diff_slab7 <- d_ab * ((adc_free_slab6 - 2 * adc_free_slab7 + adc_free_slab8) / dr^2 + (adc_free_slab8 - adc_free_slab6) / (2 * dr * (r_capillary + 7 * dr)))
-    bind_slab7 <- kon * adc_free_slab7 * target_free_slab7 / eps - koff * adc_bound_slab7
+    bind_slab7 <- kon * adc_free_slab7 * target_free_slab7 / void_frac - koff * adc_bound_slab7
     kill_slab7 <- kkill * (emax * mdar * adc_internal_slab7 / (ic50 + mdar * adc_internal_slab7)) * cycling_cells_slab7
     d/dt(adc_free_slab7) <- diff_slab7 - bind_slab7
     d/dt(target_free_slab7) <- kint * rbase_target * w_slab7 / (tumor_mass0 / nr) - kdeg * target_free_slab7 - bind_slab7
@@ -958,7 +958,7 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
 
     # Radial point 8: r = rcap + 8 * dr
     diff_slab8 <- d_ab * ((adc_free_slab7 - 2 * adc_free_slab8 + adc_free_slab9) / dr^2 + (adc_free_slab9 - adc_free_slab7) / (2 * dr * (r_capillary + 8 * dr)))
-    bind_slab8 <- kon * adc_free_slab8 * target_free_slab8 / eps - koff * adc_bound_slab8
+    bind_slab8 <- kon * adc_free_slab8 * target_free_slab8 / void_frac - koff * adc_bound_slab8
     kill_slab8 <- kkill * (emax * mdar * adc_internal_slab8 / (ic50 + mdar * adc_internal_slab8)) * cycling_cells_slab8
     d/dt(adc_free_slab8) <- diff_slab8 - bind_slab8
     d/dt(target_free_slab8) <- kint * rbase_target * w_slab8 / (tumor_mass0 / nr) - kdeg * target_free_slab8 - bind_slab8
@@ -972,7 +972,7 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
 
     # Radial point 9: r = rcap + 9 * dr
     diff_slab9 <- d_ab * ((adc_free_slab8 - 2 * adc_free_slab9 + adc_free_slab10) / dr^2 + (adc_free_slab10 - adc_free_slab8) / (2 * dr * (r_capillary + 9 * dr)))
-    bind_slab9 <- kon * adc_free_slab9 * target_free_slab9 / eps - koff * adc_bound_slab9
+    bind_slab9 <- kon * adc_free_slab9 * target_free_slab9 / void_frac - koff * adc_bound_slab9
     kill_slab9 <- kkill * (emax * mdar * adc_internal_slab9 / (ic50 + mdar * adc_internal_slab9)) * cycling_cells_slab9
     d/dt(adc_free_slab9) <- diff_slab9 - bind_slab9
     d/dt(target_free_slab9) <- kint * rbase_target * w_slab9 / (tumor_mass0 / nr) - kdeg * target_free_slab9 - bind_slab9
@@ -986,7 +986,7 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
 
     # Radial point 10: r = rcap + 10 * dr
     diff_slab10 <- d_ab * ((adc_free_slab9 - 2 * adc_free_slab10 + adc_free_slab11) / dr^2 + (adc_free_slab11 - adc_free_slab9) / (2 * dr * (r_capillary + 10 * dr)))
-    bind_slab10 <- kon * adc_free_slab10 * target_free_slab10 / eps - koff * adc_bound_slab10
+    bind_slab10 <- kon * adc_free_slab10 * target_free_slab10 / void_frac - koff * adc_bound_slab10
     kill_slab10 <- kkill * (emax * mdar * adc_internal_slab10 / (ic50 + mdar * adc_internal_slab10)) * cycling_cells_slab10
     d/dt(adc_free_slab10) <- diff_slab10 - bind_slab10
     d/dt(target_free_slab10) <- kint * rbase_target * w_slab10 / (tumor_mass0 / nr) - kdeg * target_free_slab10 - bind_slab10
@@ -1000,7 +1000,7 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
 
     # Radial point 11: r = rcap + 11 * dr
     diff_slab11 <- d_ab * ((adc_free_slab10 - 2 * adc_free_slab11 + adc_free_slab12) / dr^2 + (adc_free_slab12 - adc_free_slab10) / (2 * dr * (r_capillary + 11 * dr)))
-    bind_slab11 <- kon * adc_free_slab11 * target_free_slab11 / eps - koff * adc_bound_slab11
+    bind_slab11 <- kon * adc_free_slab11 * target_free_slab11 / void_frac - koff * adc_bound_slab11
     kill_slab11 <- kkill * (emax * mdar * adc_internal_slab11 / (ic50 + mdar * adc_internal_slab11)) * cycling_cells_slab11
     d/dt(adc_free_slab11) <- diff_slab11 - bind_slab11
     d/dt(target_free_slab11) <- kint * rbase_target * w_slab11 / (tumor_mass0 / nr) - kdeg * target_free_slab11 - bind_slab11
@@ -1014,7 +1014,7 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
 
     # Radial point 12: r = rcap + 12 * dr
     diff_slab12 <- d_ab * ((adc_free_slab11 - 2 * adc_free_slab12 + adc_free_slab13) / dr^2 + (adc_free_slab13 - adc_free_slab11) / (2 * dr * (r_capillary + 12 * dr)))
-    bind_slab12 <- kon * adc_free_slab12 * target_free_slab12 / eps - koff * adc_bound_slab12
+    bind_slab12 <- kon * adc_free_slab12 * target_free_slab12 / void_frac - koff * adc_bound_slab12
     kill_slab12 <- kkill * (emax * mdar * adc_internal_slab12 / (ic50 + mdar * adc_internal_slab12)) * cycling_cells_slab12
     d/dt(adc_free_slab12) <- diff_slab12 - bind_slab12
     d/dt(target_free_slab12) <- kint * rbase_target * w_slab12 / (tumor_mass0 / nr) - kdeg * target_free_slab12 - bind_slab12
@@ -1028,7 +1028,7 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
 
     # Radial point 13: r = rcap + 13 * dr
     diff_slab13 <- d_ab * ((adc_free_slab12 - 2 * adc_free_slab13 + adc_free_slab14) / dr^2 + (adc_free_slab14 - adc_free_slab12) / (2 * dr * (r_capillary + 13 * dr)))
-    bind_slab13 <- kon * adc_free_slab13 * target_free_slab13 / eps - koff * adc_bound_slab13
+    bind_slab13 <- kon * adc_free_slab13 * target_free_slab13 / void_frac - koff * adc_bound_slab13
     kill_slab13 <- kkill * (emax * mdar * adc_internal_slab13 / (ic50 + mdar * adc_internal_slab13)) * cycling_cells_slab13
     d/dt(adc_free_slab13) <- diff_slab13 - bind_slab13
     d/dt(target_free_slab13) <- kint * rbase_target * w_slab13 / (tumor_mass0 / nr) - kdeg * target_free_slab13 - bind_slab13
@@ -1042,7 +1042,7 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
 
     # Radial point 14: r = rcap + 14 * dr; the Krogh-wall boundary is held at zero (SBML ADC_Krogh_BC)
     diff_slab14 <- d_ab * ((adc_free_slab13 - 2 * adc_free_slab14 + 0) / dr^2 + (0 - adc_free_slab13) / (2 * dr * (r_capillary + 14 * dr)))
-    bind_slab14 <- kon * adc_free_slab14 * target_free_slab14 / eps - koff * adc_bound_slab14
+    bind_slab14 <- kon * adc_free_slab14 * target_free_slab14 / void_frac - koff * adc_bound_slab14
     kill_slab14 <- kkill * (emax * mdar * adc_internal_slab14 / (ic50 + mdar * adc_internal_slab14)) * cycling_cells_slab14
     d/dt(adc_free_slab14) <- diff_slab14 - bind_slab14
     d/dt(target_free_slab14) <- kint * rbase_target * w_slab14 / (tumor_mass0 / nr) - kdeg * target_free_slab14 - bind_slab14

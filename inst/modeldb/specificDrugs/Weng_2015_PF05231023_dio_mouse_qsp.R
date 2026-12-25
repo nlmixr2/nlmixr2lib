@@ -118,7 +118,7 @@ Weng_2015_PF05231023_dio_mouse_qsp <- function() {
     delta <- 0.48; label("Receptor occupancy at half-maximal P, delta (unitless)") # Fig 7a: 'delta 0.48 (dimensionless)'
     rho <- 3; label("Sigmoidicity of P(RO), rho (unitless)") # Fig 7a: 'rho 3 (dimensionless)'
     beta <- 1.3; label("Overfeeding exponent, beta (unitless)") # Fig 7a: 'beta 1.3 (dimensionless)'
-    eps <- 2.3; label("FGF21 energy expenditure per g body fat at P = 1, epsilon (kJ/(day*g))") # Fig 7a: 'epsilon 2.3 kJ/(day*g FFM)'; Eq 11 and the text apply it to total adipose tissue (TAT)
+    energy_expenditure_per_fat <- 2.3; label("FGF21 energy expenditure per g body fat at P = 1, epsilon (kJ/(day*g))") # Fig 7a: 'epsilon 2.3 kJ/(day*g FFM)'; Eq 11 and the text apply it to total adipose tissue (TAT)
     rmr <- fixed(0.86); label("Resting metabolic rate; fat-free mass (kJ/(day*g))") # Methods: 'measured as 0.86 kJ/(g fat free mass) [23]'
     tat_slope <- fixed(0.46); label("Slope of total adipose tissue on body weight (g/g)") # Eq 6: TAT = 0.46*BW - 9.9 g
     tat_int <- fixed(9.9); label("Intercept of total adipose tissue on body weight (g)") # Eq 6
@@ -186,7 +186,7 @@ Weng_2015_PF05231023_dio_mouse_qsp <- function() {
     fic_0 <- rmr * (bwc_0 - (tat_slope * bwc_0 - tat_int)) + kbwc * (bwc_inf - bwc_0) * ed
     fi_0 <- fic_0 * (bwc_0 / (1000 * WT_BASE))^beta
     fi <- fi_0 * peff + fic * (bwc / bw)^beta * (1 - peff)
-    de_fgf21 <- eps * peff * tat
+    de_fgf21 <- energy_expenditure_per_fat * peff * tat
     de <- fi - rmr * ffm - de_fgf21
     d/dt(bw) <- de / ed / 24
   })

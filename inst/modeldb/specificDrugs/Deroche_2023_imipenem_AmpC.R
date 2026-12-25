@@ -14,8 +14,8 @@ Deroche_2023_imipenem_AmpC <- function() {
   paper_specific_parameters <- c(
     "ec50off",
     "ec50on",
-    "tlag1",
-    "tlag2"
+    "tlag_growth_first_kill_curve",
+    "tlag_growth_second_kill_curve"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -74,15 +74,15 @@ Deroche_2023_imipenem_AmpC <- function() {
     # --- Bacterial growth (Suppl Text S1 Eqs 2, 6; Table S4) -----------------------
     knet        <- 0.684; label("Net bacterial growth rate constant k_net (1/h)")                 # Table S4, PAO1-AmpCG183D column: k_net = 0.684 /h
     log10_cfumax   <- 9.95; label("Maximal bacterial density B_max (log10 CFU/mL)")                 # Table S4, PAO1-AmpCG183D column: B_max = 9.95 log10 CFU/mL
-    tlag1       <- 2.92; label("Growth lag time during the first TKC (h)")           # Table S4, PAO1-AmpCG183D column: Tlag1 = 2.92 h
-    tlag2       <- fixed(0); label("Growth lag time during the second TKC (h)")          # Table S4, PAO1-AmpCG183D column: Tlag2 = 0 (fixed)
+    tlag_growth_first_kill_curve       <- 2.92; label("Growth lag time during the first TKC (h)")           # Table S4, PAO1-AmpCG183D column: Tlag1 = 2.92 h
+    tlag_growth_second_kill_curve       <- fixed(0); label("Growth lag time during the second TKC (h)")          # Table S4, PAO1-AmpCG183D column: Tlag2 = 0 (fixed)
 
     # --- Drug effect with adaptive resistance (Eq 1; Suppl Eqs 3-5; Table S4) ------
     emax        <- 4.71; label("Maximum effect rate constant E_max; shared across the PAO1-derived imipenem strain group (1/h)")  # Table S4 (one value per PAO1 IMI strain group): E_max = 4.71 /h
     ec50off     <- 1.86; label("IMI concn for 50% of E_max in non-adapted bacteria EC50,off (mg/L)")  # Table S4, PAO1-AmpCG183D column: EC50,off = 1.86 mg/L
     ec50on      <- 2.25; label("IMI concn for 50% of E_max in adapted bacteria EC50,on (mg/L)")       # Table S4, PAO1-AmpCG183D column: EC50,on = 2.25 mg/L
-    kon         <- 0.064; label("Adaptive-resistance development rate constant k_on; shared across the PAO1-derived imipenem strain group (1/h)")  # Table S4 (one value per PAO1 IMI strain group): k_on = 0.064 /h
-    koff        <- fixed(0); label("Reversal rate constant of adaptive resistance k_off (1/h)")  # Table S4, PAO1-AmpCG183D column: k_off = 0 (fixed)
+    k_resistance_on         <- 0.064; label("Adaptive-resistance development rate constant k_on; shared across the PAO1-derived imipenem strain group (1/h)")  # Table S4 (one value per PAO1 IMI strain group): k_on = 0.064 /h
+    k_resistance_off        <- fixed(0); label("Reversal rate constant of adaptive resistance k_off (1/h)")  # Table S4, PAO1-AmpCG183D column: k_off = 0 (fixed)
 
     # --- Residual error (additive on log10 CFU/mL; sigma2 is the variance) ---
     addSd       <- 1.0954; label("Additive residual SD on log10 CFU/mL scale (unitless)")                      # Table S4, PAO1-AmpCG183D column: sigma^2 = 1.2 (variance); SD = sqrt(sigma^2) = 1.0954
@@ -94,7 +94,7 @@ Deroche_2023_imipenem_AmpC <- function() {
     # Tlag = 0 gives Delay = 1 at t = 0 without a 0/0 singularity.
     # tad(bacteria) is the per-TKC clock (it restarts at the second-TKC
     # reinoculation event).
-    tlag  <- tlag1 * (OCC == 1) + tlag2 * (OCC == 2)
+    tlag  <- tlag_growth_first_kill_curve * (OCC == 1) + tlag_growth_second_kill_curve * (OCC == 2)
     delay <- 1 / (1 + (tlag / (tad(bacteria) + 1e-10))^20)
 
     bmax <- 10^log10_cfumax
@@ -105,8 +105,8 @@ Deroche_2023_imipenem_AmpC <- function() {
 
     d/dt(bacteria) <- knet * (1 - bacteria / bmax) * delay * bacteria -
       effect * bacteria
-    d/dt(aroff)    <- koff * aron - kon * aroff
-    d/dt(aron)     <- kon * aroff - koff * aron
+    d/dt(aroff)    <- k_resistance_off * aron - k_resistance_on * aroff
+    d/dt(aron)     <- k_resistance_on * aroff - k_resistance_off * aron
     d/dt(cdrug)    <- 0
 
     # The inoculum is supplied as a dose to `bacteria` (evid = 1 at the start

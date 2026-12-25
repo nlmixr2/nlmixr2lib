@@ -90,7 +90,7 @@ Aubry_2023_ceftazidime_avibactam_colistin_NARA1584 <- function() {
     armax_caz <- 0.730; label("Maximal reduction of the ceftazidime/avibactam Emax when all bacteria are adapted (fraction)") # Table 2 N1584: ARmax_CZA 73.0 percent (RSE 5%), as a fraction
 
     # --- Reversal of adaptive resistance (Table 2), shared by both drugs ---
-    koff <- fixed(0); label("Rate constant for reversal of adaptive resistance (1/h)") # Table 2: K_OFF 0 for every isolate; Code S2 THETA(8) (0) FIX
+    k_resistance_off <- fixed(0); label("Rate constant for reversal of adaptive resistance (1/h)") # Table 2: K_OFF 0 for every isolate; Code S2 THETA(8) (0) FIX
 
     # --- Colistin effect and adaptive resistance (Table 2; Eqs 1-4) ---
     emax_col  <- 8.78; label("Maximum kill rate constant of colistin (1/h)")                       # Table 2 N1584: Emax_CST 8.78 (RSE 23%)
@@ -142,10 +142,10 @@ Aubry_2023_ceftazidime_avibactam_colistin_NARA1584 <- function() {
     d/dt(cfu) <- (kgrow * (1 - cfu / bmax) - kill_comb) * cfu
 
     # Two-state adaptive resistance per drug (Eqs 2-3; Code S2 DADT(4)-DADT(7)).
-    d/dt(aron_caz)  <- kon_caz_i * aroff_caz - koff * aron_caz
-    d/dt(aroff_caz) <- koff * aron_caz - kon_caz_i * aroff_caz
-    d/dt(aron_col)  <- kon_col_i * aroff_col - koff * aron_col
-    d/dt(aroff_col) <- koff * aron_col - kon_col_i * aroff_col
+    d/dt(aron_caz)  <- kon_caz_i * aroff_caz - k_resistance_off * aron_caz
+    d/dt(aroff_caz) <- k_resistance_off * aron_caz - kon_caz_i * aroff_caz
+    d/dt(aron_col)  <- kon_col_i * aroff_col - k_resistance_off * aron_col
+    d/dt(aroff_col) <- k_resistance_off * aron_col - kon_col_i * aroff_col
 
     # Initial conditions (Code S2 A_0): inoculum, all bacteria non-adapted.
     cfu(0) <- 10^log10_cfu0

@@ -126,7 +126,7 @@ Santurio_2025_cart_crs_qsp <- function() {
     label("Activation (engraftment) rate of injected CAR-T cells; eta (1/day)") # S3 Table, patient M44 eta = 0.0011
     lkappa <- log(3.9881)
     label("Expansion rate of CAR-T expander cells; kappa (1/day)") # S3 Table, patient M44 kappa = 3.9881
-    leps <- log(0.0101)
+    lk_memory_formation <- log(0.0101)
     label("Rate of long-term (persister) memory formation; epsilon (1/day)") # S3 Table, patient M44 epsilon = 0.0101
     lmui <- log(7.4764)
     label("Death/distribution rate of injected CAR-T cells; muI (1/day)") # S3 Table, patient M44 muI = 7.4764
@@ -192,7 +192,7 @@ Santurio_2025_cart_crs_qsp <- function() {
   model({
     eta <- exp(leta)
     kappa <- exp(lkappa)
-    eps <- exp(leps)
+    k_memory_formation <- exp(lk_memory_formation)
     muI <- exp(lmui)
     muE <- exp(lmue)
     muP <- exp(lmup)
@@ -236,8 +236,8 @@ Santurio_2025_cart_crs_qsp <- function() {
     # CAR-T cell phenotypes (Eqs 1-3)
     d/dt(CI) <- -eta * Ftp * CI - muI * CI
     d/dt(CE) <- eta * Ftp * CI + prolif_CE -
-      eps * (1 - Ftp) * CE + theta * Ftp * CP - muE * CE
-    d/dt(CP) <- eps * (1 - Ftp) * CE - theta * Ftp * CP - muP * CP
+      k_memory_formation * (1 - Ftp) * CE + theta * Ftp * CP - muE * CE
+    d/dt(CP) <- k_memory_formation * (1 - Ftp) * CE - theta * Ftp * CP - muP * CP
 
     # Antigen-positive and antigen-negative tumor cells (Eqs 6-7)
     d/dt(TP) <- grow_TP - gamma * satB * TP

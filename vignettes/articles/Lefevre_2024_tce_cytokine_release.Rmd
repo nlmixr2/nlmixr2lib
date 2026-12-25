@@ -101,7 +101,7 @@ all three packaged models.
 | IL-6 QSP | `h_act` | `2` | `unitless` | Fixed (calibrated) | Table 1 |
 | TNF QSP | `h_act` | `3.5` | `unitless` | Fixed (calibrated) | Supplementary Table S.II |
 | IL-6 & TNF QSP | `ec50_act` | `1` | `ug/mL` | Fixed (calibrated) | Table 1 |
-| IL-6 & TNF QSP | `k_delay` | `2.5` | `1/h` | Fixed | Table 1 (adapted from Li et al. and Friberg et al.) |
+| IL-6 & TNF QSP | `k_desensitization` | `2.5` | `1/h` | Fixed | Table 1 (adapted from Li et al. and Friberg et al.) |
 | IL-6 QSP | `rbase_il6` | `10` | `pg/mL` | Fixed | Eq 7 (`Cyt(t=0) = 10 pg/mL`) & Table 1 (`kin,cyt = 10 * kdeg,cyt`) |
 | TNF QSP | `rbase_tnf` | `4.4` | `pg/mL` | Fixed | Supplementary Table S.II (`TNFa,baseline = 4.4 pg/mL`) |
 | IL-6 & TNF QSP | `kdeg_cyt` | `0.41` | `1/h` | Fixed | Table 1 (Frances et al. 2022, cynomolgus monkey) |
@@ -136,7 +136,7 @@ all three packaged models.
 | Eq 6 | `il2_effect` | `1/h` | `k_il2` (`1/h`) `*` dimensionless inhibition on `et_ratio = t_total / tumor_total` | Main text Eq 6 |
 | Eq 7 | `d/dt(il6)` / `d/dt(tnf)` | `pg/mL/h` | `kin_cyt * (1 + fKCyt) - kdeg_cyt * state`, where `kin_cyt = rbase * kdeg_cyt` (`pg/mL * 1/h = pg/mL/h`) | Main text Eq 7 |
 | Eq 8 | `fKCyt` | `unitless` | `emax_cyt` (`1/(cells/uL)^2`) `*` Hill ratio (`unitless`) `* tactdelay5^2` (`(cells/uL)^2`) | Main text Eq 8 |
-| Eq 9 | `d/dt(tdesens)` | `cells/uL/h` | `k_delay * tactdelay5 - k_apop * tdesens + il2_effect * tdesens` | Main text Eq 9 |
+| Eq 9 | `d/dt(tdesens)` | `cells/uL/h` | `k_desensitization * tactdelay5 - k_apop * tdesens + il2_effect * tdesens` | Main text Eq 9 |
 | Eq 10-13 | `d/dt(cycling_cells)`, `d/dt(damaged_cells1..3)` | `cells/uL/h` | `(kg - fKkill) * cycling_cells` (`1/h * cells/uL`); transit at `kdelay_tumor` (`1/h`) | Main text Eqs 10-13 |
 | Eq 14-15 | `fKkill` | `1/h` | `emax_kill` (`1/(cells/uL)/h`) `*` Hill ratio (`unitless`) `* t_kill` (`cells/uL`) | Main text Eqs 14-15 |
 | Eq S2 | `d/dt(precursor1)` | `pg/mL/h` | `kpin` (`pg/mL/h`) `- kpout * fKCyt_pool * precursor1` (`1/h * 1 * pg/mL`) | Supp Eq S2 |
@@ -514,7 +514,7 @@ eval_cmax_ratio <- function(theta_vec) {
 base_ratio <- eval_cmax_ratio(base_pars)
 sa_params <- c(
   "h_act", "alpha_cyt", "k_apop", "ec50_act", "emax_act",
-  "kin_naive", "ec50_cyt", "emax_cyt", "k_delay", "kdeg_cyt", "h_cyt"
+  "kin_naive", "ec50_cyt", "emax_cyt", "k_desensitization", "kdeg_cyt", "h_cyt"
 )
 
 sa_df <- dplyr::bind_rows(lapply(sa_params, function(p) {

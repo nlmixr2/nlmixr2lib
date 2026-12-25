@@ -69,8 +69,8 @@ Mohamed_2012_gentamicin <- function() {
 
     # --- Adaptive-resistance binding model (Table 1) -------------------------
     ar50    <- 0.113         ; label("AR_on value at which E_max is reduced by 50% (unitless)")             # Table 1: AR_50 = 0.113 (95% CI 0.0983-0.146)
-    kon     <- 0.0426        ; label("Rate constant for development of adaptive resistance (L/(mg*h))")     # Table 1: k_on = 0.0426 (95% CI 0.0376-0.0478)
-    koff    <- fixed(0.0139) ; label("Rate constant for return to susceptibility; ~50 h half-life (1/h)") # Table 1: k_off = 0.0139 (fix; ln(2)/0.0139 ~= 49.9 h)
+    k_resistance_on     <- 0.0426        ; label("Rate constant for development of adaptive resistance (L/(mg*h))")     # Table 1: k_on = 0.0426 (95% CI 0.0376-0.0478)
+    k_resistance_off    <- fixed(0.0139) ; label("Rate constant for return to susceptibility; ~50 h half-life (1/h)") # Table 1: k_off = 0.0139 (fix; ln(2)/0.0139 ~= 49.9 h)
 
     # --- Initial bacterial inoculum (typical value used in the paper's predictions) ---
     s0      <- 4.83e5        ; label("Initial susceptible-bacteria inoculum S(0) (CFU/mL)")                 # Methods: avg of all experimental start inocula 4.83e5; predictions used this value
@@ -119,8 +119,8 @@ Mohamed_2012_gentamicin <- function() {
     # 5. Adaptive-resistance binding model (Eqs 6-7). Gentamicin drives
     #    transfer from ar_off to ar_on at rate kon * cgent * ar_off; the
     #    reverse first-order rate koff drives return to susceptibility.
-    d/dt(ar_off) <- -kon * cgent * ar_off + koff * ar_on
-    d/dt(ar_on)  <- +kon * cgent * ar_off - koff * ar_on
+    d/dt(ar_off) <- -k_resistance_on * cgent * ar_off + k_resistance_off * ar_on
+    d/dt(ar_on)  <- +k_resistance_on * cgent * ar_off - k_resistance_off * ar_on
 
     # 6. Gentamicin concentration in the in-vitro flask (paper Methods).
     #    The user adds gentamicin to cgent via dosing events; kel is set

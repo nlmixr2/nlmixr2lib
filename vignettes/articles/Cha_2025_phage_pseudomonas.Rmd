@@ -216,7 +216,7 @@ solve_invivo <- function(dose_pfu, eps_scale, end = 60) {
   ev <- rxode2::et(amt = pa, cmt = "PA")
   ev <- rxode2::et(ev, amt = pb, cmt = "PB")
   ev <- rxode2::et(ev, seq(0, end, 0.5))
-  rxode2::rxSolve(mod_invivo, ev, params = c(eps = eps0 * eps_scale),
+  rxode2::rxSolve(mod_invivo, ev, params = c(kkill_immune = eps0 * eps_scale),
                   returnType = "data.frame")
 }
 

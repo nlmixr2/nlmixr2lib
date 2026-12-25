@@ -69,7 +69,7 @@ The model structure follows Figure 1 and Equations 1-7 of the main text.
 | `emax0` (max kill rate at zero AR) | 51.0 /h | Table 1 |
 | `ec50` (gentamicin EC50) | 9.93 mg/L | Table 1 |
 | `ar50` (AR_on at half-max E_max inhibition) | 0.113 | Table 1 |
-| `kon` (AR development rate constant) | 0.0426 L/(mg*h) | Table 1 |
+| `k_resistance_on` (AR development rate constant) | 0.0426 L/(mg*h) | Table 1 |
 | `koff` (return-to-susceptibility rate constant; fixed) | 0.0139 /h | Table 1 (fix) |
 | `s0` (initial inoculum used in predictions) | 4.83e5 CFU/mL | Methods (average across experiments) |
 | `lkel` (log in-vitro flask elimination; fixed input) | log(0.037) default | Methods (set to 0 for static, 0.33 then 0.037 /h for dynamic) |
@@ -87,7 +87,7 @@ The model structure follows Figure 1 and Equations 1-7 of the main text.
 | `ar_off, ar_on` | adaptive-resistance binding-model states | unitless (mass-balance 1) |
 | `cgent` | gentamicin concentration in flask | mg/L |
 | `kgrowth, kdeath, kel = exp(lkel), drug, emax, emax0, ksr` | rate constants | 1/h |
-| `kon` | binding on-rate | L/(mg*h) |
+| `k_resistance_on` | binding on-rate | L/(mg*h) |
 | `koff` | binding off-rate | 1/h |
 | `ec50` | half-effect concentration | mg/L |
 | `ar50` | half-effect AR_on level | unitless |
@@ -137,7 +137,7 @@ data.frame(
 ## 2. Adaptive-resistance half-lives at constant gentamicin
 
 For first-order saturation of `ar_on` toward its steady state, the relaxation
-rate is `kon * C + koff` and the half-time is `ln(2) / (kon * C + koff)`. The
+rate is `k_resistance_on * C + koff` and the half-time is `ln(2) / (k_resistance_on * C + koff)`. The
 paper reports concentration-dependent half-lives of 16, 4, and 1 h at constant
 gentamicin concentrations of 1, 4, and 16 mg/L (Mohamed 2012 Discussion). The
 binding-model arithmetic reproduces the 4-mg/L and 16-mg/L values closely; at
@@ -147,12 +147,12 @@ estimate, reflecting that at low C the off-rate dominates and the published
 analytically.
 
 ```{r ar-halflife}
-kon  <- 0.0426
-koff <- 0.0139
+k_resistance_on  <- 0.0426
+k_resistance_off <- 0.0139
 data.frame(
   C_mgL = c(1, 4, 16),
-  rate_per_h = kon * c(1, 4, 16) + koff,
-  half_life_h_model = log(2) / (kon * c(1, 4, 16) + koff),
+  rate_per_h = k_resistance_on * c(1, 4, 16) + k_resistance_off,
+  half_life_h_model = log(2) / (k_resistance_on * c(1, 4, 16) + k_resistance_off),
   half_life_h_paper = c(16, 4, 1)
 ) |>
   knitr::kable(digits = 2,

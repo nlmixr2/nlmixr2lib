@@ -49,8 +49,8 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     "virus_mut"
   )
   paper_specific_parameters <- c(
-    "lklp",
-    "lkpl1",
+    "lk_peripheral_plasma",
+    "lk_plasma_peripheral",
     "log10paf",
     "log10phi",
     "log10pi",
@@ -225,11 +225,11 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     # model: population PK values were assigned to every simulated subject.
     lka <- fixed(log(21.7626))
     label("First-order absorption rate ka (1/day)") # Table S1: ka_pop = 21.763 /day
-    lklp <- fixed(log(1.30550))
+    lk_peripheral_plasma <- fixed(log(1.30550))
     label("Peripheral-to-plasma transfer rate kLP (1/day)") # Table S1: kLP_pop = 1.3055 /day
     lkcl <- fixed(log(19.0391))
     label("Plasma elimination rate kCL (1/day)") # Table S1: kCL_pop = 19.039 /day
-    lkpl1 <- fixed(log(324.14))
+    lk_plasma_peripheral <- fixed(log(324.14))
     label("Dose coefficient of the plasma-to-peripheral rate kPL, evaluated at 1 mg (1/day)") # Table S1 (800 mg row): kPL1 = 324.14; kPL = kPL1*Dose^alpha
     alpha <- fixed(-1.01304)
     label("Dose exponent of the plasma-to-peripheral rate alpha (unitless)") # Table S1: alpha = -1.013
@@ -298,12 +298,12 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
 
     # Molnupiravir PK (no IIV)
     ka <- exp(lka)
-    klp <- exp(lklp)
+    k_peripheral_plasma <- exp(lk_peripheral_plasma)
     kcl <- exp(lkcl)
-    kpl1 <- exp(lkpl1)
+    k_plasma_peripheral <- exp(lk_plasma_peripheral)
     v_plasma <- exp(lv_plasma)
     # Dose-dependent plasma-to-peripheral rate (Supplemental Table 1)
-    kpl <- kpl1 * DOSE_MOLNUPIRAVIR_MG^alpha
+    kpl <- k_plasma_peripheral * DOSE_MOLNUPIRAVIR_MG^alpha
 
     # Plasma concentration in uMol; convert amount (mg) in vol (mL) with the
     # molar mass (deposit: conc = central*1e6/Vol/MolMass)
@@ -325,8 +325,8 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
 
     # PK (Equation 2): depot -> central -> peripheral1
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot + klp * peripheral1 - (kcl + kpl) * central
-    d/dt(peripheral1) <- kpl * central - klp * peripheral1
+    d/dt(central) <- ka * depot + k_peripheral_plasma * peripheral1 - (kcl + kpl) * central
+    d/dt(peripheral1) <- kpl * central - k_peripheral_plasma * peripheral1
 
     # Viral dynamics (Equations 1A-1D with the Equation 4 production split)
     d/dt(target) <- -beta * target * virus - phi * infected * target + rho * refractory

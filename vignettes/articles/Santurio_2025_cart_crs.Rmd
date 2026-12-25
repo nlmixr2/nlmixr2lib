@@ -115,7 +115,7 @@ st <- tibble::tribble(
   ~Parameter, ~Value, ~Unit, ~Meaning, ~Source,
   "eta",    "0.0011",   "1/day",        "Injected CAR-T activation rate",       "S3 Table (M44)",
   "kappa",  "3.9881",   "1/day",        "Expander CAR-T expansion rate",        "S3 Table (M44)",
-  "eps",    "0.0101",   "1/day",        "Persister (memory) formation rate",    "S3 Table (M44)",
+  "k_memory_formation",    "0.0101",   "1/day",        "Persister (memory) formation rate",    "S3 Table (M44)",
   "muI",    "7.4764",   "1/day",        "Injected CAR-T death/distribution",    "S3 Table (M44)",
   "muE",    "0.3697",   "1/day",        "Expander CAR-T death/exhaustion",      "S3 Table (M44)",
   "muP",    "0.0046",   "1/day",        "Persister CAR-T death",                "S3 Table (M44)",

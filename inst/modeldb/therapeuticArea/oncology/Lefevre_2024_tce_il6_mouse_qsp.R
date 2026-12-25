@@ -44,7 +44,7 @@ Lefevre_2024_tce_il6_mouse_qsp <- function() {
   paper_specific_parameters <- c(
     "alpha_cyt",
     "k_apop",
-    "k_delay",
+    "k_desensitization",
     "k_il2",
     "kdelay_tumor"
   )
@@ -179,7 +179,7 @@ Lefevre_2024_tce_il6_mouse_qsp <- function() {
     emax_act <- fixed(1.5); label("Maximum T-cell activation rate constant; calibrated (1/h)") # Table 1: Emax,act = 1.5 1/h
     h_act <- fixed(2); label("Hill coefficient for T-cell activation signal; calibrated (unitless)") # Table 1: hact = 2
     ec50_act <- fixed(1); label("TCE plasma concentration for half-maximal T-cell activation; calibrated (ug/mL)") # Table 1: EC50act = 1 ug/mL
-    k_delay <- fixed(2.5); label("First-order transit and desensitization rate constant between activated T-cell states; adapted from Li et al. and Friberg et al. (1/h)") # Table 1: kdelay = 2.5 1/h
+    k_desensitization <- fixed(2.5); label("First-order transit and desensitization rate constant between activated T-cell states; adapted from Li et al. and Friberg et al. (1/h)") # Table 1: kdelay = 2.5 1/h
 
     # Cytokine release -- IL-6 (Table 1; cynomolgus monkey turnover + calibrated release)
     rbase_il6 <- fixed(10); label("Baseline plasma IL-6 concentration; from Frances et al. 2022 (pg/mL)") # Eq 7 & Table 1: Cyt(t=0) = 10 pg/mL, kin,cyt = 10 * kdeg,cyt
@@ -243,17 +243,17 @@ Lefevre_2024_tce_il6_mouse_qsp <- function() {
 
     # Equations 2, 4, 5, 9: T-cell activation, 5-transit delay, proliferation, and desensitization
     d/dt(tnaive) <- kin_naive - (k_apop + fKact) * tnaive
-    d/dt(tactdelay1) <- fKact * tnaive - k_delay * tactdelay1 -
+    d/dt(tactdelay1) <- fKact * tnaive - k_desensitization * tactdelay1 -
       k_apop * tactdelay1 + il2_effect * tactdelay1
-    d/dt(tactdelay2) <- k_delay * (tactdelay1 - tactdelay2) -
+    d/dt(tactdelay2) <- k_desensitization * (tactdelay1 - tactdelay2) -
       k_apop * tactdelay2 + il2_effect * tactdelay2
-    d/dt(tactdelay3) <- k_delay * (tactdelay2 - tactdelay3) -
+    d/dt(tactdelay3) <- k_desensitization * (tactdelay2 - tactdelay3) -
       k_apop * tactdelay3 + il2_effect * tactdelay3
-    d/dt(tactdelay4) <- k_delay * (tactdelay3 - tactdelay4) -
+    d/dt(tactdelay4) <- k_desensitization * (tactdelay3 - tactdelay4) -
       k_apop * tactdelay4 + il2_effect * tactdelay4
-    d/dt(tactdelay5) <- k_delay * (tactdelay4 - tactdelay5) -
+    d/dt(tactdelay5) <- k_desensitization * (tactdelay4 - tactdelay5) -
       k_apop * tactdelay5 + il2_effect * tactdelay5
-    d/dt(tdesens) <- k_delay * tactdelay5 - k_apop * tdesens + il2_effect * tdesens
+    d/dt(tdesens) <- k_desensitization * tactdelay5 - k_apop * tdesens + il2_effect * tdesens
 
     # Equation 7: Plasma IL-6 turnover (pg/mL)
     d/dt(il6) <- kin_cyt * (1 + fKCyt) - kdeg_cyt * il6

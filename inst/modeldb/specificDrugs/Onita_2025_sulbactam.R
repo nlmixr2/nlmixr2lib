@@ -165,7 +165,7 @@ Onita_2025_sulbactam <- function() {
     wtref <- fixed(22.45)
     label("Reference body weight for allometric normalisation (kg)")  # Onita 2025 Table S1 footnote a: "Median as body weight in 122 subjects"
 
-    ageref <- fixed(8)
+    age_ref <- fixed(8)
     label("Reference age for allometric normalisation (year)")  # Onita 2025 Table S1 footnote b: "Median as age in 122 subjects"
 
     # ================================================================
@@ -209,7 +209,7 @@ Onita_2025_sulbactam <- function() {
     # 1. Individual parameters with covariate effects
     #    Onita 2025 Table S1 parameter equations.
     # ------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (WT / wtref)^e_wt_cl * (AGE / ageref)^e_age_cl
+    cl <- exp(lcl + etalcl) * (WT / wtref)^e_wt_cl * (AGE / age_ref)^e_age_cl
     vc <- exp(lvc + etalvc) * (WT / wtref)^e_wt_vc
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)

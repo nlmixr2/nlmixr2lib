@@ -183,7 +183,7 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     label("Quinine hepatic CYP3A4 intrinsic-clearance base (CLinvitro*Abundance); decoded model Note, back-calc from in-vivo CL 4.86 L/h (Table S6), fm,CYP3A4=0.44 (not stated)")
     clint_hepatic_ugt1a1 <- fixed(14.22)
     label("Quinine hepatic UGT1A1 intrinsic-clearance base; decoded model Note, fm,UGT1A1=0.56 (not stated)")
-    ki3a4 <- fixed(17.84)
+    ki_3a4 <- fixed(17.84)
     label("Quinine CYP3A4 competitive-inhibition constant; Table S6 Ki3A4 = 12.65 mg/L; decoded as-run 17.84 (mg/L)")
     vd_correct_fact <- fixed(0.5)
     label("Quinine Vss correction factor; decoded SimBiology 'Vd_correct_fact' = 0.5 (unitless)")
@@ -474,7 +474,7 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     fInh2B6_pb <- 1+(liver_pb/v_liver/ki2b6)
     Abundance_CYP2B6active <- Abundance_CYP2B6*fInd2B6_pb/fInh2B6_pb
     fInd3A4_pb <- (1+ (emax_3a4_pb*liver_pb/v_liver)/(ec503a4_pb+(liver_pb/v_liver)))
-    fInh3A4 <- 1+(liver/v_liver/ki3a4)
+    fInh3A4 <- 1+(liver/v_liver/ki_3a4)
     fIndUGT1A1 <- (1+ (ecmax_ugt1a1*liver_pb/v_liver)/(ec50ugt1a1+(liver_pb/v_liver)))
     Abundance_CYP3A4active_pb <- Abundance_CYP3A4/fInh3A4
     fInd2C19 <- 1+ (ecmax_2c19*liver_pb/v_liver)/(ec502c19+(liver_pb/v_liver))

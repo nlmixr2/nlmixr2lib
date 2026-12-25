@@ -2201,6 +2201,7 @@ emax_2b6_pb
 emax_2c8_pb
 emax_3a4_pb
 emax_cip
+emax_cl
 emax_cst_r_lab
 emax_cst_s
 emax_cstpr
@@ -2229,6 +2230,7 @@ emaxt_neut
 emba
 emin
 emmx
+energy_expenditure_per_fat
 enhancement
 enterocytes
 enz_ak2
@@ -3473,7 +3475,6 @@ hb_ss
 hba1c_kin
 hba1c_limit
 hba1c_ratio
-hba1climit
 hbd
 hbsag50_ifna
 hbsag_per_hbv
@@ -4394,6 +4395,7 @@ k_mdsc_death
 k_mdsc_mig
 k_mdsc_rec
 k_mek_erk1_2
+k_memory_formation
 k_metab
 k_metab_m1
 k_metab_m2
@@ -4468,6 +4470,8 @@ k_ref_height
 k_reg
 k_renal_sens
 k_res
+k_resistance_off
+k_resistance_on
 k_retics_to_rbcm
 k_ring_decay
 k_ros_at2
@@ -5080,7 +5084,6 @@ khyd_tum
 ki
 ki2b6
 ki2c8
-ki3a4
 ki_1a2
 ki_2b6
 ki_3a
@@ -5161,6 +5164,7 @@ kill_max
 kill_maxdec
 kill_nofap
 killc50
+kin_fpd
 kin_ocgam
 kin_rnkgam
 kinact_mdz
@@ -5203,6 +5207,7 @@ kkill_cip
 kkill_fof
 kkill_imi_r
 kkill_imi_s
+kkill_immune
 kkill_ipm
 kkill_ir_ags
 kkill_mem
@@ -5767,7 +5772,6 @@ koffc
 koffc_col
 koffm_mero
 koffn
-koffr
 kofft
 koffw
 kon
@@ -5935,9 +5939,9 @@ koncp_col_aru
 konevolo
 konma_mero_atcc
 konmp_mero_aru
-konr
 konrg
 kout_bmdls
+kout_fpd
 kout_opg
 kout_rnk
 kout_tgf0
@@ -7073,10 +7077,8 @@ lendo
 lendo_lympho_lifespan_d
 lendo_lympho_per_l
 lendoscale
-leps
 leps_ab
 leps_mmae
-leps_np
 leps_pl
 leqtp
 let50
@@ -7817,6 +7819,7 @@ lk_m8m_m8c
 lk_m8m_out
 lk_macro
 lk_medium_intracellular
+lk_memory_formation
 lk_mins
 lk_mpn_pbmc
 lk_mpro
@@ -9640,7 +9643,6 @@ lr_chronic
 lr_cl_k
 lr_cl_szc
 lr_d
-lr_dif
 lr_eb
 lr_ei
 lr_ent
@@ -9728,6 +9730,7 @@ lrdens_rest
 lrdens_spleen
 lrdens_tumor
 lrdiet
+lrdif
 lre
 lre50_hgp
 lreg50
@@ -9908,7 +9911,6 @@ lsdex
 lsdk
 lsdox
 lsf
-lsf_kp
 lsfkp
 lsfkp_endox
 lsfkp_ndmtam
@@ -10467,6 +10469,8 @@ lvmtr
 lvno2_p
 lvno3_p
 lvo50_vl
+lvoid_frac
+lvoid_frac_np
 lvp_glucose
 lvpcpc
 lvperipheral
@@ -12922,7 +12926,6 @@ teffck_tquies_recruit_ec50
 teffck_tquies_recruit_emax
 temp_body
 temp_k
-tempk
 tend
 tend_pulse
 tequil
@@ -13049,6 +13052,7 @@ tissopt
 tissuedensity
 titer_blood
 titer_kidney
+titre_ratio_ve50
 tk01
 tk02
 tkelvin
@@ -13056,6 +13060,8 @@ tlag
 tlag1
 tlag2
 tlag50
+tlag_growth_first_kill_curve
+tlag_growth_second_kill_curve
 tm50_cl
 tm50_cl_renal
 tm50_f
@@ -13754,6 +13760,7 @@ vnb
 vnlp
 vnt
 void_frac
+void_frac_mmae
 vol
 vol_a_e
 vol_a_s

@@ -354,7 +354,7 @@ Baron_2016_empagliflozin <- function() {
     # Baron 2016 Table S4 estimates only the ratio kHbA1cin / kHbA1cout (= 0.466) and
     # kHbA1cout itself; kHbA1cin is derived inside model() as kHbA1cin = ratio * kHbA1cout.
     hba1c_ratio <- 0.466; label("Ratio kHbA1cin / kHbA1cout; mmol/L glucose to % HbA1c production-elimination ratio (%/(mmol/L))")  # Table S4 Ratio = 0.466
-    hba1climit  <- 3.99;  label("HbA1c boundary condition HbA1climit, Studies 6-10 (%)")  # Table S4 HbA1climit (Studies 6-10) = 3.99 %
+    hba1c_limit  <- 3.99;  label("HbA1c boundary condition HbA1climit, Studies 6-10 (%)")  # Table S4 HbA1climit (Studies 6-10) = 3.99 %
     lkhba1cout  <- log(1.59e-3); label("Typical first-order HbA1c elimination rate kHbA1cout (1/h)")  # Table S4 TV_kHbA1cout = 1.59e-3 1/h (~ half-life 2.6 weeks)
 
     # kHbA1cout covariate effects
@@ -511,9 +511,9 @@ Baron_2016_empagliflozin <- function() {
                  khba1cout_met^CONMED_METFORMIN
 
     kHbA1cin <- hba1c_ratio * kHbA1cout
-    hba1c_init <- hba1climit + hba1c_ratio * bfpg_indiv
+    hba1c_init <- hba1c_limit + hba1c_ratio * bfpg_indiv
 
-    d/dt(hba1c) <- kHbA1cin * glucose - kHbA1cout * hba1c * (1 - hba1climit / hba1c)
+    d/dt(hba1c) <- kHbA1cin * glucose - kHbA1cout * hba1c * (1 - hba1c_limit / hba1c)
     hba1c(0)    <- hba1c_init
 
     # ---- Observations and residual error ----

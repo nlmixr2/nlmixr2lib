@@ -227,8 +227,8 @@ Mohamed_2012_colistin <- function() {
     ec50_kill <- fixed(2.9);    label("Unbound colistin for 50% Emax (mg/L)")             # Methods, Predictions of bacterial kill
     kgrow     <- fixed(0.99);   label("Bacterial growth rate constant (1/h)")             # Methods, Predictions of bacterial kill
     kdeath    <- fixed(0.18);   label("Natural bacterial death rate constant (1/h)")      # Methods, Predictions of bacterial kill
-    konr      <- fixed(6.0e-5); label("Colistin-driven emergence of resistance (L/mg/h)") # Methods, Predictions of bacterial kill
-    koffr     <- fixed(0.15);   label("Reversal of resistance rate constant (1/h)")       # Methods, Predictions of bacterial kill
+    k_resistance_on      <- fixed(6.0e-5); label("Colistin-driven emergence of resistance (L/mg/h)") # Methods, Predictions of bacterial kill
+    k_resistance_off     <- fixed(0.15);   label("Reversal of resistance rate constant (1/h)")       # Methods, Predictions of bacterial kill
     cfumax    <- fixed(1.8e8);  label("Maximum bacterial count at stationary phase (CFU/mL)") # Methods, Predictions of bacterial kill
     cfu0      <- fixed(4.5e5);  label("Initial inoculum (CFU/mL)")                        # Methods, Predictions of bacterial kill
   })
@@ -270,10 +270,10 @@ Mohamed_2012_colistin <- function() {
     # ----- Bulitta semimechanistic bacterial-kill model -----
     plat    <- 1.0 - (bact_s + bact_r) / cfumax
     kill    <- emax_kill * Cu_col / (ec50_kill + Cu_col)
-    SR_rate <- konr * Cu_col                          # S -> R rate constant (1/h)
+    SR_rate <- k_resistance_on * Cu_col                          # S -> R rate constant (1/h)
 
-    d/dt(bact_s) <- kgrow * plat * bact_s - kdeath * bact_s - kill * bact_s - SR_rate * bact_s + koffr * bact_r
-    d/dt(bact_r) <-                       - kdeath * bact_r                + SR_rate * bact_s - koffr * bact_r
+    d/dt(bact_s) <- kgrow * plat * bact_s - kdeath * bact_s - kill * bact_s - SR_rate * bact_s + k_resistance_off * bact_r
+    d/dt(bact_r) <-                       - kdeath * bact_r                + SR_rate * bact_s - k_resistance_off * bact_r
 
     bact_s(0) <- cfu0
     bact_r(0) <- 0.0

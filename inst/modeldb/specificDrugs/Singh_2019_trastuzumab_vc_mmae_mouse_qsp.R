@@ -217,8 +217,8 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
     perm_mmae <- fixed(21000); label("Vascular permeability of MMAE PDrug (um/day)") # Table 1: 21000
     dif <- fixed(0.022); label("Diffusivity of T-vc-MMAE DADC (cm^2/day)") # Table 1: 0.022
     dif_mmae <- fixed(0.25); label("Diffusivity of MMAE DDrug (cm^2/day)") # Table 1: 0.25
-    eps <- fixed(0.24); label("Tumor void fraction for T-vc-MMAE epsilonADC (unitless)") # Table 1: 0.24
-    eps_mmae <- fixed(0.44); label("Tumor void fraction for MMAE epsilonDrug (unitless)") # Table 1: 0.44
+    void_frac <- fixed(0.24); label("Tumor void fraction for T-vc-MMAE epsilonADC (unitless)") # Table 1: 0.24
+    void_frac_mmae <- fixed(0.44); label("Tumor void fraction for MMAE epsilonDrug (unitless)") # Table 1: 0.44
 
     # ---- Single-cell disposition (Table 1, fixed from refs [11,14]; per hour) ----
     kon <- fixed(0.03); label("ADC-HER2 association rate KonADC (1/nM/h)") # Table 1: 0.03 [14]
@@ -311,18 +311,18 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
     kx_mmae <- 2 * perm_mmae * r_capillary / r_krogh^2 + 6 * dif_mmae / rtumor^2
 
     c_adc <- central / vc # nM
-    ex_adc <- (c_adc - adc_ex_tumor / eps) * kx_adc # nM/day over tumor volume
-    c_mmae_tumor_ex <- mmae_ex_tumor / (tv * eps_mmae) # nM in tumor interstitium
+    ex_adc <- (c_adc - adc_ex_tumor / void_frac) * kx_adc # nM/day over tumor volume
+    c_mmae_tumor_ex <- mmae_ex_tumor / (tv * void_frac_mmae) # nM in tumor interstitium
     ex_mmae <- (mmae_central - c_mmae_tumor_ex) * kx_mmae # nM/day over tumor volume
 
     # HER2 binding per cell (molecules/cell/day), Eqs (8)/(10)
-    bind_adc <- kon_d * adc_ex_tumor / eps * (ag_ex - adc_bound_cell) -
+    bind_adc <- kon_d * adc_ex_tumor / void_frac * (ag_ex - adc_bound_cell) -
       koff_d * adc_bound_cell
     # Tubulin binding per cell (molecules/cell/day), Eqs (12)/(13)
     bind_tub <- kon_tub_cell * mmae_free_cell * (tub_tot_cell - mmae_tub_cell) -
       koff_tub_d * mmae_tub_cell
     # MMAE influx into one cell (molecules/cell/day), Eq (12)
-    influx_cell <- kin_d * (vcell / (tv * eps_mmae)) * (mmae_ex_tumor / sf)
+    influx_cell <- kin_d * (vcell / (tv * void_frac_mmae)) * (mmae_ex_tumor / sf)
     # Cells leaving the last death-transit compartment (cells/day), Eqs (22)-(23)
     death_cells <- tumor4 / tau * 1e5
 

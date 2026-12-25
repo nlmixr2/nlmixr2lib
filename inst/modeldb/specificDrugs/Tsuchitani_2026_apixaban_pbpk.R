@@ -232,7 +232,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     label("Passive diffusion clearance per unit membrane surface area in renal cells (L/h/m^2)")                  # Table 1 P_d, median 3.4e-07
     lps_dif_ent_be <- log(5.88)
     label("Passive diffusion clearance across the enterocyte basolateral membrane (L/h)")                         # Table 1 PS_difentBE, median 5.88
-    lsf_kp <- log(0.235)
+    lsfkp <- log(0.235)
     label("Scaling factor applied to every tissue-to-blood partition coefficient (unitless)")                     # Table 1 SF, median 0.235
     vmax_ratio_cyp <- 0.00165
     label("Intestinal-to-hepatic expression ratio of CYP3A4 (unitless)")                                          # Table 1 VmaxtoliverCYP, median 0.00165
@@ -442,7 +442,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     lr_renal <- exp(llr_renal)
     p_d <- exp(lp_d)
     ps_dif_ent_be <- exp(lps_dif_ent_be)
-    sf_kp <- exp(lsf_kp)
+    sfkp <- exp(lsfkp)
     pc_adipose <- exp(lpc_adipose)
     pc_muscle <- exp(lpc_muscle)
     pc_skin <- exp(lpc_skin)
@@ -576,16 +576,16 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     d/dt(central) <- (depot_iv * k_dose +
       q_liver * (is_liver5 - central) -
       q_renal * central + q_renal * blood_cd -
-      q_muscle * (central - muscle / pc_muscle / sf_kp) -
-      q_skin * (central - skin / pc_skin / sf_kp) -
-      q_adipose * (central - adipose / pc_adipose / sf_kp)) / v_central   # Data S1 d/dt(y1)
+      q_muscle * (central - muscle / pc_muscle / sfkp) -
+      q_skin * (central - skin / pc_skin / sfkp) -
+      q_adipose * (central - adipose / pc_adipose / sfkp)) / v_central   # Data S1 d/dt(y1)
 
     #    Hepatic extracellular (sinusoidal) tandem chain. The first
     #    sub-compartment receives the hepatic artery plus all splanchnic
     #    venous return (serosa and the three mucosal beds); the rest
     #    receive their predecessor's outflow.
     d/dt(is_liver1) <- (q_hepatic_artery * central +
-      q_serosa * serosa / pc_gut / sf_kp +
+      q_serosa * serosa / pc_gut / sfkp +
       q_duodenum_muc * duodenum_muc + q_jejunum_muc * jejunum_muc + q_ileum_muc * ileum_muc -
       q_liver * is_liver1 - fdisp * upt1 + fdisp * eff1) / (fdisp * v_liver_extracellular)   # Data S1 d/dt(y2)
     d/dt(is_liver2) <- (q_liver * (is_liver1 - is_liver2) -
@@ -655,12 +655,12 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
 
     #    Intestinal serosa: a perfusion-limited splanchnic tissue that
     #    drains to the liver alongside the mucosal beds.
-    d/dt(serosa) <- q_serosa * (central - serosa / pc_gut / sf_kp) / v_serosa  # Data S1 d/dt(y27)
+    d/dt(serosa) <- q_serosa * (central - serosa / pc_gut / sfkp) / v_serosa  # Data S1 d/dt(y27)
 
     #    Perfusion-limited, well-stirred peripheral tissues.
-    d/dt(muscle) <- q_muscle * (central - muscle / pc_muscle / sf_kp) / v_muscle      # Data S1 d/dt(y15)
-    d/dt(skin) <- q_skin * (central - skin / pc_skin / sf_kp) / v_skin                # Data S1 d/dt(y16)
-    d/dt(adipose) <- q_adipose * (central - adipose / pc_adipose / sf_kp) / v_adipose # Data S1 d/dt(y17)
+    d/dt(muscle) <- q_muscle * (central - muscle / pc_muscle / sfkp) / v_muscle      # Data S1 d/dt(y15)
+    d/dt(skin) <- q_skin * (central - skin / pc_skin / sfkp) / v_skin                # Data S1 d/dt(y16)
+    d/dt(adipose) <- q_adipose * (central - adipose / pc_adipose / sfkp) / v_adipose # Data S1 d/dt(y17)
 
     #    Mechanistic kidney (Nishiyama 2019 / Scotcher 2016 topology).
     #    Blood is filtered at the glomerulus; the filtrate passes down

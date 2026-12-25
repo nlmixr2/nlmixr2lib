@@ -369,7 +369,7 @@ the nM of Table 1 to the umol/L the ODEs require.
 
 clint_hepatic_overall <- exp(th[["lclint_hepatic_overall"]])
 beta_hep <- th[["beta_hep"]]
-r_dif <- exp(th[["lr_dif"]])
+rdif <- exp(th[["lrdif"]])
 f_bile <- th[["f_bile"]]
 ps_dif_eff <- exp(th[["lps_dif_eff"]])
 km_oatp <- exp(th[["lkm_oatp1b3"]])
@@ -379,13 +379,13 @@ km_glu_bile <- exp(th[["lkm_glu_bile"]])
 ratio_gb <- th[["ratio_glubile_pgp"]]
 vmax_ratio_ugt <- th[["vmax_ratio_ugt"]]
 
-ps_dif_inf <- r_dif / (1 + r_dif) * clint_hepatic_overall / beta_hep
+ps_dif_inf <- rdif / (1 + rdif) * clint_hepatic_overall / beta_hep
 gamma_hep <- ps_dif_inf / ps_dif_eff
-vmax_uptake <- km_oatp / (1 + r_dif) * clint_hepatic_overall / beta_hep
-vmax_pgp <- km_pgp * f_bile * clint_hepatic_overall / (1 - beta_hep) * r_dif / (1 + r_dif) / gamma_hep
-vmax_ugt <- km_ugt * (1 - f_bile) * clint_hepatic_overall / (1 - beta_hep) * r_dif / (1 + r_dif) / gamma_hep
+vmax_uptake <- km_oatp / (1 + rdif) * clint_hepatic_overall / beta_hep
+vmax_pgp <- km_pgp * f_bile * clint_hepatic_overall / (1 - beta_hep) * rdif / (1 + rdif) / gamma_hep
+vmax_ugt <- km_ugt * (1 - f_bile) * clint_hepatic_overall / (1 - beta_hep) * rdif / (1 + rdif) / gamma_hep
 vmax_glu_bile <- km_glu_bile * ratio_gb * f_bile * clint_hepatic_overall / (1 - beta_hep) *
-  r_dif / (1 + r_dif) / gamma_hep
+  rdif / (1 + rdif) / gamma_hep
 
 s10 <- tibble::tibble(
   parameter = c("PSdifinf (L/h)", "PSdifinf/PSdifeff", "Vmax,OATP1B3 (umol/h)",
@@ -563,8 +563,8 @@ CL~OATP1B3~, CL~UGT1A3~ = (1 - f~bile~) PS~difeff~ beta / (1 - beta) and
 CL~P-gp~ = f~bile~ PS~difeff~ beta / (1 - beta).
 
 ```{r pgx}
-cl_oatp <- clint_hepatic_overall / (beta_hep * (1 + r_dif))
-ps_inf <- r_dif * cl_oatp
+cl_oatp <- clint_hepatic_overall / (beta_hep * (1 + rdif))
+ps_inf <- rdif * cl_oatp
 
 pgx_params <- function(scale_oatp = 1, scale_ugt = 1) {
   cl_o <- scale_oatp * cl_oatp
@@ -572,7 +572,7 @@ pgx_params <- function(scale_oatp = 1, scale_ugt = 1) {
   b <- (cl_pgp + cl_u) / (ps_dif_eff + cl_pgp + cl_u)
   c(lclint_hepatic_overall = log((ps_inf + cl_o) * b),
     beta_hep = b,
-    lr_dif = log(ps_inf / cl_o),
+    lrdif = log(ps_inf / cl_o),
     f_bile = cl_pgp / (cl_pgp + cl_u))
 }
 

@@ -112,8 +112,8 @@ McAleer_2019_terfenadine <- function() {
     kfl <- 0.0167355   ; label("Liver terfenadine -> fexofenadine metabolism rate constant (1/min)") # Supp Text 1 Kfl
     kfc <- 0.000912019 ; label("Cardiac terfenadine -> fexofenadine metabolism rate constant (1/min)") # Supp Text 1 Kfc
     ic50 <- 0.0699277  ; label("Cardiac terfenadine concentration at half-maximal efflux saturation (umol/L)") # Supp Text 1 IC50
-    kon <- 0.147464    ; label("FPD effect production rate constant, driven by cardiac terfenadine (1/min)") # Supp Text 1 kon
-    koff <- 0.00413283 ; label("FPD effect loss rate constant (1/min)")                         # Supp Text 1 koff
+    kin_fpd <- 0.147464    ; label("FPD effect production rate constant, driven by cardiac terfenadine (1/min)") # Supp Text 1 kon
+    kout_fpd <- 0.00413283 ; label("FPD effect loss rate constant (1/min)")                         # Supp Text 1 koff
 
     # ------------------------------------------------------------------
     # Additive residual-error SDs from the deposited Phoenix 'error()'
@@ -147,7 +147,7 @@ McAleer_2019_terfenadine <- function() {
     d/dt(fexo) <- kfl * liver + kfc * cardiac
 
     # --- FPD indirect-response PD, driven by cardiac terfenadine ---
-    d/dt(effect) <- kon * cardiac - koff * effect
+    d/dt(effect) <- kin_fpd * cardiac - kout_fpd * effect
 
     # --- Observations ---
     CterfMedia <- media
