@@ -421,6 +421,31 @@ rather than names awaiting a ruling.
 
 ---
 
+### hiv_neg_antepartum, hiv_neg_postpartum, hiv_pos_antepartum, hiv_pos_postpartum (**HIV x pregnancy-status stratum levels**)
+- **Type:** stratum-level (HIV x pregnancy status)
+- **Role:** Subgroup of a parameter estimated once per cell of HIV status (`HIV_POS` = 1 / 0) crossed with pregnancy status (`PREG` = 1 antepartum, 0 postpartum), where the cell values are not factorial (no shared HIV or postpartum ratio), so they cannot be written as two independent effects.
+- **Source aliases:** `HIV-uninfected, antepartum`, `HIV-infected, postpartum`; `AP` / `PP`.
+- **Example models:** `Jayachandran_2026_rifapentine.R` (`lcl_hiv_neg_antepartum`, `lcl_hiv_neg_postpartum`, `lcl_hiv_pos_antepartum`, `lcl_hiv_pos_postpartum`).
+- **Notes:** Ratified 2026-12-24 as one composite stratifier, not two separately parsed ones. `hiv_pos` / `hiv_neg` mirror `ada_pos` / `ada_neg`; `antepartum` / `postpartum` are spelled out. A parameter estimated by HIV status alone or by pregnancy status alone is a new stratifier and needs its own ruling.
+
+---
+
+### cytosorb, oxiris (**device-configuration stratum levels**)
+- **Type:** stratum-level (device configuration)
+- **Role:** Subgroup of an extracorporeal-circuit parameter estimated separately for each whole circuit configuration a paper studied: a CRRT hemofilter with a CytoSorb hemoadsorption cartridge in series (`cytosorb`, selected by `HEMOADSORB_ACTIVE` = 1) and the oXiris set, which is both the CRRT hemofilter and the adsorber with no cartridge (`oxiris`, selected by `FILT_ADSORPTIVE` = 1). The value is the overall removal by that configuration (filtration, dialysis and adsorption together), not the increment the adsorptive device adds.
+- **Source aliases:** `CL_CRRT(CytoSorb)` / `CL_CRRT(oXiris)` (Spiric 2026 Table 2).
+- **Example models:** `Spiric_2026_amikacin.R` (founding example; `lcl_crrt_cytosorb` / `lcl_crrt_oxiris`, additive to the intrinsic clearance while `RRT_CRRT_ACTIVE` = 1).
+- **Notes:** Ratified 2026-12-24 (PMC13708431). Vendor names are the levels because each level is a whole circuit configuration rather than a membrane material or device class; a model that compares device classes (any sorbent cartridge vs any adsorptive membrane) uses the covariates `HEMOADSORB_ACTIVE` / `FILT_ADSORPTIVE` as effects instead. A further configuration of the same kind (another named cartridge or adsorptive set) joins this entry.
+
+---
+
+### ivpush, ivinf (**intravenous administration-mode stratum levels**)
+- **Type:** stratum-level (IV administration mode)
+- **Role:** Subgroup of a parameter estimated separately for a short intravenous injection (push, `ivpush`, `REGIMEN_IVPUSH` = 1) and for an intravenous infusion (`ivinf`, `REGIMEN_IVPUSH` = 0) of the same drug.
+- **Source aliases:** `injection` / `infusion`; `D1 (injection)` / `D1 (infusion)`.
+- **Example models:** `Chakraborty_2009_daptomycin.R` and `Chakraborty_2009_daptomycin_renal.R` (`ld1_ivpush` / `ld1_ivinf`, `etalvc_ivpush` / `etalvc_ivinf`).
+- **Notes:** Both modes are intravenous, so these are not route levels (`iv`); `ivinf` is not the continuous infusion of `REGIMEN_CONTINF`.
+
 ## Log-transformed structural PK parameters
 
 The `l<base>` convention denotes a population mean estimated on the log scale (`ini` carries `l<base> <- log(typical_value)`; `model` declares `<base> <- exp(l<base> + eta_<base>)`). Use the log-transformed form whenever the parameter is strictly positive and the source paper reports an exponential typical-value form.
@@ -8446,6 +8471,14 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Role:** Accessible tumour void fraction for drug distribution. `lvoid_frac` is the log-transformed form used in `ini()`, `void_frac` the value on the natural scale.
 - **Source aliases:** none.
 - **Example models:** `Cheng_2021_paclitaxel_nanoMSC_mouse.R`, `Betts_2019_pf_06671008_qsp.R`, `Khera_2024_dyp688_mouse_krogh_qsp.R`.
+
+### lrmax_dopaminergic_input (**canonical log-transformed maximal level of the basal-ganglia dopaminergic input**)
+- **Type:** paper-named-param
+- **Role:** Log of the level `Dmax` that the dopaminergic input `dopaminergic_input` (the tonic dopamine drive of a basal-ganglia network model, dimensionless) reaches at saturating effect-site levodopa. A member of the `lrmax_<output>` plateau-level family: the input rises from its basal value `e0` as `dopaminergic_input = e0 + (rmax_dopaminergic_input - e0) * Ce^hill / (ec50^hill + Ce^hill)`. Inside `model()` the bare name is `rmax_dopaminergic_input`.
+- **Source aliases:**
+  - `Dmax` -- Baston 2016 Table 3 and Equation 6.
+- **Example models:** `Baston_2016_levodopa_stable1.R` (founding example; `Dmax` = 0.50 against `D0` = 0.29) and its five sibling per-patient files.
+- **Notes:** Baston 2016 prints Equation 6 with `Dmax` as an increment added to `D0`, but every fitted tapping curve in its Figures 7 and 8 plateaus at the Figure 6 tapping frequency of `Dmax` itself, never of `D0 + Dmax`, and `Dmax > D0` in all six patients; the value is therefore a level, and encoding it as `lemax` would overshoot the plateau (for the founding patient, 179 instead of 168 taps/min).
 
 ## Nested (multi-level) random effects
 
