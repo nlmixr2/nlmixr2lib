@@ -7959,6 +7959,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Snelder_2013_cardiovascular_rat.R` (Emax inhibition of the CO production rate; Emax and IC50 both estimated, 0.335 and 9.82 ng/mL).
 - **Notes:** Specific scope; propranolol-specific. Follows the established `CP_<drug>_<units>` precedent. Snelder 2013 Table 3 used the three-compartment propranolol model of van Steeg et al. 2010 (Wistar-Kyoto rats) with absorption represented as an infusion of fixed 24 h duration (matching the drinking-water route) and the absorption rate constant estimated; no PK parameter values are published in Snelder 2013 and no propranolol PK model exists in the nlmixr2lib registry, so downstream users must supply this column externally. Propranolol is one of only two compounds in the Snelder 2013 training set acting primarily on cardiac output, and the only one of the two for which CO itself was not measured -- the paper attributes the residual kout_TPR / FB2 correlation (-0.984) partly to that gap.
 
+### CP_ZIPRASIDONE_NGML (**canonical for instantaneous ziprasidone serum concentration as a time-varying PD driver**)
+- **Description:** Instantaneous serum concentration of ziprasidone (parent) supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in concentration-QTc exposure-response models fed by observed or externally simulated concentrations.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters linearly as `QTcF = e0 + slope * CP_ZIPRASIDONE_NGML`; 0 when no drug is on board.
+- **Source aliases:**
+  - `concentration` (FDA review of NDA 20-825 pediatric supplement, 2009, Table 8; time-matched observed serum concentrations, ug/L = ng/mL).
+- **Example models:** `FDA_2009_ziprasidone_qtcf.R` (linear concentration-DeltaQTcF model, slope 0.076 ms per ng/mL).
+- **Notes:** Specific scope; ziprasidone-specific. Follows the established `CP_<drug>_<units>` precedent (`CP_PROPRANOLOL_NGML`, `CP_MORPH_NGML`). The packaged ziprasidone PK models (`FDA_2009_ziprasidone_a1281132.R`, `FDA_2009_ziprasidone_pooled.R`) return `Cc` in ng/mL and can supply this column directly.
+
 ### CP_IPTACOPAN_NGML (**canonical for instantaneous total iptacopan plasma concentration as a time-varying binding-model driver**)
 - **Description:** Instantaneous total (bound plus unbound) plasma concentration of iptacopan (oral complement factor B inhibitor) supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in closed-form plasma-protein-binding models that transform total iptacopan into the unbound concentration and the fractional occupancy of its soluble target, factor B. Units: iptacopan molecular weight 422.52 g/mol, so 1 ng/mL = 2.367 nM.
 - **Units:** ng/mL
@@ -23947,6 +23958,17 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - `FORM` -- Hughes 2025 Supplement Code S1 (1 = IR suspension, 2 = IR tablet, 3 = slow CR tablet, 4 = fast CR tablet, 5 = MR tablet); derive `FORM_ERVOGASTAT_SUSP = as.integer(FORM == 1)`.
 - **Example models:** `Hughes_2025_ervogastat.R` (raises the first-order absorption amount cap by 233.7% and lowers relative bioavailability by 6.55%, Table S3).
 - **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family.
+
+### FORM_ZIPRASIDONE_SUSP (**canonical for the ziprasidone oral suspension indicator**)
+- **Description:** 1 = ziprasidone given as the oral suspension, 0 = ziprasidone capsule (GEODON).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (capsule).
+- **Source aliases:**
+  - `Formulation` -- FDA review of NDA 20-825 pediatric supplement (2009), PDF p. 30 (0 = capsule, 1 = oral suspension).
+- **Example models:** `FDA_2009_ziprasidone_pooled_susp.R` (selects a separate suspension ka of 0.109 1/h and enters the lag time and relative bioavailability as theta^FORMULATION: suspension lag 1.41 h, F 0.889).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. The oral suspension is not bioequivalent to the capsule for Cmax under fasting conditions (review PDF p. 52).
 
 ### FORM_AVIBACTAMTOMILOPIL_SUSP (**canonical for the avibactam tomilopil oral suspension indicator**)
 - **Description:** 1 = avibactam tomilopil given as the oral suspension, 0 = given as a capsule or as the ceftibuten-avibactam tomilopil fixed-dose tablet.

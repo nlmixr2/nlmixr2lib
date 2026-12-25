@@ -1,0 +1,531 @@
+---
+title: "Ziprasidone pediatric population PK and concentration-QTc (FDA 2009)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ziprasidone pediatric population PK and concentration-QTc (FDA 2009)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Source
+
+* Citation: `r readModelDb("FDA_2009_ziprasidone_a1281132")()$reference`
+
+The source is the FDA Office of Clinical Pharmacology review (with its
+pharmacometric review) of the Pfizer pediatric supplement to NDA 20-825
+(Geodon, ziprasidone) for manic and mixed episodes of bipolar I disorder in
+children and adolescents aged 10-17 years. The supplement was submitted on
+October 21, 2008 and the review was signed in April 2009; the Drugs@FDA
+application date of February 5, 2001 is the original approval of the
+ziprasidone capsule, which is why the models are named for 2009.
+
+The review prints the estimates of four models that can be rebuilt, one file
+each:
+
+| File | Fitted by | Data | Review location |
+|---|---|---|---|
+| `FDA_2009_ziprasidone_a1281132` | Sponsor (Pfizer), NONMEM FOCE-I | Study A1281132, 128 children and adolescents with bipolar I disorder, capsule | Section 3.1, Table 1, PDF p. 53 |
+| `FDA_2009_ziprasidone_pooled` | Sponsor (Pfizer), NONMEM FOCE-I | Retrospective pooled analysis: pediatric Tourette's / tic-disorder studies 128-044 and 128-122, adult schizophrenia studies 128-109, 128-114, 128-115, 128-303 | Section 3.3, Table 2, PDF p. 60 |
+| `FDA_2009_ziprasidone_pooled_susp` | Sponsor (Pfizer), NONMEM | The pooled database plus the adult oral-suspension study A1281037 (496 subjects); applied post hoc to pediatric study A1281123 | PDF p. 30 Table 3 (= Section 3.2 Table 1) |
+| `FDA_2009_ziprasidone_qtcf` | FDA pharmacometrics reviewer, SAS / S-Plus | Ziprasidone arm of study A1281132, time-matched concentrations and ECGs | Reviewer's analysis, Table 8, PDF p. 83 |
+
+Models printed in the review but not packaged:
+
+* the sponsor's base model for A1281132 (Table 2, PDF pp. 22-23; CL/F 50.9 L/h,
+  V2/F 405 L, ka 0.301 1/h, lag 0.244 h), superseded by the final model with
+  allometric weight effects;
+* the earlier two-compartment model for the Tourette's studies (Table 4,
+  PDF p. 44), whose estimates are redacted;
+* the sponsor's concentration-QTcF models. The base model (Table 4, PDF
+  p. 80: intercept -0.692 ms, slope 0.0884 ms per ng/mL) was superseded by a
+  covariate model with `Intercept = theta1 * BodyWeight^theta3` (Equation 1,
+  PDF p. 80) whose table (Table 5, PDF p. 81) cannot be used: the printed
+  intercept is `-2.6e-7` with a footnote "intercept parameter estimate divided
+  by" whose divisor is covered by an overlaid figure caption in the PDF, and a
+  weight exponent of 42.8 is not interpretable as printed. The reviewer's own
+  concentration-QTcF model on the same data is packaged instead.
+
+# Population
+
+Study A1281132 (PDF pp. 7-11) was a 4-week double-blind placebo-controlled
+trial of flexibly dosed ziprasidone capsules (taken with food) in children
+and adolescents with bipolar I disorder. The population PK analysis included
+128 subjects (Table 2, PDF p. 11): age 10-18 years (mean 13.5), weight
+28-86.6 kg (mean 56.6), 73 male and 55 female, 105 White, 16 Black, 1 Asian
+and 6 other. PK samples were sparse: two after the first dose and three
+around the morning dose at Week 4 (pre-dose, 0.75-3 h and 5-7 h).
+
+The retrospective pooled analysis (PDF pp. 57-60) combined 511 subjects aged
+7-82 years from two pediatric studies in Tourette's syndrome or chronic tic
+disorder (128-044, single oral-suspension doses of 5, 10 or 20 mg by weight
+band; 128-122, twice-daily dosing) and four adult schizophrenia studies. For
+the oral-suspension evaluation the adult suspension study A1281037 was added,
+giving 496 subjects and 2199 concentrations (PDF p. 58). Study A1281123 (63
+children and adolescents treated with the oral suspension, PDF pp. 26-29) was
+not used for estimation; the sponsor applied the suspension model to it
+post hoc.
+
+# Source trace
+
+```{r source-trace, echo = FALSE}
+trace <- tibble::tribble(
+  ~File, ~Item, ~Value, ~Source,
+  "a1281132", "CL/F at 60 kg (L/h)", "55.1", "Table 1, PDF p. 53",
+  "a1281132", "V2/F at 60 kg (L)", "439", "Table 1, PDF p. 53",
+  "a1281132", "ka (1/h)", "0.292", "Table 1, PDF p. 53",
+  "a1281132", "Lag time (h)", "0.259", "Table 1, PDF p. 53",
+  "a1281132", "Weight exponents CL/F, V2/F", "0.75 FIX, 1 FIX", "Table 1 and equations, PDF p. 53",
+  "a1281132", "IIV CL/F, V2/F (%CV)", "54.4, 70.4", "Table 1, PDF p. 53",
+  "a1281132", "Residual CCV (%), additive (ng/mL)", "56.9, 8.34", "Table 1, PDF p. 53",
+  "a1281132", "Structure: 1-cmt, lag, first-order absorption", "-", "Figure and text, PDF pp. 52-53",
+  "pooled", "CL/F at 70 kg, 50 y (L/h)", "49.3", "Table 2, PDF p. 60",
+  "pooled", "V/F (L)", "68.1", "Table 2, PDF p. 60",
+  "pooled", "ka at 50 y (1/h)", "0.0638", "Table 2, PDF p. 60",
+  "pooled", "WT and AGE exponents on CL/F", "0.460, 0.0747", "Table 2, PDF p. 60",
+  "pooled", "AGE exponent on ka", "-0.253", "Table 2, PDF p. 60",
+  "pooled", "IIV CL/F, V/F, ka (%CV)", "33.7, 34.9, 52.6", "Table 2, PDF p. 60",
+  "pooled", "Residual CCV (%), additive (ng/mL)", "49.5, 7.65", "Table 2, PDF p. 60",
+  "pooled", "Covariate equations (WT/70, AGE/50)", "-", "Equations, PDF p. 59",
+  "pooled", "Residual model Cp*exp(eps1) + eps2", "-", "Equation, PDF p. 60",
+  "pooled_susp", "CL/F, WT, AGE exponents, V/F", "49.3, 0.46, 0.0747, 68.1", "Table 3, PDF p. 30",
+  "pooled_susp", "ka capsule, AGE exponent", "0.065, -0.253", "Table 3, PDF p. 30",
+  "pooled_susp", "ka suspension (1/h)", "0.109", "Table 3, PDF p. 30",
+  "pooled_susp", "ALAG1 and F1 bases (theta^FORMULATION)", "1.41 h, 0.889", "Table 3 and equations, PDF p. 30",
+  "pooled_susp", "IIV and residual error", "carried from pooled", "Section 3.3 Table 2, PDF p. 60",
+  "qtcf", "Intercept (ms), BSV SD", "1.98, 12.3", "Table 8, PDF p. 83",
+  "qtcf", "Slope (ms per 10 ng/mL), BSV SD", "0.76, 0.43", "Table 8, PDF p. 83",
+  "qtcf", "Residual SD (ms)", "9.38", "Table 8, PDF p. 83",
+  "qtcf", "Endpoint is baseline-corrected (not placebo-corrected) QTcF", "-", "Text, PDF p. 83"
+)
+knitr::kable(trace)
+```
+
+# Closed-form checks of the covariate equations
+
+The review reproduces the sponsor's tables of typical clearance (and, for
+A1281132, volume) across body weight. They are exact consequences of the
+packaged equations, so they test the reference weights and the exponents.
+
+```{r a1281132-weight-table}
+th1132 <- rxode2::rxode2(readModelDb("FDA_2009_ziprasidone_a1281132"))$theta
+# Review Table 2 'Effect of Body Weight on Apparent Clearance and Volume of
+# Distribution', PDF p. 65 (sponsor report A1281132 p. 73).
+tab_1132 <- tibble::tribble(
+  ~wt, ~cl_pub, ~v_pub,
+  25, 28.6, 183, 30, 32.8, 220, 35, 36.8, 256, 40, 40.7, 293,
+  45, 44.4, 329, 50, 48.1, 366, 55, 51.6, 402, 60, 55.1, 439,
+  65, 58.5, 476, 70, 61.9, 512, 75, 65.1, 549, 80, 68.4, 585,
+  85, 71.5, 622, 90, 74.7, 659
+) |>
+  mutate(
+    cl_model = exp(th1132[["lcl"]]) * (wt / 60)^th1132[["e_wt_cl"]],
+    v_model = exp(th1132[["lvc"]]) * (wt / 60)^th1132[["e_wt_vc"]]
+  )
+knitr::kable(tab_1132, digits = 1, caption = "Replicates review Table 2, PDF p. 65.")
+# Printed to 0.1 L/h and 1 L.
+stopifnot(
+  max(abs(tab_1132$cl_model - tab_1132$cl_pub)) <= 0.051,
+  max(abs(tab_1132$v_model - tab_1132$v_pub)) <= 0.51
+)
+```
+
+```{r pooled-cl-table}
+thpool <- rxode2::rxode2(readModelDb("FDA_2009_ziprasidone_pooled"))$theta
+# Review Table 3 'Effect of Age and Weight on Apparent Clearance', PDF p. 60
+# (percent of the 70 kg, 50-year reference; the absolute column is partly
+# covered by an overlaid caption in the PDF).
+tab_pool <- tibble::tribble(
+  ~wt, ~age, ~pct_pub,
+  25, 8, 54.31, 40, 12, 69.49, 55, 20, 83.58, 70, 35, 97.37,
+  70, 50, 100.00, 85, 50, 109.34, 100, 50, 117.83, 115, 50, 125.65,
+  130, 50, 132.94, 145, 50, 139.79, 160, 50, 146.27
+) |>
+  mutate(
+    cl_model = exp(thpool[["lcl"]]) * (wt / 70)^thpool[["e_wt_cl"]] *
+      (age / 50)^thpool[["e_age_cl"]],
+    pct_model = 100 * cl_model / exp(thpool[["lcl"]])
+  )
+knitr::kable(tab_pool, digits = 2, caption = "Replicates review Table 3, PDF p. 60.")
+stopifnot(
+  max(abs(tab_pool$pct_model - tab_pool$pct_pub)) < 0.01,
+  # The two legible absolute values (145 and 160 kg rows).
+  abs(tab_pool$cl_model[tab_pool$wt == 145] - 68.9) < 0.05,
+  abs(tab_pool$cl_model[tab_pool$wt == 160] - 72.1) < 0.05
+)
+```
+
+# Pooled model against the pediatric single-dose study 128-044
+
+Study 128-044 (PDF pp. 33-36) gave single oral-suspension doses with
+breakfast to children and adolescents with Tourette's syndrome or chronic
+tic disorder, 8 subjects per weight band (Table 1, PDF p. 34; Table 2,
+PDF p. 35). Its data are part of the pooled analysis, so the pooled model is
+simulated for the three groups at their mean weight and age.
+
+```{r sd-044-sim}
+grp044 <- tibble::tribble(
+  ~treatment, ~dose, ~WT, ~AGE,
+  # Table 2 mean BW; Table 1 mean ages weighted by sex counts.
+  "Group 1 20 mg", 20, 63.4, (7 * 14.1 + 1 * 14.0) / 8,
+  "Group 2 10 mg", 10, 40.8, (5 * 10.2 + 3 * 12.3) / 8,
+  "Group 3 5 mg", 5, 25.8, (7 * 7.7 + 1 * 7.0) / 8
+)
+n_per <- 150
+obs_t <- c(0, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24, 32, 48, 72)
+ev044 <- grp044 |>
+  mutate(g = row_number()) |>
+  tidyr::crossing(rep = seq_len(n_per)) |>
+  mutate(id = (g - 1) * n_per + rep) |>
+  rowwise() |>
+  reframe(
+    id = id, treatment = treatment, WT = WT, AGE = AGE,
+    time = c(0, obs_t),
+    amt = c(dose, rep(0, length(obs_t))),
+    evid = c(1, rep(0, length(obs_t))),
+    cmt = c("depot", rep("central", length(obs_t)))
+  ) |>
+  as.data.frame()
+
+rxode2::rxSetSeed(20090406)
+sim044 <- rxode2::rxSolve(
+  readModelDb("FDA_2009_ziprasidone_pooled"), ev044,
+  keep = c("treatment"), returnType = "data.frame"
+)
+```
+
+```{r sd-044-plot, fig.cap = "Pooled model, single doses in the three 128-044 weight groups (median and 90% interval of individual predictions)."}
+sim044 |>
+  group_by(treatment, time) |>
+  summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  labs(x = "Time after dose (h)", y = "Ziprasidone (ng/mL)", colour = NULL, fill = NULL)
+```
+
+```{r sd-044-nca}
+conc044 <- sim044 |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose044 <- ev044 |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+nca044 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc044, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose044, amt ~ time | treatment + id),
+  intervals = data.frame(
+    start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+    aucinf.obs = TRUE, half.life = TRUE
+  )
+))
+# Review Table 2, PDF p. 35 (AUC and Cmax geometric means, Tmax arithmetic
+# mean, t1/2 = 0.693 / mean Kel).
+pub044 <- data.frame(
+  treatment = grp044$treatment,
+  cmax = c(51, 45, 36),
+  tmax = c(5.5, 5.1, 5.0),
+  aucinf.obs = c(457, 338, 247),
+  half.life = c(4.1, 3.3, 3.3)
+)
+cmp044 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca044,
+  reference = pub044,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp044, caption = "Pooled model vs. study 128-044 NCA (review Table 2, PDF p. 35). * differs by more than 20%.")
+```
+
+```{r sd-044-gate}
+auc_sim <- as.data.frame(nca044$result) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  group_by(treatment) |>
+  # A few subjects have no estimable terminal slope inside 72 h, so their
+  # AUC0-inf is missing.
+  summarise(auc = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  inner_join(pub044, by = "treatment") |>
+  mutate(pct = 100 * (auc / aucinf.obs - 1))
+auc_sim
+# Structural check on exposure only (AUC = F * dose / CL): a wrong reference
+# weight, exponent or unit moves all three groups by tens of percent. Cmax
+# and half-life are not gated; see the text below.
+stopifnot(nrow(auc_sim) == 3, abs(median(auc_sim$pct)) < 25)
+```
+
+The pooled model reproduces the AUC of the oldest group closely and
+under-predicts the AUC of the youngest children by about a quarter, in
+line with the review's remark that pediatric AUC in 128-044 rose less than
+proportionally with dose (PDF p. 37). Cmax is under-predicted by 40-70% and
+the half-life is about twice the observed 3.3-4.1 h. The reason is the
+pooled fit's flip-flop solution: its ka (about 0.06-0.09 1/h at these ages)
+is much smaller than CL/V (about 0.6 1/h), so absorption limits both the
+peak and the terminal phase, whereas the A1281132 fit found the opposite
+ordering (ka 0.29 1/h, CL/V 0.13 1/h). Both give the same AUC and similar
+steady-state troughs, which dominate the sparse pooled data, but they imply
+different single-dose shapes. The review also notes that observed
+concentrations in study 128-122 often fell outside the interval of the
+earlier two-compartment model (PDF p. 44). These differences are reported,
+not tuned.
+
+# Study A1281132 model at steady state
+
+The review's exposure comparison (Section 4.3.5, PDF pp. 67-68) computed
+steady-state AUC as dose divided by clearance. The typical-value simulation
+reproduces that identity for the labelled doses (20 and 40 mg BID below
+45 kg, 40 and 80 mg BID at or above 45 kg).
+
+```{r ss-1132-typical}
+mod1132 <- readModelDb("FDA_2009_ziprasidone_a1281132")
+reg <- tibble::tribble(
+  ~treatment, ~dose, ~WT,
+  "30 kg, 20 mg BID", 20, 30,
+  "30 kg, 40 mg BID", 40, 30,
+  "60 kg, 40 mg BID", 40, 60,
+  "60 kg, 80 mg BID", 80, 60
+) |> mutate(id = row_number())
+tau <- 12
+n_dose <- 28
+ev_ss <- reg |>
+  rowwise() |>
+  reframe(
+    id = id, treatment = treatment, WT = WT,
+    time = c((0:(n_dose - 1)) * tau, (n_dose - 1) * tau + seq(0, tau, by = 0.25)),
+    amt = c(rep(dose, n_dose), rep(0, length(seq(0, tau, by = 0.25)))),
+    evid = c(rep(1, n_dose), rep(0, length(seq(0, tau, by = 0.25)))),
+    cmt = c(rep("depot", n_dose), rep("central", length(seq(0, tau, by = 0.25))))
+  ) |>
+  as.data.frame()
+sim_ss <- rxode2::rxSolve(rxode2::zeroRe(mod1132), ev_ss,
+  keep = "treatment", returnType = "data.frame"
+)
+last_start <- (n_dose - 1) * tau
+conc_ss <- sim_ss |>
+  filter(!is.na(Cc), time >= last_start) |>
+  mutate(tad = time - last_start) |>
+  select(id, treatment, time, tad, Cc)
+dose_ss <- ev_ss |>
+  filter(evid == 1, time == last_start) |>
+  select(id, treatment, time, amt)
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_ss, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_ss, amt ~ time | treatment + id),
+  intervals = data.frame(
+    start = last_start, end = last_start + tau,
+    cmax = TRUE, cmin = TRUE, auclast = TRUE
+  )
+))
+ss_tab <- as.data.frame(nca_ss$result) |>
+  filter(PPTESTCD %in% c("cmax", "cmin", "auclast")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  inner_join(reg, by = "treatment") |>
+  mutate(
+    cl = exp(th1132[["lcl"]]) * (WT / 60)^0.75,
+    auc_dose_over_cl = 1000 * dose / cl
+  )
+ss_tab |>
+  select(treatment, cmax, cmin, auclast, auc_dose_over_cl) |>
+  rename(
+    "Regimen" = treatment, "Cmax,ss (ng/mL)" = cmax, "Cmin,ss (ng/mL)" = cmin,
+    "AUCtau,ss (ng*h/mL)" = auclast, "Dose / CL (ng*h/mL)" = auc_dose_over_cl
+  ) |>
+  knitr::kable(digits = 1)
+# Same parameters on both sides; the gap is trapezoidal error and the
+# 0.25 h grid.
+stopifnot(all(abs(ss_tab$auclast / ss_tab$auc_dose_over_cl - 1) < 0.01))
+```
+
+```{r ss-1132-vpc, fig.cap = "A1281132 model: steady-state profile after 80 mg BID (>= 45 kg) or 40 mg BID (< 45 kg), median and 90% interval with residual error, 200 virtual subjects."}
+rxode2::rxSetSeed(1132)
+n_vpc <- 200
+wt_vpc <- pmin(pmax(rnorm(n_vpc, 56.6, 14.0), 28), 86.6)
+pop_vpc <- tibble::tibble(id = seq_len(n_vpc), WT = wt_vpc) |>
+  mutate(dose = ifelse(WT >= 45, 80, 40))
+t_obs_vpc <- last_start + seq(0, tau, by = 0.5)
+ev_vpc <- pop_vpc |>
+  rowwise() |>
+  reframe(
+    id = id, WT = WT,
+    time = c((0:(n_dose - 1)) * tau, t_obs_vpc),
+    amt = c(rep(dose, n_dose), rep(0, length(t_obs_vpc))),
+    evid = c(rep(1, n_dose), rep(0, length(t_obs_vpc))),
+    cmt = c(rep("depot", n_dose), rep("central", length(t_obs_vpc)))
+  ) |>
+  as.data.frame()
+sim_vpc <- rxode2::rxSolve(mod1132, ev_vpc, returnType = "data.frame")
+sim_vpc |>
+  filter(time >= last_start) |>
+  mutate(tad = time - last_start) |>
+  group_by(tad) |>
+  summarise(
+    med = median(sim), lo = quantile(sim, 0.05), hi = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() +
+  labs(x = "Time after the Week 4 morning dose (h)", y = "Ziprasidone (ng/mL)")
+```
+
+# Capsule versus oral suspension
+
+In the suspension extension the bioavailability of the suspension relative
+to the capsule is 0.889, so at equal doses and covariates the suspension
+AUC is 0.889 times the capsule AUC. The printed equations also give the
+capsule a lag time of theta8^0 = 1 h (see the deviations below).
+
+```{r susp-compare, fig.cap = "Pooled suspension extension: typical profile after a single 20 mg dose to a 14-year-old, 50 kg subject."}
+mod_susp <- readModelDb("FDA_2009_ziprasidone_pooled_susp")
+t_s <- c(0, 0.25, 0.5, 0.75, seq(1, 12, by = 0.5), seq(13, 96, by = 1))
+ev_form <- tibble::tibble(
+  id = 1:2, treatment = c("Capsule", "Oral suspension"),
+  FORM_ZIPRASIDONE_SUSP = c(0, 1)
+) |>
+  rowwise() |>
+  reframe(
+    id = id, treatment = treatment, FORM_ZIPRASIDONE_SUSP = FORM_ZIPRASIDONE_SUSP,
+    WT = 50, AGE = 14,
+    time = c(0, t_s), amt = c(20, rep(0, length(t_s))),
+    evid = c(1, rep(0, length(t_s))),
+    cmt = c("depot", rep("central", length(t_s)))
+  ) |>
+  as.data.frame()
+sim_form <- rxode2::rxSolve(rxode2::zeroRe(mod_susp), ev_form,
+  keep = "treatment", returnType = "data.frame"
+)
+ggplot(sim_form, aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  labs(x = "Time after dose (h)", y = "Ziprasidone (ng/mL)", colour = NULL)
+
+nca_form <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(
+    sim_form |> filter(!is.na(Cc)) |> select(id, treatment, time, Cc),
+    Cc ~ time | treatment + id
+  ),
+  PKNCA::PKNCAdose(
+    ev_form |> filter(evid == 1) |> select(id, treatment, time, amt),
+    amt ~ time | treatment + id
+  ),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE)
+))
+form_tab <- as.data.frame(nca_form$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+form_tab |>
+  rename("Formulation" = treatment, "Cmax (ng/mL)" = cmax, "Tmax (h)" = tmax, "AUC0-inf (ng*h/mL)" = aucinf.obs) |>
+  knitr::kable(digits = 2)
+auc_ratio <- form_tab$aucinf.obs[form_tab$treatment == "Oral suspension"] /
+  form_tab$aucinf.obs[form_tab$treatment == "Capsule"]
+auc_ratio
+stopifnot(abs(auc_ratio / 0.889 - 1) < 0.01)
+```
+
+# Concentration-QTcF (FDA reviewer's model)
+
+The reviewer's model is driven by the ziprasidone serum concentration. Here
+it is fed the steady-state concentrations of the A1281132 virtual cohort
+simulated above.
+
+```{r qtc}
+mod_qt <- readModelDb("FDA_2009_ziprasidone_qtcf")
+thqt <- rxode2::rxode2(mod_qt)$theta
+qt_in <- sim_vpc |>
+  filter(time >= last_start) |>
+  transmute(id, time, CP_ZIPRASIDONE_NGML = Cc) |>
+  mutate(evid = 0, amt = 0) |>
+  as.data.frame()
+rxode2::rxSetSeed(83)
+sim_qt <- rxode2::rxSolve(mod_qt, qt_in, keep = "CP_ZIPRASIDONE_NGML", returnType = "data.frame")
+# Individual intercept and slope are returned as e0_i and slope_i; one
+# value per subject, and the individual prediction is their closed form.
+qt_chk <- sim_qt |>
+  mutate(closed = e0_i + slope_i * CP_ZIPRASIDONE_NGML)
+per_id <- sim_qt |>
+  group_by(id) |>
+  summarise(n_e0 = n_distinct(e0_i), n_slope = n_distinct(slope_i), .groups = "drop")
+stopifnot(
+  max(abs(qt_chk$QTcF - qt_chk$closed)) < 1e-6,
+  all(per_id$n_e0 == 1), all(per_id$n_slope == 1)
+)
+
+cmax_by_id <- sim_vpc |>
+  filter(time >= last_start) |>
+  group_by(id) |>
+  summarise(cmax = max(Cc), .groups = "drop")
+typ_dqtc <- thqt[["e0"]] + thqt[["slope"]] * median(cmax_by_id$cmax)
+c(median_cmax_ng_ml = median(cmax_by_id$cmax), typical_dQTcF_ms = typ_dqtc)
+```
+
+```{r qtc-plot, fig.cap = "Reviewer's concentration-DeltaQTcF model: simulated observations (with residual error) and the typical line, cf. review Figure 5, PDF p. 83."}
+ggplot(sim_qt, aes(CP_ZIPRASIDONE_NGML, sim)) +
+  geom_point(alpha = 0.1, size = 0.6) +
+  geom_abline(intercept = thqt[["e0"]], slope = thqt[["slope"]], colour = "red") +
+  labs(x = "Ziprasidone (ng/mL)", y = "DeltaQTcF (ms)")
+```
+
+At the median steady-state Cmax of the virtual cohort the typical
+DeltaQTcF is about `r round(typ_dqtc, 1)` ms. The review reports the
+concentration-QTcF slope as statistically significant (0.76 ms per 10 ng/mL,
+90% CI 0.52-0.99, P < 0.0001) and the intercept as not significantly
+different from zero (P = 0.25).
+
+# Assumptions and deviations
+
+* **Model naming.** The Drugs@FDA date (2001) is the original capsule
+  approval; the review was written in 2008-2009, so the files are named
+  `FDA_2009_*`.
+* **IIV scale.** The sponsor's methods (PDF p. 14) define omega_P as the
+  approximate coefficient of variation, so every printed %CV was converted
+  as variance = (CV/100)^2.
+* **A1281132 OMEGA block.** The sponsor estimated a CL/F-V2/F covariance
+  (PDF p. 53) but the review does not print it; the two etas are independent
+  here, which widens the predicted spread of the CL/V ratio somewhat if the
+  true correlation is positive.
+* **Residual error.** A1281132 was fitted on log-transformed data with a
+  constant-CV plus additive error; the pooled analyses used
+  Cp_hat * exp(eps1) + eps2. Both are encoded as combined proportional plus
+  additive error on the linear scale (`combined2`, variances summed), the
+  usual first-order equivalent.
+* **Suspension extension: variances.** The review prints only typical values
+  for this fit (Table 3, PDF p. 30, has blank residual-error cells and no
+  IIV column). The IIV on CL/F, V/F and the capsule ka and the residual
+  error are carried from the capsule-only pooled fit (Section 3.3 Table 2),
+  whose CL/F, V/F and covariate estimates are identical to three
+  significant figures. The printed equations put a separate eta (eta4) on
+  the suspension ka; its variance is not reported, so the suspension ka has
+  no between-subject variability here.
+* **Suspension extension: lag time.** The equations print
+  `ALAG1 = theta8^Formulation` and `F1 = theta9^Formulation`. For F1 this
+  gives 1 for the capsule and 0.889 for the suspension. Taken literally, the
+  same form gives the capsule a lag of 1 h (theta8^0), although the text
+  speaks of "a separate lag time ... for the oral suspension data" and the
+  capsule-only pooled model has no lag. The packaged model follows the
+  printed equation. The 1 h capsule lag shifts the capsule profile but
+  leaves its AUC unchanged.
+* **Pooled model and formulation.** The pediatric single-dose study 128-044
+  used an oral suspension, yet the capsule-only pooled model has no
+  formulation term; the 128-044 comparison above uses that model as fitted.
+* **Reviewer's QTc endpoint.** Table 8 labels the endpoint DeltaDeltaQTcF,
+  but the text (PDF p. 83) states that placebo adjustment was impossible
+  (no time-matched placebo ECGs), so the model describes the
+  baseline-corrected DeltaQTcF. The slope and its between-subject SD are
+  printed per 10 ng/mL and were divided by 10. No intercept-slope covariance
+  is printed.
+* **Virtual cohorts.** The A1281132 cohort draws weight from a normal
+  distribution with the Table 2 mean and SD, truncated to the observed
+  range, and applies the label dose by weight band; 128-044 groups are
+  simulated at their mean weight and age.
