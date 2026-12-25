@@ -2188,6 +2188,8 @@ navbar:
         href: articles/Zhu_2026_ciprofol.html
       - text: "Cisplatin (Boer 2015)"
         href: articles/Boer_2015_cisplatin.html
+      - text: "Cisplatin (FDA 2008)"
+        href: articles/FDA_2008_pemetrexed_cisplatin.html
       - text: "Cisplatin (Royer 2011)"
         href: articles/Royer_2011_cisplatin.html
       - text: "Cisplatin (Urien 2004)"
@@ -7802,6 +7804,8 @@ navbar:
         href: articles/Lazarou_2020_pembrolizumab_qsp.html
       - text: "Pemetrexed (Cao 2022)"
         href: articles/Cao_2022_pemetrexed.html
+      - text: "Pemetrexed (FDA 2008)"
+        href: articles/FDA_2008_pemetrexed_cisplatin.html
       - text: "Pemetrexed (Morita 2026)"
         href: articles/Morita_2026_pemetrexed.html
       - text: "Pemetrexed (deRouw 2021)"
@@ -12349,6 +12353,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2008_pemetrexed_cisplatin
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
