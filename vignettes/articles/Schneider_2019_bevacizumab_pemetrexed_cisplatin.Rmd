@@ -1,0 +1,760 @@
+---
+title: "Bevacizumab + pemetrexed/cisplatin scheduling in NSCLC (Schneider 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bevacizumab + pemetrexed/cisplatin scheduling in NSCLC (Schneider 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Schneider et al. (2019) refined a semi-mechanistic PK-PD tumor growth
+inhibition (TGI) model for sequential scheduling of bevacizumab (BEV) and
+pemetrexed/cisplatin (PEM/CIS) in H460 non-small cell lung cancer (NSCLC)
+xenograft mice, then scaled the model to humans using published clinical PK and
+human NSCLC Gompertz growth parameters to predict the optimal lead time between
+BEV and PEM/CIS dosing.
+
+Two models are packaged to mirror the paper's preclinical fit and human-scaled
+projection:
+
+* **Preclinical mouse model (`Schneider_2019_bevacizumab_pemetrexed_cisplatin_mouse`)**:
+  `r rxode2::rxode(readModelDb("Schneider_2019_bevacizumab_pemetrexed_cisplatin_mouse"))$description`
+* **Human-scaled translational model (`Schneider_2019_bevacizumab_pemetrexed_cisplatin_human`)**:
+  `r rxode2::rxode(readModelDb("Schneider_2019_bevacizumab_pemetrexed_cisplatin_human"))$description`
+
+References and source links:
+
+* Citation: `r rxode2::rxode(readModelDb("Schneider_2019_bevacizumab_pemetrexed_cisplatin_mouse"))$reference`
+* Article: <https://doi.org/10.1002/psp4.12415> (open access, PMC6709425)
+* Supporting Information: Supplement 1 (Tables S1--S3 and Figures S1--S5),
+  Supplement 2 (Supplementary Methods), and Supplement 3 (complete Monolix
+  `Mlxtran` project, final SAEM parameter table, and R simulation scripts).
+
+## Model structure and dosing
+
+Both models couple three independent fixed literature PK sub-models (no PK
+IIV) to the same four-state TGI system:
+
+1. **Pharmacokinetics.**
+   * *Mouse*: one-compartment intraperitoneal (IP) absorption (`depot_<drug>`)
+     and first-order elimination (`central_<drug>`) for bevacizumab, cisplatin,
+     and pemetrexed. Doses are given in `mg` (for a 20 g mouse: 0.4 mg BEV =
+     20 mg/kg, 0.06 mg CIS = 3 mg/kg, 2.0 mg PEM = 100 mg/kg) into
+     `depot_bevacizumab`, `depot_cisplatin`, and `depot_pemetrexed`. Volumes
+     are in `mL`, so `Cc_<drug>` is in `mg/mL`.
+   * *Human*: two-compartment intravenous (IV) infusion models
+     (`central_<drug>`, `peripheral1_<drug>`) from Lu et al. (2008, BEV),
+     Urien et al. (2005, total platinum CIS), and Latz et al. (2006, PEM).
+     Doses are given in `mg` into `central_bevacizumab`, `central_cisplatin`,
+     and `central_pemetrexed`. Volumes are stored in `L` and multiplied by 1000
+     when forming `Cc_<drug>` in `mg/mL`.
+2. **Vascular normalization delay.** Bevacizumab transiently normalizes tumor
+   vasculature after a delay `tau` (~1.19 days), multiplying the cytotoxic
+   kill rate by `Q(t) = 1 + delta * C_bev(t - tau)`. Following the authors'
+   Monolix models, `tau` is encoded directly as `alag(depot_bevacizumab)` in
+   mice (logit-normal bounded in `(0, 10)` days via `tau = 10 * tau_bound`)
+   and `alag(central_bevacizumab)` in humans.
+3. **Tumor growth and cell death.** Proliferating tumor cells
+   (`cycling_cells`, `V`) follow Gompertz growth
+   `(alpha - beta * log(V / Vc)) * V` and are moved into a three-compartment
+   irreversible cell-death transit chain (`damaged_cells1..3`, rate `k = 0.3 /day`)
+   at rate `gamma * Q(t) * (C_cis + C_pem) * V`. Total tumor volume is
+   `tumor_vol = cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3`
+   (in relative fluorescence units, RFU, in mice; `cm^3` in humans).
+
+```{r load-models}
+mod_mouse <- readModelDb("Schneider_2019_bevacizumab_pemetrexed_cisplatin_mouse")
+ui_mouse <- rxode2::rxode(mod_mouse)
+mod_mouse_typ <- rxode2::zeroRe(ui_mouse)
+
+mod_human <- readModelDb("Schneider_2019_bevacizumab_pemetrexed_cisplatin_human")
+ui_human <- rxode2::rxode(mod_human)
+```
+
+# Population
+
+The preclinical fluorescence dataset was originally collected by Imbs et al.
+(2018) in 6-week-old female Swiss nude mice implanted ectopically in the left
+flank with ca. 120,000 H460 Luc+ tdTomato+ human NSCLC cells on day 0. The
+Methods section notes 90 injected mice randomized across five arms, Table S1
+lists 76 mice (15 control, 15 PEM/CIS, 16 concomitant, 15 3-day gap, 15 8-day
+gap), and the deposited Monolix dataset (`manuscript.csv`) contains 77 mice
+(16 in the 3-day gap arm) with 929 fluorescence observations collected from
+day 13 through day 67.
+
+The human translational model (Simulation Set 4, Table 2 and Table S2)
+simulates a typical adult NSCLC patient receiving three 21-day induction cycles
+adapted from the AVAPERL phase III trial: bevacizumab 7.5 mg/kg IV (1 h),
+cisplatin 75 mg/m^2 IV (2 h), and pemetrexed 500 mg/m^2 IV (10 min) on days
+17, 38, and 59 (with bevacizumab shifted earlier by 0--10 days).
+
+```{r population}
+str(mod_mouse()$population)
+str(mod_human()$population)
+```
+
+# Source trace
+
+Every parameter in `ini()` carries a trailing provenance comment in
+`inst/modeldb/specificDrugs/Schneider_2019_bevacizumab_pemetrexed_cisplatin_mouse.R`
+and
+`inst/modeldb/specificDrugs/Schneider_2019_bevacizumab_pemetrexed_cisplatin_human.R`.
+The tables below consolidate all equations, parameter values, and dimensional
+checks.
+
+## Mouse xenograft model
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Gompertz growth and 3-transit death ODEs | -- | Equations (2)--(3); Supplement 3 `models/final_model.txt` |
+| Statistical & log-normal error model | -- | Equations (1) and (4); Supplement 3 `Mlx/manuscript-12-9-18.mlxtran` |
+| `lka_bevacizumab`, `lkel_bevacizumab`, `lvc_bevacizumab` | `2.6875 /day`, `0.1143 /day`, `2.38 mL` (fixed) | Supplement 3 `models/final_model.txt`; Table S3 (rounds to 2.69, 0.11, 2.38) |
+| `lka_cisplatin`, `lkel_cisplatin`, `lvc_cisplatin` | `66.5421 /day`, `0.2868 /day`, `65.1131 mL` (fixed) | Supplement 3 `models/final_model.txt`; Table S3 (rounds to 66.54, 0.29, 65.11) |
+| `lka_pemetrexed`, `lkel_pemetrexed`, `lvc_pemetrexed` | `28.6 /day`, `2.1328 /day`, `102.7673 mL` (fixed) | Supplement 3 `models/final_model.txt`; Table S3 (rounds to 28.60, 2.13, 102.77) |
+| `lalpha` | `0.766004 /day` (RSE 1.06%) | `populationParameters.txt` `alpha_pop`; Table 1 rounds to `0.77` |
+| `lbeta` | `0.0431692 /day` (RSE 1.16%) | `populationParameters.txt` `beta_pop`; Table 1 rounds to `0.04` |
+| `lgamma` | `35.7382 mL/(mg*day)` (RSE 17.79%) | `populationParameters.txt` `gamma_pop`; Table 1: `35.74` |
+| `ldelta` | `3.72586 mL/mg` (RSE 24.70%) | `populationParameters.txt` `delta_pop`; Table 1: `3.73` |
+| `logittau_bound` (`tau = 10 * tau_bound`) | `0.119256` (`tau = 1.193 day`, RSE 1.46%) | `populationParameters.txt` `tau_bound_pop`; Table 1: `1.19 days` |
+| `lrbase_tumor` (`V0`) | `1.21186` RFU (SE 0.273, RSE 22.55%) | `populationParameters.txt` `V0_pop` (see Assumptions and deviations re Table 1 `3.4`) |
+| `lkk` (`k`) | `0.3 /day` (fixed) | Table 1; `manuscript-12-9-18.mlxtran` `k1_pop = k2_pop = k3_pop = 0.3 FIXED` |
+| `vcell` (`Vc`) | `0.0005064` RFU/cell (fixed) | Results (p. 579); `models/final_model.txt` `Vc = .0005064` |
+| IIV SDs (`omega_alpha`, `omega_beta`, `omega_gamma`, `omega_delta`, `omega_tau_bound`, `omega_V0`) | `0.03648`, `0.01448`, `0.4575`, `0.3542`, `0.01730` (logit), `1.7333` | `populationParameters.txt` (encoded as `SD^2` variances); Table 1 |
+| `expSd_tumor_vol` (`a`) | `0.427256` (RSE 2.55%) | `populationParameters.txt` `a`; Table 1: `0.43`; Eq. (1) |
+
+## Human-scaled translational model
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| 2-cmt IV PK + Gompertz + 3-transit death ODEs | -- | Supplement 3 `gompertz human simulation/alt-model.txt` |
+| `lcl_bevacizumab`, `lvc_bevacizumab`, `lk12_bevacizumab`, `lk21_bevacizumab` | `0.216291 L/day`, `2.80412 L`, `0.223 /day`, `0.215 /day` (fixed) | Supplement 3 `param.R` (Lu 2008); Table 2 rounds to `0.2, 2.8, Q=0.6, V2=2.9` |
+| `lcl_cisplatin`, `lvc_cisplatin`, `lq_cisplatin`, `lvp_cisplatin` | `6.48 L/day`, `22.3 L`, `456 L/day`, `77 L` (fixed) | Supplement 3 `param.R` (Urien 2005); Table 2 (`CL` rounded to `6.5`) |
+| `lcl_pemetrexed`, `lvc_pemetrexed`, `lq_pemetrexed`, `lvp_pemetrexed` | `131.904 L/day`, `12.9 L`, `20.736 L/day`, `3.38 L` (fixed) | Supplement 3 `param.R` (Latz 2006); Table 2 (`131.9, 12.9, 20.7, 3.38`) |
+| `lalpha`, `lbeta` | `0.0284 /day`, `1.03e-3 /day` (fixed) | Table 2 and `param.R` (Bilous 2018) |
+| `lgamma`, `ldelta`, `ltau`, `lkk` | `35.7 mL/(mg*day)`, `3.73 mL/mg`, `1.19 day`, `0.3 /day` (fixed) | Table 2 and `param.R` (carried from mouse fit) |
+| `lrbase_tumor` (`V0`), `vcell` (`Vc`) | `3 cm^3`, `0.01 cm^3` (fixed) | Table 2 and `alt-model.txt` (`V0 = 3`, `Vc = 10E-3`) |
+
+## Dimensional analysis
+
+| ODE / derived quantity | Expression | Units check |
+|---|---|---|
+| Mouse `d/dt(central_<drug>)` | `ka * depot - kel * central` | `(1/day)*mg - (1/day)*mg = mg/day` |
+| Human `d/dt(central_<drug>)` | `-(CL + Q)/Vc * central + Q/Vp * peripheral1` | `(L/day / L)*mg = mg/day` |
+| `Cc_<drug>` | `central / V` (mouse: `mL`; human: `L * 1000 mL/L`) | `mg / mL` |
+| `vascular_quality` `Q(t)` | `1 + delta * Cc_bevacizumab` | `1 + (mL/mg)*(mg/mL) = unitless` |
+| `kill_rate` | `gamma * Q(t) * (Cc_cisplatin + Cc_pemetrexed)` | `(mL/(mg*day)) * 1 * (mg/mL) = 1/day` |
+| `d/dt(cycling_cells)` | `(alpha - beta * log(V / Vc)) * V - kill_rate * V` | `(1/day) * [RFU or cm^3]` |
+| `d/dt(damaged_cells1..3)` | `kill_rate * V - kk * Z1`, `kk * (Z1 - Z2)`, `kk * (Z2 - Z3)` | `(1/day) * [RFU or cm^3]` |
+
+# Pharmacokinetic verification with PKNCA
+
+Because all six PK sub-models (three mouse IP, three human IV) are fixed
+linear compartmental models, single-dose PKNCA confirms exact transcription:
+for every drug, `AUC0-inf` must equal `Dose / CL` (with `CL = kel * Vd` for
+the mouse 1-compartment models).
+
+```{r pk-pknca}
+# Mouse single IP doses (20 g mouse: 20, 3, 100 mg/kg)
+mouse_pk_specs <- tibble::tribble(
+  ~drug,               ~cmt,                 ~col,             ~amt, ~cl_mL_day,
+  "Mouse Bevacizumab", "depot_bevacizumab",  "Cc_bevacizumab", 0.40, 0.1143 * 2.38,
+  "Mouse Cisplatin",   "depot_cisplatin",    "Cc_cisplatin",   0.06, 0.2868 * 65.1131,
+  "Mouse Pemetrexed",  "depot_pemetrexed",   "Cc_pemetrexed",  2.00, 2.1328 * 102.7673
+)
+
+obs_grid_mouse <- sort(unique(c(
+  seq(0, 0.5, by = 0.005),
+  seq(0.5, 5, by = 0.02),
+  seq(5, 100, by = 0.5)
+)))
+
+mouse_pk_conc <- bind_rows(lapply(seq_len(nrow(mouse_pk_specs)), function(i) {
+  d <- mouse_pk_specs[i, ]
+  obs_cmt <- sub("^depot_", "central_", d$cmt)
+  ev <- bind_rows(
+    data.frame(id = i, time = 0, evid = 1, amt = d$amt, cmt = d$cmt),
+    data.frame(id = i, time = obs_grid_mouse, evid = 0, amt = 0, cmt = obs_cmt)
+  )
+  s <- rxode2::rxSolve(
+    mod_mouse_typ, ev, returnType = "data.frame", addDosing = FALSE,
+    rtol = 1e-9, atol = 1e-11
+  )
+  data.frame(id = i, drug = d$drug, time = s$time, Cc = s[[d$col]])
+}))
+
+# Human single IV infusions (Table S2 durations: 1 h, 2 h, 10 min)
+human_pk_specs <- tibble::tribble(
+  ~drug,               ~cmt,                  ~col,             ~amt,  ~dur_day,  ~cl_mL_day,
+  "Human Bevacizumab", "central_bevacizumab", "Cc_bevacizumab", 600,   1 / 24,    216.291,
+  "Human Cisplatin",   "central_cisplatin",   "Cc_cisplatin",   134.25, 2 / 24,   6480,
+  "Human Pemetrexed",  "central_pemetrexed",  "Cc_pemetrexed",  895,   10 / 1440, 131904
+)
+
+obs_grid_human <- sort(unique(c(
+  seq(0, 0.25, by = 0.002),
+  seq(0.25, 3, by = 0.01),
+  seq(3, 15, by = 0.1),
+  seq(15, 200, by = 1)
+)))
+
+human_pk_conc <- bind_rows(lapply(seq_len(nrow(human_pk_specs)), function(i) {
+  d <- human_pk_specs[i, ]
+  id_i <- i + nrow(mouse_pk_specs)
+  ev <- bind_rows(
+    data.frame(id = id_i, time = 0, evid = 1, amt = d$amt, dur = d$dur_day, cmt = d$cmt),
+    data.frame(id = id_i, time = obs_grid_human, evid = 0, amt = 0, dur = 0, cmt = d$cmt)
+  )
+  s <- rxode2::rxSolve(
+    ui_human, ev, returnType = "data.frame", addDosing = FALSE,
+    rtol = 1e-9, atol = 1e-11
+  )
+  data.frame(id = id_i, drug = d$drug, time = s$time, Cc = s[[d$col]])
+}))
+
+all_pk_conc <- bind_rows(mouse_pk_conc, human_pk_conc)
+all_pk_specs <- bind_rows(
+  mouse_pk_specs |> mutate(id = seq_len(n())),
+  human_pk_specs |> mutate(id = nrow(mouse_pk_specs) + seq_len(n()))
+)
+
+# Verify solver non-negativity, then floor tiny tail round-off and drop the
+# numerically-zero post-peak tail before PKNCA (keeps t = 0 intact).
+pk_nonneg_check <- all_pk_conc |>
+  group_by(drug) |>
+  summarise(min_rel = min(Cc, na.rm = TRUE) / max(Cc, na.rm = TRUE), .groups = "drop")
+stopifnot(all(pk_nonneg_check$min_rel >= -1e-6))
+
+sim_nca <- all_pk_conc |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  group_by(drug, id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | drug + id,
+  concu = "mg/mL", timeu = "day"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  all_pk_specs |> mutate(time = 0) |> select(id, drug, time, amt),
+  amt ~ time | drug + id,
+  doseu = "mg"
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  select(drug, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(all_pk_specs |> select(drug, amt, cl_mL_day), by = "drug") |>
+  mutate(
+    auc_theory = amt / cl_mL_day,
+    pct_diff = 100 * (aucinf.obs - auc_theory) / auc_theory
+  )
+
+nca_tbl |>
+  select(drug, cmax, tmax, half.life, aucinf.obs, auc_theory, pct_diff) |>
+  dplyr::rename(
+    "Drug" = drug,
+    "Cmax (mg/mL)" = cmax,
+    "Tmax (day)" = tmax,
+    "t1/2 (day)" = half.life,
+    "AUC0-inf PKNCA (mg*day/mL)" = aucinf.obs,
+    "Dose / CL (mg*day/mL)" = auc_theory,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 4, caption = "Single-dose PKNCA verification of all six fixed PK sub-models (bevacizumab Tmax includes the 1.19-day vascular-normalization lag tau).")
+
+stopifnot(all(abs(nca_tbl$pct_diff) < 1))
+```
+
+```{r pk-plot, fig.height = 5}
+ggplot(all_pk_conc |> filter(time <= 21, Cc > 1e-6 * ave(Cc, drug, FUN = max)), aes(time, Cc)) +
+  geom_line() +
+  facet_wrap(~drug, scales = "free_y") +
+  labs(
+    x = "Time (day)",
+    y = "Plasma concentration (mg/mL)",
+    title = "Single-dose plasma profiles of the mouse and human PK sub-models",
+    caption = "Bevacizumab onset occurs at t = tau (1.19 day) due to the vascular-normalization lag."
+  ) +
+  theme_bw()
+```
+
+# Untreated Gompertz tumor growth against the closed form
+
+Without drug administration, `d(ln V)/dt = alpha - beta * ln(V / Vc)`, which
+has the exact closed-form solution:
+
+`V(t) = Vc * exp(alpha / beta - (alpha / beta - ln(V0 / Vc)) * exp(-beta * t))`.
+
+```{r untreated-gompertz}
+t_grid <- seq(0, 70, by = 1)
+ev_ctrl <- data.frame(time = t_grid, evid = 0, amt = NA_real_, cmt = "cycling_cells")
+
+s_m_ctrl <- rxode2::rxSolve(
+  mod_mouse_typ, ev_ctrl, returnType = "data.frame", rtol = 1e-9, atol = 1e-11
+)
+closed_m <- 0.0005064 * exp(
+  0.766004 / 0.0431692 -
+    (0.766004 / 0.0431692 - log(1.21186 / 0.0005064)) * exp(-0.0431692 * s_m_ctrl$time)
+)
+rel_err_m <- max(abs(s_m_ctrl$tumor_vol - closed_m) / closed_m)
+
+s_h_ctrl <- rxode2::rxSolve(
+  ui_human, ev_ctrl, returnType = "data.frame", rtol = 1e-9, atol = 1e-11
+)
+closed_h <- 0.01 * exp(
+  0.0284 / 1.03e-3 -
+    (0.0284 / 1.03e-3 - log(3 / 0.01)) * exp(-1.03e-3 * s_h_ctrl$time)
+)
+rel_err_h <- max(abs(s_h_ctrl$tumor_vol - closed_h) / closed_h)
+
+c(mouse_max_rel_err = rel_err_m, human_max_rel_err = rel_err_h)
+stopifnot(rel_err_m < 1e-6, rel_err_h < 1e-6)
+```
+
+# Mouse xenograft validation
+
+## Replicating Figure 4: Visual predictive checks across treatment arms
+
+To replicate Figure 4 of Schneider et al. (2019), we simulate a virtual cohort
+of 100 mice per arm across the five experimental arms (Control, PEM-CIS,
+Concomitant, 3-Day Gap, and 8-Day Gap) using the dosing schedule from the
+deposited Monolix dataset (`manuscript.csv`: BEV 0.4 mg IP, CIS 0.06 mg IP,
+PEM 2.0 mg IP; three 14-day cycles) and plot the 10th, 50th, and 90th
+percentiles of `ln(tumor_vol)` alongside residual-error-added observations.
+
+```{r figure-4-vpc, fig.height = 5.5}
+set.seed(201908)
+n_per_arm <- 100L
+vpc_times <- c(13, 18, 21, 24, 27, 31, 35, 38, 41, 45, 48, 54, 67)
+
+make_mouse_arm <- function(arm_name, bev_times, cyto_times, n, id_offset) {
+  ids <- id_offset + seq_len(n)
+  obs <- tidyr::crossing(id = ids, time = vpc_times) |>
+    mutate(evid = 0L, amt = NA_real_, cmt = "cycling_cells", arm = arm_name)
+  doses <- list()
+  if (length(bev_times) > 0) {
+    doses$bev <- tidyr::crossing(id = ids, time = bev_times) |>
+      mutate(evid = 1L, amt = 0.4, cmt = "depot_bevacizumab", arm = arm_name)
+  }
+  if (length(cyto_times) > 0) {
+    doses$cis <- tidyr::crossing(id = ids, time = cyto_times) |>
+      mutate(evid = 1L, amt = 0.06, cmt = "depot_cisplatin", arm = arm_name)
+    doses$pem <- tidyr::crossing(id = ids, time = cyto_times) |>
+      mutate(evid = 1L, amt = 2.0, cmt = "depot_pemetrexed", arm = arm_name)
+  }
+  bind_rows(c(doses, list(obs))) |>
+    arrange(id, time, desc(evid))
+}
+
+ev_vpc <- bind_rows(
+  make_mouse_arm("Control",     numeric(0),      numeric(0),      n_per_arm,   0L),
+  make_mouse_arm("PEM-CIS",     numeric(0),      c(17, 31, 45),   n_per_arm, 100L),
+  make_mouse_arm("Concomitant", c(17, 31, 45),   c(17, 31, 45),   n_per_arm, 200L),
+  make_mouse_arm("3 Day Gap",   c(14, 28, 42),   c(17, 31, 45),   n_per_arm, 300L),
+  make_mouse_arm("8 Day Gap",   c(14, 28, 42),   c(22, 36, 50),   n_per_arm, 400L)
+)
+stopifnot(!anyDuplicated(unique(ev_vpc[, c("id", "time", "evid")])))
+
+sim_vpc <- rxode2::rxSolve(
+  ui_mouse, events = ev_vpc, keep = "arm",
+  returnType = "data.frame", addDosing = FALSE,
+  rtol = 1e-7, atol = 1e-9
+) |>
+  mutate(
+    arm = factor(arm, levels = c("Control", "PEM-CIS", "Concomitant", "3 Day Gap", "8 Day Gap")),
+    log_ipred = log(pmax(tumor_vol, 1e-12)),
+    log_y = log(pmax(sim, 1e-12))
+  )
+
+vpc_sum <- sim_vpc |>
+  group_by(arm, time) |>
+  summarise(
+    Q10 = quantile(log_y, 0.10, na.rm = TRUE),
+    Q50 = quantile(log_y, 0.50, na.rm = TRUE),
+    Q90 = quantile(log_y, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_sum, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "steelblue", alpha = 0.25) +
+  geom_line(color = "steelblue4", linewidth = 0.9) +
+  facet_wrap(~arm) +
+  coord_cartesian(ylim = c(2, 11)) +
+  labs(
+    x = "Time (days)",
+    y = "Log Tumor Size (ln RFU)",
+    title = "Figure 4 -- Simulated VPC across mouse treatment arms",
+    caption = "Replicates Figure 4 of Schneider et al. (2019); median and 10th-90th percentiles (n = 100/arm)."
+  ) +
+  theme_bw()
+
+# Verify Figure 4 scale and treatment ordering at day 54 (robust across seeds/threads)
+d54 <- vpc_sum |> filter(time == 54)
+ctrl_54 <- d54$Q50[d54$arm == "Control"]
+gap3_54 <- d54$Q50[d54$arm == "3 Day Gap"]
+stopifnot(ctrl_54 > 8.5, ctrl_54 < 10.5, gap3_54 < ctrl_54)
+```
+
+## Replicating Simulation Sets 1 and 3: Mouse optimal scheduling gap and BEV dose scaling
+
+Simulation Set 1 sweeps the administration gap between BEV (20 mg/kg = 0.4 mg)
+and PEM/CIS (100/3 mg/kg = 2.0/0.06 mg on days 17, 31, 45) from 0 to 10 days
+in 0.1-day steps without IIV (`functions_for_simulation.R`). Simulation Set 3
+repeats the sweep at 10 mg/kg (0.2 mg) and 30 mg/kg (0.6 mg) BEV.
+
+```{r mouse-sim-sets-1-3}
+trap_auc <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+
+sim_mouse_gap <- function(gap, bev_dose_mg = 0.4) {
+  ev <- bind_rows(
+    data.frame(time = c(17 - gap, 31 - gap, 45 - gap), amt = bev_dose_mg, cmt = "depot_bevacizumab", evid = 1L),
+    data.frame(time = c(17, 31, 45), amt = 0.06, cmt = "depot_cisplatin", evid = 1L),
+    data.frame(time = c(17, 31, 45), amt = 2.00, cmt = "depot_pemetrexed", evid = 1L),
+    data.frame(time = seq(0, 70, by = 0.1), amt = NA_real_, cmt = "cycling_cells", evid = 0L)
+  ) |>
+    arrange(time, desc(evid))
+  rxode2::rxSolve(
+    mod_mouse_typ, ev, returnType = "data.frame", addDosing = FALSE,
+    rtol = 1e-8, atol = 1e-10
+  )
+}
+
+mouse_gaps <- round(seq(0, 10, by = 0.1), 1)
+mouse_doses <- tibble::tribble(
+  ~dose_label, ~bev_mg,
+  "10 mg/kg",  0.2,
+  "20 mg/kg",  0.4,
+  "30 mg/kg",  0.6
+)
+
+mouse_sweep <- bind_rows(lapply(seq_len(nrow(mouse_doses)), function(j) {
+  lbl <- mouse_doses$dose_label[j]
+  dmg <- mouse_doses$bev_mg[j]
+  bind_rows(lapply(mouse_gaps, function(g) {
+    s <- sim_mouse_gap(g, dmg)
+    data.frame(
+      dose = lbl,
+      gap = g,
+      auc_0_67 = trap_auc(s$time[s$time <= 67.001], s$tumor_vol[s$time <= 67.001]),
+      auc_0_70 = trap_auc(s$time, s$tumor_vol),
+      vol_day67 = s$tumor_vol[abs(s$time - 67) < 1e-6]
+    )
+  }))
+}))
+
+mouse_opt <- mouse_sweep |>
+  group_by(dose) |>
+  summarise(
+    opt_gap_days = gap[which.min(auc_0_67)],
+    vol67_concomitant = vol_day67[gap == 0],
+    vol67_optimal = vol_day67[which.min(auc_0_67)],
+    pct_of_concomitant = 100 * vol67_optimal / vol67_concomitant,
+    .groups = "drop"
+  )
+
+mouse_opt |>
+  dplyr::rename(
+    "BEV dose" = dose,
+    "Optimal gap (days)" = opt_gap_days,
+    "Day-67 volume, gap 0 (RFU)" = vol67_concomitant,
+    "Day-67 volume, optimal (RFU)" = vol67_optimal,
+    "Optimal / concomitant (%)" = pct_of_concomitant
+  ) |>
+  knitr::kable(digits = 2, caption = "Mouse Simulation Sets 1 and 3: optimal gap and day-67 tumor volume ratio across BEV doses (paper reports optimal gap 2.0 days at all doses and 88.5% final tumor volume at 20 mg/kg).")
+
+# Deterministic assertions against paper claims
+stopifnot(all(mouse_opt$opt_gap_days == 2.0))
+ratio_20 <- mouse_opt$pct_of_concomitant[mouse_opt$dose == "20 mg/kg"]
+stopifnot(abs(ratio_20 - 88.5) < 0.5)
+
+# Marginal loss asymmetry: gap 1.0 day earlier than optimum loses more efficacy than 1.0 day later
+m20 <- mouse_sweep |> filter(dose == "20 mg/kg")
+stopifnot(
+  m20$auc_0_67[m20$gap == 1.0] > m20$auc_0_67[m20$gap == 3.0]
+)
+
+ggplot(mouse_sweep, aes(gap, auc_0_67 / 1e5, color = dose)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = 2.0, linetype = "dashed", color = "grey40") +
+  labs(
+    x = "Gap between BEV and PEM/CIS (days)",
+    y = "Tumor AUC, days 0-67 (10^5 RFU*day)",
+    color = "BEV dose",
+    title = "Mouse Simulation Sets 1 & 3: Tumor AUC vs. administration gap",
+    caption = "Optimal gap is 2.0 days across 10, 20, and 30 mg/kg BEV; matches Schneider et al. (2019)."
+  ) +
+  theme_bw()
+```
+
+## Replicating Simulation Set 2: Inter-individual variability of optimal gap in mice
+
+Schneider et al. (2019) sampled 1,000 virtual mice with IIV across gaps from
+1.5 to 2.5 days (step 0.1) and found 96.5% had an individual optimal gap of
+2.0 days (2.5% at 1.9 days, 1.0% at 2.1 days). We verify this tight
+concentration around 2.0 days on a 50-mouse cohort (holding each virtual
+mouse's random effects identical across gaps).
+
+```{r mouse-sim-set-2}
+set.seed(201902)
+n_iiv <- 50L
+iiv_gaps <- round(seq(1.5, 2.5, by = 0.1), 1)
+t_iiv <- seq(0, 70, by = 0.5)
+
+# Draw 50 sets of individual PD parameters directly from the model's omega variances
+th <- ui_mouse$theta
+om_sd <- sqrt(diag(ui_mouse$omega))
+ind_params <- data.frame(
+  id = seq_len(n_iiv),
+  lalpha = th[["lalpha"]] + rnorm(n_iiv, 0, om_sd[["etalalpha"]]),
+  lbeta = th[["lbeta"]] + rnorm(n_iiv, 0, om_sd[["etalbeta"]]),
+  lgamma = th[["lgamma"]] + rnorm(n_iiv, 0, om_sd[["etalgamma"]]),
+  ldelta = th[["ldelta"]] + rnorm(n_iiv, 0, om_sd[["etaldelta"]]),
+  logittau_bound = th[["logittau_bound"]] + rnorm(n_iiv, 0, om_sd[["etalogittau_bound"]]),
+  lrbase_tumor = th[["lrbase_tumor"]] + rnorm(n_iiv, 0, om_sd[["etalrbase_tumor"]])
+)
+
+iiv_aucs <- bind_rows(lapply(iiv_gaps, function(g) {
+  ev <- bind_rows(
+    tidyr::crossing(id = seq_len(n_iiv), time = c(17 - g, 31 - g, 45 - g)) |>
+      mutate(amt = 0.4, cmt = "depot_bevacizumab", evid = 1L),
+    tidyr::crossing(id = seq_len(n_iiv), time = c(17, 31, 45)) |>
+      mutate(amt = 0.06, cmt = "depot_cisplatin", evid = 1L),
+    tidyr::crossing(id = seq_len(n_iiv), time = c(17, 31, 45)) |>
+      mutate(amt = 2.0, cmt = "depot_pemetrexed", evid = 1L),
+    tidyr::crossing(id = seq_len(n_iiv), time = t_iiv) |>
+      mutate(amt = NA_real_, cmt = "cycling_cells", evid = 0L)
+  ) |>
+    arrange(id, time, desc(evid))
+  s <- rxode2::rxSolve(
+    ui_mouse, events = ev, params = ind_params, omega = NA, sigma = NA,
+    returnType = "data.frame", addDosing = FALSE,
+    rtol = 1e-7, atol = 1e-9
+  )
+  s |>
+    group_by(id) |>
+    summarise(gap = g, auc = trap_auc(time, log(pmax(tumor_vol, 1e-12))), .groups = "drop")
+}))
+
+ind_opt <- iiv_aucs |>
+  group_by(id) |>
+  slice_min(auc, n = 1, with_ties = FALSE) |>
+  ungroup()
+
+opt_counts <- ind_opt |>
+  count(gap, name = "n_mice") |>
+  mutate(pct = 100 * n_mice / n_iiv)
+
+opt_counts |>
+  dplyr::rename(
+    "Individual optimal gap (days)" = gap,
+    "Virtual mice (n)" = n_mice,
+    "Percentage (%)" = pct
+  ) |>
+  knitr::kable(digits = 1, caption = "Distribution of individual optimal gaps in 50 virtual mice (paper reports 96.5% at 2.0 days, 2.5% at 1.9 days, and 1.0% at 2.1 days in 1,000 mice).")
+
+modal_gap <- opt_counts$gap[which.max(opt_counts$n_mice)]
+pct_near_2 <- mean(ind_opt$gap >= 1.9 & ind_opt$gap <= 2.1) * 100
+stopifnot(modal_gap == 2.0, pct_near_2 >= 85)
+```
+
+# Human translational simulation (Replicating Figure 5, Simulation Set 4)
+
+In Simulation Set 4, the authors simulated three 21-day AVAPERL induction
+cycles (PEM/CIS on days 17, 38, and 59; BEV shifted earlier by 0--10 days in
+0.1-day steps) through day 85 using `gompertz human simulation/sim_script.R`.
+Below we replicate Figure 5 directly using the deposited script's exact dosing
+inputs (`88.77 kg` body weight and `1.79 m^2` BSA) and also compare against
+the literal Table S2 infusion durations (`1 h`, `2 h`, `10 min`) and
+geometric-mean adult body weight (`82.37 kg`) -- see Assumptions and
+deviations for the two scripting details that account for the 0.1-day
+difference.
+
+```{r figure-5-human, fig.height = 8}
+sim_human_gap <- function(gap, wt_kg, dur_b, dur_c, dur_p) {
+  ev <- bind_rows(
+    data.frame(time = c(17 - gap, 38 - gap, 59 - gap), amt = 7.5 * wt_kg, dur = dur_b, cmt = "central_bevacizumab", evid = 1L),
+    data.frame(time = c(17, 38, 59), amt = 75 * 1.79, dur = dur_c, cmt = "central_cisplatin", evid = 1L),
+    data.frame(time = c(17, 38, 59), amt = 500 * 1.79, dur = dur_p, cmt = "central_pemetrexed", evid = 1L),
+    data.frame(time = seq(0, 85, by = 0.1), amt = NA_real_, dur = NA_real_, cmt = "cycling_cells", evid = 0L)
+  ) |>
+    arrange(time, desc(evid))
+  rxode2::rxSolve(
+    ui_human, ev, returnType = "data.frame", addDosing = FALSE,
+    rtol = 1e-8, atol = 1e-10
+  )
+}
+
+# Exact sim_script.R inputs (reproducing Figure 5 to 4 significant digits)
+wt_script <- 195.7 * 0.4535924
+hr_script <- 1 / 85 / 24
+human_gaps <- round(seq(0, 10, by = 0.1), 1)
+
+human_sims <- lapply(human_gaps, function(g) {
+  s <- sim_human_gap(g, wt_script, 1 * hr_script, 2 * hr_script, (10 / 60) * hr_script)
+  s$gap <- g
+  s
+})
+human_df <- bind_rows(human_sims)
+
+human_auc <- human_df |>
+  group_by(gap) |>
+  summarise(
+    auc = trap_auc(time, tumor_vol),
+    vol_day85 = tumor_vol[abs(time - 85) < 1e-6],
+    .groups = "drop"
+  )
+
+opt_gap_human <- human_auc$gap[which.min(human_auc$auc)]
+final_ratio_human <- 100 * human_auc$vol_day85[human_auc$gap == opt_gap_human] /
+  human_auc$vol_day85[human_auc$gap == 0]
+
+# Sensitivity check with literal Table S2 infusion durations (1 h, 2 h, 10 min)
+# and geometric-mean CDC weight sqrt(195.7 * 168.5) * 0.4535924 = 82.37 kg
+wt_table_s2 <- exp(mean(log(c(195.7, 168.5)))) * 0.4535924
+human_auc_s2 <- bind_rows(lapply(human_gaps, function(g) {
+  s <- sim_human_gap(g, wt_table_s2, 1 / 24, 2 / 24, 10 / 1440)
+  data.frame(gap = g, auc = trap_auc(s$time, s$tumor_vol), vol_day85 = tail(s$tumor_vol, 1))
+}))
+opt_gap_s2 <- human_auc_s2$gap[which.min(human_auc_s2$auc)]
+final_ratio_s2 <- 100 * human_auc_s2$vol_day85[human_auc_s2$gap == opt_gap_s2] /
+  human_auc_s2$vol_day85[human_auc_s2$gap == 0]
+
+tibble::tribble(
+  ~Scenario, ~opt_gap, ~auc_0, ~auc_opt, ~final_pct,
+  "Deposited sim_script.R inputs (replicates Figure 5)", opt_gap_human, human_auc$auc[1], min(human_auc$auc), final_ratio_human,
+  "Literal Table S2 durations (1 h, 2 h, 10 min) and 82.37 kg", opt_gap_s2, human_auc_s2$auc[1], min(human_auc_s2$auc), final_ratio_s2
+) |>
+  dplyr::rename(
+    "Human simulation scenario" = Scenario,
+    "Optimal gap (days)" = opt_gap,
+    "Tumor AUC, gap 0 (cm^3*day)" = auc_0,
+    "Tumor AUC, optimal (cm^3*day)" = auc_opt,
+    "Day-85 volume, optimal / concomitant (%)" = final_pct
+  ) |>
+  knitr::kable(digits = 2, caption = "Human Simulation Set 4 summary compared against Figure 5 (optimal gap 1.2 days, final tumor volume 52.55% of concomitant).")
+
+# Deterministic assertions matching Figure 5
+stopifnot(
+  opt_gap_human == 1.2,
+  abs(final_ratio_human - 52.55) < 0.2,
+  human_auc$auc[human_auc$gap == 0.2] > human_auc$auc[human_auc$gap == 2.2]
+)
+
+# Panel A: AUC vs gap
+p1 <- ggplot(human_auc, aes(gap, auc)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = opt_gap_human, linetype = "dashed", color = "firebrick") +
+  labs(
+    x = "Gap (days)",
+    y = "AUC of tumor volume (cm^3*day)",
+    title = sprintf("Figure 5A -- Simulated AUC vs. gap (optimal gap = %.1f days)", opt_gap_human)
+  ) +
+  theme_bw()
+
+# Panel B: Tumor volume over time by gap (subset every 0.5 day for clean plotting)
+p2 <- ggplot(human_df |> filter(round(gap * 10) %% 5 == 0), aes(time, tumor_vol, group = gap, color = gap)) +
+  geom_line(alpha = 0.85) +
+  geom_vline(xintercept = c(17, 38, 59), linetype = "dotted") +
+  labs(
+    x = "Time (days)",
+    y = "Tumor volume (cm^3)",
+    color = "Gap (day)",
+    title = sprintf("Figure 5B -- Human tumor volume dynamics (optimal final volume = %.2f%% of concomitant)", final_ratio_human)
+  ) +
+  theme_bw()
+
+# Panel C: PK of bevacizumab (selected gaps), cisplatin, and pemetrexed
+pk_human_panel <- bind_rows(
+  human_df |> filter(gap %in% c(0, 1.2, 5, 10)) |> transmute(time, gap, drug = "bevacizumab", Cc = Cc_bevacizumab),
+  human_df |> filter(gap == 0) |> transmute(time, gap, drug = "cisplatin", Cc = Cc_cisplatin),
+  human_df |> filter(gap == 0) |> transmute(time, gap, drug = "pemetrexed", Cc = Cc_pemetrexed)
+)
+
+p3 <- ggplot(pk_human_panel, aes(time, Cc, group = gap, color = gap)) +
+  geom_line() +
+  facet_wrap(~drug, scales = "free_y") +
+  labs(
+    x = "Time (days)",
+    y = "Concentration (mg/mL)",
+    color = "Gap (day)",
+    title = "Figure 5C -- Human PK profiles across three 21-day cycles",
+    caption = "Replicates Figure 5 of Schneider et al. (2019)."
+  ) +
+  theme_bw()
+
+print(p1)
+print(p2)
+print(p3)
+```
+
+# Assumptions and deviations
+
+Where the published manuscript tables and the authors' deposited Monolix and R
+code (Supplement 3) disagree, the deposited code is followed because it is the
+implementation that produced the published estimates and figures:
+
+* **Mouse PK elimination rate constants vs. Table S3 label.** Table S3 prints
+  bevacizumab `0.11`, cisplatin `0.29`, and pemetrexed `2.13` under the row
+  label `CL (ml/day)`. In the deposited Monolix model (`models/final_model.txt`),
+  those numbers are `k_b = 0.1143`, `k_cis = 0.2868`, and `k_pem = 2.1328`
+  inside `elimination(cmt = ..., k = k_...)`, i.e., first-order elimination
+  rate constants (`1/day`). The packaged mouse model uses `lkel_<drug>` with
+  the unrounded code values.
+* **Mouse initial tumor volume `V0` in Table 1.** Table 1 prints `V0 = 3.4 RFU`
+  alongside SE `0.27` and RSE `22.55%`, whereas `populationParameters.txt`
+  reports `V0_pop = 1.21186` (SE `0.2733`, RSE `22.55%`), and the authors'
+  archived simulation output (`AUC-20mgperkg.csv`) starts at `1.211859` RFU.
+  Table 1 appears to have printed `exp(1.21186) ~= 3.36` while retaining the
+  SE and RSE of `1.21186`. The packaged model uses `1.21186`.
+* **Mouse parameter precision, units, and IIV in Table 1.** Table 1 rounds
+  `alpha` (`0.77` vs `0.766004`), `beta` (`0.04` vs `0.0431692`), reports
+  `omega_tau_bound = 0.01730` multiplied by 10 as `0.17` (even though
+  `tau_bound` is logit-normal on `(0, 1)`), computes `IIV (CV%)` as
+  `100 * omega / theta` (visible in `functions_for_simulation.R`), labels the
+  residual SD `a = 0.43` as "Residual error variance", and prints `(mg day)^-1`
+  for both `gamma` (`mL/(mg*day)`) and `delta` (`mL/mg`). The packaged model
+  uses the exact unrounded Monolix estimates from `populationParameters.txt`.
+* **Mouse dataset counts and treatment-arm regressor `g`.** Methods cites 90
+  injected mice and Table S1 lists 76 mice with cytotoxic dosing on days 14,
+  28, and 42; the deposited `manuscript.csv` contains 77 mice (16 in the 3-day
+  gap arm) with cytotoxic dosing on days 17, 31, and 45 (days 22, 36, and 50
+  for the 8-day gap arm). The `g` arm-selector regressor in `final_model.txt`
+  is omitted because the unified ODE reduces identically to the `g = 0` and
+  `g = 1` branches whenever undosed drugs have zero concentration.
+* **Human Table 2 rounding and units.** Table 2 rounds the human PK values from
+  `param.R` (e.g., bevacizumab `CL = 0.216 L/day -> 0.2`, `Q = 0.625 -> 0.6`,
+  cisplatin `CL = 6.48 -> 6.5`), prints `k = 0.3 days` instead of `1/day`, and
+  prints `Vc = 10E-3 mm^3/cell`. In `alt-model.txt`, `Vc` is coded literally as
+  `10E-3` (`0.01`) on the `cm^3` tumor-volume scale, and that value is required
+  to reproduce Figure 5; it is retained as `vcell <- fixed(0.01)`.
+* **Human simulation script (`sim_script.R`) dosing details.** The deposited
+  `sim_script.R` computes `avg_weight <- gm_mean(195.7, 168.5) * 0.4535924`
+  (passing `168.5` into `na.rm`, which yields `88.77 kg` instead of `82.37 kg`)
+  and `hr <- 1 / t[length(t)] / 24` (dividing by `85`, shortening the infusion
+  durations). Replicating Figure 5 with those inputs gives an optimal gap of
+  `1.2` days and day-85 ratio `52.55%` (matching Figure 5's embedded footer and
+  Discussion's `52%`; the Figure 5 caption misprints `~30%`). Running the same
+  model with the literal Table S2 infusion durations (`1 h`, `2 h`, `10 min`)
+  and `82.37 kg` weight yields an optimal gap of `1.3` days and day-85 ratio
+  `56.29%`.
+* **Literature check.** No published errata or corrigenda were identified for
+  Schneider et al. (2019, `doi:10.1002/psp4.12415`) at the time of extraction.

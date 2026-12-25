@@ -1200,6 +1200,10 @@ navbar:
         href: articles/Schneider_2025_bevacizumab_nsclc_tgi.html
       - text: "Bevacizumab os (Park 2023)"
         href: articles/Park_2023_bevacizumab.html
+      - text: "Bevacizumab pemetrexed cisplatin human (Schneider 2019)"
+        href: articles/Schneider_2019_bevacizumab_pemetrexed_cisplatin.html
+      - text: "Bevacizumab pemetrexed cisplatin mouse (Schneider 2019)"
+        href: articles/Schneider_2019_bevacizumab_pemetrexed_cisplatin.html
       - text: "Bevacizumab pfs (Park 2023)"
         href: articles/Park_2023_bevacizumab.html
       - text: "Bevacizumab pk (Papachristos 2020)"
@@ -14190,6 +14194,7 @@ articles:
   - articles/Schmitt_2018_vinflunine
   - articles/Schmitz_2021_cefazolin
   - articles/Schmulenson_2020_capecitabine_hfs
+  - articles/Schneider_2019_bevacizumab_pemetrexed_cisplatin
   - articles/Schneider_2025_bevacizumab_nsclc_tgi
   - articles/Schoemaker_1996_low_molecular_weight_heparin_modeling
   - articles/Schoemaker_2017_brivaracetam
