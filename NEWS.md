@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2017 buprenorphine ([NDA 021306 SUPPL-27](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/194_21306S27%20buprenorphine%20clinpharm%20prea.pdf)) -- pediatric patients aged 7-16 years with moderate-to-severe chronic pain receiving transdermal buprenorphine (promotes `IBW` scope to general).
+- Add FDA 2002 Alora (estradiol transdermal system) exposure-response Emax model for 2-year lumbar spine bone mineral density change ([NDA 021310 OCPB Review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2002/21310.pdf)) -- hysterectomized postmenopausal women in Phase III Protocol 1996023.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 

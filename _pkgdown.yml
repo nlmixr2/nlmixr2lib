@@ -4686,6 +4686,8 @@ navbar:
         href: articles/Gidal_2018_eslicarbazepine_exposure_response.html
       - text: "Eslicarbazepine weekly seizures (Gidal 2018)"
         href: articles/Gidal_2018_eslicarbazepine_exposure_response.html
+      - text: "Estradiol (FDA 2002)"
+        href: articles/FDA_2002_estradiol.html
       - text: "Estradiol liverode pbpk (Sier 2017)"
         href: articles/Sier_2017_estradiol.html
       - text: "Estradiol pbpk (Sier 2017)"
@@ -15405,7 +15407,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
-  - articles/FDA_2017_buprenorphine
+  - articles/FDA_2002_estradiol
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faelens_2022_tacrolimus
