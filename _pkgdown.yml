@@ -5640,8 +5640,14 @@ navbar:
         href: articles/Nguyen_2020_myostatin_activin_dmd_qsp.html
       - text: "Fseeefc rat qsp (Nguyen 2020)"
         href: articles/Nguyen_2020_myostatin_activin_dmd_qsp.html
-      - text: "Fulranumab (Gow 2015)"
-        href: articles/Gow_2015_fulranumab.html
+      - text: "FumonisinB1 pig iv (Schertz 2018)"
+        href: articles/Schertz_2018_fumonisin.html
+      - text: "FumonisinB1 pig iv total (Schertz 2018)"
+        href: articles/Schertz_2018_fumonisin.html
+      - text: "FumonisinB1 pig oral (Schertz 2018)"
+        href: articles/Schertz_2018_fumonisin.html
+      - text: "FumonisinB1 pig oral total (Schertz 2018)"
+        href: articles/Schertz_2018_fumonisin.html
       - text: "Funobactam mouse (Fratoni 2023)"
         href: articles/Fratoni_2023_funobactam_mouse.html
       - text: "Furmonertinib (Zou 2022)"
@@ -6160,6 +6166,10 @@ navbar:
         href: articles/Bindellini_2024_hydrocortisone.html
       - text: "Hydrocortisone (Stachanow 2023)"
         href: articles/Stachanow_2023_hydrocortisone.html
+      - text: "HydrolyzedFumonisinB1 pig iv (Schertz 2018)"
+        href: articles/Schertz_2018_fumonisin.html
+      - text: "HydrolyzedFumonisinB1 pig iv total (Schertz 2018)"
+        href: articles/Schertz_2018_fumonisin.html
       - text: "Hydromorphone (Gao 2026)"
         href: articles/Gao_2026_hydromorphone.html
       - text: "Hydromorphone dog (Wimbish 2024)"
@@ -18352,6 +18362,7 @@ articles:
   - articles/Schaedeli_1998_vancomycin
   - articles/Schaefer_1996_ciprofloxacin
   - articles/Schalkwijk_2018_efavirenz
+  - articles/Schertz_2018_fumonisin
   - articles/Scheuher_2023_ADC_platform_qsp
   - articles/Schindler_2016_sunitinib
   - articles/Schindler_2017_axitinib

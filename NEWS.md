@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Nixon 2018 flubendazole ([doi:10.1128/AAC.01909-17](https://doi.org/10.1128/AAC.01909-17)) -- male CD1 mice with cryptococcal meningoencephalitis.
+- Add Schertz 2018 fumonisin B1 and hydrolyzed fumonisin B1 ([doi:10.3390/toxins10040150](https://doi.org/10.3390/toxins10040150)) -- growing German Landrace pigs.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
