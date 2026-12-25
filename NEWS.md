@@ -6,7 +6,7 @@
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
-- Add FDA 2017 daptomycin (FDA Pediatric Clinical Pharmacology Review, NDA 21-572 S-055, [review PDF](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/95_21572s055-daptomycin-clinpharm-prea.pdf)) -- children aged 1 to 17 years with cSSSI or other Gram-positive infections.
+- Add FDA 2004 clofarabine population PK models, the sponsor's and the FDA reviewer's (`FDA_2004_clofarabine_sponsor` and `FDA_2004_clofarabine_reviewer`, [NDA 21-673 Clinical Pharmacology and Biopharmaceutics Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021673_clofarabine_Clolar-ClinPharmRev.pdf)) -- children and adolescents aged 2-19 years with relapsed or refractory acute lymphoblastic or myelogenous leukaemia.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
