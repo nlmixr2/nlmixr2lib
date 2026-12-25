@@ -1,0 +1,307 @@
+---
+title: "Mexiletine (FDA 1985)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mexiletine (FDA 1985)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+The Summary Basis of Approval (SBA) for Mexitil (mexiletine hydrochloride
+capsules, Boehringer Ingelheim; NDA 18-873, approved 1985-12-30) compares
+mexiletine pharmacokinetic parameter sets in its Table 3 (SBA page 13, PDF
+page 16 of the review package). Two rows are oral one-compartment parameter
+sets that can be run as models, and both are packaged here:
+
+* `FDA_1985_mexiletine_patients`: the population fit of **Vozeh et al.
+  (1982)** in 58 patients with ventricular arrhythmias. It was fitted with
+  NONMEM by the academic authors of that paper, not by the sponsor or the FDA
+  reviewer; the sponsor submitted the paper and the FDA reviewer tabulated
+  its estimates.
+* `FDA_1985_mexiletine_healthy`: the parameters from the **sponsor's** (Boehringer
+  Ingelheim) bioavailability study by Zinney in 24 healthy male volunteers,
+  as tabulated by the FDA reviewer. The SBA does not say how they were
+  estimated; the parameter set (ka, elimination rate constant, Vd, clearance
+  and lag time) is that of a one-compartment model with first-order
+  absorption and a lag time.
+
+Neither parameter set was fitted by the FDA reviewer.
+
+* Citation (patients): `r rxode2::rxode(readModelDb("FDA_1985_mexiletine_patients"))$reference`
+* Description (patients): `r rxode2::rxode(readModelDb("FDA_1985_mexiletine_patients"))$description`
+* Citation (healthy): `r rxode2::rxode(readModelDb("FDA_1985_mexiletine_healthy"))$reference`
+* Description (healthy): `r rxode2::rxode(readModelDb("FDA_1985_mexiletine_healthy"))$description`
+* FDA review package: <https://www.accessdata.fda.gov/drugsatfda_docs/nda/pre96/018873Orig1s000rev.pdf>
+* Vozeh et al. 1982: <https://doi.org/10.1007/BF00605996>
+
+The patients model is transcribed from the SBA, not from the 1982 paper. The
+paper also reports the between-subject and residual variability that the SBA
+omits; the model should be re-checked against the paper and its variability
+added when the paper is available to the maintainers.
+
+The third row of Table 3 (Campbell et al. 1978, 10 patients given mexiletine
+intravenously) prints only an elimination rate constant, a harmonic-mean
+half-life, Vd and clearance, with no model stated, and is not packaged. The
+biopharmaceutics review in the same package cites a
+three-compartment model with lag time from a six-subject absolute
+bioavailability study (Clin Pharmacol Ther, June 1981, p. 729); its Table 1.1 (PDF p. 327)
+prints the three volumes, the terminal half-life and clearance but no
+intercompartmental clearances or rate constants, so that model cannot be
+rebuilt from the review.
+
+# Population
+
+**Patients (Vozeh et al. 1982).** 58 patients with ventricular arrhythmias
+contributed 452 plasma mexiletine concentrations, about 80% of them between
+0.5 and 2.0 ug/mL. Data spanned a loading-dose phase, a non-steady-state
+maintenance phase and a steady-state phase. 27 patients had congestive heart
+failure and 8 had abnormal liver function; neither affected the parameters.
+The SBA prints no age, weight or sex distribution.
+
+**Healthy volunteers (Zinney).** 24 healthy male volunteers received 400 mg
+mexiletine hydrochloride as an oral solution and as 2 x 200 mg capsules fasted
+and with food, separated by five-day washouts (SBA pages 11-12). Age and
+weight are not printed.
+
+# Source trace
+
+| Quantity | Patients (Vozeh 1982) | Healthy (Zinney) | Source |
+|---|---|---|---|
+| ka (1/h) | 3.1 (+/- 0.5) | 0.9 (+/- 0.3) | SBA Table 3, column `ka (hr-1)` |
+| CL/F (L/h/kg) | 0.38 | 0.45 | SBA Table 3, column printed `Kel (1/hr/kg)`; text below the table calls 0.38 L/h/kg "the Vozeh estimate" of oral clearance |
+| V/F (L/kg) | 5.3 (+/- 0.2) | 6.8 (+/- 1.6) | SBA Table 3, column `Vd (l/kg)` |
+| tlag (h) | 0.3 | 0.1 | SBA Table 3, column `tlag (hr)` |
+| Elimination rate constant (1/h), not a model parameter | 0.072 | 0.067 | SBA Table 3; checked below as CL/V |
+| Half-life (h), not a model parameter | 9.7 | 10.3 | SBA Table 3; checked below |
+| One-compartment, linear, first-order absorption | yes | inferred from the parameter set | SBA page 13 ("the data fit a one-compartment linear pharmacokinetic model") |
+| Residual error | not reported, `propSd` fixed to 0 | not reported, `propSd` fixed to 0 | -- |
+| Between-subject variability | not reported | not reported | -- |
+| Single-dose NCA (400 mg solution): AUC0-48 12.8, Cmax 0.82, Tmax 2.8 | -- | validation target | SBA Table 2 (page 12) |
+| Steady-state concentration about 1.0 ug/mL at 600 mg/day and 2.0 ug/mL at 1200 mg/day | external check | -- | SBA page 13 (Pottage et al. 1977, 101 patients) |
+
+## Internal consistency of the printed values
+
+The printed elimination rate constants and half-lives follow from the printed
+clearances and volumes, which confirms that the column labelled
+`Kel (1/hr/kg)` holds clearance.
+
+```{r consistency}
+tab3 <- tibble::tibble(
+  row = c("Patients (Vozeh)", "Healthy (Zinney)"),
+  cl_per_kg = c(0.38, 0.45),
+  v_per_kg = c(5.3, 6.8),
+  kel_printed = c(0.072, 0.067),
+  thalf_printed = c(9.7, 10.3)
+) |>
+  mutate(
+    kel_derived = cl_per_kg / v_per_kg,
+    thalf_derived = log(2) / kel_derived
+  )
+knitr::kable(tab3, digits = 3)
+stopifnot(
+  all(abs(tab3$kel_derived / tab3$kel_printed - 1) < 0.02),
+  all(abs(tab3$thalf_derived / tab3$thalf_printed - 1) < 0.02)
+)
+```
+
+# Simulation
+
+Both models carry typical values only, so a single subject per scenario is
+simulated. Body weight is not printed for either cohort; 70 kg is used.
+
+```{r models}
+mod_pat <- readModelDb("FDA_1985_mexiletine_patients")
+mod_hv <- readModelDb("FDA_1985_mexiletine_healthy")
+wt_ref <- 70
+```
+
+## Healthy volunteers: single 400 mg oral dose
+
+```{r sim-healthy}
+obs_times <- sort(unique(c(0, seq(0.25, 6, by = 0.25), seq(6.5, 12, by = 0.5), 13:48)))
+ev_hv <- rxode2::et(amt = 400, cmt = "depot") |>
+  rxode2::et(obs_times, cmt = "central") |>
+  as.data.frame() |>
+  mutate(id = 1L, WT = wt_ref)
+
+sim_hv <- rxode2::rxSolve(mod_hv, ev_hv, returnType = "data.frame") |>
+  mutate(id = 1L, treatment = "400 mg oral solution")
+
+ggplot(sim_hv, aes(time, Cc)) +
+  geom_line() +
+  labs(
+    x = "Time after dose (h)", y = "Mexiletine (mg/L)",
+    title = "Typical healthy volunteer, 400 mg oral, 70 kg"
+  )
+```
+
+## Patients: steady state at 200 and 400 mg every 8 hours
+
+The SBA cites Pottage et al. (1977): about 1.0 ug/mL at 600 mg/day and
+about 2.0 ug/mL at 1200 mg/day in 101 patients on chronic therapy. Dosing is
+simulated for 10 days (about 25 half-lives) and the last interval is analysed.
+
+```{r sim-patients}
+tau <- 8
+n_dose <- 30
+last_start <- (n_dose - 1) * tau
+regimens <- c("200 mg q8h" = 200, "400 mg q8h" = 400)
+
+sim_pat <- dplyr::bind_rows(lapply(seq_along(regimens), function(i) {
+  ev <- rxode2::et(amt = regimens[[i]], ii = tau, addl = n_dose - 1, cmt = "depot") |>
+    rxode2::et(unique(c(seq(0, last_start, by = 4), last_start + seq(0, tau, by = 0.25))), cmt = "central") |>
+    as.data.frame() |>
+    mutate(id = i, WT = wt_ref)
+  rxode2::rxSolve(mod_pat, ev, returnType = "data.frame") |>
+    mutate(id = i, treatment = names(regimens)[i])
+}))
+
+ggplot(sim_pat, aes(time / 24, Cc, colour = treatment)) +
+  geom_line() +
+  geom_hline(yintercept = c(0.5, 2.0), linetype = "dashed") +
+  labs(
+    x = "Time (days)", y = "Mexiletine (mg/L)", colour = NULL,
+    title = "Typical 70 kg patient; dashed lines = 0.5-2.0 ug/mL range"
+  )
+```
+
+# PKNCA validation
+
+## Healthy volunteers against SBA Table 2
+
+```{r nca-healthy}
+conc_hv <- sim_hv |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_hv <- data.frame(id = 1L, time = 0, amt = 400, treatment = "400 mg oral solution")
+
+intervals_hv <- data.frame(
+  start = 0, end = 48,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE
+)
+nca_hv <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_hv, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_hv, amt ~ time | treatment + id),
+  intervals = intervals_hv
+))
+
+ref_hv <- data.frame(
+  treatment = "400 mg oral solution",
+  cmax = 0.82, tmax = 2.8, auclast = 12.8, half.life = 10.3
+)
+cmp_hv <- ncaComparisonTable(
+  nca_hv, ref_hv,
+  by = "treatment",
+  units = c(cmax = "mg/L", tmax = "h", auclast = "mg*h/L", half.life = "h")
+)
+knitr::kable(cmp_hv)
+```
+
+`r attr(cmp_hv, "footnote")`
+
+The simulated AUC0-48 lies about 5% below the published mean, but Cmax is
+about 17% below it and Tmax about 0.45 h later. That is expected:
+Table 3 holds the mean of the volunteers' individual estimates, and the
+concentration curve of the mean parameters is flatter at its peak than the
+mean of the individual curves when ka varies between subjects (Table 3 gives
+ka a spread of +/- 0.3 1/h around 0.9 1/h). The half-life reference is the
+Table 3 value from the same parameter set, so it agrees by construction.
+
+```{r nca-healthy-check}
+res_hv <- as.data.frame(nca_hv)
+auc_sim <- res_hv$PPORRES[res_hv$PPTESTCD == "auclast"]
+hl_sim <- res_hv$PPORRES[res_hv$PPTESTCD == "half.life"]
+stopifnot(
+  abs(auc_sim / 12.8 - 1) < 0.10,
+  abs(hl_sim / 10.3 - 1) < 0.03
+)
+```
+
+## Patients against the steady-state concentrations cited in the SBA
+
+```{r nca-patients}
+conc_pat <- sim_pat |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_pat <- data.frame(
+  id = rep(seq_along(regimens), each = n_dose),
+  time = rep(seq(0, last_start, by = tau), times = length(regimens)),
+  amt = rep(unname(regimens), each = n_dose),
+  treatment = rep(names(regimens), each = n_dose)
+)
+intervals_pat <- data.frame(
+  start = last_start, end = last_start + tau,
+  cmax = TRUE, cmin = TRUE, cav = TRUE
+)
+nca_pat <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_pat, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_pat, amt ~ time | treatment + id),
+  intervals = intervals_pat
+))
+
+cav_closed <- (unname(regimens) / tau) / (0.38 * wt_ref)
+ref_pat <- data.frame(treatment = names(regimens), cav = c(1.0, 2.0))
+cmp_pat <- ncaComparisonTable(
+  nca_pat, ref_pat,
+  by = "treatment",
+  units = c(cav = "mg/L")
+)
+knitr::kable(cmp_pat)
+```
+
+The average steady-state concentration equals dose rate divided by
+clearance, `r paste(signif(cav_closed, 3), collapse = " and ")` mg/L for a
+70 kg patient, and the simulation reproduces it. Both are within about 6% of
+the approximate concentrations Pottage et al. reported in a separate
+101-patient cohort.
+
+```{r nca-patients-check}
+res_pat <- as.data.frame(nca_pat) |>
+  dplyr::filter(PPTESTCD == "cav") |>
+  dplyr::arrange(id)
+stopifnot(
+  # Same parameters on both sides: pure numerical error.
+  all(abs(res_pat$PPORRES / cav_closed - 1) < 0.01),
+  # External cohort, approximate values: structural check only.
+  all(abs(res_pat$PPORRES / c(1.0, 2.0) - 1) < 0.15)
+)
+```
+
+# Assumptions and deviations
+
+* **Typical values only.** The SBA prints no between-subject variability and
+  no residual error model for either parameter set. No variances were
+  invented; `propSd` is fixed to 0 in both models. The "+/-" values in Table 3
+  are not used: for the NONMEM fit they are most likely standard errors (the
+  SBA speaks of "the small standard errors of parameter estimates"), and for
+  the healthy volunteers the SBA does not say whether they are standard
+  deviations or standard errors.
+* **Clearance column.** Table 3 prints the clearance column under the heading
+  `Kel (1/hr/kg)`; its values are clearances in L/h/kg (see the consistency
+  check above and the SBA text on page 13).
+* **Per-kg parameters.** Clearance and volume are reported per kg, so both
+  scale linearly with `WT` (kg). No reference weight is involved; the
+  simulations use 70 kg because neither cohort's weight is printed.
+* **Dose basis.** Mexitil capsules and the study doses are labelled as
+  mexiletine hydrochloride. The SBA does not say whether the apparent
+  clearances refer to the salt or the base dose; doses in the simulations are
+  the labelled hydrochloride amounts.
+* **Healthy-volunteer structure.** The SBA does not name the model behind the
+  Zinney parameters or which treatment periods they came from. The parameter
+  set is the one-compartment first-order-absorption-with-lag set, and is
+  encoded that way.
+* **Source of the patients model.** The values are transcribed from the FDA
+  SBA, which reproduces Vozeh et al. (1982). Where the paper and the SBA
+  disagree, the paper should be taken as authoritative.
