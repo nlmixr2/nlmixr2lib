@@ -4051,50 +4051,10 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 
 ### kdecay (**canonical decay rate**)
 - **Type:** paper-named-param
-- **Role:** First-order decay rate constant for a paper-mechanistic state.
+- **Role:** First-order decay rate constant for a paper-mechanistic state, or for a time-decaying term such as a non-drug (placebo / study) effect `exp(-kdecay * t)` on a log hazard. Log-transformed form `lkdecay`.
 - **Source aliases:**
-  - `lambda` -- Clark 2026 Supplementary Text Eq. S1, the first-order capsule decay rate constant.
-- **Example models:** paper-mechanistic decay PD models; `Clark_2026_avb001.R` (loss of implanted `capsule` units).
-
-### kgrow_prim, kgrow_sub (**canonical first-order growth rates of an event-driven immune-response biomarker after the primary and after later immunity-conferring events**)
-- **Type:** paper-named-param
-- **Role:** First-order growth rate constants (1 / time) of an immunological biomarker during the rising phase that follows an immunity-conferring event, in an exponential immunodynamic model `dA/dt = kgrow * A` for `phi_m < t <= phi_m + tpeak_rise` and `dA/dt = -kdecay * A` afterwards. `kgrow_prim` applies after the primary vaccination series (event 1) and `kgrow_sub` after every later event (breakthrough infection, booster, reinfection), which the source fit constrains to share one value. Log-transformed primaries `lkgrow_prim` / `lkgrow_sub`; etas `etalkgrow_prim` / `etalkgrow_sub`.
-- **Source aliases:**
-  - `k1a` (`kgrow_prim`), `k2a = k3a = k4a` (`kgrow_sub`) -- Liao 2026 Eq. 1 and Supplementary Table S2.
-- **Example models:** `Liao_2026_tozinameran_igg.R` (founding example), `Liao_2026_tozinameran_nab.R`.
-- **Notes:** `_prim` / `_sub` name the event, not a subgroup of subjects: one subject passes through both regimes, so these are not stratum levels and do not take the `<stem>_<level>` reading. Distinct from `kgrow` (a life-cycle-anchored multiplication rate of a proliferating population) and from `kin_prim` / `kin_sub` (a zero-order production rate). Pairs with `kdecay_prim` / `kdecay_sub` and `tpeak_rise`. Ratified by the maintainers with the Liao 2026 extraction (PMC13196138).
-
-### kdecay_prim, kdecay_sub (**canonical first-order decay rates of an immune-response biomarker after the primary and after later immunity-conferring events**)
-- **Type:** paper-named-param
-- **Role:** First-order waning rate constants (1 / time) of an immunological biomarker after an immunity-conferring event: the post-peak decay of the exponential immunodynamic model (`dA/dt = -kdecay * A` after `phi_m + tpeak_rise`) and the competing loss term of the inactivation model (`dA/dt = kin * exp(-kinact * (t - phi_m)) - kdecay * A`). `kdecay_prim` applies after the primary vaccination series and `kdecay_sub` after every later event, which the source fit constrains to share one value. Log-transformed primaries `lkdecay_prim` / `lkdecay_sub`; etas `etalkdecay_prim` / `etalkdecay_sub`.
-- **Source aliases:**
-  - `k1b` / `beta1` (`kdecay_prim`), `k2b = k3b = k4b` / `beta2 = beta3 = beta4` (`kdecay_sub`) -- Liao 2026 Eqs. 1-2 and Supplementary Tables S2-S3.
-- **Example models:** `Liao_2026_tozinameran_igg.R` (founding example), `Liao_2026_tozinameran_nab.R`, `Liao_2026_tozinameran_mbc.R`, `Liao_2026_tozinameran_ifng.R`, `Liao_2026_tozinameran_il2.R`.
-- **Notes:** The event-specific members of `kdecay`. Deliberately not `lalpha` / `lbeta`, which are the macro-exponential disposition constants of a PK model. `_prim` / `_sub` name the event, not a subgroup of subjects (see `kgrow_prim`). Ratified by the maintainers with the Liao 2026 extraction (PMC13196138).
-
-### tpeak_rise (**canonical duration of the rising phase of an event-driven immune response**)
-- **Type:** paper-named-param
-- **Role:** Time (after each immunity-conferring event) for which an exponential immunodynamic model grows at `kgrow_prim` / `kgrow_sub` before switching to decay, so the peak falls at `phi_m + tpeak_rise`. Log-transformed primary `ltpeak_rise`; eta `etaltpeak_rise`.
-- **Source aliases:**
-  - `tau` -- Liao 2026 Eq. 1 and Supplementary Table S2 ('Peak timing after each immunity-conferring event'), shared by all events.
-- **Example models:** `Liao_2026_tozinameran_igg.R` (founding example), `Liao_2026_tozinameran_nab.R`.
-- **Notes:** A switch time of a piecewise growth/decay law, not the peak time of an absorption input density (`ltpeak_invgauss1`) and not an observed Tmax. Ratified by the maintainers with the Liao 2026 extraction (PMC13196138).
-
-### kin_prim, kin_sub (**canonical initial production rates of an inactivation-type immune-response model after the primary and after later immunity-conferring events**)
-- **Type:** paper-named-param
-- **Role:** Initial (maximum) zero-order production rate of an immunological biomarker after an immunity-conferring event, in biomarker units per time, in the inactivation immunodynamic model `dA/dt = kin * exp(-kinact * (t - phi_m)) - kdecay * A`. `kin_prim` applies after the primary vaccination series and `kin_sub` after every later event, which the source fit constrains to share one value. Log-transformed primaries `lkin_prim` / `lkin_sub`; etas `etalkin_prim` / `etalkin_sub`.
-- **Source aliases:**
-  - `alpha1` (`kin_prim`), `alpha2 = alpha3 = alpha4` (`kin_sub`) -- Liao 2026 Eq. 2 and Supplementary Table S3 ('Maximum growth rate').
-- **Example models:** `Liao_2026_tozinameran_ifng.R` (founding example), `Liao_2026_tozinameran_il2.R`, `Liao_2026_tozinameran_mbc.R` (`kin_prim` only).
-- **Notes:** The event-specific members of the `kin` production rate. `prim` / `sub` are not compartments, so these are not members of the `kin_<compartment>` tissue-exchange family, and they name the event rather than a subgroup of subjects (see `kgrow_prim`). Ratified by the maintainers with the Liao 2026 extraction (PMC13196138).
-
-### kinact_prim, kinact_sub (**canonical decay rates of the production rate of an inactivation-type immune-response model after the primary and after later immunity-conferring events**)
-- **Type:** paper-named-param
-- **Role:** First-order rate constant (1 / time) at which the production rate of an immunological biomarker falls after an immunity-conferring event, `kin * exp(-kinact * (t - phi_m))`, in the inactivation immunodynamic model. `kinact_prim` applies after the primary vaccination series and `kinact_sub` after every later event, which the source fit constrains to share one value. Log-transformed primaries `lkinact_prim` / `lkinact_sub`; etas `etalkinact_prim` / `etalkinact_sub`.
-- **Source aliases:**
-  - `gamma1` (`kinact_prim`), `gamma2 = gamma3 = gamma4` (`kinact_sub`) -- Liao 2026 Eq. 2 and Supplementary Table S3 ('Degradation rate of the growth rate').
-- **Example models:** `Liao_2026_tozinameran_ifng.R` (founding example), `Liao_2026_tozinameran_il2.R`, `Liao_2026_tozinameran_mbc.R` (`kinact_prim` only).
-- **Notes:** The name follows the source's 'inactivation model'. It is a different concept from the bare `kinact` used in mechanism-based (time-dependent) enzyme inhibition models (`He_2021_schisandrinA_cyp3a.R`, `Almond_2016_rifampicin_invivo.R`), where it is the maximal inactivation rate of an enzyme by a drug; here nothing is inactivated by a drug -- the stimulus-driven production term simply wanes. Read the model body, not the stem. `_prim` / `_sub` name the event, not a subgroup of subjects (see `kgrow_prim`). Ratified by the maintainers with the Liao 2026 extraction (PMC13196138).
+  - `ktol` / `theta_ktol` -- Seo 2026 Table 5, where it is the decay rate of the NON-DRUG effect on the nausea/vomiting log hazard, not a tolerance rate (so not `ktol`).
+- **Example models:** paper-mechanistic decay PD models; `Seo_2026_efpeglenatide_nv_obesity.R`, `Seo_2026_efpeglenatide_nv_total.R`.
 
 ### kdec (**canonical ADC deconjugation rate**)
 - **Type:** paper-named-param
@@ -6803,6 +6763,22 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
   - `k_T` / `k_tolerance` -- Goryanin 2026 Table 2 / SBML.
 - **Example models:** `Rognas_2025_bitopertin.R`, `Ahlstrom_2010_nicotinicAcid_rat.R`, `Goryanin_2026_semaglutide_aging_qsp.R`.
 - **Notes:** Units follow the driver: 1/time for a chain, 1/(time x driver units) when the driver multiplies the rate. Read the model body.
+
+### tolmax_<target> (**canonical maximum fractional tolerance on a drug-effect parameter**)
+- **Type:** paper-named-param
+- **Role:** Maximum fraction by which tolerance changes the drug-effect parameter `<target>` when tolerance is an Emax function of an exposure driver: `tol = TOLmax * AUC / (auc50 + AUC)`, applied as `<target> * (1 - tol)` for an attenuated slope or Emax and as `<target> * (1 + tol)` for a right-shifted EC50. Bare (linear) scale, unitless; the source bounds it to (0, 1].
+- **Source aliases:**
+  - `TOLmax_slope`, `TOLmax1`, `TOLmax2` -- Seo 2026 Table 5 and Supplementary Material S4 (on Slope, Emax and EC50 respectively).
+- **Example models:** `Seo_2026_efpeglenatide_nv_obesity.R` (`tolmax_slope = 0.996`), `Seo_2026_efpeglenatide_nv_total.R` (`tolmax_emax = 0.829`, `tolmax_ec50 = 0.996`).
+- **Notes:** `<target>` is the bare name of the parameter the tolerance acts on (`slope`, `emax`, `ec50`). The exposure midpoint is `lauc50` (cumulative AUC). Distinct from `ktol`, a tolerance-pool RATE constant, and from `emax` / `imax`, which are drug-effect magnitudes rather than a fractional modifier of another parameter. Ratified 2026-12-24 with the Seo 2026 extraction.
+
+### lcc_offset, cc_offset (**canonical concentration offset inside a log-linear concentration effect**)
+- **Type:** paper-named-param
+- **Role:** Estimated constant added to the concentration before the logarithm in a log-linear effect, `slope * log(Cc + cc_offset)`, keeping the effect finite at zero concentration. Units of `Cc`; log-transformed in `ini()`.
+- **Source aliases:**
+  - `Intercept` / `theta_Intercept` -- Seo 2026 Table 5 ('Intercept of concentration effect', ng/mL).
+- **Example models:** `Seo_2026_efpeglenatide_nv_obesity.R` (0.634 ng/mL).
+- **Notes:** Not an intercept on the effect scale despite the source's name: at `Cc = 0` the effect is `slope * log(cc_offset)`, which is nonzero unless `cc_offset = 1`. A model that fixes the offset at 1 (`log(Cc + 1)`, as in `Snelder_2020_finerenone_potassium.R`) writes the constant inline and does not need this parameter. Ratified 2026-12-24 with the Seo 2026 extraction.
 
 ### kdam, krep_clear, krep_deg, krapa (**canonical damage-repair aging-layer rate constants**)
 - **Type:** paper-named-param

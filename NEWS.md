@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Homsek Ilic 2026 infliximab PK and mucosal-healing logistic models ([doi:10.3390/pharmaceutics18091146](https://doi.org/10.3390/pharmaceutics18091146)) -- adults with Crohn's disease or ulcerative colitis.
+- Add Seo 2026 efpeglenatide nausea/vomiting repeated time-to-event models ([doi:10.3389/fphar.2026.1846164](https://doi.org/10.3389/fphar.2026.1846164)) -- non-diabetic adults with obesity, and pooled with adults with type 2 diabetes.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
