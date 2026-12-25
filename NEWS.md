@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hoelzen 2025 valine-niclosamide, valine-compound #7 and valine-compound #11 combined prodrug-parent PK models ([doi:10.3390/cancers17152535](https://doi.org/10.3390/cancers17152535)) -- male C57BL/6 mice (preclinical).
+- Add Velpandian 2025 4-hydroxyisoleucine ([doi:10.4103/ijp.ijp_736_23](https://doi.org/10.4103/ijp.ijp_736_23)) -- healthy adult volunteers given oral fenugreek seed extract.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
