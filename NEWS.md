@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Thompson 2014 hexavalent chromium intestinal hyperplasia / adenoma / carcinoma exposure-response ([doi:10.1002/jat.2907](https://doi.org/10.1002/jat.2907)) -- B6C3F1 mice in the NTP 2-year drinking-water bioassay (registers the covariate `DOSE_CRVI_MGKGSID` and the outputs `prob_hyperplasia`, `prob_adenoma`, `prob_carcinoma`).
+- Add Green 2014 tafenoquine concentration-QTcF model with moxifloxacin positive control ([doi:10.1002/jcph.302](https://doi.org/10.1002/jcph.302)) -- healthy volunteers in a thorough QT study (registers the covariates `CP_TAFENOQUINE_NGML` and `CP_MOXIFLOXACIN_NGML`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
