@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Daryaee 2016 PT119 saFabI inhibitor drug-target-kinetics PD model ([doi:10.1039/c6sc01000h](https://doi.org/10.1039/c6sc01000h)) -- in vitro *Staphylococcus aureus* post-antibiotic effect.
+- Add Reeves 2016 amisulpride ([doi:10.1007/s00213-016-4379-6](https://doi.org/10.1007/s00213-016-4379-6)) -- healthy older adults and older patients with Alzheimer's disease.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
