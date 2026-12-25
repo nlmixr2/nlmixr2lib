@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chen 2025 tarlatamab exposure-efficacy and exposure-safety ([doi:10.1158/1078-0432.CCR-25-2134](https://doi.org/10.1158/1078-0432.CCR-25-2134)) -- adults with previously treated small cell lung cancer.
+- Add Pasquiers 2025 rituximab PK with gammaglobulin and MPO-/PR3-ANCA PD ([doi:10.1016/j.ebiom.2025.105989](https://doi.org/10.1016/j.ebiom.2025.105989)) -- adults with ANCA-associated vasculitis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

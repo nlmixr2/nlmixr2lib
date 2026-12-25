@@ -11184,6 +11184,8 @@ navbar:
         href: articles/Nolan_2024_rHuPH20_antibodies.html
       - text: "Rituximab (Pan 2019)"
         href: articles/Pan_2019_rituximab.html
+      - text: "Rituximab (Pasquiers 2025)"
+        href: articles/Pasquiers_2025_rituximab.html
       - text: "Rituximab (Rozman 2017)"
         href: articles/Rozman_2017_rituximab.html
       - text: "Rituximab (Zhou 2026)"
@@ -17434,7 +17436,7 @@ articles:
   - articles/Parmar_2023_spectinamides_pbpk
   - articles/ParraGuillen_2013_tumor_immunotherapy
   - articles/ParraGuillen_2025_v937
-  - articles/Parrot_2025_silica_nanoparticles
+  - articles/Pasquiers_2025_rituximab
   - articles/Passey_2011_tacrolimus
   - articles/Passey_2023_tisotumabVedotin_exposure_response
   - articles/Pastuszak_2021_testosteroneUndecanoate
