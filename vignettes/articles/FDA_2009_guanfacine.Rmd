@@ -1,0 +1,663 @@
+---
+title: "Guanfacine (FDA 2009)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Guanfacine (FDA 2009)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE, fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("FDA_2009_guanfacine")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Regulatory review: [FDA NDA 022037 Clinical Pharmacology Review (PREA)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/22037_guanfacine_cliinpharm_PREA.pdf)
+* Companion journal publication (same sponsor model): [Knebel et al. (2015), doi:10.1007/s40262-015-0245-7](https://doi.org/10.1007/s40262-015-0245-7)
+
+This population pharmacokinetic (popPK) model was fitted by the **sponsor
+(Shire Pharmaceuticals)** and reviewed by the U.S. Food and Drug Administration
+(FDA) Office of Clinical Pharmacology (Primary Reviewer: Elena V. Mishina,
+Ph.D.; Pharmacometrics Consult: Atul Bhattaram, Ph.D.; Pharmacometrics Team
+Leader: Joga Gobburu, Ph.D.) in the NDA 022037 (NDA 22-037) ORIG-1 Clinical
+Pharmacology Review (dated 2007-06-04; NDA approval decision date 2009-09-02).
+It describes extended-release oral guanfacine hydrochloride (SPD503; Intuniv)
+in children and adolescents (6-17 years) with attention-deficit/hyperactivity
+disorder (ADHD) using a one-compartment disposition model with first-order
+absorption, an absorption lag time, fixed allometric body-weight scaling on
+apparent clearance (`CL/F`) and volume (`V/F`), and estimated sex, race, and
+age effects on `CL/F`.
+
+A separate library entry, `Li_2018_guanfacine`, implements a deterministic
+adult Simcyp PBPK reduction for CYP3A4 drug-drug interactions in healthy adults
+(no pediatric data, no body-weight scaling, and no random effects). The FDA
+2009 model packaged here is distinct: it is a stochastic pediatric popPK model
+with body-weight scaling, a full 3x3 interindividual covariance block, and a
+combined proportional-plus-additive residual error structure.
+
+# Population
+
+The sponsor pooled pediatric plasma guanfacine concentration-time data across
+three U.S. clinical trials in children and adolescents (6-17 years) with ADHD
+receiving 1 to 4 mg/day oral extended-release guanfacine (SPD503; Review,
+pp. 23-24):
+
+* **Study SPD503-107** (Phase I, Section 4.1.2, Table 6, pp. 44-48): 28
+  completers (14 children aged 6-12 years: mean age 9.3 +/- 1.82 years, range
+  7.0-12.0; mean weight 76.6 +/- 23.78 lb [34.7 +/- 10.8 kg], range
+  55.5-132.0 lb [25.2-59.9 kg]; 50.0% female; 64.3% White, 28.6% Black or
+  African-American, 7.1% Other; and 14 adolescents aged 13-17 years: mean age
+  14.2 +/- 1.05 years, range 13.0-16.0; mean weight 125.9 +/- 20.87 lb
+  [57.1 +/- 9.5 kg], range 86.5-162.0 lb [39.2-73.5 kg]; 14.3% female; 85.7%
+  White, 7.1% Black or African-American, 7.1% Other). Dosing included a single
+  2 mg dose on Day 1, multiple 2 mg QD doses (PK on Day 14), 3 mg QD (trough
+  Day 23), and multiple 4 mg QD doses (PK on Day 28).
+* **Study SPD503-203** (Phase II, Section 4.1.9, Table 46, pp. 80-83): 20
+  children aged 6-12 years with body weight >= 25 kg (median age 11 years,
+  range 6-12; mean weight 88 +/- 26.6 lb [39.9 +/- 12.1 kg], range 55-129 lb
+  [24.9-58.5 kg]; 20.0% female; 65.0% Caucasian, 30.0% Black, 5.0% Other).
+  Dosing escalated from 1 mg single dose and 1 mg QD (Week 1) up to 4 mg QD
+  (Week 4).
+* **Study SPD503-206** (Phase II, Section 4.1.10, Figure 31 and Table 51,
+  pp. 85-88): 182 subjects aged 6-17 years enrolled (randomized to SPD503 or
+  placebo), receiving titrated 1, 2, or 3 mg QD doses. Steady-state PK profiles
+  at Visit 5 (Day 28) were reported for 111 active-arm subjects in Figure 31
+  (10 at 1 mg, 34 at 2 mg, 67 at 3 mg; 109 subjects in Table 51 NCA). Baseline
+  demographic distributions for Study 206 were not tabulated in the review.
+
+The same population metadata are available programmatically via
+`rxode2::rxode(readModelDb("FDA_2009_guanfacine"))$population`.
+
+# Source trace
+
+Every parameter value and structural equation in
+`inst/modeldb/specificDrugs/FDA_2009_guanfacine.R` is traced directly to the
+NDA 022037 Clinical Pharmacology Review (parameter table and accompanying text
+on pp. 23-24).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL/F`, theta1) | `log(33.1)` L/h (5% SE; bootstrap 95% CI 30.2-36.4) | Review p. 24 parameter table & prose (reference: Caucasian, male, 12 yr, 50 kg) |
+| `lvc` (`V/F`, theta2) | `log(804)` L (6% SE; bootstrap 95% CI 703-900) | Review p. 24 table (unit printed as `L/kg` in error; confirmed as `804 L` on pp. 14, 24, 28) |
+| `lka` (`Ka`, theta3) | `log(0.552)` 1/h (10% SE; bootstrap 95% CI 0.437-0.670) | Review p. 24 parameter table & prose |
+| `ltlag` (`Lag Time`, theta4) | `log(0.651)` h (3% SE; bootstrap 95% CI 0.608-0.697) | Review p. 24 parameter table & prose |
+| `e_wt_cl` | `fixed(0.75)` | Review p. 24 table: `*(WT/50)^0.75` (Estimate NA, CI NA) |
+| `e_wt_vc` | `fixed(1)` | Review p. 24 table: `*(WT/50)^1` (Estimate NA, CI NA) |
+| `e_sexf_cl` (theta5) | `0.960` (8% SE; bootstrap 95% CI 0.824-1.10) | Review p. 24 table: `*theta5^SEX`, male reference (`SEX = SEXF`) |
+| `e_race_white_cl` (theta6) | `1.05` (8% SE; bootstrap 95% CI 0.878-1.23) | Review p. 24 table: `*theta6^RACE`, Caucasian reference (`RACE = 1 - RACE_WHITE`) |
+| `e_age_cl` (theta7) | `0.0358` (347% SE; bootstrap 95% CI -0.240 to 0.329) | Review p. 24 table: `*(AGE/12)^theta7` |
+| `etalcl` variance (`Omega_1.1`) | `0.180` (14% SE; CV% 42.4; CI 0.134-0.227) | Review p. 24 table: Interindividual Variance block |
+| `cov(etalcl, etalvc)` (`Omega_1.2`) | `-0.000722` (3470% SE; r = -0.003; CI -0.0466 to 0.0515) | Review p. 24 table: `Omega_1.2 COV_{CL/F-V/F}` |
+| `etalvc` variance (`Omega_2.2`) | `0.308` (17% SE; CV% 55.5; CI 0.216-0.427) | Review p. 24 table: `Omega_2.2 V/F` |
+| `cov(etalcl, etalka)` (`Omega_1.3`) | `-0.0473` (87% SE; r = -0.125; CI -0.128 to 0.0373) | Review p. 24 table: `Omega_1.3 COV_{CL/F-Ka}` |
+| `cov(etalvc, etalka)` (`Omega_2.3`) | `0.440` (16% SE; r = 0.890; CI 0.311-0.628) | Review p. 24 table: printed as `Omega_2.4 COV_{V/F-Ka}` (typo for `2.3`; `0.440/sqrt(0.308*0.793) = 0.890`) |
+| `etalka` variance (`Omega_3.3`) | `0.793` (15% SE; CV% 89.1; CI 0.573-1.12) | Review p. 24 table: `Omega_3.3 Ka` |
+| `propSd` | `sqrt(0.0464)` = 0.2154 (10% SE; CV% 21.5; CI 0.0377-0.0552) | Review p. 24 table: Residual Variance `sigma^2_pro` |
+| `addSd` | `sqrt(0.0205)` = 0.1432 ng/mL (24% SE; SD 0.143; CI 0.0125-0.0340) | Review p. 24 table: Residual Variance `sigma^2_add` |
+| `d/dt(depot)`, `d/dt(central)`, `alag(depot)` | One-compartment oral model with first-order absorption and lag time | Review pp. 23-24 prose & parameter table |
+| `Cc <- 1000 * central / vc` | `mg/L` (= `ug/mL`) converted to `ng/mL` | Review Tables 1-3, 8-10, 48, 51 (plasma guanfacine in ng/mL; dose in mg; V/F in L) |
+
+# Virtual cohort
+
+Observed individual-level data are not publicly available. To benchmark the
+model against the published pediatric and adolescent NCA results in Study
+SPD503-107 (Tables 6, 8, 9, and 10, pp. 45-48), we generate virtual cohorts of
+100 children (6-12 years) and 100 adolescents (13-17 years) per regimen whose
+body weight, age, sex, and race distributions approximate Study 107 Table 6.
+Weights reported in pounds in Table 6 are converted to kilograms
+(`1 lb = 0.45359237 kg`).
+
+```{r cohort}
+set.seed(20090902)
+
+lb_to_kg <- 0.45359237
+
+sample_trunc_norm <- function(n, mean, sd, lower, upper) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    draws <- stats::rnorm(n * 2L, mean = mean, sd = sd)
+    draws <- draws[draws >= lower & draws <= upper]
+    out <- c(out, draws)
+  }
+  out[seq_len(n)]
+}
+
+make_subjects <- function(n, age_group, id_offset = 0L) {
+  if (age_group == "Children (6-12 yr)") {
+    wt_lb <- sample_trunc_norm(n, mean = 76.6, sd = 23.78, lower = 55.5, upper = 132.0)
+    age_yr <- sample_trunc_norm(n, mean = 9.3, sd = 1.82, lower = 7.0, upper = 12.0)
+    sexf <- stats::rbinom(n, 1L, prob = 7 / 14)
+    race_w <- stats::rbinom(n, 1L, prob = 9 / 14)
+  } else {
+    wt_lb <- sample_trunc_norm(n, mean = 125.9, sd = 20.87, lower = 86.5, upper = 162.0)
+    age_yr <- sample_trunc_norm(n, mean = 14.2, sd = 1.05, lower = 13.0, upper = 16.0)
+    sexf <- stats::rbinom(n, 1L, prob = 2 / 14)
+    race_w <- stats::rbinom(n, 1L, prob = 12 / 14)
+  }
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    age_group = age_group,
+    WT = wt_lb * lb_to_kg,
+    WT_LB = wt_lb,
+    AGE = age_yr,
+    SEXF = as.numeric(sexf),
+    RACE_WHITE = as.numeric(race_w)
+  )
+}
+
+make_sd_events <- function(subj, dose_mg, treatment) {
+  obs_times <- sort(unique(c(
+    0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 24, 36, 48, 72, 96
+  )))
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = dose_mg,
+      evid = 1L,
+      cmt = "depot",
+      dose_mg = dose_mg,
+      treatment = treatment
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      dose_mg = dose_mg,
+      treatment = treatment
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+make_md_events <- function(subj, dose_mg, n_days, treatment) {
+  tau <- 24
+  dose_times <- seq(0, (n_days - 1L) * tau, by = tau)
+  last_dose <- (n_days - 1L) * tau
+  # Study 107 Days 14 and 28 sampling grid plus fine peak resolution
+  rel_times <- sort(unique(c(
+    0, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 20, 24
+  )))
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      amt = dose_mg,
+      evid = 1L,
+      cmt = "depot",
+      dose_mg = dose_mg,
+      treatment = treatment
+    )
+  obs <- subj |>
+    tidyr::crossing(time = last_dose + rel_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      dose_mg = dose_mg,
+      treatment = treatment
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 100L
+
+# Disjoint subject IDs across every arm and regimen
+subj_sd_child <- make_subjects(n_per_arm, "Children (6-12 yr)", id_offset = 0L)
+subj_sd_adol  <- make_subjects(n_per_arm, "Adolescents (13-17 yr)", id_offset = 100L)
+
+events_sd <- dplyr::bind_rows(
+  make_sd_events(subj_sd_child, dose_mg = 2, treatment = "2 mg SD | Children (6-12 yr)"),
+  make_sd_events(subj_sd_adol,  dose_mg = 2, treatment = "2 mg SD | Adolescents (13-17 yr)")
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+subj_2mg_child <- make_subjects(n_per_arm, "Children (6-12 yr)", id_offset = 200L)
+subj_2mg_adol  <- make_subjects(n_per_arm, "Adolescents (13-17 yr)", id_offset = 300L)
+subj_4mg_child <- make_subjects(n_per_arm, "Children (6-12 yr)", id_offset = 400L)
+subj_4mg_adol  <- make_subjects(n_per_arm, "Adolescents (13-17 yr)", id_offset = 500L)
+
+events_md <- dplyr::bind_rows(
+  make_md_events(subj_2mg_child, dose_mg = 2, n_days = 14L, treatment = "2 mg QD (Day 14) | Children (6-12 yr)"),
+  make_md_events(subj_2mg_adol,  dose_mg = 2, n_days = 14L, treatment = "2 mg QD (Day 14) | Adolescents (13-17 yr)"),
+  make_md_events(subj_4mg_child, dose_mg = 4, n_days = 14L, treatment = "4 mg QD (Day 28) | Children (6-12 yr)"),
+  make_md_events(subj_4mg_adol,  dose_mg = 4, n_days = 14L, treatment = "4 mg QD (Day 28) | Adolescents (13-17 yr)")
+)
+stopifnot(!anyDuplicated(unique(events_md[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We first run a deterministic (`rxode2::zeroRe()`) verification on the reference
+patient (50 kg, 12 years, male, Caucasian) and single-covariate perturbations
+to confirm exact reproduction of the FDA review's structural parameters and
+covariate equations, then simulate the stochastic virtual cohorts for Study 107
+Day 1 (single dose 2 mg) and Days 14 / 28 (steady-state 2 mg and 4 mg QD).
+
+```{r simulate-deterministic}
+mod_typical <- rxode2::zeroRe(mod_ui)
+
+cov_scenarios <- tibble::tibble(
+  id = 1:5,
+  scenario = c(
+    "Reference (50 kg, 12 yr, male, Caucasian)",
+    "Female (SEXF = 1)",
+    "Non-Caucasian (RACE_WHITE = 0)",
+    "Age 6 yr (AGE = 6)",
+    "Weight 35 kg (WT = 35)"
+  ),
+  WT = c(50, 50, 50, 50, 35),
+  AGE = c(12, 12, 12, 6, 12),
+  SEXF = c(0, 1, 0, 0, 0),
+  RACE_WHITE = c(1, 1, 0, 1, 1)
+)
+
+ev_det <- dplyr::bind_rows(
+  cov_scenarios |> dplyr::mutate(time = 0, amt = 2, evid = 1L, cmt = "depot"),
+  cov_scenarios |>
+    tidyr::crossing(time = seq(0, 168, by = 0.5)) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_det <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_det,
+  keep = c("scenario", "WT", "AGE", "SEXF", "RACE_WHITE"),
+  addlKeepsCov = FALSE,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+det_check <- sim_det |>
+  dplyr::group_by(id, scenario) |>
+  dplyr::summarise(
+    CL_F = dplyr::first(cl),
+    V_F = dplyr::first(vc),
+    Ka = dplyr::first(ka),
+    t_half = log(2) * dplyr::first(vc) / dplyr::first(cl),
+    AUC_inf_analytic = 2000 / dplyr::first(cl),
+    Cmax = max(Cc),
+    Tmax = time[which.max(Cc)],
+    .groups = "drop"
+  )
+
+# Exact deterministic checks against p. 24 equations
+stopifnot(abs(det_check$CL_F[1] - 33.1) < 1e-6)
+stopifnot(abs(det_check$V_F[1] - 804) < 1e-6)
+stopifnot(abs(det_check$Ka[1] - 0.552) < 1e-6)
+stopifnot(abs(det_check$CL_F[2] / det_check$CL_F[1] - 0.960) < 1e-6)
+stopifnot(abs(det_check$CL_F[3] / det_check$CL_F[1] - 1.05) < 1e-6)
+stopifnot(abs(det_check$CL_F[4] / det_check$CL_F[1] - (6 / 12)^0.0358) < 1e-6)
+stopifnot(abs(det_check$CL_F[5] / det_check$CL_F[1] - (35 / 50)^0.75) < 1e-6)
+stopifnot(abs(det_check$V_F[5] / det_check$V_F[1] - (35 / 50)) < 1e-6)
+
+det_check |>
+  dplyr::select(-id) |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "CL/F (L/h)" = CL_F,
+    "V/F (L)" = V_F,
+    "Ka (1/h)" = Ka,
+    "t1/2 (h)" = t_half,
+    "AUC0-inf (ng*h/mL)" = AUC_inf_analytic,
+    "Cmax (ng/mL)" = Cmax,
+    "Tmax (h)" = Tmax
+  ) |>
+  knitr::kable(digits = 2, caption = "Deterministic structural and covariate verification (2 mg single dose).")
+```
+
+```{r simulate-stochastic}
+sim_sd <- rxode2::rxSolve(
+  mod_ui,
+  events = events_sd,
+  keep = c("treatment", "age_group", "dose_mg", "WT", "WT_LB"),
+  addlKeepsCov = FALSE,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(!is.na(sim_sd$Cc)))
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE)))
+sim_sd <- sim_sd |> dplyr::mutate(Cc = pmax(Cc, 0))
+
+sim_md <- rxode2::rxSolve(
+  mod_ui,
+  events = events_md,
+  keep = c("treatment", "age_group", "dose_mg", "WT"),
+  addlKeepsCov = FALSE,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(!is.na(sim_md$Cc)))
+stopifnot(all(sim_md$Cc >= -1e-6 * max(sim_md$Cc, na.rm = TRUE)))
+sim_md <- sim_md |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    rel_time = time - 312
+  )
+```
+
+# Replicate published figures
+
+## Figures 3 and 6: Day 1 plasma concentration after a 2 mg single dose
+
+```{r figure-3-6}
+# Replicates Figure 3 (p. 23) and Figure 6 (p. 46) of FDA NDA 022037 Review:
+# Mean/median guanfacine concentrations after a 2 mg single oral dose on Day 1
+# in children (6-12 yr) vs adolescents (13-17 yr).
+sd_summary <- sim_sd |>
+  dplyr::group_by(age_group, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Mean = mean(Cc, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(sd_summary, ggplot2::aes(x = time, y = Q50, color = age_group, fill = age_group)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), alpha = 0.18, color = NA) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::geom_line(ggplot2::aes(y = Mean), linetype = "dashed", linewidth = 0.7) +
+  ggplot2::scale_x_continuous(breaks = seq(0, 96, by = 12)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Guanfacine plasma concentration (ng/mL)",
+    color = "Age group",
+    fill = "Age group",
+    title = "Day 1 plasma guanfacine profile after 2 mg single dose",
+    subtitle = "Solid = median, dashed = arithmetic mean, shaded = 5th-95th percentiles",
+    caption = "Replicates Figure 3 (p. 23) and Figure 6 (p. 46) of FDA NDA 022037 Clinical Pharmacology Review."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figures 7 and 8: Steady-state plasma profiles on Days 14 (2 mg QD) and 28 (4 mg QD)
+
+```{r figure-7-8}
+# Replicates Figure 7 (p. 47, Day 14, 2 mg QD) and Figure 8 (p. 48, Day 28, 4 mg QD)
+# of FDA NDA 022037 Review.
+md_summary <- sim_md |>
+  dplyr::filter(rel_time >= 0, rel_time <= 24) |>
+  dplyr::mutate(regimen = ifelse(dose_mg == 2, "Day 14: 2 mg QD", "Day 28: 4 mg QD")) |>
+  dplyr::group_by(regimen, age_group, rel_time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Mean = mean(Cc, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(md_summary, ggplot2::aes(x = rel_time, y = Q50, color = age_group, fill = age_group)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), alpha = 0.18, color = NA) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::geom_line(ggplot2::aes(y = Mean), linetype = "dashed", linewidth = 0.7) +
+  ggplot2::facet_wrap(~regimen, scales = "free_y") +
+  ggplot2::scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  ggplot2::labs(
+    x = "Time after dose (h)",
+    y = "Guanfacine plasma concentration (ng/mL)",
+    color = "Age group",
+    fill = "Age group",
+    title = "Steady-state plasma guanfacine profiles (2 mg QD and 4 mg QD)",
+    subtitle = "Solid = median, dashed = arithmetic mean, shaded = 5th-95th percentiles",
+    caption = "Replicates Figure 7 (p. 47) and Figure 8 (p. 48) of FDA NDA 022037 Clinical Pharmacology Review."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 2: Dose-normalized Cmax versus body weight
+
+```{r figure-2}
+# Replicates Figure 2 (p. 23) of FDA NDA 022037 Review: inverse relationship
+# between dose-normalized Cmax (ng/mL per mg) and total body weight (lb).
+cmax_wt <- sim_sd |>
+  dplyr::group_by(id, age_group, WT_LB, dose_mg) |>
+  dplyr::summarise(cmax_dn = max(Cc) / dplyr::first(dose_mg), .groups = "drop")
+
+ggplot2::ggplot(cmax_wt, ggplot2::aes(x = WT_LB, y = cmax_dn, color = age_group)) +
+  ggplot2::geom_point(alpha = 0.65) +
+  ggplot2::geom_smooth(
+    mapping = ggplot2::aes(group = 1),
+    method = "loess",
+    formula = y ~ x,
+    se = FALSE,
+    color = "black"
+  ) +
+  ggplot2::labs(
+    x = "Total body weight (lb)",
+    y = "Dose-normalized Cmax (ng/mL per mg)",
+    color = "Age group",
+    title = "Dose-normalized Day 1 Cmax versus total body weight",
+    caption = "Replicates the inverse weight-exposure relationship in Figure 2 (p. 23) of FDA NDA 022037 Review."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental analysis (NCA) is performed with `PKNCA` on both the single
+2 mg dose profiles (0-96 h, Day 1) and the steady-state 24-hour dosing
+intervals (2 mg QD on Day 14 and 4 mg QD on Day 28).
+
+```{r pknca}
+# Single-dose PKNCA (0 to Inf, plus AUClast 0-96 h)
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+
+# Steady-state PKNCA over the final 24-hour dosing interval [312, 336]
+sim_md_nca <- sim_md |>
+  dplyr::filter(!is.na(Cc), rel_time >= 0, rel_time <= 24) |>
+  dplyr::select(id, time = rel_time, Cc, treatment)
+
+dose_md_df <- events_md |>
+  dplyr::filter(evid == 1L, time == 312) |>
+  dplyr::mutate(time = 0) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_md_obj <- PKNCA::PKNCAconc(
+  sim_md_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_md_obj <- PKNCA::PKNCAdose(
+  dose_md_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_md <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+
+nca_md_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_md_obj, dose_md_obj, intervals = intervals_md)
+)
+```
+
+## Comparison against published NCA
+
+Tables 8, 9, and 10 of the FDA NDA 022037 Clinical Pharmacology Review
+(pp. 47-48; also summarized in Table 3, p. 27) report Study SPD503-107
+arithmetic mean (SD) values for `Cmax`, `AUC`, and `t1/2`, and median (range)
+for `Tmax`. Because `nlmixr2lib::ncaComparisonTable()` summarizes simulated
+cohorts by median, modest downward shifts (~5-15%) relative to arithmetic mean
+references are expected under log-normal interindividual variability
+(CL/F CV% 42.4%, V/F CV% 55.5%).
+
+```{r nca-compare-sd}
+published_sd <- tibble::tribble(
+  ~treatment,                          ~cmax, ~tmax, ~auclast, ~aucinf.obs, ~half.life,
+  "2 mg SD | Children (6-12 yr)",       2.55,  4.98,     56.9,        65.2,       14.4,
+  "2 mg SD | Adolescents (13-17 yr)",   1.69,  4.96,     42.7,        47.3,       17.9
+)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd_res,
+  reference = published_sd,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL",
+    tmax = "h",
+    auclast = "ng*h/mL",
+    aucinf.obs = "ng*h/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sd,
+  caption = "Study SPD503-107 Day 1 (2 mg single dose): simulated median vs published Table 8 NCA. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-compare-md}
+published_md <- tibble::tribble(
+  ~treatment,                                  ~cmax, ~tmax, ~auclast,
+  "2 mg QD (Day 14) | Children (6-12 yr)",      4.39,  4.98,     70.0,
+  "2 mg QD (Day 14) | Adolescents (13-17 yr)",  2.86,  4.53,     48.2,
+  "4 mg QD (Day 28) | Children (6-12 yr)",     10.10,  5.02,    162.0,
+  "4 mg QD (Day 28) | Adolescents (13-17 yr)",  7.01,  4.97,    117.0
+)
+
+cmp_md <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_md_res,
+  reference = published_md,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL",
+    tmax = "h",
+    auclast = "ng*h/mL"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_md,
+  caption = "Study SPD503-107 steady-state (Days 14 and 28): simulated median vs published Tables 9-10 NCA. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Simulated median exposures and terminal half-lives closely reproduce Study
+SPD503-107 across both pediatric (6-12 years) and adolescent (13-17 years) age
+groups and across single-dose (2 mg) and steady-state (2 mg QD and 4 mg QD)
+regimens. All 12 steady-state comparisons against Tables 9 and 10 (Cmax, Tmax,
+and AUC0-24 at 2 mg QD and 4 mg QD) fall within +/-20%. On Day 1 (Table 8),
+simulated Cmax, AUC0-inf, and half-life all fall within +/-20%; two borderline
+rows near 21% are flagged: (1) adolescent Day 1 Tmax reflects the discrete
+1-hour sampling grid around the typical peak (5.75 h from lag time 0.651 h and
+Ka 0.552 1/h) versus the Study 107 observed median of 4.96 h (range
+3.97-6.00 h), and (2) pediatric Day 1 AUClast reflects continuous model
+integration over 0-96 h without below-LLOQ truncation as well as joint
+calibration of CL/F across Studies 107, 203, and 206 (Studies 203 and 206 had
+slightly higher dose-normalized exposures than Study 107).
+
+# Assumptions and deviations
+
+* **Sponsor-fitted model and review scope:** The model packaged here is the
+  sponsor's pediatric population PK model printed on p. 24 of the FDA NDA
+  022037 Clinical Pharmacology Review (PREA, 105-page PDF dated 2007-06-04,
+  NDA approval 2009-09-02). Appendix 4.2 (the separate FDA Pharmacometrics
+  Review) is referenced in the Question-Based Review but is not attached to
+  this 105-page PDF. Exploratory ordinary least-squares scatter plots of heart
+  rate and QT/QTc versus concentration in Study 206 (Figures 43-46, pp. 93-95)
+  were not accepted as exposure-response models by the FDA reviewer and are
+  therefore not packaged.
+* **Corrected typographical slips in the review table:**
+  1. The p. 24 parameter table prints the unit of `V/F` as `V/F (L/kg) = theta2 = 804`.
+     Prose immediately below the table (`V2/F, 804 (703, 900) L`), as well as
+     pp. 14 and 28 (`The volume of distribution of guanfacine was estimated as
+     804 L`), confirms the unit is `L` at the 50 kg reference weight (roughly
+     16.1 L/kg), not `L/kg`.
+  2. The p. 24 table labels the `V/F`-`Ka` covariance row `Omega 2.4 COV_{V/F-Ka} = 0.440 (16%) r = 0.890`.
+     Because there are three random effects (`CL/F`, `V/F`, `Ka`), `2.4` is a
+     subscript typo for `2.3`, confirmed arithmetically by
+     `0.440 / sqrt(0.308 * 0.793) = 0.8903`.
+* **Canonical race encoding (`RACE_WHITE`):** The review defines `RACE = 0` for
+  Caucasian (reference) and `RACE = 1` for non-Caucasian (`*theta6^RACE`,
+  `theta6 = 1.05`). To conform to the library's canonical `RACE_WHITE` column
+  (`1 = White/Caucasian, 0 = non-White`), `model()` applies
+  `e_race_white_cl^(1 - RACE_WHITE)` so both the Caucasian reference clearance
+  (`33.1 L/h`) and the non-Caucasian ratio (`1.05`) are preserved verbatim.
+* **Sample size metadata:** The review states that Studies SPD503-107,
+  SPD503-203, and SPD503-206 were pooled for the popPK analysis without
+  printing the exact final popPK subject or observation count. The metadata
+  field `population$n_subjects = 159` sums the reported PK subjects across the
+  three studies (28 + 20 + 111 active PK profiles in Study 206 Figure 31;
+  109 in Table 51 NCA).
+* **Virtual cohort and solver settings:** Virtual pediatric and adolescent
+  cohorts were sampled from truncated normal distributions matching the Study
+  107 Table 6 means, SDs, and ranges, with weights held time-invariant over the
+  14-day simulation window. Because the model carries an absorption lag time
+  (`alag(depot) <- tlag`), every `rxode2::rxSolve()` call passes
+  `addlKeepsCov = FALSE` and uses `cmt = "central"` on observation rows.
+* **Errata check:** The FDA NDA 022037 PREA Clinical Pharmacology Review is a
+  static regulatory document with no separate erratum notice attached as of
+  2026-12-25.

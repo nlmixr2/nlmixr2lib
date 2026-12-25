@@ -4636,6 +4636,8 @@ navbar:
         href: articles/Li_2023_granisetron.html
       - text: "Grazoprevir pbpk (Yoshikado 2025)"
         href: articles/Yoshikado_2025_grazoprevir_pbpk.html
+      - text: "Guanfacine (FDA 2009)"
+        href: articles/FDA_2009_guanfacine.html
       - text: "Guanfacine (Li 2018)"
         href: articles/Li_2018_guanfacine.html
       - text: "GuanidinosuccinicAcid rat pbpk (Hirasawa 2022)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2009_guanfacine
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
