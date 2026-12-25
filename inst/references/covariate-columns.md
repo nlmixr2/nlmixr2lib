@@ -6843,6 +6843,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Dickinson_2009_atazanavir.R` (atazanavir CL/F power-function dependence on RTVAUC0-24, centred at 7.52 mg*h/L with exponent -0.8).
 - **Notes:** Specific scope because the column meaning is tied to ritonavir as the booster drug and to the 0-24 h once-daily dosing-interval AUC convention. Sibling drug-specific AUC canonicals (`AUC_CARBO`, `AUC_GEM`, `AUC_BAST_FW`, `AUC_PAZO`, `AUC_GCV`) follow the same `AUC_<DRUG>` naming pattern. A future PK model that uses a different ritonavir exposure metric (trough concentration, q12h-interval AUC for BID ritonavir regimens) should register a parallel canonical rather than overload `AUC_RTV`. For simulation users without observed ritonavir AUC, the Dickinson 2009 cohort median 7.52 mg*h/L reproduces typical-value behaviour (the centring point of the covariate effect).
 
+### AUC_SAQUINAVIR (**canonical for steady-state saquinavir AUC over the 8 h tid dosing interval**)
+- **Description:** Per-subject steady-state saquinavir plasma AUC over the 8 h dosing interval of a thrice-daily (tid) regimen (AUC8), used as the exposure driver of an exposure-response model. In the founding model it enters as log10(AUC8) in a linear CD4+ change-from-baseline model.
+- **Units:** ug*h/L
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as log10(AUC) with no centring value.
+- **Source aliases:**
+  - `AUC8`, `logAUC` -- FDA NDA 20-628 review (study V-13329, pp. 37-39).
+- **Example models:** `FDA_1995_saquinavir.R` (founding example; CD4 change = A*(exp(-B*t) - 1) + C*(1 - exp(-K*t))*log10(AUC8)).
+- **Notes:** Member of the drug-suffixed `AUC_<DRUG>` family (`AUC_RTV`, `AUC_APREMILAST`, ...), spelled with the full INN. Tied to the 8 h tid interval: a ritonavir-boosted twice-daily saquinavir regimen with a 12 h interval AUC is a different exposure metric and should register a sibling rather than overload this name.
+
 ### AUC_VERUB (**canonical for verubecestat AUC over the 24 h dosing interval at steady state**)
 - **Description:** Time-varying verubecestat plasma AUC over the once-daily 24 h dosing interval at steady state, used as the driver of the inhibitory Emax sigmoid on the amyloid plaque formation rate Kin in the van Maanen 2025 amyloid plaque turnover model (paper Eq 4: `Inh_verub = Imax * AUC_VERUB / (AUC_VERUB + AUC50)`). The van Maanen 2025 analysis derives individual AUC_VERUB from the upstream Dockendorf 2022 verubecestat population PK model (cited in Table S1). Units: micromolar * hour. Must be in the same units as the model's AUC50 parameter (uM*h) so the sigmoid AUC/(AUC + AUC50) is dimensionless. Document per-model via `covariateData[[AUC_VERUB]]$units`.
 - **Units:** uM*h

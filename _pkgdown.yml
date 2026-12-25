@@ -9192,6 +9192,8 @@ navbar:
         href: articles/Muntau_2017_sapropterin.html
       - text: "Sapropterin (Qi 2014)"
         href: articles/Qi_2014_sapropterin.html
+      - text: "Saquinavir (FDA 1995)"
+        href: articles/FDA_1995_saquinavir.html
       - text: "Saquinavir (vonHentig 2009)"
         href: articles/vonHentig_2009_saquinavir.html
       - text: "Sar439459 (Baranda 2024)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_1995_saquinavir
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
