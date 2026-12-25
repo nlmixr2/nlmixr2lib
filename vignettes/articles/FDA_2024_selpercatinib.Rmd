@@ -407,7 +407,7 @@ stopifnot(gm_ctrough > 2230 * 0.8, gm_ctrough < 2670 * 1.2)
   the Frel = 1 anchor are taken from the same sponsor's model as published in
   Liu and van der Walt 2025 (doi:10.1002/psp4.70042, Methods and Table 2). With
   these terms the model reproduces the review's steady-state exposures above.
-  Confirmation of these terms has been requested from the sponsor.
+  The review itself does not confirm these terms.
 * **IIV convention.** Table 19.5 prints IIV as percentages without saying
   whether they are `sqrt(exp(omega^2) - 1)` or `omega`. They are read as
   log-normal CV, `omega^2 = log(CV^2 + 1)`, the reading used for the published
