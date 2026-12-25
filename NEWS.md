@@ -2,6 +2,8 @@
 
 # development version
 
+- Add McCarthy 2017 DSM265 plasma population PK ([doi:10.1016/S1473-3099(17)30171-8](https://doi.org/10.1016/S1473-3099(17)30171-8)) -- healthy adult male volunteers in a first-in-human single ascending dose study (25-800 mg fasted).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

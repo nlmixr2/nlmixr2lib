@@ -3156,6 +3156,8 @@ navbar:
         href: articles/Tessier_2016_drugS.html
       - text: "Dsm265 (CherkaouiRbati 2023)"
         href: articles/CherkaouiRbati_2023_dsm265.html
+      - text: "Dsm265 (McCarthy 2017)"
+        href: articles/McCarthy_2017_dsm265.html
       - text: "Dupilumab (Kovalenko 2016)"
         href: articles/Kovalenko_2016_dupilumab.html
       - text: "Dupilumab (Kovalenko 2020)"
@@ -13553,6 +13555,7 @@ articles:
   - articles/McBride_2025_radamts13_qsp
   - articles/McCann_2025_midazolam
   - articles/McCarthy_2016_artefenomel
+  - articles/McCarthy_2017_dsm265
   - articles/McCarthy_2026_vancomycin
   - articles/McKenna_2017_doxorubicin
   - articles/McKnite_2026_midazolam_crrt
