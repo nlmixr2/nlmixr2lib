@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Reisman 2019 omaveloxolone monkey PBMC Nrf2 target gene pharmacodynamic model ([doi:10.2147/DDDT.S193889](https://doi.org/10.2147/DDDT.S193889)) -- healthy cynomolgus monkeys (registers `CP_OMAVELOXOLONE_NGML`).
+- Add Garcia-Prats 2019 linezolid population PK ([doi:10.1371/journal.pmed.1002789](https://doi.org/10.1371/journal.pmed.1002789)) -- children (0.6-15.3 years) with multidrug-resistant tuberculosis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
