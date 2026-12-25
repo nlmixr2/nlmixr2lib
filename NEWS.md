@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2015 eltrombopag pediatric population PK model (FDA NDA 022291 SUPPL-15, Promacta Clinical Pharmacology Review, decision date 2015-06-11) -- pediatric patients aged 1-17 years with chronic immune thrombocytopenia (PETIT and PETIT2).
+- Add FDA 2012 perampanel (NDA 202834 ORIG-1, Fycompa) Phase 3 population PK (`FDA_2012_perampanel`, sponsor study CPMS-E2007-2011-003) and typical-value exposure-response log 28-day seizure-frequency (`FDA_2012_perampanel_lsr28`) models -- adolescents and adults (>=12 years) with partial-onset seizures (registers the `CP_PHENYTOIN_NGML` perpetrator covariate).
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
