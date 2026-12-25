@@ -20061,6 +20061,17 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Example models:** `Chen_2022_isoniazid.R` (`exp(-0.29 * count)` on isoniazid CL/F, `exp(-0.14 * count)` on the fraction forming acetylisoniazid).
 - **Notes:** Chen 2022 estimates the smallest per-allele effect for `*7` (one copy leaves CL/F at 74.8 percent of `*4/*4`, against 46.3 and 54.9 for `*5` and `*6`). See `SNP_NAT2_RS1801280_C_COUNT` for the relationship to the NAT2 phenotype indicators.
 
+### SNP_SLC7A5_RS4240803_A_COUNT (**canonical for SLC7A5 rs4240803 minor A-allele count**)
+- **Description:** Individual-level count of minor (A) alleles at *SLC7A5* rs4240803, an intron-1 polymorphism of the gene encoding the LAT1 large neutral amino acid transporter that carries melphalan into cells: 0 = G/G (homozygous major), 1 = A/G, 2 = A/A (homozygous minor). Time-invariant (germline genotype). Units: 0/1/2 alleles per subject.
+- **Units:** (count)
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a (continuous). A count of 0 (G/G) is the natural reference.
+- **Source aliases:**
+  - `SLC7A5 genotype (rs4240803)` with levels `M/M`, `M/m`, `m/m` (M = major G, m = minor A) -- Cho 2017 Table 1. Count the `m` alleles.
+- **Example models:** `Cho_2017_melphalan.R` (retained on melphalan V2; the coding and coefficient are not published, so the model carries an exponential per-allele placeholder fixed at 0).
+- **Notes:** Cho 2017 does not say whether the genotype entered the model as an allele count, a carrier indicator or a homozygous indicator. The count form is the most general of the three; a future paper that publishes a carrier or homozygous coding should use a `_CARRIER` / `_HOM` sibling rather than reinterpret this column.
+
 ### FCGR3A_VV (**canonical for FCGR3A 158 V/V homozygote indicator**)
 - **Description:** 1 = subject is homozygous for valine at amino-acid position 158 of the FcgammaRIIIa receptor (V/V), encoded by the rs396991 polymorphism in the FCGR3A gene; 0 = otherwise (heterozygote V/F or homozygote F/F pooled). The dominant V/V vs (V/F + F/F) grouping is the encoding used in the Aguiar 2021 source paper after testing dominant and recessive groupings during covariate model building.
 - **Units:** (binary)

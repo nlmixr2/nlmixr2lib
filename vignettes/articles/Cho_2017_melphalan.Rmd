@@ -1,0 +1,394 @@
+---
+title: "Melphalan (Cho 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Melphalan (Cho 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Cho_2017_melphalan"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Cho_2017_melphalan"))$description`
+* Article: <https://doi.org/10.1002/cpt.644> (author manuscript: PMC5821248)
+
+Cho et al. ran a single-centre randomized non-inferiority trial of 2- versus
+6-hour oral cryotherapy in adults with multiple myeloma receiving high-dose
+melphalan (HDM) before autologous stem cell transplantation (NCT01653106). A
+two-compartment population PK model was fitted in NONMEM 7.1.2 (FOCE) to
+plasma melphalan from 118 patients. Between-patient variability on CL and V2
+was strongly correlated (r about 0.8), so the authors used one shared random
+effect for both, scaled for V2 by an estimated factor
+(`IPV_V2 = THETA x IPV_CL`). Stepwise covariate selection retained
+creatinine clearance and hematocrit on CL, the SLC7A5 rs4240803 genotype on
+V2, and allometric fat-free mass.
+
+The same group later used this model's PK parameters, fixed, as the driver of
+an HDM neutropenia PK/PD model (Cho 2018, doi:10.1002/psp4.12345).
+
+# Population
+
+The randomized trial enrolled 146 adults (73 per cryotherapy arm; Table 1):
+median age 59 years (range 35-72), 62% male, 87% White. Most patients (84%)
+received a single 30-minute infusion of 200 mg/m^2 melphalan on day -2
+(median actual dose 392 mg, range 278-486 mg); patients older than 75 years,
+with BMI < 19, or with significant renal or cardiac dysfunction received
+140 mg/m^2. Plasma PK samples were drawn from 119 patients, one of whom was
+excluded, leaving 118 for modelling (Supplementary Methods). In that PK
+cohort (Supplementary Table 3) the median weight was 84.05 kg (45.41-145.33),
+fat-free mass 59.9 kg (31.3-81.9), body surface area 1.96 m^2 (1.37-2.50)
+and hematocrit 32.5% (20.6-44.6). SLC7A5 rs4240803 genotype was available for
+105 patients: 50 GG, 47 AG and 9 AA.
+
+Samples were collected before the infusion and 5, 30, 45, 60, 180 and 360
+minutes after its end, with end-of-infusion and 15-minute samples in a subset.
+
+The same information is available programmatically via
+`readModelDb("Cho_2017_melphalan")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Two-compartment model, first-order elimination from central | n/a | Supplementary Methods, 'Population PK modeling' |
+| `lcl` (CL) | log(29.0) L/h | Table 3, covariate model, CL = 29.0 L/hr |
+| `lvc` (V1) | log(19.5) L | Table 3, covariate model, V1 = 19.5 L |
+| `lq` (Q) | log(28.6) L/h | Table 3, covariate model, Q = 28.6 L/hr |
+| `lvp` (V2) | log(20.9) L | Table 3, covariate model, V2 = 20.9 L |
+| `vp_eta_scale` | 1.31 | Table 3, 'Shared ETA Scale Factor'; Results, `IPVV2 = THETA(n) x IPVCL` |
+| `etalcl` | 0.075999 (28.1 %CV) | Table 3, IPVCL = 28.1 %CV; `log(1 + 0.281^2)` |
+| `etalvc` | 0.070869 (27.1 %CV) | Table 3, IPVV1 = 27.1 %CV; `log(1 + 0.271^2)` |
+| `etalq` | 0.259233 (54.4 %CV) | Table 3, IPVQ = 54.4 %CV; `log(1 + 0.544^2)` |
+| `propSd` | 0.23854 | Table 3, epsilon (proportional) = 0.0569, read as a variance; `sqrt(0.0569)` |
+| `e_crcl_cl` | fixed(0) | Unreported; covariate retained per Supplementary Table 1 |
+| `e_hct_cl` | fixed(0) | Unreported; covariate retained per Supplementary Table 1 |
+| `e_snp_slc7a5_rs4240803_vp` | fixed(0) | Unreported; covariate retained per Supplementary Table 1 |
+| `e_ffm_cl`, `e_ffm_vc`, `e_ffm_q`, `e_ffm_vp` | fixed(0) | Unreported; 'allometric-scaled fat free mass' retained per Supplementary Table 1 |
+| AUCinf = Dose / CL; Cmax = predicted concentration at end of infusion | n/a | Supplementary Methods, 'Population PK modeling' |
+
+# Virtual cohort
+
+The observed data are not public. The cohort below mirrors the randomized
+design: two cryotherapy arms with the trial's 84% / 16% split between
+200 mg/m^2 and 140 mg/m^2, body surface area drawn around the PK-cohort
+median, and the covariate columns the model declares. Cryotherapy does not
+enter the PK model, so the two arms differ only by sampling.
+
+```{r cohort}
+set.seed(20170201)
+rxode2::rxSetSeed(20170201)
+
+n_per_arm <- 150L
+inf_dur <- 0.5 # h; a 30-minute infusion
+
+# Observation grid in hours from the start of the infusion. It includes the
+# end of infusion (0.5 h, where the paper's Cmax is read) and the trial's
+# post-infusion sampling times (5, 30, 45, 60, 180 and 360 min).
+obs_times <- sort(unique(c(
+  0, seq(0.05, 0.5, by = 0.05),
+  inf_dur + c(5, 15, 30, 45, 60, 90, 120, 180, 240, 360, 480, 720) / 60,
+  24
+)))
+
+make_cohort <- function(n, arm, id_offset = 0L) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    arm = arm,
+    regimen = ifelse(stats::runif(n) < 0.84, "200 mg/m^2", "140 mg/m^2"),
+    BSA = pmin(pmax(stats::rlnorm(n, log(1.96), 0.10), 1.37), 2.50),
+    FFM = pmin(pmax(stats::rnorm(n, 58, 12.6), 31.3), 81.9),
+    CRCL = pmin(pmax(stats::rnorm(n, 90, 40), 10), 195),
+    HCT = pmin(pmax(stats::rnorm(n, 32.5, 4.5), 20.6), 44.6),
+    SNP_SLC7A5_RS4240803_A_COUNT = sample(0:2, n, replace = TRUE, prob = c(50, 47, 9))
+  ) |>
+    mutate(dose_mg = ifelse(regimen == "200 mg/m^2", 200, 140) * BSA)
+
+  doses <- subj |>
+    mutate(time = 0, evid = 1L, amt = dose_mg, rate = dose_mg / inf_dur, cmt = "central")
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_cohort(n_per_arm, "2 hour cohort", id_offset = 0L),
+  make_cohort(n_per_arm, "6 hour cohort", id_offset = n_per_arm)
+) |>
+  as.data.frame()
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Cho_2017_melphalan")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("arm", "regimen", "dose_mg")
+) |>
+  as.data.frame()
+
+# Typical-value profile for the median actual dose (392 mg = 200 mg/m^2 x
+# 1.96 m^2) with every random effect at zero.
+events_typ <- events |>
+  filter(id == 1) |>
+  mutate(
+    amt = ifelse(evid == 1, 392, 0), rate = ifelse(evid == 1, 392 / inf_dur, 0),
+    dose_mg = 392
+  )
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = events_typ) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+Figure 1 of Cho 2017 is a visual predictive check (median and 2.5th / 97.5th
+percentiles of 1,000 simulated replicates against the observed
+concentrations), plotted on linear and log scales against time. The observed
+points are not public, so the panel below reproduces the simulated envelope
+only. Like the published VPC, it includes residual error (`sim`).
+
+```{r figure-1, fig.width = 7, fig.height = 4}
+# The pre-dose time-zero row is dropped for the log axis.
+vpc <- subset(sim, time > 0 & time <= 7) |>
+  group_by(time) |>
+  summarise(
+    p025 = quantile(sim, 0.025, na.rm = TRUE),
+    p50 = quantile(sim, 0.50, na.rm = TRUE),
+    p975 = quantile(sim, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+typ_plot <- subset(sim_typ, time > 0 & time <= 7)
+
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), alpha = 0.2) +
+  geom_line(aes(y = p50)) +
+  geom_line(aes(y = p025), linetype = "dashed") +
+  geom_line(aes(y = p975), linetype = "dashed") +
+  geom_line(data = typ_plot, aes(y = Cc), colour = "firebrick") +
+  scale_y_log10() +
+  labs(
+    x = "Time from start of infusion (h)",
+    y = "Melphalan plasma concentration (mg/L)",
+    title = "Simulated 2.5th, 50th and 97.5th percentiles",
+    caption = paste(
+      "Envelope corresponding to Figure 1b of Cho 2017 (observed data not shown).",
+      "Red: typical patient, 392 mg."
+    )
+  )
+```
+
+# PKNCA validation
+
+The paper derives AUCinf as Dose / CL and Cmax as the model-predicted
+concentration at the end of the infusion (Supplementary Methods), so the
+comparison uses the individual predictions (`Cc`, no residual error).
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, arm)
+
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, arm) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, arm, time, .keep_all = TRUE) |>
+  arrange(id, arm, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | arm + id)
+
+dose_df <- events |>
+  filter(evid == 1) |>
+  mutate(duration = inf_dur) |>
+  select(id, time, amt, duration, arm)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id, duration = "duration")
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+PKNCA's AUCinf and the closed form Dose / CL use the same simulated parameters,
+so they must agree to within the trapezoid and extrapolation error. This
+confirms that `cl` is the clearance the paper's AUCinf divides by.
+
+```{r auc-identity}
+ind <- sim |>
+  group_by(id) |>
+  summarise(dose_mg = first(dose_mg), cl = first(cl), .groups = "drop") |>
+  mutate(auc_closed = dose_mg / cl)
+
+auc_pk <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(id, aucinf = PPORRES)
+
+chk <- inner_join(ind, auc_pk, by = "id") |>
+  mutate(pct_diff = 100 * (aucinf - auc_closed) / auc_closed)
+
+stopifnot(
+  nrow(chk) == 2 * n_per_arm,
+  abs(median(chk$pct_diff)) < 2,
+  quantile(abs(chk$pct_diff), 0.9) < 5
+)
+summary(chk$pct_diff)
+```
+
+## Comparison against published NCA
+
+Table 5 of Cho 2017 gives the median AUCinf and Cmax per cryotherapy arm over
+all mucositis grades (2-hour arm n = 57; 6-hour arm n = 61).
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~arm, ~cmax, ~aucinf.obs,
+  "2 hour cohort", 8.52, 13.9,
+  "6 hour cohort", 8.54, 14.7
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "arm",
+  params = c("cmax", "aucinf.obs"),
+  units = c(cmax = "mg/L", aucinf.obs = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published (Table 5) medians. * differs from the reference by >20%."
+)
+```
+
+```{r nca-gate}
+sim_med <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs")) |>
+  group_by(PPTESTCD) |>
+  summarise(med = median(PPORRES), .groups = "drop")
+pub_med <- c(cmax = mean(c(8.52, 8.54)), aucinf.obs = mean(c(13.9, 14.7)))
+pct <- 100 * (sim_med$med / pub_med[sim_med$PPTESTCD] - 1)
+names(pct) <- sim_med$PPTESTCD
+pct
+# AUCinf = Dose / CL does not depend on the infusion duration. A
+# mis-transcribed CL or dose unit moves its median by tens of percent; the
+# 20% bound leaves room for the cohort draw and dose mix. Cmax is checked
+# separately below (known deviation; see the text).
+stopifnot(abs(pct[["aucinf.obs"]]) < 20)
+```
+
+The typical patient given the median actual dose (392 mg) has
+AUCinf = 392 / 29.0 = 13.5 mg*h/L, close to the published medians of 13.9 and
+14.7 mg*h/L.
+
+**Cmax is over-predicted with a 30-minute infusion (known deviation).** The
+simulated median Cmax is 20-25% above the Table 5 medians (starred in the table). The paper's
+Cmax is each patient's *individual* (post hoc) prediction at the end of
+their actual infusion, and the Discussion reports that infusions ran 28-59
+minutes and that the model over-predicts the early concentrations in the VPC.
+A longer infusion lowers the end-of-infusion concentration for the same
+dose. The check below brackets the infusion durations the paper reports:
+the typical patient's end-of-infusion concentration at 59 and at 28 minutes
+must enclose the published median Cmax. A mis-transcribed V1, Q or dose would
+move both ends of the bracket and fail it.
+
+```{r cmax-duration}
+cmax_typ <- function(dur_h) {
+  # `dur` rather than `rate`: amt / rate need not land exactly on the
+  # observation time in floating point, and the solve then fails.
+  et <- data.frame(
+    id = 1, time = c(0, dur_h), evid = c(1L, 0L), amt = c(392, 0),
+    dur = c(dur_h, 0), cmt = "central",
+    FFM = 60, CRCL = 90, HCT = 32.5, SNP_SLC7A5_RS4240803_A_COUNT = 0
+  )
+  out <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), events = et))
+  out$Cc[which.max(out$time)]
+}
+dur_min <- c(28, 30, 45, 59)
+cmax_tab <- tibble(
+  "Infusion duration (min)" = dur_min,
+  "Typical-patient Cmax, 392 mg (mg/L)" = signif(vapply(dur_min / 60, cmax_typ, numeric(1)), 3)
+)
+knitr::kable(cmax_tab, caption = "End-of-infusion concentration across the infusion durations reported in the Discussion.")
+
+pub_cmax <- mean(c(8.52, 8.54))
+stopifnot(
+  cmax_typ(59 / 60) < pub_cmax,
+  cmax_typ(28 / 60) > pub_cmax
+)
+```
+
+The simulated spread is narrower than the published ranges (AUCinf
+5.6-27.3 mg*h/L). This is expected: the packaged model carries the
+final-model random effects (CL 28.1 %CV, against 33.8 %CV in the structural
+model), but its covariate terms are inactive placeholders. The between-patient
+variability that creatinine clearance, hematocrit and fat-free mass explain in
+the published model is therefore missing from the simulation.
+
+# Assumptions and deviations
+
+- **Covariate coefficients are not published.** The final model retains
+  creatinine clearance (normalized to 1.73 m^2) and hematocrit on CL, the
+  SLC7A5 rs4240803 genotype on V2, and allometric fat-free mass, but neither
+  the paper nor its supplement prints a coefficient, a functional form or a
+  reference value. Supplementary Table 1 gives only the stepwise changes in
+  objective function value. Following the maintainers' standing rule for
+  unreported coefficients, the model keeps each relationship with a
+  placeholder fixed at 0, labelled "unreported in source": power terms for
+  creatinine clearance, hematocrit and fat-free mass, and an exponential
+  per-allele term for the genotype. With every placeholder at 0, all patients
+  get the final-model typical values (Table 3). The reference values in the
+  placeholders (FFM 60 kg, CrCL 90 mL/min/1.73 m^2, hematocrit 32.5%) are the
+  maintainers' choices; the first and last are the PK-cohort medians of
+  Supplementary Table 3, and none of them changes a prediction while the
+  exponents are 0.
+- **Which parameters fat-free mass scales.** "Allometric-scaled fat free mass"
+  is not broken down by parameter; the Discussion names Q and the central
+  volume. The model carries a placeholder on all four (CL, V1, Q, V2), the
+  usual allometric arrangement.
+- **Genotype coding.** The paper does not say whether rs4240803 entered the
+  model as a minor-allele count or as a carrier or homozygous indicator. The
+  placeholder uses the allele count (0 = GG, 1 = AG, 2 = AA), the most general
+  of the three.
+- **Residual error scale.** Table 3 prints the proportional residual as
+  "epsilon (proportional) 0.0569" without saying whether it is a variance or
+  an SD, while the between-patient variabilities are printed as %CV. Nothing
+  else in the paper settles the scale (the reported AUCinf and Cmax are model
+  predictions and do not include residual error), so the maintainers follow
+  their standing default for an undetermined scale: the raw NONMEM SIGMA
+  variance, giving `propSd = sqrt(0.0569) = 0.2385` (23.9%). The SD reading
+  would give 5.7%.
+- **Shared random effect.** V2 uses `etalcl` scaled by `vp_eta_scale = 1.31`,
+  as in the paper (`IPVV2 = THETA(n) x IPVCL`); there is no separate V2 eta.
+- **Infusion duration and Cmax.** The protocol infusion is 30 minutes, which
+  the simulation uses. The Discussion notes that actual infusions ran 28-59
+  minutes; the per-patient durations are not reported. With 30 minutes the
+  simulated median Cmax is 20-25% above Table 5, a gap the reported
+  durations and the paper's own early-time over-prediction account for (see
+  "Comparison against published NCA"). No parameter was adjusted.
+- **Virtual cohort.** Body surface area is drawn log-normally around the
+  PK-cohort median of 1.96 m^2 and truncated to the observed range
+  (1.37-2.50 m^2). The other covariate columns are filled only because the
+  model declares them; they have no effect on the predictions.
+- **Figure 1** cannot be compared numerically, since the observed
+  concentrations are not available; only the simulated envelope is shown.
+- No erratum or correction notice for this article was found in PubMed or
+  Europe PMC as of 2026-12-25.
