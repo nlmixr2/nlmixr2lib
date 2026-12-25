@@ -1686,8 +1686,10 @@ navbar:
         href: articles/MilenkovicGrisic_2024_tumor_dynamics.html
       - text: "BintrafuspAlfa tgi (Liu 2023)"
         href: articles/Liu_2023_bintrafuspAlfa.html
-      - text: "BisphenolA glucuronide sheep (Sturm 2020)"
-        href: articles/Sturm_2020_bisphenolA_sheep.html
+      - text: "Birinapant paclitaxel growth (Niu 2020)"
+        href: articles/Niu_2020_birinapant_paclitaxel.html
+      - text: "Birinapant paclitaxel qsp (Niu 2020)"
+        href: articles/Niu_2020_birinapant_paclitaxel.html
       - text: "BisphenolA pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
       - text: "BisphenolA sheep (Sturm 2020)"
@@ -18032,6 +18034,7 @@ articles:
   - articles/Ning_2017_estragole
   - articles/Nishiyama_2019_metformin_cimetidine
   - articles/Niu_2017_veliparib
+  - articles/Niu_2020_birinapant_paclitaxel
   - articles/Niu_2020_caspofungin
   - articles/Nixon_2018_flubendazole_mouse
   - articles/Noe_1996_factor_viii

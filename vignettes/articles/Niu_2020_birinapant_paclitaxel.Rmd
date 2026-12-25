@@ -1,0 +1,726 @@
+---
+title: "Birinapant and paclitaxel in PANC-1 pancreatic cancer cells (Niu 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Birinapant and paclitaxel in PANC-1 pancreatic cancer cells (Niu 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Niu et al. (2020) investigated the synergistic cytotoxicity of birinapant (BRP,
+a bivalent SMAC mimetic) combined with paclitaxel (PTX) in PANC-1 human
+pancreatic adenocarcinoma cells. The publication developed two independent,
+complementary pharmacodynamic models, which are packaged here as two model
+files matching the authors' structure:
+
+```{r models}
+mod_growth <- rxode2::rxode(readModelDb("Niu_2020_birinapant_paclitaxel_growth"))
+mod_qsp <- rxode2::rxode(readModelDb("Niu_2020_birinapant_paclitaxel_qsp"))
+```
+
+* Citation: `r mod_growth$reference`
+* Article: <https://doi.org/10.1186/s12885-020-07398-9>
+* PubMed Central open-access copy: <https://pmc.ncbi.nlm.nih.gov/articles/PMC7583190/>
+
+| Model file | Role |
+|---|---|
+| `Niu_2020_birinapant_paclitaxel_growth` | Empirical cell growth kinetic PD model (Fig. 1a; Supplementary Tables S1 and S4): exponential growth with 3-compartment signal-transduction delays and synergy factor `psi` on `KC50`, fitted to 96-well plate SRB proliferation data over 0-120 h. |
+| `Niu_2020_birinapant_paclitaxel_qsp` | Multi-scale proteomics-based cell cycle and apoptosis QSP model (Fig. 1b; Table 1; Supplementary Tables S3 and S6): 10-protein indirect-response network coupled to a 6-state cell-cycle and apoptosis system with Gompertz density inhibition, fitted to 6-well plate proteomics, Western blot, and flow-cytometry data over 0-72 h and extrapolated to 96-well plates. |
+
+# Experimental system and population
+
+All experiments were performed in vitro in the human pancreatic adenocarcinoma
+cell line PANC-1 (ATCC; harboring KRAS G12D, TP53 R273H, and homozygous CDKN2A
+deletion) cultured in DMEM with 10% (v/v) FBS at 37 C and 5% CO2, with 0.1%
+(v/v) DMSO as the vehicle control (Niu 2020 Methods, 'Cell culture' through
+'Large-scale temporal proteomic expression analysis').
+
+* **Cell proliferation assay (growth model):** 96-well plates (0.32 cm^2/well),
+  seeded at 3.0e3 cells/well and adhered overnight (~18 h), then exposed to
+  6 PTX concentrations (2.5-60 nmol/L), 4 BRP concentrations (15-1000 nmol/L),
+  and 24 paired BRP/PTX combinations for up to 120 h. Proliferation was
+  quantified in triplicate at 24, 48, 72, 96, and 120 h by sulforhodamine B
+  (SRB) staining normalized to the mean density at T0.
+* **Proteomics, cell cycle, and apoptosis assays (QSP model):** 6-well plates
+  (9.5-9.6 cm^2/well), seeded at 2.0e5 cells/well and adhered overnight (~18 h),
+  then exposed to BRP (100 nmol/L for proteomics; 50-3000 nmol/L for flow
+  cytometry) and/or PTX (10 nmol/L for proteomics; 5-50 nmol/L for flow
+  cytometry) for up to 72 h. Quantitative IonStar proteomics profiled 3325
+  proteins across all samples (ASPP2, BAX, ELYS, IRAK4, VDAC1 clustered in
+  STEM), Western blots quantified cIAP1, pNF-kB p65, Bcl2, pJNK, and pSTAT3
+  (normalized to GAPDH or beta-actin), PI/RNase flow cytometry measured
+  G0/G1, S, G2/M, and polyploid (>4N) fractions at 0, 17, 48, and 72 h, and
+  AnnexinV/7-AAD staining quantified total apoptotic (AnnexinV+) cells.
+
+The same experimental metadata are stored programmatically on each model object
+via `readModelDb("Niu_2020_birinapant_paclitaxel_growth")()$population` and
+`readModelDb("Niu_2020_birinapant_paclitaxel_qsp")()$population`.
+
+# Source trace and dimensional analysis
+
+## Cell growth kinetic model (`Niu_2020_birinapant_paclitaxel_growth`)
+
+Every parameter in `Niu_2020_birinapant_paclitaxel_growth.R` is transcribed
+from Supplementary Table S4 (and the accompanying Results text) of Niu et al.
+(2020), and every ODE matches Supplementary Table S1 (Eqs 1-3).
+
+| Parameter | Stored value | Paper value (CV%) | Units | Source location |
+|---|---|---|---|---|
+| `lkg` | `log(0.0225)` | `2.25e-2` (1.08%) | `1/h` | Supplementary Table S4 (`kG`); Results text (`0.0225 h-1`, doubling time 30.8 h) |
+| `lkmax_brp` | `log(0.0153)` | `1.53e-2` (18.1%) | `1/h` | Supplementary Table S4 (`Kmax`, Birinapant) |
+| `lkc50_brp` | `log(277)` | `277` (40.6%) | `nmol/L` | Supplementary Table S4 (`KC50`, Birinapant) |
+| `hill_brp` | `0.823` | `0.823` (13.9%) | `unitless` | Supplementary Table S4 (`gamma`, Birinapant) |
+| `ltau_brp` | `log(11.0)` | `11.0` (16.4%) | `h` | Supplementary Table S4 (`tau`, Birinapant) |
+| `lkmax_ptx` | `log(0.0233)` | `2.33e-2` (3.30%) | `1/h` | Supplementary Table S4 (`Kmax`, Paclitaxel) |
+| `lkc50_ptx` | `log(18.3)` | `18.3` (3.52%) | `nmol/L` | Supplementary Table S4 (`KC50`, Paclitaxel) |
+| `hill_ptx` | `2.73` | `2.73` (5.48%) | `unitless` | Supplementary Table S4 (`gamma`, Paclitaxel) |
+| `ltau_ptx` | `log(4.62)` | `4.62` (9.72%) | `h` | Supplementary Table S4 (`tau`, Paclitaxel) |
+| `lpsi` | `log(0.690)` | `0.690` (3.71%) | `unitless` | Supplementary Table S4 (`Psi`); Results text (`0.69`, 95% CI `0.64-0.74`) |
+| `addSd` | `0.0788` | `0.0788` (16.2%) | `unitless` | Supplementary Table S4 (`delta`, variance model intercept) |
+| `propSd` | `0.106` | `0.106` (6.46%) | `fraction` | Supplementary Table S4 (`sigma`, variance model slope) |
+
+## Multi-scale proteomics QSP model (`Niu_2020_birinapant_paclitaxel_qsp`)
+
+Parameters come from Table 1 (fitted at 100 nmol/L BRP and/or 10 nmol/L PTX in
+6-well plates) and Supplementary Table S6 (Michaelis-Menten concentration
+extrapolations and 96-well plate adjustments); the three initial T0 cell-cycle
+and apoptosis fractions are digitised from Fig. 4a-e.
+
+| Parameter | Stored value | Paper value (CV%) | Units | Source location |
+|---|---|---|---|---|
+| `lic50_brp` | `fixed(log(3.41))` | `3.41` (from `InhB = 0.967`, 0.503%) | `nmol/L` | Supplementary Table S6 (`IC50,B`); Table 1 (`InhB`) |
+| `lic50_ptx` | `fixed(log(4.50))` | `4.50` (from `StiP = 2.22`, 12.2%) | `nmol/L` | Supplementary Table S6 (`IC50,P`); Table 1 (`StiP`) |
+| `lic50_bp` | `fixed(log(0.11))` | `0.11` (from `InhB+P = 0.999`; Table 1 `1.0` fixed) | `nmol/L` | Supplementary Table S6 (`IC50,B+P`); Table 1 (`InhB+P`) |
+| `sti_irak4` | `0.960` | `0.960` (1.76%) | `unitless` | Table 1 and Supplementary Table S6 (`StiX`, dose-independent) |
+| `lkdeg_ciap1_pp65_bcl2` | `log(0.649)` | `0.649` (16.8%) | `1/h` | Table 1 (`kdeg_i`, shared by Bcl2, cIAP1, pNF-kB p65) |
+| `lkdeg_irak4` | `log(0.127)` | `0.127` (6.94%) | `1/h` | Table 1 (`kdeg_i`, IRAK4) |
+| `lkdeg_pjnk` | `log(8.26e-3)` | `8.26e-3` (38.9%) | `1/h` | Table 1 (`kdeg_i`, pJNK) |
+| `lkdeg_pstat3` | `log(3.16e-2)` | `3.16e-2` (46.7%) | `1/h` | Table 1 (`kdeg_i`, pSTAT3) |
+| `lkdeg_vdac1` | `log(0.696)` | `0.696` (165%) | `1/h` | Table 1 (`kdeg_i`, VDAC1) |
+| `lkdeg_elys` | `log(2.80e-2)` | `2.80e-2` (9.39%) | `1/h` | Table 1 (`kdeg_i`, ELYS) |
+| `lkdeg_aspp2` | `log(0.861)` | `0.861` (39.3%) | `1/h` | Table 1 (`kdeg_i`, ASPP2) |
+| `lkdeg_bax` | `log(2.91e-2)` | `2.91e-2` (7.41%) | `1/h` | Table 1 (`kdeg_i`, BAX) |
+| `gam_pp65_ciap1` | `-0.298` | `-0.298` (9.31%) | `unitless` | Table 1 (`gamma_i-j`, pNF-kB inhibited by cIAP1) |
+| `gam_bax_pp65` | `1.85` | `1.85` (11.0%) | `unitless` | Table 1 (`gamma_i-j`, BAX activated by pNF-kB) |
+| `gam_bcl2_pp65` | `0.768` | `0.768` (8.36%) | `unitless` | Table 1 (`gamma_i-j`, Bcl2 activated by pNF-kB) |
+| `gam_linear_prot` | `fixed(1.0)` | `1.0` (fixed) | `unitless` | Table 1 (`gamma_i-j`, IRAK4->pSTAT3, pJNK->VDAC1, ELYS->ASPP2) |
+| `gam_bcl2_pstat3` | `1.33` | `1.33` (20.9%) | `unitless` | Table 1 (`gamma_i-j`, Bcl2 activated by pSTAT3) |
+| `gam_bcl2_vdac1` | `-4.16` | `-4.16` (8.38%) | `unitless` | Table 1 (`gamma_i-j`, Bcl2 inhibited by VDAC1) |
+| `gam_pstat3_pjnk` | `-2.30` | `-2.30` (30.3%) | `unitless` | Table 1 (`gamma_i-j`, pSTAT3 inhibited by pJNK) |
+| `gam_bax_bax` | `-9.55` | `-9.55` (16.2%) | `unitless` | Table 1 (`gamma_i-j`, BAX self-inhibition) |
+| `gam_elys_elys` | `-6.10` | `-6.10` (12.6%) | `unitless` | Table 1 (`gamma_i-j`, ELYS self-inhibition) |
+| `lk12` | `log(4.48e-2)` | `4.48e-2` (8.60%) | `1/h` | Table 1 (`k12`, G0/G1 to S) |
+| `lk23` | `log(0.129)` | `0.129` (7.25%) | `1/h` | Table 1 (`k23`, S to G2/M) |
+| `lk31` | `log(8.07e-2)` | `8.07e-2` (5.78%) | `1/h` | Table 1 (`k31`, G2/M to G0/G1) |
+| `lkap` | `log(2.18e-3)` | `2.18e-3` (15.6%) | `1/h` | Table 1 (`kap`, live to apoptotic and apoptotic turnover) |
+| `lkpl` | `log(1.97e-2)` | `1.97e-2` (0.938%) | `1/h` | Table 1 (`kpl`, MA to polyploid and polyploid turnover) |
+| `lnmax` | `log(7.43)` | `7.43` (14.6%); `30` (96-well) | `unitless` | Table 1 (`Nmax`, 6-well); Supplementary Table S6 (96-well) |
+| `live0` | `fixed(2.0e5)` | `2.0e5` (fixed) | `cells` | Table 1 (`live0`, 6-well seeding density) |
+| `lkma0` | `log(2.39e-2)` | `2.39e-2` (2.01%); `1.67e-2` (96-well) | `1/h` | Table 1 (`kma0`, 6-well); Supplementary Table S6 (96-well) |
+| `lkapm0` | `log(0.111)` | `0.111` (8.22%) | `1/h` | Table 1 (`kapm0`, MA to apoptosis) |
+| `gam_ciap1_ap` | `-0.532` | `-0.532` (0.81%) | `unitless` | Table 1 (`gamma_i`, cIAP1 inhibits `kap`) |
+| `gam_ciap1_apm` | `-7.72e-2` | `-7.72e-2` (13.7%) | `unitless` | Table 1 (`gamma_i`, cIAP1 inhibits `kapm0`) |
+| `gam_bax_apm` | `0.208` | `0.208` (45.8%) | `unitless` | Table 1 (`gamma_i`, BAX stimulates `kapm0`) |
+| `gam_elys_ma` | `fixed(3)` | `3` (fixed) | `unitless` | Table 1 (`gamma_i`, ELYS stimulates `kma`, printed as `kar`) |
+| `f_g0g1_0` | `fixed(0.292)` | ~29.2% at T0 | `fraction` | Digitised by maintainers from Fig. 4a at t = 0 h |
+| `f_s_0` | `fixed(0.164)` | ~16.4% at T0 | `fraction` | Digitised by maintainers from Fig. 4b at t = 0 h (G2/M = 54.4%, Fig. 4c) |
+| `f_apo_0` | `fixed(0.090)` | ~9.0% at T0 | `fraction` | Digitised by maintainers from Fig. 4e at t = 0 h |
+
+## Dimensional analysis of all ODEs
+
+Both models use hours (`h`) as the time unit and `nmol/L` for static drug bath
+concentrations. Every right-hand side matches `[state] / h`:
+
+| Model | ODE group | State units | Right-hand-side dimensional check | Source equation |
+|---|---|---|---|---|
+| Growth | `d/dt(birinapant)`, `d/dt(paclitaxel)` | `nmol/L` | `0` (`nmol/L/h`) | Methods (static assumption) |
+| Growth | `d/dt(viability)` | `unitless` | `(1/h) * unitless - (1/h) * unitless = 1/h` | Table S1, Eq. 1 |
+| Growth | `d/dt(sig_brp1..3)`, `d/dt(sig_ptx1..3)` | `1/h` | `(1/h) * ((1/h) - (1/h)) = 1/h^2` | Table S1, Eqs. 2-3 |
+| QSP | `d/dt(ciap1)` .. `d/dt(elys_fb)` (13 states) | `unitless` (fold-change) | `(1/h) * unitless - (1/h) * unitless = 1/h` | Table S3, Eqs. 4-16 |
+| QSP | `d/dt(g0g1)`, `d/dt(s_phase)`, `d/dt(g2m)`, `d/dt(ma)`, `d/dt(pl)`, `d/dt(apo)` | `cells` | `(1/h) * cells * unitless = cells/h` (`I0`, protein ratios dimensionless) | Table S3, Eqs. 17-25 |
+
+# Mechanistic validation checks
+
+Because both models describe in vitro static-concentration pharmacodynamics
+rather than systemic pharmacokinetics (no absorption, distribution, or
+elimination concentration-time profile is integrated), PKNCA NCA is not
+applicable. Instead, we verify steady-state balance, perturbation recovery,
+mass-balance / cell-cycle conservation, and doubling-time consistency.
+
+## 1. Steady-state hold and untreated growth
+
+Under vehicle control (`birinapant = 0`, `paclitaxel = 0`):
+
+* In the growth model, all six signal-transduction compartments must stay at
+  exactly `0`, and `viability(t)` must equal `exp(kG * t)` (doubling time
+  `log(2) / 0.0225 = 30.81 h`, matching the paper's reported `30.8 h`).
+* In the QSP model, all 13 protein, feedback, and delay states must hold at
+  their normalized baseline `1.0` across 72 h, and `ma` and `pl` must remain
+  identically `0`.
+
+```{r steady-state-check}
+ev_ctrl_growth <- rxode2::et(time = seq(0, 120, by = 6))
+sim_ctrl_growth <- rxode2::rxSolve(
+  mod_growth,
+  events = ev_ctrl_growth,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+exact_ctrl <- exp(0.0225 * sim_ctrl_growth$time)
+growth_rel_err <- max(abs(sim_ctrl_growth$viability / exact_ctrl - 1))
+sig_max <- max(abs(as.matrix(
+  sim_ctrl_growth[, c("sig_brp1", "sig_brp2", "sig_brp3",
+                      "sig_ptx1", "sig_ptx2", "sig_ptx3")]
+)))
+doubling_time_growth <- log(2) / 0.0225
+
+stopifnot(growth_rel_err < 1e-6) # measured ~1e-10
+stopifnot(sig_max < 1e-12)
+stopifnot(abs(doubling_time_growth - 30.8) < 0.1)
+
+ev_ctrl_qsp <- rxode2::et(time = seq(0, 72, by = 2))
+sim_ctrl_qsp <- rxode2::rxSolve(
+  mod_qsp,
+  events = ev_ctrl_qsp,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+protein_states <- c(
+  "ciap1", "pp65", "bax", "bcl2", "irak4", "pstat3", "pjnk",
+  "vdac1", "elys", "aspp2", "aspp2_2", "bax_fb", "elys_fb"
+)
+protein_drift <- max(abs(as.matrix(sim_ctrl_qsp[, protein_states]) - 1))
+phase_sum_err <- max(abs(
+  sim_ctrl_qsp$g0g1_pct + sim_ctrl_qsp$s_pct + sim_ctrl_qsp$g2m_pct + sim_ctrl_qsp$pl_pct - 100
+))
+stopifnot(protein_drift < 1e-9)
+stopifnot(max(abs(sim_ctrl_qsp$ma)) < 1e-12)
+stopifnot(max(abs(sim_ctrl_qsp$pl)) < 1e-12)
+stopifnot(phase_sum_err < 1e-9)
+
+# Paper reports approximate PANC-1 doubling time 1/(k12*I0) + 1/k23 + 1/(2*k31)
+# increasing from 25.1 h at t = 0 to 53.6 h at t = 72 h (Results).
+k12 <- 4.48e-2
+k23 <- 0.129
+k31 <- 8.07e-2
+dt_qsp <- 1 / (k12 * sim_ctrl_qsp$i0) + 1 / k23 + 1 / (2 * k31)
+dt_t0 <- dt_qsp[sim_ctrl_qsp$time == 0]
+dt_t72 <- dt_qsp[sim_ctrl_qsp$time == 72]
+stopifnot(abs(dt_t0 - 25.1) < 0.2)
+stopifnot(abs(dt_t72 - 53.6) < 2.0)
+
+tibble::tibble(
+  check = c(
+    "Growth model untreated viability max rel. error vs exp(kG*t)",
+    "Growth model untreated doubling time (paper: 30.8 h)",
+    "QSP protein network max drift from baseline 1.0 (13 states)",
+    "QSP cell-cycle phase percentage sum error from 100%",
+    "QSP untreated doubling time at t = 0 h (paper: 25.1 h)",
+    "QSP untreated doubling time at t = 72 h (paper: 53.6 h)"
+  ),
+  value = c(
+    sprintf("%.2e", growth_rel_err),
+    sprintf("%.2f h", doubling_time_growth),
+    sprintf("%.2e", protein_drift),
+    sprintf("%.2e %%", phase_sum_err),
+    sprintf("%.2f h", dt_t0),
+    sprintf("%.2f h", dt_t72)
+  )
+) |>
+  dplyr::rename("Validation check" = check, "Result" = value) |>
+  knitr::kable(caption = "Steady-state, conservation, and doubling-time verification.")
+```
+
+## 2. Perturbation recovery of the QSP protein network
+
+Displacing all 13 protein and delay states by +/-20-25% (`0.8x` and `1.25x`
+baseline; moderate displacement avoids extreme power-law stiffness from the
+`-9.55` BAX and `-6.10` ELYS auto-feedback exponents) under vehicle control
+(`birinapant = 0`, `paclitaxel = 0`) and simulating over 600 h (approximately
+5 relaxation times of the slowest protein `pJNK`, whose half-life is
+`log(2) / 8.26e-3 = 83.9 h`) confirms that the unperturbed equilibrium at
+`1.0` is locally attracting.
+
+```{r perturbation-recovery}
+ev_pert <- rxode2::et(time = seq(0, 600, by = 12))
+inits_low <- stats::setNames(rep(0.8, length(protein_states)), protein_states)
+inits_high <- stats::setNames(rep(1.25, length(protein_states)), protein_states)
+
+sim_low <- rxode2::rxSolve(mod_qsp, events = ev_pert, inits = inits_low,
+                           maxsteps = 1e6) |>
+  as.data.frame() |>
+  dplyr::mutate(perturbation = "0.8x baseline")
+sim_high <- rxode2::rxSolve(mod_qsp, events = ev_pert, inits = inits_high,
+                            maxsteps = 1e6) |>
+  as.data.frame() |>
+  dplyr::mutate(perturbation = "1.25x baseline")
+
+end_low <- max(abs(as.numeric(sim_low[nrow(sim_low), protein_states]) - 1))
+end_high <- max(abs(as.numeric(sim_high[nrow(sim_high), protein_states]) - 1))
+stopifnot(end_low < 0.02)
+stopifnot(end_high < 0.02)
+
+dplyr::bind_rows(sim_low, sim_high) |>
+  dplyr::select(time, perturbation, ciap1, bax, bcl2, pjnk, pstat3, elys) |>
+  tidyr::pivot_longer(cols = c(ciap1, bax, bcl2, pjnk, pstat3, elys),
+                      names_to = "protein", values_to = "fold_change") |>
+  ggplot(aes(x = time, y = fold_change, color = perturbation)) +
+  geom_hline(yintercept = 1, linetype = "dashed", color = "grey50") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~protein, ncol = 3) +
+  labs(
+    x = "Time (h)",
+    y = "Relative protein expression (fold of baseline)",
+    color = "Initial state",
+    title = "Perturbation recovery of representative QSP protein states",
+    caption = "All 13 protein/delay states converge to baseline 1.0 under vehicle control."
+  ) +
+  theme_bw()
+```
+
+# Replicate published figures
+
+## Figure 2a and 2b -- Cell growth kinetics and synergy emergence (growth model)
+
+We simulate the four representative regimens shown in Fig. 2a of Niu et al.
+(2020) -- vehicle control (`B0/P0`), 300 nmol/L BRP (`B300`), 20 nmol/L PTX
+(`P20`), and combined `B300/P20` -- plus the additive reference (`psi = 1`) for
+`B300/P20` to illustrate the emergence of synergy at >= 72 h (Fig. 2b).
+
+```{r figure-2a}
+make_growth_arm <- function(id, label, brp_nm, ptx_nm, times = seq(0, 120, by = 2)) {
+  doses <- dplyr::bind_rows(
+    if (brp_nm > 0) tibble::tibble(id = id, time = 0, evid = 1L, amt = brp_nm, cmt = "birinapant"),
+    if (ptx_nm > 0) tibble::tibble(id = id, time = 0, evid = 1L, amt = ptx_nm, cmt = "paclitaxel")
+  )
+  obs <- tibble::tibble(
+    id = id,
+    time = times,
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "viability"
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(arm = label) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+ev_fig2a <- dplyr::bind_rows(
+  make_growth_arm(1L, "control", 0, 0),
+  make_growth_arm(2L, "B300", 300, 0),
+  make_growth_arm(3L, "P20", 0, 20),
+  make_growth_arm(4L, "B300/P20", 300, 20)
+)
+stopifnot(!anyDuplicated(unique(ev_fig2a[, c("id", "time", "evid", "cmt")])))
+
+sim_fig2a <- rxode2::rxSolve(
+  mod_growth,
+  events = ev_fig2a,
+  keep = "arm",
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(arm = factor(arm, levels = c("control", "B300", "P20", "B300/P20")))
+
+# Additive reference for B300/P20 (psi = 1, Fig. 2b concept)
+ev_add <- make_growth_arm(5L, "B300/P20 (additive, psi = 1)", 300, 20)
+sim_add <- rxode2::rxSolve(
+  mod_growth,
+  events = ev_add,
+  params = c(lpsi = log(1)),
+  keep = "arm",
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+# Verify 120 h endpoints match Fig. 2a visually (control ~15, B300 ~7.5, P20 ~3.7, B300/P20 ~1.0)
+end120 <- sim_fig2a |>
+  dplyr::filter(time == 120) |>
+  dplyr::select(arm, viability)
+val120 <- stats::setNames(end120$viability, as.character(end120$arm))
+stopifnot(abs(val120[["control"]] - 14.88) < 0.2)
+stopifnot(abs(val120[["B300"]] - 7.48) < 0.2)
+stopifnot(abs(val120[["P20"]] - 3.72) < 0.2)
+stopifnot(abs(val120[["B300/P20"]] - 0.99) < 0.1)
+
+# Verify synergy ratio (observed/fitted combo vs additive psi=1) is < 1 at >= 72 h
+syn_ratio <- sim_fig2a |>
+  dplyr::filter(arm == "B300/P20", time %in% c(24, 48, 72, 96, 120)) |>
+  dplyr::select(time, combo = viability) |>
+  dplyr::left_join(
+    sim_add |> dplyr::filter(time %in% c(24, 48, 72, 96, 120)) |>
+      dplyr::select(time, additive = viability),
+    by = "time"
+  ) |>
+  dplyr::mutate(ratio = combo / additive)
+stopifnot(all(syn_ratio$ratio[syn_ratio$time >= 72] < 0.85))
+
+plot_fig2a <- dplyr::bind_rows(
+  sim_fig2a |> dplyr::select(time, viability, arm) |> dplyr::mutate(curve = "Fitted (psi = 0.690)"),
+  sim_add |> dplyr::select(time, viability, arm) |> dplyr::mutate(curve = "Additive (psi = 1)")
+)
+
+ggplot(plot_fig2a, aes(x = time, y = viability, color = arm, linetype = curve)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_continuous(
+    trans = "log2",
+    breaks = c(0.25, 0.5, 1, 2, 4, 8, 16, 32),
+    limits = c(0.25, 32)
+  ) +
+  scale_x_continuous(breaks = seq(0, 120, by = 24)) +
+  scale_color_manual(values = c(
+    "control" = "#1f78b4",
+    "B300" = "#33a02c",
+    "P20" = "#e31a1c",
+    "B300/P20" = "#111111",
+    "B300/P20 (additive, psi = 1)" = "#666666"
+  )) +
+  labs(
+    x = "Time (h)",
+    y = "Cell proliferation (normalized to T = 0)",
+    color = "Regimen",
+    linetype = "Interaction",
+    title = "Figure 2a -- PANC-1 cell growth kinetics under BRP and PTX",
+    caption = "Replicates Figure 2a of Niu 2020 (with additive psi = 1 reference for B300/P20)."
+  ) +
+  theme_bw()
+```
+
+```{r table-fig2a}
+sim_fig2a |>
+  dplyr::filter(time %in% c(0, 24, 48, 72, 96, 120)) |>
+  dplyr::select(arm, time, viability) |>
+  dplyr::mutate(viability = round(viability, 2)) |>
+  tidyr::pivot_wider(names_from = time, values_from = viability, names_prefix = "t_") |>
+  dplyr::rename(
+    "Regimen" = arm,
+    "0 h" = t_0,
+    "24 h" = t_24,
+    "48 h" = t_48,
+    "72 h" = t_72,
+    "96 h" = t_96,
+    "120 h" = t_120
+  ) |>
+  knitr::kable(caption = "Simulated normalized PANC-1 cell proliferation (growth model, Fig. 2a).")
+```
+
+## Figure 3 -- Temporal protein expression profiles (QSP model)
+
+We simulate the 10-protein signaling network over 0-72 h for the three
+proteomics treatments of Fig. 3: 100 nmol/L BRP (`B100nM`), 10 nmol/L PTX
+(`P10nM`), and combined `B100nM + P10nM` (`B+P`).
+
+```{r figure-3, fig.height = 7.5}
+make_qsp_arm <- function(id, label, brp_nm, ptx_nm, times = seq(0, 72, by = 1)) {
+  doses <- dplyr::bind_rows(
+    if (brp_nm > 0) tibble::tibble(id = id, time = 0, evid = 1L, amt = brp_nm, cmt = "birinapant"),
+    if (ptx_nm > 0) tibble::tibble(id = id, time = 0, evid = 1L, amt = ptx_nm, cmt = "paclitaxel")
+  )
+  obs <- tibble::tibble(
+    id = id,
+    time = times,
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "g0g1"
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(arm = label) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+ev_fig3 <- dplyr::bind_rows(
+  make_qsp_arm(1L, "B100nM", 100, 0),
+  make_qsp_arm(2L, "P10nM", 0, 10),
+  make_qsp_arm(3L, "B+P", 100, 10)
+)
+stopifnot(!anyDuplicated(unique(ev_fig3[, c("id", "time", "evid", "cmt")])))
+
+sim_fig3 <- rxode2::rxSolve(
+  mod_qsp,
+  events = ev_fig3,
+  keep = "arm",
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+# Verify key quantitative protein claims from Results ('BRP/PTX effects at the proteome level')
+bp_72 <- sim_fig3 |> dplyr::filter(arm == "B+P", time == 72)
+bp_all <- sim_fig3 |> dplyr::filter(arm == "B+P")
+b_72 <- sim_fig3 |> dplyr::filter(arm == "B100nM", time == 72)
+p_72 <- sim_fig3 |> dplyr::filter(arm == "P10nM", time == 72)
+
+stopifnot(abs(1 - bp_72$ciap1 - 0.967) < 0.005) # 97% suppression (log2 ~ -4.92)
+stopifnot(abs(bp_72$pp65 - 2.77) < 0.15)        # ~2.8-fold increase (log2 ~ 1.47)
+stopifnot(max(bp_all$bax) > 1.5 && max(bp_all$bax) < 1.8) # ~1.5-fold peak over 24 h
+stopifnot(abs(bp_72$irak4 - 1.96) < 0.05)       # ~2-fold increase across all drug arms
+stopifnot(b_72$bcl2 > 1.8 && p_72$bcl2 > 1.8 && bp_72$bcl2 < 0.40) # Bcl2 rises with single drugs, falls to <0.4x in combo
+stopifnot(abs(bp_72$pjnk - 1.59) < 0.05)        # ~1.6-1.7-fold in B+P only
+stopifnot(abs(b_72$pjnk - 1.0) < 1e-6 && abs(p_72$pjnk - 1.0) < 1e-6)
+stopifnot(max(bp_all$elys) > 1.45 && max(bp_all$elys) < 1.55) # ~1.5-fold peak
+
+prot_map <- c(
+  ciap1 = "A. cIAP1",
+  pp65 = "B. pNF-kB p65",
+  bax = "C. BAX",
+  bcl2 = "D. Bcl2",
+  irak4 = "E. IRAK4",
+  pjnk = "F. pJNK",
+  vdac1 = "G. VDAC1",
+  pstat3 = "H. pSTAT3",
+  elys = "I. ELYS",
+  aspp2 = "J. ASPP2"
+)
+
+sim_fig3 |>
+  dplyr::select(time, arm, dplyr::all_of(names(prot_map))) |>
+  tidyr::pivot_longer(cols = dplyr::all_of(names(prot_map)),
+                      names_to = "protein", values_to = "fc") |>
+  dplyr::mutate(
+    panel = factor(prot_map[protein], levels = unname(prot_map)),
+    log2_fc = log2(fc),
+    arm = factor(arm, levels = c("B100nM", "P10nM", "B+P"))
+  ) |>
+  ggplot(aes(x = time, y = log2_fc, color = arm)) +
+  geom_hline(yintercept = 0, linetype = "dotted", color = "grey60") +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~panel, scales = "free_y", ncol = 4) +
+  scale_color_manual(values = c("B100nM" = "#1f78b4", "P10nM" = "#e31a1c", "B+P" = "#c51b8a")) +
+  labs(
+    x = "Time (h)",
+    y = "log2(Fold Change vs. control)",
+    color = "Treatment",
+    title = "Figure 3 -- Protein interaction network responses to BRP (100 nM) and PTX (10 nM)",
+    caption = "Replicates Figure 3a-j of Niu 2020."
+  ) +
+  theme_bw()
+```
+
+## Figure 5 -- Protein contributions to apoptosis of mitotically arrested cells (QSP model)
+
+Under combined 100 nmol/L BRP and 10 nmol/L PTX, Fig. 5 of Niu et al. (2020)
+decomposes the four multiplicative factors driving `kapm` (`ASPP2_2`,
+`cIAP1^gamma_cIAP1_apm`, `BAX^gamma_BAX_apm`, and `1 / Bcl2`, clipped at y = 1
+as plotted in the paper's panel).
+
+```{r figure-5}
+fig5_df <- sim_fig3 |>
+  dplyr::filter(arm == "B+P") |>
+  dplyr::transmute(
+    time = time,
+    ASPP2 = aspp2_2,
+    BAX = bax^0.208,
+    BCL2 = pmax(1, 1 / bcl2),
+    cIAP1 = ciap1^(-0.0772)
+  )
+
+# Early initiation (<24 h) is driven by cIAP1, ASPP2, and BAX; late dominance (>48 h) by 1/Bcl2
+stopifnot(max(fig5_df$ASPP2[fig5_df$time <= 24]) > 1.45)
+stopifnot(abs(fig5_df$cIAP1[fig5_df$time == 72] - 1.30) < 0.05)
+stopifnot(fig5_df$BCL2[fig5_df$time == 72] > 2.8)
+
+fig5_df |>
+  tidyr::pivot_longer(cols = c(ASPP2, BAX, BCL2, cIAP1),
+                      names_to = "regulator", values_to = "factor") |>
+  ggplot(aes(x = time, y = factor, color = regulator, linetype = regulator)) +
+  geom_line(linewidth = 0.95) +
+  scale_y_continuous(limits = c(1, 4), breaks = c(1, 2, 3, 4)) +
+  scale_color_manual(values = c(
+    "ASPP2" = "#1f78b4",
+    "BAX" = "#d95f02",
+    "BCL2" = "#e6ab02",
+    "cIAP1" = "#7570b3"
+  )) +
+  labs(
+    x = "Time (h)",
+    y = "Stimulation factor (i)^gamma",
+    color = "Protein",
+    linetype = "Protein",
+    title = "Figure 5 -- Contributions to kapm stimulation under BRP/PTX (100/10 nM)",
+    caption = "Replicates Figure 5 of Niu 2020 (1/Bcl2 shown on the paper's y >= 1 axis)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4 and Figure 6a -- Cell cycle, apoptosis, and 96-well plate extrapolation (QSP model)
+
+We first compare the 6-well plate untreated control (`B0/P0`) against the
+proteomics-concentration arms (`B100/P0`, `B0/P10`, `B100/P10`) over 0-72 h,
+together with the unconstrained control curve (`Nmax` large, matching the grey
+reference line in Fig. 4a-c and 4f). We then apply the Supplementary Table S6
+96-well plate adjustments (`Nmax = 30`, `kma0 = 1.67e-2 1/h`) to simulate the
+four external-qualification regimens of Fig. 6a over 0-120 h.
+
+```{r figure-4-and-6a, fig.height = 6.5}
+ev_6well <- dplyr::bind_rows(
+  make_qsp_arm(1L, "Control (B0/P0)", 0, 0),
+  make_qsp_arm(2L, "BRP 100 nM", 100, 0),
+  make_qsp_arm(3L, "PTX 10 nM", 0, 10),
+  make_qsp_arm(4L, "BRP 100 / PTX 10 nM", 100, 10)
+)
+sim_6well <- rxode2::rxSolve(
+  mod_qsp,
+  events = ev_6well,
+  keep = "arm",
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+# Verify 6-well control endpoints match Fig. 4 (G0/G1 ~67%, S ~13%, G2/M ~20%, Apo ~9-10%, Total/2e5 ~4.2)
+ctrl72 <- sim_6well |> dplyr::filter(arm == "Control (B0/P0)", time == 72)
+b100_72 <- sim_6well |> dplyr::filter(arm == "BRP 100 nM", time == 72)
+bp_6w_72 <- sim_6well |> dplyr::filter(arm == "BRP 100 / PTX 10 nM", time == 72)
+stopifnot(abs(ctrl72$g0g1_pct - 67) < 4)
+stopifnot(abs(ctrl72$g2m_pct - 20) < 3)
+stopifnot(abs(ctrl72$apo_pct - 9.7) < 1.5)
+stopifnot(abs(ctrl72$rel_cell_num - 4.26) < 0.2)
+stopifnot(abs(b100_72$apo_pct - 40.7) < 3.0)
+stopifnot(bp_6w_72$apo_pct > b100_72$apo_pct)
+
+sim_6well |>
+  dplyr::select(time, arm, g0g1_pct, s_pct, g2m_pct, pl_pct, apo_pct, rel_cell_num) |>
+  tidyr::pivot_longer(
+    cols = c(g0g1_pct, s_pct, g2m_pct, pl_pct, apo_pct, rel_cell_num),
+    names_to = "endpoint",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    endpoint = factor(
+      endpoint,
+      levels = c("g0g1_pct", "s_pct", "g2m_pct", "pl_pct", "apo_pct", "rel_cell_num"),
+      labels = c("G0/G1 (%)", "S (%)", "G2/M + MA (%)", "Polyploid (%)",
+                 "Apoptotic (%)", "Total cell number (x 2e5)")
+    )
+  ) |>
+  ggplot(aes(x = time, y = value, color = arm)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~endpoint, scales = "free_y", ncol = 3) +
+  scale_color_manual(values = c(
+    "Control (B0/P0)" = "#111111",
+    "BRP 100 nM" = "#1f78b4",
+    "PTX 10 nM" = "#e31a1c",
+    "BRP 100 / PTX 10 nM" = "#c51b8a"
+  )) +
+  labs(
+    x = "Time (h)",
+    y = NULL,
+    color = "Treatment",
+    title = "Figure 4 -- 6-well plate cell cycle, apoptosis, and cell number (QSP model)",
+    caption = "Simulated with Table 1 parameters at the proteomics concentrations (100 nM BRP, 10 nM PTX)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-6a}
+ev_fig6a <- dplyr::bind_rows(
+  make_qsp_arm(1L, "B0/P0", 0, 0, times = seq(0, 120, by = 2)),
+  make_qsp_arm(2L, "B150/P2.5", 150, 2.5, times = seq(0, 120, by = 2)),
+  make_qsp_arm(3L, "B150/P7.5", 150, 7.5, times = seq(0, 120, by = 2)),
+  make_qsp_arm(4L, "B150/P25", 150, 25, times = seq(0, 120, by = 2))
+)
+stopifnot(!anyDuplicated(unique(ev_fig6a[, c("id", "time", "evid", "cmt")])))
+
+# 96-well plate parameter overrides from Supplementary Table S6
+sim_fig6a <- rxode2::rxSolve(
+  mod_qsp,
+  events = ev_fig6a,
+  params = c(lnmax = log(30), lkma0 = log(1.67e-2), live0 = 3000),
+  keep = "arm",
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(arm = factor(arm, levels = c("B0/P0", "B150/P2.5", "B150/P7.5", "B150/P25")))
+
+# Verify 96-well control matches Fig. 6a (~15x at 120 h) and monotonic concentration ordering
+qsp120 <- sim_fig6a |> dplyr::filter(time == 120)
+qsp120_v <- stats::setNames(qsp120$rel_cell_num, as.character(qsp120$arm))
+stopifnot(abs(qsp120_v[["B0/P0"]] - 15.1) < 0.3)
+stopifnot(qsp120_v[["B0/P0"]] > qsp120_v[["B150/P2.5"]] &&
+            qsp120_v[["B150/P2.5"]] > qsp120_v[["B150/P7.5"]] &&
+            qsp120_v[["B150/P7.5"]] > qsp120_v[["B150/P25"]])
+
+ggplot(sim_fig6a, aes(x = time, y = rel_cell_num, color = arm)) +
+  geom_line(linewidth = 0.9) +
+  scale_x_continuous(breaks = seq(0, 120, by = 25)) +
+  scale_y_continuous(breaks = seq(0, 16, by = 4), limits = c(0, 16.5)) +
+  labs(
+    x = "Time (h)",
+    y = "Cell number (x 3e3)",
+    color = "Regimen",
+    title = "Figure 6a -- 96-well plate external qualification (QSP model with Table S6)",
+    caption = "Replicates Figure 6a of Niu 2020 using Table S6 96-well adjustments (Nmax = 30, kma0 = 0.0167 1/h)."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Static medium drug concentrations:** Following the paper's stated assumption
+  (Methods, 'Major assumptions in the models'), both models carry `birinapant`
+  and `paclitaxel` as static bath-concentration states (`d/dt = 0`, in nmol/L)
+  dosed at `t = 0`. Users may supply single-drug, combination, or staggered
+  dosing events via `cmt = "birinapant"` and `cmt = "paclitaxel"`.
+* **Residual error encoding:** For `Niu_2020_birinapant_paclitaxel_growth`,
+  ADAPT5's variance model `Var = (delta + sigma * N)^2` (Supplementary Tables
+  S1 and S4) is encoded via nlmixr2's `add(addSd) + prop(propSd) + combined1()`
+  so that `SD = addSd + propSd * viability`. For
+  `Niu_2020_birinapant_paclitaxel_qsp`, Supplementary Table S3 describes
+  constant error for log2 protein fold-changes and cell-cycle/apoptosis
+  percentages and combined error for total cell count, but neither Table 1 nor
+  the supplement tabulates numeric residual SD estimates; the QSP model is
+  therefore encoded as a deterministic typical-value ODE system without
+  invented residual error magnitudes.
+* **Digitised T0 initial cell-cycle and apoptosis fractions (QSP model):**
+  Table 1 reports `live0 = 2.0e5` (fixed) as the 6-well plate seeding density,
+  and Supplementary Table S3 denotes initial phase states as `G0G1_ini`,
+  `S_ini`, `G2M_ini`, and `Apo_ini`, but their numeric values are not printed
+  in the text or tables. The maintainers digitised the T0 fractions directly
+  from Fig. 4a, 4b, 4c, and 4e (`f_g0g1_0 = 0.292`, `f_s_0 = 0.164`,
+  `f_g2m_0 = 0.544`, `f_apo_0 = 0.090`) and partitioned `live0` into
+  `Live(0) = live0 * (1 - f_apo_0)` and `Apo(0) = live0 * f_apo_0` so that
+  `Total(0) / 2e5 = 1.0` and `Total(72) / 2e5 = 4.26` reproduce Fig. 4f.
+* **Published concentration-extrapolation vs. Fig. 4 and Fig. 6a curves:**
+  In Niu et al. (2020) Methods, cell-cycle and apoptosis concentration-response
+  data (Fig. 4, spanning 50-3000 nmol/L BRP and 5-50 nmol/L PTX) were initially
+  fitted with direct drug-concentration functions whose parameters are not
+  tabulated, before replacing them with the protein-linked power functions
+  fitted at 100 nmol/L BRP and 10 nmol/L PTX (Table 1). Extrapolating the
+  exact published Table 1 + Table S3 + Table S6 equations reproduces Fig. 3,
+  Fig. 5, the 6-well vehicle control and 100 nmol/L BRP arms of Fig. 4, and the
+  96-well vehicle control of Fig. 6a (`15.1` vs. `15.0` at 120 h), while
+  yielding lower polyploid fractions at high PTX (`P20` / `P50`) and smaller
+  separation between `B150/P2.5` (`4.65` vs. `~7.0`) and `B150/P25` (`2.50` vs.
+  `~1.0`) in Fig. 6a than plotted in the paper. All published equations and
+  parameter values are retained verbatim without tuning.
+* **Source typographical notes:** Table 1 prints `-0.967` for `InhB` with the
+  note `cIAP1 |- B`, whereas Supplementary Table S3 Eq. 4 (`1 - InhB`), Results
+  text (`InhB = 97%`), and Supplementary Table S6 (`0.967 = 100 / (100 + IC50,B)`)
+  all use positive `InhB = 0.967`; Table 1 prints `kar` for `kma` in the
+  `gamma_ELYS = 3` row; and Results prose states `-0.531` where Table 1 reports
+  `-0.532 (CV 0.81%)` for `gamma_cIAP1` on `kap` (Table 1's `-0.532` is used).
+* **Erratum check:** No correction notice or erratum was found in the PMC
+  record or BMC Cancer article metadata as of 2026-12-25.

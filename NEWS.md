@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Greene 2020 ketoprofen ([doi:10.3389/fvets.2020.585324](https://doi.org/10.3389/fvets.2020.585324)) -- rainbow trout (IV and IM) and Nile tilapia (IM R- and S-enantiomers).
+- Add Niu 2020 birinapant and paclitaxel cell growth kinetic and proteomics-based QSP models ([doi:10.1186/s12885-020-07398-9](https://doi.org/10.1186/s12885-020-07398-9)) -- in vitro PANC-1 human pancreatic adenocarcinoma cells.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
