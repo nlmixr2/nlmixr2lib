@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhang 2018 17beta-estradiol and bisphenol A rat physiologically based kinetic (PBK) models ([doi:10.1007/s00204-017-2140-5](https://doi.org/10.1007/s00204-017-2140-5)) -- whole-body flow-limited rat PBK models (`Zhang_2018_estradiol_rat_pbpk` and `Zhang_2018_bisphenolA_rat_pbpk`) with 7-compartment intestinal transit/Caco-2 absorption and sex-specific Sprague-Dawley liver S9 clearance for reverse dosimetry of in vitro estrogenicity assays.
+- Add Baverel 2018 durvalumab time-invariant, empirical and albumin/tumour-size semimechanistic time-varying clearance models ([doi:10.1002/cpt.982](https://doi.org/10.1002/cpt.982)) -- adults with advanced solid tumors.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
