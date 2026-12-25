@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lewis 2018 vancomycin ([doi:10.1177/2050312118773257](https://doi.org/10.1177/2050312118773257)) -- simulated anuric critically ill adults receiving prolonged intermittent renal replacement therapy.
+- Add Lues 2015 varoglutamstat (PQ912) glutaminyl cyclase inhibition and CSF projection ([doi:10.1016/j.trci.2015.08.002](https://doi.org/10.1016/j.trci.2015.08.002)) -- healthy nonelderly and elderly adults.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
