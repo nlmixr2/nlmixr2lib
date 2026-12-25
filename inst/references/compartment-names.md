@@ -2669,27 +2669,13 @@ These are internationally standardised clinical abbreviations registered as cano
   - `BEC`, `blood eosinophil count` -- common figure-axis names.
 - **Example models:** `Zecchin_2026_depemokimab.R` (indirect-response state, GI/L; founding example), `Zecchin_2026_depemokimab_dose_time.R` (algebraic output, GI/L), `Thorsted_2026_depemokimab.R` (indirect-response state in cells/uL; the paper models the count as a ratio of the placebo count, so the state integrates the product of that ratio and a linearly drifting placebo baseline).
 
-
-### blood_basophils (**canonical blood basophil count PD state / output**)
-- **Type:** compartment
-- **Role:** Absolute peripheral blood basophil count, in cells/uL (or 10^9 cells/L as the source reports it), used as a turnover ODE state and/or a PD output of glucocorticoid-suppression and inflammatory-response models. Sibling of `blood_eosinophils`, spelled out rather than abbreviated to `baso`.
-- **Source aliases:**
-  - `BASO` -- Krzyzanski 2021 Eqs. 8-12 and Table 2, absolute blood basophil count in cells/uL.
-- **Example models:** `Krzyzanski_2021_corticosteroids_basophils.R` (precursor-pool indirect-response state and output, cells/uL; founding example).
-
 ### blood_cd4_tcells (**canonical blood CD4+ T-helper lymphocyte count PD state / output**)
 - **Type:** compartment
-- **Role:** Absolute peripheral blood CD3+CD4+ T-helper lymphocyte count, in cells/uL (or 10^9 cells/L as the source reports it), used as an ODE state and/or PD output of lymphocyte-trafficking and immunomodulation models. Marker-based name (`cd4_tcells`, matching the registered `CD4_ABS` / `CD4CD8_RATIO` covariates) with the `blood_` prefix shared by `blood_eosinophils` and `blood_basophils`; distinct from `tcell_central` (total CD3+ T cells in T-cell-engager models).
+- **Role:** Absolute peripheral blood CD3+CD4+ T-helper lymphocyte count, in cells/uL (or 10^9 cells/L as the source reports it), used as an ODE state and/or PD output of lymphocyte-trafficking, immunomodulation and HIV immune-reconstitution models. Marker-based name (`cd4_tcells`, matching the registered `CD4_ABS` / `CD4CD8_RATIO` covariates) with the `blood_` prefix shared by `blood_eosinophils`; distinct from `tcell_central` (total CD3+ T cells in T-cell-engager models). When the same model also carries the subject's baseline count as a covariate, that covariate is `CD4_ABS`.
 - **Source aliases:**
-  - `TH` -- Krzyzanski 2021 Eqs. 19-21, Table 4, and `MOESM3_ESM.txt`, absolute peripheral blood T-helper lymphocyte count in cells/uL.
-- **Example models:** `Krzyzanski_2021_corticosteroids_thelper.R` (summed periodic-baseline trafficking output `th0 / (1 - exp(-24 * kout)) + th1`, cells/uL; founding example).
-
-### blood_cd8_tcells (**canonical blood CD8+ T-cytotoxic lymphocyte count PD state / output**)
-- **Type:** compartment
-- **Role:** Absolute peripheral blood CD3+CD8+ T-cytotoxic lymphocyte count, in cells/uL (or 10^9 cells/L as the source reports it), used as an ODE state and/or PD output of lymphocyte-trafficking and immunomodulation models. Marker-based sibling of `blood_cd4_tcells`; distinct from `tcell_central` (total CD3+ T cells in T-cell-engager models).
-- **Source aliases:**
-  - `TC` -- Krzyzanski 2021 Eqs. 22-24 and Table 5, absolute peripheral blood T-cytotoxic lymphocyte count in cells/uL.
-- **Example models:** `Krzyzanski_2021_corticosteroids_tcytotoxic.R` (summed periodic-baseline trafficking output `tc0 / (1 - exp(-24 * kout)) + tc1`, cells/uL; founding example).
+  - `TH` -- Krzyzanski 2021 Eqs. 19-21 and Table 4, absolute peripheral blood T-helper lymphocyte count in cells/uL.
+  - `CD4 count`, `absolute CD4 count` -- Ngaimisi 2013 Table 5 and Figure 5 (dependent variable of the CD4-gain model).
+- **Example models:** `Ngaimisi_2013_efavirenz_cd4.R` (algebraic sigmoid gain in time after starting efavirenz-based HAART, `e0 + emax * t^hill / (t50max^hill + t^hill)`, cells/uL); the Krzyzanski 2021 corticosteroid T-helper model (summed periodic-baseline trafficking output, cells/uL; founding example).
 
 ### PLT (**canonical platelet count**)
 - **Type:** compartment

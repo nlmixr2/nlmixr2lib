@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Konnyu 2013 HIV-1 virion maturation QSP ([doi:10.1371/journal.pcbi.1003103](https://doi.org/10.1371/journal.pcbi.1003103)) -- in silico HIV-1 virion Gag/Gag-Pol proteolytic processing with darunavir.
+- Add Ngaimisi 2013 CD4 count gain on efavirenz-based HAART ([doi:10.1371/journal.pone.0067946](https://doi.org/10.1371/journal.pone.0067946)) -- antiretroviral-naive adults with HIV in Ethiopia and Tanzania.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
