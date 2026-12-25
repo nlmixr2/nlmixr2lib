@@ -2332,6 +2332,8 @@ navbar:
         href: articles/Yu_2022_colistinSulfate.html
       - text: "CollagenTargetedPeptideAmphiphile rat (Kassam 2020)"
         href: articles/Kassam_2020_collagenTargetedPeptideAmphiphile_rat.html
+      - text: "CompoundA rat (Held 2019)"
+        href: articles/Held_2019_compoundA_rat.html
       - text: "Concizumab (Yuan 2019)"
         href: articles/Yuan_2019_concizumab.html
       - text: "ConestatAlfa (Farrell 2013)"
@@ -12689,6 +12691,7 @@ articles:
   - articles/Heathman_2024_efavirenz
   - articles/HeermavanVoss_2024_docetaxel
   - articles/Heida_2024_mycophenolic_acid
+  - articles/Held_2019_compoundA_rat
   - articles/Helfer_2026_pentobarbital
   - articles/Hempel_2003_daunorubicin_liposomal
   - articles/Hendriks_2012_doxorubicin_liposomal
