@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Foehrenbacher 2013 PR-104 hypoxia-activated prodrug cellular PK/PD ([doi:10.3389/fonc.2013.00263](https://doi.org/10.3389/fonc.2013.00263)) -- in vitro SiHa and HCT116 carcinoma cells with nude-mouse xenograft parameterization.
+- Add Mao 2013 levodopa tapping rate, UPDRS Part III and ON/OFF-dyskinesia rating PK/PD with IPX066 and IR carbidopa-levodopa ([doi:10.1002/jcph.63](https://doi.org/10.1002/jcph.63)) -- adults with advanced Parkinson's disease and motor fluctuations.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
