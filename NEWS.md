@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Duwal 2018 dolutegravir ([doi:10.1371/journal.pcbi.1006155](https://doi.org/10.1371/journal.pcbi.1006155)) -- healthy adults and virologically suppressed HIV-1-infected adults (HIV-1 prophylaxis PK-PD/QSP).
+- Add Gardiner 2018 flucloxacillin unbound plasma population PK model under fasting and high-fat-meal conditions ([doi:10.1371/journal.pone.0199370](https://doi.org/10.1371/journal.pone.0199370)) -- healthy adult volunteers.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
