@@ -154,7 +154,7 @@ Sadiq_2017_ciprofloxacin_pbpk <- function() {
     # with standard error, and a normal-scale column. The two agree
     # throughout (e.g. exp(2.60) = 13.5 for CL_NR), which is what fixes
     # the scale of each row below.
-    lcl_nonren <- 2.60
+    lcl_nonrenal <- 2.60
     label("Log non-renal clearance (L/h)") # Table 1 row 'CL NR (l h-1)', log-scale 2.60 +/- 0.14 -> normal 13.5; ESM $THETA 1 '~CLH'
 
     # Fractional augmentation of glomerular filtration by tubular
@@ -408,11 +408,11 @@ Sadiq_2017_ciprofloxacin_pbpk <- function() {
 
     # Non-renal (hepatic) clearance, acting on the unbound liver
     # concentration in the mass balance below.
-    cl_nonren <- exp(lcl_nonren + etalcl) # ESM $PK 'TVCLH= EXP(THETA(1))' and 'CLH = TVCLH*EXP(ETA(1))'
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl) # ESM $PK 'TVCLH= EXP(THETA(1))' and 'CLH = TVCLH*EXP(ETA(1))'
 
     # Total clearance, article Equation 2: CL = CL_R + CL_NR. Reported
     # for diagnostics; the ODEs use the two arms separately.
-    cl <- cl_renal + cl_nonren # Eq 2; ESM $PK 'CL = CLR+CLH'
+    cl <- cl_renal + cl_nonrenal # Eq 2; ESM $PK 'CL = CLR+CLH'
 
     # ================= Tissue concentrations (mg/L) =================
     # ESM $DES 'C1 = A(1)/VART' ... 'C13 = A(13)/VRES'.
@@ -447,7 +447,7 @@ Sadiq_2017_ciprofloxacin_pbpk <- function() {
       (c_gut * q_gut / kp_gut) # ESM $DES 'HEPIN = (C1*QHEPA)+(C9*QSPL/KSPL)+(C10*QGIO/KGIO)'
     # Non-renal elimination rate (mg/h), carried separately so it can
     # feed both the liver ODE and the cumulative-metabolism integrator.
-    r_nonren <- c_liver * cl_nonren * fu / kp_liver # ESM $DES 'HEPOUT' second term '(C11*CLH*FUP/KHEP)'
+    r_nonren <- c_liver * cl_nonrenal * fu / kp_liver # ESM $DES 'HEPOUT' second term '(C11*CLH*FUP/KHEP)'
     hepout <- (c_liver * q_hepatic / kp_liver) + r_nonren # ESM $DES 'HEPOUT = (C11*QHEPT/KHEP)+(C11*CLH*FUP/KHEP)'
 
     # Renal elimination rate (mg/h). Note that the deposited code drives

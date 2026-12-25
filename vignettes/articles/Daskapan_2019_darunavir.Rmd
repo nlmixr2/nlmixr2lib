@@ -168,7 +168,7 @@ sd_typ <- rxode2::rxSolve(
 stopifnot(
   all(c("depot", "central") %in% names(sd_typ)),
   # zeroRe actually took: one cl per covariate row, not a random draw
-  nrow(dplyr::distinct(sd_typ, id, cl_nonren)) == nrow(cov_grid)
+  nrow(dplyr::distinct(sd_typ, id, cl_nonrenal)) == nrow(cov_grid)
 )
 ```
 
@@ -180,7 +180,7 @@ compiled model returns.
 
 ```{r gate-covariates}
 derived <- sd_typ |>
-  dplyr::distinct(id, WT, HT, SEXF, CRCL, lbm, lbmc, cl_nonren, cl_renal, cl, vd, vc) |>
+  dplyr::distinct(id, WT, HT, SEXF, CRCL, lbm, lbmc, cl_nonrenal, cl_renal, cl, vd, vc) |>
   dplyr::mutate(
     # Methods, V equation
     lbm_ref  = ifelse(SEXF == 1, 45.5, 50.0) + 0.9 * (HT - 152),
@@ -198,7 +198,7 @@ stopifnot(
   max_rel(derived$lbm, derived$lbm_ref) < 1e-12,
   max_rel(derived$lbmc, derived$lbmc_ref) < 1e-12,
   max_rel(derived$vc, derived$vc_ref) < 1e-10,
-  max_rel(derived$cl_nonren, derived$cl_nonren_ref) < 1e-10,
+  max_rel(derived$cl_nonrenal, derived$cl_nonren_ref) < 1e-10,
   max_rel(derived$cl, derived$cl_ref) < 1e-10,
   all(derived$cl_renal == 0)
 )
@@ -564,7 +564,7 @@ stopifnot(
   all(c("depot", "central") %in% names(sim)),
   # the population solve really did sample IIV (the reverse of the omega trap)
   dplyr::n_distinct(round(sim$vd, 8)) > 100L,
-  dplyr::n_distinct(round(sim$cl_nonren, 8)) > 100L,
+  dplyr::n_distinct(round(sim$cl_nonrenal, 8)) > 100L,
   # and the drawn volumes stayed positive over the restricted cohort
   all(sim$vc > 0), all(sim$cl > 0), !anyNA(sim$Cc)
 )
@@ -577,10 +577,10 @@ the published SD.
 
 ```{r iiv-recovery}
 iiv <- sim |>
-  dplyr::distinct(id, cl_nonren, vd) |>
+  dplyr::distinct(id, cl_nonrenal, vd) |>
   dplyr::summarise(
-    `CLm median (L/h/70 kg)` = median(cl_nonren),
-    `CLm CV (%)` = 100 * sd(cl_nonren) / mean(cl_nonren),
+    `CLm median (L/h/70 kg)` = median(cl_nonrenal),
+    `CLm CV (%)` = 100 * sd(cl_nonrenal) / mean(cl_nonrenal),
     `Vd median (L/kg LBMc)` = median(vd),
     `Vd CV (%)` = 100 * sd(vd) / mean(vd)
   )

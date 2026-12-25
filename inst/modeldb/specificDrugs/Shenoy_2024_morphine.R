@@ -64,7 +64,7 @@ Shenoy_2024_morphine <- function() {
     # Annexure 1: ke = kg_patient*renal_clearance/V_per_kg = 50*2/6000 per min.
     lkel_renal <- fixed(log(50 * 2 / 6000)); label("Renal elimination rate constant from central at 50 kg (1/min)") # Annexure 1: renal_clearance = 2, ke = kg_patient*renal_clearance/V_per_kg
     # Annexure 1: kl = 1E-6 * mw_morphine, mw_morphine = 285.34 (Methods: molecular weight of morphine = 285.34 g/mol).
-    lkel_nonren <- fixed(log(1e-6 * 285.34)); label("Additional first-order loss rate constant from central, script symbol kl (1/min)") # Annexure 1: kl = 1E-6*mw_morphine
+    lkel_nonrenal <- fixed(log(1e-6 * 285.34)); label("Additional first-order loss rate constant from central, script symbol kl (1/min)") # Annexure 1: kl = 1E-6*mw_morphine
     # Annexure 1: kt = to_peripheral/V_per_kg = 40/6000 per min.
     lk12 <- fixed(log(40 / 6000)); label("Central-to-peripheral transfer rate constant, script symbol kt (1/min)") # Annexure 1: to_peripheral = 40, kt = to_peripheral/V_per_kg
     # Annexure 1: kd = 3E-6 * mw_morphine.
@@ -77,14 +77,14 @@ Shenoy_2024_morphine <- function() {
     vc <- exp(lvc) * (WT / 50)
     vp <- exp(lvp) * (WT / 50)
     kel_renal <- exp(lkel_renal) * (WT / 50)
-    kel_nonren <- exp(lkel_nonren)
+    kel_nonrenal <- exp(lkel_nonrenal)
     k12 <- exp(lk12)
     kel_peripheral1 <- exp(lkel_peripheral1)
 
     # The script's closed forms, C1 = C1i*exp(-(kl+kt+ke)*t) and
     # C2 = (kt*mmol_bolus/V_2)*(exp(-(kl+kt+ke)*t) - exp(-kd*t))/(kd-kl-kt-ke),
     # solve exactly these two ODEs; there is no return flow from tissue to blood.
-    d/dt(central) <- -(kel_nonren + k12 + kel_renal) * central
+    d/dt(central) <- -(kel_nonrenal + k12 + kel_renal) * central
     d/dt(peripheral1) <- k12 * central - kel_peripheral1 * peripheral1
 
     # mg/L = ug/mL; x 1000 gives ng/mL.

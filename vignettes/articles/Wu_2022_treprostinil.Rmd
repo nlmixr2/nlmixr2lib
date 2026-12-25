@@ -156,7 +156,7 @@ trace_tab <- tibble::tribble(
   ~Parameter,    ~Value,      ~Source,
   "lvc",         "29.4 L",    "Table 3 'Vss (L/kg) predicted' 0.42; 0.42 L/kg * 70 kg",
   "lcl_renal",   "0.9 L/h",   "Table 4 'CL R (L/h)' 0.9; section 2.2: 2% of the total in vivo clearance",
-  "lcl_nonren",  "42.1 L/h",  "Section 2.2: total intravenous clearance 43 L/h, minus the 0.9 L/h renal arm",
+  "lcl_nonrenal",  "42.1 L/h",  "Section 2.2: total intravenous clearance 43 L/h, minus the 0.9 L/h renal arm",
   "propSd",      "0 (fixed)", "No residual-error model is reported anywhere in the source"
 )
 knitr::kable(trace_tab, caption = "Source trace for every fixed parameter.")
@@ -179,7 +179,7 @@ theta <- ui$theta
 stopifnot(
   isTRUE(all.equal(exp(theta[["lvc"]]), 0.42 * 70, tolerance = 1e-8)),
   isTRUE(all.equal(exp(theta[["lcl_renal"]]), 0.9, tolerance = 1e-8)),
-  isTRUE(all.equal(exp(theta[["lcl_renal"]]) + exp(theta[["lcl_nonren"]]),
+  isTRUE(all.equal(exp(theta[["lcl_renal"]]) + exp(theta[["lcl_nonrenal"]]),
                    43, tolerance = 1e-8)),
   # Section 2.2 states the renal arm as 2% of the total clearance.
   abs(exp(theta[["lcl_renal"]]) / 43 - 0.02) < 0.001
@@ -346,7 +346,7 @@ get_nca <- function(a, p) {
 }
 
 vc_mod <- exp(theta[["lvc"]])
-cl_mod <- exp(theta[["lcl_renal"]]) + exp(theta[["lcl_nonren"]])
+cl_mod <- exp(theta[["lcl_renal"]]) + exp(theta[["lcl_nonrenal"]])
 
 gate <- regimens |>
   dplyr::rowwise() |>

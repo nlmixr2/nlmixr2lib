@@ -182,7 +182,7 @@ Chirehwa_2020_cycloserine <- function() {
 
   ini({
     # --- Structural parameters (Table 2; CIs from a 500-sample bootstrap).
-    lcl_nonren <- log(0.346)
+    lcl_nonrenal <- log(0.346)
     label("Non-renal clearance at FFM 40.7 kg in a non-smoker (L/h)") # Table 2 'Nonrenal clearance (liter/h)' 0.346 (0.203, 0.516), footnote b FFM 40.7 kg
     lcl_renal <- log(0.43)
     label("Renal clearance at a creatinine clearance of 100 mL/min (L/h)") # Table 2 'Renal clearance (liter/h)' 0.43 (0.298, 0.558), footnote c CrCL 100 ml/min
@@ -198,11 +198,11 @@ Chirehwa_2020_cycloserine <- function() {
     label("Oral bioavailability of cycloserine from terizidone (fraction)") # Table 2 'Bioavailability (%)' 100, fixed
 
     # --- Covariate effects.
-    e_ffm_cl_nonren <- fixed(0.75)
+    e_ffm_cl_nonrenal <- fixed(0.75)
     label("Allometric exponent of FFM on non-renal clearance (unitless)") # Methods 'allometric exponents were fixed to 0.75 and 1'
     e_ffm_vc <- fixed(1)
     label("Allometric exponent of FFM on volume of distribution (unitless)") # Methods 'allometric exponents were fixed to 0.75 and 1'
-    e_smoke_cl_nonren <- 0.411
+    e_smoke_cl_nonrenal <- 0.411
     label("Fractional increase in non-renal clearance in current smokers (unitless)") # Table 2 'Change in nonrenal clearance due to smoking (%)' +41.1 (6.21, 94.5)
 
     # --- Variability. This group prints each variability as
@@ -267,10 +267,10 @@ Chirehwa_2020_cycloserine <- function() {
     # 2. Individual parameters. Both clearance arms share the subject and
     # visit etas; renal clearance scales linearly with Cockcroft-Gault
     # creatinine clearance relative to 100 mL/min.
-    cl_nonren <- exp(lcl_nonren + etalcl + bvv_cl) * (FFM / 40.7)^e_ffm_cl_nonren *
-      (1 + e_smoke_cl_nonren * SMOKE)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl + bvv_cl) * (FFM / 40.7)^e_ffm_cl_nonrenal *
+      (1 + e_smoke_cl_nonrenal * SMOKE)
     cl_renal <- exp(lcl_renal + etalcl + bvv_cl) * (CRCL / 100)
-    cl <- cl_nonren + cl_renal
+    cl <- cl_nonrenal + cl_renal
     vc <- exp(lvc) * (FFM / 40.7)^e_ffm_vc
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt * (1 - FORM_TERIZIDONE_CRUSHED) +

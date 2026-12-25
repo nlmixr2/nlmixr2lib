@@ -218,7 +218,7 @@ draw_cohort <- function(crcl_lo, crcl_hi, seed) {
   data.frame(
     id = seq_len(n_per_arm),
     CRCL = stats::runif(n_per_arm, crcl_lo, crcl_hi),
-    etalcl_nonren = stats::rnorm(n_per_arm, 0, sqrt(om[["etalcl_nonren"]])),
+    etalcl_nonrenal = stats::rnorm(n_per_arm, 0, sqrt(om[["etalcl_nonren"]])),
     etalcl_renal = stats::rnorm(n_per_arm, 0, sqrt(om[["etalcl_renal"]])),
     etalvc = stats::rnorm(n_per_arm, 0, sqrt(om[["etalvc"]]))
   )
@@ -398,7 +398,7 @@ cv <- c(5.035 / 4.556, 1.032 / 1.353, 23.349 / 30.68)
 theta_mm <- c(4.556, 1.353, 30.68) / sqrt(1 + cv^2)
 mod_mm <- rxode2::ini(
   mod_typ,
-  lcl_nonren = log(theta_mm[1]),
+  lcl_nonrenal = log(theta_mm[1]),
   lcl_renal = log(theta_mm[2]),
   lvc = log(theta_mm[3])
 )

@@ -86,7 +86,7 @@ mod <- readModelDb("Sima_2021_ciprofloxacin")
 ini_df <- rxode2::rxode2(mod)$iniDf
 p <- setNames(ini_df$est, ini_df$name)
 
-cl_typ <- exp(p[["lcl_nonren"]]) + exp(p[["lcl_renal"]]) * (1.25 / 1.25)
+cl_typ <- exp(p[["lcl_nonrenal"]]) + exp(p[["lcl_renal"]]) * (1.25 / 1.25)
 vc_typ <- exp(p[["lvc"]])
 k_typ <- cl_typ / vc_typ
 c(CL_L_h = cl_typ, Vd_L = vc_typ, thalf_h = log(2) / k_typ)

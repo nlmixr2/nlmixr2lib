@@ -226,7 +226,7 @@ Salem_2023_lisocabtageneMaraleucel_qsp <- function() {
     label("Initial ALL tumour burden in blood, ICTumorPB (cells/L)") # Table 2 Liso-cel: ICTumorPB = 5.5E9 (ALL) (fixed, ref 48)
     v_blood <- fixed(5)
     label("Blood compartment volume, Vb (L)") # Table 2 Liso-cel: Vb = 5 (fixed, ref 40)
-    v_bonemarrow <- fixed(1.6)
+    v_bone_marrow <- fixed(1.6)
     label("Bone marrow compartment volume, Vbm (L)") # Table 2 Liso-cel: Vbm = 1.6 (fixed, ref 40)
     pct_cd8 <- fixed(50)
     label("Percentage of CD8+ CAR T cells in the infused product (%)") # Table 1: Liso-cel CD4/CD8 percentage 50%:50%
@@ -268,8 +268,8 @@ Salem_2023_lisocabtageneMaraleucel_qsp <- function() {
     # ---- CAR T-cell concentrations (cells/L) ----
     cart_cd8_pb_l <- (carte_cd8_pb + cartm_cd8_pb) / v_blood
     cart_cd4_pb_l <- (carte_cd4_pb + cartm_cd4_pb) / v_blood
-    cart_cd8_bm_l <- (carte_cd8_bm + cartm_cd8_bm) / v_bonemarrow
-    cart_cd4_bm_l <- (carte_cd4_bm + cartm_cd4_bm) / v_bonemarrow
+    cart_cd8_bm_l <- (carte_cd8_bm + cartm_cd8_bm) / v_bone_marrow
+    cart_cd4_bm_l <- (carte_cd4_bm + cartm_cd4_bm) / v_bone_marrow
 
     # ---- Blood binding and drivers (Appendix S1 Eqs. 19-29) ----
     car_free_cd8_pb <- cart_cd8_pb_l * ag_car - complex_cd8_pb
@@ -330,10 +330,10 @@ Salem_2023_lisocabtageneMaraleucel_qsp <- function() {
     # ratios finite before any cell has reached them; complexes start at 1E-12 #/L.
     cartm_cd8_pb(0) <- 1e-12 * v_blood
     cartm_cd4_pb(0) <- 1e-12 * v_blood
-    carte_cd8_bm(0) <- 1e-12 * v_bonemarrow
-    cartm_cd8_bm(0) <- 1e-12 * v_bonemarrow
-    carte_cd4_bm(0) <- 1e-12 * v_bonemarrow
-    cartm_cd4_bm(0) <- 1e-12 * v_bonemarrow
+    carte_cd8_bm(0) <- 1e-12 * v_bone_marrow
+    cartm_cd8_bm(0) <- 1e-12 * v_bone_marrow
+    carte_cd4_bm(0) <- 1e-12 * v_bone_marrow
+    cartm_cd4_bm(0) <- 1e-12 * v_bone_marrow
     complex_cd8_pb(0) <- 1e-12
     complex_cd4_pb(0) <- 1e-12
     complex_cd8_bm(0) <- 1e-12

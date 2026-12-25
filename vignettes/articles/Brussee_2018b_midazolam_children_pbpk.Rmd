@@ -329,13 +329,13 @@ table2 <- tibble::tibble(
     "CL_H,int,M (L/h)", "V_c (L)", "V_p1 (L)", "V_p2 (L)", "V_M (L)"
   ),
   `Model, 16 kg` = c(
-    ref16$cl_int_h, ref16$cl_int_g, ref16$q_cp1, ref16$q_cp2,
-    ref16$cl_int_h_1ohm, ref16$vc, ref16$vp1, ref16$vp2, ref16$vc_1ohm
+    ref16$clint_hepatic, ref16$clint_gut, ref16$q_cp1, ref16$q_cp2,
+    ref16$clint_hepatic_1ohm, ref16$vc, ref16$vp1, ref16$vp2, ref16$vc_1ohm
   ),
   `Table II, 16 kg` = c(527.0, 5.08, 14.9, 7.5, 235.0, 20.4 * 16 / 76, 55.2 * 16 / 76, 79.1 * 16 / 76, 65.7 * 16 / 76),
   `Model, 70 kg` = c(
-    ref70$cl_int_h, ref70$cl_int_g, ref70$q_cp1, ref70$q_cp2,
-    ref70$cl_int_h_1ohm, ref70$vc, ref70$vp1, ref70$vp2, ref70$vc_1ohm
+    ref70$clint_hepatic, ref70$clint_gut, ref70$q_cp1, ref70$q_cp2,
+    ref70$clint_hepatic_1ohm, ref70$vc, ref70$vp1, ref70$vp2, ref70$vc_1ohm
   ),
   `Table II, 70 kg` = c(1057, 16.7, 57.9, 7.5, 614.2, 18.8, 50.8, 72.9, 60.5)
 )
@@ -358,7 +358,7 @@ the intrinsic gut wall clearance for a typical 16 kg individual.
 
 ```{r ratio-105}
 cat(sprintf("CL_H,int / CL_G,int at 16 kg = %.1f (paper: around 105)\n",
-            ref16$cl_int_h / ref16$cl_int_g))
+            ref16$clint_hepatic / ref16$clint_gut))
 ```
 
 # Replicate published figures
@@ -371,11 +371,11 @@ clearance against body weight, with the adult literature values of 26.7 L/h and
 
 ```{r figure-2a, fig.cap = "Replicates Figure 2a of Brussee 2018: whole-organ intrinsic clearance versus body weight. Symbols are individual predictions, lines population predictions; dashed lines are the adult literature values."}
 pop_2a <- typical_subject |>
-  dplyr::select(WT, `Gut wall` = cl_int_g, Liver = cl_int_h) |>
+  dplyr::select(WT, `Gut wall` = clint_gut, Liver = clint_hepatic) |>
   tidyr::pivot_longer(-WT, names_to = "Organ", values_to = "clint")
 
 per_subject |>
-  dplyr::select(WT, `Gut wall` = cl_int_g, Liver = cl_int_h) |>
+  dplyr::select(WT, `Gut wall` = clint_gut, Liver = clint_hepatic) |>
   tidyr::pivot_longer(-WT, names_to = "Organ", values_to = "clint") |>
   ggplot2::ggplot(ggplot2::aes(WT, clint, colour = Organ, shape = Organ)) +
   ggplot2::geom_point(alpha = 0.5) +
@@ -404,8 +404,8 @@ per_g <- function(df) {
   df |>
     dplyr::transmute(
       AGE,
-      `Gut wall` = cl_int_g / (v_gut * ORGAN_DENSITY),
-      Liver = cl_int_h / (v_liv * ORGAN_DENSITY)
+      `Gut wall` = clint_gut / (v_gut * ORGAN_DENSITY),
+      Liver = clint_hepatic / (v_liv * ORGAN_DENSITY)
     ) |>
     tidyr::pivot_longer(-AGE, names_to = "Organ", values_to = "clint_per_g")
 }
@@ -442,8 +442,8 @@ essentially flat once the 1-2 year band is excluded, as the paper qualifies.
 trend <- typical_subject |>
   dplyr::transmute(
     AGE,
-    gut_per_g = cl_int_g / (v_gut * ORGAN_DENSITY),
-    liv_per_g = cl_int_h / (v_liv * ORGAN_DENSITY)
+    gut_per_g = clint_gut / (v_gut * ORGAN_DENSITY),
+    liv_per_g = clint_hepatic / (v_liv * ORGAN_DENSITY)
   )
 rho_liver <- cor(trend$AGE, trend$liv_per_g, method = "spearman")
 rho_gut <- cor(trend$AGE, trend$gut_per_g, method = "spearman")
@@ -647,7 +647,7 @@ comparison <- tibble::tribble(
   "Median total bioavailability Ftotal", 0.208, median(per_subject$ftotal),
   "Mean total bioavailability Ftotal", 0.227, mean(per_subject$ftotal),
   "SD of total bioavailability Ftotal", 0.124, sd(per_subject$ftotal),
-  "CL_H,int / CL_G,int at 16 kg", 105, ref16$cl_int_h / ref16$cl_int_g
+  "CL_H,int / CL_G,int at 16 kg", 105, ref16$clint_hepatic / ref16$clint_gut
 ) |>
   dplyr::mutate(`% diff` = 100 * (Simulated / Reference - 1))
 

@@ -123,7 +123,7 @@ Gomes_2017_gentamicin_standard <- function() {
     # ---------------------------------------------------------------------
 
     # Metabolic (non-renal) clearance per 70 kg total body weight.
-    lcl_nonren <- log(0.2254)
+    lcl_nonrenal <- log(0.2254)
     label("Metabolic clearance CLm at 70 kg total body weight (L/h)") # Table 3 'Standard model' CLm mean 0.225, SD 0.113; S2 Data CLm 0.2254 SD 0.1127
 
     # fr, renal gentamicin clearance as a fraction of creatinine clearance
@@ -145,7 +145,7 @@ Gomes_2017_gentamicin_standard <- function() {
     label("Fat-distribution fraction fd weighting (WT - LBM) inside LBMc (unitless)") # back-solved from S1 Data sheet 'The Hague' LBM / LBMc / Weight columns; Methods cite reference 28 for the fat correction
 
     # IIV: log(1 + CV^2) of the S2 Data natural-scale SDs.
-    etalcl_nonren ~ 0.223144 # CLm SD 0.1127 / mean 0.2254 -> CV 50.0 %
+    etalcl_nonrenal ~ 0.223144 # CLm SD 0.1127 / mean 0.2254 -> CV 50.0 %
     etale_crcl_cl_renal ~ 0.350181 # fr SD 0.4709 / mean 0.7272 -> CV 64.8 %
     etalvd ~ 0.086844 # Vd SD 0.0822 / mean 0.2729 -> CV 30.1 %
 
@@ -174,10 +174,10 @@ Gomes_2017_gentamicin_standard <- function() {
     clcr <- 0.06 * CRCL
 
     # Methods: CL = CLm * (BW / 70) + fr * CLcr.
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren) * (WT / 70)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * (WT / 70)
     fr <- exp(le_crcl_cl_renal + etale_crcl_cl_renal)
     cl_renal <- fr * clcr
-    cl <- cl_nonren + cl_renal
+    cl <- cl_nonrenal + cl_renal
 
     # Volume = Vd (L/kg LBMc) * LBMc.
     vd <- exp(lvd + etalvd)

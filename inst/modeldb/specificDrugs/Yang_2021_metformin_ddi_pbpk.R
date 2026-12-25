@@ -443,12 +443,12 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     kt5 <- fixed(0.0013); label("Colon transit rate constant (1/min)")             # Table S1 colon
 
     # Gut-wall (enterocyte) volumes (mL); gw_stomach = Table S1 stomach.
-    v_gw_stomach  <- fixed(160);  label("Stomach wall volume (mL)")  # Table S1 stomach V
-    v_gw_duodenum <- fixed(70);   label("Duodenum wall volume (mL)") # Table S1 duodenum V
-    v_gw_jejunum  <- fixed(209);  label("Jejunum wall volume (mL)")  # Table S1 jejunum V
-    v_gw_ileum    <- fixed(139);  label("Ileum wall volume (mL)")    # Table S1 ileum V
-    v_gw_cecum    <- fixed(116);  label("Cecum wall volume (mL)")    # Table S1 cecum V
-    v_gw_colon    <- fixed(1116); label("Colon wall volume (mL)")    # Table S1 colon V
+    v_stomach_wall  <- fixed(160);  label("Stomach wall volume (mL)")  # Table S1 stomach V
+    v_duodenum_wall <- fixed(70);   label("Duodenum wall volume (mL)") # Table S1 duodenum V
+    v_jejunum_wall  <- fixed(209);  label("Jejunum wall volume (mL)")  # Table S1 jejunum V
+    v_ileum_wall    <- fixed(139);  label("Ileum wall volume (mL)")    # Table S1 ileum V
+    v_cecum_wall    <- fixed(116);  label("Cecum wall volume (mL)")    # Table S1 cecum V
+    v_colon_wall    <- fixed(1116); label("Colon wall volume (mL)")    # Table S1 colon V
 
     # Intestinal lumen volumes (mL), Eq 4 (duodenum, jejunum, ileum).
     v_duodenum_lumen <- fixed(314.2);   label("Duodenum lumen volume (mL)") # Eq 4 Vi, duodenum
@@ -474,12 +474,12 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     v_other  <- fixed(5100);  label("Rest-of-body volume (mL)") # Table S1 rest of body
 
     # Blood flows (mL/min), Table S1.
-    q_gw_stomach  <- fixed(38);  label("Stomach wall blood flow (mL/min)")  # Table S1 stomach Q
-    q_gw_duodenum <- fixed(118); label("Duodenum wall blood flow (mL/min)") # Table S1 duodenum Q
-    q_gw_jejunum  <- fixed(413); label("Jejunum wall blood flow (mL/min)")  # Table S1 jejunum Q
-    q_gw_ileum    <- fixed(244); label("Ileum wall blood flow (mL/min)")    # Table S1 ileum Q
-    q_gw_cecum    <- fixed(44);  label("Cecum wall blood flow (mL/min)")    # Table S1 cecum Q
-    q_gw_colon    <- fixed(281); label("Colon wall blood flow (mL/min)")    # Table S1 colon Q
+    q_stomach_wall  <- fixed(38);  label("Stomach wall blood flow (mL/min)")  # Table S1 stomach Q
+    q_duodenum_wall <- fixed(118); label("Duodenum wall blood flow (mL/min)") # Table S1 duodenum Q
+    q_jejunum_wall  <- fixed(413); label("Jejunum wall blood flow (mL/min)")  # Table S1 jejunum Q
+    q_ileum_wall    <- fixed(244); label("Ileum wall blood flow (mL/min)")    # Table S1 ileum Q
+    q_cecum_wall    <- fixed(44);  label("Cecum wall blood flow (mL/min)")    # Table S1 cecum Q
+    q_colon_wall    <- fixed(281); label("Colon wall blood flow (mL/min)")    # Table S1 colon Q
     q_spleen <- fixed(80);   label("Spleen blood flow (mL/min)")  # Table S1 spleen Q
     q_h      <- fixed(300);  label("Hepatic-artery blood flow (mL/min)") # Table S1 liver Q (hepatic artery)
     q_liver_out      <- fixed(1518); label("Total hepatic (outflow) blood flow (mL/min)") # Qh + Qsp + sum(Qgwi)
@@ -634,19 +634,19 @@ Yang_2021_metformin_ddi_pbpk <- function() {
 
     # ================= Perpetrator gut wall (Eq 6) ======================
     p_cart <- arterial_perpetrator / v_arterial
-    d/dt(gw_stomach_perpetrator)  <- q_gw_stomach * (p_cart - gw_stomach_perpetrator / v_gw_stomach / ksb_p)
-    d/dt(gw_duodenum_perpetrator) <- q_gw_duodenum * (p_cart - gw_duodenum_perpetrator / v_gw_duodenum / kgb_p) + pj_duo
-    d/dt(gw_jejunum_perpetrator)  <- q_gw_jejunum * (p_cart - gw_jejunum_perpetrator / v_gw_jejunum / kgb_p) + pj_jej
-    d/dt(gw_ileum_perpetrator)    <- q_gw_ileum * (p_cart - gw_ileum_perpetrator / v_gw_ileum / kgb_p) + pj_ile
-    d/dt(gw_cecum_perpetrator)    <- q_gw_cecum * (p_cart - gw_cecum_perpetrator / v_gw_cecum / kgb_p)
-    d/dt(gw_colon_perpetrator)    <- q_gw_colon * (p_cart - gw_colon_perpetrator / v_gw_colon / kgb_p)
+    d/dt(gw_stomach_perpetrator)  <- q_stomach_wall * (p_cart - gw_stomach_perpetrator / v_stomach_wall / ksb_p)
+    d/dt(gw_duodenum_perpetrator) <- q_duodenum_wall * (p_cart - gw_duodenum_perpetrator / v_duodenum_wall / kgb_p) + pj_duo
+    d/dt(gw_jejunum_perpetrator)  <- q_jejunum_wall * (p_cart - gw_jejunum_perpetrator / v_jejunum_wall / kgb_p) + pj_jej
+    d/dt(gw_ileum_perpetrator)    <- q_ileum_wall * (p_cart - gw_ileum_perpetrator / v_ileum_wall / kgb_p) + pj_ile
+    d/dt(gw_cecum_perpetrator)    <- q_cecum_wall * (p_cart - gw_cecum_perpetrator / v_cecum_wall / kgb_p)
+    d/dt(gw_colon_perpetrator)    <- q_colon_wall * (p_cart - gw_colon_perpetrator / v_colon_wall / kgb_p)
     d/dt(spleen_perpetrator)      <- q_spleen * (p_cart - spleen_perpetrator / v_spleen / kspb_p)
-    p_portal <- q_gw_stomach * gw_stomach_perpetrator / v_gw_stomach / ksb_p +
-      q_gw_duodenum * gw_duodenum_perpetrator / v_gw_duodenum / kgb_p +
-      q_gw_jejunum * gw_jejunum_perpetrator / v_gw_jejunum / kgb_p +
-      q_gw_ileum * gw_ileum_perpetrator / v_gw_ileum / kgb_p +
-      q_gw_cecum * gw_cecum_perpetrator / v_gw_cecum / kgb_p +
-      q_gw_colon * gw_colon_perpetrator / v_gw_colon / kgb_p +
+    p_portal <- q_stomach_wall * gw_stomach_perpetrator / v_stomach_wall / ksb_p +
+      q_duodenum_wall * gw_duodenum_perpetrator / v_duodenum_wall / kgb_p +
+      q_jejunum_wall * gw_jejunum_perpetrator / v_jejunum_wall / kgb_p +
+      q_ileum_wall * gw_ileum_perpetrator / v_ileum_wall / kgb_p +
+      q_cecum_wall * gw_cecum_perpetrator / v_cecum_wall / kgb_p +
+      q_colon_wall * gw_colon_perpetrator / v_colon_wall / kgb_p +
       q_spleen * spleen_perpetrator / v_spleen / kspb_p
 
     # ================= Perpetrator liver: transporter arm (tr = 1) ======
@@ -731,12 +731,12 @@ Yang_2021_metformin_ddi_pbpk <- function() {
 
     # ================= Metformin gut wall (Eq 3) ========================
     cart <- arterial / v_arterial
-    d/dt(gw_stomach)  <- q_gw_stomach * (cart - gw_stomach / v_gw_stomach / ksb_met)
-    d/dt(gw_duodenum) <- q_gw_duodenum * (cart - gw_duodenum / v_gw_duodenum / kgb_met) + j_duo
-    d/dt(gw_jejunum)  <- q_gw_jejunum * (cart - gw_jejunum / v_gw_jejunum / kgb_met) + j_jej
-    d/dt(gw_ileum)    <- q_gw_ileum * (cart - gw_ileum / v_gw_ileum / kgb_met) + j_ile
-    d/dt(gw_cecum)    <- q_gw_cecum * (cart - gw_cecum / v_gw_cecum / kgb_met)
-    d/dt(gw_colon)    <- q_gw_colon * (cart - gw_colon / v_gw_colon / kgb_met)
+    d/dt(gw_stomach)  <- q_stomach_wall * (cart - gw_stomach / v_stomach_wall / ksb_met)
+    d/dt(gw_duodenum) <- q_duodenum_wall * (cart - gw_duodenum / v_duodenum_wall / kgb_met) + j_duo
+    d/dt(gw_jejunum)  <- q_jejunum_wall * (cart - gw_jejunum / v_jejunum_wall / kgb_met) + j_jej
+    d/dt(gw_ileum)    <- q_ileum_wall * (cart - gw_ileum / v_ileum_wall / kgb_met) + j_ile
+    d/dt(gw_cecum)    <- q_cecum_wall * (cart - gw_cecum / v_cecum_wall / kgb_met)
+    d/dt(gw_colon)    <- q_colon_wall * (cart - gw_colon / v_colon_wall / kgb_met)
     d/dt(spleen)      <- q_spleen * (cart - spleen / v_spleen / kspb_met)
 
     # ================= Metformin liver (Eqs 7-8) ========================
@@ -746,12 +746,12 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     up1 <- clint_up_oct1 / (1 + p_fub * ci_h / ki_oct1) * fub_met * chb
     pd  <- fub_met * clint_pd * (chc - chb)
     d/dt(liver_blood) <- q_h * cart +
-      q_gw_stomach * gw_stomach / v_gw_stomach / ksb_met +
-      q_gw_duodenum * gw_duodenum / v_gw_duodenum / kgb_met +
-      q_gw_jejunum * gw_jejunum / v_gw_jejunum / kgb_met +
-      q_gw_ileum * gw_ileum / v_gw_ileum / kgb_met +
-      q_gw_cecum * gw_cecum / v_gw_cecum / kgb_met +
-      q_gw_colon * gw_colon / v_gw_colon / kgb_met +
+      q_stomach_wall * gw_stomach / v_stomach_wall / ksb_met +
+      q_duodenum_wall * gw_duodenum / v_duodenum_wall / kgb_met +
+      q_jejunum_wall * gw_jejunum / v_jejunum_wall / kgb_met +
+      q_ileum_wall * gw_ileum / v_ileum_wall / kgb_met +
+      q_cecum_wall * gw_cecum / v_cecum_wall / kgb_met +
+      q_colon_wall * gw_colon / v_colon_wall / kgb_met +
       q_spleen * spleen / v_spleen / kspb_met - q_liver_out * chb - up1 + pd
     d/dt(hepatocyte) <- up1 - pd - fub_met * clint_met * chc
 

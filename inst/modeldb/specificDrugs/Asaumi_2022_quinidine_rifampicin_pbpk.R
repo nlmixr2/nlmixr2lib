@@ -387,17 +387,17 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Jejunum mucosal blood volume (L/kg)") # Table S1A Mucosal blood, jejunum part 0.000400
     v_muc_ile <- fixed(0.000477)
     label("Ileum mucosal blood volume (L/kg)") # Table S1A Mucosal blood, ileum part 0.000477
-    v_ent_duo <- fixed(0.000842)
+    v_duodenum_enterocyte <- fixed(0.000842)
     label("Duodenum enterocyte volume (L/kg)") # Table S1A Enterocytes, duodenum part 0.000842
-    v_ent_jej <- fixed(0.00299)
+    v_jejunum_enterocyte <- fixed(0.00299)
     label("Jejunum enterocyte volume (L/kg)") # Table S1A Enterocytes, jejunum part 0.00299
-    v_ent_ile <- fixed(0.00356)
+    v_ileum_enterocyte <- fixed(0.00356)
     label("Ileum enterocyte volume (L/kg)") # Table S1A Enterocytes, ileum part 0.00356
-    v_lumen_duo <- fixed(0.000935)
+    v_duodenum_lumen <- fixed(0.000935)
     label("Duodenum lumen volume (L/kg)") # Table S1A Gut lumen, duodenum part 0.000935
-    v_lumen_jej <- fixed(0.00331)
+    v_jejunum_lumen <- fixed(0.00331)
     label("Jejunum lumen volume (L/kg)") # Table S1A Gut lumen, jejunum part 0.00331
-    v_lumen_ile <- fixed(0.00395)
+    v_ileum_lumen <- fixed(0.00395)
     label("Ileum lumen volume (L/kg)") # Table S1A Gut lumen, ileum part 0.00395
     k_feces_duo <- fixed(5.13)
     label("Duodenum lumen transit rate constant (1/h)") # Table S1B k_feces duodenum part 5.13
@@ -628,12 +628,12 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     vmd <- v_muc_duo * WT
     vmj <- v_muc_jej * WT
     vmi <- v_muc_ile * WT
-    ved <- v_ent_duo * WT
-    vej <- v_ent_jej * WT
-    vei <- v_ent_ile * WT
-    vld <- v_lumen_duo * WT
-    vlj <- v_lumen_jej * WT
-    vli <- v_lumen_ile * WT
+    ved <- v_duodenum_enterocyte * WT
+    vej <- v_jejunum_enterocyte * WT
+    vei <- v_ileum_enterocyte * WT
+    vld <- v_duodenum_lumen * WT
+    vlj <- v_jejunum_lumen * WT
+    vli <- v_ileum_lumen * WT
     qr <- q_renal * WT
     qgfr <- gfr * WT
     qr_gp <- q_glom_pt * WT

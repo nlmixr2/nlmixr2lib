@@ -123,10 +123,10 @@ Gulave_2025_morphine_pbpk <- function() {
     v_ecf <- fixed(253); label("Brain ECF volume (mL)")  # Saleh 2021 Suppl. table 2
     v_icf <- fixed(1000); label("Brain ICF volume (mL)")  # Saleh 2021 Suppl. table 2
     v_lys <- fixed(12.5); label("Total lysosome volume (mL)")  # Saleh 2021 Suppl. table 2
-    v_lv <- fixed(20); label("Lateral ventricle CSF volume (mL)")  # Saleh 2021 Suppl. table 2
-    v_tfv <- fixed(3); label("Third + fourth ventricle CSF volume (mL)")  # Saleh 2021 Suppl. table 2
-    v_cm <- fixed(1); label("Cisterna magna CSF volume (mL)")  # Saleh 2021 Suppl. table 2
-    v_sas <- fixed(116); label("Subarachnoid space CSF volume (mL)")  # Saleh 2021 Suppl. table 2
+    v_lateral_ventricle <- fixed(20); label("Lateral ventricle CSF volume (mL)")  # Saleh 2021 Suppl. table 2
+    v_third_fourth_ventricle <- fixed(3); label("Third + fourth ventricle CSF volume (mL)")  # Saleh 2021 Suppl. table 2
+    v_cisterna_magna <- fixed(1); label("Cisterna magna CSF volume (mL)")  # Saleh 2021 Suppl. table 2
+    v_subarachnoid_space <- fixed(116); label("Subarachnoid space CSF volume (mL)")  # Saleh 2021 Suppl. table 2
     # Brain cell membrane (phospholipid) volume is 5% of total brain volume
     # (Saleh 2021 main text); total brain volume 1250 mL.
     v_bcm <- fixed(0.05 * 1250); label("Brain phospholipid volume (mL)")  # Saleh 2021: 5% of V_tot = 1250 mL
@@ -253,10 +253,10 @@ Gulave_2025_morphine_pbpk <- function() {
     C_BCM <- brain_cell_membrane / v_bcm
     C_ICF <- brain_icf / v_icf
     C_LYS <- brain_lysosome / v_lys
-    C_LV <- brain_csf_lv / v_lv
-    C_TFV <- brain_csf_tfv / v_tfv
-    C_CM <- brain_csf_cm / v_cm
-    C_SAS <- brain_csf_sas / v_sas
+    C_LV <- brain_csf_lv / v_lateral_ventricle
+    C_TFV <- brain_csf_tfv / v_third_fourth_ventricle
+    C_CM <- brain_csf_cm / v_cisterna_magna
+    C_SAS <- brain_csf_sas / v_subarachnoid_space
 
     # ---- 9. Barrier fluxes ----
     # Neutral drug crosses by both routes; charged drug only paracellularly.

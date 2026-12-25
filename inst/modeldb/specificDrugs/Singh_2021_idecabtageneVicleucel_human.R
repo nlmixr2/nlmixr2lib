@@ -176,7 +176,7 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     label("Conversion factor from blood CAR T cells to transgene copies/ug genomic DNA, TransC (cells/L)") # Table 1 clinical: TransC = 0.002 (Fixed); code TransC = 0.002
     v_blood <- fixed(5)
     label("Blood compartment volume, Vb (L)") # Table 1 clinical: Vb = 5 (Fixed); code Vb = 5
-    v_bonemarrow <- fixed(3.65)
+    v_bone_marrow <- fixed(3.65)
     label("Bone marrow (tissue) compartment volume, Vbm (L)") # Table 1 clinical: Vbm = 3.65 (Fixed); code Vt = 3.65
     tumor0 <- fixed(2.5e9)
     label("Baseline myeloma-cell concentration in bone marrow, Tumor0 (cells/L)") # Monolix code (s002): Tumor_T_0 = 2.5E9 'tumor in bone marrow (cells/L)'
@@ -225,7 +225,7 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     koff_d <- koff * (60 * 60 * 24)
 
     # ---- Bone-marrow concentrations (SI Eqs. 11-15) ----
-    cart_t_conc <- (carte_t + cartm_t) / v_bonemarrow # CAR T cells / L of marrow
+    cart_t_conc <- (carte_t + cartm_t) / v_bone_marrow # CAR T cells / L of marrow
     car_free <- cart_t_conc * ag_car - complex # SI Eq. 11, free CARs (#/L)
     ag_free <- tumor * ag_tumor - complex # SI Eq. 12, free BCMA (#/L)
     cplx_per_cart <- complex / cart_t_conc # SI Eq. 14
@@ -265,7 +265,7 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     # ---- Initial conditions ----
     # Monolix code: CARTe_T_0 = 1E-6 cells/L (keeps cplx_per_cart finite
     # before any CAR T cell has reached the marrow); Tumor_T_0 = tumor0.
-    carte_t(0) <- 1e-6 * v_bonemarrow
+    carte_t(0) <- 1e-6 * v_bone_marrow
     tumor(0) <- tumor0
     mprotein0 <- ksyn_mprotein * 1e-12 * tumor0 / kdeg_mprotein
     sbcma0 <- ksyn_sbcma * 1e-6 * tumor0 / kdeg_sbcma

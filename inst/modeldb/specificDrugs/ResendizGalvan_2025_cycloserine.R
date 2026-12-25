@@ -178,7 +178,7 @@ ResendizGalvan_2025_cycloserine <- function() {
     # median size-/sex-neutral creatinine clearance CLcr,56M of 122 mL/min
     # (Table 2 footnotes a and b; Results, 'Pharmacokinetic model').
     lcl_renal  <- log(0.589); label("Renal clearance CLr at the reference individual (L/h)")      # Table 2: renal clearance 0.589 L/h (95% CI 0.449-0.745)
-    lcl_nonren <- log(0.901); label("Non-renal clearance CLnr at the reference individual (L/h)") # Table 2: non-renal clearance 0.901 L/h (95% CI 0.767-1.04)
+    lcl_nonrenal <- log(0.901); label("Non-renal clearance CLnr at the reference individual (L/h)") # Table 2: non-renal clearance 0.901 L/h (95% CI 0.767-1.04)
     lvc        <- log(37.0);  label("Central volume of distribution at the reference individual (L)") # Table 2: central volume 37.0 L (95% CI 35.1-38.9)
 
     # ---- Absorption ------------------------------------------------------
@@ -281,7 +281,7 @@ ResendizGalvan_2025_cycloserine <- function() {
     #    that ALL disposition parameters are allometrically scaled). The
     #    single BSV eta on CL multiplies the whole expression, matching the
     #    paper's single shared random effect across both routes.
-    cl <- (exp(lcl_nonren) + rf * exp(lcl_renal)) * fsize_cl * exp(etalcl)
+    cl <- (exp(lcl_nonrenal) + rf * exp(lcl_renal)) * fsize_cl * exp(etalcl)
     vc <- exp(lvc) * fsize_vc
 
     # 6. Absorption. Savic transit-compartment chain feeding a first-order

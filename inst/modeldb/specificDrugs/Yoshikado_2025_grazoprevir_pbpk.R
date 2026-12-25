@@ -303,11 +303,11 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     label("Jejunal lumen volume per kg (L/kg)") # deposited code 0.00331*BW
     v_ileum_lumen_kg <- fixed(0.00395)
     label("Ileal lumen volume per kg (L/kg)") # deposited code 0.00395*BW
-    v_duodenum_ent_kg <- fixed(0.00084)
+    v_duodenum_enterocyte_kg <- fixed(0.00084)
     label("Duodenal enterocyte volume per kg (L/kg)") # deposited code 0.00084*BW
-    v_jejunum_ent_kg <- fixed(0.00299)
+    v_jejunum_enterocyte_kg <- fixed(0.00299)
     label("Jejunal enterocyte volume per kg (L/kg)") # deposited code 0.00299*BW
-    v_ileum_ent_kg <- fixed(0.00357)
+    v_ileum_enterocyte_kg <- fixed(0.00357)
     label("Ileal enterocyte volume per kg (L/kg)") # deposited code 0.00357*BW
     v_duodenum_muc_kg <- fixed(0.000113)
     label("Duodenal mucosal blood volume per kg (L/kg)") # deposited code 0.000113*BW
@@ -368,9 +368,9 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     v_duodenum_lumen <- v_duodenum_lumen_kg * bw
     v_jejunum_lumen <- v_jejunum_lumen_kg * bw
     v_ileum_lumen <- v_ileum_lumen_kg * bw
-    v_duodenum_ent <- v_duodenum_ent_kg * bw
-    v_jejunum_ent <- v_jejunum_ent_kg * bw
-    v_ileum_ent <- v_ileum_ent_kg * bw
+    v_duodenum_ent <- v_duodenum_enterocyte_kg * bw
+    v_jejunum_ent <- v_jejunum_enterocyte_kg * bw
+    v_ileum_ent <- v_ileum_enterocyte_kg * bw
     v_duodenum_muc <- v_duodenum_muc_kg * bw
     v_jejunum_muc <- v_jejunum_muc_kg * bw
     v_ileum_muc <- v_ileum_muc_kg * bw

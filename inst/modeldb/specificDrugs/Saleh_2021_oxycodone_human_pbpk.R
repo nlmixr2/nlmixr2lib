@@ -73,21 +73,21 @@ Saleh_2021_oxycodone_human_pbpk <- function() {
 
     # ---- Unbound tissue-to-plasma ratios: Table 2, footnote f (Kp,uu,ECF measured in rats and corrected for human translation) and g (Kp,uu,LV and Kp,uu,CM measured in humans) ----
     kpuu_ecf <- fixed(1.69); label("Kp,uu brain ECF-to-plasma (unitless)")  # Table 2 Kpuu,ECF
-    kpuu_lv <- fixed(2); label("Kp,uu lateral ventricle CSF-to-plasma (unitless)")  # Table 2 Kpuu,LV
-    kpuu_cm <- fixed(2); label("Kp,uu cisterna magna CSF-to-plasma (unitless)")  # Table 2 Kpuu,CM
+    kpuu_lateral_ventricle <- fixed(2); label("Kp,uu lateral ventricle CSF-to-plasma (unitless)")  # Table 2 Kpuu,LV
+    kpuu_cisterna_magna <- fixed(2); label("Kp,uu cisterna magna CSF-to-plasma (unitless)")  # Table 2 Kpuu,CM
 
     # ---- Human CNS physiology: Supplementary table 2 ----
     v_mv <- fixed(45); label("Brain microvasculature volume (mL)")  # Suppl. table 2
     v_ecf <- fixed(253); label("Brain ECF volume (mL)")  # Suppl. table 2
     v_icf <- fixed(1000); label("Brain ICF volume (mL)")  # Suppl. table 2
     v_lys <- fixed(12.5); label("Brain cell lysosome volume (mL)")  # Suppl. table 2
-    v_lv <- fixed(20); label("Lateral ventricle CSF volume (mL)")  # Suppl. table 2
-    v_tfv <- fixed(3); label("Third + fourth ventricle CSF volume (mL)")  # Suppl. table 2
-    v_cm <- fixed(1); label("Cisterna magna CSF volume (mL)")  # Suppl. table 2
-    v_sas <- fixed(116); label("Subarachnoid space CSF volume (mL)")  # Suppl. table 2
+    v_lateral_ventricle <- fixed(20); label("Lateral ventricle CSF volume (mL)")  # Suppl. table 2
+    v_third_fourth_ventricle <- fixed(3); label("Third + fourth ventricle CSF volume (mL)")  # Suppl. table 2
+    v_cisterna_magna <- fixed(1); label("Cisterna magna CSF volume (mL)")  # Suppl. table 2
+    v_subarachnoid_space <- fixed(116); label("Subarachnoid space CSF volume (mL)")  # Suppl. table 2
     # Brain cell membrane (phospholipid) volume is 5% of total brain volume
     # (main text, Brain tissue non-specific binding); total brain 1250 mL.
-    v_bcm <- fixed(0.05 * 1250); label("Brain cell membrane (phospholipid) volume (mL)")  # Main text 5% x Suppl. table 2 V_tot 1250 mL
+    v_brain_cell_membrane <- fixed(0.05 * 1250); label("Brain cell membrane (phospholipid) volume (mL)")  # Main text 5% x Suppl. table 2 V_tot 1250 mL
     q_brain <- fixed(689); label("Cerebral blood flow (mL/min)")  # Suppl. table 2
     q_ecf <- fixed(0.2); label("Brain ECF bulk flow (mL/min)")  # Suppl. table 2
     q_csf <- fixed(0.42); label("CSF flow (mL/min)")  # Suppl. table 2
@@ -159,8 +159,8 @@ Saleh_2021_oxycodone_human_pbpk <- function() {
 
     # ---- 4. Kp,uu (Table 2) ----
     kp_ecf <- kpuu_ecf
-    kp_lv <- kpuu_lv
-    kp_cm <- kpuu_cm
+    kp_lv <- kpuu_lateral_ventricle
+    kp_cm <- kpuu_cisterna_magna
 
     # ---- 5. Asymmetry factors (Supplementary equations, closed forms) ----
     # Kp,uu < 1: influx AF = 1 and the efflux AF is back-calculated;
@@ -215,13 +215,13 @@ Saleh_2021_oxycodone_human_pbpk <- function() {
     C_PL <- central / vc
     C_MV <- brain_vascular / v_mv
     C_ECF <- brain_ecf / v_ecf
-    C_BCM <- brain_cell_membrane / v_bcm
+    C_BCM <- brain_cell_membrane / v_brain_cell_membrane
     C_ICF <- brain_icf / v_icf
     C_LYS <- brain_lysosome / v_lys
-    C_LV <- brain_csf_lv / v_lv
-    C_TFV <- brain_csf_tfv / v_tfv
-    C_CM <- brain_csf_cm / v_cm
-    C_SAS <- brain_csf_sas / v_sas
+    C_LV <- brain_csf_lv / v_lateral_ventricle
+    C_TFV <- brain_csf_tfv / v_third_fourth_ventricle
+    C_CM <- brain_csf_cm / v_cisterna_magna
+    C_SAS <- brain_csf_sas / v_subarachnoid_space
 
     # ---- 7. Barrier fluxes (Supplementary fig. 1) ----
     # Paracellular transport carries charged and neutral drug; transcellular

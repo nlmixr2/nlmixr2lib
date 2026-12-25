@@ -308,11 +308,11 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     label("Jejunal luminal volume (L)")                                                                           # Data S1 Vjejunum_lumen=0.25818; Table S3A 0.258
     v_ileum_lumen <- fixed(0.3081)
     label("Ileal luminal volume (L)")                                                                             # Data S1 Vileum_lumen=0.3081; Table S3A 0.308
-    v_duodenum_ent <- fixed(0.06552)
+    v_duodenum_enterocyte <- fixed(0.06552)
     label("Duodenal enterocyte volume (L)")                                                                       # Data S1 Vduodenum_ent=0.06552; Table S3A 0.0655 (Simcyp 19.1)
-    v_jejunum_ent <- fixed(0.23322)
+    v_jejunum_enterocyte <- fixed(0.23322)
     label("Jejunal enterocyte volume (L)")                                                                        # Data S1 Vjejunum_ent=0.23322; Table S3A 0.233
-    v_ileum_ent <- fixed(0.27846)
+    v_ileum_enterocyte <- fixed(0.27846)
     label("Ileal enterocyte volume (L)")                                                                          # Data S1 Vileum_ent=0.27846; Table S3A 0.278
     v_duodenum_muc <- fixed(0.008814)
     label("Duodenal mucosal blood volume (L)")                                                                    # Data S1 Vduodenum_muc=0.008814; Table S3A 0.00881 (Kawai 1998)
@@ -634,13 +634,13 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     #    CYP3A4 metabolism out, and passive exchange with mucosal blood.
     d/dt(duodenum_ent) <- (lr_ent * ps_dif_ent_be * f_dif_duodenum * duodenum_lumen - sec_duo -
       fu_gut * ps_dif_ent_eb * f_dif_duodenum * duodenum_ent +
-      fu_b * ps_dif_ent_be * f_dif_duodenum * duodenum_muc - met_duo) / v_duodenum_ent   # Data S1 d/dt(y21)
+      fu_b * ps_dif_ent_be * f_dif_duodenum * duodenum_muc - met_duo) / v_duodenum_enterocyte   # Data S1 d/dt(y21)
     d/dt(jejunum_ent) <- (lr_ent * ps_dif_ent_be * f_dif_jejunum * jejunum_lumen - sec_jej -
       fu_gut * ps_dif_ent_eb * f_dif_jejunum * jejunum_ent +
-      fu_b * ps_dif_ent_be * f_dif_jejunum * jejunum_muc - met_jej) / v_jejunum_ent      # Data S1 d/dt(y23)
+      fu_b * ps_dif_ent_be * f_dif_jejunum * jejunum_muc - met_jej) / v_jejunum_enterocyte      # Data S1 d/dt(y23)
     d/dt(ileum_ent) <- (lr_ent * ps_dif_ent_be * f_dif_ileum * ileum_lumen - sec_ile -
       fu_gut * ps_dif_ent_eb * f_dif_ileum * ileum_ent +
-      fu_b * ps_dif_ent_be * f_dif_ileum * ileum_muc - met_ile) / v_ileum_ent            # Data S1 d/dt(y25)
+      fu_b * ps_dif_ent_be * f_dif_ileum * ileum_muc - met_ile) / v_ileum_enterocyte            # Data S1 d/dt(y25)
 
     #    Mucosal blood beds: perfused from blood, drained to the liver.
     d/dt(duodenum_muc) <- (q_duodenum_muc * (central - duodenum_muc) +

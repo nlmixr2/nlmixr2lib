@@ -93,7 +93,7 @@ Niebecker_2015_edoxaban <- function() {
     # All "/F" quantities are apparent values (oral dosing; bioavailability not
     # separately identifiable from CL and V on oral PK alone).
     lka         <- log(3.36);  label("Absorption rate constant ka (1/h)")                              # Table 3 final model: ka = 3.36 1/h (RSE 4.74%)
-    lcl_nonren  <- log(15.2);  label("Apparent non-renal clearance CLnr/F at WT = 70 kg, fasted (L/h)") # Table 3 final model: CLnr/F = 15.2 L/h (RSE 2.20%)
+    lcl_nonrenal  <- log(15.2);  label("Apparent non-renal clearance CLnr/F at WT = 70 kg, fasted (L/h)") # Table 3 final model: CLnr/F = 15.2 L/h (RSE 2.20%)
     lvc         <- log(209);   label("Apparent central volume Vc/F at WT = 70 kg, non-Asian (L)")      # Table 3 final model: Vc/F = 209 L (RSE 1.61%)
     lvp         <- log(92.3);  label("Apparent peripheral volume Vp/F at WT = 70 kg (L)")              # Table 3 final model: Vp/F = 92.3 L (RSE 2.66%)
     lq          <- log(5.91);  label("Apparent intercompartmental clearance Q/F at WT = 70 kg, healthy volunteer (L/h)") # Table 3 final model: Q/F = 5.91 L/h (RSE 3.44%)
@@ -206,7 +206,7 @@ Niebecker_2015_edoxaban <- function() {
                     slope2_eff * crcl_above_90
 
     # Non-renal CL component with fed-state effect (FED = 1 in study 6 only).
-    cl_nonren_typ <- exp(lcl_nonren) * (1 + e_fed_cl_nonren * FED)
+    cl_nonren_typ <- exp(lcl_nonrenal) * (1 + e_fed_cl_nonren * FED)
 
     # Total apparent CL/F = (CLnr + CLr) * (WT/70)^(3/4) * exp(etalcl) * P-gp factor.
     # The P-gp +33.4% factor is applied to phase 1 subjects only via pgp_phase1.

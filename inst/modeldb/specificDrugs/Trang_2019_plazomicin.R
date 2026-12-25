@@ -339,7 +339,7 @@ Trang_2019_plazomicin <- function() {
     # (paper: 4.08) and total CL = 0.491 + 4.06 = 4.56 liters/h (paper:
     # 4.57), with the weight factor equal to 1 at the 75 kg reference.
     # -----------------------------------------------------------------
-    lcl_nonren <- log(0.491)
+    lcl_nonrenal <- log(0.491)
     label("Non-renal clearance (L/h)") # Table 2, 'Nonrenal CL (liters/h)' = 0.491 (%SEE 24.9)
     lcl_renal_max <- log(4.80)
     label("Maximum (asymptotic) renal clearance (L/h)") # Table 2, 'CLR maximum (liters/h)' = 4.80 (%SEE 7.39)
@@ -475,7 +475,7 @@ Trang_2019_plazomicin <- function() {
     # creatinine clearance.
     hill <- exp(lhill)
     crcl50 <- exp(lcrcl50)
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal <- exp(lcl_renal_max) * CRCL^hill / (crcl50^hill + CRCL^hill)
 
     # Clearance contributed by the extracorporeal circuit while CRRT is
@@ -487,7 +487,7 @@ Trang_2019_plazomicin <- function() {
     cl_crrt <- sc_crrt * (RRT_CRRT_EFFLUENT_FLOW / 1000) * RRT_CRRT_ACTIVE
 
     # 2. Individual PK parameters.
-    cl <- (cl_nonren + cl_renal) *
+    cl <- (cl_nonrenal + cl_renal) *
       (WT / 75)^e_wt_cl *
       (1 + e_ap_cl * DIS_AP + e_bsi_cl * DIS_BACTEREMIA) *
       exp(etalcl + iov_cl) +

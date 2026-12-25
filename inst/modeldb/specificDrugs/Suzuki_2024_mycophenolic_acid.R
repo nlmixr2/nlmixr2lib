@@ -171,7 +171,7 @@ Suzuki_2024_mycophenolic_acid <- function() {
     # in Appendix S1. Clearances and volumes are APPARENT (per unit
     # bioavailability) and are reported at the standard TBW of 70 kg.
     # =========================================================================
-    lcl_nonren <- log(7.56)
+    lcl_nonrenal <- log(7.56)
     label("Apparent non-renal clearance CL_nonrenal/F at TBW = 70 kg (L/h)")
     # Suzuki 2024 Table 2: 7.56 L/h (%RSE 25.4; bootstrap 95% CI 5.36-13.53).
     # Appendix S1 $THETA '(0,7.56,) ; POP_CLNR L/h, Non-renal clearance'.
@@ -360,9 +360,9 @@ Suzuki_2024_mycophenolic_acid <- function() {
     # Equation 5: CL_total/F = CL_nonrenal/F + CL_renal/F * RF. The single
     # composite eta and the size factor are applied to the SUM, per
     # Appendix S1 $PK.
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal  <- exp(lcl_renal)
-    cl <- (cl_nonren + cl_renal * rf) * fsize_cl * exp(etalcl)
+    cl <- (cl_nonrenal + cl_renal * rf) * fsize_cl * exp(etalcl)
 
     vc <- exp(lvc + etalvc) * fsize_v
     q  <- exp(lq)  * fsize_cl

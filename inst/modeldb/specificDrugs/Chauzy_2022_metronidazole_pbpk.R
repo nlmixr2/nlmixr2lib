@@ -89,7 +89,7 @@ Chauzy_2022_metronidazole_pbpk <- function() {
     q_bulk <- fixed(0.0105); label("Bulk flow from brain ECF to CSF (L/h)") # Table 4: Qbulk 0.0105 L/h
     q_sink_physio <- fixed(0.024); label("Physiological CSF sink (absorption) flow (L/h)") # Table 4: Qsink,physio 0.024 L/h
     v_blood <- fixed(5.85); label("Blood volume (L)") # Table 4: Vblood 5.85 L
-    v_brain_vasc <- fixed(0.0637); label("Brain vascular volume (L)") # Table 4: Vbrain,vasc 0.0637 L
+    v_brain_vascular <- fixed(0.0637); label("Brain vascular volume (L)") # Table 4: Vbrain,vasc 0.0637 L
     v_ecf <- fixed(0.24); label("Brain ECF volume (L)") # Table 4: VECF 0.24 L
     v_csf <- fixed(0.130); label("Cranial CSF volume (L)") # Table 4: VCSF 0.130 L
 
@@ -113,7 +113,7 @@ Chauzy_2022_metronidazole_pbpk <- function() {
 
     # Non-CNS tissue volume closes the body-weight balance (Methods, under Eq. 2):
     # V_blood + V_tissue + V_brain,vasc + V_ECF + V_CSF = TBW.
-    v_tissue <- WT - v_blood - v_brain_vasc - v_ecf - v_csf
+    v_tissue <- WT - v_blood - v_brain_vascular - v_ecf - v_csf
 
     # EVD flow (L/h) and the CSF sink flow it displaces (Eq. 7), floored at 0
     # when the drain exceeds the physiological sink flow (Figure 4 caption).
@@ -123,7 +123,7 @@ Chauzy_2022_metronidazole_pbpk <- function() {
 
     c_blood <- central / v_blood
     c_tissue <- res_tis / v_tissue
-    c_brain_vasc <- brain_vascular / v_brain_vasc
+    c_brain_vasc <- brain_vascular / v_brain_vascular
     c_ecf <- brain_ecf / v_ecf
     c_csf <- brain_csf / v_csf
 

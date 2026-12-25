@@ -243,14 +243,14 @@ draw_wt <- function(n) {
   }
   wt
 }
-omega <- c(etalcl_nonren = 0.465711, etae_crcl_cl_renal = 0.362263,
+omega <- c(etalcl_nonrenal = 0.465711, etae_crcl_cl_renal = 0.362263,
            etalvc = 0.198235, etae_wt_vc = 0.299975)
 cohort <- bind_rows(lapply(seq_len(nrow(crcl_classes)), function(i) {
   data.frame(
     panel = crcl_classes$panel[i],
     CRCL = runif(n_per_class, crcl_classes$lo[i], crcl_classes$hi[i]),
     WT = draw_wt(n_per_class),
-    etalcl_nonren = rnorm(n_per_class, 0, sqrt(omega[["etalcl_nonren"]])),
+    etalcl_nonrenal = rnorm(n_per_class, 0, sqrt(omega[["etalcl_nonren"]])),
     etae_crcl_cl_renal = rnorm(n_per_class, 0, sqrt(omega[["etae_crcl_cl_renal"]])),
     etalvc = rnorm(n_per_class, 0, sqrt(omega[["etalvc"]])),
     etae_wt_vc = rnorm(n_per_class, 0, sqrt(omega[["etae_wt_vc"]]))

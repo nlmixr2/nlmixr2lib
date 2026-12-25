@@ -92,7 +92,7 @@ Sun_2025_acyclovir_pbpk <- function() {
     kpuu_csf <- fixed(0.23); label("Kp,uu,CSF, CSF-to-plasma unbound ratio (unitless)")  # Table S1: Kpuu,CSF 0.23
 
     # ---- CNS parameters estimated in the Bayesian analysis: Table S3 ----
-    v_sas <- 278; label("Subarachnoid space CSF volume (mL)")  # Table S3: VSAS mean 278 mL
+    v_subarachnoid_space <- 278; label("Subarachnoid space CSF volume (mL)")  # Table S3: VSAS mean 278 mL
     pz_bbb <- 0.00145; label("BBB pore size (um)")  # Table S3: PZ_BBB mean 0.00145 um
     sa_bbb <- 152997; label("BBB surface area (cm^2)")  # Table S3: SABBB mean 152997 cm^2
     w_bbb <- 0.0000515; label("BBB width (cm)")  # Table S3: Width_BBB mean 0.0000515 cm
@@ -107,9 +107,9 @@ Sun_2025_acyclovir_pbpk <- function() {
     v_ecf <- fixed(253); label("Brain ECF volume (mL)")  # Table S1: VECF 253 mL
     v_icf <- fixed(1000); label("Brain ICF volume (mL)")  # Table S1: VICF 1000 mL
     v_lys <- fixed(12.5); label("Total lysosome volume (mL)")  # Table S1: VLYS 12.5 mL
-    v_lv <- fixed(20); label("Lateral ventricle CSF volume (mL)")  # Table S1: VLV 20 mL
-    v_tfv <- fixed(3); label("Third + fourth ventricle CSF volume (mL)")  # Table S1: VTFV 3 mL
-    v_cm <- fixed(1); label("Cisterna magna CSF volume (mL)")  # Table S1: VCM 1 mL
+    v_lateral_ventricle <- fixed(20); label("Lateral ventricle CSF volume (mL)")  # Table S1: VLV 20 mL
+    v_third_fourth_ventricle <- fixed(3); label("Third + fourth ventricle CSF volume (mL)")  # Table S1: VTFV 3 mL
+    v_cisterna_magna <- fixed(1); label("Cisterna magna CSF volume (mL)")  # Table S1: VCM 1 mL
     # Brain phospholipid (cell-membrane) volume: 5% of total brain volume
     # (Saleh 2021); total brain volume 1250 mL from Table S1.
     v_bcm <- fixed(0.05 * 1250); label("Brain phospholipid volume (mL)")  # Saleh 2021: 5% of Vtot; Table S1: Vtot 1250 mL
@@ -204,10 +204,10 @@ Sun_2025_acyclovir_pbpk <- function() {
     C_BCM <- brain_cell_membrane / v_bcm
     C_ICF <- brain_icf / v_icf
     C_LYS <- brain_lysosome / v_lys
-    C_LV <- brain_csf_lv / v_lv
-    C_TFV <- brain_csf_tfv / v_tfv
-    C_CM <- brain_csf_cm / v_cm
-    C_SAS <- brain_csf_sas / v_sas
+    C_LV <- brain_csf_lv / v_lateral_ventricle
+    C_TFV <- brain_csf_tfv / v_third_fourth_ventricle
+    C_CM <- brain_csf_cm / v_cisterna_magna
+    C_SAS <- brain_csf_sas / v_subarachnoid_space
 
     # ---- 7. Barrier fluxes ----
     # Neutral drug crosses by both routes; charged drug only paracellularly.

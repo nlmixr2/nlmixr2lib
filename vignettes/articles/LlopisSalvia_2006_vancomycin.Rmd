@@ -100,7 +100,7 @@ estimates. The packaged model reproduces them from its own `ini()` values.
 
 ```{r typical-values}
 p <- mod()$theta
-cl_lh <- function(crcl, wt) exp(p[["lcl_renal"]]) * crcl + exp(p[["lcl_nonren"]]) * wt
+cl_lh <- function(crcl, wt) exp(p[["lcl_renal"]]) * crcl + exp(p[["lcl_nonrenal"]]) * wt
 
 typ <- data.frame(
   Quantity = c(
@@ -116,7 +116,7 @@ typ <- data.frame(
     exp(p[["lvc"]]) * 60,
     exp(p[["lvc"]]),
     exp(p[["lvp"]]),
-    exp(p[["lcl_nonren"]]) * 60 * 1000 / 60
+    exp(p[["lcl_nonrenal"]]) * 60 * 1000 / 60
   )
 ) |>
   mutate(`% diff` = round(100 * (Model - Paper) / Paper, 1), Model = signif(Model, 4))

@@ -196,7 +196,7 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     "sigma2_ineb",
     "sigma2_rtx",
     "sigmal",
-    "v_bm",
+    "v_bone_marrow",
     "v_le",
     "v_lymph",
     "v_perist",
@@ -280,7 +280,7 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     sigmal <- fixed(0.2) ; label("Lymphatic capillary reflection coefficient (unitless)")   # Table S1/S3 (physiological/systems parameter)
     smax_gcb_st <- fixed(38008) ; label("Maximum glucocorticoid stimulation of GCB transduction (unitless)")   # S4 Step-2c Smax,GCB,ST=3.80e4 (CV 27.4%)
     smax_mp <- fixed(0.01783) ; label("Maximum glucocorticoid stimulation of B-cell differentiation (unitless)")   # S4 Step-2a Smax,BM,ST=0.0178 (CV 5.0%)
-    v_bm <- fixed(1.12192) ; label("Bone-marrow volume (L)")   # Table S1/S3; [Sender R et al, 2023]
+    v_bone_marrow <- fixed(1.12192) ; label("Bone-marrow volume (L)")   # Table S1/S3; [Sender R et al, 2023]
     v_le <- fixed(4.368) ; label("Leaky (fenestrated-endothelium) tissue volume (L)")   # Table S1/S3 (physiological/systems parameter)
     v_lymph <- fixed(5.2) ; label("Total lymph volume (L)")   # Table S1/S3 (physiological/systems parameter)
     v_perist <- fixed(41.4985) ; label("Peripheral steroid distribution volume (L)")   # Table S1/S3 (physiological/systems parameter)
@@ -303,7 +303,7 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     Vle <- v_le*WT/sbw
     Vsys <- v_sys*WT/sbw
     Vslo <- v_slo*WT/sbw
-    Vbm <- v_bm*WT/sbw
+    Vbm <- v_bone_marrow*WT/sbw
     Vperi <- v_perist*WT/sbw
     L1_BW <- l1*WT/sbw
     L2_BW <- l2*WT/sbw

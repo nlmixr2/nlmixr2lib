@@ -208,7 +208,7 @@ Gaohua_2015_lung_pbpk_ethambutol <- function() {
     lfdepot  <- fixed(log(0.57)); label("Fraction of the dose absorbed (unitless)")   # Table S2 "fa" (0.57)
     lvc      <- fixed(log(1.23)); label("Systemic distribution volume (L/kg)")        # Table S2 "V ss" (1.23 L/kg)
     lcl_renal  <- fixed(log(25.55)); label("Renal clearance (L/h)")                   # Table S2 "CL R" (25.55 L/h)
-    lcl_nonren <- fixed(log(4.35));  label("Additional systemic clearance (L/h)")     # Table S2 "Additional systemic CL" (4.35 L/h)
+    lcl_nonrenal <- fixed(log(4.35));  label("Additional systemic clearance (L/h)")     # Table S2 "Additional systemic CL" (4.35 L/h)
 
     pefflung <- fixed(0.479e-4); label("Lung effective permeability (cm/s)")            # Table S2 "Lung effective permeability" (0.479 x 10^-4 cm/s); Results 'Data sources': QSAR-predicted 3.0 x 10^-7 cm/s divided by fni = 0.0062 at pH 7.4
     fumass   <- fixed(0.451); label("Unbound fraction in the lung tissue mass (fraction)")            # Table S2 "Lung fu mass"; Methods reports the same value for ethambutol
@@ -239,7 +239,7 @@ Gaohua_2015_lung_pbpk_ethambutol <- function() {
 
     # Total systemic clearance is the sum of the two clearance terms in the
     # compound file.
-    cl <- exp(lcl_renal) + exp(lcl_nonren)
+    cl <- exp(lcl_renal) + exp(lcl_nonrenal)
 
     # =============== 3. Regional lung geometry ===============
     # PBR, mass and ELF split on the same proportions; a lobe and an airway

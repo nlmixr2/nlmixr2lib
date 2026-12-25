@@ -286,7 +286,7 @@ tibble::tribble(
   log(2) / exp(ini_vals[["lke0"]]), 4.33, "Table II, group 3",
   "Renal arm as a fraction of total clearance in normals (%)",
   100 * exp(ini_vals[["lcl_renal"]]) /
-    (exp(ini_vals[["lcl_renal"]]) + exp(ini_vals[["lcl_nonren"]])),
+    (exp(ini_vals[["lcl_renal"]]) + exp(ini_vals[["lcl_nonrenal"]])),
   NA_real_, "Not reported; derived from Fig. 3"
 ) |>
   knitr::kable(digits = 2,
@@ -417,7 +417,7 @@ terminal_half_life <- function(cl) {
 published_ref <-
   arms |>
   mutate(
-    cl = exp(theta[["lcl_nonren"]]) + exp(theta[["lcl_renal"]]) * (1 - RENALIMP_SEV),
+    cl = exp(theta[["lcl_nonrenal"]]) + exp(theta[["lcl_renal"]]) * (1 - RENALIMP_SEV),
     cmax = dose_mgkg * WT_KG / vc,
     tmax = 0,
     aucinf.obs = dose_mgkg * WT_KG / cl,
@@ -455,8 +455,8 @@ tibble::tribble(
   unname(auc[["Normal, 0.5 mg/kg"]] / auc[["Normal, 0.3 mg/kg"]]), 5 / 3,
   "AUC ratio, renal failure vs normal (0.5 mg/kg): loss of the renal clearance arm",
   unname(auc[["Renal failure, 0.5 mg/kg"]] / auc[["Normal, 0.5 mg/kg"]]),
-  unname((exp(theta[["lcl_nonren"]]) + exp(theta[["lcl_renal"]])) /
-           exp(theta[["lcl_nonren"]]))
+  unname((exp(theta[["lcl_nonrenal"]]) + exp(theta[["lcl_renal"]])) /
+           exp(theta[["lcl_nonrenal"]]))
 ) |>
   knitr::kable(digits = 4,
                caption = "Structural claims of the model recovered from the simulated NCA.")

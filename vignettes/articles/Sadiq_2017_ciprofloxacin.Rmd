@@ -272,7 +272,7 @@ All three checks below run on the deterministic typical-value solve
 
 ```{r claims}
 fu <- 0.65
-cl_nonren <- exp(2.60)
+cl_nonrenal <- exp(2.60)
 cl_renal <- 110 * 60 / 1000 * fu * (1 + 0.674)
 
 # --- Claim 1 (Results): "The renal clearance was for a typical patient with a
@@ -451,7 +451,7 @@ auc_typ <- local({
   sum(diff(tad) * (head(typ_ss$Cc, -1) + tail(typ_ss$Cc, -1)) / 2)
 })
 cl_obs <- 400 / auc_typ
-cl_pred <- cl_renal + fu * cl_nonren
+cl_pred <- cl_renal + fu * cl_nonrenal
 c(observed = cl_obs, closed_form = cl_pred,
   pct_diff = 100 * (cl_obs - cl_pred) / cl_pred)
 

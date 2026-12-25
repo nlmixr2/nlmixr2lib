@@ -68,7 +68,7 @@ Heitzmann_2022_daptomycin <- function() {
     # Table 2 'Ks (h-1 per 100 mL/min of CLCR)': median 0.045, mean 0.050,
     # variance 0.0020, CV 89.6%.
 
-    lkel_nonren <- log(0.052)
+    lkel_nonrenal <- log(0.052)
     label("Non-renal elimination rate constant Ki (1/h)")
     # Table 2 'Ki (h-1)': median 0.052, mean 0.060, variance 0.0025,
     # CV 83.2%.
@@ -101,7 +101,7 @@ Heitzmann_2022_daptomycin <- function() {
     # ---------------------------------------------------------------------
     etalvc ~ 0.144305 # Table 2 V1 CV 39.4% -> log(0.394^2 + 1)
     etalkel_renal ~ 0.589350 # Table 2 Ks CV 89.6% -> log(0.896^2 + 1)
-    etalkel_nonren ~ 0.526044 # Table 2 Ki CV 83.2% -> log(0.832^2 + 1)
+    etalkel_nonrenal ~ 0.526044 # Table 2 Ki CV 83.2% -> log(0.832^2 + 1)
     etalk12 ~ 0.872297 # Table 2 Kcp CV 118.0% -> log(1.18^2 + 1)
     etalk21 ~ 0.670149 # Table 2 Kpc CV 97.7% -> log(0.977^2 + 1)
 
@@ -128,12 +128,12 @@ Heitzmann_2022_daptomycin <- function() {
 
     vc <- exp(lvc + etalvc) * (WT / wt_ref)^e_wt_vc
     kel_renal <- exp(lkel_renal + etalkel_renal)
-    kel_nonren <- exp(lkel_nonren + etalkel_nonren)
+    kel_nonrenal <- exp(lkel_nonrenal + etalkel_nonrenal)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
 
     # Table 2 footnote: Ke = Ks * (CLCR/100) + Ki
-    kel <- kel_renal * CRCL / crcl_ref + kel_nonren
+    kel <- kel_renal * CRCL / crcl_ref + kel_nonrenal
 
     d/dt(central) <- -(kel + k12) * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1

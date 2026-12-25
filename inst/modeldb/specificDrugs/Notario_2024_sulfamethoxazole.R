@@ -89,12 +89,12 @@ Notario_2024_sulfamethoxazole <- function() {
   ini({
     lka <- log(4.95); label("Absorption rate constant (1/h)") # Table 3, sulfamethoxazole 'ka / h-1' = 4.95 (1.58-15.5)
     lkel <- log(0.298); label("Total first-order elimination rate constant (1/h)") # Table 3, sulfamethoxazole 'ke / h-1' = 0.298 (0.257-0.345)
-    lkel_nonren <- log(0.252); label("Non-renal elimination rate constant (1/h)") # Table 3, sulfamethoxazole 'knr / h-1' = 0.252 (0.211-0.303)
+    lkel_nonrenal <- log(0.252); label("Non-renal elimination rate constant (1/h)") # Table 3, sulfamethoxazole 'knr / h-1' = 0.252 (0.211-0.303)
     lfdepot <- fixed(log(1)); label("Oral bioavailability, not estimated (fraction)") # Figure 1 carries F; Table 3 reports no F, so it is held at 1
 
     etalka ~ 0.80294 # Table 3, sulfamethoxazole ka BSV 111.0%; omega^2 = log(1 + 1.11^2)
     etalkel ~ 0.0029118 # Table 3, sulfamethoxazole ke BSV 5.40%; omega^2 = log(1 + 0.054^2)
-    etalkel_nonren ~ 0.0015276 # Table 3, sulfamethoxazole knr BSV 3.91%; omega^2 = log(1 + 0.0391^2)
+    etalkel_nonrenal ~ 0.0015276 # Table 3, sulfamethoxazole knr BSV 3.91%; omega^2 = log(1 + 0.0391^2)
 
     propSd <- 0.417; label("Proportional residual SD, cumulative urinary amount (fraction)") # Table 3, sulfamethoxazole 'Residual error' = 0.417; proportional per Abstract and Results
   })
@@ -102,11 +102,11 @@ Notario_2024_sulfamethoxazole <- function() {
   model({
     ka <- exp(lka + etalka)
     kel <- exp(lkel + etalkel)
-    kel_nonren <- exp(lkel_nonren + etalkel_nonren)
+    kel_nonrenal <- exp(lkel_nonrenal + etalkel_nonrenal)
     # Figure 1: kr = kel - knr. The two arms carry independent random
     # effects, so a subject drawn with kel_nonren > kel gets a negative
     # renal rate; the published model has no constraint against it.
-    kel_renal <- kel - kel_nonren
+    kel_renal <- kel - kel_nonrenal
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central

@@ -210,7 +210,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     lcl_renal <- log(0.3)
     label("Renal clearance KurineC; applied to kidney venous concentration (L/h/kg)")      # Mi 2023 Table 3 (KurineC = 0.3 L/h/kg); S1 Text `KurineC = 0.3`
 
-    lcl_nonren <- log(0.01)
+    lcl_nonrenal <- log(0.01)
     label("Hepatobiliary (non-renal) clearance KbileC; applied to liver venous concentration (L/h/kg)") # Mi 2023 Table 3 (KbileC = 0.01 L/h/kg); S1 Text `KbileC = 0.01`
 
     # ---------------------------------------------------------------
@@ -347,7 +347,7 @@ Mi_2023_cefquinome_pbpk <- function() {
 
     # Per-kg clearances scaled to the individual (L/h).
     cl_renal <- exp(lcl_renal + etalcl_renal) * WT
-    cl_nonren <- exp(lcl_nonren) * WT
+    cl_nonrenal <- exp(lcl_nonrenal) * WT
 
     # =================================================================
     # Concentrations (ug/mL == mg/L). States hold amounts in mg.
@@ -377,7 +377,7 @@ Mi_2023_cefquinome_pbpk <- function() {
     # =================================================================
     r_absorb <- ka * depot                            # S1 Text `Rim = Kim*Amtsiteim`
     r_renal <- cl_renal * cv_kidney                   # S1 Text `Rurine = Kurine*CVK`
-    r_bile <- cl_nonren * cv_liver                    # S1 Text `Rmet = Kbile*CVL`
+    r_bile <- cl_nonrenal * cv_liver                    # S1 Text `Rmet = Kbile*CVL`
 
     # Lung permeability fluxes. Each transfer constant multiplies a
     # sub-compartment CONCENTRATION (not an amount), exactly as printed

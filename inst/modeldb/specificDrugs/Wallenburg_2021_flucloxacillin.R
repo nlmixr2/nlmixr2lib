@@ -131,7 +131,7 @@ Wallenburg_2021_flucloxacillin <- function() {
     # standardized fat-free mass of 58.2 kg ... with allometric exponents
     # of 0.75 and 1, respectively').
     # ------------------------------------------------------------------
-    lcl_nonren <- log(16.7); label("Non-renal unbound clearance at CRCL = 0 (L/h)") # Table 2 final model 'theta CLnon-renal' = 16.7 L/h (11.7-23.5); Equation 4
+    lcl_nonrenal <- log(16.7); label("Non-renal unbound clearance at CRCL = 0 (L/h)") # Table 2 final model 'theta CLnon-renal' = 16.7 L/h (11.7-23.5); Equation 4
     e_crcl_cl <- 0.32; label("Linear slope of unbound CL on 24-h urine CRCL (L/h/(mL/min))") # Table 2 final model 'theta CLrenal' = 0.32 L/h/mL/min (0.20-0.46); Equation 4
     lvc <- log(64.3); label("Unbound central volume of distribution V1 (L)") # Table 2 final model V1 = 64.3 L (47.8-92.9)
     lq <- log(29.7); label("Unbound intercompartmental clearance Q (L/h)") # Table 2 final model Q = 29.7 L/h (21.2-40.2)
@@ -198,7 +198,7 @@ Wallenburg_2021_flucloxacillin <- function() {
     # 3. Individual unbound disposition parameters. Equation 4,
     #    CL = theta_CLnon-renal + CLCR * theta_CLrenal, scaled as a whole by
     #    the allometric clearance factor, with log-normal IIV and IOV.
-    cl <- (exp(lcl_nonren) + e_crcl_cl * CRCL) * allom_cl * exp(etalcl + iov_cl)
+    cl <- (exp(lcl_nonrenal) + e_crcl_cl * CRCL) * allom_cl * exp(etalcl + iov_cl)
     vc <- exp(lvc + etalvc) * allom_v
     vp <- exp(lvp) * allom_v
     q <- exp(lq) * allom_cl

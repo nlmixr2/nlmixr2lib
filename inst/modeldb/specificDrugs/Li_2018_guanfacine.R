@@ -311,7 +311,7 @@ Li_2018_guanfacine <- function() {
     # from observed intravenous data (reference 20). Not affected by
     # CYP3A4 perpetrators.
 
-    lcl_nonren <- fixed(log(12.2))
+    lcl_nonrenal <- fixed(log(12.2))
     label("Non-renal (CYP3A4-mediated) clearance CL_met (L/h)")
     # Section 2.2.1: CL_IV = 24.8 L/h with 'equal contributions from
     # metabolic and renal clearances', so CL_met = 24.8 - 12.6 = 12.2
@@ -389,7 +389,7 @@ Li_2018_guanfacine <- function() {
     ka <- exp(lka)
     vc <- exp(lvc)
     cl_renal <- exp(lcl_renal)
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
 
     # ------------------------------------------------------------------
     # 2. Relative CYP3A4 activity contributed by a coadministered
@@ -431,7 +431,7 @@ Li_2018_guanfacine <- function() {
     # ratio. With a3a4 = 1 this is 12.6 + 12.2 = 24.8 L/h, the observed
     # intravenous clearance.
     # ------------------------------------------------------------------
-    cl <- cl_renal + cl_nonren * a3a4 / hfac
+    cl <- cl_renal + cl_nonrenal * a3a4 / hfac
     kel <- cl / vc
 
     # ------------------------------------------------------------------

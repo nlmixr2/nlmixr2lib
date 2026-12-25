@@ -190,7 +190,7 @@ Mi_2024_aditoprim_pbpk <- function() {
     lcl_renal <- log(0.1)
     label("Renal clearance KurineC; applied to kidney venous concentration (L/h/kg)")   # Mi 2024 Table 2 (KurineC = 0.1 L/h/kg); Suppl 3.1 has the pre-optimisation `KurineC =0.11`
 
-    lcl_nonren <- log(0.01)
+    lcl_nonrenal <- log(0.01)
     label("Hepatic metabolic clearance KML; applied to liver venous concentration (L/h/kg)") # Mi 2024 Table 2 (KML = 0.01 L/h/kg); Suppl 3.1 `KML=0.01`
 
     # ---------------------------------------------------------------
@@ -324,7 +324,7 @@ Mi_2024_aditoprim_pbpk <- function() {
 
     # Per-kg clearances scaled to the individual (L/h).
     cl_renal <- min(max(exp(lcl_renal + etalcl_renal), 0.04), 0.20) * WT  # Mi 2024 Table 3 (KurineC bounds); Suppl 3.1 `Kurine = KurineC * BW`
-    cl_nonren <- exp(lcl_nonren) * WT                         # Suppl 3.1 `RML=KML*CVL*BW`
+    cl_nonrenal <- exp(lcl_nonrenal) * WT                         # Suppl 3.1 `RML=KML*CVL*BW`
 
     # =================================================================
     # Concentrations (ug/mL == mg/L). States hold amounts in mg.
@@ -364,7 +364,7 @@ Mi_2024_aditoprim_pbpk <- function() {
 
     # Elimination fluxes (mg/h).
     r_renal <- cl_renal * cv_kidney                   # Suppl 3.1 `Rurine = Kurine * CVK`
-    r_metab <- cl_nonren * cv_liver                   # Suppl 3.1 `RML=KML*CVL*BW`
+    r_metab <- cl_nonrenal * cv_liver                   # Suppl 3.1 `RML=KML*CVL*BW`
 
     # =================================================================
     # ODE system (Supplementary Material 3.1; Supplementary Table 3)

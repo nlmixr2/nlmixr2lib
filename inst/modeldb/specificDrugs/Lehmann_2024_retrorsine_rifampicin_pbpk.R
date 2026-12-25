@@ -159,7 +159,7 @@ Lehmann_2024_retrorsine_rifampicin_pbpk <- function() {
     v_heart <- fixed(0.330); label("Heart volume (L)") # Table S1 Vhea = 0.330 L
     v_kidney <- fixed(0.310); label("Kidney volume (L)") # Table S1 Vkid = 0.310 L
     v_liver <- fixed(1.80); label("Total liver volume (L)") # Table S1 Vliv = 1.80 L
-    v_liver_c <- fixed(1.2996); label("Liver cellular space volume (L)") # Table S1 Vliv,c = 1.30 L; code 1.2996
+    v_liver_intracellular <- fixed(1.2996); label("Liver cellular space volume (L)") # Table S1 Vliv,c = 1.30 L; code 1.2996
     v_liver_vi <- fixed(0.5004); label("Liver vascular and interstitial space volume (L)") # Table S1 Vliv,vi = 0.500 L; code 0.5004
     v_lung <- fixed(0.500); label("Lung volume (L)") # Table S1 Vlun = 0.500 L
     v_muscle <- fixed(29.0); label("Muscle volume (L)") # Table S1 Vmus = 29.0 L
@@ -286,7 +286,7 @@ Lehmann_2024_retrorsine_rifampicin_pbpk <- function() {
     vmax_gut <- vmax_liv / 10
 
     # Baseline CYP3A4 amounts (umol) in liver cellular space and gut tissue
-    cyp3a4_0_liver <- c_cyp3a4_0_liver * v_liver_c
+    cyp3a4_0_liver <- c_cyp3a4_0_liver * v_liver_intracellular
     cyp3a4_0_gut <- c_cyp3a4_0_gut * v_gut
     enzyme_3a4_liver(0) <- cyp3a4_0_liver
     enzyme_3a4_gut(0) <- cyp3a4_0_gut
@@ -297,9 +297,9 @@ Lehmann_2024_retrorsine_rifampicin_pbpk <- function() {
     c_art <- arterial / v_arterial
     c_ven <- venous / v_venous
     c_liv_vi <- liver_vi / v_liver_vi
-    c_liv_c <- liver_c / v_liver_c
+    c_liv_c <- liver_c / v_liver_intracellular
     c_gut_tot <- gut / v_gut
-    c_rif_liv <- central_rif_liver / v_liver_c
+    c_rif_liv <- central_rif_liver / v_liver_intracellular
     c_rif_gut <- central_rif_gut / v_gut
 
     # Liver sinusoidal uptake and passive diffusion fluxes (Eqs. S9-S10)

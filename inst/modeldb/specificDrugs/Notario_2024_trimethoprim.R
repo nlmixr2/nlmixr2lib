@@ -86,12 +86,12 @@ Notario_2024_trimethoprim <- function() {
   ini({
     lka <- log(17.1); label("Absorption rate constant (1/h)") # Table 3, trimethoprim 'ka / h-1' = 17.1 (1.83-161)
     lkel <- log(0.113); label("Total first-order elimination rate constant (1/h)") # Table 3, trimethoprim 'ke / h-1' = 0.113 (0.077-0.167)
-    lkel_nonren <- log(3.13e-4); label("Non-renal elimination rate constant (1/h)") # Table 3, trimethoprim 'knr / 10-4 h-1' = 3.13 (1.28-7.65), i.e. 3.13e-4 1/h
+    lkel_nonrenal <- log(3.13e-4); label("Non-renal elimination rate constant (1/h)") # Table 3, trimethoprim 'knr / 10-4 h-1' = 3.13 (1.28-7.65), i.e. 3.13e-4 1/h
     lfdepot <- fixed(log(1)); label("Oral bioavailability, not estimated (fraction)") # Figure 1 carries F; Table 3 reports no F, so it is held at 1
 
     etalka ~ 1.4104 # Table 3, trimethoprim ka BSV 176%; omega^2 = log(1 + 1.76^2)
     etalkel ~ 0.66115 # Table 3, trimethoprim ke BSV 96.8%; omega^2 = log(1 + 0.968^2)
-    etalkel_nonren ~ 0.55267 # Table 3, trimethoprim knr BSV 85.9%; omega^2 = log(1 + 0.859^2)
+    etalkel_nonrenal ~ 0.55267 # Table 3, trimethoprim knr BSV 85.9%; omega^2 = log(1 + 0.859^2)
 
     propSd <- 0.294; label("Proportional residual SD, cumulative urinary amount (fraction)") # Table 3, trimethoprim 'Residual error' = 0.294; proportional per Abstract and Results
   })
@@ -99,9 +99,9 @@ Notario_2024_trimethoprim <- function() {
   model({
     ka <- exp(lka + etalka)
     kel <- exp(lkel + etalkel)
-    kel_nonren <- exp(lkel_nonren + etalkel_nonren)
+    kel_nonrenal <- exp(lkel_nonrenal + etalkel_nonrenal)
     # Figure 1: kr = kel - knr
-    kel_renal <- kel - kel_nonren
+    kel_renal <- kel - kel_nonrenal
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central

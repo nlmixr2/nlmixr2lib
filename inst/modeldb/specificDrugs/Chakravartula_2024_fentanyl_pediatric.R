@@ -267,7 +267,7 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     label("Baseline non-brain (peripheral tissue) blood flow Qt0 (L/min)")                  # Table S1 age 10: Qt0 = 3.700 (adult 4.250)
     rou_factor  <- fixed(0.32)
     label("Tissue blood-flow O2-sensitivity coefficient rou (unitless)")                    # Mann 2022 / FDA delaypars.R: rou = 0.32
-    v_b         <- fixed(1.205)
+    v_brain         <- fixed(1.205)
     label("Brain volume V_B (L)")                                                           # Table S1 age 10: brain volume = 1.205 L (adult 1.320)
     v_t         <- fixed(19.165)
     label("Peripheral-tissue (other tissue) volume V_T (L)")                                # Table S1 age 10: other tissue volume = 19.165 L (adult 38.680)
@@ -550,8 +550,8 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     d/dt(palv_o2)  <- (venti_alveolar * (p_i_o2_init - palv_o2) +
                       lumbda * q_total * (1 - s1_shunt) * (c_v_o2 - c_e_o2)) / v_a
 
-    d/dt(cb_co2) <- (qb * (c_a_co2 - c_vb_co2) + m_b_co2_real * m_o2_safety_brain) / v_b
-    d/dt(cb_o2)  <- (qb * (c_a_o2  - c_vb_o2 ) + m_b_o2_real  * m_o2_safety_brain) / v_b
+    d/dt(cb_co2) <- (qb * (c_a_co2 - c_vb_co2) + m_b_co2_real * m_o2_safety_brain) / v_brain
+    d/dt(cb_o2)  <- (qb * (c_a_o2  - c_vb_o2 ) + m_b_o2_real  * m_o2_safety_brain) / v_brain
 
     d/dt(ct_co2) <- (qt * (c_a_co2 - c_vt_co2) + m_t_co2_real * m_o2_safety_tissue) / v_t
     d/dt(ct_o2)  <- (qt * (c_a_o2  - c_vt_o2 ) + m_t_o2_real  * m_o2_safety_tissue) / v_t

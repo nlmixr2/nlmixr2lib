@@ -92,13 +92,13 @@ Bloomingdale_2021_mab_brain_mpbpk_human <- function() {
     v_tissue_v    <- fixed(1.681410584); label("Lumped tissue vascular volume VTv (L)")                       # MOESM1 p.tissue_volume_vascular (Table 1: 1.68)
     v_tissue_e    <- fixed(0.335243725); label("Lumped tissue endosomal volume VTe (L)")                      # MOESM1 p.tissue_volume_endosomal (Table 1: 0.335)
     v_tissue_i    <- fixed(11.09880841); label("Lumped tissue interstitial volume VTi (L)")                   # MOESM1 p.tissue_volume_interstitial (Table 1: 11.1)
-    v_brain_v     <- fixed(0.03189736);  label("Brain vascular volume VBv (L)")                               # MOESM1 p.brain_volume_vascular (Table 1: 0.0319)
-    v_brain_e     <- fixed(0.0072494);   label("Total brain endosomal volume VBe (L)")                        # MOESM1 p.brain_volume_endosomal = VBE_BBB + VBE_BCSFB
-    v_brain_i     <- fixed(0.2609784);   label("Brain interstitial fluid volume VBi (L)")                     # MOESM1 p.brain_volume_interstitial (Table 1: 0.261)
+    v_brain_vascular     <- fixed(0.03189736);  label("Brain vascular volume VBv (L)")                               # MOESM1 p.brain_volume_vascular (Table 1: 0.0319)
+    v_brain_endosomal     <- fixed(0.0072494);   label("Total brain endosomal volume VBe (L)")                        # MOESM1 p.brain_volume_endosomal = VBE_BBB + VBE_BCSFB
+    v_brain_interstitial     <- fixed(0.2609784);   label("Brain interstitial fluid volume VBi (L)")                     # MOESM1 p.brain_volume_interstitial (Table 1: 0.261)
     v_csf         <- fixed(0.1425);      label("Total brain CSF volume VCSF (L)")                             # MOESM1 p.CSF_volume_total (Table 1: 0.143)
     v_lymph       <- fixed(0.27427);     label("Lymph compartment volume VL (L)")                             # MOESM1 p.lymph_volume (Table 1: 0.274)
     v_brain_whole <- fixed(1.44988);     label("Whole-brain parenchymal volume for homogenate output VBtotal (L)") # MOESM1 p.brain_volume_whole
-    v_csf_lv      <- fixed(0.0225);      label("Lateral ventricle CSF volume for homogenate output VCSFLV (L)")    # MOESM1 p.CSF_volume_Lventricle
+    v_lateral_ventricle      <- fixed(0.0225);      label("Lateral ventricle CSF volume for homogenate output VCSFLV (L)")    # MOESM1 p.CSF_volume_Lventricle
     v_csf_tfv     <- fixed(0.0225);      label("Third-fourth ventricle CSF volume for homogenate output VCSFTFV (L)") # MOESM1 p.CSF_volume_TFventricle
 
     # Physiological flows (MOESM1 parameters_human_mPBPKv2.m; Table 1 Human column)
@@ -120,10 +120,10 @@ Bloomingdale_2021_mab_brain_mpbpk_human <- function() {
     # 2. Derived physiological flows, endosomal volumes, and uptake clearances (Eqs. 4, 6-12)
     lt         <- 0.002 * qt
     lb         <- q_brain_extracellular + qb_csf
-    v_bbb_e    <- v_brain_e * f_bbb
-    v_bcsfb_e  <- v_brain_e * (1 - f_bbb)
+    v_bbb_e    <- v_brain_endosomal * f_bbb
+    v_bcsfb_e  <- v_brain_endosomal * (1 - f_bbb)
     clup_t     <- kclup_t * v_tissue_e
-    clup_b     <- kclup_b * v_brain_e
+    clup_b     <- kclup_b * v_brain_endosomal
     clup_bbb   <- clup_b * f_bbb
     clup_bcsfb <- clup_b * (1 - f_bbb)
 
@@ -133,10 +133,10 @@ Bloomingdale_2021_mab_brain_mpbpk_human <- function() {
     c_tissue_eu   <- tissue_endo_u / v_tissue_e
     c_tissue_eb   <- tissue_endo_b / v_tissue_e
     c_tissue_isf  <- tissue_isf / v_tissue_i
-    c_brain_vasc  <- brain_vascular / v_brain_v
+    c_brain_vasc  <- brain_vascular / v_brain_vascular
     c_bbb_eu      <- bbb_endo_u / v_bbb_e
     c_bbb_eb      <- bbb_endo_b / v_bbb_e
-    c_brain_isf   <- brain_isf / v_brain_i
+    c_brain_isf   <- brain_isf / v_brain_interstitial
     c_bcsfb_eu    <- bcsfb_endo_u / v_bcsfb_e
     c_bcsfb_eb    <- bcsfb_endo_b / v_bcsfb_e
     c_csf         <- csf / v_csf
@@ -246,6 +246,6 @@ Bloomingdale_2021_mab_brain_mpbpk_human <- function() {
     Cisf   <- c_brain_isf
     Ccsf   <- c_csf
     Cbrain <- (bbb_endo_u + bbb_endo_b + brain_isf + bcsfb_endo_u + bcsfb_endo_b +
-      c_csf * (v_csf_lv + v_csf_tfv)) / (v_brain_whole + v_csf_lv + v_csf_tfv)
+      c_csf * (v_lateral_ventricle + v_csf_tfv)) / (v_brain_whole + v_lateral_ventricle + v_csf_tfv)
   })
 }

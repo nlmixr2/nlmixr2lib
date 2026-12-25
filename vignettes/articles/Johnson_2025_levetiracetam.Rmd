@@ -205,7 +205,7 @@ ev_s6 <- do.call(rbind, lapply(seq_len(nrow(s6)), function(i) {
 cl_s6 <- as.data.frame(rxode2::rxSolve(mod, ev_s6, returnType = "data.frame"))
 
 s6_cmp <- s6 |>
-  dplyr::left_join(cl_s6 |> dplyr::select(id, cl, cl_renal, cl_nonren), by = "id") |>
+  dplyr::left_join(cl_s6 |> dplyr::select(id, cl, cl_renal, cl_nonrenal), by = "id") |>
   dplyr::mutate(
     model_ml_min_kg = cl / WT_BIRTH * 1000 / 60,
     pct_diff = 100 * (model_ml_min_kg / paper_ml_min_kg - 1)
@@ -215,7 +215,7 @@ knitr::kable(
   s6_cmp |>
     dplyr::transmute(
       GA, pna_d, WT_BIRTH,
-      renal = round(cl_renal, 3), metabolic = round(cl_nonren, 3),
+      renal = round(cl_renal, 3), metabolic = round(cl_nonrenal, 3),
       model = round(model_ml_min_kg, 2), paper = paper_ml_min_kg,
       pct = round(pct_diff, 1)
     ) |>

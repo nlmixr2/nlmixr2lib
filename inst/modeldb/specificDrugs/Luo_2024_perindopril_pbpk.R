@@ -147,7 +147,7 @@ Luo_2024_perindopril_pbpk <- function() {
     # ================= PERINDOPRIL (parent prodrug) =================
     # Luo 2024 Table 2. Clearances converted mL/min -> L/min.
     lcl_int_h            <- fixed(log(1.01115));      label("perindopril hepatic CES1 intrinsic clearance (L/min)")  # Table 2: CLint 1011.15 mL/min [ref 68] (CES1-mediated)
-    lcl_int_k            <- fixed(log(0.1302));       label("perindopril renal intrinsic clearance (L/min)")  # Table 2: CLint,K 130.2 mL/min [ref 71]
+    lclint_renal            <- fixed(log(0.1302));       label("perindopril renal intrinsic clearance (L/min)")  # Table 2: CLint,K 130.2 mL/min [ref 71]
     lvc                  <- fixed(log(13.119));       label("perindopril systemic apparent volume of distribution (L)")  # Table 2: Vsys 13.119 L [ref 70] (footnote g)
     lk12                 <- fixed(log(0.0028));       label("perindopril central -> peripheral1 rate K12 (1/min)")  # Table 2: K12 0.0028 1/min [ref 70] (footnote g)
     lk21                 <- fixed(log(0.0024));       label("perindopril peripheral1 -> central rate K21 (1/min)")  # Table 2: K21 0.0024 1/min [ref 70] (footnote g)
@@ -161,7 +161,7 @@ Luo_2024_perindopril_pbpk <- function() {
 
     # ================= PERINDOPRILAT (active metabolite) =================
     # Luo 2024 Table 2, perindoprilat row.
-    lcl_int_k_perat      <- fixed(log(0.23178));      label("perindoprilat renal intrinsic clearance (L/min)")  # Table 2: CLint,K 231.78 mL/min [ref 74]
+    lclint_renal_perat      <- fixed(log(0.23178));      label("perindoprilat renal intrinsic clearance (L/min)")  # Table 2: CLint,K 231.78 mL/min [ref 74]
     lvc_perat            <- fixed(log(53.44));        label("perindoprilat systemic apparent volume of distribution (L)")  # Table 2: Vsys 53.44 L [ref 73] (footnote f)
     lk12_perat           <- fixed(log(0.271));        label("perindoprilat central -> peripheral1 rate K12 (1/min)")  # Table 2: K12 0.271 1/min [ref 73] (footnote f)
     lk21_perat           <- fixed(log(0.0996));       label("perindoprilat peripheral1 -> central rate K21 (1/min)")  # Table 2: K21 0.0996 1/min [ref 73] (footnote f)
@@ -248,7 +248,7 @@ Luo_2024_perindopril_pbpk <- function() {
     fu_b_i   <- fu_p_i / bpr
     v_sys    <- exp(lvc) * (fu_p_i / fu_p)
     cl_int_h <- exp(lcl_int_h) * f_ces1 * f_liver
-    cl_int_k <- exp(lcl_int_k) * r_gfr
+    clint_renal <- exp(lclint_renal) * r_gfr
     cl_int_ugt <- exp(lcl_int_ugt) * f_other * f_liver          # Eq 2 (non-CES1 hepatic route)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
@@ -262,7 +262,7 @@ Luo_2024_perindopril_pbpk <- function() {
     fu_p_i_perat  <- 1 / (1 + (1 - fu_p_perat) * r_alb / fu_p_perat)
     fu_b_i_perat  <- fu_p_i_perat / bpr_perat
     v_sys_perat   <- exp(lvc_perat) * (fu_p_i_perat / fu_p_perat)
-    cl_int_k_perat <- exp(lcl_int_k_perat) * r_gfr
+    clint_renal_perat <- exp(lclint_renal_perat) * r_gfr
     k12_perat <- exp(lk12_perat)
     k21_perat <- exp(lk21_perat)
 
@@ -322,7 +322,7 @@ Luo_2024_perindopril_pbpk <- function() {
 
     d/dt(liver) <- q_pv * c_pv + q_ha * c_sys - q_liver * eff_liver - hydrolysis - ugt_loss
 
-    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_b_i * cl_int_k) * eff_kid
+    d/dt(kidney) <- q_kid * c_sys - (q_kid + fu_b_i * clint_renal) * eff_kid
 
     d/dt(central) <- q_liver * eff_liver + q_kid * eff_kid -
                      (q_ha + q_kid) * c_sys - q_gut * c_sys +
@@ -341,7 +341,7 @@ Luo_2024_perindopril_pbpk <- function() {
                       q_liver * eff_liver_perat
 
     d/dt(kidney_perat) <- q_kid * c_sys_perat -
-                       (q_kid + fu_b_i_perat * cl_int_k_perat) * eff_kid_perat
+                       (q_kid + fu_b_i_perat * clint_renal_perat) * eff_kid_perat
 
     d/dt(central_perat) <- q_liver * eff_liver_perat + q_kid * eff_kid_perat -
                         (q_ha + q_kid) * c_sys_perat - q_gut * c_sys_perat +

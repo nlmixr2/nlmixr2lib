@@ -218,7 +218,7 @@ Han_2025_midazolam_pbpk <- function() {
     kp_other   <- fixed(0.001);   label("midazolam rest-of-body:plasma partition coefficient Kt:p (unitless)")  # Table S1, ROB (footnote a: assumed, not calculated; identical in the deposited S2 script)
     lbpr       <- fixed(log(0.6));    label("midazolam blood:plasma concentration ratio Rb (unitless)")  # Table S1, Rb [ref 3]; Phoenix control stream tvRb = 0.6
     lfu_p      <- fixed(log(0.044));  label("midazolam fraction unbound in adult plasma (unitless)")     # Table S1, fu,p [ref 14]; Phoenix control stream tvfub = 0.044
-    lcl_int_h  <- fixed(log(0.389));  label("midazolam CYP3A4 hepatic intrinsic clearance; per mg microsomal protein (mL/min/mg)")  # Table S1, CLint [ref 17]; Phoenix control stream tvClint = 0.389
+    lclint_hepatic  <- fixed(log(0.389));  label("midazolam CYP3A4 hepatic intrinsic clearance; per mg microsomal protein (mL/min/mg)")  # Table S1, CLint [ref 17]; Phoenix control stream tvClint = 0.389
     lpeff      <- fixed(log(0.0264)); label("midazolam effective intestinal permeability Peff (cm/min)")  # Table S1, Peff [ref 3]; reported for midazolam only; Phoenix control stream tvPeff1 = 0.0264
 
     # ================= System parameters carrying between-subject variability =================
@@ -259,7 +259,7 @@ Han_2025_midazolam_pbpk <- function() {
     # intravenous 5 mg). Derived, not printed: see the vignette Errata.
     etalbpr       ~ fixed(0.05415);  label("IIV on blood:plasma ratio Rb (variance, log scale)")
     etalfu_p      ~ fixed(0.05415);  label("IIV on fraction unbound in plasma (variance, log scale)")
-    etalcl_int_h  ~ fixed(0.05415);  label("IIV on hepatic intrinsic clearance (variance, log scale)")
+    etalclint_hepatic  ~ fixed(0.05415);  label("IIV on hepatic intrinsic clearance (variance, log scale)")
     etalpeff      ~ fixed(0.05415);  label("IIV on effective intestinal permeability (variance, log scale)")
     etalpbsf      ~ fixed(0.05415);  label("IIV on hepatic microsomal protein scaling factor (variance, log scale)")
     etalcl_gw1    ~ fixed(0.05415);  label("IIV on duodenal wall intrinsic clearance (variance, log scale)")
@@ -292,7 +292,7 @@ Han_2025_midazolam_pbpk <- function() {
     # rxode2::zeroRe() recovers it exactly.
     bpr      <- exp(lbpr + etalbpr)
     fu_p     <- exp(lfu_p + etalfu_p)
-    cl_int_l <- exp(lcl_int_h + etalcl_int_h)
+    cl_int_l <- exp(lclint_hepatic + etalclint_hepatic)
     peff     <- exp(lpeff + etalpeff)
     pbsf     <- exp(lpbsf + etalpbsf)
 
@@ -508,7 +508,7 @@ Han_2025_midazolam_pbpk <- function() {
     # weight rather than from the adult PBSF -- are scaled by the same draw.
     # pbsf_scl is 1 at eta = 0, so the typical-value model is unchanged.
     pbsf_scl <- pbsf / 64220
-    cl_int_h <- is_ped * (cl_int_l * r_cyp_ped * mppgl_ped * wp_liver * pbsf_scl) +
+    clint_hepatic <- is_ped * (cl_int_l * r_cyp_ped * mppgl_ped * wp_liver * pbsf_scl) +
                 is_adl * (cl_int_l * pbsf) +
                 is_ger * (cl_int_l * r_cyp_ger * mppgl_ger * wg_liver * pbsf_scl)
 
@@ -636,7 +636,7 @@ Han_2025_midazolam_pbpk <- function() {
                      q_spleen * c_spleen / kb_spleen +
                      q_ha * c_arteria -
                      q_liver * c_liver / kb_liver -
-                     cl_int_h * fu_b * c_liver / kb_liver                               # Eq S6
+                     clint_hepatic * fu_b * c_liver / kb_liver                               # Eq S6
     d/dt(muscle)   = q_muscle * c_arteria - q_muscle * c_muscle / kb_muscle             # Eq S1
     d/dt(skin)     = q_skin * c_arteria - q_skin * c_skin / kb_skin                     # Eq S1
     d/dt(adipose)  = q_adipos * c_arteria - q_adipos * c_adipose / kb_adipose           # Eq S1

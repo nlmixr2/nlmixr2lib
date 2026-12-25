@@ -154,7 +154,7 @@ Cirincione_2018_apixaban_asian_subgroups <- function() {
     label("Absorption rate constant; ka (1/h)")
     lcl_renal <- log(1.60)
     label("Apparent renal clearance at the reference cCrCL of 80 mL/min; CLR/F (L/h)")
-    lcl_nonren <- log(2.02)
+    lcl_nonrenal <- log(2.02)
     label("Apparent nonrenal clearance for the reference 65-year-old male; CLNR/F (L/h)")
     lvc <- log(30.0)
     label("Apparent central volume of distribution for the reference 70-kg healthy subject; Vc/F (L)")
@@ -170,9 +170,9 @@ Cirincione_2018_apixaban_asian_subgroups <- function() {
     label("Fractional change in ka for an evening dose vs a morning or afternoon dose; theta10 (unitless)")
     e_crcl_cl_renal <- fixed(1)
     label("Power exponent on (cCrCL capped at 150 / 80) for CLR/F; theta7 (unitless)")
-    e_age_cl_nonren <- -0.414
+    e_age_cl_nonrenal <- -0.414
     label("Power exponent on (AGE / 65) for CLNR/F; theta14 (unitless)")
-    e_sexf_cl_nonren <- -0.227
+    e_sexf_cl_nonrenal <- -0.227
     label("Fractional change in CLNR/F for female vs male; theta15 (unitless)")
     e_race_japanese_cl <- -0.151
     label("Fractional change in total CL/F for Japanese vs non-Asian; theta24 (unitless)")
@@ -232,13 +232,13 @@ Cirincione_2018_apixaban_asian_subgroups <- function() {
     cl_renal <- exp(lcl_renal) * (crclEff / 80)^e_crcl_cl_renal
 
     # Nonrenal clearance arm, Table S2 Eq. [1c].
-    cl_nonren <- exp(lcl_nonren) * (AGE / 65)^e_age_cl_nonren *
-      (1 + e_sexf_cl_nonren * SEXF)
+    cl_nonrenal <- exp(lcl_nonrenal) * (AGE / 65)^e_age_cl_nonrenal *
+      (1 + e_sexf_cl_nonrenal * SEXF)
 
     # Total apparent clearance, Table S2 Eq. [1d]. The three mutually
     # exclusive Asian indicators replace the single Asian effect of the
     # stage 2 final model; all three zero selects the non-Asian reference.
-    cl <- (cl_renal + cl_nonren) *
+    cl <- (cl_renal + cl_nonrenal) *
       (1 + e_race_asian_oth_cl * RACE_ASIAN_OTH) *
       (1 + e_race_japanese_cl * RACE_JAPANESE) *
       (1 + e_race_korean_cl * RACE_KOREAN) *

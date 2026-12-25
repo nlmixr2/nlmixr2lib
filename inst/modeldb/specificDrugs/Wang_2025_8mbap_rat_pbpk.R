@@ -115,10 +115,10 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     "k_int_transit",
     "k_iv_needle",
     "k_trachea",
-    "lpc_rapid",
-    "lpc_rapid_3oh8mbap",
-    "lpc_slow",
-    "lpc_slow_3oh8mbap",
+    "lpc_rapidly_perfused",
+    "lpc_rapidly_perfused_3oh8mbap",
+    "lpc_slowly_perfused",
+    "lpc_slowly_perfused_3oh8mbap",
     "msl",
     "papp_caco2_log10",
     "sa_int_seg",
@@ -262,9 +262,9 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     label("Liver-to-blood partition coefficient of 8-MBaP PL8MBaP (unitless)") # Table 2 & Suppl. 1: PL8MBaP = 12.85
     lpc_lung <- fixed(log(14.65))
     label("Lung-to-blood partition coefficient of 8-MBaP PLu8MBaP (unitless)") # Table 2 & Suppl. 1: PLu8MBaP = 14.65
-    lpc_rapid <- fixed(log(12.85))
+    lpc_rapidly_perfused <- fixed(log(12.85))
     label("Rapidly perfused tissue-to-blood partition coefficient of 8-MBaP PR8MBaP (unitless)") # Table 2 & Suppl. 1: PR8MBaP = 12.85
-    lpc_slow <- fixed(log(7.13))
+    lpc_slowly_perfused <- fixed(log(7.13))
     label("Slowly perfused tissue-to-blood partition coefficient of 8-MBaP PS8MBaP (unitless)") # Table 2 & Suppl. 1: PS8MBaP = 7.13
 
     lpc_fat_3oh8mbap <- fixed(log(392.83))
@@ -273,9 +273,9 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     label("Liver-to-blood partition coefficient of 3-OH-8-MBaP PL3OH8MBaP (unitless)") # Table 2 & Suppl. 1: PL3OH8MBaP = 12.55
     lpc_lung_3oh8mbap <- fixed(log(14.31))
     label("Lung-to-blood partition coefficient of 3-OH-8-MBaP PLu3OH8MBaP (unitless)") # Table 2 & Suppl. 1: PLu3OH8MBaP = 14.31
-    lpc_rapid_3oh8mbap <- fixed(log(12.55))
+    lpc_rapidly_perfused_3oh8mbap <- fixed(log(12.55))
     label("Rapidly perfused tissue-to-blood partition coefficient of 3-OH-8-MBaP PR3OH8MBaP (unitless)") # Table 2 & Suppl. 1: PR3OH8MBaP = 12.55
-    lpc_slow_3oh8mbap <- fixed(log(6.98))
+    lpc_slowly_perfused_3oh8mbap <- fixed(log(6.98))
     label("Slowly perfused tissue-to-blood partition coefficient of 3-OH-8-MBaP PS3OH8MBaP (unitless)") # Table 2 & Suppl. 1: PS3OH8MBaP = 6.98
 
     # ------------------------------------------------------------------
@@ -334,14 +334,14 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     pc_fat <- exp(lpc_fat)
     pc_liver <- exp(lpc_liver)
     pc_lung <- exp(lpc_lung)
-    pc_rapid <- exp(lpc_rapid)
-    pc_slow <- exp(lpc_slow)
+    pc_rapidly_perfused <- exp(lpc_rapidly_perfused)
+    pc_slowly_perfused <- exp(lpc_slowly_perfused)
 
     pc_fat_3oh <- exp(lpc_fat_3oh8mbap)
     pc_liver_3oh <- exp(lpc_liver_3oh8mbap)
     pc_lung_3oh <- exp(lpc_lung_3oh8mbap)
-    pc_rapid_3oh <- exp(lpc_rapid_3oh8mbap)
-    pc_slow_3oh <- exp(lpc_slow_3oh8mbap)
+    pc_rapid_3oh <- exp(lpc_rapidly_perfused_3oh8mbap)
+    pc_slow_3oh <- exp(lpc_slowly_perfused_3oh8mbap)
 
     # Tissue volumes (L, assuming 1 kg/L density; Suppl. 1 lines 20-48)
     f_vol_rapid <- 1 - (f_vol_fat + f_vol_liver + f_vol_lung +
@@ -393,9 +393,9 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     c_fat <- fat / v_fat
     cv_fat <- c_fat / pc_fat
     c_rapid <- rapidly_perfused / v_rapid
-    cv_rapid <- c_rapid / pc_rapid
+    cv_rapid <- c_rapid / pc_rapidly_perfused
     c_slow <- slowly_perfused / v_slow
-    cv_slow <- c_slow / pc_slow
+    cv_slow <- c_slow / pc_slowly_perfused
     c_lung <- lung / v_lung
     cv_lung <- c_lung / pc_lung
     Cven_8mbap <- venous / v_venous

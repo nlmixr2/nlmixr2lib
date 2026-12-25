@@ -121,14 +121,14 @@ Kong_2020_vonoprazan_dog_pbpk <- function() {
 
     # Stomach wall: vascular (V1) and extravascular (V2) spaces, Eqs 12-13.
     v_vp_stomach <- fixed(4.6);  label("Stomach vascular volume V1 (mL)")      # Methods 'PBPK model development': dog V1 4.6 mL
-    v_ev_stomach <- fixed(19.4); label("Stomach extravascular volume V2 (mL)") # Methods: dog V2 19.4 mL (V1 + V2 = Table 1 Stomach volume)
+    v_stomach_extravascular <- fixed(19.4); label("Stomach extravascular volume V2 (mL)") # Methods: dog V2 19.4 mL (V1 + V2 = Table 1 Stomach volume)
 
     # Gut-wall (enterocyte) segments, Eq 20.
-    v_gw_duodenum <- fixed(18);   label("Duodenum wall volume (mL)")  # Table 1 Duodenum
-    v_gw_jejunum  <- fixed(120);  label("Jejunum wall volume (mL)")   # Table 1 Jejunum
-    v_gw_ileum    <- fixed(6);  label("Ileum wall volume (mL)")     # Table 1 Ileum
-    v_gw_cecum    <- fixed(13);  label("Cecum wall volume (mL)")     # Table 1 Cecum
-    v_gw_colon    <- fixed(46); label("Colon wall volume (mL)")     # Table 1 Colon
+    v_duodenum_wall <- fixed(18);   label("Duodenum wall volume (mL)")  # Table 1 Duodenum
+    v_jejunum_wall  <- fixed(120);  label("Jejunum wall volume (mL)")   # Table 1 Jejunum
+    v_ileum_wall    <- fixed(6);  label("Ileum wall volume (mL)")     # Table 1 Ileum
+    v_cecum_wall    <- fixed(13);  label("Cecum wall volume (mL)")     # Table 1 Cecum
+    v_colon_wall    <- fixed(46); label("Colon wall volume (mL)")     # Table 1 Colon
 
     q_co      <- fixed(968.33);    label("Cardiac output = lung blood flow (mL/min)") # Table 1 Lungs blood flow; supplement tvQtotal
     q_heart   <- fixed(43.3);     label("Heart blood flow (mL/min)")    # Table 1 Heart
@@ -141,11 +141,11 @@ Kong_2020_vonoprazan_dog_pbpk <- function() {
     q_stomach <- fixed(10);   label("Stomach blood flow (mL/min)")  # Table 1 Stomach
     q_liver   <- fixed(323.33); label("Total liver (portal + hepatic-artery) blood flow (mL/min)") # Table 1 Liver; supplement liver outflow (Qliver + Qstomach + Qg1..Qg5 + Qspleen)
     q_other   <- fixed(48.33);     label("Rest-of-body blood flow (mL/min)") # Table 1 Rest of body
-    q_gw_duodenum <- fixed(13.5); label("Duodenum wall blood flow (mL/min)") # Table 1 Duodenum
-    q_gw_jejunum  <- fixed(90); label("Jejunum wall blood flow (mL/min)")  # Table 1 Jejunum
-    q_gw_ileum    <- fixed(4); label("Ileum wall blood flow (mL/min)")    # Table 1 Ileum
-    q_gw_cecum    <- fixed(90.5);  label("Cecum wall blood flow (mL/min)")    # Table 1 Cecum
-    q_gw_colon    <- fixed(57); label("Colon wall blood flow (mL/min)")    # Table 1 Colon
+    q_duodenum_wall <- fixed(13.5); label("Duodenum wall blood flow (mL/min)") # Table 1 Duodenum
+    q_jejunum_wall  <- fixed(90); label("Jejunum wall blood flow (mL/min)")  # Table 1 Jejunum
+    q_ileum_wall    <- fixed(4); label("Ileum wall blood flow (mL/min)")    # Table 1 Ileum
+    q_cecum_wall    <- fixed(90.5);  label("Cecum wall blood flow (mL/min)")    # Table 1 Cecum
+    q_colon_wall    <- fixed(57); label("Colon wall blood flow (mL/min)")    # Table 1 Colon
 
     # ---- Tissue-to-plasma partition coefficients (Table 1 'Kt:p') ---------
     # Rat values scaled by fu/fu_rat (Methods). The liver value already
@@ -200,8 +200,8 @@ Kong_2020_vonoprazan_dog_pbpk <- function() {
     # ================= Derived quantities ================================
     # Hepatic-artery flow closes the Table 1 liver flow (supplement code
     # 'Qliver' = 300 mL/min for the human).
-    q_ha <- q_liver - q_stomach - q_spleen - q_gw_duodenum - q_gw_jejunum -
-      q_gw_ileum - q_gw_cecum - q_gw_colon
+    q_ha <- q_liver - q_stomach - q_spleen - q_duodenum_wall - q_jejunum_wall -
+      q_ileum_wall - q_cecum_wall - q_colon_wall
 
     # Segmental absorption rate constants, Eq 17 (ka,i = 2 Peff / r_i).
     ka_duodenum <- 2 * peff / r_duodenum
@@ -215,7 +215,7 @@ Kong_2020_vonoprazan_dog_pbpk <- function() {
     c_venous   <- venous / v_venous
     c_arterial <- arterial / v_arterial
     c_vp_stomach <- vp_stomach / v_vp_stomach
-    c_ev_stomach <- ev_stomach / v_ev_stomach
+    c_ev_stomach <- ev_stomach / v_stomach_extravascular
 
     # Emergent venous-blood concentrations of each perfusion-limited tissue
     # (C_t / (Kt:p / Rb), Eq 2).
@@ -229,11 +229,11 @@ Kong_2020_vonoprazan_dog_pbpk <- function() {
     cv_spleen  <- spleen  / v_spleen  / (kp_spleen  / bpr)
     cv_liver   <- liver   / v_liver   / (kp_liver   / bpr)
     cv_other   <- other   / v_other   / (kp_other   / bpr)
-    cv_gw_duodenum <- gw_duodenum / v_gw_duodenum / (kp_gw / bpr)
-    cv_gw_jejunum  <- gw_jejunum  / v_gw_jejunum  / (kp_gw / bpr)
-    cv_gw_ileum    <- gw_ileum    / v_gw_ileum    / (kp_gw / bpr)
-    cv_gw_cecum    <- gw_cecum    / v_gw_cecum    / (kp_gw / bpr)
-    cv_gw_colon    <- gw_colon    / v_gw_colon    / (kp_gw / bpr)
+    cv_gw_duodenum <- gw_duodenum / v_duodenum_wall / (kp_gw / bpr)
+    cv_gw_jejunum  <- gw_jejunum  / v_jejunum_wall  / (kp_gw / bpr)
+    cv_gw_ileum    <- gw_ileum    / v_ileum_wall    / (kp_gw / bpr)
+    cv_gw_cecum    <- gw_cecum    / v_cecum_wall    / (kp_gw / bpr)
+    cv_gw_colon    <- gw_colon    / v_colon_wall    / (kp_gw / bpr)
 
     # ================= Hepatic metabolism (Eq 9) =========================
     # Unbound liver concentration as coded in the supplement
@@ -252,11 +252,11 @@ Kong_2020_vonoprazan_dog_pbpk <- function() {
     d/dt(colon)    <- ktr_cecum * cecum - ktr_colon * colon
 
     # ================= Gut wall (Eq 20) ==================================
-    d/dt(gw_duodenum) <- q_gw_duodenum * c_arterial + ka_duodenum * duodenum - q_gw_duodenum * cv_gw_duodenum
-    d/dt(gw_jejunum)  <- q_gw_jejunum  * c_arterial + ka_jejunum  * jejunum  - q_gw_jejunum  * cv_gw_jejunum
-    d/dt(gw_ileum)    <- q_gw_ileum    * c_arterial + ka_ileum    * ileum    - q_gw_ileum    * cv_gw_ileum
-    d/dt(gw_cecum)    <- q_gw_cecum    * c_arterial - q_gw_cecum * cv_gw_cecum
-    d/dt(gw_colon)    <- q_gw_colon    * c_arterial - q_gw_colon * cv_gw_colon
+    d/dt(gw_duodenum) <- q_duodenum_wall * c_arterial + ka_duodenum * duodenum - q_duodenum_wall * cv_gw_duodenum
+    d/dt(gw_jejunum)  <- q_jejunum_wall  * c_arterial + ka_jejunum  * jejunum  - q_jejunum_wall  * cv_gw_jejunum
+    d/dt(gw_ileum)    <- q_ileum_wall    * c_arterial + ka_ileum    * ileum    - q_ileum_wall    * cv_gw_ileum
+    d/dt(gw_cecum)    <- q_cecum_wall    * c_arterial - q_cecum_wall * cv_gw_cecum
+    d/dt(gw_colon)    <- q_colon_wall    * c_arterial - q_colon_wall * cv_gw_colon
 
     # ================= Stomach wall, permeability-limited (Eqs 12-13) ====
     d/dt(vp_stomach) <- q_stomach * (c_arterial - c_vp_stomach) -
@@ -282,7 +282,7 @@ Kong_2020_vonoprazan_dog_pbpk <- function() {
     # published oral predictions exactly (see the vignette Errata).
     d/dt(liver) <- q_ha * c_arterial +
       q_stomach * c_vp_stomach / (kp_stomach / bpr) +
-      q_gw_duodenum * cv_gw_duodenum + q_gw_jejunum * cv_gw_jejunum + q_gw_ileum * cv_gw_ileum +
+      q_duodenum_wall * cv_gw_duodenum + q_jejunum_wall * cv_gw_jejunum + q_ileum_wall * cv_gw_ileum +
       q_spleen * cv_spleen -
       q_liver * cv_liver - met_liver
 

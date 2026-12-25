@@ -604,8 +604,8 @@ run_csf <- function(dp, fv, fq) {
   mod <- rxode2::ini(
     base_csf,
     mwt = dp$mwt, logp = dp$logp, pka = dp$pka, pkb = dp$pkb,
-    kpuu_ecf = dp$kp_ecf, kpuu_lv = dp$kp_lv, kpuu_cm = dp$kp_cm,
-    v_lv = 20 * fv, v_tfv = 3 * fv, v_cm = 1 * fv, v_sas = 116 * fv,
+    kpuu_ecf = dp$kp_ecf, kpuu_lateral_ventricle = dp$kp_lv, kpuu_cisterna_magna = dp$kp_cm,
+    v_lateral_ventricle = 20 * fv, v_third_fourth_ventricle = 3 * fv, v_cisterna_magna = 1 * fv, v_subarachnoid_space = 116 * fv,
     q_csf = 0.42 * fq
   )
   ev <- make_events(1L, 1000 * 1e6, 0, c(seq(1, 20, by = 1), seq(25, 400, by = 5)))

@@ -131,10 +131,10 @@ Yamamoto_2017_paliperidone_rat_pbpk <- function() {
     v_ecf <- fixed(290 / 1000);  label("Brain extracellular fluid volume (mL)")  # Table 3: 290 uL
     v_icf <- fixed(1440 / 1000); label("Brain intracellular fluid volume (mL)")  # Table 3: 1440 uL
     v_lys <- fixed(18 / 1000);   label("Total lysosomal volume (mL)")  # Table 3: 18 uL (1:80 of brain ICF)
-    v_lv  <- fixed(50 / 1000);   label("Lateral-ventricle CSF volume (mL)")  # Table 3: 50 uL
-    v_tfv <- fixed(50 / 1000);   label("Third + fourth ventricle CSF volume (mL)")  # Table 3: 50 uL
-    v_cm  <- fixed(17 / 1000);   label("Cisterna-magna CSF volume (mL)")  # Table 3: 17 uL
-    v_sas <- fixed(180 / 1000);  label("Subarachnoid-space CSF volume (mL)")  # Table 3: 180 uL
+    v_lateral_ventricle  <- fixed(50 / 1000);   label("Lateral-ventricle CSF volume (mL)")  # Table 3: 50 uL
+    v_third_fourth_ventricle <- fixed(50 / 1000);   label("Third + fourth ventricle CSF volume (mL)")  # Table 3: 50 uL
+    v_cisterna_magna  <- fixed(17 / 1000);   label("Cisterna-magna CSF volume (mL)")  # Table 3: 17 uL
+    v_subarachnoid_space <- fixed(180 / 1000);  label("Subarachnoid-space CSF volume (mL)")  # Table 3: 180 uL
     v_mv  <- fixed(60 / 1000);   label("Brain microvascular volume (mL)")  # Table 3: 60 uL
 
     q_brain <- fixed(1.2);    label("Cerebral blood flow (mL/min)")  # Table 3
@@ -198,10 +198,10 @@ Yamamoto_2017_paliperidone_rat_pbpk <- function() {
     C_ECF <- brain_ecf / v_ecf
     C_ICF <- brain_icf / v_icf
     C_LYS <- brain_lysosome / v_lys
-    C_LV  <- brain_csf_lv / v_lv
-    C_TFV <- brain_csf_tfv / v_tfv
-    C_CM  <- brain_csf_cm / v_cm
-    C_SAS <- brain_csf_sas / v_sas
+    C_LV  <- brain_csf_lv / v_lateral_ventricle
+    C_TFV <- brain_csf_tfv / v_third_fourth_ventricle
+    C_CM  <- brain_csf_cm / v_cisterna_magna
+    C_SAS <- brain_csf_sas / v_subarachnoid_space
 
     # ---- 5. Plasma disposition (control stream $DES, DADT(1)-DADT(3)) ----
     d/dt(central) <- -(cl / vc) * central -

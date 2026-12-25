@@ -126,7 +126,7 @@ MOIE, Figure 8).
 
 ```{r life-stage-table}
 phys_stages <- tibble::tribble(
-  ~stage, ~WT, ~hct, ~fvol_blood, ~fvol_fat, ~fvol_brain, ~fvol_liver, ~fvol_rapid, ~fvol_gut, ~tidal_vol, ~dead_space, ~breath_freq, ~fq_fat, ~fq_brain, ~fq_liver, ~fq_slow,
+  ~stage, ~WT, ~hct, ~fvol_blood, ~fvol_fat, ~fvol_brain, ~fvol_liver, ~fvol_rapidly_perfused, ~fvol_gut, ~tidal_vol, ~dead_space, ~breath_freq, ~fq_fat, ~fq_brain, ~fq_liver, ~fq_slowly_perfused,
   "Adult (reference)", 70.00, 0.400, 0.0790, 0.214, 0.020, 0.0260, 0.0170, 0.0170, 1.16, 0.140, 900, 0.050, 0.1200, 0.227, 0.3250,
   "6-year-old",        21.60, 0.370, 0.0742, 0.269, 0.058, 0.0255, 0.0392, 0.0151, 0.28, 0.054, 817, 0.057, 0.2923, 0.226, 0.2187,
   "1-year-old",        10.14, 0.359, 0.0792, 0.373, 0.081, 0.0301, 0.0341, 0.0131, 0.13, 0.020, 350, 0.076, 0.4131, 0.222, 0.1100
@@ -557,9 +557,9 @@ rtruncnorm <- function(n, sd, bound) {
 
 make_mc_params <- function(stage_row, n = 100L) {
   p0 <- base_p
-  stage_cols <- c("hct", "fvol_blood", "fvol_fat", "fvol_brain", "fvol_liver", "fvol_rapid",
+  stage_cols <- c("hct", "fvol_blood", "fvol_fat", "fvol_brain", "fvol_liver", "fvol_rapidly_perfused",
                   "fvol_gut", "tidal_vol", "dead_space", "breath_freq",
-                  "fq_fat", "fq_brain", "fq_liver", "fq_slow")
+                  "fq_fat", "fq_brain", "fq_liver", "fq_slowly_perfused")
   for (nm in stage_cols) p0[nm] <- stage_row[[nm]]
   pmat <- as.data.frame(matrix(rep(p0, each = n), nrow = n))
   names(pmat) <- names(p0)
@@ -582,19 +582,19 @@ make_mc_params <- function(stage_row, n = 100L) {
   u_kfec <- exp(rtruncnorm(n, 0.4, 1.2))
 
   pmat$fu_plasma <- pmat$fu_plasma * u_fu
-  pmat$pc_rapid  <- pmat$pc_rapid  * u_prp
-  pmat$pc_slow   <- pmat$pc_slow   * u_psp
+  pmat$pc_rapidly_perfused  <- pmat$pc_rapidly_perfused  * u_prp
+  pmat$pc_slowly_perfused   <- pmat$pc_slowly_perfused   * u_psp
   pmat$cl_gut_tprm <- pmat$cl_gut_tprm * u_clg
   for (s in c("dlm", "ccyf", "tcyf", "ccpm", "tcpm", "cprm", "tprm")) {
     pmat[[paste0("pc_brain_", s)]] <- pmat[[paste0("pc_brain_", s)]] * u_pbrn
     pmat[[paste0("pc_fat_", s)]]   <- pmat[[paste0("pc_fat_", s)]]   * u_pfat
     pmat[[paste0("pc_gut_", s)]]   <- pmat[[paste0("pc_gut_", s)]]   * u_pgi
     pmat[[paste0("pc_liver_", s)]] <- pmat[[paste0("pc_liver_", s)]] * u_pliv
-    pmat[[paste0("pc_ve_", s)]]    <- pmat[[paste0("pc_ve_", s)]]    * u_pve
+    pmat[[paste0("kp_viable_epidermis_", s)]]    <- pmat[[paste0("kp_viable_epidermis_", s)]]    * u_pve
     pmat[[paste0("pa_brain_", s)]] <- pmat[[paste0("pa_brain_", s)]] * u_pab
     pmat[[paste0("pa_fat_", s)]]   <- pmat[[paste0("pa_fat_", s)]]   * u_paf
     pmat[[paste0("pa_slow_", s)]]  <- pmat[[paste0("pa_slow_", s)]]  * u_pasp
-    pmat[[paste0("cl_liv_", s)]]   <- pmat[[paste0("cl_liv_", s)]]   * u_cll
+    pmat[[paste0("clint_hepatic_", s)]]   <- pmat[[paste0("clint_hepatic_", s)]]   * u_cll
     pmat[[paste0("ka_", s)]]       <- pmat[[paste0("ka_", s)]]       * u_ka
     pmat[[paste0("kfec_", s)]]     <- pmat[[paste0("kfec_", s)]]     * u_kfec
   }
@@ -725,9 +725,9 @@ ev_child <- rxode2::et(amt = 0.01 * 21.6, cmt = "a_lumen_dlm") |>
 
 # Solve each life stage with its matching physiology
 p_6y_vec <- base_p
-for (nm in c("hct", "fvol_blood", "fvol_fat", "fvol_brain", "fvol_liver", "fvol_rapid",
+for (nm in c("hct", "fvol_blood", "fvol_fat", "fvol_brain", "fvol_liver", "fvol_rapidly_perfused",
              "fvol_gut", "tidal_vol", "dead_space", "breath_freq",
-             "fq_fat", "fq_brain", "fq_liver", "fq_slow")) {
+             "fq_fat", "fq_brain", "fq_liver", "fq_slowly_perfused")) {
   p_6y_vec[nm] <- st_6y[[nm]]
 }
 

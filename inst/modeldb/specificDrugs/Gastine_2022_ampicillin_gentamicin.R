@@ -153,7 +153,7 @@ Gastine_2022_ampicillin_gentamicin <- function() {
     label("Glomerular-filtration clearance shared by ampicillin and gentamicin, CLGFR, at 70 kg (L/h)")
     # Table 2 'CLGFR (L/h)' = 6.89 (RSE 8%); abstract '6.89 L/h/70 kg'
 
-    lcl_nonren <- log(5.3)
+    lcl_nonrenal <- log(5.3)
     label("Ampicillin non-filtration clearance, CLnon-GFR, at 70 kg (L/h)")
     # Table 2 'CLnon-GFR (L/h)' = 5.3 (RSE 11%); abstract '5.3 L/h/70 kg'
 
@@ -212,7 +212,7 @@ Gastine_2022_ampicillin_gentamicin <- function() {
     # ('covariance in the final model between the filtration and
     # non-filtration pathways was estimated to be low at 30%');
     # covariance = 0.30 * sqrt(0.13821727 * 0.18740528).
-    etalcl_renal + etalcl_nonren ~ c(
+    etalcl_renal + etalcl_nonrenal ~ c(
       0.13821727,
       0.048282897, 0.18740528
     ) # Table 2 IIV 38.5% (CLGFR) and 45.4% (CLnon-GFR); Discussion correlation 30%
@@ -248,10 +248,10 @@ Gastine_2022_ampicillin_gentamicin <- function() {
     # filtration clearance only (Discussion: 'added as a covariate on the
     # filtration-related clearance term only').
     cl_renal <- exp(lcl_renal + etalcl_renal) * (WT / 70)^e_wt_cl_q * f_pma * f_pna * f_creat
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren) * (WT / 70)^e_wt_cl_q
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * (WT / 70)^e_wt_cl_q
 
     # Ampicillin: total CL = filtration + non-filtration
-    cl <- cl_renal + cl_nonren
+    cl <- cl_renal + cl_nonrenal
     vc <- exp(lvc) * (WT / 70)^e_wt_vc_vp
 
     # Gentamicin: CL = filtration clearance alone

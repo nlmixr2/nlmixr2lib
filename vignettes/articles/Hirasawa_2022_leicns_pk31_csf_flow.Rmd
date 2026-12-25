@@ -251,7 +251,7 @@ gate1 <- lapply(af_models, function(nm) {
   s <- c(as.list(solve_typical(nm, rxode2::et(amt = 1, cmt = "central"), 1)[1, ]),
          as.list(typical_model(nm)$theta))
   sas <- if (!is.null(s$q_sas)) s$q_sas else s$q_sas_abs
-  a <- list(s$q_cpbf, s$q_ecf, s$kpuu_ecf, s$kpuu_lv, s$kpuu_cm, s$q_csf_ven_d,
+  a <- list(s$q_cpbf, s$q_ecf, s$kpuu_ecf, s$kpuu_lateral_ventricle, s$kpuu_cisterna_magna, s$q_csf_ven_d,
             s$Q_CSF_ven_U, s$q_csf_cis_d, s$Q_CSF_cis_U, sas, s$Qp_BCSFB, s$Qt_BCSFB,
             s$PHF_MV, s$PHF_CSF, 1)
   if (s$kpuu_ecf < 1) {
@@ -259,7 +259,7 @@ gate1 <- lapply(af_models, function(nm) {
   } else {
     bbb <- c(s$AF_BBB_in, af_bbb_in(s$q_brain, s$q_ecf, s$kpuu_ecf, s$Qp_BBB, s$Qt_BBB, s$PHF_MV, s$PHF_ECF, 1))
   }
-  if (s$kpuu_cm < 1) {
+  if (s$kpuu_cisterna_magna < 1) {
     lv <- c(s$AF_LV_ef, do.call(af_lv_ef, a))
     tfv <- c(s$AF_TFV_ef, do.call(af_tfv_ef, a))
   } else {
@@ -298,7 +298,7 @@ they do not reproduce the Table S2 values.
 
 ```{r gate2}
 kpuu_tab <- tibble::tribble(
-  ~molecule, ~kpuu_ecf, ~kpuu_cm,
+  ~molecule, ~kpuu_ecf, ~kpuu_cisterna_magna,
   "morphine-6-glucuronide", 0.36, 0.029,
   "morphine", 0.37, 0.20,
   "atenolol", 0.042, 0.51,
@@ -323,9 +323,9 @@ gate2 <- lapply(af_models, function(nm) {
   left_join(kpuu_tab, by = "molecule") |>
   mutate(variant = grepl("_bsc_|_periventricular_", model),
          `ECF err (%)` = 100 * (`ECF sim` / kpuu_ecf - 1),
-         `CM err (%)` = 100 * (`CM sim` / kpuu_cm - 1),
+         `CM err (%)` = 100 * (`CM sim` / kpuu_cisterna_magna - 1),
          model = sub("^Hirasawa_2022_(.*)_rat_pbpk$", "\\1", model)) |>
-  select(model, variant, kpuu_ecf, `ECF sim`, `ECF err (%)`, kpuu_cm, `LV sim`, `CM sim`, `CM err (%)`)
+  select(model, variant, kpuu_ecf, `ECF sim`, `ECF err (%)`, kpuu_cisterna_magna, `LV sim`, `CM sim`, `CM err (%)`)
 knitr::kable(gate2, digits = 4, caption = "Gate 2: steady-state unbound CNS-to-plasma ratios against Supplementary Table S2.")
 ```
 
@@ -334,7 +334,7 @@ base <- gate2[!gate2$variant, ]
 stopifnot(
   max(abs(base$`ECF err (%)`)) < 0.5,
   max(abs(base$`CM err (%)`)) < 0.5,
-  max(abs(base$`LV sim` / base$kpuu_cm - 1)) < 0.005
+  max(abs(base$`LV sim` / base$kpuu_cisterna_magna - 1)) < 0.005
 )
 ```
 
@@ -392,9 +392,9 @@ gate3 <- as.data.frame(nca) |>
   left_join(kpuu_tab, by = "molecule") |>
   mutate(`AUC ratio ECF` = ECF / plasma, `AUC ratio CM` = CM / plasma,
          `ECF err (%)` = 100 * (`AUC ratio ECF` / kpuu_ecf - 1),
-         `CM err (%)` = 100 * (`AUC ratio CM` / kpuu_cm - 1),
+         `CM err (%)` = 100 * (`AUC ratio CM` / kpuu_cisterna_magna - 1),
          model = sub("^Hirasawa_2022_(.*)_rat_pbpk$", "\\1", model)) |>
-  select(model, kpuu_ecf, `AUC ratio ECF`, `ECF err (%)`, kpuu_cm, `AUC ratio CM`, `CM err (%)`)
+  select(model, kpuu_ecf, `AUC ratio ECF`, `ECF err (%)`, kpuu_cisterna_magna, `AUC ratio CM`, `CM err (%)`)
 knitr::kable(gate3, digits = 4, caption = "Gate 3: PKNCA AUC ratios after an IV bolus against Supplementary Table S2.")
 ```
 

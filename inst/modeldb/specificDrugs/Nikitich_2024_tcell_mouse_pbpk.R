@@ -78,7 +78,7 @@ Nikitich_2024_tcell_mouse_pbpk <- function() {
     "lmu45",
     "lmu51",
     "lmu65",
-    "lv_regln",
+    "lv_lymph_node",
     "lvinf_thymus"
   )
 
@@ -211,7 +211,7 @@ Nikitich_2024_tcell_mouse_pbpk <- function() {
     label("Liver volume; V_liver (mL)") # Table 1 V_liver = 1.93 ml
     lv_lnode <- fixed(log(0.113))
     label("Generalized lymph-node volume; V_ln (mL)") # Table 1 V_ln = 0.113 ml
-    lv_regln <- fixed(log(0.00512))
+    lv_lymph_node <- fixed(log(0.00512))
     label("Regional lymph-node volume (mL)") # not printed in the source; back-solved by the maintainers from the Table 2 regional-LN AUC column (see vignette)
   })
 
@@ -244,7 +244,7 @@ Nikitich_2024_tcell_mouse_pbpk <- function() {
     v_spleen <- exp(lv_spleen)
     v_liver <- exp(lv_liver)
     v_lnode <- exp(lv_lnode)
-    v_regln <- exp(lv_regln)
+    v_lymph_node <- exp(lv_lymph_node)
 
     # Table 1 assumptions: kdel5 and kdel6 equal kdel3 (Results: "we assumed
     # the same value for these three parameters"); each delay outflow rate
@@ -314,13 +314,13 @@ Nikitich_2024_tcell_mouse_pbpk <- function() {
     Cliver <- t_liver / v_liver
     Cspleen <- t_spleen / v_spleen
     Clnode <- t_ln / v_lnode
-    Cregln <- t_regln / v_regln
+    Cregln <- t_regln / v_lymph_node
     Cex_blood <- tex_blood / v_blood
     Cex_lung <- tex_lung / v_lung
     Cex_liver <- (tex_liver + tex_del_liver) / v_liver
     Cex_spleen <- (tex_spleen + tex_del_spleen) / v_spleen
     Cex_lnode <- (tex_ln + tex_del_ln) / v_lnode
-    Cex_regln <- (tex_regln + tex_del_regln) / v_regln
+    Cex_regln <- (tex_regln + tex_del_regln) / v_lymph_node
 
     # No residual-error model: the source estimated a log-normal residual
     # error in Monolix but reports no magnitude, and there is no IIV.

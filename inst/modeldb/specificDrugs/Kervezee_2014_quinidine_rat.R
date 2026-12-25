@@ -210,10 +210,10 @@ Kervezee_2014_quinidine_rat <- function() {
     lvper2 <- log(7090);            label("Peripheral2 volume V_PER2 (mL)")               # Kervezee 2014 Table II: V_PER2 7.09 L = 7090 mL, RSE 17.3%
     lv_brain_deep  <- fixed(log(1.44));    label("Deep brain volume V_DBR (mL)")                  # Kervezee 2014 Table II: V_Deep Brain 1440 uL = 1.44 mL (physiological, fixed; Westerhout 2013 ref 38)
     lvecf  <- fixed(log(0.29));    label("Brain ECF volume V_ECF (mL)")                   # Kervezee 2014 Table II: V_ECF 290 uL = 0.29 mL (physiological, fixed; Westerhout 2013 ref 39)
-    lvlv   <- fixed(log(0.05));    label("CSF lateral-ventricle volume V_LV (mL)")        # Kervezee 2014 Table II: V_LV 50 uL = 0.05 mL (physiological, fixed; Westerhout 2013 refs 41, 42)
+    lv_lateral_ventricle   <- fixed(log(0.05));    label("CSF lateral-ventricle volume V_LV (mL)")        # Kervezee 2014 Table II: V_LV 50 uL = 0.05 mL (physiological, fixed; Westerhout 2013 refs 41, 42)
     lvtfv  <- fixed(log(0.05));    label("CSF third+fourth-ventricle volume V_TFV (mL)")  # Kervezee 2014 Table II: V_TFV 50 uL = 0.05 mL (physiological, fixed; Westerhout 2013 ref 43)
-    lvcm   <- fixed(log(0.017));   label("CSF cisterna-magna volume V_CM (mL)")           # Kervezee 2014 Table II: V_CM 17 uL = 0.017 mL (physiological, fixed; Westerhout 2013 refs 44, 45)
-    lvsas  <- fixed(log(0.18));    label("CSF subarachnoid-space volume V_SAS (mL)")      # Kervezee 2014 Table II: V_SAS 180 uL = 0.18 mL (physiological, fixed; Westerhout 2013 refs 40, 43)
+    lv_cisterna_magna   <- fixed(log(0.017));   label("CSF cisterna-magna volume V_CM (mL)")           # Kervezee 2014 Table II: V_CM 17 uL = 0.017 mL (physiological, fixed; Westerhout 2013 refs 44, 45)
+    lv_subarachnoid_space  <- fixed(log(0.18));    label("CSF subarachnoid-space volume V_SAS (mL)")      # Kervezee 2014 Table II: V_SAS 180 uL = 0.18 mL (physiological, fixed; Westerhout 2013 refs 40, 43)
 
     # ----------------------------------------------------------------------
     # Inter-individual variability. Kervezee 2014 Table II reports IIV
@@ -303,10 +303,10 @@ Kervezee_2014_quinidine_rat <- function() {
     vPer2 <- exp(lvper2)
     vDbr  <- exp(lv_brain_deep)
     vEcf  <- exp(lvecf)
-    vLv   <- exp(lvlv)
+    vLv   <- exp(lv_lateral_ventricle)
     vTfv  <- exp(lvtfv)
-    vCm   <- exp(lvcm)
-    vSas  <- exp(lvsas)
+    vCm   <- exp(lv_cisterna_magna)
+    vSas  <- exp(lv_subarachnoid_space)
 
     # ------------------------------------------------------------------
     # 2. Effective rate constants -- Westerhout 2013 Appendix.

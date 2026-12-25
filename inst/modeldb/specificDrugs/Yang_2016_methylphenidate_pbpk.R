@@ -454,13 +454,13 @@ Yang_2016_methylphenidate_pbpk <- function() {
     fq_liver_f <- fixed(0.27); label("Total liver blood flow (portal + arterial), female; fraction of QC (fraction)") # S1 File QLiverC comment '0.27 for female'
     fq_seg <- fixed(0.02375); label("Blood flow to each of the 8 intestinal segments, male; fraction of QC (fraction)") # S1 File QDUOC..QASCENDINGC = 0.02375 ((0.255 - 0.065)/8); Table 1 0.024
     fq_seg_f <- fixed(0.025625); label("Blood flow to each of the 8 intestinal segments, female; fraction of QC (fraction)") # S1 File comment '0.025625 for females'; Table 1 0.026
-    fq_slow_tot <- fixed(0.24); label("Slowly perfused + fat + heart blood flow; fraction of QC (fraction)") # S1 File 'QS = 0.24*QC - QFat - Qheart'
-    fq_rich_tot <- fixed(0.76); label("Richly perfused + liver + gonad + brain blood flow; fraction of QC (fraction)") # S1 File 'QR = 0.76*QC - QLiver - Qgonad - Qbrain'
+    fq_slowly_perfused_tot <- fixed(0.24); label("Slowly perfused + fat + heart blood flow; fraction of QC (fraction)") # S1 File 'QS = 0.24*QC - QFat - Qheart'
+    fq_rapidly_perfused_tot <- fixed(0.76); label("Richly perfused + liver + gonad + brain blood flow; fraction of QC (fraction)") # S1 File 'QR = 0.76*QC - QLiver - Qgonad - Qbrain'
 
     # ---- Tissue volumes (fraction of body weight, L/kg) ----
     fvol_plasma <- fixed(0.0435); label("Plasma volume; fraction of BW (fraction)") # S1 File VplasmaC = 0.0435
     fvol_fat <- fixed(0.213); label("Fat volume, male; fraction of BW (fraction)") # S1 File VFatC = 0.213
-    fvol_fat_f <- fixed(0.327); label("Fat volume, female; fraction of BW (fraction)") # S1 File VFatC comment 'female: 0.327'
+    fvol_adipose_f <- fixed(0.327); label("Fat volume, female; fraction of BW (fraction)") # S1 File VFatC comment 'female: 0.327'
     fvol_brain <- fixed(0.02); label("Brain volume; fraction of BW (fraction)") # S1 File VbrainC = 0.02
     fvol_gonad <- fixed(0.0007); label("Gonad volume, male; fraction of BW (fraction)") # S1 File VgonadC = 0.0007
     fvol_gonad_f <- fixed(0.0027); label("Gonad volume, female; fraction of BW (fraction)") # S1 File VgonadC comment 'female: 0.0027'
@@ -594,11 +594,11 @@ Yang_2016_methylphenidate_pbpk <- function() {
     qheart <- (fq_heart * (1 - SEXF) + fq_heart_f * SEXF) * qc
     qliver <- (fq_liver * (1 - SEXF) + fq_liver_f * SEXF) * qc
     q_seg <- (fq_seg * (1 - SEXF) + fq_seg_f * SEXF) * qc
-    qslow <- fq_slow_tot * qc - qfat - qheart
-    qrich <- fq_rich_tot * qc - qliver - qgonad - qbrain
+    qslow <- fq_slowly_perfused_tot * qc - qfat - qheart
+    qrich <- fq_rapidly_perfused_tot * qc - qliver - qgonad - qbrain
 
     vplasma <- fvol_plasma * WT
-    vfat <- (fvol_fat * (1 - SEXF) + fvol_fat_f * SEXF) * WT
+    vfat <- (fvol_fat * (1 - SEXF) + fvol_adipose_f * SEXF) * WT
     vbrain <- fvol_brain * WT
     vgonad <- (fvol_gonad * (1 - SEXF) + fvol_gonad_f * SEXF) * WT
     vheart <- (fvol_heart * (1 - SEXF) + fvol_heart_f * SEXF) * WT

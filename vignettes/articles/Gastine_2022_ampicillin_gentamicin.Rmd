@@ -90,7 +90,7 @@ mod <- readModelDb("Gastine_2022_ampicillin_gentamicin")
 ui <- rxode2::rxode(mod)
 om <- ui$omega
 cv_pct <- 100 * sqrt(exp(diag(om)) - 1)
-cv_t2 <- c(etalcl_renal = 38.5, etalcl_nonren = 45.4, etalvc_gentamicin = 40.6)
+cv_t2 <- c(etalcl_renal = 38.5, etalcl_nonrenal = 45.4, etalvc_gentamicin = 40.6)
 rho <- om["etalcl_renal", "etalcl_nonren"] /
   sqrt(om["etalcl_renal", "etalcl_renal"] * om["etalcl_nonren", "etalcl_nonren"])
 knitr::kable(
@@ -128,14 +128,14 @@ adult_tab <- data.frame(
     "CLGFR (mL/min)", "Ampicillin total CL (L/h)",
     "Non-filtration share of ampicillin CL (%)"
   ),
-  model = c(a$cl_renal * 1000 / 60, a$cl, 100 * a$cl_nonren / a$cl),
+  model = c(a$cl_renal * 1000 / 60, a$cl, 100 * a$cl_nonrenal / a$cl),
   paper = c(115, 12, 43)
 )
 knitr::kable(adult_tab, digits = 1, caption = "Mature 70-kg adult vs. the Discussion.")
 stopifnot(
   abs(a$cl_renal * 1000 / 60 / 115 - 1) < 0.02,
   abs(a$cl / 12 - 1) < 0.03,
-  abs(100 * a$cl_nonren / a$cl - 43) < 1
+  abs(100 * a$cl_nonrenal / a$cl - 43) < 1
 )
 ```
 
@@ -157,7 +157,7 @@ data.frame(
     "Gentamicin central V (L)", "Gentamicin elimination t1/2 from central (h)"
   ),
   value = c(
-    n1$f_pma, n1$f_pna, n1$f_creat, n1$cl_renal, n1$cl_nonren, n1$vc,
+    n1$f_pma, n1$f_pna, n1$f_creat, n1$cl_renal, n1$cl_nonrenal, n1$vc,
     log(2) * n1$vc / n1$cl, n1$vc_gentamicin, log(2) / n1$kel_gentamicin
   )
 ) |>

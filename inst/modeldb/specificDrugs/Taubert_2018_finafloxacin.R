@@ -154,7 +154,7 @@ Taubert_2018_finafloxacin <- function() {
 
     lcl_renal  <- log(3.12) ;    label("Renal CL at DIS_HEALTHY = 0; patient typical (L/h)")
     # Paper Table 3: CL_total_patient (14.84 = 20.9 * 0.71) x FER2 (0.21) = 3.12 L/h
-    lcl_nonren <- log(11.72) ;   label("Non-renal CL at DIS_HEALTHY = 0; patient typical (L/h)")
+    lcl_nonrenal <- log(11.72) ;   label("Non-renal CL at DIS_HEALTHY = 0; patient typical (L/h)")
     # Paper Table 3: CL_total_patient (14.84) x (1 - FER2) (0.79) = 11.72 L/h
     lvc        <- log(46.9) ;    label("Central volume of distribution at BSA reference 1.829 m^2 (L)")
     # Paper Table 3: Vc = 46.9 L (IIV 20%, IOV 8%)
@@ -169,7 +169,7 @@ Taubert_2018_finafloxacin <- function() {
     e_dis_healthy_cl_renal  <- 0.985 ;         label("Log-scale effect of healthy status on CL_renal (unitless)")
     # = log(8.36 / 3.12) = log(2.679) = 0.985; re-derived from paper Table 3
     # CL_total_healthy (20.9) x FER1 (0.40) / (CL_total_patient (14.84) x FER2 (0.21))
-    e_dis_healthy_cl_nonren <- 0.068 ;         label("Log-scale effect of healthy status on CL_nonren (unitless)")
+    e_dis_healthy_cl_nonrenal <- 0.068 ;         label("Log-scale effect of healthy status on CL_nonren (unitless)")
     # = log(12.54 / 11.72) = log(1.070) = 0.068; re-derived from paper Table 3
     # CL_total_healthy (20.9) x (1 - FER1) (0.60) / (CL_total_patient (14.84) x (1 - FER2) (0.79))
 
@@ -220,7 +220,7 @@ Taubert_2018_finafloxacin <- function() {
     # (1 - FER) varies modestly (60% healthy vs 79% patient); use it directly.
     # ------------------------------------------------------------------------
     etalcl_renal  ~ log(1 + 0.57 ^ 2)    # combined CL_total (54%) + FER1 (19%) IIV, healthy-derived
-    etalcl_nonren ~ log(1 + 0.54 ^ 2)    # paper Table 3: IIV on total CL (cl_nonren-dominated)
+    etalcl_nonrenal ~ log(1 + 0.54 ^ 2)    # paper Table 3: IIV on total CL (cl_nonren-dominated)
     etalvc        ~ log(1 + 0.20 ^ 2)    # paper Table 3: Vc IIV = 20%
     etalq         ~ log(1 + 0.57 ^ 2)    # paper Table 3: Q IIV = 57%
     etalvp        ~ log(1 + 0.67 ^ 2)    # paper Table 3: Vp IIV = 67%
@@ -266,8 +266,8 @@ Taubert_2018_finafloxacin <- function() {
     # Individual PK parameters with covariate effects.
     # ---------------------------------------------------------------------
     cl_renal  <- exp(lcl_renal  + etalcl_renal  + e_dis_healthy_cl_renal  * DIS_HEALTHY)
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren + e_dis_healthy_cl_nonren * DIS_HEALTHY)
-    cl        <- cl_renal + cl_nonren
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal + e_dis_healthy_cl_nonrenal * DIS_HEALTHY)
+    cl        <- cl_renal + cl_nonrenal
     vc        <- exp(lvc + etalvc) * (BSA / bsa_ref) ^ e_bsa_vc
     q         <- exp(lq  + etalq)
     vp        <- exp(lvp + etalvp)

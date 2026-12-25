@@ -28,7 +28,7 @@
     "lcl_ss",
     "lcl_time",
     "lcl_renal",
-    "lcl_nonren",
+    "lcl_nonrenal",
     # K-PD / single-rate-constant elimination (primary `ini()` form
     # used when no explicit `vc` is estimated). Canonical lkel adopted
     # 2026-05-28 per the naming audit (replaces `lke`).
@@ -79,7 +79,7 @@
     "cl_ss",
     "cl_time",
     "cl_renal",
-    "cl_nonren"
+    "cl_nonrenal"
   ),
   compartments = c(
     "depot",
@@ -681,9 +681,9 @@
   ),
   # Suffixes allowed for multi-component CL parameters. `_ss` denotes
   # the steady-state arm; `_time` the time-varying decay arm; `_renal`
-  # the glomerular-filtration / tubular-secretion arm; `_nonren` the
+  # the glomerular-filtration / tubular-secretion arm; `_nonrenal` the
   # non-renal (hepatic / metabolic / extra-renal) arm (e.g. Jonckheere
-  # 2019 cefepime: CL_total = CL_renal + CL_nonren); `_hemodialysis`
+  # 2019 cefepime: CL_total = CL_renal + CL_nonrenal); `_hemodialysis`
   # the intermittent-hemodialysis extracorporeal arm gated by the
   # HEMODIALYSIS covariate (e.g. Veinstein 2013 gentamicin: CL_total =
   # CL + CL_HD); `_dialysis` the broader continuous / general dialysis
@@ -723,7 +723,7 @@
     "ss",
     "time",
     "renal",
-    "nonren",
+    "nonrenal",
     "hemodialysis",
     "dialysis",
     "crrt",

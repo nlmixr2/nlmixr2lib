@@ -98,8 +98,8 @@ Busse_2022_meropenem <- function() {
     # Clearance split (Table 2; Results equation). Typical values at
     # CLCRCG_ABW = 87.9 mL/min, ABW = 70.5 kg and MAP = 75 mmHg.
     lcl_renal <- log(5.48); label("Renally filtered clearance CLRfilt at CRCL 87.9 mL/min (L/h)") # Table 2 'CLRfilt scaled via CLCRCG_ABW' = 5.48 L/h (RSE 29.0%)
-    lcl_nonren <- log(4.99); label("Non-filtered clearance CLnonfilt at ABW 70.5 kg and MAP 75 mmHg (L/h)") # Table 2 'CLnonfilt scaled via ABW' = 4.99 L/h (RSE 32.5%)
-    e_map_cl_nonren <- 0.00618; label("Linear MAP effect on CLnonfilt, fractional change per mmHg from 75 mmHg (1/mmHg)") # Table 2 'MAP_CLnonfilt' = 0.618% per mmHg (RSE 37.1%), footnote e
+    lcl_nonrenal <- log(4.99); label("Non-filtered clearance CLnonfilt at ABW 70.5 kg and MAP 75 mmHg (L/h)") # Table 2 'CLnonfilt scaled via ABW' = 4.99 L/h (RSE 32.5%)
+    e_map_cl_nonrenal <- 0.00618; label("Linear MAP effect on CLnonfilt, fractional change per mmHg from 75 mmHg (1/mmHg)") # Table 2 'MAP_CLnonfilt' = 0.618% per mmHg (RSE 37.1%), footnote e
 
     # Distribution (Table 2; serial model of Figure 2). Values at ABW 70.5 kg.
     lvc <- log(7.24); label("Central volume V1 at ABW 70.5 kg (L)") # Table 2 'V1 scaled via ABW' = 7.24 L (RSE 10.7%)
@@ -153,8 +153,8 @@ Busse_2022_meropenem <- function() {
     # Clearance: renally filtered part linear in CLCRCG_ABW plus a
     # non-filtered part scaled by ABW and mean arterial pressure
     cl_renal <- exp(lcl_renal) * (CRCL / 87.9)
-    cl_nonren <- exp(lcl_nonren) * abw_q * (1 + e_map_cl_nonren * (MAP - 75))
-    cl <- (cl_renal + cl_nonren) * exp(etalcl)
+    cl_nonrenal <- exp(lcl_nonrenal) * abw_q * (1 + e_map_cl_nonrenal * (MAP - 75))
+    cl <- (cl_renal + cl_nonrenal) * exp(etalcl)
 
     vc <- exp(lvc + etalvc) * abw_v
     q <- exp(lq + etalq) * abw_q

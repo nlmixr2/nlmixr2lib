@@ -401,11 +401,11 @@ auc_grid <- tidyr::crossing(
   dose_mg = c(30, 60)
 ) |>
   mutate(
-    cl_nonren = 10.1 * (WT / 70)^0.75,
+    cl_nonrenal = 10.1 * (WT / 70)^0.75,
     cl_renal  = 0.109 * CRCL,
-    cl        = cl_nonren + cl_renal,
+    cl        = cl_nonrenal + cl_renal,
     cl_m4     = 113 * (WT / 70)^0.75,
-    fm        = cl_nonren / cl,
+    fm        = cl_nonrenal / cl,
     AUC_edox  = 0.723 * mg_to_nmol(dose_mg) / cl,
     AUC_m4    = 0.723 * fm * mg_to_nmol(dose_mg) / cl_m4,
     ratio     = AUC_m4 / AUC_edox

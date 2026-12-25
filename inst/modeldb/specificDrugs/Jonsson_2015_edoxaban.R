@@ -159,7 +159,7 @@ Jonsson_2015_edoxaban <- function() {
     #    (which is a linear function of CRCL and drives urinary excretion).
     #    Jonsson 2015 Table 1 footnote d: 'typical CL = CLNR,typ *
     #    (WT/70)^(3/4) + CLR, where CLR is the slopeClcr * CLcr'.
-    lcl_nonren  <- log(10.1)       ; label("Non-renal (M4-forming) edoxaban clearance CLNR at 70 kg (L/h)") # Jonsson 2015 Table 1 'Nonrenal clearance (CLNR), L/h = 10.1' (RSE 19.4%); control stream initial 10.0954
+    lcl_nonrenal  <- log(10.1)       ; label("Non-renal (M4-forming) edoxaban clearance CLNR at 70 kg (L/h)") # Jonsson 2015 Table 1 'Nonrenal clearance (CLNR), L/h = 10.1' (RSE 19.4%); control stream initial 10.0954
     lvc         <- log(95.4)       ; label("Edoxaban central volume of distribution Vc at 70 kg (L)")       # Jonsson 2015 Table 1 'Central volume of distribution (Vc), L = 95.4' (RSE 11.6%); control stream initial 97.0195
     lvp         <- log(54.3)       ; label("Edoxaban peripheral volume of distribution Vp at 70 kg (L)")    # Jonsson 2015 Table 1 'Peripheral volume of distribution (Vp), L = 54.3' (RSE 16.3%); control stream initial 55.336
     lq          <- log(5.19)       ; label("Edoxaban intercompartmental clearance Q at 70 kg (L/h)")        # Jonsson 2015 Table 1 'Intercompartmental clearance (Q), L/h = 5.19' (RSE 13.1%); control stream initial 5.24162
@@ -219,7 +219,7 @@ Jonsson_2015_edoxaban <- function() {
     # 'reported on the approximate standard deviation scale'. Every
     # variance below is therefore (%CV / 100)^2.
     # ---------------------------------------------------------------------
-    etalcl_nonren     ~ 0.031329   # var = 0.177^2 ; Jonsson 2015 Table 1 'CLNR, %CV = 17.7' (RSE 45.3%); control stream initial 0.032937
+    etalcl_nonrenal     ~ 0.031329   # var = 0.177^2 ; Jonsson 2015 Table 1 'CLNR, %CV = 17.7' (RSE 45.3%); control stream initial 0.032937
     etalcl_renal      ~ 0.073441   # var = 0.271^2 ; Jonsson 2015 Table 1 'Renal clearance (CLR), %CV = 27.1' (RSE 35.0%); control stream initial 0.0588206
     etalvc            ~ 0.027225   # var = 0.165^2 ; Jonsson 2015 Table 1 'Vc, %CV = 16.5' (RSE 32.7%); control stream initial 0.0281244
     etalvp            ~ 0.123201   # var = 0.351^2 ; Jonsson 2015 Table 1 'Vp, %CV = 35.1' (RSE 23.2%); control stream initial 0.123084
@@ -291,9 +291,9 @@ Jonsson_2015_edoxaban <- function() {
     #    driven by kidney function); it is a pure linear function of CRCL
     #    through the origin. Total edoxaban clearance is the sum of the two
     #    arms, matching Table 1 footnote d.
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren) * allcl
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * allcl
     cl_renal  <- exp(lcl_renal  + etalcl_renal)  * (CRCL / 100)
-    cl        <- cl_nonren + cl_renal
+    cl        <- cl_nonrenal + cl_renal
     vc        <- exp(lvc  + etalvc) * allv
     vp        <- exp(lvp  + etalvp) * allv
     q         <- exp(lq)            * allcl
@@ -313,11 +313,11 @@ Jonsson_2015_edoxaban <- function() {
     #      in the urine compartment.
     d/dt(depot)       <- transit(nn, mtt, fdepot) - ktr * depot
     d/dt(central)     <- ktr * depot -
-                           cl_nonren * central / vc -
+                           cl_nonrenal * central / vc -
                            cl_renal  * central / vc -
                            q * central / vc + q * peripheral1 / vp
     d/dt(peripheral1) <- q * central / vc - q * peripheral1 / vp
-    d/dt(central_m4)  <- cl_nonren * central / vc - cl_m4 * central_m4 / vc_m4
+    d/dt(central_m4)  <- cl_nonrenal * central / vc - cl_m4 * central_m4 / vc_m4
     d/dt(urine)       <- cl_renal  * central / vc
 
     # 6. Bioavailability. The dose amount is read by transit() via podo(),

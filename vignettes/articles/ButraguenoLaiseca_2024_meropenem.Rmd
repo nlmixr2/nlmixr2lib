@@ -124,7 +124,7 @@ th <- ui$theta
 theta_clr      <- exp(th[["lcl_renal"]])
 theta_50       <- exp(th[["tm50_cl_renal"]])
 theta_clr_ckrt <- th[["e_rrt_crrt_active_cl_renal"]]
-theta_clm      <- exp(th[["lcl_nonren"]])
+theta_clm      <- exp(th[["lcl_nonrenal"]])
 theta_clckrt   <- exp(th[["lcl_hemodialysis"]])
 theta_v1       <- exp(th[["lvc"]])
 theta_v2       <- exp(th[["lvp"]])

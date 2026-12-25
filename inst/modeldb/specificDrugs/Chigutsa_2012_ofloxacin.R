@@ -226,7 +226,7 @@ Chigutsa_2012_ofloxacin <- function() {
     # canonical's intent (functional, not strictly anatomic). See the
     # detailed label comments below.
     lcl_renal  <- log(3.7);  label("CL_GFR (glomerular filtration) at CrCl 68 mL/min (L/h)")                       # Chigutsa 2012 Table 3: Glomerular filtration (liters/h/68 mL/min CrCl) = 3.7 (RSE 30%)
-    lcl_nonren <- log(4.7);  label("CL_nonGFR (extraglomerular: tubular secretion + minor biliary) at WT 70 kg (L/h)") # Chigutsa 2012 Table 3: Extraglomerular excretion (liters/h/70 kg) = 4.7 (RSE 28%)
+    lcl_nonrenal <- log(4.7);  label("CL_nonGFR (extraglomerular: tubular secretion + minor biliary) at WT 70 kg (L/h)") # Chigutsa 2012 Table 3: Extraglomerular excretion (liters/h/70 kg) = 4.7 (RSE 28%)
     lvc        <- log(52);   label("Central volume of distribution Vc at LBM 46 kg (L)")                           # Chigutsa 2012 Table 3: Central vol (liters/46 kg LBW) = 52 (RSE 20%)
     lvp        <- log(40);   label("Peripheral volume of distribution Vp at WT 70 kg (L)")                         # Chigutsa 2012 Table 3: Peripheral vol (liters/70 kg) = 40 (RSE 25%)
     lq         <- log(59);   label("Intercompartmental clearance Q at WT 70 kg (L/h)")                             # Chigutsa 2012 Table 3: Intercompartmental clearance (liters/h/70 kg) = 59 (RSE 44%)
@@ -290,7 +290,7 @@ Chigutsa_2012_ofloxacin <- function() {
     #    routes; a single eta is applied to the typical-value sum per
     #    Chigutsa 2012 Table 3 footnote b.
     cl_renal_typ  <- exp(lcl_renal)  * (CRCL / 68)              # linear normalisation to population-median CrCl_LBW 68 mL/min
-    cl_nonren_typ <- exp(lcl_nonren) * (WT / 70)^allo_cl_q      # allometric scaling, reference 70 kg total body weight
+    cl_nonren_typ <- exp(lcl_nonrenal) * (WT / 70)^allo_cl_q      # allometric scaling, reference 70 kg total body weight
     cl_typ        <- cl_renal_typ + cl_nonren_typ
     cl            <- cl_typ * exp(etalcl)
 

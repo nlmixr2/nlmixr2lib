@@ -109,7 +109,7 @@ ODwyer_1993_etanidazole <- function() {
     # non-renal (the 20.8% balance = 9.7 mL/min/m^2 = 0.582 L/h/m^2).
     lcl_renal <- log(2.214)
     label("Renal clearance per m^2 BSA (L/h/m^2)") # Table VI Level IV: Cl_renal 36.9 mL/min/m^2 (79.2% of Cl_tot)
-    lcl_nonren <- log(0.582)
+    lcl_nonrenal <- log(0.582)
     label("Non-renal clearance per m^2 BSA (L/h/m^2)") # Table VI Level IV: Cl_tot 46.6 - Cl_renal 36.9 = 9.7 mL/min/m^2
 
     lvc <- log(7.15)
@@ -135,13 +135,13 @@ ODwyer_1993_etanidazole <- function() {
 
   model({
     cl_renal <- exp(lcl_renal) * BSA
-    cl_nonren <- exp(lcl_nonren) * BSA
+    cl_nonrenal <- exp(lcl_nonrenal) * BSA
     vc <- exp(lvc) * BSA
     vp <- exp(lvp) * BSA
     q <- exp(lq) * BSA
 
     kel_renal <- cl_renal / vc
-    kel_nonren <- cl_nonren / vc
+    kel_nonren <- cl_nonrenal / vc
     k12 <- q / vc
     k21 <- q / vp
 

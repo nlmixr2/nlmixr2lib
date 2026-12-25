@@ -97,7 +97,7 @@ ini_vals <- rxode2::rxode(readModelDb("Tse_2020_tofacitinib"))$iniDf
 packaged <- setNames(exp(ini_vals$est), ini_vals$name)
 
 stopifnot(
-  abs(packaged[["lcl_renal"]] + packaged[["lcl_nonren"]] - cl_iv) < 1e-8,
+  abs(packaged[["lcl_renal"]] + packaged[["lcl_nonrenal"]] - cl_iv) < 1e-8,
   abs(packaged[["lcl_renal"]] - cl_r) < 1e-8,
   abs(packaged[["lvc"]] - vss_perkg * 70) < 1e-8,
   abs(packaged[["lka"]] - 5.7) < 1e-8,

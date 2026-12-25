@@ -135,7 +135,7 @@ Gomes_2017_gentamicin_endocarditis <- function() {
     # the ICU-model value because the cohort held too few patients with
     # poor renal function to estimate it (Discussion); Table 3 prints its
     # SD as 0, so it carries no between-subject variability.
-    lcl_nonren <- fixed(log(0.2765))
+    lcl_nonrenal <- fixed(log(0.2765))
     label("Metabolic clearance CLm at 70 kg total body weight (L/h)") # Table 3 'Endocarditis model' CLm mean 0.277, SD 0; S2 Data 'Fixed/bayesian/bayesian' CLm 0.2765
 
     # fr, renal gentamicin clearance as a fraction of creatinine clearance:
@@ -197,10 +197,10 @@ Gomes_2017_gentamicin_endocarditis <- function() {
     clcr <- 0.06 * CRCL
 
     # Methods: CL = CLm * (BW / 70) + fr * CLcr.
-    cl_nonren <- exp(lcl_nonren) * (WT / 70)
+    cl_nonrenal <- exp(lcl_nonrenal) * (WT / 70)
     fr <- exp(le_crcl_cl_renal + etale_crcl_cl_renal)
     cl_renal <- fr * clcr
-    cl <- cl_nonren + cl_renal
+    cl <- cl_nonrenal + cl_renal
 
     # Volume = Vd (L/kg LBMc) * LBMc.
     vd <- exp(lvd + etalvd)

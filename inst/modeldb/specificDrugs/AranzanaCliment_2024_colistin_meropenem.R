@@ -207,7 +207,7 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
     # ---- CMS / colistin PK (Kristoffersson 2020 AIDA model, as coded in Data S1
     # human_model_bian.cpp $PARAM). Typical values; the authors supplied each
     # patient's empirical Bayes estimates, whose variances are not reported.
-    lcl_nonren <- fixed(log(5.49185)); label("CMS hydrolysis (nonrenal) clearance CLH, driving CMS1 -> CMS2 and CMS2 -> colistin (L/h)") # Data S1 human_model_bian.cpp: TVCLH = 5.49185
+    lcl_nonrenal <- fixed(log(5.49185)); label("CMS hydrolysis (nonrenal) clearance CLH, driving CMS1 -> CMS2 and CMS2 -> colistin (L/h)") # Data S1 human_model_bian.cpp: TVCLH = 5.49185
     e_crcl_cl_renal <- fixed(0.338272); label("Renal CMS clearance per unit creatinine clearance, both in L/h (unitless)") # Data S1 human_model_bian.cpp: CRCLCL = 0.338272; CLR = CRCLCL * CLCR * 60/1000
     lvc <- fixed(log(1.52234)); label("CMS central volume V1, shared by CMS1 and CMS2 (L)") # Data S1 human_model_bian.cpp: TVV1 = 1.52234
     lvp <- fixed(log(12.9877)); label("CMS peripheral volume V2, shared by CMS1 and CMS2 (L)") # Data S1 human_model_bian.cpp: TVV2 = 12.9877
@@ -292,7 +292,7 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
     if (CRCL > 130) crcl_col <- 130 + (CRCL - 130) * crcl_slope_above130
     crcl_lph <- crcl_col * 60 / 1000
 
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal_cms <- e_crcl_cl_renal * crcl_lph
     vc <- exp(lvc)
     vp <- exp(lvp)
@@ -303,7 +303,7 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
 
     # Hydrolysis rate constant CLH/V1 applies to CMS1 -> CMS2 in central and
     # peripheral compartments and to CMS2 central -> colistin (Data S1 $ODE).
-    k_hyd <- cl_nonren / vc
+    k_hyd <- cl_nonrenal / vc
     k_ren_cms <- cl_renal_cms / vc
     k12_cms1 <- q1 / vc
     k21_cms1 <- q1 / vp

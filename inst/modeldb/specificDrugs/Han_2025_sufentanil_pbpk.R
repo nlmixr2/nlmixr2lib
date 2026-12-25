@@ -218,7 +218,7 @@ Han_2025_sufentanil_pbpk <- function() {
     kp_other   <- fixed(0.001);   label("sufentanil rest-of-body:plasma partition coefficient Kt:p (unitless)")  # Table S1, ROB (footnote a: assumed, not calculated)
     lbpr       <- fixed(log(0.74));   label("sufentanil blood:plasma concentration ratio Rb (unitless)")         # Table S1, Rb [ref 11]
     lfu_p      <- fixed(log(0.075));  label("sufentanil fraction unbound in adult plasma (unitless)")            # Table S1, fu,p [ref 11]
-    lcl_int_h  <- fixed(log(0.934));  label("sufentanil CYP3A4 hepatic intrinsic clearance; microsomal protein (mL/min/mg)")  # Table S1, CLint [ref 20]; back-calculated from in vivo hepatic clearance via Eq S7 (Table S1 footnote)
+    lclint_hepatic  <- fixed(log(0.934));  label("sufentanil CYP3A4 hepatic intrinsic clearance; microsomal protein (mL/min/mg)")  # Table S1, CLint [ref 20]; back-calculated from in vivo hepatic clearance via Eq S7 (Table S1 footnote)
     # Table S1 reports "/" for the sufentanil effective permeability: Han 2025
     # never simulate an oral sufentanil dose, and every data set in Table S11 is
     # intravenous. Encoded as an explicit fixed(0) rather than invented, so
@@ -267,7 +267,7 @@ Han_2025_sufentanil_pbpk <- function() {
     # permeability, peff is fixed at 0, and log(0) has no lognormal.
     etalbpr       ~ fixed(0.05415);  label("IIV on blood:plasma ratio Rb (variance, log scale)")
     etalfu_p      ~ fixed(0.05415);  label("IIV on fraction unbound in plasma (variance, log scale)")
-    etalcl_int_h  ~ fixed(0.05415);  label("IIV on hepatic intrinsic clearance (variance, log scale)")
+    etalclint_hepatic  ~ fixed(0.05415);  label("IIV on hepatic intrinsic clearance (variance, log scale)")
     etalpbsf      ~ fixed(0.05415);  label("IIV on hepatic microsomal protein scaling factor (variance, log scale)")
     etalcl_gw1    ~ fixed(0.05415);  label("IIV on duodenal wall intrinsic clearance (variance, log scale)")
     etalcl_gw2    ~ fixed(0.05415);  label("IIV on jejunal wall intrinsic clearance (variance, log scale)")
@@ -302,7 +302,7 @@ Han_2025_sufentanil_pbpk <- function() {
     # rxode2::zeroRe() recovers it exactly.
     bpr      <- exp(lbpr + etalbpr)
     fu_p     <- exp(lfu_p + etalfu_p)
-    cl_int_l <- exp(lcl_int_h + etalcl_int_h)
+    cl_int_l <- exp(lclint_hepatic + etalclint_hepatic)
     pbsf     <- exp(lpbsf + etalpbsf)
 
     # =====================================================================
@@ -517,7 +517,7 @@ Han_2025_sufentanil_pbpk <- function() {
     # weight rather than from the adult PBSF -- are scaled by the same draw.
     # pbsf_scl is 1 at eta = 0, so the typical-value model is unchanged.
     pbsf_scl <- pbsf / 64220
-    cl_int_h <- is_ped * (cl_int_l * r_cyp_ped * mppgl_ped * wp_liver * pbsf_scl) +
+    clint_hepatic <- is_ped * (cl_int_l * r_cyp_ped * mppgl_ped * wp_liver * pbsf_scl) +
                 is_adl * (cl_int_l * pbsf) +
                 is_ger * (cl_int_l * r_cyp_ger * mppgl_ger * wg_liver * pbsf_scl)
 
@@ -644,7 +644,7 @@ Han_2025_sufentanil_pbpk <- function() {
                      q_spleen * c_spleen / kb_spleen +
                      q_ha * c_arteria -
                      q_liver * c_liver / kb_liver -
-                     cl_int_h * fu_b * c_liver / kb_liver                               # Eq S6
+                     clint_hepatic * fu_b * c_liver / kb_liver                               # Eq S6
     d/dt(muscle)   = q_muscle * c_arteria - q_muscle * c_muscle / kb_muscle             # Eq S1
     d/dt(skin)     = q_skin * c_arteria - q_skin * c_skin / kb_skin                     # Eq S1
     d/dt(adipose)  = q_adipos * c_arteria - q_adipos * c_adipose / kb_adipose           # Eq S1

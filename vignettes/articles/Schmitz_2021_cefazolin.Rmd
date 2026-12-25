@@ -83,7 +83,7 @@ th <- ui$theta
 typ_par <- function(wt) {
   tibble::tibble(
     WT = wt,
-    cl = (exp(th[["lcl_nonren"]]) + exp(th[["lcl_renal"]])) * (wt / 70)^th[["e_wt_cl"]],
+    cl = (exp(th[["lcl_nonrenal"]]) + exp(th[["lcl_renal"]])) * (wt / 70)^th[["e_wt_cl"]],
     vc = exp(th[["lvc"]]) * (wt / 70)^th[["e_wt_vc"]],
     q = exp(th[["lq"]]) * (wt / 70)^th[["e_wt_q"]],
     vp = exp(th[["lvp"]]) * (wt / 70)^th[["e_wt_vp"]]

@@ -137,7 +137,7 @@ Cirincione_2018_apixaban <- function() {
     label("Absorption rate constant; ka (1/h)")
     lcl_renal <- log(1.57)
     label("Apparent renal clearance at the reference cCrCL of 80 mL/min; CLR/F (L/h)")
-    lcl_nonren <- log(2.02)
+    lcl_nonrenal <- log(2.02)
     label("Apparent nonrenal clearance for the reference 65-year-old male; CLNR/F (L/h)")
     lvc <- log(30.0)
     label("Apparent central volume of distribution for the reference 70-kg healthy subject; Vc/F (L)")
@@ -152,9 +152,9 @@ Cirincione_2018_apixaban <- function() {
     label("Fractional change in ka for an evening dose vs a morning or afternoon dose; theta10 (unitless)")
     e_crcl_cl_renal <- fixed(1)
     label("Power exponent on (cCrCL capped at 150 / 80) for CLR/F; theta7 (unitless)")
-    e_age_cl_nonren <- -0.429
+    e_age_cl_nonrenal <- -0.429
     label("Power exponent on (AGE / 65) for CLNR/F; theta14 (unitless)")
-    e_sexf_cl_nonren <- -0.216
+    e_sexf_cl_nonrenal <- -0.216
     label("Fractional change in CLNR/F for female vs male; theta15 (unitless)")
     e_race_asian_cl <- -0.119
     label("Fractional change in total CL/F for Asian vs non-Asian; theta16 (unitless)")
@@ -214,12 +214,12 @@ Cirincione_2018_apixaban <- function() {
     cl_renal <- exp(lcl_renal) * (crclEff / 80)^e_crcl_cl_renal
 
     # Nonrenal clearance arm, Table S2 Eq. [1c].
-    cl_nonren <- exp(lcl_nonren) * (AGE / 65)^e_age_cl_nonren *
-      (1 + e_sexf_cl_nonren * SEXF)
+    cl_nonrenal <- exp(lcl_nonrenal) * (AGE / 65)^e_age_cl_nonrenal *
+      (1 + e_sexf_cl_nonrenal * SEXF)
 
     # Total apparent clearance, Table S2 Eq. [1d]: the two arms add, then
     # the race, subject-status and comedication effects multiply the sum.
-    cl <- (cl_renal + cl_nonren) *
+    cl <- (cl_renal + cl_nonrenal) *
       (1 + e_race_asian_cl * RACE_ASIAN) *
       (1 + e_dis_nvaf_cl * DIS_NVAF) *
       (1 + e_dis_acs_cl * DIS_ACS) *

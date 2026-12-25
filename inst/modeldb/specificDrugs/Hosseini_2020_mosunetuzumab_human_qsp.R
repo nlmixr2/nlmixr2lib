@@ -219,11 +219,11 @@ Hosseini_2020_mosunetuzumab_human_qsp <- function() {
     ktrp_spl    <- fixed(200);     label("Spleen-to-PB baseline resting T-cell partition ratio KTrp (unitless)")           # Table S2 KTrp = 200 (Human; 1e8 / 5e5)
     kbp_spl     <- fixed(333);     label("Spleen-to-PB baseline B-cell partition ratio KBp (unitless)")                    # Table S2 KBp = 333 (Human; 1.665e8 / 5e5)
     kp_drug_spl <- fixed(0.14);    label("Spleen-to-PB drug concentration partition coefficient Kp (unitless)")            # Table S2 Kp = 0.14 (Shah & Betts 2013)
-    v_ln        <- fixed(400);     label("Total lymph node volume Vtissue2 (mL)")                                          # Table S2 Vtissue2 = 400 mL (Human)
+    v_lymph_node        <- fixed(400);     label("Total lymph node volume Vtissue2 (mL)")                                          # Table S2 Vtissue2 = 400 mL (Human)
     ktrp_ln     <- fixed(190);     label("LN-to-PB baseline resting T-cell partition ratio KTrp2 (unitless)")              # Table S2 KTrp2 = 190 (Human; 9.5e7 / 5e5)
     kbp_ln      <- fixed(190);     label("LN-to-PB baseline B-cell partition ratio KBp2 (unitless)")                       # Table S2 KBp2 = 190 (Human; 9.5e7 / 5e5)
     kp_drug_ln  <- fixed(0.07);    label("LN-to-PB drug concentration partition coefficient Kp2 (unitless)")               # Table S2 Kp2 = 0.07 (Shah & Betts 2013)
-    v_bm        <- fixed(500);     label("Bone marrow volume Vtissue3 (mL)")                                               # Table S2 Vtissue3 = 500 mL (Human)
+    v_bone_marrow        <- fixed(500);     label("Bone marrow volume Vtissue3 (mL)")                                               # Table S2 Vtissue3 = 500 mL (Human)
     ktrp_bm     <- fixed(60);      label("BM-to-PB baseline resting T-cell partition ratio KTrp3 (unitless)")              # Table S2 KTrp3 = 60 (Human; 3e7 / 5e5)
     kbp_bm      <- fixed(80);      label("BM-to-PB baseline CD19+CD20+ B-cell partition ratio KBp3 (unitless)")            # Table S2 KBp3 = 80 (Human; 4e7 / 5e5)
     kp_drug_bm  <- fixed(0.07);    label("BM-to-PB drug concentration partition coefficient Kp3 (unitless)")               # Table S2 Kp3 = 0.07 (Shah & Betts 2013)
@@ -277,10 +277,10 @@ Hosseini_2020_mosunetuzumab_human_qsp <- function() {
     # 3. Cell densities (cells/mL) and ratios
     b_pb_perml      <- b_pb / v_pb
     b_spl_perml     <- b_spleen / v_spleen
-    b_ln_perml      <- b_ln / v_ln
+    b_ln_perml      <- b_ln / v_lymph_node
     b19_bm          <- b19no20_bm + b1920_bm
-    b1920_bm_perml  <- b1920_bm / v_bm
-    b19_bm_perml    <- b19_bm / v_bm
+    b1920_bm_perml  <- b1920_bm / v_bone_marrow
+    b19_bm_perml    <- b19_bm / v_bone_marrow
     b_tum_perml     <- b_tumor / v_tumor
 
     tot_t_pb        <- rest_t_pb + act_t_pb + postact_t_pb
@@ -349,23 +349,23 @@ Hosseini_2020_mosunetuzumab_human_qsp <- function() {
     marg_a <- 1 + f_a0 * (f_inj * injection_effect + f_drug * drug_effect)
 
     tr_tr_spl  <- k_tr_exit * v_pb * (marg_r * (rest_t_pb / v_pb) * ktrp_spl - rest_t_spleen / v_spleen)
-    tr_tr_ln   <- k_tr_exit * v_pb * (marg_r * (rest_t_pb / v_pb) * ktrp_ln  - rest_t_ln / v_ln)
-    tr_tr_bm   <- k_tr_exit * v_pb * (marg_r * (rest_t_pb / v_pb) * ktrp_bm  - rest_t_bm / v_bm)
+    tr_tr_ln   <- k_tr_exit * v_pb * (marg_r * (rest_t_pb / v_pb) * ktrp_ln  - rest_t_ln / v_lymph_node)
+    tr_tr_bm   <- k_tr_exit * v_pb * (marg_r * (rest_t_pb / v_pb) * ktrp_bm  - rest_t_bm / v_bone_marrow)
     tr_tr_tum  <- tumor_on * k_tr_exit * v_pb * (marg_r * (rest_t_pb / v_pb) * ktrp_tumor - rest_t_tumor / v_tumor)
 
     ta_tr_spl  <- k_ta_exit * v_pb * (marg_a * (act_t_pb / v_pb) * ktrp_spl * f_tap - act_t_spleen / v_spleen)
-    ta_tr_ln   <- k_ta_exit * v_pb * (marg_a * (act_t_pb / v_pb) * ktrp_ln  * f_tap - act_t_ln / v_ln)
-    ta_tr_bm   <- k_ta_exit * v_pb * (marg_a * (act_t_pb / v_pb) * ktrp_bm  * f_tap - act_t_bm / v_bm)
+    ta_tr_ln   <- k_ta_exit * v_pb * (marg_a * (act_t_pb / v_pb) * ktrp_ln  * f_tap - act_t_ln / v_lymph_node)
+    ta_tr_bm   <- k_ta_exit * v_pb * (marg_a * (act_t_pb / v_pb) * ktrp_bm  * f_tap - act_t_bm / v_bone_marrow)
     ta_tr_tum  <- tumor_on * k_ta_exit * v_pb * (marg_a * (act_t_pb / v_pb) * ktrp_tumor * f_tap - act_t_tumor / v_tumor)
 
     ta0_tr_spl <- k_tr_exit * v_pb * (marg_r * (postact_t_pb / v_pb) * ktrp_spl - postact_t_spleen / v_spleen)
-    ta0_tr_ln  <- k_tr_exit * v_pb * (marg_r * (postact_t_pb / v_pb) * ktrp_ln  - postact_t_ln / v_ln)
-    ta0_tr_bm  <- k_tr_exit * v_pb * (marg_r * (postact_t_pb / v_pb) * ktrp_bm  - postact_t_bm / v_bm)
+    ta0_tr_ln  <- k_tr_exit * v_pb * (marg_r * (postact_t_pb / v_pb) * ktrp_ln  - postact_t_ln / v_lymph_node)
+    ta0_tr_bm  <- k_tr_exit * v_pb * (marg_r * (postact_t_pb / v_pb) * ktrp_bm  - postact_t_bm / v_bone_marrow)
     ta0_tr_tum <- tumor_on * k_tr_exit * v_pb * (marg_r * (postact_t_pb / v_pb) * ktrp_tumor - postact_t_tumor / v_tumor)
 
-    b_tr_bm_pb <- k_b_bm_exit * v_pb * max(0, b1920_bm / v_bm - (b_pb / v_pb) * kbp_bm)
+    b_tr_bm_pb <- k_b_bm_exit * v_pb * max(0, b1920_bm / v_bone_marrow - (b_pb / v_pb) * kbp_bm)
     b_tr_spl   <- f_b_exit * k_ta_exit * v_pb * max(0, (b_pb / v_pb) * kbp_spl - b_spleen / v_spleen)
-    b_tr_ln    <- f_b_exit * k_ta_exit * v_pb * max(0, (b_pb / v_pb) * kbp_ln  - b_ln / v_ln)
+    b_tr_ln    <- f_b_exit * k_ta_exit * v_pb * max(0, (b_pb / v_pb) * kbp_ln  - b_ln / v_lymph_node)
 
     # 6. T-cell activation / deactivation fluxes per compartment
     act_r_pb   <- k_t_act * ((tdb_act_pb + blin_act_pb) * rest_t_pb - f_ta_deact * act_t_pb)
@@ -410,19 +410,19 @@ Hosseini_2020_mosunetuzumab_human_qsp <- function() {
       f_ta_prolif * k_t_prolif * act_t_spleen
 
     d/dt(rest_t_ln) <- tr_tr_ln - act_r_ln + f_ta0_deact * postact_t_ln -
-      f_tr_apop * k_ta_apop * (tr_pb_ref * v_ln * ktrp_ln) *
-        max(0, rest_t_ln / (tr_pb_ref * v_ln * ktrp_ln) - 1)
+      f_tr_apop * k_ta_apop * (tr_pb_ref * v_lymph_node * ktrp_ln) *
+        max(0, rest_t_ln / (tr_pb_ref * v_lymph_node * ktrp_ln) - 1)
     d/dt(act_t_ln) <- ta_tr_ln + act_r_ln + act_a0_ln -
-      k_ta_apop * (act_t_ln + f_aicd * act_t_ln^2 / (v_ln * ktrp_ln * tr_pb_ref))
+      k_ta_apop * (act_t_ln + f_aicd * act_t_ln^2 / (v_lymph_node * ktrp_ln * tr_pb_ref))
     d/dt(postact_t_ln) <- ta0_tr_ln - f_ta0_deact * postact_t_ln - act_a0_ln -
       f_ta0_apop * k_ta_apop * postact_t_ln +
       f_ta_prolif * k_t_prolif * act_t_ln
 
     d/dt(rest_t_bm) <- tr_tr_bm - act_r_bm + f_ta0_deact * postact_t_bm -
-      f_tr_apop * k_ta_apop * (tr_pb_ref * v_bm * ktrp_bm) *
-        max(0, rest_t_bm / (tr_pb_ref * v_bm * ktrp_bm) - 1)
+      f_tr_apop * k_ta_apop * (tr_pb_ref * v_bone_marrow * ktrp_bm) *
+        max(0, rest_t_bm / (tr_pb_ref * v_bone_marrow * ktrp_bm) - 1)
     d/dt(act_t_bm) <- ta_tr_bm + act_r_bm + act_a0_bm -
-      k_ta_apop * (act_t_bm + f_aicd * act_t_bm^2 / (v_bm * ktrp_bm * tr_pb_ref))
+      k_ta_apop * (act_t_bm + f_aicd * act_t_bm^2 / (v_bone_marrow * ktrp_bm * tr_pb_ref))
     d/dt(postact_t_bm) <- ta0_tr_bm - f_ta0_deact * postact_t_bm - act_a0_bm -
       f_ta0_apop * k_ta_apop * postact_t_bm +
       f_ta_prolif * k_t_prolif * act_t_bm
@@ -439,8 +439,8 @@ Hosseini_2020_mosunetuzumab_human_qsp <- function() {
     # 9. ODEs -- B cells in PB, spleen, LN, BM and NHL tumor
     b_pb_ref_tot  <- b_pb_ref * v_pb
     b_spl_ref_tot <- kbp_spl * b_pb_ref * v_spleen
-    b_ln_ref_tot  <- kbp_ln * b_pb_ref * v_ln
-    b20_bm_ref    <- kbp_bm * b_pb_ref * v_bm
+    b_ln_ref_tot  <- kbp_ln * b_pb_ref * v_lymph_node
+    b20_bm_ref    <- kbp_bm * b_pb_ref * v_bone_marrow
     b19_bm_ref    <- b20_bm_ref * b19no20_ratio
     b_tum_init    <- kbp_tumor * b_pb_ref * v_tumor
 
@@ -474,9 +474,9 @@ Hosseini_2020_mosunetuzumab_human_qsp <- function() {
       (tdb_h_pb + blin_h_pb) - k_il6_deg * il6_pb
     d/dt(il6_spleen) <- k_il6_prod * (act_t_spleen / v_spleen) * (b_spl_perml / (b_pb_ref * kbp_spl)) *
       (tdb_h_spl + blin_h_spl) - k_il6_deg * il6_spleen
-    d/dt(il6_ln) <- k_il6_prod * (act_t_ln / v_ln) * (b_ln_perml / (b_pb_ref * kbp_ln)) *
+    d/dt(il6_ln) <- k_il6_prod * (act_t_ln / v_lymph_node) * (b_ln_perml / (b_pb_ref * kbp_ln)) *
       (tdb_h_ln + blin_h_ln) - k_il6_deg * il6_ln
-    d/dt(il6_bm) <- k_il6_prod * (act_t_bm / v_bm) *
+    d/dt(il6_bm) <- k_il6_prod * (act_t_bm / v_bone_marrow) *
       ((b1920_bm_perml / (b_pb_ref * kbp_bm)) * tdb_h_bm +
        (b19_bm_perml / (b_pb_ref * kbp_bm * (1 + b19no20_ratio))) * blin_h_bm) -
       k_il6_deg * il6_bm
@@ -487,14 +487,14 @@ Hosseini_2020_mosunetuzumab_human_qsp <- function() {
     # 11. Initial conditions (homeostatic baseline equilibrium)
     rest_t_pb(0)     <- tr_pb_ref * v_pb
     rest_t_spleen(0) <- ktrp_spl * tr_pb_ref * v_spleen
-    rest_t_ln(0)     <- ktrp_ln * tr_pb_ref * v_ln
-    rest_t_bm(0)     <- ktrp_bm * tr_pb_ref * v_bm
+    rest_t_ln(0)     <- ktrp_ln * tr_pb_ref * v_lymph_node
+    rest_t_bm(0)     <- ktrp_bm * tr_pb_ref * v_bone_marrow
     rest_t_tumor(0)  <- ktrp_tumor * tr_pb_ref * v_tumor
     b_pb(0)          <- b_pb_ref * v_pb
     b_spleen(0)      <- kbp_spl * b_pb_ref * v_spleen
-    b_ln(0)          <- kbp_ln * b_pb_ref * v_ln
-    b1920_bm(0)      <- kbp_bm * b_pb_ref * v_bm
-    b19no20_bm(0)    <- kbp_bm * b19no20_ratio * b_pb_ref * v_bm
+    b_ln(0)          <- kbp_ln * b_pb_ref * v_lymph_node
+    b1920_bm(0)      <- kbp_bm * b_pb_ref * v_bone_marrow
+    b19no20_bm(0)    <- kbp_bm * b19no20_ratio * b_pb_ref * v_bone_marrow
     b_tumor(0)       <- b_tum_init
 
     # 12. Derived clinical PD and efficacy observables
@@ -504,7 +504,7 @@ Hosseini_2020_mosunetuzumab_human_qsp <- function() {
     BT_ratio_spl    <- b_spleen / max(tot_t_spl, 1)
     BT_ratio_ln     <- b_ln / max(tot_t_ln, 1)
     tumor_change_pct <- (b_tumor / b_tum_init - 1) * 100
-    IL6_serum       <- il6_pb + f_il6_tiss * (il6_spleen * v_spleen + il6_ln * v_ln +
-      il6_bm * v_bm + tumor_on * il6_tumor * v_tumor) / v_pb
+    IL6_serum       <- il6_pb + f_il6_tiss * (il6_spleen * v_spleen + il6_ln * v_lymph_node +
+      il6_bm * v_bone_marrow + tumor_on * il6_tumor * v_tumor) / v_pb
   })
 }

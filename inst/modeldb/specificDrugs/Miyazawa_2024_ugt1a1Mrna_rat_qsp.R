@@ -137,13 +137,13 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     "liver_mass_ref",
     "v_arterial_mac_ref",
     "v_ln_mac_ref",
-    "v_ln_ref",
     "v_lung_isf_ref",
     "v_lung_mac_ref",
-    "v_lung_vas_ref",
-    "v_oo_isf_ref",
+    "v_lung_vascular_ref",
+    "v_lymph_node_ref",
     "v_oo_mac_ref",
-    "v_oo_vas_ref",
+    "v_other_interstitial_ref",
+    "v_other_vascular_ref",
     "v_po_isf_ref",
     "v_po_mac_ref",
     "v_po_vas_ref",
@@ -619,7 +619,7 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     # Reference compartment volumes (L) at 280 g rat (DataSheet2.xlsx Parameters R52-R70)
     v_venous_ref <- fixed(9.06e-3) ; label("Reference venous plasma volume at 280 g (L)")        # DataSheet2.xlsx Vol_Venous_base
     v_venous_mac_ref <- fixed(1.812e-4) ; label("Reference venous macrophage volume at 280 g (L)") # DataSheet2.xlsx Vol_Venous_mac_base
-    v_lung_vas_ref <- fixed(2.31e-4) ; label("Reference lung vascular volume at 280 g (L)")      # DataSheet2.xlsx Vol_Lung_vascular_base
+    v_lung_vascular_ref <- fixed(2.31e-4) ; label("Reference lung vascular volume at 280 g (L)")      # DataSheet2.xlsx Vol_Lung_vascular_base
     v_lung_isf_ref <- fixed(2.63e-4) ; label("Reference lung interstitial volume at 280 g (L)")  # DataSheet2.xlsx Vol_Lung_interstitial_base
     v_lung_mac_ref <- fixed(2.84e-5) ; label("Reference lung macrophage volume at 280 g (L)")    # DataSheet2.xlsx Vol_Lung_mac_base
     v_arterial_ref <- fixed(2.265e-3) ; label("Reference arterial plasma volume at 280 g (L)")   # DataSheet2.xlsx Vol_Arterial_base
@@ -627,14 +627,14 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     v_po_vas_ref <- fixed(5.15e-4) ; label("Reference portal organs vascular volume at 280 g (L)") # DataSheet2.xlsx Vol_PO_vascular_base
     v_po_isf_ref <- fixed(2.094e-3) ; label("Reference portal organs interstitial volume at 280 g (L)") # DataSheet2.xlsx Vol_PO_interstitial_base
     v_po_mac_ref <- fixed(7.55e-4) ; label("Reference portal organs macrophage volume at 280 g (L)") # DataSheet2.xlsx Vol_PO_mac_base
-    v_oo_vas_ref <- fixed(5.858e-3) ; label("Reference other organs vascular volume at 280 g (L)") # DataSheet2.xlsx Vol_OO_vascular_base
-    v_oo_isf_ref <- fixed(4.38e-2) ; label("Reference other organs interstitial volume at 280 g (L)") # DataSheet2.xlsx Vol_OO_interstitial_base
+    v_other_vascular_ref <- fixed(5.858e-3) ; label("Reference other organs vascular volume at 280 g (L)") # DataSheet2.xlsx Vol_OO_vascular_base
+    v_other_interstitial_ref <- fixed(4.38e-2) ; label("Reference other organs interstitial volume at 280 g (L)") # DataSheet2.xlsx Vol_OO_interstitial_base
     v_oo_mac_ref <- fixed(4.61e-3) ; label("Reference other organs macrophage volume at 280 g (L)") # DataSheet2.xlsx Vol_OO_mac_base
-    v_liver_vas_ref <- fixed(1.34e-3) ; label("Reference liver vascular volume at 280 g (L)")    # DataSheet2.xlsx Vol_Liver_vascular_base
+    v_liver_vascular_ref <- fixed(1.34e-3) ; label("Reference liver vascular volume at 280 g (L)")    # DataSheet2.xlsx Vol_Liver_vascular_base
     v_liver_kupffer_ref <- fixed(1.07e-3) ; label("Reference liver Kupffer cell volume at 280 g (L)") # DataSheet2.xlsx Vol_Liver_Kupffer_base
     v_liver_isf_ref <- fixed(2.56e-3) ; label("Reference liver interstitial volume at 280 g (L)") # DataSheet2.xlsx Vol_Liver_interstitial_base
     v_liver_hep_ref <- fixed(8.025e-3) ; label("Reference liver hepatocyte volume at 280 g (L)") # DataSheet2.xlsx Vol_Liver_Hep_base
-    v_ln_ref <- fixed(1.15e-3) ; label("Reference lymph node fluid volume at 280 g (L)")         # DataSheet2.xlsx Vol_LN_base
+    v_lymph_node_ref <- fixed(1.15e-3) ; label("Reference lymph node fluid volume at 280 g (L)")         # DataSheet2.xlsx Vol_LN_base
     v_ln_mac_ref <- fixed(4.6e-5) ; label("Reference lymph node macrophage volume at 280 g (L)") # DataSheet2.xlsx Vol_LN_mac_base
 
     # Reference plasma and lymphatic flows (L/h) at 280 g rat (DataSheet2.xlsx Parameters R72-R80)
@@ -642,7 +642,7 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     l_lung_ref <- fixed(5.89e-3) ; label("Reference lung lymphatic flow at 280 g (L/h)")         # DataSheet2.xlsx L_Lung_base
     q_po_ref <- fixed(0.7984) ; label("Reference portal organs plasma flow at 280 g (L/h)")      # DataSheet2.xlsx Q_PO_base
     l_po_ref <- fixed(1.5968e-3) ; label("Reference portal organs lymphatic flow at 280 g (L/h)") # DataSheet2.xlsx L_PO_base
-    q_oo_ref <- fixed(2.1089) ; label("Reference other organs plasma flow at 280 g (L/h)")       # DataSheet2.xlsx Q_OO_base
+    q_other_ref <- fixed(2.1089) ; label("Reference other organs plasma flow at 280 g (L/h)")       # DataSheet2.xlsx Q_OO_base
     l_oo_ref <- fixed(4.2178e-3) ; label("Reference other organs lymphatic flow at 280 g (L/h)") # DataSheet2.xlsx L_OO_base
     q_liver_ref <- fixed(2.11e-2) ; label("Reference hepatic arterial plasma flow at 280 g (L/h)") # DataSheet2.xlsx Q_Liver_base
     l_liver_ref <- fixed(4.22e-5) ; label("Reference liver lymphatic flow at 280 g (L/h)")       # DataSheet2.xlsx L_Liver_base
@@ -660,7 +660,7 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
 
     v_venous <- v_venous_ref * sf_vol
     v_venous_mac <- v_venous_mac_ref * sf_vol
-    v_lung_vas <- v_lung_vas_ref * sf_vol
+    v_lung_vas <- v_lung_vascular_ref * sf_vol
     v_lung_isf <- v_lung_isf_ref * sf_vol
     v_lung_mac <- v_lung_mac_ref * sf_vol
     v_arterial <- v_arterial_ref * sf_vol
@@ -668,21 +668,21 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     v_po_vas <- v_po_vas_ref * sf_vol
     v_po_isf <- v_po_isf_ref * sf_vol
     v_po_mac <- v_po_mac_ref * sf_vol
-    v_oo_vas <- v_oo_vas_ref * sf_vol
-    v_oo_isf <- v_oo_isf_ref * sf_vol
+    v_oo_vas <- v_other_vascular_ref * sf_vol
+    v_oo_isf <- v_other_interstitial_ref * sf_vol
     v_oo_mac <- v_oo_mac_ref * sf_vol
-    v_liver_vas <- v_liver_vas_ref * sf_vol
+    v_liver_vas <- v_liver_vascular_ref * sf_vol
     v_liver_kupffer <- v_liver_kupffer_ref * sf_vol
     v_liver_isf <- v_liver_isf_ref * sf_vol
     v_liver_hep <- v_liver_hep_ref * sf_vol
-    v_ln <- v_ln_ref * sf_vol
+    v_ln <- v_lymph_node_ref * sf_vol
     v_ln_mac <- v_ln_mac_ref * sf_vol
 
     q_lung <- q_lung_ref * sf_flow
     l_lung <- l_lung_ref * sf_flow
     q_po <- q_po_ref * sf_flow
     l_po <- l_po_ref * sf_flow
-    q_oo <- q_oo_ref * sf_flow
+    q_oo <- q_other_ref * sf_flow
     l_oo <- l_oo_ref * sf_flow
     q_liver <- q_liver_ref * sf_flow
     l_liver <- l_liver_ref * sf_flow

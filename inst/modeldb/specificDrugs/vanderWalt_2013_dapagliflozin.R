@@ -257,7 +257,7 @@ vanderWalt_2013_dapagliflozin <- function() {
 
     # Parent metabolic clearance to unmeasured metabolites, at the
     # 70-kg reference body weight and at the 53.5-year reference age.
-    lcl_nonren <- log(5.35)
+    lcl_nonrenal <- log(5.35)
     label("Parent metabolic clearance to unmeasured metabolites CLP_other at WT = 70 kg, age = 53.5 years (L/h)")  # Table 1 Final model: CLP_other = 5.35 L/h RSE 12.1%
 
     # Parent central and peripheral disposition.
@@ -308,7 +308,7 @@ vanderWalt_2013_dapagliflozin <- function() {
     label("Proportional-change coefficient: CRCL on CLP_M15, centered at 80.14 mL/min (1/(mL/min))")  # Table 1 Final model: CLP_M15-Baseline CL_cr_IBW = 0.00502 RSE 42.6%
     e_hepsev_cl_form_d3og <- -0.422
     label("Multiplicative fractional shift on CLP_M15 for HEPIMP_SEV = 1 (unitless)")  # Table 1 Final model: CLP_M15-Child-Pugh Class C = -0.422 RSE 38.6%
-    e_age_cl_nonren <- -0.0204
+    e_age_cl_nonrenal <- -0.0204
     label("Linear-additive coefficient: AGE on CLP_other, centered at 53.5 years (1/year)")  # Table 1 Final model: CLP_other-age = -0.0204 RSE 22.1%
     e_hepsev_vc_d3og <- 1.33
     label("Multiplicative fractional shift on V2M for HEPIMP_SEV = 1 (unitless)")  # Table 1 Final model: V2M-Child-Pugh Class C = 1.33 RSE 17.3%
@@ -327,7 +327,7 @@ vanderWalt_2013_dapagliflozin <- function() {
     # report uncertainty on either exponent (a priori scaling).
     e_wt_cl_form_d3og <- fixed(0.75)
     label("Allometric exponent on CLP_M15; per Table 2 footnote a (unitless)")  # Table 2 footnote a: a priori (BBWT/70)^(3/4)
-    e_wt_cl_nonren <- fixed(0.75)
+    e_wt_cl_nonrenal <- fixed(0.75)
     label("Allometric exponent on CLP_other; per Table 2 footnote a (unitless)")  # Table 2 footnote a: a priori (BBWT/70)^(3/4)
     e_wt_vc <- fixed(1.0)
     label("Allometric exponent on V2P; per Table 2 a priori scaling (unitless)")  # Table 2: a priori (BBWT/70)^1 on V2P
@@ -349,7 +349,7 @@ vanderWalt_2013_dapagliflozin <- function() {
     #   cov           = 0.562 * sqrt(0.1270 * 0.1822) = 0.0855
     etalcl_form_d3og + etalvc_d3og ~ c(0.1270, 0.0855, 0.1822)  # Final model: IIV.CLP_M15 = 36.8% CV, IIV.V2M = 44.7% CV, correlation r = 0.562
 
-    etalcl_nonren ~ 0.0935    # Final model: IIV.CLP_other = 31.3% CV -> omega^2 = log(1 + 0.313^2) = 0.0935
+    etalcl_nonrenal ~ 0.0935    # Final model: IIV.CLP_other = 31.3% CV -> omega^2 = log(1 + 0.313^2) = 0.0935
     etalth_cl_renal ~ log(1 + 0.619^2)  # Final model: IIV.CLP_renal = 61.9% CV
     etalvc ~ 0.0542           # Final model: IIV.V2P = 23.6% CV -> omega^2 = log(1 + 0.236^2) = 0.0542
     etalq ~ 0.1423            # Final model: IIV.QP = 39.1% CV -> omega^2 = log(1 + 0.391^2) = 0.1423
@@ -402,7 +402,7 @@ vanderWalt_2013_dapagliflozin <- function() {
     # ------------------------------------------------------------
     crcl_eff_cl_form_d3og <- 1 + e_crcl_cl_form_d3og * (CRCL - 80.14)
     hepsev_eff_cl_form_d3og <- 1 + e_hepsev_cl_form_d3og * HEPIMP_SEV
-    age_eff_cl_nonren <- 1 + e_age_cl_nonren * (AGE - 53.5)
+    age_eff_cl_nonren <- 1 + e_age_cl_nonrenal * (AGE - 53.5)
     hepsev_eff_vc_d3og <- 1 + e_hepsev_vc_d3og * HEPIMP_SEV
     hepmodsev_eff_vp <- 1 + e_hepmodsev_vp * HEPIMP_MODSEV
     hepmodsev_eff_cl_d3og <- 1 + e_hepmodsev_cl_d3og * HEPIMP_MODSEV
@@ -420,8 +420,8 @@ vanderWalt_2013_dapagliflozin <- function() {
       crcl_eff_cl_form_d3og *
       hepsev_eff_cl_form_d3og *
       female_eff_cl
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren) *
-      wt_ratio^e_wt_cl_nonren *
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) *
+      wt_ratio^e_wt_cl_nonrenal *
       age_eff_cl_nonren *
       female_eff_cl
 
@@ -469,7 +469,7 @@ vanderWalt_2013_dapagliflozin <- function() {
     # ------------------------------------------------------------
     d/dt(depot) <- transit(nn, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot -
-      (cl_renal + cl_form_d3og + cl_nonren) * central / vc -
+      (cl_renal + cl_form_d3og + cl_nonrenal) * central / vc -
       q * central / vc + q * peripheral1 / vp
     d/dt(peripheral1) <- q * central / vc - q * peripheral1 / vp
     d/dt(central_d3og) <- cl_form_d3og * central / vc -

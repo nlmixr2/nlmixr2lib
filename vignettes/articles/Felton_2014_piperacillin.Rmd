@@ -271,7 +271,7 @@ ev_rob <- bind_rows(
 
 ui_median <- rxode2::ini(
   ui_typ,
-  lcl_nonren = log(paper_median$cli), e_crcl_cl_renal = paper_median$cls,
+  lcl_nonrenal = log(paper_median$cli), e_crcl_cl_renal = paper_median$cls,
   lvc = log(paper_median$vi), e_wt_vc = paper_median$vs,
   lk12 = log(paper_median$kcp), lk21 = log(paper_median$kpc)
 )

@@ -147,7 +147,7 @@ Law_2017_egcg_rat_pbpk <- function() {
     # Table 3 (kfc EGCg = 0.13)
     lkfec <- fixed(log(0.13)); label("Faecal transport rate coefficient kfc (1/min/kg^-0.3)")
     # Table 3 (CLbc EGCg = 9.13) (9.13 mL/min per kg^0.66 converted to L/min)
-    lcl_nonren <- fixed(log(9.13 / 1000)); label("Biliary clearance coefficient CLbc (L/min/kg^0.66)")
+    lcl_nonrenal <- fixed(log(9.13 / 1000)); label("Biliary clearance coefficient CLbc (L/min/kg^0.66)")
     # Table 3 (CLrc EGCg = 0.36) (0.36 mL/min per kg^0.66 converted to L/min)
     lcl_renal <- fixed(log(0.36 / 1000)); label("Renal clearance coefficient CLrc (L/min/kg^0.66)")
 
@@ -255,7 +255,7 @@ Law_2017_egcg_rat_pbpk <- function() {
     ka <- exp(lka) * WT^wt_exp_rate
     kreab <- exp(lkreab) * WT^wt_exp_rate
     kfec <- exp(lkfec) * WT^wt_exp_rate
-    cl_nonren <- exp(lcl_nonren) * WT^wt_exp_cl
+    cl_nonrenal <- exp(lcl_nonrenal) * WT^wt_exp_cl
     cl_renal <- exp(lcl_renal) * WT^wt_exp_cl
     fdepot <- exp(lfdepot)
     tlag <- exp(ltlag)
@@ -294,7 +294,7 @@ Law_2017_egcg_rat_pbpk <- function() {
     # Appendix eq A4: RAM = CLb * (C_liver / R_liver), the combined hepatic
     # metabolic and biliary secretion rate leaving the liver for the bile duct,
     # mg/min.
-    ram <- cl_nonren * (c_liver / pc_liver)
+    ram <- cl_nonrenal * (c_liver / pc_liver)
 
     # Oral input. Appendix eq A7: RAO = ka * F * dose * exp(-ka * (t - tlag)),
     # an analytic first-order input into GUT TISSUE (not into the gut lumen). An

@@ -257,7 +257,7 @@ stopifnot(
 # hurts i.v. delivery (Fig. 8a vs 8b). Nominal flow is ~10% of liver flow.
 flow_scan <- function(route, fac) {
   mm <- liver_ui |> rxode2::ini(
-    q_tumor_ha = 2 / fac, q_tumor_pv_gi = 14.5 / fac, q_tumor_pv_spleen = 1.5 / fac
+    q_tumor_ha = 2 / fac, q_tumor_pv_gut = 14.5 / fac, q_tumor_pv_spleen = 1.5 / fac
   )
   ev <- if (route == "i.v.") {
     rxode2::et(amt = 3e6, cmt = "a_venous")

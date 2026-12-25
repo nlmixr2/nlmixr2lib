@@ -130,7 +130,7 @@ Sima_2021_ciprofloxacin <- function() {
     # 1.25 mL/s (the footnote's 'increase in CL per L/s CLCR' is a typo for the
     # ratio form printed in the equation); Results 3.3 confirms the typical CL
     # at CLCR 1.25 mL/s is 5.4 + 16.1 = 21.5 L/h.
-    lcl_nonren <- log(5.4); label("CLCR-independent clearance intercept CLp (L/h)") # Table 3, CLp = 5.4 L/h (RSE 28%); bootstrap 5.33 (2.21-8.50)
+    lcl_nonrenal <- log(5.4); label("CLCR-independent clearance intercept CLp (L/h)") # Table 3, CLp = 5.4 L/h (RSE 28%); bootstrap 5.33 (2.21-8.50)
     lcl_renal <- log(16.1); label("Creatinine-clearance-proportional arm of CL at CLCR 1.25 mL/s (L/h)") # Table 3, thetaCLCR = 16.1 (RSE 16%); bootstrap 16 (11.3-21.8)
     lvc <- log(143); label("Volume of distribution Vd (L)") # Table 3, Vdp = 143 L (RSE 9%); bootstrap 142 (112-168)
 
@@ -155,7 +155,7 @@ Sima_2021_ciprofloxacin <- function() {
     # CRCL is supplied in mL/min; the published reference 1.25 is in mL/s.
     crclSi <- CRCL / 60
 
-    cl <- (exp(lcl_nonren) + exp(lcl_renal) * (crclSi / 1.25)) * exp(etalcl)
+    cl <- (exp(lcl_nonrenal) + exp(lcl_renal) * (crclSi / 1.25)) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     kel <- cl / vc
 

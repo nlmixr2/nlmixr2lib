@@ -79,107 +79,209 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
   )
 
   paper_specific_parameters <- c(
+
     "breath_freq",
+
     "conc_air_cpm",
+
     "conc_air_cyf",
+
     "conc_air_dlm",
+
     "conc_air_prm",
+
     "dead_space",
+
     "dermal_dur",
+
     "dose_dermal_cpm",
+
     "dose_dermal_cyf",
+
     "dose_dermal_dlm",
+
     "dose_dermal_prm",
+
     "fmet_ccpm_3pba",
+
     "fmet_ccpm_dcca",
+
     "fmet_ccyf_dcca",
+
     "fmet_ccyf_fpba",
+
     "fmet_cprm_3pba",
+
     "fmet_cprm_dcca",
+
     "fmet_dlm_3pba",
+
     "fmet_dlm_dbca",
+
     "fmet_tcpm_3pba",
+
     "fmet_tcpm_dcca",
+
     "fmet_tcyf_dcca",
+
     "fmet_tcyf_fpba",
+
     "fmet_tprm_dcca",
+
     "inhale_dur",
+
     "kdv",
+
+    "kp_viable_epidermis_ccpm",
+
+    "kp_viable_epidermis_ccyf",
+
+    "kp_viable_epidermis_cprm",
+
+    "kp_viable_epidermis_dlm",
+
+    "kp_viable_epidermis_tcpm",
+
+    "kp_viable_epidermis_tcyf",
+
+    "kp_viable_epidermis_tprm",
+
     "kuri_3pba",
+
     "kuri_dbca",
+
     "kuri_dccac",
+
     "kuri_dccat",
+
     "kuri_fpba",
+
     "mw_3pba",
+
     "mw_cyf",
+
     "mw_dbca",
+
     "mw_dcca",
+
     "mw_dlm",
+
     "mw_fpba",
+
     "mw_prm",
+
     "pa_brain_ccpm",
+
     "pa_brain_ccyf",
+
     "pa_brain_cprm",
+
     "pa_brain_dlm",
+
     "pa_brain_tcpm",
+
     "pa_brain_tcyf",
+
     "pa_brain_tprm",
+
     "pa_fat_ccpm",
+
     "pa_fat_ccyf",
+
     "pa_fat_cprm",
+
     "pa_fat_dlm",
+
     "pa_fat_tcpm",
+
     "pa_fat_tcyf",
+
     "pa_fat_tprm",
+
     "pa_slow_ccpm",
+
     "pa_slow_ccyf",
+
     "pa_slow_cprm",
+
     "pa_slow_dlm",
+
     "pa_slow_tcpm",
+
     "pa_slow_tcyf",
+
     "pa_slow_tprm",
+
     "pc_brain_ccpm",
+
     "pc_brain_ccyf",
+
     "pc_brain_cprm",
+
     "pc_brain_dlm",
+
     "pc_brain_tcpm",
+
     "pc_brain_tcyf",
+
     "pc_brain_tprm",
+
     "pc_fat_ccpm",
+
     "pc_fat_ccyf",
+
     "pc_fat_cprm",
+
     "pc_fat_dlm",
+
     "pc_fat_tcpm",
+
     "pc_fat_tcyf",
+
     "pc_fat_tprm",
+
     "pc_gut_ccpm",
+
     "pc_gut_ccyf",
+
     "pc_gut_cprm",
+
     "pc_gut_dlm",
+
     "pc_gut_tcpm",
+
     "pc_gut_tcyf",
+
     "pc_gut_tprm",
+
     "pc_liver_ccpm",
+
     "pc_liver_ccyf",
+
     "pc_liver_cprm",
+
     "pc_liver_dlm",
+
     "pc_liver_tcpm",
+
     "pc_liver_tcyf",
+
     "pc_liver_tprm",
+
     "pc_plasma_air",
-    "pc_rapid",
-    "pc_ve_ccpm",
-    "pc_ve_ccyf",
-    "pc_ve_cprm",
-    "pc_ve_dlm",
-    "pc_ve_tcpm",
-    "pc_ve_tcyf",
-    "pc_ve_tprm",
+
+    "pc_rapidly_perfused",
+
     "ratio_cis_cpm",
+
     "ratio_cis_cyf",
+
     "ratio_cis_prm",
+
     "tidal_vol",
+
     "vol_urine_per_kg"
+
   )
 
   compartmentData <- list(
@@ -360,15 +462,15 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     fvol_fat <- fixed(0.214) ; label("Fat volume, fraction of body weight (fraction)") # gPYR_pbk.model VOLFATC = 0.214
     fvol_gut <- fixed(0.017) ; label("GI-tract volume, fraction of body weight (fraction)") # gPYR_pbk.model VOLGIC = 0.017
     fvol_liver <- fixed(0.026) ; label("Liver volume, fraction of body weight (fraction)") # gPYR_pbk.model VOLLIVC = 0.026
-    fvol_ve <- fixed(0.037) ; label("Viable epidermis volume, fraction of body weight (fraction)") # gPYR_pbk.model VOLVEC = 0.037
-    fvol_rapid <- fixed(0.017) ; label("Rapidly-perfused tissue volume, fraction of body weight (fraction)") # gPYR_pbk.model VOLRPC = 0.017
+    fvol_viable_epidermis <- fixed(0.037) ; label("Viable epidermis volume, fraction of body weight (fraction)") # gPYR_pbk.model VOLVEC = 0.037
+    fvol_rapidly_perfused <- fixed(0.017) ; label("Rapidly-perfused tissue volume, fraction of body weight (fraction)") # gPYR_pbk.model VOLRPC = 0.017
     f_vascular_tissue <- fixed(0.05) ; label("Vascular plasma fraction of diffusion-limited tissues (fraction)") # gPYR_pbk.model VTBC = 0.05
 
     # Plasma flow fractions of cardiac output (Tornero-Velez et al. 2012).
     # Rapidly-perfused flow fraction is derived as 1 minus the sum of these five.
     fq_brain <- fixed(0.12) ; label("Brain plasma flow, fraction of cardiac output (fraction)") # gPYR_pbk.model FRBRNC = 0.12
     fq_fat <- fixed(0.05) ; label("Fat plasma flow, fraction of cardiac output (fraction)") # gPYR_pbk.model FRFATC = 0.05
-    fq_slow <- fixed(0.325) ; label("Slowly-perfused plasma flow, fraction of cardiac output (fraction)") # gPYR_pbk.model FRSPC = 0.325
+    fq_slowly_perfused <- fixed(0.325) ; label("Slowly-perfused plasma flow, fraction of cardiac output (fraction)") # gPYR_pbk.model FRSPC = 0.325
     fq_liver <- fixed(0.227) ; label("Total liver plasma flow, fraction of cardiac output (fraction)") # gPYR_pbk.model FRLIVC = 0.227
     fq_skin <- fixed(0.05) ; label("Skin (viable epidermis) plasma flow, fraction of cardiac output (fraction)") # gPYR_pbk.model FRSKC = 0.05
     fq_liver_art <- fixed(0.05) ; label("Hepatic arterial share of total liver plasma flow (fraction)") # gPYR_pbk.model FRLIVHC = 0.05
@@ -386,8 +488,8 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
 
     # --- Shared chemical-specific parameters -----------------------------
     fu_plasma <- fixed(0.1) ; label("Fraction unbound in plasma (fraction)") # gPYR_pbk.model FuPLSC = 0.1 (Mallick et al. 2020)
-    pc_rapid <- fixed(1.71) ; label("Rapidly-perfused:plasma partition coefficient (unitless)") # gPYR_pbk.model PRPC[0-6] = 1.71 (Mallick et al. 2020)
-    pc_slow <- fixed(3.94) ; label("Slowly-perfused:plasma partition coefficient (unitless)") # gPYR_pbk.model PSPC[0-6] = 3.94 (Mallick et al. 2020)
+    pc_rapidly_perfused <- fixed(1.71) ; label("Rapidly-perfused:plasma partition coefficient (unitless)") # gPYR_pbk.model PRPC[0-6] = 1.71 (Mallick et al. 2020)
+    pc_slowly_perfused <- fixed(3.94) ; label("Slowly-perfused:plasma partition coefficient (unitless)") # gPYR_pbk.model PSPC[0-6] = 3.94 (Mallick et al. 2020)
     pc_plasma_air <- fixed(1000) ; label("Plasma:air partition coefficient (unitless)") # gPYR_pbk.model PPA = 1000 (Mallick et al. 2020)
     kds <- fixed(0.0025) ; label("Dermal surface-to-stratum corneum transfer rate constant (1/h)") # gPYR_pbk.model Kds = 0.0025 (Quindroit et al. 2019)
     kdv <- fixed(0.25) ; label("Stratum corneum-to-viable epidermis transfer rate constant (1/h)") # gPYR_pbk.model Kdv = 0.25 (Quindroit et al. 2019)
@@ -426,13 +528,13 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     pc_gut_cprm <- fixed(1.1) ; label("GI:plasma partition coefficient for cis-Permethrin (unitless)") # gPYR_pbk.model PGIC[5] = 1.1 (Quindroit et al. 2019)
     pc_gut_tprm <- fixed(0.21) ; label("GI:plasma partition coefficient for trans-Permethrin (unitless)") # gPYR_pbk.model PGIC[6] = 0.21 (Quindroit et al. 2019)
     # --- pc_ve across the 7 stereoisomers ---
-    pc_ve_dlm <- fixed(8.1) ; label("Viable epidermis:plasma partition coefficient for Deltamethrin (unitless)") # gPYR_pbk.model PVEC[0] = 8.1 (Quindroit et al. 2019)
-    pc_ve_ccyf <- fixed(4.18) ; label("Viable epidermis:plasma partition coefficient for cis-Cyfluthrin (unitless)") # gPYR_pbk.model PVEC[1] = 4.18 (Quindroit et al. 2019)
-    pc_ve_tcyf <- fixed(4.18) ; label("Viable epidermis:plasma partition coefficient for trans-Cyfluthrin (unitless)") # gPYR_pbk.model PVEC[2] = 4.18 (Quindroit et al. 2019)
-    pc_ve_ccpm <- fixed(3.71) ; label("Viable epidermis:plasma partition coefficient for cis-Cypermethrin (unitless)") # gPYR_pbk.model PVEC[3] = 3.71 (Quindroit et al. 2019)
-    pc_ve_tcpm <- fixed(3.71) ; label("Viable epidermis:plasma partition coefficient for trans-Cypermethrin (unitless)") # gPYR_pbk.model PVEC[4] = 3.71 (Quindroit et al. 2019)
-    pc_ve_cprm <- fixed(19.0) ; label("Viable epidermis:plasma partition coefficient for cis-Permethrin (unitless)") # gPYR_pbk.model PVEC[5] = 19.0 (Quindroit et al. 2019)
-    pc_ve_tprm <- fixed(8.1) ; label("Viable epidermis:plasma partition coefficient for trans-Permethrin (unitless)") # gPYR_pbk.model PVEC[6] = 8.1 (Quindroit et al. 2019)
+    kp_viable_epidermis_dlm <- fixed(8.1) ; label("Viable epidermis:plasma partition coefficient for Deltamethrin (unitless)") # gPYR_pbk.model PVEC[0] = 8.1 (Quindroit et al. 2019)
+    kp_viable_epidermis_ccyf <- fixed(4.18) ; label("Viable epidermis:plasma partition coefficient for cis-Cyfluthrin (unitless)") # gPYR_pbk.model PVEC[1] = 4.18 (Quindroit et al. 2019)
+    kp_viable_epidermis_tcyf <- fixed(4.18) ; label("Viable epidermis:plasma partition coefficient for trans-Cyfluthrin (unitless)") # gPYR_pbk.model PVEC[2] = 4.18 (Quindroit et al. 2019)
+    kp_viable_epidermis_ccpm <- fixed(3.71) ; label("Viable epidermis:plasma partition coefficient for cis-Cypermethrin (unitless)") # gPYR_pbk.model PVEC[3] = 3.71 (Quindroit et al. 2019)
+    kp_viable_epidermis_tcpm <- fixed(3.71) ; label("Viable epidermis:plasma partition coefficient for trans-Cypermethrin (unitless)") # gPYR_pbk.model PVEC[4] = 3.71 (Quindroit et al. 2019)
+    kp_viable_epidermis_cprm <- fixed(19.0) ; label("Viable epidermis:plasma partition coefficient for cis-Permethrin (unitless)") # gPYR_pbk.model PVEC[5] = 19.0 (Quindroit et al. 2019)
+    kp_viable_epidermis_tprm <- fixed(8.1) ; label("Viable epidermis:plasma partition coefficient for trans-Permethrin (unitless)") # gPYR_pbk.model PVEC[6] = 8.1 (Quindroit et al. 2019)
     # --- pa_brain across the 7 stereoisomers ---
     pa_brain_dlm <- fixed(0.095) ; label("Brain permeability-area coefficient for Deltamethrin (L/h/kg^0.75)") # gPYR_pbk.model PABC[0] = 0.095 (Quindroit et al. 2019)
     pa_brain_ccyf <- fixed(0.048) ; label("Brain permeability-area coefficient for cis-Cyfluthrin (L/h/kg^0.75)") # gPYR_pbk.model PABC[1] = 0.048 (Quindroit et al. 2019)
@@ -474,13 +576,13 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     kfec_cprm <- fixed(0.39) ; label("Faecal excretion rate constant for cis-Permethrin (1/h)") # gPYR_pbk.model KFecC[5] = 0.39 (Table A3 and gPYR_pbk.model)
     kfec_tprm <- fixed(0.85) ; label("Faecal excretion rate constant for trans-Permethrin (1/h)") # gPYR_pbk.model KFecC[6] = 0.85 (Table A3 and gPYR_pbk.model)
     # --- cl_liv across the 7 stereoisomers ---
-    cl_liv_dlm <- fixed(9.72) ; label("Hepatic intrinsic clearance per kg body weight for Deltamethrin (L/h/kg)") # gPYR_pbk.model CLLivC[0] = 9.72 (Quindroit et al. 2019)
-    cl_liv_ccyf <- fixed(5.34) ; label("Hepatic intrinsic clearance per kg body weight for cis-Cyfluthrin (L/h/kg)") # gPYR_pbk.model CLLivC[1] = 5.34 (Quindroit et al. 2019)
-    cl_liv_tcyf <- fixed(5.34) ; label("Hepatic intrinsic clearance per kg body weight for trans-Cyfluthrin (L/h/kg)") # gPYR_pbk.model CLLivC[2] = 5.34 (Quindroit et al. 2019)
-    cl_liv_ccpm <- fixed(6.24) ; label("Hepatic intrinsic clearance per kg body weight for cis-Cypermethrin (L/h/kg)") # gPYR_pbk.model CLLivC[3] = 6.24 (Quindroit et al. 2019)
-    cl_liv_tcpm <- fixed(6.24) ; label("Hepatic intrinsic clearance per kg body weight for trans-Cypermethrin (L/h/kg)") # gPYR_pbk.model CLLivC[4] = 6.24 (Quindroit et al. 2019)
-    cl_liv_cprm <- fixed(1.56) ; label("Hepatic intrinsic clearance per kg body weight for cis-Permethrin (L/h/kg)") # gPYR_pbk.model CLLivC[5] = 1.56 (Quindroit et al. 2019)
-    cl_liv_tprm <- fixed(3.97) ; label("Hepatic intrinsic clearance per kg body weight for trans-Permethrin (L/h/kg)") # gPYR_pbk.model CLLivC[6] = 3.97 (Quindroit et al. 2019)
+    clint_hepatic_dlm <- fixed(9.72) ; label("Hepatic intrinsic clearance per kg body weight for Deltamethrin (L/h/kg)") # gPYR_pbk.model CLLivC[0] = 9.72 (Quindroit et al. 2019)
+    clint_hepatic_ccyf <- fixed(5.34) ; label("Hepatic intrinsic clearance per kg body weight for cis-Cyfluthrin (L/h/kg)") # gPYR_pbk.model CLLivC[1] = 5.34 (Quindroit et al. 2019)
+    clint_hepatic_tcyf <- fixed(5.34) ; label("Hepatic intrinsic clearance per kg body weight for trans-Cyfluthrin (L/h/kg)") # gPYR_pbk.model CLLivC[2] = 5.34 (Quindroit et al. 2019)
+    clint_hepatic_ccpm <- fixed(6.24) ; label("Hepatic intrinsic clearance per kg body weight for cis-Cypermethrin (L/h/kg)") # gPYR_pbk.model CLLivC[3] = 6.24 (Quindroit et al. 2019)
+    clint_hepatic_tcpm <- fixed(6.24) ; label("Hepatic intrinsic clearance per kg body weight for trans-Cypermethrin (L/h/kg)") # gPYR_pbk.model CLLivC[4] = 6.24 (Quindroit et al. 2019)
+    clint_hepatic_cprm <- fixed(1.56) ; label("Hepatic intrinsic clearance per kg body weight for cis-Permethrin (L/h/kg)") # gPYR_pbk.model CLLivC[5] = 1.56 (Quindroit et al. 2019)
+    clint_hepatic_tprm <- fixed(3.97) ; label("Hepatic intrinsic clearance per kg body weight for trans-Permethrin (L/h/kg)") # gPYR_pbk.model CLLivC[6] = 3.97 (Quindroit et al. 2019)
     # GI metabolic clearance is 0 for isomers 0-5 and nonzero only for trans-permethrin.
     cl_gut_tprm <- fixed(0.78) ; label("GI metabolic clearance per kg body weight for trans-Permethrin (L/h/kg)") # gPYR_pbk.model CLGIC[6] = 0.78 (Quindroit et al. 2019)
 
@@ -540,19 +642,19 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     qalv <- (tidal_vol - dead_space) * breath_freq
 
     # Slowly-perfused volume is the balance of the 85% perfused body mass.
-    fv_slow <- 0.85 - (fvol_blood + fvol_ve + fvol_brain + fvol_fat + fvol_rapid + fvol_liver + fvol_gut)
+    fv_slow <- 0.85 - (fvol_blood + fvol_viable_epidermis + fvol_brain + fvol_fat + fvol_rapidly_perfused + fvol_liver + fvol_gut)
     v_slow <- fv_slow * WT
     v_blood <- fvol_blood * WT
     v_pls <- v_blood * (1 - hct)
-    v_ve <- fvol_ve * WT
+    v_ve <- fvol_viable_epidermis * WT
     v_brain <- fvol_brain * WT
     v_fat <- fvol_fat * WT
     v_gut <- fvol_gut * WT
     v_liver <- fvol_liver * WT
-    v_rapid <- fvol_rapid * WT
+    v_rapid <- fvol_rapidly_perfused * WT
 
     # Rapidly-perfused flow is the balance of total plasma cardiac output.
-    fq_rapid <- 1 - (fq_fat + fq_skin + fq_brain + fq_liver + fq_slow)
+    fq_rapid <- 1 - (fq_fat + fq_skin + fq_brain + fq_liver + fq_slowly_perfused)
     q_rapid <- fq_rapid * qc75
     q_skin <- fq_skin * qc75
     q_brain <- fq_brain * qc75
@@ -560,7 +662,7 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     q_liver <- fq_liver * qc75
     q_liver_art <- q_liver * fq_liver_art
     q_liver_gi <- q_liver * (1 - fq_liver_art)
-    q_slow <- fq_slow * qc75
+    q_slow <- fq_slowly_perfused * qc75
     v_urine <- vol_urine_per_kg * WT
 
     # -------------------------------------------------------------------
@@ -589,12 +691,12 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     cgif_dlm <- (a_gut_dlm / v_gut) * fu_plasma / pc_gut_dlm
     clf_dlm <- (a_liver_dlm / v_liver) * fu_plasma / pc_liver_dlm
     cvl_dlm <- clf_dlm + cplsb_dlm
-    crpf_dlm <- (a_rapid_dlm / v_rapid) * fu_plasma / pc_rapid
+    crpf_dlm <- (a_rapid_dlm / v_rapid) * fu_plasma / pc_rapidly_perfused
     cvrp_dlm <- crpf_dlm + cplsb_dlm
     cvspf_dlm <- a_slow_plasma_dlm / (f_vascular_tissue * v_slow)
-    cspf_dlm <- (a_slow_dlm / ((1 - f_vascular_tissue) * v_slow)) * fu_plasma / pc_slow
+    cspf_dlm <- (a_slow_dlm / ((1 - f_vascular_tissue) * v_slow)) * fu_plasma / pc_slowly_perfused
     cvsp_dlm <- cvspf_dlm + cplsb_dlm
-    cvef_dlm <- (a_ve_dlm / v_ve) * fu_plasma / pc_ve_dlm
+    cvef_dlm <- (a_ve_dlm / v_ve) * fu_plasma / kp_viable_epidermis_dlm
     cvve_dlm <- cvef_dlm + cplsb_dlm
     cvbf_dlm <- a_brain_plasma_dlm / (f_vascular_tissue * v_brain)
     cbf_dlm <- (a_brain_dlm / ((1 - f_vascular_tissue) * v_brain)) * fu_plasma / pc_brain_dlm
@@ -608,7 +710,7 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     pab_dlm <- pa_brain_dlm * v_brain^0.75
     paf_dlm <- pa_fat_dlm * v_fat^0.75
     pasp_dlm <- pa_slow_dlm * v_slow^0.75
-    rmet_liv_dlm <- cl_liv_dlm * WT * clf_dlm
+    rmet_liv_dlm <- clint_hepatic_dlm * WT * clf_dlm
     rmet_gi_dlm <- 0
     rmet_dlm <- rmet_liv_dlm + rmet_gi_dlm
     rinh_dlm <- qalv * conc_air_dlm * inh_on
@@ -638,12 +740,12 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     cgif_ccyf <- (a_gut_ccyf / v_gut) * fu_plasma / pc_gut_ccyf
     clf_ccyf <- (a_liver_ccyf / v_liver) * fu_plasma / pc_liver_ccyf
     cvl_ccyf <- clf_ccyf + cplsb_ccyf
-    crpf_ccyf <- (a_rapid_ccyf / v_rapid) * fu_plasma / pc_rapid
+    crpf_ccyf <- (a_rapid_ccyf / v_rapid) * fu_plasma / pc_rapidly_perfused
     cvrp_ccyf <- crpf_ccyf + cplsb_ccyf
     cvspf_ccyf <- a_slow_plasma_ccyf / (f_vascular_tissue * v_slow)
-    cspf_ccyf <- (a_slow_ccyf / ((1 - f_vascular_tissue) * v_slow)) * fu_plasma / pc_slow
+    cspf_ccyf <- (a_slow_ccyf / ((1 - f_vascular_tissue) * v_slow)) * fu_plasma / pc_slowly_perfused
     cvsp_ccyf <- cvspf_ccyf + cplsb_ccyf
-    cvef_ccyf <- (a_ve_ccyf / v_ve) * fu_plasma / pc_ve_ccyf
+    cvef_ccyf <- (a_ve_ccyf / v_ve) * fu_plasma / kp_viable_epidermis_ccyf
     cvve_ccyf <- cvef_ccyf + cplsb_ccyf
     cvbf_ccyf <- a_brain_plasma_ccyf / (f_vascular_tissue * v_brain)
     cbf_ccyf <- (a_brain_ccyf / ((1 - f_vascular_tissue) * v_brain)) * fu_plasma / pc_brain_ccyf
@@ -657,7 +759,7 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     pab_ccyf <- pa_brain_ccyf * v_brain^0.75
     paf_ccyf <- pa_fat_ccyf * v_fat^0.75
     pasp_ccyf <- pa_slow_ccyf * v_slow^0.75
-    rmet_liv_ccyf <- cl_liv_ccyf * WT * clf_ccyf
+    rmet_liv_ccyf <- clint_hepatic_ccyf * WT * clf_ccyf
     rmet_gi_ccyf <- 0
     rmet_ccyf <- rmet_liv_ccyf + rmet_gi_ccyf
     rinh_ccyf <- qalv * conc_air_cyf * ratio_cis_cyf * inh_on
@@ -687,12 +789,12 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     cgif_tcyf <- (a_gut_tcyf / v_gut) * fu_plasma / pc_gut_tcyf
     clf_tcyf <- (a_liver_tcyf / v_liver) * fu_plasma / pc_liver_tcyf
     cvl_tcyf <- clf_tcyf + cplsb_tcyf
-    crpf_tcyf <- (a_rapid_tcyf / v_rapid) * fu_plasma / pc_rapid
+    crpf_tcyf <- (a_rapid_tcyf / v_rapid) * fu_plasma / pc_rapidly_perfused
     cvrp_tcyf <- crpf_tcyf + cplsb_tcyf
     cvspf_tcyf <- a_slow_plasma_tcyf / (f_vascular_tissue * v_slow)
-    cspf_tcyf <- (a_slow_tcyf / ((1 - f_vascular_tissue) * v_slow)) * fu_plasma / pc_slow
+    cspf_tcyf <- (a_slow_tcyf / ((1 - f_vascular_tissue) * v_slow)) * fu_plasma / pc_slowly_perfused
     cvsp_tcyf <- cvspf_tcyf + cplsb_tcyf
-    cvef_tcyf <- (a_ve_tcyf / v_ve) * fu_plasma / pc_ve_tcyf
+    cvef_tcyf <- (a_ve_tcyf / v_ve) * fu_plasma / kp_viable_epidermis_tcyf
     cvve_tcyf <- cvef_tcyf + cplsb_tcyf
     cvbf_tcyf <- a_brain_plasma_tcyf / (f_vascular_tissue * v_brain)
     cbf_tcyf <- (a_brain_tcyf / ((1 - f_vascular_tissue) * v_brain)) * fu_plasma / pc_brain_tcyf
@@ -706,7 +808,7 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     pab_tcyf <- pa_brain_tcyf * v_brain^0.75
     paf_tcyf <- pa_fat_tcyf * v_fat^0.75
     pasp_tcyf <- pa_slow_tcyf * v_slow^0.75
-    rmet_liv_tcyf <- cl_liv_tcyf * WT * clf_tcyf
+    rmet_liv_tcyf <- clint_hepatic_tcyf * WT * clf_tcyf
     rmet_gi_tcyf <- 0
     rmet_tcyf <- rmet_liv_tcyf + rmet_gi_tcyf
     rinh_tcyf <- qalv * conc_air_cyf * (1 - ratio_cis_cyf) * inh_on
@@ -736,12 +838,12 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     cgif_ccpm <- (a_gut_ccpm / v_gut) * fu_plasma / pc_gut_ccpm
     clf_ccpm <- (a_liver_ccpm / v_liver) * fu_plasma / pc_liver_ccpm
     cvl_ccpm <- clf_ccpm + cplsb_ccpm
-    crpf_ccpm <- (a_rapid_ccpm / v_rapid) * fu_plasma / pc_rapid
+    crpf_ccpm <- (a_rapid_ccpm / v_rapid) * fu_plasma / pc_rapidly_perfused
     cvrp_ccpm <- crpf_ccpm + cplsb_ccpm
     cvspf_ccpm <- a_slow_plasma_ccpm / (f_vascular_tissue * v_slow)
-    cspf_ccpm <- (a_slow_ccpm / ((1 - f_vascular_tissue) * v_slow)) * fu_plasma / pc_slow
+    cspf_ccpm <- (a_slow_ccpm / ((1 - f_vascular_tissue) * v_slow)) * fu_plasma / pc_slowly_perfused
     cvsp_ccpm <- cvspf_ccpm + cplsb_ccpm
-    cvef_ccpm <- (a_ve_ccpm / v_ve) * fu_plasma / pc_ve_ccpm
+    cvef_ccpm <- (a_ve_ccpm / v_ve) * fu_plasma / kp_viable_epidermis_ccpm
     cvve_ccpm <- cvef_ccpm + cplsb_ccpm
     cvbf_ccpm <- a_brain_plasma_ccpm / (f_vascular_tissue * v_brain)
     cbf_ccpm <- (a_brain_ccpm / ((1 - f_vascular_tissue) * v_brain)) * fu_plasma / pc_brain_ccpm
@@ -755,7 +857,7 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     pab_ccpm <- pa_brain_ccpm * v_brain^0.75
     paf_ccpm <- pa_fat_ccpm * v_fat^0.75
     pasp_ccpm <- pa_slow_ccpm * v_slow^0.75
-    rmet_liv_ccpm <- cl_liv_ccpm * WT * clf_ccpm
+    rmet_liv_ccpm <- clint_hepatic_ccpm * WT * clf_ccpm
     rmet_gi_ccpm <- 0
     rmet_ccpm <- rmet_liv_ccpm + rmet_gi_ccpm
     rinh_ccpm <- qalv * conc_air_cpm * ratio_cis_cpm * inh_on
@@ -785,12 +887,12 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     cgif_tcpm <- (a_gut_tcpm / v_gut) * fu_plasma / pc_gut_tcpm
     clf_tcpm <- (a_liver_tcpm / v_liver) * fu_plasma / pc_liver_tcpm
     cvl_tcpm <- clf_tcpm + cplsb_tcpm
-    crpf_tcpm <- (a_rapid_tcpm / v_rapid) * fu_plasma / pc_rapid
+    crpf_tcpm <- (a_rapid_tcpm / v_rapid) * fu_plasma / pc_rapidly_perfused
     cvrp_tcpm <- crpf_tcpm + cplsb_tcpm
     cvspf_tcpm <- a_slow_plasma_tcpm / (f_vascular_tissue * v_slow)
-    cspf_tcpm <- (a_slow_tcpm / ((1 - f_vascular_tissue) * v_slow)) * fu_plasma / pc_slow
+    cspf_tcpm <- (a_slow_tcpm / ((1 - f_vascular_tissue) * v_slow)) * fu_plasma / pc_slowly_perfused
     cvsp_tcpm <- cvspf_tcpm + cplsb_tcpm
-    cvef_tcpm <- (a_ve_tcpm / v_ve) * fu_plasma / pc_ve_tcpm
+    cvef_tcpm <- (a_ve_tcpm / v_ve) * fu_plasma / kp_viable_epidermis_tcpm
     cvve_tcpm <- cvef_tcpm + cplsb_tcpm
     cvbf_tcpm <- a_brain_plasma_tcpm / (f_vascular_tissue * v_brain)
     cbf_tcpm <- (a_brain_tcpm / ((1 - f_vascular_tissue) * v_brain)) * fu_plasma / pc_brain_tcpm
@@ -804,7 +906,7 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     pab_tcpm <- pa_brain_tcpm * v_brain^0.75
     paf_tcpm <- pa_fat_tcpm * v_fat^0.75
     pasp_tcpm <- pa_slow_tcpm * v_slow^0.75
-    rmet_liv_tcpm <- cl_liv_tcpm * WT * clf_tcpm
+    rmet_liv_tcpm <- clint_hepatic_tcpm * WT * clf_tcpm
     rmet_gi_tcpm <- 0
     rmet_tcpm <- rmet_liv_tcpm + rmet_gi_tcpm
     rinh_tcpm <- qalv * conc_air_cpm * (1 - ratio_cis_cpm) * inh_on
@@ -834,12 +936,12 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     cgif_cprm <- (a_gut_cprm / v_gut) * fu_plasma / pc_gut_cprm
     clf_cprm <- (a_liver_cprm / v_liver) * fu_plasma / pc_liver_cprm
     cvl_cprm <- clf_cprm + cplsb_cprm
-    crpf_cprm <- (a_rapid_cprm / v_rapid) * fu_plasma / pc_rapid
+    crpf_cprm <- (a_rapid_cprm / v_rapid) * fu_plasma / pc_rapidly_perfused
     cvrp_cprm <- crpf_cprm + cplsb_cprm
     cvspf_cprm <- a_slow_plasma_cprm / (f_vascular_tissue * v_slow)
-    cspf_cprm <- (a_slow_cprm / ((1 - f_vascular_tissue) * v_slow)) * fu_plasma / pc_slow
+    cspf_cprm <- (a_slow_cprm / ((1 - f_vascular_tissue) * v_slow)) * fu_plasma / pc_slowly_perfused
     cvsp_cprm <- cvspf_cprm + cplsb_cprm
-    cvef_cprm <- (a_ve_cprm / v_ve) * fu_plasma / pc_ve_cprm
+    cvef_cprm <- (a_ve_cprm / v_ve) * fu_plasma / kp_viable_epidermis_cprm
     cvve_cprm <- cvef_cprm + cplsb_cprm
     cvbf_cprm <- a_brain_plasma_cprm / (f_vascular_tissue * v_brain)
     cbf_cprm <- (a_brain_cprm / ((1 - f_vascular_tissue) * v_brain)) * fu_plasma / pc_brain_cprm
@@ -853,7 +955,7 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     pab_cprm <- pa_brain_cprm * v_brain^0.75
     paf_cprm <- pa_fat_cprm * v_fat^0.75
     pasp_cprm <- pa_slow_cprm * v_slow^0.75
-    rmet_liv_cprm <- cl_liv_cprm * WT * clf_cprm
+    rmet_liv_cprm <- clint_hepatic_cprm * WT * clf_cprm
     rmet_gi_cprm <- 0
     rmet_cprm <- rmet_liv_cprm + rmet_gi_cprm
     rinh_cprm <- qalv * conc_air_prm * ratio_cis_prm * inh_on
@@ -883,12 +985,12 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     cgif_tprm <- (a_gut_tprm / v_gut) * fu_plasma / pc_gut_tprm
     clf_tprm <- (a_liver_tprm / v_liver) * fu_plasma / pc_liver_tprm
     cvl_tprm <- clf_tprm + cplsb_tprm
-    crpf_tprm <- (a_rapid_tprm / v_rapid) * fu_plasma / pc_rapid
+    crpf_tprm <- (a_rapid_tprm / v_rapid) * fu_plasma / pc_rapidly_perfused
     cvrp_tprm <- crpf_tprm + cplsb_tprm
     cvspf_tprm <- a_slow_plasma_tprm / (f_vascular_tissue * v_slow)
-    cspf_tprm <- (a_slow_tprm / ((1 - f_vascular_tissue) * v_slow)) * fu_plasma / pc_slow
+    cspf_tprm <- (a_slow_tprm / ((1 - f_vascular_tissue) * v_slow)) * fu_plasma / pc_slowly_perfused
     cvsp_tprm <- cvspf_tprm + cplsb_tprm
-    cvef_tprm <- (a_ve_tprm / v_ve) * fu_plasma / pc_ve_tprm
+    cvef_tprm <- (a_ve_tprm / v_ve) * fu_plasma / kp_viable_epidermis_tprm
     cvve_tprm <- cvef_tprm + cplsb_tprm
     cvbf_tprm <- a_brain_plasma_tprm / (f_vascular_tissue * v_brain)
     cbf_tprm <- (a_brain_tprm / ((1 - f_vascular_tissue) * v_brain)) * fu_plasma / pc_brain_tprm
@@ -902,7 +1004,7 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     pab_tprm <- pa_brain_tprm * v_brain^0.75
     paf_tprm <- pa_fat_tprm * v_fat^0.75
     pasp_tprm <- pa_slow_tprm * v_slow^0.75
-    rmet_liv_tprm <- cl_liv_tprm * WT * clf_tprm
+    rmet_liv_tprm <- clint_hepatic_tprm * WT * clf_tprm
     rmet_gi_tprm <- cl_gut_tprm * WT * cgif_tprm
     rmet_tprm <- rmet_liv_tprm + rmet_gi_tprm
     rinh_tprm <- qalv * conc_air_prm * (1 - ratio_cis_prm) * inh_on

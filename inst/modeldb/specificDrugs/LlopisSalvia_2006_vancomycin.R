@@ -49,7 +49,7 @@ LlopisSalvia_2006_vancomycin <- function() {
   ini({
     # Table 3 (p. 451), 'Fixed parameters'; Cl (L/h) = theta1 * Clcr + theta2 * TBW, Clcr in mL/min, TBW in kg.
     lcl_renal <- log(0.034); label("Renal CL slope on creatinine clearance (L/h/(mL/min))") # Table 3 theta1 = 0.034 (95% CI 0.010, 0.056)
-    lcl_nonren <- log(0.015); label("Non-renal CL per kg total body weight (L/h/kg)") # Table 3 theta2 = 0.015 (95% CI -0.001, 0.039)
+    lcl_nonrenal <- log(0.015); label("Non-renal CL per kg total body weight (L/h/kg)") # Table 3 theta2 = 0.015 (95% CI -0.001, 0.039)
     lvc <- log(0.414); label("Central volume per kg total body weight (L/kg)") # Table 3 'Vc (L/h) = theta3 * TBW', theta3 = 0.414 (95% CI 0.356, 0.471)
     lq <- log(7.48); label("Intercompartmental clearance (L/h)") # Table 3 'Q (L/h) = theta4', theta4 = 7.48 (95% CI 6.151, 8.809)
     lvp <- log(1.32); label("Peripheral volume per kg total body weight (L/kg)") # Table 3 'Vp (L/kg) = theta5 * TBW', theta5 = 1.32 (95% CI 0.785, 1.855)
@@ -66,7 +66,7 @@ LlopisSalvia_2006_vancomycin <- function() {
   })
   model({
     # Eq. 1 and Table 3: ClVAN = theta1 * Clcr + theta2 * TBW (L/h); IIV on the total.
-    cl <- (exp(lcl_renal) * CRCL + exp(lcl_nonren) * WT) * exp(etalcl)
+    cl <- (exp(lcl_renal) * CRCL + exp(lcl_nonrenal) * WT) * exp(etalcl)
     vc <- exp(lvc + etalvc) * WT
     q <- exp(lq)
     vp <- exp(lvp + etalvp) * WT

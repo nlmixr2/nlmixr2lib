@@ -141,7 +141,7 @@ typical_pk <- function(lvc, lks, lki, lk12, lk21, wt, crcl) {
 }
 
 tv_median <- typical_pk(
-  th[["lvc"]], th[["lkel_renal"]], th[["lkel_nonren"]], th[["lk12"]], th[["lk21"]],
+  th[["lvc"]], th[["lkel_renal"]], th[["lkel_nonrenal"]], th[["lk12"]], th[["lk21"]],
   wt = 76, crcl = 103
 )
 tv_mean <- typical_pk(

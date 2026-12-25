@@ -112,7 +112,7 @@ th <- rxode2::rxode(readModelDb("Liu_2020_cefepime"))$theta
 om <- diag(rxode2::rxode(readModelDb("Liu_2020_cefepime"))$omega)
 stopifnot(
   # The packaged typical values are the Table 2 medians.
-  all(abs(exp(th[c("lvc", "lkel_nonren", "lkel_renal", "lk12", "lk21")]) -
+  all(abs(exp(th[c("lvc", "lkel_nonrenal", "lkel_renal", "lk12", "lk21")]) -
     tab$median) < 1e-9),
   # The packaged omegas are log(CV^2 + 1) of the Table 2 CV%.
   all(abs(om[c("etalvc", "etalkel_nonren", "etalkel_renal", "etalk12", "etalk21")] -
@@ -336,7 +336,7 @@ al., whose 12 adults are in the evaluation set; that value is included.
 ```{r typical-cl}
 typical_cl <- function(wt, crcl) {
   vc <- exp(th[["lvc"]]) * (wt / 70)^th[["e_wt_vc"]]
-  kel <- (exp(th[["lkel_nonren"]]) + exp(th[["lkel_renal"]]) * crcl / 120) *
+  kel <- (exp(th[["lkel_nonrenal"]]) + exp(th[["lkel_renal"]]) * crcl / 120) *
     (wt / 70)^th[["e_wt_kel"]]
   kel * vc
 }

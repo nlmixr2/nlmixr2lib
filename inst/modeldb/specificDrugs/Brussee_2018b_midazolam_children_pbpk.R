@@ -145,13 +145,13 @@ Brussee_2018b_midazolam_children_pbpk <- function() {
     # ---- Midazolam whole-organ intrinsic clearances -----------------------
     # Reference individual is 16 kg (Table II covariate centring), NOT the
     # 27.4 kg cohort median.
-    lcl_int_h <- log(527.0)
+    lclint_hepatic <- log(527.0)
     label("Midazolam whole-organ intrinsic hepatic clearance at WT = 16 kg (L/h)") # Brussee 2018 Table II (CL_H,int,16kg = 527.0 L/h, RSE 7%)
-    e_wt_cl_int_h <- 0.472
+    e_wt_clint_hepatic <- 0.472
     label("Body-weight power exponent on midazolam intrinsic hepatic clearance (unitless)") # Brussee 2018 Table II (k1 = 0.472, RSE 16%)
-    lcl_int_g <- log(5.08)
+    lclint_gut <- log(5.08)
     label("Midazolam whole-organ intrinsic gut wall clearance at WT = 16 kg (L/h)") # Brussee 2018 Table II (CL_G,int,16kg = 5.08 L/h, RSE 10%)
-    e_wt_cl_int_g <- 0.807
+    e_wt_clint_gut <- 0.807
     label("Body-weight power exponent on midazolam intrinsic gut wall clearance (unitless)") # Brussee 2018 Table II (k2 = 0.807, RSE 10%)
 
     # ---- Midazolam distribution -------------------------------------------
@@ -176,9 +176,9 @@ Brussee_2018b_midazolam_children_pbpk <- function() {
     # ---- 1-OH-midazolam ---------------------------------------------------
     f_m <- fixed(1)
     label("Molar fraction of midazolam metabolised to 1-OH-midazolam (unitless)") # Brussee 2018 Table II (f_M = 1 fix) and Structural Model ('assumed 100%')
-    lcl_int_h_1ohm <- log(235.0)
+    lclint_hepatic_1ohm <- log(235.0)
     label("1-OH-midazolam whole-organ intrinsic hepatic clearance at WT = 16 kg (L/h)") # Brussee 2018 Table II (CL_H,int,M,16kg = 235.0 L/h, RSE 6%)
-    e_wt_cl_int_h_1ohm <- 0.651
+    e_wt_clint_hepatic_1ohm <- 0.651
     label("Body-weight power exponent on 1-OH-midazolam intrinsic hepatic clearance (unitless)") # Brussee 2018 Table II (k5 = 0.651, RSE 9%)
 
     # The 1-OH-midazolam gut wall intrinsic clearance could not be estimated
@@ -204,11 +204,11 @@ Brussee_2018b_midazolam_children_pbpk <- function() {
     # Table II reports these as VARIANCES (table footnote: 'Inter-individual
     # and residual variability values are shown as variance estimates') on the
     # log scale, per eq. 16 CL_int,i = theta_TV * exp(eta_i).
-    etalcl_int_h ~ 0.25 # Brussee 2018 Table II, row 'omega^2 CL_H,int' = 0.25 (RSE 13%, shrinkage 25%)
-    etalcl_int_g ~ 1.20 # Brussee 2018 Table II, row 'omega^2 CL_G,int' = 1.20 (RSE 13%, shrinkage 13%)
+    etalclint_hepatic ~ 0.25 # Brussee 2018 Table II, row 'omega^2 CL_H,int' = 0.25 (RSE 13%, shrinkage 25%)
+    etalclint_gut ~ 1.20 # Brussee 2018 Table II, row 'omega^2 CL_G,int' = 1.20 (RSE 13%, shrinkage 13%)
     etalq ~ 1.05 # Brussee 2018 Table II, row 'omega^2 Q_cp1' = 1.05 (RSE 35%, shrinkage 42%)
     etalq2 ~ 1.06 # Brussee 2018 Table II, row 'omega^2 Q_cp2' = 1.06 (RSE 31%, shrinkage 46%)
-    etalcl_int_h_1ohm ~ 0.13 # Brussee 2018 Table II, row 'omega^2 CL_H,int,M' = 0.13 (RSE 18%, shrinkage 31%)
+    etalclint_hepatic_1ohm ~ 0.13 # Brussee 2018 Table II, row 'omega^2 CL_H,int,M' = 0.13 (RSE 18%, shrinkage 31%)
 
     # ---- Residual unexplained variability ---------------------------------
     # Combined proportional + additive on the linear scale (eq. 17,
@@ -313,12 +313,12 @@ Brussee_2018b_midazolam_children_pbpk <- function() {
     # INDIVIDUAL PARAMETERS
     # =====================================================================
     ka <- exp(lka)
-    cl_int_h <- exp(lcl_int_h + etalcl_int_h) * (WT / 16)^e_wt_cl_int_h
-    cl_int_g <- exp(lcl_int_g + etalcl_int_g) * (WT / 16)^e_wt_cl_int_g
-    cl_int_h_1ohm <- exp(lcl_int_h_1ohm + etalcl_int_h_1ohm) * (WT / 16)^e_wt_cl_int_h_1ohm
+    clint_hepatic <- exp(lclint_hepatic + etalclint_hepatic) * (WT / 16)^e_wt_clint_hepatic
+    clint_gut <- exp(lclint_gut + etalclint_gut) * (WT / 16)^e_wt_clint_gut
+    clint_hepatic_1ohm <- exp(lclint_hepatic_1ohm + etalclint_hepatic_1ohm) * (WT / 16)^e_wt_clint_hepatic_1ohm
     # CL_G,int,M,i = k6 * CL_G,int,i -- the individual (post-eta) parent gut
     # wall intrinsic clearance, so the metabolite inherits its IIV.
-    cl_int_g_1ohm <- ratio_cl_int_g_1ohm * cl_int_g
+    cl_int_g_1ohm <- ratio_cl_int_g_1ohm * clint_gut
 
     q_cp1 <- exp(lq + etalq) * (WT / 16)^e_wt_q
     q_cp2 <- exp(lq2 + etalq2)
@@ -334,12 +334,12 @@ Brussee_2018b_midazolam_children_pbpk <- function() {
     # extraction dynamically) but reported so the vignette can reproduce
     # Figure 4 and eq. 15 directly.
     # =====================================================================
-    eg <- fu_g * cl_int_g / (q_gut + fu_g * cl_int_g) # Brussee 2018 eq. 9 (gut wall extraction ratio, Qgut model)
-    eh <- fu_b * cl_int_h / (q_h + fu_b * cl_int_h) # Brussee 2018 eq. 8 (hepatic extraction ratio, well-stirred model)
+    eg <- fu_g * clint_gut / (q_gut + fu_g * clint_gut) # Brussee 2018 eq. 9 (gut wall extraction ratio, Qgut model)
+    eh <- fu_b * clint_hepatic / (q_h + fu_b * clint_hepatic) # Brussee 2018 eq. 8 (hepatic extraction ratio, well-stirred model)
     fg <- 1 - eg # Brussee 2018 eq. 7 text (gut wall bioavailability)
     fh <- 1 - eh # Brussee 2018 eq. 7 text (hepatic bioavailability)
     ftotal <- fa * fg * fh # Brussee 2018 eq. 7 (total oral bioavailability)
-    cl_plasma <- q_h * cl_int_h * fu_p / (q_h + fu_p * cl_int_h / bp) # Brussee 2018 eq. 15 (total plasma clearance)
+    cl_plasma <- q_h * clint_hepatic * fu_p / (q_h + fu_p * clint_hepatic / bp) # Brussee 2018 eq. 15 (total plasma clearance)
 
     # =====================================================================
     # ODE SYSTEM (Brussee 2018 Fig. 1)
@@ -373,21 +373,21 @@ Brussee_2018b_midazolam_children_pbpk <- function() {
 
     # ---- Midazolam --------------------------------------------------------
     d/dt(depot) <- -ka * depot
-    d/dt(gut) <- fa * ka * depot - q_gut * c_gut - fu_g * cl_int_g * c_gut
+    d/dt(gut) <- fa * ka * depot - q_gut * c_gut - fu_g * clint_gut * c_gut
     d/dt(portal) <- q_gut * c_gut + q_pv * c_b - q_pv * c_pv
-    d/dt(liver) <- q_pv * c_pv + q_ha * c_b - q_h * c_liv - fu_b * cl_int_h * c_liv
+    d/dt(liver) <- q_pv * c_pv + q_ha * c_b - q_h * c_liv - fu_b * clint_hepatic * c_liv
     d/dt(central) <- q_h * c_liv - q_pv * c_b - q_ha * c_b -
       q_cp1 * (c_b - c_p1) - q_cp2 * (c_b - c_p2)
     d/dt(peripheral1) <- q_cp1 * (c_b - c_p1)
     d/dt(peripheral2) <- q_cp2 * (c_b - c_p2)
 
     # ---- 1-OH-midazolam ---------------------------------------------------
-    d/dt(gut_1ohm) <- f_m * fu_g * cl_int_g * c_gut -
+    d/dt(gut_1ohm) <- f_m * fu_g * clint_gut * c_gut -
       q_villi * c_gut_m - fu_g * cl_int_g_1ohm * c_gut_m
     d/dt(portal_1ohm) <- q_villi * c_gut_m + q_pv * c_b_m - q_pv * c_pv_m
     d/dt(liver_1ohm) <- q_pv * c_pv_m + q_ha * c_b_m +
-      f_m * fu_b * cl_int_h * c_liv -
-      q_h * c_liv_m - fu_b_1ohm * cl_int_h_1ohm * c_liv_m
+      f_m * fu_b * clint_hepatic * c_liv -
+      q_h * c_liv_m - fu_b_1ohm * clint_hepatic_1ohm * c_liv_m
     d/dt(central_1ohm) <- q_h * c_liv_m - q_pv * c_b_m - q_ha * c_b_m
 
     # ---- Observations -----------------------------------------------------

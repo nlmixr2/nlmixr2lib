@@ -103,12 +103,12 @@ Hirasawa_2022_sucrose_rat_pbpk <- function() {
     v_icf <- fixed(1.44); label("Brain ICF volume (mL)")  # Saleh 2021 Suppl. table 2
     v_lys <- fixed(0.018); label("Brain lysosome volume (mL)")  # Saleh 2021 Suppl. table 2
     # Brain phospholipid volume = 5% of total brain volume (1.8 mL).
-    v_bcm <- fixed(0.05 * 1.8); label("Brain cell-membrane (phospholipid) volume (mL)")  # Saleh 2021 main text and Suppl. table 2
+    v_brain_cell_membrane <- fixed(0.05 * 1.8); label("Brain cell-membrane (phospholipid) volume (mL)")  # Saleh 2021 main text and Suppl. table 2
     # Both lateral ventricles (3.75 uL each, Hirasawa 2022 Section 2.5).
-    v_lv <- fixed(0.0075); label("Lateral-ventricle CSF volume (mL)")  # Saleh 2021 Suppl. table 2
-    v_tfv <- fixed(0.0075); label("Third + fourth ventricle CSF volume (mL)")  # Saleh 2021 Suppl. table 2
-    v_cm <- fixed(0.017); label("Cisterna-magna CSF volume (mL)")  # Saleh 2021 Suppl. table 2
-    v_sas <- fixed(0.135); label("Subarachnoid-space CSF volume (mL)")  # Saleh 2021 Suppl. table 2
+    v_lateral_ventricle <- fixed(0.0075); label("Lateral-ventricle CSF volume (mL)")  # Saleh 2021 Suppl. table 2
+    v_third_fourth_ventricle <- fixed(0.0075); label("Third + fourth ventricle CSF volume (mL)")  # Saleh 2021 Suppl. table 2
+    v_cisterna_magna <- fixed(0.017); label("Cisterna-magna CSF volume (mL)")  # Saleh 2021 Suppl. table 2
+    v_subarachnoid_space <- fixed(0.135); label("Subarachnoid-space CSF volume (mL)")  # Saleh 2021 Suppl. table 2
     q_brain <- fixed(2.87); label("Cerebral blood flow (mL/min)")  # Saleh 2021 Suppl. table 2
     q_ecf <- fixed(0.0002); label("Brain ECF bulk flow (mL/min)")  # Saleh 2021 Suppl. table 2
     sa_bbb <- fixed(155); label("BBB surface area (cm^2)")  # Saleh 2021 Suppl. table 2
@@ -177,13 +177,13 @@ Hirasawa_2022_sucrose_rat_pbpk <- function() {
     C_MV <- brain_vascular / v_mv
     C_CP <- brain_choroid_plexus_vascular / v_cpmv
     C_ECF <- brain_ecf / v_ecf
-    C_BCM <- brain_cell_membrane / v_bcm
+    C_BCM <- brain_cell_membrane / v_brain_cell_membrane
     C_ICF <- brain_icf / v_icf
     C_LYS <- brain_lysosome / v_lys
-    C_LV <- brain_csf_lv / v_lv
-    C_TFV <- brain_csf_tfv / v_tfv
-    C_CM <- brain_csf_cm / v_cm
-    C_SAS <- brain_csf_sas / v_sas
+    C_LV <- brain_csf_lv / v_lateral_ventricle
+    C_TFV <- brain_csf_tfv / v_third_fourth_ventricle
+    C_CM <- brain_csf_cm / v_cisterna_magna
+    C_SAS <- brain_csf_sas / v_subarachnoid_space
 
     # ---- 7. Barrier fluxes ----
     # Paracellular transport carries all unbound drug; transcellular only the

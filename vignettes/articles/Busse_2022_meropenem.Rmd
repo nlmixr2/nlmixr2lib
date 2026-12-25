@@ -81,8 +81,8 @@ non-filtered part 47.7%, the share the Discussion quotes:
 
 ```{r cl-split}
 cl_renal <- exp(ui$theta[["lcl_renal"]])
-cl_nonren <- exp(ui$theta[["lcl_nonren"]])
-frac_nonren <- cl_nonren / (cl_renal + cl_nonren)
+cl_nonrenal <- exp(ui$theta[["lcl_nonrenal"]])
+frac_nonren <- cl_nonrenal / (cl_renal + cl_nonrenal)
 frac_nonren
 stopifnot(abs(100 * frac_nonren - 47.7) < 0.05)
 ```

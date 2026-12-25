@@ -64,7 +64,7 @@ Liebchen_2021_meropenem <- function() {
   )
 
   ini({
-    lcl_nonren <- log(3.6)
+    lcl_nonrenal <- log(3.6)
     label("Clearance not attributable to glomerular filtration, CLnonGFR (L/h)") # Table 2 'CLnonGFR' = 3.6 (RSE 28%)
     lvc <- fixed(log(26.2))
     label("Volume of distribution, literature value from Mattioli 2016 (L)") # Table 2 'V [L]' = 26.2; Section 4.7, from Mattioli 2016 (ref 26)
@@ -80,13 +80,13 @@ Liebchen_2021_meropenem <- function() {
     # Glomerular-filtration arm: fixed to the measured creatinine clearance
     # (mL/min -> L/h), no estimated coefficient (Section 4.7).
     cl_renal <- CRCL * 60 / 1000
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     vc <- exp(lvc)
     # Spontaneous-decay arm, CLdecay = k * V (Section 4.7).
     cl_decay <- kdeg * vc
     # Exponential IIV on total clearance, CL = CLGFR + CLnonGFR + CLdecay
     # (Table 2 footnote).
-    cl <- (cl_renal + cl_nonren + cl_decay) * exp(etalcl)
+    cl <- (cl_renal + cl_nonrenal + cl_decay) * exp(etalcl)
 
     kel <- cl / vc
     d / dt(central) <- -kel * central

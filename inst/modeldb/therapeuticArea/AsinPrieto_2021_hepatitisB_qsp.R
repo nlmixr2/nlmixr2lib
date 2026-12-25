@@ -237,8 +237,8 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     # =====================================================================
 
     # ---- Volumes (Table S1) ---------------------------------------------
-    v_lv <- 1500 ; label("Liver volume (mL)")                                                   # Table S1 V_LV
-    v_pl <- 3000 ; label("Plasma volume (mL)")                                                  # Table S1 V_PL
+    v_liver <- 1500 ; label("Liver volume (mL)")                                                   # Table S1 V_LV
+    v_plasma <- 3000 ; label("Plasma volume (mL)")                                                  # Table S1 V_PL
     v_lnode <- 730  ; label("Lymph nodes volume (mL)")                                             # Table S1 V_LN
 
     # ---- Inoculum (Table S2 HBV_LV initial condition) --------------------
@@ -348,7 +348,7 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     # than 1 hepatocyte is infected. Read literally as a whole-liver cell
     # count (iHep_LV * V_LV < 1 cell) gating HBV synthesis; not latched.
     repl_HBV <- 1
-    if (iHep_LV * v_lv < 1) {
+    if (iHep_LV * v_liver < 1) {
       repl_HBV <- 0
     }
 
@@ -369,17 +369,17 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
       kdeath_dHep * dHep_LV                                                       # eq 3
     d/dt(HBV_LV) <- ksyn_HBV * repl_HBV * iHep_LV * inh_IFN -
       kinf * HBV_LV * Hep_LV - klv_pl_hbv * HBV_LV +
-      kpl_lv_hbv * HBV_PL * v_pl / v_lv - kdeg_HBV * HBV_LV                       # eq 4
+      kpl_lv_hbv * HBV_PL * v_plasma / v_liver - kdeg_HBV * HBV_LV                       # eq 4
     d/dt(HBsAg_LV) <- ksyn_HBsAg * iHep_LV * inh_IFN - klv_pl_hbsag * HBsAg_LV +
-      kpl_lv_hbsag * HBsAg_PL * v_pl / v_lv - kdeg_HBsAg * HBsAg_LV              # eq 5
-    d/dt(DC_LV) <- kpl_lv_dc * DC_PL * v_pl / v_lv - kact_DC * act_DC_HBV * DC_LV -
+      kpl_lv_hbsag * HBsAg_PL * v_plasma / v_liver - kdeg_HBsAg * HBsAg_LV              # eq 5
+    d/dt(DC_LV) <- kpl_lv_dc * DC_PL * v_plasma / v_liver - kact_DC * act_DC_HBV * DC_LV -
       kdeath_DC * DC_LV                                                           # eq 6
     d/dt(DCa_LV) <- kact_DC * act_DC_HBV * DC_LV - kdeath_DC * DCa_LV -
       klv_ln_dca * DCa_LV                                                         # eq 7
     # eq 8: HBsAg inhibits the whole IFN-alpha synthesis (basal + pDC).
     d/dt(IFNa_LV) <- (ksyn_IFNa + ksyn_IFNa_DC * DCa_LV * pdc_ratio) *
       (1 - HBsAg_LV / (HBsAg_LV + hbsag50_ifna)) - kdeg_IFNa * IFNa_LV            # eq 8
-    d/dt(NK_LV) <- kpl_lv_nk * NK_PL * v_pl / v_lv -
+    d/dt(NK_LV) <- kpl_lv_nk * NK_PL * v_plasma / v_liver -
       kact_NK * NK_LV * (1 + slp_ifna_nk * IFNa_LV) - kdeath_NK * NK_LV           # eq 9
     d/dt(NKa_LV) <- kact_NK * NK_LV * (1 + slp_ifna_nk * IFNa_LV) -
       kdeath_NK * NKa_LV                                                          # eq 10
@@ -387,7 +387,7 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     d/dt(IFNg_LV) <- ksyn_IFNg_NK * NKa_LV + ksyn_IFNg_CTL * CTLifng_LV -
       kdeg_IFNg * IFNg_LV                                                         # eq 12
     # eq 14: liver CTL* death uses kdeath_CTLa (Table S1 k_death_CTL*).
-    d/dt(CTLa_LV) <- kpl_lv_ctla * CTLa_PL * v_pl / v_lv +
+    d/dt(CTLa_LV) <- kpl_lv_ctla * CTLa_PL * v_plasma / v_liver +
       kprol_ctl * CTLa_LV * (1 - (CTLa_LV + CTLexh_LV) / ctla_max_lv) * prol_CTL_HBV -
       kexh_ctla * CTLa_LV * exh_Treg - kdeath_CTLa * CTLa_LV                      # eq 14
     d/dt(CTLexh_LV) <- kexh_ctla * CTLa_LV * exh_Treg - kdeath_CTLexh * CTLexh_LV # eq 15
@@ -398,20 +398,20 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     d/dt(ALT_LV) <- ksyn_ALT * dHep_LV - klv_pl_alt * ALT_LV - kdeg_ALT * ALT_LV  # eq 18
 
     # ---- Plasma (eq 19-34) -------------------------------------------------
-    d/dt(ALT_PL) <- klv_pl_alt * ALT_LV * v_lv / v_pl - kdeg_ALT * ALT_PL          # eq 19
-    d/dt(HBV_PL) <- klv_pl_hbv * HBV_LV * v_lv / v_pl - kpl_lv_hbv * HBV_PL -
+    d/dt(ALT_PL) <- klv_pl_alt * ALT_LV * v_liver / v_plasma - kdeg_ALT * ALT_PL          # eq 19
+    d/dt(HBV_PL) <- klv_pl_hbv * HBV_LV * v_liver / v_plasma - kpl_lv_hbv * HBV_PL -
       kdeg_HBV * HBV_PL - kon_antihbs * HBV_PL * antiHBs_PL +
       koff_antihbs * cpxHBV_PL                                                    # eq 20
-    d/dt(HBsAg_PL) <- klv_pl_hbsag * HBsAg_LV * v_lv / v_pl -
+    d/dt(HBsAg_PL) <- klv_pl_hbsag * HBsAg_LV * v_liver / v_plasma -
       kpl_lv_hbsag * HBsAg_PL - kdeg_HBsAg * HBsAg_PL -
       kon_antihbs * HBsAg_PL * antiHBs_PL + koff_antihbs * cpxHBsAg_PL            # eq 22
     d/dt(DC_PL) <- ksyn_DC - kpl_lv_dc * DC_PL - kdeath_DC * DC_PL                # eq 23
     # eq 25: the death term acts on NK_PL (footnote 10 homeostasis).
     d/dt(NK_PL) <- ksyn_NK - kpl_lv_nk * NK_PL - kdeath_NK * NK_PL                # eq 25
-    d/dt(CTLa_PL) <- kln_pl_ctla * CTLa_LN * v_lnode / v_pl - kpl_lv_ctla * CTLa_PL -
+    d/dt(CTLa_PL) <- kln_pl_ctla * CTLa_LN * v_lnode / v_plasma - kpl_lv_ctla * CTLa_PL -
       kdeath_CTLa * CTLa_PL                                                       # eq 27
     # eq 29 + eq 30 summed: PC = SPC + LPC with k_death_LPC = k_death_PC.
-    d/dt(PC_PL) <- kln_pl_pc * PC_LN * v_lnode / v_pl - kdeath_PC * PC_PL            # eq 29, 30
+    d/dt(PC_PL) <- kln_pl_pc * PC_LN * v_lnode / v_plasma - kdeath_PC * PC_PL            # eq 29, 30
     d/dt(antiHBs_PL) <- kprod_antihbs * PC_PL - kdeg_antiHBs * antiHBs_PL -
       kon_antihbs * (HBV_PL + HBsAg_PL) * antiHBs_PL +
       koff_antihbs * (cpxHBV_PL + cpxHBsAg_PL)                                    # eq 31
@@ -422,7 +422,7 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
       koff_antihbs * cpxHBsAg_PL - kdeg_cpxHBsAg * cpxHBsAg_PL                    # eq 34
 
     # ---- Lymph node (eq 35-47) ---------------------------------------------
-    d/dt(DCa_LN) <- klv_ln_dca * DCa_LV * v_lv / v_lnode - kdeath_DC * DCa_LN         # eq 35
+    d/dt(DCa_LN) <- klv_ln_dca * DCa_LV * v_liver / v_lnode - kdeath_DC * DCa_LN         # eq 35
     d/dt(CTL_LN) <- ksyn_CTL + krec_ctl * DCa_LN - kdeath_CTL * CTL_LN -
       kact_CTL * CTL_LN * DCa_LN                                                  # eq 36
     # eq 37: lymph-node efflux acts on CTLa_LN (mass balance with eq 27).
@@ -444,8 +444,8 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     HBVDNA <- HBV_PL / 5                                                          # eq 21; 0.2 IU/copy (Table S2 footnote 33)
     HBsAg_ngmL <- HBsAg_PL / 3.011e11 * 1000                                      # 3.011e11 molecule/ug (Table S1 footnote 2)
     ALT_UL <- ALT_PL * 1000                                                       # IU/mL to U/L
-    IFNa_PL <- IFNa_LV * v_lv / v_pl                                              # eq 24
-    IFNg_PL <- IFNg_LV * v_lv / v_pl                                              # eq 26
+    IFNa_PL <- IFNa_LV * v_liver / v_plasma                                              # eq 24
+    IFNg_PL <- IFNg_LV * v_liver / v_plasma                                              # eq 26
 
     # ---- Initial conditions (Table S2) -------------------------------------
     iHep_LV(0) <- 0

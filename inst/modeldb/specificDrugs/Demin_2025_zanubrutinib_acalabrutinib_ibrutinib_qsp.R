@@ -232,8 +232,8 @@ Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp <- function() {
     # ---- Systemic / physiological parameters (Table S1 "Systemic parameters") ----
     q_ln <- fixed(151.776); label("Blood plasma flow to lymph nodes (L/day)")  # Table S1 Q_ln = 152 L/day; model code Const Q_ln = 151.776 (cardiac output x LN fraction, ICRP 89)
     q_bm <- fixed(267.84); label("Blood plasma flow to bone marrow (L/day)")  # Table S1 Q_bm = 268 L/day; model code Const Q_bm = 267.84 (cardiac output x BM fraction, ICRP 89)
-    v_isf_ln <- fixed(0.051); label("Interstitial-fluid volume of lymph nodes (L)")  # model code Compartment LN_isf = 0.051 L (0.186 L total LN volume x 0.273 ISF fraction)
-    v_isf_bm <- fixed(0.2); label("Interstitial-fluid volume of bone marrow (L)")  # model code Compartment BM_isf = 0.2 L (1.0 L total BM volume x 0.2 ISF fraction)
+    v_lymph_node_interstitial <- fixed(0.051); label("Interstitial-fluid volume of lymph nodes (L)")  # model code Compartment LN_isf = 0.051 L (0.186 L total LN volume x 0.273 ISF fraction)
+    v_bone_marrow_interstitial <- fixed(0.2); label("Interstitial-fluid volume of bone marrow (L)")  # model code Compartment BM_isf = 0.2 L (1.0 L total BM volume x 0.2 ISF fraction)
     bl_btk <- fixed(561.3); label("Baseline total intracellular BTK concentration in CLL cells (nmol/L)")  # Table S1 BTK_base = 561 nM; model code Const BTK_cell_base = 561.3
     koff_atp <- fixed(12096); label("Dissociation rate constant of ATP from BTK (1/day)")  # Table S1 k_off^atp = 1.21e4 /day; model code Const k_off_atp_btk = 12096
     kd_atp <- fixed(26000); label("Equilibrium dissociation constant of ATP for BTK (nmol/L)")  # Table S1 K_d^atp = 2.6e4 nM
@@ -464,16 +464,16 @@ Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp <- function() {
     alag(gut_ibr) <- alag_ibr
 
     # ---------------- Perfusion-limited transport into LN and BM ISF (equation 1) ----------------
-    cisf_ln_zan <- isf_ln_zan / v_isf_ln
-    cisf_ln_aca <- isf_ln_aca / v_isf_ln
-    cisf_ln_acp <- isf_ln_acp / v_isf_ln
-    cisf_ln_ibr <- isf_ln_ibr / v_isf_ln
-    cisf_ln_pci <- isf_ln_pci / v_isf_ln
-    cisf_bm_zan <- isf_bm_zan / v_isf_bm
-    cisf_bm_aca <- isf_bm_aca / v_isf_bm
-    cisf_bm_acp <- isf_bm_acp / v_isf_bm
-    cisf_bm_ibr <- isf_bm_ibr / v_isf_bm
-    cisf_bm_pci <- isf_bm_pci / v_isf_bm
+    cisf_ln_zan <- isf_ln_zan / v_lymph_node_interstitial
+    cisf_ln_aca <- isf_ln_aca / v_lymph_node_interstitial
+    cisf_ln_acp <- isf_ln_acp / v_lymph_node_interstitial
+    cisf_ln_ibr <- isf_ln_ibr / v_lymph_node_interstitial
+    cisf_ln_pci <- isf_ln_pci / v_lymph_node_interstitial
+    cisf_bm_zan <- isf_bm_zan / v_bone_marrow_interstitial
+    cisf_bm_aca <- isf_bm_aca / v_bone_marrow_interstitial
+    cisf_bm_acp <- isf_bm_acp / v_bone_marrow_interstitial
+    cisf_bm_ibr <- isf_bm_ibr / v_bone_marrow_interstitial
+    cisf_bm_pci <- isf_bm_pci / v_bone_marrow_interstitial
     d/dt(isf_ln_zan) <- q_ln * (cpls_zan * fup_zan - cisf_ln_zan / kp_isf_zan)
     d/dt(isf_ln_aca) <- q_ln * (cpls_aca * fup_aca - cisf_ln_aca / kp_isf_aca)
     d/dt(isf_ln_acp) <- q_ln * (cpls_acp * fup_acp - cisf_ln_acp / kp_isf_acp)

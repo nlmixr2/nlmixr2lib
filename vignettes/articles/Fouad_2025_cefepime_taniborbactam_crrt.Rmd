@@ -601,7 +601,7 @@ tan_ev <- tan_rows |>
     RRT_CRRT_EFFLUENT_FLOW = effluent * 1000
   )
 cl_with <- function(cl_nr) {
-  params <- data.frame(lcl_crrt = log(tan_rows$intercept), lcl_nonren = log(cl_nr))
+  params <- data.frame(lcl_crrt = log(tan_rows$intercept), lcl_nonrenal = log(cl_nr))
   rxode2::rxSolve(rxode2::zeroRe(mod_tan), tan_ev, params = params,
                   returnType = "data.frame")$cl
 }

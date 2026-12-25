@@ -1688,7 +1688,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     label("Victim drug: UGT1A4 Vmax (pmol/min/pmol)") # bictegravir.m: not set (framework default 0)
     km_ugt1a4 <- fixed(1)
     label("Victim drug: UGT1A4 Km (uM)") # bictegravir.m: not set (framework default 1)
-    clint_hep <- fixed(3.993)
+    clint_hepatic <- fixed(3.993)
     label("Victim drug: hepatic intrinsic clearance not assigned to an enzyme (uL/min/mg)") # bictegravir.m line 98: DRUG.CLint = 3.993
     cl_renal <- fixed(0.0043)
     label("Victim drug: renal clearance at GFR 130 (men) or 120 (women) mL/min (L/h)") # bictegravir.m line 101: DRUG.CLrenal = 0.0043
@@ -1806,7 +1806,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     label("Perpetrator drug: UGT1A4 Vmax (pmol/min/pmol)") # voriconazole.m: not set (framework default 0)
     km_ugt1a4_perpetrator <- fixed(1)
     label("Perpetrator drug: UGT1A4 Km (uM)") # voriconazole.m: not set (framework default 1)
-    clint_hep_perpetrator <- fixed(0.346)
+    clint_hepatic_perpetrator <- fixed(0.346)
     label("Perpetrator drug: hepatic intrinsic clearance not assigned to an enzyme (uL/min/mg)") # voriconazole.m line 110: DRUG.CLint = 0.346; Table S1 'Unspecified' 0.346
     clrenal_perpetrator <- fixed(0.096)
     label("Perpetrator drug: renal clearance at GFR 130 (men) or 120 (women) mL/min (L/h)") # voriconazole.m line 113: DRUG.CLrenal = 0.096; Table S1 'CLrenal' 0.096
@@ -3453,7 +3453,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     r_ugt1a1 <- clint_ugt1a1 / com_ugt1a1 * 60e-6 * ab_ugt1a1_liver * enzyme_ugt1a1_liver
     r_ugt1a4 <- vmax_ugt1a4 / (km_ugt1a4 + cul) * 60e-6 * ab_ugt1a4_liver
     clmet_liver <- (r_cyp3a4 + r_cyp2c19 + r_cyp2d6 + r_cyp2c8 + r_cyp1a2 + r_cyp2a6 +
-      r_cyp2b6 + r_cyp2j2 + r_ugt1a1 + r_ugt1a4 + clint_hep * 60e-6) * mppgl * (w_liver * 1000) + clbile
+      r_cyp2b6 + r_cyp2j2 + r_ugt1a1 + r_ugt1a4 + clint_hepatic * 60e-6) * mppgl * (w_liver * 1000) + clbile
     clmet_duodenum <- ((vmax1_cyp3a4 / (km1_cyp3a4 * comg_cyp3a4_du + cudu) + vmax2_cyp3a4 / (km2_cyp3a4 * comg_cyp3a4_du + cudu) +
       clint_cyp3a4 / comg_cyp3a4_du) * abg_cyp3a4_duodenum * enzyme_cyp3a4_duodenum +
       (vmax1_cyp2c19 / (km1_cyp2c19 * comg_cyp2c19_du + cudu) + clint_cyp2c19 / comg_cyp2c19_du) * abg_cyp2c19_duodenum +
@@ -3479,7 +3479,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     r_ugt1a1_perpetrator <- clint_ugt1a1_perpetrator / com_ugt1a1_perpetrator * 60e-6 * ab_ugt1a1_liver * enzyme_ugt1a1_liver_perpetrator
     r_ugt1a4_perpetrator <- vmax_ugt1a4_perpetrator / (km_ugt1a4_perpetrator + cul_perpetrator) * 60e-6 * ab_ugt1a4_liver
     clmet_liver_perpetrator <- (r_cyp3a4_perpetrator + r_cyp2c19_perpetrator + r_cyp2d6_perpetrator + r_cyp2c8_perpetrator + r_cyp1a2_perpetrator + r_cyp2a6_perpetrator +
-      r_cyp2b6_perpetrator + r_cyp2j2_perpetrator + r_ugt1a1_perpetrator + r_ugt1a4_perpetrator + clint_hep_perpetrator * 60e-6) * mppgl * (w_liver * 1000) + clbile_perpetrator
+      r_cyp2b6_perpetrator + r_cyp2j2_perpetrator + r_ugt1a1_perpetrator + r_ugt1a4_perpetrator + clint_hepatic_perpetrator * 60e-6) * mppgl * (w_liver * 1000) + clbile_perpetrator
     clmet_duodenum_perpetrator <- ((vmax1_cyp3a4_perpetrator / (km1_cyp3a4_perpetrator * comg_cyp3a4_du_perpetrator + cudu_perpetrator) + vmax2_cyp3a4_perpetrator / (km2_cyp3a4_perpetrator * comg_cyp3a4_du_perpetrator + cudu_perpetrator) +
       clint_cyp3a4_perpetrator / comg_cyp3a4_du_perpetrator) * abg_cyp3a4_duodenum * enzyme_cyp3a4_duodenum_perpetrator +
       (vmax1_cyp2c19_perpetrator / (km1_cyp2c19_perpetrator * comg_cyp2c19_du_perpetrator + cudu_perpetrator) + clint_cyp2c19_perpetrator / comg_cyp2c19_du_perpetrator) * abg_cyp2c19_duodenum +

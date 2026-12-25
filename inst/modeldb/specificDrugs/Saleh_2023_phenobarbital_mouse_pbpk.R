@@ -85,8 +85,8 @@ Saleh_2023_phenobarbital_mouse_pbpk <- function() {
     # Kp,uu,BBB following the authors' own LeiCNS-Source drug_pk.csv default.
     # The CSF chain is strictly downstream of brain ECF, so these do not
     # affect the brain-ECF prediction (see vignette Assumptions).
-    kpuu_lv <- fixed(0.0121); label("Kp,uu at the BCSFB, lateral ventricles (unitless)")  # assumed = Kp,uu,BBB
-    kpuu_cm <- fixed(0.0121); label("Kp,uu at the BCSFB, cisterna magna (unitless)")  # assumed = Kp,uu,BBB
+    kpuu_lateral_ventricle <- fixed(0.0121); label("Kp,uu at the BCSFB, lateral ventricles (unitless)")  # assumed = Kp,uu,BBB
+    kpuu_cisterna_magna <- fixed(0.0121); label("Kp,uu at the BCSFB, cisterna magna (unitless)")  # assumed = Kp,uu,BBB
     # All 10 drugs have Kp,uu,BBB < 1, so the influx asymmetry factor is 1 and
     # the efflux asymmetry factors are back-solved in model() (Saleh 2021).
     af_in <- fixed(1); label("Influx asymmetry factor (unitless)")  # Saleh 2021 AF selection rule
@@ -98,10 +98,10 @@ Saleh_2023_phenobarbital_mouse_pbpk <- function() {
     v_ecf <- fixed(67 / 1000);     label("Brain ECF volume (mL)")  # Table III: 67 uL
     v_icf <- fixed(288 / 1000);    label("Brain ICF volume (mL)")  # Table III: 288 uL (80% of total brain)
     v_lys <- fixed(3.6 / 1000);    label("Total lysosome volume (mL)")  # Table III: 3.6 uL (1.25% of brain ICF)
-    v_lv  <- fixed(1.0275 / 1000); label("Lateral ventricle CSF volume (mL)")  # Table III: 1.0275 uL
-    v_tfv <- fixed(2.5 / 1000);    label("Third + fourth ventricle CSF volume (mL)")  # Table III: 2.5 uL
-    v_cm  <- fixed(2.13 / 1000);   label("Cisterna magna CSF volume (mL)")  # Table III: 2.13 uL
-    v_sas <- fixed(16.88 / 1000);  label("Subarachnoid space CSF volume (mL)")  # Table III: 16.88 uL
+    v_lateral_ventricle  <- fixed(1.0275 / 1000); label("Lateral ventricle CSF volume (mL)")  # Table III: 1.0275 uL
+    v_third_fourth_ventricle <- fixed(2.5 / 1000);    label("Third + fourth ventricle CSF volume (mL)")  # Table III: 2.5 uL
+    v_cisterna_magna  <- fixed(2.13 / 1000);   label("Cisterna magna CSF volume (mL)")  # Table III: 2.13 uL
+    v_subarachnoid_space <- fixed(16.88 / 1000);  label("Subarachnoid space CSF volume (mL)")  # Table III: 16.88 uL
     # Brain phospholipid (cell membrane) volume = 0.05 x total brain volume
     v_bcm <- fixed(0.05 * 360 / 1000); label("Brain phospholipid volume (mL)")  # Table III: 0.05 volume fraction x 360 uL total brain
 
@@ -181,17 +181,17 @@ Saleh_2023_phenobarbital_mouse_pbpk <- function() {
     # Closed forms from the Saleh 2021 supplementary equations, solved for the
     # efflux factor with the influx factor fixed at 1 (valid when Kp,uu < 1).
     AF_BBB_ef <- -(kpuu_ecf * q_brain * q_ecf +
-                   kpuu_cm * q_csf * (af_in * PHF_MV * Qt_BBB + Qp_BBB) +
+                   kpuu_cisterna_magna * q_csf * (af_in * PHF_MV * Qt_BBB + Qp_BBB) +
                    q_brain * (kpuu_ecf * Qp_BBB - af_in * PHF_MV * Qt_BBB - Qp_BBB)) /
                  (kpuu_ecf * PHF_ECF * Qt_BBB * q_brain)
     AF_LV_ef <- (kpuu_ecf * q_brain * q_ecf -
-                 q_csf * (kpuu_cm * (af_in * PHF_MV * Qt_BCSFB + Qp_BCSFB) + kpuu_lv * q_brain) +
-                 q_brain * (-kpuu_lv * Qp_BCSFB + af_in * PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
-               (kpuu_lv * PHF_CSF * Qt_BCSFB * q_brain)
-    AF_TFV_ef <- (q_csf * (q_brain * (kpuu_lv - kpuu_cm) -
-                           kpuu_cm * (af_in * PHF_MV * Qt_BCSFB + Qp_BCSFB)) +
-                  q_brain * (-kpuu_cm * Qp_BCSFB + af_in * PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
-                (kpuu_cm * PHF_CSF * Qt_BCSFB * q_brain)
+                 q_csf * (kpuu_cisterna_magna * (af_in * PHF_MV * Qt_BCSFB + Qp_BCSFB) + kpuu_lateral_ventricle * q_brain) +
+                 q_brain * (-kpuu_lateral_ventricle * Qp_BCSFB + af_in * PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
+               (kpuu_lateral_ventricle * PHF_CSF * Qt_BCSFB * q_brain)
+    AF_TFV_ef <- (q_csf * (q_brain * (kpuu_lateral_ventricle - kpuu_cisterna_magna) -
+                           kpuu_cisterna_magna * (af_in * PHF_MV * Qt_BCSFB + Qp_BCSFB)) +
+                  q_brain * (-kpuu_cisterna_magna * Qp_BCSFB + af_in * PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
+                (kpuu_cisterna_magna * PHF_CSF * Qt_BCSFB * q_brain)
 
     # ---- 6. CNS compartment concentrations ----
     # Every CNS state holds an amount; each compartment carries the TOTAL
@@ -201,10 +201,10 @@ Saleh_2023_phenobarbital_mouse_pbpk <- function() {
     C_BCM <- brain_cell_membrane / v_bcm
     C_ICF <- brain_icf / v_icf
     C_LYS <- brain_lysosome / v_lys
-    C_LV  <- brain_csf_lv / v_lv
-    C_TFV <- brain_csf_tfv / v_tfv
-    C_CM  <- brain_csf_cm / v_cm
-    C_SAS <- brain_csf_sas / v_sas
+    C_LV  <- brain_csf_lv / v_lateral_ventricle
+    C_TFV <- brain_csf_tfv / v_third_fourth_ventricle
+    C_CM  <- brain_csf_cm / v_cisterna_magna
+    C_SAS <- brain_csf_sas / v_subarachnoid_space
 
     # ---- 7. Barrier fluxes ----
     # Neutral drug crosses by both paracellular and transcellular routes;

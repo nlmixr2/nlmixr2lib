@@ -612,11 +612,11 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     label("Total hepatic extracellular (sinusoidal) volume, split over five segments (L)")                 # Table S3 liver extracellular space 0.522
     v_int_liver <- fixed(1.36)
     label("Total hepatocellular volume, split over five segments (L)")                                     # Table S3 hepatocellular space 1.36
-    v_duodenum_ent <- fixed(0.0655)
+    v_duodenum_enterocyte <- fixed(0.0655)
     label("Duodenal enterocyte volume (L)")                                                                # Table S3 enterocyte duodenum 0.0655
-    v_jejunum_ent <- fixed(0.233)
+    v_jejunum_enterocyte <- fixed(0.233)
     label("Jejunal enterocyte volume (L)")                                                                 # Table S3 enterocyte jejunum 0.233
-    v_ileum_ent <- fixed(0.279)
+    v_ileum_enterocyte <- fixed(0.279)
     label("Ileal enterocyte volume (L)")                                                                   # Table S3 enterocyte ileum 0.279
     v_duodenum_muc <- fixed(0.00881)
     label("Duodenal mucosal blood volume (L)")                                                             # Table S3 mucosa duodenum 0.00881
@@ -1081,7 +1081,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     # back to the lumen by P-gp and passive diffusion, exchange with the
     # mucosal blood, metabolise it by intestinal UGT1A3, and bind the
     # enterocyte AT1 receptor pool.
-    d/dt(duodenum_ent) <- 1 / v_duodenum_ent *
+    d/dt(duodenum_ent) <- 1 / v_duodenum_enterocyte *
       (lumen_ratio * ps_dif_ent_be * f_dif_duodenum * duodenum_lumen -
          fu_gut * (vmax_pgp_ent * f_dif_duodenum / (km_pgp + fu_gut * duodenum_ent) +
                      apical_ratio * ps_dif_ent_eb * f_dif_duodenum) * duodenum_ent -
@@ -1090,7 +1090,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
          fu_gut * vmax_ugt_ent * f_ugt_duodenum / (km_ugt + fu_gut * duodenum_ent) * duodenum_ent +
          unbind_duodenum - bind_duodenum)                                   # Data S1 y21
 
-    d/dt(jejunum_ent) <- 1 / v_jejunum_ent *
+    d/dt(jejunum_ent) <- 1 / v_jejunum_enterocyte *
       (lumen_ratio * ps_dif_ent_be * f_dif_jejunum * jejunum_lumen -
          fu_gut * (vmax_pgp_ent * f_dif_jejunum / (km_pgp + fu_gut * jejunum_ent) +
                      apical_ratio * ps_dif_ent_eb * f_dif_jejunum) * jejunum_ent -
@@ -1099,7 +1099,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
          fu_gut * vmax_ugt_ent * f_ugt_jejunum / (km_ugt + fu_gut * jejunum_ent) * jejunum_ent +
          unbind_jejunum - bind_jejunum)                                     # Data S1 y23
 
-    d/dt(ileum_ent) <- 1 / v_ileum_ent *
+    d/dt(ileum_ent) <- 1 / v_ileum_enterocyte *
       (lumen_ratio * ps_dif_ent_be * f_dif_ileum * ileum_lumen -
          fu_gut * (vmax_pgp_ent * f_dif_ileum / (km_pgp + fu_gut * ileum_ent) +
                      apical_ratio * ps_dif_ent_eb * f_dif_ileum) * ileum_ent -
@@ -1110,13 +1110,13 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
 
     # Tel-GLU in the enterocytes: formed by intestinal UGT1A3, secreted
     # to the lumen.
-    d/dt(duodenum_ent_gluc) <- 1 / v_duodenum_ent *
+    d/dt(duodenum_ent_gluc) <- 1 / v_duodenum_enterocyte *
       (fu_gut * duodenum_ent * vmax_ugt_ent * f_ugt_duodenum / (km_ugt + fu_gut * duodenum_ent) -
          fu_gut_gluc * duodenum_ent_gluc * cl_glu_ent * f_gluent_duodenum)  # Data S1 y21G
-    d/dt(jejunum_ent_gluc) <- 1 / v_jejunum_ent *
+    d/dt(jejunum_ent_gluc) <- 1 / v_jejunum_enterocyte *
       (fu_gut * jejunum_ent * vmax_ugt_ent * f_ugt_jejunum / (km_ugt + fu_gut * jejunum_ent) -
          fu_gut_gluc * jejunum_ent_gluc * cl_glu_ent * f_gluent_jejunum)    # Data S1 y23G
-    d/dt(ileum_ent_gluc) <- 1 / v_ileum_ent *
+    d/dt(ileum_ent_gluc) <- 1 / v_ileum_enterocyte *
       (fu_gut * ileum_ent * vmax_ugt_ent * f_ugt_ileum / (km_ugt + fu_gut * ileum_ent) -
          fu_gut_gluc * ileum_ent_gluc * cl_glu_ent * f_gluent_ileum)        # Data S1 y25G
 

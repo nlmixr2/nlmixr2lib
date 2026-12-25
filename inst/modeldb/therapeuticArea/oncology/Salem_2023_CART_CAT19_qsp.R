@@ -223,7 +223,7 @@ Salem_2023_CART_CAT19_qsp <- function() {
     label("Initial tumour burden in blood, ICTumorPB (cells/L)") # Table 2 CAT19: ICTumorPB = 1.8E9 (fixed, ref 50)
     v_blood <- fixed(5)
     label("Blood compartment volume for a 70 kg adult, Vb (L)") # Table 2 CAT19: Vb = 5 * 30/70 (fixed, ref 40)
-    v_bonemarrow <- fixed(1.6)
+    v_bone_marrow <- fixed(1.6)
     label("Bone marrow compartment volume for a 70 kg adult, Vbm (L)") # Table 2 CAT19: Vbm = 1.6 * 30/70 (fixed, ref 40)
 
     # ---- Between-subject variability ----
@@ -255,7 +255,7 @@ Salem_2023_CART_CAT19_qsp <- function() {
 
     # ---- Weight-scaled volumes (Appendix S2 step-3 code) ----
     vb <- v_blood * (WT / 70)
-    vbm <- v_bonemarrow * (WT / 70)
+    vbm <- v_bone_marrow * (WT / 70)
 
     # ---- Unit conversion of the binding constants (Appendix S2 code) ----
     kon_d <- kon * (60 * 60 * 24) / 6.023e23

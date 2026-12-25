@@ -135,10 +135,10 @@ IL-10 balances against plasma IL-10 only if the influx term carries
 th <- setNames(ui$theta, names(ui$theta))
 prod_IL10 <- th[["kprod_il10_mdcnaive"]] * 1.92e4              # pg/mL/day
 # Eq. S53 steady state: IL10_PL = kLV_PL_IL10 * (V_LV/V_PL) / kPL_LV_IL10 * IL10_LV
-ratio_PL_LV <- th[["klv_pl_il10"]] * (th[["v_lv"]] / th[["v_pl"]]) / th[["kpl_lv_il10"]]
+ratio_PL_LV <- th[["klv_pl_il10"]] * (th[["v_liver"]] / th[["v_plasma"]]) / th[["kpl_lv_il10"]]
 # Eq. S25 steady state, substituting IL10_PL:
 loss  <- th[["kdeg_IL10"]] + th[["klv_pl_il10"]] + th[["kdrain_il10"]]
-recyc <- th[["kpl_lv_il10"]] * ratio_PL_LV * (th[["v_pl"]] / th[["v_lv"]])
+recyc <- th[["kpl_lv_il10"]] * ratio_PL_LV * (th[["v_plasma"]] / th[["v_liver"]])
 IL10_LV_ss <- prod_IL10 / (loss - recyc)
 c(IL10_LV_predicted = IL10_LV_ss,
   IL10_LV_tableS2   = 4.824,
@@ -410,8 +410,8 @@ flux <- tibble::tribble(
   "S35", "NKn_PL",  p("ksyn_NK") / (p("kpl_lv_nk") + p("kdeath_NKnaive")),                 3.00e5,
   "S36", "pDCn_PL", p("ksyn_pDC") / p("kdeath_pDCnaive"),                                  1.32e4,
   "S38", "mDCn_PL", p("ksyn_mDC") / (p("kpl_lv_dc") + p("kdeath_mDCnaive")),               2.40e4,
-  "S11", "mDCn_LV", p("kpl_lv_dc") * 2.4e4 * (p("v_pl") / p("v_lv")) / p("kdeath_mDCnaive"), 1.92e4,
-  "S8",  "NKn_LV",  p("kpl_lv_nk") * 3.0e5 * (p("v_pl") / p("v_lv")) /
+  "S11", "mDCn_LV", p("kpl_lv_dc") * 2.4e4 * (p("v_plasma") / p("v_liver")) / p("kdeath_mDCnaive"), 1.92e4,
+  "S8",  "NKn_LV",  p("kpl_lv_nk") * 3.0e5 * (p("v_plasma") / p("v_liver")) /
                       (p("kdeath_NKnaive") + p("kact_eff0")),                              1.46e5,
   "S9",  "NKbr_LV", p("kact_eff0") * 1.4591e5 / (p("kdeath_NKact") + p("kmature_nk_lv")),   3.88e4,
   "S10", "NKdim_LV", p("kmature_nk_lv") * 3.88e4 / p("kdeath_NKact"),                      8.74e4,
@@ -419,10 +419,10 @@ flux <- tibble::tribble(
   "S57", "CD4n_LN", p("ksyn_CD4") / p("kdeath_CD4naive_LN"),                               9.00e7,
   "S62", "BnHBs_LN", p("ksyn_Bcell") / p("kdeath_Bnaive_LN"),                              1.50e4,
   "S24", "TGFb_LV", p("kprod_tgfb_mdcnaive") * 1.92e4 / (p("kdeg_TGFb") + p("kdrain_tgfb")), 45.000,
-  "S85", "TGFb_LN", p("kdrain_tgfb") * 45 * (p("v_lv") / p("v_lnode")) / p("kdeg_TGFb"),      10.000,
+  "S85", "TGFb_LN", p("kdrain_tgfb") * 45 * (p("v_liver") / p("v_lnode")) / p("kdeg_TGFb"),      10.000,
   "S26", "IL6_LV",  p("kprod_il6_kcnaive") * 3.7e7 / (p("kdeg_IL6") + p("kdrain_il6")),     5.000,
-  "S87", "IL6_LN",  p("kdrain_il6") * 5 * (p("v_lv") / p("v_lnode")) / p("kdeg_IL6"),         15.420,
-  "S89", "IL10_LN", p("kdrain_il10") * 4.824 * (p("v_lv") / p("v_lnode")) / p("kdeg_IL10"),    0.420,
+  "S87", "IL6_LN",  p("kdrain_il6") * 5 * (p("v_liver") / p("v_lnode")) / p("kdeg_IL6"),         15.420,
+  "S89", "IL10_LN", p("kdrain_il10") * 4.824 * (p("v_liver") / p("v_lnode")) / p("kdeg_IL10"),    0.420,
   "S1",  "Hep_LV",  1.6e8 * (1 - p("kdeath_Hep") / p("kprol_hep")),                        1.60e8
 ) |>
   mutate(`rel. error` = abs(predicted - tableS2) / tableS2)

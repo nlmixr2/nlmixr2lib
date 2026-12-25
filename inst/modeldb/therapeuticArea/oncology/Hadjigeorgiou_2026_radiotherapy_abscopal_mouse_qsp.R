@@ -273,28 +273,28 @@ Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp <- function() {
     "treg_i_bone0",
     "treg_i_spleen0",
     "treg_v_max_blood",
-    "v_i_bone",
-    "v_i_gi",
-    "v_i_heart",
-    "v_i_kidney",
-    "v_i_liver",
-    "v_i_lnode",
-    "v_i_lung",
-    "v_i_muscle",
-    "v_i_skin",
-    "v_i_spleen",
+    "v_blood_vascular",
+    "v_bone_interstitial",
+    "v_bone_vascular",
+    "v_gut_interstitial",
+    "v_gut_vascular",
+    "v_heart_interstitial",
+    "v_heart_vascular",
     "v_i_tumor0_ref",
-    "v_v_blood",
-    "v_v_bone",
-    "v_v_gi",
-    "v_v_heart",
-    "v_v_kidney",
-    "v_v_liver",
-    "v_v_lnode",
-    "v_v_lung",
-    "v_v_muscle",
-    "v_v_skin",
-    "v_v_spleen",
+    "v_kidney_interstitial",
+    "v_kidney_vascular",
+    "v_liver_interstitial",
+    "v_liver_vascular",
+    "v_lnode_interstitial",
+    "v_lnode_vascular",
+    "v_lung_interstitial",
+    "v_lung_vascular",
+    "v_muscle_interstitial",
+    "v_muscle_vascular",
+    "v_skin_interstitial",
+    "v_skin_vascular",
+    "v_spleen_interstitial",
+    "v_spleen_vascular",
     "v_v_tumor0_ref",
     "x_dc",
     "x_m1",
@@ -413,7 +413,7 @@ Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp <- function() {
     q_spleen <- fixed(0.05 * 1440)
     label("Spleen blood flow rate (cm^3/day)")  # Supp Table 3: Q_spleen = 0.05 [cm^3/min]
 
-    q_gi <- fixed(0.90 * 1440)
+    q_gut <- fixed(0.90 * 1440)
     label("Gastrointestinal tract blood flow rate (cm^3/day)")  # Supp Table 3: Q_gi = 0.90 [cm^3/min]
 
     q_lnode <- fixed(0.05 * 1440)
@@ -463,70 +463,70 @@ Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp <- function() {
     # 5. Vascular and interstitial organ volumes (Supplementary Table 3 &
     #    Abscopal_model.pdf, in cm^3).
     # =========================================================================
-    v_v_blood <- fixed(0.774)
+    v_blood_vascular <- fixed(0.774)
     label("Blood circulation vascular volume (cm^3)")  # Supp Table 3: V_vblood = 0.774 [cm^3]
 
-    v_v_bone <- fixed(0.080)
+    v_bone_vascular <- fixed(0.080)
     label("Bone vascular volume (cm^3)")  # Supp Table 3: V_vbone = 0.080 [cm^3]
 
-    v_v_heart <- fixed(0.007)
+    v_heart_vascular <- fixed(0.007)
     label("Heart vascular volume (cm^3)")  # Supp Table 3: V_vheart = 0.007 [cm^3]
 
-    v_v_kidney <- fixed(0.030)
+    v_kidney_vascular <- fixed(0.030)
     label("Kidney vascular volume (cm^3)")  # Supp Table 3: V_vkidney = 0.030 [cm^3]
 
-    v_v_liver <- fixed(0.095)
+    v_liver_vascular <- fixed(0.095)
     label("Liver vascular volume (cm^3)")  # Supp Table 3: V_vliver = 0.095 [cm^3]
 
-    v_v_lung <- fixed(0.019)
+    v_lung_vascular <- fixed(0.019)
     label("Lung vascular volume (cm^3)")  # Supp Table 3: V_vlung = 0.019 [cm^3]
 
-    v_v_muscle <- fixed(0.150)
+    v_muscle_vascular <- fixed(0.150)
     label("Muscle vascular volume (cm^3)")  # Supp Table 3: V_vmuscle = 0.150 [cm^3]
 
-    v_v_skin <- fixed(0.200)
+    v_skin_vascular <- fixed(0.200)
     label("Skin vascular volume (cm^3)")  # Supp Table 3: V_vskin = 0.200 [cm^3]
 
-    v_v_spleen <- fixed(0.010)
+    v_spleen_vascular <- fixed(0.010)
     label("Spleen vascular volume (cm^3)")  # Supp Table 3: V_vspleen = 0.010 [cm^3]
 
-    v_v_gi <- fixed(0.100)
+    v_gut_vascular <- fixed(0.100)
     label("Gastrointestinal tract vascular volume (cm^3)")  # Supp Table 3: V_vgi = 0.100 [cm^3]
 
-    v_v_lnode <- fixed(0.010)
+    v_lnode_vascular <- fixed(0.010)
     label("Lymph node vascular volume (cm^3)")  # Supp Table 3: V_vlnode = 0.010 [cm^3]
 
     v_v_tumor0_ref <- fixed(0.033)
     label("Reference tumor vascular volume defining vascular volume fraction (cm^3)")  # Abscopal_model.pdf: V_v_tumor0_ref = 0.033 [cm^3]
 
-    v_i_bone <- fixed(0.280)
+    v_bone_interstitial <- fixed(0.280)
     label("Bone interstitial volume (cm^3)")  # Supp Table 3: V_ibone = 0.280 [cm^3]
 
-    v_i_heart <- fixed(0.019)
+    v_heart_interstitial <- fixed(0.019)
     label("Heart interstitial volume (cm^3)")  # Supp Table 3: V_iheart = 0.019 [cm^3]
 
-    v_i_kidney <- fixed(0.101)
+    v_kidney_interstitial <- fixed(0.101)
     label("Kidney interstitial volume (cm^3)")  # Supp Table 3: V_ikidney = 0.101 [cm^3]
 
-    v_i_liver <- fixed(0.190)
+    v_liver_interstitial <- fixed(0.190)
     label("Liver interstitial volume (cm^3)")  # Supp Table 3: V_iliver = 0.190 [cm^3]
 
-    v_i_lung <- fixed(0.057)
+    v_lung_interstitial <- fixed(0.057)
     label("Lung interstitial volume (cm^3)")  # Supp Table 3: V_ilung = 0.057 [cm^3]
 
-    v_i_muscle <- fixed(1.032)
+    v_muscle_interstitial <- fixed(1.032)
     label("Muscle interstitial volume (cm^3)")  # Supp Table 3: V_imuscle = 1.032 [cm^3]
 
-    v_i_skin <- fixed(0.999)
+    v_skin_interstitial <- fixed(0.999)
     label("Skin interstitial volume (cm^3)")  # Supp Table 3: V_iskin = 0.999 [cm^3]
 
-    v_i_spleen <- fixed(0.020)
+    v_spleen_interstitial <- fixed(0.020)
     label("Spleen interstitial volume (cm^3)")  # Supp Table 3: V_ispleen = 0.020 [cm^3]
 
-    v_i_gi <- fixed(0.600)
+    v_gut_interstitial <- fixed(0.600)
     label("Gastrointestinal tract interstitial volume (cm^3)")  # Supp Table 3: V_igi = 0.600 [cm^3]
 
-    v_i_lnode <- fixed(0.020)
+    v_lnode_interstitial <- fixed(0.020)
     label("Lymph node interstitial volume (cm^3)")  # Supp Table 3: V_ilnode = 0.020 [cm^3]
 
     v_i_tumor0_ref <- fixed(0.258)
@@ -691,7 +691,7 @@ Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp <- function() {
     # =========================================================================
     # 2. Derived physiological constants and linear-quadratic RT kill rates
     # =========================================================================
-    q_liver_in <- q_liver + q_gi - l_gi + q_spleen - l_spleen
+    q_liver_in <- q_liver + q_gut - l_gi + q_spleen - l_spleen
 
     vtumor2v_tumor <- v_v_tumor0_ref / (v_i_tumor0_ref + v_v_tumor0_ref)
     vtumor2i_tumor <- 1 - vtumor2v_tumor
@@ -827,7 +827,7 @@ Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp <- function() {
       q_tumor1 - l_tumor1 + q_tumor2 - l_tumor2 +
       q_skin - l_skin + q_muscle - l_muscle +
       q_bone - l_bone + q_heart - l_heart + q_lnode - l_lnode + l_lnode_out
-    q_blood_out <- q_liver + q_gi + q_spleen + q_kidney +
+    q_blood_out <- q_liver + q_gut + q_spleen + q_kidney +
       q_tumor1 + q_tumor2 + q_skin + q_muscle + q_bone + q_heart + q_lnode
 
     # Tumor cell densities (cells/cm^3)
@@ -924,77 +924,77 @@ Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp <- function() {
     # =========================================================================
     # 5. Dendritic cells (DC) whole-body PBPK (Supplementary Equations 1-4 & Table 1)
     # =========================================================================
-    d/dt(dc_v_blood) <- ((q_lung - l_lung) * dc_v_lung - q_blood_out * dc_v_blood) / v_v_blood
-    d/dt(dc_v_bone) <- (q_bone * dc_v_blood - (q_bone - l_bone) * dc_v_bone - j_other * sat_bone * dc_v_bone * v_v_bone) / v_v_bone
-    d/dt(dc_i_bone) <- (j_other * sat_bone * dc_v_bone * v_v_bone - l_bone * sat_lnode * 1 * dc_i_bone + phi_dc_bone * dc_i_bone * sat_bone * v_i_bone) / v_i_bone
-    d/dt(dc_v_heart) <- (q_heart * dc_v_blood - (q_heart - l_heart) * dc_v_heart - j_other * sat_heart * dc_v_heart * v_v_heart) / v_v_heart
-    d/dt(dc_i_heart) <- (j_other * sat_heart * dc_v_heart * v_v_heart) / v_i_heart
-    d/dt(dc_v_kidney) <- (q_kidney * dc_v_blood - (q_kidney - l_kidney) * dc_v_kidney - j_other * sat_kidney * dc_v_kidney * v_v_kidney) / v_v_kidney
-    d/dt(dc_i_kidney) <- (j_other * sat_kidney * dc_v_kidney * v_v_kidney) / v_i_kidney
-    d/dt(dc_v_muscle) <- (q_muscle * dc_v_blood - (q_muscle - l_muscle) * dc_v_muscle - j_other * sat_muscle * dc_v_muscle * v_v_muscle) / v_v_muscle
-    d/dt(dc_i_muscle) <- (j_other * sat_muscle * dc_v_muscle * v_v_muscle) / v_i_muscle
-    d/dt(dc_v_skin) <- (q_skin * dc_v_blood - (q_skin - l_skin) * dc_v_skin - j_other * sat_skin * dc_v_skin * v_v_skin) / v_v_skin
-    d/dt(dc_i_skin) <- (j_other * sat_skin * dc_v_skin * v_v_skin) / v_i_skin
-    d/dt(dc_v_gi) <- (q_gi * dc_v_blood - (q_gi - l_gi) * dc_v_gi - j_other * sat_gi * dc_v_gi * v_v_gi) / v_v_gi
-    d/dt(dc_i_gi) <- (j_other * sat_gi * dc_v_gi * v_v_gi) / v_i_gi
-    d/dt(dc_v_liver) <- ((q_gi - l_gi) * dc_v_gi + (q_spleen - l_spleen) * dc_v_spleen + q_liver * dc_v_blood - (q_liver_in - l_liver) * dc_v_liver - j_organ * sat_liver * dc_v_liver * v_v_liver) / v_v_liver
-    d/dt(dc_i_liver) <- (j_organ * sat_liver * dc_v_liver * v_v_liver - l_liver * sat_lnode * dc_i_liver) / v_i_liver
-    d/dt(dc_v_lung) <- ((q_liver_in - l_liver) * dc_v_liver + (q_kidney - l_kidney) * dc_v_kidney + (q_tumor1 - l_tumor1) * dc_v_tumor1 + (q_tumor2 - l_tumor2) * dc_v_tumor2 + (q_skin - l_skin) * dc_v_skin + (q_muscle - l_muscle) * dc_v_muscle + (q_bone - l_bone) * dc_v_bone + (q_heart - l_heart) * dc_v_heart + (q_lnode - l_lnode) * dc_v_lnode + l_lnode_out * sat_v_dc * 1 * dc_i_lnode - (q_lung - l_lung) * dc_v_lung - j_organ * sat_lung * dc_v_lung * v_v_lung) / v_v_lung
-    d/dt(dc_i_lung) <- (j_organ * sat_lung * dc_v_lung * v_v_lung - l_lung * sat_lnode * dc_i_lung) / v_i_lung
-    d/dt(dc_v_spleen) <- (q_spleen * dc_v_blood - (q_spleen - l_spleen) * dc_v_spleen + j_organ * sat_spleen * dc_v_spleen * v_v_spleen) / v_v_spleen  # Abscopal_model.pdf carries +J_DC_spleen here; see vignette Errata
-    d/dt(dc_i_spleen) <- (j_organ * sat_spleen * dc_v_spleen * v_v_spleen - l_spleen * sat_lnode * dc_i_spleen) / v_i_spleen
-    d/dt(dc_v_lnode) <- (q_lnode * dc_v_blood - (q_lnode - l_lnode) * dc_v_lnode - j_other * sat_lnode * dc_v_lnode * v_v_lnode) / v_v_lnode
-    d/dt(dc_i_lnode) <- (j_other * sat_lnode * dc_v_lnode * v_v_lnode + l_lung * sat_lnode * dc_i_lung + l_liver * sat_lnode * dc_i_liver + l_spleen * sat_lnode * dc_i_spleen + l_tumor1 * sat_lnode * delta_tumor_phag * dc_i_tumor1 + l_tumor2 * sat_lnode * delta_tumor_phag * dc_i_tumor2 + l_bone * sat_lnode * dc_i_bone - l_lnode_out * sat_v_dc * 1 * dc_i_lnode) / v_i_lnode
+    d/dt(dc_v_blood) <- ((q_lung - l_lung) * dc_v_lung - q_blood_out * dc_v_blood) / v_blood_vascular
+    d/dt(dc_v_bone) <- (q_bone * dc_v_blood - (q_bone - l_bone) * dc_v_bone - j_other * sat_bone * dc_v_bone * v_bone_vascular) / v_bone_vascular
+    d/dt(dc_i_bone) <- (j_other * sat_bone * dc_v_bone * v_bone_vascular - l_bone * sat_lnode * 1 * dc_i_bone + phi_dc_bone * dc_i_bone * sat_bone * v_bone_interstitial) / v_bone_interstitial
+    d/dt(dc_v_heart) <- (q_heart * dc_v_blood - (q_heart - l_heart) * dc_v_heart - j_other * sat_heart * dc_v_heart * v_heart_vascular) / v_heart_vascular
+    d/dt(dc_i_heart) <- (j_other * sat_heart * dc_v_heart * v_heart_vascular) / v_heart_interstitial
+    d/dt(dc_v_kidney) <- (q_kidney * dc_v_blood - (q_kidney - l_kidney) * dc_v_kidney - j_other * sat_kidney * dc_v_kidney * v_kidney_vascular) / v_kidney_vascular
+    d/dt(dc_i_kidney) <- (j_other * sat_kidney * dc_v_kidney * v_kidney_vascular) / v_kidney_interstitial
+    d/dt(dc_v_muscle) <- (q_muscle * dc_v_blood - (q_muscle - l_muscle) * dc_v_muscle - j_other * sat_muscle * dc_v_muscle * v_muscle_vascular) / v_muscle_vascular
+    d/dt(dc_i_muscle) <- (j_other * sat_muscle * dc_v_muscle * v_muscle_vascular) / v_muscle_interstitial
+    d/dt(dc_v_skin) <- (q_skin * dc_v_blood - (q_skin - l_skin) * dc_v_skin - j_other * sat_skin * dc_v_skin * v_skin_vascular) / v_skin_vascular
+    d/dt(dc_i_skin) <- (j_other * sat_skin * dc_v_skin * v_skin_vascular) / v_skin_interstitial
+    d/dt(dc_v_gi) <- (q_gut * dc_v_blood - (q_gut - l_gi) * dc_v_gi - j_other * sat_gi * dc_v_gi * v_gut_vascular) / v_gut_vascular
+    d/dt(dc_i_gi) <- (j_other * sat_gi * dc_v_gi * v_gut_vascular) / v_gut_interstitial
+    d/dt(dc_v_liver) <- ((q_gut - l_gi) * dc_v_gi + (q_spleen - l_spleen) * dc_v_spleen + q_liver * dc_v_blood - (q_liver_in - l_liver) * dc_v_liver - j_organ * sat_liver * dc_v_liver * v_liver_vascular) / v_liver_vascular
+    d/dt(dc_i_liver) <- (j_organ * sat_liver * dc_v_liver * v_liver_vascular - l_liver * sat_lnode * dc_i_liver) / v_liver_interstitial
+    d/dt(dc_v_lung) <- ((q_liver_in - l_liver) * dc_v_liver + (q_kidney - l_kidney) * dc_v_kidney + (q_tumor1 - l_tumor1) * dc_v_tumor1 + (q_tumor2 - l_tumor2) * dc_v_tumor2 + (q_skin - l_skin) * dc_v_skin + (q_muscle - l_muscle) * dc_v_muscle + (q_bone - l_bone) * dc_v_bone + (q_heart - l_heart) * dc_v_heart + (q_lnode - l_lnode) * dc_v_lnode + l_lnode_out * sat_v_dc * 1 * dc_i_lnode - (q_lung - l_lung) * dc_v_lung - j_organ * sat_lung * dc_v_lung * v_lung_vascular) / v_lung_vascular
+    d/dt(dc_i_lung) <- (j_organ * sat_lung * dc_v_lung * v_lung_vascular - l_lung * sat_lnode * dc_i_lung) / v_lung_interstitial
+    d/dt(dc_v_spleen) <- (q_spleen * dc_v_blood - (q_spleen - l_spleen) * dc_v_spleen + j_organ * sat_spleen * dc_v_spleen * v_spleen_vascular) / v_spleen_vascular  # Abscopal_model.pdf carries +J_DC_spleen here; see vignette Errata
+    d/dt(dc_i_spleen) <- (j_organ * sat_spleen * dc_v_spleen * v_spleen_vascular - l_spleen * sat_lnode * dc_i_spleen) / v_spleen_interstitial
+    d/dt(dc_v_lnode) <- (q_lnode * dc_v_blood - (q_lnode - l_lnode) * dc_v_lnode - j_other * sat_lnode * dc_v_lnode * v_lnode_vascular) / v_lnode_vascular
+    d/dt(dc_i_lnode) <- (j_other * sat_lnode * dc_v_lnode * v_lnode_vascular + l_lung * sat_lnode * dc_i_lung + l_liver * sat_lnode * dc_i_liver + l_spleen * sat_lnode * dc_i_spleen + l_tumor1 * sat_lnode * delta_tumor_phag * dc_i_tumor1 + l_tumor2 * sat_lnode * delta_tumor_phag * dc_i_tumor2 + l_bone * sat_lnode * dc_i_bone - l_lnode_out * sat_v_dc * 1 * dc_i_lnode) / v_lnode_interstitial
 
     # =========================================================================
     # 6. Antigen-presenting cells (APC) whole-body PBPK (Supplementary Equations 1-4 & Table 1)
     # =========================================================================
-    d/dt(apc_v_blood) <- ((q_lung - l_lung) * apc_v_lung - q_blood_out * apc_v_blood) / v_v_blood
-    d/dt(apc_v_bone) <- (q_bone * apc_v_blood - (q_bone - l_bone) * apc_v_bone - (k_sup_m2_apc * m2_v_bone + k_sup_treg_apc * treg_v_bone) * apc_v_bone * v_v_bone - j_other * sat_bone * apc_v_bone * v_v_bone) / v_v_bone
-    d/dt(apc_i_bone) <- (j_other * sat_bone * apc_v_bone * v_v_bone - (k_sup_m2_apc * m2_i_bone + k_sup_treg_apc * treg_i_bone) * apc_i_bone * v_i_bone) / v_i_bone
-    d/dt(apc_v_heart) <- (q_heart * apc_v_blood - (q_heart - l_heart) * apc_v_heart - (k_sup_m2_apc * m2_v_heart + k_sup_treg_apc * treg_v_heart) * apc_v_heart * v_v_heart - j_other * sat_heart * apc_v_heart * v_v_heart) / v_v_heart
-    d/dt(apc_i_heart) <- (j_other * sat_heart * apc_v_heart * v_v_heart - (k_sup_m2_apc * m2_i_heart + k_sup_treg_apc * treg_i_heart) * apc_i_heart * v_i_heart) / v_i_heart
-    d/dt(apc_v_kidney) <- (q_kidney * apc_v_blood - (q_kidney - l_kidney) * apc_v_kidney - (k_sup_m2_apc * m2_v_kidney + k_sup_treg_apc * treg_v_kidney) * apc_v_kidney * v_v_kidney - j_other * sat_kidney * apc_v_kidney * v_v_kidney) / v_v_kidney
-    d/dt(apc_i_kidney) <- (j_other * sat_kidney * apc_v_kidney * v_v_kidney - (k_sup_m2_apc * m2_i_kidney + k_sup_treg_apc * treg_i_kidney) * apc_i_kidney * v_i_kidney) / v_i_kidney
-    d/dt(apc_v_muscle) <- (q_muscle * apc_v_blood - (q_muscle - l_muscle) * apc_v_muscle - (k_sup_m2_apc * m2_v_muscle + k_sup_treg_apc * treg_v_muscle) * apc_v_muscle * v_v_muscle - j_other * sat_muscle * apc_v_muscle * v_v_muscle) / v_v_muscle
-    d/dt(apc_i_muscle) <- (j_other * sat_muscle * apc_v_muscle * v_v_muscle - (k_sup_m2_apc * m2_i_muscle + k_sup_treg_apc * treg_i_muscle) * apc_i_muscle * v_i_muscle) / v_i_muscle
-    d/dt(apc_v_skin) <- (q_skin * apc_v_blood - (q_skin - l_skin) * apc_v_skin - (k_sup_m2_apc * m2_v_skin + k_sup_treg_apc * treg_v_skin) * apc_v_skin * v_v_skin - j_other * sat_skin * apc_v_skin * v_v_skin) / v_v_skin
-    d/dt(apc_i_skin) <- (j_other * sat_skin * apc_v_skin * v_v_skin - (k_sup_m2_apc * m2_i_skin + k_sup_treg_apc * treg_i_skin) * apc_i_skin * v_i_skin) / v_i_skin
-    d/dt(apc_v_gi) <- (q_gi * apc_v_blood - (q_gi - l_gi) * apc_v_gi - (k_sup_m2_apc * m2_v_gi + k_sup_treg_apc * treg_v_gi) * apc_v_gi * v_v_gi - j_other * sat_gi * apc_v_gi * v_v_gi) / v_v_gi
-    d/dt(apc_i_gi) <- (j_other * sat_gi * apc_v_gi * v_v_gi - (k_sup_m2_apc * m2_i_gi + k_sup_treg_apc * treg_i_gi) * apc_i_gi * v_i_gi) / v_i_gi
-    d/dt(apc_v_liver) <- ((q_gi - l_gi) * apc_v_gi + (q_spleen - l_spleen) * apc_v_spleen + q_liver * apc_v_blood - (q_liver_in - l_liver) * apc_v_liver - (k_sup_m2_apc * m2_v_liver + k_sup_treg_apc * treg_v_liver) * apc_v_liver * v_v_liver - j_organ * sat_liver * apc_v_liver * v_v_liver) / v_v_liver
-    d/dt(apc_i_liver) <- (j_organ * sat_liver * apc_v_liver * v_v_liver - l_liver * sat_lnode * apc_i_liver - (k_sup_m2_apc * m2_i_liver + k_sup_treg_apc * treg_i_liver) * apc_i_liver * v_i_liver) / v_i_liver
-    d/dt(apc_v_lung) <- ((q_liver_in - l_liver) * apc_v_liver + (q_kidney - l_kidney) * apc_v_kidney + (q_tumor1 - l_tumor1) * apc_v_tumor1 + (q_tumor2 - l_tumor2) * apc_v_tumor2 + (q_skin - l_skin) * apc_v_skin + (q_muscle - l_muscle) * apc_v_muscle + (q_bone - l_bone) * apc_v_bone + (q_heart - l_heart) * apc_v_heart + (q_lnode - l_lnode) * apc_v_lnode + l_lnode_out * sat_v_im * delta_apc_lnode * apc_i_lnode - (q_lung - l_lung) * apc_v_lung - (k_sup_m2_apc * m2_v_lung + k_sup_treg_apc * treg_v_lung) * apc_v_lung * v_v_lung - j_organ * sat_lung * apc_v_lung * v_v_lung) / v_v_lung
-    d/dt(apc_i_lung) <- (j_organ * sat_lung * apc_v_lung * v_v_lung - l_lung * sat_lnode * apc_i_lung - (k_sup_m2_apc * m2_i_lung + k_sup_treg_apc * treg_i_lung) * apc_i_lung * v_i_lung) / v_i_lung
-    d/dt(apc_v_spleen) <- (q_spleen * apc_v_blood - (q_spleen - l_spleen) * apc_v_spleen - (k_sup_m2_apc * m2_v_spleen + k_sup_treg_apc * treg_v_spleen) * apc_v_spleen * v_v_spleen - j_organ * sat_spleen * apc_v_spleen * v_v_spleen) / v_v_spleen
-    d/dt(apc_i_spleen) <- (j_organ * sat_spleen * apc_v_spleen * v_v_spleen - l_spleen * sat_lnode * apc_i_spleen - (k_sup_m2_apc * m2_i_spleen + k_sup_treg_apc * treg_i_spleen) * apc_i_spleen * v_i_spleen) / v_i_spleen
-    d/dt(apc_v_lnode) <- (q_lnode * apc_v_blood - (q_lnode - l_lnode) * apc_v_lnode - (k_sup_m2_apc * m2_v_lnode + k_sup_treg_apc * treg_v_lnode) * apc_v_lnode * v_v_lnode - j_organ * sat_lnode * apc_v_lnode * v_v_lnode) / v_v_lnode
-    d/dt(apc_i_lnode) <- (j_organ * sat_lnode * apc_v_lnode * v_v_lnode + l_lung * sat_lnode * apc_i_lung + l_liver * sat_lnode * apc_i_liver + l_spleen * sat_lnode * apc_i_spleen + l_tumor1 * sat_lnode * delta_tumor_phag * apc_i_tumor1 + l_tumor2 * sat_lnode * delta_tumor_phag * apc_i_tumor2 - l_lnode_out * sat_v_im * delta_apc_lnode * apc_i_lnode - k_radio_im * apc_i_lnode * rect2_sum * v_i_lnode) / v_i_lnode
+    d/dt(apc_v_blood) <- ((q_lung - l_lung) * apc_v_lung - q_blood_out * apc_v_blood) / v_blood_vascular
+    d/dt(apc_v_bone) <- (q_bone * apc_v_blood - (q_bone - l_bone) * apc_v_bone - (k_sup_m2_apc * m2_v_bone + k_sup_treg_apc * treg_v_bone) * apc_v_bone * v_bone_vascular - j_other * sat_bone * apc_v_bone * v_bone_vascular) / v_bone_vascular
+    d/dt(apc_i_bone) <- (j_other * sat_bone * apc_v_bone * v_bone_vascular - (k_sup_m2_apc * m2_i_bone + k_sup_treg_apc * treg_i_bone) * apc_i_bone * v_bone_interstitial) / v_bone_interstitial
+    d/dt(apc_v_heart) <- (q_heart * apc_v_blood - (q_heart - l_heart) * apc_v_heart - (k_sup_m2_apc * m2_v_heart + k_sup_treg_apc * treg_v_heart) * apc_v_heart * v_heart_vascular - j_other * sat_heart * apc_v_heart * v_heart_vascular) / v_heart_vascular
+    d/dt(apc_i_heart) <- (j_other * sat_heart * apc_v_heart * v_heart_vascular - (k_sup_m2_apc * m2_i_heart + k_sup_treg_apc * treg_i_heart) * apc_i_heart * v_heart_interstitial) / v_heart_interstitial
+    d/dt(apc_v_kidney) <- (q_kidney * apc_v_blood - (q_kidney - l_kidney) * apc_v_kidney - (k_sup_m2_apc * m2_v_kidney + k_sup_treg_apc * treg_v_kidney) * apc_v_kidney * v_kidney_vascular - j_other * sat_kidney * apc_v_kidney * v_kidney_vascular) / v_kidney_vascular
+    d/dt(apc_i_kidney) <- (j_other * sat_kidney * apc_v_kidney * v_kidney_vascular - (k_sup_m2_apc * m2_i_kidney + k_sup_treg_apc * treg_i_kidney) * apc_i_kidney * v_kidney_interstitial) / v_kidney_interstitial
+    d/dt(apc_v_muscle) <- (q_muscle * apc_v_blood - (q_muscle - l_muscle) * apc_v_muscle - (k_sup_m2_apc * m2_v_muscle + k_sup_treg_apc * treg_v_muscle) * apc_v_muscle * v_muscle_vascular - j_other * sat_muscle * apc_v_muscle * v_muscle_vascular) / v_muscle_vascular
+    d/dt(apc_i_muscle) <- (j_other * sat_muscle * apc_v_muscle * v_muscle_vascular - (k_sup_m2_apc * m2_i_muscle + k_sup_treg_apc * treg_i_muscle) * apc_i_muscle * v_muscle_interstitial) / v_muscle_interstitial
+    d/dt(apc_v_skin) <- (q_skin * apc_v_blood - (q_skin - l_skin) * apc_v_skin - (k_sup_m2_apc * m2_v_skin + k_sup_treg_apc * treg_v_skin) * apc_v_skin * v_skin_vascular - j_other * sat_skin * apc_v_skin * v_skin_vascular) / v_skin_vascular
+    d/dt(apc_i_skin) <- (j_other * sat_skin * apc_v_skin * v_skin_vascular - (k_sup_m2_apc * m2_i_skin + k_sup_treg_apc * treg_i_skin) * apc_i_skin * v_skin_interstitial) / v_skin_interstitial
+    d/dt(apc_v_gi) <- (q_gut * apc_v_blood - (q_gut - l_gi) * apc_v_gi - (k_sup_m2_apc * m2_v_gi + k_sup_treg_apc * treg_v_gi) * apc_v_gi * v_gut_vascular - j_other * sat_gi * apc_v_gi * v_gut_vascular) / v_gut_vascular
+    d/dt(apc_i_gi) <- (j_other * sat_gi * apc_v_gi * v_gut_vascular - (k_sup_m2_apc * m2_i_gi + k_sup_treg_apc * treg_i_gi) * apc_i_gi * v_gut_interstitial) / v_gut_interstitial
+    d/dt(apc_v_liver) <- ((q_gut - l_gi) * apc_v_gi + (q_spleen - l_spleen) * apc_v_spleen + q_liver * apc_v_blood - (q_liver_in - l_liver) * apc_v_liver - (k_sup_m2_apc * m2_v_liver + k_sup_treg_apc * treg_v_liver) * apc_v_liver * v_liver_vascular - j_organ * sat_liver * apc_v_liver * v_liver_vascular) / v_liver_vascular
+    d/dt(apc_i_liver) <- (j_organ * sat_liver * apc_v_liver * v_liver_vascular - l_liver * sat_lnode * apc_i_liver - (k_sup_m2_apc * m2_i_liver + k_sup_treg_apc * treg_i_liver) * apc_i_liver * v_liver_interstitial) / v_liver_interstitial
+    d/dt(apc_v_lung) <- ((q_liver_in - l_liver) * apc_v_liver + (q_kidney - l_kidney) * apc_v_kidney + (q_tumor1 - l_tumor1) * apc_v_tumor1 + (q_tumor2 - l_tumor2) * apc_v_tumor2 + (q_skin - l_skin) * apc_v_skin + (q_muscle - l_muscle) * apc_v_muscle + (q_bone - l_bone) * apc_v_bone + (q_heart - l_heart) * apc_v_heart + (q_lnode - l_lnode) * apc_v_lnode + l_lnode_out * sat_v_im * delta_apc_lnode * apc_i_lnode - (q_lung - l_lung) * apc_v_lung - (k_sup_m2_apc * m2_v_lung + k_sup_treg_apc * treg_v_lung) * apc_v_lung * v_lung_vascular - j_organ * sat_lung * apc_v_lung * v_lung_vascular) / v_lung_vascular
+    d/dt(apc_i_lung) <- (j_organ * sat_lung * apc_v_lung * v_lung_vascular - l_lung * sat_lnode * apc_i_lung - (k_sup_m2_apc * m2_i_lung + k_sup_treg_apc * treg_i_lung) * apc_i_lung * v_lung_interstitial) / v_lung_interstitial
+    d/dt(apc_v_spleen) <- (q_spleen * apc_v_blood - (q_spleen - l_spleen) * apc_v_spleen - (k_sup_m2_apc * m2_v_spleen + k_sup_treg_apc * treg_v_spleen) * apc_v_spleen * v_spleen_vascular - j_organ * sat_spleen * apc_v_spleen * v_spleen_vascular) / v_spleen_vascular
+    d/dt(apc_i_spleen) <- (j_organ * sat_spleen * apc_v_spleen * v_spleen_vascular - l_spleen * sat_lnode * apc_i_spleen - (k_sup_m2_apc * m2_i_spleen + k_sup_treg_apc * treg_i_spleen) * apc_i_spleen * v_spleen_interstitial) / v_spleen_interstitial
+    d/dt(apc_v_lnode) <- (q_lnode * apc_v_blood - (q_lnode - l_lnode) * apc_v_lnode - (k_sup_m2_apc * m2_v_lnode + k_sup_treg_apc * treg_v_lnode) * apc_v_lnode * v_lnode_vascular - j_organ * sat_lnode * apc_v_lnode * v_lnode_vascular) / v_lnode_vascular
+    d/dt(apc_i_lnode) <- (j_organ * sat_lnode * apc_v_lnode * v_lnode_vascular + l_lung * sat_lnode * apc_i_lung + l_liver * sat_lnode * apc_i_liver + l_spleen * sat_lnode * apc_i_spleen + l_tumor1 * sat_lnode * delta_tumor_phag * apc_i_tumor1 + l_tumor2 * sat_lnode * delta_tumor_phag * apc_i_tumor2 - l_lnode_out * sat_v_im * delta_apc_lnode * apc_i_lnode - k_radio_im * apc_i_lnode * rect2_sum * v_lnode_interstitial) / v_lnode_interstitial
 
     # =========================================================================
     # 7. Effector CD8+ T cells (TE1) whole-body PBPK (Supplementary Equations 1-4 & Table 1)
     # =========================================================================
-    d/dt(te1_v_blood) <- ((q_lung - l_lung) * te1_v_lung - q_blood_out * te1_v_blood) / v_v_blood
-    d/dt(te1_v_bone) <- (q_bone * te1_v_blood - (q_bone - l_bone) * te1_v_bone - (k_sup_m2_te1 * m2_v_bone + k_sup_treg_te1 * treg_v_bone) * te1_v_bone * v_v_bone - j_other * sat_bone * te1_v_bone * v_v_bone) / v_v_bone
-    d/dt(te1_i_bone) <- (j_other * sat_bone * te1_v_bone * v_v_bone - (k_sup_m2_te1 * m2_i_bone + k_sup_treg_te1 * treg_i_bone) * te1_i_bone * v_i_bone) / v_i_bone
-    d/dt(te1_v_heart) <- (q_heart * te1_v_blood - (q_heart - l_heart) * te1_v_heart - (k_sup_m2_te1 * m2_v_heart + k_sup_treg_te1 * treg_v_heart) * te1_v_heart * v_v_heart - j_other * sat_heart * te1_v_heart * v_v_heart) / v_v_heart
-    d/dt(te1_i_heart) <- (j_other * sat_heart * te1_v_heart * v_v_heart - (k_sup_m2_te1 * m2_i_heart + k_sup_treg_te1 * treg_i_heart) * te1_i_heart * v_i_heart) / v_i_heart
-    d/dt(te1_v_kidney) <- (q_kidney * te1_v_blood - (q_kidney - l_kidney) * te1_v_kidney - (k_sup_m2_te1 * m2_v_kidney + k_sup_treg_te1 * treg_v_kidney) * te1_v_kidney * v_v_kidney - j_other * sat_kidney * te1_v_kidney * v_v_kidney) / v_v_kidney
-    d/dt(te1_i_kidney) <- (j_other * sat_kidney * te1_v_kidney * v_v_kidney - (k_sup_m2_te1 * m2_i_kidney + k_sup_treg_te1 * treg_i_kidney) * te1_i_kidney * v_i_kidney) / v_i_kidney
-    d/dt(te1_v_muscle) <- (q_muscle * te1_v_blood - (q_muscle - l_muscle) * te1_v_muscle - (k_sup_m2_te1 * m2_v_muscle + k_sup_treg_te1 * treg_v_muscle) * te1_v_muscle * v_v_muscle - j_other * sat_muscle * te1_v_muscle * v_v_muscle) / v_v_muscle
-    d/dt(te1_i_muscle) <- (j_other * sat_muscle * te1_v_muscle * v_v_muscle - (k_sup_m2_te1 * m2_i_muscle + k_sup_treg_te1 * treg_i_muscle) * te1_i_muscle * v_i_muscle) / v_i_muscle
-    d/dt(te1_v_skin) <- (q_skin * te1_v_blood - (q_skin - l_skin) * te1_v_skin - (k_sup_m2_te1 * m2_v_skin + k_sup_treg_te1 * treg_v_skin) * te1_v_skin * v_v_skin - j_other * sat_skin * te1_v_skin * v_v_skin) / v_v_skin
-    d/dt(te1_i_skin) <- (j_other * sat_skin * te1_v_skin * v_v_skin - (k_sup_m2_te1 * m2_i_skin + k_sup_treg_te1 * treg_i_skin) * te1_i_skin * v_i_skin) / v_i_skin
-    d/dt(te1_v_gi) <- (q_gi * te1_v_blood - (q_gi - l_gi) * te1_v_gi - (k_sup_m2_te1 * m2_v_gi + k_sup_treg_te1 * treg_v_gi) * te1_v_gi * v_v_gi - j_other * sat_gi * te1_v_gi * v_v_gi) / v_v_gi
-    d/dt(te1_i_gi) <- (j_other * sat_gi * te1_v_gi * v_v_gi - (k_sup_m2_te1 * m2_i_gi + k_sup_treg_te1 * treg_i_gi) * te1_i_gi * v_i_gi) / v_i_gi
-    d/dt(te1_v_liver) <- ((q_gi - l_gi) * te1_v_gi + (q_spleen - l_spleen) * te1_v_spleen + q_liver * te1_v_blood - (q_liver_in - l_liver) * te1_v_liver - (k_sup_m2_te1 * m2_v_liver + k_sup_treg_te1 * treg_v_liver) * te1_v_liver * v_v_liver - j_organ * sat_liver * te1_v_liver * v_v_liver) / v_v_liver
-    d/dt(te1_i_liver) <- (j_organ * sat_liver * te1_v_liver * v_v_liver - l_liver * sat_lnode * te1_i_liver - (k_sup_m2_te1 * m2_i_liver + k_sup_treg_te1 * treg_i_liver) * te1_i_liver * v_i_liver) / v_i_liver
-    d/dt(te1_v_lung) <- ((q_liver_in - l_liver) * te1_v_liver + (q_kidney - l_kidney) * te1_v_kidney + (q_tumor1 - l_tumor1) * te1_v_tumor1 + (q_tumor2 - l_tumor2) * te1_v_tumor2 + (q_skin - l_skin) * te1_v_skin + (q_muscle - l_muscle) * te1_v_muscle + (q_bone - l_bone) * te1_v_bone + (q_heart - l_heart) * te1_v_heart + (q_lnode - l_lnode) * te1_v_lnode + l_lnode_out * sat_v_im * delta_te1_lnode * te1_i_lnode - (q_lung - l_lung) * te1_v_lung - (k_sup_m2_te1 * m2_v_lung + k_sup_treg_te1 * treg_v_lung) * te1_v_lung * v_v_lung - j_organ * sat_lung * te1_v_lung * v_v_lung) / v_v_lung
-    d/dt(te1_i_lung) <- (j_organ * sat_lung * te1_v_lung * v_v_lung - l_lung * sat_lnode * te1_i_lung - (k_sup_m2_te1 * m2_i_lung + k_sup_treg_te1 * treg_i_lung) * te1_i_lung * v_i_lung) / v_i_lung
-    d/dt(te1_v_spleen) <- (q_spleen * te1_v_blood - (q_spleen - l_spleen) * te1_v_spleen - (k_sup_m2_te1 * m2_v_spleen + k_sup_treg_te1 * treg_v_spleen) * te1_v_spleen * v_v_spleen - j_organ * sat_spleen * te1_v_spleen * v_v_spleen) / v_v_spleen
-    d/dt(te1_i_spleen) <- (j_organ * sat_spleen * te1_v_spleen * v_v_spleen - l_spleen * sat_lnode * te1_i_spleen - (k_sup_m2_te1 * m2_i_spleen + k_sup_treg_te1 * treg_i_spleen) * te1_i_spleen * v_i_spleen) / v_i_spleen
-    d/dt(te1_v_lnode) <- (q_lnode * te1_v_blood - (q_lnode - l_lnode) * te1_v_lnode - (k_sup_m2_te1 * m2_v_lnode + k_sup_treg_te1 * treg_v_lnode) * te1_v_lnode * v_v_lnode - j_other * sat_lnode * te1_v_lnode * v_v_lnode) / v_v_lnode
-    d/dt(te1_i_lnode) <- (j_other * sat_lnode * te1_v_lnode * v_v_lnode + l_lung * sat_lnode * te1_i_lung + l_liver * sat_lnode * te1_i_liver + l_spleen * sat_lnode * te1_i_spleen - l_lnode_out * sat_v_im * delta_te1_lnode * te1_i_lnode + k_tn * tn_i_lnode * apc_i_lnode * v_i_lnode - k_radio_im * te1_i_lnode * rect2_sum * v_i_lnode) / v_i_lnode
+    d/dt(te1_v_blood) <- ((q_lung - l_lung) * te1_v_lung - q_blood_out * te1_v_blood) / v_blood_vascular
+    d/dt(te1_v_bone) <- (q_bone * te1_v_blood - (q_bone - l_bone) * te1_v_bone - (k_sup_m2_te1 * m2_v_bone + k_sup_treg_te1 * treg_v_bone) * te1_v_bone * v_bone_vascular - j_other * sat_bone * te1_v_bone * v_bone_vascular) / v_bone_vascular
+    d/dt(te1_i_bone) <- (j_other * sat_bone * te1_v_bone * v_bone_vascular - (k_sup_m2_te1 * m2_i_bone + k_sup_treg_te1 * treg_i_bone) * te1_i_bone * v_bone_interstitial) / v_bone_interstitial
+    d/dt(te1_v_heart) <- (q_heart * te1_v_blood - (q_heart - l_heart) * te1_v_heart - (k_sup_m2_te1 * m2_v_heart + k_sup_treg_te1 * treg_v_heart) * te1_v_heart * v_heart_vascular - j_other * sat_heart * te1_v_heart * v_heart_vascular) / v_heart_vascular
+    d/dt(te1_i_heart) <- (j_other * sat_heart * te1_v_heart * v_heart_vascular - (k_sup_m2_te1 * m2_i_heart + k_sup_treg_te1 * treg_i_heart) * te1_i_heart * v_heart_interstitial) / v_heart_interstitial
+    d/dt(te1_v_kidney) <- (q_kidney * te1_v_blood - (q_kidney - l_kidney) * te1_v_kidney - (k_sup_m2_te1 * m2_v_kidney + k_sup_treg_te1 * treg_v_kidney) * te1_v_kidney * v_kidney_vascular - j_other * sat_kidney * te1_v_kidney * v_kidney_vascular) / v_kidney_vascular
+    d/dt(te1_i_kidney) <- (j_other * sat_kidney * te1_v_kidney * v_kidney_vascular - (k_sup_m2_te1 * m2_i_kidney + k_sup_treg_te1 * treg_i_kidney) * te1_i_kidney * v_kidney_interstitial) / v_kidney_interstitial
+    d/dt(te1_v_muscle) <- (q_muscle * te1_v_blood - (q_muscle - l_muscle) * te1_v_muscle - (k_sup_m2_te1 * m2_v_muscle + k_sup_treg_te1 * treg_v_muscle) * te1_v_muscle * v_muscle_vascular - j_other * sat_muscle * te1_v_muscle * v_muscle_vascular) / v_muscle_vascular
+    d/dt(te1_i_muscle) <- (j_other * sat_muscle * te1_v_muscle * v_muscle_vascular - (k_sup_m2_te1 * m2_i_muscle + k_sup_treg_te1 * treg_i_muscle) * te1_i_muscle * v_muscle_interstitial) / v_muscle_interstitial
+    d/dt(te1_v_skin) <- (q_skin * te1_v_blood - (q_skin - l_skin) * te1_v_skin - (k_sup_m2_te1 * m2_v_skin + k_sup_treg_te1 * treg_v_skin) * te1_v_skin * v_skin_vascular - j_other * sat_skin * te1_v_skin * v_skin_vascular) / v_skin_vascular
+    d/dt(te1_i_skin) <- (j_other * sat_skin * te1_v_skin * v_skin_vascular - (k_sup_m2_te1 * m2_i_skin + k_sup_treg_te1 * treg_i_skin) * te1_i_skin * v_skin_interstitial) / v_skin_interstitial
+    d/dt(te1_v_gi) <- (q_gut * te1_v_blood - (q_gut - l_gi) * te1_v_gi - (k_sup_m2_te1 * m2_v_gi + k_sup_treg_te1 * treg_v_gi) * te1_v_gi * v_gut_vascular - j_other * sat_gi * te1_v_gi * v_gut_vascular) / v_gut_vascular
+    d/dt(te1_i_gi) <- (j_other * sat_gi * te1_v_gi * v_gut_vascular - (k_sup_m2_te1 * m2_i_gi + k_sup_treg_te1 * treg_i_gi) * te1_i_gi * v_gut_interstitial) / v_gut_interstitial
+    d/dt(te1_v_liver) <- ((q_gut - l_gi) * te1_v_gi + (q_spleen - l_spleen) * te1_v_spleen + q_liver * te1_v_blood - (q_liver_in - l_liver) * te1_v_liver - (k_sup_m2_te1 * m2_v_liver + k_sup_treg_te1 * treg_v_liver) * te1_v_liver * v_liver_vascular - j_organ * sat_liver * te1_v_liver * v_liver_vascular) / v_liver_vascular
+    d/dt(te1_i_liver) <- (j_organ * sat_liver * te1_v_liver * v_liver_vascular - l_liver * sat_lnode * te1_i_liver - (k_sup_m2_te1 * m2_i_liver + k_sup_treg_te1 * treg_i_liver) * te1_i_liver * v_liver_interstitial) / v_liver_interstitial
+    d/dt(te1_v_lung) <- ((q_liver_in - l_liver) * te1_v_liver + (q_kidney - l_kidney) * te1_v_kidney + (q_tumor1 - l_tumor1) * te1_v_tumor1 + (q_tumor2 - l_tumor2) * te1_v_tumor2 + (q_skin - l_skin) * te1_v_skin + (q_muscle - l_muscle) * te1_v_muscle + (q_bone - l_bone) * te1_v_bone + (q_heart - l_heart) * te1_v_heart + (q_lnode - l_lnode) * te1_v_lnode + l_lnode_out * sat_v_im * delta_te1_lnode * te1_i_lnode - (q_lung - l_lung) * te1_v_lung - (k_sup_m2_te1 * m2_v_lung + k_sup_treg_te1 * treg_v_lung) * te1_v_lung * v_lung_vascular - j_organ * sat_lung * te1_v_lung * v_lung_vascular) / v_lung_vascular
+    d/dt(te1_i_lung) <- (j_organ * sat_lung * te1_v_lung * v_lung_vascular - l_lung * sat_lnode * te1_i_lung - (k_sup_m2_te1 * m2_i_lung + k_sup_treg_te1 * treg_i_lung) * te1_i_lung * v_lung_interstitial) / v_lung_interstitial
+    d/dt(te1_v_spleen) <- (q_spleen * te1_v_blood - (q_spleen - l_spleen) * te1_v_spleen - (k_sup_m2_te1 * m2_v_spleen + k_sup_treg_te1 * treg_v_spleen) * te1_v_spleen * v_spleen_vascular - j_organ * sat_spleen * te1_v_spleen * v_spleen_vascular) / v_spleen_vascular
+    d/dt(te1_i_spleen) <- (j_organ * sat_spleen * te1_v_spleen * v_spleen_vascular - l_spleen * sat_lnode * te1_i_spleen - (k_sup_m2_te1 * m2_i_spleen + k_sup_treg_te1 * treg_i_spleen) * te1_i_spleen * v_spleen_interstitial) / v_spleen_interstitial
+    d/dt(te1_v_lnode) <- (q_lnode * te1_v_blood - (q_lnode - l_lnode) * te1_v_lnode - (k_sup_m2_te1 * m2_v_lnode + k_sup_treg_te1 * treg_v_lnode) * te1_v_lnode * v_lnode_vascular - j_other * sat_lnode * te1_v_lnode * v_lnode_vascular) / v_lnode_vascular
+    d/dt(te1_i_lnode) <- (j_other * sat_lnode * te1_v_lnode * v_lnode_vascular + l_lung * sat_lnode * te1_i_lung + l_liver * sat_lnode * te1_i_liver + l_spleen * sat_lnode * te1_i_spleen - l_lnode_out * sat_v_im * delta_te1_lnode * te1_i_lnode + k_tn * tn_i_lnode * apc_i_lnode * v_lnode_interstitial - k_radio_im * te1_i_lnode * rect2_sum * v_lnode_interstitial) / v_lnode_interstitial
 
     # =========================================================================
     # 8. Naive CD8+ T cells (TN) in lymph nodes (Supplementary Equation 5)
@@ -1005,77 +1005,77 @@ Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp <- function() {
     # =========================================================================
     # 9. M1 macrophages whole-body PBPK (Supplementary Equations 1-4 & Table 1)
     # =========================================================================
-    d/dt(m1_v_blood) <- ((q_lung - l_lung) * m1_v_lung - q_blood_out * m1_v_blood) / v_v_blood
-    d/dt(m1_v_bone) <- (q_bone * m1_v_blood - (q_bone - l_bone) * m1_v_bone - j_other * sat_bone * m1_v_bone * v_v_bone) / v_v_bone
-    d/dt(m1_i_bone) <- (j_other * sat_bone * m1_v_bone * v_v_bone - l_bone * sat_lnode * 1 * m1_i_bone + phi_m1_bone * m1_i_bone * sat_bone * v_i_bone) / v_i_bone
-    d/dt(m1_v_heart) <- (q_heart * m1_v_blood - (q_heart - l_heart) * m1_v_heart - j_other * sat_heart * m1_v_heart * v_v_heart) / v_v_heart
-    d/dt(m1_i_heart) <- (j_other * sat_heart * m1_v_heart * v_v_heart) / v_i_heart
-    d/dt(m1_v_kidney) <- (q_kidney * m1_v_blood - (q_kidney - l_kidney) * m1_v_kidney - j_other * sat_kidney * m1_v_kidney * v_v_kidney) / v_v_kidney
-    d/dt(m1_i_kidney) <- (j_other * sat_kidney * m1_v_kidney * v_v_kidney) / v_i_kidney
-    d/dt(m1_v_muscle) <- (q_muscle * m1_v_blood - (q_muscle - l_muscle) * m1_v_muscle - j_other * sat_muscle * m1_v_muscle * v_v_muscle) / v_v_muscle
-    d/dt(m1_i_muscle) <- (j_other * sat_muscle * m1_v_muscle * v_v_muscle) / v_i_muscle
-    d/dt(m1_v_skin) <- (q_skin * m1_v_blood - (q_skin - l_skin) * m1_v_skin - j_other * sat_skin * m1_v_skin * v_v_skin) / v_v_skin
-    d/dt(m1_i_skin) <- (j_other * sat_skin * m1_v_skin * v_v_skin) / v_i_skin
-    d/dt(m1_v_gi) <- (q_gi * m1_v_blood - (q_gi - l_gi) * m1_v_gi - j_other * sat_gi * m1_v_gi * v_v_gi) / v_v_gi
-    d/dt(m1_i_gi) <- (j_other * sat_gi * m1_v_gi * v_v_gi) / v_i_gi
-    d/dt(m1_v_liver) <- ((q_gi - l_gi) * m1_v_gi + (q_spleen - l_spleen) * m1_v_spleen + q_liver * m1_v_blood - (q_liver_in - l_liver) * m1_v_liver - j_organ * sat_liver * m1_v_liver * v_v_liver) / v_v_liver
-    d/dt(m1_i_liver) <- (j_organ * sat_liver * m1_v_liver * v_v_liver - l_liver * sat_lnode * m1_i_liver) / v_i_liver
-    d/dt(m1_v_lung) <- ((q_liver_in - l_liver) * m1_v_liver + (q_kidney - l_kidney) * m1_v_kidney + (q_tumor1 - l_tumor1) * m1_v_tumor1 + (q_tumor2 - l_tumor2) * m1_v_tumor2 + (q_skin - l_skin) * m1_v_skin + (q_muscle - l_muscle) * m1_v_muscle + (q_bone - l_bone) * m1_v_bone + (q_heart - l_heart) * m1_v_heart + (q_lnode - l_lnode) * m1_v_lnode + l_lnode_out * sat_v_m1 * 1 * m1_i_lnode - (q_lung - l_lung) * m1_v_lung - j_organ * sat_lung * m1_v_lung * v_v_lung) / v_v_lung
-    d/dt(m1_i_lung) <- (j_organ * sat_lung * m1_v_lung * v_v_lung - l_lung * sat_lnode * m1_i_lung) / v_i_lung
-    d/dt(m1_v_spleen) <- (q_spleen * m1_v_blood - (q_spleen - l_spleen) * m1_v_spleen - j_organ * sat_spleen * m1_v_spleen * v_v_spleen) / v_v_spleen
-    d/dt(m1_i_spleen) <- (j_organ * sat_spleen * m1_v_spleen * v_v_spleen - l_spleen * sat_lnode * m1_i_spleen) / v_i_spleen
-    d/dt(m1_v_lnode) <- (q_lnode * m1_v_blood - (q_lnode - l_lnode) * m1_v_lnode - j_other * sat_lnode * m1_v_lnode * v_v_lnode) / v_v_lnode
-    d/dt(m1_i_lnode) <- (j_other * sat_lnode * m1_v_lnode * v_v_lnode + l_lung * sat_lnode * m1_i_lung + l_liver * sat_lnode * m1_i_liver + l_spleen * sat_lnode * m1_i_spleen + l_tumor1 * sat_lnode * delta_tumor_phag * m1_i_tumor1 + l_tumor2 * sat_lnode * delta_tumor_phag * m1_i_tumor2 + l_bone * sat_lnode * m1_i_bone - l_lnode_out * sat_v_m1 * 1 * m1_i_lnode) / v_i_lnode
+    d/dt(m1_v_blood) <- ((q_lung - l_lung) * m1_v_lung - q_blood_out * m1_v_blood) / v_blood_vascular
+    d/dt(m1_v_bone) <- (q_bone * m1_v_blood - (q_bone - l_bone) * m1_v_bone - j_other * sat_bone * m1_v_bone * v_bone_vascular) / v_bone_vascular
+    d/dt(m1_i_bone) <- (j_other * sat_bone * m1_v_bone * v_bone_vascular - l_bone * sat_lnode * 1 * m1_i_bone + phi_m1_bone * m1_i_bone * sat_bone * v_bone_interstitial) / v_bone_interstitial
+    d/dt(m1_v_heart) <- (q_heart * m1_v_blood - (q_heart - l_heart) * m1_v_heart - j_other * sat_heart * m1_v_heart * v_heart_vascular) / v_heart_vascular
+    d/dt(m1_i_heart) <- (j_other * sat_heart * m1_v_heart * v_heart_vascular) / v_heart_interstitial
+    d/dt(m1_v_kidney) <- (q_kidney * m1_v_blood - (q_kidney - l_kidney) * m1_v_kidney - j_other * sat_kidney * m1_v_kidney * v_kidney_vascular) / v_kidney_vascular
+    d/dt(m1_i_kidney) <- (j_other * sat_kidney * m1_v_kidney * v_kidney_vascular) / v_kidney_interstitial
+    d/dt(m1_v_muscle) <- (q_muscle * m1_v_blood - (q_muscle - l_muscle) * m1_v_muscle - j_other * sat_muscle * m1_v_muscle * v_muscle_vascular) / v_muscle_vascular
+    d/dt(m1_i_muscle) <- (j_other * sat_muscle * m1_v_muscle * v_muscle_vascular) / v_muscle_interstitial
+    d/dt(m1_v_skin) <- (q_skin * m1_v_blood - (q_skin - l_skin) * m1_v_skin - j_other * sat_skin * m1_v_skin * v_skin_vascular) / v_skin_vascular
+    d/dt(m1_i_skin) <- (j_other * sat_skin * m1_v_skin * v_skin_vascular) / v_skin_interstitial
+    d/dt(m1_v_gi) <- (q_gut * m1_v_blood - (q_gut - l_gi) * m1_v_gi - j_other * sat_gi * m1_v_gi * v_gut_vascular) / v_gut_vascular
+    d/dt(m1_i_gi) <- (j_other * sat_gi * m1_v_gi * v_gut_vascular) / v_gut_interstitial
+    d/dt(m1_v_liver) <- ((q_gut - l_gi) * m1_v_gi + (q_spleen - l_spleen) * m1_v_spleen + q_liver * m1_v_blood - (q_liver_in - l_liver) * m1_v_liver - j_organ * sat_liver * m1_v_liver * v_liver_vascular) / v_liver_vascular
+    d/dt(m1_i_liver) <- (j_organ * sat_liver * m1_v_liver * v_liver_vascular - l_liver * sat_lnode * m1_i_liver) / v_liver_interstitial
+    d/dt(m1_v_lung) <- ((q_liver_in - l_liver) * m1_v_liver + (q_kidney - l_kidney) * m1_v_kidney + (q_tumor1 - l_tumor1) * m1_v_tumor1 + (q_tumor2 - l_tumor2) * m1_v_tumor2 + (q_skin - l_skin) * m1_v_skin + (q_muscle - l_muscle) * m1_v_muscle + (q_bone - l_bone) * m1_v_bone + (q_heart - l_heart) * m1_v_heart + (q_lnode - l_lnode) * m1_v_lnode + l_lnode_out * sat_v_m1 * 1 * m1_i_lnode - (q_lung - l_lung) * m1_v_lung - j_organ * sat_lung * m1_v_lung * v_lung_vascular) / v_lung_vascular
+    d/dt(m1_i_lung) <- (j_organ * sat_lung * m1_v_lung * v_lung_vascular - l_lung * sat_lnode * m1_i_lung) / v_lung_interstitial
+    d/dt(m1_v_spleen) <- (q_spleen * m1_v_blood - (q_spleen - l_spleen) * m1_v_spleen - j_organ * sat_spleen * m1_v_spleen * v_spleen_vascular) / v_spleen_vascular
+    d/dt(m1_i_spleen) <- (j_organ * sat_spleen * m1_v_spleen * v_spleen_vascular - l_spleen * sat_lnode * m1_i_spleen) / v_spleen_interstitial
+    d/dt(m1_v_lnode) <- (q_lnode * m1_v_blood - (q_lnode - l_lnode) * m1_v_lnode - j_other * sat_lnode * m1_v_lnode * v_lnode_vascular) / v_lnode_vascular
+    d/dt(m1_i_lnode) <- (j_other * sat_lnode * m1_v_lnode * v_lnode_vascular + l_lung * sat_lnode * m1_i_lung + l_liver * sat_lnode * m1_i_liver + l_spleen * sat_lnode * m1_i_spleen + l_tumor1 * sat_lnode * delta_tumor_phag * m1_i_tumor1 + l_tumor2 * sat_lnode * delta_tumor_phag * m1_i_tumor2 + l_bone * sat_lnode * m1_i_bone - l_lnode_out * sat_v_m1 * 1 * m1_i_lnode) / v_lnode_interstitial
 
     # =========================================================================
     # 10. M2 macrophages whole-body PBPK (Supplementary Equations 1-4 & Table 1)
     # =========================================================================
-    d/dt(m2_v_blood) <- ((q_lung - l_lung) * m2_v_lung - q_blood_out * m2_v_blood) / v_v_blood
-    d/dt(m2_v_bone) <- (q_bone * m2_v_blood - (q_bone - l_bone) * m2_v_bone - j_other * sat_bone * m2_v_bone * v_v_bone) / v_v_bone
-    d/dt(m2_i_bone) <- (j_other * sat_bone * m2_v_bone * v_v_bone - l_bone * sat_lnode * 1 * m2_i_bone + phi_m2_bone * m2_i_bone * sat_bone * v_i_bone) / v_i_bone
-    d/dt(m2_v_heart) <- (q_heart * m2_v_blood - (q_heart - l_heart) * m2_v_heart - j_other * sat_heart * m2_v_heart * v_v_heart) / v_v_heart
-    d/dt(m2_i_heart) <- (j_other * sat_heart * m2_v_heart * v_v_heart) / v_i_heart
-    d/dt(m2_v_kidney) <- (q_kidney * m2_v_blood - (q_kidney - l_kidney) * m2_v_kidney - j_other * sat_kidney * m2_v_kidney * v_v_kidney) / v_v_kidney
-    d/dt(m2_i_kidney) <- (j_other * sat_kidney * m2_v_kidney * v_v_kidney) / v_i_kidney
-    d/dt(m2_v_muscle) <- (q_muscle * m2_v_blood - (q_muscle - l_muscle) * m2_v_muscle - j_other * sat_muscle * m2_v_muscle * v_v_muscle) / v_v_muscle
-    d/dt(m2_i_muscle) <- (j_other * sat_muscle * m2_v_muscle * v_v_muscle) / v_i_muscle
-    d/dt(m2_v_skin) <- (q_skin * m2_v_blood - (q_skin - l_skin) * m2_v_skin - j_other * sat_skin * m2_v_skin * v_v_skin) / v_v_skin
-    d/dt(m2_i_skin) <- (j_other * sat_skin * m2_v_skin * v_v_skin) / v_i_skin
-    d/dt(m2_v_gi) <- (q_gi * m2_v_blood - (q_gi - l_gi) * m2_v_gi - j_other * sat_gi * m2_v_gi * v_v_gi) / v_v_gi
-    d/dt(m2_i_gi) <- (j_other * sat_gi * m2_v_gi * v_v_gi) / v_i_gi
-    d/dt(m2_v_liver) <- ((q_gi - l_gi) * m2_v_gi + (q_spleen - l_spleen) * m2_v_spleen + q_liver * m2_v_blood - (q_liver_in - l_liver) * m2_v_liver - j_organ * sat_liver * m2_v_liver * v_v_liver) / v_v_liver
-    d/dt(m2_i_liver) <- (j_organ * sat_liver * m2_v_liver * v_v_liver - l_liver * sat_lnode * m2_i_liver) / v_i_liver
-    d/dt(m2_v_lung) <- ((q_liver_in - l_liver) * m2_v_liver + (q_kidney - l_kidney) * m2_v_kidney + (q_tumor1 - l_tumor1) * m2_v_tumor1 + (q_tumor2 - l_tumor2) * m2_v_tumor2 + (q_skin - l_skin) * m2_v_skin + (q_muscle - l_muscle) * m2_v_muscle + (q_bone - l_bone) * m2_v_bone + (q_heart - l_heart) * m2_v_heart + (q_lnode - l_lnode) * m2_v_lnode + l_lnode_out * sat_v_m2 * 1 * m2_i_lnode - (q_lung - l_lung) * m2_v_lung - j_organ * sat_lung * m2_v_lung * v_v_lung) / v_v_lung
-    d/dt(m2_i_lung) <- (j_organ * sat_lung * m2_v_lung * v_v_lung - l_lung * sat_lnode * m2_i_lung) / v_i_lung
-    d/dt(m2_v_spleen) <- (q_spleen * m2_v_blood - (q_spleen - l_spleen) * m2_v_spleen - j_organ * sat_spleen * m2_v_spleen * v_v_spleen) / v_v_spleen
-    d/dt(m2_i_spleen) <- (j_organ * sat_spleen * m2_v_spleen * v_v_spleen - l_spleen * sat_lnode * m2_i_spleen) / v_i_spleen
-    d/dt(m2_v_lnode) <- (q_lnode * m2_v_blood - (q_lnode - l_lnode) * m2_v_lnode - j_other * sat_lnode * m2_v_lnode * v_v_lnode) / v_v_lnode
-    d/dt(m2_i_lnode) <- (j_other * sat_lnode * m2_v_lnode * v_v_lnode + l_lung * sat_lnode * m2_i_lung + l_liver * sat_lnode * m2_i_liver + l_spleen * sat_lnode * m2_i_spleen + l_tumor1 * sat_lnode * delta_tumor_phag * m2_i_tumor1 + l_tumor2 * sat_lnode * delta_tumor_phag * m2_i_tumor2 + l_bone * sat_lnode * m2_i_bone - l_lnode_out * sat_v_m2 * 1 * m2_i_lnode) / v_i_lnode
+    d/dt(m2_v_blood) <- ((q_lung - l_lung) * m2_v_lung - q_blood_out * m2_v_blood) / v_blood_vascular
+    d/dt(m2_v_bone) <- (q_bone * m2_v_blood - (q_bone - l_bone) * m2_v_bone - j_other * sat_bone * m2_v_bone * v_bone_vascular) / v_bone_vascular
+    d/dt(m2_i_bone) <- (j_other * sat_bone * m2_v_bone * v_bone_vascular - l_bone * sat_lnode * 1 * m2_i_bone + phi_m2_bone * m2_i_bone * sat_bone * v_bone_interstitial) / v_bone_interstitial
+    d/dt(m2_v_heart) <- (q_heart * m2_v_blood - (q_heart - l_heart) * m2_v_heart - j_other * sat_heart * m2_v_heart * v_heart_vascular) / v_heart_vascular
+    d/dt(m2_i_heart) <- (j_other * sat_heart * m2_v_heart * v_heart_vascular) / v_heart_interstitial
+    d/dt(m2_v_kidney) <- (q_kidney * m2_v_blood - (q_kidney - l_kidney) * m2_v_kidney - j_other * sat_kidney * m2_v_kidney * v_kidney_vascular) / v_kidney_vascular
+    d/dt(m2_i_kidney) <- (j_other * sat_kidney * m2_v_kidney * v_kidney_vascular) / v_kidney_interstitial
+    d/dt(m2_v_muscle) <- (q_muscle * m2_v_blood - (q_muscle - l_muscle) * m2_v_muscle - j_other * sat_muscle * m2_v_muscle * v_muscle_vascular) / v_muscle_vascular
+    d/dt(m2_i_muscle) <- (j_other * sat_muscle * m2_v_muscle * v_muscle_vascular) / v_muscle_interstitial
+    d/dt(m2_v_skin) <- (q_skin * m2_v_blood - (q_skin - l_skin) * m2_v_skin - j_other * sat_skin * m2_v_skin * v_skin_vascular) / v_skin_vascular
+    d/dt(m2_i_skin) <- (j_other * sat_skin * m2_v_skin * v_skin_vascular) / v_skin_interstitial
+    d/dt(m2_v_gi) <- (q_gut * m2_v_blood - (q_gut - l_gi) * m2_v_gi - j_other * sat_gi * m2_v_gi * v_gut_vascular) / v_gut_vascular
+    d/dt(m2_i_gi) <- (j_other * sat_gi * m2_v_gi * v_gut_vascular) / v_gut_interstitial
+    d/dt(m2_v_liver) <- ((q_gut - l_gi) * m2_v_gi + (q_spleen - l_spleen) * m2_v_spleen + q_liver * m2_v_blood - (q_liver_in - l_liver) * m2_v_liver - j_organ * sat_liver * m2_v_liver * v_liver_vascular) / v_liver_vascular
+    d/dt(m2_i_liver) <- (j_organ * sat_liver * m2_v_liver * v_liver_vascular - l_liver * sat_lnode * m2_i_liver) / v_liver_interstitial
+    d/dt(m2_v_lung) <- ((q_liver_in - l_liver) * m2_v_liver + (q_kidney - l_kidney) * m2_v_kidney + (q_tumor1 - l_tumor1) * m2_v_tumor1 + (q_tumor2 - l_tumor2) * m2_v_tumor2 + (q_skin - l_skin) * m2_v_skin + (q_muscle - l_muscle) * m2_v_muscle + (q_bone - l_bone) * m2_v_bone + (q_heart - l_heart) * m2_v_heart + (q_lnode - l_lnode) * m2_v_lnode + l_lnode_out * sat_v_m2 * 1 * m2_i_lnode - (q_lung - l_lung) * m2_v_lung - j_organ * sat_lung * m2_v_lung * v_lung_vascular) / v_lung_vascular
+    d/dt(m2_i_lung) <- (j_organ * sat_lung * m2_v_lung * v_lung_vascular - l_lung * sat_lnode * m2_i_lung) / v_lung_interstitial
+    d/dt(m2_v_spleen) <- (q_spleen * m2_v_blood - (q_spleen - l_spleen) * m2_v_spleen - j_organ * sat_spleen * m2_v_spleen * v_spleen_vascular) / v_spleen_vascular
+    d/dt(m2_i_spleen) <- (j_organ * sat_spleen * m2_v_spleen * v_spleen_vascular - l_spleen * sat_lnode * m2_i_spleen) / v_spleen_interstitial
+    d/dt(m2_v_lnode) <- (q_lnode * m2_v_blood - (q_lnode - l_lnode) * m2_v_lnode - j_other * sat_lnode * m2_v_lnode * v_lnode_vascular) / v_lnode_vascular
+    d/dt(m2_i_lnode) <- (j_other * sat_lnode * m2_v_lnode * v_lnode_vascular + l_lung * sat_lnode * m2_i_lung + l_liver * sat_lnode * m2_i_liver + l_spleen * sat_lnode * m2_i_spleen + l_tumor1 * sat_lnode * delta_tumor_phag * m2_i_tumor1 + l_tumor2 * sat_lnode * delta_tumor_phag * m2_i_tumor2 + l_bone * sat_lnode * m2_i_bone - l_lnode_out * sat_v_m2 * 1 * m2_i_lnode) / v_lnode_interstitial
 
     # =========================================================================
     # 11. Regulatory T cells (Treg) whole-body PBPK (Supplementary Equations 1-4 & Table 1)
     # =========================================================================
-    d/dt(treg_v_blood) <- ((q_lung - l_lung) * treg_v_lung - q_blood_out * treg_v_blood) / v_v_blood
-    d/dt(treg_v_bone) <- (q_bone * treg_v_blood - (q_bone - l_bone) * treg_v_bone - j_other * sat_bone * treg_v_bone * v_v_bone) / v_v_bone
-    d/dt(treg_i_bone) <- (j_other * sat_bone * treg_v_bone * v_v_bone - l_bone * sat_lnode * 1 * treg_i_bone) / v_i_bone
-    d/dt(treg_v_heart) <- (q_heart * treg_v_blood - (q_heart - l_heart) * treg_v_heart - j_other * sat_heart * treg_v_heart * v_v_heart) / v_v_heart
-    d/dt(treg_i_heart) <- (j_other * sat_heart * treg_v_heart * v_v_heart) / v_i_heart
-    d/dt(treg_v_kidney) <- (q_kidney * treg_v_blood - (q_kidney - l_kidney) * treg_v_kidney - j_other * sat_kidney * treg_v_kidney * v_v_kidney) / v_v_kidney
-    d/dt(treg_i_kidney) <- (j_other * sat_kidney * treg_v_kidney * v_v_kidney) / v_i_kidney
-    d/dt(treg_v_muscle) <- (q_muscle * treg_v_blood - (q_muscle - l_muscle) * treg_v_muscle - j_other * sat_muscle * treg_v_muscle * v_v_muscle) / v_v_muscle
-    d/dt(treg_i_muscle) <- (j_other * sat_muscle * treg_v_muscle * v_v_muscle) / v_i_muscle
-    d/dt(treg_v_skin) <- (q_skin * treg_v_blood - (q_skin - l_skin) * treg_v_skin - j_other * sat_skin * treg_v_skin * v_v_skin) / v_v_skin
-    d/dt(treg_i_skin) <- (j_other * sat_skin * treg_v_skin * v_v_skin) / v_i_skin
-    d/dt(treg_v_gi) <- (q_gi * treg_v_blood - (q_gi - l_gi) * treg_v_gi - j_other * sat_gi * treg_v_gi * v_v_gi) / v_v_gi
-    d/dt(treg_i_gi) <- (j_other * sat_gi * treg_v_gi * v_v_gi) / v_i_gi
-    d/dt(treg_v_liver) <- ((q_gi - l_gi) * treg_v_gi + (q_spleen - l_spleen) * treg_v_spleen + q_liver * treg_v_blood - (q_liver_in - l_liver) * treg_v_liver - j_organ * sat_liver * treg_v_liver * v_v_liver) / v_v_liver
-    d/dt(treg_i_liver) <- (j_organ * sat_liver * treg_v_liver * v_v_liver - l_liver * sat_lnode * treg_i_liver) / v_i_liver
-    d/dt(treg_v_lung) <- ((q_liver_in - l_liver) * treg_v_liver + (q_kidney - l_kidney) * treg_v_kidney + (q_tumor1 - l_tumor1) * treg_v_tumor1 + (q_tumor2 - l_tumor2) * treg_v_tumor2 + (q_skin - l_skin) * treg_v_skin + (q_muscle - l_muscle) * treg_v_muscle + (q_bone - l_bone) * treg_v_bone + (q_heart - l_heart) * treg_v_heart + (q_lnode - l_lnode) * treg_v_lnode + l_lnode_out * sat_v_treg * 1 * treg_i_lnode - (q_lung - l_lung) * treg_v_lung + phi_treg_thymos * treg_v_lung * sat_v_im - j_organ * sat_lung * treg_v_lung * v_v_lung) / v_v_lung
-    d/dt(treg_i_lung) <- (j_organ * sat_lung * treg_v_lung * v_v_lung - l_lung * sat_lnode * treg_i_lung) / v_i_lung
-    d/dt(treg_v_spleen) <- (q_spleen * treg_v_blood - (q_spleen - l_spleen) * treg_v_spleen - j_organ * sat_spleen * treg_v_spleen * v_v_spleen) / v_v_spleen
-    d/dt(treg_i_spleen) <- (j_organ * sat_spleen * treg_v_spleen * v_v_spleen - l_spleen * sat_lnode * treg_i_spleen) / v_i_spleen
-    d/dt(treg_v_lnode) <- (q_lnode * treg_v_blood - (q_lnode - l_lnode) * treg_v_lnode - j_other * sat_lnode * treg_v_lnode * v_v_lnode) / v_v_lnode
-    d/dt(treg_i_lnode) <- (j_other * sat_lnode * treg_v_lnode * v_v_lnode + l_lung * sat_lnode * treg_i_lung + l_liver * sat_lnode * treg_i_liver + l_spleen * sat_lnode * treg_i_spleen + l_bone * sat_lnode * treg_i_bone - l_lnode_out * sat_v_treg * 1 * treg_i_lnode) / v_i_lnode
+    d/dt(treg_v_blood) <- ((q_lung - l_lung) * treg_v_lung - q_blood_out * treg_v_blood) / v_blood_vascular
+    d/dt(treg_v_bone) <- (q_bone * treg_v_blood - (q_bone - l_bone) * treg_v_bone - j_other * sat_bone * treg_v_bone * v_bone_vascular) / v_bone_vascular
+    d/dt(treg_i_bone) <- (j_other * sat_bone * treg_v_bone * v_bone_vascular - l_bone * sat_lnode * 1 * treg_i_bone) / v_bone_interstitial
+    d/dt(treg_v_heart) <- (q_heart * treg_v_blood - (q_heart - l_heart) * treg_v_heart - j_other * sat_heart * treg_v_heart * v_heart_vascular) / v_heart_vascular
+    d/dt(treg_i_heart) <- (j_other * sat_heart * treg_v_heart * v_heart_vascular) / v_heart_interstitial
+    d/dt(treg_v_kidney) <- (q_kidney * treg_v_blood - (q_kidney - l_kidney) * treg_v_kidney - j_other * sat_kidney * treg_v_kidney * v_kidney_vascular) / v_kidney_vascular
+    d/dt(treg_i_kidney) <- (j_other * sat_kidney * treg_v_kidney * v_kidney_vascular) / v_kidney_interstitial
+    d/dt(treg_v_muscle) <- (q_muscle * treg_v_blood - (q_muscle - l_muscle) * treg_v_muscle - j_other * sat_muscle * treg_v_muscle * v_muscle_vascular) / v_muscle_vascular
+    d/dt(treg_i_muscle) <- (j_other * sat_muscle * treg_v_muscle * v_muscle_vascular) / v_muscle_interstitial
+    d/dt(treg_v_skin) <- (q_skin * treg_v_blood - (q_skin - l_skin) * treg_v_skin - j_other * sat_skin * treg_v_skin * v_skin_vascular) / v_skin_vascular
+    d/dt(treg_i_skin) <- (j_other * sat_skin * treg_v_skin * v_skin_vascular) / v_skin_interstitial
+    d/dt(treg_v_gi) <- (q_gut * treg_v_blood - (q_gut - l_gi) * treg_v_gi - j_other * sat_gi * treg_v_gi * v_gut_vascular) / v_gut_vascular
+    d/dt(treg_i_gi) <- (j_other * sat_gi * treg_v_gi * v_gut_vascular) / v_gut_interstitial
+    d/dt(treg_v_liver) <- ((q_gut - l_gi) * treg_v_gi + (q_spleen - l_spleen) * treg_v_spleen + q_liver * treg_v_blood - (q_liver_in - l_liver) * treg_v_liver - j_organ * sat_liver * treg_v_liver * v_liver_vascular) / v_liver_vascular
+    d/dt(treg_i_liver) <- (j_organ * sat_liver * treg_v_liver * v_liver_vascular - l_liver * sat_lnode * treg_i_liver) / v_liver_interstitial
+    d/dt(treg_v_lung) <- ((q_liver_in - l_liver) * treg_v_liver + (q_kidney - l_kidney) * treg_v_kidney + (q_tumor1 - l_tumor1) * treg_v_tumor1 + (q_tumor2 - l_tumor2) * treg_v_tumor2 + (q_skin - l_skin) * treg_v_skin + (q_muscle - l_muscle) * treg_v_muscle + (q_bone - l_bone) * treg_v_bone + (q_heart - l_heart) * treg_v_heart + (q_lnode - l_lnode) * treg_v_lnode + l_lnode_out * sat_v_treg * 1 * treg_i_lnode - (q_lung - l_lung) * treg_v_lung + phi_treg_thymos * treg_v_lung * sat_v_im - j_organ * sat_lung * treg_v_lung * v_lung_vascular) / v_lung_vascular
+    d/dt(treg_i_lung) <- (j_organ * sat_lung * treg_v_lung * v_lung_vascular - l_lung * sat_lnode * treg_i_lung) / v_lung_interstitial
+    d/dt(treg_v_spleen) <- (q_spleen * treg_v_blood - (q_spleen - l_spleen) * treg_v_spleen - j_organ * sat_spleen * treg_v_spleen * v_spleen_vascular) / v_spleen_vascular
+    d/dt(treg_i_spleen) <- (j_organ * sat_spleen * treg_v_spleen * v_spleen_vascular - l_spleen * sat_lnode * treg_i_spleen) / v_spleen_interstitial
+    d/dt(treg_v_lnode) <- (q_lnode * treg_v_blood - (q_lnode - l_lnode) * treg_v_lnode - j_other * sat_lnode * treg_v_lnode * v_lnode_vascular) / v_lnode_vascular
+    d/dt(treg_i_lnode) <- (j_other * sat_lnode * treg_v_lnode * v_lnode_vascular + l_lung * sat_lnode * treg_i_lung + l_liver * sat_lnode * treg_i_liver + l_spleen * sat_lnode * treg_i_spleen + l_bone * sat_lnode * treg_i_bone - l_lnode_out * sat_v_treg * 1 * treg_i_lnode) / v_lnode_interstitial
 
     # =========================================================================
     # 12. Tumor 1 (local, irradiated) cell populations and volume (Supplementary Equations 6-8)

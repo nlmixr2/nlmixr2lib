@@ -68,21 +68,21 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     "kpu_ms",
     "kpu_pc",
     "kpu_sp",
-    "v_ad",
-    "v_bn",
-    "v_br",
-    "v_gi",
-    "v_ht",
-    "v_ki",
-    "v_li",
-    "v_lu",
-    "v_ms",
-    "v_oth",
-    "v_pc",
+    "v_adipose",
+    "v_bone",
+    "v_brain",
+    "v_gut",
+    "v_heart",
+    "v_kidney",
+    "v_liver",
+    "v_lung",
+    "v_muscle",
+    "v_pancreas",
     "v_pl",
     "v_pla",
+    "v_rest",
     "v_sc",
-    "v_sp"
+    "v_spleen"
   )
 
   # Every state holds a CONCENTRATION (ug/mL), as written in the authors'
@@ -147,19 +147,19 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     # ===================================================================
     v_pl <- fixed(0.000876563); label("Venous plasma volume (L)") # Table S1 'Venous Plasma' mouse
     v_pla <- fixed(0.000292188); label("Arterial plasma volume (L)") # Table S1 'Arterial Plasma' mouse
-    v_lu <- fixed(0.0001825); label("Lung tissue volume (L)") # Table S1 'Lung' volume mouse
+    v_lung <- fixed(0.0001825); label("Lung tissue volume (L)") # Table S1 'Lung' volume mouse
     v_elf <- fixed(0.0000164); label("ELF volume (L)") # Table S1 'ELF' mouse
-    v_ki <- fixed(0.0004175); label("Kidney volume (L)") # Table S1 'Kidney' volume mouse
-    v_sp <- fixed(0.0000875); label("Spleen volume (L)") # Table S1 'Spleen' volume mouse
-    v_gi <- fixed(0.001055); label("GI tract volume (L)") # Table S1 'GI tract' volume mouse
-    v_pc <- fixed(0.00015); label("Pancreas volume (L)") # Table S1 'Pancreas' volume mouse
-    v_li <- fixed(0.0013725); label("Liver volume (L)") # Table S1 'Liver' volume mouse
-    v_bn <- fixed(0.00265); label("Bone volume (L)") # Table S1 'Bone' volume mouse
-    v_ad <- fixed(0.00175); label("Adipose volume (L)") # Table S1 'Adipose' volume mouse
-    v_ms <- fixed(0.0096); label("Muscle volume (L)") # Table S1 'Muscle' volume mouse
-    v_br <- fixed(0.0004125); label("Brain volume (L)") # Table S1 'Brain' volume mouse
-    v_ht <- fixed(0.000125); label("Heart volume (L)") # Table S1 'Heart' volume mouse
-    v_oth <- fixed(0.00602875); label("Rest-of-body volume (L)") # Table S1 'Others' volume mouse
+    v_kidney <- fixed(0.0004175); label("Kidney volume (L)") # Table S1 'Kidney' volume mouse
+    v_spleen <- fixed(0.0000875); label("Spleen volume (L)") # Table S1 'Spleen' volume mouse
+    v_gut <- fixed(0.001055); label("GI tract volume (L)") # Table S1 'GI tract' volume mouse
+    v_pancreas <- fixed(0.00015); label("Pancreas volume (L)") # Table S1 'Pancreas' volume mouse
+    v_liver <- fixed(0.0013725); label("Liver volume (L)") # Table S1 'Liver' volume mouse
+    v_bone <- fixed(0.00265); label("Bone volume (L)") # Table S1 'Bone' volume mouse
+    v_adipose <- fixed(0.00175); label("Adipose volume (L)") # Table S1 'Adipose' volume mouse
+    v_muscle <- fixed(0.0096); label("Muscle volume (L)") # Table S1 'Muscle' volume mouse
+    v_brain <- fixed(0.0004125); label("Brain volume (L)") # Table S1 'Brain' volume mouse
+    v_heart <- fixed(0.000125); label("Heart volume (L)") # Table S1 'Heart' volume mouse
+    v_rest <- fixed(0.00602875); label("Rest-of-body volume (L)") # Table S1 'Others' volume mouse
     v_sc <- fixed(0.00005); label("Subcutaneous depot volume (L)") # Mlxtran v_sc = 0.00005 L (administered volume)
 
     # ===================================================================
@@ -168,19 +168,19 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     # total liver flow q_li is hepatic artery + spleen + GI + pancreas.
     # ===================================================================
     qc <- fixed(0.570560419); label("Cardiac plasma output (L/h)") # Table S1 'Cardiac Output' mouse
-    q_lu <- fixed(0.570560419); label("Lung blood flow (L/h)") # Table S1 'Lung' flow mouse
-    q_ki <- fixed(0.051920998); label("Kidney blood flow (L/h)") # Table S1 'Kidney' flow mouse
+    q_lung <- fixed(0.570560419); label("Lung blood flow (L/h)") # Table S1 'Lung' flow mouse
+    q_kidney <- fixed(0.051920998); label("Kidney blood flow (L/h)") # Table S1 'Kidney' flow mouse
     q_hp <- fixed(0.011411208); label("Hepatic artery blood flow (L/h)") # Table S1 'Hepatic artery' flow mouse
-    q_sp <- fixed(0.006418805); label("Spleen blood flow (L/h)") # Table S1 'Spleen' flow mouse
-    q_gi <- fixed(0.064501855); label("GI tract blood flow (L/h)") # Table S1 'GI tract' flow mouse
-    q_pc <- fixed(0.009528359); label("Pancreas blood flow (L/h)") # Table S1 'Pancreas' flow mouse
-    q_li <- fixed(0.091860227); label("Total liver blood flow (L/h)") # Table S1 'Liver' flow mouse (hepatic artery + portal)
-    q_bn <- fixed(0.069608371); label("Bone blood flow (L/h)") # Table S1 'Bone' flow mouse
-    q_ad <- fixed(0.039939229); label("Adipose blood flow (L/h)") # Table S1 'Adipose' flow mouse
-    q_ms <- fixed(0.090719107); label("Muscle blood flow (L/h)") # Table S1 'Muscle' flow mouse
-    q_br <- fixed(0.018828494); label("Brain blood flow (L/h)") # Table S1 'Brain' flow mouse
-    q_ht <- fixed(0.037656988); label("Heart blood flow (L/h)") # Table S1 'Heart' flow mouse
-    q_oth <- fixed(0.170027005); label("Rest-of-body blood flow (L/h)") # Table S1 'Others' flow mouse
+    q_spleen <- fixed(0.006418805); label("Spleen blood flow (L/h)") # Table S1 'Spleen' flow mouse
+    q_gut <- fixed(0.064501855); label("GI tract blood flow (L/h)") # Table S1 'GI tract' flow mouse
+    q_pancreas <- fixed(0.009528359); label("Pancreas blood flow (L/h)") # Table S1 'Pancreas' flow mouse
+    q_liver <- fixed(0.091860227); label("Total liver blood flow (L/h)") # Table S1 'Liver' flow mouse (hepatic artery + portal)
+    q_bone <- fixed(0.069608371); label("Bone blood flow (L/h)") # Table S1 'Bone' flow mouse
+    q_adipose <- fixed(0.039939229); label("Adipose blood flow (L/h)") # Table S1 'Adipose' flow mouse
+    q_muscle <- fixed(0.090719107); label("Muscle blood flow (L/h)") # Table S1 'Muscle' flow mouse
+    q_brain <- fixed(0.018828494); label("Brain blood flow (L/h)") # Table S1 'Brain' flow mouse
+    q_heart <- fixed(0.037656988); label("Heart blood flow (L/h)") # Table S1 'Heart' flow mouse
+    q_rest <- fixed(0.170027005); label("Rest-of-body blood flow (L/h)") # Table S1 'Others' flow mouse
 
     # ===================================================================
     # Rodgers-Rowland unbound tissue:plasma partition coefficients Kpu
@@ -286,25 +286,25 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     # amount-rate numerator divided by the compartment volume).
     d/dt(scdepot) <- -ka * scdepot
     d/dt(venous) <- (ka * scdepot * v_sc +
-      q_ht * (heart / kp_ht) + q_br * (brain / kp_br) + q_ms * (muscle / kp_ms) +
-      q_ad * (adipose / kp_ad) + q_bn * (bone / kp_bn) + q_li * (liver / kp_li) +
-      q_ki * (kidney / kp_ki) + q_oth * (rest / kp_oth) - q_lu * venous) / v_pl
-    d/dt(arterial) <- (q_lu * lung / kp_lu - qc * arterial) / v_pla
-    d/dt(lung) <- (q_lu * (venous - lung / kp_lu) -
-      ps_le * (fu_lu * lung - fu_elf * elf)) / v_lu
+      q_heart * (heart / kp_ht) + q_brain * (brain / kp_br) + q_muscle * (muscle / kp_ms) +
+      q_adipose * (adipose / kp_ad) + q_bone * (bone / kp_bn) + q_liver * (liver / kp_li) +
+      q_kidney * (kidney / kp_ki) + q_rest * (rest / kp_oth) - q_lung * venous) / v_pl
+    d/dt(arterial) <- (q_lung * lung / kp_lu - qc * arterial) / v_pla
+    d/dt(lung) <- (q_lung * (venous - lung / kp_lu) -
+      ps_le * (fu_lu * lung - fu_elf * elf)) / v_lung
     d/dt(elf) <- (ps_le * (fu_lu * lung - fu_elf * elf)) / v_elf
-    d/dt(heart) <- (q_ht * (arterial - heart / kp_ht)) / v_ht
-    d/dt(brain) <- (q_br * (arterial - brain / kp_br)) / v_br
-    d/dt(muscle) <- (q_ms * (arterial - muscle / kp_ms)) / v_ms
-    d/dt(adipose) <- (q_ad * (arterial - adipose / kp_ad)) / v_ad
-    d/dt(bone) <- (q_bn * (arterial - bone / kp_bn)) / v_bn
-    d/dt(gi) <- (q_gi * (arterial - gi / kp_gi)) / v_gi
-    d/dt(spleen) <- (q_sp * (arterial - spleen / kp_sp)) / v_sp
-    d/dt(pancreas) <- (q_pc * (arterial - pancreas / kp_pc)) / v_pc
-    d/dt(liver) <- (q_hp * arterial + q_sp * spleen / kp_sp + q_gi * gi / kp_gi +
-      q_pc * pancreas / kp_pc - q_li * liver / kp_li - cl_h * liver / kp_li) / v_li
-    d/dt(kidney) <- (q_ki * (arterial - kidney / kp_ki) - cl_r * kidney / kp_ki) / v_ki
-    d/dt(rest) <- (q_oth * (arterial - rest / kp_oth)) / v_oth
+    d/dt(heart) <- (q_heart * (arterial - heart / kp_ht)) / v_heart
+    d/dt(brain) <- (q_brain * (arterial - brain / kp_br)) / v_brain
+    d/dt(muscle) <- (q_muscle * (arterial - muscle / kp_ms)) / v_muscle
+    d/dt(adipose) <- (q_adipose * (arterial - adipose / kp_ad)) / v_adipose
+    d/dt(bone) <- (q_bone * (arterial - bone / kp_bn)) / v_bone
+    d/dt(gi) <- (q_gut * (arterial - gi / kp_gi)) / v_gut
+    d/dt(spleen) <- (q_spleen * (arterial - spleen / kp_sp)) / v_spleen
+    d/dt(pancreas) <- (q_pancreas * (arterial - pancreas / kp_pc)) / v_pancreas
+    d/dt(liver) <- (q_hp * arterial + q_spleen * spleen / kp_sp + q_gut * gi / kp_gi +
+      q_pancreas * pancreas / kp_pc - q_liver * liver / kp_li - cl_h * liver / kp_li) / v_liver
+    d/dt(kidney) <- (q_kidney * (arterial - kidney / kp_ki) - cl_r * kidney / kp_ki) / v_kidney
+    d/dt(rest) <- (q_rest * (arterial - rest / kp_oth)) / v_rest
 
     # Dose-to-concentration scaling (Mlxtran depot p-factors). Event-table
     # amounts are in mg/kg; multiplying by BW and dividing by the entry volume

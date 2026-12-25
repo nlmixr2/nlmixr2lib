@@ -166,7 +166,7 @@ Wu_2022_linezolid <- function() {
     # 0.132; SIGMA 0.0363. The estimation stream's $PK:
     #   TVCL = THETA(1) + THETA(3) * CRCL / 65.38
     #   CL   = TVCL * EXP(ETA(1));  V = THETA(2)
-    lcl_nonren <- log(3.66); label("Non-renal clearance intercept (L/h)") # Table 2 TVCL = 3.66 L/h (RSE 15%); Table S2 bootstrap median 3.72 (2.75-4.58); simulation stream THETA(1) = 3.66
+    lcl_nonrenal <- log(3.66); label("Non-renal clearance intercept (L/h)") # Table 2 TVCL = 3.66 L/h (RSE 15%); Table S2 bootstrap median 3.72 (2.75-4.58); simulation stream THETA(1) = 3.66
     lcl_renal <- log(2.18); label("Renal clearance at CRCL = 65.38 mL/min (L/h)") # Table 2 'CrCL on CL' = 2.18 (RSE 21%); Table S2 bootstrap median 2.19 (1.33-3.03); simulation stream THETA(3) = 2.18
     lvc <- log(54); label("Volume of distribution (L)") # Table 2 TVV = 54 L (RSE 17%); Table S2 bootstrap median 54.66 (40.00-68.08); Eq. 2; simulation stream THETA(2) = 54
 
@@ -188,9 +188,9 @@ Wu_2022_linezolid <- function() {
   model({
     # Wu 2022 Eq. 1 with the control-stream divisor: the article prints
     # CrCL/65, the deposited $PK uses CRCL/65.38 (the Table 1 median).
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal <- exp(lcl_renal) * (CRCL / 65.38)
-    cl <- (cl_nonren + cl_renal) * exp(etalcl)
+    cl <- (cl_nonrenal + cl_renal) * exp(etalcl)
     vc <- exp(lvc)
 
     kel <- cl / vc

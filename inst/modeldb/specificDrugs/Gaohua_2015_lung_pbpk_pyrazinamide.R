@@ -215,7 +215,7 @@ Gaohua_2015_lung_pbpk_pyrazinamide <- function() {
     # digitised: AUCinf 345.7 mg*h/L, total CL 3.47 L/h, minus the published
     # renal 0.11 L/h).  Figure-derived, not a published number, and not a
     # validation target.
-    lcl_nonren  <- fixed(log(3.36)); label("Non-renal clearance (L/h)")               # figure-derived: back-solved from Supplementary Figure 2B; see the note above
+    lcl_nonrenal  <- fixed(log(3.36)); label("Non-renal clearance (L/h)")               # figure-derived: back-solved from Supplementary Figure 2B; see the note above
 
     pefflung <- fixed(0.0138e-4); label("Lung effective permeability (cm/s)")            # Table S2 "Lung effective permeability" (0.0138 x 10^-4 cm/s); Results 'Data sources': QSAR-predicted 13.8 x 10^-7 cm/s, fni = 1 at pH 7.4 (neutral)
     fumass   <- fixed(0.985); label("Unbound fraction in the lung tissue mass (fraction)")            # Table S2 "Lung fu mass"; Methods reports the same value for pyrazinamide
@@ -244,7 +244,7 @@ Gaohua_2015_lung_pbpk_pyrazinamide <- function() {
 
     # Total systemic clearance is the sum of the two clearance terms in the
     # compound file.
-    cl <- exp(lcl_renal) + exp(lcl_nonren)
+    cl <- exp(lcl_renal) + exp(lcl_nonrenal)
 
     # =============== 3. Regional lung geometry ===============
     # PBR, mass and ELF split on the same proportions; a lobe and an airway

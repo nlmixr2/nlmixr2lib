@@ -720,7 +720,7 @@ Hu_2022_mAb_pbpk <- function() {
     # GI Tract
     v_gut_vascular <- fixed(18.00); label("GI Tract vascular volume (mL)") # Table 3, GI Tract row, Vascular volume = 18.00
     v_gut_interstitial <- fixed(335.1); label("GI Tract interstitial volume (mL)") # Table 3, GI Tract row, Interstitial volume = 335.1
-    q_gi <- fixed(7.722e5); label("GI Tract plasma flow (mL/day)") # Table 3, GI Tract row, Plasma flow = 7.722e5
+    q_gut <- fixed(7.722e5); label("GI Tract plasma flow (mL/day)") # Table 3, GI Tract row, Plasma flow = 7.722e5
     l_gi <- fixed(6.023e2); label("GI Tract lymph flow (mL/day)") # Table 3, GI Tract row, Lymph flow = 6.023e2
     fcrn_gi <- fixed(4180); label("GI Tract endosomal FcRn concentration (nM)") # Table 3, GI Tract row, FcRn = 4180
     clpino_gi <- fixed(4.484); label("GI Tract vascular IgG pinocytosis clearance (mL/day)") # Table 3, GI Tract row, CLpino = 4.484
@@ -923,7 +923,7 @@ Hu_2022_mAb_pbpk <- function() {
     # ==== Liver ====
     tp_igg_liver <- (pss_igg * l_liver * (c_vasc_igg_liver - c_inter_igg_liver) * dfs_igg + psl_igg * l_liver * (c_vasc_igg_liver - c_inter_igg_liver) * dfl_igg + fjl * l_liver * (1 - sigma_l_igg) * c_vasc_igg_liver + fjs * l_liver * (1 - sigma_s_igg) * c_vasc_igg_liver)
     exo_igg_liver <- clpino_liver * e74b_igg_liver
-    d/dt(vasc_igg_liver) <- (q_liver * c_arterial_igg + (q_gi - l_gi) * c_vasc_igg_gi + (q_spleen - l_spleen) * c_vasc_igg_spleen - (q_liver + q_gi - l_gi + q_spleen - l_spleen - l_liver) * c_vasc_igg_liver - clpino_liver * c_vasc_igg_liver + f_recyc * exo_igg_liver - tp_igg_liver) / 1000
+    d/dt(vasc_igg_liver) <- (q_liver * c_arterial_igg + (q_gut - l_gi) * c_vasc_igg_gi + (q_spleen - l_spleen) * c_vasc_igg_spleen - (q_liver + q_gut - l_gi + q_spleen - l_spleen - l_liver) * c_vasc_igg_liver - clpino_liver * c_vasc_igg_liver + f_recyc * exo_igg_liver - tp_igg_liver) / 1000
     d/dt(inter_igg_liver) <- ((1 - f_recyc) * exo_igg_liver - clpino_liver * c_inter_igg_liver - (1 - sigma_lymph) * l_liver * c_inter_igg_liver + tp_igg_liver) / 1000
     d/dt(e74a_igg_liver) <- clpino_liver * (c_vasc_igg_liver + c_inter_igg_liver) / vsub_liver + koff74 * e74a_iggfc_liver - kon74 * e74a_igg_liver * e74a_fcrn_liver - e74a_igg_liver / tau
     d/dt(e74a_iggfc_liver) <- kon74 * e74a_igg_liver * e74a_fcrn_liver - koff74 * e74a_iggfc_liver + (e74b_iggfc_liver - e74a_iggfc_liver) / tau
@@ -933,7 +933,7 @@ Hu_2022_mAb_pbpk <- function() {
     d/dt(e74b_iggfc_liver) <- kon74 * e74b_igg_liver * e74b_fcrn_liver - koff74 * e74b_iggfc_liver + (e60_iggfc_liver - e74b_iggfc_liver) / tau
     tp_mab_liver <- sdiffconv * (pss_mab * l_liver * (c_vasc_mab_liver - c_inter_mab_liver) * dfs_mab + psl_mab * l_liver * (c_vasc_mab_liver - c_inter_mab_liver) * dfl_mab + fjl * l_liver * (1 - sigma_l_mab) * c_vasc_mab_liver + fjs * l_liver * (1 - sigma_s_mab) * c_vasc_mab_liver)
     exo_mab_liver <- spino * clpino_liver * e74b_mab_liver
-    d/dt(vasc_mab_liver) <- (q_liver * c_arterial_mab + (q_gi - l_gi) * c_vasc_mab_gi + (q_spleen - l_spleen) * c_vasc_mab_spleen - (q_liver + q_gi - l_gi + q_spleen - l_spleen - l_liver) * c_vasc_mab_liver - spino * clpino_liver * c_vasc_mab_liver + f_recyc * exo_mab_liver - tp_mab_liver) / 1000
+    d/dt(vasc_mab_liver) <- (q_liver * c_arterial_mab + (q_gut - l_gi) * c_vasc_mab_gi + (q_spleen - l_spleen) * c_vasc_mab_spleen - (q_liver + q_gut - l_gi + q_spleen - l_spleen - l_liver) * c_vasc_mab_liver - spino * clpino_liver * c_vasc_mab_liver + f_recyc * exo_mab_liver - tp_mab_liver) / 1000
     d/dt(inter_mab_liver) <- ((1 - f_recyc) * exo_mab_liver - spino * clpino_liver * c_inter_mab_liver - (1 - sigma_lymph) * l_liver * c_inter_mab_liver + tp_mab_liver) / 1000
     d/dt(e74a_mab_liver) <- spino * clpino_liver * (c_vasc_mab_liver + c_inter_mab_liver) / vsub_liver + koff74 * e74a_mabfc_liver - kon74 * e74a_mab_liver * e74a_fcrn_liver - e74a_mab_liver / tau
     d/dt(e74a_mabfc_liver) <- kon74 * e74a_mab_liver * e74a_fcrn_liver - koff74 * e74a_mabfc_liver + (e74b_mabfc_liver - e74a_mabfc_liver) / tau
@@ -971,7 +971,7 @@ Hu_2022_mAb_pbpk <- function() {
     # ==== GI Tract ====
     tp_igg_gi <- (pss_igg * l_gi * (c_vasc_igg_gi - c_inter_igg_gi) * dfs_igg + psl_igg * l_gi * (c_vasc_igg_gi - c_inter_igg_gi) * dfl_igg + fjl * l_gi * (1 - sigma_l_igg) * c_vasc_igg_gi + fjs * l_gi * (1 - sigma_s_igg) * c_vasc_igg_gi)
     exo_igg_gi <- clpino_gi * e74b_igg_gi
-    d/dt(vasc_igg_gi) <- (q_gi * c_arterial_igg - (q_gi - l_gi) * c_vasc_igg_gi - clpino_gi * c_vasc_igg_gi + f_recyc * exo_igg_gi - tp_igg_gi) / 1000
+    d/dt(vasc_igg_gi) <- (q_gut * c_arterial_igg - (q_gut - l_gi) * c_vasc_igg_gi - clpino_gi * c_vasc_igg_gi + f_recyc * exo_igg_gi - tp_igg_gi) / 1000
     d/dt(inter_igg_gi) <- ((1 - f_recyc) * exo_igg_gi - clpino_gi * c_inter_igg_gi - (1 - sigma_lymph) * l_gi * c_inter_igg_gi + tp_igg_gi) / 1000
     d/dt(e74a_igg_gi) <- clpino_gi * (c_vasc_igg_gi + c_inter_igg_gi) / vsub_gi + koff74 * e74a_iggfc_gi - kon74 * e74a_igg_gi * e74a_fcrn_gi - e74a_igg_gi / tau
     d/dt(e74a_iggfc_gi) <- kon74 * e74a_igg_gi * e74a_fcrn_gi - koff74 * e74a_iggfc_gi + (e74b_iggfc_gi - e74a_iggfc_gi) / tau
@@ -981,7 +981,7 @@ Hu_2022_mAb_pbpk <- function() {
     d/dt(e74b_iggfc_gi) <- kon74 * e74b_igg_gi * e74b_fcrn_gi - koff74 * e74b_iggfc_gi + (e60_iggfc_gi - e74b_iggfc_gi) / tau
     tp_mab_gi <- sdiffconv * (pss_mab * l_gi * (c_vasc_mab_gi - c_inter_mab_gi) * dfs_mab + psl_mab * l_gi * (c_vasc_mab_gi - c_inter_mab_gi) * dfl_mab + fjl * l_gi * (1 - sigma_l_mab) * c_vasc_mab_gi + fjs * l_gi * (1 - sigma_s_mab) * c_vasc_mab_gi)
     exo_mab_gi <- spino * clpino_gi * e74b_mab_gi
-    d/dt(vasc_mab_gi) <- (q_gi * c_arterial_mab - (q_gi - l_gi) * c_vasc_mab_gi - spino * clpino_gi * c_vasc_mab_gi + f_recyc * exo_mab_gi - tp_mab_gi) / 1000
+    d/dt(vasc_mab_gi) <- (q_gut * c_arterial_mab - (q_gut - l_gi) * c_vasc_mab_gi - spino * clpino_gi * c_vasc_mab_gi + f_recyc * exo_mab_gi - tp_mab_gi) / 1000
     d/dt(inter_mab_gi) <- ((1 - f_recyc) * exo_mab_gi - spino * clpino_gi * c_inter_mab_gi - (1 - sigma_lymph) * l_gi * c_inter_mab_gi + tp_mab_gi) / 1000
     d/dt(e74a_mab_gi) <- spino * clpino_gi * (c_vasc_mab_gi + c_inter_mab_gi) / vsub_gi + koff74 * e74a_mabfc_gi - kon74 * e74a_mab_gi * e74a_fcrn_gi - e74a_mab_gi / tau
     d/dt(e74a_mabfc_gi) <- kon74 * e74a_mab_gi * e74a_fcrn_gi - koff74 * e74a_mabfc_gi + (e74b_mabfc_gi - e74a_mabfc_gi) / tau
@@ -1090,10 +1090,10 @@ Hu_2022_mAb_pbpk <- function() {
     d/dt(e74b_fcrn_other) <- koff74 * (e74b_iggfc_other + e74b_mabfc_other) - kon74 * (e74b_igg_other + e74b_mab_other) * e74b_fcrn_other + (e60_fcrn_other - e74b_fcrn_other) / tau
 
     # ==== Central venous and arterial plasma (Supplement S5, Plasma) ====
-    d/dt(venous_igg) <- igg0 + ((q_liver + q_gi - l_gi + q_spleen - l_spleen - l_liver) * c_vasc_igg_liver + (q_heart - l_heart) * c_vasc_igg_heart + (q_kidney - l_kidney) * c_vasc_igg_kidney + (q_muscle - l_muscle) * c_vasc_igg_muscle + (q_skin - l_skin) * c_vasc_igg_skin + (q_other - l_other) * c_vasc_igg_other - q_lung * c_venous_igg + q_lymves * c_lymves_igg) / 1000
-    d/dt(arterial_igg) <- ((q_lung - l_lung) * c_vasc_igg_lung - (q_heart + q_liver + q_spleen + q_gi + q_kidney + q_muscle + q_skin + q_other) * c_arterial_igg) / 1000
-    d/dt(venous_mab) <- ((q_liver + q_gi - l_gi + q_spleen - l_spleen - l_liver) * c_vasc_mab_liver + (q_heart - l_heart) * c_vasc_mab_heart + (q_kidney - l_kidney) * c_vasc_mab_kidney + (q_muscle - l_muscle) * c_vasc_mab_muscle + (q_skin - l_skin) * c_vasc_mab_skin + (q_other - l_other) * c_vasc_mab_other - q_lung * c_venous_mab + q_lymves * c_lymves_mab) / 1000
-    d/dt(arterial_mab) <- ((q_lung - l_lung) * c_vasc_mab_lung - (q_heart + q_liver + q_spleen + q_gi + q_kidney + q_muscle + q_skin + q_other) * c_arterial_mab) / 1000
+    d/dt(venous_igg) <- igg0 + ((q_liver + q_gut - l_gi + q_spleen - l_spleen - l_liver) * c_vasc_igg_liver + (q_heart - l_heart) * c_vasc_igg_heart + (q_kidney - l_kidney) * c_vasc_igg_kidney + (q_muscle - l_muscle) * c_vasc_igg_muscle + (q_skin - l_skin) * c_vasc_igg_skin + (q_other - l_other) * c_vasc_igg_other - q_lung * c_venous_igg + q_lymves * c_lymves_igg) / 1000
+    d/dt(arterial_igg) <- ((q_lung - l_lung) * c_vasc_igg_lung - (q_heart + q_liver + q_spleen + q_gut + q_kidney + q_muscle + q_skin + q_other) * c_arterial_igg) / 1000
+    d/dt(venous_mab) <- ((q_liver + q_gut - l_gi + q_spleen - l_spleen - l_liver) * c_vasc_mab_liver + (q_heart - l_heart) * c_vasc_mab_heart + (q_kidney - l_kidney) * c_vasc_mab_kidney + (q_muscle - l_muscle) * c_vasc_mab_muscle + (q_skin - l_skin) * c_vasc_mab_skin + (q_other - l_other) * c_vasc_mab_other - q_lung * c_venous_mab + q_lymves * c_lymves_mab) / 1000
+    d/dt(arterial_mab) <- ((q_lung - l_lung) * c_vasc_mab_lung - (q_heart + q_liver + q_spleen + q_gut + q_kidney + q_muscle + q_skin + q_other) * c_arterial_mab) / 1000
 
     # ==== Lymph node and lymphatic vessel (Hu & D'Argenio 2020 Eqs. 23-26) ====
     d/dt(lymnode_igg) <- ((1 - sigma_lymph) * l_lung * c_inter_igg_lung + (1 - sigma_lymph) * l_heart * c_inter_igg_heart + (1 - sigma_lymph) * l_liver * c_inter_igg_liver + (1 - sigma_lymph) * l_spleen * c_inter_igg_spleen + (1 - sigma_lymph) * l_gi * c_inter_igg_gi + (1 - sigma_lymph) * l_kidney * c_inter_igg_kidney + (1 - sigma_lymph) * l_muscle * c_inter_igg_muscle + (1 - sigma_lymph) * l_skin * c_inter_igg_skin + (1 - sigma_lymph) * l_other * c_inter_igg_other) / 1000 - k_lymnode * lymnode_igg

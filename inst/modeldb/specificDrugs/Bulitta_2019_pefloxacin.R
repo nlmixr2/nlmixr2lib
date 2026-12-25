@@ -130,7 +130,7 @@ Bulitta_2019_pefloxacin <- function() {
     label("Central volume of distribution V1 (L)") # Table 3, row 'Volume of distribution for central compartment', healthy: 40.8 L (SE 12.9%)
     lvp <- log(65.4)
     label("Peripheral volume of distribution V2 (L)") # Table 3, row 'Volume of distribution for peripheral compartment', healthy: 65.4 L (SE 5%)
-    lcl_nonren <- log(8.56)
+    lcl_nonrenal <- log(8.56)
     label("Non-renal clearance CL_NR (L/h)") # Table 3, row 'Non-renal clearance', healthy: 8.56 L/h (SE 7.70%)
     lcl_renal <- log(0.705)
     label("Renal clearance CL_R (L/h)") # Table 3, row 'Renal clearance', healthy: 0.705 L/h (SE 6.50%)
@@ -202,7 +202,7 @@ Bulitta_2019_pefloxacin <- function() {
     etalkr_cf ~ 0.111556 # Table 3, 'Reabsorption half-life from intestine' CF BSV 0.334 -> 0.334^2
     etalvc ~ 0.189225 # Table 3, 'Volume of distribution for central compartment' BSV 0.435 -> 0.435^2 (shared)
     etalvp ~ 0.017161 # Table 3, 'Volume of distribution for peripheral compartment' BSV 0.131 -> 0.131^2 (shared)
-    etalcl_nonren ~ 0.056644 # Table 3, 'Non-renal clearance' BSV 0.238 -> 0.238^2 (shared)
+    etalcl_nonrenal ~ 0.056644 # Table 3, 'Non-renal clearance' BSV 0.238 -> 0.238^2 (shared)
     etalcl_renal ~ 0.028224 # Table 3, 'Renal clearance' BSV 0.168 -> 0.168^2 (shared)
     etalq ~ 1.4161 # Table 3, 'Distribution clearance' BSV 1.19 -> 1.19^2 (shared)
     etalkm ~ fixed(0.01) # Table 3, 'Plasma concentration associated with half-maximal CL GUT', BSV of 0.1 held constant by the authors -> 0.1^2
@@ -246,7 +246,7 @@ Bulitta_2019_pefloxacin <- function() {
 
     # ---- Individual disposition parameters (Figure S3 lines 79-84) ---------
     cl_renal <- exp(lcl_renal + etalcl_renal) * size_cl * fcyf_clr^DIS_CF
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren) * size_cl * fcyf_clnr^DIS_CF
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * size_cl * fcyf_clnr^DIS_CF
     q <- exp(lq + etalq) * size_cl
     clgut <- exp(lclgut) * size_cl
     vc <- exp(lvc + etalvc) * size_vc * fcyf_vss^DIS_CF
@@ -275,14 +275,14 @@ Bulitta_2019_pefloxacin <- function() {
     # `gut_lumen` is a distribution site with no elimination arm of its own.
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot -
-      (cl_renal + cl_nonren + cl_exs) * Cc -
+      (cl_renal + cl_nonrenal + cl_exs) * Cc -
       q * (Cc - Cp) +
       kr * gut_lumen
     d/dt(peripheral1) <- q * (Cc - Cp)
     d/dt(gut_lumen) <- cl_exs * Cc - kr * gut_lumen
     d/dt(urine) <- cl_renal * Cc
-    d/dt(urine_norflox) <- fm_norflox * cl_nonren * Cc
-    d/dt(urine_noxpeflox) <- fm_noxpeflox * cl_nonren * Cc
+    d/dt(urine_norflox) <- fm_norflox * cl_nonrenal * Cc
+    d/dt(urine_noxpeflox) <- fm_noxpeflox * cl_nonrenal * Cc
 
     # Oral bioavailability and lag time act on the depot (Figure S3 line 63
     # BOLUSF(1) = FBIO, and lines 15-19 which withhold absorption until the

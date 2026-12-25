@@ -249,7 +249,7 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     # closure). Not tabulated in Selvaggio 2021 or Chen 2014; a canonical
     # lymph-node reference volume of 0.5 mL is used here to complete the
     # closure. See vignette Assumptions.
-    v_ln    <- fixed(5e-4);        label("Lymph node volume; literature default (L)")                 # Assumption
+    v_lymph_node    <- fixed(5e-4);        label("Lymph node volume; literature default (L)")                 # Assumption
 
     # Nominal residual placeholder. The paper is a deterministic mechanistic
     # QSP and does not report a residual-error model; this small additive SD
@@ -341,7 +341,7 @@ Selvaggio_2021_mRNA_vaccine_QSP <- function() {
     k_prod_ab_v       <- k_prod_ab
     k_deg_ab_v        <- k_deg_ab
 
-    v_ln_v            <- v_ln
+    v_ln_v            <- v_lymph_node
 
     # ==========================================================================
     # 1. Physiological baseline recruitment (steady-state closure)

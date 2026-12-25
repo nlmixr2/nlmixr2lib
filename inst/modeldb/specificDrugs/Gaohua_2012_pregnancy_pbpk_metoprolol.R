@@ -135,7 +135,7 @@ Gaohua_2012_pregnancy_pbpk_metoprolol <- function() {
 
     # Hepatic intrinsic clearance at basal CYP activity, log-transformed so
     # that any user re-fit retains positivity (paper value is fixed here).
-    lcl_int_h <- fixed(log(195));      label("Basal hepatic intrinsic clearance CL_int,H0 (L/h)")          # Gaohua 2012 Table 3 (metoprolol CL_int,H = 195 L/h)
+    lclint_hepatic <- fixed(log(195));      label("Basal hepatic intrinsic clearance CL_int,H0 (L/h)")          # Gaohua 2012 Table 3 (metoprolol CL_int,H = 195 L/h)
 
     # Fractional contribution of each CYP isoform to hepatic intrinsic
     # clearance (Gaohua 2012 Eq. 6; A_1A2 + A_2D6 + A_3A4 = 1 by Table 3).
@@ -252,8 +252,8 @@ Gaohua_2012_pregnancy_pbpk_metoprolol <- function() {
 
     # ===== Individual structural parameters =====
     ka          <- exp(lka)
-    cl_int_h0   <- exp(lcl_int_h)
-    cl_int_h    <- cl_int_h0 * (alpha_cyp1a2 * a_cyp1a2 +
+    cl_int_h0   <- exp(lclint_hepatic)
+    clint_hepatic    <- cl_int_h0 * (alpha_cyp1a2 * a_cyp1a2 +
                                 alpha_cyp2d6 * a_cyp2d6 +
                                 alpha_cyp3a4 * a_cyp3a4)
 
@@ -319,7 +319,7 @@ Gaohua_2012_pregnancy_pbpk_metoprolol <- function() {
                    Q_gut     * Cb_gut     +
                    Q_spleen  * Cb_spleen  -
                    Q_liver_total * Cb_liver -
-                   cl_int_h * fu * (C_liver / kp_liver)
+                   clint_hepatic * fu * (C_liver / kp_liver)
 
     d/dt(muscle) <- Q_muscle * (C_art - Cb_muscle)
     d/dt(skin)   <- Q_skin   * (C_art - Cb_skin)

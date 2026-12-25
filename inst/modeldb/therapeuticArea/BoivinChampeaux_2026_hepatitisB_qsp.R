@@ -443,8 +443,8 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # =====================================================================
 
     # ---- Compartment volumes (T4, Volumes) ------------------------------
-    v_lv <- 1500 ; label("Liver volume (mL)")                                                  # T4 V_LV
-    v_pl <- 3000 ; label("Plasma volume (mL)")                                                 # T4 V_PL
+    v_liver <- 1500 ; label("Liver volume (mL)")                                                  # T4 V_LV
+    v_plasma <- 3000 ; label("Plasma volume (mL)")                                                 # T4 V_PL
     v_lnode <- 730  ; label("Lymph node volume (mL)")                                             # T4 V_LN
 
     # ---- Inoculum (SM1 section 1) ---------------------------------------
@@ -859,16 +859,16 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     HBV_rep_inhibition <- 1 - q_IFNg_HBV * q_IFNa_HBV * q_TNFa_HBV                       # Rule HBV_rep_inhibition
 
     # ---- NTCP-mediated viral entry --------------------------------------
-    HBV_int_rate     <- k_hbv_intern * (pct_bound_hbv * HBV_PL * f_liver_vasc * v_pl)     # Rule HBV_int_rate
+    HBV_int_rate     <- k_hbv_intern * (pct_bound_hbv * HBV_PL * f_liver_vasc * v_plasma)     # Rule HBV_int_rate
     HBV_int_rate_tot <- HBV_int_rate * Hep_LV /
-      (iHep1_LV + Hep_LV + iHep2_LV) / v_lv                                              # Rule HBV_int_rate_tot
+      (iHep1_LV + Hep_LV + iHep2_LV) / v_liver                                              # Rule HBV_int_rate_tot
 
     # ---- Cytolysis rates (cell/day) -------------------------------------
-    NK_lysis_rate_Hep    <- klytic_nk * NK_TRAIL_LV * Hep_LV * v_lv                      # Rule NK_lysis_rate_Hep
-    NK_lysis_rate_iHep1  <- klytic_nk * NK_TRAIL_LV * iHep1_LV * v_lv                    # Rule NK_lysis_rate_iHep1
-    NK_lysis_rate_iHep2  <- klytic_nk * NK_TRAIL_LV * iHep2_LV * v_lv                    # Rule NK_lysis_rate_iHep2
-    CD8_lysis_rate_iHep1 <- klytic_cd8 * eCD8_LV * iHep1_LV * v_lv                       # Rule CD8_lysis_rate_iHep1
-    CD8_lysis_rate_iHep2 <- klytic_cd8 * eCD8_LV * iHep2_LV * v_lv                       # Rule CD8_lysis_rate_iHep2
+    NK_lysis_rate_Hep    <- klytic_nk * NK_TRAIL_LV * Hep_LV * v_liver                      # Rule NK_lysis_rate_Hep
+    NK_lysis_rate_iHep1  <- klytic_nk * NK_TRAIL_LV * iHep1_LV * v_liver                    # Rule NK_lysis_rate_iHep1
+    NK_lysis_rate_iHep2  <- klytic_nk * NK_TRAIL_LV * iHep2_LV * v_liver                    # Rule NK_lysis_rate_iHep2
+    CD8_lysis_rate_iHep1 <- klytic_cd8 * eCD8_LV * iHep1_LV * v_liver                       # Rule CD8_lysis_rate_iHep1
+    CD8_lysis_rate_iHep2 <- klytic_cd8 * eCD8_LV * iHep2_LV * v_liver                       # Rule CD8_lysis_rate_iHep2
 
     # ---- Dendritic-cell activation --------------------------------------
     mDC_activation <- kact_mDC_LV * f_HBV_mDC *
@@ -956,26 +956,26 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
       (1 - f_cccdna) * inf_flux +
       kprol_hep * (Hep_LV + 2 * iHep1_LV) *
         (1 - (Hep_LV + iHep1_LV + iHep2_LV) / hep_0) -
-      NK_lysis_rate_Hep / v_lv                                                           # Eq. S1
+      NK_lysis_rate_Hep / v_liver                                                           # Eq. S1
 
     d/dt(intHBV_LV) <- -f_cccdna * inf_flux -
       kdeg_HBV_LV * intHBV_LV +
       HBV_int_rate_tot -
       (1 - f_cccdna) * inf_flux                                                          # Eq. S2
 
-    d/dt(iHep1_LV) <- -CD8_lysis_rate_iHep1 / v_lv -
-      NK_lysis_rate_iHep1 / v_lv -
+    d/dt(iHep1_LV) <- -CD8_lysis_rate_iHep1 / v_liver -
+      NK_lysis_rate_iHep1 / v_liver -
       kdeath_iHep * iHep1_LV +
       f_cccdna * inf_flux -
       kprol_ihep * iHep1_LV *
         (1 - (Hep_LV + iHep1_LV + iHep2_LV) / max_hep_lv)                                # Eq. S3
 
-    d/dt(iHep2_LV) <- -NK_lysis_rate_iHep2 / v_lv +
+    d/dt(iHep2_LV) <- -NK_lysis_rate_iHep2 / v_liver +
       (1 - f_cccdna) * inf_flux +
       kprol_ihep * iHep2_LV *
         (1 - (Hep_LV + iHep1_LV + iHep2_LV) / max_hep_lv) -
       kdeath_iHep * iHep2_LV -
-      CD8_lysis_rate_iHep2 / v_lv                                                        # Eq. S4
+      CD8_lysis_rate_iHep2 / v_liver                                                        # Eq. S4
 
     d/dt(expHBV_LV) <- -kdeg_HBV_LV * expHBV_LV +
       ksyn_HBV_cccDNA * iHep1_LV * (1 - HBV_rep_inhibition) -
@@ -990,7 +990,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
 
     d/dt(KCa_LV) <- KC_activation * KCn_LV - kdeath_KCact * KCa_LV                       # Eq. S7
 
-    d/dt(NKn_LV) <- kpl_lv_nk * NKn_PL * (v_pl / v_lv) -
+    d/dt(NKn_LV) <- kpl_lv_nk * NKn_PL * (v_plasma / v_liver) -
       kdeath_NKnaive * NKn_LV -
       NK_activation_LV * NKn_LV                                                          # Eq. S8
 
@@ -1003,7 +1003,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # Eq. S11 writes the naive-mDC death constant as kdeath_DCnaive; Table
     # S3 tabulates kdeath_mDCnaive and kdeath_pDCnaive, both 0.23/day, and
     # this state is the myeloid one.
-    d/dt(mDCn_LV) <- kpl_lv_dc * mDCn_PL * (v_pl / v_lv) -
+    d/dt(mDCn_LV) <- kpl_lv_dc * mDCn_PL * (v_plasma / v_liver) -
       mDC_activation * mDCn_LV -
       kdeath_mDCnaive * mDCn_LV                                                          # Eq. S11
 
@@ -1014,7 +1014,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # =====================================================================
     # 3. LIVER - adaptive immune system (Eq. S13-S20)
     # =====================================================================
-    d/dt(pCD8_LV) <- kpl_lv_cd8 * pCD8_PL * (v_pl / v_lv) -
+    d/dt(pCD8_LV) <- kpl_lv_cd8 * pCD8_PL * (v_plasma / v_liver) -
       pCD8_act_LV * pCD8_LV -
       kdeath_pCD8 * pCD8_LV                                                              # Eq. S13
 
@@ -1026,7 +1026,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
         (1 + f_Th1_CD8) * (1 - f_Treg_CD8)                                               # Eq. S14
 
     d/dt(pTh1_LV) <- -kdeath_pTh1 * pTh1_LV +
-      kpl_lv_cd4 * pTh1_PL * (v_pl / v_lv) -
+      kpl_lv_cd4 * pTh1_PL * (v_plasma / v_liver) -
       pTh1_act_LV * pTh1_LV                                                              # Eq. S15
 
     d/dt(eTh1_LV) <- pTh1_act_LV * pTh1_LV -
@@ -1035,7 +1035,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
         (emax_il2_th1prol * IL2_LV / (IL2_LV + ec50_il2_th1prol)) *
         (1 - imax_tgfb_th1prol * TGFb_LV / (TGFb_LV + ic50_tgfb_th1prol))                # Eq. S16
 
-    d/dt(pTh2_LV) <- kpl_lv_cd4 * pTh2_PL * (v_pl / v_lv) -
+    d/dt(pTh2_LV) <- kpl_lv_cd4 * pTh2_PL * (v_plasma / v_liver) -
       pTh2_act_LV * pTh2_LV -
       kdeath_pTh2 * pTh2_LV                                                              # Eq. S17
 
@@ -1045,7 +1045,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
         (emax_il2_th2prol * IL2_LV / (IL2_LV + ec50_il2_th2prol)) *
         (1 - imax_tgfb_th2prol * TGFb_LV / (TGFb_LV + ic50_tgfb_th2prol))                # Eq. S18
 
-    d/dt(pTreg_LV) <- kpl_lv_cd4 * pTreg_PL * (v_pl / v_lv) -
+    d/dt(pTreg_LV) <- kpl_lv_cd4 * pTreg_PL * (v_plasma / v_liver) -
       pTreg_act_LV * pTreg_LV -
       kdeath_pTreg * pTreg_LV                                                            # Eq. S19
 
@@ -1067,26 +1067,26 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # peak ALT 343 vs 70 U/L, clearance below 10 IU/mL at 250 vs 345 days
     # against the paper's 173), so the rate constants were evidently
     # calibrated on this scale. See the vignette Errata.
-    d/dt(IFNg_LV) <- (1 / v_lv) * kprod_ifng_cd8 * CD8_IFNg_LV *
+    d/dt(IFNg_LV) <- (1 / v_liver) * kprod_ifng_cd8 * CD8_IFNg_LV *
         (1 + exp(-kel_IL10_IFNg * IL10_LV)) *
         (1 - imax_tgfb_ifng * TGFb_LV / (ic50_tgfb_ifng + TGFb_LV)) +
-      (1 / v_lv) * kprod_ifng_nkt * NK_TRAIL_LV *
+      (1 / v_liver) * kprod_ifng_nkt * NK_TRAIL_LV *
         (1 + emax_il12_ifng_nk * IL12_LV / (ec50_il12_ifng_nk + IL12_LV)) *
         (1 + exp(-kel_IL10_IFNg * IL10_LV)) -
       kdeg_IFNg * IFNg_LV -
       klv_pl_ifng * IFNg_LV +
-      (1 / v_lv) * kprod_ifng_th1 * eTh1_LV *
+      (1 / v_liver) * kprod_ifng_th1 * eTh1_LV *
         (1 + emax_il12_ifng_th1 * IL12_LV / (ec50_il12_ifng_th1 + IL12_LV)) *
         (1 + exp(-kel_IL10_IFNg * IL10_LV)) +
-      (1 / v_lv) * kprod_ifng_mdcact * mDCa_LV *
+      (1 / v_liver) * kprod_ifng_mdcact * mDCa_LV *
         (1 + emax_il2_ifng_mdc * IL2_LV / (ec50_il2_ifng_mdc + IL2_LV)) *
         (1 + exp(-kel_IL10_IFNg * IL10_LV)) +
-      kpl_lv_ifng * IFNg_PL * (v_pl / v_lv)                                              # Eq. S21
+      kpl_lv_ifng * IFNg_PL * (v_plasma / v_liver)                                              # Eq. S21
 
     # Eq. S22 uses kLV_PL_IFNa for both directions; both distribution
     # constants are 1/day so the two readings coincide numerically.
     d/dt(IFNa_LV) <- -klv_pl_ifna * IFNa_LV +
-      klv_pl_ifna * IFNa_PL * (v_pl / v_lv)                                              # Eq. S22
+      klv_pl_ifna * IFNa_PL * (v_plasma / v_liver)                                              # Eq. S22
 
     d/dt(TNFa_LV) <- kprod_tnfa_nkt * NK_TRAIL_LV -
       klv_pl_tnfa * TNFa_LV -
@@ -1100,7 +1100,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
       kprod_tnfa_cd8 * eCD8_LV +
       kprod_tnfa_th1 * eTh1_LV +
       kprod_tnfa_kcact * KCa_LV +
-      kpl_lv_tnfa * TNFa_PL * (v_pl / v_lv)                                              # Eq. S23
+      kpl_lv_tnfa * TNFa_PL * (v_plasma / v_liver)                                              # Eq. S23
 
     d/dt(TGFb_LV) <- kprod_tgfb_treg * eTreg_LV +
       kprod_tgfb_mdcnaive * mDCn_LV -
@@ -1116,7 +1116,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
       kprod_il10_mdcact * mDCa_LV *
         (1 + slp_ifng_il10 * IFNg_LV) * (1 + slp_il4_il10 * IL4_LV) +
       kprod_il10_mdcnaive * mDCn_LV +
-      kpl_lv_il10 * IL10_PL * (v_pl / v_lv) -
+      kpl_lv_il10 * IL10_PL * (v_plasma / v_liver) -
       kdrain_il10 * IL10_LV                                                              # Eq. S25
 
     d/dt(IL6_LV) <- kprod_il6_mdcact * mDCa_LV *
@@ -1149,10 +1149,10 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # =====================================================================
     # 5. PLASMA - virus life cycle (Eq. S30-S34)
     # =====================================================================
-    d/dt(HBV_PL) <- -(HBV_int_rate / v_pl) *
+    d/dt(HBV_PL) <- -(HBV_int_rate / v_plasma) *
         (Hep_LV / (iHep1_LV + Hep_LV + iHep2_LV)) -
       kdeg_HBV_PL * HBV_PL +
-      klv_pl_hbv * expHBV_LV * (v_lv / v_pl) -
+      klv_pl_hbv * expHBV_LV * (v_liver / v_plasma) -
       kon_antihbs * HBV_PL * antiHBs_PL +
       koff_antihbs * cpxHBV_PL                                                           # Eq. S30
 
@@ -1176,8 +1176,8 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
       ksyn_ALT * (NK_lysis_rate_Hep + NK_lysis_rate_iHep1 +
                   NK_lysis_rate_iHep2 + CD8_lysis_rate_iHep1 +
                   CD8_lysis_rate_iHep2 +
-                  v_lv * (kdeath_Hep * Hep_LV + kdeath_iHep * iHep1_LV +
-                          kdeath_iHep * iHep2_LV)) / v_pl                                # Eq. S34
+                  v_liver * (kdeath_Hep * Hep_LV + kdeath_iHep * iHep1_LV +
+                          kdeath_iHep * iHep2_LV)) / v_plasma                                # Eq. S34
 
     # =====================================================================
     # 6. PLASMA - innate immune system (Eq. S35-S38)
@@ -1199,19 +1199,19 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # =====================================================================
     # 7. PLASMA - adaptive immune system (Eq. S39-S49)
     # =====================================================================
-    d/dt(pTh1_PL) <- kln_pl_cd4 * pTh1_LN * (v_lnode / v_pl) -
+    d/dt(pTh1_PL) <- kln_pl_cd4 * pTh1_LN * (v_lnode / v_plasma) -
       kpl_lv_cd4 * pTh1_PL -
       kdeath_pTh1 * pTh1_PL                                                              # Eq. S39
 
-    d/dt(pTh2_PL) <- kln_pl_cd4 * pTh2_LN * (v_lnode / v_pl) -
+    d/dt(pTh2_PL) <- kln_pl_cd4 * pTh2_LN * (v_lnode / v_plasma) -
       kpl_lv_cd4 * pTh2_PL -
       kdeath_pTh2 * pTh2_PL                                                              # Eq. S40
 
     d/dt(pTreg_PL) <- -kpl_lv_cd4 * pTreg_PL +
-      kln_pl_cd4 * pTreg_LN * (v_lnode / v_pl) -
+      kln_pl_cd4 * pTreg_LN * (v_lnode / v_plasma) -
       kdeath_pTreg * pTreg_PL                                                            # Eq. S41
 
-    d/dt(pCD8_PL) <- kln_pl_cd8 * pCD8_LN * (v_lnode / v_pl) -
+    d/dt(pCD8_PL) <- kln_pl_cd8 * pCD8_LN * (v_lnode / v_plasma) -
       kdeath_pCD8 * pCD8_PL -
       kpl_lv_cd8 * pCD8_PL                                                               # Eq. S42
 
@@ -1251,26 +1251,26 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # =====================================================================
     # 8. PLASMA - cytokine signalling (Eq. S50-S53)
     # =====================================================================
-    d/dt(IFNg_PL) <- klv_pl_ifng * IFNg_LV * (v_lv / v_pl) -
+    d/dt(IFNg_PL) <- klv_pl_ifng * IFNg_LV * (v_liver / v_plasma) -
       kpl_lv_ifng * IFNg_PL                                                              # Eq. S50
 
-    d/dt(IFNa_PL) <- klv_pl_ifna * IFNa_LV * (v_lv / v_pl) -
+    d/dt(IFNa_PL) <- klv_pl_ifna * IFNa_LV * (v_liver / v_plasma) -
       kpl_lv_ifna * IFNa_PL +
       kprod_ifna_pdcact * pDCa_PL *
         (1 - HBsAg_PL / (HBsAg_PL + ic50_hbsag_ifna_pdc)) -
       kdeg_IFNa * IFNa_PL                                                                # Eq. S51
 
-    d/dt(TNFa_PL) <- klv_pl_tnfa * TNFa_LV * (v_lv / v_pl) -
+    d/dt(TNFa_PL) <- klv_pl_tnfa * TNFa_LV * (v_liver / v_plasma) -
       kpl_lv_tnfa * TNFa_PL                                                              # Eq. S52
 
-    d/dt(IL10_PL) <- klv_pl_il10 * IL10_LV * (v_lv / v_pl) -
+    d/dt(IL10_PL) <- klv_pl_il10 * IL10_LV * (v_liver / v_plasma) -
       kpl_lv_il10 * IL10_PL                                                              # Eq. S53
 
     # =====================================================================
     # 9. LYMPH - innate immune system (Eq. S54)
     # =====================================================================
     d/dt(mDCa_LN) <- -kdeath_mDCact * mDCa_LN +
-      klv_ln_dc * mDCa_LV * (v_lv / v_lnode)                                                # Eq. S54
+      klv_ln_dc * mDCa_LV * (v_liver / v_lnode)                                                # Eq. S54
 
     # =====================================================================
     # 10. LYMPH - T cells (Eq. S55-S61)
@@ -1416,16 +1416,16 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # =====================================================================
     d/dt(IL12_LN) <- kprod_il12_mdcact * mDCa_LN -
       kdeg_IL12 * IL12_LN +
-      kdrain_il12 * IL12_LV * (v_lv / v_lnode)                                              # Eq. S83
+      kdrain_il12 * IL12_LV * (v_liver / v_lnode)                                              # Eq. S83
 
     d/dt(IL4_LN) <- kprod_il4_th2 * pTh2_LN -
       kdeg_IL4 * IL4_LN +
       kprod_il4_cd8 * pCD8_LN +
-      kdrain_il4 * IL4_LV * (v_lv / v_lnode)                                                # Eq. S84
+      kdrain_il4 * IL4_LV * (v_liver / v_lnode)                                                # Eq. S84
 
     d/dt(TGFb_LN) <- kprod_tgfb_treg * pTreg_LN -
       kdeg_TGFb * TGFb_LN +
-      kdrain_tgfb * TGFb_LV * (v_lv / v_lnode)                                              # Eq. S85
+      kdrain_tgfb * TGFb_LV * (v_liver / v_lnode)                                              # Eq. S85
 
     d/dt(IL21_LN) <- kprod_il21_tfh * TFH_LN -
       kdeg_IL21 * IL21_LN +
@@ -1435,20 +1435,20 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     d/dt(IL6_LN) <- kprod_il6_mdcact * mDCa_LN -
       kdeg_IL6 * IL6_LN +
       kprod_il6_th2 * pTh2_LN +
-      kdrain_il6 * IL6_LV * (v_lv / v_lnode)                                                # Eq. S87
+      kdrain_il6 * IL6_LV * (v_liver / v_lnode)                                                # Eq. S87
 
     d/dt(IL2_LN) <- kprod_il2_th1 * pTh1_LN -
       kdeg_IL2 * IL2_LN +
       kprod_il2_cd8 * pCD8_LN +
       kprod_il2_mdcact * mDCa_LN +
-      kdrain_il2 * IL2_LV * (v_lv / v_lnode)                                                # Eq. S88
+      kdrain_il2 * IL2_LV * (v_liver / v_lnode)                                                # Eq. S88
 
     d/dt(IL10_LN) <- -kdeg_IL10 * IL10_LN +
       kprod_il10_th2 * pTh2_LN +
       kprod_il10_th1 * pTh1_LN +
       kprod_il10_treg * pTreg_LN +
       kprod_il10_mdcact * mDCa_LN +
-      kdrain_il10 * IL10_LV * (v_lv / v_lnode)                                              # Eq. S89
+      kdrain_il10 * IL10_LV * (v_liver / v_lnode)                                              # Eq. S89
 
     # =====================================================================
     # 15. Reported (clinical-scale) outputs, SM3 Table S4 Notes

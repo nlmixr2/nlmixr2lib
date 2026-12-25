@@ -189,11 +189,11 @@ Gearhart_1994_dfp_rat_pbpk <- function() {
     label("Liver blood flow, fraction of cardiac output (fraction)") # Table 4, Liver, rat = 25.00%
     fq_kidney <- fixed(0.2000)
     label("Kidney blood flow, fraction of cardiac output (fraction)") # Table 4, Kidney, rat = 20.00%
-    fq_rich <- fixed(0.2796)
+    fq_rapidly_perfused <- fixed(0.2796)
     label("Richly perfused blood flow, fraction of cardiac output (fraction)") # Table 4, Richly perfused, rat = 27.96%
     fq_fat <- fixed(0.0900)
     label("Fat blood flow, fraction of cardiac output (fraction)") # Table 4, Fat, rat = 9.00%
-    fq_slow <- fixed(0.1440)
+    fq_slowly_perfused <- fixed(0.1440)
     label("Slowly perfused blood flow, fraction of cardiac output (fraction)") # Table 4, Slowly perfused, rat = 14.40%
     fq_diaphragm <- fixed(0.0060)
     label("Diaphragm blood flow, fraction of cardiac output (fraction)") # Table 4, Diaphragm, rat = 0.60%
@@ -209,11 +209,11 @@ Gearhart_1994_dfp_rat_pbpk <- function() {
     label("Liver:blood partition coefficient (unitless)") # Table 5, DFP liver-blood = 1.53
     pc_kidney <- fixed(1.63)
     label("Kidney:blood partition coefficient (unitless)") # Table 5, DFP kidney-blood = 1.63
-    pc_rich <- fixed(0.67)
+    pc_rapidly_perfused <- fixed(0.67)
     label("Richly perfused:blood partition coefficient (unitless)") # Table 5, DFP richly perfused blood = 0.67
     pc_fat <- fixed(17.6)
     label("Fat:blood partition coefficient (unitless)") # Table 5, DFP fat-blood = 17.6
-    pc_slow <- fixed(0.77)
+    pc_slowly_perfused <- fixed(0.77)
     label("Slowly perfused:blood partition coefficient (unitless)") # Table 5, DFP slowly perfused blood = 0.77
     pc_diaphragm <- fixed(0.77)
     label("Diaphragm:blood partition coefficient (unitless)") # Table 5, DFP diaphragm-blood = 0.77
@@ -293,9 +293,9 @@ Gearhart_1994_dfp_rat_pbpk <- function() {
     q_brain <- fq_brain * qc
     q_liver <- fq_liver * qc
     q_kidney <- fq_kidney * qc
-    q_rich <- fq_rich * qc
+    q_rich <- fq_rapidly_perfused * qc
     q_fat <- fq_fat * qc
-    q_slow <- fq_slow * qc
+    q_slow <- fq_slowly_perfused * qc
     q_diaphragm <- fq_diaphragm * qc
 
     ka <- exp(lka)
@@ -311,11 +311,11 @@ Gearhart_1994_dfp_rat_pbpk <- function() {
     c_kidney <- a_kidney / v_kidney
     cv_kidney <- c_kidney / pc_kidney
     c_rich <- a_rich / v_rich
-    cv_rich <- c_rich / pc_rich
+    cv_rich <- c_rich / pc_rapidly_perfused
     c_fat <- a_fat / v_fat
     cv_fat <- c_fat / pc_fat
     c_slow <- a_slow / v_slow
-    cv_slow <- c_slow / pc_slow
+    cv_slow <- c_slow / pc_slowly_perfused
     c_diaphragm <- a_diaphragm / v_diaphragm
     cv_diaphragm <- c_diaphragm / pc_diaphragm
 

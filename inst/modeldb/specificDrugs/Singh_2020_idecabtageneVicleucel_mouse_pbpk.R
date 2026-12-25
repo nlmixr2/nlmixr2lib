@@ -125,7 +125,7 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     label("Lung blood flow (cardiac output); Q_Lung (mL/h)") # Supp Table 1 Lung Q = 373 mL/h
     q_spleen <- fixed(8.18)
     label("Spleen blood flow; Q_Spleen (mL/h)") # Supp Table 1 Spleen Q = 8.18 mL/h
-    q_gi <- fixed(75.4)
+    q_gut <- fixed(75.4)
     label("GI-tract blood flow; Q_GI (mL/h)") # Supp Table 1 GI Q = 75.4 mL/h
     q_liver <- fixed(10.3)
     label("Hepatic-artery blood flow; Q_Liver (mL/h)") # Supp Table 1 Liver Q = 10.3 mL/h
@@ -268,7 +268,7 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     c_tumor_free <- is_tumor / vi_tumor - complex / ag_car
 
     d/dt(blood) <- (-(q_lung + l_lung) * blood +
-      (q_gi - l_gi + q_spleen - l_spleen + q_liver - l_liver) * vp_liver +
+      (q_gut - l_gi + q_spleen - l_spleen + q_liver - l_liver) * vp_liver +
       (q_kidney - l_kidney) * vp_kidney + (q_brain - l_brain) * vp_brain +
       l_lymph * lnode + (q_other - l_other) * vp_other +
       (q_tumor - l_tumor) * vp_tumor) / v_blood
@@ -282,11 +282,11 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     d/dt(is_brain) <- (j_brain * vp_brain * v_brain_vascular - l_brain * is_brain) / vi_brain
     d/dt(vp_other) <- (q_other * vp_lung - j_other * vp_other * v_other_vascular - (q_other - l_other) * vp_other) / v_other_vascular
     d/dt(is_other) <- (j_other * vp_other * v_other_vascular - l_other * is_other) / vi_other
-    d/dt(vp_gut) <- (q_gi * vp_lung - j_gi * vp_gut * v_gut_vascular - (q_gi - l_gi) * vp_gut) / v_gut_vascular
+    d/dt(vp_gut) <- (q_gut * vp_lung - j_gi * vp_gut * v_gut_vascular - (q_gut - l_gi) * vp_gut) / v_gut_vascular
     d/dt(is_gut) <- (j_gi * vp_gut * v_gut_vascular - l_gi * is_gut) / vi_gi
     d/dt(vp_liver) <- (q_liver * vp_lung - j_liver * vp_liver * v_liver_vascular -
-      (q_gi - l_gi + q_spleen - l_spleen + q_liver - l_liver) * vp_liver +
-      (q_gi - l_gi) * vp_gut + (q_spleen - l_spleen) * vp_spleen) / v_liver_vascular
+      (q_gut - l_gi + q_spleen - l_spleen + q_liver - l_liver) * vp_liver +
+      (q_gut - l_gi) * vp_gut + (q_spleen - l_spleen) * vp_spleen) / v_liver_vascular
     d/dt(is_liver) <- (j_liver * vp_liver * v_liver_vascular - l_liver * is_liver) / vi_liver - kel * is_liver
     d/dt(lnode) <- (l_liver * is_liver + l_gi * is_gut + l_tumor * c_tumor_free +
       l_other * is_other + l_brain * is_brain + l_kidney * is_kidney +

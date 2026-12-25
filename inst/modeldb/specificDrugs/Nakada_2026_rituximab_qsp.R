@@ -114,7 +114,7 @@ Nakada_2026_rituximab_qsp <- function() {
     "kp_bm_fpnl",
     "kp_bm_mp",
     "kp_bm_pns",
-    "kp_bm_rtx",
+    "kp_bone_marrow_rtx",
     "l1_lymph",
     "l2_lymph",
     "lc50_afnb",
@@ -312,7 +312,7 @@ Nakada_2026_rituximab_qsp <- function() {
     label("Tight tissue interstitial volume at 70 kg (L)") # Table S1 (8.11, Cao & Jusko 2014); Data S2 V_ti = 8.112
     v_leaky <- fixed(4.368)
     label("Leaky tissue interstitial volume at 70 kg (L)") # Table S1 (4.37, Cao & Jusko 2014); Data S2 V_le = 4.368
-    v_bm <- fixed(1.12192)
+    v_bone_marrow <- fixed(1.12192)
     label("Bone marrow volume at 70 kg (L)") # Table S1/S2 (1.12, Sender 2023); Data S2 V_bm = 1.12192
     v_sys <- fixed(5.274)
     label("Systemic peripheral blood volume for B cell pools at 70 kg (L)") # Data S2 V_sys = 5.274 (Sender 2023)
@@ -324,9 +324,9 @@ Nakada_2026_rituximab_qsp <- function() {
     label("Lymph flow rate through leaky tissue at 70 kg (L/h)") # Table S1 (0.0806, Cao & Jusko 2014); Data S2 L2 = 0.08056
     ltot_lymph <- fixed(0.1208)
     label("Total lymph flow rate at 70 kg (L/h)") # Table S1 (0.121, Cao & Jusko 2014); Data S2 Ltot = 0.1208
-    q_bm <- fixed(2.554)
+    q_bone_marrow <- fixed(2.554)
     label("Bone marrow blood flow rate at 70 kg (L/h)") # Table S1 (2.55, Shah & Betts 2012); Data S2 Qbm = 2.554
-    kp_bm_rtx <- fixed(0.17)
+    kp_bone_marrow_rtx <- fixed(0.17)
     label("Rituximab bone marrow-to-serum partition coefficient (unitless)") # Table S1 (0.170, Boucek & Turner 2014); Data S2 Kp_bm = 0.17
 
     # ---------------------------------------------------------------------
@@ -487,7 +487,7 @@ Nakada_2026_rituximab_qsp <- function() {
     vly <- v_lymph * wt_scale
     vti <- v_tight * wt_scale
     vle <- v_leaky * wt_scale
-    vbm <- v_bm * wt_scale
+    vbm <- v_bone_marrow * wt_scale
     vsys <- v_sys * wt_scale
     vslo <- v_slo * wt_scale
     vpe <- exp(lvp_gc) * wt_scale
@@ -495,7 +495,7 @@ Nakada_2026_rituximab_qsp <- function() {
     l1 <- l1_lymph * wt_scale
     l2 <- l2_lymph * wt_scale
     ltot <- ltot_lymph * wt_scale
-    qbm <- q_bm * wt_scale
+    qbm <- q_bone_marrow * wt_scale
     qpe <- exp(lq_gc) * wt_scale
 
     cl_rtx <- exp(lcl) * wt_scale
@@ -624,12 +624,12 @@ Nakada_2026_rituximab_qsp <- function() {
     d/dt(plasma) <- ltot * c_rtx_ly -
       (1.0 - sigma_tight) * l1 * c_rtx_s -
       (1.0 - sigma_leaky) * l2 * c_rtx_s -
-      qbm * (c_rtx_s - c_rtx_bm / kp_bm_rtx) -
+      qbm * (c_rtx_s - c_rtx_bm / kp_bone_marrow_rtx) -
       cl_rtx * c_rtx_s
     d/dt(tight) <- (1.0 - sigma_tight) * l1 * c_rtx_s - (1.0 - sigma_lymph) * l1 * c_rtx_ti
     d/dt(leaky) <- (1.0 - sigma_leaky) * l2 * c_rtx_s - (1.0 - sigma_lymph) * l2 * c_rtx_le
     d/dt(lymph) <- (1.0 - sigma_lymph) * (l1 * c_rtx_ti + l2 * c_rtx_le) - ltot * c_rtx_ly
-    d/dt(rtx_bm) <- qbm * (c_rtx_s - c_rtx_bm / kp_bm_rtx)
+    d/dt(rtx_bm) <- qbm * (c_rtx_s - c_rtx_bm / kp_bone_marrow_rtx)
 
     # Methylprednisolone (MP) IV prodrug PK (Supp S1.1 Eqs. 1-4)
     d/dt(mp_pro) <- -kbcv_mp * mp_pro
