@@ -10544,6 +10544,8 @@ navbar:
         href: articles/Danielak_2020_treosulfan_rat.html
       - text: "Treprostinil (Wu 2022)"
         href: articles/Wu_2022_treprostinil.html
+      - text: "TriamcinoloneAcetonide (FDA 2008)"
+        href: articles/FDA_2008_triamcinoloneAcetonide.html
       - text: "Triapine (Lee 2026)"
         href: articles/Lee_2026_triapine.html
       - text: "Triazolam (Okada 2024)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2008_triamcinoloneAcetonide
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
