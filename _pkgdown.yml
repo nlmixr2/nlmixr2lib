@@ -3692,6 +3692,8 @@ navbar:
         href: articles/Hughes_2025_ervogastat_clesacostat.html
       - text: "Erythromycin (Nielsen 2011)"
         href: articles/Nielsen_2011_antibacterial_efficacy.html
+      - text: "Erythropoietin (Frymoyer 2017)"
+        href: articles/Frymoyer_2017_erythropoietin.html
       - text: "Escitalopram (Areberg 2006)"
         href: articles/Areberg_2006_escitalopram.html
       - text: "Escitalopram (Feng 2011)"
@@ -12447,6 +12449,7 @@ articles:
   - articles/Fromage_2025_mycophenolic_acid
   - articles/Frymoyer_2013_gentamicin
   - articles/Frymoyer_2013_mycophenolic_acid
+  - articles/Frymoyer_2017_erythropoietin
   - articles/Frymoyer_2017_infliximab
   - articles/Fu_2019_paclitaxel_pbpk
   - articles/Fu_2021_vancomycin

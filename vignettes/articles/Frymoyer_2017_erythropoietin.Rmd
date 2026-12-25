@@ -1,0 +1,503 @@
+---
+title: "Erythropoietin (Frymoyer 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Erythropoietin (Frymoyer 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Frymoyer_2017_erythropoietin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Frymoyer_2017_erythropoietin"))$description`
+* Article: [Pediatr Res. 2017;81(6):865-872 (doi:10.1038/pr.2017.15)](https://doi.org/10.1038/pr.2017.15)
+* Open-access full text: [PMC5476365](https://pmc.ncbi.nlm.nih.gov/articles/PMC5476365/)
+
+# Population
+
+Frymoyer et al. (2017) pooled plasma recombinant human erythropoietin (Epo) concentration-time data from two multicenter US clinical trials in term neonates (>= 36 weeks gestational age, birth weight >= 1.8 kg) with moderate-to-severe perinatal hypoxic-ischemic encephalopathy (HIE) receiving therapeutic hypothermia (target temperature 33.5 degC for a planned 72 h): an open-label Phase I dose-escalation trial (NCT00719407; n = 24) and a randomized, double-blind, placebo-controlled Phase II trial (NCT01913340; n = 24 active-arm neonates enrolled, of whom 23 contributed PK samples after one neonate received a single dose prior to redirection of care). Overall, 47 neonates contributed 265 Epo plasma concentrations (0 below the limit of quantification; 1 outlier concentration recorded at the exact time of dose 4 was excluded).
+
+Baseline demographics are reported in Table 1 of Frymoyer (2017): gestational age was median 39 weeks in both studies (range 36-42 weeks in Phase I; 36-41 weeks in Phase II), birth weight was median 3.47 kg (range 1.92-4.08 kg) in Phase I and 3.39 kg (range 2.68-4.71 kg) in Phase II (typical neonate reference weight 3.4 kg), and 26 of 48 enrolled neonates (54.2%) were female (50% in Phase I, 58% in Phase II). All doses were administered intravenously over 5 minutes followed by normal saline flush, with the first dose given within 24 hours of birth. Phase I evaluated 250 (n = 3), 500 (n = 6), 1000 (n = 7), and 2500 (n = 8) U/kg every 48 h for up to 6 doses; Phase II administered 1000 U/kg every 24 h for 3 doses followed by every 48 h for 2 doses.
+
+Endogenous Epo concentrations in the Phase II placebo arm had a median of 12.2 U/L (IQR 8.9-42.6 U/L) and were subtracted from treated-patient concentrations at the closest sampling time before modeling; the authors reported that fitting raw concentrations yielded essentially identical parameters. The same population summary is available programmatically via `readModelDb("Frymoyer_2017_erythropoietin")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()` entry in `inst/modeldb/specificDrugs/Frymoyer_2017_erythropoietin.R`. The table below collects the complete source trace in one place for review.
+
+| Equation / parameter | Value | Source location |
+| --- | --- | --- |
+| `lcl` (`CL` at 3.4 kg) | `log(0.0289)` L/h (SE 4.5%; bootstrap 0.0288, 95% CI 0.0263-0.0317) | Frymoyer 2017 Table 2 and footnote 1 |
+| `lvc` (`V1` at 3.4 kg) | `log(0.250)` L (SE 4.1%; bootstrap 0.250, 95% CI 0.230-0.270) | Frymoyer 2017 Table 2 and footnote 2 |
+| `lvp` (`V2` at 3.4 kg) | `log(0.326)` L (SE 10.9%; bootstrap 0.328, 95% CI 0.266-0.408) | Frymoyer 2017 Table 2 and footnote 3 |
+| `lq` (`Q` at 3.4 kg) | `log(0.0308)` L/h (SE 13.5%; bootstrap 0.0315, 95% CI 0.0218-0.0398) | Frymoyer 2017 Table 2 and footnote 4 |
+| `e_wt_birth_cl_q` | `fixed(0.75)` (unitless) | Methods "Population Pharmacokinetic Analysis" and Table 2 footnotes 1 and 4 |
+| `e_wt_birth_vc_vp` | `fixed(1)` (unitless) | Methods "Population Pharmacokinetic Analysis" and Table 2 footnotes 2 and 3 |
+| `etalcl` (IIV on `CL`) | `0.03961` (`log(1 + 0.201^2)` from 20.1% CV, SE 32.4%; bootstrap 19.5%, 95% CI 9.6%-25.1%) | Table 2; Methods "exponential error model"; Results (IIV on `V1` removed) |
+| `propSd` | `0.351` (35.1% CV, SE 13.4%; bootstrap 35.0%, 95% CI 30.2%-39.4%) | Table 2; Results "proportional error model" |
+| `allom_cl <- (WT_BIRTH / 3.4)^e_wt_birth_cl_q` | Reference birth weight 3.4 kg | Table 2 footnotes 1 and 4 |
+| `allom_v <- (WT_BIRTH / 3.4)^e_wt_birth_vc_vp` | Reference birth weight 3.4 kg | Table 2 footnotes 2 and 3 |
+| `d/dt(central)` and `d/dt(peripheral1)` | Two-compartment linear IV ODEs | Results "Population Pharmacokinetic Analysis" (Delta OFV -157 vs 1-cmt; MM Km = 1,520,000 mU/mL) |
+| `Cc <- central / vc` | `U / L = U/L = mU/mL` | Methods (doses in U/kg, plasma Epo in mU/mL; Table 2 volumes in L) |
+
+# Virtual cohort
+
+Original individual patient data are not publicly available. To replicate Table 3 and Figure 2 across the four dosing regimens summarized in the paper, we simulate 200 virtual neonates per regimen (within the 200-participant-per-arm cap) with birth weights drawn from a truncated normal distribution centered on 3.4 kg (SD 0.45 kg, truncated to the observed cohort range 1.92-4.71 kg from Table 1). Each dose is infused intravenously over 5 minutes (`dur = 5/60` h) into the `central` compartment.
+
+We also construct a deterministic two-regimen event table for a typical 3.4 kg neonate to replicate Figure 3 of Frymoyer (2017) directly.
+
+```{r cohort}
+set.seed(201706)
+
+n_per_arm <- 200L
+
+rtrunc_wt <- function(n, mean = 3.4, sd = 0.45, lo = 1.92, hi = 4.71) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- stats::rnorm(n * 2L, mean = mean, sd = sd)
+    out <- c(out, cand[cand >= lo & cand <= hi])
+  }
+  out[seq_len(n)]
+}
+
+# Observation grid covering 0 to 168 h (7 days), resolving 5-min infusion peaks,
+# the clinical 0.5 h post-dose time point, and exact 24 h / 48 h / 168 h boundaries.
+make_obs_grid <- function(dose_times) {
+  t_base <- c(
+    0, 5 / 60, 0.25, 0.5, 1, 2, 3, 4, 6, 9, 12, 16, 20, 24,
+    seq(26, 48, by = 2),
+    seq(52, 168, by = 4)
+  )
+  t_around_doses <- unlist(lapply(dose_times, function(td) {
+    td + c(0, 5 / 60, 0.5, 1, 3, 6, 12)
+  }))
+  t_all <- sort(unique(c(t_base, t_around_doses)))
+  t_all[t_all >= 0 & t_all <= 168]
+}
+
+make_cohort <- function(n, dose_per_kg, dose_times, treatment, id_offset) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT_BIRTH = rtrunc_wt(n),
+    treatment = treatment
+  )
+
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      amt = dose_per_kg * WT_BIRTH,
+      dur = 5 / 60,
+      evid = 1L,
+      cmt = "central"
+    )
+
+  obs_times <- make_obs_grid(dose_times)
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+regimens <- list(
+  list(
+    label = "Phase I: 500 U/kg q48h",
+    dose_per_kg = 500,
+    dose_times = seq(0, 144, by = 48),
+    offset = 0L
+  ),
+  list(
+    label = "Phase I: 1000 U/kg q48h",
+    dose_per_kg = 1000,
+    dose_times = seq(0, 144, by = 48),
+    offset = 200L
+  ),
+  list(
+    label = "Phase I: 2500 U/kg q48h",
+    dose_per_kg = 2500,
+    dose_times = seq(0, 144, by = 48),
+    offset = 400L
+  ),
+  list(
+    label = "Phase II: 1000 U/kg q24h x3 then q48h x2",
+    dose_per_kg = 1000,
+    dose_times = c(0, 24, 48, 96, 144),
+    offset = 600L
+  )
+)
+
+events <- dplyr::bind_rows(lapply(regimens, function(r) {
+  make_cohort(
+    n = n_per_arm,
+    dose_per_kg = r$dose_per_kg,
+    dose_times = r$dose_times,
+    treatment = r$label,
+    id_offset = r$offset
+  )
+}))
+
+# Verify disjoint subject IDs across all four regimens
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+# Typical 3.4 kg neonate event table for Figure 3 (Phase I vs Phase II 1000 U/kg)
+make_typical_arm <- function(id, dose_times, treatment) {
+  doses <- tibble::tibble(
+    id = id,
+    WT_BIRTH = 3.4,
+    treatment = treatment,
+    time = dose_times,
+    amt = 1000 * 3.4,
+    dur = 5 / 60,
+    evid = 1L,
+    cmt = "central"
+  )
+  obs_times <- sort(unique(c(
+    seq(0, 168, by = 0.5),
+    unlist(lapply(dose_times, function(td) td + c(0, 5 / 60, 0.25, 0.5)))
+  )))
+  obs_times <- obs_times[obs_times <= 168]
+  obs <- tibble::tibble(
+    id = id,
+    WT_BIRTH = 3.4,
+    treatment = treatment,
+    time = obs_times,
+    amt = NA_real_,
+    dur = NA_real_,
+    evid = 0L,
+    cmt = "central"
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_typ <- dplyr::bind_rows(
+  make_typical_arm(1L, seq(0, 144, by = 48), "Phase I: 1000 U/kg q48h"),
+  make_typical_arm(2L, c(0, 24, 48, 96, 144), "Phase II: 1000 U/kg q24h x3 then q48h x2")
+)
+stopifnot(!anyDuplicated(unique(events_typ[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We load the packaged model via `readModelDb("Frymoyer_2017_erythropoietin")`, simulate the stochastic virtual cohort (with IIV on `CL`, keeping `treatment` and `WT_BIRTH` directly via `keep`), and run a deterministic typical-value simulation using `rxode2::zeroRe()`.
+
+```{r simulate}
+mod <- readModelDb("Frymoyer_2017_erythropoietin")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "WT_BIRTH"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+mod_typ <- rxode2::zeroRe(mod)
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_typ,
+  keep = c("treatment"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Numeric-integrator non-negativity and finiteness checks
+stopifnot(all(is.finite(sim$Cc)))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE)))
+stopifnot(all(is.finite(sim_typ$Cc)))
+stopifnot(all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc, na.rm = TRUE)))
+```
+
+# Replicate published figures
+
+## Figure 3: Typical 3.4 kg neonate concentration-time course
+
+```{r figure-3}
+# Replicates Figure 3 of Frymoyer (2017): predicted Epo concentration-time
+# course during the first week of therapy in a typical 3.4 kg neonate receiving
+# 1000 U/kg per Phase I (q48h, solid) and Phase II (q24h x3 then q48h, dashed).
+ggplot(
+  sim_typ,
+  aes(x = time / 24, y = pmax(Cc, 0), linetype = treatment, color = treatment)
+) +
+  geom_line(linewidth = 0.8) +
+  scale_linetype_manual(
+    values = c(
+      "Phase I: 1000 U/kg q48h" = "solid",
+      "Phase II: 1000 U/kg q24h x3 then q48h x2" = "dashed"
+    )
+  ) +
+  scale_x_continuous(breaks = 0:7) +
+  labs(
+    x = "Time (days)",
+    y = "Erythropoietin concentration (mU/mL)",
+    color = "Dosing schedule",
+    linetype = "Dosing schedule",
+    title = "Figure 3 -- Predicted Epo concentration-time course (typical 3.4 kg neonate)",
+    caption = "Replicates Figure 3 of Frymoyer et al. (2017). Both schedules converge by day 6."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+We compute individual exposure metrics using `PKNCA` with `treatment` as the grouping variable (`Cc ~ time | treatment + id`) and explicit unit declarations (`concu = "mU/mL"`, `timeu = "h"`, `doseu = "U"`). Three intervals match the paper's Table 3 endpoints:
+
+1. `0-24 h`: `Cmax` after the first dose (all regimens receive only their first dose in `[0, 24)` h).
+2. `0-48 h`: `AUC48h` (cumulative AUC during the first 48 hours of dosing).
+3. `0-168 h`: `AUC7d` (cumulative AUC during the first 7 days of dosing).
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee (for a 5-min IV infusion starting at t = 0, pre-dose Cc = 0)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mU/mL",
+  timeu = "h"
+)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "U"
+)
+
+intervals <- data.frame(
+  start = c(0, 0, 0),
+  end = c(24, 48, 168),
+  cmax = c(TRUE, FALSE, FALSE),
+  auclast = c(FALSE, TRUE, TRUE)
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_ind <- as.data.frame(nca_res$result) |>
+  dplyr::mutate(
+    interval = dplyr::case_when(
+      start == 0 & end == 24 ~ "0-24 h (1st dose)",
+      start == 0 & end == 48 ~ "0-48 h (AUC48h)",
+      start == 0 & end == 168 ~ "0-168 h (AUC7d)",
+      TRUE ~ paste0(start, "-", end, " h")
+    )
+  )
+```
+
+## Figure 2: Simulated AUC48h and Cmax by dosing regimen
+
+```{r figure-2, fig.height = 5}
+# Replicates Figure 2A and 2B of Frymoyer (2017): boxplots of AUC48h and
+# first-dose Cmax across the four regimens with neuroprotective target lines
+# (AUC48h = 140,000 mU*h/mL; Cmax = 10,000 mU/mL).
+reg_levels <- c(
+  "Phase I: 500 U/kg q48h",
+  "Phase I: 1000 U/kg q48h",
+  "Phase I: 2500 U/kg q48h",
+  "Phase II: 1000 U/kg q24h x3 then q48h x2"
+)
+reg_short <- c(
+  "Phase I: 500 U/kg q48h" = "500 q48h",
+  "Phase I: 1000 U/kg q48h" = "1000 q48h",
+  "Phase I: 2500 U/kg q48h" = "2500 q48h",
+  "Phase II: 1000 U/kg q24h x3 then q48h x2" = "1000 q24h"
+)
+
+fig2_df <- nca_ind |>
+  dplyr::filter(
+    (PPTESTCD == "auclast" & end == 48) |
+      (PPTESTCD == "cmax" & end == 24)
+  ) |>
+  dplyr::mutate(
+    panel = ifelse(
+      PPTESTCD == "auclast",
+      "A. AUC48h (mU*h/mL)",
+      "B. Cmax after 1st dose (mU/mL)"
+    ),
+    regimen = factor(reg_short[treatment], levels = unname(reg_short[reg_levels]))
+  )
+
+targets_df <- tibble::tibble(
+  panel = c("A. AUC48h (mU*h/mL)", "B. Cmax after 1st dose (mU/mL)"),
+  target = c(140000, 10000)
+)
+
+ggplot(fig2_df, aes(x = regimen, y = PPORRES)) +
+  geom_boxplot(fill = "grey85", outlier.size = 0.8) +
+  geom_hline(
+    data = targets_df,
+    aes(yintercept = target),
+    linetype = "dashed",
+    color = "firebrick"
+  ) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Dosing regimen (U/kg)",
+    y = "Exposure",
+    title = "Figure 2 -- Simulated AUC48h and first-dose Cmax by Epo regimen",
+    caption = "Replicates Figure 2 of Frymoyer et al. (2017). Dashed lines mark neuroprotective targets (140,000 mU*h/mL and 10,000 mU/mL)."
+  ) +
+  theme_bw()
+```
+
+## Comparison against published NCA
+
+Table 3 of Frymoyer (2017) reports median (IQR) `Cmax` after the first dose, `AUC48h`, and `AUC7d` for each dosing regimen. The table below compares the simulated PKNCA medians directly against the published Table 3 medians using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~interval, ~PPTESTCD, ~PPORRES,
+  "Phase I: 500 U/kg q48h", "0-24 h (1st dose)", "cmax", 6844,
+  "Phase I: 1000 U/kg q48h", "0-24 h (1st dose)", "cmax", 13851,
+  "Phase I: 2500 U/kg q48h", "0-24 h (1st dose)", "cmax", 30691,
+  "Phase II: 1000 U/kg q24h x3 then q48h x2", "0-24 h (1st dose)", "cmax", 12730,
+  "Phase I: 500 U/kg q48h", "0-48 h (AUC48h)", "auclast", 48280,
+  "Phase I: 1000 U/kg q48h", "0-48 h (AUC48h)", "auclast", 114180,
+  "Phase I: 2500 U/kg q48h", "0-48 h (AUC48h)", "auclast", 266260,
+  "Phase II: 1000 U/kg q24h x3 then q48h x2", "0-48 h (AUC48h)", "auclast", 191300,
+  "Phase I: 500 U/kg q48h", "0-168 h (AUC7d)", "auclast", 210950,
+  "Phase I: 1000 U/kg q48h", "0-168 h (AUC7d)", "auclast", 483830,
+  "Phase I: 2500 U/kg q48h", "0-168 h (AUC7d)", "auclast", 1107500,
+  "Phase II: 1000 U/kg q24h x3 then q48h x2", "0-168 h (AUC7d)", "auclast", 541610
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ind,
+  reference = published,
+  by = c("treatment", "interval"),
+  units = c(cmax = "mU/mL", auclast = "mU*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published (Table 3 of Frymoyer 2017) Epo exposure medians across dosing regimens. * differs from reference by > 20%.",
+  align = c("l", "l", "l", "r", "r", "r")
+)
+
+# Assert all 12 regimen x metric comparisons fall well inside the 20% tolerance
+# (deterministic 3.4 kg typical values sit within 1%-11% across all 12 cells;
+# 20% leaves generous headroom across any Monte Carlo draw and solver thread count).
+pct_vals <- as.numeric(gsub("[%\\*]", "", cmp$`% diff`))
+stopifnot(length(pct_vals) == 12L, all(is.finite(pct_vals)), all(abs(pct_vals) < 20))
+```
+
+All 12 simulated-versus-published comparisons agree within 20% of the published Table 3 medians (no starred rows). In particular, the Phase II target regimen (1000 U/kg every 24 h for 3 doses followed by every 48 h for 2 doses; n = 23 in the clinical study) matches published `AUC48h` and `AUC7d` within a few percent.
+
+## Neuroprotective target attainment and 0.5 h sampling check
+
+Frymoyer (2017) evaluated the proportion of neonates achieving the rat neuroprotective targets `AUC48h >= 140,000 mU*h/mL` and `Cmax >= 10,000 mU/mL`. In the clinical cohort, 0/7 neonates (0%) on Phase I 1000 U/kg q48h reached `AUC48h >= 140,000 mU*h/mL`, whereas 23/23 (100%) on Phase II 1000 U/kg q24h achieved it. Because clinical blood draws began at 0.5 h post-dose while the continuous 5-minute IV infusion peaks at 5 min (0.083 h), we also summarize the simulated median concentration at `0.5 h` alongside the true end-of-infusion `Cmax`.
+
+```{r target-attainment}
+c05_summary <- sim |>
+  dplyr::filter(abs(time - 0.5) < 1e-6) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    c05_median = stats::median(Cc, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+pta_summary <- nca_ind |>
+  dplyr::filter(
+    (PPTESTCD == "auclast" & end == 48) |
+      (PPTESTCD == "cmax" & end == 24)
+  ) |>
+  dplyr::mutate(
+    metric = ifelse(PPTESTCD == "auclast", "auc48", "cmax")
+  ) |>
+  dplyr::select(id, treatment, metric, PPORRES) |>
+  tidyr::pivot_wider(names_from = metric, values_from = PPORRES) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    pct_auc48_target = 100 * mean(auc48 >= 140000),
+    pct_cmax_target = 100 * mean(cmax >= 10000),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(c05_summary, by = "treatment") |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = reg_levels)
+  ) |>
+  dplyr::arrange(treatment) |>
+  dplyr::mutate(
+    treatment = as.character(treatment),
+    pct_auc48_target = round(pct_auc48_target, 1),
+    pct_cmax_target = round(pct_cmax_target, 1),
+    c05_median = round(c05_median, 0)
+  )
+
+pta_summary |>
+  dplyr::rename(
+    "Dosing regimen" = treatment,
+    "AUC48h >= 140,000 (%)" = pct_auc48_target,
+    "Cmax >= 10,000 (%)" = pct_cmax_target,
+    "Simulated median C(0.5 h) (mU/mL)" = c05_median
+  ) |>
+  knitr::kable(
+    caption = "Simulated neuroprotective target attainment and 0.5 h post-dose Epo concentration by dosing regimen (n = 200 virtual neonates per arm).",
+    align = c("l", "r", "r", "r")
+  )
+
+# Confirm the paper's core dosing contrast: Phase I 1000 U/kg q48h rarely reaches
+# AUC48h >= 140,000 mU*h/mL (typical 103,707, <10% PTA), while Phase II 1000 U/kg
+# q24h achieves it consistently (typical 187,485, >80% PTA; observed 0/7 vs 23/23).
+pta_ph1_1000 <- pta_summary$pct_auc48_target[
+  pta_summary$treatment == "Phase I: 1000 U/kg q48h"
+]
+pta_ph2_1000 <- pta_summary$pct_auc48_target[
+  pta_summary$treatment == "Phase II: 1000 U/kg q24h x3 then q48h x2"
+]
+stopifnot(length(pta_ph1_1000) == 1L, pta_ph1_1000 < 20)
+stopifnot(length(pta_ph2_1000) == 1L, pta_ph2_1000 > 80)
+```
+
+# Assumptions and deviations
+
+- **Virtual birth weight distribution.** Individual patient birth weights were not published; the virtual cohort draws birth weights from a truncated normal distribution (mean 3.4 kg, SD 0.45 kg, truncated to 1.92-4.71 kg) approximating the Phase I and Phase II medians and ranges in Table 1.
+- **Infusion duration.** Epo was administered as a 5-minute IV infusion (`dur = 5/60` h) followed by normal saline flush (Methods "Erythropoietin Administration"). Rather than hard-coding infusion duration in the model file, `dur = 5/60` is supplied in the simulation event tables so users can simulate arbitrary IV infusion durations or boluses.
+- **Observed vs. end-of-infusion `Cmax`.** Table 3 reports the maximum *observed* concentration after the first dose, with clinical sampling starting at 0.5 h post-dose, whereas the continuous 5-minute IV infusion peaks at 0.083 h (5 min). Because both the 5-minute peak (~13,466 mU/mL at 1000 U/kg for a 3.4 kg neonate) and the 0.5 h concentration (~12,206 mU/mL) agree closely with the Table 3 medians (13,851 mU/mL in Phase I and 12,730 mU/mL in Phase II), both are reported above.
+- **Endogenous erythropoietin baseline.** Before NONMEM modeling, the authors subtracted the median placebo-group endogenous Epo concentration (overall median 12.2 U/L, IQR 8.9-42.6 U/L) at the closest sampling time point; the packaged model therefore represents exogenous Epo without an additive baseline term. The authors noted that fitting raw concentrations produced essentially identical parameter estimates.
+- **Linear vs. nonlinear elimination.** Michaelis-Menten elimination was tested during model development (`Km = 1,520,000 mU/mL`, far above observed concentrations) and reduced to linear first-order elimination across the studied high-dose range (250-2500 U/kg).
+- **Online supplementary material.** The article cites an online supplementary file (`NIHMS849261-supplement-supp_figs.pdf`) containing only diagnostic plots (Supplementary Figures S1-S3: goodness-of-fit, individual observed vs. predicted profiles, and NPDE diagnostics) and no model parameters, equations, or control stream; all model specifications are sourced from the main article.
+- **Errata check.** PubMed (PMID 28099423), Crossref (`doi:10.1038/pr.2017.15`), and EuropePMC were checked on 2026-12-25; no errata, corrigenda, or author corrections were found.
