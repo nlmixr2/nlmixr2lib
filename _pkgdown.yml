@@ -5332,6 +5332,8 @@ navbar:
         href: articles/Fimbo_2023_ivermectin.html
       - text: "Ivermectin (Gwee 2020)"
         href: articles/Gwee_2020_ivermectin.html
+      - text: "Ivermectin (Kobylinski 2017)"
+        href: articles/Kobylinski_2017_ivermectin.html
       - text: "Ivermectin estimatedExponents (Gwee 2020)"
         href: articles/Gwee_2020_ivermectin.html
       - text: "Ivermectin pbpk (Jermain 2020)"
@@ -13099,6 +13101,7 @@ articles:
   - articles/Knights_2015_aripiprazole
   - articles/Kobuchi_2021_oxaliplatin_rat
   - articles/Kobuchi_2025_dapagliflozin
+  - articles/Kobylinski_2017_ivermectin
   - articles/Koele_2024_tb_bacterialload
   - articles/Koele_2025_bedaquiline_QTc
   - articles/Koele_2025_btz043
