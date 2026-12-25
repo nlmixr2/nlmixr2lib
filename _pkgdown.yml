@@ -8594,6 +8594,8 @@ navbar:
         href: articles/Gallo_2021_remdesivir_pbpk.html
       - text: "Remifentanil (Choi 2011)"
         href: articles/Choi_2011_remifentanil.html
+      - text: "Remifentanil (FDA 1996)"
+        href: articles/FDA_1996_remifentanil.html
       - text: "Remifentanil (Traynard 2020)"
         href: articles/Traynard_2020_remifentanil.html
       - text: "Remifentanil (Yang 2017)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_1996_remifentanil
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
