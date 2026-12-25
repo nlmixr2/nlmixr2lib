@@ -6330,12 +6330,16 @@ navbar:
         href: articles/Soeorg_2026_meropenem_colistin_polymyxinB.html
       - text: "Meropenem elf mouse (Fratoni 2025)"
         href: articles/Fratoni_2025_humanized_exposures_mouse.html
+      - text: "Meropenem elimination qsp (Spalding 2018)"
+        href: articles/Spalding_2018_meropenem_qsp.html
       - text: "Meropenem pbpk (Yang 2024)"
         href: articles/Yang_2024_meropenem_pbpk.html
       - text: "Meropenem plasma mouse (Fratoni 2025)"
         href: articles/Fratoni_2025_humanized_exposures_mouse.html
       - text: "Meropenem qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
+      - text: "Meropenem recovery qsp (Spalding 2018)"
+        href: articles/Spalding_2018_meropenem_qsp.html
       - text: "Meropenem tobramycin PAO1 (Landersdorfer 2018)"
         href: articles/Landersdorfer_2018_meropenem_tobramycin.html
       - text: "Meropenem tobramycin PAOmutS (Landersdorfer 2018)"
@@ -14357,6 +14361,7 @@ articles:
   - articles/Sou_2019_quorumSensingInhibitors
   - articles/Sou_2026_siremadlin
   - articles/Soy_2015_benznidazole
+  - articles/Spalding_2018_meropenem_qsp
   - articles/Spinosa_2021_anti_nkg2a_qsp
   - articles/Spinosa_2026_bispecific_mpbpk
   - articles/Sridharan_2019_primaquine

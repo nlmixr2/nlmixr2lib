@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Spalding 2018 meropenem in vitro QSP models (`Spalding_2018_meropenem_elimination_qsp` and `Spalding_2018_meropenem_recovery_qsp`; [doi:10.1371/journal.pcbi.1006012](https://doi.org/10.1371/journal.pcbi.1006012)) -- four-ODE mechanistic model of rod-to-spherical morphological transition in *Pseudomonas aeruginosa* PA1008 under meropenem exposure (parameter sets Theta1 and Theta2).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
