@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zozaya 2013 doxycycline long-acting oral pastes (poloxamer and beta-cyclodextrin) ([doi:10.1186/1751-0147-55-21](https://doi.org/10.1186/1751-0147-55-21)) -- healthy non-fasted adult horses.
+- Add Le 2013 vancomycin ([doi:10.1097/INF.0b013e318286378e](https://doi.org/10.1097/INF.0b013e318286378e)) -- hospitalised children aged 3 months to 21 years.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
