@@ -4308,6 +4308,8 @@ navbar:
         href: articles/Cao_2013_GNbAC1.html
       - text: "GRMS55 mouse (Swierczek 2021)"
         href: articles/Swierczek_2021_GRMS55_mouse.html
+      - text: "GSK3532795 (Hwang 2017)"
+        href: articles/Hwang_2017_GSK3532795.html
       - text: "Ga68hadotatate (Siebinga 2023)"
         href: articles/Siebinga_2023_hadotatate.html
       - text: "Gabapentin (AlZubaydi 2024)"
@@ -12808,6 +12810,7 @@ articles:
   - articles/HuttonSmith_2018_ranibizumab
   - articles/Huygens_2024_antiSarsCov2IgG
   - articles/Huynh_2026_VRC07523LS
+  - articles/Hwang_2017_GSK3532795
   - articles/Hwang_2022_tremelimumab
   - articles/Hwang_2023_carvedilol
   - articles/Hwang_2023_monalizumab
