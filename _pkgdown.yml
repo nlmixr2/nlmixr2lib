@@ -1434,6 +1434,8 @@ navbar:
         href: articles/Powderly_2021_budigalimab.html
       - text: "Bumetanide pbpk (Gu 2025)"
         href: articles/Gu_2025_heart_failure_pbpk.html
+      - text: "Bupivacaine (FDA 1996)"
+        href: articles/FDA_1996_ropivacaine_bupivacaine.html
       - text: "Buprenorphine (Bjornsson 2023)"
         href: articles/Bjornsson_2023_buprenorphine.html
       - text: "Buprenorphine (Gu 2023)"
@@ -9000,6 +9002,8 @@ navbar:
         href: articles/Kaikousidis_2024_ropinirole.html
       - text: "Ropinirole misspecified (Kaikousidis 2024)"
         href: articles/Kaikousidis_2024_ropinirole.html
+      - text: "Ropivacaine (FDA 1996)"
+        href: articles/FDA_1996_ropivacaine_bupivacaine.html
       - text: "Ropivacaine (Ling 2025)"
         href: articles/Ling_2025_ropivacaine.html
       - text: "Ropivacaine (Ollier 2015)"
@@ -12349,6 +12353,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_1996_ropivacaine_bupivacaine
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
