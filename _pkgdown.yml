@@ -316,6 +316,10 @@ navbar:
         href: articles/Lutz_2026_aficamten.html
       - text: "Aficamten lvot gradient valsalva (Lutz 2026)"
         href: articles/Lutz_2026_aficamten.html
+      - text: "AflatoxinB1 human pbpk (GilbertSandoval 2020)"
+        href: articles/GilbertSandoval_2020_aflatoxinB1.html
+      - text: "AflatoxinB1 rat pbpk (GilbertSandoval 2020)"
+        href: articles/GilbertSandoval_2020_aflatoxinB1.html
       - text: "Aflibercept (Bihorel 2026)"
         href: articles/Bihorel_2026_aflibercept.html
       - text: "Aflibercept (Thai 2011)"
@@ -16445,6 +16449,7 @@ articles:
   - articles/Gidal_2018_eslicarbazepine_exposure_response
   - articles/Gijsen_2021_meropenem
   - articles/Gijsen_2022_meropenem
+  - articles/GilbertSandoval_2020_aflatoxinB1
   - articles/Gilkey_2015_DiRnanoparticle
   - articles/Gilliot_2022_tranexamicAcid
   - articles/Girard_2012_pimasertib

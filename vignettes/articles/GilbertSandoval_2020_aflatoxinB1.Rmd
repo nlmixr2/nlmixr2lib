@@ -1,0 +1,802 @@
+---
+title: "Aflatoxin B1 rat and human PBK models (Gilbert-Sandoval 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aflatoxin B1 rat and human PBK models (Gilbert-Sandoval 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article validates the two species-specific whole-body physiologically
+based kinetic (PBK) models for oral aflatoxin B1 (AFB1) published by
+Gilbert-Sandoval, Wesseling, and Rietjens (2020):
+
+* Rat model (`GilbertSandoval_2020_aflatoxinB1_rat_pbpk`):
+  `r rxode2::rxode(readModelDb("GilbertSandoval_2020_aflatoxinB1_rat_pbpk"))$description`
+* Human model (`GilbertSandoval_2020_aflatoxinB1_human_pbpk`):
+  `r rxode2::rxode(readModelDb("GilbertSandoval_2020_aflatoxinB1_human_pbpk"))$description`
+* Citation: `r rxode2::rxode(readModelDb("GilbertSandoval_2020_aflatoxinB1_rat_pbpk"))$reference`
+* Article: [Mol Nutr Food Res 2020;64(13):2000063](https://doi.org/10.1002/mnfr.202000063)
+* Open-access full text and supplements: [PMC7379280](https://pmc.ncbi.nlm.nih.gov/articles/PMC7379280/)
+
+No published erratum or correction notice is present in the PMC XML record as
+of 2026-12-25.
+
+# Population
+
+Both models are deterministic, bottom-up in vitro-to-in vivo extrapolation
+(IVIVE) PBK models constructed from published physiological reference values
+(Brown et al. 1997), quantitative property-property relationship (QPPR)
+tissue:blood partition coefficients (DeJongh et al. 1997), and in vitro hepatic
+metabolism parameters. Neither model was fitted to individual-level in vivo PK
+data, so neither carries inter-individual variability (IIV) or residual error.
+
+* **Rat** (`GilbertSandoval_2020_aflatoxinB1_rat_pbpk`): parameterized for a
+  0.250 kg reference rat (Table S1). Hepatic clearance kinetics (Michaelis-Menten
+  total AFB1 conversion) come from liver S9 incubations of 28-day-old F344 rats
+  (Roebuck and Wogan 1977; Table 1), scaled with 125 mg S9 protein per g liver
+  (Chiu and Ginsberg 2011). Model evaluation used oral kinetic data in male
+  Sprague-Dawley rats (Table S2): 0.5 mg/kg bw in 200 g rats (Han et al. 2012)
+  and 0.6 mg/kg bw in 245 g rats (Coulombe and Sharma 1985), converting plasma
+  concentrations to whole blood by the factor 0.6.
+* **Human** (`GilbertSandoval_2020_aflatoxinB1_human_pbpk`): parameterized for
+  a 70 kg reference adult for reverse dosimetry and sensitivity analysis
+  (Table S1). Hepatic clearance kinetics follow two parallel Hill (sigmoidal)
+  pathways -- detoxification to aflatoxin Q1 (AFQ1) and bioactivation to
+  AFB1-8,9-epoxide (AFBO) -- using geometric mean kinetic constants across 13
+  human liver microsome donors (Kamdem et al. 2006; Table 1), scaled with
+  39.46 mg microsomal protein per g liver (Zhang et al. 2015). Model evaluation
+  used oral microdose data (30 ng 14C-AFB1) from 4 healthy adult volunteers
+  (3 male, 1 female; age 32-65 years; weights 81.6, 89.4, 62.6, and 96.2 kg;
+  mean 82.4 kg; Jubert et al. 2009; Table S3), converting plasma concentrations
+  to whole blood by the factor 0.55.
+
+The same population metadata are stored programmatically in
+`rxode2::rxode(readModelDb("GilbertSandoval_2020_aflatoxinB1_rat_pbpk"))$population`
+and
+`rxode2::rxode(readModelDb("GilbertSandoval_2020_aflatoxinB1_human_pbpk"))$population`.
+
+# Source trace
+
+Every parameter value in `ini()` carries an in-file trailing source comment in
+`inst/modeldb/specificDrugs/GilbertSandoval_2020_aflatoxinB1_rat_pbpk.R` and
+`inst/modeldb/specificDrugs/GilbertSandoval_2020_aflatoxinB1_human_pbpk.R`. The
+tables below consolidate all parameters and ODE equations for audit.
+
+## Parameter provenance
+
+| Parameter | Rat value | Human value | Units | Source location |
+|---|---|---|---|---|
+| `WT` (covariate, `BW`) | 0.250 (ref) | 70 (ref) / 82.4 (eval) | kg | Table S1; SI1 `BW`; Table S3 |
+| `fv_liver` (`VLc`) | 0.034 | 0.026 | fraction | Table S1 (3.4% / 2.6%); SI1 `VLc` |
+| `fv_fat` (`VFc`) | 0.07 | 0.214 | fraction | Table S1 (7.0% / 21.4%); SI1 `VFc` |
+| `fv_kidney` (`VKc`) | 0.007 | 0.004 | fraction | Table S1 (0.7% / 0.4%); SI1 `VKc` |
+| `fv_rapidly_perfused` (`VRc`) | 0.088 | 0.005 (code; Table S1: 0.050) | fraction | SI1 `VRc`; Table S1 (8.8% / 5.0%; see Assumptions and deviations) |
+| `fv_slowly_perfused` (`VSc`) | 0.727 | 0.627 | fraction | Table S1 (72.7% / 62.7%); SI1 `VSc` |
+| `fv_blood` (`VBc`) | 0.074 | 0.079 | fraction | Table S1 (7.4% / 7.9%); SI1 `VBc` |
+| `qc_per_kg` | 15 | 15 | L/h/kg^0.74 | Table S1; SI1 `QC = 15*BW^0.74` |
+| `e_wt_flow` | 0.74 | 0.74 | unitless | Table S1; SI1 `BW^0.74` |
+| `fq_liver` (`QLc`) | 0.25 | 0.227 | fraction | Table S1 (25.0% / 22.7%); SI1 `QLc` |
+| `fq_fat` (`QFc`) | 0.07 | 0.052 | fraction | Table S1 (7.0% / 5.2%); SI1 `QFc` |
+| `fq_kidney` (`QKc`) | 0.141 | 0.175 | fraction | Table S1 (14.1% / 17.5%); SI1 `QKc` |
+| `fq_rapidly_perfused` (`QRc`) | 0.371 | 0.298 | fraction | Table S1 (37.1% / 29.8%); SI1 `QRc` |
+| `fq_slowly_perfused` (`QSc`) | 0.168 | 0.248 | fraction | Table S1 (16.8% / 24.8%); SI1 `QSc` |
+| `lkst` (`ksto`) | log(2.8) | log(2.8) | 1/h | SI1 `ksto = 2.8` (Louisse et al. 2015) |
+| `lktr` (`kin`) | log(4.17) | log(2.19) | 1/h | SI1 `kin` (Louisse et al. 2015) |
+| `lka` (`ka`) | log(5.84) | log(5.05) | 1/h | Methods; SI1 `ka` (Ramos & Hernandez 1996 / Jubert et al. 2009) |
+| `lkfec` (`kfe`) | log(0.0198) | log(0.02) | 1/h | SI1 `kfe` (Zhang et al. 2018 / Louisse et al. 2015) |
+| `v_intestine_sub` (`Vdd`) | 0.0012 | 1.29 | L | SI1 `Vdd` (Louisse et al. 2015) |
+| `lkp_liver` (`PL`) | log(0.98) | log(1.07) | unitless | Table S1; SI1 `PL` (DeJongh et al. 1997) |
+| `lkp_fat` (`PF`) | log(5.23) | log(11.08) | unitless | Table S1; SI1 `PF` |
+| `lkp_kidney` (`PK`) | log(0.98) | log(0.99) | unitless | Table S1; SI1 `PK` |
+| `lkp_rapidly_perfused` (`PR`) | log(0.98) | log(1.07) | unitless | Table S1; SI1 `PR` |
+| `lkp_slowly_perfused` (`PS`) | log(0.51) | log(1.02) | unitless | Table S1; SI1 `PS` |
+| `s9pl` (`S9PL`) | 125 | -- | mg/g | Methods; SI1 `S9PL = 125*1000` mg/kg liver |
+| `vmax_afb1_s9` (`VmaxAFB1c`) | 0.0027 | -- | umol/min/mg | Table 1; SI1 `VmaxAFB1c` |
+| `lkm` (`KmAFB1`) | log(13) | -- | umol/L | Table 1; SI1 `KmAFB1` |
+| `mpl` (`MPL`) | -- | 39.46 | mg/g | Methods; SI1 `MPL = 39.46*1000` mg/kg liver |
+| `vmax_afq1_mic` (`VmaxAFQ1c`) | -- | 0.003469 | umol/min/mg | Table 1; SI1 `VmaxAFQ1c` |
+| `s50_afq1` (`S50AFQ1`) | -- | 427 | umol/L | Table 1; SI1 `S50AFQ1` |
+| `hill_afq1` (`nAFQ1`) | -- | 1.2 | unitless | Table 1; SI1 `nAFQ1` |
+| `vmax_afbo_mic` (`VmaxAFBOc`) | -- | 0.000542 | umol/min/mg | Table 1; SI1 `VmaxAFBOc` |
+| `s50_afbo` (`S50AFBO`) | -- | 197 | umol/L | Table 1; SI1 `S50AFBO` |
+| `hill_afbo` (`nAFBO`) | -- | 1.1 | unitless | Table 1; SI1 `nAFBO` |
+| `mw` (`MW`) | 312.27 | 312.27 | g/mol | SI1 `MW = 312.27` |
+| `fub_blood` | 0.16 | 0.16 | fraction | Methods Eq. 1; Table S7 footnote a |
+
+## Equations and dimensional analysis
+
+All compartment states hold amounts of AFB1 (or cumulative metabolized AFB1) in
+`umol`, time is in `h`, volumes are in `L` (with `1 kg tissue = 1 L`), flows
+are in `L/h`, and concentrations are in `umol/L` (`uM`).
+
+| Equation / derived term | Expression | Dimensional check | Source location |
+|---|---|---|---|
+| Tissue volumes `v_<t>` | `fv_<t> * WT` | `[fraction] * [kg] = [L]` (density 1 kg/L) | SI1 `VL..VB` |
+| Cardiac output `qc` | `qc_per_kg * WT^0.74` | `[L/h/kg^0.74] * [kg^0.74] = [L/h]` | Table S1; SI1 `QC` |
+| Tissue flows `q_<t>` | `fq_<t> * qc` | `[fraction] * [L/h] = [L/h]` | SI1 `QL..QS` |
+| Intestinal uptake `kabin * c_in` | `(ka * v_intestine_sub) * (transit_i / v_intestine_sub)` | `[1/h * L] * [umol/L] = [umol/h]` | SI1 `kabin1..7 * Cin1..7` |
+| Whole-liver Vmax (rat) | `vmax_afb1_s9 * 60 * (s9pl * 1000) * v_liver` | `[umol/min/mg] * [min/h] * [mg/kg] * [kg] = [umol/h]` | SI1 `VMaxAFB1` |
+| Whole-liver Vmax (human) | `vmax_*_mic * 60 * (mpl * 1000) * v_liver` | `[umol/min/mg] * [min/h] * [mg/kg] * [kg] = [umol/h]` | SI1 `VmaxAFQ1`, `VmaxAFBO` |
+| Rat metabolism `r_metab` | `vmax_afb1 * cv_liver / (km_afb1 + cv_liver)` | `[umol/h] * [uM] / [uM] = [umol/h]` | Eq. 2; SI1 `AMAFB1'` |
+| Human metabolism `r_afq1`, `r_afbo` | `vmax * cv_liver^n / (s50^n + cv_liver^n)` | `[umol/h] * [uM^n] / [uM^n] = [umol/h]` | Eq. 3; SI1 `AMAFQ1'`, `AMAFBO'` |
+| `d/dt(stomach)` | `-kst * stomach` | `[1/h] * [umol] = [umol/h]` | SI1 `Ast'` |
+| `d/dt(transit1..7)` | `inflow - ktr * transit_i - kabin * c_in_i` | `[umol/h]` | SI1 `Ain1'..Ain7'` |
+| `d/dt(colon)`, `d/dt(a_feces)` | `ktr * transit7 - kfec * colon`; `kfec * colon` | `[umol/h]` | SI1 `Aco'`, `AFe'` |
+| `d/dt(a_liver)` | `q_liver*(c_blood - cv_liver) + sum(kabin*c_in) - r_metab` | `[L/h * umol/L] + [umol/h] - [umol/h] = [umol/h]` | SI1 `AL'` |
+| `d/dt(a_fat..a_slowly_perfused)` | `q_<t> * (c_blood - cv_<t>)` | `[L/h] * [umol/L] = [umol/h]` | SI1 `AF'`, `AK'`, `AR'`, `AS'` |
+| `d/dt(a_blood)` | `sum(q_<t> * cv_<t>) - qc * c_blood` | `[L/h] * [umol/L] = [umol/h]` | SI1 `AB'` |
+| Mass concentration `Cc_ngml` | `c_blood * mw` | `[umol/L] * [g/mol] = [ug/L] = [ng/mL]` | SI1 `MW = 312.27` |
+| Unbound liver blood `Cliver_venous_free` | `cv_liver * fub_blood` | `[umol/L] * [fraction] = [umol/L]` | Eq. 1 |
+
+# Simulation and mass-balance verification
+
+Because both PBK models are deterministic (no random effects), we simulate
+exact typical-value concentration-time trajectories matching the evaluation
+scenarios in Figure 3 of Gilbert-Sandoval et al. (2020) and verify exact mass
+conservation across all ODE states.
+
+```{r simulate-eval}
+mod_rat <- rxode2::rxode(readModelDb("GilbertSandoval_2020_aflatoxinB1_rat_pbpk"))
+mod_hum <- rxode2::rxode(readModelDb("GilbertSandoval_2020_aflatoxinB1_human_pbpk"))
+
+mw_afb1 <- 312.27
+
+# Helper to build a single oral-dose event table (evid=1 into stomach,
+# observations on ODE state a_blood).
+make_oral_events <- function(dose_mgkg, wt_kg, times, treatment, id = 1L) {
+  amt_umol <- dose_mgkg * 1e-3 / mw_afb1 * 1e6 * wt_kg
+  doses <- tibble::tibble(
+    id = id,
+    time = 0,
+    amt = amt_umol,
+    evid = 1L,
+    cmt = "stomach",
+    WT = wt_kg,
+    treatment = treatment
+  )
+  obs <- tibble::tibble(
+    id = id,
+    time = times,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "a_blood",
+    WT = wt_kg,
+    treatment = treatment
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Rat evaluation: 0.5 mg/kg bw oral, WT = 0.250 kg, 0-24 h (Figure 3A)
+times_rat <- sort(unique(c(seq(0, 3, by = 0.01), seq(3, 24, by = 0.1))))
+ev_rat <- make_oral_events(
+  dose_mgkg = 0.5,
+  wt_kg = 0.250,
+  times = times_rat,
+  treatment = "Rat 0.5 mg/kg",
+  id = 1L
+)
+sim_rat <- rxode2::rxSolve(
+  mod_rat,
+  events = ev_rat,
+  keep = c("WT", "treatment"),
+  atol = 1e-12,
+  rtol = 1e-10
+) |>
+  as.data.frame()
+if (is.null(sim_rat$id)) sim_rat$id <- 1L
+
+# Human evaluation: 0.374 ng/kg bw (SI1 ODOSEmg = 3.74e-7 mg/kg) and
+# 30 ng / 82.4 kg = 0.364 ng/kg bw, WT = 82.4 kg, 0-8 h (Figure 3B)
+times_hum <- sort(unique(c(seq(0, 2, by = 0.01), seq(2, 8, by = 0.05))))
+ev_hum <- dplyr::bind_rows(
+  make_oral_events(
+    dose_mgkg = 0.000000374,
+    wt_kg = 82.4,
+    times = times_hum,
+    treatment = "Human 0.374 ng/kg (SI1)",
+    id = 1L
+  ),
+  make_oral_events(
+    dose_mgkg = 30e-6 / 82.4,
+    wt_kg = 82.4,
+    times = times_hum,
+    treatment = "Human 30 ng / 82.4 kg",
+    id = 2L
+  )
+)
+stopifnot(!anyDuplicated(unique(ev_hum[, c("id", "time", "evid")])))
+
+sim_hum <- rxode2::rxSolve(
+  mod_hum,
+  events = ev_hum,
+  keep = c("WT", "treatment"),
+  atol = 1e-14,
+  rtol = 1e-12
+) |>
+  as.data.frame()
+
+# Verify completeness, non-negativity (with relative numeric floor), and mass balance
+stopifnot(!anyNA(sim_rat$Cc), !anyNA(sim_hum$Cc))
+stopifnot(all(sim_rat$Cc >= -1e-6 * max(sim_rat$Cc)))
+stopifnot(all(sim_hum$Cc >= -1e-6 * max(sim_hum$Cc)))
+
+dose_rat_umol <- 0.5 * 1000 / mw_afb1 * 0.250
+dose_hum_umol <- 0.000000374 * 1000 / mw_afb1 * 82.4
+mb_err_rat <- max(abs(sim_rat$Amass - dose_rat_umol)) / dose_rat_umol
+mb_err_hum <- sim_hum |>
+  dplyr::filter(id == 1L) |>
+  dplyr::summarise(err = max(abs(Amass - dose_hum_umol)) / dose_hum_umol) |>
+  dplyr::pull(err)
+
+stopifnot(mb_err_rat < 1e-10, mb_err_hum < 1e-10)
+
+tibble::tibble(
+  Species = c("Rat (17 states)", "Human (18 states)"),
+  "Dose (umol)" = c(dose_rat_umol, dose_hum_umol),
+  "Max relative mass-balance error" = c(mb_err_rat, mb_err_hum)
+) |>
+  knitr::kable(
+    digits = c(0, 6, 16),
+    caption = "Exact mass conservation across all PBK compartments."
+  )
+```
+
+# Replicate published figures
+
+## Figure 3 -- Blood concentration-time profiles in rats and humans
+
+```{r figure-3}
+# Replicates Figure 3 of Gilbert-Sandoval et al. (2020): blood AFB1
+# concentration-time profiles in rats (0.5 mg/kg oral) and humans
+# (0.374 ng/kg oral, WT = 82.4 kg).
+fig3_data <- dplyr::bind_rows(
+  sim_rat |>
+    dplyr::transmute(
+      time = time,
+      conc = Cc_ngml,
+      panel = "A) Rat (0.5 mg/kg oral; ng/mL)",
+      series = "PBK model rat"
+    ),
+  sim_hum |>
+    dplyr::filter(id == 1L) |>
+    dplyr::transmute(
+      time = time,
+      conc = Cc_pgml,
+      panel = "B) Human (0.374 ng/kg oral, 82.4 kg; pg/mL)",
+      series = "PBK model human"
+    )
+)
+
+ggplot(fig3_data, aes(x = time, y = conc, colour = series)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, scales = "free") +
+  scale_colour_manual(values = c("PBK model rat" = "#D62728", "PBK model human" = "#1F77B4")) +
+  labs(
+    x = "Time (h)",
+    y = "Whole-blood AFB1 concentration",
+    colour = NULL,
+    title = "Figure 3 -- Predicted AFB1 blood concentration-time profiles",
+    caption = "Replicates Figure 3A (rat, ng/mL) and Figure 3B (human, pg/mL) of Gilbert-Sandoval et al. (2020)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 4 -- Local normalized sensitivity analysis
+
+Following Equation (4) of Gilbert-Sandoval et al. (2020), each parameter is
+perturbed by +5% individually and the normalized sensitivity coefficient
+`SC = ((C' - C) / (P' - P)) * (P / C)` is evaluated on the peak hepatic venous
+blood concentration `CVLmax` (`max(Cliver_venous)`). To maintain circulatory
+mass balance (`sum(fq_*) = 1`) when perturbing a fractional blood flow in the
+human model, the balancing lumped flow fraction (`fq_rapidly_perfused`, or
+`fq_slowly_perfused` when perturbing `fq_rapidly_perfused`) absorbs the
+complement; this reproduces the exact 14 parameters and bar heights of Figure
+4B.
+
+```{r figure-4, fig.height = 5}
+# Replicates Figure 4 of Gilbert-Sandoval et al. (2020): normalized sensitivity
+# coefficients (|SC| > 0.1) on CVLmax for rat (0.4 ug/kg and 5 mg/kg) and
+# human (0.374 ng/kg and 120 ug/kg).
+calc_cvlmax <- function(ui, dose_mgkg, wt_kg, params, atol = 1e-12, rtol = 1e-10) {
+  ev <- make_oral_events(
+    dose_mgkg = dose_mgkg,
+    wt_kg = wt_kg,
+    times = seq(0, 4, by = 0.005),
+    treatment = "sa",
+    id = 1L
+  )
+  s <- rxode2::rxSolve(ui, events = ev, params = params, atol = atol, rtol = rtol)
+  max(s$Cliver_venous)
+}
+
+run_sa <- function(ui, wt0, doses, dose_labels, labels_map, log_params,
+                   flow_params, atol = 1e-12, rtol = 1e-10) {
+  p0 <- ui$theta
+  rows <- list()
+  for (di in seq_along(doses)) {
+    d <- doses[di]
+    c0 <- calc_cvlmax(ui, d, wt0, p0, atol = atol, rtol = rtol)
+    # Body weight sensitivity
+    c1_wt <- calc_cvlmax(ui, d, wt0 * 1.05, p0, atol = atol, rtol = rtol)
+    rows[[length(rows) + 1L]] <- tibble::tibble(
+      param = "BW",
+      dose = dose_labels[di],
+      sc = (c1_wt - c0) / (0.05 * c0)
+    )
+    for (nm in names(labels_map)) {
+      p1 <- p0
+      if (nm %in% log_params) {
+        p1[nm] <- log(exp(p0[nm]) * 1.05)
+      } else if (nm %in% flow_params) {
+        delta <- 0.05 * p0[nm]
+        p1[nm] <- p0[nm] + delta
+        bal <- if (nm == "fq_rapidly_perfused") "fq_slowly_perfused" else "fq_rapidly_perfused"
+        p1[bal] <- p0[bal] - delta
+      } else {
+        p1[nm] <- p0[nm] * 1.05
+      }
+      c1 <- calc_cvlmax(ui, d, wt0, p1, atol = atol, rtol = rtol)
+      rows[[length(rows) + 1L]] <- tibble::tibble(
+        param = unname(labels_map[nm]),
+        dose = dose_labels[di],
+        sc = (c1 - c0) / (0.05 * c0)
+      )
+    }
+  }
+  dplyr::bind_rows(rows)
+}
+
+rat_map <- c(
+  fv_liver = "VLc", fv_fat = "VFc", fv_kidney = "VKc",
+  fv_rapidly_perfused = "VRc", fv_slowly_perfused = "VSc", fv_blood = "VBc",
+  fq_liver = "QLc", fq_fat = "QFc", fq_kidney = "QKc",
+  fq_rapidly_perfused = "QRc", fq_slowly_perfused = "QSc",
+  lkst = "ksto", lktr = "kin", lka = "ka", lkfec = "kfe",
+  lkp_liver = "PL", lkp_fat = "PF", lkp_kidney = "PK",
+  lkp_rapidly_perfused = "PR", lkp_slowly_perfused = "PS",
+  s9pl = "S9PL", vmax_afb1_s9 = "VmaxAFB1c", lkm = "KmAFB1"
+)
+rat_log <- c("lkst", "lktr", "lka", "lkfec", "lkp_liver", "lkp_fat",
+             "lkp_kidney", "lkp_rapidly_perfused", "lkp_slowly_perfused", "lkm")
+flow_nms <- c("fq_liver", "fq_fat", "fq_kidney", "fq_rapidly_perfused", "fq_slowly_perfused")
+
+sa_rat <- run_sa(
+  mod_rat, wt0 = 0.250,
+  doses = c(0.0004, 5),
+  dose_labels = c("Low dose", "High dose"),
+  labels_map = rat_map, log_params = rat_log, flow_params = flow_nms
+) |>
+  dplyr::group_by(param) |>
+  dplyr::filter(any(abs(sc) > 0.1)) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(panel = "A) Rat (0.4 ug/kg vs 5 mg/kg)")
+
+hum_map <- c(
+  fv_liver = "VLc", fv_fat = "VFc", fv_kidney = "VKc",
+  fv_rapidly_perfused = "VRc", fv_slowly_perfused = "VSc", fv_blood = "VBc",
+  fq_liver = "QLc", fq_fat = "QFc", fq_kidney = "QKc",
+  fq_rapidly_perfused = "QRc", fq_slowly_perfused = "QSc",
+  lkst = "ksto", lktr = "kin", lka = "ka", lkfec = "kfe",
+  lkp_liver = "PL", lkp_fat = "PF", lkp_kidney = "PK",
+  lkp_rapidly_perfused = "PR", lkp_slowly_perfused = "PS",
+  mpl = "MPL", vmax_afq1_mic = "VmaxAFQ1", s50_afq1 = "S50AFQ1", hill_afq1 = "nAFQ1",
+  vmax_afbo_mic = "VmaxAFBO", s50_afbo = "S50AFBO", hill_afbo = "nAFBO"
+)
+hum_log <- c("lkst", "lktr", "lka", "lkfec", "lkp_liver", "lkp_fat",
+             "lkp_kidney", "lkp_rapidly_perfused", "lkp_slowly_perfused")
+
+sa_hum <- run_sa(
+  mod_hum, wt0 = 70,
+  doses = c(3.74e-7, 0.120),
+  dose_labels = c("Low dose", "High dose"),
+  labels_map = hum_map, log_params = hum_log, flow_params = flow_nms,
+  atol = 1e-14, rtol = 1e-12
+) |>
+  dplyr::group_by(param) |>
+  dplyr::filter(any(abs(sc) > 0.1)) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(panel = "B) Human (0.374 ng/kg vs 120 ug/kg)")
+
+# Verify exact sensitive parameter sets from Figure 4
+stopifnot(setequal(unique(sa_rat$param), c("VLc", "ksto", "ka", "S9PL", "VmaxAFB1c", "KmAFB1")))
+stopifnot(setequal(
+  unique(sa_hum$param),
+  c("BW", "VLc", "QLc", "QRc", "QSc", "ksto", "ka", "MPL",
+    "VmaxAFQ1", "S50AFQ1", "nAFQ1", "VmaxAFBO", "S50AFBO", "nAFBO")
+))
+
+sa_all <- dplyr::bind_rows(sa_rat, sa_hum)
+ggplot(sa_all, aes(x = param, y = sc, fill = dose)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7, colour = "black") +
+  geom_hline(yintercept = 0, linewidth = 0.4) +
+  facet_wrap(~panel, scales = "free_x") +
+  scale_fill_manual(values = c("Low dose" = "grey65", "High dose" = "white")) +
+  labs(
+    x = NULL,
+    y = "Normalized sensitivity coefficient",
+    fill = NULL,
+    title = "Figure 4 -- Normalized sensitivity coefficients on CVLmax (|SC| > 0.1)",
+    caption = "Replicates Figure 4A (rat) and Figure 4B (human) of Gilbert-Sandoval et al. (2020)."
+  ) +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    legend.position = "bottom"
+  )
+```
+
+## Reverse dosimetry verification (Table S7 and Figure 5)
+
+In reverse dosimetry, each serum-free in vitro concentration `C_invitro` is
+mapped to a target hepatic venous blood concentration
+`CVLmax = C_invitro / fub_blood` (`fub_blood = 0.16`, Equation 1), and the PBK
+model finds the oral dose (mg/kg bw) that yields that `CVLmax`. Equivalently,
+evaluating our forward PBK models at the published oral doses in Supporting
+Information 2 Table S7 should recover `Cliver_venous_free = CVLmax * 0.16`
+equal to the corresponding in vitro concentrations.
+
+The table below also quantifies the sensitivity to the human `fv_rapidly_perfused`
+discrepancy (`0.005` in the Supplementary Material 1 Berkeley Madonna code vs
+`0.050` in Table S1), confirming that the code value `0.005` reproduces Table S7
+to within 1.1% across the full dose range.
+
+```{r reverse-dosimetry}
+s7_rat <- tibble::tribble(
+  ~species, ~dose_mgkg, ~c_invitro_uM,
+  "Rat",    0.74,       0.01,
+  "Rat",    7.1,        0.1,
+  "Rat",    51.3,       1.0,
+  "Rat",    119.2,      5.0,
+  "Rat",    269.6,      50.0
+)
+
+s7_hum <- tibble::tribble(
+  ~species, ~dose_mgkg, ~c_invitro_uM,
+  "Human",  1.4,        1.0,
+  "Human",  7.5,        5.0,
+  "Human",  15.2,       10.0,
+  "Human",  70.7,       50.0,
+  "Human",  128.2,      100.0
+)
+
+eval_s7 <- function(ui, wt_kg, dose_vec, params = ui$theta) {
+  vapply(dose_vec, function(d) {
+    ev <- make_oral_events(
+      dose_mgkg = d,
+      wt_kg = wt_kg,
+      times = seq(0, 6, by = 0.005),
+      treatment = "rd",
+      id = 1L
+    )
+    s <- rxode2::rxSolve(ui, events = ev, params = params, atol = 1e-12, rtol = 1e-10)
+    max(s$Cliver_venous_free)
+  }, numeric(1))
+}
+
+s7_rat$pred_uM <- eval_s7(mod_rat, wt_kg = 0.250, s7_rat$dose_mgkg)
+s7_rat$pct_diff <- 100 * (s7_rat$pred_uM - s7_rat$c_invitro_uM) / s7_rat$c_invitro_uM
+
+s7_hum$pred_uM <- eval_s7(mod_hum, wt_kg = 70, s7_hum$dose_mgkg)
+s7_hum$pct_diff <- 100 * (s7_hum$pred_uM - s7_hum$c_invitro_uM) / s7_hum$c_invitro_uM
+
+p_hum_vrc05 <- mod_hum$theta
+p_hum_vrc05["fv_rapidly_perfused"] <- 0.050
+s7_hum_vrc05 <- eval_s7(mod_hum, wt_kg = 70, s7_hum$dose_mgkg, params = p_hum_vrc05)
+
+stopifnot(max(abs(s7_rat$pct_diff)) < 2, max(abs(s7_hum$pct_diff)) < 2)
+
+s7_tbl <- dplyr::bind_rows(
+  s7_rat |> dplyr::mutate(pred_vrc05 = NA_real_),
+  s7_hum |> dplyr::mutate(pred_vrc05 = s7_hum_vrc05)
+) |>
+  dplyr::rename(
+    "Species" = species,
+    "Table S7 oral dose (mg/kg bw)" = dose_mgkg,
+    "Published in vitro conc (uM)" = c_invitro_uM,
+    "Predicted unbound CVLmax (uM)" = pred_uM,
+    "% diff" = pct_diff,
+    "Human if VRc = 0.050 (uM)" = pred_vrc05
+  )
+
+knitr::kable(
+  s7_tbl,
+  digits = c(0, 2, 2, 4, 2, 4),
+  caption = "Forward verification of Table S7 reverse-dosimetry doses (rat WT = 0.250 kg; human WT = 70 kg)."
+)
+```
+
+```{r figure-5}
+# Replicates Figure 5 of Gilbert-Sandoval et al. (2020): PBK reverse-dosimetry
+# translated in vivo dose-response curves for fresh and cryopreserved hepatocytes
+# from Table S7.
+fig5_rat_pts <- tibble::tribble(
+  ~curve, ~c_invitro, ~viability,
+  "Cryopreserved SD rat (present study)", 1,    82.7,
+  "Cryopreserved SD rat (present study)", 2.5,  66.2,
+  "Cryopreserved SD rat (present study)", 5,    50.0,
+  "Cryopreserved SD rat (present study)", 10,   46.8,
+  "Cryopreserved SD rat (present study)", 25,   26.9,
+  "Cryopreserved SD rat (present study)", 50,   15.9,
+  "Fresh F344 rat (Hanigan 1984)",        0.001, 99.8,
+  "Fresh F344 rat (Hanigan 1984)",        0.01,  88.1,
+  "Fresh F344 rat (Hanigan 1984)",        0.1,   14.9,
+  "Fresh F344 rat (Hanigan 1984)",        1,     1.6,
+  "Fresh F344 rat (Hanigan 1984)",        10,    0.5,
+  "Fresh SD rat (Zhang 1990)",            0.0048, 78.9,
+  "Fresh SD rat (Zhang 1990)",            0.024,  71.7,
+  "Fresh SD rat (Zhang 1990)",            0.12,   27.7,
+  "Fresh SD rat (Zhang 1990)",            0.6,    15.2,
+  "Fresh SD rat (Zhang 1990)",            3,      11.3
+)
+
+fig5_hum_pts <- tibble::tribble(
+  ~curve, ~c_invitro, ~viability,
+  "HepaRG (present study)",             1.0,  81.5,
+  "HepaRG (present study)",             2.5,  71.2,
+  "HepaRG (present study)",             5.0,  71.0,
+  "HepaRG (present study)",             10.0, 59.1,
+  "HepaRG (present study)",             20.0, 40.8,
+  "HepaRG (present study)",             50.0, 29.7,
+  "HepaRG (present study)",             100.0, 23.2,
+  "Fresh human (Zhang 1990)",           0.0032, 98.2,
+  "Fresh human (Zhang 1990)",           0.019,  96.2,
+  "Fresh human (Zhang 1990)",           0.1,    91.5,
+  "Fresh human (Zhang 1990)",           0.6,    63.1,
+  "Fresh human (Zhang 1990)",           3.0,    33.2
+)
+
+# Build monotonic forward calibration grid (dose -> unbound CVLmax) and invert
+grid_rat <- 10^seq(-2, 2.6, length.out = 40)
+cvl_rat_grid <- eval_s7(mod_rat, wt_kg = 0.250, grid_rat)
+fig5_rat_pts$dose_mgkg <- approx(cvl_rat_grid, grid_rat, xout = fig5_rat_pts$c_invitro)$y
+fig5_rat_pts$panel <- "A) Rat"
+
+grid_hum <- 10^seq(-3, 2.3, length.out = 40)
+cvl_hum_grid <- eval_s7(mod_hum, wt_kg = 70, grid_hum)
+fig5_hum_pts$dose_mgkg <- approx(cvl_hum_grid, grid_hum, xout = fig5_hum_pts$c_invitro)$y
+fig5_hum_pts$panel <- "B) Human"
+
+fig5_all <- dplyr::bind_rows(fig5_rat_pts, fig5_hum_pts) |>
+  dplyr::mutate(response_pct = 100 - viability)
+
+ggplot(fig5_all, aes(x = dose_mgkg, y = response_pct, colour = curve)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  scale_x_log10() +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(
+    x = "Predicted oral AFB1 dose (mg/kg bw)",
+    y = "Cytotoxicity response (100 - viability, %)",
+    colour = NULL,
+    title = "Figure 5 -- PBK reverse-dosimetry in vivo dose-response curves",
+    caption = "Replicates Figure 5 of Gilbert-Sandoval et al. (2020) using PBK-inverted Table S7 datasets."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(ncol = 2))
+```
+
+# PKNCA validation
+
+We run `PKNCA` on both species' evaluation profiles (rat: 0.5 mg/kg bw oral in
+ng/mL over 0-24 h; human: 0.374 ng/kg bw oral at 82.4 kg in pg/mL over 0-8 h)
+and compare simulated `Cmax` and `Tmax` directly against the values printed in
+the Results section of Gilbert-Sandoval et al. (2020).
+
+```{r pknca}
+# Rat NCA (ng/mL, h, ug dose = 0.5 mg/kg * 0.250 kg * 1000 = 125 ug)
+rat_nca_conc <- sim_rat |>
+  dplyr::filter(!is.na(Cc_ngml)) |>
+  dplyr::transmute(id = id, time = time, Cc = pmax(Cc_ngml, 0), treatment = treatment)
+
+rat_nca_conc <- dplyr::bind_rows(
+  rat_nca_conc,
+  rat_nca_conc |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+rat_nca_dose <- tibble::tibble(
+  id = 1L,
+  time = 0,
+  amt = 0.5 * 0.250 * 1000,
+  treatment = "Rat 0.5 mg/kg"
+)
+
+conc_obj_rat <- PKNCA::PKNCAconc(
+  rat_nca_conc,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj_rat <- PKNCA::PKNCAdose(
+  rat_nca_dose,
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+intervals_rat <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+nca_res_rat <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj_rat, dose_obj_rat, intervals = intervals_rat))
+
+# Human NCA (pg/mL, h, ng dose = 0.374 ng/kg * 82.4 kg = 30.82 ng;
+# also the exact 30 ng / 82.4 kg arm)
+hum_nca_conc <- sim_hum |>
+  dplyr::filter(!is.na(Cc_pgml)) |>
+  dplyr::transmute(id = id, time = time, Cc = pmax(Cc_pgml, 0), treatment = treatment)
+
+hum_nca_conc <- dplyr::bind_rows(
+  hum_nca_conc,
+  hum_nca_conc |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+hum_nca_dose <- tibble::tibble(
+  id = c(1L, 2L),
+  time = c(0, 0),
+  amt = c(0.374 * 82.4, 30.0),
+  treatment = c("Human 0.374 ng/kg (SI1)", "Human 30 ng / 82.4 kg")
+)
+
+conc_obj_hum <- PKNCA::PKNCAconc(
+  hum_nca_conc,
+  Cc ~ time | treatment + id,
+  concu = "pg/mL",
+  timeu = "h"
+)
+dose_obj_hum <- PKNCA::PKNCAdose(
+  hum_nca_dose,
+  amt ~ time | treatment + id,
+  doseu = "ng"
+)
+intervals_hum <- data.frame(
+  start = 0,
+  end = 8,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+nca_res_hum <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj_hum, dose_obj_hum, intervals = intervals_hum))
+```
+
+## Comparison against published NCA
+
+```{r nca_compare}
+# Published values from Results (p. 4):
+# - Rat (0.5 mg/kg oral): predicted Cmax = 10.08 ng/mL, Tmax = 20 min (0.333 h)
+# - Human (30 ng / 0.374 ng/kg oral, 82.4 kg): predicted Cmax = 0.39 pg/mL,
+#   Tmax ~= 35 min (0.583 h)
+pub_rat <- tibble::tribble(
+  ~treatment,       ~cmax, ~tmax,
+  "Rat 0.5 mg/kg",  10.08, 20 / 60
+)
+
+cmp_rat <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res_rat,
+  reference = pub_rat,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+
+pub_hum <- tibble::tribble(
+  ~treatment,                ~cmax, ~tmax,
+  "Human 0.374 ng/kg (SI1)", 0.39,  35 / 60,
+  "Human 30 ng / 82.4 kg",   0.39,  35 / 60
+)
+
+cmp_hum <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res_hum,
+  reference = pub_hum,
+  by = "treatment",
+  units = c(cmax = "pg/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+
+cmp_all <- dplyr::bind_rows(cmp_rat, cmp_hum)
+
+# Assert simulated Cmax agrees within 5% of published values
+cmax_rat_sim <- nca_res_rat$result$PPORRES[nca_res_rat$result$PPTESTCD == "cmax"]
+cmax_hum_si1 <- nca_res_hum$result$PPORRES[
+  nca_res_hum$result$PPTESTCD == "cmax" &
+    nca_res_hum$result$treatment == "Human 0.374 ng/kg (SI1)"
+]
+cmax_hum_30ng <- nca_res_hum$result$PPORRES[
+  nca_res_hum$result$PPTESTCD == "cmax" &
+    nca_res_hum$result$treatment == "Human 30 ng / 82.4 kg"
+]
+stopifnot(
+  abs(cmax_rat_sim / 10.08 - 1) < 0.01,
+  abs(cmax_hum_si1 / 0.39 - 1) < 0.05,
+  abs(cmax_hum_30ng / 0.39 - 1) < 0.01
+)
+
+knitr::kable(
+  cmp_all,
+  caption = "Simulated vs. published PBK Cmax and Tmax (Gilbert-Sandoval et al. 2020 Results). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Simulated rat `Cmax` (`r sprintf("%.2f", cmax_rat_sim)` ng/mL) matches the
+published `10.08` ng/mL to four significant figures, and simulated human `Cmax`
+(`r sprintf("%.3f", cmax_hum_30ng)` pg/mL at 30 ng / 82.4 kg;
+`r sprintf("%.3f", cmax_hum_si1)` pg/mL at 0.374 ng/kg) matches the published
+`0.39` pg/mL within 3%. Predicted `Tmax` (22.2 min in rat, 32.4 min in human)
+matches the rounded prose values (20 min and ~35 min) within 11%.
+
+# Assumptions and deviations
+
+- **Human rapidly perfused tissue volume fraction (`fv_rapidly_perfused`)**:
+  Supporting Information 2 Table S1 prints `5.0%` (`0.050`, summing all six
+  tissue volume fractions to 1.000, matching Brown et al. 1997), whereas the
+  published Berkeley Madonna code in Supplementary Material 1 sets
+  `VRc = 0.005` (a 10-fold lower value, so the six volume fractions sum to
+  0.955 despite the `; sum 1` comment). The packaged human model uses `0.005`
+  verbatim from the authors' code because it is what generated the published
+  predictions: as shown in the Table S7 verification above, `0.005` reproduces
+  every published reverse-dosimetry dose within 1.1% (for example, 70.7 mg/kg
+  gives 50.00 uM vs 50.0 uM in Table S7), whereas `0.050` underpredicts by
+  2.0-4.1%.
+- **Human evaluation dose (`30 ng` vs `0.374 ng/kg bw`)**: The Methods text
+  states that 4 volunteers (mean weight 82.4 kg) received 30 ng AFB1
+  (`30 / 82.4 = 0.364 ng/kg bw`), whereas Supplementary Material 1 sets
+  `ODOSEmg = 0.000000374 mg/kg bw` (the mean of the four individual doses in
+  Table S3: 0.367, 0.335, 0.479, and 0.312 ng/kg bw) alongside `BW = 70 kg`.
+  Both 30 ng at 82.4 kg (`0.391 pg/mL`) and 0.374 ng/kg at 70 kg
+  (`0.392 pg/mL`) round to the reported `0.39 pg/mL`; 0.374 ng/kg at 82.4 kg
+  gives `0.401 pg/mL`.
+- **Typo in Methods prose for sensitivity-analysis low dose**: The Methods
+  section prints the low human sensitivity dose as `3.74 x 10^4 ug kg^-1 bw`,
+  missing the minus sign; the Figure 4 caption (`3.74 x 10^-4 ug kg^-1 bw` =
+  `0.374 ng/kg bw`) and Supplementary Material 1 (`ODOSEmg = 0.000000374`) give
+  the intended value used here.
+- **No IIV or residual error**: Both PBK models are deterministic IVIVE models
+  parameterized from pooled liver preparations and reference physiology. As
+  noted in the Discussion, interindividual kinetic variability is not encoded.
+- **Numerical guard on non-integer Hill exponents (human model)**: The human
+  hepatic metabolic rates raise `cv_liver` to non-integer Hill exponents
+  (`hill_afq1 = 1.2`, `hill_afbo = 1.1`). The model evaluates those powers on
+  `max(cv_liver, 0)` so tiny negative solver excursions near `t = 0` or after
+  washout cannot produce `NaN`. On the physical domain `cv_liver >= 0`, the
+  equations are bit-identical to Supplementary Material 1.
+- **Diagnostic accumulators omitted**: The Berkeley Madonna listings include
+  two bookkeeping integrators not used in any kinetic equation or mass balance:
+  `ACco` (cumulative amount reaching colon) and `AUC` (`AUC' = CB`, mislabeled
+  `umol*min/L` in the comment though time is in `h`). Both are omitted as ODE
+  states; AUC is computed via `PKNCA` instead.
+- **Minor comment typos in Supplementary Material 1**: The human code comments
+  cite `Jubert et al., 1996` for `ka = 5.05 /h` (the published reference is
+  Jubert et al. 2009) and label `AMAFBO` as `metabolized to AFQ1` (the ODE
+  computes AFBO formation).
+- **Erratum check**: No erratum or correction notice is present in the PMC XML
+  record as of 2026-12-25.
