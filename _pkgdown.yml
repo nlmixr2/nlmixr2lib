@@ -4288,6 +4288,8 @@ navbar:
         href: articles/Nguyen_2020_myostatin_activin_dmd_qsp.html
       - text: "Fseeefc rat qsp (Nguyen 2020)"
         href: articles/Nguyen_2020_myostatin_activin_dmd_qsp.html
+      - text: "Fulvestrant (FDA 2010)"
+        href: articles/FDA_2010_fulvestrant.html
       - text: "Funobactam mouse (Fratoni 2023)"
         href: articles/Fratoni_2023_funobactam_mouse.html
       - text: "Furmonertinib (Zou 2022)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2010_fulvestrant
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
