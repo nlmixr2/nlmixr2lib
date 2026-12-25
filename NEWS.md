@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Simon 2018 baclofen ([doi:10.3389/fpsyt.2018.00385](https://doi.org/10.3389/fpsyt.2018.00385)) -- adults with alcohol use disorder receiving high-dose oral baclofen (30-300 mg/day).
+- Add Rhodes 2018 H56+IC31 tuberculosis vaccine IS/ID QSP models, mouse and human ([doi:10.1038/s41541-018-0075-3](https://doi.org/10.1038/s41541-018-0075-3)) -- female CB6F1 mice and healthy BCG-vaccinated adults (registers `DOSE_H56_UG`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

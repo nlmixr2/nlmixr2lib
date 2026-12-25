@@ -6863,16 +6863,16 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Example models:** `Jakobsson_2026_velsecorat.R`.
 - **Notes:** Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings [[DOSE_REVEFENACIN_UG]], [[DOSE_EE_UG]]). The model consumes no dose events: the dose effect is applied from randomisation onward as a covariate.
 
-### DOSE_BREPOCITINIB_MG (**canonical for the amount of active brepocitinib per topical application in milligrams**)
-- **Description:** Amount of active brepocitinib applied per topical application, in mg: the cream strength as a mass fraction times the mass of cream applied per application (for 3% cream, 0.03 x cream mg).
-- **Units:** mg
+### DOSE_H56_UG (**canonical for the administered H56 tuberculosis vaccine antigen dose per vaccination in ug**)
+- **Description:** Administered H56 tuberculosis subunit vaccine antigen dose (Ag85B-ESAT-6-Rv2660c, formulated with constant IC31 adjuvant) per prime-boost vaccination, in ug. Constant within a subject across primary and booster vaccinations.
+- **Units:** ug
 - **Type:** continuous
 - **Scope:** specific
-- **Reference category:** n/a (continuous)
+- **Reference category:** 5 ug (middle dose group in CB6F1 mice, Rhodes 2018 Table 1 and Supplementary Methods p. 31-32). Selects the mouse dose-group-stratified TEM-to-CM transition rate `beta_tem`: Low (`DOSE_H56_UG < 2.5`, covering 0.1, 0.5 and 1 ug) -> 0.23 /day; Middle (`2.5 <= DOSE_H56_UG <= 10`, covering 5 ug) -> 0.15 /day; High (`DOSE_H56_UG > 10`, covering 15 ug) -> 0.05 /day.
 - **Source aliases:**
-  - `DRUG_mg` -- Monolix regressor in the Maleki 2024 Online Resource model file; `AMT_Drug` in Maleki 2024 Eqs. 1-2. In the source data the cream amount per application was the average over the dispensing interval, (cream dispensed - cream returned) / number of actual doses (Eq. 3).
-- **Example models:** `Maleki_2024b_brepocitinib.R` (the regressor of a linear steady-state model, Ctrough = slope x multiplier x DOSE_BREPOCITINIB_MG).
-- **Notes:** Member of the auto-approved `DOSE_<drug>_<units>` family. Per APPLICATION, not per day: twice-daily application is a separate covariate (`REGI_BID`). For projections Maleki 2024 sets the cream amount to the application rate (2 mg/cm^2) times the treated area (treated fraction of a 20,000 cm^2 adult BSA). Distinct from the oral brepocitinib dose of `Maleki_2024_brepocitinib.R`, which enters as dose events.
+  - `Dose group` / `Dose` -- Rhodes 2018 Table 1 and Supplementary Table S1 (0.1, 0.5, 1, 5, and 15 ug H56 + 100 nmol IC31 in mice).
+- **Example models:** `Rhodes_2018_h56ic31_mouse_qsp.R`.
+- **Notes:** Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings [[DOSE_REVEFENACIN_UG]], [[DOSE_LYSERGIDE_UG]], [[DOSE_VELSECORAT_UG]]). The IS/ID model consumes no drug-amount dosing events: vaccination timing is time-driven via the Gaussian recruitment curve and revaccination window, and the antigen dose level acts as a categorical-band covariate on `beta_tem`.
 
 ### DOSE_CEFOTIAM_MG (**canonical for the administered cefotiam dose in milligrams**)
 - **Description:** Milligram dose of cefotiam administered in the current dosing interval, carried as a covariate so that a cumulative-urinary-recovery endpoint can be expressed as a PERCENT OF DOSE rather than as an amount. Time-varying across dosing intervals in a multiple-dose regimen; constant in the single-dose study that founds the name.
