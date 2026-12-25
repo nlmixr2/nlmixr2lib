@@ -2,7 +2,7 @@
 
 # development version
 
-- Add De Gaetano 2012 cyclosporine rejection-immunity QSP model ([doi:10.1186/1742-4682-9-18](https://doi.org/10.1186/1742-4682-9-18)) -- deterministic systems model of the cellular immune response to solid-organ transplantation under immunosuppression.
+- Add Jin 2010 escitalopram ([doi:10.1177/0091270009337946](https://doi.org/10.1177/0091270009337946)) -- adults with major depression in the USA and Italy, with CYP2C19 group, age and weight effects on clearance.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
