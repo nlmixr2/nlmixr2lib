@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Steen-Louws 2019 sialylation-engineered IL4-10 fusion protein, IL-4 and IL-10 PK ([doi:10.1007/s11095-019-2744-y](https://doi.org/10.1007/s11095-019-2744-y)) -- female Wistar rats (registers the covariates `FORM_IL410FP_HIGHSA` and `CONMED_ASIALOFETUIN`).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

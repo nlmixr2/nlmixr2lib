@@ -1168,6 +1168,17 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Example models:** `Liu_2014_ironOxideNanoparticle_mouse.R` (selects the liposome column of Table 3 for Kin, Kout and Ke as log-ratio effects against the untreated 10 mg Fe/kg group).
 - **Notes:** Member of the auto-approved `CONMED_<INN>` family, named for the liposome's lipid because a blank liposome carries no drug. Distinct from `CONMED_CLODRONATE` (macrophage depletion) and from the `FORM_<drug>_<formulation>` liposomal-formulation indicators, which describe the modelled drug's own carrier rather than a separate pretreatment.
 
+### CONMED_ASIALOFETUIN (**canonical for asialofetuin ASGPR-blockade pretreatment indicator**)
+- **Description:** 1 = the animal received asialofetuin before the modelled dose to saturate the hepatic asialoglycoprotein receptor (ASGPR), 0 = not pretreated. Per-subject (per-group) covariate.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (no asialofetuin; ASGPR available).
+- **Source aliases:**
+  - `+ Asialofetuin` -- Steen-Louws 2019 Fig. 4 legend / 'F-slow' table (30 mg asialofetuin IV 10 min before IL4-10 FP lowSA).
+- **Example models:** `SteenLouws_2019_il410fp_rat.R` (sets the fraction of dose escaping rapid clearance to 1, i.e. abolishes the fast ASGPR route; the paper assumed the fast-clearance proportion to be zero in pretreated rats).
+- **Notes:** Member of the auto-approved `CONMED_<INN>` family, named for the competing glycoprotein ligand (asialofetuin has no INN). Mechanistically parallel to the `CONMED_CLODRONATE` / `CONMED_PHOSPHATIDYLCHOLINE` hepatic-uptake blockade pretreatments: it blocks a clearance receptor rather than carrying its own PK. Distinct from `FORM_IL410FP_HIGHSA`, which encodes the dosed protein's own sialylation (the property that determines whether the ASGPR recognises it); the two covariates act through the same receptor but one is the ligand property and the other a competitive block.
+
 ## Vital signs
 
 ### HR (**canonical for heart rate**)
@@ -32194,6 +32205,17 @@ is the experimental condition itself, held constant for the whole solve.
   - `SRslow` -- Kim 2019 formulation label (Tables 1-5).
 - **Example models:** `Kim_2019_sildenafil_dog.R` (in vivo Vmax/dose 0.219 1/h), `Kim_2019_sildenafil_dog_ivivc.R`, `Kim_2019_sildenafil_invitro.R` (in vitro Vmax/dose 0.124 1/h).
 - **Notes:** Sibling of `FORM_SILDENAFIL_SRFAST`, whose Notes apply here.
+
+### FORM_IL410FP_HIGHSA (**canonical for the high-sialylated IL4-10 fusion-protein glycoform indicator**)
+- **Description:** 1 = the dosed IL4-10 fusion protein was the highly sialylated glycoform (IL4-10 FP highSA, produced by clone CHO372, MAA/ECL lectin ratio 3.8); 0 = the poorly sialylated glycoform (IL4-10 FP lowSA, produced by clone CHO38, MAA/ECL ratio 0.7). Per-subject (per-group) covariate recording which research batch each rat received.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (low-sialylated glycoform, IL4-10 FP lowSA).
+- **Source aliases:**
+  - `IL4-10 FP highSA` -- Steen-Louws 2019 Fig. 4 and 'F-slow' table (the high-sialylation batch).
+- **Example models:** `SteenLouws_2019_il410fp_rat.R` (selects the glycoform-specific fraction of the dose that escapes rapid ASGPR-mediated clearance: 0.67 for highSA vs 0.17 for lowSA, Fig. 4c).
+- **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family; here the "formulation" is the glycan sialylation state engineered into the product, which governs hepatic ASGPR recognition and hence initial clearance. Distinct from `CONMED_ASIALOFETUIN`, which blocks the ASGPR receptor by competition and is a separate pretreatment, not a property of the dosed protein. Only the lowSA and highSA batches were produced, so the single binary indicator is sufficient.
 
 ### STUDY_FIH_MAD (**canonical for the GLPG1690 first-in-human multiple-ascending-dose study-part indicator**)
 - **Description:** 1 = record from the multiple-ascending-dose (MAD) part of the GLPG1690 first-in-human study NCT02179502 (healthy male volunteers; 150 mg twice daily, 600 mg or 1000 mg once daily for 14 days), 0 = any other study or study part. Subject-level (time-fixed).

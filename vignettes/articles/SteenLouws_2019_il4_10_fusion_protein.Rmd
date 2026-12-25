@@ -1,0 +1,341 @@
+---
+title: "Sialylation-engineered IL4-10 fusion protein clearance in rats (Steen-Louws 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sialylation-engineered IL4-10 fusion protein clearance in rats (Steen-Louws 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("SteenLouws_2019_il410fp_rat"))$reference`
+* Article: [Pharm Res 2019;37(2):17](https://doi.org/10.1007/s11095-019-2744-y)
+
+Steen-Louws and colleagues engineered the sialylation of an IL4-10 fusion
+protein (IL4-10 FP) to tune its systemic exposure, and characterised the
+pharmacokinetics in female Wistar rats with a one-compartment linear-elimination
+model fit in NONMEM v7.3. The paper reports the model for three analytes, each
+extracted here as its own model file because they are independent molecules
+dosed in separate animals rather than a single coupled fit:
+
+* `SteenLouws_2019_il410fp_rat` - the IL4-10 fusion protein, whose clearance is
+  split into a fast asialoglycoprotein-receptor (ASGPR)-mediated route and a
+  slow linear route;
+* `SteenLouws_2019_il4_rat` - wild-type recombinant human IL-4 (comparator);
+* `SteenLouws_2019_il10_rat` - wild-type recombinant human IL-10 (comparator).
+
+The sialylation state governs recognition by the hepatic ASGPR: the poorly
+sialylated glycoform (lowSA) exposes galactose residues and is rapidly captured
+by the liver, while the highly sialylated glycoform (highSA) largely escapes it.
+
+# Population
+
+Clearance was studied in female Wistar Crl:WI rats (mean body weight
+205 +/- 15 g), each given a single 5 ug intravenous tail-vein bolus of IL4-10 FP
+lowSA, IL4-10 FP highSA, or a mixture of 5 ug IL-4 + 5 ug IL-10 (Methods, "Rat
+Model to Evaluate the Pharmacokinetics of IL4-10 FP"). A subset received 30 mg
+asialofetuin intravenously 10 min before IL4-10 FP lowSA to saturate the ASGPR.
+Each concentration-time curve is the mean of six animals, with three animals
+sampled per alternating time-point set (5/15/30/120 min or 10/20/60/120 min).
+Plasma IL4-10 FP and IL-10 were measured by an IL-10 ELISA, IL-4 by a human IL-4
+ELISA.
+
+The same information is available programmatically via each model's
+`population` metadata, e.g.
+`readModelDb("SteenLouws_2019_il410fp_rat")()$population`.
+
+# Source trace
+
+Every structural value is taken from the parameter table printed in panel c of
+Figure 4; the surviving-fraction values ("F-slow") are the fractions of the dose
+that remain in circulation after the initial, fast clearance.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (IL4-10 FP) | 21.9 mL | Fig. 4c table, V (IL4-10 FP) |
+| `lcl` (IL4-10 FP, slow) | 0.734 mL/min | Fig. 4c table, CL (IL4-10 FP) |
+| t1/2 (IL4-10 FP) | 20.7 min | Fig. 4c table, T1/2 (IL4-10 FP) |
+| `lfcentral` (lowSA surviving fraction) | 0.17 | Fig. 4c "F-slow" table; Results (95% CI 0.14-0.22) |
+| highSA surviving fraction | 0.67 | Fig. 4c "F-slow" table; Results (95% CI 0.5-0.86) |
+| asialofetuin surviving fraction | 1 | Fig. 4c "F-slow" table; Methods (fast proportion assumed zero) |
+| `lvc` (IL-4) | 7.18 mL | Fig. 4c table, V (IL-4) |
+| `lcl` (IL-4) | 1.49 mL/min | Fig. 4c table, CL (IL-4) |
+| t1/2 (IL-4) | 3.34 min | Fig. 4c table, T1/2 (IL-4) |
+| `lvc` (IL-10) | 7.92 mL | Fig. 4c table, V (IL-10) |
+| `lcl` (IL-10) | 1.16 mL/min | Fig. 4c table, CL (IL-10) |
+| t1/2 (IL-10) | 4.73 min | Fig. 4c table, T1/2 (IL-10) |
+| `d/dt(central) = -kel*central` | n/a | Methods (one-compartment, linear elimination) |
+| fast route as bioavailability | n/a | Methods / Results (fraction of dose eliminated via the fast ASGPR route) |
+
+The fast ASGPR route is encoded as a bioavailability into the central
+compartment: of the intravenous dose, only the surviving fraction reaches the
+slowly cleared, measurable pool, and the remainder is treated as removed
+essentially instantly (the paper parameterises the fast route only through the
+fraction of dose that remains, not through a fast rate constant).
+
+# Simulation
+
+The published model carries no between-subject or residual variability estimates
+(the paper states that a per-subject and a per-measurement random effect were in
+the model but reports no magnitudes), so these are typical-value replications.
+Each arm is a single 5 ug intravenous bolus observed over 120 min.
+
+```{r cohort}
+grid <- c(0, seq(0.01, 120, length.out = 400))
+
+fp_arm <- function(form, conmed, label) {
+  ev <- rxode2::et(amt = 5, cmt = "central", time = 0)
+  ev <- rxode2::et(ev, grid, cmt = "central")
+  d <- as.data.frame(ev)
+  d$FORM_IL410FP_HIGHSA <- form
+  d$CONMED_ASIALOFETUIN <- conmed
+  d$arm <- label
+  d
+}
+
+cyto_arm <- function(label) {
+  ev <- rxode2::et(amt = 5, cmt = "central", time = 0)
+  ev <- rxode2::et(ev, grid, cmt = "central")
+  d <- as.data.frame(ev)
+  d$arm <- label
+  d
+}
+
+fp_mod <- rxode2::zeroRe(readModelDb("SteenLouws_2019_il410fp_rat"))
+il4_mod <- rxode2::zeroRe(readModelDb("SteenLouws_2019_il4_rat"))
+il10_mod <- rxode2::zeroRe(readModelDb("SteenLouws_2019_il10_rat"))
+```
+
+```{r simulate}
+sim_fp <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(
+    fp_mod, fp_arm(0, 0, "IL4-10 FP lowSA"),
+    keep = "arm"
+  )),
+  as.data.frame(rxode2::rxSolve(
+    fp_mod, fp_arm(1, 0, "IL4-10 FP highSA"),
+    keep = "arm"
+  )),
+  as.data.frame(rxode2::rxSolve(
+    fp_mod, fp_arm(0, 1, "IL4-10 FP lowSA + asialofetuin"),
+    keep = "arm"
+  ))
+)
+
+sim_cyto <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(il4_mod, cyto_arm("IL-4"), keep = "arm")),
+  as.data.frame(rxode2::rxSolve(il10_mod, cyto_arm("IL-10"), keep = "arm"))
+)
+
+sim <- dplyr::bind_rows(sim_fp, sim_cyto)
+```
+
+# Replicate Figure 4
+
+Figure 4b of Steen-Louws 2019 shows the typical-value clearance curves: IL4-10 FP
+lowSA falls fastest from a low intercept (only 17% of the dose survives the fast
+route), IL4-10 FP highSA and the asialofetuin-blocked lowSA share the slow
+20.7 min half-life from higher intercepts, and the wild-type cytokines IL-4 and
+IL-10 clear with the shortest half-lives.
+
+```{r figure-4b, fig.width = 7, fig.height = 5}
+sim |>
+  dplyr::filter(time > 0) |>
+  ggplot(aes(time, Cc, colour = arm)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time after injection (minutes)",
+    y = "Concentration (ug/mL)",
+    colour = NULL,
+    title = "Figure 4b - typical-value clearance curves",
+    caption = "Replicates Figure 4b of Steen-Louws 2019."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+The glycoform-dependent intercepts recover the "F-slow" fractions of Figure 4c:
+the concentration extrapolated to the start of the slow phase is
+(surviving fraction) x dose / V.
+
+```{r fslow-recovery}
+fslow_recovered <- sim_fp |>
+  dplyr::filter(time == 0) |>
+  dplyr::transmute(
+    arm,
+    `Surviving fraction (recovered)` = round(Cc * 21.9 / 5, 3),
+    `Published F-slow` = dplyr::case_when(
+      arm == "IL4-10 FP lowSA" ~ 0.17,
+      arm == "IL4-10 FP highSA" ~ 0.67,
+      TRUE ~ 1.00
+    )
+  )
+knitr::kable(
+  fslow_recovered,
+  caption = "Dose fraction surviving the fast ASGPR route, recovered from the simulated intercept vs Figure 4c."
+)
+stopifnot(
+  all(abs(fslow_recovered$`Surviving fraction (recovered)` -
+    fslow_recovered$`Published F-slow`) < 0.01)
+)
+```
+
+# PKNCA validation
+
+Non-compartmental analysis of the simulated profiles recovers the terminal
+half-life for each arm, which is compared against the Figure 4c table. For the
+two wild-type cytokines (whole dose bioavailable) the clearance and volume are
+also recovered from the AUC.
+
+```{r pknca}
+# These are intravenous bolus profiles, so the concentration at time 0 is the
+# post-dose peak (surviving fraction x dose / V), not zero. The simulation grid
+# already carries that t = 0 row, so no defensive zero-concentration record is
+# added (that extravascular pattern would corrupt Cmax and AUC here).
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = as.integer(factor(arm))) |>
+  dplyr::select(id, time, Cc, arm) |>
+  dplyr::arrange(id, arm, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | arm + id)
+
+dose_df <- sim_nca |>
+  dplyr::distinct(id, arm) |>
+  dplyr::mutate(time = 0, amt = 5)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published half-life
+
+```{r nca_compare}
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(arm, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+published <- tibble::tribble(
+  ~arm, ~half.life,
+  "IL4-10 FP lowSA", 20.7,
+  "IL4-10 FP highSA", 20.7,
+  "IL4-10 FP lowSA + asialofetuin", 20.7,
+  "IL-4", 3.34,
+  "IL-10", 4.73
+)
+
+cmp <- nca_wide |>
+  dplyr::select(arm, half.life) |>
+  dplyr::left_join(published, by = "arm", suffix = c("_sim", "_paper")) |>
+  dplyr::mutate(
+    pct_diff = 100 * (half.life_sim - half.life_paper) / half.life_paper
+  )
+
+cmp |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Arm" = arm,
+    "t1/2 simulated (min)" = half.life_sim,
+    "t1/2 Fig. 4c (min)" = half.life_paper,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs published terminal half-life (Figure 4c).",
+    align = c("l", "r", "r", "r")
+  )
+
+# The slow-route structure is deterministic, so every half-life should match the
+# tabulated value to within NCA log-linear fitting tolerance.
+stopifnot(all(abs(cmp$pct_diff) < 3))
+```
+
+## Recovered clearance and volume for the wild-type cytokines
+
+For IL-4 and IL-10 the whole dose is bioavailable, so PKNCA clearance
+(`dose / AUCinf`) should recover the Figure 4c CL, and `CL / kel` the volume.
+
+```{r cl_recovery}
+cyto_nca <- nca_wide |>
+  dplyr::filter(arm %in% c("IL-4", "IL-10")) |>
+  dplyr::mutate(
+    kel = log(2) / half.life,
+    V_recovered = cl.obs / kel
+  )
+
+cyto_ref <- tibble::tribble(
+  ~arm, ~CL_paper, ~V_paper,
+  "IL-4", 1.49, 7.18,
+  "IL-10", 1.16, 7.92
+)
+
+# Join by arm so the comparison is never positional (the NCA output and the
+# reference table need not share a row order).
+cyto_cmp <- cyto_nca |>
+  dplyr::select(arm, cl.obs, V_recovered) |>
+  dplyr::left_join(cyto_ref, by = "arm")
+
+cyto_cmp |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 3))) |>
+  dplyr::rename(
+    "Arm" = arm,
+    "CL recovered (mL/min)" = cl.obs,
+    "CL Fig. 4c (mL/min)" = CL_paper,
+    "V recovered (mL)" = V_recovered,
+    "V Fig. 4c (mL)" = V_paper
+  ) |>
+  knitr::kable(
+    caption = "NCA-recovered clearance and volume vs Figure 4c (wild-type cytokines, F = 1).",
+    align = c("l", "r", "r", "r", "r")
+  )
+
+stopifnot(
+  all(abs(cyto_cmp$cl.obs - cyto_cmp$CL_paper) / cyto_cmp$CL_paper < 0.03),
+  all(abs(cyto_cmp$V_recovered - cyto_cmp$V_paper) / cyto_cmp$V_paper < 0.03)
+)
+```
+
+# Assumptions and deviations
+
+- **Fast ASGPR clearance encoded as bioavailability.** The paper differentiates
+  clearance into a slow linear route and a fast ASGPR-mediated route, and
+  parameterises the fast route only through the fraction of dose that survives
+  it ("F-slow": 0.17 lowSA, 0.67 highSA, 1 after asialofetuin). The maintainers
+  encode the surviving fraction as a bioavailability into the central
+  compartment (`f(central)`), so the fast route removes its share of the dose
+  essentially instantly, leaving the slow route (CL 0.734 mL/min, V 21.9 mL) to
+  eliminate the remainder. The asialofetuin override is applied on the fraction
+  scale (`fsurv = fsurv_base + (1 - fsurv_base) * CONMED_ASIALOFETUIN`) because a
+  blocked ASGPR means the whole dose survives, regardless of glycoform; the
+  blockade was tested only with the lowSA glycoform in the study.
+- **Dose discrepancy.** The Methods text gives 5 ug IL4-10 FP and 5 ug each of
+  IL-4 and IL-10 per rat, whereas the Figure 4 legend states "20 ug each" for
+  IL4-10 FP and "10 ug each" for the cytokines. The maintainers use the Methods
+  values (5 ug): the simulated intercepts (surviving fraction x dose / V) match
+  the Figure 4a/4b concentration axis at 5 ug and are four- to two-fold too high
+  at the legend doses. The half-lives and the recovered fractions are
+  dose-independent, so this affects only the absolute concentration scale.
+- **No variability estimates.** The paper states the model carried a per-subject
+  (IIV) and a per-measurement (residual) random effect but reports no
+  magnitudes, so the between-subject variances and the residual SD are fixed to
+  zero rather than invented. These are therefore typical-value models; the
+  Figure 4b lines they reproduce are themselves typical-value predictions.
+- **Species.** All three models are rat models (female Wistar). The cytokine
+  half-lives in rats (IL-4 3.34 min, IL-10 4.73 min) are shorter than the human
+  values the Discussion cites (IL-4 ~19 min, IL-10 2.7-4.5 h) and should not be
+  used for human projection.
+- As of 2026-12-25 no correction or erratum notice is listed for this article.

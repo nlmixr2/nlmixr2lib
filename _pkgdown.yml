@@ -4830,6 +4830,8 @@ navbar:
         href: articles/Freyer_2000_AVI_regimen.html
       - text: "Ifosfamide (Kerbusch 2000)"
         href: articles/Kerbusch_2000_ifosfamide.html
+      - text: "Il10 rat (SteenLouws 2019)"
+        href: articles/SteenLouws_2019_il4_10_fusion_protein.html
       - text: "Il12 (ParraGuillen 2013)"
         href: articles/ParraGuillen_2013_tumor_immunotherapy.html
       - text: "Il12 accelclearance qsp (DeBonis 2025)"
@@ -4840,6 +4842,10 @@ navbar:
         href: articles/DeBonis_2025_il12_qsp.html
       - text: "Il12 qsp (DeBonis 2025)"
         href: articles/DeBonis_2025_il12_qsp.html
+      - text: "Il4 rat (SteenLouws 2019)"
+        href: articles/SteenLouws_2019_il4_10_fusion_protein.html
+      - text: "Il410fp rat (SteenLouws 2019)"
+        href: articles/SteenLouws_2019_il4_10_fusion_protein.html
       - text: "Ilaprazole (Yu 2024)"
         href: articles/Yu_2024_ilaprazole.html
       - text: "IlofotaseAlfa (Peters 2016)"
@@ -14374,6 +14380,7 @@ articles:
   - articles/Standing_2012_oseltamivir
   - articles/Standing_2018_ceftriaxone_metronidazole
   - articles/Staudt_2023_voriconazole_rat
+  - articles/SteenLouws_2019_il4_10_fusion_protein
   - articles/Steffens_2025_amikacin
   - articles/Steichert_2025_enalapril_enalaprilat_pediatric
   - articles/Steichert_2025_enalaprilat_angiotensin
