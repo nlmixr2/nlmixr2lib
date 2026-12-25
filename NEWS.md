@@ -2,7 +2,7 @@
 
 # development version
 
-- Add He 2026 busulfan ([doi:10.2147/DDDT.S648167](https://doi.org/10.2147/DDDT.S648167)) -- Chinese children (<13 years) undergoing hematopoietic stem cell transplantation.
+- Add Li 2026 bedaquiline ([doi:10.2147/DDDT.S633681](https://doi.org/10.2147/DDDT.S633681)) -- Chinese adults with pulmonary multidrug-resistant tuberculosis.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 

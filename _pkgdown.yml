@@ -1318,8 +1318,8 @@ navbar:
         href: articles/Huang_2008_butyrylcholinesterase_pig.html
       - text: "Bedaquiline (Kurosawa 2021)"
         href: articles/Kurosawa_2021_bedaquiline.html
-      - text: "Bedaquiline (Nyangwa 2026)"
-        href: articles/Nyangwa_2026_practecal_pkpd.html
+      - text: "Bedaquiline (Li 2026)"
+        href: articles/Li_2026_bedaquiline.html
       - text: "Bedaquiline (Shao 2023)"
         href: articles/Shao_2023_bedaquiline.html
       - text: "Bedaquiline (Svensson 2013)"
@@ -16858,7 +16858,7 @@ articles:
   - articles/Li_2026_adalimumab
   - articles/Li_2026_alvespimycin
   - articles/Li_2026_anakinra
-  - articles/Li_2026_bbt_micelles_mouse
+  - articles/Li_2026_bedaquiline
   - articles/Li_2026_epcoritamab
   - articles/Li_2026_etranacogene
   - articles/Li_2026_isoniazid
