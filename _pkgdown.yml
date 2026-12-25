@@ -5332,6 +5332,8 @@ navbar:
         href: articles/Fimbo_2023_ivermectin.html
       - text: "Ivermectin (Gwee 2020)"
         href: articles/Gwee_2020_ivermectin.html
+      - text: "Ivermectin (Smit 2019)"
+        href: articles/Smit_2019_ivermectin_piperaquine.html
       - text: "Ivermectin estimatedExponents (Gwee 2020)"
         href: articles/Gwee_2020_ivermectin.html
       - text: "Ivermectin pbpk (Jermain 2020)"
@@ -8058,6 +8060,8 @@ navbar:
         href: articles/Hoglund_2012_piperaquine.html
       - text: "Piperaquine (Hoglund 2017)"
         href: articles/Hoglund_2017_piperaquine.html
+      - text: "Piperaquine (Smit 2019)"
+        href: articles/Smit_2019_ivermectin_piperaquine.html
       - text: "Piperaquine (Tarning 2008)"
         href: articles/Tarning_2008_piperaquine.html
       - text: "Piperaquine (Tarning 2012)"
@@ -14316,6 +14320,7 @@ articles:
   - articles/Smania_2016_topiramate
   - articles/Smart_2020_emactuzumab
   - articles/Smit_2019_gentamicin
+  - articles/Smit_2019_ivermectin_piperaquine
   - articles/Smit_2019_tobramycin
   - articles/Smit_2020_vancomycin
   - articles/Smit_2021_vancomycin
