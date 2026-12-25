@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zheng 2012 cocaine plasma + brain PK ([doi:10.1371/journal.pcbi.1002610](https://doi.org/10.1371/journal.pcbi.1002610)) -- human; a mechanistic model for evaluating plasma cocaine-metabolizing enzyme therapies.
+- Add Parra-Guillen 2012 IFNGFP and IFNGFPApo interferon-alpha / apolipoprotein A-I fusion-protein QSP models ([doi:10.1371/journal.pone.0042100](https://doi.org/10.1371/journal.pone.0042100)) -- female BALB/c mice after hydrodynamic plasmid injection.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
