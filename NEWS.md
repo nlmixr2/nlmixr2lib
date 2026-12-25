@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2008 anastrozole (Arimidex, NDA 022214 ORIG-1) pediatric population PK models -- both the sponsor final model (`FDA_2008_anastrozole_sponsor`, sex and BSA covariates, constant steady-state volume `Vss/F`) and the FDA pharmacometrics reviewer's allometric body-weight re-analysis (`FDA_2008_anastrozole_fda`) in girls <= 10 years with McCune-Albright syndrome and pubertal boys 11-18 years with gynecomastia (registers the canonical parameters `lvss` / `vss` in `inst/references/parameter-names.md`).
+- Add FDA 2015 eltrombopag pediatric population PK model (FDA NDA 022291 SUPPL-15, Promacta Clinical Pharmacology Review, decision date 2015-06-11) -- pediatric patients aged 1-17 years with chronic immune thrombocytopenia (PETIT and PETIT2).
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
