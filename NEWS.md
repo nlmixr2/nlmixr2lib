@@ -2,9 +2,7 @@
 
 # development version
 
-- Add Chen 2026 oncolytic virotherapy with Allee-effect tumour growth, Gompertz and logistic forms ([doi:10.1007/s11538-026-01746-9](https://doi.org/10.1007/s11538-026-01746-9)) -- theoretical model, generic solid tumour (no data fit).
-
-- `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
+- Add Homsek Ilic 2026 infliximab PK and mucosal-healing logistic models ([doi:10.3390/pharmaceutics18091146](https://doi.org/10.3390/pharmaceutics18091146)) -- adults with Crohn's disease or ulcerative colitis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
