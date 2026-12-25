@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kim 2014 fimasartan ([doi:10.2147/DDDT.S68784](https://doi.org/10.2147/DDDT.S68784)) -- Korean adults with severe renal impairment not on dialysis and matched healthy volunteers.
+- Add Rangwala 2014 hydroxychloroquine ([doi:10.4161/auto.29118](https://doi.org/10.4161/auto.29118)) -- adults with advanced solid tumors and melanoma on dose-intense temozolomide.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
