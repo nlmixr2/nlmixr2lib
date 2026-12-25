@@ -3734,8 +3734,8 @@ navbar:
         href: articles/Dickinson_2025_NSAID_surgedose.html
       - text: "Diclofenac (Henin 2012)"
         href: articles/Henin_2012_gastrointestinal_transit_time_absorption.html
-      - text: "Diclofenac (Jonsdottir 2025)"
-        href: articles/Jonsdottir_2025_diclofenac.html
+      - text: "Diclofenac (Miller 2016)"
+        href: articles/Miller_2016_gammarus_bioconcentration.html
       - text: "Diclofenac (Standing 2008)"
         href: articles/Standing_2008_diclofenac.html
       - text: "Diclofenac (Szederkenyi 2024)"
@@ -5520,6 +5520,8 @@ navbar:
         href: articles/Rose_2016b_follitropin_delta.html
       - text: "Fondaparinux (Zufferey 2018)"
         href: articles/Zufferey_2018_fondaparinux.html
+      - text: "Formoterol (Miller 2016)"
+        href: articles/Miller_2016_gammarus_bioconcentration.html
       - text: "Fosamprenavir (Fisher 2008)"
         href: articles/Fisher_2008_fosamprenavir.html
       - text: "Fosaprepitant (FDA 2018)"
@@ -6208,6 +6210,8 @@ navbar:
         href: articles/Dickinson_2025_NSAID_surgedose.html
       - text: "Ibuprofen (Hirt 2008)"
         href: articles/Hirt_2008_ibuprofen.html
+      - text: "Ibuprofen (Miller 2016)"
+        href: articles/Miller_2016_gammarus_bioconcentration.html
       - text: "Ibuprofen (Morse 2022)"
         href: articles/Morse_2022_acetaminophen_ibuprofen.html
       - text: "Ibuprofen iv (Bermejo 2020)"
@@ -6426,6 +6430,8 @@ navbar:
         href: articles/Yadav_2017_imipenem_aminoglycoside_pseudomonas.html
       - text: "Imipenem tobramycin PA088 (Yadav 2017)"
         href: articles/Yadav_2017_imipenem_aminoglycoside_pseudomonas.html
+      - text: "Imipramine (Miller 2016)"
+        href: articles/Miller_2016_gammarus_bioconcentration.html
       - text: "Imipramine pbpk (Pardridge 2023)"
         href: articles/Pardridge_2023_brain_plasma_protein_binding.html
       - text: "Immunoglobulin (Cheng 2026)"
@@ -8404,8 +8410,8 @@ navbar:
         href: articles/Eugene_2016a_metoprolol.html
       - text: "Metoprolol (Eugene 2016b)"
         href: articles/Eugene_2016b_metoprolol_gender_dose_equivalence.html
-      - text: "Metoprolol (FDA 2007)"
-        href: articles/FDA_2007_metoprolol.html
+      - text: "Metoprolol (Miller 2016)"
+        href: articles/Miller_2016_gammarus_bioconcentration.html
       - text: "Metoprolol captopril (Huang 2026)"
         href: articles/Huang_2026_coupled_pk_ddi.html
       - text: "Metoprolol enantiomers (Eugene 2016b)"
@@ -10782,6 +10788,8 @@ navbar:
         href: articles/Ngamprasertwong_2016_propofol_sheep.html
       - text: "Propranolol (DelFrari 2018)"
         href: articles/DelFrari_2018_propranolol.html
+      - text: "Propranolol (Miller 2016)"
+        href: articles/Miller_2016_gammarus_bioconcentration.html
       - text: "Propranolol (Takechi 2018)"
         href: articles/Takechi_2018_propranolol.html
       - text: "Propranolol pbpk (Levitt 2002)"
@@ -11032,20 +11040,8 @@ navbar:
         href: articles/Lamirande_2026_ranibizumab_rabbit.html
       - text: "Ranitidine (Hawwa 2013)"
         href: articles/Hawwa_2013_ranitidine.html
-      - text: "Rbd1016 human (Wu 2026)"
-        href: articles/Wu_2026_galnac_sirna_kpd.html
-      - text: "Rbd1016 mouse (Wu 2026)"
-        href: articles/Wu_2026_galnac_sirna_kpd.html
-      - text: "Rbd4059 human (Wu 2026)"
-        href: articles/Wu_2026_galnac_sirna_kpd.html
-      - text: "Rbd4059 monkey (Wu 2026)"
-        href: articles/Wu_2026_galnac_sirna_kpd.html
-      - text: "Rbd5044 human (Wu 2026)"
-        href: articles/Wu_2026_galnac_sirna_kpd.html
-      - text: "Rbd5044 monkey (Wu 2026)"
-        href: articles/Wu_2026_galnac_sirna_kpd.html
-      - text: "Rbd5044 mouse (Wu 2026)"
-        href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Ranitidine (Miller 2016)"
+        href: articles/Miller_2016_gammarus_bioconcentration.html
       - text: "Realgar indigo (Zhang 2021)"
         href: articles/Zhang_2021_realgar_indigo.html
       - text: "Reboxetine apparent qsp (Benson 2010)"
@@ -13080,12 +13076,8 @@ navbar:
         href: articles/Xiong_2022_tepotinib.html
       - text: "Tepotinib mouse (Xiong 2021)"
         href: articles/Xiong_2021_tepotinib.html
-      - text: "Teprotumumab (Xin 2021)"
-        href: articles/Xin_2021_teprotumumab.html
-      - text: "Teprotumumab phase1 (Xin 2021)"
-        href: articles/Xin_2021_teprotumumab.html
-      - text: "Teprotumumab proptosis (Xin 2021)"
-        href: articles/Xin_2021_teprotumumab.html
+      - text: "Terbutaline (Miller 2016)"
+        href: articles/Miller_2016_gammarus_bioconcentration.html
       - text: "Terfenadine (McAleer 2019)"
         href: articles/McAleer_2019_terfenadine.html
       - text: "Teriparatide (Satterwhite 2010)"
@@ -17495,6 +17487,7 @@ articles:
   - articles/MilenkovicGrisic_2024_tumor_dynamics
   - articles/Mileva_2021_doxycycline_rabbit
   - articles/Miller_2016_bacteremia
+  - articles/Miller_2016_gammarus_bioconcentration
   - articles/Milosheska_2016_lamotrigine
   - articles/Mim_2026_mefloquine_artesunate
   - articles/Mimram_2022_clindamycin

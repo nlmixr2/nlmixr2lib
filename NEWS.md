@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gardiner 2016 DPP1 inhibitors AZ1 and AZ2 (rat) and AZ2 (human projection) PK / indirect-response models for neutrophil serine protease activity ([doi:10.1111/bph.13515](https://doi.org/10.1111/bph.13515)) -- Sprague-Dawley rats and a human projection.
+- Add Miller 2016 bioconcentration of eight pharmaceuticals (propranolol, formoterol, imipramine, metoprolol, terbutaline, ranitidine, diclofenac, ibuprofen) in Gammarus pulex ([doi:10.1016/j.scitotenv.2015.12.145](https://doi.org/10.1016/j.scitotenv.2015.12.145)) -- freshwater amphipod, OECD 305 toxicokinetic uptake/depuration model.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
