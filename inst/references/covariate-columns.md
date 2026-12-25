@@ -21393,6 +21393,28 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
 - **Example models:** `Liang_2024_lenalidomide.R` (log-additive effect on the apparent oral volume of distribution, with a GENOTYPE-SPECIFIC coefficient multiplied by the allele count: the log-scale contribution to V/F is `0.0151 * 1` for CT and `0.335 * 2 = 0.670` for TT, relative to CC. TT subjects therefore have a 95% larger V/F than CC subjects while CT subjects are essentially indistinguishable from CC at +1.5%; Liang 2024 Table 4 rows "ABCBA 3435 C > T = CT" and "= TT").
 - **Notes:** Distinct from the binary siblings `SNP_ABCB1_RS1045642` (1 = any T-allele carrier, reference CC) and `SNP_ABCB1_RS1045642_HOM` (1 = TT only, reference CC + CT), and from the phased three-SNP haplotype `ABCB1_HAP_TTT`. Both binary siblings are recoverable from this column (`> 0` and `== 2` respectively), so a future extraction may use whichever matches its source paper's parameterisation; the count is the more general encoding and should be preferred when the source resolves all three genotypes. **Unlike the `SNP_ABCB1_RS1045642_GA` / `_GG` pair, this column is safely composable with the C/T-oriented siblings above**, because Liang 2024 reports genotypes in the c.3435C>T cDNA orientation directly (CC / CT / TT) rather than in the dbSNP A/G strand orientation, so no wild-type / variant ambiguity arises. Follows the `SNP_CYP2B6_RS3745274_T_COUNT` and `SNP_CYP4F2_RS2108622_T_COUNT` precedents, and is an auto-approved member of the `SNP_<GENE>_RS<rsid>` family. Founding cohort (Liang 2024 Table 3, n = 51 Han Chinese patients): CC 19 (37.2%), CT 21 (41.2%), TT 11 (21.6%); T-allele frequency 41.1%, Hardy-Weinberg P = 0.27. Note that the founding paper's effect is strongly **non-additive in allele dose** -- the heterozygote coefficient is near zero and the homozygote coefficient is 22-fold larger -- which is why the founding model carries two coefficients rather than a single per-allele slope; do not assume a linear per-allele effect when reusing this column.
 
+### SNP_ABCB1_RS1128503_T_COUNT (**canonical for ABCB1 1236C>T (rs1128503) T-allele count**)
+- **Description:** Continuous individual-level count of *ABCB1* c.1236C>T (rs1128503; exon 12; synonymous Gly412Gly) T alleles: 0 = CC homozygous wild type, 1 = CT heterozygous, 2 = TT homozygous variant. Time-invariant (germline genotype). Units: 0/1/2 alleles per subject.
+- **Units:** (count)
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a (continuous; 0 = CC wild type).
+- **Source aliases:**
+  - `1236 C/C` / `1236 C/T` / `1236 T/T` -- Hsin 2020 Table 1 (`Combinations of variants` column) and Methods (`C1236T`).
+- **Example models:** `Hsin_2020_digoxin.R` (composed inside `model()` with `SNP_ABCB1_RS2032582_T_COUNT` and `SNP_ABCB1_RS1045642_T_COUNT` to identify the four unphased 1236/2677/3435 SNP-combination groups `CGC/CGC`, `CGC/CGT`, `CGC/TTT`, and `TTT/TTT` acting on digoxin apparent oral bioavailability).
+- **Notes:** Auto-approved member of the `SNP_<GENE>_RS<rsid>` family, following the `SNP_ABCB1_RS1045642_T_COUNT` precedent. Distinct from `ABCB1_C1236T_HET` (binary heterozygote indicator) and `ABCB1_HAP_TTT` (phased three-SNP haplotype). In Hsin 2020 (n = 40 healthy Caucasian subjects), the observed C1236T T-allele frequency was 0.425 (Hardy-Weinberg chi-square 1.32).
+
+### SNP_ABCB1_RS2032582_T_COUNT (**canonical for ABCB1 2677G>T/A (rs2032582) T-allele count**)
+- **Description:** Continuous individual-level count of *ABCB1* c.2677G>T/A (rs2032582; exon 21; Ala893Ser/Thr) T alleles: 0 = GG (or non-T genotypes at the tri-allelic locus), 1 = GT heterozygous, 2 = TT homozygous variant. Time-invariant (germline genotype). Units: 0/1/2 alleles per subject.
+- **Units:** (count)
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a (continuous; 0 = GG wild type / no T allele).
+- **Source aliases:**
+  - `2677 G/G` / `2677 G/T` / `2677 T/T` -- Hsin 2020 Table 1 (`Combinations of variants` column) and Methods (`G2677T`).
+- **Example models:** `Hsin_2020_digoxin.R` (composed inside `model()` with `SNP_ABCB1_RS1128503_T_COUNT` and `SNP_ABCB1_RS1045642_T_COUNT` to identify the four unphased 1236/2677/3435 SNP-combination groups `CGC/CGC`, `CGC/CGT`, `CGC/TTT`, and `TTT/TTT` acting on digoxin apparent oral bioavailability).
+- **Notes:** Auto-approved member of the `SNP_<GENE>_RS<rsid>` family, explicitly anticipated in the Notes of `SNP_ABCB1_RS2032582_HOM` and following `SNP_ABCB1_RS1045642_T_COUNT`. Because rs2032582 is tri-allelic (G/T/A), this column counts T alleles specifically; no 2677A alleles were observed in the Hsin 2020 Caucasian cohort (n = 40, observed G2677T T-allele frequency 0.438, Hardy-Weinberg chi-square 0.745).
+
 ### SNP_ABCB1_RS4148738_HET (**canonical for ABCB1 rs4148738 heterozygote (CT) indicator**)
 - **Description:** Binary genotype indicator for the heterozygous stratum of the *ABCB1* rs4148738 single-nucleotide polymorphism (intronic; encodes P-glycoprotein / MDR1, the intestinal efflux transporter that limits dabigatran etexilate absorption). 1 = subject carries exactly one C and one T allele (genotype CT); 0 = otherwise (the union of CC and TT homozygotes). Time-fixed per subject (germline genotype).
 - **Units:** (binary)
@@ -32404,3 +32426,25 @@ is the experimental condition itself, held constant for the whole solve.
   - `STUDY`, `Study I` / `Study II` -- Bienert 2020 Table 2 ('alphaCO ~ AGE + STUDY'), Table 3 (betaSTUDY) and Table 1S.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
+
+### STUDY_NCT02515526 (**canonical for the Gazzaz 2018 / Hsin 2020 Trial I digoxin cocktail study NCT02515526 indicator**)
+- **Description:** 1 = the subject belongs to Trial I (NCT02515526; Gazzaz et al. 2018, Clin Pharmacol Ther 104:1249-1259, n = 16 healthy Caucasian volunteers), in which a single 0.5 mg oral dose of digoxin was co-administered with midazolam (2 mg PO + 1 mg IV), tolbutamide 125 mg, caffeine 150 mg, omeprazole 20 mg, and dextromethorphan 30 mg with or without ethanol; 0 = Trial II (NCT02743260; Trueck et al. 2019, n = 24 healthy Caucasian volunteers; reference). Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Trial II, NCT02743260).
+- **Source aliases:**
+  - `Trial I`, `trial 1` -- Hsin 2020 Tables 1, 3, and 4 and Results (`BIO`: relative difference in bioavailability in trial I compared to trial II = -0.303).
+- **Example models:** `Hsin_2020_digoxin.R` (multiplies apparent oral bioavailability by `1 + e_study_nct02515526_fdepot * STUDY_NCT02515526` with `e_study_nct02515526_fdepot = -0.303`, a 30.3% lower apparent bioavailability in Trial I versus Trial II).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family.
+
+### STUDY_NCT02743260_TEST (**canonical for the Trueck 2019 / Hsin 2020 Trial II test-period transporter cocktail indicator**)
+- **Description:** 1 = the dosing period is the test period of Trial II (NCT02743260; Trueck et al. 2019, Clin Pharmacol Ther 106:1158-1166), in which a single 0.5 mg oral dose of digoxin was co-administered with the transporter phenotyping cocktail (adefovir 10 mg + metformin 500 mg + pitavastatin 2 mg + sitagliptin 100 mg); 0 = the reference period of Trial II (0.5 mg digoxin alone) or either period of Trial I (NCT02515526). Period-level (can vary across occasions within a subject).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Trial II reference period or Trial I).
+- **Source aliases:**
+  - `Test period of trial II` -- Hsin 2020 Table 2 (Model 3), Table 3 (`KAT = 0.201 1/h` vs `Ka = 0.636 1/h`), and Table 4.
+- **Example models:** `Hsin_2020_digoxin.R` (scales the first-order absorption rate constant `ka` by `1 + e_study_nct02743260_test_ka * STUDY_NCT02743260_TEST` with `e_study_nct02743260_test_ka = 0.201 / 0.636 - 1 = -0.683962`, reproducing `KAT = 0.201 1/h`).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family (period-qualified study arm following `STUDY_SAWYER_PART1` and `STUDY_TWUM1981_IV`).
