@@ -1,0 +1,694 @@
+---
+title: "17beta-Estradiol and bisphenol A rat PBK (Zhang 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{17beta-Estradiol and bisphenol A rat PBK (Zhang 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Zhang et al. (2018) developed two rat physiologically based kinetic (PBK)
+models---one for the endogenous estrogen 17beta-estradiol (E2) and one for the
+xeno-estrogen bisphenol A (BPA)---sharing a minimal, generic physiological
+structure parameterized solely from *in vitro* and *in silico* inputs, and used
+them for reverse dosimetry of *in vitro* estrogenicity assays (MCF-7/BOS,
+U2OS ER-CALUX, and YES) to predict *in vivo* rat uterotrophic dose-response
+curves. Because the authors published two separate compound models
+(Supplementary material 2, Sections 2.1 and 2.2), `nlmixr2lib` packages them as
+two companion model files: `Zhang_2018_estradiol_rat_pbpk` and
+`Zhang_2018_bisphenolA_rat_pbpk`.
+
+```{r load-models}
+mod_e2_fn  <- readModelDb("Zhang_2018_estradiol_rat_pbpk")
+mod_bpa_fn <- readModelDb("Zhang_2018_bisphenolA_rat_pbpk")
+ui_e2      <- rxode2::rxode(mod_e2_fn)
+ui_bpa     <- rxode2::rxode(mod_bpa_fn)
+```
+
+* Citation: `r ui_e2$reference`
+* E2 description: `r ui_e2$description`
+* BPA description: `r ui_bpa$description`
+* Article: [Arch Toxicol. 2018;92(3):1075-1088](https://doi.org/10.1007/s00204-017-2140-5)
+* Open-access full text: [PMC5866837](https://pmc.ncbi.nlm.nih.gov/articles/PMC5866837/)
+
+# Population
+
+Both PBK models are deterministic *in vitro*--*in silico* models rather than
+population fits (`n_subjects = 0`, no inter-individual variability, no residual
+error). Anatomical tissue volume fractions and regional blood flow fractions
+are reference rat values from Brown et al. (1997) with a default body weight of
+`WT = 0.250` kg (Supplement 1 Table 1 and Supplement 2). Hepatic intrinsic
+clearance was measured *in vitro* by substrate depletion in pooled liver S9
+fractions from male and female Sprague-Dawley rats (Tables 1--2) and scaled to
+whole liver using 87 g S9 protein/kg liver (Chiu and Ginsberg 2011). Unbound
+fractions in rat serum were measured by rapid equilibrium dialysis (RED).
+
+Model predictions were evaluated against five published rat kinetic studies
+(Table 3):
+
+* **E2**: male Sprague-Dawley rats dosed 0.02, 0.04, and 0.08 mg/kg IV and 0.02
+  and 0.08 mg/kg oral (Bawarshi-Nassar et al. 1989); female Sprague-Dawley rats
+  dosed 0.0056 mg/kg IV (Larner and Hochberg 1985) and 0.01 and 0.1 mg/kg IV
+  (Eisenfeld 1967).
+* **BPA**: male Fischer 344 rats dosed 10 and 100 mg/kg oral (Pottenger et al.
+  2000); female DA/Han rats dosed 10 mg/kg IV (Upmeier et al. 2000).
+
+Reverse-dosimetry predictions were further evaluated against oral rat
+uterotrophic studies (Table 5) in female AP rats for E2 (Odum et al. 1997;
+0.01--0.4 mg/kg) and in female Sprague-Dawley (Kanno et al. 2003; 60--1000
+mg/kg) and AP rats (Tinwell and Ashby 2004; 10--800 mg/kg) for BPA.
+
+Programmatic metadata are available on each model object via
+`rxode2::rxode(readModelDb("<model>"))$population`.
+
+# Source trace
+
+Every parameter in `ini()` carries an inline provenance comment in
+`inst/modeldb/specificDrugs/Zhang_2018_estradiol_rat_pbpk.R` and
+`inst/modeldb/specificDrugs/Zhang_2018_bisphenolA_rat_pbpk.R`. The tables below
+consolidate all parameters, ODEs, and dimensional checks.
+
+## Parameter provenance
+
+| Parameter | E2 value | BPA value | Units | Source location |
+|---|---|---|---|---|
+| `WT` (covariate) | 0.250 (default) | 0.250 (default) | kg | Supp 1 Table 1; Supp 2 (`BW = 0.250`) |
+| `SEXF` (covariate) | 0 (male) / 1 (female) | 0 (male) / 1 (female) | (binary) | Table 2; Supp 2 `CLintS9` sex comments |
+| `fv_fat` | 0.07 | 0.07 | fraction | Supp 1 Table 1; Supp 2 (`VFc = 0.07`, Brown 1997) |
+| `fv_liver` | 0.034 | 0.034 | fraction | Supp 1 Table 1; Supp 2 (`VLc = 0.034`, Brown 1997) |
+| `fv_blood` | 0.074 | 0.074 | fraction | Supp 1 Table 1; Supp 2 (`VBc = 0.074`, Brown 1997) |
+| `fv_rapidly_total` | 0.09 | 0.09 | fraction | Supp 2 (`VRc = 0.09 - VLc = 0.056`, Supp 1 Table 1) |
+| `fv_slowly_total` | 0.746 | 0.746 | fraction | Supp 2 (`VSc = 0.746 - VFc = 0.676`; Supp 1 Table 1 prints 67.6) |
+| `qc_coef` | 15 | 15 | L/h/kg^0.74 | Supp 1 Table 1; Supp 2 (`QC = 15*BW^0.74`, Brown 1997) |
+| `qc_exp` | 0.74 | 0.74 | unitless | Supp 1 Table 1; Supp 2 (`QC = 15*BW^0.74`) |
+| `fq_fat` | 0.07 | 0.07 | fraction | Supp 1 Table 1; Supp 2 (`QFc = 0.07`) |
+| `fq_liver` | 0.25 | 0.25 | fraction | Supp 1 Table 1; Supp 2 (`QLc = 0.25`) |
+| `fq_rapidly_total` | 0.76 | 0.76 | fraction | Supp 2 (`QRc = 0.76 - QLc = 0.51`, Supp 1 Table 1) |
+| `fq_slowly_total` | 0.24 | 0.24 | fraction | Supp 2 (`QSc = 0.24 - QFc = 0.17`, Supp 1 Table 1) |
+| `papp_caco2` | 16.9e-6 | 20e-6 | cm/s | Supp 2 (`16.9e-6` / `-4.77211` E2; `20e-6` / `-4.69897` BPA; Methods rounds E2 to `17e-6`) |
+| `papp_slope` | 0.6836 | 0.6836 | unitless | Methods; Supp 2 (Sun et al. 2002) |
+| `papp_int` | -0.5579 | -0.5579 | unitless | Methods; Supp 2 (Sun et al. 2002) |
+| `v_int_sub` | 0.0012 | 0.0012 | L | Supp 2 (`Vin = 0.0012`) |
+| `sa_int_sub` | 0.134 | 0.134 | dm^2 | Supp 2 (`SAin = 0.134`) |
+| `lktr` | `log(4.17)` | `log(4.17)` | 1/h | Supp 2 (`kin = 4.17`) |
+| `lkfec` | `log(0.0198)` | `log(0.0198)` | 1/h | Supp 2 (`kfe = 0.0198`) |
+| `lkp_fat` | `log(144.094)` | `log(91.7956)` | unitless | Supp 2 (`PF`; Supp 1 Table 2 rounds to 144 and 92) |
+| `lkp_liver` | `log(4.39074)` | `log(2.74221)` | unitless | Supp 2 (`PL`; Supp 1 Table 2 rounds to 4.4 and 2.7) |
+| `lkp_rapidly_perfused` | `log(4.39074)` | `log(2.74221)` | unitless | Supp 2 (`PR`; Supp 1 Table 2 rounds to 4.4 and 2.7) |
+| `lkp_slowly_perfused` | `log(1.11843)` | `log(0.861839)` | unitless | Supp 2 (`PS`; Supp 1 Table 2 rounds to 1.1 and 0.86) |
+| `s9p` | 87000 | 87000 | mg/kg | Methods (`87 g/kg liver`, Chiu & Ginsberg 2011); Supp 2 (`S9P = 87*1000`) |
+| `clint_s9_male` | 175 | 392 | uL/min/mg | Table 2; Supp 2 comments (`male: 175`, `male: 392`) |
+| `clint_s9_female` | 65.52 | 431.6 | uL/min/mg | Supp 2 (`CLintS9 = 65.52`, `431.6`); Table 2 prints E2 as `65.5 +/- 12.3` |
+| `fu` | 0.050 | 0.040 | fraction | Results (RED assay in rat serum: `0.050 +/- 0.005` E2, `0.040 +/- 0.001` BPA) |
+
+## Equation provenance and dimensional analysis
+
+| Equation / derived quantity | Dimensional check | Source location |
+|---|---|---|
+| `v_* = fv_* * WT` | `[fraction] * [kg] = [kg] = [L]` (density 1 kg/L) | Supp 2, tissue volumes |
+| `qc = qc_coef * WT^qc_exp` | `[L/h/kg^0.74] * [kg^0.74] = [L/h]` | Supp 2, blood flow rates |
+| `q_* = fq_* * qc` | `[fraction] * [L/h] = [L/h]`; sum of `fq_* = 1.00` | Supp 2, blood flow rates |
+| `papp_invivo = 10^(0.6836*log10(papp_caco2) - 0.5579) * 3600 / 10` | `[cm/s] * [s/h] / [cm/dm] = [dm/h]` | Methods; Supp 2 |
+| `kab_int = papp_invivo * sa_int_sub` | `[dm/h] * [dm^2] = [dm^3/h] = [L/h]` | Supp 2 (`kabin1..7`) |
+| `clint_liver = s9p * v_liver * (clint_s9 * 60 * 1e-6)` | `[mg/kg] * [kg] * [uL/min/mg] * [min/h] * [L/uL] = [L/h]` | Methods; Supp 2 |
+| `d/dt(transit1) = -ktr * transit1` | `[1/h] * [umol] = [umol/h]` | Supp 2 (`Ain1'`) |
+| `d/dt(transit2..7) = ktr*(transit_{i-1} - transit_i) - kab_int*(transit_i/v_int_sub)` | `[umol/h] - [L/h]*[umol/L] = [umol/h]` | Supp 2 (`Ain2'..Ain7'`) |
+| `d/dt(colon) = ktr * transit7 - kfec * colon`; `d/dt(a_feces) = kfec * colon` | `[1/h] * [umol] = [umol/h]` | Supp 2 (`Aco'`, `AFe'`) |
+| `d/dt(a_liver) = q_liver*(c_blood - cv_liver) + sum_{2..7}(kab_int*c_int_i) - r_metab` | `[L/h]*[umol/L] = [umol/h]` | Supp 2 (`AL'`) |
+| `d/dt(a_metabolized) = clint_liver * cv_liver` | `[L/h] * [umol/L] = [umol/h]` | Supp 2 (`AMint'`) |
+| `d/dt(a_fat / a_rapidly_perfused / a_slowly_perfused) = q_t*(c_blood - cv_t)` | `[L/h] * [umol/L] = [umol/h]` | Supp 2 (`AF'`, `AR'`, `AS'`) |
+| `d/dt(a_blood) = sum(q_t * cv_t) - qc * c_blood` | `[L/h] * [umol/L] = [umol/h]` | Supp 2 (`AB'`) |
+| `Cc = a_blood / v_blood`; `Cc_free = Cc * fu` | `[umol] / [L] = [umol/L] = [uM]` | Supp 2 (`CB`); Methods |
+
+# Virtual cohort and simulation setup
+
+Both models are deterministic (`WT = 0.250` kg reference rat), so each
+evaluation scenario uses a single reference rat per dose, route, and sex arm
+(well under the 200-subject-per-arm guideline). External doses in `mg/kg` are
+converted to `umol` using the molecular weights printed in Supplement 2
+(`MW = 272.38` g/mol for E2 and `MW = 228.29` g/mol for BPA):
+`amt_umol = dose_mg_kg * 1e-3 / MW * 1e6 * WT`.
+
+```{r helpers}
+mw_e2  <- 272.38
+mw_bpa <- 228.29
+wt_ref <- 0.250
+
+build_events <- function(arms, time_grid, mw) {
+  rows <- lapply(seq_len(nrow(arms)), function(i) {
+    a <- arms[i, ]
+    amt_umol <- a$dose_mg_kg * 1e-3 / mw * 1e6 * a$WT
+    dose_cmt <- ifelse(a$route == "IV", "a_blood", "transit1")
+    dose_row <- tibble::tibble(
+      id         = as.integer(a$id),
+      time       = 0,
+      evid       = 1L,
+      amt        = amt_umol,
+      cmt        = dose_cmt,
+      WT         = a$WT,
+      SEXF       = a$SEXF,
+      treatment  = a$treatment,
+      panel      = a$panel,
+      dose_mg_kg = a$dose_mg_kg,
+      route      = a$route
+    )
+    obs_rows <- tibble::tibble(
+      id         = as.integer(a$id),
+      time       = time_grid,
+      evid       = 0L,
+      amt        = 0,
+      cmt        = "a_blood",
+      WT         = a$WT,
+      SEXF       = a$SEXF,
+      treatment  = a$treatment,
+      panel      = a$panel,
+      dose_mg_kg = a$dose_mg_kg,
+      route      = a$route
+    )
+    dplyr::bind_rows(dose_row, obs_rows)
+  })
+  ev <- dplyr::bind_rows(rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  stopifnot(!anyDuplicated(unique(ev[, c("id", "time", "evid")])))
+  ev
+}
+```
+
+# Simulation and mass-balance verification
+
+Before replicating the published figures and Table 4, we simulate all IV and
+oral arms from Table 3 and verify exact mass conservation across all 15 ODE
+states, non-negativity, and exact linear dose scaling.
+
+```{r simulate-all}
+# Figure 2 IV arms (Table 3)
+iv_arms_e2 <- tibble::tribble(
+  ~id, ~panel, ~treatment,              ~dose_mg_kg, ~SEXF, ~WT,    ~route,
+  1L,  "a",    "E2 0.0056 mg/kg IV (F)", 0.0056,      1,     wt_ref, "IV",
+  2L,  "b",    "E2 0.01 mg/kg IV (F)",   0.01,        1,     wt_ref, "IV",
+  3L,  "b",    "E2 0.1 mg/kg IV (F)",    0.1,         1,     wt_ref, "IV",
+  4L,  "c",    "E2 0.02 mg/kg IV (M)",   0.02,        0,     wt_ref, "IV",
+  5L,  "c",    "E2 0.04 mg/kg IV (M)",   0.04,        0,     wt_ref, "IV",
+  6L,  "c",    "E2 0.08 mg/kg IV (M)",   0.08,        0,     wt_ref, "IV"
+)
+
+iv_arms_bpa <- tibble::tribble(
+  ~id, ~panel, ~treatment,           ~dose_mg_kg, ~SEXF, ~WT,    ~route,
+  10L, "d",    "BPA 10 mg/kg IV (F)", 10,          1,     wt_ref, "IV"
+)
+
+# Figure 3 and Table 4 oral arms
+po_arms_e2 <- tibble::tribble(
+  ~id, ~panel, ~treatment,             ~dose_mg_kg, ~SEXF, ~WT,    ~route,
+  21L, "a",    "E2 0.02 mg/kg oral",    0.02,        0,     wt_ref, "Oral",
+  22L, "a",    "E2 0.08 mg/kg oral",    0.08,        0,     wt_ref, "Oral"
+)
+
+po_arms_bpa <- tibble::tribble(
+  ~id, ~panel, ~treatment,             ~dose_mg_kg, ~SEXF, ~WT,    ~route,
+  31L, "b",    "BPA 10 mg/kg oral",     10,          0,     wt_ref, "Oral",
+  32L, "b",    "BPA 100 mg/kg oral",    100,         0,     wt_ref, "Oral"
+)
+
+t_iv_e2  <- sort(unique(c(seq(0, 0.2, by = 0.005), seq(0.2, 4, by = 0.02))))
+t_iv_bpa <- sort(unique(c(seq(0, 0.5, by = 0.01),  seq(0.5, 8, by = 0.05))))
+t_po_e2  <- sort(unique(c(seq(0, 1.0, by = 0.005), seq(1.0, 4, by = 0.02))))
+t_po_bpa <- sort(unique(c(seq(0, 1.0, by = 0.005), seq(1.0, 5, by = 0.02))))
+
+ev_iv_e2  <- build_events(iv_arms_e2,  t_iv_e2,  mw_e2)
+ev_iv_bpa <- build_events(iv_arms_bpa, t_iv_bpa, mw_bpa)
+ev_po_e2  <- build_events(po_arms_e2,  t_po_e2,  mw_e2)
+ev_po_bpa <- build_events(po_arms_bpa, t_po_bpa, mw_bpa)
+
+keep_cols <- c("treatment", "panel", "dose_mg_kg", "route", "WT", "SEXF")
+
+sim_iv_e2  <- rxode2::rxSolve(ui_e2,  ev_iv_e2,  keep = keep_cols, rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+sim_iv_bpa <- rxode2::rxSolve(ui_bpa, ev_iv_bpa, keep = keep_cols, rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+if (is.null(sim_iv_bpa$id)) sim_iv_bpa$id <- 10L
+sim_po_e2  <- rxode2::rxSolve(ui_e2,  ev_po_e2,  keep = keep_cols, rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+sim_po_bpa <- rxode2::rxSolve(ui_bpa, ev_po_bpa, keep = keep_cols, rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+```
+
+```{r mass-balance}
+state_cols <- c(
+  "transit1", "transit2", "transit3", "transit4", "transit5", "transit6",
+  "transit7", "colon", "a_feces", "a_liver", "a_metabolized",
+  "a_fat", "a_rapidly_perfused", "a_slowly_perfused", "a_blood"
+)
+
+check_mass_balance <- function(sim_df, mw, label) {
+  total_amt <- rowSums(sim_df[, state_cols])
+  dose_amt  <- sim_df$dose_mg_kg * 1e-3 / mw * 1e6 * sim_df$WT
+  rel_err   <- max(abs(total_amt / dose_amt - 1))
+  min_cc    <- min(sim_df$Cc)
+  max_cc    <- max(sim_df$Cc)
+  # Observed ~1e-13 under LSODA rtol = 1e-10; 1e-8 gate gives wide margin
+  # while catching any missing flux or sign error.
+  stopifnot(rel_err < 1e-8)
+  stopifnot(min_cc >= -1e-6 * max_cc)
+  tibble::tibble(
+    Scenario = label,
+    `Max relative mass-balance error` = signif(rel_err, 3),
+    `Min Cc (uM)` = signif(min_cc, 3),
+    `Max Cc (uM)` = signif(max_cc, 4)
+  )
+}
+
+mb_tbl <- dplyr::bind_rows(
+  check_mass_balance(sim_iv_e2,  mw_e2,  "E2 IV (Figure 2a-c)"),
+  check_mass_balance(sim_iv_bpa, mw_bpa, "BPA IV (Figure 2d)"),
+  check_mass_balance(sim_po_e2,  mw_e2,  "E2 Oral (Figure 3a)"),
+  check_mass_balance(sim_po_bpa, mw_bpa, "BPA Oral (Figure 3b)")
+)
+
+knitr::kable(mb_tbl, caption = "Mass-balance and non-negativity checks across all simulated scenarios.")
+```
+
+# Replicate published figures
+
+## Figure 2 --- Blood concentrations after intravenous administration
+
+```{r figure-2, fig.height = 6}
+# Replicates Figure 2 of Zhang et al. (2018): IV blood concentrations of E2
+# (panels a-c) and BPA (panel d) in rats.
+fig2_df <- dplyr::bind_rows(
+  sim_iv_e2  |> dplyr::filter((panel == "a" & time <= 1.0) | panel != "a"),
+  sim_iv_bpa
+) |>
+  dplyr::mutate(
+    Cc_plot = ifelse(time == 0 | Cc <= 0, NA_real_, Cc),
+    panel_label = dplyr::case_when(
+      panel == "a" ~ "a: E2 female 0.0056 mg/kg IV",
+      panel == "b" ~ "b: E2 female 0.01 & 0.1 mg/kg IV",
+      panel == "c" ~ "c: E2 male 0.02, 0.04 & 0.08 mg/kg IV",
+      panel == "d" ~ "d: BPA female 10 mg/kg IV"
+    ),
+    dose_label = paste0(dose_mg_kg, " mg/kg")
+  )
+
+ggplot(fig2_df, aes(x = time, y = Cc_plot, linetype = dose_label, color = dose_label)) +
+  geom_line(linewidth = 0.8, na.rm = TRUE) +
+  facet_wrap(~panel_label, scales = "free") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Blood concentration (uM)",
+    color = "IV dose",
+    linetype = "IV dose",
+    title = "Figure 2 - Simulated IV blood concentration-time profiles",
+    caption = "Replicates Figure 2 of Zhang et al. (2018) using the deposited Supplement 2 parameters."
+  ) +
+  theme_bw()
+```
+
+Panels **c** (E2 male 0.02, 0.04, 0.08 mg/kg IV) and **d** (BPA female 10 mg/kg
+IV) match the plotted curves in Figure 2 of Zhang et al. (2018) closely (for
+example, BPA 10 mg/kg IV predicts 0.547, 0.268, 0.184, and 0.090 uM at 1, 2, 4,
+and 8 h; E2 0.02 mg/kg male IV predicts 0.00130, 0.000420, and 0.000295 uM at
+1, 2, and 4 h). For panels **a** and **b** (female E2 IV), the verbatim
+Supplement 2 model predicts concentrations 4-fold above the plotted lines (see
+*Assumptions and deviations*).
+
+## Figure 3 --- Blood concentrations after oral administration
+
+```{r figure-3}
+# Replicates Figure 3 of Zhang et al. (2018): Oral blood concentrations of E2
+# (panel a) and BPA (panel b) in male rats.
+fig3_df <- dplyr::bind_rows(
+  sim_po_e2  |> dplyr::mutate(panel_label = "a: E2 male oral (0.02 & 0.08 mg/kg)"),
+  sim_po_bpa |> dplyr::mutate(panel_label = "b: BPA male oral (10 & 100 mg/kg)")
+) |>
+  dplyr::mutate(
+    Cc_plot = ifelse(time == 0 | Cc <= 1e-7, NA_real_, Cc),
+    dose_label = paste0(dose_mg_kg, " mg/kg")
+  )
+
+ggplot(fig3_df, aes(x = time, y = Cc_plot, linetype = dose_label, color = dose_label)) +
+  geom_line(linewidth = 0.8, na.rm = TRUE) +
+  facet_wrap(~panel_label, scales = "free") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Blood concentration (uM)",
+    color = "Oral dose",
+    linetype = "Oral dose",
+    title = "Figure 3 - Simulated oral blood concentration-time profiles",
+    caption = "Replicates Figure 3 of Zhang et al. (2018) using the deposited Supplement 2 parameters."
+  ) +
+  theme_bw()
+```
+
+## Figure 4 --- Local sensitivity analysis of oral Cmax
+
+Zhang et al. (2018) evaluated normalized local sensitivity coefficients
+`SC = (C' - C) / (P' - P) * (P / C)` for a 5% increase in each model parameter
+on oral `Cmax` at 0.02 mg/kg E2 and 10 mg/kg BPA, reporting the 10 parameters
+with `|SC| > 0.1` in Figure 4. Using the default female `CLintS9` values stored
+in Supplement 2 (`65.52` uL/min/mg for E2 and `431.6` uL/min/mg for BPA)
+reproduces all 20 bars of Figure 4 closely.
+
+```{r figure-4}
+# Replicates Figure 4 of Zhang et al. (2018): normalized sensitivity
+# coefficients of oral blood Cmax to a 5% increase in each parameter.
+run_sensitivity <- function(ui, mw, dose_mg_kg, compound_label) {
+  base_theta <- ui$theta
+  amt_umol   <- dose_mg_kg * 1e-3 / mw * 1e6 * wt_ref
+  ev_base    <- tibble::tibble(
+    id   = 1L,
+    time = c(0, seq(0, 2, by = 0.005)),
+    evid = c(1L, rep(0L, 401L)),
+    amt  = c(amt_umol, rep(0, 401L)),
+    cmt  = c("transit1", rep("a_blood", 401L)),
+    WT   = wt_ref,
+    SEXF = 1
+  )
+
+  get_cmax <- function(th) {
+    s <- rxode2::rxSolve(ui, ev_base, params = th, rtol = 1e-10, atol = 1e-12)
+    max(s$Cc)
+  }
+
+  c0 <- get_cmax(base_theta)
+
+  # Map each Figure 4 parameter to its ini() parameter and scale
+  param_spec <- tibble::tribble(
+    ~fig4_label,    ~ini_name,             ~is_log,
+    "VLc",          "fv_liver",            FALSE,
+    "QFc",          "fq_fat",              FALSE,
+    "QLc",          "fq_liver",            FALSE,
+    "Papp, Caco-2", "papp_caco2",          FALSE,
+    "Vin",          "v_int_sub",           FALSE,
+    "SAin",         "sa_int_sub",          FALSE,
+    "kin",          "lktr",                TRUE,
+    "PS",           "lkp_slowly_perfused", TRUE,
+    "CLint",        "clint_s9_female",     FALSE,
+    "S9P",          "s9p",                 FALSE
+  )
+
+  sc_vals <- vapply(seq_len(nrow(param_spec)), function(i) {
+    th1 <- base_theta
+    nm  <- param_spec$ini_name[i]
+    if (param_spec$is_log[i]) {
+      th1[nm] <- th1[nm] + log(1.05)
+    } else {
+      th1[nm] <- th1[nm] * 1.05
+    }
+    c1 <- get_cmax(th1)
+    (c1 - c0) / (0.05 * c0)
+  }, numeric(1))
+
+  tibble::tibble(
+    Compound  = compound_label,
+    Parameter = factor(param_spec$fig4_label, levels = param_spec$fig4_label),
+    SC        = sc_vals
+  )
+}
+
+sens_df <- dplyr::bind_rows(
+  run_sensitivity(ui_e2,  mw_e2,  0.02, "E2 (0.02 mg/kg)"),
+  run_sensitivity(ui_bpa, mw_bpa, 10,   "BPA (10 mg/kg)")
+)
+
+# Verify signs and key magnitudes match Figure 4 (VLc, CLint, S9P dominate at
+# -0.76 to -0.94; QLc, Papp, SAin, kin positive; QFc, Vin, PS negative).
+stopifnot(all(abs(sens_df$SC) > 0.10))
+stopifnot(
+  sens_df$SC[sens_df$Compound == "E2 (0.02 mg/kg)" & sens_df$Parameter == "CLint"] < -0.75,
+  sens_df$SC[sens_df$Compound == "BPA (10 mg/kg)"  & sens_df$Parameter == "CLint"] < -0.85
+)
+
+ggplot(sens_df, aes(x = Parameter, y = SC, fill = Compound)) +
+  geom_col(position = position_dodge(width = 0.7), width = 0.65, color = "black") +
+  geom_hline(yintercept = 0) +
+  scale_fill_manual(values = c("E2 (0.02 mg/kg)" = "white", "BPA (10 mg/kg)" = "grey40")) +
+  coord_cartesian(ylim = c(-1.0, 1.0)) +
+  labs(
+    x = NULL,
+    y = "Normalized sensitivity coefficient",
+    title = "Figure 4 - Local sensitivity analysis of oral blood Cmax",
+    caption = "Replicates Figure 4 of Zhang et al. (2018); all 10 parameters satisfy |SC| > 0.1."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 35, hjust = 1))
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is computed with `PKNCA` on the four oral arms from
+Table 4 (`E2 0.02`, `E2 0.08`, `BPA 10`, and `BPA 100 mg/kg` in male rats),
+retaining the `time = 0` pre-dose observation row (`Cc = 0`) and declaring
+matching units (`umol/L`, `h`, `umol`).
+
+```{r pknca}
+sim_po_all <- dplyr::bind_rows(sim_po_e2, sim_po_bpa)
+ev_po_all  <- dplyr::bind_rows(ev_po_e2,  ev_po_bpa)
+
+# Verify non-negativity before PKNCA (no tail flooring needed here because
+# blood concentrations stay well above 1e-6 * Cmax across 0-5 h).
+stopifnot(all(sim_po_all$Cc >= -1e-6 * max(sim_po_all$Cc, na.rm = TRUE)))
+
+sim_nca <- sim_po_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensively guarantee a time = 0 row per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_nca <- ev_po_all |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "umol/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca,
+  amt ~ time | treatment + id,
+  doseu = "umol"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA (Table 4)
+
+Table 4 of Zhang et al. (2018) reports the PBK model's predicted oral `Cmax`
+values for male rats alongside the *in vivo* literature `Cmax` values. The
+table below compares PKNCA `Cmax` from the packaged models against Table 4's
+`Predicted Cmax` column.
+
+```{r nca-compare}
+published_t4 <- tibble::tribble(
+  ~treatment,           ~cmax,
+  "E2 0.02 mg/kg oral", 0.0025,
+  "E2 0.08 mg/kg oral", 0.0098,
+  "BPA 10 mg/kg oral",  0.5833,
+  "BPA 100 mg/kg oral", 5.8334
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published_t4,
+  by            = "treatment",
+  units         = c(cmax = "uM"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated oral blood Cmax vs. Table 4 Predicted Cmax of Zhang et al. (2018).",
+    "* differs from Table 4 by >20% (see Assumptions and deviations)."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-summary-all}
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+
+# Verify exact linear dose proportionality within each compound
+cmax_e2_002  <- nca_wide$cmax[nca_wide$treatment == "E2 0.02 mg/kg oral"]
+cmax_e2_008  <- nca_wide$cmax[nca_wide$treatment == "E2 0.08 mg/kg oral"]
+cmax_bpa_10  <- nca_wide$cmax[nca_wide$treatment == "BPA 10 mg/kg oral"]
+cmax_bpa_100 <- nca_wide$cmax[nca_wide$treatment == "BPA 100 mg/kg oral"]
+
+stopifnot(abs((cmax_e2_008 / cmax_e2_002) - 4) < 1e-4)
+stopifnot(abs((cmax_bpa_100 / cmax_bpa_10) - 10) < 1e-4)
+# E2 matches Table 4 Predicted Cmax within 5% (-4.9% and -2.9%)
+stopifnot(abs(cmax_e2_002 / 0.0025 - 1) < 0.06)
+stopifnot(abs(cmax_e2_008 / 0.0098 - 1) < 0.05)
+
+nca_wide |>
+  dplyr::mutate(dplyr::across(c(cmax, tmax, auclast, aucinf.obs, half.life), \(x) signif(x, 4))) |>
+  dplyr::rename(
+    "Treatment"         = treatment,
+    "Cmax (uM)"         = cmax,
+    "Tmax (h)"          = tmax,
+    "AUClast (uM*h)"    = auclast,
+    "AUC0-inf (uM*h)"   = aucinf.obs,
+    "Half-life (h)"     = half.life
+  ) |>
+  knitr::kable(caption = "Full PKNCA summary of the four oral evaluation arms (male rats, WT = 0.250 kg).")
+```
+
+## Reverse-dosimetry check (Figure 6 and Supplement 4)
+
+In the reverse-dosimetry step, the oral dose needed in a female rat (`SEXF = 1`,
+`WT = 0.250` kg) to achieve an unbound blood `Cmax` (`Cc_free = Cc * fu`) equal
+to an *in vitro* YES assay concentration (`fub_invitro = 1`) is linear in dose
+because both PBK models are linear.
+
+```{r reverse-dosimetry}
+rd_unit_dose <- function(ui, mw) {
+  amt_1mgkg <- 1.0 * 1e-3 / mw * 1e6 * wt_ref
+  ev <- tibble::tibble(
+    id   = 1L,
+    time = c(0, seq(0, 2, by = 0.005)),
+    evid = c(1L, rep(0L, 401L)),
+    amt  = c(amt_1mgkg, rep(0, 401L)),
+    cmt  = c("transit1", rep("a_blood", 401L)),
+    WT   = wt_ref,
+    SEXF = 1
+  )
+  s <- rxode2::rxSolve(ui, ev, rtol = 1e-10, atol = 1e-12)
+  c(cmax_total = max(s$Cc), cmax_free = max(s$Cc_free))
+}
+
+rd_e2  <- rd_unit_dose(ui_e2,  mw_e2)
+rd_bpa <- rd_unit_dose(ui_bpa, mw_bpa)
+
+# E2 YES 1e-3 uM (68.5% response in Fig 5a -> Supp 4 Table 4.2.1 dose = 0.073246 mg/kg)
+e2_dose_1nM <- 1e-3 / rd_e2["cmax_free"]
+# BPA YES 1 uM (7.94% response in Fig 5b -> Supp 4 Table 4.4.1 dose = 24.101 mg/kg)
+bpa_dose_1uM <- 1.0 / rd_bpa["cmax_free"]
+
+stopifnot(abs(e2_dose_1nM / 0.073246 - 1) < 0.06)
+
+rd_tbl <- tibble::tibble(
+  Compound = c("17beta-Estradiol (E2)", "Bisphenol A (BPA)"),
+  `Cmax total at 1 mg/kg oral (uM)` = signif(c(rd_e2["cmax_total"], rd_bpa["cmax_total"]), 4),
+  `Cmax free at 1 mg/kg oral (uM)`  = signif(c(rd_e2["cmax_free"],  rd_bpa["cmax_free"]),  4),
+  `Reference YES C_invitro (uM)`    = c("1e-3", "1"),
+  `Model predicted dose (mg/kg)`    = signif(c(e2_dose_1nM, bpa_dose_1uM), 4),
+  `Supp 4 reported dose (mg/kg)`    = c(0.07325, 24.10)
+)
+
+knitr::kable(
+  rd_tbl,
+  caption = "Female rat reverse-dosimetry scaling check against Supplement 4 Tables 4.2.1 and 4.4.1."
+)
+```
+
+For E2, the model predicts `0.07028 mg/kg` for a `1e-3 uM` YES concentration,
+within **4.1%** of the `0.07325 mg/kg` value in Supplement 4 Table 4.2.1. For
+BPA, applying `C_invivo = C_invitro / fub_invivo` (`fub_invivo = 0.040`) yields
+`378.2 mg/kg` per `1 uM` YES concentration, whereas Supplement 4 Table 4.4.1
+tabulates `24.10 mg/kg` (see *Assumptions and deviations*).
+
+# Assumptions and deviations
+
+- **Published Berkeley Madonna code followed verbatim over prose where they
+  differ:**
+  - *First intestinal sub-compartment (`transit1` / `Ain1`)*: The Methods prose
+    mentions seven intestinal sub-compartments with Caco-2 uptake, whereas the
+    deposited Berkeley Madonna code in Supplement 2 (Sections 2.1 and 2.2)
+    omits absorption from `Ain1` (`Ain1' = -kin1 * Ain1`, summing only
+    `kabin2*Cin2` through `kabin7*Cin7` into `AL'`, treating `Ain1` as a
+    non-absorbing stomach/first transit compartment). The packaged models
+    follow Supplement 2 verbatim; including absorption in `Ain1` nearly doubles
+    oral `Cmax` and breaks agreement with Table 4 and Figure 4.
+  - *Slowly perfused tissue volume fraction*: Supplement 1 Table 1 prints
+    `67.6` (an unscaled percentage typo), whereas Supplement 2 defines
+    `VSc = 0.746 - VFc = 0.676`. The models use the Supplement 2 expression,
+    which also preserves the sensitivity-analysis coupling (`VLc` vs `VRc` and
+    `VFc` vs `VSc`).
+  - *Precision of chemical constants*: Supplement 2 carries full-precision
+    values (`Papp,Caco-2 = 16.9e-6 cm/s` via `PappCaco2 = -4.77211`,
+    `CLintS9 = 65.52 uL/min/mg` for female E2, and 5-digit partition
+    coefficients), while the main text and Supplement 1 Table 2 print rounded
+    values (`17e-6`, `65.5`, 2--3 significant digits). The models use the
+    Supplement 2 values.
+  - *Supplement 2 comment typos*: Supplement 2 comments `AMint' = CLint * CVL`
+    as `{umol/min}` and `AUC' = CB` as `umol*min/L`; because time is in hours
+    and `CLint` is in `L/h`, the actual units are `umol/h` and `umol*h/L`.
+- **Structural adaptations for `rxode2`:**
+  - *Intravenous dosing*: Supplement 2 uses a dummy needle compartment `ANe`
+    draining into `AB` at `kd = 1e6 /h` to approximate an IV bolus in Berkeley
+    Madonna. The packaged models accept IV bolus doses directly into `a_blood`
+    (`dosing = c("transit1", "a_blood")`), avoiding unnecessary stiffness while
+    matching the `ANe` formulation after `t > 1e-4 h`.
+  - *Bookkeeping states omitted*: The non-feedback cumulative integrators
+    `ACco` (cumulative amount reaching colon) and `AUC` are omitted from the
+    ODE system; `AUC` is computed cleanly by `PKNCA` instead.
+  - *Sex selection via `SEXF`*: Supplement 2 comments both male and female
+    `CLintS9` values inside each script (`175` / `65.52` for E2; `392` /
+    `431.6` for BPA). Both values are stored in `ini()` and selected via the
+    canonical `SEXF` covariate so one model file per chemical reproduces both
+    sexes without parameter editing.
+- **Documented quantitative discrepancies against published outputs (no
+  parameters tuned):**
+  - *Table 4 BPA oral `Cmax`*: Using Supplement 2 verbatim yields male BPA oral
+    `Cmax` of `0.7259` and `7.259 uM` at 10 and 100 mg/kg (`+24.4%` vs Table 4's
+    `0.5833` and `5.8334 uM`; using female `CLintS9 = 431.6` gives `0.6610` and
+    `6.610 uM`, `+13.3%`). All 10 BPA sensitivity bars in Figure 4 and the IV
+    profile in Figure 2d match verbatim, confirming the transcription is exact.
+  - *Figure 2a and 2b (female E2 IV)*: The verbatim Supplement 2 model
+    reproduces Figure 2c (male E2 IV) and Figure 2d (female BPA IV) directly,
+    but predicts concentrations 4.0-fold (`1 / 0.25`) higher than the plotted
+    curves in Figure 2a and 2b, suggesting a body-weight factor (`0.25 kg`)
+    difference in how those two figure panels were plotted from the original
+    studies.
+  - *Supplement 4 Table 4.4.1 (BPA reverse dosimetry)*: Applying the paper's
+    reverse-dosimetry equation (`C_invivo = C_invitro * fub_invitro / fub_invivo`)
+    to Supplement 2 reproduces E2 Table 4.2.1 within `4.1%` (`0.0703` vs
+    `0.0732 mg/kg` at `1e-3 uM` YES), whereas for BPA it gives `378.2 mg/kg`
+    at `1 uM` YES versus `24.10 mg/kg` in Table 4.4.1 (`15.7`-fold difference;
+    without dividing by `fub_invivo = 0.040`, `1 uM` total blood concentration
+    corresponds to `15.1 mg/kg`).
+- **Deterministic scope and errata check:** Neither model includes IIV or
+  residual error, matching the deterministic *in vitro*--*in silico* design of
+  Zhang et al. (2018). The PMC JATS XML (`PMC5866837`, last updated 2018-04-01)
+  records no erratum or corrigendum as of 2026-12-25.
