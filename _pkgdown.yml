@@ -5552,6 +5552,8 @@ navbar:
         href: articles/Nguyen_2020_myostatin_activin_dmd_qsp.html
       - text: "Fseeefc rat qsp (Nguyen 2020)"
         href: articles/Nguyen_2020_myostatin_activin_dmd_qsp.html
+      - text: "Fulranumab (Gow 2015)"
+        href: articles/Gow_2015_fulranumab.html
       - text: "Funobactam mouse (Fratoni 2023)"
         href: articles/Fratoni_2023_funobactam_mouse.html
       - text: "Furmonertinib (Zou 2022)"
@@ -16122,7 +16124,7 @@ articles:
   - articles/Goulooze_2021_iatrogenicWithdrawal
   - articles/Goulooze_2022_finerenone
   - articles/Goulooze_2022_finerenone_uacr_egfr
-  - articles/Goutelle_2025_rifampicin
+  - articles/Gow_2015_fulranumab
   - articles/Goyal_2022_vancomycin
   - articles/Gracia_2025_cr51edta_tc99mdtpa
   - articles/Grafeneder_2024_clopidogrel
