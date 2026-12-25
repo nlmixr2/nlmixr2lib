@@ -11676,8 +11676,8 @@ navbar:
         href: articles/Axelsen_2024_selexipag.html
       - text: "Selexipag pediatric (Axelsen 2024)"
         href: articles/Axelsen_2024_selexipag.html
-      - text: "Selpercatinib (FDA 2022)"
-        href: articles/FDA_2022_selpercatinib.html
+      - text: "Selpercatinib (FDA 2024)"
+        href: articles/FDA_2024_selpercatinib.html
       - text: "Selpercatinib (Liu 2025)"
         href: articles/Liu_2025_selpercatinib.html
       - text: "Selpercatinib alt (FDA 2022)"
@@ -15467,7 +15467,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
-  - articles/FDA_2022_selpercatinib
+  - articles/FDA_2024_selpercatinib
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faelens_2022_tacrolimus
