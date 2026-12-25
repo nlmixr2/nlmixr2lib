@@ -8296,6 +8296,8 @@ navbar:
         href: articles/Hornik_2019_methylprednisolone.html
       - text: "Methylprednisolone il6 (Hornik 2019)"
         href: articles/Hornik_2019_methylprednisolone.html
+      - text: "Methylprednisolone qsp (Fang 2013)"
+        href: articles/Fang_2013_methylprednisolone_glucose.html
       - text: "Methylprednisolone sheep (Leber 2023)"
         href: articles/Leber_2023_immunosuppressants_hemoperfusion.html
       - text: "Metoclopramide (Ge 2020)"
@@ -15787,6 +15789,7 @@ articles:
   - articles/Fan_2026_atomoxetine
   - articles/Fan_2026_cyclophosphamide_mouse_qsp
   - articles/Fang_2010_etanercept
+  - articles/Fang_2013_methylprednisolone_glucose
   - articles/Fang_2013_pramlintide
   - articles/Fanta_2007_ciclosporin
   - articles/Faraj_2022_marzeptacogAlfa
