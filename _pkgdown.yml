@@ -3674,10 +3674,8 @@ navbar:
         href: articles/Song_2024_dexamethasone_lung_maturation.html
       - text: "Dexketoprofen pbpk (Zhang 2022)"
         href: articles/Zhang_2022_dexketoprofen_pbpk.html
-      - text: "Dexmedetomidine (Disma 2023)"
-        href: articles/Disma_2023_dexmedetomidine.html
-      - text: "Dexmedetomidine (Han 2023)"
-        href: articles/Han_2023_dexmedetomidine.html
+      - text: "Dexmedetomidine (Greenberg 2017)"
+        href: articles/Greenberg_2017_dexmedetomidine.html
       - text: "Dexmedetomidine (Huang 2025)"
         href: articles/Huang_2025_dexmedetomidine.html
       - text: "Dexmedetomidine (PerezGuille 2018)"
@@ -16278,7 +16276,7 @@ articles:
   - articles/Grasela_1985_phenobarbital
   - articles/Green_2003_enoxaparin
   - articles/Green_2005_enoxaparin
-  - articles/Green_2016_vitaminA_betacarotene
+  - articles/Greenberg_2017_dexmedetomidine
   - articles/Grevel_2019_sorafenib
   - articles/Grimm_2023
   - articles/Grimsley_1999_vancomycin

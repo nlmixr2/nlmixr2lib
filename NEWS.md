@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Altan 2017 ceftiofur ([doi:10.1292/jvms.16-0641](https://doi.org/10.1292/jvms.16-0641)) -- healthy and LPS-induced endotoxemic newborn calves, with and without combination therapy.
+- Add Greenberg 2017 dexmedetomidine ([doi:10.1002/jcph.904](https://doi.org/10.1002/jcph.904)) -- hospitalized infants receiving continuous IV infusions and bolus doses.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
