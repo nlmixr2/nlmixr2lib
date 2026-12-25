@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Eljebari 2014 bupivacaine ([doi:10.4103/0253-7613.129318](https://doi.org/10.4103/0253-7613.129318)) -- adults receiving a combined lumbar plexus and sciatic nerve block for lower-extremity surgery.
+- Add Altcheh 2014 benznidazole ([doi:10.1371/journal.pntd.0002907](https://doi.org/10.1371/journal.pntd.0002907)) -- children 2-12 years with Chagas disease, pooled with published adult data.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
