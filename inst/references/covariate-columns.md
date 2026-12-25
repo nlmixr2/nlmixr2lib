@@ -17635,21 +17635,16 @@ These are deliberately **not** registered under the `DIS_<CONDITION>` family. `D
   - `Darwish_2025b_trofinetide.R` (the 14-study update: `e_diarrhea_f = -0.157`, Darwish 2025b Table 2, a 15.7% reduction in F1 while diarrhea is present).
 - **Notes:** Founding member of the `AE_<EVENT>` family. Carry the flag per dose record when the source models it as time-varying (the Darwish 2025 form) and per subject only when the source collapses it to an ever-experienced flag; state which in the per-model `notes`. Distinct from `DIS_UC`, `DIS_DUOD_ULCER`, and the other gastrointestinal `DIS_*` entries, which denote a pre-existing gastrointestinal disease rather than a treatment-emergent event.
 
-## Ophthalmology: ocular biometry
-
-Anatomic dimensions of the eye measured by optical biometry or ultrasound A-scan. Recorded per eye: the value belongs to the treated (injected or study) eye, and a subject with both eyes in the data set carries one value per eye record. Distinct from the geographic-atrophy lesion descriptors below (`DIS_GA_*`, `DRUSEN_GT20`), which grade disease rather than anatomy, and from `BCVA_ETDRS` (a functional visual-acuity score).
-
-### AXIAL_LENGTH (**canonical for ocular axial length of the treated eye**)
-- **Description:** Axial length of the treated eye, from the anterior corneal surface to the retina along the visual axis, as measured by optical biometry (partial-coherence or swept-source interferometry) or ultrasound A-scan. Continuous; time-fixed per eye in the absence of surgery or progressive myopia. In intravitreal pharmacokinetics it sets the vitreous cavity volume and therefore the initial vitreous concentration of a fixed injected dose.
-- **Units:** mm
-- **Type:** continuous
+### AE_EMESIS (**canonical for treatment-emergent emesis indicator**)
+- **Description:** 1 = participant has emesis (vomiting) associated with the dose record; 0 = no emesis. Vomiting can expel part of an oral dose or change how the remainder of a modified-release tablet is released, so it enters oral popPK models as an effect on bioavailability or on the split between absorption pathways.
+- **Units:** (binary)
+- **Type:** binary
 - **Scope:** general
-- **Reference category:** NULL. Reference values observed: Borkenstein 2026 archetype eyes 20 mm (small hyperopic), 23.5 mm (emmetropic) and 30 mm (large myopic), with a Monte Carlo population AL ~ Normal(23.5, 2.5) mm.
+- **Reference category:** 0 (no emesis).
 - **Source aliases:**
-  - `AL` -- Borkenstein 2026 notation in the VIVEX vitreous-volume formula `V = AL^3 (pi/6) [0.76 + 0.012 (AL - 24)]` (V in mm^3, AL in mm); used in `Borkenstein_2026_triamcinolone.R` and `Borkenstein_2026_vancomycin.R`.
-  - `AXL` -- common biometry-report abbreviation; no transformation.
-- **Example models:** `Borkenstein_2026_triamcinolone.R`, `Borkenstein_2026_vancomycin.R` (the vitreous volume `v_vitreous` is computed from `AXIAL_LENGTH` with the VIVEX formula and divided by 1000 to give mL; no estimated covariate effect, the dependence is purely geometric).
-- **Notes:** General scope -- axial length is part of every pre-operative biometry and is the natural size covariate for any ocular-compartment model (vitreous, aqueous, retina). Per-eye semantics: when a model has records for both eyes, carry the axial length of the eye each record belongs to rather than a subject-level mean. Spelled out per the naming ruling for new covariates; the `EYE_` prefix was considered and not adopted, since the per-eye meaning is carried here. Distinct from anterior-chamber depth, lens thickness and corneal diameter, which would each need their own entry. Values outside roughly 18-35 mm are outside the range of human eyes and indicate a unit error (e.g. cm or micrometres).
+  - `Emesis` -- the FDA NDA 021992 SUPPL-42 Pharmacometrics Review Table 2 row name (`Emesis on F1`, theta26) for the sponsor's desvenlafaxine pediatric popPK model.
+- **Example models:** `FDA_2018_desvenlafaxine.R` (founding example; multiplicative factor 1.32 on the first-order fraction F1 of a parallel first-/zero-order absorption model, capped at 1: `min(1, ffo * e_ae_emesis_ffo^AE_EMESIS)`; the review does not print the equation or define the indicator).
+- **Notes:** Member of the `AE_<EVENT>` family founded by `AE_DIARRHEA`; the same per-dose-record versus per-subject guidance applies, and a model should say in its `notes` which one the source used (the FDA 2018 desvenlafaxine review does not say). Distinct from a `CONMED_<INN>` antiemetic indicator.
 
 ## Ophthalmology: geographic atrophy lesion characteristics
 

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2012 fosamprenavir sponsor and reviewer models ([NDA 021548/S-28](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/21548%20fosamprenavir%20clinpharm%20bpca-prea.pdf)) -- HIV-1-infected pediatric patients aged 2 months to 18 years.
+- Add FDA 2018 (NDA 021992 SUPPL-42) desvenlafaxine population PK ([FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/256_021992s042%20desvenlaxafine%20clinpharm%20both.pdf)) -- children and adolescents aged 7-17 years with major depressive disorder (documents the `AE_EMESIS` covariate).
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
