@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Klima 2026 tamoxifen, Z-endoxifen and Z4'-endoxifen ([doi:10.1002/cpt.70560](https://doi.org/10.1002/cpt.70560)) -- breast-cancer patients from the international CEPAM database (registers the `lcl_2d6` clearance arm, the `z4endox` / `totendox` metabolite suffixes, and the `NONADHERENT` / `CONMED_CYP2D6_INH_WEAKMOD` / `CONMED_CYP2D6_INH_STRONG` covariates).
+- Add Besbassi 2026 blinatumomab, theralizumab (TGN1412) and muromonab-CD3 (OKT3) cytokine release syndrome QSP ([doi:10.1002/psp4.70376](https://doi.org/10.1002/psp4.70376)) -- a single locked, macrophage-amplified cytokine network applied across three T cell-activating therapies (registers the `tcell_resting` / `tcell_activated` / `tcell_producing` / `tcell_exhausted` and `il1b` compartment canonicals).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
