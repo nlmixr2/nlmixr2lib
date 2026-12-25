@@ -32404,3 +32404,14 @@ is the experimental condition itself, held constant for the whole solve.
   - `STUDY`, `Study I` / `Study II` -- Bienert 2020 Table 2 ('alphaCO ~ AGE + STUDY'), Table 3 (betaSTUDY) and Table 1S.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
+
+### STUDY_M11612 (**canonical for the paricalcitol pediatric CKD Stage 5 study M11-612 indicator**)
+- **Description:** 1 = the subject belongs to AbbVie study M11-612 (open-label, single-arm, 12-week oral paricalcitol in patients 10 to 16 years of age with CKD Stage 5 on hemodialysis or peritoneal dialysis, sparse PK sampling); 0 = study M10-149 (CKD Stages 3 and 4; serial single-dose profiles in Part 1 and sparse samples in Part 2), the other study of the pooled pediatric analysis. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (study M10-149).
+- **Source aliases:**
+  - `M10-149` / `M11-612` row labels of the proportional error terms -- FDA pediatric review of NDA 21-606 (2016), Table 6; the review also calls the study `11612`.
+- **Example models:** `FDA_2016_paricalcitol.R` (selects the proportional residual SD: `propSd_Cc_study10149` = 0.204 when 0, `propSd_Cc_study11612` = 0.533 when 1).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. Because every M11-612 subject had CKD Stage 5, the indicator is also a CKD Stage 5 flag within this analysis; it carries no PK effect, only the residual-error switch.
