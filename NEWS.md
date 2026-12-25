@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Dubois 2016 moxifloxacin and NCE05 interspecies concentration-QT models ([doi:10.1007/s11095-015-1760-9](https://doi.org/10.1007/s11095-015-1760-9)) -- conscious telemetered dogs and cynomolgus monkeys and healthy human volunteers (registers the covariates `CP_MOXIFLOXACIN_NM` and `CP_NCE05_NM`).
+- Add Sang 2015 enrofloxacin ([doi:10.3389/fvets.2015.00080](https://doi.org/10.3389/fvets.2015.00080)) -- healthy and *E. coli*-infected broiler chickens (intestinal-content PK and ex vivo PK/PD index).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
