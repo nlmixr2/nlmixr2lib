@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cole 2004 51Cr-EDTA GFR ([doi:10.1038/sj.bjc.6601484](https://doi.org/10.1038/sj.bjc.6601484)) -- children and adolescents with cancer.
+- Add Fenneteau 2009 domperidone whole-body PBPK ([doi:10.1186/1742-4682-6-2](https://doi.org/10.1186/1742-4682-6-2)) -- P-glycoprotein wild-type and mdr1a/1b knockout mice.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
