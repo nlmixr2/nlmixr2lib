@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2016 (NDA 21-606 pediatric review) paricalcitol population PK model ([FDA review PDF](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/29_21606%20paricalcitol%20clinpharm%20prea.pdf)) -- patients 10 to 16 years of age with CKD Stages 3 to 5.
+- Add FDA 2008 argatroban PK and aPTT Emax model ([FDA NDA 20-883 S8-014 Pharmacometrics Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020883se8-014_Argatroban_Clinpharm_PREA.pdf)) -- healthy adults and seriously ill pediatric patients with heparin-induced thrombocytopenia.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 

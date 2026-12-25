@@ -786,8 +786,8 @@ navbar:
         href: articles/Jia_2026_aprocitentan.html
       - text: "Apx3330 (Silva 2024)"
         href: articles/Silva_2024_apx3330.html
-      - text: "Argatroban (Cox 2004)"
-        href: articles/Cox_2004_argatroban.html
+      - text: "Argatroban (FDA 2008)"
+        href: articles/FDA_2008_argatroban.html
       - text: "Arginine (Brussee 2016)"
         href: articles/Brussee_2016_arginine.html
       - text: "Argon adultfemale pbpk (Katz 2024)"
@@ -15393,7 +15393,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
-  - articles/FDA_2009_ziprasidone
+  - articles/FDA_2008_argatroban
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faelens_2022_tacrolimus
