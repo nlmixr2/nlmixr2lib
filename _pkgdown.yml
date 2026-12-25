@@ -366,6 +366,8 @@ navbar:
         href: articles/Kato_2017_amikacin.html
       - text: "Amikacin (Kato 2021)"
         href: articles/Kato_2021_amikacin.html
+      - text: "Amikacin (Lee 2023)"
+        href: articles/Lee_2023_aminoglycosides.html
       - text: "Amikacin (Li 2025)"
         href: articles/Li_2025_amikacin.html
       - text: "Amikacin (Lim 2025)"
@@ -4430,6 +4432,8 @@ navbar:
         href: articles/He_2022_gentamicin.html
       - text: "Gentamicin (Hodiamont 2017)"
         href: articles/Hodiamont_2017_gentamicin.html
+      - text: "Gentamicin (Lee 2023)"
+        href: articles/Lee_2023_aminoglycosides.html
       - text: "Gentamicin (Llanos 2017)"
         href: articles/Llanos_2017_gentamicin.html
       - text: "Gentamicin (LlanosPaez 2017)"
@@ -5372,6 +5376,8 @@ navbar:
         href: articles/Chen_2024_guhongInjection.html
       - text: "Kanamycin (Humphries 2021)"
         href: articles/Humphries_2021_tb_lung_pbpk.html
+      - text: "Kanamycin (Lee 2023)"
+        href: articles/Lee_2023_aminoglycosides.html
       - text: "Kaurenoic acid (Choi 2018)"
         href: articles/Choi_2018_kaurenoic_acid.html
       - text: "Ketamine (Abuhelwa 2022)"
@@ -9592,6 +9598,8 @@ navbar:
         href: articles/Singh_2016_stamulumab.html
       - text: "Stavudine (Innes 2018)"
         href: articles/Innes_2018_stavudine.html
+      - text: "Streptomycin (Lee 2023)"
+        href: articles/Lee_2023_aminoglycosides.html
       - text: "Streptomycin mrsa ph50 (Srivastava 2016)"
         href: articles/Srivastava_2016_amikacin.html
       - text: "Streptomycin mrsa ph73 (Srivastava 2016)"
@@ -10292,6 +10300,8 @@ navbar:
         href: articles/Harwood_2025_tobramycin.html
       - text: "Tobramycin (Hennig 2008)"
         href: articles/Hennig_2008_tobramycin.html
+      - text: "Tobramycin (Lee 2023)"
+        href: articles/Lee_2023_aminoglycosides.html
       - text: "Tobramycin (Livio 2014)"
         href: articles/Livio_2014_tobramycin.html
       - text: "Tobramycin (Smit 2019)"
@@ -13248,6 +13258,7 @@ articles:
   - articles/Lee_2021_vancomycin
   - articles/Lee_2022_burosumab
   - articles/Lee_2022_triheptanoin
+  - articles/Lee_2023_aminoglycosides
   - articles/Lee_2023_patritumab
   - articles/Lee_2023_tripegfilgrastim
   - articles/Lee_2023_tylosin

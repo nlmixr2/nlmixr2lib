@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Lee 2023 aminoglycosides (streptomycin, kanamycin, gentamicin, tobramycin, amikacin) time-kill pharmacodynamics ([doi:10.3390/ph17010027](https://doi.org/10.3390/ph17010027)) -- in vitro, *Escherichia coli* O157:H7 ATCC 43888.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

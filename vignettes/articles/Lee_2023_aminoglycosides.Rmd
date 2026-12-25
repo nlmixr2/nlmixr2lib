@@ -1,0 +1,280 @@
+---
+title: "Aminoglycoside pharmacodynamics against E. coli (Lee 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aminoglycoside pharmacodynamics against E. coli (Lee 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Lee and Lee (2023) measured in vitro time-kill curves of five aminoglycosides
+against *Escherichia coli* O157:H7 (ATCC 43888) and summarised each curve as a
+net bacterial growth rate. They then fitted the net growth rate as a function of
+the (static) antibiotic concentration with the multiparameter pharmacodynamic
+function of Regoes et al. (2004), and used a Monte Carlo procedure to obtain the
+final parameter estimates, including the pharmacodynamic MIC (`zMIC`), the
+concentration at which the net growth rate is zero.
+
+Each of the five drugs was an independent fit, so the paper contributes five
+model files sharing one structure.
+
+```{r models}
+drugs <- c("streptomycin", "kanamycin", "gentamicin", "tobramycin", "amikacin")
+mods <- lapply(
+  drugs,
+  function(d) rxode2::rxode(readModelDb(paste0("Lee_2023_", d)))
+)
+names(mods) <- drugs
+```
+
+* Citation: `r mods[["streptomycin"]]$reference`
+* Article: <https://doi.org/10.3390/ph17010027>
+* PubMed Central open-access copy: <https://pmc.ncbi.nlm.nih.gov/articles/PMC10819079/>
+* Pharmacodynamic function: Regoes RR et al., Antimicrob Agents Chemother
+  2004;48:3670-3676, <https://doi.org/10.1128/AAC.48.10.3670-3676.2004>
+
+| Model file | Drug | zMIC (ug/mL) | Microdilution MIC (ug/mL) |
+|---|---|---|---|
+| `Lee_2023_streptomycin` | streptomycin (SMN) | 1.22 | 2 |
+| `Lee_2023_kanamycin`    | kanamycin (KMN)    | 0.89 | 1 |
+| `Lee_2023_gentamicin`   | gentamicin (GMN)   | 0.21 | 0.25 |
+| `Lee_2023_tobramycin`   | tobramycin (TMN)   | 0.32 | 0.5 |
+| `Lee_2023_amikacin`     | amikacin (AKN)     | 0.13 | 0.25 |
+
+## Structure
+
+The net bacterial growth rate (hourly change in log10 CFU/mL) is the Regoes
+function of the static concentration `a` (Lee 2023 equation 3):
+
+$$
+\psi(a) = \psi_\max - (\psi_\max - \psi_\min)\,
+          \frac{(a/\text{zMIC})^{\kappa}}
+               {(a/\text{zMIC})^{\kappa} - \psi_\min/\psi_\max}.
+$$
+
+At `a = 0` the net rate is `psimax` (maximal growth); at `a = zMIC` it is zero;
+as `a` grows it falls to `psimin` (maximal net kill). The bacterial density is
+integrated as `d/dt(bact) = ln(10) * psi * bact`, so `log10(bact)` changes at
+exactly `psi` log10 units per hour. The drug is held in a static bath state
+dosed at time 0 with no elimination, reproducing the constant in vitro exposure.
+
+# Population
+
+```{r population}
+mods[["streptomycin"]]$meta$population[c("species", "organism", "system", "mic")]
+```
+
+The study organism was *E. coli* O157:H7 strain ATCC 43888. MIC and MBC were
+measured by two-fold broth microdilution following CLSI guidance (Table 1), and
+static time-kill curves were run in Mueller-Hinton broth at 37 C with viable
+counts over 24 h at 1x, 2x and 4x MIC plus a drug-free growth control
+(Results 2.2). All arms started at 6.21 log10 CFU/mL.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Lee_2023_<drug>.R`. The table below collects
+the Monte Carlo estimates (Table 3 of the source) that the five files carry.
+
+| Drug | psimax | psimin | zMIC (ug/mL) | Hill (magnitude) | Source |
+|---|---|---|---|---|---|
+| streptomycin | 0.46  | -0.92 | 1.22 | 0.65 | Table 3 (SMN) |
+| kanamycin    | 0.90  | -0.99 | 0.89 | 0.50 | Table 3 (KMN) |
+| gentamicin   | 0.46  | -0.76 | 0.21 | 1.00 | Table 3 (GMN) |
+| tobramycin   | 0.36  | -0.83 | 0.32 | 1.56 | Table 3 (TMN) |
+| amikacin     | 0.55  | -0.99 | 0.13 | 0.53 | Table 3 (AKN) |
+
+The initial inoculum (6.21 log10 CFU/mL) is from Results 2.2; the equation is
+Materials and Methods 4.5, equation 3. The Hill coefficient is printed negative
+in Table 3; its magnitude is used here (see *Assumptions and deviations*).
+
+# The net-growth-rate function
+
+The closed-form Regoes function, evaluated directly from each model's parameters,
+is the quantity the packaged ODE reproduces.
+
+```{r psi-fn}
+psi_fn <- function(a, pars) {
+  zmic <- exp(pars[["lzmic"]])
+  h <- pars[["hill"]]
+  pmax <- pars[["psimax"]]
+  pmin <- pars[["psimin"]]
+  frac <- (a / zmic)^h
+  pmax - (pmax - pmin) * frac / (frac - pmin / pmax)
+}
+pars <- lapply(mods, function(m) m$theta)
+```
+
+```{r psi-curve, fig.cap = "Net bacterial growth rate as a function of concentration (Regoes function, Lee 2023 Figures 3 and 6). The horizontal line is zero net growth; each curve crosses it at that drug's zMIC."}
+conc_grid <- 10^seq(-2, 1.5, length.out = 120)
+psi_df <- do.call(rbind, lapply(drugs, function(d) {
+  data.frame(drug = d, conc = conc_grid, psi = psi_fn(conc_grid, pars[[d]]))
+}))
+zmic_df <- data.frame(
+  drug = drugs,
+  zmic = vapply(drugs, function(d) exp(pars[[d]][["lzmic"]]), numeric(1))
+)
+ggplot(psi_df, aes(conc, psi, colour = drug)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_line() +
+  geom_vline(data = zmic_df, aes(xintercept = zmic, colour = drug),
+             linetype = "dotted") +
+  scale_x_log10() +
+  labs(x = "Concentration (ug/mL)", y = "Net growth rate psi (log10 CFU/mL/h)",
+       colour = NULL) +
+  theme_bw()
+```
+
+# Simulated time-kill curves
+
+Each drug is simulated at the drug-free control and at 1x, 2x and 4x its
+microdilution MIC. Because `psi(a)` is applied as a constant net rate, each
+simulated log10 count is linear in time (see *Assumptions and deviations*); the
+simulation reproduces the fitted pharmacodynamic function rather than the
+within-curve dynamics of the raw time-kill data.
+
+```{r sim}
+mic_tab <- c(streptomycin = 2, kanamycin = 1, gentamicin = 0.25,
+             tobramycin = 0.5, amikacin = 0.25)
+
+sim_tk <- function(d, a) {
+  ev <- rxode2::et(amt = a, cmt = d, time = 0)
+  ev <- rxode2::et(ev, seq(0, 24, by = 0.5))
+  s <- as.data.frame(rxode2::rxSolve(mods[[d]], ev))
+  data.frame(drug = d, conc = a, time = s$time, log_cfu = s$log_cfu)
+}
+
+levels_x <- c(`control` = 0, `1x MIC` = 1, `2x MIC` = 2, `4x MIC` = 4)
+sim_df <- do.call(rbind, lapply(drugs, function(d) {
+  do.call(rbind, lapply(names(levels_x), function(lab) {
+    a <- unname(levels_x[[lab]]) * mic_tab[[d]]
+    out <- sim_tk(d, a)
+    out$level <- lab
+    out
+  }))
+}))
+sim_df$level <- factor(sim_df$level, levels = names(levels_x))
+```
+
+```{r sim-fig, fig.width = 8, fig.height = 5, fig.cap = "Simulated time-kill curves at the control and 1x/2x/4x MIC for each aminoglycoside. Higher concentrations give steeper net kill; the drug-free control grows unbounded because the Regoes net-rate parameterisation carries no stationary-phase (Bmax) term."}
+ggplot(sim_df, aes(time, log_cfu, colour = level)) +
+  geom_line() +
+  facet_wrap(~drug) +
+  labs(x = "Time (h)", y = "log10 CFU/mL", colour = NULL) +
+  theme_bw()
+```
+
+# Validation
+
+## zMIC gives zero net growth
+
+The defining property of `zMIC` is that the net growth rate there is zero, so a
+simulation held at `a = zMIC` must stay at the 6.21 log10 CFU/mL baseline for all
+24 h. This is the key structural check that the ODE implements equation 3.
+
+```{r check-zmic}
+zmic_flat <- vapply(drugs, function(d) {
+  z <- exp(pars[[d]][["lzmic"]])
+  s <- sim_tk(d, z)
+  max(abs(s$log_cfu - 6.21))
+}, numeric(1))
+zmic_flat
+stopifnot(all(zmic_flat < 1e-3))
+```
+
+## The ODE reproduces the closed-form psi(a)
+
+Because `d(log10 bact)/dt = psi` is constant in time, the simulated slope over
+the first hour must equal the closed-form Regoes rate at each concentration.
+
+```{r check-slope}
+slope_err <- vapply(drugs, function(d) {
+  errs <- vapply(c(0.5, 1, 2, 4) * mic_tab[[d]], function(a) {
+    s <- sim_tk(d, a)
+    slope <- (s$log_cfu[s$time == 1] - s$log_cfu[s$time == 0]) / 1
+    abs(slope - psi_fn(a, pars[[d]]))
+  }, numeric(1))
+  max(errs)
+}, numeric(1))
+slope_err
+stopifnot(all(slope_err < 1e-4))
+```
+
+## Concentration-dependent effect
+
+The 24 h count falls monotonically from control through 1x, 2x and 4x MIC for
+every drug, matching the concentration-dependent killing the paper reports
+(Results 2.2, Figure 2).
+
+```{r check-monotone}
+end24 <- sim_df %>%
+  filter(time == 24) %>%
+  select(drug, level, log_cfu) %>%
+  tidyr::pivot_wider(names_from = level, values_from = log_cfu)
+end24
+stopifnot(with(end24, all(control > `1x MIC` &
+                            `1x MIC` > `2x MIC` &
+                            `2x MIC` > `4x MIC`)))
+```
+
+## zMIC aligns with the microdilution MIC
+
+The paper's headline finding is that the fitted `zMIC` values "aligned with MIC
+values obtained through microdilution methods". Each `zMIC` sits within one
+two-fold dilution step of the measured MIC.
+
+```{r check-mic}
+mic_cmp <- data.frame(
+  drug = drugs,
+  zmic = vapply(drugs, function(d) exp(pars[[d]][["lzmic"]]), numeric(1)),
+  mic = unname(mic_tab[drugs])
+)
+mic_cmp$ratio <- mic_cmp$zmic / mic_cmp$mic
+mic_cmp
+stopifnot(all(mic_cmp$ratio > 0.4 & mic_cmp$ratio < 2))
+```
+
+# Assumptions and deviations
+
+* **Hill coefficient sign.** Table 3 prints the Hill coefficient as a negative
+  number for all five drugs (a GraphPad decreasing-log-dose-slope convention).
+  The Regoes function requires `hill > 0` for the net growth rate to fall from
+  `psimax` at zero drug to `psimin` at high drug; the printed magnitude is used,
+  which reproduces the observed killing at concentrations above the MIC. Using
+  the printed negative sign would invert the dose-response (growth at high
+  concentration), contradicting the paper's own time-kill curves (Figure 2).
+* **No stationary phase.** The Regoes net-rate parameterisation has no carrying
+  capacity, so the simulated drug-free control grows without bound, whereas the
+  measured control plateaus near 9.56 log10 CFU/mL at 24 h (Results 2.2). The
+  packaged model reproduces the fitted `psi(a)` relationship (Figures 3, 6), not
+  the stationary-phase plateau.
+* **Constant-rate extrapolation.** The net rate `psi(a)` is applied as a single
+  constant rate over the whole experiment, so each simulated log10 count is
+  linear in time. The real time-kill curves are non-linear (initial kill then
+  plateau / regrowth), so the 24 h counts predicted here over-state both the
+  control growth and the depth of kill at high concentration. The model is
+  faithful to the net-growth-rate pharmacodynamic function the authors fitted,
+  which is what it is validated against above.
+* **Parameter source.** The five files carry the Monte Carlo estimates of
+  Table 3, which are parameterised in terms of `zMIC` as required by equation 3.
+  Table 2 reports an alternative fit to the observed data parameterised with
+  `EC50` (equations 1-2); it is not packaged because equation 3 needs `zMIC`,
+  which only Table 3 provides.
+* **No variability or residual error.** The `+/-` values in Table 3 are the
+  standard deviations of the Monte Carlo parameter estimates (estimate
+  uncertainty), not between-subject variability, so they are not encoded as
+  etas. No fittable residual error was reported (the Monte Carlo used a fixed
+  Gaussian scatter with SD 0.1 on the generated data), so the additive residual
+  SD is fixed at zero.
+* **Initial inoculum.** 6.21 log10 CFU/mL at 0 h for all arms (Results 2.2).
