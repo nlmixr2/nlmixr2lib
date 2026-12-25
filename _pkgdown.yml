@@ -7922,6 +7922,8 @@ navbar:
         href: articles/Majid_2016_perampanel_concomitant_aeds.html
       - text: "Phenobarbital (Stoschus 2025)"
         href: articles/Stoschus_2025_phenobarbital.html
+      - text: "Phenobarbital (Thibault 2020)"
+        href: articles/Thibault_2020_phenobarbital.html
       - text: "Phenobarbital invitro (Almond 2016)"
         href: articles/Almond_2016_cyp3a4_induction.html
       - text: "Phenobarbital mouse pbpk (Saleh 2023)"
@@ -14544,6 +14546,7 @@ articles:
   - articles/Tham_2017_insulin
   - articles/Themans_2019_meropenem
   - articles/Themans_2020_hydroxychloroquine
+  - articles/Thibault_2020_phenobarbital
   - articles/Thiel_2018_cox2_pge2_painrelief
   - articles/Thomaseth_1998_tcdd
   - articles/Thomson_1989_lisinopril

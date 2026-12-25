@@ -1,0 +1,658 @@
+---
+title: "Phenobarbital (Thibault 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Phenobarbital (Thibault 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Thibault_2020_phenobarbital"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Thibault_2020_phenobarbital"))$description`
+* Article: [Pediatr Crit Care Med 2020;21(8):e557-e565](https://doi.org/10.1097/PCC.0000000000002341)
+* Author manuscript: [PMC7416482](https://pmc.ncbi.nlm.nih.gov/articles/PMC7416482/)
+
+# Population
+
+Thibault 2020 conducted a retrospective single-center population
+pharmacokinetic study of intravenous (IV) phenobarbital in neonates
+(<= 30 days of age, corrected gestational age <= 44 weeks) treated after
+congenital heart surgery in the Cardiac Intensive Care Unit at Children's
+Hospital of Philadelphia between June 2012 and October 2018 (Methods).
+Thirty-eight neonates met inclusion criteria; one neonate with massive
+perioperative bleeding who received >2 L of blood products (7-8 times
+circulating blood volume) was excluded as an extreme outlier, leaving
+37 neonates contributing 159 therapeutic drug monitoring (TDM) plasma
+samples (median 5 samples per patient, range 1-22; none below the
+quantification limit; Results).
+
+Baseline characteristics from Table 1 (N = 37) were: median (range)
+postnatal age (PNA) 5 days (0-26), postmenstrual age 39 2/7 weeks
+(28 2/7-42 6/7), body weight 3.2 kg (1.3-3.8), height 49 cm (33-56),
+cardiopulmonary bypass time 48 min (34-179), deep hypothermic circulatory
+arrest in 28/37 (75.7%, median 40 min), single-ventricle physiology in
+20/37 (54.1%), extracorporeal membrane oxygenation (ECMO) in 12/37
+(32.4%; 46 of 159 samples on ECMO, including 4 neonates sampled both on
+and after ECMO; Table 2), and renal replacement therapy (RRT) in 2/37
+(5.4%; 1 CVVHDF, 1 peritoneal dialysis). Median (range) laboratory values
+were serum albumin 2.5 g/dL (1.6-3.7; printed as "mg/dL" in Table 1),
+serum creatinine 0.6 mg/dL (0.2-2.1), and ALT 32 U/L (14-404). Sex and
+race/ethnicity were not reported. Neonates received a median of 3 (range
+1-11) initial loading doses of 10 mg/kg (2.4-28.9; total initial loading
+amount 30.6 mg/kg, range 4.8-70) followed by maintenance doses of 2.44
+mg/kg (1-10.2) every 12-24 h for a median of 8.2 days (0.2-51.5).
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("Thibault_2020_phenobarbital"))$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Thibault_2020_phenobarbital.R`.
+The table below collects every structural equation and parameter in one
+place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| One-compartment IV model, first-order elimination | n/a | Results, 'Population PK Model' |
+| `lcl` (typical CL at WT 3.2 kg, PNA 5 days) | 14.4 mL/h | Table 3, row 'CL (mL/h) for a 3.2kg neonate' (RSE 6.22%, 95% CI 12.6-16.2) |
+| `lvc` (typical V at WT 3.2 kg, no ECMO, ALB 2.5 g/dL) | 3050 mL | Table 3, row 'V (mL/3.2kg)' (RSE 4.10%, 95% CI 2810-3300) |
+| `e_wt_cl` | 0.75 (fixed) | Methods, 'PK Analysis'; Table 3 CL equation |
+| `e_wt_vc` | 1 (fixed) | Methods, 'PK Analysis'; Table 3 row 'V (mL/3.2kg)'; Discussion (1153 mL/kg on ECMO) |
+| `e_pna_cl` | 0.25 | Table 3, row 'PNA on CL' (RSE 19.2%, 95% CI 0.15-0.34) |
+| `e_ecmo_status_vc` | 1.21 | Table 3, row 'ECMO on V' (RSE 8.15%, 95% CI 1.02-1.40) and V equation |
+| `e_alb_vc` | -0.43 | Table 3, row 'Albumin on V' (RSE 48.2%, 95% CI -0.84 to -0.02) and V equation |
+| `etalcl` (IIV on CL) | 0.018496 (13.6% CV) | Table 3, row 'Interindividual variability on CL' (variance 0.02, CV 13.6%, RSE 91.9%) |
+| `etalvc` (IIV on V) | 0.024964 (15.8% CV) | Table 3, row 'Interindividual variability on V' (variance 0.03, CV 15.8%, RSE 42.4%) |
+| `propSd` (proportional residual error) | 0.159 (15.9% CV) | Table 3, row 'Residual variability' (variance 0.03, CV 15.9%, RSE 24.6%) and Footnote 2 |
+| `CL = 14.4 * (WT/3.2)^0.75 * ((PNA_days + 1)/6)^0.25` | n/a | Table 3 footnote + Footnote 1 (PNA 5 days) + Results checkpoints (9.2, 14.4, 16.8, 19.7 mL/h at 0, 5, 10, 20 days) |
+| `V = 3050 * (WT/3.2)^1 * 1.21^ECMO_STATUS * (ALB_gdL/2.5)^(-0.43)` | n/a | Table 3 footnote + Methods (allometric exponent 1 on V) + Discussion (1153 mL/kg) |
+
+# Typical-value verification against published checkpoints
+
+Results and Discussion report five exact numerical checkpoints for a
+typical 3.2 kg neonate: CL = 9.2, 14.4, 16.8, and 19.7 mL/h at PNA = 0,
+5, 10, and 20 days (a 114% increase over the first 20 days of life); V =
+3050 mL without ECMO at albumin 2.5 g/dL; weight-normalized V on ECMO =
+1153 mL/kg; and a 13% reduction in V when albumin increases from 2.5 to
+3.5 g/dL.
+
+```{r typical-check}
+mod <- readModelDb("Thibault_2020_phenobarbital")
+mod_typ <- rxode2::zeroRe(mod)
+
+checkpoints <- tibble(
+  id = 1:6,
+  label = c(
+    "WT 3.2 kg, PNA 0 d, no ECMO, ALB 25 g/L",
+    "WT 3.2 kg, PNA 5 d, no ECMO, ALB 25 g/L (reference)",
+    "WT 3.2 kg, PNA 10 d, no ECMO, ALB 25 g/L",
+    "WT 3.2 kg, PNA 20 d, no ECMO, ALB 25 g/L",
+    "WT 3.2 kg, PNA 5 d, ECMO, ALB 25 g/L",
+    "WT 3.2 kg, PNA 5 d, no ECMO, ALB 35 g/L"
+  ),
+  WT = 3.2,
+  PNA = c(0, 5, 10, 20, 5, 5) / 30.4375,
+  ECMO_STATUS = c(0, 0, 0, 0, 1, 0),
+  ALB = c(25, 25, 25, 25, 25, 35)
+)
+
+ev_typ <- bind_rows(
+  checkpoints |> mutate(time = 0, evid = 1L, amt = 96, cmt = "central"),
+  checkpoints |> mutate(time = 1, evid = 0L, amt = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("label", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+typ_tbl <- sim_typ |>
+  mutate(
+    v_per_kg = vc / WT,
+    t_half_h = log(2) * vc / cl
+  ) |>
+  select(label, cl, vc, v_per_kg, t_half_h)
+
+# Verify exact agreement with published checkpoints
+stopifnot(
+  abs(typ_tbl$cl[1] - 9.2) < 0.05,
+  abs(typ_tbl$cl[2] - 14.4) < 1e-6,
+  abs(typ_tbl$cl[3] - 16.8) < 0.05,
+  abs(typ_tbl$cl[4] - 19.7) < 0.05,
+  abs(100 * (typ_tbl$cl[4] - typ_tbl$cl[1]) / typ_tbl$cl[1] - 114) < 0.5,
+  abs(typ_tbl$vc[2] - 3050) < 1e-6,
+  abs(typ_tbl$v_per_kg[5] - 1153) < 0.5,
+  abs(100 * (typ_tbl$vc[6] / typ_tbl$vc[2] - 1) - (-13.5)) < 0.1
+)
+
+typ_tbl |>
+  rename(
+    "Scenario" = label,
+    "CL (mL/h)" = cl,
+    "V (mL)" = vc,
+    "V (mL/kg)" = v_per_kg,
+    "t1/2 (h)" = t_half_h
+  ) |>
+  knitr::kable(digits = 1, caption = "Deterministic parameter checkpoints against Thibault 2020 Results and Discussion.")
+```
+
+Every published CL and V checkpoint is reproduced verbatim.
+
+# Virtual cohort and simulations
+
+Original observed data are not publicly available. Following Methods
+('Simulations') and Results ('Simulations'), we run two simulation suites
+matching Figures 2 and 3, plus a virtual neonatal cohort for PKNCA
+evaluation:
+
+1. **Loading-dose suite (Figure 2):** 200 simulated replicates per
+   stratum (within the 200/arm cap) for a 3 kg, 5-day-old neonate across
+   ECMO status (No, Yes), albumin (25, 30, 35 g/L, corresponding to 2.5,
+   3.0, and 3.5 g/dL), and loading doses of 10-80 mg/kg infused at
+   1 mg/kg/min (rate = 180 mg/h), evaluated 2 hours post-infusion with
+   both IIV and proportional residual variability (`sim` output).
+2. **Maintenance-dose suite (Figure 3):** Typical 3 kg neonate without
+   ECMO and albumin 25 g/L (2.5 g/dL) receiving a 30 mg/kg loading dose
+   at `t = 0` followed by 3, 4, 5, or 6 mg/kg/day given every 12 h over
+   20 days (504 h), with postnatal age advancing continuously from day 0
+   (`PNA = time / 24 / 30.4375`, `covsInterpolation = "linear"`).
+
+```{r simulate-fig2}
+set.seed(20200801)
+rxode2::rxSetSeed(20200801)
+
+n_per_arm <- 200L
+doses_mgkg <- seq(10, 80, by = 10)
+
+strata_fig2 <- tidyr::crossing(
+  ECMO_STATUS = c(0L, 1L),
+  ALB = c(25, 30, 35),
+  dose_mgkg = doses_mgkg
+) |>
+  mutate(stratum_id = row_number())
+
+# Build disjoint subject IDs across every (ECMO, ALB, dose) arm
+subj_fig2 <- strata_fig2 |>
+  tidyr::crossing(rep_i = seq_len(n_per_arm)) |>
+  mutate(
+    id = (stratum_id - 1L) * n_per_arm + rep_i,
+    WT = 3.0,
+    PNA = 5 / 30.4375,
+    ecmo_label = ifelse(ECMO_STATUS == 1L, "Yes", "No"),
+    alb_label = sprintf("Albumin %.1f g/dL", ALB * 0.1),
+    inf_dur = dose_mgkg / 60, # 1 mg/kg/min -> duration in h
+    amt_mg = dose_mgkg * WT,
+    rate_mgh = 60 * WT        # 1 mg/kg/min = 60 mg/kg/h
+  )
+
+doses_f2 <- subj_fig2 |>
+  mutate(time = 0, evid = 1L, amt = amt_mg, rate = rate_mgh, cmt = "central")
+obs_f2 <- subj_fig2 |>
+  mutate(time = inf_dur + 2.0, evid = 0L, amt = 0, rate = 0, cmt = "central")
+
+events_fig2 <- bind_rows(doses_f2, obs_f2) |>
+  select(id, time, evid, amt, rate, cmt, WT, PNA, ECMO_STATUS, ALB,
+         dose_mgkg, ecmo_label, alb_label) |>
+  arrange(id, time, desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_fig2[, c("id", "time", "evid")])))
+
+sim_fig2 <- rxode2::rxSolve(
+  mod,
+  events = events_fig2,
+  keep = c("dose_mgkg", "ecmo_label", "alb_label", "ECMO_STATUS", "ALB")
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_fig2$Cc), !anyNA(sim_fig2$sim))
+```
+
+```{r simulate-fig3}
+maint_regimens <- tibble(
+  id = 1:4,
+  daily_mgkg = c(3, 4, 5, 6),
+  regimen = paste0(c(3, 4, 5, 6), " mg/kg/day")
+)
+
+wt_f3 <- 3.0
+load_amt <- 30 * wt_f3
+load_rate <- 60 * wt_f3 # 1 mg/kg/min
+
+# Loading dose at t = 0, then Q12h maintenance doses from t = 24 h to 492 h
+doses_load_f3 <- maint_regimens |>
+  mutate(
+    time = 0,
+    evid = 1L,
+    amt = load_amt,
+    rate = load_rate,
+    cmt = "central"
+  )
+
+doses_maint_f3 <- maint_regimens |>
+  tidyr::crossing(time = seq(24, 492, by = 12)) |>
+  mutate(
+    evid = 1L,
+    amt = (daily_mgkg / 2) * wt_f3,
+    rate = 60 * wt_f3,
+    cmt = "central"
+  )
+
+# Sample peaks (2 h post-dose) and troughs (immediately pre-dose) over 20 days
+obs_times_f3 <- sort(unique(c(0, seq(24, 504, by = 6), seq(26, 500, by = 12))))
+obs_f3 <- maint_regimens |>
+  tidyr::crossing(time = obs_times_f3) |>
+  mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+
+events_fig3 <- bind_rows(doses_load_f3, doses_maint_f3, obs_f3) |>
+  mutate(
+    WT = wt_f3,
+    # Time-varying PNA advancing linearly from birth (0 days) across 20 days
+    PNA = (time / 24) / 30.4375,
+    ECMO_STATUS = 0L,
+    ALB = 25
+  ) |>
+  select(id, time, evid, amt, rate, cmt, WT, PNA, ECMO_STATUS, ALB, regimen, daily_mgkg) |>
+  arrange(id, time, desc(evid))
+
+sim_fig3 <- rxode2::rxSolve(
+  mod_typ,
+  events = events_fig3,
+  keep = c("regimen", "daily_mgkg"),
+  covsInterpolation = "linear",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_fig3$Cc))
+```
+
+# Replicate published figures
+
+## Figure 2: Simulated peak phenobarbital concentrations
+
+```{r figure-2, fig.width = 9, fig.height = 4.2}
+# Replicates Figure 2 of Thibault 2020: peak concentrations 2 h post-loading dose
+# by ECMO status and albumin level (2.5, 3.0, 3.5 g/dL) in a 3 kg neonate.
+sim_fig2 |>
+  mutate(
+    dose_factor = factor(dose_mgkg, levels = doses_mgkg),
+    ecmo_label = factor(ecmo_label, levels = c("No", "Yes"))
+  ) |>
+  ggplot(aes(x = sim, y = dose_factor, fill = ecmo_label)) +
+  geom_boxplot(outlier.size = 0.6, width = 0.7) +
+  geom_vline(xintercept = c(20, 40), linetype = "dashed") +
+  facet_wrap(~alb_label, scales = "free_x") +
+  scale_fill_manual(values = c("No" = "grey60", "Yes" = "grey90")) +
+  labs(
+    x = "Phenobarbital Concentration (mg/L)",
+    y = "Loading Dose (mg/kg)",
+    fill = "ECMO",
+    title = "Figure 2 -- Simulated Peak Phenobarbital Concentrations (2 h post-dose)",
+    caption = "Replicates Figure 2 of Thibault 2020 (n = 200 per arm, 3 kg neonate, IIV + proportional error)."
+  ) +
+  theme_bw()
+```
+
+Results ('Simulations') reports eight exact goal-concentration
+attainment rates (percentage of simulated concentrations within
+20-40 mg/L at 2 hours post-loading dose). The table below compares them
+with the simulated cohort.
+
+```{r attainment-compare}
+published_att <- tribble(
+  ~ECMO_STATUS, ~ALB, ~dose_mgkg, ~published_pct,
+            1L,   25,         30,           83.1,
+            1L,   30,         30,           86.4,
+            0L,   25,         30,           85.7,
+            0L,   30,         30,           78.1,
+            0L,   35,         20,           77.3,
+            1L,   35,         30,           88.1,
+            0L,   35,         30,           70.8,
+            1L,   25,         40,           76.6
+)
+
+att_sim <- sim_fig2 |>
+  group_by(ECMO_STATUS, ALB, dose_mgkg) |>
+  summarise(
+    sim_pct = 100 * mean(sim >= 20 & sim <= 40),
+    median_conc = median(sim),
+    .groups = "drop"
+  )
+
+att_cmp <- published_att |>
+  inner_join(att_sim, by = c("ECMO_STATUS", "ALB", "dose_mgkg")) |>
+  mutate(
+    ecmo = ifelse(ECMO_STATUS == 1L, "Yes", "No"),
+    alb_gdl = ALB * 0.1,
+    diff_pts = sim_pct - published_pct
+  )
+
+stopifnot(nrow(att_cmp) == nrow(published_att))
+
+att_cmp |>
+  select(ecmo, alb_gdl, dose_mgkg, median_conc, published_pct, sim_pct, diff_pts) |>
+  rename(
+    "ECMO" = ecmo,
+    "Albumin (g/dL)" = alb_gdl,
+    "Loading dose (mg/kg)" = dose_mgkg,
+    "Simulated median (mg/L)" = median_conc,
+    "Published attainment (%)" = published_pct,
+    "Simulated attainment (%)" = sim_pct,
+    "Difference (pts)" = diff_pts
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Goal attainment (20-40 mg/L at 2 h post-loading dose): Thibault 2020 Results vs. simulated cohort."
+  )
+
+# Binomial SE at n = 200 around p = 0.80 is sqrt(0.8 * 0.2 / 200) * 100 = 2.8 pts.
+# Analytical model-true MAE against the 8 published percentages is ~1.5 pts; across
+# solver thread counts (2 / 4 threads) median absolute difference ranged 1.4-2.8 pts.
+# Bounds of 7 pts on median abs diff and 12 pts on max abs diff keep >3 SE headroom
+# while still failing cleanly on any volume, ECMO, albumin, or error-scale mistake.
+stopifnot(
+  median(abs(att_cmp$diff_pts)) < 7,
+  max(abs(att_cmp$diff_pts)) < 12
+)
+```
+
+## Figure 3: Simulated maintenance concentrations over 20 days
+
+```{r figure-3, fig.width = 7.5, fig.height = 4.8}
+# Replicates Figure 3 of Thibault 2020: 20-day concentrations for 3-6 mg/kg/day
+# Q12h after a 30 mg/kg loading dose in a 3 kg neonate without ECMO (ALB 2.5 g/dL).
+sim_fig3 |>
+  filter(time >= 24) |>
+  ggplot(aes(x = time, y = Cc, colour = regimen)) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(yintercept = c(20, 40), linetype = "dashed") +
+  labs(
+    x = "Time (hours)",
+    y = "Phenobarbital Concentration (mg/L)",
+    colour = "Maintenance regimen",
+    title = "Figure 3 -- Simulated Phenobarbital Concentrations Over 20 Days",
+    caption = "Replicates Figure 3 of Thibault 2020 (3 kg neonate, no ECMO, ALB 2.5 g/dL, time-varying PNA)."
+  ) +
+  theme_bw()
+```
+
+With time-varying postnatal age, clearance matures over the 20-day window
+and produces the gradual downward drift visible in Figure 3 of Thibault
+2020. Both 4 and 5 mg/kg/day remain cleanly within the 20-40 mg/L target
+range at day 20 (t = 504 h), whereas 3 mg/kg/day approaches the 20 mg/L
+lower bound and 6 mg/kg/day exceeds 40 mg/L during days 8-15.
+
+```{r fig3-gate}
+day20_trough <- sim_fig3 |>
+  filter(time == 504) |>
+  arrange(daily_mgkg)
+
+# Deterministic 20-day trough concentrations for 3, 4, 5, 6 mg/kg/day:
+# 4 and 5 mg/kg/day remain strictly within the 20-40 mg/L goal window.
+stopifnot(
+  nrow(day20_trough) == 4L,
+  day20_trough$Cc[day20_trough$daily_mgkg == 4] >= 20,
+  day20_trough$Cc[day20_trough$daily_mgkg == 4] <= 40,
+  day20_trough$Cc[day20_trough$daily_mgkg == 5] >= 20,
+  day20_trough$Cc[day20_trough$daily_mgkg == 5] <= 40,
+  day20_trough$Cc[day20_trough$daily_mgkg == 3] < day20_trough$Cc[day20_trough$daily_mgkg == 4]
+)
+```
+
+# PKNCA validation
+
+To validate single-dose exposure, elimination half-life, clearance, and
+volume of distribution using `PKNCA`, we simulate a virtual neonatal
+cohort (`n = 100` per arm across non-ECMO and ECMO strata; 200 subjects
+total) drawn from Table 1 demographic ranges (weight 1.3-3.8 kg centred
+at 3.2 kg, PNA 0-26 days centred at 5 days, albumin 16-37 g/L centred at
+25 g/L). Each neonate receives a single 30 mg/kg IV loading infusion at
+1 mg/kg/min (duration 0.5 h) with covariates held constant at baseline so
+that `AUC0-inf = Dose / CL` and `t1/2 = log(2) * V / CL` are exact
+identities over the 720-hour (~5 half-life) sampling window.
+
+```{r pknca-sim}
+set.seed(20200802)
+rxode2::rxSetSeed(20200802)
+
+rtrunc_norm <- function(n, mean, sd, lower, upper) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rnorm(4L * n, mean, sd)
+    out <- c(out, x[x >= lower & x <= upper])
+  }
+  out[seq_len(n)]
+}
+
+make_nca_cohort <- function(n, ecmo_flag, treatment_label, id_offset = 0L) {
+  wt <- rtrunc_norm(n, mean = 3.2, sd = 0.45, lower = 1.3, upper = 3.8)
+  pna_d <- pmin(pmax(rexp(n, rate = log(2) / 5), 0), 26)
+  alb <- rtrunc_norm(n, mean = 25, sd = 4.0, lower = 16, upper = 37)
+  tibble(
+    id = id_offset + seq_len(n),
+    treatment = treatment_label,
+    ECMO_STATUS = ecmo_flag,
+    WT = wt,
+    PNA = pna_d / 30.4375,
+    ALB = alb,
+    amt_mg = 30 * wt,
+    rate_mgh = 60 * wt # 1 mg/kg/min -> 0.5 h infusion
+  )
+}
+
+nca_subj <- bind_rows(
+  make_nca_cohort(100L, 0L, "30 mg/kg IV (No ECMO)", id_offset = 0L),
+  make_nca_cohort(100L, 1L, "30 mg/kg IV (ECMO)", id_offset = 100L)
+)
+
+nca_times <- sort(unique(c(0, 0.25, 0.5, 1, 2, 4, 8, 12, 24,
+                           seq(48, 720, by = 24))))
+
+nca_doses <- nca_subj |>
+  mutate(time = 0, evid = 1L, amt = amt_mg, rate = rate_mgh, cmt = "central")
+
+nca_obs <- nca_subj |>
+  tidyr::crossing(time = nca_times) |>
+  mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+
+events_nca <- bind_rows(nca_doses, nca_obs) |>
+  select(id, time, evid, amt, rate, cmt, WT, PNA, ECMO_STATUS, ALB, treatment) |>
+  arrange(id, time, desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_nca[, c("id", "time", "evid")])))
+
+sim_nca_raw <- rxode2::rxSolve(
+  mod,
+  events = events_nca,
+  keep = c("treatment", "WT"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_nca_raw$Cc),
+  all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc))
+)
+```
+
+```{r pknca}
+sim_nca <- sim_nca_raw |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row exists for every (id, treatment) pair
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+dose_df <- events_nca |>
+  filter(evid == 1L) |>
+  select(id, time, amt, rate, treatment) |>
+  mutate(duration = amt / rate)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg",
+  duration = "duration"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  cl.obs = TRUE,
+  vz.obs = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+summary(nca_res) |>
+  knitr::kable(
+    caption = "Simulated single-dose PKNCA summary after a 30 mg/kg IV loading infusion (0-720 h) stratified by ECMO status."
+  )
+```
+
+We cross-check individual PKNCA `aucinf.obs` and `half.life` against each
+simulated subject's exact one-compartment identities (`Dose / (CL/1000)`
+and `log(2) * V / CL`).
+
+```{r pknca-identity}
+ind_pk <- sim_nca_raw |>
+  group_by(id, treatment) |>
+  summarise(
+    cl_lh = first(cl) / 1000,
+    vc_l = first(vc) / 1000,
+    thalf_exact = log(2) * first(vc) / first(cl),
+    .groups = "drop"
+  ) |>
+  inner_join(dose_df |> select(id, amt), by = "id") |>
+  mutate(aucinf_exact = amt / cl_lh)
+
+nca_chk <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("aucinf.obs", "half.life", "cmax")) |>
+  select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  inner_join(ind_pk, by = c("id", "treatment")) |>
+  mutate(
+    auc_pct_diff = 100 * (aucinf.obs / aucinf_exact - 1),
+    thalf_pct_diff = 100 * (half.life / thalf_exact - 1)
+  )
+
+nca_chk |>
+  group_by(treatment) |>
+  summarise(
+    `Median Cmax (mg/L)` = median(cmax),
+    `Median t1/2 (h)` = median(half.life),
+    `Median AUCinf % diff vs Dose/CL` = median(auc_pct_diff),
+    `Median t1/2 % diff vs log(2)*V/CL` = median(thalf_pct_diff),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 2, caption = "PKNCA internal consistency against analytical one-compartment identities.")
+
+# Realised differences on the 0-720 h grid are <0.5% for both AUC0-inf and t1/2;
+# a unit, scaling, or dose-rate mistake moves these by orders of magnitude.
+stopifnot(
+  max(abs(nca_chk$auc_pct_diff)) < 2,
+  max(abs(nca_chk$thalf_pct_diff)) < 2
+)
+```
+
+The ECMO stratum shows ~17% lower median `Cmax` (`1 / 1.21 = 0.826`) and
+~21% longer median half-life relative to the non-ECMO stratum, matching
+the 1.21-fold volume expansion with unchanged clearance. Thibault 2020
+does not publish an NCA summary table, so no published-versus-simulated
+NCA table is shown.
+
+# Assumptions and deviations
+
+- **Postnatal age 1-indexing and unit conversion.** Table 1 reports a
+  median postnatal age of 5 days (range 0-26 days), Table 3 Footnote 1
+  states that the typical CL (14.4 mL/h) applies to a 5-day-old neonate,
+  and the Table 3 display equation prints `(PNA/6)^0.25`. Evaluating
+  `((PNA_days + 1) / 6)^0.25` avoids `0^0.25 = 0` at birth (`PNA = 0`
+  days) and reproduces every numerical CL value in Results verbatim
+  (9.2, 14.4, 16.8, and 19.7 mL/h at 0, 5, 10, and 20 days; 114%
+  increase). Because the package's canonical `PNA` covariate is in
+  months, `model()` converts via `pna_days <- PNA * 30.4375`.
+- **Body-weight allometry on volume of distribution.** The Table 3
+  footnote display equation for V omits `(WT/3.2)`, but the Abstract,
+  Methods ('allometric exponent was fixed at 0.75 for clearances and 1
+  for volumes'), Table 3 row header (`V (mL/3.2kg)`), Results prose
+  ('3050 mL for a typical 3.2kg neonate'), Discussion weight-normalized
+  comparison (`3050 * 1.21 / 3.2 = 1153 mL/kg`), and Figure 2 (3 kg
+  neonate) all confirm linear body-weight scaling `(WT / 3.2)^1` on V.
+- **Albumin units.** Thibault 2020 prints serum albumin in "mg/dL"
+  throughout (Table 1 median 2.5, range 1.6-3.7; simulations at 2.5,
+  3.0, and 3.5), which is a publication unit typo for g/dL (physiological
+  neonatal serum albumin is 1.6-3.7 g/dL = 16-37 g/L). The packaged
+  model accepts canonical SI `ALB` in g/L and converts inline via
+  `alb_gdL <- ALB * 0.1` before forming `(alb_gdL / 2.5)^e_alb_vc`.
+- **Goal concentration units.** Abstract, Methods, Results, and the axes
+  of Figures 2 and 3 state the therapeutic goal as 20-40 mg/L; the
+  Discussion prose and captions of Figures 2 and 3 misprint "20-40
+  mg/dL". The model outputs `Cc` in mg/L (`central / vc * 1000`).
+- **ECMO effect point estimate.** Table 3 reports the final model point
+  estimate `ECMO on V = 1.21` (95% CI 1.02-1.40) and uses `1.21` in the
+  Table 3 V equation, matching the Discussion's 1153 mL/kg
+  (`3050 * 1.21 / 3.2`). Results prose writes "22%", matching the
+  bootstrap median of 1.22. The model encodes the Table 3 final estimate
+  `1.21`.
+- **IIV and residual-error precision.** Table 3 prints 2-decimal rounded
+  variances (0.02 for IIV CL, 0.03 for IIV V, 0.03 for proportional
+  residual variability) alongside 3-significant-figure CVs (13.6%,
+  15.8%, and 15.9%). The Table 3 Wald 95% CIs (`[-0.01, 0.05]`,
+  `[0.004, 0.05]`, `[0.01, 0.04]`) and 2-decimal rounding confirm that
+  `CV = sqrt(variance) * 100` was used on the unrounded NONMEM variances
+  (`0.136^2 = 0.0185`, `0.158^2 = 0.0250`, `0.159^2 = 0.0253`). The
+  model encodes `etalcl ~ 0.018496`, `etalvc ~ 0.024964`, and
+  `propSd <- 0.159`, which also reproduces the eight published Figure 2
+  goal attainment percentages within ~1.5 percentage points MAE.
+- **Covariate interpolation.** In Figure 3, `PNA` varies continuously
+  across 20 days and `rxSolve()` is called with
+  `covsInterpolation = "linear"`. In Figure 2 and the single-dose PKNCA
+  validation, covariates are held constant at baseline (`locf` and
+  `nocb` are identical).
+- **Unavailable supplements.** Supplemental Digital Content Table S1
+  (progression of stepwise model development) and Figure S2
+  (standardized VPC) could not be retrieved from PMC. As described in
+  Results, neither supplement contains final model equations, parameter
+  values, or model code; all final parameter estimates and equations are
+  published in the main article.
+- **Errata check.** PubMed (PMID 32224827) and CrossRef
+  (`10.1097/PCC.0000000000002341`) were checked on 2026-12-25; no
+  published errata or corrigenda were found.
