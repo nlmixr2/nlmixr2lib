@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Li 2019 ceftiofur ex vivo PK/PD against *Haemophilus parasuis* ([doi:10.1186/s12917-019-2008-4](https://doi.org/10.1186/s12917-019-2008-4)) -- plasma from healthy and *H. parasuis*-infected six-week-old pigs.
+- Add Shah 2019 damoctocog alfa pegol (BAY 94-9027) vs efmoroctocog alfa (rFVIIIFc) integrated factor VIII PK ([doi:10.1007/s00277-019-03747-2](https://doi.org/10.1007/s00277-019-03747-2)) -- adult men with severe hemophilia A.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
