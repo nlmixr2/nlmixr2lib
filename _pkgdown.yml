@@ -14484,8 +14484,8 @@ navbar:
         href: articles/AbdullahKoolmees_2024_voriconazole_flucloxacillin_ddi.html
       - text: "Voriconazole rat (Staudt 2023)"
         href: articles/Staudt_2023_voriconazole_rat.html
-      - text: "Vornorexant (Kamigaso 2026)"
-        href: articles/Kamigaso_2026_vornorexant.html
+      - text: "Vortioxetine (Areberg 2014)"
+        href: articles/Areberg_2014_vortioxetine.html
       - text: "Vortioxetine (Naik 2016)"
         href: articles/Naik_2016_vortioxetine.html
       - text: "Vosoritide (Qi 2024)"
@@ -14977,6 +14977,7 @@ articles:
   - articles/Archary_2019_abacavir
   - articles/Archary_2019_lamivudine
   - articles/Areberg_2006_escitalopram
+  - articles/Areberg_2014_vortioxetine
   - articles/Aregbe_2012_alvespimycin
   - articles/Argasinski_2012_metal
   - articles/Arora_2021_letrozole_rat

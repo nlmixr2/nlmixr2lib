@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Donadello 2014 vancomycin ([doi:10.1186/s13054-014-0632-8](https://doi.org/10.1186/s13054-014-0632-8)) -- critically ill adults with and without ECMO, receiving continuous-infusion vancomycin.
+- Add Areberg 2014 vortioxetine ([doi:10.1111/bcpt.12256](https://doi.org/10.1111/bcpt.12256)) -- healthy adults pooled from 26 clinical pharmacology studies.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
