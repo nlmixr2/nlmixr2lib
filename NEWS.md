@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Faraj 2020 clofazimine and pyrazinamide PK/PD (MTP) ([doi:10.1128/AAC.01905-19](https://doi.org/10.1128/AAC.01905-19)) -- adults with treatment-naive pulmonary tuberculosis.
+- Add Conner 2020 M616 ([doi:10.1080/19420862.2020.1746520](https://doi.org/10.1080/19420862.2020.1746520)) -- female C57BL/6 mice (preclinical anti-mouse IL-36R surrogate mAb).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
