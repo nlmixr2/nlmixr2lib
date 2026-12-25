@@ -6692,6 +6692,8 @@ navbar:
         href: articles/Elkomy_2015_morphine.html
       - text: "Morphine (Franken 2015)"
         href: articles/Franken_2015_morphine.html
+      - text: "Morphine (Liu 2019)"
+        href: articles/Liu_2019_morphine.html
       - text: "Morphine (Oosten 2017)"
         href: articles/Oosten_2017_morphine.html
       - text: "Morphine (Pierre 2017)"
@@ -13396,6 +13398,7 @@ articles:
   - articles/Liu_2018_sorafenib
   - articles/Liu_2019_cyclosporine
   - articles/Liu_2019_deuterium
+  - articles/Liu_2019_morphine
   - articles/Liu_2019b_deuterium
   - articles/Liu_2020_cefepime
   - articles/Liu_2020_hydroxychloroquine_monkey
