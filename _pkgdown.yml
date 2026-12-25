@@ -11178,6 +11178,10 @@ navbar:
         href: articles/Wang_2020_vitacoxib_cat.html
       - text: "Vixarelimab (Tang 2026)"
         href: articles/Tang_2026_vixarelimab.html
+      - text: "Vixotrigine dbp (Fong 2019)"
+        href: articles/Fong_2019_vixotrigine.html
+      - text: "Vixotrigine sbp (Fong 2019)"
+        href: articles/Fong_2019_vixotrigine.html
       - text: "VonicogAlfa (Bauer 2023)"
         href: articles/Bauer_2023_vonWillebrandFactor.html
       - text: "Vonoprazan (Mulford 2026)"
@@ -12408,6 +12412,7 @@ articles:
   - articles/Flint_2017_s_ketamine
   - articles/Foissac_2011_atazanavir
   - articles/Fokkink_2022_immunoglobulin
+  - articles/Fong_2019_vixotrigine
   - articles/Fontova_2023_tacrolimus
   - articles/Foo_2016_droperidol
   - articles/Forder_2019_calcitriolQuantumDots

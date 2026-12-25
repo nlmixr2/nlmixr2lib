@@ -32404,3 +32404,14 @@ is the experimental condition itself, held constant for the whole solve.
   - `STUDY`, `Study I` / `Study II` -- Bienert 2020 Table 2 ('alphaCO ~ AGE + STUDY'), Table 3 (betaSTUDY) and Table 1S.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
+
+### CP_VIXOTRIGINE_NGML (**canonical for instantaneous vixotrigine plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous **total** plasma concentration of vixotrigine (formerly BIIB074 / CNV1014802, a state- and use-dependent Nav1.7 sodium channel blocker), supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in the PD-only linear mixed-effects concentration-blood pressure models of Fong 2019, which take paired observed vixotrigine plasma concentration as an external input to direct-effect systolic and diastolic blood pressure equations.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as the linear term `slope * CP_VIXOTRIGINE_NGML` (Fong 2019 reports slopes in mmHg/(ng/mL), so no in-model unit rescaling is needed). Set to 0 for placebo. Reference values observed in Fong 2019 Table 2 (geometric mean, repeat-dose day 14 and day 35): Cmax 3990-4030 ng/mL and C12h 1310-1440 ng/mL in women at 300 mg twice daily; Cmax 4410-4790 ng/mL and C12h 1460-1590 ng/mL in men at 400 mg twice daily; paired inpatient concentrations in Supplementary Figure S2 span 0 to ~8770 ng/mL (assay LLOQ 10 ng/mL, ULOQ 10,000 ng/mL).
+- **Source aliases:**
+  - `C` / `x` / `vixotrigine plasma concentration` (Fong 2019 Results p. 95, Supplementary Methods p. 1, and Supplementary Figure S2; observed HPLC-MS/MS plasma concentration paired with inpatient ABPM readings, set to 0 for placebo, no value transformation) -- used in `Fong_2019_vixotrigine_sbp.R` and `Fong_2019_vixotrigine_dbp.R`.
+- **Example models:** `Fong_2019_vixotrigine_sbp.R`, `Fong_2019_vixotrigine_dbp.R` (PD-only concentration-blood pressure models in healthy adults).
+- **Notes:** Specific scope; plasma matrix; parent vixotrigine. Follows the established `CP_<drug>_<units>` family (cf. `CP_SERTRALINE_NGML`, `CP_FRUQUINTINIB_NGML`, `CP_GLASDEGIB_NGML`). No vixotrigine population PK model exists in the registry as of 2026-12-25, so a user supplies observed or externally simulated plasma concentrations.
