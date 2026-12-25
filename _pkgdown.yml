@@ -8486,6 +8486,8 @@ navbar:
         href: articles/Li_2023_RC88.html
       - text: "RFIXFc (Diao 2014)"
         href: articles/Diao_2014_rFIXFc.html
+      - text: "Rabeprazole (FDA 2013)"
+        href: articles/FDA_2013_rabeprazole.html
       - text: "Rabeprazole (Jeong 2023)"
         href: articles/Jeong_2023_rabeprazole.html
       - text: "RacSotalol QTcF (Darpo 2014)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2013_rabeprazole
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
