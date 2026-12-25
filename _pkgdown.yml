@@ -10534,22 +10534,8 @@ navbar:
         href: articles/Lacroix_2025_polymyxinB_mucin.html
       - text: "PolymyxinB AB122D12 (Lacroix 2025)"
         href: articles/Lacroix_2025_polymyxinB_mucin.html
-      - text: "PolymyxinB AbaumanniiBV378 (vandenBerg 2026)"
-        href: articles/vandenBerg_2026_polymyxinB.html
-      - text: "PolymyxinB AbaumanniiBV556 (vandenBerg 2026)"
-        href: articles/vandenBerg_2026_polymyxinB.html
-      - text: "PolymyxinB AbaumanniiBV557 (vandenBerg 2026)"
-        href: articles/vandenBerg_2026_polymyxinB.html
-      - text: "PolymyxinB AbaumanniiBV558 (vandenBerg 2026)"
-        href: articles/vandenBerg_2026_polymyxinB.html
-      - text: "PolymyxinB AbaumanniiBV559 (vandenBerg 2026)"
-        href: articles/vandenBerg_2026_polymyxinB.html
-      - text: "PolymyxinB AbaumanniiBV562 (vandenBerg 2026)"
-        href: articles/vandenBerg_2026_polymyxinB.html
-      - text: "PolymyxinB AbaumanniiBV565 (vandenBerg 2026)"
-        href: articles/vandenBerg_2026_polymyxinB.html
-      - text: "PolymyxinB AbaumanniiBV566 (vandenBerg 2026)"
-        href: articles/vandenBerg_2026_polymyxinB.html
+      - text: "PolymyxinB BAA1705 (Krzyzanski 2017)"
+        href: articles/Krzyzanski_2017_polymyxinB.html
       - text: "PolymyxinB Ecoli107 (vanderMeijden 2023)"
         href: articles/vanderMeijden_2023_polymyxinB.html
       - text: "PolymyxinB Ecoli15 (vanderMeijden 2023)"
@@ -10560,6 +10546,8 @@ navbar:
         href: articles/vanderMeijden_2023_polymyxinB.html
       - text: "PolymyxinB EcoliATCC25922 fractionation (vanderMeijden 2023)"
         href: articles/vanderMeijden_2023_polymyxinB.html
+      - text: "PolymyxinB KP619 (Krzyzanski 2017)"
+        href: articles/Krzyzanski_2017_polymyxinB.html
       - text: "PolymyxinB Kpneumoniae104 fractionation (vanderMeijden 2023)"
         href: articles/vanderMeijden_2023_polymyxinB.html
       - text: "PolymyxinB Kpneumoniae17 (vanderMeijden 2023)"
@@ -16992,6 +16980,7 @@ articles:
   - articles/Kroemer_2024_ceftazidime_avibactam_fosfomycin
   - articles/Kroustali_2026_fluconazole_gmellonella
   - articles/Kruizinga_2022_clonazepam
+  - articles/Krzyzanski_2017_polymyxinB
   - articles/Krzyzanski_2021_corticosteroids
   - articles/Krzyzanski_2023_creatinine
   - articles/Krzyzanski_2026_dexamethasone

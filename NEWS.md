@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhao 2017 recombinant chicken interferon-alpha ([doi:10.1292/jvms.15-0681](https://doi.org/10.1292/jvms.15-0681)) -- 30-day-old broiler chickens, intravenous, intramuscular and subcutaneous routes.
+- Add Krzyzanski 2017 polymyxin B adaptive-resistance PSP models for BAA1705 and KP619 ([doi:10.1371/journal.pone.0171834](https://doi.org/10.1371/journal.pone.0171834)) -- in vitro static time-kill against KPC-producing *Klebsiella pneumoniae*.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
