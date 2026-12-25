@@ -1,0 +1,445 @@
+---
+title: "Rifampicin, isoniazid and pyrazinamide in TB/HIV (Rockwood 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifampicin, isoniazid and pyrazinamide in TB/HIV (Rockwood 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Rockwood et al. (2016) fitted three independent population PK models, one per
+drug, to steady-state concentrations of the first-line antituberculosis drugs
+in South African outpatients, most of them HIV-1 coinfected. Each model is a
+separate file in nlmixr2lib:
+
+* `Rockwood_2016_rifampicin`: `r rxode2::rxode(readModelDb("Rockwood_2016_rifampicin"))$description`
+* `Rockwood_2016_isoniazid`: `r rxode2::rxode(readModelDb("Rockwood_2016_isoniazid"))$description`
+* `Rockwood_2016_pyrazinamide`: `r rxode2::rxode(readModelDb("Rockwood_2016_pyrazinamide"))$description`
+* Citation: `r rxode2::rxode(readModelDb("Rockwood_2016_rifampicin"))$reference`
+* Article: <https://doi.org/10.1128/AAC.00480-16> (open access, PMC5038257)
+
+# Population
+
+One hundred adults with GeneXpert-confirmed, rifampicin-susceptible pulmonary
+tuberculosis were sampled intensively after 7 to 8 weeks of daily treatment at
+the Ubuntu HIV/TB clinic, Khayelitsha, Cape Town (Table 1). 57% were male and
+98% of Xhosa ethnicity; the median (IQR) age was 33 (29-40) years, BMI 21.5
+(20-23) kg/m^2 and fat-free mass (FFM) 45 (38-49) kg. Sixty-five patients were
+HIV-1 coinfected (median CD4 233 cells/mm^3); at the PK visit 45 of them took
+NNRTI-based and 5 double-standard-dose lopinavir/ritonavir-based
+antiretroviral therapy. HIV-1-infected patients were more often female (54%
+versus 23%) and had a lower median FFM (40.5 versus 49 kg).
+
+Doses came from a four-drug fixed-dose combination tablet (rifampicin 150 mg,
+isoniazid 75 mg, pyrazinamide 400 mg, ethambutol 275 mg) by WHO weight band:
+3, 4 and 5 tablets at 38-55, >55-70 and >70 kg. Patients fasted, and samples
+were taken predose and 1, 2, 3, 4, 6 and 8 h after the observed dose. The
+models were fitted in Monolix 4.3.3 with BLQ data handled by the M3 method.
+
+The same information is available programmatically, e.g.
+`readModelDb("Rockwood_2016_rifampicin")()$population`.
+
+# Source trace
+
+| Model | Equation / parameter | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| all | Structure | 1-cmt lag (RIF); 2-cmt transit (INH); 1-cmt transit (PZA) | Results, paragraph after Fig. 1 |
+| all | `e_ffm_cl`, `e_ffm_vc` | 0.75, 1 (fixed) | Methods: allometric scaling 'as suggested by Anderson and Holford' |
+| all | FFM reference | 45 kg | Tables 2-4 footnotes (cohort median FFM) |
+| all | `lfdepot` | log(1) (fixed) | Tables 2-4 'Bioavailability (F) 1 (fixed)' |
+| all | IOV occasions | predose sample and observed dose | Methods, Pharmacokinetics |
+| RIF | `ltlag` | log(0.691) h | Table 2 |
+| RIF | `lka` | log(1.21) 1/h | Table 2 |
+| RIF | `lcl` | log(25.1) L/h | Table 2, HIV-1-uninfected |
+| RIF | `e_hiv_pos_cl` | 19.9 / 25.1 - 1 = -0.207 | Table 2, HIV-1-infected not on LPV/r |
+| RIF | `e_lopinavir_cl` | 10.8 / 19.9 - 1 = -0.457 | Table 2, HIV-1-infected on LPV/r |
+| RIF | `lvc` | log(56.4) L | Table 2 |
+| RIF | `etalcl` | 0.343^2 | Table 2 IIV CL/F 34.3% |
+| RIF | `etaiov_fdepot_*`, `etaiov_tlag_*`, `etaiov_ka_*` | 0.291^2, 0.762^2, 0.632^2 | Table 2 IOV 29.1%, 76.2%, 63.2% |
+| RIF | `addSd`, `propSd` | 0.196 mg/L, 0.150 | Table 2 |
+| INH | `lmtt`, `lntr` | log(0.32) h, log(2.04) | Table 3 |
+| INH | `lka` | log(1.20) 1/h | Table 3 |
+| INH | `lcl` | log(26.0) L/h | Table 3, HIV-1-uninfected |
+| INH | `e_hiv_pos_cl` | 20.02 / 26.0 - 1 = -0.23 | Table 3, HIV-1-infected |
+| INH | `lvc`, `lq`, `lvp` | log(31.9) L, log(12.6) L/h, log(21.4) L | Table 3 |
+| INH | `etalcl` | 0.548^2 | Table 3 IIV CL/F 54.8% |
+| INH | `etaiov_fdepot_*`, `etaiov_mtt_*`, `etaiov_ka_*` | 0.323^2, 0.927^2, 0.177^2 | Table 3 IOV 32.3%, 92.7%, 17.7% |
+| INH | `addSd`, `propSd` | 0.0146 mg/L, 0.131 | Table 3 |
+| PZA | `lmtt`, `lntr` | log(0.74) h, log(2.06) | Table 4 |
+| PZA | `lka` | log(50) 1/h (fixed) | Table 4 and footnote c |
+| PZA | `lcl`, `lvc` | log(4.17) L/h, log(41.9) L | Table 4 |
+| PZA | `etalcl` | 0.296^2 | Table 4 IIV CL/F 29.6% |
+| PZA | `etaiov_fdepot_*`, `etaiov_mtt_*` | 0.131^2, 0.545^2 | Table 4 IOV 13.1%, 54.5% |
+| PZA | `addSd`, `propSd` | 1.95 mg/L, 0.107 | Table 4 |
+
+# Virtual cohort
+
+Individual data are not public. The virtual cohort reproduces Table 1: HIV-1
+status at 65%, sex conditional on HIV-1 status (46% male among HIV-1-infected,
+77% among uninfected), BMI log-normal around a median of 21.5 kg/m^2 with the
+published IQR, and lopinavir/ritonavir in 5 of 65 HIV-1-infected patients.
+Height is not reported, so it is drawn from normal distributions centred on
+1.68 m for men and 1.58 m for women. Weight is BMI x height^2; a draw below the
+38 kg floor of the lowest weight band is redrawn. FFM uses the Janmahasatian
+(2005) formula the article cites.
+
+```{r cohort}
+set.seed(20160801)
+n_sub <- 200
+
+ffm_janmahasatian <- function(wt, ht_m, male) {
+  whsmax <- ifelse(male, 42.92, 37.99)
+  whs50 <- ifelse(male, 30.93, 35.98)
+  whsmax * ht_m^2 * wt / (whs50 * ht_m^2 + wt)
+}
+
+draw_weight <- function(n, ht_m) {
+  wt <- exp(rnorm(n, log(21.5), 0.104)) * ht_m^2
+  low <- wt < 38
+  while (any(low)) {
+    wt[low] <- exp(rnorm(sum(low), log(21.5), 0.104)) * ht_m[low]^2
+    low <- wt < 38
+  }
+  wt
+}
+
+cohort <- tibble(id = seq_len(n_sub)) |>
+  mutate(
+    HIV_POS = rbinom(n_sub, 1, 0.65),
+    male = rbinom(n_sub, 1, ifelse(HIV_POS == 1, 30 / 65, 27 / 35)),
+    ht_m = ifelse(male == 1, rnorm(n_sub, 1.68, 0.07), rnorm(n_sub, 1.58, 0.065)),
+    WT = draw_weight(n_sub, ht_m),
+    FFM = ffm_janmahasatian(WT, ht_m, male == 1),
+    CONMED_LOPINAVIR = HIV_POS * rbinom(n_sub, 1, 5 / 65),
+    tablets = case_when(WT <= 55 ~ 3L, WT <= 70 ~ 4L, TRUE ~ 5L),
+    weight_band = paste0("WB", tablets - 1L),
+    hiv = ifelse(HIV_POS == 1, "HIV +", "HIV -")
+  )
+
+cohort |>
+  group_by(hiv) |>
+  summarise(
+    n = n(),
+    male_pct = round(100 * mean(male)),
+    FFM_median = round(median(FFM), 1),
+    FFM_q1 = round(quantile(FFM, 0.25), 1),
+    FFM_q3 = round(quantile(FFM, 0.75), 1),
+    BMI_median = round(median(WT / ht_m^2), 1),
+    .groups = "drop"
+  ) |>
+  knitr::kable()
+
+# The virtual cohort must sit near the published FFM median of 45 kg, the
+# allometric reference; a wrong FFM formula moves it by 10 kg or more.
+stopifnot(abs(median(cohort$FFM) - 45) < 4)
+```
+
+# Simulation
+
+Each virtual patient receives 14 daily doses from the weight-band tablet
+count, which brings all three drugs to steady state; the last dosing interval
+is observed. As in the article's Simulx simulations, which used the parameters
+of the observed-dose occasion, every record carries `OCC = 1`, so each patient
+has one draw of the between-occasion effects on top of the between-subject
+ones.
+
+```{r simulate}
+drug_info <- tibble(
+  drug = c("rifampicin", "isoniazid", "pyrazinamide"),
+  model = paste0("Rockwood_2016_", c("rifampicin", "isoniazid", "pyrazinamide")),
+  mg_per_tablet = c(150, 75, 400)
+)
+
+t_last <- 13 * 24
+obs_times <- t_last + seq(0, 24, by = 0.25)
+
+make_events <- function(cohort, mg_per_tablet) {
+  doses <- cohort |>
+    transmute(
+      id, time = 0, amt = tablets * mg_per_tablet, evid = 1L, cmt = "depot",
+      ii = 24, addl = 13L
+    )
+  obs <- tidyr::crossing(id = cohort$id, time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central", ii = 0, addl = 0L)
+  bind_rows(doses, obs) |>
+    left_join(
+      cohort |> select(id, FFM, HIV_POS, CONMED_LOPINAVIR, weight_band, hiv),
+      by = "id"
+    ) |>
+    mutate(OCC = 1L) |>
+    arrange(id, time, desc(evid))
+}
+
+sim <- bind_rows(lapply(seq_len(nrow(drug_info)), function(i) {
+  mod <- readModelDb(drug_info$model[i])
+  ev <- make_events(cohort, drug_info$mg_per_tablet[i])
+  out <- rxode2::rxSolve(
+    mod, ev,
+    keep = c("weight_band", "hiv", "CONMED_LOPINAVIR"),
+    returnType = "data.frame"
+  )
+  out$drug <- drug_info$drug[i]
+  out
+})) |>
+  mutate(tad = time - t_last)
+stopifnot(!anyNA(sim$Cc))
+```
+
+## Typical-value check
+
+With the random effects removed, the steady-state AUC over one dosing
+interval must equal F x Dose / CL exactly; this checks the transit-chain input
+and the allometric and HIV-1 terms.
+
+```{r typical}
+typical <- tidyr::crossing(drug_info, HIV_POS = 0:1) |>
+  mutate(dose = 4 * mg_per_tablet)
+typical$auc_sim <- NA_real_
+typical$cl <- NA_real_
+for (i in seq_len(nrow(typical))) {
+  mod <- rxode2::zeroRe(readModelDb(typical$model[i]))
+  ev <- rxode2::et(amt = typical$dose[i], cmt = "depot", ii = 24, addl = 13) |>
+    rxode2::et(seq(t_last, t_last + 24, by = 0.01)) |>
+    as.data.frame() |>
+    mutate(FFM = 45, HIV_POS = typical$HIV_POS[i], CONMED_LOPINAVIR = 0, OCC = 1L)
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  typical$auc_sim[i] <- sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
+  typical$cl[i] <- s$cl[1]
+}
+typical <- typical |>
+  mutate(auc_closed = dose / cl, pct_diff = 100 * (auc_sim / auc_closed - 1))
+typical |>
+  select(drug, HIV_POS, dose, cl, auc_sim, auc_closed, pct_diff) |>
+  mutate(across(c(cl, auc_sim, auc_closed), ~ signif(.x, 4)), pct_diff = round(pct_diff, 3)) |>
+  knitr::kable()
+# Same parameters on both sides; only the trapezoid error remains.
+stopifnot(all(abs(typical$pct_diff) < 0.5))
+```
+
+# Replicate published figures
+
+## Figure 1: concentration-time profiles
+
+Replicates the structure of Figure 1 of Rockwood 2016: the 10th, 50th and
+90th percentiles of simulated concentrations (with residual error) over the
+first 8 h after the observed dose, by drug and HIV-1 status.
+
+```{r fig1, fig.width = 8, fig.height = 5}
+sim |>
+  filter(tad <= 8) |>
+  group_by(drug, hiv, tad) |>
+  summarise(
+    p10 = quantile(sim, 0.1), p50 = quantile(sim, 0.5), p90 = quantile(sim, 0.9),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, p50, colour = hiv, fill = hiv)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~drug, scales = "free_y") +
+  labs(
+    x = "Time after observed dose (h)", y = "Concentration (mg/L)",
+    colour = NULL, fill = NULL,
+    caption = "Lines: median; bands: 10th-90th percentiles."
+  )
+```
+
+## NCA with PKNCA
+
+Cmax and AUC0-24 over the last dosing interval, per patient.
+
+```{r pknca}
+conc <- sim |>
+  filter(!is.na(Cc)) |>
+  transmute(id, drug, hiv, weight_band, CONMED_LOPINAVIR, time = tad, Cc)
+dose_df <- conc |>
+  distinct(id, drug, hiv) |>
+  left_join(cohort |> select(id, tablets), by = "id") |>
+  left_join(drug_info |> select(drug, mg_per_tablet), by = "drug") |>
+  transmute(id, drug, hiv, time = 0, amt = tablets * mg_per_tablet)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | drug + hiv + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | drug + hiv + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, auclast = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca$result) |>
+  select(id, drug, hiv, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(cohort |> select(id, weight_band, CONMED_LOPINAVIR), by = "id")
+stopifnot(!anyNA(nca_wide$cmax), !anyNA(nca_wide$auclast))
+```
+
+## Figure 2: exposure by HIV-1 status
+
+Replicates the top row of Figure 2 of Rockwood 2016 (box: IQR; whiskers: 5th
+to 95th percentiles).
+
+```{r fig2, fig.width = 8, fig.height = 4.5}
+box_5_95 <- function(x) {
+  data.frame(
+    ymin = quantile(x, 0.05), lower = quantile(x, 0.25), middle = median(x),
+    upper = quantile(x, 0.75), ymax = quantile(x, 0.95)
+  )
+}
+nca_wide |>
+  tidyr::pivot_longer(c(cmax, auclast), names_to = "metric") |>
+  mutate(metric = recode(metric, cmax = "Cmax (mg/L)", auclast = "AUC0-24 (mg*h/L)")) |>
+  ggplot(aes(hiv, value, colour = hiv)) +
+  stat_summary(fun.data = box_5_95, geom = "boxplot") +
+  facet_wrap(drug ~ metric, scales = "free_y", ncol = 2) +
+  labs(x = NULL, y = NULL, colour = NULL)
+```
+
+The rifampicin panel of Figure 2 also stratifies by antiretroviral regimen;
+patients on lopinavir/ritonavir have the highest rifampicin exposure.
+
+```{r fig2-lpv}
+nca_wide |>
+  filter(drug == "rifampicin") |>
+  mutate(group = case_when(
+    CONMED_LOPINAVIR == 1 ~ "HIV + on LPV/r",
+    hiv == "HIV +" ~ "HIV + no LPV/r",
+    TRUE ~ "HIV -"
+  )) |>
+  group_by(group) |>
+  summarise(
+    n = n(), Cmax_median = round(median(cmax), 2),
+    AUC_median = round(median(auclast), 1), .groups = "drop"
+  ) |>
+  knitr::kable()
+```
+
+## Figure 3: exposure by WHO weight band
+
+Replicates Figure 3 of Rockwood 2016: under uniform mg/kg dosing, the lowest
+weight band has the lowest exposure because CL/F scales with FFM^0.75.
+
+```{r fig3, fig.width = 8, fig.height = 4.5}
+nca_wide |>
+  tidyr::pivot_longer(c(cmax, auclast), names_to = "metric") |>
+  mutate(metric = recode(metric, cmax = "Cmax (mg/L)", auclast = "AUC0-24 (mg*h/L)")) |>
+  ggplot(aes(weight_band, value, colour = weight_band)) +
+  stat_summary(fun.data = box_5_95, geom = "boxplot") +
+  facet_wrap(drug ~ metric, scales = "free_y", ncol = 2) +
+  labs(x = NULL, y = NULL, colour = NULL)
+```
+
+# Comparison against the published exposures
+
+The article gives no NCA table. The reference values below are the medians of
+the Figure 2 (top row) box plots, read off the figure by the maintainers; they
+are medians of the individual (empirical Bayes) estimates of the 100 patients,
+so they are subject to digitising error and to shrinkage.
+
+```{r nca-compare}
+reference <- tibble::tribble(
+  ~drug,          ~hiv,    ~cmax, ~auclast,
+  "rifampicin",   "HIV -",   5.9,   23.4,
+  "rifampicin",   "HIV +",   6.5,   29.2,
+  "isoniazid",    "HIV -",   3.1,   10.3,
+  "isoniazid",    "HIV +",   3.5,   14.6,
+  "pyrazinamide", "HIV -",  34.5,  331,
+  "pyrazinamide", "HIV +",  35.0,  390
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  nca, reference,
+  by = c("drug", "hiv"),
+  params = c("cmax", "auclast"),
+  tolerance_pct = 20,
+  units = c(cmax = "mg/L", auclast = "mg*h/L")
+)
+knitr::kable(cmp)
+attr(cmp, "footnote")
+
+sim_medians <- nca_wide |>
+  group_by(drug, hiv) |>
+  summarise(cmax = median(cmax), auclast = median(auclast), .groups = "drop") |>
+  left_join(reference, by = c("drug", "hiv"), suffix = c("_sim", "_ref")) |>
+  mutate(
+    pct_cmax = 100 * (cmax_sim / cmax_ref - 1),
+    pct_auc = 100 * (auclast_sim / auclast_ref - 1)
+  )
+# Centre-of-distribution check: a mis-transcribed CL, V, dose or unit moves
+# these medians by tens of percent; digitising and cohort reconstruction
+# account for well under 25%.
+stopifnot(
+  all(abs(sim_medians$pct_cmax) < 25),
+  all(abs(sim_medians$pct_auc) < 25)
+)
+```
+
+The article also reports the proportion of patients below the recommended
+Cmax thresholds (Results, paragraph after Table 4). These come from the
+individual estimates and are shown for orientation only.
+
+```{r low-cmax}
+thresholds <- tibble(
+  drug = c("isoniazid", "rifampicin", "pyrazinamide"),
+  threshold = c(3, 8, 35)
+)
+published_low <- tibble::tribble(
+  ~drug,          ~hiv,    ~published_pct,
+  "isoniazid",    "HIV +", 41,
+  "isoniazid",    "HIV -", 46,
+  "rifampicin",   "HIV +", 75,
+  "rifampicin",   "HIV -", 88,
+  "pyrazinamide", "HIV +", 31,
+  "pyrazinamide", "HIV -", 63
+)
+nca_wide |>
+  left_join(thresholds, by = "drug") |>
+  group_by(drug, hiv, threshold) |>
+  summarise(simulated_pct = round(100 * mean(cmax < threshold)), .groups = "drop") |>
+  left_join(published_low, by = c("drug", "hiv")) |>
+  dplyr::rename("Cmax threshold (mg/L)" = threshold) |>
+  knitr::kable()
+```
+
+# Assumptions and deviations
+
+* **FFM formula.** The article prints FFM as
+  `(WHSmax x ht^2 x wt)/(ht^2 x WHS50 x wt)`, which reduces to the constant
+  WHSmax / WHS50. The cited Janmahasatian (2005) formula has a sum in the
+  denominator, `WHSmax x ht^2 x wt / (WHS50 x ht^2 + wt)`; that form gives the
+  article's own example (a 1.7-m, 51-kg man has FFM 45 kg) and is used here.
+  The models take FFM directly as a covariate.
+* **Allometric exponents.** The article states that FFM scaling was applied
+  'as suggested by Anderson and Holford' without printing the exponents; the
+  standard 0.75 on clearances and 1 on volumes are used, fixed.
+* **HIV-1 and lopinavir/ritonavir effects.** Table 2 and Table 3 report a
+  typical CL/F per subgroup. They are encoded as a reference CL/F plus
+  fractional effects that reproduce the printed subgroup values exactly
+  (rifampicin: 25.1, 19.9 and 10.8 L/h; isoniazid: 26.0 and 20.02 L/h).
+* **Variability scale.** Monolix reports random effects as omega, the SD of
+  the log-normal eta, and Tables 2-4 print it x 100 as 'approximate % CV',
+  with confidence intervals symmetric on that scale. The variances are
+  therefore (CV / 100)^2.
+* **Occasions.** The article treats the predose sample as a separate
+  occasion without numbering them. In the models `OCC = 1` is the observed
+  dose and `OCC = 2` the earlier dosing reflected by the predose sample; both
+  occasions share one variance. Simulations here set `OCC = 1` throughout.
+* **Residual error form.** Tables 2-4 give an additive and a proportional
+  term without saying how Monolix combined them. The models use Monolix's
+  `combined1` form (SD = a + b x f); the root-sum-of-squares form would give
+  slightly smaller residual SDs.
+* **NAT2.** A mixture model for isoniazid acetylator status improved the fit
+  during development but was dropped because Monolix 4.3.3 could not combine
+  it with between-occasion variability; the published isoniazid model has a
+  single CL/F population with 54.8% IIV, as encoded.
+* **Virtual cohort.** Height is not reported and is assumed; BMI is drawn
+  log-normally to match the Table 1 median and IQR. The lopinavir/ritonavir
+  group in the virtual cohort is small, as in the study (5 patients).
+* **Reference exposures.** The comparison values were read off Figure 2 and
+  are medians of individual estimates, not observed NCA.

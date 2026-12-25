@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Rockwood 2016 rifampicin, isoniazid and pyrazinamide ([doi:10.1128/AAC.00480-16](https://doi.org/10.1128/AAC.00480-16)) -- South African adult TB outpatients, 65% HIV-1 coinfected.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

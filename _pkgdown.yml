@@ -5276,6 +5276,8 @@ navbar:
         href: articles/Kloprogge_2020_tuberculosis.html
       - text: "Isoniazid (Panjasawatwong 2020)"
         href: articles/Panjasawatwong_2020_antituberculosis_tbm.html
+      - text: "Isoniazid (Rockwood 2016)"
+        href: articles/Rockwood_2016_tuberculosis.html
       - text: "Isoniazid (Seng 2015)"
         href: articles/Seng_2015_isoniazid.html
       - text: "Isoniazid (Vinnard 2017)"
@@ -8390,6 +8392,8 @@ navbar:
         href: articles/Panjasawatwong_2020_antituberculosis_tbm.html
       - text: "Pyrazinamide (Rao 2021)"
         href: articles/Rao_2021_antituberculosis_critical_illness.html
+      - text: "Pyrazinamide (Rockwood 2016)"
+        href: articles/Rockwood_2016_tuberculosis.html
       - text: "Pyrazinamide (Wijk 2024)"
         href: articles/Wijk_2024_first_line_tb_drugs.html
       - text: "Pyrazinamide human fromMouse pbpk (Karakitsios 2024)"
@@ -8724,6 +8728,8 @@ navbar:
         href: articles/Marsot_2017_rifampicin.html
       - text: "Rifampicin (Panjasawatwong 2020)"
         href: articles/Panjasawatwong_2020_antituberculosis_tbm.html
+      - text: "Rifampicin (Rockwood 2016)"
+        href: articles/Rockwood_2016_tuberculosis.html
       - text: "Rifampicin (Schipani 2016)"
         href: articles/Schipani_2016_rifampicin.html
       - text: "Rifampicin (Sloan 2017)"
@@ -14055,6 +14061,7 @@ articles:
   - articles/Roberts_2011_vancomycin
   - articles/Roberts_2016_topotecan
   - articles/Roberts_2025_remdesivir
+  - articles/Rockwood_2016_tuberculosis
   - articles/Rode_2018_turoctocogAlfaPegol
   - articles/Rodjun_2023_colistin_sitafloxacin
   - articles/Rodrigues_2017_oxcarbazepine
