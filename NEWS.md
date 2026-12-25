@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Horton 2012 lithium PBPK ([doi:10.1155/2012/352729](https://doi.org/10.1155/2012/352729)) -- pregnant women in the first trimester and their fetuses on oral controlled-release lithium carbonate.
+- Add Cuello 2012 bromochloromethane two-pathway and two-binding-site PBPK models ([doi:10.1155/2012/629781](https://doi.org/10.1155/2012/629781)) -- adult Fischer 344 rats (closed-chamber inhalation).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
