@@ -1,0 +1,695 @@
+---
+title: "Dupilumab (FDA 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dupilumab (FDA 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("FDA_2022_dupilumab")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Regulatory review: [FDA CDER Multi-Disciplinary Review and Evaluation, BLA 761055 / S-040 (May 20, 2022)](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2022/761055Orig1s040.pdf)
+
+**Model authorship and review provenance.** The updated 22-study global
+population pharmacokinetic (PopPK) model was fitted by the **sponsor**
+(Regeneron Pharmaceuticals, Inc.; Population Pharmacokinetic Report
+`R668-PK-21229-SR-01V1`, Table 9) and reproduced in Section 15.3.1 (Table 45)
+of the FDA Multi-Disciplinary Review for BLA 761055/S-040 (supporting approval
+of dupilumab 300 mg SC weekly for eosinophilic esophagitis [EoE] in adults and
+adolescents aged 12 years and older weighing at least 40 kg). The **FDA
+Clinical Pharmacology and Pharmacometrics reviewers** (Steven [Shen] Li, Ping
+Ji, and Lian Ma) independently verified the model and generated the
+goodness-of-fit plots (Figure 12) and individual clearance versus weight and
+age diagnostics (Figure 5) from the submitted dataset (`nmeoe.xpt`).
+
+**Relationship to other dupilumab models in `nlmixr2lib`.** Several published
+dupilumab PopPK models are available in `nlmixr2lib`:
+
+* `Zhang_2021_dupilumab`: two-compartment rate-constant model with parallel
+  linear and Michaelis-Menten elimination fitted to 9 asthma and
+  healthy-volunteer studies (N = 2,114), with weight (ref 78 kg), albumin,
+  creatinine clearance, and ADA covariates.
+* `Kovalenko_2016_dupilumab`, `Kovalenko_2020_dupilumab`, and
+  `Kovalenko_2021_dupilumab_*`: atopic dermatitis (AD) and healthy-volunteer
+  models (with 3-compartment transit absorption in the 2020/2021 models and
+  `Km` fixed to 0.01 mg/L).
+* `Nguyen_2026_dupilumab`: a later EoE-specific PopPK model (N = 632 across 9
+  studies including young children aged 1 to <12 years) using 3-compartment
+  transit absorption, clearance/volume parameterization, reference weight
+  70 kg, and albumin and EoE disease-state effects.
+
+`FDA_2022_dupilumab` captures the 2022 regulatory pooled 22-study global model
+(N = 4,307 across healthy subjects, AD, asthma, and EoE), parameterized in
+micro-rate constants (`KEL`, `KCP`, `KPC`) with first-order subcutaneous
+absorption (`KA`), fixed bioavailability (`F1 = 0.628`), parallel linear and
+Michaelis-Menten elimination, and body-weight power scaling centered at 76 kg.
+
+**Exposure-response analyses in the review.** Sections 6.3.2 and 15.3.2 of the
+review present descriptive exposure-response (E-R) plots relating Week 24
+dupilumab trough concentration to histologic response (peak esophageal
+intraepithelial eosinophil count <= 6 eos/hpf; Figures 2 and 13) and absolute
+change from baseline in Dysphagia Symptom Questionnaire (DSQ) total score
+(Figure 3) in Study 1774. Because no logistic regression or E-R parameter
+estimates are printed in the review text, tables, or figure panels, only the
+PopPK model is encoded here.
+
+# Population
+
+The updated global PopPK dataset pooled **4,307 subjects across 22 clinical
+studies** (Tables 41 and 42, review pp. 124-125):
+
+* **Healthy subjects**: N = 202 (100% adults; age median 32 years, range
+  18-63; weight median 77.3 kg, range 52.1-94.6 kg).
+* **Atopic dermatitis (AD)**: N = 1,839 (100% adults; age median 36 years,
+  range 18-88; weight median 74.0 kg, range 39.8-175.4 kg).
+* **Asthma**: N = 2,015 (1,946 adults [96.6%] and 69 adolescents [3.4%]; age
+  median 50 years, range 12-83; weight median 78.0 kg, range 32.0-185.6 kg).
+* **Eosinophilic esophagitis (EoE)**: N = 251 from Phase 2 Study R668-EE-1324
+  (N = 23 adults) and Phase 3 Study R668-EE-1774 (N = 228: 160 adults and 68
+  adolescents; overall EoE 183 adults [72.9%] and 68 adolescents [27.1%]; 151
+  males [60.2%] and 100 females [39.8%]; age median 28 years, mean 29.8, SD
+  13.4, range 12-68; weight median 75.0 kg, mean 76.4, SD 21.3, range
+  40.0-171.1 kg; Tables 43 and 44, review pp. 125-126).
+
+Across all 22 studies combined, 4,170 subjects (96.8%) were adults (>= 18
+years) and 137 (3.2%) were adolescents (12 to <18 years); median age was 42
+years (range 12-88) and median body weight was 76.0 kg (mean 78.1, SD 18.9,
+range 32.0-185.6 kg). Anti-drug antibody (ADA) status was negative in 86.1%
+overall and 96.0% of EoE subjects (Table 41). Doses spanned 1-12 mg/kg IV
+single doses and 75-600 mg SC single or repeated doses (QW, Q2W, or Q4W); in
+the EoE studies, patients received 300 mg SC QW or 300 mg SC Q2W. Functional
+dupilumab concentrations in human serum were quantified by validated ELISA with
+an LLOQ of 78 ng/mL (0.078 mg/L; Table 46, review p. 131).
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("FDA_2022_dupilumab"))$population`).
+
+# Source trace
+
+Every parameter in `ini()` and every structural equation in `model()` traces to
+Section 15.3.1 of the FDA Multi-Disciplinary Review (BLA 761055/S-040,
+review pp. 123-128; PDF pp. 204-209), specifically Table 45 (*Final PopPK Model
+Comparison*, Updated Final Model Estimates, 22 Studies; review p. 127, PDF
+p. 208). Table 45 also prints the previously developed 20-study global model
+(healthy, AD, and asthma) as a historical benchmark; all structural estimates
+of the 22-study updated final model were within 10.1% of the 20-study global
+model.
+
+| Equation / parameter | Value (95% CI or status) | Source location |
+|----------------------|--------------------------|-----------------|
+| `lkel` (`KEL`) | `log(0.040)` 1/day (0.038, 0.041) | Table 45, review p. 127 (PDF p. 208), Updated Final Model (22 Studies) |
+| `lvc` (`Vc`) | `log(2.93)` L (2.84, 3.02) | Table 45, review p. 127 (PDF p. 208) |
+| `lk12` (`KCP`) | `log(0.080)` 1/day (0.073, 0.086) | Table 45, review p. 127 (PDF p. 208) |
+| `lk21` (`KPC`) | `log(0.15)` 1/day (0.14, 0.15) | Table 45, review p. 127 (PDF p. 208) |
+| `lvmax` (`VMAX`) | `log(1.39)` mg/L/day (1.33, 1.46) | Table 45, review p. 127 (PDF p. 208) |
+| `lkm` (`Km`) | `log(2.41)` mg/L (2.01, 2.82) | Table 45, review p. 127 (PDF p. 208) |
+| `lka` (`KA`) | `log(0.26)` 1/day (0.25, 0.27) | Table 45, review p. 127 (PDF p. 208) |
+| `lfdepot` (`F1`) | `fixed(log(0.628))` (fixed) | Table 45, review p. 127 (PDF p. 208), row `F1 = 0.628 FIX` |
+| Derived `CL` (`KEL * Vc`) | `0.117` L/day (0.040 * 2.93 = 0.1172) | Table 45, review p. 127 (PDF p. 208), row `CL (L/day)` |
+| Derived `V3` (`Vc * KCP / KPC`) | `1.56` L (2.93 * 0.080 / 0.15 = 1.563) | Table 45, review p. 127 (PDF p. 208), row `V3 (L)` |
+| `e_wt_vc` (`WT on Vc`) | `0.73` (0.70, 0.76), ref 76 kg | Table 45, review p. 127 (PDF p. 208) |
+| `e_wt_vmax` (`WT on VMAX`) | `0.32` (0.25, 0.40), ref 76 kg | Table 45, review p. 127 (PDF p. 208) |
+| `e_wt_kel` (`WT on KEL`) | `0.14` (0.08, 0.20), ref 76 kg | Table 45, review p. 127 (PDF p. 208) |
+| `etalkel` (IIV `KEL`) | `log(0.229^2 + 1) = 0.0511` (22.9% CV, 40% shrinkage) | Table 45, review p. 127 (PDF p. 208), IIV block |
+| `etalvc` (IIV `Vc`) | `log(0.175^2 + 1) = 0.0302` (17.5% CV, 23% shrinkage) | Table 45, review p. 127 (PDF p. 208), IIV block |
+| `etalvmax` (IIV `VMAX`) | `log(0.33^2 + 1) = 0.1034` (33% CV, 41% shrinkage) | Table 45, review p. 127 (PDF p. 208), IIV block |
+| `etalka` (IIV `KA`) | `log(0.458^2 + 1) = 0.1904` (45.8% CV, 60% shrinkage) | Table 45, review p. 127 (PDF p. 208), IIV block |
+| IIV `F1` | `0 FIX` (omitted) | Table 45, review p. 127 (PDF p. 208), row `F1 = 0 FIX` |
+| `propSd` | `0.17` (17% fractional SD) | Table 45, review p. 127 (PDF p. 208), row `Proportional (%) = 0.17` |
+| `addSd` | `2.0` mg/L | Table 45, review p. 127 (PDF p. 208), row `Additive (mg/L) = 2.0` |
+| Structural ODEs (`depot`, `central`, `peripheral1`) | 2-cmt, 1st-order SC absorption, parallel linear + MM elimination | Section 15.3.1 narrative, review p. 124 (PDF p. 205), and Table 45 abbreviations |
+
+# Virtual cohort
+
+Original subject-level clinical data are not publicly available. To validate
+the packaged model against the EoE clinical pharmacology tables and figures in
+the review (Table 3, Table 4, Figure 1, Figure 4, and Figure 5), we construct a
+virtual EoE cohort of **150 subjects per arm** (`300 mg QW` and `300 mg Q2W`,
+no loading dose, matching Study R668-EE-1774 Parts A and B over 24 weeks) whose
+age-group split (72.9% adults, 27.1% adolescents) and baseline body-weight
+distribution (median ~75 kg, range 40.0-171.1 kg) approximate Tables 43 and 44.
+Adolescents (12 to <18 years) are sampled from a lower body-weight distribution
+(centered near 63 kg, range 40-105 kg) and adults (18-68 years) from a higher
+body-weight distribution (centered near 80 kg, range 45-171.1 kg) consistent
+with Figure 4 (review p. 42) and Table 4 (review p. 41).
+
+```{r cohort}
+set.seed(20220520)
+
+sample_eoe_subjects <- function(n, id_offset = 0L) {
+  n_adol <- round(n * 0.271)
+  n_adult <- n - n_adol
+
+  wt_adol <- pmin(pmax(rlnorm(n_adol, meanlog = log(63), sdlog = 0.21), 40.0), 105.0)
+  age_adol <- runif(n_adol, min = 12, max = 17.9)
+
+  wt_adult <- pmin(pmax(rlnorm(n_adult, meanlog = log(80), sdlog = 0.24), 45.0), 171.1)
+  age_adult <- pmin(pmax(rnorm(n_adult, mean = 35, sd = 11), 18.0), 68.0)
+
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    age_group = c(rep("Adolescents", n_adol), rep("Adults", n_adult)),
+    AGE = c(age_adol, age_adult),
+    WT = c(wt_adol, wt_adult)
+  )
+}
+
+make_md_events <- function(subj_df, dose_mg, interval_days, n_weeks = 24L, treatment_label) {
+  n_days <- n_weeks * 7L
+  dose_times <- seq(0, n_days - interval_days, by = interval_days)
+  start_ss <- max(dose_times)
+
+  # Weekly trough times through Week 24 plus dense sampling across the final
+  # steady-state dosing interval for PKNCA.
+  obs_times <- sort(unique(c(
+    seq(0, n_days, by = 7),
+    seq(start_ss, n_days, by = 0.5)
+  )))
+
+  doses <- subj_df |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      amt = dose_mg,
+      evid = 1L,
+      cmt = "depot",
+      treatment = treatment_label
+    )
+
+  obs <- subj_df |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = 0,
+      evid = 0L,
+      cmt = "central",
+      treatment = treatment_label
+    )
+
+  # Sort observations BEFORE doses at shared times so pre-dose trough
+  # observations at Weeks 1..24 reflect the concentration immediately prior
+  # to the scheduled dose; keep time = 0 observation at Cc = 0 before dose 1.
+  dplyr::bind_rows(obs, doses) |>
+    dplyr::arrange(id, time, evid)
+}
+
+n_per_arm <- 150L
+subj_qw  <- sample_eoe_subjects(n_per_arm, id_offset = 0L)
+subj_q2w <- sample_eoe_subjects(n_per_arm, id_offset = n_per_arm)
+
+events_eoe <- dplyr::bind_rows(
+  make_md_events(subj_qw,  dose_mg = 300, interval_days = 7L,  n_weeks = 24L, treatment_label = "300 mg QW"),
+  make_md_events(subj_q2w, dose_mg = 300, interval_days = 14L, n_weeks = 24L, treatment_label = "300 mg Q2W")
+)
+
+stopifnot(!anyDuplicated(unique(events_eoe[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We run a deterministic structural verification (`zeroRe()`) first to confirm
+the Table 45 derived parameters (`CL` and `V3`) and typical-subject trough
+profiles, followed by the stochastic EoE cohort simulation with full
+between-subject variability.
+
+```{r simulate}
+mod <- readModelDb("FDA_2022_dupilumab")
+
+# Deterministic check of Table 45 derived parameters at reference weight 76 kg
+mod_typ <- rxode2::rxode(mod) |> rxode2::zeroRe()
+ev_ref <- data.frame(
+  id = 1L,
+  time = c(0, 7, 14),
+  amt = c(300, 0, 0),
+  evid = c(1L, 0L, 0L),
+  cmt = c("depot", "central", "central"),
+  WT = 76.0
+)
+sim_ref <- as.data.frame(rxode2::rxSolve(mod_typ, events = ev_ref, rtol = 1e-10, atol = 1e-12))
+cl_typ <- sim_ref$cl[1]
+v3_typ <- 2.93 * 0.080 / 0.15
+stopifnot(abs(cl_typ - 0.1172) < 1e-4)
+stopifnot(abs(v3_typ - 1.5627) < 1e-3)
+
+# Stochastic EoE virtual cohort simulation (150 subjects per regimen)
+sim_eoe <- rxode2::rxSolve(
+  mod,
+  events = events_eoe,
+  keep = c("treatment", "age_group", "WT", "AGE")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_eoe$Cc),
+  all(sim_eoe$Cc >= -1e-6 * max(sim_eoe$Cc))
+)
+sim_eoe <- sim_eoe |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+```
+
+# Replicate published figures
+
+## Trough concentration-time profile (Figure 1 and Table 3)
+
+```{r figure-1}
+# Replicates Figure 1 of FDA BLA 761055/S-040 Review (review p. 37):
+# Mean (SD) serum dupilumab trough concentrations over 24 weeks in EoE
+# compared with observed Table 3 summary values.
+trough_sim <- sim_eoe |>
+  dplyr::filter(time %% 7 == 0) |>
+  dplyr::mutate(week = time / 7) |>
+  dplyr::group_by(treatment, week) |>
+  dplyr::summarise(
+    mean_cc = mean(Cc),
+    sd_cc = sd(Cc),
+    q05 = quantile(Cc, 0.05),
+    q50 = quantile(Cc, 0.50),
+    q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+obs_table3 <- tibble::tribble(
+  ~study,               ~treatment,   ~week, ~mean_obs, ~sd_obs,
+  "EE-1324 (Wk 12)",    "300 mg QW",  12,    168,       80.6,
+  "EE-1774A (Wk 24)",   "300 mg QW",  24,    195,       71.7,
+  "EE-1774B (Wk 24)",   "300 mg QW",  24,    189,       98.8,
+  "EE-1774B (Wk 24)",   "300 mg Q2W", 24,     72.1,     46.6
+)
+
+ggplot(trough_sim, aes(x = week, y = mean_cc, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.18, color = NA) +
+  geom_line(linewidth = 1) +
+  geom_point(
+    data = obs_table3,
+    aes(x = week, y = mean_obs, color = treatment, shape = study),
+    size = 3,
+    inherit.aes = FALSE
+  ) +
+  geom_errorbar(
+    data = obs_table3,
+    aes(x = week, ymin = pmax(mean_obs - sd_obs, 0), ymax = mean_obs + sd_obs, color = treatment),
+    width = 0.5,
+    linewidth = 0.7,
+    inherit.aes = FALSE
+  ) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(
+    x = "Time (weeks)",
+    y = "Serum dupilumab trough concentration (mg/L)",
+    color = "Regimen",
+    fill = "Regimen",
+    shape = "Observed (Table 3)",
+    title = "Figure 1 replication - Trough concentration-time profile in EoE",
+    caption = "Lines: simulated mean; ribbons: 5th-95th percentiles (N = 150/arm). Points/bars: observed mean (SD) from Table 3 (review p. 38)."
+  ) +
+  theme_bw()
+```
+
+## Week 24 trough concentration versus body weight (Figure 4)
+
+```{r figure-4}
+# Replicates Figure 4 of FDA BLA 761055/S-040 Review (review p. 42):
+# Week 24 serum dupilumab trough concentrations vs baseline body weight by
+# regimen and age group.
+wk24_sim <- sim_eoe |>
+  dplyr::filter(time == 168)
+
+ggplot(wk24_sim, aes(x = WT, y = Cc)) +
+  geom_point(aes(color = age_group, shape = age_group), alpha = 0.65, size = 2) +
+  geom_smooth(method = "loess", formula = y ~ x, se = FALSE, color = "black", linewidth = 0.8) +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Baseline body weight (kg)",
+    y = "Week 24 trough concentration (mg/L)",
+    color = "Age group",
+    shape = "Age group",
+    title = "Figure 4 replication - Week 24 dupilumab concentration by body weight and age",
+    caption = "Replicates Figure 4 of FDA BLA 761055/S-040 Review (review p. 42)."
+  ) +
+  theme_bw()
+```
+
+## Linear clearance versus body weight and age (Figure 5)
+
+```{r figure-5}
+# Replicates Figure 5 of FDA BLA 761055/S-040 Review (review p. 43):
+# Individual linear clearance (CL = KEL * Vc) vs body weight and age.
+cl_subj <- sim_eoe |>
+  dplyr::filter(treatment == "300 mg QW", time == 168) |>
+  dplyr::select(id, age_group, WT, AGE, cl)
+
+cl_long <- cl_subj |>
+  tidyr::pivot_longer(
+    cols = c(WT, AGE),
+    names_to = "covariate",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    covariate = ifelse(covariate == "WT", "Body weight (kg)", "Age (years)")
+  )
+
+ggplot(cl_long, aes(x = value, y = cl, color = age_group)) +
+  geom_point(alpha = 0.65, size = 2) +
+  facet_wrap(~covariate, scales = "free_x") +
+  labs(
+    x = NULL,
+    y = "Linear clearance, CL (L/day)",
+    color = "Age group",
+    title = "Figure 5 replication - Individual dupilumab clearance by body weight and age",
+    caption = "Replicates Figure 5 of FDA BLA 761055/S-040 Review (review p. 43). CL = KEL * Vc scales with WT^(0.73 + 0.14 = 0.87) with no independent age effect."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## Steady-state NCA at Week 24 (EoE regimens)
+
+We compute steady-state NCA metrics over the final dosing interval through
+Week 24 (`days 161-168` for `300 mg QW`, `tau = 7 days`; `days 154-168` for
+`300 mg Q2W`, `tau = 14 days`) using `PKNCA` grouped by treatment regimen.
+
+```{r pknca-ss}
+sim_ss_nca <- sim_eoe |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_ss_df <- events_eoe |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_ss_obj <- PKNCA::PKNCAconc(
+  sim_ss_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "day"
+)
+dose_ss_obj <- PKNCA::PKNCAdose(
+  dose_ss_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  treatment = c("300 mg QW", "300 mg Q2W"),
+  start     = c(161, 154),
+  end       = c(168, 168),
+  cmax      = TRUE,
+  tmax      = TRUE,
+  cmin      = TRUE,
+  auclast   = TRUE,
+  cav       = TRUE
+)
+
+nca_ss_data <- PKNCA::PKNCAdata(conc_ss_obj, dose_ss_obj, intervals = intervals_ss)
+nca_ss_res  <- PKNCA::pk.nca(nca_ss_data)
+
+ss_summary <- as.data.frame(nca_ss_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "cav", "auclast")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    mean_val = mean(PPORRES, na.rm = TRUE),
+    sd_val   = sd(PPORRES, na.rm = TRUE),
+    .groups  = "drop"
+  ) |>
+  dplyr::mutate(summary_str = sprintf("%.1f (%.1f)", mean_val, sd_val)) |>
+  dplyr::select(treatment, PPTESTCD, summary_str) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary_str) |>
+  dplyr::select(treatment, cmin, cav, cmax, auclast)
+
+ss_summary |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmin,ss mean (SD) (mg/L)" = cmin,
+    "Cavg,ss mean (SD) (mg/L)" = cav,
+    "Cmax,ss mean (SD) (mg/L)" = cmax,
+    "AUC0-tau,ss mean (SD) (mg*day/L)" = auclast
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state Week 24 PKNCA summary across virtual EoE subjects (N = 150 per regimen)."
+  )
+```
+
+## Comparison against published trough concentrations (Tables 3 and 4)
+
+Because Tables 3 and 4 of the review report arithmetic mean (SD) observed
+trough concentrations at Week 24, we aggregate the PKNCA steady-state `cmin`
+results to arithmetic means by regimen (overall and stratified by age group)
+and present a single combined comparison table via
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+sim_cmin_overall <- as.data.frame(nca_ss_res$result) |>
+  dplyr::filter(PPTESTCD == "cmin") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    PPTESTCD = "ctrough",
+    PPORRES = mean(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+sim_cmin_overall_expanded <- dplyr::bind_rows(
+  sim_cmin_overall |>
+    dplyr::filter(treatment == "300 mg QW") |>
+    dplyr::mutate(Stratum = "300 mg QW (Study 1774 Part A, Wk 24)"),
+  sim_cmin_overall |>
+    dplyr::filter(treatment == "300 mg QW") |>
+    dplyr::mutate(Stratum = "300 mg QW (Study 1774 Part B, Wk 24)"),
+  sim_cmin_overall |>
+    dplyr::filter(treatment == "300 mg Q2W") |>
+    dplyr::mutate(Stratum = "300 mg Q2W (Study 1774 Part B, Wk 24)")
+) |>
+  dplyr::select(Stratum, PPTESTCD, PPORRES)
+
+sim_cmin_age <- as.data.frame(nca_ss_res$result) |>
+  dplyr::filter(PPTESTCD == "cmin") |>
+  dplyr::left_join(
+    dplyr::bind_rows(subj_qw, subj_q2w) |> dplyr::select(id, age_group),
+    by = "id"
+  ) |>
+  dplyr::group_by(treatment, age_group) |>
+  dplyr::summarise(
+    PPTESTCD = "ctrough",
+    PPORRES = mean(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(Stratum = paste0(treatment, " - ", age_group, " (Table 4, Wk 24)")) |>
+  dplyr::select(Stratum, PPTESTCD, PPORRES)
+
+sim_compare <- dplyr::bind_rows(sim_cmin_overall_expanded, sim_cmin_age)
+
+published_ctrough <- tibble::tribble(
+  ~Stratum,                                    ~ctrough,
+  "300 mg QW (Study 1774 Part A, Wk 24)",      195.0,
+  "300 mg QW (Study 1774 Part B, Wk 24)",      189.0,
+  "300 mg Q2W (Study 1774 Part B, Wk 24)",      72.1,
+  "300 mg QW - Adults (Table 4, Wk 24)",       177.0,
+  "300 mg QW - Adolescents (Table 4, Wk 24)",  227.0,
+  "300 mg Q2W - Adults (Table 4, Wk 24)",       69.8,
+  "300 mg Q2W - Adolescents (Table 4, Wk 24)",  77.0
+)
+
+cmp_tbl <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_compare,
+  reference = published_ctrough,
+  by = "Stratum",
+  units = c(ctrough = "mg/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_tbl,
+  caption = "Simulated (PKNCA mean Cmin,ss) vs. observed Week 24 mean serum dupilumab trough concentrations from Tables 3 and 4 of BLA 761055/S-040. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Overall Week 24 simulated mean trough concentrations agree closely with the
+observed Study 1774 Part A and Part B values in Table 3, and the age-group
+stratification reproduces the higher mean exposures observed in adolescents
+relative to adults via the body-weight covariate exponents (`0.73` on `Vc`,
+`0.32` on `Vmax`, and `0.14` on `KEL`). Any modest discrepancy in the
+adolescent 300 mg Q2W subgroup reflects the unprinted separate adult/adolescent
+weight distributions in Tables 43-44 and the small observed sample size
+(n = 22, SD 64.3 mg/L, including several near-zero concentrations in
+Figure 4).
+
+## Single-dose nonlinearity check (Section 6.2.1)
+
+Section 6.2.1 of the review (review p. 35) reports nonlinear target-mediated
+pharmacokinetics after single SC doses of 75 mg to 600 mg, with systemic
+exposure increasing approximately 30-fold for an 8-fold increase in dose. We
+evaluate single SC doses of 75, 150, 300, and 600 mg in a 50-subject-per-arm
+virtual cohort (weight centered at the 76 kg reference) using PKNCA.
+
+```{r pknca-sd}
+set.seed(20220521)
+sd_doses <- c(75, 150, 300, 600)
+n_sd <- 50L
+sd_grid <- sort(unique(c(
+  seq(0, 14, by = 0.5),
+  seq(15, 140, by = 2)
+)))
+
+events_sd <- dplyr::bind_rows(lapply(seq_along(sd_doses), function(i) {
+  d <- sd_doses[[i]]
+  lbl <- paste0(d, " mg SC")
+  subjs <- tibble::tibble(
+    id = (i - 1L) * n_sd + seq_len(n_sd),
+    WT = pmin(pmax(rlnorm(n_sd, meanlog = log(76), sdlog = 0.20), 40), 140)
+  )
+  d_rows <- subjs |>
+    dplyr::mutate(time = 0, amt = d, evid = 1L, cmt = "depot", treatment = lbl)
+  o_rows <- subjs |>
+    tidyr::crossing(time = sd_grid) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central", treatment = lbl)
+  dplyr::bind_rows(d_rows, o_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}))
+
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("treatment", "WT"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0, Cc = 0 row per (id, treatment) for PKNCA AUC0-last/AUC0-inf
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "day"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start     = 0,
+  end       = max(sd_grid),
+  cmax      = TRUE,
+  tmax      = TRUE,
+  auclast   = TRUE
+)
+
+nca_sd_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd))
+
+sd_tbl <- as.data.frame(nca_sd_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::mutate(dose_num = as.numeric(sub(" mg SC", "", treatment))) |>
+  dplyr::arrange(dose_num) |>
+  dplyr::mutate(
+    auc_ratio_vs_75 = auclast / auclast[dose_num == 75],
+    dose_ratio_vs_75 = dose_num / 75
+  ) |>
+  dplyr::select(treatment, dose_ratio_vs_75, cmax, tmax, auclast, auc_ratio_vs_75)
+
+# Verify pronounced greater-than-dose-proportionality (8x dose -> >>8x AUC)
+auc_fold_600_vs_75 <- sd_tbl$auc_ratio_vs_75[sd_tbl$treatment == "600 mg SC"]
+stopifnot(length(auc_fold_600_vs_75) == 1L, auc_fold_600_vs_75 > 12)
+
+sd_tbl |>
+  dplyr::rename(
+    "Single SC dose" = treatment,
+    "Dose ratio (vs 75 mg)" = dose_ratio_vs_75,
+    "Median Cmax (mg/L)" = cmax,
+    "Median Tmax (day)" = tmax,
+    "Median AUC0-140d (mg*day/L)" = auclast,
+    "AUC ratio (vs 75 mg)" = auc_ratio_vs_75
+  ) |>
+  knitr::kable(
+    digits = c(0, 1, 2, 1, 1, 1),
+    caption = "Single-dose PKNCA summary illustrating target-mediated nonlinear PK from 75 mg to 600 mg SC."
+  )
+```
+
+As expected from parallel linear plus Michaelis-Menten elimination (`Vmax = 1.39`
+mg/L/day, `Km = 2.41` mg/L), median `AUC0-140d` increases much more than
+proportionally across the 8-fold dose range from 75 mg to 600 mg SC
+(`r sprintf("%.1f", auc_fold_600_vs_75)`-fold in this virtual cohort).
+
+# Assumptions and deviations
+
+* **Proportional residual error notation in Table 45.** Table 45 prints the
+  residual error row label `Proportional (%)` with value `0.17` for both the
+  20-study global model and the 22-study updated final model. Because 0.17%
+  would be more than an order of magnitude below the dupilumab ELISA assay
+  precision (2-11% CV, Table 46), and because `0.17` (17% CV as a fraction)
+  matches both the individual-prediction scatter in Figure 12 and sibling
+  Regeneron dupilumab PopPK models (`Zhang_2021_dupilumab` = 0.197;
+  `Kovalenko_2020_dupilumab` = 0.15), the value is encoded as fractional
+  proportional SD `propSd = 0.17` alongside additive SD `addSd = 2.0` mg/L.
+* **IIV CV% conversion and omitted F1 random effect.** Table 45 prints
+  inter-individual variability as `CV% [Shrinkage%]`; these values are
+  converted to log-normal variances via `omega^2 = log(CV^2 + 1)`. In the
+  22-study Updated Final Model, IIV on `F1` is listed as `0 FIX`, so no
+  `etalfdepot` random effect is included.
+* **Fixed bioavailability.** `F1 = 0.628 FIX` in the 22-study Updated Final
+  Model is carried forward fixed from the prior 20-study global model and
+  encoded with `fixed(log(0.628))`.
+* **Single final model packaged.** Table 45 presents two columns: the
+  previously developed 20-study global model (healthy, AD, and asthma) and the
+  22-study Updated Final Model adding the EoE trials. Only the 22-study Updated
+  Final Model is packaged as `FDA_2022_dupilumab`; the 20-study model was a
+  prior-submission benchmark rather than a new fit in BLA 761055/S-040.
+* **Exposure-response analyses not encoded.** Figures 2, 3, and 13 of the
+  review depict descriptive E-R relationships for esophageal eosinophil count
+  and DSQ total score in Study 1774, but no regression parameter estimates are
+  printed in the review text, tables, or figure panels.
+* **Virtual cohort assumptions.** Because subject-level demographics are not
+  publicly available, virtual EoE cohorts were sampled from log-normal body
+  weight and age distributions calibrated to Tables 43 and 44 (72.9% adults,
+  27.1% adolescents; overall weight range 40.0-171.1 kg) for the simulations
+  and PKNCA validation above.
+* **Literature check.** No FDA errata or revisions to the BLA 761055/S-040
+  Multi-Disciplinary Review (May 20, 2022) were identified as of December 2026;
+  Regeneron later published a separate pediatric-inclusive EoE PopPK analysis
+  (`Nguyen_2026_dupilumab`, Clin Pharmacol Ther 2026).
