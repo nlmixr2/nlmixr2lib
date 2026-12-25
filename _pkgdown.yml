@@ -2748,6 +2748,8 @@ navbar:
         href: articles/Schutte_2018_desmopressin.html
       - text: "Desmopressin piglet (Gasthuys 2018)"
         href: articles/Gasthuys_2018_desmopressin_piglet.html
+      - text: "Desvenlafaxine (FDA 2018)"
+        href: articles/FDA_2018_desvenlafaxine.html
       - text: "Deutenzalutamide (Liu 2024)"
         href: articles/Liu_2024_deutenzalutamide.html
       - text: "Deuterium (Liu 2019)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2018_desvenlafaxine
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat

@@ -13339,6 +13339,17 @@ These are deliberately **not** registered under the `DIS_<CONDITION>` family. `D
   - `Darwish_2025b_trofinetide.R` (the 14-study update: `e_diarrhea_f = -0.157`, Darwish 2025b Table 2, a 15.7% reduction in F1 while diarrhea is present).
 - **Notes:** Founding member of the `AE_<EVENT>` family. Carry the flag per dose record when the source models it as time-varying (the Darwish 2025 form) and per subject only when the source collapses it to an ever-experienced flag; state which in the per-model `notes`. Distinct from `DIS_UC`, `DIS_DUOD_ULCER`, and the other gastrointestinal `DIS_*` entries, which denote a pre-existing gastrointestinal disease rather than a treatment-emergent event.
 
+### AE_EMESIS (**canonical for treatment-emergent emesis indicator**)
+- **Description:** 1 = participant has emesis (vomiting) associated with the dose record; 0 = no emesis. Vomiting can expel part of an oral dose or change how the remainder of a modified-release tablet is released, so it enters oral popPK models as an effect on bioavailability or on the split between absorption pathways.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (no emesis).
+- **Source aliases:**
+  - `Emesis` -- the FDA NDA 021992 SUPPL-42 Pharmacometrics Review Table 2 row name (`Emesis on F1`, theta26) for the sponsor's desvenlafaxine pediatric popPK model.
+- **Example models:** `FDA_2018_desvenlafaxine.R` (founding example; multiplicative factor 1.32 on the first-order fraction F1 of a parallel first-/zero-order absorption model, capped at 1: `min(1, ffo * e_ae_emesis_ffo^AE_EMESIS)`; the review does not print the equation or define the indicator).
+- **Notes:** Member of the `AE_<EVENT>` family founded by `AE_DIARRHEA`; the same per-dose-record versus per-subject guidance applies, and a model should say in its `notes` which one the source used (the FDA 2018 desvenlafaxine review does not say). Distinct from a `CONMED_<INN>` antiemetic indicator.
+
 ## Ophthalmology: geographic atrophy lesion characteristics
 
 Baseline morphology and laterality descriptors of a geographic atrophy (GA) lesion secondary to age-related macular degeneration, as graded on fundus autofluorescence imaging of the study eye. All members are time-fixed per subject and are graded on the study eye; the fellow (non-randomised) eye carries no covariate in the models that use these columns. Distinct from the `TUM*` oncology lesion-burden family (`TUM_SLD`, `TUMSZ`, `NTARGET_GE3`), which describes solid-tumour burden under RECIST, and from `BCVA_ETDRS` (a functional visual-acuity score rather than an anatomic lesion descriptor).
