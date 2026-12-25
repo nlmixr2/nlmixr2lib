@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2022 (NDA 213246 SUPPL-8) selpercatinib population PK (`FDA_2022_selpercatinib`) and Cox exposure-safety models for time to first increased ALT, increased AST, hypertension and hypersensitivity AE (`FDA_2022_selpercatinib_alt`, `_ast`, `_hypertension`, `_hypersensitivity`) -- patients aged 12 years and older with RET-altered advanced solid tumors (LIBRETTO-001 and J2G-GH-JZJK).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

@@ -1,0 +1,463 @@
+---
+title: "Selpercatinib PK and exposure-safety in RET-altered solid tumors (FDA 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Selpercatinib PK and exposure-safety in RET-altered solid tumors (FDA 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents five models printed in the U.S. FDA NDA/BLA
+Multi-disciplinary Review and Evaluation of **NDA 213246 SUPPL-8** (Retevmo /
+selpercatinib capsules, accelerated approval for adult patients with locally
+advanced or metastatic RET fusion-positive solid tumors; Reference ID 5048789;
+decision date 2022-09-21):
+
+| Model | Endpoint | Form | Source |
+|---|---|---|---|
+| `FDA_2022_selpercatinib` | Plasma selpercatinib | 2-cmt popPK, sequential zero/first-order absorption | Table 19-3 |
+| `FDA_2022_selpercatinib_alt` | Time to first increased-ALT AE | Cox PH | Figures 19-9, 19-10 |
+| `FDA_2022_selpercatinib_ast` | Time to first increased-AST AE | Cox PH | Figures 19-11, 19-12 |
+| `FDA_2022_selpercatinib_hypertension` | Time to first hypertension AE | Cox PH | Figures 19-13, 19-14 |
+| `FDA_2022_selpercatinib_hypersensitivity` | Time to first hypersensitivity AE | Cox PH | Figures 19-15, 19-16 |
+
+All five models were fitted by the **sponsor** (Eli Lilly / Loxo Oncology):
+the popPK model is the sponsor's NONMEM run `cupallo11u21` and the safety
+models come from the sponsor's `Safety-ER-Analysis-04MAR2022` R analysis. The
+FDA Office of Clinical Pharmacology reviewed both and judged them acceptable;
+the reviewer did not fit an independent model (Sections 19.4.1.4 and 19.4.2.6,
+"N/A"). The efficacy exposure-response analysis (logistic regression of
+objective response in 37 tissue-agnostic patients) found no significant
+predictor and printed no estimates, so there is no efficacy model to package.
+
+* Citation (`FDA_2022_selpercatinib`): `r rxode2::rxode(readModelDb("FDA_2022_selpercatinib"))$reference`
+* Description (`FDA_2022_selpercatinib`): `r rxode2::rxode(readModelDb("FDA_2022_selpercatinib"))$description`
+* Source document: [FDA NDA 213246 SUPPL-8 multi-disciplinary review (PDF)](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2026/213246Orig1s008.pdf)
+
+## Related model in nlmixr2lib
+
+`Liu_2025_selpercatinib` is a later refit of the same sponsor model on a
+newer data cut (LIBRETTO-001 and the pediatric LIBRETTO-121, cut-off
+13 January 2023, N = 830). The structure and covariates are the same but every
+estimate differs (for example CL/F 6.04 vs 6.03 L/h, Vc/F 99.6 vs 102 L,
+ka 1.47 vs 1.42 1/h, dose effect -0.321 vs -0.3 %/mg, Asian effect on F 18.3%
+vs 18.4%), so the FDA 2022 model is packaged separately.
+
+# Population
+
+The popPK analysis pooled 844 patients with 8205 plasma concentrations from
+LIBRETTO-001 (LOXO-RET-17001; N = 767; cut-off 15 June 2021) and the Chinese
+study J2G-GH-JZJK (N = 77; data to 12 April 2021). Median age was 58 years
+(range 15-92) and median weight 66.7 kg (26.8-179.4; mean 70.5, SD 19.4);
+48.3% were female and 30.8% Asian. Tumor types were RET-mutant medullary
+thyroid cancer (39.6%), RET fusion-positive NSCLC (44.3%) and other (16.1%,
+including 37 tissue-agnostic solid tumors). Dose levels ran from 20 to 240 mg,
+with 75.5% of subjects at 160 mg twice daily (review Tables 18-1, 19-1 and
+19-2).
+
+The safety exposure-response analysis used all 767 LIBRETTO-001 patients
+(median age 58, median weight 67.4 kg, 48.9% female, 23.9% Asian). Events were
+92 increased-ALT, 88 increased-AST, 149 hypertension and 12 hypersensitivity
+adverse events.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| CL/F | 6.03 L/h | Table 19-3 |
+| Vc/F | 102 L | Table 19-3 |
+| Q/F | 30.5 L/h | Table 19-3 |
+| Vp/F | 93.5 L | Table 19-3 |
+| ka | 1.42 1/h | Table 19-3 |
+| Dur (zero-order) | 1.1 h | Table 19-3 |
+| Dose effect on CL/F | -0.3 %/mg | Table 19-3 |
+| Asian race on Frel | +18.4% | Table 19-3; Section 19.4.1.2 |
+| IIV CL/F, Vc/F, ka, Dur | 47.01%, 68.04%, 75.43%, 57.1% | Table 19-3 |
+| Proportional / additive residual | 25.9% / 54.5 ng/mL | Table 19-3 |
+| Structure: 2-cmt, sequential zero/first-order absorption, IIV on CL/F, Vc/F, ka, Dur | -- | Section 19.4.1.2 summary table, 'Model Structure' |
+| Allometric exponents 0.75 / 1, reference 70 kg | fixed | Not printed in the review; Liu 2025 Methods (same model lineage) |
+| Dose effect centred on 160 mg, linear | -- | Not printed in the review; Liu 2025 Table 2 / Table S2 |
+| ALT: AUC24, dose reduction | -3.099e-05, 1.991 | Figure 19-9 (`coxph` output) |
+| AST: AUC24, dose reduction | -3.479e-05, 1.466 | Figure 19-11 |
+| Hypertension: AUC24, dose reduction, age - 58 | -1.145e-05, 0.3693, 0.01638 | Figure 19-13 |
+| Hypersensitivity: dose reduction | 2.701 | Figure 19-15 |
+| AUC24 and dose-reduction definitions | -- | Table 18-14 |
+| Age reference 58 years | -- | Figure 19-14; Section 19.4.2.4 |
+| Observed steady-state NCA (validation target) | -- | Table 6-1 (review p. 37) |
+| Simulated AUCss / Cmax,ss by tumor type | -- | Tables 19-4, 19-5 (review p. 153) |
+
+The review's text layer stores most digits in an unreadable font encoding, so
+every value above was read from the rendered PDF pages (review pages 37, 145,
+153 and 177-183).
+
+# Population PK model
+
+## Virtual cohort
+
+Two hundred virtual patients are drawn to resemble the popPK analysis
+population: log-normal body weight with median 66.7 kg and a 27% coefficient
+of variation (mean 70.5, SD 19.4), truncated to the observed 26.8-179.4 kg,
+and Asian race with probability 0.308. Each patient is simulated on the two
+regimens of the review's Table 19-4: 160 mg twice daily for everyone, and the
+labelled weight-based dosing (120 mg twice daily below 50 kg, 160 mg twice
+daily otherwise). `DOSE` carries the per-administration amount.
+
+```{r cohort}
+set.seed(20220921)
+rxode2::rxSetSeed(20220921)
+n_sub <- 200
+wt <- exp(rnorm(n_sub * 3, log(66.7), sqrt(log(1 + 0.275^2))))
+wt <- wt[wt >= 26.8 & wt <= 179.4][seq_len(n_sub)]
+cohort <- data.frame(
+  sid = seq_len(n_sub),
+  WT = wt,
+  RACE_ASIAN = rbinom(n_sub, 1, 0.308)
+)
+summary(cohort$WT)
+mean(cohort$RACE_ASIAN)
+```
+
+```{r events}
+tau <- 12
+n_dose <- 28 # 14 days twice daily
+ss_start <- (n_dose - 2) * tau # start of the last 24 h
+obs_times <- c(0, ss_start + c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 12.5, 13, 13.5, 14, 15, 16, 18, 20, 22, 24))
+
+make_events <- function(coh, regimen, id_offset) {
+  bind_rows(lapply(seq_len(nrow(coh)), function(i) {
+    dose <- if (regimen == "160 mg BID flat") 160 else if (coh$WT[i] < 50) 120 else 160
+    d <- data.frame(
+      id = id_offset + i, time = (seq_len(n_dose) - 1) * tau, amt = dose,
+      evid = 1L, rate = -2, cmt = "depot"
+    )
+    o <- data.frame(id = id_offset + i, time = obs_times, amt = 0, evid = 0L, rate = 0, cmt = "central")
+    out <- bind_rows(d, o) |> arrange(time, desc(evid))
+    out$WT <- coh$WT[i]
+    out$RACE_ASIAN <- coh$RACE_ASIAN[i]
+    out$DOSE <- dose
+    out$regimen <- regimen
+    out
+  }))
+}
+ev <- bind_rows(
+  make_events(cohort, "160 mg BID flat", 0L),
+  make_events(cohort, "160/120 mg BID weight-based", n_sub)
+)
+```
+
+## Simulation
+
+```{r simulate}
+mod_pk <- readModelDb("FDA_2022_selpercatinib")
+sim <- rxode2::rxSolve(
+  mod_pk,
+  events = ev,
+  keep = c("regimen", "WT", "RACE_ASIAN"),
+  returnType = "data.frame"
+)
+sim <- sim |> filter(!is.na(Cc))
+stopifnot(!anyNA(sim$Cc))
+```
+
+```{r typical-profile, fig.cap = "Typical-value steady-state profile (70 kg, non-Asian, 160 mg twice daily) over the last 24 h of 14 days."}
+ev_typ <- make_events(data.frame(WT = 70, RACE_ASIAN = 0), "160 mg BID flat", 0L)
+ev_typ <- bind_rows(
+  ev_typ |> filter(evid == 1),
+  data.frame(id = 1L, time = seq(ss_start, ss_start + 24, by = 0.25), amt = 0, evid = 0L, rate = 0, cmt = "central", WT = 70, RACE_ASIAN = 0, DOSE = 160)
+) |> arrange(time, desc(evid))
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod_pk), events = ev_typ, returnType = "data.frame")
+ggplot(typ |> filter(time >= ss_start), aes(time - ss_start, Cc)) +
+  geom_line() +
+  labs(x = "Time since dose at day 14 (h)", y = "Selpercatinib (ng/mL)") +
+  theme_bw()
+```
+
+The typical patient's daily AUC at steady state follows from dose and CL/F
+alone, `2 * 160 mg / 6.03 L/h = 53.07 mg*h/L`; the numerical solution must
+reproduce it.
+
+```{r typical-auc}
+typ_ss <- typ |> filter(time >= ss_start, time <= ss_start + 24)
+auc_typ <- sum(diff(typ_ss$time) * (head(typ_ss$Cc, -1) + tail(typ_ss$Cc, -1)) / 2)
+c(simulated = auc_typ, closed_form = 2 * 160 / 6.03 * 1000)
+stopifnot(abs(auc_typ / (2 * 160 / 6.03 * 1000) - 1) < 0.01)
+```
+
+## Steady-state NCA with PKNCA
+
+```{r nca}
+conc <- sim |>
+  filter(time >= ss_start) |>
+  mutate(id = as.integer(id)) |>
+  select(id, time, Cc, regimen) |>
+  distinct(id, time, .keep_all = TRUE)
+dose_df <- ev |>
+  filter(evid == 1, time >= ss_start) |>
+  select(id, time, amt, regimen)
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | regimen + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | regimen + id)
+intervals <- data.frame(start = ss_start, end = ss_start + 24, cmax = TRUE, auclast = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+```
+
+### Against the observed steady-state NCA
+
+The review's Table 6-1 gives the sponsor's non-compartmental Cycle 1 Day 8
+geometric means at 160 mg twice daily (data to 10 June 2021). The cleanest
+comparator is the NSCLC group *excluding* Asian patients (AUC0-24 50,700
+ng*h/mL, Cmax 2,960 ng/mL; N = 149 and 156): it removes the 18.4% Asian
+bioavailability effect, and tumor type is not a covariate of the model. It is
+compared with the non-Asian virtual patients on the flat 160 mg regimen. The
+MTC and tissue-agnostic groups, which contain few Asian patients, are listed
+alongside.
+
+```{r nca-compare}
+sim_ss <- nca_res |>
+  filter(PPTESTCD %in% c("auclast", "cmax")) |>
+  left_join(distinct(ev, id, RACE_ASIAN), by = "id")
+gm <- function(x) exp(mean(log(x)))
+gcv <- function(x) 100 * sqrt(exp(stats::var(log(x))) - 1)
+sim_nonasian <- sim_ss |>
+  filter(regimen == "160 mg BID flat", RACE_ASIAN == 0) |>
+  group_by(PPTESTCD) |>
+  summarise(gm = gm(PPORRES), gcv = gcv(PPORRES), n = n(), .groups = "drop")
+tab61 <- data.frame(
+  PPTESTCD = c("auclast", "cmax"),
+  nsclc_nonasian = c(50700, 2960),
+  gcv_obs = c(53, 48),
+  mtc = c(46600, 2760),
+  tissue_agnostic = c(44300, 2710)
+)
+cmp_obs <- left_join(sim_nonasian, tab61, by = "PPTESTCD") |>
+  mutate(
+    PPTESTCD = c(auclast = "AUC0-24 (ng*h/mL)", cmax = "Cmax (ng/mL)")[PPTESTCD],
+    pct = 100 * (gm / nsclc_nonasian - 1)
+  )
+cmp_obs |>
+  select(
+    `NCA parameter` = PPTESTCD,
+    `Simulated GM, non-Asian` = gm,
+    `Observed GM, NSCLC non-Asian` = nsclc_nonasian,
+    `% difference` = pct,
+    `Simulated GCV%` = gcv,
+    `Observed GCV%` = gcv_obs,
+    `Observed GM, MTC` = mtc,
+    `Observed GM, tissue-agnostic` = tissue_agnostic
+  ) |>
+  knitr::kable(digits = 0)
+# Structural check on the centre: a wrong CL/F, dose or unit moves this by
+# 50% or more. The bound leaves room for the about +/-8% sampling spread of a
+# geometric mean over ~140 virtual subjects, which differs across rxode2 builds.
+stopifnot(all(abs(cmp_obs$pct) < 25))
+```
+
+The simulated geometric means fall close to the observed ones (AUC0-24 a
+little higher, Cmax within a few percent). Part of the AUC gap is the virtual
+cohort's weight and sampling; the observed values are also from Day 8, while the
+simulation reads Day 14. The simulated between-subject spread (geometric CV)
+matches the observed 53% for AUC0-24 and 48% for Cmax closely, which supports
+reading the Table 19-3 IIV percentages as coefficients of variation (see
+Assumptions and deviations).
+
+### Against the sponsor's simulation tables
+
+The review's Table 19-4 (AUCss) and Table 19-5 (Cmax,ss) give the sponsor's
+simulated geometric means by tumor type for the flat and weight-based
+regimens. AUCss there is the 24-hour AUC: 2 x 160 mg / 6.03 L/h = 53,067
+ng*h/mL is the order of the tabulated values, whereas a 12-hour AUC would be
+half that. The table is shown for completeness against the N-weighted pooled
+geometric mean of its four rows, without a pass/fail check: its AUC values sit
+12-15% *below* the sponsor's own observed NCA for the same tumor types
+(MTC 41,144 vs 46,600; NSCLC 51,228 vs 60,200 ng*h/mL), while its Cmax values
+agree with the NCA (MTC 2,736 vs 2,760; NSCLC 3,233 vs 3,400 ng/mL). The
+packaged model, which agrees with the observed AUC above, therefore lands
+above the Table 19-4 AUC and close to the Table 19-5 Cmax. The review does not
+say how the simulated AUCss was integrated, so the source of that offset
+cannot be traced.
+
+```{r sim-table-compare}
+tab194 <- data.frame(
+  regimen = rep(c("160 mg BID flat", "160/120 mg BID weight-based"), each = 4),
+  group = rep(c("MTC", "NSCLC", "Tissue agnostic", "Other"), 2),
+  n = rep(c(334, 374, 37, 99), 2),
+  auc_gm = c(41144, 51228, 37751, 49341, 39913, 49676, 35751, 47928),
+  cmax_gm = c(2736, 3233, 2527, 3038, 2654, 3135, 2393, 2951)
+)
+pooled <- tab194 |>
+  group_by(regimen) |>
+  summarise(
+    auc_ref = exp(sum(n * log(auc_gm)) / sum(n)),
+    cmax_ref = exp(sum(n * log(cmax_gm)) / sum(n)),
+    .groups = "drop"
+  )
+simgm <- sim_ss |>
+  group_by(regimen, PPTESTCD) |>
+  summarise(gm = gm(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = gm)
+left_join(simgm, pooled, by = "regimen") |>
+  mutate(
+    auc_pct = 100 * (auclast / auc_ref - 1),
+    cmax_pct = 100 * (cmax / cmax_ref - 1)
+  ) |>
+  select(
+    Regimen = regimen,
+    `AUC0-24 GM, simulated` = auclast,
+    `AUC0-24 GM, Table 19-4 pooled` = auc_ref,
+    `AUC % difference` = auc_pct,
+    `Cmax GM, simulated` = cmax,
+    `Cmax GM, Table 19-5 pooled` = cmax_ref,
+    `Cmax % difference` = cmax_pct
+  ) |>
+  knitr::kable(digits = 0)
+```
+
+## Dose nonlinearity
+
+CL/F falls by 0.3% per mg above 160 mg, so exposure rises more than
+proportionally with dose. Holding the typical patient fixed, the
+dose-normalised AUC0-24 relative to 160 mg is `1 / (1 - 0.003 * (DOSE - 160))`.
+
+```{r dose-effect}
+doses <- c(20, 40, 80, 120, 160, 200, 240)
+dn <- data.frame(dose = doses, rel_cl = 1 - 0.003 * (doses - 160))
+dn$rel_auc_per_mg <- 1 / dn$rel_cl
+dn |>
+  rename(
+    `Dose (mg)` = dose,
+    `CL/F relative to 160 mg` = rel_cl,
+    `Dose-normalised AUC relative to 160 mg` = rel_auc_per_mg
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+# Exposure-safety Cox models
+
+Each Cox model returns `hr`, the hazard of the first adverse event relative to
+a patient with AUC24 = 0 ng*h/mL, no dose reduction and (hypertension only)
+age 58 years. No baseline hazard is printed, so absolute event probabilities
+cannot be generated. The check below evaluates the packaged models at the
+covariate values in the review's hazard-ratio tables (Figures 19-10, 19-12,
+19-14 and 19-16) and compares with the printed hazard ratios, which are
+rounded to two decimals.
+
+```{r hr-check}
+er <- lapply(
+  c(
+    alt = "FDA_2022_selpercatinib_alt", ast = "FDA_2022_selpercatinib_ast",
+    hypertension = "FDA_2022_selpercatinib_hypertension",
+    hypersensitivity = "FDA_2022_selpercatinib_hypersensitivity"
+  ),
+  function(nm) rxode2::rxode2(readModelDb(nm))
+)
+hr_at <- function(model, covs) {
+  ev <- cbind(data.frame(id = 1L, time = seq_len(nrow(covs)), amt = 0, evid = 0L), covs)
+  s <- as.data.frame(rxode2::rxSolve(model, events = ev, returnType = "data.frame"))
+  stopifnot(nrow(s) == nrow(covs))
+  s$hr
+}
+grid <- function(auc = 0, dr = 0, age = 58) data.frame(AUC_SELPERCATINIB = auc, DOSE_REDUCED = dr, AGE = age)
+
+hr_tab <- bind_rows(
+  data.frame(
+    model = "ALT (Fig 19-10)",
+    row = c("AUC24 P5 15912", "AUC24 median 46669", "AUC24 P95 99064", "Dose reduction"),
+    printed = c(0.61, 0.24, 0.05, 7.32),
+    packaged = hr_at(er$alt, rbind(grid(15912), grid(46669), grid(99064), grid(dr = 1)))
+  ),
+  data.frame(
+    model = "AST (Fig 19-12)",
+    row = c("AUC24 P5 14244", "AUC24 median 46618", "AUC24 P95 99172", "Dose reduction"),
+    printed = c(0.61, 0.20, 0.03, 4.33),
+    packaged = hr_at(er$ast, rbind(grid(14244), grid(46618), grid(99172), grid(dr = 1)))
+  ),
+  data.frame(
+    model = "Hypertension (Fig 19-14)",
+    row = c("AUC24 P5 16350", "AUC24 median 46618", "AUC24 P95 98402", "Age P5 33", "Age P95 78", "Dose reduction"),
+    printed = c(0.83, 0.59, 0.32, 0.66, 1.39, 1.45),
+    packaged = hr_at(er$hypertension, rbind(
+      grid(16350), grid(46618), grid(98402),
+      grid(age = 33), grid(age = 78), grid(dr = 1)
+    ))
+  ),
+  data.frame(
+    model = "Hypersensitivity (Fig 19-16)",
+    row = "Dose reduction",
+    printed = 14.9,
+    packaged = hr_at(er$hypersensitivity, grid(dr = 1))
+  )
+)
+knitr::kable(hr_tab, digits = 3)
+# Printed HRs are rounded to 2 decimals (3 significant figures for 14.9).
+stopifnot(all(abs(hr_tab$packaged - hr_tab$printed) <= 0.006 + 0.005 * hr_tab$printed))
+```
+
+```{r hr-plot, fig.cap = "Hazard ratio against steady-state AUC24, no dose reduction, age 58 years."}
+auc_grid <- seq(0, 120000, by = 2000)
+curves <- bind_rows(lapply(c("alt", "ast", "hypertension"), function(k) {
+  data.frame(endpoint = k, AUC24 = auc_grid, hr = hr_at(er[[k]], grid(auc_grid)))
+}))
+ggplot(curves, aes(AUC24, hr, colour = endpoint)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Steady-state AUC24 (ng*h/mL)", y = "Hazard ratio vs AUC24 = 0") +
+  theme_bw()
+```
+
+All three exposure coefficients are negative: within LIBRETTO-001, higher
+selpercatinib exposure at the time of the event was associated with a *lower*
+hazard of a first liver-enzyme or hypertension event, while a dose reduction
+was associated with a higher hazard. The review attributes the dose-reduction
+association to reductions made because of the adverse event; the same reverse
+causation lowers the AUC24 recorded at the event, so neither coefficient
+should be read as causal or used to predict the effect of a dose change.
+
+# Assumptions and deviations
+
+* **Allometric exponents, reference weight and dose centring are not printed
+  in the review.** The review describes "allometric body weight scaling" and an
+  "effect of dose on CL/F" of -0.3 %/mg without the covariate functions. The
+  fixed exponents (0.75 on CL/F and Q/F, 1 on Vc/F and Vp/F), the 70 kg
+  reference and the linear dose function centred on 160 mg are taken from
+  Liu 2025, which states them for the same sponsor model lineage and says its
+  weight terms were carried over from the earlier adult model. The typical
+  daily AUC of about 53,000 ng*h/mL at 160 mg twice daily matches the order of
+  the review's Table 19-4.
+* **IIV convention.** Table 19-3 prints IIV as percentages (47.01%, 68.04%,
+  75.43%, 57.1%) without saying whether they are exact log-normal CVs or
+  `sqrt(omega^2)`. They are encoded as CVs, `omega^2 = log(CV^2 + 1)`, as for
+  `Liu_2025_selpercatinib`. Read as `sqrt(omega^2)` instead, the variances would
+  be 4-21% larger (for CL/F, 0.2210 rather than 0.1997).
+* **Residual error.** The proportional term (25.9%) and the additive term
+  (54.5 ng/mL, labelled "SD") are encoded as standard deviations.
+* **Dose effect precision.** Table 19-3 prints the dose effect to one
+  significant figure (-0.3%/mg); the bootstrap interval is (-0.4%, -0.02%).
+  It is used as printed.
+* **Exposure-response populations.** The Cox models were fitted to the 767
+  LIBRETTO-001 patients only, not to the 844-patient popPK data set. The
+  tissue-agnostic subgroup analyses (no predictor for ALT and AST; a logistic
+  model with only age for hypertension; no hypersensitivity events) printed no
+  estimates and are not packaged.
+* **Exposure comparators.** The observed Cycle 1 Day 8 NCA (Table 6-1) is used
+  as the validation target. The sponsor's simulated AUCss (Table 19-4) is
+  12-15% below that NCA for the same tumor types and is shown without a check;
+  the packaged model is about 20-30% above Table 19-4 for AUC and within a few
+  percent of Table 19-5 for Cmax. The virtual cohort reproduces only the weight
+  and race distributions of the whole analysis population, not each tumor-type
+  subgroup.
