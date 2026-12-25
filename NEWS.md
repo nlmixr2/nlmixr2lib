@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Nasiri-Toosi 2014 tacrolimus ([PMC3985261](https://pmc.ncbi.nlm.nih.gov/articles/PMC3985261/)) -- Iranian adult liver transplant recipients.
+- Add Eljebari 2014 bupivacaine ([doi:10.4103/0253-7613.129318](https://doi.org/10.4103/0253-7613.129318)) -- adults receiving a combined lumbar plexus and sciatic nerve block for lower-extremity surgery.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
