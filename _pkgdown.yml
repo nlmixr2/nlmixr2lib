@@ -3240,10 +3240,16 @@ navbar:
         href: articles/Sarem_2014_cyclosporine.html
       - text: "Cyclosporine (Umpierrez 2021)"
         href: articles/Umpierrez_2021_cyclosporine.html
-      - text: "Cyclosporine base additive (Sarem 2014)"
-        href: articles/Sarem_2014_cyclosporine.html
-      - text: "Cyclosporine base combined (Sarem 2014)"
-        href: articles/Sarem_2014_cyclosporine.html
+      - text: "Cyclosporine 1400mg (Li 2020)"
+        href: articles/Li_2020_cyclosporine_voclosporin.html
+      - text: "Cyclosporine 300mg (Li 2020)"
+        href: articles/Li_2020_cyclosporine_voclosporin.html
+      - text: "Cyclosporine 350mg (Li 2020)"
+        href: articles/Li_2020_cyclosporine_voclosporin.html
+      - text: "Cyclosporine 400mg (Li 2020)"
+        href: articles/Li_2020_cyclosporine_voclosporin.html
+      - text: "Cyclosporine 700mg (Li 2020)"
+        href: articles/Li_2020_cyclosporine_voclosporin.html
       - text: "Cysteamine (Belldina 2003)"
         href: articles/Belldina_2003_cysteamine.html
       - text: "Cysteamine (Berends 2021)"
@@ -14728,10 +14734,20 @@ navbar:
         href: articles/Green_2016_vitaminA_betacarotene.html
       - text: "Vixarelimab (Tang 2026)"
         href: articles/Tang_2026_vixarelimab.html
-      - text: "Vixotrigine dbp (Fong 2019)"
-        href: articles/Fong_2019_vixotrigine.html
-      - text: "Vixotrigine sbp (Fong 2019)"
-        href: articles/Fong_2019_vixotrigine.html
+      - text: "Voclosporin 0p25mgkg (Li 2020)"
+        href: articles/Li_2020_cyclosporine_voclosporin.html
+      - text: "Voclosporin 0p4mgkg day1 (Li 2020)"
+        href: articles/Li_2020_cyclosporine_voclosporin.html
+      - text: "Voclosporin 0p4mgkg day10 (Li 2020)"
+        href: articles/Li_2020_cyclosporine_voclosporin.html
+      - text: "Voclosporin 0p5mgkg (Li 2020)"
+        href: articles/Li_2020_cyclosporine_voclosporin.html
+      - text: "Voclosporin 1p5mgkg (Li 2020)"
+        href: articles/Li_2020_cyclosporine_voclosporin.html
+      - text: "Voclosporin 3mgkg (Li 2020)"
+        href: articles/Li_2020_cyclosporine_voclosporin.html
+      - text: "Voclosporin 4p5mgkg (Li 2020)"
+        href: articles/Li_2020_cyclosporine_voclosporin.html
       - text: "VonicogAlfa (Bauer 2023)"
         href: articles/Bauer_2023_vonWillebrandFactor.html
       - text: "VonicogAlfa (Leebeek 2024)"
@@ -17425,6 +17441,7 @@ articles:
   - articles/Li_2019_protein_mouse_pbpk
   - articles/Li_2020_HY021068_dog
   - articles/Li_2020_bevacizumab
+  - articles/Li_2020_cyclosporine_voclosporin
   - articles/Li_2020_metformin
   - articles/Li_2020_ubrogepant
   - articles/Li_2021_corticosterone_rodent_qsp
