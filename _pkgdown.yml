@@ -6684,6 +6684,8 @@ navbar:
         href: articles/Hwang_2023_monalizumab.html
       - text: "Monalizumab qsp (Spinosa 2021)"
         href: articles/Spinosa_2021_anti_nkg2a_qsp.html
+      - text: "Monocrotaline rat pbpk (Suparmi 2020)"
+        href: articles/Suparmi_2020_monocrotaline.html
       - text: "Moroctocog (Abrantes 2017)"
         href: articles/Abrantes_2017_moroctocog.html
       - text: "Morphine (Duflot 2022)"
@@ -14436,6 +14438,7 @@ articles:
   - articles/Sundell_2025_balcinrenone
   - articles/Sunkaraneni_2018_eslicarbazepine
   - articles/Sunnaker_2026_mitiperstat
+  - articles/Suparmi_2020_monocrotaline
   - articles/Suri_2018_brentuximab
   - articles/Suri_2019_brentuximab
   - articles/Suyagh_2011_metronidazole
