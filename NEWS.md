@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lin 2016 tulathromycin goat plasma and milk PK ([doi:10.1186/s12917-016-0884-4](https://doi.org/10.1186/s12917-016-0884-4)) -- lactating dairy and market-age meat goats after subcutaneous injection.
+- Add Kantae 2016 paracetamol ([doi:10.1089/zeb.2016.1313](https://doi.org/10.1089/zeb.2016.1313)) -- 3 days post-fertilization zebrafish (*Danio rerio*) larvae.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
