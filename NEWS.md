@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Brenner 2017 glucose-insulin homeostasis models for lean and high-fat-diet obese male B6D2F1 mice ([doi:10.1016/j.heliyon.2017.e00310](https://doi.org/10.1016/j.heliyon.2017.e00310)) -- intraperitoneal glucose tolerance test (IPGTT) three-ODE models (Lombarte 2013 structure) for lean chow and HFD cohorts.
+- Add Benzine 2017 elbasvir, sofosbuvir, and Compound 23 intracellular HCV replication QSP models for genotype 1a strains H77D and H77S.3 ([doi:10.1371/journal.ppat.1006343](https://doi.org/10.1371/journal.ppat.1006343)) -- in vitro Huh7.5 human hepatoma cells.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
