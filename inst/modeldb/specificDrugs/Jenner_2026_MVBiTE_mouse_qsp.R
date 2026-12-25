@@ -129,7 +129,7 @@ Jenner_2026_MVBiTE_mouse_qsp <- function() {
     # ---- dead-cell and T-cell turnover ----
     ddead <- fixed(5.8)
     label("Dead-cell disintegration rate (1/day)") # Table 2 (dD = 5.8 1/day, Fig 4C-4E; literature estimate 4.8/day in text)
-    s <- fixed(28.7)
+    k_recruitment_t_cell <- fixed(28.7)
     label("T-cell stimulation (recruitment) rate (1/day)") # Table 2 (s = 28.7 1/day, Fig 4C-4E)
     dtcell <- fixed(0.35)
     label("T-cell decay rate (1/day)") # Table 2 (dT = 0.35 1/day, from ref 47 / Kim et al.)
@@ -166,7 +166,7 @@ Jenner_2026_MVBiTE_mouse_qsp <- function() {
     # Eq 4: BiTE (alphaB released per lysing/infected cell, first-order decay).
     d/dt(bite) <- alphab * infFlux - dbite * bite
     # Eq 5: CD3+ effector T cells (recruited by dead-cell debris, decay).
-    d/dt(tcell) <- s * dead - dtcell * tcell
+    d/dt(tcell) <- k_recruitment_t_cell * dead - dtcell * tcell
 
     # ---- initial conditions (in vivo fits; S1 Text sec 1.2.4) ----
     # Set via parameters so vignette scenarios can override (e.g. the control

@@ -105,7 +105,7 @@ ptab <- tibble::tribble(
   "alphav", "100.56", "100.56", "virions/cell", "Table 2 (S1 Fig)",
   "alphab", "4.6e4", "87.85", "1/cell", "Table 2 / S1 sec 3",
   "dB", "2.65", "2.65", "1/day", "Table 2, Fig 4C-E",
-  "s", "28.7", "28.7", "1/day", "Table 2, Fig 4C-E",
+  "k_recruitment_t_cell", "28.7", "28.7", "1/day", "Table 2, Fig 4C-E",
   "dT", "0.35", "0.35", "1/day", "Table 2 (ref 47)",
   "U(0)", "1e6", "1.15e9", "cells", "S1 sec 1.2.4 / sec 3",
   "T(0)", "2.5e5", "5.29e7", "cells", "S1 sec 1.2.4 / derived"

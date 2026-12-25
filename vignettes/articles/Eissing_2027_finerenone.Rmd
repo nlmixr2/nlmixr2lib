@@ -276,8 +276,8 @@ $1 - \text{EFF}$ with $\text{EFF} = E_\max \cdot \text{AUC}_\text{ss} / (\text{E
 EC50 = 0.621 mg*h/L; the curve falls with exposure and plateaus, as in Figure 3C.
 
 ```{r bnp-er}
-logit_emax <- -1.19
-emax <- exp(logit_emax) / (1 + exp(logit_emax)) # median LVEF -> lvef_emax = 1
+logitemax <- -1.19
+emax <- exp(logitemax) / (1 + exp(logitemax)) # median LVEF -> lvef_emax = 1
 ec50 <- 0.621
 auc <- seq(0, 5, by = 0.05)
 er <- data.frame(auc = auc, ratio = 1 - emax * auc / (ec50 + auc))

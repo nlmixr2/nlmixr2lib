@@ -105,7 +105,7 @@ here as parameter overrides.
 
 ```{r substrates}
 substrates <- tibble::tribble(
-  ~drug,          ~k1,  ~k2,   ~ke,  ~pac, ~pbc, ~kao, ~kbo, ~kil,
+  ~drug,          ~k1,  ~k2,   ~k_efflux_pgp,  ~pac, ~pbc, ~kao, ~kbo, ~kil,
   "amprenavir",   1e8,  7e4,   30,   350,  420,  150,  200,  100,
   "digoxin",      1e8,  3e4,   3,    40,   50,   100,  100,  100,
   "ketoconazole", 1e8,  3e4,   0.2,  730,  680,  400,  400,  1000,
@@ -132,7 +132,7 @@ tend <- 21600 # seconds (6 h), per the paper
 efflux_cum <- function(drug, pgp_pct, dose_uM = 1, ref_uM = 1000) {
   p <- substrates |> dplyr::filter(drug == !!drug)
   pars <- c(
-    k1 = p$k1, k2 = p$k2, ke = p$ke, pac = p$pac, pbc = p$pbc,
+    k1 = p$k1, k2 = p$k2, k_efflux_pgp = p$k_efflux_pgp, pac = p$pac, pbc = p$pbc,
     kao = p$kao, kbo = p$kbo, kil = p$kil,
     dose = dose_uM * 1e-6, cpgptot = ref_uM * 1e-6 * pgp_pct / 100
   )
@@ -160,7 +160,7 @@ structural invariant.
 ```{r conservation}
 p <- substrates |> dplyr::filter(drug == "amprenavir")
 pars <- c(
-  k1 = p$k1, k2 = p$k2, ke = p$ke, pac = p$pac, pbc = p$pbc,
+  k1 = p$k1, k2 = p$k2, k_efflux_pgp = p$k_efflux_pgp, pac = p$pac, pbc = p$pbc,
   kao = p$kao, kbo = p$kbo, kil = p$kil, dose = 1e-6, cpgptot = 1e-3
 )
 s <- rxode2::rxSolve(
@@ -285,7 +285,7 @@ rEAR50%, reproducing the correlation reported in the paper's Figure 4C.
 
 ```{r efficiency}
 sim |>
-  dplyr::mutate(koff_ke = k2 / ke, rEAR50 = round(rEAR50_sim, 1)) |>
+  dplyr::mutate(koff_ke = k2 / k_efflux_pgp, rEAR50 = round(rEAR50_sim, 1)) |>
   dplyr::arrange(koff_ke) |>
   dplyr::select(drug, koff_ke, rEAR50) |>
   dplyr::rename(

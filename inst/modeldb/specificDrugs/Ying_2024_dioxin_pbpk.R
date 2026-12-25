@@ -53,7 +53,7 @@ Ying_2024_dioxin_pbpk <- function() {
     "dose_daily",
     "dur_bf",
     "f_ab",
-    "f_min",
+    "f_liver_min",
     "fvol_adipose",
     "fvol_adipose_birth",
     "fvol_liver",
@@ -141,10 +141,10 @@ Ying_2024_dioxin_pbpk <- function() {
     k_half <- 80.16
     label("Body concentration for half-maximal hepatic sequestration K_half (ng/kg)") # Ying 2024 Table S4 row 'K_half' posterior mean = 80.16 (SD 15.1; prior normal 80.1 +/- 18.9)
 
-    f_min <- 0.0096
+    f_liver_min <- 0.0096
     label("Minimum fraction of body burden distributed to liver fmin (fraction)") # Ying 2024 Table S4 row 'fmin' posterior mean = 0.0096 (SD 0.004; prior normal 0.01 +/- 0.005)
 
-    f_max <- 0.70
+    f_liver_max <- 0.70
     label("Maximum fraction of body burden distributed to liver fmax (fraction)") # Ying 2024 Table S4 row 'fmax' posterior mean = 0.70 (SD 0.036; prior normal 0.7 +/- 0.045)
 
     f_ab <- 0.97
@@ -235,7 +235,7 @@ Ying_2024_dioxin_pbpk <- function() {
     # Concentration-dependent liver sequestration (Michaelis-Menten) and
     # tissue concentrations (EFSA 2018 Appendix E).
     # ===================================================================
-    hfactor <- f_min + ((f_max - f_min) * cbody) / (k_half + cbody)
+    hfactor <- f_liver_min + ((f_liver_max - f_liver_min) * cbody) / (k_half + cbody)
     Ca <- (cbody / fvol_adipose) * (1 - hfactor) # adipose lipid concentration (pg TEQ/g fat = ng TEQ/kg fat)
     Ch <- (cbody / fvol_liver) * hfactor # liver wet-weight concentration (ng TEQ/kg wet weight)
 

@@ -1645,6 +1645,14 @@ The bare counterparts of the log-transformed parameters above. Used when the sou
 - **Example models:** `Liu_2020_hydroxychloroquine_monkey.R` (`Klc` = 0.159 1/h; founding example).
 - **Notes:** A well-formed member of the registered `k_<from>_<to>` directional-transfer family (`k_central_elf` / `k_elf_central`, `k_lnode_central`), whose own note directs that the family be used whenever a transfer connects `central` to a named non-numbered compartment; compartment-derived names need no separate ruling. In the founding example the uptake leg is saturable (`vmax_lung` / `km_lung`), so there is no `k_central_lung` partner; a model whose uptake is first-order pairs this with `k_central_lung`.
 
+### k_lung_central (**canonical lung-to-central transfer rate constant**)
+- **Type:** bare-pk
+- **Role:** First-order rate constant (1 / time) returning drug from the canonical `lung` tissue compartment to `central`, estimated or fixed on the linear scale; the untransformed twin of `lk_lung_central`.
+- **Source aliases:**
+  - `kLP` -- AvilaPoncedeLeon 2026 Table S4 (lung tissue to plasma).
+- **Example models:** `AvilaPoncedeLeon_2026_molnupiravir.R` (0.71 1/day), `AvilaPoncedeLeon_2026_nirmatrelvir.R` (1.21 1/day).
+- **Notes:** Member of the `k_<from>_<to>` directional-transfer family.
+
 ### lka_fast, lka_slow (**canonical log-transformed rate constants of a PARALLEL two-route depot release**)
 - **Type:** log-transformed-pk
 - **Role:** First-order rate constants (1 / time) of the fast and the slow route of a **simultaneous** (parallel) two-route release input function, in which a bolus is split across two depot compartments that empty at the same time at different rates. Bare forms inside `model()` are `ka_fast` and `ka_slow`; the dose split between them is `frel` / `logitfrel`. Both routes are active from the first dose onward -- this is the defining difference from the registered `lka_early` / `lka_late` pair, which is a **sequential** switch in which one rate replaces the other at a breakpoint `tkacut`.
@@ -2828,7 +2836,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Wu_2012_bevacizumab_mouse.R`. Bare-form `v_lnode` precedent as a hardcoded physiological constant: `Ramachandran_2023_rifampicin_pbpk.R` and its isoniazid / ethambutol / pyrazinamide siblings.
 - **Notes:** Registered 2026-09-02 together with the log-transformed family; see `lflnode`, `lv_lnode` and `lk_lnode_central` above for the ratification rationale, for the collision against the existing `f_lymph` (lymph FLOW fraction), and for why `ka2` is not carried as `lka2`. Pair with the `lnode` compartment, the `Clnode` observable, and the `propSd_Clnode` residual.
 
-### ltsmax, ltsmax_parasites (**canonical log-transformed carrying capacity of a saturable growth state**)
+### ltsmax, tsmax, ltsmax_parasites (**canonical log-transformed carrying capacity of a saturable growth state**)
 - **Type:** paper-named-param
 - **Role:** Log-transformed ceiling (carrying capacity, asymptote) that a self-limiting growth term approaches, in the units of the growing state: the `tsmax` of a logistic, generalized logistic or generalized Gompertz (Richards) growth, `kgrow / gamma * x * (1 - (x / tsmax)^gamma)`. Inside `model()` the bare name is `tsmax`. Per-output forms are suffixed with the state they bound (`ltsmax_parasites`); bare `ltsmax` is the single-state form used by the TGI template.
 - **Source aliases:**

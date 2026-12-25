@@ -120,7 +120,7 @@ vanValkengoed_2026_pgp_qsp <- function() {
     # ------------------------------------------------------------------
     k1 <- fixed(1e8); label("Drug-P-gp association rate constant, kon (1/M/s)") # Table 2 amprenavir kon = 1*10^8
     k2 <- fixed(7e4); label("Drug-P-gp dissociation rate constant, koff (1/s)") # Table 2 amprenavir koff = 7*10^4
-    ke <- fixed(30); label("P-gp efflux rate constant (1/s)") # Table 2 amprenavir ke = 30
+    k_efflux_pgp <- fixed(30); label("P-gp efflux rate constant (1/s)") # Table 2 amprenavir ke = 30
     pac <- fixed(350); label("Passive permeability, apical<->cytoplasm (nm/s)") # Table 2 amprenavir PAC = 350
     pbc <- fixed(420); label("Passive permeability, basolateral<->cytoplasm (nm/s)") # Table 2 amprenavir PBC = 420
     kao <- fixed(150); label("Partition coefficient, apical chamber to apical outer leaflet (unitless)") # Table 2 amprenavir KAO = 150
@@ -167,19 +167,19 @@ vanValkengoed_2026_pgp_qsp <- function() {
     # the concentration rate. Only the apical inner leaflet (0.5 * VIL) binds
     # P-gp.
     d/dt(apical) <- (PACdm * saa * (cytoplasm - apical) -
-      kv * VAtot * apical + 0.5 * vil * ke * pgp_bound) / VAtot
+      kv * VAtot * apical + 0.5 * vil * k_efflux_pgp * pgp_bound) / VAtot
     d/dt(cytoplasm) <- (PACdm * saa * (apical - cytoplasm) +
       PBCdm * sab * (basolateral - cytoplasm) - kv * VCtot * cytoplasm -
       0.5 * vil * k1 * kil * cytoplasm * pgp_free +
       0.5 * vil * k2 * pgp_bound) / VCtot
     d/dt(basolateral) <- (PBCdm * sab * (cytoplasm - basolateral) -
       kv * VBtot * basolateral) / VBtot
-    d/dt(pgp_free) <- -k1 * kil * cytoplasm * pgp_free + (k2 + ke) * pgp_bound
-    d/dt(pgp_bound) <- k1 * kil * cytoplasm * pgp_free - (k2 + ke) * pgp_bound
+    d/dt(pgp_free) <- -k1 * kil * cytoplasm * pgp_free + (k2 + k_efflux_pgp) * pgp_bound
+    d/dt(pgp_bound) <- k1 * kil * cytoplasm * pgp_free - (k2 + k_efflux_pgp) * pgp_bound
 
     # Cumulative amount of drug effluxed by P-gp (Eqs 19-20): the measure of
     # P-gp activity. 0.5 * VIL is the apical inner-leaflet volume.
-    d/dt(efflux) <- ke * pgp_bound * 0.5 * vil
+    d/dt(efflux) <- k_efflux_pgp * pgp_bound * 0.5 * vil
 
     # Initial conditions (Eqs 14-18): all drug starts in the apical chamber,
     # all P-gp starts free.

@@ -230,7 +230,7 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     label("Maximal endogenous serum neutralization ED50_bar, unvaccinated (unitless)") # Table S1: ED50{Unvaccinated} = 1501 (RSE 46%)
     e_sars_vaccine_ge1dose_ed50_max <- log(6272 / 1501)
     label("Log ratio of maximal endogenous ED50_bar in vaccinated vs unvaccinated patients (unitless)") # Table S1: ED50{Fully vaccinated} = 6272 (RSE 23%) vs 1501; Results p. 2890
-    lg <- log(0.14)
+    lk_gompertz <- log(0.14)
     label("Steepness of endogenous Gompertz neutralization increase g (1/day)") # Table S1: g = 0.14 (RSE 16%)
     ltau <- log(22.26)
     label("Gompertz inflection time of endogenous neutralization activity tau (day)") # Table S1: tau = 22.26 days (RSE 9%)
@@ -283,7 +283,7 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     # ini() are omega^2.
     # =========================================================================
     etaled50_max ~ 3.0276        # Table S1: omega ED50 = 1.74 (RSE 8%), shared across vaccination strata; 1.74^2
-    etalg ~ 0.0576               # Table S1: omega g = 0.24 (RSE 20%); 0.24^2
+    etalk_gompertz ~ 0.0576               # Table S1: omega g = 0.24 (RSE 20%); 0.24^2
     etaltau ~ fixed(0.01)        # Table S1: omega tau = 0.10, held constant; 0.10^2
     etald_evusheld ~ 0.4624      # Table S1: omega D = 0.68 (RSE 18%), shared across variant strata; 0.68^2
     etalr0 ~ 0.5329              # Table S1: omega R0 = 0.73 (RSE 6%); 0.73^2
@@ -300,7 +300,7 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
   model({
     # 1. Individual parameters (log-normal IIV per Monolix Table S1)
     ed50_max <- exp(led50_max + e_sars_vaccine_ge1dose_ed50_max * SARS_VACCINE_GE1DOSE + etaled50_max)
-    g <- exp(lg + etalg)
+    k_gompertz <- exp(lk_gompertz + etalk_gompertz)
     tau <- exp(ltau + etaltau)
     d_evusheld <- exp(
       ld_evusheld +
@@ -327,7 +327,7 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     beta <- R0 * kel_virus * delta / (p * t0 * mu)
 
     # 3. Serum neutralization activity ED50(t) -- Equation 1
-    ed50 <- ed50_max * exp(-exp(-g * (t - tau))) + d_evusheld * ON_TREATMENT
+    ed50 <- ed50_max * exp(-exp(-k_gompertz * (t - tau))) + d_evusheld * ON_TREATMENT
 
     # 4. Viral-dynamics ODE system with virus-antibody complexes -- Equation 2
     d/dt(target) <- -beta * virus * target - phi * infected * target + rho * refractory

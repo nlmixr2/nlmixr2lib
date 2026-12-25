@@ -112,11 +112,11 @@ program itself prints for patient 6B (sheet 'effect', the daily total of
 live and dying cells, and the resistant cells).
 
 ```{r discrete}
-ubezio_discrete <- function(v0, td, tc, growth_fraction, gam, sp, sq, k, inir, rind = 0,
+ubezio_discrete <- function(v0, td, t_cell_cycle, growth_fraction, gam, sp, sq, k, inir, rind = 0,
                             sp2 = sp, sq2 = sq, tshift = Inf,
                             days = 0:100, dose_days = c(0, 22, 43, 64, 85)) {
   b <- log(2) / td
-  ebtc <- exp(b * tc)
+  ebtc <- exp(b * t_cell_cycle)
   u <- b / (ebtc - 1)
   z <- (exp(b) - 1) / b
   tpot <- td / growth_fraction * (ebtc - 1)
@@ -168,7 +168,7 @@ ubezio_discrete <- function(v0, td, tc, growth_fraction, gam, sp, sq, k, inir, r
 
 # Patient 6B, full precision as stored in Additional file 1.
 p6b <- list(
-  v0 = 182.83035656237173, td = 30, tc = 8, growth_fraction = 0.37, gam = 0,
+  v0 = 182.83035656237173, td = 30, t_cell_cycle = 8, growth_fraction = 0.37, gam = 0,
   sp = 0.071680137771371152, sq = 0.83322729063981427,
   k = 0.51453754771340121, inir = 0.0081185461778048775
 )

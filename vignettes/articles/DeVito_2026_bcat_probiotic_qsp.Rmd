@@ -398,7 +398,7 @@ sens_specs <- tibble::tribble(
   "eeq_tmm",       "Eeq",    1e-10,  1e-8,
   "ka_choline_si", "Kac",    0.1,    2.5,
   "kcat_tmm",      "kcat",   34.0,   102.0,
-  "k_t",           "Kt",     1.04,   3.10,
+  "k_small_intestine_transit",           "Kt",     1.04,   3.10,
   "ka_tma_si",     "Ka_phi", 0.37,   1.12
 )
 

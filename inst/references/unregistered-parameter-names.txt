@@ -1483,6 +1483,7 @@ conversion_rate_vkh2_vko
 convf_mab
 cor_kad1
 cortisone
+cosine_coefficient
 covast_cl
 covbsa_cl
 covbsa_vc
@@ -3400,6 +3401,8 @@ gmu
 gmu12_dreamm6
 gnu12_dreamm6
 gomp_haz
+gompertz_asymptote
+gompertz_production
 gp130_ss
 gprg1
 gprg3
@@ -4482,6 +4485,7 @@ k_secr_angiogenic_nabp
 k_sensitive_persister
 k_sesn2
 k_si_bump
+k_small_intestine_transit
 k_st
 k_stomach
 k_stroma_blood
@@ -5053,6 +5057,7 @@ kgmin
 kgp
 kgr
 kgr2
+kgrow_target_cell
 kgrowth
 kgs
 kgsh_tce
@@ -9943,6 +9948,7 @@ lsigma_os
 lsigma_pfs
 lsignal2
 lsigtliver
+lsine_coefficient
 lski
 lsl
 lsl_ef
@@ -11674,6 +11680,7 @@ pow_act
 pow_gen
 pow_ifng_alt
 pow_neg
+pow_placebo
 pow_pos
 pow_prazosin
 pow_tnf_alt
@@ -12508,6 +12515,7 @@ scale_etacl_time_hyp_su12662
 scale_etalvc
 scale_etav_time_hyp_su12662
 scale_gtpase_g12c
+scale_haz
 scale_kd_eff_g12c
 scale_nefa_uptake
 scale_ppg
@@ -12639,6 +12647,7 @@ sigma_v_myo
 sigma_y181c_efv
 sigmal
 siipi0
+sine_coefficient
 sirpa_50
 sites_per_nucleotide
 skin_interval

@@ -186,7 +186,7 @@ Strasser_2025_IgG3_oligomerization_qsp <- function() {
     k_mass_transport <- fixed(0.93e-1); label("Mass-transport rate constant bulk -> surface compartment kT (1/s)") # Table 2, 'kT [x1e-1 s-1]' = 0.93 (matched IgG1 fit, Figure S6)
 
     # ---- Globally fitted to the HS-AFM oligomer distributions (Table 2) ----
-    k1b <- 1.7e-4; label("Monovalent-to-bivalent antigen-binding rate constant k1b (um^2/s)") # Table 2, IgG3 'k1b [x1e-4 s-1 um2]' = 1.7
+    k_monovalent_bivalent <- 1.7e-4; label("Monovalent-to-bivalent antigen-binding rate constant k1b (um^2/s)") # Table 2, IgG3 'k1b [x1e-4 s-1 um2]' = 1.7
     k3 <- 1.2e-5; label("Fc-recruited IgG epitope-binding rate constant k3 (um^2/s)") # Table 2, IgG3 'k3' = 1.2e-1 x1e-4 = 1.2e-5
     k4 <- 2.2e-5; label("Oligomer-growth epitope-binding rate constant k4 (um^2/s)") # Table 2, IgG3 'k4' = 2.2e-1 x1e-4 = 2.2e-5
 
@@ -210,7 +210,7 @@ Strasser_2025_IgG3_oligomerization_qsp <- function() {
 
     # Effective rates after the E430G multiplier (k3, k4 scale with nE430G).
     k1 <- 1.7 * kon_fab
-    k1be <- k1b
+    k1be <- k_monovalent_bivalent
     k3e <- ne430g * k3
     k4e <- ne430g * k4
 

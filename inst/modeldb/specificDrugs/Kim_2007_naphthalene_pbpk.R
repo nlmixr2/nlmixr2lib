@@ -229,7 +229,7 @@ Kim_2007_naphthalene_pbpk <- function() {
     # --- Skin geometry (tape-strip dimensions; McCarley and Bunge 2001) --
     area_exp <- fixed(20)
     label("Exposed skin surface area, Aexp (cm^2)") # Table 1, Aexp = 20 cm2 (tape-strip dimensions)
-    td <- fixed(10)
+    thickness_stratum_corneum <- fixed(10)
     label("Stratum-corneum thickness, Td (um)") # Table 1, Td = 10 um (McCarley and Bunge 2001)
 
     # --- Partition coefficients (Table 1; Table 2 means) ------------------
@@ -280,7 +280,7 @@ Kim_2007_naphthalene_pbpk <- function() {
     surfa <- surfa_coef * WT^e_bw_surfa * HT^e_ht_surfa # total body surface area (cm2); Table 1 footnote g
 
     v_blood <- v_blood_coef * WT^e_bw_blood # blood volume (L); Table 1 footnote a
-    v_sc <- area_exp * td * 1e-4 * 1e-3 # stratum-corneum volume (L): cm^2 * um * (1e-4 cm/um) * (1e-3 L/cm^3); Table 1 Vsc = Aexp*Td = 2e-5 L
+    v_sc <- area_exp * thickness_stratum_corneum * 1e-4 * 1e-3 # stratum-corneum volume (L): cm^2 * um * (1e-4 cm/um) * (1e-3 L/cm^3); Table 1 Vsc = Aexp*Td = 2e-5 L
     v_ve <- area_exp * td_ve * 1e-4 * 1e-3 # viable-epidermis volume (L): exposed skin below the SC; Table 1 Vve = 1.9e-3 L at Aexp = 20 cm^2
     v_fat <- fvol_fat * WT # fat volume (L); Table 1 Vf
     v_other <- WT - v_blood - v_sc - v_ve - v_fat # other-tissue volume (L); Table 1 'VO = BW - (VB + VD + VE + VF)'

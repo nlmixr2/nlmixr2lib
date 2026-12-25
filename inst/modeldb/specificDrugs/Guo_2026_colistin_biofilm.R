@@ -99,7 +99,7 @@ Guo_2026_colistin_biofilm <- function() {
 
   ini({
     # --- In vitro colistin PK: plate binding and degradation (Suppl. Eqs. S1-S2, Table S3) ---
-    f1 <- fixed(0.836); label("Unbound colistin fraction after instantaneous irreversible plastic binding, F1 (fraction)") # Table S3, Colistin: F1 = 0.836 (RSE 1%)
+    fu_plastic <- fixed(0.836); label("Unbound colistin fraction after instantaneous irreversible plastic binding, F1 (fraction)") # Table S3, Colistin: F1 = 0.836 (RSE 1%)
     kon <- fixed(10.4); label("Colistin reversible plastic-binding association rate constant, kon (L/(mg*h))") # Table S3, Colistin: kon = 10.4 (RSE 47%); units verified via Eqs. S1-S2 and Figs. S2, S12
     koff <- fixed(0.602); label("Colistin reversible plastic-binding dissociation rate constant, koff (1/h)") # Table S3, Colistin: koff = 0.602 (RSE 144%); units verified via Eqs. S1-S2 and Figs. S2, S12
     m_bind <- fixed(0.656); label("Total concentration of reversible plastic binding sites, M (mg/L)") # Table S3, Colistin: M = 0.656 (RSE 19%); units verified via Eqs. S1-S2 and Figs. S2, S12
@@ -130,7 +130,7 @@ Guo_2026_colistin_biofilm <- function() {
 
     # In vitro colistin kinetics (Suppl. Eqs. S1-S2): dose nominal C0 (mg/L)
     # into cdrug at t = 0; f(cdrug) = f1 applies instantaneous irreversible loss.
-    f(cdrug) <- f1
+    f(cdrug) <- fu_plastic
     d/dt(cdrug) <- -kon * cdrug * (m_bind - cdrug_bound) + koff * cdrug_bound - kel * cdrug
     d/dt(cdrug_bound) <- kon * cdrug * (m_bind - cdrug_bound) - koff * cdrug_bound
 

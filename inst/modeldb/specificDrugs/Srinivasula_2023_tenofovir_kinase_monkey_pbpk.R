@@ -103,7 +103,7 @@ Srinivasula_2023_tenofovir_kinase_monkey_pbpk <- function() {
     lk_int_lnode_pbmc_late <- fixed(log(2.5e-3)); label("Cell migration rate constant lymph node to blood kmigration,out at month 3 of ART (1/min)") # Suppl. Table 5 'kmigration_out' at month 3, both scenarios = 2.50E-03 min^-1
 
     # Logistic-in-time transition shared by every time-varying parameter
-    t50 <- fixed(45); label("Time at which the parameter change is halfway, HW (day)") # Supplement 'The halfway value of 45 days'
+    t50_transition <- fixed(45); label("Time at which the parameter change is halfway, HW (day)") # Supplement 'The halfway value of 45 days'
     kslope <- fixed(0.12); label("Steepness S of the logistic transition (1/day)") # Supplement 'a slope of 0.12'
   })
   model({
@@ -135,7 +135,7 @@ Srinivasula_2023_tenofovir_kinase_monkey_pbpk <- function() {
     # Empirical logistic time course (Supplement): Y = Bottom + (Top - Bottom)
     # / (1 + exp(-S * (t - HW))) with t in days, Bottom the value at ART
     # initiation and Top the value at month 3. Model time is in minutes.
-    f_art <- expit(kslope * (t / 1440 - t50))
+    f_art <- expit(kslope * (t / 1440 - t50_transition))
     cl <- exp(lcl) + (exp(lcl_late) - exp(lcl)) * f_art
     kin_int_lnode <- exp(lkin_int_lnode) + (exp(lkin_int_lnode_late) - exp(lkin_int_lnode)) * f_art
     kmet_tfvmp <- exp(lkmet_tfvmp) + (exp(lkmet_tfvmp_late) - exp(lkmet_tfvmp)) * f_art

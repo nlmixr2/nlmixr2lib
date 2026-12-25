@@ -215,7 +215,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     kappa <- fixed(0.054) ; label("Virion infection rate (1/day)")                 # Supp Table 1 kappa = 0.054, 'Jenner et al.'
     delta <- fixed(2.48)  ; label("Infected-cell lysis rate (1/day)")              # Supp Table 1 delta = 2.48, 'Jenner et al.'
     alpha <- fixed(1.12)  ; label("Virion burst size (virions/cell)")              # Supp Table 1 alpha = 1.12, 'Jenner et al.'
-    omega <- fixed(40.3)  ; label("Virion decay rate (1/day)")                     # Supp Table 1 omega = 40.3, 'Jenner et al.'
+    kdecay_virion <- fixed(40.3)  ; label("Virion decay rate (1/day)")                     # Supp Table 1 omega = 40.3, 'Jenner et al.'
     etahalf <- fixed(0.51); label("Virion half-effect concentration (virions)")    # Supp Table 1 eta_1/2 = 0.51, 'Jenner et al.'
 
     # --- Innate immune layer (Supp Table 1; Jenner 2021). The phagocyte state
@@ -225,7 +225,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     kq <- fixed(0.064)     ; label("Phagocyte digestion constant, quiescent cells (unitless)")          # Supp Table 1 kQ = 0.064, 'Jenner et al.'
     ks <- fixed(0.064)     ; label("Phagocyte digestion constant, cycling cells (unitless)")            # Supp Table 1 ks = 0.064, 'Jenner et al.' (kq = ks)
     psihalf <- fixed(0.00011) ; label("Cytokine production half-effect (10^10 cells/day)")   # Supp Table 1 Psi_1/2 = 0.00011, 'Jenner et al.'
-    kcp <- fixed(4.6754)   ; label("Maximal immune cell production rate (10^10 cells/day)")   # Supp Table 1 k_cp = 4.6754, 'Jenner et al.'
+    kprod_immune_cell <- fixed(4.6754)   ; label("Maximal immune cell production rate (10^10 cells/day)")   # Supp Table 1 k_cp = 4.6754, 'Jenner et al.'
     chalf <- fixed(0.739)  ; label("Phagocyte production half-effect (ng/mL)")               # Supp Table 1 C_1/2 = 0.739, 'Jenner et al.'
     gammap <- fixed(0.35)  ; label("Phagocyte death rate (1/day)")                           # Supp Table 1 gamma_P = 0.35, 'Jenner et al.'
     cprodstar <- fixed(3.9863e-4) ; label("Homeostatic cytokine production rate (ng/mL/day)")# Supp Table 1 C_prod* = 3.9863e-4, 'Jenner et al.'
@@ -245,10 +245,10 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     alphat <- fixed(7.5837e-6) ; label("TRAIL production from virus (ng/mL/cell)") # Supp Table 2 alpha_T = 7.5837e-6
     kel <- fixed(45)      ; label("TRAIL elimination rate (1/day)")                 # Supp Table 2 kel = 45
     kon <- fixed(0.026)   ; label("TRAIL receptor binding rate (1/day)")            # Supp Table 2 kon = 0.026
-    r0 <- fixed(457.49)   ; label("Total TRAIL receptor concentration (ng/mL)")     # Supp Table 2 R0 = 457.49
+    trail_receptor_total <- fixed(457.49)   ; label("Total TRAIL receptor concentration (ng/mL)")     # Supp Table 2 R0 = 457.49
     k12 <- fixed(11.38)   ; label("TRAIL central-to-peripheral rate (1/day)")       # Supp Table 2 k12 = 11.38
     k21 <- fixed(0.0043)  ; label("TRAIL peripheral-to-central rate (1/day)")       # Supp Table 2 k21 = 0.0043
-    vt <- fixed(100.04)   ; label("TRAIL central volume (mL)")                      # Supp Table 2 V = 100.04
+    vc_trail <- fixed(100.04)   ; label("TRAIL central volume (mL)")                      # Supp Table 2 V = 100.04
     kint <- fixed(22.15)  ; label("TRAIL complex internalization rate (1/day)")     # Supp Table 2 kint = 22.15
     trail_homeostatic <- fixed(0.08090) ; label("Homeostatic TRAIL concentration (ng/mL)")     # Supp Table 1 T* = 0.08090, 'Xiang et al.'
 
@@ -273,8 +273,8 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # Homeostatic intrinsic TRAIL production, calculated so that d(trail)/dt = 0
     # in the treatment-absent steady state (Materials and methods: "T_prod was
     # calculated directly assuming homeostasis for T(t)").
-    trail_complex_ss <- kon * r0 * trail_homeostatic / (kint + kon * trail_homeostatic)
-    tprod <- kel * trail_homeostatic + kon * (r0 - trail_complex_ss) * trail_homeostatic
+    trail_complex_ss <- kon * trail_receptor_total * trail_homeostatic / (kint + kon * trail_homeostatic)
+    tprod <- kel * trail_homeostatic + kon * (trail_receptor_total - trail_complex_ss) * trail_homeostatic
 
     # Saturating virion infection rate, Eq 6: kappa * V / (eta_1/2 + V).
     inf_rate <- kappa * virus / (etahalf + virus)
@@ -289,7 +289,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
       (cprodmax - cprodstar) * (delta * infected + psi_tot) /
         (psihalf + delta * infected + psi_tot)
     # Cytokine-driven phagocyte recruitment, Eq 13.
-    phi_c <- kcp * cytokine / (chalf + cytokine)
+    phi_c <- kprod_immune_cell * cytokine / (chalf + cytokine)
 
     # Combination PD interaction surface (Greco), Eq 22. TRAIL drives the
     # effect through its excess over the homeostatic concentration; the excess
@@ -323,7 +323,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # each infection consumes one virion; lysis releases alpha virions.
     # ===================================================================
     d/dt(infected) <- inf_rate * (g1 + n_active) - delta * infected
-    d/dt(virus) <- alpha * delta * infected - omega * virus -
+    d/dt(virus) <- alpha * delta * infected - kdecay_virion * virus -
       inf_rate * (g1 + n_active)
 
     # ===================================================================
@@ -348,10 +348,10 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # concentration via vt.
     # ===================================================================
     d/dt(trail) <- alphat * delta * infected - kel * trail -
-      kon * (r0 - trail_complex) * trail - k12 * trail +
-      k21 * trail_periph / vt + tprod
-    d/dt(trail_complex) <- kon * r0 * trail - (kint + kon * trail) * trail_complex
-    d/dt(trail_periph) <- k12 * trail * vt - k21 * trail_periph
+      kon * (trail_receptor_total - trail_complex) * trail - k12 * trail +
+      k21 * trail_periph / vc_trail + tprod
+    d/dt(trail_complex) <- kon * trail_receptor_total * trail - (kint + kon * trail) * trail_complex
+    d/dt(trail_periph) <- k12 * trail * vc_trail - k21 * trail_periph
 
     # ===================================================================
     # Intrinsic TRAIL homeostatic initial conditions (Materials and methods).
@@ -360,7 +360,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # ===================================================================
     trail(0) <- trail_homeostatic
     trail_complex(0) <- trail_complex_ss
-    trail_periph(0) <- k12 * vt * trail_homeostatic / k21
+    trail_periph(0) <- k12 * vc_trail * trail_homeostatic / k21
 
     # No residual-error model and no IIV: the integrated model is simulated
     # deterministically at population typical values (see description / Errata).

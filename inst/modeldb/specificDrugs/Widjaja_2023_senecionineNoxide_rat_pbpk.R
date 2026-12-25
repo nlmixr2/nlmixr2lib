@@ -361,9 +361,9 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     label("Transfer rate of SENO from lower ileum (small intestine) to cecum (large intestine) (1/h)") # Table 1S, kin1 (Kimura 2002)
     k_ileum_cecum_sen <- fixed(0.46)
     label("Transfer rate of SEN from lower ileum (small intestine) to cecum (large intestine) (1/h)") # Table 1S, kin2 (Kimura 2002)
-    ka1 <- fixed(0.245)
+    k_small_intestine_liver <- fixed(0.245)
     label("Transfer (absorption) rate of SENO from small intestine to liver (1/h)") # Table 1S, ka1 (Yang 2020; Chen 2018)
-    ka2 <- fixed(0.245)
+    k_large_intestine_liver <- fixed(0.245)
     label("Transfer (absorption) rate of SENO from large-intestine microbiota compartment to liver (1/h)") # Table 1S, ka2
     kb1 <- fixed(1.552)
     label("Transfer (absorption) rate of SEN from small intestine to liver (1/h)") # Table 1S, kb1 (Yang 2020; Chen 2018)
@@ -489,11 +489,11 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # =====================================================================
     # Senecionine N-oxide (SENO) main-model ODEs
     # =====================================================================
-    d/dt(si_seno) <- -k_ileum_cecum_seno * si_seno - ka1 * si_seno
-    d/dt(li_seno) <- k_ileum_cecum_seno * si_seno - rLIM1 - ka2 * li_seno
+    d/dt(si_seno) <- -k_ileum_cecum_seno * si_seno - k_small_intestine_liver * si_seno
+    d/dt(li_seno) <- k_ileum_cecum_seno * si_seno - rLIM1 - k_large_intestine_liver * li_seno
     d/dt(a_lim1_seno) <- rLIM1
     d/dt(liver_seno) <- QL * (CB_seno - CVL_seno) - rLM1 +
-      ka1 * si_seno + ka2 * li_seno
+      k_small_intestine_liver * si_seno + k_large_intestine_liver * li_seno
     d/dt(a_lm1_seno) <- rLM1
     d/dt(fat_seno) <- QF * (CB_seno - CVF_seno)
     d/dt(kidney_seno) <- QK * (CB_seno - CVK_seno) - rGF_seno

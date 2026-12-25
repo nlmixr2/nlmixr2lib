@@ -159,9 +159,9 @@ Krzyzanski_2021_corticosteroids_cortisol <- function() {
     # Table 7 confirm ng/mL.
     aa0 <- fixed(0)
     label("Non-negativity offset A0 on mean suppressible cortisol baseline a0 (ng/mL)") # Table 1 'A0' = 0*; MOESM1_ESM.txt $THETA 1 '0 FIX'
-    la1 <- log(23.6)
+    lcosine_coefficient <- log(23.6)
     label("Cosine coefficient of 24-h cortisol baseline harmonic a1 (ng/mL)") # Table 1 'a1' = 23.6 (RSE 4.2%); MOESM1_ESM.txt $THETA 2
-    lb1 <- log(1.70)
+    lsine_coefficient <- log(1.70)
     label("Sine coefficient of 24-h cortisol baseline harmonic b1 (ng/mL)") # Table 1 'b1' = 1.70 (RSE 54.0%); MOESM1_ESM.txt $THETA 3
     a2 <- -2.51
     label("Cosine coefficient of 12-h cortisol baseline harmonic a2 (ng/mL)") # Table 1 'a2' = -2.51 (RSE 21.7%); negative, kept linear; MOESM1_ESM.txt $THETA 4
@@ -181,8 +181,8 @@ Krzyzanski_2021_corticosteroids_cortisol <- function() {
     # ---- Inter-individual variability (Table 1; MOESM1_ESM.txt $OMEGA) -----
     # Variances for A0, a2, and kout were fixed at 0 (Table 1 '0*'; $OMEGA
     # '0 FIX') and are omitted so OMEGA remains positive definite.
-    etala1 ~ 0.0686 # Table 1 'a1' omega^2 = 0.0686 (RSE 28.3%, 26.2% CV)
-    etalb1 ~ 1.03 # Table 1 'b1' omega^2 = 1.03 (RSE 73.2%, 101% CV)
+    etalcosine_coefficient ~ 0.0686 # Table 1 'a1' omega^2 = 0.0686 (RSE 28.3%, 26.2% CV)
+    etalsine_coefficient ~ 1.03 # Table 1 'b1' omega^2 = 1.03 (RSE 73.2%, 101% CV)
     etab2 ~ 0.329 # Table 1 'b2' omega^2 = 0.329 (RSE 26.7%, 57.4% CV); applied multiplicatively as b2 * exp(etab2)
     etalic50_dex ~ 0.892 # Table 1 'IC50DEX' omega^2 = 0.892 (RSE 52.6%, 94.4% CV)
     etalic50_bet ~ 0.297 # Table 1 'IC50BET' omega^2 = 0.297 (RSE 34.7%, 54.5% CV)
@@ -211,8 +211,8 @@ Krzyzanski_2021_corticosteroids_cortisol <- function() {
     k21 <- q / vp
 
     # ---- 2. Cortisol PD parameters (MOESM1_ESM.txt $PK) --------------------
-    a1 <- exp(la1 + etala1)
-    b1 <- exp(lb1 + etalb1)
+    cosine_coefficient <- exp(lcosine_coefficient + etalcosine_coefficient)
+    sine_coefficient <- exp(lsine_coefficient + etalsine_coefficient)
     a2_i <- a2
     b2_i <- b2 * exp(etab2)
     kout <- exp(lkout)
@@ -224,7 +224,7 @@ Krzyzanski_2021_corticosteroids_cortisol <- function() {
     # Appendix 1 constraint ensuring kin(t) >= 0 for all t
     w1 <- 2 * pi / 24
     w2 <- 4 * pi / 24
-    rr1 <- sqrt((kout * a1 + w1 * b1)^2 + (kout * b1 - w1 * a1)^2)
+    rr1 <- sqrt((kout * cosine_coefficient + w1 * sine_coefficient)^2 + (kout * sine_coefficient - w1 * cosine_coefficient)^2)
     rr2 <- sqrt((kout * a2_i + w2 * b2_i)^2 + (kout * b2_i - w2 * a2_i)^2)
     a0 <- aa0 + (rr1 + rr2) / kout
 
@@ -242,15 +242,15 @@ Krzyzanski_2021_corticosteroids_cortisol <- function() {
     Cc <- 1000 * central / vc
 
     # ---- 4. Cortisol ODE (Eqs. 1-5; MOESM1_ESM.txt $DES) -------------------
-    h1 <- a1 * cos(w1 * t) + b1 * sin(w1 * t)
+    h1 <- cosine_coefficient * cos(w1 * t) + sine_coefficient * sin(w1 * t)
     h2 <- a2_i * cos(w2 * t) + b2_i * sin(w2 * t)
-    dh1dt <- -w1 * a1 * sin(w1 * t) + w1 * b1 * cos(w1 * t)
+    dh1dt <- -w1 * cosine_coefficient * sin(w1 * t) + w1 * sine_coefficient * cos(w1 * t)
     dh2dt <- -w2 * a2_i * sin(w2 * t) + w2 * b2_i * cos(w2 * t)
     cort_bas <- a0 + h1 + h2
     kin_cort <- dh1dt + dh2dt + kout * cort_bas
 
     d/dt(cortisol_adrenal) <- kin_cort * (1 - imax * Cc / (ic50 + Cc)) - kout * cortisol_adrenal
-    cortisol_adrenal(0) <- a0 + a1 + a2_i
+    cortisol_adrenal(0) <- a0 + cosine_coefficient + a2_i
 
     # ---- 5. Observation and residual error (Eq. 7; MOESM1_ESM.txt $ERROR) --
     cortisol <- cort0 + cortisol_adrenal

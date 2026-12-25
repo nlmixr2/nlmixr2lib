@@ -152,7 +152,7 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     label("Virus production and sampling rate per productively infected cell pi (copies/mL/day)") # Supplement Table C: pi = 1175.5 (logistic proliferation model)
     lkel_virus <- fixed(log(10))
     label("Free-virus clearance rate c (1/day)") # Methods 'Population fitting' and Supplement Table C: c = 10 per day, fixed
-    lr <- log(0.79)
+    lkgrow_target_cell <- log(0.79)
     label("Maximum target-cell proliferation rate r (1/day)") # Supplement Table C: r = 0.79
     lt0 <- fixed(log(8e7))
     label("Initial target cells T(0), also the carrying capacity TM (cells)") # Methods 'Population fitting': T(0) = 8 x 10^7 cells and TM = T(0); Supplement Table C: TM = 8 x 10^7
@@ -184,7 +184,7 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     etalogitbeta_ratio ~ fixed(0)
     etaldelta ~ fixed(0)
     etalp_virus ~ fixed(0)
-    etalr ~ fixed(0)
+    etalkgrow_target_cell ~ fixed(0)
     etale20 ~ fixed(0)
     etalsigma_adapt ~ fixed(0)
     etalt_adapt ~ fixed(0)
@@ -204,7 +204,7 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     ktr_eclipse <- exp(lktr_eclipse)
     p_virus <- exp(lp_virus + etalp_virus)
     kel_virus <- exp(lkel_virus)
-    r <- exp(lr + etalr)
+    kgrow_target_cell <- exp(lkgrow_target_cell + etalkgrow_target_cell)
     T0 <- exp(lt0)
     TM <- T0
     E10 <- exp(le10)
@@ -242,7 +242,7 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
       infected_sensitive + infected_resistant
     d/dt(target) <- -beta1 * virus_sensitive * target -
       beta2 * virus_resistant * target +
-      r * target * (1 - n_cells / TM)
+      kgrow_target_cell * target * (1 - n_cells / TM)
     # Eq. 2
     d/dt(eclipse_sensitive) <- beta1 * virus_sensitive * target - ktr_eclipse * eclipse_sensitive
     d/dt(eclipse_resistant) <- beta2 * virus_resistant * target - ktr_eclipse * eclipse_resistant

@@ -196,7 +196,7 @@ indiv_params <- function(row, pk) {
     lt_adapt = log(row$tstar),
     lkel = log(pk$alpha)
   )
-  if (!is.null(row$r)) p <- c(p, lr = log(row$r))
+  if (!is.null(row$r)) p <- c(p, lkgrow_target_cell = log(row$r))
   if (!is.null(row$phi)) p <- c(p, lphi = log(row$phi), lrho = log(row$rho))
   p
 }
@@ -614,7 +614,7 @@ i8 <- which(ids == "B2-8")
 fig3 <- bind_rows(
   lapply(c(1, 0.75, 0.5), function(f) {
     p <- c(indiv_params(tab1[i8, ], pk_tab[i8, ]), le20 = log(e20_lp$E20[i8]))
-    p[["lr"]] <- p[["lr"]] + log(f)
+    p[["lkgrow_target_cell"]] <- p[["lkgrow_target_cell"]] + log(f)
     rxode2::rxSolve(ui_lp, params = p, events = indiv_events(pk_tab[i8, ]), returnType = "data.frame") |>
       transmute(time, log10_vl = log10_viral_load, scale = paste0(100 * f, "%"), panel = "A: logistic proliferation, r scaled")
   }),

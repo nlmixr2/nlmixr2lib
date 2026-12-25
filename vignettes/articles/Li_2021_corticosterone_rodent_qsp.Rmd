@@ -205,7 +205,7 @@ three share one free-running period.
 
 ```{r periods}
 ev_dd <- make_events(1, 4800, function(t) 0 * t, dt = 0.1)
-sim_unc <- solve_li(ev_dd, params = c(vl = 0, vc2 = 0, vcoe = 0))
+sim_unc <- solve_li(ev_dd, params = c(light_sensitivity = 0, vc2 = 0, vcoe = 0))
 sim_dd <- solve_li(ev_dd)
 late <- function(d) d[d$time >= 3600, ]
 u <- late(sim_unc)
@@ -302,10 +302,10 @@ state of the previous one.
 
 ```{r fig4}
 stage_pars <- list(
-  c(vl = 0, vc2 = 0, vcoe = 0),
-  c(vl = 0, vc2 = 1.0126, vcoe = 0),
-  c(vl = 0, vc2 = 1.0126, vcoe = 0.85),
-  c(vl = 0.25, vc2 = 1.0126, vcoe = 0.85)
+  c(light_sensitivity = 0, vc2 = 0, vcoe = 0),
+  c(light_sensitivity = 0, vc2 = 1.0126, vcoe = 0),
+  c(light_sensitivity = 0, vc2 = 1.0126, vcoe = 0.85),
+  c(light_sensitivity = 0.25, vc2 = 1.0126, vcoe = 0.85)
 )
 stage_start <- c(0, 1200 + 2400, 1200 + 4800, 1200 + 7200)
 stage_end <- c(stage_start[-1], 1200 + 9600)
@@ -414,14 +414,14 @@ numbers using the authors' own definitions:
 ```{r individuals}
 ind <- data.frame(
   id = 1:6,
-  vl = c(0.6875, 0.15625, 0.60552978515625, 0.1002197265625, 0.5174560546875, 0.20916748046875),
+  light_sensitivity = c(0.6875, 0.15625, 0.60552978515625, 0.1002197265625, 0.5174560546875, 0.20916748046875),
   vc2 = c(1.775, 0.9875, 1.2584228515625, 1.023388671875, 1.194189453125, 1.5864013671875),
   vcoe = c(0.84375, 0.759375, 0.845745849609375, 0.77991943359375, 0.85543212890625, 0.829522705078125),
   resync12_code = c(28.07, 49.06, 26.06, 62.02, 35.04, 44.06),
   gap_code = c(0.00245, -0.20802, 0.00055, -0.20516, -0.00158, -0.22119),
   transient_code = c(23.26, 3.61, 22.48, 3.78, 14.05, 3.71)
 )
-pars <- ind[, c("id", "vl", "vc2", "vcoe")]
+pars <- ind[, c("id", "light_sensitivity", "vc2", "vcoe")]
 
 # 12-h jet lag
 sim_inv <- solve_li(make_events(ind$id, 4800, function(t) ifelse(t < 2400, light_ld(t), light_inverted(t))), params = pars)
@@ -455,9 +455,9 @@ ind_cmp <- ind |>
          group_code = ifelse(abs(gap_code) < 0.05, "B", "A"),
          group = ifelse(abs(gap) < 0.05, "B", "A"))
 ind_cmp |>
-  select(vl, vc2, vcoe, resync12_code, resync12, gap_code, gap, transient_code, transient, group_code, group) |>
+  select(light_sensitivity, vc2, vcoe, resync12_code, resync12, gap_code, gap, transient_code, transient, group_code, group) |>
   rename(
-    "vl" = vl, "vc2" = vc2, "vcoe" = vcoe,
+    "light_sensitivity" = light_sensitivity, "vc2" = vc2, "vcoe" = vcoe,
     "12-h jet lag, days (authors)" = resync12_code, "12-h jet lag, days (model)" = resync12,
     "Shift-work period - 24 h (authors)" = gap_code, "Shift-work period - 24 h (model)" = gap,
     "Transient max shift, h (authors)" = transient_code, "Transient max shift, h (model)" = transient,
@@ -494,7 +494,7 @@ individual; group B is the code's example (`vl = 0.6875`, `vc2 = 1.775`,
 ```{r fig11}
 t_shift <- 24 * 7 * 30
 fig11_fun <- function(t) ifelse(t < t_shift, light_ld(t), alt_fun(t))
-ab <- data.frame(id = 1:2, vl = c(0.25, 0.6875), vc2 = c(1.0126, 1.775), vcoe = c(0.85, 0.84375))
+ab <- data.frame(id = 1:2, light_sensitivity = c(0.25, 0.6875), vc2 = c(1.0126, 1.775), vcoe = c(0.85, 0.84375))
 sim11 <- solve_li(make_events(ab$id, 24 * 7 * 20 + 24 * 400, fig11_fun, dt = 0.25), params = ab)
 sim11 <- sim11[sim11$time >= 24 * 7 * 20, ]
 acto11 <- bind_rows(lapply(1:2, function(i) {

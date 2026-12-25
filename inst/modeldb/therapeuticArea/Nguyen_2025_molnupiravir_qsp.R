@@ -217,9 +217,9 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # =========================================================================
     lantibody_max <- log(2.4e4)
     label("Maximum spike antibodies Amax (IU/mL)") # Table 1: Amax = 2.4e4 IU.mL^-1 (RSE 8%)
-    lalpha1 <- log(0.56)
+    lgompertz_asymptote <- log(0.56)
     label("Gompertz asymptote coefficient alpha1 (unitless)") # Table 1: alpha1 = 0.56 (RSE 9%); female (reference)
-    lalpha2 <- log(0.05)
+    lgompertz_production <- log(0.05)
     label("Gompertz inherent production rate alpha2 (1/day)") # Table 1: alpha2 = 0.05 (RSE 6%)
     lta <- log(9.31)
     label("Time of Gompertz inflexion from infection tA (day)") # Table 1: tA = 9.31 d (RSE 5%), no IIV
@@ -288,8 +288,8 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     etalp0 ~ 0.3249 # Table 1: SD 0.57 (RSE 38%); 0.57^2
     etalogit_eps_mv ~ 1.1449 # Table 1: SD 1.07 (RSE 33%) on the logit scale; 1.07^2
     etalantibody_max ~ 0.25 # Table 1: SD 0.5 (RSE 6%); 0.5^2
-    etalalpha1 ~ 0.1089 # Table 1: SD 0.33 (RSE 11%); 0.33^2
-    etalalpha2 ~ 0.36 # Table 1: SD 0.60 (RSE 6%); 0.60^2
+    etalgompertz_asymptote ~ 0.1089 # Table 1: SD 0.33 (RSE 11%); 0.33^2
+    etalgompertz_production ~ 0.36 # Table 1: SD 0.60 (RSE 6%); 0.60^2
     etalepsa ~ 0.5184 # Table 1: SD 0.72 (RSE 6%); 0.72^2
     etalk_mutation_growth ~ 0.0001 # Table 1: SD 0.01 (RSE 12%); 0.01^2
     etalke0 ~ 0.7225 # Table 1: SD 0.85 (RSE 9%); 0.85^2
@@ -328,8 +328,8 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     T0 <- exp(lt0)
 
     antibody_max <- exp(lantibody_max + etalantibody_max)
-    alpha1 <- exp(lalpha1 + bmale_alpha1 * (1 - SEXF) + etalalpha1)
-    alpha2 <- exp(lalpha2 + etalalpha2)
+    gompertz_asymptote <- exp(lgompertz_asymptote + bmale_alpha1 * (1 - SEXF) + etalgompertz_asymptote)
+    gompertz_production <- exp(lgompertz_production + etalgompertz_production)
     tA <- exp(lta)
     epsA <- exp(lepsa + bmale_epsa * (1 - SEXF) + etalepsa)
     A90 <- exp(la90)
@@ -382,7 +382,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # Spike antibody (Gompertz) and its Emax effect raising infected-cell loss
     # delta(t) = delta0 * (1 + EA(t)).
     # =========================================================================
-    Ab <- antibody_max * exp(-exp(alpha1 - alpha2 * (t - tA)))
+    Ab <- antibody_max * exp(-exp(gompertz_asymptote - gompertz_production * (t - tA)))
     EA <- epsA * Ab / (Ab + A50)
     deltat <- delta0 * (1 + EA)
 

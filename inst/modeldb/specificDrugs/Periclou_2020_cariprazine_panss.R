@@ -83,7 +83,7 @@ Periclou_2020_cariprazine_panss <- function() {
     rbase <- 96.4; label("Typical baseline PANSS total score, studies other than RGH-MD-03; PANSS points (unitless)") # Table 2 'PANSS0' = 96.4
     pmax <- 0.263; label("Maximum placebo effect as a fractional reduction from baseline (fraction)") # Table 2 'PLmax' = 0.263
     ltd <- log(36.8); label("Weibull time denominator of the placebo effect (day)") # Table 2 'TD (days)' = 36.8
-    lpow <- log(1.14); label("Weibull power of the placebo effect at PANSS_BL = 95, studies other than RGH-MD-03 (unitless)") # Table 2 'WPOW' = 1.14
+    lpow_placebo <- log(1.14); label("Weibull power of the placebo effect at PANSS_BL = 95, studies other than RGH-MD-03 (unitless)") # Table 2 'WPOW' = 1.14
 
     # Cariprazine sub-model (Eq. 1.4)
     emax <- 0.118; label("Maximum cariprazine effect as a fractional reduction of the placebo-adjusted score, studies other than RGH-MD-03 (fraction)") # Table 2 'Emax' = 0.118
@@ -92,8 +92,8 @@ Periclou_2020_cariprazine_panss <- function() {
 
     # Covariate effects
     e_study_rghmd03_rbase <- -1.47; label("Additive shift in the baseline PANSS total score for study RGH-MD-03; PANSS points (unitless)") # Table 2 'AS: ST3' under PANSS0 = -1.47; Eq. 1.5
-    e_panss_bl_pow <- 2.41; label("Power exponent of (PANSS_BL / 95) on the Weibull power (unitless)") # Table 2 'ES: DisSev' = 2.41; Eq. 1.6
-    e_study_rghmd03_pow <- -0.392; label("Additive shift in the Weibull power for study RGH-MD-03 (unitless)") # Table 2 'AS: ST3' under WPOW = -0.392; Eq. 1.6
+    e_panss_bl_pow_placebo <- 2.41; label("Power exponent of (PANSS_BL / 95) on the Weibull power (unitless)") # Table 2 'ES: DisSev' = 2.41; Eq. 1.6
+    e_study_rghmd03_pow_placebo <- -0.392; label("Additive shift in the Weibull power for study RGH-MD-03 (unitless)") # Table 2 'AS: ST3' under WPOW = -0.392; Eq. 1.6
     e_study_rghmd03_emax <- -0.087; label("Additive shift in Emax for study RGH-MD-03 (fraction)") # Table 2 'AS: ST3' under Emax = -0.087; Eq. 1.7
 
     # Between-subject variability. The structure is that of Supplementary
@@ -105,7 +105,7 @@ Periclou_2020_cariprazine_panss <- function() {
     etarbase ~ fixed(0) # variance not reported in Periclou 2020
     etapmax ~ fixed(0) # variance not reported in Periclou 2020
     etaltd ~ fixed(0) # variance not reported in Periclou 2020
-    etalpow ~ fixed(0) # variance not reported in Periclou 2020
+    etalpow_placebo ~ fixed(0) # variance not reported in Periclou 2020
     etaemax ~ fixed(0) # variance not reported in Periclou 2020
     etalec50 ~ fixed(0) # variance not reported in Periclou 2020
 
@@ -124,14 +124,14 @@ Periclou_2020_cariprazine_panss <- function() {
     bl <- rbase + e_study_rghmd03_rbase * STUDY_RGHMD03 + etarbase
     pmax_i <- pmax + pla * etapmax
     td <- exp(ltd + pla * etaltd)
-    pow <- (exp(lpow) * (PANSS_BL / 95)^e_panss_bl_pow +
-      e_study_rghmd03_pow * STUDY_RGHMD03) * exp(pla * etalpow)
+    pow_placebo <- (exp(lpow_placebo) * (PANSS_BL / 95)^e_panss_bl_pow_placebo +
+      e_study_rghmd03_pow_placebo * STUDY_RGHMD03) * exp(pla * etalpow_placebo)
     emax_i <- emax + e_study_rghmd03_emax * STUDY_RGHMD03 + etaemax
     ec50 <- exp(lec50 + etalec50)
     hill <- exp(lhill)
 
     # t is time since baseline in days
-    eff_placebo <- pmax_i * (1 - exp(-(t / td)^pow))
+    eff_placebo <- pmax_i * (1 - exp(-(t / td)^pow_placebo))
     eff_drug <- emax_i * CAV^hill / (CAV^hill + ec50^hill)
 
     panss <- bl * (1 - eff_placebo) * (1 - eff_drug)

@@ -166,9 +166,9 @@ Krzyzanski_2021_corticosteroids_neutrophils <- function() {
     # Table 7 and Figure 10 simulations confirm ng/mL.
     la0 <- log(4900)
     label("Mean circadian baseline ANC a0ANC (cells/uL)") # Table 3 'a0ANC' = 4900 (RSE 3.1%)
-    la1 <- log(112)
+    lcosine_coefficient <- log(112)
     label("Cosine coefficient of 24-h ANC baseline harmonic a1ANC (cells/uL)") # Table 3 'a1ANC' = 112 (RSE 28.3%)
-    lb1 <- log(178)
+    lsine_coefficient <- log(178)
     label("Sine coefficient of 24-h ANC baseline harmonic b1ANC (cells/uL)") # Table 3 'b1ANC' = 178 (RSE 21.1%)
     a2 <- -237
     label("Cosine coefficient of 12-h ANC baseline harmonic a2ANC (cells/uL)") # Table 3 'a2ANC' = -237 (RSE 11.1%); negative, kept linear
@@ -188,7 +188,7 @@ Krzyzanski_2021_corticosteroids_neutrophils <- function() {
     # ---- Inter-individual variability (Table 3) ----------------------------
     # IIV variance for b1ANC was fixed at 0 (Table 3 '0*') and is omitted.
     etala0 ~ 0.0277 # Table 3 'a0ANC' IIV omega^2 = 0.0277 (RSE 27.0%, 16.6% CV)
-    etala1 ~ 0.581 # Table 3 'a1ANC' IIV omega^2 = 0.581 (RSE 50.8%, 76.2% CV)
+    etalcosine_coefficient ~ 0.581 # Table 3 'a1ANC' IIV omega^2 = 0.581 (RSE 50.8%, 76.2% CV)
     etaa2 ~ 0.135 # Table 3 'a2ANC' IIV omega^2 = 0.135 (RSE 58.0%, 37.7% CV); applied multiplicatively as a2 * exp(etaa2)
     etab2 ~ 1.12 # Table 3 'b2ANC' IIV omega^2 = 1.12 (RSE 51.0%, 103% CV); applied multiplicatively as b2 * exp(etab2)
     etalkout ~ 0.0316 # Table 3 'koutANC' IIV omega^2 = 0.0316 (RSE 41.8%, 17.8% CV)
@@ -239,8 +239,8 @@ Krzyzanski_2021_corticosteroids_neutrophils <- function() {
 
     # ---- 3. Neutrophil PD parameters (Eqs. 13-18) --------------------------
     a0 <- exp(la0 + etala0 + iov_a0)
-    a1 <- exp(la1 + etala1)
-    b1 <- exp(lb1 + iov_b1)
+    cosine_coefficient <- exp(lcosine_coefficient + etalcosine_coefficient)
+    sine_coefficient <- exp(lsine_coefficient + iov_b1)
     a2_i <- a2 * exp(etaa2)
     b2_i <- b2 * exp(etab2)
     kout <- exp(lkout + etalkout)
@@ -267,15 +267,15 @@ Krzyzanski_2021_corticosteroids_neutrophils <- function() {
     # ---- 5. Neutrophil ODE (Eqs. 13-16) ------------------------------------
     w1 <- 2 * pi / 24
     w2 <- 4 * pi / 24
-    h1 <- a1 * cos(w1 * t) + b1 * sin(w1 * t)
+    h1 <- cosine_coefficient * cos(w1 * t) + sine_coefficient * sin(w1 * t)
     h2 <- a2_i * cos(w2 * t) + b2_i * sin(w2 * t)
-    dh1dt <- -w1 * a1 * sin(w1 * t) + w1 * b1 * cos(w1 * t)
+    dh1dt <- -w1 * cosine_coefficient * sin(w1 * t) + w1 * sine_coefficient * cos(w1 * t)
     dh2dt <- -w2 * a2_i * sin(w2 * t) + w2 * b2_i * cos(w2 * t)
     anc_bas <- a0 + h1 + h2
     kin_anc <- dh1dt + dh2dt + kout * anc_bas
 
     d/dt(anc) <- kin_anc * (1 + smax * Cc / (sc50 + Cc)) - kout * anc
-    anc(0) <- a0 + a1 + a2_i
+    anc(0) <- a0 + cosine_coefficient + a2_i
 
     # ---- 6. Observation and residual error (Eq. 7) -------------------------
     anc ~ lnorm(expSd_anc)

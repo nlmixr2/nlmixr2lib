@@ -286,7 +286,7 @@ n_total <- nrow(subj_base)
 eta_draws <- tibble::tibble(
   id = subj_base$id,
   led50_max = log(1501) + stats::rnorm(n_total, 0, 1.74),
-  lg = log(0.14) + stats::rnorm(n_total, 0, 0.24),
+  lk_gompertz = log(0.14) + stats::rnorm(n_total, 0, 0.24),
   ltau = log(22.26) + stats::rnorm(n_total, 0, 0.10),
   ld_evusheld = log(5956) + stats::rnorm(n_total, 0, 0.68),
   lr0 = log(4.51) + stats::rnorm(n_total, 0, 0.73)

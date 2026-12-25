@@ -190,7 +190,7 @@ Eissing_2027_finerenone_ntprobnp <- function() {
     p_cohort2 <- fixed(0.00444); label("Mixing probability of population 3 at the typical subject (fraction)") # Table S3 'log(theta population 3)' = -5.40 -> exp(-5.40)=0.00452; P3 = 0.00452/(0.0128+1+0.00452); code TH13/MIX block
 
     lkout <- log(68.5); label("First-order NT-proBNP loss rate kout, reference eGFR (1/year)") # Table S3 'kout (1/year)' = 68.5; code TH3 (converted to 1/h and eGFR-scaled in model())
-    logit_emax <- -1.19; label("Logit of the maximum fractional inhibition of kin by finerenone exposure (unitless)") # Table S3 'logit(Emax (AUC-effect relationship))' = -1.19 (-> Emax 0.233); code TH4
+    logitemax <- -1.19; label("Logit of the maximum fractional inhibition of kin by finerenone exposure (unitless)") # Table S3 'logit(Emax (AUC-effect relationship))' = -1.19 (-> Emax 0.233); code TH4
     lec50 <- log(0.621); label("EC50 of finerenone AUCss on kin (mg*h/L)") # Table S3 'EC50 of AUC effect on kin' = 0.621 (printed mg/L; AUCss is in mg*h/L); code TH5
 
     e_bsl_ss <- 0.0572; label("Power exponent of (BSL / 1041.4) on the steady-state ratio, all populations (unitless)") # Table S3 'Effect of BSL on kin (on theta_steady-state)' = 0.0572; code TH25 (BSLEFF)
@@ -264,7 +264,7 @@ Eissing_2027_finerenone_ntprobnp <- function() {
 
     # Bounded Emax, modified by LVEF.
     lvef_emax <- (LVEF_BL / ref_lvef)^e_lvef_emax
-    emax <- (exp(logit_emax) * lvef_emax) / (1 + exp(logit_emax) * lvef_emax)
+    emax <- (exp(logitemax) * lvef_emax) / (1 + exp(logitemax) * lvef_emax)
     ec50 <- exp(lec50)
 
     # Finerenone steady-state exposure driver and inhibition of production.

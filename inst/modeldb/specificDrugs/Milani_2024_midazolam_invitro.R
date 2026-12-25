@@ -109,7 +109,7 @@ Milani_2024_midazolam_invitro <- function() {
     v_apical <- fixed(325); label("Initial apical medium volume (uL)") # Table S9 'V Apical' = 325
     v_basolateral <- fixed(1506); label("Basolateral medium volume, constant (uL)") # Table S9 'V Basolateral' = 1506
     v_liver <- fixed(1394); label("Initial liver medium volume (uL)") # Table S9 'V Liver' = 1394
-    sa <- fixed(0.33); label("Transwell surface area, SA (cm^2)") # Table S9 'Surface area side' = 0.33
+    sa_transwell <- fixed(0.33); label("Transwell surface area, SA (cm^2)") # Table S9 'Surface area side' = 0.33
     vcell_ent <- fixed(1.7); label("Enterocyte volume per million cells (uL/10^6 cells)") # Table S9 'V enterocytes' = 1.7
     vcell_hep <- fixed(3.9); label("Hepatocyte volume per million cells (uL/10^6 cells)") # Table S9 'V hepatocytes' = 3.9
     nperm <- fixed(2); label("Permeability factor per membrane of the two-membrane monolayer, NPERM (unitless)") # authors' code Example_cases_system_param.R, 'NPERM=2' ('perm factor')
@@ -157,8 +157,8 @@ Milani_2024_midazolam_invitro <- function() {
     # Permeability clearance of each of the two monolayer membranes (Equation 7,
     # CLperm = Papp * SA); 0.006 converts nm/s * cm^2 to uL/min
     # (1 nm/s * 1 cm^2 = 1e-7 cm^3/s = 6e-3 uL/min).
-    clperm <- papp * sa * 0.006 * nperm
-    clperm_1ohm <- papp_1ohm * sa * 0.006 * nperm
+    clperm <- papp * sa_transwell * 0.006 * nperm
+    clperm_1ohm <- papp_1ohm * sa_transwell * 0.006 * nperm
 
     # Medium volumes shrink by zero-order evaporation (Equation 1); the
     # basolateral volume is held constant by the overspill to the liver medium.

@@ -185,7 +185,7 @@ Lu_2014_lipoprotein_qsp <- function() {
     lk_cetp_lh <- log(2.88450252517575); label("Rate constant of CETP-mediated CE transfer from LDL to HDL (1/day)") # Table 5 posterior 2.89 +/- 0.34 pool/day; run_LMK_Model.m param(12) 2.88450252517575
     lk_cetp_hl <- log(6.923659948740105); label("Rate constant of CETP-mediated CE transfer from HDL to LDL (1/day)") # Table 5 posterior 6.92 +/- 0.81 pool/day; run_LMK_Model.m param(13) 6.923659948740105
     lk_out_ldl <- log(0.644091339983471); label("Rate constant of CE elimination from LDL (1/day)") # Table 5 posterior 0.64 +/- 0.07 pool/day; run_LMK_Model.m param(14) 0.644091339983471
-    lk_f <- log(49999.61845385841); label("Particle concentration dependence of nascent HDL fusion rate (1/(mmol/dL))") # Erratum e1004001 corrects Table 5 from 5000 to 50000 +/- 15440; run_LMK_Model.m param(15) 49999.61845385841
+    lk_hdl_fusion <- log(49999.61845385841); label("Particle concentration dependence of nascent HDL fusion rate (1/(mmol/dL))") # Erratum e1004001 corrects Table 5 from 5000 to 50000 +/- 15440; run_LMK_Model.m param(15) 49999.61845385841
     k_holo_l <- -0.015916899032753; label("Size-dependent slope of alpha-HDL holo-particle uptake rate (1/(day*nm))") # Table 5 posterior -0.016 +/- 0.004 pool/day/nm; run_LMK_Model.m param(16) -0.015916899032753
 
     # --- Physicochemical, geometric, and physiological constants (Table 3, Methods Eqs. 6-15, File S1) ---
@@ -237,7 +237,7 @@ Lu_2014_lipoprotein_qsp <- function() {
     k_cetp_lh <- exp(lk_cetp_lh) * scale_cetp
     k_cetp_hl <- exp(lk_cetp_hl) * scale_cetp
     k_out_ldl <- exp(lk_out_ldl)
-    k_f <- exp(lk_f)
+    k_hdl_fusion <- exp(lk_hdl_fusion)
 
     # 2. Updated Shen geometric model of spherical alpha-HDL (Eqs. 6-14; ODE_LMK_Model.m)
     ce_per_particle <- (ce_alpha / mw_fc) / n_alpha
@@ -258,7 +258,7 @@ Lu_2014_lipoprotein_qsp <- function() {
 
     # 4. ODE system (Eqs. 1a-1f; File S1 ODE_LMK_Model.m)
     d/dt(n_alpha) <- (1 / n_apoa1_nascent) * k_abca1 * (a_lp / mw_apoa1) /
-      (1 + k_f * n_alpha) - k_holo * n_alpha
+      (1 + k_hdl_fusion * n_alpha) - k_holo * n_alpha
     d/dt(a_lp) <- r_in - k_abca1 * a_lp - k_kidney * a_lp + k_dissoc * f_remodel
     d/dt(a_alpha) <- k_abca1 * a_lp - k_dissoc * f_remodel - k_holo * a_alpha
     d/dt(ce_alpha) <- gamma * (mw_fc / mw_apoa1) * k_abca1 * a_lp +

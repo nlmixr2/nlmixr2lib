@@ -188,7 +188,7 @@ Strasser_2025_IgG1_oligomerization_qsp <- function() {
     km2 <- fixed(1.5); label("Fc-Fc dissociation rate constant k-2 = koff,Fc, IgG1 (1/s)") # Table 1, 'k-2 = koff,Fc' = 1.5 (average of IgG1, IgG1-Fc, IgG1-E430G; Figure 2)
 
     # ---- Globally fitted to the HS-AFM oligomer distributions (Table 1) ----
-    k1b <- 3.2e-4; label("Monovalent-to-bivalent antigen-binding rate constant k1b (um^2/s)") # Table 1, 'k1b [x1e-4 s-1 um2]' = 3.2
+    k_monovalent_bivalent <- 3.2e-4; label("Monovalent-to-bivalent antigen-binding rate constant k1b (um^2/s)") # Table 1, 'k1b [x1e-4 s-1 um2]' = 3.2
     k2 <- 5.7e5; label("Fc-Fc association rate constant k2 = kon,Fc (1/(M*s))") # Table 1, 'k2 [x1e5 M-1 s-1]' = 5.7
     k3 <- 2.5e-4; label("Fc-recruited IgG epitope-binding rate constant k3 (um^2/s)") # Table 1, 'k3 [x1e-4 s-1 um2]' = 2.5
     k4 <- 6.5e-4; label("Oligomer-growth epitope-binding rate constant k4 (um^2/s)") # Table 1, 'k4 [x1e-4 s-1 um2]' = 6.5
@@ -222,7 +222,7 @@ Strasser_2025_IgG1_oligomerization_qsp <- function() {
     # the Fab-DNP-dependent rates k1b, k3, k4 scale with adens; k3, k4 also
     # scale with the E430G factor nE430G).
     k1 <- 1.7 * kon_fab
-    k1be <- adens * k1b
+    k1be <- adens * k_monovalent_bivalent
     k3e <- adens * ne430g * k3
     k4e <- adens * ne430g * k4
 

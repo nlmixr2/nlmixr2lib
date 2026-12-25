@@ -89,7 +89,7 @@ Cerou_2026_tusamitamab_pfs <- function() {
   )
 
   ini({
-    lscale <- log(69.84); label("Scale of the log-logistic baseline hazard of progression (day)") # Cerou 2026 Table S3: Te = 69.84 day (RSE 2.89%)
+    lscale_haz <- log(69.84); label("Scale of the log-logistic baseline hazard of progression (day)") # Cerou 2026 Table S3: Te = 69.84 day (RSE 2.89%)
     lshape <- log(2.4); label("Shape of the log-logistic baseline hazard of progression (unitless)") # Cerou 2026 Table S3: s = 2.4 (RSE NaN)
     e_ctrough_haz <- -6.51; label("Log-hazard change per uM of previous-cycle ADC Ctrough (1/uM)") # Cerou 2026 Table S3: beta Ctrough = -6.51 (RSE 29.9%)
     e_tumtp_nsclc_haz <- -0.63; label("Log hazard ratio for the non-squamous NSCLC cohort (unitless)") # Cerou 2026 Table S3: betaLungCohort (Yes) = -0.63 (RSE 24.7%)
@@ -100,12 +100,12 @@ Cerou_2026_tusamitamab_pfs <- function() {
   })
 
   model({
-    scale <- exp(lscale)
+    scale_haz <- exp(lscale_haz)
     shape <- exp(lshape)
 
     # Log-logistic baseline hazard in time since the first dose (t = 0);
     # Table S3 'h (-) 1.0' is a hazard multiplier fixed to 1.
-    haz0 <- (shape / scale) * (t / scale)^(shape - 1) / (1 + (t / scale)^shape)
+    haz0 <- (shape / scale_haz) * (t / scale_haz)^(shape - 1) / (1 + (t / scale_haz)^shape)
     lhr <- e_ctrough_haz * CTROUGH +
       e_tumtp_nsclc_haz * TUMTP_NSCLC +
       e_alpr_haz * log(ALPR / 0.863) +

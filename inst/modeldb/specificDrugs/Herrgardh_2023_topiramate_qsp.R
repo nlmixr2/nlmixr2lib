@@ -346,7 +346,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     # with dei_init = +600, so dEIss is entered here as -72.85.
     ei_restr <- fixed(-600); label("Prescribed signed change in energy intake at diet start (kcal/day)") # Table S5 EIrestriction -600
     dei_ss <- fixed(-72.848728668834810); label("Signed change in energy intake at steady state (kcal/day)") # Table S5 dEIss 72.848728668834810 (sign convention above); results/paramsPlacebo.mat
-    t_half <- fixed(19.999999526293507); label("Time at which half of the intake adaptation is reached (day)") # Table S5 thalf 19.999999526293507
+    t50_intake_adaptation <- fixed(19.999999526293507); label("Time at which half of the intake adaptation is reached (day)") # Table S5 thalf 19.999999526293507
     h1 <- fixed(0.563148507725789); label("Hill coefficient of the energy-intake adaptation (unitless)") # Table S5 h1 0.563148507725789
 
     # Topiramate PK (Girgis 2010; Table S7) and its effect on energy intake.
@@ -371,8 +371,8 @@ Herrgardh_2023_topiramate_qsp <- function() {
     # Organ/tissue level (Dalla Man meal model): Topiramate column of
     # Table S3, i.e. the Herrgardh 2021 values (multimodel.txt defaults).
     v_g <- fixed(1.88); label("Glucose distribution volume (dL/kg)") # Table S3 Topiramate column (Herrgardh 2021) VG 1.88
-    k_1 <- fixed(0.065); label("Glucose transfer, plasma to slow tissue (1/min)") # Table S3 Topiramate column (Herrgardh 2021) k1 0.065
-    k_2 <- fixed(0.079); label("Glucose transfer, slow tissue to plasma (1/min)") # Table S3 Topiramate column (Herrgardh 2021) k2 0.079
+    k_plasma_slow_tissue <- fixed(0.065); label("Glucose transfer, plasma to slow tissue (1/min)") # Table S3 Topiramate column (Herrgardh 2021) k1 0.065
+    k_slow_tissue_plasma <- fixed(0.079); label("Glucose transfer, slow tissue to plasma (1/min)") # Table S3 Topiramate column (Herrgardh 2021) k2 0.079
     g_b <- fixed(95); label("Basal plasma glucose (mg/dL)") # Table S3 Topiramate column (Herrgardh 2021) Gb 95
     v_i <- fixed(0.05); label("Insulin distribution volume (L/kg)") # Table S3 Topiramate column (Herrgardh 2021) VI 0.05
     m_1 <- fixed(0.19); label("Insulin transfer, liver to plasma (1/min)") # Table S3 Topiramate column (Herrgardh 2021) m1 0.19
@@ -382,8 +382,8 @@ Herrgardh_2023_topiramate_qsp <- function() {
     m_6 <- fixed(0.6471); label("Intercept of hepatic insulin extraction (unitless)") # Table S3 Topiramate column (Herrgardh 2021) m6 0.6471
     i_b <- fixed(25); label("Basal plasma insulin (pmol/L)") # Table S3 Topiramate column (Herrgardh 2021) Ib 25
     insulin_secretion_basal <- fixed(1.8); label("Basal insulin secretion (pmol/kg/min)") # Table S3 Topiramate column (Herrgardh 2021) Sb 1.8
-    k_max <- fixed(0.0558); label("Maximal gastric emptying rate (1/min)") # Table S3 Topiramate column (Herrgardh 2021) kmax 0.0558
-    k_min <- fixed(0.008); label("Minimal gastric emptying rate (1/min)") # Table S3 Topiramate column (Herrgardh 2021) kmin 0.008
+    k_gastric_emptying_max <- fixed(0.0558); label("Maximal gastric emptying rate (1/min)") # Table S3 Topiramate column (Herrgardh 2021) kmax 0.0558
+    k_gastric_emptying_min <- fixed(0.008); label("Minimal gastric emptying rate (1/min)") # Table S3 Topiramate column (Herrgardh 2021) kmin 0.008
     ka_glucose <- fixed(0.057); label("Intestinal glucose absorption rate (1/min)") # Table S3 Topiramate column (Herrgardh 2021) kabs 0.057
     k_gri <- fixed(0.0558); label("Stomach grinding rate (1/min)") # Table S3 Topiramate column (Herrgardh 2021) kgri 0.0558
     f_abs <- fixed(0.9); label("Fraction of absorbed glucose appearing in plasma (fraction)") # Table S3 Topiramate column (Herrgardh 2021) f 0.9
@@ -399,8 +399,8 @@ Herrgardh_2023_topiramate_qsp <- function() {
     alpha_sec <- fixed(0.05); label("Delay between glucose signal and insulin secretion (1/min)") # Table S3 Topiramate column (Herrgardh 2021) alpha 0.05
     beta_sec <- fixed(0.11); label("Pancreatic responsivity to glucose (pmol*dL/kg/min/mg)") # Table S3 Topiramate column (Herrgardh 2021) beta 0.11
     gamma_po <- fixed(0.5); label("Transfer rate between portal vein and liver (1/min)") # Table S3 Topiramate column (Herrgardh 2021) gamma 0.5
-    k_e1 <- fixed(0.0005); label("Renal glucose extraction rate (1/min)") # Table S3 Topiramate column (Herrgardh 2021) ke10 0.0005
-    k_e2 <- fixed(339); label("Renal glucose extraction threshold (mg/kg)") # Table S3 Topiramate column (Herrgardh 2021) ke2 339
+    k_renal_extraction <- fixed(0.0005); label("Renal glucose extraction rate (1/min)") # Table S3 Topiramate column (Herrgardh 2021) ke10 0.0005
+    threshold_renal_extraction <- fixed(339); label("Renal glucose extraction threshold (mg/kg)") # Table S3 Topiramate column (Herrgardh 2021) ke2 339
     dmeal <- fixed(78000); label("Meal size D in the gastric emptying function (mg)") # multimodel_pred.txt D = 78000, never changed by the scripts; Table S3 states D equals the 1 g/kg meal (101000 / 94759)
 
     # Organ/tissue parameters shared by both studies (Table S4; deposit values).
@@ -409,7 +409,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     k_i2 <- fixed(0.042883597145619); label("Rate of remote insulin action decay (1/min)") # Table S4 k2 0.0429 (multimodel.txt kI2)
     v_m <- fixed(0.881325333507003); label("Basal maximal muscle glucose uptake (mg/kg/min)") # Table S4 Vm 0.881
     v_mx <- fixed(0.040935870268503); label("Insulin-dependent increase in maximal muscle glucose uptake (mg*L/kg/min/pmol)") # Table S4 Vmx 0.0409
-    k_mm <- fixed(476.3512108268108); label("Michaelis-Menten constant of muscle glucose uptake (mg/kg)") # Table S4 Km 476
+    km_muscle_uptake <- fixed(476.3512108268108); label("Michaelis-Menten constant of muscle glucose uptake (mg/kg)") # Table S4 Km 476
     v_l <- fixed(2.004669019320863); label("Basal maximal liver glucose uptake (mg/kg/min)") # Table S4 Vl 2.00
     v_lx <- fixed(0.043932686418002); label("Insulin-dependent increase in maximal liver glucose uptake (mg*L/kg/min/pmol)") # Table S4 Vlx 0.0439
     k_ml <- fixed(354.8519629537153); label("Michaelis-Menten constant of liver glucose uptake (mg/kg)") # Table S4 Kl 355
@@ -432,7 +432,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     # Adipocyte insulin signalling (Brannmark), as-run values from
     # multimodel.txt; Table S1 prints Brannmark 2013 values that differ for
     # k1a, k1basal, k1c, k1d, k1f, k1g, k1r, k7f and k7b (see the vignette).
-    k1a <- fixed(0.633); label("Insulin binding to IR (L/pmol/min)") # multimodel.txt k1a 0.633; Table S1 0.633141
+    k_insulin_binding <- fixed(0.633); label("Insulin binding to IR (L/pmol/min)") # multimodel.txt k1a 0.633; Table S1 0.633141
     k1basal <- fixed(0.0368); label("Basal IR phosphorylation (1/min)") # multimodel.txt k1basal 0.0368; Table S1 0.0331338
     k1c <- fixed(0.877); label("IR phosphorylation after insulin binding (1/min)") # multimodel.txt k1c 0.877; Table S1 0.876805
     k1d <- fixed(31.0); label("IR internalization (1/min)") # multimodel.txt k1d 31.0; Table S1 31.012
@@ -527,7 +527,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     ci_init <- fcin * ei_init
     kg <- ci_init / (gly_init * gly_init)
     dei_init <- ei_restr * joules
-    ei_veh <- ei_init + dei_init - (dei_init - dei_ss * joules) * (t^h1 / (t^h1 + t_half^h1))
+    ei_veh <- ei_init + dei_init - (dei_init - dei_ss * joules) * (t^h1 / (t^h1 + t50_intake_adaptation^h1))
     ei <- ei_veh * ic_top
     ci <- fcin * ei_veh
     bw <- fat + lean + (1 + 2.7) * gly + ecf
@@ -554,27 +554,27 @@ Herrgardh_2023_topiramate_qsp <- function() {
     aa <- 5 / 2 / (1 - b_empt) / dmeal
     cc_empt <- 5 / 2 / d_empt / dmeal
     egp <- (k_p1 - (k_p2 * gp + k_p3 * i_d + k_p4 * ipo)) * f_ir_egp
-    renal <- k_e1 * (gp - k_e2)
+    renal <- k_renal_extraction * (gp - threshold_renal_extraction)
     s_ins <- gamma_po * ipo
     he <- -m_5 * s_ins + m_6
     m_3 <- he * m_1 / (1 - he)
     qsto <- qsto1 + qsto2
     ra <- f_abs * ka_glucose * qgut / bw
-    k_empt <- k_min + (k_max - k_min) / 2 *
+    k_empt <- k_gastric_emptying_min + (k_gastric_emptying_max - k_gastric_emptying_min) / 2 *
       (tanh(aa * (qsto - b_empt * dmeal)) - tanh(cc_empt * (qsto - d_empt * dmeal)) + 2)
     bfe_f <- bradykinin * (be + kbf * (ins_f + ins_offset))
-    s_po <- ysec + k_sec * (egp + ra - renal - u_ii - k_1 * gp + k_2 * gt) / v_g + insulin_secretion_basal
+    s_po <- ysec + k_sec * (egp + ra - renal - u_ii - k_plasma_slow_tissue * gp + k_slow_tissue_plasma * gt) / v_g + insulin_secretion_basal
     v_mmax <- v_m + v_mx * insx
     v_lmax <- v_l + v_lx * insx
     ins_fe <- nc * (k8 * glut4m / pf + glut1 / pf + bfe_f)
     v_in <- p4 * gt * ins_fe
     v_out <- p3 * gluin
-    u_idm <- xl * (v_mmax * gt / (k_mm + gt)) / f_ir_clgi
+    u_idm <- xl * (v_mmax * gt / (km_muscle_uptake + gt)) / f_ir_clgi
     u_idl <- v_lmax * (gt / (k_ml + gt)) / f_ir_clgi
     u_idf <- xf * (v_in - v_out)
     u_id <- u_idf + u_idm + u_idl
-    d/dt(gp) <- (egp + ra - renal - u_ii - k_1 * gp + k_2 * gt) * tconv
-    d/dt(gt) <- (-u_id + k_1 * gp - k_2 * gt) * tconv
+    d/dt(gp) <- (egp + ra - renal - u_ii - k_plasma_slow_tissue * gp + k_slow_tissue_plasma * gt) * tconv
+    d/dt(gt) <- (-u_id + k_plasma_slow_tissue * gp - k_slow_tissue_plasma * gt) * tconv
     d/dt(il) <- (-m_1 * il - m_3 * il + m_2 * ip + s_ins) * tconv
     d/dt(ip) <- (-m_2 * ip - m_4 * ip + m_1 * il) * tconv
     d/dt(qsto1) <- -k_gri * qsto1 * tconv
@@ -590,7 +590,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     d/dt(insx) <- (k_i1 * (insulin - i_b) - k_i2 * insx) * tconv
 
     # ---- Cell level (Brannmark adipocyte signalling; Eqs 1-27, 78-113, 145-148) ----
-    v1a <- irm * k1a * (ins_f + 5) * 1e-3
+    v1a <- irm * k_insulin_binding * (ins_f + 5) * 1e-3
     v1basal <- k1basal * irm
     v1c <- irins * k1c
     v1d <- irp * k1d

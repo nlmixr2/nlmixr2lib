@@ -52,9 +52,9 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     "ec50r0",
     "ec50s0",
     "kcap",
+    "kgrow_susceptible",
     "pc_heart",
-    "pc_kidney",
-    "rs"
+    "pc_kidney"
   )
 
   units <- list(
@@ -137,8 +137,8 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     ec50r0 <- fixed(8.23)  ; label("Baseline EC50 of the resistant strain (mg/L)")      # Fig. 2b caption EC50R0 = 8.23; Table 1 range [6, 40] mg/L
     emax   <- fixed(2.73)  ; label("Maximum drug-induced bacterial kill rate (1/h)")    # Fig. 2b caption Emax = 2.73; Table 1 range [1.0, 10.0], labelled 1/day
     cost   <- fixed(0.16)  ; label("Metabolic cost of the resistance trait (unitless)") # Fig. 2b caption c = 0.16; Table 1 range [0.02, 0.6]
-    rs     <- fixed(1.45)  ; label("Intrinsic growth rate of susceptible strain (1/h)") # Fig. 2b caption rS = 1.45; Table 1 range [0.4, 1.5], labelled 1/day
-    rr     <- fixed(0.67)  ; label("Intrinsic growth rate of resistant strain (1/h)")   # Fig. 2b caption rR = 0.67; Table 1 range [0.1, 0.7], labelled 1/day
+    kgrow_susceptible     <- fixed(1.45)  ; label("Intrinsic growth rate of susceptible strain (1/h)") # Fig. 2b caption rS = 1.45; Table 1 range [0.4, 1.5], labelled 1/day
+    kgrow_resistant     <- fixed(0.67)  ; label("Intrinsic growth rate of resistant strain (1/h)")   # Fig. 2b caption rR = 0.67; Table 1 range [0.1, 0.7], labelled 1/day
     ku     <- fixed(0.87)  ; label("Pharmacodynamic sensitivity of EC50 to trait (unitless)") # Fig. 2b caption ku = 0.87; Table 1 range [0.2, 1.0]
     sigma  <- fixed(0.29)  ; label("Evolutionary rate of the resistance trait (1/h)")   # Fig. 2b caption sigma = 0.29; Table 1 range [0.05, 0.3], labelled 1/day
     kdeath <- fixed(0.14)  ; label("Natural death rate of both strains (1/h)")          # Fig. 2b caption d = 0.14; Table 1 range [0.05, 0.18], labelled 1/day; named kdeath (not 'd') to avoid the d/dt() parser
@@ -155,7 +155,7 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     bw   <- fixed(0.79)    ; label("Current body weight (kg)")                      # Fig. 2b caption BW = 0.79 kg
     qc   <- fixed(17.871)  ; label("Cardiac output (L/h)")                          # reconstructed from code: HR 155 bpm * SV_index 22.3 mL/m2 * BSA 0.0862 m2 / 1000 * 60 (computeHemodynamicParamsRow.m, mean, GA 25 / PNA 4 / female)
     cl   <- fixed(0.037)   ; label("Renal clearance of amikacin (L/h)")             # reconstructed from code Schwartz eGFR = 0.33 * Ht 33.7 cm / sCr 0.9 mg/dL, CL = eGFR * BSA/1.73 (representative early-preterm sCr; see Errata)
-    vdss <- fixed(0.32706) ; label("Target apparent volume of distribution (L)")    # code pickVdPerKg: 0.414 L/kg for GA <= 28 & PNA < 7; Vd = 0.414 * 0.79 kg (Hughes 2017)
+    vss_target <- fixed(0.32706) ; label("Target apparent volume of distribution (L)")    # code pickVdPerKg: 0.414 L/kg for GA <= 28 & PNA < 7; Vd = 0.414 * 0.79 kg (Hughes 2017)
     pc_heart   <- fixed(0.25)    ; label("Heart-to-blood partition coefficient (unitless)")  # deposited code PartitionCoefficientHearth default 0.25 (runProject.m); negligible effect on serum Cc because Pr is recalibrated to Vdss (Errata)
     pc_kidney   <- fixed(0.30)    ; label("Kidney-to-blood partition coefficient (unitless)") # deposited code PartitionCoefficientKidney default 0.30 (runProject.m)
   })
@@ -180,7 +180,7 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     # Remainder partition coefficient fit to reproduce the apparent volume
     # of distribution (Methods): Pr = max((Vdss - Vb - Ph*Vh - Pk*Vk)/Vr,
     # 0.05). The 0.05 floor is inactive for this neonate (Pr ~ 0.31).
-    Pr <- (vdss - Vb - pc_heart * Vh - pc_kidney * Vk) / Vr
+    Pr <- (vss_target - Vb - pc_heart * Vh - pc_kidney * Vk) / Vr
 
     # Concentrations from amounts.
     Cb <- central / Vb
@@ -211,12 +211,12 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     #    against its trait-raised effective EC50 (ECr) and a growth cost.
     # ===================================================================
     d/dt(utrait) <- sigma * (
-      -rr * cost * exp(-cost * utrait) * (1 - (nr + ars * ns) / kcap) +
+      -kgrow_resistant * cost * exp(-cost * utrait) * (1 - (nr + ars * ns) / kcap) +
         emax * Cf * ec50r0 * ku * exp(ku * utrait) / ((ECr + Cf)^2)
     )
-    d/dt(ns) <- (rs * (1 - (ns + asr * nr) / kcap) -
+    d/dt(ns) <- (kgrow_susceptible * (1 - (ns + asr * nr) / kcap) -
       emax * Cf / (ec50s0 + Cf) - kdeath) * ns
-    d/dt(nr) <- (rr * exp(-cost * utrait) * (1 - (nr + ars * ns) / kcap) -
+    d/dt(nr) <- (kgrow_resistant * exp(-cost * utrait) * (1 - (nr + ars * ns) / kcap) -
       emax * Cf / (ECr + Cf) - kdeath) * nr
 
     # ===================================================================

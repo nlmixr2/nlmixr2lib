@@ -165,7 +165,7 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     fq_mammary <- fixed(0.0649) ; label("Mammary blood flow, fraction of cardiac output (fraction)")   # Table S2 dairy sheep Qmammaries = 6.49 %CO
     qurine   <- fixed(0.115)   ; label("Urine production rate (L/h)")                             # Table S2 dairy sheep Qurine = 0.115 (Marsden et al. 2020)
     qbile    <- fixed(0.00044) ; label("Bile formation rate per body weight (L/h/kg)")           # Table S2 dairy sheep Qbile = 0.00044 (Heath et al. 1970)
-    qmilk    <- fixed(0.054)   ; label("Milk production rate (L/h)")                              # Table S2 dairy sheep Qmilk = 0.054 (Sinclair et al. 2010 and others)
+    q_milk    <- fixed(0.054)   ; label("Milk production rate (L/h)")                              # Table S2 dairy sheep Qmilk = 0.054 (Sinclair et al. 2010 and others)
 
     # --- Growth (unified Richards curve at d = 0; Table 1, sheep) --------
     # Sheep use d = 0, where the unified Richards curve reduces to the
@@ -257,7 +257,7 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     curine <- urine / vurine
     reabs <- jmax / (km + curine) * curine * (bw / 70)^0.75
 
-    vmilk <- qmilk * 1
+    vmilk <- q_milk * 1
     cmilk <- milk / vmilk
 
     # Mass-balance ODE system (Table S1). Oral exposure enters lumen.
@@ -272,12 +272,12 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     d/dt(heart)   <- qheart * (cart - cvheart)
     d/dt(lung)    <- qlung * (cart - cvlung)
     d/dt(muscle)  <- qmuscle * (cart - cvmuscle)
-    d/dt(mammary) <- qmammary * (cart - cvmammary) - qmilk * cmammary
+    d/dt(mammary) <- qmammary * (cart - cvmammary) - q_milk * cmammary
     d/dt(kidney)  <- qkidney * (cart - cvkidney) - clrenal * bw * (cv / bpr) * fup + reabs
     d/dt(urine)   <- clrenal * bw * (cv / bpr) * fup - reabs - curine * qurine
     d/dt(urineex) <- curine * qurine
-    d/dt(milk)    <- qmilk * cmammary - qmilk * cmilk
-    d/dt(milkex)  <- qmilk * cmilk
+    d/dt(milk)    <- q_milk * cmammary - q_milk * cmilk
+    d/dt(milkex)  <- q_milk * cmilk
     d/dt(central) <- venousret - qsum * cart
 
     # Outputs. Cc is plasma concentration (blood pool concentration / BP).

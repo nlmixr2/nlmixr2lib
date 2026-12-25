@@ -315,7 +315,7 @@ Li_2021_corticosterone_rodent_qsp <- function() {
     # =====================================================================
 
     # --- Light input and VIP coupling into the SCN core (Eq. 2, 9).
-    vl <- fixed(0.25) ; label("Light sensitivity of the SCN core, coupling strength (unitless)")  # Table 1 #8 vl(*) = 0.25; code link(1) = 0.25
+    light_sensitivity <- fixed(0.25) ; label("Light sensitivity of the SCN core, coupling strength (unitless)")  # Table 1 #8 vl(*) = 0.25; code link(1) = 0.25
     kl <- fixed(50) ; label("Michaelis constant of the light input, relative to daytime LIGHT = 1 (unitless)")  # Table 1 #9 Kl(*) = 50; code K_l = 2 with lis = 0.04 is the same saturation (0.04/2.04 = 1/51)
     vc1 <- fixed(0.1) ; label("VIP coupling strength in the core (unitless)")  # Table 1 #4 vc1(*) = 0.1; code pin3(4)
     cm <- fixed(1) ; label("Hill coefficient of the VIP activation in the core (unitless)")  # Table 1 #5 cm(*) = 1; code pin3(5)
@@ -330,7 +330,7 @@ Li_2021_corticosterone_rodent_qsp <- function() {
     pm <- fixed(8) ; label("Core Hill coefficient of Per/Cry transcription inhibition (unitless)")  # Table 1 #6 pm = 8; code po = 8
     k1dm <- fixed(0.1224) ; label("Core Per/Cry mRNA degradation rate (1/h)")  # Table 1 #7 k1dm = 0.12; code 0.12 x 1.02 = 0.1224
     k2bm <- fixed(0.306) ; label("Core PER/CRY complex formation rate (1/(nM*h))")  # Table 1 #10 k2bm = 0.31; code 0.3 x 1.02 = 0.306
-    qm <- fixed(2) ; label("Core number of PER/CRY complex-forming subunits (unitless)")  # Table 1 #11 qm = 2; code qo = 2
+    n_subunits_core <- fixed(2) ; label("Core number of PER/CRY complex-forming subunits (unitless)")  # Table 1 #11 qm = 2; code qo = 2
     k2dm <- fixed(0.051) ; label("Core cytoplasmic PER/CRY degradation rate (1/h)")  # Table 1 #12 k2dm = 0.05; code 0.05 x 1.02 = 0.051
     k2tm <- fixed(0.2448) ; label("Core PER/CRY nuclear import rate (1/h)")  # Table 1 #13 k2tm = 0.24; code 0.24 x 1.02 = 0.2448
     k3tm <- fixed(0.0204) ; label("Core PER/CRY nuclear export rate (1/h)")  # Table 1 #14 k3tm = 0.02; code 0.02 x 1.02 = 0.0204
@@ -364,7 +364,7 @@ Li_2021_corticosterone_rodent_qsp <- function() {
     pe <- fixed(8) ; label("Shell Hill coefficient of Per/Cry transcription inhibition (unitless)")  # code pe = po = 8; Table 1 #35 prints pe = 9 (see vignette)
     k1de <- fixed(0.12432) ; label("Shell Per/Cry mRNA degradation rate, before the time scale sc1 (1/h)")  # code 0.12 x 1.036; Table 1 #36 k1de = 0.14 (x sc1)
     k2be <- fixed(0.3108) ; label("Shell PER/CRY complex formation rate, before the time scale sc2 (1/(nM*h))")  # code 0.3 x 1.036; Table 1 #37 k2be = 0.34 (x sc2)
-    qe <- fixed(2) ; label("Shell number of PER/CRY complex-forming subunits (unitless)")  # Table 1 #38 qe = 2; code qo = 2
+    n_subunits_shell <- fixed(2) ; label("Shell number of PER/CRY complex-forming subunits (unitless)")  # Table 1 #38 qe = 2; code qo = 2
     k2de <- fixed(0.0518) ; label("Shell cytoplasmic PER/CRY degradation rate, before the time scale sc2 (1/h)")  # code 0.05 x 1.036; Table 1 #39 k2de = 0.06 (x sc2)
     k2te <- fixed(0.24864) ; label("Shell PER/CRY nuclear import rate, before the time scale sc2/sc3 (1/h)")  # code 0.24 x 1.036; Table 1 #40 k2te = 0.27 (x sc2)
     k3te <- fixed(0.02072) ; label("Shell PER/CRY nuclear export rate, before the time scale sc2/sc3 (1/h)")  # code 0.02 x 1.036; Table 1 #41 k3te = 0.02
@@ -424,13 +424,13 @@ Li_2021_corticosterone_rodent_qsp <- function() {
 
   model({
     # Light input (Eq. 1 and the saturable photoreceptor term of Eq. 2).
-    light_drive <- vl * LIGHT / (LIGHT + kl)
+    light_drive <- light_sensitivity * LIGHT / (LIGHT + kl)
 
     # SCN core clock (Eqs. 2-8) and VIP release (Eq. 9).
     d/dt(per_cry_mrna_core) <- v1bm * (clock_bmal1_core + vc1 * vip^cm) /
       (k1bm * (1 + (nuc_per_cry_core / k1im)^pm) + clock_bmal1_core + vc1 * vip^cm) -
       k1dm * per_cry_mrna_core + light_drive
-    d/dt(per_cry_core) <- k2bm * per_cry_mrna_core^qm - k2dm * per_cry_core -
+    d/dt(per_cry_core) <- k2bm * per_cry_mrna_core^n_subunits_core - k2dm * per_cry_core -
       k2tm * per_cry_core + k3tm * nuc_per_cry_core
     d/dt(nuc_per_cry_core) <- k2tm * per_cry_core - k3tm * nuc_per_cry_core - k3dm * nuc_per_cry_core
     d/dt(bmal1_mrna_core) <- v4bm * nuc_per_cry_core^rm / (k4bm + nuc_per_cry_core^rm) - k4dm * bmal1_mrna_core
@@ -445,7 +445,7 @@ Li_2021_corticosterone_rodent_qsp <- function() {
     d/dt(per_cry_mrna_shell) <- sc1 * (v1be * (clock_bmal1_shell + vc2 * vip^ce) /
       (k1be * (1 + (nuc_per_cry_shell / k1ie)^pe) + clock_bmal1_shell + vc2 * vip^ce) -
       k1de * per_cry_mrna_shell)
-    d/dt(per_cry_shell) <- sc2 * (k2be * per_cry_mrna_shell^qe - k2de * per_cry_shell -
+    d/dt(per_cry_shell) <- sc2 * (k2be * per_cry_mrna_shell^n_subunits_shell - k2de * per_cry_shell -
       k2te * per_cry_shell + k3te * nuc_per_cry_shell)
     d/dt(nuc_per_cry_shell) <- sc3 * (k2te * per_cry_shell - k3te * nuc_per_cry_shell - k3de * nuc_per_cry_shell)
     d/dt(bmal1_mrna_shell) <- sc4 * (v4be * nuc_per_cry_shell^re / (k4be + nuc_per_cry_shell^re) -

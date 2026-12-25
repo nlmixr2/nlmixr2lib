@@ -303,7 +303,7 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     k_28 <- 0.01; label("Reverse ratio of PI3K activation on the receptor; SBML rate-law form (unitless)") # Table S2 'k_28' = 0.01 (SBML file value 0)
     k29 <- 13520; label("PI3K*-ErbB2/3 dissociation rate constant (1/s)") # Table S2 'k29' = 13520
     k_29 <- 0.01; label("PI3K* re-binding to pE23H rate constant (1/(nM*s))") # Table S2 'k_29' = 0.01 (SBML file value 0)
-    k30 <- 900; label("PI3K* inactivation rate constant (1/s)") # Table S2 'V30' = 900
+    k_inactivation_pi3k <- 900; label("PI3K* inactivation rate constant (1/s)") # Table S2 'V30' = 900
     lk31 <- log(0.03); label("PI3K* and PIP2 binding rate constant, k31; log 1/(nM*s) (1/s)") # Table S2 'k31' = 0.03
     k_d31 <- 100; label("PI3K*-PIP2 dissociation constant (nM)") # Table S2 'K_d31' = 100
     k55 <- 30; label("PIP2 phosphorylation by PI3K* rate constant (1/s)") # Table S2 'k55' = 30
@@ -426,7 +426,7 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     v27 <- k27 * (e23hp * pi3k - kd_27 * e23hp_pi3k) # V27 / R23
     v28 <- k28 * (e23hp_pi3k - k_28 * e23hp_pi3ka) # V28 / R24 (SBML form; see vignette)
     v29 <- k29 * e23hp_pi3ka - k_29 * e23hp * pi3ka # V29 / R25
-    v30 <- k30 * pi3ka # V30 / R26
+    v30 <- k_inactivation_pi3k * pi3ka # V30 / R26
     v31 <- k31 * (pi2 * pi3ka - k_d31 * pi3ka_pi) # V31 / R27_1
     v55 <- k55 * pi3ka_pi # V55 / R41
     v56 <- k56 * pi3ka_pip3 # V56 / R42

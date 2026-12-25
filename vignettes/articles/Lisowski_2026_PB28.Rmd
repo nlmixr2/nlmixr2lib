@@ -264,19 +264,19 @@ ggplot(plot_via, aes(CONC_PB28_UM, viability)) +
 
 ```{r via-checks}
 a_of <- function(c_) sim_via$viability[which.min(abs(sim_via$CONC_PB28_UM - c_))]
-amax <- 109.25
+viability_max <- 109.25
 stopifnot(
   # Untreated control returns the upper plateau Amax.
-  abs(a_of(0) - amax) / amax < 1e-6,
+  abs(a_of(0) - viability_max) / viability_max < 1e-6,
   # Half-maximal viability at CC50 = 11.305 uM.
-  abs(a_of(11.305) - amax / 2) / (amax / 2) < 0.02,
+  abs(a_of(11.305) - viability_max / 2) / (viability_max / 2) < 0.02,
   # At or above control up to 5 uM (steep Hill, CC50 above the antiviral
   # test range), consistent with the paper assuming PB28 does not affect
   # viability in that range.
-  a_of(5) > 0.95 * amax,
+  a_of(5) > 0.95 * viability_max,
   # Monotone decline into deep suppression well above CC50.
   a_of(0) > a_of(11.305), a_of(11.305) > a_of(50),
-  a_of(50) < 0.05 * amax
+  a_of(50) < 0.05 * viability_max
 )
 ```
 

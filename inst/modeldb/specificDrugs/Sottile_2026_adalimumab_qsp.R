@@ -228,7 +228,7 @@ Sottile_2026_adalimumab_qsp <- function() {
     md <- fixed(0.2); label("Resting APC death rate mu_D (1/day)")  # Table G (mu_D = 0.2 (day)^-1)
     md1 <- fixed(0.75); label("Mature APC death rate mu_D1 (1/day)")  # Table G (mu_D1 = 0.75 (day)^-1)
     alpha1 <- fixed(0.5); label("APC maturation rate alpha_1 (1/day)")  # Table G (alpha_1 = 0.5 (day)^-1)
-    KD0 <- fixed(50000); label("APC carrying capacity KD (cells/mL)")  # Table G (KD = 50000 cells/mL)
+    capacity_apc <- fixed(50000); label("APC carrying capacity KD (cells/mL)")  # Table G (KD = 50000 cells/mL)
     aapc_u <- fixed(0.025); label("Rate of APC loading with antigen (adalimumab) (mL/(ug*day))")  # Table G (alpha_APC|U = 0.025 for ADA-pos; 0.01 for transient)
 
     # ---- CD4+ T lymphocytes (Table I; ADA-high defaults) ----
@@ -328,7 +328,7 @@ Sottile_2026_adalimumab_qsp <- function() {
     d/dt(ADA) <- pa * Ps + pa * P - d_ada * ADA
 
     # --- antigen-presenting cells ---
-    d/dt(D0) <- md * KD0 * (1 - D0 / KD0) - aapc_u * D0 * central -
+    d/dt(D0) <- md * capacity_apc * (1 - D0 / capacity_apc) - aapc_u * D0 * central -
       mtx_on_apc * phiApc
     d/dt(Dstar) <- aapc_u * D0 * central -
       alpha1 / c10 * (1 + tnfFactor) * Dstar
@@ -388,7 +388,7 @@ Sottile_2026_adalimumab_qsp <- function() {
     mtx(0) <- 0
     TNFa(0) <- km_tnf
     ADA(0) <- 0
-    D0(0) <- KD0
+    D0(0) <- capacity_apc
     Dstar(0) <- 0
     D1(0) <- 0
     H0(0) <- k_h0

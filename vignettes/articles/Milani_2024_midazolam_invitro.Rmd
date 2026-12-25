@@ -425,19 +425,19 @@ fig3_theta <- c(
   lfu_apical = 0, lfu_basolateral = 0, lkev_apical = -Inf, lkev_liver = -Inf
 )
 fig3_designs <- bind_rows(
-  data.frame(panel = "(a) Transwell format", sa = c(0.143, 0.33, 1.12, 4.67), v_apical = c(75, 100, 500, 1500)),
-  data.frame(panel = "(b) apical volume", sa = 1.12, v_apical = 500 * c(0.33, 0.5, 1, 2, 3))
+  data.frame(panel = "(a) Transwell format", sa_transwell = c(0.143, 0.33, 1.12, 4.67), v_apical = c(75, 100, 500, 1500)),
+  data.frame(panel = "(b) apical volume", sa_transwell = 1.12, v_apical = 500 * c(0.33, 0.5, 1, 2, 3))
 )
 grid3 <- sort(unique(c(seq(0, 96 * 60, by = 30), c(0.5, 1, 2, 4, 8, 24, 48) * 60)))
 fig3 <- bind_rows(lapply(seq_len(nrow(fig3_designs)), function(i) {
   d <- fig3_designs[i, ]
   out <- rxode2::rxSolve(
     mod_typ, make_events(1, grid3, amt = 10 * d$v_apical),
-    params = c(fig3_theta, sa = d$sa, v_apical = d$v_apical),
+    params = c(fig3_theta, sa_transwell = d$sa_transwell, v_apical = d$v_apical),
     useLinCmt = FALSE, returnType = "data.frame"
   )
   out$panel <- d$panel
-  out$design <- sprintf("SA %.3g cm^2, V %.0f uL", d$sa, d$v_apical)
+  out$design <- sprintf("SA %.3g cm^2, V %.0f uL", d$sa_transwell, d$v_apical)
   out$v_apical <- d$v_apical
   out
 }))

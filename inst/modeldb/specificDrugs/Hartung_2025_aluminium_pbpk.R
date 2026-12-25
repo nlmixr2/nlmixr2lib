@@ -288,7 +288,7 @@ Hartung_2025_aluminium_pbpk <- function() {
 
     # Unit multipliers (typical value 1, fixed) carrying the newborn-baseline
     # and adjuvant-duration log-normal IIV so each eta pairs with a parameter.
-    lbl <- fixed(log(1))
+    lf_baseline_newborn <- fixed(log(1))
     label("Log newborn-baseline multiplier (unitless)")   # MLXTRAN Mix0iiv typical = 1
     ltk0 <- fixed(log(1))
     label("Log adjuvant zero-order duration multiplier (unitless)")   # MLXTRAN Tk0_* typical IIV multiplier
@@ -301,7 +301,7 @@ Hartung_2025_aluminium_pbpk <- function() {
     etalbeta ~ 0.20744   # omega_beta = 0.455459 (SD, logNormal)
     etalgfrh ~ 0.18998   # omega_GFRH = 0.435868 (SD, logNormal)
     etalgfrr ~ 0.74651   # omega_GFRR = 0.864010 (SD, logNormal)
-    etalbl ~ 0.36   # correlated newborn-baseline factor, SD 0.6 (MLXTRAN Mix0iiv)
+    etalf_baseline_newborn ~ 0.36   # correlated newborn-baseline factor, SD 0.6 (MLXTRAN Mix0iiv)
     etaltk0 ~ 0.25   # adjuvant zero-order duration, SD 0.5 (MLXTRAN Tk0_* iiv)
 
     # ===== Residual error: additive on log-predicted amount (constant error) =====
@@ -622,7 +622,7 @@ Hartung_2025_aluminium_pbpk <- function() {
     # Typical amounts (ug) at the newborn physiology (MLXTRAN lines 152-159);
     # rbl = exp(etalbl) is the shared correlated log-normal factor (SD 0.6).
     # ======================================================================
-    rbl <- NEWBORN_AL_BL * (1 - SPECIES_RAT) * exp(lbl + etalbl)
+    rbl <- NEWBORN_AL_BL * (1 - SPECIES_RAT) * exp(lf_baseline_newborn + etalf_baseline_newborn)
     blood_mix(0) <- 0.909 * rbl
     liver(0) <- 64.56 * rbl
     spleen(0) <- 4.487 * rbl

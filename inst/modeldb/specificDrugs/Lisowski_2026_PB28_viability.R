@@ -79,7 +79,7 @@ Lisowski_2026_PB28_viability <- function() {
     # -------------------------------------------------------------------
     amin <- fixed(0)
     label("Lower viability plateau Amin, at high PB28 (%)") # Table 1 Amin = 0 (fixed)
-    lamax <- log(109.25)
+    lviability_max <- log(109.25)
     label("Upper viability plateau Amax, untreated (%)") # Table 1 Amax = 109.25; 95% CI [107.40, 110.99]
     lcc50 <- log(11.305)
     label("PB28 half-maximum cytotoxic/cytostatic concentration CC50 (uM)") # Table 1 CC50 = 11.305; 95% CI [10.030, 16.023]
@@ -88,7 +88,7 @@ Lisowski_2026_PB28_viability <- function() {
   })
 
   model({
-    amax <- exp(lamax)
+    viability_max <- exp(lviability_max)
     cc50 <- exp(lcc50)
 
     # Static applied PB28 concentration (0 for the untreated control).
@@ -100,6 +100,6 @@ Lisowski_2026_PB28_viability <- function() {
     # the untreated control C = 0 returns the upper plateau Amax without an
     # undefined log10(0).
     ratio <- (pb28 / cc50)^hill
-    viability <- amin + (amax - amin) / (1 + ratio)
+    viability <- amin + (viability_max - amin) / (1 + ratio)
   })
 }

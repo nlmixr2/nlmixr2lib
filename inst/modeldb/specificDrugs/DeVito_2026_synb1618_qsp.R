@@ -155,8 +155,8 @@ DeVito_2026_synb1618_qsp <- function() {
 
   ini({
     # ---- Gastrointestinal transit rate constants (DeVito 2026 Table 1) ----
-    k_e <- fixed(0.984); label("Gastric emptying rate constant, Ke (1/h)") # Table 1, row Ke = 0.984 h^-1 (ref 79)
-    k_t <- fixed(2.069); label("Small intestinal transit rate constant, Kt (1/h)") # Table 1, row Kt = 2.069 h^-1 (ref 33)
+    k_gastric_emptying <- fixed(0.984); label("Gastric emptying rate constant, Ke (1/h)") # Table 1, row Ke = 0.984 h^-1 (ref 79)
+    k_small_intestine_transit <- fixed(2.069); label("Small intestinal transit rate constant, Kt (1/h)") # Table 1, row Kt = 2.069 h^-1 (ref 33)
     k_ct <- fixed(0.086); label("Colonic transit rate constant, Kct = 3 / 35 h (1/h)") # Table 1, row Kct = 0.086 h^-1 (ref 64)
 
     # ---- Phe, TCA, and SYNB1618 PAL parameters (DeVito 2026 Table 4) ------
@@ -196,9 +196,9 @@ DeVito_2026_synb1618_qsp <- function() {
     # ---- Stomach (Table 5, Eq. 30) ----------------------------------------
     phe_s_uM <- max(phe_stomach, 0) / v_stomach
     f_s <- vmax_pal * max(probiotic_stomach, 0) * phe_s_uM / (km_pal + phe_s_uM)
-    d/dt(phe_stomach) <- -k_e * phe_stomach - f_s
-    d/dt(tca_stomach) <- f_s - k_e * tca_stomach
-    d/dt(probiotic_stomach) <- -k_e * probiotic_stomach
+    d/dt(phe_stomach) <- -k_gastric_emptying * phe_stomach - f_s
+    d/dt(tca_stomach) <- f_s - k_gastric_emptying * tca_stomach
+    d/dt(probiotic_stomach) <- -k_gastric_emptying * probiotic_stomach
 
     # ---- Small intestine compartments 1-7 (Table 5, Eq. 30) ---------------
     # Dynamic beta_i = JBL / JAP per Hu & Borchardt (1992) / Mays & Nair (2021).
@@ -209,9 +209,9 @@ DeVito_2026_synb1618_qsp <- function() {
     jbl_1 <- fe_bl * cinter_1 - j_bl_in
     beta_1 <- ifelse(jap_1 > 1e-12, max(jbl_1 / jap_1, 0), 0)
     f_si1 <- vmax_pal * max(probiotic_si1, 0) * phe_si1_uM / (km_pal + phe_si1_uM)
-    d/dt(phe_si1) <- k_e * phe_stomach - k_t * phe_si1 - beta_1 * ka_phe_si * phe_si1 - f_si1
-    d/dt(tca_si1) <- k_e * tca_stomach + f_si1 - k_t * tca_si1 - ka_tca_si * tca_si1
-    d/dt(probiotic_si1) <- k_e * probiotic_stomach - k_t * probiotic_si1
+    d/dt(phe_si1) <- k_gastric_emptying * phe_stomach - k_small_intestine_transit * phe_si1 - beta_1 * ka_phe_si * phe_si1 - f_si1
+    d/dt(tca_si1) <- k_gastric_emptying * tca_stomach + f_si1 - k_small_intestine_transit * tca_si1 - ka_tca_si * tca_si1
+    d/dt(probiotic_si1) <- k_gastric_emptying * probiotic_stomach - k_small_intestine_transit * probiotic_si1
 
     phe_si2_uM <- max(phe_si2, 0) / v_small_intestine
     clum_2 <- phe_si2_uM / 1000
@@ -220,9 +220,9 @@ DeVito_2026_synb1618_qsp <- function() {
     jbl_2 <- fe_bl * cinter_2 - j_bl_in
     beta_2 <- ifelse(jap_2 > 1e-12, max(jbl_2 / jap_2, 0), 0)
     f_si2 <- vmax_pal * max(probiotic_si2, 0) * phe_si2_uM / (km_pal + phe_si2_uM)
-    d/dt(phe_si2) <- k_t * (phe_si1 - phe_si2) - beta_2 * ka_phe_si * phe_si2 - f_si2
-    d/dt(tca_si2) <- k_t * (tca_si1 - tca_si2) + f_si2 - ka_tca_si * tca_si2
-    d/dt(probiotic_si2) <- k_t * (probiotic_si1 - probiotic_si2)
+    d/dt(phe_si2) <- k_small_intestine_transit * (phe_si1 - phe_si2) - beta_2 * ka_phe_si * phe_si2 - f_si2
+    d/dt(tca_si2) <- k_small_intestine_transit * (tca_si1 - tca_si2) + f_si2 - ka_tca_si * tca_si2
+    d/dt(probiotic_si2) <- k_small_intestine_transit * (probiotic_si1 - probiotic_si2)
 
     phe_si3_uM <- max(phe_si3, 0) / v_small_intestine
     clum_3 <- phe_si3_uM / 1000
@@ -231,9 +231,9 @@ DeVito_2026_synb1618_qsp <- function() {
     jbl_3 <- fe_bl * cinter_3 - j_bl_in
     beta_3 <- ifelse(jap_3 > 1e-12, max(jbl_3 / jap_3, 0), 0)
     f_si3 <- vmax_pal * max(probiotic_si3, 0) * phe_si3_uM / (km_pal + phe_si3_uM)
-    d/dt(phe_si3) <- k_t * (phe_si2 - phe_si3) - beta_3 * ka_phe_si * phe_si3 - f_si3
-    d/dt(tca_si3) <- k_t * (tca_si2 - tca_si3) + f_si3 - ka_tca_si * tca_si3
-    d/dt(probiotic_si3) <- k_t * (probiotic_si2 - probiotic_si3)
+    d/dt(phe_si3) <- k_small_intestine_transit * (phe_si2 - phe_si3) - beta_3 * ka_phe_si * phe_si3 - f_si3
+    d/dt(tca_si3) <- k_small_intestine_transit * (tca_si2 - tca_si3) + f_si3 - ka_tca_si * tca_si3
+    d/dt(probiotic_si3) <- k_small_intestine_transit * (probiotic_si2 - probiotic_si3)
 
     phe_si4_uM <- max(phe_si4, 0) / v_small_intestine
     clum_4 <- phe_si4_uM / 1000
@@ -242,9 +242,9 @@ DeVito_2026_synb1618_qsp <- function() {
     jbl_4 <- fe_bl * cinter_4 - j_bl_in
     beta_4 <- ifelse(jap_4 > 1e-12, max(jbl_4 / jap_4, 0), 0)
     f_si4 <- vmax_pal * max(probiotic_si4, 0) * phe_si4_uM / (km_pal + phe_si4_uM)
-    d/dt(phe_si4) <- k_t * (phe_si3 - phe_si4) - beta_4 * ka_phe_si * phe_si4 - f_si4
-    d/dt(tca_si4) <- k_t * (tca_si3 - tca_si4) + f_si4 - ka_tca_si * tca_si4
-    d/dt(probiotic_si4) <- k_t * (probiotic_si3 - probiotic_si4)
+    d/dt(phe_si4) <- k_small_intestine_transit * (phe_si3 - phe_si4) - beta_4 * ka_phe_si * phe_si4 - f_si4
+    d/dt(tca_si4) <- k_small_intestine_transit * (tca_si3 - tca_si4) + f_si4 - ka_tca_si * tca_si4
+    d/dt(probiotic_si4) <- k_small_intestine_transit * (probiotic_si3 - probiotic_si4)
 
     phe_si5_uM <- max(phe_si5, 0) / v_small_intestine
     clum_5 <- phe_si5_uM / 1000
@@ -253,9 +253,9 @@ DeVito_2026_synb1618_qsp <- function() {
     jbl_5 <- fe_bl * cinter_5 - j_bl_in
     beta_5 <- ifelse(jap_5 > 1e-12, max(jbl_5 / jap_5, 0), 0)
     f_si5 <- vmax_pal * max(probiotic_si5, 0) * phe_si5_uM / (km_pal + phe_si5_uM)
-    d/dt(phe_si5) <- k_t * (phe_si4 - phe_si5) - beta_5 * ka_phe_si * phe_si5 - f_si5
-    d/dt(tca_si5) <- k_t * (tca_si4 - tca_si5) + f_si5 - ka_tca_si * tca_si5
-    d/dt(probiotic_si5) <- k_t * (probiotic_si4 - probiotic_si5)
+    d/dt(phe_si5) <- k_small_intestine_transit * (phe_si4 - phe_si5) - beta_5 * ka_phe_si * phe_si5 - f_si5
+    d/dt(tca_si5) <- k_small_intestine_transit * (tca_si4 - tca_si5) + f_si5 - ka_tca_si * tca_si5
+    d/dt(probiotic_si5) <- k_small_intestine_transit * (probiotic_si4 - probiotic_si5)
 
     phe_si6_uM <- max(phe_si6, 0) / v_small_intestine
     clum_6 <- phe_si6_uM / 1000
@@ -264,9 +264,9 @@ DeVito_2026_synb1618_qsp <- function() {
     jbl_6 <- fe_bl * cinter_6 - j_bl_in
     beta_6 <- ifelse(jap_6 > 1e-12, max(jbl_6 / jap_6, 0), 0)
     f_si6 <- vmax_pal * max(probiotic_si6, 0) * phe_si6_uM / (km_pal + phe_si6_uM)
-    d/dt(phe_si6) <- k_t * (phe_si5 - phe_si6) - beta_6 * ka_phe_si * phe_si6 - f_si6
-    d/dt(tca_si6) <- k_t * (tca_si5 - tca_si6) + f_si6 - ka_tca_si * tca_si6
-    d/dt(probiotic_si6) <- k_t * (probiotic_si5 - probiotic_si6)
+    d/dt(phe_si6) <- k_small_intestine_transit * (phe_si5 - phe_si6) - beta_6 * ka_phe_si * phe_si6 - f_si6
+    d/dt(tca_si6) <- k_small_intestine_transit * (tca_si5 - tca_si6) + f_si6 - ka_tca_si * tca_si6
+    d/dt(probiotic_si6) <- k_small_intestine_transit * (probiotic_si5 - probiotic_si6)
 
     phe_si7_uM <- max(phe_si7, 0) / v_small_intestine
     clum_7 <- phe_si7_uM / 1000
@@ -275,16 +275,16 @@ DeVito_2026_synb1618_qsp <- function() {
     jbl_7 <- fe_bl * cinter_7 - j_bl_in
     beta_7 <- ifelse(jap_7 > 1e-12, max(jbl_7 / jap_7, 0), 0)
     f_si7 <- vmax_pal * max(probiotic_si7, 0) * phe_si7_uM / (km_pal + phe_si7_uM)
-    d/dt(phe_si7) <- k_t * (phe_si6 - phe_si7) - beta_7 * ka_phe_si * phe_si7 - f_si7
-    d/dt(tca_si7) <- k_t * (tca_si6 - tca_si7) + f_si7 - ka_tca_si * tca_si7
-    d/dt(probiotic_si7) <- k_t * (probiotic_si6 - probiotic_si7)
+    d/dt(phe_si7) <- k_small_intestine_transit * (phe_si6 - phe_si7) - beta_7 * ka_phe_si * phe_si7 - f_si7
+    d/dt(tca_si7) <- k_small_intestine_transit * (tca_si6 - tca_si7) + f_si7 - ka_tca_si * tca_si7
+    d/dt(probiotic_si7) <- k_small_intestine_transit * (probiotic_si6 - probiotic_si7)
 
     # ---- Colon compartments 1-3 (Table 5, Eq. 30) -------------------------
     phe_co1_uM <- max(phe_co1, 0) / vol_co1
     f_co1 <- vmax_pal * max(probiotic_co1, 0) * phe_co1_uM / (km_pal + phe_co1_uM)
-    d/dt(phe_co1) <- k_t * phe_si7 - k_ct * phe_co1 - f_co1
-    d/dt(tca_co1) <- k_t * tca_si7 + f_co1 - (k_ct + ka_tca_co) * tca_co1
-    d/dt(probiotic_co1) <- k_t * probiotic_si7 - k_ct * probiotic_co1
+    d/dt(phe_co1) <- k_small_intestine_transit * phe_si7 - k_ct * phe_co1 - f_co1
+    d/dt(tca_co1) <- k_small_intestine_transit * tca_si7 + f_co1 - (k_ct + ka_tca_co) * tca_co1
+    d/dt(probiotic_co1) <- k_small_intestine_transit * probiotic_si7 - k_ct * probiotic_co1
 
     phe_co2_uM <- max(phe_co2, 0) / vol_co2
     f_co2 <- vmax_pal * max(probiotic_co2, 0) * phe_co2_uM / (km_pal + phe_co2_uM)

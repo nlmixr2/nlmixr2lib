@@ -155,8 +155,8 @@ solve_ss_cbody <- function(dose_daily, params = th) {
   ke <- params[["ke_hep"]]
   ka <- params[["ka_lipid"]]
   kh <- params[["k_half"]]
-  fmin <- params[["f_min"]]
-  fmax <- params[["f_max"]]
+  fmin <- params[["f_liver_min"]]
+  fmax <- params[["f_liver_max"]]
   # intake = c * [ka + (ke - ka) * (fmin + (fmax - fmin) * c / (kh + c))]
   # Multiply through by (kh + c): A*c^2 + B*c + D = 0
   A <- ka + (ke - ka) * fmax
@@ -166,7 +166,7 @@ solve_ss_cbody <- function(dose_daily, params = th) {
 }
 
 cbody_ss <- solve_ss_cbody(th[["dose_daily"]])
-hf_ss <- th[["f_min"]] + (th[["f_max"]] - th[["f_min"]]) * cbody_ss / (th[["k_half"]] + cbody_ss)
+hf_ss <- th[["f_liver_min"]] + (th[["f_liver_max"]] - th[["f_liver_min"]]) * cbody_ss / (th[["k_half"]] + cbody_ss)
 ca_ss <- (cbody_ss / th[["fvol_adipose"]]) * (1 - hf_ss)
 flux_in <- th[["dose_daily"]] * 30 * th[["f_ab"]] / 1000
 flux_hep <- th[["ke_hep"]] * cbody_ss * hf_ss
@@ -252,7 +252,7 @@ half-life shortens dramatically at high body burdens.
 
 ```{r nonlinearity}
 grid_cb <- 10^seq(-1, 3.5, length.out = 200)
-hf_grid <- th[["f_min"]] + (th[["f_max"]] - th[["f_min"]]) * grid_cb / (th[["k_half"]] + grid_cb)
+hf_grid <- th[["f_liver_min"]] + (th[["f_liver_max"]] - th[["f_liver_min"]]) * grid_cb / (th[["k_half"]] + grid_cb)
 k_eff_mo <- th[["ke_hep"]] * hf_grid + th[["ka_lipid"]] * (1 - hf_grid)
 t_half_yr <- log(2) / k_eff_mo / 12
 
@@ -465,8 +465,8 @@ efsa_params <- c(
   ke_hep = 0.05,
   ka_lipid = 0.0025,
   k_half = 100,
-  f_min = 0.01,
-  f_max = 0.70,
+  f_liver_min = 0.01,
+  f_liver_max = 0.70,
   f_ab = 0.97
 )
 

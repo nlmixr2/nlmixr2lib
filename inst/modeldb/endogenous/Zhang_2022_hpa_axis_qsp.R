@@ -172,7 +172,7 @@ Zhang_2022_hpa_axis_qsp <- function() {
     label("ACTH relaxation rate constant, k_ACTH (1/time_unit)") # Supplementary Table 2, VP1
     k_cor <- fixed(4.3075)
     label("Cortisol relaxation rate constant, k_COR (1/time_unit)") # Supplementary Table 2, VP1
-    k_gr <- fixed(5.4486)
+    k_relaxation_gr <- fixed(5.4486)
     label("GR relaxation rate constant, k_GR (1/time_unit)") # Supplementary Table 2, VP1
 
     # Steepness sigma of the logistic F(W, sigma). Methods Eq. 2 writes a
@@ -241,6 +241,6 @@ Zhang_2022_hpa_axis_qsp <- function() {
     d/dt(crh) <- k_crh * (f_crh - crh)
     d/dt(acth) <- k_acth * (f_acth - acth)
     d/dt(cortisol) <- k_cor * (f_cor - cortisol)
-    d/dt(gr) <- k_gr * (f_gr - gr)
+    d/dt(gr) <- k_relaxation_gr * (f_gr - gr)
   })
 }

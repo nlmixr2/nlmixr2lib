@@ -195,8 +195,8 @@ DeVito_2026_tmmProbiotic_qsp <- function() {
 
   ini({
     # ---- Gastrointestinal transit rate constants (Table 1) ----------------
-    k_e <- fixed(0.984); label("Gastric emptying rate constant, Ke (1/h)") # Table 1, row Ke = 0.984 h^-1 (ref 79, Siegel et al. 1988)
-    k_t <- fixed(2.069); label("Small intestinal transit rate constant, Kt (1/h)") # Table 1, row Kt = 2.069 h^-1 (ref 33, Yu & Amidon 1999)
+    k_gastric_emptying <- fixed(0.984); label("Gastric emptying rate constant, Ke (1/h)") # Table 1, row Ke = 0.984 h^-1 (ref 79, Siegel et al. 1988)
+    k_small_intestine_transit <- fixed(2.069); label("Small intestinal transit rate constant, Kt (1/h)") # Table 1, row Kt = 2.069 h^-1 (ref 33, Yu & Amidon 1999)
     k_ct <- fixed(0.086); label("Colonic transit rate constant, Kct = 3 / 35 h (1/h)") # Table 1 & Methods 'Extending BCAT to the colon', N = 3, <Tco> = 35 h (ref 64, Metcalf et al. 1987)
 
     # ---- Intestinal absorption rate constants (Table 1) -------------------
@@ -237,8 +237,8 @@ DeVito_2026_tmmProbiotic_qsp <- function() {
     b_si7 <- bact_si1 * 1000000
 
     # ---- Stomach (Tables 2 and 6, Eq. 30) ---------------------------------
-    d/dt(choline_stomach) <- -k_e * choline_stomach
-    d/dt(probiotic_stomach) <- -k_e * probiotic_stomach
+    d/dt(choline_stomach) <- -k_gastric_emptying * choline_stomach
+    d/dt(probiotic_stomach) <- -k_gastric_emptying * probiotic_stomach
 
     # ---- Small intestine compartments 1-7 (Tables 2 and 6, Eqs. 28-30) ----
     # Luminal concentrations in uM = umol / L; reaction fluxes in umol/h.
@@ -246,66 +246,66 @@ DeVito_2026_tmmProbiotic_qsp <- function() {
     phi_si1_uM <- max(tma_si1, 0) / v_small_intestine
     g_si1 <- v_small_intestine * vmax_bact * b_si1 * c_si1_uM / (km_bact + c_si1_uM)
     f_si1 <- vmax_tmm_cell * max(probiotic_si1, 0) * phi_si1_uM / (km_tmm + phi_si1_uM)
-    d/dt(choline_si1) <- k_e * choline_stomach - (k_t + ka_choline_si) * choline_si1 - g_si1
-    d/dt(tma_si1) <- g_si1 - f_si1 - (k_t + ka_tma_si) * tma_si1
-    d/dt(probiotic_si1) <- k_e * probiotic_stomach - k_t * probiotic_si1
+    d/dt(choline_si1) <- k_gastric_emptying * choline_stomach - (k_small_intestine_transit + ka_choline_si) * choline_si1 - g_si1
+    d/dt(tma_si1) <- g_si1 - f_si1 - (k_small_intestine_transit + ka_tma_si) * tma_si1
+    d/dt(probiotic_si1) <- k_gastric_emptying * probiotic_stomach - k_small_intestine_transit * probiotic_si1
 
     c_si2_uM <- max(choline_si2, 0) / v_small_intestine
     phi_si2_uM <- max(tma_si2, 0) / v_small_intestine
     g_si2 <- v_small_intestine * vmax_bact * b_si2 * c_si2_uM / (km_bact + c_si2_uM)
     f_si2 <- vmax_tmm_cell * max(probiotic_si2, 0) * phi_si2_uM / (km_tmm + phi_si2_uM)
-    d/dt(choline_si2) <- k_t * (choline_si1 - choline_si2) - ka_choline_si * choline_si2 - g_si2
-    d/dt(tma_si2) <- k_t * (tma_si1 - tma_si2) + g_si2 - f_si2 - ka_tma_si * tma_si2
-    d/dt(probiotic_si2) <- k_t * (probiotic_si1 - probiotic_si2)
+    d/dt(choline_si2) <- k_small_intestine_transit * (choline_si1 - choline_si2) - ka_choline_si * choline_si2 - g_si2
+    d/dt(tma_si2) <- k_small_intestine_transit * (tma_si1 - tma_si2) + g_si2 - f_si2 - ka_tma_si * tma_si2
+    d/dt(probiotic_si2) <- k_small_intestine_transit * (probiotic_si1 - probiotic_si2)
 
     c_si3_uM <- max(choline_si3, 0) / v_small_intestine
     phi_si3_uM <- max(tma_si3, 0) / v_small_intestine
     g_si3 <- v_small_intestine * vmax_bact * b_si3 * c_si3_uM / (km_bact + c_si3_uM)
     f_si3 <- vmax_tmm_cell * max(probiotic_si3, 0) * phi_si3_uM / (km_tmm + phi_si3_uM)
-    d/dt(choline_si3) <- k_t * (choline_si2 - choline_si3) - ka_choline_si * choline_si3 - g_si3
-    d/dt(tma_si3) <- k_t * (tma_si2 - tma_si3) + g_si3 - f_si3 - ka_tma_si * tma_si3
-    d/dt(probiotic_si3) <- k_t * (probiotic_si2 - probiotic_si3)
+    d/dt(choline_si3) <- k_small_intestine_transit * (choline_si2 - choline_si3) - ka_choline_si * choline_si3 - g_si3
+    d/dt(tma_si3) <- k_small_intestine_transit * (tma_si2 - tma_si3) + g_si3 - f_si3 - ka_tma_si * tma_si3
+    d/dt(probiotic_si3) <- k_small_intestine_transit * (probiotic_si2 - probiotic_si3)
 
     c_si4_uM <- max(choline_si4, 0) / v_small_intestine
     phi_si4_uM <- max(tma_si4, 0) / v_small_intestine
     g_si4 <- v_small_intestine * vmax_bact * b_si4 * c_si4_uM / (km_bact + c_si4_uM)
     f_si4 <- vmax_tmm_cell * max(probiotic_si4, 0) * phi_si4_uM / (km_tmm + phi_si4_uM)
-    d/dt(choline_si4) <- k_t * (choline_si3 - choline_si4) - ka_choline_si * choline_si4 - g_si4
-    d/dt(tma_si4) <- k_t * (tma_si3 - tma_si4) + g_si4 - f_si4 - ka_tma_si * tma_si4
-    d/dt(probiotic_si4) <- k_t * (probiotic_si3 - probiotic_si4)
+    d/dt(choline_si4) <- k_small_intestine_transit * (choline_si3 - choline_si4) - ka_choline_si * choline_si4 - g_si4
+    d/dt(tma_si4) <- k_small_intestine_transit * (tma_si3 - tma_si4) + g_si4 - f_si4 - ka_tma_si * tma_si4
+    d/dt(probiotic_si4) <- k_small_intestine_transit * (probiotic_si3 - probiotic_si4)
 
     c_si5_uM <- max(choline_si5, 0) / v_small_intestine
     phi_si5_uM <- max(tma_si5, 0) / v_small_intestine
     g_si5 <- v_small_intestine * vmax_bact * b_si5 * c_si5_uM / (km_bact + c_si5_uM)
     f_si5 <- vmax_tmm_cell * max(probiotic_si5, 0) * phi_si5_uM / (km_tmm + phi_si5_uM)
-    d/dt(choline_si5) <- k_t * (choline_si4 - choline_si5) - ka_choline_si * choline_si5 - g_si5
-    d/dt(tma_si5) <- k_t * (tma_si4 - tma_si5) + g_si5 - f_si5 - ka_tma_si * tma_si5
-    d/dt(probiotic_si5) <- k_t * (probiotic_si4 - probiotic_si5)
+    d/dt(choline_si5) <- k_small_intestine_transit * (choline_si4 - choline_si5) - ka_choline_si * choline_si5 - g_si5
+    d/dt(tma_si5) <- k_small_intestine_transit * (tma_si4 - tma_si5) + g_si5 - f_si5 - ka_tma_si * tma_si5
+    d/dt(probiotic_si5) <- k_small_intestine_transit * (probiotic_si4 - probiotic_si5)
 
     c_si6_uM <- max(choline_si6, 0) / v_small_intestine
     phi_si6_uM <- max(tma_si6, 0) / v_small_intestine
     g_si6 <- v_small_intestine * vmax_bact * b_si6 * c_si6_uM / (km_bact + c_si6_uM)
     f_si6 <- vmax_tmm_cell * max(probiotic_si6, 0) * phi_si6_uM / (km_tmm + phi_si6_uM)
-    d/dt(choline_si6) <- k_t * (choline_si5 - choline_si6) - ka_choline_si * choline_si6 - g_si6
-    d/dt(tma_si6) <- k_t * (tma_si5 - tma_si6) + g_si6 - f_si6 - ka_tma_si * tma_si6
-    d/dt(probiotic_si6) <- k_t * (probiotic_si5 - probiotic_si6)
+    d/dt(choline_si6) <- k_small_intestine_transit * (choline_si5 - choline_si6) - ka_choline_si * choline_si6 - g_si6
+    d/dt(tma_si6) <- k_small_intestine_transit * (tma_si5 - tma_si6) + g_si6 - f_si6 - ka_tma_si * tma_si6
+    d/dt(probiotic_si6) <- k_small_intestine_transit * (probiotic_si5 - probiotic_si6)
 
     c_si7_uM <- max(choline_si7, 0) / v_small_intestine
     phi_si7_uM <- max(tma_si7, 0) / v_small_intestine
     g_si7 <- v_small_intestine * vmax_bact * b_si7 * c_si7_uM / (km_bact + c_si7_uM)
     f_si7 <- vmax_tmm_cell * max(probiotic_si7, 0) * phi_si7_uM / (km_tmm + phi_si7_uM)
-    d/dt(choline_si7) <- k_t * (choline_si6 - choline_si7) - ka_choline_si * choline_si7 - g_si7
-    d/dt(tma_si7) <- k_t * (tma_si6 - tma_si7) + g_si7 - f_si7 - ka_tma_si * tma_si7
-    d/dt(probiotic_si7) <- k_t * (probiotic_si6 - probiotic_si7)
+    d/dt(choline_si7) <- k_small_intestine_transit * (choline_si6 - choline_si7) - ka_choline_si * choline_si7 - g_si7
+    d/dt(tma_si7) <- k_small_intestine_transit * (tma_si6 - tma_si7) + g_si7 - f_si7 - ka_tma_si * tma_si7
+    d/dt(probiotic_si7) <- k_small_intestine_transit * (probiotic_si6 - probiotic_si7)
 
     # ---- Colon compartments 1-3 (Tables 2 and 6, Eqs. 27-30) --------------
     c_co1_uM <- max(choline_co1, 0) / vol_co1
     phi_co1_uM <- max(tma_co1, 0) / vol_co1
     g_co1 <- vol_co1 * vmax_bact * bact_co * c_co1_uM / (km_bact + c_co1_uM)
     f_co1 <- vmax_tmm_cell * max(probiotic_co1, 0) * phi_co1_uM / (km_tmm + phi_co1_uM)
-    d/dt(choline_co1) <- k_t * choline_si7 - (k_ct + ka_choline_co) * choline_co1 - g_co1
-    d/dt(tma_co1) <- k_t * tma_si7 - (k_ct + ka_tma_co) * tma_co1 + g_co1 - f_co1
-    d/dt(probiotic_co1) <- k_t * probiotic_si7 - k_ct * probiotic_co1
+    d/dt(choline_co1) <- k_small_intestine_transit * choline_si7 - (k_ct + ka_choline_co) * choline_co1 - g_co1
+    d/dt(tma_co1) <- k_small_intestine_transit * tma_si7 - (k_ct + ka_tma_co) * tma_co1 + g_co1 - f_co1
+    d/dt(probiotic_co1) <- k_small_intestine_transit * probiotic_si7 - k_ct * probiotic_co1
 
     c_co2_uM <- max(choline_co2, 0) / vol_co2
     phi_co2_uM <- max(tma_co2, 0) / vol_co2

@@ -107,7 +107,7 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
 
     ltd <- fixed(log(30))
     label("Unperturbed tumour doubling time Td (day)") # Additional file 1, sheet 'growth': 'Td 30'; Appendix 2 grid value Td = 30 (fast tumour)
-    ltc <- fixed(log(8))
+    lt_cell_cycle <- fixed(log(8))
     label("Cell-cycle time of cycling cells Tc (day)") # Additional file 1, sheet 'growth': 'Tc 8'; Appendix 2 grid value Tc = 8 days
     growth_fraction <- fixed(0.37)
     label("Growth fraction GF, the patient's %Ki67+ (fraction)") # Additional file 1, sheet 'growth': 'GF 0.37'; Methods: GF estimated by %Ki67+
@@ -146,7 +146,7 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
   model({
     v0 <- exp(lrbase_tumor)
     td <- exp(ltd)
-    tc <- exp(ltc)
+    t_cell_cycle <- exp(lt_cell_cycle)
     sp <- exp(lsp)
     sq <- exp(lsq)
     sp2 <- exp(lsp2)
@@ -161,7 +161,7 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
     # of quiescent cells and theta the probability that a newborn cell
     # re-enters the cycle.
     kgrow <- log(2) / td
-    ebtc <- exp(kgrow * tc)
+    ebtc <- exp(kgrow * t_cell_cycle)
     udiv <- kgrow / (ebtc - 1)
     tpot <- td / growth_fraction * (ebtc - 1)
     muq <- log(2) * (1 / tpot - 1 / td) / (1 - growth_fraction)
