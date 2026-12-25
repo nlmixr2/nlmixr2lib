@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Argasinski 2012 metal toxicokinetics cell demography (TKCD) model ([doi:10.1007/s10646-012-0972-6](https://doi.org/10.1007/s10646-012-0972-6)) -- gut epithelial cells of a terrestrial invertebrate (ground beetle, *Pterostichus oblongopunctatus*).
+- Add Lao 2012 SORLA and amyloidogenic APP processing QSP ([doi:10.1186/1752-0509-6-74](https://doi.org/10.1186/1752-0509-6-74)) -- in vitro cell model of APP processing by alpha- and beta-secretase, without and with SORLA.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
