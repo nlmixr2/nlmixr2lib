@@ -6645,6 +6645,1268 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Example models:** `Parrot_2025_silica_meso_mouse.R` (and the five sibling mouse silica-nanoparticle models plus `Parrot_2025_silica_cdots_human.R`; founding examples).
 - **Notes:** Registered 2026-12-24 with the Parrot 2025 extraction (PMC12825016; maintainers' ruling in answer to the naming sidecar). Bare, paralleling the plasma `fu` and its relatives (`fumin`, `fumax`, `fucoef`, `fupow`), which are all bare; a logit form would be the only transformed member of the family. An **organ** token (`fu_lung`) is a per-tissue unbound fraction of this family; a **species** token (`fu_mouse` / `fu_human`) is a plasma-`fu` stratum from the stratifier ratified 2026-12-19 -- the shared `fu_<token>` shape is two distinct concepts, distinguished by whether the token is an organ or a species. They cannot collapse onto `kp_<tissue>` partition coefficients, because `(1 - fu_<organ>)` drives the bound-fraction excretion terms, not a partition equilibrium.
 
+### kres_50_kidney, kres_50_liver, kres_50_lung, kres_50_other, kres_50_spleen, kres_50_tumor (**canonical time to half-maximal phagocytic or endocytic uptake rate, by tissue**)
+- **Type:** paper-named-param
+- **Role:** Time to half-maximal phagocytic or endocytic uptake rate, by tissue.
+- **Names:**
+  - `kres_50_kidney` -- kidney time to half-maximum phagocytic or endocytic uptake rate.
+  - `kres_50_liver` -- liver time to half-maximum phagocytic or endocytic uptake rate.
+  - `kres_50_lung` -- lung time to half-maximum phagocytic or endocytic uptake rate.
+  - `kres_50_other` -- rest-of-body time to half-maximum phagocytic or endocytic uptake rate.
+  - `kres_50_spleen` -- spleen time to half-maximum phagocytic or endocytic uptake rate.
+  - `kres_50_tumor` -- tumour time to half-maximum cellular uptake rate.
+- **Source aliases:** none.
+- **Example models:** `Cheng_2020_goldNanoparticles_mouse_pbpk.R`, `Kutumova_2024_albuminNanoparticles_mouse_pbpk.R`, `Zhang_2019_rgdGoldNanorod_mouse_pbpk.R`.
+
+### kres_max_kidney, kres_max_liver, kres_max_lung, kres_max_other, kres_max_spleen, kres_max_tumor (**canonical maximum phagocytic or endocytic uptake rate constant, by tissue**)
+- **Type:** paper-named-param
+- **Role:** Maximum phagocytic or endocytic uptake rate constant, by tissue.
+- **Names:**
+  - `kres_max_kidney` -- kidney maximum phagocytic or endocytic uptake rate constant.
+  - `kres_max_liver` -- liver maximum phagocytic or endocytic uptake rate constant.
+  - `kres_max_lung` -- lung maximum phagocytic or endocytic uptake rate constant.
+  - `kres_max_other` -- rest-of-body maximum phagocytic or endocytic uptake rate constant.
+  - `kres_max_spleen` -- spleen maximum phagocytic or endocytic uptake rate constant.
+  - `kres_max_tumor` -- tumour maximum cellular uptake rate constant.
+- **Source aliases:** none.
+- **Example models:** `Cheng_2020_goldNanoparticles_mouse_pbpk.R`, `Kutumova_2024_albuminNanoparticles_mouse_pbpk.R`, `Zhang_2019_rgdGoldNanorod_mouse_pbpk.R`.
+
+### kres_n_kidney, kres_n_liver, kres_n_lung, kres_n_other, kres_n_spleen, kres_n_tumor (**canonical Hill coefficient of the phagocytic or endocytic uptake rate, by tissue**)
+- **Type:** paper-named-param
+- **Role:** Hill coefficient of the phagocytic or endocytic uptake rate, by tissue.
+- **Names:**
+  - `kres_n_kidney` -- kidney phagocytic or endocytic uptake Hill coefficient.
+  - `kres_n_liver` -- liver phagocytic or endocytic uptake Hill coefficient.
+  - `kres_n_lung` -- lung phagocytic-cell uptake Hill coefficient.
+  - `kres_n_other` -- rest-of-body phagocytic-cell uptake Hill coefficient.
+  - `kres_n_spleen` -- spleen phagocytic-cell uptake Hill coefficient.
+  - `kres_n_tumor` -- tumour cellular uptake Hill coefficient.
+- **Source aliases:** none.
+- **Example models:** `Cheng_2020_goldNanoparticles_mouse_pbpk.R`, `Kutumova_2024_albuminNanoparticles_mouse_pbpk.R`, `Zhang_2019_rgdGoldNanorod_mouse_pbpk.R`.
+
+### kres_rel_kidney, kres_rel_liver, kres_rel_lung, kres_rel_other, kres_rel_spleen, kres_rel_tumor (**canonical release rate constant of the phagocytic cells, by tissue**)
+- **Type:** paper-named-param
+- **Role:** Release rate constant of the phagocytic cells, by tissue.
+- **Names:**
+  - `kres_rel_kidney` -- kidney phagocytic-cell release rate constant.
+  - `kres_rel_liver` -- liver phagocytic-cell release rate constant.
+  - `kres_rel_lung` -- lung phagocytic-cell release rate constant.
+  - `kres_rel_other` -- rest-of-body phagocytic-cell release rate constant.
+  - `kres_rel_spleen` -- spleen phagocytic-cell release rate constant.
+  - `kres_rel_tumor` -- tumour cellular release rate constant.
+- **Source aliases:** none.
+- **Example models:** `Cheng_2020_goldNanoparticles_mouse_pbpk.R`, `Kutumova_2024_albuminNanoparticles_mouse_pbpk.R`, `Zhang_2019_rgdGoldNanorod_mouse_pbpk.R`.
+
+### pa_kidney, pa_liver, pa_lung, pa_other, pa_spleen, pa_tumor (**canonical permeability coefficient between blood and tissue as a fraction of the tissue blood flow, by tissue**)
+- **Type:** paper-named-param
+- **Role:** Permeability coefficient between blood and tissue as a fraction of the tissue blood flow, by tissue.
+- **Names:**
+  - `pa_kidney` -- dimensionless kidney permeability-area diffusion-limitation coefficient.
+  - `pa_liver` -- dimensionless liver permeability-area diffusion-limitation coefficient as fraction of blood flow.
+  - `pa_lung` -- dimensionless lung permeability-area diffusion-limitation coefficient.
+  - `pa_other` -- dimensionless rest-of-body permeability-area diffusion-limitation coefficient.
+  - `pa_spleen` -- dimensionless spleen permeability-area diffusion-limitation coefficient.
+  - `pa_tumor` -- dimensionless tumour permeability-area diffusion-limitation coefficient.
+- **Source aliases:** none.
+- **Example models:** `Cheng_2020_goldNanoparticles_mouse_pbpk.R`, `Zhang_2019_rgdGoldNanorod_mouse_pbpk.R`, `Liu_2022_dioxin_mixture_pbpk.R`.
+
+### lkdrug_adalimumab, lkdrug_alefacept, lkdrug_apremilast, lkdrug_briakinumab, lkdrug_brodalumab, lkdrug_etanercept, lkdrug_guselkumab, lkdrug_infliximab, lkdrug_ixekizumab, lkdrug_methotrexate, lkdrug_risankizumab, lkdrug_secukinumab, lkdrug_tofacitinib, lkdrug_ustekinumab (**canonical log-transformed onset rate constant of the drug effect, by drug**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed onset rate constant of the drug effect, by drug.
+- **Names:**
+  - `lkdrug_adalimumab` -- log-transformed drug-effect onset rate constant.
+  - `lkdrug_alefacept` -- log-transformed drug-effect onset rate constant.
+  - `lkdrug_apremilast` -- log-transformed drug-effect onset rate constant.
+  - `lkdrug_briakinumab` -- log-transformed drug-effect onset rate constant.
+  - `lkdrug_brodalumab` -- log-transformed drug-effect onset rate constant.
+  - `lkdrug_etanercept` -- log-transformed drug-effect onset rate constant.
+  - `lkdrug_guselkumab` -- log-transformed drug-effect onset rate constant.
+  - `lkdrug_infliximab` -- log-transformed drug-effect onset rate constant.
+  - `lkdrug_ixekizumab` -- log-transformed drug-effect onset rate constant.
+  - `lkdrug_methotrexate` -- log-transformed drug-effect onset rate constant.
+  - `lkdrug_risankizumab` -- log-transformed drug-effect onset rate constant.
+  - `lkdrug_secukinumab` -- log-transformed drug-effect onset rate constant.
+  - `lkdrug_tofacitinib` -- log-transformed drug-effect onset rate constant.
+  - `lkdrug_ustekinumab` -- log-transformed drug-effect onset rate constant.
+- **Source aliases:** none.
+- **Example models:** `Checchio_2017_psoriasis_pasi75_longitudinal_mbma.R`, `He_2021_psoriasis_pasi75_mbma.R`, `Javidi_2026_psoriaticDisease_bridging_mbma.R`, `Yu_2024_ulcerativeColitis_clinrem_mbma.R`.
+
+### abund_cyp1a2, abund_cyp2c19, abund_cyp2c9, abund_cyp3a4 (**canonical hepatic enzyme abundance, by enzyme**)
+- **Type:** paper-named-param
+- **Role:** Hepatic enzyme abundance, by enzyme.
+- **Names:**
+  - `abund_cyp1a2` -- hepatic CYP1A2 enzyme abundance.
+  - `abund_cyp2c19` -- hepatic CYP2C19 enzyme abundance.
+  - `abund_cyp2c9` -- hepatic CYP2C9 enzyme abundance.
+  - `abund_cyp3a4` -- hepatic CYP3A4 enzyme abundance.
+- **Source aliases:** none.
+- **Example models:** `Sier_2017_estradiol_liverode_pbpk.R`, `Xu_2020_clopidogrel_pbpk.R`, `Schulz_2022_voriconazole_rcyp2c19.R`.
+
+### b1_g0_ae, b1_g1_ae, b1_g2_ae, b2b1_g0_ae, b2b1_g1_ae, b2b1_g2_ae (**canonical cumulative logits of a Markov adverse-event grade model, by previous grade**)
+- **Type:** paper-named-param
+- **Role:** Cumulative logits of a Markov adverse-event grade model, by previous grade.
+- **Names:**
+  - `b1_g0_ae` -- baseline grade-1+ adverse-event cumulative logit given previous grade 0.
+  - `b1_g1_ae` -- baseline grade-1+ adverse-event cumulative logit given previous grade 1.
+  - `b1_g2_ae` -- baseline grade-1+ adverse-event cumulative logit given previous grade 2+.
+  - `b2b1_g0_ae` -- grade-2+ versus grade-1+ adverse-event cumulative-logit increment given previous grade 0.
+  - `b2b1_g1_ae` -- grade-2+ versus grade-1+ adverse-event cumulative-logit increment given previous grade 1.
+  - `b2b1_g2_ae` -- grade-2+ versus grade-1+ adverse-event cumulative-logit increment given previous grade 2+.
+- **Source aliases:** none.
+- **Example models:** `Lu_2020_vismodegib_spasm_dtmm.R`, `Yoshida_2024_fazpilodemab.R`.
+
+### abratio (**canonical linear-quadratic radiation-sensitivity alpha-to-beta ratio**)
+- **Type:** paper-named-param
+- **Role:** Linear-quadratic radiation-sensitivity alpha-to-beta ratio.
+- **Source aliases:** none.
+- **Example models:** `Baaz_2023_radiation_radiosensitizer_mouse.R`, `Cardilin_2018_radiation_radiosensitizer_mouse.R`, `Cardilin_2019_radiation_radiosensitizer_mouse.R`.
+
+### age50_cl (**canonical chronological age at half-maximal maturation of clearance**)
+- **Type:** paper-named-param
+- **Role:** Chronological age at half-maximal maturation of clearance.
+- **Source aliases:** none.
+- **Example models:** `Cleary_2023_risdiplam.R`, `SchaedeliStark_2024_balovaptan.R`.
+
+### age50_fdepot (**canonical chronological age at half of an age effect on depot bioavailability**)
+- **Type:** paper-named-param
+- **Role:** Chronological age at half of an age effect on depot bioavailability.
+- **Source aliases:** none.
+- **Example models:** `Goncalves_2017_primaquine.R`, `Jamois_2025_tocilizumab_crs.R`, `Storset_2014_tacrolimus_hematocrit.R`.
+
+### age50_vc (**canonical chronological age at half-maximal maturation of central volume**)
+- **Type:** paper-named-param
+- **Role:** Chronological age at half-maximal maturation of central volume.
+- **Source aliases:** none.
+- **Example models:** `Cleary_2023_risdiplam.R`, `Wu_2025_belimumab.R`, `Zhou_2021_belimumab.R`.
+
+### age_ref (**canonical reference age**)
+- **Type:** paper-named-param
+- **Role:** Reference age.
+- **Source aliases:** none.
+- **Example models:** `KreeftmeijerVegter_2015_levamisole.R`, `Li_2025_amikacin.R`, `Onita_2025_sulbactam.R`.
+
+### alb_ref (**canonical reference plasma albumin concentration**)
+- **Type:** paper-named-param
+- **Role:** Reference plasma albumin concentration.
+- **Source aliases:** none.
+- **Example models:** `Tang_2026_datopotamab_sae.R`, `Zhang_2025_abemaciclib_qsp.R`.
+
+### lamp, amp (**canonical amplitude of a circadian cosine oscillation, log-transformed and bare**)
+- **Type:** paper-named-param
+- **Role:** Amplitude of a circadian cosine oscillation. `lamp` is the log-transformed form used in `ini()`, `amp` the value on the natural scale.
+- **Source aliases:** none.
+- **Example models:** `AnlikerOrt_2023_ACT10146470.R`, `GonzalezSales_2015_testosterone.R`, `Jung_2026_pcab_mbma.R`.
+
+### amp_diurnal (**canonical fractional amplitude of a diurnal cosine rhythm on clearance**)
+- **Type:** paper-named-param
+- **Role:** Fractional amplitude of a diurnal cosine rhythm on clearance.
+- **Source aliases:** none.
+- **Example models:** `Bienczak_2016_nevirapine.R`, `Willmann_2024_elinzanetant.R`.
+
+### avogadro (**canonical Avogadro constant per mole**)
+- **Type:** paper-named-param
+- **Role:** Avogadro constant per mole.
+- **Source aliases:** none.
+- **Example models:** `BoivinChampeaux_2026_hepatitisB_qsp.R`, `Chu_2016_vegf165b_human_qsp.R`, `Dasti_2025_bnt162b2_molecular_qsp.R`.
+
+### avogadro_per_nmol (**canonical Avogadro constant per nanomole**)
+- **Type:** paper-named-param
+- **Role:** Avogadro constant per nanomole.
+- **Source aliases:** none.
+- **Example models:** `Anbari_2023_atezolizumab_cibisatamab_qsp.R`, `Anbari_2024_tebentafusp_qsp.R`, `Arulraj_2023_pembrolizumab_qsp.R`.
+
+### b01 (**canonical baseline logit for transitioning from grade zero to grade one or higher**)
+- **Type:** paper-named-param
+- **Role:** Baseline logit for transitioning from grade zero to grade one or higher.
+- **Source aliases:** none.
+- **Example models:** `Girard_2012_pimasertib.R`, `Irby_2025_elranatamab.R`, `Lin_2024_adverseEvent_markov.R`.
+
+### beta2_u50 (**canonical Minto interaction coefficient on normalised potency**)
+- **Type:** paper-named-param
+- **Role:** Minto interaction coefficient on normalised potency.
+- **Source aliases:** none.
+- **Example models:** `Colin_2025_remimazolam_umss.R`, `Zhou_2021_remimazolam_moaas.R`.
+
+### beta_liver (**canonical rate-determining hepatic elimination fraction**)
+- **Type:** paper-named-param
+- **Role:** Rate-determining hepatic elimination fraction.
+- **Source aliases:** none.
+- **Example models:** `Asaumi_2022_talinolol_rifampicin_pbpk.R`, `Nishiyama_2019_metformin_pbpk.R`.
+
+### beta_t (**canonical mass-action infection rate constant of T cells by free virions**)
+- **Type:** paper-named-param
+- **Role:** Mass-action infection rate constant of T cells by free virions.
+- **Source aliases:** none.
+- **Example models:** `Duwal_2019_efavirenz.R`, `Gurski_2026_cabotegravir.R`, `Kim_2024_islatravir.R`.
+
+### bsa (**canonical body surface area as a fixed constant of the model**)
+- **Type:** paper-named-param
+- **Role:** Body surface area as a fixed constant of the model.
+- **Source aliases:** none.
+- **Example models:** `Ippolito_2024_pacmilimab_qsp.R`, `Wang_2021_atezolizumab_nabpaclitaxel_qsp.R`, `Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R`.
+
+### cd3_receptors (**canonical number of CD3 receptors per T cell**)
+- **Type:** paper-named-param
+- **Role:** Number of CD3 receptors per T cell.
+- **Source aliases:** none.
+- **Example models:** `Betts_2019_pf_06671008_qsp.R`, `Penney_2025_tce_tmdd_qsp.R`.
+
+### cell_density (**canonical number of tumour cells per unit tumour volume**)
+- **Type:** paper-named-param
+- **Role:** Number of tumour cells per unit tumour volume.
+- **Source aliases:** none.
+- **Example models:** `Benzekry_2024_sunitinib_mouse.R`, `Bilous_2019_nsclc_bm_dormancy_patient1.R`.
+
+### conc_air_ppm (**canonical inhaled air concentration during an exposure window**)
+- **Type:** paper-named-param
+- **Role:** Inhaled air concentration during an exposure window.
+- **Source aliases:** none.
+- **Example models:** `Boone_2025_vinylchloride_pbpk.R`, `Campbell_2023_chloroprene_mouse_pbpk.R`, `McNally_2011_mxylene_pbpk.R`.
+
+### crcl50_cl_renal (**canonical creatinine clearance giving half-maximal renal clearance**)
+- **Type:** paper-named-param
+- **Role:** Creatinine clearance giving half-maximal renal clearance.
+- **Source aliases:** none.
+- **Example models:** `Ganesan_2023_tebipenem.R`, `VanWart_2025_telavancin.R`.
+
+### crcl_cap (**canonical upper cap applied to creatinine clearance**)
+- **Type:** paper-named-param
+- **Role:** Upper cap applied to creatinine clearance.
+- **Source aliases:** none.
+- **Example models:** `Sadiq_2017_ciprofloxacin_pbpk.R`, `Swartling_2022_cefotaxime.R`, `Tong_2026_vancomycin_goti.R`.
+
+### crcl_ref (**canonical reference creatinine clearance or glomerular filtration rate**)
+- **Type:** paper-named-param
+- **Role:** Reference creatinine clearance or glomerular filtration rate.
+- **Source aliases:** none.
+- **Example models:** `HernandezLozano_2025_apramycin_human.R`, `Kim_2016_piperacillin.R`, `Lee_2025_piperacillin.R`.
+
+### crcl_ref_cl (**canonical reference creatinine clearance for a clearance covariate**)
+- **Type:** paper-named-param
+- **Role:** Reference creatinine clearance for a clearance covariate.
+- **Source aliases:** none.
+- **Example models:** `AbdulAziz_2016_doripenem.R`, `Duong_2017_AT9283.R`, `Lei_2026_meropenem.R`.
+
+### creat_ref (**canonical reference serum or plasma creatinine concentration**)
+- **Type:** paper-named-param
+- **Role:** Reference serum or plasma creatinine concentration.
+- **Source aliases:** none.
+- **Example models:** `BoerPerez_2026_piperacillin.R`, `LlanosPaez_2017_gentamicin.R`, `ObrinkHansen_2015_piperacillin.R`.
+
+### ctrough_cut (**canonical trough concentration threshold separating exposure or hazard strata**)
+- **Type:** paper-named-param
+- **Role:** Trough concentration threshold separating exposure or hazard strata.
+- **Source aliases:** none.
+- **Example models:** `Quesada_2025_niraparib_dlt.R`, `Tan_2025_pazopanib_livertox.R`, `Wang_2025_aripiprazole_recurrence_cutoff.R`.
+
+### cyp3a4_birth (**canonical fraction of adult CYP3A4 expression or clearance at birth**)
+- **Type:** paper-named-param
+- **Role:** Fraction of adult CYP3A4 expression or clearance at birth.
+- **Source aliases:** none.
+- **Example models:** `Merali_2023_apixaban.R`, `Salem_2013_cyp_ontogeny.R`.
+
+### dur_intake (**canonical duration over which a daily oral dose or intake is delivered**)
+- **Type:** paper-named-param
+- **Role:** Duration over which a daily oral dose or intake is delivered.
+- **Source aliases:** none.
+- **Example models:** `Iulini_2024_pfhxs_pbpk.R`, `Vaccari_2024_pfos_pbpk.R`.
+
+### dur_iv (**canonical duration of an intravenous input**)
+- **Type:** paper-named-param
+- **Role:** Duration of an intravenous input.
+- **Source aliases:** none.
+- **Example models:** `AlSallami_2016_unfractionatedHeparin.R`, `Ashraf_2018_s_ketamine_ticlopidine.R`, `Cheng_2020_goldNanoparticles_mouse_pbpk.R`.
+
+### e_race_asian_central_arabic_amind_oth_cl (**canonical log-scale effect of a pooled race-heritage stratum on clearance**)
+- **Type:** paper-named-param
+- **Role:** Log-scale effect of a pooled race-heritage stratum on clearance.
+- **Source aliases:** none.
+- **Example models:** `Mehta_2018_fluticasoneFuroate.R`, `Siederer_2016_fluticasoneFuroate.R`.
+
+### egf (**canonical epidermal growth factor concentration**)
+- **Type:** paper-named-param
+- **Role:** Epidermal growth factor concentration.
+- **Source aliases:** none.
+- **Example models:** `Hu_2026_trametinib_qsp.R`, `Krippendorff_2012_zalutumumab_cyno.R`.
+
+### emin (**canonical minimum fractional enzyme activity at maximal suppression**)
+- **Type:** paper-named-param
+- **Role:** Minimum fractional enzyme activity at maximal suppression.
+- **Source aliases:** none.
+- **Example models:** `Chen_2024_interleukin6_cyp3a_pbpk.R`, `Machavaram_2013_interleukin6_cyp3a_pbpk.R`.
+
+### let50, et50 (**canonical time to half-maximal time-dependent effect, log-transformed and bare**)
+- **Type:** paper-named-param
+- **Role:** Time to half-maximal time-dependent effect. `let50` is the log-transformed form used in `ini()`, `et50` the value on the natural scale.
+- **Source aliases:** none.
+- **Example models:** `Boucher_2018_naproxen_mbma.R`, `Briggs_2023_dupilumab_easi.R`, `Chen_2025_methotrexate_acr20_mbma.R`.
+
+### f_arterial (**canonical arterial fraction of total blood volume**)
+- **Type:** paper-named-param
+- **Role:** Arterial fraction of total blood volume.
+- **Source aliases:** none.
+- **Example models:** `AbdullahKoolmees_2024_posaconazole_pbpk.R`, `Zhang_2019_rgdGoldNanorod_mouse_pbpk.R`.
+
+### f_bile (**canonical fraction of hepatocyte elimination that is biliary excretion**)
+- **Type:** paper-named-param
+- **Role:** Fraction of hepatocyte elimination that is biliary excretion.
+- **Source aliases:** none.
+- **Example models:** `Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R`, `Asaumi_2022_talinolol_rifampicin_pbpk.R`, `Nakamura_2024_linagliptin_human_pbpk.R`.
+
+### f_cystic_fibrosis_vss (**canonical cystic fibrosis to healthy ratio on volumes of distribution**)
+- **Type:** paper-named-param
+- **Role:** Cystic fibrosis to healthy ratio on volumes of distribution.
+- **Source aliases:** none.
+- **Example models:** `Bulitta_2007_piperacillin.R`, `Bulitta_2019_pefloxacin.R`.
+
+### f_ehc (**canonical fraction of eliminated drug reabsorbed by enterohepatic circulation**)
+- **Type:** paper-named-param
+- **Role:** Fraction of eliminated drug reabsorbed by enterohepatic circulation.
+- **Source aliases:** none.
+- **Example models:** `Yamamoto_2017_acetaminophen_rat_pbpk.R`, `Yamamoto_2017b_acetaminophen_rat.R`.
+
+### f_immune (**canonical fractional host immune-response strength modulation factor**)
+- **Type:** paper-named-param
+- **Role:** Fractional host immune-response strength modulation factor.
+- **Source aliases:** none.
+- **Example models:** `Cordes_2016_isoniazid_pd.R`, `Dogra_2023_covid19vaccine.R`.
+
+### f_lymph (**canonical lymph flow as a fraction of tissue plasma flow**)
+- **Type:** paper-named-param
+- **Role:** Lymph flow as a fraction of tissue plasma flow.
+- **Source aliases:** none.
+- **Example models:** `Khot_2019_tcell_mouse.R`, `Lindauer_2017_pembrolizumab.R`, `Michelet_2025_BI754111_mpbpk.R`.
+
+### f_mutation (**canonical mutation probability per cell division producing resistant progeny**)
+- **Type:** paper-named-param
+- **Role:** Mutation probability per cell division producing resistant progeny.
+- **Source aliases:** none.
+- **Example models:** `Italia_2023_vincristine_cyclophosphamide_qsp.R`, `Phan_2024_bamlanivimab_innate_qsp.R`.
+
+### f_venous (**canonical venous fraction of total blood volume**)
+- **Type:** paper-named-param
+- **Role:** Venous fraction of total blood volume.
+- **Source aliases:** none.
+- **Example models:** `AbdullahKoolmees_2024_posaconazole_pbpk.R`, `Echterhof_2026_phage_human_pbpk.R`.
+
+### fafg (**canonical intestinal availability, product of fraction absorbed and gut-wall availability**)
+- **Type:** paper-named-param
+- **Role:** Intestinal availability, product of fraction absorbed and gut-wall availability.
+- **Source aliases:** none.
+- **Example models:** `Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R`, `Nishiyama_2019_cimetidine_pbpk.R`, `Yanagi_2021_neopetasitenine_human.R`.
+
+### faraday (**canonical Faraday physical constant**)
+- **Type:** paper-named-param
+- **Role:** Faraday physical constant.
+- **Source aliases:** none.
+- **Example models:** `Meid_2024_spironolactone_qsp.R`, `OHara_2011_ventricularAP_qsp.R`, `Scotcher_2020_creatinine_bidirectionalOCT2.R`.
+
+### fbclint_all (**canonical product of blood unbound fraction and overall hepatic intrinsic clearance**)
+- **Type:** paper-named-param
+- **Role:** Product of blood unbound fraction and overall hepatic intrinsic clearance.
+- **Source aliases:** none.
+- **Example models:** `Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R`, `Asaumi_2022_talinolol_rifampicin_pbpk.R`.
+
+### fbirth_cl (**canonical fraction of adult clearance at birth**)
+- **Type:** paper-named-param
+- **Role:** Fraction of adult clearance at birth.
+- **Source aliases:** none.
+- **Example models:** `AjavonHartmann_2025_apixaban.R`, `Jarugula_2025_apixaban.R`.
+
+### fblood (**canonical blood volume fraction of an organ**)
+- **Type:** paper-named-param
+- **Role:** Blood volume fraction of an organ.
+- **Source aliases:** none.
+- **Example models:** `Elias_2025_glimepiride_pbpk.R`, `Grzegorzewski_2022_dextromethorphan_pbpk.R`, `Nemitz_2026_dapagliflozin_pbpk.R`.
+
+### lfcrn, fcrn (**canonical endosomal FcRn concentration, log-transformed and bare**)
+- **Type:** paper-named-param
+- **Role:** Endosomal FcRn concentration. `lfcrn` is the log-transformed form used in `ini()`, `fcrn` the value on the natural scale.
+- **Source aliases:** none.
+- **Example models:** `Bloomingdale_2021_mab_brain_mpbpk_human.R`, `Campanile_2026_pembrolizumab_mouse_pbpk.R`, `Chang_2019_mAb_brain_human_pbpk.R`.
+
+### fcrn_b (**canonical baseline endosomal FcRn concentration**)
+- **Type:** paper-named-param
+- **Role:** Baseline endosomal FcRn concentration.
+- **Source aliases:** none.
+- **Example models:** `Patidar_2024_mAb_human.R`, `Yuan_2019_concizumab.R`.
+
+### fd_total (**canonical sum of fractional distribution parameters**)
+- **Type:** paper-named-param
+- **Role:** Sum of fractional distribution parameters.
+- **Source aliases:** none.
+- **Example models:** `Cheng_2026_levamisole_mpbpk.R`, `Jeong_2021_metformin_mpbpk.R`.
+
+### ffat_cl (**canonical fraction of fat mass contributing to normal fat mass for clearance**)
+- **Type:** paper-named-param
+- **Role:** Fraction of fat mass contributing to normal fat mass for clearance.
+- **Source aliases:** none.
+- **Example models:** `Cao_2025_busulfan.R`, `Du_2022_busulfan.R`, `Huang_2026_busulfan.R`.
+
+### ffat_v (**canonical fat-mass fraction in normal fat mass for distribution volume**)
+- **Type:** paper-named-param
+- **Role:** Fat-mass fraction in normal fat mass for distribution volume.
+- **Source aliases:** none.
+- **Example models:** `Huang_2026_busulfan.R`, `Morse_2022_acetaminophen.R`, `Westra_2019_vancomycin.R`.
+
+### ffat_v1 (**canonical fraction of fat mass contributing to normal fat mass for central volume**)
+- **Type:** paper-named-param
+- **Role:** Fraction of fat mass contributing to normal fat mass for central volume.
+- **Source aliases:** none.
+- **Example models:** `Lawson_2022_busulfan.R`, `LlanosPaez_2020_gentamicin.R`.
+
+### fumic (**canonical fraction unbound in liver microsomes**)
+- **Type:** paper-named-param
+- **Role:** Fraction unbound in liver microsomes.
+- **Source aliases:** none.
+- **Example models:** `AbdullahKoolmees_2024_voriconazole_pbpk.R`, `Freriksen_2020_dolutegravir_pregnancy_pbpk.R`, `Hyland_2008_maraviroc_hlm.R`.
+
+### gamma_sd (**canonical multiplicative scaling factor on assay-error standard deviation**)
+- **Type:** paper-named-param
+- **Role:** Multiplicative scaling factor on assay-error standard deviation.
+- **Source aliases:** none.
+- **Example models:** `Asberg_2020_iohexol.R`, `Sanches_2022_piperacillin.R`.
+
+### gas_constant (**canonical universal gas constant**)
+- **Type:** paper-named-param
+- **Role:** Universal gas constant.
+- **Source aliases:** none.
+- **Example models:** `Katz_2024_argon_adultfemale_pbpk.R`, `Meid_2024_spironolactone_qsp.R`, `Michelet_2025_BI754111_mpbpk.R`.
+
+### gomp_haz (**canonical Gompertz hazard shape parameter, the coefficient of time on the log hazard**)
+- **Type:** paper-named-param
+- **Role:** Gompertz hazard shape parameter, the coefficient of time on the log hazard.
+- **Source aliases:** none.
+- **Example models:** `Abrantes_2020_octocogAlfa.R`, `Hong_2026_datopotamab_os.R`, `Keutzer_2023_linezolid_anemia.R`.
+
+### hba1c_limit (**canonical physiologic boundary limit of HbA1c**)
+- **Type:** paper-named-param
+- **Role:** Physiologic boundary limit of HbA1c.
+- **Source aliases:** none.
+- **Example models:** `Baron_2016_empagliflozin.R`, `Fayette_2023_empagliflozin.R`, `Riggs_2014_empagliflozin.R`.
+
+### inhale_interval (**canonical period between repeated inhalation exposure windows**)
+- **Type:** paper-named-param
+- **Role:** Period between repeated inhalation exposure windows.
+- **Source aliases:** none.
+- **Example models:** `Boone_2025_vinylchloride_pbpk.R`, `Dobrev_2002_tce_perc_mc_pbpk.R`, `Hsieh_2025_pyrethroids_pbpk.R`.
+
+### inhale_time (**canonical duration of an inhalation exposure window**)
+- **Type:** paper-named-param
+- **Role:** Duration of an inhalation exposure window.
+- **Source aliases:** none.
+- **Example models:** `Boone_2025_vinylchloride_pbpk.R`, `Dobrev_2002_tce_perc_mc_pbpk.R`, `Katz_2024_argon_adultfemale_pbpk.R`.
+
+### initial_tumour_diameter (**canonical pre-treatment tumour diameter**)
+- **Type:** paper-named-param
+- **Role:** Pre-treatment tumour diameter.
+- **Source aliases:** none.
+- **Example models:** `Anbari_2024_tebentafusp_qsp.R`, `Ippolito_2024_pacmilimab_qsp.R`, `Ippolito_2024b_pacmilimab_qsp.R`.
+
+### linoc, inoc (**canonical starting bacterial inoculum density, log-transformed and bare**)
+- **Type:** paper-named-param
+- **Role:** Starting bacterial inoculum density. `linoc` is the log-transformed form used in `ini()`, `inoc` the value on the natural scale.
+- **Source aliases:** none.
+- **Example models:** `HernandezLozano_2025_apramycin_invitro.R`, `Mestareehi_2026_cefquinome_HI.R`, `Mi_2022_ceftiofur_semimech.R`.
+
+### isef (**canonical intersystem extrapolation factor scaling recombinant enzyme to microsomal activity**)
+- **Type:** paper-named-param
+- **Role:** Intersystem extrapolation factor scaling recombinant enzyme to microsomal activity.
+- **Source aliases:** none.
+- **Example models:** `Hyland_2008_maraviroc_rcyp3a4.R`, `Itohara_2019_tacrolimus_pbpk.R`, `Stevanoska_2026_8prenylnaringenin_pbpk.R`.
+
+### k50_cl (**canonical body weight at half-maximal decrease of a weight-dependent clearance exponent**)
+- **Type:** paper-named-param
+- **Role:** Body weight at half-maximal decrease of a weight-dependent clearance exponent.
+- **Source aliases:** none.
+- **Example models:** `Wang_2012_propofol.R`, `Wang_2020_vancomycin.R`.
+
+### k_iv_needle (**canonical needle-to-venous-blood intravenous transfer rate constant**)
+- **Type:** paper-named-param
+- **Role:** Needle-to-venous-blood intravenous transfer rate constant.
+- **Source aliases:** none.
+- **Example models:** `Chen_2023_fenitrothion_rat_pbpk.R`, `Wang_2025_8mbap_rat_pbpk.R`.
+
+### k_large_intestine_liver (**canonical transfer rate constant from large intestine to liver**)
+- **Type:** paper-named-param
+- **Role:** Transfer rate constant from large intestine to liver.
+- **Source aliases:** none.
+- **Example models:** `Wang_2022_daidzein_equol_pbpk.R`, `Widjaja_2023_senecionineNoxide_rat_pbpk.R`.
+
+### k_resistance_off (**canonical rate constant of the return from adaptive resistance**)
+- **Type:** paper-named-param
+- **Role:** Rate constant of the return from adaptive resistance.
+- **Source aliases:** none.
+- **Example models:** `Aubry_2023_ceftazidime_avibactam_colistin_NARA1182.R`, `Aubry_2025_ceftazidime_avibactam_colistin_inoculumEffect.R`, `Clewe_2018_rifampicin.R`.
+
+### k_resistance_on (**canonical rate constant of the onset of adaptive resistance**)
+- **Type:** paper-named-param
+- **Role:** Rate constant of the onset of adaptive resistance.
+- **Source aliases:** none.
+- **Example models:** `Clewe_2018_rifampicin.R`, `Deroche_2023_ceftolozanetazobactam_AmpC.R`, `Mohamed_2012_colistin.R`.
+
+### lkenz, kenz (**canonical first-order metabolizing-enzyme turnover rate constant, log-transformed and bare**)
+- **Type:** paper-named-param
+- **Role:** First-order metabolizing-enzyme turnover rate constant. `lkenz` is the log-transformed form used in `ini()`, `kenz` the value on the natural scale.
+- **Source aliases:** none.
+- **Example models:** `Alvariza_2025_phenobarbital_dog.R`, `Araki_2022_TAS114.R`, `Bae_2026_busulfan.R`.
+
+### ki_3a (**canonical reversible pooled CYP3A inhibition constant**)
+- **Type:** paper-named-param
+- **Role:** Reversible pooled CYP3A inhibition constant.
+- **Source aliases:** none.
+- **Example models:** `He_2022_schizandrolB_cyp3a.R`, `Zhang_2018_schisandrinA_cyp3a.R`.
+
+### ki_3a4 (**canonical reversible CYP3A4 inhibition constant**)
+- **Type:** paper-named-param
+- **Role:** Reversible CYP3A4 inhibition constant.
+- **Source aliases:** none.
+- **Example models:** `He_2021_schisantherinA_cyp3a.R`, `He_2022_schizandrolB_cyp3a.R`, `SaeHeng_2022_quinine_phenobarbital_pbpk.R`.
+
+### ki_3a5 (**canonical reversible CYP3A5 inhibition constant**)
+- **Type:** paper-named-param
+- **Role:** Reversible CYP3A5 inhibition constant.
+- **Source aliases:** none.
+- **Example models:** `He_2021_schisandrinA_cyp3a.R`, `He_2022_schizandrolB_cyp3a.R`.
+
+### ki_inact_3a (**canonical concentration at half-maximal pooled CYP3A inactivation rate**)
+- **Type:** paper-named-param
+- **Role:** Concentration at half-maximal pooled CYP3A inactivation rate.
+- **Source aliases:** none.
+- **Example models:** `He_2022_schizandrolA_cyp3a.R`, `Zhang_2018_schisandrinA_cyp3a.R`.
+
+### ki_inact_3a4 (**canonical concentration at half-maximal CYP3A4 inactivation rate**)
+- **Type:** paper-named-param
+- **Role:** Concentration at half-maximal CYP3A4 inactivation rate.
+- **Source aliases:** none.
+- **Example models:** `He_2021_schisandrinA_cyp3a.R`, `He_2022_schizandrolA_cyp3a.R`, `Pouzin_2023_tusamitamab.R`.
+
+### ki_inact_3a5 (**canonical concentration at half-maximal CYP3A5 inactivation rate**)
+- **Type:** paper-named-param
+- **Role:** Concentration at half-maximal CYP3A5 inactivation rate.
+- **Source aliases:** none.
+- **Example models:** `He_2021_schisandrinA_cyp3a.R`, `He_2022_schizandrolB_cyp3a.R`.
+
+### ki_mate_um (**canonical inhibition constant for MATE transporters**)
+- **Type:** paper-named-param
+- **Role:** Inhibition constant for MATE transporters.
+- **Source aliases:** none.
+- **Example models:** `Nishiyama_2019_metformin_cimetidine_ddi_pbpk.R`, `Yang_2021_metformin_ddi_pbpk.R`.
+
+### ki_mrp2_rif (**canonical inhibitory potency constant for MRP2-mediated biliary excretion**)
+- **Type:** paper-named-param
+- **Role:** Inhibitory potency constant for MRP2-mediated biliary excretion.
+- **Source aliases:** none.
+- **Example models:** `Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R`, `Melillo_2023_gadoxetate_rat_pbpk.R`.
+
+### ki_oatp_rif (**canonical inhibitory potency constant for OATP1B-mediated hepatic uptake**)
+- **Type:** paper-named-param
+- **Role:** Inhibitory potency constant for OATP1B-mediated hepatic uptake.
+- **Source aliases:** none.
+- **Example models:** `Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R`, `Melillo_2023_gadoxetate_rat_pbpk.R`.
+
+### ki_oct1_um (**canonical inhibition constant for OCT1 transporter**)
+- **Type:** paper-named-param
+- **Role:** Inhibition constant for OCT1 transporter.
+- **Source aliases:** none.
+- **Example models:** `Nishiyama_2019_metformin_cimetidine_ddi_pbpk.R`, `Yang_2021_metformin_ddi_pbpk.R`.
+
+### ki_oct2_um (**canonical inhibition constant for OCT2 transporter**)
+- **Type:** paper-named-param
+- **Role:** Inhibition constant for OCT2 transporter.
+- **Source aliases:** none.
+- **Example models:** `Nishiyama_2019_metformin_cimetidine_ddi_pbpk.R`, `Yang_2021_metformin_ddi_pbpk.R`.
+
+### knet (**canonical net growth rate constant**)
+- **Type:** paper-named-param
+- **Role:** Net growth rate constant.
+- **Source aliases:** none.
+- **Example models:** `Deroche_2023_ceftolozanetazobactam_AmpC.R`, `Lacroix_2025_polymyxinB_AB121D0.R`, `Raaijmakers_2025_mavium_extracellular.R`.
+
+### koff_bcma (**canonical dissociation rate constant from BCMA**)
+- **Type:** paper-named-param
+- **Role:** Dissociation rate constant from BCMA.
+- **Source aliases:** none.
+- **Example models:** `ChandralayamAyyappaMenon_2026_isb2001_qsp.R`, `Poels_2025_elranatamab_qsp.R`.
+
+### koff_cd3 (**canonical drug-CD3 dissociation rate constant**)
+- **Type:** paper-named-param
+- **Role:** Drug-CD3 dissociation rate constant.
+- **Source aliases:** none.
+- **Example models:** `Abrams_2022_sar442257_qsp.R`, `Betts_2019_pf_06671008_qsp.R`, `ChandralayamAyyappaMenon_2026_isb2001_qsp.R`.
+
+### koff_cd38 (**canonical drug-CD38 dissociation rate constant**)
+- **Type:** paper-named-param
+- **Role:** Drug-CD38 dissociation rate constant.
+- **Source aliases:** none.
+- **Example models:** `Abrams_2022_sar442257_qsp.R`, `ChandralayamAyyappaMenon_2026_isb2001_qsp.R`.
+
+### lkoff_fcrn, koff_fcrn (**canonical drug-FcRn dissociation rate constant, log-transformed and bare**)
+- **Type:** paper-named-param
+- **Role:** Drug-FcRn dissociation rate constant. `lkoff_fcrn` is the log-transformed form used in `ini()`, `koff_fcrn` the value on the natural scale.
+- **Source aliases:** none.
+- **Example models:** `Bloomingdale_2021_mab_brain_mpbpk_human.R`, `Dua_2015_tmdd_fcrn_recycling.R`, `Pressly_2023_trastuzumab_mpbpk_fcrn.R`.
+
+### lkon, kon (**canonical binding association rate constant, log-transformed and bare**)
+- **Type:** paper-named-param
+- **Role:** Binding association rate constant. `lkon` is the log-transformed form used in `ini()`, `kon` the value on the natural scale.
+- **Source aliases:** none.
+- **Example models:** `Almquist_2016_ticagrelor.R`, `Aoki_2024_intratarget_microdosing_pbpk.R`, `Apgar_2018_ALXN1540_human_qsp.R`.
+
+### kon_alb (**canonical association rate constant for reversible drug or ligand binding to albumin**)
+- **Type:** paper-named-param
+- **Role:** Association rate constant for reversible drug or ligand binding to albumin.
+- **Source aliases:** none.
+- **Example models:** `Kolodkin_2013_cortisol_qsp.R`, `MethvenJeknic_2026_attrcm_fpe_invitro.R`, `Ulaszek_2026_tafamidis_qsp.R`.
+
+### kon_cd3 (**canonical drug-CD3 association rate constant**)
+- **Type:** paper-named-param
+- **Role:** Drug-CD3 association rate constant.
+- **Source aliases:** none.
+- **Example models:** `Abrams_2022_sar442257_qsp.R`, `Betts_2019_pf_06671008_qsp.R`, `Gevertz_2025_teclistamab_qsp.R`.
+
+### lkon_fcrn, kon_fcrn (**canonical drug-FcRn association rate constant, log-transformed and bare**)
+- **Type:** paper-named-param
+- **Role:** Drug-FcRn association rate constant. `lkon_fcrn` is the log-transformed form used in `ini()`, `kon_fcrn` the value on the natural scale.
+- **Source aliases:** none.
+- **Example models:** `Bloomingdale_2021_mab_brain_mpbpk_human.R`, `Dua_2015_tmdd_fcrn_recycling.R`, `Kwak_2024_mdtcsFc_mouse.R`.
+
+### lage_hinge (**canonical log-transformed age breakpoint of a piecewise age covariate relationship**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed age breakpoint of a piecewise age covariate relationship.
+- **Source aliases:** none.
+- **Example models:** `Abe_2009_linezolid.R`, `Galileya_2023_isoniazid.R`, `Storset_2024_risperidone.R`.
+
+### lambda_sd (**canonical additive process-noise standard deviation of a Pmetrics error model**)
+- **Type:** paper-named-param
+- **Role:** Additive process-noise standard deviation of a Pmetrics error model.
+- **Source aliases:** none.
+- **Example models:** `Glerum_2018_gabapentin.R`, `Karvaly_2021_atorvastatin_acidLactone.R`, `NgougniPokem_2022_temocillin.R`.
+
+### lambda_t (**canonical production rate of uninfected T cells**)
+- **Type:** paper-named-param
+- **Role:** Production rate of uninfected T cells.
+- **Source aliases:** none.
+- **Example models:** `Duwal_2019_efavirenz.R`, `Gurski_2026_cabotegravir.R`, `Kim_2024_islatravir.R`.
+
+### lclmax (**canonical log-transformed maximum clearance**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed maximum clearance.
+- **Source aliases:** none.
+- **Example models:** `Duong_2022_gentamicin_rea.R`, `Huang_2021_cholecalciferol_pbpk.R`, `Huang_2026_cholecalciferol_pbpk.R`.
+
+### lcrcl50 (**canonical log-transformed creatinine clearance or eGFR giving half-maximal clearance**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed creatinine clearance or eGFR giving half-maximal clearance.
+- **Source aliases:** none.
+- **Example models:** `Duong_2022_gentamicin_rea.R`, `Li_2026_meropenem.R`, `Ravix_2025_piperacillin.R`.
+
+### ldamage_transit (**canonical log-transformed transit rate constant through damaged-cell compartments**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed transit rate constant through damaged-cell compartments.
+- **Source aliases:** none.
+- **Example models:** `Choi_2021_doxorubicin_mouse.R`, `Eigenmann_2017_erlotinib_gefitinib_mouse.R`, `Hoeben_2026_calaspargasePegol_human_tgi.R`.
+
+### ldrug_slope (**canonical log-transformed linear drug-induced cell-kill potency constant**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed linear drug-induced cell-kill potency constant.
+- **Source aliases:** none.
+- **Example models:** `Choi_2021_doxorubicin_mouse.R`, `Eigenmann_2017_erlotinib_gefitinib_mouse.R`, `Hoeben_2026_calaspargasePegol_human_tgi.R`.
+
+### le_crcl_cl (**canonical log-transformed power exponent of creatinine clearance on clearance**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed power exponent of creatinine clearance on clearance.
+- **Source aliases:** none.
+- **Example models:** `Mackova_2026_fluconazole.R`, `Subrtova_2026_daptomycin.R`.
+
+### le_creat_cl (**canonical log-transformed exponential serum-creatinine effect coefficient on clearance**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed exponential serum-creatinine effect coefficient on clearance.
+- **Source aliases:** none.
+- **Example models:** `Colin_2019_vancomycin.R`, `Kong_2025_piperacillin_tazobactam.R`, `McCarthy_2026_vancomycin_colin.R`.
+
+### lfb_lung (**canonical log-transformed fraction of drug bound to lung tissue protein**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed fraction of drug bound to lung tissue protein.
+- **Source aliases:** none.
+- **Example models:** `Mi_2023_cefquinome_pbpk.R`, `Sun_2026_tilmicosin_pbpk.R`.
+
+### lfvirtual (**canonical log-transformed bioavailability of a virtual pre-dose**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed bioavailability of a virtual pre-dose.
+- **Source aliases:** none.
+- **Example models:** `Preijers_2018_factorix.R`, `deJager_2020_factorviii.R`.
+
+### lgap_acr50 (**canonical log-transformed link-scale threshold increment from ACR20 to ACR50**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed link-scale threshold increment from ACR20 to ACR50.
+- **Source aliases:** none.
+- **Example models:** `Menon_2025_tofacitinib_acr.R`, `Williams_2016_rituximab_acr.R`.
+
+### lgap_acr70 (**canonical log-transformed link-scale threshold increment from ACR50 to ACR70**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed link-scale threshold increment from ACR50 to ACR70.
+- **Source aliases:** none.
+- **Example models:** `Menon_2025_tofacitinib_acr.R`, `Williams_2016_rituximab_acr.R`.
+
+### linrmax (**canonical log-transformed maximum INR increment above baseline**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed maximum INR increment above baseline.
+- **Source aliases:** none.
+- **Example models:** `Hamberg_2007_warfarin_s.R`, `Ohara_2014_warfarin_s.R`, `RodriguezFernandez_2024_warfarin.R`.
+
+### lk_blood_isf (**canonical log-transformed vascular-blood-to-interstitial-fluid transfer rate constant**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed vascular-blood-to-interstitial-fluid transfer rate constant.
+- **Source aliases:** none.
+- **Example models:** `Mi_2023_cefquinome_pbpk.R`, `Sun_2026_tilmicosin_pbpk.R`.
+
+### lk_brain_csf (**canonical log-transformed brain-to-CSF transfer rate constant**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed brain-to-CSF transfer rate constant.
+- **Source aliases:** none.
+- **Example models:** `Biliouris_2018_nusinersen.R`, `Paris_2023_nusinersen_qsp.R`, `Srinivas_2019_efavirenz_human.R`.
+
+### lk_csf_brain (**canonical log-transformed CSF-to-brain transfer rate constant**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed CSF-to-brain transfer rate constant.
+- **Source aliases:** none.
+- **Example models:** `Biliouris_2018_nusinersen.R`, `Paris_2023_nusinersen_qsp.R`, `Srinivas_2019_efavirenz_human.R`.
+
+### lk_isf_blood (**canonical log-transformed interstitial-fluid-to-vascular-blood transfer rate constant**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed interstitial-fluid-to-vascular-blood transfer rate constant.
+- **Source aliases:** none.
+- **Example models:** `Mi_2023_cefquinome_pbpk.R`, `Sun_2026_tilmicosin_pbpk.R`.
+
+### lk_isf_tissue (**canonical log-transformed interstitial-fluid-to-tissue transfer rate constant**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed interstitial-fluid-to-tissue transfer rate constant.
+- **Source aliases:** none.
+- **Example models:** `Mi_2023_cefquinome_pbpk.R`, `Sun_2026_tilmicosin_pbpk.R`.
+
+### lk_kidney_urine (**canonical log-transformed kidney-to-urine transfer rate constant**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed kidney-to-urine transfer rate constant.
+- **Source aliases:** none.
+- **Example models:** `Hodges_2023_ec.R`, `Neira_2021_i131iopofosine.R`.
+
+### lk_spleen_liver (**canonical log-transformed spleen-to-liver transfer rate constant**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed spleen-to-liver transfer rate constant.
+- **Source aliases:** none.
+- **Example models:** `Elgrabli_2015_titaniumDioxideNanoparticle_rat.R`, `Morschhauser_2018_ibritumomabTiuxetan_fraction1.R`.
+
+### lk_tissue_isf (**canonical log-transformed tissue-to-interstitial-fluid transfer rate constant**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed tissue-to-interstitial-fluid transfer rate constant.
+- **Source aliases:** none.
+- **Example models:** `Mi_2023_cefquinome_pbpk.R`, `Sun_2026_tilmicosin_pbpk.R`.
+
+### lkdelay (**canonical log-transformed first-order onset-delay rate constant of a drug effect**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed first-order onset-delay rate constant of a drug effect.
+- **Source aliases:** none.
+- **Example models:** `Mestareehi_2026_cefquinome_HI.R`, `Wang_2020_lanadelumab_attackrate.R`.
+
+### lkdiff_bbb (**canonical log-transformed passive-diffusion rate constant across the blood-brain barrier**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed passive-diffusion rate constant across the blood-brain barrier.
+- **Source aliases:** none.
+- **Example models:** `Groenendaal_2007_morphine_brain_rat.R`, `deWitte_2018_morphine_rat_deecf1.R`.
+
+### lkexp_max (**canonical log-transformed maximum first-order CAR-T-cell expansion rate constant**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed maximum first-order CAR-T-cell expansion rate constant.
+- **Source aliases:** none.
+- **Example models:** `McLaughlin_2026_axicabtagene_brexucabtagene.R`, `Park_2025_cd19_cart_sle_qsp.R`, `Singh_2020_idecabtageneVicleucel_mouse_pbpk.R`.
+
+### lkm2 (**canonical log-transformed second-pathway Michaelis-Menten constant**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed second-pathway Michaelis-Menten constant.
+- **Source aliases:** none.
+- **Example models:** `Andersson_2017_nicotinicAcid_lean_rat.R`, `Lu_2014_sglt_qsp.R`.
+
+### lkoa (**canonical log-transformed hemodialyzer mass transfer-area coefficient**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed hemodialyzer mass transfer-area coefficient.
+- **Source aliases:** none.
+- **Example models:** `Huppe_2023_fosfomycin.R`, `Liesenfeld_2013_dabigatran.R`.
+
+### lkonset (**canonical log-transformed first-order pharmacodynamic effect onset rate constant**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed first-order pharmacodynamic effect onset rate constant.
+- **Source aliases:** none.
+- **Example models:** `FDA_2007_crohns_dcdai.R`, `Yin_2021_pexidartinib.R`.
+
+### lkt_jejunum (**canonical log-transformed jejunal transit rate constant**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed jejunal transit rate constant.
+- **Source aliases:** none.
+- **Example models:** `Bermejo_2020_ibuprofen.R`, `GonzalezAlvarez_2024_valsartan.R`.
+
+### lmrt_svegfr2 (**canonical log-transformed sVEGFR-2 mean residence time**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed sVEGFR-2 mean residence time.
+- **Source aliases:** none.
+- **Example models:** `Hansson_2013a_sunitinib.R`, `Schindler_2017_axitinib_biomarkers_sld.R`.
+
+### lmrt_svegfr3 (**canonical log-transformed sVEGFR-3 mean residence time**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed sVEGFR-3 mean residence time.
+- **Source aliases:** none.
+- **Example models:** `Hansson_2013a_sunitinib.R`, `Schindler_2017_axitinib_biomarkers_sld.R`.
+
+### lmrt_vegf (**canonical log-transformed VEGF mean residence time**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed VEGF mean residence time.
+- **Source aliases:** none.
+- **Example models:** `Hansson_2013a_sunitinib.R`, `Majid_2024_lenvatinib_biomarkers.R`, `Schindler_2017_axitinib_biomarkers_sld.R`.
+
+### lnode_time (**canonical log-transformed time after treatment start at which a bilinear slope changes**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed time after treatment start at which a bilinear slope changes.
+- **Source aliases:** none.
+- **Example models:** `Koele_2024_TB_drugA.R`, `Koele_2025_btz043_bacterialload.R`, `McClean_2026_btz043_mbla.R`.
+
+### logiteps (**canonical logit-transformed fractional treatment effectiveness or inhibition**)
+- **Type:** paper-named-param
+- **Role:** Logit-transformed fractional treatment effectiveness or inhibition.
+- **Source aliases:** none.
+- **Example models:** `Desmee_2015_PSA_mCRPC.R`, `Neant_2023_covid19_news2.R`.
+
+### logitf_zero_order (**canonical logit-transformed fraction of absorbed dose entering by zero-order absorption**)
+- **Type:** paper-named-param
+- **Role:** Logit-transformed fraction of absorbed dose entering by zero-order absorption.
+- **Source aliases:** none.
+- **Example models:** `Bhatnagar_2024_upadacitinib.R`, `Kim_2017_fimasartan.R`.
+
+### logitstep4 (**canonical fourth threshold increment of a proportional-odds ordered-categorical model**)
+- **Type:** paper-named-param
+- **Role:** Fourth threshold increment of a proportional-odds ordered-categorical model.
+- **Source aliases:** none.
+- **Example models:** `Carreno_2025_linerixibat.R`, `Darwish_2024_trofinetide_rttcomc.R`, `Fidler_2018_olopatadine.R`.
+
+### logitstep5 (**canonical fifth threshold increment of a proportional-odds ordered-categorical model**)
+- **Type:** paper-named-param
+- **Role:** Fifth threshold increment of a proportional-odds ordered-categorical model.
+- **Source aliases:** none.
+- **Example models:** `Carreno_2025_linerixibat.R`, `Fidler_2018_olopatadine.R`, `Lyauk_2021_degarelix_bii_oc.R`.
+
+### logitstep6 (**canonical sixth threshold increment of a proportional-odds ordered-categorical model**)
+- **Type:** paper-named-param
+- **Role:** Sixth threshold increment of a proportional-odds ordered-categorical model.
+- **Source aliases:** none.
+- **Example models:** `Fidler_2018_olopatadine.R`, `Lyauk_2021_degarelix_bii_oc.R`.
+
+### logitstep7 (**canonical seventh threshold increment of a proportional-odds ordered-categorical model**)
+- **Type:** paper-named-param
+- **Role:** Seventh threshold increment of a proportional-odds ordered-categorical model.
+- **Source aliases:** none.
+- **Example models:** `Fidler_2018_olopatadine.R`, `Lyauk_2021_degarelix_bii_oc.R`.
+
+### logitt_detection (**canonical logit-transformed delay from infection to detection**)
+- **Type:** paper-named-param
+- **Role:** Logit-transformed delay from infection to detection.
+- **Source aliases:** none.
+- **Example models:** `Esmaeili_2024_nirmatrelvir_covid19.R`, `Owens_2024_covid19_treiv.R`.
+
+### lovdp (**canonical log-transformed negative-binomial overdispersion parameter**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed negative-binomial overdispersion parameter.
+- **Source aliases:** none.
+- **Example models:** `Challenger_2023_tb31f_oocyst.R`, `Lee_2013_fingolimod_arr.R`, `Nielsen_2015_vigabatrin.R`.
+
+### lplac (**canonical log-transformed constant multiplicative on-treatment placebo factor on a rate**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed constant multiplicative on-treatment placebo factor on a rate.
+- **Source aliases:** none.
+- **Example models:** `Penland_2024_sodiumZirconiumCyclosilicate.R`, `Schoemaker_2018_levetiracetam.R`.
+
+### lqt_rr_exponent (**canonical log-transformed QT-RR heart-rate correction exponent**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed QT-RR heart-rate correction exponent.
+- **Source aliases:** none.
+- **Example models:** `Cirincione_2017_mealQT_24h.R`, `Davis_2008_maraviroc.R`.
+
+### lqtb (**canonical log-transformed baseline QT intercept at unit RR interval**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed baseline QT intercept at unit RR interval.
+- **Source aliases:** none.
+- **Example models:** `Cirincione_2017_mealQT_24h.R`, `Davis_2008_maraviroc.R`.
+
+### lsc50 (**canonical log-transformed concentration producing half-maximal stimulation**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed concentration producing half-maximal stimulation.
+- **Source aliases:** none.
+- **Example models:** `Bulitta_2009_ceftazidime.R`, `Garonzik_2016_daptomycin.R`, `Hao_2013_azithromycin_mouse.R`.
+
+### lslope2_cfu (**canonical log-transformed second-phase linear rate of bacterial CFU decline**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed second-phase linear rate of bacterial CFU decline.
+- **Source aliases:** none.
+- **Example models:** `Koele_2024_rifampicin_bacterialload.R`, `Koele_2025_btz043_bacterialload.R`.
+
+### lslope2_ttp (**canonical log-transformed second-phase linear rate of time-to-positivity rise**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed second-phase linear rate of time-to-positivity rise.
+- **Source aliases:** none.
+- **Example models:** `Koele_2024_rifampicin_bacterialload.R`, `Koele_2025_btz043_bacterialload.R`.
+
+### lt_median (**canonical log-transformed median event time of a time-to-event distribution at the reference covariates**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed median event time of a time-to-event distribution at the reference covariates.
+- **Source aliases:** none.
+- **Example models:** `Bruno_2012_capecitabine_docetaxel_os.R`, `Keutzer_2023_linezolid_dropout.R`, `Koomen_2021_atrasentan_hf_edema.R`.
+
+### lt_precursor_lifespan (**canonical log-transformed mean lifespan of precursor cells**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed mean lifespan of precursor cells.
+- **Source aliases:** none.
+- **Example models:** `PerezRuixo_2008_epoetinAlfa.R`, `Wang_2010_romiplostim.R`, `Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat.R`.
+
+### ltdec50_taz (**canonical log-transformed postmenstrual age at half-maximal age-related decline of clearance**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed postmenstrual age at half-maximal age-related decline of clearance.
+- **Source aliases:** none.
+- **Example models:** `Kong_2025_piperacillin_tazobactam.R`, `Kong_2025b_piperacillin_tazobactam.R`.
+
+### lthalfrec_drug (**canonical log-transformed turnover half-life of a drug-effect onset chain**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed turnover half-life of a drug-effect onset chain.
+- **Source aliases:** none.
+- **Example models:** `Huh_2024_ritlecitinib.R`, `Wang_2025_ritlecitinib_eyebrow.R`.
+
+### ltlag2 (**canonical log-transformed absorption lag time of a second absorption arm**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed absorption lag time of a second absorption arm.
+- **Source aliases:** none.
+- **Example models:** `AnlikerOrt_2023_ACT10146470.R`, `Chen_2024_febuxostat.R`, `Hanke_2020_cimetidine.R`.
+
+### ltumor_exp_growth (**canonical log-transformed exponential-phase tumour growth rate constant**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed exponential-phase tumour growth rate constant.
+- **Source aliases:** none.
+- **Example models:** `Betts_2020_PF06804103_bt474_mouse_tgi.R`, `Choi_2021_doxorubicin_mouse.R`, `Eigenmann_2017_erlotinib_gefitinib_mouse.R`.
+
+### ltumor_lin_growth (**canonical log-transformed linear-phase tumour growth rate**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed linear-phase tumour growth rate.
+- **Source aliases:** none.
+- **Example models:** `Betts_2020_PF06804103_bt474_mouse_tgi.R`, `Choi_2021_doxorubicin_mouse.R`, `Eigenmann_2017_erlotinib_gefitinib_mouse.R`.
+
+### lvendosome (**canonical log-transformed endosomal compartment volume**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed endosomal compartment volume.
+- **Source aliases:** none.
+- **Example models:** `Jeon_2025_efineptakin_alfa.R`, `Kwak_2024_mdtcsFc_mouse.R`.
+
+### lvmax2 (**canonical log-transformed second-pathway Michaelis-Menten Vmax**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed second-pathway Michaelis-Menten Vmax.
+- **Source aliases:** none.
+- **Example models:** `Andersson_2017_nicotinicAcid_lean_rat.R`, `Lu_2014_sglt_qsp.R`.
+
+### lvss (**canonical log-transformed steady-state volume of distribution**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed steady-state volume of distribution.
+- **Source aliases:** none.
+- **Example models:** `Kenmotsu_2017_docetaxel.R`, `Litjens_2023_linezolid_cns_pbpk.R`, `Matsuki_2025_vancomycin.R`.
+
+### ml_min_per_l_h (**canonical volumetric flow-rate unit conversion factor**)
+- **Type:** paper-named-param
+- **Role:** Volumetric flow-rate unit conversion factor.
+- **Source aliases:** none.
+- **Example models:** `Riggs_2012_ckd_mbd_qsp.R`, `Stodtmann_2021_elagolix.R`.
+
+### molar_vol (**canonical ideal-gas molar volume for air-concentration unit conversion**)
+- **Type:** paper-named-param
+- **Role:** Ideal-gas molar volume for air-concentration unit conversion.
+- **Source aliases:** none.
+- **Example models:** `Boone_2025_vinylchloride_pbpk.R`, `Campbell_2023_chloroprene_mouse_pbpk.R`, `Dobrev_2002_tce_perc_mc_pbpk.R`.
+
+### mppgl (**canonical microsomal protein per gram of liver**)
+- **Type:** paper-named-param
+- **Role:** Microsomal protein per gram of liver.
+- **Source aliases:** none.
+- **Example models:** `AbdullahKoolmees_2024_voriconazole_pbpk.R`, `Freriksen_2020_dolutegravir_pregnancy_pbpk.R`, `Jones_2013_perfusionLimited_pbpk.R`.
+
+### mu_os_int_logdays (**canonical intercept of the log-time location parameter in an accelerated-failure-time survival model**)
+- **Type:** paper-named-param
+- **Role:** Intercept of the log-time location parameter in an accelerated-failure-time survival model.
+- **Source aliases:** none.
+- **Example models:** `Claret_2014_motesanib_OS_nonevaluable.R`, `Struemper_2025_tumorsize_OS_nsclc.R`, `Wang_2009_nsclc_os_1l.R`.
+
+### pbomax (**canonical bare fraction of baseline remaining at maximal placebo effect**)
+- **Type:** paper-named-param
+- **Role:** Bare fraction of baseline remaining at maximal placebo effect.
+- **Source aliases:** none.
+- **Example models:** `Merali_2024_mavacamten_lvot_gradient_valsalva.R`, `Wu_2025_mavacamten_lvot_gradient_valsalva.R`.
+
+### peff (**canonical bare effective epithelial permeability**)
+- **Type:** paper-named-param
+- **Role:** Bare effective epithelial permeability.
+- **Source aliases:** none.
+- **Example models:** `Boger_2018_inhaled_pbpk.R`, `Han_2025_alfentanil_pbpk.R`, `Kong_2020_vonoprazan_dog_pbpk.R`.
+
+### perm_skin (**canonical skin permeability coefficient**)
+- **Type:** paper-named-param
+- **Role:** Skin permeability coefficient.
+- **Source aliases:** none.
+- **Example models:** `Boone_2025_vinylchloride_pbpk.R`, `Lin_2025_benzene_pbtk.R`.
+
+### ph_blood (**canonical pH of blood or plasma**)
+- **Type:** paper-named-param
+- **Role:** PH of blood or plasma.
+- **Source aliases:** none.
+- **Example models:** `Gaohua_2015_lung_pbpk_ethambutol.R`, `Humphries_2021_kanamycin.R`, `Scotcher_2020_creatinine_bidirectionalOCT2.R`.
+
+### ph_ew_tumor (**canonical tumour extracellular-water pH**)
+- **Type:** paper-named-param
+- **Role:** Tumour extracellular-water pH.
+- **Source aliases:** none.
+- **Example models:** `Bartelink_2022_afatinib_pbpk.R`, `vanderGaag_2025_osimertinib_pbpk.R`.
+
+### ph_iw (**canonical intracellular-water pH**)
+- **Type:** paper-named-param
+- **Role:** Intracellular-water pH.
+- **Source aliases:** none.
+- **Example models:** `Bartelink_2022_afatinib_pbpk.R`, `Karakitsios_2024_ethambutol_human_fromMouse_pbpk.R`, `Karakitsios_2025_bedaquiline_dog_pbpk.R`.
+
+### ph_lys (**canonical lysosomal pH**)
+- **Type:** paper-named-param
+- **Role:** Lysosomal pH.
+- **Source aliases:** none.
+- **Example models:** `Bartelink_2022_afatinib_pbpk.R`, `Gulave_2025_morphine_pbpk.R`, `Hirasawa_2022_acetaminophen_microdialysis_rat_pbpk.R`.
+
+### ph_plasma (**canonical plasma pH**)
+- **Type:** paper-named-param
+- **Role:** Plasma pH.
+- **Source aliases:** none.
+- **Example models:** `Bartelink_2022_afatinib_pbpk.R`, `Karakitsios_2024_ethambutol_human_fromMouse_pbpk.R`, `Karakitsios_2025_bedaquiline_dog_pbpk.R`.
+
+### pma_ref (**canonical reference postmenstrual age**)
+- **Type:** paper-named-param
+- **Role:** Reference postmenstrual age.
+- **Source aliases:** none.
+- **Example models:** `Li_2025_amikacin.R`, `Nava_2018_busulfan.R`.
+
+### probitdamage_transit (**canonical probit-transformed transit rate constant through damaged-cell compartments**)
+- **Type:** paper-named-param
+- **Role:** Probit-transformed transit rate constant through damaged-cell compartments.
+- **Source aliases:** none.
+- **Example models:** `Nasim_2022_irinotecan_expLinear_sw620_mouse.R`.
+
+### probitdrug_slope (**canonical probit-transformed linear drug-induced cell-kill potency constant**)
+- **Type:** paper-named-param
+- **Role:** Probit-transformed linear drug-induced cell-kill potency constant.
+- **Source aliases:** none.
+- **Example models:** `Nasim_2022_irinotecan_diffusionLimited_sw620_mouse.R`.
+
+### probittumor_exp_growth (**canonical probit-transformed exponential-phase tumour growth rate constant**)
+- **Type:** paper-named-param
+- **Role:** Probit-transformed exponential-phase tumour growth rate constant.
+- **Source aliases:** none.
+- **Example models:** `Nasim_2022_expLinear_brca_mouse.R`.
+
+### probittumor_lin_growth (**canonical probit-transformed linear-phase tumour growth rate**)
+- **Type:** paper-named-param
+- **Role:** Probit-transformed linear-phase tumour growth rate.
+- **Source aliases:** none.
+- **Example models:** `Nasim_2022_expLinear_brca_mouse.R`.
+
+### prot_inc (**canonical microsomal protein concentration of an in-vitro kinetic incubation**)
+- **Type:** paper-named-param
+- **Role:** Microsomal protein concentration of an in-vitro kinetic incubation.
+- **Source aliases:** none.
+- **Example models:** `Hyland_2008_maraviroc_hlm.R`, `Kolanczyk_2024_phenol_brooktrout.R`, `Zhou_2015_bms911543_hlm.R`.
+
+### qclratio (**canonical bare ratio of inter-compartmental clearance to total clearance**)
+- **Type:** paper-named-param
+- **Role:** Bare ratio of inter-compartmental clearance to total clearance.
+- **Source aliases:** none.
+- **Example models:** `Penney_2025_tce_tmdd_qsp.R`, `vanderVeer_2025_amikacin.R`.
+
+### quad_sd (**canonical quadratic coefficient of a polynomial assay-error standard-deviation model**)
+- **Type:** paper-named-param
+- **Role:** Quadratic coefficient of a polynomial assay-error standard-deviation model.
+- **Source aliases:** none.
+- **Example models:** `Asberg_2020_iohexol.R`, `Gomes_2017_gentamicin_endocarditis.R`, `Westra_2019_vancomycin.R`.
+
+### lr_capillary, r_capillary (**canonical radius of a blood capillary, log-transformed and bare**)
+- **Type:** paper-named-param
+- **Role:** Radius of a blood capillary. `lr_capillary` is the log-transformed form used in `ini()`, `r_capillary` the value on the natural scale.
+- **Source aliases:** none.
+- **Example models:** `Chang_2023_trastuzumab_vc_mmae_mouse_qsp.R`, `Cheng_2021_paclitaxel_nanoMSC_mouse.R`, `Scheuher_2023_ADC_human_qsp.R`.
+
+### r_duodenum (**canonical luminal radius of the duodenum**)
+- **Type:** paper-named-param
+- **Role:** Luminal radius of the duodenum.
+- **Source aliases:** none.
+- **Example models:** `Kong_2020_vonoprazan_dog_pbpk.R`, `Yang_2021_metformin_ddi_pbpk.R`.
+
+### r_ileum (**canonical luminal radius of the ileum**)
+- **Type:** paper-named-param
+- **Role:** Luminal radius of the ileum.
+- **Source aliases:** none.
+- **Example models:** `Kong_2020_vonoprazan_dog_pbpk.R`, `Yang_2021_metformin_ddi_pbpk.R`.
+
+### r_jejunum (**canonical luminal radius of the jejunum**)
+- **Type:** paper-named-param
+- **Role:** Luminal radius of the jejunum.
+- **Source aliases:** none.
+- **Example models:** `Kong_2020_vonoprazan_dog_pbpk.R`, `Yang_2021_metformin_ddi_pbpk.R`.
+
+### lr_krogh, r_krogh (**canonical Krogh cylinder radius, half or all of the inter-capillary distance as the source defines it, log-transformed and bare**)
+- **Type:** paper-named-param
+- **Role:** Krogh cylinder radius, half or all of the inter-capillary distance as the source defines it. `lr_krogh` is the log-transformed form used in `ini()`, `r_krogh` the value on the natural scale.
+- **Source aliases:** none.
+- **Example models:** `Chang_2023_trastuzumab_vc_mmae_mouse_qsp.R`, `Cheng_2021_paclitaxel_nanoMSC_mouse.R`, `Scheuher_2023_ADC_human_qsp.R`.
+
+### rad_dose (**canonical radiation dose per fraction**)
+- **Type:** paper-named-param
+- **Role:** Radiation dose per fraction.
+- **Source aliases:** none.
+- **Example models:** `Baaz_2023_radiation_radiosensitizer_mouse.R`, `Cardilin_2018_radiation_radiosensitizer_mouse.R`, `Cardilin_2019_radiation_radiosensitizer_mouse.R`.
+
+### rcell (**canonical cell radius**)
+- **Type:** paper-named-param
+- **Role:** Cell radius.
+- **Source aliases:** none.
+- **Example models:** `Hutchinson_2025_eciskafusp_alfa_qsp.R`, `Kletting_2015_antiCD66_pbpk_model1.R`.
+
+### rdif (**canonical hepatic passive-to-active uptake clearance ratio**)
+- **Type:** paper-named-param
+- **Role:** Hepatic passive-to-active uptake clearance ratio.
+- **Source aliases:** none.
+- **Example models:** `Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R`, `Nishiyama_2019_cimetidine_pbpk.R`.
+
+### rtot (**canonical bare total target concentration**)
+- **Type:** paper-named-param
+- **Role:** Bare total target concentration.
+- **Source aliases:** none.
+- **Example models:** `Kim_2024_carmrna_invitro_qsp.R`, `Sten_2023_fitusiran_mpbpk_human.R`, `Weng_2015_PF05231023_dio_mouse_qsp.R`.
+
+### sa_skin (**canonical exposed skin surface area**)
+- **Type:** paper-named-param
+- **Role:** Exposed skin surface area.
+- **Source aliases:** none.
+- **Example models:** `Boone_2025_vinylchloride_pbpk.R`, `Zhu_2023_pfoa_mouse_dermal_pbpk.R`.
+
+### sd50 (**canonical concentration where log-scale residual SD is midway between low and high asymptotes**)
+- **Type:** paper-named-param
+- **Role:** Concentration where log-scale residual SD is midway between low and high asymptotes.
+- **Source aliases:** none.
+- **Example models:** `Gibiansky_2019_obinutuzumab.R`, `Gibiansky_2021_rituximab.R`, `Ide_2020_elotuzumab.R`.
+
+### lsd_log_time, sd_log_time (**canonical scale parameter (SD of log time) of a log-normal time-to-event distribution, log-transformed and bare**)
+- **Type:** paper-named-param
+- **Role:** Scale parameter (SD of log time) of a log-normal time-to-event distribution. `lsd_log_time` is the log-transformed form used in `ini()`, `sd_log_time` the value on the natural scale.
+- **Source aliases:** none.
+- **Example models:** `Cai_2024_als_os_placebo_mbma.R`, `Liu_2026_ipf_mortality_placebo_mbma.R`, `Sheng_2024_sugemalimab_os.R`.
+
+### sd_ratio_fdepot_occ1 (**canonical ratio of occasion-1 to reference bioavailability inter-occasion variability standard deviation**)
+- **Type:** paper-named-param
+- **Role:** Ratio of occasion-1 to reference bioavailability inter-occasion variability standard deviation.
+- **Source aliases:** none.
+- **Example models:** `Tsirizani_2025_ritonavir.R`, `vanderLaan_2023_levofloxacin.R`.
+
+### sdh (**canonical log-scale residual standard deviation at high concentrations**)
+- **Type:** paper-named-param
+- **Role:** Log-scale residual standard deviation at high concentrations.
+- **Source aliases:** none.
+- **Example models:** `Gibiansky_2019_obinutuzumab.R`, `Gibiansky_2021_rituximab.R`, `Ide_2020_elotuzumab.R`.
+
+### sdl (**canonical log-scale residual standard deviation at low concentrations**)
+- **Type:** paper-named-param
+- **Role:** Log-scale residual standard deviation at low concentrations.
+- **Source aliases:** none.
+- **Example models:** `Gibiansky_2019_obinutuzumab.R`, `Gibiansky_2021_rituximab.R`, `Ide_2020_elotuzumab.R`.
+
+### sfkp (**canonical common scaling factor on in silico tissue-to-plasma partition coefficients**)
+- **Type:** paper-named-param
+- **Role:** Common scaling factor on in silico tissue-to-plasma partition coefficients.
+- **Source aliases:** none.
+- **Example models:** `Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R`, `Asaumi_2022_quinidine_rifampicin_pbpk.R`.
+
+### sigma_os_log (**canonical log-transformed scale parameter of a log-normal accelerated-failure-time survival distribution**)
+- **Type:** paper-named-param
+- **Role:** Log-transformed scale parameter of a log-normal accelerated-failure-time survival distribution.
+- **Source aliases:** none.
+- **Example models:** `Claret_2014_motesanib_OS_nonevaluable.R`, `Struemper_2025_tumorsize_OS_nsclc.R`.
+
+### synergy (**canonical bilinear combination-interaction rate coefficient on the product of two drug concentrations**)
+- **Type:** paper-named-param
+- **Role:** Bilinear combination-interaction rate coefficient on the product of two drug concentrations.
+- **Source aliases:** none.
+- **Example models:** `Oggianu_2023_trazodone_gabapentin_mouse.R`, `Terranova_2013_drugC1_cisplatin_mouse.R`.
+
+### t_ehc (**canonical time after dose at which enterohepatic recirculation starts**)
+- **Type:** paper-named-param
+- **Role:** Time after dose at which enterohepatic recirculation starts.
+- **Source aliases:** none.
+- **Example models:** `Yamamoto_2017_acetaminophen_rat_pbpk.R`, `Yamamoto_2017b_acetaminophen_rat.R`.
+
+### t_exposure_end (**canonical time at which exposure stops**)
+- **Type:** paper-named-param
+- **Role:** Time at which exposure stops.
+- **Source aliases:** none.
+- **Example models:** `Iulini_2024_pfhxs_pbpk.R`, `Vaccari_2024_pfos_pbpk.R`.
+
+### t_intervention (**canonical time of treatment or intervention initiation**)
+- **Type:** paper-named-param
+- **Role:** Time of treatment or intervention initiation.
+- **Source aliases:** none.
+- **Example models:** `Deng_2025_mpxv_id_macaque_qsp.R`, `Dodds_2021_covid19_viralkinetic.R`, `Zhang_2023_covid19_tcle_immune.R`.
+
+### target0 (**canonical initial uninfected target-cell count**)
+- **Type:** paper-named-param
+- **Role:** Initial uninfected target-cell count.
+- **Source aliases:** none.
+- **Example models:** `Jeong_2026_sarscov2_antiviral_viral_qsp.R`, `Li_2014_oseltamivir_amantadine_noimmune_qsp.R`.
+
+### tburn (**canonical pre-exposure drug-free equilibration burn-in duration**)
+- **Type:** paper-named-param
+- **Role:** Pre-exposure drug-free equilibration burn-in duration.
+- **Source aliases:** none.
+- **Example models:** `Derippe_2024_venetoclax_apoptosis_qsp.R`, `Stites_2018_kras_g12c_qsp.R`.
+
+### temp_k (**canonical absolute temperature**)
+- **Type:** paper-named-param
+- **Role:** Absolute temperature.
+- **Source aliases:** none.
+- **Example models:** `Guo_2025_imipenem_mucus.R`, `Humphries_2021_kanamycin.R`, `Katz_2024_argon_adultfemale_pbpk.R`.
+
+### tumor0 (**canonical initial tumour-cell count or concentration**)
+- **Type:** paper-named-param
+- **Role:** Initial tumour-cell count or concentration.
+- **Source aliases:** none.
+- **Example models:** `Jenner_2026_MVBiTE_human_qsp.R`, `Salem_2023_CART_CAT19_invitro_qsp.R`, `Singh_2021_idecabtageneVicleucel_human.R`.
+
+### vcell (**canonical volume of a single cell**)
+- **Type:** paper-named-param
+- **Role:** Volume of a single cell.
+- **Source aliases:** none.
+- **Example models:** `Carter_2020_pitavastatin_eltrombopag_invitro.R`, `Lazarou_2020_pembrolizumab_qsp.R`, `Vasalou_2024_trastuzumabDeruxtecan_invitro_qsp.R`.
+
+### virus0 (**canonical initial free virus concentration or titre**)
+- **Type:** paper-named-param
+- **Role:** Initial free virus concentration or titre.
+- **Source aliases:** none.
+- **Example models:** `Gurski_2026_cabotegravir.R`, `Jeong_2026_sarscov2_antiviral_viral_qsp.R`, `Li_2014_oseltamivir_amantadine_noimmune_qsp.R`.
+
+### visf (**canonical total tissue interstitial fluid volume**)
+- **Type:** paper-named-param
+- **Role:** Total tissue interstitial fluid volume.
+- **Source aliases:** none.
+- **Example models:** `Hosseini_2024_flt3lfc_cyno.R`, `Pawaskar_2022_garadacimab_mpbpk_cyno.R`, `Yuan_2019_concizumab.R`.
+
+### lvoid_frac, void_frac (**canonical accessible tumour void fraction for drug distribution, log-transformed and bare**)
+- **Type:** paper-named-param
+- **Role:** Accessible tumour void fraction for drug distribution. `lvoid_frac` is the log-transformed form used in `ini()`, `void_frac` the value on the natural scale.
+- **Source aliases:** none.
+- **Example models:** `Cheng_2021_paclitaxel_nanoMSC_mouse.R`, `Betts_2019_pf_06671008_qsp.R`, `Khera_2024_dyp688_mouse_krogh_qsp.R`.
+
 ## Nested (multi-level) random effects
 
 model in this library to carry a second hierarchical level of random effects.
@@ -7274,6 +8536,2012 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 - **Source aliases:** `THETA(8)`, `Scaling factor for the CPB compartment` (Gebreyesus 2024 Table 3 and Supplementary Material S3)
 - **Example models:** `Gebreyesus_2024_cefazolin.R` (founding example; estimated at 0.679, which the authors read as the plasma proportion of whole blood)
 - **Notes:** Ratified by the maintainers 2026-11-06 (PMC11881764). Carried bare, like `fdepot`, because it is estimated without between-subject variability on a bounded scale. Distinct from `hct` (a measured haematocrit; a value of 1 - `hct` would be a derived plasma fraction, not an estimate), from `krbc` (a red-cell partition ratio) from the `sf<n>` Kpu scaling factors, whose entry forbids reuse for a generic scaling factor, and from the `f<matrix>` concentration ratios (`circuit` is not a sampled matrix; nothing is measured in it). One factor scales both volume and flow, so the circuit's exchange rate constant out of the circuit (`qcircuit / vcircuit`) does not depend on it; a paper that scales the two separately needs two parameters.
+
+## Parameters shared within one model lineage
+
+Parameters of a mechanism that several papers of one group carry over from model to model. Each entry is of type `model-family-param`: it registers exactly the names it lists, not `<name>_<suffix>`, and another paper's spelling is not compared with them. A quantity that papers of different groups use belongs in a `paper-named-param` entry instead.
+
+### a_apc, a_cancer_cell, a_macrophage, a_synapse, a_t_cell, apc0_ln, apc0_t, apc_cd80_total, apc_cd86_total, apc_pdl1_base, apc_pdl1_total, apc_pdl2_total, argi_50_teff, argi_50_treg, c1_cd80_total, c1_cd86_total, c1_cea_total, c1_pdl1_base, c1_pdl1_total, c1_pdl2_total (**canonical parameters shared by the tumour-immunity quantitative systems pharmacology models, part 1 of 13**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `a_apc` -- surface area of an antigen-presenting cell.
+  - `a_cancer_cell` -- surface area of a cancer cell.
+  - `a_macrophage` -- surface area of a macrophage.
+  - `a_synapse` -- immunological synapse surface area in a tumour-immunity systems model.
+  - `a_t_cell` -- surface area of a T cell.
+  - `apc0_ln` -- steady-state antigen-presenting cell density in the lymph node.
+  - `apc0_t` -- steady-state antigen-presenting cell density in the tumour.
+  - `apc_cd80_total` -- number of CD80 molecules per antigen-presenting cell.
+  - `apc_cd86_total` -- number of CD86 molecules per antigen-presenting cell.
+  - `apc_pdl1_base` -- baseline PD-L1 receptor count per APC.
+  - `apc_pdl1_total` -- number of PD-L1 molecules per antigen-presenting cell in a tumour-immunity model.
+  - `apc_pdl2_total` -- number of PD-L2 molecules per antigen-presenting cell.
+  - `argi_50_teff` -- rate of ArgI-induced effector T-cell death.
+  - `argi_50_treg` -- half-maximal ArgI level for regulatory T-cell expansion.
+  - `c1_cd80_total` -- number of CD80 molecules per C1 cancer cell.
+  - `c1_cd86_total` -- number of CD86 molecules per C1 cancer cell.
+  - `c1_cea_total` -- number of CEA molecules per C1 cancer cell.
+  - `c1_pdl1_base` -- baseline PD-L1 receptor count per C1 cancer cell.
+  - `c1_pdl1_total` -- number of PD-L1 molecules per tumour cell clone 1.
+  - `c1_pdl2_total` -- number of PD-L2 molecules per tumour cell clone 1.
+- **Source aliases:** none.
+- **Example models:** `Anbari_2023_atezolizumab_cibisatamab_qsp.R`, `Anbari_2024_tebentafusp_qsp.R`, `Arulraj_2023_pembrolizumab_qsp.R`, `Ippolito_2024_pacmilimab_qsp.R`, `Ippolito_2024b_pacmilimab_qsp.R`, `Ma_2020_atezolizumab_cibisatamab_qsp.R`, `RuizMartinez_2022_nivolumab_qsp.R`, `Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R`, `Wang_2021_atezolizumab_nabpaclitaxel_qsp.R`, `Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R`, `Yamada_2025_oncolyticVirus_human_qsp.R`.
+
+### c_cd47, c_vas_50, ccl2_50, cd28_cd8x_50, cell, chi_ctla4_actla4, chi_ctla4_ipi, chi_pd1_apd1, chi_pd1_nivo, chi_pdl1_apdl1, chi_pdl1_atezo, chi_pdl1_durv, damps, day, div_t0, div_t1, f_ent_buccal, gamma_c_actla4, gamma_c_apd1, gamma_c_apdl1 (**canonical parameters shared by the tumour-immunity quantitative systems pharmacology models, part 2 of 13**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `c_cd47` -- CD47 expression density on cancer cells.
+  - `c_vas_50` -- half-maximal angiogenic-factor concentration for tumour carrying-capacity growth.
+  - `ccl2_50` -- half-maximal CCL2 level for MDSC recruitment.
+  - `cd28_cd8x_50` -- CD28-CD80/CD86 density for half-maximal T-cell co-stimulation.
+  - `cell` -- unit scaling parameter for cell-count calculations.
+  - `chi_ctla4_actla4` -- anti-CTLA-4 cross-arm binding efficiency including 3D-to-2D association conversion.
+  - `chi_ctla4_ipi` -- antibody cross-arm binding efficiency with 3D-to-2D association conversion for CTLA-4.
+  - `chi_pd1_apd1` -- anti-PD-1 cross-arm binding efficiency including 3D-to-2D association conversion.
+  - `chi_pd1_nivo` -- antibody cross-arm binding efficiency with 3D-to-2D association conversion for PD-1.
+  - `chi_pdl1_apdl1` -- anti-PD-L1 cross-arm binding efficiency including 3D-to-2D association conversion.
+  - `chi_pdl1_atezo` -- antibody cross-arm binding efficiency with 3D-to-2D kon conversion.
+  - `chi_pdl1_durv` -- antibody cross-arm binding efficiency with 3D-to-2D association conversion for PD-L1.
+  - `damps` -- cytokines released per dying cancer cell.
+  - `day` -- unit scaling parameter for time calculations.
+  - `div_t0` -- T0 cell repertoire diversity.
+  - `div_t1` -- T1 cell repertoire diversity.
+  - `f_ent_buccal` -- fraction of a dose absorbed through the buccal route.
+  - `gamma_c_actla4` -- central-compartment interstitial volume fraction available to anti-CTLA-4.
+  - `gamma_c_apd1` -- central-compartment interstitial volume fraction available to anti-PD-1.
+  - `gamma_c_apdl1` -- central-compartment interstitial volume fraction available to anti-PD-L1.
+- **Source aliases:** none.
+- **Example models:** `Anbari_2024_tebentafusp_qsp.R`, `Arulraj_2023_pembrolizumab_qsp.R`, `Ippolito_2024_pacmilimab_qsp.R`, `Ippolito_2024b_pacmilimab_qsp.R`, `Wang_2024_evorpacept_qsp.R`, `RuizMartinez_2022_nivolumab_qsp.R`, `Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R`, `Wang_2021_atezolizumab_nabpaclitaxel_qsp.R`, `Yamada_2025_oncolyticVirus_human_qsp.R`, `Anbari_2023_atezolizumab_cibisatamab_qsp.R`, `Ma_2020_atezolizumab_cibisatamab_qsp.R`.
+
+### gamma_c_atezo, gamma_c_cibis, gamma_c_durv, gamma_c_ent, gamma_c_ipi, gamma_c_nivo, gamma_ln_actla4, gamma_ln_apd1, gamma_ln_apdl1, gamma_ln_atezo, gamma_ln_cibis, gamma_ln_durv, gamma_ln_ent, gamma_ln_ipi, gamma_ln_nivo, gamma_p_actla4, gamma_p_apd1, gamma_p_apdl1, gamma_p_atezo, gamma_p_cibis (**canonical parameters shared by the tumour-immunity quantitative systems pharmacology models, part 3 of 13**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `gamma_c_atezo` -- interstitial volume fraction available to atezolizumab in central compartment.
+  - `gamma_c_cibis` -- fraction of central compartment volume available to cibisatamab.
+  - `gamma_c_durv` -- available interstitial volume fraction in the central compartment of the tumour-immunity model.
+  - `gamma_c_ent` -- available interstitial volume fraction in the central compartment of the tumour-immunity model.
+  - `gamma_c_ipi` -- available interstitial volume fraction in the central compartment of the tumour-immunity model.
+  - `gamma_c_nivo` -- available interstitial volume fraction in the central compartment of the tumour-immunity model.
+  - `gamma_ln_actla4` -- tumour-draining lymph-node interstitial volume fraction available to anti-CTLA-4.
+  - `gamma_ln_apd1` -- tumour-draining lymph-node interstitial volume fraction available to anti-PD-1.
+  - `gamma_ln_apdl1` -- tumour-draining lymph-node interstitial volume fraction available to anti-PD-L1.
+  - `gamma_ln_atezo` -- interstitial volume fraction available to atezolizumab in lymph node compartment.
+  - `gamma_ln_cibis` -- fraction of lymph node compartment volume available to cibisatamab.
+  - `gamma_ln_durv` -- available interstitial volume fraction in the lymph-node compartment of the tumour-immunity model.
+  - `gamma_ln_ent` -- available interstitial volume fraction in the lymph-node compartment of the tumour-immunity model.
+  - `gamma_ln_ipi` -- available interstitial volume fraction in the lymph-node compartment of the tumour-immunity model.
+  - `gamma_ln_nivo` -- available interstitial volume fraction in the lymph-node compartment of the tumour-immunity model.
+  - `gamma_p_actla4` -- peripheral-compartment interstitial volume fraction available to anti-CTLA-4.
+  - `gamma_p_apd1` -- peripheral-compartment interstitial volume fraction available to anti-PD-1.
+  - `gamma_p_apdl1` -- peripheral-compartment interstitial volume fraction available to anti-PD-L1.
+  - `gamma_p_atezo` -- interstitial volume fraction available to atezolizumab in peripheral compartment.
+  - `gamma_p_cibis` -- fraction of peripheral compartment volume available to cibisatamab.
+- **Source aliases:** none.
+- **Example models:** `Anbari_2023_atezolizumab_cibisatamab_qsp.R`, `Wang_2021_atezolizumab_nabpaclitaxel_qsp.R`, `Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R`, `Ma_2020_atezolizumab_cibisatamab_qsp.R`, `RuizMartinez_2022_nivolumab_qsp.R`, `Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R`, `Yamada_2025_oncolyticVirus_human_qsp.R`, `Arulraj_2023_pembrolizumab_qsp.R`, `Ippolito_2024_pacmilimab_qsp.R`, `Ippolito_2024b_pacmilimab_qsp.R`.
+
+### gamma_p_durv, gamma_p_ent, gamma_p_ipi, gamma_p_nivo, gamma_t_actla4, gamma_t_apd1, gamma_t_apdl1, gamma_t_atezo, gamma_t_cibis, gamma_t_durv, gamma_t_ent, gamma_t_ipi, gamma_t_nivo, ifng_50, ifng_50_ind, il10_50, il10_50_phago, il2_50, il2_50_treg, k_antigen0_deg (**canonical parameters shared by the tumour-immunity quantitative systems pharmacology models, part 4 of 13**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `gamma_p_durv` -- available interstitial volume fraction in the peripheral compartment of the tumour-immunity model.
+  - `gamma_p_ent` -- available interstitial volume fraction in the peripheral compartment of the tumour-immunity model.
+  - `gamma_p_ipi` -- available interstitial volume fraction in the peripheral compartment of the tumour-immunity model.
+  - `gamma_p_nivo` -- available interstitial volume fraction in the peripheral compartment of the tumour-immunity model.
+  - `gamma_t_actla4` -- tumour-compartment interstitial volume fraction available to anti-CTLA-4.
+  - `gamma_t_apd1` -- tumour-compartment interstitial volume fraction available to anti-PD-1.
+  - `gamma_t_apdl1` -- tumour-compartment interstitial volume fraction available to anti-PD-L1.
+  - `gamma_t_atezo` -- interstitial volume fraction available to atezolizumab in tumour compartment.
+  - `gamma_t_cibis` -- fraction of tumour compartment volume available to cibisatamab.
+  - `gamma_t_durv` -- available interstitial volume fraction in the tumour compartment of the tumour-immunity model.
+  - `gamma_t_ent` -- available interstitial volume fraction in the tumour compartment of the tumour-immunity model.
+  - `gamma_t_ipi` -- available interstitial volume fraction in the tumour compartment of the tumour-immunity model.
+  - `gamma_t_nivo` -- available interstitial volume fraction in the tumour compartment of the tumour-immunity model.
+  - `ifng_50` -- half-maximal IFNg level for M2-to-M1 macrophage polarization.
+  - `ifng_50_ind` -- half-maximal IFN-gamma concentration for PD-L1 induction.
+  - `il10_50` -- half-maximal IL-10 level for macrophage polarization, Treg maintenance, and mAPC inhibition.
+  - `il10_50_phago` -- half-maximal IL-10 level for macrophage phagocytosis.
+  - `il2_50` -- half-maximal IL-2 concentration for T-cell activation.
+  - `il2_50_treg` -- half-maximal IL-2 concentration for regulatory T-cell activation.
+  - `k_antigen0_deg` -- rate of endosomal antigen degradation.
+- **Source aliases:** none.
+- **Example models:** `RuizMartinez_2022_nivolumab_qsp.R`, `Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R`, `Yamada_2025_oncolyticVirus_human_qsp.R`, `Wang_2021_atezolizumab_nabpaclitaxel_qsp.R`, `Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R`, `Arulraj_2023_pembrolizumab_qsp.R`, `Ippolito_2024_pacmilimab_qsp.R`, `Ippolito_2024b_pacmilimab_qsp.R`, `Anbari_2023_atezolizumab_cibisatamab_qsp.R`, `Ma_2020_atezolizumab_cibisatamab_qsp.R`, `Anbari_2024_tebentafusp_qsp.R`.
+
+### k_antigen1_deg, k_apc_death, k_apc_mat, k_apc_mig, k_argi_deg, k_argi_sec, k_brec_mdsc, k_c, k_c1_death, k_c1_growth, k_c1_therapy, k_c2_death, k_c2_therapy, k_c_btcell, k_c_resist, k_c_t1, k_c_vas, k_ccl2_deg, k_ccl2_sec, k_cell_clear (**canonical parameters shared by the tumour-immunity quantitative systems pharmacology models, part 5 of 13**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `k_antigen1_deg` -- rate of endosomal antigen degradation.
+  - `k_apc_death` -- antigen-presenting cell death rate.
+  - `k_apc_mat` -- maximum rate of antigen-presenting cell maturation.
+  - `k_apc_mig` -- antigen-presenting cell migration rate.
+  - `k_argi_deg` -- degradation rate constant of ArgI.
+  - `k_argi_sec` -- secretion rate of ArgI.
+  - `k_brec_mdsc` -- baseline rate of MDSC migration into the tumour.
+  - `k_c` -- cytokine rate constant in the tumour-immunity model.
+  - `k_c1_death` -- cancer-cell death rate mediated by innate immune cells.
+  - `k_c1_growth` -- cancer-cell growth rate.
+  - `k_c1_therapy` -- rate of C1 cancer cell killing by therapy.
+  - `k_c2_death` -- rate of C2 cancer cell killing by innate immune cells.
+  - `k_c2_therapy` -- rate of C2 cancer cell killing by therapy.
+  - `k_c_btcell` -- rate of cancer cell death by TCE-activated effector T cells.
+  - `k_c_resist` -- cancer resistance rate in a tumour-immunity systems model.
+  - `k_c_t1` -- rate of cancer-cell killing by effector T cells.
+  - `k_c_vas` -- cancer-cell secretion rate of angiogenic factors in a tumour-immunity systems model.
+  - `k_ccl2_deg` -- degradation rate constant of CCL2.
+  - `k_ccl2_sec` -- secretion rate of CCL2.
+  - `k_cell_clear` -- clearance rate constant of dead cells from a tumour compartment.
+- **Source aliases:** none.
+- **Example models:** `Anbari_2023_atezolizumab_cibisatamab_qsp.R`, `Anbari_2024_tebentafusp_qsp.R`, `Arulraj_2023_pembrolizumab_qsp.R`, `Ippolito_2024_pacmilimab_qsp.R`, `Ippolito_2024b_pacmilimab_qsp.R`, `Ma_2020_atezolizumab_cibisatamab_qsp.R`, `RuizMartinez_2022_nivolumab_qsp.R`, `Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R`, `Wang_2021_atezolizumab_nabpaclitaxel_qsp.R`, `Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R`, `Yamada_2025_oncolyticVirus_human_qsp.R`.
+
+### k_ctla4_adcc, k_cvg, k_endo_nabp, k_epitope0_deg, k_epitope1_deg, k_ifng_deg, k_ifng_sec, k_ifng_thsec, k_ifng_tsec, k_il10_deg, k_il10_sec, k_il12_deg, k_il12_msec, k_il12_sec, k_il2_cons, k_il2_deg, k_il2_sec, k_in_pdl1, k_k_d, k_k_g (**canonical parameters shared by the tumour-immunity quantitative systems pharmacology models, part 6 of 13**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `k_ctla4_adcc` -- anti-CTLA-4 antibody-dependent cellular cytotoxicity rate constant of regulatory T cells.
+  - `k_cvg` -- protease cleavage rate constant of a probody in tumour tissue.
+  - `k_endo_nabp` -- drug inhibition rate of maximal tumour carrying capacity in a tumour-immunity systems model.
+  - `k_epitope0_deg` -- rate of endosomal epitope degradation.
+  - `k_epitope1_deg` -- rate of endosomal epitope degradation.
+  - `k_ifng_deg` -- IFN-gamma degradation rate.
+  - `k_ifng_sec` -- interferon-gamma secretion rate by helper T cells.
+  - `k_ifng_thsec` -- interferon-gamma secretion rate by helper T cells in a tumour-immunity systems model.
+  - `k_ifng_tsec` -- interferon-gamma secretion rate by CD8 T cells in a tumour-immunity systems model.
+  - `k_il10_deg` -- degradation rate constant of IL-10 in the tumour compartment.
+  - `k_il10_sec` -- secretion rate of IL-10 by macrophages in the tumour compartment.
+  - `k_il12_deg` -- degradation rate constant of IL-12 in the tumour compartment.
+  - `k_il12_msec` -- secretion rate of IL-12 by macrophages in the tumour compartment.
+  - `k_il12_sec` -- secretion rate of IL-12 by mAPCs in the tumour compartment.
+  - `k_il2_cons` -- rate of IL-2 consumption by T cells.
+  - `k_il2_deg` -- rate of IL-2 degradation.
+  - `k_il2_sec` -- rate of IL-2 secretion from T cells.
+  - `k_in_pdl1` -- PD-L1 degradation rate on tumour cells.
+  - `k_k_d` -- tumour vasculature carrying-capacity inhibition rate.
+  - `k_k_g` -- tumour vasculature carrying-capacity growth rate.
+- **Source aliases:** none.
+- **Example models:** `RuizMartinez_2022_nivolumab_qsp.R`, `Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R`, `Wang_2021_atezolizumab_nabpaclitaxel_qsp.R`, `Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R`, `Yamada_2025_oncolyticVirus_human_qsp.R`, `Ippolito_2024_pacmilimab_qsp.R`, `Ippolito_2024b_pacmilimab_qsp.R`, `Anbari_2023_atezolizumab_cibisatamab_qsp.R`, `Anbari_2024_tebentafusp_qsp.R`, `Arulraj_2023_pembrolizumab_qsp.R`, `Ma_2020_atezolizumab_cibisatamab_qsp.R`.
+
+### k_m1_phago, k_m1_pol, k_m1p0_tcr_off, k_m1p0_tcr_on, k_m1p0_tcr_p, k_m1p1_tcr_off, k_m1p1_tcr_on, k_m1p1_tcr_p, k_m2_pol, k_mac_c, k_mac_death, k_mac_mig, k_mac_rec, k_mapc_death, k_mdsc_death, k_mdsc_mig, k_mdsc_rec, k_no_deg, k_no_sec, k_nt0_death (**canonical parameters shared by the tumour-immunity quantitative systems pharmacology models, part 7 of 13**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `k_m1_phago` -- rate constant of M1 macrophage-mediated cancer-cell killing.
+  - `k_m1_pol` -- rate constant of M2-to-M1 macrophage polarization.
+  - `k_m1p0_tcr_off` -- TCR unbinding rate from MHC-peptide complex.
+  - `k_m1p0_tcr_on` -- TCR binding rate to MHC-peptide complex.
+  - `k_m1p0_tcr_p` -- modification rate of MHC-peptide-TCR complex.
+  - `k_m1p1_tcr_off` -- TCR unbinding rate from MHC-peptide complex.
+  - `k_m1p1_tcr_on` -- TCR binding rate to MHC-peptide complex.
+  - `k_m1p1_tcr_p` -- modification rate of MHC-peptide-TCR complex.
+  - `k_m2_pol` -- rate constant of M1-to-M2 macrophage polarization.
+  - `k_mac_c` -- association coefficient between macrophages and cancer cells.
+  - `k_mac_death` -- death rate constant of macrophages in the tumour compartment.
+  - `k_mac_mig` -- macrophage recruitment rate into the tumour compartment.
+  - `k_mac_rec` -- macrophage recruitment rate into the tumour compartment in a tumour-immunity systems model.
+  - `k_mapc_death` -- mature antigen-presenting cell death rate.
+  - `k_mdsc_death` -- death rate constant of MDSCs.
+  - `k_mdsc_mig` -- MDSC recruitment rate into the tumour.
+  - `k_mdsc_rec` -- MDSC recruitment rate into the tumour compartment in a tumour-immunity systems model.
+  - `k_no_deg` -- degradation rate constant of nitric oxide.
+  - `k_no_sec` -- secretion rate of nitric oxide by MDSCs.
+  - `k_nt0_death` -- naive T0 cell death rate.
+- **Source aliases:** none.
+- **Example models:** `Anbari_2024_tebentafusp_qsp.R`, `Arulraj_2023_pembrolizumab_qsp.R`, `Ippolito_2024_pacmilimab_qsp.R`, `Ippolito_2024b_pacmilimab_qsp.R`, `Wang_2024_evorpacept_qsp.R`, `Anbari_2023_atezolizumab_cibisatamab_qsp.R`, `Ma_2020_atezolizumab_cibisatamab_qsp.R`, `RuizMartinez_2022_nivolumab_qsp.R`, `Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R`, `Wang_2021_atezolizumab_nabpaclitaxel_qsp.R`, `Yamada_2025_oncolyticVirus_human_qsp.R`.
+
+### k_nt0_pro, k_nt1_death, k_nt1_pro, k_out_pdl1, k_p0_d1, k_p0_on, k_p0_up, k_p1_d1, k_p1_on, k_p1_up, k_rec_mdsc, k_reg, k_sec_argi, k_sec_ccl2, k_sec_no, k_secr_angiogenic_nabp, k_t0_act, k_t0_death, k_t0_pro, k_t1 (**canonical parameters shared by the tumour-immunity quantitative systems pharmacology models, part 8 of 13**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `k_nt0_pro` -- naive T0 cell proliferation rate.
+  - `k_nt1_death` -- naive T1 cell death rate.
+  - `k_nt1_pro` -- naive T1 cell proliferation rate.
+  - `k_out_pdl1` -- PD-L1 expression rate on tumour cells.
+  - `k_p0_d1` -- antigen-MHC equilibrium dissociation constant.
+  - `k_p0_on` -- antigen-MHC binding rate constant.
+  - `k_p0_up` -- antigen uptake rate by antigen-presenting cells.
+  - `k_p1_d1` -- antigen-MHC equilibrium dissociation constant.
+  - `k_p1_on` -- antigen-MHC binding rate constant.
+  - `k_p1_up` -- antigen uptake rate by antigen-presenting cells.
+  - `k_rec_mdsc` -- rate of MDSC recruitment into the tumour.
+  - `k_reg` -- helper T-cell differentiation rate to regulatory T cells.
+  - `k_sec_argi` -- rate of arginase I secretion.
+  - `k_sec_ccl2` -- rate of CCL2 secretion.
+  - `k_sec_no` -- rate of nitric oxide secretion from MDSCs.
+  - `k_secr_angiogenic_nabp` -- drug-induced secretion rate of angiogenic factors in a tumour-immunity systems model.
+  - `k_t0_act` -- T0 cell activation rate.
+  - `k_t0_death` -- T0 cell death rate.
+  - `k_t0_pro` -- T0 cell proliferation rate.
+  - `k_t1` -- effector T cell exhaustion rate by cancer cells.
+- **Source aliases:** none.
+- **Example models:** `Anbari_2023_atezolizumab_cibisatamab_qsp.R`, `Anbari_2024_tebentafusp_qsp.R`, `Arulraj_2023_pembrolizumab_qsp.R`, `Ippolito_2024_pacmilimab_qsp.R`, `Ippolito_2024b_pacmilimab_qsp.R`, `Wang_2021_atezolizumab_nabpaclitaxel_qsp.R`, `Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R`, `Ma_2020_atezolizumab_cibisatamab_qsp.R`, `RuizMartinez_2022_nivolumab_qsp.R`, `Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R`, `Yamada_2025_oncolyticVirus_human_qsp.R`.
+
+### k_t1_act, k_t1_death, k_t1_pro, k_t_c, k_t_treg, k_tgf_tsec, k_tgfb_deg, k_tgfb_msec, k_tgfb_tsec, k_th_act, k_th_treg, k_treg, k_treg_tce, k_vas_csec, k_vas_msec, k_xp0_deg, k_xp1_deg, kc_cyt, kc_rec, keq_unmasking (**canonical parameters shared by the tumour-immunity quantitative systems pharmacology models, part 9 of 13**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `k_t1_act` -- T1 cell activation rate.
+  - `k_t1_death` -- T1 cell death rate.
+  - `k_t1_pro` -- T1 cell proliferation rate.
+  - `k_t_c` -- dependence of effector T-cell killing rate on effector-to-cancer-cell ratio.
+  - `k_t_treg` -- dependence of effector T-cell killing rate on effector-to-Treg ratio.
+  - `k_tgf_tsec` -- TGF-beta secretion rate by regulatory T cells.
+  - `k_tgfb_deg` -- degradation rate constant of TGF-beta.
+  - `k_tgfb_msec` -- secretion rate of TGF-beta by macrophages in the tumour compartment.
+  - `k_tgfb_tsec` -- secretion rate of TGF-beta by regulatory T cells.
+  - `k_th_act` -- T helper cell activation rate.
+  - `k_th_treg` -- differentiation rate constant from helper T cells to regulatory T cells.
+  - `k_treg` -- effector T cell loss or inhibition rate by Tregs.
+  - `k_treg_tce` -- rate of effector T-cell killing or inhibition by TCE-activated Tregs.
+  - `k_vas_csec` -- secretion rate of angiogenic factors by cancer cells.
+  - `k_vas_msec` -- secretion rate of angiogenic factors by tumour-compartment macrophages.
+  - `k_xp0_deg` -- extracellular antigen degradation rate.
+  - `k_xp1_deg` -- extracellular antigen degradation rate.
+  - `kc_cyt` -- half-maximal cancer cell number for cytotoxic drug diffusion in a tumour-immunity systems model.
+  - `kc_rec` -- half-maximal cancer cell number for T cell recruitment.
+  - `keq_unmasking` -- probody mask opening-to-closing unmasking equilibrium constant.
+- **Source aliases:** none.
+- **Example models:** `Anbari_2023_atezolizumab_cibisatamab_qsp.R`, `Anbari_2024_tebentafusp_qsp.R`, `Arulraj_2023_pembrolizumab_qsp.R`, `Ippolito_2024_pacmilimab_qsp.R`, `Ippolito_2024b_pacmilimab_qsp.R`, `Ma_2020_atezolizumab_cibisatamab_qsp.R`, `RuizMartinez_2022_nivolumab_qsp.R`, `Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R`, `Wang_2021_atezolizumab_nabpaclitaxel_qsp.R`, `Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R`, `Yamada_2025_oncolyticVirus_human_qsp.R`.
+
+### ki_treg, koff_cd47_sirpa, koff_cd80_cd80, koff_ctla4_cd86, koff_pd1_pdl1, koff_pd1_pdl2, kon_cd28_cd80, kon_cd28_cd86, kon_cd47_sirpa, kon_cd80_cd80, kon_cd80_pdl1, kon_ctla4_cd80, kon_ctla4_cd86, kon_pd1_pdl1, kon_pd1_pdl2, m_pd1_total, m_sirpa, mdsc_max, n0, n_cd28_cd8x (**canonical parameters shared by the tumour-immunity quantitative systems pharmacology models, part 10 of 13**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `ki_treg` -- rate constant of arginase-I-induced regulatory T-cell expansion.
+  - `koff_cd47_sirpa` -- dissociation rate constant of CD47-SIRPa binding.
+  - `koff_cd80_cd80` -- dissociation rate constant of CD80 self-association.
+  - `koff_ctla4_cd86` -- dissociation rate constant of CTLA4-CD86 binding.
+  - `koff_pd1_pdl1` -- dissociation rate constant of PD-1 and PD-L1 binding.
+  - `koff_pd1_pdl2` -- dissociation rate constant of PD-1 and PD-L2 binding.
+  - `kon_cd28_cd80` -- association rate constant of CD28-CD80 binding.
+  - `kon_cd28_cd86` -- association rate constant of CD28-CD86 binding.
+  - `kon_cd47_sirpa` -- association rate constant of CD47-SIRPa binding.
+  - `kon_cd80_cd80` -- association rate constant of CD80 self-association.
+  - `kon_cd80_pdl1` -- association rate constant of CD80-PDL1 binding.
+  - `kon_ctla4_cd80` -- association rate constant of CTLA4-CD80 binding.
+  - `kon_ctla4_cd86` -- association rate constant of CTLA4-CD86 binding.
+  - `kon_pd1_pdl1` -- association rate constant of PD-1 and PD-L1 binding.
+  - `kon_pd1_pdl2` -- association rate constant of PD-1 and PD-L2 binding.
+  - `m_pd1_total` -- total PD-1 expression on macrophages.
+  - `m_sirpa` -- SIRPa expression density on macrophages.
+  - `mdsc_max` -- maximal MDSC density in the tumour.
+  - `n0` -- number of activated T-cell generations driven by TCR signalling alone.
+  - `n_cd28_cd8x` -- Hill coefficient for CD28-CD80 and CD28-CD86 T-cell co-stimulation.
+- **Source aliases:** none.
+- **Example models:** `RuizMartinez_2022_nivolumab_qsp.R`, `Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R`, `Yamada_2025_oncolyticVirus_human_qsp.R`, `Anbari_2024_tebentafusp_qsp.R`, `Arulraj_2023_pembrolizumab_qsp.R`, `Ippolito_2024_pacmilimab_qsp.R`, `Ippolito_2024b_pacmilimab_qsp.R`, `Wang_2024_evorpacept_qsp.R`, `Wang_2021_atezolizumab_nabpaclitaxel_qsp.R`, `Anbari_2023_atezolizumab_cibisatamab_qsp.R`, `Ma_2020_atezolizumab_cibisatamab_qsp.R`, `Pin_2026_abemaciclib_organoid.R`.
+
+### n_costim, n_il2, n_il2_cd4, n_il2_cd8, n_m1p0_tcr, n_m1p1_tcr, n_pd1, n_sirpa, n_sites_apc, n_t0_clones, n_t1_clones, no_50_teff, p0_50, p0_c1, p0_c2, p1_50, p1_c1, p1_c2, pd1_50, phi_m1p0_tcr (**canonical parameters shared by the tumour-immunity quantitative systems pharmacology models, part 11 of 13**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `n_costim` -- number of activated T-cell generations from co-stimulatory signalling alone.
+  - `n_il2` -- maximum number of IL-2-driven activated T-cell generations in a tumour-immunity model.
+  - `n_il2_cd4` -- maximum activated CD4 T cell generations driven by IL-2.
+  - `n_il2_cd8` -- maximum activated CD8 T cell generations driven by IL-2.
+  - `n_m1p0_tcr` -- number of modification steps for MHC-peptide-TCR complex.
+  - `n_m1p1_tcr` -- number of modification steps for MHC-peptide-TCR complex.
+  - `n_pd1` -- Hill coefficient for PD-1-mediated T cell inactivation.
+  - `n_sirpa` -- Hill coefficient for CD47-SIRPa inhibition of macrophage phagocytosis.
+  - `n_sites_apc` -- maximum number of T cells interacting with one APC.
+  - `n_t0_clones` -- number of T0 cell clones.
+  - `n_t1_clones` -- number of T1 cell clones.
+  - `no_50_teff` -- rate of nitric-oxide-induced effector T-cell death.
+  - `p0_50` -- MHC-epitope-TCR surface density for half-maximal T-cell activation.
+  - `p0_c1` -- concentration of P0 antigen in C1 cancer cells.
+  - `p0_c2` -- concentration of P0 antigen in C2 cancer cells.
+  - `p1_50` -- MHC-epitope-TCR surface density for half-maximal T-cell activation.
+  - `p1_c1` -- concentration of P1 antigen in C1 cancer cells.
+  - `p1_c2` -- concentration of P1 antigen in C2 cancer cells.
+  - `pd1_50` -- PD-1/PD-L1 density for half-maximal T cell inactivation.
+  - `phi_m1p0_tcr` -- conversion rate of maximally modified MHC-peptide-TCR complex to non-signalling.
+- **Source aliases:** none.
+- **Example models:** `Arulraj_2023_pembrolizumab_qsp.R`, `Ippolito_2024_pacmilimab_qsp.R`, `Ippolito_2024b_pacmilimab_qsp.R`, `RuizMartinez_2022_nivolumab_qsp.R`, `Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R`, `Wang_2021_atezolizumab_nabpaclitaxel_qsp.R`, `Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R`, `Yamada_2025_oncolyticVirus_human_qsp.R`, `Ma_2020_atezolizumab_cibisatamab_qsp.R`, `Anbari_2023_atezolizumab_cibisatamab_qsp.R`, `Anbari_2024_tebentafusp_qsp.R`.
+
+### phi_m1p1_tcr, r_pdl1_ifng, r_pdl2apc, r_pdl2c1, r_resist, sa_tcell, sirpa_50, t0_cd3_total, t1_cd3_total, t_cd28_total, t_ctla4_syn, t_pd1_total, t_pdl1_total, tcr_p0_tot, tcr_p1_tot, tgf_50_ctl, tgf_50_reg, tgfb_50, tgfb_50_teff, tgfbase (**canonical parameters shared by the tumour-immunity quantitative systems pharmacology models, part 12 of 13**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `phi_m1p1_tcr` -- conversion rate of maximally modified MHC-peptide-TCR complex to non-signalling.
+  - `r_pdl1_ifng` -- fold increase in PD-L1 expression induced by IFN-gamma.
+  - `r_pdl2apc` -- PD-L2 to PD-L1 ratio on APCs.
+  - `r_pdl2c1` -- PD-L2 to PD-L1 molecule ratio on C1 cancer cells.
+  - `r_resist` -- fold increase of drug EC50 in resistant cancer clones.
+  - `sa_tcell` -- surface area of a T cell.
+  - `sirpa_50` -- SIRPa occupancy for half-maximal inhibition of macrophage phagocytosis.
+  - `t0_cd3_total` -- number of CD3 molecules per regulatory T cell.
+  - `t1_cd3_total` -- number of CD3 molecules per effector T cell.
+  - `t_cd28_total` -- total CD28 expression on T cells.
+  - `t_ctla4_syn` -- CTLA4 expression on T cells.
+  - `t_pd1_total` -- total PD-1 receptor count on T cells.
+  - `t_pdl1_total` -- number of PD-L1 molecules per T cell.
+  - `tcr_p0_tot` -- total TCR density on naive T cells for P0.
+  - `tcr_p1_tot` -- total TCR density on naive T cells for P1.
+  - `tgf_50_ctl` -- half-maximal TGF-beta concentration for CD8 T-cell inhibition.
+  - `tgf_50_reg` -- half-maximal TGF-beta concentration for Th-to-Treg differentiation.
+  - `tgfb_50` -- half-maximal TGF-beta level for Treg differentiation, chemoresistance, and macrophage polarization.
+  - `tgfb_50_teff` -- half-maximal TGF-beta level for CD8 T-cell inhibition.
+  - `tgfbase` -- baseline TGF-beta concentration in tumour.
+- **Source aliases:** none.
+- **Example models:** `Anbari_2023_atezolizumab_cibisatamab_qsp.R`, `Anbari_2024_tebentafusp_qsp.R`, `Arulraj_2023_pembrolizumab_qsp.R`, `Ippolito_2024_pacmilimab_qsp.R`, `Ippolito_2024b_pacmilimab_qsp.R`, `Ma_2020_atezolizumab_cibisatamab_qsp.R`, `RuizMartinez_2022_nivolumab_qsp.R`, `Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R`, `Wang_2021_atezolizumab_nabpaclitaxel_qsp.R`, `Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R`, `Yamada_2025_oncolyticVirus_human_qsp.R`.
+
+### treg_ctla4_50, treg_ctla4_tot, treg_max, ve_t, vol_a_e, vol_a_s, vol_cell, vol_mcell, vol_syn_m_c, vol_syn_t_apc, vol_syn_t_c1, vol_tcell, vol_tcesyn_t0_c1, vol_tcesyn_t1_c1, vol_v_e (**canonical parameters shared by the tumour-immunity quantitative systems pharmacology models, part 13 of 13**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `treg_ctla4_50` -- CTLA-4 occupancy for half-maximal regulatory T-cell inactivation by macrophages.
+  - `treg_ctla4_tot` -- total number of CTLA-4 molecules per regulatory T cell.
+  - `treg_max` -- maximal FoxP3-positive regulatory T-cell density in the tumour.
+  - `ve_t` -- void fraction of a tumour.
+  - `vol_a_e` -- APC endosomal compartment surface area.
+  - `vol_a_s` -- APC plasma-membrane surface area.
+  - `vol_cell` -- average volume of a cancer cell.
+  - `vol_mcell` -- volume of a single macrophage cell.
+  - `vol_syn_m_c` -- capacity of the macrophage-cancer-cell synapse compartment.
+  - `vol_syn_t_apc` -- T-cell and APC immunological synapse surface area.
+  - `vol_syn_t_c1` -- T-cell and cancer-cell immunological synapse surface area.
+  - `vol_tcell` -- average volume of a single T cell.
+  - `vol_tcesyn_t0_c1` -- TCE synapse area between regulatory T cell and cancer cell.
+  - `vol_tcesyn_t1_c1` -- TCE synapse area between effector T cell and cancer cell.
+  - `vol_v_e` -- APC endosomal compartment volume.
+- **Source aliases:** none.
+- **Example models:** `RuizMartinez_2022_nivolumab_qsp.R`, `Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R`, `Wang_2021_atezolizumab_nabpaclitaxel_qsp.R`, `Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R`, `Yamada_2025_oncolyticVirus_human_qsp.R`, `Anbari_2023_atezolizumab_cibisatamab_qsp.R`, `Anbari_2024_tebentafusp_qsp.R`, `Arulraj_2023_pembrolizumab_qsp.R`, `Ippolito_2024_pacmilimab_qsp.R`, `Ippolito_2024b_pacmilimab_qsp.R`, `Ma_2020_atezolizumab_cibisatamab_qsp.R`.
+
+### a_ctl, a_dc, a_fer, a_fer_c, a_gmcsf, a_gmcsf_m1, a_gmcsf_th1, a_gmcsf_th17, a_ifnb, a_ifnb_dc, a_ifnb_i, a_ifng, a_ifng_ctl, a_ifng_dc, a_ifng_th1, a_il10, a_il10_treg, a_il12, a_il12_dc, a_il12_m1 (**canonical parameters shared by the Dai 2021 and Rao 2023 models, part 1 of 8**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `a_ctl` -- CTL activation rate constant in a viral lung-immunity model.
+  - `a_dc` -- dendritic cell activation and maturation rate in a viral lung-immunity model.
+  - `a_fer` -- ferritin release rate per damaged or killed alveolar cell in a lung-immunity model.
+  - `a_fer_c` -- basal plasma ferritin production rate in a viral lung-immunity model.
+  - `a_gmcsf` -- overall GM-CSF production scaling factor in a viral lung-immunity model.
+  - `a_gmcsf_m1` -- GM-CSF production per activated M1 macrophage in a viral lung-immunity model.
+  - `a_gmcsf_th1` -- GM-CSF production per activated Th1 cell in a viral lung-immunity model.
+  - `a_gmcsf_th17` -- GM-CSF production per activated Th17 cell in a viral lung-immunity model.
+  - `a_ifnb` -- overall type I IFN production scaling factor in a viral lung-immunity model.
+  - `a_ifnb_dc` -- type I IFN production per mature dendritic cell in a viral lung-immunity model.
+  - `a_ifnb_i` -- type I IFN production per infected AT2 cell in a viral lung-immunity model.
+  - `a_ifng` -- overall IFN-gamma production scaling factor in a viral lung-immunity model.
+  - `a_ifng_ctl` -- IFN-gamma production per activated CTL in a viral lung-immunity model.
+  - `a_ifng_dc` -- IFN-gamma production per mature dendritic cell in a viral lung-immunity model.
+  - `a_ifng_th1` -- IFN-gamma production per activated Th1 cell in a viral lung-immunity model.
+  - `a_il10` -- overall IL-10 production scaling factor in a viral lung-immunity model.
+  - `a_il10_treg` -- IL-10 production per activated Treg cell in a viral lung-immunity model.
+  - `a_il12` -- overall IL-12 production scaling factor in a viral lung-immunity model.
+  - `a_il12_dc` -- IL-12 production per mature dendritic cell in a viral lung-immunity model.
+  - `a_il12_m1` -- IL-12 production per activated M1 macrophage in a viral lung-immunity model.
+- **Source aliases:** none.
+- **Example models:** `Dai_2021_covid19_qsp.R`, `Rao_2023_covid19_qsp.R`.
+
+### a_il17, a_il17_ctl, a_il17_th17, a_il1b, a_il1b_at2, a_il1b_i, a_il1b_m1, a_il2, a_il2_dc, a_il2_th1, a_il6, a_il6_at1, a_il6_at2, a_il6_i, a_il6_m1, a_il6_neu, a_il6_th17, a_m1, a_n, a_spd (**canonical parameters shared by the Dai 2021 and Rao 2023 models, part 2 of 8**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `a_il17` -- overall IL-17 production scaling factor in a viral lung-immunity model.
+  - `a_il17_ctl` -- IL-17 production per activated CTL in a viral lung-immunity model.
+  - `a_il17_th17` -- IL-17 production per activated Th17 cell in a viral lung-immunity model.
+  - `a_il1b` -- overall IL-1beta production scaling factor in a viral lung-immunity model.
+  - `a_il1b_at2` -- IL-1beta production per damaged alveolar cell in a viral lung-immunity model.
+  - `a_il1b_i` -- IL-1beta production per infected AT2 cell in a viral lung-immunity model.
+  - `a_il1b_m1` -- IL-1beta production per activated M1 macrophage in a viral lung-immunity model.
+  - `a_il2` -- overall IL-2 production scaling factor in a viral lung-immunity model.
+  - `a_il2_dc` -- IL-2 production per mature dendritic cell in a viral lung-immunity model.
+  - `a_il2_th1` -- IL-2 production per activated Th1 cell in a viral lung-immunity model.
+  - `a_il6` -- overall IL-6 production scaling factor in a viral lung-immunity model.
+  - `a_il6_at1` -- IL-6 production per damaged AT1 cell in a viral lung-immunity model.
+  - `a_il6_at2` -- IL-6 production per damaged AT2 cell in a viral lung-immunity model.
+  - `a_il6_i` -- IL-6 production per infected AT2 cell in a viral lung-immunity model.
+  - `a_il6_m1` -- IL-6 production per activated M1 macrophage in a viral lung-immunity model.
+  - `a_il6_neu` -- IL-6 production per activated neutrophil in a viral lung-immunity model.
+  - `a_il6_th17` -- IL-6 production per activated Th17 cell in a viral lung-immunity model.
+  - `a_m1` -- M1 macrophage activation rate in a viral lung-immunity model.
+  - `a_n` -- neutrophil activation rate in a viral lung-immunity model.
+  - `a_spd` -- SP-D release rate per damaged or killed alveolar cell in a lung-immunity model.
+- **Source aliases:** none.
+- **Example models:** `Dai_2021_covid19_qsp.R`, `Rao_2023_covid19_qsp.R`.
+
+### a_tgfb, a_tgfb_th17, a_tgfb_treg, a_th1, a_th17, a_tnf, a_tnf_at1, a_tnf_at2, a_tnf_i, a_tnf_m1, a_tnf_th1, a_tnf_th17, a_treg, a_v, b_at1, b_at2, b_ctl, b_dat1, b_dc, b_fer (**canonical parameters shared by the Dai 2021 and Rao 2023 models, part 3 of 8**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `a_tgfb` -- overall TGF-beta production scaling factor in a viral lung-immunity model.
+  - `a_tgfb_th17` -- TGF-beta production per activated Th17 cell in a viral lung-immunity model.
+  - `a_tgfb_treg` -- TGF-beta production per activated Treg cell in a viral lung-immunity model.
+  - `a_th1` -- Th1 cell activation rate constant in a viral lung-immunity model.
+  - `a_th17` -- Th17 cell activation rate constant in a viral lung-immunity model.
+  - `a_tnf` -- overall TNF-alpha production scaling factor in a viral lung-immunity model.
+  - `a_tnf_at1` -- TNF-alpha production per damaged AT1 cell in a viral lung-immunity model.
+  - `a_tnf_at2` -- TNF-alpha production per damaged AT2 cell in a viral lung-immunity model.
+  - `a_tnf_i` -- TNF-alpha production per infected AT2 cell in a viral lung-immunity model.
+  - `a_tnf_m1` -- TNF-alpha production per activated M1 macrophage in a viral lung-immunity model.
+  - `a_tnf_th1` -- TNF-alpha production per activated Th1 cell in a viral lung-immunity model.
+  - `a_tnf_th17` -- TNF-alpha production per activated Th17 cell in a viral lung-immunity model.
+  - `a_treg` -- Treg cell activation rate constant in a viral lung-immunity model.
+  - `a_v` -- viral shedding rate per infected cell in a viral lung-immunity model.
+  - `b_at1` -- death rate of healthy AT1 cells in a viral lung-immunity model.
+  - `b_at2` -- death rate of healthy AT2 cells in a viral lung-immunity model.
+  - `b_ctl` -- death rate of activated CTL.
+  - `b_dat1` -- death rate of damaged AT1 and AT2 cells.
+  - `b_dc` -- death rate of activated or mature dendritic cells.
+  - `b_fer` -- plasma clearance rate of ferritin.
+- **Source aliases:** none.
+- **Example models:** `Dai_2021_covid19_qsp.R`, `Rao_2023_covid19_qsp.R`.
+
+### b_gmcsf, b_i, b_ifnb, b_ifng, b_il10, b_il12, b_il17, b_il1b, b_il2, b_il6, b_m1, b_spd, b_tgfb, b_th1, b_th17, b_tnf, b_treg, b_v, basal_tnfa, basalgmcsf (**canonical parameters shared by the Dai 2021 and Rao 2023 models, part 4 of 8**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `b_gmcsf` -- clearance rate of GM-CSF.
+  - `b_i` -- non-specific death rate of infected cells.
+  - `b_ifnb` -- clearance rate of type I IFN.
+  - `b_ifng` -- clearance rate of IFN-g.
+  - `b_il10` -- clearance rate of IL-10.
+  - `b_il12` -- clearance rate of IL-12.
+  - `b_il17` -- clearance rate of IL-17.
+  - `b_il1b` -- clearance rate of IL-1b.
+  - `b_il2` -- clearance rate of IL-2.
+  - `b_il6` -- clearance rate of IL-6.
+  - `b_m1` -- death rate of activated M1 macrophages.
+  - `b_spd` -- plasma clearance rate of SP-D.
+  - `b_tgfb` -- clearance rate of TGF-b.
+  - `b_th1` -- death rate of activated Th1 cells.
+  - `b_th17` -- death rate of activated Th17 cells.
+  - `b_tnf` -- clearance rate of TNF-a.
+  - `b_treg` -- death rate of activated Treg cells.
+  - `b_v` -- endogenous viral clearance rate.
+  - `basal_tnfa` -- basal TNF-a production term.
+  - `basalgmcsf` -- basal GM-CSF production term.
+- **Source aliases:** none.
+- **Example models:** `Dai_2021_covid19_qsp.R`, `Rao_2023_covid19_qsp.R`.
+
+### basalifnb, basalifng, basalil1, basalil10, basalil12, basalil2, basalil6, basaltgfb, hat1, hat2, k_at1_at2, k_crp_blood_to_liver, k_crp_liver_to_blood, k_ctl_i_fer, k_ctl_i_spd, k_ctl_ifng, k_ctl_il10, k_ctl_il12, k_ctl_il12il2, k_ctl_il2 (**canonical parameters shared by the Dai 2021 and Rao 2023 models, part 5 of 8**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `basalifnb` -- basal type I IFN production term.
+  - `basalifng` -- basal IFN-g production term.
+  - `basalil1` -- basal IL-1b production term.
+  - `basalil10` -- basal IL-10 production term.
+  - `basalil12` -- basal IL-12 production term.
+  - `basalil2` -- basal IL-2 production term.
+  - `basalil6` -- basal IL-6 production term.
+  - `basaltgfb` -- basal TGF-b production term.
+  - `hat1` -- homeostatic reference healthy AT1 cell number.
+  - `hat2` -- homeostatic reference healthy AT2 cell number.
+  - `k_at1_at2` -- basal differentiation rate of AT2 to AT1 cells.
+  - `k_crp_blood_to_liver` -- blood-to-liver transit rate of CRP.
+  - `k_crp_liver_to_blood` -- liver-to-blood transit rate of CRP.
+  - `k_ctl_i_fer` -- ferritin release scaling per CTL-killed infected cell.
+  - `k_ctl_i_spd` -- SP-D release scaling per CTL-killed infected cell.
+  - `k_ctl_ifng` -- maximal IFN-g induction of CTL activation.
+  - `k_ctl_il10` -- IC50 of IL-10 inhibition of CTL activation.
+  - `k_ctl_il12` -- EC50 of IL-12 induction of CTL activation.
+  - `k_ctl_il12il2` -- second IL-12 potentiation term for CTL activation.
+  - `k_ctl_il2` -- maximal IL-12 induction of CTL activation.
+- **Source aliases:** none.
+- **Example models:** `Dai_2021_covid19_qsp.R`, `Rao_2023_covid19_qsp.R`.
+
+### k_ctl_il6, k_ctl_tgfb, k_damage_cyt, k_damage_ifng, k_damage_il1b, k_damage_il6, k_damage_tnfa, k_dat, k_dc_ifng, k_dc_tnfa, k_diff_at1, k_ifnb_kill, k_ifng_th1, k_kill, k_livercrp, k_m1_gmcsf, k_m1_ifng, k_m1_tnfa, k_mu_at2, k_n_gmcsf (**canonical parameters shared by the Dai 2021 and Rao 2023 models, part 6 of 8**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `k_ctl_il6` -- IC50 of IL-6 inhibition of IFN-g-driven CTL activation.
+  - `k_ctl_tgfb` -- IC50 of TGF-b inhibition of CTL activation.
+  - `k_damage_cyt` -- overall scaling of cytokine-mediated alveolar damage.
+  - `k_damage_ifng` -- relative weight of IFN-g-induced alveolar damage.
+  - `k_damage_il1b` -- relative weight of IL-1b-induced alveolar damage.
+  - `k_damage_il6` -- relative weight of IL-6-induced alveolar damage.
+  - `k_damage_tnfa` -- relative weight of TNF-a-induced alveolar damage.
+  - `k_dat` -- damaged alveolar cell sensing weight on innate-cell activation.
+  - `k_dc_ifng` -- IFN-g induction of dendritic-cell activation or maturation.
+  - `k_dc_tnfa` -- TNF-a induction of dendritic-cell activation or maturation.
+  - `k_diff_at1` -- amplification of AT2-to-AT1 differentiation by AT1 deficit.
+  - `k_ifnb_kill` -- type I IFN potentiation of CTL-mediated infected-cell killing.
+  - `k_ifng_th1` -- EC50 of IFN-g induction of Th1 activation.
+  - `k_kill` -- CTL-mediated killing rate constant of infected cells.
+  - `k_livercrp` -- scaling of hepatic CRP production by plasma IL-6.
+  - `k_m1_gmcsf` -- maximal GM-CSF induction of macrophage and dendritic-cell activation.
+  - `k_m1_ifng` -- maximal IFN-g induction of M1 macrophage activation.
+  - `k_m1_tnfa` -- maximal TNF-a induction of M1 macrophage activation.
+  - `k_mu_at2` -- amplification of AT2 regeneration by alveolar-cell deficit.
+  - `k_n_gmcsf` -- maximal GM-CSF induction of neutrophil activation.
+- **Source aliases:** none.
+- **Example models:** `Dai_2021_covid19_qsp.R`, `Rao_2023_covid19_qsp.R`.
+
+### k_n_ifng, k_n_il17c, k_n_tnfa, k_ros_at2, k_th17_ifng, k_th17_il10, k_th17_il1b, k_th17_il2, k_th17_il6, k_th17_tgfb, k_th1_ifng, k_th1_il10, k_th1_il12, k_th1_il12il2, k_th1_il2, k_th1_il6, k_th1_tgfb, k_th1_th17, k_th1_treg, k_treg_il17 (**canonical parameters shared by the Dai 2021 and Rao 2023 models, part 7 of 8**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `k_n_ifng` -- maximal IFN-g induction of neutrophil activation.
+  - `k_n_il17c` -- maximal plasma IL-17-driven neutrophil recruitment rate.
+  - `k_n_tnfa` -- maximal TNF-a induction of neutrophil activation.
+  - `k_ros_at2` -- maximal neutrophil-ROS-induced damage rate of alveolar cells.
+  - `k_th17_ifng` -- IC50 of IFN-g inhibition of Th17 activation.
+  - `k_th17_il10` -- half-maximal inhibitory level of IL-10 on Th17 activation.
+  - `k_th17_il1b` -- maximal IL-1b induction of Th17 activation.
+  - `k_th17_il2` -- half-maximal inhibitory level of IL-2 on Th17 activation.
+  - `k_th17_il6` -- maximal IL-6 induction of Th17 activation.
+  - `k_th17_tgfb` -- maximal TGF-beta induction of Th17 activation.
+  - `k_th1_ifng` -- maximal IFN-gamma induction of Th1 activation.
+  - `k_th1_il10` -- half-maximal inhibitory level of IL-10 on Th1 activation.
+  - `k_th1_il12` -- half-maximal effective level of IL-12 for Th1 activation.
+  - `k_th1_il12il2` -- maximal IL-2 potentiation of IL-12-driven Th1 activation.
+  - `k_th1_il2` -- maximal IL-12 induction of Th1 activation.
+  - `k_th1_il6` -- half-maximal inhibitory level of IL-6 on IFN-gamma-driven Th1 activation.
+  - `k_th1_tgfb` -- half-maximal inhibitory level of TGF-beta on Th1 activation.
+  - `k_th1_th17` -- rate constant of Th17-to-Th1 differentiation.
+  - `k_th1_treg` -- rate constant of Treg-to-Th1 differentiation.
+  - `k_treg_il17` -- half-maximal inhibitory level of IL-17 on Treg activation.
+- **Source aliases:** none.
+- **Example models:** `Dai_2021_covid19_qsp.R`, `Rao_2023_covid19_qsp.R`.
+
+### k_treg_il2, k_treg_il6, k_treg_tgfb, kbasal_crp, kbasal_dc, kbasal_fer, kbasal_m1, kbasal_n, kbasal_spd, kcrpsecretion, kmax_mhc1, mu_at1, mu_at2 (**canonical parameters shared by the Dai 2021 and Rao 2023 models, part 8 of 8**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `k_treg_il2` -- maximal IL-2 induction of Treg activation.
+  - `k_treg_il6` -- half-maximal inhibitory level of IL-6 on Treg activation.
+  - `k_treg_tgfb` -- maximal TGF-beta induction of Treg activation.
+  - `kbasal_crp` -- basal production rate of CRP in blood.
+  - `kbasal_dc` -- basal activation of dendritic cells.
+  - `kbasal_fer` -- basal alveolar ferritin production rate.
+  - `kbasal_m1` -- basal activation of M1 macrophages.
+  - `kbasal_n` -- basal activation or recruitment of neutrophils.
+  - `kbasal_spd` -- basal alveolar SP-D production rate.
+  - `kcrpsecretion` -- secretion rate constant of hepatic CRP.
+  - `kmax_mhc1` -- maximal type I IFN MHC-I potentiation of CTL activation.
+  - `mu_at1` -- regeneration rate constant of alveolar type 1 cells.
+  - `mu_at2` -- basal regeneration rate constant of alveolar type 2 cells.
+- **Source aliases:** none.
+- **Example models:** `Dai_2021_covid19_qsp.R`, `Rao_2023_covid19_qsp.R`.
+
+### alph_ohgam, aoh_init_factor, bcl2_kout, bcl2init, bmd_ls_init, bone_ca_exch_init, bone_ca_non_exch_init, ca_filt_fu, ca_filt_pth_dep, caday, cainit, capogam, capratio, creb_kout, crebinit, ctriol_init, ctriol_max, ctriol_min, ctriol_ptgam, ctriol_set_pt (**canonical parameters shared by the Riggs 2012 and Stodtmann 2021 models, part 1 of 6**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `alph_ohgam` -- Hill exponent of PTH on 1-alpha-hydroxylase production.
+  - `aoh_init_factor` -- divisor giving baseline 1-alpha-hydroxylase from baseline calcitriol.
+  - `bcl2_kout` -- first-order elimination rate constant of BCL-2.
+  - `bcl2init` -- baseline BCL-2 as product of baseline RUNX2 and CREB.
+  - `bmd_ls_init` -- baseline lumbar spine bone mineral density relative to baseline.
+  - `bone_ca_exch_init` -- baseline immediately exchangeable bone calcium amount.
+  - `bone_ca_non_exch_init` -- baseline non-exchangeable bone calcium amount.
+  - `ca_filt_fu` -- fraction of plasma calcium unbound for glomerular filtration.
+  - `ca_filt_pth_dep` -- fraction of filtered calcium reabsorbed by PTH-dependent route.
+  - `caday` -- daily calcium turnover between plasma and exchangeable bone pool.
+  - `cainit` -- baseline plasma calcium amount.
+  - `capogam` -- Hill exponent of calcitriol on gut calcium-absorption capacity.
+  - `capratio` -- molar ratio of phosphate to calcium in hydroxyapatite.
+  - `creb_kout` -- first-order elimination rate constant of CREB.
+  - `crebinit` -- baseline CREB level.
+  - `ctriol_init` -- baseline plasma calcitriol amount.
+  - `ctriol_max` -- parathyroid hypertrophy drive at zero calcitriol.
+  - `ctriol_min` -- parathyroid hypertrophy drive at infinite calcitriol.
+  - `ctriol_ptgam` -- Hill exponent of calcitriol on parathyroid hypertrophy.
+  - `ctriol_set_pt` -- calcitriol set-point of parathyroid feedback at baseline calcium.
+- **Source aliases:** none.
+- **Example models:** `Riggs_2012_ckd_mbd_qsp.R`, `Stodtmann_2021_elagolix.R`.
+
+### da, e0meff, e0rankl, ecc_phos_init, emaxl, frackb, gam_ob, gam_ocls, gut_ca_abs_init, gutcainit, hapinit, hapmrt, intra_po_init, j14ocgam, j14ocmax, k14a, koutl, lsurv_ocgam, moc_ratio_gam, mult_pic_ob_kb (**canonical parameters shared by the Riggs 2012 and Stodtmann 2021 models, part 2 of 6**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `da` -- osteoclast and precursor differentiation rate constant.
+  - `e0meff` -- RANK-RANKL-complex effect on osteoclast formation at zero complex.
+  - `e0rankl` -- osteoclast survival factor at zero RANK-ligand occupancy.
+  - `ecc_phos_init` -- baseline extracellular phosphate amount.
+  - `emaxl` -- osteoclast survival factor at maximal RANK-ligand occupancy.
+  - `frackb` -- fraction of osteoblast apoptosis rate in slow-turnover pool.
+  - `gam_ob` -- exponent of relative osteoblasts or BSAP on BMD formation.
+  - `gam_ocls` -- exponent of relative osteoclasts or CTx on BMD elimination.
+  - `gut_ca_abs_init` -- baseline calcitriol-dependent gut calcium absorption capacity.
+  - `gutcainit` -- baseline gut calcium amount.
+  - `hapinit` -- baseline hydroxyapatite deposition capacity.
+  - `hapmrt` -- mean residence time of hydroxyapatite deposition-capacity signal.
+  - `intra_po_init` -- baseline intracellular phosphate amount.
+  - `j14ocgam` -- Hill exponent of osteoclast effect on bone-to-plasma calcium flux.
+  - `j14ocmax` -- maximal osteoclast-driven bone-to-plasma calcium flux term.
+  - `k14a` -- rate constant for calcium transfer from non-exchangeable to exchangeable bone.
+  - `koutl` -- first-order elimination rate constant of free RANK ligand.
+  - `lsurv_ocgam` -- Hill exponent of RANK-ligand occupancy on osteoclast survival.
+  - `moc_ratio_gam` -- Hill exponent of RANK-RANKL-to-osteoclast ratio on bone calcium release.
+  - `mult_pic_ob_kb` -- osteoblast-apoptosis TGF-beta effect at zero active TGF-beta.
+- **Source aliases:** none.
+- **Example models:** `Riggs_2012_ckd_mbd_qsp.R`, `Stodtmann_2021_elagolix.R`.
+
+### obtgf_gam, obtot0, ocinit, octgf_gam, opg_pth50, opginit, oral_ca, oral_phos, osteo_effect_gam, phos_base, phos_eff0, phos_eff50, phos_eff_gam, phos_filt_frac, phos_gut_init, pic0, picobgam, picobgamkb, picocgam, picrobgam (**canonical parameters shared by the Riggs 2012 and Stodtmann 2021 models, part 3 of 6**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `obtgf_gam` -- Hill exponent of osteoblasts on latent TGF-beta production.
+  - `obtot0` -- baseline total osteoblasts.
+  - `ocinit` -- baseline active osteoclasts.
+  - `octgf_gam` -- Hill exponent of osteoclasts on TGF-beta activation.
+  - `opg_pth50` -- PTH concentration at half-maximal suppression of osteoprotegerin production.
+  - `opginit` -- baseline free osteoprotegerin.
+  - `oral_ca` -- oral dietary calcium intake rate.
+  - `oral_phos` -- oral dietary phosphate intake rate.
+  - `osteo_effect_gam` -- Hill exponent of osteoblasts on RANK-ligand production.
+  - `phos_base` -- baseline extracellular phosphate concentration.
+  - `phos_eff0` -- effect of phosphate on 1-alpha-hydroxylase at zero phosphate.
+  - `phos_eff50` -- phosphate concentration at half-maximal inhibition of 1-alpha-hydroxylase.
+  - `phos_eff_gam` -- Hill exponent of phosphate inhibition of 1-alpha-hydroxylase.
+  - `phos_filt_frac` -- fraction of plasma phosphate available for glomerular filtration.
+  - `phos_gut_init` -- baseline dietary phosphate amount in gut.
+  - `pic0` -- baseline active TGF-beta concentration and baseline Pic feedback value.
+  - `picobgam` -- Hill exponent of active TGF-beta on osteoblast differentiation.
+  - `picobgamkb` -- Hill exponent of active TGF-beta on osteoblast apoptosis.
+  - `picocgam` -- Hill exponent of active TGF-beta on osteoclast differentiation.
+  - `picrobgam` -- Hill exponent of active TGF-beta on responding-osteoblast production.
+- **Source aliases:** none.
+- **Example models:** `Riggs_2012_ckd_mbd_qsp.R`, `Stodtmann_2021_elagolix.R`.
+
+### pilscale, po4inh_pthgam, pt_hyper_init, pt_pool_init, pthinit, ptout, rankinit, ranklinit, reabs50, reabs_max_int, reabs_max_slope, robinit, run_kb_max_fact, runkbgam, runx20, runx2offset, runx2thresh, rx2init, rx2kout0, sca_eff_gam (**canonical parameters shared by the Riggs 2012 and Stodtmann 2021 models, part 4 of 6**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `pilscale` -- scale factor converting RANK-RANK-ligand complex to osteoclast-survival driver.
+  - `po4inh_pthgam` -- Hill exponent of direct phosphate effect on 1-alpha-hydroxylase.
+  - `pt_hyper_init` -- baseline parathyroid gland hypertrophy.
+  - `pt_pool_init` -- baseline parathyroid gland pool as fraction of maximal.
+  - `pthinit` -- baseline plasma PTH amount.
+  - `ptout` -- first-order turnover rate constant of parathyroid gland hypertrophy.
+  - `rankinit` -- baseline free RANK concentration.
+  - `ranklinit` -- baseline free RANK ligand concentration.
+  - `reabs50` -- plasma calcium concentration at half-maximal renal tubular reabsorption.
+  - `reabs_max_int` -- intercept of maximal tubular calcium reabsorption.
+  - `reabs_max_slope` -- slope of maximal tubular calcium reabsorption on filtration rate.
+  - `robinit` -- baseline responding-osteoblast concentration.
+  - `run_kb_max_fact` -- maximal fractional RUNX2-driven reduction in osteoblast apoptosis rate constant.
+  - `runkbgam` -- Hill exponent of RUNX2 on osteoblast apoptosis rate constant.
+  - `runx20` -- RUNX2 value below the BCL-2 threshold and reference value.
+  - `runx2offset` -- offset subtracted from BCL-2 to give RUNX2 above threshold.
+  - `runx2thresh` -- BCL-2 threshold above which RUNX2 tracks BCL-2.
+  - `rx2init` -- baseline RUNX2 level.
+  - `rx2kout0` -- baseline first-order elimination rate constant of RUNX2.
+  - `sca_eff_gam` -- Hill exponent of calcium on parathyroid pool calcitriol set-point.
+- **Source aliases:** none.
+- **Example models:** `Riggs_2012_ckd_mbd_qsp.R`, `Stodtmann_2021_elagolix.R`.
+
+### spthbase, t16, t28, t310, t33, t34, t35, t46, t49, t52, t55, t58, t59, t61, t64, t65, t67, t69, t7, t70 (**canonical parameters shared by the Riggs 2012 and Stodtmann 2021 models, part 5 of 6**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `spthbase` -- baseline PTH secretion rate used to derive CaSR half-saturation constant.
+  - `t16` -- maximal fold-effect of PTH on renal calcium reabsorption.
+  - `t28` -- maximal saturable gut-to-plasma calcium transfer rate.
+  - `t310` -- fraction of maximal gut-to-plasma calcium rate at baseline gut calcium.
+  - `t33` -- minimal turnover rate constant of gut calcium-absorption capacity.
+  - `t34` -- maximal turnover rate constant of gut calcium-absorption capacity.
+  - `t35` -- calcitriol concentration at half-maximal effect on gut calcium-absorption capacity.
+  - `t46` -- renal tubular phosphate reabsorption threshold concentration.
+  - `t49` -- rate constant for extracellular-to-intracellular phosphate movement.
+  - `t52` -- first-order rate constant of phosphate absorption from gut.
+  - `t55` -- rate constant for intracellular-to-extracellular phosphate movement.
+  - `t58` -- CaSR feedback on PTH secretion at zero calcium.
+  - `t59` -- Hill exponent of CaSR feedback on PTH secretion.
+  - `t61` -- CaSR feedback on PTH secretion at infinite calcium.
+  - `t64` -- first-order elimination rate constant of 1-alpha-hydroxylase.
+  - `t65` -- maximal 1-alpha-hydroxylase production rate.
+  - `t67` -- PTH concentration at half-maximal 1-alpha-hydroxylase production.
+  - `t69` -- first-order calcitriol elimination rate constant.
+  - `t7` -- maximal fold-effect of calcitriol on renal calcium excretion.
+  - `t70` -- scale of calcitriol effect on parathyroid gland pool turnover.
+- **Source aliases:** none.
+- **Example models:** `Riggs_2012_ckd_mbd_qsp.R`, `Stodtmann_2021_elagolix.R`.
+
+### t71, t77, t80, t81, t87, t9, tgfbscale (**canonical parameters shared by the Riggs 2012 and Stodtmann 2021 models, part 6 of 6**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `t71` -- scale factor inside tanh of parathyroid pool feedback.
+  - `t77` -- maximal fraction of an oral calcium dose absorbed.
+  - `t80` -- Hill exponent of gut calcium-absorption capacity on absorbed fraction.
+  - `t81` -- half-saturation gut calcium amount for calcitriol-dependent absorption.
+  - `t87` -- first-order passive gut-to-plasma calcium transfer rate constant.
+  - `t9` -- calcitriol concentration at half-maximal effect on renal calcium excretion.
+  - `tgfbscale` -- ratio of baseline latent to active TGF-beta.
+- **Source aliases:** none.
+- **Example models:** `Riggs_2012_ckd_mbd_qsp.R`, `Stodtmann_2021_elagolix.R`.
+
+### a1_spencer, a2_spencer, aco2_drive, alpha1_sp, alpha2_sp, alpha_co2, alpha_o2, b_max, bco2_drive, beta1_sp, beta2_sp, bp_log, c1_spencer, c1o2_drive, c2_spencer, c2o2_drive, c_b_hco3, c_t_hco3, ca_decay_rate, ca_pao2_threshold (**canonical parameters shared by the Chakravartula 2024 and Mann 2022 models, part 1 of 3**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `a1_spencer` -- Spencer exponent for oxygen dissociation in a physiological respiratory model.
+  - `a2_spencer` -- Spencer exponent for carbon dioxide dissociation in a physiological respiratory model.
+  - `aco2_drive` -- carbon dioxide chemoreflex sigmoid asymptote in a physiological respiratory model.
+  - `alpha1_sp` -- Spencer cross-term for carbon dioxide effect on oxygen binding in a respiratory model.
+  - `alpha2_sp` -- Spencer cross-term for oxygen effect on carbon dioxide binding in a respiratory model.
+  - `alpha_co2` -- plasma carbon dioxide solubility coefficient in a Spencer blood-gas respiratory model.
+  - `alpha_o2` -- plasma oxygen solubility coefficient in a Spencer blood-gas respiratory model.
+  - `b_max` -- dead-space-corrected alveolar fraction maximum in a physiological respiratory model.
+  - `bco2_drive` -- carbon dioxide chemoreflex sigmoid amplitude in a physiological respiratory model.
+  - `beta1_sp` -- Spencer blood-gas cross-term for CO2 effect on O2 binding.
+  - `beta2_sp` -- Spencer blood-gas cross-term for O2 effect on CO2 binding.
+  - `bp_log` -- peripheral chemoreflex drive CO2 reference pressure.
+  - `c1_spencer` -- Spencer blood-gas O2 dissociation asymptote.
+  - `c1o2_drive` -- exponential prefactor of hypoxic O2 drive in respiratory-control model.
+  - `c2_spencer` -- Spencer blood-gas CO2 dissociation asymptote.
+  - `c2o2_drive` -- exponential length scale of hypoxic O2 drive in respiratory-control model.
+  - `c_b_hco3` -- brain bicarbonate buffer concentration in Spencer blood-gas model.
+  - `c_t_hco3` -- tissue bicarbonate buffer concentration in Spencer blood-gas model.
+  - `ca_decay_rate` -- cardiovascular-collapse decay rate after cardiac-arrest trigger.
+  - `ca_pao2_threshold` -- arterial O2 partial-pressure threshold triggering cardiac arrest.
+- **Source aliases:** none.
+- **Example models:** `Chakravartula_2024_fentanyl_pediatric.R`, `Mann_2022_respiratory_physiology.R`.
+
+### ca_sustain_min, cco2_drive, central_delay_min, dco2_drive, f_pc_0, f_pc_max, f_pc_min, fl_minfrac, fn_maxfrac, g_dc, g_dp, gh, k_fpc, k_pc_steep, lumbda, m_b_co2_lmin, m_b_o2_0_lmin, m_t_co2_lmin, m_t_o2_0_lmin, p1_chronic (**canonical parameters shared by the Chakravartula 2024 and Mann 2022 models, part 2 of 3**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `ca_sustain_min` -- sustained hypoxia duration required to activate cardiovascular-collapse decay.
+  - `cco2_drive` -- CO2 chemoreflex sigmoid midpoint.
+  - `central_delay_min` -- central chemoreflex transport delay.
+  - `dco2_drive` -- CO2 chemoreflex sigmoid steepness.
+  - `f_pc_0` -- peripheral chemoreflex drive baseline.
+  - `f_pc_max` -- peripheral chemoreflex drive O2-modulation upper limit.
+  - `f_pc_min` -- peripheral chemoreflex drive O2-modulation lower limit.
+  - `fl_minfrac` -- minimum metabolic fraction during chronic suppression.
+  - `fn_maxfrac` -- maximum metabolic fraction during compensation.
+  - `g_dc` -- central chemoreflex drive gain.
+  - `g_dp` -- peripheral chemoreflex drive gain.
+  - `gh` -- hypoxic ventilatory depression slope.
+  - `k_fpc` -- peripheral chemoreflex drive scaling factor.
+  - `k_pc_steep` -- peripheral chemoreflex drive O2-modulation steepness.
+  - `lumbda` -- blood-to-gas partition coefficient in respiratory-control model.
+  - `m_b_co2_lmin` -- baseline brain CO2 metabolic production rate.
+  - `m_b_o2_0_lmin` -- baseline brain O2 metabolic consumption rate.
+  - `m_t_co2_lmin` -- baseline peripheral-tissue CO2 metabolic production rate.
+  - `m_t_o2_0_lmin` -- baseline peripheral-tissue O2 metabolic consumption rate.
+  - `p1_chronic` -- chemoreflex-drive sensitivity exponent in chronic opioid users.
+- **Source aliases:** none.
+- **Example models:** `Chakravartula_2024_fentanyl_pediatric.R`, `Mann_2022_respiratory_physiology.R`.
+
+### p1_naive, p3_chronic, p3_naive, peripheral_delay_min, qt0_lmin, rou_factor, s1_shunt, theta_hmax, theta_hmin, wmax_drive, z_sp (**canonical parameters shared by the Chakravartula 2024 and Mann 2022 models, part 3 of 3**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `p1_naive` -- chemoreflex-drive sensitivity exponent in opioid-naive subjects.
+  - `p3_chronic` -- wakefulness-drive sensitivity exponent in chronic opioid users.
+  - `p3_naive` -- wakefulness-drive sensitivity exponent in opioid-naive subjects.
+  - `peripheral_delay_min` -- peripheral chemoreflex transport delay.
+  - `qt0_lmin` -- baseline non-brain tissue blood flow.
+  - `rou_factor` -- tissue blood-flow O2-sensitivity coefficient.
+  - `s1_shunt` -- pulmonary venous-admixture shunt fraction.
+  - `theta_hmax` -- upper-saturation brain O2 threshold for hypoxic depression.
+  - `theta_hmin` -- lower-saturation brain O2 threshold for hypoxic depression.
+  - `wmax_drive` -- maximum wakefulness drive.
+  - `z_sp` -- Spencer blood-gas dissociation scaling parameter.
+- **Source aliases:** none.
+- **Example models:** `Chakravartula_2024_fentanyl_pediatric.R`, `Mann_2022_respiratory_physiology.R`.
+
+### dmax, k3off, k3on, k4off, k4on, kd3, km10, km12, km13, km14, km15, km17, km18, km19, km20, km21, km23, km24, km25, km3 (**canonical parameters shared by the Hu 2026 and Zhou 2024 models, part 1 of 2**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `dmax` -- basal tumour death rate in a HER2-signalling tumour model.
+  - `k3off` -- EGF:EGFR/HER2 dephosphorylation rate constant in a HER2-signalling tumour model.
+  - `k3on` -- EGF:EGFR/HER2 phosphorylation rate constant in a HER2-signalling tumour model.
+  - `k4off` -- HER2/HER2 dissociation rate constant in a HER2-signalling tumour model.
+  - `k4on` -- HER2 homodimerisation rate constant in a HER2-signalling tumour model.
+  - `kd3` -- HER3 degradation rate constant in a HER2-signalling tumour model.
+  - `km10` -- Hill constant for 5-FU stimulation of tumour cell death in a HER2-signalling model.
+  - `km12` -- Hill constant for PTEN inhibition of AKT activation in a HER2-signalling model.
+  - `km13` -- Hill constant for phospho-ERK, AKT, and BTK stimulation of tumour growth.
+  - `km14` -- Hill constant for payload stimulation of tumour cell death in a HER2-signalling model.
+  - `km15` -- Hill constant for pyrotinib inhibition of EGF:EGFR/HER2 phosphorylation.
+  - `km17` -- Hill constant for pyrotinib inhibition of HER2/HER3 phosphorylation.
+  - `km18` -- Hill constant for pyrotinib inhibition of NRG1:HER3/HER2 phosphorylation.
+  - `km19` -- Hill constant for pyrotinib inhibition of NRG1:HER4/HER2 phosphorylation.
+  - `km20` -- Hill constant for pyrotinib-induced degradation of NRG1:HER4/HER2.
+  - `km21` -- Hill constant for phospho-NRG1 dimer activation of BTK in a HER2-signalling model.
+  - `km23` -- Hill constant for pyrotinib-induced degradation of HER2/HER2.
+  - `km24` -- Hill constant for pyrotinib-induced degradation of HER2/HER3.
+  - `km25` -- Hill constant for pyrotinib-induced degradation of NRG1:HER3/HER2.
+  - `km3` -- Hill constant for lapatinib inhibition of HER2/HER2 phosphorylation.
+- **Source aliases:** none.
+- **Example models:** `Hu_2026_trametinib_qsp.R`, `Zhou_2024_HER2breastCancer_qsp.R`.
+
+### km4, koff_akt, koff_erk, koff_pi3k, kon_akt, kon_erk, kon_pi3k, ks2, ks3, n3, n4, umax, w1, w2 (**canonical parameters shared by the Hu 2026 and Zhou 2024 models, part 2 of 2**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `km4` -- Hill constant for lapatinib-induced degradation of HER2/HER2.
+  - `koff_akt` -- AKT dephosphorylation rate constant in a HER2-signalling tumour model.
+  - `koff_erk` -- ERK dephosphorylation rate constant in a HER2-signalling tumour model.
+  - `koff_pi3k` -- PI3K dephosphorylation rate constant in a HER2-signalling tumour model.
+  - `kon_akt` -- AKT phosphorylation rate constant in a HER2-signalling tumour model.
+  - `kon_erk` -- ERK phosphorylation rate constant in a HER2-signalling tumour model.
+  - `kon_pi3k` -- PI3K phosphorylation rate constant in a HER2-signalling tumour model.
+  - `ks2` -- HER2 synthesis rate in a HER2-signalling tumour model.
+  - `ks3` -- maximum HER3 synthesis rate in a HER2-signalling tumour model.
+  - `n3` -- Hill coefficient for lapatinib inhibition of HER2/HER2 phosphorylation.
+  - `n4` -- Hill coefficient for lapatinib-induced degradation of HER2/HER2.
+  - `umax` -- maximum tumour proliferation rate in a HER2-signalling tumour model.
+  - `w1` -- activation weight of phospho-EGF:EGFR/HER2 on PI3K in a HER2-signalling model.
+  - `w2` -- activation weight of phospho-HER2/HER2 on PI3K in a HER2-signalling model.
+- **Source aliases:** none.
+- **Example models:** `Hu_2026_trametinib_qsp.R`, `Zhou_2024_HER2breastCancer_qsp.R`.
+
+### dlgtsurv_02, dlgtsurv_03, dlgtsurv_04, dlgtsurv_05, dlgtsurv_06, dlgtsurv_07, dlgtsurv_08, dlgtsurv_09, dlgtsurv_10, dlgtsurv_11, dlgtsurv_12, dlgtsurv_13, dlgtsurv_14, dlgtsurv_15, dlgtsurv_16, dlgtsurv_17, dlgtsurv_18, dlgtsurv_19, dlgtsurv_20, dlgtsurv_21 (**canonical parameters shared by the Chen 2026 and Turner 2023 models, part 1 of 2**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `dlgtsurv_02` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_03` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_04` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_05` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_06` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_07` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_08` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_09` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_10` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_11` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_12` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_13` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_14` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_15` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_16` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_17` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_18` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_19` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_20` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_21` -- step decrement in logit reference overall survival.
+- **Source aliases:** none.
+- **Example models:** `Chen_2026_nsclc_os_mbma.R`, `Turner_2023_nsclc_os_mbma.R`.
+
+### dlgtsurv_22, dlgtsurv_23, dlgtsurv_24, dlgtsurv_27, dlgtsurv_30, dlgtsurv_33, dlgtsurv_36, lgtsurv_01 (**canonical parameters shared by the Chen 2026 and Turner 2023 models, part 2 of 2**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `dlgtsurv_22` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_23` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_24` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_27` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_30` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_33` -- step decrement in logit reference overall survival.
+  - `dlgtsurv_36` -- step decrement in logit reference overall survival.
+  - `lgtsurv_01` -- logit of initial reference overall-survival probability.
+- **Source aliases:** none.
+- **Example models:** `Chen_2026_nsclc_os_mbma.R`, `Turner_2023_nsclc_os_mbma.R`.
+
+### f_alvll, f_alvlt, f_alvrl, f_alvrm, f_alvrt, f_seg_airway, f_seg_lobe, fvll, fvlt, fvrl, fvrm, fvrt, peff_lung, ph_fluid, ph_mass, ratio_pdbasal, sa_airway, sa_deep, vq_ratio (**canonical parameters shared by the Gaohua 2015 and Humphries 2021 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `f_alvll` -- alveolar air volume fraction of the left lower lung lobe.
+  - `f_alvlt` -- alveolar air volume fraction of the left top lung lobe.
+  - `f_alvrl` -- alveolar air volume fraction of the right lower lung lobe.
+  - `f_alvrm` -- alveolar air volume fraction of the right middle lung lobe.
+  - `f_alvrt` -- alveolar air volume fraction of the right top lung lobe.
+  - `f_seg_airway` -- fraction of pulmonary blood, tissue mass, and ELF in each airway segment.
+  - `f_seg_lobe` -- fraction of pulmonary blood, tissue mass, and ELF in each lung lobe.
+  - `fvll` -- ventilation fraction of the left lower lung lobe.
+  - `fvlt` -- ventilation fraction of the left top lung lobe.
+  - `fvrl` -- ventilation fraction of the right lower lung lobe.
+  - `fvrm` -- ventilation fraction of the right middle lung lobe.
+  - `fvrt` -- ventilation fraction of the right top lung lobe.
+  - `peff_lung` -- effective lung permeability.
+  - `ph_fluid` -- pH of the lung epithelial-lining-fluid compartment in a multi-compartment lung model.
+  - `ph_mass` -- pH of the lung tissue-mass compartment in a multi-compartment lung model.
+  - `ratio_pdbasal` -- basal-to-apical permeability-surface ratio in a permeability-limited lung model.
+  - `sa_airway` -- combined upper and lower airway surface area.
+  - `sa_deep` -- deep-lung permeation surface area.
+  - `vq_ratio` -- pulmonary ventilation-to-perfusion ratio.
+- **Source aliases:** none.
+- **Example models:** `Gaohua_2015_lung_pbpk_ethambutol.R`, `Humphries_2021_kanamycin.R`.
+
+### clge1_px0, clge1_px1, clge1_px2, clge1_px3, clge2_px0, clge2_px1, clge2_px2, clge2_px3, clge3_px0, clge3_px1, clge3_px2, clge3_px3 (**canonical parameters shared by the Hansson 2013 and Hansson 2013c models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `clge1_px0` -- cumulative logit for grade at least 1 given previous grade 0.
+  - `clge1_px1` -- cumulative logit for grade at least 1 given previous grade 1.
+  - `clge1_px2` -- cumulative logit for grade at least 1 given previous grade 2.
+  - `clge1_px3` -- cumulative logit for grade at least 1 given previous grade 3 or higher.
+  - `clge2_px0` -- cumulative logit for grade at least 2 given previous grade 0.
+  - `clge2_px1` -- cumulative logit for grade at least 2 given previous grade 1.
+  - `clge2_px2` -- cumulative logit for grade at least 2 given previous grade 2.
+  - `clge2_px3` -- cumulative logit for grade at least 2 given previous grade 3 or higher.
+  - `clge3_px0` -- cumulative logit for grade at least 3 given previous grade 0.
+  - `clge3_px1` -- cumulative logit for grade at least 3 given previous grade 1.
+  - `clge3_px2` -- cumulative logit for grade at least 3 given previous grade 2.
+  - `clge3_px3` -- cumulative logit for grade at least 3 given previous grade 3 or higher.
+- **Source aliases:** none.
+- **Example models:** `Hansson_2013_sunitinib_hfs.R`, `Hansson_2013c_sunitinib.R`.
+
+### beta_rif, ec50u_rif, fb_rif, fbclint_all_rif, fent_rif, fh_rif, gamma_rif, rdif_rif, sfkp_rif (**canonical parameters shared by the Asaumi 2019 and Asaumi 2022 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `beta_rif` -- rate-determining hepatic elimination fraction.
+  - `ec50u_rif` -- unbound half-maximal concentration for enzyme or transporter induction.
+  - `fb_rif` -- unbound fraction in blood.
+  - `fbclint_all_rif` -- product of blood unbound fraction and overall hepatic intrinsic clearance.
+  - `fent_rif` -- unbound fraction in enterocytes.
+  - `fh_rif` -- unbound fraction in hepatocytes.
+  - `gamma_rif` -- hepatic passive-diffusion influx-to-efflux clearance ratio.
+  - `rdif_rif` -- hepatic passive-to-active uptake clearance ratio.
+  - `sfkp_rif` -- common scaling factor on in silico tissue-to-plasma partition coefficients.
+- **Source aliases:** none.
+- **Example models:** `Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R`, `Asaumi_2022_quinidine_rifampicin_pbpk.R`.
+
+### ag0_liver, ag0_spleen, f_flow_total, lambda_cl, lambda_clex, lambda_metaex1, lambda_metaex2, lambda_metaex3, lambda_metaex4 (**canonical parameters shared by the Kletting 2009 and Kletting 2015 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `ag0_liver` -- total accessible liver antigen amount in a radioimmunotherapy PBPK model.
+  - `ag0_spleen` -- total accessible spleen antigen amount in a radioimmunotherapy PBPK model.
+  - `f_flow_total` -- total plasma flow per unit plasma volume in a radioimmunotherapy PBPK model.
+  - `lambda_cl` -- body elimination rate of antibody degradation product in a radioimmunotherapy PBPK model.
+  - `lambda_clex` -- elimination rate from the extravascular delay space in a radioimmunotherapy PBPK model.
+  - `lambda_metaex1` -- vascular to extravascular-pool-1 transfer rate of antibody degradation product.
+  - `lambda_metaex2` -- extravascular-pool-1 to vascular transfer rate of antibody degradation product.
+  - `lambda_metaex3` -- extravascular-pool-1 to pool-2 transfer rate of antibody degradation product.
+  - `lambda_metaex4` -- extravascular-pool-2 to pool-1 transfer rate of antibody degradation product.
+- **Source aliases:** none.
+- **Example models:** `Kletting_2009_antiCD45_pbpk.R`, `Kletting_2015_antiCD66_pbpk_model1.R`.
+
+### cant50, kant, sabu, saca, sapul, wtbu, wtca, wtpul, wtta (**canonical parameters shared by the Rostami 2022 and Salehi 2025 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `cant50` -- bare half-maximal concentration for drug tolerance.
+  - `kant` -- first-order rate constant of tolerance loss.
+  - `sabu` -- buccal cavity surface area.
+  - `saca` -- conducting airway surface area.
+  - `sapul` -- pulmonary surface area.
+  - `wtbu` -- buccal cavity epithelium thickness.
+  - `wtca` -- conducting airway epithelium thickness.
+  - `wtpul` -- pulmonary epithelium thickness.
+  - `wtta` -- transitional airway epithelium thickness.
+- **Source aliases:** none.
+- **Example models:** `Rostami_2022_nicotine_pbpk.R`, `Salehi_2025_nicotine_pbpk.R`.
+
+### em_ptc, f_transcellular, ph_ptc, sa_cd, sa_dt, sa_loh, sa_pt, temp_body, z_creatinine (**canonical parameters shared by the Scotcher 2020 and Takita 2020 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `em_ptc` -- basolateral membrane potential of the proximal tubule cell.
+  - `f_transcellular` -- transcellular fraction of proximal tubule epithelial permeability.
+  - `ph_ptc` -- intracellular pH of the proximal tubule cell.
+  - `sa_cd` -- collecting duct epithelial surface area.
+  - `sa_dt` -- distal tubule epithelial surface area.
+  - `sa_loh` -- loop of Henle epithelial surface area.
+  - `sa_pt` -- proximal tubule epithelial surface area.
+  - `temp_body` -- physiological body temperature.
+  - `z_creatinine` -- ionic charge number of cationic creatinine.
+- **Source aliases:** none.
+- **Example models:** `Scotcher_2020_creatinine_bidirectionalOCT2.R`, `Takita_2020_creatinine_bidirectionalOCT2.R`.
+
+### hbv0, klv_pl_hbv, klytic_nk, koff_anti_hbs, kon_anti_hbs, kpl_lv_dc, kpl_lv_nk, kprol_treg (**canonical parameters shared by the AsinPrieto 2021 and BoivinChampeaux 2026 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `hbv0` -- initial hepatitis B virus inoculum concentration.
+  - `klv_pl_hbv` -- hepatitis B virus distribution rate constant from liver to plasma.
+  - `klytic_nk` -- natural-killer-cell cytopathic lysis rate on hepatocytes.
+  - `koff_anti_hbs` -- dissociation rate constant of anti-HBs immune complexes.
+  - `kon_anti_hbs` -- association rate constant of anti-HBs with HBV or subviral particles.
+  - `kpl_lv_dc` -- dendritic-cell distribution rate constant from plasma to liver.
+  - `kpl_lv_nk` -- natural-killer-cell distribution rate constant from plasma to liver.
+  - `kprol_treg` -- proliferation rate constant of regulatory T cells.
+- **Source aliases:** none.
+- **Example models:** `AsinPrieto_2021_hepatitisB_qsp.R`, `BoivinChampeaux_2026_hepatitisB_qsp.R`.
+
+### lk_cerv_csf, lk_csf_cerv, lk_csf_lumb, lk_csf_pons, lk_csf_thor, lk_lumb_csf, lk_pons_csf, lk_thor_csf (**canonical parameters shared by the Biliouris 2018 and Paris 2023 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lk_cerv_csf` -- log-transformed cervical spinal-cord to CSF transfer rate constant of a CNS model.
+  - `lk_csf_cerv` -- log-transformed CSF to cervical spinal-cord transfer rate constant of a CNS model.
+  - `lk_csf_lumb` -- log-transformed CSF to lumbar spinal-cord transfer rate constant of a CNS model.
+  - `lk_csf_pons` -- log-transformed CSF to pons transfer rate constant of a CNS model.
+  - `lk_csf_thor` -- log-transformed CSF to thoracic spinal-cord transfer rate constant of a CNS model.
+  - `lk_lumb_csf` -- log-transformed lumbar spinal-cord to CSF transfer rate constant of a CNS model.
+  - `lk_pons_csf` -- log-transformed pons to CSF transfer rate constant of a CNS model.
+  - `lk_thor_csf` -- log-transformed thoracic spinal-cord to CSF transfer rate constant of a CNS model.
+- **Source aliases:** none.
+- **Example models:** `Biliouris_2018_nusinersen.R`, `Paris_2023_nusinersen_qsp.R`.
+
+### lfrdar1, lfrdar2, lfrdar3, lfrdar4, lfrdar5, lfrdar6, lfrdar7, lfrnab (**canonical parameters shared by the Cerou 2026 and Pouzin 2022 and Pouzin 2023 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lfrdar1` -- log ratio of administered DAR1 to DAR8 antibody-drug-conjugate dose fraction.
+  - `lfrdar2` -- log ratio of administered DAR2 to DAR8 antibody-drug-conjugate dose fraction.
+  - `lfrdar3` -- log ratio of administered DAR3 to DAR8 antibody-drug-conjugate dose fraction.
+  - `lfrdar4` -- log ratio of administered DAR4 to DAR8 antibody-drug-conjugate dose fraction.
+  - `lfrdar5` -- log ratio of administered DAR5 to DAR8 antibody-drug-conjugate dose fraction.
+  - `lfrdar6` -- log ratio of administered DAR6 to DAR8 antibody-drug-conjugate dose fraction.
+  - `lfrdar7` -- log ratio of administered DAR7 to DAR8 antibody-drug-conjugate dose fraction.
+  - `lfrnab` -- log ratio of administered naked-antibody to DAR8 antibody-drug-conjugate dose fraction.
+- **Source aliases:** none.
+- **Example models:** `Cerou_2026_tusamitamab_tgi_pfs.R`, `Pouzin_2022_tusamitamab.R`, `Pouzin_2023_tusamitamab.R`.
+
+### lkdif, lktrans1, lktrans2, lktrans3, lktrans4, lrafapi, lrafbaso (**canonical parameters shared by the Chou 2021 and Zhang 2024 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lkdif` -- log-transformed passive diffusion clearance between kidney blood and proximal tubule cells.
+  - `lktrans1` -- log-transformed mother-to-fetus placental transfer clearance.
+  - `lktrans2` -- log-transformed fetus-to-mother placental transfer clearance.
+  - `lktrans3` -- log-transformed fetus-to-amniotic-fluid transfer clearance.
+  - `lktrans4` -- log-transformed amniotic-fluid-to-fetus transfer clearance.
+  - `lrafapi` -- log-transformed apical transporter relative activity factor.
+  - `lrafbaso` -- log-transformed basolateral transporter relative activity factor.
+- **Source aliases:** none.
+- **Example models:** `Chou_2021_pfos_human_gestational_pbpk.R`, `Zhang_2024_f53b_human_pbpk.R`.
+
+### dss, lambda_p, lambda_s, mm, pss, sss, vss (**canonical parameters shared by the Gall 2023 and Pin 2026 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `dss` -- steady-state non-proliferative crypt-cell number in a gut crypt-villus model.
+  - `lambda_p` -- proliferative-cell proliferation rate constant.
+  - `lambda_s` -- stem-cell proliferation rate constant.
+  - `mm` -- crypt-to-villus migration shape coefficient.
+  - `pss` -- steady-state proliferative-progenitor cell number.
+  - `sss` -- steady-state stem-cell number.
+  - `vss` -- steady-state villus-cell number in a gut crypt-villus model.
+- **Source aliases:** none.
+- **Example models:** `Gall_2023_doxorubicin_human.R`, `Pin_2026_abemaciclib_human.R`.
+
+### mrg_seed1, mrg_seed2, mrg_seed3, mrg_seed4, mrg_seed5, mrg_seed6 (**canonical parameters shared by the Chandrasekaran 2021 and Sanche 2017 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `mrg_seed1` -- first seed of an MRG32k3a random-number generator.
+  - `mrg_seed2` -- second seed of an MRG32k3a random-number generator.
+  - `mrg_seed3` -- third seed of an MRG32k3a random-number generator.
+  - `mrg_seed4` -- fourth seed of an MRG32k3a random-number generator.
+  - `mrg_seed5` -- fifth seed of an MRG32k3a random-number generator.
+  - `mrg_seed6` -- sixth seed of an MRG32k3a random-number generator.
+- **Source aliases:** none.
+- **Example models:** `Chandrasekaran_2021_staph_aureus_tauleap.R`, `Sanche_2017_darunavir_qsp_tauleap.R`.
+
+### kab_p, ke_ab, ke_m, lkab_l, lke_l, n_mem (**canonical parameters shared by the Dari 2023 and Dari 2023b models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `kab_p` -- serum-to-peripheral antibody distribution rate constant.
+  - `ke_ab` -- serum antibody elimination rate constant.
+  - `ke_m` -- memory B-cell elimination rate constant.
+  - `lkab_l` -- log-transformed antibody production rate per long-lived plasma cell.
+  - `lke_l` -- log-transformed long-lived plasma-cell elimination rate constant.
+  - `n_mem` -- maximum memory B-cell count for logistic growth.
+- **Source aliases:** none.
+- **Example models:** `Dari_2023_ad26cov2s_selisa.R`, `Dari_2023b_ad26cov2s.R`.
+
+### bgcorr_tumor1, bgcorr_tumor2, rdens_gi, rdens_liver, rdens_prostate, rdens_spleen (**canonical parameters shared by the Golzaryan 2025 and Kletting 2016 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `bgcorr_tumor1` -- muscle background fraction in the first tumour imaging ROI.
+  - `bgcorr_tumor2` -- muscle background fraction in the second tumour imaging ROI.
+  - `rdens_gi` -- PSMA binding-site density in gastrointestinal tract plus pancreas.
+  - `rdens_liver` -- PSMA binding-site density in liver.
+  - `rdens_prostate` -- PSMA binding-site density in prostate.
+  - `rdens_spleen` -- PSMA binding-site density in spleen.
+- **Source aliases:** none.
+- **Example models:** `Golzaryan_2025_lu177psmaIT_pbpk.R`, `Kletting_2016_lu177psmaIT_pbpk.R`.
+
+### res0_d14, res0_d21, res1_d14, res1_d21, res2_d14, res2_d21 (**canonical parameters shared by the Gumbo 2026 and Srivastava 2017 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `res0_d14` -- day-14 zero-exposure resistant bacterial burden intercept of a quadratic exposure-resistance model.
+  - `res0_d21` -- day-21 zero-exposure resistant bacterial burden intercept of a quadratic exposure-resistance model.
+  - `res1_d14` -- day-14 linear exposure coefficient of a quadratic resistant-subpopulation model.
+  - `res1_d21` -- day-21 linear exposure coefficient of a quadratic resistant-subpopulation model.
+  - `res2_d14` -- day-14 quadratic exposure coefficient of a quadratic resistant-subpopulation model.
+  - `res2_d21` -- day-21 quadratic exposure coefficient of a quadratic resistant-subpopulation model.
+- **Source aliases:** none.
+- **Example models:** `Gumbo_2026_ethambutol_hfs.R`, `Srivastava_2017_linezolid_hfs_adr.R`.
+
+### kf_prasint, lk_cumulative, lkon_h4, lkon_prasam, lkon_ticagrelor, logitf_receptor50 (**canonical parameters shared by the Henrich 2021 and Hsin 2023 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `kf_prasint` -- zero-dose intercept of prasugrel precursor formation rate constant.
+  - `lk_cumulative` -- log-transformed rate constant of the cumulative-effect state.
+  - `lkon_h4` -- log-transformed clopidogrel active-metabolite binding rate constant.
+  - `lkon_prasam` -- log-transformed prasugrel active-metabolite binding rate constant.
+  - `lkon_ticagrelor` -- log-transformed ticagrelor allosteric binding rate constant.
+  - `logitf_receptor50` -- logit free-receptor fraction giving half-maximal PRU signal.
+- **Source aliases:** none.
+- **Example models:** `Henrich_2021_selatogrel.R`, `Hsin_2023_selatogrel.R`.
+
+### beta_m, delta_m1, delta_m2, delta_pic_m, lambda_m, n_m (**canonical parameters shared by the Kim 2024 and Kim 2026 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `beta_m` -- viral infection rate of macrophages in an HIV viral-dynamics model.
+  - `delta_m1` -- death rate of early infected macrophages in an HIV viral-dynamics model.
+  - `delta_m2` -- death rate of productively infected macrophages in an HIV viral-dynamics model.
+  - `delta_pic_m` -- intracellular destruction rate of the pre-integration complex in macrophages.
+  - `lambda_m` -- production rate of uninfected macrophages in an HIV viral-dynamics model.
+  - `n_m` -- infectious virion release rate per productively infected macrophage in an HIV model.
+- **Source aliases:** none.
+- **Example models:** `Kim_2024_islatravir.R`, `Kim_2026_lenacapavir.R`.
+
+### f_cyp_duodenum, f_cyp_ileum, f_cyp_jejunum, f_pgp_duodenum, f_pgp_ileum, f_pgp_jejunum (**canonical parameters shared by the Tsuchitani 2026 and Yoshikado 2025 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `f_cyp_duodenum` -- duodenal fraction of intestinal CYP3A abundance.
+  - `f_cyp_ileum` -- ileal fraction of intestinal CYP3A abundance.
+  - `f_cyp_jejunum` -- jejunal fraction of intestinal CYP3A abundance.
+  - `f_pgp_duodenum` -- duodenal fraction of intestinal P-gp abundance.
+  - `f_pgp_ileum` -- ileal fraction of intestinal P-gp abundance.
+  - `f_pgp_jejunum` -- jejunal fraction of intestinal P-gp abundance.
+- **Source aliases:** none.
+- **Example models:** `Tsuchitani_2026_apixaban_pbpk.R`, `Yoshikado_2025_grazoprevir_pbpk.R`.
+
+### lt_mp, lt_plt, lt_ret, mcfu, mnor (**canonical parameters shared by the Cao 2025 and Fan 2023 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lt_mp` -- log-transformed mean lifespan of megakaryocyte precursor cells.
+  - `lt_plt` -- log-transformed mean lifespan of platelets.
+  - `lt_ret` -- log-transformed mean residence time of reticulocytes.
+  - `mcfu` -- base-two logarithm of CFU-E cells generated per BFU-E cell in an erythropoiesis model.
+  - `mnor` -- base-two logarithm of normoblasts generated per CFU-E cell in an erythropoiesis model.
+- **Source aliases:** none.
+- **Example models:** `Cao_2025_ferricCarboxymaltose_rat.R`, `Fan_2023_rHuEPO_romiplostim_rat.R`.
+
+### ph_csf, ph_ecf, ph_icf, pkb, sa_bcsfb (**canonical parameters shared by the Gulave 2025, Hirasawa 2022, Saleh 2021, Saleh 2023, Sun 2025, vanValkengoed 2025 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `ph_csf` -- cerebrospinal fluid pH.
+  - `ph_ecf` -- brain extracellular fluid pH.
+  - `ph_icf` -- brain intracellular fluid pH.
+  - `pkb` -- basic ionization constant.
+  - `sa_bcsfb` -- blood-CSF barrier surface area.
+- **Source aliases:** none.
+- **Example models:** `Gulave_2025_morphine_pbpk.R`, `Hirasawa_2022_acetaminophen_microdialysis_rat_pbpk.R`, `Saleh_2021_acetaminophen_human_pbpk.R`, `Saleh_2023_cefadroxil_mouse_pbpk.R`, `Sun_2025_acyclovir_pbpk.R`, `vanValkengoed_2025_morphine_rat_pbpk.R`.
+
+### e_ff_sol_bl_old_e0_ff_sol, e_ff_sol_bl_young_e0_ff_sol, e_ff_sol_bl_young_t50max_ff_sol, e_ff_vl_bl_old_t50max_ff_vl, e_ff_vl_bl_young_hill_ff_vl (**canonical parameters shared by the Kim 2023 and Park 2026 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `e_ff_sol_bl_old_e0_ff_sol` -- power exponent of older-group baseline FF-SOL on baseline FF-SOL parameter.
+  - `e_ff_sol_bl_young_e0_ff_sol` -- power exponent of younger-group baseline FF-SOL on baseline FF-SOL parameter.
+  - `e_ff_sol_bl_young_t50max_ff_sol` -- power exponent of younger-group baseline FF-SOL on progression half-time.
+  - `e_ff_vl_bl_old_t50max_ff_vl` -- power exponent of older-group baseline FF-VL on progression half-time.
+  - `e_ff_vl_bl_young_hill_ff_vl` -- power exponent of young-group baseline FF-VL on the FF-VL Hill coefficient.
+- **Source aliases:** none.
+- **Example models:** `Kim_2023_DMD_6MWD_FFSOL.R`, `Park_2026_DMD_CFS_FFSOL.R`.
+
+### alpha_transit, beta_hep, f_dif_duodenum, f_dif_ileum, f_dif_jejunum (**canonical parameters shared by the Tsuchitani 2024 and Tsuchitani 2026 and Yoshikado 2025 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `alpha_transit` -- global scaling factor applied to intestinal transit rate constants.
+  - `beta_hep` -- fraction of hepatocyte disposition routed to elimination rather than sinusoidal efflux.
+  - `f_dif_duodenum` -- duodenal fraction of small-intestinal passive diffusion clearance or surface area.
+  - `f_dif_ileum` -- ileal fraction of small-intestinal passive diffusion clearance or surface area.
+  - `f_dif_jejunum` -- jejunal fraction of small-intestinal passive diffusion clearance or surface area.
+- **Source aliases:** none.
+- **Example models:** `Tsuchitani_2024_telmisartan_pbpk.R`, `Tsuchitani_2026_apixaban_pbpk.R`, `Yoshikado_2025_grazoprevir_pbpk.R`.
+
+### lf0, lkfn, lksf, lksn (**canonical parameters shared by the AyounAlsoud 2023, Chen 2017, Clewe 2016, Clewe 2018, Clewe 2020, Svensson 2016, Wicha 2018 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lf0` -- log-transformed initial fast-multiplying bacterial state count.
+  - `lkfn` -- log-transformed fast- to non-multiplying bacterial state transfer rate constant.
+  - `lksf` -- log-transformed slow- to fast-multiplying bacterial state transfer rate constant.
+  - `lksn` -- log-transformed slow- to non-multiplying bacterial state transfer rate constant.
+- **Source aliases:** none.
+- **Example models:** `AyounAlsoud_2023_rifampicin.R`, `Chen_2017_TB_MTP_rifampicin_mouse.R`, `Clewe_2016_rifampicin.R`, `Clewe_2018_TB_MTP_GPDI_invitro.R`, `Clewe_2020_TB_MTP_invitro.R`, `Svensson_2016_rifampicin.R`.
+
+### b1_vipn, b2b1_cs_vipn, b2b1_nm_vipn, b_prev_vipn (**canonical parameters shared by the Centanni 2024 and Centanni 2026 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `b1_vipn` -- logit intercept for peripheral neuropathy grade at least one given previous grade zero.
+  - `b2b1_cs_vipn` -- logit increment from grade one to two for constipation and sensory neuropathy subscores.
+  - `b2b1_nm_vipn` -- logit increment from grade one to two for neuralgia and motor neuropathy subscores.
+  - `b_prev_vipn` -- logit shift when previous peripheral neuropathy subscore grade exceeds zero.
+- **Source aliases:** none.
+- **Example models:** `Centanni_2024_vincristine.R`, `Centanni_2026_vincristine.R`.
+
+### delta_pic_t, delta_t1, delta_t2, n_t (**canonical parameters shared by the Duwal 2019 and Kim 2024 and Kim 2026 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `delta_pic_t` -- intracellular destruction rate constant of the pre-integration complex in T cells.
+  - `delta_t1` -- death rate constant of early infected T cells.
+  - `delta_t2` -- death rate constant of productively infected T cells.
+  - `n_t` -- rate of infectious virion release per productively infected T cell.
+- **Source aliases:** none.
+- **Example models:** `Duwal_2019_efavirenz.R`, `Kim_2024_islatravir.R`, `Kim_2026_lenacapavir.R`.
+
+### lkul, lt50fat, lt50ogtt, ramax (**canonical parameters shared by the Guiastrennec 2016 and Guiastrennec 2018 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lkul` -- log-transformed upper-to-lower small-intestine calorie transfer rate constant.
+  - `lt50fat` -- log-transformed gastric-emptying half-onset time for fat-containing drinks.
+  - `lt50ogtt` -- log-transformed gastric-emptying half-onset time for an oral glucose tolerance test drink.
+  - `ramax` -- maximal saturable nutrient or calorie absorption rate.
+- **Source aliases:** none.
+- **Example models:** `Guiastrennec_2016_gastric_emptying.R`, `Guiastrennec_2018_bile_acids.R`.
+
+### f_para_bbb, f_para_bcsfb, f_trans, w_bbb (**canonical parameters shared by the Gulave 2025, Hirasawa 2022, Saleh 2021, Saleh 2023, Sun 2025, Yamamoto 2017 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `f_para_bbb` -- blood-brain barrier paracellular effective surface-area fraction of a CNS PBPK model.
+  - `f_para_bcsfb` -- blood-CSF barrier paracellular effective surface-area fraction of a CNS PBPK model.
+  - `f_trans` -- transcellular effective surface-area fraction of blood-brain and blood-CSF barriers.
+  - `w_bbb` -- blood-brain barrier width of a CNS PBPK model.
+- **Source aliases:** none.
+- **Example models:** `Gulave_2025_morphine_pbpk.R`, `Hirasawa_2022_acetaminophen_microdialysis_rat_pbpk.R`, `Saleh_2021_acetaminophen_human_pbpk.R`, `Saleh_2023_cefadroxil_mouse_pbpk.R`, `Sun_2025_acyclovir_pbpk.R`, `Yamamoto_2017_acetaminophen_rat_pbpk.R`.
+
+### j_liver, j_lung, j_spleen, j_tumor (**canonical parameters shared by the Khot 2019 and Singh 2020 and Tsai 2022 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `j_liver` -- vascular-to-extravascular cell transmigration rate constant into liver.
+  - `j_lung` -- vascular-to-extravascular cell transmigration rate constant into lung.
+  - `j_spleen` -- vascular-to-extravascular cell transmigration rate constant into spleen.
+  - `j_tumor` -- vascular-to-extravascular cell transmigration rate constant into tumour.
+- **Source aliases:** none.
+- **Example models:** `Khot_2019_tcell_mouse.R`, `Singh_2020_idecabtageneVicleucel_mouse_pbpk.R`, `Tsai_2022_cart_liver_tumor_mouse.R`.
+
+### clup_norm, fcrn_init, n_tcell, tmulti (**canonical parameters shared by the Lindauer 2017 and Michelet 2025 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `clup_norm` -- endosomal pinocytosis clearance per unit endosomal volume.
+  - `fcrn_init` -- initial endosomal FcRn concentration.
+  - `n_tcell` -- blood T-cell concentration.
+  - `tmulti` -- initial tumor-to-blood target concentration ratio.
+- **Source aliases:** none.
+- **Example models:** `Lindauer_2017_pembrolizumab.R`, `Michelet_2025_BI754111_mpbpk.R`.
+
+### f_ps_blood_csf_barrier, lf_bulk, lf_sout, lf_ssink (**canonical parameters shared by the Mehta 2024 and Verscheijden 2021 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `f_ps_blood_csf_barrier` -- blood-CSF barrier permeability-surface product as a fraction of blood-brain barrier permeability-surface product.
+  - `lf_bulk` -- log-transformed brain-to-cranial-CSF bulk flow as a fraction of CSF production.
+  - `lf_sout` -- log-transformed spinal-to-cranial CSF flow as a fraction of spinal sink flow.
+  - `lf_ssink` -- log-transformed spinal-CSF-to-blood flow as a fraction of total CSF outflow.
+- **Source aliases:** none.
+- **Example models:** `Mehta_2024_acetaminophen_brain_pbpk.R`, `Verscheijden_2021_morphine_pbpk.R`.
+
+### cbfs0, gdose0, liver_g_per_kg, qibfrac (**canonical parameters shared by the Wang 2024 and deBruijn 2022 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `cbfs0` -- unscaled fasting baseline plasma bile-acid concentration in a bile-acid PBPK model.
+  - `gdose0` -- unscaled initial gallbladder bile-acid amount in a bile-acid PBPK model.
+  - `liver_g_per_kg` -- liver mass per unit body weight.
+  - `qibfrac` -- fraction of biliary bile acid routed directly to the intestinal lumen.
+- **Source aliases:** none.
+- **Example models:** `Wang_2024_deoxynivalenol_gcdca_pbpk.R`, `deBruijn_2022_bileacid_bosentan_pbpk.R`.
+
+### armax_caz, armax_col, kon_caz (**canonical parameters shared by the Aubry 2023 and Aubry 2025 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `armax_caz` -- maximal fractional Emax reduction from bacterial adaptive resistance to ceftazidime.
+  - `armax_col` -- maximal fractional Emax reduction from bacterial adaptive resistance to colistin.
+  - `kon_caz` -- rate constant for development of bacterial adaptive resistance to ceftazidime.
+- **Source aliases:** none.
+- **Example models:** `Aubry_2023_ceftazidime_avibactam_colistin_NARA1182.R`, `Aubry_2025_ceftazidime_avibactam_colistin_inoculumEffect.R`.
+
+### lkprod1, lkprod2, lkreduc (**canonical parameters shared by the Carrot 2025 and Wilbaux 2014 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lkprod1` -- log-transformed basal normal-tissue biomarker production rate of a tumour-biomarker model.
+  - `lkprod2` -- log-transformed tumour-driven biomarker production rate of a tumour-biomarker model.
+  - `lkreduc` -- log-transformed first-order tumour reduction rate constant.
+- **Source aliases:** none.
+- **Example models:** `Carrot_2025_ovarianCancer_ca125_tgi.R`, `Wilbaux_2014_ovarianCancer_ca125.R`.
+
+### f_ex, fperf_salgland, rdens_salgland (**canonical parameters shared by the FeleParanj 2024, Golzaryan 2025, Kletting 2016, Kletting 2019 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `f_ex` -- excreted fraction of the glomerular filtered load.
+  - `fperf_salgland` -- serum flow density of salivary glands.
+  - `rdens_salgland` -- PSMA binding-site density in salivary glands.
+- **Source aliases:** none.
+- **Example models:** `FeleParanj_2024_lu177psma_pbpk.R`, `Golzaryan_2025_lu177psmaIT_pbpk.R`, `Kletting_2016_lu177psmaIT_pbpk.R`, `Kletting_2019_lu177psmaIT_pbpkpd.R`.
+
+### rdens_kidney, rdens_tumor1, rdens_tumor2 (**canonical parameters shared by the FeleParanj 2024, Golzaryan 2025, Kletting 2016, vanderGaag 2026 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `rdens_kidney` -- PSMA binding-site density in kidneys.
+  - `rdens_tumor1` -- PSMA binding-site density in tumour lesion 1.
+  - `rdens_tumor2` -- PSMA binding-site density in tumour lesion 2.
+- **Source aliases:** none.
+- **Example models:** `FeleParanj_2024_lu177psma_pbpk.R`, `Golzaryan_2025_lu177psmaIT_pbpk.R`, `Kletting_2016_lu177psmaIT_pbpk.R`, `vanderGaag_2026_piflufolastat_pbpk.R`.
+
+### sa_bbb, sa_bcm, sa_lyso (**canonical parameters shared by the Gulave 2025, Hirasawa 2022, Saleh 2021, Saleh 2023, Sun 2025, Yamamoto 2017, vanValkengoed 2025 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `sa_bbb` -- blood-brain barrier surface area.
+  - `sa_bcm` -- brain cell-membrane surface area of a CNS PBPK model.
+  - `sa_lyso` -- brain lysosomal membrane surface area of a CNS PBPK model.
+- **Source aliases:** none.
+- **Example models:** `Gulave_2025_morphine_pbpk.R`, `Hirasawa_2022_acetaminophen_microdialysis_rat_pbpk.R`, `Saleh_2021_acetaminophen_human_pbpk.R`, `Saleh_2023_cefadroxil_mouse_pbpk.R`, `Sun_2025_acyclovir_pbpk.R`, `Yamamoto_2017_acetaminophen_rat_pbpk.R`.
+
+### f_receptor_recycled, k_nuclear_recycling, k_nuclear_translocation (**canonical parameters shared by the Hazra 2008 and Li 2021 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `f_receptor_recycled` -- fraction of nuclear receptor recycled to free cytosolic receptor.
+  - `k_nuclear_recycling` -- nuclear ligand-receptor complex recycling rate constant.
+  - `k_nuclear_translocation` -- ligand-receptor complex nuclear translocation rate constant.
+- **Source aliases:** none.
+- **Example models:** `Hazra_2008_methylprednisolone_ureacycle_qsp.R`, `Li_2021_corticosterone_rodent_qsp.R`.
+
+### lc12, lc13, lt1 (**canonical parameters shared by the Jensen 2023 and Reinecke 2018 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lc12` -- log-transformed first-process release rate coefficient of a two-process drug-release model.
+  - `lc13` -- log-transformed second-process release coefficient of a two-process drug-release model.
+  - `lt1` -- log-transformed time parameter governing the drop in a second release process.
+- **Source aliases:** none.
+- **Example models:** `Jensen_2023_lngIus52mg.R`, `Reinecke_2018_levonorgestrel_implant.R`.
+
+### gm_alpha, gm_beta, gm_c (**canonical parameters shared by the Krishnan 2021 and Liu 2023 and Liu 2026 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `gm_alpha` -- Gompertz-Makeham senescent-mortality hazard level at reference age.
+  - `gm_beta` -- Gompertz-Makeham exponential ageing rate.
+  - `gm_c` -- Gompertz-Makeham age-independent mortality hazard.
+- **Source aliases:** none.
+- **Example models:** `Krishnan_2021_docetaxel_multistate.R`, `Liu_2023_bintrafuspAlfa_multistate.R`, `Liu_2026_sunitinib_multistate.R`.
+
+### kc50_ir_mem, kc50_ri_mem, kc50_ss_mem (**canonical parameters shared by the Landersdorfer 2018 and Rees 2018 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `kc50_ir_mem` -- bare half-maximal kill-rate concentration of an intermediate-resistant microbial subpopulation.
+  - `kc50_ri_mem` -- bare half-maximal kill-rate concentration of a resistant-intermediate microbial subpopulation.
+  - `kc50_ss_mem` -- bare half-maximal kill-rate concentration of a double-susceptible microbial subpopulation.
+- **Source aliases:** none.
+- **Example models:** `Landersdorfer_2018_meropenem_tobramycin_PAO1.R`, `Rees_2018_meropenem_ciprofloxacin.R`.
+
+### mgt_ir, mgt_ri, mgt_ss (**canonical parameters shared by the Landersdorfer 2018 and Rees 2018 and Yadav 2017 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `mgt_ir` -- mean generation time of an intermediate-resistant microbial subpopulation.
+  - `mgt_ri` -- mean generation time of a resistant-intermediate microbial subpopulation.
+  - `mgt_ss` -- mean generation time of a double-susceptible microbial subpopulation.
+- **Source aliases:** none.
+- **Example models:** `Landersdorfer_2018_meropenem_tobramycin_PAO1.R`, `Rees_2018_meropenem_ciprofloxacin.R`, `Yadav_2017_imipenem_amikacin_PA001.R`.
+
+### lkn_max, lnt0, lpn50 (**canonical parameters shared by the Saporta 2026 and Thorsted 2023 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lkn_max` -- log-transformed maximum neutrophil phagocytosis and digestion rate constant.
+  - `lnt0` -- log-transformed peak time of a surge function.
+  - `lpn50` -- log-transformed phagocytosed-bacteria-to-neutrophil ratio halving phagocytosis rate.
+- **Source aliases:** none.
+- **Example models:** `Saporta_2026_afabicin_invitro_mouse.R`, `Thorsted_2023_neutrophil_invitro.R`.
+
+### apical_ratio, lumen_ratio, sf_kp (**canonical parameters shared by the Tsuchitani 2024 and Yoshikado 2025 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `apical_ratio` -- enterocyte-to-lumen relative to basolateral passive diffusion clearance or surface-area scaling ratio.
+  - `lumen_ratio` -- lumen-to-enterocyte relative to basolateral passive diffusion clearance or surface-area scaling ratio.
+  - `sf_kp` -- global scaling factor applied to tissue-to-blood partition coefficients.
+- **Source aliases:** none.
+- **Example models:** `Tsuchitani_2024_telmisartan_pbpk.R`, `Yoshikado_2025_grazoprevir_pbpk.R`.
+
+### absep, hep, sens (**canonical parameters shared by the Wang 2024 and deBruijn 2022 and deBruijn 2024 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `absep` -- hepatocyte BSEP transporter protein abundance.
+  - `hep` -- hepatocellularity, hepatocyte count per unit liver mass.
+  - `sens` -- empirical bile-acid-pool scaling factor in a bile-acid PBPK model.
+- **Source aliases:** none.
+- **Example models:** `Wang_2024_deoxynivalenol_gcdca_pbpk.R`, `deBruijn_2022_bileacid_bosentan_pbpk.R`, `deBruijn_2024_bileacid_cyclosporine_pbpk.R`.
+
+### lf_vol_cysmer, lf_vol_gluc, lf_vol_sulf (**canonical parameters shared by the Wu 2023 and Wu 2025 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lf_vol_cysmer` -- log-transformed oxidative-metabolite volume as a fraction of parent central volume.
+  - `lf_vol_gluc` -- log-transformed glucuronide-metabolite volume as a fraction of parent central volume.
+  - `lf_vol_sulf` -- log-transformed sulfate-metabolite volume as a fraction of parent central volume.
+- **Source aliases:** none.
+- **Example models:** `Wu_2023_paracetamol.R`, `Wu_2025_paracetamol.R`.
+
+### lkcap, lpmod (**canonical parameters shared by the Ahlstrom 2010 and Tapani 2014 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lkcap` -- drug-independent capillary non-esterified fatty acid release rate.
+  - `lpmod` -- amplification factor on moderator pool in fatty acid formation.
+- **Source aliases:** none.
+- **Example models:** `Ahlstrom_2010_nicotinicAcid_rat.R`, `Tapani_2014_nicotinicAcid_rat.R`.
+
+### lcmax, lfoldx (**canonical parameters shared by the Bian 2026 and Mu 2022 and Stein 2019 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lcmax` -- log-transformed maximum cellular-therapy transgene level after expansion.
+  - `lfoldx` -- log-transformed fold expansion of a cellular-therapy transgene from baseline to peak.
+- **Source aliases:** none.
+- **Example models:** `Bian_2026_cd19cart_il6kd.R`, `Mu_2022_equecabtageneAutoleucel.R`, `Stein_2019_Tisagenlecleucel.R`.
+
+### lk2i, lk2s (**canonical parameters shared by the Bulitta 2010 and Landersdorfer 2013 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lk2i` -- log-transformed second-order killing rate constant for an intermediate-susceptibility subpopulation.
+  - `lk2s` -- log-transformed second-order killing rate constant for a susceptible subpopulation.
+- **Source aliases:** none.
+- **Example models:** `Bulitta_2010_colistin_PAO1.R`, `Landersdorfer_2013_nisin_amikacin.R`.
+
+### la_fcrn_t, la_kss1 (**canonical parameters shared by the Byun 2024 and Jung 2023 and Ngo 2020 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `la_fcrn_t` -- log-transformed total active FcRn amount in a volumeless absorption or distribution space.
+  - `la_kss1` -- log-transformed amount-scaled drug-FcRn steady-state dissociation constant in a volumeless space.
+- **Source aliases:** none.
+- **Example models:** `Byun_2024_HL2351_mtmdd.R`, `Jung_2023_HL2351.R`, `Ngo_2020_HL2351.R`.
+
+### brn, nt0 (**canonical parameters shared by the Chen 2014 and Dasti 2025 and Selvaggio 2021 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `brn` -- number of B-cell receptors per B cell.
+  - `nt0` -- initial number of naive T cells.
+- **Source aliases:** none.
+- **Example models:** `Chen_2014_immunogenicity_qsp.R`, `Dasti_2025_bnt162b2_over60_qsp.R`, `Selvaggio_2021_mRNA_vaccine_QSP.R`.
+
+### lfinc, lklb (**canonical parameters shared by the CherkaouiRbati 2023 and Courlet 2023 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lfinc` -- log-transformed fraction of inoculated sporozoites invading hepatocytes.
+  - `lklb` -- log-transformed merozoite liver-to-blood erythrocyte invasion rate constant.
+- **Source aliases:** none.
+- **Example models:** `CherkaouiRbati_2023_dsm265.R`, `Courlet_2023_cabamiquine.R`.
+
+### efde, lppg (**canonical parameters shared by the Choy 2016 and Duong 2016 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `efde` -- diet-and-exercise fractional effect in a type 2 diabetes disease-progression model.
+  - `lppg` -- log-transformed fasting-glucose-independent residual HbA1c production rate.
+- **Source aliases:** none.
+- **Example models:** `Choy_2016_T2DM_WHIG.R`, `Duong_2016_WHIG_T2DM.R`.
+
+### amp_tpr_ratio, lhrsv (**canonical parameters shared by the Fu 2023 and Snelder 2014 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `amp_tpr_ratio` -- ratio of total-peripheral-resistance to heart-rate circadian amplitudes.
+  - `lhrsv` -- log-transformed direct coupling constant of heart rate on stroke volume.
+- **Source aliases:** none.
+- **Example models:** `Fu_2023_cardiovascular_qsp.R`, `Snelder_2014_cardiovascular_rat.R`.
+
+### craf_0, ras_0 (**canonical parameters shared by the Goetz 2024 and Sevrin 2024 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `craf_0` -- initial or total cellular CRAF abundance.
+  - `ras_0` -- initial or total cellular RAS abundance.
+- **Source aliases:** none.
+- **Example models:** `Goetz_2024_belvarafenib_cobimetinib_braf_qsp.R`, `Sevrin_2024_rafi_capan2_qsp.R`.
+
+### ph_pl, w_bcsfb (**canonical parameters shared by the Gulave 2025, Hirasawa 2022, Saleh 2021, Saleh 2023, Sun 2025 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `ph_pl` -- plasma pH.
+  - `w_bcsfb` -- blood-CSF barrier width of a CNS PBPK model.
+- **Source aliases:** none.
+- **Example models:** `Gulave_2025_morphine_pbpk.R`, `Hirasawa_2022_acetaminophen_microdialysis_rat_pbpk.R`, `Saleh_2021_acetaminophen_human_pbpk.R`, `Saleh_2023_cefadroxil_mouse_pbpk.R`, `Sun_2025_acyclovir_pbpk.R`.
+
+### lcld, lsr (**canonical parameters shared by the Harrold 2020 and Lee 2023 and Melhem 2018 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lcld` -- log-transformed linear non-target-mediated clearance arm.
+  - `lsr` -- log-transformed scaling factor linking receptor concentration to absolute neutrophil count.
+- **Source aliases:** none.
+- **Example models:** `Harrold_2020_filgrastim.R`, `Lee_2023_tripegfilgrastim.R`, `Melhem_2018_g_csf.R`.
+
+### lperm_cells, sa_cells (**canonical parameters shared by the Karakitsios 2024 and Karakitsios 2025 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lperm_cells` -- log-transformed permeability of lung cells.
+  - `sa_cells` -- surface area of lung cells.
+- **Source aliases:** none.
+- **Example models:** `Karakitsios_2024_ethambutol_human_fromMouse_pbpk.R`, `Karakitsios_2025_bedaquiline_dog_pbpk.R`.
+
+### j_brain, j_kidney (**canonical parameters shared by the Khot 2019 and Singh 2020 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `j_brain` -- vascular-to-extravascular cell transmigration rate constant into brain.
+  - `j_kidney` -- vascular-to-extravascular cell transmigration rate constant into kidney.
+- **Source aliases:** none.
+- **Example models:** `Khot_2019_tcell_mouse.R`, `Singh_2020_idecabtageneVicleucel_mouse_pbpk.R`.
+
+### r_liver, r_spleen (**canonical parameters shared by the Khot 2019 and Tsai 2022 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `r_liver` -- cell retention factor in the liver.
+  - `r_spleen` -- cell retention factor in the spleen.
+- **Source aliases:** none.
+- **Example models:** `Khot_2019_tcell_mouse.R`, `Tsai_2022_cart_liver_tumor_mouse.R`.
+
+### lscale36, lshape36 (**canonical parameters shared by the Liu 2023 and Liu 2026 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lscale36` -- log-transformed scale parameter of progression-to-death transition hazard in an oncology multi-state model.
+  - `lshape36` -- log-transformed shape parameter of progression-to-death transition hazard in an oncology multi-state model.
+- **Source aliases:** none.
+- **Example models:** `Liu_2023_bintrafuspAlfa_multistate.R`, `Liu_2026_sunitinib_multistate.R`.
+
+### bcell_thr_cl_time, tmbd50_cl_time (**canonical parameters shared by the Lu 2017 and Lu 2019 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `bcell_thr_cl_time` -- baseline B-cell threshold for a covariate effect on time-varying clearance.
+  - `tmbd50_cl_time` -- baseline tumour burden at half-maximal covariate effect on time-varying clearance.
+- **Source aliases:** none.
+- **Example models:** `Lu_2017_polatuzumab_neuropathy.R`, `Lu_2019_polatuzumab.R`.
+
+### fmix1, fpers (**canonical parameters shared by the Nielsen 2007 and Nielsen 2011 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `fmix1` -- fraction of starting inocula in the all-growing subpopulation without resting bacteria.
+  - `fpers` -- initial fraction of resting bacteria in the second-subpopulation starting inoculum.
+- **Source aliases:** none.
+- **Example models:** `Nielsen_2007_semimechanistic_antibiotic_pd.R`, `Nielsen_2011_benzylpenicillin.R`.
+
+### ag_car, ag_tumor (**canonical parameters shared by the Salem 2023 and Singh 2020 and Singh 2021 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `ag_car` -- chimeric antigen receptor density on CAR T cells.
+  - `ag_tumor` -- target antigen density on tumour cells.
+- **Source aliases:** none.
+- **Example models:** `Salem_2023_CART_CAT19_immunophenotype_qsp.R`, `Singh_2020_idecabtageneVicleucel_mouse_pbpk.R`, `Singh_2021_idecabtageneVicleucel_human.R`.
+
+### lar50, linoc_thigh (**canonical parameters shared by the Saporta 2024 and Saporta 2026 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lar50` -- log-transformed active adaptive-resistance fraction producing half-maximal Emax reduction.
+  - `linoc_thigh` -- log-transformed initial thigh bacterial count at infection.
+- **Source aliases:** none.
+- **Example models:** `Saporta_2024_afabicin_invitro.R`, `Saporta_2026_afabicin_invitro_mouse.R`.
+
+### akt_0, pi3k_0 (**canonical parameters shared by the Sevrin 2024 and Song 2023 and Zhou 2024 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `akt_0` -- initial or steady-state inactive intracellular AKT concentration.
+  - `pi3k_0` -- initial or steady-state inactive intracellular PI3K concentration.
+- **Source aliases:** none.
+- **Example models:** `Sevrin_2024_rafi_capan2_qsp.R`, `Song_2023_interleukin6_signaling_qsp.R`, `Zhou_2024_HER2breastCancer_qsp.R`.
+
+### lhl, lmbl0 (**canonical parameters shared by the Svensson 2017 and Tanneau 2020 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lhl` -- log-transformed half-life of bacterial load decline.
+  - `lmbl0` -- log-transformed baseline bacterial load per inoculum.
+- **Source aliases:** none.
+- **Example models:** `Svensson_2017_bedaquiline.R`, `Tanneau_2020_bedaquiline.R`.
+
+### ln50_dig, ln50_phag (**canonical parameters shared by the Thorsted 2023 and vandeKreeke 2026 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `ln50_dig` -- log-transformed neutrophil concentration giving half-maximal bacterial digestion rate.
+  - `ln50_phag` -- log-transformed neutrophil concentration giving half-maximal bacterial phagocytosis rate.
+- **Source aliases:** none.
+- **Example models:** `Thorsted_2023_neutrophil_invitro.R`, `vandeKreeke_2026_antibiotic_immune_bacteremia.R`.
+
+### frmax, ligk (**canonical parameters shared by the Valenzuela 2025 and Zhou 2026 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `frmax` -- maximal fraction of FcRn available for anti-FcRn antibody binding.
+  - `ligk` -- log-transformed FcRn-mediated IgG recycling parameter.
+- **Source aliases:** none.
+- **Example models:** `Valenzuela_2025_nipocalimab.R`, `Zhou_2026_nipocalimab.R`.
+
+### fl_blood, fl_rich (**canonical parameters shared by the Verner 2008 and Verner 2009 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `fl_blood` -- blood lipid fraction.
+  - `fl_rich` -- lipid fraction in richly perfused tissue.
+- **Source aliases:** none.
+- **Example models:** `Verner_2008_persistentOrganicPollutants_pbpk.R`, `Verner_2009_persistentOrganicPollutants_infant.R`.
+
+### kon_col (**canonical rate constant for development of bacterial adaptive resistance to colistin, Aubry 2023 and Aubry 2025 and Soeorg 2026 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `kon_col` -- rate constant for development of bacterial adaptive resistance to colistin.
+- **Source aliases:** none.
+- **Example models:** `Aubry_2023_ceftazidime_avibactam_colistin_NARA1182.R`, `Aubry_2025_ceftazidime_avibactam_colistin_inoculumEffect.R`, `Soeorg_2026_meropenem_colistin_polymyxinB.R`.
+
+### lkfslin (**canonical log-transformed slope of linear time-dependent fast-to-slow bacterial transfer rate, AyounAlsoud 2023, Chen 2017, Clewe 2016, Clewe 2020, Svensson 2016, Wicha 2018 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lkfslin` -- log-transformed slope of linear time-dependent fast-to-slow bacterial transfer rate.
+- **Source aliases:** none.
+- **Example models:** `AyounAlsoud_2023_rifampicin.R`, `Chen_2017_TB_MTP_rifampicin_mouse.R`, `Clewe_2016_rifampicin.R`, `Clewe_2020_TB_MTP_invitro.R`, `Svensson_2016_rifampicin.R`, `Wicha_2018_rifampicin.R`.
+
+### fscale (**canonical scaling factor from respiratory-tract virions to sampled nasopharyngeal viral load, Beaulieu 2024 and Neant 2023 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `fscale` -- scaling factor from respiratory-tract virions to sampled nasopharyngeal viral load.
+- **Source aliases:** none.
+- **Example models:** `Beaulieu_2024_tixagevimab_cilgavimab.R`, `Neant_2023_covid19_news2.R`.
+
+### lbs_cbg (**canonical log-transformed number of drug binding sites per corticosteroid-binding globulin molecule, Bindellini 2024 and Stachanow 2023 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lbs_cbg` -- log-transformed number of drug binding sites per corticosteroid-binding globulin molecule.
+- **Source aliases:** none.
+- **Example models:** `Bindellini_2024_hydrocortisone.R`, `Stachanow_2023_hydrocortisone.R`.
+
+### lkeglc (**canonical log-transformed glucose transfer rate constant from buffer compartment into gut transit chain, Bosch 2022 and Bosch 2024 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lkeglc` -- log-transformed glucose transfer rate constant from buffer compartment into gut transit chain.
+- **Source aliases:** none.
+- **Example models:** `Bosch_2022_liraglutide_qsp.R`, `Bosch_2024_cotadutide_qsp.R`.
+
+### gamma_ls (**canonical power exponent of glucose effect on red-blood-cell lifespan, Bosch 2025 and Tan 2025 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `gamma_ls` -- power exponent of glucose effect on red-blood-cell lifespan.
+- **Source aliases:** none.
+- **Example models:** `Bosch_2025_glp1ra_hba1c.R`, `Tan_2025_adomeglivant_igrh.R`.
+
+### phi_gfr (**canonical ratio of radioligand to 51Cr-EDTA glomerular sieving coefficients in radiopharmaceutical PBPK, Budiansah 2025, FeleParanj 2024, Golzaryan 2025, Kletting 2016, Kletting 2019 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `phi_gfr` -- ratio of radioligand to 51Cr-EDTA glomerular sieving coefficients in radiopharmaceutical PBPK.
+- **Source aliases:** none.
+- **Example models:** `Budiansah_2025_dotatate_pbpk.R`, `FeleParanj_2024_lu177psma_pbpk.R`, `Golzaryan_2025_lu177psmaIT_pbpk.R`, `Kletting_2016_lu177psmaIT_pbpk.R`, `Kletting_2019_lu177psmaIT_pbpkpd.R`.
+
+### lb_rad (**canonical log-transformed radiosensitizer enhancement factor for radiation-induced kill, Cardilin 2018 and Cardilin 2019 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lb_rad` -- log-transformed radiosensitizer enhancement factor for radiation-induced kill.
+- **Source aliases:** none.
+- **Example models:** `Cardilin_2018_radiation_radiosensitizer_mouse.R`, `Cardilin_2019_radiation_radiosensitizer_mouse.R`.
+
+### lf_lymph_node_flow (**canonical log-transformed lymph-node-to-plasma flow proportionality factor, Chang 2019, Fiandaca 2025, Liu 2023, Shah 2012 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lf_lymph_node_flow` -- log-transformed lymph-node-to-plasma flow proportionality factor.
+- **Source aliases:** none.
+- **Example models:** `Chang_2019_mAb_brain_human_pbpk.R`, `Fiandaca_2025_mRNABiTE_lcm.R`, `Liu_2023_mAb_mouse_pbpk.R`, `Shah_2012_mAb_PBPK.R`.
+
+### ccn (**canonical carrying capacity of one functional T cell for naive B-cell activation, Chen 2014 and Dasti 2025 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `ccn` -- carrying capacity of one functional T cell for naive B-cell activation.
+- **Source aliases:** none.
+- **Example models:** `Chen_2014_immunogenicity_qsp.R`, `Dasti_2025_bnt162b2_over60_qsp.R`.
+
+### nb0 (**canonical initial number of naive B cells, Chen 2014 and Selvaggio 2021 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `nb0` -- initial number of naive B cells.
+- **Source aliases:** none.
+- **Example models:** `Chen_2014_immunogenicity_qsp.R`, `Selvaggio_2021_mRNA_vaccine_QSP.R`.
+
+### lkfs_lin (**canonical log-transformed time-dependent F-to-S transfer slope, Chen 2017 and Clewe 2018 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lkfs_lin` -- log-transformed time-dependent F-to-S transfer slope.
+- **Source aliases:** none.
+- **Example models:** `Chen_2017_TB_MTP_GPDI_mouse.R`, `Clewe_2018_TB_MTP_GPDI_invitro.R`.
+
+### kon_sr1_n1_norm (**canonical sVEGFR1-NRP1 association rate constant in normal tissue of a VEGF angiogenesis model, Chu 2016 and Wu 2009 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `kon_sr1_n1_norm` -- sVEGFR1-NRP1 association rate constant in normal tissue of a VEGF angiogenesis model.
+- **Source aliases:** none.
+- **Example models:** `Chu_2016_vegf165b_human_qsp.R`, `Wu_2009_vegf_svegfr1_qsp.R`.
+
+### kfslin (**canonical slope of linear time-dependent fast-to-slow bacterial transfer rate, Clewe 2018 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `kfslin` -- slope of linear time-dependent fast-to-slow bacterial transfer rate.
+- **Source aliases:** none.
+- **Example models:** `Clewe_2018_rifampicin.R`.
+
+### ke_l (**canonical long-lived plasma-cell elimination rate constant, Dari 2023 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `ke_l` -- long-lived plasma-cell elimination rate constant.
+- **Source aliases:** none.
+- **Example models:** `Dari_2023_ad26cov2s_wtvna.R`.
+
+### fcardio (**canonical cardiac function scaling factor, Elias 2025 and Nemitz 2026 and Tensil 2026 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `fcardio` -- cardiac function scaling factor.
+- **Source aliases:** none.
+- **Example models:** `Elias_2025_glimepiride_pbpk.R`, `Nemitz_2026_dapagliflozin_pbpk.R`, `Tensil_2026_losartan_pbpk.R`.
+
+### lm_adapt (**canonical log-transformed additional infected-cell clearance rate from acquired immunity, Esmaeili 2024 and Esmaeili 2025 and Owens 2024 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lm_adapt` -- log-transformed additional infected-cell clearance rate from acquired immunity.
+- **Source aliases:** none.
+- **Example models:** `Esmaeili_2024_nirmatrelvir_covid19.R`, `Esmaeili_2025_molnupiravir_covid19.R`, `Owens_2024_covid19_treiv.R`.
+
+### rdens_tumorrest (**canonical PSMA binding-site density in the tumour remainder compartment, FeleParanj 2024 and Golzaryan 2025 and Kletting 2016 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `rdens_tumorrest` -- PSMA binding-site density in the tumour remainder compartment.
+- **Source aliases:** none.
+- **Example models:** `FeleParanj_2024_lu177psma_pbpk.R`, `Golzaryan_2025_lu177psmaIT_pbpk.R`, `Kletting_2016_lu177psmaIT_pbpk.R`.
+
+### mek_0 (**canonical initial or total cellular MEK abundance, Goetz 2024 and Sevrin 2024 and Song 2023 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `mek_0` -- initial or total cellular MEK abundance.
+- **Source aliases:** none.
+- **Example models:** `Goetz_2024_belvarafenib_cobimetinib_braf_qsp.R`, `Sevrin_2024_rafi_capan2_qsp.R`, `Song_2023_interleukin6_signaling_qsp.R`.
+
+### kpr (**canonical first-order binding rate constant of radiolabeled peptide to serum protein, Golzaryan 2025 and Kletting 2016 and Kletting 2019 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `kpr` -- first-order binding rate constant of radiolabeled peptide to serum protein.
+- **Source aliases:** none.
+- **Example models:** `Golzaryan_2025_lu177psmaIT_pbpk.R`, `Kletting_2016_lu177psmaIT_pbpk.R`, `Kletting_2019_lu177psmaIT_pbpkpd.R`.
+
+### faf_bbb (**canonical human-to-rat translation factor on the blood-brain barrier asymmetry factor, Gulave 2025 and Saleh 2021 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `faf_bbb` -- human-to-rat translation factor on the blood-brain barrier asymmetry factor.
+- **Source aliases:** none.
+- **Example models:** `Gulave_2025_morphine_pbpk.R`, `Saleh_2021_indomethacin_human_pbpk.R`.
+
+### j_other (**canonical vascular-to-extravascular cell transmigration rate constant into other tissues, Hadjigeorgiou 2026, Khot 2019, Singh 2020, Tsai 2022 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `j_other` -- vascular-to-extravascular cell transmigration rate constant into other tissues.
+- **Source aliases:** none.
+- **Example models:** `Hadjigeorgiou_2026_radiotherapy_abscopal_mouse_qsp.R`, `Khot_2019_tcell_mouse.R`, `Singh_2020_idecabtageneVicleucel_mouse_pbpk.R`, `Tsai_2022_cart_liver_tumor_mouse.R`.
+
+### lam_pop (**canonical resistance appearance rate constant, Hayato 2018 and Majid 2024 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lam_pop` -- resistance appearance rate constant.
+- **Source aliases:** none.
+- **Example models:** `Hayato_2018_lenvatinib_tumor.R`, `Majid_2024_lenvatinib_tumor.R`.
+
+### pten (**canonical PTEN phosphatase concentration, Hu 2026 and Zhang 2014 and Zhou 2024 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `pten` -- PTEN phosphatase concentration.
+- **Source aliases:** none.
+- **Example models:** `Hu_2026_trametinib_qsp.R`, `Zhang_2014_sunitinib_vegfr_qsp.R`, `Zhou_2024_HER2breastCancer_qsp.R`.
+
+### slp1 (**canonical slope of inhibitory drug effect on CLL cell proliferation and homing, Ibrahim 2023 and Ibrahim 2025 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `slp1` -- slope of inhibitory drug effect on CLL cell proliferation and homing.
+- **Source aliases:** none.
+- **Example models:** `Ibrahim_2023_ibrutinib_leukocyte_spd.R`, `Ibrahim_2025_ibrutinib_cll.R`.
+
+### scale_bmd (**canonical linear scaling factor coupling bone-turnover marker change to bone mineral density change, Kasai 2021 and Mori 2018 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `scale_bmd` -- linear scaling factor coupling bone-turnover marker change to bone mineral density change.
+- **Source aliases:** none.
+- **Example models:** `Kasai_2021_zoledronicAcid_fracture_bmd.R`, `Mori_2018_zoledronicAcid.R`.
+
+### f_pah (**canonical fraction of wild-type PAH enzyme activity, Kaufman 1999 and phenylalanine charbonneau 2021 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `f_pah` -- fraction of wild-type PAH enzyme activity.
+- **Source aliases:** none.
+- **Example models:** `Kaufman_1999_phenylalanine.R`, `phenylalanine_charbonneau_2021.R`.
+
+### gm_gamma (**canonical Gompertz-Makeham frailty variance, Krishnan 2021 and Liu 2023 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `gm_gamma` -- Gompertz-Makeham frailty variance.
+- **Source aliases:** none.
+- **Example models:** `Krishnan_2021_docetaxel_multistate.R`, `Liu_2023_bintrafuspAlfa_multistate.R`.
+
+### log10_mut_ipm (**canonical log10 initial mutation frequency of a resistant microbial subpopulation, Landersdorfer 2018 and Yadav 2017 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `log10_mut_ipm` -- log10 initial mutation frequency of a resistant microbial subpopulation.
+- **Source aliases:** none.
+- **Example models:** `Landersdorfer_2018_imipenem_tobramycin.R`, `Yadav_2017_imipenem_tobramycin.R`.
+
+### lchmsl (**canonical log-transformed slope relating chemotherapy KPD output to mitotic-cell loss rate, Lee 2023 and Melhem 2018 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lchmsl` -- log-transformed slope relating chemotherapy KPD output to mitotic-cell loss rate.
+- **Source aliases:** none.
+- **Example models:** `Lee_2023_tripegfilgrastim.R`, `Melhem_2018_g_csf.R`.
+
+### lkon_l858r (**canonical log-transformed association rate constant for binding to EGFR L858R, Liang 2024 and Liang 2024b models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lkon_l858r` -- log-transformed association rate constant for binding to EGFR L858R.
+- **Source aliases:** none.
+- **Example models:** `Liang_2024_osimertinib_qsp.R`, `Liang_2024b_osimertinib_qsp.R`.
+
+### ar50 (**canonical active adaptive-resistance fraction producing half-maximal Emax reduction, Mohamed 2012 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `ar50` -- active adaptive-resistance fraction producing half-maximal Emax reduction.
+- **Source aliases:** none.
+- **Example models:** `Mohamed_2012_gentamicin.R`.
+
+### sata (**canonical transitional airway surface area, Moreau 2024 and Rostami 2022 and Salehi 2025 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `sata` -- transitional airway surface area.
+- **Source aliases:** none.
+- **Example models:** `Moreau_2024_nicotine_pbpk.R`, `Rostami_2022_nicotine_pbpk.R`, `Salehi_2025_nicotine_pbpk.R`.
+
+### et_ratio (**canonical effector-to-tumour cell ratio, Sanchez 2023 and Sanchez 2024 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `et_ratio` -- effector-to-tumour cell ratio.
+- **Source aliases:** none.
+- **Example models:** `Sanchez_2023_ro7122290_cibisatamab_qsp.R`, `Sanchez_2024_fap41bbl_qsp.R`.
+
+### lfb0 (**canonical log-transformed baseline mean arterial pressure negative feedback constant, Sang 2021 and Snelder 2014 and Wan 2025 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lfb0` -- log-transformed baseline mean arterial pressure negative feedback constant.
+- **Source aliases:** none.
+- **Example models:** `Sang_2021_doxorubicin_human_qsp.R`, `Snelder_2014_cardiovascular_rat.R`, `Wan_2025_afatinib_qsp.R`.
+
+### lfb_lvesv (**canonical log-transformed feedback constant of LVESV on LVEDV dissipation, Sang 2021 and Wan 2025 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lfb_lvesv` -- log-transformed feedback constant of LVESV on LVEDV dissipation.
+- **Source aliases:** none.
+- **Example models:** `Sang_2021_doxorubicin_human_qsp.R`, `Wan_2025_afatinib_qsp.R`.
+
+### keff_tab (**canonical bare decay-rate constant of a time-varying clearance, Sathe 2024 and Sathe 2025 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `keff_tab` -- bare decay-rate constant of a time-varying clearance.
+- **Source aliases:** none.
+- **Example models:** `Sathe_2024_sacituzumab.R`, `Sathe_2025_sacituzumab.R`.
+
+### j_gi (**canonical vascular-to-extravascular CAR-T transmigration rate constant into gastrointestinal interstitium, Singh 2020 and Tsai 2022 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `j_gi` -- vascular-to-extravascular CAR-T transmigration rate constant into gastrointestinal interstitium.
+- **Source aliases:** none.
+- **Example models:** `Singh_2020_idecabtageneVicleucel_mouse_pbpk.R`, `Tsai_2022_cart_liver_tumor_mouse.R`.
+
+### raf_0 (**canonical initial or steady-state inactive intracellular Raf concentration, Song 2023 and Zhou 2024 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `raf_0` -- initial or steady-state inactive intracellular Raf concentration.
+- **Source aliases:** none.
+- **Example models:** `Song_2023_interleukin6_signaling_qsp.R`, `Zhou_2024_HER2breastCancer_qsp.R`.
+
+### exposure (**canonical body-weight-normalized daily environmental or oral chemical intake, Thomaseth 1998 and Verner 2008 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `exposure` -- body-weight-normalized daily environmental or oral chemical intake.
+- **Source aliases:** none.
+- **Example models:** `Thomaseth_1998_tcdd.R`, `Verner_2008_persistentOrganicPollutants_pbpk.R`.
+
+### f_perfused (**canonical fraction of body weight available as perfused tissue, Vaccari 2024 and Verner 2015 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `f_perfused` -- fraction of body weight available as perfused tissue.
+- **Source aliases:** none.
+- **Example models:** `Vaccari_2024_pfos_pbpk.R`, `Verner_2015_pfoa_pbpk.R`.
+
+### kln (**canonical maximal influx rate of naive effector T cells into the tumour, Yamada 2025 and vandenMaagdenberg 2025 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `kln` -- maximal influx rate of naive effector T cells into the tumour.
+- **Source aliases:** none.
+- **Example models:** `Yamada_2025_oncolyticVirus_mouse_qsp.R`, `vandenMaagdenberg_2025_a2ar_tme_qsp.R`.
+
+### ldf (**canonical log-transformed first-order loss rate constant of the immune effector response, Yamaguchi 2024 and Zhang 2023 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `ldf` -- log-transformed first-order loss rate constant of the immune effector response.
+- **Source aliases:** none.
+- **Example models:** `Yamaguchi_2024_covid19_viral_dynamics.R`, `Zhang_2023_covid19_tcle_immune.R`.
+
+### lkdrug_jak (**canonical log-transformed onset rate constant of a drug effect, Yu 2022 and Yu 2024 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `lkdrug_jak` -- log-transformed onset rate constant of a drug effect.
+- **Source aliases:** none.
+- **Example models:** `Yu_2022_crohns_cdai150_mbma.R`, `Yu_2024_ulcerativeColitis_clinresp_mbma.R`.
+
+### cdk0 (**canonical initial expression of each CDK isoform in a cell-cycle systems model, Zhang 2025 and Zhang 2026 models**)
+- **Type:** model-family-param
+- **Role:** Parameters of one mechanism that these papers reuse.
+- **Names:**
+  - `cdk0` -- initial expression of each CDK isoform in a cell-cycle systems model.
+- **Source aliases:** none.
+- **Example models:** `Zhang_2025_abemaciclib_qsp.R`, `Zhang_2026_ribociclib_qsp.R`.
 
 ## Neural-ODE (NODE) network parameters
 

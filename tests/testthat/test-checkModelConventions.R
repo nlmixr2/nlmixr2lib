@@ -4132,6 +4132,18 @@ test_that("a deprecated legacy stem is an error once no model uses it", {
   expect_equal(hit$severity, "error")
 })
 
+test_that("a model-family name is registered exactly, never as a stem", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  stems <- nlmixr2lib:::.registeredParameterStems()
+  expect_true("k_t1_act" %in% stems$exact)
+  expect_true(nlmixr2lib:::.isRegisteredParameterName("k_t1_act", conv, stems))
+  expect_false(nlmixr2lib:::.isRegisteredParameterName("k_t1_act_zqx", conv, stems))
+  # Another paper's spelling is not compared with a lineage's private name.
+  expect_identical(nlmixr2lib:::.parameterNearMiss("kt1act", conv, stems), NA_character_)
+  # The two kinds of entry never hold the same name.
+  expect_identical(intersect(stems$exact, stems$names), character())
+})
+
 test_that("the RECIST measurability levels are registered stratum levels", {
   conv <- nlmixr2lib:::.nlmixr2libConventions()
   expect_identical(
