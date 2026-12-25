@@ -1,0 +1,715 @@
+---
+title: "Methylphenidate PBPK in humans and rhesus monkeys (Yang 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Methylphenidate PBPK in humans and rhesus monkeys (Yang 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Yang et al. (2014, US FDA NCTR) developed the first whole-body physiologically
+based pharmacokinetic (PBPK) model describing the enantiomer-specific disposition
+of immediate-release methylphenidate (d- and l-MPH) and its primary inactive
+metabolite ritalinic acid (d- and l-RA) across four populations: healthy adult
+humans, children aged 4-15 years with ADHD/ADD, adult rhesus monkeys, and
+juvenile rhesus monkeys. The model is packaged in `nlmixr2lib` as four
+self-contained files mirroring the four calibrated columns of Tables 2 and 3:
+
+* `Yang_2014_methylphenidate_human_adult_pbpk`
+* `Yang_2014_methylphenidate_human_child_pbpk`
+* `Yang_2014_methylphenidate_monkey_adult_pbpk`
+* `Yang_2014_methylphenidate_monkey_juvenile_pbpk`
+
+* Citation: `r rxode2::rxode(readModelDb("Yang_2014_methylphenidate_human_adult_pbpk"))$reference`
+* Article: <https://doi.org/10.1371/journal.pone.0106101>
+* Supporting Information (Text S2 acslX PBPK model code, Text S3 pediatric
+  physiology code, Tables S1-S3, Figures S1-S6):
+  <https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0106101#s5>
+
+```{r model-descriptions, echo = FALSE}
+model_names <- c(
+  "Yang_2014_methylphenidate_human_adult_pbpk",
+  "Yang_2014_methylphenidate_human_child_pbpk",
+  "Yang_2014_methylphenidate_monkey_adult_pbpk",
+  "Yang_2014_methylphenidate_monkey_juvenile_pbpk"
+)
+model_uis <- lapply(model_names, function(nm) rxode2::rxode(readModelDb(nm)))
+names(model_uis) <- model_names
+
+tibble::tibble(
+  Model = model_names,
+  Species = vapply(model_uis, function(u) u$population$species, character(1)),
+  States = vapply(model_uis, function(u) length(u$state), integer(1)),
+  Parameters = vapply(model_uis, function(u) nrow(u$iniDf), integer(1))
+) |>
+  knitr::kable(caption = "Packaged Yang 2014 methylphenidate PBPK models.")
+```
+
+# Population
+
+None of the four submodels was fitted by nonlinear mixed-effects estimation to
+individual-level data; instead, each deterministic PBPK model was calibrated
+sequentially via in vitro-in vivo extrapolation (IVIVE), Nelder-Mead
+optimization, and visual fitting to digitized mean or individual-study
+concentration-time and urinary-excretion profiles (Tables S1 and S2; Methods):
+
+* **Adult humans** (`Yang_2014_methylphenidate_human_adult_pbpk`): 312 healthy
+  adult volunteers (18-55 years) across 20 datasets (8 calibration datasets,
+  n = 109: 2 IV 10 mg studies measuring plasma d/l-MPH and urinary d/l-RA, plus
+  6 oral studies at 0.15-0.3 mg/kg or 20-40 mg; 12 evaluation datasets, n = 203
+  unique additional subjects across 5-90 mg single or repeated oral doses;
+  Table S1 and Text S1).
+* **Children** (`Yang_2014_methylphenidate_human_child_pbpk`): 115 children with
+  ADHD or ADD (4-13 years; physiological growth equations span 4-15 years)
+  across 8 oral immediate-release datasets (3 calibration studies in 19 boys
+  given 10-15 mg; 5 evaluation studies in 96 boys and girls given 2.5-40 mg or
+  0.25-0.65 mg/kg single or repeated doses; Table S2). Two pediatric IV studies
+  were excluded by the authors due to inconsistency with oral pediatric PK and
+  hepatic hCES1 ontogeny.
+* **Adult rhesus monkeys** (`Yang_2014_methylphenidate_monkey_adult_pbpk`): 4
+  healthy adult female rhesus monkeys (6.5-9.8 kg; NCTR preliminary vehicle
+  study) administered single 0.3 mg/kg IV and oral bolus gavage doses in Prang
+  with plasma total MPH and total RA sampled over 24 h (Figure 7).
+* **Juvenile rhesus monkeys** (`Yang_2014_methylphenidate_monkey_juvenile_pbpk`):
+  33 juvenile rhesus monkeys (~2.5-5 years, 3.1-10.2 kg) across 3 studies:
+  calibration against Wargin et al. (n = 5 young monkeys, 3 mg/kg IV; Figure 8)
+  and the NCTR chronic toxicity study (n = 20 male juvenile monkeys, 2.5 or
+  12.5 mg/kg oral twice daily 4 h apart, 5 days/week; Figure 9), and evaluation
+  against the Johns Hopkins University study (n = 8 male monkeys, 10.7 or
+  16.5 mg/kg oral twice daily 3 h apart, 7 days/week; Figure 14).
+
+The same metadata are accessible programmatically via
+`readModelDb("<model_name>")()$population`.
+
+# Model structure
+
+Each packaged model implements the symmetrical two-enantiomer whole-body PBPK
+structure of Text S2 (Figure 2 of Yang 2014), with 24 ODE states (12 for the
+d-enantiomer and 12 for the l-enantiomer):
+
+* **GI tract (2 states per enantiomer):** `stomach_d`/`stomach_l` emptying at
+  first-order rate `ge = ge_c / WT^0.25` into `gut_lumen_d`/`gut_lumen_l`,
+  where MPH is absorbed into the liver at `k3 = k3_c / WT^0.25` or undergoes
+  stereoselective gut metabolism at `k5 = k5_c * WT^0.75` (absent in juvenile
+  monkeys). A fraction `f_hydrol_gut = 0.8` of gut metabolism forms RA
+  directly into systemic circulation; the remaining 20% is lost by oxidation.
+* **Systemic tissues (8 states per enantiomer):** flow-limited perfusion of
+  arterial plasma (`central_*`), liver (`liver_*`), adipose (`adipose_*`),
+  gonads (`gonads_*`), brain (`brain_*`), heart (`heart_*`), rapidly perfused
+  tissues (`a_rapidly_perfused_*`), and slowly perfused tissues
+  (`a_slowly_perfused_*`), with tissue:plasma partition coefficients from
+  Table 1.
+* **Hepatic clearance:** competitive Michaelis-Menten hydrolysis by hCES1A1
+  between d- and l-MPH (`vmax_liver * cv_liver / (km_liver * (1 + cv_other /
+  km_other) + cv_liver)`) plus linear hepatic oxidation (`kmet * cv_liver`).
+* **Ritalinic acid (2 states per enantiomer):** one-compartment systemic body
+  water pool (`central_ra_d`/`central_ra_l`, volume `fv_body * WT`) receiving
+  hepatic and gut hydrolysis fluxes scaled by molecular weight (`220 / 233.3062`),
+  and cumulative urinary excretion (`urine_ra_d`/`urine_ra_l`) driven by linear
+  urinary clearance (`ku_ra_c * WT^0.75`).
+* **Pediatric physiology (`Yang_2014_methylphenidate_human_child_pbpk`):**
+  replaces adult constant allometric flows/volumes with the Text S3 age- and
+  sex-specific polynomial, rational, log-linear, and piecewise-linear lookup
+  equations (Equations 1a-2b and Haddad/Price/Cropp growth relations).
+
+All amounts are in ug, times in h, and output concentrations (`Cc_d`, `Cc_l`,
+`Cc_rac = Cc_d + Cc_l`, `C_ra_d`, `C_ra_l`, `C_ra_rac`) in ug/L (= ng/mL).
+
+# Source trace
+
+Every `ini()` value carries its source location as an inline comment in the
+model files. The tables below are generated directly from those files so the
+provenance cannot drift from the packaged code.
+
+```{r source-trace-params}
+extract_ini_trace <- function(model_name) {
+  f <- system.file("modeldb", "specificDrugs", paste0(model_name, ".R"), package = "nlmixr2lib")
+  src <- readLines(f)
+  pat <- '^\\s*([A-Za-z0-9_]+) <- fixed\\(([^)]*)\\); label\\("([^"]*)"\\) # (.*)$'
+  hits <- grep(pat, src, value = TRUE)
+  out <- tibble::tibble(
+    Parameter = sub(pat, "\\1", hits),
+    Value = sub(pat, "\\2", hits),
+    Description = sub(pat, "\\3", hits),
+    Source = sub(pat, "\\4", hits)
+  )
+  stopifnot(nrow(out) == nrow(model_uis[[model_name]]$iniDf))
+  out
+}
+
+trace_adult <- extract_ini_trace("Yang_2014_methylphenidate_human_adult_pbpk")
+knitr::kable(trace_adult, caption = "Source trace for Yang_2014_methylphenidate_human_adult_pbpk.")
+```
+
+```{r source-trace-diff}
+# Parameters that differ from adult human across children and monkeys
+trace_child <- extract_ini_trace("Yang_2014_methylphenidate_human_child_pbpk")
+trace_amonk <- extract_ini_trace("Yang_2014_methylphenidate_monkey_adult_pbpk")
+trace_jmonk <- extract_ini_trace("Yang_2014_methylphenidate_monkey_juvenile_pbpk")
+
+cmp_tbl <- bind_rows(
+  trace_adult |> mutate(Model = "Adult human"),
+  trace_child |> mutate(Model = "Child (4-15 yr)"),
+  trace_amonk |> mutate(Model = "Adult monkey"),
+  trace_jmonk |> mutate(Model = "Juvenile monkey")
+)
+
+shared_params <- c(
+  "qcc", "fq_fat", "fq_fat_f", "fq_brain", "fq_heart", "fq_heart_f", "fq_liver",
+  "fv_plasma", "fv_fat", "fv_fat_f", "fv_brain", "fv_heart", "fv_heart_f", "fv_liver",
+  "fv_body", "ge_dc", "ge_lc", "k3_dc", "k3_lc", "k5_dc", "k5_lc", "f_hydrol_gut",
+  "vmax_liver_dc", "vmax_liver_lc", "kmet_dc", "kmet_lc"
+)
+
+cmp_tbl |>
+  filter(Parameter %in% shared_params) |>
+  select(Parameter, Model, Value) |>
+  pivot_wider(names_from = Model, values_from = Value, values_fill = "-") |>
+  knitr::kable(caption = "Cross-population parameter differences across the four Yang 2014 models (Tables 2 and 3).")
+```
+
+```{r source-trace-child-phys}
+child_only <- anti_join(trace_child, trace_adult, by = "Parameter")
+knitr::kable(
+  child_only,
+  caption = "Pediatric-specific physiological parameters in Yang_2014_methylphenidate_human_child_pbpk (Eqs 1a-2b and Text S3)."
+)
+```
+
+| Equation / structure | Source location |
+|---|---|
+| Allometric scaling of flows (`QCC * BW^0.75`), kinetic rates (`GE`, `K3` as `BW^-0.25`; `K5`, `Vmax`, `Kmet`, `Ku_RA` as `BW^0.75`), and volumes (`BW`) | Text S2 DERIVATIVE block; Tables 2-3 |
+| Slowly / richly perfused balance: `QS = 0.24*QC - QFat - Qheart`, `QR = 0.76*QC - QLiver - Qgonad - Qbrain`, `VS = 0.60*BW - VFat - Vheart`, `VR = 0.33*BW - VLiver - Vplasma - Vgonad - Vbrain` | Table 2; Text S2 and Text S3 |
+| Pediatric cardiac output and brain blood flow cubic polynomials in age (male/female) | Equations 1a-1b, 2a-2b; Text S3 |
+| Pediatric liver blood flow (`QliverC`, 4-15 yr) and fat volume (`VfatC`, 6-14 yr) piecewise-linear `TABLE` functions | Methods 'Physiological model parameters'; Text S3 |
+| Pediatric liver, heart, brain, gonad and plasma volumes | Methods (Haddad 2001, Cropp 1971); Text S3 |
+| GI absorption and gut metabolism: `d/dt(stomach) = -GE*stomach`; `d/dt(gut_lumen) = GE*stomach - (K3 + K5)*gut_lumen` | Figure 2; Text S2 `RSTd`, `RSId` |
+| Competitive hepatic CES1A1 hydrolysis: `Vmax * CVliver / (Km * (1 + CVother/Kmother) + CVliver)` | Equation 3; Text S2 `Rmet_liverd`, `Rmet_liverl` |
+| Linear hepatic oxidation: `Kmet * CVliver` | Methods 'MPH: hepatic metabolism'; Text S2 `Rmetd`, `Rmetl` |
+| Flow-limited tissue ODEs and mixed venous plasma concentration `CV = sum(Q_i * CV_i) / QC` | Figure 2; Text S2 `Rplasmad`, `CVd` |
+| Ritalinic acid formation and urinary excretion: `d/dt(central_ra) = (Rmet_hyd + F*Rx)*(220/233.3062) - Ku_RA*C_RA`; `d/dt(urine_ra) = Ku_RA*C_RA` | Methods 'RA: formation, distribution and systemic clearance'; Text S2 `Rplasmarad`, `RRAurined` |
+
+# Simulation helpers
+
+All four Yang 2014 models are deterministic typical-value PBPK models with no
+between-subject variability. Clinical and preclinical studies administered
+racemic **methylphenidate hydrochloride** (MPH-HCl, MW = 269.77 g/mol), whereas
+the Text S2 acslX equations track **methylphenidate free base** (MW = 233.3062
+g/mol; seen in the `220/233.3062` MPH-to-RA mass conversion). Multiplying an
+MPH-HCl dose by `f_base = 233.3062 / 269.77 = 0.86483` (and splitting 50:50
+between d- and l-MPH for racemic preparations) reproduces the paper's simulated
+profiles, Table 4, Table S3, and Discussion metrics to within 1%.
+
+```{r helpers}
+f_base <- 233.3062 / 269.77
+
+# Build a deterministic typical-subject event table.
+# `dose_mg` is racemic MPH-HCl dose (mg) per administration; converted to ug
+# free base and split 50:50 between d- and l-MPH.
+# Dosing durations follow Text S2: IVTime = 0.01 h (IV), tlen = 0.05 h (oral).
+make_subject <- function(id, treatment, dose_times, dose_mg, wt, sexf = 0,
+                         route = c("oral", "iv"), age = NULL,
+                         obs_times = seq(0, 24, by = 0.05)) {
+  route <- match.arg(route)
+  cmt_pair <- if (route == "oral") c("stomach_d", "stomach_l") else c("central_d", "central_l")
+  dur_val <- if (route == "oral") 0.05 else 0.01
+  amt_enantiomer <- dose_mg * 1000 * f_base / 2
+
+  doses <- bind_rows(
+    tibble::tibble(
+      id = as.integer(id), time = dose_times, evid = 1L,
+      amt = amt_enantiomer, cmt = cmt_pair[1], dur = dur_val, dvid = NA_integer_
+    ),
+    tibble::tibble(
+      id = as.integer(id), time = dose_times, evid = 1L,
+      amt = amt_enantiomer, cmt = cmt_pair[2], dur = dur_val, dvid = NA_integer_
+    )
+  )
+  obs <- tibble::tibble(
+    id = as.integer(id), time = obs_times, evid = 0L,
+    amt = NA_real_, cmt = NA_character_, dur = NA_real_, dvid = 1L
+  )
+  ev <- bind_rows(doses, obs) |>
+    mutate(treatment = treatment, WT = wt, SEXF = sexf)
+  if (!is.null(age)) {
+    ev$AGE <- age
+  }
+  ev
+}
+
+mod_adult <- readModelDb("Yang_2014_methylphenidate_human_adult_pbpk")
+mod_child <- readModelDb("Yang_2014_methylphenidate_human_child_pbpk")
+mod_amonk <- readModelDb("Yang_2014_methylphenidate_monkey_adult_pbpk")
+mod_jmonk <- readModelDb("Yang_2014_methylphenidate_monkey_juvenile_pbpk")
+```
+
+# Replicate published figures
+
+## Adult humans: IV plasma and urinary excretion (Figure 3)
+
+```{r figure-3}
+# Replicates Figure 3 of Yang 2014: 10 mg IV MPH in healthy adult men (75 kg default).
+ev_fig3 <- make_subject(
+  id = 1L, treatment = "Adult IV 10 mg",
+  dose_times = 0, dose_mg = 10, wt = 75, sexf = 0,
+  route = "iv", obs_times = c(seq(0, 1, by = 0.02), seq(1.1, 16, by = 0.1))
+)
+sim_fig3 <- as.data.frame(rxode2::rxSolve(mod_adult, events = ev_fig3))
+
+p3a <- sim_fig3 |>
+  filter(time > 0) |>
+  select(time, `d-MPH` = Cc_d, `l-MPH` = Cc_l) |>
+  pivot_longer(-time, names_to = "Enantiomer", values_to = "conc") |>
+  ggplot(aes(time, conc, linetype = Enantiomer)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10(limits = c(0.1, 1000)) +
+  labs(
+    x = "Time (h)", y = "Plasma MPH concentration (ng/mL)",
+    title = "Figure 3A -- Adult human plasma d- and l-MPH (10 mg IV)",
+    caption = "Replicates Figure 3A of Yang 2014 (75 kg healthy adult male)."
+  )
+print(p3a)
+
+p3b <- sim_fig3 |>
+  mutate(`d-RA` = urine_ra_d / 1000, `l-RA` = urine_ra_l / 1000) |>
+  select(time, `d-RA`, `l-RA`) |>
+  pivot_longer(-time, names_to = "Enantiomer", values_to = "urine_mg") |>
+  ggplot(aes(time, urine_mg, linetype = Enantiomer)) +
+  geom_line(linewidth = 0.8) +
+  coord_cartesian(ylim = c(0, 3)) +
+  labs(
+    x = "Time (h)", y = "Cumulative urinary RA recovery (mg)",
+    title = "Figure 3B -- Adult human urinary recovery of d- and l-RA (10 mg IV)",
+    caption = "Replicates Figure 3B of Yang 2014 (at 16 h: d-RA ~1.97 mg, l-RA ~2.59 mg)."
+  )
+print(p3b)
+```
+
+## Adult humans: oral immediate-release dosing (Figures 4 and 5)
+
+```{r figure-4-5}
+# Replicates Figures 4A/4C (0.3 mg/kg and 40 mg oral) and 5A (20 mg oral MPH and RA).
+ev_fig45 <- bind_rows(
+  make_subject(1L, "0.3 mg/kg oral (75 kg)", 0, 0.3 * 75, wt = 75, sexf = 0,
+               route = "oral", obs_times = seq(0, 12, by = 0.05)),
+  make_subject(2L, "20 mg oral (75 kg)", 0, 20, wt = 75, sexf = 0,
+               route = "oral", obs_times = seq(0, 18, by = 0.05)),
+  make_subject(3L, "40 mg oral (75 kg)", 0, 40, wt = 75, sexf = 0,
+               route = "oral", obs_times = seq(0, 18, by = 0.05))
+)
+stopifnot(!anyDuplicated(ev_fig45[, c("id", "time", "evid", "cmt")]))
+
+sim_fig45 <- as.data.frame(rxode2::rxSolve(mod_adult, events = ev_fig45, keep = "treatment"))
+
+sim_fig45 |>
+  filter(time > 0) |>
+  select(treatment, time, `d-MPH` = Cc_d, `l-MPH` = Cc_l, `Total RA` = C_ra_rac) |>
+  pivot_longer(-c(treatment, time), names_to = "Analyte", values_to = "conc") |>
+  filter(conc >= 0.01) |>
+  ggplot(aes(time, conc, colour = Analyte)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~treatment, scales = "free_x") +
+  scale_y_log10(limits = c(0.01, 1000)) +
+  labs(
+    x = "Time (h)", y = "Plasma concentration (ng/mL)",
+    title = "Figures 4 and 5 -- Adult human oral MPH enantiomers and total RA",
+    caption = "Replicates simulated profiles in Figures 4 and 5 of Yang 2014."
+  )
+```
+
+## Children: oral immediate-release dosing and Table 4 RA check (Figure 6)
+
+```{r figure-6}
+# Replicates Figure 6 of Yang 2014: 10 mg oral MPH in a 10-year-old boy (35 kg).
+ev_fig6 <- make_subject(
+  id = 1L, treatment = "Boy 10 yr (10 mg oral)",
+  dose_times = 0, dose_mg = 10, wt = 35, sexf = 0, age = 10,
+  route = "oral", obs_times = seq(0, 8, by = 0.05)
+)
+sim_fig6 <- as.data.frame(rxode2::rxSolve(mod_child, events = ev_fig6))
+
+sim_fig6 |>
+  filter(time > 0) |>
+  select(time, `d-MPH` = Cc_d, `l-MPH (recalibrated K5lC = 0.1)` = Cc_l) |>
+  pivot_longer(-time, names_to = "Analyte", values_to = "conc") |>
+  filter(conc >= 1e-4) |>
+  ggplot(aes(time, conc, linetype = Analyte)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10(limits = c(1e-3, 100)) +
+  labs(
+    x = "Time (h)", y = "Plasma MPH concentration (ng/mL)",
+    title = "Figure 6 -- Pediatric plasma d- and l-MPH (10 mg oral, 10-yr boy)",
+    caption = "Replicates Figure 6 of Yang 2014 with recalibrated pediatric K5lC = 0.1 1/h/kg^0.75."
+  )
+```
+
+```{r table-4}
+# Replicates Table 4 of Yang 2014: peak serum RA in 5 boys orally dosed with 10-15 mg MPH (Chan 1983).
+# Body weights inferred from the 10-15 mg doses and reported mg/kg values.
+t4_spec <- tibble::tribble(
+  ~patient, ~dose_mg_kg, ~dose_mg, ~time_h, ~obs_ra, ~paper_sim_ra,
+  1L, 0.64, 15, 2.00, 275, 413,
+  2L, 0.47, 15, 1.50, 315, 261,
+  3L, 0.37, 10, 1.10, 250, 150,
+  4L, 0.29, 10, 2.25, 285, 203,
+  5L, 0.25, 10, 2.50, 165, 178
+) |>
+  mutate(wt = dose_mg / dose_mg_kg)
+
+ev_t4 <- bind_rows(lapply(seq_len(nrow(t4_spec)), function(i) {
+  r <- t4_spec[i, ]
+  make_subject(
+    id = r$patient, treatment = paste("Patient", r$patient),
+    dose_times = 0, dose_mg = r$dose_mg, wt = r$wt, sexf = 0, age = 10,
+    route = "oral", obs_times = c(0, r$time_h)
+  )
+}))
+stopifnot(!anyDuplicated(ev_t4[, c("id", "time", "evid", "cmt")]))
+
+sim_t4 <- as.data.frame(rxode2::rxSolve(mod_child, events = ev_t4)) |>
+  filter(time > 0) |>
+  select(patient = id, sim_ra = C_ra_rac)
+
+t4_cmp <- t4_spec |>
+  left_join(sim_t4, by = "patient") |>
+  mutate(pct_diff_paper = 100 * (sim_ra - paper_sim_ra) / paper_sim_ra)
+
+stopifnot(max(abs(t4_cmp$pct_diff_paper)) < 6)
+
+t4_cmp |>
+  select(patient, dose_mg_kg, time_h, obs_ra, paper_sim_ra, sim_ra, pct_diff_paper) |>
+  mutate(
+    sim_ra = round(sim_ra, 1),
+    pct_diff_paper = round(pct_diff_paper, 1)
+  ) |>
+  rename(
+    `Patient No.` = patient,
+    `Dose (mg/kg)` = dose_mg_kg,
+    `Time (h)` = time_h,
+    `Observed RA (ug/L)` = obs_ra,
+    `Paper simulated RA (ug/L)` = paper_sim_ra,
+    `Packaged simulated RA (ug/L)` = sim_ra,
+    `% diff vs paper sim` = pct_diff_paper
+  ) |>
+  knitr::kable(caption = "Replicates Table 4 of Yang 2014: peak serum RA concentrations in 5 boys (Chan 1983).")
+```
+
+## Nonhuman primates: adult and juvenile rhesus monkeys (Figures 7 and 8)
+
+```{r figure-7-8}
+# Replicates Figures 7A-D (adult female monkeys, 0.3 mg/kg IV and oral, 8 kg)
+# and Figure 8 (juvenile monkeys, 3 mg/kg IV, 4 kg).
+ev_am <- bind_rows(
+  make_subject(1L, "Adult monkey 0.3 mg/kg IV", 0, 0.3 * 8, wt = 8, sexf = 1,
+               route = "iv", obs_times = c(0, 0.02, seq(0.1, 24, by = 0.1))),
+  make_subject(2L, "Adult monkey 0.3 mg/kg oral", 0, 0.3 * 8, wt = 8, sexf = 1,
+               route = "oral", obs_times = c(0, 0.05, seq(0.1, 24, by = 0.1)))
+)
+stopifnot(!anyDuplicated(ev_am[, c("id", "time", "evid", "cmt")]))
+sim_am <- as.data.frame(rxode2::rxSolve(mod_amonk, events = ev_am, keep = "treatment"))
+
+ev_jm <- make_subject(
+  id = 1L, treatment = "Juvenile monkey 3 mg/kg IV",
+  dose_times = 0, dose_mg = 3 * 4, wt = 4, sexf = 0,
+  route = "iv", obs_times = c(0, 0.02, seq(0.1, 10, by = 0.1))
+)
+sim_jm <- as.data.frame(rxode2::rxSolve(mod_jmonk, events = ev_jm, keep = "treatment"))
+
+bind_rows(sim_am, sim_jm) |>
+  filter(time > 0) |>
+  select(treatment, time, `Total MPH` = Cc_rac, `Total RA` = C_ra_rac) |>
+  pivot_longer(-c(treatment, time), names_to = "Analyte", values_to = "conc") |>
+  filter(conc >= 0.01) |>
+  ggplot(aes(time, conc, colour = Analyte)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~treatment, scales = "free") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Plasma concentration (ng/mL)",
+    title = "Figures 7 and 8 -- Rhesus monkey plasma total MPH and total RA",
+    caption = "Replicates simulated profiles in Figure 7 (adult monkey 0.3 mg/kg IV/oral) and Figure 8 (juvenile monkey 3 mg/kg IV)."
+  )
+```
+
+# PKNCA validation and comparison against published Table S3 and Discussion metrics
+
+The paper's key quantitative predictions are the steady-state repeated-dose
+metrics reported in Results ('Interspecies Extrapolation'), Table S3 (juvenile
+male monkeys at 2.5 mg/kg BID 5 days/week and 6- and 15-year-old boys at HED
+and AAP therapeutic doses 7 days/week), and the Discussion cross-species
+comparison at 0.3 mg/kg BID 4 h apart. All Cmax and daily AUC values below are
+computed via `PKNCA::pk.nca()`.
+
+```{r pknca-validation}
+dose_times_7d <- as.vector(outer(c(0, 4), (0:6) * 24, "+"))
+dose_times_5d <- as.vector(outer(c(0, 4), (0:4) * 24, "+"))
+grid_wk <- sort(unique(c(seq(0, 168, by = 0.1), seq(144, 168, by = 0.05))))
+
+# 1. Juvenile monkey: 2.5 mg/kg BID 5 d/wk (Table S3: WT = 8.0 kg, 5-yr-old male)
+#    and 0.3 mg/kg BID 7 d/wk (Discussion: WT = 6.2 kg)
+ev_jm_nca <- bind_rows(
+  make_subject(1L, "Juvenile monkey, 2.5 mg/kg BID 5d/wk", dose_times_5d,
+               2.5 * 8.0, wt = 8.0, sexf = 0, route = "oral", obs_times = grid_wk),
+  make_subject(2L, "Juvenile monkey, 0.3 mg/kg BID 7d/wk", dose_times_7d,
+               0.3 * 6.2, wt = 6.2, sexf = 0, route = "oral", obs_times = grid_wk)
+)
+stopifnot(!anyDuplicated(ev_jm_nca[, c("id", "time", "evid", "cmt")]))
+sim_jm_nca <- as.data.frame(rxode2::rxSolve(mod_jmonk, events = ev_jm_nca, keep = "treatment"))
+
+# 2. Adult monkey: 0.3 mg/kg BID 7 d/wk (Discussion: WT = 9.66 kg, matching Kmet = 3.83 L/h)
+ev_am_nca <- make_subject(
+  id = 3L, treatment = "Adult monkey, 0.3 mg/kg BID 7d/wk",
+  dose_times = dose_times_7d, dose_mg = 0.3 * 9.66, wt = 9.66, sexf = 1,
+  route = "oral", obs_times = grid_wk
+)
+sim_am_nca <- as.data.frame(rxode2::rxSolve(mod_amonk, events = ev_am_nca, keep = "treatment"))
+
+# 3. Adult human: 0.3 mg/kg BID 7 d/wk (Discussion: WT = 76 kg male)
+ev_ad_nca <- make_subject(
+  id = 4L, treatment = "Adult human, 0.3 mg/kg BID 7d/wk",
+  dose_times = dose_times_7d, dose_mg = 0.3 * 76, wt = 76, sexf = 0,
+  route = "oral", obs_times = grid_wk
+)
+sim_ad_nca <- as.data.frame(rxode2::rxSolve(mod_adult, events = ev_ad_nca, keep = "treatment"))
+
+# 4. Boys 6 yr (21.3 kg) and 15 yr (59.5 kg): AAP doses (0.3, 0.8 mg/kg) and HEDs (Table S3)
+child_arms <- tibble::tribble(
+  ~id, ~treatment, ~age, ~wt, ~dose_mg_kg,
+  5L, "Boy 6 yr, 0.3 mg/kg BID 7d/wk", 6, 21.3, 0.3,
+  6L, "Boy 6 yr, 0.8 mg/kg BID 7d/wk", 6, 21.3, 0.8,
+  7L, "Boy 6 yr, HED Cmax 0.183 mg/kg BID", 6, 21.3, 0.183,
+  8L, "Boy 6 yr, HED AUC 0.084 mg/kg BID", 6, 21.3, 0.084,
+  9L, "Boy 15 yr, 0.3 mg/kg BID 7d/wk", 15, 59.5, 0.3,
+  10L, "Boy 15 yr, 0.8 mg/kg BID 7d/wk", 15, 59.5, 0.8,
+  11L, "Boy 15 yr, HED Cmax 0.261 mg/kg BID", 15, 59.5, 0.261,
+  12L, "Boy 15 yr, HED AUC 0.114 mg/kg BID", 15, 59.5, 0.114
+)
+ev_ch_nca <- bind_rows(lapply(seq_len(nrow(child_arms)), function(i) {
+  r <- child_arms[i, ]
+  make_subject(
+    id = r$id, treatment = r$treatment, dose_times = dose_times_7d,
+    dose_mg = r$dose_mg_kg * r$wt, wt = r$wt, sexf = 0, age = r$age,
+    route = "oral", obs_times = grid_wk
+  )
+}))
+stopifnot(!anyDuplicated(ev_ch_nca[, c("id", "time", "evid", "cmt")]))
+sim_ch_nca <- as.data.frame(rxode2::rxSolve(mod_child, events = ev_ch_nca, keep = "treatment"))
+
+# Combine all arms (disjoint IDs 1..12)
+all_sim <- bind_rows(
+  sim_jm_nca |> mutate(id = as.integer(id)),
+  sim_am_nca |> mutate(id = 3L),
+  sim_ad_nca |> mutate(id = 4L),
+  sim_ch_nca |> mutate(id = as.integer(id))
+) |>
+  mutate(Cc = pmax(Cc_rac, 0)) |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee per (id, treatment)
+all_sim <- bind_rows(
+  all_sim,
+  all_sim |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+all_ev <- bind_rows(
+  ev_jm_nca, ev_am_nca, ev_ad_nca, select(ev_ch_nca, -AGE)
+)
+dose_df <- all_ev |>
+  filter(evid == 1L, cmt == "stomach_d") |>
+  mutate(amt = amt * 2) |>
+  select(id, time, amt, treatment)
+
+# PKNCA intervals: Day 7 (144-168 h) for 7-day/week steady-state arms;
+# full week (0-168 h) for the 5-day/week juvenile monkey arm (divided by 7 days for adjusted daily AUC).
+arms_7d <- setdiff(unique(all_sim$treatment), "Juvenile monkey, 2.5 mg/kg BID 5d/wk")
+intervals <- bind_rows(
+  tibble::tibble(
+    treatment = "Juvenile monkey, 2.5 mg/kg BID 5d/wk",
+    start = 0, end = 168, cmax = TRUE, auclast = TRUE
+  ),
+  tibble::tibble(
+    treatment = arms_7d,
+    start = 144, end = 168, cmax = TRUE, auclast = TRUE
+  )
+)
+
+conc_obj <- PKNCA::PKNCAconc(all_sim, Cc ~ time | treatment + id,
+                             concu = "ng/mL", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                             doseu = "ug")
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Convert 1-week AUC to adjusted daily AUC (/7) for the 5-day/week juvenile monkey arm
+nca_sim_df <- as.data.frame(nca_res$result) |>
+  mutate(
+    PPORRES = ifelse(
+      treatment == "Juvenile monkey, 2.5 mg/kg BID 5d/wk" & PPTESTCD == "auclast",
+      PPORRES / 7,
+      PPORRES
+    )
+  ) |>
+  select(treatment, PPTESTCD, PPORRES)
+
+# Published reference values from Results ('Interspecies Extrapolation'), Table S3, and Discussion
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~auclast,
+  "Juvenile monkey, 2.5 mg/kg BID 5d/wk", 10.4, 50.3,
+  "Juvenile monkey, 0.3 mg/kg BID 7d/wk", NA_real_, 7.9,
+  "Adult monkey, 0.3 mg/kg BID 7d/wk", NA_real_, 25.1,
+  "Adult human, 0.3 mg/kg BID 7d/wk", NA_real_, 107.1,
+  "Boy 6 yr, 0.3 mg/kg BID 7d/wk", 17.2, 180.4,
+  "Boy 6 yr, 0.8 mg/kg BID 7d/wk", 45.8, 481.4,
+  "Boy 6 yr, HED Cmax 0.183 mg/kg BID", 10.4, NA_real_,
+  "Boy 6 yr, HED AUC 0.084 mg/kg BID", NA_real_, 50.3,
+  "Boy 15 yr, 0.3 mg/kg BID 7d/wk", 12.0, 131.9,
+  "Boy 15 yr, 0.8 mg/kg BID 7d/wk", 31.9, 351.8,
+  "Boy 15 yr, HED Cmax 0.261 mg/kg BID", 10.4, NA_real_,
+  "Boy 15 yr, HED AUC 0.114 mg/kg BID", NA_real_, 50.3
+)
+
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sim_df,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_nca,
+  caption = paste(
+    "Simulated (PKNCA) versus published steady-state Cmax and daily AUC",
+    "(Table S3, Results, and Discussion of Yang 2014). * differs by >20%."
+  )
+)
+attr(cmp_nca, "footnote")
+```
+
+```{r nca-gate}
+gate <- nca_sim_df |>
+  inner_join(
+    pivot_longer(published, -treatment, names_to = "PPTESTCD", values_to = "paper"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  filter(!is.na(paper)) |>
+  mutate(pct_diff = 100 * (PPORRES - paper) / paper)
+
+stopifnot(
+  nrow(gate) == 17L,
+  all(abs(gate$pct_diff) < 3)
+)
+summary(gate$pct_diff)
+```
+
+All `r nrow(gate)` steady-state Cmax and daily AUC benchmarks across all four
+models agree with Yang 2014 to within `r sprintf("%.1f", max(abs(gate$pct_diff)))`%
+(median `r sprintf("%+.2f", median(gate$pct_diff))`%), with zero rows flagged
+beyond the 20% tolerance.
+
+## Mass balance verification
+
+```{r mass-balance}
+# Verify exact mass conservation over 24 h after a 20 mg oral dose in the adult human model.
+# Track cumulative hepatic oxidation and non-hydrolytic gut oxidation by augmenting the model.
+mod_mb <- rxode2::model(rxode2::rxode(mod_adult), {
+  d/dt(cum_ox_d) <- rmet_ox_d + rx_d * (1 - f_hydrol_gut)
+  d/dt(cum_ox_l) <- rmet_ox_l + rx_l * (1 - f_hydrol_gut)
+}, append = TRUE)
+
+ev_mb <- make_subject(1L, "Mass balance 20 mg oral", 0, 20, wt = 75, sexf = 0,
+                      route = "oral", obs_times = c(0, 24))
+sim_mb <- as.data.frame(rxode2::rxSolve(mod_mb, events = ev_mb, rtol = 1e-10, atol = 1e-12))
+row24 <- sim_mb[sim_mb$time == 24, ]
+
+dose_ug <- 20 * 1000 * f_base
+mph_body <- row24$stomach_d + row24$gut_lumen_d + row24$central_d + row24$adipose_d +
+  row24$gonads_d + row24$liver_d + row24$brain_d + row24$a_rapidly_perfused_d +
+  row24$a_slowly_perfused_d + row24$heart_d +
+  row24$stomach_l + row24$gut_lumen_l + row24$central_l + row24$adipose_l +
+  row24$gonads_l + row24$liver_l + row24$brain_l + row24$a_rapidly_perfused_l +
+  row24$a_slowly_perfused_l + row24$heart_l
+ra_equiv_ug <- (row24$central_ra_d + row24$urine_ra_d + row24$central_ra_l + row24$urine_ra_l) *
+  (233.3062 / 220)
+ox_ug <- row24$cum_ox_d + row24$cum_ox_l
+total_accounted <- mph_body + ra_equiv_ug + ox_ug
+rel_err <- abs(total_accounted - dose_ug) / dose_ug
+
+stopifnot(rel_err < 1e-6)
+tibble::tibble(
+  Component = c("Administered dose (free-base MPH)", "Remaining MPH in GI + tissues",
+                "RA in body + urine (MPH-equivalent)", "Oxidized MPH (liver + gut)",
+                "Total accounted", "Relative balance error"),
+  Value_ug = c(dose_ug, mph_body, ra_equiv_ug, ox_ug, total_accounted, rel_err)
+) |>
+  rename(`Mass-balance component` = Component, `Amount (ug) / relative error` = Value_ug) |>
+  knitr::kable(digits = 6, caption = "24-h mass-balance verification for a 20 mg oral MPH-HCl dose in a 75 kg adult male.")
+```
+
+# Assumptions and deviations
+
+* **Code over prose (and typographical corrections).** All equations follow the
+  authors' published acslX programs in Text S2 and Text S3 with the calibrated
+  parameter values of Tables 1-3:
+  * In the Results text for adult monkeys, `K5lC` is printed once as `35.64`
+    whereas Table 3, the Figure 7 caption, and the stated 25-fold scaling of
+    adult human `1.426` (`25 * 1.426 = 35.65`) all give `35.65 1/h/kg^0.75`.
+    `35.65` is used.
+  * In one Results sentence for adult humans, `K5dC` and `K5lC` are printed
+    with units `1/h/kg^-0.25`; Table 3, Methods, Figure 7 caption, and Text S2
+    (`K5d = K5dC * BW^0.75`, `K5l = K5lC * BW^0.75`) all scale gut metabolism
+    as `WT^0.75`, which is used here.
+  * In Text S2, placeholder `INITIAL` values (e.g., `K5dC = 0`, `GEdC = 0`,
+    `Ku_RAdC = 0`, `VbodyC = 1`) are noted as superseded by population-specific
+    M-files; each of the four packaged models carries the corresponding column
+    of Tables 2 and 3.
+* **Free-base MPH dosing units.** Text S2 operates in free-base MPH mass
+  (MW = 233.3062 g/mol, converting to RA via `220 / 233.3062`), without an
+  internal salt-conversion factor. Because clinical tablets and USP-grade MPH
+  are dosed as the hydrochloride salt (MW = 269.77 g/mol), this article scales
+  nominal MPH-HCl doses by `233.3062 / 269.77 = 0.86483` before splitting 50:50
+  between `stomach_d`/`stomach_l` (oral) or `central_d`/`central_l` (IV).
+* **IV dose entry and dosing durations.** In Text S2, IV dosing adds `IVRd`
+  into `CVd = (... + IVRd) / QC` over `IVTime = 0.01 h`, which substitutes
+  directly into `d/dt(APlasmad) = QC * (CVd - CAd)` as an infusion directly
+  into `central_d`/`central_l`. Passing `dur = 0.01` into `central_d`/`central_l`
+  reproduces the exact ODE input and yields identical venous concentrations
+  `CVd`/`CVl` for all sampling times `t > 0.01 h`. Oral doses use `dur = 0.05`
+  to match `tlen = 0.05 h` in Text S2.
+* **Pediatric lookup tables (`TABLE`).** Text S3 defines pediatric liver blood
+  flow (`QliverC`, ages 4-15 yr) and adipose volume (`VfatC`, ages 6, 10, 14 yr)
+  using acslX `TABLE` functions, which interpolate linearly between knots and
+  clamp outside the knot range. The packaged pediatric model encodes these exact
+  piecewise-linear clamped functions, reproducing the 15-year-old boy Cmax and
+  daily AUC benchmarks in Table S3 to 0.0-0.5%.
+* **Sex covariate mapping.** Text S3 encodes `sex = 1` (male) and `sex = 2`
+  (female); Table 2 lists `male/female` pairs with male as the Text S2 default.
+  All four packaged models map this to canonical `SEXF` (`0 = male`,
+  `1 = female`) with male remaining the reference category.
+* **No stochastic variability or residual error.** Yang 2014 reports a
+  deterministic PBPK model with no inter-individual variability and no residual
+  error parameters; `propSd_d`, `propSd_l`, and `propSd_rac` are fixed to `0`.
+* **Cohort body weights for benchmarks.** For Table S3, 6- and 15-year-old boy
+  weights (21.3 and 59.5 kg) are implied directly by the printed `mg/kg` and
+  `mg` HED pairs (`3.9 / 0.183 = 21.3 kg`, `15.5 / 0.261 = 59.4 kg`). For
+  Discussion and Table S3 monkey/adult benchmarks where the exact simulation
+  weight was not printed alongside the AUC, representative cohort weights
+  within the reported ranges are used (8.0 kg for 5-year-old juvenile male
+  monkeys in Table S3, 6.2 kg for younger juvenile monkeys, 9.66 kg for adult
+  monkeys matching the Discussion's `Kmet = 3.83 L/h`, and 76 kg for adult men).
+* **Errata check.** No published erratum or correction notice was found in the
+  PMC XML record (`PMC4153582.1`, checked 2026-12-25).

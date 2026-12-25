@@ -6454,10 +6454,18 @@ navbar:
         href: articles/Lyauk_2016_methylphenidate.html
       - text: "Methylphenidate (Teuscher 2015)"
         href: articles/Teuscher_2015_methylphenidate.html
+      - text: "Methylphenidate human adult pbpk (Yang 2014)"
+        href: articles/Yang_2014_methylphenidate_pbpk.html
+      - text: "Methylphenidate human child pbpk (Yang 2014)"
+        href: articles/Yang_2014_methylphenidate_pbpk.html
       - text: "Methylphenidate ir (Gomeni 2019)"
         href: articles/Gomeni_2019_methylphenidate.html
       - text: "Methylphenidate ivivc (Gomeni 2019)"
         href: articles/Gomeni_2019_methylphenidate.html
+      - text: "Methylphenidate monkey adult pbpk (Yang 2014)"
+        href: articles/Yang_2014_methylphenidate_pbpk.html
+      - text: "Methylphenidate monkey juvenile pbpk (Yang 2014)"
+        href: articles/Yang_2014_methylphenidate_pbpk.html
       - text: "Methylphenidate pbpk (Yang 2016)"
         href: articles/Yang_2016_methylphenidate_pbpk.html
       - text: "Methylprednisolone (Cleary 2026)"
@@ -14959,6 +14967,7 @@ articles:
   - articles/Yan_2026_rilzabrutinib
   - articles/Yang_2010_rosuvastatin_mbma
   - articles/Yang_2013_losmapimod
+  - articles/Yang_2014_methylphenidate_pbpk
   - articles/Yang_2016_dilmapimod
   - articles/Yang_2016_methylphenidate_pbpk
   - articles/Yang_2017_buagafuran
