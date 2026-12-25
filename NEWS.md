@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2011 (BLA 125166/S-172) eculizumab population PK models (`FDA_2011_eculizumab` for the pooled N = 57 adult and pediatric aHUS cohort adopted in US label Section 12.3, and `FDA_2011_eculizumab_prospective` for the Step 1 N = 37 prospective adult/adolescent cohort), registering `APHERESIS_PLASMA_ACTIVE` and `lcl_plasma_exchange` / `cl_plasma_exchange` (`plasma_exchange` in `clComponents`) for therapeutic plasma exchange clearance.
+- Add FDA 2021 rilonacept (ARCALYST) one-compartment subcutaneous population PK model ([BLA 125249 SUPPL-49](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2025/125249Orig1s049.pdf)) -- adults and adolescents aged 12 years and older with recurrent pericarditis (applicant-fitted, FDA-reviewed; registers `STUDY_KPL914C001`).
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
