@@ -1,0 +1,763 @@
+---
+title: "Clofazimine and pyrazinamide in pulmonary tuberculosis (Faraj 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Clofazimine and pyrazinamide in pulmonary tuberculosis (Faraj 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article validates the two independent monotherapy population PK/PD models
+reported by Faraj et al. (2020) for clofazimine (CLO) and pyrazinamide (PZA)
+in adults with pulmonary tuberculosis:
+
+* **Clofazimine (`Faraj_2020_clofazimine`)**
+  * Citation: `r rxode2::rxode(readModelDb("Faraj_2020_clofazimine"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Faraj_2020_clofazimine"))$description`
+* **Pyrazinamide (`Faraj_2020_pyrazinamide`)**
+  * Citation: `r rxode2::rxode(readModelDb("Faraj_2020_pyrazinamide"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Faraj_2020_pyrazinamide"))$description`
+* Article: [Antimicrob Agents Chemother 64(5):e01905-19](https://doi.org/10.1128/AAC.01905-19)
+* Open-access full text (PMC): [PMC7179644](https://pmc.ncbi.nlm.nih.gov/articles/PMC7179644/)
+
+# Population
+
+Data were obtained from a 14-day, two-center, open-label, randomized phase IIa
+early bactericidal activity (EBA) clinical trial conducted in South Africa
+(University of Cape Town and Pharma Ethics Pty. Ltd.; originally reported by
+Diacon et al. 2015, *Am J Respir Crit Care Med* 191:943-953). All participants
+were adults with confirmed, treatment-naive pulmonary tuberculosis assumed to
+be in the stationary phase of *Mycobacterium tuberculosis* infection (150 days
+post-infection in the Multistate Tuberculosis Pharmacometric [MTP] model) at
+the start of treatment.
+
+Two monotherapy arms were analyzed separately by Faraj et al. (2020):
+
+* **Clofazimine arm (`n = 14`)**: oral clofazimine 300 mg once daily loading
+  dose on days 1-3 followed by 100 mg once daily on days 4-14.
+* **Pyrazinamide arm (`n = 15`)**: oral pyrazinamide 1,500 mg once daily on
+  days 1-14.
+
+Plasma PK samples were collected hourly from predose to 5 h postdose on
+treatment days 1, 2, 3, and 8, with rich sampling on day 14 adding 10, 16, and
+24 h postdose. Overnight (16 h) sputum collections were obtained daily from
+2 days before treatment initiation through day 14 and cultured on solid media
+in replicate to quantify colony-forming units (CFU/mL). The median study body
+weight was 53 kg (Methods Equations 7-8); additional baseline demographic
+summaries are referenced to Diacon et al. (2015).
+
+The same metadata are available programmatically via
+`rxode2::rxode(readModelDb("Faraj_2020_clofazimine"))$population` and
+`rxode2::rxode(readModelDb("Faraj_2020_pyrazinamide"))$population`.
+
+# Source trace
+
+Every parameter carries an inline source comment in
+`inst/modeldb/specificDrugs/Faraj_2020_clofazimine.R` and
+`inst/modeldb/specificDrugs/Faraj_2020_pyrazinamide.R`. The tables below
+consolidate the provenance of all equations and parameters.
+
+## Clofazimine PK/PD (`Faraj_2020_clofazimine`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL/F`) | `log(12.5)` L/h | Table 1 (145% RSE); Supp. Text 4 uses 12.47 |
+| `lvc` (`Vc/F`) | `log(1138)` L | Table 1 (18.4% RSE); Supp. Text 4 |
+| `lka` (`ka`) | `log(0.67)` 1/h | Table 1 (50% RSE); Supp. Text 4 |
+| `lq` (`Q/F`) | `log(63.3)` L/h | Table 1 (12.7% RSE); Supp. Text 4 uses 63.32 |
+| `lvp` (`Vp/F`) | `log(8062)` L | Table 1 (82.7% RSE); Supp. Text 4 |
+| `ltlag` (`tlag`) | `log(0.62)` h | Table 1 (0.75% RSE); Supp. Text 4 uses 0.6241 |
+| `lfdepot` (`F`) | `fixed(log(1))` | Table 1 (`1 FIX`); Supp. Text 2 & 4 |
+| `etalcl` | `0.748^2` (0.5595) | Table 1 IIV CL/F = 74.8% CV (160% RSE, 10.5% shrinkage) |
+| `etalvc` | `0.230^2` (0.0529) | Table 1 IIV Vc/F = 23.0% CV (85.9% RSE, 16.5% shrinkage) |
+| `etalka` | `0.353^2` (0.1246) | Table 1 IIV ka = 35.3% CV (95.3% RSE, 38.3% shrinkage) |
+| `etaiov_fdepot_1..5` | `0.438^2` (0.1918) | Table 1 IOV F = 43.8% CV (26.1% RSE); Supp. Text 2 & 4 (5 occasions) |
+| `propSd` | `0.139` | Table 1 proportional residual error = 13.9% CV (0.08% RSE) |
+| `lndk` (`NDslope`) | `log(1.63)` L/(mg*day) | Table 1 CLO exposure-response (11.5% RSE, 90% CI 1.306-2.05) |
+| `lbmax` (`Bmax`, CLO) | `log(0.06e9)` CFU/mL | Table 1 CLO arm (35.1% RSE, 90% CI 0.03e9-0.10e9) |
+| `etalbmax` | `1.33^2` (1.7689) | Table 1 CLO Bmax IIV = 133% CV (13.7% RSE); Supp. Text 4 initial 1.73 |
+| `addSd_log_cfu` | `sqrt(1.28^2 + 0.49^2)` (1.371) | Table 1 CLO `eps_add` = 128% + `eps_repl` = 49%; Supp. Text 4 `$ERROR` |
+| `d/dt(depot, central, peripheral1)` | 2-cmt oral + lag | Supp. Text 2 & 4 `$DES`; Figure 1 |
+| `d/dt(fast, slow, nonm)` | MTP + `NDslope * Cc * nonm` | Equations 1-4, 6, 9-12; Supp. Text 4 `$DES` |
+
+## Pyrazinamide PK/PD (`Faraj_2020_pyrazinamide`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL/F`, 48 kg) | `fixed(log(3.42))` L/h | Supp. Text 1 `$THETA(1)` (Wilkins 2006, fixed) |
+| `lvc` (`V/F`, 48 kg female) | `fixed(log(29))` L | Supp. Text 1 `$THETA(2)` (Wilkins 2006, fixed) |
+| `lka` (`ka`, fast absorber) | `fixed(log(3.56))` 1/h | Supp. Text 1 `$THETA(3)` (`KA1`); Results unimodal fast absorber |
+| `ld1` (`D1`) | `fixed(log(0.290))` h | Supp. Text 1 `$THETA(6)` (zero-order release duration) |
+| `e_wt_cl` | `fixed(0.0545)` L/(h*kg) | Supp. Text 1 `$THETA(10)` (`TVCL = 3.42 + 0.0545*(WT - 48)`) |
+| `e_wt_vc` | `fixed(0.433)` L/kg | Supp. Text 1 `$THETA(9)` (`TVV = 29 + 0.433*(WT - 48) + 4.55*SEX`) |
+| `e_sex_vc` | `fixed(4.55)` L | Supp. Text 1 `$THETA(11)` (`SEX = 1` male -> `1 - SEXF`) |
+| `etalcl + etalvc` | `fixed(c(0.0351, 0.01, 0.0251))` | Supp. Text 1 `$OMEGA BLOCK(2)` |
+| `etald1` | `fixed(0.957)` | Supp. Text 1 `$OMEGA` IIV D1 |
+| `etaiov_cl_1..5` | `fixed(0.0238)` | Supp. Text 1 `$OMEGA BLOCK(1)` IOV CL/F (5 occasions) |
+| `etaiov_ka_1..5` | `fixed(0.623)` | Supp. Text 1 `$OMEGA BLOCK(1)` IOV ka (5 occasions) |
+| `addSd` | `fixed(1.89)` mg/L | Supp. Text 1 `$THETA(4)` combined2 additive error |
+| `propSd` | `fixed(0.0907)` | Supp. Text 1 `$THETA(5)` combined2 proportional error |
+| `lsdk` (`SDslope`) | `log(0.02)` L/(mg*day) | Table 1 PZA exposure-response (30.6% RSE, 90% CI 0.01-0.04) |
+| `lbmax` (`Bmax`, PZA) | `log(0.08e9)` CFU/mL | Table 1 PZA arm (54.7% RSE, 90% CI 0.04e9-0.20e9) |
+| `etalbmax` | `2.17^2` (4.7089) | Table 1 PZA Bmax IIV = 217% CV (16.3% RSE) |
+| `addSd_log_cfu` | `sqrt(0.985^2 + 0.39^2)` (1.059) | Table 1 PZA `eps_add` = 98.5% + `eps_repl` = 39%; Supp. Text 3 `$ERROR` |
+| `d/dt(depot, central)` | 1-cmt + `dur(depot) = d1` | Supp. Text 1 & 3 `$DES`; Figure 1 |
+| `d/dt(fast, slow, nonm)` | MTP + `SDslope * Cc * slow` | Equations 1-3, 5, 6, 9-12; Supp. Text 3 `$DES` |
+
+## Shared MTP system parameters (fixed from Clewe et al. 2016)
+
+| Parameter | Value | Source location |
+|---|---|---|
+| `lkg` (`kG`) | `fixed(log(0.206))` 1/day | Table 1; Supp. Text 3 & 4 |
+| `lkfn` (`kFN`) | `fixed(log(8.98e-7))` 1/day | Table 1 (Supp. Text 3 & 4 use `8.97e-7`) |
+| `lksn` (`kSN`) | `fixed(log(0.186))` 1/day | Table 1; Supp. Text 3 & 4 |
+| `lksf` (`kSF`) | `fixed(log(0.0145))` 1/day | Table 1; Supp. Text 3 & 4 |
+| `lkns` (`kNS`) | `fixed(log(0.00123))` 1/day | Table 1; Supp. Text 3 & 4 (`N -> S`) |
+| `lkfslin` (`kFSlin`) | `fixed(log(0.00166))` 1/day^2 | Table 1; Supp. Text 3 & 4 |
+| `lf0` (`F0`) | `fixed(log(4.11))` CFU/mL | Table 1 (Supp. Text 3 & 4 use `4.1`) |
+| `lrbase` (`S0`) | `fixed(log(9770))` CFU/mL | Table 1; Supp. Text 3 & 4 |
+
+# Virtual cohort
+
+Original clinical observations are not publicly available. Below we construct
+two virtual cohorts of `n = 100` adult tuberculosis patients per monotherapy
+arm (disjoint subject IDs 1-100 for CLO and 101-200 for PZA), plus typical
+reference subjects (`WT = 53` kg, `SEXF = 0` for PZA, `OCC = 0`) for
+deterministic replications.
+
+In both models, time `t` is measured in hours since infection, and treatment
+begins at stationary phase (`t_treat = 150 * 24 = 3600` h). The five PK
+sampling occasions (`DAY = 0, 1, 2, 7, 13` in Supplementary Texts 1, 2, and 4)
+are mapped to `OCC = 1..5`, with `OCC = 0` on all other days. Because
+`Faraj_2020_clofazimine` applies `alag(depot)` alongside an `OCC`-dependent
+`f(depot)`, every observation record carries the `OCC` of the dose that opened
+its interval (same-time doses sorted before observations, then filled down),
+and every `rxSolve()` call passes `addlKeepsCov = FALSE` and
+`covsInterpolation = "locf"` explicitly.
+
+```{r cohort}
+set.seed(202005)
+
+n_arm <- 100L
+t_treat <- 150 * 24 # 3600 h (150 days post-infection stationary phase)
+
+# PK sampling days mapped to OCC 1..5 per Supplementary Texts 1, 2, 4
+# (DAY 0, 1, 2, 7, 13 -> treatment days 1, 2, 3, 8, 14)
+occ_for_day <- function(d) {
+  dplyr::case_when(
+    d == 0L  ~ 1L,
+    d == 1L  ~ 2L,
+    d == 2L  ~ 3L,
+    d == 7L  ~ 4L,
+    d == 13L ~ 5L,
+    TRUE     ~ 0L
+  )
+}
+
+# Observation grid:
+# - Daily CFU times from Day -1 to Day 14 relative to treatment start
+# - Dense Day-14 PK sampling (0, 0.25, ..., 24 h post-Day-14 dose)
+day_grid <- seq(-1, 14, by = 1)
+pk_day14_tad <- c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 5, 8, 10, 12, 16, 20, 24)
+obs_times <- sort(unique(c(
+  t_treat + day_grid * 24,
+  t_treat + 13 * 24 + pk_day14_tad
+)))
+
+make_clo_events <- function(n, id_offset = 0L, occ_active = TRUE) {
+  d_days <- 0:13
+  d_amts <- c(300, 300, 300, rep(100, 11))
+  d_occs <- if (occ_active) occ_for_day(d_days) else rep(0L, length(d_days))
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    treatment = "CLO 300/100 mg"
+  )
+
+  doses <- tidyr::crossing(
+    subj,
+    tibble::tibble(
+      time = t_treat + d_days * 24,
+      amt = d_amts,
+      evid = 1L,
+      cmt = "depot",
+      dvid = NA_integer_,
+      OCC = d_occs
+    )
+  )
+
+  obs <- tidyr::crossing(
+    subj,
+    tibble::tibble(
+      time = obs_times,
+      amt = NA_real_,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 1L,
+      OCC = NA_integer_
+    )
+  )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::group_by(id) |>
+    tidyr::fill(OCC, .direction = "down") |>
+    dplyr::mutate(OCC = tidyr::replace_na(OCC, 0L)) |>
+    dplyr::ungroup()
+}
+
+make_pza_events <- function(n, id_offset = 100L, occ_active = TRUE,
+                            wt_vec = NULL, sexf_vec = NULL) {
+  d_days <- 0:13
+  d_occs <- if (occ_active) occ_for_day(d_days) else rep(0L, length(d_days))
+
+  if (is.null(wt_vec)) {
+    wt_vec <- pmin(pmax(rnorm(n, mean = 53, sd = 8), 38), 80)
+  }
+  if (is.null(sexf_vec)) {
+    sexf_vec <- rbinom(n, size = 1L, prob = 0.5)
+  }
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wt_vec,
+    SEXF = sexf_vec,
+    treatment = "PZA 1500 mg"
+  )
+
+  doses <- tidyr::crossing(
+    subj,
+    tibble::tibble(
+      time = t_treat + d_days * 24,
+      amt = 1500,
+      rate = -2,
+      evid = 1L,
+      cmt = "depot",
+      dvid = NA_integer_,
+      OCC = d_occs
+    )
+  )
+
+  obs <- tidyr::crossing(
+    subj,
+    tibble::tibble(
+      time = obs_times,
+      amt = NA_real_,
+      rate = NA_real_,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 1L,
+      OCC = NA_integer_
+    )
+  )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::group_by(id) |>
+    tidyr::fill(OCC, .direction = "down") |>
+    dplyr::mutate(OCC = tidyr::replace_na(OCC, 0L)) |>
+    dplyr::ungroup()
+}
+
+ev_clo <- make_clo_events(n = n_arm, id_offset = 0L, occ_active = TRUE)
+ev_pza <- make_pza_events(n = n_arm, id_offset = 100L, occ_active = TRUE)
+
+stopifnot(length(intersect(unique(ev_clo$id), unique(ev_pza$id))) == 0L)
+stopifnot(!anyDuplicated(ev_clo[, c("id", "time", "evid")]))
+stopifnot(!anyDuplicated(ev_pza[, c("id", "time", "evid")]))
+
+ev_clo_typ <- make_clo_events(n = 1L, id_offset = 0L, occ_active = FALSE)
+ev_pza_typ <- make_pza_events(
+  n = 1L, id_offset = 100L, occ_active = FALSE,
+  wt_vec = 53, sexf_vec = 0L
+)
+```
+
+# Simulation
+
+```{r simulate}
+mod_clo <- readModelDb("Faraj_2020_clofazimine")
+mod_pza <- readModelDb("Faraj_2020_pyrazinamide")
+
+# Stochastic cohort simulations (IIV + IOV; residual error added below for VPCs)
+sim_clo <- rxode2::rxSolve(
+  mod_clo,
+  events = ev_clo,
+  keep = c("treatment", "OCC"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    day = (time - t_treat) / 24,
+    tad_d14 = time - (t_treat + 13 * 24),
+    Cc = pmax(Cc, 0),
+    Cc_obs = pmax(Cc * (1 + rnorm(dplyr::n(), 0, 0.139)), 0),
+    log10_cfu_ipred = log_cfu / log(10),
+    log10_cfu_obs = (log_cfu + rnorm(dplyr::n(), 0, sqrt(1.28^2 + 0.49^2))) / log(10)
+  )
+
+sim_pza <- rxode2::rxSolve(
+  mod_pza,
+  events = ev_pza,
+  keep = c("treatment", "WT", "SEXF", "OCC"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    day = (time - t_treat) / 24,
+    tad_d14 = time - (t_treat + 13 * 24),
+    Cc = pmax(Cc, 0),
+    Cc_obs = pmax(
+      Cc + rnorm(dplyr::n(), 0, sqrt(1.89^2 + (0.0907 * Cc)^2)),
+      0.0001
+    ),
+    log10_cfu_ipred = log_cfu / log(10),
+    log10_cfu_obs = (log_cfu + rnorm(dplyr::n(), 0, sqrt(0.985^2 + 0.39^2))) / log(10)
+  )
+
+# Deterministic typical-value simulations (zeroRe) for Figure S2 and sanity checks
+sim_clo_typ <- rxode2::rxSolve(
+  mod_clo |> rxode2::zeroRe(),
+  events = ev_clo_typ,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(day = (time - t_treat) / 24)
+
+sim_pza_typ <- rxode2::rxSolve(
+  mod_pza |> rxode2::zeroRe(),
+  events = ev_pza_typ,
+  keep = c("treatment", "WT", "SEXF"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(day = (time - t_treat) / 24)
+
+# Verify deterministic mechanistic behaviour:
+# 1. CLO persister killing depletes nonm and triggers CFU regrowth after nadir
+clo_d0 <- sim_clo_typ$log_cfu[abs(sim_clo_typ$day - 0) < 1e-6][1] / log(10)
+clo_d8 <- sim_clo_typ$log_cfu[abs(sim_clo_typ$day - 8) < 1e-6][1] / log(10)
+clo_d14 <- sim_clo_typ$log_cfu[abs(sim_clo_typ$day - 14) < 1e-6][1] / log(10)
+clo_n0 <- log10(sim_clo_typ$nonm[abs(sim_clo_typ$day - 0) < 1e-6][1])
+clo_n14 <- log10(sim_clo_typ$nonm[abs(sim_clo_typ$day - 14) < 1e-6][1])
+stopifnot(clo_n14 < clo_n0 - 1.0)
+stopifnot(clo_d8 < clo_d0)
+stopifnot(clo_d14 > clo_d8 + 0.2)
+
+# 2. PZA semidormant killing reduces CFU monotonically while sparing nonm
+pza_d0 <- sim_pza_typ$log_cfu[abs(sim_pza_typ$day - 0) < 1e-6][1] / log(10)
+pza_d14 <- sim_pza_typ$log_cfu[abs(sim_pza_typ$day - 14) < 1e-6][1] / log(10)
+pza_n0 <- log10(sim_pza_typ$nonm[abs(sim_pza_typ$day - 0) < 1e-6][1])
+pza_n14 <- log10(sim_pza_typ$nonm[abs(sim_pza_typ$day - 14) < 1e-6][1])
+stopifnot(pza_d14 < pza_d0 - 0.3)
+stopifnot(abs(pza_n14 - pza_n0) < 0.05)
+```
+
+# Replicate published figures
+
+## Figure 2: Day-14 PK VPC for clofazimine and pyrazinamide
+
+```{r figure-2, fig.width = 8, fig.height = 4}
+# Replicates Figure 2 of Faraj 2020: Day-14 PK VPC for CLO (left) and PZA (right).
+vpc_pk_times <- c(1, 2, 3, 4, 5, 10, 16, 24)
+
+pk_vpc_df <- dplyr::bind_rows(
+  sim_clo |>
+    dplyr::filter(tad_d14 %in% vpc_pk_times) |>
+    dplyr::select(id, tad_d14, Cc_obs, treatment),
+  sim_pza |>
+    dplyr::filter(tad_d14 %in% vpc_pk_times) |>
+    dplyr::select(id, tad_d14, Cc_obs, treatment)
+) |>
+  dplyr::group_by(treatment, tad_d14) |>
+  dplyr::summarise(
+    Q10 = quantile(Cc_obs, 0.10, na.rm = TRUE),
+    Q50 = quantile(Cc_obs, 0.50, na.rm = TRUE),
+    Q90 = quantile(Cc_obs, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(pk_vpc_df, aes(x = tad_d14)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "grey75", alpha = 0.6) +
+  geom_line(aes(y = Q10), linetype = "dashed", linewidth = 0.6) +
+  geom_line(aes(y = Q90), linetype = "dashed", linewidth = 0.6) +
+  geom_line(aes(y = Q50), linewidth = 0.9) +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(
+    x = "Time since last dose (h)",
+    y = "Plasma concentration (mg/L)",
+    title = "Figure 2 -- Simulated Day-14 PK VPC (10th, 50th, 90th percentiles)",
+    caption = "Replicates Figure 2 of Faraj et al. (2020) for CLO (left) and PZA (right)."
+  ) +
+  theme_bw()
+```
+
+Simulated Day-14 medians and 10th-90th percentile intervals align with
+Figure 2 of Faraj et al. (2020): clofazimine peaks around 4-5 h postdose near
+0.20 mg/L (10th-90th range ~0.12-0.30 mg/L) and declines gently to ~0.15 mg/L
+at 24 h; pyrazinamide peaks near 1-2 h around 39-41 mg/L and declines
+mono-exponentially to ~4 mg/L at 24 h.
+
+## Figure 3: Exposure-response VPC for pyrazinamide CFU
+
+```{r figure-3, fig.width = 6.5, fig.height = 4.5}
+# Replicates Figure 3 of Faraj 2020: CFU VPC for PZA monotherapy.
+pza_cfu_vpc <- sim_pza |>
+  dplyr::filter(abs(day - round(day)) < 1e-6, day >= -1, day <= 14) |>
+  dplyr::mutate(day_int = round(day)) |>
+  dplyr::group_by(day_int) |>
+  dplyr::summarise(
+    Q10 = quantile(log10_cfu_obs, 0.10, na.rm = TRUE),
+    Q50 = quantile(log10_cfu_obs, 0.50, na.rm = TRUE),
+    Q90 = quantile(log10_cfu_obs, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(pza_cfu_vpc, aes(x = day_int)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "grey80", alpha = 0.7) +
+  geom_line(aes(y = Q10), linetype = "dashed") +
+  geom_line(aes(y = Q90), linetype = "dashed") +
+  geom_line(aes(y = Q50), linewidth = 0.9) +
+  coord_cartesian(ylim = c(2, 8)) +
+  labs(
+    x = "Time since first dose (days)",
+    y = "Log10 CFU (mL^-1)",
+    title = "Figure 3 -- Simulated CFU VPC for pyrazinamide monotherapy",
+    caption = "Replicates Figure 3 of Faraj et al. (2020)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4: Exposure-response VPC for clofazimine CFU
+
+```{r figure-4, fig.width = 6.5, fig.height = 4.5}
+# Replicates Figure 4 of Faraj 2020: CFU VPC for CLO monotherapy.
+clo_cfu_vpc <- sim_clo |>
+  dplyr::filter(abs(day - round(day)) < 1e-6, day >= -1, day <= 14) |>
+  dplyr::mutate(day_int = round(day)) |>
+  dplyr::group_by(day_int) |>
+  dplyr::summarise(
+    Q10 = quantile(log10_cfu_obs, 0.10, na.rm = TRUE),
+    Q50 = quantile(log10_cfu_obs, 0.50, na.rm = TRUE),
+    Q90 = quantile(log10_cfu_obs, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(clo_cfu_vpc, aes(x = day_int)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "grey80", alpha = 0.7) +
+  geom_line(aes(y = Q10), linetype = "dashed") +
+  geom_line(aes(y = Q90), linetype = "dashed") +
+  geom_line(aes(y = Q50), linewidth = 0.9) +
+  coord_cartesian(ylim = c(3.5, 7.5)) +
+  labs(
+    x = "Time since first dose (days)",
+    y = "Log10 CFU (mL^-1)",
+    title = "Figure 4 -- Simulated CFU VPC for clofazimine monotherapy",
+    caption = "Replicates Figure 4 of Faraj et al. (2020)."
+  ) +
+  theme_bw()
+```
+
+## Supplementary Figure S2: Typical bacterial substate dynamics
+
+```{r figure-s2, fig.width = 8, fig.height = 4.5}
+# Replicates Supplementary Figure S2 of Faraj 2020: typical F, S, N, and CFU trajectories.
+s2_df <- dplyr::bind_rows(
+  sim_clo_typ |> dplyr::mutate(arm = "Clofazimine (300/100 mg)"),
+  sim_pza_typ |> dplyr::mutate(arm = "Pyrazinamide (1500 mg)")
+) |>
+  dplyr::filter(day >= -1, day <= 14) |>
+  dplyr::mutate(
+    Fast = log10(fast),
+    Slow = log10(slow),
+    Nonmultiplying = log10(nonm),
+    CFU = log10(fast + slow)
+  ) |>
+  dplyr::select(arm, day, Fast, Slow, Nonmultiplying, CFU) |>
+  tidyr::pivot_longer(
+    cols = c("Fast", "Slow", "Nonmultiplying", "CFU"),
+    names_to = "substate",
+    values_to = "log10_count"
+  )
+
+ggplot(s2_df, aes(x = day, y = log10_count, colour = substate)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~arm) +
+  scale_colour_manual(values = c(
+    "Nonmultiplying" = "#1f77b4",
+    "Slow" = "#e6ab02",
+    "Fast" = "#2ca02c",
+    "CFU" = "#4d4d4d"
+  )) +
+  labs(
+    x = "Time since first dose (days)",
+    y = "Log10 bacterial number (mL^-1)",
+    colour = "Substate",
+    title = "Supplementary Figure S2 -- Typical MTP substate simulations over 14 days",
+    caption = "Replicates Supplementary Figure S2 of Faraj et al. (2020)."
+  ) +
+  theme_bw()
+```
+
+The typical-value substate trajectories reproduce the central mechanistic
+finding of Faraj et al. (2020): clofazimine kills nonmultiplying persisters
+(`nonm` falls by ~1.5 log10 over 14 days), reducing total bacterial density
+relative to `Bmax` and releasing Gompertz growth inhibition of `fast`, which
+drives a net rise in observable CFU (`fast + slow`) during the second week.
+Conversely, pyrazinamide selectively kills `slow` without depleting `nonm`,
+producing a steady decline of ~0.43 log10 CFU/mL over 14 days.
+
+# PKNCA validation
+
+Faraj et al. (2020) did not publish a summary NCA table; PK performance was
+assessed via the Day-14 VPCs in Figure 2. Here we run PKNCA over the Day-14
+dosing interval (`0-24 h` post-Day-14 dose) for the stochastic virtual cohorts
+and verify the deterministic steady-state mass-balance identity for
+pyrazinamide (`AUC0-24 = Dose / CL`).
+
+```{r pknca}
+# Day-14 dosing interval (time shifted to 0-24 h after the Day-14 dose)
+t_d14 <- t_treat + 13 * 24
+
+sim_d14_nca <- dplyr::bind_rows(
+  sim_clo |>
+    dplyr::filter(!is.na(Cc), time >= t_d14, time <= t_d14 + 24) |>
+    dplyr::mutate(tad = time - t_d14) |>
+    dplyr::select(id, tad, Cc, treatment),
+  sim_pza |>
+    dplyr::filter(!is.na(Cc), time >= t_d14, time <= t_d14 + 24) |>
+    dplyr::mutate(tad = time - t_d14) |>
+    dplyr::select(id, tad, Cc, treatment)
+) |>
+  dplyr::distinct(id, treatment, tad, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, tad)
+
+# Guarantee a tad = 0 row per (id, treatment)
+stopifnot(
+  all(
+    sim_d14_nca |>
+      dplyr::group_by(id, treatment) |>
+      dplyr::summarise(has_t0 = any(tad == 0), .groups = "drop") |>
+      dplyr::pull(has_t0)
+  )
+)
+
+dose_d14 <- dplyr::bind_rows(
+  ev_clo |>
+    dplyr::filter(evid == 1L, time == t_d14) |>
+    dplyr::mutate(tad = 0) |>
+    dplyr::select(id, tad, amt, treatment),
+  ev_pza |>
+    dplyr::filter(evid == 1L, time == t_d14) |>
+    dplyr::mutate(tad = 0) |>
+    dplyr::select(id, tad, amt, treatment)
+)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_d14_nca,
+  Cc ~ tad | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_d14,
+  amt ~ tad | treatment + id,
+  doseu = "mg"
+)
+
+intervals_d14 <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+nca_d14 <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_d14)
+)
+
+nca_summary <- as.data.frame(nca_d14$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    val = sprintf(
+      "%.3g (%.3g-%.3g)",
+      median(PPORRES, na.rm = TRUE),
+      quantile(PPORRES, 0.10, na.rm = TRUE),
+      quantile(PPORRES, 0.90, na.rm = TRUE)
+    ),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = val) |>
+  dplyr::select(treatment, cmax, tmax, cmin, auclast, cav)
+
+nca_summary |>
+  dplyr::rename(
+    "Treatment arm" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "Cmin (mg/L)" = cmin,
+    "AUC0-24 (mg*h/L)" = auclast,
+    "Cavg (mg/L)" = cav
+  ) |>
+  knitr::kable(
+    caption = "Simulated Day-14 PK NCA summary: median (10th-90th percentile), n = 100 virtual subjects per arm."
+  )
+```
+
+## Deterministic PK mass-balance verification
+
+```{r pknca-typical}
+# Typical-value Day-14 AUC0-24 for PZA (53 kg male: CL = 3.42 + 0.0545 * 5 = 3.6925 L/h).
+# After 14 daily doses (~35 half-lives for PZA t1/2 ~ 6.7 h), AUC0-24 = Dose / CL.
+pza_typ_d14 <- sim_pza_typ |>
+  dplyr::filter(!is.na(Cc), time >= t_d14, time <= t_d14 + 24) |>
+  dplyr::mutate(id = 1L, tad = time - t_d14) |>
+  dplyr::distinct(id, treatment, tad, .keep_all = TRUE)
+
+pza_typ_dose <- tibble::tibble(
+  id = 1L,
+  tad = 0,
+  amt = 1500,
+  treatment = "PZA 1500 mg"
+)
+
+pza_typ_nca <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(pza_typ_d14, Cc ~ tad | treatment + id, concu = "mg/L", timeu = "h"),
+    PKNCA::PKNCAdose(pza_typ_dose, amt ~ tad | treatment + id, doseu = "mg"),
+    intervals = data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+  )
+)
+
+pza_auc_sim <- pza_typ_nca$result$PPORRES[pza_typ_nca$result$PPTESTCD == "auclast"]
+pza_cl_typ <- 3.42 + 0.0545 * (53 - 48)
+pza_auc_analytic <- 1500 / pza_cl_typ
+pza_rel_err <- abs(pza_auc_sim / pza_auc_analytic - 1)
+stopifnot(pza_rel_err < 0.02)
+
+# Typical-value CLO Day-14 Cmax check against Figure 2A median (~0.20 mg/L)
+clo_typ_d14 <- sim_clo_typ |>
+  dplyr::filter(!is.na(Cc), time >= t_d14, time <= t_d14 + 24)
+clo_cmax_typ <- max(clo_typ_d14$Cc)
+stopifnot(clo_cmax_typ > 0.18 && clo_cmax_typ < 0.23)
+
+tibble::tibble(
+  check = c(
+    "PZA typical Day-14 AUC0-24 vs Dose/CL (53 kg male)",
+    "CLO typical Day-14 Cmax vs Figure 2A median (~0.20 mg/L)",
+    "CLO typical log10 CFU rise from Day-8 nadir to Day 14",
+    "PZA typical log10 CFU drop from Day 0 to Day 14"
+  ),
+  simulated = c(
+    sprintf("%.1f mg*h/L (analytic %.1f mg*h/L; diff %.2f%%)",
+            pza_auc_sim, pza_auc_analytic, 100 * pza_rel_err),
+    sprintf("%.3f mg/L", clo_cmax_typ),
+    sprintf("%.2f -> %.2f (+%.2f log10 CFU/mL)", clo_d8, clo_d14, clo_d14 - clo_d8),
+    sprintf("%.2f -> %.2f (%.2f log10 CFU/mL)", pza_d0, pza_d14, pza_d14 - pza_d0)
+  )
+) |>
+  dplyr::rename(
+    "Validation check" = check,
+    "Result" = simulated
+  ) |>
+  knitr::kable(caption = "Deterministic PK and MTP PD verification checks.")
+```
+
+# Assumptions and deviations
+
+* **Clofazimine allometric weight scaling (Methods vs published NONMEM code):**
+  Methods Equations 7-8 describe Anderson-Holford body-weight allometric
+  scaling centered at 53 kg on clofazimine `CL/F`, `Q/F`, `Vc/F`, and `Vp/F`,
+  whereas Results states that no statistically significant covariate
+  relationship was found for body weight, sex, or age on `CL/F` or `V/F`, and
+  both final published NONMEM control streams (Supplementary Texts 2 and 4)
+  omit body weight from `$PK` entirely (Supplementary Text 4 does not read `WT`
+  in `$INPUT`). Following the authors' fitted NONMEM code, no weight scaling is
+  encoded in `Faraj_2020_clofazimine`, and `WT`, `AGE`, and `SEXF` are
+  documented in `covariatesDataExcluded`.
+* **Clofazimine IOV on bioavailability (Results prose vs Table 1):**
+  Results prose states that IOV on `F` was 26%, whereas Table 1 reports
+  `43.8% (26.1% RSE)` and Supplementary Text 2 initializes `$OMEGA` at `0.2`
+  (`sqrt(0.2) = 44.7%`). The prose appears to have cited the RSE (`26.1%`)
+  rather than the IOV estimate (`43.8%`). `Faraj_2020_clofazimine` uses the
+  Table 1 estimate (`43.8%`).
+* **Table 1 vs Supplementary Text 3 and 4 rounding:**
+  Table 1 reports rounded values `CL/F = 12.5 L/h`, `Q/F = 63.3 L/h`,
+  `tlag = 0.62 h`, `kFN = 8.98e-7 day^-1`, and `F0 = 4.11 mL^-1`, whereas
+  Supplementary Texts 3 and 4 carry `12.47`, `63.32`, `0.6241`, `8.97e-7`, and
+  `4.1`. All differences are below 0.7%; Table 1 values are stored in `ini()`
+  and the Supplementary Text values are noted in inline comments.
+* **Pyrazinamide unimodal absorption rate constant (`ka`):**
+  Supplementary Text 1 reproduces the Wilkins et al. (2006) `$MIX` control
+  stream (`KA1 = 3.56 1/h`, `KA2 = 1.25 1/h`, `P1 = 0.556`), whereas Faraj et
+  al. (2020) Results explicitly states that the bimodal `ka` mixture was not
+  supported by the trial data and only the unimodal fast-absorber `ka = 3.56 1/h`
+  was applied. `Faraj_2020_pyrazinamide` encodes the unimodal fast-absorber
+  `ka = 3.56 1/h` per Results and Figure 2B.
+* **CV% to log-scale variance conversion:**
+  Comparing Table 1 against the `$OMEGA` and `$SIGMA` blocks in Supplementary
+  Texts 2-4 and the 10th-90th percentile spreads in Figures 2A, 3, and 4 shows
+  that Faraj et al. (2020) reported approximate `%CV = 100 * sqrt(omega^2)` and
+  `%CV = 100 * sqrt(sigma^2)` (e.g., CLO `Bmax` IIV `133%` vs Text 4 initial
+  `1.73`, `sqrt(1.73) = 131.5%`; PZA `Bmax` IIV `217%` reproduces Figure 3's
+  ~2.7 log10-unit 10th-90th spread under `2.17^2` vs only ~1.8 under
+  `log(1 + 2.17^2)`). Accordingly, Table 1 CVs are converted via `(CV/100)^2`.
+  For pyrazinamide PK, exact `$OMEGA` variances and covariances are taken
+  directly from Supplementary Text 1 without conversion.
+* **Nested L2 sputum-replicate residual error:**
+  Supplementary Texts 3 and 4 split log-scale CFU residual variability into a
+  common across-replicate component (`eps_add`) and a between-replicate
+  within-sputum-sample component (`eps_repl`, NONMEM `L2`). Because nlmixr2lib
+  has no single-observation L2 replicate structure, both components are folded
+  into one additive SD on natural-log CFU/mL via
+  `sqrt(eps_add^2 + eps_repl^2)` (`1.371` for CLO, `1.059` for PZA), matching
+  the `SD = SQRT(ADD1*ADD1 + ADD2*ADD2)` diagnostic calculation in
+  Supplementary Texts 3 and 4 and the convention of `Svensson_2016_rifampicin`.
+* **Table 1 description slip for `kNS`:**
+  Table 1 prints the description of `kNS` as "Transfer rate from nonmultiplying
+  to fast multiplying state", whereas Equations 2-3 and 10-11, Figure 1, and
+  Supplementary Texts 3 and 4 consistently place `kNS * N` as transfer from the
+  nonmultiplying (`N`) to slow-multiplying (`S`) state. The ODEs and parameter
+  labels follow the equations and published NONMEM code (`N -> S`).
+* **Event-table conventions for `OCC`, `alag(depot)`, and `dur(depot)`:**
+  All simulation event tables follow last-observation-carried-forward (`locf`)
+  semantics (`covsInterpolation = "locf"`), with same-time doses sorted before
+  observations and each dose's `OCC` carried down across its interval, and pass
+  `addlKeepsCov = FALSE` on every `rxSolve()` call. Pyrazinamide doses carry
+  `rate = -2` so rxode2 applies `dur(depot) <- d1`.
+* **Virtual cohort demographics:**
+  Faraj et al. (2020) reports only the median body weight (53 kg) and cites
+  Diacon et al. (2015) for full baseline demographics; for the pyrazinamide
+  virtual cohort, `WT` was sampled from a truncated normal distribution around
+  53 kg (SD 8 kg, range 38-80 kg) and `SEXF` from Bernoulli(0.5).
+* **Erratum check:**
+  No erratum or corrigendum was found in the PubMed Central JATS record for
+  PMC7179644 as of 2026-12-25.

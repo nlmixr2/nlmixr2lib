@@ -2238,6 +2238,8 @@ navbar:
         href: articles/Nijstad_2021_clofarabine.html
       - text: "Clofazimine (Abdelwahab 2020)"
         href: articles/Abdelwahab_2020_clofazimine.html
+      - text: "Clofazimine (Faraj 2020)"
+        href: articles/Faraj_2020_clofazimine_pyrazinamide.html
       - text: "Clofazimine (Stemkens 2024)"
         href: articles/Stemkens_2024_clofazimine.html
       - text: "Clofazimine (Upton 2025)"
@@ -8376,6 +8378,8 @@ navbar:
         href: articles/Calderin_2025_pyrazinamide_isoniazid_tbm.html
       - text: "Pyrazinamide (Chirehwa 2017)"
         href: articles/Chirehwa_2017_pyrazinamide.html
+      - text: "Pyrazinamide (Faraj 2020)"
+        href: articles/Faraj_2020_clofazimine_pyrazinamide.html
       - text: "Pyrazinamide (Horita 2018)"
         href: articles/Horita_2018_pyrazinamide.html
       - text: "Pyrazinamide (Jayanti 2026)"
@@ -12361,6 +12365,7 @@ articles:
   - articles/Fang_2010_etanercept
   - articles/Fang_2013_pramlintide
   - articles/Fanta_2007_ciclosporin
+  - articles/Faraj_2020_clofazimine_pyrazinamide
   - articles/Faraj_2022_marzeptacogAlfa
   - articles/Farrell_2012_farletuzumab
   - articles/Farrell_2013_conestatAlfa
