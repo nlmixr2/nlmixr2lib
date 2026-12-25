@@ -7282,12 +7282,18 @@ navbar:
         href: articles/Suksai_2026_levodopa.html
       - text: "Levodopa carbidopa (Senek 2018)"
         href: articles/Senek_2018_levodopa_carbidopa.html
-      - text: "Levodopa cr (Wach 2026)"
-        href: articles/Wach_2026_levodopa_carbidopa.html
-      - text: "Levodopa ipx203 (Wach 2026)"
-        href: articles/Wach_2026_levodopa_carbidopa.html
-      - text: "Levodopa ir (Wach 2026)"
-        href: articles/Wach_2026_levodopa_carbidopa.html
+      - text: "Levodopa stable1 (Baston 2016)"
+        href: articles/Baston_2016_levodopa.html
+      - text: "Levodopa stable2 (Baston 2016)"
+        href: articles/Baston_2016_levodopa.html
+      - text: "Levodopa stable3 (Baston 2016)"
+        href: articles/Baston_2016_levodopa.html
+      - text: "Levodopa wearingoff1 (Baston 2016)"
+        href: articles/Baston_2016_levodopa.html
+      - text: "Levodopa wearingoff2 (Baston 2016)"
+        href: articles/Baston_2016_levodopa.html
+      - text: "Levodopa wearingoff3 (Baston 2016)"
+        href: articles/Baston_2016_levodopa.html
       - text: "Levofloxacin (Bosnak 2026)"
         href: articles/Bosnak_2026_levofloxacin.html
       - text: "Levofloxacin (Carral 2023)"
@@ -15154,7 +15160,7 @@ articles:
   - articles/Barter_2025_ketamine_rabbit
   - articles/Bartko_2018_sutimlimab
   - articles/Bastida_2018_tocilizumab
-  - articles/Basu_2020_bevacizumab
+  - articles/Baston_2016_levodopa
   - articles/Bauer_2023_vonWillebrandFactor
   - articles/Bauman_2020_infliximab
   - articles/Bausch_2024_cefazolin

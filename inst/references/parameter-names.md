@@ -630,30 +630,13 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Tiraboschi_2023_avalglucosidaseAlfa.R` (founding example).
 - **Notes:** Not an alias of `lq2` (bidirectional `central` <-> `peripheral2`), of `qp` (target inter-compartmental clearance), or of `lqbile` (one-way plasma-to-gut biliary transfer). Typically much smaller than the forward limb, so it governs the terminal phase: in the founding example Qpc = 0.0157 L/h against Q3 = 1.87 L/h. Pairs with `lq_p1_p2`; see that entry for the `_<from>_<to>` token pattern.
 
-### lk_peripheral1_peripheral2, lk_peripheral2_peripheral1 (**canonical log-transformed peripheral1 <-> peripheral2 rate constants of a catenary model**)
+### lq_c_p1, lq_p1_c (**canonical log-transformed asymmetric central-to-peripheral1 and peripheral1-to-central inter-compartmental clearances**)
 - **Type:** log-transformed-pk
-- **Role:** The `ini` forms of the first-order rate constants linking `peripheral1` and `peripheral2` in a catenary (in-series) distribution chain `central <-> peripheral1 <-> peripheral2` (1 / time): `lk_peripheral1_peripheral2` carries drug from `peripheral1` into `peripheral2` and `lk_peripheral2_peripheral1` returns it. The bare forms `k_peripheral1_peripheral2` / `k_peripheral2_peripheral1` are used inside `model()`; IIV is `etalk_peripheral1_peripheral2` / `etalk_peripheral2_peripheral1`.
+- **Role:** The two limbs of a `central` <-> `peripheral1` exchange whose forward and return clearances are estimated separately (volume / time): `lq_c_p1` carries drug from `central` into `peripheral1` (`q_c_p1 / vc * central`) and `lq_p1_c` returns it (`q_p1_c / vp * peripheral1`). With `q_c_p1 = q_p1_c` the pair reduces to the bidirectional `lq`; with unequal limbs the peripheral concentration equilibrates to `(q_c_p1 / q_p1_c) * Cc` rather than to `Cc`. Inside `model()` the bare names are `q_c_p1` and `q_p1_c`.
 - **Source aliases:**
-  - `K34` / `K43` -- Kvitne 2023 Supplementary Table S3 and Kvitne 2022 Pmetrics code (`XP(3)`, `XP(4)`), under the gut = 1, central = 2, peripheral = 3, deep peripheral = 4 numbering.
-  - `k23`, `k32` -- Hahn 2024 Figure 1 and Supplementary Material Sections 3, 7, 9, 10, 13, 14, 15, and 18 (`tvk23`, `tvk32`).
-- **Example models:** `Kvitne_2023_midazolam.R` (founding example; K34 = 23.6 1/h, K43 = 1.8 1/h), `Hahn_2024_crystalloid_1000_2000mL.R` (founding example; `k_peripheral1_peripheral2 = 0.01705 1/min`, `k_peripheral2_peripheral1 = 0.007256 1/min`), `Hahn_2024_crystalloid_2000_2700mL.R`, `Hahn_2024_crystalloid_fast.R`, `Hahn_2024_crystalloid_anaesthesia.R`, `Hahn_2024_crystalloid_haemorrhage.R`, `Hahn_2024_crystalloid_inflammation.R`.
-- **Notes:** Deliberately NOT `lk23` / `lk32`: in registered models a bare `k23` is mostly a metabolite-formation or liver-to-central constant, so a numeric index would be ambiguous. The `_<from>_<to>` token pattern (`p1`, `p2`, `c`) is the one introduced by `lq_p1_p2` / `lq_p2_c`, applied here to a rate-constant parameterisation. Exchange between `central` and `peripheral1` in the same model keeps the mammillary `lk12` / `lk21`. Ratified 2026-12-19 (PMC11387178). Follows the registered `k_<from>_<to>` directional-transfer family using full canonical compartment names (`peripheral1`, `peripheral2`).
-
-### ldmonolayer (**canonical log-transformed drug diffusivity within a cell monolayer**)
-- **Type:** log-transformed-pk
-- **Role:** Log of the diffusion coefficient (area / time) of the drug inside a cell monolayer whose thickness is resolved by a method-of-lines `monolayer_slab<n>` chain. Sets the inter-node exchange rate `dmonolayer / dx^2` of Fick's second law and, with the insert area `sainsert`, the diffusive conductance `dmonolayer * sainsert / dx`. The bare counterpart inside `model()` is `dmonolayer`.
-- **Source aliases:**
-  - `D` -- Tarnoki-Zach 2023 Table 3 and Equation 20 (um^2/min).
-- **Example models:** `TarnokiZach_2023_tb501_invitro.R` (founding example; 1.8 um^2/min, fitted).
-- **Notes:** The barrier-tissue sibling of the device-membrane `dfilter`: the `d<site>` / `th<site>` / `sa<site>` / `perm<site>` shapes are shared, with `<site>` the slab-chain stem (`monolayer`) for the cell layer and the device token (`filter`, `insert`) for an artificial membrane.
-
-### lmetflux (**canonical log-transformed zero-order metabolic loss per unit barrier area**)
-- **Type:** log-transformed-pk
-- **Role:** Log of a zero-order rate of drug metabolism by a cell layer expressed per unit barrier area (amount / time / area), i.e. a loss flux independent of drug concentration. Multiplied by the barrier area it gives a constant amount-per-time loss from the compartment the paper debits (the apical medium in Tarnoki-Zach 2023). The bare counterpart inside `model()` is `metflux`.
-- **Source aliases:**
-  - `M` -- Tarnoki-Zach 2023 Table 3 and Equations 22-23 (nmol/h/cm^2); `w` (apical loss, uM/min) in the deposited `cell-sim-4` notebook.
-- **Example models:** `TarnokiZach_2023_tb501_invitro.R` (founding example; as-run 0.2442 nmol/h/cm^2, debited from the apical medium).
-- **Notes:** A zero-order loss does not stop when the debited compartment empties; a model using it should be simulated only while that compartment stays well above zero, or state why it does. Distinct from first-order or saturable metabolism (`cl*`, `vmax` / `km`), which are concentration-dependent.
+  - `k21` (central to peripheral) and `k12` (peripheral to central) -- Baston 2016 Equations 1 and 2 and Table 2, where both are in L/min and multiply concentrations (`V1 dc1/dt = -(k21 + ketot) c1 + k12 c2 + i`), so they are clearances despite the rate-constant symbols.
+- **Example models:** `Baston_2016_levodopa_stable1.R` (founding example; `lq_c_p1 = log(9.11)`, `lq_p1_c = log(10.0)` L/min) and its five sibling per-patient files.
+- **Notes:** Not `lq` (one symmetric clearance) and not a `lq` plus partition-coefficient form: the source estimates the two limbs as independent parameters, and Baston 2016 reports that forcing them equal fitted the plasma data poorly. Follows the `_<from>_<to>` token pattern of `lq_p1_p2` / `lq_p2_c` (`c` = `central`, `p1` = `peripheral1`).
 
 ### lfdepot (**canonical log-transformed depot fraction**)
 - **Type:** log-transformed-pk
@@ -1982,6 +1965,14 @@ The bare counterparts of the log-transformed parameters above. Used when the sou
 - **Example models:** `Tiraboschi_2023_avalglucosidaseAlfa.R` (founding example).
 - **Notes:** See `lq_p2_c`.
 
+### q_c_p1, q_p1_c (**canonical bare asymmetric central-to-peripheral1 and peripheral1-to-central inter-compartmental clearances**)
+- **Type:** bare-pk
+- **Role:** Bare counterparts of `lq_c_p1` / `lq_p1_c`: forward (`central` to `peripheral1`) and return (`peripheral1` to `central`) clearances of an asymmetric exchange (volume / time).
+- **Source aliases:**
+  - `k21`, `k12` -- Baston 2016 Table 2 (L/min).
+- **Example models:** `Baston_2016_levodopa_stable1.R` (founding example).
+- **Notes:** See `lq_c_p1`.
+
 ### q_bone_rbc, lq_bone_rbc (**canonical bare one-way bone-to-red-cell erythropoietic utilisation flow**)
 - **Type:** bare-pk
 - **Role:** One-way inter-compartmental clearance (volume / time) carrying a haematinic substrate out of the `bone` compartment and into the red-cell pool as it is incorporated into haemoglobin during erythropoiesis. It appears twice in a whole-body PBPK mass balance: as an extra loss term on `bone` (alongside the perfusion-limited efflux `q_bone / kp_bone`) and as the sole input to the red-cell pool. Because it is a flow rather than a rate constant, it multiplies a bone *concentration*, not a bone amount.
@@ -3178,7 +3169,15 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Chan_2021_pregabalin_lsr28.R` (`rmax_lsr28` = -0.924, common to children and adults, with population-specific intercepts 0.110 (adults) and -0.409 (children)).
 - **Notes:** Do not use `emax` here. Because the level is shared while the intercepts differ, the implied increment `int - rmax_lsr28` is 1.034 for adults and 0.515 for children; encoding the paper's value as an increment would give both populations the same drug effect, which is not the fitted model.
 
-### lrmin_alt, lrmin_ast, lrmin_egfr, lrmin_cst, lrmin_hr (**canonical log-transformed asymptotic plateau level of a declining PD output**)
+### lrmax_dopaminergic_input (**canonical log-transformed maximal level of the basal-ganglia dopaminergic input**)
+- **Type:** paper-named-param
+- **Role:** Log of the level `Dmax` that the dopaminergic input `dopaminergic_input` (the tonic dopamine drive of a basal-ganglia network model, dimensionless) reaches at saturating effect-site levodopa. A member of the `lrmax_<output>` plateau-level family: the input rises from its basal value `e0` as `dopaminergic_input = e0 + (rmax_dopaminergic_input - e0) * Ce^hill / (ec50^hill + Ce^hill)`. Inside `model()` the bare name is `rmax_dopaminergic_input`.
+- **Source aliases:**
+  - `Dmax` -- Baston 2016 Table 3 and Equation 6.
+- **Example models:** `Baston_2016_levodopa_stable1.R` (founding example; `Dmax` = 0.50 against `D0` = 0.29) and its five sibling per-patient files.
+- **Notes:** Baston 2016 prints Equation 6 with `Dmax` as an increment added to `D0`, but every fitted tapping curve in its Figures 7 and 8 plateaus at the Figure 6 tapping frequency of `Dmax` itself, never of `D0 + Dmax`, and `Dmax > D0` in all six patients; the value is therefore a level, and encoding it as `lemax` would overshoot the plateau (for the founding patient, 179 instead of 168 taps/min).
+
+### lrmin_alt, lrmin_ast, lrmin_egfr (**canonical log-transformed asymptotic plateau level of a declining PD output**)
 - **Type:** paper-named-param
 - **Role:** Log-transformed level that a DECLINING PD endpoint approaches as time goes to infinity, in the endpoint's own clinical units -- the floor counterpart of the `lrmax_<output>` ceiling. It is an asymptotic PLATEAU, not the pre-treatment value: in a decline-to-asymptote model `y(t) = rmin + amplitude * g(t)` with `g(0) = 1` and `g(Inf) = 0`, the pre-treatment value is `rmin + amplitude`. Inside `model()` the bare names are `rmin_alt`, `rmin_ast` (or a bare `rmin` when the file has one output); the per-output suffix follows the `lrmax_<output>` precedent.
 - **Source aliases:**

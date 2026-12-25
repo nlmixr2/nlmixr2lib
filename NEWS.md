@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sanghavi 2017 tacrolimus ([doi:10.1038/tpj.2015.87](https://doi.org/10.1038/tpj.2015.87)) -- African American adult kidney transplant recipients (CYP3A5 *3/*6/*7 loss-of-function genotype on CL/F).
+- Add Baston 2016 levodopa effect on the basal ganglia and alternate finger tapping ([doi:10.3389/fnhum.2016.00280](https://doi.org/10.3389/fnhum.2016.00280)) -- six adults with Parkinson's disease (stable and wearing-off responders).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
