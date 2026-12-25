@@ -5389,14 +5389,14 @@ State variables specific to the Cardilin combination radiation + radiosensitizer
 - **Type:** compartment
 - **Role:** Free-virus / virion pool (Neumann state V); produced by productively-infected cells (drug-inhibited via the combination antiviral effect) and cleared first-order; the log10 of this state is the viral-load output.
 - **Source aliases:** none.
-- **Example models:** `Wang_2018_daclatasvir_asunaprevir.R`, `Kim_2024_islatravir.R` (infectious HIV-1 virions of an eight-state T-cell plus macrophage viral dynamics model; the non-infectious virions are the paper-specific `virus_noninfectious`).
+- **Example models:** `Wang_2018_daclatasvir_asunaprevir.R`, `Kim_2024_islatravir.R` (infectious HIV-1 virions of an eight-state T-cell plus macrophage viral dynamics model; the non-infectious virions are the paper-specific `virus_noninfectious`). `Chen_2026_oncolyticVirotherapy_alleeGompertz.R` and `Chen_2026_oncolyticVirotherapy_alleeLogistic.R` (free oncolytic virus divided by the burst size, on the reduced cell-equivalent density scale of a theoretical tumour-virus model).
 
 ### infected (**canonical productively-infected cells**)
 - **Type:** compartment
 - **Role:** Productively-infected hepatocytes (Neumann state I); produced by infection of target cells by free virus and lost first-order at rate delta.
 - **Source aliases:** none.
-- **Example models:** `Wang_2018_daclatasvir_asunaprevir.R`.
-- **Notes:** The uninfected target-cell state reuses the existing canonical `target` compartment.
+- **Example models:** `Wang_2018_daclatasvir_asunaprevir.R`, `Chen_2026_oncolyticVirotherapy_alleeGompertz.R` and `Chen_2026_oncolyticVirotherapy_alleeLogistic.R` (virus-infected tumour cells of an oncolytic-virotherapy model, lysed first-order to release virus).
+- **Notes:** The uninfected target-cell state reuses the existing canonical `target` compartment; in the oncolytic-virotherapy models the uninfected cells are tumour cells, so they use the canonical `tumor` compartment instead.
 
 ---
 
