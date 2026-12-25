@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Koga 2013 glycyrrhizic acid diethyl ester and glycyrrhizic acid biliary PK ([doi:10.2147/DDDT.S51638](https://doi.org/10.2147/DDDT.S51638)) -- bile-duct-cannulated male Sprague-Dawley rats after intravenous GZ-DE (two independent two-compartment biexponential models).
+- Add Shanechi 2013 propofol burst-suppression control model ([doi:10.1371/journal.pcbi.1003284](https://doi.org/10.1371/journal.pcbi.1003284)) -- preclinical (rat) model of medically-induced coma.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
