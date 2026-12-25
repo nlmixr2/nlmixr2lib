@@ -12738,10 +12738,10 @@ navbar:
         href: articles/Zhao_2015_teicoplanin.html
       - text: "Teicoplanin (Zhou 2025)"
         href: articles/Zhou_2025_teicoplanin.html
-      - text: "Teicoplanin crcl (Nakayama 2006)"
-        href: articles/Nakayama_2006_teicoplanin.html
-      - text: "Teicoplanin crclalb (Nakayama 2006)"
-        href: articles/Nakayama_2006_teicoplanin.html
+      - text: "Telaprevir (Rong 2010)"
+        href: articles/Rong_2010_telaprevir.html
+      - text: "Telaprevir peginterferon (Rong 2010)"
+        href: articles/Rong_2010_telaprevir.html
       - text: "Telapristone (Morris 2011)"
         href: articles/Morris_2011_telapristone.html
       - text: "Telavancin (VanWart 2025)"
@@ -17768,7 +17768,7 @@ articles:
   - articles/RomanoAguilar_2022_meropenem
   - articles/Romano_2021_sarscov2_paediatric_repurposing
   - articles/Romano_2023_nadroparin
-  - articles/Romanski_2024_ritlecitinib
+  - articles/Rong_2010_telaprevir
   - articles/Rosario_2008_maraviroc
   - articles/Rosario_2015_vedolizumab
   - articles/Rose_2016_follitropin_delta
