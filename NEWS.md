@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhou 2015 cefquinome PK/PD against *Staphylococcus aureus* catheter biofilm ([doi:10.3389/fmicb.2015.01513](https://doi.org/10.3389/fmicb.2015.01513)) -- mouse model, four isolates (MSSA and MRSA), planktonic and biofilm.
+- Add Kremsner 2016 parenteral artesunate, dihydroartemisinin and DHA glucuronide ([doi:10.1371/journal.pmed.1001938](https://doi.org/10.1371/journal.pmed.1001938)) -- African children aged 0.5-10 years with severe malaria.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
