@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Gilbert-Sandoval 2020 aflatoxin B1 whole-body PBK models for rat and human ([doi:10.1002/mnfr.202000063](https://doi.org/10.1002/mnfr.202000063)) -- 0.250 kg reference rat (Michaelis-Menten hepatic S9 conversion) and 70 kg reference adult human (parallel Hill-kinetic AFQ1 and AFBO microsomal pathways) for reverse-dosimetry QIVIVE of acute hepatotoxicity.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
