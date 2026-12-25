@@ -7506,6 +7506,8 @@ navbar:
         href: articles/Lin_2022_PF05251749.html
       - text: "PF06648671 (Ahn 2020)"
         href: articles/Ahn_2020_PF06648671.html
+      - text: "PF06751979 (Qiu 2019)"
+        href: articles/Qiu_2019_PF06751979.html
       - text: "PF06804103 (Li 2026)"
         href: articles/Li_2026_PF06804103.html
       - text: "PF06804103 bt474 mouse tgi (Betts 2020)"
@@ -13985,6 +13987,7 @@ articles:
   - articles/Qin_2025_ropeginterferon
   - articles/Qin_2026_acid_reducing_agent_ddi
   - articles/Qin_2026_ropeginterferon
+  - articles/Qiu_2019_PF06751979
   - articles/Quartino_2016_trastuzumab
   - articles/Quartino_2019_trastuzumab
   - articles/Quinney_2013_midazolam_ketoconazole
