@@ -6248,6 +6248,8 @@ navbar:
         href: articles/Gebhard_2023_leukemia_maintenance_therapy.html
       - text: "Meropenem (Abulfathi 2021)"
         href: articles/Abulfathi_2021_meropenem.html
+      - text: "Meropenem (BenitezCano 2020)"
+        href: articles/BenitezCano_2020_meropenem.html
       - text: "Meropenem (Bergen 2017)"
         href: articles/Bergen_2017_meropenem.html
       - text: "Meropenem (Braune 2018)"
@@ -11742,6 +11744,7 @@ articles:
   - articles/Bender_2014_trastuzumabEmtansine_mechanistic
   - articles/Bender_2014_trastuzumabEmtansine_reduced
   - articles/Bender_2024_mosunetuzumab
+  - articles/BenitezCano_2020_meropenem
   - articles/Benkali_2010_tacrolimus
   - articles/Benson_2010_bhma_mouse
   - articles/Benson_2010_reboxetine_hnet_binding

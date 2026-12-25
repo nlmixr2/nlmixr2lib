@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Benitez-Cano 2020 continuous-infusion meropenem plasma and epithelial lining fluid (ELF) population PK model ([doi:10.1186/s13054-020-2763-4](https://doi.org/10.1186/s13054-020-2763-4)) -- critically ill adults with nosocomial pneumonia.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
