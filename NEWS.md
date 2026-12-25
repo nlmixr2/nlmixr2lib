@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ke 2018 grazoprevir multistrain HCV viral-dynamics QSP models with infected-cell cure and superinfection for Subjects 1-5 ([doi:10.1073/pnas.1805267115](https://doi.org/10.1073/pnas.1805267115)) -- adults with chronic HCV genotype 1a/1b infection on 7-day grazoprevir monotherapy.
+- Add Kovanda 2018 micafungin ([doi:10.1097/INF.0000000000001957](https://doi.org/10.1097/INF.0000000000001957)) -- neonates and young infants under 4 months.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
