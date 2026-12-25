@@ -11345,26 +11345,16 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Example models:** `Srivastava_2016_streptomycin_mrsa_ph73.R`, `Srivastava_2016_streptomycin_mrsa_ph50.R` (4-h MRSA ATCC 33591 burden at pH 7.3 and 5.0, MIC 2 mg/L).
 - **Notes:** Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family. Each founding model divides the column by its own strain `mic`.
 
-### CONC_CEFAZOLIN_MGL (**canonical for static in-vitro cefazolin concentration driving an antibacterial PD model**)
-- **Description:** Static (time-invariant) cefazolin concentration in the growth medium of an in-vitro concentration-effect experiment, supplied as an exogenous covariate. Applied experimental concentration in the in-vitro matrix; distinct from `Cc` and from the hollow-fiber exposure index `FTMIC_CEFAZOLIN`.
+### CONC_TETRACYCLINE_MGL (**canonical for static in-vitro tetracycline concentration driving an antibacterial PD model**)
+- **Description:** Static (time-invariant) tetracycline concentration in the growth medium of an in-vitro concentration-effect experiment, supplied as an exogenous covariate. Applied experimental concentration in the in-vitro matrix; distinct from `Cc`.
 - **Units:** mg/L
 - **Type:** continuous
 - **Scope:** specific
-- **Reference category:** n/a -- set to 0 for drug-free controls.
+- **Reference category:** n/a -- set to 0 for drug-free controls (then the net growth rate equals the drug-free maximum).
 - **Source aliases:**
-  - `Cefazolin concentration [mg/L]` -- Srivastava 2021 Figure 1 x-axis.
-- **Example models:** `Srivastava_2021_cefazolin_static.R` (day-7 *M. tuberculosis* H37Ra burden, cefazolin alone), `Srivastava_2021_cefazolin_avibactam_static.R` (the same with avibactam at a constant 15 mg/L).
-- **Notes:** Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family; INN spelled out, as in `CONC_MEROPENEM_MGL` and `CONC_COLISTIN_MGL`. The founding models fit against the absolute concentration (EC50 in mg/L), so no `mic` division is applied.
-
-### CONC_TOBRAMYCIN_MGL (**canonical for static in-vitro tobramycin concentration driving an antibacterial PD model**)
-- **Description:** Constant tobramycin concentration in the medium supplied to an in-vitro bacterial experiment (for a flow cell, the bulk concentration flowing over the biofilm while the supply is on), supplied as an exogenous covariate. Applied experimental concentration in the in-vitro matrix; distinct from `Cc`.
-- **Units:** mg/L
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- set to 0 for drug-free controls.
-- **Source aliases:** `C0`, `C0t` (Roychowdhury 2023 Eqs. 1-2 and Figure 8A, bulk concentration in ug/mL); `Ctob` in `Landersdorfer_2018_imipenem_tobramycin.R`.
-- **Example models:** `Roychowdhury_2023_tobramycin.R`, `Roychowdhury_2023_tobramycin_colistin.R` (founding examples; mature *Pseudomonas aeruginosa* PA14 biofilms in a flow cell at 5-50 ug/mL, entering as C0^gamma times a diffusive-flux time course; supplied for a duration `T_EXPOSURE_TOBRAMYCIN`), `Landersdorfer_2018_imipenem_tobramycin.R`.
-- **Notes:** Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_AMIKACIN_MGL`, `CONC_STREPTOMYCIN_MGL`, `CONC_COLISTIN_MGL`). In the founding models the value is the concentration while the supply is on; when the supply stops is carried separately by `T_EXPOSURE_TOBRAMYCIN`, not by setting this column to 0, because the post-exposure drug flux depends on the concentration that was supplied.
+  - `tetracycline concentration` -- Ahmad 2015 Figure 2b and Figure 3 x-axes (also plotted as a multiple of the strain MIC in Figure 2b).
+- **Example models:** `Ahmad_2015_tetracycline_ecoli_susceptible.R`, `Ahmad_2015_tetracycline_ecoli_resistant.R` (net growth rate of porcine commensal *Escherichia coli* under a static tetracycline concentration, sigmoid Emax; EC50 driven by the strain MIC through the Figure 3d log-log line).
+- **Notes:** Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_STREPTOMYCIN_MGL`, `CONC_AMIKACIN_MGL`, `CONC_VANCOMYCIN_MGL`). Here the PD effect is bacteriostatic: the covariate reduces the net growth rate toward zero rather than driving a kill term. mg/L and ug/mL are numerically identical.
 
 ### CONC_VANCOMYCIN_MGL (**canonical for unbound vancomycin concentration driving an antibacterial PD model**)
 - **Description:** Unbound vancomycin concentration driving a bacterial-kill PD effect and, where the model carries one, an adaptive-resistance transition. Supplied as an exogenous covariate rather than derived from a PK state. Distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<DRUG>` plasma-PD-driver family: this is an applied or externally-predicted concentration presented to an in-vitro-derived PD model.

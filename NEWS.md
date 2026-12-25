@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gu 2015 etomidate + dexmedetomidine inhibition of aldosterone and cortisol secretion ([doi:10.12659/MSM.894728](https://doi.org/10.12659/MSM.894728)) -- in vitro human primary adrenocortical cells (two static sigmoidal Emax models).
+- Add Ahmad 2015 tetracycline in vitro sigmoid Emax net-growth-rate models ([doi:10.1186/s13028-015-0169-0](https://doi.org/10.1186/s13028-015-0169-0)) -- tetracycline-susceptible and tetracycline-resistant porcine commensal *Escherichia coli* (registers the covariate `CONC_TETRACYCLINE_MGL`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
