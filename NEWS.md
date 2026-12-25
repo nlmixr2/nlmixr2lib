@@ -2,9 +2,7 @@
 
 # development version
 
-- Add Zhang 2016 tilmicosin ([doi:10.3389/fmicb.2016.00385](https://doi.org/10.3389/fmicb.2016.00385)) -- healthy crossbred pigs after a single oral dose.
-
-- `ncaParamLabel()` now labels PKNCA's `mrt.last` code as MRT0-t instead of warning that the code is unknown.
+- Add Campbell 2016 atrazine PBPK for atrazine and its chlorotriazine metabolites (DIA, DEA, DACT) in rat and human ([doi:10.1093/toxsci/kfw014](https://doi.org/10.1093/toxsci/kfw014)) -- deterministic whole-body toxicokinetic model (rat and human-scaled files).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

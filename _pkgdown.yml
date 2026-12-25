@@ -1098,26 +1098,10 @@ navbar:
         href: articles/Saeheng_2024_atractylodesLancea.html
       - text: "AtractylodesLancea group2day28 (Saeheng 2024)"
         href: articles/Saeheng_2024_atractylodesLancea.html
-      - text: "Ava2c liquid (Armeni 2025)"
-        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
-      - text: "Ava2c solid (Armeni 2025)"
-        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
-      - text: "Ava2f liquid (Armeni 2025)"
-        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
-      - text: "Ava2f solid (Armeni 2025)"
-        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
-      - text: "Ava2fd liquid (Armeni 2025)"
-        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
-      - text: "Ava2fd solid (Armeni 2025)"
-        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
-      - text: "Ava2p liquid (Armeni 2025)"
-        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
-      - text: "Ava2p solid (Armeni 2025)"
-        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
-      - text: "Ava2pd liquid (Armeni 2025)"
-        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
-      - text: "Ava2pd solid (Armeni 2025)"
-        href: articles/Armeni_2025_oat_avenanthramides_avenacosides.html
+      - text: "Atrazine human pbpk (Campbell 2016)"
+        href: articles/Campbell_2016_atrazine.html
+      - text: "Atrazine rat pbpk (Campbell 2016)"
+        href: articles/Campbell_2016_atrazine.html
       - text: "Avadomide (Cheng 2021)"
         href: articles/Cheng_2021_avadomide.html
       - text: "Avadomide dlbcl (Abbiati 2021)"
@@ -15382,7 +15366,7 @@ articles:
   - articles/Campagne_2018_tacrolimus
   - articles/Campagne_2019_cyclophosphamide_mouse
   - articles/Campagne_2024_methotrexate
-  - articles/Campanile_2026_mRNA_antibodies_pbpk
+  - articles/Campbell_2016_atrazine
   - articles/Campbell_2023_chloroprene
   - articles/Campbell_2023_manganese
   - articles/Candelaria_2018_rituximab
