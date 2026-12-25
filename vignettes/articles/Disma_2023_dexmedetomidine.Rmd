@@ -273,6 +273,11 @@ nca_sim <- rxode2::rxSolve(mod_typical, events = nca_ev, returnType = "data.fram
   left_join(nca_subjects |> select(id, group), by = "id")
 
 conc_df <- nca_sim |>
+  # The 6000-minute tail is ~43 half-lives for the infant, where solver noise
+  # takes Cc slightly below zero on some rxode2 builds. PKNCA returns NaN for
+  # aucinf.obs from a profile holding a negative concentration, so floor it;
+  # the floor is a no-op when the solve stays positive.
+  mutate(Cc = pmax(Cc, 0)) |>
   filter(!is.na(Cc)) |>
   select(id, group, time, Cc)
 dose_df <- nca_subjects |>

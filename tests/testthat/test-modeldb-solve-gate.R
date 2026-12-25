@@ -911,12 +911,21 @@ test_that("the probe moves the dosed solve and its control to dop853 when liblso
   }
 })
 
-test_that("a model mixing an algebraic endpoint with ODE-state endpoints probes with the `first` form", {
+test_that("a model mixing an algebraic endpoint with ODE-state endpoints probes with the first form that solves", {
   skip_on_cran()
   skip_if_not_installed("rxode2")
-  r <- probeSolveModel("AlvarezJimenez_2016_scopolamine", nlmixr2lib::modeldb, useLinCmt = FALSE)
+  # rxode2 builds with the same version number differ in whether the `cmt` form
+  # solves for this model, so each form is tried alone to learn which do.
+  name <- "AlvarezJimenez_2016_scopolamine"
+  solves <- vapply(
+    .probeEventForms,
+    function(form) identical(probeSolveModel(name, nlmixr2lib::modeldb, useLinCmt = FALSE, forms = form)$status, "ok"),
+    logical(1)
+  )
+  expect_true(solves[["first"]])
+  r <- probeSolveModel(name, nlmixr2lib::modeldb, useLinCmt = FALSE)
   expect_identical(r$status, "ok")
-  expect_identical(r$eventForm, "first")
+  expect_identical(r$eventForm, .probeEventForms[solves][1])
   expect_gt(r$doseEffect, 0)
 })
 
