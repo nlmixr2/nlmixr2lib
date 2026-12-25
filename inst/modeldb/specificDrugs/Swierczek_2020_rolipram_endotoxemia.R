@@ -22,7 +22,7 @@ Swierczek_2020_rolipram_endotoxemia <- function() {
     "Erratum: Pharm Res. 2020;37(3):37. doi:10.1007/s11095-020-2764-7.",
     sep = " "
   )
-  vignette <- "Swierczek_2020_pde_inhibitors_endotoxemia_arthritis"
+  vignette <- "Swierczek_2020_pde_inhibitors_endotoxemia"
   units <- list(
     time = "min",
     dosing = "mg/kg",

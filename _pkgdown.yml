@@ -4082,6 +4082,8 @@ navbar:
         href: articles/Chung_2021_GC1118.html
       - text: "GNbAC1 (Cao 2013)"
         href: articles/Cao_2013_GNbAC1.html
+      - text: "GRMS55 endotoxemia (Swierczek 2020)"
+        href: articles/Swierczek_2020_pde_inhibitors_endotoxemia.html
       - text: "Ga68hadotatate (Siebinga 2023)"
         href: articles/Siebinga_2023_hadotatate.html
       - text: "Gabapentin (AlZubaydi 2024)"
@@ -8486,6 +8488,8 @@ navbar:
         href: articles/Facius_2018_roflumilast.html
       - text: "Roflumilast (Lahu 2010)"
         href: articles/Lahu_2010_roflumilast.html
+      - text: "Rolipram endotoxemia (Swierczek 2020)"
+        href: articles/Swierczek_2020_pde_inhibitors_endotoxemia.html
       - text: "Rolofylline (Stroh 2013)"
         href: articles/Stroh_2013_rolofylline.html
       - text: "Romidepsin rfu (Tompkins 2026)"
@@ -13757,6 +13761,7 @@ articles:
   - articles/Svensson_2020_rifampicin
   - articles/Swart_2004_lorazepam_midazolam
   - articles/Swartling_2022_cefotaxime
+  - articles/Swierczek_2020_pde_inhibitors_endotoxemia
   - articles/Swierczek_2023_dexamethasone
   - articles/Sy_2018_etirinotecanPegol
   - articles/Syvanen_2011_verapamil_rat

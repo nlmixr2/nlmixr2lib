@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Swierczek 2020 GRMS-55 and rolipram LPS-endotoxemia TNF-alpha PK/PD models ([doi:10.1007/s11095-019-2727-z](https://doi.org/10.1007/s11095-019-2727-z)) -- male Wistar rats; a modified indirect-response model in which an LPS-triggered, time-limited zero-order production of a TNF-alpha precursor, inhibited by the PDE inhibitor, feeds a four-compartment signal-transduction transit chain delivering plasma TNF-alpha. The companion (+/-)-lisofylline/pentoxifylline endotoxemia model and the three collagen-induced-arthritis disease-progression models from the same paper are held pending author clarification (their printed parameters do not reproduce the paper's own figures).
+
 - Add Steichert 2025 enalaprilat and the angiotensin II / angiotensin I ratio ([doi:10.3390/pharmaceutics17101345](https://doi.org/10.3390/pharmaceutics17101345)) -- healthy adults (PK/PD) and ACE-inhibitor-naive children with heart failure (PD).
 
 - Add Yao 2025 simnotrelvir, alone and with ritonavir ([doi:10.1128/aac.00614-25](https://doi.org/10.1128/aac.00614-25)) -- healthy Chinese adults (phase Ia) and, in the final model, adults with mild-to-moderate COVID-19.

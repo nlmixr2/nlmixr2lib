@@ -1,0 +1,314 @@
+---
+title: "PDE inhibitors in LPS endotoxemia -- GRMS-55 and rolipram TNF-alpha PK/PD (Swierczek 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PDE inhibitors in LPS endotoxemia -- GRMS-55 and rolipram TNF-alpha PK/PD (Swierczek 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>",
+                      fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+This vignette covers the two LPS-endotoxemia TNF-alpha PK/PD models from
+Swierczek 2020 whose published parameter values reproduce the paper's own
+Figure 6 curves:
+
+* `Swierczek_2020_GRMS55_endotoxemia` -- the PDE7 inhibitor GRMS-55 (Figure 6c).
+* `Swierczek_2020_rolipram_endotoxemia` -- the PDE4 reference inhibitor rolipram
+  (Figure 6d).
+
+```{r cite}
+grms <- rxode2::rxode(nlmixr2lib::readModelDb("Swierczek_2020_GRMS55_endotoxemia"))
+rol  <- rxode2::rxode(nlmixr2lib::readModelDb("Swierczek_2020_rolipram_endotoxemia"))
+```
+
+* Citation: `r grms$reference`
+* Article: <https://doi.org/10.1007/s11095-019-2727-z>
+* Erratum: <https://doi.org/10.1007/s11095-020-2764-7>
+
+The companion models from the same paper -- the (+/-)-lisofylline / pentoxifylline
+endotoxemia model and the three collagen-induced-arthritis (CIA)
+disease-progression models -- are **not** shipped here. Their printed parameters
+do not reproduce the paper's own figures (see *Companion models held pending
+author clarification*, below), so they are held on the extraction branch pending
+an author query rather than packaged.
+
+# Population
+
+Both models were fit to plasma TNF-alpha measured in male Wistar rats (8-12
+weeks) challenged with 1 mg/kg lipopolysaccharide (LPS) IV into the tail vein,
+with the PDE inhibitor co-administered IV at the LPS challenge (Swierczek 2020,
+"Endotoxemia model in rats" and Figure 6c/d). TNF-alpha was sampled at 30, 60,
+90, 120 and 180 min; n = 4 per group, each arm with its own LPS + vehicle
+control group. The basal plasma TNF-alpha R0 = 12.7 pg/mL is the mean of 4
+healthy male Wistar rats (Methods). Compound PK was estimated separately in
+healthy male Wistar rats and fixed during the PK/PD fit.
+
+The same information is available programmatically via `grms$population` and
+`rol$population`.
+
+# Model structure
+
+The PD structure is shared (Swierczek 2020 Eqs 9-12): the LPS challenge drives a
+zero-order production `kin` of a hypothetical TNF-alpha precursor, time-limited
+to the first `tlag` minutes after LPS, inhibited by the PDE inhibitor through an
+inhibitory `Imax` term (`Imax` fixed to 1). The precursor is removed first-order
+with rate `kout` and feeds a four-compartment signal-transduction transit chain
+(mean transit time `tau` per compartment) that delivers plasma TNF-alpha. Every
+pool starts at the healthy baseline R0 = 12.7 pg/mL.
+
+The two models differ only in the compound PK driving the inhibition:
+
+* GRMS-55: one-compartment IV with linear elimination (Eq 5), male-Wistar fit.
+* rolipram: two-compartment IV with linear elimination (Eqs 6-7), male-Wistar
+  fit.
+
+## Two readings of the published model
+
+Taken exactly as printed, the model does not reproduce Figure 6: the TNF-alpha
+peak comes out near 23 pg/mL against ~17,500 ng/L in the figure, roughly a
+factor of 1000 too small, and the precursor cannot fall after `tlag`. Two
+readings, each supported by the paper's own text, together reproduce all three
+LPS + vehicle control curves (GRMS-55 set, rolipram set, and the
+lisofylline/pentoxifylline set) to within a few percent, and are applied in the
+packaged models:
+
+1. **`kin` is in ng/mL/min, not the printed `ng L^-1 min^-1`.** Table III prints
+   `kin` with the unit `ng L^-1 min^-1`, but R0 is reported in pg/mL and the
+   TNF-alpha axis of Figure 6 is in ng/L (= pg/mL). At the printed numeric value
+   the production rate is a factor of 1000 too small to raise TNF-alpha to the
+   figure's thousands of ng/L; reading `kin` as ng/mL/min (i.e. multiplying the
+   printed value by 1000 to put it on the pg/mL/min basis of the states) brings
+   every vehicle peak onto the figure. The packaged `ini()` encodes
+   `lkin <- log(<printed value> * 1000)`.
+
+2. **Only production stops at `tlag`; first-order loss `kout` keeps acting.** The
+   Methods text states "`kin` is the time limited (from 0 to `tlag`) zero-order
+   rate constant of production". The packaged `model()` gates only the
+   production term with `prod_on <- (t < tlag_prod)`, leaving `-kout * precursor`
+   active for all time so the precursor can decline after `tlag`.
+
+The table below shows that these two readings reproduce the vehicle peak of each
+of the three endotoxemia control groups (digitised from Figure 6a-d), which is
+the evidence that the readings -- not the raw printed values -- describe the
+paper's own fit:
+
+| Control group (vehicle) | Packaged-reading peak | Figure 6 peak |
+|-------------------------|-----------------------|---------------|
+| GRMS-55 set (Fig 6c)    | ~10,940 pg/mL at ~81 min | ~10,900 at ~80 min |
+| rolipram set (Fig 6d)   | ~29,360 pg/mL at ~100 min | ~29,500 at ~100 min |
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Swierczek_2020_GRMS55_endotoxemia.R` and
+`inst/modeldb/specificDrugs/Swierczek_2020_rolipram_endotoxemia.R`. The tables
+below collect them for review. CV% in the source is the precision of the
+estimate (RSE), not between-subject variability.
+
+### GRMS-55 (Table II male Wistar; Table III GRMS-55 column)
+
+| `ini()` parameter | Value | Source location |
+|-------------------|-------|-----------------|
+| `lvc`         | fixed(log(1.59))        | Table II, V(GRMS-55) = 1.59 (CV 9.2%) |
+| `lcl`         | fixed(log(0.051))       | Table II, Clt(GRMS-55) = 0.051 L/min/kg (CV 6.4%; erratum units) |
+| `lkin`        | log(0.809 * 1000)       | Table III, kin = 0.809 (CV 18.5%); reading 1 above |
+| `lkout`       | log(0.059)              | Table III, kout = 0.059 (CV 41.5%) |
+| `ltlag_prod`  | log(57.1)               | Table III, tlag = 57.1 (CV 19.5%) |
+| `lmtt`        | log(8.0)                | Table III, tau = 8.0 (CV 27.7%) |
+| `lic50`       | log(1.06)               | Table III, IC50 = 1.06 (CV 77.3%) |
+| `imax`        | fixed(1)                | Table III footnote, Imax fixed to 1 |
+| `lrbase`      | fixed(log(12.7))        | Methods, R0 = 12.7 pg/mL |
+| `propSd`      | fixed(0)                | No residual-error magnitude reported (ADAPT WLS) |
+
+### rolipram (Table II male Wistar; Table III rolipram column)
+
+| `ini()` parameter | Value | Source location |
+|-------------------|-------|-----------------|
+| `lvc`         | fixed(log(0.58))        | Table II, V1(ROL) = 0.58 (CV 11.6%) |
+| `lcl`         | fixed(log(0.037))       | Table II, Clt(ROL) = 0.037 L/min/kg (CV 2.6%; erratum units) |
+| `lq`          | fixed(log(0.021))       | Table II, Cld(ROL) = 0.021 L/min/kg (CV 16.0%; erratum units) |
+| `lvp`         | fixed(log(0.28))        | Table II, V2(ROL) = 0.28 (CV 10.0%) |
+| `lkin`        | log(1.83 * 1000)        | Table III, kin = 1.83 (CV 23.31%); reading 1 above |
+| `lkout`       | log(0.031)              | Table III, kout = 0.031 (CV 10.2%) |
+| `ltlag_prod`  | log(48.6)               | Table III, tlag = 48.6 (CV 15.1%) |
+| `lmtt`        | log(12.0)               | Table III, tau = 12.0 (CV 10.2%) |
+| `lic50`       | log(0.36)               | Table III, IC50 = 0.36 (CV 18.9%) |
+| `imax`        | fixed(1)                | Table III footnote, Imax fixed to 1 |
+| `lrbase`      | fixed(log(12.7))        | Methods, R0 = 12.7 pg/mL |
+| `propSd`      | fixed(0)                | No residual-error magnitude reported (ADAPT WLS) |
+
+## Dimensional analysis
+
+Time is in minutes; TNF-alpha states are in pg/mL; compound concentration `Cc`
+is in mg/L. The left-hand side of each ODE must equal `[state units] / min`.
+
+| Term | Units of each factor | Product (= LHS) |
+|------|----------------------|-----------------|
+| `prod_on * kin * (1 - imax*Cc/(ic50+Cc))` | (unitless)*(pg/mL/min)*(unitless) | pg/mL/min = d/dt(precursor1) |
+| `kout * precursor1` | (1/min)*(pg/mL) | pg/mL/min = d/dt(precursor1) |
+| `(precursor1 - transit1) / mtt` | (pg/mL)/(min) | pg/mL/min = d/dt(transit1) |
+| `(transit4 - tnf) / mtt` | (pg/mL)/(min) | pg/mL/min = d/dt(tnf) |
+| `kel * central` (kel = cl/vc) | ((L/min/kg)/(L/kg))*(mg/kg) | mg/kg/min = d/dt(central) |
+| `Cc = central / vc` | (mg/kg)/(L/kg) | mg/L |
+
+# Simulation -- replicate Figure 6c/6d
+
+The simulation below solves each model deterministically (no between-subject
+variability, `propSd` fixed to 0) for two arms: the LPS + vehicle control (no
+compound dose, so `Cc = 0` and the inhibition term is 1), and the LPS + drug arm
+(the compound given as an IV bolus into `central` at the LPS challenge). TNF-alpha
+is followed over the 180-min sampling window.
+
+```{r simulate}
+solve_arms <- function(mod, dose, tmax = 180) {
+  times <- seq(0, tmax, by = 0.5)
+  veh  <- rxode2::rxSolve(mod, rxode2::et(times), returnType = "data.frame")
+  drug <- rxode2::rxSolve(
+    mod,
+    rxode2::et(amt = dose, cmt = "central", time = 0) |> rxode2::et(times),
+    returnType = "data.frame"
+  )
+  dplyr::bind_rows(
+    dplyr::mutate(veh,  arm = "LPS + vehicle"),
+    dplyr::mutate(drug, arm = "LPS + drug")
+  )
+}
+
+sim_grms <- solve_arms(grms, dose = 20)   # GRMS-55 20 mg/kg IV
+sim_rol  <- solve_arms(rol,  dose = 5)    # rolipram 5 mg/kg IV
+
+peak <- function(df, which_arm) {
+  d <- df[df$arm == which_arm, ]
+  d[which.max(d$tnf), c("time", "tnf")]
+}
+```
+
+```{r peaks-table, echo = FALSE}
+tibble::tribble(
+  ~Model, ~Arm, ~`Peak TNF (pg/mL)`, ~`Peak time (min)`, ~`Figure 6`,
+  "GRMS-55", "LPS + vehicle", round(peak(sim_grms, "LPS + vehicle")$tnf), peak(sim_grms, "LPS + vehicle")$time, "~10,900 @ ~80",
+  "GRMS-55", "LPS + drug (20 mg/kg)", round(peak(sim_grms, "LPS + drug")$tnf), peak(sim_grms, "LPS + drug")$time, "~3,800 @ ~90",
+  "rolipram", "LPS + vehicle", round(peak(sim_rol, "LPS + vehicle")$tnf), peak(sim_rol, "LPS + vehicle")$time, "~29,500 @ ~100",
+  "rolipram", "LPS + drug (5 mg/kg)", round(peak(sim_rol, "LPS + drug")$tnf), peak(sim_rol, "LPS + drug")$time, "~5,700 @ ~100"
+) |>
+  knitr::kable(caption = "Packaged-model peaks vs digitised Figure 6c/6d.")
+```
+
+```{r figure-6c}
+ggplot(sim_grms, aes(time, tnf, colour = arm)) +
+  geom_line() +
+  labs(x = "Time post-LPS (min)", y = "TNF-alpha (pg/mL)", colour = NULL,
+       title = "Figure 6c -- GRMS-55 (20 mg/kg IV) in LPS endotoxemia",
+       caption = "Replicates Figure 6c of Swierczek 2020.")
+```
+
+```{r figure-6d}
+ggplot(sim_rol, aes(time, tnf, colour = arm)) +
+  geom_line() +
+  labs(x = "Time post-LPS (min)", y = "TNF-alpha (pg/mL)", colour = NULL,
+       title = "Figure 6d -- rolipram (5 mg/kg IV) in LPS endotoxemia",
+       caption = "Replicates Figure 6d of Swierczek 2020.")
+```
+
+# Structural checks
+
+These checks are deterministic solves of the packaged typical-value models, so
+they are pinned tightly. A mis-transcribed `kin` unit (the factor-of-1000 reading
+above) or a wrong `kout`/`tlag` would move a vehicle peak far enough to break
+them.
+
+```{r checks}
+grms_veh  <- peak(sim_grms, "LPS + vehicle")$tnf
+grms_drug <- peak(sim_grms, "LPS + drug")$tnf
+rol_veh   <- peak(sim_rol,  "LPS + vehicle")$tnf
+rol_drug  <- peak(sim_rol,  "LPS + drug")$tnf
+
+stopifnot(
+  # Vehicle peaks reproduce the digitised Figure 6c/6d control curves.
+  abs(grms_veh - 10900) / 10900 < 0.05,
+  abs(rol_veh  - 29500) / 29500 < 0.05,
+  # rolipram drug arm reproduces Figure 6d within digitisation error.
+  abs(rol_drug - 5700) / 5700 < 0.15,
+  # GRMS-55 drug arm: the printed IC50 = 1.06 mg/L over-inhibits relative to the
+  # paper's own drawn curve. The gap is pinned as a ratio band against the
+  # digitised Figure 6c drug peak (~3,800 pg/mL): the packaged model sits at
+  # ~0.57x. A corrected IC50 (or a corrected drug-arm PK) turns this check red.
+  grms_drug / 3800 > 0.50,
+  grms_drug / 3800 < 0.65
+)
+```
+
+The baseline hold -- with no LPS production the states stay at R0 -- is implicit
+in the structure: at `t >= tlag` production stops, and there is no mechanism to
+move the pools away from R0 before `tlag` other than the LPS-driven `kin` term.
+
+# Assumptions and deviations
+
+* **Two readings of the published model.** The packaged models apply the two
+  readings documented above (kin in ng/mL/min; production-only `tlag`). Both are
+  supported by the paper's own text and are pinned three times over by the three
+  LPS + vehicle control curves of Figure 6. They are reinterpretations of the
+  printed Table III units / Eq 9 gating, not of the estimated numeric values,
+  which are preserved verbatim.
+
+* **Erratum units.** The Table II clearances are read in L/min/kg per the
+  erratum (Pharm Res 2020;37(3):37), which corrects the Table II clearance units
+  and relabels V1 as "volume of the central compartment". The packaged `ini()`
+  comments cite the erratum units.
+
+* **GRMS-55 drug-arm gap (pinned).** With the plain one-compartment male-Wistar
+  PK and the printed IC50 = 1.06 mg/L (CV 77.3%, the least precise parameter in
+  Table III), the GRMS-55 drug arm predicts a TNF-alpha peak of ~2,160 pg/mL
+  against the ~3,800 pg/mL drug peak drawn in Figure 6c -- the model
+  over-inhibits by roughly a factor of 1.75 (ratio ~0.57). The structural check
+  above pins this gap as a ratio band so a corrected value turns red. This is an
+  author-query item (see below); the package encodes the printed values and does
+  not tune IC50 to match the figure.
+
+* **Deterministic typical-value model.** The fits used ADAPT weighted least
+  squares on typical values; no IIV and no residual-error magnitude are reported.
+  `propSd` is `fixed(0)` and no `eta` terms are included. Downstream users who
+  refit on real data should supply their own residual structure.
+
+* **Imax fixed to 1.** The inhibitory `Imax` was fixed to 1 in the paper (Table
+  III footnote); `ini()` carries `imax <- fixed(1)`.
+
+* **DDE approximation of the signal-transduction delay.** The precursor-to-plasma
+  delay is encoded as a four-compartment transit chain (mean transit time `tau`
+  per compartment) rather than an explicit delay, matching the paper's own
+  signal-transduction compartment description (Eqs 10-12).
+
+## Companion models held pending author clarification
+
+The same paper reports four further models that are **not** shipped here, because
+no reading of the printed parameters reproduces the paper's own figures. They are
+held on the extraction branch and recorded in the author-query register:
+
+* **(+/-)-lisofylline / pentoxifylline endotoxemia** (Fig 6a/6b). The vehicle
+  curves reproduce with the two readings above, but the drug arms miss Figure
+  6a/6b by 1.2-3.4x. The miss traces to the upstream interconversion PK
+  (Swierczek 2017, Naunyn Schmiedebergs Arch Pharmacol 390:1047-1059), whose
+  Table 2 values do not reproduce that paper's own Figure 4b (LSF 80 mg/kg:
+  ~10.7 / 0.18 mg/L predicted at 15 / 60 min against ~45 / ~10 observed).
+
+* **Three collagen-induced-arthritis (CIA) disease-progression models** (GRMS-55,
+  rolipram, (+/-)-LSF; Fig 6e/6f, Eqs 21-25, Table IV). Taken literally the
+  vehicle paw-swelling curve peaks at ~1.39-1.46 against ~1.87-1.89 in the
+  figure, and no reading consistent with the published equations closes the gap.
+  The CIA output would need a new `paw_swelling` canonical, which is registered
+  only when these models ship.
+
+The author-query items (endotoxemia `kin` units, the GRMS-55 drug-arm gap, the
+Swierczek 2017 LSF/PTX PK, the CIA kinetics unit / clock / growth questions, and
+the Table IV (+/-)-LSF IC50 that duplicates the Table III GRMS-55 entry) are
+recorded for correspondence with the authors.
