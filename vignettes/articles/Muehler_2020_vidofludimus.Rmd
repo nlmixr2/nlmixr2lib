@@ -1,0 +1,733 @@
+---
+title: "Vidofludimus (Muehler 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vidofludimus (Muehler 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+
+mod_fn <- readModelDb("Muehler_2020_vidofludimus")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+# Model and source
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [Eur J Drug Metab Pharmacokinet 45(5):557-573 (2020)](https://doi.org/10.1007/s13318-020-00623-7)
+* Full text: [PMC7511286](https://pmc.ncbi.nlm.nih.gov/articles/PMC7511286/)
+
+# Population
+
+Muehler et al. (2020) evaluated the safety, tolerability, and pharmacokinetics of
+oral vidofludimus calcium (IMU-838, tablets of 10, 15, and 20 mg) in two phase 1
+clinical trials in healthy Caucasian male subjects aged 18-55 years with BMI
+18-30 kg/m2 (Table 1 of the source article):
+
+* **Study 1 (SAD):** 12 healthy male subjects in an open-label, partial parallel
+  group design. Group 1 (n = 6) received single fasted doses of 10 and 30 mg and
+  a single fed dose of 10 mg; Group 2 (n = 6) received single fasted doses of 20
+  and 40 mg (one subject withdrew after period 1, leaving n = 5 at 40 mg).
+* **Study 2 (MAD):** 52 healthy male subjects in a double-blind,
+  placebo-controlled, parallel group design receiving once-daily fasted doses
+  for 14 days (Days 0-13): Group 1 (12 active at 30 mg, 4 placebo), Group 2
+  (12 active at 40 mg, 4 placebo), and Group 3 (4 placebo/placebo, 8
+  placebo-pre-dosed/50 mg, and 8 pre-dosed with 25 mg QD for 6 days followed by
+  50 mg QD).
+
+The preliminary structural population PK model was fitted in SAS 9.4 (SAS/STAT
+15.1, `PROC NLMIXED` with `CMPTMODEL`) to plasma concentrations collected after
+fasted, non-pre-dosed administrations (44 active-drug subjects: 12 SAD and 32
+MAD [12 at 30 mg, 12 at 40 mg, 8 at 50 mg without pre-dosing]). Fed 10 mg SAD
+observations and pre-dosed MAD observations were excluded, MAD outliers were
+retained, and concentrations below the LLOQ (0.100 ug/mL) were treated as
+left-censored. Across the included active cohorts in Table 1, age ranged from 19
+to 55 years, weight from 61.0 to 115.3 kg, height from 163 to 204 cm, and BMI
+from 18.6 to 29.8 kg/m2 (0% female, 100% Caucasian). No covariate effects were
+evaluated at this preliminary stage.
+
+The same population metadata are available programmatically via
+`rxode2::rxode(readModelDb("Muehler_2020_vidofludimus"))$population`.
+
+# Source trace
+
+Every parameter estimate and structural equation in
+`inst/modeldb/specificDrugs/Muehler_2020_vidofludimus.R` is traced to the
+published paper below.
+
+| Equation / parameter | Model value | Source value (%RSE) | Source location |
+|---|---|---|---|
+| `lcl` (CL/F) | `log(4.47 * 60 / 1000)` = `log(0.2682)` L/h | 4.47 mL/min (3.01%) | Table 7 (base model) |
+| `lq` (Q/F) | `log(6.15 * 60 / 1000)` = `log(0.369)` L/h | 6.15 mL/min (8.42%) | Table 7 (base model) |
+| `lvc` (V1/F) | `log(2.98)` L | 2.98 L (17.3%) | Table 7 (base model) |
+| `lvp` (V2/F) | `log(6.31)` L | 6.31 L (4.90%) | Table 7 (base model) |
+| `lka` (ka) | `log(0.15)` 1/h | 0.15 h^-1 (15.6%) | Table 7 (base model) |
+| `etalcl` (IIV on CL/F) | `log(0.208^2 + 1)` = 0.04235 | 20.8% CV (11.0%) | Table 7 & Eq. 4 |
+| `etalvc` (IIV on V1/F) | `log(0.494^2 + 1)` = 0.21836 | 49.4% CV (13.3%) | Table 7 & Eq. 4 |
+| `cov(etalcl, etalvc)` | `0.387 * sqrt(0.04235 * 0.21836)` = 0.03722 | corr = 0.387 (36.6%) | Table 7 & Eq. 4 |
+| `expSd` (residual error) | `sqrt(log(0.416^2 + 1))` = 0.39955 | 41.6% CV (2.04%) | Table 7 & Eq. 5 |
+| `kel = cl / vc` | Derived (0.0900 1/h) | k10 = 0.0901 h^-1 (17.1%) | Eq. 1 & Table 7 |
+| `k12 = q / vc` | Derived (0.1238 1/h) | k12 = 0.124 h^-1 (14.3%) | Eq. 2 & Table 7 |
+| `k21 = q / vp` | Derived (0.0585 1/h) | k21 = 0.0584 h^-1 (10.6%) | Eq. 3 & Table 7 |
+| `t1/2 alpha`, `t1/2 beta` | Derived (2.76 h, 33.1 h) | 2.76 h (11.5%), 33.1 h (3.92%) | Methods & Table 7 |
+| Two-compartment ODEs | `depot -> central <-> peripheral1` | Schematic | Methods & Fig. 1 |
+| `Cc ~ lnorm(expSd)` | `Y = IPRED * exp(eps)` | Exponential error | Methods & Eq. 5 |
+
+# Virtual cohort
+
+Original individual-level data are not publicly available. Because the published
+structural model contains no covariates, virtual subjects differ only through
+their correlated log-normal random effects on `CL/F` and `V1/F` and their
+exponential residual error. We simulate 100 virtual subjects per dose group for
+both the SAD study (10, 20, 30, and 40 mg single fasted doses, sampled through
+168 h) and the MAD study (30, 40, and 50 mg once daily for 14 days, sampled on
+Day 0, trough days, Day 13 through 72 h post-dose, and Day 23 at 240 h
+post-last-dose = 552 h).
+
+```{r cohort}
+set.seed(20200502)
+
+n_per_arm <- 100L
+
+sad_times <- c(
+  0, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24,
+  36, 48, 60, 72, 96, 120, 168
+)
+
+make_sad_cohort <- function(n, dose_mg, id_offset = 0L) {
+  trt <- paste0(dose_mg, " mg")
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = as.numeric(dose_mg),
+    evid = 1L,
+    cmt = "depot",
+    ii = 0,
+    addl = 0L,
+    dose_mg = as.numeric(dose_mg),
+    treatment = trt
+  )
+  obs <- tidyr::crossing(id = ids, time = sad_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      ii = 0,
+      addl = 0L,
+      dose_mg = as.numeric(dose_mg),
+      treatment = trt
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+sad_doses <- c(10, 20, 30, 40)
+events_sad <- dplyr::bind_rows(
+  lapply(seq_along(sad_doses), function(i) {
+    make_sad_cohort(
+      n = n_per_arm,
+      dose_mg = sad_doses[i],
+      id_offset = (i - 1L) * n_per_arm
+    )
+  })
+)
+stopifnot(!anyDuplicated(unique(events_sad[, c("id", "time", "evid")])))
+
+# MAD sampling grid: Day 0 (0-24 h), daily peaks/troughs on Days 1-12 for Fig. 7
+# sawtooth and Fig. 5 troughs, Day 13 profile (312-384 h), and Day 23 (552 h).
+mad_times <- sort(unique(c(
+  0, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24,
+  seq(24, 288, by = 24),
+  seq(30, 294, by = 24),
+  312 + c(0, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24, 36, 48, 72, 240)
+)))
+
+make_mad_cohort <- function(n, dose_mg, id_offset = 0L) {
+  trt <- paste0(dose_mg, " mg QD")
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = as.numeric(dose_mg),
+    evid = 1L,
+    cmt = "depot",
+    ii = 24,
+    addl = 13L,
+    dose_mg = as.numeric(dose_mg),
+    treatment = trt
+  )
+  obs <- tidyr::crossing(id = ids, time = mad_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      ii = 0,
+      addl = 0L,
+      dose_mg = as.numeric(dose_mg),
+      treatment = trt
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+mad_doses <- c(30, 40, 50)
+events_mad <- dplyr::bind_rows(
+  lapply(seq_along(mad_doses), function(i) {
+    make_mad_cohort(
+      n = n_per_arm,
+      dose_mg = mad_doses[i],
+      id_offset = (i - 1L) * n_per_arm
+    )
+  })
+)
+stopifnot(!anyDuplicated(unique(events_mad[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We verify the derived micro-constants and macro half-lives from the typical
+parameters against Table 7, and run both stochastic (IIV + residual error) and
+typical-value (`zeroRe()`) simulations for the SAD and MAD regimens.
+
+```{r simulate}
+# Deterministic check of derived rate constants and half-lives (Table 7)
+cl_tv <- 4.47 * 60 / 1000
+q_tv <- 6.15 * 60 / 1000
+vc_tv <- 2.98
+vp_tv <- 6.31
+k10_tv <- cl_tv / vc_tv
+k12_tv <- q_tv / vc_tv
+k21_tv <- q_tv / vp_tv
+ksum_tv <- k10_tv + k12_tv + k21_tv
+disc_tv <- sqrt(ksum_tv^2 - 4 * k10_tv * k21_tv)
+alpha_tv <- (ksum_tv + disc_tv) / 2
+beta_tv <- (ksum_tv - disc_tv) / 2
+thalf_alpha_tv <- log(2) / alpha_tv
+thalf_beta_tv <- log(2) / beta_tv
+
+stopifnot(
+  abs(k10_tv - 0.0901) / 0.0901 < 0.005,
+  abs(k12_tv - 0.124) / 0.124 < 0.005,
+  abs(k21_tv - 0.0584) / 0.0584 < 0.005,
+  abs(thalf_alpha_tv - 2.76) / 2.76 < 0.005,
+  abs(thalf_beta_tv - 33.1) / 33.1 < 0.005
+)
+
+derived_check <- tibble::tibble(
+  Parameter = c("k10 (1/h)", "k12 (1/h)", "k21 (1/h)", "t1/2 alpha (h)", "t1/2 beta (h)"),
+  Published = c(0.0901, 0.124, 0.0584, 2.76, 33.1),
+  Model_derived = round(c(k10_tv, k12_tv, k21_tv, thalf_alpha_tv, thalf_beta_tv), 4)
+) |>
+  dplyr::rename("Model derived" = Model_derived)
+knitr::kable(
+  derived_check,
+  caption = "Verification of derived micro-constants and macro half-lives against Table 7."
+)
+
+# Stochastic simulations (IIV + exponential residual error)
+sim_sad <- rxode2::rxSolve(
+  mod_ui,
+  events = events_sad,
+  keep = c("treatment", "dose_mg")
+) |>
+  as.data.frame()
+
+sim_mad <- rxode2::rxSolve(
+  mod_ui,
+  events = events_mad,
+  keep = c("treatment", "dose_mg")
+) |>
+  as.data.frame()
+
+# Non-negativity guard (allowing numeric solver noise floor)
+stopifnot(
+  all(sim_sad$Cc >= -1e-6 * max(sim_sad$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_mad$Cc >= -1e-6 * max(sim_mad$Cc, na.rm = TRUE), na.rm = TRUE)
+)
+
+# Typical-value simulations (zeroRe) for mean/typical profile figures
+mod_typ <- mod_ui |> rxode2::zeroRe()
+
+events_sad_typ <- dplyr::bind_rows(
+  lapply(seq_along(sad_doses), function(i) {
+    make_sad_cohort(n = 1L, dose_mg = sad_doses[i], id_offset = i - 1L)
+  })
+)
+sim_sad_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_sad_typ,
+  keep = c("treatment", "dose_mg")
+) |>
+  as.data.frame()
+
+events_mad_typ <- dplyr::bind_rows(
+  lapply(seq_along(mad_doses), function(i) {
+    make_mad_cohort(n = 1L, dose_mg = mad_doses[i], id_offset = i - 1L)
+  })
+)
+sim_mad_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_mad_typ,
+  keep = c("treatment", "dose_mg")
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 2: SAD plasma concentration-time profiles (0-24 h)
+
+```{r figure-2}
+# Replicates Figure 2 of Muehler et al. (2020): typical fasted SAD profiles up to 24 h.
+sad_24 <- sim_sad_typ |>
+  dplyr::filter(time <= 24) |>
+  dplyr::mutate(treatment = factor(treatment, levels = paste0(sad_doses, " mg")))
+
+ggplot(sad_24, aes(x = time, y = Cc, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 1.6) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma vidofludimus concentration (ug/mL)",
+    color = "SAD dose",
+    title = "Figure 2 - Typical SAD concentration-time profiles (0-24 h, linear)",
+    caption = "Replicates Figure 2 (left panel) of Muehler et al. (2020)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4 and Figure 5: MAD profiles (Day 0, Day 13, and daily troughs)
+
+```{r figure-4-5}
+# Replicates Figure 4 (Day 0 and Day 13 profiles) and Figure 5 (daily troughs) of Muehler et al. (2020).
+mad_d0 <- sim_mad_typ |>
+  dplyr::filter(time <= 24) |>
+  dplyr::mutate(
+    day_panel = "Day 0 (0-24 h)",
+    rel_time = time
+  )
+mad_d13 <- sim_mad_typ |>
+  dplyr::filter(time >= 312, time <= 384) |>
+  dplyr::mutate(
+    day_panel = "Day 13 (0-72 h post-dose)",
+    rel_time = time - 312
+  )
+mad_profiles <- dplyr::bind_rows(mad_d0, mad_d13) |>
+  dplyr::mutate(treatment = factor(treatment, levels = paste0(mad_doses, " mg QD")))
+
+ggplot(mad_profiles, aes(x = rel_time, y = Cc, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 1.4) +
+  facet_wrap(~day_panel, scales = "free") +
+  labs(
+    x = "Time after dose (h)",
+    y = "Plasma vidofludimus concentration (ug/mL)",
+    color = "MAD regimen",
+    title = "Figure 4 - Typical MAD concentration-time profiles on Day 0 and Day 13",
+    caption = "Replicates Figure 4 (linear panels) of Muehler et al. (2020)."
+  ) +
+  theme_bw()
+
+mad_troughs <- sim_mad_typ |>
+  dplyr::filter(time %in% seq(0, 336, by = 24)) |>
+  dplyr::mutate(
+    study_day = time / 24,
+    treatment = factor(treatment, levels = paste0(mad_doses, " mg QD"))
+  )
+
+ggplot(mad_troughs, aes(x = study_day, y = Cc, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 1.8) +
+  scale_x_continuous(breaks = seq(0, 14, by = 2)) +
+  labs(
+    x = "Study day",
+    y = "Trough plasma concentration (ug/mL)",
+    color = "MAD regimen",
+    title = "Figure 5 - Typical MAD trough concentration-time profiles",
+    caption = "Replicates Figure 5 of Muehler et al. (2020); steady state reached within ~6-8 days."
+  ) +
+  theme_bw()
+```
+
+## Figure 6: SAD visual predictive check (0-168 h)
+
+In Figures 6 and 7 of Muehler et al. (2020), the green line shows the median
+predicted concentration and the red curves show the 2.5th and 97.5th percentiles
+of the predictive interval (incorporating both inter-individual variability and
+the exponential residual error, `sim` in `rxSolve`).
+
+```{r figure-6}
+# Replicates Figure 6 of Muehler et al. (2020): SAD 95% predictive interval (0-168 h).
+vpc_sad <- sim_sad |>
+  dplyr::filter(time >= 0.5) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q025 = stats::quantile(sim, 0.025, na.rm = TRUE),
+    Q500 = stats::quantile(sim, 0.500, na.rm = TRUE),
+    Q975 = stats::quantile(sim, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(treatment = factor(treatment, levels = paste0(sad_doses, " mg")))
+
+ggplot(vpc_sad, aes(x = time, y = Q500)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), fill = "#d95f02", alpha = 0.20) +
+  geom_line(aes(y = Q025), color = "#d95f02", linewidth = 0.5) +
+  geom_line(aes(y = Q975), color = "#d95f02", linewidth = 0.5) +
+  geom_line(color = "#1b9e77", linewidth = 0.9) +
+  geom_hline(yintercept = 0.1, linetype = "dashed", color = "grey40") +
+  facet_wrap(~treatment) +
+  scale_y_log10(limits = c(0.004, 20)) +
+  scale_x_continuous(breaks = seq(0, 168, by = 24)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma vidofludimus concentration (ug/mL)",
+    title = "Figure 6 - SAD predictive interval (median and 2.5th-97.5th percentiles)",
+    caption = "Replicates Figure 6 of Muehler et al. (2020); dashed line = assay LLOQ (0.1 ug/mL)."
+  ) +
+  theme_bw()
+```
+
+## Figure 7: MAD visual predictive check (0-552 h)
+
+```{r figure-7}
+# Replicates Figure 7 of Muehler et al. (2020): MAD 95% predictive interval (0-552 h).
+vpc_mad <- sim_mad |>
+  dplyr::filter(time >= 0.5) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q025 = stats::quantile(sim, 0.025, na.rm = TRUE),
+    Q500 = stats::quantile(sim, 0.500, na.rm = TRUE),
+    Q975 = stats::quantile(sim, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(treatment = factor(treatment, levels = paste0(mad_doses, " mg QD")))
+
+ggplot(vpc_mad, aes(x = time, y = Q500)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), fill = "#d95f02", alpha = 0.20) +
+  geom_line(aes(y = Q025), color = "#d95f02", linewidth = 0.5) +
+  geom_line(aes(y = Q975), color = "#d95f02", linewidth = 0.5) +
+  geom_line(color = "#1b9e77", linewidth = 0.8) +
+  geom_hline(yintercept = 0.1, linetype = "dashed", color = "grey40") +
+  facet_wrap(~treatment) +
+  scale_y_log10(limits = c(0.004, 40)) +
+  scale_x_continuous(breaks = seq(0, 504, by = 72)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma vidofludimus concentration (ug/mL)",
+    title = "Figure 7 - MAD predictive interval (median and 2.5th-97.5th percentiles)",
+    caption = "Replicates Figure 7 of Muehler et al. (2020); dashed line = assay LLOQ (0.1 ug/mL)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` on individual predicted
+plasma concentrations (`Cc`) for both the SAD cohorts (0-168 h and 0-24 h) and
+the MAD cohorts (Day 0: 0-24 h; Day 13 steady-state dosing interval: 312-336 h;
+and Day 13 washout: 312-552 h for terminal half-life and `AUC0-72`).
+
+```{r pknca}
+# --- SAD PKNCA ---
+sim_sad_nca <- sim_sad |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (extravascular pre-dose Cc = 0)
+sim_sad_nca <- dplyr::bind_rows(
+  sim_sad_nca,
+  sim_sad_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sad_df <- events_sad |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sad_obj <- PKNCA::PKNCAconc(
+  sim_sad_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_sad_obj <- PKNCA::PKNCAdose(
+  dose_sad_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sad <- data.frame(
+  start = 0,
+  end = 168,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_sad <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sad_obj, dose_sad_obj, intervals = intervals_sad)
+)
+
+# --- MAD PKNCA ---
+sim_mad_nca <- sim_mad |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_mad_nca <- dplyr::bind_rows(
+  sim_mad_nca,
+  sim_mad_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+# Expand the 14 daily doses explicitly for PKNCAdose
+dose_mad_df <- events_mad |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, amt, treatment) |>
+  tidyr::crossing(time = seq(0, 312, by = 24))
+
+conc_mad_obj <- PKNCA::PKNCAconc(
+  sim_mad_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_mad_obj <- PKNCA::PKNCAdose(
+  dose_mad_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_mad <- data.frame(
+  start = c(0, 312, 312),
+  end = c(24, 336, 552),
+  cmax = c(TRUE, TRUE, FALSE),
+  tmax = c(FALSE, TRUE, FALSE),
+  auclast = c(TRUE, TRUE, FALSE),
+  half.life = c(FALSE, FALSE, TRUE)
+)
+
+nca_mad <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_mad_obj, dose_mad_obj, intervals = intervals_mad)
+)
+```
+
+## Comparison against published NCA
+
+Tables 3 and 4 of Muehler et al. (2020) report observed geometric mean NCA
+parameters (median for `Tmax`) in the SAD and MAD studies. Below we compare the
+simulated cohort medians from `PKNCA` directly against the published values
+using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare_sad}
+published_sad <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~auclast, ~aucinf.obs, ~half.life,
+  "10 mg",    1.527, 3.17,   35.749,   41.010,     26.613,
+  "20 mg",    3.374, 4.00,   72.973,   79.023,     28.039,
+  "30 mg",    4.943, 5.33,  129.785,  137.617,     39.422,
+  "40 mg",    7.856, 3.40,  180.809,  191.565,     41.444
+)
+
+cmp_sad <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sad,
+  reference = published_sad,
+  by = "treatment",
+  units = c(
+    cmax = "ug/mL",
+    tmax = "h",
+    auclast = "ug*h/mL",
+    aucinf.obs = "ug*h/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sad,
+  caption = paste(
+    "Study 1 (SAD, fasted): simulated PKNCA medians vs. published geometric means",
+    "(median for Tmax) from Table 3 of Muehler et al. (2020).",
+    attr(cmp_sad, "footnote")
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca_compare_mad}
+# Combine Day 13 dosing-interval parameters (312-336 h; PKNCA reports tmax relative to
+# interval start = Day 13 dose) and Day 13 washout half-life (312-552 h).
+mad_res_df <- as.data.frame(nca_mad$result)
+mad_d13_long <- dplyr::bind_rows(
+  mad_res_df |>
+    dplyr::filter(start == 312, end == 336, PPTESTCD %in% c("cmax", "tmax", "auclast")),
+  mad_res_df |>
+    dplyr::filter(start == 312, end == 552, PPTESTCD == "half.life")
+)
+
+published_mad_d13 <- tibble::tribble(
+  ~treatment,  ~cmax,  ~tmax, ~auclast, ~half.life,
+  "30 mg QD",   6.543, 3.00,  100.294,  30.414,
+  "40 mg QD",  10.911, 3.00,  158.686,  28.566,
+  "50 mg QD",  10.841, 2.00,  167.254,  29.682
+)
+
+cmp_mad <- nlmixr2lib::ncaComparisonTable(
+  simulated = mad_d13_long,
+  reference = published_mad_d13,
+  by = "treatment",
+  units = c(
+    cmax = "ug/mL",
+    tmax = "h",
+    auclast = "ug*h/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_mad,
+  caption = paste(
+    "Study 2 (MAD, Day 13 fasted, non-pre-dosed): simulated PKNCA medians vs.",
+    "published geometric means (median for Tmax; AUClast = AUC0-24) from Table 4",
+    "of Muehler et al. (2020).",
+    attr(cmp_mad, "footnote")
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Accumulation ratios (Day 13 / Day 0 for AUC0-24 and Cmax)
+mad_accum <- mad_res_df |>
+  dplyr::filter(
+    (start == 0 & end == 24) | (start == 312 & end == 336),
+    PPTESTCD %in% c("auclast", "cmax")
+  ) |>
+  dplyr::mutate(day = ifelse(start == 0, "d0", "d13")) |>
+  dplyr::select(treatment, id, PPTESTCD, day, PPORRES) |>
+  tidyr::pivot_wider(names_from = day, values_from = PPORRES) |>
+  dplyr::mutate(ratio = d13 / d0) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(sim_median = stats::median(ratio, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = sim_median) |>
+  dplyr::mutate(
+    ref_ra_auc = c(1.958, 2.077, 2.491)[match(treatment, c("30 mg QD", "40 mg QD", "50 mg QD"))],
+    ref_ra_cmax = c(1.644, 1.880, 2.161)[match(treatment, c("30 mg QD", "40 mg QD", "50 mg QD"))],
+    sim_ra_auc = round(auclast, 2),
+    sim_ra_cmax = round(cmax, 2)
+  ) |>
+  dplyr::select(treatment, ref_ra_auc, sim_ra_auc, ref_ra_cmax, sim_ra_cmax) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Ref RAAUC" = ref_ra_auc,
+    "Sim RAAUC" = sim_ra_auc,
+    "Ref RACmax" = ref_ra_cmax,
+    "Sim RACmax" = sim_ra_cmax
+  )
+
+knitr::kable(
+  mad_accum,
+  caption = "MAD accumulation ratios (Day 13 / Day 0) vs. Table 4 (non-pre-dosed arms)."
+)
+```
+
+### Interpretation of starred NCA discrepancies
+
+Several rows in the comparison tables exceed the 20% tolerance threshold, and
+each reflects known properties of the published preliminary base model rather
+than transcription error:
+
+1. **Lower `Cmax` and later `Tmax` in SAD (and Day 13 `Tmax` / 40 mg `Cmax` in MAD):**
+   The authors' preliminary model uses simple first-order absorption (`ka = 0.15 1/h`)
+   with no lag time, no transit compartments, and no IIV on `ka`. This
+   parameterization produces a typical `Tmax` of ~6 h (vs. observed 3.2-5.3 h in
+   SAD and 2.0-3.0 h in MAD) and under-predicts the sharp observed peak in SAD
+   by ~30-45%. The exact same peak under-prediction is visible in the published
+   Figure 6, where the green model median passes below the observed peak
+   concentrations at 2-5 h across all four SAD doses while matching the 24-168 h
+   decay.
+2. **SAD vs. MAD `CL/F` difference (`AUC0-inf` at 40 mg SAD and `t1/2` at 10-40 mg SAD):**
+   Observed geometric mean `CL/F` was lower in the small SAD cohorts (n = 5-6,
+   3.48-4.22 mL/min) than in the larger MAD cohorts (n = 8-12, 4.20-5.03 mL/min).
+   The pooled population estimate (`CL/F = 4.47 mL/min`) sits between the two
+   studies, so simulated `AUC0-inf` is 6-22% below SAD Table 3 (largest at 40 mg,
+   n = 5) and simulated Day 13 `AUC0-24` is within -6% to +11% of MAD Table 4.
+   Similarly, the model's single terminal half-life (`t1/2 beta = 33.1 h`) sits
+   between the observed SAD range (26.6-41.4 h across 10-40 mg) and the MAD
+   Day 13 steady-state range (28.6-30.4 h).
+3. **Accumulation and steady state:** Simulated `RAAUC` (~2.0) and `RACmax`
+   (~1.8) closely match the published MAD accumulation ratios (1.96-2.49 for
+   AUC and 1.64-2.16 for Cmax) and reach steady state within ~6-8 days,
+   consistent with Figure 5 and the paper's narrative.
+
+```{r sanity-assertions, include = FALSE}
+# Broad cohort-level guards that hold across solver thread counts (typical AUC
+# is Dose / CL, accumulation ~2.0, and terminal half-life ~33 h).
+sad_auc <- as.data.frame(nca_sad$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(med_auc = stats::median(PPORRES, na.rm = TRUE), .groups = "drop")
+# Typical Dose/CL for 10, 20, 30, 40 mg is 37.3, 74.6, 111.9, 149.1 ug*h/mL;
+# 100-subject median has SE ~2.6%, so +/-15% gives ample multi-thread headroom.
+expected_auc <- c("10 mg" = 10, "20 mg" = 20, "30 mg" = 30, "40 mg" = 40) / cl_tv
+rel_err_auc <- abs(sad_auc$med_auc / expected_auc[sad_auc$treatment] - 1)
+stopifnot(all(rel_err_auc < 0.15))
+
+mad_t12 <- mad_res_df |>
+  dplyr::filter(start == 312, end == 552, PPTESTCD == "half.life") |>
+  dplyr::summarise(med_t12 = stats::median(PPORRES, na.rm = TRUE)) |>
+  dplyr::pull(med_t12)
+stopifnot(mad_t12 > 28, mad_t12 < 39)
+```
+
+# Assumptions and deviations
+
+* **Unit conversion for clearances:** Table 7 reports `CL/F = 4.47 mL/min` and
+  `Q/F = 6.15 mL/min` while reporting `V1/F` and `V2/F` in `L`, `ka` and
+  micro-constants in `h^-1`, half-lives in `h`, and concentration-time profiles
+  in `ug/mL` vs. `h`. In the model file, `CL/F` and `Q/F` are expressed as
+  `4.47 * 60 / 1000 = 0.2682 L/h` and `6.15 * 60 / 1000 = 0.369 L/h` so that all
+  model equations share consistent units (`h`, `mg`, `L`, `ug/mL = mg/L`).
+* **Log-normal variance conversions:** Table 7 reports IIV on `CL/F` (20.8% CV),
+  IIV on `V1/F` (49.4% CV), their correlation (`corr = 0.387`), and exponential
+  residual error (41.6% CV) on the `%CV` scale alongside Equations 4 and 5
+  (`P_i = TVP * exp(eta_i)`, `Y_ij = IPRED_ij * exp(eps_ij)`). These are
+  converted via the exact log-normal relations `omega^2 = log(CV^2 + 1)`,
+  `cov = r * sqrt(omega_cl^2 * omega_vc^2)`, and `expSd = sqrt(log(CV^2 + 1))`
+  with `Cc ~ lnorm(expSd)`.
+* **Sample-size accounting:** Across both phase 1 trials, 64 healthy male
+  subjects were enrolled (12 SAD, 52 MAD including 12 placebo and 8 subjects
+  pre-dosed with 25 mg for 6 days before 50 mg). Because the popPK Methods
+  specify that fed-state concentrations and concentrations collected after
+  pre-dosing were excluded, `population$n_subjects` is recorded as 44 (the
+  active fasted non-pre-dosed subjects across SAD and MAD).
+* **No covariates or food/pre-dosing effects:** Consistent with the paper's
+  scope as a preliminary structural base model, no covariate effects, food
+  effect, or pre-dosing regimen effects are included.
+* **No erratum noted:** No correction notice or erratum appears in the PMC JATS
+  record for PMC7511286 (`doi:10.1007/s13318-020-00623-7`, last PMC record
+  update 2026-03-29).
