@@ -5496,6 +5496,10 @@ navbar:
         href: articles/Hayato_2022_lecanemab.html
       - text: "Lecanemab suvr (Hayato 2022)"
         href: articles/Hayato_2022_lecanemab.html
+      - text: "Ledipasvir adolescent (FDA 2017)"
+        href: articles/FDA_2017_ledipasvir_sofosbuvir.html
+      - text: "Ledipasvir adult (FDA 2017)"
+        href: articles/FDA_2017_ledipasvir_sofosbuvir.html
       - text: "Lefamulin higher ppb (Bian 2024)"
         href: articles/Bian_2024_lefamulin.html
       - text: "Lefamulin original ppb (Bian 2024)"
@@ -9498,6 +9502,14 @@ navbar:
         href: articles/Clegg_2024_sodiumZirconiumCyclosilicate.html
       - text: "SodiumZirconiumCyclosilicate (Penland 2024)"
         href: articles/Penland_2024_sodiumZirconiumCyclosilicate.html
+      - text: "Sofosbuvir adolescent (FDA 2017)"
+        href: articles/FDA_2017_ledipasvir_sofosbuvir.html
+      - text: "Sofosbuvir adult (FDA 2017)"
+        href: articles/FDA_2017_ledipasvir_sofosbuvir.html
+      - text: "Sofosbuvir gs331007 adolescent (FDA 2017)"
+        href: articles/FDA_2017_ledipasvir_sofosbuvir.html
+      - text: "Sofosbuvir gs331007 adult (FDA 2017)"
+        href: articles/FDA_2017_ledipasvir_sofosbuvir.html
       - text: "Solifenacin ndo (Tannenbaum 2020)"
         href: articles/Tannenbaum_2020_solifenacin.html
       - text: "Solifenacin ndo under5 (Tannenbaum 2020)"
@@ -12349,6 +12361,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2017_ledipasvir_sofosbuvir
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
