@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Krzyzanski 2017 polymyxin B adaptive-resistance PSP models for BAA1705 and KP619 ([doi:10.1371/journal.pone.0171834](https://doi.org/10.1371/journal.pone.0171834)) -- in vitro static time-kill against KPC-producing *Klebsiella pneumoniae*.
+- Add Velasquez 2016 (+/-)-citalopram ([doi:10.1021/acschemneuro.5b00287](https://doi.org/10.1021/acschemneuro.5b00287)) -- nonpregnant and pregnant (GD14, GD18 weight-adjusted, GD18 fixed-dose) CD-1 mice.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
