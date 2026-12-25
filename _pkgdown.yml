@@ -5186,6 +5186,8 @@ navbar:
         href: articles/Rietveld_2024_irinotecan.html
       - text: "Irinotecan (Zhu 2023)"
         href: articles/Zhu_2023_oxaliplatin_irinotecan_colorectal_cancer.html
+      - text: "Irinotecan human qsp (Yoneyama 2019)"
+        href: articles/Yoneyama_2019_irinotecan.html
       - text: "Irinotecan invitro (Shinha 2020)"
         href: articles/Shinha_2020_irinotecan_invitro.html
       - text: "Irinotecan liposomal (Adiwijaya 2017)"
@@ -5204,6 +5206,8 @@ navbar:
         href: articles/Zhu_2023_oxaliplatin_irinotecan_colorectal_cancer.html
       - text: "Irinotecan pbpk (Toshimoto 2017)"
         href: articles/Toshimoto_2017_irinotecan_pbpk.html
+      - text: "Irinotecan rat qsp (Yoneyama 2019)"
+        href: articles/Yoneyama_2019_irinotecan.html
       - text: "Iron ferriccarboxymaltose human pbpk (Fan 2025)"
         href: articles/Fan_2025_iron_wholebody_pbpk.html
       - text: "Iron ferriccarboxymaltose rat pbpk (Fan 2025)"
@@ -15022,6 +15026,7 @@ articles:
   - articles/Yip_2021_carbamazepine
   - articles/Ynineb_2025_propofol_remifentanil
   - articles/Yoneyama_2017_emicizumab
+  - articles/Yoneyama_2019_irinotecan
   - articles/Yoneyama_2020_luvadaxistat
   - articles/Yoo_2009_cilostazol
   - articles/Yoo_2025_benzylpenicillin
