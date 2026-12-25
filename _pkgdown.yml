@@ -828,6 +828,14 @@ navbar:
         href: articles/Shemesh_2020_atezolizumab_tmb.html
       - text: "Atezolizumab os (Chan 2025)"
         href: articles/Chan_2025_atezolizumab_sc_nsclc.html
+      - text: "Atezolizumab os aad (Netterberg 2020)"
+        href: articles/Netterberg_2020_atezolizumab_os.html
+      - text: "Atezolizumab os c2yasot (Netterberg 2020)"
+        href: articles/Netterberg_2020_atezolizumab_os.html
+      - text: "Atezolizumab os c2ye (Netterberg 2020)"
+        href: articles/Netterberg_2020_atezolizumab_os.html
+      - text: "Atezolizumab os c5mald (Netterberg 2020)"
+        href: articles/Netterberg_2020_atezolizumab_os.html
       - text: "Atezolizumab pfs (Chan 2025)"
         href: articles/Chan_2025_atezolizumab_sc_nsclc.html
       - text: "Atezolizumab sae (Chan 2025)"
@@ -13740,6 +13748,7 @@ articles:
   - articles/Netterberg_2017_docetaxel
   - articles/Netterberg_2018_breast_cancer_FN
   - articles/Netterberg_2019_atezolizumab
+  - articles/Netterberg_2020_atezolizumab_os
   - articles/Ng_2018_exendin939
   - articles/Ngamprasertwong_2016_propofol_sheep
   - articles/Ngara_2020_atazanavir_ritonavir_hair

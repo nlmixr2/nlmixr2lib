@@ -4820,7 +4820,7 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Reference category:** n/a -- enters linearly as the numerator of the cycle-specific exposure `AUCcycle,n = DOSE_ATEZOLIZUMAB_MG / cl` (Netterberg 2019 Eq. 2, mg*day/L), which drives an exponentially waning AUC-related tumor-shrinkage rate.
 - **Source aliases:**
   - `Dose_n` -- Netterberg 2019 Eq. 2 notation ("the dose administered in cycle n").
-- **Example models:** `Netterberg_2019_atezolizumab_il18_tgi.R`.
+- **Example models:** `Netterberg_2019_atezolizumab_il18_tgi.R`, `Netterberg_2020_atezolizumab_os_aad.R`, `Netterberg_2020_atezolizumab_os_c2ye.R`, `Netterberg_2020_atezolizumab_os_c2yasot.R`, `Netterberg_2020_atezolizumab_os_c5mald.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. Unlike `DOSE_PANITUMUMAB_MGKG` this model also carries a PK model dosed through `amt`; the column duplicates the dose amount because, inside an ODE right-hand side, rxode2's `podo()` / `dose()` return the infusion rate rather than the amount for an infused dose, so the cycle dose cannot be recovered from the dosing records there. The column must agree with the `amt` of the dosing records; for mg/kg dosing it is the mg/kg dose times body weight.
 
 ## Cardiometabolic / target biomarkers
