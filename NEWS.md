@@ -6,7 +6,7 @@
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
-- Add FDA 2019 teduglutide (NDA 203441 S-013 review, [FDA](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/419_203441%20S-013_teduglutide_Unireview%20prea.pdf)) -- pediatric (1-17 years) and adult subjects, mostly with short bowel syndrome.
+- Add FDA 2017 ledipasvir, sofosbuvir and GS-331007 population PK ([NDA 205834 S-017 pediatric clinical pharmacology review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/114_205834%20ledipasvir-sofosbuvir%20clinpharm%20prea.pdf)) -- adolescents 12 to <18 years and adults with chronic hepatitis C (registers the covariate `CONMED_RIBAVIRIN`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
