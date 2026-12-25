@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ngaimisi 2013 CD4 count gain on efavirenz-based HAART ([doi:10.1371/journal.pone.0067946](https://doi.org/10.1371/journal.pone.0067946)) -- antiretroviral-naive adults with HIV in Ethiopia and Tanzania.
+- Add Demin 2013 celiac disease immune-response QSP model ([doi:10.1186/1752-0509-7-56](https://doi.org/10.1186/1752-0509-7-56)) -- mechanistic model of the mucosal immune response to dietary gluten in celiac-disease patients.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
