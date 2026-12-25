@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Brussee 2019 midazolam and sildenafil (reference and extrapolation) ([doi:10.1208/s12248-019-0351-9](https://doi.org/10.1208/s12248-019-0351-9)) -- children aged 1-17 years undergoing surgery (midazolam) or with pulmonary arterial hypertension (sildenafil).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

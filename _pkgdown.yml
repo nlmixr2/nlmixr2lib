@@ -6534,6 +6534,8 @@ navbar:
         href: articles/Brill_2015_midazolam.html
       - text: "Midazolam (Brill 2016)"
         href: articles/Brill_2016_midazolam.html
+      - text: "Midazolam (Brussee 2019)"
+        href: articles/Brussee_2019_midazolam_sildenafil.html
       - text: "Midazolam (Collins 2025)"
         href: articles/Collins_2025_midazolam.html
       - text: "Midazolam (Franken 2017)"
@@ -9406,8 +9408,12 @@ navbar:
         href: articles/Yata_2026_sildenafil_dog.html
       - text: "Sildenafil dog ivivc (Kim 2019)"
         href: articles/Kim_2019_sildenafil.html
+      - text: "Sildenafil extrapolation (Brussee 2019)"
+        href: articles/Brussee_2019_midazolam_sildenafil.html
       - text: "Sildenafil invitro (Kim 2019)"
         href: articles/Kim_2019_sildenafil.html
+      - text: "Sildenafil reference (Brussee 2019)"
+        href: articles/Brussee_2019_midazolam_sildenafil.html
       - text: "Siltuximab (Cao 2013)"
         href: articles/Cao_2013_siltuximab.html
       - text: "Siltuximab (Nikanjam 2019)"
@@ -11863,6 +11869,7 @@ articles:
   - articles/Brussee_2016_arginine
   - articles/Brussee_2018_midazolam_pbpk
   - articles/Brussee_2018b_midazolam_children_pbpk
+  - articles/Brussee_2019_midazolam_sildenafil
   - articles/BuchwalderCsajka_1999_angiotensin
   - articles/Budha_2015_rg7652
   - articles/Budha_2023_tislelizumab

@@ -1,0 +1,837 @@
+---
+title: "Midazolam and sildenafil pediatric CYP3A scaling (Brussee 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Midazolam and sildenafil pediatric CYP3A scaling (Brussee 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Brussee et al. (2019) developed a pediatric population pharmacokinetic (popPK)
+model for oral midazolam in children aged 1--17 years to derive a CYP3A-mediated
+clearance scaling function, and evaluated between-drug extrapolation of that
+covariate function across CYP3A substrates, including two pediatric popPK models
+for oral sildenafil (a data-driven "reference model" and a midazolam-scaled
+"extrapolation model"). All three models are packaged in `nlmixr2lib`:
+
+```{r model-meta, include = FALSE}
+ui_mdz <- rxode2::rxode(readModelDb("Brussee_2019_midazolam"))
+ui_sil_ref <- rxode2::rxode(readModelDb("Brussee_2019_sildenafil_reference"))
+ui_sil_ext <- rxode2::rxode(readModelDb("Brussee_2019_sildenafil_extrapolation"))
+```
+
+* Citation: `r ui_mdz$reference`
+* Article: [The AAPS Journal 21(5):81 (2019)](https://doi.org/10.1208/s12248-019-0351-9)
+* Open-access full text: [PMC6597607](https://pmc.ncbi.nlm.nih.gov/articles/PMC6597607/)
+* Midazolam model (`Brussee_2019_midazolam`): `r ui_mdz$description`
+* Sildenafil reference model (`Brussee_2019_sildenafil_reference`): `r ui_sil_ref$description`
+* Sildenafil extrapolation model (`Brussee_2019_sildenafil_extrapolation`): `r ui_sil_ext$description`
+
+# Population
+
+Two independent pediatric cohorts informed the three models (Table I of
+Brussee 2019):
+
+1. **Midazolam cohort (`Brussee_2019_midazolam`)**: 31 children (15 male, 16
+   female; 52% female) aged 1--17 years (median 8 years) with body weights of
+   9.5--83.2 kg (median 30.2 kg), undergoing surgery (ASA classification I or II)
+   at the Children's Hospital of Philadelphia (PA, USA). Each child received a
+   single pre-operative oral suspension dose of midazolam (median 12.5 mg, range
+   3--15 mg). Dense LC/MS plasma sampling yielded 327 concentrations (median 10,
+   range 8--11 samples/patient at approximately 0.25, 0.5, 1, 1.5, 2, 3, 4, 6,
+   8, 10, and 22 h post-dose).
+2. **Sildenafil cohort (`Brussee_2019_sildenafil_reference` and
+   `Brussee_2019_sildenafil_extrapolation`)**: 156 children (57 male, 99 female;
+   63% female) aged 1--17 years (median 10 years) with body weights of
+   8.2--106.0 kg (median 28.0 kg) and pulmonary arterial hypertension (PAH) from
+   a randomized, double-blind, placebo-controlled, dose-ranging parallel-group
+   trial (Barst et al. 2012). Patients received weight-stratified oral
+   sildenafil doses (median 20 mg, range 10--80 mg; medium doses of 10, 20, and
+   40 mg and high doses of 20, 40, and 80 mg for 8--20, 20--45, and >45 kg,
+   respectively; low dose of 10 mg for patients >20 kg). Sparse steady-state
+   sampling yielded 591 plasma concentrations (median 4, range 1--4
+   samples/patient at trough and approximately 3, 6, and 8 h post-dose).
+
+The same demographic metadata can be accessed programmatically via
+`rxode2::rxode(readModelDb("<model>"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded in trailing comments inside `ini()` in
+each model file under `inst/modeldb/specificDrugs/`. The table below collects
+every structural equation and parameter across all three models.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| Midazolam | Two-compartment oral ODEs | n/a | Methods & Results ("Midazolam Population PK Model") |
+| Midazolam | `CL_i = CL_30.2kg * (WT/30.2)^k1` | n/a | Eq. 1, Eq. 3, Table II |
+| Midazolam | `lka` | `fixed(log(3.5))` 1/h | Table II (`ka = 3.5 fix`), Methods ref 29 |
+| Midazolam | `lcl` | `log(102.6)` L/h | Table II (`(CL/F)_30.2kg = 102.6`, RSE 9%) |
+| Midazolam | `e_wt_cl` (`k1`) | `0.874` | Table II (`k1 = 0.874`, RSE 13%); Eq. 5 |
+| Midazolam | `lvc` | `log(156)` L | Table II (`(Vc/F)_30.2kg = 156`, RSE 25%) |
+| Midazolam | `e_wt_vc` (`k2`) | `1.88` | Table II (`k2 = 1.88`, RSE 17%) |
+| Midazolam | `lvp` | `log(255)` L | Table II (`(Vp/F)_30.2kg = 255`, RSE 14%) |
+| Midazolam | `e_wt_vp` (`k3`) | `0.91` | Table II (`k3 = 0.91`, RSE 23%) |
+| Midazolam | `lq` | `log(121.8)` L/h | Table II (`(Q/F)_30.2kg = 121.8`, RSE 21%) |
+| Midazolam | `e_wt_q` (`k4`) | `fixed(0.75)` | Table II (`k4 = 0.75 fix`) |
+| Midazolam | `etalcl` | `0.158` (variance) | Table II (`omega^2 CL/F = 0.158`, RSE 41%) |
+| Midazolam | `etalvc` | `1.19` (variance) | Table II (`omega^2 Vc/F = 1.19`, RSE 27%) |
+| Midazolam | `propSd` | `sqrt(0.283)` (= 0.532) | Eq. 2, Table II (`sigma^2 = 0.283`, RSE 13%, variance) |
+| Sildenafil (Ref) | One-compartment oral ODEs | n/a | Results ("Sildenafil Population PK Models"), Table III |
+| Sildenafil (Ref) | `lka` | `fixed(log(1))` 1/h | Table III (`ka = 1 fix`), Methods |
+| Sildenafil (Ref) | `lcl` | `log(113)` L/h at 70 kg | Table III Reference (`(CL/F)_70kg = 113`, RSE 13%) |
+| Sildenafil (Ref) | `e_wt_cl` (`k1`) | `1.08` | Table III Reference (`k1 = 1.08`, RSE 11%) |
+| Sildenafil (Ref) | `lvc` | `log(540)` L at 28 kg | Table III Reference (`(V/F)_28kg = 540`, RSE 33%) |
+| Sildenafil (Ref) | `e_wt_vc` (`k2`) | `3.18` | Table III Reference (`k2 = 3.18`, RSE 10%) |
+| Sildenafil (Ref) | `etalcl` | `0.493` (variance) | Table III Reference (`omega^2 CL/F = 0.493`, RSE 14%) |
+| Sildenafil (Ref) | `propSd` | `sqrt(0.627)` (= 0.792) | Eq. 2, Table III Reference (`sigma^2 = 0.627`, RSE 7%, variance) |
+| Sildenafil (Ext) | `lka` | `fixed(log(1))` 1/h | Table III (`ka = 1 fix`), Methods |
+| Sildenafil (Ext) | `lcl` | `fixed(log(100))` L/h at 70 kg | Table III Extrapolation (`100 fix`, 41 L/h / 0.41, ref 32) |
+| Sildenafil (Ext) | `e_wt_cl` (`k1`) | `fixed(0.874)` | Table III Extrapolation (`0.874 fix`, Eq. 5 from midazolam) |
+| Sildenafil (Ext) | `lvc` | `log(590)` L at 28 kg | Table III Extrapolation (`(V/F)_28kg = 590`, RSE 29%) |
+| Sildenafil (Ext) | `e_wt_vc` (`k2`) | `3.18` | Table III Extrapolation (`k2 = 3.18`, RSE 10%) |
+| Sildenafil (Ext) | `etalcl` | `0.510` (variance) | Table III Extrapolation (`omega^2 CL/F = 0.510`, RSE 13%) |
+| Sildenafil (Ext) | `propSd` | `sqrt(0.651)` (= 0.807) | Eq. 2, Table III Extrapolation (`sigma^2 = 0.651`, RSE 8%, variance) |
+| All three models | `Cc = 1000 * central / vc` | ug/L | Table I (mg), Tables II-III (L), Supplement Figs. S2 & S4 |
+
+# Virtual cohort
+
+Original subject-level clinical data are not publicly available. Below we build
+virtual pediatric cohorts spanning ages 1--17 years using WHO/CDC-consistent
+median weight-for-age trajectories with log-normal weight variability clamped
+to the Table I ranges. Cohort sizes are capped well below 200 subjects per arm.
+
+```{r cohort}
+set.seed(20190627)
+
+# Approximate median pediatric weight (kg) by age (1 to 17 years), aligned with
+# WHO/CDC growth references and Table I medians (~30 kg at 8-10 y).
+ped_median_wt <- function(age_yr) {
+  ages_ref <- c(1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 17)
+  wts_ref <- c(9.6, 12.2, 14.3, 16.3, 18.3, 20.5, 25.6, 32.0, 40.5, 50.8, 59.0, 63.0)
+  stats::approx(ages_ref, wts_ref, xout = age_yr, rule = 2)$y
+}
+
+# Helper to build single-dose oral event tables with disjoint subject IDs.
+make_mdz_cohort <- function(n, wt_min, wt_max, dose_mg, treatment, id_offset = 0L) {
+  ages <- stats::runif(n, min = 1, max = 17)
+  wts <- ped_median_wt(ages) * exp(stats::rnorm(n, 0, 0.22))
+  bad <- which(wts < wt_min | wts > wt_max)
+  while (length(bad) > 0L) {
+    ages[bad] <- stats::runif(length(bad), min = 1, max = 17)
+    wts[bad] <- ped_median_wt(ages[bad]) * exp(stats::rnorm(length(bad), 0, 0.22))
+    bad <- which(wts < wt_min | wts > wt_max)
+  }
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    AGE = ages,
+    WT = wts,
+    treatment = treatment
+  )
+  obs_times <- c(0, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 14, 18, 22, 24)
+  doses <- subj |>
+    dplyr::mutate(time = 0, amt = dose_mg, evid = 1L, cmt = "depot")
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Three weight-band cohorts for midazolam (single oral 12.5 mg dose, n = 60/arm)
+events_mdz <- dplyr::bind_rows(
+  make_mdz_cohort(60L, 9.5, 20.0, 12.5, "10-20 kg (12.5 mg)", id_offset = 0L),
+  make_mdz_cohort(60L, 20.0, 45.0, 12.5, "20-45 kg (12.5 mg)", id_offset = 60L),
+  make_mdz_cohort(60L, 45.0, 83.2, 12.5, "45-83 kg (12.5 mg)", id_offset = 120L)
+)
+stopifnot(!anyDuplicated(unique(events_mdz[, c("id", "time", "evid")])))
+
+# Sildenafil virtual cohort matching Table I (n = 156 children, 1-17 y, 8.2-106 kg)
+# used to replicate Figure 3 (CL/F vs WT and CL/F vs age).
+ages_sil <- sample(1:17, size = 156L, replace = TRUE)
+wts_sil <- pmin(pmax(ped_median_wt(ages_sil) * exp(stats::rnorm(156L, 0, 0.24)), 8.2), 106.0)
+subj_sil_fig3 <- tibble::tibble(
+  id = seq_len(156L),
+  AGE = ages_sil,
+  WT = wts_sil
+)
+
+# Weight-stratified steady-state sildenafil cohorts (TID, ii = 8 h, medium-dose
+# regimen from Methods: 10 mg for 8-20 kg, 20 mg for 20-45 kg, 40 mg for >45 kg;
+# n = 60 per arm).
+make_sil_ss_cohort <- function(n, wt_min, wt_max, dose_mg, treatment, id_offset = 0L) {
+  ages <- stats::runif(n, min = 1, max = 17)
+  wts <- ped_median_wt(ages) * exp(stats::rnorm(n, 0, 0.22))
+  bad <- which(wts < wt_min | wts > wt_max)
+  while (length(bad) > 0L) {
+    ages[bad] <- stats::runif(length(bad), min = 1, max = 17)
+    wts[bad] <- ped_median_wt(ages[bad]) * exp(stats::rnorm(length(bad), 0, 0.22))
+    bad <- which(wts < wt_min | wts > wt_max)
+  }
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    AGE = ages,
+    WT = wts,
+    treatment = treatment
+  )
+  obs_times <- c(0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8)
+  doses <- subj |>
+    dplyr::mutate(time = 0, amt = dose_mg, evid = 1L, ss = 1L, ii = 8, cmt = "depot")
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, ss = 0L, ii = 0, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_sil_ss <- dplyr::bind_rows(
+  make_sil_ss_cohort(60L, 8.2, 20.0, 10, "8-20 kg (10 mg TID)", id_offset = 0L),
+  make_sil_ss_cohort(60L, 20.0, 45.0, 20, "20-45 kg (20 mg TID)", id_offset = 60L),
+  make_sil_ss_cohort(60L, 45.0, 80.0, 40, "45-80 kg (40 mg TID)", id_offset = 120L)
+)
+stopifnot(!anyDuplicated(unique(events_sil_ss[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We simulate (1) the midazolam pediatric cohort, (2) the 156-subject sildenafil
+cohort for Figure 3 clearance comparisons, and (3) steady-state sildenafil
+profiles under both the reference and extrapolation models. We also run
+deterministic typical-value solves (`zeroRe()`) to verify exact model
+predictions against the paper's tabulated clearance and prediction-error
+numbers.
+
+```{r simulate}
+mod_mdz <- readModelDb("Brussee_2019_midazolam")
+mod_sil_ref <- readModelDb("Brussee_2019_sildenafil_reference")
+mod_sil_ext <- readModelDb("Brussee_2019_sildenafil_extrapolation")
+
+# 1. Midazolam single-dose stochastic cohort
+sim_mdz <- rxode2::rxSolve(
+  mod_mdz,
+  events = events_mdz,
+  keep = c("WT", "AGE", "treatment"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(all(!is.na(sim_mdz$Cc)))
+stopifnot(all(sim_mdz$Cc >= -1e-6 * max(sim_mdz$Cc)))
+
+# 2. Sildenafil steady-state stochastic cohorts (Reference vs Extrapolation)
+sim_sil_ref <- rxode2::rxSolve(
+  mod_sil_ref,
+  events = events_sil_ss,
+  keep = c("WT", "AGE", "treatment"),
+  rtol = 1e-8,
+  atol = 1e-10,
+  ssRtol = 1e-8,
+  ssAtol = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+sim_sil_ext <- rxode2::rxSolve(
+  mod_sil_ext,
+  events = events_sil_ss,
+  keep = c("WT", "AGE", "treatment"),
+  rtol = 1e-8,
+  atol = 1e-10,
+  ssRtol = 1e-8,
+  ssAtol = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(!is.na(sim_sil_ref$Cc)), all(!is.na(sim_sil_ext$Cc)))
+stopifnot(all(sim_sil_ref$Cc >= -1e-6 * max(sim_sil_ref$Cc)))
+stopifnot(all(sim_sil_ext$Cc >= -1e-6 * max(sim_sil_ext$Cc)))
+
+# 3. Deterministic verification of typical clearance and prediction error (PE)
+#    at 10, 20, 28, and 50 kg (Results & Eq. 4 of Brussee 2019)
+ev_typ_sil <- tibble::tibble(
+  id = seq_len(4L),
+  WT = c(10, 20, 28, 50),
+  label = c("Infant (10 kg)", "Child (20 kg)", "Median (28 kg)", "Adolescent (50 kg)")
+) |>
+  dplyr::mutate(time = 0, amt = 20, evid = 1L, cmt = "depot") |>
+  dplyr::bind_rows(
+    tibble::tibble(
+      id = seq_len(4L),
+      WT = c(10, 20, 28, 50),
+      label = c("Infant (10 kg)", "Child (20 kg)", "Median (28 kg)", "Adolescent (50 kg)")
+    ) |>
+      dplyr::mutate(time = 1, amt = NA_real_, evid = 0L, cmt = "central")
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+typ_sil_ref <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_sil_ref),
+  events = ev_typ_sil,
+  keep = c("WT", "label")
+) |>
+  as.data.frame() |>
+  dplyr::select(WT, label, cl_ref = cl)
+
+typ_sil_ext <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_sil_ext),
+  events = ev_typ_sil,
+  keep = c("WT", "label")
+) |>
+  as.data.frame() |>
+  dplyr::select(WT, cl_ext = cl)
+
+cl_pe_tbl <- dplyr::left_join(typ_sil_ref, typ_sil_ext, by = "WT") |>
+  dplyr::mutate(
+    pe_sim_pct = (cl_ext - cl_ref) / cl_ref * 100,
+    pe_paper_pct = c(32.1, 14.6, NA_real_, -5.2)
+  )
+
+# Confirm exact agreement with paper-reported sildenafil PEs (Results, p. 81):
+# infant (10 kg): +32.1%, child (20 kg): +14.6%, adolescent (50 kg): -5.2%
+# and 28 kg typical clearances: 41.9-42.0 L/h (ref), 44.9 L/h (ext).
+stopifnot(max(abs(cl_pe_tbl$pe_sim_pct[c(1, 2, 4)] - cl_pe_tbl$pe_paper_pct[c(1, 2, 4)])) < 0.1)
+stopifnot(abs(cl_pe_tbl$cl_ref[3] - 41.9) < 0.2)
+stopifnot(abs(cl_pe_tbl$cl_ext[3] - 44.9) < 0.05)
+
+cl_pe_tbl |>
+  dplyr::mutate(
+    cl_ref = round(cl_ref, 2),
+    cl_ext = round(cl_ext, 2),
+    pe_sim_pct = round(pe_sim_pct, 1)
+  ) |>
+  dplyr::rename(
+    "Weight (kg)" = WT,
+    "Typical subject" = label,
+    "CL/F reference (L/h)" = cl_ref,
+    "CL/F extrapolation (L/h)" = cl_ext,
+    "Simulated PE (%)" = pe_sim_pct,
+    "Reported PE (%)" = pe_paper_pct
+  ) |>
+  knitr::kable(
+    caption = "Typical sildenafil apparent clearance and prediction error (Eq. 4) from the packaged models vs. values reported in Brussee (2019) Results."
+  )
+```
+
+# Replicate published figures
+
+## Figure 3: Sildenafil apparent clearance versus body weight and age
+
+```{r figure-3, fig.height = 4.2}
+# Replicates Figure 3 of Brussee (2019): sildenafil apparent clearance vs body
+# weight (panel a) and vs age (panel b) for the reference model (gray) and
+# between-drug extrapolation model (black), with individual-predicted clearances
+# from the reference model (n = 156 virtual children).
+ev_fig3 <- subj_sil_fig3 |>
+  dplyr::mutate(time = 0, amt = 20, evid = 1L, cmt = "depot") |>
+  dplyr::bind_rows(
+    subj_sil_fig3 |>
+      dplyr::mutate(time = 1, amt = NA_real_, evid = 0L, cmt = "central")
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+# Stochastic individual clearances under the reference model (IIV included)
+sim_fig3_ind <- rxode2::rxSolve(
+  mod_sil_ref,
+  events = ev_fig3,
+  keep = c("WT", "AGE")
+) |>
+  as.data.frame()
+
+# Population-predicted (typical) clearances under both models
+sim_fig3_pop_ref <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_sil_ref),
+  events = ev_fig3,
+  keep = c("WT", "AGE")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(Model = "Reference model")
+
+sim_fig3_pop_ext <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_sil_ext),
+  events = ev_fig3,
+  keep = c("WT", "AGE")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(Model = "Extrapolation model")
+
+fig3_pop <- dplyr::bind_rows(sim_fig3_pop_ref, sim_fig3_pop_ext)
+
+# Panel a: CL/F vs body weight (log-log scale)
+p3a <- ggplot(fig3_pop, aes(x = WT, y = cl)) +
+  geom_point(
+    data = sim_fig3_ind,
+    aes(x = WT, y = cl),
+    color = "grey55",
+    alpha = 0.6,
+    size = 1.6
+  ) +
+  geom_line(
+    aes(color = Model),
+    linetype = "dashed",
+    linewidth = 1.1
+  ) +
+  scale_color_manual(
+    values = c("Reference model" = "grey45", "Extrapolation model" = "black")
+  ) +
+  scale_x_log10(breaks = c(10, 20, 50, 100)) +
+  scale_y_log10(breaks = c(5, 10, 20, 50, 100, 200, 300)) +
+  labs(
+    x = "Body weight (kg)",
+    y = "Apparent clearance of sildenafil (L/h)",
+    title = "Figure 3a -- Sildenafil CL/F vs body weight",
+    caption = "Replicates Figure 3a of Brussee (2019). Points: simulated individual CL/F (reference model); dashed lines: typical CL/F."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+p3a
+```
+
+```{r figure-3b, fig.height = 4.2}
+# Panel b: CL/F vs age with LOESS smooth of population-predicted clearances
+p3b <- ggplot(fig3_pop, aes(x = AGE, y = cl)) +
+  geom_point(
+    data = sim_fig3_ind,
+    aes(x = AGE, y = cl),
+    color = "grey55",
+    alpha = 0.6,
+    size = 1.6
+  ) +
+  geom_smooth(
+    aes(color = Model, fill = Model),
+    method = "loess",
+    formula = y ~ x,
+    linetype = "dashed",
+    linewidth = 1.0,
+    alpha = 0.2
+  ) +
+  scale_color_manual(
+    values = c("Reference model" = "grey45", "Extrapolation model" = "black")
+  ) +
+  scale_fill_manual(
+    values = c("Reference model" = "grey60", "Extrapolation model" = "grey30")
+  ) +
+  scale_x_continuous(breaks = seq(1, 17, by = 2)) +
+  scale_y_log10(breaks = c(5, 10, 20, 50, 100, 200, 300)) +
+  labs(
+    x = "Age (years)",
+    y = "Apparent clearance of sildenafil (L/h)",
+    title = "Figure 3b -- Sildenafil CL/F vs age",
+    caption = "Replicates Figure 3b of Brussee (2019). Points: simulated individual CL/F (reference model); dashed lines: LOESS of population CL/F with 95% CI."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+p3b
+```
+
+## Midazolam concentration-time VPC and sildenafil steady-state comparison
+
+Brussee (2019) reports goodness-of-fit and NPDE plots (Supplement Figures S2--S5)
+rather than concentration-time VPC panels. Below we inspect the simulated
+midazolam single-dose concentration-time profiles (checking that `Tmax` occurs
+around 0.5 h and peak plasma concentrations span the 0.1--100 ug/L range seen
+in Supplement Figure S2) and compare steady-state sildenafil concentration-time
+profiles across the reference and extrapolation models (matching the 1--1000
+ug/L concentration range in Supplement Figure S4).
+
+```{r vpc-midazolam}
+sim_mdz |>
+  dplyr::filter(time >= 0.1) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(color = "steelblue4", linewidth = 0.9) +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)",
+    y = "Midazolam plasma concentration (ug/L)",
+    title = "Simulated midazolam pediatric PK (12.5 mg oral single dose)",
+    caption = "Median (solid) and 5th-95th percentile prediction interval (shaded) from Brussee_2019_midazolam (n = 60/arm)."
+  ) +
+  theme_bw()
+```
+
+```{r vpc-sildenafil}
+sil_both <- dplyr::bind_rows(
+  sim_sil_ref |> dplyr::mutate(Model = "Reference model"),
+  sim_sil_ext |> dplyr::mutate(Model = "Extrapolation model")
+)
+
+sil_both |>
+  dplyr::group_by(Model, treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(x = time, y = Q50, color = Model, fill = Model)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.16, color = NA) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~treatment) +
+  scale_color_manual(
+    values = c("Reference model" = "grey35", "Extrapolation model" = "firebrick")
+  ) +
+  scale_fill_manual(
+    values = c("Reference model" = "grey55", "Extrapolation model" = "firebrick")
+  ) +
+  scale_y_log10() +
+  labs(
+    x = "Time after steady-state dose (h)",
+    y = "Sildenafil plasma concentration (ug/L)",
+    title = "Steady-state sildenafil PK: reference vs extrapolation model (TID)",
+    caption = "Median (solid) and 5th-95th percentile prediction interval (shaded) across weight-stratified TID regimens (n = 60/arm)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+## Midazolam single-dose NCA
+
+We compute non-compartmental parameters (`Cmax`, `Tmax`, `AUC0-inf`, `t1/2`)
+for the virtual midazolam cohort and also run a deterministic typical-value
+PKNCA check for the 30.2 kg reference child (12.5 mg single oral dose) to
+verify mass-balance (`AUC0-inf = Dose / (CL/F) = 12.5 / 102.6 * 1000 = 121.83
+ug*h/L`) and the paper's stated `Tmax` around 0.5 h post-dose (Methods).
+
+```{r pknca-midazolam}
+# Stochastic cohort PKNCA (preserve time = 0; floor tiny numeric undershoot)
+sim_mdz_nca <- sim_mdz |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_mdz_nca <- dplyr::bind_rows(
+  sim_mdz_nca,
+  sim_mdz_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_mdz_nca <- events_mdz |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_mdz <- PKNCA::PKNCAconc(
+  sim_mdz_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/L",
+  timeu = "h"
+)
+dose_mdz <- PKNCA::PKNCAdose(
+  dose_mdz_nca,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+int_mdz <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_mdz <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_mdz, dose_mdz, intervals = int_mdz))
+
+nca_mdz_tbl <- as.data.frame(nca_mdz$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    summary_str = sprintf(
+      "%.2f (%.2f-%.2f)",
+      stats::median(PPORRES, na.rm = TRUE),
+      stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+      stats::quantile(PPORRES, 0.95, na.rm = TRUE)
+    ),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary_str) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+nca_mdz_tbl |>
+  dplyr::rename(
+    "Weight stratum (dose)" = treatment,
+    "Cmax (ug/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (ug*h/L)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated pediatric midazolam NCA summary (median and 5th-95th percentile, PKNCA)."
+  )
+```
+
+## Sildenafil steady-state NCA (Reference vs Extrapolation)
+
+We evaluate steady-state NCA over one 8 h dosing interval (`Cmax,ss`, `Tmax`,
+`Cmin,ss`, `AUC0-8`, `Cavg,ss`) for both sildenafil models across the three
+weight-stratified TID arms.
+
+```{r pknca-sildenafil}
+run_sil_nca <- function(sim_df, model_label) {
+  conc_df <- sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  dose_df <- events_sil_ss |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df,
+    Cc ~ time | treatment + id,
+    concu = "ug/L",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "mg"
+  )
+  int_ss <- data.frame(
+    start = 0,
+    end = 8,
+    cmax = TRUE,
+    tmax = TRUE,
+    cmin = TRUE,
+    auclast = TRUE,
+    cav = TRUE
+  )
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = int_ss))
+  as.data.frame(res$result) |>
+    dplyr::mutate(Model = model_label)
+}
+
+nca_sil_all <- dplyr::bind_rows(
+  run_sil_nca(sim_sil_ref, "Reference"),
+  run_sil_nca(sim_sil_ext, "Extrapolation")
+)
+
+nca_sil_tbl <- nca_sil_all |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "cmin", "auclast", "cav")) |>
+  dplyr::group_by(treatment, Model, PPTESTCD) |>
+  dplyr::summarise(
+    med = round(stats::median(PPORRES, na.rm = TRUE), 2),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, Model, cmax, tmax, cmin, auclast, cav)
+
+nca_sil_tbl |>
+  dplyr::rename(
+    "Weight stratum (regimen)" = treatment,
+    "Model" = Model,
+    "Cmax,ss (ug/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "Cmin,ss (ug/L)" = cmin,
+    "AUC0-8 (ug*h/L)" = auclast,
+    "Cavg,ss (ug/L)" = cav
+  ) |>
+  knitr::kable(
+    caption = "Simulated pediatric sildenafil steady-state NCA medians (PKNCA) comparing reference and extrapolation models."
+  )
+```
+
+## Comparison against published targets
+
+Brussee (2019) does not tabulate observed clinical NCA summaries (`Cmax`, `AUC`,
+or `t1/2`), but specifies two absorption-peak targets in Methods (`Tmax` around
+0.5 h for midazolam with `ka = 3.5 1/h`, and `Tmax` around 2.0 h for sildenafil
+with `ka = 1 1/h`) and exact typical-individual apparent clearances in Tables II
+and III (`102.6 L/h` for a 30.2 kg child given midazolam; `41.9 L/h` reference
+and `44.9 L/h` extrapolation for a 28 kg child given sildenafil). Below we run a
+dense deterministic typical-value simulation (`zeroRe()`) for the reference
+pediatric subject of each model and compare PKNCA output against those
+mass-balance and `Tmax` targets via `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+# 1. Midazolam typical 30.2 kg child, 12.5 mg single oral dose (dense 0-48 h)
+grid_mdz_typ <- c(
+  seq(0, 2, by = 0.05),
+  seq(2.25, 12, by = 0.25),
+  seq(13, 48, by = 1)
+)
+ev_mdz_typ <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 12.5, evid = 1L, cmt = "depot", WT = 30.2, treatment = "Midazolam 12.5 mg (30.2 kg)"),
+  tibble::tibble(id = 1L, time = grid_mdz_typ, amt = NA_real_, evid = 0L, cmt = "central", WT = 30.2, treatment = "Midazolam 12.5 mg (30.2 kg)")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_mdz_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_mdz),
+  events = ev_mdz_typ,
+  keep = c("treatment"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_mdz_typ$id)) sim_mdz_typ$id <- 1L
+
+conc_mdz_typ <- sim_mdz_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+nca_mdz_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_mdz_typ, Cc ~ time | treatment + id, concu = "ug/L", timeu = "h"),
+  PKNCA::PKNCAdose(ev_mdz_typ |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+                   amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = Inf, tmax = TRUE, aucinf.obs = TRUE)
+))
+
+# 2. Sildenafil typical 28 kg child, 20 mg TID steady state (dense 0-8 h)
+grid_sil_typ <- seq(0, 8, by = 0.05)
+ev_sil_typ <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 20, evid = 1L, ss = 1L, ii = 8, cmt = "depot", WT = 28.0),
+  tibble::tibble(id = 1L, time = grid_sil_typ, amt = NA_real_, evid = 0L, ss = 0L, ii = 0, cmt = "central", WT = 28.0)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+solve_sil_typ_nca <- function(mod, trt_label) {
+  out <- rxode2::rxSolve(
+    rxode2::zeroRe(mod),
+    events = ev_sil_typ,
+    rtol = 1e-10,
+    atol = 1e-12,
+    ssRtol = 1e-10,
+    ssAtol = 1e-12,
+    maxsteps = 1e6
+  ) |>
+    as.data.frame()
+  if (is.null(out$id)) out$id <- 1L
+  out$treatment <- trt_label
+  dose_d <- ev_sil_typ |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::mutate(treatment = trt_label) |>
+    dplyr::select(id, time, amt, treatment)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(out |> dplyr::filter(!is.na(Cc)) |> dplyr::mutate(Cc = pmax(Cc, 0)) |> dplyr::select(id, time, Cc, treatment),
+                     Cc ~ time | treatment + id, concu = "ug/L", timeu = "h"),
+    PKNCA::PKNCAdose(dose_d, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(start = 0, end = 8, tmax = TRUE, auclast = TRUE)
+  ))
+}
+
+nca_sil_ref_typ <- solve_sil_typ_nca(mod_sil_ref, "Sildenafil Ref 20 mg TID (28 kg)")
+nca_sil_ext_typ <- solve_sil_typ_nca(mod_sil_ext, "Sildenafil Ext 20 mg TID (28 kg)")
+
+# Combine PKNCA results across the three typical-subject checks
+sim_typ_results <- dplyr::bind_rows(
+  as.data.frame(nca_mdz_typ$result),
+  as.data.frame(nca_sil_ref_typ$result),
+  as.data.frame(nca_sil_ext_typ$result)
+)
+
+# Reference targets from Brussee (2019):
+# - Midazolam: Tmax ~0.5 h (Methods); AUC0-inf = 12.5 / 102.6 * 1000 = 121.83 ug*h/L (Table II)
+# - Sildenafil Ref (28 kg): Tmax ~2.0 h (Methods); AUC0-8 = 20 / 41.9 * 1000 = 477.33 ug*h/L (Results / Table III)
+# - Sildenafil Ext (28 kg): Tmax ~2.0 h (Methods); AUC0-8 = 20 / 44.9 * 1000 = 445.43 ug*h/L (Results / Table III)
+ref_targets <- tibble::tribble(
+  ~treatment,                          ~tmax, ~aucinf.obs, ~auclast,
+  "Midazolam 12.5 mg (30.2 kg)",       0.5,   121.83,      NA_real_,
+  "Sildenafil Ref 20 mg TID (28 kg)",  2.0,   NA_real_,    477.33,
+  "Sildenafil Ext 20 mg TID (28 kg)",  2.0,   NA_real_,    445.43
+)
+
+cmp_typ <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_typ_results,
+  reference = ref_targets,
+  by = "treatment",
+  units = c(tmax = "h", aucinf.obs = "ug*h/L", auclast = "ug*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_typ,
+  caption = "Typical-subject simulated PKNCA vs. paper-stated Tmax and mass-balance AUC targets (Brussee 2019). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Verify mass-balance AUC agreements are within 1% for all three models
+auc_rows <- sim_typ_results |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "auclast")) |>
+  dplyr::left_join(
+    tibble::tibble(
+      treatment = c(
+        "Midazolam 12.5 mg (30.2 kg)",
+        "Sildenafil Ref 20 mg TID (28 kg)",
+        "Sildenafil Ext 20 mg TID (28 kg)"
+      ),
+      target_auc = c(12.5 / 102.6 * 1000, 20 / (113 * (28 / 70)^1.08) * 1000, 20 / (100 * (28 / 70)^0.874) * 1000)
+    ),
+    by = "treatment"
+  )
+stopifnot(nrow(auc_rows) == 3L)
+stopifnot(max(abs(auc_rows$PPORRES / auc_rows$target_auc - 1)) < 0.01)
+```
+
+All mass-balance AUC targets agree to within 1%. The slight discrepancy in
+midazolam `Tmax` (~0.45 h vs. the Methods prose "around 0.5 h") and sildenafil
+steady-state `Tmax` (~1.95 h vs. "around two hours post-dose") reflects the
+exact two-compartment and one-compartment absorption kinetics with the fixed
+absorption rate constants (`3.5 1/h` and `1 1/h`) reported by Brussee (2019).
+
+# Assumptions and deviations
+
+- **Virtual cohort demographics**: Because subject-level clinical data are not
+  published, virtual pediatric cohorts were generated using an approximate
+  WHO/CDC median weight-for-age curve with log-normal body-weight variability
+  clamped to the Table I ranges (`9.5--83.2 kg` for midazolam; `8.2--106.0 kg`
+  for sildenafil).
+- **Concentration units and Supplement Fig. S4 label note**: Both midazolam and
+  sildenafil models output plasma concentrations in `ug/L` (numerically
+  identical to `ng/mL`), matching doses in `mg` (Table I), volumes in `L`
+  (Tables II and III), and the axis labels of Supplement Figure S2 (midazolam,
+  `ug/L`) and Supplement Figure S4 panels E--H (sildenafil extrapolation model,
+  `ug/L`). Supplement Figure S4 panels A--D (sildenafil reference model) label
+  their axes `nmol/L`, but display identical numeric concentration values
+  (~1--1400) consistent with mass-balance in `ug/L` (for a typical 28 kg child
+  receiving 20 mg TID, `Cavg,ss = 20 mg / (41.9 L/h * 8 h) = 59.7 ug/L`).
+- **Sildenafil dosing frequency**: The Methods specify steady-state sampling at
+  trough and 3, 6, and 8 h post-dose for the Barst et al. (2012) pediatric PAH
+  trial; simulations accordingly use an 8 h (TID) dosing interval.
+- **Residual variability scale**: Tables II and III report proportional
+  residual error on the variance scale (`sigma^2 = 0.283`, `0.627`, and `0.651`,
+  respectively, per Eq. 2 and table footnotes). Each packaged model therefore
+  encodes `propSd <- sqrt(sigma^2)`.
+- **Three-model packaging**: Replicating the authors' design, the midazolam
+  pediatric popPK model (`Brussee_2019_midazolam`), the data-driven sildenafil
+  reference model (`Brussee_2019_sildenafil_reference`), and the
+  midazolam-extrapolated sildenafil model
+  (`Brussee_2019_sildenafil_extrapolation`) are packaged as three separate model
+  files sharing this single validation article.
+- **Errata check**: No published erratum or corrigendum is recorded in the
+  PMC article metadata (`PMC6597607.1`) as of 2026-12-25.
