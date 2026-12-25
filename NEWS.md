@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chen 2015 triptolide ([doi:10.1016/j.apsb.2015.09.006](https://doi.org/10.1016/j.apsb.2015.09.006)) -- transdermal microneedle patch in rats with collagen-induced arthritis.
+- Add Dubois 2016 moxifloxacin and NCE05 interspecies concentration-QT models ([doi:10.1007/s11095-015-1760-9](https://doi.org/10.1007/s11095-015-1760-9)) -- conscious telemetered dogs and cynomolgus monkeys and healthy human volunteers (registers the covariates `CP_MOXIFLOXACIN_NM` and `CP_NCE05_NM`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
