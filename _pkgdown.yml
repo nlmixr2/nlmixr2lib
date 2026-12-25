@@ -12486,6 +12486,8 @@ navbar:
         href: articles/Frederiksen_2021_tedatioxetine.html
       - text: "Tedizolid (Li 2021)"
         href: articles/Li_2021_tedizolid.html
+      - text: "Teduglutide (FDA 2019)"
+        href: articles/FDA_2019_teduglutide.html
       - text: "Teduglutide (Marier 2010)"
         href: articles/Marier_2010_teduglutide.html
       - text: "Teduglutide (Marier 2021)"
@@ -15435,7 +15437,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
-  - articles/FDA_2012_perampanel
+  - articles/FDA_2019_teduglutide
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faelens_2022_tacrolimus

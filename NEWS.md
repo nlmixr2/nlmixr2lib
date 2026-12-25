@@ -6,7 +6,7 @@
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
-- Add FDA 2017 d- and l-amphetamine after Mydayis mixed amphetamine salts extended-release capsules ([NDA 022063 clinical pharmacology review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/150_22063%20mixed%20salts%20clinpharm%20prea.pdf)) -- healthy adults and children and adolescents aged 6-17 years with ADHD.
+- Add FDA 2019 teduglutide (NDA 203441 S-013 review, [FDA](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/419_203441%20S-013_teduglutide_Unireview%20prea.pdf)) -- pediatric (1-17 years) and adult subjects, mostly with short bowel syndrome.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
