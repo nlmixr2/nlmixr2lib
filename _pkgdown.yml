@@ -2764,10 +2764,8 @@ navbar:
         href: articles/Huang_2026_cholecalciferol_pbpk.html
       - text: "Cholecalciferol pbpk (Muhamad 2025)"
         href: articles/Muhamad_2025_cholecalciferol_pbpk.html
-      - text: "Cibisatamab cx1 invitro (VanDeVyver 2022)"
-        href: articles/VanDeVyver_2022_cibisatamab_ceacam5tcb.html
-      - text: "Cibisatamab mkn45 invitro (VanDeVyver 2022)"
-        href: articles/VanDeVyver_2022_cibisatamab_ceacam5tcb.html
+      - text: "Chromium mouse (Thompson 2014)"
+        href: articles/Thompson_2014_chromium.html
       - text: "Ciclosporin (Chen 2020)"
         href: articles/Chen_2020_ciclosporin.html
       - text: "Ciclosporin (Fanta 2007)"
@@ -18535,6 +18533,7 @@ articles:
   - articles/Thiel_2018_cox2_pge2_painrelief
   - articles/Thomas_2024_glomerularFibrosis_qsp
   - articles/Thomaseth_1998_tcdd
+  - articles/Thompson_2014_chromium
   - articles/Thomson_1989_lisinopril
   - articles/Thomson_1999_doxorubicin_hpma
   - articles/Thomson_2003_gentamicin

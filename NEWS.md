@@ -2,7 +2,7 @@
 
 # development version
 
-- Add So 2014 cefazolin serum and tissue interstitial fluid ([doi:10.1007/s40121-014-0049-3](https://doi.org/10.1007/s40121-014-0049-3)) -- adults with lower-extremity complicated skin and soft tissue infections.
+- Add Thompson 2014 hexavalent chromium intestinal hyperplasia / adenoma / carcinoma exposure-response ([doi:10.1002/jat.2907](https://doi.org/10.1002/jat.2907)) -- B6C3F1 mice in the NTP 2-year drinking-water bioassay (registers the covariate `DOSE_CRVI_MGKGSID` and the outputs `prob_hyperplasia`, `prob_adenoma`, `prob_carcinoma`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
