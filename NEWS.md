@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Moes 2014 cyclosporine, everolimus and tacrolimus ([doi:10.1038/psp.2013.78](https://doi.org/10.1038/psp.2013.78)) -- adult renal transplant recipients.
+- Add McCune 2014 busulfan ([doi:10.1158/1078-0432.CCR-13-1960](https://doi.org/10.1158/1078-0432.CCR-13-1960)) -- infant to adult hematopoietic cell transplant recipients.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
