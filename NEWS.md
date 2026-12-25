@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Nguyen 2014 ciprofloxacin fecal PK and Enterobacteriaceae resistance bacterial kinetic model ([doi:10.1371/journal.pcbi.1003840](https://doi.org/10.1371/journal.pcbi.1003840)) -- healthy piglets treated orally with placebo, 1.5, or 15 mg/kg/day for 5 days (`Nguyen_2014_ciprofloxacin_piglet`).
+- Add Othman 2014 levodopa ([doi:10.1111/bcp.12324](https://doi.org/10.1111/bcp.12324)) -- advanced Parkinson's disease on levodopa-carbidopa intestinal gel jejunal infusion or oral levodopa-carbidopa tablets.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
