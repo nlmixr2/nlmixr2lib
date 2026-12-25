@@ -15836,27 +15836,16 @@ Geographical study-site region indicators. Distinct from race / ethnicity (`RACE
 - **Example models:** `Hazendonk_2016_factor_viii.R` (multiplicative effect on CL: `(1 + (-0.07) * SURG_SEV_MAJOR)` -- equivalent to `0.93 ^ SURG_SEV_MAJOR` when binary; reference category 0 = minor surgery).
 - **Notes:** General scope because major-vs-minor surgery severity classification recurs across perioperative popPK models for hemostatic factor concentrates and other drugs where surgical stress affects clearance. The exact severity taxonomy is paper-specific -- Hazendonk 2016 follows Koshy et al. 1995 (a hemophilia-specific major / minor / high-risk classification, with major and high-risk collapsed into `SURG_SEV_MAJOR = 1`), while other surgical popPK models may use ASA physical-status class, RACHS-1 (cardiac only), or ad-hoc paper-specific criteria. Record the source-paper severity taxonomy in `covariateData[[SURG_SEV_MAJOR]]$notes`. Distinct from `INTRAOP` (time-varying within-surgery window indicator, applicable to any procedure regardless of severity), from `RACHS1` (ordinal cardiac-surgery-specific risk score, cardiac only), and from `MAJORSURG_HISTORY` (would be a lifetime prior-major-surgery indicator, not yet ratified). Sign of the effect on CL is paper-specific and physiologically ambiguous: major surgery can plausibly increase FVIII clearance through blood loss and consumption OR decrease it through VWF-mediated stabilization from the surgical stress response (Hazendonk 2016 Discussion attributes the 7% decrease to confounding by age -- older patients underwent more major procedures).
 
-### PROCEDURE_COLONOSCOPY (**canonical for procedural-sedation patient undergoing colonoscopy indicator**)
-- **Description:** 1 = the subject is a patient sedated for a colonoscopy; 0 = otherwise. Time-fixed per subject. Opens the `PROCEDURE_<procedure>` family of binary indicators for the procedure a sedation or anaesthesia patient undergoes, decomposed one indicator per procedure; every indicator 0 is the model's reference population (healthy volunteers in the founding model).
+### SURG_24H (**canonical for any surgical procedure within the 24 h before the first PK sample**)
+- **Description:** 1 = the subject underwent any surgical procedure in the 24 h before the first PK sample of the study; 0 = no surgery in that window. Time-fixed per subject: it is set once, from the window before the first sample, and keeps that value on every later sampling occasion. Procedure type and severity are not stratified.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** general
-- **Reference category:** 0 (not a colonoscopy patient; with every other `PROCEDURE_<procedure>` indicator also 0, the model's reference population)
+- **Reference category:** 0 (no surgery in the 24 h before the first PK sample).
 - **Source aliases:**
-  - `PTI1` -- Zhou 2021 (Clin Transl Sci 14:1554) Figure S1 'IF (PT.EQ.2.AND.STDY.NE.18) PTI1 = 1', derived from the patient-type column PT (2 = procedural sedation) excluding the bronchoscopy study.
-- **Example models:** `Zhou_2021_remimazolam_moaas.R` (multiplies remimazolam keo by 1.78 relative to healthy volunteers: `exp(e_procedure_colonoscopy_ke0 * PROCEDURE_COLONOSCOPY)`).
-- **Notes:** General scope because procedure type is a recurring covariate of sedation and anaesthesia PK/PD (onset, effect-site equilibration, stimulus intensity). Use one indicator per procedure, `PROCEDURE_<procedure>` with the procedure spelled out (`PROCEDURE_BRONCHOSCOPY`), rather than a single categorical code. Distinct from the surgical-severity indicators (`SURG_SEV_MAJOR`, `SURG_CARD_VASOACTIVE`), which classify surgery rather than name a diagnostic procedure.
-
-### PROCEDURE_BRONCHOSCOPY (**canonical for procedural-sedation patient undergoing bronchoscopy indicator**)
-- **Description:** 1 = the subject is a patient sedated for a bronchoscopy; 0 = otherwise. Time-fixed per subject. Member of the `PROCEDURE_<procedure>` family (see `PROCEDURE_COLONOSCOPY`).
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** general
-- **Reference category:** 0 (not a bronchoscopy patient; with every other `PROCEDURE_<procedure>` indicator also 0, the model's reference population)
-- **Source aliases:**
-  - `PTI2` -- Zhou 2021 (Clin Transl Sci 14:1554) Figure S1 'IF (STDY.EQ.18) PTI2 = 1' (study code 18 is the bronchoscopy study CNS7056-008).
-- **Example models:** `Zhou_2021_remimazolam_moaas.R` (multiplies remimazolam keo by 1.25 relative to healthy volunteers: `exp(e_procedure_bronchoscopy_ke0 * PROCEDURE_BRONCHOSCOPY)`).
-- **Notes:** General scope with its family sibling `PROCEDURE_COLONOSCOPY`.
+  - `Surgery in previous 24 h of the first PK sampling`, `Surgery` (paper-prose 0/1 indicator) -- Sulaiman 2025 Methods, Data collection ("any surgical procedures occurring within 24 h prior to the first PK sampling (Occasion 1)"), Table 3 and Table 4; used in `Sulaiman_2025_meropenem.R`.
+- **Example models:** `Sulaiman_2025_meropenem.R` (exponential effect on meropenem CL: `exp(0.51 * SURG_24H)`, i.e. 66.5% higher clearance; applied on both sampling occasions).
+- **Notes:** The 24 h window is part of the name, following the register's threshold-in-name pattern (`AGE_GE70`, `ASA_GE3`); a paper that uses another window registers a sibling (`SURG_48H`, `SURG_7D`) rather than reusing this one. Time-fixed per subject: Sulaiman 2025 applied the effect on both occasions and states that no patient had surgery within 24 h of the second occasion. Distinct from `T_SURG` (duration of the operation), `T_SURG_START` (time of surgery start on the model time axis), `POD` (continuous post-operative day count), `INTRAOP` (a time-varying within-surgery window indicator), `ICU_ADM_POSTSURG` (ICU admission etiology: postsurgical, one level of an admission-type partition rather than a timed window before sampling) and `SURG_SEV_MAJOR` (procedure severity, not timing).
 
 ### ASA_GE3 (**canonical for American Society of Anesthesiologists physical status class III or higher indicator**)
 - **Description:** 1 = the patient's American Society of Anesthesiologists (ASA) physical status class before the surgical procedure is III or higher (severe systemic disease or worse); 0 = class I or II. Time-fixed per surgical occasion.
