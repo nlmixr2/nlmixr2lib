@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2017 nivolumab population PK model with time-varying clearance ([FDA BLA 125554/S-041](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2017/125554Orig1s041.pdf)) -- sponsor PopPK analysis in adults with advanced hepatocellular carcinoma (CheckMate 040 / CA209040) and other solid tumors, including an HCC-specific T50 effect on time-varying clearance.
+- Add FDA 2015 insulin degludec ([NDA 203313/S-02 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/44_203313%20insulin%20degludec-insulin%20aspart%20clinpharm%20prea.pdf)) -- pediatric and adult patients with type 1 diabetes mellitus.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
