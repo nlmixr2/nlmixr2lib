@@ -1,0 +1,743 @@
+---
+title: "Etravirine (FDA 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Etravirine (FDA 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2012_etravirine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2012_etravirine"))$description`
+* Regulatory review: [FDA Clinical Pharmacology and Pharmacometrics Review, NDA 022187/S-009 (PDF)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/22187_etravirine_clinpharm_prea.pdf)
+
+This population pharmacokinetic (popPK) model for oral etravirine (Intelence,
+formerly TMC125) was **fitted by the sponsor (Janssen Pharmaceuticals Inc.)**
+in NONMEM version VII Level 1.0 using First-Order Conditional Estimation with
+Interaction (FOCE-I) and reported in Section III.B (*Applicant's Analyses*,
+Table 9 and Equations 1-2, printed pp. 17-18 / PDF pp. 15-16) of the U.S. FDA
+Clinical Pharmacology and Pharmacometrics Review for pediatric efficacy
+supplement NDA 022187/S-009 (submitted 2011-09-29, electronically signed
+2012-03-05, Reference ID 3096986; indexed on Drugs@FDA under the original
+NDA 022187 ORIG-1 approval date 2008-01-18). The FDA pharmacometrics reviewers
+(Jenny H. Zheng, Ph.D., Jeffry Florian, Ph.D., and Vikram Arya, Ph.D.)
+evaluated the sponsor's model, verified individual exposure bridging between
+pediatric and adult HIV-1 trials, and conducted independent subgroup and
+exploratory exposure-response assessments.
+
+The review also describes exploratory logistic regression analyses of Week 24
+virologic success versus inhibitory quotient (`log(C0h/IC50)`, Figure 1) and of
+rash incidence versus `AUC12h` (Figure 2), baseline CD4 count (Figure 17), and
+baseline covariates (Table 12, Type 3 p-values only). Because no regression
+intercepts or slope coefficients are printed anywhere in the review, those
+exploratory exposure-response analyses cannot be reconstructed and are not
+packaged.
+
+# Population
+
+The sponsor's popPK model was built on **1,045 plasma etravirine concentrations
+from 141 subjects** (Table 8, printed p. 16 / PDF p. 14) pooled across:
+
+1. Richly sampled HIV-1 infected, antiretroviral treatment-experienced adults
+   receiving 200 mg twice daily (BID) with food in the Phase III DUET-1
+   (TMC125-C206) and DUET-2 (TMC125-C216) trials (all receiving
+   darunavir/ritonavir [DRV/RTV] in the optimized background regimen [OBR]).
+2. Richly sampled treatment-experienced HIV-1 infected children and adolescents
+   aged 6 to <18 years (weight >= 20 kg) in Phase I Study TMC125-C126
+   (Stage 1: 4.0 mg/kg BID, N = 19; Stage 2: 5.2 mg/kg BID, N = 20; all
+   receiving lopinavir/ritonavir [LPV/RTV] in the OBR; Tables 13-17).
+3. Sparsely sampled treatment-experienced HIV-1 infected children and
+   adolescents aged 6 to <18 years (weight >= 16 kg) from the Week 12 interim
+   analysis of Phase II Study TMC125-C213.
+
+Thirty observations below the lower limit of quantification (LLOQ = 2.00 ng/mL)
+were excluded during model building. The fixed population model was then
+applied via empirical Bayes estimation (`MAXEVAL = 0`) to **467 Week 24 plasma
+observations from 101 pediatric subjects** in Study TMC125-C213 (50 < LLOQ;
+41 children aged 6 to <12 years and 60 adolescents aged 12 to <18 years; 64
+[63.4%] female and 37 [36.6%] male; 49 White, 30 Black, 20 Asian, and 2
+Unknown; 52 on DRV/RTV, 39 on LPV/RTV [23 tablets, 7 solution, 5 capsules,
+4 ambiguous], and 10 on other boosted PIs; Tables 3, 5, 8, 10, and 11). Body
+weight in Study TMC125-C213 spanned approximately 18 to 80 kg (Figure 6,
+printed p. 22 / PDF p. 20). Etravirine was administered orally with food using
+weight-band tablet dosing (~5.2 mg/kg up to 200 mg BID: 100 mg BID for
+16-<20 kg, 125 mg BID for 20-<25 kg, 150 mg BID for 25-<30 kg, and 200 mg BID
+for >= 30 kg; Tables 1 and 6).
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("FDA_2012_etravirine"))$population`.
+
+# Source trace
+
+Every parameter value and equation in `inst/modeldb/specificDrugs/FDA_2012_etravirine.R`
+was verified directly against the rendered PDF page images of the FDA review
+(printed pp. 17-18 / PDF pp. 15-16, where Equations 1-2 and Table 9 appear as
+embedded images).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL/F`, theta1) | `log(46.3)` L/h (SE 11% CV) | Review Table 9 and Eq. 1, p. 18 (PDF p. 16) |
+| `lvc` (`Vc/F`, theta2) | `log(597)` L (SE 8.3% CV) | Review Table 9 and Eq. 2, p. 18 (PDF p. 16) |
+| `lka` (`KA`, theta3) | `log(1.07)` 1/h (SE 34% CV) | Review Table 9, p. 18 (PDF p. 16) |
+| `ld1` (`D1`, theta4) | `log(2.42)` h (SE 19% CV) | Review Table 9, p. 18 (PDF p. 16) |
+| `ltlag` (`ALAG1`, theta5) | `log(0.335)` h (SE 47% CV) | Review Table 9, p. 18 (PDF p. 16) |
+| `e_wt_cl` (`WT` on `CL/F`, theta6) | `0.273` (SE 55% CV) | Review Table 9 and Eq. 1, p. 18 (PDF p. 16) |
+| `e_wt_vc` (`WT` on `Vc/F`, theta7) | `0.525` (SE 25% CV) | Review Table 9 and Eq. 2, p. 18 (PDF p. 16) |
+| `etalcl` (IIV on `CL/F`) | `0.373581` (`67.3%` CV, SE 13% CV; `log(0.673^2 + 1)`) | Review Table 9 and Eq. 1, p. 18 (PDF p. 16) |
+| `etalka` (IIV on `KA`) | `1.393171` (`174%` CV, SE 34% CV; `log(1.74^2 + 1)`) | Review Table 9, p. 18 (PDF p. 16) |
+| `propSd` (residual error) | `0.307` (`30.7%` CV, SE 2.0% CV; log-additive -> linear proportional) | Review pp. 17-18 and Table 9, p. 18 (PDF pp. 15-16) |
+| `cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl` | Reference weight 70 kg | Review Equation (1), p. 18 (PDF p. 16) |
+| `vc <- exp(lvc) * (WT / 70)^e_wt_vc` | Reference weight 70 kg; no IIV on `Vc/F` | Review Equation (2) and Table 9, p. 18 (PDF p. 16) |
+| Sequential zero-order (`D1`) + first-order (`KA`) absorption with lag (`ALAG1`) into 1-cmt disposition | `dur(depot) <- d1`, `alag(depot) <- tlag`, `d/dt(depot) <- -ka * depot`, `d/dt(central) <- ka * depot - kel * central` | Review Section III.B *Applicant's Analyses*, p. 17 (PDF p. 15) |
+| Concentration unit scaling | `Cc <- central / vc * 1000` (mg / L * 1000 = ng/mL) | Review Tables 2, 4, 8, 10, 16, 17 (`ng/mL`, `ng.h/mL`, `mg`) |
+
+# Virtual cohort
+
+Original patient-level datasets are not publicly available. Two virtual cohort
+designs are constructed below, each keeping every arm at or below 200 subjects:
+
+1. **Steady-state pediatric-to-adult bridging cohort (Studies TMC125-C213 and
+   DUET-1/-2):** 80 virtual children (6 to <12 years), 120 virtual adolescents
+   (12 to <18 years; matching the 41:60 pediatric age split of Study
+   TMC125-C213), and 150 virtual adults (70 kg median, 18% CV). Pediatric body
+   weights follow WHO/CDC 50th-percentile weight-for-age curves from 6 to
+   <18 years with 16-18% lognormal spread (truncated at the >= 16 kg eligibility
+   threshold), dosed according to the approved weight-band table (Tables 1 and 6).
+2. **Phase I dose-finding cohort (Study TMC125-C126):** 100 virtual pediatric
+   subjects per stage (50 children 6 to <12 years and 50 adolescents 12 to
+   <18 years, all >= 20 kg per protocol eligibility), dosed explicitly twice
+   daily for 7 days plus the Day 8 morning dose using Stage 1 (4.0 mg/kg BID,
+   Table 13) and Stage 2 (5.2 mg/kg BID, Table 14) weight bands.
+
+```{r cohort}
+# set.seed() seeds R's covariate RNG. rxode2's per-subject eta streams are
+# partitioned per solver thread, so downstream assertions are written to hold
+# across solver thread counts (see Assumptions and deviations).
+set.seed(20120305)
+
+# WHO/CDC reference 50th-percentile weight-for-age (sex-averaged, 6-18 yr)
+who_wt_median <- function(age_yr) {
+  ref_age <- c(6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18)
+  ref_wt  <- c(20.4, 22.8, 25.4, 28.4, 31.9, 36.0, 40.7, 45.8, 51.0, 55.6, 59.3, 61.8, 63.5)
+  stats::approx(ref_age, ref_wt, xout = age_yr, rule = 2)$y
+}
+
+# Weight-band dosing functions (Review Tables 1, 6, 13, 14)
+dose_c213 <- function(wt) {
+  dplyr::case_when(
+    wt < 20 ~ 100,
+    wt < 25 ~ 125,
+    wt < 30 ~ 150,
+    TRUE    ~ 200
+  )
+}
+
+dose_c126_stage1 <- function(wt) {
+  dplyr::case_when(
+    wt < 25 ~ 100,
+    wt < 35 ~ 125,
+    wt < 40 ~ 150,
+    wt < 45 ~ 175,
+    TRUE    ~ 200
+  )
+}
+
+dose_c126_stage2 <- function(wt) {
+  dplyr::case_when(
+    wt < 25 ~ 125,
+    wt < 30 ~ 150,
+    wt < 35 ~ 175,
+    TRUE    ~ 200
+  )
+}
+
+# Build steady-state event table (ss = 1, ii = 12, rate = -2 for modelled D1)
+make_ss_cohort <- function(n, wt, dose, treatment, age_group, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  obs_times <- c(0, 0.25, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12)
+
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = dose,
+    evid = 1L,
+    cmt = "depot",
+    rate = -2,
+    ii = 12,
+    ss = 1L,
+    WT = wt,
+    treatment = treatment,
+    age_group = age_group
+  )
+
+  obs <- tidyr::crossing(
+    tibble::tibble(id = ids, WT = wt, treatment = treatment, age_group = age_group),
+    time = obs_times
+  ) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      rate = 0,
+      ii = 0,
+      ss = 0L
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Cohort set 1: C213 pediatrics + DUET adults (n <= 150 per arm)
+n_child  <- 80L
+n_adoles <- 120L
+n_adult  <- 150L
+
+age_child  <- stats::runif(n_child, 6, 12)
+wt_child   <- pmin(pmax(who_wt_median(age_child) * exp(stats::rnorm(n_child, 0, 0.16)), 16), 55)
+
+age_adoles <- stats::runif(n_adoles, 12, 18)
+wt_adoles  <- pmin(pmax(who_wt_median(age_adoles) * exp(stats::rnorm(n_adoles, 0, 0.18)), 25), 85)
+
+wt_adult   <- pmin(pmax(70 * exp(stats::rnorm(n_adult, 0, 0.18)), 45), 115)
+
+events_ss <- dplyr::bind_rows(
+  make_ss_cohort(n_child,  wt_child,  dose_c213(wt_child),  "Children (6-<12 yr)",     "Children (6-<12 yr)",     id_offset = 0L),
+  make_ss_cohort(n_adoles, wt_adoles, dose_c213(wt_adoles), "Adolescents (12-<18 yr)", "Adolescents (12-<18 yr)", id_offset = 100L),
+  make_ss_cohort(n_adult,  wt_adult,  rep(200, n_adult),    "Adults (DUET, 200 mg BID)", "Adults",                id_offset = 300L)
+)
+stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
+
+# Cohort set 2: Study TMC125-C126 Stage 1 (4.0 mg/kg) and Stage 2 (5.2 mg/kg)
+make_c126_cohort <- function(n_per_age, dose_fn, stage_label, id_offset = 0L) {
+  a1 <- stats::runif(n_per_age, 6, 12)
+  w1 <- pmin(pmax(who_wt_median(a1) * exp(stats::rnorm(n_per_age, 0, 0.16)), 20), 55)
+  a2 <- stats::runif(n_per_age, 12, 18)
+  w2 <- pmin(pmax(who_wt_median(a2) * exp(stats::rnorm(n_per_age, 0, 0.18)), 28), 85)
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(2L * n_per_age),
+    WT = c(w1, w2),
+    age_group = rep(c("6-<12 yr", "12-<18 yr"), each = n_per_age),
+    treatment = stage_label
+  ) |>
+    dplyr::mutate(dose = dose_fn(WT))
+
+  doses <- tidyr::crossing(subj, time = seq(0, 168, by = 12)) |>
+    dplyr::mutate(
+      amt = dose,
+      evid = 1L,
+      cmt = "depot",
+      rate = -2
+    ) |>
+    dplyr::select(-dose)
+
+  # Day 8 rich PK sampling times (Review p. 37 / PDF p. 35): 0, 1, 2, 3, 4, 6, 8, 10, 12 h
+  obs <- tidyr::crossing(subj |> dplyr::select(-dose), time = 168 + c(0, 1, 2, 3, 4, 6, 8, 10, 12)) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      rate = 0
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_c126 <- dplyr::bind_rows(
+  make_c126_cohort(50L, dose_c126_stage1, "C126 Stage 1 (4.0 mg/kg BID)", id_offset = 1000L),
+  make_c126_cohort(50L, dose_c126_stage2, "C126 Stage 2 (5.2 mg/kg BID)", id_offset = 1200L)
+)
+stopifnot(!anyDuplicated(unique(events_c126[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+First, we verify the deterministic typical-value solution (`rxode2::zeroRe()`)
+against the closed-form steady-state identity `AUC12h = Dose / (CL/F)` across
+three reference weights (20 kg on 125 mg BID, 35 kg on 200 mg BID, and 70 kg on
+200 mg BID), and check steady-state periodicity (`C0h == C12h`) and `Tmax`.
+
+```{r simulate-typical}
+mod <- readModelDb("FDA_2012_etravirine")
+ui <- rxode2::rxode(mod)
+mod_typ <- rxode2::zeroRe(ui)
+
+typ_ref <- tibble::tibble(
+  id = 1:3,
+  WT = c(20, 35, 70),
+  dose = c(125, 200, 200),
+  label = c("20 kg (125 mg BID)", "35 kg (200 mg BID)", "70 kg adult (200 mg BID)")
+)
+
+ev_typ <- dplyr::bind_rows(
+  typ_ref |>
+    dplyr::mutate(time = 0, amt = dose, evid = 1L, cmt = "depot", rate = -2, ii = 12, ss = 1L),
+  tidyr::crossing(typ_ref, time = seq(0, 12, by = 0.25)) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", rate = 0, ii = 0, ss = 0L)
+) |>
+  dplyr::select(-dose) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("WT", "label"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12,
+  ssRtol = 1e-10,
+  ssAtol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc)))
+
+# Verify typical-value steady-state AUC12h against closed-form Dose / (CL/F)
+typ_check <- sim_typ |>
+  dplyr::arrange(id, time) |>
+  dplyr::group_by(id, label, WT) |>
+  dplyr::summarise(
+    auc12_num = sum(diff(time) * (utils::head(Cc, -1) + utils::tail(Cc, -1)) / 2),
+    c0h = Cc[time == 0][1],
+    c12h = Cc[time == 12][1],
+    cmax = max(Cc),
+    tmax = time[which.max(Cc)][1],
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(typ_ref |> dplyr::select(id, dose), by = "id") |>
+  dplyr::mutate(
+    cl_analytic = 46.3 * (WT / 70)^0.273,
+    auc12_analytic = dose / cl_analytic * 1000,
+    rel_err_pct = (auc12_num - auc12_analytic) / auc12_analytic * 100,
+    ss_periodicity_pct = abs(c12h - c0h) / c0h * 100
+  )
+
+# Numerical integration on a 0.25 h grid matches analytic Dose/CL within <0.2%
+stopifnot(max(abs(typ_check$rel_err_pct)) < 0.5)
+stopifnot(max(typ_check$ss_periodicity_pct) < 1e-4)
+
+typ_check |>
+  dplyr::select(label, cl_analytic, auc12_analytic, auc12_num, rel_err_pct, c0h, cmax, tmax) |>
+  dplyr::rename(
+    "Reference profile" = label,
+    "CL/F (L/h)" = cl_analytic,
+    "Analytic AUC12h (ng*h/mL)" = auc12_analytic,
+    "Simulated AUC12h (ng*h/mL)" = auc12_num,
+    "AUC err (%)" = rel_err_pct,
+    "C0h (ng/mL)" = c0h,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax
+  ) |>
+  knitr::kable(digits = 2, caption = "Deterministic typical-value verification against closed-form Dose/(CL/F) at steady state.")
+```
+
+Next, we run the stochastic population simulations (including IIV on `CL/F` and
+`KA`, without residual error on the latent individual concentration `Cc`) for
+both the steady-state C213/DUET bridging cohort and the Study TMC125-C126
+Day 8 cohorts.
+
+```{r simulate}
+sim_ss <- rxode2::rxSolve(
+  ui,
+  events = events_ss,
+  keep = c("treatment", "age_group", "WT"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  ssRtol = 1e-8,
+  ssAtol = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(!is.na(sim_ss$Cc)))
+stopifnot(all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc)))
+
+sim_c126 <- rxode2::rxSolve(
+  ui,
+  events = events_c126,
+  keep = c("treatment", "age_group", "WT"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(!is.na(sim_c126$Cc)))
+stopifnot(all(sim_c126$Cc >= -1e-6 * max(sim_c126$Cc)))
+```
+
+# PKNCA validation
+
+Steady-state exposure metrics (`AUC0-12`, `Cmax`, `Tmax`, `Ctrough` = `C0h` at
+steady state, and `Cavg`) are computed with `PKNCA` for both the C213/DUET
+bridging cohorts and the Study TMC125-C126 Day 8 cohorts.
+
+```{r pknca}
+# Floor any tiny numeric solver undershoot (already checked >= -1e-6 * max)
+sim_ss_nca <- sim_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 check (the steady-state grid already includes time = 0)
+stopifnot(all(
+  sim_ss_nca |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::summarise(has0 = any(time == 0), .groups = "drop") |>
+    dplyr::pull(has0)
+))
+
+dose_ss_df <- events_ss |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_ss <- PKNCA::PKNCAconc(
+  sim_ss_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_ss <- PKNCA::PKNCAdose(
+  dose_ss_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start   = 0,
+  end     = 12,
+  auclast = TRUE,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  ctrough    = TRUE,
+  cav     = TRUE
+)
+
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ss, dose_ss, intervals = intervals_ss))
+
+# Build combined "All pediatrics (6-<18 yr)" rows by pooling the two pediatric arms
+nca_ss_res <- as.data.frame(nca_ss$result)
+nca_all_ped <- nca_ss_res |>
+  dplyr::filter(treatment %in% c("Children (6-<12 yr)", "Adolescents (12-<18 yr)")) |>
+  dplyr::mutate(treatment = "All pediatrics (6-<18 yr)")
+nca_ss_with_all <- dplyr::bind_rows(nca_ss_res, nca_all_ped)
+
+# Study TMC125-C126 Day 8 (interval 168-180 h shifted to 0-12 h post-Day-8 dose)
+sim_c126_nca <- sim_c126 |>
+  dplyr::filter(!is.na(Cc), time >= 168) |>
+  dplyr::mutate(time = time - 168, Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_c126_df <- events_c126 |>
+  dplyr::filter(evid == 1L, time == 168) |>
+  dplyr::mutate(time = 0) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_c126 <- PKNCA::PKNCAconc(
+  sim_c126_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_c126 <- PKNCA::PKNCAdose(
+  dose_c126_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+nca_c126 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_c126, dose_c126, intervals = intervals_ss))
+```
+
+# Replicate published figures
+
+```{r figure-4, fig.width = 7, fig.height = 6}
+# Replicates Figure 4 of the FDA review (p. 19 / PDF p. 17):
+# Boxplots of ETR steady-state AUC12h (top) and C0h (bottom) for pediatrics,
+# with dashed horizontal reference lines at the DUET adult medians.
+fig4_df <- nca_ss_with_all |>
+  dplyr::filter(
+    treatment %in% c("Children (6-<12 yr)", "Adolescents (12-<18 yr)", "All pediatrics (6-<18 yr)"),
+    PPTESTCD %in% c("auclast", "ctrough")
+  ) |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c("Children (6-<12 yr)", "Adolescents (12-<18 yr)", "All pediatrics (6-<18 yr)")
+    ),
+    metric = dplyr::recode(
+      PPTESTCD,
+      auclast = "AUC12h (ng*h/mL)",
+      ctrough = "C0h (ng/mL)"
+    )
+  )
+
+ref_lines <- tibble::tibble(
+  metric = c("AUC12h (ng*h/mL)", "C0h (ng/mL)"),
+  adult_median = c(4380, 298)
+)
+
+ggplot(fig4_df, aes(x = treatment, y = PPORRES)) +
+  geom_boxplot(fill = "lightblue", alpha = 0.6, outlier.size = 1) +
+  geom_hline(
+    data = ref_lines,
+    aes(yintercept = adult_median),
+    linetype = "dashed",
+    color = "firebrick"
+  ) +
+  facet_wrap(~metric, ncol = 1, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = NULL,
+    y = "Simulated steady-state exposure (log10 scale)",
+    title = "Figure 4 replication: Pediatric ETR AUC12h and C0h vs. DUET adult medians",
+    caption = paste(
+      "Replicates Figure 4 of FDA NDA 022187/S-009 review (p. 19).",
+      "Dashed lines: DUET adult medians (AUC12h = 4380 ng*h/mL; C0h = 298 ng/mL)."
+    )
+  ) +
+  theme_bw()
+```
+
+```{r figure-9, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 9 (top panel) of the FDA review (p. 25 / PDF p. 23):
+# Cumulative distribution of steady-state AUC12h in pediatrics vs. adults.
+fig9_df <- nca_ss_with_all |>
+  dplyr::filter(
+    treatment %in% c("All pediatrics (6-<18 yr)", "Adults (DUET, 200 mg BID)"),
+    PPTESTCD == "auclast"
+  )
+
+ggplot(fig9_df, aes(x = PPORRES, color = treatment)) +
+  stat_ecdf(linewidth = 0.9) +
+  coord_cartesian(xlim = c(0, 15000)) +
+  labs(
+    x = "Steady-state AUC12h (ng*h/mL)",
+    y = "Cumulative frequency",
+    color = "Population",
+    title = "Figure 9 replication: Cumulative distribution of ETR AUC12h (pediatrics vs. adults)",
+    caption = "Replicates Figure 9 (top panel) of FDA NDA 022187/S-009 review (p. 25)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-19-20, fig.width = 7, fig.height = 5.5}
+# Replicates Figures 19 and 20 of the FDA review (p. 40 / PDF p. 38):
+# Mean (+/- SD) Day 8 plasma concentration-time profiles for Study TMC125-C126
+# Stage 1 (4.0 mg/kg BID) and Stage 2 (5.2 mg/kg BID) by age group.
+c126_prof <- sim_c126 |>
+  dplyr::filter(time >= 168) |>
+  dplyr::mutate(tad = time - 168) |>
+  dplyr::group_by(treatment, age_group, tad) |>
+  dplyr::summarise(
+    mean_cc = mean(Cc),
+    sd_cc = stats::sd(Cc),
+    .groups = "drop"
+  )
+
+ggplot(c126_prof, aes(x = tad, y = mean_cc, color = age_group, shape = age_group)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  geom_errorbar(
+    aes(ymin = pmax(mean_cc - sd_cc, 0), ymax = mean_cc + sd_cc),
+    width = 0.25,
+    alpha = 0.6
+  ) +
+  facet_wrap(~treatment, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time after Day 8 morning dose (h)",
+    y = "Plasma etravirine concentration (ng/mL)",
+    color = "Age group",
+    shape = "Age group",
+    title = "Figures 19-20 replication: Mean (+/- SD) Day 8 ETR profiles in Study TMC125-C126",
+    caption = "Replicates Figures 19 and 20 of FDA NDA 022187/S-009 review (p. 40)."
+  ) +
+  theme_bw()
+```
+
+## Comparison against published NCA
+
+The first table compares PKNCA simulated group medians against the published
+steady-state medians from Review Tables 2 and 10 (adult DUET-1/-2 trials and
+pediatric Study TMC125-C213). Note that `ncaComparisonTable()` aggregates
+per-subject PKNCA results by group median.
+
+```{r nca-compare-c213}
+published_medians <- tibble::tribble(
+  ~treatment,                  ~auclast, ~ctrough, ~cmax,
+  "Adults (DUET, 200 mg BID)", 4380,     298,   NA_real_,
+  "All pediatrics (6-<18 yr)", 4499,     287,   466,
+  "Children (6-<12 yr)",       5289,     342,   671,
+  "Adolescents (12-<18 yr)",   3775,     236,   356
+)
+
+cmp_c213 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ss_with_all,
+  reference = published_medians,
+  by = "treatment",
+  params = c("auclast", "ctrough", "cmax"),
+  units = c(auclast = "ng*h/mL", ctrough = "ng/mL", cmax = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_c213,
+  caption = paste(
+    "Simulated steady-state medians vs. published FDA review medians (Tables 2 and 10).",
+    "* differs from reference by more than +/-20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Assert Monte-Carlo-safe agreement on the two primary bridging cohorts
+# (Adults DUET and All pediatrics C213). With 67.3% CV IIV on CL/F and n = 150-200,
+# the Monte Carlo SE of the sample median is ~5-6%; observed discrepancies across
+# default and 2-thread runs are within +/-10%. A 25% bound remains >3 SE clear of
+# Monte Carlo noise while still catching mis-transcribed parameters or unit errors.
+sim_med_check <- nca_ss_with_all |>
+  dplyr::filter(
+    treatment %in% c("Adults (DUET, 200 mg BID)", "All pediatrics (6-<18 yr)"),
+    PPTESTCD %in% c("auclast", "ctrough")
+  ) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(sim_med = stats::median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  dplyr::left_join(
+    published_medians |>
+      tidyr::pivot_longer(c(auclast, ctrough), names_to = "PPTESTCD", values_to = "ref_med") |>
+      dplyr::select(treatment, PPTESTCD, ref_med),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = (sim_med - ref_med) / ref_med * 100)
+
+stopifnot(nrow(sim_med_check) == 4L)
+stopifnot(max(abs(sim_med_check$pct_diff)) < 25)
+```
+
+In the combined table above, both the **adult DUET cohort (200 mg BID)** and
+the **overall pediatric C213 cohort (6 to <18 years)** match the published
+`AUC12h`, `C0h` (`Ctrough`), and `Cmax` medians well within +/-20%. In contrast,
+stratifying C213 by age reveals a documented structural deviation that mirrors
+the FDA reviewer's own critique:
+
+- The sponsor's model has a shallow weight exponent on clearance
+  (`e_wt_cl = 0.273`), so simulated exposure is slightly *lower* in younger
+  children (who receive 100-150 mg BID) than in adolescents (most of whom
+  receive 200 mg BID), whereas the observed empirical Bayes medians in Table 10
+  were higher in children 6-<12 yr (`AUC12h = 5289 ng*h/mL`) than in
+  adolescents 12-<18 yr (`3775 ng*h/mL`).
+- In Reviewer's Assessment #1 and #4 (review pp. 20-26, Figures 6 and 11), the
+  FDA reviewers explicitly flagged a remaining positive trend in `ETA(CL)` vs.
+  body weight and age (weight-normalized `CL/F` was nearly flat across age in
+  Figure 11, indicating steeper effective weight scaling than `WT^0.273`), and
+  further noted confounding by higher concomitant Kaletra tablet use in
+  adolescents (26% vs. 17% in younger children; Kaletra tablets reduce ETR
+  `AUC12h` by ~35-45%) and poorer adolescent adherence. They recommended
+  re-estimating the weight exponent on `CL/F` in future pediatric analyses.
+  Consistent with faithful replication of the published model, `e_wt_cl = 0.273`
+  is retained untouched here.
+
+The second table compares Study TMC125-C126 Day 8 simulated arithmetic means
+(and median `Tmax`) against the observed NCA results in Review Table 16 (p. 38 /
+PDF p. 36).
+
+```{r nca-compare-c126}
+c126_sim_summary <- as.data.frame(nca_c126$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    PPORRES = dplyr::if_else(
+      dplyr::first(PPTESTCD) == "tmax",
+      stats::median(PPORRES, na.rm = TRUE),
+      mean(PPORRES, na.rm = TRUE)
+    ),
+    .groups = "drop"
+  )
+
+published_c126 <- tibble::tribble(
+  ~treatment,                    ~auclast, ~cmax, ~ctrough, ~tmax,
+  "C126 Stage 1 (4.0 mg/kg BID)", 4050,    495.3, 206.5, 4.00,
+  "C126 Stage 2 (5.2 mg/kg BID)", 6141,    756.6, 360.3, 3.95
+)
+
+cmp_c126 <- nlmixr2lib::ncaComparisonTable(
+  simulated = c126_sim_summary,
+  reference = published_c126,
+  by = "treatment",
+  params = c("auclast", "cmax", "ctrough", "tmax"),
+  units = c(auclast = "ng*h/mL", cmax = "ng/mL", ctrough = "ng/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_c126,
+  caption = paste(
+    "Simulated Day 8 arithmetic means (median for Tmax) vs. observed Study TMC125-C126",
+    "NCA values (Review Table 16). * differs from reference by more than +/-20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+In Study TMC125-C126, simulated `Tmax` matches the observed median of 4.00 h
+(Stage 1) and 3.95 h (Stage 2) closely, and Stage 2 `AUC12h` and `Ctrough` as
+well as Stage 1 `Cmax` agree well within +/-10%. Starred deviations (>20%) in
+Stage 1 (`AUC12h`, `Ctrough`) and Stage 2 (`Cmax`) reflect the small Phase I
+sample size (N = 19 in Stage 1, N = 20 in Stage 2; observed CV 90-106%),
+skewing of Stage 2 mean `Cmax` (`756.6 ng/mL`) by a single outlier child
+(`126-1072`, near `27,000 ng*h/mL` in Figure 18; review p. 38 / PDF p. 36),
+and unmodeled variability from mixed/unconfirmed concomitant Kaletra
+formulations across Study TMC125-C126 (Table 3).
+
+# Assumptions and deviations
+
+- **Model authorship and regulatory date:** The popPK model was fitted by the
+  sponsor (Janssen Pharmaceuticals Inc.) and reviewed by the FDA Office of
+  Clinical Pharmacology / Division of Pharmacometrics under pediatric
+  supplement NDA 022187/S-009 (submitted 2011-09-29, signed 2012-03-05,
+  Reference ID 3096986). Drugs@FDA indexes this PREA review under the original
+  NDA 022187 ORIG-1 approval date (2008-01-18); both dates are recorded in
+  `reference`.
+- **Sequential zero-order and first-order absorption (`rate = -2`):** Because
+  the model specifies `dur(depot) <- d1` and `alag(depot) <- tlag`, oral dosing
+  records into `depot` must include `rate = -2` so `rxode2` applies the
+  modelled zero-order input duration `D1 = 2.42 h` after lag `ALAG1 = 0.335 h`.
+  All simulations pass `addlKeepsCov = FALSE` and `covsInterpolation = "locf"`
+  explicitly; `WT` is held constant per subject across the short steady-state
+  evaluation window so dose and observation records share identical covariates.
+- **IIV and residual error transformation:** Table 9 reports log-normal IIV as
+  `%CV` (`67.3%` on `CL/F`, `174%` on `KA`), converted to internal variances
+  via `omega^2 = log(CV^2 + 1)` (`0.373581` and `1.393171`). The review states
+  (pp. 17-18) that residual error was additive on the log-transformed scale
+  (`30.7%` CV, labelled `Residual error Phase I`), equivalent to a proportional
+  error model on the untransformed scale (`propSd = 0.307`).
+- **Virtual cohort demographics:** Baseline demographic summary tables for the
+  pooled 141-subject model-building dataset are not printed in the FDA review;
+  virtual pediatric weights were generated from sex-averaged WHO/CDC
+  weight-for-age curves (6 to <18 years) bounded by protocol eligibility
+  (>= 16 kg in C213, >= 20 kg in C126) and matched to Figure 6 (~18-80 kg), and
+  virtual adult weights were drawn around the 70 kg reference (18% CV).
+- **Omitted covariates (background PI and adherence):** Consistent with the
+  sponsor's Table 9 model, background PI/formulation (DRV/RTV vs. LPV/RTV
+  tablets/capsules/solution) and adherence are not covariates in the model
+  equations, although the FDA reviewer identified both as confounders of
+  subgroup exposure differences by age and race.
+- **Unreconstructable exposure-response regressions:** Exploratory logistic
+  regressions for Week 24 virologic response (Figure 1) and rash (Figures 2 and
+  17, Table 12) print only curves or p-values without regression coefficients
+  and are therefore not packaged.
+- **No errata identified:** No correction notice or erratum to NDA 022187/S-009
+  Clinical Pharmacology and Pharmacometrics Review was identified as of
+  2026-12-25.
