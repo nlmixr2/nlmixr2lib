@@ -8350,6 +8350,18 @@ navbar:
         href: articles/Levitt_2005_propofol_pbpk.html
       - text: "Propofol rat (Knibbe 2005)"
         href: articles/Knibbe_2005_propofol.html
+      - text: "Propofol rat breath 12mgkg (Li 2025)"
+        href: articles/Li_2025_propofol_rat.html
+      - text: "Propofol rat breath 24mgkg (Li 2025)"
+        href: articles/Li_2025_propofol_rat.html
+      - text: "Propofol rat breath 6mgkg (Li 2025)"
+        href: articles/Li_2025_propofol_rat.html
+      - text: "Propofol rat plasma 12mgkg (Li 2025)"
+        href: articles/Li_2025_propofol_rat.html
+      - text: "Propofol rat plasma 24mgkg (Li 2025)"
+        href: articles/Li_2025_propofol_rat.html
+      - text: "Propofol rat plasma 6mgkg (Li 2025)"
+        href: articles/Li_2025_propofol_rat.html
       - text: "Propofol remifentanil (GarrazaObaldia 2024)"
         href: articles/GarrazaObaldia_2024_propofol_remifentanil.html
       - text: "Propofol remifentanil (Ynineb 2025)"
@@ -13339,6 +13351,7 @@ articles:
   - articles/Li_2025_mosunetuzumab
   - articles/Li_2025_patritumabDeruxtecan_exposure_response
   - articles/Li_2025_polymyxinB
+  - articles/Li_2025_propofol_rat
   - articles/Li_2025_rivaroxaban
   - articles/Li_2025_tetrahydrocannabinol
   - articles/Li_2026_PF06804103
