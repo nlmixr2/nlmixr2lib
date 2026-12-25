@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Suparmi 2020 bixin and crocetin PBK models ([doi:10.1002/mnfr.201900880](https://doi.org/10.1002/mnfr.201900880)) -- reference 70 kg adult human (flow-limited in vitro-in silico PBK).
+- Add Ford 2020 whole-body retinol (vitamin A) kinetics ([doi:10.1093/jn/nxz225](https://doi.org/10.1093/jn/nxz225)) -- deterministic WinSAAM super-child compartmental models for young children in Bangladesh, the Philippines and Guatemala (one file per country arm).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
