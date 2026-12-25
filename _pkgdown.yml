@@ -1250,6 +1250,8 @@ navbar:
         href: articles/Liu_2023_bintrafuspAlfa.html
       - text: "BisphenolA pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
+      - text: "BisphenolA rat pbpk (Zhang 2018)"
+        href: articles/Zhang_2018_estradiol_bisphenolA_rat_pbpk.html
       - text: "BisphenolAF pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
       - text: "BisphenolF pbpk (Karrer 2018)"
@@ -3722,6 +3724,8 @@ navbar:
         href: articles/Sier_2017_estradiol.html
       - text: "Estradiol pbpk (Sier 2017)"
         href: articles/Sier_2017_estradiol.html
+      - text: "Estradiol rat pbpk (Zhang 2018)"
+        href: articles/Zhang_2018_estradiol_bisphenolA_rat_pbpk.html
       - text: "Etanercept (Fang 2010)"
         href: articles/Fang_2010_etanercept.html
       - text: "Etanercept (Ling 2024)"
@@ -15098,6 +15102,7 @@ articles:
   - articles/Zhang_2016_doxycycline
   - articles/Zhang_2016_rilotumumab
   - articles/Zhang_2017_danofloxacin_chicken
+  - articles/Zhang_2018_estradiol_bisphenolA_rat_pbpk
   - articles/Zhang_2018_flurbiprofen
   - articles/Zhang_2018_sunitinib
   - articles/Zhang_2019_cinobufotalin
