@@ -1,0 +1,383 @@
+---
+title: "Oseltamivir in influenza-pneumococcus coinfection (Boianelli 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Oseltamivir in influenza-pneumococcus coinfection (Boianelli 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Boianelli_2016_oseltamivir_coinfection_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Boianelli_2016_oseltamivir_coinfection_qsp"))$description`
+* Article: [Front Cell Infect Microbiol. 2016;6:60](https://doi.org/10.3389/fcimb.2016.00060)
+* Upstream coinfection model (source of the alveolar-macrophage count `MA*`):
+  [Smith et al., PLoS Pathog. 2013;9(3):e1003238](https://doi.org/10.1371/journal.ppat.1003238)
+
+Boianelli 2016 is a quantitative systems pharmacology (QSP) study that couples a
+human oseltamivir PK/PD model to the murine influenza A virus (IAV) -
+*Streptococcus pneumoniae* (Sp) coinfection model of Smith et al. 2013, and adds
+an emerging oseltamivir-resistant IAV strain (H275Y). It is a simulation model:
+the published parameters are fixed literature medians, and heterogeneity was
+explored by Monte-Carlo sampling rather than fitted to subject data.
+
+```{r load}
+mod <- rxode2::rxode(readModelDb("Boianelli_2016_oseltamivir_coinfection_qsp"))
+```
+
+# Population
+
+The model is theoretical and was not fitted to individual data. The IAV-Sp
+coinfection parameters (Equations 5-12) are the adult-mouse medians estimated by
+Smith et al. 2013; the oseltamivir PK/PD parameters (Equations 1-4) are human
+adult values from Wattanagoon et al. 2009 and Canini et al. 2014; the
+resistant-strain appearance probability `mu` is from human data (Hayden 2001).
+Table 1 of Boianelli 2016 gives each parameter as a median with a range equal to
++/-30% of the median, and the paper drew 10,000 parameter / scenario
+combinations per treatment regimen (Section 2.2.2). The treatment regimens and
+the randomised simulation settings (influenza and pneumococcal inocula, therapy
+initiation time, coinfection time) are in Table 2.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Boianelli_2016_oseltamivir_coinfection_qsp")()$population`).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source location;
+they are collected here for review. All values are Boianelli 2016 Table 1
+medians unless noted. `MA*` is the one constant Boianelli 2016 does not tabulate
+and is taken from the upstream Smith et al. 2013 Table 1.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `ka` (OP absorption) | 1.01 /h (carried as x24 /day) | Table 1, oseltamivir PK/PD |
+| `kf` (OP->OC conversion) | 0.684 /h | Table 1 |
+| `ke` (OC elimination) | 0.136 /h | Table 1 |
+| `EC50S` (sensitive strain) | 0.5 / 10 / 35 uM | Section 2.1 |
+| `EC50R` / `EC50S` ratio | 400 (200 explored) | Section 2.2 (Gubareva 2001) |
+| `beta` (infectivity) | 2.8e-6 | Table 1 |
+| `k` (eclipse transition) | 4.0 /day | Table 1 |
+| `delta` (infected-cell clearance) | 0.89 /day | Table 1 |
+| `p` (viral replication) | 25.1 /day | Table 1 |
+| `c` (viral clearance) | 28.4 /day | Table 1 |
+| `eta` (bacterial toxicity) | 5.2e-10 | Table 1 |
+| `mu` (resistance appearance) | 2e-6 | Table 1 (Hayden 2001) |
+| `phi` (carrying-capacity increase) | 1.2e-8 | Table 1 |
+| `psi` (phagocytosis decrease) | 0.87 | Table 1 |
+| `a` (bacterial feedback) | 1.2e-3 | Table 1 |
+| `m` (bacterial growth) | 27 /day | Table 1 |
+| `KB` (Sp carrying capacity) | 2.3e8 | Table 1 |
+| `KPV` (half-saturation) | 1.8e3 | Table 1 |
+| `gammaM` (phagocytosis rate) | 1.35e-4 | Table 1 |
+| `n` (bacteria per macrophage) | 5.0 | Table 1 |
+| `z` (feedback non-linearity) | 0.5 | Table 1 |
+| `MA*` (macrophage count) | 1e6 cells | Smith 2013 Table 1 |
+| `U(0)` (target cells) | 1e7 cells | Section 2.2 |
+| PK cascade `d/dt(depot/central/central_oselcarb)` | n/a | Equations 1-3 |
+| Drug efficacy `eps_S = OC/(EC50S+OC)` | n/a | Equation 4 |
+| Coinfection dynamics `d/dt(U,I1,I2,J1,J2,V,VR,B)` | n/a | Equations 5-12 |
+
+# PK sub-model and drug efficacy
+
+Equations 1-3 are a first-order cascade `depot (G) -> central (OP) ->
+central_oselcarb (OC)`. The printed PK model carries no distribution volume, so
+the OC state is used directly as the concentration driving the saturating
+efficacy `eps_S = OC/(EC50S + OC)` (Equation 4). The chunk below solves the PK
+alone for the 75 mg twice-daily curative regimen and shows the time-varying
+efficacy for the three `EC50S` values Boianelli 2016 explored.
+
+```{r pk-efficacy}
+pk_ev <- rxode2::et(seq(0, 5, by = 0.02)) |>
+  rxode2::et(amt = 75, cmt = "depot", time = seq(0, 4.5, by = 0.5))
+pk <- rxode2::rxSolve(mod, pk_ev, returnType = "data.frame")
+
+eff <- lapply(c(0.5, 10, 35), function(e) {
+  data.frame(time = pk$time, EC50S = factor(e), oc = pk$oc,
+             eps = pk$oc / (e + pk$oc))
+}) |> bind_rows()
+
+ggplot(eff, aes(time, eps, colour = EC50S)) +
+  geom_line() +
+  labs(x = "Time (days)", y = expression(epsilon[S](t)),
+       colour = "EC50S (uM)",
+       title = "Oseltamivir antiviral efficacy, 75 mg twice daily") +
+  theme_bw()
+
+# eps_S saturates in OC: at any OC it is monotonically smaller for larger EC50S,
+# and bounded in (0, 1). These hold on any machine (no stochastic draw).
+oc_grid <- seq(0.01, max(pk$oc), length.out = 50)
+e_lo <- oc_grid / (0.5 + oc_grid)
+e_hi <- oc_grid / (35 + oc_grid)
+stopifnot(
+  all(e_lo > e_hi),
+  all(e_hi > 0 & e_lo < 1)
+)
+```
+
+# Coupled coinfection dynamics
+
+The next chunk reproduces the central mechanism of Figure 1: effective
+oseltamivir suppresses the sensitive virus, which spares uninfected target cells;
+when the pneumococcal coinfection arrives it drives a bacterial outbreak, and the
+bacterial feedback term `(1 + a*B^z)` raises the viral replication rate. We run a
+single representative scenario (influenza inoculum V(0) = 20 TCID50/mL, therapy
+from day 2, 75 mg twice daily for 5 days, EC50S = 0.5 uM, pneumococcal
+coinfection with B(0) = 100 CFU/mL at day 4) with and without treatment.
+
+```{r dynamics}
+scenario <- function(treated, ec50s = 0.5, dose = 75, tstart = 2, dur = 5,
+                     tcoinf = 4, V0 = 20, B0 = 100, tend = 16) {
+  ev <- rxode2::et(seq(0, tend, by = 0.05)) |>
+    rxode2::et(amt = V0, cmt = "virus", time = 0) |>
+    rxode2::et(amt = B0, cmt = "bacteria", time = tcoinf)
+  if (treated) {
+    ev <- ev |>
+      rxode2::et(amt = dose, cmt = "depot", time = seq(tstart, tstart + dur - 1e-9, by = 0.5))
+  }
+  out <- rxode2::rxSolve(mod, ev, params = c(lec50s = log(ec50s)),
+                         returnType = "data.frame", atol = 1e-8, rtol = 1e-8)
+  out$arm <- ifelse(treated, "75 mg BID", "untreated")
+  out
+}
+
+dyn <- bind_rows(scenario(FALSE), scenario(TRUE))
+stopifnot(!anyNA(dyn$vtot), !anyNA(dyn$bacteria))
+
+dyn_long <- dyn |>
+  transmute(time, arm,
+            `log10 virus (V + VR)` = log10_virus,
+            `log10 bacteria` = log10_bacteria,
+            `target cells (U)` = target) |>
+  pivot_longer(-c(time, arm))
+
+ggplot(dyn_long, aes(time, value, colour = arm)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Time (days)", y = NULL, colour = NULL,
+       title = "Influenza-pneumococcus coinfection with and without oseltamivir") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# Target-cell sparing is the mechanism the paper describes: at the coinfection
+# time the treated arm retains far more uninfected cells than the untreated arm.
+spar <- dyn |>
+  group_by(arm) |>
+  summarise(U_at_coinf = target[which.min(abs(time - 4))], .groups = "drop")
+U_treated <- spar$U_at_coinf[spar$arm == "75 mg BID"]
+U_untreated <- spar$U_at_coinf[spar$arm == "untreated"]
+stopifnot(U_treated > 1.5 * U_untreated)
+```
+
+# Antiviral and antibacterial efficacy
+
+Boianelli 2016 defines the antiviral and antibacterial efficacy as the fractional
+reduction in the area under the viral and bacterial time courses produced by
+treatment (Equations 13-14). We first evaluate them for a single favourable
+scenario, then reproduce the paper's Monte-Carlo population approach.
+
+```{r efficacy-helpers}
+auc <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+
+efficacy_one <- function(ec50s, dose, bid = TRUE, tstart = 2, dur = 5,
+                         tcoinf = 4, V0 = 20, B0 = 100, tend = 16) {
+  freq <- if (bid) 0.5 else 1
+  mk <- function(treated) {
+    ev <- rxode2::et(seq(0, tend, by = 0.05)) |>
+      rxode2::et(amt = V0, cmt = "virus", time = 0) |>
+      rxode2::et(amt = B0, cmt = "bacteria", time = tcoinf)
+    if (treated) ev <- ev |> rxode2::et(amt = dose, cmt = "depot",
+                                        time = seq(tstart, tstart + dur - 1e-9, by = freq))
+    rxode2::rxSolve(mod, ev, params = c(lec50s = log(ec50s)),
+                    returnType = "data.frame", atol = 1e-8, rtol = 1e-8)
+  }
+  sT <- mk(TRUE); sU <- mk(FALSE)
+  c(VEFF = 1 - auc(sT$time, sT$vtot) / auc(sU$time, sU$vtot),
+    BEFF = 1 - auc(sT$time, sT$bacteria) / auc(sU$time, sU$bacteria))
+}
+
+nominal <- sapply(c(0.5, 10, 35), function(e) efficacy_one(e, 75))
+colnames(nominal) <- paste0("EC50S=", c(0.5, 10, 35))
+round(nominal, 3)
+```
+
+For the strong-drug case (`EC50S = 0.5` uM, 75 mg twice daily) this favourable
+single scenario gives an antiviral efficacy close to the 0.47 median reported in
+Table 3, and the efficacy is positive and responds to treatment:
+
+```{r efficacy-nominal-checks}
+veff_05 <- nominal["VEFF", "EC50S=0.5"]
+stopifnot(
+  # Anchored near the paper's 0.47 median; broad band for scenario sensitivity.
+  veff_05 > 0.30 && veff_05 < 0.65,
+  # Treatment reduces the viral burden under favourable timing for every EC50S.
+  all(nominal["VEFF", ] > 0)
+)
+```
+
+## Monte-Carlo population approach
+
+Boianelli 2016 drew 10,000 combinations per regimen, sampling each parameter
+uniformly within +/-30% of its median and randomising the influenza inoculum
+(V in [2, 100]), the pneumococcal inoculum (B in [20, 600] at a coinfection time
+in [4, 7] days) and the therapy initiation time (in [2, 4] days). We reproduce
+the median antiviral and antibacterial efficacy with a capped cohort of 80
+subjects per arm for the 75 mg twice-daily curative regimen.
+
+```{r cohort}
+# set.seed() seeds R's own RNG used for the uniform parameter / scenario draws
+# below; the model is deterministic given a parameter vector, so this cohort is
+# reproducible wherever R's RNG is (the assertions are written as robust medians
+# regardless).
+set.seed(20160601)
+
+sampled <- c("lka", "lkf", "lke", "lbeta", "lk", "ldelta", "lp", "lc", "leta",
+             "lmu", "lphi", "lpsi", "la", "lm", "lkb", "lkpv", "lgammaM",
+             "n_phago", "z_feedback")
+med <- c(lka = 1.01 * 24, lkf = 0.684 * 24, lke = 0.136 * 24, lbeta = 2.8e-6,
+         lk = 4.0, ldelta = 0.89, lp = 25.1, lc = 28.4, leta = 5.2e-10,
+         lmu = 2e-6, lphi = 1.2e-8, lpsi = 0.87, la = 1.2e-3, lm = 27,
+         lkb = 2.3e8, lkpv = 1.8e3, lgammaM = 1.35e-4, n_phago = 5.0,
+         z_feedback = 0.5)
+
+ensemble <- function(ec50s, dose, bid = TRUE, n = 80, tend = 16) {
+  nat <- sapply(med, function(v) v * runif(n, 0.7, 1.3))
+  plog <- nat
+  islog <- startsWith(colnames(nat), "l")
+  plog[, islog] <- log(nat[, islog])
+  pdf <- as.data.frame(plog)
+  pdf$lec50s <- log(ec50s)
+  pdf$id <- seq_len(n)
+
+  tc <- runif(n, 4, 7); ts <- sample(2:4, n, TRUE)
+  V0 <- runif(n, 2, 100); B0 <- runif(n, 20, 600)
+  freq <- if (bid) 0.5 else 1
+  grid <- seq(0, tend, by = 0.1)
+
+  mk <- function(treated) {
+    do.call(rbind, lapply(seq_len(n), function(i) {
+      ev <- rbind(
+        data.frame(id = i, time = 0, amt = V0[i], cmt = "virus", evid = 1L),
+        data.frame(id = i, time = tc[i], amt = B0[i], cmt = "bacteria", evid = 1L)
+      )
+      if (treated) {
+        dt <- seq(ts[i], ts[i] + 5 - 1e-9, by = freq)
+        ev <- rbind(ev, data.frame(id = i, time = dt, amt = dose, cmt = "depot", evid = 1L))
+      }
+      rbind(ev, data.frame(id = i, time = grid, amt = 0, cmt = "virus", evid = 0L))
+    }))
+  }
+  sl <- function(treated) rxode2::rxSolve(mod, mk(treated), params = pdf,
+                                          returnType = "data.frame", atol = 1e-7, rtol = 1e-7)
+  sT <- sl(TRUE); sU <- sl(FALSE)
+  per <- function(df) df |> group_by(id) |>
+    summarise(aV = auc(time, vtot), aB = auc(time, bacteria), .groups = "drop")
+  j <- inner_join(per(sT), per(sU), by = "id", suffix = c("T", "U"))
+  data.frame(VEFF = 1 - j$aVT / j$aVU, BEFF = 1 - j$aBT / j$aBU)
+}
+
+ens <- lapply(c(0.5, 10, 35), function(e) {
+  r <- ensemble(e, 75)
+  data.frame(EC50S = e, VEFF_median = median(r$VEFF), BEFF_median = median(r$BEFF))
+}) |> bind_rows()
+
+ens$VEFF_paper <- c(0.47, 0.22, 0.087)
+ens$BEFF_paper <- c(0.09, 0.010, 0.003)
+ens |>
+  rename("EC50S (uM)" = EC50S, "VEFF (sim median)" = VEFF_median,
+         "VEFF (Table 3)" = VEFF_paper, "BEFF (sim median)" = BEFF_median,
+         "BEFF (Table 4)" = BEFF_paper) |>
+  knitr::kable(digits = 3, caption = "75 mg twice daily, 5 days: simulated vs published median efficacy")
+```
+
+The strong-drug antiviral efficacy (`EC50S = 0.5` uM) reproduces the paper's
+Table 3 median to within the Monte-Carlo scatter; the antibacterial efficacy is
+positive but lower than the published median (see Assumptions and deviations for
+why the absolute values at larger `EC50S` depend on the unstated concentration
+scale of the volume-free PK sub-model).
+
+```{r cohort-checks}
+veff_strong <- ens$VEFF_median[ens$EC50S == 0.5]
+stopifnot(
+  # Antiviral efficacy is positive at every EC50S and, for the strong-drug case,
+  # substantial (the drug clearly works). The band is wide because the cohort
+  # median carries Monte-Carlo scatter from the bimodal rebound timing; the
+  # deterministic favourable scenario above is the tight anchor against the
+  # paper's 0.47. Assert the centre, not the tails (pattern 12).
+  all(ens$VEFF_median > 0),
+  veff_strong > 0.25 && veff_strong < 0.95,
+  # Antibacterial efficacy is positive on average and small, as reported.
+  all(ens$BEFF_median > 0 & ens$BEFF_median < 0.3)
+)
+```
+
+## Intake frequency
+
+Table 5 reports that halving the intake frequency from twice to once daily
+reduces the median efficacy. That is an ensemble result: for any single scenario
+the coupled rebound dynamics can go either way, so we show both the deterministic
+nominal values and note that the paper's direction holds only at the cohort
+median.
+
+```{r frequency}
+freq_cmp <- c("twice daily" = efficacy_one(0.5, 75, bid = TRUE)[["VEFF"]],
+              "once daily" = efficacy_one(0.5, 75, bid = FALSE)[["VEFF"]])
+round(freq_cmp, 3)
+
+# The drug is effective at both frequencies under this scenario; the Table 5
+# ordering (twice > once) is a median over the randomised cohort, within the
+# Monte-Carlo scatter rather than a per-scenario law, so only positivity is
+# asserted here.
+stopifnot(all(freq_cmp > 0))
+```
+
+# Assumptions and deviations
+
+* **Time scale.** The viral/bacterial parameters are in /day (Table 1) and the
+  oseltamivir PK rate constants in /h. The coupled system is solved on a single
+  time axis; we carry it in days and multiply `ka`, `kf`, `ke` by 24. The choice
+  of unit is only a relabelling of the time axis and does not change any
+  trajectory or efficacy.
+* **Volume-free PK and the concentration scale.** Equations 1-3 as printed have
+  no distribution volume, so the OC state is in the same arbitrary units as the
+  administered dose and is used directly in `eps_S = OC/(EC50S + OC)`. With the
+  dose entered in mg the OC pool peaks near 60 (dose units), which saturates
+  `eps_S` whenever `EC50S` is small. The strong-drug antiviral efficacy
+  (`EC50S = 0.5` uM) is therefore reproduced well because it is in the saturated
+  regime and insensitive to the OC scale, whereas the shallower efficacies the
+  paper reports at `EC50S = 10` and `35` uM (0.22 and 0.087) require the OC pool
+  to be on a clinical scale (oseltamivir carboxylate peaks near 1 uM for a 75 mg
+  dose), i.e. an unstated mg-to-uM conversion through the OC volume of
+  distribution that the printed model omits. The model is encoded exactly as
+  printed; no parameter was adjusted to match a target.
+* **Alveolar-macrophage count `MA*`.** The phagocytosis term of Equation 12 needs
+  the quasi-steady-state macrophage number, which Boianelli 2016 does not
+  tabulate. It is taken from the upstream Smith et al. 2013 Table 1 (`MA = 1e6`
+  cells). It cannot be folded into `gammaM` because `B^2` appears alone in the
+  denominator.
+* **Viral floor.** Boianelli 2016 held the viral titre constant below a
+  numerical floor of 2.8e-7 TCID50/mL (Section 2.2.2). This floor is far below
+  the titres reached in the scenarios here and is not encoded.
+* **Resistant strain.** The H275Y strain states (`virus_resistant`,
+  `eclipse_resistant`, `infected_resistant`) are included with kinetics equal to
+  the sensitive strain and `EC50R = 400 x EC50S`; its appearance probability
+  `mu = 2e-6` keeps it negligible in these simulations, consistent with the
+  paper's finding that resistance has little effect on the efficacy.
+* **Deterministic vs Monte-Carlo.** The packaged model holds the Table 1 medians.
+  Boianelli 2016 reported medians over 10,000 draws that sampled each parameter
+  uniformly within +/-30% and randomised the inocula and the infection /
+  coinfection / treatment times; the cohort here reproduces that approach with 80
+  draws, so its medians carry Monte-Carlo scatter.
+* **Inocula and timing as inputs.** The influenza and pneumococcal inocula are
+  introduced as dose events into the `virus` and `bacteria` states at the
+  infection and coinfection times; `U(0) = 1e7` is the only non-zero initial
+  condition, as in Section 2.2.

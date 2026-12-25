@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lee 2015 cholesterol-conjugated anti-HCV-NS5B RNA aptamer ([doi:10.1038/mtna.2015.30](https://doi.org/10.1038/mtna.2015.30)) -- male BALB/c mice dosed intravenously.
+- Add Boianelli 2016 oseltamivir influenza-pneumococcus coinfection QSP model ([doi:10.3389/fcimb.2016.00060](https://doi.org/10.3389/fcimb.2016.00060)) -- human oseltamivir PK/PD coupled to a murine-parameterised IAV-Streptococcus pneumoniae coinfection model with an emerging resistant strain.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
