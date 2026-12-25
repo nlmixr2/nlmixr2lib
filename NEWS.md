@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Ke 2018 grazoprevir multistrain HCV viral-dynamics QSP models with infected-cell cure and superinfection for Subjects 1-5 ([doi:10.1073/pnas.1805267115](https://doi.org/10.1073/pnas.1805267115)) -- adults with chronic HCV genotype 1a/1b infection on 7-day grazoprevir monotherapy.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

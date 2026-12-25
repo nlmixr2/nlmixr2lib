@@ -1,0 +1,740 @@
+---
+title: "Grazoprevir multistrain HCV viral dynamics QSP (Ke 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Grazoprevir multistrain HCV viral dynamics QSP (Ke 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models}
+model_names <- paste0("Ke_2018_grazoprevir_subject", 1:5, "_qsp")
+models <- setNames(
+  lapply(model_names, function(nm) rxode2::rxode(readModelDb(nm))),
+  model_names
+)
+```
+
+* Citation: `r models[[1]]$reference`
+* Article: [Proc Natl Acad Sci U S A 2018;115(30):E7139-E7148](https://doi.org/10.1073/pnas.1805267115)
+* Open-access full text: [PMC6065014](https://pmc.ncbi.nlm.nih.gov/articles/PMC6065014/)
+
+Ke et al. (2018) analyzed frequent longitudinal plasma hepatitis C virus (HCV)
+RNA measurements and single-genome sequencing (SGS) from five chronic HCV
+genotype 1a/1b participants treated with 7 days of grazoprevir (MK-5172)
+monotherapy in phase I/IIa clinical trial MK-5172-004 (NCT00998985), alongside
+three placebo participants. To explain both the rapid second-phase viral decline
+during therapy and the rapid sequential turnover of drug-resistant viral
+variants after treatment cessation, the authors formulated a deterministic
+multistrain within-host viral-dynamics ODE model incorporating:
+
+1. Logistic target-hepatocyte proliferation (`rho_t`, `tmax_hep`, `n_nontarget`)
+   and death (`d_target`), following Rong et al. (2010).
+2. Grazoprevir-induced cure of infected hepatocytes back to uninfected target
+   cells at per-capita rate `kcure * (-log10(1 - eps_i))` (Methods Equations 5-6).
+3. Superinfection-driven intracellular competition between viral strains,
+   converting cells infected with a less-fit strain `j` into cells infected with
+   a fitter strain `i` at rate `ksuper * M_ij` proportional to the effective
+   fitness difference `Delta_ij = (1 - eps_i) * r_i - (1 - eps_j) * r_j`
+   (Methods Equations 6 and 9).
+
+Because each of the five grazoprevir-treated participants exhibited a distinct
+set of drug-resistant viral variants (`n = 2` to `n = 5` strains, yielding 5 to
+11 ODE states) and was fitted independently by Nelder-Mead least squares, the
+library packages one model file per treated subject implementing the paper's
+headline **full** model (overall best model by total AICc = -334.3 vs. -262.7
+for the cure-only model; plotted for all five subjects in Figure 2A-E):
+
+```{r model-summary-table, echo = FALSE}
+summary_tbl <- tibble::tribble(
+  ~model_name,                         ~subject, ~genotype, ~dose_mg, ~n_strains, ~n_odes, ~aicc_cure, ~aicc_full,
+  "Ke_2018_grazoprevir_subject1_qsp",  "Subject 1", "1b",   50,       5L,         11L,     -32.8,      -63.8,
+  "Ke_2018_grazoprevir_subject2_qsp",  "Subject 2", "1a",   800,      2L,         5L,      -53.2,      -51.8,
+  "Ke_2018_grazoprevir_subject3_qsp",  "Subject 3", "1a",   800,      4L,         9L,      -47.6,      -44.5,
+  "Ke_2018_grazoprevir_subject4_qsp",  "Subject 4", "1a",   800,      4L,         9L,      -42.6,      -90.6,
+  "Ke_2018_grazoprevir_subject5_qsp",  "Subject 5", "1a",   800,      2L,         5L,      -86.5,      -83.6
+)
+summary_tbl |>
+  dplyr::rename(
+    "Model name"          = model_name,
+    "Subject"             = subject,
+    "HCV genotype"        = genotype,
+    "Grazoprevir QD (mg)" = dose_mg,
+    "Strains (n)"         = n_strains,
+    "ODE states"          = n_odes,
+    "Cure AICc"           = aicc_cure,
+    "Full AICc"           = aicc_full
+  ) |>
+  knitr::kable(
+    caption = "Summary of the five subject-specific grazoprevir HCV QSP models (Ke 2018 Table 1 and SI Table S1-S2)."
+  )
+```
+
+Setting `ksuper = 0` recovers the nested **cure** sub-model (which had a
+slightly lower single-subject AICc for Subjects 2, 3, and 5), setting
+`kcure = 0` recovers the **superinfection** sub-model, and setting `drug_on = 0`
+recovers the untreated pre-treatment equilibrium (representing placebo
+participants 6-8).
+
+# Population and biological context
+
+Eight adults chronically infected with HCV genotype 1a (`n = 6`) or 1b (`n = 2`)
+from the Merck Sharp & Dohme phase I/IIa dose-ranging monotherapy trial
+MK-5172-004 (NCT00998985) were studied (SI Appendix Table S1):
+
+* **Treated subjects (Subjects 1-5)**: Subject 1 (genotype 1b) received
+  grazoprevir 50 mg orally once daily for 7 days; Subjects 2-5 (genotype 1a;
+  Subjects 2 and 3 carried the baseline Q80K polymorphism, which confers no
+  grazoprevir resistance) received 800 mg orally once daily for 7 days. All five
+  were followed for 7-8 weeks after treatment cessation.
+* **Placebo subjects (Subjects 6-8)**: Two genotype 1a and one genotype 1b
+  participants showed stable plasma HCV RNA levels and no drug-resistance
+  mutations on days 0 and 27/34 (SI Appendix Figs. S5-S7).
+* **Assays**: Plasma viral RNA was measured by Roche Cobas TaqMan 2.0
+  (LLOQ = 25 IU/mL, LOD = 10 IU/mL). A total of 2,755 partial NS2 and complete
+  NS3/NS4A genomes were generated by single-genome sequencing (median 107
+  sequences per time point, range 43-144; SI Appendix Table S1).
+* **Demographics**: Age, sex, body weight, and race/ethnicity were not reported
+  in Ke et al. (2018); all models are subject-specific deterministic ODE systems
+  with no subject-level covariates (`covariateData <- list()`).
+
+The same metadata are stored programmatically in each model object, e.g.
+`rxode2::rxode(readModelDb("Ke_2018_grazoprevir_subject1_qsp"))$population`.
+
+# Source trace and dimensional analysis
+
+## Shared literature constants and ODE equations
+
+The full model ODE system (Ke 2018 Methods, "Construction of Models with Cure
+and Superinfection of Infected Cells", Equations 5-9) governs uninfected target
+hepatocytes `T` (`target`), hepatocytes infected with strain `i` (`infected_si`),
+and free plasma virions of strain `i` (`virus_si`) for `i = 1, ..., n`:
+
+$$\frac{dT}{dt} = \rho_T T \left(1 - \frac{T + \sum_{i=1}^n I_i + N}{T_{\max}}\right) - d T - \sum_{i=1}^n \beta T V_i + \sum_{i=1}^n k_{\text{cure}} \left(-\log_{10}(1 - \varepsilon_i)\right) I_i$$
+
+$$\frac{dI_i}{dt} = \beta T V_i - \delta I_i + k_{\text{super}} \sum_{j=1}^n M_{i,j} - k_{\text{cure}} \left(-\log_{10}(1 - \varepsilon_i)\right) I_i$$
+
+$$\frac{dV_i}{dt} = (1 - \varepsilon_i) r_i p I_i - c V_i$$
+
+$$\varepsilon_i(t) = \frac{\phi_i \exp(-w \max(t - 7, 0))}{1 + \phi_i \exp(-w \max(t - 7, 0))}, \qquad \phi_i = \frac{D}{EC_{50,i}}$$
+
+$$M_{i,j} = \begin{cases} \Delta_{ij} \beta I_j V_i & \Delta_{ij} \ge 0 \\ \Delta_{ij} \beta I_i V_j & \Delta_{ij} < 0 \end{cases}, \qquad \Delta_{ij} = (1 - \varepsilon_i) r_i - (1 - \varepsilon_j) r_j.$$
+
+Using the algebraic identity $-\log_{10}(1 - \varepsilon_i) = \log_{10}(1 + \phi_i e^{-w \max(t - 7, 0)})$
+avoids numerical cancellation when $\varepsilon_i \approx 0.9998$.
+
+```{r source-trace-shared, echo = FALSE}
+shared_trace <- tibble::tribble(
+  ~symbol,        ~file_param,     ~value,       ~units,                ~source_loc,
+  "rho_T",        "rho_t",         "2.0",        "1/day",               "SI Table S9 (Rong 2010, Ref. 8); fixed",
+  "T_max",        "tmax_hep",      "1.3e7",      "cells/mL",            "SI Table S9 (Rong 2010, Ref. 8; prints cells ml^-1 day^-1); fixed",
+  "N",            "n_nontarget",   "6.5e6",      "cells/mL",            "SI Table S9 (Rong 2010, Ref. 8); fixed",
+  "d",            "d_target",      "0.01",       "1/day",               "SI Table S9 (Rong 2010, Ref. 8); fixed",
+  "beta",         "beta_inf",      "8.88e-8",    "mL/(virions*day)",    "SI Table S9 (Rong 2010, Ref. 8; prints mL day^-1); fixed",
+  "delta",        "delta_inf",     "0.14",       "1/day",               "SI Table S9 (Neumann 1998, Ref. 7); fixed in Cure/Full models",
+  "w",            "w_drug",        "0.49",       "1/day",               "SI Table S9 (Brainard 2010, Ref. 10); fixed",
+  "Treatment",    "t_treat",       "7",          "day",                 "Methods Eqs. 4 and 8: max(t - 7, 0); fixed",
+  "r_1",          "r_s1",          "1",          "unitless",            "Methods: baseline strain fitness r1 = 1; fixed",
+  "d/dt(T)",      "target",        "Eq. 5",      "cells/(mL*day)",      "Methods Eq. 5 (p. E7146)",
+  "d/dt(I_i)",    "infected_si",   "Eq. 6, 9",   "cells/(mL*day)",      "Methods Eqs. 6 and 9 (p. E7146)",
+  "d/dt(V_i)",    "virus_si",      "Eq. 7, 8",   "copies/(mL*day)",     "Methods Eqs. 7 and 8 (p. E7146)"
+)
+shared_trace |>
+  dplyr::rename(
+    "Paper symbol"    = symbol,
+    "Model parameter" = file_param,
+    "Value"           = value,
+    "Units"           = units,
+    "Source location" = source_loc
+  ) |>
+  knitr::kable(
+    caption = "Source trace for shared literature constants and governing ODEs (Ke 2018 Methods and SI Table S9)."
+  )
+```
+
+## Subject-specific fitted parameters (SI Tables S2 and S3-S7)
+
+```{r source-trace-subjects, echo = FALSE}
+subj_trace <- tibble::tribble(
+  ~subject,    ~p_day, ~c_day, ~kcure, ~ksuper, ~log10_phi_s1, ~strains_summary,                                                                                                    ~source_loc,
+  "Subject 1", 28.1,   7.74,   0.17,   3.62,    3.64,          "s2(Red A156T/V): I0=-2.58, r=0.67, EC50x=280; s3(Blue Y56H+D168N/V): I0=-10.29, r=0.79, phi=-0.29; s4(Green D168T/E): I0=-7.88, r=0.87, phi=0.63; s5(Orange R155G/W): I0=-6.17, r=0.62, EC50x=3080", "SI Table S2, S3 (Full Model)",
+  "Subject 2", 14.3,   12.75,  0.12,   2.47,    3.14,          "s2(Green Q80K+D168E): I0=-4.8, r=1.55, phi=1.91",                                                                   "SI Table S2, S4 (Full Model)",
+  "Subject 3", 33.4,   9.23,   0.12,   0.03,    3.76,          "s2(LtBlue Q80K+Y56H): I0=-9.18, r=0.96, phi=0.32; s3(Green Q80K+D168E): I0=-14.45, r=1.99, phi=1.18; s4(DkBlue Q80K+Y56H+R62K): I0=-14.24, r=1.97, phi=1.24", "SI Table S2, S5 (Full Model)",
+  "Subject 4", 50.5,   13.89,  0.28,   2.25,    3.12,          "s2(Red A156T/V): I0=-5.14, r=0.74, EC50x=108/0.35; s3(Blue Y56H+D168V): I0=-6.79, r=0.80, phi=0.84; s4(Green D168E/A/Y): I0=-7.96, r=0.92, phi=0.94", "SI Table S2, S6 (Full Model)",
+  "Subject 5", 20.8,   11.59,  0.14,   4.80,    3.49,          "s2(Green D168E): I0=-2.95, r=0.99, EC50x=1.6/0.35",                                                                 "SI Table S2, S7 (Full Model)"
+)
+subj_trace |>
+  dplyr::rename(
+    "Subject"         = subject,
+    "p (1/day)"       = p_day,
+    "c (1/day)"       = c_day,
+    "kcure (1/day)"   = kcure,
+    "ksuper"          = ksuper,
+    "log10(D/EC50,1)" = log10_phi_s1,
+    "Mutant strain parameters (I0 = log10(I0,i/I0,1), phi = log10(D/EC50,i))" = strains_summary,
+    "Source"          = source_loc
+  ) |>
+  knitr::kable(
+    caption = "Subject-specific Full Model parameter estimates encoded in the five model files (Ke 2018 SI Tables S2-S7)."
+  )
+```
+
+## Dimensional analysis
+
+Every term on the right-hand side of Equations 5-7 is dimensionally consistent
+once the stray `day^-1` in the Table S9 unit string for `Tmax` is corrected to
+`cells/mL` and viral RNA copies are equated 1:1 with virions (`copies/mL` =
+`virions/mL`, the standard HCV viral-kinetics convention of Neumann 1998 and
+Rong 2010):
+
+```{r dimensional-analysis, echo = FALSE}
+dim_tbl <- tibble::tribble(
+  ~ode,              ~term,                                      ~factor_units,                                             ~resulting_units,    ~consistent,
+  "d/dt(target)",    "rho_t * T * (1 - (T + sum(I) + N)/Tmax)",  "(1/day) * (cells/mL) * (unitless)",                       "cells/(mL*day)",    "Yes (requires Tmax in cells/mL)",
+  "d/dt(target)",    "-d_target * T",                            "(1/day) * (cells/mL)",                                    "cells/(mL*day)",    "Yes",
+  "d/dt(target)",    "-beta_inf * T * V_i",                      "(mL/(virions*day)) * (cells/mL) * (virions/mL)",          "cells/(mL*day)",    "Yes",
+  "d/dt(target)",    "+kcure * log10(1 + u_i) * I_i",            "(1/day) * (unitless) * (cells/mL)",                       "cells/(mL*day)",    "Yes",
+  "d/dt(infected)",  "beta_inf * T * V_i - delta_inf * I_i",     "cells/(mL*day) - (1/day)*(cells/mL)",                     "cells/(mL*day)",    "Yes",
+  "d/dt(infected)",  "ksuper * Delta_ij * beta_inf * I_j * V_i", "(unitless) * (unitless) * (mL/(virions*day)) * (cells/mL) * (virions/mL)", "cells/(mL*day)", "Yes",
+  "d/dt(virus)",     "(1 - eps_i) * r_i * p * I_i - c * V_i",    "(unitless) * (virions/(cell*day)) * (cells/mL) - (1/day)*(virions/mL)", "virions/(mL*day)", "Yes"
+)
+dim_tbl |>
+  dplyr::rename(
+    "ODE"           = ode,
+    "Term"          = term,
+    "Factor units"  = factor_units,
+    "Result units"  = resulting_units,
+    "Check"         = consistent
+  ) |>
+  knitr::kable(
+    caption = "Term-by-term dimensional analysis of the multistrain HCV viral-dynamics ODE system."
+  )
+```
+
+# Mechanistic validation checks
+
+Because Ke et al. (2018) is a deterministic mechanistic viral-dynamics model
+with no plasma drug PK dosing events or published NCA summary table, the
+appropriate quantitative checks are steady-state hold, perturbation recovery,
+mass-balance and superinfection conservation, and replication of the paper's
+derived antiviral metrics and simulated trajectories.
+
+## 1. Untreated steady-state hold and mass-balance / flux check
+
+With `drug_on = 0`, all drug efficacies `eps_i` and cure rates `cure_i` vanish.
+For the baseline wild-type single-strain equilibrium (`I_i(0) = 0` for `i > 1`),
+setting `T(0) = delta * c / (beta * p)`,
+`I_1(0) = (rho_T * T(0) * (1 - (T(0) + N)/T_max) - d * T(0)) / (delta + rho_T * T(0) / T_max)`,
+and `V_1(0) = (p / c) * I_1(0)` sets every derivative identically to zero:
+
+* `d/dt(V_1) = p * I_1(0) - c * (p / c) * I_1(0) = 0`,
+* `d/dt(I_1) = beta * (delta * c / (beta * p)) * (p / c) * I_1(0) - delta * I_1(0) = 0`,
+* `d/dt(T) = rho_T * T(0) * (1 - (T(0) + N)/T_max) - d * T(0) - (delta + rho_T * T(0)/T_max) * I_1(0) = 0`.
+
+In addition, pairwise superinfection terms satisfy $M_{j,i} = -M_{i,j}$ by
+construction, so $\sum_{i=1}^n \sum_{j=1}^n M_{i,j} = 0$ identically (total
+infected hepatocyte count is conserved by superinfection).
+
+```{r steady-state-and-flux}
+ev_ss <- rxode2::et(seq(0, 90, by = 1))
+
+ss_results <- lapply(seq_along(models), function(idx) {
+  mod <- models[[idx]]
+  # Isolate the single-strain wild-type steady state by setting drug_on = 0 and
+  # zeroing trace resistant-strain initial fractions (10^-300 == 0 in double).
+  th <- mod$theta
+  overrides <- c(drug_on = 0)
+  i0_nms <- grep("^log10_i0_s", names(th), value = TRUE)
+  overrides[i0_nms] <- -300
+  mod_wt <- mod |> rxode2::ini(overrides)
+  sol <- rxode2::rxSolve(mod_wt, ev_ss, rtol = 1e-10, atol = 1e-12) |>
+    as.data.frame()
+
+  # Symbolic flux check at t = 0
+  t0 <- sol$target[1]
+  i0 <- sol$infected_s1[1]
+  v0 <- sol$virus_s1[1]
+  p_v <- exp(th[["lp_virus"]])
+  c_v <- exp(th[["lc_virus"]])
+  dT0 <- th[["rho_t"]] * t0 * (1 - (t0 + i0 + th[["n_nontarget"]]) / th[["tmax_hep"]]) -
+    th[["d_target"]] * t0 - th[["beta_inf"]] * t0 * v0
+  dI0 <- th[["beta_inf"]] * t0 * v0 - th[["delta_inf"]] * i0
+  dV0 <- p_v * i0 - c_v * v0
+
+  # Verify maximum relative drift over 90 days
+  max_drift_T <- max(abs(sol$target / t0 - 1))
+  max_drift_I <- max(abs(sol$infected_s1 / i0 - 1))
+  max_drift_V <- max(abs(sol$virus_s1 / v0 - 1))
+
+  # Compute R0 = beta * p * T_free / (c * delta) with T_free = 6.5e6 cells/mL
+  r0_val <- th[["beta_inf"]] * p_v * 6.5e6 / (c_v * th[["delta_inf"]])
+
+  tibble::tibble(
+    subject = paste("Subject", idx),
+    t0_ss = t0,
+    i0_s1 = i0,
+    v0_s1 = v0,
+    r0 = r0_val,
+    max_rel_flux = max(abs(c(dT0 / t0, dI0 / i0, dV0 / v0))),
+    max_rel_drift_90d = max(c(max_drift_T, max_drift_I, max_drift_V))
+  )
+}) |>
+  dplyr::bind_rows()
+
+# Deterministic numeric-path tolerances (measured < 1e-12 flux, < 1e-8 drift)
+stopifnot(all(ss_results$max_rel_flux < 1e-10))
+stopifnot(all(ss_results$max_rel_drift_90d < 1e-6))
+
+ss_results |>
+  dplyr::mutate(
+    t0_ss = sprintf("%.3e", t0_ss),
+    i0_s1 = sprintf("%.3e", i0_s1),
+    v0_s1 = sprintf("%.3e", v0_s1),
+    r0 = round(r0, 2),
+    max_rel_flux = sprintf("%.2e", max_rel_flux),
+    max_rel_drift_90d = sprintf("%.2e", max_rel_drift_90d)
+  ) |>
+  dplyr::rename(
+    "Subject"              = subject,
+    "T(0) (cells/mL)"      = t0_ss,
+    "I1(0) (cells/mL)"     = i0_s1,
+    "V1(0) (copies/mL)"    = v0_s1,
+    "R0"                   = r0,
+    "Max |flux|/state (1/day)" = max_rel_flux,
+    "Max 90-day drift"     = max_rel_drift_90d
+  ) |>
+  knitr::kable(
+    caption = "Pre-treatment wild-type chronic steady-state verification and flux balance across Subjects 1-5."
+  )
+```
+
+## 2. Perturbation-recovery check
+
+Displacing the untreated Subject 1 wild-type equilibrium (`drug_on = 0`) to
+`0.5x` and `2.0x` its baseline values confirms that the chronic steady state is
+a globally stable attractor (via damped target-cell/viral oscillations typical
+of logistic hepatocyte regeneration):
+
+```{r perturbation-recovery}
+mod1 <- models[[1]]
+mod1_wt <- mod1 |> rxode2::ini(c(
+  drug_on = 0,
+  log10_i0_s2 = -300,
+  log10_i0_s3 = -300,
+  log10_i0_s4 = -300,
+  log10_i0_s5 = -300
+))
+
+ev_pert <- rxode2::et(seq(0, 120, by = 0.5))
+sol_base <- rxode2::rxSolve(mod1_wt, ev_pert, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+t0_ref <- sol_base$target[1]
+i0_ref <- sol_base$infected_s1[1]
+v0_ref <- sol_base$virus_s1[1]
+
+pert_inits <- function(mult) {
+  c(
+    target = mult * t0_ref,
+    infected_s1 = mult * i0_ref,
+    infected_s2 = 0, infected_s3 = 0, infected_s4 = 0, infected_s5 = 0,
+    virus_s1 = mult * v0_ref,
+    virus_s2 = 0, virus_s3 = 0, virus_s4 = 0, virus_s5 = 0
+  )
+}
+
+sol_low <- rxode2::rxSolve(
+  mod1_wt, ev_pert, inits = pert_inits(0.5), rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(scenario = "0.5x baseline")
+
+sol_high <- rxode2::rxSolve(
+  mod1_wt, ev_pert, inits = pert_inits(2.0), rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(scenario = "2.0x baseline")
+
+sol_ref <- sol_base |> dplyr::mutate(scenario = "1.0x baseline")
+
+# Both displaced trajectories return within 2% of the baseline viral load by day 120
+stopifnot(abs(tail(sol_low$virus_s1, 1) / v0_ref - 1) < 0.02)
+stopifnot(abs(tail(sol_high$virus_s1, 1) / v0_ref - 1) < 0.02)
+
+dplyr::bind_rows(sol_low, sol_ref, sol_high) |>
+  ggplot(aes(x = time, y = log10_viral_load, color = scenario)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = log10(v0_ref), linetype = "dashed", color = "grey40") +
+  labs(
+    x = "Time (days)",
+    y = "Plasma HCV RNA (log10 copies/mL)",
+    color = "Initial state",
+    title = "Perturbation recovery of Subject 1 untreated chronic equilibrium"
+  ) +
+  theme_bw()
+```
+
+## 3. Comparison with published antiviral efficacy and cure rates (SI Table S8)
+
+Table S8 of the SI Appendix summarizes the estimated grazoprevir efficacy
+against baseline virus (`eps_1`), the baseline cure rate
+`kcure * (-log10(1 - eps_1))`, and the corresponding mean time to cure an
+infected hepatocyte (`1 / cure_rate`) from the AICc-best model for each subject
+(Full Model for Subjects 1 and 4; Cure Model for Subjects 2, 3, and 5). The
+table below compares the quantities computed directly from the five packaged
+Full Model parameter sets against SI Table S8:
+
+```{r table-s8-check}
+pub_s8 <- tibble::tribble(
+  ~subject,    ~best_in_s8, ~pub_eps1, ~pub_cure_rate, ~pub_cure_days,
+  "Subject 1", "Full",      0.9997,    0.59,           1.7,
+  "Subject 2", "Cure",      0.9996,    0.38,           2.6,
+  "Subject 3", "Cure",      0.9998,    0.45,           2.2,
+  "Subject 4", "Full",      0.9992,    0.88,           1.1,
+  "Subject 5", "Cure",      0.9997,    0.50,           2.0
+)
+
+calc_s8 <- lapply(seq_along(models), function(idx) {
+  th <- models[[idx]]$theta
+  phi1 <- 10^th[["log10_phi_s1"]]
+  eps1 <- phi1 / (1 + phi1)
+  kc <- exp(th[["lkcure"]])
+  cr <- kc * log10(1 + phi1)
+  tibble::tibble(
+    subject = paste("Subject", idx),
+    sim_eps1 = round(eps1, 4),
+    sim_cure_rate = round(cr, 2),
+    sim_cure_days = round(1 / cr, 1)
+  )
+}) |>
+  dplyr::bind_rows()
+
+cmp_s8 <- dplyr::left_join(pub_s8, calc_s8, by = "subject")
+
+# Every subject's on-treatment efficacy agrees with Table S8 within 0.0005 and
+# cure rate agrees within 0.04 /day (the 0.62 vs 0.59 /day difference in
+# Subject 1 reflects 0.17 * 3.64 = 0.6188 from Table S3 vs 0.59 in Table S8).
+stopifnot(all(abs(cmp_s8$sim_eps1 - cmp_s8$pub_eps1) < 5e-4))
+stopifnot(all(abs(cmp_s8$sim_cure_rate - cmp_s8$pub_cure_rate) < 0.04))
+
+cmp_s8 |>
+  dplyr::rename(
+    "Subject"                  = subject,
+    "Table S8 model"           = best_in_s8,
+    "Published eps1"           = pub_eps1,
+    "Full model eps1"          = sim_eps1,
+    "Published cure (1/day)"   = pub_cure_rate,
+    "Full model cure (1/day)"  = sim_cure_rate,
+    "Published cure time (d)"  = pub_cure_days,
+    "Full model cure time (d)" = sim_cure_days
+  ) |>
+  knitr::kable(
+    caption = "Comparison of on-treatment baseline efficacy and hepatocyte cure rate against Ke 2018 SI Table S8."
+  )
+```
+
+# Replicate published figures
+
+## Figure 2: Best fit of the full model across Subjects 1-5
+
+The code chunk below simulates all five packaged subject models over days 0-62
+with grazoprevir therapy on days 0-7 (`drug_on = 1`, shaded grey) and plots
+total plasma HCV RNA (`log10_viral_load`) alongside per-strain mutant
+frequencies (`freq_s1..sn`), matching the layout and color scheme of Figure 2A-E
+of Ke et al. (2018).
+
+```{r figure-2, fig.width = 8, fig.height = 9}
+ev_fig2 <- rxode2::et(seq(0, 62, by = 0.25))
+
+strain_meta <- list(
+  Subject1 = tibble::tribble(
+    ~var,      ~label,                   ~col,
+    "freq_s1", "WT (black)",             "#000000",
+    "freq_s2", "A156T/V (red)",          "#D62728",
+    "freq_s3", "Y56H+D168N/V (blue)",    "#1F77B4",
+    "freq_s4", "D168T/E (green)",        "#2CA02C",
+    "freq_s5", "R155G/W (orange)",       "#FF7F0E"
+  ),
+  Subject2 = tibble::tribble(
+    ~var,      ~label,                   ~col,
+    "freq_s1", "Q80K (black)",           "#000000",
+    "freq_s2", "Q80K+D168E (green)",     "#2CA02C"
+  ),
+  Subject3 = tibble::tribble(
+    ~var,      ~label,                   ~col,
+    "freq_s1", "Q80K (black)",           "#000000",
+    "freq_s2", "Q80K+Y56H (lt blue)",    "#56B4E9",
+    "freq_s3", "Q80K+D168E (green)",     "#2CA02C",
+    "freq_s4", "Q80K+Y56H+R62K (dk blue)", "#003F88"
+  ),
+  Subject4 = tibble::tribble(
+    ~var,      ~label,                   ~col,
+    "freq_s1", "WT (black)",             "#000000",
+    "freq_s2", "A156T/V (red)",          "#D62728",
+    "freq_s3", "Y56H+D168V (blue)",      "#1F77B4",
+    "freq_s4", "D168E/A/Y (green)",      "#2CA02C"
+  ),
+  Subject5 = tibble::tribble(
+    ~var,      ~label,                   ~col,
+    "freq_s1", "WT (black)",             "#000000",
+    "freq_s2", "D168E (green)",          "#2CA02C"
+  )
+)
+
+sims_full <- lapply(1:5, function(i) {
+  rxode2::rxSolve(models[[i]], ev_fig2, rtol = 1e-10, atol = 1e-12) |>
+    as.data.frame() |>
+    dplyr::mutate(subject = paste("Subject", i))
+})
+names(sims_full) <- paste0("Subject", 1:5)
+
+# Verify non-negative states and expected >4.5-log on-treatment decline across all 5 subjects
+for (i in 1:5) {
+  df <- sims_full[[i]]
+  stopifnot(all(is.finite(df$log10_viral_load)))
+  stopifnot(all(df$target >= 0))
+  nadir_drop <- min(df$rel_log10_viral_load)
+  stopifnot(nadir_drop < -4.5)
+}
+
+# Total viral load panel across all 5 subjects
+vl_all <- dplyr::bind_rows(sims_full) |>
+  dplyr::select(subject, time, log10_viral_load)
+
+p_vl <- ggplot(vl_all, aes(x = time, y = log10_viral_load)) +
+  annotate("rect", xmin = 0, xmax = 7, ymin = -Inf, ymax = Inf, fill = "grey85", alpha = 0.7) +
+  geom_hline(yintercept = log10(25), linetype = "dotted", color = "grey40") +
+  geom_line(linewidth = 0.8, color = "#000000") +
+  facet_wrap(~subject, ncol = 2) +
+  coord_cartesian(ylim = c(0.5, 7.6)) +
+  labs(
+    x = "Time (days)",
+    y = "Plasma HCV RNA (log10 copies/mL)",
+    title = "Figure 2 (left panels) -- Simulated full-model viral loads for Subjects 1-5",
+    caption = "Replicates viral-load panels of Figure 2A-E of Ke et al. (2018). Shaded region: days 0-7 grazoprevir; dotted line: LLOQ (25 IU/mL)."
+  ) +
+  theme_bw()
+
+print(p_vl)
+```
+
+```{r figure-2-freqs, fig.width = 8, fig.height = 9}
+freq_all <- lapply(1:5, function(i) {
+  nm <- paste0("Subject", i)
+  meta <- strain_meta[[nm]]
+  sims_full[[nm]] |>
+    dplyr::select(subject, time, dplyr::all_of(meta$var)) |>
+    tidyr::pivot_longer(cols = dplyr::all_of(meta$var), names_to = "var", values_to = "freq") |>
+    dplyr::left_join(meta, by = "var")
+}) |>
+  dplyr::bind_rows()
+
+color_map <- freq_all |>
+  dplyr::distinct(label, col) |>
+  tibble::deframe()
+
+p_freq <- ggplot(freq_all, aes(x = time, y = freq, color = label)) +
+  annotate("rect", xmin = 0, xmax = 7, ymin = -Inf, ymax = Inf, fill = "grey85", alpha = 0.7) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~subject, ncol = 2) +
+  scale_color_manual(values = color_map) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time (days)",
+    y = "Mutant frequency",
+    color = "Strain",
+    title = "Figure 2 (right panels) -- Simulated full-model strain frequencies for Subjects 1-5",
+    caption = "Replicates mutant-frequency panels of Figure 2A-E of Ke et al. (2018) using the exact published Equations 5-9 and SI Tables S2-S7."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+print(p_freq)
+```
+
+## Validation of nested sub-models: Superinfection model (SI Figure S11)
+
+Because each subject file implements Equations 5-9 in full, setting `lkcure`
+to a negligible rate (`kcure = 0`, encoded via `lkcure = -100`) recovers the
+**superinfection** sub-model (`kcure = 0, ksuper > 0`). Applying the published
+Superinfection Model estimates from SI Table S3 (Subject 1) and SI Table S6
+(Subject 4) reproduces SI Figure S11A and S11D closely, independently verifying
+the ODE implementation of target-cell dynamics, drug washout, in-vitro EC50
+fold-resistance scaling, and pairwise superinfection fluxes `M_ij`:
+
+```{r figure-s11-check, fig.width = 7.5, fig.height = 4.0}
+mod4_sup <- models[[4]] |> rxode2::ini(c(
+  lp_virus = log(27.8),
+  lc_virus = log(7.87),
+  lkcure = -100,
+  lksuper = log(2.00),
+  log10_i0_s2 = -2.62,
+  log10_i0_s3 = -12.29,
+  log10_i0_s4 = -7.79,
+  lr_s2 = log(0.67),
+  lr_s3 = log(0.73),
+  lr_s4 = log(0.89),
+  log10_phi_s1 = 5.00,
+  log10_phi_s3 = -0.83,
+  log10_phi_s4 = 2.05
+))
+
+sol4_sup <- rxode2::rxSolve(mod4_sup, ev_fig2, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+# Quantitative check against SI Figure S11D (Subject 4 Superinfection model):
+# Day 14: WT ~0.64, Red ~0.36; Day 34: Red ~0.47, Blue ~0.45, Green ~0.07;
+# Day 60: Green ~0.53, WT ~0.46.
+k14 <- which(sol4_sup$time == 14)
+k34 <- which(sol4_sup$time == 34)
+k60 <- which(sol4_sup$time == 60)
+stopifnot(abs(sol4_sup$freq_s1[k14] - 0.64) < 0.05)
+stopifnot(abs(sol4_sup$freq_s3[k34] - 0.45) < 0.05)
+stopifnot(abs(sol4_sup$freq_s1[k60] - 0.46) < 0.05)
+
+meta4 <- strain_meta[["Subject4"]]
+sol4_sup |>
+  dplyr::select(time, dplyr::all_of(meta4$var)) |>
+  tidyr::pivot_longer(cols = dplyr::all_of(meta4$var), names_to = "var", values_to = "freq") |>
+  dplyr::left_join(meta4, by = "var") |>
+  ggplot(aes(x = time, y = freq, color = label)) +
+  annotate("rect", xmin = 0, xmax = 7, ymin = -Inf, ymax = Inf, fill = "grey85", alpha = 0.7) +
+  geom_line(linewidth = 0.85) +
+  scale_color_manual(values = tibble::deframe(meta4[, c("label", "col")])) +
+  labs(
+    x = "Time (days)",
+    y = "Mutant frequency",
+    color = "Strain",
+    title = "SI Figure S11D -- Subject 4 Superinfection sub-model (kcure = 0)",
+    caption = "Replicates Subject 4 superinfection mutant-frequency trajectory (Ke 2018 SI Figure S11D) using Table S6 Superinfection Model values."
+  ) +
+  theme_bw()
+```
+
+## Quantitative summary against published Figure 2 trajectories
+
+```{r fig2-summary-table}
+get_pt <- function(df, t_val) df[which(df$time == t_val), , drop = FALSE]
+
+s1_14 <- get_pt(sims_full$Subject1, 14)
+s1_27 <- get_pt(sims_full$Subject1, 27)
+s1_56 <- get_pt(sims_full$Subject1, 56)
+s2_34 <- get_pt(sims_full$Subject2, 34)
+s2_62 <- get_pt(sims_full$Subject2, 62)
+s3_34 <- get_pt(sims_full$Subject3, 34)
+s3_62 <- get_pt(sims_full$Subject3, 62)
+s4_14 <- get_pt(sims_full$Subject4, 14)
+s4_34 <- get_pt(sims_full$Subject4, 34)
+s4_60 <- get_pt(sims_full$Subject4, 60)
+s5_34 <- get_pt(sims_full$Subject5, 34)
+s5_62 <- get_pt(sims_full$Subject5, 62)
+
+# Gate verified matches (Subjects 2, 3, 5 and early Subject 1/4 viral load & day-14 emergence);
+# known late-frequency deviations in Subjects 1 and 4 are flagged explicitly below.
+stopifnot(s2_34$freq_s2 > 0.75 && s2_62$freq_s2 > 0.98)
+stopifnot(s3_34$freq_s2 > 0.80 && s3_62$freq_s3 > 0.35)
+stopifnot(abs(s5_34$freq_s1 - 0.87) < 0.05 && abs(s5_62$freq_s1 - 0.93) < 0.05)
+stopifnot(s1_14$freq_s2 + s1_14$freq_s5 > 0.95)
+stopifnot(s4_14$freq_s2 > 0.95)
+
+comp_tbl <- tibble::tribble(
+  ~subject,    ~metric,                              ~simulated,                                                                  ~published_fig2,                                                 ~status,
+  "Subject 1", "Nadir VL drop (log10)",              sprintf("%.2f", min(sims_full$Subject1$rel_log10_viral_load)),               "~ -5.0",                                                        "Matches",
+  "Subject 1", "Day 14 frequencies (Red / Orange)",  sprintf("%.2f / %.2f", s1_14$freq_s2, s1_14$freq_s5),                        "~ 0.55 / 0.45",                                                 "Matches",
+  "Subject 1", "Day 27 frequencies (Blue / Green)",  sprintf("%.2f / %.2f", s1_27$freq_s3, s1_27$freq_s4),                        "~ 0.73 / 0.16",                                                 "Deviation (see below)",
+  "Subject 1", "Day 56 frequencies (Green / WT)",    sprintf("%.2f / %.2f", s1_56$freq_s4, s1_56$freq_s1),                        "~ 0.85 / 0.04 (0.20 at d60)",                                   "Deviation (see below)",
+  "Subject 2", "Day 34 / Day 62 Green frequency",    sprintf("%.2f / %.2f", s2_34$freq_s2, s2_62$freq_s2),                        "~ 0.85 / 1.00",                                                 "Matches",
+  "Subject 3", "Day 34 LtBlue / Day 62 Green",       sprintf("%.2f / %.2f", s3_34$freq_s2, s3_62$freq_s3),                        "~ 0.88 / 0.60",                                                 "Matches (qualitative)",
+  "Subject 4", "Nadir VL drop (log10)",              sprintf("%.2f", min(sims_full$Subject4$rel_log10_viral_load)),               "~ -5.9",                                                        "Matches",
+  "Subject 4", "Day 14 Red frequency",               sprintf("%.2f", s4_14$freq_s2),                                              "~ 1.00",                                                        "Matches",
+  "Subject 4", "Day 34 (Red / Blue / Green)",        sprintf("%.2f / %.2f / %.2f", s4_34$freq_s2, s4_34$freq_s3, s4_34$freq_s4),  "~ 0.70 / 0.21 / 0.07",                                          "Deviation (see below)",
+  "Subject 4", "Day 60 (Green / WT)",                sprintf("%.2f / %.2f", s4_60$freq_s4, s4_60$freq_s1),                        "~ 0.57 / 0.42",                                                 "Deviation (see below)",
+  "Subject 5", "Day 34 / Day 62 WT frequency",       sprintf("%.2f / %.2f", s5_34$freq_s1, s5_62$freq_s1),                        "~ 0.87 / 0.90",                                                 "Matches"
+)
+
+comp_tbl |>
+  dplyr::rename(
+    "Subject"                  = subject,
+    "Endpoint"                 = metric,
+    "Simulated (Full model)"   = simulated,
+    "Published (Figure 2)"     = published_fig2,
+    "Agreement"                = status
+  ) |>
+  knitr::kable(
+    caption = "Comparison of simulated Full Model trajectories against Figure 2A-E of Ke et al. (2018)."
+  )
+```
+
+# Assumptions and deviations
+
+1. **Interpretation of `Log10 (1-eps_i)` in SI Tables S3-S7**: Tables S3-S7
+   label the drug-susceptibility rows `Log10 (1-eps_i)**` with search bounds
+   `(-2, 5)` and footnote `eps_i = D / (EC50,i + D)`. Because the tabulated
+   values are positive for drug-sensitive baseline viruses (3.12 to 5.00) and
+   negative for highly resistant variants (e.g., `-0.29` for Subject 1 strain 3
+   and `-0.83` for Subject 4 Superinfection strain 3), the tabulated quantity is
+   `log10(D / EC50,i)` (which equals `-log10(1 - eps_i)` whenever `D >> EC50,i`).
+   Verification against SI Figure S8 (Baseline) and SI Figure S11
+   (Superinfection) confirms exact curve agreement under `phi_i = 10^x_i` and
+   `eps_i(t) = phi_i * exp(-w * max(t - 7, 0)) / (1 + phi_i * exp(-w * max(t - 7, 0)))`.
+2. **Strain ordering between Table S2 and Tables S3/S5**: For Subject 1, Table
+   S2 lists strain 3 as Orange (R155G / R155W+A156G, EC50 = 1,540 nM), strain 4
+   as Blue (Y56H+D168N/V), and strain 5 as Green (D168T / D168E+F169I/L),
+   whereas Table S3 labels `r3 (blue)`, `r4 (green)`, `r5 (orange)` and marks
+   `eps_2` and `eps_5` as calculated from in-vitro EC50 ratios. Similarly, for
+   Subject 3, Table S5 swaps strains 3 (Green) and 4 (Dark blue) relative to
+   Table S2. Each model file follows the numbering in its own parameter table
+   (Table S3 and Table S5) and documents the mapping in `compartmentData`.
+3. **Full model vs. Cure model for Subjects 2, 3, and 5**: In Table 1, the Full
+   Model achieved the lowest overall AICc (-334.3 vs. -262.7 for Cure) and is
+   plotted for all five subjects in Figure 2A-E, whereas the nested Cure Model
+   (`ksuper = 0`) achieved a slightly lower single-subject AICc in Subjects 2,
+   3, and 5 (Delta AICc = 1.4-3.1). All five files encode the Full Model so that
+   every file supports both mechanisms and nests the Cure Model via `ksuper = 0`.
+4. **Published table inconsistencies and Subject 1 / Subject 4 late-frequency
+   deviations**: Independent verification of the supplement uncovered several
+   internal discrepancies in SI Tables S3-S8:
+   * In **SI Table S4 (Subject 2, Cure Model)**, three printed point estimates
+     lie outside their own profile-likelihood 95% confidence intervals
+     (`Log10(1-e1) = 3.00` vs. `(3.2, 3.7)`; `c = 12.13` vs. `(14.1, 15.5)`;
+     `kcure = 0.14` vs. `(0.09, 0.12)`).
+   * In **SI Table S3 (Subject 1, Full Model)**, `kcure * (-log10(1 - e1))`
+     equals `0.17 * 3.64 = 0.62 /day` (`eps_1 = 0.9998`), whereas SI Table S8
+     reports `0.59 /day` (`eps_1 = 0.9997`).
+   * In **SI Tables S3-S7 (Baseline Model column)**, the tabulated `p` values
+     produce `R0 = 1.05-2.83` (below the stated `5-15` bound) when evaluated at
+     the fitted `delta` (`0.54-0.77 /day`), but fall in `5.8-15.0` and
+     reproduce SI Figure S8 when rescaled by `delta / 0.14`.
+   * For **Subjects 1 and 4 (Full Model)**, simulating the exact printed
+     Equations 5-9 with Tables S3 and S6 reproduces the >5-log viral decline,
+     rebound timing, post-rebound oscillations, and day-14 resistant dominance,
+     but predicts earlier Green dominance over Blue and slower late wild-type
+     rebound than plotted in Figure 2A and 2D. Because the identical ODE system
+     reproduces SI Figure S11A/D (Superinfection Model, `kcure = 0`) and
+     Figure 2B/C/E (Subjects 2, 3, and 5) accurately, these differences reflect
+     minor parameter-table reporting or rounding discrepancies rather than a
+     structural coding error; per package policy, all parameters are encoded
+     verbatim as printed without tuning.
+5. **Units typography in SI Table S9**: Table S9 prints `cells ml-1 day-1` for
+   `Tmax` (should be `cells/mL`) and `mL day-1` for `beta` (dimensions are
+   `mL/(virions*day)`). The model labels carry the dimensionally consistent
+   units.
+6. **Literature correction check**: No erratum or corrigendum for Ke et al.
+   (2018) (doi:10.1073/pnas.1805267115) was present on the PNAS/PMC record as of
+   2026-12-25.

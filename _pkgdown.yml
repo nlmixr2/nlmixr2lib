@@ -4636,6 +4636,16 @@ navbar:
         href: articles/Li_2023_granisetron.html
       - text: "Grazoprevir pbpk (Yoshikado 2025)"
         href: articles/Yoshikado_2025_grazoprevir_pbpk.html
+      - text: "Grazoprevir subject1 qsp (Ke 2018)"
+        href: articles/Ke_2018_grazoprevir_qsp.html
+      - text: "Grazoprevir subject2 qsp (Ke 2018)"
+        href: articles/Ke_2018_grazoprevir_qsp.html
+      - text: "Grazoprevir subject3 qsp (Ke 2018)"
+        href: articles/Ke_2018_grazoprevir_qsp.html
+      - text: "Grazoprevir subject4 qsp (Ke 2018)"
+        href: articles/Ke_2018_grazoprevir_qsp.html
+      - text: "Grazoprevir subject5 qsp (Ke 2018)"
+        href: articles/Ke_2018_grazoprevir_qsp.html
       - text: "Guanfacine (Li 2018)"
         href: articles/Li_2018_guanfacine.html
       - text: "GuanidinosuccinicAcid rat pbpk (Hirasawa 2022)"
@@ -13008,6 +13018,7 @@ articles:
   - articles/Kay_2018_dapivirine
   - articles/Kay_2020_lumefantrine
   - articles/Kay_2022_lumefantrine
+  - articles/Ke_2018_grazoprevir_qsp
   - articles/Keij_2023_amoxicillin
   - articles/Keizer_2011_E7820
   - articles/Keizer_2015_indisulam
