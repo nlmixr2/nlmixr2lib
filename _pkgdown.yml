@@ -6240,6 +6240,14 @@ navbar:
         href: articles/Tosca_2023_men1611_trastuzumab.html
       - text: "Mepolizumab (Cao 2013)"
         href: articles/Cao_2013_mepolizumab.html
+      - text: "Mepolizumab mea112997 iv (FDA 2015)"
+        href: articles/FDA_2015_mepolizumab.html
+      - text: "Mepolizumab mea115575 sc (FDA 2015)"
+        href: articles/FDA_2015_mepolizumab.html
+      - text: "Mepolizumab mea115588 iv (FDA 2015)"
+        href: articles/FDA_2015_mepolizumab.html
+      - text: "Mepolizumab mea115588 sc (FDA 2015)"
+        href: articles/FDA_2015_mepolizumab.html
       - text: "Mercaptopurine (Gebhard 2023)"
         href: articles/Gebhard_2023_leukemia_maintenance_therapy.html
       - text: "Mercaptopurine (Hawwa 2008)"
@@ -12349,6 +12357,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2015_mepolizumab
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
