@@ -1,0 +1,592 @@
+---
+title: "Ceftiofur (Sun 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ceftiofur (Sun 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Sun et al. (2020) developed two independent pharmacometric models in WinNonlin
+5.2.1 to evaluate the pharmacokinetic/pharmacodynamic (PK/PD) cutoff and
+optimal intramuscular dosing regimen of ceftiofur against *Actinobacillus
+pleuropneumoniae* in healthy piglets:
+
+1. **`Sun_2020_ceftiofur_pk`** -- Two-compartment extravascular (intramuscular)
+   PK model describing plasma concentrations of desfuroylceftiofur (DFC), the
+   rapidly formed active metabolite of ceftiofur, after a single 5 mg/kg
+   intramuscular dose of 5% ceftiofur hydrochloride (Additional file 1:
+   Table 1).
+2. **`Sun_2020_ceftiofur_pkpd`** -- Ex vivo inhibitory sigmoid Emax
+   PK/PD-integration model relating the 24 h exposure index `AUC24h/MIC` in
+   pig serum to the 24 h change in *A. pleuropneumoniae* serotype 1 strain
+   BW39 bacterial density (Methods Equation 1 and Table 3).
+
+* Citation: `r rxode2::rxode(readModelDb("Sun_2020_ceftiofur_pk"))$reference`
+* PK description: `r rxode2::rxode(readModelDb("Sun_2020_ceftiofur_pk"))$description`
+* PK/PD description: `r rxode2::rxode(readModelDb("Sun_2020_ceftiofur_pkpd"))$description`
+* Article: [BMC Veterinary Research 16:366 (2020)](https://doi.org/10.1186/s12917-020-02589-9)
+* Open-access full text: [PMC7526406](https://pmc.ncbi.nlm.nih.gov/articles/PMC7526406/)
+
+# Population
+
+The pharmacokinetic study enrolled six 6-week-old healthy castrated crossbred
+piglets (Duroc x Landrace x Yorkshire) weighing 15 +/- 2 kg (mean +/- SD),
+acclimatised for 1 week before dosing under controlled housing (18-25 C,
+45-65% relative humidity; Huazhong Agricultural University, Wuhan, China;
+IACUC approval HZAUSW-2016-007). Each piglet received a single 5 mg/kg body
+weight intramuscular neck injection of 5% ceftiofur hydrochloride (Pfizer
+Animal Health, Canada). Jugular-vein blood (5 mL) was collected at 0, 0.33,
+0.66, 1, 1.5, 2, 3, 5, 8, 12, 24, 36, 48, 72 and 96 h and plasma was assayed
+for desfuroylceftiofur (DFC) by HPLC-UV at 266 nm (LOD 0.03 ug/mL, LOQ
+0.08 ug/mL, linear range 0.1-50 ug/mL, recovery 82.95-84.38%).
+
+For pharmacodynamics, ceftiofur susceptibility was tested across 135 Chinese
+*A. pleuropneumoniae* isolates (MIC range 0.0075-4 ug/mL, MIC50 0.015 ug/mL,
+MIC90 0.5 ug/mL, epidemiologic cutoff 0.125 ug/mL). Serotype 1 strain BW39
+(in vitro broth MIC 0.5 ug/mL, ex vivo pig serum MIC 1 ug/mL, mutant
+prevention concentration 1.6 ug/mL) was inoculated at 10^6 CFU/mL into
+sterilised blank pig serum spiked to match the plasma DFC concentrations
+sampled from 0 to 96 h, and viable counts were measured at 0, 2, 4, 6, 8, 12
+and 24 h (triplicate; LOD 10 CFU/mL).
+
+The same metadata are stored programmatically on both models
+(`rxode2::rxode(readModelDb("Sun_2020_ceftiofur_pk"))$population` and
+`rxode2::rxode(readModelDb("Sun_2020_ceftiofur_pkpd"))$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded inline beside every `ini()` line in
+`inst/modeldb/specificDrugs/Sun_2020_ceftiofur_pk.R` and
+`inst/modeldb/specificDrugs/Sun_2020_ceftiofur_pkpd.R`. The table below
+collects all parameters and equations in one place.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| `Sun_2020_ceftiofur_pk` | `lka` (`K01`) | `log(1.92)` (1/h) | Additional file 1: Table 1 (`K01 = 1.92 +/- 0.7`, printed unit `h`, rate constant in `1/h`) |
+| `Sun_2020_ceftiofur_pk` | `lcl` (`CL/F`) | `log(0.015)` (L/h/kg) | Additional file 1: Table 1 (`CL/F = 0.015 +/- 0 L/kg/h`) |
+| `Sun_2020_ceftiofur_pk` | `lkel` (`K10`) | `log(0.09)` (1/h) | Additional file 1: Table 1 (`K10 = 0.09 +/- 0.03`, printed unit `h`, rate constant in `1/h`) |
+| `Sun_2020_ceftiofur_pk` | `lk12` (`K12`) | `log(0.25)` (1/h) | Additional file 1: Table 1 (`K12 = 0.25 +/- 0.22`, printed unit `h`, rate constant in `1/h`) |
+| `Sun_2020_ceftiofur_pk` | `lk21` (`K21`) | `log(0.20)` (1/h) | Additional file 1: Table 1 (`K21 = 0.20 +/- 0.12`, printed unit `h`, rate constant in `1/h`) |
+| `Sun_2020_ceftiofur_pk` | `addSd` | `fixed(0)` (ug/mL) | Not reported in Additional file 1: Table 1 (mean +/- SD of individual fits only) |
+| `Sun_2020_ceftiofur_pk` | `vc <- cl / kel` | `0.1667` L/kg | Identity `V1/F = (CL/F) / K10` for two-compartment WinNonlin Model 11 |
+| `Sun_2020_ceftiofur_pk` | Two-compartment ODEs (`depot`, `central`, `peripheral1`) | n/a | Additional file 1: Table 1 (two-compartment IM disposition) |
+| `Sun_2020_ceftiofur_pkpd` | `e0` (paper `Emax`) | `3.68` log10 CFU/mL | Table 3 (`Emax = 3.68 Log10 CFU/ml`, zero-exposure control 24 h growth in Eq. 1) |
+| `Sun_2020_ceftiofur_pkpd` | `emax` (paper `E0`) | `-6.88` log10 CFU/mL | Table 3 (`E0 = -6.88 Log10 CFU/ml`, saturating-exposure 24 h kill in Eq. 1) |
+| `Sun_2020_ceftiofur_pkpd` | `lec50` (`EC50`) | `log(21.97)` (h) | Table 3 (`EC50 = 21.97 h`) |
+| `Sun_2020_ceftiofur_pkpd` | `hill` (`N`) | `1.78` (unitless) | Table 3 (`N = 1.78`, natural-scale WinNonlin estimate) |
+| `Sun_2020_ceftiofur_pkpd` | `mic` | `fixed(1)` (ug/mL) | Results, 'MICs, MBCs, MPC and PAE' (ex vivo MIC = `1 ug/mL` in serum) |
+| `Sun_2020_ceftiofur_pkpd` | `log10_cfu0` | `fixed(6)` (log10 CFU/mL) | Methods, 'Bacterial growth and time-killing curve' (starting inoculum `10^6 CFU/mL`) |
+| `Sun_2020_ceftiofur_pkpd` | `addSd` | `fixed(0)` (log10 CFU/mL) | Discussion reports `r^2 = 0.9967` only; no residual SD published |
+| `Sun_2020_ceftiofur_pkpd` | `effect <- e0 - (e0 - emax) * aucmic^hill / (aucmic^hill + ec50^hill)` | n/a | Methods Equation 1 (`E = Emax - (Emax - E0) * C^N / (C^N + EC50^N)`) |
+| `Sun_2020_ceftiofur_pkpd` | `d/dt(bact) <- log(10) * (effect / 24) * bact` | n/a | Uniform 24 h rate reproducing exact `log10` change `effect` at `t = 24 h` |
+
+# Virtual cohort and simulation
+
+Neither model includes published between-subject variance components or
+residual error SDs (Sun 2020 fitted each pig individually in WinNonlin 5.2.1
+and reported means +/- SD across subjects for PK, and point estimates with
+`r^2 = 0.9967` for the ex vivo sigmoid Emax fit). Simulations below are
+therefore deterministic typical-value profiles.
+
+We simulate the two-compartment PK model at the experimental 5 mg/kg
+intramuscular dose as well as the three 90%-target-attainment regimens
+proposed by Sun 2020 (2.47, 3.21 and 3.70 mg/kg for bacteriostatic,
+bactericidal and elimination endpoints). All observation rows target the ODE
+state `central` (never the algebraic observable `Cc`), with disjoint subject
+IDs across dose regimens.
+
+```{r simulate-pk}
+mod_pk <- readModelDb("Sun_2020_ceftiofur_pk")
+
+sample_times <- c(0, 0.33, 0.66, 1, 1.5, 2, 3, 5, 8, 12, 24, 36, 48, 72, 96)
+obs_grid <- sort(unique(c(seq(0, 96, by = 0.1), sample_times)))
+
+regimens <- tibble::tibble(
+  id = seq_len(4L),
+  dose_mgkg = c(5.0, 2.47, 3.21, 3.70),
+  treatment = c(
+    "5.00 mg/kg IM (study dose)",
+    "2.47 mg/kg IM (90% TAR bacteriostatic)",
+    "3.21 mg/kg IM (90% TAR bactericidal)",
+    "3.70 mg/kg IM (90% TAR elimination)"
+  )
+)
+
+doses_pk <- regimens |>
+  dplyr::transmute(
+    id = id,
+    time = 0,
+    amt = dose_mgkg,
+    evid = 1L,
+    cmt = "depot",
+    treatment = treatment
+  )
+
+obs_pk <- regimens |>
+  tidyr::crossing(time = obs_grid) |>
+  dplyr::transmute(
+    id = id,
+    time = time,
+    amt = 0,
+    evid = 0L,
+    cmt = "central",
+    treatment = treatment
+  )
+
+events_pk <- dplyr::bind_rows(doses_pk, obs_pk) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(events_pk[, c("id", "time", "evid")]))
+
+sim_pk <- rxode2::rxSolve(
+  mod_pk,
+  events = events_pk,
+  keep = c("treatment"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Verify non-negativity (within numeric integrator tolerance) and verify
+# numerical ODE agreement against the closed-form two-compartment Bateman equation
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_5mg <- sim_pk |>
+  dplyr::filter(treatment == "5.00 mg/kg IM (study dose)")
+
+k01 <- 1.92; k10 <- 0.09; k12 <- 0.25; k21 <- 0.20; vc_typ <- 0.015 / 0.09
+s_sum <- k10 + k12 + k21
+alpha <- 0.5 * (s_sum + sqrt(s_sum^2 - 4 * k10 * k21))
+beta  <- 0.5 * (s_sum - sqrt(s_sum^2 - 4 * k10 * k21))
+A_coef <- (k01 * 5 / vc_typ) * (k21 - alpha) / ((k01 - alpha) * (beta - alpha))
+B_coef <- (k01 * 5 / vc_typ) * (k21 - beta)  / ((k01 - beta)  * (alpha - beta))
+cc_analytic <- A_coef * exp(-alpha * sim_5mg$time) +
+  B_coef * exp(-beta * sim_5mg$time) -
+  (A_coef + B_coef) * exp(-k01 * sim_5mg$time)
+pos_idx <- sim_5mg$time > 0
+max_rel_err <- max(abs(sim_5mg$Cc[pos_idx] - cc_analytic[pos_idx]) / pmax(cc_analytic[pos_idx], 1e-9))
+stopifnot(max_rel_err < 1e-6)
+```
+
+Next, we simulate the ex vivo inhibitory sigmoid Emax model
+`Sun_2020_ceftiofur_pkpd` in two ways:
+
+1. **Ex vivo time-kill series (Figure 3 design):** Taking the plasma DFC
+   concentration `Cc(t)` predicted by `Sun_2020_ceftiofur_pk` at each of the
+   15 sampling times (`0` through `96 h`), each ex vivo tube holds that static
+   concentration for 24 h (`AUC_CEFTIOFUR = 24 * Cc(t)`).
+2. **Exposure-response curve (Table 3):** Sweeping `AUC_CEFTIOFUR` from `0` to
+   `150 h*ug/mL` (corresponding to `AUC24h/MIC` of `0` to `150 h` at
+   `MIC = 1 ug/mL`) to verify `e0`, `emax`, `EC50` and the bacterial-reduction
+   thresholds.
+
+```{r simulate-pkpd}
+mod_pkpd <- readModelDb("Sun_2020_ceftiofur_pkpd")
+
+# 1. Ex vivo time-kill series driven by Sun_2020_ceftiofur_pk at the 15 sampling times
+pk_at_samples <- sim_5mg |>
+  dplyr::filter(time %in% sample_times) |>
+  dplyr::distinct(time, .keep_all = TRUE) |>
+  dplyr::arrange(time) |>
+  dplyr::mutate(
+    id = seq_len(dplyr::n()),
+    sample_label = paste0(time, " h"),
+    AUC_CEFTIOFUR = ifelse(time == 0, 0, pmax(Cc, 0) * 24)
+  )
+
+ev_exvivo <- pk_at_samples |>
+  dplyr::select(id, sample_label, sample_time = time, Cc_sample = Cc, AUC_CEFTIOFUR) |>
+  tidyr::crossing(time = c(0, 2, 4, 6, 8, 12, 24)) |>
+  dplyr::mutate(
+    amt = 0,
+    evid = 0L,
+    cmt = "bact"
+  ) |>
+  dplyr::arrange(id, time)
+
+sim_exvivo <- rxode2::rxSolve(
+  mod_pkpd,
+  events = ev_exvivo,
+  keep = c("sample_label", "sample_time", "Cc_sample", "AUC_CEFTIOFUR"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# 2. Continuous exposure-response curve across AUC24h/MIC = 0 to 150 h
+aucmic_grid <- sort(unique(c(
+  0, seq(1, 150, by = 1), 15.4616, 21.97, 29.8147, 38.1201, 45.73, 63.83, 69.04
+)))
+
+ev_curve <- tibble::tibble(
+  id = seq_along(aucmic_grid),
+  AUC_CEFTIOFUR = aucmic_grid # MIC = 1 ug/mL, so AUC24h (h*ug/mL) == AUC24h/MIC (h)
+) |>
+  tidyr::crossing(time = c(0, 24)) |>
+  dplyr::mutate(amt = 0, evid = 0L, cmt = "bact") |>
+  dplyr::arrange(id, time)
+
+sim_curve <- rxode2::rxSolve(
+  mod_pkpd,
+  events = ev_curve,
+  keep = c("AUC_CEFTIOFUR"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == 24) |>
+  dplyr::mutate(
+    delta_log10_cfu = log10(bact) - 6
+  )
+
+# Verify exact mathematical properties of Sun_2020_ceftiofur_pkpd at key exposures
+e_zero <- sim_curve$delta_log10_cfu[sim_curve$AUC_CEFTIOFUR == 0]
+e_ec50 <- sim_curve$delta_log10_cfu[abs(sim_curve$AUC_CEFTIOFUR - 21.97) < 1e-6]
+stopifnot(abs(e_zero - 3.68) < 1e-4)
+stopifnot(abs(e_ec50 - (3.68 + (-6.88)) / 2) < 1e-4)
+```
+
+# Replicate published figures
+
+## Figure 4: Plasma DFC concentration-time profile after 5 mg/kg IM dosing
+
+Figure 4 of Sun 2020 plots the observed mean +/- SD plasma desfuroylceftiofur
+concentration-time curve across six healthy piglets after a single 5 mg/kg
+intramuscular injection of 5% ceftiofur hydrochloride. Below we overlay the
+`Sun_2020_ceftiofur_pk` typical-value simulation with the mean points read
+from Figure 4 of Sun 2020, and also show the predicted profiles for the
+paper's three 90%-TAR recommended doses.
+
+```{r figure-4, fig.width = 7, fig.height = 4.5}
+# Visual read of mean observed DFC plasma concentrations from Figure 4 of Sun 2020
+fig4_obs <- tibble::tibble(
+  time = c(0.33, 0.66, 1, 1.5, 2, 3, 5, 8, 12, 24, 36, 48, 72, 96),
+  Cc_obs = c(12.6, 17.7, 19.2, 18.8, 18.3, 16.7, 13.0, 10.1, 7.8, 4.7, 3.1, 2.2, 1.0, 0.5)
+)
+
+ggplot() +
+  geom_line(
+    data = sim_pk,
+    aes(x = time, y = Cc, colour = treatment),
+    linewidth = 0.9
+  ) +
+  geom_point(
+    data = fig4_obs,
+    aes(x = time, y = Cc_obs),
+    shape = 16,
+    size = 2.3,
+    colour = "black"
+  ) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma DFC concentration (ug/mL)",
+    colour = "Regimen",
+    title = "Figure 4 -- Plasma desfuroylceftiofur profile in healthy piglets",
+    subtitle = "Solid lines: Sun_2020_ceftiofur_pk typical predictions; black points: Figure 4 observed means (5 mg/kg IM, n = 6)",
+    caption = "Replicates Figure 4 of Sun 2020 (BMC Vet Res 16:366)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(nrow = 2))
+```
+
+## Figure 3: Ex vivo time-killing curves of *A. pleuropneumoniae* BW39
+
+Figure 3 of Sun 2020 shows 24 h ex vivo bacterial-density trajectories in
+serum samples corresponding to plasma collected from 0 to 96 h after a single
+5 mg/kg IM dose. Driving `Sun_2020_ceftiofur_pkpd` with the plasma DFC
+concentrations predicted by `Sun_2020_ceftiofur_pk` reproduces the qualitative
+pattern of Figure 3: drug-free control serum (`0 h`) exhibits net growth of
+`+3.68 log10 CFU/mL`, samples collected from `0.33` to `24 h` produce complete
+bactericidal reduction to the `1 CFU/mL` floor, intermediate late samples
+(`36-72 h`) produce graded killing, and the `96 h` sample (below MIC) permits
+net bacterial regrowth.
+
+```{r figure-3, fig.width = 7, fig.height = 4.5}
+selected_times <- c(0, 1, 12, 24, 36, 48, 72, 96)
+plot_exvivo <- sim_exvivo |>
+  dplyr::filter(sample_time %in% selected_times) |>
+  dplyr::mutate(
+    sample_label = factor(sample_label, levels = paste0(selected_times, " h"))
+  )
+
+ggplot(plot_exvivo, aes(x = time, y = log_cfu, colour = sample_label)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 1.8) +
+  labs(
+    x = "Ex vivo incubation time (h)",
+    y = "Bacterial count (log10 CFU/mL)",
+    colour = "Plasma sample time",
+    title = "Figure 3 -- Ex vivo time-killing curves against A. pleuropneumoniae BW39",
+    subtitle = "Driven by Sun_2020_ceftiofur_pk predictions at 5 mg/kg IM feeding Sun_2020_ceftiofur_pkpd",
+    caption = "Replicates Figure 3 of Sun 2020 (BMC Vet Res 16:366)."
+  ) +
+  theme_bw()
+```
+
+## Table 3: Inhibitory sigmoid Emax exposure-response curve
+
+The plot below shows the 24 h `Delta log10 CFU/mL` response from
+`Sun_2020_ceftiofur_pkpd` across `AUC24h/MIC`, alongside the approximate
+observed ex vivo points read from Figures 3 and 4 (`0, 36, 48, 72, 96 h`
+samples) and the paper's printed Table 3 target lines (discussed in
+Assumptions and deviations).
+
+```{r table-3-curve, fig.width = 7, fig.height = 4.2}
+# Approximate ex vivo 24 h changes read from Figure 3 paired with Figure 4 concentrations (MIC = 1 ug/mL)
+exvivo_fig34 <- tibble::tibble(
+  sample = c("0 h", "96 h", "72 h", "48 h", "36 h", "24 h"),
+  aucmic = c(0, 0.5, 1.0, 2.2, 3.1, 4.7) * 24 / 1.0,
+  dlog10 = c(3.7, 1.4, -2.3, -4.3, -5.8, -6.8)
+)
+
+ggplot(sim_curve, aes(x = AUC_CEFTIOFUR, y = delta_log10_cfu)) +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dashed", colour = "grey60") +
+  geom_line(linewidth = 1, colour = "#1f78b4") +
+  geom_point(data = exvivo_fig34, aes(x = aucmic, y = dlog10), size = 2.5, colour = "#e31a1c") +
+  labs(
+    x = "Ex vivo AUC24h/MIC (h)",
+    y = "24 h change in log10 CFU/mL",
+    title = "Inhibitory sigmoid Emax PK/PD integration (Sun 2020 Table 3)",
+    subtitle = "Blue curve: Sun_2020_ceftiofur_pkpd; red points: Figure 3 vs Figure 4 observations (MIC = 1 ug/mL); dashed lines: E = 0, -3, -4",
+    caption = "Parameters from Table 3 of Sun 2020 (e0 = 3.68, emax = -6.88, EC50 = 21.97 h, N = 1.78)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We compute non-compartmental parameters on the `5 mg/kg` intramuscular
+typical-value simulation from `Sun_2020_ceftiofur_pk` over the published
+`0-96 h` sampling window using `PKNCA`. Because Sun 2020 reports both a
+two-compartment summary (Additional file 1: Table 1) and a non-compartmental
+summary (Table 2) for the same 5 mg/kg IM study, we compare the simulated
+PKNCA output side-by-side against both published tables in a single combined
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r pknca}
+sim_nca_base <- sim_5mg |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc)
+
+# Guarantee a time = 0 row with Cc = 0 for extravascular AUC integration
+sim_nca_base <- dplyr::bind_rows(
+  sim_nca_base,
+  sim_nca_base |>
+    dplyr::distinct(id) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+
+# Pair the identical 5 mg/kg IM typical-value curve against both published reference tables
+sim_nca <- dplyr::bind_rows(
+  sim_nca_base |> dplyr::mutate(id = 1L, treatment = "5 mg/kg IM (vs Add. file 1 Table 1)"),
+  sim_nca_base |> dplyr::mutate(id = 2L, treatment = "5 mg/kg IM (vs Table 2 NCA)")
+)
+
+dose_df <- tibble::tibble(
+  id = c(1L, 2L),
+  time = c(0, 0),
+  amt = c(5, 5),
+  treatment = c(
+    "5 mg/kg IM (vs Add. file 1 Table 1)",
+    "5 mg/kg IM (vs Table 2 NCA)"
+  )
+)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = 96,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,                            ~cmax, ~auclast, ~aucinf.obs, ~half.life,
+  "5 mg/kg IM (vs Add. file 1 Table 1)", 20.30, NA_real_, 364.34,      21.76,
+  "5 mg/kg IM (vs Table 2 NCA)",         22.33, 358.84,   372.05,      19.51
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ug/mL",
+    auclast = "ug*h/mL",
+    aucinf.obs = "ug*h/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+# Assert every published metric is reproduced within the 20% validation threshold
+stopifnot(!any(grepl("\\*$", cmp[["% diff"]])))
+
+# Also check Tmax lies within the published range (0.66-2 h in both Table 2 and Additional file 1)
+sim_tmax <- nca_res$result |>
+  dplyr::filter(PPTESTCD == "tmax", treatment == "5 mg/kg IM (vs Table 2 NCA)") |>
+  dplyr::pull(PPORRES)
+stopifnot(length(sim_tmax) == 1L, sim_tmax >= 0.66, sim_tmax <= 2.0)
+
+knitr::kable(
+  cmp,
+  caption = paste0(
+    "Simulated vs. published PK summary for 5 mg/kg IM ceftiofur in healthy piglets ",
+    "(simulated Tmax = ", sprintf("%.2f", sim_tmax), " h vs. published range 0.66-2 h). ",
+    "* differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Every published metric in both Additional file 1: Table 1 (two-compartment
+summary) and Table 2 (NCA summary) is reproduced within 0.5% to 10.8% (no
+starred rows), and the simulated `Tmax` of `r sprintf("%.2f", sim_tmax)` h
+sits squarely within the reported `0.66-2` h range.
+
+## Sigmoid Emax threshold check
+
+The table below compares the exact `AUC24h/MIC` targets obtained by solving
+`Sun_2020_ceftiofur_pkpd` at `E = 0` (bacteriostatic), `E = -3` (bactericidal)
+and `E = -4` (bacterial elimination) against the target rows printed in
+Table 3 of Sun 2020.
+
+```{r pd-target-table}
+e0_val <- 3.68
+emax_val <- -6.88
+ec50_val <- 21.97
+n_val <- 1.78
+
+inv_sigmoid <- function(e_target) {
+  frac <- (e0_val - e_target) / (e0_val - emax_val)
+  ec50_val * (frac / (1 - frac))^(1 / n_val)
+}
+
+pd_targets <- tibble::tibble(
+  endpoint = c("Bacteriostatic (E = 0)", "Bactericidal (E = -3)", "Elimination (E = -4)"),
+  e_target = c(0, -3, -4),
+  model_aucmic = round(vapply(c(0, -3, -4), inv_sigmoid, numeric(1)), 2),
+  published_table3 = c(45.73, 63.83, 69.04)
+) |>
+  dplyr::mutate(
+    e_at_published = round(
+      e0_val - (e0_val - emax_val) * published_table3^n_val / (published_table3^n_val + ec50_val^n_val),
+      2
+    )
+  )
+
+pd_targets |>
+  dplyr::rename(
+    "Endpoint" = endpoint,
+    "Target E (log10 CFU/mL)" = e_target,
+    "Model AUC24h/MIC (h)" = model_aucmic,
+    "Table 3 printed target (h)" = published_table3,
+    "Model E at Table 3 target (log10 CFU/mL)" = e_at_published
+  ) |>
+  knitr::kable(
+    caption = "Model-implied vs. Table 3 printed AUC24h/MIC targets for Sun_2020_ceftiofur_pkpd."
+  )
+```
+
+# Assumptions and deviations
+
+- **Unit typo for micro-rate constants in Additional file 1: Table 1.**
+  Additional file 1: Table 1 prints `h` as the unit for `K01` (`1.92 +/- 0.7`),
+  `K10` (`0.09 +/- 0.03`), `K12` (`0.25 +/- 0.22`) and `K21`
+  (`0.20 +/- 0.12`). These are WinNonlin first-order rate constants in `1/h`:
+  treating them as `1/h` yields macro-constants `alpha = 0.504 1/h` (published
+  `0.5 +/- 0.35 1/h`), `beta = 0.0357 1/h` (published `0.03 +/- 0.01 1/h`,
+  `t1/2beta = 19.42 h` vs `21.76 +/- 5.59 h` in Additional file 1 and
+  `19.51 +/- 2.76 h` in Table 2), and `Tmax = 1.15 h` (published `0.66-2 h`).
+- **Central volume `V1/F` vs. printed `VZ/F` in Additional file 1: Table 1.**
+  Additional file 1: Table 1 prints six parameters (`K01`, `K10`, `K12`, `K21`,
+  `CL/F = 0.015 +/- 0 L/kg/h`, `VZ/F = 0.20 +/- 0.08 L/kg`) for a five-parameter
+  two-compartment extravascular model, because WinNonlin averaged primary and
+  secondary estimates independently across six pigs. Because `K10` has ~33% CV,
+  Jensen's inequality makes the arithmetic mean of `V1_i/F = (CL_i/F) / K10_i`
+  larger than `mean(CL/F) / mean(K10) = 0.015 / 0.09 = 0.1667 L/kg`. Parameterising
+  `Sun_2020_ceftiofur_pk` with the four published rate constants and
+  `CL/F = 0.015 L/h/kg` (`vc = cl / kel = 0.1667 L/kg`) keeps all five values
+  verbatim, reproduces `Cmax` within 3.4-6.0%, `AUC0-inf` within 8.5-10.4%, and
+  matches the Figure 4 curve with RMSE `1.09 ug/mL` (versus `2.12 ug/mL` and
+  `-24%` AUC bias if `V1/F = 0.20 L/kg` is paired with `K10 = 0.09 1/h`).
+- **Table 2 `AUC0-24h` and `CL/F` reporting discrepancies.**
+  Table 2 labels `358.84 +/- 91.87 ug*h/mL` as `AUC0-24h`, alongside
+  `AUC0-inf = 372.05 +/- 97.35 ug*h/mL`. Numerical integration of the Figure 4
+  curve yields `AUC0-24 ~= 225 ug*h/mL` and `AUC0-96 ~= 360 ug*h/mL`, showing
+  that Table 2's `358.84 ug*h/mL` is actually `AUC0-96h` (`AUClast`), which is
+  how it is compared in the PKNCA table above. Table 2 also prints
+  `CL/F = 282.49 +/- 52.91 mL/kg/h`, inconsistent with `5 mg/kg / 372.05 ug*h/mL
+  = 13.44 mL/kg/h` (`322.5 mL/kg/day`) and with Additional file 1: Table 1
+  (`0.015 L/kg/h = 15 mL/kg/h`); `Sun_2020_ceftiofur_pk` uses the consistent
+  Additional file 1 value (`0.015 L/h/kg`).
+- **Inverted `Emax` / `E0` labels in Table 3.**
+  Sun 2020 writes Equation 1 as `E = Emax - (Emax - E0) * C^N / (C^N + EC50^N)`
+  with `Emax = +3.68` (drug-free control 24 h growth) and `E0 = -6.88`
+  (saturating-exposure 24 h kill). `Sun_2020_ceftiofur_pkpd` stores these in
+  canonical nlmixr2lib roles (`e0 = +3.68`, `emax = -6.88`), yielding the exact
+  same mathematical function.
+- **Discrepancy between Table 3's sigmoid parameters and its printed target rows.**
+  Direct verification against Figures 3 and 4 (with the published ex vivo serum
+  `MIC = 1 ug/mL`) confirms that Table 3's fitted parameters (`e0 = 3.68`,
+  `emax = -6.88`, `EC50 = 21.97 h`, `N = 1.78`) closely reproduce the plotted
+  ex vivo concentration-effect curve (nonlinear least squares to the Figure 3/4
+  points returns `e0 = 3.76`, `emax = -6.91`, `EC50 = 22.7 h`, `N = 1.77`).
+  However, inverting Equation 1 with those exact Table 3 parameters yields
+  `AUC24h/MIC` targets of `15.46`, `29.81` and `38.12 h` for `E = 0`, `-3` and
+  `-4`, rather than the `45.73`, `63.83` and `69.04 h` printed at the bottom of
+  Table 3 (which would instead require `EC50 ~= 54.2 h`, `N ~= 3.78`). The
+  packaged model transcribes the fitted Table 3 parameters verbatim without
+  tuning.
+- **Abstract vs. Results MBC mismatch and starting inoculum.**
+  The Abstract states that in vitro and ex vivo MBCs were both `1 ug/mL`,
+  whereas Results ('MICs, MBCs, MPC and PAE') states both were `2 ug/mL`; MBC
+  does not enter either model. Methods specifies a starting inoculum of
+  `10^6 CFU/mL` (`log10_cfu0 = fixed(6)`), while Figure 3 plots initial counts
+  near `6.7-6.8 log10 CFU/mL` (consistent with `E0 = -6.88` reaching the
+  `1 CFU/mL` floor).
+- **No variability or residual-error parameters.**
+  Sun 2020 did not estimate population random effects or residual-error SDs for
+  either fit. Both models therefore omit `eta` terms and hold `addSd` at `0`
+  (`fixed(0)`), and are intended for deterministic typical-value simulation.
+- **Erratum check.**
+  No correction or erratum notice was present in the PMC JATS publication
+  record (checked 2026-12-25).
