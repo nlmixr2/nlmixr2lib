@@ -5394,6 +5394,8 @@ navbar:
         href: articles/Hosseini_2024_flt3lfc.html
       - text: "Flt3lfc human (Hosseini 2024)"
         href: articles/Hosseini_2024_flt3lfc.html
+      - text: "Flubendazole mouse (Nixon 2018)"
+        href: articles/Nixon_2018_flubendazole_mouse.html
       - text: "Flucloxacillin (Jager 2020)"
         href: articles/Jager_2020_flucloxacillin.html
       - text: "Flucloxacillin (Landersdorfer 2007)"
@@ -17854,7 +17856,7 @@ articles:
   - articles/Nishiyama_2019_metformin_cimetidine
   - articles/Niu_2017_veliparib
   - articles/Niu_2020_caspofungin
-  - articles/Niu_2021_nifedipine
+  - articles/Nixon_2018_flubendazole_mouse
   - articles/Noe_1996_factor_viii
   - articles/Noh_2017_succinylMacrolactinA
   - articles/Nolain_2022_alirocumab
