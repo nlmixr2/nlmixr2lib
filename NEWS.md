@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kim 2012 clevudine HBV viral dynamics ([doi:10.1371/journal.pone.0050377](https://doi.org/10.1371/journal.pone.0050377)) -- adults with HBeAg-positive chronic hepatitis B responding to 24 weeks of clevudine.
+- Add D'Arcy 2012 amikacin ([doi:10.1186/2050-6511-13-14](https://doi.org/10.1186/2050-6511-13-14)) -- critically ill adults with acute renal failure on continuous venovenous haemodiafiltration.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
