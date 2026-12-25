@@ -1,0 +1,623 @@
+---
+title: "Oncolytic virotherapy with Allee tumour growth (Chen 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Oncolytic virotherapy with Allee tumour growth (Chen 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r models}
+gomp <- rxode2::rxode2(readModelDb("Chen_2026_oncolyticVirotherapy_alleeGompertz"))
+logis <- rxode2::rxode2(readModelDb("Chen_2026_oncolyticVirotherapy_alleeLogistic"))
+gomp$state
+```
+
+* Citation: Chen J, Frascoli F, Zhang T. Allee Effect and Oncolytic
+  Virotherapy: Different Therapeutic Outcomes for Different Tumour Growth.
+  *Bull Math Biol*. 2026;88(10):172.
+* Article (open access): <https://doi.org/10.1007/s11538-026-01746-9>
+  (PMCID PMC13538181).
+
+Chen, Frascoli and Zhang ask how cooperative tumour-cell behaviour at low
+density (an Allee effect) changes the outcome of oncolytic virotherapy. They
+take the reduced tumour-virus model of Jenner et al. (2018, 2019), in which
+uninfected tumour cells `U` are infected by free virus `V` through the
+frequency-dependent incidence `U V / (U + I)`, infected cells `I` lyse
+first-order and release virus, and virus is cleared first-order. They then
+replace the tumour growth law with two "unified" Allee forms in which a single
+signed threshold `theta` gives a strong Allee effect (an extinction threshold)
+when positive and a weak Allee effect when negative:
+
+* **Model (1), Unified Allee Gompertz:**
+  `dU/dt = m U (U - theta) ln(K/U) - U V/(U + I)`
+* **Model (2), Unified Allee logistic:**
+  `dU/dt = a U (K - U) (U - theta) - U V/(U + I)`
+
+with, in both, `dI/dt = U V/(U + I) - xi I` and `dV/dt = xi I - gamma V`
+(written `b` and `c` in the logistic model). The paper is a dynamical-systems
+analysis: equilibria, their stability, Hopf and saddle-node bifurcations, and
+representative time courses. Nothing is fitted to data; the baseline values in
+Table 1 come from Kim et al. (2011) and Jenner et al. (2018) after their
+nondimensional rescaling.
+
+The two models are independent alternatives (the paper compares them), so they
+are packaged as two files:
+
+* `Chen_2026_oncolyticVirotherapy_alleeGompertz` (model 1)
+* `Chen_2026_oncolyticVirotherapy_alleeLogistic` (model 2)
+
+Because there is no drug concentration and no dosing, this article validates
+the models against the paper's own closed-form equilibrium conditions, its
+reported bifurcation thresholds and its qualitative time-course outcomes,
+instead of with a non-compartmental analysis.
+
+# Population
+
+There is no population. The model describes a generic solid tumour under
+oncolytic virotherapy; Section 4 relates the Gompertz rate to colorectal tumour
+doubling times (10-15 days in the exponential phase) and notes that the
+baseline `m = 0.01` corresponds to a slower tumour (doubling time about 70
+days). The `population` metadata of both files records this.
+
+# Source trace
+
+## Equations
+
+| Element | Gompertz file | Logistic file | Source |
+|---|---|---|---|
+| Uninfected tumour cells `U` (`tumor`) | `m U (U - theta) ln(K/U) - U V/(U + I)` | `a U (K - U) (U - theta) - U V/(U + I)` | Section 2, models (1) and (2) |
+| Infected tumour cells `I` (`infected`) | `U V/(U + I) - xi I` | `U V/(U + I) - b I` | Section 2, models (1) and (2) |
+| Free virus `V` (`virus`) | `xi I - gamma V` | `b I - c V` | Section 2, models (1) and (2) |
+| `m = mbar/K` and `Omega(U, theta) = (U - theta)/K` | the coefficient `m` | -- | Section 2, text after model (1) |
+| Scaling: 1 = 1e6 cells/mm^3; virus divided by burst size; time in days | units metadata | units metadata | Section 2; Section 4 |
+
+## Parameters
+
+| Parameter | Paper symbol | Value | Source |
+|---|---|---|---|
+| `K` | K | 100 | Table 1 |
+| `allee` | theta | 10 (default) | Table 1 lists theta as a scenario parameter ('--'); 10 is the Section 4 strong-Allee case (Figs. 4 and 7a) |
+| `m` (Gompertz) | m | 0.01 /day | Table 1; Section 4 |
+| `a` (logistic) | a | 0.0001 /day | Table 1; Section 4 ('a approx m/K') |
+| `klysis` | xi (Gompertz), b (logistic) | 0.01 /day | Table 1 |
+| `kvclear` | gamma (Gompertz), c (logistic) | 0.06 /day | Table 1 |
+
+Every scenario in this article changes `allee`, `klysis` or `kvclear` through
+`params =`, exactly as the paper's figures do.
+
+# Setting up solves
+
+The models set no initial conditions, so each scenario passes them with
+`inits =`. The tolerances are tight because several checks follow states down to
+1e-7 and below.
+
+```{r helpers}
+# Deterministic solve of one scenario on a regular grid.
+solveScenario <- function(mod, inits, params, tmax, by = 1) {
+  as.data.frame(rxode2::rxSolve(
+    mod,
+    rxode2::et(seq(0, tmax, by = by)),
+    inits = inits,
+    params = params,
+    atol = 1e-12,
+    rtol = 1e-10,
+    maxsteps = 1e6
+  ))
+}
+
+# Equation (3): coexistence densities U* solve m (U - theta) ln(K/U) = Lambda,
+# Lambda = xi (1 - gamma) / gamma. All roots on (lower, K), found by bracketing.
+gompertzCoexistence <- function(theta, m = 0.01, K = 100, xi = 0.01,
+                                gamma = 0.06, lower = 1e-12) {
+  lambda <- xi * (1 - gamma) / gamma
+  h <- function(x) m * (x - theta) * log(K / x) - lambda
+  xs <- exp(seq(log(max(lower, theta + 1e-9)), log(K), length.out = 20001))
+  v <- h(xs)
+  idx <- which(diff(sign(v)) != 0)
+  vapply(
+    idx,
+    function(i) stats::uniroot(h, c(xs[i], xs[i + 1]), tol = 1e-14)$root,
+    numeric(1)
+  )
+}
+
+# Equation (4): U^2 - (K + theta) U + K theta + d = 0, d = b (1 - c) / (a c).
+logisticCoexistence <- function(theta, a = 1e-4, K = 100, b = 0.01, c = 0.06) {
+  d <- b * (1 - c) / (a * c)
+  disc <- (K - theta)^2 - 4 * d
+  if (disc < 0) {
+    return(numeric(0))
+  }
+  roots <- (K + theta + c(1, -1) * sqrt(disc)) / 2
+  roots[roots > 0]
+}
+
+# I* and V* scale with U* at every coexistence equilibrium (Section 3.1).
+coexistenceState <- function(U, xi, gamma) {
+  c(tumor = U, infected = (1 - gamma) / gamma * U, virus = xi * (1 - gamma) / gamma^2 * U)
+}
+
+# Jacobians of models (1) and (2) (Appendix B, equation (12)).
+jacobianGompertz <- function(U, I, V, m, theta, K, xi, gamma) {
+  s <- U + I
+  matrix(c(
+    m * (2 * U - theta) * log(K / U) - m * (U - theta) - V * I / s^2, U * V / s^2, -U / s,
+    V * I / s^2, -xi - U * V / s^2, U / s,
+    0, xi, -gamma
+  ), 3, byrow = TRUE)
+}
+jacobianLogistic <- function(U, I, V, a, theta, K, b, c) {
+  s <- U + I
+  dgrowth <- a * ((K - U) * (U - theta) - U * (U - theta) + U * (K - U))
+  matrix(c(
+    dgrowth - V * I / s^2, U * V / s^2, -U / s,
+    V * I / s^2, -b - U * V / s^2, U / s,
+    0, b, -c
+  ), 3, byrow = TRUE)
+}
+maxRealEigen <- function(J) max(Re(eigen(J, only.values = TRUE)$values))
+```
+
+# Validation
+
+## 1. Coexistence equilibria of the Gompertz model (Section 4)
+
+Section 4 prints the coexistence equilibria for several scenarios. The roots of
+equation (3), computed independently of the model file, are compared with the
+printed values, and then the packaged model is started at each computed
+equilibrium and integrated for one day. A correctly encoded right-hand side is
+zero there, so the state does not move, whether the equilibrium is stable or
+not (E** and the theta = 29.283 state are unstable, so a long hold would drift
+away from them by design).
+
+```{r gompertz-equilibria}
+gompScen <- data.frame(
+  scenario = c(
+    "theta = -0.1 (Fig. 5b), E*",
+    "theta = -0.1 (Fig. 5b), E**",
+    "theta = 10, gamma = 0.06, E*",
+    "theta = 29.283 (Fig. 6), E*",
+    "theta = -60, xi = 0.1, gamma = 0.21 (Fig. 5a), E*"
+  ),
+  theta = c(-0.1, -0.1, 10, 29.283, -60),
+  xi = c(0.01, 0.01, 0.01, 0.01, 0.1),
+  gamma = c(0.06, 0.06, 0.06, 0.06, 0.21),
+  which = c("max", "second", "max", "max", "max"),
+  printed_U = c(82.8, 5.2, 61.4, NA, 58.2),
+  printed_I = c(1296.8, 81.4, 961.6, 961.1, 235.8),
+  printed_V = c(216.1, 13.6, 160.3, NA, 39.3)
+)
+
+gompEq <- lapply(seq_len(nrow(gompScen)), function(i) {
+  r <- sort(gompertzCoexistence(gompScen$theta[i], xi = gompScen$xi[i], gamma = gompScen$gamma[i]),
+    decreasing = TRUE
+  )
+  U <- if (gompScen$which[i] == "max") r[1] else r[2]
+  st <- coexistenceState(U, gompScen$xi[i], gompScen$gamma[i])
+  sim <- solveScenario(
+    gomp,
+    inits = st,
+    params = c(allee = gompScen$theta[i], klysis = gompScen$xi[i], kvclear = gompScen$gamma[i]),
+    tmax = 1, by = 1
+  )
+  data.frame(
+    computed_U = st[["tumor"]],
+    computed_I = st[["infected"]],
+    computed_V = st[["virus"]],
+    hold_rel_drift = max(abs(unlist(sim[nrow(sim), c("tumor", "infected", "virus")]) - st) / st)
+  )
+}) |>
+  bind_rows()
+gompTab <- bind_cols(gompScen[, c("scenario", "printed_U", "printed_I", "printed_V")], gompEq)
+
+gompTab |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "U* printed" = printed_U, "I* printed" = printed_I, "V* printed" = printed_V,
+    "U* eq. (3)" = computed_U, "I*" = computed_I, "V*" = computed_V,
+    "Max relative drift after 1 day" = hold_rel_drift
+  ) |>
+  knitr::kable(digits = c(0, 1, 1, 1, 2, 1, 1, 12))
+
+stopifnot(
+  # theta = -0.1: both printed coexistence states reproduce to print precision.
+  abs(gompTab$computed_U[1] - 82.8) < 0.05,
+  abs(gompTab$computed_I[1] - 1296.8) < 0.5,
+  abs(gompTab$computed_V[1] - 216.1) < 0.05,
+  abs(gompTab$computed_U[2] - 5.2) < 0.05,
+  abs(gompTab$computed_I[2] - 81.4) < 0.05,
+  abs(gompTab$computed_V[2] - 13.6) < 0.05,
+  # Fig. 6 slice I0 = 961.1 is the Hopf-near equilibrium's I*.
+  abs(gompTab$computed_I[4] - 961.1) < 1,
+  # The packaged model holds every equilibrium.
+  all(gompTab$hold_rel_drift < 1e-8)
+)
+```
+
+The two scenarios that do not agree are misprints in the text, not in the
+model:
+
+* For `theta = 10, gamma = 0.06` the text prints `E* = (61.4, 961.6, 160.3)`.
+  Equation (3) gives `U* = 79.9` at `theta = 10`, which is where the upper
+  (magenta) branch of Fig. 2 crosses `theta = 10`. The printed triple is the
+  equilibrium at `theta = 29.28`, the Hopf point of Fig. 2 and the slice used in
+  Fig. 6 (`I0 = 961.1`); it reproduces there to print precision (row 4).
+* For Fig. 5a (`theta = -60, xi = 0.1, gamma = 0.21`) the text prints
+  `E* = (58.2, 235.8, 39.3)`. That triple is not an equilibrium of either
+  parameter set: its `V/I = 0.167` is `xi/gamma` for `xi = 0.01, gamma = 0.06`,
+  while its `I/U = 4.05` matches neither. The curves in Fig. 5a settle at
+  `U` near 76, which is the equation (3) value `75.8` computed here.
+
+```{r gompertz-misprints}
+stopifnot(
+  # theta = 10: the computed upper branch is near 80, not the printed 61.4 ...
+  abs(gompTab$computed_U[3] - 79.93) < 0.01,
+  # ... and the printed 61.4 is the theta = 29.283 equilibrium.
+  abs(gompTab$computed_U[4] - 61.4) < 0.05,
+  abs(gompTab$computed_V[4] - 160.3) < 0.2,
+  # Fig. 5a settles near U = 76 (figure); equation (3) gives 75.8.
+  abs(gompTab$computed_U[5] - 75.80) < 0.01
+)
+```
+
+## 2. Pseudo-extinction equilibria (Section 4)
+
+With all other parameters at baseline, `theta = -0.2, gamma = 0.21` gives a
+pseudo-extinction equilibrium at `U = 6.78e-7`, and `gamma = 0.3` moves it to
+`U = 9.04e-4`. Both are the smallest root of equation (3), and the packaged
+model holds each one over one day.
+
+```{r pseudo-extinction}
+pseudo <- data.frame(gamma = c(0.21, 0.3), printed_U = c(6.78e-7, 9.04e-4))
+pseudo$computed_U <- vapply(pseudo$gamma, function(g) {
+  min(gompertzCoexistence(-0.2, gamma = g, lower = 1e-12))
+}, numeric(1))
+pseudo$hold_rel_drift <- vapply(seq_len(nrow(pseudo)), function(i) {
+  st <- coexistenceState(pseudo$computed_U[i], 0.01, pseudo$gamma[i])
+  sim <- solveScenario(gomp, st, c(allee = -0.2, kvclear = pseudo$gamma[i]), tmax = 1, by = 1)
+  max(abs(unlist(sim[nrow(sim), c("tumor", "infected", "virus")]) - st) / st)
+}, numeric(1))
+
+pseudo |>
+  dplyr::rename(
+    "gamma" = gamma, "U printed" = printed_U, "U eq. (3)" = computed_U,
+    "Max relative drift after 1 day" = hold_rel_drift
+  ) |>
+  knitr::kable(digits = 12)
+
+stopifnot(
+  abs(pseudo$computed_U / pseudo$printed_U - 1) < 0.005,
+  all(pseudo$hold_rel_drift < 1e-8)
+)
+```
+
+## 3. Bifurcation thresholds (Section 3, Table 4)
+
+The paper reports, at baseline values:
+
+* a branch point at `theta = -K e^-2` separating one from three Gompertz
+  coexistence states;
+* a Gompertz Hopf bifurcation at `theta_HB` near 29.28 and a saddle-node (limit
+  point) at `theta_LP` near 29.33;
+* a logistic Hopf bifurcation at `theta_HB` near 20.76, below the logistic
+  saddle-node `theta_b = K - 2 sqrt(d)`.
+
+The thresholds are located from the Jacobian eigenvalues (equation (12)) and
+from the existence conditions, then confirmed with the packaged models: just
+below each Hopf point a small perturbation of the coexistence equilibrium
+decays, and just above it the perturbation grows until the tumour collapses.
+
+```{r thresholds}
+gompHopfFn <- function(theta) {
+  U <- max(gompertzCoexistence(theta))
+  st <- coexistenceState(U, 0.01, 0.06)
+  maxRealEigen(jacobianGompertz(U, st[["infected"]], st[["virus"]], 0.01, theta, 100, 0.01, 0.06))
+}
+logHopfFn <- function(theta) {
+  U <- max(logisticCoexistence(theta))
+  st <- coexistenceState(U, 0.01, 0.06)
+  maxRealEigen(jacobianLogistic(U, st[["infected"]], st[["virus"]], 1e-4, theta, 100, 0.01, 0.06))
+}
+# Principal branch of the Lambert W function, by Newton iteration.
+lambertW0 <- function(z) {
+  w <- if (z < 1) z else log(z)
+  for (i in 1:100) w <- w - (w * exp(w) - z) / (exp(w) * (w + 1))
+  w
+}
+# Saddle-node: Lambda = f(x2), x2 = theta / W0(theta e / K).
+gompLPFn <- function(theta) {
+  x2 <- theta / lambertW0(theta * exp(1) / 100)
+  0.01 * (x2 - theta) * log(100 / x2) - 0.01 * (1 - 0.06) / 0.06
+}
+
+thetaHBgomp <- stats::uniroot(gompHopfFn, c(20, 29.3), tol = 1e-10)$root
+thetaLPgomp <- stats::uniroot(gompLPFn, c(1, 99), tol = 1e-10)$root
+thetaHBlog <- stats::uniroot(logHopfFn, c(10, 20.8), tol = 1e-10)$root
+dLog <- 0.01 * (1 - 0.06) / (1e-4 * 0.06)
+thetaBlog <- 100 - 2 * sqrt(dLog)
+
+thr <- data.frame(
+  threshold = c(
+    "Gompertz branch point -K e^-2", "Gompertz Hopf theta_HB",
+    "Gompertz saddle-node theta_LP", "Logistic Hopf theta_HB",
+    "Logistic saddle-node theta_b"
+  ),
+  printed = c(-100 * exp(-2), 29.28, 29.33, 20.76, NA),
+  computed = c(-100 * exp(-2), thetaHBgomp, thetaLPgomp, thetaHBlog, thetaBlog)
+)
+thr |>
+  dplyr::rename("Threshold" = threshold, "Paper" = printed, "Computed" = computed) |>
+  knitr::kable(digits = 4)
+
+stopifnot(
+  abs(thetaHBgomp - 29.28) < 0.005,
+  abs(thetaLPgomp - 29.33) < 0.005,
+  abs(thetaHBlog - 20.76) < 0.005,
+  thetaHBlog < thetaBlog,
+  thetaHBgomp < thetaLPgomp
+)
+```
+
+```{r hopf-simulation}
+# Perturb U by 0.1% from the coexistence equilibrium and compare the deviation
+# over the first and the last 200 days of a 3000-day solve.
+perturbationGrowth <- function(mod, theta, U) {
+  st <- coexistenceState(U, 0.01, 0.06)
+  ini <- st
+  ini[["tumor"]] <- U * 1.001
+  sim <- solveScenario(mod, ini, c(allee = theta), tmax = 3000)
+  n <- nrow(sim)
+  early <- max(abs(sim$tumor[1:200] - U))
+  late <- max(abs(sim$tumor[(n - 200):n] - U))
+  data.frame(theta = theta, U_star = U, early_dev = early, late_dev = late, final_U = sim$tumor[n])
+}
+hopfSim <- bind_rows(
+  bind_rows(lapply(c(29.0, 29.25, 29.30, 29.32), function(th) {
+    perturbationGrowth(gomp, th, max(gompertzCoexistence(th)))
+  })) |> mutate(model = "Gompertz"),
+  bind_rows(lapply(c(20.5, 20.74, 20.78, 20.83), function(th) {
+    perturbationGrowth(logis, th, max(logisticCoexistence(th)))
+  })) |> mutate(model = "Logistic")
+) |>
+  mutate(side = ifelse((model == "Gompertz" & theta < thetaHBgomp) |
+    (model == "Logistic" & theta < thetaHBlog), "below Hopf", "above Hopf"))
+
+hopfSim |>
+  select(model, theta, side, U_star, early_dev, late_dev, final_U) |>
+  dplyr::rename(
+    "Model" = model, "theta" = theta, "Side" = side, "U*" = U_star,
+    "Deviation, days 0-200" = early_dev, "Deviation, last 200 days" = late_dev,
+    "U at day 3000" = final_U
+  ) |>
+  knitr::kable(digits = 6)
+
+below <- hopfSim[hopfSim$side == "below Hopf", ]
+above <- hopfSim[hopfSim$side == "above Hopf", ]
+stopifnot(
+  # Below the Hopf point the 0.1% perturbation decays.
+  all(below$late_dev < below$early_dev),
+  # Above it the oscillation grows until the tumour collapses (oscillatory
+  # extinction, Figs. 6 and 11).
+  all(abs(above$final_U) < 1e-3)
+)
+```
+
+## 4. Equilibrium structure (Figs. 2 and 3)
+
+The equilibrium branches as functions of `theta`, coloured by stability from the
+Jacobian eigenvalues, reproduce the layout of Fig. 2 (Gompertz) and Fig. 3
+(logistic): the tumour-only state `E1 = (K, 0, 0)` is unstable for
+`gamma < 1`, the threshold state `E2 = (theta, 0, 0)` exists only for
+`0 < theta < K` and is always unstable, and the stable upper coexistence branch
+loses stability at the Hopf point just before it meets the unstable lower branch
+at the saddle-node. Only the Gompertz model has a third coexistence branch near
+zero for `-K e^-2 < theta < 0`.
+
+```{r fig2-fig3, fig.height = 5}
+thetaGrid <- c(seq(-100, -2, by = 1), seq(-1.99, 99, by = 0.05))
+branchRows <- function(model, theta) {
+  roots <- if (model == "Gompertz") {
+    gompertzCoexistence(theta, lower = 1e-12)
+  } else {
+    logisticCoexistence(theta)
+  }
+  if (length(roots) == 0) {
+    return(NULL)
+  }
+  stab <- vapply(roots, function(U) {
+    st <- coexistenceState(U, 0.01, 0.06)
+    J <- if (model == "Gompertz") {
+      jacobianGompertz(U, st[["infected"]], st[["virus"]], 0.01, theta, 100, 0.01, 0.06)
+    } else {
+      jacobianLogistic(U, st[["infected"]], st[["virus"]], 1e-4, theta, 100, 0.01, 0.06)
+    }
+    maxRealEigen(J) < 0
+  }, logical(1))
+  data.frame(model = model, theta = theta, U = roots, stable = stab, branch = "coexistence")
+}
+branches <- bind_rows(
+  lapply(c("Gompertz", "Logistic"), function(mdl) bind_rows(lapply(thetaGrid, branchRows, model = mdl)))
+)
+boundary <- bind_rows(
+  expand.grid(model = c("Gompertz", "Logistic"), theta = thetaGrid, stringsAsFactors = FALSE) |>
+    mutate(U = 100, stable = FALSE, branch = "E1 = (K, 0, 0)"),
+  expand.grid(model = c("Gompertz", "Logistic"), theta = thetaGrid[thetaGrid > 0], stringsAsFactors = FALSE) |>
+    mutate(U = theta, stable = FALSE, branch = "E2 = (theta, 0, 0)")
+)
+ggplot(
+  bind_rows(branches, boundary) |> mutate(stability = ifelse(stable, "stable", "unstable")),
+  aes(theta, U, colour = stability, shape = branch)
+) +
+  geom_point(size = 0.7) +
+  scale_colour_manual(values = c(stable = "black", unstable = "grey65"), name = NULL) +
+  scale_shape_manual(values = c(16, 17, 15), name = NULL) +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  facet_wrap(~model) +
+  labs(
+    x = expression(theta), y = "Equilibrium U",
+    title = "Equilibrium branches at baseline values",
+    caption = "Replicates Figure 2 (Gompertz) and Figure 3 (logistic) of Chen 2026."
+  )
+```
+
+## 5. Time courses (Figs. 4, 5 and 7)
+
+The figures do not state the initial infected-cell and virus densities, so the
+trajectories below start with `I0 = 0` and `V0 = 10` and the paper's initial
+tumour densities. The checks target the outcomes the paper states, which do not
+depend on those choices: where the attractor is unique every trajectory reaches
+the same equilibrium, and where the system is bistable the initial burden
+selects the outcome.
+
+```{r time-courses, fig.height = 7}
+runSet <- function(mod, label, u0, params, tmax) {
+  bind_rows(lapply(u0, function(u) {
+    solveScenario(mod, c(tumor = u, infected = 0, virus = 10), params, tmax = tmax, by = 0.5) |>
+      mutate(U0 = factor(u), panel = label)
+  }))
+}
+tcGomp <- bind_rows(
+  runSet(gomp, "Fig. 4a: Gompertz, theta = 10, gamma = 1.5", c(150, 50, 40, 8), c(kvclear = 1.5), 60),
+  runSet(
+    gomp, "Fig. 5a: Gompertz, theta = -60, xi = 0.1, gamma = 0.21", c(50, 80, 120),
+    c(allee = -60, klysis = 0.1, kvclear = 0.21), 200
+  ),
+  runSet(gomp, "Fig. 5b: Gompertz, theta = -0.1", c(150, 20, 5), c(allee = -0.1), 250)
+)
+tcLog <- bind_rows(
+  runSet(logis, "Fig. 7a: logistic, theta = 10, c = 1.5", c(150, 50, 40, 8), c(kvclear = 1.5), 100),
+  runSet(
+    logis, "Fig. 7b: logistic, theta = -60, b = 0.1, c = 0.21", c(50, 80, 120),
+    c(allee = -60, klysis = 0.1, kvclear = 0.21), 200
+  )
+)
+ggplot(bind_rows(tcGomp, tcLog), aes(time, tumor, colour = U0)) +
+  geom_line() +
+  facet_wrap(~panel, ncol = 2, scales = "free_x", labeller = label_wrap_gen(width = 32)) +
+  labs(
+    x = "Time (day)", y = "Uninfected tumour density U",
+    colour = "U0",
+    caption = "Replicates the outcomes of Figures 4a, 5a, 5b, 7a and 7b of Chen 2026 (I0 = 0, V0 = 10 assumed)."
+  )
+```
+
+```{r time-course-checks}
+finalU <- function(d, label, u) {
+  x <- d[d$panel == label & d$U0 == u, ]
+  x$tumor[nrow(x)]
+}
+stopifnot(
+  # Fig. 4a / 7a, Theorem 1: gamma = 1.5 > 1 -- E1 = (K, 0, 0) is stable, so
+  # tumours above the threshold escape to carrying capacity ...
+  abs(finalU(tcGomp, "Fig. 4a: Gompertz, theta = 10, gamma = 1.5", "150") - 100) < 0.1,
+  abs(finalU(tcLog, "Fig. 7a: logistic, theta = 10, c = 1.5", "150") - 100) < 0.1,
+  # ... while a burden below theta = 10 is eradicated (strong Allee effect).
+  abs(finalU(tcGomp, "Fig. 4a: Gompertz, theta = 10, gamma = 1.5", "8")) < 1e-6,
+  # (The logistic decay near zero is first order at rate a K theta = 0.1/day,
+  # slower than the Gompertz one, so it is still around 1e-5 at day 100.)
+  abs(finalU(tcLog, "Fig. 7a: logistic, theta = 10, c = 1.5", "8")) < 1e-3,
+  # Fig. 5a / 7b: a unique stable coexistence state, reached from every start
+  # (checked at day 200; the figures show the approach by day 80-100).
+  all(abs(vapply(c("50", "80", "120"), finalU,
+    numeric(1),
+    d = tcGomp, label = "Fig. 5a: Gompertz, theta = -60, xi = 0.1, gamma = 0.21"
+  ) - 75.805) < 0.01),
+  all(abs(vapply(c("50", "80", "120"), finalU,
+    numeric(1),
+    d = tcLog, label = "Fig. 7b: logistic, theta = -60, b = 0.1, c = 0.21"
+  ) - logisticCoexistence(-60, b = 0.1, c = 0.21)[1]) < 0.01),
+  # Fig. 5b: bistability -- a large burden stays near E* = 82.8 while a small
+  # one falls to the near-zero pseudo-extinction state.
+  abs(finalU(tcGomp, "Fig. 5b: Gompertz, theta = -0.1", "150") - 82.8) < 2,
+  abs(finalU(tcGomp, "Fig. 5b: Gompertz, theta = -0.1", "5")) < 1e-6
+)
+```
+
+## 6. Oscillatory collapse above the Hopf point (Fig. 6)
+
+Just above `theta_HB`, at `theta = 29.283`, Fig. 6 shows oscillations that grow
+over tens of thousands of days (about 3.3e4 in the paper) and then collapse
+abruptly to extinction. Starting 0.1% above the coexistence equilibrium (the
+same `I0 = 961` slice), the packaged model shows the same sequence: an
+oscillation with a period of several thousand days whose amplitude grows until
+`U` crosses a critical window and the tumour is eliminated. The paper notes that
+the length of the transient depends on the starting point, which it does not
+give in full, so the checks are on the sequence, not on the collapse time.
+
+```{r fig6, fig.height = 4}
+U6 <- max(gompertzCoexistence(29.283))
+ini6 <- coexistenceState(U6, 0.01, 0.06)
+ini6[["tumor"]] <- U6 * 1.001
+fig6 <- solveScenario(gomp, ini6, c(allee = 29.283), tmax = 40000, by = 10)
+tCollapse <- fig6$time[which(fig6$tumor < 1e-6)[1]]
+tCollapse
+ggplot(fig6, aes(time, tumor)) +
+  geom_line() +
+  labs(
+    x = "Time (day)", y = "Uninfected tumour density U",
+    caption = "Replicates the outcome of Figure 6b of Chen 2026 (theta = 29.283; start 0.1% above E*)."
+  )
+
+preCollapse <- fig6[fig6$time < tCollapse, ]
+stopifnot(
+  # The tumour is eliminated within the 40000-day window ...
+  !is.na(tCollapse),
+  # ... after a long oscillatory transient (thousands of days, not a direct decay) ...
+  tCollapse > 5000,
+  # ... during which the oscillation grows from its 0.1% starting deviation
+  # (about 0.06) to a swing of the order of U* itself.
+  max(abs(preCollapse$tumor[preCollapse$time < 5000] - U6)) < 0.5,
+  max(abs(preCollapse$tumor[preCollapse$time > tCollapse - 5000] - U6)) > 10
+)
+```
+
+# Assumptions and deviations
+
+* **Allee threshold default.** Table 1 gives no baseline for `theta`; the paper
+  varies it across scenarios. Both files default to `allee = 10`, the
+  strong-Allee case used in Section 4 (Figs. 4 and 7a and the "therapeutically
+  critical" `theta = 10, gamma = 0.06` case). Override it with `params =` for
+  the other scenarios.
+* **Initial conditions.** The paper uses no viral injections; therapy is the
+  initial virus. The figures give the initial tumour densities but not the
+  initial infected-cell and virus densities, so the models set no initial
+  conditions and this article uses `I0 = 0, V0 = 10`. The checks are on
+  outcomes that do not depend on that choice.
+* **Misprinted equilibria.** The text's `E*` for `theta = 10, gamma = 0.06`
+  is the `theta = 29.28` equilibrium, and its `E*` for Fig. 5a is not an
+  equilibrium of the stated parameters (Section 1 above). The models follow the
+  printed equations and Table 1, which the figures confirm.
+* **Fig. 7b lysis rate.** The Fig. 7 caption gives `theta = -60` and `c = 0.21`
+  but not `b`. It is compared with Fig. 5a, which uses `xi = 0.1`; `b = 0.1`
+  places the logistic equilibrium at `U = 71.4`, where the Fig. 7b curves
+  settle, whereas the Table 1 value `b = 0.01` would put it near 98.
+* **Singular incidence.** At `U = I = 0` the incidence `U V/(U + I)` is 0/0
+  (the paper's singular state `E0`). The models define it as 0 there, the limit
+  along the invariant plane `U = 0`; elsewhere the term is exactly the paper's.
+  Likewise the Gompertz growth term `m U (U - theta) ln(K/U)` is set to 0 for
+  `U <= 0`, its limit as `U` tends to 0.
+* **Units.** All densities are on the paper's reduced scale (1 = 1e6
+  cells/mm^3; virus divided by the burst size). Rates are per day, following
+  Section 4 ("time is measured in days").
+* **Alternative growth laws not packaged.** Appendix A lists four further Allee
+  forms (models 5-8) that the authors reject as less realistic and do not
+  analyse further; they are not packaged.
+* **No non-compartmental analysis.** The models carry no drug concentration and
+  no dosing events, so PKNCA does not apply; the closed-form equilibrium,
+  eigenvalue and simulation checks above replace it.
