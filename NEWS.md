@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Koride 2019 platelet-homeostasis JAK-STAT systems model (QSP) ([doi:10.1002/psp4.12419](https://doi.org/10.1002/psp4.12419)) -- human platelet / thrombopoietin regulation driven by JAK-inhibitor exposure (PF842/abrocitinib, tofacitinib, baricitinib); registers the general concentration-driver covariate `CP_NGML`.
+- Add Tenero 2019 ganfeborole (GSK3036656) ([doi:10.1128/AAC.00240-19](https://doi.org/10.1128/AAC.00240-19)) -- healthy adults in a first-time-in-human study.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
