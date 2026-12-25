@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2023 avapritinib population PK model from NDA 212608/S-013 Integrated Review ([212608Orig1s013.pdf](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/212608Orig1s013.pdf)) -- adults across healthy volunteers, GIST, advanced systemic mastocytosis (AdvSM), and indolent systemic mastocytosis (ISM) (registers `TUMTP_SM_ADVANCED`, `STUDY_BLU285_0101_0102`, `STUDY_BLU285_0105`, `STUDY_BLU285_1101`, and `STUDY_BLU285_2101_2202`, and extends `FORM_CAPSULE`).
+- Add FDA 2022 (NDA 213246 SUPPL-8) selpercatinib population PK (`FDA_2022_selpercatinib`) and Cox exposure-safety models for time to first increased ALT, increased AST, hypertension and hypersensitivity AE (`FDA_2022_selpercatinib_alt`, `_ast`, `_hypertension`, `_hypersensitivity`) -- patients aged 12 years and older with RET-altered advanced solid tumors (LIBRETTO-001 and J2G-GH-JZJK).
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
