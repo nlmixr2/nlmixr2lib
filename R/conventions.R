@@ -1129,9 +1129,8 @@
     "photons",
     "lesion",
     "lesions",
-    "count",
-    # colour change unit, the culture titre of mycoplasmas ("ccu/mL")
-    "ccu"
+    "RLU",
+    "count"
   )
 )
 

@@ -12320,14 +12320,8 @@ navbar:
         href: articles/Clegg_2024_sodiumZirconiumCyclosilicate.html
       - text: "SodiumZirconiumCyclosilicate (Penland 2024)"
         href: articles/Penland_2024_sodiumZirconiumCyclosilicate.html
-      - text: "Sofosbuvir adolescent (FDA 2017)"
-        href: articles/FDA_2017_ledipasvir_sofosbuvir.html
-      - text: "Sofosbuvir adult (FDA 2017)"
-        href: articles/FDA_2017_ledipasvir_sofosbuvir.html
-      - text: "Sofosbuvir gs331007 adolescent (FDA 2017)"
-        href: articles/FDA_2017_ledipasvir_sofosbuvir.html
-      - text: "Sofosbuvir gs331007 adult (FDA 2017)"
-        href: articles/FDA_2017_ledipasvir_sofosbuvir.html
+      - text: "Sofosbuvir ledipasvir (Brown 2017)"
+        href: articles/Brown_2017_sofosbuvir_ledipasvir.html
       - text: "Solifenacin ndo (Tannenbaum 2020)"
         href: articles/Tannenbaum_2020_solifenacin.html
       - text: "Solifenacin ndo under5 (Tannenbaum 2020)"
@@ -15422,7 +15416,7 @@ articles:
   - articles/Brooks_2026_thiotepa
   - articles/Brossard_2025_emapalumab
   - articles/Brown_2017_osimertinib
-  - articles/Brown_2023_inhaled_particle_dissolution
+  - articles/Brown_2017_sofosbuvir_ledipasvir
   - articles/Bruno_2005_trastuzumab
   - articles/Bruno_2012_capecitabine_docetaxel_mbc
   - articles/Brussee_2016_arginine

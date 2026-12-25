@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cazer 2017 chlortetracycline PK/PD and enteric E. coli antimicrobial-resistance QSP model in beef cattle ([doi:10.3389/fmicb.2017.01753](https://doi.org/10.3389/fmicb.2017.01753); corrigendum [doi:10.3389/fmicb.2018.00949](https://doi.org/10.3389/fmicb.2018.00949)) -- feedlot beef steers under ARLA, ADC and ADT oral dosing regimens.
+- Add Brown 2017 sofosbuvir + ledipasvir HCV-replicon drug-interaction model ([doi:10.1038/s41598-017-15007-2](https://doi.org/10.1038/s41598-017-15007-2)) -- in vitro genotype 1b HCV replicon (2209-23 cell line, BelloCell system).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
