@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Abarca Vargas 2014 galphimine-A plasma and brain tissue PK ([doi:10.3390/molecules19033120](https://doi.org/10.3390/molecules19033120)) -- healthy ICR albino mice.
+- Add Cooper 2018 intranasal and intravenous droperidol ([doi:10.1177/2050312118813283](https://doi.org/10.1177/2050312118813283)) -- healthy adult male volunteers in a single-dose crossover study.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
