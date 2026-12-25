@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 1996 olanzapine population PK model (`FDA_1996_olanzapine`, [NDA 020592 ORIG-1](https://www.accessdata.fda.gov/drugsatfda_docs/nda/96/020592_Original_Approval_Pkg%20.pdf)) -- sponsor-fitted one-compartment clearance mixture model with smoking and sex effects in adults with schizophrenia, schizophreniform disorder, or schizoaffective disorder (Study F1D-MC-HGAJ).
+- Add FDA 2006 olanzapine (NDA 020592/S-035 pediatric review of the sponsor model, also published as Lobo 2010, [doi:10.2165/11532580-000000000-00000](https://doi.org/10.2165/11532580-000000000-00000)) -- adolescents aged 13-17 years with schizophrenia or bipolar I disorder.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
