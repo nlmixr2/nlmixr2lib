@@ -7544,6 +7544,8 @@ navbar:
         href: articles/vanEijk_2022_paclitaxel.html
       - text: "Paclitaxel human pbpk (Fu 2019)"
         href: articles/Fu_2019_paclitaxel_pbpk.html
+      - text: "Paclitaxel koel mouse (Li 2018)"
+        href: articles/Li_2018_paclitaxel_mouse.html
       - text: "Paclitaxel liposomal (Zhou 2020)"
         href: articles/Zhou_2020_paclitaxel_liposomal.html
       - text: "Paclitaxel liposomal neutropenia (Zhou 2020)"
@@ -7554,6 +7556,8 @@ navbar:
         href: articles/Fu_2019_paclitaxel_pbpk.html
       - text: "Paclitaxel myelosuppression (Wahlby 2004)"
         href: articles/Wahlby_2004_time_varying_covariates.html
+      - text: "Paclitaxel nab mouse (Li 2018)"
+        href: articles/Li_2018_paclitaxel_mouse.html
       - text: "Paclitaxel nanoMSC mouse (Cheng 2021)"
         href: articles/Cheng_2021_paclitaxel_nanoMSC.html
       - text: "Paclitaxel nanoMSC tgi mouse (Cheng 2021)"
@@ -13305,6 +13309,7 @@ articles:
   - articles/Li_2018_PF04236921
   - articles/Li_2018_guanfacine
   - articles/Li_2018_olanzapine
+  - articles/Li_2018_paclitaxel_mouse
   - articles/Li_2018_vancomycin
   - articles/Li_2019_abatacept
   - articles/Li_2019_ceftazidime_avibactam

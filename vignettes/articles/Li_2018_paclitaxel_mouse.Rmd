@@ -1,0 +1,304 @@
+---
+title: "Paclitaxel formulation disposition in mice (Li 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Paclitaxel formulation disposition in mice (Li 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Li et al. (2018) compared the disposition of two FDA-approved intravenous
+paclitaxel (PTX) formulations -- Kolliphor EL micellar paclitaxel
+(KoEL-paclitaxel, Taxol) and nanoparticle albumin-bound paclitaxel
+(nab-paclitaxel, Abraxane) -- in mice, and contrasted the mouse behaviour with
+previously published human models to explain why the two formulations differ in
+efficacy in humans but not in mouse xenograft models.
+
+This article packages the paper's **original** contribution: the mouse
+two-compartment population PK model, fitted separately to each formulation
+(Table 1). Each formulation is a separate `.R` file sharing one structure:
+
+* `Li_2018_paclitaxel_koel_mouse` -- `r rxode2::rxode(readModelDb("Li_2018_paclitaxel_koel_mouse"))$description`
+* `Li_2018_paclitaxel_nab_mouse` -- `r rxode2::rxode(readModelDb("Li_2018_paclitaxel_nab_mouse"))$description`
+
+* Article: [Clin Pharmacol Adv Appl 2018;10:165-174](https://doi.org/10.2147/CPAA.S185449)
+
+The paper's **human** three-compartment saturable models (Table 2) are
+reproductions of earlier publications, not original fits: the human
+nab-paclitaxel parameters are identical to Chen et al. (2014), already in this
+library as `modellib("Chen_2014_nab_paclitaxel")`; the human KoEL-paclitaxel
+column reproduces Joerger et al. (2006), *Clin Cancer Res* 12:2150-2157
+(not yet in this library). Those human models are therefore not re-extracted
+here from Li 2018's secondary table.
+
+# Population
+
+The mouse plasma PK cohort comprised CD-1 IGS mice (6-8 weeks old) given a
+single 10 mg/kg IV bolus of either KoEL-paclitaxel or nab-paclitaxel (Methods,
+"Animal experiments"). Sampling was destructive: three mice were euthanised at
+each of 14 time points (0, 0.08, 0.17, 0.25, 0.5, 0.75, 1, 2, 4, 7, 16, 24, 48
+and 72 h), giving 42 plasma observations per formulation. Plasma PTX was
+measured by LC-MS/MS with an LLOQ of 5 ng/mL; concentrations fell below the LLOQ
+after 7 h for both formulations. The population model was fitted in NONMEM 7.2
+with FOCE-I on natural-log-transformed concentrations (Methods, "Mouse PK model
+development").
+
+The same information is available programmatically via each model's
+`population` metadata, e.g.
+`readModelDb("Li_2018_paclitaxel_koel_mouse")()$population`.
+
+# Source trace
+
+Both model files record the per-parameter origin as in-file comments next to
+each `ini()` entry. The structural parameters are the four final estimates in
+Table 1; no relative standard errors, interindividual variability, or residual
+error values are reported.
+
+| Parameter | KoEL (Table 1) | nab (Table 1) | Source location |
+|-----------|---------------|---------------|-----------------|
+| `V1` (central volume, L/kg) | 0.549 | 3.03 | Table 1 |
+| `V2` (peripheral volume, L/kg) | 0.493 | 3.57 | Table 1 |
+| `Q` (intercompartmental clearance, L/h/kg) | 0.293 | 1.93 | Table 1 |
+| `CL` (blood clearance, L/h/kg) | 1.03 | 3.9 | Table 1 |
+| residual error | fixed(0) | fixed(0) | not reported (see Assumptions) |
+| `d/dt(central)` two-compartment IV bolus | n/a | n/a | Methods, "Mouse PK model development" |
+
+Units are body-weight-normalised: with a dose expressed in ug/kg and volumes in
+L/kg, the plasma observation `Cc = central / vc` is in ug/L = ng/mL, matching
+Table 1 and Figure 1.
+
+# Simulation
+
+Both fits are deterministic (no IIV, residual SD fixed at zero), so a
+typical-value solve is the correct replication tool. A single 10 mg/kg
+(= 10,000 ug/kg) IV bolus is given to each formulation's model.
+
+```{r simulate}
+dose_ug_kg <- 10000 # 10 mg/kg expressed in ug/kg
+
+sim_one <- function(name, label) {
+  mod <- rxode2::zeroRe(readModelDb(name))
+  ev <- rxode2::et(amt = dose_ug_kg, cmt = "central", time = 0)
+  ev <- rxode2::et(ev, seq(0, 12, by = 0.02))
+  rxode2::rxSolve(mod, ev, returnType = "data.frame") |>
+    dplyr::mutate(id = 1L, treatment = label)
+}
+
+sim <- dplyr::bind_rows(
+  sim_one("Li_2018_paclitaxel_koel_mouse", "KoEL-paclitaxel"),
+  sim_one("Li_2018_paclitaxel_nab_mouse", "nab-paclitaxel")
+)
+```
+
+# Replicate published figures
+
+## Figure 1 -- plasma concentration-time profiles
+
+```{r figure-1}
+# Replicates Figure 1 of Li 2018: plasma PTX vs time, both formulations.
+# Observed anchors from the text: initial concentration ~18,000 ng/mL
+# (KoEL) and ~2,500-3,000 ng/mL (nab) at the first (5-min) sample; both
+# below the 5 ng/mL LLOQ after 7 h.
+sim |>
+  dplyr::filter(time <= 8) |>
+  ggplot(aes(time, Cc, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 5, linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    x = "Time (hours)", y = "Paclitaxel plasma concentration (ng/mL)",
+    colour = NULL, title = "Figure 1 -- plasma PTX in mice",
+    caption = "Replicates Figure 1 of Li 2018. Dashed line: 5 ng/mL LLOQ."
+  )
+```
+
+The initial plasma concentrations (`Dose/V1`) and the time to cross the LLOQ
+reproduce the observed profile.
+
+```{r figure-1-anchors}
+c0 <- sim |>
+  dplyr::filter(time == 0) |>
+  dplyr::select(treatment, Cc)
+knitr::kable(c0, digits = 0, caption = "Model initial concentration Dose/V1 (ng/mL).")
+```
+
+## Figure 4F -- cumulative elimination in mice
+
+The paper's headline quantitative claim is that more than 80% of parental PTX is
+eliminated from mice within 4 h for both formulations (Results / Discussion;
+Figure 4F). Cumulative elimination is `(Dose - central - peripheral1) / Dose`.
+
+```{r figure-4f}
+elim <- sim |>
+  dplyr::mutate(pct_elim = 100 * (dose_ug_kg - central - peripheral1) / dose_ug_kg)
+
+elim |>
+  ggplot(aes(time, pct_elim, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  geom_vline(xintercept = 4, linetype = "dotted") +
+  labs(
+    x = "Time (hours)", y = "Paclitaxel eliminated (% of dose)",
+    colour = NULL, title = "Figure 4F -- cumulative elimination in mice",
+    caption = "Replicates Figure 4F of Li 2018. Dotted line: 4 h."
+  )
+```
+
+## Figure 4E -- peripheral-tissue amount
+
+nab-paclitaxel distributes more extensively than KoEL-paclitaxel (larger V2 and
+higher Q), so the peripheral amount peaks higher for nab (Figure 4E). Because
+Figure 4's absolute scale is not reconcilable with the 10 mg/kg dose of Figure 1
+(its y-axes use a different normalisation), the peripheral amount is shown as a
+percentage of the administered dose, which is scale-robust.
+
+```{r figure-4e}
+sim |>
+  dplyr::mutate(periph_pct = 100 * peripheral1 / dose_ug_kg) |>
+  dplyr::filter(time <= 12) |>
+  ggplot(aes(time, periph_pct, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (hours)", y = "Paclitaxel in peripheral compartment (% of dose)",
+    colour = NULL, title = "Figure 4E -- peripheral-tissue amount in mice",
+    caption = "Replicates the qualitative trend of Figure 4E of Li 2018."
+  )
+```
+
+# PKNCA validation
+
+For a linear two-compartment IV bolus with no variability, the NCA
+`AUCinf` must equal the closed form `Dose / CL`, which is the strongest
+self-consistency gate available. PKNCA is run per formulation.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment); for an IV bolus the model
+# already supplies the C0 row, so distinct() keeps the model value.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- sim_nca |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = dose_ug_kg)
+
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- suppressWarnings(PKNCA::pk.nca(nca_data))
+```
+
+```{r pknca-table}
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+closed_form <- tibble::tibble(
+  treatment = c("KoEL-paclitaxel", "nab-paclitaxel"),
+  CL = c(1.03, 3.9)
+) |>
+  dplyr::mutate(aucinf_closed = dose_ug_kg / CL)
+
+nca_wide |>
+  dplyr::left_join(closed_form, by = "treatment") |>
+  dplyr::mutate(pct_diff_auc = 100 * (aucinf.obs - aucinf_closed) / aucinf_closed) |>
+  dplyr::rename(
+    "Formulation" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUCinf PKNCA (ng*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life,
+    "CL (L/h/kg)" = CL,
+    "AUCinf = Dose/CL (ng*h/mL)" = aucinf_closed,
+    "AUC % diff" = pct_diff_auc
+  ) |>
+  knitr::kable(
+    digits = c(0, 0, 2, 0, 2, 2, 0, 2),
+    caption = "PKNCA-derived NCA vs the closed-form AUCinf = Dose/CL."
+  )
+```
+
+```{r gates}
+# Closed-form gate: NCA AUCinf matches Dose/CL to numerical tolerance
+# (deterministic solve, so a tight bound is correct).
+auc_check <- nca_wide |>
+  dplyr::left_join(closed_form, by = "treatment") |>
+  dplyr::mutate(rel = abs(aucinf.obs - aucinf_closed) / aucinf_closed)
+stopifnot(all(auc_check$rel < 0.02))
+
+# Paper claim: >80% of parental PTX eliminated within 4 h for both formulations.
+pe4 <- elim |>
+  dplyr::filter(abs(time - 4) < 1e-6) |>
+  dplyr::pull(pct_elim)
+stopifnot(all(pe4 > 80))
+
+# Paper claim: nab distributes more than KoEL (higher peripheral peak).
+peak <- sim |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(peak = max(peripheral1), .groups = "drop")
+stopifnot(
+  peak$peak[peak$treatment == "nab-paclitaxel"] >
+    peak$peak[peak$treatment == "KoEL-paclitaxel"]
+)
+
+# Q/CL ratios reported in the Discussion (~0.5 nab, ~0.3 KoEL).
+qcl_koel <- 0.293 / 1.03
+qcl_nab <- 1.93 / 3.9
+stopifnot(abs(qcl_koel - 0.3) < 0.05, abs(qcl_nab - 0.5) < 0.05)
+```
+
+The NCA `AUCinf` matches `Dose/CL` to numerical tolerance for both
+formulations, more than 80% of the dose is eliminated by 4 h, nab-paclitaxel
+reaches a higher peripheral-tissue amount than KoEL-paclitaxel, and the Q/CL
+ratios match the values quoted in the Discussion.
+
+# Assumptions and deviations
+
+- **No interindividual variability.** The mouse cohort was sampled
+  destructively (three different mice per time point), and Table 1 reports only
+  the four structural point estimates with no IIV. No etas are therefore
+  declared; the models produce typical-value predictions.
+- **Residual error fixed at zero.** The Methods describe an exponential (log)
+  residual error structure, but no value is reported in Table 1 or elsewhere in
+  the paper. Per the library's standing policy for unreported residual
+  variability, `expSd` is encoded as `fixed(0)` in both model files and recorded
+  in each parameter's source-trace comment.
+- **Body-weight-normalised amounts.** Doses are expressed in ug/kg and volumes
+  in L/kg exactly as the paper reports them, so compartment amounts are per
+  kilogram of body weight and the plasma observation is in ng/mL (ug/L).
+- **Human models not re-extracted here.** Li 2018 reproduces published human
+  three-compartment saturable models (Table 2) for a cross-species simulation.
+  The human nab-paclitaxel parameters are identical to Chen 2014
+  (`Chen_2014_nab_paclitaxel`); the human KoEL-paclitaxel column reproduces
+  Joerger 2006, whose primary paper is the correct source for that model.
+- **Figure 4 absolute scale.** Figure 4D-F uses a y-axis normalisation that is
+  not reconcilable with the 10 mg/kg dose of Figure 1, so the peripheral-amount
+  replication (Figure 4E) is shown as a percentage of dose rather than in the
+  figure's plotted units; the dose-independent elimination fraction (Figure 4F)
+  is reproduced directly.
+- No correction or erratum notice was found for this article as of 2026-12-25.
