@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Parra-Guillen 2012 IFNGFP and IFNGFPApo interferon-alpha / apolipoprotein A-I fusion-protein QSP models ([doi:10.1371/journal.pone.0042100](https://doi.org/10.1371/journal.pone.0042100)) -- female BALB/c mice after hydrodynamic plasmid injection.
+- Add Samtani 2012 doripenem in CVVH and CVVHDF ([doi:10.5402/2012/782656](https://doi.org/10.5402/2012/782656)) -- adults with stage 5 chronic kidney disease on continuous renal replacement therapy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

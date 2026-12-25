@@ -1,0 +1,422 @@
+---
+title: "Doripenem in continuous renal replacement therapy (Samtani 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Doripenem in continuous renal replacement therapy (Samtani 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Samtani 2012 fitted one two-compartment structure separately to the
+continuous venovenous hemofiltration (CVVH) and the continuous venovenous
+hemodiafiltration (CVVHDF) subjects of the Cirillo 2011 study, so the paper
+contributes two model files that share this vignette.
+
+* `Samtani_2012_doripenem_cvvh`: `r rxode2::rxode(readModelDb("Samtani_2012_doripenem_cvvh"))$description`
+* `Samtani_2012_doripenem_cvvhdf`: `r rxode2::rxode(readModelDb("Samtani_2012_doripenem_cvvhdf"))$description`
+* Citation: `r rxode2::rxode(readModelDb("Samtani_2012_doripenem_cvvh"))$reference`
+* Article: [ISRN Pharmacol. 2012;2012:782656](https://doi.org/10.5402/2012/782656) (open access; Supplementary Table 1 holds the parameter estimates)
+
+The paper is a dosing-recommendation analysis requested by the European
+Medicines Agency; its recommendations (250 mg q12h for CVVH and for anephric
+CVVHDF patients, 500 mg q12h for CVVHDF patients with residual kidney function,
+each as a 4 h infusion) entered the Doribax Summary of Product
+Characteristics.
+
+# Population
+
+The parameters come from the single-dose study of Cirillo 2011 (DORI-NOS-1010):
+hemodialysis-dependent adults with stage 5 chronic kidney disease, all with a
+creatinine clearance below 5 mL/min ("anephric"), who received one 500 mg 1 h
+intravenous infusion of doripenem about 1 h into a 12 h CVVH (n = 6) or CVVHDF
+(n = 7) session on a non-dialysis day. The circuit flow was 2.0 L/h in both
+groups. Samtani 2012 does not reprint the demographics.
+
+Each subject was fitted individually (NONMEM V, first-order method) and the
+individual estimates were summarized as mean (SD) in Supplementary Table 1.
+For its Monte Carlo target-attainment simulations the paper used those means
+with an "inflated" 40% CV between-subject variability, meant to represent
+critically ill patients rather than the stable volunteers.
+
+The same information is available programmatically via each model's
+`population` metadata, e.g.
+`readModelDb("Samtani_2012_doripenem_cvvh")()$population`.
+
+# Source trace
+
+| Equation / parameter | CVVH | CVVHDF | Source location |
+|---|---|---|---|
+| `lcl_nonren` (CLNR, L/h) | log(3.7) | log(4.7) | Supplementary Table 1 means (SD 2.4 / 1.0); Results 3.2.1 |
+| `lvc` (V1, L) | log(13.2) | log(7.3) | Supplementary Table 1 means (SD 9.3 / 5.4) |
+| `lq` (Q, L/h) | log(23.3) | log(57.6) | Supplementary Table 1 means (SD 15.3 / 67.6) |
+| `lvp` (V2, L) | log(15.8) | log(23.7) | Supplementary Table 1 means (SD 5.5 / 8.2) |
+| `sc_crrt` (Sc, fixed) | 0.67 | 0.7 | Supplementary Table 1; footnote: fixed from Cirillo 2011 |
+| `RRT_CRRT_EFFLUENT_FLOW` (QCRRT) | 2000 mL/h in the fit | 2000 mL/h in the fit | Supplementary Table 1 (2.0 L/h); varied in Tables 2-3 and Supplementary Tables 2-10 |
+| `lcl_crcl98`, `e_crcl_cl` (fixed) | log(13.6), 0.659 | same | Introduction: Nandy 2010 `CL = 13.6 (CrCL/98)^0.659` |
+| `cl_nonren_healthy` (fixed) | 3.7 L/h | same | Section 2.5 and Results 3.2.1: healthy-subject CLNR (Cirillo [5]) |
+| `e_dis_arf_cl_nonren` (fixed) | 2 | 2 | Sections 2.5 and 2.6 (1): CLNR doubled to 7.4 / 9.4 L/h in acute kidney injury |
+| `fu` (fixed) | 0.915 | 0.915 | Section 2.2.2: protein binding 8.5% |
+| `etalcl_nonren`, `etalvc`, `etalq`, `etalvp` | 0.14842 each | same | Section 2.5: 40% CV, `log(0.4^2 + 1)` |
+| `propSd` (fixed 0) | 0 | 0 | Section 2.4 (log-additive form); 2.6 (8): not used in simulations |
+| `cl = cl_nonren + cl_renal + cl_crrt` | | | Section 2.4 (`CL = CLNR + CLCRRT`) and Section 2.5 (renal arm added for residual function) |
+| `cl_crrt = sc_crrt * QCRRT` | | | Supplementary Table 1 (QCRRT and Sc as the two fixed CRRT parameters) |
+| `cl_renal = max(0, 13.6 (CRCL/98)^0.659 - 3.7)` | | | Section 2.5: 2.5 L/h at CrCL = 30 mL/min from Nandy [6] and Cirillo [5] |
+| Two-compartment model with zero-order input | | | Section 2.4; Figures 2-3 |
+
+# Checks on the clearance arms
+
+```{r clearance-arms, warning = FALSE}
+# Each row is a typical subject (zeroRe), so rxode2's 'multi-subject
+# simulation without omega' notice is expected and suppressed for this chunk.
+mod_cvvh <- readModelDb("Samtani_2012_doripenem_cvvh")
+mod_cvvhdf <- readModelDb("Samtani_2012_doripenem_cvvhdf")
+
+arm_grid <- tidyr::expand_grid(
+  modality = c("CVVH", "CVVHDF"),
+  CRCL = c(0, 30),
+  DIS_ARF = c(0, 1)
+) |>
+  dplyr::mutate(RRT_CRRT_EFFLUENT_FLOW = 2000)
+
+solve_arms <- function(model, rows) {
+  ev <- rows |>
+    dplyr::mutate(id = dplyr::row_number(), time = 0, evid = 0, cmt = "central", amt = 0)
+  rxode2::rxSolve(rxode2::zeroRe(model), events = ev, returnType = "data.frame",
+    keep = c("modality", "CRCL", "DIS_ARF")) |>
+    dplyr::select(modality, CRCL, DIS_ARF, cl_nonren, cl_renal, cl_crrt, cl)
+}
+
+arms <- dplyr::bind_rows(
+  solve_arms(mod_cvvh, dplyr::filter(arm_grid, modality == "CVVH")),
+  solve_arms(mod_cvvhdf, dplyr::filter(arm_grid, modality == "CVVHDF"))
+)
+knitr::kable(arms, digits = 2,
+  caption = "Typical clearance arms (L/h) at a 2 L/h circuit flow.")
+
+# Section 2.5: renal clearance 2.5 L/h at CrCL 30 mL/min; anephric = 0.
+stopifnot(
+  all(abs(arms$cl_renal[arms$CRCL == 30] - 2.5) < 0.05),
+  all(arms$cl_renal[arms$CRCL == 0] == 0),
+  # Section 2.6 (1): doubled CLNR of 7.4 L/h (CVVH) and 9.4 L/h (CVVHDF).
+  all(abs(arms$cl_nonren[arms$DIS_ARF == 1 & arms$modality == "CVVH"] - 7.4) < 1e-6),
+  all(abs(arms$cl_nonren[arms$DIS_ARF == 1 & arms$modality == "CVVHDF"] - 9.4) < 1e-6),
+  # QCRRT x Sc at 2 L/h.
+  all(abs(arms$cl_crrt[arms$modality == "CVVH"] - 1.34) < 1e-6),
+  all(abs(arms$cl_crrt[arms$modality == "CVVHDF"] - 1.40) < 1e-6)
+)
+```
+
+# Typical profile against the paper's simulated median (Figure 1)
+
+Figure 1 of the paper shows the median and range of 5000 simulated subjects
+(500 mg over 1 h, 40% CV) against the Cirillo 2011 observations. The medians
+below were digitised by the maintainers from the red lines of Figure 1 (log2
+axis; about +/- 3% reading resolution). A log-normal median tracks the
+typical-value profile, so the comparison uses a deterministic typical-value
+solve.
+
+```{r figure-1}
+fig1_median <- tibble::tribble(
+  ~modality, ~time, ~Cc_fig,
+  "CVVH",    4,     8.0,
+  "CVVH",    6,     5.8,
+  "CVVH",    8,     4.32,
+  "CVVH",    12,    2.35,
+  "CVVHDF",  4,     6.83,
+  "CVVHDF",  6,     4.78,
+  "CVVHDF",  8,     3.35,
+  "CVVHDF",  12,    1.66
+)
+
+single_dose <- function(n_id, dose, dur, flow, crcl, arf, label, times = seq(0, 12, by = 0.05)) {
+  ids <- seq_len(n_id)
+  dplyr::bind_rows(
+    tibble::tibble(id = ids, time = 0, evid = 1, amt = dose, dur = dur, cmt = "central"),
+    tidyr::expand_grid(id = ids, time = times) |>
+      dplyr::mutate(evid = 0, amt = 0, dur = 0, cmt = "central")
+  ) |>
+    dplyr::mutate(
+      RRT_CRRT_EFFLUENT_FLOW = flow, CRCL = crcl, DIS_ARF = arf, scenario = label
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+typ_ev <- single_dose(1, 500, 1, 2000, 0, 0, "fig1")
+typ <- dplyr::bind_rows(
+  rxode2::rxSolve(rxode2::zeroRe(mod_cvvh), events = typ_ev, returnType = "data.frame") |>
+    dplyr::mutate(modality = "CVVH"),
+  rxode2::rxSolve(rxode2::zeroRe(mod_cvvhdf), events = typ_ev, returnType = "data.frame") |>
+    dplyr::mutate(modality = "CVVHDF")
+)
+
+fig1_cmp <- fig1_median |>
+  dplyr::left_join(dplyr::select(typ, modality, time, Cc), by = c("modality", "time")) |>
+  dplyr::mutate(pct_diff = 100 * (Cc - Cc_fig) / Cc_fig)
+knitr::kable(fig1_cmp, digits = 2,
+  caption = "Typical-value Cc (mg/L) against the Figure 1 simulated median.")
+
+# A mistranscribed volume or clearance moves these by tens of percent.
+stopifnot(all(abs(fig1_cmp$pct_diff) < 15))
+```
+
+```{r figure-1-plot}
+# Replicates the median and spread of Figure 1 with 200 subjects per modality
+# (the paper simulated 5000 and plotted the min-max range; the 5th-95th
+# percentile band is shown here).
+rxode2::rxSetSeed(20121)
+vpc_ev <- single_dose(200, 500, 1, 2000, 0, 0, "fig1", times = c(0.25, 0.5, 0.75, 1, 1.25, 1.5, 2:12))
+vpc <- dplyr::bind_rows(
+  rxode2::rxSolve(mod_cvvh, events = vpc_ev, returnType = "data.frame") |>
+    dplyr::mutate(modality = "CVVH"),
+  rxode2::rxSolve(mod_cvvhdf, events = vpc_ev, returnType = "data.frame") |>
+    dplyr::mutate(modality = "CVVHDF")
+)
+vpc |>
+  dplyr::group_by(modality, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "lightblue", alpha = 0.6) +
+  geom_line(colour = "darkred") +
+  geom_point(data = fig1_median, aes(time, Cc_fig), shape = 4, size = 2.5) +
+  facet_wrap(~modality) +
+  scale_y_continuous(trans = "log2") +
+  labs(x = "Time (h)", y = "Total doripenem (mg/L)",
+    caption = "Replicates Figure 1 of Samtani 2012. Crosses: digitised Figure 1 median.")
+```
+
+# PKNCA validation against the day-1 data (Table 1)
+
+Table 1 lists the noncompartmental Cmax and AUC over 0-12 h of the mean
+observed day-1 profile after the 500 mg 1 h infusion. The model's typical
+profile uses the mean of the individual parameter estimates, which is not the
+same thing as the profile of the mean data, so differences of 10-20% are
+expected rather than diagnostic.
+
+```{r pknca}
+nca_in <- typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L) |>
+  dplyr::select(id, modality, time, Cc)
+conc_obj <- PKNCA::PKNCAconc(nca_in, Cc ~ time | modality + id)
+dose_obj <- PKNCA::PKNCAdose(
+  tibble::tibble(id = 1L, modality = c("CVVH", "CVVHDF"), time = 0, amt = 500),
+  amt ~ time | modality + id
+)
+intervals <- data.frame(start = 0, end = 12, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~modality, ~cmax, ~auclast,
+  "CVVH",    24.1,  97.6,
+  "CVVHDF",  22.5,  88.4
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "modality",
+  units = c(cmax = "mg/L", auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Typical-value NCA (0-12 h) against Table 1 day-1 observed values. * differs by >20%.")
+```
+
+The typical Cmax is about 16% (CVVH) and 20% (CVVHDF) lower than Table 1 and
+the typical AUC over 0-12 h about 13% and 18% lower. Both point the same way
+and have the same cause: the typical clearance is the arithmetic mean of skewed
+individual estimates (CLNR SD 2.4 L/h on a mean of 3.7 L/h for CVVH), which
+exceeds the clearance implied by the mean concentration profile, and the
+observed mean is pulled up by a few subjects with high early concentrations
+(up to about 60 mg/L in CVVHDF, Figure 1b). The paper's own simulated median,
+which used the same mean parameters, peaks at about 19.6 (CVVH) and 17.2 mg/L
+(CVVHDF), in line with the model rather than with Table 1.
+
+# Target attainment (Tables 2-3, Supplementary Tables 2-4)
+
+The paper computed, for 5000 simulated subjects, the fraction with free
+doripenem above the MIC for at least 35% of a 12 h dosing interval after a
+single dose. The between-subject draws below are made in base R (200 per
+scenario, the same draws reused for every scenario) and passed to the solver as
+event columns, so the result does not depend on the solver's random-number
+stream.
+
+```{r pta, warning = FALSE}
+# The etas are supplied as event columns with omega = NA, so rxode2's
+# 'multi-subject simulation without omega' notice is expected here.
+set.seed(4012)
+n_pta <- 200
+om <- sqrt(log(0.4^2 + 1))
+etas <- tibble::tibble(
+  id = seq_len(n_pta),
+  etalcl_nonren = rnorm(n_pta, 0, om),
+  etalvc = rnorm(n_pta, 0, om),
+  etalq = rnorm(n_pta, 0, om),
+  etalvp = rnorm(n_pta, 0, om)
+)
+
+scenarios <- tibble::tribble(
+  ~table,                ~modality, ~dose, ~dur, ~crcl, ~arf, ~flow,
+  "Suppl. Table 2",      "CVVH",    250,   1,    30,    0,    0.5,
+  "Suppl. Table 2",      "CVVH",    250,   1,    30,    0,    3,
+  "Suppl. Table 3",      "CVVHDF",  250,   1,    0,     0,    1.25,
+  "Suppl. Table 3",      "CVVHDF",  250,   1,    0,     0,    4.5,
+  "Suppl. Table 4",      "CVVHDF",  500,   1,    30,    0,    1.25,
+  "Suppl. Table 4",      "CVVHDF",  500,   1,    30,    0,    4.5,
+  "Table 2",             "CVVH",    250,   4,    30,    1,    0.5,
+  "Table 2",             "CVVH",    250,   4,    30,    1,    3,
+  "Table 3 (anephric)",  "CVVHDF",  250,   4,    0,     1,    1.25,
+  "Table 3 (anephric)",  "CVVHDF",  250,   4,    0,     1,    4.5,
+  "Table 3 (residual)",  "CVVHDF",  500,   4,    30,    1,    1.25,
+  "Table 3 (residual)",  "CVVHDF",  500,   4,    30,    1,    4.5
+) |>
+  dplyr::mutate(scenario = paste(table, "flow", flow, "L/h"))
+
+run_pta <- function(sc) {
+  model <- if (sc$modality == "CVVH") mod_cvvh else mod_cvvhdf
+  ev <- single_dose(n_pta, sc$dose, sc$dur, sc$flow * 1000, sc$crcl, sc$arf, sc$scenario) |>
+    dplyr::left_join(etas, by = "id")
+  sim <- rxode2::rxSolve(model, events = ev, omega = NA, returnType = "data.frame",
+    keep = "scenario")
+  # Fraction of the 0-12 h grid with free concentration above each MIC.
+  tidyr::expand_grid(mic = c(1, 2, 4), sim) |>
+    dplyr::group_by(scenario, mic, id) |>
+    dplyr::summarise(ft = mean(Cu > mic), .groups = "drop") |>
+    dplyr::group_by(scenario, mic) |>
+    dplyr::summarise(pta_sim = mean(ft >= 0.35), .groups = "drop")
+}
+pta_sim <- dplyr::bind_rows(lapply(split(scenarios, seq_len(nrow(scenarios))), run_pta))
+
+pta_paper <- tibble::tribble(
+  ~scenario,                                 ~mic, ~pta_paper,
+  "Suppl. Table 2 flow 0.5 L/h",             1,    0.975,
+  "Suppl. Table 2 flow 0.5 L/h",             2,    0.787,
+  "Suppl. Table 2 flow 0.5 L/h",             4,    0.123,
+  "Suppl. Table 2 flow 3 L/h",               1,    0.929,
+  "Suppl. Table 2 flow 3 L/h",               2,    0.607,
+  "Suppl. Table 2 flow 3 L/h",               4,    0.050,
+  "Suppl. Table 3 flow 1.25 L/h",            1,    0.991,
+  "Suppl. Table 3 flow 1.25 L/h",            2,    0.900,
+  "Suppl. Table 3 flow 1.25 L/h",            4,    0.213,
+  "Suppl. Table 3 flow 4.5 L/h",             1,    0.951,
+  "Suppl. Table 3 flow 4.5 L/h",             2,    0.672,
+  "Suppl. Table 3 flow 4.5 L/h",             4,    0.058,
+  "Suppl. Table 4 flow 1.25 L/h",            1,    0.987,
+  "Suppl. Table 4 flow 1.25 L/h",            2,    0.945,
+  "Suppl. Table 4 flow 1.25 L/h",            4,    0.648,
+  "Suppl. Table 4 flow 4.5 L/h",             1,    0.960,
+  "Suppl. Table 4 flow 4.5 L/h",             2,    0.842,
+  "Suppl. Table 4 flow 4.5 L/h",             4,    0.407,
+  "Table 2 flow 0.5 L/h",                    1,    0.984,
+  "Table 2 flow 0.5 L/h",                    2,    0.603,
+  "Table 2 flow 0.5 L/h",                    4,    0.021,
+  "Table 2 flow 3 L/h",                      1,    0.963,
+  "Table 2 flow 3 L/h",                      2,    0.455,
+  "Table 2 flow 3 L/h",                      4,    0.008,
+  "Table 3 (anephric) flow 1.25 L/h",        1,    0.985,
+  "Table 3 (anephric) flow 1.25 L/h",        2,    0.578,
+  "Table 3 (anephric) flow 1.25 L/h",        4,    0.017,
+  "Table 3 (anephric) flow 4.5 L/h",         1,    0.954,
+  "Table 3 (anephric) flow 4.5 L/h",         2,    0.379,
+  "Table 3 (anephric) flow 4.5 L/h",         4,    0.005,
+  "Table 3 (residual) flow 1.25 L/h",        1,    0.999,
+  "Table 3 (residual) flow 1.25 L/h",        2,    0.952,
+  "Table 3 (residual) flow 1.25 L/h",        4,    0.367,
+  "Table 3 (residual) flow 4.5 L/h",         1,    0.998,
+  "Table 3 (residual) flow 4.5 L/h",         2,    0.896,
+  "Table 3 (residual) flow 4.5 L/h",         4,    0.231
+)
+
+pta_cmp <- pta_paper |>
+  dplyr::left_join(pta_sim, by = c("scenario", "mic")) |>
+  dplyr::mutate(diff = pta_sim - pta_paper)
+
+pta_cmp |>
+  dplyr::rename(
+    Scenario = scenario, `MIC (mg/L)` = mic, `PTA, paper` = pta_paper,
+    `PTA, simulated` = pta_sim, Difference = diff
+  ) |>
+  knitr::kable(digits = 3,
+    caption = "Probability of fT > MIC >= 35% (single dose, 0-12 h): paper against 200 simulated subjects per scenario.")
+```
+
+```{r pta-checks}
+mic1 <- dplyr::filter(pta_cmp, mic == 1)
+stopifnot(
+  !anyNA(pta_cmp$pta_sim),
+  # The paper's conclusion: >= 90% attainment at MIC 1 mg/L for every
+  # recommended regimen and flow. 200 draws give a Monte Carlo SD of about
+  # 0.015 at these probabilities, so the centre is asserted, not each cell.
+  median(mic1$pta_sim) > 0.9,
+  # Structural: a wrong clearance or volume moves attainment across the whole
+  # table by far more than this.
+  abs(median(pta_cmp$diff)) < 0.1
+)
+```
+
+At MIC 1 mg/L the simulated attainment matches the paper's conclusion (at or
+above 90% for every recommended regimen). At MIC 2 and 4 mg/L individual cells
+differ from the paper by up to about 0.15, mostly with the simulation higher
+at 2 mg/L and lower at 4 mg/L: the paper's simulated exposures are more widely
+spread than a log-normal 40% CV on CLNR, V1, Q and V2 produces. The paper does not state the
+distribution it drew from, the time grid it used for fT > MIC, or whether the
+40% CV was applied to the fixed circuit parameters; the maintainers checked a
+normal distribution and variability on the sieving coefficient and circuit
+flow, and none of them reproduced the supplementary tables cell for cell
+either. No value was tuned to close the gap.
+
+# Assumptions and deviations
+
+- **Two model files.** CVVH and CVVHDF subjects were fitted separately
+  (Section 2.7), so each modality has its own file with the same structure.
+- **Typical values are means of individual fits.** Supplementary Table 1 is a
+  two-stage summary (mean and SD of six and seven individual NONMEM fits), not
+  a population fit; the means are used as typical values, as the paper did for
+  its simulations.
+- **Between-subject variability is the paper's simulation variability.** The
+  40% CV is an inflated value chosen to represent critically ill patients
+  (Section 2.5), not an estimate. It is encoded as log-normal
+  (`omega^2 = log(1.16)`) on CLNR, V1, Q and V2. The paper says "all
+  parameters" without stating a distribution; the fixed circuit parameters
+  (QCRRT, Sc) carry none here. The spread of the individual estimates in
+  Supplementary Table 1 (SD / mean) was 65% (CVVH) and 21% (CVVHDF) for CLNR,
+  70% and 74% for V1, 66% and 117% for Q, and 35% for V2 in both groups.
+- **Renal clearance for residual kidney function** is not a fitted parameter:
+  the paper takes it from the Nandy 2010 doripenem population model,
+  `CL = 13.6 (CrCL/98)^0.659`, less the 3.7 L/h healthy-subject non-renal
+  clearance, giving 2.5 L/h at CrCL = 30 mL/min. The paper only uses CrCL = 0
+  and 30 mL/min. The model floors the arm at zero, which happens below about
+  13.5 mL/min; values between 0 and 30 mL/min are an extrapolation of the
+  paper's derivation. The estimating equation for creatinine clearance is not
+  stated.
+- **Acute kidney injury** (`DIS_ARF = 1`) doubles CLNR, the paper's
+  sensitivity scenario (Section 2.6); it is not an estimated covariate effect,
+  and its reference level is the fitted stable chronic kidney disease cohort.
+- **CRRT clearance is continuous.** In the study the circuit ran for 12 h
+  starting about 1 h before the dose; the model applies `cl_crrt` whenever
+  `RRT_CRRT_EFFLUENT_FLOW` is non-zero. Set the flow to 0 for off-circuit
+  periods.
+- **Residual error** was log-additive in the fits (Section 2.4) with no
+  reported magnitude and was not used in the paper's simulations; it is
+  encoded as `propSd = fixed(0)`.
+- **Unbound concentration** `Cu = 0.915 Cc` uses the 8.5% protein binding the
+  paper applied (Section 2.2.2) and is the concentration compared with the MIC.
+- **Supplement text.** The supplement is a Word 97 document; Supplementary
+  Table 1 and the target-attainment tables were read from its text stream. The
+  column headers 1, 2 and 3 L/h of Supplementary Table 2 are inferred from the
+  0.5 L/h column and from main Table 2, which share the layout.
+- **Literature check.** No erratum or correction notice for this article was
+  found as of 2026-12-24.
