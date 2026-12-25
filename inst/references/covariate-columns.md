@@ -9727,6 +9727,29 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Gupta_2022_brigatinib_cpk_grade3.R`, `Gupta_2022_brigatinib_ast_grade3.R`, `Gupta_2022_brigatinib_alt_grade3.R`, `Gupta_2022_brigatinib_amylase_grade3.R`, `Gupta_2022_brigatinib_lipase_grade3.R`, `Gupta_2022_brigatinib_aesi_grade3.R`, `Gupta_2022_brigatinib_hyperglycemia_grade2.R`, `Gupta_2022_brigatinib_hypertension_grade2.R`, `Gupta_2022_brigatinib_bradycardia_grade2.R`, `Gupta_2022_brigatinib_rash_grade2.R`, `Gupta_2022_brigatinib_ast_grade2.R`, `Gupta_2022_brigatinib_alt_grade2.R`, `Gupta_2022_brigatinib_amylase_grade2.R`, `Gupta_2022_brigatinib_pulmonary_grade2.R`; `Gupta_2020_brigatinib_rash_grade2.R`, `Gupta_2020_brigatinib_amylase_grade2.R` (event landmark), `Gupta_2020_brigatinib_orr.R`, `Gupta_2020_brigatinib_iorr.R` (best-response landmark), `Gupta_2020_brigatinib_orr_eot.R`, `Gupta_2020_brigatinib_iorr_eot.R` (end-of-treatment landmark).
 - **Notes:** Member of the `AUC_<DRUG>` family; see `AUC_BRIG_SCAN` for the four sibling brigatinib metrics. The averaging window is endpoint- AND subject-specific, so the same patient carries a different value in each adverse-event model, and because the window includes the 7-day 90 mg lead-in an early event is attached to a lower exposure than the 180 mg maintenance AUC. The closest analogues are `AUC_ALIS` and `AUC_BV_ADC` (treatment-course averages up to an event). Do not substitute a steady-state AUC(0-24).
 
+### AUC_IXAZ_EVT (**canonical for ixazomib AUC per day time-averaged from the first dose to an endpoint-specific landmark**)
+- **Description:** Per-subject ixazomib AUC per day time-averaged from day 1 of cycle 1 to an endpoint-specific landmark: the first occurrence of the adverse event of interest, the first ixazomib dose reduction, progression or death, or the first confirmed best response (or treatment discontinuation or start of alternative therapy). Computed as the total ixazomib dose received before the landmark divided by the individual CL/F of the Gupta 2017 (Clin Pharmacokinet) population PK model and by the number of days to the landmark, counting the landmark day; a dose given on the landmark day is excluded, a cycle 1 day 1 adverse event is assigned the full 28-day cycle, and an efficacy landmark after the last dosing cycle is moved to the end of that cycle (Gupta 2017 Target Oncol Methods and Supplementary Methods). Used as the exposure driver of landmark exposure-safety and exposure-efficacy logistic regressions and of Cox models.
+- **Units:** ng*h/mL/day
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters LINEARLY and uncentred on the logit or log hazard. TOURMALINE-MM1 IRd analysis-set medians 119-124 ng*h/mL/day, ranges about 29-679 ng*h/mL/day (Gupta 2017 Target Oncol Tables 2 and 3).
+- **Source aliases:**
+  - `Time averaged exposure (ng*h/mL/day)` -- Gupta 2017 Target Oncol Figures 3 and 4 x-axis label.
+  - `AUC/day`, `time-averaged systemic exposure metric` -- Gupta 2017 Target Oncol Methods.
+- **Example models:** `Gupta_2017b_ixazomib_anemia_grade3.R`, `Gupta_2017b_ixazomib_neutropenia_grade3.R`, `Gupta_2017b_ixazomib_thrombocytopenia_grade3.R`, `Gupta_2017b_ixazomib_diarrhea_grade2.R`, `Gupta_2017b_ixazomib_fatigue_grade2.R`, `Gupta_2017b_ixazomib_nausea_grade2.R`, `Gupta_2017b_ixazomib_neuropathy_grade2.R`, `Gupta_2017b_ixazomib_rash_grade2.R` (adverse-event landmark), `Gupta_2017b_ixazomib_cr.R`, `Gupta_2017b_ixazomib_vgpr.R`, `Gupta_2017b_ixazomib_pr.R` (best-response landmark), `Gupta_2017b_ixazomib_pfs.R`, `Gupta_2017b_ixazomib_dose_reduction.R` (Cox models).
+- **Notes:** Member of the `AUC_<DRUG>` family; the ixazomib analogue of `AUC_BRIG_EVT`. The averaging window is endpoint- AND subject-specific, so the same patient carries a different value in each model. For an uninterrupted 4 mg regimen on days 1, 8 and 15 of 28-day cycles it equals `3 * 4 mg / (CL/F) / 28 days`, about 134 ng*h/mL/day at the typical CL/F of `Gupta_2017_ixazomib`; Gupta 2017 quotes about 141 ng*h/mL/day from a weekly AUC(0-168) of 990 ng*h/mL divided by 7, which ignores the dose-free fourth week. Do not substitute `AUC_IXAZ_INF`.
+
+### AUC_IXAZ_INF (**canonical for ixazomib AUC from time zero to infinity**)
+- **Description:** Per-subject ixazomib AUC from time zero to infinity derived from the individual CL/F of the Gupta 2017 (Clin Pharmacokinet) population PK model (Gupta 2017 Target Oncol Figure 6, "AUCinf"). The source does not state the dose behind it; its values match the 4 mg dose divided by the individual CL/F, which under linear PK also equals the steady-state AUC over one weekly dosing interval.
+- **Units:** ng*h/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters LINEARLY and uncentred on the logit. Gupta 2017 Target Oncol Figure 6 quartile bounds about 360, 872, 1198, 1573 and 2993 ng*h/mL.
+- **Source aliases:**
+  - `AUCinf (ng*h/mL)` -- Gupta 2017 Target Oncol Figure 6 x-axis label.
+- **Example models:** `Gupta_2017b_ixazomib_lenalidomide_rdi60.R` (probability of a lenalidomide relative dose intensity >= 60 percent, slope -0.0012978 per ng*h/mL, figure-derived).
+- **Notes:** Member of the `AUC_<DRUG>` family. A per-dose AUC, not a per-day average: distinct from `AUC_IXAZ_EVT` by a factor of the dosing interval and by its fixed (not endpoint-specific) definition.
+
 ### AUC_BRIG_D8_14 (**canonical for brigatinib daily AUC time-averaged over days 8 to 14 of cycle 1**)
 - **Description:** Per-subject brigatinib daily AUC time-averaged over days 8 to 14 of cycle 1 -- the first week after the dose increase from the 7-day 90 mg once-daily lead-in to 180 mg once daily -- computed over actual doses from the individual Bayesian CL/F of the Gupta 2021 population PK model. Gupta 2022 introduced it to represent exposure early after the step-up, when pancreatic-enzyme elevations cluster.
 - **Units:** ug*h/mL/day

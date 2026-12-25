@@ -5344,14 +5344,42 @@ navbar:
         href: articles/Gupta_2015_ixazomib.html
       - text: "Ixazomib (Gupta 2017)"
         href: articles/Gupta_2017_ixazomib.html
+      - text: "Ixazomib anemia grade3 (Gupta 2017b)"
+        href: articles/Gupta_2017b_ixazomib_exposure_response.html
+      - text: "Ixazomib cr (Gupta 2017b)"
+        href: articles/Gupta_2017b_ixazomib_exposure_response.html
       - text: "Ixazomib diarrhea (Srimani 2022)"
         href: articles/Srimani_2022_ixazomib.html
+      - text: "Ixazomib diarrhea grade2 (Gupta 2017b)"
+        href: articles/Gupta_2017b_ixazomib_exposure_response.html
+      - text: "Ixazomib dose reduction (Gupta 2017b)"
+        href: articles/Gupta_2017b_ixazomib_exposure_response.html
+      - text: "Ixazomib fatigue grade2 (Gupta 2017b)"
+        href: articles/Gupta_2017b_ixazomib_exposure_response.html
+      - text: "Ixazomib lenalidomide rdi60 (Gupta 2017b)"
+        href: articles/Gupta_2017b_ixazomib_exposure_response.html
       - text: "Ixazomib mprotein (Srimani 2022)"
         href: articles/Srimani_2022_ixazomib.html
+      - text: "Ixazomib nausea grade2 (Gupta 2017b)"
+        href: articles/Gupta_2017b_ixazomib_exposure_response.html
+      - text: "Ixazomib neuropathy grade2 (Gupta 2017b)"
+        href: articles/Gupta_2017b_ixazomib_exposure_response.html
+      - text: "Ixazomib neutropenia grade3 (Gupta 2017b)"
+        href: articles/Gupta_2017b_ixazomib_exposure_response.html
+      - text: "Ixazomib pfs (Gupta 2017b)"
+        href: articles/Gupta_2017b_ixazomib_exposure_response.html
       - text: "Ixazomib platelets (Srimani 2022)"
         href: articles/Srimani_2022_ixazomib.html
+      - text: "Ixazomib pr (Gupta 2017b)"
+        href: articles/Gupta_2017b_ixazomib_exposure_response.html
       - text: "Ixazomib rash (Srimani 2022)"
         href: articles/Srimani_2022_ixazomib.html
+      - text: "Ixazomib rash grade2 (Gupta 2017b)"
+        href: articles/Gupta_2017b_ixazomib_exposure_response.html
+      - text: "Ixazomib thrombocytopenia grade3 (Gupta 2017b)"
+        href: articles/Gupta_2017b_ixazomib_exposure_response.html
+      - text: "Ixazomib vgpr (Gupta 2017b)"
+        href: articles/Gupta_2017b_ixazomib_exposure_response.html
       - text: "Ixekizumab (Jackson 2022)"
         href: articles/Jackson_2022_ixekizumab.html
       - text: "Ixekizumab mbma (Ayyar 2022)"
@@ -12596,6 +12624,7 @@ articles:
   - articles/Gupta_2016_amatuximab
   - articles/Gupta_2016_lenvatinib
   - articles/Gupta_2017_ixazomib
+  - articles/Gupta_2017b_ixazomib_exposure_response
   - articles/Gupta_2020_brigatinib_exposure_response
   - articles/Gupta_2021_brigatinib
   - articles/Gupta_2022_brigatinib_exposure_response

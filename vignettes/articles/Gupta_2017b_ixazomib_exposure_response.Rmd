@@ -1,0 +1,620 @@
+---
+title: "Ixazomib exposure-response in relapsed/refractory multiple myeloma (Gupta 2017b)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ixazomib exposure-response in relapsed/refractory multiple myeloma (Gupta 2017b)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 100
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+```
+
+Gupta N, Yang H, Hanley MJ, Zhang S, Liu R, Kumar S, Richardson PG, Skacel T,
+Venkatakrishnan K. *Dose and schedule selection of the oral proteasome
+inhibitor ixazomib in relapsed/refractory multiple myeloma: clinical and
+model-based analyses.* Target Oncol. 2017;12(5):643-654.
+[doi:10.1007/s11523-017-0524-3](https://doi.org/10.1007/s11523-017-0524-3)
+
+The paper supports the approved ixazomib regimen (4 mg orally on days 1, 8
+and 15 of 28-day cycles, with lenalidomide and dexamethasone, "IRd") in two
+ways: a descriptive comparison of early-phase studies, and exposure-response
+analyses of the IRd arm of the phase III TOURMALINE-MM1 trial. The second part
+is packaged here. It fits no new pharmacokinetic model: individual CL/F came
+from the population PK model of Gupta 2017 (Clin Pharmacokinet), which is in
+the library as `Gupta_2017_ixazomib`, and exposure metrics computed from that
+CL/F and the doses taken were related to efficacy, safety and lenalidomide
+dose intensity. The `b` in the model names separates this paper from that
+same-author, same-year, same-drug PK model.
+
+```{r model-table}
+er_models <- tibble::tribble(
+  ~model, ~output, ~exposure, ~figure, ~endpoint,
+  "cr", "prob_cr_central", "AUC_IXAZ_EVT", "Figure 3a", "Complete response",
+  "vgpr", "prob_vgpr_central", "AUC_IXAZ_EVT", "Figure 3b", "VGPR or better",
+  "pr", "prob_orr_central", "AUC_IXAZ_EVT", "Figure 3c", "PR or better",
+  "anemia_grade3", "prob_anemia_grade3", "AUC_IXAZ_EVT", "Figure 4a", "Anemia, grade >= 3",
+  "neutropenia_grade3", "prob_neutropenia_grade3", "AUC_IXAZ_EVT", "Figure 4b", "Neutropenia, grade >= 3",
+  "thrombocytopenia_grade3", "prob_thrombocytopenia_grade3", "AUC_IXAZ_EVT", "Figure 4c", "Thrombocytopenia, grade >= 3",
+  "diarrhea_grade2", "prob_diarrhea_grade2", "AUC_IXAZ_EVT", "Figure 4d", "Diarrhea, grade >= 2",
+  "fatigue_grade2", "prob_fatigue_grade2", "AUC_IXAZ_EVT", "Figure 4e", "Fatigue, grade >= 2",
+  "nausea_grade2", "prob_nausea_grade2", "AUC_IXAZ_EVT", "Figure 4f", "Nausea, grade >= 2",
+  "neuropathy_grade2", "prob_peripheral_neuropathy_grade2", "AUC_IXAZ_EVT", "Figure 4g", "Peripheral neuropathy, grade >= 2",
+  "rash_grade2", "prob_rash_grade2", "AUC_IXAZ_EVT", "Figure 4h", "Rash, grade >= 2",
+  "lenalidomide_rdi60", "prob_lenalidomide_rdi60", "AUC_IXAZ_INF", "Figure 6", "Lenalidomide RDI >= 60%",
+  "pfs", "hr", "AUC_IXAZ_EVT", "Results / Figure 2", "PFS, Cox",
+  "dose_reduction", "hr", "AUC_IXAZ_EVT", "Results / Figure 5", "Time to first dose reduction, Cox"
+) |>
+  dplyr::mutate(model = paste0("Gupta_2017b_ixazomib_", model))
+
+mods <- lapply(setNames(er_models$model, er_models$model), function(m) {
+  rxode2::rxode(readModelDb(m))
+})
+
+er_models |>
+  dplyr::rename(
+    "Model" = model, "Output" = output, "Exposure column" = exposure,
+    "Source" = figure, "Endpoint" = endpoint
+  ) |>
+  knitr::kable(caption = "The 14 exposure-response models from Gupta 2017b.")
+```
+
+Two exposure definitions are used, and they are not interchangeable:
+
+* `AUC_IXAZ_EVT` -- ixazomib AUC per day (ng\*h/mL/day), the total dose
+  received before an endpoint-specific landmark divided by the individual
+  CL/F and by the days to the landmark: the first event of the adverse event
+  analysed, the first confirmed best response, progression or death, or the
+  first dose reduction.
+* `AUC_IXAZ_INF` -- ixazomib AUC from time zero to infinity (ng\*h/mL), used
+  only for the lenalidomide dose-intensity analysis (Figure 6).
+
+# Population
+
+The exposure-response analysis set is drawn from the 360 intent-to-treat
+patients of the TOURMALINE-MM1 IRd arm (relapsed and/or refractory multiple
+myeloma after one to three prior therapies). 347 (96%) had enough PK data to
+estimate CL/F and form the exposure-safety, dose-reduction and
+lenalidomide-dose-intensity sets; the PFS set has 342 (five censored at
+randomisation) and the response set 338 (nine not response-evaluable) (Gupta
+2017b Methods). Response and progression were assessed by an independent
+review committee under the IMWG 2011 criteria and adverse events graded by
+CTCAE v4.03, at the first interim analysis (median follow-up about 15
+months). The paper does not tabulate demographics for the analysis set; the
+TOURMALINE-MM1 publication (Moreau 2016, N Engl J Med 374:1621-1634) gives
+those of the trial.
+
+# Source trace
+
+Every logistic model is `logit(p) = logit_ref + e_auc_logit * AUC`, and every
+Cox model is `hr = exp(e_auc_haz * AUC)`, with the exposure entering linearly
+and uncentred. The table reads the coefficients back out of the packaged
+models.
+
+```{r source-trace}
+coef_of <- function(m, nm) {
+  d <- mods[[m]]$iniDf
+  d$est[d$name == nm]
+}
+src <- tibble::tribble(
+  ~model, ~slope_source, ~intercept_source,
+  "cr", "Results: OR 1.006 (p = 0.0778)", "Figure 3a curve, slope fixed",
+  "vgpr", "Results: OR 1.003 (p = 0.2041)", "Figure 3b curve, slope fixed",
+  "pr", "Results: OR 0.995 (p = 0.0770)", "Figure 3c curve, slope fixed",
+  "anemia_grade3", "Results: OR 1.278 per 35 (1.007 per 1; p = 0.0117)", "Figure 4a curve, slope fixed",
+  "neutropenia_grade3", "Figure 4b curve (printed OR 1.000; p = 0.8734)", "Figure 4b curve",
+  "thrombocytopenia_grade3", "Results: OR 1.576 per 35 (1.013 per 1; p < 0.0001)", "Figure 4c curve, slope fixed",
+  "diarrhea_grade2", "Results: OR 1.522 per 35 (1.012 per 1; p < 0.0001)", "Figure 4d curve, slope fixed",
+  "fatigue_grade2", "Results: OR 1.234 per 35 (1.006 per 1; p = 0.0358)", "Figure 4e curve, slope fixed",
+  "nausea_grade2", "Results: OR 1.522 per 35 (1.012 per 1; p = 0.0019)", "Figure 4f curve, slope fixed",
+  "neuropathy_grade2", "Results: OR 1.234 per 35 (1.006 per 1; p = 0.0495)", "Figure 4g curve, slope fixed",
+  "rash_grade2", "Results: OR 2.014 per 35 (1.020 per 1; p < 0.0001)", "Figure 4h curve, slope fixed",
+  "lenalidomide_rdi60", "Figure 6 curve (p < 0.0001)", "Figure 6 curve",
+  "pfs", "Results: HR 1.002 (95% CI 0.998-1.006; p = 0.2569)", "none (Cox)",
+  "dose_reduction", "Results: HR 1.004 (95% CI 1.000-1.009; p = 0.0693)", "none (Cox)"
+) |>
+  dplyr::mutate(model = paste0("Gupta_2017b_ixazomib_", model))
+src$slope <- sapply(src$model, function(m) {
+  if (m %in% c("Gupta_2017b_ixazomib_pfs", "Gupta_2017b_ixazomib_dose_reduction")) {
+    coef_of(m, "e_auc_haz")
+  } else {
+    coef_of(m, "e_auc_logit")
+  }
+})
+src$intercept <- sapply(src$model, function(m) {
+  v <- coef_of(m, "logit_ref")
+  if (length(v)) v else NA_real_
+})
+src |>
+  dplyr::select(model, intercept, slope, intercept_source, slope_source) |>
+  dplyr::rename(
+    "Model" = model, "logit_ref" = intercept, "Slope" = slope,
+    "Intercept source" = intercept_source, "Slope source" = slope_source
+  ) |>
+  knitr::kable(digits = 6, caption = "Coefficients and where they come from.")
+```
+
+## The printed odds ratios come back out of the models
+
+For the seven significant adverse events the Results print the odds ratio per
+1 ng\*h/mL/day to three decimals and the odds ratio for a 35 ng\*h/mL/day
+change (the exposure difference between the 4 mg and 3 mg doses) to four
+significant figures, for both an increase and a decrease. The models use the
+more precise per-35 value, so all three printed numbers must be recovered.
+
+```{r printed-ors}
+ors <- tibble::tribble(
+  ~model, ~or1, ~or35_up, ~or35_down,
+  "anemia_grade3", 1.007, 1.278, 0.783,
+  "thrombocytopenia_grade3", 1.013, 1.576, 0.634,
+  "diarrhea_grade2", 1.012, 1.522, 0.657,
+  "fatigue_grade2", 1.006, 1.234, 0.811,
+  "nausea_grade2", 1.012, 1.522, 0.657,
+  "neuropathy_grade2", 1.006, 1.234, 0.811,
+  "rash_grade2", 1.020, 2.014, 0.497
+) |>
+  dplyr::mutate(model = paste0("Gupta_2017b_ixazomib_", model))
+ors$b1 <- sapply(ors$model, coef_of, nm = "e_auc_logit")
+ors <- ors |>
+  dplyr::mutate(m_or1 = exp(b1), m_up = exp(35 * b1), m_down = exp(-35 * b1))
+ors |>
+  dplyr::select(model, or1, m_or1, or35_up, m_up, or35_down, m_down) |>
+  dplyr::rename(
+    "Model" = model, "OR per 1, printed" = or1, "OR per 1, model" = m_or1,
+    "OR +35, printed" = or35_up, "OR +35, model" = m_up,
+    "OR -35, printed" = or35_down, "OR -35, model" = m_down
+  ) |>
+  knitr::kable(digits = 4)
+stopifnot(
+  # Same numbers on both sides: the per-35 OR is reproduced exactly, the
+  # three-decimal values within their rounding.
+  all(abs(ors$m_up - ors$or35_up) < 1e-9),
+  all(abs(ors$m_or1 - ors$or1) <= 5e-4),
+  # The printed decrease ORs were rounded from unrounded coefficients, so
+  # they may differ from 1 / (rounded increase OR) in the third decimal.
+  all(abs(ors$m_down - ors$or35_down) <= 1e-3)
+)
+```
+
+# Exposure: the PK model behind the covariates
+
+The exposure columns come from the individual CL/F of `Gupta_2017_ixazomib`.
+For a typical patient (BSA 1.87 m^2, the model's reference) the time-averaged
+exposure of an uninterrupted 4 mg regimen is `3 * 4 mg / (CL/F) / 28 days`, and
+the AUC from time zero to infinity of one 4 mg dose is `4 mg / (CL/F)`. The
+simulation below runs both a single dose and ten 28-day cycles, and PKNCA
+confirms the two identities from the ODE solution.
+
+```{r pk-sim}
+pk <- rxode2::rxode(readModelDb("Gupta_2017_ixazomib")) |> rxode2::zeroRe()
+cyc <- 28 * 24
+md_dose_times <- as.vector(outer(c(0, 7, 14) * 24, cyc * (0:9), "+"))
+ev <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 4, evid = 1L, cmt = "depot", treatment = "4 mg single dose"),
+  data.frame(id = 1L, time = seq(0, 3000, by = 1), amt = 0, evid = 0L, cmt = "central", treatment = "4 mg single dose"),
+  data.frame(id = 2L, time = md_dose_times, amt = 4, evid = 1L, cmt = "depot", treatment = "4 mg days 1, 8, 15 q28d"),
+  data.frame(id = 2L, time = seq(0, 10 * cyc, by = 1), amt = 0, evid = 0L, cmt = "central", treatment = "4 mg days 1, 8, 15 q28d")
+) |>
+  dplyr::mutate(BSA = 1.87) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_pk <- rxode2::rxSolve(pk, events = ev, keep = "treatment", returnType = "data.frame")
+clf_typ <- sim_pk$cl[1] / sim_pk$fdepot[1]
+```
+
+```{r pknca}
+conc <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+doses <- ev |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(doses, amt ~ time | treatment + id)
+ints <- dplyr::bind_rows(
+  data.frame(treatment = "4 mg single dose", start = 0, end = Inf, aucinf.obs = TRUE, cmax = TRUE, tmax = TRUE),
+  data.frame(treatment = "4 mg days 1, 8, 15 q28d", start = 9 * cyc, end = 10 * cyc, auclast = TRUE),
+  data.frame(treatment = "4 mg days 1, 8, 15 q28d", start = 9 * cyc + 14 * 24, end = 9 * cyc + 21 * 24, auclast = TRUE)
+) |>
+  dplyr::mutate(dplyr::across(c(aucinf.obs, cmax, tmax, auclast), ~ dplyr::coalesce(.x, FALSE)))
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = ints))
+nca_res <- as.data.frame(nca$result)
+aucinf <- nca_res$PPORRES[nca_res$PPTESTCD == "aucinf.obs"]
+auc_cycle <- nca_res$PPORRES[nca_res$PPTESTCD == "auclast" & nca_res$start == 9 * cyc]
+auc_wk <- nca_res$PPORRES[nca_res$PPTESTCD == "auclast" & nca_res$start == 9 * cyc + 14 * 24]
+
+pk_tab <- tibble::tibble(
+  Quantity = c(
+    "Typical CL/F (L/h)",
+    "Single 4 mg dose AUC0-inf, PKNCA (ng*h/mL)",
+    "4 mg / (CL/F) (ng*h/mL)",
+    "Cycle-10 AUC / 28 days, PKNCA (ng*h/mL/day)",
+    "3 * 4 mg / (CL/F) / 28 days (ng*h/mL/day)",
+    "Cycle-10 AUC over the week after the day-15 dose, PKNCA (ng*h/mL)"
+  ),
+  Value = c(clf_typ, aucinf, 4000 / clf_typ, auc_cycle / 28, 3 * 4000 / clf_typ / 28, auc_wk)
+)
+knitr::kable(pk_tab, digits = 2, caption = "Typical-patient ixazomib exposure.")
+
+stopifnot(
+  # Linear PK: AUC0-inf of one dose = Dose / (CL/F), and the steady-state AUC
+  # over a cycle = cycle dose / (CL/F). Same parameters on both sides; the
+  # tolerance covers trapezoidal and extrapolation error only.
+  abs(aucinf / (4000 / clf_typ) - 1) < 0.02,
+  abs(auc_cycle / (3 * 4000 / clf_typ) - 1) < 0.02
+)
+```
+
+The typical time-averaged exposure of `r round(3 * 4000 / clf_typ / 28)`
+ng\*h/mL/day sits just above the analysis-set medians of 119-124 ng\*h/mL/day
+(Tables 2 and 3), which also include dose reductions and interruptions; the
+typical AUC0-inf of `r round(4000 / clf_typ)` ng\*h/mL matches the middle of
+the Figure 6 exposure axis (quartile bounds about 872, 1198 and 1573).
+
+Gupta 2017b quotes a multiple-dose AUC0-168h of 990 ng\*h/mL after weekly 4 mg
+from a separate phase 1/2 study in AL amyloidosis (its reference 20). The
+table below sets the typical-patient value over the week after a steady-state
+day-15 dose against it.
+
+```{r nca-compare}
+sim_nca <- data.frame(treatment = "4 mg weekly, steady state", PPTESTCD = "auclast", PPORRES = auc_wk)
+ref_nca <- data.frame(treatment = "4 mg weekly, steady state", auclast = 990)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_nca, ref_nca,
+  by = "treatment",
+  units = c(auclast = "ng*h/mL")
+)
+knitr::kable(cmp, caption = "AUC over one weekly dosing interval (0-168 h).")
+```
+
+The model's typical value is higher than the quoted 990 ng\*h/mL. The
+reference value comes from another population (AL amyloidosis, ref 20) and is
+not a property of the TOURMALINE-MM1 patients, whose median exposures agree
+with the PK model (above), so this is not a defect of either model. A
+week-after-dose AUC also contains carry-over from the earlier doses of the
+cycle and is not exactly `Dose / (CL/F)`.
+
+# Virtual cohort
+
+The exposure-response models need only an exposure value per patient. For
+each endpoint the cohort is a log-normal laid out as deterministic quantiles
+(no random draw), with its median and interquartile range taken from the
+quartile bounds printed for that endpoint in Tables 2 and 3 (Figure 6 for
+AUCinf). The cohort has the endpoint's analysis-set size and its patients are
+split into quartiles of the same sizes as in the paper.
+
+```{r cohort}
+q <- tibble::tribble(
+  ~model, ~n1, ~n2, ~n3, ~n4, ~e1, ~e2, ~e3, ~e4, ~min1, ~min2, ~min3, ~min4, ~med1, ~med2, ~med3, ~med4, ~max1, ~max2, ~max3, ~max4, ~pbo_e, ~pbo_n,
+  "cr", 85, 84, 85, 84, 4, 8, 16, 14, 36.0, 86.2, 119, 153, 70.7, 104, 134, 180, 85.5, 119, 152, 344, 23, 343,
+  "vgpr", 85, 84, 85, 84, 32, 45, 49, 45, 36.0, 88.7, 121, 155, 72.1, 106, 134, 180, 87.8, 120, 155, 344, 135, 343,
+  "pr", 85, 84, 85, 84, 71, 74, 65, 69, 38.4, 89.9, 121, 156, 73.5, 105, 133, 180, 87.8, 120, 156, 344, 253, 343,
+  "anemia_grade3", 87, 87, 87, 86, 7, 5, 7, 12, 34.9, 87.0, 122, 156, 72.1, 105, 134, 186, 86.2, 120, 155, 641, 45, 360,
+  "neutropenia_grade3", 87, 87, 87, 86, 16, 18, 19, 16, 34.9, 87.7, 123, 157, 72.1, 109, 138, 186, 87.5, 123, 157, 357, 71, 360,
+  "thrombocytopenia_grade3", 87, 87, 87, 86, 7, 10, 14, 28, 34.9, 87.3, 123, 159, 70.7, 107, 139, 195, 87.1, 123, 158, 516, 26, 360,
+  "diarrhea_grade2", 87, 87, 87, 86, 9, 15, 12, 34, 34.9, 89.1, 124, 162, 72.5, 107, 139, 195, 88.8, 123, 161, 420, 53, 360,
+  "fatigue_grade2", 87, 87, 87, 86, 11, 6, 8, 15, 36.6, 87.3, 122, 157, 72.1, 106, 138, 191, 87.1, 122, 157, 430, 49, 360,
+  "nausea_grade2", 87, 87, 87, 86, 2, 4, 5, 10, 34.9, 87.1, 123, 156, 72.1, 105, 137, 185, 87.0, 122, 156, 344, 24, 360,
+  "neuropathy_grade2", 87, 87, 87, 86, 8, 6, 9, 12, 34.9, 87.1, 120, 155, 70.3, 105, 137, 185, 87.1, 120, 155, 444, 26, 360,
+  "rash_grade2", 87, 87, 87, 86, 2, 9, 5, 33, 29.1, 89.3, 125, 168, 72.5, 107, 145, 214, 88.7, 124, 167, 679, 25, 360,
+  "lenalidomide_rdi60", 87, 87, 87, 86, 81, 80, 71, 63, 360, 872, 1198, 1573, 715, 1040, 1370, 1825, 872, 1198, 1573, 2993, NA, NA
+) |>
+  dplyr::mutate(model = paste0("Gupta_2017b_ixazomib_", model))
+
+make_cohort <- function(r) {
+  n <- c(r$n1, r$n2, r$n3, r$n4)
+  q1 <- (r$max1 + r$min2) / 2
+  med <- (r$max2 + r$min3) / 2
+  q3 <- (r$max3 + r$min4) / 2
+  lsd <- log(q3 / q1) / (2 * qnorm(0.75))
+  N <- sum(n)
+  data.frame(
+    model = r$model,
+    quartile = rep(1:4, n),
+    x = exp(log(med) + lsd * qnorm(((1:N) - 0.5) / N))
+  )
+}
+cohort <- dplyr::bind_rows(lapply(seq_len(nrow(q)), function(i) make_cohort(q[i, ])))
+cohort |>
+  dplyr::group_by(model) |>
+  dplyr::summarise(
+    N = dplyr::n(),
+    `Median` = median(x),
+    `Q1 median` = median(x[quartile == 1]),
+    `Q4 median` = median(x[quartile == 4]),
+    .groups = "drop"
+  ) |>
+  dplyr::rename("Model" = model) |>
+  knitr::kable(digits = 1, caption = "Reconstructed exposure cohorts (compare with the quartile medians of Tables 2 and 3).")
+```
+
+# Simulation
+
+The models have no ODE and no dose, so the exposure is supplied as a column of
+the event table, one observation row per value.
+
+```{r er-eval}
+cov_col <- function(m) er_models$exposure[er_models$model == m]
+out_col <- function(m) er_models$output[er_models$model == m]
+er_eval <- function(m, grid) {
+  ev <- data.frame(id = 1L, time = seq_along(grid), amt = 0, evid = 0L)
+  ev[[cov_col(m)]] <- grid
+  s <- rxode2::rxSolve(mods[[m]], events = ev, returnType = "data.frame")
+  stopifnot(nrow(s) == length(grid))
+  s[[out_col(m)]]
+}
+logistic <- er_models$model[er_models$output != "hr"]
+cohort$p <- NA_real_
+for (m in logistic) {
+  i <- cohort$model == m
+  cohort$p[i] <- er_eval(m, cohort$x[i])
+}
+```
+
+# Replicate published figures
+
+The black curve is each packaged model over the exposure range of its panel.
+The points are the observed proportions per exposure quartile from Tables 2
+and 3 (Figure 6 for lenalidomide), plotted at the quartile medians, with exact
+binomial 95% confidence intervals; the open point at zero exposure is the
+placebo-Rd arm, which the curves do not use.
+
+```{r observed-data}
+obs <- dplyr::bind_rows(lapply(seq_len(nrow(q)), function(i) {
+  r <- q[i, ]
+  data.frame(
+    model = r$model,
+    x = c(r$med1, r$med2, r$med3, r$med4),
+    events = c(r$e1, r$e2, r$e3, r$e4),
+    n = c(r$n1, r$n2, r$n3, r$n4),
+    xmax = r$max4,
+    xmin = r$min1,
+    pbo_e = r$pbo_e,
+    pbo_n = r$pbo_n
+  )
+}))
+ci <- t(mapply(function(e, n) stats::binom.test(e, n)$conf.int, obs$events, obs$n))
+obs$lo <- ci[, 1]
+obs$hi <- ci[, 2]
+obs$p_obs <- obs$events / obs$n
+pbo <- obs |>
+  dplyr::filter(!is.na(pbo_n)) |>
+  dplyr::distinct(model, pbo_e, pbo_n) |>
+  dplyr::mutate(x = 0, p_obs = pbo_e / pbo_n)
+
+curves <- dplyr::bind_rows(lapply(logistic, function(m) {
+  rng <- range(c(obs$xmin[obs$model == m], obs$xmax[obs$model == m]))
+  grid <- seq(rng[1], rng[2], length.out = 100)
+  data.frame(model = m, x = grid, p = er_eval(m, grid))
+}))
+lab <- setNames(er_models$endpoint, er_models$model)
+plot_er <- function(ms, ncol, xlab) {
+  ggplot(dplyr::filter(curves, model %in% ms), aes(x, p)) +
+    geom_line() +
+    geom_pointrange(
+      data = dplyr::filter(obs, model %in% ms),
+      aes(x = x, y = p_obs, ymin = lo, ymax = hi), size = 0.3
+    ) +
+    geom_point(data = dplyr::filter(pbo, model %in% ms), aes(x = x, y = p_obs), shape = 1) +
+    facet_wrap(~model, ncol = ncol, scales = "free_x", labeller = labeller(model = lab)) +
+    coord_cartesian(ylim = c(0, 1)) +
+    labs(x = xlab, y = "Probability of event")
+}
+```
+
+```{r figure-3, fig.height = 3.5}
+plot_er(er_models$model[1:3], 3, "Time-averaged exposure (ng*h/mL/day)")
+```
+
+Replicates Figure 3 of Gupta 2017b (response by exposure).
+
+```{r figure-4, fig.height = 8}
+plot_er(er_models$model[4:11], 2, "Time-averaged exposure (ng*h/mL/day)")
+```
+
+Replicates Figure 4 of Gupta 2017b (adverse events by exposure).
+
+```{r figure-6, fig.height = 3.5}
+plot_er("Gupta_2017b_ixazomib_lenalidomide_rdi60", 1, "AUCinf (ng*h/mL)")
+```
+
+Replicates Figure 6 of Gupta 2017b (lenalidomide relative dose intensity of at
+least 60%).
+
+# Validation
+
+## Event totals
+
+A logistic regression fitted by maximum likelihood with an intercept
+reproduces the observed number of events exactly: the fitted probabilities
+summed over the patients equal the event count. Summing each model over its
+reconstructed cohort therefore checks the figure-derived intercepts against
+counts the paper prints, independently of the curves they were read from.
+
+```{r event-totals}
+totals <- cohort |>
+  dplyr::group_by(model) |>
+  dplyr::summarise(N = dplyr::n(), predicted = sum(p), .groups = "drop") |>
+  dplyr::left_join(
+    obs |> dplyr::group_by(model) |> dplyr::summarise(observed = sum(events), .groups = "drop"),
+    by = "model"
+  ) |>
+  dplyr::mutate(diff_pp = 100 * (predicted - observed) / N)
+totals |>
+  dplyr::rename(
+    "Model" = model, "Observed events" = observed,
+    "Predicted events" = predicted, "Difference (percentage points)" = diff_pp
+  ) |>
+  knitr::kable(digits = 2, caption = "Observed and model-predicted event totals.")
+
+stopifnot(
+  # Table 2 / Table 3 / Figure 6 totals transcribed correctly.
+  totals$observed[totals$model == "Gupta_2017b_ixazomib_cr"] == 42,
+  totals$observed[totals$model == "Gupta_2017b_ixazomib_vgpr"] == 171,
+  totals$observed[totals$model == "Gupta_2017b_ixazomib_pr"] == 279,
+  totals$observed[totals$model == "Gupta_2017b_ixazomib_anemia_grade3"] == 31,
+  totals$observed[totals$model == "Gupta_2017b_ixazomib_neutropenia_grade3"] == 69,
+  totals$observed[totals$model == "Gupta_2017b_ixazomib_thrombocytopenia_grade3"] == 59,
+  totals$observed[totals$model == "Gupta_2017b_ixazomib_diarrhea_grade2"] == 70,
+  totals$observed[totals$model == "Gupta_2017b_ixazomib_fatigue_grade2"] == 40,
+  totals$observed[totals$model == "Gupta_2017b_ixazomib_nausea_grade2"] == 21,
+  totals$observed[totals$model == "Gupta_2017b_ixazomib_neuropathy_grade2"] == 35,
+  totals$observed[totals$model == "Gupta_2017b_ixazomib_rash_grade2"] == 49,
+  totals$observed[totals$model == "Gupta_2017b_ixazomib_lenalidomide_rdi60"] == 295,
+  # Deterministic cohort. A 0.5 logit error in an intercept moves the
+  # predicted total by about 50 * p * (1 - p) percentage points, 3 to 10 here.
+  all(abs(totals$diff_pp) < 2.5)
+)
+```
+
+The reconstructed cohorts carry a slightly heavier upper tail than the real
+ones (their fourth-quartile medians run up to 15 ng\*h/mL/day above the
+printed ones), which is why the steeper adverse-event endpoints are predicted
+about one percentage point high. Every model is within 2 percentage points;
+the largest difference, -1.9 for lenalidomide dose intensity, belongs to the
+one endpoint whose quartile positions had to be read from the figure.
+
+## Quartile-level agreement
+
+```{r quartiles}
+qtab <- cohort |>
+  dplyr::group_by(model, quartile) |>
+  dplyr::summarise(predicted = sum(p), .groups = "drop") |>
+  dplyr::left_join(
+    obs |> dplyr::group_by(model) |> dplyr::mutate(quartile = dplyr::row_number()) |>
+      dplyr::ungroup() |> dplyr::select(model, quartile, observed = events),
+    by = c("model", "quartile")
+  ) |>
+  dplyr::mutate(cell = sprintf("%d / %.1f", observed, predicted)) |>
+  dplyr::select(model, quartile, cell) |>
+  tidyr::pivot_wider(names_from = quartile, values_from = cell, names_prefix = "Q")
+qtab |>
+  dplyr::rename("Model" = model) |>
+  knitr::kable(caption = "Observed / predicted events per exposure quartile.")
+```
+
+Quartile counts scatter around the fitted curves as binomial data do (for
+example the non-monotone 2 / 9 / 5 / 33 for rash); the regressions are fitted
+to patient-level data, not to these four points.
+
+## Cox relative hazards
+
+```{r cox}
+cox <- c("Gupta_2017b_ixazomib_pfs", "Gupta_2017b_ixazomib_dose_reduction")
+cox_tab <- dplyr::bind_rows(lapply(cox, function(m) {
+  h <- er_eval(m, c(0, 1, 35, 70.7, 180))
+  tibble::tibble(
+    model = m,
+    hr_per_unit = h[2] / h[1],
+    hr_per_35 = h[3] / h[1],
+    hr_q4_vs_q1 = h[5] / h[4]
+  )
+}))
+cox_tab |>
+  dplyr::rename(
+    "Model" = model, "HR per 1 ng*h/mL/day" = hr_per_unit,
+    "HR per 35 ng*h/mL/day" = hr_per_35,
+    "HR, 180 vs 70.7 ng*h/mL/day" = hr_q4_vs_q1
+  ) |>
+  knitr::kable(digits = 3, caption = "Relative hazards; 70.7 and 180 ng*h/mL/day are typical first- and fourth-quartile medians (Table 2).")
+stopifnot(abs(cox_tab$hr_per_unit - c(1.002, 1.004)) < 1e-12)
+```
+
+Neither hazard ratio is significant. For PFS the Kaplan-Meier curves of all
+four exposure quartiles lie above placebo-Rd (quartile hazard ratios 0.675,
+0.646, 0.748 and 0.794, Table 2), and the paper concludes that the benefit of
+IRd was consistent across the exposures reached with 4 mg weekly.
+
+# Assumptions and deviations
+
+**Figure-derived intercepts.** Gupta 2017b prints no intercept for any of its
+logistic regressions. The publisher PDF carries Figures 3, 4 and 6 as raster
+images at about three times the resolution of the web versions; the maintainers
+traced the black fitted curve of each panel column by column, mapped pixels to
+data through the printed tick marks, and refitted the intercept on the logit
+scale with the slope held at the printed value. Columns within the quartile
+markers and their error bars were skipped, and only exposures of 60-250
+ng\*h/mL/day were used: in the sparse upper range the curves are drawn as
+straight chords between widely spaced patients (visible as the kink in the
+upper confidence band of Figure 4a) and are not exactly logistic. With the
+slope left free, the traced curves of Figure 3 return odds ratios of 1.0058,
+1.0029 and 0.9949 against the printed 1.006, 1.003 and 0.995, and Figure 4a
+returns 1.0071 against 1.007. Each panel's annotated p value equals the p
+value of the reported exposure odds ratio (0.0778, 0.2041, 0.0770, 0.0117,
+0.8734, < 0.0001, < 0.0001, 0.0358, 0.0019, 0.0495, < 0.0001), so the plotted
+curves are the reported models.
+
+**Neutropenia slope.** The printed odds ratio for grade >= 3 neutropenia,
+1.000, has no usable sign, so the slope is read from Figure 4b: 0.000483 per
+ng\*h/mL/day (odds ratio 1.00048), inside the rounding interval of the
+printed value.
+
+**Lenalidomide dose intensity.** The Figure 6 regression prints no
+coefficient. Both intercept and slope were fitted to the traced curve over
+400-2000 ng\*h/mL; the quartile x positions used in the checks (715, 1040,
+1370 and 1825 ng\*h/mL) and the quartile bounds (360, 872, 1198, 1573 and 2993
+ng\*h/mL) were read from the same panel. The paper calls the exposure
+"AUCinf" without stating the dose; its values match 4 mg divided by the
+individual CL/F (see the PK section).
+
+**Exposure-only fatigue model.** For grade >= 2 fatigue the multivariable
+model retained age (odds ratio 1.055 per year), but the paper prints neither
+the age-adjusted exposure coefficient nor an age reference.
+`Gupta_2017b_ixazomib_fatigue_grade2` encodes the exposure-only regression of
+Figure 4e, whose p value (0.0358) is that of the printed exposure odds ratio,
+and records age in `covariatesDataExcluded`. No covariate was retained for any
+other endpoint.
+
+**Slopes from the per-35 odds ratios.** For the seven significant adverse
+events the slope is `log(OR35) / 35`, from the odds ratio printed to four
+significant figures for a 35 ng\*h/mL/day change, rather than the logarithm of
+the three-decimal odds ratio per unit. Both printed values are reproduced
+(see "The printed odds ratios come back out of the models").
+
+**Cox models.** The two Cox coefficients are the natural logs of hazard ratios
+printed to three decimals; no baseline hazard is encoded because a Cox
+regression does not estimate one.
+
+**Deterministic probability outputs.** The logistic models emit a probability
+with a placeholder additive residual of 0.001, because rxode2 requires an
+observation declaration; the source likelihood is Bernoulli and has no
+residual. Sample outcomes with `rbinom(n, 1, p)`.
+
+**Reconstructed cohorts.** The patient-level exposures are not published. The
+validation cohorts are log-normal with the median and interquartile range of
+the printed quartile bounds; they are a check of the intercepts, not a
+substitute for the trial data.
+
+**Not packaged.** The early-phase comparisons of Table 1 and the phase I/II
+lenalidomide dose-intensity observations (Figure 1) are descriptive, and
+Figure 7 is explicitly a qualitative framework; none is a fitted model.
+
+# Errata
+
+**Time-averaged exposure of the 4 mg dose.** The Results derive the
+time-averaged exposure of a 4 mg dose as about 141 ng\*h/mL/day, "990 ng\*h/mL
+divided by 7 days". The approved regimen gives three doses per 28-day cycle,
+so averaged over a cycle the same AUC corresponds to 990 * 3 / 28 = 106
+ng\*h/mL/day. The 35 ng\*h/mL/day difference between 4 mg and 3 mg (141 - 106)
+is likewise a per-dosing-week figure (per cycle it is about 27). The odds
+ratios per 35 ng\*h/mL/day are a reporting choice and are unaffected.
+
+**Peripheral neuropathy fourth-quartile range.** Table 3 gives the
+fourth-quartile exposure range for grade >= 2 peripheral neuropathy as
+155-344 ng\*h/mL/day, while the total range is 34.9-444 and the fitted curve
+of Figure 4g runs to about 444. The upper bound of the fourth quartile is most
+likely 444; the reconstruction above uses 444.
