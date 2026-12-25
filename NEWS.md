@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Heming 2011 acetazolamide serum-bicarbonate turnover PD ([doi:10.1186/cc10448](https://doi.org/10.1186/cc10448)) -- mechanically ventilated COPD patients during weaning.
+- Add Roch 2011 caspofungin ([doi:10.1186/cc10455](https://doi.org/10.1186/cc10455)) -- pigs with and without hypovolaemic shock and fluid loading.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
