@@ -1026,6 +1026,8 @@ navbar:
         href: articles/Bonifacio_2020_batiraxcept.html
       - text: "Bedaquiline (Kurosawa 2021)"
         href: articles/Kurosawa_2021_bedaquiline.html
+      - text: "Bedaquiline (Li 2026)"
+        href: articles/Li_2026_bedaquiline.html
       - text: "Bedaquiline (Shao 2023)"
         href: articles/Shao_2023_bedaquiline.html
       - text: "Bedaquiline (Svensson 2013)"
@@ -13344,6 +13346,7 @@ articles:
   - articles/Li_2026_PF06804103
   - articles/Li_2026_alvespimycin
   - articles/Li_2026_anakinra
+  - articles/Li_2026_bedaquiline
   - articles/Li_2026_epcoritamab
   - articles/Li_2026_etranacogene
   - articles/Li_2026_isoniazid
