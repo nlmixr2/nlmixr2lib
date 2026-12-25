@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Shiran 2011 methadone ([PMC3939965](https://pmc.ncbi.nlm.nih.gov/articles/PMC3939965/)) -- Iranian men on methadone maintenance treatment.
+- Add Moes 2014 cyclosporine, everolimus and tacrolimus ([doi:10.1038/psp.2013.78](https://doi.org/10.1038/psp.2013.78)) -- adult renal transplant recipients.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
