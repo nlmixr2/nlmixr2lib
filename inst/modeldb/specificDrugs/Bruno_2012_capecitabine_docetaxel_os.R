@@ -111,7 +111,7 @@ Bruno_2012_capecitabine_docetaxel_os <- function() {
     # observed survival time was selected among normal, log normal, Weibull,
     # logistic, loglogistic, exponential, and extreme"; Results: "The log-normal
     # distribution best described the survival time".
-    ltmed0 <- 3.02
+    lt_median <- 3.02
     label("Intercept beta_0: log median OS at the reference covariate values (month)")   # Bruno 2012 Table 1: beta_0 = 3.02 (RSE 5%, 95% CI 2.72 to 3.31, P < 0.001)
 
     e_tumsld_tmed <- -0.00231
@@ -144,7 +144,7 @@ Bruno_2012_capecitabine_docetaxel_os <- function() {
     # RCFB6_SLD = +0.30 and 19.3 months at -0.30 quoted in Bruno 2012 Results
     # (reference patient: baseline tumor size 75 mm, ECOG 0, >1 metastatic site,
     # study NO16853).
-    mu_logt <- ltmed0 +
+    mu_logt <- lt_median +
       e_tumsld_tmed * TUM_SLD +
       e_rcfb6sld_tmed * RCFB6_SLD +
       e_whops_tmed * WHO_PS +

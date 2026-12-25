@@ -81,7 +81,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     vol_syn_t_apc <- fixed(3.78e-09); label("Capacity of compartment syn_T_APC (dm^2)")  # Table S2 (syn_T_APC = 37.8 micrometer^2)
     vol_syn_t_c1 <- fixed(3.78e-09); label("Capacity of compartment syn_T_C1 (dm^2)")  # Table S2 (syn_T_C1 = 37.8 micrometer^2)
 
-    navg_nmol <- fixed(6.0221409e14); label("Avogadro constant (molecule/nmol)")  # Table S4 N_avg
+    avogadro_per_nmol <- fixed(6.0221409e14); label("Avogadro constant (molecule/nmol)")  # Table S4 N_avg
 
     # ---- Tumour, cell-clearance and unit-carrier parameters ----
     k_cell_clear <- fixed(0.1); label("Rate of dead cell clearance from tumour compartment (estimated) (1/day)")  # Table S4 (k_cell_clear = 0.1 1/day)
@@ -568,22 +568,22 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v99 <- ((((k_out_pdl1*r_pdl2c1)*x_V_T_IFNg)/(x_V_T_IFNg+ifng_50_ind))*(1-(x_syn_T_C1_PDL2_total/(((c1_pdl1_base*r_pdl1_ifng)/a_cancer_cell)*r_pdl2c1))))   # R99 Translocation of PDL2 between cell surface and cytoplasm
     v100 <- (k_in_pdl1*((c1_pdl1_base/a_cancer_cell)-x_syn_T_C1_PDL1_total))   # R100 Translocation of PDL1 between cell surface and cytoplasm
     v101 <- (k_in_pdl1*(((c1_pdl1_base/a_cancer_cell)*r_pdl2c1)-x_syn_T_C1_PDL2_total))   # R101 Translocation of PDL2 between cell surface and cytoplasm
-    v102 <- ((((kon_pd1_pdl1*x_syn_T_C1_PD1)*x_syn_T_C1_PDL1)/navg_nmol)-(koff_pd1_pdl1*x_syn_T_C1_PD1_PDL1))   # R102 binding and unbinding of PD1 PDL1 in synapse
-    v103 <- ((((kon_pd1_pdl2*x_syn_T_C1_PD1)*x_syn_T_C1_PDL2)/navg_nmol)-(koff_pd1_pdl2*x_syn_T_C1_PD1_PDL2))   # R103 binding and unbinding of PD1 PDL2 in synapse
+    v102 <- ((((kon_pd1_pdl1*x_syn_T_C1_PD1)*x_syn_T_C1_PDL1)/avogadro_per_nmol)-(koff_pd1_pdl1*x_syn_T_C1_PD1_PDL1))   # R102 binding and unbinding of PD1 PDL1 in synapse
+    v103 <- ((((kon_pd1_pdl2*x_syn_T_C1_PD1)*x_syn_T_C1_PDL2)/avogadro_per_nmol)-(koff_pd1_pdl2*x_syn_T_C1_PD1_PDL2))   # R103 binding and unbinding of PD1 PDL2 in synapse
     v104 <- (((2*kon_pdl1_atezo)*((x_syn_T_C1_PDL1*x_V_T_atezo)/gamma_t_atezo))-(koff_pdl1_atezo*x_syn_T_C1_PDL1_atezo))   # R104 binding and unbinding of PDL1 to atezo on C1 surface in sy
-    v105 <- ((((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_C1_PDL1*x_syn_T_C1_PDL1_atezo))/navg_nmol)-((2*koff_pdl1_atezo)*x_syn_T_C1_PDL1_atezo_PDL1))   # R105 binding and unbinding of PDL1 to PDL1-atezo on C1 surface 
+    v105 <- ((((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_C1_PDL1*x_syn_T_C1_PDL1_atezo))/avogadro_per_nmol)-((2*koff_pdl1_atezo)*x_syn_T_C1_PDL1_atezo_PDL1))   # R105 binding and unbinding of PDL1 to PDL1-atezo on C1 surface 
     v106 <- (((2*kon_pdl1_atezo)*((x_syn_T_C1_TPDL1*x_V_T_atezo)/gamma_t_atezo))-(koff_pdl1_atezo*x_syn_T_C1_TPDL1_atezo))   # R106 binding and unbinding of PDL1 to atezo on C1 surface in sy
-    v107 <- ((((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_C1_TPDL1*x_syn_T_C1_TPDL1_atezo))/navg_nmol)-((2*koff_pdl1_atezo)*x_syn_T_C1_TPDL1_atezo_TPDL1))   # R107 binding and unbinding of PDL1 to PDL1-atezo on C1 surface 
+    v107 <- ((((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_C1_TPDL1*x_syn_T_C1_TPDL1_atezo))/avogadro_per_nmol)-((2*koff_pdl1_atezo)*x_syn_T_C1_TPDL1_atezo_TPDL1))   # R107 binding and unbinding of PDL1 to PDL1-atezo on C1 surface 
     v108 <- (((k_out_pdl1*x_V_T_IFNg)/(x_V_T_IFNg+ifng_50_ind))*(1-(x_syn_T_APC_PDL1_total/((apc_pdl1_base*r_pdl1_ifng)/a_cancer_cell))))   # R108 Translocation of PDL1 between cell surface and cytoplasm
     v109 <- ((((k_out_pdl1*r_pdl2apc)*x_V_T_IFNg)/(x_V_T_IFNg+ifng_50_ind))*(1-(x_syn_T_APC_PDL2_total/(((apc_pdl1_base*r_pdl1_ifng)/a_cancer_cell)*r_pdl2apc))))   # R109 Translocation of PDL2 between cell surface and cytoplasm
     v110 <- (k_in_pdl1*((apc_pdl1_base/a_cancer_cell)-x_syn_T_APC_PDL1_total))   # R110 Translocation of PDL1 between cell surface and cytoplasm
     v111 <- (k_in_pdl1*(((apc_pdl1_base/a_cancer_cell)*r_pdl2apc)-x_syn_T_APC_PDL2_total))   # R111 Translocation of PDL2 between cell surface and cytoplasm
-    v112 <- ((((kon_pd1_pdl1*x_syn_T_APC_PD1)*x_syn_T_APC_PDL1)/navg_nmol)-(koff_pd1_pdl1*x_syn_T_APC_PD1_PDL1))   # R112 binding and unbinding of PD1 PDL1 in synapse
-    v113 <- ((((kon_pd1_pdl2*x_syn_T_APC_PD1)*x_syn_T_APC_PDL2)/navg_nmol)-(koff_pd1_pdl2*x_syn_T_APC_PD1_PDL2))   # R113 binding and unbinding of PD1 PDL2 in synapse
+    v112 <- ((((kon_pd1_pdl1*x_syn_T_APC_PD1)*x_syn_T_APC_PDL1)/avogadro_per_nmol)-(koff_pd1_pdl1*x_syn_T_APC_PD1_PDL1))   # R112 binding and unbinding of PD1 PDL1 in synapse
+    v113 <- ((((kon_pd1_pdl2*x_syn_T_APC_PD1)*x_syn_T_APC_PDL2)/avogadro_per_nmol)-(koff_pd1_pdl2*x_syn_T_APC_PD1_PDL2))   # R113 binding and unbinding of PD1 PDL2 in synapse
     v114 <- (((2*kon_pdl1_atezo)*((x_syn_T_APC_PDL1*x_V_LN_atezo)/gamma_ln_atezo))-(koff_pdl1_atezo*x_syn_T_APC_PDL1_atezo))   # R114 binding and unbinding of PDL1 to atezo on APC surface in s
-    v115 <- ((((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_APC_PDL1*x_syn_T_APC_PDL1_atezo))/navg_nmol)-((2*koff_pdl1_atezo)*x_syn_T_APC_PDL1_atezo_PDL1))   # R115 binding and unbinding of PDL1 to PDL1-atezo on APC surface
+    v115 <- ((((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_APC_PDL1*x_syn_T_APC_PDL1_atezo))/avogadro_per_nmol)-((2*koff_pdl1_atezo)*x_syn_T_APC_PDL1_atezo_PDL1))   # R115 binding and unbinding of PDL1 to PDL1-atezo on APC surface
     v116 <- (((2*kon_pdl1_atezo)*((x_syn_T_APC_TPDL1*x_V_LN_atezo)/gamma_ln_atezo))-(koff_pdl1_atezo*x_syn_T_APC_TPDL1_atezo))   # R116 binding and unbinding of PDL1 to atezo on APC surface in s
-    v117 <- ((((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_APC_TPDL1*x_syn_T_APC_TPDL1_atezo))/navg_nmol)-((2*koff_pdl1_atezo)*x_syn_T_APC_TPDL1_atezo_TPDL1))   # R117 binding and unbinding of PDL1 to PDL1-atezo on APC surface
+    v117 <- ((((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_APC_TPDL1*x_syn_T_APC_TPDL1_atezo))/avogadro_per_nmol)-((2*koff_pdl1_atezo)*x_syn_T_APC_TPDL1_atezo_TPDL1))   # R117 binding and unbinding of PDL1 to PDL1-atezo on APC surface
     v118 <- ((k_rec_mdsc*((mdsc_max*vol_V_T)-x_V_T_MDSC))*(x_V_T_CCL2/(ec50_ccl2_rec+x_V_T_CCL2)))   # R118 MDSC recruitment into the tumor compartment
     v119 <- (k_brec_mdsc*((mdsc_max*vol_V_T)-x_V_T_MDSC))   # R119 Baseline MDSC Migration into the tumor compartment
     v120 <- (kd_MDSC*x_V_T_MDSC)   # R120 MDSC death in the tumor compartment
@@ -618,13 +618,13 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v149 <- ((q_LD_cibis*x_V_LN_cibis)/gamma_ln_cibis)   # R149 cibis convective transport from lymph node to central
     v150 <- (k_cl_cibis*x_V_C_cibis)   # R150 Drug clearance from central compartment
     v151 <- ((kon_cea_cibis*(x_TCEsyn_T1_C1_CEA*x_V_T_cibis))-(koff_cea_cibis*x_TCEsyn_T1_C1_CEA_cibis_CEA))   # R151 binding and unbinding of CEA to cibis on surface in synaps
-    v152 <- ((((kon_cd3_cibis2/1e4)*(x_TCEsyn_T1_C1_CD3*x_TCEsyn_T1_C1_CEA_cibis_CEA))/navg_nmol)-(koff_cd3_cibis*x_TCEsyn_T1_C1_CEA_cibis_CEA_CD3))   # R152 binding and unbinding of CD3 to CEA_cibis on in synapse
+    v152 <- ((((kon_cd3_cibis2/1e4)*(x_TCEsyn_T1_C1_CD3*x_TCEsyn_T1_C1_CEA_cibis_CEA))/avogadro_per_nmol)-(koff_cd3_cibis*x_TCEsyn_T1_C1_CEA_cibis_CEA_CD3))   # R152 binding and unbinding of CD3 to CEA_cibis on in synapse
     v153 <- ((kon_cd3_cibis*(x_TCEsyn_T1_C1_CD3*x_V_T_cibis))-(koff_cd3_cibis*x_TCEsyn_T1_C1_CD3_cibis))   # R153 binding and unbinding of CD3 to cibis on surface in synaps
-    v154 <- (((((kon_cea_cibis2/1e4)*x_TCEsyn_T1_C1_CD3_cibis)*x_TCEsyn_T1_C1_CEA)/navg_nmol)-(koff_cea_cibis*x_TCEsyn_T1_C1_CEA_cibis_CEA_CD3))   # R154 binding and unbinding of CEA to CD3_cibis on in synapse
+    v154 <- (((((kon_cea_cibis2/1e4)*x_TCEsyn_T1_C1_CD3_cibis)*x_TCEsyn_T1_C1_CEA)/avogadro_per_nmol)-(koff_cea_cibis*x_TCEsyn_T1_C1_CEA_cibis_CEA_CD3))   # R154 binding and unbinding of CEA to CD3_cibis on in synapse
     v155 <- ((kon_cea_cibis*(x_TCEsyn_T0_C1_CEA*x_V_T_cibis))-(koff_cea_cibis*x_TCEsyn_T0_C1_CEA_cibis_CEA))   # R155 binding and unbinding of CEA to cibis on surface in synaps
-    v156 <- ((((kon_cd3_cibis2/1e4)*(x_TCEsyn_T0_C1_CD3*x_TCEsyn_T0_C1_CEA_cibis_CEA))/navg_nmol)-(koff_cd3_cibis*x_TCEsyn_T0_C1_CEA_cibis_CEA_CD3))   # R156 binding and unbinding of CD3 to CEA_cibis on in synapse
+    v156 <- ((((kon_cd3_cibis2/1e4)*(x_TCEsyn_T0_C1_CD3*x_TCEsyn_T0_C1_CEA_cibis_CEA))/avogadro_per_nmol)-(koff_cd3_cibis*x_TCEsyn_T0_C1_CEA_cibis_CEA_CD3))   # R156 binding and unbinding of CD3 to CEA_cibis on in synapse
     v157 <- ((kon_cd3_cibis*(x_TCEsyn_T0_C1_CD3*x_V_T_cibis))-(koff_cd3_cibis*x_TCEsyn_T0_C1_CD3_cibis))   # R157 binding and unbinding of CD3 to cibis on surface in synaps
-    v158 <- (((((kon_cea_cibis2/1e4)*x_TCEsyn_T0_C1_CD3_cibis)*x_TCEsyn_T0_C1_CEA)/navg_nmol)-(koff_cea_cibis*x_TCEsyn_T0_C1_CEA_cibis_CEA_CD3))   # R158 binding and unbinding of CEA to CD3_cibis on in synapse
+    v158 <- (((((kon_cea_cibis2/1e4)*x_TCEsyn_T0_C1_CD3_cibis)*x_TCEsyn_T0_C1_CEA)/avogadro_per_nmol)-(koff_cea_cibis*x_TCEsyn_T0_C1_CEA_cibis_CEA_CD3))   # R158 binding and unbinding of CEA to CD3_cibis on in synapse
 
     # ---------- initial conditions (Table S3 + initialAssignment rules of Table S5) ----------
     q_V_C_nT0(0) <- 3706.89655172   # Table S3
@@ -712,9 +712,9 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     d/dt(q_V_LN_Th) <- v130-v134-v139
     d/dt(q_V_LN_cibis) <- v147+v148*vol_V_T-v149*vol_V_T
     d/dt(q_V_e_P0) <- v75-v76
-    d/dt(q_V_e_p0) <- v76-v77-v78/navg_nmol+v79/navg_nmol
+    d/dt(q_V_e_p0) <- v76-v77-v78/avogadro_per_nmol+v79/avogadro_per_nmol
     d/dt(q_V_e_P1) <- v85-v86
-    d/dt(q_V_e_p1) <- v86-v87-v88/navg_nmol+v89/navg_nmol
+    d/dt(q_V_e_p1) <- v86-v87-v88/avogadro_per_nmol+v89/avogadro_per_nmol
     d/dt(q_A_e_M1) <- -v71-v78+v79-v88+v89
     d/dt(q_A_e_M1p0) <- v78-v79-v81
     d/dt(q_A_e_M1p1) <- v88-v89-v81b

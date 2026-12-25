@@ -120,7 +120,7 @@ Sheng_2024_sugemalimab_os <- function() {
     # with all covariates at zero, and the paper's companion simulation script
     # (Supporting Information Data S2) draws censoring times from U(30, 1100)
     # days for the same OS outcome.
-    ltmed0 <- 6.38; label("Intercept: log median OS at all covariates zero (day)") # Table 3 study-specific: Intercept = 6.38, SE 0.140
+    lt_median <- 6.38; label("Intercept: log median OS at all covariates zero (day)") # Table 3 study-specific: Intercept = 6.38, SE 0.140
 
     e_ttg_sld_tmed <- 0.0318; label("Effect of time to tumor growth on log median OS (1/week)") # Table 3 study-specific: Time-to-tumor growth (week) = 0.0318, SE 0.00326
     e_metastatic_site_count_tmed <- -0.112; label("Effect of the number of metastatic sites on log median OS, per site (unitless)") # Table 3 study-specific: Number of metastatic sites = -0.112, SE 0.0263
@@ -133,7 +133,7 @@ Sheng_2024_sugemalimab_os <- function() {
   model({
     # Log-normal accelerated-failure-time model: log(T) = mu_logt + sigma * eps,
     # eps ~ N(0, 1), so exp(mu_logt) is the median survival time (days).
-    mu_logt <- ltmed0 +
+    mu_logt <- lt_median +
       e_ttg_sld_tmed * TTG_SLD +
       e_metastatic_site_count_tmed * METASTATIC_SITE_COUNT +
       e_nlr_tmed * NLR

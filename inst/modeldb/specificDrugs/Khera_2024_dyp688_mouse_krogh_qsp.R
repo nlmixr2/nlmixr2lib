@@ -982,9 +982,9 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
 
     # Krogh cylinder geometry and antibody transport (Supplementary
     # Table 1, printed units; converted to um and h in model()).
-    rkrogh <- 100
+    r_krogh <- 100
     label("Krogh cylinder radius, half the intercapillary distance R_Krogh (um)") # Supplementary Table 1, R_Krogh = 100 um
-    rcap <- 8
+    r_capillary <- 8
     label("Capillary radius R_capillary (um)") # Supplementary Table 1, R_capillary = 8 um
     p_ab <- 3e-9
     label("Vascular permeability of antibody / ADC P_ADC (m/s)") # Supplementary Table 1, P_ADC = 3 x 10^-9 m/s
@@ -1100,29 +1100,29 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     # k_rel (linker cleavage) and 2 k_deg and k_deg (antibody degradation)
     # from the two- and one-active-payload species and escapes to the
     # cytoplasm at k_in,P.
-    dr <- (rkrogh - rcap) / 10
-    r_face1 <- rcap + 1 * dr
-    r_face2 <- rcap + 2 * dr
-    r_face3 <- rcap + 3 * dr
-    r_face4 <- rcap + 4 * dr
-    r_face5 <- rcap + 5 * dr
-    r_face6 <- rcap + 6 * dr
-    r_face7 <- rcap + 7 * dr
-    r_face8 <- rcap + 8 * dr
-    r_face9 <- rcap + 9 * dr
-    area_slab1 <- ((rcap + 1 * dr)^2 - (rcap + 0 * dr)^2) / 2
-    area_slab2 <- ((rcap + 2 * dr)^2 - (rcap + 1 * dr)^2) / 2
-    area_slab3 <- ((rcap + 3 * dr)^2 - (rcap + 2 * dr)^2) / 2
-    area_slab4 <- ((rcap + 4 * dr)^2 - (rcap + 3 * dr)^2) / 2
-    area_slab5 <- ((rcap + 5 * dr)^2 - (rcap + 4 * dr)^2) / 2
-    area_slab6 <- ((rcap + 6 * dr)^2 - (rcap + 5 * dr)^2) / 2
-    area_slab7 <- ((rcap + 7 * dr)^2 - (rcap + 6 * dr)^2) / 2
-    area_slab8 <- ((rcap + 8 * dr)^2 - (rcap + 7 * dr)^2) / 2
-    area_slab9 <- ((rcap + 9 * dr)^2 - (rcap + 8 * dr)^2) / 2
-    area_slab10 <- ((rcap + 10 * dr)^2 - (rcap + 9 * dr)^2) / 2
-    d/dt(adc_free_twoactive_slab1) <- (rcap * p_ab_h * (cp_dar2 - adc_free_twoactive_slab1 / eps) - (r_face1 * d_ab_h * (adc_free_twoactive_slab1 - adc_free_twoactive_slab2) / dr)) / area_slab1 - kon_ab_h * adc_free_twoactive_slab1 / eps * target_free_slab1 + koff_ab_h * adc_bound_twoactive_slab1
-    d/dt(adc_free_oneactive_slab1) <- (rcap * p_ab_h * (cp_dar1 - adc_free_oneactive_slab1 / eps) - (r_face1 * d_ab_h * (adc_free_oneactive_slab1 - adc_free_oneactive_slab2) / dr)) / area_slab1 - kon_ab_h * adc_free_oneactive_slab1 / eps * target_free_slab1 + koff_ab_h * adc_bound_oneactive_slab1
-    d/dt(adc_free_noactive_slab1) <- (rcap * p_ab_h * (cp_dar0 - adc_free_noactive_slab1 / eps) - (r_face1 * d_ab_h * (adc_free_noactive_slab1 - adc_free_noactive_slab2) / dr)) / area_slab1 - kon_ab_h * adc_free_noactive_slab1 / eps * target_free_slab1 + koff_ab_h * adc_bound_noactive_slab1
+    dr <- (r_krogh - r_capillary) / 10
+    r_face1 <- r_capillary + 1 * dr
+    r_face2 <- r_capillary + 2 * dr
+    r_face3 <- r_capillary + 3 * dr
+    r_face4 <- r_capillary + 4 * dr
+    r_face5 <- r_capillary + 5 * dr
+    r_face6 <- r_capillary + 6 * dr
+    r_face7 <- r_capillary + 7 * dr
+    r_face8 <- r_capillary + 8 * dr
+    r_face9 <- r_capillary + 9 * dr
+    area_slab1 <- ((r_capillary + 1 * dr)^2 - (r_capillary + 0 * dr)^2) / 2
+    area_slab2 <- ((r_capillary + 2 * dr)^2 - (r_capillary + 1 * dr)^2) / 2
+    area_slab3 <- ((r_capillary + 3 * dr)^2 - (r_capillary + 2 * dr)^2) / 2
+    area_slab4 <- ((r_capillary + 4 * dr)^2 - (r_capillary + 3 * dr)^2) / 2
+    area_slab5 <- ((r_capillary + 5 * dr)^2 - (r_capillary + 4 * dr)^2) / 2
+    area_slab6 <- ((r_capillary + 6 * dr)^2 - (r_capillary + 5 * dr)^2) / 2
+    area_slab7 <- ((r_capillary + 7 * dr)^2 - (r_capillary + 6 * dr)^2) / 2
+    area_slab8 <- ((r_capillary + 8 * dr)^2 - (r_capillary + 7 * dr)^2) / 2
+    area_slab9 <- ((r_capillary + 9 * dr)^2 - (r_capillary + 8 * dr)^2) / 2
+    area_slab10 <- ((r_capillary + 10 * dr)^2 - (r_capillary + 9 * dr)^2) / 2
+    d/dt(adc_free_twoactive_slab1) <- (r_capillary * p_ab_h * (cp_dar2 - adc_free_twoactive_slab1 / eps) - (r_face1 * d_ab_h * (adc_free_twoactive_slab1 - adc_free_twoactive_slab2) / dr)) / area_slab1 - kon_ab_h * adc_free_twoactive_slab1 / eps * target_free_slab1 + koff_ab_h * adc_bound_twoactive_slab1
+    d/dt(adc_free_oneactive_slab1) <- (r_capillary * p_ab_h * (cp_dar1 - adc_free_oneactive_slab1 / eps) - (r_face1 * d_ab_h * (adc_free_oneactive_slab1 - adc_free_oneactive_slab2) / dr)) / area_slab1 - kon_ab_h * adc_free_oneactive_slab1 / eps * target_free_slab1 + koff_ab_h * adc_bound_oneactive_slab1
+    d/dt(adc_free_noactive_slab1) <- (r_capillary * p_ab_h * (cp_dar0 - adc_free_noactive_slab1 / eps) - (r_face1 * d_ab_h * (adc_free_noactive_slab1 - adc_free_noactive_slab2) / dr)) / area_slab1 - kon_ab_h * adc_free_noactive_slab1 / eps * target_free_slab1 + koff_ab_h * adc_bound_noactive_slab1
     d/dt(target_free_slab1) <- rs - kon_ab_h * (adc_free_twoactive_slab1 + adc_free_oneactive_slab1 + adc_free_noactive_slab1) / eps * target_free_slab1 + koff_ab_h * (adc_bound_twoactive_slab1 + adc_bound_oneactive_slab1 + adc_bound_noactive_slab1) - ke_ag_h * target_free_slab1
     d/dt(adc_bound_twoactive_slab1) <- kon_ab_h * adc_free_twoactive_slab1 / eps * target_free_slab1 - koff_ab_h * adc_bound_twoactive_slab1 - kint_h * adc_bound_twoactive_slab1
     d/dt(adc_bound_oneactive_slab1) <- kon_ab_h * adc_free_oneactive_slab1 / eps * target_free_slab1 - koff_ab_h * adc_bound_oneactive_slab1 - kint_h * adc_bound_oneactive_slab1
@@ -1131,7 +1131,7 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(adc_internal_oneactive_slab1) <- kint_h * adc_bound_oneactive_slab1 + 2 * krel_h * adc_internal_twoactive_slab1 - krel_h * adc_internal_oneactive_slab1 - kdeg_lyso_h * adc_internal_oneactive_slab1
     d/dt(adc_internal_noactive_slab1) <- kint_h * adc_bound_noactive_slab1 + krel_h * adc_internal_oneactive_slab1 - kdeg_lyso_h * adc_internal_noactive_slab1
     d/dt(payload_lyso_slab1) <- 2 * kdeg_lyso_h * adc_internal_twoactive_slab1 + kdeg_lyso_h * adc_internal_oneactive_slab1 + 2 * krel_h * adc_internal_twoactive_slab1 + krel_h * adc_internal_oneactive_slab1 - kin_pl_h * payload_lyso_slab1
-    d/dt(payload_ext_slab1) <- (rcap * p_pl_h * (0 - payload_ext_slab1 / (eps * (1 + part_pl))) - (r_face1 * d_pl_h * (payload_ext_slab1 - payload_ext_slab2) / dr)) / area_slab1 - kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab1 + kout_pl_h * payload_int_slab1
+    d/dt(payload_ext_slab1) <- (r_capillary * p_pl_h * (0 - payload_ext_slab1 / (eps * (1 + part_pl))) - (r_face1 * d_pl_h * (payload_ext_slab1 - payload_ext_slab2) / dr)) / area_slab1 - kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab1 + kout_pl_h * payload_int_slab1
     d/dt(payload_int_slab1) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab1 - kout_pl_h * payload_int_slab1 - kon_gq * gq_free_slab1 * payload_int_slab1 + koff_pl_h * payload_bound_slab1 + kin_pl_h * payload_lyso_slab1
     d/dt(payload_bound_slab1) <- kon_gq * gq_free_slab1 * payload_int_slab1 - koff_pl_h * payload_bound_slab1
     d/dt(gq_free_slab1) <- ksyn_gq - kdeg_gq_h * gq_free_slab1 - kon_gq * gq_free_slab1 * payload_int_slab1 + koff_pl_h * payload_bound_slab1

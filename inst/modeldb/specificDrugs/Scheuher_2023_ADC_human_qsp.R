@@ -198,8 +198,8 @@ Scheuher_2023_ADC_human_qsp <- function() {
     ldab <- log(1.74e5); label("Diffusivity of Ab/ADC (um^2/day)")
     lppl <- log(924);    label("Vascular permeability of payload (um/day)")
     ldpl <- log(1.1e7);  label("Diffusivity of payload (um^2/day)")
-    lrcap   <- fixed(log(8));    label("Capillary radius (um)")
-    lrkrogh <- fixed(log(75));   label("Krogh cylinder radius (um)")
+    lr_capillary   <- fixed(log(8));    label("Capillary radius (um)")
+    lr_krogh <- fixed(log(75));   label("Krogh cylinder radius (um)")
     leps_ab <- fixed(log(0.24)); label("Tumor void fraction, Ab (fraction)")
     leps_pl <- fixed(log(0.44)); label("Tumor void fraction, PL (fraction)")
 
@@ -254,7 +254,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
     tdist12_pl <- exp(ltdist12_pl); Pdist12_pl <- exp(lpdist12_pl)
 
     Pab <- exp(lpab); Dab <- exp(ldab); Ppl <- exp(lppl); Dpl <- exp(ldpl)
-    Rcap <- exp(lrcap); Rkrogh <- exp(lrkrogh); eps_ab <- exp(leps_ab); eps_pl <- exp(leps_pl)
+    Rcap <- exp(lr_capillary); Rkrogh <- exp(lr_krogh); eps_ab <- exp(leps_ab); eps_pl <- exp(leps_pl)
 
     psi <- exp(lpsi); Vtumor_max <- exp(lv_tumor_max); Vtumor_i <- exp(lv_tumor_initial)
     tdouble <- exp(ltdouble); klin_h <- exp(lklin)

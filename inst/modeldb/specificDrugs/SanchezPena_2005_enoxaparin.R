@@ -151,7 +151,7 @@ SanchezPena_2005_enoxaparin <- function() {
     # additive rather than exponential (Sanchez-Pena 2005 Results, page on
     # population PK: "ISV for zero-order input (T0) and residual variability
     # were best described by an additive error model").
-    tdur <- 0.25
+    dur_iv <- 0.25
     label("Zero-order IV input duration T0 (h)")  # Sanchez-Pena 2005 Table 2: T0 = 0.25 h (SE 0.01)
 
     # Allometric exponents on body weight. Estimated (SE reported for both),
@@ -174,7 +174,7 @@ SanchezPena_2005_enoxaparin <- function() {
     # an additive shift with the reported SD (0.06 h); variance = 0.06^2.
     etalcl  ~ log(0.33^2 + 1)  # Sanchez-Pena 2005 Table 2: ISV(CL) = 33% CV; var = log(0.33^2 + 1) = 0.10336
     etalvc  ~ log(0.30^2 + 1)  # Sanchez-Pena 2005 Table 2: ISV(V)  = 30% CV; var = log(0.30^2 + 1) = 0.08618
-    etatdur ~ 0.06^2           # Sanchez-Pena 2005 Table 2: ISV(T0) = 0.06 h (additive SD); var = 0.0036
+    etadur_iv ~ 0.06^2           # Sanchez-Pena 2005 Table 2: ISV(T0) = 0.06 h (additive SD); var = 0.0036
 
     # Residual error: additive on linear (anti-Xa activity) scale.
     addSd <- 0.09
@@ -186,7 +186,7 @@ SanchezPena_2005_enoxaparin <- function() {
     # weight 75 kg, with separately estimated exponents on CL and V.
     cl     <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl
     vc     <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
-    tdur_i <- tdur + etatdur
+    tdur_i <- dur_iv + etadur_iv
 
     # First-order elimination rate constant
     kel <- cl / vc

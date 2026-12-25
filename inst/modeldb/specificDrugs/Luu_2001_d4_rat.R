@@ -132,7 +132,7 @@ Luu_2001_d4_rat <- function() {
 
     # Dosing inputs; overridden per scenario in the vignette via rxSolve.
     DOSE <- fixed(1400); label("Intravenous D4 dose (ug)") # 7 mg/kg x 0.20 kg = 1.4 mg = 1400 ug (default single-dose scenario)
-    tinj <- fixed(0.1); label("Duration of the IV forcing function (h)") # near-bolus; paper reports tmax = 0 for the single IV dose
+    dur_iv <- fixed(0.1); label("Duration of the IV forcing function (h)") # near-bolus; paper reports tmax = 0 for the single IV dose
 
     # No residual-error model is reported for this deterministic PBPK.
     # FIXED placeholder, carries no information from the paper; see Errata.
@@ -189,7 +189,7 @@ Luu_2001_d4_rat <- function() {
     #    function xi(t) = Qinj*Cinj = DOSE/tinj during the injection.
     # ===================================================================
     Cart <- Hair * Clung
-    xi <- (t < tinj) * (DOSE / tinj)
+    xi <- (t < dur_iv) * (DOSE / dur_iv)
 
     # ===================================================================
     # 3. Material-balance ODEs (Appendix). Each V*dC/dt is divided by the

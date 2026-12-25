@@ -438,7 +438,7 @@ Asaumi_2019_repaglinide_rifampicin_pbpk <- function() {
     label("Repaglinide beta, rate-determining fraction of hepatic clearance (unitless)") # Table 1 Repaglinide beta 0.2/0.5/0.8 (sensitivity values); 0.2 used here
     gamma <- fixed(0.578)
     label("Repaglinide gamma = PSdif,inf / PSdif,eff (unitless)") # Table 1 Repaglinide gamma 0.578
-    fbile <- fixed(0.21)
+    f_bile <- fixed(0.21)
     label("Repaglinide fraction of hepatocyte elimination that is biliary excretion (unitless)") # Table 1 Repaglinide fbile 0.21
     f_oatp1b <- fixed(1)
     label("Repaglinide fraction of active hepatic uptake mediated by OATP1B (unitless)") # Methods: 'f OATP1B values were set to be unity'
@@ -609,28 +609,28 @@ Asaumi_2019_repaglinide_rifampicin_pbpk <- function() {
     upt1 <- fb * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver1 - 1)) / (1 + fb_rif * is_liver1_rif / ki_oatp_rif) + ps_dif_inf) * is_liver1
     eff1 <- fh * ps_dif_eff * int_liver1
     ind1 <- 1 + fm_cyp3a4 * (enzyme_3a4_liver1 - 1) + fm_cyp2c8 * (enzyme_2c8_liver1 - 1)
-    bile1 <- fbile * fh * cl_int_h * int_liver1
-    elim1 <- (ind1 * (1 - fbile) + fbile) * fh * cl_int_h * int_liver1
+    bile1 <- f_bile * fh * cl_int_h * int_liver1
+    elim1 <- (ind1 * (1 - f_bile) + f_bile) * fh * cl_int_h * int_liver1
     upt2 <- fb * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver2 - 1)) / (1 + fb_rif * is_liver2_rif / ki_oatp_rif) + ps_dif_inf) * is_liver2
     eff2 <- fh * ps_dif_eff * int_liver2
     ind2 <- 1 + fm_cyp3a4 * (enzyme_3a4_liver2 - 1) + fm_cyp2c8 * (enzyme_2c8_liver2 - 1)
-    bile2 <- fbile * fh * cl_int_h * int_liver2
-    elim2 <- (ind2 * (1 - fbile) + fbile) * fh * cl_int_h * int_liver2
+    bile2 <- f_bile * fh * cl_int_h * int_liver2
+    elim2 <- (ind2 * (1 - f_bile) + f_bile) * fh * cl_int_h * int_liver2
     upt3 <- fb * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver3 - 1)) / (1 + fb_rif * is_liver3_rif / ki_oatp_rif) + ps_dif_inf) * is_liver3
     eff3 <- fh * ps_dif_eff * int_liver3
     ind3 <- 1 + fm_cyp3a4 * (enzyme_3a4_liver3 - 1) + fm_cyp2c8 * (enzyme_2c8_liver3 - 1)
-    bile3 <- fbile * fh * cl_int_h * int_liver3
-    elim3 <- (ind3 * (1 - fbile) + fbile) * fh * cl_int_h * int_liver3
+    bile3 <- f_bile * fh * cl_int_h * int_liver3
+    elim3 <- (ind3 * (1 - f_bile) + f_bile) * fh * cl_int_h * int_liver3
     upt4 <- fb * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver4 - 1)) / (1 + fb_rif * is_liver4_rif / ki_oatp_rif) + ps_dif_inf) * is_liver4
     eff4 <- fh * ps_dif_eff * int_liver4
     ind4 <- 1 + fm_cyp3a4 * (enzyme_3a4_liver4 - 1) + fm_cyp2c8 * (enzyme_2c8_liver4 - 1)
-    bile4 <- fbile * fh * cl_int_h * int_liver4
-    elim4 <- (ind4 * (1 - fbile) + fbile) * fh * cl_int_h * int_liver4
+    bile4 <- f_bile * fh * cl_int_h * int_liver4
+    elim4 <- (ind4 * (1 - f_bile) + f_bile) * fh * cl_int_h * int_liver4
     upt5 <- fb * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver5 - 1)) / (1 + fb_rif * is_liver5_rif / ki_oatp_rif) + ps_dif_inf) * is_liver5
     eff5 <- fh * ps_dif_eff * int_liver5
     ind5 <- 1 + fm_cyp3a4 * (enzyme_3a4_liver5 - 1) + fm_cyp2c8 * (enzyme_2c8_liver5 - 1)
-    bile5 <- fbile * fh * cl_int_h * int_liver5
-    elim5 <- (ind5 * (1 - fbile) + fbile) * fh * cl_int_h * int_liver5
+    bile5 <- f_bile * fh * cl_int_h * int_liver5
+    elim5 <- (ind5 * (1 - f_bile) + f_bile) * fh * cl_int_h * int_liver5
 
     d/dt(central) <- (qh * (is_liver5 - central) +
       qm * (muscle / (sfkp * pc_muscle) - central) +

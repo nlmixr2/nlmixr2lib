@@ -107,7 +107,7 @@ Bruno_2012_capecitabine_docetaxel_pfs <- function() {
     # The Table 2 footnote states "Estimates correspond to values in month", so
     # the linear predictor below is log(median PFS time in months). Bruno 2012
     # Results: "The log-normal distribution best described the PFS time."
-    ltmed0 <- 1.38
+    lt_median <- 1.38
     label("Intercept beta_0: log median PFS at the reference covariate values (month)")  # Bruno 2012 Table 2: beta_0 = 1.38 (RSE 7%, 95% CI 1.20 to 1.56, P < 0.001)
 
     e_tumsld_tmed <- -0.00165
@@ -136,7 +136,7 @@ Bruno_2012_capecitabine_docetaxel_pfs <- function() {
     # 3.8 months at RCFB6_SLD = +0.30 and 7.7 months at -0.30 quoted in Bruno
     # 2012 Results (reference patient: baseline tumor size 75 mm, ECOG 0, study
     # NO16853).
-    mu_logt <- ltmed0 +
+    mu_logt <- lt_median +
       e_tumsld_tmed * TUM_SLD +
       e_rcfb6sld_tmed * RCFB6_SLD +
       e_whops_tmed * WHO_PS +

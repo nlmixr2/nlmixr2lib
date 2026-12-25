@@ -577,7 +577,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     lcl_renal_secretion <- log(0.695); label("Renal tubular secretion clearance (L/h)")  # Table 1 (plasma) CLsec,int median 0.695 L/h
     lcl_renal_reabsorption_dpp4 <- log(0.00000716); label("DPP-4-complex-mediated renal reabsorption clearance (L/h)")  # Table 1 (plasma) CLreab,DPP4 median 7.16e-6 L/h
     ladpp4 <- log(15.79); label("Total amount of DPP-4, soluble + transmembrane (nmol)")  # Table 1 (plasma) AsDPP4 0.0312 nmol / fsDPP4 0.001975627 = 15.79 nmol total DPP-4
-    fbile <- 0.395; label("Fraction of hepatic intrinsic clearance that is biliary (unitless)")  # Table 1 (plasma) f bile median 0.395
+    f_bile <- 0.395; label("Fraction of hepatic intrinsic clearance that is biliary (unitless)")  # Table 1 (plasma) f bile median 0.395
     lkoff <- log(0.165); label("LNG-DPP-4 dissociation rate constant (1/h)")  # Table 1 (plasma) k off median 0.165 1/h
     lkd <- log(0.0238); label("LNG-DPP-4 dissociation constant (nmol/L)")  # Table 1 (plasma) K d median 0.0238 nM
     flumen_kidney <- 0.0419; label("Fraction of kidney DPP-4 on the luminal side (unitless)")  # Table 1 (plasma) f lumen,kidney median 0.0419
@@ -717,11 +717,11 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
   #########################
   
   # EHC
-  d/dt(Aehc) <- +CLinth_i*fbile*Aliver_1/Vh_i/Kph*fu_alb +
-  CLinth_i*fbile*Aliver_2/Vh_i/Kph*fu_alb +
-  CLinth_i*fbile*Aliver_3/Vh_i/Kph*fu_alb +
-  CLinth_i*fbile*Aliver_4/Vh_i/Kph*fu_alb +
-  CLinth_i*fbile*Aliver_5/Vh_i/Kph*fu_alb -
+  d/dt(Aehc) <- +CLinth_i*f_bile*Aliver_1/Vh_i/Kph*fu_alb +
+  CLinth_i*f_bile*Aliver_2/Vh_i/Kph*fu_alb +
+  CLinth_i*f_bile*Aliver_3/Vh_i/Kph*fu_alb +
+  CLinth_i*f_bile*Aliver_4/Vh_i/Kph*fu_alb +
+  CLinth_i*f_bile*Aliver_5/Vh_i/Kph*fu_alb -
   kbile*Aehc
   
   # Serosa
@@ -1155,11 +1155,11 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
   CLreabDPP4*AtDPP4c_kidneytubule/Vktubule
   
   
-  d/dt(Xmetab) <- +CLinth_i*(1-fbile)*Aliver_1/Vh_i/Kph*fu_alb +
-  CLinth_i*(1-fbile)*Aliver_2/Vh_i/Kph*fu_alb +
-  CLinth_i*(1-fbile)*Aliver_3/Vh_i/Kph*fu_alb +
-  CLinth_i*(1-fbile)*Aliver_4/Vh_i/Kph*fu_alb +
-  CLinth_i*(1-fbile)*Aliver_5/Vh_i/Kph*fu_alb
+  d/dt(Xmetab) <- +CLinth_i*(1-f_bile)*Aliver_1/Vh_i/Kph*fu_alb +
+  CLinth_i*(1-f_bile)*Aliver_2/Vh_i/Kph*fu_alb +
+  CLinth_i*(1-f_bile)*Aliver_3/Vh_i/Kph*fu_alb +
+  CLinth_i*(1-f_bile)*Aliver_4/Vh_i/Kph*fu_alb +
+  CLinth_i*(1-f_bile)*Aliver_5/Vh_i/Kph*fu_alb
   
   d/dt(Xurine) <- +Qu*Aktubule/Vktubule
   

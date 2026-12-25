@@ -128,7 +128,7 @@ Luu_2001_d4_human <- function() {
 
     # Dosing inputs; overridden per scenario in the vignette via rxSolve.
     DOSE <- fixed(11100); label("Net absorbed D4 dose delivered to the lung (ug)") # Appendix: 11.1 mg delivered to the body over the 1-h inhalation
-    tinj <- fixed(1.0); label("Duration of the inhalation input (h)") # Utell 1998 1-h exposure
+    inhale_time <- fixed(1.0); label("Duration of the inhalation input (h)") # Utell 1998 1-h exposure
 
     # No residual-error model is reported for this deterministic PBPK.
     # FIXED placeholder, carries no information from the paper; see Errata.
@@ -179,7 +179,7 @@ Luu_2001_d4_human <- function() {
     #    tissues receive D4 only via arterial perfusion (no IV forcing).
     # ===================================================================
     Cart <- Hair * Clung
-    input <- (t < tinj) * (DOSE / tinj)
+    input <- (t < inhale_time) * (DOSE / inhale_time)
 
     # ===================================================================
     # 3. Material-balance ODEs (Appendix), human (no strong binding).

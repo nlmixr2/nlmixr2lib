@@ -93,7 +93,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     vol_v_2 <- fixed(1650); label("Capacity of compartment V_2 (dm^3)")  # Table S2 (V_2 = 1650 liter)
     vol_v_3 <- fixed(75.4); label("Capacity of compartment V_3 (dm^3)")  # Table S2 (V_3 = 75.4 liter)
 
-    navg_nmol <- fixed(6.0221409e14); label("Avogadro constant, molecule per nanomole (molecule/nmol)")  # physical constant; carries the molecule <-> nmol conversion
+    avogadro_per_nmol <- fixed(6.0221409e14); label("Avogadro constant, molecule per nanomole (molecule/nmol)")  # physical constant; carries the molecule <-> nmol conversion
 
     # ---- Model parameters (Supplementary Table S4) ----
     # Values are converted to the canonical unit system (day / L / dm^2 / nmol / cell / ug);
@@ -309,7 +309,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     q2 <- fixed(998.4); label("Intercompartmental clearance between the central compartment V1 and the second peripheral compartment V3 (dm^3/day)")  # Table S4 (Q2 = 41.6 liter/h)
     vmax_distribution_nabp <- fixed(7800000); label("Maximum intercompartmental distribution rate between the central compartment V1 and the first peripheral compartment V2 (ug/day)")  # Table S4 (Vmt = 325000 microgram/h)
     km_distribution_nabp <- fixed(4260); label("Nab-paclitaxel concentration in the central compartment V1 at 50% Vmt (ug/dm^3)")  # Table S4 (Kt = 4260 microgram/liter)
-    BSA <- fixed(190); label("Body surface area (dm^2)")  # Table S4 (BSA = 1.9 meter^2)
+    bsa <- fixed(190); label("Body surface area (dm^2)")  # Table S4 (BSA = 1.9 meter^2)
     r_nabp <- fixed(1.5); label("Tumour to plasma concentration ratio of nab-paclitaxel (Yang 2007, PMID: 17828616; Rajeshkumar 2016, PMID: 27441498) (unitless)")  # Table S4 (r_nabp = 1.5 dimensionless)
     k_kill_cancer_nabp <- fixed(1.368); label("Cancer cell killing rate by nab-paclitaxel (Choi 2012, PMID: 23023313) (1/day)")  # Table S4 (k_C_nabp = 0.057 1/h)
     ic50_nabp <- fixed(47); label("Half-maximal nab-paclitaxel concentration for cancer cell killing (Yang 2013, PMID: 23180760) (nmol/dm^3)")  # Table S4 (IC50_nabp = 4.7e-08 molarity)
@@ -442,9 +442,9 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     x_V_P_nivo <- q_V_P_nivo/m_V_P
     x_V_P_atezo <- q_V_P_atezo/m_V_P
     x_V_P_ipi <- q_V_P_ipi/m_V_P
-    x_V_P_Treg_CTLA4 <- q_V_P_Treg_CTLA4/navg_nmol
-    x_V_P_Treg_CTLA4_ipi <- q_V_P_Treg_CTLA4_ipi/navg_nmol
-    x_V_P_Treg_CTLA4_ipi_CTLA4 <- q_V_P_Treg_CTLA4_ipi_CTLA4/navg_nmol
+    x_V_P_Treg_CTLA4 <- q_V_P_Treg_CTLA4/avogadro_per_nmol
+    x_V_P_Treg_CTLA4_ipi <- q_V_P_Treg_CTLA4_ipi/avogadro_per_nmol
+    x_V_P_Treg_CTLA4_ipi_CTLA4 <- q_V_P_Treg_CTLA4_ipi_CTLA4/avogadro_per_nmol
     x_V_P_ENT <- q_V_P_ENT/m_V_P
     x_V_P_Th <- q_V_P_Th
     x_V_T_C_x <- q_V_T_C_x
@@ -458,9 +458,9 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     x_V_T_T1 <- q_V_T_T1
     x_V_T_APC <- q_V_T_APC
     x_V_T_mAPC <- q_V_T_mAPC
-    x_V_T_Treg_CTLA4 <- q_V_T_Treg_CTLA4/navg_nmol
-    x_V_T_Treg_CTLA4_ipi <- q_V_T_Treg_CTLA4_ipi/navg_nmol
-    x_V_T_Treg_CTLA4_ipi_CTLA4 <- q_V_T_Treg_CTLA4_ipi_CTLA4/navg_nmol
+    x_V_T_Treg_CTLA4 <- q_V_T_Treg_CTLA4/avogadro_per_nmol
+    x_V_T_Treg_CTLA4_ipi <- q_V_T_Treg_CTLA4_ipi/avogadro_per_nmol
+    x_V_T_Treg_CTLA4_ipi_CTLA4 <- q_V_T_Treg_CTLA4_ipi_CTLA4/avogadro_per_nmol
     x_V_T_MDSC <- q_V_T_MDSC
     x_V_T_ArgI <- q_V_T_ArgI
     x_V_T_K <- q_V_T_K
@@ -484,70 +484,70 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     x_V_e_p0 <- q_V_e_p0/m_V_e
     x_V_e_P1 <- q_V_e_P1/m_V_e
     x_V_e_p1 <- q_V_e_p1/m_V_e
-    x_A_e_M1 <- q_A_e_M1/navg_nmol/m_A_e
-    x_A_e_M1p0 <- q_A_e_M1p0/navg_nmol/m_A_e
-    x_A_e_M1p1 <- q_A_e_M1p1/navg_nmol/m_A_e
-    x_A_s_M1 <- q_A_s_M1/navg_nmol/m_A_s
-    x_A_s_M1p0 <- q_A_s_M1p0/navg_nmol/m_A_s
-    x_A_s_M1p1 <- q_A_s_M1p1/navg_nmol/m_A_s
-    x_syn_T_C1_PD1_PDL1 <- q_syn_T_C1_PD1_PDL1/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_PD1_PDL2 <- q_syn_T_C1_PD1_PDL2/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_PD1 <- q_syn_T_C1_PD1/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_PDL1 <- q_syn_T_C1_PDL1/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_PDL2 <- q_syn_T_C1_PDL2/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_PD1_nivo <- q_syn_T_C1_PD1_nivo/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_PD1_nivo_PD1 <- q_syn_T_C1_PD1_nivo_PD1/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_PDL1_atezo <- q_syn_T_C1_PDL1_atezo/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_PDL1_atezo_PDL1 <- q_syn_T_C1_PDL1_atezo_PDL1/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_TPDL1 <- q_syn_T_C1_TPDL1/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_TPDL1_atezo <- q_syn_T_C1_TPDL1_atezo/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_TPDL1_atezo_TPDL1 <- q_syn_T_C1_TPDL1_atezo_TPDL1/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_CD28_CD80 <- q_syn_T_C1_CD28_CD80/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_CD28_CD80_CD28 <- q_syn_T_C1_CD28_CD80_CD28/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_CD28_CD86 <- q_syn_T_C1_CD28_CD86/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_CD80_CTLA4 <- q_syn_T_C1_CD80_CTLA4/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_CD80_CTLA4_CD80 <- q_syn_T_C1_CD80_CTLA4_CD80/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_CTLA4_CD80_CTLA4 <- q_syn_T_C1_CTLA4_CD80_CTLA4/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_CD80_CTLA4_CD80_CTLA4 <- q_syn_T_C1_CD80_CTLA4_CD80_CTLA4/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_CD86_CTLA4 <- q_syn_T_C1_CD86_CTLA4/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_CD86_CTLA4_CD86 <- q_syn_T_C1_CD86_CTLA4_CD86/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_TPDL1_CD80 <- q_syn_T_C1_TPDL1_CD80/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_TPDL1_CD80_TPDL1 <- q_syn_T_C1_TPDL1_CD80_TPDL1/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_CD28 <- q_syn_T_C1_CD28/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_CTLA4 <- q_syn_T_C1_CTLA4/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_CD80 <- q_syn_T_C1_CD80/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_CD86 <- q_syn_T_C1_CD86/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_CTLA4_ipi <- q_syn_T_C1_CTLA4_ipi/navg_nmol/m_syn_T_C1
-    x_syn_T_C1_CTLA4_ipi_CTLA4 <- q_syn_T_C1_CTLA4_ipi_CTLA4/navg_nmol/m_syn_T_C1
-    x_syn_T_APC_PD1_PDL1 <- q_syn_T_APC_PD1_PDL1/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_PD1_PDL2 <- q_syn_T_APC_PD1_PDL2/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_PD1 <- q_syn_T_APC_PD1/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_PDL1 <- q_syn_T_APC_PDL1/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_PDL2 <- q_syn_T_APC_PDL2/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_PD1_nivo <- q_syn_T_APC_PD1_nivo/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_PD1_nivo_PD1 <- q_syn_T_APC_PD1_nivo_PD1/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_PDL1_atezo <- q_syn_T_APC_PDL1_atezo/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_PDL1_atezo_PDL1 <- q_syn_T_APC_PDL1_atezo_PDL1/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_TPDL1 <- q_syn_T_APC_TPDL1/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_TPDL1_atezo <- q_syn_T_APC_TPDL1_atezo/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_TPDL1_atezo_TPDL1 <- q_syn_T_APC_TPDL1_atezo_TPDL1/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_CD28_CD80 <- q_syn_T_APC_CD28_CD80/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_CD28_CD80_CD28 <- q_syn_T_APC_CD28_CD80_CD28/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_CD28_CD86 <- q_syn_T_APC_CD28_CD86/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_CD80_CTLA4 <- q_syn_T_APC_CD80_CTLA4/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_CD80_CTLA4_CD80 <- q_syn_T_APC_CD80_CTLA4_CD80/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_CTLA4_CD80_CTLA4 <- q_syn_T_APC_CTLA4_CD80_CTLA4/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_CD80_CTLA4_CD80_CTLA4 <- q_syn_T_APC_CD80_CTLA4_CD80_CTLA4/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_CD86_CTLA4 <- q_syn_T_APC_CD86_CTLA4/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_CD86_CTLA4_CD86 <- q_syn_T_APC_CD86_CTLA4_CD86/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_TPDL1_CD80 <- q_syn_T_APC_TPDL1_CD80/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_TPDL1_CD80_TPDL1 <- q_syn_T_APC_TPDL1_CD80_TPDL1/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_CD28 <- q_syn_T_APC_CD28/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_CTLA4 <- q_syn_T_APC_CTLA4/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_CD80 <- q_syn_T_APC_CD80/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_CD86 <- q_syn_T_APC_CD86/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_CTLA4_ipi <- q_syn_T_APC_CTLA4_ipi/navg_nmol/m_syn_T_APC
-    x_syn_T_APC_CTLA4_ipi_CTLA4 <- q_syn_T_APC_CTLA4_ipi_CTLA4/navg_nmol/m_syn_T_APC
+    x_A_e_M1 <- q_A_e_M1/avogadro_per_nmol/m_A_e
+    x_A_e_M1p0 <- q_A_e_M1p0/avogadro_per_nmol/m_A_e
+    x_A_e_M1p1 <- q_A_e_M1p1/avogadro_per_nmol/m_A_e
+    x_A_s_M1 <- q_A_s_M1/avogadro_per_nmol/m_A_s
+    x_A_s_M1p0 <- q_A_s_M1p0/avogadro_per_nmol/m_A_s
+    x_A_s_M1p1 <- q_A_s_M1p1/avogadro_per_nmol/m_A_s
+    x_syn_T_C1_PD1_PDL1 <- q_syn_T_C1_PD1_PDL1/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_PD1_PDL2 <- q_syn_T_C1_PD1_PDL2/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_PD1 <- q_syn_T_C1_PD1/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_PDL1 <- q_syn_T_C1_PDL1/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_PDL2 <- q_syn_T_C1_PDL2/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_PD1_nivo <- q_syn_T_C1_PD1_nivo/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_PD1_nivo_PD1 <- q_syn_T_C1_PD1_nivo_PD1/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_PDL1_atezo <- q_syn_T_C1_PDL1_atezo/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_PDL1_atezo_PDL1 <- q_syn_T_C1_PDL1_atezo_PDL1/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_TPDL1 <- q_syn_T_C1_TPDL1/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_TPDL1_atezo <- q_syn_T_C1_TPDL1_atezo/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_TPDL1_atezo_TPDL1 <- q_syn_T_C1_TPDL1_atezo_TPDL1/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_CD28_CD80 <- q_syn_T_C1_CD28_CD80/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_CD28_CD80_CD28 <- q_syn_T_C1_CD28_CD80_CD28/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_CD28_CD86 <- q_syn_T_C1_CD28_CD86/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_CD80_CTLA4 <- q_syn_T_C1_CD80_CTLA4/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_CD80_CTLA4_CD80 <- q_syn_T_C1_CD80_CTLA4_CD80/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_CTLA4_CD80_CTLA4 <- q_syn_T_C1_CTLA4_CD80_CTLA4/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_CD80_CTLA4_CD80_CTLA4 <- q_syn_T_C1_CD80_CTLA4_CD80_CTLA4/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_CD86_CTLA4 <- q_syn_T_C1_CD86_CTLA4/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_CD86_CTLA4_CD86 <- q_syn_T_C1_CD86_CTLA4_CD86/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_TPDL1_CD80 <- q_syn_T_C1_TPDL1_CD80/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_TPDL1_CD80_TPDL1 <- q_syn_T_C1_TPDL1_CD80_TPDL1/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_CD28 <- q_syn_T_C1_CD28/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_CTLA4 <- q_syn_T_C1_CTLA4/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_CD80 <- q_syn_T_C1_CD80/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_CD86 <- q_syn_T_C1_CD86/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_CTLA4_ipi <- q_syn_T_C1_CTLA4_ipi/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_C1_CTLA4_ipi_CTLA4 <- q_syn_T_C1_CTLA4_ipi_CTLA4/avogadro_per_nmol/m_syn_T_C1
+    x_syn_T_APC_PD1_PDL1 <- q_syn_T_APC_PD1_PDL1/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_PD1_PDL2 <- q_syn_T_APC_PD1_PDL2/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_PD1 <- q_syn_T_APC_PD1/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_PDL1 <- q_syn_T_APC_PDL1/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_PDL2 <- q_syn_T_APC_PDL2/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_PD1_nivo <- q_syn_T_APC_PD1_nivo/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_PD1_nivo_PD1 <- q_syn_T_APC_PD1_nivo_PD1/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_PDL1_atezo <- q_syn_T_APC_PDL1_atezo/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_PDL1_atezo_PDL1 <- q_syn_T_APC_PDL1_atezo_PDL1/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_TPDL1 <- q_syn_T_APC_TPDL1/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_TPDL1_atezo <- q_syn_T_APC_TPDL1_atezo/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_TPDL1_atezo_TPDL1 <- q_syn_T_APC_TPDL1_atezo_TPDL1/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_CD28_CD80 <- q_syn_T_APC_CD28_CD80/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_CD28_CD80_CD28 <- q_syn_T_APC_CD28_CD80_CD28/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_CD28_CD86 <- q_syn_T_APC_CD28_CD86/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_CD80_CTLA4 <- q_syn_T_APC_CD80_CTLA4/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_CD80_CTLA4_CD80 <- q_syn_T_APC_CD80_CTLA4_CD80/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_CTLA4_CD80_CTLA4 <- q_syn_T_APC_CTLA4_CD80_CTLA4/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_CD80_CTLA4_CD80_CTLA4 <- q_syn_T_APC_CD80_CTLA4_CD80_CTLA4/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_CD86_CTLA4 <- q_syn_T_APC_CD86_CTLA4/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_CD86_CTLA4_CD86 <- q_syn_T_APC_CD86_CTLA4_CD86/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_TPDL1_CD80 <- q_syn_T_APC_TPDL1_CD80/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_TPDL1_CD80_TPDL1 <- q_syn_T_APC_TPDL1_CD80_TPDL1/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_CD28 <- q_syn_T_APC_CD28/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_CTLA4 <- q_syn_T_APC_CTLA4/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_CD80 <- q_syn_T_APC_CD80/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_CD86 <- q_syn_T_APC_CD86/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_CTLA4_ipi <- q_syn_T_APC_CTLA4_ipi/avogadro_per_nmol/m_syn_T_APC
+    x_syn_T_APC_CTLA4_ipi_CTLA4 <- q_syn_T_APC_CTLA4_ipi_CTLA4/avogadro_per_nmol/m_syn_T_APC
     x_V_1_NabP <- q_V_1_NabP/m_V_1
     x_V_2_NabP <- q_V_2_NabP/m_V_2
     x_V_3_NabP <- q_V_3_NabP/m_V_3
@@ -839,9 +839,9 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     d/dt(q_V_P_nivo) <- v91
     d/dt(q_V_P_atezo) <- v97
     d/dt(q_V_P_ipi) <- v103
-    d/dt(q_V_P_Treg_CTLA4) <- -v163*navg_nmol-v164*navg_nmol
-    d/dt(q_V_P_Treg_CTLA4_ipi) <- v163*navg_nmol-v164*navg_nmol
-    d/dt(q_V_P_Treg_CTLA4_ipi_CTLA4) <- v164*navg_nmol
+    d/dt(q_V_P_Treg_CTLA4) <- -v163*avogadro_per_nmol-v164*avogadro_per_nmol
+    d/dt(q_V_P_Treg_CTLA4_ipi) <- v163*avogadro_per_nmol-v164*avogadro_per_nmol
+    d/dt(q_V_P_Treg_CTLA4_ipi_CTLA4) <- v164*avogadro_per_nmol
     d/dt(q_V_P_ENT) <- v180
     d/dt(q_V_P_Th) <- -v204+v207-v208
     d/dt(q_V_T_C_x) <- -v1+v5+v7+v60+v61+v189+v191+v216
@@ -869,9 +869,9 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     d/dt(q_V_T_nivo) <- v92-v94*vol_V_T
     d/dt(q_V_T_atezo) <- v98-v100*vol_V_T
     d/dt(q_V_T_ipi) <- v104-v106*vol_V_T
-    d/dt(q_V_T_Treg_CTLA4) <- -v161*navg_nmol-v162*navg_nmol
-    d/dt(q_V_T_Treg_CTLA4_ipi) <- v161*navg_nmol-v162*navg_nmol
-    d/dt(q_V_T_Treg_CTLA4_ipi_CTLA4) <- v162*navg_nmol
+    d/dt(q_V_T_Treg_CTLA4) <- -v161*avogadro_per_nmol-v162*avogadro_per_nmol
+    d/dt(q_V_T_Treg_CTLA4_ipi) <- v161*avogadro_per_nmol-v162*avogadro_per_nmol
+    d/dt(q_V_T_Treg_CTLA4_ipi_CTLA4) <- v162*avogadro_per_nmol
     d/dt(q_V_T_MDSC) <- v167+v168-v169
     d/dt(q_V_T_CCL2) <- -v170*vol_V_T+v173
     d/dt(q_V_T_NO) <- -v171*vol_V_T+v174
@@ -905,70 +905,70 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     d/dt(q_V_e_p0) <- v75-v76-v77+v78
     d/dt(q_V_e_P1) <- v84-v85
     d/dt(q_V_e_p1) <- v85-v86-v87+v88
-    d/dt(q_A_e_M1) <- -v70*navg_nmol-v77*navg_nmol+v78*navg_nmol-v87*navg_nmol+v88*navg_nmol
-    d/dt(q_A_e_M1p0) <- v77*navg_nmol-v78*navg_nmol-v80*navg_nmol
-    d/dt(q_A_e_M1p1) <- v87*navg_nmol-v88*navg_nmol-v90*navg_nmol
-    d/dt(q_A_s_M1) <- v70*navg_nmol+v79*navg_nmol+v89*navg_nmol
-    d/dt(q_A_s_M1p0) <- -v79*navg_nmol+v80*navg_nmol
-    d/dt(q_A_s_M1p1) <- -v89*navg_nmol+v90*navg_nmol
-    d/dt(q_syn_T_C1_PD1_PDL1) <- v113*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_PD1_PDL2) <- v114*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_PD1) <- -v113*m_syn_T_C1*navg_nmol-v114*m_syn_T_C1*navg_nmol-v115*m_syn_T_C1*navg_nmol-v116*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_PDL1) <- v109*navg_nmol+v111*m_syn_T_C1*navg_nmol-v113*m_syn_T_C1*navg_nmol-v117*m_syn_T_C1*navg_nmol-v118*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_PDL2) <- v110*navg_nmol+v112*m_syn_T_C1*navg_nmol-v114*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_PD1_nivo) <- v115*m_syn_T_C1*navg_nmol-v116*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_PD1_nivo_PD1) <- v116*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_PDL1_atezo) <- v117*m_syn_T_C1*navg_nmol-v118*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_PDL1_atezo_PDL1) <- v118*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_TPDL1) <- -v131*m_syn_T_C1*navg_nmol-v132*m_syn_T_C1*navg_nmol-v133*m_syn_T_C1*navg_nmol-v134*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_TPDL1_atezo) <- v133*m_syn_T_C1*navg_nmol-v134*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_TPDL1_atezo_TPDL1) <- v134*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_CD28_CD80) <- v119*m_syn_T_C1*navg_nmol-v120*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_CD28_CD80_CD28) <- v120*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_CD28_CD86) <- v121*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_CD80_CTLA4) <- v122*m_syn_T_C1*navg_nmol-v123*m_syn_T_C1*navg_nmol-v125*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_CD80_CTLA4_CD80) <- v125*m_syn_T_C1*navg_nmol-v126*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_CTLA4_CD80_CTLA4) <- v123*m_syn_T_C1*navg_nmol-v124*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_CD80_CTLA4_CD80_CTLA4) <- v124*m_syn_T_C1*navg_nmol+v126*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_CD86_CTLA4) <- v127*m_syn_T_C1*navg_nmol-v128*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_CD86_CTLA4_CD86) <- v128*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_TPDL1_CD80) <- v131*m_syn_T_C1*navg_nmol-v132*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_TPDL1_CD80_TPDL1) <- v132*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_CD28) <- -v119*m_syn_T_C1*navg_nmol-v120*m_syn_T_C1*navg_nmol-v121*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_CTLA4) <- -v122*m_syn_T_C1*navg_nmol-v123*m_syn_T_C1*navg_nmol-v126*m_syn_T_C1*navg_nmol-v127*m_syn_T_C1*navg_nmol-v129*m_syn_T_C1*navg_nmol-v130*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_CD80) <- -v119*m_syn_T_C1*navg_nmol-v122*m_syn_T_C1*navg_nmol-v124*m_syn_T_C1*navg_nmol-v125*m_syn_T_C1*navg_nmol-v131*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_CD86) <- -v121*m_syn_T_C1*navg_nmol-v127*m_syn_T_C1*navg_nmol-v128*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_CTLA4_ipi) <- v129*m_syn_T_C1*navg_nmol-v130*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_C1_CTLA4_ipi_CTLA4) <- v130*m_syn_T_C1*navg_nmol
-    d/dt(q_syn_T_APC_PD1_PDL1) <- v139*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_PD1_PDL2) <- v140*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_PD1) <- -v139*m_syn_T_APC*navg_nmol-v140*m_syn_T_APC*navg_nmol-v141*m_syn_T_APC*navg_nmol-v142*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_PDL1) <- v135*navg_nmol+v137*m_syn_T_APC*navg_nmol-v139*m_syn_T_APC*navg_nmol-v143*m_syn_T_APC*navg_nmol-v144*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_PDL2) <- v136*navg_nmol+v138*m_syn_T_APC*navg_nmol-v140*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_PD1_nivo) <- v141*m_syn_T_APC*navg_nmol-v142*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_PD1_nivo_PD1) <- v142*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_PDL1_atezo) <- v143*m_syn_T_APC*navg_nmol-v144*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_PDL1_atezo_PDL1) <- v144*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_TPDL1) <- -v157*m_syn_T_APC*navg_nmol-v158*m_syn_T_APC*navg_nmol-v159*m_syn_T_APC*navg_nmol-v160*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_TPDL1_atezo) <- v159*m_syn_T_APC*navg_nmol-v160*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_TPDL1_atezo_TPDL1) <- v160*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_CD28_CD80) <- v145*m_syn_T_APC*navg_nmol-v146*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_CD28_CD80_CD28) <- v146*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_CD28_CD86) <- v147*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_CD80_CTLA4) <- v148*m_syn_T_APC*navg_nmol-v149*m_syn_T_APC*navg_nmol-v151*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_CD80_CTLA4_CD80) <- v151*m_syn_T_APC*navg_nmol-v152*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_CTLA4_CD80_CTLA4) <- v149*m_syn_T_APC*navg_nmol-v150*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_CD80_CTLA4_CD80_CTLA4) <- v150*m_syn_T_APC*navg_nmol+v152*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_CD86_CTLA4) <- v153*m_syn_T_APC*navg_nmol-v154*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_CD86_CTLA4_CD86) <- v154*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_TPDL1_CD80) <- v157*m_syn_T_APC*navg_nmol-v158*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_TPDL1_CD80_TPDL1) <- v158*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_CD28) <- -v145*m_syn_T_APC*navg_nmol-v146*m_syn_T_APC*navg_nmol-v147*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_CTLA4) <- -v148*m_syn_T_APC*navg_nmol-v149*m_syn_T_APC*navg_nmol-v152*m_syn_T_APC*navg_nmol-v153*m_syn_T_APC*navg_nmol-v155*m_syn_T_APC*navg_nmol-v156*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_CD80) <- -v145*m_syn_T_APC*navg_nmol-v148*m_syn_T_APC*navg_nmol-v150*m_syn_T_APC*navg_nmol-v151*m_syn_T_APC*navg_nmol-v157*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_CD86) <- -v147*m_syn_T_APC*navg_nmol-v153*m_syn_T_APC*navg_nmol-v154*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_CTLA4_ipi) <- v155*m_syn_T_APC*navg_nmol-v156*m_syn_T_APC*navg_nmol
-    d/dt(q_syn_T_APC_CTLA4_ipi_CTLA4) <- v156*m_syn_T_APC*navg_nmol
+    d/dt(q_A_e_M1) <- -v70*avogadro_per_nmol-v77*avogadro_per_nmol+v78*avogadro_per_nmol-v87*avogadro_per_nmol+v88*avogadro_per_nmol
+    d/dt(q_A_e_M1p0) <- v77*avogadro_per_nmol-v78*avogadro_per_nmol-v80*avogadro_per_nmol
+    d/dt(q_A_e_M1p1) <- v87*avogadro_per_nmol-v88*avogadro_per_nmol-v90*avogadro_per_nmol
+    d/dt(q_A_s_M1) <- v70*avogadro_per_nmol+v79*avogadro_per_nmol+v89*avogadro_per_nmol
+    d/dt(q_A_s_M1p0) <- -v79*avogadro_per_nmol+v80*avogadro_per_nmol
+    d/dt(q_A_s_M1p1) <- -v89*avogadro_per_nmol+v90*avogadro_per_nmol
+    d/dt(q_syn_T_C1_PD1_PDL1) <- v113*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_PD1_PDL2) <- v114*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_PD1) <- -v113*m_syn_T_C1*avogadro_per_nmol-v114*m_syn_T_C1*avogadro_per_nmol-v115*m_syn_T_C1*avogadro_per_nmol-v116*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_PDL1) <- v109*avogadro_per_nmol+v111*m_syn_T_C1*avogadro_per_nmol-v113*m_syn_T_C1*avogadro_per_nmol-v117*m_syn_T_C1*avogadro_per_nmol-v118*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_PDL2) <- v110*avogadro_per_nmol+v112*m_syn_T_C1*avogadro_per_nmol-v114*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_PD1_nivo) <- v115*m_syn_T_C1*avogadro_per_nmol-v116*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_PD1_nivo_PD1) <- v116*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_PDL1_atezo) <- v117*m_syn_T_C1*avogadro_per_nmol-v118*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_PDL1_atezo_PDL1) <- v118*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_TPDL1) <- -v131*m_syn_T_C1*avogadro_per_nmol-v132*m_syn_T_C1*avogadro_per_nmol-v133*m_syn_T_C1*avogadro_per_nmol-v134*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_TPDL1_atezo) <- v133*m_syn_T_C1*avogadro_per_nmol-v134*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_TPDL1_atezo_TPDL1) <- v134*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_CD28_CD80) <- v119*m_syn_T_C1*avogadro_per_nmol-v120*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_CD28_CD80_CD28) <- v120*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_CD28_CD86) <- v121*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_CD80_CTLA4) <- v122*m_syn_T_C1*avogadro_per_nmol-v123*m_syn_T_C1*avogadro_per_nmol-v125*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_CD80_CTLA4_CD80) <- v125*m_syn_T_C1*avogadro_per_nmol-v126*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_CTLA4_CD80_CTLA4) <- v123*m_syn_T_C1*avogadro_per_nmol-v124*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_CD80_CTLA4_CD80_CTLA4) <- v124*m_syn_T_C1*avogadro_per_nmol+v126*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_CD86_CTLA4) <- v127*m_syn_T_C1*avogadro_per_nmol-v128*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_CD86_CTLA4_CD86) <- v128*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_TPDL1_CD80) <- v131*m_syn_T_C1*avogadro_per_nmol-v132*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_TPDL1_CD80_TPDL1) <- v132*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_CD28) <- -v119*m_syn_T_C1*avogadro_per_nmol-v120*m_syn_T_C1*avogadro_per_nmol-v121*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_CTLA4) <- -v122*m_syn_T_C1*avogadro_per_nmol-v123*m_syn_T_C1*avogadro_per_nmol-v126*m_syn_T_C1*avogadro_per_nmol-v127*m_syn_T_C1*avogadro_per_nmol-v129*m_syn_T_C1*avogadro_per_nmol-v130*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_CD80) <- -v119*m_syn_T_C1*avogadro_per_nmol-v122*m_syn_T_C1*avogadro_per_nmol-v124*m_syn_T_C1*avogadro_per_nmol-v125*m_syn_T_C1*avogadro_per_nmol-v131*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_CD86) <- -v121*m_syn_T_C1*avogadro_per_nmol-v127*m_syn_T_C1*avogadro_per_nmol-v128*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_CTLA4_ipi) <- v129*m_syn_T_C1*avogadro_per_nmol-v130*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_C1_CTLA4_ipi_CTLA4) <- v130*m_syn_T_C1*avogadro_per_nmol
+    d/dt(q_syn_T_APC_PD1_PDL1) <- v139*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_PD1_PDL2) <- v140*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_PD1) <- -v139*m_syn_T_APC*avogadro_per_nmol-v140*m_syn_T_APC*avogadro_per_nmol-v141*m_syn_T_APC*avogadro_per_nmol-v142*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_PDL1) <- v135*avogadro_per_nmol+v137*m_syn_T_APC*avogadro_per_nmol-v139*m_syn_T_APC*avogadro_per_nmol-v143*m_syn_T_APC*avogadro_per_nmol-v144*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_PDL2) <- v136*avogadro_per_nmol+v138*m_syn_T_APC*avogadro_per_nmol-v140*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_PD1_nivo) <- v141*m_syn_T_APC*avogadro_per_nmol-v142*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_PD1_nivo_PD1) <- v142*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_PDL1_atezo) <- v143*m_syn_T_APC*avogadro_per_nmol-v144*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_PDL1_atezo_PDL1) <- v144*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_TPDL1) <- -v157*m_syn_T_APC*avogadro_per_nmol-v158*m_syn_T_APC*avogadro_per_nmol-v159*m_syn_T_APC*avogadro_per_nmol-v160*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_TPDL1_atezo) <- v159*m_syn_T_APC*avogadro_per_nmol-v160*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_TPDL1_atezo_TPDL1) <- v160*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_CD28_CD80) <- v145*m_syn_T_APC*avogadro_per_nmol-v146*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_CD28_CD80_CD28) <- v146*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_CD28_CD86) <- v147*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_CD80_CTLA4) <- v148*m_syn_T_APC*avogadro_per_nmol-v149*m_syn_T_APC*avogadro_per_nmol-v151*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_CD80_CTLA4_CD80) <- v151*m_syn_T_APC*avogadro_per_nmol-v152*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_CTLA4_CD80_CTLA4) <- v149*m_syn_T_APC*avogadro_per_nmol-v150*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_CD80_CTLA4_CD80_CTLA4) <- v150*m_syn_T_APC*avogadro_per_nmol+v152*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_CD86_CTLA4) <- v153*m_syn_T_APC*avogadro_per_nmol-v154*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_CD86_CTLA4_CD86) <- v154*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_TPDL1_CD80) <- v157*m_syn_T_APC*avogadro_per_nmol-v158*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_TPDL1_CD80_TPDL1) <- v158*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_CD28) <- -v145*m_syn_T_APC*avogadro_per_nmol-v146*m_syn_T_APC*avogadro_per_nmol-v147*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_CTLA4) <- -v148*m_syn_T_APC*avogadro_per_nmol-v149*m_syn_T_APC*avogadro_per_nmol-v152*m_syn_T_APC*avogadro_per_nmol-v153*m_syn_T_APC*avogadro_per_nmol-v155*m_syn_T_APC*avogadro_per_nmol-v156*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_CD80) <- -v145*m_syn_T_APC*avogadro_per_nmol-v148*m_syn_T_APC*avogadro_per_nmol-v150*m_syn_T_APC*avogadro_per_nmol-v151*m_syn_T_APC*avogadro_per_nmol-v157*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_CD86) <- -v147*m_syn_T_APC*avogadro_per_nmol-v153*m_syn_T_APC*avogadro_per_nmol-v154*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_CTLA4_ipi) <- v155*m_syn_T_APC*avogadro_per_nmol-v156*m_syn_T_APC*avogadro_per_nmol
+    d/dt(q_syn_T_APC_CTLA4_ipi_CTLA4) <- v156*m_syn_T_APC*avogadro_per_nmol
     d/dt(q_V_1_NabP) <- -v186-v187-v188
     d/dt(q_V_2_NabP) <- v186
     d/dt(q_V_3_NabP) <- v187
@@ -978,11 +978,11 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     q_V_C_nT1(0) <- 2274.77477477   # Table S3 (2274.77 cell)
     q_V_P_nT0(0) <- 185344.827586   # Table S3 (185345 cell)
     q_V_P_nT1(0) <- 113738.738739   # Table S3 (113739 cell)
-    q_V_P_Treg_CTLA4(0) <- (treg_ctla4_tot)*m_V_P*navg_nmol   # Table S6 rule 41
+    q_V_P_Treg_CTLA4(0) <- (treg_ctla4_tot)*m_V_P*avogadro_per_nmol   # Table S6 rule 41
     q_V_T_C1(0) <- C1_0   # from initial_tumour_diameter via Eq 2 geometry; see Errata
     q_V_T_P0(0) <- 1e-09*vol_V_T0   # Table S3 (1e-18 molarity)
     q_V_T_P1(0) <- 1e-09*vol_V_T0   # Table S3 (1e-18 molarity)
-    q_V_T_Treg_CTLA4(0) <- (treg_ctla4_tot)*vol_V_T0*navg_nmol   # Table S6 rule 40
+    q_V_T_Treg_CTLA4(0) <- (treg_ctla4_tot)*vol_V_T0*avogadro_per_nmol   # Table S6 rule 40
     q_V_T_K(0) <- 27000   # Table S3 (27000 cell)
     q_V_LN_nT0(0) <- 155.689655172   # Table S3 (155.69 cell)
     q_V_LN_IL2(0) <- 1e-09*m_V_LN   # Table S3 (1e-18 molarity)
@@ -991,28 +991,28 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     q_V_e_p0(0) <- 1e-09*m_V_e   # Table S3 (1e-18 molarity)
     q_V_e_P1(0) <- 1e-09*m_V_e   # Table S3 (1e-18 molarity)
     q_V_e_p1(0) <- 1e-09*m_V_e   # Table S3 (1e-18 molarity)
-    q_A_e_M1(0) <- 0.0362959358945*m_A_e*navg_nmol   # Table S3 (2185.79 molecule/micrometer^2)
-    q_A_e_M1p0(0) <- 1.66053906717e-11*m_A_e*navg_nmol   # Table S3 (1e-06 molecule/micrometer^2)
-    q_A_e_M1p1(0) <- 1.66053906717e-11*m_A_e*navg_nmol   # Table S3 (1e-06 molecule/micrometer^2)
-    q_A_s_M1(0) <- 1.66053906717e-11*m_A_s*navg_nmol   # Table S3 (1e-06 molecule/micrometer^2)
-    q_A_s_M1p0(0) <- 1.66053906717e-11*m_A_s*navg_nmol   # Table S3 (1e-06 molecule/micrometer^2)
-    q_A_s_M1p1(0) <- 1.66053906717e-11*m_A_s*navg_nmol   # Table S3 (1e-06 molecule/micrometer^2)
-    q_syn_T_C1_PD1(0) <- ((t_pd1_total/a_t_cell))*m_syn_T_C1*navg_nmol   # Table S6 rule 16
-    q_syn_T_C1_PDL1(0) <- ((c1_pdl1_base/a_cancer_cell))*m_syn_T_C1*navg_nmol   # Table S6 rule 20
-    q_syn_T_C1_PDL2(0) <- (((c1_pdl1_base*r_pdl2c1)/a_cancer_cell))*m_syn_T_C1*navg_nmol   # Table S6 rule 21
-    q_syn_T_C1_TPDL1(0) <- ((t_pdl1_total/a_t_cell))*m_syn_T_C1*navg_nmol   # Table S6 rule 19
-    q_syn_T_C1_CD28(0) <- ((t_cd28_total/a_t_cell))*m_syn_T_C1*navg_nmol   # Table S6 rule 17
-    q_syn_T_C1_CTLA4(0) <- ((t_ctla4_syn/a_t_cell))*m_syn_T_C1*navg_nmol   # Table S6 rule 18
-    q_syn_T_C1_CD80(0) <- ((c1_cd80_total/a_cancer_cell))*m_syn_T_C1*navg_nmol   # Table S6 rule 24
-    q_syn_T_C1_CD86(0) <- ((c1_cd86_total/a_cancer_cell))*m_syn_T_C1*navg_nmol   # Table S6 rule 25
-    q_syn_T_APC_PD1(0) <- ((t_pd1_total/a_t_cell))*m_syn_T_APC*navg_nmol   # Table S6 rule 28
-    q_syn_T_APC_PDL1(0) <- ((apc_pdl1_base/a_apc))*m_syn_T_APC*navg_nmol   # Table S6 rule 32
-    q_syn_T_APC_PDL2(0) <- (((apc_pdl1_base*r_pdl2apc)/a_apc))*m_syn_T_APC*navg_nmol   # Table S6 rule 33
-    q_syn_T_APC_TPDL1(0) <- ((t_pdl1_total/a_t_cell))*m_syn_T_APC*navg_nmol   # Table S6 rule 31
-    q_syn_T_APC_CD28(0) <- ((t_cd28_total/a_t_cell))*m_syn_T_APC*navg_nmol   # Table S6 rule 29
-    q_syn_T_APC_CTLA4(0) <- ((t_ctla4_syn/a_t_cell))*m_syn_T_APC*navg_nmol   # Table S6 rule 30
-    q_syn_T_APC_CD80(0) <- ((apc_cd80_total/a_apc))*m_syn_T_APC*navg_nmol   # Table S6 rule 36
-    q_syn_T_APC_CD86(0) <- ((apc_cd86_total/a_apc))*m_syn_T_APC*navg_nmol   # Table S6 rule 37
+    q_A_e_M1(0) <- 0.0362959358945*m_A_e*avogadro_per_nmol   # Table S3 (2185.79 molecule/micrometer^2)
+    q_A_e_M1p0(0) <- 1.66053906717e-11*m_A_e*avogadro_per_nmol   # Table S3 (1e-06 molecule/micrometer^2)
+    q_A_e_M1p1(0) <- 1.66053906717e-11*m_A_e*avogadro_per_nmol   # Table S3 (1e-06 molecule/micrometer^2)
+    q_A_s_M1(0) <- 1.66053906717e-11*m_A_s*avogadro_per_nmol   # Table S3 (1e-06 molecule/micrometer^2)
+    q_A_s_M1p0(0) <- 1.66053906717e-11*m_A_s*avogadro_per_nmol   # Table S3 (1e-06 molecule/micrometer^2)
+    q_A_s_M1p1(0) <- 1.66053906717e-11*m_A_s*avogadro_per_nmol   # Table S3 (1e-06 molecule/micrometer^2)
+    q_syn_T_C1_PD1(0) <- ((t_pd1_total/a_t_cell))*m_syn_T_C1*avogadro_per_nmol   # Table S6 rule 16
+    q_syn_T_C1_PDL1(0) <- ((c1_pdl1_base/a_cancer_cell))*m_syn_T_C1*avogadro_per_nmol   # Table S6 rule 20
+    q_syn_T_C1_PDL2(0) <- (((c1_pdl1_base*r_pdl2c1)/a_cancer_cell))*m_syn_T_C1*avogadro_per_nmol   # Table S6 rule 21
+    q_syn_T_C1_TPDL1(0) <- ((t_pdl1_total/a_t_cell))*m_syn_T_C1*avogadro_per_nmol   # Table S6 rule 19
+    q_syn_T_C1_CD28(0) <- ((t_cd28_total/a_t_cell))*m_syn_T_C1*avogadro_per_nmol   # Table S6 rule 17
+    q_syn_T_C1_CTLA4(0) <- ((t_ctla4_syn/a_t_cell))*m_syn_T_C1*avogadro_per_nmol   # Table S6 rule 18
+    q_syn_T_C1_CD80(0) <- ((c1_cd80_total/a_cancer_cell))*m_syn_T_C1*avogadro_per_nmol   # Table S6 rule 24
+    q_syn_T_C1_CD86(0) <- ((c1_cd86_total/a_cancer_cell))*m_syn_T_C1*avogadro_per_nmol   # Table S6 rule 25
+    q_syn_T_APC_PD1(0) <- ((t_pd1_total/a_t_cell))*m_syn_T_APC*avogadro_per_nmol   # Table S6 rule 28
+    q_syn_T_APC_PDL1(0) <- ((apc_pdl1_base/a_apc))*m_syn_T_APC*avogadro_per_nmol   # Table S6 rule 32
+    q_syn_T_APC_PDL2(0) <- (((apc_pdl1_base*r_pdl2apc)/a_apc))*m_syn_T_APC*avogadro_per_nmol   # Table S6 rule 33
+    q_syn_T_APC_TPDL1(0) <- ((t_pdl1_total/a_t_cell))*m_syn_T_APC*avogadro_per_nmol   # Table S6 rule 31
+    q_syn_T_APC_CD28(0) <- ((t_cd28_total/a_t_cell))*m_syn_T_APC*avogadro_per_nmol   # Table S6 rule 29
+    q_syn_T_APC_CTLA4(0) <- ((t_ctla4_syn/a_t_cell))*m_syn_T_APC*avogadro_per_nmol   # Table S6 rule 30
+    q_syn_T_APC_CD80(0) <- ((apc_cd80_total/a_apc))*m_syn_T_APC*avogadro_per_nmol   # Table S6 rule 36
+    q_syn_T_APC_CD86(0) <- ((apc_cd86_total/a_apc))*m_syn_T_APC*avogadro_per_nmol   # Table S6 rule 37
 
     # ---------- reported outputs ----------
     tumour_volume <- vol_V_T                                  # L
@@ -1025,7 +1025,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     MDSC_density <- x_V_T_MDSC/vol_V_T/1000                   # cell/mL
     PDL1_tumour <- x_syn_T_C1_PDL1_total
     Cc_atezo <- x_V_C_atezo                                   # nmol/L
-    bsa_m2 <- BSA/100    # dm^2 -> m^2; nab-paclitaxel is dosed at 100 mg/m2
+    bsa_m2 <- bsa/100    # dm^2 -> m^2; nab-paclitaxel is dosed at 100 mg/m2
     Cc_nabp <- x_V_1_NabP                                     # ug/L
   })
 }

@@ -448,7 +448,7 @@ lhs_u <- function(n) (sample(n) - stats::runif(n)) / n
 r_lnorm <- function(med, sdlog) exp(log(med) + sdlog * stats::qnorm(lhs_u(n_vp)))
 r_lunif <- function(lo, hi) exp(log(lo) + (log(hi) - log(lo)) * lhs_u(n_vp))
 r_unif <- function(lo, hi) lo + (hi - lo) * lhs_u(n_vp)
-navg <- mod$theta[["navg_nmol"]]
+navg <- mod$theta[["avogadro_per_nmol"]]
 # Table S1 values in their tabulated units, converted to the model's base units.
 vp <- data.frame(
   id = seq_len(n_vp),
@@ -473,7 +473,7 @@ vp <- data.frame(
   kcl = r_unif(24.9, 58.9),
   vmax_distribution_nabp = r_unif(190694, 540445) * 24,
   km_distribution_nabp = r_unif(2210, 7910),
-  BSA = r_unif(1.3, 2.4) * 100,                     # m^2 -> dm^2
+  bsa = r_unif(1.3, 2.4) * 100,                     # m^2 -> dm^2
   vol_v_1 = r_unif(13.71, 17.85),
   vol_v_2 = r_unif(1396, 1935),
   vol_v_3 = r_unif(59.8, 99.1),
@@ -508,7 +508,7 @@ assess <- c(seq(0, 392, by = 56), 400) # tumour measured every 8 weeks
 run_arm <- function(atezo_mg, atezo_ii, nabp_mg_m2) {
   ev <- do.call(rbind, lapply(seq_len(nrow(acc)), function(i) {
     rbind(dose_rows(acc$id[i], acc$t_init[i], atezo_mg = atezo_mg, atezo_ii = atezo_ii,
-                    nabp_mg_m2 = nabp_mg_m2, bsa_m2 = vp$BSA[acc$id[i]] / 100),
+                    nabp_mg_m2 = nabp_mg_m2, bsa_m2 = vp$bsa[acc$id[i]] / 100),
           obs_rows(acc$id[i], acc$t_init[i] + assess))
   }))
   solve(ev, params = vp[vp$id %in% acc$id, ])

@@ -134,8 +134,8 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     p_tab <- fixed(243.648); label("Antibody vascular permeability P_mAb (um/day)") # Table S2: 243.6, Fixed; control stream PADC = 243.6480
     d_tab <- fixed(0.011); label("Antibody diffusivity D_mAb (cm^2/day)") # Table S2: 0.011, Fixed
     eps_tab <- fixed(0.24); label("Tumor void fraction for antibody epsilon_mAb (fraction)") # Table S2: 0.24, Fixed
-    rcap <- fixed(8); label("Capillary radius R_cap (um)") # Table S2: 8
-    rkrogh <- fixed(75); label("Krogh cylinder radius R_Krogh (um)") # Table S2: 75
+    r_capillary <- fixed(8); label("Capillary radius R_cap (um)") # Table S2: 8
+    r_krogh <- fixed(75); label("Krogh cylinder radius R_Krogh (um)") # Table S2: 75
     p_dxd <- fixed(21000); label("DXd vascular permeability P_Drug (um/day)") # Table S2: 21000, Fixed
     d_dxd <- fixed(0.25); label("DXd diffusivity D_Drug (cm^2/day)") # Table S2: 0.25, Fixed
     eps_dxd <- fixed(0.44); label("Tumor void fraction for DXd epsilon_Drug (fraction)") # Table S2: 0.44, Fixed
@@ -199,8 +199,8 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
 
     # Exchange rate constants (1/day): vessel-wall permeation (um/day, um) plus
     # surface diffusion (cm^2/day, cm)
-    kexch_tab <- 2 * p_tab * rcap / rkrogh^2 + 6 * d_tab / rtumor^2
-    kexch_dxd <- 2 * p_dxd * rcap / rkrogh^2 + 6 * d_dxd / rtumor^2
+    kexch_tab <- 2 * p_tab * r_capillary / r_krogh^2 + 6 * d_tab / rtumor^2
+    kexch_dxd <- 2 * p_dxd * r_capillary / r_krogh^2 + 6 * d_dxd / rtumor^2
 
     Cc_tab <- central_tab / vc_tab
     Cc_dxd <- central_dxd / vc_dxd

@@ -95,7 +95,7 @@ Betts_2019_pf_06671008_qsp <- function() {
     p_perm     <- fixed(334);    label("Drug permeability into tumor (um/day)")                              # Table II p6
     d_diff     <- fixed(0.022);  label("Drug diffusivity into tumor (cm^2/day)")                             # Table II p6
     void_frac  <- fixed(0.24);   label("Tumor void fraction for drug (unitless)")                            # Table II p6
-    r_cap      <- fixed(8);      label("Capillary radius (um)")                                              # Table II p6
+    r_capillary      <- fixed(8);      label("Capillary radius (um)")                                              # Table II p6
     r_krogh    <- fixed(75);     label("Krogh cylinder radius; average distance between 2 capillaries (um)") # Table II p6
 
     # Receptor densities and internalization (Betts 2019 Table II p6; source refs 17,18 CD3; 15 mPcad)
@@ -176,7 +176,7 @@ Betts_2019_pf_06671008_qsp <- function() {
     # (6 D / Rtumor^2)        units: cm^2/day / cm^2   = 1/day
     # Multiplied by (C1 - C3/eps) [nM] -> nM/day. C3 == state 'tumor'.
     # ============================================================
-    perm_term <- 2.0 * p_perm * r_cap / (r_krogh * r_krogh)              # 1/day
+    perm_term <- 2.0 * p_perm * r_capillary / (r_krogh * r_krogh)              # 1/day
     diff_term <- 6.0 * d_diff / (r_tumor_cm * r_tumor_cm)                # 1/day
     kdisp     <- perm_term + diff_term                                   # 1/day
     tumor_disposition <- kdisp * (central - tumor / void_frac)           # nM/day

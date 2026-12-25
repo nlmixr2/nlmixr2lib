@@ -86,7 +86,7 @@ not report body weights.
 | `dar0` | 4 | Section 2.2 ('average DAR of ~4'); initial condition of Eq 7 |
 | `lcl_mmae`, `lq_mmae` | 18.40, 1.84 L/day/kg | Table 1 (CLDrug, CLDDrug, from ref 11) |
 | `lvc_mmae`, `lvp_mmae` | 0.136, 0.523 L/kg | Table 1 (V1Drug, V2Drug, from ref 11) |
-| `rcap`, `rkrogh` | 8.0, 75.0 um | Table 1 |
+| `r_capillary`, `r_krogh` | 8.0, 75.0 um | Table 1 |
 | `perm`, `perm_mmae` | 334, 21000 um/day | Table 1 (PADC, PDrug) |
 | `dif`, `dif_mmae` | 0.022, 0.25 cm^2/day | Table 1 (DADC, DDrug) |
 | `eps`, `eps_mmae` | 0.24, 0.44 | Table 1 (tumor void fractions) |

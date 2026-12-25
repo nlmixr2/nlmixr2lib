@@ -928,6 +928,7 @@ Goetz_2024_belvarafenib_cobimetinib_nras_qsp <- function() {
     s881 = "CRAF(RBD=1, mek=2, raf=3, rafi=4, S642='p') % CRAF(RBD=5, mek=6, raf=3, rafi=7, S642='p') % ERK(CD=8, phospho='u') % ERK(CD=9, phospho='u') % MEK(Dsite=8, meki=10, phospho='u', raf=2) % MEK(Dsite=9, meki=11, phospho='u', raf=6) % MEKi(mek=10) % MEKi(mek=11) % RAFi(raf=4) % RAFi(raf=7) % RAS(raf=1, state='gtp') % RAS(raf=5, state='gtp')"
   )
   paper_specific_parameters <- c(
+    "avogadro",
     "bind_dusp_perk_dg",
     "bind_dusp_perk_kf",
     "bind_dusp_perk_phi",
@@ -972,7 +973,6 @@ Goetz_2024_belvarafenib_cobimetinib_nras_qsp <- function() {
     "mdusp_eq",
     "meki_0",
     "msynthesize_perk_dusp_kdeg",
-    "n_avogadro",
     "psynthesize_perk_dusp_kdeg",
     "rafi_0",
     "sos1_0",
@@ -1017,7 +1017,7 @@ Goetz_2024_belvarafenib_cobimetinib_nras_qsp <- function() {
   )
 
   ini({
-    n_avogadro <- fixed(6.02214076e+23); label("Avogadro constant used to convert molecules per cell to uM (1/mol)") # model file default (MARM2_NRAS_Q61_No_RTK.py)
+    avogadro <- fixed(6.02214076e+23); label("Avogadro constant used to convert molecules per cell to uM (1/mol)") # model file default (MARM2_NRAS_Q61_No_RTK.py)
     volume <- fixed(1e-12); label("Cell volume used to convert molecules per cell to uM (L)") # model file default (MARM2_NRAS_Q61_No_RTK.py)
     rafi_0 <- fixed(0.0); label("Free belvarafenib concentration clamped in the cell from time 0 (uM)") # drug-free default; set per condition (Methods 2.6)
     meki_0 <- fixed(0.0); label("Free cobimetinib concentration clamped in the cell from time 0 (uM)") # drug-free default; set per condition (Methods 2.6)
@@ -1084,7 +1084,7 @@ Goetz_2024_belvarafenib_cobimetinib_nras_qsp <- function() {
     Ea0_bind_MEK_uERK <- -bind_mek_uerk_dg*bind_mek_uerk_phi - log(bind_mek_uerk_kf)
     Ea0_bind_DUSP_pERK <- -bind_dusp_perk_dg*bind_dusp_perk_phi - log(bind_dusp_perk_kf)
     msynthesize_pERK_DUSP_kbase <- mdusp_eq*psynthesize_perk_dusp_kdeg
-    psynthesize_pERK_DUSP_kbase <- 1000000*dusp_eq*psynthesize_perk_dusp_kdeg/(n_avogadro*mdusp_eq*volume)
+    psynthesize_pERK_DUSP_kbase <- 1000000*dusp_eq*psynthesize_perk_dusp_kdeg/(avogadro*mdusp_eq*volume)
     psynthesize_pERK_DUSP_ksyn <- psynthesize_pERK_DUSP_kbase
     bind_SOS1_RAS_kr <- bind_sos1_ras_kf*exp(bind_sos1_ras_dg)
     catalyze_PP2A_MEK_u_kcat <- catalyze_pp2a_mek_u_kcatr*catalyze_raf_rafrafinone_mek_p_kcat
@@ -1092,11 +1092,11 @@ Goetz_2024_belvarafenib_cobimetinib_nras_qsp <- function() {
     catalyze_phosphatase_CRAF_uS642_kcat <- catalyze_perk_craf_ps642_kcat*catalyze_phosphatase_craf_us642_kcatr
     catalyze_phosphatase_SOS1_uS1134_kcat <- catalyze_perk_sos1_ps1134_kcat*catalyze_phosphatase_sos1_us1134_kcatr
     catalyze_NF1_RAS_gdp_kcat <- catalyze_nf1_ras_gdp_kcatr*catalyze_sos1_ras_gtp_kcat
-    initCRAF <- 1000000*craf_0/(n_avogadro*volume)
-    initRAS <- 1000000*ras_0/(n_avogadro*volume)
-    initMEK <- 1000000*mek_0/(n_avogadro*volume)
-    initERK <- 1000000*erk_0/(n_avogadro*volume)
-    initSOS1 <- 1000000*sos1_0/(n_avogadro*volume)
+    initCRAF <- 1000000*craf_0/(avogadro*volume)
+    initRAS <- 1000000*ras_0/(avogadro*volume)
+    initMEK <- 1000000*mek_0/(avogadro*volume)
+    initERK <- 1000000*erk_0/(avogadro*volume)
+    initSOS1 <- 1000000*sos1_0/(avogadro*volume)
     kf1 <- exp(-Ea0_bind_RAF_RAF - bind_raf_raf_dg*bind_raf_raf_phi) # forward rate constant of rule CRAF_and_CRAF_bind_and_dissociate, energy-pattern case 1
     kf2 <- exp(-Ea0_bind_RAFi_RAF - bind_rafi_raf_dg*bind_rafi_raf_phi) # forward rate constant of rule RAFi_and_CRAF_bind_and_dissociate, energy-pattern case 1
     kf3 <- exp(-Ea0_bind_CRAF_uMEK - bind_raf_umek_dg*bind_raf_umek_phi) # forward rate constant of rule CRAF_and_uMEK_bind_and_dissociate, energy-pattern case 1

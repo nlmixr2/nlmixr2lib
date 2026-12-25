@@ -167,7 +167,7 @@ Morrissey_2019_atezolizumab_os <- function() {
     # standard deviation of log(OS)'. A parametric multivariate regression
     # whose scale is the SD of log(OS) is the log-normal accelerated-failure-
     # time model: log(T) = mu + sigma * epsilon with epsilon ~ N(0, 1).
-    ltmed0 <- 2.946
+    lt_median <- 2.946
     label("Intercept: log median OS with every covariate term at zero (day)") # Table S2 'Intercept' 2.946 (SE 0.3142)
 
     e_tumtpbladder_tmed <- -0.1661
@@ -199,7 +199,7 @@ Morrissey_2019_atezolizumab_os <- function() {
   })
   model({
     # Log-normal AFT location: exp(mu_logt) is the median survival time.
-    mu_logt <- ltmed0 +
+    mu_logt <- lt_median +
       e_tumtpbladder_tmed * TUMTP_BLADDER +
       e_logkg_tmed * log(KG) +
       e_ecogge1_tmed * ECOG_GE1 +

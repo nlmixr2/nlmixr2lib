@@ -154,8 +154,8 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
     leps <- fixed(log(0.44)); label("Tumor fraction accessible by free PTX EPTX (unitless)") # Table 1: 0.44, literature [31,33]
 
     # Krogh-cylinder geometry, fixed (Table 1; control stream $PK)
-    lrkrogh <- fixed(log(0.0008)); label("Inter-capillary (Krogh) distance Rkrogh, as coded (cm)") # Table 1: 0.0008; control stream RKROGH = 0.0008
-    lrcap <- fixed(log(0.0075)); label("Tumor capillary radius Rcap, as coded (cm)") # Table 1: 0.0075; control stream RCAP = 0.0075
+    lr_krogh <- fixed(log(0.0008)); label("Inter-capillary (Krogh) distance Rkrogh, as coded (cm)") # Table 1: 0.0008; control stream RKROGH = 0.0008
+    lr_capillary <- fixed(log(0.0075)); label("Tumor capillary radius Rcap, as coded (cm)") # Table 1: 0.0075; control stream RCAP = 0.0075
 
     # IIV on baseline (Table 2 BSV CV% read as 100 * omega, the convention of Table 1)
     etalrbase ~ 0.929 # Table 2: 'etaTVBL' 96.4% (9%) -> 0.964^2
@@ -206,8 +206,8 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
     perm <- exp(lperm)
     dif <- exp(ldif)
     eps <- exp(leps)
-    rkrogh <- exp(lrkrogh)
-    rcap <- exp(lrcap)
+    r_krogh <- exp(lr_krogh)
+    r_capillary <- exp(lr_capillary)
 
     # Tumor volume (mL) and radius (cm) follow the predicted bioluminescence.
     # The control stream floors a non-positive TV at 0.001, so VT jumps from
@@ -218,8 +218,8 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
     rtumor <- vtumor^(1 / 3) / 1.6
 
     # Vascular (2 P Rcap / Rkrogh^2) plus surface (6 D / Rtumor^2) exchange, 1/h
-    kx_np <- 2 * perm_np * rcap / (rkrogh * rkrogh) + 6 * dif_np / (rtumor * rtumor)
-    kx <- 2 * perm * rcap / (rkrogh * rkrogh) + 6 * dif / (rtumor * rtumor)
+    kx_np <- 2 * perm_np * r_capillary / (r_krogh * r_krogh) + 6 * dif_np / (rtumor * rtumor)
+    kx <- 2 * perm * r_capillary / (r_krogh * r_krogh) + 6 * dif / (rtumor * rtumor)
 
     cc_np <- central_np / vc_np
     ct_np <- tumor_ptx_np / vtumor

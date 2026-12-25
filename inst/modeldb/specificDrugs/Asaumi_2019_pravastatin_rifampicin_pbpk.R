@@ -352,7 +352,7 @@ Asaumi_2019_pravastatin_rifampicin_pbpk <- function() {
     label("Pravastatin beta, rate-determining fraction of hepatic clearance (unitless)") # Table 1 Pravastatin beta 0.2/0.5/0.8 (sensitivity values); 0.2 used here
     gamma <- fixed(0.242)
     label("Pravastatin gamma = PSdif,inf / PSdif,eff (unitless)") # Table 1 Pravastatin gamma 0.242
-    fbile <- fixed(0.984)
+    f_bile <- fixed(0.984)
     label("Pravastatin fraction of hepatocyte elimination that is biliary excretion (unitless)") # Table 1 Pravastatin fbile 0.984
     f_oatp1b <- fixed(1)
     label("Pravastatin fraction of active hepatic uptake mediated by OATP1B (unitless)") # Methods: 'f OATP1B values were set to be unity'
@@ -499,8 +499,8 @@ Asaumi_2019_pravastatin_rifampicin_pbpk <- function() {
     ps_dif_inf <- rdif / (1 + rdif) * cl_int_all / beta
     ps_dif_eff <- rdif / (1 + rdif) * cl_int_all / beta / gamma
     cl_int_h <- rdif / (1 + rdif) * cl_int_all / (1 - beta) / gamma
-    cl_int_bile <- cl_int_h * fbile
-    cl_int_met <- cl_int_h * (1 - fbile)
+    cl_int_bile <- cl_int_h * f_bile
+    cl_int_met <- cl_int_h * (1 - f_bile)
     upt1 <- fb * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver1 - 1)) / (1 + fb_rif * is_liver1_rif / ki_oatp_rif) + ps_dif_inf) * is_liver1
     eff1 <- fh * ps_dif_eff * int_liver1
     mrp2_1 <- 1 / (1 + fh_rif * int_liver1_rif / ki_mrp2_rif)

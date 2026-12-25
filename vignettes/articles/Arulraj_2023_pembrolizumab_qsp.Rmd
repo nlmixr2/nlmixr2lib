@@ -342,7 +342,7 @@ sampling script. All other parameters keep their Data S1 values. The primary
 tumour is resected (no cancer cells), as in the virtual trial.
 
 ```{r typical_params}
-navg <- th[["navg_nmol"]]
+navg <- th[["avogadro_per_nmol"]]
 area <- 1 / (navg * 1e-10) # molecule/um^2 -> nmol/dm^2
 # Centre of each sampled distribution (PSA_param_in_TNBC_w60_vct.m), in the
 # model's base units.

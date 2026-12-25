@@ -4910,7 +4910,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     vol_syn_m_c_ln1 <- fixed(3.780000000000001e-09); label("Capacity of compartment syn_M_C_Ln1: synapse compartment between macrophage and cancer cell (Jansson 2005, PMID: 16034096) in lung metastatic tumor 1 (dm^2)")  # Data S1 Compartments (syn_M_C_Ln1 = 37.8 micrometer^2)
     vol_syn_m_c_ln2 <- fixed(3.780000000000001e-09); label("Capacity of compartment syn_M_C_Ln2: synapse compartment between macrophage and cancer cell (Jansson 2005, PMID: 16034096) in lung metastatic tumor 2 (dm^2)")  # Data S1 Compartments (syn_M_C_Ln2 = 37.8 micrometer^2)
     vol_syn_m_c_other <- fixed(3.780000000000001e-09); label("Capacity of compartment syn_M_C_other: synapse compartment between macrophage and cancer cell (Jansson 2005, PMID: 16034096) in other metastatic tumor (dm^2)")  # Data S1 Compartments (syn_M_C_other = 37.8 micrometer^2)
-    navg_nmol <- fixed(602214076000000); label("Avogadro constant expressed per nanomole (molecule/nmol)")  # SI-defined constant; converts the molecule-based units of Data S1 to nmol
+    avogadro_per_nmol <- fixed(602214076000000); label("Avogadro constant expressed per nanomole (molecule/nmol)")  # SI-defined constant; converts the molecule-based units of Data S1 to nmol
     k_floor_reset <- fixed(1000); label("Rate of the fast drain that stands in for the cancer-cell and carrying-capacity reset events (1/day)")  # encoding device for Data S1 Events 42-65 (see the article, Assumptions)
     init_rules <- fixed(1); label("Switch for the initial-assignment rules and parameter-dependent initial amounts: 1 applies them at time 0, 0 keeps the states passed as inits (unitless)")  # encoding device for the authors' restart of the treatment run with initial-assignment rules inactive (QSP-mets simbio_init.m; see the article, Assumptions)
     k_floor_arm <- fixed(10); label("Charge and discharge rate of the armed states of the reset events (1/day)")  # encoding device for Data S1 Events 42-65 (see the article, Assumptions)
@@ -5557,86 +5557,86 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     c_A_e_other_M1(0) <- 2185.792349726776   # Data S1 Species (A_e_other.M1 InitialAmount = 2185.792349726776 molecule/micrometer^2)
     c_A_s_other_M1(0) <- 1e-06   # Data S1 Species (A_s_other.M1 InitialAmount = 1e-06 molecule/micrometer^2)
     if (init_rules == 1) {
-      c_syn_T_C1_PD1(0) <- (t_pd1_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 142 (initial assignment): syn_T_C1.PD1 = T_PD1_total /A_Tcell
-      c_syn_T_C1_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 146 (initial assignment): syn_T_C1.PDL1 = C1_PDL1_base /A_cell
-      c_syn_T_C1_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 147 (initial assignment): syn_T_C1.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell
-      c_syn_T_C1_TPDL1(0) <- (t_pdl1_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 145 (initial assignment): syn_T_C1.TPDL1 = T_PDL1_total /A_Tcell
-      c_syn_T_C1_CD28(0) <- (t_cd28_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 143 (initial assignment): syn_T_C1.CD28 = T_CD28_total /A_Tcell
-      c_syn_T_C1_CTLA4(0) <- (t_ctla4_syn/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 144 (initial assignment): syn_T_C1.CTLA4 = T_CTLA4_syn /A_Tcell
-      c_syn_T_C1_CD80(0) <- (c1_cd80_total/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 150 (initial assignment): syn_T_C1.CD80 = C1_CD80_total /A_cell
-      c_syn_T_C1_CD86(0) <- (c1_cd86_total/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 151 (initial assignment): syn_T_C1.CD86 = C1_CD86_total /A_cell
-      c_syn_T_C1_Ln1_PD1(0) <- (t_pd1_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 154 (initial assignment): syn_T_C1_Ln1.PD1 = T_PD1_total /A_Tcell
-      c_syn_T_C1_Ln1_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 158 (initial assignment): syn_T_C1_Ln1.PDL1 = C1_PDL1_base /A_cell
-      c_syn_T_C1_Ln1_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 159 (initial assignment): syn_T_C1_Ln1.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell
-      c_syn_T_C1_Ln1_TPDL1(0) <- (t_pdl1_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 157 (initial assignment): syn_T_C1_Ln1.TPDL1 = T_PDL1_total /A_Tcell
-      c_syn_T_C1_Ln1_CD28(0) <- (t_cd28_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 155 (initial assignment): syn_T_C1_Ln1.CD28 = T_CD28_total /A_Tcell
-      c_syn_T_C1_Ln1_CTLA4(0) <- (t_ctla4_syn/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 156 (initial assignment): syn_T_C1_Ln1.CTLA4 = T_CTLA4_syn /A_Tcell
-      c_syn_T_C1_Ln1_CD80(0) <- (c1_cd80_total/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 162 (initial assignment): syn_T_C1_Ln1.CD80 = C1_CD80_total /A_cell
-      c_syn_T_C1_Ln1_CD86(0) <- (c1_cd86_total/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 163 (initial assignment): syn_T_C1_Ln1.CD86 = C1_CD86_total /A_cell
-      c_syn_T_C1_Ln2_PD1(0) <- (t_pd1_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 166 (initial assignment): syn_T_C1_Ln2.PD1 = T_PD1_total /A_Tcell
-      c_syn_T_C1_Ln2_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 170 (initial assignment): syn_T_C1_Ln2.PDL1 = C1_PDL1_base /A_cell
-      c_syn_T_C1_Ln2_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 171 (initial assignment): syn_T_C1_Ln2.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell
-      c_syn_T_C1_Ln2_TPDL1(0) <- (t_pdl1_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 169 (initial assignment): syn_T_C1_Ln2.TPDL1 = T_PDL1_total /A_Tcell
-      c_syn_T_C1_Ln2_CD28(0) <- (t_cd28_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 167 (initial assignment): syn_T_C1_Ln2.CD28 = T_CD28_total /A_Tcell
-      c_syn_T_C1_Ln2_CTLA4(0) <- (t_ctla4_syn/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 168 (initial assignment): syn_T_C1_Ln2.CTLA4 = T_CTLA4_syn /A_Tcell
-      c_syn_T_C1_Ln2_CD80(0) <- (c1_cd80_total/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 174 (initial assignment): syn_T_C1_Ln2.CD80 = C1_CD80_total /A_cell
-      c_syn_T_C1_Ln2_CD86(0) <- (c1_cd86_total/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 175 (initial assignment): syn_T_C1_Ln2.CD86 = C1_CD86_total /A_cell
-      c_syn_T_C1_other_PD1(0) <- (t_pd1_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 178 (initial assignment): syn_T_C1_other.PD1 = T_PD1_total /A_Tcell
-      c_syn_T_C1_other_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 182 (initial assignment): syn_T_C1_other.PDL1 = C1_PDL1_base /A_cell
-      c_syn_T_C1_other_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 183 (initial assignment): syn_T_C1_other.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell
-      c_syn_T_C1_other_TPDL1(0) <- (t_pdl1_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 181 (initial assignment): syn_T_C1_other.TPDL1 = T_PDL1_total /A_Tcell
-      c_syn_T_C1_other_CD28(0) <- (t_cd28_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 179 (initial assignment): syn_T_C1_other.CD28 = T_CD28_total /A_Tcell
-      c_syn_T_C1_other_CTLA4(0) <- (t_ctla4_syn/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 180 (initial assignment): syn_T_C1_other.CTLA4 = T_CTLA4_syn /A_Tcell
-      c_syn_T_C1_other_CD80(0) <- (c1_cd80_total/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 186 (initial assignment): syn_T_C1_other.CD80 = C1_CD80_total /A_cell
-      c_syn_T_C1_other_CD86(0) <- (c1_cd86_total/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 187 (initial assignment): syn_T_C1_other.CD86 = C1_CD86_total /A_cell
-      c_syn_T_APC_PD1(0) <- (t_pd1_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 190 (initial assignment): syn_T_APC.PD1 = T_PD1_total /A_Tcell
-      c_syn_T_APC_PDL1(0) <- (apc_pdl1_base/a_apc)*(navg_nmol*1e-10)   # Data S1 Rules row 194 (initial assignment): syn_T_APC.PDL1 = APC_PDL1_base /A_APC
-      c_syn_T_APC_PDL2(0) <- (apc_pdl1_base*r_pdl2apc/a_apc)*(navg_nmol*1e-10)   # Data S1 Rules row 195 (initial assignment): syn_T_APC.PDL2 = APC_PDL1_base*r_PDL2APC /A_APC
-      c_syn_T_APC_TPDL1(0) <- (t_pdl1_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 193 (initial assignment): syn_T_APC.TPDL1 = T_PDL1_total /A_Tcell
-      c_syn_T_APC_CD28(0) <- (t_cd28_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 191 (initial assignment): syn_T_APC.CD28 = T_CD28_total /A_Tcell
-      c_syn_T_APC_CTLA4(0) <- (t_ctla4_syn/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 192 (initial assignment): syn_T_APC.CTLA4 = T_CTLA4_syn /A_Tcell
-      c_syn_T_APC_CD80(0) <- (apc_cd80_total/a_apc)*(navg_nmol*1e-10)   # Data S1 Rules row 198 (initial assignment): syn_T_APC.CD80 = APC_CD80_total /A_APC
-      c_syn_T_APC_CD86(0) <- (apc_cd86_total/a_apc)*(navg_nmol*1e-10)   # Data S1 Rules row 199 (initial assignment): syn_T_APC.CD86 = APC_CD86_total /A_APC
-      c_syn_T_APC_Ln1_PD1(0) <- (t_pd1_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 202 (initial assignment): syn_T_APC_Ln1.PD1 = T_PD1_total /A_Tcell
-      c_syn_T_APC_Ln1_PDL1(0) <- (apc_pdl1_base/a_apc)*(navg_nmol*1e-10)   # Data S1 Rules row 206 (initial assignment): syn_T_APC_Ln1.PDL1 = APC_PDL1_base /A_APC
-      c_syn_T_APC_Ln1_PDL2(0) <- (apc_pdl1_base*r_pdl2apc/a_apc)*(navg_nmol*1e-10)   # Data S1 Rules row 207 (initial assignment): syn_T_APC_Ln1.PDL2 = APC_PDL1_base*r_PDL2APC /A_APC
-      c_syn_T_APC_Ln1_TPDL1(0) <- (t_pdl1_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 205 (initial assignment): syn_T_APC_Ln1.TPDL1 = T_PDL1_total /A_Tcell
-      c_syn_T_APC_Ln1_CD28(0) <- (t_cd28_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 203 (initial assignment): syn_T_APC_Ln1.CD28 = T_CD28_total /A_Tcell
-      c_syn_T_APC_Ln1_CTLA4(0) <- (t_ctla4_syn/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 204 (initial assignment): syn_T_APC_Ln1.CTLA4 = T_CTLA4_syn /A_Tcell
-      c_syn_T_APC_Ln1_CD80(0) <- (apc_cd80_total/a_apc)*(navg_nmol*1e-10)   # Data S1 Rules row 210 (initial assignment): syn_T_APC_Ln1.CD80 = APC_CD80_total /A_APC
-      c_syn_T_APC_Ln1_CD86(0) <- (apc_cd86_total/a_apc)*(navg_nmol*1e-10)   # Data S1 Rules row 211 (initial assignment): syn_T_APC_Ln1.CD86 = APC_CD86_total /A_APC
-      c_syn_T_APC_Ln2_PD1(0) <- (t_pd1_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 214 (initial assignment): syn_T_APC_Ln2.PD1 = T_PD1_total /A_Tcell
-      c_syn_T_APC_Ln2_PDL1(0) <- (apc_pdl1_base/a_apc)*(navg_nmol*1e-10)   # Data S1 Rules row 218 (initial assignment): syn_T_APC_Ln2.PDL1 = APC_PDL1_base /A_APC
-      c_syn_T_APC_Ln2_PDL2(0) <- (apc_pdl1_base*r_pdl2apc/a_apc)*(navg_nmol*1e-10)   # Data S1 Rules row 219 (initial assignment): syn_T_APC_Ln2.PDL2 = APC_PDL1_base*r_PDL2APC /A_APC
-      c_syn_T_APC_Ln2_TPDL1(0) <- (t_pdl1_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 217 (initial assignment): syn_T_APC_Ln2.TPDL1 = T_PDL1_total /A_Tcell
-      c_syn_T_APC_Ln2_CD28(0) <- (t_cd28_total/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 215 (initial assignment): syn_T_APC_Ln2.CD28 = T_CD28_total /A_Tcell
-      c_syn_T_APC_Ln2_CTLA4(0) <- (t_ctla4_syn/a_t_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 216 (initial assignment): syn_T_APC_Ln2.CTLA4 = T_CTLA4_syn /A_Tcell
-      c_syn_T_APC_Ln2_CD80(0) <- (apc_cd80_total/a_apc)*(navg_nmol*1e-10)   # Data S1 Rules row 222 (initial assignment): syn_T_APC_Ln2.CD80 = APC_CD80_total /A_APC
-      c_syn_T_APC_Ln2_CD86(0) <- (apc_cd86_total/a_apc)*(navg_nmol*1e-10)   # Data S1 Rules row 223 (initial assignment): syn_T_APC_Ln2.CD86 = APC_CD86_total /A_APC
-      c_syn_M_C_CD47(0) <- (c_cd47)*(navg_nmol*1e-10)   # Data S1 Rules row 260 (initial assignment): syn_M_C.CD47 = C_CD47
-      c_syn_M_C_SIRPa(0) <- (m_sirpa)*(navg_nmol*1e-10)   # Data S1 Rules row 254 (initial assignment): syn_M_C.SIRPa = M_SIRPa
-      c_syn_M_C_PD1(0) <- (m_pd1_total/a_macrophage)*(navg_nmol*1e-10)   # Data S1 Rules row 253 (initial assignment): syn_M_C.PD1 = M_PD1_total /A_Mcell
-      c_syn_M_C_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 256 (initial assignment): syn_M_C.PDL1 = C1_PDL1_base /A_cell
-      c_syn_M_C_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 257 (initial assignment): syn_M_C.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell
-      c_syn_M_C_CD80(0) <- (c1_cd80_total/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 255 (initial assignment): syn_M_C.CD80 = C1_CD80_total/A_cell
-      c_syn_M_C_Ln1_CD47(0) <- (c_cd47)*(navg_nmol*1e-10)   # Data S1 Rules row 271 (initial assignment): syn_M_C_Ln1.CD47 = C_CD47
-      c_syn_M_C_Ln1_SIRPa(0) <- (m_sirpa)*(navg_nmol*1e-10)   # Data S1 Rules row 265 (initial assignment): syn_M_C_Ln1.SIRPa = M_SIRPa
-      c_syn_M_C_Ln1_PD1(0) <- (m_pd1_total/a_macrophage)*(navg_nmol*1e-10)   # Data S1 Rules row 264 (initial assignment): syn_M_C_Ln1.PD1 = M_PD1_total /A_Mcell
-      c_syn_M_C_Ln1_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 267 (initial assignment): syn_M_C_Ln1.PDL1 = C1_PDL1_base /A_cell
-      c_syn_M_C_Ln1_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 268 (initial assignment): syn_M_C_Ln1.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell
-      c_syn_M_C_Ln1_CD80(0) <- (c1_cd80_total/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 266 (initial assignment): syn_M_C_Ln1.CD80 = C1_CD80_total/A_cell
-      c_syn_M_C_Ln2_CD47(0) <- (c_cd47)*(navg_nmol*1e-10)   # Data S1 Rules row 282 (initial assignment): syn_M_C_Ln2.CD47 = C_CD47
-      c_syn_M_C_Ln2_SIRPa(0) <- (m_sirpa)*(navg_nmol*1e-10)   # Data S1 Rules row 276 (initial assignment): syn_M_C_Ln2.SIRPa = M_SIRPa
-      c_syn_M_C_Ln2_PD1(0) <- (m_pd1_total/a_macrophage)*(navg_nmol*1e-10)   # Data S1 Rules row 275 (initial assignment): syn_M_C_Ln2.PD1 = M_PD1_total /A_Mcell
-      c_syn_M_C_Ln2_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 278 (initial assignment): syn_M_C_Ln2.PDL1 = C1_PDL1_base /A_cell
-      c_syn_M_C_Ln2_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 279 (initial assignment): syn_M_C_Ln2.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell
-      c_syn_M_C_Ln2_CD80(0) <- (c1_cd80_total/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 277 (initial assignment): syn_M_C_Ln2.CD80 = C1_CD80_total/A_cell
-      c_syn_M_C_other_CD47(0) <- (c_cd47)*(navg_nmol*1e-10)   # Data S1 Rules row 293 (initial assignment): syn_M_C_other.CD47 = C_CD47
-      c_syn_M_C_other_SIRPa(0) <- (m_sirpa)*(navg_nmol*1e-10)   # Data S1 Rules row 287 (initial assignment): syn_M_C_other.SIRPa = M_SIRPa
-      c_syn_M_C_other_PD1(0) <- (m_pd1_total/a_macrophage)*(navg_nmol*1e-10)   # Data S1 Rules row 286 (initial assignment): syn_M_C_other.PD1 = M_PD1_total /A_Mcell
-      c_syn_M_C_other_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 289 (initial assignment): syn_M_C_other.PDL1 = C1_PDL1_base /A_cell
-      c_syn_M_C_other_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 290 (initial assignment): syn_M_C_other.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell
-      c_syn_M_C_other_CD80(0) <- (c1_cd80_total/a_cancer_cell)*(navg_nmol*1e-10)   # Data S1 Rules row 288 (initial assignment): syn_M_C_other.CD80 = C1_CD80_total/A_cell
+      c_syn_T_C1_PD1(0) <- (t_pd1_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 142 (initial assignment): syn_T_C1.PD1 = T_PD1_total /A_Tcell
+      c_syn_T_C1_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 146 (initial assignment): syn_T_C1.PDL1 = C1_PDL1_base /A_cell
+      c_syn_T_C1_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 147 (initial assignment): syn_T_C1.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell
+      c_syn_T_C1_TPDL1(0) <- (t_pdl1_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 145 (initial assignment): syn_T_C1.TPDL1 = T_PDL1_total /A_Tcell
+      c_syn_T_C1_CD28(0) <- (t_cd28_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 143 (initial assignment): syn_T_C1.CD28 = T_CD28_total /A_Tcell
+      c_syn_T_C1_CTLA4(0) <- (t_ctla4_syn/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 144 (initial assignment): syn_T_C1.CTLA4 = T_CTLA4_syn /A_Tcell
+      c_syn_T_C1_CD80(0) <- (c1_cd80_total/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 150 (initial assignment): syn_T_C1.CD80 = C1_CD80_total /A_cell
+      c_syn_T_C1_CD86(0) <- (c1_cd86_total/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 151 (initial assignment): syn_T_C1.CD86 = C1_CD86_total /A_cell
+      c_syn_T_C1_Ln1_PD1(0) <- (t_pd1_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 154 (initial assignment): syn_T_C1_Ln1.PD1 = T_PD1_total /A_Tcell
+      c_syn_T_C1_Ln1_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 158 (initial assignment): syn_T_C1_Ln1.PDL1 = C1_PDL1_base /A_cell
+      c_syn_T_C1_Ln1_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 159 (initial assignment): syn_T_C1_Ln1.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell
+      c_syn_T_C1_Ln1_TPDL1(0) <- (t_pdl1_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 157 (initial assignment): syn_T_C1_Ln1.TPDL1 = T_PDL1_total /A_Tcell
+      c_syn_T_C1_Ln1_CD28(0) <- (t_cd28_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 155 (initial assignment): syn_T_C1_Ln1.CD28 = T_CD28_total /A_Tcell
+      c_syn_T_C1_Ln1_CTLA4(0) <- (t_ctla4_syn/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 156 (initial assignment): syn_T_C1_Ln1.CTLA4 = T_CTLA4_syn /A_Tcell
+      c_syn_T_C1_Ln1_CD80(0) <- (c1_cd80_total/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 162 (initial assignment): syn_T_C1_Ln1.CD80 = C1_CD80_total /A_cell
+      c_syn_T_C1_Ln1_CD86(0) <- (c1_cd86_total/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 163 (initial assignment): syn_T_C1_Ln1.CD86 = C1_CD86_total /A_cell
+      c_syn_T_C1_Ln2_PD1(0) <- (t_pd1_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 166 (initial assignment): syn_T_C1_Ln2.PD1 = T_PD1_total /A_Tcell
+      c_syn_T_C1_Ln2_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 170 (initial assignment): syn_T_C1_Ln2.PDL1 = C1_PDL1_base /A_cell
+      c_syn_T_C1_Ln2_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 171 (initial assignment): syn_T_C1_Ln2.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell
+      c_syn_T_C1_Ln2_TPDL1(0) <- (t_pdl1_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 169 (initial assignment): syn_T_C1_Ln2.TPDL1 = T_PDL1_total /A_Tcell
+      c_syn_T_C1_Ln2_CD28(0) <- (t_cd28_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 167 (initial assignment): syn_T_C1_Ln2.CD28 = T_CD28_total /A_Tcell
+      c_syn_T_C1_Ln2_CTLA4(0) <- (t_ctla4_syn/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 168 (initial assignment): syn_T_C1_Ln2.CTLA4 = T_CTLA4_syn /A_Tcell
+      c_syn_T_C1_Ln2_CD80(0) <- (c1_cd80_total/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 174 (initial assignment): syn_T_C1_Ln2.CD80 = C1_CD80_total /A_cell
+      c_syn_T_C1_Ln2_CD86(0) <- (c1_cd86_total/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 175 (initial assignment): syn_T_C1_Ln2.CD86 = C1_CD86_total /A_cell
+      c_syn_T_C1_other_PD1(0) <- (t_pd1_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 178 (initial assignment): syn_T_C1_other.PD1 = T_PD1_total /A_Tcell
+      c_syn_T_C1_other_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 182 (initial assignment): syn_T_C1_other.PDL1 = C1_PDL1_base /A_cell
+      c_syn_T_C1_other_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 183 (initial assignment): syn_T_C1_other.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell
+      c_syn_T_C1_other_TPDL1(0) <- (t_pdl1_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 181 (initial assignment): syn_T_C1_other.TPDL1 = T_PDL1_total /A_Tcell
+      c_syn_T_C1_other_CD28(0) <- (t_cd28_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 179 (initial assignment): syn_T_C1_other.CD28 = T_CD28_total /A_Tcell
+      c_syn_T_C1_other_CTLA4(0) <- (t_ctla4_syn/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 180 (initial assignment): syn_T_C1_other.CTLA4 = T_CTLA4_syn /A_Tcell
+      c_syn_T_C1_other_CD80(0) <- (c1_cd80_total/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 186 (initial assignment): syn_T_C1_other.CD80 = C1_CD80_total /A_cell
+      c_syn_T_C1_other_CD86(0) <- (c1_cd86_total/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 187 (initial assignment): syn_T_C1_other.CD86 = C1_CD86_total /A_cell
+      c_syn_T_APC_PD1(0) <- (t_pd1_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 190 (initial assignment): syn_T_APC.PD1 = T_PD1_total /A_Tcell
+      c_syn_T_APC_PDL1(0) <- (apc_pdl1_base/a_apc)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 194 (initial assignment): syn_T_APC.PDL1 = APC_PDL1_base /A_APC
+      c_syn_T_APC_PDL2(0) <- (apc_pdl1_base*r_pdl2apc/a_apc)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 195 (initial assignment): syn_T_APC.PDL2 = APC_PDL1_base*r_PDL2APC /A_APC
+      c_syn_T_APC_TPDL1(0) <- (t_pdl1_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 193 (initial assignment): syn_T_APC.TPDL1 = T_PDL1_total /A_Tcell
+      c_syn_T_APC_CD28(0) <- (t_cd28_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 191 (initial assignment): syn_T_APC.CD28 = T_CD28_total /A_Tcell
+      c_syn_T_APC_CTLA4(0) <- (t_ctla4_syn/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 192 (initial assignment): syn_T_APC.CTLA4 = T_CTLA4_syn /A_Tcell
+      c_syn_T_APC_CD80(0) <- (apc_cd80_total/a_apc)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 198 (initial assignment): syn_T_APC.CD80 = APC_CD80_total /A_APC
+      c_syn_T_APC_CD86(0) <- (apc_cd86_total/a_apc)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 199 (initial assignment): syn_T_APC.CD86 = APC_CD86_total /A_APC
+      c_syn_T_APC_Ln1_PD1(0) <- (t_pd1_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 202 (initial assignment): syn_T_APC_Ln1.PD1 = T_PD1_total /A_Tcell
+      c_syn_T_APC_Ln1_PDL1(0) <- (apc_pdl1_base/a_apc)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 206 (initial assignment): syn_T_APC_Ln1.PDL1 = APC_PDL1_base /A_APC
+      c_syn_T_APC_Ln1_PDL2(0) <- (apc_pdl1_base*r_pdl2apc/a_apc)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 207 (initial assignment): syn_T_APC_Ln1.PDL2 = APC_PDL1_base*r_PDL2APC /A_APC
+      c_syn_T_APC_Ln1_TPDL1(0) <- (t_pdl1_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 205 (initial assignment): syn_T_APC_Ln1.TPDL1 = T_PDL1_total /A_Tcell
+      c_syn_T_APC_Ln1_CD28(0) <- (t_cd28_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 203 (initial assignment): syn_T_APC_Ln1.CD28 = T_CD28_total /A_Tcell
+      c_syn_T_APC_Ln1_CTLA4(0) <- (t_ctla4_syn/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 204 (initial assignment): syn_T_APC_Ln1.CTLA4 = T_CTLA4_syn /A_Tcell
+      c_syn_T_APC_Ln1_CD80(0) <- (apc_cd80_total/a_apc)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 210 (initial assignment): syn_T_APC_Ln1.CD80 = APC_CD80_total /A_APC
+      c_syn_T_APC_Ln1_CD86(0) <- (apc_cd86_total/a_apc)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 211 (initial assignment): syn_T_APC_Ln1.CD86 = APC_CD86_total /A_APC
+      c_syn_T_APC_Ln2_PD1(0) <- (t_pd1_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 214 (initial assignment): syn_T_APC_Ln2.PD1 = T_PD1_total /A_Tcell
+      c_syn_T_APC_Ln2_PDL1(0) <- (apc_pdl1_base/a_apc)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 218 (initial assignment): syn_T_APC_Ln2.PDL1 = APC_PDL1_base /A_APC
+      c_syn_T_APC_Ln2_PDL2(0) <- (apc_pdl1_base*r_pdl2apc/a_apc)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 219 (initial assignment): syn_T_APC_Ln2.PDL2 = APC_PDL1_base*r_PDL2APC /A_APC
+      c_syn_T_APC_Ln2_TPDL1(0) <- (t_pdl1_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 217 (initial assignment): syn_T_APC_Ln2.TPDL1 = T_PDL1_total /A_Tcell
+      c_syn_T_APC_Ln2_CD28(0) <- (t_cd28_total/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 215 (initial assignment): syn_T_APC_Ln2.CD28 = T_CD28_total /A_Tcell
+      c_syn_T_APC_Ln2_CTLA4(0) <- (t_ctla4_syn/a_t_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 216 (initial assignment): syn_T_APC_Ln2.CTLA4 = T_CTLA4_syn /A_Tcell
+      c_syn_T_APC_Ln2_CD80(0) <- (apc_cd80_total/a_apc)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 222 (initial assignment): syn_T_APC_Ln2.CD80 = APC_CD80_total /A_APC
+      c_syn_T_APC_Ln2_CD86(0) <- (apc_cd86_total/a_apc)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 223 (initial assignment): syn_T_APC_Ln2.CD86 = APC_CD86_total /A_APC
+      c_syn_M_C_CD47(0) <- (c_cd47)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 260 (initial assignment): syn_M_C.CD47 = C_CD47
+      c_syn_M_C_SIRPa(0) <- (m_sirpa)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 254 (initial assignment): syn_M_C.SIRPa = M_SIRPa
+      c_syn_M_C_PD1(0) <- (m_pd1_total/a_macrophage)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 253 (initial assignment): syn_M_C.PD1 = M_PD1_total /A_Mcell
+      c_syn_M_C_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 256 (initial assignment): syn_M_C.PDL1 = C1_PDL1_base /A_cell
+      c_syn_M_C_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 257 (initial assignment): syn_M_C.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell
+      c_syn_M_C_CD80(0) <- (c1_cd80_total/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 255 (initial assignment): syn_M_C.CD80 = C1_CD80_total/A_cell
+      c_syn_M_C_Ln1_CD47(0) <- (c_cd47)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 271 (initial assignment): syn_M_C_Ln1.CD47 = C_CD47
+      c_syn_M_C_Ln1_SIRPa(0) <- (m_sirpa)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 265 (initial assignment): syn_M_C_Ln1.SIRPa = M_SIRPa
+      c_syn_M_C_Ln1_PD1(0) <- (m_pd1_total/a_macrophage)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 264 (initial assignment): syn_M_C_Ln1.PD1 = M_PD1_total /A_Mcell
+      c_syn_M_C_Ln1_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 267 (initial assignment): syn_M_C_Ln1.PDL1 = C1_PDL1_base /A_cell
+      c_syn_M_C_Ln1_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 268 (initial assignment): syn_M_C_Ln1.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell
+      c_syn_M_C_Ln1_CD80(0) <- (c1_cd80_total/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 266 (initial assignment): syn_M_C_Ln1.CD80 = C1_CD80_total/A_cell
+      c_syn_M_C_Ln2_CD47(0) <- (c_cd47)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 282 (initial assignment): syn_M_C_Ln2.CD47 = C_CD47
+      c_syn_M_C_Ln2_SIRPa(0) <- (m_sirpa)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 276 (initial assignment): syn_M_C_Ln2.SIRPa = M_SIRPa
+      c_syn_M_C_Ln2_PD1(0) <- (m_pd1_total/a_macrophage)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 275 (initial assignment): syn_M_C_Ln2.PD1 = M_PD1_total /A_Mcell
+      c_syn_M_C_Ln2_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 278 (initial assignment): syn_M_C_Ln2.PDL1 = C1_PDL1_base /A_cell
+      c_syn_M_C_Ln2_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 279 (initial assignment): syn_M_C_Ln2.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell
+      c_syn_M_C_Ln2_CD80(0) <- (c1_cd80_total/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 277 (initial assignment): syn_M_C_Ln2.CD80 = C1_CD80_total/A_cell
+      c_syn_M_C_other_CD47(0) <- (c_cd47)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 293 (initial assignment): syn_M_C_other.CD47 = C_CD47
+      c_syn_M_C_other_SIRPa(0) <- (m_sirpa)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 287 (initial assignment): syn_M_C_other.SIRPa = M_SIRPa
+      c_syn_M_C_other_PD1(0) <- (m_pd1_total/a_macrophage)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 286 (initial assignment): syn_M_C_other.PD1 = M_PD1_total /A_Mcell
+      c_syn_M_C_other_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 289 (initial assignment): syn_M_C_other.PDL1 = C1_PDL1_base /A_cell
+      c_syn_M_C_other_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 290 (initial assignment): syn_M_C_other.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell
+      c_syn_M_C_other_CD80(0) <- (c1_cd80_total/a_cancer_cell)*(avogadro_per_nmol*1e-10)   # Data S1 Rules row 288 (initial assignment): syn_M_C_other.CD80 = C1_CD80_total/A_cell
     }
 
     # ---------- species values and repeated-assignment rules ----------
@@ -5875,26 +5875,26 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     x_V_e_p7 <- max(c_V_e_p7, 0)
     x_V_e_P8 <- max(c_V_e_P8, 0)
     x_V_e_p8 <- max(c_V_e_p8, 0)
-    x_A_e_M1 <- c_A_e_M1/(navg_nmol*1e-10)
-    x_A_e_M1p0 <- c_A_e_M1p0/(navg_nmol*1e-10)
-    x_A_e_M1p1 <- c_A_e_M1p1/(navg_nmol*1e-10)
-    x_A_e_M1p2 <- c_A_e_M1p2/(navg_nmol*1e-10)
-    x_A_e_M1p3 <- c_A_e_M1p3/(navg_nmol*1e-10)
-    x_A_e_M1p4 <- c_A_e_M1p4/(navg_nmol*1e-10)
-    x_A_e_M1p5 <- c_A_e_M1p5/(navg_nmol*1e-10)
-    x_A_e_M1p6 <- c_A_e_M1p6/(navg_nmol*1e-10)
-    x_A_e_M1p7 <- c_A_e_M1p7/(navg_nmol*1e-10)
-    x_A_e_M1p8 <- c_A_e_M1p8/(navg_nmol*1e-10)
-    x_A_s_M1 <- c_A_s_M1/(navg_nmol*1e-10)
-    x_A_s_M1p0 <- c_A_s_M1p0/(navg_nmol*1e-10)
-    x_A_s_M1p1 <- c_A_s_M1p1/(navg_nmol*1e-10)
-    x_A_s_M1p2 <- c_A_s_M1p2/(navg_nmol*1e-10)
-    x_A_s_M1p3 <- c_A_s_M1p3/(navg_nmol*1e-10)
-    x_A_s_M1p4 <- c_A_s_M1p4/(navg_nmol*1e-10)
-    x_A_s_M1p5 <- c_A_s_M1p5/(navg_nmol*1e-10)
-    x_A_s_M1p6 <- c_A_s_M1p6/(navg_nmol*1e-10)
-    x_A_s_M1p7 <- c_A_s_M1p7/(navg_nmol*1e-10)
-    x_A_s_M1p8 <- c_A_s_M1p8/(navg_nmol*1e-10)
+    x_A_e_M1 <- c_A_e_M1/(avogadro_per_nmol*1e-10)
+    x_A_e_M1p0 <- c_A_e_M1p0/(avogadro_per_nmol*1e-10)
+    x_A_e_M1p1 <- c_A_e_M1p1/(avogadro_per_nmol*1e-10)
+    x_A_e_M1p2 <- c_A_e_M1p2/(avogadro_per_nmol*1e-10)
+    x_A_e_M1p3 <- c_A_e_M1p3/(avogadro_per_nmol*1e-10)
+    x_A_e_M1p4 <- c_A_e_M1p4/(avogadro_per_nmol*1e-10)
+    x_A_e_M1p5 <- c_A_e_M1p5/(avogadro_per_nmol*1e-10)
+    x_A_e_M1p6 <- c_A_e_M1p6/(avogadro_per_nmol*1e-10)
+    x_A_e_M1p7 <- c_A_e_M1p7/(avogadro_per_nmol*1e-10)
+    x_A_e_M1p8 <- c_A_e_M1p8/(avogadro_per_nmol*1e-10)
+    x_A_s_M1 <- c_A_s_M1/(avogadro_per_nmol*1e-10)
+    x_A_s_M1p0 <- c_A_s_M1p0/(avogadro_per_nmol*1e-10)
+    x_A_s_M1p1 <- c_A_s_M1p1/(avogadro_per_nmol*1e-10)
+    x_A_s_M1p2 <- c_A_s_M1p2/(avogadro_per_nmol*1e-10)
+    x_A_s_M1p3 <- c_A_s_M1p3/(avogadro_per_nmol*1e-10)
+    x_A_s_M1p4 <- c_A_s_M1p4/(avogadro_per_nmol*1e-10)
+    x_A_s_M1p5 <- c_A_s_M1p5/(avogadro_per_nmol*1e-10)
+    x_A_s_M1p6 <- c_A_s_M1p6/(avogadro_per_nmol*1e-10)
+    x_A_s_M1p7 <- c_A_s_M1p7/(avogadro_per_nmol*1e-10)
+    x_A_s_M1p8 <- c_A_s_M1p8/(avogadro_per_nmol*1e-10)
     x_V_e_Ln1_P0 <- max(c_V_e_Ln1_P0, 0)
     x_V_e_Ln1_p0 <- max(c_V_e_Ln1_p0, 0)
     x_V_e_Ln1_P1 <- max(c_V_e_Ln1_P1, 0)
@@ -5913,26 +5913,26 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     x_V_e_Ln1_p7 <- max(c_V_e_Ln1_p7, 0)
     x_V_e_Ln1_P8 <- max(c_V_e_Ln1_P8, 0)
     x_V_e_Ln1_p8 <- max(c_V_e_Ln1_p8, 0)
-    x_A_e_Ln1_M1 <- c_A_e_Ln1_M1/(navg_nmol*1e-10)
-    x_A_e_Ln1_M1p0 <- c_A_e_Ln1_M1p0/(navg_nmol*1e-10)
-    x_A_e_Ln1_M1p1 <- c_A_e_Ln1_M1p1/(navg_nmol*1e-10)
-    x_A_e_Ln1_M1p2 <- c_A_e_Ln1_M1p2/(navg_nmol*1e-10)
-    x_A_e_Ln1_M1p3 <- c_A_e_Ln1_M1p3/(navg_nmol*1e-10)
-    x_A_e_Ln1_M1p4 <- c_A_e_Ln1_M1p4/(navg_nmol*1e-10)
-    x_A_e_Ln1_M1p5 <- c_A_e_Ln1_M1p5/(navg_nmol*1e-10)
-    x_A_e_Ln1_M1p6 <- c_A_e_Ln1_M1p6/(navg_nmol*1e-10)
-    x_A_e_Ln1_M1p7 <- c_A_e_Ln1_M1p7/(navg_nmol*1e-10)
-    x_A_e_Ln1_M1p8 <- c_A_e_Ln1_M1p8/(navg_nmol*1e-10)
-    x_A_s_Ln1_M1 <- c_A_s_Ln1_M1/(navg_nmol*1e-10)
-    x_A_s_Ln1_M1p0 <- c_A_s_Ln1_M1p0/(navg_nmol*1e-10)
-    x_A_s_Ln1_M1p1 <- c_A_s_Ln1_M1p1/(navg_nmol*1e-10)
-    x_A_s_Ln1_M1p2 <- c_A_s_Ln1_M1p2/(navg_nmol*1e-10)
-    x_A_s_Ln1_M1p3 <- c_A_s_Ln1_M1p3/(navg_nmol*1e-10)
-    x_A_s_Ln1_M1p4 <- c_A_s_Ln1_M1p4/(navg_nmol*1e-10)
-    x_A_s_Ln1_M1p5 <- c_A_s_Ln1_M1p5/(navg_nmol*1e-10)
-    x_A_s_Ln1_M1p6 <- c_A_s_Ln1_M1p6/(navg_nmol*1e-10)
-    x_A_s_Ln1_M1p7 <- c_A_s_Ln1_M1p7/(navg_nmol*1e-10)
-    x_A_s_Ln1_M1p8 <- c_A_s_Ln1_M1p8/(navg_nmol*1e-10)
+    x_A_e_Ln1_M1 <- c_A_e_Ln1_M1/(avogadro_per_nmol*1e-10)
+    x_A_e_Ln1_M1p0 <- c_A_e_Ln1_M1p0/(avogadro_per_nmol*1e-10)
+    x_A_e_Ln1_M1p1 <- c_A_e_Ln1_M1p1/(avogadro_per_nmol*1e-10)
+    x_A_e_Ln1_M1p2 <- c_A_e_Ln1_M1p2/(avogadro_per_nmol*1e-10)
+    x_A_e_Ln1_M1p3 <- c_A_e_Ln1_M1p3/(avogadro_per_nmol*1e-10)
+    x_A_e_Ln1_M1p4 <- c_A_e_Ln1_M1p4/(avogadro_per_nmol*1e-10)
+    x_A_e_Ln1_M1p5 <- c_A_e_Ln1_M1p5/(avogadro_per_nmol*1e-10)
+    x_A_e_Ln1_M1p6 <- c_A_e_Ln1_M1p6/(avogadro_per_nmol*1e-10)
+    x_A_e_Ln1_M1p7 <- c_A_e_Ln1_M1p7/(avogadro_per_nmol*1e-10)
+    x_A_e_Ln1_M1p8 <- c_A_e_Ln1_M1p8/(avogadro_per_nmol*1e-10)
+    x_A_s_Ln1_M1 <- c_A_s_Ln1_M1/(avogadro_per_nmol*1e-10)
+    x_A_s_Ln1_M1p0 <- c_A_s_Ln1_M1p0/(avogadro_per_nmol*1e-10)
+    x_A_s_Ln1_M1p1 <- c_A_s_Ln1_M1p1/(avogadro_per_nmol*1e-10)
+    x_A_s_Ln1_M1p2 <- c_A_s_Ln1_M1p2/(avogadro_per_nmol*1e-10)
+    x_A_s_Ln1_M1p3 <- c_A_s_Ln1_M1p3/(avogadro_per_nmol*1e-10)
+    x_A_s_Ln1_M1p4 <- c_A_s_Ln1_M1p4/(avogadro_per_nmol*1e-10)
+    x_A_s_Ln1_M1p5 <- c_A_s_Ln1_M1p5/(avogadro_per_nmol*1e-10)
+    x_A_s_Ln1_M1p6 <- c_A_s_Ln1_M1p6/(avogadro_per_nmol*1e-10)
+    x_A_s_Ln1_M1p7 <- c_A_s_Ln1_M1p7/(avogadro_per_nmol*1e-10)
+    x_A_s_Ln1_M1p8 <- c_A_s_Ln1_M1p8/(avogadro_per_nmol*1e-10)
     x_V_e_Ln2_P0 <- max(c_V_e_Ln2_P0, 0)
     x_V_e_Ln2_p0 <- max(c_V_e_Ln2_p0, 0)
     x_V_e_Ln2_P1 <- max(c_V_e_Ln2_P1, 0)
@@ -5951,26 +5951,26 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     x_V_e_Ln2_p7 <- max(c_V_e_Ln2_p7, 0)
     x_V_e_Ln2_P8 <- max(c_V_e_Ln2_P8, 0)
     x_V_e_Ln2_p8 <- max(c_V_e_Ln2_p8, 0)
-    x_A_e_Ln2_M1 <- c_A_e_Ln2_M1/(navg_nmol*1e-10)
-    x_A_e_Ln2_M1p0 <- c_A_e_Ln2_M1p0/(navg_nmol*1e-10)
-    x_A_e_Ln2_M1p1 <- c_A_e_Ln2_M1p1/(navg_nmol*1e-10)
-    x_A_e_Ln2_M1p2 <- c_A_e_Ln2_M1p2/(navg_nmol*1e-10)
-    x_A_e_Ln2_M1p3 <- c_A_e_Ln2_M1p3/(navg_nmol*1e-10)
-    x_A_e_Ln2_M1p4 <- c_A_e_Ln2_M1p4/(navg_nmol*1e-10)
-    x_A_e_Ln2_M1p5 <- c_A_e_Ln2_M1p5/(navg_nmol*1e-10)
-    x_A_e_Ln2_M1p6 <- c_A_e_Ln2_M1p6/(navg_nmol*1e-10)
-    x_A_e_Ln2_M1p7 <- c_A_e_Ln2_M1p7/(navg_nmol*1e-10)
-    x_A_e_Ln2_M1p8 <- c_A_e_Ln2_M1p8/(navg_nmol*1e-10)
-    x_A_s_Ln2_M1 <- c_A_s_Ln2_M1/(navg_nmol*1e-10)
-    x_A_s_Ln2_M1p0 <- c_A_s_Ln2_M1p0/(navg_nmol*1e-10)
-    x_A_s_Ln2_M1p1 <- c_A_s_Ln2_M1p1/(navg_nmol*1e-10)
-    x_A_s_Ln2_M1p2 <- c_A_s_Ln2_M1p2/(navg_nmol*1e-10)
-    x_A_s_Ln2_M1p3 <- c_A_s_Ln2_M1p3/(navg_nmol*1e-10)
-    x_A_s_Ln2_M1p4 <- c_A_s_Ln2_M1p4/(navg_nmol*1e-10)
-    x_A_s_Ln2_M1p5 <- c_A_s_Ln2_M1p5/(navg_nmol*1e-10)
-    x_A_s_Ln2_M1p6 <- c_A_s_Ln2_M1p6/(navg_nmol*1e-10)
-    x_A_s_Ln2_M1p7 <- c_A_s_Ln2_M1p7/(navg_nmol*1e-10)
-    x_A_s_Ln2_M1p8 <- c_A_s_Ln2_M1p8/(navg_nmol*1e-10)
+    x_A_e_Ln2_M1 <- c_A_e_Ln2_M1/(avogadro_per_nmol*1e-10)
+    x_A_e_Ln2_M1p0 <- c_A_e_Ln2_M1p0/(avogadro_per_nmol*1e-10)
+    x_A_e_Ln2_M1p1 <- c_A_e_Ln2_M1p1/(avogadro_per_nmol*1e-10)
+    x_A_e_Ln2_M1p2 <- c_A_e_Ln2_M1p2/(avogadro_per_nmol*1e-10)
+    x_A_e_Ln2_M1p3 <- c_A_e_Ln2_M1p3/(avogadro_per_nmol*1e-10)
+    x_A_e_Ln2_M1p4 <- c_A_e_Ln2_M1p4/(avogadro_per_nmol*1e-10)
+    x_A_e_Ln2_M1p5 <- c_A_e_Ln2_M1p5/(avogadro_per_nmol*1e-10)
+    x_A_e_Ln2_M1p6 <- c_A_e_Ln2_M1p6/(avogadro_per_nmol*1e-10)
+    x_A_e_Ln2_M1p7 <- c_A_e_Ln2_M1p7/(avogadro_per_nmol*1e-10)
+    x_A_e_Ln2_M1p8 <- c_A_e_Ln2_M1p8/(avogadro_per_nmol*1e-10)
+    x_A_s_Ln2_M1 <- c_A_s_Ln2_M1/(avogadro_per_nmol*1e-10)
+    x_A_s_Ln2_M1p0 <- c_A_s_Ln2_M1p0/(avogadro_per_nmol*1e-10)
+    x_A_s_Ln2_M1p1 <- c_A_s_Ln2_M1p1/(avogadro_per_nmol*1e-10)
+    x_A_s_Ln2_M1p2 <- c_A_s_Ln2_M1p2/(avogadro_per_nmol*1e-10)
+    x_A_s_Ln2_M1p3 <- c_A_s_Ln2_M1p3/(avogadro_per_nmol*1e-10)
+    x_A_s_Ln2_M1p4 <- c_A_s_Ln2_M1p4/(avogadro_per_nmol*1e-10)
+    x_A_s_Ln2_M1p5 <- c_A_s_Ln2_M1p5/(avogadro_per_nmol*1e-10)
+    x_A_s_Ln2_M1p6 <- c_A_s_Ln2_M1p6/(avogadro_per_nmol*1e-10)
+    x_A_s_Ln2_M1p7 <- c_A_s_Ln2_M1p7/(avogadro_per_nmol*1e-10)
+    x_A_s_Ln2_M1p8 <- c_A_s_Ln2_M1p8/(avogadro_per_nmol*1e-10)
     x_V_e_other_P0 <- max(c_V_e_other_P0, 0)
     x_V_e_other_p0 <- max(c_V_e_other_p0, 0)
     x_V_e_other_P1 <- max(c_V_e_other_P1, 0)
@@ -5989,303 +5989,303 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     x_V_e_other_p7 <- max(c_V_e_other_p7, 0)
     x_V_e_other_P8 <- max(c_V_e_other_P8, 0)
     x_V_e_other_p8 <- max(c_V_e_other_p8, 0)
-    x_A_e_other_M1 <- c_A_e_other_M1/(navg_nmol*1e-10)
-    x_A_e_other_M1p0 <- c_A_e_other_M1p0/(navg_nmol*1e-10)
-    x_A_e_other_M1p1 <- c_A_e_other_M1p1/(navg_nmol*1e-10)
-    x_A_e_other_M1p2 <- c_A_e_other_M1p2/(navg_nmol*1e-10)
-    x_A_e_other_M1p3 <- c_A_e_other_M1p3/(navg_nmol*1e-10)
-    x_A_e_other_M1p4 <- c_A_e_other_M1p4/(navg_nmol*1e-10)
-    x_A_e_other_M1p5 <- c_A_e_other_M1p5/(navg_nmol*1e-10)
-    x_A_e_other_M1p6 <- c_A_e_other_M1p6/(navg_nmol*1e-10)
-    x_A_e_other_M1p7 <- c_A_e_other_M1p7/(navg_nmol*1e-10)
-    x_A_e_other_M1p8 <- c_A_e_other_M1p8/(navg_nmol*1e-10)
-    x_A_s_other_M1 <- c_A_s_other_M1/(navg_nmol*1e-10)
-    x_A_s_other_M1p0 <- c_A_s_other_M1p0/(navg_nmol*1e-10)
-    x_A_s_other_M1p1 <- c_A_s_other_M1p1/(navg_nmol*1e-10)
-    x_A_s_other_M1p2 <- c_A_s_other_M1p2/(navg_nmol*1e-10)
-    x_A_s_other_M1p3 <- c_A_s_other_M1p3/(navg_nmol*1e-10)
-    x_A_s_other_M1p4 <- c_A_s_other_M1p4/(navg_nmol*1e-10)
-    x_A_s_other_M1p5 <- c_A_s_other_M1p5/(navg_nmol*1e-10)
-    x_A_s_other_M1p6 <- c_A_s_other_M1p6/(navg_nmol*1e-10)
-    x_A_s_other_M1p7 <- c_A_s_other_M1p7/(navg_nmol*1e-10)
-    x_A_s_other_M1p8 <- c_A_s_other_M1p8/(navg_nmol*1e-10)
-    x_syn_T_C1_PD1_PDL1 <- c_syn_T_C1_PD1_PDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_PD1_PDL2 <- c_syn_T_C1_PD1_PDL2/(navg_nmol*1e-10)
-    x_syn_T_C1_PD1 <- c_syn_T_C1_PD1/(navg_nmol*1e-10)
-    x_syn_T_C1_PDL1 <- c_syn_T_C1_PDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_PDL2 <- c_syn_T_C1_PDL2/(navg_nmol*1e-10)
-    x_syn_T_C1_PD1_aPD1 <- c_syn_T_C1_PD1_aPD1/(navg_nmol*1e-10)
-    x_syn_T_C1_PD1_aPD1_PD1 <- c_syn_T_C1_PD1_aPD1_PD1/(navg_nmol*1e-10)
-    x_syn_T_C1_PDL1_aPDL1 <- c_syn_T_C1_PDL1_aPDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_PDL1_aPDL1_PDL1 <- c_syn_T_C1_PDL1_aPDL1_PDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_TPDL1 <- c_syn_T_C1_TPDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_TPDL1_aPDL1 <- c_syn_T_C1_TPDL1_aPDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_TPDL1_aPDL1_TPDL1 <- c_syn_T_C1_TPDL1_aPDL1_TPDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_CD28_CD80 <- c_syn_T_C1_CD28_CD80/(navg_nmol*1e-10)
-    x_syn_T_C1_CD28_CD80_CD28 <- c_syn_T_C1_CD28_CD80_CD28/(navg_nmol*1e-10)
-    x_syn_T_C1_CD28_CD86 <- c_syn_T_C1_CD28_CD86/(navg_nmol*1e-10)
-    x_syn_T_C1_CD80_CTLA4 <- c_syn_T_C1_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_CD80_CTLA4_CD80 <- c_syn_T_C1_CD80_CTLA4_CD80/(navg_nmol*1e-10)
-    x_syn_T_C1_CTLA4_CD80_CTLA4 <- c_syn_T_C1_CTLA4_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_CD80_CTLA4_CD80_CTLA4 <- c_syn_T_C1_CD80_CTLA4_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_CD86_CTLA4 <- c_syn_T_C1_CD86_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_CD86_CTLA4_CD86 <- c_syn_T_C1_CD86_CTLA4_CD86/(navg_nmol*1e-10)
-    x_syn_T_C1_PDL1_CD80 <- c_syn_T_C1_PDL1_CD80/(navg_nmol*1e-10)
-    x_syn_T_C1_PDL1_CD80_CD28 <- c_syn_T_C1_PDL1_CD80_CD28/(navg_nmol*1e-10)
-    x_syn_T_C1_PDL1_CD80_CTLA4 <- c_syn_T_C1_PDL1_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_CD28 <- c_syn_T_C1_CD28/(navg_nmol*1e-10)
-    x_syn_T_C1_CTLA4 <- c_syn_T_C1_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_CD80 <- c_syn_T_C1_CD80/(navg_nmol*1e-10)
-    x_syn_T_C1_CD80m <- c_syn_T_C1_CD80m/(navg_nmol*1e-10)
-    x_syn_T_C1_CD86 <- c_syn_T_C1_CD86/(navg_nmol*1e-10)
-    x_syn_T_C1_CTLA4_aCTLA4 <- c_syn_T_C1_CTLA4_aCTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_CTLA4_aCTLA4_CTLA4 <- c_syn_T_C1_CTLA4_aCTLA4_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_PD1_PDL1 <- c_syn_T_C1_Ln1_PD1_PDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_PD1_PDL2 <- c_syn_T_C1_Ln1_PD1_PDL2/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_PD1 <- c_syn_T_C1_Ln1_PD1/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_PDL1 <- c_syn_T_C1_Ln1_PDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_PDL2 <- c_syn_T_C1_Ln1_PDL2/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_PD1_aPD1 <- c_syn_T_C1_Ln1_PD1_aPD1/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_PD1_aPD1_PD1 <- c_syn_T_C1_Ln1_PD1_aPD1_PD1/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_PDL1_aPDL1 <- c_syn_T_C1_Ln1_PDL1_aPDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_PDL1_aPDL1_PDL1 <- c_syn_T_C1_Ln1_PDL1_aPDL1_PDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_TPDL1 <- c_syn_T_C1_Ln1_TPDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_TPDL1_aPDL1 <- c_syn_T_C1_Ln1_TPDL1_aPDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_TPDL1_aPDL1_TPDL1 <- c_syn_T_C1_Ln1_TPDL1_aPDL1_TPDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_CD28_CD80 <- c_syn_T_C1_Ln1_CD28_CD80/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_CD28_CD80_CD28 <- c_syn_T_C1_Ln1_CD28_CD80_CD28/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_CD28_CD86 <- c_syn_T_C1_Ln1_CD28_CD86/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_CD80_CTLA4 <- c_syn_T_C1_Ln1_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_CD80_CTLA4_CD80 <- c_syn_T_C1_Ln1_CD80_CTLA4_CD80/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_CTLA4_CD80_CTLA4 <- c_syn_T_C1_Ln1_CTLA4_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_CD80_CTLA4_CD80_CTLA4 <- c_syn_T_C1_Ln1_CD80_CTLA4_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_CD86_CTLA4 <- c_syn_T_C1_Ln1_CD86_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_CD86_CTLA4_CD86 <- c_syn_T_C1_Ln1_CD86_CTLA4_CD86/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_PDL1_CD80 <- c_syn_T_C1_Ln1_PDL1_CD80/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_PDL1_CD80_CD28 <- c_syn_T_C1_Ln1_PDL1_CD80_CD28/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_PDL1_CD80_CTLA4 <- c_syn_T_C1_Ln1_PDL1_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_CD28 <- c_syn_T_C1_Ln1_CD28/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_CTLA4 <- c_syn_T_C1_Ln1_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_CD80 <- c_syn_T_C1_Ln1_CD80/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_CD80m <- c_syn_T_C1_Ln1_CD80m/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_CD86 <- c_syn_T_C1_Ln1_CD86/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_CTLA4_aCTLA4 <- c_syn_T_C1_Ln1_CTLA4_aCTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln1_CTLA4_aCTLA4_CTLA4 <- c_syn_T_C1_Ln1_CTLA4_aCTLA4_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_PD1_PDL1 <- c_syn_T_C1_Ln2_PD1_PDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_PD1_PDL2 <- c_syn_T_C1_Ln2_PD1_PDL2/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_PD1 <- c_syn_T_C1_Ln2_PD1/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_PDL1 <- c_syn_T_C1_Ln2_PDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_PDL2 <- c_syn_T_C1_Ln2_PDL2/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_PD1_aPD1 <- c_syn_T_C1_Ln2_PD1_aPD1/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_PD1_aPD1_PD1 <- c_syn_T_C1_Ln2_PD1_aPD1_PD1/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_PDL1_aPDL1 <- c_syn_T_C1_Ln2_PDL1_aPDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_PDL1_aPDL1_PDL1 <- c_syn_T_C1_Ln2_PDL1_aPDL1_PDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_TPDL1 <- c_syn_T_C1_Ln2_TPDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_TPDL1_aPDL1 <- c_syn_T_C1_Ln2_TPDL1_aPDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_TPDL1_aPDL1_TPDL1 <- c_syn_T_C1_Ln2_TPDL1_aPDL1_TPDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_CD28_CD80 <- c_syn_T_C1_Ln2_CD28_CD80/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_CD28_CD80_CD28 <- c_syn_T_C1_Ln2_CD28_CD80_CD28/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_CD28_CD86 <- c_syn_T_C1_Ln2_CD28_CD86/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_CD80_CTLA4 <- c_syn_T_C1_Ln2_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_CD80_CTLA4_CD80 <- c_syn_T_C1_Ln2_CD80_CTLA4_CD80/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_CTLA4_CD80_CTLA4 <- c_syn_T_C1_Ln2_CTLA4_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_CD80_CTLA4_CD80_CTLA4 <- c_syn_T_C1_Ln2_CD80_CTLA4_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_CD86_CTLA4 <- c_syn_T_C1_Ln2_CD86_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_CD86_CTLA4_CD86 <- c_syn_T_C1_Ln2_CD86_CTLA4_CD86/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_PDL1_CD80 <- c_syn_T_C1_Ln2_PDL1_CD80/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_PDL1_CD80_CD28 <- c_syn_T_C1_Ln2_PDL1_CD80_CD28/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_PDL1_CD80_CTLA4 <- c_syn_T_C1_Ln2_PDL1_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_CD28 <- c_syn_T_C1_Ln2_CD28/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_CTLA4 <- c_syn_T_C1_Ln2_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_CD80 <- c_syn_T_C1_Ln2_CD80/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_CD80m <- c_syn_T_C1_Ln2_CD80m/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_CD86 <- c_syn_T_C1_Ln2_CD86/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_CTLA4_aCTLA4 <- c_syn_T_C1_Ln2_CTLA4_aCTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_Ln2_CTLA4_aCTLA4_CTLA4 <- c_syn_T_C1_Ln2_CTLA4_aCTLA4_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_other_PD1_PDL1 <- c_syn_T_C1_other_PD1_PDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_other_PD1_PDL2 <- c_syn_T_C1_other_PD1_PDL2/(navg_nmol*1e-10)
-    x_syn_T_C1_other_PD1 <- c_syn_T_C1_other_PD1/(navg_nmol*1e-10)
-    x_syn_T_C1_other_PDL1 <- c_syn_T_C1_other_PDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_other_PDL2 <- c_syn_T_C1_other_PDL2/(navg_nmol*1e-10)
-    x_syn_T_C1_other_PD1_aPD1 <- c_syn_T_C1_other_PD1_aPD1/(navg_nmol*1e-10)
-    x_syn_T_C1_other_PD1_aPD1_PD1 <- c_syn_T_C1_other_PD1_aPD1_PD1/(navg_nmol*1e-10)
-    x_syn_T_C1_other_PDL1_aPDL1 <- c_syn_T_C1_other_PDL1_aPDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_other_PDL1_aPDL1_PDL1 <- c_syn_T_C1_other_PDL1_aPDL1_PDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_other_TPDL1 <- c_syn_T_C1_other_TPDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_other_TPDL1_aPDL1 <- c_syn_T_C1_other_TPDL1_aPDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_other_TPDL1_aPDL1_TPDL1 <- c_syn_T_C1_other_TPDL1_aPDL1_TPDL1/(navg_nmol*1e-10)
-    x_syn_T_C1_other_CD28_CD80 <- c_syn_T_C1_other_CD28_CD80/(navg_nmol*1e-10)
-    x_syn_T_C1_other_CD28_CD80_CD28 <- c_syn_T_C1_other_CD28_CD80_CD28/(navg_nmol*1e-10)
-    x_syn_T_C1_other_CD28_CD86 <- c_syn_T_C1_other_CD28_CD86/(navg_nmol*1e-10)
-    x_syn_T_C1_other_CD80_CTLA4 <- c_syn_T_C1_other_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_other_CD80_CTLA4_CD80 <- c_syn_T_C1_other_CD80_CTLA4_CD80/(navg_nmol*1e-10)
-    x_syn_T_C1_other_CTLA4_CD80_CTLA4 <- c_syn_T_C1_other_CTLA4_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_other_CD80_CTLA4_CD80_CTLA4 <- c_syn_T_C1_other_CD80_CTLA4_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_other_CD86_CTLA4 <- c_syn_T_C1_other_CD86_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_other_CD86_CTLA4_CD86 <- c_syn_T_C1_other_CD86_CTLA4_CD86/(navg_nmol*1e-10)
-    x_syn_T_C1_other_PDL1_CD80 <- c_syn_T_C1_other_PDL1_CD80/(navg_nmol*1e-10)
-    x_syn_T_C1_other_PDL1_CD80_CD28 <- c_syn_T_C1_other_PDL1_CD80_CD28/(navg_nmol*1e-10)
-    x_syn_T_C1_other_PDL1_CD80_CTLA4 <- c_syn_T_C1_other_PDL1_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_other_CD28 <- c_syn_T_C1_other_CD28/(navg_nmol*1e-10)
-    x_syn_T_C1_other_CTLA4 <- c_syn_T_C1_other_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_other_CD80 <- c_syn_T_C1_other_CD80/(navg_nmol*1e-10)
-    x_syn_T_C1_other_CD80m <- c_syn_T_C1_other_CD80m/(navg_nmol*1e-10)
-    x_syn_T_C1_other_CD86 <- c_syn_T_C1_other_CD86/(navg_nmol*1e-10)
-    x_syn_T_C1_other_CTLA4_aCTLA4 <- c_syn_T_C1_other_CTLA4_aCTLA4/(navg_nmol*1e-10)
-    x_syn_T_C1_other_CTLA4_aCTLA4_CTLA4 <- c_syn_T_C1_other_CTLA4_aCTLA4_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_PD1_PDL1 <- c_syn_T_APC_PD1_PDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_PD1_PDL2 <- c_syn_T_APC_PD1_PDL2/(navg_nmol*1e-10)
-    x_syn_T_APC_PD1 <- c_syn_T_APC_PD1/(navg_nmol*1e-10)
-    x_syn_T_APC_PDL1 <- c_syn_T_APC_PDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_PDL2 <- c_syn_T_APC_PDL2/(navg_nmol*1e-10)
-    x_syn_T_APC_PD1_aPD1 <- c_syn_T_APC_PD1_aPD1/(navg_nmol*1e-10)
-    x_syn_T_APC_PD1_aPD1_PD1 <- c_syn_T_APC_PD1_aPD1_PD1/(navg_nmol*1e-10)
-    x_syn_T_APC_PDL1_aPDL1 <- c_syn_T_APC_PDL1_aPDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_PDL1_aPDL1_PDL1 <- c_syn_T_APC_PDL1_aPDL1_PDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_TPDL1 <- c_syn_T_APC_TPDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_TPDL1_aPDL1 <- c_syn_T_APC_TPDL1_aPDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_TPDL1_aPDL1_TPDL1 <- c_syn_T_APC_TPDL1_aPDL1_TPDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_CD28_CD80 <- c_syn_T_APC_CD28_CD80/(navg_nmol*1e-10)
-    x_syn_T_APC_CD28_CD80_CD28 <- c_syn_T_APC_CD28_CD80_CD28/(navg_nmol*1e-10)
-    x_syn_T_APC_CD28_CD86 <- c_syn_T_APC_CD28_CD86/(navg_nmol*1e-10)
-    x_syn_T_APC_CD80_CTLA4 <- c_syn_T_APC_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_CD80_CTLA4_CD80 <- c_syn_T_APC_CD80_CTLA4_CD80/(navg_nmol*1e-10)
-    x_syn_T_APC_CTLA4_CD80_CTLA4 <- c_syn_T_APC_CTLA4_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_CD80_CTLA4_CD80_CTLA4 <- c_syn_T_APC_CD80_CTLA4_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_CD86_CTLA4 <- c_syn_T_APC_CD86_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_CD86_CTLA4_CD86 <- c_syn_T_APC_CD86_CTLA4_CD86/(navg_nmol*1e-10)
-    x_syn_T_APC_PDL1_CD80 <- c_syn_T_APC_PDL1_CD80/(navg_nmol*1e-10)
-    x_syn_T_APC_PDL1_CD80_CD28 <- c_syn_T_APC_PDL1_CD80_CD28/(navg_nmol*1e-10)
-    x_syn_T_APC_PDL1_CD80_CTLA4 <- c_syn_T_APC_PDL1_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_CD28 <- c_syn_T_APC_CD28/(navg_nmol*1e-10)
-    x_syn_T_APC_CTLA4 <- c_syn_T_APC_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_CD80 <- c_syn_T_APC_CD80/(navg_nmol*1e-10)
-    x_syn_T_APC_CD80m <- c_syn_T_APC_CD80m/(navg_nmol*1e-10)
-    x_syn_T_APC_CD86 <- c_syn_T_APC_CD86/(navg_nmol*1e-10)
-    x_syn_T_APC_CTLA4_aCTLA4 <- c_syn_T_APC_CTLA4_aCTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_CTLA4_aCTLA4_CTLA4 <- c_syn_T_APC_CTLA4_aCTLA4_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_PD1_PDL1 <- c_syn_T_APC_Ln1_PD1_PDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_PD1_PDL2 <- c_syn_T_APC_Ln1_PD1_PDL2/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_PD1 <- c_syn_T_APC_Ln1_PD1/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_PDL1 <- c_syn_T_APC_Ln1_PDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_PDL2 <- c_syn_T_APC_Ln1_PDL2/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_PD1_aPD1 <- c_syn_T_APC_Ln1_PD1_aPD1/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_PD1_aPD1_PD1 <- c_syn_T_APC_Ln1_PD1_aPD1_PD1/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_PDL1_aPDL1 <- c_syn_T_APC_Ln1_PDL1_aPDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_PDL1_aPDL1_PDL1 <- c_syn_T_APC_Ln1_PDL1_aPDL1_PDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_TPDL1 <- c_syn_T_APC_Ln1_TPDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_TPDL1_aPDL1 <- c_syn_T_APC_Ln1_TPDL1_aPDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_TPDL1_aPDL1_TPDL1 <- c_syn_T_APC_Ln1_TPDL1_aPDL1_TPDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_CD28_CD80 <- c_syn_T_APC_Ln1_CD28_CD80/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_CD28_CD80_CD28 <- c_syn_T_APC_Ln1_CD28_CD80_CD28/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_CD28_CD86 <- c_syn_T_APC_Ln1_CD28_CD86/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_CD80_CTLA4 <- c_syn_T_APC_Ln1_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_CD80_CTLA4_CD80 <- c_syn_T_APC_Ln1_CD80_CTLA4_CD80/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_CTLA4_CD80_CTLA4 <- c_syn_T_APC_Ln1_CTLA4_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_CD80_CTLA4_CD80_CTLA4 <- c_syn_T_APC_Ln1_CD80_CTLA4_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_CD86_CTLA4 <- c_syn_T_APC_Ln1_CD86_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_CD86_CTLA4_CD86 <- c_syn_T_APC_Ln1_CD86_CTLA4_CD86/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_PDL1_CD80 <- c_syn_T_APC_Ln1_PDL1_CD80/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_PDL1_CD80_CD28 <- c_syn_T_APC_Ln1_PDL1_CD80_CD28/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_PDL1_CD80_CTLA4 <- c_syn_T_APC_Ln1_PDL1_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_CD28 <- c_syn_T_APC_Ln1_CD28/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_CTLA4 <- c_syn_T_APC_Ln1_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_CD80 <- c_syn_T_APC_Ln1_CD80/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_CD80m <- c_syn_T_APC_Ln1_CD80m/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_CD86 <- c_syn_T_APC_Ln1_CD86/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_CTLA4_aCTLA4 <- c_syn_T_APC_Ln1_CTLA4_aCTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln1_CTLA4_aCTLA4_CTLA4 <- c_syn_T_APC_Ln1_CTLA4_aCTLA4_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_PD1_PDL1 <- c_syn_T_APC_Ln2_PD1_PDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_PD1_PDL2 <- c_syn_T_APC_Ln2_PD1_PDL2/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_PD1 <- c_syn_T_APC_Ln2_PD1/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_PDL1 <- c_syn_T_APC_Ln2_PDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_PDL2 <- c_syn_T_APC_Ln2_PDL2/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_PD1_aPD1 <- c_syn_T_APC_Ln2_PD1_aPD1/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_PD1_aPD1_PD1 <- c_syn_T_APC_Ln2_PD1_aPD1_PD1/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_PDL1_aPDL1 <- c_syn_T_APC_Ln2_PDL1_aPDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_PDL1_aPDL1_PDL1 <- c_syn_T_APC_Ln2_PDL1_aPDL1_PDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_TPDL1 <- c_syn_T_APC_Ln2_TPDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_TPDL1_aPDL1 <- c_syn_T_APC_Ln2_TPDL1_aPDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_TPDL1_aPDL1_TPDL1 <- c_syn_T_APC_Ln2_TPDL1_aPDL1_TPDL1/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_CD28_CD80 <- c_syn_T_APC_Ln2_CD28_CD80/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_CD28_CD80_CD28 <- c_syn_T_APC_Ln2_CD28_CD80_CD28/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_CD28_CD86 <- c_syn_T_APC_Ln2_CD28_CD86/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_CD80_CTLA4 <- c_syn_T_APC_Ln2_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_CD80_CTLA4_CD80 <- c_syn_T_APC_Ln2_CD80_CTLA4_CD80/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_CTLA4_CD80_CTLA4 <- c_syn_T_APC_Ln2_CTLA4_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_CD80_CTLA4_CD80_CTLA4 <- c_syn_T_APC_Ln2_CD80_CTLA4_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_CD86_CTLA4 <- c_syn_T_APC_Ln2_CD86_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_CD86_CTLA4_CD86 <- c_syn_T_APC_Ln2_CD86_CTLA4_CD86/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_PDL1_CD80 <- c_syn_T_APC_Ln2_PDL1_CD80/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_PDL1_CD80_CD28 <- c_syn_T_APC_Ln2_PDL1_CD80_CD28/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_PDL1_CD80_CTLA4 <- c_syn_T_APC_Ln2_PDL1_CD80_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_CD28 <- c_syn_T_APC_Ln2_CD28/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_CTLA4 <- c_syn_T_APC_Ln2_CTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_CD80 <- c_syn_T_APC_Ln2_CD80/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_CD80m <- c_syn_T_APC_Ln2_CD80m/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_CD86 <- c_syn_T_APC_Ln2_CD86/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_CTLA4_aCTLA4 <- c_syn_T_APC_Ln2_CTLA4_aCTLA4/(navg_nmol*1e-10)
-    x_syn_T_APC_Ln2_CTLA4_aCTLA4_CTLA4 <- c_syn_T_APC_Ln2_CTLA4_aCTLA4_CTLA4/(navg_nmol*1e-10)
-    x_syn_M_C_CD47 <- c_syn_M_C_CD47/(navg_nmol*1e-10)
-    x_syn_M_C_SIRPa <- c_syn_M_C_SIRPa/(navg_nmol*1e-10)
-    x_syn_M_C_CD47_SIRPa <- c_syn_M_C_CD47_SIRPa/(navg_nmol*1e-10)
-    x_syn_M_C_PD1_PDL1 <- c_syn_M_C_PD1_PDL1/(navg_nmol*1e-10)
-    x_syn_M_C_PD1_PDL2 <- c_syn_M_C_PD1_PDL2/(navg_nmol*1e-10)
-    x_syn_M_C_PD1 <- c_syn_M_C_PD1/(navg_nmol*1e-10)
-    x_syn_M_C_PDL1 <- c_syn_M_C_PDL1/(navg_nmol*1e-10)
-    x_syn_M_C_PDL2 <- c_syn_M_C_PDL2/(navg_nmol*1e-10)
-    x_syn_M_C_PD1_aPD1 <- c_syn_M_C_PD1_aPD1/(navg_nmol*1e-10)
-    x_syn_M_C_PD1_aPD1_PD1 <- c_syn_M_C_PD1_aPD1_PD1/(navg_nmol*1e-10)
-    x_syn_M_C_PDL1_aPDL1 <- c_syn_M_C_PDL1_aPDL1/(navg_nmol*1e-10)
-    x_syn_M_C_PDL1_aPDL1_PDL1 <- c_syn_M_C_PDL1_aPDL1_PDL1/(navg_nmol*1e-10)
-    x_syn_M_C_PDL1_CD80 <- c_syn_M_C_PDL1_CD80/(navg_nmol*1e-10)
-    x_syn_M_C_CD80 <- c_syn_M_C_CD80/(navg_nmol*1e-10)
-    x_syn_M_C_CD80m <- c_syn_M_C_CD80m/(navg_nmol*1e-10)
-    x_syn_M_C_Ln1_CD47 <- c_syn_M_C_Ln1_CD47/(navg_nmol*1e-10)
-    x_syn_M_C_Ln1_SIRPa <- c_syn_M_C_Ln1_SIRPa/(navg_nmol*1e-10)
-    x_syn_M_C_Ln1_CD47_SIRPa <- c_syn_M_C_Ln1_CD47_SIRPa/(navg_nmol*1e-10)
-    x_syn_M_C_Ln1_PD1_PDL1 <- c_syn_M_C_Ln1_PD1_PDL1/(navg_nmol*1e-10)
-    x_syn_M_C_Ln1_PD1_PDL2 <- c_syn_M_C_Ln1_PD1_PDL2/(navg_nmol*1e-10)
-    x_syn_M_C_Ln1_PD1 <- c_syn_M_C_Ln1_PD1/(navg_nmol*1e-10)
-    x_syn_M_C_Ln1_PDL1 <- c_syn_M_C_Ln1_PDL1/(navg_nmol*1e-10)
-    x_syn_M_C_Ln1_PDL2 <- c_syn_M_C_Ln1_PDL2/(navg_nmol*1e-10)
-    x_syn_M_C_Ln1_PD1_aPD1 <- c_syn_M_C_Ln1_PD1_aPD1/(navg_nmol*1e-10)
-    x_syn_M_C_Ln1_PD1_aPD1_PD1 <- c_syn_M_C_Ln1_PD1_aPD1_PD1/(navg_nmol*1e-10)
-    x_syn_M_C_Ln1_PDL1_aPDL1 <- c_syn_M_C_Ln1_PDL1_aPDL1/(navg_nmol*1e-10)
-    x_syn_M_C_Ln1_PDL1_aPDL1_PDL1 <- c_syn_M_C_Ln1_PDL1_aPDL1_PDL1/(navg_nmol*1e-10)
-    x_syn_M_C_Ln1_PDL1_CD80 <- c_syn_M_C_Ln1_PDL1_CD80/(navg_nmol*1e-10)
-    x_syn_M_C_Ln1_CD80 <- c_syn_M_C_Ln1_CD80/(navg_nmol*1e-10)
-    x_syn_M_C_Ln1_CD80m <- c_syn_M_C_Ln1_CD80m/(navg_nmol*1e-10)
-    x_syn_M_C_Ln2_CD47 <- c_syn_M_C_Ln2_CD47/(navg_nmol*1e-10)
-    x_syn_M_C_Ln2_SIRPa <- c_syn_M_C_Ln2_SIRPa/(navg_nmol*1e-10)
-    x_syn_M_C_Ln2_CD47_SIRPa <- c_syn_M_C_Ln2_CD47_SIRPa/(navg_nmol*1e-10)
-    x_syn_M_C_Ln2_PD1_PDL1 <- c_syn_M_C_Ln2_PD1_PDL1/(navg_nmol*1e-10)
-    x_syn_M_C_Ln2_PD1_PDL2 <- c_syn_M_C_Ln2_PD1_PDL2/(navg_nmol*1e-10)
-    x_syn_M_C_Ln2_PD1 <- c_syn_M_C_Ln2_PD1/(navg_nmol*1e-10)
-    x_syn_M_C_Ln2_PDL1 <- c_syn_M_C_Ln2_PDL1/(navg_nmol*1e-10)
-    x_syn_M_C_Ln2_PDL2 <- c_syn_M_C_Ln2_PDL2/(navg_nmol*1e-10)
-    x_syn_M_C_Ln2_PD1_aPD1 <- c_syn_M_C_Ln2_PD1_aPD1/(navg_nmol*1e-10)
-    x_syn_M_C_Ln2_PD1_aPD1_PD1 <- c_syn_M_C_Ln2_PD1_aPD1_PD1/(navg_nmol*1e-10)
-    x_syn_M_C_Ln2_PDL1_aPDL1 <- c_syn_M_C_Ln2_PDL1_aPDL1/(navg_nmol*1e-10)
-    x_syn_M_C_Ln2_PDL1_aPDL1_PDL1 <- c_syn_M_C_Ln2_PDL1_aPDL1_PDL1/(navg_nmol*1e-10)
-    x_syn_M_C_Ln2_PDL1_CD80 <- c_syn_M_C_Ln2_PDL1_CD80/(navg_nmol*1e-10)
-    x_syn_M_C_Ln2_CD80 <- c_syn_M_C_Ln2_CD80/(navg_nmol*1e-10)
-    x_syn_M_C_Ln2_CD80m <- c_syn_M_C_Ln2_CD80m/(navg_nmol*1e-10)
-    x_syn_M_C_other_CD47 <- c_syn_M_C_other_CD47/(navg_nmol*1e-10)
-    x_syn_M_C_other_SIRPa <- c_syn_M_C_other_SIRPa/(navg_nmol*1e-10)
-    x_syn_M_C_other_CD47_SIRPa <- c_syn_M_C_other_CD47_SIRPa/(navg_nmol*1e-10)
-    x_syn_M_C_other_PD1_PDL1 <- c_syn_M_C_other_PD1_PDL1/(navg_nmol*1e-10)
-    x_syn_M_C_other_PD1_PDL2 <- c_syn_M_C_other_PD1_PDL2/(navg_nmol*1e-10)
-    x_syn_M_C_other_PD1 <- c_syn_M_C_other_PD1/(navg_nmol*1e-10)
-    x_syn_M_C_other_PDL1 <- c_syn_M_C_other_PDL1/(navg_nmol*1e-10)
-    x_syn_M_C_other_PDL2 <- c_syn_M_C_other_PDL2/(navg_nmol*1e-10)
-    x_syn_M_C_other_PD1_aPD1 <- c_syn_M_C_other_PD1_aPD1/(navg_nmol*1e-10)
-    x_syn_M_C_other_PD1_aPD1_PD1 <- c_syn_M_C_other_PD1_aPD1_PD1/(navg_nmol*1e-10)
-    x_syn_M_C_other_PDL1_aPDL1 <- c_syn_M_C_other_PDL1_aPDL1/(navg_nmol*1e-10)
-    x_syn_M_C_other_PDL1_aPDL1_PDL1 <- c_syn_M_C_other_PDL1_aPDL1_PDL1/(navg_nmol*1e-10)
-    x_syn_M_C_other_PDL1_CD80 <- c_syn_M_C_other_PDL1_CD80/(navg_nmol*1e-10)
-    x_syn_M_C_other_CD80 <- c_syn_M_C_other_CD80/(navg_nmol*1e-10)
-    x_syn_M_C_other_CD80m <- c_syn_M_C_other_CD80m/(navg_nmol*1e-10)
+    x_A_e_other_M1 <- c_A_e_other_M1/(avogadro_per_nmol*1e-10)
+    x_A_e_other_M1p0 <- c_A_e_other_M1p0/(avogadro_per_nmol*1e-10)
+    x_A_e_other_M1p1 <- c_A_e_other_M1p1/(avogadro_per_nmol*1e-10)
+    x_A_e_other_M1p2 <- c_A_e_other_M1p2/(avogadro_per_nmol*1e-10)
+    x_A_e_other_M1p3 <- c_A_e_other_M1p3/(avogadro_per_nmol*1e-10)
+    x_A_e_other_M1p4 <- c_A_e_other_M1p4/(avogadro_per_nmol*1e-10)
+    x_A_e_other_M1p5 <- c_A_e_other_M1p5/(avogadro_per_nmol*1e-10)
+    x_A_e_other_M1p6 <- c_A_e_other_M1p6/(avogadro_per_nmol*1e-10)
+    x_A_e_other_M1p7 <- c_A_e_other_M1p7/(avogadro_per_nmol*1e-10)
+    x_A_e_other_M1p8 <- c_A_e_other_M1p8/(avogadro_per_nmol*1e-10)
+    x_A_s_other_M1 <- c_A_s_other_M1/(avogadro_per_nmol*1e-10)
+    x_A_s_other_M1p0 <- c_A_s_other_M1p0/(avogadro_per_nmol*1e-10)
+    x_A_s_other_M1p1 <- c_A_s_other_M1p1/(avogadro_per_nmol*1e-10)
+    x_A_s_other_M1p2 <- c_A_s_other_M1p2/(avogadro_per_nmol*1e-10)
+    x_A_s_other_M1p3 <- c_A_s_other_M1p3/(avogadro_per_nmol*1e-10)
+    x_A_s_other_M1p4 <- c_A_s_other_M1p4/(avogadro_per_nmol*1e-10)
+    x_A_s_other_M1p5 <- c_A_s_other_M1p5/(avogadro_per_nmol*1e-10)
+    x_A_s_other_M1p6 <- c_A_s_other_M1p6/(avogadro_per_nmol*1e-10)
+    x_A_s_other_M1p7 <- c_A_s_other_M1p7/(avogadro_per_nmol*1e-10)
+    x_A_s_other_M1p8 <- c_A_s_other_M1p8/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_PD1_PDL1 <- c_syn_T_C1_PD1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_PD1_PDL2 <- c_syn_T_C1_PD1_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_PD1 <- c_syn_T_C1_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_PDL1 <- c_syn_T_C1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_PDL2 <- c_syn_T_C1_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_PD1_aPD1 <- c_syn_T_C1_PD1_aPD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_PD1_aPD1_PD1 <- c_syn_T_C1_PD1_aPD1_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_PDL1_aPDL1 <- c_syn_T_C1_PDL1_aPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_PDL1_aPDL1_PDL1 <- c_syn_T_C1_PDL1_aPDL1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_TPDL1 <- c_syn_T_C1_TPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_TPDL1_aPDL1 <- c_syn_T_C1_TPDL1_aPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_TPDL1_aPDL1_TPDL1 <- c_syn_T_C1_TPDL1_aPDL1_TPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_CD28_CD80 <- c_syn_T_C1_CD28_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_CD28_CD80_CD28 <- c_syn_T_C1_CD28_CD80_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_CD28_CD86 <- c_syn_T_C1_CD28_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_CD80_CTLA4 <- c_syn_T_C1_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_CD80_CTLA4_CD80 <- c_syn_T_C1_CD80_CTLA4_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_CTLA4_CD80_CTLA4 <- c_syn_T_C1_CTLA4_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_CD80_CTLA4_CD80_CTLA4 <- c_syn_T_C1_CD80_CTLA4_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_CD86_CTLA4 <- c_syn_T_C1_CD86_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_CD86_CTLA4_CD86 <- c_syn_T_C1_CD86_CTLA4_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_PDL1_CD80 <- c_syn_T_C1_PDL1_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_PDL1_CD80_CD28 <- c_syn_T_C1_PDL1_CD80_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_PDL1_CD80_CTLA4 <- c_syn_T_C1_PDL1_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_CD28 <- c_syn_T_C1_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_CTLA4 <- c_syn_T_C1_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_CD80 <- c_syn_T_C1_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_CD80m <- c_syn_T_C1_CD80m/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_CD86 <- c_syn_T_C1_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_CTLA4_aCTLA4 <- c_syn_T_C1_CTLA4_aCTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_CTLA4_aCTLA4_CTLA4 <- c_syn_T_C1_CTLA4_aCTLA4_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_PD1_PDL1 <- c_syn_T_C1_Ln1_PD1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_PD1_PDL2 <- c_syn_T_C1_Ln1_PD1_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_PD1 <- c_syn_T_C1_Ln1_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_PDL1 <- c_syn_T_C1_Ln1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_PDL2 <- c_syn_T_C1_Ln1_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_PD1_aPD1 <- c_syn_T_C1_Ln1_PD1_aPD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_PD1_aPD1_PD1 <- c_syn_T_C1_Ln1_PD1_aPD1_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_PDL1_aPDL1 <- c_syn_T_C1_Ln1_PDL1_aPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_PDL1_aPDL1_PDL1 <- c_syn_T_C1_Ln1_PDL1_aPDL1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_TPDL1 <- c_syn_T_C1_Ln1_TPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_TPDL1_aPDL1 <- c_syn_T_C1_Ln1_TPDL1_aPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_TPDL1_aPDL1_TPDL1 <- c_syn_T_C1_Ln1_TPDL1_aPDL1_TPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_CD28_CD80 <- c_syn_T_C1_Ln1_CD28_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_CD28_CD80_CD28 <- c_syn_T_C1_Ln1_CD28_CD80_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_CD28_CD86 <- c_syn_T_C1_Ln1_CD28_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_CD80_CTLA4 <- c_syn_T_C1_Ln1_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_CD80_CTLA4_CD80 <- c_syn_T_C1_Ln1_CD80_CTLA4_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_CTLA4_CD80_CTLA4 <- c_syn_T_C1_Ln1_CTLA4_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_CD80_CTLA4_CD80_CTLA4 <- c_syn_T_C1_Ln1_CD80_CTLA4_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_CD86_CTLA4 <- c_syn_T_C1_Ln1_CD86_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_CD86_CTLA4_CD86 <- c_syn_T_C1_Ln1_CD86_CTLA4_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_PDL1_CD80 <- c_syn_T_C1_Ln1_PDL1_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_PDL1_CD80_CD28 <- c_syn_T_C1_Ln1_PDL1_CD80_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_PDL1_CD80_CTLA4 <- c_syn_T_C1_Ln1_PDL1_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_CD28 <- c_syn_T_C1_Ln1_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_CTLA4 <- c_syn_T_C1_Ln1_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_CD80 <- c_syn_T_C1_Ln1_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_CD80m <- c_syn_T_C1_Ln1_CD80m/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_CD86 <- c_syn_T_C1_Ln1_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_CTLA4_aCTLA4 <- c_syn_T_C1_Ln1_CTLA4_aCTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln1_CTLA4_aCTLA4_CTLA4 <- c_syn_T_C1_Ln1_CTLA4_aCTLA4_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_PD1_PDL1 <- c_syn_T_C1_Ln2_PD1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_PD1_PDL2 <- c_syn_T_C1_Ln2_PD1_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_PD1 <- c_syn_T_C1_Ln2_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_PDL1 <- c_syn_T_C1_Ln2_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_PDL2 <- c_syn_T_C1_Ln2_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_PD1_aPD1 <- c_syn_T_C1_Ln2_PD1_aPD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_PD1_aPD1_PD1 <- c_syn_T_C1_Ln2_PD1_aPD1_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_PDL1_aPDL1 <- c_syn_T_C1_Ln2_PDL1_aPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_PDL1_aPDL1_PDL1 <- c_syn_T_C1_Ln2_PDL1_aPDL1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_TPDL1 <- c_syn_T_C1_Ln2_TPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_TPDL1_aPDL1 <- c_syn_T_C1_Ln2_TPDL1_aPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_TPDL1_aPDL1_TPDL1 <- c_syn_T_C1_Ln2_TPDL1_aPDL1_TPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_CD28_CD80 <- c_syn_T_C1_Ln2_CD28_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_CD28_CD80_CD28 <- c_syn_T_C1_Ln2_CD28_CD80_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_CD28_CD86 <- c_syn_T_C1_Ln2_CD28_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_CD80_CTLA4 <- c_syn_T_C1_Ln2_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_CD80_CTLA4_CD80 <- c_syn_T_C1_Ln2_CD80_CTLA4_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_CTLA4_CD80_CTLA4 <- c_syn_T_C1_Ln2_CTLA4_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_CD80_CTLA4_CD80_CTLA4 <- c_syn_T_C1_Ln2_CD80_CTLA4_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_CD86_CTLA4 <- c_syn_T_C1_Ln2_CD86_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_CD86_CTLA4_CD86 <- c_syn_T_C1_Ln2_CD86_CTLA4_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_PDL1_CD80 <- c_syn_T_C1_Ln2_PDL1_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_PDL1_CD80_CD28 <- c_syn_T_C1_Ln2_PDL1_CD80_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_PDL1_CD80_CTLA4 <- c_syn_T_C1_Ln2_PDL1_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_CD28 <- c_syn_T_C1_Ln2_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_CTLA4 <- c_syn_T_C1_Ln2_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_CD80 <- c_syn_T_C1_Ln2_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_CD80m <- c_syn_T_C1_Ln2_CD80m/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_CD86 <- c_syn_T_C1_Ln2_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_CTLA4_aCTLA4 <- c_syn_T_C1_Ln2_CTLA4_aCTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_Ln2_CTLA4_aCTLA4_CTLA4 <- c_syn_T_C1_Ln2_CTLA4_aCTLA4_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_PD1_PDL1 <- c_syn_T_C1_other_PD1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_PD1_PDL2 <- c_syn_T_C1_other_PD1_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_PD1 <- c_syn_T_C1_other_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_PDL1 <- c_syn_T_C1_other_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_PDL2 <- c_syn_T_C1_other_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_PD1_aPD1 <- c_syn_T_C1_other_PD1_aPD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_PD1_aPD1_PD1 <- c_syn_T_C1_other_PD1_aPD1_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_PDL1_aPDL1 <- c_syn_T_C1_other_PDL1_aPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_PDL1_aPDL1_PDL1 <- c_syn_T_C1_other_PDL1_aPDL1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_TPDL1 <- c_syn_T_C1_other_TPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_TPDL1_aPDL1 <- c_syn_T_C1_other_TPDL1_aPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_TPDL1_aPDL1_TPDL1 <- c_syn_T_C1_other_TPDL1_aPDL1_TPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_CD28_CD80 <- c_syn_T_C1_other_CD28_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_CD28_CD80_CD28 <- c_syn_T_C1_other_CD28_CD80_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_CD28_CD86 <- c_syn_T_C1_other_CD28_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_CD80_CTLA4 <- c_syn_T_C1_other_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_CD80_CTLA4_CD80 <- c_syn_T_C1_other_CD80_CTLA4_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_CTLA4_CD80_CTLA4 <- c_syn_T_C1_other_CTLA4_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_CD80_CTLA4_CD80_CTLA4 <- c_syn_T_C1_other_CD80_CTLA4_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_CD86_CTLA4 <- c_syn_T_C1_other_CD86_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_CD86_CTLA4_CD86 <- c_syn_T_C1_other_CD86_CTLA4_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_PDL1_CD80 <- c_syn_T_C1_other_PDL1_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_PDL1_CD80_CD28 <- c_syn_T_C1_other_PDL1_CD80_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_PDL1_CD80_CTLA4 <- c_syn_T_C1_other_PDL1_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_CD28 <- c_syn_T_C1_other_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_CTLA4 <- c_syn_T_C1_other_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_CD80 <- c_syn_T_C1_other_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_CD80m <- c_syn_T_C1_other_CD80m/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_CD86 <- c_syn_T_C1_other_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_CTLA4_aCTLA4 <- c_syn_T_C1_other_CTLA4_aCTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_C1_other_CTLA4_aCTLA4_CTLA4 <- c_syn_T_C1_other_CTLA4_aCTLA4_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_PD1_PDL1 <- c_syn_T_APC_PD1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_PD1_PDL2 <- c_syn_T_APC_PD1_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_PD1 <- c_syn_T_APC_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_PDL1 <- c_syn_T_APC_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_PDL2 <- c_syn_T_APC_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_PD1_aPD1 <- c_syn_T_APC_PD1_aPD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_PD1_aPD1_PD1 <- c_syn_T_APC_PD1_aPD1_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_PDL1_aPDL1 <- c_syn_T_APC_PDL1_aPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_PDL1_aPDL1_PDL1 <- c_syn_T_APC_PDL1_aPDL1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_TPDL1 <- c_syn_T_APC_TPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_TPDL1_aPDL1 <- c_syn_T_APC_TPDL1_aPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_TPDL1_aPDL1_TPDL1 <- c_syn_T_APC_TPDL1_aPDL1_TPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_CD28_CD80 <- c_syn_T_APC_CD28_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_CD28_CD80_CD28 <- c_syn_T_APC_CD28_CD80_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_CD28_CD86 <- c_syn_T_APC_CD28_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_CD80_CTLA4 <- c_syn_T_APC_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_CD80_CTLA4_CD80 <- c_syn_T_APC_CD80_CTLA4_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_CTLA4_CD80_CTLA4 <- c_syn_T_APC_CTLA4_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_CD80_CTLA4_CD80_CTLA4 <- c_syn_T_APC_CD80_CTLA4_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_CD86_CTLA4 <- c_syn_T_APC_CD86_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_CD86_CTLA4_CD86 <- c_syn_T_APC_CD86_CTLA4_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_PDL1_CD80 <- c_syn_T_APC_PDL1_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_PDL1_CD80_CD28 <- c_syn_T_APC_PDL1_CD80_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_PDL1_CD80_CTLA4 <- c_syn_T_APC_PDL1_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_CD28 <- c_syn_T_APC_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_CTLA4 <- c_syn_T_APC_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_CD80 <- c_syn_T_APC_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_CD80m <- c_syn_T_APC_CD80m/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_CD86 <- c_syn_T_APC_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_CTLA4_aCTLA4 <- c_syn_T_APC_CTLA4_aCTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_CTLA4_aCTLA4_CTLA4 <- c_syn_T_APC_CTLA4_aCTLA4_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_PD1_PDL1 <- c_syn_T_APC_Ln1_PD1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_PD1_PDL2 <- c_syn_T_APC_Ln1_PD1_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_PD1 <- c_syn_T_APC_Ln1_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_PDL1 <- c_syn_T_APC_Ln1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_PDL2 <- c_syn_T_APC_Ln1_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_PD1_aPD1 <- c_syn_T_APC_Ln1_PD1_aPD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_PD1_aPD1_PD1 <- c_syn_T_APC_Ln1_PD1_aPD1_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_PDL1_aPDL1 <- c_syn_T_APC_Ln1_PDL1_aPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_PDL1_aPDL1_PDL1 <- c_syn_T_APC_Ln1_PDL1_aPDL1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_TPDL1 <- c_syn_T_APC_Ln1_TPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_TPDL1_aPDL1 <- c_syn_T_APC_Ln1_TPDL1_aPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_TPDL1_aPDL1_TPDL1 <- c_syn_T_APC_Ln1_TPDL1_aPDL1_TPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_CD28_CD80 <- c_syn_T_APC_Ln1_CD28_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_CD28_CD80_CD28 <- c_syn_T_APC_Ln1_CD28_CD80_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_CD28_CD86 <- c_syn_T_APC_Ln1_CD28_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_CD80_CTLA4 <- c_syn_T_APC_Ln1_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_CD80_CTLA4_CD80 <- c_syn_T_APC_Ln1_CD80_CTLA4_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_CTLA4_CD80_CTLA4 <- c_syn_T_APC_Ln1_CTLA4_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_CD80_CTLA4_CD80_CTLA4 <- c_syn_T_APC_Ln1_CD80_CTLA4_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_CD86_CTLA4 <- c_syn_T_APC_Ln1_CD86_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_CD86_CTLA4_CD86 <- c_syn_T_APC_Ln1_CD86_CTLA4_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_PDL1_CD80 <- c_syn_T_APC_Ln1_PDL1_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_PDL1_CD80_CD28 <- c_syn_T_APC_Ln1_PDL1_CD80_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_PDL1_CD80_CTLA4 <- c_syn_T_APC_Ln1_PDL1_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_CD28 <- c_syn_T_APC_Ln1_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_CTLA4 <- c_syn_T_APC_Ln1_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_CD80 <- c_syn_T_APC_Ln1_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_CD80m <- c_syn_T_APC_Ln1_CD80m/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_CD86 <- c_syn_T_APC_Ln1_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_CTLA4_aCTLA4 <- c_syn_T_APC_Ln1_CTLA4_aCTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln1_CTLA4_aCTLA4_CTLA4 <- c_syn_T_APC_Ln1_CTLA4_aCTLA4_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_PD1_PDL1 <- c_syn_T_APC_Ln2_PD1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_PD1_PDL2 <- c_syn_T_APC_Ln2_PD1_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_PD1 <- c_syn_T_APC_Ln2_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_PDL1 <- c_syn_T_APC_Ln2_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_PDL2 <- c_syn_T_APC_Ln2_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_PD1_aPD1 <- c_syn_T_APC_Ln2_PD1_aPD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_PD1_aPD1_PD1 <- c_syn_T_APC_Ln2_PD1_aPD1_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_PDL1_aPDL1 <- c_syn_T_APC_Ln2_PDL1_aPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_PDL1_aPDL1_PDL1 <- c_syn_T_APC_Ln2_PDL1_aPDL1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_TPDL1 <- c_syn_T_APC_Ln2_TPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_TPDL1_aPDL1 <- c_syn_T_APC_Ln2_TPDL1_aPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_TPDL1_aPDL1_TPDL1 <- c_syn_T_APC_Ln2_TPDL1_aPDL1_TPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_CD28_CD80 <- c_syn_T_APC_Ln2_CD28_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_CD28_CD80_CD28 <- c_syn_T_APC_Ln2_CD28_CD80_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_CD28_CD86 <- c_syn_T_APC_Ln2_CD28_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_CD80_CTLA4 <- c_syn_T_APC_Ln2_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_CD80_CTLA4_CD80 <- c_syn_T_APC_Ln2_CD80_CTLA4_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_CTLA4_CD80_CTLA4 <- c_syn_T_APC_Ln2_CTLA4_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_CD80_CTLA4_CD80_CTLA4 <- c_syn_T_APC_Ln2_CD80_CTLA4_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_CD86_CTLA4 <- c_syn_T_APC_Ln2_CD86_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_CD86_CTLA4_CD86 <- c_syn_T_APC_Ln2_CD86_CTLA4_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_PDL1_CD80 <- c_syn_T_APC_Ln2_PDL1_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_PDL1_CD80_CD28 <- c_syn_T_APC_Ln2_PDL1_CD80_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_PDL1_CD80_CTLA4 <- c_syn_T_APC_Ln2_PDL1_CD80_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_CD28 <- c_syn_T_APC_Ln2_CD28/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_CTLA4 <- c_syn_T_APC_Ln2_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_CD80 <- c_syn_T_APC_Ln2_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_CD80m <- c_syn_T_APC_Ln2_CD80m/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_CD86 <- c_syn_T_APC_Ln2_CD86/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_CTLA4_aCTLA4 <- c_syn_T_APC_Ln2_CTLA4_aCTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_T_APC_Ln2_CTLA4_aCTLA4_CTLA4 <- c_syn_T_APC_Ln2_CTLA4_aCTLA4_CTLA4/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_CD47 <- c_syn_M_C_CD47/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_SIRPa <- c_syn_M_C_SIRPa/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_CD47_SIRPa <- c_syn_M_C_CD47_SIRPa/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_PD1_PDL1 <- c_syn_M_C_PD1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_PD1_PDL2 <- c_syn_M_C_PD1_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_PD1 <- c_syn_M_C_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_PDL1 <- c_syn_M_C_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_PDL2 <- c_syn_M_C_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_PD1_aPD1 <- c_syn_M_C_PD1_aPD1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_PD1_aPD1_PD1 <- c_syn_M_C_PD1_aPD1_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_PDL1_aPDL1 <- c_syn_M_C_PDL1_aPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_PDL1_aPDL1_PDL1 <- c_syn_M_C_PDL1_aPDL1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_PDL1_CD80 <- c_syn_M_C_PDL1_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_CD80 <- c_syn_M_C_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_CD80m <- c_syn_M_C_CD80m/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln1_CD47 <- c_syn_M_C_Ln1_CD47/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln1_SIRPa <- c_syn_M_C_Ln1_SIRPa/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln1_CD47_SIRPa <- c_syn_M_C_Ln1_CD47_SIRPa/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln1_PD1_PDL1 <- c_syn_M_C_Ln1_PD1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln1_PD1_PDL2 <- c_syn_M_C_Ln1_PD1_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln1_PD1 <- c_syn_M_C_Ln1_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln1_PDL1 <- c_syn_M_C_Ln1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln1_PDL2 <- c_syn_M_C_Ln1_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln1_PD1_aPD1 <- c_syn_M_C_Ln1_PD1_aPD1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln1_PD1_aPD1_PD1 <- c_syn_M_C_Ln1_PD1_aPD1_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln1_PDL1_aPDL1 <- c_syn_M_C_Ln1_PDL1_aPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln1_PDL1_aPDL1_PDL1 <- c_syn_M_C_Ln1_PDL1_aPDL1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln1_PDL1_CD80 <- c_syn_M_C_Ln1_PDL1_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln1_CD80 <- c_syn_M_C_Ln1_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln1_CD80m <- c_syn_M_C_Ln1_CD80m/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln2_CD47 <- c_syn_M_C_Ln2_CD47/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln2_SIRPa <- c_syn_M_C_Ln2_SIRPa/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln2_CD47_SIRPa <- c_syn_M_C_Ln2_CD47_SIRPa/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln2_PD1_PDL1 <- c_syn_M_C_Ln2_PD1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln2_PD1_PDL2 <- c_syn_M_C_Ln2_PD1_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln2_PD1 <- c_syn_M_C_Ln2_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln2_PDL1 <- c_syn_M_C_Ln2_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln2_PDL2 <- c_syn_M_C_Ln2_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln2_PD1_aPD1 <- c_syn_M_C_Ln2_PD1_aPD1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln2_PD1_aPD1_PD1 <- c_syn_M_C_Ln2_PD1_aPD1_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln2_PDL1_aPDL1 <- c_syn_M_C_Ln2_PDL1_aPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln2_PDL1_aPDL1_PDL1 <- c_syn_M_C_Ln2_PDL1_aPDL1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln2_PDL1_CD80 <- c_syn_M_C_Ln2_PDL1_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln2_CD80 <- c_syn_M_C_Ln2_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_Ln2_CD80m <- c_syn_M_C_Ln2_CD80m/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_other_CD47 <- c_syn_M_C_other_CD47/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_other_SIRPa <- c_syn_M_C_other_SIRPa/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_other_CD47_SIRPa <- c_syn_M_C_other_CD47_SIRPa/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_other_PD1_PDL1 <- c_syn_M_C_other_PD1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_other_PD1_PDL2 <- c_syn_M_C_other_PD1_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_other_PD1 <- c_syn_M_C_other_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_other_PDL1 <- c_syn_M_C_other_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_other_PDL2 <- c_syn_M_C_other_PDL2/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_other_PD1_aPD1 <- c_syn_M_C_other_PD1_aPD1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_other_PD1_aPD1_PD1 <- c_syn_M_C_other_PD1_aPD1_PD1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_other_PDL1_aPDL1 <- c_syn_M_C_other_PDL1_aPDL1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_other_PDL1_aPDL1_PDL1 <- c_syn_M_C_other_PDL1_aPDL1_PDL1/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_other_PDL1_CD80 <- c_syn_M_C_other_PDL1_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_other_CD80 <- c_syn_M_C_other_CD80/(avogadro_per_nmol*1e-10)
+    x_syn_M_C_other_CD80m <- c_syn_M_C_other_CD80m/(avogadro_per_nmol*1e-10)
     C_total <- 0*a_cell+x_V_T_C1+x_V_T_C2+x_V_T_C3+x_V_T_C4+x_V_T_C5   # Data S1 Rules row 2
     T_total <- 0*a_cell+x_V_T_T0+x_V_T_T1+x_V_T_T2+x_V_T_T3+x_V_T_T4+x_V_T_T5+x_V_T_T6+x_V_T_T7+x_V_T_T8+x_V_T_Th   # Data S1 Rules row 3
     Tcyt_total <- 0*a_cell+x_V_T_T1+x_V_T_T2+x_V_T_T3+x_V_T_T4+x_V_T_T5+x_V_T_T6+x_V_T_T7+x_V_T_T8   # Data S1 Rules row 4
@@ -8428,26 +8428,26 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     d/dt(c_V_e_p7) <- (r886-r887-r888+r889)/vol_v_e
     d/dt(c_V_e_P8) <- (r925-r926)/vol_v_e
     d/dt(c_V_e_p8) <- (r926-r927-r928+r929)/vol_v_e
-    d/dt(c_A_e_M1) <- (-r598-r608+r609-r648+r649-r688+r689-r728+r729-r768+r769-r808+r809-r848+r849-r888+r889-r928+r929)*(navg_nmol*1e-10)/vol_a_e
-    d/dt(c_A_e_M1p0) <- (r608-r609-r611)*(navg_nmol*1e-10)/vol_a_e
-    d/dt(c_A_e_M1p1) <- (r648-r649-r651)*(navg_nmol*1e-10)/vol_a_e
-    d/dt(c_A_e_M1p2) <- (r688-r689-r691)*(navg_nmol*1e-10)/vol_a_e
-    d/dt(c_A_e_M1p3) <- (r728-r729-r731)*(navg_nmol*1e-10)/vol_a_e
-    d/dt(c_A_e_M1p4) <- (r768-r769-r771)*(navg_nmol*1e-10)/vol_a_e
-    d/dt(c_A_e_M1p5) <- (r808-r809-r811)*(navg_nmol*1e-10)/vol_a_e
-    d/dt(c_A_e_M1p6) <- (r848-r849-r851)*(navg_nmol*1e-10)/vol_a_e
-    d/dt(c_A_e_M1p7) <- (r888-r889-r891)*(navg_nmol*1e-10)/vol_a_e
-    d/dt(c_A_e_M1p8) <- (r928-r929-r931)*(navg_nmol*1e-10)/vol_a_e
-    d/dt(c_A_s_M1) <- (r598+r610+r650+r690+r730+r770+r810+r850+r890+r930)*(navg_nmol*1e-10)/vol_a_s
-    d/dt(c_A_s_M1p0) <- (-r610+r611)*(navg_nmol*1e-10)/vol_a_s
-    d/dt(c_A_s_M1p1) <- (-r650+r651)*(navg_nmol*1e-10)/vol_a_s
-    d/dt(c_A_s_M1p2) <- (-r690+r691)*(navg_nmol*1e-10)/vol_a_s
-    d/dt(c_A_s_M1p3) <- (-r730+r731)*(navg_nmol*1e-10)/vol_a_s
-    d/dt(c_A_s_M1p4) <- (-r770+r771)*(navg_nmol*1e-10)/vol_a_s
-    d/dt(c_A_s_M1p5) <- (-r810+r811)*(navg_nmol*1e-10)/vol_a_s
-    d/dt(c_A_s_M1p6) <- (-r850+r851)*(navg_nmol*1e-10)/vol_a_s
-    d/dt(c_A_s_M1p7) <- (-r890+r891)*(navg_nmol*1e-10)/vol_a_s
-    d/dt(c_A_s_M1p8) <- (-r930+r931)*(navg_nmol*1e-10)/vol_a_s
+    d/dt(c_A_e_M1) <- (-r598-r608+r609-r648+r649-r688+r689-r728+r729-r768+r769-r808+r809-r848+r849-r888+r889-r928+r929)*(avogadro_per_nmol*1e-10)/vol_a_e
+    d/dt(c_A_e_M1p0) <- (r608-r609-r611)*(avogadro_per_nmol*1e-10)/vol_a_e
+    d/dt(c_A_e_M1p1) <- (r648-r649-r651)*(avogadro_per_nmol*1e-10)/vol_a_e
+    d/dt(c_A_e_M1p2) <- (r688-r689-r691)*(avogadro_per_nmol*1e-10)/vol_a_e
+    d/dt(c_A_e_M1p3) <- (r728-r729-r731)*(avogadro_per_nmol*1e-10)/vol_a_e
+    d/dt(c_A_e_M1p4) <- (r768-r769-r771)*(avogadro_per_nmol*1e-10)/vol_a_e
+    d/dt(c_A_e_M1p5) <- (r808-r809-r811)*(avogadro_per_nmol*1e-10)/vol_a_e
+    d/dt(c_A_e_M1p6) <- (r848-r849-r851)*(avogadro_per_nmol*1e-10)/vol_a_e
+    d/dt(c_A_e_M1p7) <- (r888-r889-r891)*(avogadro_per_nmol*1e-10)/vol_a_e
+    d/dt(c_A_e_M1p8) <- (r928-r929-r931)*(avogadro_per_nmol*1e-10)/vol_a_e
+    d/dt(c_A_s_M1) <- (r598+r610+r650+r690+r730+r770+r810+r850+r890+r930)*(avogadro_per_nmol*1e-10)/vol_a_s
+    d/dt(c_A_s_M1p0) <- (-r610+r611)*(avogadro_per_nmol*1e-10)/vol_a_s
+    d/dt(c_A_s_M1p1) <- (-r650+r651)*(avogadro_per_nmol*1e-10)/vol_a_s
+    d/dt(c_A_s_M1p2) <- (-r690+r691)*(avogadro_per_nmol*1e-10)/vol_a_s
+    d/dt(c_A_s_M1p3) <- (-r730+r731)*(avogadro_per_nmol*1e-10)/vol_a_s
+    d/dt(c_A_s_M1p4) <- (-r770+r771)*(avogadro_per_nmol*1e-10)/vol_a_s
+    d/dt(c_A_s_M1p5) <- (-r810+r811)*(avogadro_per_nmol*1e-10)/vol_a_s
+    d/dt(c_A_s_M1p6) <- (-r850+r851)*(avogadro_per_nmol*1e-10)/vol_a_s
+    d/dt(c_A_s_M1p7) <- (-r890+r891)*(avogadro_per_nmol*1e-10)/vol_a_s
+    d/dt(c_A_s_M1p8) <- (-r930+r931)*(avogadro_per_nmol*1e-10)/vol_a_s
     d/dt(c_V_e_Ln1_P0) <- (r615-r616)/vol_v_e_ln1
     d/dt(c_V_e_Ln1_p0) <- (r616-r617-r618+r619)/vol_v_e_ln1
     d/dt(c_V_e_Ln1_P1) <- (r655-r656)/vol_v_e_ln1
@@ -8466,26 +8466,26 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     d/dt(c_V_e_Ln1_p7) <- (r896-r897-r898+r899)/vol_v_e_ln1
     d/dt(c_V_e_Ln1_P8) <- (r935-r936)/vol_v_e_ln1
     d/dt(c_V_e_Ln1_p8) <- (r936-r937-r938+r939)/vol_v_e_ln1
-    d/dt(c_A_e_Ln1_M1) <- (-r599-r618+r619-r658+r659-r698+r699-r738+r739-r778+r779-r818+r819-r858+r859-r898+r899-r938+r939)*(navg_nmol*1e-10)/vol_a_e_ln1
-    d/dt(c_A_e_Ln1_M1p0) <- (r618-r619-r621)*(navg_nmol*1e-10)/vol_a_e_ln1
-    d/dt(c_A_e_Ln1_M1p1) <- (r658-r659-r661)*(navg_nmol*1e-10)/vol_a_e_ln1
-    d/dt(c_A_e_Ln1_M1p2) <- (r698-r699-r701)*(navg_nmol*1e-10)/vol_a_e_ln1
-    d/dt(c_A_e_Ln1_M1p3) <- (r738-r739-r741)*(navg_nmol*1e-10)/vol_a_e_ln1
-    d/dt(c_A_e_Ln1_M1p4) <- (r778-r779-r781)*(navg_nmol*1e-10)/vol_a_e_ln1
-    d/dt(c_A_e_Ln1_M1p5) <- (r818-r819-r821)*(navg_nmol*1e-10)/vol_a_e_ln1
-    d/dt(c_A_e_Ln1_M1p6) <- (r858-r859-r861)*(navg_nmol*1e-10)/vol_a_e_ln1
-    d/dt(c_A_e_Ln1_M1p7) <- (r898-r899-r901)*(navg_nmol*1e-10)/vol_a_e_ln1
-    d/dt(c_A_e_Ln1_M1p8) <- (r938-r939-r941)*(navg_nmol*1e-10)/vol_a_e_ln1
-    d/dt(c_A_s_Ln1_M1) <- (r599+r620+r660+r700+r740+r780+r820+r860+r900+r940)*(navg_nmol*1e-10)/vol_a_s_ln1
-    d/dt(c_A_s_Ln1_M1p0) <- (-r620+r621)*(navg_nmol*1e-10)/vol_a_s_ln1
-    d/dt(c_A_s_Ln1_M1p1) <- (-r660+r661)*(navg_nmol*1e-10)/vol_a_s_ln1
-    d/dt(c_A_s_Ln1_M1p2) <- (-r700+r701)*(navg_nmol*1e-10)/vol_a_s_ln1
-    d/dt(c_A_s_Ln1_M1p3) <- (-r740+r741)*(navg_nmol*1e-10)/vol_a_s_ln1
-    d/dt(c_A_s_Ln1_M1p4) <- (-r780+r781)*(navg_nmol*1e-10)/vol_a_s_ln1
-    d/dt(c_A_s_Ln1_M1p5) <- (-r820+r821)*(navg_nmol*1e-10)/vol_a_s_ln1
-    d/dt(c_A_s_Ln1_M1p6) <- (-r860+r861)*(navg_nmol*1e-10)/vol_a_s_ln1
-    d/dt(c_A_s_Ln1_M1p7) <- (-r900+r901)*(navg_nmol*1e-10)/vol_a_s_ln1
-    d/dt(c_A_s_Ln1_M1p8) <- (-r940+r941)*(navg_nmol*1e-10)/vol_a_s_ln1
+    d/dt(c_A_e_Ln1_M1) <- (-r599-r618+r619-r658+r659-r698+r699-r738+r739-r778+r779-r818+r819-r858+r859-r898+r899-r938+r939)*(avogadro_per_nmol*1e-10)/vol_a_e_ln1
+    d/dt(c_A_e_Ln1_M1p0) <- (r618-r619-r621)*(avogadro_per_nmol*1e-10)/vol_a_e_ln1
+    d/dt(c_A_e_Ln1_M1p1) <- (r658-r659-r661)*(avogadro_per_nmol*1e-10)/vol_a_e_ln1
+    d/dt(c_A_e_Ln1_M1p2) <- (r698-r699-r701)*(avogadro_per_nmol*1e-10)/vol_a_e_ln1
+    d/dt(c_A_e_Ln1_M1p3) <- (r738-r739-r741)*(avogadro_per_nmol*1e-10)/vol_a_e_ln1
+    d/dt(c_A_e_Ln1_M1p4) <- (r778-r779-r781)*(avogadro_per_nmol*1e-10)/vol_a_e_ln1
+    d/dt(c_A_e_Ln1_M1p5) <- (r818-r819-r821)*(avogadro_per_nmol*1e-10)/vol_a_e_ln1
+    d/dt(c_A_e_Ln1_M1p6) <- (r858-r859-r861)*(avogadro_per_nmol*1e-10)/vol_a_e_ln1
+    d/dt(c_A_e_Ln1_M1p7) <- (r898-r899-r901)*(avogadro_per_nmol*1e-10)/vol_a_e_ln1
+    d/dt(c_A_e_Ln1_M1p8) <- (r938-r939-r941)*(avogadro_per_nmol*1e-10)/vol_a_e_ln1
+    d/dt(c_A_s_Ln1_M1) <- (r599+r620+r660+r700+r740+r780+r820+r860+r900+r940)*(avogadro_per_nmol*1e-10)/vol_a_s_ln1
+    d/dt(c_A_s_Ln1_M1p0) <- (-r620+r621)*(avogadro_per_nmol*1e-10)/vol_a_s_ln1
+    d/dt(c_A_s_Ln1_M1p1) <- (-r660+r661)*(avogadro_per_nmol*1e-10)/vol_a_s_ln1
+    d/dt(c_A_s_Ln1_M1p2) <- (-r700+r701)*(avogadro_per_nmol*1e-10)/vol_a_s_ln1
+    d/dt(c_A_s_Ln1_M1p3) <- (-r740+r741)*(avogadro_per_nmol*1e-10)/vol_a_s_ln1
+    d/dt(c_A_s_Ln1_M1p4) <- (-r780+r781)*(avogadro_per_nmol*1e-10)/vol_a_s_ln1
+    d/dt(c_A_s_Ln1_M1p5) <- (-r820+r821)*(avogadro_per_nmol*1e-10)/vol_a_s_ln1
+    d/dt(c_A_s_Ln1_M1p6) <- (-r860+r861)*(avogadro_per_nmol*1e-10)/vol_a_s_ln1
+    d/dt(c_A_s_Ln1_M1p7) <- (-r900+r901)*(avogadro_per_nmol*1e-10)/vol_a_s_ln1
+    d/dt(c_A_s_Ln1_M1p8) <- (-r940+r941)*(avogadro_per_nmol*1e-10)/vol_a_s_ln1
     d/dt(c_V_e_Ln2_P0) <- (r625-r626)/vol_v_e_ln2
     d/dt(c_V_e_Ln2_p0) <- (r626-r627-r628+r629)/vol_v_e_ln2
     d/dt(c_V_e_Ln2_P1) <- (r665-r666)/vol_v_e_ln2
@@ -8504,26 +8504,26 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     d/dt(c_V_e_Ln2_p7) <- (r906-r907-r908+r909)/vol_v_e_ln2
     d/dt(c_V_e_Ln2_P8) <- (r945-r946)/vol_v_e_ln2
     d/dt(c_V_e_Ln2_p8) <- (r946-r947-r948+r949)/vol_v_e_ln2
-    d/dt(c_A_e_Ln2_M1) <- (-r600-r628+r629-r668+r669-r708+r709-r748+r749-r788+r789-r828+r829-r868+r869-r908+r909-r948+r949)*(navg_nmol*1e-10)/vol_a_e_ln2
-    d/dt(c_A_e_Ln2_M1p0) <- (r628-r629-r631)*(navg_nmol*1e-10)/vol_a_e_ln2
-    d/dt(c_A_e_Ln2_M1p1) <- (r668-r669-r671)*(navg_nmol*1e-10)/vol_a_e_ln2
-    d/dt(c_A_e_Ln2_M1p2) <- (r708-r709-r711)*(navg_nmol*1e-10)/vol_a_e_ln2
-    d/dt(c_A_e_Ln2_M1p3) <- (r748-r749-r751)*(navg_nmol*1e-10)/vol_a_e_ln2
-    d/dt(c_A_e_Ln2_M1p4) <- (r788-r789-r791)*(navg_nmol*1e-10)/vol_a_e_ln2
-    d/dt(c_A_e_Ln2_M1p5) <- (r828-r829-r831)*(navg_nmol*1e-10)/vol_a_e_ln2
-    d/dt(c_A_e_Ln2_M1p6) <- (r868-r869-r871)*(navg_nmol*1e-10)/vol_a_e_ln2
-    d/dt(c_A_e_Ln2_M1p7) <- (r908-r909-r911)*(navg_nmol*1e-10)/vol_a_e_ln2
-    d/dt(c_A_e_Ln2_M1p8) <- (r948-r949-r951)*(navg_nmol*1e-10)/vol_a_e_ln2
-    d/dt(c_A_s_Ln2_M1) <- (r600+r630+r670+r710+r750+r790+r830+r870+r910+r950)*(navg_nmol*1e-10)/vol_a_s_ln2
-    d/dt(c_A_s_Ln2_M1p0) <- (-r630+r631)*(navg_nmol*1e-10)/vol_a_s_ln2
-    d/dt(c_A_s_Ln2_M1p1) <- (-r670+r671)*(navg_nmol*1e-10)/vol_a_s_ln2
-    d/dt(c_A_s_Ln2_M1p2) <- (-r710+r711)*(navg_nmol*1e-10)/vol_a_s_ln2
-    d/dt(c_A_s_Ln2_M1p3) <- (-r750+r751)*(navg_nmol*1e-10)/vol_a_s_ln2
-    d/dt(c_A_s_Ln2_M1p4) <- (-r790+r791)*(navg_nmol*1e-10)/vol_a_s_ln2
-    d/dt(c_A_s_Ln2_M1p5) <- (-r830+r831)*(navg_nmol*1e-10)/vol_a_s_ln2
-    d/dt(c_A_s_Ln2_M1p6) <- (-r870+r871)*(navg_nmol*1e-10)/vol_a_s_ln2
-    d/dt(c_A_s_Ln2_M1p7) <- (-r910+r911)*(navg_nmol*1e-10)/vol_a_s_ln2
-    d/dt(c_A_s_Ln2_M1p8) <- (-r950+r951)*(navg_nmol*1e-10)/vol_a_s_ln2
+    d/dt(c_A_e_Ln2_M1) <- (-r600-r628+r629-r668+r669-r708+r709-r748+r749-r788+r789-r828+r829-r868+r869-r908+r909-r948+r949)*(avogadro_per_nmol*1e-10)/vol_a_e_ln2
+    d/dt(c_A_e_Ln2_M1p0) <- (r628-r629-r631)*(avogadro_per_nmol*1e-10)/vol_a_e_ln2
+    d/dt(c_A_e_Ln2_M1p1) <- (r668-r669-r671)*(avogadro_per_nmol*1e-10)/vol_a_e_ln2
+    d/dt(c_A_e_Ln2_M1p2) <- (r708-r709-r711)*(avogadro_per_nmol*1e-10)/vol_a_e_ln2
+    d/dt(c_A_e_Ln2_M1p3) <- (r748-r749-r751)*(avogadro_per_nmol*1e-10)/vol_a_e_ln2
+    d/dt(c_A_e_Ln2_M1p4) <- (r788-r789-r791)*(avogadro_per_nmol*1e-10)/vol_a_e_ln2
+    d/dt(c_A_e_Ln2_M1p5) <- (r828-r829-r831)*(avogadro_per_nmol*1e-10)/vol_a_e_ln2
+    d/dt(c_A_e_Ln2_M1p6) <- (r868-r869-r871)*(avogadro_per_nmol*1e-10)/vol_a_e_ln2
+    d/dt(c_A_e_Ln2_M1p7) <- (r908-r909-r911)*(avogadro_per_nmol*1e-10)/vol_a_e_ln2
+    d/dt(c_A_e_Ln2_M1p8) <- (r948-r949-r951)*(avogadro_per_nmol*1e-10)/vol_a_e_ln2
+    d/dt(c_A_s_Ln2_M1) <- (r600+r630+r670+r710+r750+r790+r830+r870+r910+r950)*(avogadro_per_nmol*1e-10)/vol_a_s_ln2
+    d/dt(c_A_s_Ln2_M1p0) <- (-r630+r631)*(avogadro_per_nmol*1e-10)/vol_a_s_ln2
+    d/dt(c_A_s_Ln2_M1p1) <- (-r670+r671)*(avogadro_per_nmol*1e-10)/vol_a_s_ln2
+    d/dt(c_A_s_Ln2_M1p2) <- (-r710+r711)*(avogadro_per_nmol*1e-10)/vol_a_s_ln2
+    d/dt(c_A_s_Ln2_M1p3) <- (-r750+r751)*(avogadro_per_nmol*1e-10)/vol_a_s_ln2
+    d/dt(c_A_s_Ln2_M1p4) <- (-r790+r791)*(avogadro_per_nmol*1e-10)/vol_a_s_ln2
+    d/dt(c_A_s_Ln2_M1p5) <- (-r830+r831)*(avogadro_per_nmol*1e-10)/vol_a_s_ln2
+    d/dt(c_A_s_Ln2_M1p6) <- (-r870+r871)*(avogadro_per_nmol*1e-10)/vol_a_s_ln2
+    d/dt(c_A_s_Ln2_M1p7) <- (-r910+r911)*(avogadro_per_nmol*1e-10)/vol_a_s_ln2
+    d/dt(c_A_s_Ln2_M1p8) <- (-r950+r951)*(avogadro_per_nmol*1e-10)/vol_a_s_ln2
     d/dt(c_V_e_other_P0) <- (r635-r636)/vol_v_e_other
     d/dt(c_V_e_other_p0) <- (r636-r637-r638+r639)/vol_v_e_other
     d/dt(c_V_e_other_P1) <- (r675-r676)/vol_v_e_other
@@ -8542,303 +8542,303 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     d/dt(c_V_e_other_p7) <- (r916-r917-r918+r919)/vol_v_e_other
     d/dt(c_V_e_other_P8) <- (r955-r956)/vol_v_e_other
     d/dt(c_V_e_other_p8) <- (r956-r957-r958+r959)/vol_v_e_other
-    d/dt(c_A_e_other_M1) <- (-r601-r638+r639-r678+r679-r718+r719-r758+r759-r798+r799-r838+r839-r878+r879-r918+r919-r958+r959)*(navg_nmol*1e-10)/vol_a_e_other
-    d/dt(c_A_e_other_M1p0) <- (r638-r639-r641)*(navg_nmol*1e-10)/vol_a_e_other
-    d/dt(c_A_e_other_M1p1) <- (r678-r679-r681)*(navg_nmol*1e-10)/vol_a_e_other
-    d/dt(c_A_e_other_M1p2) <- (r718-r719-r721)*(navg_nmol*1e-10)/vol_a_e_other
-    d/dt(c_A_e_other_M1p3) <- (r758-r759-r761)*(navg_nmol*1e-10)/vol_a_e_other
-    d/dt(c_A_e_other_M1p4) <- (r798-r799-r801)*(navg_nmol*1e-10)/vol_a_e_other
-    d/dt(c_A_e_other_M1p5) <- (r838-r839-r841)*(navg_nmol*1e-10)/vol_a_e_other
-    d/dt(c_A_e_other_M1p6) <- (r878-r879-r881)*(navg_nmol*1e-10)/vol_a_e_other
-    d/dt(c_A_e_other_M1p7) <- (r918-r919-r921)*(navg_nmol*1e-10)/vol_a_e_other
-    d/dt(c_A_e_other_M1p8) <- (r958-r959-r961)*(navg_nmol*1e-10)/vol_a_e_other
-    d/dt(c_A_s_other_M1) <- (r601+r640+r680+r720+r760+r800+r840+r880+r920+r960)*(navg_nmol*1e-10)/vol_a_s_other
-    d/dt(c_A_s_other_M1p0) <- (-r640+r641)*(navg_nmol*1e-10)/vol_a_s_other
-    d/dt(c_A_s_other_M1p1) <- (-r680+r681)*(navg_nmol*1e-10)/vol_a_s_other
-    d/dt(c_A_s_other_M1p2) <- (-r720+r721)*(navg_nmol*1e-10)/vol_a_s_other
-    d/dt(c_A_s_other_M1p3) <- (-r760+r761)*(navg_nmol*1e-10)/vol_a_s_other
-    d/dt(c_A_s_other_M1p4) <- (-r800+r801)*(navg_nmol*1e-10)/vol_a_s_other
-    d/dt(c_A_s_other_M1p5) <- (-r840+r841)*(navg_nmol*1e-10)/vol_a_s_other
-    d/dt(c_A_s_other_M1p6) <- (-r880+r881)*(navg_nmol*1e-10)/vol_a_s_other
-    d/dt(c_A_s_other_M1p7) <- (-r920+r921)*(navg_nmol*1e-10)/vol_a_s_other
-    d/dt(c_A_s_other_M1p8) <- (-r960+r961)*(navg_nmol*1e-10)/vol_a_s_other
-    d/dt(c_syn_T_C1_PD1_PDL1) <- (r1014)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_PD1_PDL2) <- (r1015)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_PD1) <- (-r1014-r1015-r1016-r1017)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_PDL1) <- (r1010+r1012-r1014-r1018-r1019-r1033)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_PDL2) <- (r1011+r1013-r1015)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_PD1_aPD1) <- (r1016-r1017)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_PD1_aPD1_PD1) <- (r1017)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_PDL1_aPDL1) <- (r1018-r1019)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_PDL1_aPDL1_PDL1) <- (r1019)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_TPDL1) <- (-r1036-r1037)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_TPDL1_aPDL1) <- (r1036-r1037)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_TPDL1_aPDL1_TPDL1) <- (r1037)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_CD28_CD80) <- (r1020-r1021)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_CD28_CD80_CD28) <- (r1021)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_CD28_CD86) <- (r1022)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_CD80_CTLA4) <- (r1023-r1024-r1026)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_CD80_CTLA4_CD80) <- (r1026-r1027)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_CTLA4_CD80_CTLA4) <- (r1024-r1025)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_CD80_CTLA4_CD80_CTLA4) <- (r1025+r1027)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_CD86_CTLA4) <- (r1028-r1029)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_CD86_CTLA4_CD86) <- (r1029)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_PDL1_CD80) <- (r1033-r1034-r1035)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_PDL1_CD80_CD28) <- (r1034)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_PDL1_CD80_CTLA4) <- (r1035)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_CD28) <- (-r1020-r1021-r1022-r1034)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_CTLA4) <- (-r1023-r1024-r1027-r1028-r1030-r1031-r1035)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_CD80) <- (-r1020-r1023-r1025-r1026+r1032)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_CD80m) <- (-r1032-r1032-r1033)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_CD86) <- (-r1022-r1028-r1029)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_CTLA4_aCTLA4) <- (r1030-r1031)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_CTLA4_aCTLA4_CTLA4) <- (r1031)*(navg_nmol*1e-10)/vol_syn_t_c1
-    d/dt(c_syn_T_C1_Ln1_PD1_PDL1) <- (r1042)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_PD1_PDL2) <- (r1043)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_PD1) <- (-r1042-r1043-r1044-r1045)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_PDL1) <- (r1038+r1040-r1042-r1046-r1047-r1061)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_PDL2) <- (r1039+r1041-r1043)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_PD1_aPD1) <- (r1044-r1045)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_PD1_aPD1_PD1) <- (r1045)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_PDL1_aPDL1) <- (r1046-r1047)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_PDL1_aPDL1_PDL1) <- (r1047)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_TPDL1) <- (-r1064-r1065)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_TPDL1_aPDL1) <- (r1064-r1065)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_TPDL1_aPDL1_TPDL1) <- (r1065)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_CD28_CD80) <- (r1048-r1049)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_CD28_CD80_CD28) <- (r1049)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_CD28_CD86) <- (r1050)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_CD80_CTLA4) <- (r1051-r1052-r1054)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_CD80_CTLA4_CD80) <- (r1054-r1055)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_CTLA4_CD80_CTLA4) <- (r1052-r1053)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_CD80_CTLA4_CD80_CTLA4) <- (r1053+r1055)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_CD86_CTLA4) <- (r1056-r1057)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_CD86_CTLA4_CD86) <- (r1057)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_PDL1_CD80) <- (r1061-r1062-r1063)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_PDL1_CD80_CD28) <- (r1062)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_PDL1_CD80_CTLA4) <- (r1063)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_CD28) <- (-r1048-r1049-r1050-r1062)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_CTLA4) <- (-r1051-r1052-r1055-r1056-r1058-r1059-r1063)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_CD80) <- (-r1048-r1051-r1053-r1054+r1060)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_CD80m) <- (-r1060-r1060-r1061)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_CD86) <- (-r1050-r1056-r1057)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_CTLA4_aCTLA4) <- (r1058-r1059)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln1_CTLA4_aCTLA4_CTLA4) <- (r1059)*(navg_nmol*1e-10)/vol_syn_t_c1_ln1
-    d/dt(c_syn_T_C1_Ln2_PD1_PDL1) <- (r1070)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_PD1_PDL2) <- (r1071)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_PD1) <- (-r1070-r1071-r1072-r1073)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_PDL1) <- (r1066+r1068-r1070-r1074-r1075-r1089)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_PDL2) <- (r1067+r1069-r1071)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_PD1_aPD1) <- (r1072-r1073)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_PD1_aPD1_PD1) <- (r1073)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_PDL1_aPDL1) <- (r1074-r1075)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_PDL1_aPDL1_PDL1) <- (r1075)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_TPDL1) <- (-r1092-r1093)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_TPDL1_aPDL1) <- (r1092-r1093)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_TPDL1_aPDL1_TPDL1) <- (r1093)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_CD28_CD80) <- (r1076-r1077)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_CD28_CD80_CD28) <- (r1077)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_CD28_CD86) <- (r1078)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_CD80_CTLA4) <- (r1079-r1080-r1082)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_CD80_CTLA4_CD80) <- (r1082-r1083)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_CTLA4_CD80_CTLA4) <- (r1080-r1081)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_CD80_CTLA4_CD80_CTLA4) <- (r1081+r1083)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_CD86_CTLA4) <- (r1084-r1085)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_CD86_CTLA4_CD86) <- (r1085)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_PDL1_CD80) <- (r1089-r1090-r1091)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_PDL1_CD80_CD28) <- (r1090)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_PDL1_CD80_CTLA4) <- (r1091)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_CD28) <- (-r1076-r1077-r1078-r1090)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_CTLA4) <- (-r1079-r1080-r1083-r1084-r1086-r1087-r1091)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_CD80) <- (-r1076-r1079-r1081-r1082+r1088)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_CD80m) <- (-r1088-r1088-r1089)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_CD86) <- (-r1078-r1084-r1085)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_CTLA4_aCTLA4) <- (r1086-r1087)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_Ln2_CTLA4_aCTLA4_CTLA4) <- (r1087)*(navg_nmol*1e-10)/vol_syn_t_c1_ln2
-    d/dt(c_syn_T_C1_other_PD1_PDL1) <- (r1098)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_PD1_PDL2) <- (r1099)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_PD1) <- (-r1098-r1099-r1100-r1101)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_PDL1) <- (r1094+r1096-r1098-r1102-r1103-r1117)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_PDL2) <- (r1095+r1097-r1099)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_PD1_aPD1) <- (r1100-r1101)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_PD1_aPD1_PD1) <- (r1101)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_PDL1_aPDL1) <- (r1102-r1103)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_PDL1_aPDL1_PDL1) <- (r1103)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_TPDL1) <- (-r1120-r1121)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_TPDL1_aPDL1) <- (r1120-r1121)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_TPDL1_aPDL1_TPDL1) <- (r1121)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_CD28_CD80) <- (r1104-r1105)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_CD28_CD80_CD28) <- (r1105)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_CD28_CD86) <- (r1106)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_CD80_CTLA4) <- (r1107-r1108-r1110)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_CD80_CTLA4_CD80) <- (r1110-r1111)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_CTLA4_CD80_CTLA4) <- (r1108-r1109)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_CD80_CTLA4_CD80_CTLA4) <- (r1109+r1111)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_CD86_CTLA4) <- (r1112-r1113)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_CD86_CTLA4_CD86) <- (r1113)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_PDL1_CD80) <- (r1117-r1118-r1119)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_PDL1_CD80_CD28) <- (r1118)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_PDL1_CD80_CTLA4) <- (r1119)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_CD28) <- (-r1104-r1105-r1106-r1118)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_CTLA4) <- (-r1107-r1108-r1111-r1112-r1114-r1115-r1119)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_CD80) <- (-r1104-r1107-r1109-r1110+r1116)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_CD80m) <- (-r1116-r1116-r1117)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_CD86) <- (-r1106-r1112-r1113)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_CTLA4_aCTLA4) <- (r1114-r1115)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_C1_other_CTLA4_aCTLA4_CTLA4) <- (r1115)*(navg_nmol*1e-10)/vol_syn_t_c1_other
-    d/dt(c_syn_T_APC_PD1_PDL1) <- (r1126)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_PD1_PDL2) <- (r1127)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_PD1) <- (-r1126-r1127-r1128-r1129)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_PDL1) <- (r1122+r1124-r1126-r1130-r1131-r1145)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_PDL2) <- (r1123+r1125-r1127)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_PD1_aPD1) <- (r1128-r1129)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_PD1_aPD1_PD1) <- (r1129)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_PDL1_aPDL1) <- (r1130-r1131)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_PDL1_aPDL1_PDL1) <- (r1131)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_TPDL1) <- (-r1148-r1149)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_TPDL1_aPDL1) <- (r1148-r1149)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_TPDL1_aPDL1_TPDL1) <- (r1149)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_CD28_CD80) <- (r1132-r1133)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_CD28_CD80_CD28) <- (r1133)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_CD28_CD86) <- (r1134)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_CD80_CTLA4) <- (r1135-r1136-r1138)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_CD80_CTLA4_CD80) <- (r1138-r1139)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_CTLA4_CD80_CTLA4) <- (r1136-r1137)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_CD80_CTLA4_CD80_CTLA4) <- (r1137+r1139)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_CD86_CTLA4) <- (r1140-r1141)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_CD86_CTLA4_CD86) <- (r1141)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_PDL1_CD80) <- (r1145-r1146-r1147)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_PDL1_CD80_CD28) <- (r1146)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_PDL1_CD80_CTLA4) <- (r1147)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_CD28) <- (-r1132-r1133-r1134-r1146)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_CTLA4) <- (-r1135-r1136-r1139-r1140-r1142-r1143-r1147)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_CD80) <- (-r1132-r1135-r1137-r1138+r1144)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_CD80m) <- (-r1144-r1144-r1145)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_CD86) <- (-r1134-r1140-r1141)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_CTLA4_aCTLA4) <- (r1142-r1143)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_CTLA4_aCTLA4_CTLA4) <- (r1143)*(navg_nmol*1e-10)/vol_syn_t_apc
-    d/dt(c_syn_T_APC_Ln1_PD1_PDL1) <- (r1154)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_PD1_PDL2) <- (r1155)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_PD1) <- (-r1154-r1155-r1156-r1157)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_PDL1) <- (r1150+r1152-r1154-r1158-r1159-r1173)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_PDL2) <- (r1151+r1153-r1155)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_PD1_aPD1) <- (r1156-r1157)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_PD1_aPD1_PD1) <- (r1157)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_PDL1_aPDL1) <- (r1158-r1159)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_PDL1_aPDL1_PDL1) <- (r1159)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_TPDL1) <- (-r1176-r1177)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_TPDL1_aPDL1) <- (r1176-r1177)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_TPDL1_aPDL1_TPDL1) <- (r1177)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_CD28_CD80) <- (r1160-r1161)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_CD28_CD80_CD28) <- (r1161)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_CD28_CD86) <- (r1162)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_CD80_CTLA4) <- (r1163-r1164-r1166)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_CD80_CTLA4_CD80) <- (r1166-r1167)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_CTLA4_CD80_CTLA4) <- (r1164-r1165)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_CD80_CTLA4_CD80_CTLA4) <- (r1165+r1167)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_CD86_CTLA4) <- (r1168-r1169)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_CD86_CTLA4_CD86) <- (r1169)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_PDL1_CD80) <- (r1173-r1174-r1175)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_PDL1_CD80_CD28) <- (r1174)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_PDL1_CD80_CTLA4) <- (r1175)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_CD28) <- (-r1160-r1161-r1162-r1174)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_CTLA4) <- (-r1163-r1164-r1167-r1168-r1170-r1171-r1175)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_CD80) <- (-r1160-r1163-r1165-r1166+r1172)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_CD80m) <- (-r1172-r1172-r1173)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_CD86) <- (-r1162-r1168-r1169)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_CTLA4_aCTLA4) <- (r1170-r1171)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln1_CTLA4_aCTLA4_CTLA4) <- (r1171)*(navg_nmol*1e-10)/vol_syn_t_apc_ln1
-    d/dt(c_syn_T_APC_Ln2_PD1_PDL1) <- (r1182)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_PD1_PDL2) <- (r1183)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_PD1) <- (-r1182-r1183-r1184-r1185)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_PDL1) <- (r1178+r1180-r1182-r1186-r1187-r1201)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_PDL2) <- (r1179+r1181-r1183)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_PD1_aPD1) <- (r1184-r1185)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_PD1_aPD1_PD1) <- (r1185)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_PDL1_aPDL1) <- (r1186-r1187)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_PDL1_aPDL1_PDL1) <- (r1187)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_TPDL1) <- (-r1204-r1205)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_TPDL1_aPDL1) <- (r1204-r1205)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_TPDL1_aPDL1_TPDL1) <- (r1205)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_CD28_CD80) <- (r1188-r1189)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_CD28_CD80_CD28) <- (r1189)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_CD28_CD86) <- (r1190)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_CD80_CTLA4) <- (r1191-r1192-r1194)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_CD80_CTLA4_CD80) <- (r1194-r1195)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_CTLA4_CD80_CTLA4) <- (r1192-r1193)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_CD80_CTLA4_CD80_CTLA4) <- (r1193+r1195)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_CD86_CTLA4) <- (r1196-r1197)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_CD86_CTLA4_CD86) <- (r1197)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_PDL1_CD80) <- (r1201-r1202-r1203)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_PDL1_CD80_CD28) <- (r1202)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_PDL1_CD80_CTLA4) <- (r1203)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_CD28) <- (-r1188-r1189-r1190-r1202)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_CTLA4) <- (-r1191-r1192-r1195-r1196-r1198-r1199-r1203)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_CD80) <- (-r1188-r1191-r1193-r1194+r1200)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_CD80m) <- (-r1200-r1200-r1201)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_CD86) <- (-r1190-r1196-r1197)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_CTLA4_aCTLA4) <- (r1198-r1199)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_T_APC_Ln2_CTLA4_aCTLA4_CTLA4) <- (r1199)*(navg_nmol*1e-10)/vol_syn_t_apc_ln2
-    d/dt(c_syn_M_C_CD47) <- (-r1361)*(navg_nmol*1e-10)/vol_syn_m_c
-    d/dt(c_syn_M_C_SIRPa) <- (-r1361)*(navg_nmol*1e-10)/vol_syn_m_c
-    d/dt(c_syn_M_C_CD47_SIRPa) <- (r1361)*(navg_nmol*1e-10)/vol_syn_m_c
-    d/dt(c_syn_M_C_PD1_PDL1) <- (r1362)*(navg_nmol*1e-10)/vol_syn_m_c
-    d/dt(c_syn_M_C_PD1_PDL2) <- (r1363)*(navg_nmol*1e-10)/vol_syn_m_c
-    d/dt(c_syn_M_C_PD1) <- (-r1362-r1363-r1364-r1365)*(navg_nmol*1e-10)/vol_syn_m_c
-    d/dt(c_syn_M_C_PDL1) <- (r1357+r1359-r1362-r1366-r1367-r1369)*(navg_nmol*1e-10)/vol_syn_m_c
-    d/dt(c_syn_M_C_PDL2) <- (r1358+r1360-r1363)*(navg_nmol*1e-10)/vol_syn_m_c
-    d/dt(c_syn_M_C_PD1_aPD1) <- (r1364-r1365)*(navg_nmol*1e-10)/vol_syn_m_c
-    d/dt(c_syn_M_C_PD1_aPD1_PD1) <- (r1365)*(navg_nmol*1e-10)/vol_syn_m_c
-    d/dt(c_syn_M_C_PDL1_aPDL1) <- (r1366-r1367)*(navg_nmol*1e-10)/vol_syn_m_c
-    d/dt(c_syn_M_C_PDL1_aPDL1_PDL1) <- (r1367)*(navg_nmol*1e-10)/vol_syn_m_c
-    d/dt(c_syn_M_C_PDL1_CD80) <- (r1369)*(navg_nmol*1e-10)/vol_syn_m_c
-    d/dt(c_syn_M_C_CD80) <- (r1368)*(navg_nmol*1e-10)/vol_syn_m_c
-    d/dt(c_syn_M_C_CD80m) <- (-r1368-r1368-r1369)*(navg_nmol*1e-10)/vol_syn_m_c
-    d/dt(c_syn_M_C_Ln1_CD47) <- (-r1374)*(navg_nmol*1e-10)/vol_syn_m_c_ln1
-    d/dt(c_syn_M_C_Ln1_SIRPa) <- (-r1374)*(navg_nmol*1e-10)/vol_syn_m_c_ln1
-    d/dt(c_syn_M_C_Ln1_CD47_SIRPa) <- (r1374)*(navg_nmol*1e-10)/vol_syn_m_c_ln1
-    d/dt(c_syn_M_C_Ln1_PD1_PDL1) <- (r1375)*(navg_nmol*1e-10)/vol_syn_m_c_ln1
-    d/dt(c_syn_M_C_Ln1_PD1_PDL2) <- (r1376)*(navg_nmol*1e-10)/vol_syn_m_c_ln1
-    d/dt(c_syn_M_C_Ln1_PD1) <- (-r1375-r1376-r1377-r1378)*(navg_nmol*1e-10)/vol_syn_m_c_ln1
-    d/dt(c_syn_M_C_Ln1_PDL1) <- (r1370+r1372-r1375-r1379-r1380-r1382)*(navg_nmol*1e-10)/vol_syn_m_c_ln1
-    d/dt(c_syn_M_C_Ln1_PDL2) <- (r1371+r1373-r1376)*(navg_nmol*1e-10)/vol_syn_m_c_ln1
-    d/dt(c_syn_M_C_Ln1_PD1_aPD1) <- (r1377-r1378)*(navg_nmol*1e-10)/vol_syn_m_c_ln1
-    d/dt(c_syn_M_C_Ln1_PD1_aPD1_PD1) <- (r1378)*(navg_nmol*1e-10)/vol_syn_m_c_ln1
-    d/dt(c_syn_M_C_Ln1_PDL1_aPDL1) <- (r1379-r1380)*(navg_nmol*1e-10)/vol_syn_m_c_ln1
-    d/dt(c_syn_M_C_Ln1_PDL1_aPDL1_PDL1) <- (r1380)*(navg_nmol*1e-10)/vol_syn_m_c_ln1
-    d/dt(c_syn_M_C_Ln1_PDL1_CD80) <- (r1382)*(navg_nmol*1e-10)/vol_syn_m_c_ln1
-    d/dt(c_syn_M_C_Ln1_CD80) <- (r1381)*(navg_nmol*1e-10)/vol_syn_m_c_ln1
-    d/dt(c_syn_M_C_Ln1_CD80m) <- (-r1381-r1381-r1382)*(navg_nmol*1e-10)/vol_syn_m_c_ln1
-    d/dt(c_syn_M_C_Ln2_CD47) <- (-r1387)*(navg_nmol*1e-10)/vol_syn_m_c_ln2
-    d/dt(c_syn_M_C_Ln2_SIRPa) <- (-r1387)*(navg_nmol*1e-10)/vol_syn_m_c_ln2
-    d/dt(c_syn_M_C_Ln2_CD47_SIRPa) <- (r1387)*(navg_nmol*1e-10)/vol_syn_m_c_ln2
-    d/dt(c_syn_M_C_Ln2_PD1_PDL1) <- (r1388)*(navg_nmol*1e-10)/vol_syn_m_c_ln2
-    d/dt(c_syn_M_C_Ln2_PD1_PDL2) <- (r1389)*(navg_nmol*1e-10)/vol_syn_m_c_ln2
-    d/dt(c_syn_M_C_Ln2_PD1) <- (-r1388-r1389-r1390-r1391)*(navg_nmol*1e-10)/vol_syn_m_c_ln2
-    d/dt(c_syn_M_C_Ln2_PDL1) <- (r1383+r1385-r1388-r1392-r1393-r1395)*(navg_nmol*1e-10)/vol_syn_m_c_ln2
-    d/dt(c_syn_M_C_Ln2_PDL2) <- (r1384+r1386-r1389)*(navg_nmol*1e-10)/vol_syn_m_c_ln2
-    d/dt(c_syn_M_C_Ln2_PD1_aPD1) <- (r1390-r1391)*(navg_nmol*1e-10)/vol_syn_m_c_ln2
-    d/dt(c_syn_M_C_Ln2_PD1_aPD1_PD1) <- (r1391)*(navg_nmol*1e-10)/vol_syn_m_c_ln2
-    d/dt(c_syn_M_C_Ln2_PDL1_aPDL1) <- (r1392-r1393)*(navg_nmol*1e-10)/vol_syn_m_c_ln2
-    d/dt(c_syn_M_C_Ln2_PDL1_aPDL1_PDL1) <- (r1393)*(navg_nmol*1e-10)/vol_syn_m_c_ln2
-    d/dt(c_syn_M_C_Ln2_PDL1_CD80) <- (r1395)*(navg_nmol*1e-10)/vol_syn_m_c_ln2
-    d/dt(c_syn_M_C_Ln2_CD80) <- (r1394)*(navg_nmol*1e-10)/vol_syn_m_c_ln2
-    d/dt(c_syn_M_C_Ln2_CD80m) <- (-r1394-r1394-r1395)*(navg_nmol*1e-10)/vol_syn_m_c_ln2
-    d/dt(c_syn_M_C_other_CD47) <- (-r1400)*(navg_nmol*1e-10)/vol_syn_m_c_other
-    d/dt(c_syn_M_C_other_SIRPa) <- (-r1400)*(navg_nmol*1e-10)/vol_syn_m_c_other
-    d/dt(c_syn_M_C_other_CD47_SIRPa) <- (r1400)*(navg_nmol*1e-10)/vol_syn_m_c_other
-    d/dt(c_syn_M_C_other_PD1_PDL1) <- (r1401)*(navg_nmol*1e-10)/vol_syn_m_c_other
-    d/dt(c_syn_M_C_other_PD1_PDL2) <- (r1402)*(navg_nmol*1e-10)/vol_syn_m_c_other
-    d/dt(c_syn_M_C_other_PD1) <- (-r1401-r1402-r1403-r1404)*(navg_nmol*1e-10)/vol_syn_m_c_other
-    d/dt(c_syn_M_C_other_PDL1) <- (r1396+r1398-r1401-r1405-r1406-r1408)*(navg_nmol*1e-10)/vol_syn_m_c_other
-    d/dt(c_syn_M_C_other_PDL2) <- (r1397+r1399-r1402)*(navg_nmol*1e-10)/vol_syn_m_c_other
-    d/dt(c_syn_M_C_other_PD1_aPD1) <- (r1403-r1404)*(navg_nmol*1e-10)/vol_syn_m_c_other
-    d/dt(c_syn_M_C_other_PD1_aPD1_PD1) <- (r1404)*(navg_nmol*1e-10)/vol_syn_m_c_other
-    d/dt(c_syn_M_C_other_PDL1_aPDL1) <- (r1405-r1406)*(navg_nmol*1e-10)/vol_syn_m_c_other
-    d/dt(c_syn_M_C_other_PDL1_aPDL1_PDL1) <- (r1406)*(navg_nmol*1e-10)/vol_syn_m_c_other
-    d/dt(c_syn_M_C_other_PDL1_CD80) <- (r1408)*(navg_nmol*1e-10)/vol_syn_m_c_other
-    d/dt(c_syn_M_C_other_CD80) <- (r1407)*(navg_nmol*1e-10)/vol_syn_m_c_other
-    d/dt(c_syn_M_C_other_CD80m) <- (-r1407-r1407-r1408)*(navg_nmol*1e-10)/vol_syn_m_c_other
+    d/dt(c_A_e_other_M1) <- (-r601-r638+r639-r678+r679-r718+r719-r758+r759-r798+r799-r838+r839-r878+r879-r918+r919-r958+r959)*(avogadro_per_nmol*1e-10)/vol_a_e_other
+    d/dt(c_A_e_other_M1p0) <- (r638-r639-r641)*(avogadro_per_nmol*1e-10)/vol_a_e_other
+    d/dt(c_A_e_other_M1p1) <- (r678-r679-r681)*(avogadro_per_nmol*1e-10)/vol_a_e_other
+    d/dt(c_A_e_other_M1p2) <- (r718-r719-r721)*(avogadro_per_nmol*1e-10)/vol_a_e_other
+    d/dt(c_A_e_other_M1p3) <- (r758-r759-r761)*(avogadro_per_nmol*1e-10)/vol_a_e_other
+    d/dt(c_A_e_other_M1p4) <- (r798-r799-r801)*(avogadro_per_nmol*1e-10)/vol_a_e_other
+    d/dt(c_A_e_other_M1p5) <- (r838-r839-r841)*(avogadro_per_nmol*1e-10)/vol_a_e_other
+    d/dt(c_A_e_other_M1p6) <- (r878-r879-r881)*(avogadro_per_nmol*1e-10)/vol_a_e_other
+    d/dt(c_A_e_other_M1p7) <- (r918-r919-r921)*(avogadro_per_nmol*1e-10)/vol_a_e_other
+    d/dt(c_A_e_other_M1p8) <- (r958-r959-r961)*(avogadro_per_nmol*1e-10)/vol_a_e_other
+    d/dt(c_A_s_other_M1) <- (r601+r640+r680+r720+r760+r800+r840+r880+r920+r960)*(avogadro_per_nmol*1e-10)/vol_a_s_other
+    d/dt(c_A_s_other_M1p0) <- (-r640+r641)*(avogadro_per_nmol*1e-10)/vol_a_s_other
+    d/dt(c_A_s_other_M1p1) <- (-r680+r681)*(avogadro_per_nmol*1e-10)/vol_a_s_other
+    d/dt(c_A_s_other_M1p2) <- (-r720+r721)*(avogadro_per_nmol*1e-10)/vol_a_s_other
+    d/dt(c_A_s_other_M1p3) <- (-r760+r761)*(avogadro_per_nmol*1e-10)/vol_a_s_other
+    d/dt(c_A_s_other_M1p4) <- (-r800+r801)*(avogadro_per_nmol*1e-10)/vol_a_s_other
+    d/dt(c_A_s_other_M1p5) <- (-r840+r841)*(avogadro_per_nmol*1e-10)/vol_a_s_other
+    d/dt(c_A_s_other_M1p6) <- (-r880+r881)*(avogadro_per_nmol*1e-10)/vol_a_s_other
+    d/dt(c_A_s_other_M1p7) <- (-r920+r921)*(avogadro_per_nmol*1e-10)/vol_a_s_other
+    d/dt(c_A_s_other_M1p8) <- (-r960+r961)*(avogadro_per_nmol*1e-10)/vol_a_s_other
+    d/dt(c_syn_T_C1_PD1_PDL1) <- (r1014)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_PD1_PDL2) <- (r1015)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_PD1) <- (-r1014-r1015-r1016-r1017)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_PDL1) <- (r1010+r1012-r1014-r1018-r1019-r1033)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_PDL2) <- (r1011+r1013-r1015)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_PD1_aPD1) <- (r1016-r1017)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_PD1_aPD1_PD1) <- (r1017)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_PDL1_aPDL1) <- (r1018-r1019)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_PDL1_aPDL1_PDL1) <- (r1019)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_TPDL1) <- (-r1036-r1037)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_TPDL1_aPDL1) <- (r1036-r1037)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_TPDL1_aPDL1_TPDL1) <- (r1037)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_CD28_CD80) <- (r1020-r1021)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_CD28_CD80_CD28) <- (r1021)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_CD28_CD86) <- (r1022)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_CD80_CTLA4) <- (r1023-r1024-r1026)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_CD80_CTLA4_CD80) <- (r1026-r1027)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_CTLA4_CD80_CTLA4) <- (r1024-r1025)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_CD80_CTLA4_CD80_CTLA4) <- (r1025+r1027)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_CD86_CTLA4) <- (r1028-r1029)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_CD86_CTLA4_CD86) <- (r1029)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_PDL1_CD80) <- (r1033-r1034-r1035)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_PDL1_CD80_CD28) <- (r1034)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_PDL1_CD80_CTLA4) <- (r1035)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_CD28) <- (-r1020-r1021-r1022-r1034)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_CTLA4) <- (-r1023-r1024-r1027-r1028-r1030-r1031-r1035)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_CD80) <- (-r1020-r1023-r1025-r1026+r1032)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_CD80m) <- (-r1032-r1032-r1033)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_CD86) <- (-r1022-r1028-r1029)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_CTLA4_aCTLA4) <- (r1030-r1031)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_CTLA4_aCTLA4_CTLA4) <- (r1031)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1
+    d/dt(c_syn_T_C1_Ln1_PD1_PDL1) <- (r1042)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_PD1_PDL2) <- (r1043)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_PD1) <- (-r1042-r1043-r1044-r1045)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_PDL1) <- (r1038+r1040-r1042-r1046-r1047-r1061)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_PDL2) <- (r1039+r1041-r1043)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_PD1_aPD1) <- (r1044-r1045)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_PD1_aPD1_PD1) <- (r1045)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_PDL1_aPDL1) <- (r1046-r1047)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_PDL1_aPDL1_PDL1) <- (r1047)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_TPDL1) <- (-r1064-r1065)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_TPDL1_aPDL1) <- (r1064-r1065)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_TPDL1_aPDL1_TPDL1) <- (r1065)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_CD28_CD80) <- (r1048-r1049)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_CD28_CD80_CD28) <- (r1049)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_CD28_CD86) <- (r1050)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_CD80_CTLA4) <- (r1051-r1052-r1054)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_CD80_CTLA4_CD80) <- (r1054-r1055)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_CTLA4_CD80_CTLA4) <- (r1052-r1053)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_CD80_CTLA4_CD80_CTLA4) <- (r1053+r1055)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_CD86_CTLA4) <- (r1056-r1057)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_CD86_CTLA4_CD86) <- (r1057)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_PDL1_CD80) <- (r1061-r1062-r1063)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_PDL1_CD80_CD28) <- (r1062)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_PDL1_CD80_CTLA4) <- (r1063)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_CD28) <- (-r1048-r1049-r1050-r1062)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_CTLA4) <- (-r1051-r1052-r1055-r1056-r1058-r1059-r1063)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_CD80) <- (-r1048-r1051-r1053-r1054+r1060)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_CD80m) <- (-r1060-r1060-r1061)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_CD86) <- (-r1050-r1056-r1057)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_CTLA4_aCTLA4) <- (r1058-r1059)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln1_CTLA4_aCTLA4_CTLA4) <- (r1059)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln1
+    d/dt(c_syn_T_C1_Ln2_PD1_PDL1) <- (r1070)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_PD1_PDL2) <- (r1071)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_PD1) <- (-r1070-r1071-r1072-r1073)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_PDL1) <- (r1066+r1068-r1070-r1074-r1075-r1089)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_PDL2) <- (r1067+r1069-r1071)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_PD1_aPD1) <- (r1072-r1073)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_PD1_aPD1_PD1) <- (r1073)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_PDL1_aPDL1) <- (r1074-r1075)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_PDL1_aPDL1_PDL1) <- (r1075)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_TPDL1) <- (-r1092-r1093)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_TPDL1_aPDL1) <- (r1092-r1093)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_TPDL1_aPDL1_TPDL1) <- (r1093)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_CD28_CD80) <- (r1076-r1077)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_CD28_CD80_CD28) <- (r1077)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_CD28_CD86) <- (r1078)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_CD80_CTLA4) <- (r1079-r1080-r1082)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_CD80_CTLA4_CD80) <- (r1082-r1083)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_CTLA4_CD80_CTLA4) <- (r1080-r1081)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_CD80_CTLA4_CD80_CTLA4) <- (r1081+r1083)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_CD86_CTLA4) <- (r1084-r1085)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_CD86_CTLA4_CD86) <- (r1085)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_PDL1_CD80) <- (r1089-r1090-r1091)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_PDL1_CD80_CD28) <- (r1090)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_PDL1_CD80_CTLA4) <- (r1091)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_CD28) <- (-r1076-r1077-r1078-r1090)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_CTLA4) <- (-r1079-r1080-r1083-r1084-r1086-r1087-r1091)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_CD80) <- (-r1076-r1079-r1081-r1082+r1088)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_CD80m) <- (-r1088-r1088-r1089)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_CD86) <- (-r1078-r1084-r1085)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_CTLA4_aCTLA4) <- (r1086-r1087)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_Ln2_CTLA4_aCTLA4_CTLA4) <- (r1087)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_ln2
+    d/dt(c_syn_T_C1_other_PD1_PDL1) <- (r1098)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_PD1_PDL2) <- (r1099)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_PD1) <- (-r1098-r1099-r1100-r1101)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_PDL1) <- (r1094+r1096-r1098-r1102-r1103-r1117)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_PDL2) <- (r1095+r1097-r1099)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_PD1_aPD1) <- (r1100-r1101)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_PD1_aPD1_PD1) <- (r1101)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_PDL1_aPDL1) <- (r1102-r1103)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_PDL1_aPDL1_PDL1) <- (r1103)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_TPDL1) <- (-r1120-r1121)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_TPDL1_aPDL1) <- (r1120-r1121)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_TPDL1_aPDL1_TPDL1) <- (r1121)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_CD28_CD80) <- (r1104-r1105)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_CD28_CD80_CD28) <- (r1105)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_CD28_CD86) <- (r1106)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_CD80_CTLA4) <- (r1107-r1108-r1110)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_CD80_CTLA4_CD80) <- (r1110-r1111)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_CTLA4_CD80_CTLA4) <- (r1108-r1109)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_CD80_CTLA4_CD80_CTLA4) <- (r1109+r1111)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_CD86_CTLA4) <- (r1112-r1113)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_CD86_CTLA4_CD86) <- (r1113)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_PDL1_CD80) <- (r1117-r1118-r1119)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_PDL1_CD80_CD28) <- (r1118)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_PDL1_CD80_CTLA4) <- (r1119)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_CD28) <- (-r1104-r1105-r1106-r1118)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_CTLA4) <- (-r1107-r1108-r1111-r1112-r1114-r1115-r1119)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_CD80) <- (-r1104-r1107-r1109-r1110+r1116)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_CD80m) <- (-r1116-r1116-r1117)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_CD86) <- (-r1106-r1112-r1113)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_CTLA4_aCTLA4) <- (r1114-r1115)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_C1_other_CTLA4_aCTLA4_CTLA4) <- (r1115)*(avogadro_per_nmol*1e-10)/vol_syn_t_c1_other
+    d/dt(c_syn_T_APC_PD1_PDL1) <- (r1126)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_PD1_PDL2) <- (r1127)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_PD1) <- (-r1126-r1127-r1128-r1129)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_PDL1) <- (r1122+r1124-r1126-r1130-r1131-r1145)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_PDL2) <- (r1123+r1125-r1127)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_PD1_aPD1) <- (r1128-r1129)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_PD1_aPD1_PD1) <- (r1129)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_PDL1_aPDL1) <- (r1130-r1131)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_PDL1_aPDL1_PDL1) <- (r1131)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_TPDL1) <- (-r1148-r1149)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_TPDL1_aPDL1) <- (r1148-r1149)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_TPDL1_aPDL1_TPDL1) <- (r1149)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_CD28_CD80) <- (r1132-r1133)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_CD28_CD80_CD28) <- (r1133)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_CD28_CD86) <- (r1134)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_CD80_CTLA4) <- (r1135-r1136-r1138)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_CD80_CTLA4_CD80) <- (r1138-r1139)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_CTLA4_CD80_CTLA4) <- (r1136-r1137)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_CD80_CTLA4_CD80_CTLA4) <- (r1137+r1139)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_CD86_CTLA4) <- (r1140-r1141)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_CD86_CTLA4_CD86) <- (r1141)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_PDL1_CD80) <- (r1145-r1146-r1147)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_PDL1_CD80_CD28) <- (r1146)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_PDL1_CD80_CTLA4) <- (r1147)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_CD28) <- (-r1132-r1133-r1134-r1146)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_CTLA4) <- (-r1135-r1136-r1139-r1140-r1142-r1143-r1147)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_CD80) <- (-r1132-r1135-r1137-r1138+r1144)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_CD80m) <- (-r1144-r1144-r1145)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_CD86) <- (-r1134-r1140-r1141)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_CTLA4_aCTLA4) <- (r1142-r1143)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_CTLA4_aCTLA4_CTLA4) <- (r1143)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc
+    d/dt(c_syn_T_APC_Ln1_PD1_PDL1) <- (r1154)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_PD1_PDL2) <- (r1155)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_PD1) <- (-r1154-r1155-r1156-r1157)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_PDL1) <- (r1150+r1152-r1154-r1158-r1159-r1173)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_PDL2) <- (r1151+r1153-r1155)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_PD1_aPD1) <- (r1156-r1157)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_PD1_aPD1_PD1) <- (r1157)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_PDL1_aPDL1) <- (r1158-r1159)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_PDL1_aPDL1_PDL1) <- (r1159)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_TPDL1) <- (-r1176-r1177)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_TPDL1_aPDL1) <- (r1176-r1177)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_TPDL1_aPDL1_TPDL1) <- (r1177)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_CD28_CD80) <- (r1160-r1161)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_CD28_CD80_CD28) <- (r1161)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_CD28_CD86) <- (r1162)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_CD80_CTLA4) <- (r1163-r1164-r1166)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_CD80_CTLA4_CD80) <- (r1166-r1167)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_CTLA4_CD80_CTLA4) <- (r1164-r1165)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_CD80_CTLA4_CD80_CTLA4) <- (r1165+r1167)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_CD86_CTLA4) <- (r1168-r1169)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_CD86_CTLA4_CD86) <- (r1169)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_PDL1_CD80) <- (r1173-r1174-r1175)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_PDL1_CD80_CD28) <- (r1174)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_PDL1_CD80_CTLA4) <- (r1175)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_CD28) <- (-r1160-r1161-r1162-r1174)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_CTLA4) <- (-r1163-r1164-r1167-r1168-r1170-r1171-r1175)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_CD80) <- (-r1160-r1163-r1165-r1166+r1172)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_CD80m) <- (-r1172-r1172-r1173)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_CD86) <- (-r1162-r1168-r1169)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_CTLA4_aCTLA4) <- (r1170-r1171)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln1_CTLA4_aCTLA4_CTLA4) <- (r1171)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln1
+    d/dt(c_syn_T_APC_Ln2_PD1_PDL1) <- (r1182)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_PD1_PDL2) <- (r1183)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_PD1) <- (-r1182-r1183-r1184-r1185)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_PDL1) <- (r1178+r1180-r1182-r1186-r1187-r1201)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_PDL2) <- (r1179+r1181-r1183)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_PD1_aPD1) <- (r1184-r1185)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_PD1_aPD1_PD1) <- (r1185)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_PDL1_aPDL1) <- (r1186-r1187)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_PDL1_aPDL1_PDL1) <- (r1187)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_TPDL1) <- (-r1204-r1205)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_TPDL1_aPDL1) <- (r1204-r1205)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_TPDL1_aPDL1_TPDL1) <- (r1205)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_CD28_CD80) <- (r1188-r1189)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_CD28_CD80_CD28) <- (r1189)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_CD28_CD86) <- (r1190)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_CD80_CTLA4) <- (r1191-r1192-r1194)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_CD80_CTLA4_CD80) <- (r1194-r1195)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_CTLA4_CD80_CTLA4) <- (r1192-r1193)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_CD80_CTLA4_CD80_CTLA4) <- (r1193+r1195)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_CD86_CTLA4) <- (r1196-r1197)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_CD86_CTLA4_CD86) <- (r1197)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_PDL1_CD80) <- (r1201-r1202-r1203)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_PDL1_CD80_CD28) <- (r1202)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_PDL1_CD80_CTLA4) <- (r1203)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_CD28) <- (-r1188-r1189-r1190-r1202)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_CTLA4) <- (-r1191-r1192-r1195-r1196-r1198-r1199-r1203)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_CD80) <- (-r1188-r1191-r1193-r1194+r1200)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_CD80m) <- (-r1200-r1200-r1201)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_CD86) <- (-r1190-r1196-r1197)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_CTLA4_aCTLA4) <- (r1198-r1199)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_T_APC_Ln2_CTLA4_aCTLA4_CTLA4) <- (r1199)*(avogadro_per_nmol*1e-10)/vol_syn_t_apc_ln2
+    d/dt(c_syn_M_C_CD47) <- (-r1361)*(avogadro_per_nmol*1e-10)/vol_syn_m_c
+    d/dt(c_syn_M_C_SIRPa) <- (-r1361)*(avogadro_per_nmol*1e-10)/vol_syn_m_c
+    d/dt(c_syn_M_C_CD47_SIRPa) <- (r1361)*(avogadro_per_nmol*1e-10)/vol_syn_m_c
+    d/dt(c_syn_M_C_PD1_PDL1) <- (r1362)*(avogadro_per_nmol*1e-10)/vol_syn_m_c
+    d/dt(c_syn_M_C_PD1_PDL2) <- (r1363)*(avogadro_per_nmol*1e-10)/vol_syn_m_c
+    d/dt(c_syn_M_C_PD1) <- (-r1362-r1363-r1364-r1365)*(avogadro_per_nmol*1e-10)/vol_syn_m_c
+    d/dt(c_syn_M_C_PDL1) <- (r1357+r1359-r1362-r1366-r1367-r1369)*(avogadro_per_nmol*1e-10)/vol_syn_m_c
+    d/dt(c_syn_M_C_PDL2) <- (r1358+r1360-r1363)*(avogadro_per_nmol*1e-10)/vol_syn_m_c
+    d/dt(c_syn_M_C_PD1_aPD1) <- (r1364-r1365)*(avogadro_per_nmol*1e-10)/vol_syn_m_c
+    d/dt(c_syn_M_C_PD1_aPD1_PD1) <- (r1365)*(avogadro_per_nmol*1e-10)/vol_syn_m_c
+    d/dt(c_syn_M_C_PDL1_aPDL1) <- (r1366-r1367)*(avogadro_per_nmol*1e-10)/vol_syn_m_c
+    d/dt(c_syn_M_C_PDL1_aPDL1_PDL1) <- (r1367)*(avogadro_per_nmol*1e-10)/vol_syn_m_c
+    d/dt(c_syn_M_C_PDL1_CD80) <- (r1369)*(avogadro_per_nmol*1e-10)/vol_syn_m_c
+    d/dt(c_syn_M_C_CD80) <- (r1368)*(avogadro_per_nmol*1e-10)/vol_syn_m_c
+    d/dt(c_syn_M_C_CD80m) <- (-r1368-r1368-r1369)*(avogadro_per_nmol*1e-10)/vol_syn_m_c
+    d/dt(c_syn_M_C_Ln1_CD47) <- (-r1374)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln1
+    d/dt(c_syn_M_C_Ln1_SIRPa) <- (-r1374)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln1
+    d/dt(c_syn_M_C_Ln1_CD47_SIRPa) <- (r1374)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln1
+    d/dt(c_syn_M_C_Ln1_PD1_PDL1) <- (r1375)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln1
+    d/dt(c_syn_M_C_Ln1_PD1_PDL2) <- (r1376)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln1
+    d/dt(c_syn_M_C_Ln1_PD1) <- (-r1375-r1376-r1377-r1378)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln1
+    d/dt(c_syn_M_C_Ln1_PDL1) <- (r1370+r1372-r1375-r1379-r1380-r1382)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln1
+    d/dt(c_syn_M_C_Ln1_PDL2) <- (r1371+r1373-r1376)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln1
+    d/dt(c_syn_M_C_Ln1_PD1_aPD1) <- (r1377-r1378)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln1
+    d/dt(c_syn_M_C_Ln1_PD1_aPD1_PD1) <- (r1378)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln1
+    d/dt(c_syn_M_C_Ln1_PDL1_aPDL1) <- (r1379-r1380)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln1
+    d/dt(c_syn_M_C_Ln1_PDL1_aPDL1_PDL1) <- (r1380)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln1
+    d/dt(c_syn_M_C_Ln1_PDL1_CD80) <- (r1382)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln1
+    d/dt(c_syn_M_C_Ln1_CD80) <- (r1381)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln1
+    d/dt(c_syn_M_C_Ln1_CD80m) <- (-r1381-r1381-r1382)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln1
+    d/dt(c_syn_M_C_Ln2_CD47) <- (-r1387)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln2
+    d/dt(c_syn_M_C_Ln2_SIRPa) <- (-r1387)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln2
+    d/dt(c_syn_M_C_Ln2_CD47_SIRPa) <- (r1387)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln2
+    d/dt(c_syn_M_C_Ln2_PD1_PDL1) <- (r1388)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln2
+    d/dt(c_syn_M_C_Ln2_PD1_PDL2) <- (r1389)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln2
+    d/dt(c_syn_M_C_Ln2_PD1) <- (-r1388-r1389-r1390-r1391)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln2
+    d/dt(c_syn_M_C_Ln2_PDL1) <- (r1383+r1385-r1388-r1392-r1393-r1395)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln2
+    d/dt(c_syn_M_C_Ln2_PDL2) <- (r1384+r1386-r1389)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln2
+    d/dt(c_syn_M_C_Ln2_PD1_aPD1) <- (r1390-r1391)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln2
+    d/dt(c_syn_M_C_Ln2_PD1_aPD1_PD1) <- (r1391)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln2
+    d/dt(c_syn_M_C_Ln2_PDL1_aPDL1) <- (r1392-r1393)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln2
+    d/dt(c_syn_M_C_Ln2_PDL1_aPDL1_PDL1) <- (r1393)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln2
+    d/dt(c_syn_M_C_Ln2_PDL1_CD80) <- (r1395)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln2
+    d/dt(c_syn_M_C_Ln2_CD80) <- (r1394)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln2
+    d/dt(c_syn_M_C_Ln2_CD80m) <- (-r1394-r1394-r1395)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_ln2
+    d/dt(c_syn_M_C_other_CD47) <- (-r1400)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_other
+    d/dt(c_syn_M_C_other_SIRPa) <- (-r1400)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_other
+    d/dt(c_syn_M_C_other_CD47_SIRPa) <- (r1400)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_other
+    d/dt(c_syn_M_C_other_PD1_PDL1) <- (r1401)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_other
+    d/dt(c_syn_M_C_other_PD1_PDL2) <- (r1402)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_other
+    d/dt(c_syn_M_C_other_PD1) <- (-r1401-r1402-r1403-r1404)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_other
+    d/dt(c_syn_M_C_other_PDL1) <- (r1396+r1398-r1401-r1405-r1406-r1408)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_other
+    d/dt(c_syn_M_C_other_PDL2) <- (r1397+r1399-r1402)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_other
+    d/dt(c_syn_M_C_other_PD1_aPD1) <- (r1403-r1404)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_other
+    d/dt(c_syn_M_C_other_PD1_aPD1_PD1) <- (r1404)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_other
+    d/dt(c_syn_M_C_other_PDL1_aPDL1) <- (r1405-r1406)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_other
+    d/dt(c_syn_M_C_other_PDL1_aPDL1_PDL1) <- (r1406)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_other
+    d/dt(c_syn_M_C_other_PDL1_CD80) <- (r1408)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_other
+    d/dt(c_syn_M_C_other_CD80) <- (r1407)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_other
+    d/dt(c_syn_M_C_other_CD80m) <- (-r1407-r1407-r1408)*(avogadro_per_nmol*1e-10)/vol_syn_m_c_other
 
     # ---------- metastasis seeding (Data S1 Events 1-18) ----------
     # start_<met> is the authors' switch that turns on cancer-cell growth once the

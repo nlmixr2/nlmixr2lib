@@ -74,8 +74,8 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     "kon3d",
     "pmemb",
     "pmemb_agneg",
-    "rcap",
-    "rkrogh",
+    "r_capillary",
+    "r_krogh",
     "vce_adc",
     "vce_pay",
     "vpe_adc",
@@ -217,9 +217,9 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     label("Payload permeability across Ag- cell membrane (um/h)") # Table D 'PE,c-'
 
     # ---- Tumor geometry / physiology -------------------------------------
-    rkrogh <- fixed(75)
+    r_krogh <- fixed(75)
     label("Krogh cylinder radius (um)") # Table D 'RKrogh'
-    rcap <- fixed(8)
+    r_capillary <- fixed(8)
     label("Capillary radius (um)") # Table D 'Rcap'
     v_tumor_cell <- fixed(2e-12)
     label("Tumor cell volume (L/cell)") # Table D 'Vcell'
@@ -288,10 +288,10 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     kel_pay <- cl_pay / vce_pay
 
     # --- Krogh-cylinder plasma<->tumor permeation ------------------------
-    perm_pl_ADC <- 2 * p_adc_cap * rcap / rkrogh^2 * (Vtu / vce_adc)
-    perm_tu_ADC <- 2 * p_adc_cap * rcap / rkrogh^2 * (1 / eps_adc)
-    perm_pl_pay <- 2 * p_pay_cap * rcap / rkrogh^2 * (Vtu / vce_pay)
-    perm_tu_pay <- 2 * p_pay_cap * rcap / rkrogh^2 * (1 / eps_pay)
+    perm_pl_ADC <- 2 * p_adc_cap * r_capillary / r_krogh^2 * (Vtu / vce_adc)
+    perm_tu_ADC <- 2 * p_adc_cap * r_capillary / r_krogh^2 * (1 / eps_adc)
+    perm_pl_pay <- 2 * p_pay_cap * r_capillary / r_krogh^2 * (Vtu / vce_pay)
+    perm_tu_pay <- 2 * p_pay_cap * r_capillary / r_krogh^2 * (1 / eps_pay)
 
     # --- Intracellular payload per cell and Hill killing -----------------
     # flag_one_cell guard keeps the Ag- denominator nonzero in the One-Cell

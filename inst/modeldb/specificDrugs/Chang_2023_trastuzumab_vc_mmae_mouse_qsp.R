@@ -188,8 +188,8 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     lp_mmae <- fixed(log(0.0875)); label("Tumor vascular permeability of MMAE PMMAE (mm/h)") # Table 1: 0.0875 [41]
     ld_ab <- fixed(log(0.00054)); label("Diffusion rate of ADC DADC (mm^2/h)") # Table 1: 0.00054 [42]
     ld_mmae <- fixed(log(1.04)); label("Diffusion rate of MMAE DMMAE (mm^2/h)") # Table 1: 1.04 [41]
-    lrcap <- fixed(log(0.008)); label("Tumor blood-capillary radius Rcap (mm)") # Table 1: 0.008 [43]
-    lrkrogh <- fixed(log(0.075)); label("Average inter-capillary (Krogh) distance Rkrough (mm)") # Table 1: 0.075 [43]
+    lr_capillary <- fixed(log(0.008)); label("Tumor blood-capillary radius Rcap (mm)") # Table 1: 0.008 [43]
+    lr_krogh <- fixed(log(0.075)); label("Average inter-capillary (Krogh) distance Rkrough (mm)") # Table 1: 0.075 [43]
     leps_ab <- fixed(log(0.24)); label("Tumor void fraction for ADC epsilon_ADC (unitless)") # Table 1: 0.24 [41]
     leps_mmae <- fixed(log(0.44)); label("Tumor void fraction for MMAE epsilon_MMAE (unitless)") # Table 1: 0.44 [41]
 
@@ -254,8 +254,8 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     p_mmae <- exp(lp_mmae)
     d_adc <- exp(ld_ab)
     d_mmae <- exp(ld_mmae)
-    rcap <- exp(lrcap)
-    rkrogh <- exp(lrkrogh)
+    r_capillary <- exp(lr_capillary)
+    r_krogh <- exp(lr_krogh)
     eps_adc <- exp(leps_ab)
     eps_mmae <- exp(leps_mmae)
     kon_ag <- exp(lkon_ag)
@@ -288,8 +288,8 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     rtumor <- (3 * tv_mm3 / (4 * 3.141592653589793))^(1 / 3) # mm, from spherical volume
 
     # ---- vascular (2*P*Rcap/Rkrogh^2) + surface (6*D/Rtumor^2) exchange, 1/h ----
-    kx_adc <- 2 * p_adc * rcap / rkrogh^2 + 6 * d_adc / rtumor^2
-    kx_mmae <- 2 * p_mmae * rcap / rkrogh^2 + 6 * d_mmae / rtumor^2
+    kx_adc <- 2 * p_adc * r_capillary / r_krogh^2 + 6 * d_adc / rtumor^2
+    kx_mmae <- 2 * p_mmae * r_capillary / r_krogh^2 + 6 * d_mmae / rtumor^2
 
     # ---- plasma concentrations (nM) ----
     c_adc <- adc_central / vc_mab

@@ -119,7 +119,7 @@ error, Equation 5; time to tumor growth, Equation 6. Time is in weeks.
 
 | Quantity | Estimate (SE) | Model name |
 |---|---|---|
-| Intercept (log day) | 6.38 (0.140) | `ltmed0` |
+| Intercept (log day) | 6.38 (0.140) | `lt_median` |
 | Time to tumor growth (per week) | 0.0318 (0.00326) | `e_ttg_sld_tmed` |
 | Number of metastatic sites (per site) | -0.112 (0.0263) | `e_metastatic_site_count_tmed` |
 | Neutrophil-to-lymphocyte ratio (per unit) | -0.0680 (0.0167) | `e_nlr_tmed` |

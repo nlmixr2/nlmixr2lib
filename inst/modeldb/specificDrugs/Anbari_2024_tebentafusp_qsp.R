@@ -510,7 +510,7 @@ Anbari_2024_tebentafusp_qsp <- function() {
     vol_tcesyn_t1_c1 <- fixed(7.56e-09); label("Capacity of compartment TCEsyn_T1_C1 (dm^2)")  # Supplementary Data 1 (TCEsyn_T1_C1 = 75.6 micrometer^2)
     vol_tcesyn_t0_c1 <- fixed(7.56e-09); label("Capacity of compartment TCEsyn_T0_C1 (dm^2)")  # Supplementary Data 1 (TCEsyn_T0_C1 = 75.6 micrometer^2)
 
-    navg_nmol <- fixed(6.0221409e+14); label("Avogadro constant (molecule/nmol)")  # physical constant; bridges the nanomole-denominated binding constants to the molecule-denominated surface densities
+    avogadro_per_nmol <- fixed(6.0221409e+14); label("Avogadro constant (molecule/nmol)")  # physical constant; bridges the nanomole-denominated binding constants to the molecule-denominated surface densities
 
     # ---- parameters (Supplementary Data 2), converted to day / L / dm^2 / nmol ----
     k_cell_clear <- fixed(0.1); label("Rate of dead cell clearance from tumour compartment estimated (1/day)")  # Supplementary Data 2 (k_cell_clear = 0.1 1/day)
@@ -920,38 +920,38 @@ Anbari_2024_tebentafusp_qsp <- function() {
     v80 <- q_P_teben * (x_V_C_teben/gamma_c_teben - x_V_P_teben/gamma_p_teben)   # Supplementary Data 5 R80: teben diffusive transport to peripheral compartment
     v82 <- q_LN_teben * (x_V_C_teben/gamma_c_teben - x_V_LN_teben/gamma_ln_teben)   # Supplementary Data 5 R82: teben diffusive transport to lymph node compartment
     v85 <- k_cl_teben * x_V_C_teben   # Supplementary Data 5 R85: Drug clearance from central compartment
-    v88 <- (kon_pd1_pdl1 * (x_syn_T_C1_PD1) * (x_syn_T_C1_PDL1))/navg_nmol - koff_pd1_pdl1 * x_syn_T_C1_PD1_PDL1   # Supplementary Data 5 R88: binding and unbinding of PD1 PDL1 in synapse
-    v89 <- (kon_pd1_pdl2 * (x_syn_T_C1_PD1) * (x_syn_T_C1_PDL2))/navg_nmol - koff_pd1_pdl2 * x_syn_T_C1_PD1_PDL2   # Supplementary Data 5 R89: binding and unbinding of PD1 PDL2 in synapse
-    v90 <- (2 * kon_cd28_cd80 * (x_syn_T_C1_CD28) * (x_syn_T_C1_CD80))/navg_nmol - koff_cd28_cd80 * x_syn_T_C1_CD28_CD80   # Supplementary Data 5 R90: binding and unbinding of CD28 and CD80 in synapse
-    v91 <- (kon_cd28_cd80 * (x_syn_T_C1_CD28) * (x_syn_T_C1_CD28_CD80))/navg_nmol - 2 * koff_cd28_cd80 * x_syn_T_C1_CD28_CD80_CD28   # Supplementary Data 5 R91: binding and unbinding of CD28-CD80 and CD28 in synapse
-    v92 <- (kon_cd28_cd86 * (x_syn_T_C1_CD28) * (x_syn_T_C1_CD86))/navg_nmol - koff_cd28_cd86 * x_syn_T_C1_CD28_CD86   # Supplementary Data 5 R92: binding and unbinding of CD28 and CD86 in synapse
-    v93 <- (4 * kon_ctla4_cd80 * (x_syn_T_C1_CTLA4) * (x_syn_T_C1_CD80))/navg_nmol - koff_ctla4_cd80 * x_syn_T_C1_CD80_CTLA4   # Supplementary Data 5 R93: binding and unbinding of CTLA4 and CD80 in synapse
-    v94 <- (2 * kon_ctla4_cd80 * (x_syn_T_C1_CTLA4) * (x_syn_T_C1_CD80_CTLA4))/navg_nmol - 2 * koff_ctla4_cd80 * x_syn_T_C1_CTLA4_CD80_CTLA4   # Supplementary Data 5 R94: binding and unbinding of CTLA4 and CD80-CTLA4 in synapse
-    v95 <- (4 * kon_ctla4_cd80 * (x_syn_T_C1_CD80) * (x_syn_T_C1_CTLA4_CD80_CTLA4))/navg_nmol - koff_ctla4_cd80 * x_syn_T_C1_CD80_CTLA4_CD80_CTLA4   # Supplementary Data 5 R95: binding and unbinding of CD80 and CTLA4-CD80-CTLA4 in synapse
-    v96 <- (2 * kon_ctla4_cd80 * (x_syn_T_C1_CD80_CTLA4) * (x_syn_T_C1_CD80))/navg_nmol - 2 * koff_ctla4_cd80 * x_syn_T_C1_CD80_CTLA4_CD80   # Supplementary Data 5 R96: binding and unbinding of CD80-CTLA4 and CD80 in synapse
-    v97 <- (4 * kon_ctla4_cd80 * (x_syn_T_C1_CTLA4) * (x_syn_T_C1_CD80_CTLA4_CD80))/navg_nmol - koff_ctla4_cd80 * x_syn_T_C1_CD80_CTLA4_CD80_CTLA4   # Supplementary Data 5 R97: binding and unbinding of CTLA4 and CD80-CTLA4-CD80 in synapse
-    v98 <- (2 * kon_ctla4_cd86 * (x_syn_T_C1_CTLA4) * (x_syn_T_C1_CD86))/navg_nmol - koff_ctla4_cd86 * x_syn_T_C1_CD86_CTLA4   # Supplementary Data 5 R98: binding and unbinding of CTLA4 and CD86 in synapse
-    v99 <- (kon_ctla4_cd86 * (x_syn_T_C1_CD86_CTLA4) * (x_syn_T_C1_CD86))/navg_nmol - 2 * koff_ctla4_cd86 * x_syn_T_C1_CD86_CTLA4_CD86   # Supplementary Data 5 R99: binding and unbinding of CD86-CTLA4 and CD86 in synapse
-    v100 <- (kon_cd80_cd80 * (x_syn_T_C1_CD80m) * (x_syn_T_C1_CD80m))/navg_nmol - koff_cd80_cd80 * x_syn_T_C1_CD80   # Supplementary Data 5 R100: self-association and dissociation of CD80 monomers in synapse
-    v101 <- (kon_cd80_pdl1 * (x_syn_T_C1_CD80m) * (x_syn_T_C1_PDL1))/navg_nmol - koff_cd80_pdl1 * x_syn_T_C1_PDL1_CD80   # Supplementary Data 5 R101: binding and unbinding of CD80 and PDL1 in synapse
-    v102 <- (kon_cd28_cd80 * (x_syn_T_C1_PDL1_CD80) * (x_syn_T_C1_CD28))/navg_nmol - koff_cd28_cd80 * x_syn_T_C1_PDL1_CD80_CD28   # Supplementary Data 5 R102: binding and unbinding of PDL1-CD80 and CD28 in synapse
-    v103 <- (2 * kon_ctla4_cd80 * (x_syn_T_C1_PDL1_CD80) * (x_syn_T_C1_CTLA4))/navg_nmol - koff_ctla4_cd80 * x_syn_T_C1_PDL1_CD80_CTLA4   # Supplementary Data 5 R103: binding and unbinding of PDL1-CD80 and CTLA4 in synapse
-    v108 <- (kon_pd1_pdl1 * (x_syn_T_APC_PD1) * (x_syn_T_APC_PDL1))/navg_nmol - koff_pd1_pdl1 * x_syn_T_APC_PD1_PDL1   # Supplementary Data 5 R108: binding and unbinding of PD1 PDL1 in synapse
-    v109 <- (kon_pd1_pdl2 * (x_syn_T_APC_PD1) * (x_syn_T_APC_PDL2))/navg_nmol - koff_pd1_pdl2 * x_syn_T_APC_PD1_PDL2   # Supplementary Data 5 R109: binding and unbinding of PD1 PDL2 in synapse
-    v110 <- (2 * kon_cd28_cd80 * (x_syn_T_APC_CD28) * (x_syn_T_APC_CD80))/navg_nmol - koff_cd28_cd80 * x_syn_T_APC_CD28_CD80   # Supplementary Data 5 R110: binding and unbinding of CD28 and CD80 in synapse
-    v111 <- (kon_cd28_cd80 * (x_syn_T_APC_CD28) * (x_syn_T_APC_CD28_CD80))/navg_nmol - 2 * koff_cd28_cd80 * x_syn_T_APC_CD28_CD80_CD28   # Supplementary Data 5 R111: binding and unbinding of CD28-CD80 and CD28 in synapse
-    v112 <- (kon_cd28_cd86 * (x_syn_T_APC_CD28) * (x_syn_T_APC_CD86))/navg_nmol - koff_cd28_cd86 * x_syn_T_APC_CD28_CD86   # Supplementary Data 5 R112: binding and unbinding of CD28 and CD86 in synapse
-    v113 <- (4 * kon_ctla4_cd80 * (x_syn_T_APC_CTLA4) * (x_syn_T_APC_CD80))/navg_nmol - koff_ctla4_cd80 * x_syn_T_APC_CD80_CTLA4   # Supplementary Data 5 R113: binding and unbinding of CTLA4 and CD80 in synapse
-    v114 <- (2 * kon_ctla4_cd80 * (x_syn_T_APC_CTLA4) * (x_syn_T_APC_CD80_CTLA4))/navg_nmol - 2 * koff_ctla4_cd80 * x_syn_T_APC_CTLA4_CD80_CTLA4   # Supplementary Data 5 R114: binding and unbinding of CTLA4 and CD80-CTLA4 in synapse
-    v115 <- (4 * kon_ctla4_cd80 * (x_syn_T_APC_CD80) * (x_syn_T_APC_CTLA4_CD80_CTLA4))/navg_nmol - koff_ctla4_cd80 * x_syn_T_APC_CD80_CTLA4_CD80_CTLA4   # Supplementary Data 5 R115: binding and unbinding of CD80 and CTLA4-CD80-CTLA4 in synapse
-    v116 <- (2 * kon_ctla4_cd80 * (x_syn_T_APC_CD80_CTLA4) * (x_syn_T_APC_CD80))/navg_nmol - 2 * koff_ctla4_cd80 * x_syn_T_APC_CD80_CTLA4_CD80   # Supplementary Data 5 R116: binding and unbinding of CD80-CTLA4 and CD80 in synapse
-    v117 <- (4 * kon_ctla4_cd80 * (x_syn_T_APC_CTLA4) * (x_syn_T_APC_CD80_CTLA4_CD80))/navg_nmol - koff_ctla4_cd80 * x_syn_T_APC_CD80_CTLA4_CD80_CTLA4   # Supplementary Data 5 R117: binding and unbinding of CTLA4 and CD80-CTLA4-CD80 in synapse
-    v118 <- (2 * kon_ctla4_cd86 * (x_syn_T_APC_CTLA4) * (x_syn_T_APC_CD86))/navg_nmol - koff_ctla4_cd86 * x_syn_T_APC_CD86_CTLA4   # Supplementary Data 5 R118: binding and unbinding of CTLA4 and CD86 in synapse
-    v119 <- (kon_ctla4_cd86 * (x_syn_T_APC_CD86_CTLA4) * (x_syn_T_APC_CD86))/navg_nmol - 2 * koff_ctla4_cd86 * x_syn_T_APC_CD86_CTLA4_CD86   # Supplementary Data 5 R119: binding and unbinding of CD86-CTLA4 and CD86 in synapse
-    v120 <- (kon_cd80_cd80 * (x_syn_T_APC_CD80m) * (x_syn_T_APC_CD80m))/navg_nmol - koff_cd80_cd80 * x_syn_T_APC_CD80   # Supplementary Data 5 R120: self-association and dissociation of CD80 monomers in synapse
-    v121 <- (kon_cd80_pdl1 * (x_syn_T_APC_CD80m) * (x_syn_T_APC_PDL1))/navg_nmol - koff_cd80_pdl1 * x_syn_T_APC_PDL1_CD80   # Supplementary Data 5 R121: binding and unbinding of CD80 and PDL1 in synapse
-    v122 <- (kon_cd28_cd80 * (x_syn_T_APC_PDL1_CD80) * (x_syn_T_APC_CD28))/navg_nmol - koff_cd28_cd80 * x_syn_T_APC_PDL1_CD80_CD28   # Supplementary Data 5 R122: binding and unbinding of PDL1-CD80 and CD28 in synapse
-    v123 <- (2 * kon_ctla4_cd80 * (x_syn_T_APC_PDL1_CD80) * (x_syn_T_APC_CTLA4))/navg_nmol - koff_ctla4_cd80 * x_syn_T_APC_PDL1_CD80_CTLA4   # Supplementary Data 5 R123: binding and unbinding of PDL1-CD80 and CTLA4 in synapse
+    v88 <- (kon_pd1_pdl1 * (x_syn_T_C1_PD1) * (x_syn_T_C1_PDL1))/avogadro_per_nmol - koff_pd1_pdl1 * x_syn_T_C1_PD1_PDL1   # Supplementary Data 5 R88: binding and unbinding of PD1 PDL1 in synapse
+    v89 <- (kon_pd1_pdl2 * (x_syn_T_C1_PD1) * (x_syn_T_C1_PDL2))/avogadro_per_nmol - koff_pd1_pdl2 * x_syn_T_C1_PD1_PDL2   # Supplementary Data 5 R89: binding and unbinding of PD1 PDL2 in synapse
+    v90 <- (2 * kon_cd28_cd80 * (x_syn_T_C1_CD28) * (x_syn_T_C1_CD80))/avogadro_per_nmol - koff_cd28_cd80 * x_syn_T_C1_CD28_CD80   # Supplementary Data 5 R90: binding and unbinding of CD28 and CD80 in synapse
+    v91 <- (kon_cd28_cd80 * (x_syn_T_C1_CD28) * (x_syn_T_C1_CD28_CD80))/avogadro_per_nmol - 2 * koff_cd28_cd80 * x_syn_T_C1_CD28_CD80_CD28   # Supplementary Data 5 R91: binding and unbinding of CD28-CD80 and CD28 in synapse
+    v92 <- (kon_cd28_cd86 * (x_syn_T_C1_CD28) * (x_syn_T_C1_CD86))/avogadro_per_nmol - koff_cd28_cd86 * x_syn_T_C1_CD28_CD86   # Supplementary Data 5 R92: binding and unbinding of CD28 and CD86 in synapse
+    v93 <- (4 * kon_ctla4_cd80 * (x_syn_T_C1_CTLA4) * (x_syn_T_C1_CD80))/avogadro_per_nmol - koff_ctla4_cd80 * x_syn_T_C1_CD80_CTLA4   # Supplementary Data 5 R93: binding and unbinding of CTLA4 and CD80 in synapse
+    v94 <- (2 * kon_ctla4_cd80 * (x_syn_T_C1_CTLA4) * (x_syn_T_C1_CD80_CTLA4))/avogadro_per_nmol - 2 * koff_ctla4_cd80 * x_syn_T_C1_CTLA4_CD80_CTLA4   # Supplementary Data 5 R94: binding and unbinding of CTLA4 and CD80-CTLA4 in synapse
+    v95 <- (4 * kon_ctla4_cd80 * (x_syn_T_C1_CD80) * (x_syn_T_C1_CTLA4_CD80_CTLA4))/avogadro_per_nmol - koff_ctla4_cd80 * x_syn_T_C1_CD80_CTLA4_CD80_CTLA4   # Supplementary Data 5 R95: binding and unbinding of CD80 and CTLA4-CD80-CTLA4 in synapse
+    v96 <- (2 * kon_ctla4_cd80 * (x_syn_T_C1_CD80_CTLA4) * (x_syn_T_C1_CD80))/avogadro_per_nmol - 2 * koff_ctla4_cd80 * x_syn_T_C1_CD80_CTLA4_CD80   # Supplementary Data 5 R96: binding and unbinding of CD80-CTLA4 and CD80 in synapse
+    v97 <- (4 * kon_ctla4_cd80 * (x_syn_T_C1_CTLA4) * (x_syn_T_C1_CD80_CTLA4_CD80))/avogadro_per_nmol - koff_ctla4_cd80 * x_syn_T_C1_CD80_CTLA4_CD80_CTLA4   # Supplementary Data 5 R97: binding and unbinding of CTLA4 and CD80-CTLA4-CD80 in synapse
+    v98 <- (2 * kon_ctla4_cd86 * (x_syn_T_C1_CTLA4) * (x_syn_T_C1_CD86))/avogadro_per_nmol - koff_ctla4_cd86 * x_syn_T_C1_CD86_CTLA4   # Supplementary Data 5 R98: binding and unbinding of CTLA4 and CD86 in synapse
+    v99 <- (kon_ctla4_cd86 * (x_syn_T_C1_CD86_CTLA4) * (x_syn_T_C1_CD86))/avogadro_per_nmol - 2 * koff_ctla4_cd86 * x_syn_T_C1_CD86_CTLA4_CD86   # Supplementary Data 5 R99: binding and unbinding of CD86-CTLA4 and CD86 in synapse
+    v100 <- (kon_cd80_cd80 * (x_syn_T_C1_CD80m) * (x_syn_T_C1_CD80m))/avogadro_per_nmol - koff_cd80_cd80 * x_syn_T_C1_CD80   # Supplementary Data 5 R100: self-association and dissociation of CD80 monomers in synapse
+    v101 <- (kon_cd80_pdl1 * (x_syn_T_C1_CD80m) * (x_syn_T_C1_PDL1))/avogadro_per_nmol - koff_cd80_pdl1 * x_syn_T_C1_PDL1_CD80   # Supplementary Data 5 R101: binding and unbinding of CD80 and PDL1 in synapse
+    v102 <- (kon_cd28_cd80 * (x_syn_T_C1_PDL1_CD80) * (x_syn_T_C1_CD28))/avogadro_per_nmol - koff_cd28_cd80 * x_syn_T_C1_PDL1_CD80_CD28   # Supplementary Data 5 R102: binding and unbinding of PDL1-CD80 and CD28 in synapse
+    v103 <- (2 * kon_ctla4_cd80 * (x_syn_T_C1_PDL1_CD80) * (x_syn_T_C1_CTLA4))/avogadro_per_nmol - koff_ctla4_cd80 * x_syn_T_C1_PDL1_CD80_CTLA4   # Supplementary Data 5 R103: binding and unbinding of PDL1-CD80 and CTLA4 in synapse
+    v108 <- (kon_pd1_pdl1 * (x_syn_T_APC_PD1) * (x_syn_T_APC_PDL1))/avogadro_per_nmol - koff_pd1_pdl1 * x_syn_T_APC_PD1_PDL1   # Supplementary Data 5 R108: binding and unbinding of PD1 PDL1 in synapse
+    v109 <- (kon_pd1_pdl2 * (x_syn_T_APC_PD1) * (x_syn_T_APC_PDL2))/avogadro_per_nmol - koff_pd1_pdl2 * x_syn_T_APC_PD1_PDL2   # Supplementary Data 5 R109: binding and unbinding of PD1 PDL2 in synapse
+    v110 <- (2 * kon_cd28_cd80 * (x_syn_T_APC_CD28) * (x_syn_T_APC_CD80))/avogadro_per_nmol - koff_cd28_cd80 * x_syn_T_APC_CD28_CD80   # Supplementary Data 5 R110: binding and unbinding of CD28 and CD80 in synapse
+    v111 <- (kon_cd28_cd80 * (x_syn_T_APC_CD28) * (x_syn_T_APC_CD28_CD80))/avogadro_per_nmol - 2 * koff_cd28_cd80 * x_syn_T_APC_CD28_CD80_CD28   # Supplementary Data 5 R111: binding and unbinding of CD28-CD80 and CD28 in synapse
+    v112 <- (kon_cd28_cd86 * (x_syn_T_APC_CD28) * (x_syn_T_APC_CD86))/avogadro_per_nmol - koff_cd28_cd86 * x_syn_T_APC_CD28_CD86   # Supplementary Data 5 R112: binding and unbinding of CD28 and CD86 in synapse
+    v113 <- (4 * kon_ctla4_cd80 * (x_syn_T_APC_CTLA4) * (x_syn_T_APC_CD80))/avogadro_per_nmol - koff_ctla4_cd80 * x_syn_T_APC_CD80_CTLA4   # Supplementary Data 5 R113: binding and unbinding of CTLA4 and CD80 in synapse
+    v114 <- (2 * kon_ctla4_cd80 * (x_syn_T_APC_CTLA4) * (x_syn_T_APC_CD80_CTLA4))/avogadro_per_nmol - 2 * koff_ctla4_cd80 * x_syn_T_APC_CTLA4_CD80_CTLA4   # Supplementary Data 5 R114: binding and unbinding of CTLA4 and CD80-CTLA4 in synapse
+    v115 <- (4 * kon_ctla4_cd80 * (x_syn_T_APC_CD80) * (x_syn_T_APC_CTLA4_CD80_CTLA4))/avogadro_per_nmol - koff_ctla4_cd80 * x_syn_T_APC_CD80_CTLA4_CD80_CTLA4   # Supplementary Data 5 R115: binding and unbinding of CD80 and CTLA4-CD80-CTLA4 in synapse
+    v116 <- (2 * kon_ctla4_cd80 * (x_syn_T_APC_CD80_CTLA4) * (x_syn_T_APC_CD80))/avogadro_per_nmol - 2 * koff_ctla4_cd80 * x_syn_T_APC_CD80_CTLA4_CD80   # Supplementary Data 5 R116: binding and unbinding of CD80-CTLA4 and CD80 in synapse
+    v117 <- (4 * kon_ctla4_cd80 * (x_syn_T_APC_CTLA4) * (x_syn_T_APC_CD80_CTLA4_CD80))/avogadro_per_nmol - koff_ctla4_cd80 * x_syn_T_APC_CD80_CTLA4_CD80_CTLA4   # Supplementary Data 5 R117: binding and unbinding of CTLA4 and CD80-CTLA4-CD80 in synapse
+    v118 <- (2 * kon_ctla4_cd86 * (x_syn_T_APC_CTLA4) * (x_syn_T_APC_CD86))/avogadro_per_nmol - koff_ctla4_cd86 * x_syn_T_APC_CD86_CTLA4   # Supplementary Data 5 R118: binding and unbinding of CTLA4 and CD86 in synapse
+    v119 <- (kon_ctla4_cd86 * (x_syn_T_APC_CD86_CTLA4) * (x_syn_T_APC_CD86))/avogadro_per_nmol - 2 * koff_ctla4_cd86 * x_syn_T_APC_CD86_CTLA4_CD86   # Supplementary Data 5 R119: binding and unbinding of CD86-CTLA4 and CD86 in synapse
+    v120 <- (kon_cd80_cd80 * (x_syn_T_APC_CD80m) * (x_syn_T_APC_CD80m))/avogadro_per_nmol - koff_cd80_cd80 * x_syn_T_APC_CD80   # Supplementary Data 5 R120: self-association and dissociation of CD80 monomers in synapse
+    v121 <- (kon_cd80_pdl1 * (x_syn_T_APC_CD80m) * (x_syn_T_APC_PDL1))/avogadro_per_nmol - koff_cd80_pdl1 * x_syn_T_APC_PDL1_CD80   # Supplementary Data 5 R121: binding and unbinding of CD80 and PDL1 in synapse
+    v122 <- (kon_cd28_cd80 * (x_syn_T_APC_PDL1_CD80) * (x_syn_T_APC_CD28))/avogadro_per_nmol - koff_cd28_cd80 * x_syn_T_APC_PDL1_CD80_CD28   # Supplementary Data 5 R122: binding and unbinding of PDL1-CD80 and CD28 in synapse
+    v123 <- (2 * kon_ctla4_cd80 * (x_syn_T_APC_PDL1_CD80) * (x_syn_T_APC_CTLA4))/avogadro_per_nmol - koff_ctla4_cd80 * x_syn_T_APC_PDL1_CD80_CTLA4   # Supplementary Data 5 R123: binding and unbinding of PDL1-CD80 and CTLA4 in synapse
     v127 <- k_t0_death * x_V_C_Th   # Supplementary Data 5 R127: T cell death in the central compartment
     v128 <- k_t0_death * x_V_P_Th   # Supplementary Data 5 R128: T cell death in the peripheral compartment
     v129 <- k_t0_death * x_V_LN_Th   # Supplementary Data 5 R129: T cell death in the lymph node compartment
@@ -971,15 +971,15 @@ Anbari_2024_tebentafusp_qsp <- function() {
     v156 <- k_il12_msec * x_V_T_Mac_M1   # Supplementary Data 5 R156: Secretion of IL-12 by macrophage in tumor
     v158 <- k_tgfb_msec * x_V_T_Mac_M2   # Supplementary Data 5 R158: Secretion of TGFb by macrophage in tumor
     v159 <- k_il10_sec * x_V_T_Mac_M2   # Supplementary Data 5 R159: Secretion of IL-10 by macrophage in tumor
-    v167 <- (kon_pd1_pdl1 * (x_syn_M_C_PD1) * (x_syn_M_C_PDL1))/navg_nmol - koff_pd1_pdl1 * x_syn_M_C_PD1_PDL1   # Supplementary Data 5 R167: binding and unbinding of PD1 PDL1 in synapse
-    v168 <- (kon_pd1_pdl2 * (x_syn_M_C_PD1) * (x_syn_M_C_PDL2))/navg_nmol - koff_pd1_pdl2 * x_syn_M_C_PD1_PDL2   # Supplementary Data 5 R168: binding and unbinding of PD1 PDL2 in synapse
-    v169 <- (kon_cd80_cd80 * (x_syn_M_C_CD80m) * (x_syn_M_C_CD80m))/navg_nmol - koff_cd80_cd80 * x_syn_M_C_CD80   # Supplementary Data 5 R169: self-association and dissociation of CD80 monomers in synapse
-    v170 <- (kon_cd80_pdl1 * (x_syn_M_C_CD80m) * (x_syn_M_C_PDL1))/navg_nmol - koff_cd80_pdl1 * x_syn_M_C_PDL1_CD80   # Supplementary Data 5 R170: binding and unbinding of CD80 and PDL1 in synapse
-    v173 <- (1e-04 * kon_cd3_teben2 * (x_TCEsyn_T1_C1_CD3 * x_TCEsyn_T1_C1_gp100_teben))/navg_nmol - koff_cd3_teben * x_TCEsyn_T1_C1_gp100_teben_CD3   # Supplementary Data 5 R173: binding and unbinding of CD3 to gp100_teben on in synapse
-    v175 <- (1e-04 * kon_gp100_teben2 * (x_TCEsyn_T1_C1_CD3_teben) * (x_TCEsyn_T1_C1_gp100))/navg_nmol - koff_gp100_teben * x_TCEsyn_T1_C1_gp100_teben_CD3   # Supplementary Data 5 R175: binding and unbinding of gp100 to CD3_teben on in synapse
-    v177 <- (1e-04 * kon_cd3_teben2 * (x_TCEsyn_T0_C1_CD3 * x_TCEsyn_T0_C1_gp100_teben))/navg_nmol - koff_cd3_teben * x_TCEsyn_T0_C1_gp100_teben_CD3   # Supplementary Data 5 R177: binding and unbinding of CD3 to gp100_teben on in synapse
-    v179 <- (1e-04 * kon_gp100_teben2 * (x_TCEsyn_T0_C1_CD3_teben) * (x_TCEsyn_T0_C1_gp100))/navg_nmol - koff_gp100_teben * x_TCEsyn_T0_C1_gp100_teben_CD3   # Supplementary Data 5 R179: binding and unbinding of gp100 to CD3_teben on in synapse
-    vc11 <- (kon_cd47_sirpa * (x_syn_M_C_CD47) * (x_syn_M_C_SIRPa))/navg_nmol - koff_cd47_sirpa * x_syn_M_C_CD47_SIRPa   # restored from phagocytosis_module.m: binding and unbinding of CD47 and SIRPa in synapse
+    v167 <- (kon_pd1_pdl1 * (x_syn_M_C_PD1) * (x_syn_M_C_PDL1))/avogadro_per_nmol - koff_pd1_pdl1 * x_syn_M_C_PD1_PDL1   # Supplementary Data 5 R167: binding and unbinding of PD1 PDL1 in synapse
+    v168 <- (kon_pd1_pdl2 * (x_syn_M_C_PD1) * (x_syn_M_C_PDL2))/avogadro_per_nmol - koff_pd1_pdl2 * x_syn_M_C_PD1_PDL2   # Supplementary Data 5 R168: binding and unbinding of PD1 PDL2 in synapse
+    v169 <- (kon_cd80_cd80 * (x_syn_M_C_CD80m) * (x_syn_M_C_CD80m))/avogadro_per_nmol - koff_cd80_cd80 * x_syn_M_C_CD80   # Supplementary Data 5 R169: self-association and dissociation of CD80 monomers in synapse
+    v170 <- (kon_cd80_pdl1 * (x_syn_M_C_CD80m) * (x_syn_M_C_PDL1))/avogadro_per_nmol - koff_cd80_pdl1 * x_syn_M_C_PDL1_CD80   # Supplementary Data 5 R170: binding and unbinding of CD80 and PDL1 in synapse
+    v173 <- (1e-04 * kon_cd3_teben2 * (x_TCEsyn_T1_C1_CD3 * x_TCEsyn_T1_C1_gp100_teben))/avogadro_per_nmol - koff_cd3_teben * x_TCEsyn_T1_C1_gp100_teben_CD3   # Supplementary Data 5 R173: binding and unbinding of CD3 to gp100_teben on in synapse
+    v175 <- (1e-04 * kon_gp100_teben2 * (x_TCEsyn_T1_C1_CD3_teben) * (x_TCEsyn_T1_C1_gp100))/avogadro_per_nmol - koff_gp100_teben * x_TCEsyn_T1_C1_gp100_teben_CD3   # Supplementary Data 5 R175: binding and unbinding of gp100 to CD3_teben on in synapse
+    v177 <- (1e-04 * kon_cd3_teben2 * (x_TCEsyn_T0_C1_CD3 * x_TCEsyn_T0_C1_gp100_teben))/avogadro_per_nmol - koff_cd3_teben * x_TCEsyn_T0_C1_gp100_teben_CD3   # Supplementary Data 5 R177: binding and unbinding of CD3 to gp100_teben on in synapse
+    v179 <- (1e-04 * kon_gp100_teben2 * (x_TCEsyn_T0_C1_CD3_teben) * (x_TCEsyn_T0_C1_gp100))/avogadro_per_nmol - koff_gp100_teben * x_TCEsyn_T0_C1_gp100_teben_CD3   # Supplementary Data 5 R179: binding and unbinding of gp100 to CD3_teben on in synapse
+    vc11 <- (kon_cd47_sirpa * (x_syn_M_C_CD47) * (x_syn_M_C_SIRPa))/avogadro_per_nmol - koff_cd47_sirpa * x_syn_M_C_CD47_SIRPa   # restored from phagocytosis_module.m: binding and unbinding of CD47 and SIRPa in synapse
     H_P0 <- pTCR_p0_MHC_tot/(pTCR_p0_MHC_tot + p0_50)   # Supplementary Data 6 rule 14
     H_P1 <- pTCR_p1_MHC_tot/(pTCR_p1_MHC_tot + p1_50)   # Supplementary Data 6 rule 16
     H_Mac_C <- 1 - (1 - H_SIRPa) * (1 - H_PD1_M)   # Supplementary Data 6 rule 58
@@ -1124,9 +1124,9 @@ Anbari_2024_tebentafusp_qsp <- function() {
     d/dt(q_V_LN_aTh) <- -v124+vc6
     d/dt(q_V_LN_Th) <- +v125-v129-v135
     d/dt(q_V_e_P0) <- +v64-v65
-    d/dt(q_V_e_p0) <- +v65-v66-v67/navg_nmol+v68/navg_nmol
+    d/dt(q_V_e_p0) <- +v65-v66-v67/avogadro_per_nmol+v68/avogadro_per_nmol
     d/dt(q_V_e_P1) <- +v73-v74
-    d/dt(q_V_e_p1) <- +v74-v75-v76/navg_nmol+v77/navg_nmol
+    d/dt(q_V_e_p1) <- +v74-v75-v76/avogadro_per_nmol+v77/avogadro_per_nmol
     d/dt(q_A_e_M1) <- -v61-v67+v68-v76+v77
     d/dt(q_A_e_M1p0) <- +v67-v68-v70
     d/dt(q_A_e_M1p1) <- +v76-v77-v79

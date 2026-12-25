@@ -140,8 +140,8 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     lppl <- log(924);    label("Vascular permeability of payload P_PL (um/day)")        # Table S2b: 924
     ldpl <- log(1.1e7);  label("Diffusivity of payload D_PL (um^2/day)")                # Table S2b: 1.1e7
 
-    lrcap   <- fixed(log(8));    label("Capillary radius R_cap (um)")                  # Table S2b: 8 um
-    lrkrogh <- fixed(log(75));   label("Krogh cylinder radius R_Krogh (um)")           # Table S2b: 75 um
+    lr_capillary   <- fixed(log(8));    label("Capillary radius R_cap (um)")                  # Table S2b: 8 um
+    lr_krogh <- fixed(log(75));   label("Krogh cylinder radius R_Krogh (um)")           # Table S2b: 75 um
     leps_ab <- fixed(log(0.24)); label("Tumor void fraction for Ab/ADC epsilon_Ab (fraction)")    # Table S2b: 0.24
     leps_pl <- fixed(log(0.44)); label("Tumor void fraction for payload epsilon_PL (fraction)")   # Table S2b: 0.44
 
@@ -204,8 +204,8 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     Dab        <- exp(ldab)     # um^2/day
     Ppl        <- exp(lppl)
     Dpl        <- exp(ldpl)
-    Rcap       <- exp(lrcap)
-    Rkrogh     <- exp(lrkrogh)
+    Rcap       <- exp(lr_capillary)
+    Rkrogh     <- exp(lr_krogh)
     eps_ab     <- exp(leps_ab)
     eps_pl     <- exp(leps_pl)
 

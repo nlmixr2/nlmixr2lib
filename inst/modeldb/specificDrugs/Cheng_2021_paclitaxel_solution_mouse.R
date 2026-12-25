@@ -39,8 +39,8 @@ Cheng_2021_paclitaxel_solution_mouse <- function() {
     lperm <- fixed(log(0.0875)); label("Permeability of free PTX PPTX (cm/h)") # Table 1: 0.0875, literature [31,33]
     ldif <- fixed(log(0.01)); label("Diffusion coefficient of free PTX DPTX (cm^2/h)") # Table 1: 0.01, literature [31,33]
     leps <- fixed(log(0.44)); label("Tumor fraction accessible by free PTX EPTX (unitless)") # Table 1: 0.44, literature [31,33]
-    lrkrogh <- fixed(log(0.0008)); label("Inter-capillary (Krogh) distance Rkrogh, as coded (cm)") # Table 1: 0.0008; control stream RKROGH = 0.0008
-    lrcap <- fixed(log(0.0075)); label("Tumor capillary radius Rcap, as coded (cm)") # Table 1: 0.0075; control stream RCAP = 0.0075
+    lr_krogh <- fixed(log(0.0008)); label("Inter-capillary (Krogh) distance Rkrogh, as coded (cm)") # Table 1: 0.0008; control stream RKROGH = 0.0008
+    lr_capillary <- fixed(log(0.0075)); label("Tumor capillary radius Rcap, as coded (cm)") # Table 1: 0.0075; control stream RCAP = 0.0075
     lv_tumor <- fixed(log(0.3)); label("Tumor volume VT (mL)") # Table 1: 0.3 (PK), assumed
     lrtumor <- fixed(log(0.42)); label("Tumor radius Rtumor (cm)") # Table 1: 0.42 (PK), calculated from VT
 
@@ -58,13 +58,13 @@ Cheng_2021_paclitaxel_solution_mouse <- function() {
     perm <- exp(lperm)
     dif <- exp(ldif)
     eps <- exp(leps)
-    rkrogh <- exp(lrkrogh)
-    rcap <- exp(lrcap)
+    r_krogh <- exp(lr_krogh)
+    r_capillary <- exp(lr_capillary)
     v_tumor <- exp(lv_tumor)
     rtumor <- exp(lrtumor)
 
     # Vascular (2 P Rcap / Rkrogh^2) plus surface (6 D / Rtumor^2) exchange, 1/h
-    kx <- 2 * perm * rcap / (rkrogh * rkrogh) + 6 * dif / (rtumor * rtumor)
+    kx <- 2 * perm * r_capillary / (r_krogh * r_krogh) + 6 * dif / (rtumor * rtumor)
 
     cc_blood <- central / vc
     ct <- tumor_ptx / v_tumor

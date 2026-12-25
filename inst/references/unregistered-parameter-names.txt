@@ -490,6 +490,7 @@ auc_cut2
 auc_favezelimab_ref
 aucsc_int
 avogadro
+avogadro_per_nmol
 b0
 b00
 b01
@@ -1054,6 +1055,7 @@ breastvol_icept
 breastvol_slope
 brn
 bs
+bsa
 bsa_coef
 bsa_exp_ht
 bsa_exp_wt
@@ -2649,7 +2651,6 @@ fbclint_all_tubic2006
 fbclint_dam
 fbclint_twiv
 fbclint_twpo
-fbile
 fbirth_cl
 fblood
 fbnpp_a_deha
@@ -9658,6 +9659,7 @@ lr14_c
 lr_acute
 lr_adipose
 lr_bg
+lr_capillary
 lr_chronic
 lr_cl_k
 lr_cl_szc
@@ -9671,6 +9673,7 @@ lr_ie
 lr_intestine
 lr_intraop_cl
 lr_intraop_vc
+lr_krogh
 lr_lumped1
 lr_lumped2
 lr_mate_dif
@@ -9718,7 +9721,6 @@ lratiov
 lrb
 lrbase_density
 lrbmax
-lrcap
 lrdens_kidney
 lrdens_liver
 lrdens_lung
@@ -9769,7 +9771,6 @@ lrkmbm
 lrkml
 lrko
 lrkp
-lrkrogh
 lrl
 lrlo
 lrm
@@ -10047,6 +10048,7 @@ lt_macro_liver
 lt_macro_lung
 lt_macro_rem
 lt_macro_spleen
+lt_median
 lt_mp
 lt_plt
 lt_ret
@@ -10162,7 +10164,6 @@ ltm50_kin_aag
 ltm50_vc
 ltmax
 ltmeal
-ltmed0
 ltmed_drop
 ltmed_loa
 ltmg
@@ -11041,7 +11042,6 @@ nalb
 nausea_base1
 nausea_base2
 nausea_base3
-navg_nmol
 navo
 nb0
 nb0_1
@@ -12033,7 +12033,7 @@ r2tot_calf
 r2tot_norm
 r41bb_tcell
 r_be_eb
-r_cap
+r_capillary
 r_carb
 r_cd4_cd8_tum
 r_duodenum
@@ -12200,7 +12200,6 @@ rbp_mdz
 rbp_meha
 rbp_met
 rbp_perp
-rcap
 rcell
 rdens_gi
 rdens_kidney
@@ -12333,7 +12332,6 @@ rkii_mdz
 rkii_perp
 rkm1_mdz
 rkm1_perp
-rkrogh
 rm_total
 rmax_1a2
 rmax_2b6

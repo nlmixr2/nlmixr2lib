@@ -1596,7 +1596,7 @@ Dasti_2025_bnt162b2_qsp <- function() {
     kdmrna       <- fixed(log(2) / (10 / 24)); label("mRNA degradation rate; from the 10-h mRNA half-life (1/day)") # Table S3 general parameters (1.6636/day); ref 3
     v_lnode          <- fixed(5e-4); label("Draining lymph node volume (L)") # Table S3 general parameters; ref 5
     v_blood          <- fixed(5); label("Blood volume (L)") # Table S2 blood initial values (all four are per-5-L); Table S3 prints 5.5 L -- see vignette Errata
-    navo         <- fixed(6.022e23); label("Avogadro constant (molecules/mol)") # Table S3 general parameters; ref 7
+    avogadro         <- fixed(6.022e23); label("Avogadro constant (molecules/mol)") # Table S3 general parameters; ref 7
     kdeg         <- fixed(0.118692187); label("LNP/mRNA degradation rate by muscle uptake (1/day)") # Table S3 (0.1186); fitted on Liang 2017 data
     kmrna        <- fixed(0.2072438573); label("mRNA amount giving 50% naive-APC recruitment rate (pmol)") # Table S3 (0.2072); fitted on Liang 2017 data
     sfmrna       <- fixed(2958.763891); label("Scaling factor for the mRNA uptake rate (1/pmol)") # Table S3 (2.9587e+03); fitted on Liang 2017 data
@@ -1905,13 +1905,13 @@ Dasti_2025_bnt162b2_qsp <- function() {
     wLM <- abs(pl - pm) / 2 + pl
     wMH <- abs(pm - ph) / 2 + pm
     wHH <- abs(ph - 1) / 2 + ph
-    maxMHCmDC <- nmax_mhcmdc / navo * 1e12
-    maxMHCpDC <- nmax_mhcpdc / navo * 1e12
+    maxMHCmDC <- nmax_mhcmdc / avogadro * 1e12
+    maxMHCpDC <- nmax_mhcpdc / avogadro * 1e12
     AgLN <- exp_ag * (maxMHCmDC * (wLM * mDCAgL_LN + wMH * mDCAgM_LN +
       wHH * mDCAgH_LN) + maxMHCpDC * (wLM * pDCAgL_LN + wMH * pDCAgM_LN +
       wHH * pDCAgH_LN))
     AgTot <- AgLN / v_lnode
-    bcrSc <- brn / navo * 1e12 / v_lnode
+    bcrSc <- brn / avogadro * 1e12 / v_lnode
     B1 <- (NB1 + ABN1 + GCB1 + ABM1 + MB1) * bcrSc
     B2 <- (NB2 + ABN2 + GCB2 + ABM2 + MB2) * bcrSc
     B3 <- (NB3 + ABN3 + GCB3 + ABM3 + MB3) * bcrSc
@@ -2323,7 +2323,7 @@ Dasti_2025_bnt162b2_qsp <- function() {
 
     # ==== Blood: plasma cells and antibody (SI eqs. 64-66) ============
     # kprodAb is molecules/(cell*day); /NAvo*1e12 converts to pmol.
-    abSc <- kprod_ab / navo * 1e12
+    abSc <- kprod_ab / avogadro * 1e12
     d/dt(SPBL1) <- kln2blpc * SP1 - kdt_sp * SPBL1
     d/dt(SPBL2) <- kln2blpc * SP2 - kdt_sp * SPBL2
     d/dt(SPBL3) <- kln2blpc * SP3 - kdt_sp * SPBL3

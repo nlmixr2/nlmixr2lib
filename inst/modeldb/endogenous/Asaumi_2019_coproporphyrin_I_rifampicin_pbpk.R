@@ -346,7 +346,7 @@ Asaumi_2019_coproporphyrin_I_rifampicin_pbpk <- function() {
     label("CP-I beta, rate-determining fraction of hepatic clearance (unitless)") # Table 1 Coproporphyrin I beta 0.2/0.5/0.8 (sensitivity values); 0.2 used here
     gamma <- fixed(0.020)
     label("CP-I gamma = PSdif,inf / PSdif,eff (unitless)") # Table 1 Coproporphyrin I gamma 0.020
-    fbile <- fixed(0.84)
+    f_bile <- fixed(0.84)
     label("CP-I fraction of hepatocyte elimination that is biliary excretion (unitless)") # Table 1 Coproporphyrin I fbile 0.84
     f_oatp1b <- fixed(1)
     label("CP-I fraction of active hepatic uptake mediated by OATP1B (unitless)") # Methods: 'f OATP1B values were set to be unity'
@@ -496,8 +496,8 @@ Asaumi_2019_coproporphyrin_I_rifampicin_pbpk <- function() {
     ps_dif_inf <- rdif / (1 + rdif) * cl_int_all / beta
     ps_dif_eff <- rdif / (1 + rdif) * cl_int_all / beta / gamma
     cl_int_h <- rdif / (1 + rdif) * cl_int_all / (1 - beta) / gamma
-    cl_int_bile <- cl_int_h * fbile
-    cl_int_met <- cl_int_h * (1 - fbile)
+    cl_int_bile <- cl_int_h * f_bile
+    cl_int_met <- cl_int_h * (1 - f_bile)
     upt1 <- fb * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver1 - 1)) / (1 + fb_rif * is_liver1_rif / ki_oatp_rif) + ps_dif_inf) * is_liver1
     eff1 <- fh * ps_dif_eff * int_liver1
     mrp2_1 <- 1 / (1 + fh_rif * int_liver1_rif / ki_mrp2_rif)
@@ -544,7 +544,7 @@ Asaumi_2019_coproporphyrin_I_rifampicin_pbpk <- function() {
     ss_z <- (qh + clr) / qh * c1 * ((qh + 0.2 * fb * ps_inf) / fafg * ss_b^4 - qh^2 / fafg / (qh + clr) -
       0.2 * fh * ps_dif_eff / fafg * ss_a * ss_b^4 - ss_a * ss_x * (1 + ss_b + ss_b^2 + ss_b^3 + ss_b^4))
     vsyn <- -qh * fh * (ps_dif_eff + cl_int_h) / (0.2 * fh * ps_dif_eff) * ss_z / ss_y
-    x18_0 <- (vsyn - clr * c1) / (ka / fafg / fbile - ka)
+    x18_0 <- (vsyn - clr * c1) / (ka / fafg / f_bile - ka)
     x15_0 <- ka / fafg * x18_0 / kbile
     ss_in <- qh * c1 + ka * x18_0 + vsyn / 5
     kph_0 <- (vsyn * qh / ss_in + fb * ps_inf) / (fh * (ps_dif_eff + cl_int_h) + vsyn / 5 * fh * cl_int_h / ss_in)

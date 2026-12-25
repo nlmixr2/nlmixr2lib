@@ -87,7 +87,7 @@ Keutzer_2023_linezolid_neuropathy <- function() {
     label("Scale factor lambda of the Gompertz peripheral-neuropathy hazard (1/day)")
     # Table 3 row 'lambda (day-1) Scale factor of the Gompertz distribution' Peripheral Neuropathy = 0.0006 (90% CI 0.0002-0.0013)
 
-    gam_haz <- -0.0011
+    gomp_haz <- -0.0011
     label("Shape factor gamma of the Gompertz peripheral-neuropathy hazard (1/day)")
     # Table 3 row 'gamma Shape factor of the Gompertz distribution' Peripheral Neuropathy = -0.0011 (-0.0060 to 0.0032)
 
@@ -107,7 +107,7 @@ Keutzer_2023_linezolid_neuropathy <- function() {
     # drug exposure is 0 mg/L, the hazard is 0'). This form reproduces the
     # Table 6 and Table S2 targets and the Results 2.2.4 dose-group
     # probabilities.
-    hazard <- lam_haz * exp(gam_haz * t) * (exp(CTROUGH^e_ctrough_haz) - 1)
+    hazard <- lam_haz * exp(gomp_haz * t) * (exp(CTROUGH^e_ctrough_haz) - 1)
 
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0

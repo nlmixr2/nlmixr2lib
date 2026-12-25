@@ -333,7 +333,7 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     vol_nonsyn_apc_ln <- fixed(899.99999999874); label("Capacity of compartment nonsyn_APC_LN (dm^2)")  # ESM 2 Compartments (nonsyn_APC_LN = 8999999999987.4 micrometer^2)
     vol_syn_m_c <- fixed(1.26e-09); label("Capacity of compartment syn_M_C (dm^2)")  # ESM 2 Compartments (syn_M_C = 12.6 micrometer^2)
 
-    navg_nmol <- fixed(6.0221409e+14); label("Avogadro constant (molecule/nmol)")  # physical constant; bridges the nanomole-denominated binding constants to the molecule-denominated surface densities
+    avogadro_per_nmol <- fixed(6.0221409e+14); label("Avogadro constant (molecule/nmol)")  # physical constant; bridges the nanomole-denominated binding constants to the molecule-denominated surface densities
 
     # ---- parameters (Supplementary Material 2, Parameters sheet), converted to day / L / dm^2 / nmol ----
     k_cell_clear <- fixed(0.1); label("Rate of dead cell clearance from tumour compartment; estimated (1/day)")  # ESM 2 Parameters (k_cell_clear = 0.1 1/day)
@@ -1018,8 +1018,8 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v310 <- k_cvg/k_fac * x_V_LN_aCTLA4o * vol_v_ln   # R310 o mask cleavage to free in LN
     v314 <- km * x_syn_T_C1_PDL1_aPDL1cRo * vol_syn_t_c1 - km/keq_unmasking * x_syn_T_C1_PDL1_aPDL1oRo * vol_syn_t_c1   # R314 breathing of probody on C1 surface in synapse
     v316 <- km * x_syn_T_C1_TPDL1_aPDL1cRo * vol_syn_t_c1 - km/keq_unmasking * x_syn_T_C1_TPDL1_aPDL1oRo * vol_syn_t_c1   # R316 breathing of probody on C1 surface in synapse
-    v317 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_C1_PDL1 * x_syn_T_C1_PDL1_aPDL1oRo * vol_syn_t_c1)/navg_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1RoRo_PDL1 * vol_syn_t_c1   # R317 binding and unbinding of PDL1 to PDL1-aPDL1oRo on C1 surface in synapse
-    v318 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_C1_TPDL1 * x_syn_T_C1_TPDL1_aPDL1oRo * vol_syn_t_c1)/navg_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1RoRo_TPDL1 * vol_syn_t_c1   # R318 binding and unbinding of PDL1 to PDL1-aPDL1oRo on C1 surface in synapse
+    v317 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_C1_PDL1 * x_syn_T_C1_PDL1_aPDL1oRo * vol_syn_t_c1)/avogadro_per_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1RoRo_PDL1 * vol_syn_t_c1   # R317 binding and unbinding of PDL1 to PDL1-aPDL1oRo on C1 surface in synapse
+    v318 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_C1_TPDL1 * x_syn_T_C1_TPDL1_aPDL1oRo * vol_syn_t_c1)/avogadro_per_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1RoRo_TPDL1 * vol_syn_t_c1   # R318 binding and unbinding of PDL1 to PDL1-aPDL1oRo on C1 surface in synapse
     v320 <- k_cvg * x_syn_T_C1_PDL1_aPDL1cRo * vol_syn_t_c1   # R320 cleaving of probody on C1 surface in synapse
     v322 <- k_cvg * x_syn_T_C1_TPDL1_aPDL1cRo * vol_syn_t_c1   # R322 cleaving of probody on C1 surface in synapse
     v324 <- km * x_syn_T_C1_PDL1_aPDL1Rmc * vol_syn_t_c1 - km/keq_unmasking * x_syn_T_C1_PDL1_aPDL1Rmo * vol_syn_t_c1   # R324 breathing of probody on C1 surface in synapse
@@ -1029,47 +1029,47 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v330 <- k_cvg * x_syn_T_C1_PDL1_aPDL1cRo * vol_syn_t_c1   # R330 cleaving of probody on C1 surface in synapse
     v332 <- k_cvg * x_syn_T_C1_TPDL1_aPDL1cRo * vol_syn_t_c1   # R332 cleaving of probody on C1 surface in synapse
     v333 <- 2 * k_cvg * x_syn_T_C1_PDL1_aPDL1RoRo_PDL1 * vol_syn_t_c1   # R333 cleaving of probody on C1 surface in synapse
-    v334 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_C1_PDL1 * x_syn_T_C1_PDL1_aPDL1mRo * vol_syn_t_c1)/navg_nmol - koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1RmRo_PDL1 * vol_syn_t_c1   # R334 binding and unbinding of PDL1 to PDL1-aPDL1mRo on C1 surface in synapse
-    v335 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_C1_PDL1 * x_syn_T_C1_PDL1_aPDL1Rmo * vol_syn_t_c1)/navg_nmol - koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1RmRo_PDL1 * vol_syn_t_c1   # R335 binding and unbinding of PDL1 to PDL1-aPDL1Rmo on C1 surface in synapse
+    v334 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_C1_PDL1 * x_syn_T_C1_PDL1_aPDL1mRo * vol_syn_t_c1)/avogadro_per_nmol - koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1RmRo_PDL1 * vol_syn_t_c1   # R334 binding and unbinding of PDL1 to PDL1-aPDL1mRo on C1 surface in synapse
+    v335 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_C1_PDL1 * x_syn_T_C1_PDL1_aPDL1Rmo * vol_syn_t_c1)/avogadro_per_nmol - koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1RmRo_PDL1 * vol_syn_t_c1   # R335 binding and unbinding of PDL1 to PDL1-aPDL1Rmo on C1 surface in synapse
     v336 <- 2 * k_cvg * x_syn_T_C1_TPDL1_aPDL1RoRo_TPDL1 * vol_syn_t_c1   # R336 cleaving of probody on C1 surface in synapse
-    v337 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_C1_TPDL1 * x_syn_T_C1_TPDL1_aPDL1mRo * vol_syn_t_c1)/navg_nmol - koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1RmRo_TPDL1 * vol_syn_t_c1   # R337 binding and unbinding of PDL1 to PDL1-aPDL1mRo on C1 surface in synapse
-    v338 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_C1_TPDL1 * x_syn_T_C1_TPDL1_aPDL1Rmo * vol_syn_t_c1)/navg_nmol - koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1RmRo_TPDL1 * vol_syn_t_c1   # R338 binding and unbinding of PDL1 to PDL1-aPDL1Rmo on C1 surface in synapse
+    v337 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_C1_TPDL1 * x_syn_T_C1_TPDL1_aPDL1mRo * vol_syn_t_c1)/avogadro_per_nmol - koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1RmRo_TPDL1 * vol_syn_t_c1   # R337 binding and unbinding of PDL1 to PDL1-aPDL1mRo on C1 surface in synapse
+    v338 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_C1_TPDL1 * x_syn_T_C1_TPDL1_aPDL1Rmo * vol_syn_t_c1)/avogadro_per_nmol - koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1RmRo_TPDL1 * vol_syn_t_c1   # R338 binding and unbinding of PDL1 to PDL1-aPDL1Rmo on C1 surface in synapse
     v340 <- k_cvg * x_syn_T_C1_PDL1_aPDL1Rmo * vol_syn_t_c1   # R340 cleaving of probody on C1 surface in synapse
     v341 <- k_cvg * x_syn_T_C1_PDL1_aPDL1mRo * vol_syn_t_c1   # R341 cleaving of probody on C1 surface in synapse
     v342 <- k_cvg * x_syn_T_C1_PDL1_aPDL1Rmc * vol_syn_t_c1   # R342 cleaving of probody on C1 surface in synapse
     v344 <- k_cvg * x_syn_T_C1_TPDL1_aPDL1Rmo * vol_syn_t_c1   # R344 cleaving of probody on C1 surface in synapse
     v345 <- k_cvg * x_syn_T_C1_TPDL1_aPDL1mRo * vol_syn_t_c1   # R345 cleaving of probody on C1 surface in synapse
     v346 <- k_cvg * x_syn_T_C1_TPDL1_aPDL1Rmc * vol_syn_t_c1   # R346 cleaving of probody on C1 surface in synapse
-    v347 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_C1_PDL1 * x_syn_T_C1_PDL1_aPDL1Rmm * vol_syn_t_c1)/navg_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1RmRm_PDL1 * vol_syn_t_c1   # R347 binding and unbinding of PDL1 to PDL1-aPDL1 on C1 surface in synapse
+    v347 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_C1_PDL1 * x_syn_T_C1_PDL1_aPDL1Rmm * vol_syn_t_c1)/avogadro_per_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1RmRm_PDL1 * vol_syn_t_c1   # R347 binding and unbinding of PDL1 to PDL1-aPDL1 on C1 surface in synapse
     v348 <- k_cvg * x_syn_T_C1_PDL1_aPDL1RmRo_PDL1 * vol_syn_t_c1   # R348 cleaving of probody on C1 surface in synapse
-    v349 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_C1_TPDL1 * x_syn_T_C1_TPDL1_aPDL1Rmm * vol_syn_t_c1)/navg_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1RmRm_TPDL1 * vol_syn_t_c1   # R349 binding and unbinding of PDL1 to PDL1-aPDL1 on C1 surface in synapse
+    v349 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_C1_TPDL1 * x_syn_T_C1_TPDL1_aPDL1Rmm * vol_syn_t_c1)/avogadro_per_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_C1_TPDL1_aPDL1RmRm_TPDL1 * vol_syn_t_c1   # R349 binding and unbinding of PDL1 to PDL1-aPDL1 on C1 surface in synapse
     v350 <- k_cvg * x_syn_T_C1_TPDL1_aPDL1RmRo_TPDL1 * vol_syn_t_c1   # R350 cleaving of probody on C1 surface in synapse
-    v355 <- (kon_pd1_pdl1 * x_syn_T_C1_PD1 * x_syn_T_C1_PDL1 * vol_syn_t_c1)/navg_nmol - koff_pd1_pdl1 * x_syn_T_C1_PD1_PDL1 * vol_syn_t_c1   # R355 binding and unbinding of PD1 PDL1 in synapse
-    v356 <- (kon_pd1_pdl2 * x_syn_T_C1_PD1 * x_syn_T_C1_PDL2 * vol_syn_t_c1)/navg_nmol - koff_pd1_pdl2 * x_syn_T_C1_PD1_PDL2 * vol_syn_t_c1   # R356 binding and unbinding of PD1 PDL2 in synapse
-    v358 <- (chi_pd1_apd1 * kon_pd1_apd1 * x_syn_T_C1_PD1 * x_syn_T_C1_PD1_aPD1 * vol_syn_t_c1)/navg_nmol - 2 * koff_pd1_apd1 * x_syn_T_C1_PD1_aPD1_PD1 * vol_syn_t_c1   # R358 binding and unbinding of PD1 to PD1-aPD1 on T surface in synapse
-    v359 <- (2 * kon_cd28_cd80 * x_syn_T_C1_CD28 * x_syn_T_C1_CD80 * vol_syn_t_c1)/navg_nmol - koff_cd28_cd80 * x_syn_T_C1_CD28_CD80 * vol_syn_t_c1   # R359 binding and unbinding of CD28 and CD80 in synapse
-    v360 <- (kon_cd28_cd80 * x_syn_T_C1_CD28 * x_syn_T_C1_CD28_CD80 * vol_syn_t_c1)/navg_nmol - 2 * koff_cd28_cd80 * x_syn_T_C1_CD28_CD80_CD28 * vol_syn_t_c1   # R360 binding and unbinding of CD28-CD80 and CD28 in synapse
-    v361 <- (kon_cd28_cd86 * x_syn_T_C1_CD28 * x_syn_T_C1_CD86 * vol_syn_t_c1)/navg_nmol - koff_cd28_cd86 * x_syn_T_C1_CD28_CD86 * vol_syn_t_c1   # R361 binding and unbinding of CD28 and CD86 in synapse
-    v362 <- (4 * kon_ctla4_cd80 * x_syn_T_C1_CTLA4 * x_syn_T_C1_CD80 * vol_syn_t_c1)/navg_nmol - koff_ctla4_cd80 * x_syn_T_C1_CD80_CTLA4 * vol_syn_t_c1   # R362 binding and unbinding of CTLA4 and CD80 in synapse
-    v363 <- (2 * kon_ctla4_cd80 * x_syn_T_C1_CTLA4 * x_syn_T_C1_CD80_CTLA4 * vol_syn_t_c1)/navg_nmol - 2 * koff_ctla4_cd80 * x_syn_T_C1_CTLA4_CD80_CTLA4 * vol_syn_t_c1   # R363 binding and unbinding of CTLA4 and CD80-CTLA4 in synapse
-    v364 <- (4 * kon_ctla4_cd80 * x_syn_T_C1_CD80 * x_syn_T_C1_CTLA4_CD80_CTLA4 * vol_syn_t_c1)/navg_nmol - koff_ctla4_cd80 * x_syn_T_C1_CD80_CTLA4_CD80_CTLA4 * vol_syn_t_c1   # R364 binding and unbinding of CD80 and CTLA4-CD80-CTLA4 in synapse
-    v365 <- (2 * kon_ctla4_cd80 * x_syn_T_C1_CD80_CTLA4 * x_syn_T_C1_CD80 * vol_syn_t_c1)/navg_nmol - 2 * koff_ctla4_cd80 * x_syn_T_C1_CD80_CTLA4_CD80 * vol_syn_t_c1   # R365 binding and unbinding of CD80-CTLA4 and CD80 in synapse
-    v366 <- (4 * kon_ctla4_cd80 * x_syn_T_C1_CTLA4 * x_syn_T_C1_CD80_CTLA4_CD80 * vol_syn_t_c1)/navg_nmol - koff_ctla4_cd80 * x_syn_T_C1_CD80_CTLA4_CD80_CTLA4 * vol_syn_t_c1   # R366 binding and unbinding of CTLA4 and CD80-CTLA4-CD80 in synapse
-    v367 <- (2 * kon_ctla4_cd86 * x_syn_T_C1_CTLA4 * x_syn_T_C1_CD86 * vol_syn_t_c1)/navg_nmol - koff_ctla4_cd86 * x_syn_T_C1_CD86_CTLA4 * vol_syn_t_c1   # R367 binding and unbinding of CTLA4 and CD86 in synapse
-    v368 <- (kon_ctla4_cd86 * x_syn_T_C1_CD86_CTLA4 * x_syn_T_C1_CD86 * vol_syn_t_c1)/navg_nmol - 2 * koff_ctla4_cd86 * x_syn_T_C1_CD86_CTLA4_CD86 * vol_syn_t_c1   # R368 binding and unbinding of CD86-CTLA4 and CD86 in synapse
-    v370 <- (2 * chi_ctla4_actla4 * kon_ctla4_actla4 * x_syn_T_C1_CTLA4 * x_syn_T_C1_CTLA4_aCTLA4 * vol_syn_t_c1)/navg_nmol - 2 * koff_ctla4_actla4 * x_syn_T_C1_CTLA4_aCTLA4_CTLA4 * vol_syn_t_c1   # R370 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
-    v371 <- (kon_cd80_cd80 * x_syn_T_C1_CD80m * x_syn_T_C1_CD80m * vol_syn_t_c1)/navg_nmol - koff_cd80_cd80 * x_syn_T_C1_CD80 * vol_syn_t_c1   # R371 self-association and dissociation of CD80 monomers in synapse
-    v372 <- (kon_cd80_pdl1 * x_syn_T_C1_CD80m * x_syn_T_C1_PDL1 * vol_syn_t_c1)/navg_nmol - koff_cd80_pdl1 * x_syn_T_C1_PDL1_CD80 * vol_syn_t_c1   # R372 binding and unbinding of CD80 and PDL1 in synapse
-    v373 <- (kon_cd28_cd80 * x_syn_T_C1_PDL1_CD80 * x_syn_T_C1_CD28 * vol_syn_t_c1)/navg_nmol - koff_cd28_cd80 * x_syn_T_C1_PDL1_CD80_CD28 * vol_syn_t_c1   # R373 binding and unbinding of PDL1-CD80 and CD28 in synapse
-    v374 <- (2 * kon_ctla4_cd80 * x_syn_T_C1_PDL1_CD80 * x_syn_T_C1_CTLA4 * vol_syn_t_c1)/navg_nmol - koff_ctla4_cd80 * x_syn_T_C1_PDL1_CD80_CTLA4 * vol_syn_t_c1   # R374 binding and unbinding of PDL1-CD80 and CTLA4 in synapse
+    v355 <- (kon_pd1_pdl1 * x_syn_T_C1_PD1 * x_syn_T_C1_PDL1 * vol_syn_t_c1)/avogadro_per_nmol - koff_pd1_pdl1 * x_syn_T_C1_PD1_PDL1 * vol_syn_t_c1   # R355 binding and unbinding of PD1 PDL1 in synapse
+    v356 <- (kon_pd1_pdl2 * x_syn_T_C1_PD1 * x_syn_T_C1_PDL2 * vol_syn_t_c1)/avogadro_per_nmol - koff_pd1_pdl2 * x_syn_T_C1_PD1_PDL2 * vol_syn_t_c1   # R356 binding and unbinding of PD1 PDL2 in synapse
+    v358 <- (chi_pd1_apd1 * kon_pd1_apd1 * x_syn_T_C1_PD1 * x_syn_T_C1_PD1_aPD1 * vol_syn_t_c1)/avogadro_per_nmol - 2 * koff_pd1_apd1 * x_syn_T_C1_PD1_aPD1_PD1 * vol_syn_t_c1   # R358 binding and unbinding of PD1 to PD1-aPD1 on T surface in synapse
+    v359 <- (2 * kon_cd28_cd80 * x_syn_T_C1_CD28 * x_syn_T_C1_CD80 * vol_syn_t_c1)/avogadro_per_nmol - koff_cd28_cd80 * x_syn_T_C1_CD28_CD80 * vol_syn_t_c1   # R359 binding and unbinding of CD28 and CD80 in synapse
+    v360 <- (kon_cd28_cd80 * x_syn_T_C1_CD28 * x_syn_T_C1_CD28_CD80 * vol_syn_t_c1)/avogadro_per_nmol - 2 * koff_cd28_cd80 * x_syn_T_C1_CD28_CD80_CD28 * vol_syn_t_c1   # R360 binding and unbinding of CD28-CD80 and CD28 in synapse
+    v361 <- (kon_cd28_cd86 * x_syn_T_C1_CD28 * x_syn_T_C1_CD86 * vol_syn_t_c1)/avogadro_per_nmol - koff_cd28_cd86 * x_syn_T_C1_CD28_CD86 * vol_syn_t_c1   # R361 binding and unbinding of CD28 and CD86 in synapse
+    v362 <- (4 * kon_ctla4_cd80 * x_syn_T_C1_CTLA4 * x_syn_T_C1_CD80 * vol_syn_t_c1)/avogadro_per_nmol - koff_ctla4_cd80 * x_syn_T_C1_CD80_CTLA4 * vol_syn_t_c1   # R362 binding and unbinding of CTLA4 and CD80 in synapse
+    v363 <- (2 * kon_ctla4_cd80 * x_syn_T_C1_CTLA4 * x_syn_T_C1_CD80_CTLA4 * vol_syn_t_c1)/avogadro_per_nmol - 2 * koff_ctla4_cd80 * x_syn_T_C1_CTLA4_CD80_CTLA4 * vol_syn_t_c1   # R363 binding and unbinding of CTLA4 and CD80-CTLA4 in synapse
+    v364 <- (4 * kon_ctla4_cd80 * x_syn_T_C1_CD80 * x_syn_T_C1_CTLA4_CD80_CTLA4 * vol_syn_t_c1)/avogadro_per_nmol - koff_ctla4_cd80 * x_syn_T_C1_CD80_CTLA4_CD80_CTLA4 * vol_syn_t_c1   # R364 binding and unbinding of CD80 and CTLA4-CD80-CTLA4 in synapse
+    v365 <- (2 * kon_ctla4_cd80 * x_syn_T_C1_CD80_CTLA4 * x_syn_T_C1_CD80 * vol_syn_t_c1)/avogadro_per_nmol - 2 * koff_ctla4_cd80 * x_syn_T_C1_CD80_CTLA4_CD80 * vol_syn_t_c1   # R365 binding and unbinding of CD80-CTLA4 and CD80 in synapse
+    v366 <- (4 * kon_ctla4_cd80 * x_syn_T_C1_CTLA4 * x_syn_T_C1_CD80_CTLA4_CD80 * vol_syn_t_c1)/avogadro_per_nmol - koff_ctla4_cd80 * x_syn_T_C1_CD80_CTLA4_CD80_CTLA4 * vol_syn_t_c1   # R366 binding and unbinding of CTLA4 and CD80-CTLA4-CD80 in synapse
+    v367 <- (2 * kon_ctla4_cd86 * x_syn_T_C1_CTLA4 * x_syn_T_C1_CD86 * vol_syn_t_c1)/avogadro_per_nmol - koff_ctla4_cd86 * x_syn_T_C1_CD86_CTLA4 * vol_syn_t_c1   # R367 binding and unbinding of CTLA4 and CD86 in synapse
+    v368 <- (kon_ctla4_cd86 * x_syn_T_C1_CD86_CTLA4 * x_syn_T_C1_CD86 * vol_syn_t_c1)/avogadro_per_nmol - 2 * koff_ctla4_cd86 * x_syn_T_C1_CD86_CTLA4_CD86 * vol_syn_t_c1   # R368 binding and unbinding of CD86-CTLA4 and CD86 in synapse
+    v370 <- (2 * chi_ctla4_actla4 * kon_ctla4_actla4 * x_syn_T_C1_CTLA4 * x_syn_T_C1_CTLA4_aCTLA4 * vol_syn_t_c1)/avogadro_per_nmol - 2 * koff_ctla4_actla4 * x_syn_T_C1_CTLA4_aCTLA4_CTLA4 * vol_syn_t_c1   # R370 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
+    v371 <- (kon_cd80_cd80 * x_syn_T_C1_CD80m * x_syn_T_C1_CD80m * vol_syn_t_c1)/avogadro_per_nmol - koff_cd80_cd80 * x_syn_T_C1_CD80 * vol_syn_t_c1   # R371 self-association and dissociation of CD80 monomers in synapse
+    v372 <- (kon_cd80_pdl1 * x_syn_T_C1_CD80m * x_syn_T_C1_PDL1 * vol_syn_t_c1)/avogadro_per_nmol - koff_cd80_pdl1 * x_syn_T_C1_PDL1_CD80 * vol_syn_t_c1   # R372 binding and unbinding of CD80 and PDL1 in synapse
+    v373 <- (kon_cd28_cd80 * x_syn_T_C1_PDL1_CD80 * x_syn_T_C1_CD28 * vol_syn_t_c1)/avogadro_per_nmol - koff_cd28_cd80 * x_syn_T_C1_PDL1_CD80_CD28 * vol_syn_t_c1   # R373 binding and unbinding of PDL1-CD80 and CD28 in synapse
+    v374 <- (2 * kon_ctla4_cd80 * x_syn_T_C1_PDL1_CD80 * x_syn_T_C1_CTLA4 * vol_syn_t_c1)/avogadro_per_nmol - koff_ctla4_cd80 * x_syn_T_C1_PDL1_CD80_CTLA4 * vol_syn_t_c1   # R374 binding and unbinding of PDL1-CD80 and CTLA4 in synapse
     v375 <- kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1co/gamma_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1cRo * vol_syn_t_apc   # R375 binding and unbinding of PDL1 to aPDL1co on APC surface in synapse
     v376 <- kon_pdl1_apdl1 * (x_syn_T_APC_TPDL1 * x_V_LN_aPDL1co/gamma_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1cRo * vol_syn_t_apc   # R376 binding and unbinding of PDL1 to aPDL1co on APC surface in synapse
     v377 <- 2 * kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1oo/gamma_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1oRo * vol_syn_t_apc   # R377 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
     v378 <- km * x_syn_T_APC_PDL1_aPDL1cRo * vol_syn_t_apc - km/keq_unmasking * x_syn_T_APC_PDL1_aPDL1oRo * vol_syn_t_apc   # R378 breathing of probody on APC surface in synapse
     v379 <- 2 * kon_pdl1_apdl1 * (x_syn_T_APC_TPDL1 * x_V_LN_aPDL1oo/gamma_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1oRo * vol_syn_t_apc   # R379 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
     v380 <- km * x_syn_T_APC_TPDL1_aPDL1cRo * vol_syn_t_apc - km/keq_unmasking * x_syn_T_APC_TPDL1_aPDL1oRo * vol_syn_t_apc   # R380 breathing of probody on APC surface in synapse
-    v381 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_PDL1 * x_syn_T_APC_PDL1_aPDL1oRo * vol_syn_t_apc)/navg_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1RoRo_PDL1 * vol_syn_t_apc   # R381 binding and unbinding of PDL1 to PDL1-aPDL1oRo on APC surface in synapse
-    v382 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_TPDL1 * x_syn_T_APC_TPDL1_aPDL1oRo * vol_syn_t_apc)/navg_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1RoRo_TPDL1 * vol_syn_t_apc   # R382 binding and unbinding of PDL1 to PDL1-aPDL1oRo on APC surface in synapse
+    v381 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_PDL1 * x_syn_T_APC_PDL1_aPDL1oRo * vol_syn_t_apc)/avogadro_per_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1RoRo_PDL1 * vol_syn_t_apc   # R381 binding and unbinding of PDL1 to PDL1-aPDL1oRo on APC surface in synapse
+    v382 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_TPDL1 * x_syn_T_APC_TPDL1_aPDL1oRo * vol_syn_t_apc)/avogadro_per_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1RoRo_TPDL1 * vol_syn_t_apc   # R382 binding and unbinding of PDL1 to PDL1-aPDL1oRo on APC surface in synapse
     v383 <- kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1c/gamma_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1Rmc * vol_syn_t_apc   # R383 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
     v384 <- k_cvg/k_fac * x_syn_T_APC_PDL1_aPDL1cRo * vol_syn_t_apc   # R384 cleaving of probody on APC surface in synapse
     v385 <- kon_pdl1_apdl1 * (x_syn_T_APC_TPDL1 * x_V_LN_aPDL1c/gamma_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1Rmc * vol_syn_t_apc   # R385 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
@@ -1085,11 +1085,11 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v395 <- kon_pdl1_apdl1 * (x_syn_T_APC_TPDL1 * x_V_LN_aPDL1o/gamma_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1mRo * vol_syn_t_apc   # R395 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
     v396 <- k_cvg/k_fac * x_syn_T_APC_TPDL1_aPDL1cRo * vol_syn_t_apc   # R396 cleaving of probody on APC surface in synapse
     v397 <- 2 * k_cvg/k_fac * x_syn_T_APC_PDL1_aPDL1RoRo_PDL1 * vol_syn_t_apc   # R397 cleaving of probody on APC surface in synapse
-    v398 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_PDL1 * x_syn_T_APC_PDL1_aPDL1mRo * vol_syn_t_apc)/navg_nmol - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1RmRo_PDL1 * vol_syn_t_apc   # R398 binding and unbinding of PDL1 to PDL1-aPDL1mRo on APC surface in synapse
-    v399 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_PDL1 * x_syn_T_APC_PDL1_aPDL1Rmo * vol_syn_t_apc)/navg_nmol - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1RmRo_PDL1 * vol_syn_t_apc   # R399 binding and unbinding of PDL1 to PDL1-aPDL1Rmo on APC surface in synapse
+    v398 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_PDL1 * x_syn_T_APC_PDL1_aPDL1mRo * vol_syn_t_apc)/avogadro_per_nmol - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1RmRo_PDL1 * vol_syn_t_apc   # R398 binding and unbinding of PDL1 to PDL1-aPDL1mRo on APC surface in synapse
+    v399 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_PDL1 * x_syn_T_APC_PDL1_aPDL1Rmo * vol_syn_t_apc)/avogadro_per_nmol - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1RmRo_PDL1 * vol_syn_t_apc   # R399 binding and unbinding of PDL1 to PDL1-aPDL1Rmo on APC surface in synapse
     v400 <- 2 * k_cvg/k_fac * x_syn_T_APC_TPDL1_aPDL1RoRo_TPDL1 * vol_syn_t_apc   # R400 cleaving of probody on APC surface in synapse
-    v401 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_TPDL1 * x_syn_T_APC_TPDL1_aPDL1mRo * vol_syn_t_apc)/navg_nmol - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1RmRo_TPDL1 * vol_syn_t_apc   # R401 binding and unbinding of PDL1 to PDL1-aPDL1mRo on APC surface in synapse
-    v402 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_TPDL1 * x_syn_T_APC_TPDL1_aPDL1Rmo * vol_syn_t_apc)/navg_nmol - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1RmRo_TPDL1 * vol_syn_t_apc   # R402 binding and unbinding of PDL1 to PDL1-aPDL1Rmo on APC surface in synapse
+    v401 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_TPDL1 * x_syn_T_APC_TPDL1_aPDL1mRo * vol_syn_t_apc)/avogadro_per_nmol - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1RmRo_TPDL1 * vol_syn_t_apc   # R401 binding and unbinding of PDL1 to PDL1-aPDL1mRo on APC surface in synapse
+    v402 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_TPDL1 * x_syn_T_APC_TPDL1_aPDL1Rmo * vol_syn_t_apc)/avogadro_per_nmol - koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1RmRo_TPDL1 * vol_syn_t_apc   # R402 binding and unbinding of PDL1 to PDL1-aPDL1Rmo on APC surface in synapse
     v403 <- 2 * kon_pdl1_apdl1 * (x_syn_T_APC_PDL1 * x_V_LN_aPDL1/gamma_ln_apdl1) * vol_syn_t_apc - koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1Rmm * vol_syn_t_apc   # R403 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
     v404 <- k_cvg/k_fac * x_syn_T_APC_PDL1_aPDL1Rmo * vol_syn_t_apc   # R404 cleaving of probody on APC surface in synapse
     v405 <- k_cvg/k_fac * x_syn_T_APC_PDL1_aPDL1mRo * vol_syn_t_apc   # R405 cleaving of probody on APC surface in synapse
@@ -1098,30 +1098,30 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v408 <- k_cvg/k_fac * x_syn_T_APC_TPDL1_aPDL1Rmo * vol_syn_t_apc   # R408 cleaving of probody on APC surface in synapse
     v409 <- k_cvg/k_fac * x_syn_T_APC_TPDL1_aPDL1mRo * vol_syn_t_apc   # R409 cleaving of probody on APC surface in synapse
     v410 <- k_cvg/k_fac * x_syn_T_APC_TPDL1_aPDL1Rmc * vol_syn_t_apc   # R410 cleaving of probody on APC surface in synapse
-    v411 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_PDL1 * x_syn_T_APC_PDL1_aPDL1Rmm * vol_syn_t_apc)/navg_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1RmRm_PDL1 * vol_syn_t_apc   # R411 binding and unbinding of PDL1 to PDL1-aPDL1 on APC surface in synapse
+    v411 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_PDL1 * x_syn_T_APC_PDL1_aPDL1Rmm * vol_syn_t_apc)/avogadro_per_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_APC_PDL1_aPDL1RmRm_PDL1 * vol_syn_t_apc   # R411 binding and unbinding of PDL1 to PDL1-aPDL1 on APC surface in synapse
     v412 <- k_cvg/k_fac * x_syn_T_APC_PDL1_aPDL1RmRo_PDL1 * vol_syn_t_apc   # R412 cleaving of probody on APC surface in synapse
-    v413 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_TPDL1 * x_syn_T_APC_TPDL1_aPDL1Rmm * vol_syn_t_apc)/navg_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1RmRm_TPDL1 * vol_syn_t_apc   # R413 binding and unbinding of PDL1 to PDL1-aPDL1 on APC surface in synapse
+    v413 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_APC_TPDL1 * x_syn_T_APC_TPDL1_aPDL1Rmm * vol_syn_t_apc)/avogadro_per_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_APC_TPDL1_aPDL1RmRm_TPDL1 * vol_syn_t_apc   # R413 binding and unbinding of PDL1 to PDL1-aPDL1 on APC surface in synapse
     v414 <- k_cvg/k_fac * x_syn_T_APC_TPDL1_aPDL1RmRo_TPDL1 * vol_syn_t_apc   # R414 cleaving of probody on APC surface in synapse
-    v419 <- (kon_pd1_pdl1 * x_syn_T_APC_PD1 * x_syn_T_APC_PDL1 * vol_syn_t_apc)/navg_nmol - koff_pd1_pdl1 * x_syn_T_APC_PD1_PDL1 * vol_syn_t_apc   # R419 binding and unbinding of PD1 PDL1 in synapse
-    v420 <- (kon_pd1_pdl2 * x_syn_T_APC_PD1 * x_syn_T_APC_PDL2 * vol_syn_t_apc)/navg_nmol - koff_pd1_pdl2 * x_syn_T_APC_PD1_PDL2 * vol_syn_t_apc   # R420 binding and unbinding of PD1 PDL2 in synapse
+    v419 <- (kon_pd1_pdl1 * x_syn_T_APC_PD1 * x_syn_T_APC_PDL1 * vol_syn_t_apc)/avogadro_per_nmol - koff_pd1_pdl1 * x_syn_T_APC_PD1_PDL1 * vol_syn_t_apc   # R419 binding and unbinding of PD1 PDL1 in synapse
+    v420 <- (kon_pd1_pdl2 * x_syn_T_APC_PD1 * x_syn_T_APC_PDL2 * vol_syn_t_apc)/avogadro_per_nmol - koff_pd1_pdl2 * x_syn_T_APC_PD1_PDL2 * vol_syn_t_apc   # R420 binding and unbinding of PD1 PDL2 in synapse
     v421 <- 2 * kon_pd1_apd1 * (x_syn_T_APC_PD1 * x_V_LN_aPD1/gamma_ln_apd1) * vol_syn_t_apc - koff_pd1_apd1 * x_syn_T_APC_PD1_aPD1 * vol_syn_t_apc   # R421 binding and unbinding of PD1 to aPD1 on T surface in synapse
-    v422 <- (chi_pd1_apd1 * kon_pd1_apd1 * x_syn_T_APC_PD1 * x_syn_T_APC_PD1_aPD1 * vol_syn_t_apc)/navg_nmol - 2 * koff_pd1_apd1 * x_syn_T_APC_PD1_aPD1_PD1 * vol_syn_t_apc   # R422 binding and unbinding of PD1 to PD1-aPD1 on T surface in synapse
-    v423 <- (2 * kon_cd28_cd80 * x_syn_T_APC_CD28 * x_syn_T_APC_CD80 * vol_syn_t_apc)/navg_nmol - koff_cd28_cd80 * x_syn_T_APC_CD28_CD80 * vol_syn_t_apc   # R423 binding and unbinding of CD28 and CD80 in synapse
-    v424 <- (kon_cd28_cd80 * x_syn_T_APC_CD28 * x_syn_T_APC_CD28_CD80 * vol_syn_t_apc)/navg_nmol - 2 * koff_cd28_cd80 * x_syn_T_APC_CD28_CD80_CD28 * vol_syn_t_apc   # R424 binding and unbinding of CD28-CD80 and CD28 in synapse
-    v425 <- (kon_cd28_cd86 * x_syn_T_APC_CD28 * x_syn_T_APC_CD86 * vol_syn_t_apc)/navg_nmol - koff_cd28_cd86 * x_syn_T_APC_CD28_CD86 * vol_syn_t_apc   # R425 binding and unbinding of CD28 and CD86 in synapse
-    v426 <- (4 * kon_ctla4_cd80 * x_syn_T_APC_CTLA4 * x_syn_T_APC_CD80 * vol_syn_t_apc)/navg_nmol - koff_ctla4_cd80 * x_syn_T_APC_CD80_CTLA4 * vol_syn_t_apc   # R426 binding and unbinding of CTLA4 and CD80 in synapse
-    v427 <- (2 * kon_ctla4_cd80 * x_syn_T_APC_CTLA4 * x_syn_T_APC_CD80_CTLA4 * vol_syn_t_apc)/navg_nmol - 2 * koff_ctla4_cd80 * x_syn_T_APC_CTLA4_CD80_CTLA4 * vol_syn_t_apc   # R427 binding and unbinding of CTLA4 and CD80-CTLA4 in synapse
-    v428 <- (4 * kon_ctla4_cd80 * x_syn_T_APC_CD80 * x_syn_T_APC_CTLA4_CD80_CTLA4 * vol_syn_t_apc)/navg_nmol - koff_ctla4_cd80 * x_syn_T_APC_CD80_CTLA4_CD80_CTLA4 * vol_syn_t_apc   # R428 binding and unbinding of CD80 and CTLA4-CD80-CTLA4 in synapse
-    v429 <- (2 * kon_ctla4_cd80 * x_syn_T_APC_CD80_CTLA4 * x_syn_T_APC_CD80 * vol_syn_t_apc)/navg_nmol - 2 * koff_ctla4_cd80 * x_syn_T_APC_CD80_CTLA4_CD80 * vol_syn_t_apc   # R429 binding and unbinding of CD80-CTLA4 and CD80 in synapse
-    v430 <- (4 * kon_ctla4_cd80 * x_syn_T_APC_CTLA4 * x_syn_T_APC_CD80_CTLA4_CD80 * vol_syn_t_apc)/navg_nmol - koff_ctla4_cd80 * x_syn_T_APC_CD80_CTLA4_CD80_CTLA4 * vol_syn_t_apc   # R430 binding and unbinding of CTLA4 and CD80-CTLA4-CD80 in synapse
-    v431 <- (2 * kon_ctla4_cd86 * x_syn_T_APC_CTLA4 * x_syn_T_APC_CD86 * vol_syn_t_apc)/navg_nmol - koff_ctla4_cd86 * x_syn_T_APC_CD86_CTLA4 * vol_syn_t_apc   # R431 binding and unbinding of CTLA4 and CD86 in synapse
-    v432 <- (kon_ctla4_cd86 * x_syn_T_APC_CD86_CTLA4 * x_syn_T_APC_CD86 * vol_syn_t_apc)/navg_nmol - 2 * koff_ctla4_cd86 * x_syn_T_APC_CD86_CTLA4_CD86 * vol_syn_t_apc   # R432 binding and unbinding of CD86-CTLA4 and CD86 in synapse
+    v422 <- (chi_pd1_apd1 * kon_pd1_apd1 * x_syn_T_APC_PD1 * x_syn_T_APC_PD1_aPD1 * vol_syn_t_apc)/avogadro_per_nmol - 2 * koff_pd1_apd1 * x_syn_T_APC_PD1_aPD1_PD1 * vol_syn_t_apc   # R422 binding and unbinding of PD1 to PD1-aPD1 on T surface in synapse
+    v423 <- (2 * kon_cd28_cd80 * x_syn_T_APC_CD28 * x_syn_T_APC_CD80 * vol_syn_t_apc)/avogadro_per_nmol - koff_cd28_cd80 * x_syn_T_APC_CD28_CD80 * vol_syn_t_apc   # R423 binding and unbinding of CD28 and CD80 in synapse
+    v424 <- (kon_cd28_cd80 * x_syn_T_APC_CD28 * x_syn_T_APC_CD28_CD80 * vol_syn_t_apc)/avogadro_per_nmol - 2 * koff_cd28_cd80 * x_syn_T_APC_CD28_CD80_CD28 * vol_syn_t_apc   # R424 binding and unbinding of CD28-CD80 and CD28 in synapse
+    v425 <- (kon_cd28_cd86 * x_syn_T_APC_CD28 * x_syn_T_APC_CD86 * vol_syn_t_apc)/avogadro_per_nmol - koff_cd28_cd86 * x_syn_T_APC_CD28_CD86 * vol_syn_t_apc   # R425 binding and unbinding of CD28 and CD86 in synapse
+    v426 <- (4 * kon_ctla4_cd80 * x_syn_T_APC_CTLA4 * x_syn_T_APC_CD80 * vol_syn_t_apc)/avogadro_per_nmol - koff_ctla4_cd80 * x_syn_T_APC_CD80_CTLA4 * vol_syn_t_apc   # R426 binding and unbinding of CTLA4 and CD80 in synapse
+    v427 <- (2 * kon_ctla4_cd80 * x_syn_T_APC_CTLA4 * x_syn_T_APC_CD80_CTLA4 * vol_syn_t_apc)/avogadro_per_nmol - 2 * koff_ctla4_cd80 * x_syn_T_APC_CTLA4_CD80_CTLA4 * vol_syn_t_apc   # R427 binding and unbinding of CTLA4 and CD80-CTLA4 in synapse
+    v428 <- (4 * kon_ctla4_cd80 * x_syn_T_APC_CD80 * x_syn_T_APC_CTLA4_CD80_CTLA4 * vol_syn_t_apc)/avogadro_per_nmol - koff_ctla4_cd80 * x_syn_T_APC_CD80_CTLA4_CD80_CTLA4 * vol_syn_t_apc   # R428 binding and unbinding of CD80 and CTLA4-CD80-CTLA4 in synapse
+    v429 <- (2 * kon_ctla4_cd80 * x_syn_T_APC_CD80_CTLA4 * x_syn_T_APC_CD80 * vol_syn_t_apc)/avogadro_per_nmol - 2 * koff_ctla4_cd80 * x_syn_T_APC_CD80_CTLA4_CD80 * vol_syn_t_apc   # R429 binding and unbinding of CD80-CTLA4 and CD80 in synapse
+    v430 <- (4 * kon_ctla4_cd80 * x_syn_T_APC_CTLA4 * x_syn_T_APC_CD80_CTLA4_CD80 * vol_syn_t_apc)/avogadro_per_nmol - koff_ctla4_cd80 * x_syn_T_APC_CD80_CTLA4_CD80_CTLA4 * vol_syn_t_apc   # R430 binding and unbinding of CTLA4 and CD80-CTLA4-CD80 in synapse
+    v431 <- (2 * kon_ctla4_cd86 * x_syn_T_APC_CTLA4 * x_syn_T_APC_CD86 * vol_syn_t_apc)/avogadro_per_nmol - koff_ctla4_cd86 * x_syn_T_APC_CD86_CTLA4 * vol_syn_t_apc   # R431 binding and unbinding of CTLA4 and CD86 in synapse
+    v432 <- (kon_ctla4_cd86 * x_syn_T_APC_CD86_CTLA4 * x_syn_T_APC_CD86 * vol_syn_t_apc)/avogadro_per_nmol - 2 * koff_ctla4_cd86 * x_syn_T_APC_CD86_CTLA4_CD86 * vol_syn_t_apc   # R432 binding and unbinding of CD86-CTLA4 and CD86 in synapse
     v433 <- 4 * kon_ctla4_actla4 * (x_syn_T_APC_CTLA4 * x_V_LN_aCTLA4/gamma_ln_actla4) * vol_syn_t_apc - koff_ctla4_actla4 * x_syn_T_APC_CTLA4_aCTLA4 * vol_syn_t_apc   # R433 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
-    v434 <- (2 * chi_ctla4_actla4 * kon_ctla4_actla4 * x_syn_T_APC_CTLA4 * x_syn_T_APC_CTLA4_aCTLA4 * vol_syn_t_apc)/navg_nmol - 2 * koff_ctla4_actla4 * x_syn_T_APC_CTLA4_aCTLA4_CTLA4 * vol_syn_t_apc   # R434 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
-    v435 <- (kon_cd80_cd80 * x_syn_T_APC_CD80m * x_syn_T_APC_CD80m * vol_syn_t_apc)/navg_nmol - koff_cd80_cd80 * x_syn_T_APC_CD80 * vol_syn_t_apc   # R435 self-association and dissociation of CD80 monomers in synapse
-    v436 <- (kon_cd80_pdl1 * x_syn_T_APC_CD80m * x_syn_T_APC_PDL1 * vol_syn_t_apc)/navg_nmol - koff_cd80_pdl1 * x_syn_T_APC_PDL1_CD80 * vol_syn_t_apc   # R436 binding and unbinding of CD80 and PDL1 in synapse
-    v437 <- (kon_cd28_cd80 * x_syn_T_APC_PDL1_CD80 * x_syn_T_APC_CD28 * vol_syn_t_apc)/navg_nmol - koff_cd28_cd80 * x_syn_T_APC_PDL1_CD80_CD28 * vol_syn_t_apc   # R437 binding and unbinding of PDL1-CD80 and CD28 in synapse
-    v438 <- (2 * kon_ctla4_cd80 * x_syn_T_APC_PDL1_CD80 * x_syn_T_APC_CTLA4 * vol_syn_t_apc)/navg_nmol - koff_ctla4_cd80 * x_syn_T_APC_PDL1_CD80_CTLA4 * vol_syn_t_apc   # R438 binding and unbinding of PDL1-CD80 and CTLA4 in synapse
+    v434 <- (2 * chi_ctla4_actla4 * kon_ctla4_actla4 * x_syn_T_APC_CTLA4 * x_syn_T_APC_CTLA4_aCTLA4 * vol_syn_t_apc)/avogadro_per_nmol - 2 * koff_ctla4_actla4 * x_syn_T_APC_CTLA4_aCTLA4_CTLA4 * vol_syn_t_apc   # R434 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
+    v435 <- (kon_cd80_cd80 * x_syn_T_APC_CD80m * x_syn_T_APC_CD80m * vol_syn_t_apc)/avogadro_per_nmol - koff_cd80_cd80 * x_syn_T_APC_CD80 * vol_syn_t_apc   # R435 self-association and dissociation of CD80 monomers in synapse
+    v436 <- (kon_cd80_pdl1 * x_syn_T_APC_CD80m * x_syn_T_APC_PDL1 * vol_syn_t_apc)/avogadro_per_nmol - koff_cd80_pdl1 * x_syn_T_APC_PDL1_CD80 * vol_syn_t_apc   # R436 binding and unbinding of CD80 and PDL1 in synapse
+    v437 <- (kon_cd28_cd80 * x_syn_T_APC_PDL1_CD80 * x_syn_T_APC_CD28 * vol_syn_t_apc)/avogadro_per_nmol - koff_cd28_cd80 * x_syn_T_APC_PDL1_CD80_CD28 * vol_syn_t_apc   # R437 binding and unbinding of PDL1-CD80 and CD28 in synapse
+    v438 <- (2 * kon_ctla4_cd80 * x_syn_T_APC_PDL1_CD80 * x_syn_T_APC_CTLA4 * vol_syn_t_apc)/avogadro_per_nmol - koff_ctla4_cd80 * x_syn_T_APC_PDL1_CD80_CTLA4 * vol_syn_t_apc   # R438 binding and unbinding of PDL1-CD80 and CTLA4 in synapse
     v448 <- k_t0_death * x_V_C_Th   # R448 T cell death in the central compartment
     v449 <- k_t0_death * x_V_P_Th   # R449 T cell death in the peripheral compartment
     v450 <- k_t0_death * x_V_LN_Th   # R450 T cell death in the lymph node compartment
@@ -1131,7 +1131,7 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v456 <- q_T0_LN_out * x_V_LN_Th   # R456 T cell transport out of the lymph node compartment
     v457 <- k_il2_sec * x_V_LN_aTh   # R457 IL2 secretion from activated T cells
     v459 <- k_tgfb_tsec * x_V_T_T0   # R459 TGFb secretion from activated T cells in tumor
-    v460 <- (k_ifng_thsec * x_V_T_Th)/navg_nmol   # R460 IFNg secretion from CD4 T cells in tumor
+    v460 <- (k_ifng_thsec * x_V_T_Th)/avogadro_per_nmol   # R460 IFNg secretion from CD4 T cells in tumor
     v465 <- k_mdsc_death * x_V_T_MDSC   # R465 MDSC death in the tumor compartment
     v469 <- k_no_sec * x_V_T_MDSC   # R469 NO secretion from MDSC
     v470 <- k_argi_sec * x_V_T_MDSC   # R470 ArgI secretion from MDSC
@@ -1141,13 +1141,13 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v477 <- k_il12_msec * x_V_T_Mac_M1   # R477 Secretion of IL-12 by macrophage in tumor
     v479 <- k_tgfb_msec * x_V_T_Mac_M2   # R479 Secretion of TGFb by macrophage in tumor
     v480 <- k_il10_sec * x_V_T_Mac_M2   # R480 Secretion of IL-10 by macrophage in tumor
-    v488 <- (kon_cd47_sirpa * x_syn_M_C_CD47 * x_syn_M_C_SIRPa * vol_syn_m_c)/navg_nmol - koff_cd47_sirpa * x_syn_M_C_CD47_SIRPa * vol_syn_m_c   # R488 binding and unbinding of CD47-SIRPa in synapse
-    v489 <- (kon_pd1_pdl1 * x_syn_M_C_PD1 * x_syn_M_C_PDL1 * vol_syn_m_c)/navg_nmol - koff_pd1_pdl1 * x_syn_M_C_PD1_PDL1 * vol_syn_m_c   # R489 binding and unbinding of PD1 PDL1 in synapse
-    v490 <- (kon_pd1_pdl2 * x_syn_M_C_PD1 * x_syn_M_C_PDL2 * vol_syn_m_c)/navg_nmol - koff_pd1_pdl2 * x_syn_M_C_PD1_PDL2 * vol_syn_m_c   # R490 binding and unbinding of PD1 PDL2 in synapse
-    v492 <- (chi_pd1_apd1 * kon_pd1_apd1 * x_syn_M_C_PD1 * x_syn_M_C_PD1_aPD1 * vol_syn_m_c)/navg_nmol - 2 * koff_pd1_apd1 * x_syn_M_C_PD1_aPD1_PD1 * vol_syn_m_c   # R492 binding and unbinding of PD1 to PD1-aPD1 on macrophage surface in synapse
-    v494 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_M_C_PDL1 * x_syn_M_C_PDL1_aPDL1 * vol_syn_m_c)/navg_nmol - 2 * koff_pdl1_apdl1 * x_syn_M_C_PDL1_aPDL1_PDL1 * vol_syn_m_c   # R494 binding and unbinding of PDL1 to PDL1-aPDL1 on cancer cell surface in synapse
-    v495 <- (kon_cd80_cd80 * x_syn_M_C_CD80m * x_syn_M_C_CD80m * vol_syn_m_c)/navg_nmol - koff_cd80_cd80 * x_syn_M_C_CD80 * vol_syn_m_c   # R495 self-association and dissociation of CD80 monomers in synapse
-    v496 <- (kon_cd80_pdl1 * x_syn_M_C_CD80m * x_syn_M_C_PDL1 * vol_syn_m_c)/navg_nmol - koff_cd80_pdl1 * x_syn_M_C_PDL1_CD80 * vol_syn_m_c   # R496 binding and unbinding of CD80 and PDL1 in synapse
+    v488 <- (kon_cd47_sirpa * x_syn_M_C_CD47 * x_syn_M_C_SIRPa * vol_syn_m_c)/avogadro_per_nmol - koff_cd47_sirpa * x_syn_M_C_CD47_SIRPa * vol_syn_m_c   # R488 binding and unbinding of CD47-SIRPa in synapse
+    v489 <- (kon_pd1_pdl1 * x_syn_M_C_PD1 * x_syn_M_C_PDL1 * vol_syn_m_c)/avogadro_per_nmol - koff_pd1_pdl1 * x_syn_M_C_PD1_PDL1 * vol_syn_m_c   # R489 binding and unbinding of PD1 PDL1 in synapse
+    v490 <- (kon_pd1_pdl2 * x_syn_M_C_PD1 * x_syn_M_C_PDL2 * vol_syn_m_c)/avogadro_per_nmol - koff_pd1_pdl2 * x_syn_M_C_PD1_PDL2 * vol_syn_m_c   # R490 binding and unbinding of PD1 PDL2 in synapse
+    v492 <- (chi_pd1_apd1 * kon_pd1_apd1 * x_syn_M_C_PD1 * x_syn_M_C_PD1_aPD1 * vol_syn_m_c)/avogadro_per_nmol - 2 * koff_pd1_apd1 * x_syn_M_C_PD1_aPD1_PD1 * vol_syn_m_c   # R492 binding and unbinding of PD1 to PD1-aPD1 on macrophage surface in synapse
+    v494 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_M_C_PDL1 * x_syn_M_C_PDL1_aPDL1 * vol_syn_m_c)/avogadro_per_nmol - 2 * koff_pdl1_apdl1 * x_syn_M_C_PDL1_aPDL1_PDL1 * vol_syn_m_c   # R494 binding and unbinding of PDL1 to PDL1-aPDL1 on cancer cell surface in synapse
+    v495 <- (kon_cd80_cd80 * x_syn_M_C_CD80m * x_syn_M_C_CD80m * vol_syn_m_c)/avogadro_per_nmol - koff_cd80_cd80 * x_syn_M_C_CD80 * vol_syn_m_c   # R495 self-association and dissociation of CD80 monomers in synapse
+    v496 <- (kon_cd80_pdl1 * x_syn_M_C_CD80m * x_syn_M_C_PDL1 * vol_syn_m_c)/avogadro_per_nmol - koff_cd80_pdl1 * x_syn_M_C_PDL1_CD80 * vol_syn_m_c   # R496 binding and unbinding of CD80 and PDL1 in synapse
     H_P0 <- pTCR_p0_MHC_tot/(pTCR_p0_MHC_tot + p0_50)   # ESM 2 Rules (H_P0)
     H_P1 <- pTCR_p1_MHC_tot/(pTCR_p1_MHC_tot + p1_50)   # ESM 2 Rules (H_P1)
     N_aTh <- n0 + n_costim * H_CD28_APC + n_il2_cd4 * x_V_LN_IL2/(il2_50 + x_V_LN_IL2)   # ESM 2 Rules (N_aTh)
@@ -1471,9 +1471,9 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     d/dt(q_V_LN_aTh) <- +v444-v445
     d/dt(q_V_LN_Th) <- +v446-v450-v456
     d/dt(q_V_e_P0) <- +v72-v73
-    d/dt(q_V_e_p0) <- +v73-v74-v75/navg_nmol+v76/navg_nmol
+    d/dt(q_V_e_p0) <- +v73-v74-v75/avogadro_per_nmol+v76/avogadro_per_nmol
     d/dt(q_V_e_P1) <- +v82-v83
-    d/dt(q_V_e_p1) <- +v83-v84-v85/navg_nmol+v86/navg_nmol
+    d/dt(q_V_e_p1) <- +v83-v84-v85/avogadro_per_nmol+v86/avogadro_per_nmol
     d/dt(q_A_e_M1) <- -v68-v75+v76-v85+v86
     d/dt(q_A_e_M1p0) <- +v75-v76-v78
     d/dt(q_A_e_M1p1) <- +v85-v86-v88

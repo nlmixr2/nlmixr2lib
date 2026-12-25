@@ -163,7 +163,7 @@ Luu_1998_toluenediamine_rat <- function() {
     # Dosing inputs; overridden per scenario in the vignette via rxSolve.
     # Default scenario = 0.52 mg/kg iv bolus in the rat (reproduces Fig 2).
     iv_dose <- fixed(1.064e-6); label("Intravenous 2,4-TDA dose (mol)") # 0.52 mg/kg x 0.25 kg / 122.17 g/mol = 1.064e-6 mol
-    tinj <- fixed(0.01); label("Duration of the iv forcing function (h)") # near-bolus; individual Qinj/Cinj/tinj not reported, see Errata
+    dur_iv <- fixed(0.01); label("Duration of the iv forcing function (h)") # near-bolus; individual Qinj/Cinj/tinj not reported, see Errata
     oral_dose <- fixed(0); label("Oral 2,4-TDA dose released into the GI tract (mol)") # feeding scenario sets this to 1.064e-6 mol
     lka <- fixed(log(0.9)); label("First-order oral release rate constant (1/h)") # Results: 0.015 /min = 0.9 /hr
     k0 <- fixed(3.001e-11); label("Zero-order implant degradation rate; per g foam (mol/h/g)") # 88 ng/g/day / 122.17 g/mol / 24 = 3.001e-11 mol/hr/g
@@ -232,7 +232,7 @@ Luu_1998_toluenediamine_rat <- function() {
     #    is the 4-AAT mix-point concentration, which is also the arterial
     #    4-AAT input (eq 15; 4-AAT is not protein bound).
     # ===================================================================
-    Lambda <- (t < tinj) * (iv_dose / tinj) # iv forcing (Appendix eqs 2-3)
+    Lambda <- (t < dur_iv) * (iv_dose / dur_iv) # iv forcing (Appendix eqs 2-3)
     Cv <- (Qs * Cs / Ds + Qr * Cr / Dr + Ql * Cl / Dl +
       Qk * Ck / pc_kidney + Qg * Cg / Dg) / Qi # eq 14
     Cai <- (Qi * Cv * (1 + K) + k0 * mi + Lambda) / (Qi * (1 + K)) # eq 1

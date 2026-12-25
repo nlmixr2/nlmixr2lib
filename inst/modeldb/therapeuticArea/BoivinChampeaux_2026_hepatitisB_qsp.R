@@ -601,7 +601,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     nk_trail_ratio     <- 0.05       ; label("Fraction of activated NK cells that are TRAIL+ (unitless)")                # T3
     hbsag_per_svp      <- 96         ; label("HBsAg molecules per subviral particle (unitless)")                         # T3 HbsAg_per_SVP
     hbsag_per_hbv      <- 96         ; label("HBsAg molecules per virion (unitless)")                                    # T3 HbsAg_per_HBV
-    navo               <- 6.022e23   ; label("Avogadro constant (molecule/mol)")                                        # T3 NA (renamed: NA is reserved in R)
+    avogadro               <- 6.022e23   ; label("Avogadro constant (molecule/mol)")                                        # T3 NA (renamed: NA is reserved in R)
     n_pb               <- 2          ; label("Number of plasmablast transit compartments (unitless)")                    # T3
     mtt_pb             <- 9.5        ; label("Mean transit time of plasmablasts (day)")                                  # T3
     f_cccdna           <- 0.99       ; label("Fraction of newly infected hepatocytes harbouring cccDNA (unitless)")       # T3
@@ -1453,7 +1453,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     # =====================================================================
     # 15. Reported (clinical-scale) outputs, SM3 Table S4 Notes
     # =====================================================================
-    HBV_nM_PL    <- HBV_PL / navo * 1e12                                                 # T4 Notes, HBV_nM_PL (nM)
+    HBV_nM_PL    <- HBV_PL / avogadro * 1e12                                                 # T4 Notes, HBV_nM_PL (nM)
     HBV_DNA_IU   <- HBV_PL * 0.2                                                         # T4 Notes, HBV DNA IU_PL (IU/mL)
     HBsAg_IU     <- (HBV_PL + SVP_PL) / 5e7                                              # T4 Notes, HBsAg IU_PL (IU/mL)
     antiHBs_mIU  <- antiHBs_PL * 2.7e-16 * 13.43 * 1e3                                   # T4 Notes, AntiHBs IU_PL (mIU/mL)

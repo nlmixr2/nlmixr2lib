@@ -211,8 +211,8 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
     lvp_mmae <- fixed(log(0.523)); label("MMAE peripheral volume V2Drug (L/kg)") # Table 1: 0.523 [11]
 
     # ---- Tumor distribution (Table 1, literature [18-20]) ----
-    rcap <- fixed(8.0); label("Tumor capillary radius RCap (um)") # Table 1: 8.0
-    rkrogh <- fixed(75.0); label("Krogh radius, mean inter-capillary distance RKrogh (um)") # Table 1: 75.0
+    r_capillary <- fixed(8.0); label("Tumor capillary radius RCap (um)") # Table 1: 8.0
+    r_krogh <- fixed(75.0); label("Krogh radius, mean inter-capillary distance RKrogh (um)") # Table 1: 75.0
     perm <- fixed(334); label("Vascular permeability of T-vc-MMAE PADC (um/day)") # Table 1: 334
     perm_mmae <- fixed(21000); label("Vascular permeability of MMAE PDrug (um/day)") # Table 1: 21000
     dif <- fixed(0.022); label("Diffusivity of T-vc-MMAE DADC (cm^2/day)") # Table 1: 0.022
@@ -307,8 +307,8 @@ Singh_2019_trastuzumab_vc_mmae_mouse_qsp <- function() {
     nc_tumor <- tv_mm3 * 1e5
 
     # ---- vascular (2 P Rcap / Rkrogh^2, um) + surface (6 D / R^2, cm) exchange, 1/day ----
-    kx_adc <- 2 * perm * rcap / rkrogh^2 + 6 * dif / rtumor^2
-    kx_mmae <- 2 * perm_mmae * rcap / rkrogh^2 + 6 * dif_mmae / rtumor^2
+    kx_adc <- 2 * perm * r_capillary / r_krogh^2 + 6 * dif / rtumor^2
+    kx_mmae <- 2 * perm_mmae * r_capillary / r_krogh^2 + 6 * dif_mmae / rtumor^2
 
     c_adc <- central / vc # nM
     ex_adc <- (c_adc - adc_ex_tumor / eps) * kx_adc # nM/day over tumor volume

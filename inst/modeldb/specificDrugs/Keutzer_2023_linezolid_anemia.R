@@ -89,7 +89,7 @@ Keutzer_2023_linezolid_anemia <- function() {
     label("Scale factor lambda of the Gompertz anemia hazard (1/day)")
     # Table 3 row 'lambda (day-1) Scale factor of the Gompertz distribution' Anemia = 0.004 (90% CI 0.002-0.009)
 
-    gam_haz <- -0.0056
+    gomp_haz <- -0.0056
     label("Shape factor gamma of the Gompertz anemia hazard (1/day)")
     # Table 3 row 'gamma Shape factor of the Gompertz distribution' Anemia = -0.0056 (-0.015 to -0.001)
 
@@ -108,7 +108,7 @@ Keutzer_2023_linezolid_anemia <- function() {
     # hazard so that the hazard is 0 at zero exposure (Methods 4.3.1, 'when
     # drug exposure is 0 mg/L, the hazard is 0'). This form reproduces the
     # Table 6 targets and the Results 2.2.4 dose-group probabilities.
-    hazard <- lam_haz * exp(gam_haz * t) * (exp(CTROUGH^e_ctrough_haz) - 1)
+    hazard <- lam_haz * exp(gomp_haz * t) * (exp(CTROUGH^e_ctrough_haz) - 1)
 
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0
