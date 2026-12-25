@@ -2,9 +2,7 @@
 
 # development version
 
-- Add Yamashita 2013 rifampicin simplified PBPK with auto-induction ([doi:10.1371/journal.pone.0070330](https://doi.org/10.1371/journal.pone.0070330)) -- healthy adults on repeated oral rifampicin.
-
-- Add Yamashita 2013 CYP3A4 induction dynamics ([doi:10.1371/journal.pone.0070330](https://doi.org/10.1371/journal.pone.0070330)) -- pooled human hepatocytes (indirect-response turnover of rifampicin-induced CYP3A4 activity).
+- Add Foehrenbacher 2013 PR-104 hypoxia-activated prodrug cellular PK/PD ([doi:10.3389/fonc.2013.00263](https://doi.org/10.3389/fonc.2013.00263)) -- in vitro SiHa and HCT116 carcinoma cells with nude-mouse xenograft parameterization.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

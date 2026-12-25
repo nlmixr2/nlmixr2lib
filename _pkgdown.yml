@@ -9612,10 +9612,8 @@ navbar:
         href: articles/Betts_2020_her2_adc_translation.html
       - text: "PF06804103 pdx37622 mouse tgi (Betts 2020)"
         href: articles/Betts_2020_her2_adc_translation.html
-      - text: "PGT121LS human (Tolksdorf 2026)"
-        href: articles/Tolksdorf_2026_PGT121LS.html
-      - text: "PGT121LS monkey (Tolksdorf 2026)"
-        href: articles/Tolksdorf_2026_PGT121LS.html
+      - text: "PR104 cellular (Foehrenbacher 2013)"
+        href: articles/Foehrenbacher_2013_PR104.html
       - text: "PRO95780 (Cao 2013)"
         href: articles/Cao_2013_PRO95780.html
       - text: "Pac1OncolyticVirus qsp (LeSauteurRobitaille 2023)"
@@ -15832,7 +15830,7 @@ articles:
   - articles/Fimbo_2023_ivermectin
   - articles/Fisher_2008_fosamprenavir
   - articles/Flint_2017_s_ketamine
-  - articles/Flint_2021_doxapram
+  - articles/Foehrenbacher_2013_PR104
   - articles/Foissac_2011_atazanavir
   - articles/Fokkink_2022_immunoglobulin
   - articles/Fontova_2023_tacrolimus
