@@ -12386,8 +12386,10 @@ navbar:
         href: articles/Gong_2025_talquetamab.html
       - text: "Tamibarotene pediatric (Azechi 2024)"
         href: articles/Azechi_2024_tamibarotene_pediatric.html
-      - text: "Tamoxifen (MuellerSchoell 2020)"
-        href: articles/MuellerSchoell_2020_tamoxifen.html
+      - text: "Tamoxifen (Puszkiel 2021)"
+        href: articles/Puszkiel_2021_tamoxifen.html
+      - text: "Tamoxifen diplotype (Puszkiel 2021)"
+        href: articles/Puszkiel_2021_tamoxifen.html
       - text: "Tamoxifen pbpk (Nakamura 2018)"
         href: articles/Nakamura_2018_tamoxifen_pbpk.html
       - text: "Tamsulosin (Tsuda 2010)"
@@ -17425,7 +17427,7 @@ articles:
   - articles/Purohit_2023_ritlecitinib
   - articles/Purohit_2026_linezolid
   - articles/Purwonugroho_2012_vancomycin
-  - articles/Qi_2008_dopamine_qsp
+  - articles/Puszkiel_2021_tamoxifen
   - articles/Qi_2014_sapropterin
   - articles/Qi_2019_vestronidaseAlfa
   - articles/Qi_2024_vosoritide

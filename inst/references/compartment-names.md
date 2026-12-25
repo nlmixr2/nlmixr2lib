@@ -9597,21 +9597,29 @@ These tokens may appear as a trailing `_<suffix>` on a canonical compartment, pa
 - **Example models:** `Nakamura_2018_tamoxifen_pbpk.R`.
 - **Notes:** A single composite token for the glucuronide conjugate of a named metabolite, following the `sn38g` / `m3g` / `m6g` / `acmpag` convention for conjugates. Ratified by the maintainers 2026-11-25 (PMC6063740, sidecar q1 option B).
 
-### noribogaine (**canonical noribogaine suffix**)
+### zendox (**canonical Z'-endoxifen suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Noribogaine (12-hydroxyibogamine), the CYP2D6-formed O-desmethyl metabolite of ibogaine, itself pharmacologically active. Carries `central_noribogaine` with output `Cc_noribogaine`.
+- **Role:** (Z')-endoxifen, the Z'-isomer of endoxifen formed from N-desmethyltamoxifen. Carries `central_zendox`, the `Cc_zendox` observation, `kmet_ndmtam_zendox` (formation from N-desmethyltamoxifen), `kel_zendox` and `propSd_zendox`.
 - **Source aliases:**
-  - `noribo` / `CL_noribo` / `V4` -- Knuijver 2024 Supplemental Material, Figure S1 and Table S2.
-- **Example models:** `Knuijver_2024_ibogaine.R`.
-- **Notes:** Full name rather than an abbreviation, per the full-INN preference for metabolite suffixes; the source paper has no settled abbreviation for it. Its glucuronide is the separate composite token `noribogaineg`.
+  - `Z'-ENDO` -- Puszkiel 2021 Figure 1 and Table 2 (`k NDT/Z'-ENDO`, `k e,Z'ENDO`).
+- **Example models:** `Puszkiel_2021_tamoxifen.R`, `Puszkiel_2021_tamoxifen_diplotype.R` (doi:10.1002/cpt.2077; founding examples).
+- **Notes:** A distinct analyte from `endox` (Z-endoxifen), quantified separately by the same UPLC-MS/MS assay, so it takes its own suffix rather than a stratum of `endox`. Spelled with the `endox` stem so the two isomers read together.
 
-### noribogaineg (**canonical noribogaine-glucuronide suffix**)
+### ohtamp (**canonical 4'-hydroxytamoxifen suffix**)
 - **Type:** metabolite-suffix
-- **Role:** Noribogaine glucuronide, the phase-II conjugate of `noribogaine` and the terminal species of the ibogaine metabolic chain. Carries `central_noribogaineg` with output `Cc_noribogaineg`.
+- **Role:** (Z)-4'-hydroxytamoxifen, the 4'-ring hydroxylation product of tamoxifen. Carries `central_ohtamp`, the `Cc_ohtamp` observation, `kmet_ohtamp`, `kel_ohtamp` and `propSd_ohtamp`.
 - **Source aliases:**
-  - `NIG` / `noribogaineglucuronide` / `CL_noribogluc` / `V5` -- Knuijver 2024 main text, Figure 1 and Supplemental Table S2.
-- **Example models:** `Knuijver_2024_ibogaine.R`.
-- **Notes:** A single composite token for the glucuronide conjugate of a named metabolite, following the `sn38g` / `m3g` / `m6g` / `ohtamg` convention. The paper's own abbreviation `NIG` is kept as a source alias rather than used as the token, because it does not name the aglycone.
+  - `4'-OHTAM` -- Puszkiel 2021 Figure 1 and Table 2.
+- **Example models:** `Puszkiel_2021_tamoxifen.R`, `Puszkiel_2021_tamoxifen_diplotype.R` (doi:10.1002/cpt.2077; founding examples).
+- **Notes:** The trailing `p` stands for the prime: a suffix cannot carry an apostrophe or start with a digit, and the bare `ohtam` is already 4-hydroxytamoxifen. Do not confuse the two; they are different molecules with different activity.
+
+### noxtam (**canonical tamoxifen N-oxide suffix**)
+- **Type:** metabolite-suffix
+- **Role:** Tamoxifen N-oxide, formed mainly by flavin-containing monooxygenases 1 and 3. Carries `central_noxtam`, the `Cc_noxtam` observation, `kmet_noxtam`, `kel_noxtam` and `propSd_noxtam`.
+- **Source aliases:**
+  - `NOX-TAM` -- Puszkiel 2021 Figure 1 and Table 2.
+- **Example models:** `Puszkiel_2021_tamoxifen.R`, `Puszkiel_2021_tamoxifen_diplotype.R` (doi:10.1002/cpt.2077; founding examples).
+- **Notes:** Parent-qualified for the same reason as `noxpeflox`, `noxvori` and `noxsora`: the bare `noxide` is scoped to roflumilast N-oxide, and an N-oxide suffix is only interpretable when it names the oxidised parent.
 
 ### canrenone (**canonical canrenone suffix**)
 - **Type:** metabolite-suffix
