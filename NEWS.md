@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Neri-Castro 2020 Crotalus simus whole venom, SVMP and SVSP IV PK ([doi:10.3390/toxins12070455](https://doi.org/10.3390/toxins12070455)) -- male Katadin sheep.
+- Add Suparmi 2020 monocrotaline whole-body PBK model ([doi:10.1007/s00204-020-02798-z](https://doi.org/10.1007/s00204-020-02798-z)) -- male Sprague-Dawley rats (in vitro-in silico reverse dosimetry for acute hepatotoxicity).
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
