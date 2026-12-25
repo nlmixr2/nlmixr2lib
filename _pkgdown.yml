@@ -6614,6 +6614,8 @@ navbar:
         href: articles/Xie_2002_irinotecan.html
       - text: "Irinotecan invitro (Shinha 2020)"
         href: articles/Shinha_2020_irinotecan_invitro.html
+      - text: "Irinotecan invitro qsp (Ballesta 2011)"
+        href: articles/Ballesta_2011_irinotecan_circadian.html
       - text: "Irinotecan liposomal (Adiwijaya 2017)"
         href: articles/Adiwijaya_2017_irinotecan_liposomal.html
       - text: "Irinotecan liposomal (Brendel 2021)"
@@ -14898,8 +14900,7 @@ articles:
   - articles/Balakrishnan_2025_omega3FattyAcids
   - articles/Balice_2022_daptomycin
   - articles/Balis_2025_busulfan
-  - articles/Balla_2021_procainamide_rat_pbpk
-  - articles/Ballard_2020_nav17_olfaction
+  - articles/Ballesta_2011_irinotecan_circadian
   - articles/Bamgboye_2026_topiramate
   - articles/Baranda_2024_sar439459
   - articles/Barau_2012_mycophenolic_acid
