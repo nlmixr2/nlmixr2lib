@@ -8018,14 +8018,12 @@ navbar:
         href: articles/Diez_2024_menbutone.html
       - text: "Mepolizumab (Cao 2013)"
         href: articles/Cao_2013_mepolizumab.html
-      - text: "Mepolizumab mea112997 iv (FDA 2015)"
-        href: articles/FDA_2015_mepolizumab.html
-      - text: "Mepolizumab mea115575 sc (FDA 2015)"
-        href: articles/FDA_2015_mepolizumab.html
-      - text: "Mepolizumab mea115588 iv (FDA 2015)"
-        href: articles/FDA_2015_mepolizumab.html
-      - text: "Mepolizumab mea115588 sc (FDA 2015)"
-        href: articles/FDA_2015_mepolizumab.html
+      - text: "Mepolizumab dose response (Pouliquen 2015)"
+        href: articles/Pouliquen_2015_mepolizumab.html
+      - text: "Mepolizumab iv (Pouliquen 2015)"
+        href: articles/Pouliquen_2015_mepolizumab.html
+      - text: "Mepolizumab sc (Pouliquen 2015)"
+        href: articles/Pouliquen_2015_mepolizumab.html
       - text: "Mercaptopurine (Gebhard 2023)"
         href: articles/Gebhard_2023_leukemia_maintenance_therapy.html
       - text: "Mercaptopurine (Hawwa 2008)"
@@ -17846,7 +17844,7 @@ articles:
   - articles/Ponce_2025_covid19Vaccine
   - articles/Por_2021_imipenem
   - articles/Porchet_1987_nicotine_pbpk
-  - articles/Portillo_2026_infliximab_qsp
+  - articles/Pouliquen_2015_mepolizumab
   - articles/Pouzin_2022_tusamitamab
   - articles/Pouzin_2023_tusamitamab
   - articles/Powderly_2021_budigalimab

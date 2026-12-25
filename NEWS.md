@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Denti 2015 isoniazid, pyrazinamide and ethambutol ([doi:10.1371/journal.pone.0141002](https://doi.org/10.1371/journal.pone.0141002)) -- Tanzanian adults with newly diagnosed pulmonary tuberculosis, with or without HIV.
+- Add Pouliquen 2015 mepolizumab IV and SC PK with blood eosinophil PK/PD, and the week-12 dose-response model ([doi:10.5414/CP202446](https://doi.org/10.5414/CP202446)) -- adults with eosinophilic asthma (registers the covariate `DOSE_MEPOLIZUMAB_MG`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
