@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Xiao 2015 cefquinome PK/PD ([doi:10.1186/s12917-015-0343-7](https://doi.org/10.1186/s12917-015-0343-7)) -- pigs (serum PK) with an in vitro %T>MIC model against *Haemophilus parasuis*.
+- Add Ruan 2015 insulin aspart, standard (U100) and diluted (U20) ([doi:10.1007/s00125-014-3483-6](https://doi.org/10.1007/s00125-014-3483-6)) -- children aged 3-6 years with type 1 diabetes on closed-loop pump delivery.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
