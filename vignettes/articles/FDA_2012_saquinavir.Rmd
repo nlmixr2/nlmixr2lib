@@ -1,0 +1,505 @@
+---
+title: "Saquinavir paediatric bridging (FDA 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Saquinavir paediatric bridging (FDA 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article covers the two population PK models printed in the FDA Office of
+Clinical Pharmacology pediatric review of ritonavir-boosted saquinavir
+(Invirase; NDA 20-628 S-011 / NDA 21-785 S-034, signed 29 November 2012).
+
+* `FDA_2012_saquinavir_reviewer`: `r rxode2::rxode(readModelDb("FDA_2012_saquinavir_reviewer"))$description`
+* `FDA_2012_saquinavir_sponsor`: `r rxode2::rxode(readModelDb("FDA_2012_saquinavir_sponsor"))$description`
+* Citation: `r rxode2::rxode(readModelDb("FDA_2012_saquinavir_reviewer"))$reference`
+* Review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020628%20saquinavir%20clinpharm%20prea.pdf>
+
+**Who fitted each model.**
+
+* `FDA_2012_saquinavir_sponsor` was fitted by the **sponsor (Roche)**. It is
+  the paediatric-only model from the sponsor's report
+  *m-s-analysis-v3-20120301* ("Population pharmacokinetic modelling of
+  ritonavir-boosted saquinavir in paediatric and adult HIV-infected
+  patients"), reproduced as Table 8 of the review. The children's data were
+  fitted with priors from the sponsor's adult model on the fixed effects and
+  on the inter-occasion variability of CL/F (NONMEM VI, FOCE-I). The sponsor
+  then used it to simulate exposures in 50 children aged 4-15 years from
+  study HIVNAT 017 (review Table 9).
+* `FDA_2012_saquinavir_reviewer` was fitted by the **FDA pharmacometrics
+  reviewer** (NONMEM 7.2) to the sponsor's pooled adult and paediatric data
+  set, starting from the sponsor's adult model (review Section 4.3.3.1,
+  results in Table 13). The reviewer used it to derive the weight-band dosing
+  nomograms of Tables 14 and 15.
+
+The sponsor's adult model and its pooled adult-paediatric mixture model are
+described in the review, but their estimates are not printed, so they are not
+packaged.
+
+No journal publication of either model was found. The library's other
+saquinavir model, `vonHentig_2009_saquinavir` (136 HIV-1-infected adults on
+saquinavir/ritonavir 1000/100 mg BID, with atazanavir as a covariate), is a
+different data set. It uses the same ritonavir-AUC power covariate on CL/F.
+
+# Population
+
+The pooled data set (review Table 7) held 48 HIV-1-infected adults (1309
+saquinavir concentrations, 1-6 steady-state profiles each) and 13 children
+aged 2 to <6 years from study NV20911 (134 concentrations: 1-2 full profiles
+plus 49 sparse samples). Five children under 2 years were excluded. Adults:
+79% male, median age 44 years (22-63), weight 72 kg (45-108), ritonavir
+AUC0-12 9.03 mg*h/L (1.56-22.53). Children: 38% male, median age 4 years
+(2-5), weight 15 kg (11-21), ritonavir AUC0-12 8.84 mg*h/L (0.65-15.80).
+Adults took saquinavir/ritonavir 1000/100 mg BID (500 mg film-coated tablets)
+after a meal of 20 g, 40 g or 66 g fat, or fasting, depending on the study.
+Children took saquinavir 50 mg/kg BID (at most 1000 mg) with ritonavir 3 mg/kg
+(5 to <15 kg) or 2.5 mg/kg (15-40 kg; at most 100 mg) BID after a meal.
+
+The reviewer model was fitted to all 61 subjects. The sponsor's model was
+fitted to the 13 children less patient #4302, leaving 12.
+
+```{r population}
+str(rxode2::rxode(readModelDb("FDA_2012_saquinavir_reviewer"))$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its table row. Page
+numbers are the review's own page footers.
+
+## FDA_2012_saquinavir_reviewer (review Table 13, p. 23)
+
+| Parameter | Value | Source location |
+|-----------|-------|-----------------|
+| `lcl` | log(42.5) L/h | Table 13, 'Typical CL (Clearance)' |
+| `e_wt_cl` | 0.69 | Table 13, 'Normalized bodyweight (40 kg) on clearance' |
+| `e_rtv_auc_12h_cl` | -0.89 | Table 13, 'Normalized RTV AUC on clearance' |
+| CL equation | `CL = TVCL*(WT/40)^0.69*(RTV AUC/8.9)^-0.89` | Table 13, printed equation |
+| `lvc` | log(106) L | Table 13, 'V (Central volume)' |
+| `e_wt_vc` | 0.46 | Table 13, 'Normalized bodyweight (40 kg) on volume' |
+| `e_rtv_auc_12h_vc` | -0.72 | Table 13, 'Normalized RTV AUC on volume' |
+| V equation | `V = TVV*(WT/40)^0.46*(RTV AUC/8.9)^-0.72` | Table 13, printed equation |
+| `lka` | log(0.24) 1/h | Table 13, 'KA (Oral Absorption)' |
+| `ltlag` | log(0.84) h | Table 13, 'ALAG1 (Time Delay)' |
+| `lfdepot` | fixed(log(1)) | Table 13, 'F1 (Bioavailability for low or medium meal)' = 1 |
+| `e_highfat_fdepot` | 1.28 | Table 13, 'Meal with fat (relative to low fat meal)' |
+| `e_fast_fdepot` | -0.19 | Table 13, 'Fasting (relative to low fat meal)' |
+| `etalcl`, `etalvc` | 46% CV, 34% CV, correlation 0.8 | Table 13, IIV rows; omega^2 = log(1 + CV^2), covariance = 0.8 * sqrt(omega^2_CL * omega^2_V) |
+| `etalka` | 17% CV | Table 13, IIV 'KA' |
+| `etaiov_lcl_<k>` | 54% CV | Table 13, 'Interoccasion variability - CL' |
+| `etaiov_lvc_<k>` | 72% CV | Table 13, 'Interoccasion variability - V' |
+| `addSd` | 0.011 mg/L | Table 13, 'Additive Error' |
+| `propSd` | 0.38 | Table 13, 'Proportional Error' |
+| One compartment, first-order absorption with lag | n/a | Section 4.3.3.1 (sponsor's adult model with the zero-order absorption term removed) |
+
+## FDA_2012_saquinavir_sponsor (review Table 8, p. 17)
+
+| Parameter | Value | Source location |
+|-----------|-------|-----------------|
+| `lcl` | log(18.9) L/h | Table 8, 'CL/F (L/h)' |
+| `lvc` | log(169) L | Table 8, 'V/F (L)' |
+| `lka` | log(2.35) 1/h | Table 8, 'ka (h-1)' |
+| `e_rtv_auc_12h_cl` | -0.0509 | Table 8, 'theta_RTVAUC on CL/F'; power law per Section 3.2.3 |
+| Normalising ritonavir AUC | 8.84 mg*h/L | not printed; paediatric median from Table 7 (see Assumptions) |
+| `etalcl` | 50.1% CV | Table 8, CL/F 'IIV (%)' |
+| `etaiov_lcl_<k>` | 21.4% CV | Table 8, CL/F 'IOV (%)' |
+| `propSd` | 0.529 | Table 8, 'Proportional error (%)' = 52.9 |
+| One compartment, first-order absorption, no lag | n/a | Section 3.2.3 (zero-order absorption removed); Table 8 lists no lag time |
+
+# Ritonavir exposure as a covariate
+
+Both models need each subject's ritonavir AUC over the 12 h dosing interval
+(`CONMED_RTV_AUC_12H`, mg*h/L). For simulation, the reviewer generated it from
+a linear mixed-effects regression of log ritonavir CL/F on body weight,
+fitted to the adult and paediatric ritonavir data (Section 4.3.3.4): typical
+CL/F 8.2 L/h at 40 kg, weight exponent 0.55, 30% IIV, so ritonavir AUC =
+ritonavir dose / CL/F. That regression predicts no concentrations, so it is
+not packaged as a model; the helper below applies it.
+
+```{r rtv-helper}
+# Ritonavir AUC0-12 (mg*h/L) from the reviewer's regression (Section 4.3.3.4).
+rtv_auc <- function(rtv_dose, wt, eta = 0) {
+  rtv_dose / (8.2 * (wt / 40)^0.55 * exp(eta))
+}
+# NV20911 paediatric ritonavir dose: 3 mg/kg below 15 kg, 2.5 mg/kg from 15 kg,
+# at most 100 mg (reached at 40 kg).
+rtv_dose_ped <- function(wt) pmin(ifelse(wt < 15, 3, 2.5) * wt, 100)
+```
+
+# Reviewer model
+
+## Typical exposure: adults and NV20911 children
+
+The review compares the model's AUC0-12 (= dose / (CL/F)) with the label and
+with NV20911 (Section 4.4.3): a 70 kg adult on 1000/100 mg BID has a
+predicted mean of 16.2 ug*h/mL, and children 2 to 5 years on the NV20911
+doses are predicted to range between 31.5 and 40.0 ug*h/mL (observed mean
+37.3). The typical-value AUC from the packaged parameters is below.
+
+```{r typical-auc}
+rev_ini <- rxode2::rxode(readModelDb("FDA_2012_saquinavir_reviewer"))$theta
+typ_cl <- function(wt, rtv) {
+  exp(rev_ini[["lcl"]]) * (wt / 40)^rev_ini[["e_wt_cl"]] *
+    (rtv / 8.9)^rev_ini[["e_rtv_auc_12h_cl"]]
+}
+typ <- tibble(
+  group = c("Adult 70 kg", "Child 11 kg", "Child 15 kg", "Child 21 kg"),
+  wt = c(70, 11, 15, 21),
+  sqv_dose = c(1000, pmin(50 * c(11, 15, 21), 1000)),
+  rtv_dose = c(100, rtv_dose_ped(c(11, 15, 21)))
+) |>
+  mutate(
+    rtv_auc = rtv_auc(rtv_dose, wt),
+    cl = typ_cl(wt, rtv_auc),
+    auc = sqv_dose / cl
+  )
+knitr::kable(typ, digits = 2)
+stopifnot(
+  # 70 kg adult: review 16.2 ug*h/mL
+  abs(typ$auc[1] / 16.2 - 1) < 0.05,
+  # children 11-21 kg: review range 31.5-40.0 ug*h/mL
+  all(typ$auc[-1] > 31.5 * 0.9 & typ$auc[-1] < 40.0 * 1.1)
+)
+```
+
+The typical 70 kg adult reproduces 16.2 ug*h/mL to within 2%. The children
+come out at 29-38 ug*h/mL against the review's 31.5-40.0. The review does
+not give the weights behind that range; Table 7's 11-21 kg is used here.
+
+## Steady state in NV20911-like children (PKNCA)
+
+A virtual cohort of 200 children (uniform 11-21 kg) takes the NV20911 regimen
+after a low-fat meal, BID for 5 days. NCA is done on the last dosing interval
+and compared with the NV20911 observations (review Table 10).
+
+```{r nv20911-sim}
+rxode2::rxSetSeed(20121130)
+set.seed(20121130)
+n_ped <- 200
+ped <- tibble(id = seq_len(n_ped), WT = runif(n_ped, 11, 21)) |>
+  mutate(
+    sqv_dose = pmin(50 * WT, 1000),
+    CONMED_RTV_AUC_12H = rtv_auc(rtv_dose_ped(WT), WT,
+                                 eta = rnorm(n_ped, 0, sqrt(log(1 + 0.3^2)))),
+    FED = 1, FED_HIGHFAT = 0, OCC = 1, treatment = "NV20911 regimen"
+  )
+dose_times <- seq(0, 108, by = 12)
+obs_times <- 108 + c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12)
+ev_ped <- bind_rows(
+  tidyr::crossing(ped, time = dose_times) |>
+    mutate(evid = 1, amt = sqv_dose, cmt = "depot"),
+  tidyr::crossing(ped, time = obs_times) |>
+    mutate(evid = 0, amt = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+mod_rev <- readModelDb("FDA_2012_saquinavir_reviewer")
+sim_rev <- rxode2::rxSolve(mod_rev, events = ev_ped, keep = "treatment",
+                           returnType = "data.frame")
+```
+
+```{r nv20911-nca}
+conc_rev <- sim_rev |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_rev <- ev_ped |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+nca_rev <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_rev, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_rev, amt ~ time | treatment + id),
+  intervals = data.frame(start = 108, end = 120, cmax = TRUE,
+                         auclast = TRUE, cmin = TRUE)
+))
+# Review Table 10, NV20911 observed means (ng/mL converted to mg/L).
+published_nv <- tibble::tribble(
+  ~treatment, ~auclast, ~cmax, ~cmin,
+  "NV20911 regimen", 37.269, 5.464, 1.811
+)
+cmp_rev <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_rev,
+  reference = published_nv,
+  by = "treatment",
+  units = c(auclast = "mg*h/L", cmax = "mg/L", cmin = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_rev,
+  caption = paste("Reviewer model, simulated median vs NV20911 observed mean",
+                  "(review Table 10). * differs by more than 20%."))
+```
+
+`ncaComparisonTable()` reports the simulated **median**, but Table 10 gives
+the observed **arithmetic means** of 13 children with a wide, right-skewed
+spread (AUC0-12 37.3 +/- 18.2 ug*h/mL, Ctrough 1.81 +/- 1.00 mg/L). For a
+skewed distribution the mean sits above the median, so the simulated
+arithmetic means are shown as well:
+
+```{r nv20911-means}
+as.data.frame(nca_rev$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "cmin")) |>
+  group_by(PPTESTCD) |>
+  summarise(simulated_mean = mean(PPORRES), simulated_sd = sd(PPORRES),
+            .groups = "drop") |>
+  left_join(
+    tibble(PPTESTCD = c("auclast", "cmax", "cmin"),
+           observed_mean = c(37.269, 5.464, 1.811),
+           observed_sd = c(18.232, 2.782, 0.998)),
+    by = "PPTESTCD"
+  ) |>
+  dplyr::rename("NCA parameter" = PPTESTCD) |>
+  knitr::kable(digits = 2, caption = paste(
+    "Reviewer model, simulated mean (SD) vs NV20911 observed mean (SD),",
+    "review Table 10 (mg/L, mg*h/L)."))
+```
+
+On the scale Table 10 uses, the simulated means of AUC0-12, Cmax and
+Ctrough agree with the observed means well within the variability of a
+13-child sample. The starred rows in the median table reflect the skew of
+the distributions, not a misfit. The simulated SDs are wider than observed
+because the model carries the large inter-occasion variability estimated
+mostly from the adult profiles.
+
+```{r nv20911-vpc, fig.cap = "Reviewer model: simulated steady-state saquinavir profile (median and 5th-95th percentiles) for NV20911-like children. The dashed line is the observed NV20911 mean Cmax (review Table 10)."}
+sim_rev |>
+  dplyr::filter(!is.na(Cc)) |>
+  mutate(tad = time - 108) |>
+  group_by(tad) |>
+  summarise(q05 = quantile(Cc, 0.05), q50 = median(Cc),
+            q95 = quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot(aes(tad, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 5.464, linetype = "dashed") +
+  labs(x = "Time after dose (h)", y = "Saquinavir Cc (mg/L)")
+```
+
+## Dosing nomograms (review Table 15)
+
+The reviewer simulated AUC0-12 = dose / (CL/F) across weight bands for two
+nomograms (review Table 14) and reported the range of median AUCs and of the
+upper 95% prediction bound in each band (Table 15). Below, 200 virtual
+children per band draw their CL/F from the IIV of the reviewer model and
+their ritonavir AUC from the ritonavir regression. Inter-occasion variability
+is switched off by setting `OCC = 0`, because the review's bands match a
+between-subject spread only (see Assumptions).
+
+```{r table15}
+rxode2::rxSetSeed(15)
+set.seed(15)
+bands <- tibble::tribble(
+  ~scenario, ~band, ~lo, ~hi, ~sqv_dose, ~pub_med_lo, ~pub_med_hi, ~pub_up_lo, ~pub_up_hi,
+  "AUC 30", "<15 kg", 10, 15, 600, 29.4, 32.4, 70.0, 77.8,
+  "AUC 30", "15-29 kg", 15, 30, 800, 27.0, 32.6, 63.0, 77.4,
+  "AUC 30", "30-50 kg", 30, 50, 1000, 24.2, 34.0, 58.8, 78.9,
+  "AUC 20", "<15 kg", 10, 15, 400, 19.6, 21.6, 46.6, 51.9,
+  "AUC 20", "15-34 kg", 15, 35, 600, 19.8, 24.5, 47.9, 55.7,
+  "AUC 20", "35-50 kg", 35, 50, 800, 19.3, 26.5, 45.6, 60.3
+) |>
+  mutate(band_id = row_number())
+n_band <- 200
+nomo <- bands |>
+  tidyr::uncount(n_band) |>
+  mutate(
+    id = row_number(),
+    WT = runif(n(), lo, hi),
+    CONMED_RTV_AUC_12H = rtv_auc(rtv_dose_ped(WT), WT,
+                                 eta = rnorm(n(), 0, sqrt(log(1 + 0.3^2)))),
+    FED = 1, FED_HIGHFAT = 0, OCC = 0,
+    time = 0, evid = 0, amt = 0, cmt = "central"
+  )
+sim_nomo <- rxode2::rxSolve(mod_rev, events = nomo, keep = "band_id",
+                            returnType = "data.frame")
+tab15 <- sim_nomo |>
+  left_join(bands, by = "band_id") |>
+  mutate(auc = sqv_dose / cl) |>
+  group_by(scenario, band, pub_med_lo, pub_med_hi, pub_up_lo, pub_up_hi) |>
+  summarise(sim_median = median(auc), sim_upper95 = quantile(auc, 0.975),
+            .groups = "drop")
+tab15 |>
+  mutate(
+    "Published median range" = paste0(pub_med_lo, "-", pub_med_hi),
+    "Published upper 95% range" = paste0(pub_up_lo, "-", pub_up_hi)
+  ) |>
+  dplyr::select(scenario, band, sim_median, "Published median range",
+                sim_upper95, "Published upper 95% range") |>
+  dplyr::rename("Nomogram" = scenario, "Weight band" = band,
+                "Simulated median AUC" = sim_median,
+                "Simulated 97.5th percentile" = sim_upper95) |>
+  knitr::kable(digits = 1, caption = paste(
+    "Replicates review Table 15: SQV AUC0-12 (ug*h/mL) by weight band for the",
+    "two nomograms of Table 14."))
+stopifnot(
+  # Each band's simulated median lies within 15% of the published range.
+  all(tab15$sim_median > 0.85 * tab15$pub_med_lo &
+      tab15$sim_median < 1.15 * tab15$pub_med_hi)
+)
+```
+
+The medians land inside or near the published ranges. The simulated upper
+bounds use the 97.5th percentile of a band's pooled draws. The review does not
+say how its bound was defined, so treat that column as indicative.
+
+## Food effect on relative bioavailability
+
+`FED = 1, FED_HIGHFAT = 0` (low- or medium-fat meal) is the reference. The
+fasting and high-fat effects are fractional changes in F1:
+
+```{r food}
+food <- tibble(
+  condition = c("Low or medium-fat meal", "High-fat meal (66 g)", "Fasting"),
+  FED = c(1, 1, 0), FED_HIGHFAT = c(0, 1, 0)
+) |>
+  mutate(F1 = (1 + rev_ini[["e_highfat_fdepot"]] * FED_HIGHFAT) *
+           (1 + rev_ini[["e_fast_fdepot"]] * (1 - FED)))
+knitr::kable(food, digits = 2)
+```
+
+# Sponsor model
+
+## Simulated HIVNAT 017 children (review Table 9)
+
+The sponsor simulated 50 children aged 4-15 years (median weight 20 kg, range
+11-55) receiving 1000 mg (74%), 800 mg (22%) or 600 mg (4%) of boosted
+saquinavir BID. Their ritonavir AUC was drawn from the distribution in the
+original data, which Table 9 summarises as mean 8.57, SD 3.57, range
+0.66-15.80 mg*h/L. Here 200 virtual children follow that design and NCA is
+done on a steady-state interval.
+
+```{r sponsor-sim}
+rxode2::rxSetSeed(9)
+set.seed(9)
+n_sp <- 200
+rtv_draw <- function(n) {
+  x <- rnorm(n * 3, 8.57, 3.57)
+  x <- x[x >= 0.66 & x <= 15.80]
+  x[seq_len(n)]
+}
+sp <- tibble(id = seq_len(n_sp)) |>
+  mutate(
+    sqv_dose = sample(c(1000, 800, 600), n_sp, replace = TRUE,
+                      prob = c(0.74, 0.22, 0.04)),
+    CONMED_RTV_AUC_12H = rtv_draw(n_sp),
+    OCC = 1, treatment = "HIVNAT 017 design"
+  )
+ev_sp <- bind_rows(
+  tidyr::crossing(sp, time = dose_times) |>
+    mutate(evid = 1, amt = sqv_dose, cmt = "depot"),
+  tidyr::crossing(sp, time = obs_times) |>
+    mutate(evid = 0, amt = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+mod_sp <- readModelDb("FDA_2012_saquinavir_sponsor")
+sim_sp <- rxode2::rxSolve(mod_sp, events = ev_sp, keep = "treatment",
+                          returnType = "data.frame")
+```
+
+```{r sponsor-nca}
+conc_sp <- sim_sp |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_sp <- ev_sp |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+nca_sp <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_sp, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_sp, amt ~ time | treatment + id),
+  intervals = data.frame(start = 108, end = 120, cmax = TRUE, tmax = TRUE,
+                         auclast = TRUE, cmin = TRUE)
+))
+# Review Table 9 medians (sponsor's simulation).
+published_sp <- tibble::tribble(
+  ~treatment, ~auclast, ~cmax, ~tmax, ~cmin,
+  "HIVNAT 017 design", 49.10, 6.97, 1.22, 1.99
+)
+cmp_sp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sp,
+  reference = published_sp,
+  by = "treatment",
+  units = c(auclast = "mg*h/L", cmax = "mg/L", tmax = "h", cmin = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_sp,
+  caption = paste("Sponsor model, simulated median vs the sponsor's simulated",
+                  "median (review Table 9). * differs by more than 20%."))
+
+hl <- sim_sp |>
+  dplyr::filter(!is.na(Cc)) |>
+  distinct(id, kel) |>
+  mutate(half_life = log(2) / kel)
+tibble(
+  quantity = c("CL/F (L/h)", "Half-life (h)"),
+  simulated_median = c(median(distinct(sim_sp, id, cl)$cl),
+                       median(hl$half_life)),
+  published_median = c(19.13, 6.12)
+) |>
+  knitr::kable(digits = 2,
+               caption = "Sponsor model individual parameters vs review Table 9 medians.")
+```
+
+The sponsor's printed Tmax (1.22 h) and half-life (6.12 h) follow from its
+analytical formulas, which ignore any lag time. They agree with the packaged
+ka = 2.35 /h and a typical CL/F of 18.9 L/h with V/F = 169 L. This supports
+reading Table 8 as a model without a lag time. The simulated AUC, Cmax and
+Ctrough medians use the same doses and ritonavir distribution as the sponsor.
+
+# Assumptions and deviations
+
+- **High-fat meal effect form (reviewer model).** Table 13 prints 'Meal with
+  fat (relative to low fat meal)' = 1.28 and 'Fasting (relative to low fat
+  meal)' = -0.19 without an equation. The fasting value can only be a
+  fractional change (a factor of -0.19 would make F negative). The high-fat
+  row has the same wording, so it is encoded the same way: F1 = 1 + 1.28 =
+  2.28 relative to a low-fat meal, and 1 - 0.19 = 0.81 when fasting. None of
+  the review's own simulations use a non-reference meal.
+- **Residual error scale (reviewer model).** Table 13 gives 'Additive Error'
+  0.011 and 'Proportional Error' 0.38 with no unit or scale. They are read as
+  standard deviations (0.011 mg/L and 38%). A variance estimated from 1443
+  observations would have a relative standard error of at least
+  sqrt(2/1443) = 3.7%. The printed 2.5% for the proportional term is below
+  that, which points to the SD scale.
+- **Variability scale.** Table 8 and Table 13 report IIV and IOV as % CV of
+  exponential random effects. They are converted with omega^2 = log(1 + CV^2).
+  The reviewer's CL-V correlation of 0.8 becomes the covariance
+  0.8 * sqrt(omega^2_CL * omega^2_V).
+- **Occasions.** Adults contributed up to 6 profiles and children up to 2, so
+  the reviewer model has 6 IOV slots and the sponsor model 2. Later slots
+  repeat the first slot's variance. Setting `OCC = 0` switches IOV off, as in
+  the Table 15 replication.
+- **Ritonavir AUC centring (sponsor model).** The review says ritonavir AUC
+  enters CL/F as a power law with exponent -0.0509, but it does not print the
+  normalising value. The model centres at the paediatric median ritonavir AUC,
+  8.84 mg*h/L (Table 7). With an exponent this small, any plausible
+  normalising value between 6 and 12 mg*h/L moves CL/F by less than 2%.
+- **Sponsor model absorption.** The sponsor's adult model had a lag time and
+  sequential zero- and first-order absorption. The paediatric model dropped
+  the zero-order part, and Table 8 prints no lag time, so none is included.
+  Its Tmax and half-life medians (Table 9) are reproduced without one.
+- **Sponsor simulation spread.** Table 9 reports a simulated CL/F CV of 28%,
+  smaller than the 50.1% IIV of Table 8. The sponsor's simulation settings are
+  not described in enough detail to reproduce that spread, so only medians are
+  compared.
+- **Paediatric ritonavir dose in the nomogram simulations.** The review's
+  description of the ritonavir dose used for Tables 14-15 is partly redacted.
+  The visible text caps ritonavir at 100 mg q12h at 40 kg, which matches the
+  NV20911 rule (3 mg/kg below 15 kg, 2.5 mg/kg from 15 kg), so that rule is
+  used.
+- **Food state in simulations.** Paediatric meals were assumed in the review
+  to approximate the 20 g fat (low-fat) meal (Section 3.2.2), so every
+  simulation uses the reference `FED = 1, FED_HIGHFAT = 0`.
+- **Redactions.** Review text marked (b)(4) was not filled from any other
+  source.
+- **Errata.** No correction notice for the review was found as of
+  2026-12-25.
