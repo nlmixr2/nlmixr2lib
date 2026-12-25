@@ -1,0 +1,508 @@
+---
+title: "Cefquinome against Actinobacillus pleuropneumoniae in mice (Zhang 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefquinome against Actinobacillus pleuropneumoniae in mice (Zhang 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Zhang 2020 evaluated the pharmacokinetic/pharmacodynamic (PK/PD) integration of
+free cefquinome against *Actinobacillus pleuropneumoniae* in a neutropenic
+murine thigh infection model using microdialysis. Free cefquinome
+concentrations in plasma and thigh interstitial fluid were analysed
+non-compartmentally in WinNonlin 5.2, and an inhibitory sigmoid Emax model was
+fitted independently to the 24 h antibacterial effect against `%fT>MIC` in each
+matrix (Table 3). Both fits are packaged, one file per matrix, sharing this
+vignette.
+
+| Model file | Matrix | PK/PD index | R^2 | Figure |
+|---|---|---|---|---|
+| `Zhang_2020_cefquinome_mouse_plasma` | plasma free drug | %fT>MIC | 0.97 | Figure 3 (bottom) |
+| `Zhang_2020_cefquinome_mouse_thigh` | thigh interstitial fluid (microdialysis) | %fT>MIC | 0.96 | Figure 2 (bottom) |
+
+* Citation: `r rxode2::rxode(readModelDb("Zhang_2020_cefquinome_mouse_plasma"))$reference`
+* Article: <https://doi.org/10.3389/fvets.2020.00448> (PMID: 32851028; PMCID: PMC7419427)
+
+```{r stems}
+stems <- c(
+  plasma = "Zhang_2020_cefquinome_mouse_plasma",
+  thigh  = "Zhang_2020_cefquinome_mouse_thigh"
+)
+```
+
+```{r descriptions, results = "asis"}
+for (nm in names(stems)) {
+  cat("**`", stems[[nm]], "`** -- ",
+      rxode2::rxode(readModelDb(stems[[nm]]))$description, "\n\n", sep = "")
+}
+```
+
+# Population
+
+Two hundred fifty specific-pathogen-free female ICR mice (6 weeks old,
+25-30 g; Hunan SJA Laboratory Animal Co., Ltd.) were rendered neutropenic with
+intraperitoneal cyclophosphamide (150 mg/kg at day -4 and 100 mg/kg at day -1)
+and infected by intramuscular injection into each thigh of 0.1 mL of a
+10^6-10^7 CFU/mL suspension of *Actinobacillus pleuropneumoniae* standard
+strain CVCC259. Treatment began 2 h after inoculation, when thigh bacterial
+burdens ranged from 6.23 to 6.53 log10 CFU/thigh (nominal 10^6 CFU/thigh); in
+untreated control mice, bacterial counts increased by 2.07 log10 CFU/thigh
+over 24 h. The cefquinome minimum inhibitory concentration (MIC) against
+CVCC259 was 0.0078 ug/mL in Tryptic Soy Broth supplemented with 4% newborn
+bovine serum and 10 mg/L NAD by CLSI broth microdilution.
+
+**Pharmacokinetic and microdialysis cohort.** Single subcutaneous doses of
+0.04, 0.16, 0.63, 2.5 and 10 mg/kg cefquinome were administered 2 h
+post-infection. Blood was collected by retro-orbital puncture at 0.08, 0.17,
+0.25, 0.5, 1, 2, 3 and 4 h (24 mice per experiment, 8 replicates per time
+point), and plasma protein binding determined by microdialysis at 5, 50 and
+500 ng/mL ranged from 16.1% to 17.6% (mean 16.8%, free fraction 0.832). Thigh
+interstitial-fluid dialysate was sampled every 15 min for 6 h via an MD-2000
+linear probe (10 mm membrane, 30 kDa cut-off, Ringer's perfusate at
+1.5 uL/min; 8 mice per experiment). In vitro relative recoveries by dialysis
+and retrodialysis were concentration-independent and agreed closely
+(Table 1); mean in vivo relative recovery by retrodialysis over 6 h was 0.373
+(fluctuating from 24.6 +/- 7.5% to 43.3 +/- 2.8%, P = 0.058), which was used
+to convert dialysate concentrations to free thigh concentrations.
+
+**Pharmacodynamic cohort.** Infected mice received six total daily
+subcutaneous doses (0.01, 0.04, 0.16, 0.63, 2.5 and 10 mg/kg/24 h) divided
+across five dosing intervals (every 3, 6, 8, 12 and 24 h; 30 regimens, 2 mice
+per regimen, repeated in triplicate), alongside saline-treated controls
+sacrificed at 0 and 24 h. Thighs were harvested 24 h after start of treatment,
+homogenised in 10 mL sterile saline, serially diluted tenfold and plated on
+Mueller-Hinton Agar for CFU enumeration.
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Zhang_2020_cefquinome_mouse_plasma"))$population`):
+
+```{r population}
+p <- rxode2::rxode(readModelDb(stems[["plasma"]]))$population
+str(p[c("species", "n_subjects", "age_range", "weight_range", "sex_female_pct", "disease_state")],
+    max.level = 1, width = 78)
+```
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file trailing comment next to
+each `ini()` entry in `inst/modeldb/specificDrugs/Zhang_2020_cefquinome_mouse_plasma.R`
+and `inst/modeldb/specificDrugs/Zhang_2020_cefquinome_mouse_thigh.R`. The table
+below collects every equation, parameter, and reference target in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `log_cfu = e0 - (e0 - emax) * ce^hill / (ce^hill + ec50^hill)` | n/a | Materials and Methods, "PK/PD Integration of Cefquinome Against A. pleuropneumoniae" |
+| `e0` (plasma; paper's `Emax`) | `1.89` log10 CFU/thigh | Table 3, "Values in plasma", row "Emax (Delta log10 CFU/thigh)" |
+| `emax` (plasma; paper's `E0`) | `-4.08` log10 CFU/thigh | Table 3, "Values in plasma", row "E0 (Delta log10 CFU/thigh)" |
+| `lec50` (plasma) | `log(29.65)` (%) | Table 3, "Values in plasma", row "EC50 (%)" |
+| `hill` (plasma) | `1.85` (unitless) | Table 3, "Values in plasma", row "Slope (N)" |
+| `e0` (thigh; paper's `Emax`) | `1.60` log10 CFU/thigh | Table 3, "Values in thigh", row "Emax (Delta log10 CFU/thigh)" |
+| `emax` (thigh; paper's `E0`) | `-4.40` log10 CFU/thigh | Table 3, "Values in thigh", row "E0 (Delta log10 CFU/thigh)" |
+| `lec50` (thigh) | `log(42.06)` (%) | Table 3, "Values in thigh", row "EC50 (%)" |
+| `hill` (thigh) | `1.76` (unitless) | Table 3, "Values in thigh", row "Slope (N)" |
+| `addSd` (both models) | `fixed(0)` log10 CFU/thigh | Not reported; Table 3 gives point estimates and Figures 2-3 give R^2 only |
+| `FTMIC_CEFQ` covariate | 0-100 (%) | Materials and Methods, Table 3, and Figures 2-3 x-axes (`fT>MIC (%)`) |
+| Published plasma `%fT>MIC` targets (0, -1, -2, -3 log10) | `19.56`, `28.65`, `41.59`, `67.07` % | Table 3 ("Values in plasma"), Abstract, Results, Discussion |
+| Published thigh `%fT>MIC` targets (0, -1, -2, -3 log10) | `21.74`, `36.11`, `52.96`, `82.68` % | Table 3 ("Values in thigh"), Abstract, Results, Discussion (see Errata on `21.74%`) |
+| Non-compartmental PK (plasma and thigh) | Table 2 | Table 2 and Figure 1 (doses 0.04, 0.16, 0.63, 2.5, 10 mg/kg SC) |
+| Cefquinome MIC vs *A. pleuropneumoniae* CVCC259 | `0.0078` ug/mL | Results, "MIC and RR of Microdialysis" |
+| Plasma protein binding / free fraction | `16.8%` / `0.832` | Results, "Pharmacokinetics of Free Cefquinome in the Plasma and Thigh" |
+| In vivo microdialysis relative recovery | `0.373` | Results, "MIC and RR of Microdialysis" |
+
+## The inverted Emax / E0 naming
+
+Zhang 2020 writes the inhibitory sigmoid Emax equation as
+`E = Emax - (Emax - E0) * Ce^N / (Ce^N + EC50^N)` and defines its two
+asymptotes in the reverse of the standard library convention:
+
+* Paper `Emax`: bacterial count change in the **untreated control group** (at zero exposure; positive net growth).
+* Paper `E0`: **maximum antibacterial effect** after drug administration (at saturating exposure; negative net kill).
+
+Both model files therefore map Zhang 2020's `Emax` onto the canonical `e0`
+(effect at zero exposure) and Zhang 2020's `E0` onto the canonical `emax`
+(maximal drug effect), writing the algebraically identical
+`log_cfu = e0 - (e0 - emax) * ce^hill / (ce^hill + ec50^hill)`. No numerical
+value is altered by this remapping. The same convention appears in the sibling
+cefquinome PK/PD-index models `Gao_2025_cefquinome_pkpd_index` and
+`Wei_2026_cefquinome_enrofloxacin_plasma_tmic`.
+
+```{r inverted-gate}
+# GATE 1: verify canonical role assignment across both models -- e0 is positive
+# (control growth over 24 h) and emax is strongly negative (maximal kill).
+roles <- lapply(stems, function(s) {
+  ini <- rxode2::rxode(readModelDb(s))$iniDf
+  c(
+    e0   = ini$est[ini$name == "e0"],
+    emax = ini$est[ini$name == "emax"],
+    ec50 = exp(ini$est[ini$name == "lec50"]),
+    hill = ini$est[ini$name == "hill"]
+  )
+})
+roles_df <- as.data.frame(do.call(rbind, roles))
+print(round(roles_df, 3))
+stopifnot(all(roles_df$e0 > 1.0 & roles_df$e0 < 2.5))
+stopifnot(all(roles_df$emax < -3.5 & roles_df$emax > -5.0))
+stopifnot(roles_df["thigh", "ec50"] > roles_df["plasma", "ec50"])
+```
+
+# Part 1 -- Non-compartmental pharmacokinetics (Table 2)
+
+Zhang 2020 published **no compartmental PK model**: plasma and thigh
+microdialysate concentrations after single subcutaneous doses (0.04 to
+10 mg/kg) were analysed non-compartmentally in WinNonlin 5.2, reporting only
+`T1/2beta`, `Cmax`, `AUCinf`, `AUCinf/dose`, and the thigh-to-plasma AUC ratio
+(Table 2). Neither model file therefore contains a PK ODE layer, and a PKNCA
+validation section is not applicable because there is no simulated
+concentration-time profile. Table 2 is transcribed here to verify its internal
+dose-proportionality and tissue-penetration arithmetic.
+
+```{r table-2}
+pk_tab2 <- tibble::tribble(
+  ~matrix,  ~dose, ~t_half, ~cmax, ~aucinf, ~auc_per_dose, ~penetration,
+  "plasma",  0.04,    0.46,  0.08,    0.06,          1.55,           NA,
+  "plasma",  0.16,    0.50,  0.34,    0.26,          1.63,           NA,
+  "plasma",  0.63,    0.51,  1.37,    0.94,          1.49,           NA,
+  "plasma",  2.50,    0.53,  4.98,    3.87,          1.55,           NA,
+  "plasma", 10.00,    0.50, 15.48,   16.07,          1.61,           NA,
+  "thigh",   0.04,    0.83,  0.03,    0.03,          0.87,         0.56,
+  "thigh",   0.16,    0.77,  0.10,    0.15,          0.97,         0.60,
+  "thigh",   0.63,    0.92,  0.40,    0.55,          0.88,         0.59,
+  "thigh",   2.50,    0.94,  1.83,    2.48,          1.00,         0.63,
+  "thigh",  10.00,    0.96,  7.32,    9.31,          1.00,         0.57
+)
+
+pk_tab2 |>
+  dplyr::rename(
+    "Matrix"               = matrix,
+    "Dose (mg/kg)"         = dose,
+    "T1/2beta (h)"         = t_half,
+    "Cmax (ug/mL)"         = cmax,
+    "AUCinf (mg*h/L)"      = aucinf,
+    "AUCinf/dose (kg*h/L)" = auc_per_dose,
+    "AUCthigh/AUCplasma"   = penetration
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Zhang 2020 Table 2, transcribed verbatim: non-compartmental PK parameters",
+      "of free cefquinome in murine plasma and thigh dialysate after single",
+      "subcutaneous doses (n = 8 per time point). Note that the printed header",
+      "in Table 2 reads 'AUCplasma/AUCthigh', but the tabulated values (0.56-0.63)",
+      "and Results text give AUCthigh/AUCplasma."
+    )
+  )
+```
+
+```{r pk-gate}
+# GATE 2: verify Table 2 internal consistency -- dose-proportionality R^2,
+# across-dose means of T1/2beta and AUCinf/dose, and thigh/plasma penetration.
+pl <- dplyr::filter(pk_tab2, matrix == "plasma")
+th <- dplyr::filter(pk_tab2, matrix == "thigh")
+
+r2_auc_pl  <- summary(lm(aucinf ~ dose, data = pl))$r.squared
+r2_cmax_pl <- summary(lm(cmax ~ dose, data = pl))$r.squared
+ratio_dose_norm <- th$auc_per_dose / pl$auc_per_dose
+
+cat(sprintf("Plasma AUCinf vs dose R^2 : %.4f  (paper: 0.989 for AUClast)\n", r2_auc_pl))
+cat(sprintf("Plasma Cmax   vs dose R^2 : %.4f  (paper: 0.988)\n", r2_cmax_pl))
+cat(sprintf("Mean plasma T1/2beta      : %.2f h (Table 2: 0.50 +/- 0.02 h)\n", mean(pl$t_half)))
+cat(sprintf("Mean thigh  T1/2beta      : %.2f h (Table 2: 0.88 +/- 0.07 h)\n", mean(th$t_half)))
+cat(sprintf("Mean plasma AUCinf/dose   : %.2f   (Table 2: 1.57 +/- 0.05 kg*h/L)\n", mean(pl$auc_per_dose)))
+cat(sprintf("Mean thigh  AUCinf/dose   : %.2f   (Table 2: 0.94 +/- 0.06 kg*h/L)\n", mean(th$auc_per_dose)))
+cat(sprintf("Mean penetration ratio    : %.3f  (Abstract: 0.591; Table 2: 0.59 +/- 0.02)\n", mean(th$penetration)))
+
+stopifnot(r2_auc_pl > 0.99, r2_cmax_pl > 0.98)
+stopifnot(abs(mean(pl$t_half) - 0.50) < 0.01)
+stopifnot(abs(mean(th$t_half) - 0.88) < 0.01)
+stopifnot(abs(mean(pl$auc_per_dose) - 1.57) < 0.01)
+stopifnot(abs(mean(th$auc_per_dose) - 0.94) < 0.01)
+stopifnot(abs(mean(th$penetration) - 0.59) < 0.005)
+# Penetration values are < 1 (AUCthigh / AUCplasma), never > 1 (AUCplasma / AUCthigh).
+stopifnot(all(th$penetration > 0.5 & th$penetration < 0.7))
+stopifnot(max(abs(ratio_dose_norm - th$penetration)) < 0.06)
+```
+
+# Part 2 -- Inhibitory sigmoid Emax PK/PD integration (Table 3)
+
+## Simulation across %fT>MIC
+
+Both packaged models are purely algebraic functions of `FTMIC_CEFQ` (0-100%)
+representing the 24 h endpoint `Delta log10 CFU/thigh`. Because neither model
+carries random effects, `rxode2::rxSolve()` returns deterministic typical-value
+predictions directly.
+
+```{r simulate}
+solve_ftmic <- function(stem, ftmic_values) {
+  mod <- readModelDb(stem)
+  ev <- data.frame(
+    id         = seq_along(ftmic_values),
+    time       = 24,
+    evid       = 0L,
+    amt        = NA_real_,
+    FTMIC_CEFQ = ftmic_values
+  )
+  out <- suppressWarnings(rxode2::rxSolve(mod, ev, returnType = "data.frame"))
+  stopifnot(nrow(out) == length(ftmic_values), !anyNA(out$log_cfu))
+  if (is.null(out$id)) {
+    return(tibble::tibble(ftmic = ftmic_values, log_cfu = out$log_cfu))
+  }
+  idx <- match(seq_along(ftmic_values), out$id)
+  stopifnot(!anyNA(idx))
+  tibble::tibble(ftmic = ftmic_values, log_cfu = out$log_cfu[idx])
+}
+
+grid_ftmic <- seq(0, 100, by = 0.5)
+curves <- dplyr::bind_rows(
+  solve_ftmic(stems[["plasma"]], grid_ftmic) |> dplyr::mutate(matrix = "Plasma free drug"),
+  solve_ftmic(stems[["thigh"]],  grid_ftmic) |> dplyr::mutate(matrix = "Thigh microdialysate")
+)
+```
+
+## Replicating Figures 2 and 3 (%fT>MIC panels)
+
+```{r figure-2-3, fig.cap = "Replicates the %fT>MIC panels of Figure 2 (thigh microdialysate, R^2 = 0.96) and Figure 3 (plasma free drug, R^2 = 0.97) of Zhang 2020. Points mark the published Table 3 targets for net stasis (0) and 1-, 2- and 3-log10 CFU/thigh reductions."}
+pub_targets <- tibble::tribble(
+  ~matrix,                ~endpoint,       ~target_e, ~published_ftmic,
+  "Plasma free drug",     "Net static",            0,            19.56,
+  "Plasma free drug",     "1-log10 kill",         -1,            28.65,
+  "Plasma free drug",     "2-log10 kill",         -2,            41.59,
+  "Plasma free drug",     "3-log10 kill",         -3,            67.07,
+  "Thigh microdialysate", "Net static",            0,            21.74,
+  "Thigh microdialysate", "1-log10 kill",         -1,            36.11,
+  "Thigh microdialysate", "2-log10 kill",         -2,            52.96,
+  "Thigh microdialysate", "3-log10 kill",         -3,            82.68
+)
+
+ggplot(curves, aes(x = ftmic, y = log_cfu, colour = matrix)) +
+  geom_hline(yintercept = c(0, -1, -2, -3), linetype = "dotted", colour = "grey60") +
+  geom_line(linewidth = 0.9) +
+  geom_point(
+    data = pub_targets,
+    aes(x = published_ftmic, y = target_e, colour = matrix),
+    size = 2.6
+  ) +
+  facet_wrap(~ matrix) +
+  scale_x_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 20)) +
+  scale_y_continuous(limits = c(-5, 3), breaks = seq(-5, 3, by = 1)) +
+  labs(
+    x = "%fT>MIC (%)",
+    y = "Change in log10 CFU/thigh (0 to 24 h)",
+    colour = "Matrix",
+    title = "Figures 2 and 3 -- Inhibitory sigmoid Emax fits against %fT>MIC",
+    caption = paste(
+      "Replicates the %fT>MIC panels of Figure 2 (thigh) and Figure 3 (plasma)",
+      "of Zhang 2020. Solid curves: packaged models; dots: Table 3 published targets.",
+      "Note the 1.93 percentage-point offset at the thigh net-static point (21.74% vs 23.67%)."
+    )
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+Overlaying the two matrices illustrates the paper's central finding: at every
+antibacterial efficacy level, the thigh microdialysate curve sits to the right
+of the plasma curve, so larger `%fT>MIC` values are required in infected thigh
+tissue than in plasma to achieve the same bacterial reduction.
+
+```{r figure-overlay, fig.cap = "Direct comparison of the plasma and thigh interstitial-fluid %fT>MIC exposure-response curves from Zhang 2020 Table 3."}
+ggplot(curves, aes(x = ftmic, y = log_cfu, colour = matrix, linetype = matrix)) +
+  geom_hline(yintercept = c(0, -3), linetype = "dashed", colour = "grey55") +
+  geom_line(linewidth = 0.9) +
+  scale_x_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 20)) +
+  scale_y_continuous(limits = c(-4.5, 2.5), breaks = seq(-4, 2, by = 1)) +
+  labs(
+    x = "%fT>MIC (%)",
+    y = "Change in log10 CFU/thigh (0 to 24 h)",
+    colour = "Matrix",
+    linetype = "Matrix",
+    title = "Plasma vs. thigh interstitial-fluid %fT>MIC curves (Zhang 2020)",
+    caption = "Horizontal dashed lines indicate net stasis (0) and bactericidal (-3 log10 CFU/thigh) endpoints."
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+## Validation gate: published Table 3 %fT>MIC targets
+
+Zhang 2020 independently tabulates the `%fT>MIC` magnitudes required for net
+stasis (`0`) and for 1-, 2- and 3-log10 CFU/thigh reductions in both plasma
+and thigh (Table 3). Inverting the packaged models directly via `uniroot()`
+on `rxode2::rxSolve()` tests every transcribed parameter against those
+published targets.
+
+```{r target-gate}
+invert_ftmic <- function(stem, target_e) {
+  f <- function(x) solve_ftmic(stem, x)$log_cfu - target_e
+  uniroot(f, interval = c(0, 500), tol = 1e-10)$root
+}
+
+stem_map <- c("Plasma free drug" = stems[["plasma"]],
+              "Thigh microdialysate" = stems[["thigh"]])
+
+target_cmp <- pub_targets |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    model_ftmic = invert_ftmic(stem_map[[matrix]], target_e),
+    diff_pct_pt = model_ftmic - published_ftmic,
+    deviation   = (matrix == "Thigh microdialysate" & target_e == 0),
+    pass        = abs(diff_pct_pt) < 0.01
+  ) |>
+  dplyr::ungroup()
+
+target_cmp |>
+  dplyr::mutate(
+    model_ftmic = round(model_ftmic, 2),
+    diff_pct_pt = round(diff_pct_pt, 4),
+    status      = dplyr::case_when(
+      pass      ~ "Exact match (<0.01%)",
+      deviation ~ "Known source discrepancy (see Errata)",
+      TRUE      ~ "FAIL"
+    )
+  ) |>
+  dplyr::select(matrix, endpoint, target_e, published_ftmic, model_ftmic, diff_pct_pt, status) |>
+  dplyr::rename(
+    "Matrix"                 = matrix,
+    "Efficacy endpoint"      = endpoint,
+    "Target E (log10 CFU)"   = target_e,
+    "Published %fT>MIC (%)"  = published_ftmic,
+    "Model %fT>MIC (%)"      = model_ftmic,
+    "Difference (pct pts)"   = diff_pct_pt,
+    "Check"                  = status
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Model-inverted vs. published %fT>MIC targets from Zhang 2020 Table 3.",
+      "Seven of eight targets match to within 0.005 percentage points; the thigh",
+      "net-static target is a documented discrepancy in the published table."
+    )
+  )
+
+# GATE 3: all non-deviation targets (all 4 plasma + all 3 thigh bactericidal
+# targets) must reproduce Table 3 to within 0.01 percentage points.
+stopifnot(sum(!target_cmp$deviation) == 7L)
+stopifnot(all(target_cmp$pass[!target_cmp$deviation]))
+
+# Verify the exact thigh static value and the effect evaluated at 21.74%.
+thigh_static <- target_cmp$model_ftmic[target_cmp$deviation]
+thigh_e_at_pub <- solve_ftmic(stems[["thigh"]], 21.74)$log_cfu
+cat(sprintf("Thigh model %%fT>MIC at E = 0 : %.4f%% (Table 3 prints 21.74%%)\n", thigh_static))
+cat(sprintf("Thigh model E at 21.74%%      : %+.4f log10 CFU/thigh\n", thigh_e_at_pub))
+stopifnot(abs(thigh_static - 23.6727) < 0.001)
+```
+
+## Validation gate: structural behaviour and edge cases
+
+```{r structure-gate}
+# GATE 4a: monotone non-increasing in exposure, exact e0 at zero, bounded
+# strictly above emax on [0, 100], and exact midpoint at EC50.
+chk <- curves |>
+  dplyr::group_by(matrix) |>
+  dplyr::summarise(
+    monotone = all(diff(log_cfu) <= 1e-12),
+    at_zero  = dplyr::first(log_cfu),
+    at_100   = dplyr::last(log_cfu),
+    .groups  = "drop"
+  ) |>
+  dplyr::mutate(
+    key  = ifelse(matrix == "Plasma free drug", "plasma", "thigh"),
+    e0   = roles_df[key, "e0"],
+    emax = roles_df[key, "emax"]
+  )
+
+stopifnot(all(chk$monotone))
+stopifnot(all(abs(chk$at_zero - chk$e0) < 1e-12))
+stopifnot(all(chk$at_100 > chk$emax & chk$at_100 < -3.0))
+
+# GATE 4b: at FTMIC_CEFQ = EC50, log_cfu equals (e0 + emax) / 2 identically.
+half_err <- vapply(names(stems), function(k) {
+  ec50 <- roles_df[k, "ec50"]
+  mid  <- (roles_df[k, "e0"] + roles_df[k, "emax"]) / 2
+  solve_ftmic(stems[[k]], ec50)$log_cfu - mid
+}, numeric(1))
+stopifnot(max(abs(half_err)) < 1e-12)
+
+# GATE 4c: non-negative floor on Hill base keeps negative inputs finite and
+# equal to e0 (prevents NaN from negative^1.85 / negative^1.76).
+neg_chk <- vapply(names(stems), function(k) {
+  solve_ftmic(stems[[k]], -1e-6)$log_cfu - roles_df[k, "e0"]
+}, numeric(1))
+stopifnot(all(is.finite(neg_chk)), max(abs(neg_chk)) < 1e-12)
+
+# GATE 4d: paper's headline conclusion -- thigh requires a larger %fT>MIC than
+# plasma at every efficacy level (0, -1, -2, -3 log10 CFU/thigh).
+pl_tgt <- target_cmp |> dplyr::filter(matrix == "Plasma free drug") |> dplyr::arrange(dplyr::desc(target_e))
+th_tgt <- target_cmp |> dplyr::filter(matrix == "Thigh microdialysate") |> dplyr::arrange(dplyr::desc(target_e))
+stopifnot(all(th_tgt$model_ftmic > pl_tgt$model_ftmic))
+
+cat("All structural, midpoint, non-finite-floor, and matrix-ordering gates passed.\n")
+```
+
+# Assumptions and deviations
+
+* **No PK component and no PKNCA section.** Zhang 2020 analysed free cefquinome
+  concentrations in plasma and thigh microdialysate non-compartmentally in
+  WinNonlin 5.2 and published no compartmental PK model (no absorption rate
+  constant, volume of distribution, or clearance parameters). Both packaged
+  models therefore consume `%fT>MIC` directly through the canonical covariate
+  `FTMIC_CEFQ` (0-100%), and Part 1's Table 2 arithmetic verification replaces
+  PKNCA.
+* **Algebraic 24 h change endpoint rather than an ODE trajectory.** Zhang 2020
+  enumerated thigh bacteria only at 0 h (2 h post-infection) and 24 h after
+  treatment initiation, fitted the signed 24 h change `Delta log10 CFU/thigh`
+  directly, and reported the starting burden only as a range (6.23-6.53 log10
+  CFU/thigh) rather than a single mean. Both models therefore output the signed
+  24 h change directly as `log_cfu` without introducing an unobserved 0-24 h
+  bacterial-density ODE.
+* **Canonical `e0` / `emax` role mapping and bare `hill` scale.** Zhang 2020's
+  inverted naming (`Emax` = untreated control change, `E0` = maximal drug
+  effect) is mapped onto canonical `e0` and `emax` without altering any value.
+  The Hill coefficient `N` is encoded on its natural scale as bare `hill`
+  (`1.85` plasma, `1.76` thigh) because the paper does not report log-scale
+  estimation.
+* **Deterministic typical-value models.** Zhang 2020 reports neither
+  between-animal variability nor a residual error magnitude (Table 3 gives
+  point estimates without standard errors; Figures 2 and 3 give R^2 only).
+  Neither file includes `eta` parameters, and `addSd` is fixed at `0`.
+* **Only `%fT>MIC` fits are packaged.** Figures 2 and 3 also display fitted
+  curves for `fAUC24h/MIC` (R^2 = 0.87 in both thigh and plasma) and
+  `fCmax/MIC` (R^2 = 0.79 in thigh, 0.78 in plasma), but the paper reports no
+  parameter values for those two indices anywhere in the text, tables, or
+  figure panels. Because `%fT>MIC` was selected as the primary PK/PD index and
+  is the only index with published parameter estimates (Table 3), only the two
+  `%fT>MIC` fits are packaged.
+
+# Errata and unresolved reporting details
+
+* **Thigh net-static `%fT>MIC` target in Table 3 (`21.74%` vs `23.67%`).**
+  Solving `E = 0` from Zhang 2020 Table 3's thigh parameters (`e0 = 1.60`,
+  `emax = -4.40`, `EC50 = 42.06%`, `N = 1.76`) yields `%fT>MIC = 23.67%`
+  (matching the fitted curve in Figure 2, which crosses `y = 0` near 24%),
+  whereas Table 3 (and the Abstract, Results, and Discussion) prints `21.74%`
+  (which evaluates to `E = +0.17 log10 CFU/thigh`). By contrast, the same four
+  parameters reproduce all three thigh bactericidal targets in Table 3 to
+  within 0.004 percentage points (`36.11%`, `52.96%`, and `82.68%`), and the
+  plasma parameters reproduce all four plasma targets to within 0.005
+  percentage points. The four Table 3 thigh parameters are therefore packaged
+  verbatim, and `21.74%` is recorded as a likely calculation or transcription
+  slip in the published table.
+* **Table 2 penetration-ratio column header.** The rightmost column of Table 2
+  is printed as `AUCplasma/AUCthigh`, but the tabulated values (`0.56` to
+  `0.63`, mean `0.59 +/- 0.02`) and the Results text ("ratio of AUCthigh to
+  AUCplasma") are `AUCthigh/AUCplasma`, the tissue penetration ratio.
+* **Minor R^2 transposition in the Discussion.** The Discussion states that
+  `%fT>MIC` gave `R^2 = 0.97` in murine thigh, whereas the Results and Figures
+  2-3 report `R^2 = 0.96` in murine thigh and `R^2 = 0.97` in plasma.
+* **Supplements and corrections.** No supplementary files accompany this
+  article, and no erratum or corrigendum is linked in the PubMed Central
+  metadata (`pmc-last-change` 2024-04-27).

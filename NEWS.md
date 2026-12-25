@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Zhang 2020 cefquinome plasma and thigh microdialysis `%fT>MIC` inhibitory sigmoid Emax PK/PD-integration models against *Actinobacillus pleuropneumoniae* ([doi:10.3389/fvets.2020.00448](https://doi.org/10.3389/fvets.2020.00448)) -- neutropenic female ICR mice with thigh infection.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
