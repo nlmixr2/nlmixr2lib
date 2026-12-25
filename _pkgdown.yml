@@ -4328,6 +4328,12 @@ navbar:
         href: articles/Kielbasa_2020_galcanezumab.html
       - text: "GalnacSirna 3cmt (Sten 2023)"
         href: articles/Sten_2023_galnacSirna.html
+      - text: "GalphimineA mouse brain (AbarcaVargas 2014)"
+        href: articles/AbarcaVargas_2014_galphimineA.html
+      - text: "GalphimineA mouse plasma 1cmt (AbarcaVargas 2014)"
+        href: articles/AbarcaVargas_2014_galphimineA.html
+      - text: "GalphimineA mouse plasma 2cmt (AbarcaVargas 2014)"
+        href: articles/AbarcaVargas_2014_galphimineA.html
       - text: "Ganciclovir (Acosta 2007)"
         href: articles/Yang_2023_ganciclovir_model_repository.html
       - text: "Ganciclovir (Caldes 2009)"
@@ -11524,6 +11530,7 @@ articles:
 - title: internal
   desc: Drug-specific validation vignettes. They are reached from the Specific drug models and DDMoRe models navbar dropdowns; this group hides them from the main Articles index.
   contents:
+  - articles/AbarcaVargas_2014_galphimineA
   - articles/Abbas_2020_sertraline_QTc
   - articles/Abbasi_2023_gentamicin
   - articles/Abbiati_2021_avadomide
