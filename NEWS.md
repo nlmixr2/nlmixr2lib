@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Schneider 2019 bevacizumab + pemetrexed/cisplatin sequential scheduling PK/PD models ([doi:10.1002/psp4.12415](https://doi.org/10.1002/psp4.12415)) -- H460 human NSCLC xenograft mouse fit and human-scaled translational NSCLC projection.
+- Add Jarrett 2019 paclitaxel + trastuzumab QSP ([doi:10.1038/s41598-019-49073-5](https://doi.org/10.1038/s41598-019-49073-5)) -- in vitro BT474 HER2+ breast cancer cells.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
