@@ -5986,6 +5986,8 @@ navbar:
         href: articles/Dolder_2017_lysergide.html
       - text: "M3g rat (Xie 2000)"
         href: articles/Xie_2000_m3g_rat.html
+      - text: "M616 mouse (Conner 2020)"
+        href: articles/Conner_2020_M616_mouse.html
       - text: "M6495 cyno (Pereira 2024)"
         href: articles/Pereira_2024_M6495.html
       - text: "M6495 human (Pereira 2024)"
@@ -12152,6 +12154,7 @@ articles:
   - articles/Conil_2007_ceftazidime
   - articles/Conil_2010_tobramycin
   - articles/Connarn_2023_idecabtageneVicleucel
+  - articles/Conner_2020_M616_mouse
   - articles/Conrado_2014_alzheimer
   - articles/Cook_2016_paracetamol
   - articles/Cooper_2015_sertraline

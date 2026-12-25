@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Conner 2020 M616 ([doi:10.1080/19420862.2020.1746520](https://doi.org/10.1080/19420862.2020.1746520)) -- female C57BL/6 mice (preclinical anti-mouse IL-36R surrogate mAb).
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
