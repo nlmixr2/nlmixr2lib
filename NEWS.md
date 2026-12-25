@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ruan 2015 insulin aspart, standard (U100) and diluted (U20) ([doi:10.1007/s00125-014-3483-6](https://doi.org/10.1007/s00125-014-3483-6)) -- children aged 3-6 years with type 1 diabetes on closed-loop pump delivery.
+- Add Rorick-Kehn 2014 aticaprant (LY2456302) pupillometry exposure-response models ([doi:10.1093/ijnp/pyu036](https://doi.org/10.1093/ijnp/pyu036)) -- healthy adults (MaxCPD ratio and pupil AUEC against plasma AUC) and male Sprague-Dawley rats (MaxCPD ratio against brain concentration).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
