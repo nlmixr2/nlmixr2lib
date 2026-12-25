@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Khatri 2019 risankizumab ([doi:10.1002/jcph.1473](https://doi.org/10.1002/jcph.1473)) -- healthy white, Japanese and Chinese adults and patients with plaque, generalized pustular or erythrodermic psoriasis (global and Japanese studies).
+- Add Musser 2019 ascorbic acid (pharmacological ascorbate) ([doi:10.3389/fvets.2019.00385](https://doi.org/10.3389/fvets.2019.00385)) -- healthy spayed female Beagle dogs.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
