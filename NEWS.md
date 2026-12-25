@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Stamatelos 2011 arsenic(III) cellular toxicokinetic / QSP model ([doi:10.1186/1752-0509-5-16](https://doi.org/10.1186/1752-0509-5-16)) -- in vitro primary human hepatocytes.
+- Add Stadnicka 2012 toxicokinetic models for organic chemicals in fish ([doi:10.1021/es2043728](https://doi.org/10.1021/es2043728)) -- two one-compartment bioconcentration models (Arnot-Gobas, Hendriks) and species-specific PBTK models for rainbow trout and fathead minnow, driven by chemical log Kow and waterborne exposure.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
