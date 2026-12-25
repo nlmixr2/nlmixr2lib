@@ -1,0 +1,351 @@
+---
+title: "Two-pathway metabolism of benzene (Rappaport 2009)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Two-pathway metabolism of benzene (Rappaport 2009)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 4.5, dpi = 90
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Rappaport SM, Kim S, Lan Q, Vermeulen R, Waidyanatha S, Zhang L, Li G, Yin S, Hayes RB, Rothman N, Smith MT. (2009). Evidence that humans metabolize benzene via two pathways. *Environ Health Perspect* 117(6):946-952.
+* Article (open access, public domain): <https://doi.org/10.1289/ehp.0800510>
+
+Rappaport 2009 fit Michaelis-Menten-like *exposure-response* models relating the
+sum of urinary benzene metabolites (`totalMetabolites` = phenol + hydroquinone +
+catechol + muconic acid + S-phenylmercapturic acid, in uM) to the full-shift
+benzene air concentration (ppm) for 263 nonsmoking Chinese female workers. The
+enzymatic velocity `v` of a classical Michaelis-Menten relationship is replaced
+by the metabolite level `Y`, and the substrate concentration by the air
+concentration `X`, so `Ymax` is analogous to `vmax`, `X50` (the air concentration
+at which `Y = Ymax/2`) is analogous to `Km`, and a background level `Y0` accounts
+for endogenous and dietary sources of the metabolites.
+
+Two competing models are extracted as two packaged model files, both pointing to
+this vignette:
+
+* `Rappaport_2009_benzene_onepathway` -- a single saturable pathway (Equation 1),
+  the form regulatory risk assessment had assumed.
+* `Rappaport_2009_benzene_twopathway` -- two competing saturable pathways
+  (Equation 2), a low-affinity high-capacity pathway (probably CYP2E1) and a
+  high-affinity low-capacity pathway (identity unknown, operating primarily
+  below 1 ppm). This is the paper's preferred model (Akaike weight 0.939 vs
+  0.061 for the one-pathway model).
+
+**Out-of-scope caveats.** This is a static exposure-response model: it has no PK,
+no time dynamics, and no dosing events. The "exposure" covariate
+`CONC_BENZENE_PPM` is an inhalation air concentration, not a plasma concentration,
+and the output `effect` is a urinary metabolite level, not a drug concentration.
+The paper fit pooled nonlinear regression (SAS NLIN) on log-transformed data and
+does not report an observation-level residual-error structure or between-subject
+variability; see "Assumptions and deviations".
+
+# Population
+
+* 263 nonsmoking Chinese female workers (159 benzene-exposed + 84 control with
+  complete data; one outlier removed), pooled from two cross-sectional molecular
+  epidemiology studies (Shanghai 1992; Tianjin 2000-2001).
+* Age median 32 years (range 18-52); weight median 57 kg (range 39-96); body mass
+  index median 21.8 kg/m^2 (range 15.4-38.2) (Table 1).
+* Estimated full-shift benzene air exposure median 0.644 ppm (range 1.5e-4 to
+  299 ppm; 10th-90th percentile 0.002-8.97 ppm) (Table 1).
+* 243 subjects had repeated measurements (median 3 paired air/urine samples
+  each), summarised by geometric means, for 391 matched air/urine samples.
+* The analysis was restricted to nonsmoking females because sex and smoking were
+  highly correlated in the pooled cohort and confounded the kinetic parameters.
+
+# Source trace
+
+| nlmixr2 parameter | Value (one-pathway) | Value (two-pathway) | Source location |
+|---|---|---|---|
+| `lrbase` (Y0, uM) | log(94.64) | log(87.20) | Table 2, 'Y0 (uM)', original model estimate |
+| `lemax` (Ymax, uM) | log(8253) | -- | Table 2, one-pathway 'Ymax (uM)' |
+| `lec50` (X50, ppm) | log(120.3) | -- | Table 2, one-pathway 'X50 (ppm)' |
+| `lemax_lowaff` (Ymax,1, uM) | -- | log(14637) | Table 2, two-pathway 'Ymax,1 (uM)' |
+| `lec50_lowaff` (X50,1, ppm) | -- | log(300.6) | Table 2, two-pathway 'X50,1 (ppm)' |
+| `lemax_highaff` (Ymax,2, uM) | -- | log(80.06) | Table 2, two-pathway 'Ymax,2 (uM)' |
+| `lec50_highaff` (X50,2, ppm) | -- | log(0.5938) | Table 2, two-pathway 'X50,2 (ppm)' |
+| `propSd` (placeholder) | 0.3, fixed | 0.3, fixed | NOT REPORTED in source (placeholder; see Assumptions and deviations) |
+| Equation form | `Y = Y0 + Ymax*X/(X50+X)` | `Y = Y0 + Ymax,1*X/(X50,1+X) + Ymax,2*X/(X50,2+X)` | Methods, "Michaelis-Menten-like models" (Equations 1 and 2) |
+
+# Mechanistic structure
+
+The one-pathway model (Equation 1):
+
+$$Y = Y_0 + \frac{Y_{max}\,X}{X_{50} + X}$$
+
+The two-pathway model (Equation 2), two pathways competing for access to benzene:
+
+$$Y = Y_0 + \frac{Y_{max,1}\,X}{X_{50,1} + X} + \frac{Y_{max,2}\,X}{X_{50,2} + X}$$
+
+where `Y` is the total urinary metabolite level (uM, the model output `effect`),
+`X` is the benzene air concentration (ppm, `CONC_BENZENE_PPM`), `Y0` is the
+background level (`rbase`), `Ymax`/`Ymax,i` are the pathway capacities (`emax*`),
+and `X50`/`X50,i` are the pathway half-maximal air concentrations (`ec50*`).
+Pathway 2 is the high-affinity pathway because `X50,2 < X50,1` (0.594 ppm vs
+300.6 ppm, a 507-fold affinity difference).
+
+# Virtual cohort
+
+A logarithmic grid of benzene air concentrations spanning sub-ppb to >100 ppm,
+bracketing both `X50` values. There is one record per concentration; the model is
+static, so each record is one exposure point evaluated independently.
+
+```{r cohort}
+conc_grid <- 10^seq(-4, 2.6, by = 0.05) # 1e-4 to ~400 ppm
+events <- data.frame(
+  id = seq_along(conc_grid),
+  time = 0,
+  evid = 0L,
+  CONC_BENZENE_PPM = conc_grid
+)
+nrow(events)
+head(events)
+```
+
+# Simulation (typical-value)
+
+```{r simulate}
+mod_one <- rxode2::zeroRe(rxode2::rxode2(readModelDb("Rappaport_2009_benzene_onepathway")))
+mod_two <- rxode2::zeroRe(rxode2::rxode2(readModelDb("Rappaport_2009_benzene_twopathway")))
+
+sim_one <- rxode2::rxSolve(mod_one, events = events, keep = "CONC_BENZENE_PPM") |>
+  as.data.frame()
+sim_two <- rxode2::rxSolve(mod_two, events = events, keep = "CONC_BENZENE_PPM") |>
+  as.data.frame()
+
+head(sim_two[, c("CONC_BENZENE_PPM", "rbase", "emax_lowaff", "ec50_lowaff", "emax_highaff", "ec50_highaff", "effect")])
+```
+
+# Replicate Figure 2 (total metabolites vs benzene air concentration)
+
+Predicted total-metabolite trends for the one-pathway (dashed) and two-pathway
+(solid) models. Both are qualitatively similar in log scale but diverge at low
+exposure (the two-pathway curve is higher below ~1 ppm).
+
+```{r figure-2}
+fig2 <- dplyr::bind_rows(
+  dplyr::transmute(sim_one, CONC_BENZENE_PPM, effect, model = "One pathway (Eq 1)"),
+  dplyr::transmute(sim_two, CONC_BENZENE_PPM, effect, model = "Two pathway (Eq 2)")
+)
+
+ggplot(fig2, aes(CONC_BENZENE_PPM, effect, colour = model, linetype = model)) +
+  geom_line(linewidth = 1) +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(
+    x = "Benzene in air (ppm, log scale)",
+    y = "Total urinary metabolites (uM, log scale)",
+    colour = "Model", linetype = "Model",
+    title = "Rappaport 2009 -- predicted total benzene metabolites vs air concentration",
+    caption = "Replicates Figure 2 (mean trends). The two-pathway curve exceeds the one-pathway curve below ~1 ppm."
+  )
+```
+
+# Replicate Figure 3 (background-adjusted partial trends and pathway percentages)
+
+Background-adjusted benzene-derived metabolite levels `(Y_x - Y_0)` for the
+two-pathway model, decomposed into the two competing pathways.
+
+```{r figure-3a}
+f3 <- sim_two |>
+  dplyr::mutate(
+    part_lowaff = emax_lowaff * CONC_BENZENE_PPM / (ec50_lowaff + CONC_BENZENE_PPM),
+    part_highaff = emax_highaff * CONC_BENZENE_PPM / (ec50_highaff + CONC_BENZENE_PPM),
+    total_adj = part_lowaff + part_highaff
+  )
+
+f3_long <- f3 |>
+  dplyr::select(CONC_BENZENE_PPM, part_lowaff, part_highaff, total_adj) |>
+  tidyr::pivot_longer(-CONC_BENZENE_PPM, names_to = "trend", values_to = "metabolites") |>
+  dplyr::mutate(trend = dplyr::recode(trend,
+    part_lowaff = "Pathway 1 (low affinity)",
+    part_highaff = "Pathway 2 (high affinity)",
+    total_adj = "Total (pathway 1 + 2)"
+  ))
+
+ggplot(f3_long, aes(CONC_BENZENE_PPM, metabolites, colour = trend, linetype = trend)) +
+  geom_line(linewidth = 1) +
+  scale_x_log10() +
+  labs(
+    x = "Benzene in air (ppm, log scale)",
+    y = "Background-adjusted metabolites (uM)",
+    colour = NULL, linetype = NULL,
+    title = "Rappaport 2009 Figure 3A -- background-adjusted partial trends",
+    caption = "Pathway 1 saturates near ~200 ppm; pathway 2 saturates below ~1 ppm."
+  )
+```
+
+Percentage of benzene-derived metabolites attributable to each pathway
+(Figure 3B).
+
+```{r figure-3b}
+f3 <- f3 |>
+  dplyr::mutate(pct_pathway2 = 100 * part_highaff / total_adj)
+
+ggplot(f3, aes(CONC_BENZENE_PPM, pct_pathway2)) +
+  geom_line(linewidth = 1) +
+  scale_x_log10() +
+  labs(
+    x = "Benzene in air (ppm, log scale)",
+    y = "Percent of metabolites from pathway 2 (%)",
+    title = "Rappaport 2009 Figure 3B -- share of metabolism from the high-affinity pathway",
+    caption = "~73% below 0.04 ppm; 50% near 1 ppm; ~10% near 12 ppm."
+  )
+```
+
+# Validation: derived ratios and the exposure-specific metabolite level
+
+The low-exposure (nonsaturating) slope of each model, `Ymax/X50` summed over its
+pathways, is the exposure-specific metabolite level produced per ppm of benzene
+at parts-per-billion levels (analogous to `vmax/Km`). Table 2 reports 68.60
+uM/ppm (one-pathway) and 48.69 + 134.8 = 183.5 uM/ppm (two-pathway).
+
+```{r derived-ratios}
+# Read the back-transformed typical parameters from the simulated frames.
+p1 <- sim_one[1, ]
+p2 <- sim_two[1, ]
+
+slope_one <- p1$emax / p1$ec50
+slope_two <- p2$emax_lowaff / p2$ec50_lowaff + p2$emax_highaff / p2$ec50_highaff
+
+ratios <- tibble::tibble(
+  Quantity = c(
+    "One-pathway Ymax/X50 (uM/ppm)",
+    "Two-pathway Ymax,1/X50,1 (uM/ppm)",
+    "Two-pathway Ymax,2/X50,2 (uM/ppm)",
+    "Two-pathway total slope (uM/ppm)"
+  ),
+  Simulated = c(
+    slope_one,
+    p2$emax_lowaff / p2$ec50_lowaff,
+    p2$emax_highaff / p2$ec50_highaff,
+    slope_two
+  ),
+  `Table 2` = c(68.60, 48.69, 134.8, 183.5)
+)
+ratios$`% diff` <- 100 * (ratios$Simulated - ratios$`Table 2`) / ratios$`Table 2`
+knitr::kable(ratios, digits = 2,
+             caption = "Exposure-specific metabolite levels (low-dose slopes): packaged model vs Rappaport 2009 Table 2.")
+```
+
+# Validation: independent physiologic cross-check (Equation 4)
+
+The paper independently estimates the exposure-specific metabolite level for a
+typical nonsmoking Chinese female from first principles: breathing rate 0.863
+m^3/hr, urine production 63.8 mL/hr, 73% lung retention of inhaled benzene, and
+48% of the retained dose excreted as urinary metabolites. At 1 ppm (= 40.9
+umol/m^3 at 25 degrees C, molar gas volume 24.45 L/mol), this gives ~194 uM/ppm
+(Equation 4) -- close to the two-pathway prediction (184) and far above the
+one-pathway prediction (68.6).
+
+```{r equation-4}
+breathing_rate <- 0.863 # m^3/hr
+urine_rate <- 0.0638 # L/hr (63.8 mL/hr)
+lung_retention <- 0.73 # fraction
+frac_excreted <- 0.48 # fraction
+ppm_to_umol_m3 <- (1e-3 / 24.45) * 1e6 # 1 ppm = 1 mL/m^3 -> umol/m^3
+
+exp_specific <- breathing_rate * ppm_to_umol_m3 * lung_retention *
+  frac_excreted / urine_rate
+
+cross_check <- tibble::tibble(
+  Estimate = c(
+    "Independent physiologic (Equation 4)",
+    "Two-pathway model (Equation 2)",
+    "One-pathway model (Equation 1)"
+  ),
+  `uM/ppm` = c(exp_specific, slope_two, slope_one)
+)
+knitr::kable(cross_check, digits = 1,
+             caption = "Exposure-specific metabolite level: independent physiologic estimate vs the two models.")
+```
+
+# Validation: half-maximal relation and pathway percentages
+
+At `X = X50`, a pathway contributes exactly `Ymax/2`; and at sub-ppb exposure the
+two-pathway model attributes ~73% of benzene metabolism to the high-affinity
+pathway 2 (the paper's headline result).
+
+```{r structural-checks}
+# Half-maximal: pathway-1 contribution at X = X50,1 equals Ymax,1/2.
+x50_1 <- p2$ec50_lowaff
+part1_at_x50 <- p2$emax_lowaff * x50_1 / (p2$ec50_lowaff + x50_1)
+half_emax1 <- p2$emax_lowaff / 2
+
+# Pathway-2 share at a very low (sub-ppb) exposure.
+x_low <- 1e-3
+p2share_low <- 100 *
+  (p2$emax_highaff * x_low / (p2$ec50_highaff + x_low)) /
+  (p2$emax_lowaff * x_low / (p2$ec50_lowaff + x_low) +
+    p2$emax_highaff * x_low / (p2$ec50_highaff + x_low))
+
+cat(sprintf("Pathway-1 contribution at X = X50,1: %.1f uM (Ymax,1/2 = %.1f uM)\n",
+            part1_at_x50, half_emax1))
+cat(sprintf("Pathway-2 share at %.0e ppm: %.1f%% (paper: ~73%%)\n", x_low, p2share_low))
+
+stopifnot(
+  # Derived low-dose slopes reproduce Table 2 (closed-form; tight bound).
+  abs(slope_one - 68.60) / 68.60 < 0.01,
+  abs(slope_two - 183.5) / 183.5 < 0.01,
+  # Half-maximal identity holds exactly (closed form).
+  abs(part1_at_x50 - half_emax1) / half_emax1 < 1e-6,
+  # Two-pathway low-dose slope agrees with the independent physiologic estimate.
+  abs(slope_two - exp_specific) / exp_specific < 0.10,
+  # The headline ~73% high-affinity share at ambient exposure.
+  abs(p2share_low - 73) < 3
+)
+```
+
+# Assumptions and deviations
+
+* **Residual error not reported.** Rappaport 2009 fit pooled nonlinear
+  regression on log-transformed `Y` and `X` and reports parameter SEs and
+  bootstrap 2.5th/97.5th percentiles, not an observation-level residual-error
+  structure. The text notes a "roughly 5-fold range of metabolite levels among
+  nonsmoking females at a given air concentration" (Results, Figure 2). The
+  packaged models carry a placeholder proportional residual `propSd <-
+  fixed(0.3)` so they are nlmixr2-fit-compatible; the value is not a source
+  estimate. Downstream users refitting to their own data should replace it.
+* **No IIV / between-subject variability.** The model is a pooled (typical-value)
+  nonlinear regression, not a mixed-effects model; no random effects are
+  reported, so none are encoded.
+* **Two files for two competing models.** The one-pathway and two-pathway models
+  are both reported in full in Table 2 (the paper's scientific contribution is
+  the comparison), so both are packaged, as `Rappaport_2009_benzene_onepathway`
+  and `Rappaport_2009_benzene_twopathway`, each self-contained.
+* **Output named `effect`.** The output is the sum of urinary benzene metabolites
+  (uM), the modelled response to benzene exposure. The canonical PD-output name
+  `effect` is used (as in `Grzesk_2016_m3M3FBS`); it is a metabolite level, not a
+  drug plasma concentration.
+* **New covariate `CONC_BENZENE_PPM`.** The exposure x-axis (full-shift benzene
+  air concentration, ppm) is registered as a new member of the
+  `CONC_<analyte>_<units>` covariate family; the `PPM` unit token is load-bearing
+  (an air volume fraction, not the mass/molar concentrations of the in-vitro
+  siblings).
+* **Pathway identities are speculative.** The low-affinity pathway 1 is
+  attributed to CYP2E1 and the high-affinity pathway 2 is of unknown identity
+  (the paper speculates CYP2F1 or CYP2A13); the model encodes the kinetics, not
+  the enzymology.
+* **Out-of-scope for population PK/PD use.** No PK, no time dynamics, no dosing.
+  Do not chain this model to a downstream PK layer; `CONC_BENZENE_PPM` is an
+  inhaled air concentration, not a plasma concentration.
+
+# Errata
+
+* **No errata identified** for the source paper as of the extraction date
+  (2026-12-25). PubMed and the publisher's open-access article page
+  (<https://doi.org/10.1289/ehp.0800510>) list no corrections.
