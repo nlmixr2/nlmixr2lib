@@ -8134,6 +8134,10 @@ navbar:
         href: articles/Suyagh_2011_metronidazole.html
       - text: "Metronidazole pbpk (Chauzy 2022)"
         href: articles/Chauzy_2022_metronidazole_pbpk.html
+      - text: "Mexiletine healthy (FDA 1985)"
+        href: articles/FDA_1985_mexiletine.html
+      - text: "Mexiletine patients (FDA 1985)"
+        href: articles/FDA_1985_mexiletine.html
       - text: "Mezigdomide (Wu 2023)"
         href: articles/Wu_2023_mezigdomide.html
       - text: "Mg1113 human (Kwak 2025)"
@@ -15363,7 +15367,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
-  - articles/FDA_2024_trastuzumabDeruxtecan
+  - articles/FDA_1985_mexiletine
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faelens_2022_tacrolimus
