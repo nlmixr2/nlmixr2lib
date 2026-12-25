@@ -1,0 +1,347 @@
+---
+title: "saFabI inhibitors: drug-target kinetics and PAE (Daryaee 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{saFabI inhibitors: drug-target kinetics and PAE (Daryaee 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Daryaee_2016_PT119"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Daryaee_2016_PT119"))$description`
+* Article: [Chem Sci 2016;7:5945-5954](https://doi.org/10.1039/c6sc01000h)
+* Supplement (open access): equation derivation S1-S16, [DOI](https://doi.org/10.1039/c6sc01000h)
+
+Daryaee et al. ask whether the *kinetics* of drug-target binding -- in
+particular the residence time `tR` of an inhibitor on its target -- predict in
+vivo antibacterial activity. They study diphenyl-ether inhibitors of the
+*Staphylococcus aureus* FabI enoyl-ACP reductase (saFabI), which bind the
+enzyme-substrate complex through a one-step uncompetitive mechanism (Scheme 1).
+A mechanistic pharmacodynamic model (eqn 5; Supplementary eqns S1-S14) couples
+that slow-onset inhibition to bacterial growth, reproduces the in vitro
+post-antibiotic effect (PAE), and -- combined with a plasma pharmacokinetic
+profile -- predicts in vivo efficacy.
+
+# Mechanism and equations
+
+Scheme 1 is `E + S <-> ES -> E + P` with the inhibitor binding `ES` to form
+`ESI` (`Ki = k4 / k3`). Working with enzyme fractions (normalised to total
+enzyme, `[E] + [ES] + [ESI] = 1`) and assuming rapid `E`/`S`/`ES` equilibrium
+with slow `ESI` formation, the complex fraction obeys (Supplementary eqn S10)
+
+```
+d[ES]/dt = k4 / beta - kappa * [ES],   kappa = k4 * (1 + [I] / (beta * Ki))
+```
+
+with `beta = 1 + M`, `M = Km/[S]`, and `[I]` the inhibitor concentration at the
+target. Only `ES` sustains growth, so with logarithmic growth rate `lambda`
+(`kgrowth`) and maximum inhibitor-induced kill rate `epsilon` (`kkillmax`) the
+viable count obeys (eqn 5; Supplementary eqns S12-S14)
+
+```
+dN/dt = (lambda - epsilon * (1 - [ES])) * N
+```
+
+The intracellular `[I]` is not observed, so a permeability factor `pm` relates
+it to the free medium (or free plasma) concentration; the model carries the
+fitted combination `pm_ki = pm / Ki`, so `[I] / Ki = conc * pm_ki` where `conc`
+is the covariate `CP_PT119_UM`.
+
+# Population and biological context
+
+The default parameters are the in vitro PAE fit for **PT119** against
+*S. aureus* RN4220 (Methods, "Post-antibiotic effect"; parameters in Table 2).
+The in vivo parameter sets (Table 4) describe single subcutaneous doses of
+PT55 and PT119 in CD-1 / Swiss Webster mice infected with MRSA BAA 1762. The
+`population` metadata holds the detail:
+
+```{r population}
+readModelDb("Daryaee_2016_PT119")()$population
+```
+
+# Source trace
+
+Every default `ini()` value is the PT119 output column of Table 2 (in vitro PAE
+global fit). `k4` is stored in 1/h (the table reports 1/min).
+
+| Parameter | File value | Source |
+|-----------|-----------|--------|
+| `k4` | 0.96 /h | Table 2, PT119 output `k4` = 0.016 /min x 60 |
+| `pm_ki` | 0.041 /uM | Table 2, PT119 output `pm/Kappi` |
+| `m` | 0.45 | Table 2, PT119 output `M (Km/[S])` |
+| `kgrowth` (lambda) | 1.2 /h | Table 2, PT119 output `lambda (kgrowth)` |
+| `kkillmax` (epsilon) | 2.1 /h | Table 2, PT119 output `epsilon (kkillmax)` |
+| `linoc` | log(1e6) | Methods: log-phase culture diluted 100-fold (~1e6 CFU/mL at exposure) |
+| `es0` | 1/(1+M) = 0.690 | Supplementary eqn S14 initial `[ES]0`; default = uninhibited equilibrium |
+| `d[ES]/dt`, `dN/dt` | n/a | Eqn 5; Supplementary eqns S10, S12-S14 |
+
+## Units
+
+| ODE term | Units | Check |
+|----------|-------|-------|
+| `k4 / beta` | 1/h | production of the `es` fraction |
+| `kappa * es` | 1/h x (fraction) | loss of the `es` fraction |
+| `[I]/Ki = CP_PT119_UM * pm_ki` | uM x (1/uM) = unitless | dimensionless, as required inside `kappa` |
+| `(kgrowth - kkillmax*(1-es)) * N` | (1/h) x (CFU/mL) | `d/dt(bact)` = CFU/mL/h |
+
+`es` is a dimensionless fraction (0 to 1/beta); `bact` is CFU/mL. `lambda` and
+`epsilon` are reported in the paper as "log10 /h" but enter eqn S14 as
+natural-base rate constants (`[N] = [N0] * exp(...)`); the model reproduces the
+printed equation.
+
+# Parameter sets
+
+The paper fits the same structure to four saFabI inhibitors in vitro (Table 2)
+and to two of them in vivo (Table 4). All reuse `CP_PT119_UM` with their own
+values; `k4` is given here in 1/h.
+
+```{r parsets}
+invitro <- tibble::tribble(
+  ~compound, ~k4_h,     ~pm_ki, ~m,   ~kgrowth, ~kkillmax, ~mic_uM, ~tR_h, ~PAE_obs_h,
+  "PT55",    0.36 * 60, 0.017,  0.88, 1.2,      1.8,       39,      0.04,  0.25,
+  "PT447",   0.017 * 60, 0.01,  0.80, 1.2,      1.7,       8,       0.50,  0.91,
+  "PT119",   0.016 * 60, 0.041, 0.45, 1.2,      2.1,       2,       1.78,  1.03,
+  "SKTS1",   0.0038 * 60, 0.059, 1.82, 1.1,     0.9,       10,      5.75,  2.04
+)
+knitr::kable(invitro, caption = "In vitro PAE fits (Table 2 output), with Table 1 tR and PAE.")
+
+invivo <- tibble::tribble(
+  ~compound, ~dose_mgkg, ~k4_h,      ~pm_ki, ~m,  ~kgrowth, ~kkillmax, ~fu,  ~Vd_Lkg, ~CL_Lhkg, ~ka_h,
+  "PT55",    100,        0.42 * 60,  0.04,   0.2, 0.73,     1.5,       0.05, 33,      20.0,     3.5,
+  "PT119",   100,        0.022 * 60, 0.001,  0.1, 0.66,     1.67,      0.01, 40,      7.4,      1.7
+)
+knitr::kable(invivo, caption = "In vivo fits (Table 4) and one-compartment PK (Table 3).")
+```
+
+# Validation
+
+The model is deterministic (typical-value mechanism, no between-subject
+variability, no residual error), so every check below is a solve compared
+against a known answer with a tight tolerance.
+
+## 1. Closed-form instrument test (ODE vs eqn S14)
+
+Under a constant concentration from `t = 0`, the integrated solution is eqn S14.
+The numerical solve must match it.
+
+```{r closed-form}
+mod <- readModelDb("Daryaee_2016_PT119")
+
+k4 <- 0.96; pm_ki <- 0.041; m <- 0.45; kgrowth <- 1.2; kkillmax <- 2.1
+beta <- 1 + m; N0 <- 1e6; es0 <- 0.6896552
+C <- 8 # uM (4x MIC for PT119)
+kappa <- k4 * (1 + C * pm_ki / beta)
+esss <- (k4 / beta) / kappa
+tt <- seq(0, 8, by = 0.05)
+
+sim <- rxode2::rxSolve(
+  mod, data.frame(id = 1L, time = tt, CP_PT119_UM = C, evid = 0L),
+  covsInterpolation = "locf", returnType = "data.frame"
+)
+# Eqn S14 and the es solution of eqn S11.
+N_s14 <- N0 * exp((kgrowth - kkillmax * (1 - esss)) * tt +
+  kkillmax * (es0 - esss) / kappa * (1 - exp(-kappa * tt)))
+es_s11 <- esss + (es0 - esss) * exp(-kappa * tt)
+
+stopifnot(
+  max(abs(sim$bact - N_s14) / N_s14) < 1e-5,
+  max(abs(sim$es - es_s11)) < 1e-5,
+  # es(0) is the default es0, the uninhibited equilibrium 1/beta to the
+  # rounding of the stored es0 (0.6896552).
+  abs(sim$es[1] - 1 / beta) < 1e-6
+)
+cat("ODE reproduces eqn S14 to",
+    signif(max(abs(sim$bact - N_s14) / N_s14), 2), "relative error.\n")
+```
+
+## 2. Steady-state and drug-free control
+
+With no drug (`CP_PT119_UM = 0`) the complex fraction holds at the uninhibited
+equilibrium `1/beta`, and the net growth rate is `lambda - epsilon*(1 - 1/beta)`
+(the free enzyme `[E] = 1 - [ES]` is part of the non-`ES` kill term).
+
+```{r steady-state}
+ctrl <- rxode2::rxSolve(
+  mod, data.frame(id = 1L, time = tt, CP_PT119_UM = 0, evid = 0L),
+  covsInterpolation = "locf", returnType = "data.frame"
+)
+net_rate <- (log(tail(ctrl$bact, 1)) - log(ctrl$bact[1])) / max(tt)
+stopifnot(
+  all(abs(ctrl$es - 1 / beta) < 1e-6),
+  abs(net_rate - (kgrowth - kkillmax * (1 - 1 / beta))) < 1e-6
+)
+cat("Drug-free net growth rate:", round(net_rate, 4), "/h (es held at 1/beta).\n")
+```
+
+## 3. Residence time governs the post-antibiotic effect (Fig 3)
+
+The paper's central claim is that longer `tR` gives a longer PAE. After the drug
+is removed the complex fraction recovers toward `1/beta` at rate `k4`, so a
+smaller `k4` (longer `tR = 1/k4`) keeps growth suppressed for longer. Starting
+from a common engaged state (`[ES]0 = 0.2`) and varying only `k4`, the modelled
+PAE -- the extra time to regrow 1 log10 relative to the drug-free control --
+increases monotonically with `tR`. (The 1000-fold washout dilution is a constant
+log offset that cancels in this difference.)
+
+```{r pae-tr}
+tt2 <- seq(0, 24, by = 0.01)
+# time (from t = 0) to grow 1 log10 above the starting count
+t_plus1 <- function(bact) {
+  l <- log10(bact); tg <- l[1] + 1
+  i <- which(l >= tg)[1]
+  if (is.na(i) || i == 1) return(NA_real_)
+  tt2[i - 1] + (tg - l[i - 1]) * (tt2[i] - tt2[i - 1]) / (l[i] - l[i - 1])
+}
+solve0 <- function(es_start, k4_h) {
+  rxode2::rxSolve(
+    mod, data.frame(id = 1L, time = tt2, CP_PT119_UM = 0, evid = 0L),
+    params = c(es0 = es_start, k4 = k4_h),
+    covsInterpolation = "locf", returnType = "data.frame"
+  )$bact
+}
+t_ctrl <- t_plus1(solve0(1 / beta, k4))
+pae_tr <- tibble(tR_h = c(0.1, 0.5, 1, 2, 4, 6)) |>
+  mutate(
+    k4_h = 1 / tR_h,
+    PAE_h = vapply(k4_h, function(x) t_plus1(solve0(0.2, x)) - t_ctrl, numeric(1))
+  )
+stopifnot(all(diff(pae_tr$PAE_h) > 0)) # monotone increasing in tR
+ggplot(pae_tr, aes(tR_h, PAE_h)) +
+  geom_line() + geom_point() +
+  labs(x = "Residence time tR (h)", y = "Modelled PAE (h)",
+       title = "PAE increases with drug-target residence time",
+       caption = "Mechanism behind Figure 3 of Daryaee 2016 (common [ES]0, k4 varied).")
+```
+
+For the four named inhibitors with their own in vitro parameters (and a common
+engaged `[ES]0`), the modelled PAE is in the same range as the Table 1 values and
+the longest-residence-time compound (SKTS1) outlasts the shortest (PT55).
+Compound-to-compound rank is not a clean function of `tR` alone, because
+`epsilon` and `M` differ between compounds and also shape the PAE -- SKTS1's low
+`epsilon` (0.9/h) shortens its PAE despite the longest `tR`, and the paper's own
+Figure 3 shows the same scatter (PT55 lies below the fitted line). The controlled
+`k4`-only sweep above isolates the pure residence-time effect; absolute PAE is
+not expected to match, because the paper fit a separate `[ES]0` for every drug
+concentration and those values are not tabulated.
+
+```{r pae-compounds}
+# Both control and treated solves use the compound's own parameters; only es0
+# differs (uninhibited equilibrium for the control, a common engaged 0.2 for the
+# treated regrowth phase).
+pae_one <- function(k4_h, pm_ki, m, kgrowth, kkillmax, es_start) {
+  t_plus1(
+    rxode2::rxSolve(
+      mod, data.frame(id = 1L, time = tt2, CP_PT119_UM = 0, evid = 0L),
+      params = c(es0 = es_start, k4 = k4_h, pm_ki = pm_ki, m = m,
+                 kgrowth = kgrowth, kkillmax = kkillmax),
+      covsInterpolation = "locf", returnType = "data.frame"
+    )$bact
+  )
+}
+pae_cmpd <- invitro |>
+  rowwise() |>
+  mutate(
+    PAE_model_h =
+      pae_one(k4_h, pm_ki, m, kgrowth, kkillmax, 0.2) -
+      pae_one(k4_h, pm_ki, m, kgrowth, kkillmax, 1 / (1 + m))
+  ) |>
+  ungroup()
+pt55 <- pae_cmpd$PAE_model_h[pae_cmpd$compound == "PT55"]
+skts1 <- pae_cmpd$PAE_model_h[pae_cmpd$compound == "SKTS1"]
+stopifnot(
+  all(is.finite(pae_cmpd$PAE_model_h)),
+  all(pae_cmpd$PAE_model_h > 0),
+  # longest residence time (SKTS1) outlasts the shortest (PT55)
+  skts1 > pt55
+)
+pae_cmpd |>
+  select(compound, tR_h, PAE_model_h, PAE_obs_h) |>
+  mutate(across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename("Compound" = compound, "tR (h)" = tR_h,
+                "PAE model (h)" = PAE_model_h, "PAE obs (Table 1, h)" = PAE_obs_h) |>
+  knitr::kable(caption = "Modelled vs observed PAE (common engaged [ES]0).")
+```
+
+## 4. Forward prediction: exposure and washout (Fig 4 mechanism)
+
+In predictive use the complex fraction starts uninhibited and is driven by the
+concentration covariate: PT119 is exposed for 1 h at a multiple of its MIC, then
+washed out (`CP_PT119_UM -> 0`). Higher exposures engage more enzyme and delay
+regrowth, the qualitative behaviour of Figure 4.
+
+```{r fig4}
+exposure_curve <- function(mult, mic = 2, tmax = 10) {
+  tg <- sort(unique(c(seq(0, 1, 0.01), seq(1, tmax, 0.02))))
+  cv <- ifelse(tg <= 1, mult * mic, 0)
+  s <- rxode2::rxSolve(
+    mod, data.frame(id = 1L, time = tg, CP_PT119_UM = cv, evid = 0L),
+    covsInterpolation = "locf", returnType = "data.frame"
+  )
+  tibble(time = tg, log_cfu = s$log_cfu, es = s$es, mult = factor(mult))
+}
+fig4 <- bind_rows(lapply(c(0, 1, 4, 16), exposure_curve))
+ggplot(fig4, aes(time, log_cfu, colour = mult)) +
+  geom_vline(xintercept = 1, linetype = 3) +
+  geom_line() +
+  labs(x = "Time (h)", y = "log10 CFU/mL (dilution offset omitted)",
+       colour = "x MIC",
+       title = "PT119 exposure (1 h) then washout",
+       caption = "Mechanism of Figure 4 of Daryaee 2016; curves not diluted 1000-fold.")
+```
+
+# In vivo application (Fig 5) and its limits
+
+For the in vivo prediction the covariate `CP_PT119_UM` is the free plasma
+concentration, obtained from a one-compartment PK model (Table 3) driven by a
+subcutaneous dose, and the in vivo parameter set (Table 4) is used. Reproducing
+Figure 5 quantitatively needs the free plasma concentration in uM, which
+requires each compound's molecular weight to convert the Table 3 PK (mg/kg dose,
+L/kg volume) from mg/L to uM. The molecular weights of PT55 and PT119 are
+reported in the cited primary papers (Chang 2013, Wang 2014), not in this
+article or its supplement, so the absolute in vivo scale cannot be reconstructed
+here. The structure is identical to the validated in vitro model; a user with
+the molecular weight supplies the free plasma concentration profile through
+`CP_PT119_UM` and the Table 4 parameters through `rxSolve(params = ...)`.
+
+# Assumptions and deviations
+
+- **Default parameterisation.** The packaged defaults are the PT119 in vitro PAE
+  fit (Table 2, output column). The other saFabI inhibitors (PT55, PT447, SKTS1)
+  and the in vivo fits (Table 4) are provided above as switchable parameter sets
+  (`rxSolve(params = ...)`); the maintainers chose PT119 as the default because
+  it is the long-residence-time compound carried through to the in vivo studies.
+- **`k4` units.** Table 2 reports `k4` in 1/min; the model stores it in 1/h
+  (x 60) so it is consistent with `lambda` and `epsilon`, which eqn S14 uses as
+  per-hour rate constants. The residence-time seed `tR = 1.78 h` (Table 1)
+  corresponds to the input `k4` of 0.009 /min; the fitted output is 0.016 /min.
+- **`lambda` and `epsilon` units.** Reported as "log10 /h" but used as
+  natural-base rate constants in eqn S14; reproduced as printed.
+- **Apparent inhibition constant Kappi.** Enters only through the fitted
+  combination `pm/Ki`, so it is not a separate model parameter; its value
+  (0.098 uM for PT119) is recorded in a comment in the model file.
+- **Initial complex fraction `[ES]0`.** Eqn S14 treats `[ES]0` as an explicit
+  input. The maintainers expose it as the parameter `es0`, defaulting to the
+  uninhibited equilibrium `1/(1+M)`. For the PAE regrowth phase the paper fit a
+  separate `[ES]0` per drug concentration; those values are not tabulated, so the
+  validation uses a common engaged `[ES]0` and checks the PAE *ordering* against
+  Table 1 rather than absolute values.
+- **Washout dilution.** The PAE assay dilutes 1000-fold at washout; this is a
+  constant -3 log10 offset that cancels in the PAE difference, so it is not
+  imposed as a state reset. The Figure 4 illustration therefore omits the
+  dilution offset.
+- **No carrying capacity.** Eqn S14 is a pure exponential; the model has no
+  `Bmax`-type saturation, so simulate only over the PAE window (hours).
+- **In vivo molecular weights.** Not reported on disk for PT55 and PT119; the in
+  vivo absolute concentration scale is therefore not reconstructed (see above).
+- **No correction notice** for this article was found as of 2026-12-25.

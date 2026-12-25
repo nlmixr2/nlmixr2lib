@@ -7530,6 +7530,8 @@ navbar:
         href: articles/Betts_2020_her2_adc_translation.html
       - text: "PRO95780 (Cao 2013)"
         href: articles/Cao_2013_PRO95780.html
+      - text: "PT119 (Daryaee 2016)"
+        href: articles/Daryaee_2016_saFabI.html
       - text: "Paclitaxel (He 2022)"
         href: articles/He_2022_paclitaxel.html
       - text: "Paclitaxel (Janssen 2023)"
@@ -12197,6 +12199,7 @@ articles:
   - articles/Darwish_2025a_trofinetide
   - articles/Darwish_2025b_trofinetide
   - articles/Darwish_2026_remlifanserin
+  - articles/Daryaee_2016_saFabI
   - articles/Daryani_2016_fluorouracil
   - articles/Das_2019_ceftaroline
   - articles/Daskapan_2019_darunavir
