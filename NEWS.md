@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Stadnicka 2012 toxicokinetic models for organic chemicals in fish ([doi:10.1021/es2043728](https://doi.org/10.1021/es2043728)) -- two one-compartment bioconcentration models (Arnot-Gobas, Hendriks) and species-specific PBTK models for rainbow trout and fathead minnow, driven by chemical log Kow and waterborne exposure.
+- Add Martini 2012 capsaicin 8% patch NPRS response-group mixture model ([doi:10.2147/JPR.S30406](https://doi.org/10.2147/JPR.S30406)) -- adults with painful diabetic peripheral neuropathy (registers `konset` / `koffset`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
