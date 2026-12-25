@@ -8320,6 +8320,8 @@ navbar:
         href: articles/Chi_2018_propofol.html
       - text: "Propofol (Diepstraten 2013)"
         href: articles/Diepstraten_2013_propofol.html
+      - text: "Propofol (Jun 2019)"
+        href: articles/Jun_2019_propofol.html
       - text: "Propofol (Koo 2012)"
         href: articles/Koo_2012_propofol.html
       - text: "Propofol (Przybylowski 2015)"
@@ -12944,6 +12946,7 @@ articles:
   - articles/Jullien_2006_lopinavir
   - articles/Jullien_2014_mefloquine
   - articles/Juma_2026_lumefantrine
+  - articles/Jun_2019_propofol
   - articles/Jun_2020_phenytoin
   - articles/Jung_2022_donepezil
   - articles/Jung_2023_fractal_kinetics
