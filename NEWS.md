@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wasmann 2020 posaconazole ([doi:10.1093/jac/dkz546](https://doi.org/10.1093/jac/dkz546)) -- morbidly obese adults undergoing bariatric surgery and normal-weight healthy volunteers.
+- Add Nagase 2020 gefitinib vs. carboplatin/paclitaxel NSCLC tumor growth and resistance model ([doi:10.1002/psp4.12490](https://doi.org/10.1002/psp4.12490)) -- East Asian adults with advanced non-small cell lung cancer (IPASS).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
