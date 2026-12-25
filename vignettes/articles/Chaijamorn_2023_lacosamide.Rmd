@@ -1,0 +1,533 @@
+---
+title: "Lacosamide in continuous renal replacement therapy (Chaijamorn 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lacosamide in continuous renal replacement therapy (Chaijamorn 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chaijamorn_2023_lacosamide"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Chaijamorn_2023_lacosamide"))$description`
+* Article: <https://doi.org/10.1186/s40560-023-00700-4>
+
+Chaijamorn and colleagues did not fit a model to patient data. They assembled
+a one-compartment lacosamide model for anuric critically ill adults on
+continuous renal replacement therapy (CRRT) from published inputs: body
+weight, volume of distribution per kg, non-renal clearance and a
+sieving/saturation coefficient, each given as mean +/- SD with truncation
+limits (Table 1). The CRRT transmembrane clearance is computed from the
+circuit flows. Monte Carlo simulation of 10,000 virtual patients per regimen
+(Oracle Crystal Ball) then gave the probability of target attainment (PTA)
+for a trough of 5-10 mg/L and for AUCs of 80.25-143 and 143-231 mg*h/L over
+the first 72 h. It covered continuous venovenous hemodialysis (CVVHD) and
+hemofiltration (CVVH) at effluent rates of 20, 25 and 35 mL/kg/h (Tables 2
+and 3).
+
+The model gates the CRRT clearance on `RRT_CRRT_ACTIVE` and computes it from
+the circuit flows (Methods):
+
+* CVVH, pre-dilution: `CLHF = SC x Quf x Qplasma / (Qplasma + Qreplacement)`,
+  with `Qreplacement = Quf` and `Qplasma = Qblood x (1 - hematocrit)`;
+* CVVHD: `CLHD = SA x Qd`;
+* `k = (CLNR + CLHF or CLHD) / Vd`.
+
+Effluent flow is dialysate plus ultrafiltrate, so the model takes the
+ultrafiltrate flow as `RRT_CRRT_EFFLUENT_FLOW / 60 - DFR`. For CVVH, set
+`DFR = 0` and the effluent to the ultrafiltrate flow. For CVVHD, set
+`DFR = RRT_CRRT_EFFLUENT_FLOW / 60`. The paper prescribes the effluent per kg,
+so `RRT_CRRT_EFFLUENT_FLOW` is the per-kg rate times body weight.
+
+# Population
+
+No patients were studied. The inputs came from three published lacosamide
+pharmacokinetic reports in critically ill adults on CRRT (the paper's
+references 12-14: two case reports and the seven-patient PADRE-02 CVVH study).
+Table 1 gives weight 75.40 +/- 18.40 kg (at least 40 kg), volume of
+distribution 0.61 +/- 0.12 L/kg (0.40-1.00), non-renal clearance
+16.60 +/- 6.09 mL/min (3.33-26.67) and sieving/saturation coefficient
+0.78 +/- 0.08 (0-1). Patients were assumed anuric. Every setting used a blood
+flow of 200 mL/min and a hematocrit of 30%. The sieving coefficient was used
+for CVVHD as well, because no saturation coefficient had been reported.
+
+The same information is available via
+`readModelDb("Chaijamorn_2023_lacosamide")()$population`.
+
+# Source trace
+
+| Model element | Value | Source location |
+|---|---|---|
+| `lvc` (median volume, L/kg) | log(0.5985) | Table 1 'Vd (L/kg)' 0.61 +/- 0.12; median = mean / sqrt(1 + CV^2) |
+| `lcl_nonren` (median non-renal CL, mL/min) | log(15.58) | Table 1 'CLNR (mL/min)' 16.60 +/- 6.09 |
+| `lsc_crrt` (median sieving/saturation coefficient) | log(0.7759) | Table 1 'SC/SA' 0.78 +/- 0.08 |
+| `etalvc` | 0.03797 (CV 19.7%) | Table 1, log(1 + (0.12 / 0.61)^2) |
+| `etalcl_nonren` | 0.1263 (CV 36.7%) | Table 1, log(1 + (6.09 / 16.60)^2) |
+| `etalsc_crrt` | 0.01046 (CV 10.3%) | Table 1, log(1 + (0.08 / 0.78)^2) |
+| `propSd` | fixed 0 | Monte Carlo of predicted concentrations; no residual error in the source |
+| `vc = V/kg x WT` | -- | Table 1 (Vd in L/kg) |
+| `CLHF(pre) = SC x Quf x Qplasma / (Qplasma + Qreplacement)`, `Qreplacement = Quf` | -- | Methods, second equation and its definitions |
+| `CLHD = SA x Qd` | SA taken equal to SC | Methods, first equation; preceding paragraph |
+| `Qplasma = Qblood x (1 - hematocrit)` | Qblood 200 mL/min, hematocrit 30% | Methods, text after the equations |
+| `k = (CLNR + CLHD or CLHF) / Vd` | -- | Methods, third and fourth equations |
+| Renal clearance | 0 (anuric) | Discussion, paragraph 3; Limitations (2) |
+| Effluent rates | 20, 25, 35 mL/kg/h | Methods, 'Mathematic pharmacokinetic model development' |
+| Virtual cohort truncation | WT >= 40 kg; Vd 0.40-1.00 L/kg; CLNR 3.33-26.67 mL/min; SC 0-1 | Table 1 |
+
+# Virtual cohort
+
+The paper's Table 1 inputs are drawn log-normally (the distribution choice is
+discussed under Assumptions and deviations). Draws outside the Table 1 limits
+are rejected and redrawn. The deviates are drawn with base R, so the cohort
+does not depend on the rxode2 version. They reach the model as subject-level
+`eta` columns of a `zeroRe()` solve. The same 200 virtual patients are used
+in every arm. The upper limit on non-renal clearance (26.67 mL/min, about
+1.6 SD above the mean) trims the right tail, so the simulated mean and SD of
+that input sit below the untruncated Table 1 values; truncation in Crystal
+Ball has the same effect.
+
+```{r cohort}
+mod <- readModelDb("Chaijamorn_2023_lacosamide")
+ui <- rxode2::rxode2(mod)
+th <- ui$theta
+om <- ui$omega
+
+n_sub <- 200
+
+drawCohort <- function(n, theta, omega) {
+  wt_cv <- 18.4 / 75.4
+  data.frame(
+    WT = 75.4 / sqrt(1 + wt_cv^2) * exp(sqrt(log(1 + wt_cv^2)) * stats::rnorm(n)),
+    etalvc = sqrt(omega["etalvc", "etalvc"]) * stats::rnorm(n),
+    etalcl_nonren = sqrt(omega["etalcl_nonren", "etalcl_nonren"]) * stats::rnorm(n),
+    etalsc_crrt = sqrt(omega["etalsc_crrt", "etalsc_crrt"]) * stats::rnorm(n)
+  ) |>
+    mutate(
+      v_kg = exp(theta[["lvc"]] + etalvc),
+      clnr = exp(theta[["lcl_nonren"]] + etalcl_nonren),
+      sc = exp(theta[["lsc_crrt"]] + etalsc_crrt)
+    )
+}
+
+set.seed(20231109)
+cohort <- drawCohort(4 * n_sub, th, om) |>
+  filter(
+    WT >= 40, v_kg >= 0.40, v_kg <= 1.00,
+    clnr >= 3.33, clnr <= 26.67, sc <= 1
+  ) |>
+  slice_head(n = n_sub) |>
+  mutate(id = row_number())
+stopifnot(nrow(cohort) == n_sub)
+
+cohort |>
+  summarise(across(c(WT, v_kg, clnr, sc), list(mean = mean, sd = sd))) |>
+  pivot_longer(everything(), names_to = c("variable", ".value"), names_pattern = "(.*)_(mean|sd)$") |>
+  mutate(
+    variable = c("Weight (kg)", "Volume of distribution (L/kg)", "Non-renal clearance (mL/min)", "Sieving/saturation coefficient"),
+    `Table 1` = c("75.40 +/- 18.40", "0.61 +/- 0.12", "16.60 +/- 6.09", "0.78 +/- 0.08")
+  ) |>
+  rename(Variable = variable, `Simulated mean` = mean, `Simulated SD` = sd) |>
+  knitr::kable(digits = 3, caption = "Truncated virtual cohort against the Table 1 inputs.")
+```
+
+# Simulation
+
+Six CRRT settings (CVVHD or CVVH at 20, 25 or 35 mL/kg/h) are crossed with
+the twelve distinct regimens of Tables 2 and 3. Each dose is a 30-min
+intravenous infusion (the paper does not state the infusion time) and the
+circuit runs for the whole 72 h.
+
+```{r simulate-helpers}
+settings <- tidyr::expand_grid(mode = c("CVVHD", "CVVH"), eff = c(20, 25, 35)) |>
+  mutate(setting = paste0(mode, " ", eff))
+
+regimens <- tibble::tribble(
+  ~regimen,                              ~ld, ~dose, ~tau,
+  "100 mg q8h",                          NA,  100,   8,
+  "150 mg q8h",                          NA,  150,   8,
+  "200 mg q8h",                          NA,  200,   8,
+  "250 mg q8h",                          NA,  250,   8,
+  "200 mg q12h",                         NA,  200,   12,
+  "250 mg q12h",                         NA,  250,   12,
+  "300 mg q12h",                         NA,  300,   12,
+  "300 mg LD, then 250 mg q12h",         300, 250,   12,
+  "350 mg LD, then 250 mg q12h",         350, 250,   12,
+  "200 mg LD, then 150 mg q8h",          200, 150,   8,
+  "250 mg LD, then 150 mg q8h",          250, 150,   8,
+  "250 mg LD, then 200 mg q8h",          250, 200,   8
+)
+
+t_inf <- 0.5
+
+# One id per (patient, setting); every record carries the patient's
+# covariates and etas.
+subjectCovariates <- function(cohort, settings) {
+  tidyr::expand_grid(cohort |> select(pid = id, WT, etalvc, etalcl_nonren, etalsc_crrt), settings) |>
+    mutate(
+      id = row_number(),
+      RRT_CRRT_ACTIVE = 1L,
+      RRT_CRRT_EFFLUENT_FLOW = eff * WT,
+      DFR = ifelse(mode == "CVVHD", eff * WT / 60, 0),
+      BFR = 200,
+      HCT = 30
+    )
+}
+subj <- subjectCovariates(cohort, settings)
+
+buildRegimenEvents <- function(subj, ld, dose, tau, t_end = 72, dt = 0.25) {
+  times <- seq(0, t_end - tau, by = tau)
+  amts <- rep(dose, length(times))
+  if (!is.na(ld)) amts[1] <- ld
+  doses <- tidyr::expand_grid(id = subj$id, data.frame(time = times, amt = amts)) |>
+    mutate(evid = 1L, dur = t_inf)
+  obs <- tidyr::expand_grid(id = subj$id, time = seq(0, t_end, by = dt)) |>
+    mutate(evid = 0L, amt = 0, dur = 0)
+  bind_rows(doses, obs) |>
+    mutate(cmt = "central") |>
+    left_join(subj |> select(-pid, -mode, -eff, -setting), by = "id") |>
+    arrange(id, time, desc(evid))
+}
+
+# The etas arrive as data columns, so the zeroRe() solve has no omega by
+# design; only that expected warning is muffled.
+muffleNoOmega <- function(w) {
+  if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+    invokeRestart("muffleWarning")
+  }
+}
+
+solveEvents <- function(ev) {
+  withCallingHandlers(
+    rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame"),
+    warning = muffleNoOmega
+  ) |>
+    distinct(id, time, .keep_all = TRUE)
+}
+```
+
+```{r simulate-72h}
+sim72 <- bind_rows(lapply(seq_len(nrow(regimens)), function(j) {
+  reg <- regimens[j, ]
+  solveEvents(buildRegimenEvents(subj, reg$ld, reg$dose, reg$tau)) |>
+    select(id, time, Cc) |>
+    mutate(regimen = reg$regimen)
+})) |>
+  left_join(subj |> select(id, pid, setting), by = "id")
+stopifnot(!anyNA(sim72$Cc))
+```
+
+## Concentration-time profiles
+
+The regimens recommended for the standard targets in Table 4.
+
+```{r profile-plot, fig.width = 7, fig.height = 4.5}
+table4 <- tibble::tribble(
+  ~setting,     ~regimen,
+  "CVVHD 20",   "100 mg q8h",
+  "CVVHD 25",   "150 mg q8h",
+  "CVVHD 35",   "200 mg q8h",
+  "CVVH 35",    "300 mg q12h"
+)
+sim72 |>
+  semi_join(table4, by = c("setting", "regimen")) |>
+  mutate(panel = paste0(setting, " mL/kg/h: ", regimen)) |>
+  group_by(panel, time) |>
+  summarise(p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot(aes(time, p50)) +
+  geom_rect(aes(xmin = -Inf, xmax = Inf, ymin = 5, ymax = 10), fill = "grey90", inherit.aes = FALSE) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.3) +
+  geom_line() +
+  facet_wrap(~panel) +
+  scale_x_continuous(breaks = seq(0, 72, by = 24)) +
+  labs(
+    x = "Time since first dose (h)", y = "Lacosamide (mg/L)",
+    caption = "Median and 5th-95th percentiles; grey band is the 5-10 mg/L target."
+  )
+```
+
+# PKNCA: AUC over 72 h
+
+PKNCA computes AUC~0-72~ for one regimen (150 mg q8h) in all six settings.
+The mass-balance identity `AUC0-72 = (total dose - amount at 72 h) / CL` is
+exact for this linear one-compartment model, so it checks the solve: the
+two must agree to within the trapezoid error.
+
+```{r pknca}
+conc_df <- sim72 |>
+  filter(regimen == "150 mg q8h", !is.na(Cc), abs(time * 2 - round(time * 2)) < 1e-8) |>
+  select(id, time, Cc, setting)
+dose_df <- subj |>
+  select(id, setting) |>
+  tidyr::expand_grid(time = seq(0, 64, by = 8)) |>
+  mutate(amt = 150)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_df, Cc ~ time | setting / id),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | setting + id),
+  intervals = data.frame(start = 0, end = 72, auclast = TRUE, cmax = TRUE)
+))
+nca_ind <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, setting, auc072 = PPORRES)
+
+# Mass-balance AUC from each subject's own parameters.
+mass_balance <- subj |>
+  left_join(cohort |> select(pid = id, v_kg, clnr, sc), by = "pid") |>
+  mutate(
+    q_uf = RRT_CRRT_EFFLUENT_FLOW / 60 - DFR,
+    q_plasma = BFR * (1 - HCT / 100),
+    cl = (clnr + sc * (q_uf * q_plasma / (q_plasma + q_uf) + DFR)) * 60 / 1000,
+    vc = v_kg * WT
+  ) |>
+  select(id, cl, vc) |>
+  left_join(sim72 |> filter(regimen == "150 mg q8h", time == 72) |> select(id, c72 = Cc), by = "id") |>
+  mutate(auc_mb = (9 * 150 - c72 * vc) / cl)
+
+chk <- nca_ind |>
+  left_join(mass_balance, by = "id") |>
+  mutate(pct_diff = 100 * (auc072 - auc_mb) / auc_mb)
+# Same drawn parameters on both sides: only trapezoid error separates them.
+stopifnot(all(abs(chk$pct_diff) < 1))
+
+chk |>
+  group_by(Setting = setting) |>
+  summarise(
+    `Median AUC0-72 (PKNCA)` = median(auc072),
+    `Median AUC0-72 (mass balance)` = median(auc_mb),
+    `Max abs difference (%)` = max(abs(pct_diff)),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 2, caption = "AUC0-72 for 150 mg q8h: PKNCA against the closed form.")
+```
+
+# Probability of target attainment (Tables 2 and 3)
+
+The paper reports the 'average daily' PTA over 72 h. Its AUC targets are
+read as the average daily AUC, AUC~0-72~ / 3, and its trough target as the
+steady-state trough of the maintenance regimen. Those readings reproduce the
+paper's tables; per-day AUCs and per-day troughs do not (Assumptions and
+deviations).
+
+AUC~0-72~ comes from the linear trapezoid on the 0.25-h grid (checked against
+PKNCA above). The steady-state trough comes from an `ss = 1` solve observed
+one dosing interval after the steady-state dose.
+
+```{r pta}
+auc_all <- sim72 |>
+  arrange(id, regimen, time) |>
+  group_by(id, regimen) |>
+  summarise(auc072 = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2), .groups = "drop") |>
+  left_join(subj |> select(id, setting), by = "id")
+
+maint <- regimens |> distinct(dose, tau)
+trough_ss <- bind_rows(lapply(seq_len(nrow(maint)), function(j) {
+  ev <- bind_rows(
+    subj |> transmute(id, time = 0, evid = 1L, amt = maint$dose[j], dur = t_inf, ii = maint$tau[j], ss = 1L),
+    subj |> transmute(id, time = maint$tau[j], evid = 0L, amt = 0, dur = 0, ii = 0, ss = 0L)
+  ) |>
+    mutate(cmt = "central") |>
+    left_join(subj |> select(-pid, -mode, -eff, -setting), by = "id") |>
+    arrange(id, time, desc(evid))
+  solveEvents(ev) |>
+    filter(time == maint$tau[j]) |>
+    transmute(id, dose = maint$dose[j], tau = maint$tau[j], trough = Cc)
+}))
+stopifnot(!anyNA(trough_ss$trough), nrow(trough_ss) == nrow(maint) * nrow(subj))
+
+ptaCategories <- function(x, lo, hi) {
+  c(`In TR` = mean(x >= lo & x <= hi), `Above TR` = mean(x > hi), `Below TR` = mean(x < lo)) * 100
+}
+
+sim_pta <- bind_rows(
+  auc_all |>
+    group_by(regimen, setting) |>
+    reframe(target = "AUC 80.25-143", category = names(ptaCategories(0, 0, 0)), pta = ptaCategories(auc072 / 3, 80.25, 143)),
+  auc_all |>
+    group_by(regimen, setting) |>
+    reframe(target = "AUC 143-231", category = names(ptaCategories(0, 0, 0)), pta = ptaCategories(auc072 / 3, 143, 231)),
+  trough_ss |>
+    left_join(subj |> select(id, setting), by = "id") |>
+    inner_join(regimens |> filter(is.na(ld)) |> select(regimen, dose, tau), by = c("dose", "tau")) |>
+    group_by(regimen, setting) |>
+    reframe(target = "Trough 5-10", category = names(ptaCategories(0, 0, 0)), pta = ptaCategories(trough, 5, 10))
+)
+```
+
+```{r published}
+# Tables 2 and 3, columns CVVHD 20/25/35 then CVVH 20/25/35 mL/kg/h.
+pub <- function(target, regimen, category, values) {
+  tibble::tibble(target, regimen, category, setting = settings$setting, published = values)
+}
+published <- bind_rows(
+  # Table 2, trough 5-10 mg/L
+  pub("Trough 5-10", "100 mg q8h", "In TR", c(44.22, 22.35, 3.09, 59.64, 42.60, 14.15)),
+  pub("Trough 5-10", "100 mg q8h", "Above TR", c(0.03, 0.00, 0.00, 0.07, 0.03, 0.00)),
+  pub("Trough 5-10", "100 mg q8h", "Below TR", c(55.75, 77.65, 96.91, 40.29, 57.37, 85.85)),
+  pub("Trough 5-10", "150 mg q8h", "In TR", c(88.13, 82.52, 45.86, 85.63, 91.85, 82.09)),
+  pub("Trough 5-10", "150 mg q8h", "Above TR", c(7.63, 2.39, 0.08, 13.87, 5.68, 0.48)),
+  pub("Trough 5-10", "150 mg q8h", "Below TR", c(4.24, 15.09, 54.06, 0.50, 2.47, 17.43)),
+  pub("Trough 5-10", "200 mg q12h", "In TR", c(72.90, 48.05, 11.75, 85.00, 74.10, 39.44)),
+  pub("Trough 5-10", "200 mg q12h", "Above TR", c(1.03, 0.12, 0.00, 2.38, 0.58, 0.00)),
+  pub("Trough 5-10", "200 mg q12h", "Below TR", c(26.07, 51.83, 88.25, 12.62, 25.32, 60.56)),
+  pub("Trough 5-10", "200 mg q8h", "In TR", c(56.35, 77.59, 84.56, 40.03, 57.33, 85.98)),
+  pub("Trough 5-10", "200 mg q8h", "Above TR", c(43.62, 21.82, 3.16, 59.97, 42.67, 13.73)),
+  pub("Trough 5-10", "200 mg q8h", "Below TR", c(0.03, 0.59, 12.28, 0.00, 0.00, 0.29)),
+  pub("Trough 5-10", "300 mg q12h", "In TR", c(71.52, 85.88, 67.27, 56.16, 75.02, 91.00)),
+  pub("Trough 5-10", "300 mg q12h", "Above TR", c(28.10, 10.40, 0.67, 43.84, 24.94, 5.50)),
+  pub("Trough 5-10", "300 mg q12h", "Below TR", c(0.38, 3.72, 32.06, 0.00, 0.04, 3.50)),
+  pub("Trough 5-10", "250 mg q8h", "In TR", c(19.81, 42.55, 80.58, 8.17, 18.62, 50.15)),
+  pub("Trough 5-10", "250 mg q8h", "Above TR", c(80.19, 57.44, 18.06, 91.83, 81.38, 49.85)),
+  pub("Trough 5-10", "250 mg q8h", "Below TR", c(0.00, 0.01, 1.36, 0.00, 0.00, 0.00)),
+  # Table 2, AUC 80.25-143 mg*h/L
+  pub("AUC 80.25-143", "100 mg q8h", "In TR", c(81.04, 79.08, 60.78, 79.84, 84.50, 81.45)),
+  pub("AUC 80.25-143", "100 mg q8h", "Above TR", c(11.51, 5.46, 0.80, 16.30, 8.97, 2.65)),
+  pub("AUC 80.25-143", "100 mg q8h", "Below TR", c(7.45, 15.46, 38.42, 3.86, 6.53, 15.90)),
+  pub("AUC 80.25-143", "150 mg q8h", "In TR", c(26.24, 40.16, 66.43, 16.93, 24.71, 44.99)),
+  pub("AUC 80.25-143", "150 mg q8h", "Above TR", c(73.71, 59.56, 31.99, 83.07, 75.26, 54.95)),
+  pub("AUC 80.25-143", "150 mg q8h", "Below TR", c(0.05, 0.28, 1.58, 0.00, 0.03, 0.06)),
+  pub("AUC 80.25-143", "200 mg q12h", "In TR", c(39.85, 56.79, 77.92, 30.08, 42.03, 63.17)),
+  pub("AUC 80.25-143", "200 mg q12h", "Above TR", c(59.96, 42.48, 18.35, 69.88, 57.90, 36.36)),
+  pub("AUC 80.25-143", "200 mg q12h", "Below TR", c(0.19, 0.73, 3.73, 0.04, 0.07, 0.47)),
+  pub("AUC 80.25-143", "200 mg q8h", "In TR", c(2.48, 6.06, 20.35, 1.04, 1.62, 5.47)),
+  pub("AUC 80.25-143", "200 mg q8h", "Above TR", c(97.52, 93.94, 79.65, 98.96, 98.38, 94.53)),
+  pub("AUC 80.25-143", "200 mg q8h", "Below TR", c(0.00, 0.00, 0.00, 0.00, 0.00, 0.00)),
+  pub("AUC 80.25-143", "300 mg q12h", "In TR", c(1.63, 4.56, 16.63, 0.55, 1.26, 3.71)),
+  pub("AUC 80.25-143", "300 mg q12h", "Above TR", c(98.37, 95.44, 83.34, 99.45, 98.74, 96.29)),
+  pub("AUC 80.25-143", "300 mg q12h", "Below TR", c(0.00, 0.00, 0.03, 0.00, 0.00, 0.00)),
+  pub("AUC 80.25-143", "250 mg q8h", "In TR", c(0.20, 0.44, 3.78, 0.06, 0.07, 0.26)),
+  pub("AUC 80.25-143", "250 mg q8h", "Above TR", c(99.80, 99.56, 96.22, 99.94, 99.93, 99.74)),
+  pub("AUC 80.25-143", "250 mg q8h", "Below TR", c(0.00, 0.00, 0.00, 0.00, 0.00, 0.00)),
+  # Table 3, AUC 143-231 mg*h/L
+  pub("AUC 143-231", "250 mg q12h", "In TR", c(71.90, 71.93, 52.32, 70.14, 75.49, 74.00)),
+  pub("AUC 143-231", "250 mg q12h", "Above TR", c(18.06, 9.37, 1.60, 24.64, 15.31, 5.13)),
+  pub("AUC 143-231", "250 mg q12h", "Below TR", c(10.04, 18.70, 46.08, 5.22, 9.20, 20.87)),
+  pub("AUC 143-231", "300 mg LD, then 250 mg q12h", "In TR", c(70.53, 73.44, 57.14, 64.84, 72.94, 77.09)),
+  pub("AUC 143-231", "300 mg LD, then 250 mg q12h", "Above TR", c(22.65, 11.72, 3.00, 31.80, 20.58, 7.39)),
+  pub("AUC 143-231", "300 mg LD, then 250 mg q12h", "Below TR", c(6.82, 14.84, 39.86, 3.36, 6.48, 15.52)),
+  pub("AUC 143-231", "350 mg LD, then 250 mg q12h", "In TR", c(67.16, 72.61, 63.33, 60.99, 69.98, 78.93)),
+  pub("AUC 143-231", "350 mg LD, then 250 mg q12h", "Above TR", c(28.17, 16.44, 3.88, 37.04, 25.78, 10.80)),
+  pub("AUC 143-231", "350 mg LD, then 250 mg q12h", "Below TR", c(4.67, 10.95, 32.79, 1.97, 4.24, 10.81)),
+  pub("AUC 143-231", "300 mg q12h", "In TR", c(52.28, 65.50, 72.54, 42.57, 53.62, 72.61)),
+  pub("AUC 143-231", "300 mg q12h", "Above TR", c(46.09, 29.94, 10.80, 56.88, 45.12, 23.68)),
+  pub("AUC 143-231", "300 mg q12h", "Below TR", c(1.63, 4.56, 16.66, 0.55, 1.26, 3.71)),
+  pub("AUC 143-231", "150 mg q8h", "In TR", c(67.47, 56.92, 31.77, 73.26, 70.15, 53.87)),
+  pub("AUC 143-231", "150 mg q8h", "Above TR", c(6.24, 2.64, 0.22, 9.81, 5.11, 1.08)),
+  pub("AUC 143-231", "150 mg q8h", "Below TR", c(26.29, 40.44, 68.01, 16.93, 24.74, 45.05)),
+  pub("AUC 143-231", "200 mg LD, then 150 mg q8h", "In TR", c(70.73, 62.94, 38.16, 74.21, 73.40, 61.67)),
+  pub("AUC 143-231", "200 mg LD, then 150 mg q8h", "Above TR", c(9.24, 4.11, 0.54, 13.63, 7.17, 1.74)),
+  pub("AUC 143-231", "200 mg LD, then 150 mg q8h", "Below TR", c(20.03, 32.59, 61.30, 12.16, 19.43, 36.59)),
+  pub("AUC 143-231", "250 mg LD, then 150 mg q8h", "In TR", c(73.19, 68.83, 44.87, 73.40, 76.55, 68.46)),
+  pub("AUC 143-231", "250 mg LD, then 150 mg q8h", "Above TR", c(12.71, 5.94, 0.86, 18.61, 10.58, 3.15)),
+  pub("AUC 143-231", "250 mg LD, then 150 mg q8h", "Below TR", c(14.10, 25.23, 54.27, 7.99, 12.87, 28.39)),
+  pub("AUC 143-231", "200 mg q8h", "In TR", c(57.77, 67.63, 70.65, 48.40, 58.49, 73.77)),
+  pub("AUC 143-231", "200 mg q8h", "Above TR", c(39.75, 26.31, 9.00, 50.56, 39.89, 20.76)),
+  pub("AUC 143-231", "200 mg q8h", "Below TR", c(2.48, 6.06, 20.35, 1.04, 1.62, 5.47)),
+  pub("AUC 143-231", "250 mg LD, then 200 mg q8h", "In TR", c(51.86, 64.79, 72.84, 42.07, 53.85, 70.94)),
+  pub("AUC 143-231", "250 mg LD, then 200 mg q8h", "Above TR", c(46.73, 30.92, 11.03, 57.35, 45.03, 25.26)),
+  pub("AUC 143-231", "250 mg LD, then 200 mg q8h", "Below TR", c(1.41, 4.29, 16.13, 0.58, 1.12, 3.80))
+)
+
+cmp_pta <- published |>
+  left_join(sim_pta, by = c("target", "regimen", "category", "setting")) |>
+  mutate(diff = pta - published)
+stopifnot(nrow(cmp_pta) == 378, !anyNA(cmp_pta$pta))
+```
+
+The comparison covers all 378 published cells (108 per target in Table 2,
+162 in Table 3). With 200
+virtual patients per arm, the Monte Carlo standard error of a PTA near 50% is
+about 3.5 percentage points, against the paper's 10,000.
+
+```{r pta-summary}
+cmp_pta |>
+  group_by(Target = target) |>
+  summarise(
+    Cells = n(),
+    `Median abs diff (pp)` = median(abs(diff)),
+    `90th pct abs diff (pp)` = quantile(abs(diff), 0.9),
+    `Max abs diff (pp)` = max(abs(diff)),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated against published PTA (percentage points), Tables 2 and 3.")
+
+# Structural: a mis-transcribed clearance, volume or flow shifts whole
+# columns of the tables by tens of points. Envelope: robust to which virtual
+# patients land in the tails.
+stopifnot(
+  median(abs(cmp_pta$diff)) < 3,
+  quantile(abs(cmp_pta$diff), 0.9) < 10
+)
+```
+
+```{r pta-table}
+cmp_pta |>
+  filter(category == "In TR") |>
+  mutate(cell = sprintf("%.0f (%.0f)", pta, published)) |>
+  select(target, regimen, setting, cell) |>
+  pivot_wider(names_from = setting, values_from = cell) |>
+  rename(Target = target, Regimen = regimen) |>
+  knitr::kable(caption = "PTA in the target range (%), simulated (published). Columns are CRRT modality and effluent rate (mL/kg/h).")
+```
+
+```{r pta-plot, fig.width = 7, fig.height = 5}
+cmp_pta |>
+  filter(category == "In TR") |>
+  ggplot(aes(published, pta, colour = target)) +
+  geom_abline(linetype = 2) +
+  geom_point() +
+  coord_equal(xlim = c(0, 100), ylim = c(0, 100)) +
+  labs(
+    x = "Published PTA in range (%), Tables 2 and 3",
+    y = "Simulated PTA in range (%)",
+    colour = "Target",
+    caption = "Replicates Tables 2 and 3 of Chaijamorn 2023 (in-range rows)."
+  )
+```
+
+# Assumptions and deviations
+
+* **Distribution of the Table 1 inputs.** The paper gives mean +/- SD with
+  truncation limits but does not name the distribution. Crystal Ball's
+  log-normal assumption is parameterised by the arithmetic mean and SD, and
+  log-normal draws reproduced Table 3 markedly better than normal draws
+  (root-mean-square error 1.7 versus 5.1 percentage points over its 162 cells
+  in a 20,000-patient check run while building this model; Table 2 2.3 versus
+  2.9). The model therefore stores the log-normal median,
+  `mean / sqrt(1 + CV^2)`, and the log-scale variance, `log(1 + CV^2)`.
+* **PTA definitions.** The paper reports the 'average daily PTA over 72 h'.
+  The AUC targets are reproduced when the AUC is AUC~0-72~ / 3 and the trough
+  target when it is the steady-state trough of the maintenance dose. Per-day
+  AUCs and per-day troughs averaged over the three days do not reproduce the
+  tables (for 100 mg q8h on CVVHD at 20 mL/kg/h, per-day troughs give about
+  20% in range against the published 44%; the steady-state trough gives about
+  41-49%). Both readings are inferred from the tables, not stated in the
+  paper. Two internal consistencies support them: for each regimen the
+  Table 3 'Below TR' row equals the sum of the Table 2 AUC 'In TR' and
+  'Below TR' rows, and the trough PTA does not depend on a loading dose.
+* **Correlations.** The Methods say the correlations (r^2) between weight,
+  non-renal clearance and volume of distribution were included, but their
+  values are not printed. The cohort here draws the inputs independently.
+* **Infusion time.** Not stated; 30-min infusions are used. It barely changes
+  AUC~0-72~ or the steady-state trough.
+* **Non-renal clearance.** Table 1 gives 16.60 +/- 6.09 mL/min; the Discussion
+  gives 16.31 +/- 6.09 mL/min. Table 1, the simulation-input table, is used.
+* **Effluent per kg.** The paper prescribes 20, 25 or 35 mL/kg/h. The model's
+  `RRT_CRRT_EFFLUENT_FLOW` is the absolute flow in mL/h, so the event table
+  multiplies the per-kg rate by each patient's weight.
+* **Table 5 (weight bands).** The paper does not say which regimen, setting
+  or target the weight-band risk ratios came from, so Table 5 is not
+  replicated.
+* **Not a fitted model.** The variability terms are the spread of literature
+  summaries, not between-subject variability estimated from data, and there
+  is no residual error.
