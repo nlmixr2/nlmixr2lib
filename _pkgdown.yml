@@ -646,6 +646,8 @@ navbar:
         href: articles/Silva_2024_apx3330.html
       - text: "Arginine (Brussee 2016)"
         href: articles/Brussee_2016_arginine.html
+      - text: "Aripiprazole (FDA 2007)"
+        href: articles/FDA_2007_aripiprazole.html
       - text: "Aripiprazole (Kim 2008)"
         href: articles/Kim_2008_aripiprazole.html
       - text: "Aripiprazole (Knights 2015)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2007_aripiprazole
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
