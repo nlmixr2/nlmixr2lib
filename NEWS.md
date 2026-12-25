@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Birbeck 2019 levetiracetam ([doi:10.1186/s12887-019-1766-2](https://doi.org/10.1186/s12887-019-1766-2)) -- Malawian children with acute cerebral malaria.
+- Add Qiu 2019 PF-06751979 CSF amyloid-beta indirect-response PD model ([doi:10.3233/JAD-190228](https://doi.org/10.3233/JAD-190228)) -- healthy adults and healthy older subjects.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
