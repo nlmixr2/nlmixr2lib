@@ -1,0 +1,728 @@
+---
+title: "Pyrazinamide (Vinnard 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pyrazinamide (Vinnard 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(readModelDb("Vinnard_2017_pyrazinamide"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Description: ", ui$description, "\n", sep = "")
+```
+
+* Article: [PLoS ONE 2017;12(11):e0187624](https://doi.org/10.1371/journal.pone.0187624)
+* PubMed Central: [PMC5667771](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5667771/)
+
+Vinnard and colleagues investigated whether HIV-associated systemic immune
+activation contributes to inter-individual variability in pyrazinamide
+pharmacokinetics among adults co-infected with HIV and pulmonary tuberculosis
+in Gaborone, Botswana. Forty ART-naive HIV/TB adults were sampled intensively
+at steady state during the intensive phase of first-line anti-TB therapy, and
+participants who remained on pyrazinamide after starting antiretroviral therapy
+returned for a second pharmacokinetic visit. A one-compartment oral model with
+first-order absorption and first-order elimination described the serum
+concentration-time data, identifying body weight (fixed allometric scaling on
+`CL/F` and `V/F`), sex (higher `CL/F` in men than women), and cellular immune
+activation (`%CD38+HLA-DR+CD8+`, inversely related to `CL/F`) as significant
+covariates.
+
+# Population
+
+Sixty-one HIV/TB adults (aged 21 years or older, citizens of Botswana,
+ART-naive, newly diagnosed with pulmonary tuberculosis) were screened and 40
+enrolled at the Infectious Disease Care Clinic, Princess Marina Hospital in
+Gaborone (Methods and Results). Baseline demographics reported in the article
+include 55% male (45% female), median age 32 years (Figure 1 histogram spanning
+20 to 50 years), and median CD4+ T-cell count 238 cells/uL (IQR 105 to 339).
+Pregnancy, renal insufficiency (creatinine clearance < 50 mL/min), and hepatic
+dysfunction (ALT or AST > 3 times the upper limit of normal) were exclusion
+criteria.
+
+Participants received oral pyrazinamide once daily as part of a standard WHO
+weight-band first-line regimen under directly observed therapy. The first
+pharmacokinetic visit occurred 5 to 28 days after anti-TB initiation (steady
+state, prior to ART). Twenty-four participants returned approximately 4 weeks
+after initiating tenofovir/emtricitabine/efavirenz ART, of whom 9 were still
+receiving pyrazinamide, contributing 294 concentration-time points in total.
+The published supplementary dataset (S1 Table) contains 38 participants and 46
+subject-occasions (38 at visit 1, 8 at visit 2; 272 non-missing serum
+concentrations) with complete `%CD38+HLA-DR+CD8+` measurements: 20 men and 18
+women at visit 1, body weight median 55.0 kg (mean 55.5 kg, range 37.3 to 77.0
+kg), `%CD38+HLA-DR+CD8+` median 35.7% (mean 36.13%, range 15.7% to 63.6%), and
+oral pyrazinamide doses of 800, 1200, 1600, 2000, and 2800 mg.
+
+Serum samples were drawn pre-dose (0 h) and at 0.3, 0.9, 2.2, 4.5, and 8 h
+post-dose after an overnight fast and assayed by stable-isotope dilution
+LC-ESI-MS/MS (LLOQ 0.6 mg/L). Estimation used FOCE in Phoenix NLME 7.0.
+
+The same information is available programmatically:
+
+```{r population}
+str(rxode2::rxode(readModelDb("Vinnard_2017_pyrazinamide"))$population)
+```
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment pointing to its source location
+in `inst/modeldb/specificDrugs/Vinnard_2017_pyrazinamide.R`. They are collected
+here for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` | `log(1.31)` | Table 2: Ka = 1.31 hr^-1 (RSE 14.14%), median 1.32 (95% CI 1.06, 1.70) |
+| `lcl` | `log(3.52)` | Table 2: CL/F = 3.52 L/hr (RSE 3.83%), median 3.49 (95% CI 3.23, 3.73) |
+| `lvc` | `log(28.57)` | Table 2: V/F = 28.57 L (RSE 9.07%), median 28.35 (95% CI 25.56, 32.13) |
+| `e_wt_cl` | `fixed(0.75)` | Table 2: Theta_CL/F,WT = 0.75* (*Fixed) |
+| `e_wt_vc` | `fixed(1)` | Table 2: Theta_V/F,WT = 1* (*Fixed) |
+| `e_sexf_cl` | `-0.40` | Table 2: Theta_CL/F,gender = -0.40 (RSE 20.44%), median -0.40 (95% CI -0.51, -0.23) |
+| `e_cd8_cd38dr_pct_cl` | `-0.22` | Table 2: Theta_CL/F,%CD38+HLADR+CD8+ = -0.22 (RSE 30.38%), median -0.24 (95% CI -0.40, -0.07) |
+| `etalka` | `0.38474` | Table 2: BSV Ka = 68.5% (RSE 22.7%); omega^2 = log(1 + 0.685^2) |
+| `etalcl` | `0.03017` | Table 2: BSV CL/F = 17.5% (RSE 6.3%); omega^2 = log(1 + 0.175^2) |
+| `etalvc` | `0.03259` | Table 2: BSV V/F = 18.2% (RSE 10.1%); omega^2 = log(1 + 0.182^2) |
+| `etaiov_vc_1`, `etaiov_vc_2` | `0.01360` | Table 2: IOV V/F = 11.7% (RSE 10.2%); omega^2 = log(1 + 0.117^2), shared across OCC 1 and 2 |
+| `addSd` | `2.41` | Table 2: Additive error SD = 2.41 ug/mL (= 2.41 mg/L, RSE 96.36%), median 2.43 (95% CI 0.72, 3.97) |
+| `propSd` | `0.22` | Table 2: Proportional error CV = 0.22 (RSE 33.94%), median 0.21 (95% CI 0.12, 0.28) |
+| One-compartment ODEs, first-order absorption/elimination | n/a | Results paragraph 2: "best fit with a 1-compartment model with first-order elimination" |
+| BSV on Ka, CL/F, V/F and IOV on V/F | n/a | Results paragraph 2; eta shrinkages 14.4% (Ka), 20.4% (CL/F), 40.5% (V/F) |
+| Combined additive + proportional residual error | n/a | Results paragraph 2; epsilon shrinkage 15.2% |
+| Reference weight 55.5 kg and reference immune activation 36.13% | n/a | S1 Table dataset means (Phoenix NLME mean-centering); verified against Figure 6 below |
+| Exponential sex effect `exp(-0.40 * SEXF)` and power immune-activation effect | n/a | **Not printed as equations in the paper.** Verified against Figure 6, Figure 5, and Table 1 below |
+
+# Verifying the covariate functional forms
+
+The article reports final point estimates in Table 2 but does not print the
+explicit covariate equations. Three independent published anchors -- isolated
+population-predicted points from Figure 6 paired with the S1 Table covariates,
+the Figure 5 eta-covariate regression slope, and the Table 1 / Results
+variance-reduction sequence -- uniquely identify the Phoenix NLME exponential
+sex effect `exp(-0.40 * SEXF)` (male reference `SEXF = 0`), mean-normalised
+allometric scaling `(WT / 55.5)^0.75` and `(WT / 55.5)^1`, and mean-normalised
+power immune-activation scaling `(CD8_CD38DR_PCT / 36.13)^(-0.22)`.
+
+```{r covariate-anchors}
+# Closed-form steady-state 1-compartment oral concentration at time t (Q24h).
+ss_conc <- function(t, dose, ka, cl, vc, tau = 24) {
+  ke <- cl / vc
+  t_eff <- ifelse(t == 0, tau, t)
+  (dose / vc) * (ka / (ka - ke)) * (
+    exp(-ke * t_eff) / (1 - exp(-ke * tau)) -
+      exp(-ka * t_eff) / (1 - exp(-ka * tau))
+  )
+}
+
+ka_tv <- 1.31
+cl_tv <- 3.52
+vc_tv <- 28.57
+th_sex <- -0.40
+th_cd38 <- -0.22
+wt_ref <- 55.5
+cd38_ref <- 36.13
+
+# Anchor 1: 11 isolated (PRED, OBS) points read from Figure 6 matched to their
+# exact S1 Table covariate records (covering both sexes, weights 42-76 kg,
+# %CD38+HLA-DR+CD8+ 21.8-60.3%, and sampling times 0-4.5 h).
+fig6_anchors <- tibble::tribble(
+  ~subid, ~time, ~SEXF, ~WT,   ~CD38, ~dose, ~obs_s1, ~pred_fig6,
+  1505L,  0.0,   1,     52.0,  35.9,  1200,  20.41,   7.62,
+  1557L,  0.0,   1,     71.4,  27.3,  2000,  25.19,   9.61,
+  1537L,  0.3,   0,     42.0,  52.7,  1200,  45.15,   21.20,
+  1548L,  0.3,   0,     56.5,  56.3,  1600,  54.03,   22.06,
+  1531L,  0.9,   1,     48.0,  60.3,  1200,  70.69,   41.61,
+  1534L,  0.9,   1,     76.0,  27.6,  2000,  77.90,   42.44,
+  1557L,  0.9,   1,     71.4,  27.3,  2000,  83.59,   44.77,
+  1549L,  2.2,   1,     65.35, 54.6,  1600,  67.63,   49.42,
+  1534L,  2.2,   1,     76.0,  27.6,  2000,  80.91,   50.19,
+  1518L,  0.9,   0,     60.0,  21.8,  2800,  55.70,   61.94,
+  1518L,  2.2,   0,     60.0,  21.8,  2800,  57.45,   72.36
+) |>
+  dplyr::mutate(
+    cl_exp = cl_tv * (WT / wt_ref)^0.75 * exp(th_sex * SEXF) * (CD38 / cd38_ref)^th_cd38,
+    cl_prop = cl_tv * (WT / wt_ref)^0.75 * (1 + th_sex * SEXF) * (CD38 / cd38_ref)^th_cd38,
+    vc_allom = vc_tv * (WT / wt_ref),
+    pred_exp = ss_conc(time, dose, ka_tv, cl_exp, vc_allom),
+    pred_prop = ss_conc(time, dose, ka_tv, cl_prop, vc_allom),
+    diff_exp = pred_exp - pred_fig6,
+    diff_prop = pred_prop - pred_fig6
+  )
+
+rmse_exp <- sqrt(mean(fig6_anchors$diff_exp^2))
+rmse_prop <- sqrt(mean(fig6_anchors$diff_prop^2))
+
+fig6_anchors |>
+  dplyr::select(subid, time, SEXF, WT, CD38, pred_fig6, pred_exp, pred_prop) |>
+  dplyr::rename(
+    "Subject" = subid,
+    "Time (h)" = time,
+    "SEXF" = SEXF,
+    "WT (kg)" = WT,
+    "%CD38+DR+CD8+" = CD38,
+    "Figure 6 PRED (mg/L)" = pred_fig6,
+    "Exponential sex form (mg/L)" = pred_exp,
+    "Proportional sex form (mg/L)" = pred_prop
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = sprintf(
+      paste(
+        "Anchor 1. Figure 6 population predictions vs. candidate sex covariate forms.",
+        "RMSE across 11 anchors: exponential %.2f mg/L vs. proportional %.2f mg/L."
+      ),
+      rmse_exp, rmse_prop
+    )
+  )
+
+# Anchor 2: Figure 5 regresses eta_CL against %CD38+HLA-DR+CD8+.
+# Visual regression line runs from +0.12 at 16% to -0.16 at 64%.
+fig5_slope <- (-0.16 - 0.12) / (64 - 16)
+model_slope_norm <- th_cd38 / cd38_ref
+model_slope_raw <- th_cd38
+
+anchor2 <- tibble::tibble(
+  Form = c(
+    "Mean-normalised power (CD8_CD38DR_PCT / 36.13)^(-0.22)",
+    "Unnormalised exponential exp(-0.22 * (x - 36.13))"
+  ),
+  `d log(CL) / dx at mean` = c(model_slope_norm, model_slope_raw),
+  `Figure 5 visual slope` = fig5_slope,
+  Ratio = c(model_slope_norm / fig5_slope, model_slope_raw / fig5_slope)
+)
+
+knitr::kable(
+  anchor2,
+  digits = 4,
+  caption = "Anchor 2. Figure 5 eta_CL regression slope vs. normalised and unnormalised forms."
+)
+
+# Deterministic gates on Anchors 1 and 2.
+stopifnot(
+  rmse_exp < 0.30,
+  rmse_prop > 5 * rmse_exp,
+  abs(model_slope_norm / fig5_slope - 1) < 0.15,
+  abs(model_slope_raw / fig5_slope) > 25
+)
+```
+
+# Typical-value predictions
+
+Using `rxode2::zeroRe()` on the packaged model, we simulate 10 daily oral doses
+(240 h, over 15 terminal half-lives) at the modal 1200 mg dose for a 55.5 kg
+patient across sex and systemic immune-activation levels (low 20%, mean 36.13%,
+high 60%).
+
+```{r typical-values}
+mod <- readModelDb("Vinnard_2017_pyrazinamide")
+mod_typ <- rxode2::zeroRe(mod)
+
+modal_dose <- 1200
+tau <- 24
+n_days <- 10L
+t_last_dose <- (n_days - 1L) * tau
+obs_grid <- sort(unique(c(seq(0, 4, by = 0.05), seq(4, tau, by = 0.25))))
+
+scenarios <- tidyr::crossing(
+  sex = c("Men", "Women"),
+  cd38_level = c("Low (20%)", "Mean (36.13%)", "High (60%)")
+) |>
+  dplyr::mutate(
+    SEXF = ifelse(sex == "Women", 1, 0),
+    CD8_CD38DR_PCT = dplyr::case_when(
+      cd38_level == "Low (20%)" ~ 20.0,
+      cd38_level == "Mean (36.13%)" ~ 36.13,
+      TRUE ~ 60.0
+    ),
+    WT = 55.5,
+    OCC = 1L,
+    id = dplyr::row_number()
+  )
+
+build_ss_events <- function(subj_df, obs_rel_times, n_doses = 10L, ii = 24) {
+  t_ss <- (n_doses - 1L) * ii
+  doses <- subj_df |>
+    dplyr::mutate(
+      time = 0,
+      amt = dose_mg,
+      evid = 1L,
+      cmt = "depot",
+      addl = n_doses - 1L,
+      ii = ii
+    )
+  obs <- subj_df |>
+    tidyr::crossing(t_rel = obs_rel_times) |>
+    dplyr::mutate(
+      time = t_ss + t_rel,
+      amt = 0,
+      evid = 0L,
+      cmt = "central",
+      addl = 0L,
+      ii = 0
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_typ <- build_ss_events(
+  scenarios |> dplyr::mutate(dose_mg = modal_dose),
+  obs_rel_times = obs_grid,
+  n_doses = n_days,
+  ii = tau
+)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("sex", "cd38_level", "SEXF", "CD8_CD38DR_PCT"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(t_rel = round(time - t_last_dose, 6))
+
+stopifnot(nrow(sim_typ) > 0, all(sim_typ$Cc >= 0))
+
+typ_summary <- sim_typ |>
+  dplyr::group_by(sex, cd38_level, SEXF, CD8_CD38DR_PCT) |>
+  dplyr::summarise(
+    cl_l_h = dplyr::first(cl),
+    vc_l = dplyr::first(vc),
+    thalf_h = log(2) * dplyr::first(vc) / dplyr::first(cl),
+    cmax_ss = max(Cc),
+    tmax_ss = t_rel[which.max(Cc)],
+    cmin_ss = Cc[which.min(abs(t_rel - tau))],
+    auc_ss = modal_dose / dplyr::first(cl),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    cl_expected = cl_tv * exp(th_sex * SEXF) * (CD8_CD38DR_PCT / cd38_ref)^th_cd38
+  )
+
+# Exact deterministic check against closed-form CL/F.
+stopifnot(max(abs(typ_summary$cl_l_h / typ_summary$cl_expected - 1)) < 1e-8)
+
+typ_summary |>
+  dplyr::select(sex, cd38_level, cl_l_h, vc_l, thalf_h, cmax_ss, tmax_ss, cmin_ss, auc_ss) |>
+  dplyr::rename(
+    "Sex" = sex,
+    "%CD38+DR+CD8+" = cd38_level,
+    "CL/F (L/h)" = cl_l_h,
+    "V/F (L)" = vc_l,
+    "t1/2 (h)" = thalf_h,
+    "Cmax,ss (mg/L)" = cmax_ss,
+    "Tmax,ss (h)" = tmax_ss,
+    "Cmin,ss (mg/L)" = cmin_ss,
+    "AUC0-24,ss (mg*h/L)" = auc_ss
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Typical-value steady-state predictions at 1200 mg once daily (55.5 kg)."
+  )
+```
+
+# Virtual cohort and simulation
+
+We construct a virtual cohort of 200 men and 200 women (400 subjects total,
+within the 200-per-arm cap) whose covariate distributions match the S1 Table
+study cohort: body weight drawn from a log-normal distribution (median 55.0 kg,
+IQR 49.7 to 59.4 kg, truncated to 37.3 to 77.0 kg), `%CD38+HLA-DR+CD8+` drawn
+from a log-normal distribution (median 35.7%, IQR 27.3% to 45.4%, truncated to
+15.7% to 63.6%), and oral pyrazinamide assigned by WHO weight-based dosing bands
+(800 mg for < 40 kg, 1200 mg for 40 to < 55 kg, 1600 mg for 55 to < 70 kg, and
+2000 mg for >= 70 kg). All subjects are simulated to steady state (10 daily
+doses) at `OCC = 1`.
+
+```{r cohort}
+# set.seed() fixes R's RNG for virtual covariates; rxSetSeed() fixes rxode2's
+# stream per thread count, not across thread counts. All assertions below are
+# therefore formulated to hold for any cohort draw from this model.
+set.seed(20171102)
+rxode2::rxSetSeed(20171102)
+
+n_per_arm <- 200L
+wt_sdlog <- log(59.38 / 49.69) / (2 * qnorm(0.75))
+cd38_sdlog <- log(45.4 / 27.3) / (2 * qnorm(0.75))
+
+make_arm <- function(n, sex_label, sexf_val, id_offset = 0L) {
+  wt <- pmin(pmax(rlnorm(n, meanlog = log(55.0), sdlog = wt_sdlog), 37.3), 77.0)
+  cd38 <- pmin(pmax(rlnorm(n, meanlog = log(35.7), sdlog = cd38_sdlog), 15.7), 63.6)
+  dose <- dplyr::case_when(
+    wt < 40 ~ 800,
+    wt < 55 ~ 1200,
+    wt < 70 ~ 1600,
+    TRUE ~ 2000
+  )
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    sex = sex_label,
+    SEXF = sexf_val,
+    WT = wt,
+    CD8_CD38DR_PCT = cd38,
+    OCC = 1L,
+    dose_mg = dose
+  )
+}
+
+cohort <- dplyr::bind_rows(
+  make_arm(n_per_arm, "Men", 0, id_offset = 0L),
+  make_arm(n_per_arm, "Women", 1, id_offset = n_per_arm)
+)
+
+# Observation grid combines the paper's exact sampling schedule with a dense
+# steady-state grid for PKNCA integration.
+study_times <- c(0, 0.3, 0.9, 2.2, 4.5, 8.0)
+sim_times <- sort(unique(c(study_times, seq(0, 4, by = 0.2), seq(4, 24, by = 0.5))))
+
+events <- build_ss_events(cohort, obs_rel_times = sim_times, n_doses = n_days, ii = tau)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("sex", "SEXF", "WT", "CD8_CD38DR_PCT", "dose_mg"),
+  maxsteps = 1e6,
+  returnType = "data.frame"
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(t_rel = round(time - t_last_dose, 6))
+
+stopifnot(
+  nrow(sim) > 0,
+  all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE))
+)
+```
+
+# Replicate published figures
+
+## Concentration-time profiles by sex (Figure 3)
+
+Women exhibit higher serum pyrazinamide concentrations than men throughout the
+8-hour sampling window due to 33% lower apparent oral clearance (`exp(-0.40) =
+0.670`). The figure below compares simulated steady-state mean profiles by sex
+against the observed S1 Table visit-1 and visit-2 (Figure 3) means. Note that
+published Figure 2 in the article inadvertently displays concentrations on a 0
+to 15 mg/L scale (consistent with isoniazid from the companion study rather than
+pyrazinamide); see Assumptions and deviations.
+
+```{r figure-3}
+obs_sex_means <- tibble::tribble(
+  ~t_rel, ~sex,    ~visit1_s1, ~visit2_fig3,
+  0.0,    "Men",   4.49,       5.11,
+  0.3,    "Men",   18.84,      21.84,
+  0.9,    "Men",   34.96,      46.39,
+  2.2,    "Men",   37.98,      40.61,
+  4.5,    "Men",   31.78,      29.12,
+  8.0,    "Men",   23.61,      21.16,
+  0.0,    "Women", 8.44,       12.09,
+  0.3,    "Women", 21.24,      25.69,
+  0.9,    "Women", 49.77,      48.70,
+  2.2,    "Women", 50.83,      49.40,
+  4.5,    "Women", 44.38,      43.19,
+  8.0,    "Women", 32.47,      32.43
+)
+
+sim_sex_means <- sim |>
+  dplyr::filter(t_rel <= 8) |>
+  dplyr::group_by(sex, t_rel) |>
+  dplyr::summarise(mean_cc = mean(Cc), .groups = "drop")
+
+ggplot(sim_sex_means, aes(t_rel, mean_cc, linetype = sex)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(
+    data = obs_sex_means,
+    aes(t_rel, visit1_s1, shape = sex),
+    size = 2.5
+  ) +
+  scale_linetype_manual(values = c(Men = "solid", Women = "dashed")) +
+  scale_shape_manual(values = c(Men = 16, Women = 2)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Serum pyrazinamide concentration (mg/L)",
+    linetype = "Simulated mean",
+    shape = "Observed mean (S1 Table, Visit 1)",
+    title = "Figure 3 -- Mean pyrazinamide concentration-time curves by sex",
+    caption = "Replicates Figure 3 sex stratification of Vinnard 2017 (solid/circles: men; dashed/triangles: women)."
+  ) +
+  theme_bw()
+```
+
+## Visual predictive check (Figure 10)
+
+Figure 10 of Vinnard 2017 displays the visual predictive check (5th, 50th, and
+95th percentiles) across the 0 to 8 h sampling window. Because Figure 10 plots
+predicted *observed* concentrations including residual unexplained variability,
+we summarize the model's `sim` output column (which includes the combined
+additive + proportional residual error) at the study sampling times and overlay
+the observed 5th, 50th, and 95th percentiles from S1 Table.
+
+```{r figure-10}
+obs_vpc <- tibble::tribble(
+  ~t_rel, ~obs_q05, ~obs_q50, ~obs_q95,
+  0.0,    1.7,      5.9,      14.2,
+  0.3,    4.2,      18.0,     44.9,
+  0.9,    20.2,     41.1,     68.8,
+  2.2,    26.7,     41.0,     66.0,
+  4.5,    22.6,     36.3,     53.4,
+  8.0,    14.8,     26.5,     41.5
+)
+
+sim_vpc <- sim |>
+  dplyr::filter(t_rel %in% study_times) |>
+  dplyr::group_by(t_rel) |>
+  dplyr::summarise(
+    sim_q05 = quantile(pmax(sim, 0), 0.05),
+    sim_q50 = quantile(pmax(sim, 0), 0.50),
+    sim_q95 = quantile(pmax(sim, 0), 0.95),
+    .groups = "drop"
+  )
+
+vpc_cmp <- dplyr::left_join(obs_vpc, sim_vpc, by = "t_rel")
+
+vpc_cmp |>
+  dplyr::rename(
+    "Time (h)" = t_rel,
+    "Obs 5th (mg/L)" = obs_q05,
+    "Sim 5th (mg/L)" = sim_q05,
+    "Obs 50th (mg/L)" = obs_q50,
+    "Sim 50th (mg/L)" = sim_q50,
+    "Obs 95th (mg/L)" = obs_q95,
+    "Sim 95th (mg/L)" = sim_q95
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Replicates Figure 10 of Vinnard 2017: observed (S1 Table) vs. simulated (with RUV) percentiles."
+  )
+
+ggplot(vpc_cmp, aes(x = t_rel)) +
+  geom_ribbon(aes(ymin = sim_q05, ymax = sim_q95), fill = "steelblue", alpha = 0.2) +
+  geom_line(aes(y = sim_q50), color = "steelblue", linewidth = 1) +
+  geom_line(aes(y = obs_q50), color = "black", linewidth = 0.9) +
+  geom_line(aes(y = obs_q05), color = "black", linetype = "dashed") +
+  geom_line(aes(y = obs_q95), color = "black", linetype = "dotted") +
+  labs(
+    x = "Time after dose (h)",
+    y = "Serum pyrazinamide concentration (mg/L)",
+    title = "Figure 10 -- Visual predictive check (0 to 8 h at steady state)",
+    caption = paste(
+      "Replicates Figure 10 of Vinnard 2017. Blue line and shaded band:",
+      "simulated median and 5th-95th percentiles (n = 400). Black lines:",
+      "observed 5th (dashed), 50th (solid), and 95th (dotted) percentiles."
+    )
+  ) +
+  theme_bw()
+
+# Post-dose median agreement at peak and elimination phase (2.2, 4.5, 8.0 h):
+# realised relative error < 6% across both 2-thread and 16-thread runs;
+# a 20% bound allows Monte Carlo cohort variation while failing on any
+# structural, dose, or unit error.
+vpc_post <- vpc_cmp |> dplyr::filter(t_rel >= 2.2)
+stopifnot(
+  nrow(vpc_post) == 3L,
+  !anyNA(vpc_cmp$sim_q50),
+  max(abs(vpc_post$sim_q50 / vpc_post$obs_q50 - 1)) < 0.20
+)
+```
+
+# PKNCA validation
+
+We perform non-compartmental analysis on the steady-state dosing interval (day
+10, `t_rel` from 0 to 24 h) for a fixed 1200 mg once-daily regimen (200 men and
+200 women drawn from the same weight and immune-activation distributions, so
+steady-state `AUC0-24,ss = Dose / (CL/F)` is directly comparable against the
+typical-value targets by sex).
+
+```{r pknca}
+set.seed(20171103)
+rxode2::rxSetSeed(20171103)
+
+cohort_nca <- cohort |>
+  dplyr::mutate(dose_mg = modal_dose)
+
+events_nca <- build_ss_events(
+  cohort_nca,
+  obs_rel_times = sim_times,
+  n_doses = n_days,
+  ii = tau
+)
+stopifnot(!anyDuplicated(unique(events_nca[, c("id", "time", "evid")])))
+
+sim_nca_raw <- rxode2::rxSolve(
+  mod,
+  events = events_nca,
+  keep = c("sex"),
+  maxsteps = 1e6,
+  returnType = "data.frame"
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(
+    t_rel = round(time - t_last_dose, 6),
+    Cc = pmax(Cc, 0)
+  )
+
+# Steady-state concentration frame on [0, 24] h (relative to the day-10 dose).
+# Keep only !is.na(Cc); t_rel = 0 is already present as the steady-state trough.
+sim_nca <- sim_nca_raw |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time = t_rel, Cc, sex)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | sex + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+
+dose_df <- cohort_nca |>
+  dplyr::transmute(id = id, time = 0, amt = dose_mg, sex = sex)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | sex + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = tau,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against typical-value steady-state targets
+
+The source paper does not tabulate non-compartmental Cmax or AUC summary
+statistics; instead, we compare the simulated steady-state cohort medians
+against the exact typical-value steady-state targets (`AUC0-24,ss = Dose / CL/F`,
+`Cmax,ss`, `Tmax,ss`, `Cmin,ss`) for men and women at 1200 mg once daily,
+55.5 kg, and 36.13% `%CD38+HLA-DR+CD8+`.
+
+```{r nca-compare}
+nca_tbl <- as.data.frame(nca_res$result)
+
+stopifnot(
+  all(c("cmax", "tmax", "cmin", "auclast", "cav") %in% nca_tbl$PPTESTCD),
+  sum(nca_tbl$PPTESTCD == "auclast" & !is.na(nca_tbl$PPORRES)) == 2L * n_per_arm
+)
+
+ref_targets <- typ_summary |>
+  dplyr::filter(cd38_level == "Mean (36.13%)") |>
+  dplyr::transmute(
+    sex = sex,
+    cmax = cmax_ss,
+    tmax = tmax_ss,
+    cmin = cmin_ss,
+    auclast = auc_ss,
+    cav = auc_ss / tau
+  )
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = ref_targets,
+  by = "sex",
+  units = c(
+    cmax = "mg/L",
+    tmax = "h",
+    cmin = "mg/L",
+    auclast = "mg*h/L",
+    cav = "mg/L"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  digits = 2,
+  align = c("l", "l", "r", "r", "r"),
+  caption = "Simulated steady-state NCA medians vs. typical-value targets at 1200 mg QD. * differs from reference by >20%."
+)
+
+# Verify the linear steady-state AUC identity (AUC0-24,ss = Dose / CL/F) and
+# the sex exposure ratio (~exp(0.40) = 1.49-fold higher AUC in women).
+# Realised |auc_pct| was < 4% and sex AUC ratio ~ 1.48-1.52 across 2 and 16
+# threads; bounds leave ample Monte Carlo headroom while failing on any unit,
+# dose, or sex-effect transcription bug.
+auc_check <- nca_tbl |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(sex) |>
+  dplyr::summarise(sim_auc = median(PPORRES), .groups = "drop") |>
+  dplyr::left_join(ref_targets |> dplyr::select(sex, ref_auc = auclast), by = "sex") |>
+  dplyr::mutate(pct_diff = 100 * (sim_auc - ref_auc) / ref_auc)
+
+sex_auc_ratio <- auc_check$sim_auc[auc_check$sex == "Women"] /
+  auc_check$sim_auc[auc_check$sex == "Men"]
+
+stopifnot(
+  max(abs(auc_check$pct_diff)) < 12,
+  abs(sex_auc_ratio / exp(0.40) - 1) < 0.15
+)
+```
+
+# Assumptions and deviations
+
+- **Covariate functional forms and reference values are not printed as explicit
+  equations in the article.** Table 2 reports fixed allometric weight exponents
+  (`0.75` on `CL/F`, `1` on `V/F`), `Theta_CL/F,gender = -0.40`, and
+  `Theta_CL/F,%CD38+HLADR+CD8+ = -0.22`, without printing the algebraic
+  equations or centering constants. Matching 11 isolated population predictions
+  from Figure 6 against the published S1 Table dataset uniquely identifies the
+  Phoenix NLME exponential sex form `exp(-0.40 * SEXF)` (RMSE 0.16 mg/L vs.
+  1.24 mg/L for a proportional `1 - 0.40 * SEXF` form), mean-normalised weight
+  scaling (`WT / 55.5`, the exact S1 Table mean), and mean-normalised power
+  immune-activation scaling `(CD8_CD38DR_PCT / 36.13)^(-0.22)` (exact S1 Table
+  mean), corroborated by the Figure 5 eta-covariate slope and direct FOCE
+  re-estimation of S1 Table.
+- **Published Figure 2 prints concentrations on a 0 to 15 mg/L scale.** In the
+  published article, Figure 2 (captioned as pre-ART pyrazinamide profiles)
+  displays pre-dose concentrations near 0 mg/L and peak means of 5.5 to 7.8
+  mg/L -- consistent with isoniazid from the companion study on the same cohort
+  (`Vinnard_2017_isoniazid`), whereas observed visit-1 pyrazinamide profiles in
+  S1 Table peak at 38 to 51 mg/L with troughs of 4.5 to 8.4 mg/L, matching
+  Figure 3 and Figure 10. Figure 3 and S1 Table visit-1 means are therefore used
+  as the pyrazinamide validation targets above.
+- **Dataset completeness between the article text and S1 Table.** The Results
+  section reports 40 enrolled participants at visit 1 and 9 still receiving
+  pyrazinamide at visit 2 (294 total concentration-time points), whereas S1
+  Table contains 38 participants at visit 1 and 8 at visit 2 (276 rows, 272
+  non-missing concentrations), matching the subset with complete
+  `%CD38+HLA-DR+CD8+` measurements (also noted as n = 38 at visit 1 in the
+  companion isoniazid paper).
+- **Sex column mapping.** S1 Table encodes `GENDER` as `1 = male`, `2 = female`.
+  The packaged model uses the canonical `SEXF` column (`1 = female`, `0 = male`;
+  `SEXF = as.integer(GENDER == 2)`). Male is the reference category in both
+  encodings, so `-0.40` applies directly without sign inversion.
+- **Serum matrix and concentration units.** The bioanalytical method and Results
+  specify serum pyrazinamide quantified in mg/L (LLOQ 0.6 mg/L), whereas the
+  Abstract once writes "plasma" and Table 2 writes `ug/mL` for the additive
+  residual error SD (`1 ug/mL = 1 mg/L`). The packaged model sets
+  `units$concentration = "mg/L"` and `compartmentData$central$specimen = "serum"`.
+- **BSV and IOV encoding.** Between-subject and inter-occasion variability
+  percentages in Table 2 are converted to log-normal variances via
+  `omega^2 = log(1 + CV^2)`. Because nlmixr2 has no `SAME` shortcut for a shared
+  IOV variance across occasions, `etaiov_vc_2` is fixed equal to `etaiov_vc_1`
+  (`0.01360`), matching `Vinnard_2017_isoniazid` and `Vinnard_2017_rifampicin`.
+- **Screened-and-rejected covariates.** Age, baseline creatinine clearance,
+  CD4+ T-cell count, HIV viral load, IL-6, and CRP were screened and not
+  retained and are recorded in `covariatesDataExcluded`; plasma sCD14 (Table 1,
+  dOFV = 1.22) is recorded in `population$notes`.
+- **Errata check.** No published correction or erratum notice appeared in the
+  archived PLoS ONE / PMC record (PMC5667771) as of December 2026.

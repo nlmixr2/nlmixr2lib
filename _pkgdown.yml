@@ -8390,6 +8390,8 @@ navbar:
         href: articles/Panjasawatwong_2020_antituberculosis_tbm.html
       - text: "Pyrazinamide (Rao 2021)"
         href: articles/Rao_2021_antituberculosis_critical_illness.html
+      - text: "Pyrazinamide (Vinnard 2017)"
+        href: articles/Vinnard_2017_pyrazinamide.html
       - text: "Pyrazinamide (Wijk 2024)"
         href: articles/Wijk_2024_first_line_tb_drugs.html
       - text: "Pyrazinamide human fromMouse pbpk (Karakitsios 2024)"
@@ -14686,6 +14688,7 @@ articles:
   - articles/Viberg_2012_AZD6088_rat
   - articles/Vicente_2026_infliximab
   - articles/Vinnard_2017_isoniazid
+  - articles/Vinnard_2017_pyrazinamide
   - articles/Vinnard_2017_rifampicin
   - articles/Visscher_2025_parathyroidHormone
   - articles/Volkova_2023_lipidLowering_mace_mbma
