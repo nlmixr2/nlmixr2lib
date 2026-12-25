@@ -1,0 +1,675 @@
+---
+title: "Ethanol PBPK (Huynh-Delerme 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ethanol PBPK (Huynh-Delerme 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(nlmixr2lib::readModelDb("HuynhDelerme_2012_ethanol_pbpk"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Article: <https://doi.org/10.1155/2012/959070>\n")
+cat("* Open-access full text (PMC): <https://pmc.ncbi.nlm.nih.gov/articles/PMC3345231/>\n")
+```
+
+* Description: `r ui$description`
+
+Huynh-Delerme et al. (2012) evaluated an occupational case report submitted to
+the French Health Products Safety Agency (Afssaps) of acute pancreatitis in a
+46-year-old teaching nurse following two successive days of ethanol-based hand
+sanitizer (EBHS) demonstrations in a classroom with defective mechanical
+ventilation. The authors first estimated classroom air ethanol concentrations
+with a spatially well-mixed indoor air model (AIHA software) and then drove a
+five-tissue blood-flow-limited inhalation PBPK model in ACSLX (adapted from
+Pastino et al. 1997 and Schlouch and Tardif 1999) to predict blood ethanol
+concentrations. Because the predicted peak blood ethanol level (5.9 mg/L in
+Table 2) remained within the endogenous blood ethanol range of nondrinkers
+(0-35 mg/L, mean 1.1 mg/L; Al-Awadhi et al. 2004), the authors concluded that
+inhalation exposure from EBHS use was unlikely to cause acute pancreatitis.
+
+## Structure
+
+Five flow-limited, well-mixed tissue compartments carry ethanol mass in mg
+(`a_fat`, `a_liver`, `a_rapidly_perfused`, `a_slowly_perfused`, `a_brain`),
+totalling 91% of body weight (Table 1; the remaining 9% represents poorly
+perfused bone and structural tissue). Blood is not carried as an explicit ODE
+state: returning venous blood is the flow-weighted mix of the five tissue
+effluents,
+
+$$C_V = \frac{\sum_i Q_i \, C_{v,i}}{Q_C}, \qquad C_{v,i} = \frac{A_i}{V_i \, P_{i:\text{blood}}}, \qquad P_{i:\text{blood}} = \frac{P_{i:\text{air}}}{P_{\text{blood:air}}},$$
+
+and arterial blood is the instantaneous steady-state alveolar gas-exchange
+balance coupling cardiac output $Q_C$, alveolar ventilation $Q_P$, fractional
+airway uptake $f_{\text{abs}} = 0.62$, blood:air partition coefficient $P_B$,
+and inspired air concentration $C_I = \text{conc\_air\_mgm3} / 1000$ (mg/L):
+
+$$C_A = \frac{Q_C \, C_V + Q_P \, f_{\text{abs}} \, C_I}{Q_C + Q_P / P_B}, \qquad C_{\text{exh}} = \frac{C_A}{P_B}.$$
+
+Hepatic elimination follows saturable Michaelis-Menten kinetics on the liver
+venous-effluent concentration, $R_{\text{met}} = V_{\max} \, C_{v,\text{liver}} / (K_m + C_{v,\text{liver}})$.
+Three cumulative accumulator states (`a_metabolized`, `a_inhaled`, `a_exhaled`)
+track mass balance closure. Inhalation exposure enters via `conc_air_mgm3`
+(mg/m^3), either as a constant parameter via `rxSolve(params = ...)` or as a
+time-varying column in the event table (`covsInterpolation = "locf"`), with no
+dosing records (`evid = 1`).
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- ui$population
+tibble::tibble(
+  Field = names(pop),
+  Value = vapply(pop, function(x) paste(format(x), collapse = "; "), character(1))
+) |>
+  knitr::kable(caption = "Population metadata carried by the model file.")
+```
+
+This is a forward deterministic exposure evaluation, not a population fit
+(`n_subjects = 0`, `n_studies = 0`). No individual blood ethanol data were
+collected from the index case (a 46-year-old female teaching nurse); the PBPK
+model uses a 70 kg reference adult with literature physiological parameters
+(US EPA 2006), rat ethanol tissue:air partition coefficients (Pastino et al.
+1997), and human hepatic metabolic constants (Schlouch and Tardif 1999), all
+tabulated in Table 1. Accordingly, every parameter is wrapped in `fixed()` in
+`ini()` and the model carries no between-subject variability and no residual
+error.
+
+# Source trace
+
+Every `ini()` parameter in
+`inst/modeldb/specificDrugs/HuynhDelerme_2012_ethanol_pbpk.R` carries an in-file
+trailing comment tracing its value to Table 1 of Huynh-Delerme et al. (2012).
+
+| Parameter / equation | Value | Units | Source location |
+|---|---|---|---|
+| `WT` (covariate) | 70 (reference) | kg | Table 1, Body weight |
+| `qc_per_kg` | 18 | L/h/kg^0.75 | Table 1, Cardiac output (L/h/kg)^0.75 |
+| `qp_per_kg` | 18 | L/h/kg^0.75 | Table 1, Alveolar ventilation (L/h/kg)^0.75 |
+| `e_wt_flow` | 0.75 | unitless | Table 1, allometric exponent on flows and Vmax |
+| `f_abs` | 0.62 | fraction | Table 1, Absorbed fraction (Section 2.3 notes 55-62%) |
+| `fq_fat` | 0.05 | fraction | Table 1, Fraction of cardiac output -- Fat |
+| `fq_liver` | 0.25 | fraction | Table 1, Fraction of cardiac output -- Liver |
+| `fq_rapidly_perfused` | 0.39 | fraction | Table 1, Fraction of cardiac output -- Rapidly perfused |
+| `fq_slowly_perfused` | 0.19 | fraction | Table 1, Fraction of cardiac output -- Slowly perfused |
+| `fq_brain` | 0.12 | fraction | Table 1, Fraction of cardiac output -- Brain (total = 1.00) |
+| `fv_fat` | 0.213 | fraction | Table 1, Fraction of body volume -- Fat |
+| `fv_liver` | 0.0257 | fraction | Table 1, Fraction of body volume -- Liver |
+| `fv_rapidly_perfused` | 0.0443 | fraction | Table 1, Fraction of body volume -- Rapidly perfused |
+| `fv_slowly_perfused` | 0.607 | fraction | Table 1, Fraction of body volume -- Slowly perfused |
+| `fv_brain` | 0.02 | fraction | Table 1, Fraction of body volume -- Brain (total = 0.91) |
+| `pc_blood_air` | 2280 | unitless | Table 1, Blood:air partition coefficient |
+| `pc_fat_air` | 226 | unitless | Table 1, Fat:air partition coefficient |
+| `pc_liver_air` | 1730 | unitless | Table 1, Liver:air partition coefficient |
+| `pc_rapidly_perfused_air` | 2030 | unitless | Table 1, Rapidly perfused:air partition coefficient |
+| `pc_slowly_perfused_air` | 1710 | unitless | Table 1, Slowly perfused:air partition coefficient |
+| `pc_brain_air` | 1870 | unitless | Table 1, Brain:air partition coefficient |
+| `vmax_per_kg` | 359.5 | mg/h/kg^0.75 | Table 1, Liver metabolism rate (mg/h/kg)^0.75 |
+| `km` | 82.1 | mg/L | Table 1, Liver affinity constant (mg/L) |
+| `conc_air_mgm3` | 0 (default) | mg/m^3 | Section 3.1 / Figure 2 / Table 2 exposure driver |
+| `d/dt(a_fat)`, `a_rapidly_perfused`, `a_slowly_perfused`, `a_brain` | `q_i * (c_arterial - cv_i)` | mg/h | Section 2.3 & Figure 1 (flow-limited mass balance; Pastino et al. 1997) |
+| `d/dt(a_liver)` | `q_liver * (c_arterial - cv_liver) - r_metab` | mg/h | Section 2.3 & Figure 1 (hepatic Michaelis-Menten elimination) |
+| `c_arterial`, `c_venous` | steady-state alveolar & venous mixing | mg/L | Section 2.3 & Figure 1 (Pastino et al. 1997 / Ramsey-Andersen) |
+
+## Dimensional analysis
+
+Every ODE right-hand side and derived rate is dimensionally consistent in mg, L,
+and h (tissue density assumed 1 kg/L, standard for Ramsey-Andersen PBPK models):
+
+| Quantity | Formula | Units |
+|---|---|---|
+| `qc`, `qp`, `q_i` | `qc_per_kg * WT^0.75`, `fq_i * qc` | `(L/h/kg^0.75) * kg^0.75 = L/h` |
+| `v_i` | `fv_i * WT` | `L` (at 1 kg/L) |
+| `vmax` | `vmax_per_kg * WT^0.75` | `(mg/h/kg^0.75) * kg^0.75 = mg/h` |
+| `ci` | `conc_air_mgm3 / 1000` | `(mg/m^3) / (1000 L/m^3) = mg/L` |
+| `pc_i` | `pc_i_air / pc_blood_air` | `unitless` (tissue:blood) |
+| `c_i`, `cv_i` | `a_i / v_i`, `c_i / pc_i` | `mg / L = mg/L` |
+| `c_venous`, `c_arterial`, `c_alveolar` | flow-weighted / alveolar balance | `mg/L` |
+| `r_metab` | `vmax * cv_liver / (km + cv_liver)` | `(mg/h) * (mg/L) / (mg/L) = mg/h` |
+| `d/dt(a_i)` | `q_i * (c_arterial - cv_i) [- r_metab]` | `(L/h) * (mg/L) = mg/h` |
+| `d/dt(a_inhaled)`, `d/dt(a_exhaled)` | `qp * f_abs * ci`, `qp * c_alveolar` | `(L/h) * (mg/L) = mg/h` |
+
+# Replicating Figure 2 (classroom air ethanol exposure)
+
+Sections 2.1, 2.2, and 3.1 compute classroom air ethanol concentrations for a
+worst-case well-mixed room of volume $V = 116\text{ m}^3$ with defective
+ventilation $Q_{\text{vent}} = 0.08\text{ m}^3/\text{min} = 4.8\text{ m}^3/\text{h}$
+($k_{\text{vent}} = Q_{\text{vent}} / V = 0.04138\text{ h}^{-1}$). Thirty
+simultaneous hand rubbings (3 mL EBHS at 70% ethanol, density 0.8 g/mL) release
+50.4 g ethanol ($\Delta C = 434.5\text{ mg/m}^3$) at 0, 3, and 6 h on Day 1 and
+24, 27, and 30 h on Day 2. The chunk below reproduces both the continuous AIHA
+decay profile (Figure 2a and 2b) and the piecewise interval means used as inputs
+to Table 2.
+
+```{r figure-2}
+v_room <- 116         # m^3 (Section 2.1)
+q_vent <- 0.08 * 60   # m^3/h (Section 2.2: 0.08 m^3/min)
+k_vent <- q_vent / v_room
+pulse_mgm3 <- 50.4 * 1000 / v_room  # 50.4 g in 116 m^3 = 434.5 mg/m^3 (Section 3.1)
+pulse_times <- c(0, 3, 6, 24, 27, 30)
+
+aiha_conc <- function(t) {
+  vapply(t, function(ti) {
+    active <- pulse_times[pulse_times <= ti]
+    if (length(active) == 0L) return(0)
+    sum(pulse_mgm3 * exp(-k_vent * (ti - active)))
+  }, numeric(1))
+}
+
+# Replicate Figure 2(a) Day 1 (0-8 h) and Figure 2(b) Day 2 (24-32 h, shown as 0-8 h)
+fig2_grid <- dplyr::bind_rows(
+  tibble::tibble(day = "Day 1 (Figure 2a)", t_day = seq(0, 8, by = 0.05), t_abs = t_day),
+  tibble::tibble(day = "Day 2 (Figure 2b)", t_day = seq(0, 8, by = 0.05), t_abs = 24 + t_day)
+) |>
+  dplyr::mutate(
+    conc_aiha = aiha_conc(t_abs),
+    conc_step = dplyr::case_when(
+      day == "Day 1 (Figure 2a)" & t_day < 3 ~ 408,
+      day == "Day 1 (Figure 2a)" & t_day < 6 ~ 768,
+      day == "Day 1 (Figure 2a)" ~ 1108,
+      day == "Day 2 (Figure 2b)" & t_day < 3 ~ 924,
+      day == "Day 2 (Figure 2b)" & t_day < 6 ~ 1224,
+      TRUE ~ 1518
+    )
+  )
+
+ggplot(fig2_grid, aes(t_day, conc_aiha)) +
+  geom_line(linewidth = 0.9, colour = "#2b6cb0") +
+  geom_step(aes(y = conc_step), linetype = "dashed", colour = "#c53030", linewidth = 0.7) +
+  facet_wrap(~day, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time within work shift (h)",
+    y = "Classroom air ethanol concentration (mg/m^3)",
+    title = "Figure 2 -- Classroom ethanol air concentration (AIHA well-mixed model)",
+    subtitle = "Solid blue: continuous well-mixed decay; dashed red: piecewise interval means (Table 2)",
+    caption = "Replicates Figures 2(a) and 2(b) of Huynh-Delerme et al. (2012)."
+  ) +
+  theme_minimal()
+```
+
+```{r figure-2-check}
+# Compare well-mixed room peaks and interval means against Section 3.1 / Figure 2
+intervals_spec <- tibble::tribble(
+  ~day,    ~t0, ~t1, ~pub_peak_gm3, ~pub_mean_mgm3,
+  "Day 1",   0,   3,          0.43,            408,
+  "Day 1",   3,   6,          0.81,            768,
+  "Day 1",   6,   8,          1.15,           1108,
+  "Day 2",  24,  27,          0.97,            924,
+  "Day 2",  27,  30,          1.23,           1224,
+  "Day 2",  30,  32,          1.58,           1518
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    calc_peak_gm3 = aiha_conc(t0) / 1000,
+    calc_mean_mgm3 = mean(aiha_conc(seq(t0, t1, length.out = 601))),
+    mean_pct_diff = 100 * (calc_mean_mgm3 - pub_mean_mgm3) / pub_mean_mgm3
+  ) |>
+  dplyr::ungroup()
+
+intervals_spec |>
+  dplyr::rename(
+    "Day" = day,
+    "Start (h)" = t0,
+    "End (h)" = t1,
+    "Published peak (g/m^3)" = pub_peak_gm3,
+    "Calculated peak (g/m^3)" = calc_peak_gm3,
+    "Published mean (mg/m^3)" = pub_mean_mgm3,
+    "Calculated mean (mg/m^3)" = calc_mean_mgm3,
+    "Mean % diff" = mean_pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Well-mixed room exposure profile vs Section 3.1 / Figure 2.")
+```
+
+```{r figure-2-assert, echo = FALSE}
+stopifnot(nrow(intervals_spec) == 6L)
+stopifnot(all(abs(intervals_spec$mean_pct_diff) < 5))
+```
+
+# Simulation and replicating Table 2
+
+In the packaged model, inhalation air concentration enters through
+`conc_air_mgm3`. To simulate the two-day classroom schedule of Table 2, we build
+an event table with observation rows on the `a_liver` ODE state (`evid = 0`, no
+dosing records), `WT = 70` kg, and `conc_air_mgm3` following the six published
+piecewise-constant exposure steps (`408`, `768`, `1108` mg/m^3 on Day 1 hours
+0-8; `0` overnight hours 8-24; `924`, `1224`, `1518` mg/m^3 on Day 2 hours
+24-32; `0` post-shift hours 32-48). The event table is constructed for
+last-observation-carried-forward (`covsInterpolation = "locf"`).
+
+```{r simulate}
+mod <- nlmixr2lib::readModelDb("HuynhDelerme_2012_ethanol_pbpk")
+
+make_classroom_events <- function(dt = 0.05, wt = 70, mode = c("step", "aiha")) {
+  mode <- match.arg(mode)
+  times <- sort(unique(c(seq(0, 48, by = dt), 0, 3, 6, 8, 24, 27, 30, 32, 48)))
+  if (mode == "step") {
+    c_air <- dplyr::case_when(
+      times < 3 ~ 408,
+      times < 6 ~ 768,
+      times < 8 ~ 1108,
+      times < 24 ~ 0,
+      times < 27 ~ 924,
+      times < 30 ~ 1224,
+      times < 32 ~ 1518,
+      TRUE ~ 0
+    )
+  } else {
+    c_air <- ifelse((times >= 8 & times < 24) | times >= 32, 0, aiha_conc(times))
+  }
+  data.frame(
+    id = 1L,
+    time = times,
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "a_liver",
+    WT = wt,
+    conc_air_mgm3 = c_air
+  )
+}
+
+solve_pbpk <- function(ev, params = NULL) {
+  out <- if (is.null(params)) {
+    rxode2::rxSolve(
+      mod, events = ev,
+      covsInterpolation = "locf",
+      rtol = 1e-8, atol = 1e-10,
+      returnType = "data.frame"
+    )
+  } else {
+    rxode2::rxSolve(
+      mod, events = ev,
+      params = params,
+      covsInterpolation = "locf",
+      rtol = 1e-8, atol = 1e-10,
+      returnType = "data.frame"
+    )
+  }
+  if (is.null(out$id)) out$id <- 1L
+  out
+}
+
+ev_step <- make_classroom_events(dt = 0.05, wt = 70, mode = "step")
+sim_table1 <- solve_pbpk(ev_step)
+
+# Sensitivity: f_abs = 0.55 (lower bound of Section 2.3's 55-62% airway uptake range)
+sim_f55 <- solve_pbpk(ev_step, params = c(f_abs = 0.55))
+
+# Sensitivity: continuous AIHA exponential decay profile with Table 1 f_abs = 0.62
+ev_aiha <- make_classroom_events(dt = 0.05, wt = 70, mode = "aiha")
+sim_aiha <- solve_pbpk(ev_aiha)
+```
+
+```{r blood-profile-plot}
+table2_pub <- tibble::tribble(
+  ~day,    ~time, ~BECP_pub,
+  "Day 1",     0,      0.00,
+  "Day 1",     8,      4.21,
+  "Day 2",    24,      0.00,
+  "Day 2",    32,      5.90
+)
+
+plot_df <- dplyr::bind_rows(
+  sim_table1 |> dplyr::transmute(time, conc = Cc, series = "Venous blood Cc (Table 1, f_abs = 0.62)"),
+  sim_table1 |> dplyr::transmute(time, conc = Carterial, series = "Arterial blood (Table 1, f_abs = 0.62)"),
+  sim_f55 |> dplyr::transmute(time, conc = Cc, series = "Venous blood Cc (sensitivity, f_abs = 0.55)")
+)
+
+ggplot(plot_df, aes(time, conc, colour = series, linetype = series)) +
+  geom_line(linewidth = 0.85) +
+  geom_point(
+    data = table2_pub,
+    aes(x = time, y = BECP_pub),
+    inherit.aes = FALSE,
+    size = 3, shape = 16, colour = "#111111"
+  ) +
+  scale_linetype_manual(values = c("dashed", "solid", "dotted")) +
+  labs(
+    x = "Time (h)",
+    y = "Blood ethanol concentration (mg/L)",
+    colour = NULL, linetype = NULL,
+    title = "Predicted blood ethanol over the two-day classroom EBHS scenario",
+    subtitle = "Black circles: Table 2 published BECP values (0.00, 4.21, 0.00, 5.9 mg/L)",
+    caption = "Replicates Table 2 of Huynh-Delerme et al. (2012); endogenous human range is 0-35 mg/L."
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(ncol = 1))
+```
+
+```{r table-2-compare}
+at_time <- function(df, t_target, col = "Cc") {
+  df[[col]][which.min(abs(df$time - t_target))]
+}
+
+table2_cmp <- table2_pub |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    Cc_table1 = at_time(sim_table1, time, "Cc"),
+    pct_diff_table1 = if (BECP_pub > 0) 100 * (Cc_table1 - BECP_pub) / BECP_pub else NA_real_,
+    Cc_aiha = at_time(sim_aiha, time, "Cc"),
+    Cc_f55 = at_time(sim_f55, time, "Cc"),
+    pct_diff_f55 = if (BECP_pub > 0) 100 * (Cc_f55 - BECP_pub) / BECP_pub else NA_real_
+  ) |>
+  dplyr::ungroup()
+
+table2_cmp |>
+  dplyr::rename(
+    "Day" = day,
+    "Time (h)" = time,
+    "Published BECP (mg/L)" = BECP_pub,
+    "Simulated Cc, f_abs=0.62 (mg/L)" = Cc_table1,
+    "% diff (f_abs=0.62)" = pct_diff_table1,
+    "Simulated Cc, continuous AIHA (mg/L)" = Cc_aiha,
+    "Simulated Cc, f_abs=0.55 (mg/L)" = Cc_f55,
+    "% diff (f_abs=0.55)" = pct_diff_f55
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Comparison of simulated blood ethanol concentrations against Table 2 of Huynh-Delerme et al. (2012)."
+  )
+```
+
+```{r table-2-assert, echo = FALSE}
+# Pre-shift baseline (t = 0) and overnight washout (t = 24) match 0.00 mg/L
+stopifnot(abs(table2_cmp$Cc_table1[table2_cmp$time == 0]) < 1e-10)
+stopifnot(abs(table2_cmp$Cc_table1[table2_cmp$time == 24]) < 1e-4)
+
+# End-of-shift peaks with verbatim Table 1 parameters (f_abs = 0.62) are within 15%
+# of Table 2 (4.78 vs 4.21 mg/L, +13.4%; 6.68 vs 5.90 mg/L, +13.3%)
+peaks_pub <- table2_cmp |> dplyr::filter(BECP_pub > 0)
+stopifnot(nrow(peaks_pub) == 2L)
+stopifnot(all(abs(peaks_pub$pct_diff_table1) < 15))
+
+# Day 2 / Day 1 peak ratio agrees to within 0.5% (1.400 vs 1.401)
+ratio_sim <- peaks_pub$Cc_table1[2] / peaks_pub$Cc_table1[1]
+ratio_pub <- peaks_pub$BECP_pub[2] / peaks_pub$BECP_pub[1]
+stopifnot(abs(ratio_sim / ratio_pub - 1) < 0.005)
+
+# Sensitivity at f_abs = 0.55 (Section 2.3 lower bound) agrees to within 1%
+stopifnot(all(abs(peaks_pub$pct_diff_f55) < 1))
+```
+
+With the verbatim Table 1 parameters (`f_abs = 0.62`), simulated mixed venous
+blood ethanol reproduces baseline (`0.00 mg/L` at 0 h), complete overnight
+washout (`< 0.0001 mg/L` at 24 h), and the exact Day 2 / Day 1 peak ratio
+(`1.400` vs `1.401`, `-0.1%`). The absolute peak levels sit `+13.4%` (`4.78` vs
+`4.21 mg/L` on Day 1) and `+13.3%` (`6.68` vs `5.9 mg/L` on Day 2) above Table
+2, well within the 20% validation tolerance and well inside the endogenous
+nondrinker range (0-35 mg/L), preserving the paper's toxicological conclusion.
+Notably, setting `f_abs = 0.55` (the lower bound of the 55-62% airway uptake
+range quoted in Section 2.3) gives `4.23` and `5.91 mg/L` (`+0.4%` and `+0.2%`
+relative to Table 2); see Assumptions and deviations.
+
+# Structural validation
+
+## Mass balance, flow balance, and volume balance
+
+For every tissue compartment, mass entering via arterial blood minus venous
+effluent and hepatic metabolism must equal net ethanol absorbed across the
+airways (`Ainhaled_net = a_inhaled - a_exhaled`). In addition, Table 1's
+cardiac-output fractions must sum to `1.00` and tissue-volume fractions to
+`0.91`.
+
+```{r structural-checks}
+tail_row <- sim_table1[nrow(sim_table1), ]
+mb_rel_err <- abs(tail_row$Amass - tail_row$Ainhaled_net) / tail_row$Ainhaled_net
+
+# Clean-air steady-state hold (conc_air_mgm3 = 0)
+ev_zero <- data.frame(
+  id = 1L, time = seq(0, 24, by = 1), evid = 0L,
+  amt = NA_real_, cmt = "a_liver", WT = 70, conc_air_mgm3 = 0
+)
+sim_zero <- solve_pbpk(ev_zero)
+
+# Flow and volume balance from ini()
+theta <- ui$theta
+fq_sum <- sum(theta[c("fq_fat", "fq_liver", "fq_rapidly_perfused", "fq_slowly_perfused", "fq_brain")])
+fv_sum <- sum(theta[c("fv_fat", "fv_liver", "fv_rapidly_perfused", "fv_slowly_perfused", "fv_brain")])
+
+tibble::tibble(
+  Check = c(
+    "Total mass in body + metabolised at 48 h (Amass, mg)",
+    "Net ethanol absorbed via airways at 48 h (Ainhaled_net, mg)",
+    "Relative mass-balance closure error",
+    "Sum of cardiac-output fractions (Table 1: 1.00)",
+    "Sum of tissue-volume fractions (Table 1: 0.91)",
+    "Max |Cc| under clean air over 24 h (mg/L)"
+  ),
+  Value = c(
+    tail_row$Amass,
+    tail_row$Ainhaled_net,
+    mb_rel_err,
+    fq_sum,
+    fv_sum,
+    max(abs(sim_zero$Cc))
+  )
+) |>
+  knitr::kable(digits = 8, caption = "Mass-balance, physiological-balance, and zero-exposure checks.")
+```
+
+```{r structural-assert, echo = FALSE}
+stopifnot(tail_row$Amass > 0)
+stopifnot(mb_rel_err < 1e-6)
+stopifnot(abs(fq_sum - 1.00) < 1e-12)
+stopifnot(abs(fv_sum - 0.91) < 1e-12)
+stopifnot(max(abs(sim_zero$Cc)) < 1e-12)
+```
+
+## Saturable Michaelis-Menten metabolism and weight scaling
+
+Because hepatic ethanol metabolism has $K_m = 82.1\text{ mg/L}$, classroom air
+concentrations (408-1518 mg/m^3) keep liver venous concentrations far below
+$K_m$ (first-order regime), whereas high occupational/experimental exposures
+approach saturation and produce supra-proportional blood concentrations.
+Meanwhile, because cardiac output, alveolar ventilation, and $V_{\max}$ share
+the same 0.75 allometric exponent on body weight `WT`, steady-state blood
+ethanol concentration is nearly invariant to adult body weight (e.g., 60 kg vs
+70 kg).
+
+```{r saturation-and-wt}
+run_const <- function(c_air_mgm3, wt = 70, tmax = 8) {
+  ev <- data.frame(
+    id = 1L,
+    time = seq(0, tmax, by = 0.05),
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "a_liver",
+    WT = wt,
+    conc_air_mgm3 = c_air_mgm3
+  )
+  solve_pbpk(ev)
+}
+
+sat_tbl <- tibble::tibble(air_mgm3 = c(500, 1500, 5000, 15000, 30000)) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    .s = list(run_const(air_mgm3, wt = 70, tmax = 8)),
+    Cc_8h = .s$Cc[nrow(.s)],
+    CVL_8h = .s$cv_liver[nrow(.s)],
+    frac_vmax = max(.s$r_metab) / .s$vmax[1],
+    Cc_per_g_m3 = Cc_8h / (air_mgm3 / 1000)
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::select(air_mgm3, Cc_8h, Cc_per_g_m3, CVL_8h, frac_vmax)
+
+sat_tbl |>
+  dplyr::rename(
+    "Air ethanol (mg/m^3)" = air_mgm3,
+    "Venous Cc at 8 h (mg/L)" = Cc_8h,
+    "Cc per g/m^3" = Cc_per_g_m3,
+    "Liver effluent CVL (mg/L)" = CVL_8h,
+    "Hepatic rate / Vmax" = frac_vmax
+  ) |>
+  knitr::kable(digits = 4, caption = "Transition from first-order to saturable hepatic ethanol elimination.")
+
+# Body weight sensitivity (60 kg female vs 70 kg reference adult) on Day 2 peak
+sim_wt60 <- solve_pbpk(make_classroom_events(dt = 0.05, wt = 60, mode = "step"))
+wt_cmp <- tibble::tibble(
+  WT_kg = c(60, 70),
+  Day1_8h_mgL = c(at_time(sim_wt60, 8), at_time(sim_table1, 8)),
+  Day2_32h_mgL = c(at_time(sim_wt60, 32), at_time(sim_table1, 32))
+)
+wt_cmp |>
+  dplyr::rename(
+    "Body weight (kg)" = WT_kg,
+    "Day 1, 8 h Cc (mg/L)" = Day1_8h_mgL,
+    "Day 2, 32 h Cc (mg/L)" = Day2_32h_mgL
+  ) |>
+  knitr::kable(digits = 3, caption = "Body-weight scaling invariance across 60 kg vs 70 kg adults.")
+```
+
+```{r saturation-assert, echo = FALSE}
+stopifnot(sat_tbl$CVL_8h[sat_tbl$air_mgm3 == 1500] < 82.1)
+stopifnot(sat_tbl$frac_vmax[sat_tbl$air_mgm3 == 1500] < 0.05)
+stopifnot(all(diff(sat_tbl$Cc_per_g_m3) > 0))
+stopifnot(sat_tbl$Cc_per_g_m3[sat_tbl$air_mgm3 == 30000] /
+          sat_tbl$Cc_per_g_m3[sat_tbl$air_mgm3 == 500] > 1.25)
+stopifnot(abs(wt_cmp$Day2_32h_mgL[1] / wt_cmp$Day2_32h_mgL[2] - 1) < 0.01)
+```
+
+# PKNCA validation
+
+We summarise per-day venous blood ethanol exposure (`Cmax`, `Tmax`, `AUC0-24`)
+over each 24 h shift-plus-washout cycle (`Day 1`: 0-24 h; `Day 2`: 24-48 h,
+shifted to 0-24 h within each day) using `PKNCA`, and compare simulated peak
+concentrations against Table 2 using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r pknca}
+sim_nca <- dplyr::bind_rows(
+  sim_table1 |>
+    dplyr::filter(!is.na(Cc), time >= 0, time <= 24) |>
+    dplyr::transmute(id = 1L, treatment = "Day 1", time = time, Cc = pmax(Cc, 0)),
+  sim_table1 |>
+    dplyr::filter(!is.na(Cc), time >= 24, time <= 48) |>
+    dplyr::transmute(id = 1L, treatment = "Day 2", time = time - 24, Cc = pmax(Cc, 0))
+)
+
+# Guarantee a time = 0 row per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, id, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, intervals = intervals))
+
+as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast) |>
+  dplyr::rename(
+    "Shift" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-24 (mg*h/L)" = auclast
+  ) |>
+  knitr::kable(digits = 3, caption = "Simulated per-day venous blood ethanol NCA summary (PKNCA).")
+```
+
+## Comparison against published Table 2 peak concentrations
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax,
+  "Day 1",     4.21,
+  "Day 2",     5.90
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "mg/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published Table 2 peak blood ethanol concentration. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r pknca-assert, echo = FALSE}
+stopifnot(all(sim_table1$Cc >= -1e-6 * max(sim_table1$Cc)))
+nca_df <- as.data.frame(nca_res)
+stopifnot(nrow(nca_df) == 6L)
+cmax_d1 <- nca_df$PPORRES[nca_df$treatment == "Day 1" & nca_df$PPTESTCD == "cmax"]
+cmax_d2 <- nca_df$PPORRES[nca_df$treatment == "Day 2" & nca_df$PPTESTCD == "cmax"]
+stopifnot(abs(cmax_d1 - 4.21) / 4.21 < 0.20)
+stopifnot(abs(cmax_d2 - 5.90) / 5.90 < 0.20)
+stopifnot(!any(grepl("\\*", cmp[["% diff"]])))
+```
+
+Both Day 1 and Day 2 simulated `Cmax` values fall within the 20% tolerance of
+Table 2 (`+13.4%` and `+13.3%`, no starred rows).
+
+# Assumptions and deviations
+
+* **Unprinted ODEs reconstructed from Figure 1 and Section 2.3.** The article
+  tabulates every physiological, physicochemical, and metabolic parameter
+  explicitly in Table 1 and depicts the five-tissue flow-limited structure in
+  Figure 1 (credited to Pastino et al. 1997 and Schlouch and Tardif 1999), but
+  does not print the ACSLX source code or algebraic ODEs. The packaged model
+  implements the standard Ramsey-Andersen / Pastino flow-limited mass-balance
+  equations with saturable hepatic metabolism on `cv_liver` and instantaneous
+  steady-state alveolar exchange with fractional airway uptake `f_abs`.
+* **13% positive offset relative to Table 2 with verbatim Table 1 parameters.**
+  Using Table 1's printed `f_abs = 0.62`, simulated mixed venous blood ethanol
+  at 8 h and 32 h is `4.78` and `6.68 mg/L` (`+13.4%` and `+13.3%` vs Table 2's
+  `4.21` and `5.9 mg/L`), while baseline (`0.00 mg/L`), overnight washout
+  (`0.00 mg/L` at 24 h), and the Day 2 / Day 1 peak ratio (`1.400` vs `1.401`)
+  reproduce closely. Section 2.3 states that fractional airway uptake is
+  "mostly between 55 and 62% [3]"; substituting `f_abs = 0.55` yields `4.23`
+  and `5.91 mg/L` (`+0.4%` and `+0.2%`). In accordance with source-fidelity
+  principles, the packaged model retains Table 1's printed `0.62` unedited
+  rather than tuning to Table 2.
+* **No explicit blood compartment or IV dosing state.** Although Figure 1
+  (reproduced from Pastino et al. 1997) shows an intravenous administration
+  arrow into venous blood and Section 2.3 mentions blood among the compartments,
+  Table 1 gives tissue-volume fractions for only the five solid tissues (sum =
+  0.91) and omits a blood volume. Venous and arterial blood are therefore
+  encoded as algebraic steady-state balances, without introducing an unlisted
+  blood volume.
+* **Exposure driver and covariate interpolation.** Air ethanol concentration
+  enters through `conc_air_mgm3` (mg/m^3), with no dosing events. For piecewise
+  exposures supplied as a column in the event table, event records follow
+  last-observation-carried-forward (`covsInterpolation = "locf"`).
+* **Deterministic typical-value model.** No between-subject variability or
+  residual error is reported or included.
+* **Source typography and errata.** Table 1 prints `(L/h/kg)^0.75` and
+  `(mg/h/kg)^0.75` for cardiac output, alveolar ventilation, and hepatic
+  metabolism rate; these are standard PBPK shorthand for `L/h/kg^0.75` and
+  `mg/h/kg^0.75` (allometric scaling by `WT^0.75`). One sentence in Discussion
+  reads "5.9 mg/mL", an apparent unit typo for the `5.9 mg/L` reported in the
+  Abstract, Section 3.2, Table 2, and Conclusion. No erratum or correction
+  notice appears in the PMC record for PMC3345231 as of 2026-12-24.
