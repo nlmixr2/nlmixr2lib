@@ -2,7 +2,11 @@
 
 # development version
 
-- Add Sharma 2026 mycobacteriophage BPsdelta whole-body PBPK ([doi:10.1021/acs.molpharmaceut.6c00604](https://doi.org/10.1021/acs.molpharmaceut.6c00604)) -- dexamethasone-immunosuppressed C3HeB/FeJ mice dosed IV or intratracheally.
+- Add Li 2026 oseltamivir whole-body CES1 prodrug-metabolite PBPK ([doi:10.3390/pharmaceutics18101211](https://doi.org/10.3390/pharmaceutics18101211)) -- humans across neonatal, pediatric, adult and geriatric age groups.
+
+- Add Li 2026 enalapril whole-body CES1 prodrug-metabolite PBPK ([doi:10.3390/pharmaceutics18101211](https://doi.org/10.3390/pharmaceutics18101211)) -- humans across pediatric, adult and geriatric age groups.
+
+- Add Li 2026 cilazapril whole-body CES1 prodrug-metabolite PBPK ([doi:10.3390/pharmaceutics18101211](https://doi.org/10.3390/pharmaceutics18101211)) -- adult and geriatric humans.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
