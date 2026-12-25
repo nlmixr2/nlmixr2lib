@@ -2,9 +2,7 @@
 
 # development version
 
-- Add Lowis 1998 etoposide ([doi:10.1038/bjc.1998.385](https://doi.org/10.1038/bjc.1998.385)) -- paediatric oncology patients receiving pharmacokinetically guided IV etoposide (two-stage typical-value model from individual ADAPT II fits).
-
-- `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
+- Add Megarbane 2007 methadone (R,S, R and S enantiomers) toxicokinetic / toxicodynamic model of methadone-induced respiratory depression ([doi:10.1186/cc5150](https://doi.org/10.1186/cc5150)) -- a single acutely poisoned adult, with naloxone infusion rate as a surrogate respiratory-depression marker.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
