@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2007 valsartan pediatric sitting systolic and diastolic blood-pressure Emax dose-response models (`FDA_2007_valsartan_sbp`, `FDA_2007_valsartan_dbp`; [NDA 021283 SUPPL-24](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2007/021283Orig1s024.pdf)) -- hypertensive pediatric patients aged 6-16 years (Study CVAL489A2302).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
