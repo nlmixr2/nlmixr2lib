@@ -32404,3 +32404,14 @@ is the experimental condition itself, held constant for the whole solve.
   - `STUDY`, `Study I` / `Study II` -- Bienert 2020 Table 2 ('alphaCO ~ AGE + STUDY'), Table 3 (betaSTUDY) and Table 1S.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
+
+### STUDY_KPL914C001 (**canonical for the rilonacept Phase 2 open-label recurrent pericarditis study KPL-914-C001 indicator**)
+- **Description:** 1 = subject enrolled in the Phase 2 open-label pilot study KPL-914-C001 of rilonacept in recurrent pericarditis (N = 26, 256 PK observations; one subject enrolled twice); 0 = subject enrolled in the Phase 3 double-blind randomized-withdrawal RHAPSODY study KPL-914-C002 (N = 86 including 7 pediatric subjects aged 12-17 years, 512 PK observations). Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Phase 3 study KPL-914-C002, where relative subcutaneous bioavailability F = 1 FIX and observed exposures match the historical CAPS reference).
+- **Source aliases:**
+  - `Study KPL-914-C001`, `KPL-914-C001`, `C001` -- FDA sBLA 125249/S-049 Clinical Pharmacology Review Table 1 (PDF pp. 172 and 176), row 'Fractional Increase in F for Study KPL-914-C001'.
+- **Example models:** `FDA_2021_rilonacept.R` (multiplies relative subcutaneous bioavailability `fdepot` by `1 + e_study_kpl914c001_fdepot * STUDY_KPL914C001`, with `e_study_kpl914c001_fdepot = 0.411`).
+- **Notes:** Member of the `STUDY_<id>` family with protocol hyphens dropped. Captures an unexplained ~41% higher apparent bioavailability (and ~40-50% higher median observed concentration) in Phase 2 KPL-914-C001 relative to Phase 3 KPL-914-C002 despite identical formulation and assay; FDA reviewers noted less robust trough-collection timing in C001 and confirmed C002 exposures match prior CAPS data, so standard simulations for recurrent pericarditis labeling set `STUDY_KPL914C001 = 0`.
