@@ -2194,6 +2194,14 @@ navbar:
         href: articles/Urien_2004_cisplatin.html
       - text: "Citalopram (Akil 2016)"
         href: articles/Akil_2016_citalopram.html
+      - text: "Citalopram gd14 mouse (Velasquez 2016)"
+        href: articles/Velasquez_2016_citalopram_mouse.html
+      - text: "Citalopram gd18 mouse (Velasquez 2016)"
+        href: articles/Velasquez_2016_citalopram_mouse.html
+      - text: "Citalopram gd18fd mouse (Velasquez 2016)"
+        href: articles/Velasquez_2016_citalopram_mouse.html
+      - text: "Citalopram nonpregnant mouse (Velasquez 2016)"
+        href: articles/Velasquez_2016_citalopram_mouse.html
       - text: "Cladribine (Lindemalm 2005)"
         href: articles/Lindemalm_2005_cladribine.html
       - text: "Cladribine (Savic 2017)"
@@ -14668,6 +14676,7 @@ articles:
   - articles/VegaVilla_2013_sodium_nitrite_qsp
   - articles/VegasComitre_2021_amoxicillin_dog
   - articles/Veinstein_2013_gentamicin
+  - articles/Velasquez_2016_citalopram_mouse
   - articles/VelezdeMendizabal_2012_lumiracoxib_rat
   - articles/VelezdeMendizabal_2013_multipleSclerosis
   - articles/Vellinga_2025_remimazolam

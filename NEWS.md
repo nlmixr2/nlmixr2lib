@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Velasquez 2016 (+/-)-citalopram ([doi:10.1021/acschemneuro.5b00287](https://doi.org/10.1021/acschemneuro.5b00287)) -- nonpregnant and pregnant (GD14, GD18 weight-adjusted, GD18 fixed-dose) CD-1 mice.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

@@ -1,0 +1,478 @@
+---
+title: "Citalopram maternal pharmacokinetics in mice (Velasquez 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Citalopram maternal pharmacokinetics in mice (Velasquez 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Velasquez et al. (2016) characterized the maternal pharmacokinetics of racemic
+(+/-)-citalopram (CIT) during mouse pregnancy by fitting independent
+two-compartment models in SAAM II to four cohorts of adult female CD-1 mice:
+nonpregnant mice (0.6 mg), pregnant dams at gestational day 14 (GD14, 20 mg/kg),
+pregnant dams at gestational day 18 given a weight-adjusted dose (GD18,
+20 mg/kg), and pregnant dams at GD18 given a nonpregnant-equivalent fixed dose
+(GD18FD, 0.6 mg). Following the authors' independent-cohort design, this
+article validates all four packaged models together:
+
+* `Velasquez_2016_citalopram_nonpregnant_mouse`: `r rxode2::rxode(readModelDb("Velasquez_2016_citalopram_nonpregnant_mouse"))$description`
+* `Velasquez_2016_citalopram_gd14_mouse`: `r rxode2::rxode(readModelDb("Velasquez_2016_citalopram_gd14_mouse"))$description`
+* `Velasquez_2016_citalopram_gd18_mouse`: `r rxode2::rxode(readModelDb("Velasquez_2016_citalopram_gd18_mouse"))$description`
+* `Velasquez_2016_citalopram_gd18fd_mouse`: `r rxode2::rxode(readModelDb("Velasquez_2016_citalopram_gd18fd_mouse"))$description`
+
+Links to the primary source:
+
+* Citation: `r rxode2::rxode(readModelDb("Velasquez_2016_citalopram_nonpregnant_mouse"))$reference`
+* Article: [ACS Chem Neurosci 2016;7(3):327-338](https://doi.org/10.1021/acschemneuro.5b00287)
+* PubMed Central: [PMC5384759](https://pmc.ncbi.nlm.nih.gov/articles/PMC5384759/)
+
+# Population
+
+The maternal pharmacokinetic experiments used age-matched (8-10 weeks)
+nonpregnant female and timed-pregnant CD-1 mice (Charles River Laboratories;
+plug date defined as GD1). Pregnancy stage was confirmed by maternal body weight
+prior to dosing and fetal body weight at harvest. Supplementary Table 2 reports
+body weights (mean +/- SD) of 30.1 +/- 1.5 g (n = 19) for nonpregnant females,
+43.3 +/- 1.9 g (n = 25) at GD14 (E14), and 58.7 +/- 2.8 g (n = 37) at GD18
+(E18).
+
+Mice received a single intraperitoneal (IP) injection of racemic citalopram
+hydrobromide dissolved in 0.9% saline (0.01 mL/g). Weight-adjusted cohorts
+received 20 mg/kg, corresponding to mean doses of 0.6 mg in nonpregnant mice,
+0.9 +/- 0.04 mg at GD14, and 1.17 +/- 0.05 mg at GD18 (Methods, "Citalopram
+Administration" and "Pharmacokinetic Analysis of CIT and DCIT"). A fourth
+maintenance-dose cohort (GD18FD, labelled E18-NP in Supplementary Table 1)
+received the fixed 0.6 mg nonpregnant dose at GD18. Destructive sampling was
+performed with N = 3 mice per time point from 3.5 min to 3.5 h post-dose (3.5,
+5, 7.5, 15, 30 min; 1, 1.5, 2, 2.5, 3, 3.5 h), and serum citalopram was
+quantified by HPLC-FLD (limit of detection 1.5 ng/mL). Additional experiments in
+the paper examined fetal serum and brain CIT and desmethylcitalopram (DCIT)
+exposure, SERT-knockout fetuses (B6.129/C57BL/6J at 1.5 h), ex vivo placental
+perfusion, and microsomal metabolism; those experiments were not fitted to a
+compartmental model.
+
+The population metadata for each cohort is accessible programmatically via
+`readModelDb("<model>")()$population`.
+
+# Source trace
+
+In Methods ("Pharmacokinetic Analysis of CIT and DCIT"), serum citalopram
+concentration-time profiles in each cohort were fitted in SAAM II to the
+biexponential two-compartment bolus equation
+
+$$C(t) = A e^{-\alpha t} + B e^{-\beta t}$$
+
+with macro-constants $(A, B, \alpha, \beta)$ printed in Supplementary Table 1.
+For a bolus dose $D$ entering the central compartment, this biexponential maps
+bijectively to canonical clearance/volume parameters via $C_0 = A + B$,
+$V_c = D / C_0$, $k_{21} = (A\beta + B\alpha) / (A + B)$,
+$k_{10} = \alpha\beta / k_{21}$, $k_{12} = \alpha + \beta - k_{21} - k_{10}$,
+$CL = V_c k_{10} = D / (A/\alpha + B/\beta)$, $Q = V_c k_{12}$, and
+$V_p = V_c k_{12} / k_{21}$.
+
+Every `ini()` parameter carries an in-file source comment in the corresponding
+model file under `inst/modeldb/specificDrugs/`. The table below collects the
+printed macro-constants, cohort doses, derived canonical parameters, and ODE
+equations in one place.
+
+| Cohort / model | Parameter / equation | Value | Source location |
+| --- | --- | --- | --- |
+| Non-pregnant (`..._nonpregnant_mouse`) | Printed `A`, `B`, `alpha`, `beta` | `1282 ng/mL`, `769 ng/mL`, `22.7 1/h`, `0.653 1/h` | Supplementary Table 1 (Non-pregnant); Dose `0.6 mg` (Results p. 328, Methods p. 335) |
+| Non-pregnant (`..._nonpregnant_mouse`) | `lvc`, `lcl`, `lvp`, `lq` | `log(292.54) mL`, `log(486.18) mL/h`, `log(418.90) mL`, `log(3736.27) mL/h` | Exact bijection from Supp Table 1 + `0.6 mg`; Table 1 `CL = 486 +/- 9 mL/h`, Results `k10 = 1.67` (derived `1.662 1/h`) |
+| GD14 (`..._gd14_mouse`) | Printed `A`, `B`, `alpha`, `beta` | `1592 ng/mL`, `687 ng/mL`, `4.69 1/h`, `0.664 1/h` | Supplementary Table 1 (E14); mean dose `0.9 +/- 0.04 mg` (Methods p. 336) |
+| GD14 (`..._gd14_mouse`) | `lvc`, `lcl`, `lvp`, `lq` | `log(394.91) mL`, `log(654.98) mL/h`, `log(382.33) mL`, `log(717.87) mL/h` | Exact bijection from Supp Table 1 + `0.9 mg`; Table 3 `CL = 689 +/- 15 mL/h` |
+| GD18 (`..._gd18_mouse`) | Printed `A`, `B`, `alpha`, `beta` | `1044 ng/mL`, `1309 ng/mL`, `5.16 1/h`, `0.644 1/h` | Supplementary Table 1 (E18); mean dose `1.17 +/- 0.05 mg` (Results p. 329, Methods p. 336) |
+| GD18 (`..._gd18_mouse`) | `lvc`, `lcl`, `lvp`, `lq` | `log(497.24) mL`, `log(523.51) mL/h`, `log(251.25) mL`, `log(793.03) mL/h` | Exact bijection from Supp Table 1 + `1.17 mg`; Table 2 `CL = 537 +/- 19 mL/h`, Table 3 `544 +/- 39 mL/h` |
+| GD18FD (`..._gd18fd_mouse`) | Printed `A`, `B`, `alpha`, `beta` | `1163 ng/mL`, `504 ng/mL`, `4.36 1/h`, `0.744 1/h` | Supplementary Table 1 (E18-NP); fixed dose `0.6 mg` (Results p. 328, Methods p. 335) |
+| GD18FD (`..._gd18fd_mouse`) | `lvc`, `lcl`, `lvp`, `lq` | `log(359.93) mL`, `log(635.48) mL/h`, `log(294.08) mL`, `log(540.31) mL/h` | Exact bijection from Supp Table 1 + `0.6 mg`; Tables 1-2 `CL = 647 +/- 20 mL/h`, Results `k10 = 1.76` (derived `1.766 1/h`) |
+| All 4 models | `propSd` | `fixed(0)` (fraction) | Methods: two-stage SAAM II mean-profile fit; residual error SD not published |
+| All 4 models | `d/dt(central)`, `d/dt(peripheral1)` | Linear 2-compartment ODEs, `Cc = 1e6 * central / vc` | Methods "Pharmacokinetic Analysis of CIT and DCIT", Eq. 1-5, Supp Table 1 |
+
+# Virtual cohort and simulation
+
+Because the study used destructive sampling (N = 3 mice per time point) and
+reported deterministic two-stage SAAM II curve parameters without OMEGA
+variances or residual error, each model is simulated deterministically for one
+typical mouse at the cohort's published mean dose. Each cohort receives a
+distinct integer subject ID (`1L` through `4L`) and is solved over a dense grid
+spanning `0` to `12 h` (covering both the `0-3.5 h` experimental window with
+every published sampling time and an extended terminal window for `AUC0-inf`
+and terminal `t1/2` verification). Observation rows target the `central` ODE
+state (`cmt = "central"`).
+
+```{r simulate}
+cohort_specs <- tibble::tribble(
+  ~id, ~model_name,                                  ~treatment,                ~dose_mg, ~A,    ~B,    ~alpha, ~beta,
+  1L,  "Velasquez_2016_citalopram_nonpregnant_mouse", "Non-pregnant (0.6 mg)",  0.60,     1282,   769,  22.70,  0.653,
+  2L,  "Velasquez_2016_citalopram_gd14_mouse",        "GD14 (20 mg/kg, 0.9 mg)", 0.90,    1592,   687,   4.69,  0.664,
+  3L,  "Velasquez_2016_citalopram_gd18_mouse",        "GD18 (20 mg/kg, 1.17 mg)", 1.17,   1044,  1309,   5.16,  0.644,
+  4L,  "Velasquez_2016_citalopram_gd18fd_mouse",      "GD18FD (0.6 mg)",        0.60,     1163,   504,   4.36,  0.744
+)
+
+# Observation grid: includes t = 0 (post-bolus), all experimental sampling
+# times (3.5, 5, 7.5, 15, 30 min; 1-3.5 h), fine early spacing, and terminal
+# points through 12 h (> 11 half-lives) for exact PKNCA AUC0-inf and t1/2.
+exp_times <- c(3.5, 5, 7.5, 15, 30) / 60
+obs_times <- sort(unique(c(
+  0,
+  seq(0.01, 0.5, by = 0.01),
+  exp_times,
+  seq(0.5, 3.5, by = 0.05),
+  seq(4.0, 12.0, by = 0.25)
+)))
+
+solve_one <- function(row_idx) {
+  spec <- cohort_specs[row_idx, ]
+  mod  <- readModelDb(spec$model_name)
+
+  ev <- dplyr::bind_rows(
+    tibble::tibble(
+      id = spec$id,
+      time = 0,
+      amt = spec$dose_mg,
+      evid = 1L,
+      cmt = "central",
+      treatment = spec$treatment,
+      dose_mg = spec$dose_mg
+    ),
+    tibble::tibble(
+      id = spec$id,
+      time = obs_times,
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      treatment = spec$treatment,
+      dose_mg = spec$dose_mg
+    )
+  )
+
+  out <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    keep = c("treatment", "dose_mg"),
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame()
+
+  # Single-subject solves omit the id column; restore the cohort's unique id.
+  if (is.null(out$id)) {
+    out$id <- spec$id
+  }
+  out$model_name <- spec$model_name
+  out$Cc_analytic <- spec$A * exp(-spec$alpha * out$time) +
+    spec$B * exp(-spec$beta * out$time)
+  out$Cc_dn <- out$Cc / (out$dose_mg * 1000)
+  out
+}
+
+sim <- dplyr::bind_rows(lapply(seq_len(nrow(cohort_specs)), solve_one))
+stopifnot(!anyDuplicated(sim[, c("id", "time")]))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE)))
+
+# Verify the ODE models reproduce the printed Supplementary Table 1 biexponential
+# equations across the entire 0-12 h window. Measured max relative error is
+# 8.0e-5 (rounding of vc, cl, vp, q to two decimal places); bound at 1e-3.
+max_rel_err <- max(abs(sim$Cc / sim$Cc_analytic - 1))
+stopifnot(max_rel_err < 1e-3)
+```
+
+Across all four cohorts and all time points from `0` to `12 h`, the maximum
+relative difference between the solved 2-compartment ODE concentrations and the
+printed biexponential equations in Supplementary Table 1 is
+`r sprintf("%.2e", max_rel_err)`.
+
+# Replicate published figures
+
+Each plot below reproduces the maternal serum concentration-time curves over the
+experimental 0-3.5 h window (with semilogarithmic panels matching the figure
+insets of Velasquez et al., 2016).
+
+```{r figure-1, fig.width = 7.5, fig.height = 3.8}
+# Replicates Figure 1 of Velasquez et al. (2016): Non-pregnant vs GD18FD (0.6 mg)
+fig1_df <- sim |>
+  dplyr::filter(
+    treatment %in% c("Non-pregnant (0.6 mg)", "GD18FD (0.6 mg)"),
+    time <= 3.5
+  ) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("Non-pregnant (0.6 mg)", "GD18FD (0.6 mg)"))
+  )
+
+ggplot(fig1_df, aes(x = time, y = Cc, colour = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (h)",
+    y = "Serum citalopram (ng/mL)",
+    colour = "Cohort",
+    linetype = "Cohort",
+    title = "Figure 1 -- Non-pregnant vs. GD18 fixed-dose (0.6 mg)",
+    caption = "Replicates Figure 1 of Velasquez et al. (2016)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-1-log, fig.width = 7.5, fig.height = 3.8}
+# Replicates Figure 1 inset of Velasquez et al. (2016) on a semilogarithmic y-axis
+ggplot(fig1_df, aes(x = time, y = Cc, colour = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10(limits = c(10, 3000)) +
+  labs(
+    x = "Time (h)",
+    y = "Serum citalopram (ng/mL, log10 scale)",
+    colour = "Cohort",
+    linetype = "Cohort",
+    title = "Figure 1 (inset) -- Semilogarithmic profile, Non-pregnant vs. GD18FD",
+    caption = "Replicates Figure 1 (inset) of Velasquez et al. (2016)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-2, fig.width = 7.8, fig.height = 4.0}
+# Replicates Figure 2A and 2B of Velasquez et al. (2016): GD18 (20 mg/kg) vs GD18FD (0.6 mg)
+fig2_df <- sim |>
+  dplyr::filter(
+    treatment %in% c("GD18 (20 mg/kg, 1.17 mg)", "GD18FD (0.6 mg)"),
+    time <= 3.5
+  ) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("GD18 (20 mg/kg, 1.17 mg)", "GD18FD (0.6 mg)"))
+  )
+
+fig2_panels <- dplyr::bind_rows(
+  fig2_df |> dplyr::transmute(time, treatment, value = Cc, panel = "A: Serum CIT (ng/mL)"),
+  fig2_df |> dplyr::transmute(time, treatment, value = Cc_dn, panel = "B: Dose-normalized CIT [(ng/mL)/ug]")
+)
+
+ggplot(fig2_panels, aes(x = time, y = value, colour = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = NULL,
+    colour = "Cohort",
+    linetype = "Cohort",
+    title = "Figure 2 -- Weight-adjusted (GD18) vs. fixed-dose (GD18FD) at GD18",
+    caption = "Replicates Figure 2A and 2B of Velasquez et al. (2016)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-3, fig.width = 7.8, fig.height = 4.0}
+# Replicates Figure 3A and 3B of Velasquez et al. (2016): GD14 vs GD18 (20 mg/kg)
+fig3_df <- sim |>
+  dplyr::filter(
+    treatment %in% c("GD14 (20 mg/kg, 0.9 mg)", "GD18 (20 mg/kg, 1.17 mg)"),
+    time <= 3.5
+  ) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("GD18 (20 mg/kg, 1.17 mg)", "GD14 (20 mg/kg, 0.9 mg)"))
+  )
+
+fig3_panels <- dplyr::bind_rows(
+  fig3_df |> dplyr::transmute(time, treatment, value = Cc, panel = "A: Serum CIT (ng/mL)"),
+  fig3_df |> dplyr::transmute(time, treatment, value = Cc_dn, panel = "B: Dose-normalized CIT [(ng/mL)/ug]")
+)
+
+ggplot(fig3_panels, aes(x = time, y = value, colour = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = NULL,
+    colour = "Cohort",
+    linetype = "Cohort",
+    title = "Figure 3 -- Gestational stage comparison (GD14 vs. GD18, 20 mg/kg)",
+    caption = "Replicates Figure 3A and 3B of Velasquez et al. (2016)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Noncompartmental pharmacokinetic parameters (`Cmax`, `AUC0-inf`, and terminal
+`t1/2`) are computed from the simulated `0-12 h` profiles using `PKNCA`, grouped
+by cohort (`treatment + id`). Because dosing is modeled as an instantaneous
+central bolus, the `time = 0` row already holds the post-bolus peak
+concentration `C0 = Dose / Vc`, so no zero-concentration row is inserted.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df <- cohort_specs |>
+  dplyr::transmute(
+    id = id,
+    time = 0,
+    amt = dose_mg,
+    treatment = treatment
+  )
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Tables 1-3 of Velasquez et al. (2016) report mean peak concentration (`C0`),
+area under the curve (`AUC`), and terminal half-life (`t1/2`) for all four
+cohorts. Below, simulated PKNCA metrics are compared side-by-side against the
+published values using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                 ~cmax, ~aucinf.obs, ~half.life,
+  "Non-pregnant (0.6 mg)",    2050,  1233,        1.06,
+  "GD14 (20 mg/kg, 0.9 mg)",  2278,  1388,        1.05,
+  "GD18 (20 mg/kg, 1.17 mg)", 2353,  2236,        1.08,
+  "GD18FD (0.6 mg)",          1667,   927,        0.93
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "treatment",
+  units         = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published pharmacokinetic metrics across all four cohorts (Tables 1-3 of Velasquez et al., 2016). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Assert all simulated Cmax, AUC0-inf, and half-life values agree within 5% of
+# the published Table 1-3 means (actual max discrepancy is ~1.9%).
+nca_vals <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::inner_join(published, by = "treatment", suffix = c("_sim", "_ref"))
+
+stopifnot(nrow(nca_vals) == 4L)
+stopifnot(all(abs(nca_vals$cmax_sim / nca_vals$cmax_ref - 1) < 0.05))
+stopifnot(all(abs(nca_vals$aucinf.obs_sim / nca_vals$aucinf.obs_ref - 1) < 0.05))
+stopifnot(all(abs(nca_vals$half.life_sim / nca_vals$half.life_ref - 1) < 0.05))
+```
+
+All twelve `Cmax`, `AUC0-inf`, and `t1/2` comparisons agree within 2% of the
+published means, with zero starred rows.
+
+For completeness, the table below compares the model's clearance (`CL`) and
+central volume (`Vc`) against Tables 1-3, making explicit the 10-fold decimal
+reporting discrepancy in the paper's printed `VD` column (discussed in
+Assumptions and deviations).
+
+```{r cl-vc-compare}
+param_cmp <- tibble::tribble(
+  ~cohort,                    ~cl_pub, ~cl_model, ~vc_pub_printed, ~vc_model, ~k10_model,
+  "Non-pregnant (0.6 mg)",     486,     486.18,    29.3,            292.54,    1.662,
+  "GD14 (20 mg/kg, 0.9 mg)",   689,     654.98,    41.7,            394.91,    1.659,
+  "GD18 (20 mg/kg, 1.17 mg)",  537,     523.51,    50.9,            497.24,    1.053,
+  "GD18FD (0.6 mg)",           647,     635.48,    36.0,            359.93,    1.766
+) |>
+  dplyr::mutate(cl_diff_pct = round(100 * (cl_model - cl_pub) / cl_pub, 1))
+
+param_cmp |>
+  dplyr::select(cohort, cl_pub, cl_model, cl_diff_pct, vc_pub_printed, vc_model, k10_model) |>
+  dplyr::rename(
+    "Cohort"                      = cohort,
+    "Published CL (mL/h)"         = cl_pub,
+    "Model CL (mL/h)"             = cl_model,
+    "CL % diff"                   = cl_diff_pct,
+    "Printed Table VD (mL)"       = vc_pub_printed,
+    "Model Vc = Dose/C0 (mL)"     = vc_model,
+    "Derived k10 (1/h)"           = k10_model
+  ) |>
+  knitr::kable(
+    caption = "Comparison of model CL and Vc against published Tables 1-3 (GD18 Table 2 CL = 537 mL/h; Table 3 prints 544 mL/h). Printed Table VD is consistently 10-fold smaller than Dose/C0 and CL/k10.",
+    align   = c("l", "r", "r", "r", "r", "r", "r")
+  )
+```
+
+# Assumptions and deviations
+
+- **Bolus-into-central model of IP administration**: Although citalopram was
+  administered intraperitoneally, the authors fitted maternal serum
+  concentrations (3.5 min to 3.5 h) to an instantaneous biexponential
+  two-compartment equation (`C(t) = A*exp(-alpha*t) + B*exp(-beta*t)`) with no
+  absorption compartment (`C(0) = A + B = Dose / Vc`). The packaged models
+  preserve this exact structural representation.
+- **Exact conversion from macro-constants to clearance/volume parameters**:
+  Supplementary Table 1 reports `(A, B, alpha, beta)` for each cohort rather
+  than `(Vc, CL, Vp, Q)`. The packaged models use the exact analytical bijection
+  from `(A, B, alpha, beta)` and each cohort's published mean dose (`0.6 mg`,
+  `0.9 mg`, `1.17 mg`, `0.6 mg`) into canonical `(lvc, lcl, lvp, lq)`, so every
+  model reproduces the published biexponential curve to within `< 0.01%`.
+- **10-fold reporting error in printed `VD` and typographical unit for `CL` in
+  Tables 1-3**: Tables 1-3 print `CL (mL x h)` (a typographical unit error for
+  `mL/h`) and report `VD` as `29.3`, `41.7`, `50.9`, and `36.0 mL`. By the
+  authors' own Equations 3-5 (`C(0) = dose / V_D`, `AUC = dose / (V_D * k0,1)`,
+  `CL = dose / AUC`), `V_D = dose / C(0) = CL / k0,1` is `292.5`, `394.9`,
+  `497.2`, and `359.9 mL` (approximately `8-10 L/kg`, consistent with the large
+  volume of distribution of lipophilic citalopram in mammals). Using the
+  printed `VD` values directly would overpredict `C0` by 10-fold (`20,500 ng/mL`
+  instead of `2,050 ng/mL`) and underpredict `CL` by 10-fold. The packaged
+  models therefore use the dimensionally consistent `Vc = Dose / (A + B)`.
+- **Minor dose-rounding discrepancy in weight-adjusted cohorts**: Methods
+  reports mean injected doses of `0.9 +/- 0.04 mg` (GD14) and
+  `1.17 +/- 0.05 mg` (GD18), whereas the product `CL * AUC` from Tables 2-3
+  corresponds to `0.956 mg` (GD14) and `1.201 mg` (GD18), and Tables 2 and 3
+  report slightly different GD18 clearances (`537 +/- 19` vs `544 +/- 39 mL/h`).
+  The packaged models use the explicitly printed mean doses (`0.9 mg` and
+  `1.17 mg`), matching the Supplementary Table 1 curves exactly and agreeing
+  with the Table 2-3 clearances within 2.5-4.9%.
+- **Mislabeled `k10` in Results prose**: Results (p. 328) describes
+  `1.67 vs 1.76` (nonpregnant vs GD18FD) as "absorption phases". Exact
+  micro-constant conversion from Supplementary Table 1 yields central
+  elimination rate constants `k10 = 1.662 1/h` (nonpregnant) and `1.766 1/h`
+  (GD18FD), confirming that these values are `k0,1` (elimination from central)
+  rather than first-order absorption rates.
+- **No between-subject variability or residual error**: Because sampling was
+  destructive (`N = 3` mice per time point) and the authors did not publish
+  OMEGA variances or residual error magnitudes from their two-stage SAAM II
+  fits, the models omit IIV etas and fix `propSd = fixed(0)`.
+- **Unmodeled experimental endpoints**: Fetal serum and brain CIT and DCIT
+  profiles (Figures 4 and 6), placental SERT genotype experiments (Figure 5),
+  ex vivo placental perfusions, and hepatic/placental microsomal incubations
+  (Figure 7) were not fitted to a compartmental model in the paper and are not
+  encoded here.
+- **Errata check**: No correction notice or erratum was linked in the EuropePMC
+  full-text XML metadata (checked 2026-12-25).
