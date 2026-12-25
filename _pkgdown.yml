@@ -2480,6 +2480,8 @@ navbar:
         href: articles/Diao_2016_daclizumab_cd56bright.html
       - text: "Daclizumab treg (Diao 2016)"
         href: articles/Diao_2016_daclizumab_treg.html
+      - text: "Dacomitinib (Takahashi 2012)"
+        href: articles/Takahashi_2012_dacomitinib.html
       - text: "Dactinomycin (Mondick 2006)"
         href: articles/Mondick_2006_dactinomycin.html
       - text: "Daidzin rat (Liu 2024)"
@@ -14467,6 +14469,7 @@ articles:
   - articles/Taddio_2018_hepatobiliary_transport_pet_pbpk
   - articles/Takada_2022_roxadustat
   - articles/Takada_2025_vancomycin
+  - articles/Takahashi_2012_dacomitinib
   - articles/Takahashi_2023_abatacept
   - articles/Takama_2007_darbepoetin
   - articles/Takechi_2018_propranolol

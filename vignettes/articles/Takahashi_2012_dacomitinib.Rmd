@@ -1,0 +1,488 @@
+---
+title: "Dacomitinib (Takahashi 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dacomitinib (Takahashi 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Takahashi_2012_dacomitinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Takahashi_2012_dacomitinib"))$description`
+* Article: [Invest New Drugs. 2012;30(6):2352-2363](https://doi.org/10.1007/s10637-011-9789-z) (open access; PubMed Central [PMC3523469](https://pmc.ncbi.nlm.nih.gov/articles/PMC3523469/))
+
+Takahashi et al. (2012) conducted a phase I dose-escalation study of oral dacomitinib (PF-00299804) in Japanese patients with advanced solid tumors (NCT00783328). Plasma pharmacokinetics were summarized solely by non-compartmental analysis (Table 3 of the article), whereas longitudinal target-lesion tumor size (sum of longest dimensions per RECIST version 1.0) was modeled in NONMEM 7.12 using the Wang (2009) empirical tumor-size equation:
+
+$$TS_i(t) = BASE_i \cdot e^{-SR_i \cdot t} + TPR_i \cdot t$$
+
+with log-normal inter-individual variability on the exponential shrinkage rate constant ($SR$) and the linear tumor progression rate ($TPR$), a dichotomous covariate effect of *EGFR* mutation status on $SR$, and a homoscedastic exponential residual error model:
+
+$$Y_{ij} = F_{ij} \cdot e^{\varepsilon_{ij}}, \qquad \varepsilon_{ij} \sim \mathcal{N}(0, \sigma^2)$$
+
+In the packaged model, `BASE_i` is supplied through the canonical covariate `TUM_SLD` (mm, converted to cm internally as `rbase = TUM_SLD / 10`), `SR` is encoded as `kse` (1/week), `TPR` as `p` (cm/week), the *EGFR* covariate as `TUM_EGFR_MUT` (1 = mutant, 0 = wild-type or untested), and the observation variable as `tumor_size` (cm).
+
+# Population
+
+Thirteen Japanese adults with advanced solid tumors were enrolled at a single center (Shizuoka Cancer Center, Shizuoka, Japan) across three oral once-daily dacomitinib dose cohorts: 15 mg QD ($n = 3$), 30 mg QD ($n = 3$), and 45 mg QD ($n = 7$) following a single lead-in dose 9 days before continuous 21-day cycles (Table 1 of Takahashi 2012). Patients were aged 36-71 years (cohort medians 56.0, 66.0, and 65.0 years at 15, 30, and 45 mg QD), with 8 females (61.5%) and 5 males (38.5%); baseline body weight was not reported. Baseline Eastern Cooperative Oncology Group performance status (ECOG PS) was 0 in 5 patients (38.5%) and 1 in 8 patients (61.5%). Tumor types were lung cancer ($n = 9$: 8 non-small cell lung cancer [NSCLC] and 1 small cell lung cancer per Table 1 footnote a and Table 4; Results prose cites NSCLC $n = 9$), colon cancer ($n = 2$), breast cancer ($n = 1$), and metastatic neoplasm ($n = 1$). Tumor *EGFR* mutation testing was positive in 3 patients (23.1%; 1 per dose cohort: two exon 19 deletions and one L858R plus T790M mutation), wild-type in 3 patients (23.1%; all in the 45 mg cohort), and not performed in 7 patients (53.8%). Tumor assessments by spiral CT or MRI were scheduled at baseline, cycle 2, cycle 4, and every 6 weeks thereafter.
+
+The same information is available programmatically via the model's `population` metadata:
+
+```{r population}
+ui <- rxode2::rxode(readModelDb("Takahashi_2012_dacomitinib"))
+pop <- ui$population
+tibble::tibble(
+  Field = c(
+    "Species", "Subjects (N)", "Studies", "Age range",
+    "Female (%)", "Race / ethnicity", "Dose range", "Assay"
+  ),
+  Value = c(
+    pop$species,
+    as.character(pop$n_subjects),
+    as.character(pop$n_studies),
+    pop$age_range,
+    as.character(pop$sex_female_pct),
+    paste(names(pop$race_ethnicity), paste0(pop$race_ethnicity, "%"), collapse = ", "),
+    pop$dose_range,
+    pop$assay
+  )
+) |>
+  knitr::kable(caption = "Study population metadata (Takahashi 2012, Table 1).")
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()` entry in `inst/modeldb/specificDrugs/Takahashi_2012_dacomitinib.R`. The table below collects every structural equation and parameter in one place for audit.
+
+| Equation / parameter | Packaged value | Source location |
+|---|---|---|
+| Structural equation: `TS_i(t) = BASE_i * exp(-SR_i * t) + TPR_i * t` | n/a | Materials and methods ("Dynamic model of tumor size"), Eq 1 |
+| IIV form: `theta_i = theta * exp(eta_i)`, reported as `SD = sqrt(omega^2)` | n/a | Materials and methods ("Dynamic model of tumor size"), Eq 2 |
+| Residual error form: `Y_ij = F_ij * exp(eps_ij)` | n/a | Materials and methods ("Dynamic model of tumor size"), Eq 3 |
+| Dichotomous covariate form: `theta = theta_0 * (1 + theta_x * x)` | n/a | Materials and methods ("Dynamic model of tumor size"), Eq 4 |
+| `lkse` (`theta_SR`, EGFR-mutant shrinkage rate) | `log(0.063)` (0.063 /week) | Results, Table 5 (`theta_SR = 0.063`, RSE 52.3%); printed unit `day-1` treated as misprint for `1/week` (see below) |
+| `lp` (`theta_TPR`, linear tumor progression rate) | `log(0.187)` (0.187 cm/week) | Results, Table 5 (`theta_TPR = 0.187`, RSE 41.3%); printed unit `cm/day` treated as misprint for `cm/week` (see below) |
+| `e_tum_egfr_mut_kse` (`theta_mutation.on.SR`) | `-0.85` (unitless) | Results text ("85% less in EGFR wild type versus EGFR mutant") and Table 5 (`-0.85`, RSE 9%) |
+| `etalkse` (IIV variance on `SR`) | `0.5776` (`SD = 0.76`) | Results, Table 5 (`IIV = 76`, shrinkage 5.48%); Methods defines IIV as `sqrt(omega^2)`, so `omega^2 = 0.76^2` |
+| `etalp` (IIV variance on `TPR`) | `0.3364` (`SD = 0.58`) | Results, Table 5 (`IIV = 58`, shrinkage 5.49%); Methods defines IIV as `sqrt(omega^2)`, so `omega^2 = 0.58^2` |
+| `expSd` (`sigma`, exponential residual SD) | `0.084` (unitless) | Results, Table 5 (`sigma = 0.084`, RSE 13%, shrinkage 9.08%) |
+| `TUM_EGFR_MUT` pooling (untested with wild type) | `0` for wild-type or untested, `1` for mutant | Table 1 (3 positive, 3 wild-type, 7 not done) and Figure 4 (two groups: `EGFR+` [n = 3] vs `EGFR-`) |
+| Excluded covariates (`DOSE`, `SEXF`, `ECOG_GE1`) | Not retained | Materials and methods, Results ("Tumor growth model"), and Figure 4 |
+
+## Parameter and IIV verification
+
+The code chunk below checks that the packaged fixed effects and IIV variances exactly recover the Table 5 point estimates and Methods standard-deviation definitions (`sqrt(omega^2)`).
+
+```{r param-check}
+th <- ui$theta
+om <- ui$omega
+
+param_tbl <- tibble::tibble(
+  Quantity = c(
+    "Typical SR, EGFR-mutant (1/week)",
+    "Typical SR, EGFR wild-type/untested (1/week)",
+    "EGFR wild-type fractional change on SR",
+    "Typical TPR (cm/week)",
+    "IIV SD on SR, sqrt(omega^2) (%)",
+    "IIV SD on TPR, sqrt(omega^2) (%)",
+    "Exponential residual SD, sigma"
+  ),
+  Published = c(0.063, 0.063 * 0.15, -0.85, 0.187, 76.0, 58.0, 0.084),
+  Packaged = c(
+    exp(th[["lkse"]]),
+    exp(th[["lkse"]]) * (1 + th[["e_tum_egfr_mut_kse"]]),
+    th[["e_tum_egfr_mut_kse"]],
+    exp(th[["lp"]]),
+    100 * sqrt(om["etalkse", "etalkse"]),
+    100 * sqrt(om["etalp", "etalp"]),
+    th[["expSd"]]
+  )
+)
+
+knitr::kable(param_tbl, digits = 5, caption = "Published Table 5 values versus packaged model values.")
+
+stopifnot(
+  isTRUE(all.equal(param_tbl$Packaged, param_tbl$Published, tolerance = 1e-10))
+)
+```
+
+# Typical-value profiles and time-unit verification
+
+Table 5 of Takahashi (2012) prints units of `day-1` for `theta_SR` and `cm/day` for `theta_TPR`. However, two independent quantitative features of the paper confirm that the NONMEM fit was parameterized in **weeks** (matching the cited Wang 2009 NSCLC tumor-size model) and that the Table 5 `day` labels are a misprint:
+
+1. **Clinical time to progression (Table 4 and Results):** Under day units, a typical EGFR-negative patient (`SR = 0.00945 /day`, `TPR = 0.187 cm/day`) reaches a +20% increase over nadir (RECIST progressive disease) in 10-43 days for baseline tumor sizes of 6-15 cm, implying that virtually every EGFR-negative patient would progress before or at the first 6-week (42-day) scan. In reality, 9 of 13 patients achieved stable disease lasting at least 6 weeks, and Table 4 reports times to progression of 51-263 days among EGFR wild-type and untested NSCLC patients. Under week units, the exact same parameter values give typical times to +20% progression of 70-301 days (10-43 weeks), matching Table 4.
+2. **Population predictions for the partial-response patient (Figure 3, left panel):** Patient No. 1 (Table 4: EGFR exon 19 deletion, 15 mg QD, partial response with -57.7% maximum reduction, 767 days = 109.6 weeks on treatment) appears in Figure 3 (left) as the horizontal cluster of roughly 11-12 observed measurements near 3.5 cm (implying a baseline sum of longest dimensions of approximately `3.5 / (1 - 0.577) ~= 8.3 cm`) with population predictions (`PRED`) stepping steadily from approximately 9 cm to 18 cm (step ~0.8-1.1 cm per scan). Under week units, the packaged model predicts `PRED` rising from 8.4 cm at week 42 to 18.0 cm at week 96 (late-phase slope `0.187 * 6 = 1.12 cm` per 6-week scan). Under day units, `PRED` would step 7.85 cm per 6-week scan and reach 143 cm by day 767 -- more than three times the 40 cm axis limit of Figure 3.
+
+```{r typical-profiles}
+mod_typ <- rxode2::zeroRe(ui)
+
+typ_grid <- tidyr::crossing(
+  TUM_EGFR_MUT = c(1, 0),
+  TUM_SLD = c(60, 80, 100, 150)
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    egfr_label = ifelse(TUM_EGFR_MUT == 1, "EGFR+ (mutant)", "EGFR- (wild-type / untested)"),
+    sld_label = paste0(TUM_SLD / 10, " cm (", TUM_SLD, " mm)")
+  )
+
+ev_typ <- typ_grid |>
+  tidyr::crossing(time = seq(0, 60, by = 0.25)) |>
+  dplyr::arrange(id, time)
+
+stopifnot(!anyDuplicated(ev_typ[, c("id", "time")]))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("TUM_SLD", "TUM_EGFR_MUT", "egfr_label", "sld_label")
+) |>
+  as.data.frame()
+
+# Structural identity: solved tumor_size equals Methods Eq 1 to machine precision
+eq1_val <- (sim_typ$TUM_SLD / 10) * exp(-sim_typ$kse * sim_typ$time) + sim_typ$p * sim_typ$time
+stopifnot(max(abs(sim_typ$tumor_size - eq1_val)) < 1e-8)
+
+# Compute nadir and +20% RECIST progression time (in weeks and days)
+ttp_tbl <- sim_typ |>
+  dplyr::group_by(egfr_label, TUM_EGFR_MUT, TUM_SLD, sld_label) |>
+  dplyr::summarise(
+    base_cm = TUM_SLD[1] / 10,
+    nadir_cm = min(tumor_size),
+    nadir_pct = 100 * (min(tumor_size) / (TUM_SLD[1] / 10) - 1),
+    t_nadir_wk = time[which.min(tumor_size)],
+    t_pd_wk = {
+      idx <- which(time >= time[which.min(tumor_size)] & tumor_size >= 1.2 * min(tumor_size))
+      if (length(idx)) time[idx[1]] else NA_real_
+    },
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    t_pd_days_week_scale = round(t_pd_wk * 7, 0),
+    t_pd_days_day_scale = round(t_pd_wk, 0)
+  )
+
+ttp_tbl |>
+  dplyr::select(
+    egfr_label, sld_label, nadir_cm, nadir_pct, t_nadir_wk,
+    t_pd_days_week_scale, t_pd_days_day_scale
+  ) |>
+  dplyr::rename(
+    "EGFR group" = egfr_label,
+    "Baseline SLD" = sld_label,
+    "Nadir (cm)" = nadir_cm,
+    "Max change (%)" = nadir_pct,
+    "Nadir time (weeks)" = t_nadir_wk,
+    "TTP +20% (days, week scale)" = t_pd_days_week_scale,
+    "TTP +20% (days, if day scale)" = t_pd_days_day_scale
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = paste(
+      "Typical-value nadir and time to +20% progression over nadir under the packaged week scale",
+      "versus a literal day scale. Table 4 observed NSCLC TTP: 51-263 days (EGFR wild-type / untested)",
+      "and 95-767 days (EGFR-mutant)."
+    )
+  )
+
+# Deterministic assertions:
+# 1. Closed-form nadir for EGFR-mutant profiles matches grid within 0.25 weeks
+egfr_pos <- ttp_tbl |> dplyr::filter(TUM_EGFR_MUT == 1)
+t_closed_pos <- log(egfr_pos$base_cm * 0.063 / 0.187) / 0.063
+stopifnot(max(abs(egfr_pos$t_nadir_wk - t_closed_pos)) <= 0.25)
+
+# 2. EGFR-negative typical TTP falls in the Table 4 clinical range (50-350 days)
+#    on the week scale, whereas a literal day scale yields < 50 days for all four baselines
+egfr_neg <- ttp_tbl |> dplyr::filter(TUM_EGFR_MUT == 0)
+stopifnot(
+  all(egfr_neg$t_pd_days_week_scale >= 50 & egfr_neg$t_pd_days_week_scale <= 350),
+  all(egfr_neg$t_pd_days_day_scale < 50)
+)
+```
+
+```{r typical-plot, fig.cap = "Typical-value tumor-size trajectories by EGFR mutation status and baseline sum of longest dimensions (SLD). Dashed horizontal segments mark each profile's +20% progression threshold above nadir."}
+pd_thresh <- ttp_tbl |>
+  dplyr::mutate(pd_cm = 1.2 * nadir_cm)
+
+ggplot(sim_typ, aes(time, tumor_size, colour = sld_label)) +
+  geom_line(linewidth = 1) +
+  geom_hline(
+    data = pd_thresh,
+    aes(yintercept = pd_cm, colour = sld_label),
+    linetype = "dashed",
+    alpha = 0.55
+  ) +
+  facet_wrap(~egfr_label) +
+  labs(
+    x = "Time from treatment start (weeks)",
+    y = "Tumor size, SLD (cm)",
+    colour = "Baseline SLD",
+    title = "Typical-value tumor-size profiles (week time scale)"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Check against the Figure 3 partial-response trajectory
+
+```{r fig3-pr-check}
+# Patient No. 1 (Table 4): EGFR exon 19 deletion, -57.7% max reduction, 767 days (109.6 weeks).
+# Observed nadir near 3.5 cm in Figure 3 implies baseline SLD ~= 3.5 / (1 - 0.577) = 8.27 cm (83 mm).
+pr_times_wk <- seq(0, 108, by = 6)
+ev_pr <- data.frame(
+  id = 1L,
+  time = pr_times_wk,
+  TUM_SLD = 83,
+  TUM_EGFR_MUT = 1
+)
+
+sim_pr <- rxode2::rxSolve(mod_typ, events = ev_pr) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    day_scale_pred = 8.3 * exp(-0.063 * (time * 7)) + 0.187 * (time * 7)
+  )
+
+sim_pr |>
+  dplyr::filter(time %in% c(0, 6, 18, 42, 60, 78, 96, 108)) |>
+  dplyr::select(time, tumor_size, day_scale_pred) |>
+  dplyr::rename(
+    "Time (weeks)" = time,
+    "PRED, week scale (cm)" = tumor_size,
+    "PRED, literal day scale (cm)" = day_scale_pred
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = paste(
+      "Population prediction (PRED) trajectory for an EGFR-mutant patient with 8.3 cm baseline SLD",
+      "(corresponding to Table 4 patient No. 1). In Figure 3 (left), the patient's late-visit PRED",
+      "points run from ~9 to ~18 cm within the 0-40 cm panel."
+    )
+  )
+
+# At week 96 (~22 months), week-scale PRED is ~18 cm (matching Figure 3 left),
+# while literal day-scale PRED exceeds 120 cm (3x past the 40 cm plot limit).
+pred_wk96 <- sim_pr$tumor_size[sim_pr$time == 96]
+day_wk96 <- sim_pr$day_scale_pred[sim_pr$time == 96]
+stopifnot(
+  pred_wk96 > 17 && pred_wk96 < 19,
+  day_wk96 > 120
+)
+```
+
+# Virtual cohort and stochastic simulation
+
+Original individual tumor measurements are not publicly available. To examine inter-individual and residual variability and construct analogues of Figures 3 and 4 of Takahashi (2012), we simulate a virtual cohort of 150 patients per *EGFR* stratum (300 patients total, below the 200-per-arm cap) assessed every 6 weeks from baseline through week 48 (9 visits per patient). Because Takahashi (2012) does not tabulate the baseline SLD distribution, baseline SLD values are drawn from a log-normal distribution centered at 80 mm (8 cm) with 45% CV truncated to 30-320 mm (3-32 cm), spanning the 3-40 cm observation range of Figure 3.
+
+```{r cohort-and-sim}
+set.seed(20120601)
+rxode2::rxSetSeed(20120601)
+
+make_cohort <- function(n, egfr_mut, egfr_label, id_offset = 0L) {
+  base_mm <- pmin(pmax(stats::rlnorm(n, meanlog = log(80), sdlog = 0.45), 30), 320)
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    TUM_SLD = base_mm,
+    TUM_EGFR_MUT = egfr_mut,
+    egfr_group = egfr_label
+  ) |>
+    tidyr::crossing(time = seq(0, 48, by = 6)) |>
+    dplyr::arrange(id, time)
+}
+
+n_per_arm <- 150L
+events_vpc <- dplyr::bind_rows(
+  make_cohort(n_per_arm, egfr_mut = 1, egfr_label = "EGFR+ (mutant)", id_offset = 0L),
+  make_cohort(n_per_arm, egfr_mut = 0, egfr_label = "EGFR- (wild-type / untested)", id_offset = n_per_arm)
+)
+
+stopifnot(!anyDuplicated(events_vpc[, c("id", "time")]))
+
+# Stochastic simulation (IIV + exponential residual error)
+sim_vpc <- rxode2::rxSolve(
+  ui,
+  events = events_vpc,
+  keep = c("TUM_SLD", "TUM_EGFR_MUT", "egfr_group")
+) |>
+  as.data.frame()
+
+# Matched population predictions (PRED, zero random effects) for Figure 3 analogue
+sim_pred_match <- rxode2::rxSolve(
+  mod_typ,
+  events = events_vpc,
+  keep = c("TUM_SLD", "TUM_EGFR_MUT", "egfr_group")
+) |>
+  as.data.frame()
+
+sim_vpc$pred <- sim_pred_match$tumor_size
+
+# Non-negativity, finiteness, and residual-error scale checks (thread-independent bounds)
+stopifnot(
+  all(is.finite(sim_vpc$sim)),
+  all(sim_vpc$sim > 0),
+  all(is.finite(sim_vpc$tumor_size)),
+  all(sim_vpc$tumor_size > 0)
+)
+
+emp_res_sd <- stats::sd(log(sim_vpc$sim / sim_vpc$tumor_size))
+# True sigma = 0.084 across 2700 observations (SE ~= 0.0011); wide [0.06, 0.11] band
+# holds across any solver thread count while catching a variance-vs-SD error (0.29).
+stopifnot(emp_res_sd > 0.06 && emp_res_sd < 0.11)
+```
+
+```{r vpc-plot, fig.cap = "Simulated tumor-size profiles (median and 90% prediction interval of observed tumor size, including exponential residual error) for 150 virtual patients per EGFR stratum."}
+vpc_summary <- sim_vpc |>
+  dplyr::group_by(egfr_group, time) |>
+  dplyr::summarise(
+    q05 = stats::quantile(sim, 0.05),
+    q50 = stats::median(sim),
+    q95 = stats::quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_summary, aes(time, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(linewidth = 1, colour = "steelblue4") +
+  facet_wrap(~egfr_group) +
+  labs(
+    x = "Time from treatment start (weeks)",
+    y = "Observed tumor size, SLD (cm)",
+    title = "Simulated tumor-size VPC by EGFR mutation status"
+  ) +
+  theme_bw()
+```
+
+# Replicate published figures
+
+## Figure 3 analogue: observed versus population and individual predictions
+
+Figure 3 of Takahashi (2012) displays observed tumor size against population predictions (`PRED`, left) and individual predictions (`IPRED`, right), showing tight agreement around the identity line for `IPRED` (consistent with `sigma = 0.084`, 8.4% exponential residual error) and wider dispersion around `PRED` (driven by 76% SD on `SR` and 58% SD on `TPR`).
+
+```{r figure-3, fig.cap = "Replicates the diagnostic structure of Figure 3 of Takahashi 2012: simulated observed tumor size versus population predictions (PRED, left) and individual predictions (IPRED, right) for a random 25-patient subset (comparable in density to the 13-patient trial)."}
+subset_ids <- c(1:6, (n_per_arm + 1L):(n_per_arm + 19L))
+fig3_df <- sim_vpc |>
+  dplyr::filter(id %in% subset_ids) |>
+  dplyr::select(id, time, obs = sim, PRED = pred, IPRED = tumor_size) |>
+  tidyr::pivot_longer(
+    cols = c(PRED, IPRED),
+    names_to = "panel",
+    values_to = "predicted"
+  ) |>
+  dplyr::mutate(
+    panel = factor(
+      panel,
+      levels = c("PRED", "IPRED"),
+      labels = c("Population predicted values (cm)", "Individual predicted values (cm)")
+    )
+  )
+
+ggplot(fig3_df, aes(predicted, obs)) +
+  geom_point(shape = 1, alpha = 0.75) +
+  geom_abline(slope = 1, intercept = 0, linewidth = 0.7) +
+  geom_smooth(method = "lm", se = FALSE, linetype = "dashed", colour = "black", linewidth = 0.6) +
+  facet_wrap(~panel) +
+  coord_cartesian(xlim = c(0, 40), ylim = c(0, 40)) +
+  labs(
+    x = "Predicted tumor size (cm)",
+    y = "Simulated observed tumor size (cm)",
+    title = "Figure 3 analogue -- Observed vs. PRED and IPRED",
+    caption = "Replicates Figure 3 of Takahashi 2012 (sigma = 0.084)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4 analogue: individual ETA distributions by EGFR status
+
+Figure 4 of Takahashi (2012) compares individual random effects (`ETA` on `SR` and `TPR`) across covariates for the final model (left) and the base model (right). Including *EGFR* mutation status on `SR` removes the systematic positive offset in `ETA` on `SR` for `EGFR+` patients relative to `EGFR-` patients, centering both groups near zero with SDs of 0.76 (`SR`) and 0.58 (`TPR`).
+
+```{r figure-4, fig.cap = "Replicates the final-model EGFR panels of Figure 4 of Takahashi 2012: simulated individual random effects (etalkse and etalp) stratified by EGFR mutation status."}
+indiv_eta <- sim_vpc |>
+  dplyr::filter(time == 0) |>
+  dplyr::mutate(
+    # Recover individual ETAs directly from simulated kse and p
+    sr_tv = 0.063 * (1 - 0.85 * (1 - TUM_EGFR_MUT)),
+    eta_sr = log(kse / sr_tv),
+    eta_tpr = log(p / 0.187),
+    egfr_short = ifelse(TUM_EGFR_MUT == 1, "EGFR+", "EGFR-")
+  )
+
+eta_long <- indiv_eta |>
+  dplyr::select(id, egfr_short, `ETA on SR` = eta_sr, `ETA on TPR` = eta_tpr) |>
+  tidyr::pivot_longer(
+    cols = c(`ETA on SR`, `ETA on TPR`),
+    names_to = "parameter",
+    values_to = "eta"
+  )
+
+ggplot(eta_long, aes(egfr_short, eta)) +
+  geom_hline(yintercept = 0, linetype = "dotted", colour = "grey40") +
+  geom_boxplot(width = 0.5, outlier.shape = 1) +
+  facet_wrap(~parameter) +
+  labs(
+    x = "EGFR mutation status",
+    y = "Individual random effect (ETA)",
+    title = "Figure 4 analogue -- Final-model ETA distributions by EGFR status",
+    caption = "Replicates Figure 4 (final model, EGFR panels) of Takahashi 2012."
+  ) +
+  theme_bw()
+
+# Verify EGFR+ virtual patients achieve deeper median maximum tumor shrinkage than EGFR-
+max_change <- sim_vpc |>
+  dplyr::group_by(id, TUM_EGFR_MUT, egfr_group) |>
+  dplyr::summarise(
+    max_pct_chg = 100 * (min(tumor_size) / (TUM_SLD[1] / 10) - 1),
+    .groups = "drop"
+  ) |>
+  dplyr::group_by(TUM_EGFR_MUT, egfr_group) |>
+  dplyr::summarise(
+    median_max_pct_chg = stats::median(max_pct_chg),
+    q25_max_pct_chg = stats::quantile(max_pct_chg, 0.25),
+    q75_max_pct_chg = stats::quantile(max_pct_chg, 0.75),
+    .groups = "drop"
+  )
+
+max_change |>
+  dplyr::select(-TUM_EGFR_MUT) |>
+  dplyr::rename(
+    "EGFR group" = egfr_group,
+    "Median max change (%)" = median_max_pct_chg,
+    "Q25 max change (%)" = q25_max_pct_chg,
+    "Q75 max change (%)" = q75_max_pct_chg
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated maximum % tumor change from baseline over 48 weeks (n = 150 per arm).")
+
+# Across any solver thread count, EGFR-mutant tumors shrink substantially more than EGFR-negative tumors.
+med_pos <- max_change$median_max_pct_chg[max_change$TUM_EGFR_MUT == 1]
+med_neg <- max_change$median_max_pct_chg[max_change$TUM_EGFR_MUT == 0]
+stopifnot(med_pos < med_neg - 10)
+```
+
+# PKNCA validation
+
+Not applicable: Takahashi (2012) analyzed dacomitinib plasma pharmacokinetics solely by non-compartmental analysis (Table 3) and did not fit a compartmental population PK model. The packaged model describes longitudinal tumor size (`tumor_size`, cm) directly as a function of time and baseline covariates without a plasma concentration compartment, so PKNCA exposure metrics do not apply. Validation instead verifies parameter and IIV recovery, closed-form identities, time-to-progression consistency with Table 4, and Figure 3/4 diagnostic behavior above.
+
+# Assumptions and deviations
+
+* **Time unit corrected from printed days to weeks:** Table 5 of Takahashi (2012) prints units of `day-1` for `theta_SR` (`0.063`) and `cm/day` for `theta_TPR` (`0.187`). The maintainers packaged the model with `time = "week"` (`0.063 /week` and `0.187 cm/week`) because a literal day scale contradicts both the clinical times to progression in Table 4 (predicting +20% progression in 10-43 days for EGFR-negative patients versus observed 51-263 days and 9/13 stable disease >= 6 weeks) and the Figure 3 population-prediction trajectory for the 767-day partial-response patient (predicting 143 cm versus ~18 cm in Figure 3). The cited Wang (2009) tumor-size framework is likewise parameterized in weeks.
+* **Pooling of untested patients with *EGFR* wild-type (`TUM_EGFR_MUT`):** Table 1 reports 3 *EGFR*-positive, 3 *EGFR* wild-type, and 7 untested ("not done") patients, whereas Figure 4 plots two groups (`EGFR+` with $n = 3$ and `EGFR-`). The maintainers encoded `TUM_EGFR_MUT = 1` for *EGFR*-mutant tumors (the `theta_0` anchor, `SR = 0.063 /week`) and `TUM_EGFR_MUT = 0` for wild-type or untested tumors (`SR = 0.063 * (1 - 0.85) = 0.00945 /week`, reproducing the Results statement that shrinkage rate was 85% less in *EGFR* wild-type versus mutant subjects).
+* **Baseline tumor size unit conversion:** Canonical `TUM_SLD` is supplied in mm; `model()` divides by 10 to convert to cm, matching the cm scale of `TPR` (Table 5) and Figure 3.
+* **IIV variance conversion:** Materials and methods explicitly states that IIV estimates are presented as standard deviations calculated as $\sqrt{\omega^2}$. Table 5 values of `76` and `58` are therefore encoded as $\omega^2 = 0.76^2 = 0.5776$ (`etalkse`) and $\omega^2 = 0.58^2 = 0.3364$ (`etalp`), rather than $\ln(1 + CV^2)$.
+* **Residual error encoding:** Methods Eq 3 specifies $Y_{ij} = F_{ij} \cdot e^{\varepsilon_{ij}}$ with $\varepsilon_{ij} \sim \mathcal{N}(0, \sigma^2)$, and Table 5 reports $\sigma = 0.084$. This is encoded as `tumor_size ~ lnorm(expSd)` with `expSd = 0.084`, matching the tight dispersion around the identity line in Figure 3 (right panel).
+* **Screened covariates and NCA-only PK:** Dose cohort (`DOSE`), sex (`SEXF`), and baseline ECOG performance status (`ECOG_GE1`) were screened in the covariate analysis (Figure 4) and not retained; they are documented in `covariatesDataExcluded`. Plasma PK was summarized by NCA only (Table 3) and is not packaged.
+* **Virtual baseline SLD distribution:** Takahashi (2012) does not tabulate summary statistics for baseline tumor size; the virtual cohort uses a log-normal distribution (median 80 mm, 45% CV, bounded 30-320 mm) chosen to span the observed 3-40 cm range in Figure 3.
+* **Literature check:** No supplementary material accompanies PMC3523469, and no erratum or correction notice is associated with the PMC record (checked 2026-12-25).
