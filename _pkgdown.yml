@@ -762,6 +762,8 @@ navbar:
         href: articles/Dogra_2024_antimir155_qsp.html
       - text: "Antipcsk9 qsp (Sokolov 2019)"
         href: articles/Sokolov_2019_antipcsk9_qsp.html
+      - text: "Antipdl1 radiotherapy mouse qsp (Kosinsky 2018)"
+        href: articles/Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp.html
       - text: "Antipyrine periventricular rat pbpk (Hirasawa 2022)"
         href: articles/Hirasawa_2022_leicns_pk31_csf_flow.html
       - text: "Antipyrine rat pbpk (Hirasawa 2022)"
@@ -17040,6 +17042,7 @@ articles:
   - articles/Koopman_2025_albutrepenonacogAlfa
   - articles/Koshimichi_2020_baloxavir
   - articles/Kosinski_2023_kidneyTransplant_egfr
+  - articles/Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp
   - articles/Kosinsky_2022_camostat
   - articles/Kosinsky_2026_olokizumab
   - articles/Kotani_2022_astegolimab

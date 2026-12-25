@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Durairaj 2018 palbociclib concentration-QTc (QTcS, QTcF, QTcB) ([doi:10.1097/CAD.0000000000000589](https://doi.org/10.1097/CAD.0000000000000589)) -- postmenopausal women with ER+/HER2- advanced breast cancer (PALOMA-2 QTc substudy).
+- Add Kosinsky 2018 anti-PD-(L)1 + radiotherapy QSP ([doi:10.1186/s40425-018-0327-9](https://doi.org/10.1186/s40425-018-0327-9)) -- BALB/c mice bearing CT26 syngeneic colon carcinoma tumors.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
