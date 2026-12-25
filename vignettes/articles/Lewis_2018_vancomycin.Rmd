@@ -1,0 +1,630 @@
+---
+title: "Vancomycin in prolonged intermittent renal replacement therapy (Lewis 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin in prolonged intermittent renal replacement therapy (Lewis 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Lewis_2018_vancomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Lewis_2018_vancomycin"))$description`
+* Article: <https://doi.org/10.1177/2050312118773257>
+
+Lewis and Mueller did not fit a model to patient data. They assembled a
+one-compartment vancomycin model for anuric critically ill adults on prolonged
+intermittent renal replacement therapy (PIRRT, also called hybrid
+hemodialysis) from published inputs: a log-normal body weight, volume of
+distribution per kg, non-renal clearance and sieving/saturation coefficient
+(Table 1), with the PIRRT transmembrane clearance computed from the circuit
+flows. Monte Carlo simulation of 5000 virtual patients then gave the
+probability of reaching a 24-h AUC of at least 400 mg*h/L for nine regimens
+and four PIRRT settings (Table 2), and a two-concentration dosing nomogram
+(Figure 2) that individualizes dosing after the third dose (Figure 3).
+
+The model gates the PIRRT clearance on `RRT_CRRT_ACTIVE` and computes it from
+the circuit flows:
+
+* hemofiltration (pre-dilution): `CL_HF = SC x Quf x Qplasma / (Qplasma + Quf)`,
+  with `Qplasma = BFR x (1 - HCT / 100)`;
+* hemodialysis: `CL_HD = SA x Qd`.
+
+Effluent flow is dialysate plus ultrafiltrate, so the model takes the
+ultrafiltrate flow as `RRT_CRRT_EFFLUENT_FLOW / 60 - DFR`. For hemofiltration,
+set `DFR = 0` and the effluent to the ultrafiltrate flow. For hemodialysis,
+set the effluent to `60 x DFR`.
+
+# Population
+
+No patients were studied. Body weight (86.6 +/- 29.2 kg, truncated to
+40-170 kg) came from one PIRRT study (the paper's reference 17). The volume of
+distribution (0.6 +/- 0.27 L/kg, 0.27-1.4), non-renal clearance
+(17.9 +/- 13 mL/min, 0-61) and sieving/saturation coefficient
+(0.75 +/- 0.15, at most 1) came from six vancomycin PK studies in critically
+ill patients on renal replacement therapy (references 19-24). All were
+log-normal. Weight was correlated with the volume per kg (r^2 = 0.15) and with
+non-renal clearance (r^2 = 0.36) (Table 1). Patients were assumed anuric.
+Every PIRRT setting used a blood flow of 300 mL/min, a hematocrit of 30% and
+pre-dilution replacement fluid. The effluent was 83.3 mL/min for 8 h or
+66.7 mL/min for 10 h, once a day.
+
+The same information is available via
+`readModelDb("Lewis_2018_vancomycin")()$population`.
+
+# Source trace
+
+| Model element | Value | Source location |
+|---|---|---|
+| `lvc` (median volume, L/kg) | log(0.5472) | Table 1 'Volume of distribution (L/kg)' 0.6 +/- 0.27; median = mean / sqrt(1 + CV^2) |
+| `lcl_nonren` (median non-renal CL, mL/min) | log(14.48) | Table 1 'Non-renal clearance (mL/min)' 17.9 +/- 13 |
+| `lsc_crrt` (median sieving/saturation coefficient) | log(0.7354) | Table 1 'Saturation/sieving coefficient' 0.75 +/- 0.15 |
+| `etalvc` | 0.1844 (CV 45%) | Table 1, log(1 + (0.27 / 0.6)^2) |
+| `etalcl_nonren` | 0.4236 (CV 72.6%) | Table 1, log(1 + (13 / 17.9)^2) |
+| `etalsc_crrt` | 0.03922 (CV 20%) | Table 1, log(1 + (0.15 / 0.75)^2) |
+| `propSd` | fixed 0 | Methods Part 2: the 'virtual assay' was exact |
+| `vc = V/kg x WT` | -- | Methods equation 3 |
+| `CL_HF = SC x Quf x Qplasma / (Qplasma + Qreplacement)`, `Qreplacement = Quf` | -- | Methods equation 1 and its definitions |
+| `CL_HD = SA x Qd` | -- | Methods equation 2 |
+| `Qplasma = Qblood x (1 - hematocrit)` | hematocrit 30% | Methods, text after equation 6 |
+| `Kel_on = (CLNR + CL_HF or CL_HD) / Vd`, `Kel_off = CLNR / Vd` | -- | Methods equations 4-6 |
+| One compartment, zero-order infusion | 1 h for <= 1 g, 2 h for > 1 g | Methods equations 7-8, 'Monte Carlo simulations' |
+| Circuit settings | BFR 300 mL/min; 83.3 mL/min x 8 h or 66.7 mL/min x 10 h | Table 1 |
+| PIRRT timing | early: at the first dose; late: 14 h (10-h) or 16 h (8-h) after it | Figure 1 |
+
+# Virtual cohort
+
+The cohort follows the paper's inputs. Weight, volume per kg and non-renal
+clearance are drawn jointly log-normal, and the correlations are applied to
+the log-scale normal deviates. The sieving coefficient is drawn independently.
+Draws outside the Table 1 limits are rejected and redrawn. The deviates are
+drawn with base R, so the cohort does not depend on the rxode2 version. They
+reach the model as subject-level `eta` columns of a `zeroRe()` solve.
+
+```{r cohort}
+mod <- readModelDb("Lewis_2018_vancomycin")
+ui <- rxode2::rxode2(mod)
+th <- ui$theta
+om <- ui$omega
+
+n_sub <- 100
+
+drawCohort <- function(n, theta, omega) {
+  # Correlation of the log-scale normal deviates (WT, V/kg, CLNR, SC):
+  # r = sqrt(r^2) from Table 1, positive.
+  r_mat <- diag(4)
+  r_mat[1, 2] <- r_mat[2, 1] <- sqrt(0.15)
+  r_mat[1, 3] <- r_mat[3, 1] <- sqrt(0.36)
+  z <- matrix(stats::rnorm(4 * n), ncol = 4) %*% chol(r_mat)
+  wt_cv <- 29.2 / 86.6
+  data.frame(
+    WT = 86.6 / sqrt(1 + wt_cv^2) * exp(sqrt(log(1 + wt_cv^2)) * z[, 1]),
+    etalvc = sqrt(omega["etalvc", "etalvc"]) * z[, 2],
+    etalcl_nonren = sqrt(omega["etalcl_nonren", "etalcl_nonren"]) * z[, 3],
+    etalsc_crrt = sqrt(omega["etalsc_crrt", "etalsc_crrt"]) * z[, 4]
+  ) |>
+    mutate(
+      v_kg = exp(theta[["lvc"]] + etalvc),
+      clnr = exp(theta[["lcl_nonren"]] + etalcl_nonren),
+      sc = exp(theta[["lsc_crrt"]] + etalsc_crrt)
+    )
+}
+
+set.seed(20180518)
+cohort <- drawCohort(4 * n_sub, th, om) |>
+  filter(WT >= 40, WT <= 170, v_kg >= 0.27, v_kg <= 1.4, clnr <= 61, sc <= 1) |>
+  slice_head(n = n_sub) |>
+  mutate(id = row_number())
+stopifnot(nrow(cohort) == n_sub)
+
+cohort |>
+  summarise(
+    across(c(WT, v_kg, clnr, sc), list(mean = mean, sd = sd))
+  ) |>
+  pivot_longer(everything(), names_to = c("variable", ".value"), names_pattern = "(.*)_(mean|sd)$") |>
+  mutate(
+    variable = c("Weight (kg)", "Volume of distribution (L/kg)", "Non-renal clearance (mL/min)", "Sieving/saturation coefficient"),
+    `Table 1` = c("86.6 +/- 29.2", "0.6 +/- 0.27", "17.9 +/- 13", "0.75 +/- 0.15")
+  ) |>
+  rename(Variable = variable, `Simulated mean` = mean, `Simulated SD` = sd) |>
+  knitr::kable(digits = 3, caption = "Truncated virtual cohort against the Table 1 inputs.")
+```
+
+# Simulation
+
+PIRRT runs once a day. In the early setting the sessions start at 0 and 24 h
+(the first dose starts with the first session). In the late setting the
+sessions end at 24 and 48 h (Figure 1). Infusions last 1 h for doses up to
+1 g and 2 h above that. The post-PIRRT regimens give the loading dose at
+time 0 and 15 mg/kg as each session ends.
+
+```{r simulate-helpers}
+pirrt_settings <- tibble::tribble(
+  ~setting,  ~duration, ~flow_mlmin, ~hd,
+  "8-h HF",  8,         83.3,        0,
+  "10-h HF", 10,        66.7,        0,
+  "8-h HD",  8,         83.3,        1,
+  "10-h HD", 10,        66.7,        1
+)
+
+sessionStarts <- function(timing, duration, t_end) {
+  first <- if (timing == "early") 0 else 24 - duration
+  seq(first, t_end, by = 24)
+}
+
+doseTimes <- function(regimen, timing, duration, t_end = 47) {
+  times <- switch(regimen$schedule,
+    q24h = seq(0, t_end, by = 24),
+    q12h = seq(0, t_end, by = 12),
+    post = c(0, sessionStarts(timing, duration, t_end) + duration)
+  )
+  sort(unique(times[times <= t_end]))
+}
+
+buildEvents <- function(cohort, dose_mgkg, dose_fixed, times, timing, setting,
+                        t_end = 48, dt = 0.25) {
+  starts <- sessionStarts(timing, setting$duration, t_end)
+  grid <- sort(unique(c(seq(0, t_end, by = dt), starts, starts + setting$duration)))
+  grid <- grid[grid <= t_end]
+  doses <- lapply(seq_len(nrow(cohort)), function(i) {
+    amt <- if (is.na(dose_fixed)) rep_len(dose_mgkg, length(times)) * cohort$WT[i] else rep(dose_fixed, length(times))
+    data.frame(id = cohort$id[i], time = times, evid = 1L, amt = amt, dur = ifelse(amt <= 1000, 1, 2))
+  })
+  obs <- expand.grid(id = cohort$id, time = grid)
+  obs$evid <- 0L
+  obs$amt <- 0
+  obs$dur <- 0
+  ev <- rbind(do.call(rbind, doses), obs)
+  ev$cmt <- "central"
+  ev$RRT_CRRT_ACTIVE <- as.integer(vapply(
+    ev$time, function(t) any(t >= starts & t < starts + setting$duration), logical(1)
+  ))
+  ev$RRT_CRRT_EFFLUENT_FLOW <- setting$flow_mlmin * 60
+  ev$DFR <- setting$hd * setting$flow_mlmin
+  ev$BFR <- 300
+  ev$HCT <- 30
+  ev |>
+    left_join(cohort |> select(id, WT, etalvc, etalcl_nonren, etalsc_crrt), by = "id") |>
+    arrange(id, time, desc(evid))
+}
+
+solveEvents <- function(ev) {
+  rxode2::rxSolve(
+    rxode2::zeroRe(mod), ev,
+    returnType = "data.frame", addlKeepsCov = FALSE, covsInterpolation = "locf"
+  ) |>
+    distinct(id, time, .keep_all = TRUE)
+}
+```
+
+The paper tabulates the eight-hour hemodialysis setting (Table 2, footnote:
+"illustrative of all modeled PIRRT settings"). It is simulated here for all
+nine regimens in both timings, with the same 100 virtual patients in every
+arm.
+
+```{r simulate-table2, warning = FALSE}
+regimens <- tibble::tribble(
+  ~regimen,                                          ~schedule, ~dose_mgkg,        ~dose_fixed,
+  "1 g q24h",                                        "q24h",    list(NA_real_),    1000,
+  "15 mg/kg q24h",                                   "q24h",    list(15),          NA,
+  "20 mg/kg q24h",                                   "q24h",    list(20),          NA,
+  "25 mg/kg q24h",                                   "q24h",    list(25),          NA,
+  "1 g q12h",                                        "q12h",    list(NA_real_),    1000,
+  "10 mg/kg q12h",                                   "q12h",    list(10),          NA,
+  "15 mg/kg q12h",                                   "q12h",    list(15),          NA,
+  "15 mg/kg initially, then 15 mg/kg post-PIRRT",    "post",    list(c(15, 15, 15)), NA,
+  "20 mg/kg initially, then 15 mg/kg post-PIRRT",    "post",    list(c(20, 15, 15)), NA
+)
+hd8 <- pirrt_settings |> filter(setting == "8-h HD")
+
+arms <- tidyr::expand_grid(timing = c("early", "late"), k = seq_len(nrow(regimens)))
+sim_t2 <- bind_rows(lapply(seq_len(nrow(arms)), function(j) {
+  reg <- regimens[arms$k[j], ]
+  times <- doseTimes(reg, arms$timing[j], hd8$duration)
+  ev <- buildEvents(cohort, unlist(reg$dose_mgkg), reg$dose_fixed, times, arms$timing[j], hd8)
+  sim <- solveEvents(ev)
+  list(
+    conc = sim |> select(id, time, Cc) |> mutate(timing = arms$timing[j], regimen = reg$regimen),
+    dose = ev |> filter(evid == 1) |> select(id, time, amt) |> mutate(timing = arms$timing[j], regimen = reg$regimen)
+  ) |>
+    (\(x) bind_rows(mutate(x$conc, kind = "conc"), mutate(x$dose, kind = "dose")))()
+}))
+```
+
+## Concentration-time profiles
+
+```{r profile-plot, fig.width = 7, fig.height = 4}
+sim_t2 |>
+  filter(kind == "conc", regimen %in% regimens$regimen[8:9]) |>
+  group_by(timing, regimen, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_grid(timing ~ regimen, labeller = label_wrap_gen(30)) +
+  labs(
+    x = "Time since first dose (h)", y = "Vancomycin (mg/L)",
+    caption = "Median and 5th-95th percentiles, 8-h hemodialysis PIRRT."
+  )
+```
+
+# PKNCA: day-1 and day-2 AUC (Table 2)
+
+The paper used the linear trapezoidal rule for AUC~0-24~ and AUC~24-48~
+(Methods, 'Prediction of probability of target attainment'), so PKNCA is set
+to `auc.method = "linear"`.
+
+```{r pknca}
+# Every dose, infusion end and PIRRT boundary falls on a whole hour, so PKNCA
+# gets the hourly subsample of the 0.25-h simulation grid; this keeps the
+# 3600 subject-intervals inside the render budget.
+conc_df <- sim_t2 |>
+  filter(kind == "conc", !is.na(Cc), abs(time - round(time)) < 1e-8) |>
+  select(id, time, Cc, timing, regimen)
+dose_df <- sim_t2 |>
+  filter(kind == "dose") |>
+  select(id, time, amt, timing, regimen)
+intervals <- data.frame(start = c(0, 24), end = c(24, 48), aucint.last = TRUE)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_df, Cc ~ time | timing + regimen / id),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | timing + regimen + id),
+  intervals = intervals,
+  options = list(auc.method = "linear")
+))
+auc_ind <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "aucint.last") |>
+  mutate(day = ifelse(start == 0, "Day 1", "Day 2")) |>
+  select(timing, regimen, id, day, auc = PPORRES)
+```
+
+Table 2 reports the mean AUC, not the median that `ncaComparisonTable()`
+computes from individual results. The simulated results are therefore
+aggregated to the per-arm mean first.
+
+```{r compare-table2}
+published_t2 <- tibble::tribble(
+  ~regimen, ~early_d1, ~early_d2, ~late_d1, ~late_d2,
+  "1 g q24h", 248, 331, 401, 519,
+  "15 mg/kg q24h", 305, 417, 461, 614,
+  "20 mg/kg q24h", 407, 559, 614, 820,
+  "25 mg/kg q24h", 514, 709, 753, 1010,
+  "1 g q12h", 488, 762, 591, 859,
+  "10 mg/kg q12h", 391, 622, 465, 689,
+  "15 mg/kg q12h", 577, 929, 682, 1024,
+  "15 mg/kg initially, then 15 mg/kg post-PIRRT", 661, 694, 472, 681,
+  "20 mg/kg initially, then 15 mg/kg post-PIRRT", 818, 734, 616, 665
+) |>
+  pivot_longer(-regimen, names_to = c("timing", "day"), names_sep = "_", values_to = "aucint.last") |>
+  mutate(
+    day = ifelse(day == "d1", "Day 1", "Day 2"),
+    group = paste0(regimen, " [", timing, ", ", day, "]")
+  )
+
+sim_mean_t2 <- auc_ind |>
+  group_by(regimen, timing, day) |>
+  summarise(aucint.last = mean(auc), .groups = "drop") |>
+  mutate(group = paste0(regimen, " [", timing, ", ", day, "]"))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_mean_t2 |> select(group, aucint.last),
+  reference = published_t2 |> select(group, aucint.last),
+  by = "group",
+  units = c(aucint.last = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Mean AUC0-24 (day 1) and AUC24-48 (day 2), 8-h hemodialysis PIRRT: simulated vs Table 2 of Lewis 2018. * differs by more than 20%."
+)
+
+chk_t2 <- inner_join(sim_mean_t2, published_t2, by = c("regimen", "timing", "day"), suffix = c("_sim", "_pub")) |>
+  mutate(pct_diff = 100 * (aucint.last_sim / aucint.last_pub - 1))
+stopifnot(
+  nrow(chk_t2) == 36,
+  # A mis-transcribed volume, clearance, flow or dose moves every arm by tens
+  # of percent.
+  abs(median(chk_t2$pct_diff)) < 5,
+  quantile(abs(chk_t2$pct_diff), 0.9) < 15
+)
+```
+
+Two cells differ by 8-11%, and in both Table 2 disagrees with itself:
+
+* *15 mg/kg initially, then 15 mg/kg post-PIRRT, late PIRRT, day 2.* In the
+  late setting the session ends at 24 h. This regimen then gives exactly the
+  doses of 15 mg/kg q24h (0 and 24 h), and the two regimens agree on day 1
+  (Table 2: 472 and 461 mg*h/L). On day 2, however, Table 2 prints 681 for
+  this regimen and 614 for 15 mg/kg q24h. The simulation gives the same value
+  for both, close to the q24h figure.
+* *20 mg/kg initially, then 15 mg/kg post-PIRRT, early PIRRT, day 1.* This
+  regimen differs from the 15/15 regimen only by 5 mg/kg more in the first
+  dose. In early PIRRT, Table 2 puts the day-1 value of 5 mg/kg at 102 mg*h/L
+  (20 mg/kg q24h 407 less 15 mg/kg q24h 305). That implies about
+  661 + 102 = 763 mg*h/L, against the printed 818. The simulation gives 752.
+
+## Probability of target attainment
+
+```{r pta-table2}
+published_pta <- tibble::tribble(
+  ~regimen, ~early_d1, ~early_d2, ~late_d1, ~late_d2,
+  "1 g q24h", 2, 19, 43, 71,
+  "15 mg/kg q24h", 11, 52, 63, 93,
+  "20 mg/kg q24h", 48, 83, 90, 99,
+  "25 mg/kg q24h", 81, 95, 97, 100,
+  "1 g q12h", 65, 98, 76, 98,
+  "10 mg/kg q12h", 42, 94, 65, 98,
+  "15 mg/kg q12h", 90, 100, 94, 100,
+  "15 mg/kg initially, then 15 mg/kg post-PIRRT", 94, 93, 63, 92,
+  "20 mg/kg initially, then 15 mg/kg post-PIRRT", 100, 94, 89, 96
+) |>
+  pivot_longer(-regimen, names_to = c("timing", "day"), names_sep = "_", values_to = "pta_pub") |>
+  mutate(day = ifelse(day == "d1", "Day 1", "Day 2"))
+
+pta <- auc_ind |>
+  group_by(regimen, timing, day) |>
+  summarise(pta_sim = round(100 * mean(auc >= 400)), .groups = "drop") |>
+  inner_join(published_pta, by = c("regimen", "timing", "day")) |>
+  mutate(diff_pp = pta_sim - pta_pub)
+
+pta |>
+  mutate(regimen = factor(regimen, levels = regimens$regimen)) |>
+  arrange(regimen, timing, day) |>
+  rename(
+    Regimen = regimen, PIRRT = timing, Day = day,
+    `Simulated PTA (%)` = pta_sim, `Table 2 PTA (%)` = pta_pub, `Difference (pp)` = diff_pp
+  ) |>
+  knitr::kable(caption = "Probability of AUC24 >= 400 mg*h/L (MIC 1 mg/L), 8-h hemodialysis PIRRT.")
+
+stopifnot(
+  # With 100 subjects the Monte Carlo SE of a PTA near 50% is 5 points.
+  median(abs(pta$diff_pp)) < 8,
+  quantile(abs(pta$diff_pp), 0.9) < 15
+)
+```
+
+On day 2 of the two post-PIRRT regimens, the simulated PTA runs a few points
+above Table 2 (93-96%). The paper notes that about 7% of its virtual patients
+missed the target, but gives only the means and SDs of the inputs, so how
+heavy its lower tail was cannot be reconstructed.
+
+# PIRRT clearance and half-lives (Table 3)
+
+Table 3 summarizes the cohort's PIRRT clearance, total clearance during
+PIRRT and half-lives on and off PIRRT for each setting. The model's `cl` and
+`vc` outputs are read at one time on and one time off PIRRT.
+
+```{r table3, warning = FALSE}
+t3 <- bind_rows(lapply(seq_len(nrow(pirrt_settings)), function(k) {
+  setting <- pirrt_settings[k, ]
+  ev <- buildEvents(cohort, 15, NA_real_, 0, "early", setting, t_end = 24, dt = 1)
+  sim <- solveEvents(ev)
+  on <- sim |> filter(time == 1)
+  off <- sim |> filter(time == 23)
+  # cl is in L/h; Table 3 reports clearance in mL/min.
+  cl_pirrt <- (on$cl - off$cl) * 1000 / 60
+  cl_on <- on$cl * 1000 / 60
+  t_on <- log(2) * on$vc / on$cl
+  t_off <- log(2) * off$vc / off$cl
+  tibble::tibble(
+    setting = setting$setting,
+    statistic = c("CL_PIRRT (mL/min)", "CL_total on PIRRT (mL/min)", "t1/2 on PIRRT (h)", "t1/2 off PIRRT (h)"),
+    sim_mean = c(mean(cl_pirrt), mean(cl_on), mean(t_on), mean(t_off)),
+    sim_sd = c(sd(cl_pirrt), sd(cl_on), sd(t_on), sd(t_off))
+  )
+}))
+
+published_t3 <- tibble::tribble(
+  ~setting, ~statistic, ~pub_mean, ~pub_sd,
+  "8-h HF", "CL_PIRRT (mL/min)", 43.3, 6.6,
+  "10-h HF", "CL_PIRRT (mL/min)", 36.7, 6.6,
+  "8-h HD", "CL_PIRRT (mL/min)", 60, 10,
+  "10-h HD", "CL_PIRRT (mL/min)", 48.3, 8.3,
+  "8-h HF", "CL_total on PIRRT (mL/min)", 61.7, 13.3,
+  "10-h HF", "CL_total on PIRRT (mL/min)", 53.3, 11.7,
+  "8-h HD", "CL_total on PIRRT (mL/min)", 78.3, 15,
+  "10-h HD", "CL_total on PIRRT (mL/min)", 65, 13.3,
+  "8-h HF", "t1/2 on PIRRT (h)", 10.3, 5.6,
+  "10-h HF", "t1/2 on PIRRT (h)", 11.5, 6.2,
+  "8-h HD", "t1/2 on PIRRT (h)", 8.1, 4.5,
+  "10-h HD", "t1/2 on PIRRT (h)", 9.5, 5.1,
+  "8-h HF", "t1/2 off PIRRT (h)", 51, 48,
+  "10-h HF", "t1/2 off PIRRT (h)", 48, 38,
+  "8-h HD", "t1/2 off PIRRT (h)", 53, 52,
+  "10-h HD", "t1/2 off PIRRT (h)", 48, 37
+)
+chk_t3 <- inner_join(t3, published_t3, by = c("setting", "statistic")) |>
+  mutate(pct_diff = 100 * (sim_mean / pub_mean - 1))
+
+chk_t3 |>
+  mutate(
+    Simulated = sprintf("%.1f +/- %.1f", sim_mean, sim_sd),
+    `Table 3` = sprintf("%.1f +/- %.1f", pub_mean, pub_sd),
+    `% diff (mean)` = round(pct_diff, 1)
+  ) |>
+  select(Setting = setting, Statistic = statistic, Simulated, `Table 3`, `% diff (mean)`) |>
+  knitr::kable(caption = "PIRRT clearance and half-lives: simulated cohort vs Table 3 of Lewis 2018.")
+
+is_cl <- grepl("^CL", chk_t3$statistic)
+is_t_on <- grepl("on PIRRT \\(h\\)", chk_t3$statistic)
+stopifnot(
+  # The clearances are driven by the circuit equations and the sieving
+  # coefficient, which has a 20% CV; a wrong flow, hematocrit or pre-dilution
+  # factor moves them by more than 10%.
+  all(abs(chk_t3$pct_diff[is_cl]) < 10),
+  # The on-PIRRT half-life also carries the 45% CV of the volume, so its
+  # cohort mean has a Monte Carlo SE of about 5% at this cohort size.
+  all(abs(chk_t3$pct_diff[is_t_on]) < 20)
+)
+```
+
+The off-PIRRT half-life is the ratio of two log-normal quantities with a
+72.6% CV on non-renal clearance, so its mean is dominated by the few virtual
+patients with the lowest clearance and is not a stable target with 100
+subjects; it is shown but not asserted.
+
+# Serum concentration-guided nomogram (Figure 2 and Figure 3)
+
+After the third dose of the recommended regimen (15 mg/kg initially in early
+PIRRT, 20 mg/kg in late PIRRT, then 15 mg/kg after each session), the
+algorithm draws two concentrations. C~1~ is taken 2 h after the end of the
+infusion and C~2~ just before the next PIRRT session. The AUC~24~ is then
+calculated as `0.5 x [16 C1 + (27 - 0.5 t') C2]` for 8-h PIRRT or
+`0.5 x [14 C1 + (28 - 0.5 t') C2]` for 10-h PIRRT, where t' is the infusion
+time. The new dose, given after each later session, is
+`500 x current dose / calculated AUC24` (Figure 2, supplement). The model AUC
+over the 24 h after the first adjusted dose shows how the nomogram moves the
+exposure, which is Figure 3.
+
+```{r nomogram, warning = FALSE}
+nomogramArm <- function(setting, timing) {
+  load <- if (timing == "early") 15 else 20
+  d <- setting$duration
+  starts <- sessionStarts(timing, d, 96)
+  post <- starts + d
+  # Doses: loading at 0, then 15 mg/kg as each session ends.
+  t_dose <- sort(unique(c(0, post[post > 0 & post <= 96])))
+  t3 <- t_dose[3]
+  t4 <- t_dose[4]
+  tinf <- ifelse(15 * cohort$WT <= 1000, 1, 2)
+
+  # Stage 1: the initial regimen through the third dose, with the samples.
+  ev1 <- buildEvents(cohort, c(load, 15, 15), NA_real_, t_dose[1:3], timing, setting, t_end = t4, dt = 0.25)
+  s1 <- solveEvents(ev1)
+  c2_time <- starts[starts > t3][1]
+  samp <- cohort |>
+    select(id, WT) |>
+    mutate(tinf = tinf, c1_time = t3 + tinf + 2) |>
+    rowwise() |>
+    mutate(
+      C1 = s1$Cc[s1$id == id & abs(s1$time - c1_time) < 1e-8],
+      C2 = s1$Cc[s1$id == id & abs(s1$time - c2_time) < 1e-8]
+    ) |>
+    ungroup() |>
+    mutate(
+      auc_calc = if (d == 8) 0.5 * (16 * C1 + (27 - 0.5 * tinf) * C2) else 0.5 * (14 * C1 + (28 - 0.5 * tinf) * C2),
+      new_mgkg = 500 * 15 / auc_calc
+    )
+  # Model AUC over the dosing interval before the adjustment (third dose).
+  auc_before <- s1 |>
+    filter(time >= t3, time <= t4) |>
+    group_by(id) |>
+    summarise(auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2), .groups = "drop")
+
+  # Stage 2: same history, the fourth dose at the nomogram dose.
+  ev2 <- bind_rows(lapply(seq_len(nrow(cohort)), function(i) {
+    buildEvents(
+      cohort[i, ], c(load, 15, 15, samp$new_mgkg[i]), NA_real_, t_dose[1:4],
+      timing, setting, t_end = t4 + 24, dt = 0.25
+    )
+  }))
+  s2 <- solveEvents(ev2)
+  auc_after <- s2 |>
+    filter(time >= t4, time <= t4 + 24) |>
+    group_by(id) |>
+    summarise(auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2), .groups = "drop")
+  bind_rows(
+    mutate(auc_before, phase = "Initial regimen (third dose)"),
+    mutate(auc_after, phase = "First nomogram dose")
+  ) |>
+    mutate(setting = setting$setting, timing = timing)
+}
+
+nomo <- bind_rows(lapply(seq_len(nrow(pirrt_settings)), function(k) {
+  bind_rows(nomogramArm(pirrt_settings[k, ], "early"), nomogramArm(pirrt_settings[k, ], "late"))
+}))
+
+nomo_summary <- nomo |>
+  group_by(setting, timing, phase) |>
+  summarise(
+    `AUC < 400 (%)` = round(100 * mean(auc < 400)),
+    `AUC 400-700 (%)` = round(100 * mean(auc >= 400 & auc <= 700)),
+    `AUC > 700 (%)` = round(100 * mean(auc > 700)),
+    .groups = "drop"
+  )
+nomo_summary |>
+  rename(Setting = setting, PIRRT = timing, Phase = phase) |>
+  knitr::kable(caption = "AUC24 categories before and after the first nomogram-adjusted dose (compare Figure 3; the paper reports 67%-88% in 400-700 mg*h/L after adjustment).")
+
+in_range <- nomo_summary |> filter(phase == "First nomogram dose") |> pull(`AUC 400-700 (%)`)
+stopifnot(
+  # Results, Part 2: 67%-88% of virtual patients in 400-700 mg*h/L after the
+  # first nomogram dose, and almost all >= 400.
+  median(in_range) > 60,
+  median(nomo_summary$`AUC < 400 (%)`[nomo_summary$phase == "First nomogram dose"]) < 5
+)
+```
+
+```{r figure3, fig.width = 7, fig.height = 5}
+nomo |>
+  mutate(phase = factor(phase, levels = c("Initial regimen (third dose)", "First nomogram dose"))) |>
+  ggplot(aes(auc)) +
+  geom_histogram(binwidth = 50, boundary = 0) +
+  geom_vline(xintercept = c(400, 700), linetype = "dashed") +
+  facet_grid(phase ~ setting) +
+  coord_cartesian(xlim = c(0, 1500)) +
+  labs(
+    x = "AUC24 (mg*h/L)", y = "Virtual patients",
+    caption = "Replicates Figure 3 of Lewis 2018 (early and late PIRRT pooled)."
+  )
+```
+
+# Assumptions and deviations
+
+* **Ultrafiltrate/dialysate flow for 8-h PIRRT.** The Methods text says
+  88.3 mL/min and Table 1 says 83.3 mL/min. The model uses 83.3 mL/min
+  (5 L/h), because it gives the same daily effluent volume as the 10-h
+  setting (66.7 mL/min = 4 L/h), as the Results describe. It also reproduces
+  the Table 3 8-h PIRRT clearances (60 mL/min hemodialysis, 43.3 mL/min
+  hemofiltration). With 88.3 mL/min these would be about 6% higher.
+* **Log-normal parameterization.** Table 1 gives arithmetic mean +/- SD, the
+  parameterization Crystal Ball uses for a log-normal assumption. The typical
+  values are therefore the medians, mean / sqrt(1 + CV^2), and the variances
+  are log(1 + CV^2). Taking the printed means as medians instead would raise
+  the mean sieving coefficient to about 0.76 and the 8-h hemodialysis PIRRT
+  clearance to about 63 mL/min, against the 60 mL/min of Table 3.
+* **Correlations.** Table 1 gives weight correlations as coefficients of
+  determination (r^2 = 0.15 with volume per kg, 0.36 with non-renal
+  clearance). The cohort applies r = +sqrt(r^2) to the log-scale normal
+  deviates. The paper gives neither the sign nor whether Crystal Ball's
+  rank correlation was used. These correlations belong to the virtual cohort,
+  not to the model: the model's `eta`s are independent of `WT`, so a plain
+  `rxSolve()` of the model draws uncorrelated parameters.
+* **Truncation.** The Table 1 limits (weight 40-170 kg, volume 0.27-1.4 L/kg,
+  non-renal clearance at most 61 mL/min, coefficient at most 1) are applied by
+  redrawing in the cohort above. The model itself cannot truncate its random
+  effects.
+* **Combined flow input.** The paper has separate hemofiltration and
+  hemodialysis equations. The model writes their sum, with the ultrafiltrate
+  flow taken as effluent minus dialysate. This reduces exactly to each
+  equation for the pure modalities the paper simulated. For a
+  hemodiafiltration setting it would be an extrapolation that the paper does
+  not support.
+* **PIRRT timing.** Figure 1 places late PIRRT at 14-24 h for 10-h and 16-24 h
+  for 8-h sessions, so a post-PIRRT dose is given at 24 h in the late setting
+  and at the end of each session (8 or 10 h, then 32 or 34 h) in the early
+  setting.
+* **Cohort size.** The paper simulated 5000 virtual patients per regimen; this
+  article uses 100, the same patients in every arm, to keep the PKNCA step
+  within the article build time, so the PTA values carry a Monte Carlo SE of
+  up to 5 percentage points.
+* **Nomogram.** The nomogram dose is applied exactly as calculated, without
+  rounding and without the 30 mg/kg/day cap or the q12h split the paper
+  recommends for calculated AUC~24~ below 250 mg*h/L (Discussion; under 0.2%
+  of virtual patients).
+* **No residual error.** The paper's virtual assay was exact, so `propSd` is
+  fixed at 0.

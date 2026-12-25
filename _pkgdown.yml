@@ -10878,6 +10878,8 @@ navbar:
         href: articles/Kirwan_2021_vancomycin.html
       - text: "Vancomycin (Lee 2021)"
         href: articles/Lee_2021_vancomycin.html
+      - text: "Vancomycin (Lewis 2018)"
+        href: articles/Lewis_2018_vancomycin.html
       - text: "Vancomycin (Li 2018)"
         href: articles/Li_2018_vancomycin.html
       - text: "Vancomycin (Li 2021)"
@@ -13283,6 +13285,7 @@ articles:
   - articles/LeuppiTaegtmeyer_2019_colistin
   - articles/Leven_2020_roscovitine
   - articles/Levitt_2005_propofol_pbpk
+  - articles/Lewis_2018_vancomycin
   - articles/Li_2006_meropenem
   - articles/Li_2010_taranabant
   - articles/Li_2012_clozapine
