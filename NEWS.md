@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Xiao 2018 enrofloxacin PK/PD index ([doi:10.1186/s12917-018-1698-3](https://doi.org/10.1186/s12917-018-1698-3)) -- broiler chicks with systemic *Escherichia coli* O78 infection (blood, liver and lung).
+- Add Abarca Vargas 2014 galphimine-A plasma and brain tissue PK ([doi:10.3390/molecules19033120](https://doi.org/10.3390/molecules19033120)) -- healthy ICR albino mice.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
