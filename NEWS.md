@@ -6,7 +6,7 @@
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
-- Add FDA 2012 eszopiclone population PK (sponsor model from the FDA Clinical Pharmacology / Pharmacometrics Review of the Lunesta pediatric supplement to NDA 021476, <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/21476%20eszopiclone%20clinpharm%20bpca.pdf>) -- children and adolescents aged 6-17 years with ADHD-associated insomnia; the unprinted allometric reference weight is taken as 40 kg, which reproduces the review's simulation table.
+- Add FDA 2017 daptomycin (FDA Pediatric Clinical Pharmacology Review, NDA 21-572 S-055, [review PDF](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/95_21572s055-daptomycin-clinpharm-prea.pdf)) -- children aged 1 to 17 years with cSSSI or other Gram-positive infections.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
