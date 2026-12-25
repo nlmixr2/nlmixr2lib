@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Martini 2012 capsaicin 8% patch NPRS response-group mixture model ([doi:10.2147/JPR.S30406](https://doi.org/10.2147/JPR.S30406)) -- adults with painful diabetic peripheral neuropathy (registers `konset` / `koffset`).
+- Add Heming 2011 acetazolamide serum-bicarbonate turnover PD ([doi:10.1186/cc10448](https://doi.org/10.1186/cc10448)) -- mechanically ventilated COPD patients during weaning.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
