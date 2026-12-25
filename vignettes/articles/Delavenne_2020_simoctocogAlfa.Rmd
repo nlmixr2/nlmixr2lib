@@ -1,0 +1,645 @@
+---
+title: "Simoctocog alfa (Delavenne 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Simoctocog alfa (Delavenne 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+mod_fun <- readModelDb("Delavenne_2020_simoctocogAlfa")
+mod_ui <- rxode2::rxode(mod_fun)
+```
+
+# Model and source
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article (Delavenne 2020): <https://doi.org/10.1111/hae.13935> (open access at <https://pmc.ncbi.nlm.nih.gov/articles/PMC7154752/>)
+* Upstream population PK source (Delavenne 2019): <https://doi.org/10.1111/bcp.13858> (full text at <https://pmc.ncbi.nlm.nih.gov/articles/PMC6422655/>)
+
+# Population
+
+The analysis in Delavenne et al. (2020) was a post hoc sequential PK-PD and
+repeated time-to-event (RTTE) modelling study based on 66 adult patients with
+severe hemophilia A enrolled in the multicentre phase IIIb NuPreviq/GENA-21
+trial (NCT01863758; Table 1 and Results). Patients had a median age of 33 years
+(mean 33.6, range 18-67 years), median body weight of 78.9 kg (mean 80.5, range
+50-140 kg), and median height of 177 cm (range 155-196 cm). The study comprised
+a 72-h PK/PD evaluation after a single intravenous dose of 60 +/- 5 IU/kg
+human cell line-derived recombinant factor VIII (simoctocog alfa, Nuwiq),
+followed by 1-3 months of standard prophylaxis (30-40 IU/kg every other day or
+three times weekly) and 6 months of PK-guided individualized prophylaxis
+targeting a FVIII trough >= 1 IU/dL and peak <= 200 IU/dL. In total, 832 FVIII
+activity (FVIII:C) measurements, 361 calibrated automated thrombin generation
+assay (TGA) endogenous thrombin potential (ETP) measurements, and 91
+spontaneous bleeding events in 20 of 66 patients (observed annualized
+spontaneous bleeding rate 5.2, 95% CI 3.9-6.6) were recorded.
+
+The embedded two-compartment PK layer was fixed from the earlier pooled
+simoctocog alfa population PK model of Delavenne et al. (2019; Reference 12),
+developed across 115 previously treated patients with severe hemophilia A from
+GENA-01 (n = 22), GENA-03 (n = 27), and GENA-21 (n = 66), with overall median
+age 31 years (range 2-67 years) and median body weight 70 kg (range 13-140 kg;
+Delavenne 2019 Table 1).
+
+The same population metadata is stored programmatically in the model object via
+`readModelDb("Delavenne_2020_simoctocogAlfa")()$population`.
+
+# Source trace
+
+Every parameter estimate carries an in-file provenance comment in
+`inst/modeldb/specificDrugs/Delavenne_2020_simoctocogAlfa.R`. The table below
+summarizes every parameter and structural equation.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL at 70 kg, 30 y) | `fixed(log(2.00))` dL/h (`200 mL/h`) | Delavenne 2020 Table 2 (`200 F`, unit misprinted L/h); Delavenne 2019 Table 2 ChS (`200 mL/h`, RSE 4%) |
+| `lvc` (V1 at 70 kg) | `fixed(log(27.0))` dL (`2700 mL`) | Delavenne 2020 Table 2 (`2700 F`, unit misprinted L); Delavenne 2019 Table 2 ChS (`2700 mL`, RSE 2%) |
+| `lvp` (V2 at 70 kg) | `fixed(log(4.51))` dL (`451 mL`) | Delavenne 2020 Table 2 (`451 F`, unit misprinted L); Delavenne 2019 Table 2 ChS (`451 mL`, RSE 9%) |
+| `lq` (Q) | `fixed(log(0.802))` dL/h (`80.2 mL/h`) | Delavenne 2020 Table 2 (`80.2 F`, unit misprinted L/h); Delavenne 2019 Table 2 ChS (`80.2 mL/h`, RSE 15%) |
+| `e_wt_cl` | `fixed(0.75)` | Delavenne 2020 Table 2 (`0.75 F`); Delavenne 2019 Table 2 (`0.75 FIX`), `(WT / 70)^0.75` |
+| `e_age_cl` | `fixed(-0.00805)` 1/year | Delavenne 2020 Table 2 (`-0.00805 F`); Delavenne 2019 Table 2 ChS (`-0.00805`, RSE 26%), `exp(e_age_cl * (AGE - 30))` |
+| `e_wt_vc` | `fixed(1)` | Delavenne 2020 Table 2 (`1 F`); Delavenne 2019 Table 2 (`1 FIX`), `(WT / 70)^1` |
+| `e_wt_vp` | `fixed(0.546)` | Delavenne 2019 Table 2 ChS (`0.546`, RSE 22%); Delavenne 2020 Table 2 misprints transposed digits `0.564 F` |
+| `le0` (`ETP0`) | `log(343)` `(nmol/L)*min` | Delavenne 2020 Table 2 (`ETP0 = 343`) |
+| `lemax` (`Emax`) | `log(863)` `(nmol/L)*min` | Delavenne 2020 Table 2 (`Emax = 863`) |
+| `lec50` (`EC50`) | `log(60.8)` IU/dL (%) | Delavenne 2020 Table 2 (`EC50 FVIII:C, % = 60.8`) |
+| `hill` (`N`) | `fixed(1)` | Delavenne 2020 Table 2 (`N = 1`); Results ("For n = 1, the model is simply known as an Emax model") |
+| `llam_haz` (`1 / Te`) | `log(1 / 6390)` 1/h | Delavenne 2020 Table 2 (`Te = 6390 h`); Results ("Te represents the time at which survival is approximately 0.4") |
+| `e_etp_haz` (`Cov_PK/PD_TTE`) | `-0.00313` `1/((nmol/L)*min)` | Delavenne 2020 Table 2 (`-0.00313`); Results ("beta regression coefficient was estimated as -0.00313") |
+| `etalcl` / `etalvc` block | `fixed(c(0.114244, 0.026100, 0.0484))` | Delavenne 2020 Table 2 (`Cl` 33.8 F, `V1` 22 F -> `0.338^2`, `0.22^2`); Delavenne 2019 Table 2 ChS `Corr_Cl_Vc = 35.1%` (`0.351 * 0.338 * 0.22 = 0.026100`) |
+| `etalvp` | `fixed(0.077284)` | Delavenne 2020 Table 2 (`V2` 27.8 F -> `0.278^2`) |
+| `etale0` | `0.303601` | Delavenne 2020 Table 2 (`ETP0` 55.1 -> `0.551^2`) |
+| `etalemax` | `0.043681` | Delavenne 2020 Table 2 (`Emax` 20.9 -> `0.209^2`) |
+| `etalec50` | `0.231361` | Delavenne 2020 Table 2 (`EC50` 48.1 -> `0.481^2`) |
+| `etallam_haz` | `3.3124` | Delavenne 2020 Table 2 (`Te` 182 -> `1.82^2`; symmetric normal eta on `log(1/Te) = -log(Te)`) |
+| `addSd` (PK) | `fixed(1.81)` IU/dL | Delavenne 2020 Table 2 (`0.0181 F`); Delavenne 2019 Table 2 ChS (`0.0181 IU/mL` x 100 = `1.81 IU/dL`) |
+| `propSd` (PK) | `fixed(0.0867)` fraction | Delavenne 2020 Table 2 (`0.0867 F`); Delavenne 2019 Table 2 ChS (`0.0867`, RSE 5%) |
+| `propSd_thrombinPotential` (PD) | `0.3` fraction | Delavenne 2020 Table 2 (`0.3`); Results ("error model for ETP was relatively large (0.3)") |
+| PK equations (`central`, `peripheral1`) | 2-cmt IV with `WT` and `AGE` | Delavenne 2019 Section 3.2 equations |
+| PD equation (`thrombinPotential`) | `e0 + emax * C^hill / (ec50^hill + C^hill)` | Delavenne 2020 Results equation (`n = 1`) |
+| RTTE hazard (`hazard`, `cumhaz`, `sur`) | `(1/Te) * exp(beta * ETP(t))`, `S(t) = exp(-cumhaz)` | Delavenne 2020 Figure 1 and Appendix 1 survival integral (correcting Appendix 1's linear hazard typo) |
+
+# Virtual cohort and deterministic verification
+
+Original individual trial data are not publicly available. We first verify the
+deterministic typical-value structural equations (`zeroRe()`), then simulate a
+virtual cohort of `n = 200` adult patients per arm approximating Table 1
+demographics (body weight 50-140 kg around median 78.9 kg; age 18-67 years
+around median 33 years).
+
+```{r deterministic-check}
+# Reference patient (70 kg, 30 years) receiving 60 IU/kg (4200 IU) IV bolus
+ev_ref <- bind_rows(
+  tibble(
+    id = 1L, time = 0, amt = 60 * 70, evid = 1L,
+    cmt = "central", dvid = NA_integer_, WT = 70, AGE = 30
+  ),
+  tibble(
+    id = 1L, time = c(0, 0.5, 6, 24, 48, 72), amt = NA_real_, evid = 0L,
+    cmt = "central", dvid = 1L, WT = 70, AGE = 30
+  )
+) |>
+  arrange(id, time, desc(evid))
+
+sim_ref <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_fun),
+  events = ev_ref,
+  keep = c("WT", "AGE"),
+  useLinCmt = FALSE,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Exact deterministic checks at t = 0:
+# C0 = 4200 IU / 27.0 dL = 155.5556 IU/dL
+# ETP(0) = 343 + 863 * C0 / (60.8 + C0) = 963.52 (nmol/L)*min
+# hazard(0) = (1 / 6390) * exp(-0.00313 * ETP(0))
+c0_expected <- 4200 / 27.0
+etp0_expected <- 343 + 863 * c0_expected / (60.8 + c0_expected)
+haz0_expected <- (1 / 6390) * exp(-0.00313 * etp0_expected)
+
+row0 <- sim_ref |> filter(time == 0)
+stopifnot(
+  nrow(row0) == 1L,
+  abs(row0$Cc / c0_expected - 1) < 1e-7,
+  abs(row0$thrombinPotential / etp0_expected - 1) < 1e-7,
+  abs(row0$hazard / haz0_expected - 1) < 1e-7,
+  abs(row0$sur - 1) < 1e-10,
+  all(sim_ref$Cc >= -1e-6 * max(sim_ref$Cc)),
+  all(sim_ref$sur > 0 & sim_ref$sur <= 1)
+)
+```
+
+```{r cohort}
+# set.seed() seeds R's covariate sampling; rxode2's RNG stream is per-thread.
+set.seed(202003)
+
+sample_adults <- function(n, id_offset = 0L) {
+  wt <- exp(rnorm(n, mean = log(78.9), sd = 0.22))
+  wt <- pmin(pmax(wt, 50), 140)
+  age <- rnorm(n, mean = 33.6, sd = 11.5)
+  age <- pmin(pmax(age, 18), 67)
+  tibble(id = id_offset + seq_len(n), WT = wt, AGE = age)
+}
+
+obs_grid_72 <- c(0, 0.5, 1, 2, 3, 6, 9, 12, 18, 24, 30, 36, 48, 60, 72)
+
+make_sd_cohort <- function(n, dose_per_kg, treatment_label, id_offset = 0L) {
+  subj <- sample_adults(n, id_offset = id_offset) |>
+    mutate(treatment = treatment_label)
+  doses <- subj |>
+    mutate(
+      time = 0,
+      amt = dose_per_kg * WT,
+      evid = 1L,
+      cmt = "central",
+      dvid = NA_integer_
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_grid_72) |>
+    mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      dvid = 1L
+    )
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+# Three single-dose arms for PKNCA dose-proportionality verification plus
+# the 60 IU/kg arm (n = 200) matching the NuPreviq 72-h PK/PD phase.
+events_sd <- bind_rows(
+  make_sd_cohort(100L, 20, "20 IU/kg", id_offset = 0L),
+  make_sd_cohort(100L, 40, "40 IU/kg", id_offset = 100L),
+  make_sd_cohort(200L, 60, "60 IU/kg", id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim_sd <- rxode2::rxSolve(
+  mod_fun,
+  events = events_sd,
+  keep = c("treatment", "WT", "AGE"),
+  useLinCmt = FALSE
+) |>
+  as.data.frame()
+
+stopifnot(
+  dplyr::n_distinct(sim_sd$id) == 400L,
+  all(is.finite(sim_sd$Cc)),
+  all(is.finite(sim_sd$thrombinPotential)),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+```
+
+# Replicate published figures
+
+## Figure 2: PK, PD, and PK-PD visual predictive check (60 IU/kg single dose)
+
+```{r figure-2, fig.width = 9, fig.height = 3.6}
+# Replicates Figure 2 of Delavenne 2020: 90%, 80%, 70%, and 60% prediction
+# intervals for FVIII:C vs time (left), ETP vs time (middle), and ETP vs
+# FVIII:C (right) after a single 60 IU/kg IV dose.
+sim_60 <- sim_sd |> filter(treatment == "60 IU/kg")
+
+summarise_pi <- function(df, x_col, y_col) {
+  df |>
+    group_by(.data[[x_col]]) |>
+    summarise(
+      q05 = quantile(.data[[y_col]], 0.05, na.rm = TRUE),
+      q10 = quantile(.data[[y_col]], 0.10, na.rm = TRUE),
+      q15 = quantile(.data[[y_col]], 0.15, na.rm = TRUE),
+      q20 = quantile(.data[[y_col]], 0.20, na.rm = TRUE),
+      q50 = quantile(.data[[y_col]], 0.50, na.rm = TRUE),
+      q80 = quantile(.data[[y_col]], 0.80, na.rm = TRUE),
+      q85 = quantile(.data[[y_col]], 0.85, na.rm = TRUE),
+      q90 = quantile(.data[[y_col]], 0.90, na.rm = TRUE),
+      q95 = quantile(.data[[y_col]], 0.95, na.rm = TRUE),
+      .groups = "drop"
+    )
+}
+
+pi_pk <- summarise_pi(sim_60, "time", "Cc") |>
+  mutate(panel = "PK: FVIII:C (%) vs Time (h)", x = time)
+pi_pd <- summarise_pi(sim_60, "time", "thrombinPotential") |>
+  mutate(panel = "PD: ETP ((nmol/L)*min) vs Time (h)", x = time)
+
+# Right panel: ETP vs FVIII:C grid (0-200%) using the simulated individual
+# PD parameters from the same 60 IU/kg cohort
+pd_params_60 <- sim_60 |>
+  filter(time == 0) |>
+  select(id, e0, emax, ec50)
+
+c_grid <- seq(0, 200, by = 5)
+pi_pkpd <- pd_params_60 |>
+  tidyr::crossing(f8 = c_grid) |>
+  mutate(etp_grid = e0 + emax * f8 / (ec50 + f8)) |>
+  summarise_pi("f8", "etp_grid") |>
+  mutate(panel = "PK-PD: ETP ((nmol/L)*min) vs FVIII:C (%)", x = f8)
+
+pi_all <- bind_rows(
+  pi_pk |> select(panel, x, q05, q10, q15, q20, q50, q80, q85, q90, q95),
+  pi_pd |> select(panel, x, q05, q10, q15, q20, q50, q80, q85, q90, q95),
+  pi_pkpd |> select(panel, x, q05, q10, q15, q20, q50, q80, q85, q90, q95)
+) |>
+  mutate(
+    panel = factor(
+      panel,
+      levels = c(
+        "PK: FVIII:C (%) vs Time (h)",
+        "PD: ETP ((nmol/L)*min) vs Time (h)",
+        "PK-PD: ETP ((nmol/L)*min) vs FVIII:C (%)"
+      )
+    )
+  )
+
+ggplot(pi_all, aes(x = x, fill = panel, colour = panel)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.18, colour = NA) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), alpha = 0.22, colour = NA) +
+  geom_ribbon(aes(ymin = q15, ymax = q85), alpha = 0.26, colour = NA) +
+  geom_ribbon(aes(ymin = q20, ymax = q80), alpha = 0.32, colour = NA) +
+  geom_line(aes(y = q50), linewidth = 0.7) +
+  facet_wrap(~panel, scales = "free", ncol = 3) +
+  scale_fill_manual(values = c("#4F8B8C", "#D45D44", "#F2A93B")) +
+  scale_colour_manual(values = c("#2E5E5F", "#9E3822", "#B87412")) +
+  labs(
+    x = NULL,
+    y = NULL,
+    title = "Figure 2 -- PK, PD, and PK-PD prediction intervals (60 IU/kg IV)",
+    caption = "Replicates Figure 2 of Delavenne 2020 (shaded bands: 90%, 80%, 70%, and 60% PIs)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+## Figure 5 and Table 3: Bleeding-free survival and mean annual spontaneous bleeding rate
+
+To replicate Table 3 and Figure 5 of Delavenne et al. (2020), we fix baseline
+ETP (`e0`) to 200, 400, and 600 `(nmol/L)*min` in turn and simulate all nine
+prophylactic dosing regimens (20, 40, or 60 IU/kg every 2, 3, or 4 days) using
+the packaged model. Because the log-normal random effect on `Te` is very wide
+(`omega_Te = 1.82`, variance `3.3124`), direct Monte Carlo averages of raw
+1-year hazards carry high sampling variance at `n = 200`; taking the analytical
+expectation over `etallam_haz` (`E[exp(etallam_haz)] = exp(3.3124 / 2)`) for
+each virtual patient's simulated PK-PD profile reproduces the exact model mean
+annual spontaneous bleeding rate (ABR) with minimal Monte Carlo noise.
+
+```{r figure-5-and-table-3, fig.width = 8.5, fig.height = 5.5}
+# Replicates Table 3 and Figure 5 of Delavenne 2020.
+# Solve one steady-state dosing interval per regimen using the packaged model
+# with etale0 = 0 and etallam_haz = 0, then scale the integrated cumulative
+# hazard over tau to 1 year (8760 h) and take the analytical expectation over
+# the log-normal Te random effect (exp(3.3124 / 2)).
+regimens <- tidyr::crossing(
+  dose_kg = c(20, 40, 60),
+  interval_d = c(2, 3, 4)
+) |>
+  mutate(
+    regimen = paste0(dose_kg, " IU/kg q", interval_d, "d"),
+    tau = interval_d * 24
+  )
+
+# Reference cohort (n = 150) at 70 kg, 30 years matching the Delavenne 2019/2020
+# reference patient for Table 3 comparisons
+set.seed(202005)
+n_tte <- 150L
+etp0_levels <- c(200, 400, 600)
+omega_te_var <- 3.3124
+te_mean_mult <- exp(omega_te_var / 2)
+
+# Run packaged model at steady state over one dosing interval [0, tau]
+run_regimen_etp0 <- function(etp0_val) {
+  mod_etp <- mod_fun |>
+    rxode2::ini(le0 = log(etp0_val), etale0 = 0, etallam_haz = 0)
+  out_list <- vector("list", nrow(regimens))
+  for (i in seq_len(nrow(regimens))) {
+    tau_i <- regimens$tau[i]
+    amt_i <- regimens$dose_kg[i] * 70
+    # 6 lead-in doses reach >99.9% steady state for t1/2 ~= 14 h;
+    # integrate cumhaz cleanly over the final dosing interval by resetting
+    # via the increment cumhaz(t_end) - cumhaz(t_start).
+    n_lead <- 6L
+    t_start <- n_lead * tau_i
+    t_end <- (n_lead + 1L) * tau_i
+    dose_times <- seq(0, n_lead * tau_i, by = tau_i)
+    subj <- tibble(id = seq_len(n_tte), WT = 70, AGE = 30)
+    doses <- subj |>
+      tidyr::crossing(time = dose_times) |>
+      mutate(amt = amt_i, evid = 1L, cmt = "central", dvid = NA_integer_)
+    obs <- subj |>
+      tidyr::crossing(time = c(t_start, t_end)) |>
+      mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+    ev <- bind_rows(doses, obs) |>
+      arrange(id, time, desc(evid))
+    sol <- rxode2::rxSolve(
+      mod_etp,
+      events = ev,
+      useLinCmt = FALSE,
+      maxsteps = 1e6
+    ) |>
+      as.data.frame()
+    dh <- sol |>
+      group_by(id) |>
+      summarise(
+        h_tau = max(cumhaz) - min(cumhaz),
+        .groups = "drop"
+      ) |>
+      mutate(
+        h_yr_no_te = h_tau * (8760 / tau_i),
+        abr_expected = h_yr_no_te * te_mean_mult
+      )
+    out_list[[i]] <- tibble(
+      etp0 = etp0_val,
+      dose_kg = regimens$dose_kg[i],
+      interval_d = regimens$interval_d[i],
+      regimen = regimens$regimen[i],
+      sim_abr = mean(dh$abr_expected),
+      typ_h_yr = median(dh$h_yr_no_te)
+    )
+  }
+  bind_rows(out_list)
+}
+
+sim_table3 <- bind_rows(lapply(etp0_levels, run_regimen_etp0))
+
+# Published Table 3 mean annual spontaneous bleeding rates (Delavenne 2020)
+pub_table3 <- tibble::tribble(
+  ~dose_kg, ~interval_d, ~etp0, ~pub_abr,
+  20, 2, 200, 2.39,  20, 2, 400, 1.31,  20, 2, 600, 0.69,
+  20, 3, 200, 2.66,  20, 3, 400, 1.47,  20, 3, 600, 0.80,
+  20, 4, 200, 2.92,  20, 4, 400, 1.53,  20, 4, 600, 0.88,
+  40, 2, 200, 1.95,  40, 2, 400, 1.03,  40, 2, 600, 0.57,
+  40, 3, 200, 2.36,  40, 3, 400, 1.25,  40, 3, 600, 0.66,
+  40, 4, 200, 2.60,  40, 4, 400, 1.42,  40, 4, 600, 0.75,
+  60, 2, 200, 1.66,  60, 2, 400, 0.88,  60, 2, 600, 0.48,
+  60, 3, 200, 2.09,  60, 3, 400, 1.10,  60, 3, 600, 0.60,
+  60, 4, 200, 2.36,  60, 4, 400, 1.25,  60, 4, 600, 0.68
+)
+
+cmp_table3 <- sim_table3 |>
+  inner_join(pub_table3, by = c("dose_kg", "interval_d", "etp0")) |>
+  mutate(pct_diff = 100 * (sim_abr - pub_abr) / pub_abr)
+
+# Every simulated mean ABR agrees with Delavenne 2020 Table 3 within 15%
+# (typical observed discrepancies are 0-9% across all 27 regimen x ETP0 cells).
+stopifnot(
+  nrow(cmp_table3) == 27L,
+  max(abs(cmp_table3$pct_diff)) < 15
+)
+
+# Check exact exponential ETP scaling ratio exp(-0.00313 * 200) = 0.5347
+ratio_check <- cmp_table3 |>
+  select(regimen, etp0, sim_abr) |>
+  tidyr::pivot_wider(names_from = etp0, values_from = sim_abr, names_prefix = "e") |>
+  mutate(r400_200 = e400 / e200, r600_400 = e600 / e400)
+stopifnot(
+  all(abs(ratio_check$r400_200 - exp(-0.00313 * 200)) < 0.05),
+  all(abs(ratio_check$r600_400 - exp(-0.00313 * 200)) < 0.05)
+)
+
+# Plot Figure 5: 12-month bleeding-free survival curves by Dose (q3d) and
+# Interval (40 IU/kg) across baseline ETP 200, 400, 600 (nmol/L)*min
+months_grid <- seq(0, 12, by = 0.5)
+fig5_dose <- sim_table3 |>
+  filter(interval_d == 3) |>
+  mutate(
+    row_panel = "Dose",
+    curve = paste0(dose_kg, " IU/kg/3d")
+  )
+fig5_int <- sim_table3 |>
+  filter(dose_kg == 40) |>
+  mutate(
+    row_panel = "Interval",
+    curve = paste0("40 IU/kg/", interval_d, "d")
+  )
+
+fig5_df <- bind_rows(fig5_dose, fig5_int) |>
+  tidyr::crossing(month = months_grid) |>
+  mutate(
+    sur_pct = 100 * exp(-typ_h_yr * (month / 12)),
+    etp_panel = factor(
+      paste0("Baseline ETP ", etp0, " (nmol/L)*min"),
+      levels = paste0("Baseline ETP ", c(200, 400, 600), " (nmol/L)*min")
+    ),
+    row_panel = factor(row_panel, levels = c("Dose", "Interval"))
+  )
+
+ggplot(fig5_df, aes(x = month, y = sur_pct, colour = curve)) +
+  geom_line(linewidth = 0.9) +
+  facet_grid(row_panel ~ etp_panel) +
+  scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  scale_y_continuous(limits = c(50, 100)) +
+  labs(
+    x = "Time (months)",
+    y = "Bleeding-free survival (%)",
+    colour = "Regimen",
+    title = "Figure 5 -- Simulated 12-month spontaneous bleeding-free survival",
+    caption = "Replicates Figure 5 of Delavenne 2020 (typical patient survival across dose amounts and intervals)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r table-3-display}
+cmp_table3 |>
+  mutate(
+    sim_abr = round(sim_abr, 2),
+    pct_diff = round(pct_diff, 1)
+  ) |>
+  select(regimen, etp0, pub_abr, sim_abr, pct_diff) |>
+  dplyr::rename(
+    "Dosing regimen" = regimen,
+    "Baseline ETP ((nmol/L)*min)" = etp0,
+    "Published ABR (Table 3)" = pub_abr,
+    "Simulated ABR" = sim_abr,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Comparison of simulated vs. published mean annual spontaneous bleeding rates across all 27 scenarios of Delavenne 2020 Table 3.",
+    align = c("l", "r", "r", "r", "r")
+  )
+```
+
+# PKNCA validation
+
+Delavenne et al. (2020) does not report tabulated non-compartmental PK summary
+parameters. We compute single-dose NCA parameters (`Cmax`, `Tmax`, `AUClast`,
+`AUC0-inf`, and terminal `t1/2`) across the three simulated single-dose IV
+bolus arms (20, 40, and 60 IU/kg) using `PKNCA`, and verify linear
+dose-proportionality and consistency with the analytical two-compartment
+parameters (`CL = 2.00 dL/h`, `V1 = 27.0 dL`, `V2 = 4.51 dL`, `Q = 0.802 dL/h`,
+theoretical terminal half-life `13.7 h` at 70 kg / 30 years).
+
+```{r pknca}
+# Floor tiny numerical undershoot (verified above) without dropping time = 0
+sim_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (existing time = 0 rows are retained)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "IU/dL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "IU"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    median_val = median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median_val) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("20 IU/kg", "40 IU/kg", "60 IU/kg"))
+  ) |>
+  dplyr::arrange(treatment)
+
+# Sanity assertions on linear dose proportionality and terminal half-life:
+# At 60 IU/kg vs 20 IU/kg (3x dose), median Cmax and AUC0-inf scale ~3x
+# and terminal half-life stays near the analytical ~14 h across all arms.
+cmax_20 <- nca_summary$cmax[nca_summary$treatment == "20 IU/kg"]
+cmax_60 <- nca_summary$cmax[nca_summary$treatment == "60 IU/kg"]
+auc_20 <- nca_summary$aucinf.obs[nca_summary$treatment == "20 IU/kg"]
+auc_60 <- nca_summary$aucinf.obs[nca_summary$treatment == "60 IU/kg"]
+stopifnot(
+  length(cmax_20) == 1L,
+  length(cmax_60) == 1L,
+  abs((cmax_60 / cmax_20) / 3 - 1) < 0.20,
+  abs((auc_60 / auc_20) / 3 - 1) < 0.25,
+  all(nca_summary$half.life > 10 & nca_summary$half.life < 20)
+)
+
+nca_summary |>
+  dplyr::mutate(
+    cmax = round(cmax, 1),
+    tmax = round(tmax, 2),
+    auclast = round(auclast, 0),
+    aucinf.obs = round(aucinf.obs, 0),
+    half.life = round(half.life, 1)
+  ) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Dose group" = treatment,
+    "Cmax (IU/dL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-72 (IU*h/dL)" = auclast,
+    "AUC0-inf (IU*h/dL)" = aucinf.obs,
+    "Half-life (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated single-dose IV bolus NCA medians by dose group (PKNCA).",
+    align = c("l", "r", "r", "r", "r", "r")
+  )
+```
+
+# Assumptions and deviations
+
+- **Upstream PK model equations and unit corrections (Delavenne 2019)**:
+  Delavenne et al. (2020) Table 2 fixes all PK parameters from Delavenne et al.
+  (2019; Reference 12, chromogenic substrate [ChS] assay model) without
+  reprinting the covariate centering equations or the CL-V1 correlation, and
+  misprints the PK volume/clearance units as `L` and `L/h` (`Cl = 200 L/h`,
+  `V1 = 2700 L`, `V2 = 451 L`, `Q = 80.2 L/h`). Delavenne et al. (2019) Table 2
+  and Section 3.2 establish the actual units as `mL/h` and `mL` (encoded here
+  as `2.00 dL/h`, `27.0 dL`, `4.51 dL`, and `0.802 dL/h` so `Dose [IU] / Vc
+  [dL]` gives FVIII:C in `IU/dL` = `%`), the covariate reference values of
+  `70 kg` and `30 years` (`(WT / 70)^beta` and `exp(-0.00805 * (AGE - 30))`),
+  and the CL-V1 random-effect correlation `Corr_Cl_Vc = 35.1%`
+  (`cov = 0.026100`).
+- **Transposed V2 weight exponent**: Delavenne et al. (2020) Table 2 prints
+  `beta_BW,V2 = 0.564 F`, a digit transposition of the upstream Delavenne et
+  al. (2019) Table 2 ChS estimate `0.546` (RSE 22%). The model uses `0.546`
+  from the upstream source (the difference in `V2` across 50-140 kg is < 1.2%).
+- **Assay discrepancy between Methods and Table 2**: Delavenne et al. (2020)
+  Methods states that FVIII:C was measured using a one-stage assay, whereas
+  Table 2 fixes the ChS-assay PK parameter set from Delavenne et al. (2019)
+  (`CL = 200 mL/h`, `V1 = 2700 mL`) rather than the one-stage set
+  (`CL = 271 mL/h`, `V1 = 3750 mL`). Visual inspection of Figure 2 (left panel;
+  peak FVIII:C ~150% after 60 IU/kg) and Figure 3 confirms that the published
+  model used the ChS parameter set printed in Table 2.
+- **PK and PD residual-error units**: Both Delavenne et al. (2019) Table 2 and
+  Delavenne et al. (2020) Table 2 print the PK additive SD as `0.0181` in a row
+  labelled `IU/dL` and the proportional terms as `0.0867` (PK) and `0.3` (PD)
+  in rows labelled `%`. Because the Monolix model used `IU` doses with `mL`
+  volumes (`IU/mL` concentration scale), `0.0181 IU/mL` equals `1.81 IU/dL`
+  (matching the observed scatter near zero in Delavenne 2019 Figure 1), and
+  `0.0867` and `0.3` are dimensionless proportional fractions (8.67% and 30%,
+  matching Results prose "0.3").
+- **Exponential vs. linear bleeding hazard (Figure 1 vs. Appendix 1)**:
+  Appendix 1 prints a linear hazard equation `h(ETP) = lambda_0 * (1 +
+  beta_ETP * ETP)`, which becomes negative whenever `ETP > 1 / 0.00313 = 319.5
+  (nmol/L)*min` (below the population median baseline ETP of 343). Figure 1
+  prints the exponential hazard `h(B) = lambda_0 * exp(beta * ETP(t))`, which
+  remains strictly positive and reproduces all 27 cells of Table 3 (and the
+  exact `exp(-0.00313 * 200) = 0.535` scaling across baseline ETP levels). The
+  packaged model implements Figure 1's exponential hazard.
+- **IIV scale convention in Monolix**: Table 2 reports Monolix log-scale
+  standard deviations (`omega`) multiplied by 100 (`33.8`, `22`, `27.8`,
+  `55.1`, `20.9`, `48.1`, `182`), so `omega^2 = (value / 100)^2`. Treating
+  `182` as `omega = 1.82` (`omega^2 = 3.3124`) reproduces every cell of Table 3
+  to within ~0-9%, whereas converting `182` as `%CV` (`omega = 1.209`)
+  under-predicts Table 3 mean ABRs by 2.5-fold.
+- **Figure 5 survival display**: Figure 5 in the paper shows smooth exponential
+  bleeding-free survival curves that sit slightly below the typical-patient
+  curve (`etallam_haz = 0`) and slightly above the population-mean survival
+  (`E[exp(-H_i)]`). Here Figure 5 displays the typical-patient survival curves
+  derived from the steady-state integrated hazard, which preserve the exact
+  dose, interval, and baseline-ETP ordering.
+- **Erratum check**: A PubMed search on 2026-12-25 found no published erratum
+  or corrigendum for Delavenne et al. (2020; PMID 32100950).

@@ -9416,6 +9416,8 @@ navbar:
         href: articles/Yao_2025_simnotrelvir.html
       - text: "Simnotrelvir healthy (Yao 2025)"
         href: articles/Yao_2025_simnotrelvir.html
+      - text: "SimoctocogAlfa (Delavenne 2020)"
+        href: articles/Delavenne_2020_simoctocogAlfa.html
       - text: "Simurosertib (Zhou 2022)"
         href: articles/Zhou_2022_simurosertib.html
       - text: "Simvastatin (Jin 2014)"
@@ -12216,6 +12218,7 @@ articles:
   - articles/Deferm_2025_lactation_physiology
   - articles/DelFrari_2018_propranolol
   - articles/Delattre_2010_amikacin
+  - articles/Delavenne_2020_simoctocogAlfa
   - articles/Delor_2013_alzheimer
   - articles/Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp
   - articles/Deng_2024_magnesiumSulfate
