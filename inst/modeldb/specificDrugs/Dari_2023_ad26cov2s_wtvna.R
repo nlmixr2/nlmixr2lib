@@ -28,6 +28,7 @@ Dari_2023_ad26cov2s_wtvna <- function() {
   )
   paper_specific_parameters <- c(
     "k_ag",
+    "kdiff_plasma_cell",
     "ke_s",
     "lkab_s"
   )
@@ -138,7 +139,7 @@ Dari_2023_ad26cov2s_wtvna <- function() {
     label("Maximum memory-B-cell count for logistic growth (cells)") # Table 2 'Maximum mem B produced (N)' = 3.019 x 10^4, fixed (Goel 2021)
 
     # Plasma-cell differentiation and loss
-    kp_spl <- fixed(0.691e-5)
+    kdiff_plasma_cell <- fixed(0.691e-5)
     label("Sum of short- and long-lived plasma-cell differentiation rates kpS + kpL; per antigen unit (1/day)") # Table 2 'kpSpL = kpS + kpL' wtVNA = 0.691 x 10^-5, carried over from the S-ELISA model
     r_kp_s_l <- fixed(2.5 / 0.011)
     label("Ratio of short- to long-lived plasma-cell differentiation rates kpS/kpL (unitless)") # Table 2 'kpS/kpL' = 2.5/0.011, fixed (Balelli 2020)
@@ -186,8 +187,8 @@ Dari_2023_ad26cov2s_wtvna <- function() {
     kab_l <- exp(lkab_l + etalkab_l) * (1 + e_sexf_kab_l * SEXF)
 
     # kpS and kpL from their sum and fixed ratio (Table 2 'Derived' rows)
-    kp_s <- kp_spl / (1 + 1 / r_kp_s_l)
-    kp_l <- kp_spl - kp_s
+    kp_s <- kdiff_plasma_cell / (1 + 1 / r_kp_s_l)
+    kp_l <- kdiff_plasma_cell - kp_s
 
     # Eq. 1-6. Seronegative participants: every state starts at zero and the
     # vaccine dose is a bolus into antigen.

@@ -101,7 +101,7 @@ stopifnot(all(abs(drinks$kcal - c(300, 503, 506, 500)) <= 0.5))
 | MTTA,L, sex and carbohydrate effects | `109 * (1 - 0.279 * SEXF) * (1 + 0.00614 * (DOSE_CARB_G - 93))` min | Eq. 6; Table 2 |
 | `lrbase_gb` | log(29.4) mL for 70 kg | Table 2 |
 | `lhldj` | log(2.52) min | Table 2 |
-| `pcarb`, `pprot`, `pfat` | 0.0574, 0.823, 1 (fixed) | Table 2 |
+| `pcarb`, `pprot`, `potency_fat` | 0.0574, 0.823, 1 (fixed) | Table 2 |
 | `slope_refill`, `ltrefill_onset`, `ltrefill_dur` | 0.155, log(25.6), log(156) | Table 2 |
 | `lhltul` | log(59.7) min | Table 2 |
 | `logitfau`, `e_drink_ogtt_fau` | logit(0.216), +1.25 on the logit | Table 2; Figure S2 code `THETA(16)` |

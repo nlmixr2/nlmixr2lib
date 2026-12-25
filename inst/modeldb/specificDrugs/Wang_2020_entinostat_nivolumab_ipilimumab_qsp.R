@@ -72,7 +72,6 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     "lagp",
     "n_treg_ctla4",
     "vol_v_c",
-    "vol_v_ln",
     "vol_v_p"
   )
 
@@ -797,7 +796,7 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     # ---- compartment capacities (Supplementary Table S1; SBML deposit) ----
     vol_v_c <- fixed(6); label("Capacity of compartment V_C (L)")  # Table S1 (V_C = 6 litre)
     vol_v_p <- fixed(61.321); label("Capacity of compartment V_P (L)")  # Table S1 (V_P = 61.321 litre)
-    vol_v_ln <- fixed(0.00111264739815); label("Capacity of compartment V_LN (L)")  # Table S1 (V_LN = 1112.647398 millimeter^3)
+    v_lymph_node_compartment <- fixed(0.00111264739815); label("Capacity of compartment V_LN (L)")  # Table S1 (V_LN = 1112.647398 millimeter^3)
     vol_v_e <- fixed(4e-16); label("Capacity of compartment V_e (L)")  # Table S1 (V_e = 4e-16 litre)
     vol_a_e <- fixed(1.5e-09); label("Capacity of compartment A_e (dm^2)")  # Table S1 (A_e = 15 micrometer^2)
     vol_a_s <- fixed(9e-08); label("Capacity of compartment A_s (dm^2)")  # Table S1 (A_s = 900 micrometer^2)
@@ -822,7 +821,7 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     q_T0_P_in <- fixed(295.812504); label("rate of T0 tranport into the peripheral compartment calculated based on T cell transmigration rate and T cell ... (1/day)")  # Table S2 (q_T0_P_in = 0.20542535 1/minute)
     q_T0_P_out <- fixed(0.015); label("rate of T0 tranport out of the peripheral compartment (1/day)")  # Table S2 (q_T0_P_out = 0.015 1/day)
     q_T0_T_in <- fixed(4.824); label("rate of T0 tranport into the tumour compartment calculated based on T cell transmigration rate and T cell ... (1/(L*day))")  # Table S2 (q_T0_T_in = 3.35e-06 1/(centimeter^3*minute))
-    q_T0_LN_out <- fixed(24); label("rate of T0 tranport out of the LN compartment (1/day)")  # Table S2 (q_T0_LN_out = 24 1/day)
+    k_t0_lymph_node_out <- fixed(24); label("rate of T0 tranport out of the LN compartment (1/day)")  # Table S2 (q_T0_LN_out = 24 1/day)
     k_il2_deg <- fixed(288); label("rate of IL2 degradation (1/day)")  # Table S2 (k_IL2_deg = 0.2 1/minute)
     k_il2_cons <- fixed(86718844656); label("rate of IL2 consumption by T cells (1/day)")  # Table S2 (k_IL2_cons = 6e-06 nanomole/cell/hour)
     k_il2_sec <- fixed(433594223280); label("rate of IL2 secretion from T cells (1/day)")  # Table S2 (k_IL2_sec = 3e-05 nanomole/cell/hour)
@@ -841,7 +840,7 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     q_T1_P_in <- fixed(295.812504); label("rate of T1 tranport into the peripheral compartment calculated based on T cell transmigration rate and T cell ... (1/day)")  # Table S2 (q_T1_P_in = 0.20542535 1/minute)
     q_T1_P_out <- fixed(1); label("rate of T1 tranport out of the peripheral compartment (1/day)")  # Table S2 (q_T1_P_out = 1 1/day)
     q_T1_T_in <- fixed(4.824); label("rate of T1 tranport into the tumour compartment calculated based on T cell transmigration rate and T cell ... (1/(L*day))")  # Table S2 (q_T1_T_in = 3.35e-06 1/(centimeter^3*minute))
-    q_T1_LN_out <- fixed(24); label("rate of T1 tranport out of the LN compartment (1/day)")  # Table S2 (q_T1_LN_out = 24 1/day)
+    k_t1_lymph_node_out <- fixed(24); label("rate of T1 tranport out of the LN compartment (1/day)")  # Table S2 (q_T1_LN_out = 24 1/day)
     k_t1 <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (1/day)")  # Table S2 (k_T1 = 0.1 [0.05 - 0.5] 1/day)
     k_c_t1 <- fixed(2); label("Rate of cancer cell death by T cells (1/day)")  # Table S2 (k_C_T1 = 2 [2 - 10] 1/day)
     k_apc_mat <- fixed(1.5); label("Maximum rate of APC maturation (1/day)")  # Table S2 (k_APC_mat = 1.5 1/day)
@@ -889,7 +888,7 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     kon_pd1_pdl1 <- fixed(8.3691151892e-07); label("kon of PD1-PDL1 binding kon for PD1-PDL1 (dm^2/(count*day))")  # Table S2 (kon_PD1_PDL1 = 0.058333333333333334 1/(micromolarity*nanometer*second))
     q_P_nivo <- fixed(0.76032); label("Volumetric flow rate of nivo into peripheral tissues (L/day)")  # Table S2 (q_P_nivo = 8.8e-06 liter/second)
     q_T_nivo <- fixed(0.00736128); label("Volumetric flow rate of nivo into tumor tissues (L/day)")  # Table S2 (q_T_nivo = 8.52e-05 milliliter/second)
-    q_LN_nivo <- fixed(0.0002808); label("Volumetric flow rate of nivo into lymph nodes (L/day)")  # Table S2 (q_LN_nivo = 3.25e-06 milliliter/second)
+    q_lymph_node_nivo <- fixed(0.0002808); label("Volumetric flow rate of nivo into lymph nodes (L/day)")  # Table S2 (q_LN_nivo = 3.25e-06 milliliter/second)
     q_LD_nivo <- fixed(2.16); label("Lymphatic flow rate of nivo from tumor to LN (1/day)")  # Table S2 (q_LD_nivo = 0.0015 1/minute)
     k_cl_nivo <- fixed(0.37); label("Clearance rate of nivo (L/day)")  # Table S2 (k_cl_nivo = 0.37 liter/day)
     gamma_c_nivo <- fixed(0.61); label("Volume fraction available to nivo in central compartment (unitless)")  # Table S2 (gamma_C_nivo = 0.61 dimensionless)
@@ -898,7 +897,7 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     gamma_ln_nivo <- fixed(0.2); label("Volume fraction available to nivo in lymph node compartment (unitless)")  # Table S2 (gamma_LN_nivo = 0.2 dimensionless)
     q_P_durv <- fixed(0.76032); label("Volumetric flow rate of durv into peripheral tissues (L/day)")  # SBML deposit (q_P_durv = 8.8e-06 liter/second); Table S2 prints 1.73655e-07 1/second, dimensionally inconsistent with the rate law
     q_T_durv <- fixed(0.00736128); label("Volumetric flow rate of durv into tumor tissues (L/day)")  # SBML deposit (q_T_durv = 8.52e-05 milliliter/second); Table S2 prints 8.52e-06 1/second, dimensionally inconsistent with the rate law
-    q_LN_durv <- fixed(0.0002808); label("Volumetric flow rate of durv into lymph nodes (L/day)")  # SBML deposit (q_LN_durv = 3.25e-06 milliliter/second); Table S2 prints 1.73655e-07 1/second, dimensionally inconsistent with the rate law
+    q_lymph_node_durv <- fixed(0.0002808); label("Volumetric flow rate of durv into lymph nodes (L/day)")  # SBML deposit (q_LN_durv = 3.25e-06 milliliter/second); Table S2 prints 1.73655e-07 1/second, dimensionally inconsistent with the rate law
     q_LD_durv <- fixed(2.16); label("Lymphatic flow rate of durv from tumor to LN (1/day)")  # Table S2 (q_LD_durv = 0.0015 1/minute)
     k_cl_durv <- fixed(0.4); label("Clearance rate of durv (L/day)")  # SBML deposit (k_cl_durv = 0.4 liter/day); Table S2 prints 7.1813e-07 1/second, dimensionally inconsistent with the rate law
     gamma_c_durv <- fixed(0.58); label("Volume fraction available to durv in central compartment (unitless)")  # Table S2 (gamma_C_durv = 0.58 dimensionless)
@@ -907,7 +906,7 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     gamma_ln_durv <- fixed(0.2); label("Volume fraction available to durv in lymph node compartment (unitless)")  # Table S2 (gamma_LN_durv = 0.2 dimensionless)
     q_P_ipi <- fixed(0.9936); label("Volumetric flow rate of ipi into peripheral tissues (L/day)")  # Table S2 (q_P_ipi = 1.15e-05 liter/second)
     q_T_ipi <- fixed(0.00736128); label("Volumetric flow rate of ipi into tumor tissues (L/day)")  # Table S2 (q_T_ipi = 8.52e-05 milliliter/second)
-    q_LN_ipi <- fixed(0.0002808); label("Volumetric flow rate of ipi into lymph nodes (L/day)")  # Table S2 (q_LN_ipi = 3.25e-06 milliliter/second)
+    q_lymph_node_ipi <- fixed(0.0002808); label("Volumetric flow rate of ipi into lymph nodes (L/day)")  # Table S2 (q_LN_ipi = 3.25e-06 milliliter/second)
     q_LD_ipi <- fixed(2.16); label("Lymphatic flow rate of ipi from tumor to LN (1/day)")  # Table S2 (q_LD_ipi = 0.0015 1/minute)
     k_cl_ipi <- fixed(0.524); label("Clearance rate of ipi (L/day)")  # Table S2 (k_cl_ipi = 0.524 liter/day)
     gamma_c_ipi <- fixed(0.686); label("Volume fraction available to ipi in central compartment (unitless)")  # Table S2 (gamma_C_ipi = 0.686 dimensionless)
@@ -985,7 +984,7 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     k_dose2 <- fixed(0.3312); label("First-order absorption rate (1/day)")  # Table S2 (k_dose2 = 0.0138 1/hour)
     q_P_ENT <- fixed(27648); label("Volumetric flow rate of entinostat into peripheral tissues (L/day)")  # Table S2 (q_P_ENT = 320 milliliter/second)
     q_T_ENT <- fixed(276480); label("Volumetric flow rate of entinostat into tumor tissues (L/day)")  # Table S2 (q_T_ENT = 3200 [3200 - 3420] milliliter/second)
-    q_LN_ENT <- fixed(27648); label("Volumetric flow rate of entinostat into lymph nodes (L/day)")  # Table S2 (q_LN_ENT = 320 milliliter/second)
+    q_lymph_node_ent <- fixed(27648); label("Volumetric flow rate of entinostat into lymph nodes (L/day)")  # Table S2 (q_LN_ENT = 320 milliliter/second)
     q_LD_ENT <- fixed(2.16); label("Lymphatic flow rate of entinostat from tumor to LN (1/day)")  # Table S2 (q_LD_ENT = 0.0015 1/minute)
     k_cl_ent <- fixed(3.648); label("Clearance rate of entinostat (1/day)")  # Table S2 (k_cl_ENT = 0.152 [0.152 - 1.27] 1/hour)
     gamma_c_ent <- fixed(0.55); label("Volume fraction available to entinostat in central compartment (unitless)")  # Table S2 (gamma_C_ENT = 0.55 dimensionless)
@@ -1014,7 +1013,7 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     # ---- compartment capacities ----
     m_V_C <- vol_v_c
     m_V_P <- vol_v_p
-    m_V_LN <- vol_v_ln
+    m_V_LN <- v_lymph_node_compartment
     m_V_e <- vol_v_e
     m_A_e <- vol_a_e
     m_A_s <- vol_a_s
@@ -1190,7 +1189,7 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     v14 <- q_T0_P_in*x_V_C_T0   # R14 T cell transport into the peripheral compartment
     v15 <- q_T0_P_out*x_V_P_T0   # R15 T cell transport out of the peripheral compartment
     v16 <- q_T0_T_in*vol_V_T*x_V_C_T0*(1-(x_V_T_T0/(treg_max*vol_V_T)))   # R16 T cell transport into the tumour compartment
-    v17 <- q_T0_LN_out*x_V_LN_T0   # R17 T cell transport out of the lymph node compartment
+    v17 <- k_t0_lymph_node_out*x_V_LN_T0   # R17 T cell transport out of the lymph node compartment
     v18 <- k_il2_deg*x_V_LN_IL2*m_V_LN   # R18 IL2 degradation
     v19 <- (k_il2_cons*T_total_LN*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)   # R19 IL2 consumption by T cells
     v20 <- (k_il2_cons*x_V_LN_T0*x_V_LN_IL2)/(il2_50_treg+x_V_LN_IL2)   # R20 IL2 consumption by Tregs
@@ -1208,7 +1207,7 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     v32 <- q_T1_P_in*x_V_C_T1   # R32 T cell transport into the peripheral compartment
     v33 <- q_T1_P_out*x_V_P_T1   # R33 T cell transport out of the peripheral compartment
     v34 <- q_T1_T_in*vol_V_T*x_V_C_T1   # R34 T cell transport into the tumour compartment
-    v35 <- q_T1_LN_out*x_V_LN_T1   # R35 T cell transport out of the lymph node compartment
+    v35 <- k_t1_lymph_node_out*x_V_LN_T1   # R35 T cell transport out of the lymph node compartment
     v36 <- k_il2_sec*x_V_LN_aT1   # R36 IL2 secretion from activated T cells
     v37 <- ((k_c_t1*x_V_T_T1*x_V_T_C1)/(C_total+T_total+1))*(1-H_PD1_C1)*(1-H_MDSC_C1)   # R37 Cancer cell killing by T cells
     v38 <- k_apc_death*((apc0_t*vol_V_T)-x_V_T_APC)   # R38 APC recruitment/death in the tumour
@@ -1242,19 +1241,19 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     v66 <- kout*x_A_e_M1p1*m_A_e   # R66 Antigen-MHC translocation
     v67 <- q_P_nivo*((x_V_C_nivo/gamma_c_nivo)-(x_V_P_nivo/gamma_p_nivo))   # R67 nivo diffusive transport to peripheral compartment
     v68 <- q_T_nivo*((x_V_C_nivo/gamma_c_nivo)-(x_V_T_nivo/gamma_t_nivo))   # R68 nivo diffusive transport to tumor compartment
-    v69 <- q_LN_nivo*((x_V_C_nivo/gamma_c_nivo)-(x_V_LN_nivo/gamma_ln_nivo))   # R69 nivo diffusive transport to lymph node compartment
+    v69 <- q_lymph_node_nivo*((x_V_C_nivo/gamma_c_nivo)-(x_V_LN_nivo/gamma_ln_nivo))   # R69 nivo diffusive transport to lymph node compartment
     v70 <- ((q_LD_nivo*x_V_T_nivo)/gamma_t_nivo)*vol_V_T   # R70 nivo convective transport from tumor to lymph node
     v71 <- ((q_LD_nivo*x_V_LN_nivo)/gamma_ln_nivo)*m_V_LN   # R71 nivo convective transport from lymph node to central
     v72 <- k_cl_nivo*x_V_C_nivo   # R72 Drug clearance from central compartment
     v73 <- q_P_durv*((x_V_C_durv/gamma_c_durv)-(x_V_P_durv/gamma_p_durv))   # R73 durv diffusive transport to peripheral compartment
     v74 <- q_T_durv*((x_V_C_durv/gamma_c_durv)-(x_V_T_durv/gamma_t_durv))   # R74 durv diffusive transport to tumor compartment
-    v75 <- q_LN_durv*((x_V_C_durv/gamma_c_durv)-(x_V_LN_durv/gamma_ln_durv))   # R75 durv diffusive transport to lymph node compartment
+    v75 <- q_lymph_node_durv*((x_V_C_durv/gamma_c_durv)-(x_V_LN_durv/gamma_ln_durv))   # R75 durv diffusive transport to lymph node compartment
     v76 <- ((q_LD_durv*x_V_T_durv)/gamma_t_durv)*vol_V_T   # R76 durv convective transport from tumor to lymph node
     v77 <- ((q_LD_durv*x_V_LN_durv)/gamma_ln_durv)*m_V_LN   # R77 durv convective transport from lymph node to central
     v78 <- k_cl_durv*x_V_C_durv   # R78 Drug clearance from central compartment
     v79 <- q_P_ipi*((x_V_C_ipi/gamma_c_ipi)-(x_V_P_ipi/gamma_p_ipi))   # R79 ipi diffusive transport to peripheral compartment
     v80 <- q_T_ipi*((x_V_C_ipi/gamma_c_ipi)-(x_V_T_ipi/gamma_t_ipi))   # R80 ipi diffusive transport to tumor compartment
-    v81 <- q_LN_ipi*((x_V_C_ipi/gamma_c_ipi)-(x_V_LN_ipi/gamma_ln_ipi))   # R81 ipi diffusive transport to lymph node compartment
+    v81 <- q_lymph_node_ipi*((x_V_C_ipi/gamma_c_ipi)-(x_V_LN_ipi/gamma_ln_ipi))   # R81 ipi diffusive transport to lymph node compartment
     v82 <- ((q_LD_ipi*x_V_T_ipi)/gamma_t_ipi)*vol_V_T   # R82 ipi convective transport from tumor to lymph node
     v83 <- ((q_LD_ipi*x_V_LN_ipi)/gamma_ln_ipi)*m_V_LN   # R83 ipi convective transport from lymph node to central
     v84 <- k_cl_ipi*x_V_C_ipi   # R84 Drug clearance from central compartment
@@ -1324,7 +1323,7 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     v148 <- ((k_cln_ent*x_V_C_ENT)/(x_V_C_ENT+kc_ent))*m_V_C   # R148 ENT Non-linear clearance from central compartment
     v149 <- q_P_ENT*((x_V_C_ENT/gamma_c_ent)-(x_V_P_ENT/gamma_p_ent))   # R149 ENT diffusive transport to peripheral compartment
     v150 <- q_T_ENT*((x_V_C_ENT/gamma_c_ent)-(x_V_T_ENT/gamma_t_ent))   # R150 ENT diffusive transport to tumor compartment
-    v151 <- q_LN_ENT*((x_V_C_ENT/gamma_c_ent)-(x_V_LN_ENT/gamma_ln_ent))   # R151 ENT diffusive transport to lymph node compartment
+    v151 <- q_lymph_node_ent*((x_V_C_ENT/gamma_c_ent)-(x_V_LN_ENT/gamma_ln_ent))   # R151 ENT diffusive transport to lymph node compartment
     v152 <- ((q_LD_ENT*x_V_T_ENT)/gamma_t_ent)*vol_V_T   # R152 ENT convective transport from tumor to lymph node
     v153 <- ((q_LD_ENT*x_V_LN_ENT)/gamma_ln_ent)*m_V_LN   # R153 ENT convective transport from lymph node to central
     v154 <- k_cl_ent*x_V_C_ENT*m_V_C   # R154 Drug clearance from central compartment

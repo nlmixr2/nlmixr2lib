@@ -183,7 +183,6 @@ Anbari_2024_tebentafusp_qsp <- function() {
     "n_gp100_cd3",
     "sa_cell",
     "vol_v_c",
-    "vol_v_ln",
     "vol_v_p"
   )
 
@@ -502,7 +501,7 @@ Anbari_2024_tebentafusp_qsp <- function() {
     # ---- compartment capacities (Supplementary Data 1) ----
     vol_v_c <- fixed(5.25); label("Capacity of compartment V_C (L)")  # Supplementary Data 1 (V_C = 5.25 liter)
     vol_v_p <- fixed(470); label("Capacity of compartment V_P (L)")  # Supplementary Data 1 (V_P = 470 liter)
-    vol_v_ln <- fixed(0.00111264739814639); label("Capacity of compartment V_LN (L)")  # Supplementary Data 1 (V_LN = 1112.64739814639 millimeter^3)
+    v_lymph_node_compartment <- fixed(0.00111264739814639); label("Capacity of compartment V_LN (L)")  # Supplementary Data 1 (V_LN = 1112.64739814639 millimeter^3)
     vol_v_e <- fixed(4e-16); label("Capacity of compartment V_e (L)")  # Supplementary Data 1 (V_e = 4e-16 litre)
     vol_a_e <- fixed(1.5e-09); label("Capacity of compartment A_e (dm^2)")  # Supplementary Data 1 (A_e = 15 micrometer^2)
     vol_a_s <- fixed(9e-08); label("Capacity of compartment A_s (dm^2)")  # Supplementary Data 1 (A_s = 900 micrometer^2)
@@ -527,9 +526,9 @@ Anbari_2024_tebentafusp_qsp <- function() {
     initial_tumour_diameter <- fixed(1.1); label("Pre-treatment tumor diameter Shields 2009, doi:10.1001/archophthalmol.2009.208 (cm)")  # Supplementary Data 2 (initial_tumour_diameter = 1.1 centimeter)
     div_t0 <- fixed(1160000); label("T Cell Diversity Robins 2009, PMID: 19706884 (unitless)")  # Supplementary Data 2 (div_T0 = 1160000 dimensionless)
     n_t0_clones <- fixed(17); label("Number of T cell clones estimated (unitless)")  # Supplementary Data 2 (n_T0_clones = 17 dimensionless)
-    q_nT0_LN_in <- fixed(0.1); label("Rate of naive T cell transport into the LN calculated based on the steady-sta... (1/day)")  # Supplementary Data 2 (q_nT0_LN_in = 0.1 1/day)
-    q_T0_LN_out <- fixed(24); label("Rate of activated T cell transport out of the LN De Boer and Perelson 1995, P... (1/day)")  # Supplementary Data 2 (q_T0_LN_out = 24 1/day)
-    q_nT0_LN_out <- fixed(2.88); label("Rate of naive T cell transport out of the LN Mandl 2012, PMID: 23071319 (1/day)")  # Supplementary Data 2 (q_nT0_LN_out = 2.88 1/day)
+    k_naive_t0_lymph_node_in <- fixed(0.1); label("Rate of naive T cell transport into the LN calculated based on the steady-sta... (1/day)")  # Supplementary Data 2 (q_nT0_LN_in = 0.1 1/day)
+    k_t0_lymph_node_out <- fixed(24); label("Rate of activated T cell transport out of the LN De Boer and Perelson 1995, P... (1/day)")  # Supplementary Data 2 (q_T0_LN_out = 24 1/day)
+    k_naive_t0_lymph_node_out <- fixed(2.88); label("Rate of naive T cell transport out of the LN Mandl 2012, PMID: 23071319 (1/day)")  # Supplementary Data 2 (q_nT0_LN_out = 2.88 1/day)
     k_t0_act <- fixed(5); label("T0 activation rate De Boer and Perelson 1995, PMID: 7475092; Robertson-Tessi ... (1/day)")  # Supplementary Data 2 (k_T0_act = 5 1/day)
     k_t0_pro <- fixed(1); label("T0 proliferation rate Marchingo 2014, PMID: 25430770 (1/day)")  # Supplementary Data 2 (k_T0_pro = 1 1/day)
     k_t0_death <- fixed(0.01); label("T0 death rate De Boer and Perelson 1995, PMID: 7475092 (1/day)")  # Supplementary Data 2 (k_T0_death = 0.01 1/day)
@@ -538,7 +537,7 @@ Anbari_2024_tebentafusp_qsp <- function() {
     q_T0_T_in <- fixed(208.8); label("rate of T0 transport into the tumor compartment calculated based on T cell tr... (1/(L*day))")  # Supplementary Data 2 (q_T0_T_in = 0.000145 1/(centimeter^3*minute))
     q_nT0_P_in <- fixed(2842.56); label("rate of nT0 transport into the peripheral compartment calculated based on T c... (1/day)")  # Supplementary Data 2 (q_nT0_P_in = 1.974 1/minute)
     q_nT0_P_out <- fixed(5.1); label("rate of nT0 transport out of the peripheral compartment calculated based on s... (1/day)")  # Supplementary Data 2 (q_nT0_P_out = 5.1 1/day)
-    q_nt0_thym <- fixed(7e+07); label("Thymic output of nT0 Bains 2009, PMID: 19179300; Yeh 2017, PMID: 28912973 (cell/day)")  # Supplementary Data 2 (Q_nT0_thym = 7e+07 cell/day)
+    kin_naive_t0_thymus <- fixed(7e+07); label("Thymic output of nT0 Bains 2009, PMID: 19179300; Yeh 2017, PMID: 28912973 (cell/day)")  # Supplementary Data 2 (Q_nT0_thym = 7e+07 cell/day)
     k_nt0_pro <- fixed(3.2e+08); label("rate of nT0 proliferation Braber 2012, PMID: 22365666 (cell/day)")  # Supplementary Data 2 (k_nT0_pro = 3.2e+08 cell/day)
     km_nt0_pro <- fixed(1e+09); label("half-maximal peripheral proliferation of of nT0 Braber 2012, PMID: 22365666 (cell)")  # Supplementary Data 2 (K_nT0_pro = 1e+09 cell)
     k_nt0_death <- fixed(0.002); label("rate of nT0 death Braber 2012, PMID: 22365666 (1/day)")  # Supplementary Data 2 (k_nT0_death = 0.002 1/day)
@@ -553,9 +552,9 @@ Anbari_2024_tebentafusp_qsp <- function() {
     k_treg <- fixed(0.1); label("Rate of T cell death by Tregs estimated (1/day)")  # Supplementary Data 2 (k_Treg = 0.1 1/day)
     div_t1 <- fixed(1110000); label("T Cell Diversity Robins 2009, PMID: 19706884 (unitless)")  # Supplementary Data 2 (div_T1 = 1110000 dimensionless)
     n_t1_clones <- fixed(17); label("Number of T cell clones bertrand 2016 doi: 10.1016/j.ajhg.2016.09.008. (unitless)")  # Supplementary Data 2 (n_T1_clones = 17 dimensionless)
-    q_nT1_LN_in <- fixed(0.076); label("Rate of naive T cell transport into the LN calculated based on the steady-sta... (1/day)")  # Supplementary Data 2 (q_nT1_LN_in = 0.076 1/day)
-    q_T1_LN_out <- fixed(24); label("Rate of activated T cell transport out of the LN De Boer and Perelson 1995, P... (1/day)")  # Supplementary Data 2 (q_T1_LN_out = 24 1/day)
-    q_nT1_LN_out <- fixed(1.8); label("Rate of naive T cell transport out of the LN Mandl 2012, PMID: 23071319 (1/day)")  # Supplementary Data 2 (q_nT1_LN_out = 1.8 1/day)
+    k_naive_t1_lymph_node_in <- fixed(0.076); label("Rate of naive T cell transport into the LN calculated based on the steady-sta... (1/day)")  # Supplementary Data 2 (q_nT1_LN_in = 0.076 1/day)
+    k_t1_lymph_node_out <- fixed(24); label("Rate of activated T cell transport out of the LN De Boer and Perelson 1995, P... (1/day)")  # Supplementary Data 2 (q_T1_LN_out = 24 1/day)
+    k_naive_t1_lymph_node_out <- fixed(1.8); label("Rate of naive T cell transport out of the LN Mandl 2012, PMID: 23071319 (1/day)")  # Supplementary Data 2 (q_nT1_LN_out = 1.8 1/day)
     k_t1_act <- fixed(23); label("T1 activation rate De Boer and Perelson 1995, PMID: 7475092; Robertson-Tessi ... (1/day)")  # Supplementary Data 2 (k_T1_act = 23 1/day)
     k_t1_pro <- fixed(1); label("T1 proliferation rate Marchingo 2014, PMID: 25430770 (1/day)")  # Supplementary Data 2 (k_T1_pro = 1 1/day)
     k_t1_death <- fixed(0.01); label("T1 death rate De Boer and Perelson 1995, PMID: 7475092 (1/day)")  # Supplementary Data 2 (k_T1_death = 0.01 1/day)
@@ -564,7 +563,7 @@ Anbari_2024_tebentafusp_qsp <- function() {
     q_T1_T_in <- fixed(208.8); label("rate of T1 transport into the tumor compartment calculated based on T cell tr... (1/(L*day))")  # Supplementary Data 2 (q_T1_T_in = 0.000145 1/(centimeter^3*minute))
     q_nT1_P_in <- fixed(2842.56); label("rate of nT1 transport into the peripheral compartment calculated based on T c... (1/day)")  # Supplementary Data 2 (q_nT1_P_in = 1.974 1/minute)
     q_nT1_P_out <- fixed(5.1); label("rate of nT1 transport out of the peripheral compartment calculated based on s... (1/day)")  # Supplementary Data 2 (q_nT1_P_out = 5.1 1/day)
-    q_nt1_thym <- fixed(3.5e+07); label("Thymic output of nT1 Bains 2009, PMID: 19179300; Ye 2002, PMID: 11994448 (cell/day)")  # Supplementary Data 2 (Q_nT1_thym = 3.5e+07 cell/day)
+    kin_naive_t1_thymus <- fixed(3.5e+07); label("Thymic output of nT1 Bains 2009, PMID: 19179300; Ye 2002, PMID: 11994448 (cell/day)")  # Supplementary Data 2 (Q_nT1_thym = 3.5e+07 cell/day)
     k_nt1_pro <- fixed(3.2e+08); label("rate of nT1 proliferation Braber 2012, PMID: 22365666 (cell/day)")  # Supplementary Data 2 (k_nT1_pro = 3.2e+08 cell/day)
     km_nt1_pro <- fixed(1e+09); label("half-maximal peripheral proliferation of of nT1 Braber 2012, PMID: 22365666 (cell)")  # Supplementary Data 2 (K_nT1_pro = 1e+09 cell)
     k_nt1_death <- fixed(0.002); label("rate of nT1 death Braber 2012, PMID: 22365666 (1/day)")  # Supplementary Data 2 (k_nT1_death = 0.002 1/day)
@@ -614,7 +613,7 @@ Anbari_2024_tebentafusp_qsp <- function() {
     tcr_p1_tot <- fixed(1038130806703.61); label("Total number of TCR molecules per naive T cell calculated based on the number... (molecule/dm^2)")  # Supplementary Data 2 (TCR_p1_tot = 103.813080670361 molecule/micrometer^2)
     q_P_teben <- fixed(11.232); label("Volumetric flow rate of teben between central and peripheral compartmentWedde... (L/day)")  # Supplementary Data 2 (q_P_teben = 0.00013 liter/second)
     q_T_teben <- fixed(86.4); label("Volumetric flow rate of teben between central and tumor compartmentWeddell 20... (1/day)")  # Supplementary Data 2 (q_T_teben = 0.001 1/second)
-    q_LN_teben <- fixed(0.0002808); label("Volumetric flow rate of teben between central and TDLN compartmentMeijer 2017... (L/day)")  # Supplementary Data 2 (q_LN_teben = 3.25e-06 milliliter/second)
+    q_lymph_node_teben <- fixed(0.0002808); label("Volumetric flow rate of teben between central and TDLN compartmentMeijer 2017... (L/day)")  # Supplementary Data 2 (q_LN_teben = 3.25e-06 milliliter/second)
     q_LD_teben <- fixed(2.16); label("Rate of lymphatic drainage of teben from TDLN to central compartmentZhu 1996,... (1/day)")  # Supplementary Data 2 (q_LD_teben = 0.0015 1/minute)
     k_cl_teben <- fixed(9.95); label("Clearance rate of teben from central compartmentfitted to carvajal 2022; PMID... (L/day)")  # Supplementary Data 2 (k_cl_teben = 9.95 liter/day)
     gamma_c_teben <- fixed(0.89); label("Volume fraction of interstitial space available to teben in central compartme... (unitless)")  # Supplementary Data 2 (gamma_C_teben = 0.89 dimensionless)
@@ -749,13 +748,13 @@ Anbari_2024_tebentafusp_qsp <- function() {
     x_V_LN_nT0 <- q_V_LN_nT0
     x_V_LN_aT0 <- q_V_LN_aT0
     x_V_LN_T0 <- q_V_LN_T0
-    x_V_LN_IL2 <- q_V_LN_IL2/vol_v_ln
+    x_V_LN_IL2 <- q_V_LN_IL2/v_lymph_node_compartment
     x_V_LN_nT1 <- q_V_LN_nT1
     x_V_LN_aT1 <- q_V_LN_aT1
     x_V_LN_T1 <- q_V_LN_T1
     x_V_LN_APC <- q_V_LN_APC
     x_V_LN_mAPC <- q_V_LN_mAPC
-    x_V_LN_teben <- q_V_LN_teben/vol_v_ln
+    x_V_LN_teben <- q_V_LN_teben/v_lymph_node_compartment
     x_V_LN_aTh <- q_V_LN_aTh
     x_V_LN_Th <- q_V_LN_Th
     x_V_e_P0 <- q_V_e_P0/vol_v_e
@@ -833,8 +832,8 @@ Anbari_2024_tebentafusp_qsp <- function() {
     x_TCEsyn_T0_C1_CD3_teben <- q_TCEsyn_T0_C1_CD3_teben/vol_tcesyn_t0_c1
     x_TCEsyn_T0_C1_gp100 <- q_TCEsyn_T0_C1_gp100/vol_tcesyn_t0_c1
     x_TCEsyn_T0_C1_CD3 <- q_TCEsyn_T0_C1_CD3/vol_tcesyn_t0_c1
-    v6 <- q_nt0_thym/div_t0   # Supplementary Data 5 R6: Thymic output of naive T cell to blood
-    v30 <- q_nt1_thym/div_t1   # Supplementary Data 5 R30: Thymic output of naive T cell to blood
+    v6 <- kin_naive_t0_thymus/div_t0   # Supplementary Data 5 R6: Thymic output of naive T cell to blood
+    v30 <- kin_naive_t1_thymus/div_t1   # Supplementary Data 5 R30: Thymic output of naive T cell to blood
     C_total <- 0 * cell + x_V_T_C1   # Supplementary Data 6 rule 2
     T_total <- 0 * cell + x_V_T_T0 + x_V_T_T1 + x_V_T_Th   # Supplementary Data 6 rule 3
     T_total_LN <- 0 * cell + x_V_LN_T0 + x_V_LN_T1 + x_V_LN_Th   # Supplementary Data 6 rule 4
@@ -873,16 +872,16 @@ Anbari_2024_tebentafusp_qsp <- function() {
     v11 <- k_nt0_death * x_V_LN_nT0   # Supplementary Data 5 R11: Naive T cell death in the TDLN compartment
     v12 <- q_nT0_P_in * x_V_C_nT0   # Supplementary Data 5 R12: Naive T cell entry into the peripheral compartment
     v13 <- q_nT0_P_out * x_V_P_nT0   # Supplementary Data 5 R13: Naive T cell exit from the peripheral compartment
-    v14 <- q_nT0_LN_in * x_V_C_nT0   # Supplementary Data 5 R14: Naive T cell entry into the lymph node
-    v15 <- q_nT0_LN_out * x_V_LN_nT0   # Supplementary Data 5 R15: Naive T cell exit from the lymph node
+    v14 <- k_naive_t0_lymph_node_in * x_V_C_nT0   # Supplementary Data 5 R14: Naive T cell entry into the lymph node
+    v15 <- k_naive_t0_lymph_node_out * x_V_LN_nT0   # Supplementary Data 5 R15: Naive T cell exit from the lymph node
     v18 <- k_t0_death * x_V_C_T0   # Supplementary Data 5 R18: T cell death in the central compartment
     v19 <- k_t0_death * x_V_P_T0   # Supplementary Data 5 R19: T cell death in the peripheral compartment
     v20 <- k_t0_death * x_V_LN_T0   # Supplementary Data 5 R20: T cell death in the lymph node compartment
     v21 <- k_t0_death * x_V_T_T0   # Supplementary Data 5 R21: T cell death in the tumor compartment
     v23 <- q_T0_P_in * x_V_C_T0   # Supplementary Data 5 R23: T cell transport into the peripheral compartment
     v24 <- q_T0_P_out * x_V_P_T0   # Supplementary Data 5 R24: T cell transport out of the peripheral compartment
-    v26 <- q_T0_LN_out * x_V_LN_T0   # Supplementary Data 5 R26: T cell transport out of the lymph node compartment
-    v27 <- k_il2_deg * x_V_LN_IL2 * vol_v_ln   # Supplementary Data 5 R27: IL2 degradation
+    v26 <- k_t0_lymph_node_out * x_V_LN_T0   # Supplementary Data 5 R26: T cell transport out of the lymph node compartment
+    v27 <- k_il2_deg * x_V_LN_IL2 * v_lymph_node_compartment   # Supplementary Data 5 R27: IL2 degradation
     v28 <- k_il2_cons * x_V_LN_T1 * x_V_LN_IL2/(il2_50 + x_V_LN_IL2)   # Supplementary Data 5 R28: IL2 consumption by T cells
     v29 <- k_il2_cons * x_V_LN_T0 * x_V_LN_IL2/(il2_50_treg + x_V_LN_IL2)   # Supplementary Data 5 R29: IL2 consumption by Tregs
     v31 <- k_nt1_pro/div_t1 * x_V_P_nT1/(km_nt1_pro/div_t1 + x_V_P_nT1)   # Supplementary Data 5 R31: Naive T cell proliferation in the peripheral compartment
@@ -892,17 +891,17 @@ Anbari_2024_tebentafusp_qsp <- function() {
     v35 <- k_nt1_death * x_V_LN_nT1   # Supplementary Data 5 R35: Naive T cell death in the TDLN compartment
     v36 <- q_nT1_P_in * x_V_C_nT1   # Supplementary Data 5 R36: Naive T cell entry into the peripheral compartment
     v37 <- q_nT1_P_out * x_V_P_nT1   # Supplementary Data 5 R37: Naive T cell exit from the peripheral compartment
-    v38 <- q_nT1_LN_in * x_V_C_nT1   # Supplementary Data 5 R38: Naive T cell entry into the lymph node
-    v39 <- q_nT1_LN_out * x_V_LN_nT1   # Supplementary Data 5 R39: Naive T cell exit from the lymph node
+    v38 <- k_naive_t1_lymph_node_in * x_V_C_nT1   # Supplementary Data 5 R38: Naive T cell entry into the lymph node
+    v39 <- k_naive_t1_lymph_node_out * x_V_LN_nT1   # Supplementary Data 5 R39: Naive T cell exit from the lymph node
     v42 <- k_t1_death * x_V_C_T1   # Supplementary Data 5 R42: T cell death in the central compartment
     v43 <- k_t1_death * x_V_P_T1   # Supplementary Data 5 R43: T cell death in the peripheral compartment
     v44 <- k_t1_death * x_V_LN_T1   # Supplementary Data 5 R44: T cell death in the lymph node compartment
     v45 <- k_t1_death * x_V_T_T1   # Supplementary Data 5 R45: T cell death in the tumor compartment
     v49 <- q_T1_P_in * x_V_C_T1   # Supplementary Data 5 R49: T cell transport into the peripheral compartment
     v50 <- q_T1_P_out * x_V_P_T1   # Supplementary Data 5 R50: T cell transport out of the peripheral compartment
-    v52 <- q_T1_LN_out * x_V_LN_T1   # Supplementary Data 5 R52: T cell transport out of the lymph node compartment
+    v52 <- k_t1_lymph_node_out * x_V_LN_T1   # Supplementary Data 5 R52: T cell transport out of the lymph node compartment
     v53 <- k_il2_sec * x_V_LN_aT1   # Supplementary Data 5 R53: IL2 secretion from activated T cells
-    v56 <- k_apc_death * (apc0_ln * vol_v_ln - x_V_LN_APC)   # Supplementary Data 5 R56: APC recruitment/death in LN
+    v56 <- k_apc_death * (apc0_ln * v_lymph_node_compartment - x_V_LN_APC)   # Supplementary Data 5 R56: APC recruitment/death in LN
     v58 <- k_apc_mig * x_V_T_mAPC   # Supplementary Data 5 R58: APC migration to the lymph node
     v59 <- k_mapc_death * x_V_T_mAPC   # Supplementary Data 5 R59: mAPC death in the tumour
     v60 <- k_mapc_death * x_V_LN_mAPC   # Supplementary Data 5 R60: mAPC death in the lymph node
@@ -920,7 +919,7 @@ Anbari_2024_tebentafusp_qsp <- function() {
     v78 <- k_p1_d1 * k_p1_on * x_A_s_M1p1 * vol_a_s   # Supplementary Data 5 R78: Antigen-MHC unbinding on APC surface
     v79 <- kout * x_A_e_M1p1 * vol_a_e   # Supplementary Data 5 R79: Antigen-MHC translocation
     v80 <- q_P_teben * (x_V_C_teben/gamma_c_teben - x_V_P_teben/gamma_p_teben)   # Supplementary Data 5 R80: teben diffusive transport to peripheral compartment
-    v82 <- q_LN_teben * (x_V_C_teben/gamma_c_teben - x_V_LN_teben/gamma_ln_teben)   # Supplementary Data 5 R82: teben diffusive transport to lymph node compartment
+    v82 <- q_lymph_node_teben * (x_V_C_teben/gamma_c_teben - x_V_LN_teben/gamma_ln_teben)   # Supplementary Data 5 R82: teben diffusive transport to lymph node compartment
     v85 <- k_cl_teben * x_V_C_teben   # Supplementary Data 5 R85: Drug clearance from central compartment
     v88 <- (kon_pd1_pdl1 * (x_syn_T_C1_PD1) * (x_syn_T_C1_PDL1))/avogadro_per_nmol - koff_pd1_pdl1 * x_syn_T_C1_PD1_PDL1   # Supplementary Data 5 R88: binding and unbinding of PD1 PDL1 in synapse
     v89 <- (kon_pd1_pdl2 * (x_syn_T_C1_PD1) * (x_syn_T_C1_PDL2))/avogadro_per_nmol - koff_pd1_pdl2 * x_syn_T_C1_PD1_PDL2   # Supplementary Data 5 R89: binding and unbinding of PD1 PDL2 in synapse
@@ -960,7 +959,7 @@ Anbari_2024_tebentafusp_qsp <- function() {
     v130 <- k_t0_death * x_V_T_Th   # Supplementary Data 5 R130: T cell death in the tumor compartment
     v132 <- q_T0_P_in * x_V_C_Th   # Supplementary Data 5 R132: T cell transport into the peripheral compartment
     v133 <- q_T0_P_out * x_V_P_Th   # Supplementary Data 5 R133: T cell transport out of the peripheral compartment
-    v135 <- q_T0_LN_out * x_V_LN_Th   # Supplementary Data 5 R135: T cell transport out of the lymph node compartment
+    v135 <- k_t0_lymph_node_out * x_V_LN_Th   # Supplementary Data 5 R135: T cell transport out of the lymph node compartment
     v136 <- k_il2_sec * x_V_LN_aTh   # Supplementary Data 5 R136: IL2 secretion from activated T cells
     v138 <- k_tgfb_tsec * x_V_T_T0   # Supplementary Data 5 R138: TGFb secretion from activated T cells in tumor
     v139 <- k_ifng_sec * x_V_T_Th   # Supplementary Data 5 R139: IFNg secretion from T helper cells in tumor
@@ -1211,7 +1210,7 @@ Anbari_2024_tebentafusp_qsp <- function() {
     q_V_T_P0(0) <- 1e-09*(4700000*vol_cell/ve_t)   # Supplementary Data 4 (V_T.P0 = 1e-18 molarity)
     q_V_T_P1(0) <- 1e-09*(4700000*vol_cell/ve_t)   # Supplementary Data 4 (V_T.P1 = 1e-18 molarity)
     q_V_LN_nT0(0) <- 155.689655172414   # Supplementary Data 4 (V_LN.nT0 = 155.689655172414 cell)
-    q_V_LN_IL2(0) <- 0.00019*vol_v_ln   # Supplementary Data 4 (V_LN.IL2 = 0.00019 nanomolarity)
+    q_V_LN_IL2(0) <- 0.00019*v_lymph_node_compartment   # Supplementary Data 4 (V_LN.IL2 = 0.00019 nanomolarity)
     q_V_LN_nT1(0) <- 113.738738738739   # Supplementary Data 4 (V_LN.nT1 = 113.738738738739 cell)
     q_V_e_P0(0) <- 1e-09*vol_v_e   # Supplementary Data 4 (V_e.P0 = 1e-18 molarity)
     q_V_e_p0(0) <- 1e-09*vol_v_e   # Supplementary Data 4 (V_e.p0 = 1e-18 molarity)

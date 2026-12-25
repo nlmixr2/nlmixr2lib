@@ -64,7 +64,6 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     "koff_pd1_apd1",
     "koff_pdl1_apdl1",
     "vol_v_c",
-    "vol_v_ln",
     "vol_v_p"
   )
 
@@ -93,7 +92,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     # ---- compartment capacities (Wang 2022 Table S6) ----
     vol_v_c <- fixed(5); label("Capacity of compartment V_C (L)")  # Wang 2022 Table S6 (V_C = 5 liter)
     vol_v_p <- fixed(60); label("Capacity of compartment V_P (L)")  # Wang 2022 Table S6 (V_P = 60 liter)
-    vol_v_ln <- fixed(0.00111264739815); label("Capacity of compartment V_LN (L)")  # Wang 2022 Table S6 (V_LN = 1112.64739814639 millimeter^3)
+    v_lymph_node_compartment <- fixed(0.00111264739815); label("Capacity of compartment V_LN (L)")  # Wang 2022 Table S6 (V_LN = 1112.64739814639 millimeter^3)
     vol_v_e <- fixed(4e-16); label("Capacity of compartment V_e (L)")  # Wang 2022 Table S6 (V_e = 4e-16 litre)
     vol_a_e <- fixed(1.5e-09); label("Capacity of compartment A_e (dm^2)")  # Wang 2022 Table S6 (A_e = 15 micrometer^2)
     vol_a_s <- fixed(9e-08); label("Capacity of compartment A_s (dm^2)")  # Wang 2022 Table S6 (A_s = 900 micrometer^2)
@@ -121,9 +120,9 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     k_c2_therapy <- fixed(0); label("Rate of C2 killing by therapy (1/day)")  # Ippolito Table S2 (k_C2_therapy = 0 1/day)
     div_t0 <- fixed(1160000); label("T Cell Diversity (Robins 2009, PMID: 19706884) (unitless)")  # Ippolito Table S2 (div_T0 = 1160000 dimensionless)
     n_t0_clones <- fixed(80); label("Number of T cell clones (estimated) (unitless)")  # Ippolito Table S2 (n_T0_clones = 80 dimensionless)
-    q_nT0_LN_in <- fixed(0.1); label("Rate of naive T cell transport into the LN  calculated based on the steady-state naiv... (1/day)")  # Ippolito Table S2 (q_nT0_LN_in = 0.1 1/day)
-    q_T0_LN_out <- fixed(24); label("Rate of activated T cell transport out of the LN (De Boer and Perelson 1995, PMID: 74... (1/day)")  # Ippolito Table S2 (q_T0_LN_out = 24 1/day)
-    q_nT0_LN_out <- fixed(2.88); label("Rate of naive T cell transport out of the LN (Mandl 2012, PMID: 23071319) (1/day)")  # Ippolito Table S2 (q_nT0_LN_out = 2.88 1/day)
+    k_naive_t0_lymph_node_in <- fixed(0.1); label("Rate of naive T cell transport into the LN  calculated based on the steady-state naiv... (1/day)")  # Ippolito Table S2 (q_nT0_LN_in = 0.1 1/day)
+    k_t0_lymph_node_out <- fixed(24); label("Rate of activated T cell transport out of the LN (De Boer and Perelson 1995, PMID: 74... (1/day)")  # Ippolito Table S2 (q_T0_LN_out = 24 1/day)
+    k_naive_t0_lymph_node_out <- fixed(2.88); label("Rate of naive T cell transport out of the LN (Mandl 2012, PMID: 23071319) (1/day)")  # Ippolito Table S2 (q_nT0_LN_out = 2.88 1/day)
     k_t0_act <- fixed(5); label("T0 activation rate (De Boer and Perelson 1995, PMID: 7475092; Robertson-Tessi 2012, P... (1/day)")  # Ippolito Table S2 (k_T0_act = 5 1/day)
     k_t0_pro <- fixed(1); label("T0 proliferation rate (Marchingo 2014, PMID: 25430770) (1/day)")  # Ippolito Table S2 (k_T0_pro = 1 1/day)
     k_t0_death <- fixed(0.01); label("T0 death rate (De Boer and Perelson 1995, PMID: 7475092) (1/day)")  # Ippolito Table S2 (k_T0_death = 0.01 1/day)
@@ -132,7 +131,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     q_T0_T_in <- fixed(83.52); label("rate of T0 transport into the tumor compartment calculated based on T cell transmigra... (1/(L*day))")  # Ippolito Table S2 (q_T0_T_in = 5.8e-05 1/(centimeter^3*minute))
     q_nT0_P_in <- fixed(254.016); label("rate of nT0 transport into the peripheral compartment calculated based on T cell tran... (1/day)")  # Ippolito Table S2 (q_nT0_P_in = 0.1764 1/minute)
     q_nT0_P_out <- fixed(5.1); label("rate of nT0 transport out of the peripheral compartment  calculated based on steady-s... (1/day)")  # Ippolito Table S2 (q_nT0_P_out = 5.1 1/day)
-    q_nt0_thym <- fixed(7e+07); label("Thymic output of nT0 (Bains 2009, PMID: 19179300; Yeh 2017, PMID: 28912973) (cell/day)")  # Ippolito Table S2 (Q_nT0_thym = 7e+07 cell/day)
+    kin_naive_t0_thymus <- fixed(7e+07); label("Thymic output of nT0 (Bains 2009, PMID: 19179300; Yeh 2017, PMID: 28912973) (cell/day)")  # Ippolito Table S2 (Q_nT0_thym = 7e+07 cell/day)
     k_nt0_pro <- fixed(3.2e+08); label("rate of nT0 proliferation (Braber 2012, PMID: 22365666) (cell/day)")  # Ippolito Table S2 (k_nT0_pro = 3.2e+08 cell/day)
     km_nt0_pro <- fixed(1e+09); label("half-maximal peripheral proliferation of of nT0 (Braber 2012, PMID: 22365666) (cell)")  # Ippolito Table S2 (K_nT0_pro = 1e+09 cell)
     k_nt0_death <- fixed(0.002); label("rate of nT0 death (Braber 2012, PMID: 22365666) (1/day)")  # Ippolito Table S2 (k_nT0_death = 0.002 1/day)
@@ -148,9 +147,9 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     k_treg <- fixed(0.1); label("Rate of T cell death by Tregs (estimated) (1/day)")  # Ippolito Table S2 (k_Treg = 0.1 1/day)
     div_t1 <- fixed(1110000); label("T Cell Diversity (Robins 2009, PMID: 19706884) (unitless)")  # Ippolito Table S2 (div_T1 = 1110000 dimensionless)
     n_t1_clones <- fixed(63); label("Number of T cell clones (Li 2016, PMID: 27240091; Narang 2019, PMID: 30832597) (unitless)")  # Ippolito Table S2 (n_T1_clones = 63 dimensionless)
-    q_nT1_LN_in <- fixed(0.076); label("Rate of naive T cell transport into the LN  calculated based on the steady-state naiv... (1/day)")  # Ippolito Table S2 (q_nT1_LN_in = 0.076 1/day)
-    q_T1_LN_out <- fixed(24); label("Rate of activated T cell transport out of the LN (De Boer and Perelson 1995, PMID: 74... (1/day)")  # Ippolito Table S2 (q_T1_LN_out = 24 1/day)
-    q_nT1_LN_out <- fixed(1.8); label("Rate of naive T cell transport out of the LN (Mandl 2012, PMID: 23071319) (1/day)")  # Ippolito Table S2 (q_nT1_LN_out = 1.8 1/day)
+    k_naive_t1_lymph_node_in <- fixed(0.076); label("Rate of naive T cell transport into the LN  calculated based on the steady-state naiv... (1/day)")  # Ippolito Table S2 (q_nT1_LN_in = 0.076 1/day)
+    k_t1_lymph_node_out <- fixed(24); label("Rate of activated T cell transport out of the LN (De Boer and Perelson 1995, PMID: 74... (1/day)")  # Ippolito Table S2 (q_T1_LN_out = 24 1/day)
+    k_naive_t1_lymph_node_out <- fixed(1.8); label("Rate of naive T cell transport out of the LN (Mandl 2012, PMID: 23071319) (1/day)")  # Ippolito Table S2 (q_nT1_LN_out = 1.8 1/day)
     k_t1_act <- fixed(23); label("T1 activation rate (De Boer and Perelson 1995, PMID: 7475092; Robertson-Tessi 2012, P... (1/day)")  # Ippolito Table S2 (k_T1_act = 23 1/day)
     k_t1_pro <- fixed(1); label("T1 proliferation rate (Marchingo 2014, PMID: 25430770) (1/day)")  # Ippolito Table S2 (k_T1_pro = 1 1/day)
     k_t1_death <- fixed(0.01); label("T1 death rate (De Boer and Perelson 1995, PMID: 7475092) (1/day)")  # Ippolito Table S2 (k_T1_death = 0.01 1/day)
@@ -159,7 +158,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     q_T1_T_in <- fixed(83.52); label("rate of T1 transport into the tumor compartment calculated based on T cell transmigra... (1/(L*day))")  # Ippolito Table S2 (q_T1_T_in = 5.8e-05 1/(centimeter^3*minute))
     q_nT1_P_in <- fixed(254.016); label("rate of nT1 transport into the peripheral compartment calculated based on T cell tran... (1/day)")  # Ippolito Table S2 (q_nT1_P_in = 0.1764 1/minute)
     q_nT1_P_out <- fixed(5.1); label("rate of nT1 transport out of the peripheral compartment  calculated based on steady-s... (1/day)")  # Ippolito Table S2 (q_nT1_P_out = 5.1 1/day)
-    q_nt1_thym <- fixed(3.5e+07); label("Thymic output of nT1 (Bains 2009, PMID: 19179300; Ye 2002, PMID: 11994448) (cell/day)")  # Ippolito Table S2 (Q_nT1_thym = 3.5e+07 cell/day)
+    kin_naive_t1_thymus <- fixed(3.5e+07); label("Thymic output of nT1 (Bains 2009, PMID: 19179300; Ye 2002, PMID: 11994448) (cell/day)")  # Ippolito Table S2 (Q_nT1_thym = 3.5e+07 cell/day)
     k_nt1_pro <- fixed(3.2e+08); label("rate of nT1 proliferation (Braber 2012, PMID: 22365666) (cell/day)")  # Ippolito Table S2 (k_nT1_pro = 3.2e+08 cell/day)
     km_nt1_pro <- fixed(1e+09); label("half-maximal peripheral proliferation of of nT1 (Braber 2012, PMID: 22365666) (cell)")  # Ippolito Table S2 (K_nT1_pro = 1e+09 cell)
     k_nt1_death <- fixed(0.002); label("rate of nT1 death (Braber 2012, PMID: 22365666) (1/day)")  # Ippolito Table S2 (k_nT1_death = 0.002 1/day)
@@ -217,7 +216,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     kon_pd1_pdl1 <- fixed(5.04e+08); label("kon of PD1-PDL1 binding kon for PD1-PDL1 (Cheng 2013, PMID: 23417675) (1/(nM*dm*day))")  # Ippolito Table S2 (kon_PD1_PDL1 = 0.0583333333333333 1/(micromolarity*nanometer*second))
     q_P_aPD1 <- fixed(0.791424); label("Volumetric flow rate of aPD1 between central and peripheral compartment(Ahamadi 2016,... (L/day)")  # Ippolito Table S2 (q_P_aPD1 = 9.16e-06 liter/second)
     q_T_aPD1 <- fixed(0.00736128); label("Volumetric flow rate of aPD1 between central and tumor compartment(Wang 2019, PMID: 3... (L/day)")  # Ippolito Table S2 (q_T_aPD1 = 8.52e-05 milliliter/second)
-    q_LN_aPD1 <- fixed(0.0002808); label("Volumetric flow rate of aPD1 between central and TDLN compartment(Meijer 2017, PMID: ... (L/day)")  # Ippolito Table S2 (q_LN_aPD1 = 3.25e-06 milliliter/second)
+    q_lymph_node_apd1 <- fixed(0.0002808); label("Volumetric flow rate of aPD1 between central and TDLN compartment(Meijer 2017, PMID: ... (L/day)")  # Ippolito Table S2 (q_LN_aPD1 = 3.25e-06 milliliter/second)
     q_LD_aPD1 <- fixed(2.16); label("Rate of lymphatic drainage of aPD1 from TDLN to central compartment(Zhu 1996, PMID: 8... (1/day)")  # Ippolito Table S2 (q_LD_aPD1 = 0.0015 1/minute)
     k_cl_apd1 <- fixed(0.315); label("Clearance rate of aPD1 from central compartment(Ahamadi 2016, PMID: 27863186) (L/day)")  # Ippolito Table S2 (k_cl_aPD1 = 0.315 liter/day)
     gamma_c_apd1 <- fixed(0.698); label("Volume fraction of interstitial space available to aPD1 in central compartment(Ahamad... (unitless)")  # Ippolito Table S2 (gamma_C_aPD1 = 0.698 dimensionless)
@@ -226,7 +225,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     gamma_ln_apd1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPD1 in TDLN compartment(Wang 2019... (unitless)")  # Ippolito Table S2 (gamma_LN_aPD1 = 0.2 dimensionless)
     q_P_aPDL1 <- fixed(0.75168); label("Volumetric flow rate of aPDL1 between central and peripheral compartment(Stroh 2017, ... (L/day)")  # Ippolito Table S2 (q_P_aPDL1 = 8.7e-06 liter/second)
     q_T_aPDL1 <- fixed(0.00736128); label("Volumetric flow rate of aPDL1 between central and tumor compartment(Wang 2019, PMID: ... (L/day)")  # Ippolito Table S2 (q_T_aPDL1 = 8.52e-05 milliliter/second)
-    q_LN_aPDL1 <- fixed(0.0002808); label("Volumetric flow rate of aPDL1 between central and TDLN compartment(Meijer 2017, PMID:... (L/day)")  # Ippolito Table S2 (q_LN_aPDL1 = 3.25e-06 milliliter/second)
+    q_lymph_node_apdl1 <- fixed(0.0002808); label("Volumetric flow rate of aPDL1 between central and TDLN compartment(Meijer 2017, PMID:... (L/day)")  # Ippolito Table S2 (q_LN_aPDL1 = 3.25e-06 milliliter/second)
     q_LD_aPDL1 <- fixed(2.16); label("Rate of lymphatic drainage of aPDL1 from TDLN to central compartment(Zhu 1996, PMID: ... (1/day)")  # Ippolito Table S2 (q_LD_aPDL1 = 0.0015 1/minute)
     k_cl_apdl1 <- fixed(0.324); label("Clearance rate of aPDL1 from central compartment(Stroh 2017, PMID: 27981577) (L/day)")  # Ippolito Table S2 (k_cl_aPDL1 = 0.324 liter/day)
     gamma_c_apdl1 <- fixed(0.61); label("Volume fraction of interstitial space available to aPDL1 in central compartment(Stroh... (unitless)")  # Ippolito Table S2 (gamma_C_aPDL1 = 0.61 dimensionless)
@@ -235,7 +234,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     gamma_ln_apdl1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPDL1 in TDLN compartment(Wang 201... (unitless)")  # Ippolito Table S2 (gamma_LN_aPDL1 = 0.2 dimensionless)
     q_P_aCTLA4 <- fixed(0.4605984); label("Volumetric flow rate of aCTLA4 between central and peripheral compartment(Wang 2014, ... (L/day)")  # Ippolito Table S2 (q_P_aCTLA4 = 5.331e-06 liter/second)
     q_T_aCTLA4 <- fixed(0.00736128); label("Volumetric flow rate of aCTLA4 between central and tumor compartment(Wang 2019, PMID:... (L/day)")  # Ippolito Table S2 (q_T_aCTLA4 = 8.52e-05 milliliter/second)
-    q_LN_aCTLA4 <- fixed(0.0002808); label("Volumetric flow rate of aCTLA4 between central and TDLN compartment(Meijer 2017, PMID... (L/day)")  # Ippolito Table S2 (q_LN_aCTLA4 = 3.25e-06 milliliter/second)
+    q_lymph_node_actla4 <- fixed(0.0002808); label("Volumetric flow rate of aCTLA4 between central and TDLN compartment(Meijer 2017, PMID... (L/day)")  # Ippolito Table S2 (q_LN_aCTLA4 = 3.25e-06 milliliter/second)
     q_LD_aCTLA4 <- fixed(2.16); label("Rate of lymphatic drainage of aCTLA4 from TDLN to central compartment(Zhu 1996, PMID:... (1/day)")  # Ippolito Table S2 (q_LD_aCTLA4 = 0.0015 1/minute)
     k_cl_actla4 <- fixed(0.3276); label("Clearance rate of aCTLA4 from central compartment(Wang 2014, PMID: 24737343) (L/day)")  # Ippolito Table S2 (k_cl_aCTLA4 = 0.3276 liter/day)
     gamma_c_actla4 <- fixed(0.794); label("Volume fraction of interstitial space available to aCTLA4 in central compartment(Wang... (unitless)")  # Ippolito Table S2 (gamma_C_aCTLA4 = 0.794 dimensionless)
@@ -349,7 +348,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
   model({
     m_V_C <- vol_v_c
     m_V_P <- vol_v_p
-    m_V_LN <- vol_v_ln
+    m_V_LN <- v_lymph_node_compartment
     m_V_e <- vol_v_e
     m_A_e <- vol_a_e
     m_A_s <- vol_a_s
@@ -374,9 +373,9 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_k_C2_therapy <- k_c2_therapy
     p_div_T0 <- div_t0
     p_n_T0_clones <- n_t0_clones
-    p_q_nT0_LN_in <- q_nT0_LN_in
-    p_q_T0_LN_out <- q_T0_LN_out
-    p_q_nT0_LN_out <- q_nT0_LN_out
+    p_q_nT0_LN_in <- k_naive_t0_lymph_node_in
+    p_q_T0_LN_out <- k_t0_lymph_node_out
+    p_q_nT0_LN_out <- k_naive_t0_lymph_node_out
     p_k_T0_act <- k_t0_act
     p_k_T0_pro <- k_t0_pro
     p_k_T0_death <- k_t0_death
@@ -385,7 +384,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_q_T0_T_in <- q_T0_T_in
     p_q_nT0_P_in <- q_nT0_P_in
     p_q_nT0_P_out <- q_nT0_P_out
-    p_Q_nT0_thym <- q_nt0_thym
+    p_Q_nT0_thym <- kin_naive_t0_thymus
     p_k_nT0_pro <- k_nt0_pro
     p_K_nT0_pro <- km_nt0_pro
     p_k_nT0_death <- k_nt0_death
@@ -401,9 +400,9 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_k_Treg <- k_treg
     p_div_T1 <- div_t1
     p_n_T1_clones <- n_t1_clones
-    p_q_nT1_LN_in <- q_nT1_LN_in
-    p_q_T1_LN_out <- q_T1_LN_out
-    p_q_nT1_LN_out <- q_nT1_LN_out
+    p_q_nT1_LN_in <- k_naive_t1_lymph_node_in
+    p_q_T1_LN_out <- k_t1_lymph_node_out
+    p_q_nT1_LN_out <- k_naive_t1_lymph_node_out
     p_k_T1_act <- k_t1_act
     p_k_T1_pro <- k_t1_pro
     p_k_T1_death <- k_t1_death
@@ -412,7 +411,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_q_T1_T_in <- q_T1_T_in
     p_q_nT1_P_in <- q_nT1_P_in
     p_q_nT1_P_out <- q_nT1_P_out
-    p_Q_nT1_thym <- q_nt1_thym
+    p_Q_nT1_thym <- kin_naive_t1_thymus
     p_k_nT1_pro <- k_nt1_pro
     p_K_nT1_pro <- km_nt1_pro
     p_k_nT1_death <- k_nt1_death
@@ -470,7 +469,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_kon_PD1_PDL1 <- kon_pd1_pdl1
     p_q_P_aPD1 <- q_P_aPD1
     p_q_T_aPD1 <- q_T_aPD1
-    p_q_LN_aPD1 <- q_LN_aPD1
+    p_q_LN_aPD1 <- q_lymph_node_apd1
     p_q_LD_aPD1 <- q_LD_aPD1
     p_k_cl_aPD1 <- k_cl_apd1
     p_gamma_C_aPD1 <- gamma_c_apd1
@@ -479,7 +478,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_gamma_LN_aPD1 <- gamma_ln_apd1
     p_q_P_aPDL1 <- q_P_aPDL1
     p_q_T_aPDL1 <- q_T_aPDL1
-    p_q_LN_aPDL1 <- q_LN_aPDL1
+    p_q_LN_aPDL1 <- q_lymph_node_apdl1
     p_q_LD_aPDL1 <- q_LD_aPDL1
     p_k_cl_aPDL1 <- k_cl_apdl1
     p_gamma_C_aPDL1 <- gamma_c_apdl1
@@ -488,7 +487,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_gamma_LN_aPDL1 <- gamma_ln_apdl1
     p_q_P_aCTLA4 <- q_P_aCTLA4
     p_q_T_aCTLA4 <- q_T_aCTLA4
-    p_q_LN_aCTLA4 <- q_LN_aCTLA4
+    p_q_LN_aCTLA4 <- q_lymph_node_actla4
     p_q_LD_aCTLA4 <- q_LD_aCTLA4
     p_k_cl_aCTLA4 <- k_cl_actla4
     p_gamma_C_aCTLA4 <- gamma_c_actla4

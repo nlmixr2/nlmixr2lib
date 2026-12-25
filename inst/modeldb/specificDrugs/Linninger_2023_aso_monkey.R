@@ -289,7 +289,7 @@ Linninger_2023_aso_monkey <- function() {
 
   ini({
     # Anatomy (Supplementary Table S1; literature-derived, not calibrated)
-    lv_brain_csf_sas_spinal <- fixed(log(8)); label("Spinal CSF volume, V1 (mL)") # Table S1 V1 = 8 cm3
+    lv_csf_spinal <- fixed(log(8)); label("Spinal CSF volume, V1 (mL)") # Table S1 V1 = 8 cm3
     lv_spinal_cord <- fixed(log(8)); label("Spinal tissue volume, V2 (mL)") # Table S1 V2 = 8 cm3
     lv_brain_csf <- fixed(log(3)); label("Cranial CSF volume, V3 (mL)") # Table S1 V3 = 3 cm3
     lv_brain <- fixed(log(65)); label("Cranial tissue (brain) volume, V4 (mL)") # Table S1 V4 = 65 cm3
@@ -344,7 +344,7 @@ Linninger_2023_aso_monkey <- function() {
   model({
     # Geometry (Table S1): cross-section A = V1 / L, lateral areas of the
     # cylinders 2 * sqrt(pi * L * V), A13 = A; N = 100 cells of width dx
-    v_brain_csf_sas_spinal <- exp(lv_brain_csf_sas_spinal)
+    v_csf_spinal <- exp(lv_csf_spinal)
     v_spinal_cord <- exp(lv_spinal_cord)
     v_brain_csf <- exp(lv_brain_csf)
     v_brain <- exp(lv_brain)
@@ -359,12 +359,12 @@ Linninger_2023_aso_monkey <- function() {
 
     ncell <- 100
     dx <- l / ncell
-    area_csf <- v_brain_csf_sas_spinal / l
+    area_csf <- v_csf_spinal / l
     a12 <- 2 * sqrt(pi * l * v_spinal_cord)
-    a15 <- 2 * sqrt(pi * l * v_brain_csf_sas_spinal)
+    a15 <- 2 * sqrt(pi * l * v_csf_spinal)
     a25 <- 2 * sqrt(pi * l * v_spinal_cord)
     a13 <- area_csf
-    vcell_csf <- v_brain_csf_sas_spinal / ncell
+    vcell_csf <- v_csf_spinal / ncell
     vcell_sc <- v_spinal_cord / ncell
     # Per-cell exchange conductances (mL/min): each cell owns 1/N of the area
     g12 <- u12 * a12 / ncell

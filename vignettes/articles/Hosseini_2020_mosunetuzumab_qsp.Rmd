@@ -115,11 +115,11 @@ species models.
 | `k_ta_apop`, `f_ta_prolif`, `f_tr_apop`, `k_tr_exit` | 0.061, 2.106, 0.2, 0.045 | same | 1/day / unitless | Table S2 rows 33-36 |
 | `f_drug`, `f_a0`, `f_aicd`, `f_ta0_deact`, `f_ta0_apop`, `f_inj` | 6.3839, 0.002, 1.497, 0.001, 2.019, 1 | same | unitless / 1/day | Table S2 rows 37-42 |
 | `tr_pb_ref`, `b_pb_ref`, `v_pb` | 2e6, 1e6, 380 | 5e5, 5e5, 5000 | cells/mL, mL | Table S2 rows 43-45 |
-| `v_spleen`, `ktrp_spl`, `kbp_spl`, `kp_drug_spl` | 7, 500, 900, 0.14 | 210, 200, 333, 0.14 | mL, unitless | Table S2 rows 48-51 |
-| `v_lymph_node`, `ktrp_ln`, `kbp_ln`, `kp_drug_ln` | 25, 500, 600, 0.07 | 400, 190, 190, 0.07 | mL, unitless | Table S2 rows 54-57 |
-| `v_bone_marrow`, `ktrp_bm`, `kbp_bm`, `kp_drug_bm` | 50, 50, 60, 0.07 | 500, 60, 80, 0.07 | mL, unitless | Table S2 rows 62-65 |
+| `v_spleen`, `ktrp_spl`, `kbp_spl`, `pc_drug_spleen` | 7, 500, 900, 0.14 | 210, 200, 333, 0.14 | mL, unitless | Table S2 rows 48-51 |
+| `v_lymph_node`, `ktrp_ln`, `kbp_ln`, `pc_drug_lymph_node` | 25, 500, 600, 0.07 | 400, 190, 190, 0.07 | mL, unitless | Table S2 rows 54-57 |
+| `v_bone_marrow`, `ktrp_bm`, `kbp_bm`, `pc_drug_bone_marrow` | 50, 50, 60, 0.07 | 500, 60, 80, 0.07 | mL, unitless | Table S2 rows 62-65 |
 | `k_bmat_ratio`, `b19no20_ratio` | 0.25, 0.25 | 0.25, 0.25 | unitless | Table S2 rows 66-67 |
-| `tumor_on`, `v_tumor`, `ktrp_tumor`, `kbp_tumor`, `kp_drug_tumor`, `k_b_tum_prolif` | n/a | 1, 49.6, 125, 6500, 0.05, 0.025 | unitless, mL, 1/day | Table S2 rows 68-75 |
+| `tumor_on`, `v_tumor`, `ktrp_tumor`, `kbp_tumor`, `pc_drug_tumor`, `k_b_cell_tumor_proliferation` | n/a | 1, 49.6, 125, 6500, 0.05, 0.025 | unitless, mL, 1/day | Table S2 rows 68-75 |
 | `k_il6_prod`, `f_il6_tiss`, `t_half_il6` | 4, 0.003, 20 | 14, 0.0004, 20 | pg/day, unitless, min | Table S2 rows 76-78 |
 
 ## Dimensional check of key ODE terms

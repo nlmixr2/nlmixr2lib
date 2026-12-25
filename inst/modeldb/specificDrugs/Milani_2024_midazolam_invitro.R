@@ -88,8 +88,8 @@ Milani_2024_midazolam_invitro <- function() {
     lpapp <- log(324); label("Apparent permeability of midazolam across the gut cell monolayer, Papp (nm/s)") # Table S9 'Papp(gut) MDZ' = 324 (20%); Table 1 typical value 324
     lpapp_1ohm <- log(324); label("Apparent permeability of 1'-hydroxymidazolam across the gut cell monolayer, Papp (nm/s)") # Table S9 'Papp(gut) 1'-OH-MDZ' = 324 (50%); Table 1 typical value 324
     lclint_gut <- log(17); label("Gut cell intrinsic clearance of midazolam to 1'-hydroxymidazolam, CLint,gut (uL/min/10^6 cells)") # Table S9 'CLint,gut MDZ' = 17 (20%); Table 1 typical value 17
-    lclint_hep <- log(105); label("Hepatocyte intrinsic clearance of midazolam to 1'-hydroxymidazolam, CLint,hep (uL/min/10^6 cells)") # Table S9 'CLint,hep MDZ' = 105 (25%); Table 1 typical value 105
-    lclint_hep_1ohm <- log(7.0); label("Hepatocyte intrinsic clearance of 1'-hydroxymidazolam (glucuronidation), CLint,hep (uL/min/10^6 cells)") # Table S9 'CLint,hep 1'-OH-MDZ' = 7.0 (35%); Table 1 typical value 7.0
+    lclint_hepatic <- log(105); label("Hepatocyte intrinsic clearance of midazolam to 1'-hydroxymidazolam, CLint,hep (uL/min/10^6 cells)") # Table S9 'CLint,hep MDZ' = 105 (25%); Table 1 typical value 105
+    lclint_hepatic_1ohm <- log(7.0); label("Hepatocyte intrinsic clearance of 1'-hydroxymidazolam (glucuronidation), CLint,hep (uL/min/10^6 cells)") # Table S9 'CLint,hep 1'-OH-MDZ' = 7.0 (35%); Table 1 typical value 7.0
 
     # System parameters with between-experiment uncertainty (held at their typical values when fitting; Methods 'Verification of the proposed sampling points')
     lq <- fixed(log(90)); label("Gut-liver inter-compartmental medium flow rate, Q (uL/min)") # Table S9 'Q (flowest limit)' = 90 (20%)
@@ -115,8 +115,8 @@ Milani_2024_midazolam_invitro <- function() {
     etalpapp ~ 0.04 # Table S9 Papp(gut) MDZ uncertainty 20% CV
     etalpapp_1ohm ~ 0.25 # Table S9 Papp(gut) 1'-OH-MDZ uncertainty 50% CV
     etalclint_gut ~ 0.04 # Table S9 CLint,gut MDZ uncertainty 20% CV
-    etalclint_hep ~ 0.0625 # Table S9 CLint,hep MDZ uncertainty 25% CV
-    etalclint_hep_1ohm ~ 0.1225 # Table S9 CLint,hep 1'-OH-MDZ uncertainty 35% CV
+    etalclint_hepatic ~ 0.0625 # Table S9 CLint,hep MDZ uncertainty 25% CV
+    etalclint_hepatic_1ohm ~ 0.1225 # Table S9 CLint,hep 1'-OH-MDZ uncertainty 35% CV
     etalq ~ 0.04 # Table S9 Q uncertainty 20% CV
     etalncell_ent ~ 0.0225 # Table S9 N enterocytes uncertainty 15% CV
     etalncell_hep ~ 0.0225 # Table S9 N hepatocytes uncertainty 15% CV
@@ -139,8 +139,8 @@ Milani_2024_midazolam_invitro <- function() {
     papp <- exp(lpapp + etalpapp)
     papp_1ohm <- exp(lpapp_1ohm + etalpapp_1ohm)
     clint_gut <- exp(lclint_gut + etalclint_gut)
-    clint_hep <- exp(lclint_hep + etalclint_hep)
-    clint_hep_1ohm <- exp(lclint_hep_1ohm + etalclint_hep_1ohm)
+    clint_hepatic <- exp(lclint_hepatic + etalclint_hepatic)
+    clint_hepatic_1ohm <- exp(lclint_hepatic_1ohm + etalclint_hepatic_1ohm)
     q <- exp(lq + etalq)
     ncell_ent <- exp(lncell_ent + etalncell_ent)
     ncell_hep <- exp(lncell_hep + etalncell_hep)
@@ -183,7 +183,7 @@ Milani_2024_midazolam_invitro <- function() {
     j_ent_bl <- clperm * (c_ent - fu_basolateral * c_basolateral)
     j_flow <- q * (c_basolateral - c_liver)
     met_gut <- clint_gut * ncell_ent * c_ent
-    met_hep <- clint_hep * ncell_hep * fu_basolateral * c_liver
+    met_hep <- clint_hepatic * ncell_hep * fu_basolateral * c_liver
 
     d/dt(apical) <- -j_ap_ent
     d/dt(gut_monolayer) <- j_ap_ent - j_ent_bl - met_gut
@@ -194,7 +194,7 @@ Milani_2024_midazolam_invitro <- function() {
     j_ap_ent_1ohm <- clperm_1ohm * (fu_apical_1ohm * c_apical_1ohm - c_ent_1ohm)
     j_ent_bl_1ohm <- clperm_1ohm * (c_ent_1ohm - fu_basolateral_1ohm * c_basolateral_1ohm)
     j_flow_1ohm <- q * (c_basolateral_1ohm - c_liver_1ohm)
-    elim_hep_1ohm <- clint_hep_1ohm * ncell_hep * fu_basolateral_1ohm * c_liver_1ohm
+    elim_hep_1ohm <- clint_hepatic_1ohm * ncell_hep * fu_basolateral_1ohm * c_liver_1ohm
 
     d/dt(apical_1ohm) <- -j_ap_ent_1ohm
     d/dt(gut_monolayer_1ohm) <- j_ap_ent_1ohm - j_ent_bl_1ohm + met_gut

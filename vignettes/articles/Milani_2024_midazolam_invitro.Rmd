@@ -80,8 +80,8 @@ mycophenolic acid.
 | `lpapp` (Papp, MDZ) | log(324) nm/s, uncertainty 20% | Table S9; Table 1 typical value |
 | `lpapp_1ohm` (Papp, 1'-OH-MDZ) | log(324) nm/s, 50% | Table S9; Table 1 |
 | `lclint_gut` (CLint,gut, MDZ) | log(17) uL/min/10^6 cells, 20% | Table S9; Table 1 |
-| `lclint_hep` (CLint,hep, MDZ) | log(105) uL/min/10^6 cells, 25% | Table S9; Table 1 |
-| `lclint_hep_1ohm` (CLint,hep, 1'-OH-MDZ) | log(7.0) uL/min/10^6 cells, 35% | Table S9; Table 1 |
+| `lclint_hepatic` (CLint,hep, MDZ) | log(105) uL/min/10^6 cells, 25% | Table S9; Table 1 |
+| `lclint_hepatic_1ohm` (CLint,hep, 1'-OH-MDZ) | log(7.0) uL/min/10^6 cells, 35% | Table S9; Table 1 |
 | `lq` (gut-liver flow Q) | log(90) uL/min, 20% | Table S9 |
 | `lncell_ent`, `lncell_hep` | log(0.30) million cells, 15% each | Table S9 |
 | `lfu_apical`, `lfu_basolateral` (MDZ) | log(0.33), 5% each | Table S9 (Equation S2) |
@@ -179,7 +179,7 @@ mod_typ <- rxode2::zeroRe(mod)
 grid_mb <- seq(0, 72 * 60, by = 60)
 mb <- rxode2::rxSolve(
   mod_typ, make_events(1, grid_mb),
-  params = c(lclint_gut = -Inf, lclint_hep = -Inf, lclint_hep_1ohm = -Inf),
+  params = c(lclint_gut = -Inf, lclint_hepatic = -Inf, lclint_hepatic_1ohm = -Inf),
   useLinCmt = FALSE, returnType = "data.frame"
 )
 mb_total <- with(mb, apical + gut_monolayer + basolateral + liver_mps)
@@ -297,7 +297,7 @@ sim_panel <- function(eta_mat, panel) {
 }
 eta_b <- eta
 eta_b[, "etalclint_gut"] <- eta_b[, "etalclint_gut"] + log(ef_gut)
-eta_b[, "etalclint_hep"] <- eta_b[, "etalclint_hep"] + log(ef_hep)
+eta_b[, "etalclint_hepatic"] <- eta_b[, "etalclint_hepatic"] + log(ef_hep)
 sim <- bind_rows(
   sim_panel(eta, "(a) same cell donors"),
   sim_panel(eta_b, "(b) CYP3A4 activity scaling")
@@ -420,7 +420,7 @@ and 1500 uL); panel (b) keeps 1.12 cm^2 and scales the 500 uL apical volume by
 
 ```{r fig3}
 fig3_theta <- c(
-  lpapp = log(0.4), lclint_gut = -Inf, lclint_hep = -Inf, lclint_hep_1ohm = -Inf,
+  lpapp = log(0.4), lclint_gut = -Inf, lclint_hepatic = -Inf, lclint_hepatic_1ohm = -Inf,
   lq = log(60), lncell_ent = log(0.5), lncell_hep = log(0.5),
   lfu_apical = 0, lfu_basolateral = 0, lkev_apical = -Inf, lkev_liver = -Inf
 )

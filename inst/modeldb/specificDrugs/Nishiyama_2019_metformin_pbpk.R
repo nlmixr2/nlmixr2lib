@@ -282,7 +282,7 @@ Nishiyama_2019_metformin_pbpk <- function() {
     label("Haematocrit (fraction)") # Table S2: Ht 0.44
     v_blood <- fixed(5.20)
     label("Blood volume (L)") # Table S2: Vblood 5.20 L
-    vhc <- fixed(1.22)
+    v_hepatocyte <- fixed(1.22)
     label("Hepatocyte volume (L)") # Table S2: VHC 1.22 L
     v_liver_extracellular <- fixed(0.469)
     label("Hepatic extracellular volume (L)") # Table S2: VEH 0.469 L
@@ -514,11 +514,11 @@ Nishiyama_2019_metformin_pbpk <- function() {
     c_eh3_e <- is_liver3_e / (v_eh_e / 5)
     c_eh4_e <- is_liver4_e / (v_eh_e / 5)
     c_eh5_e <- is_liver5_e / (v_eh_e / 5)
-    c_hc1 <- int_liver1 / (vhc / 5)
-    c_hc2 <- int_liver2 / (vhc / 5)
-    c_hc3 <- int_liver3 / (vhc / 5)
-    c_hc4 <- int_liver4 / (vhc / 5)
-    c_hc5 <- int_liver5 / (vhc / 5)
+    c_hc1 <- int_liver1 / (v_hepatocyte / 5)
+    c_hc2 <- int_liver2 / (v_hepatocyte / 5)
+    c_hc3 <- int_liver3 / (v_hepatocyte / 5)
+    c_hc4 <- int_liver4 / (v_hepatocyte / 5)
+    c_hc5 <- int_liver5 / (v_hepatocyte / 5)
     c_glom_p <- glom_p / v_glom_p
     c_glom_e <- glom_e / v_glom_e
     c_glom_u <- glom_u / v_glom_u

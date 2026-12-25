@@ -114,7 +114,7 @@ Hirasawa_2022_morphine_bsc_rat_pbpk <- function() {
     ud_ratio <- fixed(1.59); label("Ratio of upward to downward CSF movement rates (unitless)")  # Table 2: 1.59
 
     # ---- Drug-specific CNS parameters ----
-    q_sas_abs <- fixed(1.22 / 1000); label("Drug-independent SAS-to-plasma absorption clearance, sasQCSF,abs (mL/min)")  # Figure S2B: 1.22 uL/min (FIX, = inulin sasQCSF)
+    q_subarachnoid_space_abs <- fixed(1.22 / 1000); label("Drug-independent SAS-to-plasma absorption clearance, sasQCSF,abs (mL/min)")  # Figure S2B: 1.22 uL/min (FIX, = inulin sasQCSF)
     q_ex <- fixed(100); label("Exchange clearance between SAS and brain/spinal-cord surface, Qex (mL/min)")  # Figure S2B: 100 mL/min (FIX)
     v_bsc <- 5.24; label("Distribution volume of the brain/spinal-cord surface compartment (mL)")  # Figure S2B: 5.24 mL
     cl_bsc <- 36.4 / 1000; label("Clearance from the brain/spinal-cord surface to plasma (mL/min)")  # Figure S2B: 36.4 uL/min
@@ -213,7 +213,7 @@ Hirasawa_2022_morphine_bsc_rat_pbpk <- function() {
     # replaced by sasQCSF,abs and the surface compartment ignored; this
     # reproduces the simulated curves of Supplementary Figure S2C,D, while
     # including the surface compartment in the steady state does not.
-    ss_sas <- q_csf_cis_d * kpuu_cisterna_magna / (Q_CSF_cis_U + q_sas_abs)
+    ss_sas <- q_csf_cis_d * kpuu_cisterna_magna / (Q_CSF_cis_U + q_subarachnoid_space_abs)
     ss_tfv <- ((Q_CSF_ven_U + q_csf_cis_d) * kpuu_cisterna_magna - Q_CSF_cis_U * ss_sas) / q_csf_ven_d
     ss_mv <- 1 - q_ecf * kpuu_ecf / q_brain
     ss_cp <- 1 + (q_ecf * kpuu_ecf - q_csf_ven_d * ss_tfv + Q_CSF_ven_U * kpuu_cisterna_magna) / q_cpbf
@@ -274,7 +274,7 @@ Hirasawa_2022_morphine_bsc_rat_pbpk <- function() {
     d/dt(central) <- -cl * C_PL -
       q * (C_PL - C_P1) - q2 * (C_PL - C_P2) -
       q_brain * (C_PL - C_MV) - q_cpbf * (C_PL - C_CP) +
-      q_sas_abs * C_SAS + cl_bsc * C_BSC
+      q_subarachnoid_space_abs * C_SAS + cl_bsc * C_BSC
     d/dt(peripheral1) <- q * (C_PL - C_P1)
     d/dt(peripheral2) <- q2 * (C_PL - C_P2)
 
@@ -294,7 +294,7 @@ Hirasawa_2022_morphine_bsc_rat_pbpk <- function() {
       (Q_CSF_ven_U + q_csf_ven_d) * C_TFV + Q_CSF_ven_U * C_CM
     d/dt(brain_csf_cm) <- q_csf_ven_d * C_TFV - (Q_CSF_ven_U + q_csf_cis_d) * C_CM +
       Q_CSF_cis_U * C_SAS
-    d/dt(brain_csf_sas) <- q_csf_cis_d * C_CM - (Q_CSF_cis_U + q_sas_abs) * C_SAS -
+    d/dt(brain_csf_sas) <- q_csf_cis_d * C_CM - (Q_CSF_cis_U + q_subarachnoid_space_abs) * C_SAS -
       q_ex * (C_SAS - C_BSC)
     d/dt(brain_csf_adjacent) <- q_ex * (C_SAS - C_BSC) - cl_bsc * C_BSC
 

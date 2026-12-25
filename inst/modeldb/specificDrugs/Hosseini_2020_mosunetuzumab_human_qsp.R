@@ -97,9 +97,9 @@ Hosseini_2020_mosunetuzumab_human_qsp <- function() {
     "f_tr_apop",
     "k_b_apop",
     "k_b_bm_exit",
+    "k_b_cell_tumor_proliferation",
     "k_b_kill",
     "k_b_prolif",
-    "k_b_tum_prolif",
     "k_bmat_ratio",
     "k_drug_act_t",
     "k_drug_act_t_blin",
@@ -267,15 +267,15 @@ Hosseini_2020_mosunetuzumab_human_qsp <- function() {
     v_spleen    <- fixed(210);     label("Spleen volume Vtissue (mL)")                                                     # Table S2 Vtissue = 210 mL (Human)
     ktrp_spl    <- fixed(200);     label("Spleen-to-PB baseline resting T-cell partition ratio KTrp (unitless)")           # Table S2 KTrp = 200 (Human; 1e8 / 5e5)
     kbp_spl     <- fixed(333);     label("Spleen-to-PB baseline B-cell partition ratio KBp (unitless)")                    # Table S2 KBp = 333 (Human; 1.665e8 / 5e5)
-    kp_drug_spl <- fixed(0.14);    label("Spleen-to-PB drug concentration partition coefficient Kp (unitless)")            # Table S2 Kp = 0.14 (Shah & Betts 2013)
+    pc_drug_spleen <- fixed(0.14);    label("Spleen-to-PB drug concentration partition coefficient Kp (unitless)")            # Table S2 Kp = 0.14 (Shah & Betts 2013)
     v_lymph_node        <- fixed(400);     label("Total lymph node volume Vtissue2 (mL)")                                          # Table S2 Vtissue2 = 400 mL (Human)
     ktrp_ln     <- fixed(190);     label("LN-to-PB baseline resting T-cell partition ratio KTrp2 (unitless)")              # Table S2 KTrp2 = 190 (Human; 9.5e7 / 5e5)
     kbp_ln      <- fixed(190);     label("LN-to-PB baseline B-cell partition ratio KBp2 (unitless)")                       # Table S2 KBp2 = 190 (Human; 9.5e7 / 5e5)
-    kp_drug_ln  <- fixed(0.07);    label("LN-to-PB drug concentration partition coefficient Kp2 (unitless)")               # Table S2 Kp2 = 0.07 (Shah & Betts 2013)
+    pc_drug_lymph_node  <- fixed(0.07);    label("LN-to-PB drug concentration partition coefficient Kp2 (unitless)")               # Table S2 Kp2 = 0.07 (Shah & Betts 2013)
     v_bone_marrow        <- fixed(500);     label("Bone marrow volume Vtissue3 (mL)")                                               # Table S2 Vtissue3 = 500 mL (Human)
     ktrp_bm     <- fixed(60);      label("BM-to-PB baseline resting T-cell partition ratio KTrp3 (unitless)")              # Table S2 KTrp3 = 60 (Human; 3e7 / 5e5)
     kbp_bm      <- fixed(80);      label("BM-to-PB baseline CD19+CD20+ B-cell partition ratio KBp3 (unitless)")            # Table S2 KBp3 = 80 (Human; 4e7 / 5e5)
-    kp_drug_bm  <- fixed(0.07);    label("BM-to-PB drug concentration partition coefficient Kp3 (unitless)")               # Table S2 Kp3 = 0.07 (Shah & Betts 2013)
+    pc_drug_bone_marrow  <- fixed(0.07);    label("BM-to-PB drug concentration partition coefficient Kp3 (unitless)")               # Table S2 Kp3 = 0.07 (Shah & Betts 2013)
     k_bmat_ratio  <- fixed(0.25);  label("Ratio of B-cell apoptosis rate to pro-B maturation rate kBmat_kBapop_ratio (unitless)") # Table S2 kBmat_kBapop_ratio = 0.25
     b19no20_ratio <- fixed(0.25);  label("BM CD19+CD20- pro-B to CD19+CD20+ B-cell baseline ratio B19no20_B1920_ratio (unitless)") # Table S2 B19no20_B1920_ratio = 0.25
 
@@ -284,8 +284,8 @@ Hosseini_2020_mosunetuzumab_human_qsp <- function() {
     v_tumor        <- 49.6;          label("Initial NHL tumor physiological volume Vtumor (mL)")                           # Table S2 Vtumor = 49.6 mL (Estimated, DLBCL)
     ktrp_tumor     <- fixed(125);    label("Tumor-to-PB baseline resting T-cell partition ratio KTrptumor (unitless)")     # Table S2 KTrptumor = 125 (DLBCL; 6.25e7 / 5e5)
     kbp_tumor      <- fixed(6500);   label("Tumor-to-PB baseline B-cell partition ratio KBptumor (unitless)")              # Table S2 KBptumor = 6500 (DLBCL; 3.25e9 / 5e5)
-    kp_drug_tumor  <- fixed(0.05);   label("Tumor-to-PB drug concentration partition coefficient Kptumor (unitless)")      # Table S2 Kptumor = 0.05 (Shah & Betts 2013)
-    k_b_tum_prolif <- fixed(0.025);  label("Constitutive tumor B-cell proliferation rate constant kBtumorprolif (1/day)")  # Table S2 kBtumorprolif = 0.025 1/day (DLBCL; doubling time ~28 days)
+    pc_drug_tumor  <- fixed(0.05);   label("Tumor-to-PB drug concentration partition coefficient Kptumor (unitless)")      # Table S2 Kptumor = 0.05 (Shah & Betts 2013)
+    k_b_cell_tumor_proliferation <- fixed(0.025);  label("Constitutive tumor B-cell proliferation rate constant kBtumorprolif (1/day)")  # Table S2 kBtumorprolif = 0.025 1/day (DLBCL; doubling time ~28 days)
 
     # ---- Cytokine (IL-6) dynamics (Table S2, DLBCL) ----
     k_il6_prod <- 14;                label("IL-6 production rate scaling constant kIL6prod (pg/day)")                      # Table S2 kIL6prod = 14 pg/day (Estimated, DLBCL)
@@ -310,18 +310,18 @@ Hosseini_2020_mosunetuzumab_human_qsp <- function() {
     # Mosunetuzumab: amounts in ug/kg, volumes in mL/kg -> ug/mL (*1000 -> ng/mL)
     Cc            <- central / vc
     c_tdb_pb      <- max(Cc, 0) * 1000
-    c_tdb_spl     <- kp_drug_spl * c_tdb_pb
-    c_tdb_ln      <- kp_drug_ln * c_tdb_pb
-    c_tdb_bm      <- kp_drug_bm * c_tdb_pb
-    c_tdb_tumor   <- tumor_on * kp_drug_tumor * c_tdb_pb
+    c_tdb_spl     <- pc_drug_spleen * c_tdb_pb
+    c_tdb_ln      <- pc_drug_lymph_node * c_tdb_pb
+    c_tdb_bm      <- pc_drug_bone_marrow * c_tdb_pb
+    c_tdb_tumor   <- tumor_on * pc_drug_tumor * c_tdb_pb
 
     # Blinatumomab: amount in ug/m^2, volume in mL/m^2 -> *1000 gives ng/mL
     Cc_blin       <- central_blin / vz_blin * 1000
     c_blin_pb     <- max(Cc_blin, 0)
-    c_blin_spl    <- kp_drug_spl * c_blin_pb
-    c_blin_ln     <- kp_drug_ln * c_blin_pb
-    c_blin_bm     <- kp_drug_bm * c_blin_pb
-    c_blin_tumor  <- tumor_on * kp_drug_tumor * c_blin_pb
+    c_blin_spl    <- pc_drug_spleen * c_blin_pb
+    c_blin_ln     <- pc_drug_lymph_node * c_blin_pb
+    c_blin_bm     <- pc_drug_bone_marrow * c_blin_pb
+    c_blin_tumor  <- tumor_on * pc_drug_tumor * c_blin_pb
 
     # 3. Cell densities (cells/mL) and ratios
     b_pb_perml      <- b_pb / v_pb
@@ -515,7 +515,7 @@ Hosseini_2020_mosunetuzumab_human_qsp <- function() {
       k_b_prolif * b20_bm_ref * max(0, 1 - b1920_bm / b20_bm_ref) -
       f_b_kill * k_b_kill * (tdb_kill_bm + blin_kill_bm) * b1920_bm
 
-    d/dt(b_tumor) <- tumor_on * (k_b_tum_prolif * b_tumor -
+    d/dt(b_tumor) <- tumor_on * (k_b_cell_tumor_proliferation * b_tumor -
       f_b_kill * k_b_kill * (tdb_kill_tum + blin_kill_tum) * b_tumor)
 
     # 10. ODEs -- Cytokine (IL-6) in PB, spleen, LN, BM and tumor

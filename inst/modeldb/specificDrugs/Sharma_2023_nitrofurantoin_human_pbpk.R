@@ -174,8 +174,8 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     # ==================================================================
     ffiltrate <- fixed(0.0004) ; label("Tubular filtrate volume as a fraction of body weight (unitless)")  # deposited human file Ffilterate = 0.0004 (Table S3 prints 0.00073)
     fvol_gut      <- fixed(0.013)  ; label("Gut volume as a fraction of body weight (unitless)")               # deposited human file Fgut_f = Fgut_m = 0.013 (Table S3 prints 0.016)
-    fqgut_f   <- fixed(0.14)   ; label("Fraction of cardiac output to gut, female (unitless)")             # deposited human file FQgut_f = 0.14
-    fqgut_m   <- fixed(0.18)   ; label("Fraction of cardiac output to gut, male (unitless)")               # deposited human file FQgut_m = 0.18
+    fq_gut_f   <- fixed(0.14)   ; label("Fraction of cardiac output to gut, female (unitless)")             # deposited human file FQgut_f = 0.14
+    fq_gut_m   <- fixed(0.18)   ; label("Fraction of cardiac output to gut, male (unitless)")               # deposited human file FQgut_m = 0.18
 
     # ==================================================================
     # Allometric cross-species scaling. Table S4 note: "To scale the value to
@@ -376,7 +376,7 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
       (8.298e-02 + 6.850e-04 * AGE - 2.804e-04 * bw) * qc_plasma,
       (5.075e-02 + 4.327e-04 * AGE - 1.401e-04 * bw) * qc_plasma
     )
-    q_gut  <- ifelse(SEXF > 0.5, fqgut_f, fqgut_m) * qc_plasma
+    q_gut  <- ifelse(SEXF > 0.5, fq_gut_f, fq_gut_m) * qc_plasma
     q_rest <- qc_plasma - (q_liver + q_kidney + q_fat + q_gut)
 
     # ================================================================

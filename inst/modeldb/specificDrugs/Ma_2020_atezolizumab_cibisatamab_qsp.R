@@ -518,7 +518,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     q_T1_P_in <- fixed(289.44); label("rate of T1 tranport into the peripheral compartment (1/day)")  # SBML q_T1_P_in = 0.201 1/minute
     q_T1_P_out <- fixed(1); label("rate of T1 tranport out of the peripheral compartment (1/day)")  # SBML q_T1_P_out = 1 1/day
     q_T1_T_in <- fixed(4.824); label("rate of T1 tranport into the tumour compartment (1/(L*day))")  # SBML q_T1_T_in = 3.35e-06 1/(centimeter^3*minute)
-    q_T1_LN_out <- fixed(24); label("rate of T1 tranport out of the LN compartment (1/day)")  # SBML q_T1_LN_out = 24 1/day
+    k_t1_lymph_node_out <- fixed(24); label("rate of T1 tranport out of the LN compartment (1/day)")  # SBML q_T1_LN_out = 24 1/day
     k_c_btcell <- fixed(1); label("Rate of cancer cell death by TCE-activated Teff (1/day)")  # SBML k_C_BTcell = 1 1/day
     k_treg_tce <- fixed(2); label("Rate of TCE-activated Treg inhibition of Teff (1/day)")  # SBML k_Treg_TCE = 2 1/day
     k_c_btreg <- fixed(1); label("Rate of cancer cell death by Teff, driven by TCE trimers in the Treg-cancer cell synapse (1/day)")  # SBML k_C_BTreg = 1 1/day
@@ -546,7 +546,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     q_T0_P_in <- fixed(289.44); label("rate of T0 tranport into the peripheral compartment (1/day)")  # SBML q_T0_P_in = 0.201 1/minute
     q_T0_P_out <- fixed(0.015); label("rate of T0 tranport out of the peripheral compartment (1/day)")  # SBML q_T0_P_out = 0.015 1/day
     q_T0_T_in <- fixed(4.824); label("rate of T0 tranport into the tumour compartment (1/(L*day))")  # SBML q_T0_T_in = 3.35e-06 1/(centimeter^3*minute)
-    q_T0_LN_out <- fixed(24); label("rate of T0 tranport out of the LN compartment (1/day)")  # SBML q_T0_LN_out = 24 1/day
+    k_t0_lymph_node_out <- fixed(24); label("rate of T0 tranport out of the LN compartment (1/day)")  # SBML q_T0_LN_out = 24 1/day
     k_apc_mat <- fixed(1.5); label("Maximum rate of APC maturation (1/day)")  # SBML k_APC_mat = 1.5 1/day
     k_apc_mig <- fixed(4); label("Rate of APC migration (1/day)")  # SBML k_APC_mig = 4 1/day
     k_apc_death <- fixed(0.01); label("Rate of APC death (1/day)")  # SBML k_APC_death = 0.01 1/day
@@ -592,7 +592,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     apd1 <- fixed(0); label("Anti-PD-1 antibody concentration (not dosed) (count/L)")  # SBML aPD1 = 0 molarity
     q_P_atezolizumab <- fixed(6.0285045744e-06); label("Atezolizumab central-peripheral volumetric flow (L/day)")  # SBML q_P_atezolizumab = 6.97743585e-08 milliliter/second
     q_T_atezolizumab <- fixed(0.736128); label("Atezolizumab central-tumour transport rate (1/day)")  # SBML q_T_atezolizumab = 8.52e-06 1/second
-    q_LN_atezolizumab <- fixed(6.0285045744e-06); label("Atezolizumab central-lymph node volumetric flow (L/day)")  # SBML q_LN_atezolizumab = 6.97743585e-08 milliliter/second
+    q_lymph_node_atezolizumab <- fixed(6.0285045744e-06); label("Atezolizumab central-lymph node volumetric flow (L/day)")  # SBML q_LN_atezolizumab = 6.97743585e-08 milliliter/second
     q_LD_atezolizumab <- fixed(2.16); label("Atezolizumab lymphatic drainage rate (1/day)")  # SBML q_LD_atezolizumab = 0.0015 1/minute
     k_cl_atezolizumab <- fixed(0.072); label("Atezolizumab elimination rate from the central compartment (1/day)")  # SBML k_cl_atezolizumab = 0.003 1/hour
     gamma_c_atezolizumab <- fixed(0.3643); label("Fraction of the central volume available to atezolizumab (unitless)")  # SBML gamma_C_atezolizumab = 0.3643 dimensionless
@@ -616,7 +616,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     r_pdl2apc <- fixed(0.065); label("Ratio of PD-L2 to PD-L1 molecules on APCs (unitless)")  # Table S2 APC_PDL2_total / APC_PDL1_total = 104000 / 1600000 sites/cell; Table S3 prints a 0.1 baseline outside its own 0-0.07 range; SBML deposit carries 0.05
     q_P_cibis <- fixed(2.38032e-05); label("Cibisatamab central-peripheral volumetric flow (L/day)")  # SBML q_P_cibis = 2.755e-07 milliliter/second
     q_T_cibis <- fixed(0.736128); label("Cibisatamab central-tumour transport rate (1/day)")  # SBML q_T_cibis = 8.52e-06 1/second
-    q_LN_cibis <- fixed(2.38032e-05); label("Cibisatamab central-lymph node volumetric flow (L/day)")  # SBML q_LN_cibis = 2.755e-07 milliliter/second
+    q_lymph_node_cibis <- fixed(2.38032e-05); label("Cibisatamab central-lymph node volumetric flow (L/day)")  # SBML q_LN_cibis = 2.755e-07 milliliter/second
     q_LD_cibis <- fixed(2.16); label("Cibisatamab lymphatic drainage rate (1/day)")  # SBML q_LD_cibis = 0.0015 1/minute
     k_cl_cibis <- fixed(0.6); label("Cibisatamab elimination rate from the central compartment (1/day)")  # SBML k_cl_cibis = 0.025 1/hour
     gamma_c_cibis <- fixed(0.46); label("Fraction of the central volume available to cibisatamab (unitless)")  # SBML gamma_C_cibis = 0.46 dimensionless
@@ -796,7 +796,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     v17 <- q_T1_P_in*x_V_C_T1   # R17: V_C.T1 -> V_P.T1
     v18 <- q_T1_P_out*x_V_P_T1   # R18: V_P.T1 -> V_C.T1
     v19 <- q_T1_T_in*vol_V_T*x_V_C_T1   # R19: V_C.T1 -> V_T.T1
-    v20 <- q_T1_LN_out*x_V_LN_T1   # R20: V_LN.T1 -> V_C.T1
+    v20 <- k_t1_lymph_node_out*x_V_LN_T1   # R20: V_LN.T1 -> V_C.T1
     v21 <- k_il2_deg*x_V_LN_IL2*m_V_LN   # R21: V_LN.IL2 -> null
     v22 <- (k_il2_cons*T_total_LN*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)   # R22: V_LN.IL2 -> null
     v23 <- k_il2_sec*x_V_LN_aT1   # R23: null -> V_LN.IL2
@@ -813,7 +813,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     v34 <- q_T0_P_in*x_V_C_T0   # R34: V_C.T0 -> V_P.T0
     v35 <- q_T0_P_out*x_V_P_T0   # R35: V_P.T0 -> V_C.T0
     v36 <- q_T0_T_in*vol_V_T*x_V_C_T0   # R36: V_C.T0 -> V_T.T0
-    v37 <- q_T0_LN_out*x_V_LN_T0   # R37: V_LN.T0 -> V_C.T0
+    v37 <- k_t0_lymph_node_out*x_V_LN_T0   # R37: V_LN.T0 -> V_C.T0
     v38 <- (k_il2_cons*x_V_LN_T0*x_V_LN_IL2)/(il2_50_treg+x_V_LN_IL2)   # R38: V_LN.IL2 -> null
     v39 <- k_apc_death*((apc0_t*vol_V_T)-x_V_T_APC)   # R39: null -> V_T.APC
     v40 <- k_apc_death*((apc0_ln*m_V_LN)-x_V_LN_APC)   # R40: null -> V_LN.APC
@@ -846,7 +846,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     v67 <- kout*x_A_e_M1p1*m_A_e   # R67: A_e.M1p1 -> A_s.M1p1
     v68 <- q_P_atezolizumab*((x_V_C_atezolizumab/gamma_c_atezolizumab)-(x_V_P_atezolizumab/gamma_p_atezolizumab))   # R68: V_C.atezolizumab -> V_P.atezolizumab
     v69 <- q_T_atezolizumab*((x_V_C_atezolizumab/gamma_c_atezolizumab)-(x_V_T_atezolizumab/gamma_t_atezolizumab))*m_V_C   # R69: V_C.atezolizumab -> V_T.atezolizumab
-    v70 <- q_LN_atezolizumab*((x_V_C_atezolizumab/gamma_c_atezolizumab)-(x_V_LN_atezolizumab/gamma_ln_atezolizumab))   # R70: V_C.atezolizumab -> V_LN.atezolizumab
+    v70 <- q_lymph_node_atezolizumab*((x_V_C_atezolizumab/gamma_c_atezolizumab)-(x_V_LN_atezolizumab/gamma_ln_atezolizumab))   # R70: V_C.atezolizumab -> V_LN.atezolizumab
     v71 <- ((q_LD_atezolizumab*x_V_T_atezolizumab)/gamma_t_atezolizumab)*vol_V_T   # R71: V_T.atezolizumab -> V_LN.atezolizumab
     v72 <- ((q_LD_atezolizumab*x_V_LN_atezolizumab)/gamma_ln_atezolizumab)*m_V_LN   # R72: V_LN.atezolizumab -> V_C.atezolizumab
     v73 <- k_cl_atezolizumab*x_V_C_atezolizumab*m_V_C   # R73: V_C.atezolizumab -> null
@@ -864,7 +864,7 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     v85 <- ((chi_pdl1*kon_pdl1_apdl1*x_syn_T1_APC_PDL1*x_syn_T1_APC_PDL1_aPDL1)-(2*koff_pdl1_apdl1*x_syn_T1_APC_PDL1_aPDL1_PDL1))*m_syn_T1_APC   # R85: syn_T1_APC.PDL1_aPDL1 + syn_T1_APC.PDL1 -> syn_T1_APC.PDL1_aPDL1_PDL1
     v86 <- q_P_cibis*((x_V_C_cibis/gamma_c_cibis)-(x_V_P_cibis/gamma_p_cibis))   # R86: V_C.cibis -> V_P.cibis
     v87 <- q_T_cibis*((x_V_C_cibis/gamma_c_cibis)-(x_V_T_cibis/gamma_t_cibis))*m_V_C   # R87: V_C.cibis -> V_T.cibis
-    v88 <- q_LN_cibis*((x_V_C_cibis/gamma_c_cibis)-(x_V_LN_cibis/gamma_ln_cibis))   # R88: V_C.cibis -> V_LN.cibis
+    v88 <- q_lymph_node_cibis*((x_V_C_cibis/gamma_c_cibis)-(x_V_LN_cibis/gamma_ln_cibis))   # R88: V_C.cibis -> V_LN.cibis
     v89 <- ((q_LD_cibis*x_V_T_cibis)/gamma_t_cibis)*vol_V_T   # R89: V_T.cibis -> V_LN.cibis
     v90 <- ((q_LD_cibis*x_V_LN_cibis)/gamma_ln_cibis)*m_V_LN   # R90: V_LN.cibis -> V_C.cibis
     v91 <- k_cl_cibis*x_V_C_cibis*m_V_C   # R91: V_C.cibis -> null

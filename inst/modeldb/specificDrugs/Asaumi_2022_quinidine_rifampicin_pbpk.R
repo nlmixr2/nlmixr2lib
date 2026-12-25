@@ -386,11 +386,11 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Adipose volume (L/kg)") # Table S1A Adipose 0.143
     v_serosa <- fixed(0.00702)
     label("Intestinal serosa volume (L/kg)") # Table S1A Serosa 0.00702
-    v_muc_duo <- fixed(0.000113)
+    v_duodenum_mucosa_blood <- fixed(0.000113)
     label("Duodenum mucosal blood volume (L/kg)") # Table S1A Mucosal blood, duodenum part 0.000113
-    v_muc_jej <- fixed(0.000400)
+    v_jejunum_mucosa_blood <- fixed(0.000400)
     label("Jejunum mucosal blood volume (L/kg)") # Table S1A Mucosal blood, jejunum part 0.000400
-    v_muc_ile <- fixed(0.000477)
+    v_ileum_mucosa_blood <- fixed(0.000477)
     label("Ileum mucosal blood volume (L/kg)") # Table S1A Mucosal blood, ileum part 0.000477
     v_duodenum_enterocyte <- fixed(0.000842)
     label("Duodenum enterocyte volume (L/kg)") # Table S1A Enterocytes, duodenum part 0.000842
@@ -404,11 +404,11 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Jejunum lumen volume (L/kg)") # Table S1A Gut lumen, jejunum part 0.00331
     v_ileum_lumen <- fixed(0.00395)
     label("Ileum lumen volume (L/kg)") # Table S1A Gut lumen, ileum part 0.00395
-    k_feces_duo <- fixed(5.13)
+    kt_duodenum <- fixed(5.13)
     label("Duodenum lumen transit rate constant (1/h)") # Table S1B k_feces duodenum part 5.13
-    k_feces_jej <- fixed(1.47)
+    kt_jejunum <- fixed(1.47)
     label("Jejunum lumen transit rate constant (1/h)") # Table S1B k_feces jejunum part 1.47
-    k_feces_ile <- fixed(1.21)
+    kt_ileum <- fixed(1.21)
     label("Ileum lumen transit rate constant to faeces (1/h)") # Table S1B k_feces ileum part 1.21
     fsa_duo <- fixed(0.076)
     label("Duodenum fraction of intestinal surface area (fraction)") # Table S1C surface area 7.6%; Suppl. S1 x 0.076
@@ -630,9 +630,9 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     vs <- v_skin * WT
     va <- v_adipose * WT
     vser <- v_serosa * WT
-    vmd <- v_muc_duo * WT
-    vmj <- v_muc_jej * WT
-    vmi <- v_muc_ile * WT
+    vmd <- v_duodenum_mucosa_blood * WT
+    vmj <- v_jejunum_mucosa_blood * WT
+    vmi <- v_ileum_mucosa_blood * WT
     ved <- v_duodenum_enterocyte * WT
     vej <- v_jejunum_enterocyte * WT
     vei <- v_ileum_enterocyte * WT
@@ -733,10 +733,10 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
       fent_rif * (2 * psj_rif / gamma_ent_rif + cmj_rif * (1 + fm_ugt * (enzyme_ugt_jejunum - 1))) * c_ej_rif
     d/dt(ileum_ent_rif) <- psi_rif * c_li_rif + fb_rif * psi_rif * c_mi_rif -
       fent_rif * (2 * psi_rif / gamma_ent_rif + cmi_rif * (1 + fm_ugt * (enzyme_ugt_ileum - 1))) * c_ei_rif
-    d/dt(duodenum_lumen_rif) <- -psd_rif * c_ld_rif - k_feces_duo * duodenum_lumen_rif + fent_rif * psd_rif / gamma_ent_rif * c_ed_rif
-    d/dt(jejunum_lumen_rif) <- k_feces_duo * duodenum_lumen_rif - psj_rif * c_lj_rif - k_feces_jej * jejunum_lumen_rif +
+    d/dt(duodenum_lumen_rif) <- -psd_rif * c_ld_rif - kt_duodenum * duodenum_lumen_rif + fent_rif * psd_rif / gamma_ent_rif * c_ed_rif
+    d/dt(jejunum_lumen_rif) <- kt_duodenum * duodenum_lumen_rif - psj_rif * c_lj_rif - kt_jejunum * jejunum_lumen_rif +
       fent_rif * psj_rif / gamma_ent_rif * c_ej_rif
-    d/dt(ileum_lumen_rif) <- k_feces_jej * jejunum_lumen_rif - psi_rif * c_li_rif - k_feces_ile * ileum_lumen_rif +
+    d/dt(ileum_lumen_rif) <- kt_jejunum * jejunum_lumen_rif - psi_rif * c_li_rif - kt_ileum * ileum_lumen_rif +
       fent_rif * psi_rif / gamma_ent_rif * c_ei_rif
 
     # ------------------------------------------------------------------
@@ -936,10 +936,10 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     d/dt(jejunum_ent) <- psj * c_lj + fb * psj * c_mj - fent * psj / gamma_ent * c_ej - effj - metj
     d/dt(ileum_ent) <- psi * c_li + fb * psi * c_mi - fent * psi / gamma_ent * c_ei - effi - meti
     d/dt(stomach) <- -kstomach * stomach
-    d/dt(duodenum_lumen) <- kstomach * stomach - psd * c_ld - k_feces_duo * duodenum_lumen + effd
-    d/dt(jejunum_lumen) <- k_feces_duo * duodenum_lumen - psj * c_lj - k_feces_jej * jejunum_lumen + effj
-    d/dt(ileum_lumen) <- k_feces_jej * jejunum_lumen - psi * c_li - k_feces_ile * ileum_lumen + effi
-    d/dt(a_feces) <- k_feces_ile * ileum_lumen
+    d/dt(duodenum_lumen) <- kstomach * stomach - psd * c_ld - kt_duodenum * duodenum_lumen + effd
+    d/dt(jejunum_lumen) <- kt_duodenum * duodenum_lumen - psj * c_lj - kt_jejunum * jejunum_lumen + effj
+    d/dt(ileum_lumen) <- kt_jejunum * jejunum_lumen - psi * c_li - kt_ileum * ileum_lumen + effi
+    d/dt(a_feces) <- kt_ileum * ileum_lumen
 
     d/dt(glom_b) <- qr * c_b - qr_gp * c_glom_b - fp * qgfr * c_glom_b / rb
     d/dt(glom_u) <- fp * qgfr * c_glom_b / rb - qgfr * c_glom_u

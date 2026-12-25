@@ -188,16 +188,12 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     "fec",
     "fqad",
     "fqbo",
-    "fqbr",
     "fqgu",
     "fqh",
     "fqhe",
-    "fqki",
-    "fqmu",
     "fqre",
     "fqsk",
     "fqsp",
-    "fqte",
     "fuinc",
     "gdose",
     "ge",
@@ -304,23 +300,23 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
     label("Fraction of cardiac output to adipose (unitless)") # run script, FQad
     fqbo <- fixed(0.05)
     label("Fraction of cardiac output to bone (unitless)") # run script, FQbo
-    fqbr <- fixed(0.12)
+    fq_brain <- fixed(0.12)
     label("Fraction of cardiac output to brain (unitless)") # run script, FQbr
     fqgu <- fixed(0.146462)
     label("Fraction of cardiac output to gut (unitless)") # run script, FQgu
     fqhe <- fixed(0.04)
     label("Fraction of cardiac output to heart (unitless)") # run script, FQhe
-    fqki <- fixed(0.19)
+    fq_kidney <- fixed(0.19)
     label("Fraction of cardiac output to kidney (unitless)") # run script, FQki
     fqh <- fixed(0.215385)
     label("Fraction of cardiac output to liver (total hepatic) (unitless)") # run script, FQh
-    fqmu <- fixed(0.17)
+    fq_muscle <- fixed(0.17)
     label("Fraction of cardiac output to muscle (unitless)") # run script, FQmu
     fqsk <- fixed(0.05)
     label("Fraction of cardiac output to skin (unitless)") # run script, FQsk
     fqsp <- fixed(0.017231)
     label("Fraction of cardiac output to spleen (unitless)") # run script, FQsp
-    fqte <- fixed(0.01076)
+    fq_testis <- fixed(0.01076)
     label("Fraction of cardiac output to testes (unitless)") # run script, FQte
     fqre <- fixed(0.103855)
     label("Fraction of cardiac output to rest-of-body (unitless)") # run script, FQre
@@ -466,15 +462,15 @@ deBruijn_2024_bileacid_cyclosporine_pbpk <- function() {
 
     Qad <- qc * fqad
     Qbo <- qc * fqbo
-    Qbr <- qc * fqbr
+    Qbr <- qc * fq_brain
     Qgu <- qc * fqgu
     Qhe <- qc * fqhe
-    Qki <- qc * fqki
+    Qki <- qc * fq_kidney
     Qh <- qc * fqh
-    Qmu <- qc * fqmu
+    Qmu <- qc * fq_muscle
     Qsk <- qc * fqsk
     Qsp <- qc * fqsp
-    Qte <- qc * fqte
+    Qte <- qc * fq_testis
     Qre <- qc * fqre
     Qpv <- qc * fqgu + qc * fqsp
     Qha <- qc * fqh - qc * fqgu - qc * fqsp

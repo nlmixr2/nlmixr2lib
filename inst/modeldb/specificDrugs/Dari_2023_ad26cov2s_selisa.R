@@ -29,7 +29,8 @@ Dari_2023_ad26cov2s_selisa <- function() {
   paper_specific_parameters <- c(
     "k_ag",
     "ke_s",
-    "lkab_s"
+    "lkab_s",
+    "lkdiff_plasma_cell"
   )
 
   compartmentData <- list(
@@ -139,7 +140,7 @@ Dari_2023_ad26cov2s_selisa <- function() {
     label("Maximum memory-B-cell count for logistic growth (cells)") # Table 2 'Maximum mem B produced (N)' = 3.019 x 10^4, fixed (Goel 2021)
 
     # Plasma-cell differentiation and loss
-    lkp_spl <- log(0.691e-5)
+    lkdiff_plasma_cell <- log(0.691e-5)
     label("Sum of short- and long-lived plasma-cell differentiation rates kpS + kpL; 1/day per antigen unit (1/(antigen*day))") # Table 2 'kpSpL = kpS + kpL' = 0.691 x 10^-5 (95% CI 0.517-0.865 x 10^-5)
     r_kp_s_l <- fixed(2.5 / 0.011)
     label("Ratio of short- to long-lived plasma-cell differentiation rates kpS/kpL (unitless)") # Table 2 'kpS/kpL' = 2.5/0.011, fixed (Balelli 2020)
@@ -188,9 +189,9 @@ Dari_2023_ad26cov2s_selisa <- function() {
     ke_l <- exp(lke_l)
 
     # kpS and kpL from their estimated sum and fixed ratio (Table 2 'Derived' rows)
-    kp_spl <- exp(lkp_spl)
-    kp_s <- kp_spl / (1 + 1 / r_kp_s_l)
-    kp_l <- kp_spl - kp_s
+    kdiff_plasma_cell <- exp(lkdiff_plasma_cell)
+    kp_s <- kdiff_plasma_cell / (1 + 1 / r_kp_s_l)
+    kp_l <- kdiff_plasma_cell - kp_s
 
     # Eq. 1-6. Seronegative participants: every state starts at zero and the
     # vaccine dose is a bolus into antigen.

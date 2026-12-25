@@ -245,77 +245,77 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     label("Complementary variability switch (1 - novarsw); 1 selects the population-mean enzyme abundance (unitless)")
 
     # Poulin-Theil tissue-composition fractions -- decoded 'TestSubject:Human' variant (Rodgers-Rowland)
-    vadn <- fixed(0.79)
+    fvol_adipose_neutral_lipid <- fixed(0.79)
     label("Poulin-Theil tissue-composition fraction 'Vadn'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vadp <- fixed(0.002)
+    fvol_adipose_phospholipid <- fixed(0.002)
     label("Poulin-Theil tissue-composition fraction 'Vadp'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vadw <- fixed(0.18)
+    fvol_adipose_water <- fixed(0.18)
     label("Poulin-Theil tissue-composition fraction 'Vadw'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vbon <- fixed(0.074)
+    fvol_bone_neutral_lipid <- fixed(0.074)
     label("Poulin-Theil tissue-composition fraction 'Vbon'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vbop <- fixed(0.0011)
+    fvol_bone_phospholipid <- fixed(0.0011)
     label("Poulin-Theil tissue-composition fraction 'Vbop'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vbow <- fixed(0.439)
+    fvol_bone_water <- fixed(0.439)
     label("Poulin-Theil tissue-composition fraction 'Vbow'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vbrn <- fixed(0.051)
+    fvol_brain_neutral_lipid <- fixed(0.051)
     label("Poulin-Theil tissue-composition fraction 'Vbrn'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vbrp <- fixed(0.0565)
+    fvol_brain_phospholipid <- fixed(0.0565)
     label("Poulin-Theil tissue-composition fraction 'Vbrp'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vbrw <- fixed(0.77)
+    fvol_brain_water <- fixed(0.77)
     label("Poulin-Theil tissue-composition fraction 'Vbrw'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vgun <- fixed(0.0487)
+    fvol_gut_neutral_lipid <- fixed(0.0487)
     label("Poulin-Theil tissue-composition fraction 'Vgun'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vgup <- fixed(0.0163)
+    fvol_gut_phospholipid <- fixed(0.0163)
     label("Poulin-Theil tissue-composition fraction 'Vgup'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vguw <- fixed(0.718)
+    fvol_gut_water <- fixed(0.718)
     label("Poulin-Theil tissue-composition fraction 'Vguw'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vhen <- fixed(0.0115)
+    fvol_heart_neutral_lipid <- fixed(0.0115)
     label("Poulin-Theil tissue-composition fraction 'Vhen'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vhep <- fixed(0.0166)
+    fvol_heart_phospholipid <- fixed(0.0166)
     label("Poulin-Theil tissue-composition fraction 'Vhep'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vhew <- fixed(0.758)
+    fvol_heart_water <- fixed(0.758)
     label("Poulin-Theil tissue-composition fraction 'Vhew'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vkin <- fixed(0.0207)
+    fvol_kidney_neutral_lipid <- fixed(0.0207)
     label("Poulin-Theil tissue-composition fraction 'Vkin'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vkip <- fixed(0.0162)
+    fvol_kidney_phospholipid <- fixed(0.0162)
     label("Poulin-Theil tissue-composition fraction 'Vkip'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vkiw <- fixed(0.783)
+    fvol_kidney_water <- fixed(0.783)
     label("Poulin-Theil tissue-composition fraction 'Vkiw'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vlin <- fixed(0.0348)
+    fvol_liver_neutral_lipid <- fixed(0.0348)
     label("Poulin-Theil tissue-composition fraction 'Vlin'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vlip <- fixed(0.0252)
+    fvol_liver_phospholipid <- fixed(0.0252)
     label("Poulin-Theil tissue-composition fraction 'Vlip'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vliw <- fixed(0.751)
+    fvol_liver_water <- fixed(0.751)
     label("Poulin-Theil tissue-composition fraction 'Vliw'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vlun <- fixed(0.003)
+    fvol_lung_neutral_lipid <- fixed(0.003)
     label("Poulin-Theil tissue-composition fraction 'Vlun'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vlup <- fixed(0.009)
+    fvol_lung_phospholipid <- fixed(0.009)
     label("Poulin-Theil tissue-composition fraction 'Vlup'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vluw <- fixed(0.811)
+    fvol_lung_water <- fixed(0.811)
     label("Poulin-Theil tissue-composition fraction 'Vluw'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vmun <- fixed(0.0238)
+    fvol_muscle_neutral_lipid <- fixed(0.0238)
     label("Poulin-Theil tissue-composition fraction 'Vmun'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vmup <- fixed(0.0072)
+    fvol_muscle_phospholipid <- fixed(0.0072)
     label("Poulin-Theil tissue-composition fraction 'Vmup'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vmuw <- fixed(0.76)
+    fvol_muscle_water <- fixed(0.76)
     label("Poulin-Theil tissue-composition fraction 'Vmuw'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vnlp <- fixed(0.0035)
+    fvol_plasma_neutral_lipid <- fixed(0.0035)
     label("Poulin-Theil tissue-composition fraction 'Vnlp'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vphp <- fixed(0.00225)
+    fvol_plasma_phospholipid <- fixed(0.00225)
     label("Poulin-Theil tissue-composition fraction 'Vphp'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vskn <- fixed(0.0284)
+    fvol_skin_neutral_lipid <- fixed(0.0284)
     label("Poulin-Theil tissue-composition fraction 'Vskn'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vskp <- fixed(0.0111)
+    fvol_skin_phospholipid <- fixed(0.0111)
     label("Poulin-Theil tissue-composition fraction 'Vskp'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vskw <- fixed(0.718)
+    fvol_skin_water <- fixed(0.718)
     label("Poulin-Theil tissue-composition fraction 'Vskw'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vspn <- fixed(0.0201)
+    fvol_spleen_neutral_lipid <- fixed(0.0201)
     label("Poulin-Theil tissue-composition fraction 'Vspn'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vspp <- fixed(0.0198)
+    fvol_spleen_phospholipid <- fixed(0.0198)
     label("Poulin-Theil tissue-composition fraction 'Vspp'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vspw <- fixed(0.788)
+    fvol_spleen_water <- fixed(0.788)
     label("Poulin-Theil tissue-composition fraction 'Vspw'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
-    vwp <- fixed(0.945)
+    fvol_plasma_water <- fixed(0.945)
     label("Poulin-Theil tissue-composition fraction 'Vwp'; decoded SimBiology TestSubject:Human variant; Rodgers-Rowland composition (fraction)")
 
     # Partition coefficients held at 1 (organs without a Poulin-Theil rule in the decoded model)
@@ -371,16 +371,16 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     WBrain <- (0.405*exp(-AGE/629)*(3.68-2.68*exp(-AGE/0.89)))
     WGonads <- (3.3+53*(1-exp((AGE/17.5)^5.4*cos(5.4*pi))))/1000
     WThymus <- (14*((7.1-6.1*exp(-AGE/11.9))*((0.14+0.86*exp(-AGE/10.3)))))/1000
-    kp_bone <- (PC*(vbon+0.3*vbop)+(1*vbow+0.7*vbop))/(PC*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu/fut)*vd_correct_fact
-    kp_brain <- (PC*(vbrn+0.3*vbrp)+(1*(vbrw+0.7*vbrp)))/(PC*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu/fut)*vd_correct_fact
-    kp_gut <- (PC*(vgun+0.3*vgup)+(1*(vguw+0.7*vgup)))/(PC*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu/fut)*vd_correct_fact
-    kp_heart <- (PC*(vhen+0.3*vhep)+(1*(vhew+0.7*vhep)))/(PC*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu/fut)*vd_correct_fact
-    kp_kidney <- (PC*(vkin+0.3*vkip)+(1*(vkiw+0.7*vkip)))/(PC*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu/fut)*vd_correct_fact
-    kp_liver <- (PC*(vlin+0.3*vlip)+(1*(vliw+0.7*vlip)))/(PC*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu/fut)*vd_correct_fact
-    kp_lung <- (PC*(vlun+0.3*vlup)+(1*vluw+0.7*vlup))/(PC*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu/fut)*vd_correct_fact
-    kp_muscle <- (PC*(vmun+0.3*vmup)+(1*(vmuw+0.7*vmup)))/(PC*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu/fut)*vd_correct_fact
-    kp_skin <- (PC*(vskn+0.3*vskp)+(1*(vskw+0.7*vskp)))/(PC*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu/fut)*vd_correct_fact
-    kp_spleen <- (PC*(vspn+0.3*vspp)+(1*(vspw+0.7*vspp)))/(PC*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu/fut)*vd_correct_fact
+    kp_bone <- (PC*(fvol_bone_neutral_lipid+0.3*fvol_bone_phospholipid)+(1*fvol_bone_water+0.7*fvol_bone_phospholipid))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fut)*vd_correct_fact
+    kp_brain <- (PC*(fvol_brain_neutral_lipid+0.3*fvol_brain_phospholipid)+(1*(fvol_brain_water+0.7*fvol_brain_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fut)*vd_correct_fact
+    kp_gut <- (PC*(fvol_gut_neutral_lipid+0.3*fvol_gut_phospholipid)+(1*(fvol_gut_water+0.7*fvol_gut_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fut)*vd_correct_fact
+    kp_heart <- (PC*(fvol_heart_neutral_lipid+0.3*fvol_heart_phospholipid)+(1*(fvol_heart_water+0.7*fvol_heart_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fut)*vd_correct_fact
+    kp_kidney <- (PC*(fvol_kidney_neutral_lipid+0.3*fvol_kidney_phospholipid)+(1*(fvol_kidney_water+0.7*fvol_kidney_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fut)*vd_correct_fact
+    kp_liver <- (PC*(fvol_liver_neutral_lipid+0.3*fvol_liver_phospholipid)+(1*(fvol_liver_water+0.7*fvol_liver_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fut)*vd_correct_fact
+    kp_lung <- (PC*(fvol_lung_neutral_lipid+0.3*fvol_lung_phospholipid)+(1*fvol_lung_water+0.7*fvol_lung_phospholipid))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fut)*vd_correct_fact
+    kp_muscle <- (PC*(fvol_muscle_neutral_lipid+0.3*fvol_muscle_phospholipid)+(1*(fvol_muscle_water+0.7*fvol_muscle_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fut)*vd_correct_fact
+    kp_skin <- (PC*(fvol_skin_neutral_lipid+0.3*fvol_skin_phospholipid)+(1*(fvol_skin_water+0.7*fvol_skin_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fut)*vd_correct_fact
+    kp_spleen <- (PC*(fvol_spleen_neutral_lipid+0.3*fvol_spleen_phospholipid)+(1*(fvol_spleen_water+0.7*fvol_spleen_phospholipid)))/(PC*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu/fut)*vd_correct_fact
     Dpc <- 10^((1.115*log10(PC))-1.35)
     Abundance_CYP3A4 <- (abs(141-80*0.5+259*0.5)*novarsw) + (141*varsw)
     Abundance_CYP2D6 <- abs(0.8+0.5*0.6)
@@ -394,16 +394,16 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     Abundance_CYP2C8 <- abs((30.8))
     Abundance_CYP2B6 <- (17)
     PC_pb <- 10^kpc_pb
-    kp_bone_pb <- (PC_pb*(vbon+0.3*vbop)+(1*vbow+0.7*vbop))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
-    kp_brain_pb <- (PC_pb*(vbrn+0.3*vbrp)+(1*(vbrw+0.7*vbrp)))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
-    kp_gut_pb <- (PC_pb*(vgun+0.3*vgup)+(1*(vguw+0.7*vgup)))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
-    kp_heart_pb <- (PC_pb*(vhen+0.3*vhep)+(1*(vhew+0.7*vhep)))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
-    kp_kidney_pb <- (PC_pb*(vkin+0.3*vkip)+(1*(vkiw+0.7*vkip)))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
-    kp_liver_pb <- (PC_pb*(vlin+0.3*vlip)+(1*(vliw+0.7*vlip)))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
-    kp_lung_pb <- (PC_pb*(vlun+0.3*vlup)+(1*vluw+0.7*vlup))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
-    kp_muscle_pb <- (PC_pb*(vmun+0.3*vmup)+(1*(vmuw+0.7*vmup)))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
-    kp_skin_pb <- (PC_pb*(vskn+0.3*vskp)+(1*(vskw+0.7*vskp)))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
-    kp_spleen_pb <- (PC_pb*(vspn+0.3*vspp)+(1*(vspw+0.7*vspp)))/(PC_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*(fu_pb/fut_pb)*vd_correct_fact_pb
+    kp_bone_pb <- (PC_pb*(fvol_bone_neutral_lipid+0.3*fvol_bone_phospholipid)+(1*fvol_bone_water+0.7*fvol_bone_phospholipid))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fut_pb)*vd_correct_fact_pb
+    kp_brain_pb <- (PC_pb*(fvol_brain_neutral_lipid+0.3*fvol_brain_phospholipid)+(1*(fvol_brain_water+0.7*fvol_brain_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fut_pb)*vd_correct_fact_pb
+    kp_gut_pb <- (PC_pb*(fvol_gut_neutral_lipid+0.3*fvol_gut_phospholipid)+(1*(fvol_gut_water+0.7*fvol_gut_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fut_pb)*vd_correct_fact_pb
+    kp_heart_pb <- (PC_pb*(fvol_heart_neutral_lipid+0.3*fvol_heart_phospholipid)+(1*(fvol_heart_water+0.7*fvol_heart_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fut_pb)*vd_correct_fact_pb
+    kp_kidney_pb <- (PC_pb*(fvol_kidney_neutral_lipid+0.3*fvol_kidney_phospholipid)+(1*(fvol_kidney_water+0.7*fvol_kidney_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fut_pb)*vd_correct_fact_pb
+    kp_liver_pb <- (PC_pb*(fvol_liver_neutral_lipid+0.3*fvol_liver_phospholipid)+(1*(fvol_liver_water+0.7*fvol_liver_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fut_pb)*vd_correct_fact_pb
+    kp_lung_pb <- (PC_pb*(fvol_lung_neutral_lipid+0.3*fvol_lung_phospholipid)+(1*fvol_lung_water+0.7*fvol_lung_phospholipid))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fut_pb)*vd_correct_fact_pb
+    kp_muscle_pb <- (PC_pb*(fvol_muscle_neutral_lipid+0.3*fvol_muscle_phospholipid)+(1*(fvol_muscle_water+0.7*fvol_muscle_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fut_pb)*vd_correct_fact_pb
+    kp_skin_pb <- (PC_pb*(fvol_skin_neutral_lipid+0.3*fvol_skin_phospholipid)+(1*(fvol_skin_water+0.7*fvol_skin_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fut_pb)*vd_correct_fact_pb
+    kp_spleen_pb <- (PC_pb*(fvol_spleen_neutral_lipid+0.3*fvol_spleen_phospholipid)+(1*(fvol_spleen_water+0.7*fvol_spleen_phospholipid)))/(PC_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*(fu_pb/fut_pb)*vd_correct_fact_pb
     Abundance_UGT1A1 <- abs(max(8.9,min(137.9,(34))))
     ClintUGT1A1 <- clint_hepatic_ugt1a1/Abundance_UGT1A1
     Abundance_CYP2C19gut <- min(3.9,max(0.6,abs((2.1))))
@@ -436,10 +436,10 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     Qsp <- q_pv/4
     Qst <- q_pv/4
     WAdipose <- (((((1.20*XBMI)+(0.23*AGE)-16.2)*XWeight)/100))
-    kp_adipose <- (D_vo_w*(vadn+0.3*vadp)+(1*(vadw+0.7*vadp)))*(fu)/(D_vo_w*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*vd_correct_fact
+    kp_adipose <- (D_vo_w*(fvol_adipose_neutral_lipid+0.3*fvol_adipose_phospholipid)+(1*(fvol_adipose_water+0.7*fvol_adipose_phospholipid)))*(fu)/(D_vo_w*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*vd_correct_fact
     XHeight <- sqrt(XWeight/XBMI)
     D_vo_w_pb <- 10^(log10(D_pb)-log10(1+10^(ph+pka_pb+ph-pka_2)))
-    kp_adipose_pb <- (D_vo_w_pb*(vadn+0.3*vadp)+(1*(vadw+0.7*vadp)))*(fu_pb)/(D_vo_w_pb*(vnlp+0.3*vphp)+(1*(vwp+0.7*vphp)))*vd_correct_fact_pb
+    kp_adipose_pb <- (D_vo_w_pb*(fvol_adipose_neutral_lipid+0.3*fvol_adipose_phospholipid)+(1*(fvol_adipose_water+0.7*fvol_adipose_phospholipid)))*(fu_pb)/(D_vo_w_pb*(fvol_plasma_neutral_lipid+0.3*fvol_plasma_phospholipid)+(1*(fvol_plasma_water+0.7*fvol_plasma_phospholipid)))*vd_correct_fact_pb
     v_adipose <- WAdipose/0.916
     WLiver <- exp((-0.6786+1.98*log(XHeight)))
     XBSA <- (71.84*(XWeight^0.425)*((XHeight*100)^0.725))/10000

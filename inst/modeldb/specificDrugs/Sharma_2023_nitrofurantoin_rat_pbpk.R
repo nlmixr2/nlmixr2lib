@@ -93,10 +93,10 @@ Sharma_2023_nitrofurantoin_rat_pbpk <- function() {
     # ------------------------------------------------------------------
     bw         <- fixed(0.25)     ; label("Body weight (kg)")                                          # deposited rat file BW = 0.25; Table S1 'Body weight' 0.25 (agrees)
     qcc        <- fixed(15.5)     ; label("Cardiac output coefficient (L/h/kg^0.75)")                   # deposited rat file QCC = 15.5 (Table S1 prints 15.7)
-    fqliver    <- fixed(0.174)    ; label("Fraction of cardiac output to liver (unitless)")             # deposited rat file; Table S1 0.174 (agrees; Campbell 2016)
-    fqkidney   <- fixed(0.141)    ; label("Fraction of cardiac output to kidney (unitless)")            # deposited rat file; Table S1 0.141 (agrees; Brown 1997)
-    fqfat      <- fixed(0.07)     ; label("Fraction of cardiac output to fat (unitless)")               # deposited rat file; Table S1 0.07 (agrees; Campbell 2016)
-    fqgut      <- fixed(0.075)    ; label("Fraction of cardiac output to gut (unitless)")               # deposited rat file FQgut = 0.075 (Table S1 prints 0.021 -- not used, see Errata)
+    fq_liver    <- fixed(0.174)    ; label("Fraction of cardiac output to liver (unitless)")             # deposited rat file; Table S1 0.174 (agrees; Campbell 2016)
+    fq_kidney   <- fixed(0.141)    ; label("Fraction of cardiac output to kidney (unitless)")            # deposited rat file; Table S1 0.141 (agrees; Brown 1997)
+    fq_fat      <- fixed(0.07)     ; label("Fraction of cardiac output to fat (unitless)")               # deposited rat file; Table S1 0.07 (agrees; Campbell 2016)
+    fq_gut      <- fixed(0.075)    ; label("Fraction of cardiac output to gut (unitless)")               # deposited rat file FQgut = 0.075 (Table S1 prints 0.021 -- not used, see Errata)
     fvol_liver     <- fixed(0.036)    ; label("Liver volume as a fraction of body weight (unitless)")       # deposited rat file (Table S1 prints the human 0.026)
     fvol_kidney    <- fixed(0.0073)   ; label("Kidney volume as a fraction of body weight (unitless)")      # deposited rat file; Table S1 0.0073 (agrees)
     ffiltrate  <- fixed(0.00073)  ; label("Tubular filtrate volume as a fraction of body weight (unitless)")  # deposited rat file; Table S1 0.00073, 10% of kidney volume (agrees)
@@ -158,10 +158,10 @@ Sharma_2023_nitrofurantoin_rat_pbpk <- function() {
     #    (QCplasma = QCblood), so HCT is not used and is not declared.
     # ================================================================
     qc_plasma <- qcc * bw^0.75
-    q_liver   <- fqliver  * qc_plasma
-    q_gut     <- fqgut    * qc_plasma
-    q_kidney  <- fqkidney * qc_plasma
-    q_fat     <- fqfat    * qc_plasma
+    q_liver   <- fq_liver  * qc_plasma
+    q_gut     <- fq_gut    * qc_plasma
+    q_kidney  <- fq_kidney * qc_plasma
+    q_fat     <- fq_fat    * qc_plasma
     q_rest    <- qc_plasma - (q_liver + q_kidney + q_fat + q_gut)
 
     # ================================================================

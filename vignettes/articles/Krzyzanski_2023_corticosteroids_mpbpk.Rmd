@@ -72,7 +72,7 @@ The same information is available programmatically via
 | `lq_placenta` | log(39.0 L/h) | Table S2 |
 | `lq_umbilical` | log(26.58 L/h) | Table S2 |
 | `lv_blood` | log(5.738 L) | Table S2 |
-| `lvblood_fetal` | log(0.471 L) | Table S2 |
+| `lv_blood_fetal` | log(0.471 L) | Table S2 |
 | `lvfetus` | log(3.356 L) | Table S2 |
 | `lv_placenta` | log(0.640 L) | Table S2 |
 | `lvamniotic` | log(0.886 L) | Table S2 |

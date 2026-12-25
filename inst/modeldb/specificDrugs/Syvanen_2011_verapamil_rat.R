@@ -44,7 +44,6 @@ Syvanen_2011_verapamil_rat <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lqbr")
 
   compartmentData <- list(
     central = list(analyte = "R-[11C]verapamil", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -207,7 +206,7 @@ Syvanen_2011_verapamil_rat <- function() {
     lv_brain_2 <- log(10.7);   label("Brain compartment 2 (brain_deep) volume Vbr2 (mL)")        # Syvanen 2011 Table 3: Vbr2 = 10.7 mL (SE 2.22)
     lcl_bbb_influx  <- log(1.75);   label("BBB influx clearance central -> brain_csf Qin (mL/min)")   # Syvanen 2011 Table 3: Qin = 1.75 mL/min (SE 0.26)
     lcl_bbb_efflux <- log(1.81);   label("BBB efflux clearance brain_csf -> central Qout (mL/min)")  # Syvanen 2011 Table 3: Qout = 1.81 mL/min (SE 0.283)
-    lqbr  <- log(0.692);  label("Inter-compartmental brain clearance brain_csf <-> brain_deep Qbr (mL/min)") # Syvanen 2011 Table 3: Qbr = 0.692 mL/min (SE 0.143)
+    lq_brain  <- log(0.692);  label("Inter-compartmental brain clearance brain_csf <-> brain_deep Qbr (mL/min)") # Syvanen 2011 Table 3: Qbr = 0.692 mL/min (SE 0.143)
 
     # ------------------------------------------------------------------
     # Covariate effects. The paper uses two functional forms (Equation 5
@@ -297,7 +296,7 @@ Syvanen_2011_verapamil_rat <- function() {
     v_brain_2 <- exp(lv_brain_2 + etalvbr)  # shared eta with vbr1 (Vbr1 and Vbr2 share IIV per Table 3)
     cl_bbb_influx  <- exp(lcl_bbb_influx  + e_conmed_tariquidar_cl_bbb_influx * CONMED_TARIQUIDAR)
     cl_bbb_efflux <- exp(lcl_bbb_efflux)
-    qbr  <- exp(lqbr)
+    q_brain  <- exp(lq_brain)
 
     # ------------------------------------------------------------------
     # Concentrations driving the ODE flux terms. Paper-faithful form:
@@ -324,8 +323,8 @@ Syvanen_2011_verapamil_rat <- function() {
     d/dt(peripheral2) <-  q2  * (cpl - peripheral2 / vp2)
     d/dt(brain_csf)   <-  cl_bbb_influx  * cpl -
                           cl_bbb_efflux * cbr1 -
-                          qbr  * (cbr1 - cbr2)
-    d/dt(brain_deep)  <-  qbr  * (cbr1 - cbr2)
+                          q_brain  * (cbr1 - cbr2)
+    d/dt(brain_deep)  <-  q_brain  * (cbr1 - cbr2)
 
     # ------------------------------------------------------------------
     # Observations. Cc is the plasma activity concentration (paper-named

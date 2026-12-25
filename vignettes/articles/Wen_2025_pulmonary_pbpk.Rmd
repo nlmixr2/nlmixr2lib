@@ -68,7 +68,7 @@ str(readModelDb("Wen_2025_salbutamol_rat_pbpk")()$population)
 | `lbpr` (blood:plasma ratio) | 0.96 | Wen 2025 Table 1 |
 | `lcl`, `lvc`, `lvp`, `lq`, `lvp2`, `lq2` | 2.31 L/h, 0.26 L, 1.03 L, 0.69 L/h, 0.51 L, 2.24 L/h | Wen 2025 Table 1 (CL, Vc, V2, Q2, V3, Q3) |
 | `lqcopkg` (cardiac output) | 20.77 L/h/kg | Appendix S1 section 3.1 |
-| `fqbr` (bronchial fraction of cardiac output) | 0.02 | Appendix S1 section 3.1 |
+| `fq_brain` (bronchial fraction of cardiac output) | 0.02 | Appendix S1 section 3.1 |
 | `lfvol_lung` (lung volume) | 0.004126 L/kg | Appendix S1 section 3.1 |
 | Airway number / length / diameter / ELF and epithelial thickness | 24 rows | Appendix S1 Table S2 (Yeh rat lung cast; Reynolds epithelial depths) |
 | ELF and epithelial surface area | Eqs S1, S2 | Appendix S1 section 3.1 |

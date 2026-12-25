@@ -214,7 +214,7 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     # ---------------------------------------------------------------
     v_blood <- fixed(5.20)
     label("Blood volume (L)") # Table S2: Vblood 5.20 L
-    vhc <- fixed(1.22)
+    v_hepatocyte <- fixed(1.22)
     label("Hepatocyte volume (L)") # Table S2: VHC 1.22 L
     v_liver_extracellular <- fixed(0.469)
     label("Hepatic extracellular volume (L)") # Table S2: VEH 0.469 L
@@ -408,7 +408,7 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     c_skin <- skin / v_skin
     c_adipose <- adipose / v_adipose
     c_eh <- is_liver / v_liver_extracellular
-    c_hc <- int_liver / vhc
+    c_hc <- int_liver / v_hepatocyte
     c_glom_b <- glom_b / v_glom_b
     c_glom_u <- glom_u / v_glom_u
     c_pt1_b <- pt1_b / (v_pt_b / 3)

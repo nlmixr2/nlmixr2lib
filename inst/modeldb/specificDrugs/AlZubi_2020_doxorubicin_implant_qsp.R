@@ -13,6 +13,7 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
   )
   dosing <- c("depot", "depot2")
   paper_specific_compartments <- c("released")
+  paper_specific_parameters <- c("lhydraulic_conductivity_tumor")
 
   compartmentData <- list(
     depot = list(
@@ -2893,7 +2894,7 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
     # Interstitial fluid transport (Table 4; SI units)
     sv_tum <- fixed(10000); label("Microvascular surface area per tissue volume in tumour S_v/V (1/m)") # Table 4 S_v/V tumour = 10,000 1/m
     sv_nor <- fixed(7000); label("Microvascular surface area per tissue volume in normal tissue S_v/V (1/m)") # Table 4 S_v/V normal = 7000 1/m
-    lp_tum <- fixed(2.1e-11); label("Hydraulic conductivity of the tumour microvessel wall L_v (m/(Pa*s))") # Table 4 L_v tumour = 2.10 x 10^-11 m/(Pa s)
+    lhydraulic_conductivity_tumor <- fixed(2.1e-11); label("Hydraulic conductivity of the tumour microvessel wall L_v (m/(Pa*s))") # Table 4 L_v tumour = 2.10 x 10^-11 m/(Pa s)
     lp_nor <- fixed(2.7e-12); label("Hydraulic conductivity of the normal-tissue microvessel wall L_v (m/(Pa*s))") # Table 4 L_v normal = 2.70 x 10^-12 m/(Pa s)
     lsv_nor <- fixed(4.17e-7); label("Lymphatic filtration coefficient of normal tissue L_l S_l/V (1/(Pa*s))") # Table 4 L_l S_l/V normal = 4.17 x 10^-7 1/(Pa s); tumour = 0
     khyd_tum <- fixed(3.1e-14); label("Interstitial hydraulic conductivity of tumour k (m^2/(Pa*s))") # Table 4 k tumour = 3.10 x 10^-14 m^2/(Pa s)
@@ -2942,7 +2943,7 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
     # Steady-state interstitial fluid pressure (Eq. 1-7, 23-28), closed form
     # of the spherically symmetric problem: u = r (P - Pe) obeys u'' = alpha^2 u.
     pe_tum <- pv - sigma_tum * (pi_vas - pi_tum)
-    lvs_tum <- lp_tum * sv_tum
+    lvs_tum <- lhydraulic_conductivity_tumor * sv_tum
     lvs_nor <- lp_nor * sv_nor
     pe_nor <- (lvs_nor * (pv - sigma_nor * (pi_vas - pi_nor)) + lsv_nor * plym) / (lvs_nor + lsv_nor)
     alp <- sqrt(lvs_tum / khyd_tum)

@@ -75,7 +75,6 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     "vol_v_2",
     "vol_v_3",
     "vol_v_c",
-    "vol_v_ln",
     "vol_v_p"
   )
 
@@ -111,7 +110,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     vol_v_c <- fixed(5); label("Capacity of compartment V_C (dm^3)")  # Table S2 (V_C = 5 liter)
     vol_v_p <- fixed(60); label("Capacity of compartment V_P (dm^3)")  # Table S2 (V_P = 60 liter)
     # V_T is a repeated assignment (Table S6 rule 1), not a constant: stored value 1e-06 milliliter
-    vol_v_ln <- fixed(0.00137444678595); label("Capacity of compartment V_LN (dm^3)")  # Table S2 (V_LN = 1374.45 millimeter^3)
+    v_lymph_node_compartment <- fixed(0.00137444678595); label("Capacity of compartment V_LN (dm^3)")  # Table S2 (V_LN = 1374.45 millimeter^3)
     vol_v_e <- fixed(4e-16); label("Capacity of compartment V_e (dm^3)")  # Table S2 (V_e = 4e-16 litre)
     vol_a_e <- fixed(1.5e-09); label("Capacity of compartment A_e (dm^2)")  # Table S2 (A_e = 15 micrometer^2)
     vol_a_s <- fixed(9e-08); label("Capacity of compartment A_s (dm^2)")  # Table S2 (A_s = 900 micrometer^2)
@@ -137,9 +136,9 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     initial_tumour_diameter <- fixed(0.25); label("Pre-treatment tumor diameter (dm)")  # Table S4 (initial_tumour_diameter = 2.5 centimeter)
     div_t0 <- fixed(1160000); label("T Cell Diversity (Robins 2009, PMID: 19706884) (unitless)")  # Table S4 (div_T0 = 1.16e+06 dimensionless)
     n_t0_clones <- fixed(250); label("Number of T cell clones (Jafarnejad 2019 PMID: 31236847) (unitless)")  # Table S4 (n_T0_clones = 250 dimensionless)
-    q_nT0_LN_in <- fixed(0.1); label("Rate of naive T cell transport into the LN calculated based on the steady-state naive T cell level in healthy individuals (Autissier 2010, PMID: 20099249) (1/day)")  # Table S4 (q_nT0_LN_in = 0.1 1/day)
-    q_T0_LN_out <- fixed(24); label("Rate of activated T cell transport out of the LN (De Boer and Perelson 1995, PMID: 7475092) (1/day)")  # Table S4 (q_T0_LN_out = 24 1/day)
-    q_nT0_LN_out <- fixed(2.88); label("Rate of naive T cell transport out of the LN (Mandl 2012, PMID: 23071319) (1/day)")  # Table S4 (q_nT0_LN_out = 2.88 1/day)
+    k_naive_t0_lymph_node_in <- fixed(0.1); label("Rate of naive T cell transport into the LN calculated based on the steady-state naive T cell level in healthy individuals (Autissier 2010, PMID: 20099249) (1/day)")  # Table S4 (q_nT0_LN_in = 0.1 1/day)
+    k_t0_lymph_node_out <- fixed(24); label("Rate of activated T cell transport out of the LN (De Boer and Perelson 1995, PMID: 7475092) (1/day)")  # Table S4 (q_T0_LN_out = 24 1/day)
+    k_naive_t0_lymph_node_out <- fixed(2.88); label("Rate of naive T cell transport out of the LN (Mandl 2012, PMID: 23071319) (1/day)")  # Table S4 (q_nT0_LN_out = 2.88 1/day)
     k_t0_act <- fixed(5); label("T0 activation rate (De Boer and Perelson 1995, PMID: 7475092; Robertson-Tessi 2012, PMID: 22051568) (1/day)")  # Table S4 (k_T0_act = 5 1/day)
     k_t0_pro <- fixed(1); label("T0 proliferation rate (Marchingo 2014, PMID: 25430770) (1/day)")  # Table S4 (k_T0_pro = 1 1/day)
     k_t0_death <- fixed(0.01); label("T0 death rate (De Boer and Perelson 1995, PMID: 7475092) (1/day)")  # Table S4 (k_T0_death = 0.01 1/day)
@@ -148,7 +147,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     q_T0_T_in <- fixed(83.52); label("rate of T0 transport into the tumor compartment calculated based on T cell transmigration rate (Zhu 1996, PMID: 8706023) and T cell adhesion density (Zhu 1996, PMID: 8706023) (1/(day*dm^3))")  # Table S4 (q_T0_T_in = 5.8e-05 1/(centimeter^3*minute))
     q_nT0_P_in <- fixed(254.016); label("rate of nT0 transport into the peripheral compartment calculated based on T cell transmigration rate (Zhu 1996, PMID: 8706023) and T cell adhesion density (Zhu 1996, PMID: 8706023) (1/day)")  # Table S4 (q_nT0_P_in = 0.1764 1/minute)
     q_nT0_P_out <- fixed(5.1); label("rate of nT0 transport out of the peripheral compartment calculated based on steady-state naive T cell density in healthy individuals (Autissier 2010, PMID: 20099249) (1/day)")  # Table S4 (q_nT0_P_out = 5.1 1/day)
-    q_nt0_thym <- fixed(70000000); label("Thymic output of nT0 (Bains 2009, PMID: 19179300; Yeh 2017, PMID: 28912973) (cell/day)")  # Table S4 (Q_nT0_thym = 7e+07 cell/day)
+    kin_naive_t0_thymus <- fixed(70000000); label("Thymic output of nT0 (Bains 2009, PMID: 19179300; Yeh 2017, PMID: 28912973) (cell/day)")  # Table S4 (Q_nT0_thym = 7e+07 cell/day)
     k_nt0_pro <- fixed(320000000); label("rate of nT0 proliferation (Braber 2012, PMID: 22365666) (cell/day)")  # Table S4 (k_nT0_pro = 3.2e+08 cell/day)
     km_nt0_pro <- fixed(1000000000); label("half-maximal peripheral proliferation of of nT0 (Braber 2012, PMID: 22365666) (cell)")  # Table S4 (K_nT0_pro = 1e+09 cell)
     k_nt0_death <- fixed(0.002); label("rate of nT0 death (Braber 2012, PMID: 22365666) (1/day)")  # Table S4 (k_nT0_death = 0.002 1/day)
@@ -164,9 +163,9 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     k_treg <- fixed(0.1); label("Rate of T cell death by Tregs (estimated) (1/day)")  # Table S4 (k_Treg = 0.1 1/day)
     div_t1 <- fixed(1110000); label("T Cell Diversity (Robins 2009, PMID: 19706884) (unitless)")  # Table S4 (div_T1 = 1.11e+06 dimensionless)
     n_t1_clones <- fixed(92); label("Number of T cell clones (Jafarnejad 2019 PMID: 31236847)) (unitless)")  # Table S4 (n_T1_clones = 92 dimensionless)
-    q_nT1_LN_in <- fixed(0.076); label("Rate of naive T cell transport into the LN calculated based on the steady-state naive T cell level in healthy individuals (Autissier 2010, PMID: 20099249) (1/day)")  # Table S4 (q_nT1_LN_in = 0.076 1/day)
-    q_T1_LN_out <- fixed(24); label("Rate of activated T cell transport out of the LN (De Boer and Perelson 1995, PMID: 7475092) (1/day)")  # Table S4 (q_T1_LN_out = 24 1/day)
-    q_nT1_LN_out <- fixed(1.8); label("Rate of naive T cell transport out of the LN (Mandl 2012, PMID: 23071319) (1/day)")  # Table S4 (q_nT1_LN_out = 1.8 1/day)
+    k_naive_t1_lymph_node_in <- fixed(0.076); label("Rate of naive T cell transport into the LN calculated based on the steady-state naive T cell level in healthy individuals (Autissier 2010, PMID: 20099249) (1/day)")  # Table S4 (q_nT1_LN_in = 0.076 1/day)
+    k_t1_lymph_node_out <- fixed(24); label("Rate of activated T cell transport out of the LN (De Boer and Perelson 1995, PMID: 7475092) (1/day)")  # Table S4 (q_T1_LN_out = 24 1/day)
+    k_naive_t1_lymph_node_out <- fixed(1.8); label("Rate of naive T cell transport out of the LN (Mandl 2012, PMID: 23071319) (1/day)")  # Table S4 (q_nT1_LN_out = 1.8 1/day)
     k_t1_act <- fixed(23); label("T1 activation rate (De Boer and Perelson 1995, PMID: 7475092; Robertson-Tessi 2012, PMID: 22051568) (1/day)")  # Table S4 (k_T1_act = 23 1/day)
     k_t1_pro <- fixed(1); label("T1 proliferation rate (Marchingo 2014, PMID: 25430770) (1/day)")  # Table S4 (k_T1_pro = 1 1/day)
     k_t1_death <- fixed(0.01); label("T1 death rate (De Boer and Perelson 1995, PMID: 7475092) (1/day)")  # Table S4 (k_T1_death = 0.01 1/day)
@@ -175,7 +174,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     q_T1_T_in <- fixed(83.52); label("rate of T1 transport into the tumor compartment calculated based on T cell transmigration rate (Zhu 1996, PMID: 8706023) and T cell adhesion density (Zhu 1996, PMID: 8706023) (1/(day*dm^3))")  # Table S4 (q_T1_T_in = 5.8e-05 1/(centimeter^3*minute))
     q_nT1_P_in <- fixed(254.016); label("rate of nT1 transport into the peripheral compartment calculated based on T cell transmigration rate (Zhu 1996, PMID: 8706023) and T cell adhesion density (Zhu 1996, PMID: 8706023) (1/day)")  # Table S4 (q_nT1_P_in = 0.1764 1/minute)
     q_nT1_P_out <- fixed(5.1); label("rate of nT1 transport out of the peripheral compartment calculated based on steady-state naive T cell density in healthy individuals (Autissier 2010, PMID: 20099249) (1/day)")  # Table S4 (q_nT1_P_out = 5.1 1/day)
-    q_nt1_thym <- fixed(35000000); label("Thymic output of nT1 (Bains 2009, PMID: 19179300; Ye 2002, PMID: 11994448) (cell/day)")  # Table S4 (Q_nT1_thym = 3.5e+07 cell/day)
+    kin_naive_t1_thymus <- fixed(35000000); label("Thymic output of nT1 (Bains 2009, PMID: 19179300; Ye 2002, PMID: 11994448) (cell/day)")  # Table S4 (Q_nT1_thym = 3.5e+07 cell/day)
     k_nt1_pro <- fixed(320000000); label("rate of nT1 proliferation (Braber 2012, PMID: 22365666) (cell/day)")  # Table S4 (k_nT1_pro = 3.2e+08 cell/day)
     km_nt1_pro <- fixed(1000000000); label("half-maximal peripheral proliferation of of nT1 (Braber 2012, PMID: 22365666) (cell)")  # Table S4 (K_nT1_pro = 1e+09 cell)
     k_nt1_death <- fixed(0.002); label("rate of nT1 death (Braber 2012, PMID: 22365666) (1/day)")  # Table S4 (k_nT1_death = 0.002 1/day)
@@ -230,7 +229,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     kon_pd1_pdl1 <- fixed(504000000); label("kon of PD1-PDL1 binding kon for PD1-PDL1 (Cheng 2013, PMID: 23417675) (dm^2/(day*nmol))")  # Table S4 (kon_PD1_PDL1 = 0.0583333 1/(micromolarity*nanometer*second))
     q_P_nivo <- fixed(0.76032); label("Volumetric flow rate of nivo between central and peripheral compartment (dm^3/day)")  # Table S4 (q_P_nivo = 8.8e-06 liter/second)
     q_T_nivo <- fixed(0.07475328); label("Volumetric flow rate of nivo between central and tumor compartment (dm^3/day)")  # Table S4 (q_T_nivo = 0.0008652 milliliter/second)
-    q_LN_nivo <- fixed(0.0002808); label("Volumetric flow rate of nivo between central and TDLN compartment (dm^3/day)")  # Table S4 (q_LN_nivo = 3.25e-06 milliliter/second)
+    q_lymph_node_nivo <- fixed(0.0002808); label("Volumetric flow rate of nivo between central and TDLN compartment (dm^3/day)")  # Table S4 (q_LN_nivo = 3.25e-06 milliliter/second)
     q_LD_nivo <- fixed(2.16); label("Rate of lymphatic drainage of nivo from TDLN to central compartment (1/day)")  # Table S4 (q_LD_nivo = 0.0015 1/minute)
     k_cl_nivo <- fixed(0.37); label("Clearance rate of nivo from central compartment (dm^3/day)")  # Table S4 (k_cl_nivo = 0.37 liter/day)
     gamma_c_nivo <- fixed(0.61); label("Volume fraction of interstitial space available to nivo in central compartment (unitless)")  # Table S4 (gamma_C_nivo = 0.61 dimensionless)
@@ -239,7 +238,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     gamma_ln_nivo <- fixed(0.2); label("Volume fraction of interstitial space available to nivo in TDLN compartment (unitless)")  # Table S4 (gamma_LN_nivo = 0.2 dimensionless)
     q_P_atezo <- fixed(0.75168); label("Volumetric flow rate of atezo between central and peripheral compartment (dm^3/day)")  # Table S4 (q_P_atezo = 8.7e-06 liter/second)
     q_T_atezo <- fixed(0.00736128); label("Volumetric flow rate of atezo between central and tumor compartment (dm^3/day)")  # Table S4 (q_T_atezo = 8.52e-05 milliliter/second)
-    q_LN_atezo <- fixed(0.0002808); label("Volumetric flow rate of atezo between central and TDLN compartment (dm^3/day)")  # Table S4 (q_LN_atezo = 3.25e-06 milliliter/second)
+    q_lymph_node_atezo <- fixed(0.0002808); label("Volumetric flow rate of atezo between central and TDLN compartment (dm^3/day)")  # Table S4 (q_LN_atezo = 3.25e-06 milliliter/second)
     q_LD_atezo <- fixed(2.16); label("Rate of lymphatic drainage of atezo from TDLN to central compartment (1/day)")  # Table S4 (q_LD_atezo = 0.0015 1/minute)
     k_cl_atezo <- fixed(0.324); label("Clearance rate of atezo from central compartment (dm^3/day)")  # Table S4 (k_cl_atezo = 0.324 liter/day)
     gamma_c_atezo <- fixed(0.61); label("Volume fraction of interstitial space available to atezo in central compartment (unitless)")  # Table S4 (gamma_C_atezo = 0.61 dimensionless)
@@ -248,7 +247,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     gamma_ln_atezo <- fixed(0.2); label("Volume fraction of interstitial space available to atezo in TDLN compartment (unitless)")  # Table S4 (gamma_LN_atezo = 0.2 dimensionless)
     q_P_ipi <- fixed(0.9936); label("Volumetric flow rate of ipi between central and peripheral compartment (dm^3/day)")  # Table S4 (q_P_ipi = 1.15e-05 liter/second)
     q_T_ipi <- fixed(0.00736128); label("Volumetric flow rate of ipi between central and tumor compartment (dm^3/day)")  # Table S4 (q_T_ipi = 8.52e-05 milliliter/second)
-    q_LN_ipi <- fixed(0.0002808); label("Volumetric flow rate of ipi between central and TDLN compartment (dm^3/day)")  # Table S4 (q_LN_ipi = 3.25e-06 milliliter/second)
+    q_lymph_node_ipi <- fixed(0.0002808); label("Volumetric flow rate of ipi between central and TDLN compartment (dm^3/day)")  # Table S4 (q_LN_ipi = 3.25e-06 milliliter/second)
     q_LD_ipi <- fixed(2.16); label("Rate of lymphatic drainage of ipi from TDLN to central compartment (1/day)")  # Table S4 (q_LD_ipi = 0.0015 1/minute)
     k_cl_ipi <- fixed(0.524); label("Clearance rate of ipi from central compartment (dm^3/day)")  # Table S4 (k_cl_ipi = 0.524 liter/day)
     gamma_c_ipi <- fixed(0.686); label("Volume fraction of interstitial space available to ipi in central compartment (unitless)")  # Table S4 (gamma_C_ipi = 0.686 dimensionless)
@@ -325,7 +324,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     k_dose2 <- fixed(0.3312); label("Rate of GI absorption of ENT into buccal compartment (1/day)")  # Table S4 (k_dose2 = 0.0138 1/h)
     q_P_ENT <- fixed(27648); label("Volumetric flow rate of ENT between central and peripheral compartment (dm^3/day)")  # Table S4 (q_P_ENT = 320 milliliter/second)
     q_T_ENT <- fixed(276480); label("Volumetric flow rate of ENT between central and tumor compartment (dm^3/day)")  # Table S4 (q_T_ENT = 3200 milliliter/second)
-    q_LN_ENT <- fixed(27648); label("Volumetric flow rate of ENT between central and TDLN compartment (dm^3/day)")  # Table S4 (q_LN_ENT = 320 milliliter/second)
+    q_lymph_node_ent <- fixed(27648); label("Volumetric flow rate of ENT between central and TDLN compartment (dm^3/day)")  # Table S4 (q_LN_ENT = 320 milliliter/second)
     q_LD_ENT <- fixed(2.16); label("Rate of lymphatic drainage of ENT from TDLN to central compartment (1/day)")  # Table S4 (q_LD_ENT = 0.0015 1/minute)
     k_cl_ent <- fixed(3.648); label("Clearance rate of ENT from central compartment (1/day)")  # Table S4 (k_cl_ENT = 0.152 1/h)
     gamma_c_ent <- fixed(0.55); label("Volume fraction of interstitial space available to ENT in central compartment (unitless)")  # Table S4 (gamma_C_ENT = 0.55 dimensionless)
@@ -442,7 +441,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     # ---------- algebraic definitions, in dependency order ----------
     m_V_C <- vol_v_c
     m_V_P <- vol_v_p
-    m_V_LN <- vol_v_ln
+    m_V_LN <- v_lymph_node_compartment
     m_V_e <- vol_v_e
     m_A_e <- vol_a_e
     m_A_s <- vol_a_s
@@ -637,7 +636,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v5 <- (a_k_C1_death*x_V_T_C1)   # R5 V_T.C1 -> V_T.C_x: Cancer cell death
     v6 <- (((k_C2_growth*x_V_T_C2)*log(max((C_max/(C_total+a_cell)), 1)))*(1-H_ENT_C1))   # R6 null -> V_T.C2: Cancer cell growth
     v7 <- (k_C2_death*x_V_T_C2)   # R7 V_T.C2 -> V_T.C_x: Cancer cell death
-    v8 <- (q_nt0_thym/div_t0)   # R8 null -> V_C.nT0: Thymic output of naive T cell to blood
+    v8 <- (kin_naive_t0_thymus/div_t0)   # R8 null -> V_C.nT0: Thymic output of naive T cell to blood
     v9 <- (((k_nt0_pro/div_t0)*x_V_P_nT0)/((km_nt0_pro/div_t0)+x_V_P_nT0))   # R9 null -> V_P.nT0: Naive T cell proliferation in the peripheral compartment
     v10 <- (((k_nt0_pro/div_t0)*x_V_LN_nT0)/((km_nt0_pro/div_t0)+x_V_LN_nT0))   # R10 null -> V_LN.nT0: Naive T cell proliferation in the TDLN compartment
     v11 <- (k_nt0_death*x_V_P_nT0)   # R11 V_P.nT0 -> null: Naive T cell death in the peripheral compartment
@@ -646,8 +645,8 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v14 <- (k_nt0_death*x_V_T_nT0)   # R14 V_T.nT0 -> null: Naive T cell death in the tumor compartment
     v15 <- (q_nT0_P_in*x_V_C_nT0)   # R15 V_C.nT0 -> V_P.nT0: Naive T cell entry into the peripheral compartment
     v16 <- (q_nT0_P_out*x_V_P_nT0)   # R16 V_P.nT0 -> V_C.nT0: Naive T cell exit from the peripheral compartment
-    v17 <- (q_nT0_LN_in*x_V_C_nT0)   # R17 V_C.nT0 -> V_LN.nT0: Naive T cell entry into the lymph node
-    v18 <- (q_nT0_LN_out*x_V_LN_nT0)   # R18 V_LN.nT0 -> V_C.nT0: Naive T cell exit from the lymph node
+    v17 <- (k_naive_t0_lymph_node_in*x_V_C_nT0)   # R17 V_C.nT0 -> V_LN.nT0: Naive T cell entry into the lymph node
+    v18 <- (k_naive_t0_lymph_node_out*x_V_LN_nT0)   # R18 V_LN.nT0 -> V_C.nT0: Naive T cell exit from the lymph node
     v19 <- (((k_t0_act*H_APC)*H_P0)*x_V_LN_nT0)   # R19 V_LN.nT0 -> null: Naive T cell activation
     v20 <- ((((k_t0_act*H_APC)*H_P0)*x_V_LN_nT0)*n_t0_clones)   # R20 null -> V_LN.aT0: Naive T cell activation
     v21 <- ((k_t0_pro/N_aT0)*x_V_LN_aT0)   # R21 V_LN.aT0 -> null: aT0 cell proliferation
@@ -659,11 +658,11 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v27 <- (q_T0_P_in*x_V_C_T0)   # R27 V_C.T0 -> V_P.T0: T cell transport into the peripheral compartment
     v28 <- (q_T0_P_out*x_V_P_T0)   # R28 V_P.T0 -> V_C.T0: T cell transport out of the peripheral compartment
     v29 <- (((q_T0_T_in*vol_V_T)*x_V_C_T0)*((C_total^2)/((C_total^2)+a_Kc_rec)))   # R29 V_C.T0 -> V_T.T0: T cell transport into the tumor compartment
-    v30 <- (q_T0_LN_out*x_V_LN_T0)   # R30 V_LN.T0 -> V_C.T0: T cell transport out of the lymph node compartment
+    v30 <- (k_t0_lymph_node_out*x_V_LN_T0)   # R30 V_LN.T0 -> V_C.T0: T cell transport out of the lymph node compartment
     v31 <- ((k_il2_deg*x_V_LN_IL2)*m_V_LN)   # R31 V_LN.IL2 -> null: IL2 degradation
     v32 <- (((k_il2_cons*x_V_LN_T1)*x_V_LN_IL2)/(a_IL2_50+x_V_LN_IL2))   # R32 V_LN.IL2 -> null: IL2 consumption by T cells
     v33 <- (((k_il2_cons*x_V_LN_T0)*x_V_LN_IL2)/(a_IL2_50_Treg+x_V_LN_IL2))   # R33 V_LN.IL2 -> null: IL2 consumption by Tregs
-    v34 <- (q_nt1_thym/div_t1)   # R34 null -> V_C.nT1: Thymic output of naive T cell to blood
+    v34 <- (kin_naive_t1_thymus/div_t1)   # R34 null -> V_C.nT1: Thymic output of naive T cell to blood
     v35 <- (((k_nt1_pro/div_t1)*x_V_P_nT1)/((km_nt1_pro/div_t1)+x_V_P_nT1))   # R35 null -> V_P.nT1: Naive T cell proliferation in the peripheral compartment
     v36 <- (((k_nt1_pro/div_t1)*x_V_LN_nT1)/((km_nt1_pro/div_t1)+x_V_LN_nT1))   # R36 null -> V_LN.nT1: Naive T cell proliferation in the TDLN compartment
     v37 <- (k_nt1_death*x_V_P_nT1)   # R37 V_P.nT1 -> null: Naive T cell death in the peripheral compartment
@@ -672,8 +671,8 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v40 <- (k_nt1_death*x_V_T_nT1)   # R40 V_T.nT1 -> null: Naive T cell death in the tumor compartment
     v41 <- (q_nT1_P_in*x_V_C_nT1)   # R41 V_C.nT1 -> V_P.nT1: Naive T cell entry into the peripheral compartment
     v42 <- (q_nT1_P_out*x_V_P_nT1)   # R42 V_P.nT1 -> V_C.nT1: Naive T cell exit from the peripheral compartment
-    v43 <- (q_nT1_LN_in*x_V_C_nT1)   # R43 V_C.nT1 -> V_LN.nT1: Naive T cell entry into the lymph node
-    v44 <- (q_nT1_LN_out*x_V_LN_nT1)   # R44 V_LN.nT1 -> V_C.nT1: Naive T cell exit from the lymph node
+    v43 <- (k_naive_t1_lymph_node_in*x_V_C_nT1)   # R43 V_C.nT1 -> V_LN.nT1: Naive T cell entry into the lymph node
+    v44 <- (k_naive_t1_lymph_node_out*x_V_LN_nT1)   # R44 V_LN.nT1 -> V_C.nT1: Naive T cell exit from the lymph node
     v45 <- (((k_t1_act*H_mAPC)*H_P1)*x_V_LN_nT1)   # R45 V_LN.nT1 -> null: Naive T cell activation
     v46 <- ((((k_t1_act*H_mAPC)*H_P1)*x_V_LN_nT1)*n_t1_clones)   # R46 null -> V_LN.aT1: Naive T cell activation
     v47 <- ((k_t1_pro/N_aT)*x_V_LN_aT1)   # R47 V_LN.aT1 -> null: aT1 cell proliferation
@@ -687,7 +686,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v55 <- (q_T1_P_in*x_V_C_T1)   # R55 V_C.T1 -> V_P.T1: T cell transport into the peripheral compartment
     v56 <- (q_T1_P_out*x_V_P_T1)   # R56 V_P.T1 -> V_C.T1: T cell transport out of the peripheral compartment
     v57 <- (((q_T1_T_in*vol_V_T)*x_V_C_T1)*((C_total^2)/((C_total^2)+a_Kc_rec)))   # R57 V_C.T1 -> V_T.T1: T cell transport into the tumor compartment
-    v58 <- (q_T1_LN_out*x_V_LN_T1)   # R58 V_LN.T1 -> V_C.T1: T cell transport out of the lymph node compartment
+    v58 <- (k_t1_lymph_node_out*x_V_LN_T1)   # R58 V_LN.T1 -> V_C.T1: T cell transport out of the lymph node compartment
     v59 <- (k_il2_sec*x_V_LN_aT1)   # R59 null -> V_LN.IL2: IL2 secretion from activated T cells
     v60 <- ((((((((k_c_t1*x_V_T_C1)*x_V_T_T1)/(((1.2*x_V_T_C1)+x_V_T_T1)+a_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+a_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1))   # R60 V_T.C1 -> V_T.C_x: Cancer cell killing by T cells
     v61 <- ((((((((k_c_t1*x_V_T_C2)*x_V_T_T1)/(((1.2*x_V_T_C2)+x_V_T_T1)+a_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+a_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1))   # R61 V_T.C2 -> V_T.C_x: Cancer cell killing by T cells
@@ -722,19 +721,19 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v90 <- ((kout*x_A_e_M1p1)*m_A_e)   # R90 A_e.M1p1 -> A_s.M1p1: Antigen-MHC translocation
     v91 <- (q_P_nivo*((x_V_C_nivo/gamma_c_nivo)-(x_V_P_nivo/gamma_p_nivo)))   # R91 V_C.nivo <-> V_P.nivo: nivo diffusive transport to peripheral compartment
     v92 <- (q_T_nivo*((x_V_C_nivo/gamma_c_nivo)-(x_V_T_nivo/gamma_t_nivo)))   # R92 V_C.nivo <-> V_T.nivo: nivo diffusive transport to tumor compartment
-    v93 <- (q_LN_nivo*((x_V_C_nivo/gamma_c_nivo)-(x_V_LN_nivo/gamma_ln_nivo)))   # R93 V_C.nivo <-> V_LN.nivo: nivo diffusive transport to lymph node compartment
+    v93 <- (q_lymph_node_nivo*((x_V_C_nivo/gamma_c_nivo)-(x_V_LN_nivo/gamma_ln_nivo)))   # R93 V_C.nivo <-> V_LN.nivo: nivo diffusive transport to lymph node compartment
     v94 <- ((q_LD_nivo*x_V_T_nivo)/gamma_t_nivo)   # R94 V_T.nivo -> V_LN.nivo: nivo convective transport from tumor to lymph node
     v95 <- ((q_LD_nivo*x_V_LN_nivo)/gamma_ln_nivo)   # R95 V_LN.nivo -> V_C.nivo: nivo convective transport from lymph node to central
     v96 <- (k_cl_nivo*x_V_C_nivo)   # R96 V_C.nivo -> null: Drug clearance from central compartment
     v97 <- (q_P_atezo*((x_V_C_atezo/gamma_c_atezo)-(x_V_P_atezo/gamma_p_atezo)))   # R97 V_C.atezo <-> V_P.atezo: atezo diffusive transport to peripheral compartment
     v98 <- (q_T_atezo*((x_V_C_atezo/gamma_c_atezo)-(x_V_T_atezo/gamma_t_atezo)))   # R98 V_C.atezo <-> V_T.atezo: atezo diffusive transport to tumor compartment
-    v99 <- (q_LN_atezo*((x_V_C_atezo/gamma_c_atezo)-(x_V_LN_atezo/gamma_ln_atezo)))   # R99 V_C.atezo <-> V_LN.atezo: atezo diffusive transport to lymph node compartment
+    v99 <- (q_lymph_node_atezo*((x_V_C_atezo/gamma_c_atezo)-(x_V_LN_atezo/gamma_ln_atezo)))   # R99 V_C.atezo <-> V_LN.atezo: atezo diffusive transport to lymph node compartment
     v100 <- ((q_LD_atezo*x_V_T_atezo)/gamma_t_atezo)   # R100 V_T.atezo -> V_LN.atezo: atezo convective transport from tumor to lymph node
     v101 <- ((q_LD_atezo*x_V_LN_atezo)/gamma_ln_atezo)   # R101 V_LN.atezo -> V_C.atezo: atezo convective transport from lymph node to central
     v102 <- (k_cl_atezo*x_V_C_atezo)   # R102 V_C.atezo -> null: Drug clearance from central compartment
     v103 <- (q_P_ipi*((x_V_C_ipi/gamma_c_ipi)-(x_V_P_ipi/gamma_p_ipi)))   # R103 V_C.ipi <-> V_P.ipi: ipi diffusive transport to peripheral compartment
     v104 <- (q_T_ipi*((x_V_C_ipi/gamma_c_ipi)-(x_V_T_ipi/gamma_t_ipi)))   # R104 V_C.ipi <-> V_T.ipi: ipi diffusive transport to tumor compartment
-    v105 <- (q_LN_ipi*((x_V_C_ipi/gamma_c_ipi)-(x_V_LN_ipi/gamma_ln_ipi)))   # R105 V_C.ipi <-> V_LN.ipi: ipi diffusive transport to lymph node compartment
+    v105 <- (q_lymph_node_ipi*((x_V_C_ipi/gamma_c_ipi)-(x_V_LN_ipi/gamma_ln_ipi)))   # R105 V_C.ipi <-> V_LN.ipi: ipi diffusive transport to lymph node compartment
     v106 <- ((q_LD_ipi*x_V_T_ipi)/gamma_t_ipi)   # R106 V_T.ipi -> V_LN.ipi: ipi convective transport from tumor to lymph node
     v107 <- ((q_LD_ipi*x_V_LN_ipi)/gamma_ln_ipi)   # R107 V_LN.ipi -> V_C.ipi: ipi convective transport from lymph node to central
     v108 <- (k_cl_ipi*x_V_C_ipi)   # R108 V_C.ipi -> null: Drug clearance from central compartment
@@ -811,7 +810,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v179 <- ((k_cln_ent*x_V_C_ENT)/(x_V_C_ENT+a_Kc_ENT))   # R179 V_C.ENT -> null: ENT Non-linear clearance from central compartment
     v180 <- (q_P_ENT*((x_V_C_ENT/gamma_c_ent)-(x_V_P_ENT/gamma_p_ent)))   # R180 V_C.ENT <-> V_P.ENT: ENT diffusive transport to peripheral compartment
     v181 <- (q_T_ENT*((x_V_C_ENT/gamma_c_ent)-(x_V_T_ENT/gamma_t_ent)))   # R181 V_C.ENT <-> V_T.ENT: ENT diffusive transport to tumor compartment
-    v182 <- (q_LN_ENT*((x_V_C_ENT/gamma_c_ent)-(x_V_LN_ENT/gamma_ln_ent)))   # R182 V_C.ENT <-> V_LN.ENT: ENT diffusive transport to lymph node compartment
+    v182 <- (q_lymph_node_ent*((x_V_C_ENT/gamma_c_ent)-(x_V_LN_ENT/gamma_ln_ent)))   # R182 V_C.ENT <-> V_LN.ENT: ENT diffusive transport to lymph node compartment
     v183 <- ((q_LD_ENT*x_V_T_ENT)/gamma_t_ent)   # R183 V_T.ENT -> V_LN.ENT: ENT convective transport from tumor to lymph node
     v184 <- ((q_LD_ENT*x_V_LN_ENT)/gamma_ln_ent)   # R184 V_LN.ENT -> V_C.ENT: ENT convective transport from lymph node to central
     v185 <- (k_cl_ent*x_V_C_ENT)   # R185 V_C.ENT -> null: Drug clearance from central compartment
@@ -839,7 +838,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v207 <- (q_T0_P_in*x_V_C_Th)   # R207 V_C.Th -> V_P.Th: T cell transport into the peripheral compartment
     v208 <- (q_T0_P_out*x_V_P_Th)   # R208 V_P.Th -> V_C.Th: T cell transport out of the peripheral compartment
     v209 <- (((q_T0_T_in*vol_V_T)*x_V_C_Th)*((C_total^2)/((C_total^2)+a_Kc_rec)))   # R209 V_C.Th -> V_T.Th: T cell transport into the tumor compartment
-    v210 <- (q_T0_LN_out*x_V_LN_Th)   # R210 V_LN.Th -> V_C.Th: T cell transport out of the lymph node compartment
+    v210 <- (k_t0_lymph_node_out*x_V_LN_Th)   # R210 V_LN.Th -> V_C.Th: T cell transport out of the lymph node compartment
     v211 <- (k_il2_sec*x_V_LN_aTh)   # R211 null -> V_LN.IL2: IL2 secretion from activated T cells
     v212 <- ((k_tgf_deg*(a_TGFbase-x_V_T_TGF))*vol_V_T)   # R212 null -> V_T.TGF: TGFb secretion by triple-negative breast cancer cells
     v213 <- (k_tgf_tsec*x_V_T_T0)   # R213 null -> V_T.TGF: TGF secretion from activated T cells in tumor

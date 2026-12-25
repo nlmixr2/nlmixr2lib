@@ -250,7 +250,7 @@ gate1 <- lapply(af_models, function(nm) {
   # Derived quantities come from the solve; ini() constants from the model.
   s <- c(as.list(solve_typical(nm, rxode2::et(amt = 1, cmt = "central"), 1)[1, ]),
          as.list(typical_model(nm)$theta))
-  sas <- if (!is.null(s$q_sas)) s$q_sas else s$q_sas_abs
+  sas <- if (!is.null(s$q_subarachnoid_space)) s$q_subarachnoid_space else s$q_subarachnoid_space_abs
   a <- list(s$q_cpbf, s$q_ecf, s$kpuu_ecf, s$kpuu_lateral_ventricle, s$kpuu_cisterna_magna, s$q_csf_ven_d,
             s$Q_CSF_ven_U, s$q_csf_cis_d, s$Q_CSF_cis_U, sas, s$Qp_BCSFB, s$Qt_BCSFB,
             s$PHF_MV, s$PHF_CSF, 1)

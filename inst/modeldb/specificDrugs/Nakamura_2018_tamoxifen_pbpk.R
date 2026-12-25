@@ -437,17 +437,17 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     label("Tamoxifen renal clearance from blood (L/h/kg)") # Suppl Table S2a ID 1: CLR 0.00583
     lcl_bile <- log(7.02)
     label("Tamoxifen biliary intrinsic clearance (L/h/kg)") # Suppl Table S2a ID 1: CLbile 7.02
-    lcl_ndmt_hep <- log(1.59)
+    lclint_ndmt_hepatic <- log(1.59)
     label("Hepatic intrinsic clearance, tamoxifen to NDMT via CYP3A (L/h/kg)") # Suppl Table S2a ID 1: CL NDMTby3A,hep 1.59
-    lcl_4oht_2d6_hep <- log(0.233)
+    lclint_4oht_2d6_hepatic <- log(0.233)
     label("Hepatic intrinsic clearance, tamoxifen to 4-OHT via CYP2D6 (L/h/kg)") # Suppl Table S2a ID 1: CL 4OHTby2D6,hep 0.233
-    lcl_4oht_2c9_hep <- log(0.174)
+    lclint_4oht_2c9_hepatic <- log(0.174)
     label("Hepatic intrinsic clearance, tamoxifen to 4-OHT via CYP2C9 (L/h/kg)") # Suppl Table S2a ID 1: CL 4OHTby2C9,hep 0.174
-    lcl_4oht_other_hep <- log(0.0335)
+    lclint_4oht_other_hepatic <- log(0.0335)
     label("Hepatic intrinsic clearance, tamoxifen to 4-OHT via other enzymes (L/h/kg)") # Suppl Table S2a ID 1: CL 4OHTbyOther,hep 0.0335
-    lcl_other_hep <- log(0.966)
+    lclint_other_hepatic <- log(0.966)
     label("Hepatic intrinsic clearance, tamoxifen to other products (L/h/kg)") # Suppl Table S2a ID 1: CL Other,hep 0.966
-    lcl_ndmt_ent <- log(0.0281)
+    lclint_ndmt_intestinal <- log(0.0281)
     label("Intestinal intrinsic clearance, tamoxifen to NDMT via CYP3A (L/h/kg)") # Suppl Table S2a ID 1: CL NDMTby3A,ent 0.0281
 
     # -- NDMT (Supplementary Table S2b, row ID 1). Renal clearance fixed to
@@ -467,11 +467,11 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     label("NDMT faecal transit rate constant (1/h)") # Suppl Table S2b ID 1: kfeces 0.0681
     lcl_bile_ndmtam <- log(0.0457)
     label("NDMT biliary intrinsic clearance (L/h/kg)") # Suppl Table S2b ID 1: CLbile 0.0457
-    lcl_end_2d6_hep_ndmtam <- log(0.263)
+    lclint_end_2d6_hepatic_ndmtam <- log(0.263)
     label("Hepatic intrinsic clearance, NDMT to endoxifen via CYP2D6 (L/h/kg)") # Suppl Table S2b ID 1: CL ENDby2D6,hep 0.263
-    lcl_other_3a4_hep_ndmtam <- log(0.242)
+    lclint_other_3a_hepatic_ndmtam <- log(0.242)
     label("Hepatic intrinsic clearance, NDMT to other products via CYP3A (L/h/kg)") # Suppl Table S2b ID 1: CL Otherby3A,hep 0.242
-    lcl_other_3a4_ent_ndmtam <- log(0.199)
+    lclint_other_3a_intestinal_ndmtam <- log(0.199)
     label("Intestinal intrinsic clearance, NDMT to other products via CYP3A (L/h/kg)") # Suppl Table S2b ID 1: CL Otherby3A,ent 0.199
 
     # -- 4-OHT (Supplementary Table S2c, row ID 1).
@@ -491,19 +491,19 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     label("4-OHT renal clearance from blood (L/h/kg)") # Suppl Table S2c ID 1: CLR 0.000132
     lcl_bile_ohtam <- log(5.68)
     label("4-OHT biliary intrinsic clearance (L/h/kg)") # Suppl Table S2c ID 1: CLbile 5.68
-    lcl_end_3a4_hep_ohtam <- log(12.1)
+    lclint_end_3a_hepatic_ohtam <- log(12.1)
     label("Hepatic intrinsic clearance, 4-OHT to endoxifen via CYP3A (L/h/kg)") # Suppl Table S2c ID 1: CL ENDby3A,hep 12.1
-    lcl_4ohtg_ugt_hep_ohtam <- log(0.489)
+    lclint_4ohtg_ugt_hepatic_ohtam <- log(0.489)
     label("Hepatic intrinsic clearance, 4-OHT to 4-OHT-G via UGT (L/h/kg)") # Suppl Table S2c ID 1: CL 4OHTGbyUGT,hep 0.489
-    lcl_other_3a4_hep_ohtam <- log(1.07)
+    lclint_other_3a_hepatic_ohtam <- log(1.07)
     label("Hepatic intrinsic clearance, 4-OHT to other products via CYP3A (L/h/kg)") # Suppl Table S2c ID 1: CL Otherby3A,hep 1.07
-    lcl_other_hep_ohtam <- log(0.219)
+    lclint_other_hepatic_ohtam <- log(0.219)
     label("Hepatic intrinsic clearance, 4-OHT to other products (L/h/kg)") # Suppl Table S2c ID 1: CL Other,hep 0.219
-    lcl_end_3a4_ent_ohtam <- log(1.78)
+    lclint_end_3a_intestinal_ohtam <- log(1.78)
     label("Intestinal intrinsic clearance, 4-OHT to endoxifen via CYP3A (L/h/kg)") # Suppl Table S2c ID 1: CL ENDby3A,ent 1.78
-    lcl_4ohtg_ugt_ent_ohtam <- log(0.469)
+    lclint_4ohtg_ugt_intestinal_ohtam <- log(0.469)
     label("Intestinal intrinsic clearance, 4-OHT to 4-OHT-G via UGT (L/h/kg)") # Suppl Table S2c ID 1: CL 4OHTGbyUGT,ent 0.469
-    lcl_other_3a4_ent_ohtam <- log(0.833)
+    lclint_other_3a_intestinal_ohtam <- log(0.833)
     label("Intestinal intrinsic clearance, 4-OHT to other products via CYP3A (L/h/kg)") # Suppl Table S2c ID 1: CL Otherby3A,ent 0.833
 
     # -- 4-OHT-glucuronide (Supplementary Table S2d, row ID 1). No
@@ -546,9 +546,9 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     label("Endoxifen faecal transit rate constant (1/h)") # Suppl Table S2e ID 1: kfeces 0.246
     lcl_bile_endox <- log(4.20)
     label("Endoxifen biliary intrinsic clearance (L/h/kg)") # Suppl Table S2e ID 1: CLbile 4.20
-    lcl_other_hep_endox <- log(0.134)
+    lclint_other_hepatic_endox <- log(0.134)
     label("Hepatic intrinsic clearance, endoxifen to other products (L/h/kg)") # Suppl Table S2e ID 1: CL Other,hep 0.134
-    lcl_other_ent_endox <- log(31.4)
+    lclint_other_intestinal_endox <- log(31.4)
     label("Intestinal intrinsic clearance, endoxifen to other products (L/h/kg)") # Suppl Table S2e ID 1: CL Other,ent 31.4
 
     # ---------------------------------------------------------------
@@ -692,7 +692,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     etalps_dif ~ 0.0099503 # Suppl Table S3 'PSdif,ent' CV 10 percent; omega = log(1 + 0.1^2); IIV on enterocyte passive diffusion
     etacl_3a4 ~ 0.1033685 # Suppl Table S3 'CLmet,hep by CYP3A' CV 33 percent; omega = log(1 + 0.33^2); IIV on hepatic CYP3A metabolism
     etacl_ugt ~ 0.0861777 # Suppl Table S3 'CLmet,hep by UGT' CV 30 percent; omega = log(1 + 0.3^2); IIV on UGT glucuronidation
-    etalcl_other_hep ~ 0.0861777 # Suppl Table S3 'CLmet,hep by Other enzymes' CV 30 percent; omega = log(1 + 0.3^2); IIV on other-enzyme hepatic metabolism
+    etalclint_other_hepatic ~ 0.0861777 # Suppl Table S3 'CLmet,hep by Other enzymes' CV 30 percent; omega = log(1 + 0.3^2); IIV on other-enzyme hepatic metabolism
     etalcl_bile ~ 0.0644423 # Suppl Table S3 'CLbile' CV 25.8 percent; omega = log(1 + 0.258^2); IIV on biliary intrinsic clearance
     etalkbile ~ 0.0861777 # Suppl Table S3 'kbile' CV 30 percent; omega = log(1 + 0.3^2); IIV on biliary transit rate constant
     etalka ~ 0.0861777 # Suppl Table S3 'ka' CV 30 percent; omega = log(1 + 0.3^2); IIV on absorption rate constant
@@ -833,12 +833,12 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     ps_dif <- exp(lps_dif) * WT * exp(etalps_dif)
     cl_renal <- exp(lcl_renal) * WT * exp(etalcl_renal)
     cl_bile <- exp(lcl_bile) * WT * exp(etalcl_bile)
-    cl_tam_ndmt <- exp(lcl_ndmt_hep) * WT * CYP3A4 * exp(etacl_3a4)
-    cl_tam_4oht_2d6 <- exp(lcl_4oht_2d6_hep) * WT * CYP2D6
-    cl_tam_4oht_2c9 <- exp(lcl_4oht_2c9_hep) * WT * CYP2C9
-    cl_tam_4oht_oth <- exp(lcl_4oht_other_hep) * WT * exp(etalcl_other_hep)
-    cl_tam_other <- exp(lcl_other_hep) * WT * exp(etalcl_other_hep)
-    cl_tam_ndmt_ent <- exp(lcl_ndmt_ent) * WT * CYP3A4 * exp(etacl_3a4_ent)
+    cl_tam_ndmt <- exp(lclint_ndmt_hepatic) * WT * CYP3A4 * exp(etacl_3a4)
+    cl_tam_4oht_2d6 <- exp(lclint_4oht_2d6_hepatic) * WT * CYP2D6
+    cl_tam_4oht_2c9 <- exp(lclint_4oht_2c9_hepatic) * WT * CYP2C9
+    cl_tam_4oht_oth <- exp(lclint_4oht_other_hepatic) * WT * exp(etalclint_other_hepatic)
+    cl_tam_other <- exp(lclint_other_hepatic) * WT * exp(etalclint_other_hepatic)
+    cl_tam_ndmt_ent <- exp(lclint_ndmt_intestinal) * WT * CYP3A4 * exp(etacl_3a4_ent)
     cl_met_hep <- cl_tam_ndmt + cl_tam_4oht_2d6 + cl_tam_4oht_2c9 +
       cl_tam_4oht_oth + cl_tam_other
     cl_met_ent <- cl_tam_ndmt_ent
@@ -848,9 +848,9 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     kfeces_ndmtam <- exp(lkfeces_ndmtam) * exp(etalkfeces)
     ps_dif_ndmtam <- exp(lps_dif_ndmtam) * WT * exp(etalps_dif)
     cl_bile_ndmtam <- exp(lcl_bile_ndmtam) * WT * exp(etalcl_bile)
-    cl_ndmt_end <- exp(lcl_end_2d6_hep_ndmtam) * WT * CYP2D6
-    cl_ndmt_other <- exp(lcl_other_3a4_hep_ndmtam) * WT * CYP3A4 * exp(etacl_3a4)
-    cl_ndmt_other_ent <- exp(lcl_other_3a4_ent_ndmtam) * WT * CYP3A4 * exp(etacl_3a4_ent)
+    cl_ndmt_end <- exp(lclint_end_2d6_hepatic_ndmtam) * WT * CYP2D6
+    cl_ndmt_other <- exp(lclint_other_3a_hepatic_ndmtam) * WT * CYP3A4 * exp(etacl_3a4)
+    cl_ndmt_other_ent <- exp(lclint_other_3a_intestinal_ndmtam) * WT * CYP3A4 * exp(etacl_3a4_ent)
     cl_met_hep_ndmtam <- cl_ndmt_end + cl_ndmt_other
     cl_met_ent_ndmtam <- cl_ndmt_other_ent
 
@@ -860,13 +860,13 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     ps_dif_ohtam <- exp(lps_dif_ohtam) * WT * exp(etalps_dif)
     cl_renal_ohtam <- exp(lcl_renal_ohtam) * WT * exp(etalcl_renal)
     cl_bile_ohtam <- exp(lcl_bile_ohtam) * WT * exp(etalcl_bile)
-    cl_oht_end <- exp(lcl_end_3a4_hep_ohtam) * WT * CYP3A4 * exp(etacl_3a4)
-    cl_oht_4ohtg <- exp(lcl_4ohtg_ugt_hep_ohtam) * WT * exp(etacl_ugt)
-    cl_oht_other3a4 <- exp(lcl_other_3a4_hep_ohtam) * WT * CYP3A4 * exp(etacl_3a4)
-    cl_oht_other <- exp(lcl_other_hep_ohtam) * WT * exp(etalcl_other_hep)
-    cl_oht_end_ent <- exp(lcl_end_3a4_ent_ohtam) * WT * CYP3A4 * exp(etacl_3a4_ent)
-    cl_oht_4ohtg_ent <- exp(lcl_4ohtg_ugt_ent_ohtam) * WT * exp(etacl_ugt)
-    cl_oht_other_ent <- exp(lcl_other_3a4_ent_ohtam) * WT * CYP3A4 * exp(etacl_3a4_ent)
+    cl_oht_end <- exp(lclint_end_3a_hepatic_ohtam) * WT * CYP3A4 * exp(etacl_3a4)
+    cl_oht_4ohtg <- exp(lclint_4ohtg_ugt_hepatic_ohtam) * WT * exp(etacl_ugt)
+    cl_oht_other3a4 <- exp(lclint_other_3a_hepatic_ohtam) * WT * CYP3A4 * exp(etacl_3a4)
+    cl_oht_other <- exp(lclint_other_hepatic_ohtam) * WT * exp(etalclint_other_hepatic)
+    cl_oht_end_ent <- exp(lclint_end_3a_intestinal_ohtam) * WT * CYP3A4 * exp(etacl_3a4_ent)
+    cl_oht_4ohtg_ent <- exp(lclint_4ohtg_ugt_intestinal_ohtam) * WT * exp(etacl_ugt)
+    cl_oht_other_ent <- exp(lclint_other_3a_intestinal_ohtam) * WT * CYP3A4 * exp(etacl_3a4_ent)
     cl_met_hep_ohtam <- cl_oht_end + cl_oht_4ohtg + cl_oht_other3a4 + cl_oht_other
     cl_met_ent_ohtam <- cl_oht_end_ent + cl_oht_4ohtg_ent + cl_oht_other_ent
 
@@ -884,8 +884,8 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     ps_act_ent_endox <- exp(lps_act_ent_endox) * WT * exp(etaps_act_ent)
     cl_renal_endox <- exp(lcl_renal_endox) * WT * exp(etalcl_renal)
     cl_bile_endox <- exp(lcl_bile_endox) * WT * exp(etalcl_bile)
-    cl_end_other <- exp(lcl_other_hep_endox) * WT * exp(etalcl_other_hep)
-    cl_end_other_ent <- exp(lcl_other_ent_endox) * WT * exp(etacl_other_ent)
+    cl_end_other <- exp(lclint_other_hepatic_endox) * WT * exp(etalclint_other_hepatic)
+    cl_end_other_ent <- exp(lclint_other_intestinal_endox) * WT * exp(etacl_other_ent)
     cl_met_hep_endox <- cl_end_other
     cl_met_ent_endox <- cl_end_other_ent
 

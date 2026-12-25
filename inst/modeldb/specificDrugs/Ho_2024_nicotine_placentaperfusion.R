@@ -102,11 +102,11 @@ Ho_2024_nicotine_placentaperfusion <- function() {
     # ------------------------------------------------------------------
     lps_mvm_diff <- log(15.12)
     label("Passive diffusion on the microvillus (maternal) membrane, PS_MVM_diff (mL/min)") # Table 1: 'PS MVM, diff ... 15.12 mL/min' (Fitted)
-    lps_bm_diff <- log(12.13)
+    lps_basal_membrane_diffusion <- log(12.13)
     label("Passive diffusion on the basal (fetal) membrane, PS_BM_diff (mL/min)") # Table 1: 'PS BM, diff ... 12.13 mL/min' (Fitted)
-    lps_bm_act_inf <- log(0.9)
+    lps_basal_membrane_active_influx <- log(0.9)
     label("OCT active influx on the basal membrane (trophoblast to fetal capillary), PS_BM_act_inf (mL/min)") # Table 1: 'PS BM,act,inf ... 0.9 mL/min' (Fitted)
-    lps_bm_act_eff <- log(1.2)
+    lps_basal_membrane_active_efflux <- log(1.2)
     label("OCT active efflux on the basal membrane (fetal capillary to trophoblast), PS_BM_act_eff (mL/min)") # Table 1: 'PS BM,act,eff ... 1.2 mL/min' (Fitted)
 
     # No between-experiment variability or residual-error magnitude is printed
@@ -116,9 +116,9 @@ Ho_2024_nicotine_placentaperfusion <- function() {
 
   model({
     ps_mvm_diff <- exp(lps_mvm_diff)
-    ps_bm_diff <- exp(lps_bm_diff)
-    ps_bm_act_inf <- exp(lps_bm_act_inf)
-    ps_bm_act_eff <- exp(lps_bm_act_eff)
+    ps_basal_membrane_diffusion <- exp(lps_basal_membrane_diffusion)
+    ps_basal_membrane_active_influx <- exp(lps_basal_membrane_active_influx)
+    ps_basal_membrane_active_efflux <- exp(lps_basal_membrane_active_efflux)
 
     # Concentrations (ng/mL) from amounts (ng) and compartment volumes (mL).
     c_mr <- maternal_reservoir / v_mr
@@ -140,14 +140,14 @@ Ho_2024_nicotine_placentaperfusion <- function() {
     # passive + OCT-mediated exchange with the fetal capillary across the BM.
     d/dt(trophoblast) <-
       ps_mvm_diff * c_mp +
-      (ps_bm_act_inf + ps_bm_diff) * c_fc -
-      (ps_mvm_diff + ps_bm_diff + ps_bm_act_eff) * c_t # Eq 4
+      (ps_basal_membrane_active_influx + ps_basal_membrane_diffusion) * c_fc -
+      (ps_mvm_diff + ps_basal_membrane_diffusion + ps_basal_membrane_active_efflux) * c_t # Eq 4
     # Fetal loop: reservoir -> capillary (<-> trophoblast across BM) -> vein ->
     # reservoir.
     d/dt(fetal_capillary) <-
       q_fet * (c_fr - c_fc) +
-      (ps_bm_diff + ps_bm_act_eff) * c_t -
-      (ps_bm_act_inf + ps_bm_diff) * c_fc # Eq 5
+      (ps_basal_membrane_diffusion + ps_basal_membrane_active_efflux) * c_t -
+      (ps_basal_membrane_active_influx + ps_basal_membrane_diffusion) * c_fc # Eq 5
     d/dt(fetal_vein) <- q_fet * (c_fc - c_fv) # Eq 6
     d/dt(fetal_reservoir) <- q_fet * (c_fv - c_fr) # Eq 7
 

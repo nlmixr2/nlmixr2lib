@@ -8549,6 +8549,18 @@ Prescription, geometry and transport parameters of an extracorporeal blood circu
 
 Parameters of a mechanism that several papers of one group carry over from model to model. Each entry is of type `model-family-param`: it registers exactly the names it lists, not `<name>_<suffix>`, and another paper's spelling is not compared with them. A quantity that papers of different groups use belongs in a `paper-named-param` entry instead.
 
+### k_naive_t0_lymph_node_in, k_naive_t0_lymph_node_out, k_naive_t1_lymph_node_in, k_naive_t1_lymph_node_out, k_t0_lymph_node_out, k_t1_lymph_node_out (**canonical first-order T-cell trafficking rate constants of the tumour-immunity quantitative systems pharmacology models**)
+- **Type:** model-family-param
+- **Role:** First-order rate constants (1/day) of T0 (regulatory) and T1 (effector) cells entering and leaving the lymph-node compartment. The source models write them `q_<cell>_LN_in` and `q_<cell>_LN_out`; they are rate constants, not volumetric flows, so the stem is `k`.
+- **Names:**
+  - `k_naive_t0_lymph_node_in` -- rate constant of naive T0 cells into the lymph node.
+  - `k_naive_t0_lymph_node_out` -- rate constant of naive T0 cells out of the lymph node.
+  - `k_naive_t1_lymph_node_in` -- rate constant of naive T1 cells into the lymph node.
+  - `k_naive_t1_lymph_node_out` -- rate constant of naive T1 cells out of the lymph node.
+  - `k_t0_lymph_node_out` -- rate constant of activated T0 cells out of the lymph node.
+  - `k_t1_lymph_node_out` -- rate constant of activated T1 cells out of the lymph node.
+- **Example models:** `Anbari_2023_atezolizumab_cibisatamab_qsp.R`, `Anbari_2024_tebentafusp_qsp.R`, `Arulraj_2023_pembrolizumab_qsp.R`, `Ippolito_2024_pacmilimab_qsp.R`, `Ippolito_2024b_pacmilimab_qsp.R`, `Ma_2020_atezolizumab_cibisatamab_qsp.R`, `RuizMartinez_2022_nivolumab_qsp.R`, `Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R`, `Wang_2021_atezolizumab_nabpaclitaxel_qsp.R`, `Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R`, `Wang_2024_evorpacept_qsp.R`, `Yamada_2025_oncolyticVirus_human_qsp.R`.
+
 ### a_apc, a_cancer_cell, a_macrophage, a_synapse, a_t_cell, apc0_ln, apc0_t, apc_cd80_total, apc_cd86_total, apc_pdl1_base, apc_pdl1_total, apc_pdl2_total, argi_50_teff, argi_50_treg, c1_cd80_total, c1_cd86_total, c1_cea_total, c1_pdl1_base, c1_pdl1_total, c1_pdl2_total (**canonical parameters shared by the tumour-immunity quantitative systems pharmacology models, part 1 of 13**)
 - **Type:** model-family-param
 - **Role:** Parameters of one mechanism that these papers reuse.

@@ -294,7 +294,6 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     "koff_pd1_apd1",
     "koff_pdl1_apdl1",
     "vol_v_c",
-    "vol_v_ln",
     "vol_v_p"
   )
 
@@ -334,14 +333,14 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     # ---- compartment capacities (Supplementary Material 2, Compartments sheet) ----
     vol_v_c <- fixed(6); label("Capacity of compartment V_C (L)")  # ESM 2 Compartments (V_C = 6 liter)
     vol_v_p <- fixed(60); label("Capacity of compartment V_P (L)")  # ESM 2 Compartments (V_P = 60 liter)
-    vol_v_ln <- fixed(0.00137444678594553); label("Capacity of compartment V_LN (L)")  # ESM 2 Compartments (V_LN = 1374.44678594553 millimeter^3)
+    v_lymph_node_compartment <- fixed(0.00137444678594553); label("Capacity of compartment V_LN (L)")  # ESM 2 Compartments (V_LN = 1374.44678594553 millimeter^3)
     vol_v_e <- fixed(4e-16); label("Capacity of compartment V_e (L)")  # ESM 2 Compartments (V_e = 4e-16 litre)
     vol_a_e <- fixed(1.5e-09); label("Capacity of compartment A_e (dm^2)")  # ESM 2 Compartments (A_e = 15 micrometer^2)
     vol_a_s <- fixed(9e-08); label("Capacity of compartment A_s (dm^2)")  # ESM 2 Compartments (A_s = 900 micrometer^2)
     vol_syn_t_c1 <- fixed(1.26e-09); label("Capacity of compartment syn_T_C1 (dm^2)")  # ESM 2 Compartments (syn_T_C1 = 12.6 micrometer^2)
     vol_syn_t_apc <- fixed(1.26e-09); label("Capacity of compartment syn_T_APC (dm^2)")  # ESM 2 Compartments (syn_T_APC = 12.6 micrometer^2)
     vol_nonsyn_c1_t <- fixed(897.270277790521); label("Capacity of compartment nonsyn_C1_T (dm^2)")  # ESM 2 Compartments (nonsyn_C1_T = 8972702777905.21 micrometer^2)
-    vol_nonsyn_apc_ln <- fixed(899.99999999874); label("Capacity of compartment nonsyn_APC_LN (dm^2)")  # ESM 2 Compartments (nonsyn_APC_LN = 8999999999987.4 micrometer^2)
+    area_nonsynapse_apc_lymph_node <- fixed(899.99999999874); label("Capacity of compartment nonsyn_APC_LN (dm^2)")  # ESM 2 Compartments (nonsyn_APC_LN = 8999999999987.4 micrometer^2)
     vol_syn_m_c <- fixed(1.26e-09); label("Capacity of compartment syn_M_C (dm^2)")  # ESM 2 Compartments (syn_M_C = 12.6 micrometer^2)
 
     avogadro_per_nmol <- fixed(6.0221409e+14); label("Avogadro constant (molecule/nmol)")  # physical constant; bridges the nanomole-denominated binding constants to the molecule-denominated surface densities
@@ -359,9 +358,9 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     initial_tumour_diameter <- fixed(3.7); label("Pre-treatment tumor diameter (cm)")  # ESM 2 Parameters (initial_tumour_diameter = 3.7 centimeter)
     div_t0 <- fixed(1160000); label("T Cell Diversity; Robins 2009, PMID: 19706884 (unitless)")  # ESM 2 Parameters (div_T0 = 1160000 dimensionless)
     n_t0_clones <- fixed(100); label("Number of T cell clones; Jafarnejad 2019 PMID: 31236847 (unitless)")  # ESM 2 Parameters (n_T0_clones = 100 dimensionless)
-    q_nT0_LN_in <- fixed(0.1); label("Rate of naive T cell transport into the LN calculated based on the steady-sta... (1/day)")  # ESM 2 Parameters (q_nT0_LN_in = 0.1 1/day)
-    q_T0_LN_out <- fixed(24); label("Rate of activated T cell transport out of the LN (De Boer and Perelson 1995, ... (1/day)")  # ESM 2 Parameters (q_T0_LN_out = 24 1/day)
-    q_nT0_LN_out <- fixed(2.88); label("Rate of naive T cell transport out of the LN; Mandl 2012, PMID: 23071319 (1/day)")  # ESM 2 Parameters (q_nT0_LN_out = 2.88 1/day)
+    k_naive_t0_lymph_node_in <- fixed(0.1); label("Rate of naive T cell transport into the LN calculated based on the steady-sta... (1/day)")  # ESM 2 Parameters (q_nT0_LN_in = 0.1 1/day)
+    k_t0_lymph_node_out <- fixed(24); label("Rate of activated T cell transport out of the LN (De Boer and Perelson 1995, ... (1/day)")  # ESM 2 Parameters (q_T0_LN_out = 24 1/day)
+    k_naive_t0_lymph_node_out <- fixed(2.88); label("Rate of naive T cell transport out of the LN; Mandl 2012, PMID: 23071319 (1/day)")  # ESM 2 Parameters (q_nT0_LN_out = 2.88 1/day)
     k_t0_act <- fixed(5); label("T0 activation rate (De Boer and Perelson 1995, PMID: 7475092; Robertson-Tessi... (1/day)")  # ESM 2 Parameters (k_T0_act = 5 1/day)
     k_t0_pro <- fixed(1); label("T0 proliferation rate; Marchingo 2014, PMID: 25430770 (1/day)")  # ESM 2 Parameters (k_T0_pro = 1 1/day)
     k_t0_death <- fixed(0.01); label("T0 death rate; De Boer and Perelson 1995, PMID: 7475092 (1/day)")  # ESM 2 Parameters (k_T0_death = 0.01 1/day)
@@ -370,7 +369,7 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     q_T0_T_in <- fixed(208.8); label("rate of T0 transport into the tumor compartment calculated based on T cell tr... (1/(L*day))")  # ESM 2 Parameters (q_T0_T_in = 0.000145 1/(centimeter^3*minute))
     q_nT0_P_in <- fixed(254.016); label("rate of nT0 transport into the peripheral compartment calculated based on T c... (1/day)")  # ESM 2 Parameters (q_nT0_P_in = 0.1764 1/minute)
     q_nT0_P_out <- fixed(5.1); label("rate of nT0 transport out of the peripheral compartment calculated based on s... (1/day)")  # ESM 2 Parameters (q_nT0_P_out = 5.1 1/day)
-    q_nt0_thym <- fixed(7e+07); label("Thymic output of nT0; Bains 2009, PMID: 19179300; Yeh 2017, PMID: 28912973 (cell/day)")  # ESM 2 Parameters (Q_nT0_thym = 7e+07 cell/day)
+    kin_naive_t0_thymus <- fixed(7e+07); label("Thymic output of nT0; Bains 2009, PMID: 19179300; Yeh 2017, PMID: 28912973 (cell/day)")  # ESM 2 Parameters (Q_nT0_thym = 7e+07 cell/day)
     k_nt0_pro <- fixed(3.2e+08); label("rate of nT0 proliferation; Braber 2012, PMID: 22365666 (cell/day)")  # ESM 2 Parameters (k_nT0_pro = 3.2e+08 cell/day)
     km_nt0_pro <- fixed(1e+09); label("half-maximal peripheral proliferation of of nT0; Braber 2012, PMID: 22365666 (cell)")  # ESM 2 Parameters (K_nT0_pro = 1e+09 cell)
     k_nt0_death <- fixed(0.002); label("rate of nT0 death; Braber 2012, PMID: 22365666 (1/day)")  # ESM 2 Parameters (k_nT0_death = 0.002 1/day)
@@ -386,9 +385,9 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     k_treg <- fixed(0.1); label("Rate of T cell death by Tregs; estimated (1/day)")  # ESM 2 Parameters (k_Treg = 0.1 1/day)
     div_t1 <- fixed(1110000); label("T Cell Diversity; Robins 2009, PMID: 19706884 (unitless)")  # ESM 2 Parameters (div_T1 = 1110000 dimensionless)
     n_t1_clones <- fixed(92); label("Number of T cell clones (Jafarnejad 2019 PMID: 31236847, Forde 2018, PMID: 30... (unitless)")  # ESM 2 Parameters (n_T1_clones = 92 dimensionless)
-    q_nT1_LN_in <- fixed(0.076); label("Rate of naive T cell transport into the LN calculated based on the steady-sta... (1/day)")  # ESM 2 Parameters (q_nT1_LN_in = 0.076 1/day)
-    q_T1_LN_out <- fixed(24); label("Rate of activated T cell transport out of the LN (De Boer and Perelson 1995, ... (1/day)")  # ESM 2 Parameters (q_T1_LN_out = 24 1/day)
-    q_nT1_LN_out <- fixed(1.8); label("Rate of naive T cell transport out of the LN; Mandl 2012, PMID: 23071319 (1/day)")  # ESM 2 Parameters (q_nT1_LN_out = 1.8 1/day)
+    k_naive_t1_lymph_node_in <- fixed(0.076); label("Rate of naive T cell transport into the LN calculated based on the steady-sta... (1/day)")  # ESM 2 Parameters (q_nT1_LN_in = 0.076 1/day)
+    k_t1_lymph_node_out <- fixed(24); label("Rate of activated T cell transport out of the LN (De Boer and Perelson 1995, ... (1/day)")  # ESM 2 Parameters (q_T1_LN_out = 24 1/day)
+    k_naive_t1_lymph_node_out <- fixed(1.8); label("Rate of naive T cell transport out of the LN; Mandl 2012, PMID: 23071319 (1/day)")  # ESM 2 Parameters (q_nT1_LN_out = 1.8 1/day)
     k_t1_act <- fixed(23); label("T1 activation rate (De Boer and Perelson 1995, PMID: 7475092; Robertson-Tessi... (1/day)")  # ESM 2 Parameters (k_T1_act = 23 1/day)
     k_t1_pro <- fixed(1); label("T1 proliferation rate; Marchingo 2014, PMID: 25430770 (1/day)")  # ESM 2 Parameters (k_T1_pro = 1 1/day)
     k_t1_death <- fixed(0.01); label("T1 death rate; De Boer and Perelson 1995, PMID: 7475092 (1/day)")  # ESM 2 Parameters (k_T1_death = 0.01 1/day)
@@ -397,7 +396,7 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     q_T1_T_in <- fixed(208.8); label("rate of T1 transport into the tumor compartment calculated based on T cell tr... (1/(L*day))")  # ESM 2 Parameters (q_T1_T_in = 0.000145 1/(centimeter^3*minute))
     q_nT1_P_in <- fixed(254.016); label("rate of nT1 transport into the peripheral compartment calculated based on T c... (1/day)")  # ESM 2 Parameters (q_nT1_P_in = 0.1764 1/minute)
     q_nT1_P_out <- fixed(5.1); label("rate of nT1 transport out of the peripheral compartment calculated based on s... (1/day)")  # ESM 2 Parameters (q_nT1_P_out = 5.1 1/day)
-    q_nt1_thym <- fixed(3.5e+07); label("Thymic output of nT1; Bains 2009, PMID: 19179300; Ye 2002, PMID: 11994448 (cell/day)")  # ESM 2 Parameters (Q_nT1_thym = 3.5e+07 cell/day)
+    kin_naive_t1_thymus <- fixed(3.5e+07); label("Thymic output of nT1; Bains 2009, PMID: 19179300; Ye 2002, PMID: 11994448 (cell/day)")  # ESM 2 Parameters (Q_nT1_thym = 3.5e+07 cell/day)
     k_nt1_pro <- fixed(3.2e+08); label("rate of nT1 proliferation; Braber 2012, PMID: 22365666 (cell/day)")  # ESM 2 Parameters (k_nT1_pro = 3.2e+08 cell/day)
     km_nt1_pro <- fixed(1e+09); label("half-maximal peripheral proliferation of of nT1; Braber 2012, PMID: 22365666 (cell)")  # ESM 2 Parameters (K_nT1_pro = 1e+09 cell)
     k_nt1_death <- fixed(0.002); label("rate of nT1 death; Braber 2012, PMID: 22365666 (1/day)")  # ESM 2 Parameters (k_nT1_death = 0.002 1/day)
@@ -448,7 +447,7 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     tcr_p1_tot <- fixed(1038130806703.61); label("Total number of TCR molecules per naive T cell calculated based on the number... (molecule/dm^2)")  # ESM 2 Parameters (TCR_p1_tot = 103.813080670361 molecule/micrometer^2)
     q_P_aPDL1 <- fixed(0.75168); label("Capillary filtration rate of aPDL1 between central and peripheral compartment... (L/day)")  # ESM 2 Parameters (q_P_aPDL1 = 8.7e-06 liter/second)
     q_T_aPDL1 <- fixed(0.00736128); label("Capillary filtration rate of aPDL1 between central and tumor compartment(Wang... (L/day)")  # ESM 2 Parameters (q_T_aPDL1 = 8.52e-05 milliliter/second)
-    q_LN_aPDL1 <- fixed(0.0002808); label("Capillary filtration rate of aPDL1 between central and TDLN compartment(Meije... (L/day)")  # ESM 2 Parameters (q_LN_aPDL1 = 3.25e-06 milliliter/second)
+    q_lymph_node_apdl1 <- fixed(0.0002808); label("Capillary filtration rate of aPDL1 between central and TDLN compartment(Meije... (L/day)")  # ESM 2 Parameters (q_LN_aPDL1 = 3.25e-06 milliliter/second)
     q_LD_aPDL1 <- fixed(2.16); label("Rate of lymphatic drainage of aPDL1 from TDLN to central compartment(Zhu 1996... (1/day)")  # ESM 2 Parameters (q_LD_aPDL1 = 0.0015 1/minute)
     k_cl_apdl1 <- fixed(0.324); label("Clearance rate of aPDL1 from central compartment; Stroh 2017, PMID: 27981577 (L/day)")  # ESM 2 Parameters (k_cl_aPDL1 = 0.324 liter/day)
     gamma_c_apdl1 <- fixed(0.61); label("Volume fraction of interstitial space available to aPDL1 in central compartme... (fraction)")  # ESM 2 Parameters (gamma_C_aPDL1 = 0.61 dimensionless)
@@ -463,7 +462,7 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     km_apdl1 <- fixed(1.69); label("Half-maximal concentration of aPDL1 in central compartment for nonlinear clea... (nmol/L)")  # ESM 2 Parameters (Kc_aPDL1 = 1.69 nanomole/liter)
     q_P_aPD1 <- fixed(0.791424); label("Capillary filtration rate of aPD1 between central and peripheral compartment(... (L/day)")  # ESM 2 Parameters (q_P_aPD1 = 9.16e-06 liter/second)
     q_T_aPD1 <- fixed(0.00736128); label("Capillary filtration rate of aPD1 between central and tumor compartment(Wang ... (L/day)")  # ESM 2 Parameters (q_T_aPD1 = 8.52e-05 milliliter/second)
-    q_LN_aPD1 <- fixed(0.0002808); label("Capillary filtration rate of aPD1 between central and TDLN compartment(Meijer... (L/day)")  # ESM 2 Parameters (q_LN_aPD1 = 3.25e-06 milliliter/second)
+    q_lymph_node_apd1 <- fixed(0.0002808); label("Capillary filtration rate of aPD1 between central and TDLN compartment(Meijer... (L/day)")  # ESM 2 Parameters (q_LN_aPD1 = 3.25e-06 milliliter/second)
     q_LD_aPD1 <- fixed(2.16); label("Rate of lymphatic drainage of aPD1 from TDLN to central compartment(Zhu 1996,... (1/day)")  # ESM 2 Parameters (q_LD_aPD1 = 0.0015 1/minute)
     k_cl_apd1 <- fixed(0.315); label("Clearance rate of aPD1 from central compartment; Ahamadi 2016, PMID: 27863186 (L/day)")  # ESM 2 Parameters (k_cl_aPD1 = 0.315 liter/day)
     gamma_c_apd1 <- fixed(0.698); label("Volume fraction of interstitial space available to aPD1 in central compartmen... (fraction)")  # ESM 2 Parameters (gamma_C_aPD1 = 0.698 dimensionless)
@@ -472,7 +471,7 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     gamma_ln_apd1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPD1 in TDLN compartment(W... (fraction)")  # ESM 2 Parameters (gamma_LN_aPD1 = 0.2 dimensionless)
     q_P_aCTLA4 <- fixed(0.4605984); label("Capillary filtration rate of aCTLA4 between central and peripheral compartmen... (L/day)")  # ESM 2 Parameters (q_P_aCTLA4 = 5.331e-06 liter/second)
     q_T_aCTLA4 <- fixed(0.00736128); label("Capillary filtration rate of aCTLA4 between central and tumor compartment(Wan... (L/day)")  # ESM 2 Parameters (q_T_aCTLA4 = 8.52e-05 milliliter/second)
-    q_LN_aCTLA4 <- fixed(0.0002808); label("Capillary filtration rate of aCTLA4 between central and TDLN compartment(Meij... (L/day)")  # ESM 2 Parameters (q_LN_aCTLA4 = 3.25e-06 milliliter/second)
+    q_lymph_node_actla4 <- fixed(0.0002808); label("Capillary filtration rate of aCTLA4 between central and TDLN compartment(Meij... (L/day)")  # ESM 2 Parameters (q_LN_aCTLA4 = 3.25e-06 milliliter/second)
     q_LD_aCTLA4 <- fixed(2.16); label("Rate of lymphatic drainage of aCTLA4 from TDLN to central compartment(Zhu 199... (1/day)")  # ESM 2 Parameters (q_LD_aCTLA4 = 0.0015 1/minute)
     k_cl_actla4 <- fixed(0.3276); label("Clearance rate of aCTLA4 from central compartment; Wang 2014, PMID: 24737343 (L/day)")  # ESM 2 Parameters (k_cl_aCTLA4 = 0.3276 liter/day)
     gamma_c_actla4 <- fixed(0.794); label("Volume fraction of interstitial space available to aCTLA4 in central compartm... (fraction)")  # ESM 2 Parameters (gamma_C_aCTLA4 = 0.794 dimensionless)
@@ -636,30 +635,30 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     x_V_LN_nT0 <- q_V_LN_nT0
     x_V_LN_aT0 <- q_V_LN_aT0
     x_V_LN_T0 <- q_V_LN_T0
-    x_V_LN_IL2 <- q_V_LN_IL2/vol_v_ln
+    x_V_LN_IL2 <- q_V_LN_IL2/v_lymph_node_compartment
     x_V_LN_nT1 <- q_V_LN_nT1
     x_V_LN_aT1 <- q_V_LN_aT1
     x_V_LN_T1 <- q_V_LN_T1
     x_V_LN_APC <- q_V_LN_APC
     x_V_LN_mAPC <- q_V_LN_mAPC
-    x_V_LN_aPDL1cc <- q_V_LN_aPDL1cc/vol_v_ln
-    x_V_LN_aPDL1co <- q_V_LN_aPDL1co/vol_v_ln
-    x_V_LN_aPDL1oo <- q_V_LN_aPDL1oo/vol_v_ln
-    x_V_LN_aPDL1c <- q_V_LN_aPDL1c/vol_v_ln
-    x_V_LN_aPDL1o <- q_V_LN_aPDL1o/vol_v_ln
-    x_V_LN_aPDL1 <- q_V_LN_aPDL1/vol_v_ln
-    x_V_LN_aPD1cc <- q_V_LN_aPD1cc/vol_v_ln
-    x_V_LN_aPD1co <- q_V_LN_aPD1co/vol_v_ln
-    x_V_LN_aPD1oo <- q_V_LN_aPD1oo/vol_v_ln
-    x_V_LN_aPD1c <- q_V_LN_aPD1c/vol_v_ln
-    x_V_LN_aPD1o <- q_V_LN_aPD1o/vol_v_ln
-    x_V_LN_aPD1 <- q_V_LN_aPD1/vol_v_ln
-    x_V_LN_aCTLA4cc <- q_V_LN_aCTLA4cc/vol_v_ln
-    x_V_LN_aCTLA4co <- q_V_LN_aCTLA4co/vol_v_ln
-    x_V_LN_aCTLA4oo <- q_V_LN_aCTLA4oo/vol_v_ln
-    x_V_LN_aCTLA4c <- q_V_LN_aCTLA4c/vol_v_ln
-    x_V_LN_aCTLA4o <- q_V_LN_aCTLA4o/vol_v_ln
-    x_V_LN_aCTLA4 <- q_V_LN_aCTLA4/vol_v_ln
+    x_V_LN_aPDL1cc <- q_V_LN_aPDL1cc/v_lymph_node_compartment
+    x_V_LN_aPDL1co <- q_V_LN_aPDL1co/v_lymph_node_compartment
+    x_V_LN_aPDL1oo <- q_V_LN_aPDL1oo/v_lymph_node_compartment
+    x_V_LN_aPDL1c <- q_V_LN_aPDL1c/v_lymph_node_compartment
+    x_V_LN_aPDL1o <- q_V_LN_aPDL1o/v_lymph_node_compartment
+    x_V_LN_aPDL1 <- q_V_LN_aPDL1/v_lymph_node_compartment
+    x_V_LN_aPD1cc <- q_V_LN_aPD1cc/v_lymph_node_compartment
+    x_V_LN_aPD1co <- q_V_LN_aPD1co/v_lymph_node_compartment
+    x_V_LN_aPD1oo <- q_V_LN_aPD1oo/v_lymph_node_compartment
+    x_V_LN_aPD1c <- q_V_LN_aPD1c/v_lymph_node_compartment
+    x_V_LN_aPD1o <- q_V_LN_aPD1o/v_lymph_node_compartment
+    x_V_LN_aPD1 <- q_V_LN_aPD1/v_lymph_node_compartment
+    x_V_LN_aCTLA4cc <- q_V_LN_aCTLA4cc/v_lymph_node_compartment
+    x_V_LN_aCTLA4co <- q_V_LN_aCTLA4co/v_lymph_node_compartment
+    x_V_LN_aCTLA4oo <- q_V_LN_aCTLA4oo/v_lymph_node_compartment
+    x_V_LN_aCTLA4c <- q_V_LN_aCTLA4c/v_lymph_node_compartment
+    x_V_LN_aCTLA4o <- q_V_LN_aCTLA4o/v_lymph_node_compartment
+    x_V_LN_aCTLA4 <- q_V_LN_aCTLA4/v_lymph_node_compartment
     x_V_LN_aTh <- q_V_LN_aTh
     x_V_LN_Th <- q_V_LN_Th
     x_V_e_P0 <- q_V_e_P0/vol_v_e
@@ -763,7 +762,7 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     x_syn_T_APC_CTLA4_aCTLA4 <- q_syn_T_APC_CTLA4_aCTLA4/vol_syn_t_apc
     x_syn_T_APC_CTLA4_aCTLA4_CTLA4 <- q_syn_T_APC_CTLA4_aCTLA4_CTLA4/vol_syn_t_apc
     x_nonsyn_C1_T_PDL1 <- q_nonsyn_C1_T_PDL1/vol_nonsyn_c1_t
-    x_nonsyn_APC_LN_PDL1 <- q_nonsyn_APC_LN_PDL1/vol_nonsyn_apc_ln
+    x_nonsyn_APC_LN_PDL1 <- q_nonsyn_APC_LN_PDL1/area_nonsynapse_apc_lymph_node
     x_syn_M_C_CD47 <- q_syn_M_C_CD47/vol_syn_m_c
     x_syn_M_C_SIRPa <- q_syn_M_C_SIRPa/vol_syn_m_c
     x_syn_M_C_CD47_SIRPa <- q_syn_M_C_CD47_SIRPa/vol_syn_m_c
@@ -802,8 +801,8 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     x_nonsyn_APC_LN_PDL1_aPDL1RmRo_PDL1 <- 0   # no reaction forms this species in the export
     x_nonsyn_APC_LN_PDL1_aPDL1RmRm_PDL1 <- 0   # no reaction forms this species in the export
     k_C1_therapy <- 0/day   # ESM 2 Rules (k_C1_therapy)
-    v6 <- q_nt0_thym/div_t0   # R6 Thymic output of naive T cell to blood
-    v32 <- q_nt1_thym/div_t1   # R32 Thymic output of naive T cell to blood
+    v6 <- kin_naive_t0_thymus/div_t0   # R6 Thymic output of naive T cell to blood
+    v32 <- kin_naive_t1_thymus/div_t1   # R32 Thymic output of naive T cell to blood
     C_total <- 0 * cell + x_V_T_C1   # ESM 2 Rules (C_total)
     T_total <- 0 * cell + x_V_T_T0 + x_V_T_T1 + x_V_T_Th   # ESM 2 Rules (T_total)
     T_total_LN <- 0 * cell + x_V_LN_T0 + x_V_LN_T1 + x_V_LN_Th   # ESM 2 Rules (T_total_LN)
@@ -839,16 +838,16 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v11 <- k_nt0_death * x_V_LN_nT0   # R11 Naive T cell death in the TDLN compartment
     v12 <- q_nT0_P_in * x_V_C_nT0   # R12 Naive T cell entry into the peripheral compartment
     v13 <- q_nT0_P_out * x_V_P_nT0   # R13 Naive T cell exit from the peripheral compartment
-    v14 <- q_nT0_LN_in * x_V_C_nT0   # R14 Naive T cell entry into the lymph node
-    v15 <- q_nT0_LN_out * x_V_LN_nT0   # R15 Naive T cell exit from the lymph node
+    v14 <- k_naive_t0_lymph_node_in * x_V_C_nT0   # R14 Naive T cell entry into the lymph node
+    v15 <- k_naive_t0_lymph_node_out * x_V_LN_nT0   # R15 Naive T cell exit from the lymph node
     v20 <- k_t0_death * x_V_C_T0   # R20 T cell death in the central compartment
     v21 <- k_t0_death * x_V_P_T0   # R21 T cell death in the peripheral compartment
     v22 <- k_t0_death * x_V_LN_T0   # R22 T cell death in the lymph node compartment
     v23 <- k_t0_death * x_V_T_T0   # R23 T cell death in the tumor compartment
     v25 <- q_T0_P_in * x_V_C_T0   # R25 T cell transport into the peripheral compartment
     v26 <- q_T0_P_out * x_V_P_T0   # R26 T cell transport out of the peripheral compartment
-    v28 <- q_T0_LN_out * x_V_LN_T0   # R28 T cell transport out of the lymph node compartment
-    v29 <- k_il2_deg * x_V_LN_IL2 * vol_v_ln   # R29 IL2 degradation
+    v28 <- k_t0_lymph_node_out * x_V_LN_T0   # R28 T cell transport out of the lymph node compartment
+    v29 <- k_il2_deg * x_V_LN_IL2 * v_lymph_node_compartment   # R29 IL2 degradation
     v30 <- k_il2_cons * x_V_LN_T1 * x_V_LN_IL2/(il2_50 + x_V_LN_IL2)   # R30 IL2 consumption by T cells
     v31 <- k_il2_cons * x_V_LN_T0 * x_V_LN_IL2/(il2_50_treg + x_V_LN_IL2)   # R31 IL2 consumption by Tregs
     v33 <- k_nt1_pro/div_t1 * x_V_P_nT1/(km_nt1_pro/div_t1 + x_V_P_nT1)   # R33 Naive T cell proliferation in the peripheral compartment
@@ -858,18 +857,18 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v37 <- k_nt1_death * x_V_LN_nT1   # R37 Naive T cell death in the TDLN compartment
     v38 <- q_nT1_P_in * x_V_C_nT1   # R38 Naive T cell entry into the peripheral compartment
     v39 <- q_nT1_P_out * x_V_P_nT1   # R39 Naive T cell exit from the peripheral compartment
-    v40 <- q_nT1_LN_in * x_V_C_nT1   # R40 Naive T cell entry into the lymph node
-    v41 <- q_nT1_LN_out * x_V_LN_nT1   # R41 Naive T cell exit from the lymph node
+    v40 <- k_naive_t1_lymph_node_in * x_V_C_nT1   # R40 Naive T cell entry into the lymph node
+    v41 <- k_naive_t1_lymph_node_out * x_V_LN_nT1   # R41 Naive T cell exit from the lymph node
     v46 <- k_t1_death * x_V_C_T1   # R46 T cell death in the central compartment
     v47 <- k_t1_death * x_V_P_T1   # R47 T cell death in the peripheral compartment
     v48 <- k_t1_death * x_V_LN_T1   # R48 T cell death in the lymph node compartment
     v49 <- k_t1_death * x_V_T_T1   # R49 T cell death in the tumor compartment
     v53 <- q_T1_P_in * x_V_C_T1   # R53 T cell transport into the peripheral compartment
     v54 <- q_T1_P_out * x_V_P_T1   # R54 T cell transport out of the peripheral compartment
-    v56 <- q_T1_LN_out * x_V_LN_T1   # R56 T cell transport out of the lymph node compartment
+    v56 <- k_t1_lymph_node_out * x_V_LN_T1   # R56 T cell transport out of the lymph node compartment
     v57 <- k_il2_sec * x_V_LN_aT1   # R57 IL2 secretion from activated T cells
     v58 <- k_ifng_tsec * x_V_T_T1   # R58 IFNg secretion from CD8 T cells in tumor
-    v61 <- k_apc_death * (apc0_ln * vol_v_ln - x_V_LN_APC)   # R61 APC recruitment/death in LN
+    v61 <- k_apc_death * (apc0_ln * v_lymph_node_compartment - x_V_LN_APC)   # R61 APC recruitment/death in LN
     v63 <- k_apc_mig * x_V_T_mAPC   # R63 APC migration to the lymph node
     v64 <- k_mapc_death * x_V_T_mAPC   # R64 mAPC death in the tumour
     v65 <- k_mapc_death * x_V_LN_mAPC   # R65 mAPC death in the lymph node
@@ -892,12 +891,12 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v92 <- q_P_aPDL1 * (x_V_C_aPDL1o/gamma_c_apdl1 - x_V_P_aPDL1o/gamma_p_apdl1)   # R92 aPDL1_o diffusive transport to peripheral compartment
     v93 <- q_P_aPDL1 * (x_V_C_aPDL1/gamma_c_apdl1 - x_V_P_aPDL1/gamma_p_apdl1)   # R93 aPDL1 diffusive transport to peripheral compartment
     v94 <- q_P_aPDL1 * (x_V_C_aPDL1oo/gamma_c_apdl1 - x_V_P_aPDL1oo/gamma_p_apdl1)   # R94 aPDL1_oo diffusive transport to peripheral compartment
-    v101 <- q_LN_aPDL1 * (x_V_C_aPDL1cc/gamma_c_apdl1 - x_V_LN_aPDL1cc/gamma_ln_apdl1)   # R101 aPDL1_cc diffusive transport to lymph node compartment
-    v102 <- q_LN_aPDL1 * (x_V_C_aPDL1co/gamma_c_apdl1 - x_V_LN_aPDL1co/gamma_ln_apdl1)   # R102 aPDL1_co diffusive transport to lymph node compartment
-    v103 <- q_LN_aPDL1 * (x_V_C_aPDL1c/gamma_c_apdl1 - x_V_LN_aPDL1c/gamma_ln_apdl1)   # R103 aPDL1_c diffusive transport to lymph node compartment
-    v104 <- q_LN_aPDL1 * (x_V_C_aPDL1o/gamma_c_apdl1 - x_V_LN_aPDL1o/gamma_ln_apdl1)   # R104 aPDL1_o diffusive transport to lymph node compartment
-    v105 <- q_LN_aPDL1 * (x_V_C_aPDL1/gamma_c_apdl1 - x_V_LN_aPDL1/gamma_ln_apdl1)   # R105 aPDL1 diffusive transport to lymph node compartment
-    v106 <- q_LN_aPDL1 * (x_V_C_aPDL1oo/gamma_ln_apdl1 - x_V_LN_aPDL1oo/gamma_ln_apdl1)   # R106 aPDL1_oo diffusive transport to lymph node compartment
+    v101 <- q_lymph_node_apdl1 * (x_V_C_aPDL1cc/gamma_c_apdl1 - x_V_LN_aPDL1cc/gamma_ln_apdl1)   # R101 aPDL1_cc diffusive transport to lymph node compartment
+    v102 <- q_lymph_node_apdl1 * (x_V_C_aPDL1co/gamma_c_apdl1 - x_V_LN_aPDL1co/gamma_ln_apdl1)   # R102 aPDL1_co diffusive transport to lymph node compartment
+    v103 <- q_lymph_node_apdl1 * (x_V_C_aPDL1c/gamma_c_apdl1 - x_V_LN_aPDL1c/gamma_ln_apdl1)   # R103 aPDL1_c diffusive transport to lymph node compartment
+    v104 <- q_lymph_node_apdl1 * (x_V_C_aPDL1o/gamma_c_apdl1 - x_V_LN_aPDL1o/gamma_ln_apdl1)   # R104 aPDL1_o diffusive transport to lymph node compartment
+    v105 <- q_lymph_node_apdl1 * (x_V_C_aPDL1/gamma_c_apdl1 - x_V_LN_aPDL1/gamma_ln_apdl1)   # R105 aPDL1 diffusive transport to lymph node compartment
+    v106 <- q_lymph_node_apdl1 * (x_V_C_aPDL1oo/gamma_ln_apdl1 - x_V_LN_aPDL1oo/gamma_ln_apdl1)   # R106 aPDL1_oo diffusive transport to lymph node compartment
     v119 <- k_cl_apdl1 * x_V_C_aPDL1cc   # R119 Drug clearance from central compartment
     v120 <- k_cl_apdl1 * x_V_C_aPDL1co   # R120 Drug clearance from central compartment
     v121 <- k_cl_apdl1 * x_V_C_aPDL1oo   # R121 Drug clearance from central compartment
@@ -922,15 +921,15 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v149 <- km * (x_V_P_aPDL1c - x_V_P_aPDL1o/keq_unmasking) * vol_v_p   # R149 c mask opening to o in P
     v150 <- k_cvg/k_fac * x_V_P_aPDL1c * vol_v_p   # R150 c mask cleavage to free in P
     v151 <- k_cvg/k_fac * x_V_P_aPDL1o * vol_v_p   # R151 o mask cleavage to free in P
-    v152 <- km * (2 * x_V_LN_aPDL1cc - x_V_LN_aPDL1co/keq_unmasking) * vol_v_ln   # R152 cc mask opening to co in LN
-    v153 <- 2 * k_cvg/k_fac * x_V_LN_aPDL1cc * vol_v_ln   # R153 cc mask cleavage to c in LN
-    v154 <- km * (x_V_LN_aPDL1co - 2 * x_V_LN_aPDL1oo/keq_unmasking) * vol_v_ln   # R154 co mask opening to oo in LN
-    v155 <- k_cvg/k_fac * x_V_LN_aPDL1co * vol_v_ln   # R155 co mask cleavage to c in LN
-    v156 <- k_cvg/k_fac * x_V_LN_aPDL1co * vol_v_ln   # R156 co mask cleavage to o in LN
-    v157 <- 2 * k_cvg/k_fac * x_V_LN_aPDL1oo * vol_v_ln   # R157 oo mask cleavage to o in LN
-    v158 <- km * (x_V_LN_aPDL1c - x_V_LN_aPDL1o/keq_unmasking) * vol_v_ln   # R158 c mask opening to o in LN
-    v159 <- k_cvg/k_fac * x_V_LN_aPDL1c * vol_v_ln   # R159 c mask cleavage to free in LN
-    v160 <- k_cvg/k_fac * x_V_LN_aPDL1o * vol_v_ln   # R160 o mask cleavage to free in LN
+    v152 <- km * (2 * x_V_LN_aPDL1cc - x_V_LN_aPDL1co/keq_unmasking) * v_lymph_node_compartment   # R152 cc mask opening to co in LN
+    v153 <- 2 * k_cvg/k_fac * x_V_LN_aPDL1cc * v_lymph_node_compartment   # R153 cc mask cleavage to c in LN
+    v154 <- km * (x_V_LN_aPDL1co - 2 * x_V_LN_aPDL1oo/keq_unmasking) * v_lymph_node_compartment   # R154 co mask opening to oo in LN
+    v155 <- k_cvg/k_fac * x_V_LN_aPDL1co * v_lymph_node_compartment   # R155 co mask cleavage to c in LN
+    v156 <- k_cvg/k_fac * x_V_LN_aPDL1co * v_lymph_node_compartment   # R156 co mask cleavage to o in LN
+    v157 <- 2 * k_cvg/k_fac * x_V_LN_aPDL1oo * v_lymph_node_compartment   # R157 oo mask cleavage to o in LN
+    v158 <- km * (x_V_LN_aPDL1c - x_V_LN_aPDL1o/keq_unmasking) * v_lymph_node_compartment   # R158 c mask opening to o in LN
+    v159 <- k_cvg/k_fac * x_V_LN_aPDL1c * v_lymph_node_compartment   # R159 c mask cleavage to free in LN
+    v160 <- k_cvg/k_fac * x_V_LN_aPDL1o * v_lymph_node_compartment   # R160 o mask cleavage to free in LN
     v161 <- vmax_apdl1 * x_V_C_aPDL1cc/(x_V_C_aPDL1cc + km_apdl1)   # R161 Nonlinear clearance of aPDL1 from central compartment
     v162 <- vmax_apdl1 * x_V_C_aPDL1co/(x_V_C_aPDL1co + km_apdl1)   # R162 Nonlinear clearance of aPDL1 from central compartment
     v163 <- vmax_apdl1 * x_V_C_aPDL1oo/(x_V_C_aPDL1oo + km_apdl1)   # R163 Nonlinear clearance of aPDL1 from central compartment
@@ -943,12 +942,12 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v170 <- q_P_aPD1 * (x_V_C_aPD1o/gamma_c_apd1 - x_V_P_aPD1o/gamma_p_apd1)   # R170 aPD1_o diffusive transport to peripheral compartment
     v171 <- q_P_aPD1 * (x_V_C_aPD1/gamma_c_apd1 - x_V_P_aPD1/gamma_p_apd1)   # R171 aPD1 diffusive transport to peripheral compartment
     v172 <- q_P_aPD1 * (x_V_C_aPD1oo/gamma_c_apd1 - x_V_P_aPD1oo/gamma_p_apd1)   # R172 aPD1_oo diffusive transport to peripheral compartment
-    v179 <- q_LN_aPD1 * (x_V_C_aPD1cc/gamma_c_apd1 - x_V_LN_aPD1cc/gamma_ln_apd1)   # R179 aPD1_cc diffusive transport to lymph node compartment
-    v180 <- q_LN_aPD1 * (x_V_C_aPD1co/gamma_c_apd1 - x_V_LN_aPD1co/gamma_ln_apd1)   # R180 aPD1_co diffusive transport to lymph node compartment
-    v181 <- q_LN_aPD1 * (x_V_C_aPD1c/gamma_c_apd1 - x_V_LN_aPD1c/gamma_ln_apd1)   # R181 aPD1_c diffusive transport to lymph node compartment
-    v182 <- q_LN_aPD1 * (x_V_C_aPD1o/gamma_c_apd1 - x_V_LN_aPD1o/gamma_ln_apd1)   # R182 aPD1_o diffusive transport to lymph node compartment
-    v183 <- q_LN_aPD1 * (x_V_C_aPD1/gamma_c_apd1 - x_V_LN_aPD1/gamma_ln_apd1)   # R183 aPD1 diffusive transport to lymph node compartment
-    v184 <- q_LN_aPD1 * (x_V_C_aPD1oo/gamma_ln_apd1 - x_V_LN_aPD1oo/gamma_ln_apd1)   # R184 aPD1_oo diffusive transport to lymph node compartment
+    v179 <- q_lymph_node_apd1 * (x_V_C_aPD1cc/gamma_c_apd1 - x_V_LN_aPD1cc/gamma_ln_apd1)   # R179 aPD1_cc diffusive transport to lymph node compartment
+    v180 <- q_lymph_node_apd1 * (x_V_C_aPD1co/gamma_c_apd1 - x_V_LN_aPD1co/gamma_ln_apd1)   # R180 aPD1_co diffusive transport to lymph node compartment
+    v181 <- q_lymph_node_apd1 * (x_V_C_aPD1c/gamma_c_apd1 - x_V_LN_aPD1c/gamma_ln_apd1)   # R181 aPD1_c diffusive transport to lymph node compartment
+    v182 <- q_lymph_node_apd1 * (x_V_C_aPD1o/gamma_c_apd1 - x_V_LN_aPD1o/gamma_ln_apd1)   # R182 aPD1_o diffusive transport to lymph node compartment
+    v183 <- q_lymph_node_apd1 * (x_V_C_aPD1/gamma_c_apd1 - x_V_LN_aPD1/gamma_ln_apd1)   # R183 aPD1 diffusive transport to lymph node compartment
+    v184 <- q_lymph_node_apd1 * (x_V_C_aPD1oo/gamma_ln_apd1 - x_V_LN_aPD1oo/gamma_ln_apd1)   # R184 aPD1_oo diffusive transport to lymph node compartment
     v197 <- k_cl_apd1 * x_V_C_aPD1cc   # R197 Drug clearance from central compartment
     v198 <- k_cl_apd1 * x_V_C_aPD1co   # R198 Drug clearance from central compartment
     v199 <- k_cl_apd1 * x_V_C_aPD1oo   # R199 Drug clearance from central compartment
@@ -973,27 +972,27 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v227 <- km * (x_V_P_aPD1c - x_V_P_aPD1o/keq_unmasking) * vol_v_p   # R227 c mask opening to o in P
     v228 <- k_cvg/k_fac * x_V_P_aPD1c * vol_v_p   # R228 c mask cleavage to free in P
     v229 <- k_cvg/k_fac * x_V_P_aPD1o * vol_v_p   # R229 o mask cleavage to free in P
-    v230 <- km * (2 * x_V_LN_aPD1cc - x_V_LN_aPD1co/keq_unmasking) * vol_v_ln   # R230 cc mask opening to co in LN
-    v231 <- 2 * k_cvg/k_fac * x_V_LN_aPD1cc * vol_v_ln   # R231 cc mask cleavage to c in LN
-    v232 <- km * (x_V_LN_aPD1co - 2 * x_V_LN_aPD1oo/keq_unmasking) * vol_v_ln   # R232 co mask opening to oo in LN
-    v233 <- k_cvg/k_fac * x_V_LN_aPD1co * vol_v_ln   # R233 co mask cleavage to c in LN
-    v234 <- k_cvg/k_fac * x_V_LN_aPD1co * vol_v_ln   # R234 co mask cleavage to o in LN
-    v235 <- 2 * k_cvg/k_fac * x_V_LN_aPD1oo * vol_v_ln   # R235 oo mask cleavage to o in LN
-    v236 <- km * (x_V_LN_aPD1c - x_V_LN_aPD1o/keq_unmasking) * vol_v_ln   # R236 c mask opening to o in LN
-    v237 <- k_cvg/k_fac * x_V_LN_aPD1c * vol_v_ln   # R237 c mask cleavage to free in LN
-    v238 <- k_cvg/k_fac * x_V_LN_aPD1o * vol_v_ln   # R238 o mask cleavage to free in LN
+    v230 <- km * (2 * x_V_LN_aPD1cc - x_V_LN_aPD1co/keq_unmasking) * v_lymph_node_compartment   # R230 cc mask opening to co in LN
+    v231 <- 2 * k_cvg/k_fac * x_V_LN_aPD1cc * v_lymph_node_compartment   # R231 cc mask cleavage to c in LN
+    v232 <- km * (x_V_LN_aPD1co - 2 * x_V_LN_aPD1oo/keq_unmasking) * v_lymph_node_compartment   # R232 co mask opening to oo in LN
+    v233 <- k_cvg/k_fac * x_V_LN_aPD1co * v_lymph_node_compartment   # R233 co mask cleavage to c in LN
+    v234 <- k_cvg/k_fac * x_V_LN_aPD1co * v_lymph_node_compartment   # R234 co mask cleavage to o in LN
+    v235 <- 2 * k_cvg/k_fac * x_V_LN_aPD1oo * v_lymph_node_compartment   # R235 oo mask cleavage to o in LN
+    v236 <- km * (x_V_LN_aPD1c - x_V_LN_aPD1o/keq_unmasking) * v_lymph_node_compartment   # R236 c mask opening to o in LN
+    v237 <- k_cvg/k_fac * x_V_LN_aPD1c * v_lymph_node_compartment   # R237 c mask cleavage to free in LN
+    v238 <- k_cvg/k_fac * x_V_LN_aPD1o * v_lymph_node_compartment   # R238 o mask cleavage to free in LN
     v239 <- q_P_aCTLA4 * (x_V_C_aCTLA4cc/gamma_c_actla4 - x_V_P_aCTLA4cc/gamma_p_actla4)   # R239 aCTLA4_cc diffusive transport to peripheral compartment
     v240 <- q_P_aCTLA4 * (x_V_C_aCTLA4co/gamma_c_actla4 - x_V_P_aCTLA4co/gamma_p_actla4)   # R240 aCTLA4_co diffusive transport to peripheral compartment
     v241 <- q_P_aCTLA4 * (x_V_C_aCTLA4c/gamma_c_actla4 - x_V_P_aCTLA4c/gamma_p_actla4)   # R241 aCTLA4_c diffusive transport to peripheral compartment
     v242 <- q_P_aCTLA4 * (x_V_C_aCTLA4o/gamma_c_actla4 - x_V_P_aCTLA4o/gamma_p_actla4)   # R242 aCTLA4_o diffusive transport to peripheral compartment
     v243 <- q_P_aCTLA4 * (x_V_C_aCTLA4/gamma_c_actla4 - x_V_P_aCTLA4/gamma_p_actla4)   # R243 aCTLA4 diffusive transport to peripheral compartment
     v244 <- q_P_aCTLA4 * (x_V_C_aCTLA4oo/gamma_c_actla4 - x_V_P_aCTLA4oo/gamma_p_actla4)   # R244 aCTLA4_oo diffusive transport to peripheral compartment
-    v251 <- q_LN_aCTLA4 * (x_V_C_aCTLA4cc/gamma_c_actla4 - x_V_LN_aCTLA4cc/gamma_ln_actla4)   # R251 aCTLA4_cc diffusive transport to lymph node compartment
-    v252 <- q_LN_aCTLA4 * (x_V_C_aCTLA4co/gamma_c_actla4 - x_V_LN_aCTLA4co/gamma_ln_actla4)   # R252 aCTLA4_co diffusive transport to lymph node compartment
-    v253 <- q_LN_aCTLA4 * (x_V_C_aCTLA4c/gamma_c_actla4 - x_V_LN_aCTLA4c/gamma_ln_actla4)   # R253 aCTLA4_c diffusive transport to lymph node compartment
-    v254 <- q_LN_aCTLA4 * (x_V_C_aCTLA4o/gamma_c_actla4 - x_V_LN_aCTLA4o/gamma_ln_actla4)   # R254 aCTLA4_o diffusive transport to lymph node compartment
-    v255 <- q_LN_aCTLA4 * (x_V_C_aCTLA4/gamma_c_actla4 - x_V_LN_aCTLA4/gamma_ln_actla4)   # R255 aCTLA4 diffusive transport to lymph node compartment
-    v256 <- q_LN_aCTLA4 * (x_V_C_aCTLA4oo/gamma_ln_actla4 - x_V_LN_aCTLA4oo/gamma_ln_actla4)   # R256 aCTLA4_oo diffusive transport to lymph node compartment
+    v251 <- q_lymph_node_actla4 * (x_V_C_aCTLA4cc/gamma_c_actla4 - x_V_LN_aCTLA4cc/gamma_ln_actla4)   # R251 aCTLA4_cc diffusive transport to lymph node compartment
+    v252 <- q_lymph_node_actla4 * (x_V_C_aCTLA4co/gamma_c_actla4 - x_V_LN_aCTLA4co/gamma_ln_actla4)   # R252 aCTLA4_co diffusive transport to lymph node compartment
+    v253 <- q_lymph_node_actla4 * (x_V_C_aCTLA4c/gamma_c_actla4 - x_V_LN_aCTLA4c/gamma_ln_actla4)   # R253 aCTLA4_c diffusive transport to lymph node compartment
+    v254 <- q_lymph_node_actla4 * (x_V_C_aCTLA4o/gamma_c_actla4 - x_V_LN_aCTLA4o/gamma_ln_actla4)   # R254 aCTLA4_o diffusive transport to lymph node compartment
+    v255 <- q_lymph_node_actla4 * (x_V_C_aCTLA4/gamma_c_actla4 - x_V_LN_aCTLA4/gamma_ln_actla4)   # R255 aCTLA4 diffusive transport to lymph node compartment
+    v256 <- q_lymph_node_actla4 * (x_V_C_aCTLA4oo/gamma_ln_actla4 - x_V_LN_aCTLA4oo/gamma_ln_actla4)   # R256 aCTLA4_oo diffusive transport to lymph node compartment
     v269 <- k_cl_actla4 * x_V_C_aCTLA4cc   # R269 Drug clearance from central compartment
     v270 <- k_cl_actla4 * x_V_C_aCTLA4co   # R270 Drug clearance from central compartment
     v271 <- k_cl_actla4 * x_V_C_aCTLA4oo   # R271 Drug clearance from central compartment
@@ -1018,15 +1017,15 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v299 <- km * (x_V_P_aCTLA4c - x_V_P_aCTLA4o/keq_unmasking) * vol_v_p   # R299 c mask opening to o in P
     v300 <- k_cvg/k_fac * x_V_P_aCTLA4c * vol_v_p   # R300 c mask cleavage to free in P
     v301 <- k_cvg/k_fac * x_V_P_aCTLA4o * vol_v_p   # R301 o mask cleavage to free in P
-    v302 <- km * (2 * x_V_LN_aCTLA4cc - x_V_LN_aCTLA4co/keq_unmasking) * vol_v_ln   # R302 cc mask opening to co in LN
-    v303 <- 2 * k_cvg/k_fac * x_V_LN_aCTLA4cc * vol_v_ln   # R303 cc mask cleavage to c in LN
-    v304 <- km * (x_V_LN_aCTLA4co - 2 * x_V_LN_aCTLA4oo/keq_unmasking) * vol_v_ln   # R304 co mask opening to oo in LN
-    v305 <- k_cvg/k_fac * x_V_LN_aCTLA4co * vol_v_ln   # R305 co mask cleavage to c in LN
-    v306 <- k_cvg/k_fac * x_V_LN_aCTLA4co * vol_v_ln   # R306 co mask cleavage to o in LN
-    v307 <- 2 * k_cvg/k_fac * x_V_LN_aCTLA4oo * vol_v_ln   # R307 oo mask cleavage to o in LN
-    v308 <- km * (x_V_LN_aCTLA4c - x_V_LN_aCTLA4o/keq_unmasking) * vol_v_ln   # R308 c mask opening to o in LN
-    v309 <- k_cvg/k_fac * x_V_LN_aCTLA4c * vol_v_ln   # R309 c mask cleavage to free in LN
-    v310 <- k_cvg/k_fac * x_V_LN_aCTLA4o * vol_v_ln   # R310 o mask cleavage to free in LN
+    v302 <- km * (2 * x_V_LN_aCTLA4cc - x_V_LN_aCTLA4co/keq_unmasking) * v_lymph_node_compartment   # R302 cc mask opening to co in LN
+    v303 <- 2 * k_cvg/k_fac * x_V_LN_aCTLA4cc * v_lymph_node_compartment   # R303 cc mask cleavage to c in LN
+    v304 <- km * (x_V_LN_aCTLA4co - 2 * x_V_LN_aCTLA4oo/keq_unmasking) * v_lymph_node_compartment   # R304 co mask opening to oo in LN
+    v305 <- k_cvg/k_fac * x_V_LN_aCTLA4co * v_lymph_node_compartment   # R305 co mask cleavage to c in LN
+    v306 <- k_cvg/k_fac * x_V_LN_aCTLA4co * v_lymph_node_compartment   # R306 co mask cleavage to o in LN
+    v307 <- 2 * k_cvg/k_fac * x_V_LN_aCTLA4oo * v_lymph_node_compartment   # R307 oo mask cleavage to o in LN
+    v308 <- km * (x_V_LN_aCTLA4c - x_V_LN_aCTLA4o/keq_unmasking) * v_lymph_node_compartment   # R308 c mask opening to o in LN
+    v309 <- k_cvg/k_fac * x_V_LN_aCTLA4c * v_lymph_node_compartment   # R309 c mask cleavage to free in LN
+    v310 <- k_cvg/k_fac * x_V_LN_aCTLA4o * v_lymph_node_compartment   # R310 o mask cleavage to free in LN
     v314 <- km * x_syn_T_C1_PDL1_aPDL1cRo * vol_syn_t_c1 - km/keq_unmasking * x_syn_T_C1_PDL1_aPDL1oRo * vol_syn_t_c1   # R314 breathing of probody on C1 surface in synapse
     v316 <- km * x_syn_T_C1_TPDL1_aPDL1cRo * vol_syn_t_c1 - km/keq_unmasking * x_syn_T_C1_TPDL1_aPDL1oRo * vol_syn_t_c1   # R316 breathing of probody on C1 surface in synapse
     v317 <- (chi_pdl1_apdl1 * kon_pdl1_apdl1 * x_syn_T_C1_PDL1 * x_syn_T_C1_PDL1_aPDL1oRo * vol_syn_t_c1)/avogadro_per_nmol - 2 * koff_pdl1_apdl1 * x_syn_T_C1_PDL1_aPDL1RoRo_PDL1 * vol_syn_t_c1   # R317 binding and unbinding of PDL1 to PDL1-aPDL1oRo on C1 surface in synapse
@@ -1139,7 +1138,7 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v451 <- k_t0_death * x_V_T_Th   # R451 T cell death in the tumor compartment
     v453 <- q_T0_P_in * x_V_C_Th   # R453 T cell transport into the peripheral compartment
     v454 <- q_T0_P_out * x_V_P_Th   # R454 T cell transport out of the peripheral compartment
-    v456 <- q_T0_LN_out * x_V_LN_Th   # R456 T cell transport out of the lymph node compartment
+    v456 <- k_t0_lymph_node_out * x_V_LN_Th   # R456 T cell transport out of the lymph node compartment
     v457 <- k_il2_sec * x_V_LN_aTh   # R457 IL2 secretion from activated T cells
     v459 <- k_tgfb_tsec * x_V_T_T0   # R459 TGFb secretion from activated T cells in tumor
     v460 <- (k_ifng_thsec * x_V_T_Th)/avogadro_per_nmol   # R460 IFNg secretion from CD4 T cells in tumor
@@ -1175,7 +1174,7 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v417 <- k_in_pdl1 * (apc_pdl1_base/a_cancer_cell - x_syn_T_APC_PDL1_total) * vol_syn_t_apc   # R417 Translocation of PDL1 between cell surface and cytoplasm
     v418 <- k_in_pdl1 * (apc_pdl1_base/a_cancer_cell * r_pdl2apc - x_syn_T_APC_PDL2_total) * vol_syn_t_apc   # R418 Translocation of PDL2 between cell surface and cytoplasm
     v440 <- k_in_pdl1 * (c1_pdl1_base/a_cancer_cell - x_nonsyn_C1_T_PDL1_total) * vol_nonsyn_c1_t   # R440 Translocation of PDL1 between cell surface and cytoplasm
-    v442 <- k_in_pdl1 * (apc_pdl1_base/a_cancer_cell - x_nonsyn_APC_LN_PDL1_total) * vol_nonsyn_apc_ln   # R442 Translocation of PDL1 between cell surface and cytoplasm
+    v442 <- k_in_pdl1 * (apc_pdl1_base/a_cancer_cell - x_nonsyn_APC_LN_PDL1_total) * area_nonsynapse_apc_lymph_node   # R442 Translocation of PDL1 between cell surface and cytoplasm
     v452 <- k_cell_clear * x_V_T_Th * (kc_rec/(C_total^2 + kc_rec))   # R452 T cell clearance upon antigen clearance
     v462 <- k_ccl2_sec * C_total   # R462 CCL2 secretion by MDSCs and cancer cells
     v466 <- k_cell_clear * x_V_T_MDSC * (kc_rec/(C_total^2 + kc_rec))   # R466 MDSC death upon tumor eradication
@@ -1609,7 +1608,7 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     q_V_T_P0(0) <- 1e-09*(vol_cell/ve_t)   # ESM 2 Species (V_T.P0 = 1e-18 molarity)
     q_V_T_P1(0) <- 1e-09*(vol_cell/ve_t)   # ESM 2 Species (V_T.P1 = 1e-18 molarity)
     q_V_LN_nT0(0) <- 186.827586206897   # ESM 2 Species (V_LN.nT0 = 186.827586206897 cell)
-    q_V_LN_IL2(0) <- 0.00019*vol_v_ln   # ESM 2 Species (V_LN.IL2 = 0.00019 nanomolarity)
+    q_V_LN_IL2(0) <- 0.00019*v_lymph_node_compartment   # ESM 2 Species (V_LN.IL2 = 0.00019 nanomolarity)
     q_V_LN_nT1(0) <- 136.486486486486   # ESM 2 Species (V_LN.nT1 = 136.486486486486 cell)
     q_V_e_P0(0) <- 1e-09*vol_v_e   # ESM 2 Species (V_e.P0 = 1e-18 molarity)
     q_V_e_p0(0) <- 1e-09*vol_v_e   # ESM 2 Species (V_e.p0 = 1e-18 molarity)
@@ -1638,7 +1637,7 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     q_syn_T_APC_CD80(0) <- (apc_cd80_total/a_apc)*vol_syn_t_apc   # ESM 2 initialAssignment (syn_T_APC.CD80 = APC_CD80_total/A_APC)
     q_syn_T_APC_CD86(0) <- (apc_cd86_total/a_apc)*vol_syn_t_apc   # ESM 2 initialAssignment (syn_T_APC.CD86 = APC_CD86_total/A_APC)
     q_nonsyn_C1_T_PDL1(0) <- (c1_pdl1_base * lig_fac/a_cancer_cell)*vol_nonsyn_c1_t   # ESM 2 initialAssignment (nonsyn_C1_T.PDL1 = C1_PDL1_base*Lig_fac/A_cell)
-    q_nonsyn_APC_LN_PDL1(0) <- (apc_pdl1_base * lig_fac/a_apc)*vol_nonsyn_apc_ln   # ESM 2 initialAssignment (nonsyn_APC_LN.PDL1 = APC_PDL1_base*Lig_fac/A_APC)
+    q_nonsyn_APC_LN_PDL1(0) <- (apc_pdl1_base * lig_fac/a_apc)*area_nonsynapse_apc_lymph_node   # ESM 2 initialAssignment (nonsyn_APC_LN.PDL1 = APC_PDL1_base*Lig_fac/A_APC)
     q_syn_M_C_CD47(0) <- (c_cd47)*vol_syn_m_c   # ESM 2 initialAssignment (syn_M_C.CD47 = C_CD47)
     q_syn_M_C_SIRPa(0) <- (m_sirpa)*vol_syn_m_c   # ESM 2 initialAssignment (syn_M_C.SIRPa = M_SIRPa)
     q_syn_M_C_PD1(0) <- (m_pd1_total/a_macrophage)*vol_syn_m_c   # ESM 2 initialAssignment (syn_M_C.PD1 = M_PD1_total/A_Mcell)

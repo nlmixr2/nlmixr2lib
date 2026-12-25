@@ -1924,7 +1924,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     label("Second perpetrator drug: UGT1A4 Vmax (pmol/min/pmol)") # rifampicin.m: not set (framework default 0)
     km_ugt1a4_perpetrator2 <- fixed(1)
     label("Second perpetrator drug: UGT1A4 Km (uM)") # rifampicin.m: not set (framework default 1)
-    clint_hep_perpetrator2 <- fixed(6.55)
+    clint_hepatic_perpetrator2 <- fixed(6.55)
     label("Second perpetrator drug: hepatic intrinsic clearance not assigned to an enzyme (uL/min/mg)") # rifampicin.m line 105: DRUG.CLint = 6.55
     clrenal_perpetrator2 <- fixed(1.2)
     label("Second perpetrator drug: renal clearance at GFR 130 (men) or 120 (women) mL/min (L/h)") # rifampicin.m line 108: DRUG.CLrenal = 1.2
@@ -3505,7 +3505,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     r_ugt1a1_perpetrator2 <- clint_ugt1a1_perpetrator2 / com_ugt1a1_perpetrator2 * 60e-6 * ab_ugt1a1_liver * enzyme_ugt1a1_liver_perpetrator2
     r_ugt1a4_perpetrator2 <- vmax_ugt1a4_perpetrator2 / (km_ugt1a4_perpetrator2 + cul_perpetrator2) * 60e-6 * ab_ugt1a4_liver
     clmet_liver_perpetrator2 <- (r_cyp3a4_perpetrator2 + r_cyp2c19_perpetrator2 + r_cyp2d6_perpetrator2 + r_cyp2c8_perpetrator2 + r_cyp1a2_perpetrator2 + r_cyp2a6_perpetrator2 +
-      r_cyp2b6_perpetrator2 + r_cyp2j2_perpetrator2 + r_ugt1a1_perpetrator2 + r_ugt1a4_perpetrator2 + clint_hep_perpetrator2 * 60e-6) * mppgl * (w_liver * 1000) + cl_bile_perpetrator2
+      r_cyp2b6_perpetrator2 + r_cyp2j2_perpetrator2 + r_ugt1a1_perpetrator2 + r_ugt1a4_perpetrator2 + clint_hepatic_perpetrator2 * 60e-6) * mppgl * (w_liver * 1000) + cl_bile_perpetrator2
     clmet_duodenum_perpetrator2 <- ((vmax1_cyp3a4_perpetrator2 / (km1_cyp3a4_perpetrator2 * comg_cyp3a4_du_perpetrator2 + cudu_perpetrator2) + vmax2_cyp3a4_perpetrator2 / (km2_cyp3a4_perpetrator2 * comg_cyp3a4_du_perpetrator2 + cudu_perpetrator2) +
       clint_cyp3a4_perpetrator2 / comg_cyp3a4_du_perpetrator2) * abg_cyp3a4_duodenum * enzyme_cyp3a4_duodenum_perpetrator2 +
       (vmax1_cyp2c19_perpetrator2 / (km1_cyp2c19_perpetrator2 * comg_cyp2c19_du_perpetrator2 + cudu_perpetrator2) + clint_cyp2c19_perpetrator2 / comg_cyp2c19_du_perpetrator2) * abg_cyp2c19_duodenum +

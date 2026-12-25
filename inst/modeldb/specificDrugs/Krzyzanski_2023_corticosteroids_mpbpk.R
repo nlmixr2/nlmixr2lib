@@ -54,7 +54,6 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
   )
   paper_specific_parameters <- c(
     "lvamniotic",
-    "lvblood_fetal",
     "lvfetus",
     "rb_fetal",
     "rho_tissue"
@@ -147,7 +146,7 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
     lq_placenta <- fixed(log(39.0)); label("Maternal blood flow in the placenta Q^m_p (L/h)") # Table S2: 39.0 L/h (Wang 2010)
     lq_umbilical <- fixed(log(26.58)); label("Fetal (umbilical-cord) blood flow through the placenta Q^f_p (L/h)") # Table S2: 26.58 L/h (Wang 2010)
     lv_blood <- fixed(log(5.738)); label("Maternal blood volume V^m_B (L)") # Table S2: 5.738 L (Abduljalil 2012)
-    lvblood_fetal <- fixed(log(0.471)); label("Fetoplacental blood volume V^f_B (L)") # Table S2: 0.471 L (Mandelbrot 1988)
+    lv_blood_fetal <- fixed(log(0.471)); label("Fetoplacental blood volume V^f_B (L)") # Table S2: 0.471 L (Mandelbrot 1988)
     lvfetus <- fixed(log(3.356)); label("Fetal volume V^f (L)") # Table S2: 3.356 L (Abduljalil 2012)
     lv_placenta <- fixed(log(0.640)); label("Placenta volume V^p (L)") # Table S2: 0.640 L (Abduljalil 2012)
     lvamniotic <- fixed(log(0.886)); label("Amniotic fluid volume V_a (L)") # Table S2: 0.886 L (Abduljalil 2012)
@@ -192,7 +191,7 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
     q_placenta <- exp(lq_placenta)
     q_umbilical <- exp(lq_umbilical)
     v_blood <- exp(lv_blood)
-    vblood_fetal <- exp(lvblood_fetal)
+    v_blood_fetal <- exp(lv_blood_fetal)
     vfetus <- exp(lvfetus)
     v_placenta <- exp(lv_placenta)
     vamniotic <- exp(lvamniotic)
@@ -207,7 +206,7 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
     # fetoplacental blood (2.96 L). Eq. 6 prints V^f; the fetal tissue volume
     # is used because Table S2 derives it for this purpose and it reproduces
     # the paper's simulated fetal peaks (vignette).
-    vfetus_tissue <- vfetus - vblood_fetal * vfetus / (vfetus + v_placenta)
+    vfetus_tissue <- vfetus - v_blood_fetal * vfetus / (vfetus + v_placenta)
 
     kp <- exp(lkp)
     kp_fetal <- kp
@@ -238,14 +237,14 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
     ct1_dexamethasone <- peripheral1_dexamethasone / vp
     ct2_dexamethasone <- peripheral2_dexamethasone / vp2
     cpl_dexamethasone <- placenta_dexamethasone / v_placenta
-    cfp_dexamethasone <- fetal_blood_dexamethasone / (rb_fetal * vblood_fetal)
+    cfp_dexamethasone <- fetal_blood_dexamethasone / (rb_fetal * v_blood_fetal)
     cf_dexamethasone <- fetus_dexamethasone / vfetus_tissue
 
     cp_betamethasone <- central_betamethasone / (rb * v_blood)
     ct1_betamethasone <- peripheral1_betamethasone / vp
     ct2_betamethasone <- peripheral2_betamethasone / vp2
     cpl_betamethasone <- placenta_betamethasone / v_placenta
-    cfp_betamethasone <- fetal_blood_betamethasone / (rb_fetal * vblood_fetal)
+    cfp_betamethasone <- fetal_blood_betamethasone / (rb_fetal * v_blood_fetal)
     cf_betamethasone <- fetus_betamethasone / vfetus_tissue
 
     # ---- Dexamethasone (Eqs. 1-6, 8-10) ----

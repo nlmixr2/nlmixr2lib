@@ -34,8 +34,6 @@ vanOs_2024_lefamulin_pk <- function() {
     "muscle_deep"
   )
   paper_specific_parameters <- c(
-    "lqmus",
-    "lqmus_deep",
     "lqsub",
     "lqsub_deep",
     "pbmax",
@@ -95,11 +93,11 @@ vanOs_2024_lefamulin_pk <- function() {
     # ---- Soft-tissue distribution (Table 1) --------------------------------
     lqsub <- log(2.16); label("Intercompartmental clearance central-subcutaneous ISF Qsub (L/h)")        # Table 1: Qsub 2.16, %RSE 15.6
     vsub <- fixed(2.29); label("Subcutaneous ISF volume Vsub (L)")                                        # Table 1: Vsub 2.29, fixed (physiological)
-    lqmus <- log(2.04); label("Intercompartmental clearance central-muscle ISF Qmus (L/h)")              # Table 1: Qmus 2.04, %RSE 20.5
+    lq_muscle <- log(2.04); label("Intercompartmental clearance central-muscle ISF Qmus (L/h)")              # Table 1: Qmus 2.04, %RSE 20.5
     v_muscle_interstitial <- fixed(3.91); label("Muscle ISF volume Vmus (L)")                                              # Table 1: Vmus 3.91, fixed (physiological)
     lqsub_deep <- log(0.623); label("Intercompartmental clearance subcutaneous ISF-deep tissue Qsub_p (L/h)") # Table 1: Qsub_p 0.623, %RSE 20.9
     vsub_deep <- 2.79; label("Deep subcutaneous tissue volume Vsub_p (L)")                                 # Table 1: Vsub_p 2.79, %RSE 22.8
-    lqmus_deep <- log(0.52); label("Intercompartmental clearance muscle ISF-deep tissue Qmus_p (L/h)")   # Table 1: Qmus_p 0.52, %RSE 41.3
+    lq_muscle_deep <- log(0.52); label("Intercompartmental clearance muscle ISF-deep tissue Qmus_p (L/h)")   # Table 1: Qmus_p 0.52, %RSE 41.3
     v_muscle_deep <- 1.80; label("Deep muscle tissue volume Vmus_p (L)")                                       # Table 1: Vmus_p 1.80, %RSE 30.7
 
     # ---- Inter-individual variability (Table 1, CV%) -----------------------
@@ -109,7 +107,7 @@ vanOs_2024_lefamulin_pk <- function() {
     etalvp ~ 0.102181; label("IIV on V2")                   # Table 1: IIV V2 32.8 %CV, %RSE 31.5
     etalq2 ~ 0.024350; label("IIV on Q3")                   # Table 1: IIV Q3 15.7 %CV, %RSE 31.9
     etalqsub_deep ~ 0.231191; label("IIV on Qsub_p")        # Table 1: IIV Qsub_p 51.0 %CV, %RSE 24.5
-    etalqmus_deep ~ 0.440534; label("IIV on Qmus_p")        # Table 1: IIV Qmus_p 74.4 %CV, %RSE 23.4
+    etalq_muscle_deep ~ 0.440534; label("IIV on Qmus_p")        # Table 1: IIV Qmus_p 74.4 %CV, %RSE 23.4
 
     # ---- Residual unexplained variability (Table 1) ------------------------
     propSd <- 0.0926; label("Proportional residual error on unbound plasma concentration (fraction)")      # Table 1: RUVplasma 9.26%, %RSE 7.6
@@ -126,9 +124,9 @@ vanOs_2024_lefamulin_pk <- function() {
     q2 <- exp(lq2 + etalq2)
     vp2 <- exp(lvp2)
     qsub_i <- exp(lqsub)
-    qmus_i <- exp(lqmus)
+    qmus_i <- exp(lq_muscle)
     qsub_deep <- exp(lqsub_deep + etalqsub_deep)
-    qmus_deep <- exp(lqmus_deep + etalqmus_deep)
+    q_muscle_deep <- exp(lq_muscle_deep + etalq_muscle_deep)
 
     # ---- Three-compartment plasma + two ISF tissues with deep compartments -
     # Supplement, Equations lefamulin PK model. Central/V1 is the unbound
@@ -142,8 +140,8 @@ vanOs_2024_lefamulin_pk <- function() {
       (qsub_i + qsub_deep) / vsub * subcutis + qsub_deep / vsub_deep * subcutis_deep
     d/dt(subcutis_deep) <- qsub_deep / vsub * subcutis - qsub_deep / vsub_deep * subcutis_deep
     d/dt(muscle) <- qmus_i / vc * central -
-      (qmus_i + qmus_deep) / v_muscle_interstitial * muscle + qmus_deep / v_muscle_deep * muscle_deep
-    d/dt(muscle_deep) <- qmus_deep / v_muscle_interstitial * muscle - qmus_deep / v_muscle_deep * muscle_deep
+      (qmus_i + q_muscle_deep) / v_muscle_interstitial * muscle + q_muscle_deep / v_muscle_deep * muscle_deep
+    d/dt(muscle_deep) <- q_muscle_deep / v_muscle_interstitial * muscle - q_muscle_deep / v_muscle_deep * muscle_deep
 
     # ---- Unbound site concentrations (mg/L) and total plasma output --------
     Cc <- central / vc

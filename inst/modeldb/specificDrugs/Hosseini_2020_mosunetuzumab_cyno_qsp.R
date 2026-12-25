@@ -248,15 +248,15 @@ Hosseini_2020_mosunetuzumab_cyno_qsp <- function() {
     v_spleen   <- fixed(7);        label("Spleen volume Vtissue (mL)")                                                     # Table S2 Vtissue = 7 mL (Cyno)
     ktrp_spl   <- fixed(500);      label("Spleen-to-PB baseline resting T-cell partition ratio KTrp (unitless)")           # Table S2 KTrp = 500 (Cyno; 1e9 / 2e6)
     kbp_spl    <- fixed(900);      label("Spleen-to-PB baseline B-cell partition ratio KBp (unitless)")                    # Table S2 KBp = 900 (Cyno; 9e8 / 1e6)
-    kp_drug_spl <- fixed(0.14);    label("Spleen-to-PB drug concentration partition coefficient Kp (unitless)")            # Table S2 Kp = 0.14 (Shah & Betts 2013)
+    pc_drug_spleen <- fixed(0.14);    label("Spleen-to-PB drug concentration partition coefficient Kp (unitless)")            # Table S2 Kp = 0.14 (Shah & Betts 2013)
     v_lymph_node       <- fixed(25);       label("Total lymph node volume Vtissue2 (mL)")                                          # Table S2 Vtissue2 = 25 mL (Cyno)
     ktrp_ln    <- fixed(500);      label("LN-to-PB baseline resting T-cell partition ratio KTrp2 (unitless)")              # Table S2 KTrp2 = 500 (Cyno; 1e9 / 2e6)
     kbp_ln     <- fixed(600);      label("LN-to-PB baseline B-cell partition ratio KBp2 (unitless)")                       # Table S2 KBp2 = 600 (Cyno; 6e8 / 1e6)
-    kp_drug_ln <- fixed(0.07);     label("LN-to-PB drug concentration partition coefficient Kp2 (unitless)")               # Table S2 Kp2 = 0.07 (Shah & Betts 2013)
+    pc_drug_lymph_node <- fixed(0.07);     label("LN-to-PB drug concentration partition coefficient Kp2 (unitless)")               # Table S2 Kp2 = 0.07 (Shah & Betts 2013)
     v_bone_marrow       <- fixed(50);       label("Bone marrow volume Vtissue3 (mL)")                                               # Table S2 Vtissue3 = 50 mL (Cyno)
     ktrp_bm    <- fixed(50);       label("BM-to-PB baseline resting T-cell partition ratio KTrp3 (unitless)")              # Table S2 KTrp3 = 50 (Cyno; 1e8 / 2e6)
     kbp_bm     <- fixed(60);       label("BM-to-PB baseline CD19+CD20+ B-cell partition ratio KBp3 (unitless)")            # Table S2 KBp3 = 60 (Cyno; 6e7 / 1e6)
-    kp_drug_bm <- fixed(0.07);     label("BM-to-PB drug concentration partition coefficient Kp3 (unitless)")               # Table S2 Kp3 = 0.07 (Shah & Betts 2013)
+    pc_drug_bone_marrow <- fixed(0.07);     label("BM-to-PB drug concentration partition coefficient Kp3 (unitless)")               # Table S2 Kp3 = 0.07 (Shah & Betts 2013)
     k_bmat_ratio   <- fixed(0.25); label("Ratio of B-cell apoptosis rate to pro-B maturation rate kBmat_kBapop_ratio (unitless)") # Table S2 kBmat_kBapop_ratio = 0.25 (kBmat = kBapop / 0.25)
     b19no20_ratio  <- fixed(0.25); label("BM CD19+CD20- pro-B to CD19+CD20+ B-cell baseline ratio B19no20_B1920_ratio (unitless)") # Table S2 B19no20_B1920_ratio = 0.25
 
@@ -283,16 +283,16 @@ Hosseini_2020_mosunetuzumab_cyno_qsp <- function() {
     # Mosunetuzumab: amounts in ug/kg, volumes in mL/kg -> ug/mL (*1000 -> ng/mL)
     Cc           <- central / vc
     c_tdb_pb     <- max(Cc, 0) * 1000
-    c_tdb_spl    <- kp_drug_spl * c_tdb_pb
-    c_tdb_ln     <- kp_drug_ln * c_tdb_pb
-    c_tdb_bm     <- kp_drug_bm * c_tdb_pb
+    c_tdb_spl    <- pc_drug_spleen * c_tdb_pb
+    c_tdb_ln     <- pc_drug_lymph_node * c_tdb_pb
+    c_tdb_bm     <- pc_drug_bone_marrow * c_tdb_pb
 
     # Blinatumomab: amount in ug/m^2, volume in mL/m^2 -> *1000 gives ng/mL
     Cc_blin      <- central_blin / vz_blin * 1000
     c_blin_pb    <- max(Cc_blin, 0)
-    c_blin_spl   <- kp_drug_spl * c_blin_pb
-    c_blin_ln    <- kp_drug_ln * c_blin_pb
-    c_blin_bm    <- kp_drug_bm * c_blin_pb
+    c_blin_spl   <- pc_drug_spleen * c_blin_pb
+    c_blin_ln    <- pc_drug_lymph_node * c_blin_pb
+    c_blin_bm    <- pc_drug_bone_marrow * c_blin_pb
 
     # 3. Cell densities (cells/mL) and ratios
     b_pb_perml      <- b_pb / v_pb

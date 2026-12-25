@@ -109,7 +109,7 @@ Hirasawa_2022_guanidinosuccinicAcid_rat_pbpk <- function() {
     # ---- Drug-specific CNS parameters ----
     # Table 2 reports a negative estimate: a net influx from plasma directly
     # into the subarachnoid space. Kept as published.
-    q_sas <- -0.411 / 1000; label("Transfer clearance from SAS to plasma, sasQCSF (mL/min)")  # Table 2: -0.411 uL/min
+    q_subarachnoid_space <- -0.411 / 1000; label("Transfer clearance from SAS to plasma, sasQCSF (mL/min)")  # Table 2: -0.411 uL/min
     cf_ppa <- 0.000239; label("Correction factor on paracellular permeability, CFPPA (unitless)")  # Table 2: 0.000239
 
     # ---- Choroid-plexus microvessels: Section 2.7 ----
@@ -192,7 +192,7 @@ Hirasawa_2022_guanidinosuccinicAcid_rat_pbpk <- function() {
     # efflux factor with influx = 1, and vice versa. This sequential solution
     # is algebraically identical to the closed forms of the Supplementary
     # Equations (the vignette checks the two agree).
-    ss_sas <- q_csf_cis_d * kpuu_cisterna_magna / (Q_CSF_cis_U + q_sas)
+    ss_sas <- q_csf_cis_d * kpuu_cisterna_magna / (Q_CSF_cis_U + q_subarachnoid_space)
     ss_tfv <- ((Q_CSF_ven_U + q_csf_cis_d) * kpuu_cisterna_magna - Q_CSF_cis_U * ss_sas) / q_csf_ven_d
     ss_mv <- 1 - q_ecf * kpuu_ecf / q_brain
     ss_cp <- 1 + (q_ecf * kpuu_ecf - q_csf_ven_d * ss_tfv + Q_CSF_ven_U * kpuu_cisterna_magna) / q_cpbf
@@ -251,7 +251,7 @@ Hirasawa_2022_guanidinosuccinicAcid_rat_pbpk <- function() {
     d/dt(central) <- -cl * C_PL -
       q * (C_PL - C_P1) -
       q_brain * (C_PL - C_MV) - q_cpbf * (C_PL - C_CP) +
-      q_sas * C_SAS
+      q_subarachnoid_space * C_SAS
     d/dt(peripheral1) <- q * (C_PL - C_P1)
 
     # ---- 9. CNS (Figure 1B) ----
@@ -270,7 +270,7 @@ Hirasawa_2022_guanidinosuccinicAcid_rat_pbpk <- function() {
       (Q_CSF_ven_U + q_csf_ven_d) * C_TFV + Q_CSF_ven_U * C_CM
     d/dt(brain_csf_cm) <- q_csf_ven_d * C_TFV - (Q_CSF_ven_U + q_csf_cis_d) * C_CM +
       Q_CSF_cis_U * C_SAS
-    d/dt(brain_csf_sas) <- q_csf_cis_d * C_CM - (Q_CSF_cis_U + q_sas) * C_SAS
+    d/dt(brain_csf_sas) <- q_csf_cis_d * C_CM - (Q_CSF_cis_U + q_subarachnoid_space) * C_SAS
 
     # ---- 10. Observations ----
     # Cc is the unbound plasma concentration (Table S1 models are fitted to

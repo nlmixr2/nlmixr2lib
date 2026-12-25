@@ -127,7 +127,7 @@ which agree with each other.
 | `apc_ln0` | 1e6 cells | Species.csv `APC_ln` initial state |
 | `kpro_tc_ln` (Pro_Tc_ln) | 1.5 1/day | Parameters.csv `Pro_Tc_ln`; Assignments.csv A21 |
 | `kdeath_tc_ln`, `kdeath_tc_tme` | 0.0014 1/day | Parameters.csv `beta_Tc_ln`, `beta_Tc_tme` |
-| `qc` (Q), `vplasma` (P) | 4730 L/day, 5 L | Parameters.csv `Q`, `P`; Assignments.csv A15 |
+| `qc` (Q), `v_plasma_t_cell_trafficking` (P) | 4730 L/day, 5 L | Parameters.csv `Q`, `P`; Assignments.csv A15 |
 | `tc_ln0` | 137554.400017073 cells | Species.csv `Tc_ln` initial state |
 | `tumor_max`, `tc_max`, `apc_max` | derived | Assignments.csv A22-A27 |
 | Initial states of `tumor`, `capacity`, `tc_tme`, `apc_tme` | derived from `TUM_VOL` | Assignments.csv A4, A8, A10; initialiseQSP.R |

@@ -79,7 +79,7 @@ The per-parameter origin is recorded as an in-file comment next to each
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `lv_brain_csf_sas_spinal` (V1) | log(8) mL, fixed | Table S1 |
+| `lv_csf_spinal` (V1) | log(8) mL, fixed | Table S1 |
 | `lv_spinal_cord` (V2) | log(8) mL, fixed | Table S1 |
 | `lv_brain_csf` (V3) | log(3) mL, fixed | Table S1 |
 | `lv_brain` (V4) | log(65) mL, fixed | Table S1 |

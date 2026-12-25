@@ -39,10 +39,7 @@ Wen_2025_salbutamol_rat_pbpk <- function() {
   # sub-compartments of each airway generation are the epithelial lining fluid
   # (elf_NN), the epithelium (epi_NN) and the subepithelium (sub_NN) of Wen 2025
   # Figure 1b. Generations 01-16 are tracheobronchial, 17-24 alveolar.
-  paper_specific_parameters <- c(
-    "fqbr",
-    "lfuelf"
-  )
+  paper_specific_parameters <- c("lfuelf")
 
   compartmentData <- list(
     elf_01 = list(analyte = "salbutamol", units = "nmol", specimen = "epithelial lining fluid", verified = TRUE), # generation 1 (tracheobronchial)
@@ -190,7 +187,7 @@ Wen_2025_salbutamol_rat_pbpk <- function() {
     # Fixed rat physiology (Appendix S1 section 3.1).
     # ------------------------------------------------------------------
     lqcopkg    <- fixed(log(20.77));    label("Cardiac output per kg body weight (L/h/kg)")           # Appendix S1 section 3.1
-    fqbr       <- fixed(0.02);          label("Bronchial fraction of cardiac output (unitless)")      # Appendix S1 section 3.1
+    fq_brain       <- fixed(0.02);          label("Bronchial fraction of cardiac output (unitless)")      # Appendix S1 section 3.1
     lfvol_lung  <- fixed(log(0.004126)); label("Total lung volume per kg body weight (L/kg)")          # Appendix S1 section 3.1
 
     # ------------------------------------------------------------------
@@ -232,7 +229,7 @@ Wen_2025_salbutamol_rat_pbpk <- function() {
 
     # Rat physiology scaled to body weight (Appendix S1 section 3.1).
     qco   <- exp(lqcopkg) * WT      # L/h, cardiac output, perfuses the alveolar region
-    qbr   <- fqbr * qco             # L/h, bronchial flow, perfuses the tracheobronchial region
+    qbr   <- fq_brain * qco             # L/h, bronchial flow, perfuses the tracheobronchial region
     vlung <- exp(lfvol_lung) * WT    # L, total lung volume
 
     # Subepithelial volume is whatever total lung volume is left after the

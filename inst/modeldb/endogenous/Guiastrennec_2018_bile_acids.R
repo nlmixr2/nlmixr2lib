@@ -204,7 +204,7 @@ Guiastrennec_2018_bile_acids <- function() {
     label("Age effect on Slopeefat; from 64 y (1/year)") # Table 2: Age-Slopeefat = -2.50 %/year; Eq. 5
     e_dis_diab_slope_efat <- -0.329
     label("Type 2 diabetes effect on Slopeefat (fraction)") # Table 2: T2D-Slopeefat = -32.9%; Eq. 5
-    pfat <- fixed(1)
+    potency_fat <- fixed(1)
     label("Potency of fat on gallbladder emptying; fat equivalents per g (unitless)") # Table 2: Pfat = 100% fixed
     pcarb <- 0.0574
     label("Potency of carbohydrate on gallbladder emptying; fat equivalents per g (unitless)") # Table 2: Pcarb = 5.74%
@@ -280,7 +280,7 @@ Guiastrennec_2018_bile_acids <- function() {
     # Test-drink composition: energy (Table 1 footnote: 4 kcal/g carbohydrate
     # and protein, 9 kcal/g fat) and fat-equivalent amount (Eq. 1).
     kcal_drink <- 4 * DOSE_CARB_G + 4 * DOSE_PROT_G + 9 * DOSE_FAT_G
-    efat_drink <- pfat * DOSE_FAT_G + pprot * DOSE_PROT_G + pcarb * DOSE_CARB_G
+    efat_drink <- potency_fat * DOSE_FAT_G + pprot * DOSE_PROT_G + pcarb * DOSE_CARB_G
 
     # Gastric emptying (Guiastrennec 2016)
     kg0 <- exp(lkg0 + etalkg0)

@@ -89,10 +89,10 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     # ------------------------------------------------------------------
     bw         <- fixed(2.5)      ; label("Body weight (kg)")                                          # Table S2 'Body weight'; deposited file BW = 2.5
     qcc        <- fixed(15.96)    ; label("Cardiac output coefficient (L/h/kg^0.75)")                   # Table S2 'Cardiac blood output' (Brown 1997; Davies and Morris 1993)
-    fqliver    <- fixed(0.1245)   ; label("Fraction of cardiac output to liver (unitless)")             # Table S2 'Fractional liver blood flow'
-    fqkidney   <- fixed(0.151)    ; label("Fraction of cardiac output to kidney (unitless)")            # Table S2 'Fractional kidney blood flow'
-    fqfat      <- fixed(0.0604)   ; label("Fraction of cardiac output to fat (unitless)")               # deposited file FQfat = 0.0604 (Table S2 rounds to 0.06)
-    fqgut      <- fixed(0.2094)   ; label("Fraction of cardiac output to gut (unitless)")               # deposited file FQgut = 0.2094 (Table S2 rounds to 0.209)
+    fq_liver    <- fixed(0.1245)   ; label("Fraction of cardiac output to liver (unitless)")             # Table S2 'Fractional liver blood flow'
+    fq_kidney   <- fixed(0.151)    ; label("Fraction of cardiac output to kidney (unitless)")            # Table S2 'Fractional kidney blood flow'
+    fq_fat      <- fixed(0.0604)   ; label("Fraction of cardiac output to fat (unitless)")               # deposited file FQfat = 0.0604 (Table S2 rounds to 0.06)
+    fq_gut      <- fixed(0.2094)   ; label("Fraction of cardiac output to gut (unitless)")               # deposited file FQgut = 0.2094 (Table S2 rounds to 0.209)
     fvol_liver     <- fixed(0.04)     ; label("Liver volume as a fraction of body weight (unitless)")       # Table S2 'Fractional liver volume'
     fvol_kidney    <- fixed(0.006)    ; label("Kidney volume as a fraction of body weight (unitless)")      # Table S2 'Fractional kidney volume'
     ffiltrate  <- fixed(0.0006)   ; label("Tubular filtrate volume as a fraction of body weight (unitless)")  # Table S2 'Fractional filtrate volume' (10% of kidney volume)
@@ -171,10 +171,10 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     #    model file, so HCT is NOT used and is not declared in ini().
     # ================================================================
     qc_plasma <- qcc * bw^0.75
-    q_liver   <- fqliver  * qc_plasma
-    q_gut     <- fqgut    * qc_plasma
-    q_kidney  <- fqkidney * qc_plasma
-    q_fat     <- fqfat    * qc_plasma
+    q_liver   <- fq_liver  * qc_plasma
+    q_gut     <- fq_gut    * qc_plasma
+    q_kidney  <- fq_kidney * qc_plasma
+    q_fat     <- fq_fat    * qc_plasma
     # Rest-of-body flow closes the circulation by subtraction (Methods 2.1).
     q_rest    <- qc_plasma - (q_liver + q_kidney + q_fat + q_gut)
 

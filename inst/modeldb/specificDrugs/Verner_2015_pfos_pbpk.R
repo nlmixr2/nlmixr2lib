@@ -67,6 +67,7 @@ Verner_2015_pfos_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "half_life_yr",
+    "shift_mammary_growth",
     "tm_per_kg"
   )
 
@@ -223,9 +224,9 @@ Verner_2015_pfos_pbpk <- function() {
     v_pla_a          <- fixed(0.85)     ; label("Placenta growth curve, amplitude (L)")                            # acslX VPla_av, 0.85
     v_pla_b          <- fixed(9.434)    ; label("Placenta growth curve, displacement (unitless)")                             # acslX VPla_av, 9.434
     v_pla_c          <- fixed(5.23e-4)  ; label("Placenta growth curve, rate (1/h)")                               # acslX VPla_av, 5.23e-4
-    v_mam_a          <- fixed(0.0065)   ; label("Mammary growth curve, amplitude; fraction of pre-pregnancy body weight (fraction)")  # acslX VMam, 0.0065
-    v_mam_b          <- fixed(7.444868477) ; label("Mammary growth curve, displacement (unitless)")                           # acslX VMam, 7.444868477
-    v_mam_c          <- fixed(0.000678) ; label("Mammary growth curve, rate (1/h)")                                # acslX VMam, 0.000678
+    amp_mammary_growth          <- fixed(0.0065)   ; label("Mammary growth curve, amplitude; fraction of pre-pregnancy body weight (fraction)")  # acslX VMam, 0.0065
+    shift_mammary_growth          <- fixed(7.444868477) ; label("Mammary growth curve, displacement (unitless)")                           # acslX VMam, 7.444868477
+    kgrow_mammary          <- fixed(0.000678) ; label("Mammary growth curve, rate (1/h)")                                # acslX VMam, 0.000678
     v_fat_a          <- fixed(0.09)     ; label("Fat growth curve, amplitude; fraction of pre-pregnancy body weight (fraction)")      # acslX VFat, 0.09
     v_fat_b          <- fixed(12.90995862) ; label("Fat growth curve, displacement (unitless)")                               # acslX VFat, 12.90995862
     v_fat_c          <- fixed(0.000797) ; label("Fat growth curve, rate (1/h)")                                    # acslX VFat, 0.000797
@@ -484,7 +485,7 @@ Verner_2015_pfos_pbpk <- function() {
     v_rest <- f_perfused * WT - v_liver - v_kidney - v_filtrate - v_gut -
               v_plasma_0 - v_skin - v_mammary_0 - v_fat_0
 
-    v_mammary <- WT * (fvol_mammary + v_mam_a * exp(-v_mam_b * exp(-v_mam_c * time)))
+    v_mammary <- WT * (fvol_mammary + amp_mammary_growth * exp(-shift_mammary_growth * exp(-kgrow_mammary * time)))
     v_fat     <- WT * (fvol_fat     + v_fat_a * exp(-v_fat_b * exp(-v_fat_c * time)))
 
     bw        <- WT + (v_fat - v_fat_0) + (v_mammary - v_mammary_0) +

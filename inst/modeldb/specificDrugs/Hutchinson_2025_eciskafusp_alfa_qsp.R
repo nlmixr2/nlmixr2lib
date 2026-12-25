@@ -82,9 +82,7 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     "rnk_blood_ipc",
     "rnk_tum_ipc",
     "rpi",
-    "rpp",
-    "vblood",
-    "vtum"
+    "rpp"
   )
 
   compartmentData <- list(
@@ -153,7 +151,7 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     label("On-rate of IL-2v binding (1/nM/s)")
     av <- c(0, 0.0139) # Table S2: Av = 0.0139 (unitless), 'Fit using in-vitro data'
     label("Geometric avidity modulation factor (unitless)")
-    vblood <- c(0, 2.39) # Table S2: Vblood = 2.39 L, 'Fit using clinical data'
+    v_blood <- c(0, 2.39) # Table S2: Vblood = 2.39 L, 'Fit using clinical data'
     label("Volume of distribution in blood (L)")
     lkel <- log(0.0197) # Table S2: kel = 0.0197 1/h, 'Fit using clinical data'
     label("First-order elimination rate (1/h)")
@@ -206,7 +204,7 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     label("Recycling multiplier of internalized PD-1 receptors (unitless)")
 
     # ================= Fixed tumour-uptake parameters (Table S2) =================
-    vtum <- fixed(0.2) # Table S2: Vtum = 0.2 L, 'Assumed'
+    v_tumor <- fixed(0.2) # Table S2: Vtum = 0.2 L, 'Assumed'
     label("Volume of distribution in tumour (L)")
     kinup <- fixed(0.0032) # Table S2: kinup = 0.0032 1/h, source '[2]'
     label("Tumour uptake rate in (1/h)")
@@ -268,7 +266,7 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
 
     # Dose (nmol) enters blood as a molar concentration: f = 1/Vblood turns a
     # molar dose amount into the nM increment of the free-drug state.
-    f(ab_blood) <- 1 / vblood
+    f(ab_blood) <- 1 / v_blood
 
     # =========================== BLOOD ===========================
     # Free-drug binding fluxes (negative = drug consumed) for each population,
@@ -280,7 +278,7 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     # Free drug in blood: elimination (Eq. 21) + binding + tumour exchange
     # (Eq. 27). T-cell and NK-cell binding both draw on the shared free drug.
     d/dt(ab_blood) <- -kel * ab_blood + bAb_bt + bAb_bn -
-      kinup * ab_blood + (vtum / vblood) * koutup * ab_tumour
+      kinup * ab_blood + (v_tumor / v_blood) * koutup * ab_tumour
 
     # Blood T-cell receptor module: binding (Eqs. 14-20) + TMDD (Eqs. 22-26).
     d/dt(rp_tcell_blood) <-
@@ -330,7 +328,7 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
 
     # Free drug in tumour (Eq. 28): binding + exchange with blood.
     d/dt(ab_tumour) <- bAb_tt + bAb_tn +
-      (vblood / vtum) * kinup * ab_blood - koutup * ab_tumour
+      (v_blood / v_tumor) * kinup * ab_blood - koutup * ab_tumour
 
     d/dt(rp_tcell_tumour) <-
       (-2 * konPh * ab_tumour * rp_tcell_tumour + koffPh * xp_tcell_tumour -

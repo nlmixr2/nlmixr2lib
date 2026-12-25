@@ -508,7 +508,7 @@ stopifnot(max(abs(pd1_tot / pd1_0 - 1)) < 1e-4)
   "log normal [a, b]" or "log unif [a, b]" without stating whether `a` is a
   mean or a median or what `b` scales, and the figures have no summary
   statistics to compare with, so the population is not regenerated here.
-* **Units printed in S2 Table.** `q_P_durv`, `q_T_durv`, `q_LN_durv` and
+* **Units printed in S2 Table.** `q_P_durv`, `q_T_durv`, `q_lymph_node_durv` and
   `k_cl_durv` are printed in 1/second, which is inconsistent with their rate
   laws; the SBML-deposit units (as in Wang 2020) are used. Durvalumab is not
   dosed. S1 Table prints the initial lymph-node IL-2 and antigen

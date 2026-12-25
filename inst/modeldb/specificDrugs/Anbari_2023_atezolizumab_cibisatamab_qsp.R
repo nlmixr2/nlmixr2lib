@@ -56,7 +56,6 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     "n_cea_cd3",
     "sa_cell",
     "vol_v_c",
-    "vol_v_ln",
     "vol_v_p"
   )
 
@@ -88,7 +87,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     vol_tcesyn_t0_c1 <- fixed(7.56e-09); label("Capacity of compartment TCEsyn_T0_C1 (dm^2)")  # Table S2 (TCEsyn_T0_C1 = 75.6 micrometer^2)
     vol_tcesyn_t1_c1 <- fixed(7.56e-09); label("Capacity of compartment TCEsyn_T1_C1 (dm^2)")  # Table S2 (TCEsyn_T1_C1 = 75.6 micrometer^2)
     vol_v_c <- fixed(5); label("Capacity of compartment V_C (L)")  # Table S2 (V_C = 5 liter)
-    vol_v_ln <- fixed(0.001112647398); label("Capacity of compartment V_LN (L)")  # Table S2 (V_LN = 1112.6473981 millimeter^3)
+    v_lymph_node_compartment <- fixed(0.001112647398); label("Capacity of compartment V_LN (L)")  # Table S2 (V_LN = 1112.6473981 millimeter^3)
     vol_v_p <- fixed(60); label("Capacity of compartment V_P (L)")  # Table S2 (V_P = 60 liter)
     vol_v_e <- fixed(4e-16); label("Capacity of compartment V_e (L)")  # Table S2 (V_e = 4e-16 litre)
     vol_syn_t_apc <- fixed(3.78e-09); label("Capacity of compartment syn_T_APC (dm^2)")  # Table S2 (syn_T_APC = 37.8 micrometer^2)
@@ -114,9 +113,9 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
 
     # ---- Self-antigen-specific (Treg / T0) T cell module ----
     n_t0_clones <- fixed(63); label("Number of T cell clones (estimated) (unitless)")  # Table S4 (n_T0_clones = 63 dimensionless)
-    q_nT0_LN_in <- fixed(0.1); label("Rate of naive T cell transport into the LN  calculated based on the... (1/day)")  # Table S4 (q_nT0_LN_in = 0.1 1/day)
-    q_T0_LN_out <- fixed(24); label("Rate of activated T cell transport out of the LN (De Boer and Perelson... (1/day)")  # Table S4 (q_T0_LN_out = 24 1/day)
-    q_nT0_LN_out <- fixed(2.88); label("Rate of naive T cell transport out of the LN (Mandl 2012, PMID: 23071319) (1/day)")  # Table S4 (q_nT0_LN_out = 2.88 1/day)
+    k_naive_t0_lymph_node_in <- fixed(0.1); label("Rate of naive T cell transport into the LN  calculated based on the... (1/day)")  # Table S4 (q_nT0_LN_in = 0.1 1/day)
+    k_t0_lymph_node_out <- fixed(24); label("Rate of activated T cell transport out of the LN (De Boer and Perelson... (1/day)")  # Table S4 (q_T0_LN_out = 24 1/day)
+    k_naive_t0_lymph_node_out <- fixed(2.88); label("Rate of naive T cell transport out of the LN (Mandl 2012, PMID: 23071319) (1/day)")  # Table S4 (q_nT0_LN_out = 2.88 1/day)
     k_t0_act <- fixed(5); label("T0 activation rate (De Boer and Perelson 1995, PMID: 7475092... (1/day)")  # Table S4 (k_T0_act = 5 1/day)
     k_t0_pro <- fixed(1); label("T0 proliferation rate (Marchingo 2014, PMID: 25430770) (1/day)")  # Table S4 (k_T0_pro = 1 1/day)
     k_t0_death <- fixed(0.01); label("T0 death rate (De Boer and Perelson 1995, PMID: 7475092) (1/day)")  # Table S4 (k_T0_death = 0.01 1/day)
@@ -125,7 +124,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     q_T0_T_in <- fixed(83.52); label("rate of T0 transport into the tumor compartment calculated based on T cell... (1/(L*day))")  # Table S4 (q_T0_T_in = 5.8e-05 1/(centimeter^3*minute))
     q_nT0_P_in <- fixed(254.016); label("rate of nT0 transport into the peripheral compartment calculated based on T... (1/day)")  # Table S4 (q_nT0_P_in = 0.1764 1/minute)
     q_nT0_P_out <- fixed(5.1); label("rate of nT0 transport out of the peripheral compartment  calculated based... (1/day)")  # Table S4 (q_nT0_P_out = 5.1 1/day)
-    q_nt0_thym <- fixed(70000000); label("Thymic output of nT0 (Bains 2009, PMID: 19179300; Yeh 2017, PMID: 28912973) (cell/day)")  # Table S4 (Q_nT0_thym = 70000000 cell/day)
+    kin_naive_t0_thymus <- fixed(70000000); label("Thymic output of nT0 (Bains 2009, PMID: 19179300; Yeh 2017, PMID: 28912973) (cell/day)")  # Table S4 (Q_nT0_thym = 70000000 cell/day)
     k_nt0_pro <- fixed(320000000); label("rate of nT0 proliferation (Braber 2012, PMID: 22365666) (cell/day)")  # Table S4 (k_nT0_pro = 320000000 cell/day)
     km_nt0_pro <- fixed(1000000000); label("half-maximal peripheral proliferation of of nT0 (Braber 2012, PMID:... (cell)")  # Table S4 (K_nT0_pro = 1000000000 cell)
     k_nt0_death <- fixed(0.002); label("rate of nT0 death (Braber 2012, PMID: 22365666) (1/day)")  # Table S4 (k_nT0_death = 0.002 1/day)
@@ -143,9 +142,9 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     # ---- IL-2, generation-number and CD8 (T1) T cell module ----
     div_t1 <- fixed(1110000); label("T Cell Diversity (Robins 2009, PMID: 19706884) (unitless)")  # Table S4 (div_T1 = 1110000 dimensionless)
     n_t1_clones <- fixed(63); label("Number of T cell clones (Li 2016, PMID: 27240091) (unitless)")  # Table S4 (n_T1_clones = 63 dimensionless)
-    q_nT1_LN_in <- fixed(0.076); label("Rate of naive T cell transport into the LN  calculated based on the... (1/day)")  # Table S4 (q_nT1_LN_in = 0.076 1/day)
-    q_T1_LN_out <- fixed(24); label("Rate of activated T cell transport out of the LN (De Boer and Perelson... (1/day)")  # Table S4 (q_T1_LN_out = 24 1/day)
-    q_nT1_LN_out <- fixed(1.8); label("Rate of naive T cell transport out of the LN (Mandl 2012, PMID: 23071319) (1/day)")  # Table S4 (q_nT1_LN_out = 1.8 1/day)
+    k_naive_t1_lymph_node_in <- fixed(0.076); label("Rate of naive T cell transport into the LN  calculated based on the... (1/day)")  # Table S4 (q_nT1_LN_in = 0.076 1/day)
+    k_t1_lymph_node_out <- fixed(24); label("Rate of activated T cell transport out of the LN (De Boer and Perelson... (1/day)")  # Table S4 (q_T1_LN_out = 24 1/day)
+    k_naive_t1_lymph_node_out <- fixed(1.8); label("Rate of naive T cell transport out of the LN (Mandl 2012, PMID: 23071319) (1/day)")  # Table S4 (q_nT1_LN_out = 1.8 1/day)
     k_t1_act <- fixed(23); label("T1 activation rate (De Boer and Perelson 1995, PMID: 7475092... (1/day)")  # Table S4 (k_T1_act = 23 1/day)
     k_t1_pro <- fixed(1); label("T1 proliferation rate (Marchingo 2014, PMID: 25430770) (1/day)")  # Table S4 (k_T1_pro = 1 1/day)
     k_t1_death <- fixed(0.01); label("T1 death rate (De Boer and Perelson 1995, PMID: 7475092) (1/day)")  # Table S4 (k_T1_death = 0.01 1/day)
@@ -154,7 +153,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     q_T1_T_in <- fixed(83.52); label("rate of T1 transport into the tumor compartment calculated based on T cell... (1/(L*day))")  # Table S4 (q_T1_T_in = 5.8e-05 1/(centimeter^3*minute))
     q_nT1_P_in <- fixed(254.016); label("rate of nT1 transport into the peripheral compartment calculated based on T... (1/day)")  # Table S4 (q_nT1_P_in = 0.1764 1/minute)
     q_nT1_P_out <- fixed(5.1); label("rate of nT1 transport out of the peripheral compartment  calculated based... (1/day)")  # Table S4 (q_nT1_P_out = 5.1 1/day)
-    q_nt1_thym <- fixed(35000000); label("Thymic output of nT1 (Bains 2009, PMID: 19179300; Ye 2002, PMID: 11994448) (cell/day)")  # Table S4 (Q_nT1_thym = 35000000 cell/day)
+    kin_naive_t1_thymus <- fixed(35000000); label("Thymic output of nT1 (Bains 2009, PMID: 19179300; Ye 2002, PMID: 11994448) (cell/day)")  # Table S4 (Q_nT1_thym = 35000000 cell/day)
     k_nt1_pro <- fixed(320000000); label("rate of nT1 proliferation (Braber 2012, PMID: 22365666) (cell/day)")  # Table S4 (k_nT1_pro = 320000000 cell/day)
     km_nt1_pro <- fixed(1000000000); label("half-maximal peripheral proliferation of of nT1 (Braber 2012, PMID:... (cell)")  # Table S4 (K_nT1_pro = 1000000000 cell)
     k_nt1_death <- fixed(0.002); label("rate of nT1 death (Braber 2012, PMID: 22365666) (1/day)")  # Table S4 (k_nT1_death = 0.002 1/day)
@@ -219,7 +218,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     kon_pd1_pdl1 <- fixed(504000000); label("kon of PD1-PDL1 binding kon for PD1-PDL1 (Cheng 2013, PMID: 23417675) (1/(nM*dm*day))")  # Table S4 (kon_PD1_PDL1 = 0.05833333333 1/(micromolarity*nanometer*second))
     q_P_atezo <- fixed(0.75168); label("Volumetric flow rate of atezo between central and peripheral compartment... (L/day)")  # Table S4 (q_P_atezo = 8.7e-06 lits/second)
     q_T_atezo <- fixed(0.00736128); label("Volumetric flow rate of atezo between central and tumor compartment (Wang... (L/day)")  # Table S4 (q_T_atezo = 8.52e-05 milliliter/second)
-    q_LN_atezo <- fixed(0.0002808); label("Volumetric flow rate of atezo between central and TDLN compartment (Meijer... (L/day)")  # Table S4 (q_LN_atezo = 3.25e-06 milliliter/second)
+    q_lymph_node_atezo <- fixed(0.0002808); label("Volumetric flow rate of atezo between central and TDLN compartment (Meijer... (L/day)")  # Table S4 (q_LN_atezo = 3.25e-06 milliliter/second)
     q_LD_atezo <- fixed(2.16); label("Rate of lymphatic drainage of atezo from TDLN to central compartment (Zhu... (1/day)")  # Table S4 (q_LD_atezo = 0.0015 1/minute)
     gamma_c_atezo <- fixed(0.61); label("Volume fraction of interstitial space available to atezo in central... (unitless)")  # Table S4 (gamma_C_atezo = 0.61 dimensionless)
     gamma_p_atezo <- fixed(0.068); label("Volume fraction of interstitial space available to atezo in peripheral... (unitless)")  # Table S4 (gamma_P_atezo = 0.068 dimensionless)
@@ -275,7 +274,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     # ---- Cibisatamab PK and TCE (CEA / CD3) binding module ----
     q_P_cibis <- fixed(2.38032e-05); label("Volumetric flow rate of cibis between central and peripheral compartment... (L/day)")  # Table S4 (q_P_cibis = 2.755e-07 milliliter/second)
     q_T_cibis <- fixed(0.736128); label("Volumetric flow rate of cibis between central and tumor compartment (Wang... (1/day)")  # Table S4 (q_T_cibis = 8.52e-06 1/second)
-    q_LN_cibis <- fixed(2.38032e-05); label("Volumetric flow rate of cibis between central and TDLN compartment (Padera... (L/day)")  # Table S4 (q_LN_cibis = 2.755e-07 milliliter/second)
+    q_lymph_node_cibis <- fixed(2.38032e-05); label("Volumetric flow rate of cibis between central and TDLN compartment (Padera... (L/day)")  # Table S4 (q_LN_cibis = 2.755e-07 milliliter/second)
     q_LD_cibis <- fixed(2.16); label("Rate of lymphatic drainage of cibis from TDLN to central compartment (Zhu... (1/day)")  # Table S4 (q_LD_cibis = 0.0015 1/minute)
     gamma_c_cibis <- fixed(0.46); label("Volume fraction of interstitial space available to cibis in central... (unitless)")  # Table S4 (gamma_C_cibis = 0.46 dimensionless)
     gamma_p_cibis <- fixed(0.067); label("Volume fraction of interstitial space available to cibis in peripheral... (unitless)")  # Table S4 (gamma_P_cibis = 0.067 dimensionless)
@@ -348,7 +347,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     # in such a sum in a mechanistic rate law is aliased here first.
     m_V_C <- vol_v_c
     m_V_P <- vol_v_p
-    m_V_LN <- vol_v_ln
+    m_V_LN <- v_lymph_node_compartment
     m_V_e <- vol_v_e
     m_A_e <- vol_a_e
     m_A_s <- vol_a_s
@@ -487,7 +486,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v5 <- (a_k_C1_death*x_V_T_C1)   # R5 Cancer cell death
     v6 <- ((k_c2_growth*x_V_T_C2)*(1-(C_total/c_max)))   # R6 Cancer cell growth (Logistic model based on Komarova and r
     v7 <- (a_k_C2_death*x_V_T_C2)   # R7 Cancer cell death
-    v8 <- (q_nt0_thym/div_t0)   # R8 Thymic output of naive T cell to blood
+    v8 <- (kin_naive_t0_thymus/div_t0)   # R8 Thymic output of naive T cell to blood
     v9 <- (((k_nt0_pro/div_t0)*x_V_P_nT0)/((km_nt0_pro/div_t0)+x_V_P_nT0))   # R9 Naive T cell proliferation in the peripheral compartment
     v10 <- (((k_nt0_pro/div_t0)*x_V_LN_nT0)/((km_nt0_pro/div_t0)+x_V_LN_nT0))   # R10 Naive T cell proliferation in the TDLN compartment
     v11 <- (k_nt0_death*x_V_P_nT0)   # R11 Naive T cell death in the peripheral compartment
@@ -496,8 +495,8 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v14 <- (k_nt0_death*x_V_T_nT0)   # R14 Naive T cell death in the tumor compartment
     v15 <- (q_nT0_P_in*x_V_C_nT0)   # R15 Naive T cell entry into the peripheral compartment
     v16 <- (q_nT0_P_out*x_V_P_nT0)   # R16 Naive T cell exit from the peripheral compartment
-    v17 <- (q_nT0_LN_in*x_V_C_nT0)   # R17 Naive T cell entry into the lymph node
-    v18 <- (q_nT0_LN_out*x_V_LN_nT0)   # R18 Naive T cell exit from the lymph node
+    v17 <- (k_naive_t0_lymph_node_in*x_V_C_nT0)   # R17 Naive T cell entry into the lymph node
+    v18 <- (k_naive_t0_lymph_node_out*x_V_LN_nT0)   # R18 Naive T cell exit from the lymph node
     v19 <- (((k_t0_act*H_APC)*H_P0)*x_V_LN_nT0)   # R19 Naive T cell activation
     v20 <- ((((k_t0_act*H_APC)*H_P0)*x_V_LN_nT0)*n_t0_clones)   # R20 Naive T cell activation
     v21 <- ((k_t0_pro/N_aT0)*x_V_LN_aT0)   # R21 aT0 cell proliferation
@@ -509,11 +508,11 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v27 <- (q_T0_P_in*x_V_C_T0)   # R27 T cell transport into the peripheral compartment
     v28 <- (q_T0_P_out*x_V_P_T0)   # R28 T cell transport out of the peripheral compartment
     v29 <- (((q_T0_T_in*vol_V_T)*x_V_C_T0)*((C_total)^(2)/((C_total)^(2)+kc_rec)))   # R29 T cell transport into the tumor compartment
-    v30 <- (q_T0_LN_out*x_V_LN_T0)   # R30 T cell transport out of the lymph node compartment
+    v30 <- (k_t0_lymph_node_out*x_V_LN_T0)   # R30 T cell transport out of the lymph node compartment
     v31 <- ((k_il2_deg*x_V_LN_IL2)*m_V_LN)   # R31 IL2 degradation
     v32 <- (((k_il2_cons*x_V_LN_T1)*x_V_LN_IL2)/(il2_50+x_V_LN_IL2))   # R32 IL2 consumption by T cells
     v33 <- (((k_il2_cons*x_V_LN_T0)*x_V_LN_IL2)/(il2_50_treg+x_V_LN_IL2))   # R33 IL2 consumption by Tregs
-    v34 <- (q_nt1_thym/div_t1)   # R34 Thymic output of naive T cell to blood
+    v34 <- (kin_naive_t1_thymus/div_t1)   # R34 Thymic output of naive T cell to blood
     v35 <- (((k_nt1_pro/div_t1)*x_V_P_nT1)/((km_nt1_pro/div_t1)+x_V_P_nT1))   # R35 Naive T cell proliferation in the peripheral compartment
     v36 <- (((k_nt1_pro/div_t1)*x_V_LN_nT1)/((km_nt1_pro/div_t1)+x_V_LN_nT1))   # R36 Naive T cell proliferation in the TDLN compartment
     v37 <- (k_nt1_death*x_V_P_nT1)   # R37 Naive T cell death in the peripheral compartment
@@ -522,8 +521,8 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v40 <- (k_nt1_death*x_V_T_nT1)   # R40 Naive T cell death in the tumor compartment
     v41 <- (q_nT1_P_in*x_V_C_nT1)   # R41 Naive T cell entry into the peripheral compartment
     v42 <- (q_nT1_P_out*x_V_P_nT1)   # R42 Naive T cell exit from the peripheral compartment
-    v43 <- (q_nT1_LN_in*x_V_C_nT1)   # R43 Naive T cell entry into the lymph node
-    v44 <- (q_nT1_LN_out*x_V_LN_nT1)   # R44 Naive T cell exit from the lymph node
+    v43 <- (k_naive_t1_lymph_node_in*x_V_C_nT1)   # R43 Naive T cell entry into the lymph node
+    v44 <- (k_naive_t1_lymph_node_out*x_V_LN_nT1)   # R44 Naive T cell exit from the lymph node
     v45 <- (((k_t1_act*H_mAPC)*H_P1)*x_V_LN_nT1)   # R45 Naive T cell activation
     v46 <- ((((k_t1_act*H_mAPC)*H_P1)*x_V_LN_nT1)*n_t1_clones)   # R46 Naive T cell activation
     v47 <- ((k_t1_pro/N_aT)*x_V_LN_aT1)   # R47 aT1 cell proliferation
@@ -538,7 +537,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v56 <- (q_T1_P_in*x_V_C_T1)   # R56 T cell transport into the peripheral compartment
     v57 <- (q_T1_P_out*x_V_P_T1)   # R57 T cell transport out of the peripheral compartment
     v58 <- (((q_T1_T_in*vol_V_T)*x_V_C_T1)*((C_total)^(2)/((C_total)^(2)+kc_rec)))   # R58 T cell transport into the tumor compartment
-    v59 <- (q_T1_LN_out*x_V_LN_T1)   # R59 T cell transport out of the lymph node compartment
+    v59 <- (k_t1_lymph_node_out*x_V_LN_T1)   # R59 T cell transport out of the lymph node compartment
     v60 <- (k_il2_sec*x_V_LN_aT1)   # R60 IL2 secretion from activated T cells
     v61 <- (((((((((k_c_t1*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))+((((((k_c_btcell*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T1))+(((((((k_c_btreg*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))   # R61 Cancer cell killing by T cells
     v62 <- (((((((((k_c_t1*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))+((((((k_c_btcell*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T1))+(((((((k_c_btreg*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))   # R62 Cancer cell killing by T cells
@@ -573,7 +572,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v90 <- (((k_p1_d1*k_p1_on)*x_A_s_M1p1)*m_A_s)   # R90 Antigen-MHC unbinding on APC surface
     v92 <- (q_P_atezo*((x_V_C_atezo/gamma_c_atezo)-(x_V_P_atezo/gamma_p_atezo)))   # R92 atezo diffusive transport to peripheral compartment
     v93 <- (q_T_atezo*((x_V_C_atezo/gamma_c_atezo)-(x_V_T_atezo/gamma_t_atezo)))   # R93 atezo diffusive transport to tumor compartment
-    v94 <- (q_LN_atezo*((x_V_C_atezo/gamma_c_atezo)-(x_V_LN_atezo/gamma_ln_atezo)))   # R94 atezo diffusive transport to lymph node compartment
+    v94 <- (q_lymph_node_atezo*((x_V_C_atezo/gamma_c_atezo)-(x_V_LN_atezo/gamma_ln_atezo)))   # R94 atezo diffusive transport to lymph node compartment
     v95 <- ((q_LD_atezo*x_V_T_atezo)/gamma_t_atezo)   # R95 atezo convective transport from tumor to lymph node
     v96 <- ((q_LD_atezo*x_V_LN_atezo)/gamma_ln_atezo)   # R96 atezo convective transport from lymph node to central
     v97 <- (k_cl_atezo*x_V_C_atezo)   # R97 Drug clearance from central compartment
@@ -618,7 +617,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v136 <- (q_T0_P_in*x_V_C_Th)   # R136 T cell transport into the peripheral compartment
     v137 <- (q_T0_P_out*x_V_P_Th)   # R137 T cell transport out of the peripheral compartment
     v138 <- (((q_T0_T_in*vol_V_T)*x_V_C_Th)*((C_total)^(2)/((C_total)^(2)+kc_rec)))   # R138 T cell transport into the tumor compartment
-    v139 <- (q_T0_LN_out*x_V_LN_Th)   # R139 T cell transport out of the lymph node compartment
+    v139 <- (k_t0_lymph_node_out*x_V_LN_Th)   # R139 T cell transport out of the lymph node compartment
     v140 <- (k_il2_sec*x_V_LN_aTh)   # R140 IL2 secretion from activated T cells
     v141 <- ((k_tgf_deg*(tgfbase-x_V_T_TGF))*vol_V_T)   # R141 TGFb secretion by cancer cells
     v142 <- (k_tgf_tsec*x_V_T_T0)   # R142 TGF secretion from activated T cells in tumor
@@ -626,7 +625,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v144 <- (k_ifng_deg*x_V_T_IFNg)   # R144 IFNg degradtion in tumor
     v145 <- (q_P_cibis*((x_V_C_cibis/gamma_c_cibis)-(x_V_P_cibis/gamma_p_cibis)))   # R145 cibis diffusive transport to peripheral compartment
     v146 <- (q_T_cibis*((x_V_C_cibis/gamma_c_cibis)-(x_V_T_cibis/gamma_t_cibis)))   # R146 cibis diffusive transport to tumor compartment
-    v147 <- (q_LN_cibis*((x_V_C_cibis/gamma_c_cibis)-(x_V_LN_cibis/gamma_ln_cibis)))   # R147 cibis diffusive transport to lymph node compartment
+    v147 <- (q_lymph_node_cibis*((x_V_C_cibis/gamma_c_cibis)-(x_V_LN_cibis/gamma_ln_cibis)))   # R147 cibis diffusive transport to lymph node compartment
     v148 <- ((q_LD_cibis*x_V_T_cibis)/gamma_t_cibis)   # R148 cibis convective transport from tumor to lymph node
     v149 <- ((q_LD_cibis*x_V_LN_cibis)/gamma_ln_cibis)   # R149 cibis convective transport from lymph node to central
     v150 <- (k_cl_cibis*x_V_C_cibis)   # R150 Drug clearance from central compartment

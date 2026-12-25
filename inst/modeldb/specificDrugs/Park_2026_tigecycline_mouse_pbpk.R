@@ -50,6 +50,9 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
   # depot, the gastrointestinal tract, and the lumped rest-of-body.
   paper_specific_compartments <- c("scdepot", "gi", "rest")
   paper_specific_parameters <- c(
+    "adj_partition_kidney",
+    "adj_partition_liver",
+    "adj_partition_lung",
     "fh",
     "fipa",
     "fsc"
@@ -158,13 +161,13 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     # Pancreas is assigned the spleen value.
     # ===================================================================
     kpu_ad <- fixed(18.40); label("Adipose Kpu (unitless)") # Mlxtran Kpu_ad = 18.40
-    kpu_bn <- fixed(31.12); label("Bone Kpu (unitless)") # Mlxtran Kpu_bn = 31.12
-    kpu_br <- fixed(332.7); label("Brain Kpu (unitless)") # Mlxtran Kpu_br = 332.7
+    kpu_bone <- fixed(31.12); label("Bone Kpu (unitless)") # Mlxtran Kpu_bn = 31.12
+    kpu_brain <- fixed(332.7); label("Brain Kpu (unitless)") # Mlxtran Kpu_br = 332.7
     kpu_gi <- fixed(111.4); label("GI tract Kpu (unitless)") # Mlxtran Kpu_gi = 111.4
-    kpu_ht <- fixed(121.5); label("Heart Kpu (unitless)") # Mlxtran Kpu_ht = 121.5
-    kpu_ki <- fixed(169.4); label("Kidney Kpu (unitless)") # Mlxtran Kpu_ki = 169.4
-    kpu_li <- fixed(150.8); label("Liver Kpu (unitless)") # Mlxtran Kpu_li = 150.8
-    kpu_lu <- fixed(118.3); label("Lung Kpu (unitless)") # Mlxtran Kpu_lu = 118.3
+    kpu_heart <- fixed(121.5); label("Heart Kpu (unitless)") # Mlxtran Kpu_ht = 121.5
+    kpu_kidney <- fixed(169.4); label("Kidney Kpu (unitless)") # Mlxtran Kpu_ki = 169.4
+    kpu_liver <- fixed(150.8); label("Liver Kpu (unitless)") # Mlxtran Kpu_li = 150.8
+    kpu_lung <- fixed(118.3); label("Lung Kpu (unitless)") # Mlxtran Kpu_lu = 118.3
     kpu_ms <- fixed(283.1); label("Muscle Kpu (unitless)") # Mlxtran Kpu_ms = 283.1
     kpu_sp <- fixed(96.02); label("Spleen Kpu (unitless)") # Mlxtran Kpu_sp = 96.02
     kpu_pc <- fixed(96.02); label("Pancreas Kpu (unitless)") # Mlxtran Kpu_pc = 96.02 (assigned spleen value)
@@ -195,10 +198,10 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     # ===================================================================
     lka <- log(6.46); label("SC first-order absorption rate constant (1/h)") # Table 2 ka.sc = 6.46 1/hr
     lps_le <- log(0.00095); label("Lung-ELF intercompartmental clearance PSLE (L/h)") # Table 2 PSLE = 0.00095 L/hr
-    kp_li_adj <- 0.66; label("Liver partition adjustment factor (unitless)") # Table 2 Kp.liver.adj = 0.66
+    adj_partition_liver <- 0.66; label("Liver partition adjustment factor (unitless)") # Table 2 Kp.liver.adj = 0.66
     kp_sp_adj <- 0.65; label("Spleen partition adjustment factor (unitless)") # Table 2 Kp.spleen.adj = 0.65
-    kp_ki_adj <- 0.44; label("Kidney partition adjustment factor (unitless)") # Table 2 Kp.kidney.adj = 0.44
-    kp_lu_adj <- 0.38; label("Lung partition adjustment factor (unitless)") # Table 2 Kp.lung.adj = 0.38
+    adj_partition_kidney <- 0.44; label("Kidney partition adjustment factor (unitless)") # Table 2 Kp.kidney.adj = 0.44
+    adj_partition_lung <- 0.38; label("Lung partition adjustment factor (unitless)") # Table 2 Kp.lung.adj = 0.38
     kp_rest <- 3.34; label("Rest-of-body partition coefficient (unitless)") # Table 2 Kp.others = 3.34
     fu_lu <- 0.33; label("Unbound fraction in lung tissue (fraction)") # Table 2 fu.lung = 0.33
     fipa <- 0.43; label("Bioavailability after IPA administration (fraction)") # Table 2 FIPA = 0.43
@@ -236,17 +239,17 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     # use fu_pl * Kpu; liver, spleen and kidney carry an estimated adjustment
     # factor; the lung uses the Imax unbound fraction; the lumped rest-of-body
     # uses a directly estimated partition coefficient.
-    kp_ht <- fu_pl * kpu_ht
-    kp_br <- fu_pl * kpu_br
+    kp_ht <- fu_pl * kpu_heart
+    kp_br <- fu_pl * kpu_brain
     kp_ms <- fu_pl * kpu_ms
     kp_gi <- fu_pl * kpu_gi
     kp_ad <- fu_pl * kpu_ad
-    kp_bn <- fu_pl * kpu_bn
+    kp_bn <- fu_pl * kpu_bone
     kp_pc <- fu_pl * kpu_pc
-    kp_li <- fu_pl * kpu_li * kp_li_adj
+    kp_li <- fu_pl * kpu_liver * adj_partition_liver
     kp_sp <- fu_pl * kpu_sp * kp_sp_adj
-    kp_ki <- fu_pl * kpu_ki * kp_ki_adj
-    kp_lu <- fu_pl_lu * kpu_lu * kp_lu_adj
+    kp_ki <- fu_pl * kpu_kidney * adj_partition_kidney
+    kp_lu <- fu_pl_lu * kpu_lung * adj_partition_lung
 
     # Hepatic and renal clearances (fractions of total plasma clearance).
     cl_h <- cl_t * fh

@@ -258,7 +258,7 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     lq  <- fixed(log(0.29231425));    label("Antibody plasma-periphery flow (L/h)")            # Const!Q_Ig
     # No canonical name exists for a plasma-to-brain flow or a brain clearance,
     # so these keep the paper's symbols on the linear scale.
-    q_pl_br_ig <- fixed(0.00075);      label("Antibody flow plasma to brain (L/h)")             # Const!Q_PL_BR_Ig
+    q_plasma_brain_ig <- fixed(0.00075);      label("Antibody flow plasma to brain (L/h)")             # Const!Q_PL_BR_Ig
     cl_brain_ig   <- fixed(1.544873e-05); label("Antibody clearance from brain (L/h)")             # Const!CL_BR_Ig
     kd_fc      <- fixed(10000);        label("Fc-receptor-like saturation constant (mg/L)")     # Const!Kd_Fc
     mr_bp      <- fixed(150000);       label("Antibody molar mass (g/mol)")                     # Const!Mr_BP
@@ -537,7 +537,7 @@ Ivanova_2024_synucleinopathy_qsp <- function() {
     V_el_Ig    <- cl * central / vc
     V_PL_Ig    <- q * (central - vc / vp * peripheral1) /
       (central / vc + peripheral1 / vp + kd_fc) / vc
-    V_BR_Ig    <- q_pl_br_ig * central / (central / vc + kd_fc) / vc
+    V_BR_Ig    <- q_plasma_brain_ig * central / (central / vc + kd_fc) / vc
     V_Ig_CL_BR <- cl_brain_ig * isf / BIF
 
     # =================================================================

@@ -502,7 +502,7 @@ stopifnot(max(abs(pd1_tot / pd1_0 - 1)) < 1e-4, max(abs(ctla4_tot / ctla4_0 - 1)
   SBML value 1.22207654715555e-4 M/h, which Table S2 prints rounded as
   1.22e-4.
 * **Durvalumab distribution and clearance.** Table S2 prints `q_P_durv`,
-  `q_T_durv`, `q_LN_durv` and `k_cl_durv` in 1/second, which is dimensionally
+  `q_T_durv`, `q_lymph_node_durv` and `k_cl_durv` in 1/second, which is dimensionally
   inconsistent with the rate laws (they multiply a concentration and must give
   an amount per time). The SBML deposit's values (the nivolumab-like volumetric
   flows and a clearance of 0.4 L/day) are used. Durvalumab is not dosed in the

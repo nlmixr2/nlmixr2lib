@@ -617,9 +617,9 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     v_liver_vascular_ref <- fixed(1.34e-3) ; label("Reference liver vascular volume at 280 g (L)")    # DataSheet2.xlsx Vol_Liver_vascular_base
     v_liver_kupffer_ref <- fixed(1.07e-3) ; label("Reference liver Kupffer cell volume at 280 g (L)") # DataSheet2.xlsx Vol_Liver_Kupffer_base
     v_liver_isf_ref <- fixed(2.56e-3) ; label("Reference liver interstitial volume at 280 g (L)") # DataSheet2.xlsx Vol_Liver_interstitial_base
-    v_liver_hep_ref <- fixed(8.025e-3) ; label("Reference liver hepatocyte volume at 280 g (L)") # DataSheet2.xlsx Vol_Liver_Hep_base
+    v_liver_hepatocyte_ref <- fixed(8.025e-3) ; label("Reference liver hepatocyte volume at 280 g (L)") # DataSheet2.xlsx Vol_Liver_Hep_base
     v_lymph_node_ref <- fixed(1.15e-3) ; label("Reference lymph node fluid volume at 280 g (L)")         # DataSheet2.xlsx Vol_LN_base
-    v_ln_mac_ref <- fixed(4.6e-5) ; label("Reference lymph node macrophage volume at 280 g (L)") # DataSheet2.xlsx Vol_LN_mac_base
+    v_lymph_node_macrophage_ref <- fixed(4.6e-5) ; label("Reference lymph node macrophage volume at 280 g (L)") # DataSheet2.xlsx Vol_LN_mac_base
 
     # Reference plasma and lymphatic flows (L/h) at 280 g rat (DataSheet2.xlsx Parameters R72-R80)
     q_lung_ref <- fixed(2.945) ; label("Reference lung plasma flow at 280 g (L/h)")              # DataSheet2.xlsx Q_Lung_base
@@ -658,9 +658,9 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     v_liver_vas <- v_liver_vascular_ref * sf_vol
     v_liver_kupffer <- v_liver_kupffer_ref * sf_vol
     v_liver_isf <- v_liver_isf_ref * sf_vol
-    v_liver_hep <- v_liver_hep_ref * sf_vol
+    v_liver_hep <- v_liver_hepatocyte_ref * sf_vol
     v_ln <- v_lymph_node_ref * sf_vol
-    v_ln_mac <- v_ln_mac_ref * sf_vol
+    v_ln_mac <- v_lymph_node_macrophage_ref * sf_vol
 
     q_lung <- q_lung_ref * sf_flow
     l_lung <- q_lymph_lung_ref * sf_flow

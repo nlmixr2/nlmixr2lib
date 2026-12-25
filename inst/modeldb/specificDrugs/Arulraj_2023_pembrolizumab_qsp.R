@@ -351,8 +351,6 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     "vol_v_e_ln1",
     "vol_v_e_ln2",
     "vol_v_e_other",
-    "vol_v_ln_ln1",
-    "vol_v_ln_ln2",
     "vol_v_p"
   )
 
@@ -4896,8 +4894,8 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     vol_v_c <- fixed(5); label("Capacity of compartment V_C: Central compartment (estimated) (L)")  # Data S1 Compartments (V_C = 5.0 liter)
     vol_v_p <- fixed(60); label("Capacity of compartment V_P: Peripheral compartment (estimated) (L)")  # Data S1 Compartments (V_P = 60.0 liter)
     v_lymph_node <- fixed(0.0011126473981463852); label("Capacity of compartment V_LN: Lymph node (LN) compartment draining primary tumor; Volume of lumped tumor-draining LNs calculated based on number of LNs (estimated) and average LN diameter (Schmidt 2007, PMID: 17724531) (L)")  # Data S1 Compartments (V_LN = 1112.647398146385 millimeter^3)
-    vol_v_ln_ln1 <- fixed(0.0011126473981463852); label("Capacity of compartment V_LN_Ln1: Lymph node compartment draining both lung metastatic tumor compartments (L)")  # Data S1 Compartments (V_LN_Ln1 = 1112.647398146385 millimeter^3)
-    vol_v_ln_ln2 <- fixed(0.0011126473981463852); label("Capacity of compartment V_LN_Ln2: Lymph node compartment draining other metastatic tumors (L)")  # Data S1 Compartments (V_LN_Ln2 = 1112.647398146385 millimeter^3)
+    v_lymph_node_ln1 <- fixed(0.0011126473981463852); label("Capacity of compartment V_LN_Ln1: Lymph node compartment draining both lung metastatic tumor compartments (L)")  # Data S1 Compartments (V_LN_Ln1 = 1112.647398146385 millimeter^3)
+    v_lymph_node_ln2 <- fixed(0.0011126473981463852); label("Capacity of compartment V_LN_Ln2: Lymph node compartment draining other metastatic tumors (L)")  # Data S1 Compartments (V_LN_Ln2 = 1112.647398146385 millimeter^3)
     vol_v_e <- fixed(4.0000000000000004e-16); label("Capacity of compartment V_e: APC endosomal compartment calculated based on the volume of a single endosome (Agrawal and Linderman 1996, PMID: 8944895) and the number of endosomes per cell (Agrawal and Linderman 1996, PMID: 8944895) (L)")  # Data S1 Compartments (V_e = 4.0000000000000004e-16 liter)
     vol_a_e <- fixed(1.5000000000000002e-09); label("Capacity of compartment A_e: APC endosomal surface compartment calculated based on the surface area of a single endosome (Agrawal and Linderman 1996, PMID: 8944895) and the number of endosomes per cell (Agrawal and Linderman 1996, PMID: 8944895) (dm^2)")  # Data S1 Compartments (A_e = 15.0 micrometer^2)
     vol_a_s <- fixed(9.000000000000001e-08); label("Capacity of compartment A_s: APC surface compartment (Agrawal and Linderman 1996, PMID: 8944895) (dm^2)")  # Data S1 Compartments (A_s = 900.0 micrometer^2)
@@ -5027,9 +5025,9 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     k_c5_therapy_other <- fixed(0); label("Rate of C5 killing by therapy (see Rules) (1/day)")  # Data S1 Parameters (k_C5_therapy_other = 0.0 1/day)
     div_t0 <- fixed(1160000); label("T Cell Diversity (Robins 2009, PMID: 19706884) (unitless)")  # Data S1 Parameters (div_T0 = 1160000.0 dimensionless)
     n_t0_clones <- fixed(63); label("Number of T cell clones (estimated) (unitless)")  # Data S1 Parameters (n_T0_clones = 63.0 dimensionless)
-    q_nT0_LN_in <- fixed(0.1); label("Rate of naive T cell transport into the LN calculated based on the steady-state naive T cell level in healthy individuals (Autissier 2010, PMID: 20099249) (1/day)")  # Data S1 Parameters (q_nT0_LN_in = 0.1 1/day)
-    q_T0_LN_out <- fixed(24); label("Rate of activated T cell transport out of the LN (De Boer and Perelson 1995, PMID: 7475092) (1/day)")  # Data S1 Parameters (q_T0_LN_out = 24.0 1/day)
-    q_nT0_LN_out <- fixed(2.88); label("Rate of naive T cell transport out of the LN (Mandl 2012, PMID: 23071319) (1/day)")  # Data S1 Parameters (q_nT0_LN_out = 2.88 1/day)
+    k_naive_t0_lymph_node_in <- fixed(0.1); label("Rate of naive T cell transport into the LN calculated based on the steady-state naive T cell level in healthy individuals (Autissier 2010, PMID: 20099249) (1/day)")  # Data S1 Parameters (q_nT0_LN_in = 0.1 1/day)
+    k_t0_lymph_node_out <- fixed(24); label("Rate of activated T cell transport out of the LN (De Boer and Perelson 1995, PMID: 7475092) (1/day)")  # Data S1 Parameters (q_T0_LN_out = 24.0 1/day)
+    k_naive_t0_lymph_node_out <- fixed(2.88); label("Rate of naive T cell transport out of the LN (Mandl 2012, PMID: 23071319) (1/day)")  # Data S1 Parameters (q_nT0_LN_out = 2.88 1/day)
     k_t0_act <- fixed(5); label("T0 activation rate (De Boer and Perelson 1995, PMID: 7475092; Robertson-Tessi 2012, PMID: 22051568) (1/day)")  # Data S1 Parameters (k_T0_act = 5.0 1/day)
     k_t0_pro <- fixed(1); label("T0 proliferation rate (Marchingo 2014, PMID: 25430770) (1/day)")  # Data S1 Parameters (k_T0_pro = 1.0 1/day)
     k_t0_death <- fixed(0.01); label("T0 death rate (De Boer and Perelson 1995, PMID: 7475092) (1/day)")  # Data S1 Parameters (k_T0_death = 0.01 1/day)
@@ -5038,7 +5036,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     q_T0_T_in <- fixed(83.51999999999998); label("rate of T0 transport into the tumor compartment calculated based on T cell transmigration rate (Zhu 1996, PMID: 8706023) and T cell adhesion density (Zhu 1996, PMID: 8706023) (1/(L*day))")  # Data S1 Parameters (q_T0_T_in = 5.8e-05 1/(centimeter^3*minute))
     q_nT0_P_in <- fixed(254.016); label("rate of nT0 transport into the peripheral compartment calculated based on T cell transmigration rate (Zhu 1996, PMID: 8706023) and T cell adhesion density (Zhu 1996, PMID: 8706023) (1/day)")  # Data S1 Parameters (q_nT0_P_in = 0.1764 1/minute)
     q_nT0_P_out <- fixed(5.1); label("rate of nT0 transport out of the peripheral compartment calculated based on steady-state naive T cell density in healthy individuals (Autissier 2010, PMID: 20099249) (1/day)")  # Data S1 Parameters (q_nT0_P_out = 5.1 1/day)
-    q_nt0_thym <- fixed(70000000); label("Thymic output of nT0 (Bains 2009, PMID: 19179300; Yeh 2017, PMID: 28912973) (cell/day)")  # Data S1 Parameters (Q_nT0_thym = 70000000.0 cell/day)
+    kin_naive_t0_thymus <- fixed(70000000); label("Thymic output of nT0 (Bains 2009, PMID: 19179300; Yeh 2017, PMID: 28912973) (cell/day)")  # Data S1 Parameters (Q_nT0_thym = 70000000.0 cell/day)
     k_nt0_pro <- fixed(320000000); label("rate of nT0 proliferation (Braber 2012, PMID: 22365666) (cell/day)")  # Data S1 Parameters (k_nT0_pro = 320000000.0 cell/day)
     km_nt0_pro <- fixed(1000000000); label("half-maximal peripheral proliferation of of nT0 (Braber 2012, PMID: 22365666) (cell)")  # Data S1 Parameters (K_nT0_pro = 1000000000.0 cell)
     k_nt0_death <- fixed(0.002); label("rate of nT0 death (Braber 2012, PMID: 22365666) (1/day)")  # Data S1 Parameters (k_nT0_death = 0.002 1/day)
@@ -5069,9 +5067,9 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     n_t6_clones <- fixed(51.32759224277027); label("Number of T cell clones (estimated) (unitless)")  # Data S1 Parameters (n_T6_clones = 51.32759224277027 dimensionless)
     n_t7_clones <- fixed(10.572772832757598); label("Number of T cell clones (estimated) (unitless)")  # Data S1 Parameters (n_T7_clones = 10.572772832757598 dimensionless)
     n_t8_clones <- fixed(0.8768369732274285); label("Number of T cell clones (estimated) (unitless)")  # Data S1 Parameters (n_T8_clones = 0.8768369732274285 dimensionless)
-    q_nT1_LN_in <- fixed(0.076); label("Rate of naive T cell transport into the LN calculated based on the steady-state naive T cell level in healthy individuals (Autissier 2010, PMID: 20099249) (1/day)")  # Data S1 Parameters (q_nT1_LN_in = 0.076 1/day)
-    q_T1_LN_out <- fixed(24); label("Rate of activated T cell transport out of the LN (De Boer and Perelson 1995, PMID: 7475092) (1/day)")  # Data S1 Parameters (q_T1_LN_out = 24.0 1/day)
-    q_nT1_LN_out <- fixed(1.8); label("Rate of naive T cell transport out of the LN (Mandl 2012, PMID: 23071319) (1/day)")  # Data S1 Parameters (q_nT1_LN_out = 1.8 1/day)
+    k_naive_t1_lymph_node_in <- fixed(0.076); label("Rate of naive T cell transport into the LN calculated based on the steady-state naive T cell level in healthy individuals (Autissier 2010, PMID: 20099249) (1/day)")  # Data S1 Parameters (q_nT1_LN_in = 0.076 1/day)
+    k_t1_lymph_node_out <- fixed(24); label("Rate of activated T cell transport out of the LN (De Boer and Perelson 1995, PMID: 7475092) (1/day)")  # Data S1 Parameters (q_T1_LN_out = 24.0 1/day)
+    k_naive_t1_lymph_node_out <- fixed(1.8); label("Rate of naive T cell transport out of the LN (Mandl 2012, PMID: 23071319) (1/day)")  # Data S1 Parameters (q_nT1_LN_out = 1.8 1/day)
     k_t1_act <- fixed(23); label("T1 activation rate (De Boer and Perelson 1995, PMID: 7475092; Robertson-Tessi 2012, PMID: 22051568) (1/day)")  # Data S1 Parameters (k_T1_act = 23.0 1/day)
     k_t1_pro <- fixed(1); label("T1 proliferation rate (Marchingo 2014, PMID: 25430770) (1/day)")  # Data S1 Parameters (k_T1_pro = 1.0 1/day)
     k_t1_death <- fixed(0.01); label("T1 death rate (De Boer and Perelson 1995, PMID: 7475092) (1/day)")  # Data S1 Parameters (k_T1_death = 0.01 1/day)
@@ -5083,7 +5081,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     q_T1_P_out <- fixed(24); label("rate of T1 transport out of the peripheral compartment (De Boer and Perelson 1995, PMID: 7475092) (1/day)")  # Data S1 Parameters (q_T1_P_out = 24.0 1/day)
     q_nT1_P_in <- fixed(254.016); label("rate of nT1 transport into the peripheral compartment calculated based on T cell transmigration rate (Zhu 1996, PMID: 8706023) and T cell adhesion density (Zhu 1996, PMID: 8706023) (1/day)")  # Data S1 Parameters (q_nT1_P_in = 0.1764 1/minute)
     q_nT1_P_out <- fixed(5.1); label("rate of nT1 transport out of the peripheral compartment calculated based on steady-state naive T cell density in healthy individuals (Autissier 2010, PMID: 20099249) (1/day)")  # Data S1 Parameters (q_nT1_P_out = 5.1 1/day)
-    q_nt1_thym <- fixed(35000000); label("Thymic output of nT1 (Bains 2009, PMID: 19179300; Ye 2002, PMID: 11994448) (cell/day)")  # Data S1 Parameters (Q_nT1_thym = 35000000.0 cell/day)
+    kin_naive_t1_thymus <- fixed(35000000); label("Thymic output of nT1 (Bains 2009, PMID: 19179300; Ye 2002, PMID: 11994448) (cell/day)")  # Data S1 Parameters (Q_nT1_thym = 35000000.0 cell/day)
     k_nt1_pro <- fixed(320000000); label("rate of nT1 proliferation (Braber 2012, PMID: 22365666) (cell/day)")  # Data S1 Parameters (k_nT1_pro = 320000000.0 cell/day)
     km_nt1_pro <- fixed(1000000000); label("half-maximal peripheral proliferation of of nT1 (Braber 2012, PMID: 22365666) (cell)")  # Data S1 Parameters (K_nT1_pro = 1000000000.0 cell)
     k_nt1_death <- fixed(0.002); label("rate of nT1 death (Braber 2012, PMID: 22365666) (1/day)")  # Data S1 Parameters (k_nT1_death = 0.002 1/day)
@@ -5274,7 +5272,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     kon_pd1_pdl1 <- fixed(518400000); label("kon of PD1-PDL1 binding kon for PD1-PDL1 (Cheng 2013, PMID: 23417675) (dm^2/(nmol*day))")  # Data S1 Parameters (kon_PD1_PDL1 = 0.06 1/(micromolarity*nanometer*second))
     q_P_aPD1 <- fixed(0.791424); label("Volumetric flow rate of aPD1 between central and peripheral compartment(Ahamadi 2016, PMID: 27863186) (L/day)")  # Data S1 Parameters (q_P_aPD1 = 9.16e-06 liter/second)
     q_T_aPD1 <- fixed(0.00736128); label("Volumetric flow rate of aPD1 between central and tumor compartment(Wang 2019, PMID: 31218069) (L/day)")  # Data S1 Parameters (q_T_aPD1 = 8.52e-05 milliliter/second)
-    q_LN_aPD1 <- fixed(0.0002808); label("Volumetric flow rate of aPD1 between central and TDLN compartment(Meijer 2017, PMID: 28510992) (L/day)")  # Data S1 Parameters (q_LN_aPD1 = 3.25e-06 milliliter/second)
+    q_lymph_node_apd1 <- fixed(0.0002808); label("Volumetric flow rate of aPD1 between central and TDLN compartment(Meijer 2017, PMID: 28510992) (L/day)")  # Data S1 Parameters (q_LN_aPD1 = 3.25e-06 milliliter/second)
     q_LD_aPD1 <- fixed(2.16); label("Rate of lymphatic drainage of aPD1 from TDLN to central compartment(Zhu 1996, PMID: 8706023) (1/day)")  # Data S1 Parameters (q_LD_aPD1 = 0.0015 1/minute)
     k_cl_apd1 <- fixed(0.315); label("Clearance rate of aPD1 from central compartment(Ahamadi 2016, PMID: 27863186) (L/day)")  # Data S1 Parameters (k_cl_aPD1 = 0.315 liter/day)
     gamma_c_apd1 <- fixed(0.698); label("Volume fraction of interstitial space available to aPD1 in central compartment(Ahamadi 2016, PMID: 27863186) (unitless)")  # Data S1 Parameters (gamma_C_aPD1 = 0.698 dimensionless)
@@ -5283,7 +5281,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     gamma_ln_apd1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPD1 in TDLN compartment(Wang 2019, PMID: 31218069) (unitless)")  # Data S1 Parameters (gamma_LN_aPD1 = 0.2 dimensionless)
     q_P_aPDL1 <- fixed(0.75168); label("Volumetric flow rate of aPDL1 between central and peripheral compartment(Stroh 2017, PMID: 27981577) (L/day)")  # Data S1 Parameters (q_P_aPDL1 = 8.7e-06 liter/second)
     q_T_aPDL1 <- fixed(0.00736128); label("Volumetric flow rate of aPDL1 between central and tumor compartment(Wang 2019, PMID: 31218069) (L/day)")  # Data S1 Parameters (q_T_aPDL1 = 8.52e-05 milliliter/second)
-    q_LN_aPDL1 <- fixed(0.0002808); label("Volumetric flow rate of aPDL1 between central and TDLN compartment(Meijer 2017, PMID: 28510992) (L/day)")  # Data S1 Parameters (q_LN_aPDL1 = 3.25e-06 milliliter/second)
+    q_lymph_node_apdl1 <- fixed(0.0002808); label("Volumetric flow rate of aPDL1 between central and TDLN compartment(Meijer 2017, PMID: 28510992) (L/day)")  # Data S1 Parameters (q_LN_aPDL1 = 3.25e-06 milliliter/second)
     q_LD_aPDL1 <- fixed(2.16); label("Rate of lymphatic drainage of aPDL1 from TDLN to central compartment(Zhu 1996, PMID: 8706023) (1/day)")  # Data S1 Parameters (q_LD_aPDL1 = 0.0015 1/minute)
     k_cl_apdl1 <- fixed(0.324); label("Clearance rate of aPDL1 from central compartment(Stroh 2017, PMID: 27981577) (L/day)")  # Data S1 Parameters (k_cl_aPDL1 = 0.324 liter/day)
     gamma_c_apdl1 <- fixed(0.61); label("Volume fraction of interstitial space available to aPDL1 in central compartment(Stroh 2017, PMID: 27981577) (unitless)")  # Data S1 Parameters (gamma_C_aPDL1 = 0.61 dimensionless)
@@ -5292,7 +5290,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     gamma_ln_apdl1 <- fixed(0.2); label("Volume fraction of interstitial space available to aPDL1 in TDLN compartment(Wang 2019, PMID: 31218069) (unitless)")  # Data S1 Parameters (gamma_LN_aPDL1 = 0.2 dimensionless)
     q_P_aCTLA4 <- fixed(0.4605984); label("Volumetric flow rate of aCTLA4 between central and peripheral compartment(Wang 2014, PMID: 24737343) (L/day)")  # Data S1 Parameters (q_P_aCTLA4 = 5.331e-06 liter/second)
     q_T_aCTLA4 <- fixed(0.00736128); label("Volumetric flow rate of aCTLA4 between central and tumor compartment(Wang 2019, PMID: 31218069) (L/day)")  # Data S1 Parameters (q_T_aCTLA4 = 8.52e-05 milliliter/second)
-    q_LN_aCTLA4 <- fixed(0.0002808); label("Volumetric flow rate of aCTLA4 between central and TDLN compartment(Meijer 2017, PMID: 28510992) (L/day)")  # Data S1 Parameters (q_LN_aCTLA4 = 3.25e-06 milliliter/second)
+    q_lymph_node_actla4 <- fixed(0.0002808); label("Volumetric flow rate of aCTLA4 between central and TDLN compartment(Meijer 2017, PMID: 28510992) (L/day)")  # Data S1 Parameters (q_LN_aCTLA4 = 3.25e-06 milliliter/second)
     q_LD_aCTLA4 <- fixed(2.16); label("Rate of lymphatic drainage of aCTLA4 from TDLN to central compartment(Zhu 1996, PMID: 8706023) (1/day)")  # Data S1 Parameters (q_LD_aCTLA4 = 0.0015 1/minute)
     k_cl_actla4 <- fixed(0.3276); label("Clearance rate of aCTLA4 from central compartment(Wang 2014, PMID: 24737343) (L/day)")  # Data S1 Parameters (k_cl_aCTLA4 = 0.3276 liter/day)
     gamma_c_actla4 <- fixed(0.794); label("Volume fraction of interstitial space available to aCTLA4 in central compartment(Wang 2014, PMID: 24737343) (unitless)")  # Data S1 Parameters (gamma_C_aCTLA4 = 0.794 dimensionless)
@@ -5814,7 +5812,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     x_V_LN_Ln1_nT0 <- max(q_V_LN_Ln1_nT0, 0)
     x_V_LN_Ln1_aT0 <- max(q_V_LN_Ln1_aT0, 0)
     x_V_LN_Ln1_T0 <- max(q_V_LN_Ln1_T0, 0)
-    x_V_LN_Ln1_IL2 <- q_V_LN_Ln1_IL2/vol_v_ln_ln1
+    x_V_LN_Ln1_IL2 <- q_V_LN_Ln1_IL2/v_lymph_node_ln1
     x_V_LN_Ln1_nT1 <- max(q_V_LN_Ln1_nT1, 0)
     x_V_LN_Ln1_aT1 <- max(q_V_LN_Ln1_aT1, 0)
     x_V_LN_Ln1_T1 <- max(q_V_LN_Ln1_T1, 0)
@@ -5835,15 +5833,15 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     x_V_LN_Ln1_mAPC_Ln1 <- max(q_V_LN_Ln1_mAPC_Ln1, 0)
     x_V_LN_Ln1_mAPC_Ln2 <- max(q_V_LN_Ln1_mAPC_Ln2, 0)
     x_V_LN_Ln1_APC <- max(q_V_LN_Ln1_APC, 0)
-    x_V_LN_Ln1_aPD1 <- q_V_LN_Ln1_aPD1/vol_v_ln_ln1
-    x_V_LN_Ln1_aPDL1 <- q_V_LN_Ln1_aPDL1/vol_v_ln_ln1
-    x_V_LN_Ln1_aCTLA4 <- q_V_LN_Ln1_aCTLA4/vol_v_ln_ln1
+    x_V_LN_Ln1_aPD1 <- q_V_LN_Ln1_aPD1/v_lymph_node_ln1
+    x_V_LN_Ln1_aPDL1 <- q_V_LN_Ln1_aPDL1/v_lymph_node_ln1
+    x_V_LN_Ln1_aCTLA4 <- q_V_LN_Ln1_aCTLA4/v_lymph_node_ln1
     x_V_LN_Ln1_aTh <- max(q_V_LN_Ln1_aTh, 0)
     x_V_LN_Ln1_Th <- max(q_V_LN_Ln1_Th, 0)
     x_V_LN_Ln2_nT0 <- max(q_V_LN_Ln2_nT0, 0)
     x_V_LN_Ln2_aT0 <- max(q_V_LN_Ln2_aT0, 0)
     x_V_LN_Ln2_T0 <- max(q_V_LN_Ln2_T0, 0)
-    x_V_LN_Ln2_IL2 <- q_V_LN_Ln2_IL2/vol_v_ln_ln2
+    x_V_LN_Ln2_IL2 <- q_V_LN_Ln2_IL2/v_lymph_node_ln2
     x_V_LN_Ln2_nT1 <- max(q_V_LN_Ln2_nT1, 0)
     x_V_LN_Ln2_aT1 <- max(q_V_LN_Ln2_aT1, 0)
     x_V_LN_Ln2_T1 <- max(q_V_LN_Ln2_T1, 0)
@@ -5863,9 +5861,9 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     x_V_LN_Ln2_T8 <- max(q_V_LN_Ln2_T8, 0)
     x_V_LN_Ln2_mAPC_other <- max(q_V_LN_Ln2_mAPC_other, 0)
     x_V_LN_Ln2_APC <- max(q_V_LN_Ln2_APC, 0)
-    x_V_LN_Ln2_aPD1 <- q_V_LN_Ln2_aPD1/vol_v_ln_ln2
-    x_V_LN_Ln2_aPDL1 <- q_V_LN_Ln2_aPDL1/vol_v_ln_ln2
-    x_V_LN_Ln2_aCTLA4 <- q_V_LN_Ln2_aCTLA4/vol_v_ln_ln2
+    x_V_LN_Ln2_aPD1 <- q_V_LN_Ln2_aPD1/v_lymph_node_ln2
+    x_V_LN_Ln2_aPDL1 <- q_V_LN_Ln2_aPDL1/v_lymph_node_ln2
+    x_V_LN_Ln2_aCTLA4 <- q_V_LN_Ln2_aCTLA4/v_lymph_node_ln2
     x_V_LN_Ln2_aTh <- max(q_V_LN_Ln2_aTh, 0)
     x_V_LN_Ln2_Th <- max(q_V_LN_Ln2_Th, 0)
     x_V_e_P0 <- max(c_V_e_P0, 0)
@@ -6688,7 +6686,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r66 <- a_k_C4_death_other*x_V_T_other_C4   # Data S1 Reactions row 66: V_T_other.C4 -> V_T_other.C_x
     r67 <- start_other*k_c5_growth_other*x_V_T_other_C5*log(max(C_max_other/(C_total_other+a_cell), 1))   # Data S1 Reactions row 67: null -> V_T_other.C5
     r68 <- a_k_C5_death_other*x_V_T_other_C5   # Data S1 Reactions row 68: V_T_other.C5 -> V_T_other.C_x
-    r69 <- q_nt0_thym/div_t0   # Data S1 Reactions row 69: null -> V_C.nT0
+    r69 <- kin_naive_t0_thymus/div_t0   # Data S1 Reactions row 69: null -> V_C.nT0
     r70 <- k_nt0_pro/div_t0*x_V_P_nT0/(km_nt0_pro/div_t0+x_V_P_nT0)   # Data S1 Reactions row 70: null -> V_P.nT0
     r71 <- k_nt0_death*x_V_P_nT0   # Data S1 Reactions row 71: V_P.nT0 -> null
     r72 <- k_nt0_death*x_V_C_nT0   # Data S1 Reactions row 72: V_C.nT0 -> null
@@ -6708,12 +6706,12 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r86 <- k_t0_act*H_APC_other*H_P0_other*x_V_LN_Ln2_nT0*n_t0_clones   # Data S1 Reactions row 86: null -> V_LN_Ln2.aT0
     r87 <- k_nt0_death*x_V_LN_nT0   # Data S1 Reactions row 87: V_LN.nT0 -> null
     r88 <- k_nt0_pro/div_t0*x_V_LN_nT0/(km_nt0_pro/div_t0+x_V_LN_nT0)   # Data S1 Reactions row 88: null -> V_LN.nT0
-    r89 <- q_nT0_LN_in*x_V_C_nT0   # Data S1 Reactions row 89: V_C.nT0 -> V_LN.nT0
-    r90 <- q_nT0_LN_out*x_V_LN_nT0   # Data S1 Reactions row 90: V_LN.nT0 -> V_C.nT0
+    r89 <- k_naive_t0_lymph_node_in*x_V_C_nT0   # Data S1 Reactions row 89: V_C.nT0 -> V_LN.nT0
+    r90 <- k_naive_t0_lymph_node_out*x_V_LN_nT0   # Data S1 Reactions row 90: V_LN.nT0 -> V_C.nT0
     r91 <- k_t0_pro/N_aT0*x_V_LN_aT0   # Data S1 Reactions row 91: V_LN.aT0 -> null
     r92 <- k_t0_pro/N_aT0*2^N_aT0*x_V_LN_aT0   # Data S1 Reactions row 92: null -> V_LN.T0
     r93 <- k_t0_death*x_V_LN_T0   # Data S1 Reactions row 93: V_LN.T0 -> null
-    r94 <- q_T0_LN_out*x_V_LN_T0   # Data S1 Reactions row 94: V_LN.T0 -> V_C.T0
+    r94 <- k_t0_lymph_node_out*x_V_LN_T0   # Data S1 Reactions row 94: V_LN.T0 -> V_C.T0
     r95 <- k_il2_deg*x_V_LN_IL2*v_lymph_node   # Data S1 Reactions row 95: V_LN.IL2 -> null
     r96 <- k_il2_cons*x_V_LN_T1*x_V_LN_IL2/(a_IL2_50+x_V_LN_IL2)   # Data S1 Reactions row 96: V_LN.IL2 -> null
     r97 <- k_il2_cons*x_V_LN_T2*x_V_LN_IL2/(a_IL2_50+x_V_LN_IL2)   # Data S1 Reactions row 97: V_LN.IL2 -> null
@@ -6726,13 +6724,13 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r104 <- k_il2_cons*x_V_LN_T0*x_V_LN_IL2/(a_IL2_50_Treg+x_V_LN_IL2)   # Data S1 Reactions row 104: V_LN.IL2 -> null
     r105 <- k_nt0_death*x_V_LN_Ln1_nT0   # Data S1 Reactions row 105: V_LN_Ln1.nT0 -> null
     r106 <- k_nt0_pro/div_t0*x_V_LN_Ln1_nT0/(km_nt0_pro/div_t0+x_V_LN_Ln1_nT0)   # Data S1 Reactions row 106: null -> V_LN_Ln1.nT0
-    r107 <- q_nT0_LN_in*x_V_C_nT0   # Data S1 Reactions row 107: V_C.nT0 -> V_LN_Ln1.nT0
-    r108 <- q_nT0_LN_out*x_V_LN_Ln1_nT0   # Data S1 Reactions row 108: V_LN_Ln1.nT0 -> V_C.nT0
+    r107 <- k_naive_t0_lymph_node_in*x_V_C_nT0   # Data S1 Reactions row 107: V_C.nT0 -> V_LN_Ln1.nT0
+    r108 <- k_naive_t0_lymph_node_out*x_V_LN_Ln1_nT0   # Data S1 Reactions row 108: V_LN_Ln1.nT0 -> V_C.nT0
     r109 <- k_t0_pro/N_aT0_Ln1*x_V_LN_Ln1_aT0   # Data S1 Reactions row 109: V_LN_Ln1.aT0 -> null
     r110 <- k_t0_pro/N_aT0_Ln1*2^N_aT0_Ln1*x_V_LN_Ln1_aT0   # Data S1 Reactions row 110: null -> V_LN_Ln1.T0
     r111 <- k_t0_death*x_V_LN_Ln1_T0   # Data S1 Reactions row 111: V_LN_Ln1.T0 -> null
-    r112 <- q_T0_LN_out*x_V_LN_Ln1_T0   # Data S1 Reactions row 112: V_LN_Ln1.T0 -> V_C.T0
-    r113 <- k_il2_deg*x_V_LN_Ln1_IL2*vol_v_ln_ln1   # Data S1 Reactions row 113: V_LN_Ln1.IL2 -> null
+    r112 <- k_t0_lymph_node_out*x_V_LN_Ln1_T0   # Data S1 Reactions row 112: V_LN_Ln1.T0 -> V_C.T0
+    r113 <- k_il2_deg*x_V_LN_Ln1_IL2*v_lymph_node_ln1   # Data S1 Reactions row 113: V_LN_Ln1.IL2 -> null
     r114 <- k_il2_cons*x_V_LN_Ln1_T1*x_V_LN_Ln1_IL2/(a_IL2_50+x_V_LN_Ln1_IL2)   # Data S1 Reactions row 114: V_LN_Ln1.IL2 -> null
     r115 <- k_il2_cons*x_V_LN_Ln1_T2*x_V_LN_Ln1_IL2/(a_IL2_50+x_V_LN_Ln1_IL2)   # Data S1 Reactions row 115: V_LN_Ln1.IL2 -> null
     r116 <- k_il2_cons*x_V_LN_Ln1_T3*x_V_LN_Ln1_IL2/(a_IL2_50+x_V_LN_Ln1_IL2)   # Data S1 Reactions row 116: V_LN_Ln1.IL2 -> null
@@ -6744,13 +6742,13 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r122 <- k_il2_cons*x_V_LN_Ln1_T0*x_V_LN_Ln1_IL2/(a_IL2_50_Treg+x_V_LN_Ln1_IL2)   # Data S1 Reactions row 122: V_LN_Ln1.IL2 -> null
     r123 <- k_nt0_death*x_V_LN_Ln2_nT0   # Data S1 Reactions row 123: V_LN_Ln2.nT0 -> null
     r124 <- k_nt0_pro/div_t0*x_V_LN_Ln2_nT0/(km_nt0_pro/div_t0+x_V_LN_Ln2_nT0)   # Data S1 Reactions row 124: null -> V_LN_Ln2.nT0
-    r125 <- q_nT0_LN_in*x_V_C_nT0   # Data S1 Reactions row 125: V_C.nT0 -> V_LN_Ln2.nT0
-    r126 <- q_nT0_LN_out*x_V_LN_Ln2_nT0   # Data S1 Reactions row 126: V_LN_Ln2.nT0 -> V_C.nT0
+    r125 <- k_naive_t0_lymph_node_in*x_V_C_nT0   # Data S1 Reactions row 125: V_C.nT0 -> V_LN_Ln2.nT0
+    r126 <- k_naive_t0_lymph_node_out*x_V_LN_Ln2_nT0   # Data S1 Reactions row 126: V_LN_Ln2.nT0 -> V_C.nT0
     r127 <- k_t0_pro/N_aT0_Ln2*x_V_LN_Ln2_aT0   # Data S1 Reactions row 127: V_LN_Ln2.aT0 -> null
     r128 <- k_t0_pro/N_aT0_Ln2*2^N_aT0_Ln2*x_V_LN_Ln2_aT0   # Data S1 Reactions row 128: null -> V_LN_Ln2.T0
     r129 <- k_t0_death*x_V_LN_Ln2_T0   # Data S1 Reactions row 129: V_LN_Ln2.T0 -> null
-    r130 <- q_T0_LN_out*x_V_LN_Ln2_T0   # Data S1 Reactions row 130: V_LN_Ln2.T0 -> V_C.T0
-    r131 <- k_il2_deg*x_V_LN_Ln2_IL2*vol_v_ln_ln2   # Data S1 Reactions row 131: V_LN_Ln2.IL2 -> null
+    r130 <- k_t0_lymph_node_out*x_V_LN_Ln2_T0   # Data S1 Reactions row 130: V_LN_Ln2.T0 -> V_C.T0
+    r131 <- k_il2_deg*x_V_LN_Ln2_IL2*v_lymph_node_ln2   # Data S1 Reactions row 131: V_LN_Ln2.IL2 -> null
     r132 <- k_il2_cons*x_V_LN_Ln2_T1*x_V_LN_Ln2_IL2/(a_IL2_50+x_V_LN_Ln2_IL2)   # Data S1 Reactions row 132: V_LN_Ln2.IL2 -> null
     r133 <- k_il2_cons*x_V_LN_Ln2_T2*x_V_LN_Ln2_IL2/(a_IL2_50+x_V_LN_Ln2_IL2)   # Data S1 Reactions row 133: V_LN_Ln2.IL2 -> null
     r134 <- k_il2_cons*x_V_LN_Ln2_T3*x_V_LN_Ln2_IL2/(a_IL2_50+x_V_LN_Ln2_IL2)   # Data S1 Reactions row 134: V_LN_Ln2.IL2 -> null
@@ -6772,7 +6770,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r150 <- k_t0_death*x_V_T_other_T0   # Data S1 Reactions row 150: V_T_other.T0 -> null
     r151 <- k_cell_clear*x_V_T_other_T0*(a_Kc_rec/(C_total_other^2+a_Kc_rec))   # Data S1 Reactions row 151: V_T_other.T0 -> null
     r152 <- q_T0_T_in*vol_V_T_other*x_V_C_T0*(C_total_other^2/(C_total_other^2+a_Kc_rec))   # Data S1 Reactions row 152: V_C.T0 -> V_T_other.T0
-    r153 <- q_nt1_thym/div_t1   # Data S1 Reactions row 153: null -> V_C.nT1
+    r153 <- kin_naive_t1_thymus/div_t1   # Data S1 Reactions row 153: null -> V_C.nT1
     r154 <- k_nt1_pro/div_t1*x_V_P_nT1/(km_nt1_pro/div_t1+x_V_P_nT1)   # Data S1 Reactions row 154: null -> V_P.nT1
     r155 <- k_nt1_death*x_V_P_nT1   # Data S1 Reactions row 155: V_P.nT1 -> null
     r156 <- k_nt1_death*x_V_C_nT1   # Data S1 Reactions row 156: V_C.nT1 -> null
@@ -6876,40 +6874,40 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r254 <- k_t1_act*H_mAPC_other*H_P8_other*x_V_LN_Ln2_nT1*n_t8_clones   # Data S1 Reactions row 254: null -> V_LN_Ln2.aT8
     r255 <- k_nt1_pro/div_t1*x_V_LN_nT1/(km_nt1_pro/div_t1+x_V_LN_nT1)   # Data S1 Reactions row 255: null -> V_LN.nT1
     r256 <- k_nt1_death*x_V_LN_nT1   # Data S1 Reactions row 256: V_LN.nT1 -> null
-    r257 <- q_nT1_LN_in*x_V_C_nT1   # Data S1 Reactions row 257: V_C.nT1 -> V_LN.nT1
-    r258 <- q_nT1_LN_out*x_V_LN_nT1   # Data S1 Reactions row 258: V_LN.nT1 -> V_C.nT1
+    r257 <- k_naive_t1_lymph_node_in*x_V_C_nT1   # Data S1 Reactions row 257: V_C.nT1 -> V_LN.nT1
+    r258 <- k_naive_t1_lymph_node_out*x_V_LN_nT1   # Data S1 Reactions row 258: V_LN.nT1 -> V_C.nT1
     r259 <- k_t1_pro/N_aT*x_V_LN_aT1   # Data S1 Reactions row 259: V_LN.aT1 -> null
     r260 <- k_t1_pro/N_aT*2^N_aT*x_V_LN_aT1   # Data S1 Reactions row 260: null -> V_LN.T1
     r261 <- k_t1_death*x_V_LN_T1   # Data S1 Reactions row 261: V_LN.T1 -> null
-    r262 <- q_T1_LN_out*x_V_LN_T1   # Data S1 Reactions row 262: V_LN.T1 -> V_C.T1
+    r262 <- k_t1_lymph_node_out*x_V_LN_T1   # Data S1 Reactions row 262: V_LN.T1 -> V_C.T1
     r263 <- k_t1_pro/N_aT*x_V_LN_aT2   # Data S1 Reactions row 263: V_LN.aT2 -> null
     r264 <- k_t1_pro/N_aT*2^N_aT*x_V_LN_aT2   # Data S1 Reactions row 264: null -> V_LN.T2
     r265 <- k_t1_death*x_V_LN_T2   # Data S1 Reactions row 265: V_LN.T2 -> null
-    r266 <- q_T1_LN_out*x_V_LN_T2   # Data S1 Reactions row 266: V_LN.T2 -> V_C.T2
+    r266 <- k_t1_lymph_node_out*x_V_LN_T2   # Data S1 Reactions row 266: V_LN.T2 -> V_C.T2
     r267 <- k_t1_pro/N_aT*x_V_LN_aT3   # Data S1 Reactions row 267: V_LN.aT3 -> null
     r268 <- k_t1_pro/N_aT*2^N_aT*x_V_LN_aT3   # Data S1 Reactions row 268: null -> V_LN.T3
     r269 <- k_t1_death*x_V_LN_T3   # Data S1 Reactions row 269: V_LN.T3 -> null
-    r270 <- q_T1_LN_out*x_V_LN_T3   # Data S1 Reactions row 270: V_LN.T3 -> V_C.T3
+    r270 <- k_t1_lymph_node_out*x_V_LN_T3   # Data S1 Reactions row 270: V_LN.T3 -> V_C.T3
     r271 <- k_t1_pro/N_aT*x_V_LN_aT4   # Data S1 Reactions row 271: V_LN.aT4 -> null
     r272 <- k_t1_pro/N_aT*2^N_aT*x_V_LN_aT4   # Data S1 Reactions row 272: null -> V_LN.T4
     r273 <- k_t1_death*x_V_LN_T4   # Data S1 Reactions row 273: V_LN.T4 -> null
-    r274 <- q_T1_LN_out*x_V_LN_T4   # Data S1 Reactions row 274: V_LN.T4 -> V_C.T4
+    r274 <- k_t1_lymph_node_out*x_V_LN_T4   # Data S1 Reactions row 274: V_LN.T4 -> V_C.T4
     r275 <- k_t1_pro/N_aT*x_V_LN_aT5   # Data S1 Reactions row 275: V_LN.aT5 -> null
     r276 <- k_t1_pro/N_aT*2^N_aT*x_V_LN_aT5   # Data S1 Reactions row 276: null -> V_LN.T5
     r277 <- k_t1_death*x_V_LN_T5   # Data S1 Reactions row 277: V_LN.T5 -> null
-    r278 <- q_T1_LN_out*x_V_LN_T5   # Data S1 Reactions row 278: V_LN.T5 -> V_C.T5
+    r278 <- k_t1_lymph_node_out*x_V_LN_T5   # Data S1 Reactions row 278: V_LN.T5 -> V_C.T5
     r279 <- k_t1_pro/N_aT*x_V_LN_aT6   # Data S1 Reactions row 279: V_LN.aT6 -> null
     r280 <- k_t1_pro/N_aT*2^N_aT*x_V_LN_aT6   # Data S1 Reactions row 280: null -> V_LN.T6
     r281 <- k_t1_death*x_V_LN_T6   # Data S1 Reactions row 281: V_LN.T6 -> null
-    r282 <- q_T1_LN_out*x_V_LN_T6   # Data S1 Reactions row 282: V_LN.T6 -> V_C.T6
+    r282 <- k_t1_lymph_node_out*x_V_LN_T6   # Data S1 Reactions row 282: V_LN.T6 -> V_C.T6
     r283 <- k_t1_pro/N_aT*x_V_LN_aT7   # Data S1 Reactions row 283: V_LN.aT7 -> null
     r284 <- k_t1_pro/N_aT*2^N_aT*x_V_LN_aT7   # Data S1 Reactions row 284: null -> V_LN.T7
     r285 <- k_t1_death*x_V_LN_T7   # Data S1 Reactions row 285: V_LN.T7 -> null
-    r286 <- q_T1_LN_out*x_V_LN_T7   # Data S1 Reactions row 286: V_LN.T7 -> V_C.T7
+    r286 <- k_t1_lymph_node_out*x_V_LN_T7   # Data S1 Reactions row 286: V_LN.T7 -> V_C.T7
     r287 <- k_t1_pro/N_aT*x_V_LN_aT8   # Data S1 Reactions row 287: V_LN.aT8 -> null
     r288 <- k_t1_pro/N_aT*2^N_aT*x_V_LN_aT8   # Data S1 Reactions row 288: null -> V_LN.T8
     r289 <- k_t1_death*x_V_LN_T8   # Data S1 Reactions row 289: V_LN.T8 -> null
-    r290 <- q_T1_LN_out*x_V_LN_T8   # Data S1 Reactions row 290: V_LN.T8 -> V_C.T8
+    r290 <- k_t1_lymph_node_out*x_V_LN_T8   # Data S1 Reactions row 290: V_LN.T8 -> V_C.T8
     r291 <- k_il2_sec*x_V_LN_aT1   # Data S1 Reactions row 291: null -> V_LN.IL2
     r292 <- k_il2_sec*x_V_LN_aT2   # Data S1 Reactions row 292: null -> V_LN.IL2
     r293 <- k_il2_sec*x_V_LN_aT3   # Data S1 Reactions row 293: null -> V_LN.IL2
@@ -6920,40 +6918,40 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r298 <- k_il2_sec*x_V_LN_aT8   # Data S1 Reactions row 298: null -> V_LN.IL2
     r299 <- k_nt1_pro/div_t1*x_V_LN_Ln1_nT1/(km_nt1_pro/div_t1+x_V_LN_Ln1_nT1)   # Data S1 Reactions row 299: null -> V_LN_Ln1.nT1
     r300 <- k_nt1_death*x_V_LN_Ln1_nT1   # Data S1 Reactions row 300: V_LN_Ln1.nT1 -> null
-    r301 <- q_nT1_LN_in*x_V_C_nT1   # Data S1 Reactions row 301: V_C.nT1 -> V_LN_Ln1.nT1
-    r302 <- q_nT1_LN_out*x_V_LN_Ln1_nT1   # Data S1 Reactions row 302: V_LN_Ln1.nT1 -> V_C.nT1
+    r301 <- k_naive_t1_lymph_node_in*x_V_C_nT1   # Data S1 Reactions row 301: V_C.nT1 -> V_LN_Ln1.nT1
+    r302 <- k_naive_t1_lymph_node_out*x_V_LN_Ln1_nT1   # Data S1 Reactions row 302: V_LN_Ln1.nT1 -> V_C.nT1
     r303 <- k_t1_pro/N_aT_Ln1*x_V_LN_Ln1_aT1   # Data S1 Reactions row 303: V_LN_Ln1.aT1 -> null
     r304 <- k_t1_pro/N_aT_Ln1*2^N_aT_Ln1*x_V_LN_Ln1_aT1   # Data S1 Reactions row 304: null -> V_LN_Ln1.T1
     r305 <- k_t1_death*x_V_LN_Ln1_T1   # Data S1 Reactions row 305: V_LN_Ln1.T1 -> null
-    r306 <- q_T1_LN_out*x_V_LN_Ln1_T1   # Data S1 Reactions row 306: V_LN_Ln1.T1 -> V_C.T1
+    r306 <- k_t1_lymph_node_out*x_V_LN_Ln1_T1   # Data S1 Reactions row 306: V_LN_Ln1.T1 -> V_C.T1
     r307 <- k_t1_pro/N_aT_Ln1*x_V_LN_Ln1_aT2   # Data S1 Reactions row 307: V_LN_Ln1.aT2 -> null
     r308 <- k_t1_pro/N_aT_Ln1*2^N_aT_Ln1*x_V_LN_Ln1_aT2   # Data S1 Reactions row 308: null -> V_LN_Ln1.T2
     r309 <- k_t1_death*x_V_LN_Ln1_T2   # Data S1 Reactions row 309: V_LN_Ln1.T2 -> null
-    r310 <- q_T1_LN_out*x_V_LN_Ln1_T2   # Data S1 Reactions row 310: V_LN_Ln1.T2 -> V_C.T2
+    r310 <- k_t1_lymph_node_out*x_V_LN_Ln1_T2   # Data S1 Reactions row 310: V_LN_Ln1.T2 -> V_C.T2
     r311 <- k_t1_pro/N_aT_Ln1*x_V_LN_Ln1_aT3   # Data S1 Reactions row 311: V_LN_Ln1.aT3 -> null
     r312 <- k_t1_pro/N_aT_Ln1*2^N_aT_Ln1*x_V_LN_Ln1_aT3   # Data S1 Reactions row 312: null -> V_LN_Ln1.T3
     r313 <- k_t1_death*x_V_LN_Ln1_T3   # Data S1 Reactions row 313: V_LN_Ln1.T3 -> null
-    r314 <- q_T1_LN_out*x_V_LN_Ln1_T3   # Data S1 Reactions row 314: V_LN_Ln1.T3 -> V_C.T3
+    r314 <- k_t1_lymph_node_out*x_V_LN_Ln1_T3   # Data S1 Reactions row 314: V_LN_Ln1.T3 -> V_C.T3
     r315 <- k_t1_pro/N_aT_Ln1*x_V_LN_Ln1_aT4   # Data S1 Reactions row 315: V_LN_Ln1.aT4 -> null
     r316 <- k_t1_pro/N_aT_Ln1*2^N_aT_Ln1*x_V_LN_Ln1_aT4   # Data S1 Reactions row 316: null -> V_LN_Ln1.T4
     r317 <- k_t1_death*x_V_LN_Ln1_T4   # Data S1 Reactions row 317: V_LN_Ln1.T4 -> null
-    r318 <- q_T1_LN_out*x_V_LN_Ln1_T4   # Data S1 Reactions row 318: V_LN_Ln1.T4 -> V_C.T4
+    r318 <- k_t1_lymph_node_out*x_V_LN_Ln1_T4   # Data S1 Reactions row 318: V_LN_Ln1.T4 -> V_C.T4
     r319 <- k_t1_pro/N_aT_Ln1*x_V_LN_Ln1_aT5   # Data S1 Reactions row 319: V_LN_Ln1.aT5 -> null
     r320 <- k_t1_pro/N_aT_Ln1*2^N_aT_Ln1*x_V_LN_Ln1_aT5   # Data S1 Reactions row 320: null -> V_LN_Ln1.T5
     r321 <- k_t1_death*x_V_LN_Ln1_T5   # Data S1 Reactions row 321: V_LN_Ln1.T5 -> null
-    r322 <- q_T1_LN_out*x_V_LN_Ln1_T5   # Data S1 Reactions row 322: V_LN_Ln1.T5 -> V_C.T5
+    r322 <- k_t1_lymph_node_out*x_V_LN_Ln1_T5   # Data S1 Reactions row 322: V_LN_Ln1.T5 -> V_C.T5
     r323 <- k_t1_pro/N_aT_Ln1*x_V_LN_Ln1_aT6   # Data S1 Reactions row 323: V_LN_Ln1.aT6 -> null
     r324 <- k_t1_pro/N_aT_Ln1*2^N_aT_Ln1*x_V_LN_Ln1_aT6   # Data S1 Reactions row 324: null -> V_LN_Ln1.T6
     r325 <- k_t1_death*x_V_LN_Ln1_T6   # Data S1 Reactions row 325: V_LN_Ln1.T6 -> null
-    r326 <- q_T1_LN_out*x_V_LN_Ln1_T6   # Data S1 Reactions row 326: V_LN_Ln1.T6 -> V_C.T6
+    r326 <- k_t1_lymph_node_out*x_V_LN_Ln1_T6   # Data S1 Reactions row 326: V_LN_Ln1.T6 -> V_C.T6
     r327 <- k_t1_pro/N_aT_Ln1*x_V_LN_Ln1_aT7   # Data S1 Reactions row 327: V_LN_Ln1.aT7 -> null
     r328 <- k_t1_pro/N_aT_Ln1*2^N_aT_Ln1*x_V_LN_Ln1_aT7   # Data S1 Reactions row 328: null -> V_LN_Ln1.T7
     r329 <- k_t1_death*x_V_LN_Ln1_T7   # Data S1 Reactions row 329: V_LN_Ln1.T7 -> null
-    r330 <- q_T1_LN_out*x_V_LN_Ln1_T7   # Data S1 Reactions row 330: V_LN_Ln1.T7 -> V_C.T7
+    r330 <- k_t1_lymph_node_out*x_V_LN_Ln1_T7   # Data S1 Reactions row 330: V_LN_Ln1.T7 -> V_C.T7
     r331 <- k_t1_pro/N_aT_Ln1*x_V_LN_Ln1_aT8   # Data S1 Reactions row 331: V_LN_Ln1.aT8 -> null
     r332 <- k_t1_pro/N_aT_Ln1*2^N_aT_Ln1*x_V_LN_Ln1_aT8   # Data S1 Reactions row 332: null -> V_LN_Ln1.T8
     r333 <- k_t1_death*x_V_LN_Ln1_T8   # Data S1 Reactions row 333: V_LN_Ln1.T8 -> null
-    r334 <- q_T1_LN_out*x_V_LN_Ln1_T8   # Data S1 Reactions row 334: V_LN_Ln1.T8 -> V_C.T8
+    r334 <- k_t1_lymph_node_out*x_V_LN_Ln1_T8   # Data S1 Reactions row 334: V_LN_Ln1.T8 -> V_C.T8
     r335 <- k_il2_sec*x_V_LN_Ln1_aT1   # Data S1 Reactions row 335: null -> V_LN_Ln1.IL2
     r336 <- k_il2_sec*x_V_LN_Ln1_aT2   # Data S1 Reactions row 336: null -> V_LN_Ln1.IL2
     r337 <- k_il2_sec*x_V_LN_Ln1_aT3   # Data S1 Reactions row 337: null -> V_LN_Ln1.IL2
@@ -6964,40 +6962,40 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r342 <- k_il2_sec*x_V_LN_Ln1_aT8   # Data S1 Reactions row 342: null -> V_LN_Ln1.IL2
     r343 <- k_nt1_pro/div_t1*x_V_LN_Ln2_nT1/(km_nt1_pro/div_t1+x_V_LN_Ln2_nT1)   # Data S1 Reactions row 343: null -> V_LN_Ln2.nT1
     r344 <- k_nt1_death*x_V_LN_Ln2_nT1   # Data S1 Reactions row 344: V_LN_Ln2.nT1 -> null
-    r345 <- q_nT1_LN_in*x_V_C_nT1   # Data S1 Reactions row 345: V_C.nT1 -> V_LN_Ln2.nT1
-    r346 <- q_nT1_LN_out*x_V_LN_Ln2_nT1   # Data S1 Reactions row 346: V_LN_Ln2.nT1 -> V_C.nT1
+    r345 <- k_naive_t1_lymph_node_in*x_V_C_nT1   # Data S1 Reactions row 345: V_C.nT1 -> V_LN_Ln2.nT1
+    r346 <- k_naive_t1_lymph_node_out*x_V_LN_Ln2_nT1   # Data S1 Reactions row 346: V_LN_Ln2.nT1 -> V_C.nT1
     r347 <- k_t1_pro/N_aT_Ln2*x_V_LN_Ln2_aT1   # Data S1 Reactions row 347: V_LN_Ln2.aT1 -> null
     r348 <- k_t1_pro/N_aT_Ln2*2^N_aT_Ln2*x_V_LN_Ln2_aT1   # Data S1 Reactions row 348: null -> V_LN_Ln2.T1
     r349 <- k_t1_death*x_V_LN_Ln2_T1   # Data S1 Reactions row 349: V_LN_Ln2.T1 -> null
-    r350 <- q_T1_LN_out*x_V_LN_Ln2_T1   # Data S1 Reactions row 350: V_LN_Ln2.T1 -> V_C.T1
+    r350 <- k_t1_lymph_node_out*x_V_LN_Ln2_T1   # Data S1 Reactions row 350: V_LN_Ln2.T1 -> V_C.T1
     r351 <- k_t1_pro/N_aT_Ln2*x_V_LN_Ln2_aT2   # Data S1 Reactions row 351: V_LN_Ln2.aT2 -> null
     r352 <- k_t1_pro/N_aT_Ln2*2^N_aT_Ln2*x_V_LN_Ln2_aT2   # Data S1 Reactions row 352: null -> V_LN_Ln2.T2
     r353 <- k_t1_death*x_V_LN_Ln2_T2   # Data S1 Reactions row 353: V_LN_Ln2.T2 -> null
-    r354 <- q_T1_LN_out*x_V_LN_Ln2_T2   # Data S1 Reactions row 354: V_LN_Ln2.T2 -> V_C.T2
+    r354 <- k_t1_lymph_node_out*x_V_LN_Ln2_T2   # Data S1 Reactions row 354: V_LN_Ln2.T2 -> V_C.T2
     r355 <- k_t1_pro/N_aT_Ln2*x_V_LN_Ln2_aT3   # Data S1 Reactions row 355: V_LN_Ln2.aT3 -> null
     r356 <- k_t1_pro/N_aT_Ln2*2^N_aT_Ln2*x_V_LN_Ln2_aT3   # Data S1 Reactions row 356: null -> V_LN_Ln2.T3
     r357 <- k_t1_death*x_V_LN_Ln2_T3   # Data S1 Reactions row 357: V_LN_Ln2.T3 -> null
-    r358 <- q_T1_LN_out*x_V_LN_Ln2_T3   # Data S1 Reactions row 358: V_LN_Ln2.T3 -> V_C.T3
+    r358 <- k_t1_lymph_node_out*x_V_LN_Ln2_T3   # Data S1 Reactions row 358: V_LN_Ln2.T3 -> V_C.T3
     r359 <- k_t1_pro/N_aT_Ln2*x_V_LN_Ln2_aT4   # Data S1 Reactions row 359: V_LN_Ln2.aT4 -> null
     r360 <- k_t1_pro/N_aT_Ln2*2^N_aT_Ln2*x_V_LN_Ln2_aT4   # Data S1 Reactions row 360: null -> V_LN_Ln2.T4
     r361 <- k_t1_death*x_V_LN_Ln2_T4   # Data S1 Reactions row 361: V_LN_Ln2.T4 -> null
-    r362 <- q_T1_LN_out*x_V_LN_Ln2_T4   # Data S1 Reactions row 362: V_LN_Ln2.T4 -> V_C.T4
+    r362 <- k_t1_lymph_node_out*x_V_LN_Ln2_T4   # Data S1 Reactions row 362: V_LN_Ln2.T4 -> V_C.T4
     r363 <- k_t1_pro/N_aT_Ln2*x_V_LN_Ln2_aT5   # Data S1 Reactions row 363: V_LN_Ln2.aT5 -> null
     r364 <- k_t1_pro/N_aT_Ln2*2^N_aT_Ln2*x_V_LN_Ln2_aT5   # Data S1 Reactions row 364: null -> V_LN_Ln2.T5
     r365 <- k_t1_death*x_V_LN_Ln2_T5   # Data S1 Reactions row 365: V_LN_Ln2.T5 -> null
-    r366 <- q_T1_LN_out*x_V_LN_Ln2_T5   # Data S1 Reactions row 366: V_LN_Ln2.T5 -> V_C.T5
+    r366 <- k_t1_lymph_node_out*x_V_LN_Ln2_T5   # Data S1 Reactions row 366: V_LN_Ln2.T5 -> V_C.T5
     r367 <- k_t1_pro/N_aT_Ln2*x_V_LN_Ln2_aT6   # Data S1 Reactions row 367: V_LN_Ln2.aT6 -> null
     r368 <- k_t1_pro/N_aT_Ln2*2^N_aT_Ln2*x_V_LN_Ln2_aT6   # Data S1 Reactions row 368: null -> V_LN_Ln2.T6
     r369 <- k_t1_death*x_V_LN_Ln2_T6   # Data S1 Reactions row 369: V_LN_Ln2.T6 -> null
-    r370 <- q_T1_LN_out*x_V_LN_Ln2_T6   # Data S1 Reactions row 370: V_LN_Ln2.T6 -> V_C.T6
+    r370 <- k_t1_lymph_node_out*x_V_LN_Ln2_T6   # Data S1 Reactions row 370: V_LN_Ln2.T6 -> V_C.T6
     r371 <- k_t1_pro/N_aT_Ln2*x_V_LN_Ln2_aT7   # Data S1 Reactions row 371: V_LN_Ln2.aT7 -> null
     r372 <- k_t1_pro/N_aT_Ln2*2^N_aT_Ln2*x_V_LN_Ln2_aT7   # Data S1 Reactions row 372: null -> V_LN_Ln2.T7
     r373 <- k_t1_death*x_V_LN_Ln2_T7   # Data S1 Reactions row 373: V_LN_Ln2.T7 -> null
-    r374 <- q_T1_LN_out*x_V_LN_Ln2_T7   # Data S1 Reactions row 374: V_LN_Ln2.T7 -> V_C.T7
+    r374 <- k_t1_lymph_node_out*x_V_LN_Ln2_T7   # Data S1 Reactions row 374: V_LN_Ln2.T7 -> V_C.T7
     r375 <- k_t1_pro/N_aT_Ln2*x_V_LN_Ln2_aT8   # Data S1 Reactions row 375: V_LN_Ln2.aT8 -> null
     r376 <- k_t1_pro/N_aT_Ln2*2^N_aT_Ln2*x_V_LN_Ln2_aT8   # Data S1 Reactions row 376: null -> V_LN_Ln2.T8
     r377 <- k_t1_death*x_V_LN_Ln2_T8   # Data S1 Reactions row 377: V_LN_Ln2.T8 -> null
-    r378 <- q_T1_LN_out*x_V_LN_Ln2_T8   # Data S1 Reactions row 378: V_LN_Ln2.T8 -> V_C.T8
+    r378 <- k_t1_lymph_node_out*x_V_LN_Ln2_T8   # Data S1 Reactions row 378: V_LN_Ln2.T8 -> V_C.T8
     r379 <- k_il2_sec*x_V_LN_Ln2_aT1   # Data S1 Reactions row 379: null -> V_LN_Ln2.IL2
     r380 <- k_il2_sec*x_V_LN_Ln2_aT2   # Data S1 Reactions row 380: null -> V_LN_Ln2.IL2
     r381 <- k_il2_sec*x_V_LN_Ln2_aT3   # Data S1 Reactions row 381: null -> V_LN_Ln2.IL2
@@ -7211,8 +7209,8 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r589 <- (k_c*(a_c0-x_V_T_other_c))*vol_V_T_other   # Data S1 Reactions row 589: null -> V_T_other.c
     r590 <- R_Tcell_other*damps   # Data S1 Reactions row 590: null -> V_T_other.c
     r591 <- k_apc_death*(apc0_ln*v_lymph_node-x_V_LN_APC)   # Data S1 Reactions row 591: null -> V_LN.APC
-    r592 <- k_apc_death*(apc0_ln*vol_v_ln_ln1-x_V_LN_Ln1_APC)   # Data S1 Reactions row 592: null -> V_LN_Ln1.APC
-    r593 <- k_apc_death*(apc0_ln*vol_v_ln_ln2-x_V_LN_Ln2_APC)   # Data S1 Reactions row 593: null -> V_LN_Ln2.APC
+    r592 <- k_apc_death*(apc0_ln*v_lymph_node_ln1-x_V_LN_Ln1_APC)   # Data S1 Reactions row 592: null -> V_LN_Ln1.APC
+    r593 <- k_apc_death*(apc0_ln*v_lymph_node_ln2-x_V_LN_Ln2_APC)   # Data S1 Reactions row 593: null -> V_LN_Ln2.APC
     r594 <- k_mapc_death*x_V_LN_mAPC   # Data S1 Reactions row 594: V_LN.mAPC -> null
     r595 <- k_mapc_death*x_V_LN_Ln1_mAPC_Ln1   # Data S1 Reactions row 595: V_LN_Ln1.mAPC_Ln1 -> null
     r596 <- k_mapc_death*x_V_LN_Ln1_mAPC_Ln2   # Data S1 Reactions row 596: V_LN_Ln1.mAPC_Ln2 -> null
@@ -7591,11 +7589,11 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r969 <- q_LD_aPD1*vol_V_T_Ln2*x_V_T_Ln2_aPD1/gamma_t_apd1   # Data S1 Reactions row 969: V_T_Ln2.aPD1 -> V_LN_Ln1.aPD1
     r970 <- q_T_aPD1*(x_V_C_aPD1/gamma_c_apd1-x_V_T_other_aPD1/gamma_t_apd1)   # Data S1 Reactions row 970: V_C.aPD1 <-> V_T_other.aPD1
     r971 <- q_LD_aPD1*vol_V_T_other*x_V_T_other_aPD1/gamma_t_apd1   # Data S1 Reactions row 971: V_T_other.aPD1 -> V_LN_Ln2.aPD1
-    r972 <- q_LN_aPD1*(x_V_C_aPD1/gamma_c_apd1-x_V_LN_aPD1/gamma_ln_apd1)   # Data S1 Reactions row 972: V_C.aPD1 <-> V_LN.aPD1
+    r972 <- q_lymph_node_apd1*(x_V_C_aPD1/gamma_c_apd1-x_V_LN_aPD1/gamma_ln_apd1)   # Data S1 Reactions row 972: V_C.aPD1 <-> V_LN.aPD1
     r973 <- q_LD_aPD1*vol_V_T*x_V_LN_aPD1/gamma_ln_apd1   # Data S1 Reactions row 973: V_LN.aPD1 -> V_C.aPD1
-    r974 <- q_LN_aPD1*(x_V_C_aPD1/gamma_c_apd1-x_V_LN_Ln1_aPD1/gamma_ln_apd1)   # Data S1 Reactions row 974: V_C.aPD1 <-> V_LN_Ln1.aPD1
+    r974 <- q_lymph_node_apd1*(x_V_C_aPD1/gamma_c_apd1-x_V_LN_Ln1_aPD1/gamma_ln_apd1)   # Data S1 Reactions row 974: V_C.aPD1 <-> V_LN_Ln1.aPD1
     r975 <- q_LD_aPD1*vol_V_T_Ln1*x_V_LN_Ln1_aPD1/gamma_ln_apd1   # Data S1 Reactions row 975: V_LN_Ln1.aPD1 -> V_C.aPD1
-    r976 <- q_LN_aPD1*(x_V_C_aPD1/gamma_c_apd1-x_V_LN_Ln2_aPD1/gamma_ln_apd1)   # Data S1 Reactions row 976: V_C.aPD1 <-> V_LN_Ln2.aPD1
+    r976 <- q_lymph_node_apd1*(x_V_C_aPD1/gamma_c_apd1-x_V_LN_Ln2_aPD1/gamma_ln_apd1)   # Data S1 Reactions row 976: V_C.aPD1 <-> V_LN_Ln2.aPD1
     r977 <- q_LD_aPD1*vol_V_T_Ln2*x_V_LN_Ln2_aPD1/gamma_ln_apd1   # Data S1 Reactions row 977: V_LN_Ln2.aPD1 -> V_C.aPD1
     r978 <- k_cl_apdl1*x_V_C_aPDL1   # Data S1 Reactions row 978: V_C.aPDL1 -> null
     r979 <- q_P_aPDL1*(x_V_C_aPDL1/gamma_c_apdl1-x_V_P_aPDL1/gamma_p_apdl1)   # Data S1 Reactions row 979: V_C.aPDL1 <-> V_P.aPDL1
@@ -7607,11 +7605,11 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r985 <- q_LD_aPDL1*vol_V_T_Ln2*x_V_T_Ln2_aPDL1/gamma_t_apdl1   # Data S1 Reactions row 985: V_T_Ln2.aPDL1 -> V_LN_Ln1.aPDL1
     r986 <- q_T_aPDL1*(x_V_C_aPDL1/gamma_c_apdl1-x_V_T_other_aPDL1/gamma_t_apdl1)   # Data S1 Reactions row 986: V_C.aPDL1 <-> V_T_other.aPDL1
     r987 <- q_LD_aPDL1*vol_V_T_other*x_V_T_other_aPDL1/gamma_t_apdl1   # Data S1 Reactions row 987: V_T_other.aPDL1 -> V_LN_Ln2.aPDL1
-    r988 <- q_LN_aPDL1*(x_V_C_aPDL1/gamma_c_apdl1-x_V_LN_aPDL1/gamma_ln_apdl1)   # Data S1 Reactions row 988: V_C.aPDL1 <-> V_LN.aPDL1
+    r988 <- q_lymph_node_apdl1*(x_V_C_aPDL1/gamma_c_apdl1-x_V_LN_aPDL1/gamma_ln_apdl1)   # Data S1 Reactions row 988: V_C.aPDL1 <-> V_LN.aPDL1
     r989 <- q_LD_aPDL1*vol_V_T*x_V_LN_aPDL1/gamma_ln_apdl1   # Data S1 Reactions row 989: V_LN.aPDL1 -> V_C.aPDL1
-    r990 <- q_LN_aPDL1*(x_V_C_aPDL1/gamma_c_apdl1-x_V_LN_Ln1_aPDL1/gamma_ln_apdl1)   # Data S1 Reactions row 990: V_C.aPDL1 <-> V_LN_Ln1.aPDL1
+    r990 <- q_lymph_node_apdl1*(x_V_C_aPDL1/gamma_c_apdl1-x_V_LN_Ln1_aPDL1/gamma_ln_apdl1)   # Data S1 Reactions row 990: V_C.aPDL1 <-> V_LN_Ln1.aPDL1
     r991 <- q_LD_aPDL1*vol_V_T_Ln1*x_V_LN_Ln1_aPDL1/gamma_ln_apdl1   # Data S1 Reactions row 991: V_LN_Ln1.aPDL1 -> V_C.aPDL1
-    r992 <- q_LN_aPDL1*(x_V_C_aPDL1/gamma_c_apdl1-x_V_LN_Ln2_aPDL1/gamma_ln_apdl1)   # Data S1 Reactions row 992: V_C.aPDL1 <-> V_LN_Ln2.aPDL1
+    r992 <- q_lymph_node_apdl1*(x_V_C_aPDL1/gamma_c_apdl1-x_V_LN_Ln2_aPDL1/gamma_ln_apdl1)   # Data S1 Reactions row 992: V_C.aPDL1 <-> V_LN_Ln2.aPDL1
     r993 <- q_LD_aPDL1*vol_V_T_Ln2*x_V_LN_Ln2_aPDL1/gamma_ln_apdl1   # Data S1 Reactions row 993: V_LN_Ln2.aPDL1 -> V_C.aPDL1
     r994 <- k_cl_actla4*x_V_C_aCTLA4   # Data S1 Reactions row 994: V_C.aCTLA4 -> null
     r995 <- q_P_aCTLA4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_P_aCTLA4/gamma_p_actla4)   # Data S1 Reactions row 995: V_C.aCTLA4 <-> V_P.aCTLA4
@@ -7623,11 +7621,11 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r1001 <- q_LD_aCTLA4*vol_V_T_Ln2*x_V_T_Ln2_aCTLA4/gamma_t_actla4   # Data S1 Reactions row 1001: V_T_Ln2.aCTLA4 -> V_LN_Ln1.aCTLA4
     r1002 <- q_T_aCTLA4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_T_other_aCTLA4/gamma_t_actla4)   # Data S1 Reactions row 1002: V_C.aCTLA4 <-> V_T_other.aCTLA4
     r1003 <- q_LD_aCTLA4*vol_V_T_other*x_V_T_other_aCTLA4/gamma_t_actla4   # Data S1 Reactions row 1003: V_T_other.aCTLA4 -> V_LN_Ln2.aCTLA4
-    r1004 <- q_LN_aCTLA4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_LN_aCTLA4/gamma_ln_actla4)   # Data S1 Reactions row 1004: V_C.aCTLA4 <-> V_LN.aCTLA4
+    r1004 <- q_lymph_node_actla4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_LN_aCTLA4/gamma_ln_actla4)   # Data S1 Reactions row 1004: V_C.aCTLA4 <-> V_LN.aCTLA4
     r1005 <- q_LD_aCTLA4*vol_V_T*x_V_LN_aCTLA4/gamma_ln_actla4   # Data S1 Reactions row 1005: V_LN.aCTLA4 -> V_C.aCTLA4
-    r1006 <- q_LN_aCTLA4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_LN_Ln1_aCTLA4/gamma_ln_actla4)   # Data S1 Reactions row 1006: V_C.aCTLA4 <-> V_LN_Ln1.aCTLA4
+    r1006 <- q_lymph_node_actla4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_LN_Ln1_aCTLA4/gamma_ln_actla4)   # Data S1 Reactions row 1006: V_C.aCTLA4 <-> V_LN_Ln1.aCTLA4
     r1007 <- q_LD_aCTLA4*vol_V_T_Ln1*x_V_LN_Ln1_aCTLA4/gamma_ln_actla4   # Data S1 Reactions row 1007: V_LN_Ln1.aCTLA4 -> V_C.aCTLA4
-    r1008 <- q_LN_aCTLA4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_LN_Ln2_aCTLA4/gamma_ln_actla4)   # Data S1 Reactions row 1008: V_C.aCTLA4 <-> V_LN_Ln2.aCTLA4
+    r1008 <- q_lymph_node_actla4*(x_V_C_aCTLA4/gamma_c_actla4-x_V_LN_Ln2_aCTLA4/gamma_ln_actla4)   # Data S1 Reactions row 1008: V_C.aCTLA4 <-> V_LN_Ln2.aCTLA4
     r1009 <- q_LD_aCTLA4*vol_V_T_Ln2*x_V_LN_Ln2_aCTLA4/gamma_ln_actla4   # Data S1 Reactions row 1009: V_LN_Ln2.aCTLA4 -> V_C.aCTLA4
     r1010 <- k_out_pdl1*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_T_C1_PDL1_total/(c1_pdl1_base*r_pdl1_ifng/a_cancer_cell))   # Data S1 Reactions row 1010: null -> syn_T_C1.PDL1
     r1011 <- k_out_pdl1*r_pdl2c1*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_T_C1_PDL2_total/(c1_pdl1_base*r_pdl1_ifng/a_cancer_cell*r_pdl2c1))   # Data S1 Reactions row 1011: null -> syn_T_C1.PDL2
@@ -7840,17 +7838,17 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r1218 <- k_t0_pro/N_aTh*x_V_LN_aTh   # Data S1 Reactions row 1218: V_LN.aTh -> null
     r1219 <- k_t0_pro/N_aTh*2^N_aTh*x_V_LN_aTh   # Data S1 Reactions row 1219: null -> V_LN.Th
     r1220 <- k_t0_death*x_V_LN_Th   # Data S1 Reactions row 1220: V_LN.Th -> null
-    r1221 <- q_T0_LN_out*x_V_LN_Th   # Data S1 Reactions row 1221: V_LN.Th -> V_C.Th
+    r1221 <- k_t0_lymph_node_out*x_V_LN_Th   # Data S1 Reactions row 1221: V_LN.Th -> V_C.Th
     r1222 <- k_il2_sec*x_V_LN_aTh   # Data S1 Reactions row 1222: null -> V_LN.IL2
     r1223 <- k_t0_pro/N_aTh_Ln1*x_V_LN_Ln1_aTh   # Data S1 Reactions row 1223: V_LN_Ln1.aTh -> null
     r1224 <- k_t0_pro/N_aTh_Ln1*2^N_aTh_Ln1*x_V_LN_Ln1_aTh   # Data S1 Reactions row 1224: null -> V_LN_Ln1.Th
     r1225 <- k_t0_death*x_V_LN_Ln1_Th   # Data S1 Reactions row 1225: V_LN_Ln1.Th -> null
-    r1226 <- q_T0_LN_out*x_V_LN_Ln1_Th   # Data S1 Reactions row 1226: V_LN_Ln1.Th -> V_C.Th
+    r1226 <- k_t0_lymph_node_out*x_V_LN_Ln1_Th   # Data S1 Reactions row 1226: V_LN_Ln1.Th -> V_C.Th
     r1227 <- k_il2_sec*x_V_LN_Ln1_aTh   # Data S1 Reactions row 1227: null -> V_LN_Ln1.IL2
     r1228 <- k_t0_pro/N_aTh_Ln2*x_V_LN_Ln2_aTh   # Data S1 Reactions row 1228: V_LN_Ln2.aTh -> null
     r1229 <- k_t0_pro/N_aTh_Ln2*2^N_aTh_Ln2*x_V_LN_Ln2_aTh   # Data S1 Reactions row 1229: null -> V_LN_Ln2.Th
     r1230 <- k_t0_death*x_V_LN_Ln2_Th   # Data S1 Reactions row 1230: V_LN_Ln2.Th -> null
-    r1231 <- q_T0_LN_out*x_V_LN_Ln2_Th   # Data S1 Reactions row 1231: V_LN_Ln2.Th -> V_C.Th
+    r1231 <- k_t0_lymph_node_out*x_V_LN_Ln2_Th   # Data S1 Reactions row 1231: V_LN_Ln2.Th -> V_C.Th
     r1232 <- k_il2_sec*x_V_LN_Ln2_aTh   # Data S1 Reactions row 1232: null -> V_LN_Ln2.IL2
     r1233 <- k_th_treg*x_V_T_Th*H_TGFb*H_ArgI_Treg   # Data S1 Reactions row 1233: V_T.Th -> V_T.T0
     r1234 <- k_t0_death*x_V_T_Th   # Data S1 Reactions row 1234: V_T.Th -> V_T.Th_exh

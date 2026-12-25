@@ -106,7 +106,7 @@ Hirasawa_2022_acetaminophen_periventricular_rat_pbpk <- function() {
     ud_ratio <- fixed(1.59); label("Ratio of upward to downward CSF movement rates (unitless)")  # Table 2: 1.59
 
     # ---- Drug-specific CNS parameters ----
-    q_sas <- 5.17 / 1000; label("Transfer clearance from SAS to plasma, sasQCSF (mL/min)")  # Figure S3B: 5.17 uL/min
+    q_subarachnoid_space <- 5.17 / 1000; label("Transfer clearance from SAS to plasma, sasQCSF (mL/min)")  # Figure S3B: 5.17 uL/min
     cl_pv <- 21.7 / 1000; label("Periventricular clearance between LV/TFV CSF and brain microvessels (mL/min)")  # Figure S3B: 21.7 uL/min
     cf_ppa <- fixed(1); label("Correction factor on paracellular permeability, CFPPA (unitless)")  # Figure S3B footnote a: set to 1
 
@@ -194,7 +194,7 @@ Hirasawa_2022_acetaminophen_periventricular_rat_pbpk <- function() {
     # periventricular clearance; this reproduces the simulated curves of
     # Supplementary Figure S3. With the periventricular term included, no
     # positive choroid-plexus concentration satisfies the reported Kp,uu.
-    ss_sas <- q_csf_cis_d * kpuu_cisterna_magna / (Q_CSF_cis_U + q_sas)
+    ss_sas <- q_csf_cis_d * kpuu_cisterna_magna / (Q_CSF_cis_U + q_subarachnoid_space)
     ss_tfv <- ((Q_CSF_ven_U + q_csf_cis_d) * kpuu_cisterna_magna - Q_CSF_cis_U * ss_sas) / q_csf_ven_d
     ss_mv <- 1 - q_ecf * kpuu_ecf / q_brain
     ss_cp <- 1 + (q_ecf * kpuu_ecf - q_csf_ven_d * ss_tfv + Q_CSF_ven_U * kpuu_cisterna_magna) / q_cpbf
@@ -255,7 +255,7 @@ Hirasawa_2022_acetaminophen_periventricular_rat_pbpk <- function() {
     d/dt(central) <- -cl * C_PL -
       q * (C_PL - C_P1) -
       q_brain * (C_PL - C_MV) - q_cpbf * (C_PL - C_CP) +
-      q_sas * C_SAS
+      q_subarachnoid_space * C_SAS
     d/dt(peripheral1) <- q * (C_PL - C_P1)
 
     # ---- 9. CNS (Figure 1B) ----
@@ -274,7 +274,7 @@ Hirasawa_2022_acetaminophen_periventricular_rat_pbpk <- function() {
       (Q_CSF_ven_U + q_csf_ven_d) * C_TFV + Q_CSF_ven_U * C_CM - pvTFV
     d/dt(brain_csf_cm) <- q_csf_ven_d * C_TFV - (Q_CSF_ven_U + q_csf_cis_d) * C_CM +
       Q_CSF_cis_U * C_SAS
-    d/dt(brain_csf_sas) <- q_csf_cis_d * C_CM - (Q_CSF_cis_U + q_sas) * C_SAS
+    d/dt(brain_csf_sas) <- q_csf_cis_d * C_CM - (Q_CSF_cis_U + q_subarachnoid_space) * C_SAS
 
     # ---- 10. Observations ----
     # Cc is the unbound plasma concentration (Table S1 models are fitted to

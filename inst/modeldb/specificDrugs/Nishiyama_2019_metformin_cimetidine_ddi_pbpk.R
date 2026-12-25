@@ -324,7 +324,7 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     label("Haematocrit (fraction)") # Table S2: Ht 0.44
     v_blood <- fixed(5.20)
     label("Blood volume (L)") # Table S2: Vblood 5.20 L
-    vhc <- fixed(1.22)
+    v_hepatocyte <- fixed(1.22)
     label("Hepatocyte volume (L)") # Table S2: VHC 1.22 L
     v_liver_extracellular <- fixed(0.469)
     label("Hepatic extracellular volume (L)") # Table S2: VEH 0.469 L
@@ -595,7 +595,7 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     c_skin_cim <- skin_cim / v_skin
     c_adipose_cim <- adipose_cim / v_adipose
     c_eh_cim <- is_liver_cim / v_liver_extracellular
-    c_hc_cim <- int_liver_cim / vhc
+    c_hc_cim <- int_liver_cim / v_hepatocyte
     c_glom_b_cim <- glom_b_cim / v_glom_b_cim
     c_glom_u_cim <- glom_u_cim / v_glom_u_cim
     c_pt1_b_cim <- pt1_b_cim / (v_pt_b_cim / 3)
@@ -823,11 +823,11 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     c_eh3_e_met <- is_liver3_e_met / (v_eh_e_met / 5)
     c_eh4_e_met <- is_liver4_e_met / (v_eh_e_met / 5)
     c_eh5_e_met <- is_liver5_e_met / (v_eh_e_met / 5)
-    c_hc1_met <- int_liver1_met / (vhc / 5)
-    c_hc2_met <- int_liver2_met / (vhc / 5)
-    c_hc3_met <- int_liver3_met / (vhc / 5)
-    c_hc4_met <- int_liver4_met / (vhc / 5)
-    c_hc5_met <- int_liver5_met / (vhc / 5)
+    c_hc1_met <- int_liver1_met / (v_hepatocyte / 5)
+    c_hc2_met <- int_liver2_met / (v_hepatocyte / 5)
+    c_hc3_met <- int_liver3_met / (v_hepatocyte / 5)
+    c_hc4_met <- int_liver4_met / (v_hepatocyte / 5)
+    c_hc5_met <- int_liver5_met / (v_hepatocyte / 5)
     c_glom_p_met <- glom_p_met / v_glom_p_met
     c_glom_e_met <- glom_e_met / v_glom_e_met
     c_glom_u_met <- glom_u_met / v_glom_u_met

@@ -47,7 +47,7 @@ The per-parameter origin is recorded inline next to each `ini()` entry in `inst/
 | `lcl_bbb_influx_density` reference               | `log(0.00011)` L/min/g | Table 3: 0.11 uL/min/g-brain (without probenecid, RSE 25%)                        |
 | `e_conmed_probenecid_cl_bbb_influx_density`      | `log(0.17 / 0.11)`     | Table 3: with-probenecid CL_u,in = 0.17 uL/min/g-brain (1.55-fold increase)        |
 | `lcl_bbb_efflux_density`                        | `log(0.00115)` L/min/g | Table 3: CL_u,out = 1.15 uL/min/g-brain (common to both arms, RSE 34%)             |
-| `lqbr`                           | `log(0.00095)` L/min/g | Paper Results p1787: Q_br = 0.95 uL/min/g-brain                                    |
+| `lq_brain`                           | `log(0.00095)` L/min/g | Paper Results p1787: Q_br = 0.95 uL/min/g-brain                                    |
 | `lvubr1`                         | `log(0.000028)` L/g    | Paper Results p1787: V_u,br1 = 28 uL/g-brain                                       |
 | `lvubr2`                         | `log(0.000205)` L/g    | Paper Results p1787: V_u,br2 = 205 uL/g-brain (V_u,app - V_u,br1)                  |
 | `etalcl_bbb_influx_density`                      | `0.2401` (= 0.49^2)    | Table 3: IAV(CL_u,in) = 49% without probenecid (RSE 25%)                           |

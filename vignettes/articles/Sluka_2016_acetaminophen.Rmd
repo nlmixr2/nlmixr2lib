@@ -94,7 +94,7 @@ below collect them.
 
 | Parameter / equation | Value | Source location |
 |---|---|---|
-| `v_hep` | 1 L | SBML compartment `Hepatocyte` size |
+| `v_hepatocyte` | 1 L | SBML compartment `Hepatocyte` size |
 | `lvmax_gluc`, `lkm_gluc` | log(0.001 mmol/L/s), log(1 mmol/L) | Table 6 `sc_Vmax_GLUC`, `sc_Km_GLUC` |
 | `lvmax_sulf`, `lkm_sulf` | log(0.000175 mmol/L/s), log(0.2 mmol/L) | Table 6 `sc_Vmax_SULF`, `sc_Km_SULF` |
 | `lvmax_cyp2e1`, `lkm_cyp2e1` | log(0.00002 mmol/L/s), log(1.29 mmol/L) | Table 6 `sc_Vmax_2E1_APAP`, `sc_Km_2E1_APAP` |

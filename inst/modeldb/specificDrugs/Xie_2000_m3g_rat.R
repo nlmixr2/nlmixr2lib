@@ -20,7 +20,6 @@ Xie_2000_m3g_rat <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lqbr")
 
   compartmentData <- list(
     central = list(analyte = "morphine-3-glucuronide (unbound)", units = "umol", specimen = "plasma", verified = FALSE),
@@ -90,7 +89,7 @@ Xie_2000_m3g_rat <- function() {
     # demonstrated for these parameters; see paper Results p1787).
     lcl_bbb_influx_density       <- log(0.00011);  label("Unbound BBB influx clearance CL_u,in without probenecid; per g-brain (L/min/g)")  # Table 3: 0.11 uL/min/g-brain (RSE 25%) -- without-probenecid pool
     lcl_bbb_efflux_density      <- log(0.00115);  label("Unbound BBB efflux clearance CL_u,out; per g-brain (L/min/g)")                    # Table 3: 1.15 uL/min/g-brain (RSE 34%) -- common to both arms
-    lqbr         <- log(0.00095);  label("Intercompartmental clearance Q_br between brain 1 and brain 2; per g-brain (L/min/g)") # Xie 2000 Results p1787: Q_br = 0.95 uL/min/g-brain (preclinical fit; no per-arm split)
+    lq_brain         <- log(0.00095);  label("Intercompartmental clearance Q_br between brain 1 and brain 2; per g-brain (L/min/g)") # Xie 2000 Results p1787: Q_br = 0.95 uL/min/g-brain (preclinical fit; no per-arm split)
     lvubr1       <- log(0.000028); label("Brain 1 (brain ECF) unbound volume of distribution V_u,br1; per g-brain (L/g)")    # Xie 2000 Results p1787: V_u,br1 = 28 uL/g-brain
     lvubr2       <- log(0.000205); label("Brain 2 (deep brain) unbound volume of distribution V_u,br2; per g-brain (L/g)")   # Xie 2000 Results p1787: V_u,br2 = 205 uL/g-brain, derived as V_u,app - V_u,br1 (V_u,app = 250 uL/g-brain fixed in regression per Eq 3)
 
@@ -134,7 +133,7 @@ Xie_2000_m3g_rat <- function() {
     vc      <- exp(lvc)
     cl_bbb_influx_density   <- exp(lcl_bbb_influx_density + e_conmed_probenecid_cl_bbb_influx_density * CONMED_PROBENECID + etalcl_bbb_influx_density)
     cl_bbb_efflux_density  <- exp(lcl_bbb_efflux_density + etalcl_bbb_efflux_density)
-    qbr     <- exp(lqbr)
+    q_brain     <- exp(lq_brain)
     vubr1   <- exp(lvubr1)
     vubr2   <- exp(lvubr2)
 
@@ -160,8 +159,8 @@ Xie_2000_m3g_rat <- function() {
     d/dt(central)    <- -kel * central
     d/dt(brain_csf)  <-  cl_bbb_influx_density  * Cc -
                          cl_bbb_efflux_density * cu_br_csf -
-                         qbr    * (cu_br_csf - cu_br_dp)
-    d/dt(brain_deep) <-  qbr    * (cu_br_csf - cu_br_dp)
+                         q_brain    * (cu_br_csf - cu_br_dp)
+    d/dt(brain_deep) <-  q_brain    * (cu_br_csf - cu_br_dp)
 
     # ---- Observation: unbound M3G in brain ECF (paper-named output) ----
     # The plasma concentration Cc is computed above for diagnostic /
