@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ponce 2025 mRNA COVID-19 booster binding-antibody kinetics (WT and BA.1 spike IgG and IgA) ([doi:10.1002/jmv.70521](https://doi.org/10.1002/jmv.70521)) -- infection-naive adults in Singapore after a third-dose BNT162b2 or mRNA-1273 booster.
+- Add Hoelzen 2025 valine-niclosamide, valine-compound #7 and valine-compound #11 combined prodrug-parent PK models ([doi:10.3390/cancers17152535](https://doi.org/10.3390/cancers17152535)) -- male C57BL/6 mice (preclinical).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
