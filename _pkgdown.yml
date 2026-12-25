@@ -7580,6 +7580,12 @@ navbar:
         href: articles/Panetta_2024_palbociclib.html
       - text: "Palbociclib (Royer 2021)"
         href: articles/Royer_2021_palbociclib.html
+      - text: "Palbociclib QTcB (Durairaj 2018)"
+        href: articles/Durairaj_2018_palbociclib_QTc.html
+      - text: "Palbociclib QTcF (Durairaj 2018)"
+        href: articles/Durairaj_2018_palbociclib_QTc.html
+      - text: "Palbociclib QTcS (Durairaj 2018)"
+        href: articles/Durairaj_2018_palbociclib_QTc.html
       - text: "Palbociclib anc (Courlet 2022)"
         href: articles/Courlet_2022_palbociclib.html
       - text: "Palbociclib anc (Panetta 2024)"
@@ -12313,6 +12319,7 @@ articles:
   - articles/Duong_2022_gentamicin
   - articles/Duong_2025_clobetasolPropionate
   - articles/Duong_2026_cobimetinib
+  - articles/Durairaj_2018_palbociclib_QTc
   - articles/Duwal_2019_efavirenz
   - articles/Dvorackova_2023_posaconazole
   - articles/Dvorackova_2026_valganciclovir
