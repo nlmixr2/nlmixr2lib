@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Yapa 2016 belimumab subcutaneous ([doi:10.1177/0961203316642309](https://doi.org/10.1177/0961203316642309)) -- healthy US and Japanese adults (SC and IV phase 1).
+- Add Hahn 2016 Ringer's acetate volume kinetics ([doi:10.1186/s13293-016-0105-7](https://doi.org/10.1186/s13293-016-0105-7)) -- healthy adult female and male volunteers (registers the covariate `DOSE_RINGERACETATE_MLKGMIN`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
