@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hantrakul 2014 vincristine ([doi:10.1292/jvms.14-0180](https://doi.org/10.1292/jvms.14-0180)) -- dogs with transmissible venereal tumour.
+- Add Elbadawy 2015 diclofenac and sulfamonomethoxine ([doi:10.1292/jvms.14-0261](https://doi.org/10.1292/jvms.14-0261)) -- healthy male Shiba goats (IV and oral).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
