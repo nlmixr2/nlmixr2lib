@@ -2894,6 +2894,8 @@ navbar:
         href: articles/Hughes_2025_ervogastat_clesacostat.html
       - text: "Clesrovimab (Hu 2026)"
         href: articles/Hu_2026_clesrovimab.html
+      - text: "Clevudine (Kim 2012)"
+        href: articles/Kim_2012_clevudine.html
       - text: "Clindamycin (Bouazza 2012)"
         href: articles/Bouazza_2012_clindamycin.html
       - text: "Clindamycin (Mimram 2022)"
@@ -16577,7 +16579,7 @@ articles:
   - articles/Kielbasa_2020_galcanezumab
   - articles/Kim_2007_naphthalene_pbpk
   - articles/Kim_2008_aripiprazole
-  - articles/Kim_2010_propofol
+  - articles/Kim_2012_clevudine
   - articles/Kim_2015_paroxetine
   - articles/Kim_2015_valsartan
   - articles/Kim_2016_piperacillin_tazobactam

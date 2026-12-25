@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Coetzee 2012 meloxicam ([doi:10.1186/1746-6148-8-153](https://doi.org/10.1186/1746-6148-8-153)) -- weaned Holstein calves dehorned without local anaesthesia.
+- Add Kim 2012 clevudine HBV viral dynamics ([doi:10.1371/journal.pone.0050377](https://doi.org/10.1371/journal.pone.0050377)) -- adults with HBeAg-positive chronic hepatitis B responding to 24 weeks of clevudine.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
