@@ -32404,3 +32404,14 @@ is the experimental condition itself, held constant for the whole solve.
   - `STUDY`, `Study I` / `Study II` -- Bienert 2020 Table 2 ('alphaCO ~ AGE + STUDY'), Table 3 (betaSTUDY) and Table 1S.
 - **Example models:** `Bienert_2020_propofol_fentanyl.R` (multiplies the cardiac-output slope `slope_co` by `1 + e_study_slope_co * STUDY_BIENERT2020`, `e_study_slope_co = -0.509`).
 - **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the publication because the cohorts have no protocol numbers. The paper reports identical clinical procedures in both studies, so the effect reflects a between-cohort difference in the observed CO rise rather than a design change.
+
+### STUDY_TREC (**canonical for the Takeda TREC Asparagus-001 crowdsourced study indicator**)
+- **Description:** 1 = the subject took part in the Takeda Translational Research and Early Clinical (TREC) Asparagus-001 crowdsourced study (November 2017); 0 = the ASCPT main or pilot crowdsourced asparagus study pooled into the same analysis. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (ASCPT main or pilot study, 'ASCPT+').
+- **Source aliases:**
+  - `STUDY` (`IF(STUDY.EQ.3) TREC = 1`) -- Facius 2019 Supplementary Material S4 control stream; Table 1 labels the effect 'TREC on t1/2'.
+- **Example models:** `Facius_2019_asparagus.R` (raises the log elimination half-life of the latent asparagus exposure by `e_study_trec_thalf` = 44.17%, `ln(t1/2) = 1.37 * (1 + 44.17/100)^STUDY_TREC`, so t1/2 = 3.9 h for ASCPT+ and 7.2 h for TREC).
+- **Notes:** Auto-approved member of the `STUDY_<id>` family. The id names the study programme because the source gives the protocol only as 'Asparagus-001'. The source attributes the longer half-life mainly to the time of day of the meal (lunch in TREC, later in the day at the ASCPT meeting).

@@ -1,0 +1,529 @@
+---
+title: "Asparagus urinary odour (Facius 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Asparagus urinary odour (Facius 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Facius_2019_asparagus"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Facius_2019_asparagus"))$description`
+* Article: <https://doi.org/10.1002/psp4.12401> (open access, PMC6617763)
+
+Eating asparagus makes the urine of many people smell of sulfurous
+metabolites (mainly methanethiol). Facius et al. ran a crowdsourced,
+randomized study at a Takeda meeting (TREC Asparagus-001): participants ate
+0, 3, 6 or 9 broiled spears and self-reported the odour of their urine on a
+0-6 scale for up to 72 h through an R-Shiny app. The data were pooled with
+two earlier crowdsourced studies run at an ASCPT annual meeting (the ASCPT
+main and pilot studies, together "ASCPT+") and analysed with the
+kinetic-pharmacodynamic (K-PD) model previously developed for the ASCPT data,
+extended with an absorption phase and a study-specific elimination half-life.
+
+No asparagus metabolite was measured. The number of spears eaten is the
+"dose", and it drives a latent (unobserved) exposure `A(t)` that shifts the
+cumulative logits of a proportional-odds model for the odour score.
+
+# Population
+
+The pooled analysis dataset holds 129 participants (Tables S2 and S3):
+42 from TREC, 80 from the ASCPT main study and 7 from the ASCPT pilot study.
+The median age was 43 years (range 24-64; TREC median 45, ASCPT+ median 41),
+62% were male, and 64% Caucasian, 29% Asian and 5% Black. Actual intakes were
+0, 3, 6 or 9 spears in TREC; ASCPT+ participants also reported 5, 8, 8.5, 10
+and 15 spears. Odour grades 4-6 were merged into one "strong or above"
+category because only nine records were above 4. The final NONMEM run used
+625 odour records from 134 individuals.
+
+The same information is available programmatically via
+`readModelDb("Facius_2019_asparagus")()$population`.
+
+# Model structure
+
+The authors' NONMEM control stream (Supplementary Material S4) defines
+
+* latent exposure: one compartment with first-order absorption,
+  `A(t) = Dose * ka / (ka - ke) * (exp(-ke t) - exp(-ka t))` (Eq. 5 times the
+  dose, which the control stream supplies as `AMT` = number of spears), with
+  `ke = ln(2) / t1/2`;
+* study effect on the LOG half-life:
+  `ln(t1/2) = THETA(1) * (1 + THETA(9)/100)^TREC`;
+* age effect on the LOG slope, inside the exponential:
+  `slope = exp(THETA(2) * (AGE/41)^THETA(7) + ETA(1))`;
+* cumulative logits `logit P(score >= j) = beta1 + ETA(2) + beta2 + ... +
+  betaj + slope * A(t)`, `j = 1..4` (Eqs. 2-3).
+
+The packaged model writes the same linear predictor in the library's
+`logit P(score <= m)` convention, so `logite0 = -beta1` and
+`logitstep<m> = -beta(m+1)`, and the drug term enters with a minus sign. The
+per-grade probabilities `p0..p4` feed the rxode2 ordinal endpoint
+`urine_odor ~ c(p0, p1, p2, p3)`, whose simulated category `k` is odour score
+`k - 1`; `urine_odor_mean` is the expected score (the control stream's `PR`).
+
+# Source trace
+
+```{r source-trace, echo = FALSE}
+trace <- data.frame(
+  Item = c(
+    "lka", "lkel", "e_study_trec_thalf", "lslope_asparagus",
+    "e_age_lslope_asparagus", "logite0", "logitstep1", "logitstep2",
+    "logitstep3", "etalslope_asparagus", "etalogite0",
+    "Latent exposure ODEs", "TREC effect on ln(t1/2)",
+    "Age effect on ln(slope)", "Cumulative logits and category probabilities",
+    "Missing-age rule (AGE <= 0 -> AGE/41 = 1)"
+  ),
+  Value = c(
+    "0.5144", "log(log(2)) - 1.37", "44.17", "-0.6233", "-1.932",
+    "0.6498", "0.8881", "0.9981", "1.498", "0.3918", "0.4378",
+    "", "", "", "", ""
+  ),
+  Source = c(
+    "Table 1, ln(ka)",
+    "Table 1, ln(t1/2) = 1.3700 (kel = ln 2 / t1/2)",
+    "Table 1, TREC on t1/2",
+    "Table 1, slope (log scale per Supplementary Material S4)",
+    "Table 1, Age on slope",
+    "Table 1, beta1 = -0.6498 (sign-flipped)",
+    "Table 1, beta2 = -0.8881 (sign-flipped)",
+    "Table 1, beta3 = -0.9981 (sign-flipped)",
+    "Table 1, beta4 = -1.4980 (sign-flipped)",
+    "Table 1, BSV slope (variance)",
+    "Table 1, BSV beta1 (variance)",
+    "Eq. 5; Supplementary Material S4 (ADVAN2 TRANS1, dose = AMT spears)",
+    "Supplementary Material S4, TVThalf",
+    "Eq. 4; Supplementary Material S4, TVslope",
+    "Eqs. 2-3; Supplementary Material S4, $ERROR",
+    "Supplementary Material S4, $PK"
+  )
+)
+knitr::kable(trace)
+```
+
+# Derived half-lives against the Results
+
+The Results quote an absorption half-life of 25 min and elimination
+half-lives of 3.9 h (ASCPT+) and 7.2 h (TREC).
+
+```{r half-lives}
+mod <- rxode2::rxode(readModelDb("Facius_2019_asparagus"))
+th <- mod$theta
+thalf_abs_min <- log(2) / exp(th[["lka"]]) * 60
+thalf_ascpt <- log(2) / exp(th[["lkel"]])
+thalf_trec <- exp(log(thalf_ascpt) * (1 + th[["e_study_trec_thalf"]] / 100))
+round(c(absorption_min = thalf_abs_min, ascpt_h = thalf_ascpt, trec_h = thalf_trec), 2)
+stopifnot(
+  abs(thalf_abs_min - 25) < 0.5,
+  abs(thalf_ascpt - 3.9) < 0.05,
+  abs(thalf_trec - 7.2) < 0.05
+)
+```
+
+# Paper-frame implementation check
+
+The packaged model is solved for typical subjects at several ages, studies
+and doses, and its category probabilities are compared with the control
+stream's `$ERROR` equations written out in the paper's own frame
+(`P(score >= j)`, Table 1 betas, Eq. 5 exposure). Both sides use the same
+parameters, so the difference is numerical error only and a tight bound is
+kept.
+
+```{r paper-frame}
+# The model has no residual error, so zeroRe() only zeroes the etas.
+mod_typ <- suppressWarnings(rxode2::zeroRe(mod))
+obs_times <- c(0, seq(0.25, 72, by = 0.25))
+make_events <- function(id, dose, age, trec) {
+  dplyr::bind_rows(
+    data.frame(id = id, time = 0, amt = dose, evid = 1, cmt = "depot"),
+    data.frame(id = id, time = obs_times, amt = 0, evid = 0, cmt = "urine_odor")
+  ) |>
+    dplyr::mutate(AGE = age, STUDY_TREC = trec)
+}
+typ_design <- data.frame(
+  id = 1:6,
+  dose = c(3, 6, 9, 6, 6, 9),
+  age = c(41, 41, 41, 30, 60, 45),
+  trec = c(0, 0, 0, 0, 0, 1)
+)
+ev_typ <- do.call(rbind, lapply(seq_len(nrow(typ_design)), function(i) {
+  make_events(typ_design$id[i], typ_design$dose[i], typ_design$age[i], typ_design$trec[i])
+}))
+sim_typ <- as.data.frame(rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame"))
+stopifnot(!anyNA(sim_typ$central), !anyNA(sim_typ$p0))
+
+paper <- sim_typ |>
+  dplyr::left_join(typ_design, by = "id") |>
+  dplyr::mutate(
+    ka = exp(0.5144),
+    ke = log(2) / exp(1.37 * (1 + 44.17 / 100)^trec),
+    a_paper = dose * ka / (ka - ke) * (exp(-ke * time) - exp(-ka * time)),
+    slope = exp(-0.6233 * (age / 41)^(-1.932)),
+    pge1 = plogis(-0.6498 + slope * a_paper),
+    pge2 = plogis(-0.6498 - 0.8881 + slope * a_paper),
+    pge3 = plogis(-0.6498 - 0.8881 - 0.9981 + slope * a_paper),
+    pge4 = plogis(-0.6498 - 0.8881 - 0.9981 - 1.4980 + slope * a_paper),
+    pr = pge1 + pge2 + pge3 + pge4
+  )
+c(
+  exposure = max(abs(paper$central - paper$a_paper)),
+  p0 = max(abs(paper$p0 - (1 - paper$pge1))),
+  p4 = max(abs(paper$p4 - paper$pge4)),
+  mean_score = max(abs(paper$urine_odor_mean - paper$pr))
+)
+stopifnot(
+  max(abs(paper$central - paper$a_paper)) < 1e-3,
+  max(abs(paper$p0 - (1 - paper$pge1))) < 1e-4,
+  max(abs(paper$p4 - paper$pge4)) < 1e-4,
+  max(abs(paper$urine_odor_mean - paper$pr)) < 1e-3
+)
+```
+
+The age term is easy to mis-read from Eq. 4. Because the log slope (-0.6233)
+and the age exponent (-1.932) are both negative, older participants have the
+LARGER slope: 0.32 per spear at 30 years, 0.54 at 41 years and 0.74 at 60
+years. That is the ordering of Figure 6c (60-year-olds have the highest mean
+odour score).
+
+```{r slope-by-age}
+sim_typ |>
+  dplyr::group_by(id) |>
+  dplyr::slice(1) |>
+  dplyr::ungroup() |>
+  dplyr::left_join(typ_design, by = "id") |>
+  dplyr::select(id, dose, age, trec, thalf, slope_asparagus) |>
+  dplyr::rename(
+    "Dose (spears)" = dose, "Age (years)" = age, "TREC" = trec,
+    "t1/2 (h)" = thalf, "slope (1/spear)" = slope_asparagus
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+# Latent exposure: NCA with PKNCA
+
+The latent exposure has no measured counterpart, but its terminal half-life
+must equal the model's elimination half-life in each study, and its peak and
+peak time follow from the Eq. 5 closed form. PKNCA is run on the typical
+9-spear exposure profiles of an ASCPT+ and a TREC participant.
+
+```{r pknca}
+ev_nca <- rbind(make_events(1, 9, 41, 0), make_events(2, 9, 41, 1))
+sim_nca <- as.data.frame(rxode2::rxSolve(mod_typ, ev_nca, returnType = "data.frame")) |>
+  dplyr::mutate(treatment = ifelse(id == 1, "ASCPT+", "TREC"))
+conc <- sim_nca |>
+  dplyr::filter(!is.na(central)) |>
+  dplyr::select(id, time, central, treatment)
+dose_df <- data.frame(
+  id = 1:2, time = 0, amt = 9, treatment = c("ASCPT+", "TREC")
+)
+conc_obj <- PKNCA::PKNCAconc(conc, central ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf, cmax = TRUE, tmax = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+ka <- exp(0.5144)
+ref_tbl <- data.frame(treatment = c("ASCPT+", "TREC"), half.life = c(3.9, 7.2)) |>
+  dplyr::mutate(
+    ke = log(2) / half.life,
+    tmax = log(ka / ke) / (ka - ke),
+    cmax = 9 * ka / (ka - ke) * (exp(-ke * tmax) - exp(-ka * tmax))
+  ) |>
+  dplyr::select(treatment, cmax, tmax, half.life)
+sim_long <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_long,
+  reference = ref_tbl,
+  by = "treatment",
+  units = c(cmax = "spears", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Typical 9-spear latent exposure: PKNCA against the half-lives of the Results and the Eq. 5 closed-form peak (reference column computed from the rounded 3.9 h and 7.2 h half-lives).")
+```
+
+```{r pknca-footnote, echo = FALSE, results = "asis"}
+if (!is.null(attr(cmp, "footnote"))) cat(attr(cmp, "footnote"), "\n")
+```
+
+```{r pknca-assert}
+hl <- sim_long |> dplyr::filter(PPTESTCD == "half.life")
+stopifnot(all(abs(hl$PPORRES / c(3.9, 7.2)[match(hl$treatment, c("ASCPT+", "TREC"))] - 1) < 0.02))
+```
+
+# Population-mean odour distribution (Figure 5)
+
+Figure 5 stacks the population-mean percentage of each odour grade over
+72 h for 3, 6 and 9 spears. Its curves are population means, not typical-value
+curves: at the reference covariates (ASCPT+, 41 years) a typical subject
+eating 9 spears would report "no odour" only 4.5% of the time at the peak,
+while Figure 5 shows about 12%. The population mean is an integral over the
+two independent random effects, which is computed here deterministically by
+two-dimensional Gauss-Hermite quadrature (12 x 12 nodes per dose), passing
+each node's eta values to the packaged model.
+
+```{r gauss-hermite}
+gh_nodes <- function(n) {
+  # Golub-Welsch nodes and weights for a standard-normal expectation.
+  off <- sqrt(seq_len(n - 1))
+  jac <- matrix(0, n, n)
+  jac[cbind(seq_len(n - 1), seq_len(n - 1) + 1)] <- off
+  jac[cbind(seq_len(n - 1) + 1, seq_len(n - 1))] <- off
+  e <- eigen(jac, symmetric = TRUE)
+  data.frame(z = e$values, w = e$vectors[1, ]^2)
+}
+gh <- gh_nodes(12)
+omega <- mod$omega
+grid <- expand.grid(i = seq_len(nrow(gh)), j = seq_len(nrow(gh)))
+grid <- data.frame(
+  etalslope_asparagus = gh$z[grid$i] * sqrt(omega["etalslope_asparagus", "etalslope_asparagus"]),
+  etalogite0 = gh$z[grid$j] * sqrt(omega["etalogite0", "etalogite0"]),
+  w = gh$w[grid$i] * gh$w[grid$j]
+)
+# Population means for each row of `scen` (columns dose, age, trec): one
+# virtual subject per quadrature node, weighted by the node weights.
+quad_pop <- function(scen) {
+  params_q <- do.call(rbind, lapply(seq_len(nrow(scen)), function(k) {
+    grid |> dplyr::mutate(id = (k - 1) * nrow(grid) + seq_len(nrow(grid)), scenario = k)
+  }))
+  ev_q <- do.call(rbind, lapply(seq_len(nrow(params_q)), function(r) {
+    k <- params_q$scenario[r]
+    make_events(params_q$id[r], scen$dose[k], scen$age[k], scen$trec[k])
+  }))
+  sim_q <- as.data.frame(rxode2::rxSolve(
+    mod, ev_q,
+    params = params_q |> dplyr::select(id, etalslope_asparagus, etalogite0),
+    returnType = "data.frame"
+  ))
+  stopifnot(!anyNA(sim_q$p0), length(unique(sim_q$id)) == nrow(params_q))
+  sim_q |>
+    dplyr::left_join(params_q |> dplyr::select(id, scenario, w), by = "id") |>
+    dplyr::group_by(scenario, time) |>
+    dplyr::summarise(
+      dplyr::across(c(central, p0, p1, p2, p3, p4, urine_odor_mean), ~ sum(.x * w)),
+      .groups = "drop"
+    ) |>
+    dplyr::left_join(scen |> dplyr::mutate(scenario = dplyr::row_number()), by = "scenario")
+}
+stopifnot(abs(sum(grid$w) - 1) < 1e-12)
+pop_q <- quad_pop(data.frame(dose = c(3, 6, 9), age = 41, trec = 0))
+```
+
+```{r fig5, fig.width = 7, fig.height = 3.2, fig.cap = "Replicates Figure 5 of Facius 2019: population-mean percentage of each odour grade over time after 3, 6 and 9 spears (ASCPT+, 41 years)."}
+pop_q |>
+  tidyr::pivot_longer(p0:p4, names_to = "grade", values_to = "prob") |>
+  dplyr::mutate(
+    grade = factor(grade,
+      levels = rev(c("p0", "p1", "p2", "p3", "p4")),
+      labels = rev(c("0: no odour", "1: very weak", "2: weak", "3: distinct", "4+: strong or above"))
+    ),
+    dose = paste(dose, "spears")
+  ) |>
+  ggplot(aes(time, 100 * prob, fill = grade)) +
+  geom_area(colour = "black", linewidth = 0.3) +
+  facet_wrap(~dose) +
+  labs(x = "Time after dose (h)", y = "Cumulative percent", fill = NULL) +
+  theme_bw()
+```
+
+The maintainers digitised the lowest point of the "no odour" boundary and its
+72-h level from Figure 5 (pixel trace of the published figure file; about
+0.6 percentage points per pixel).
+
+```{r fig5-compare}
+fig5 <- data.frame(
+  dose = c(3, 6, 9),
+  nadir_pct_fig5 = c(34.5, 19.1, 11.7),
+  plateau_pct_fig5 = c(64.1, 64.1, 64.1)
+)
+fig5_cmp <- pop_q |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(
+    nadir_pct_model = 100 * min(p0),
+    nadir_time_h = time[which.min(p0)],
+    plateau_pct_model = 100 * p0[time == 72],
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(fig5, by = "dose")
+fig5_cmp |>
+  dplyr::rename(
+    "Spears" = dose, "No odour, nadir (model, %)" = nadir_pct_model,
+    "Nadir time (h)" = nadir_time_h, "No odour, 72 h (model, %)" = plateau_pct_model,
+    "No odour, nadir (Fig. 5, %)" = nadir_pct_fig5,
+    "No odour, 72 h (Fig. 5, %)" = plateau_pct_fig5
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(
+  all(abs(fig5_cmp$nadir_pct_model - fig5_cmp$nadir_pct_fig5) < 3),
+  all(abs(fig5_cmp$plateau_pct_model - fig5_cmp$plateau_pct_fig5) < 2)
+)
+```
+
+The nadirs agree within 1.5 percentage points (about two pixels of the
+published figure) and the 72-h level within half a point. The nadir falls at
+about 1.5 h, in line with the Results'
+"minimum at approximately 3 hours" read off the coarser published figure.
+
+# Stochastic simulation by dose, study and age (Figure 6)
+
+Figure 6 shows the mean latent exposure and mean odour score, with 90%
+prediction intervals, by dose (a), study (b) and age (c). The published
+intervals also carry parameter uncertainty, which is not part of the
+packaged model, so only the means are compared. The means are computed with
+the same quadrature as for Figure 5; the plotted 90% between-subject
+intervals come from a stochastic simulation of 200 virtual participants per
+scenario.
+
+```{r fig6-sim}
+rxode2::rxSetSeed(20190426)
+scen <- data.frame(
+  panel = c(rep("(a) dose", 3), rep("(b) study", 2), rep("(c) age", 3)),
+  label = c("3 spears", "6 spears", "9 spears", "ASCPT+", "TREC", "30 years", "45 years", "60 years"),
+  dose = c(3, 6, 9, 6, 6, 6, 6, 6),
+  trec = c(0, 0, 0, 0, 1, 0, 0, 0),
+  age = c(41, 41, 41, 41, 41, 30, 45, 60)
+)
+n_per <- 200
+ev_s <- do.call(rbind, lapply(seq_len(nrow(scen)), function(k) {
+  ids <- (k - 1) * n_per + seq_len(n_per)
+  do.call(rbind, lapply(ids, function(id) make_events(id, scen$dose[k], scen$age[k], scen$trec[k])))
+}))
+ev_s <- ev_s |> dplyr::filter(evid == 1 | time %in% c(0, seq(0.5, 72, by = 0.5)))
+sim_s <- as.data.frame(rxode2::rxSolve(mod, ev_s, returnType = "data.frame"))
+stopifnot(!anyNA(sim_s$urine_odor_mean))
+sim_s$scenario <- ceiling(sim_s$id / n_per)
+pop6 <- quad_pop(scen) |>
+  dplyr::filter(time %in% unique(sim_s$time))
+sum_s <- sim_s |>
+  dplyr::group_by(scenario, time) |>
+  dplyr::summarise(
+    score_lo = quantile(urine_odor_mean, 0.05), score_hi = quantile(urine_odor_mean, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    pop6 |> dplyr::select(scenario, time, panel, label, exposure = central, score = urine_odor_mean),
+    by = c("scenario", "time")
+  )
+```
+
+```{r fig6, fig.width = 8, fig.height = 5, fig.cap = "Replicates Figure 6 of Facius 2019: population-mean latent exposure (top) and population-mean odour score with the simulated 90% between-subject interval (bottom), by dose, study and age."}
+plot_df <- sum_s |>
+  dplyr::select(panel, label, time, exposure, score, score_lo, score_hi) |>
+  tidyr::pivot_longer(c(exposure, score), names_to = "readout", values_to = "value") |>
+  dplyr::mutate(
+    lo = ifelse(readout == "score", score_lo, NA),
+    hi = ifelse(readout == "score", score_hi, NA),
+    readout = factor(readout, c("exposure", "score"), c("Asparagus exposure (spears)", "Mean odour score"))
+  )
+ggplot(plot_df, aes(time, value, colour = label, fill = label)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_grid(readout ~ panel, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = NULL, colour = NULL, fill = NULL) +
+  theme_bw()
+```
+
+The mean-score peaks are read by eye from Figure 6 (about 1.6, 2.3 and 2.9
+for 3, 6 and 9 spears in panel a; about 1.7, 2.4 and 2.7 for 30, 45 and 60
+years in panel c) and the exposure peaks from its top row (about 2.4, 4.8 and
+7.2 spears in panel a; about 4.6 and 5.0 for ASCPT+ and TREC in panel b).
+
+```{r fig6-compare}
+peaks <- sum_s |>
+  dplyr::group_by(panel, label) |>
+  dplyr::summarise(exposure_peak = max(exposure), score_peak = max(score), score_72h = score[time == 72], .groups = "drop")
+knitr::kable(peaks, digits = 2)
+pk_lookup <- function(lbl, col) peaks[[col]][peaks$label == lbl]
+stopifnot(
+  # Dose ordering and size of the mean-score peaks (panel a).
+  abs(pk_lookup("3 spears", "score_peak") - 1.6) < 0.3,
+  abs(pk_lookup("6 spears", "score_peak") - 2.3) < 0.3,
+  abs(pk_lookup("9 spears", "score_peak") - 2.9) < 0.3,
+  # Age ordering and size (panel c): older participants have the higher score.
+  pk_lookup("30 years", "score_peak") < pk_lookup("45 years", "score_peak"),
+  pk_lookup("45 years", "score_peak") < pk_lookup("60 years", "score_peak"),
+  abs(pk_lookup("30 years", "score_peak") - 1.7) < 0.3,
+  abs(pk_lookup("45 years", "score_peak") - 2.4) < 0.3,
+  abs(pk_lookup("60 years", "score_peak") - 2.7) < 0.3,
+  # TREC has the higher exposure peak (panel b); no eta enters the exposure.
+  abs(pk_lookup("ASCPT+", "exposure_peak") - 4.6) < 0.2,
+  abs(pk_lookup("TREC", "exposure_peak") - 5.0) < 0.2,
+  # Return to the no-asparagus baseline (about 0.65 in Figure 6) by 72 h.
+  all(abs(peaks$score_72h - 0.65) < 0.1)
+)
+```
+
+All quadrature means land within about 0.1 of the values read from Figure 6.
+
+# Simulated odour scores
+
+The ordinal endpoint draws an odour grade per record. With rxode2's category
+numbering, the drawn category minus one is the odour score.
+
+```{r ordinal-draws}
+draws <- sim_s |>
+  dplyr::filter(scenario %in% 1:3, time %in% c(2, 24, 48)) |>
+  dplyr::mutate(score = sim - 1) |>
+  dplyr::count(scenario, time, score) |>
+  dplyr::group_by(scenario, time) |>
+  dplyr::mutate(pct = 100 * n / sum(n)) |>
+  dplyr::ungroup() |>
+  dplyr::left_join(scen |> dplyr::mutate(scenario = dplyr::row_number()) |> dplyr::select(scenario, label), by = "scenario") |>
+  dplyr::select(label, time, score, pct) |>
+  tidyr::pivot_wider(names_from = score, values_from = pct, values_fill = 0, names_prefix = "score ")
+knitr::kable(draws, digits = 1)
+stopifnot(all(sim_s$sim %in% 1:5))
+```
+
+# Assumptions and deviations
+
+* **Control stream over printed equations.** Eq. 5 prints the exposure
+  without the dose and Eq. 4 is ambiguous about where the age power acts.
+  The authors' control stream (Supplementary Material S4) multiplies the
+  exposure by the dose (`AMT` = number of spears into the ADVAN2 depot) and
+  applies the age power and the TREC effect to the LOG slope and LOG
+  half-life respectively. The packaged model follows the control stream; the
+  age ordering of Figure 6c and the 3.9 h / 7.2 h half-lives of the Results
+  confirm it.
+* **Table 1 'slope' is a log value.** Table 1 lists the slope as -0.6233
+  without saying it is on the log scale; the control stream exponentiates it
+  (`slope = EXP(TVslope + ETA(1))`), so the slope at 41 years is 0.536 per
+  spear and is positive (more asparagus, more odour).
+* **Elimination parameterised by `lkel`.** The source estimates
+  `ln(t1/2)`; the packaged model stores the equivalent
+  `lkel = log(log(2)) - 1.37` and rebuilds the log half-life inside
+  `model()` before applying the TREC percentage, which is exact.
+* **Threshold convention.** The paper's `logit P(score >= j)` thresholds are
+  stored sign-flipped as `logite0` / `logitstep<m>` for `logit P(score <= m)`.
+  The paper's random effect is additive on `beta1`; after the sign flip it is
+  added to `logite0`, which leaves its normal distribution unchanged but
+  reverses the sign of an individual's estimate.
+* **Missing age.** The control stream treats a missing age (coded -99) as the
+  reference 41 years; the model keeps that rule for `AGE <= 0`.
+* **Odour grades above 4.** The analysis merged grades 4-6 into one category
+  (Results). A dataset for this model should cap the recorded score at 4 and
+  add 1 for the rxode2 category (category 5 = score 4+).
+* **Participant count.** The Results state a combined total of 139
+  participants but list 42 + 80 + 7 = 129, which matches Tables S2 and S3;
+  the population metadata use 129. The final NONMEM output reports 134
+  individuals (some with doses and no valid observation).
+* **Figure 6 intervals.** The published prediction intervals include
+  parameter uncertainty; the simulation here draws between-subject
+  variability only, so its intervals are narrower and only the means are
+  compared.
+* **Not packaged: the original ASCPT model.** The cross-VPC of Figure 3 uses
+  the earlier ASCPT model (Ramamoorthy et al., CPT Pharmacometrics Syst
+  Pharmacol 7:34-43, doi:10.1002/psp4.12264), whose estimates are not reported in this paper.

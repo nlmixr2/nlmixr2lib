@@ -728,6 +728,8 @@ navbar:
         href: articles/Lin_2021_asparaginaseErwiniaRecombinant.html
       - text: "AsparaginaseErwiniaRecombinant (Lin 2023)"
         href: articles/Lin_2023_asparaginaseErwiniaRecombinant.html
+      - text: "Asparagus (Facius 2019)"
+        href: articles/Facius_2019_asparagus.html
       - text: "Aspirin (Koh 2025)"
         href: articles/Koh_2025_aspirin.html
       - text: "Astegolimab (Kotani 2022)"
@@ -12350,6 +12352,7 @@ articles:
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
   - articles/Facius_2018_roflumilast
+  - articles/Facius_2019_asparagus
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
   - articles/Faisal_2019_enalapril

@@ -5056,6 +5056,14 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Bienert_2010_bodyTemperature.R` (founding example; propofol-sedated adult ICU patients, mesor 37.0 degC, fractional amplitude 0.00326, acrophase 21.4 h, proportional residual error).
 - **Notes:** Holds a temperature, not a drug concentration. Spelled out per the maintainers' output-naming rule and kept lowercase so the predicted output stays distinct from the `BODYTEMP` *covariate* column in `covariate-columns.md` (an observed temperature used as an input) -- the same output/input split as `hr` / `HR`. Not for ambient, water or incubation temperatures (e.g. in fish or in-vitro models), which are environmental inputs rather than a physiological output. Residual error follows the standard per-output rule (`propSd` / `addSd` for a single-output model, `propSd_body_temperature` when multi-output).
 
+### urine_odor (**canonical self-reported urinary odour score ordinal output**)
+- **Type:** compartment
+- **Role:** Self-reported intensity of the sulfurous urinary odour after eating asparagus, an ordinal score from 0 (no odour) to 4 (strong or above; the source's grades 4 strong, 5 very strong and 6 intolerable/offensive merged). Ordinal PD output of a cumulative-logit K-PD model (`logite0` plus `logitstep1` to `logitstep3`) whose observation is the rxode2 ordinal endpoint `urine_odor ~ c(p0, p1, p2, p3)`, so simulated category `k` is odour score `k - 1` and category 5 is score 4+.
+- **Source aliases:**
+  - `odor score`, `DV` -- Facius 2019 Methods (seven levels 0-6) and Supplementary Material S4 (`P0` ... `P4`, predicted grade `PR`).
+- **Example models:** `Facius_2019_asparagus.R` (founding example; latent one-compartment asparagus exposure with first-order absorption, dose = number of spears eaten, with the expected score `urine_odor_mean` as an algebraic output).
+- **Notes:** Holds an ordinal category, not a concentration; the per-grade probabilities are `p0` to `p4`. A dataset coding the raw 0-6 score must cap it at 4 and add 1 for the rxode2 category. The rating mixes production of the odorous metabolites with the rater's ability to smell them, so it is not a measure of metabolite concentration.
+
 ## Adaptive-resistance bacterial states
 
 ### aron (**canonical adaptive-resistance on state**)
