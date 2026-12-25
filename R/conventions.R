@@ -220,7 +220,7 @@
   # never take one side wholesale.
   compartmentRegex = paste0(
     "^(bile_transit|transit|effect|precursor|lat|depot|erythrocytes|",
-    "reticulocytes|mch|moderator|caseum|hb|lumped)(_slow|_fast)?[0-9]+$"
+    "reticulocytes|mch|moderator|caseum|hb|lumped|prol)(_slow|_fast)?[0-9]+$"
   ),
   # Membrane-limited PBPK sub-compartment pattern: paper-prefix +
   # spelled-out organ name. Recognises the recurring `<sub>_<organ>`

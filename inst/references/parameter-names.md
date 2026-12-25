@@ -2712,6 +2712,14 @@ The form is valid only over the time span the source studied.
   - `FF` -- "fraction of the available dose released in the first process".
 - **Example models:** `Perlstein_2026_olanzapine_lai.R` (founding example).
 
+### fprol2 (**canonical bare Friberg proliferating-pool partition fraction**)
+- **Type:** bare-pk
+- **Role:** Dimensionless fraction, in (0, 1), of the baseline proliferating marrow pool of a modified Friberg myelosuppression model allocated to the second proliferating sub-pool `prol2`; the first sub-pool `prol1` receives `1 - fprol2`. Used in the compartment initial conditions (`prol2(0) <- rbase * fprol2`, `prol1(0) <- rbase * (1 - fprol2)`) when the proliferating pool is split into two parallel sub-pools of different drug sensitivity. Member of the process-fraction family (`fdepot`, `ffo`, `frel`).
+- **Source aliases:**
+  - `TRATIO`, `RATIO` -- Fukae 2024 Table 2 ('Proliferation pool ratio') and Data S1 NONMEM. The control stream parameterises it through a logit (`TVLGT = LOG(THETA(5)/(1 - THETA(5)))`, `RATIO = 1/(1 + EXP(-LGT))`) with no IIV, so the round-trip reduces exactly to the bare fraction `THETA(5)`.
+- **Example models:** `Fukae_2024_valemetostat.R` (founding example; `fprol2 = 0.436`, the fraction of the baseline proliferating platelet-precursor pool in the directly-unbound-inhibited sub-pool `prol2`).
+- **Notes:** Ratified by the maintainers 2026-12-24 alongside the Fukae 2024 valemetostat platelet extraction (PMC11494923). Follows the `f<thing>` fraction-family convention rather than keeping the paper's `ratio` wording. No IIV in the founding example; carried as a bare estimated structural value, not `fixed()`. Should a future two-pool Friberg model put a logit-scale random effect on the fraction, add `logitfprol2` with `fprol2 <- expit(logitfprol2)` in `model()`, mirroring `logitfrel`.
+
 ### beta_cl (**canonical bare exponential-nonlinear-CL slope**)
 - **Type:** bare-pk
 - **Role:** Bare counterpart of `lbeta_cl`. Concentration-slope coefficient in an exponential-nonlinear-clearance function of the form `CL(C) = CL_0 * exp(beta_cl * C)`, units of 1 / concentration. Used inside `model` after being exponentiated from `lbeta_cl`.
@@ -3550,45 +3558,13 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Source aliases:** none.
 - **Example models:** widespread sigmoid-Emax PD extractions.
 
-### ec50_hill (**canonical EC50 raised to the Hill coefficient**)
+### lec50_effect, ec50_effect, lec50_central, ec50_central (**canonical suffixed EC50s of two distinct inhibition sigmoids in one model**)
 - **Type:** paper-named-param
-- **Role:** The half-maximal constant of a sigmoid Emax / Imax term written as `ec50_hill + C^hill` rather than `ec50^hill + C^hill`, i.e. EC50 already raised to the Hill coefficient, in (concentration units)^hill. Kept on that scale when the source estimated it there, so the packaged value is the published estimate; the concentration at half-maximal effect is `ec50_hill^(1 / hill)`.
+- **Role:** Half-maximal-effect concentrations (concentration units) of two different sigmoidal inhibition functions that coexist in a single PD model, each suffixed by the compartment whose concentration DRIVES it: `lec50_effect` is driven by the delayed effect-compartment concentration and `lec50_central` by the instantaneous central concentration. Inside `model()` the bare names are `ec50_effect` and `ec50_central`. Each pairs with a Hill coefficient of the same suffix (`hill_effect`, `hill_central`). Log form carries the `ini()` typical value and any exponential IIV (`etalec50_central`).
 - **Source aliases:**
-  - `DEC50` -- Chan 2021 Data S1 PK-PD control stream (`DEC50 + PKCONC**DGAM`) and Table S12, where it is labelled ng/mL.
-- **Example models:** `Chan_2021_gdc0334.R` (founding example; `ec50_hill = 1480` (ng/mL)^1.48 with `hill = 1.48`, an EC50 of 138.7 ng/mL).
-- **Notes:** Distinct from `ec50` / `lec50`, which are in concentration units. Changing `hill` with `ec50_hill` held fixed moves the half-maximal concentration; the two are not interchangeable unless the value is converted. Bare (natural-scale) because the founding source estimated it on the natural scale.
-
-### lic50 (**canonical log-transformed half-maximal inhibitory concentration**)
-- **Type:** paper-named-param
-- **Role:** Log of the driving concentration (or exposure index) that gives half of the maximal inhibition. Pairs with `limax`; `lec50` is its counterpart for stimulation.
-- **Source aliases:** `IC50`.
-- **Example models:** `Hansson_2013a_sunitinib.R`, `Terranova_2018_paclitaxel.R`, `Zierhut_2008_osteoprotegerin.R`.
-
-### ic50 (**canonical bare half-maximal inhibitory concentration**)
-- **Type:** paper-named-param
-- **Role:** Bare counterpart of `lic50`, on the linear scale.
-- **Source aliases:** `IC50`.
-- **Example models:** `Herrgardh_2023_insulinResistance_qsp.R`, `Liu_2023_inflammation_cyp3a4_gfr.R`, `Alhadab_2020_venetoclax_digoxin.R`.
-
-### lkc50 (**canonical log-transformed concentration of half-maximal kill rate**)
-- **Type:** paper-named-param
-- **Role:** Log of the drug concentration at which a saturable cell-kill rate reaches half its maximum.
-- **Source aliases:** `KC50`, `kc50`, `C50`.
-- **Example models:** `Tam_2011_aucDependentKill.R`, `Betts_2019_pf_06671008_qsp.R`, `Betts_2020_PF06804103_bt474_mouse_tgi.R`.
-
-### lea50 (**canonical log-transformed competitive-antagonist potency concentration**)
-- **Type:** paper-named-param
-- **Role:** Log-transformed concentration of a competitive antagonist that produces a 2-fold rightward shift of the agonist's apparent EC50 in a Gaddum / Schild interaction, where the antagonist raises the apparent potency of the sigmoid-Emax agonist term through the denominator factor `1 + C_antagonist / ea50`: `effect = e0 + emax * Ce^hill / (ec50^hill * (1 + C_antagonist / ea50) + Ce^hill)`. Concentration units (same as the antagonist's concentration). Inside `model()` the bare name is `ea50`; IIV is `etalea50`.
-- **Source aliases:**
-  - `EA50` -- Eaton 2026 Eq. 3, Table 2 and supplement NM-TRAN (`ANTAG = 1 + CI/EA50`).
-- **Example models:** `Eaton_2026_dabigatran_idarucizumab_sheep_cpb.R` (founding example; `lea50 = log(29.9)` mg/L, idarucizumab shifting the dabigatran R-time concentration-response).
-- **Notes:** Ratified by the maintainers 2026-12-24 (PMC13323899). Distinct from `lec50` / `ec50`, which is the agonist's own half-maximal concentration appearing elsewhere in the SAME equation (reusing `lec50_ida` would mislabel an antagonist potency as an agonist EC50). Distinct from `kd` (an equilibrium dissociation constant entering a competitive-occupancy fraction, Snelder 2019) and from the `k1` / `k2` / `kd` binding triple (Kleijn 2011), which carry dynamic or equilibrium binding kinetics rather than a Schild EC50-shift concentration.
-
-### ea50 (**canonical bare competitive-antagonist potency concentration**)
-- **Type:** paper-named-param
-- **Role:** Bare counterpart of `lea50`; the competitive-antagonist Schild EC50-shift concentration on the linear scale, used in `model()` as `antag <- 1 + C_antagonist / ea50`.
-- **Source aliases:** none.
-- **Example models:** `Eaton_2026_dabigatran_idarucizumab_sheep_cpb.R`.
+  - `EC50effect`, `EC50central` -- Fukae 2024 Table 2 and Data S1 NONMEM (`EC501 = THETA(3)` driven by `A(11)`, the effect compartment; `EC502 = EXP(MU_2 + ETA(2))` driven by `CF`, the central unbound concentration).
+- **Example models:** `Fukae_2024_valemetostat.R` (`lec50_effect = log(81.5)` ng/mL with `hill_effect` on the effect-compartment-inhibited proliferating pool `prol1`; `lec50_central = log(115)` ng/mL with IIV `etalec50_central` and `hill_central` on the directly-unbound-inhibited pool `prol2`).
+- **Notes:** Ratified by the maintainers 2026-12-24 alongside the Fukae 2024 valemetostat platelet extraction (PMC11494923). Both members take a suffix because the bare `lec50` is documented as the effect-compartment EC50 and there are two drivers; the suffix names the DRIVING compartment (`effect` vs `central`), matching the paper's own `EC50effect` / `EC50central` labels, not the target proliferating compartment. Mirrors the `hill_effect` / `hill_central` and `hill_dr` / `hill_psa` convention for two sigmoids in one model.
 
 ### lauc50, auc50 (**canonical log-transformed exposure (AUC) producing half-maximal effect**)
 - **Type:** paper-named-param
@@ -6223,6 +6199,14 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
   - `nHP`, `nHp` -- Snelder 2019 Equation 5 and Table 4 (the testosterone-to-PSA sigmoid).
 - **Example models:** `Snelder_2019_leuprorelin.R` (founding example; `nHT` = 2.05, RSE 9.90%, and `nHP` = 2.49, RSE 13.8%, in one joint model).
 - **Notes:** Ratified by the maintainers 2026-09-02 alongside the Snelder 2019 leuprorelin extraction. Registered because a single model carrying TWO Hill coefficients cannot use the bare canonical `hill` for both, and leaving one bare while suffixing the other is the "none keeps the bare canonical" ambiguity the stratum-suffix rule warns against. The suffix names the sigmoid, not the paper's symbol: `_dr` for a downregulation sigmoid, `_psa` for a sigmoid whose *output* is PSA. A model with only one sigmoid should keep the bare `hill`. Distinct from `gamma`, which stays a mechanistic-role designator for Friberg feedback and TGI power-law exponents.
+
+### hill_effect, lhill_effect, hill_central, lhill_central (**canonical suffixed Hill coefficients of two distinct inhibition sigmoids driven by different compartments**)
+- **Type:** paper-named-param
+- **Role:** Sigmoidicity exponents of two coexisting inhibition sigmoids in one PD model, each suffixed by the compartment whose concentration DRIVES it: `hill_effect` for the sigmoid driven by the delayed effect-compartment concentration (paired with `ec50_effect`) and `hill_central` for the sigmoid driven by the instantaneous central concentration (paired with `ec50_central`). Both unitless; `ini()` carries each on the scale the paper estimated it on (see [[hill]]).
+- **Source aliases:**
+  - `GAM1`, `GAM2` -- Fukae 2024 Table 2 and Data S1 NONMEM (`GAM1 = THETA(9)` on the effect-compartment sigmoid, `GAM2 = THETA(10)` on the central sigmoid), both natural-scale THETAs, so the bare `hill_*` form is used (hill-scale ruling 2026-12-01).
+- **Example models:** `Fukae_2024_valemetostat.R` (`hill_effect` = 0.846 with `ec50_effect` inhibiting the proliferating pool `prol1`; `hill_central` = 2.00 with `ec50_central` inhibiting `prol2`).
+- **Notes:** Ratified by the maintainers 2026-12-24 alongside the Fukae 2024 valemetostat platelet extraction (PMC11494923). Same `<stem>_<suffix>` convention as `hill_dr` / `hill_psa`, but here the suffix names the DRIVING compartment because both sigmoids are the same kind of inhibition differing only in their driver; pairs one-to-one with `lec50_effect` / `lec50_central`. A model with a single inhibition sigmoid keeps the bare `hill`.
 
 ### lhill_late, hill_late (**canonical post-inflection Hill coefficient of an asymmetric sigmoid**)
 - **Type:** paper-named-param
