@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Caruso 2020 alternative complement pathway, hemolysis, and eculizumab QSP model ([doi:10.1371/journal.pcbi.1008139](https://doi.org/10.1371/journal.pcbi.1008139)) -- healthy human homeostasis, paroxysmal nocturnal hemoglobinuria (PNH type 2 and type 3) treated with eculizumab, and in vitro fluid-phase and hemolytic assays.
+- Add Solms 2020 damoctocog alfa pegol vs rurioctocog alfa pegol integrated crossover popPK model ([doi:10.1007/s00277-020-04280-3](https://doi.org/10.1007/s00277-020-04280-3)) -- adult men with severe hemophilia A (registers `FORM_FVIII_RURIOCTOCOG`).
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
