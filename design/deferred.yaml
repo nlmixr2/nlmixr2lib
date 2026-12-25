@@ -1,0 +1,31 @@
+# Register of deferred cleanups gated on upstream releases or external events.
+# Each entry records what is waiting, why it cannot land yet, what to do once
+# the trigger clears, and when to revisit it.
+
+- id: standing-2008-late-dose-note
+  title: Remove Standing_2008_diclofenac late-dose limitation note and gate test
+  status: open
+  created_at: "2026-12-25"
+  revisit_by: "2027-03-01"
+  upstream_package: rxode2
+  upstream_fix:
+    pr: "https://github.com/nlmixr2/rxode2/pull/1974"
+    issue: "https://github.com/nlmixr2/rxode2/issues/1681"
+    merge_commit: "0a92616c16522993e4b752b906c9bb861f29805d"
+    merged_at: "2026-12-03"
+    cran_version_checked: "5.1.8"
+    cran_released_at: "2026-10-13"
+    released_on_cran: false
+  trigger: >-
+    A CRAN rxode2 release after 5.1.8 carries PR #1974 (subnormal-washout fix in
+    liblsoda/lsoda/dop853) and nlmixr2lib's DESCRIPTION requires that release.
+  affected_files:
+    - inst/modeldb/specificDrugs/Standing_2008_diclofenac.R
+    - vignettes/articles/Standing_2008_diclofenac.Rmd
+    - tests/testthat/test-Standing_2008_diclofenac.R
+  action_when_ready: >-
+    Remove the "Simulation limit" sentence from Standing_2008_diclofenac's
+    population$notes, remove the late-dose bullet and 100-h spacing comment in
+    vignettes/articles/Standing_2008_diclofenac.Rmd (raising the two-admission
+    spacing only if the published BOV check still reproduces), delete
+    tests/testthat/test-Standing_2008_diclofenac.R, and remove this entry.
