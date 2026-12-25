@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Martinez 2017 pefloxacin intravenous and oral models ([doi:10.3389/fvets.2017.00077](https://doi.org/10.3389/fvets.2017.00077)) -- healthy male broiler chickens.
+- Add Lestner 2017 liposomal amphotericin B murine PK-PD and rabbit PK models for cryptococcal meningoencephalitis ([doi:10.1128/AAC.00090-17](https://doi.org/10.1128/AAC.00090-17)) -- preclinical mouse (CD-1) and rabbit infection models.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
