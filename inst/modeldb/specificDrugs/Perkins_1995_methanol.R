@@ -45,6 +45,7 @@ Perkins_1995_methanol <- function() {
   paper_specific_parameters <- c(
     "bl_meoh",
     "cinh",
+    "texp",
     "vvent"
   )
 

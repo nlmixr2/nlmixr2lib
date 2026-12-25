@@ -45,6 +45,7 @@ Bagga_2023_thyroidHormones_pbk <- function() {
   # blood, RB = RB blood, L = Liver blood, RBT = RB tissue proper, LT = Liver
   # tissue proper.
   paper_specific_parameters <- c(
+    "a2",
     "alb_tot_conc",
     "fut3lt",
     "fut3rbt",
@@ -54,6 +55,7 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     "k24base",
     "k25",
     "k26base",
+    "k27",
     "k28base",
     "k29base",
     "k30base",
@@ -62,7 +64,11 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     "k35base",
     "k36",
     "k37",
+    "k39",
     "k4",
+    "k43",
+    "k6",
+    "k8",
     "kdt3alb",
     "kdt3tbg",
     "kdt3ttr",

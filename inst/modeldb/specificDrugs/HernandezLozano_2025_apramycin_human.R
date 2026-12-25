@@ -42,6 +42,7 @@ HernandezLozano_2025_apramycin_human <- function() {
     "bact_s2b",
     "bact_d2b"
   )
+  paper_specific_parameters <- c("gam")
 
   compartmentData <- list(
     central = list(analyte = "apramycin", units = "mg", specimen = "plasma", verified = TRUE),

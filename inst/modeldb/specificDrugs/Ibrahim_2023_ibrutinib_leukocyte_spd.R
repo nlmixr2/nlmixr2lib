@@ -36,6 +36,14 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
     "cll_subpop3",
     "cll_bld"
   )
+  paper_specific_parameters <- c(
+    "lkh",
+    "llambda_dec",
+    "lslp2",
+    "lslp3",
+    "pbtk_base"
+  )
+
   units <- list(
     time = "day",
     dosing = "n/a (no drug-dosing events; ibrutinib exposure enters as the time-varying covariate AUC_IBRU)",

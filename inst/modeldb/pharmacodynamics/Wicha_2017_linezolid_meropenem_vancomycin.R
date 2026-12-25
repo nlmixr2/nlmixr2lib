@@ -21,6 +21,12 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
   # biological matrix. Decoded from this model's systematic state-naming
   # scheme; units are not derivable from its units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "cfu0",
+    "lklag",
+    "lkrep"
+  )
+
   compartmentData <- list(
     lzd = list(analyte = "linezolid", units = NA_character_, specimen = "not applicable", verified = FALSE),
     mer = list(analyte = "meropenem", units = NA_character_, specimen = "not applicable", verified = FALSE),

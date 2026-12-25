@@ -36,7 +36,9 @@ Eissing_2027_finerenone_potassium <- function() {
   )
 
   paper_specific_parameters <- c(
+    "bxpar_basek",
     "jap_resvar_pct",
+    "lbasek",
     "tslope_active",
     "tslope_placebo"
   )

@@ -40,6 +40,11 @@ Okubo_2021_apremilast_pasi75 <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "asym_pbo",
+    "bsl_pbo"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 1433L,

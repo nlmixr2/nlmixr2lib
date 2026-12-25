@@ -62,6 +62,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     "trail_periph"
   )
   paper_specific_parameters <- c(
+    "a2",
     "alphat",
     "chalf",
     "cprodmax",
@@ -77,6 +78,8 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     "gammatr",
     "k12p",
     "k21p",
+    "kappa",
+    "kelim",
     "kep",
     "kprod_immune_cell",
     "kq",

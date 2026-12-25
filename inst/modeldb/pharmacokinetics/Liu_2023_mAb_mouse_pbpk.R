@@ -9,6 +9,8 @@ Liu_2023_mAb_mouse_pbpk <- function() {
   )
   dosing <- "plasma"
 
+  paper_specific_parameters <- c("lclup")
+
   compartmentData <- list(
     # Tissue vascular (plasma) space: mAb amount
     vp_heart = list(analyte = "mAb", units = "nmol", specimen = "plasma", verified = TRUE),

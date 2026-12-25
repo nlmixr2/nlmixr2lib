@@ -40,8 +40,6 @@ Yamamoto_2017_quinidine_rat_pbpk <- function() {
 
   units <- list(time = "min", dosing = "ng", concentration = "ng/mL")
 
-  paper_specific_parameters <- c("f_trans")
-
   compartmentData <- list(
     central = list(analyte = "quinidine", units = "ng", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "quinidine", units = "ng", specimen = "tissue", verified = TRUE),

@@ -54,6 +54,7 @@ Phan_2024_bamlanivimab_innate_qsp <- function() {
     "le20",
     "logitbeta_ratio",
     "lsigma_adapt",
+    "lt0",
     "lt_adapt"
   )
 

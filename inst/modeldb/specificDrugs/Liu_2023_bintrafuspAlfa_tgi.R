@@ -61,6 +61,8 @@ Liu_2023_bintrafuspAlfa_tgi <- function() {
     )
   )
 
+  paper_specific_parameters <- c("llambda")
+
   compartmentData <- list(
     tumor_size = list(
       analyte = "sum of longest diameters of target lesions (RECIST 1.1, independent review)",

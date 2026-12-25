@@ -60,6 +60,7 @@ Bosch_2025_glp1ra_hba1c <- function() {
     "hba_g11",
     "hba_g12"
   )
+  paper_specific_parameters <- c("llsp")
 
   units <- list(
     time = "day",

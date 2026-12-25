@@ -55,6 +55,10 @@ Chou_2021_pfos_rat_gestational_pbpk <- function() {
     "auc_plasma",
     "auc_plasma_fet"
   )
+  paper_specific_parameters <- c(
+    "lkefflux",
+    "lkunabs"
+  )
 
   compartmentData <- list(
     stomach = list(analyte = "PFOS", units = "mg", specimen = "administration site", verified = TRUE),

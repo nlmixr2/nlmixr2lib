@@ -102,6 +102,11 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     "pgp_ileum",
     "pgp_kidney"
   )
+  paper_specific_parameters <- c(
+    "fb",
+    "fent",
+    "gamma_ent"
+  )
 
   units <- list(time = "h", dosing = "ug", concentration = "ng/mL")
   dosing <- c("stomach", "central", "duodenum_lumen_rif")

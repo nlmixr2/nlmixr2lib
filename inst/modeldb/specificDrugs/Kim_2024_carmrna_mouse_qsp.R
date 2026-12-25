@@ -51,6 +51,7 @@ Kim_2024_carmrna_mouse_qsp <- function() {
     "mrna_free",
     "carexpr"
   )
+  paper_specific_parameters <- c("lknp")
 
   compartmentData <- list(
     mrna_central = list(

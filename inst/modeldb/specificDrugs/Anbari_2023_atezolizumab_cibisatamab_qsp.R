@@ -41,10 +41,23 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
   covariateData <- list()
 
   paper_specific_parameters <- c(
-    "k_cell_clear",
-    "p0_50",
-    "p1_50",
-    "vol_cell"
+    "c_max",
+    "cea_cd3_50",
+    "k_c2_growth",
+    "k_c_btreg",
+    "k_cl_atezo",
+    "k_cl_cibis",
+    "k_deg_argi",
+    "k_deg_ccl2",
+    "k_deg_no",
+    "k_tgf_deg",
+    "koff_cea_cibis",
+    "koff_pdl1_atezo",
+    "n_cea_cd3",
+    "sa_cell",
+    "vol_v_c",
+    "vol_v_ln",
+    "vol_v_p"
   )
 
   population <- list(

@@ -176,12 +176,10 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     "kelm_rtx",
     "kkillpc_ineb",
     "kls",
-    "kp_bone_marrow_b_cell",
-    "kp_bone_marrow_plasma_cell",
-    "kp_secondary_lymphoid_organ_b_cell",
-    "kp_secondary_lymphoid_organ_plasma_cell",
     "ktrans_afnb",
     "ktrans_gcb",
+    "l1",
+    "l2",
     "qperi",
     "rd20",
     "sbw",
@@ -189,8 +187,7 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     "sigma1_ineb",
     "sigma1_rtx",
     "sigma2_ineb",
-    "sigma2_rtx",
-    "sigma_l"
+    "sigma2_rtx"
   )
 
   population <- list(

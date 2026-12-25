@@ -52,6 +52,7 @@ Gearhart_1994_dfp_mouse_pbpk <- function() {
     "ache_inh_plasma",
     "ache_aged_plasma"
   )
+  paper_specific_parameters <- c("ki")
 
   units <- list(
     time = "h",

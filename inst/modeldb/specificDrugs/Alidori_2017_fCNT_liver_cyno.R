@@ -23,6 +23,10 @@ Alidori_2017_fCNT_liver_cyno <- function() {
   # C1 is the canonical `liver` compartment; C2 (the liver sinusoidal endothelial hold-up
   # volume) is a genuinely paper-mechanistic state with no canonical role.
   paper_specific_compartments <- c("liver_lsec")
+  paper_specific_parameters <- c(
+    "kelim",
+    "kup"
+  )
 
   units <- list(
     time = "min",

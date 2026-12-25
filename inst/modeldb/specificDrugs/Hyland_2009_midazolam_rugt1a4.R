@@ -14,6 +14,7 @@ Hyland_2009_midazolam_rugt1a4 <- function() {
   dosing <- c("midazolam")
 
   paper_specific_compartments <- c("midazolam", "mdzg")
+  paper_specific_parameters <- c("lki")
 
   compartmentData <- list(
     midazolam = list(analyte = "midazolam", units = "umol/L", specimen = "administration site", verified = TRUE),

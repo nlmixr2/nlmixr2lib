@@ -27,8 +27,6 @@ Faelens_2022_tacrolimus_hematocrit <- function() {
     concentration = "ng/mL whole-blood tacrolimus (Cc); hematocrit (hct) is a unitless volume FRACTION, 0-1"
   )
 
-  paper_specific_parameters <- c("let50_hct")
-
   compartmentData <- list(
     depot = list(analyte = "tacrolimus", units = "mg", specimen = "administration site", verified = TRUE),
     # Holds the amount behind the hematocrit-standardised (45%) whole-blood

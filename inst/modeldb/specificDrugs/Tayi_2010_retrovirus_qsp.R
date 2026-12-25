@@ -65,6 +65,7 @@ Tayi_2010_retrovirus_qsp <- function() {
     "g_force",
     "ldiam_v",
     "ldiff_v",
+    "lkdi",
     "t_exp",
     "use_ctmax",
     "visc_m",

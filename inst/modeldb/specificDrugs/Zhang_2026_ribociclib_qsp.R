@@ -71,6 +71,7 @@ Zhang_2026_ribociclib_qsp <- function() {
     "complex_cdk4_csf",
     "complex_cdk6_csf"
   )
+  paper_specific_parameters <- c("kd4")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Both states are molar concentrations of the drug-CDK

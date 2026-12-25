@@ -27,6 +27,8 @@ Fudio_2023_doxorubicin <- function() {
   vignette <- "Fudio_2023_lurbinectedin_doxorubicin"
   units <- list(time = "h", dosing = "mg", concentration = "ug/L")
 
+  paper_specific_parameters <- c("lcle_doxol")
+
   compartmentData <- list(
     central = list(analyte = "doxorubicin", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "doxorubicin", units = "mg", specimen = "tissue", verified = TRUE),

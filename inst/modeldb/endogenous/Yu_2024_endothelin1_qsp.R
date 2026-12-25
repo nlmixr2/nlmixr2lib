@@ -888,8 +888,6 @@ Yu_2024_endothelin1_qsp <- function() {
     "rsna_renin_slope",
     "rsna_svr_scale",
     "rsna_svr_slope",
-    "rtot_cent",
-    "rtot_peri",
     "s_tubulo_glomerular_feedback",
     "sao2",
     "seiving_inf",

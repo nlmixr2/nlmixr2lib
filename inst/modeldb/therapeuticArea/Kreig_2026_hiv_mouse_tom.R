@@ -41,7 +41,8 @@ Kreig_2026_hiv_mouse_tom <- function() {
 
   paper_specific_parameters <- c(
     "lmu_m",
-    "logitfphase1"
+    "logitfphase1",
+    "lv0"
   )
 
   population <- list(

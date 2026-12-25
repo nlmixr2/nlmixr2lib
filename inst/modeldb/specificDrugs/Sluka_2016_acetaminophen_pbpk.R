@@ -37,6 +37,8 @@ Sluka_2016_acetaminophen_pbpk <- function() {
   # AGutlumen); the lumen is modelled as the depot.
   dosing <- "depot"
 
+  paper_specific_parameters <- c("qgfr")
+
   compartmentData <- list(
     depot = list(analyte = "acetaminophen", units = "mg", specimen = "administration site", verified = TRUE),
     gut = list(analyte = "acetaminophen", units = "mg", specimen = "tissue", verified = TRUE),

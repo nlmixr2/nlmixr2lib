@@ -114,6 +114,12 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     "pgp_ileum",
     "pgp_kidney"
   )
+  paper_specific_parameters <- c(
+    "fb",
+    "fent",
+    "fh",
+    "gamma_ent"
+  )
 
   # Every state is an AMOUNT in ug (talinolol and rifampicin) or a unitless
   # relative enzyme / transporter amount. Volumes are in L, so amount /

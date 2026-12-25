@@ -44,6 +44,11 @@ Gupta_2025_erenumab_rat <- function() {
     "depot_methotrexate",
     "central_methotrexate"
   )
+  paper_specific_parameters <- c(
+    "beta_md",
+    "delta_nd"
+  )
+
   # Study-specific variance terms: Gupta 2025 estimated IIV on Vd/F and the
   # combined residual error separately for Study 1 and Study 2 (Section 2.2.1,
   # Table 1).

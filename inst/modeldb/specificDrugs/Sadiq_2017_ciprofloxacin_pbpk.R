@@ -45,6 +45,8 @@ Sadiq_2017_ciprofloxacin_pbpk <- function() {
   # outside the auto-detected depot/central set, so it is declared here.
   dosing <- c("venous")
 
+  paper_specific_parameters <- c("co_exp")
+
   compartmentData <- list(
     arterial = list(analyte = "ciprofloxacin", units = "mg", specimen = "plasma", verified = TRUE),
     venous = list(analyte = "ciprofloxacin", units = "mg", specimen = "plasma", verified = TRUE),

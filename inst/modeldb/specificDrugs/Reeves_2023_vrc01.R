@@ -62,6 +62,7 @@ Reeves_2023_vrc01 <- function() {
 
   paper_specific_parameters <- c(
     "b_pi_ic80",
+    "lkappa",
     "lnpow",
     "log10_beta",
     "log10_ic80_ref",

@@ -37,6 +37,18 @@ Yuan_2019_concizumab <- function() {
     "a_lm",
     "astfpi_lm"
   )
+  paper_specific_parameters <- c(
+    "clup",
+    "fsc",
+    "kdegm",
+    "kdegs",
+    "krec",
+    "ltot",
+    "mtfpi_b",
+    "stfpi_b",
+    "ve1",
+    "ve2"
+  )
 
   units <- list(time = "day", dosing = "nmol", concentration = "nM")
   dosing <- c("depot", "a_p")

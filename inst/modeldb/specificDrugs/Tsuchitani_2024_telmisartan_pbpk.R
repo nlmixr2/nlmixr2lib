@@ -154,6 +154,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     "occupancy_skin",
     "occupancy_adipose"
   )
+  paper_specific_parameters <- c("gamma_ent")
 
   # Time in hours. Data S1 works in molar units throughout: the tissue,
   # lumen and enterocyte states hold concentrations in umol/L

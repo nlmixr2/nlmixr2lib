@@ -112,7 +112,7 @@ Song_2023_interleukin6_signaling_qsp <- function() {
   })
   paper_specific_compartments <- names(compartmentData)
   paper_specific_parameters <- c(
-    "akt_0",
+    "erk_0",
     "il6r_0",
     "k_1pi3k",
     "k_a_raf_ras_gtp",

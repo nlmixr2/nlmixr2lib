@@ -21,6 +21,8 @@ Mohamed_2012_colistin <- function() {
     "bact_s",
     "bact_r"
   )
+  paper_specific_parameters <- c("cfu0")
+
   paper_specific_residual_sds <- c(
     "addSd_Ccms",
     "propSd_Ccms",

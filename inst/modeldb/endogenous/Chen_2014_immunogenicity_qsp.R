@@ -24,6 +24,12 @@ Chen_2014_immunogenicity_qsp <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "beta_md",
+    "kab",
+    "krb"
+  )
+
   compartmentData <- list(
     MS = list(analyte = "antigenic protein", units = NA_character_, specimen = "administration site", verified = FALSE),
     iDC = list(

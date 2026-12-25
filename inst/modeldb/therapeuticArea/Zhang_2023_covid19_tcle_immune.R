@@ -35,6 +35,10 @@ Zhang_2023_covid19_tcle_immune <- function() {
   vignette <- "Zhang_2023_covid19_viral_dynamics"
 
   paper_specific_compartments <- c("eclipse", "immune")
+  paper_specific_parameters <- c(
+    "lt0",
+    "lv0"
+  )
 
   units <- list(
     time = "day",

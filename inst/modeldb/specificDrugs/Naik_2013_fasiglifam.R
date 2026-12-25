@@ -41,6 +41,7 @@ Naik_2013_fasiglifam <- function() {
   )
   vignette <- "Naik_2013_fasiglifam"
   paper_specific_compartments <- c("glucose", "Hba1c")
+  paper_specific_parameters <- c("mpl")
 
   units <- list(
     time = "h",

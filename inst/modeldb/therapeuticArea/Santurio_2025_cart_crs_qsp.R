@@ -68,6 +68,7 @@ Santurio_2025_cart_crs_qsp <- function() {
     "leta",
     "lg0",
     "lil60",
+    "lkappa",
     "lmi0",
     "lmue",
     "lmui",

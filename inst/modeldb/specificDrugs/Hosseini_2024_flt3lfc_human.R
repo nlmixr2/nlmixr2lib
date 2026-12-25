@@ -25,6 +25,13 @@ Hosseini_2024_flt3lfc_human <- function() {
     "cdc1",
     "cdc2"
   )
+  paper_specific_parameters <- c(
+    "clp",
+    "kd1",
+    "kd2",
+    "kon1",
+    "kon2"
+  )
 
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
 

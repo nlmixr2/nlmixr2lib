@@ -158,10 +158,32 @@ RuizMartinez_2022_nivolumab_qsp <- function() {
     "q_syn_T_APC_CTLA4_ipi_CTLA4"
   )
   paper_specific_parameters <- c(
-    "k_cell_clear",
-    "p0_50",
-    "p1_50",
-    "vol_cell"
+    "c_max",
+    "durp",
+    "k_a1_ent",
+    "k_a2_ent",
+    "k_cl_durv",
+    "k_cl_ent",
+    "k_cl_ipi",
+    "k_cl_nivo",
+    "k_cln_ent",
+    "k_deg_argi",
+    "k_deg_ccl2",
+    "k_deg_no",
+    "k_dose2",
+    "kc_ent",
+    "koff_cd28_cd80",
+    "koff_cd28_cd86",
+    "koff_cd80_pdl1",
+    "koff_ctla4_cd80",
+    "koff_ctla4_ipi",
+    "koff_pd1_nivo",
+    "koff_pdl1_durv",
+    "lagp",
+    "n_treg_ctla4",
+    "vol_v_c",
+    "vol_v_ln",
+    "vol_v_p"
   )
 
   units <- list(

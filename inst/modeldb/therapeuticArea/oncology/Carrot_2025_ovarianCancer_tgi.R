@@ -10,6 +10,8 @@ Carrot_2025_ovarianCancer_tgi <- function() {
     concentration = "mm for tumour size (sum of longest diameters, RECIST 1.1)"
   )
 
+  paper_specific_parameters <- c("lkprol")
+
   compartmentData <- list(
     depot = list(
       analyte = "bevacizumab + olaparib + durvalumab (K-PD virtual treatment amount)",

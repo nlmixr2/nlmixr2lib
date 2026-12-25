@@ -61,6 +61,11 @@ Salem_2023_lisocabtageneMaraleucel_qsp <- function() {
     "tumor_pb",
     "tumor_bm"
   )
+  paper_specific_parameters <- c(
+    "lrm",
+    "pct_cd4",
+    "pct_cd8"
+  )
 
   units <- list(
     time = "day",

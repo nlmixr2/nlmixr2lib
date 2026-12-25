@@ -17,6 +17,7 @@ HuttonSmith_2018_ranibizumab <- function() {
     "vr_aq",
     "rvr_aq"
   )
+  paper_specific_parameters <- c("lvin")
 
   units <- list(time = "day", dosing = "mg", concentration = "pM (pmol/L)")
   dosing <- "ranib_vit"

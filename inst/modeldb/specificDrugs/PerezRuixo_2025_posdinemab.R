@@ -16,6 +16,8 @@ PerezRuixo_2025_posdinemab <- function() {
 
   # Issue #482: what molecule each compartment holds, in what units, in what
   # biological matrix. Verified against Perez-Ruixo 2025 Methods / Figure 1.
+  paper_specific_parameters <- c("lkc")
+
   compartmentData <- list(
     central = list(analyte = "posdinemab", units = "pmol", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "posdinemab", units = "pmol", specimen = "serum", verified = TRUE),

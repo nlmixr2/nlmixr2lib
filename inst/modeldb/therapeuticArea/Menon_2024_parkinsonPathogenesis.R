@@ -48,7 +48,9 @@ Menon_2024_parkinsonPathogenesis <- function() {
   paper_specific_compartments <- c("alpha_syn", "fagg", "pfree", "pcomplex", "ros")
   paper_specific_parameters <- c(
     "k3",
-    "k4"
+    "k4",
+    "nu",
+    "sigma"
   )
 
   units <- list(

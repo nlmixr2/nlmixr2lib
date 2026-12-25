@@ -29,6 +29,8 @@ White_2024_levofloxacin <- function() {
   vignette <- "White_2024_levofloxacin"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
+  paper_specific_parameters <- c("tm50_cl")
+
   compartmentData <- list(
     depot = list(
       analyte = "levofloxacin",

@@ -26,6 +26,7 @@ FehlingKaschek_2019_trastuzumab_skbr3 <- function() {
     "nia_f",
     "nita_f"
   )
+  paper_specific_parameters <- c("kdiss")
 
   units <- list(
     time = "min",

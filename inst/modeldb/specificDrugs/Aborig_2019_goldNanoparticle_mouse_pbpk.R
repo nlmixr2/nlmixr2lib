@@ -19,6 +19,7 @@ Aborig_2019_goldNanoparticle_mouse_pbpk <- function() {
   # amount / volume. See the vignette source-trace table.
 
   paper_specific_parameters <- c(
+    "clup",
     "fbio",
     "fmrec",
     "fmup",

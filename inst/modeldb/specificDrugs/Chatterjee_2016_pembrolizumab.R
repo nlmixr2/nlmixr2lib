@@ -56,6 +56,8 @@ Chatterjee_2016_pembrolizumab <- function() {
   # Figure S1A ("only a fraction (f) of total tumor diameter is accessible
   # and/or sensitive to treatment, which permits the remaining portion
   # (1-f) to undergo unimpeded exponential growth").
+  paper_specific_parameters <- c("logitfresp")
+
   compartmentData <- list(
     growth = list(analyte = "tumor-size", units = NA_character_, specimen = "tumor", verified = TRUE),
     shrink = list(analyte = "tumor-size", units = NA_character_, specimen = "tumor", verified = TRUE)

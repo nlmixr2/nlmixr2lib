@@ -44,6 +44,7 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     "transit_gut_par",
     "pseudo_m4_gut"
   )
+  paper_specific_parameters <- c("lktr1")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the

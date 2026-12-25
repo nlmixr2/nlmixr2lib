@@ -30,6 +30,11 @@ Agyeman_2022_covid19_tcle_gastine <- function() {
   vignette <- "Agyeman_2022_covid19_viral_dynamics"
 
   paper_specific_compartments <- c("eclipse")
+  paper_specific_parameters <- c(
+    "li10",
+    "lt0",
+    "lv0"
+  )
 
   units <- list(
     time = "day",

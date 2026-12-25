@@ -10,6 +10,7 @@ Farrington_2024_meropenem_rabbit <- function() {
   paper_specific_parameters <- c(
     "e50r",
     "e50s",
+    "hr",
     "hs",
     "icr",
     "ics",

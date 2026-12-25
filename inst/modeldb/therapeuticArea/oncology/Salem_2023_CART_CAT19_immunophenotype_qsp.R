@@ -73,6 +73,13 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
     "tumor_pb",
     "tumor_bm"
   )
+  paper_specific_parameters <- c(
+    "lrm1",
+    "lrm2",
+    "lrm3",
+    "pct_cd4",
+    "pct_cd8"
+  )
 
   units <- list(
     time = "day",

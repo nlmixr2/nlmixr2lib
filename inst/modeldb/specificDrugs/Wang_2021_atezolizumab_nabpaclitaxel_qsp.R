@@ -43,10 +43,39 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
   covariateData <- list()
 
   paper_specific_parameters <- c(
-    "k_cell_clear",
-    "p0_50",
-    "p1_50",
-    "vol_cell"
+    "durp",
+    "k_a1_ent",
+    "k_a2_ent",
+    "k_c_deg",
+    "k_cl_atezo",
+    "k_cl_ent",
+    "k_cl_ipi",
+    "k_cl_nivo",
+    "k_cln_ent",
+    "k_deg_argi",
+    "k_deg_ccl2",
+    "k_deg_no",
+    "k_dose2",
+    "k_kill_cancer_nabp",
+    "k_tgf_deg",
+    "kc_ent",
+    "kcl",
+    "koff_cd28_cd80",
+    "koff_cd28_cd86",
+    "koff_cd80_pdl1",
+    "koff_ctla4_cd80",
+    "koff_ctla4_ipi",
+    "koff_pd1_nivo",
+    "koff_pdl1_atezo",
+    "lagp",
+    "n_treg_ctla4",
+    "r_nabp",
+    "vmcl",
+    "vol_v_1",
+    "vol_v_2",
+    "vol_v_3",
+    "vol_v_c",
+    "vol_v_p"
   )
 
   population <- list(

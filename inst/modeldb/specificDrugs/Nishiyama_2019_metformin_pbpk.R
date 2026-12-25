@@ -133,6 +133,13 @@ Nishiyama_2019_metformin_pbpk <- function() {
     "cd_c",
     "cd_u"
   )
+  paper_specific_parameters <- c(
+    "lktrans",
+    "qgfr",
+    "sa_u_cd",
+    "sa_u_dt",
+    "sa_u_pt"
+  )
 
   compartmentData <- list(
     transit1 = list(analyte = "metformin", units = "ug", specimen = "administration site", verified = TRUE),

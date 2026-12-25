@@ -24,6 +24,7 @@ vanEijk_2022_paclitaxel <- function() {
   # TSP-1 is a turnover biomarker state of this paper only (thrombospondin-1
   # quantified relative to platelet count); it is not a reusable compartment.
   paper_specific_compartments <- c("tsp1")
+  paper_specific_parameters <- c("lki")
 
   covariateData <- list(
     FORM_TABLET = list(

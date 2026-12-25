@@ -206,6 +206,8 @@ AlZubaydi_2024_gabapentin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("ldmax_fdepot")
+
   compartmentData <- list(
     depot = list(
       analyte = "gabapentin",

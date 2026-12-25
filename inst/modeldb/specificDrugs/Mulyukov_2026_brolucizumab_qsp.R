@@ -25,6 +25,7 @@ Mulyukov_2026_brolucizumab_qsp <- function() {
     "deg_vr_aq",
     "deg_rvr_aq"
   )
+  paper_specific_parameters <- c("lvin")
 
   units <- list(
     time = "day",

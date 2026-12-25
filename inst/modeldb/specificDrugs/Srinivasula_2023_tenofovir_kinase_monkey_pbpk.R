@@ -35,6 +35,7 @@ Srinivasula_2023_tenofovir_kinase_monkey_pbpk <- function() {
   covariateData <- list()
 
   paper_specific_parameters <- c(
+    "kslope",
     "lk_int_lnode_pbmc",
     "lk_int_lnode_pbmc_late",
     "lk_pbmc_int_lnode",

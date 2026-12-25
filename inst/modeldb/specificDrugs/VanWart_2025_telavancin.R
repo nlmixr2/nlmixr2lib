@@ -44,6 +44,8 @@ VanWart_2025_telavancin <- function() {
     "propSd_Cc_phase3"
   )
 
+  paper_specific_parameters <- c("ldur")
+
   compartmentData <- list(
     central = list(analyte = "telavancin", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "telavancin", units = "mg", specimen = "plasma", verified = TRUE),

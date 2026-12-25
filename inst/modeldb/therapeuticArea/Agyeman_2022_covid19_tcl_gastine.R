@@ -34,6 +34,11 @@ Agyeman_2022_covid19_tcl_gastine <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c(
+    "lt0",
+    "lv0"
+  )
+
   compartmentData <- list(
     target = list(
       analyte = "uninfected respiratory epithelial target cells",

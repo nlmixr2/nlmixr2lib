@@ -45,6 +45,21 @@ Rostami_2022_nicotine_pbpk <- function() {
 
   # Every ODE state. `analyte` / `specimen` checked against the Rostami 2022
   # supplementary MCSim listing and Rostami 2022 Tables 1-2.
+  paper_specific_parameters <- c(
+    "clkc",
+    "clkmc",
+    "fnc",
+    "fng",
+    "gclc",
+    "hro",
+    "kbh",
+    "kblu",
+    "mwcot",
+    "mwglu",
+    "spd",
+    "vgdc"
+  )
+
   compartmentData <- list(
     a_gut = list(analyte = "nicotine", units = "mg", specimen = "administration site", verified = TRUE),
     a_arterial = list(analyte = "nicotine", units = "mg", specimen = "whole blood", verified = TRUE),

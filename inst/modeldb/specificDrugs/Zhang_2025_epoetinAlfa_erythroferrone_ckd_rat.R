@@ -55,6 +55,10 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
   # compartments; see the vignette "Assumptions and deviations" section for
   # the naming proposal left for the register maintainer.
   paper_specific_compartments <- c("erfe", "erfe_base", "erfe_induced")
+  paper_specific_parameters <- c(
+    "lmch",
+    "lrm"
+  )
 
   compartmentData <- list(
     central = list(analyte = "epoetin alfa", units = "mIU/kg", specimen = "plasma", verified = TRUE),

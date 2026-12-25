@@ -43,6 +43,7 @@ HernandezLozano_2025_apramycin_mouse <- function() {
     "bact_s2b",
     "bact_d2b"
   )
+  paper_specific_parameters <- c("gam")
 
   compartmentData <- list(
     depot = list(analyte = "apramycin", units = "mg", specimen = "administration site", verified = TRUE),

@@ -12,6 +12,13 @@ Hosseini_2024_flt3lfc_cyno <- function() {
   # TMDD mechanism; the paper's CRp and CRpR. The canonical `complex` supplies
   # only one slot, so both carry explicit paper-mechanistic names.
   paper_specific_compartments <- c("complex_sb", "complex_db")
+  paper_specific_parameters <- c(
+    "clp",
+    "kd1",
+    "kd2",
+    "kon1",
+    "kon2"
+  )
 
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
 

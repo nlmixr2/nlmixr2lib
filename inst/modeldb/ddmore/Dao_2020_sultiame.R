@@ -23,6 +23,8 @@ Dao_2020_sultiame <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lbtot")
+
   compartmentData <- list(
     depot = list(analyte = "sultiame", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "sultiame", units = "mg", specimen = "plasma", verified = FALSE),

@@ -59,6 +59,7 @@ Salem_2023_CART_CAT19_qsp <- function() {
     "tumor_pb",
     "tumor_bm"
   )
+  paper_specific_parameters <- c("lrm")
 
   units <- list(
     time = "day",

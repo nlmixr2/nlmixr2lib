@@ -15,6 +15,8 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
   )
   dosing <- c("dar0_central", "dar1_central", "dar2_central")
 
+  paper_specific_parameters <- c("d_ab")
+
   compartmentData <- list(
     dar2_central = list(
       analyte = "DYP688 with two active FR900359 payloads",

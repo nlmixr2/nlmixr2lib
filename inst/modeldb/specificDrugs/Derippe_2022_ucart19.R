@@ -71,6 +71,7 @@ Derippe_2022_ucart19 <- function() {
     "host_t2_expansion_duration",
     "host_t2_expansion_t_start",
     "host_t_ldp50",
+    "il7_50",
     "il7_eff_max",
     "il7_incr_max",
     "k_elim_blood",

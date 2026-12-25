@@ -46,6 +46,8 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     )
   )
 
+  paper_specific_parameters <- c("nf1")
+
   compartmentData <- list(
     # --- oxyfluorfen (chemical PBPK layer), amounts in mg ---
     stomach = list(analyte = "Oxyfluorfen", units = "mg", specimen = "administration site", verified = TRUE),

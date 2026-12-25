@@ -53,9 +53,9 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
     "depot_im_acetate_betamethasone"
   )
   paper_specific_parameters <- c(
-    "lqc_fetal",
     "lvamniotic",
     "lvblood_fetal",
+    "lvfetus",
     "rb_fetal",
     "rho_tissue"
   )

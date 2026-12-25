@@ -19,7 +19,8 @@ Ritter_2009_ddt <- function() {
     "ea",
     "flipid",
     "i0",
-    "kdecint"
+    "kdecint",
+    "kelim"
   )
 
   compartmentData <- list(

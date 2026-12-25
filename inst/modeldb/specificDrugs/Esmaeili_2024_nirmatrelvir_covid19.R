@@ -34,7 +34,11 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
   vignette <- "Esmaeili_2024_nirmatrelvir_covid19"
 
   paper_specific_compartments <- c("refractory", "eclipse")
-  paper_specific_parameters <- c("lprf")
+  paper_specific_parameters <- c(
+    "lprf",
+    "lt0",
+    "lv0"
+  )
 
   units <- list(
     time = "day",

@@ -51,12 +51,15 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
   paper_specific_parameters <- c(
     "lk_peripheral_plasma",
     "lk_plasma_peripheral",
+    "lkcl",
+    "log10beta",
     "log10paf",
     "log10phi",
     "log10pi",
     "log10rho",
     "logitt_symptom_onset",
     "molmass",
+    "t0",
     "vzero"
   )
 

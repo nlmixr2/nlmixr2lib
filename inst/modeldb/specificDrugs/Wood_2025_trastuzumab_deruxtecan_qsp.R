@@ -74,8 +74,6 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     "kon3d",
     "pmemb",
     "pmemb_agneg",
-    "r_capillary",
-    "r_krogh",
     "vce_adc",
     "vce_pay",
     "vpe_adc",

@@ -30,8 +30,10 @@ Campanile_2026_pembrolizumab_mouse_pbpk <- function() {
   paper_specific_parameters <- c(
     "iadj",
     "lkchain",
+    "lkrec",
     "lktransfer",
-    "lktranslate"
+    "lktranslate",
+    "lkup"
   )
 
   # All antibody and LNP/mRNA ODE states are amounts in ug; free endosomal

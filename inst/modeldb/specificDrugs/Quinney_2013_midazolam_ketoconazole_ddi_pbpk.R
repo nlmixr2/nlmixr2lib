@@ -60,6 +60,7 @@ Quinney_2013_midazolam_ketoconazole_ddi_pbpk <- function() {
     "central_ketoconazole",
     "peripheral1_ketoconazole"
   )
+  paper_specific_parameters <- c("lkpv")
 
   compartmentData <- list(
     depot = list(analyte = "midazolam", units = "mg", specimen = "administration site", verified = TRUE),

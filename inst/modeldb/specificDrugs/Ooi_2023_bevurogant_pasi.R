@@ -67,6 +67,8 @@ Ooi_2023_bevurogant_pasi <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lthalfrec")
+
   compartmentData <- list(
     latent_pasi = list(
       analyte = "disease state on the probability scale; its logit is the latent PASI value",

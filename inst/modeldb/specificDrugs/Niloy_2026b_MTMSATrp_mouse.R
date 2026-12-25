@@ -26,6 +26,8 @@ Niloy_2026b_MTMSATrp_mouse <- function() {
   vignette <- "Niloy_2026b_MTMSATrp_mouse"
   units <- list(time = "h", dosing = "mg/kg", concentration = "ng/mL", tumor = "mm^3")
 
+  paper_specific_parameters <- c("llambda")
+
   compartmentData <- list(
     central = list(analyte = "MTMSATrp", units = "mg/kg", specimen = "plasma", verified = TRUE),
     tumor_size = list(analyte = "TC-32 xenograft tumor volume", units = "mm^3", specimen = "tumor", verified = TRUE)

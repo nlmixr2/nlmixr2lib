@@ -74,6 +74,11 @@ Michelet_2025_BI754111_mpbpk <- function() {
     "complex_blood_zr89",
     "complex_blood_int_zr89"
   )
+  paper_specific_parameters <- c(
+    "alpha_l",
+    "alpha_s",
+    "delta_p"
+  )
 
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 

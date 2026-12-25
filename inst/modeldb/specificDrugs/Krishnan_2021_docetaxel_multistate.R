@@ -42,7 +42,12 @@ Krishnan_2021_docetaxel_multistate <- function() {
   paper_specific_parameters <- c(
     "lk34_nosecondline",
     "lk34_secondline",
-    "lk35"
+    "lk35",
+    "lres",
+    "lscale12",
+    "lscale13",
+    "lshape12",
+    "lshape13"
   )
 
   units <- list(

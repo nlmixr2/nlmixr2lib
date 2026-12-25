@@ -135,6 +135,8 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     "fudon",
     "k_ileum_large_intestine",
     "k_jejunum_ileum",
+    "l1",
+    "l2",
     "l3",
     "vlm"
   )

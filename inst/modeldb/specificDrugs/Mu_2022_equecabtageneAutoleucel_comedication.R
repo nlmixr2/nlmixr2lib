@@ -35,6 +35,8 @@ Mu_2022_equecabtageneAutoleucel_comedication <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lfb")
+
   population <- list(
     species = "human",
     n_subjects = 18L,

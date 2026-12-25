@@ -32,6 +32,13 @@ Tornoe_2006_degarelix <- function() {
   dosing <- c("depot", "depot2")
 
   paper_specific_compartments <- c("feedback", "lhpool", "lh", "testosterone")
+  paper_specific_parameters <- c(
+    "lkappa",
+    "lkef",
+    "llambda",
+    "logitfburst"
+  )
+
   paper_specific_etas <- c(
     "etalkaslow",
     "etalogitfburst",

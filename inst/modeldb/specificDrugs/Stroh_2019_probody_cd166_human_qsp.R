@@ -39,6 +39,13 @@ Stroh_2019_probody_cd166_human_qsp <- function() {
   # onto a canonical PK compartment name.
   paper_specific_compartment_pattern <- "^(pb_|target_)"
 
+  paper_specific_parameters <- c(
+    "lkcleave",
+    "lkoff1",
+    "lkon1",
+    "lkon2"
+  )
+
   compartmentData <- list(
     target_central = list(analyte = "CD166 (ALCAM)", units = "nmol", specimen = "plasma", verified = TRUE),
     pb_c_c_central = list(

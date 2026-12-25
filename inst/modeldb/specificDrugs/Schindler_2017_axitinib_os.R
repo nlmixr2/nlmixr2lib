@@ -17,6 +17,8 @@ Schindler_2017_axitinib_os <- function() {
   )
   vignette <- "Schindler_2017_axitinib"
   paper_specific_compartments <- c("cumhaz_os", "cumhaz_cens")
+  paper_specific_parameters <- c("llambda")
+
   units <- list(
     time = "day",
     dosing = "mg",

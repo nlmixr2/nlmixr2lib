@@ -65,6 +65,10 @@ Verner_2015_pfos_pbpk <- function() {
     "auc_plasma_fet",
     "a_intake"
   )
+  paper_specific_parameters <- c(
+    "half_life_yr",
+    "tm_per_kg"
+  )
 
   compartmentData <- list(
     plasma = list(analyte = "PFOS", units = "mg", specimen = "plasma", verified = TRUE),

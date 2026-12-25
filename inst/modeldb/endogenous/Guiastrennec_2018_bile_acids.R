@@ -41,6 +41,8 @@ Guiastrennec_2018_bile_acids <- function() {
     "lower_si2",
     "lower_si3"
   )
+  paper_specific_parameters <- c("lkg0")
+
   paper_specific_etas <- c("etatrefill_off")
 
   covariateData <- list(

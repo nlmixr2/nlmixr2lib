@@ -43,10 +43,18 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
   covariateData <- list()
 
   paper_specific_parameters <- c(
-    "k_cell_clear",
-    "p0_50",
-    "p1_50",
-    "vol_cell"
+    "a2",
+    "c_max",
+    "cea_cd3_50",
+    "k_c_btreg",
+    "k_cl_cibis",
+    "koff_cea_cibis",
+    "koff_pd1_apd1",
+    "koff_pdl1_apdl1",
+    "n_cea_cd3",
+    "sa_cell",
+    "vol_v_c",
+    "vol_v_p"
   )
 
   compartmentData <- list(

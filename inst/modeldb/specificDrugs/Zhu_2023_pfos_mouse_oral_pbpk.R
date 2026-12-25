@@ -47,7 +47,8 @@ Zhu_2023_pfos_mouse_oral_pbpk <- function() {
     "kabsc",
     "kunabsc",
     "perfused_frac",
-    "qfilc"
+    "qfilc",
+    "tmc"
   )
 
   compartmentData <- list(

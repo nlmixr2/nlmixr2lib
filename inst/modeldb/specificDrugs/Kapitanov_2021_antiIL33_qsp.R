@@ -55,9 +55,9 @@ Kapitanov_2021_antiIL33_qsp <- function() {
     "sst2_il33_plasma"
   )
   paper_specific_parameters <- c(
+    "fsc",
     "il33p0",
     "il33s0",
-    "kon_st2",
     "kpst",
     "sst2p0",
     "vs"

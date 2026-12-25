@@ -40,8 +40,15 @@ Jauslin_2007_glucose_insulin <- function() {
     "insulin_effect"
   )
   paper_specific_parameters <- c(
+    "labsg50",
+    "lbiog",
+    "lclg",
+    "lcli",
     "lgscale",
+    "liprg",
     "liscale",
+    "lvg",
+    "lvi",
     "rese"
   )
 

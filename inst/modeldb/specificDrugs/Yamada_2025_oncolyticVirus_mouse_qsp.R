@@ -133,6 +133,13 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
     "mAbC",
     "tumDis"
   )
+  paper_specific_parameters <- c(
+    "delta_v",
+    "e",
+    "kab",
+    "sl",
+    "sr"
+  )
 
   ini({
     # ---- tumour growth and spontaneous death ----

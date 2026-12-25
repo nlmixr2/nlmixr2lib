@@ -32,6 +32,7 @@ FornCuni_2026_bedaquiline <- function() {
     "dkel_5dpf",
     "fdcf_high",
     "fdcf_mid",
+    "lcap",
     "tgrowdelay"
   )
 

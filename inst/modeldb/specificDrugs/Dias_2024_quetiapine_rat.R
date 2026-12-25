@@ -48,6 +48,7 @@ Dias_2024_quetiapine_rat <- function() {
     "modulator",
     "nano"
   )
+  paper_specific_parameters <- c("lknp")
 
   covariateData <- list(
     CU_QTP_BRAIN = list(

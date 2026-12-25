@@ -46,7 +46,8 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
   paper_specific_compartments <- c("refractory", "eclipse", "virus_ni", "complex_ni")
   paper_specific_parameters <- c(
     "ld_evusheld",
-    "lk_gompertz"
+    "lk_gompertz",
+    "t0"
   )
 
   units <- list(

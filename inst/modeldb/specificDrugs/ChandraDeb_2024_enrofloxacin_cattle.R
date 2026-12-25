@@ -44,6 +44,7 @@ ChandraDeb_2024_enrofloxacin_cattle <- function() {
     "c50_pmult_s",
     "ecoli_r0",
     "ecoli_s0",
+    "f_plasma",
     "fcost_ecoli",
     "fcost_pmult",
     "growth_ecoli",
@@ -52,12 +53,8 @@ ChandraDeb_2024_enrofloxacin_cattle <- function() {
     "k_le",
     "k_plasma_colon",
     "k_plasma_lung",
-    "kkill_ecoli",
-    "kkill_pmult",
     "pmult_r0",
-    "pmult_s0",
-    "popmax_ecoli",
-    "popmax_pmult"
+    "pmult_s0"
   )
 
   # Issue #482: what each ODE state holds, its state units, and the biological

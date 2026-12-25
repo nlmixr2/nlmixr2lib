@@ -16,6 +16,16 @@ Kim_2019_tacrolimus <- function() {
     concentration = "ng/mL (tacrolimus); ug/mL (MPA, MPAG, AcMPAG)"
   )
 
+  paper_specific_parameters <- c(
+    "lehc",
+    "lk32",
+    "lk56",
+    "lk65",
+    "lk90",
+    "lmtime1",
+    "lmtime2"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "tacrolimus", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "tacrolimus", units = "mg", specimen = "whole blood", verified = TRUE),

@@ -17,6 +17,7 @@ Wang_2010_romiplostim <- function() {
     "plt9",
     "plt10"
   )
+  paper_specific_parameters <- c("lxi")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the

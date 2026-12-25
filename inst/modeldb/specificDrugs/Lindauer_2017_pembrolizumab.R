@@ -39,6 +39,7 @@ Lindauer_2017_pembrolizumab <- function() {
     "target_tumor",
     "tumor_vol"
   )
+  paper_specific_parameters <- c("koff_pd1")
 
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 

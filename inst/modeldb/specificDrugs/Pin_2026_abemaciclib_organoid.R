@@ -27,6 +27,7 @@ Pin_2026_abemaciclib_organoid <- function() {
   paper_specific_parameters <- c(
     "c50arrest",
     "c50kill",
+    "delta_nd",
     "hillarrest",
     "hillkill",
     "karrest"

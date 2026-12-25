@@ -73,6 +73,7 @@ Roy_2023_erythropoiesis_qsp <- function() {
     "Retics_plasma",
     "RBCM"
   )
+  paper_specific_parameters <- c("n2")
 
   # Declared explicitly: buildModelDb() infers the registry's dosing column
   # only from compartments literally named "depot" or "central", neither of

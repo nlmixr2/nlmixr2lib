@@ -105,7 +105,26 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     "PL_ex",
     "Cells"
   )
-  paper_specific_parameters <- c("km2")
+  paper_specific_parameters <- c(
+    "erk_0",
+    "k1off",
+    "k1on",
+    "k2off",
+    "k2on",
+    "kd1",
+    "kd2",
+    "kd4",
+    "km11",
+    "km2",
+    "km6",
+    "km7",
+    "km8",
+    "km9",
+    "n2",
+    "n6",
+    "n9",
+    "p3"
+  )
 
   units <- list(
     time = "day",

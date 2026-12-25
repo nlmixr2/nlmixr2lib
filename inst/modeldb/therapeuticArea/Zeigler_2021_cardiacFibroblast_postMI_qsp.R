@@ -147,6 +147,7 @@ Zeigler_2021_cardiacFibroblast_postMI_qsp <- function() {
     "contraction",
     "collagenAF"
   )
+  paper_specific_parameters <- c("w_baseline")
 
   compartmentData <- list(
     AngII = list(

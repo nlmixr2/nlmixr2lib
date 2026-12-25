@@ -19,6 +19,8 @@ Mo_2014_az968_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkin0")
+
   compartmentData <- list(
     depot = list(analyte = "AZ968", units = "mg/kg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "AZ968", units = "mg/kg", specimen = "plasma", verified = TRUE),

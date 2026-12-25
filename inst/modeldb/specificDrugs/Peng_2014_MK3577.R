@@ -38,6 +38,14 @@ Peng_2014_MK3577 <- function() {
     "glucagon",
     "sandostatin"
   )
+  paper_specific_parameters <- c(
+    "lclg",
+    "lcli",
+    "lgss",
+    "liprg",
+    "liss",
+    "lvi"
+  )
 
   units <- list(
     time = "h",

@@ -45,10 +45,7 @@ Gall_2023_doxorubicin_human <- function() {
   )
   paper_specific_parameters <- c(
     "b1",
-    "lambda_s",
-    "mm",
-    "pss",
-    "sss"
+    "gam"
   )
 
   units <- list(

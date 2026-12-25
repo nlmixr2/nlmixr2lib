@@ -22,7 +22,8 @@ Pawaskar_2022_garadacimab_mpbpk_cyno <- function() {
   paper_specific_parameters <- c(
     "alpha_kal",
     "aptt_int",
-    "aptt_slope"
+    "aptt_slope",
+    "ltot"
   )
 
   compartmentData <- list(

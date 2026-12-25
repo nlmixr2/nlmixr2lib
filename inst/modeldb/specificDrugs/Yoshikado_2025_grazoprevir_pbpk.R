@@ -85,6 +85,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     "a_metabolized_gut",
     "auc_blood"
   )
+  paper_specific_parameters <- c("gamma_ent")
 
   # Time in hours. The deposited code works in molar units: the blood,
   # tissue, liver, lumen and enterocyte states hold concentrations in

@@ -37,7 +37,8 @@ vanEsdonk_2020_bim23b065_prl <- function() {
 
   paper_specific_parameters <- c(
     "k_release_circ_famp1",
-    "k_release_circ_famp2"
+    "k_release_circ_famp2",
+    "lk_release"
   )
 
   compartmentData <- list(

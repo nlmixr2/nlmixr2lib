@@ -66,6 +66,7 @@ Sokolov_2019_antipcsk9_qsp <- function() {
     "depot_aln",
     "liver_aln"
   )
+  paper_specific_parameters <- c("n2")
 
   units <- list(
     time = "day",

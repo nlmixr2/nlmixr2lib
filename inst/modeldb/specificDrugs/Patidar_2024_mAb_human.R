@@ -68,6 +68,13 @@ Patidar_2024_mAb_human <- function() {
     "a_l",
     "atc_l"
   )
+  paper_specific_parameters <- c(
+    "alpha_l",
+    "ltot",
+    "ve1",
+    "ve2",
+    "x_j"
+  )
 
   units <- list(time = "h", dosing = "nmol", concentration = "nM")
   dosing <- "a_p"

@@ -27,6 +27,10 @@ RodriguezFernandez_2024_warfarin <- function() {
     "coag_l2",
     "coag_l3"
   )
+  paper_specific_parameters <- c(
+    "lmtt1",
+    "lmtt2"
+  )
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 

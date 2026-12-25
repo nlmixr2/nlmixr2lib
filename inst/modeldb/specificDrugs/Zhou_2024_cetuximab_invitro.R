@@ -89,7 +89,10 @@ Zhou_2024_cetuximab_invitro <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkrev")
+  paper_specific_parameters <- c(
+    "lkrev",
+    "lres"
+  )
 
   compartmentData <- list(
     sensitive_cells = list(

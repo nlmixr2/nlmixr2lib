@@ -26,6 +26,11 @@ Kwak_2024_mdtcsFc_mouse <- function() {
   # endosome by recycling without returning its FcRn to the free pool, so free
   # FcRn is not total minus bound.
   paper_specific_compartments <- c("fcrn")
+  paper_specific_parameters <- c(
+    "lc_fcrn_t",
+    "lkrec",
+    "lkup"
+  )
 
   compartmentData <- list(
     central = list(analyte = "MDTCS-Fc", units = "nmol", specimen = "plasma", verified = TRUE),

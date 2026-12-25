@@ -53,7 +53,6 @@ Cody_2023_nogapendekinAlfaInbakicept_monkey <- function() {
     "lcd8_0_study2",
     "lfsiv_study1",
     "lfsiv_study2",
-    "lkdelay_reg",
     "lkexp_n803",
     "lkprolif",
     "lkprolif_act",
@@ -65,9 +64,7 @@ Cody_2023_nogapendekinAlfaInbakicept_monkey <- function() {
     "lstim_s",
     "lt50_sum",
     "lv50_n",
-    "lv50_s",
-    "lvirus0_study1",
-    "lvirus0_study2"
+    "lv50_s"
   )
 
   # Subcutaneous doses go into depot; intravenous doses (S4 Fig) go into

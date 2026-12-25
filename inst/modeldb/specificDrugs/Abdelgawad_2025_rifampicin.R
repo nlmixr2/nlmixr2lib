@@ -59,6 +59,8 @@ Abdelgawad_2025_rifampicin <- function() {
   # the CSF prediction as CE = A(5) with no volume division. Its units are
   # therefore mg/L, not mg. This matches the sibling LASER-TBM linezolid model
   # `Abdelgawad_2024_linezolid.R` (issue #482).
+  paper_specific_parameters <- c("ldur")
+
   compartmentData <- list(
     depot = list(
       analyte = "rifampicin",

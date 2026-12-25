@@ -46,6 +46,7 @@ Braniff_2025_lorlatinib_qsp <- function() {
   # is used by Minucci_2024_CART_qsp.R for its CAR T-cell phenotype states.
   # cycling_cells and damaged_cells1..damaged_cells5 are canonical.
   paper_specific_compartments <- c("palk", "ras", "perk", "pakt", "ps6")
+  paper_specific_parameters <- c("lkg0")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. The signaling species are normalised to their

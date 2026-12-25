@@ -49,6 +49,10 @@ Henrich_2021_selatogrel <- function() {
     "complex_ticagrelor",
     "cumeffect"
   )
+  paper_specific_parameters <- c(
+    "ldur_clopidogrel",
+    "ldur_prasugrel"
+  )
 
   covariateData <- list(
     WT = list(

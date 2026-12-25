@@ -36,6 +36,8 @@ Pressly_2023_trastuzumab_mpbpk <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c("lkup")
+
   compartmentData <- list(
     central = list(analyte = "trastuzumab (free)", units = "nmol", specimen = "plasma", verified = TRUE),
     tissue_vasc = list(analyte = "trastuzumab (free)", units = "nmol", specimen = "plasma", verified = TRUE),

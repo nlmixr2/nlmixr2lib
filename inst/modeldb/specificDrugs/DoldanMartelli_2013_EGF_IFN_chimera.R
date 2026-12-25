@@ -3,6 +3,15 @@ DoldanMartelli_2013_EGF_IFN_chimera <- function() {
   reference <- "Doldan-Martelli V, Guantes R, Miguez DG. A mathematical model for the rational design of chimeric ligands in selective drug therapies. CPT Pharmacometrics Syst Pharmacol. 2013 Feb 13;2(2):e26. doi:10.1038/psp.2013.2."
   vignette <- "DoldanMartelli_2013_EGF_IFN_chimera"
   paper_specific_compartments <- c("egfr", "ifnr", "c_egf", "c_ifn", "c_full")
+  paper_specific_parameters <- c(
+    "h1",
+    "h2",
+    "k1off",
+    "k1on",
+    "k2off",
+    "k2on",
+    "l"
+  )
 
   units <- list(
     time = "min",

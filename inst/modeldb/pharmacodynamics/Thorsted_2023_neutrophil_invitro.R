@@ -59,6 +59,7 @@ Thorsted_2023_neutrophil_invitro <- function() {
     "log_cfu_extracellular",
     "log_cfu_intracellular"
   )
+  paper_specific_parameters <- c("lklag")
 
   compartmentData <- list(
     neut_tube = list(

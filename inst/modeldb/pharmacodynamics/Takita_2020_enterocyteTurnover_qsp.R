@@ -79,6 +79,7 @@ Takita_2020_enterocyteTurnover_qsp <- function() {
   # member of the Lagrangian cell population, not a spatial or transit stage.
   paper_specific_compartment_pattern <- "^(enterocyte|complex)_cell[0-9]+$"
   paper_specific_compartments <- c("lamina_propria", "a_liver_eliminated")
+  paper_specific_parameters <- c("bl_target")
 
   # The 100 per-cell entries of each enterocyte state are identical apart from
   # the cell index carried in the state name.

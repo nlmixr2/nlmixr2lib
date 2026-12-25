@@ -103,6 +103,10 @@ Elias_2025_glimepiride_pbpk <- function() {
     "arterial_m1",
     "arterial_m2"
   )
+  paper_specific_parameters <- c(
+    "covbw",
+    "fvpo"
+  )
 
   covariateData <- list(
     WT = list(

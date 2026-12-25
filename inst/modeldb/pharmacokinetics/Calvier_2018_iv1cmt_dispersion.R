@@ -40,6 +40,8 @@ Calvier_2018_iv1cmt_dispersion <- function() {
   # Both drugs are hypothetical, so the analyte names carry the paper's
   # A / B labels. PFIM simulates and observes total plasma concentrations
   # (CLp is "the total (bound and unbound) plasma clearance", equation 1).
+  paper_specific_parameters <- c("dn")
+
   compartmentData <- list(
     central = list(
       analyte = "hypothetical drug A",

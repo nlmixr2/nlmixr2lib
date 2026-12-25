@@ -39,6 +39,11 @@ Rodallec_2026_paclitaxel_mouse <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lemax1",
+    "lemax2"
+  )
+
   compartmentData <- list(
     depot = list(
       analyte = "paclitaxel (Ptx-PAAm polymer prodrug, Aab)",

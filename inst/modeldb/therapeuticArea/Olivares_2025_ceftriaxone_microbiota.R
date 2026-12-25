@@ -41,7 +41,9 @@ Olivares_2025_ceftriaxone_microbiota <- function() {
     "SI"
   )
   paper_specific_parameters <- c(
+    "lkad",
     "lkcharc",
+    "lkct",
     "lkt_dav"
   )
 

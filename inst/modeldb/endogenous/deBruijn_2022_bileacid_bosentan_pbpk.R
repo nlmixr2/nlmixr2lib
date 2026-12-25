@@ -188,6 +188,10 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     "des_slow",
     "des_blood"
   )
+  paper_specific_parameters <- c(
+    "kmbsep",
+    "mwbsep"
+  )
 
   # Bosentan enters the stomach (absorption site) as an oral dose; the
   # gall-bladder bile-acid content is set as an initial condition in model().

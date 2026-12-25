@@ -41,6 +41,8 @@ Abdelgawad_2024_linezolid <- function() {
   # comment "A(3) IS ACTUALLY CONC IN EFFECT CMT", i.e. the Sheiner effect
   # compartment integrates a concentration directly
   # (dA(3)/dt = KE0*(PPC*C2 - A(3))), so its units are mg/L and not mg.
+  paper_specific_parameters <- c("csf_total_protein_breakpoint")
+
   compartmentData <- list(
     depot = list(
       analyte = "linezolid",

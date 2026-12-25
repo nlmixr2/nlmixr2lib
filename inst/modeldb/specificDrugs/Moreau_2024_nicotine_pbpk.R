@@ -108,7 +108,6 @@ Moreau_2024_nicotine_pbpk <- function() {
     "puff_int",
     "puffvolume",
     "sapulm",
-    "sata",
     "satb",
     "saurt",
     "tmucepithpulm",

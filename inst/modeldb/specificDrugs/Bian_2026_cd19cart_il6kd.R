@@ -52,6 +52,8 @@ Bian_2026_cd19cart_il6kd <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lfb")
+
   population <- list(
     species = "human",
     n_subjects = 131,

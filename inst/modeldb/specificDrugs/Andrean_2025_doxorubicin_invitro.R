@@ -41,7 +41,12 @@ Andrean_2025_doxorubicin_invitro <- function() {
   # DNA-bound intracellular_bound). The living cell-count state uses the
   # canonical compartment name `cells`.
   paper_specific_compartments <- c("conc_dox", "intracellular_free", "intracellular_bound")
-  paper_specific_parameters <- c("lkbf")
+  paper_specific_parameters <- c(
+    "lkbf",
+    "lkfe",
+    "lvext",
+    "lvint"
+  )
 
   dosing <- c("conc_dox", "cells")
 

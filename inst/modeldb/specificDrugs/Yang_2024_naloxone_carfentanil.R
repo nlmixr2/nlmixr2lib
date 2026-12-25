@@ -58,6 +58,7 @@ Yang_2024_naloxone_carfentanil <- function() {
   dosing <- c("central", "depot_naloxone")
 
   paper_specific_parameters <- c(
+    "g0",
     "p1",
     "p2"
   )

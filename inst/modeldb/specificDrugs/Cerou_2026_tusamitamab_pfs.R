@@ -15,6 +15,8 @@ Cerou_2026_tusamitamab_pfs <- function() {
     concentration = "CTROUGH in uM; hazard in 1/day; sur = progression-free probability"
   )
 
+  paper_specific_parameters <- c("lscale_haz")
+
   compartmentData <- list(
     cumhaz = list(
       analyte = "Cumulative hazard of progression or death",

@@ -51,6 +51,8 @@ Yin_2021_pexidartinib <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkdrug")
+
   population <- list(
     species = "human",
     n_subjects = 141L,

@@ -25,6 +25,7 @@ Ohara_2014_warfarin_s <- function() {
   # a concentration-scale biomarker state, not a drug compartment, so it has no
   # canonical equivalent in compartment-names.md.
   paper_specific_compartments <- c("npt")
+  paper_specific_parameters <- c("llambda")
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
   dosing <- c("depot", "central")

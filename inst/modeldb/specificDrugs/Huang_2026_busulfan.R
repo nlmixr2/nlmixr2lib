@@ -4,6 +4,8 @@ Huang_2026_busulfan <- function() {
   vignette <- "Huang_2026_busulfan"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
+  paper_specific_parameters <- c("tm50_mat")
+
   compartmentData <- list(
     central = list(analyte = "busulfan", units = "mg", specimen = "plasma", verified = TRUE)
   )

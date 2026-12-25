@@ -45,6 +45,10 @@ MuellerSchoell_2021_axicabtageneCiloleucel_qsp <- function() {
   # inst/references/compartment-names.md (see that file's "Paper-specific
   # compartments" section). `tumor` is canonical.
   paper_specific_compartments <- c("tn", "tcm", "tem", "teff")
+  paper_specific_parameters <- c(
+    "kp1",
+    "kp2"
+  )
 
   units <- list(
     time = "day",

@@ -104,6 +104,8 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("f_hepatic_artery_hepatic_flow")
+
   compartmentData <- list(
     depot = list(analyte = "S-ketamine", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "S-ketamine", units = "mg", specimen = "plasma", verified = TRUE),

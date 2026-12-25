@@ -37,6 +37,8 @@ Wang_2009_nsclc_tgi_pt <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c("lkgl")
+
   compartmentData <- list(
     shrink = list(
       analyte = "tumor size, exponentially shrinking component (RECIST sum of longest dimensions)",

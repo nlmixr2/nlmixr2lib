@@ -31,7 +31,6 @@ Tanneau_2020_bedaquiline <- function() {
   paper_specific_compartments <- c("cum_kel")
   paper_specific_parameters <- c(
     "b50_pos",
-    "lkgrow_mgit",
     "lscale_haz"
   )
 

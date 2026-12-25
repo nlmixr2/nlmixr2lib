@@ -25,6 +25,8 @@ Carreno_2026_belantamab_mprotein_bvd <- function() {
   vignette <- "Carreno_2026_belantamab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
+  paper_specific_parameters <- c("llambda")
+
   compartmentData <- list(
     central = list(analyte = "belantamab mafodotin", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "belantamab mafodotin", units = "mg", specimen = "plasma", verified = TRUE),

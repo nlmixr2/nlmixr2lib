@@ -29,8 +29,6 @@ Saleh_2021_indomethacin_human_pbpk <- function() {
   units <- list(time = "min", dosing = "ng", concentration = "ng/mL")
   dosing <- c("depot", "central")
 
-  paper_specific_parameters <- c("f_trans")
-
   compartmentData <- list(
     depot = list(analyte = "indomethacin", units = "ng", specimen = "tissue", verified = TRUE),
     central = list(analyte = "indomethacin", units = "ng", specimen = "plasma", verified = TRUE),

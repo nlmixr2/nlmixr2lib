@@ -26,6 +26,7 @@ Bulitta_2010_colistin_PAO1 <- function() {
   # Paper-mechanistic compartment names; declared so checkModelConventions()
   # accepts the non-canonical roles.
   paper_specific_compartments <- c("bact_slag", "bact_s", "bact_i", "bact_r", "signal")
+  paper_specific_parameters <- c("lk2r")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the

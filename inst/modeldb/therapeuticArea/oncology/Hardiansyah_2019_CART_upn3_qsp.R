@@ -54,6 +54,10 @@ Hardiansyah_2019_CART_upn3_qsp <- function() {
     "cartm_pb",
     "cartm_t"
   )
+  paper_specific_parameters <- c(
+    "lam",
+    "lrm"
+  )
 
   units <- list(
     time = "day",

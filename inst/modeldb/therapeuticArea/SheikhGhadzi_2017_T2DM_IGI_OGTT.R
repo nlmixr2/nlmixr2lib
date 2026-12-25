@@ -32,6 +32,16 @@ SheikhGhadzi_2017_T2DM_IGI_OGTT <- function() {
     "glucose_effect",
     "insulin_effect"
   )
+  paper_specific_parameters <- c(
+    "lbiog",
+    "lclg",
+    "lcli",
+    "lgss",
+    "liprg",
+    "liss",
+    "lvg",
+    "lvi"
+  )
 
   compartmentData <- list(
     depot = list(

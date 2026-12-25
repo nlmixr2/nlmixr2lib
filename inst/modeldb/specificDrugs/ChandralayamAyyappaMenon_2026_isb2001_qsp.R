@@ -88,6 +88,7 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
     "complex_cd3cd4_sbcma_cd38_bonemarrow",
     "complex_cd3cd8_sbcma_cd38_bonemarrow"
   )
+  paper_specific_parameters <- c("vtight")
 
   # Issue #482 state map. The Data S1 symbol for each state is given in the
   # analyte string so the ODE listing can be audited line by line. `verified`

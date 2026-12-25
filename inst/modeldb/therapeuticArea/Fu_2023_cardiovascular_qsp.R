@@ -23,6 +23,11 @@ Fu_2023_cardiovascular_qsp <- function() {
   # (Snelder 2013, Snelder 2014, van Rijn 2011 dog CVS, etc.) these three
   # hemodynamic states may be promoted to first-class canonicals.
   paper_specific_compartments <- c("hr", "svt", "tpr")
+  paper_specific_parameters <- c(
+    "hor_hr",
+    "hor_tpr",
+    "lfb"
+  )
 
   units <- list(
     time = "h",

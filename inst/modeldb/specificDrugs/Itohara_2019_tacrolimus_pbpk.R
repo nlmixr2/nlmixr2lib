@@ -97,6 +97,8 @@ Itohara_2019_tacrolimus_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("gr")
+
   compartmentData <- list(
     depot = list(analyte = "tacrolimus", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "tacrolimus", units = "mg", specimen = "whole blood", verified = TRUE)

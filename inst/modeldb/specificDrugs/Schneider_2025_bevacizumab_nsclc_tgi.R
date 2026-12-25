@@ -59,7 +59,10 @@ Schneider_2025_bevacizumab_nsclc_tgi <- function() {
     "peripheral1_bevacizumab_lagged",
     "injured_cells"
   )
-  paper_specific_parameters <- c("lkinj")
+  paper_specific_parameters <- c(
+    "lkinj",
+    "lres_docetaxel"
+  )
 
   covariateData <- list(
     TUM_VOL = list(

@@ -23,6 +23,8 @@ Cirincione_2017_mealQT_breakfast <- function() {
     concentration = "mg/dL"
   )
 
+  paper_specific_parameters <- c("lvg")
+
   compartmentData <- list(
     depot = list(
       analyte = "meal carbohydrate (apparent glucose dose)",

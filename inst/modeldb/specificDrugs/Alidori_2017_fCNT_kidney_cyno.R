@@ -22,6 +22,10 @@ Alidori_2017_fCNT_kidney_cyno <- function() {
   # C1 is the canonical renal `kidney` compartment; C2 (the proximal-tubule-cell hold-up
   # volume) is a genuinely paper-mechanistic state with no canonical role.
   paper_specific_compartments <- c("kidney_ptc")
+  paper_specific_parameters <- c(
+    "kelim",
+    "kup"
+  )
 
   units <- list(
     time = "min",

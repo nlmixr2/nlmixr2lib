@@ -43,7 +43,9 @@ Yarnvitayalert_2025_andrographolide_innate_qsp <- function() {
     "eps_bar",
     "lg_imm",
     "lomega_imm",
-    "lsigma"
+    "lsigma",
+    "lt0",
+    "lv0"
   )
 
   units <- list(

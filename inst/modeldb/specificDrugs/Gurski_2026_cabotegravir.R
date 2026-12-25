@@ -45,6 +45,10 @@ Gurski_2026_cabotegravir <- function() {
     "trait_free",
     "trait_c2c"
   )
+  paper_specific_parameters <- c(
+    "delta_t",
+    "tcell0"
+  )
 
   covariateData <- list()
 

@@ -28,7 +28,8 @@ Lu_2020_vismodegib_spasm_po <- function() {
 
   paper_specific_parameters <- c(
     "b1_ae",
-    "b2b1_ae"
+    "b2b1_ae",
+    "lslp_ae"
   )
 
   compartmentData <- list(

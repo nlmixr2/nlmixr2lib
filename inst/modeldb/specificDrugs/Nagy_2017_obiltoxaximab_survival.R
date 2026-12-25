@@ -77,6 +77,8 @@ Nagy_2017_obiltoxaximab_survival <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lambda0")
+
   population <- list(
     species = "rabbit (New Zealand White) + cynomolgus macaque",
     n_subjects = 261L,

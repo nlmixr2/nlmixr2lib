@@ -181,6 +181,8 @@ Yu_2024_ulcerativeColitis_clinrem_mbma <- function() {
   )
 
   paper_specific_parameters <- c(
+    "a_pbo",
+    "b_pbo",
     "lkdrug_filgotinib",
     "lkdrug_ozanimod"
   )

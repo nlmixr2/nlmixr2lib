@@ -271,7 +271,15 @@ Dasti_2025_bnt162b2_qsp <- function() {
     "Ab16",
     "Ab17"
   )
-  paper_specific_parameters <- c("g2")
+  paper_specific_parameters <- c(
+    "g1",
+    "g2",
+    "knt",
+    "kslope",
+    "ph",
+    "pl",
+    "pm"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Descriptions transcribed from SI Table S1;

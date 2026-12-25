@@ -50,6 +50,8 @@ Fujita_2026_influenza <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lv0")
+
   compartmentData <- list(
     target = list(
       analyte = "uninfected respiratory epithelial target cells (fraction of the value at inoculation)",

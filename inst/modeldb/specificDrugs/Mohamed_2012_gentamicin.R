@@ -17,6 +17,8 @@ Mohamed_2012_gentamicin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("emax0")
+
   compartmentData <- list(
     bact_growing = list(
       analyte = "Escherichia coli ATCC 25922 (drug-susceptible)",

@@ -37,6 +37,8 @@ Bruno_2012_capecitabine_docetaxel_tgi <- function() {
   )
   dosing <- c("depot_kpd_docetaxel", "depot_kpd_capecitabine")
 
+  paper_specific_parameters <- c("lres_docetaxel")
+
   compartmentData <- list(
     depot_kpd_docetaxel = list(
       analyte = "docetaxel",

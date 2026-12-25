@@ -33,12 +33,6 @@ Clewe_2020_TB_MTP_invitro <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lkfn",
-    "lksf",
-    "lksn"
-  )
-
   compartmentData <- list(
     fbugs = list(
       analyte = "M. tuberculosis H37Rv fast-multiplying bacteria",

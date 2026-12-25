@@ -177,7 +177,8 @@ Iulini_2024_pfhxs_pbpk <- function() {
     "pfasmaternal",
     "pt",
     "skinarea",
-    "skinthickness"
+    "skinthickness",
+    "tmc"
   )
 
   ini({

@@ -14,6 +14,11 @@ Leil_2014_4betaHydroxycholesterol <- function() {
   dosing <- c("depot", "central", "depot_ketoconazole")
   units <- list(time = "h", dosing = "mg", concentration = "nmol/L")
 
+  paper_specific_parameters <- c(
+    "lki",
+    "tind"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "midazolam", units = "mg", specimen = "administration site", verified = TRUE),
     transit1 = list(analyte = "midazolam", units = "mg", specimen = "administration site", verified = TRUE),

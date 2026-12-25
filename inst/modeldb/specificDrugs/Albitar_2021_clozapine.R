@@ -86,6 +86,8 @@ Albitar_2021_clozapine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lgam_haz")
+
   compartmentData <- list(
     cumhaz = list(
       analyte = "Cumulative hazard of positive-symptoms improvement",

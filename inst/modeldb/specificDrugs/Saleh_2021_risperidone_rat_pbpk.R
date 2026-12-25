@@ -29,8 +29,6 @@ Saleh_2021_risperidone_rat_pbpk <- function() {
 
   units <- list(time = "min", dosing = "ng", concentration = "ng/mL")
 
-  paper_specific_parameters <- c("f_trans")
-
   compartmentData <- list(
     central = list(analyte = "risperidone", units = "ng", specimen = "plasma", verified = TRUE),
     brain_vascular = list(analyte = "risperidone", units = "ng", specimen = "plasma", verified = TRUE),

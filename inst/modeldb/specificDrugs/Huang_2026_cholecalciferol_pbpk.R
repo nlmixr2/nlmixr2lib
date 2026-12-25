@@ -45,6 +45,8 @@ Huang_2026_cholecalciferol_pbpk <- function() {
   # serum 25(OH)D3 was reported); the vitamin D3 states are mechanistic and
   # carry no measured matrix of their own. The assayed quantity is serum
   # 25(OH)D3, read off the venous 25(OH)D3 compartment.
+  paper_specific_parameters <- c("lmclh")
+
   compartmentData <- list(
     depot = list(
       analyte = "cholecalciferol",

@@ -79,13 +79,19 @@ Chae_2019_bloodPressure <- function() {
   )
 
   paper_specific_parameters <- c(
+    "lamp12_dbp",
     "lamp12_dbp_nondip",
+    "lamp12_sbp",
     "lamp12_sbp_nondip",
+    "lamp24_dbp",
     "lamp24_dbp_nondip",
+    "lamp24_sbp",
     "lamp24_sbp_nondip",
+    "phase12_dbp",
     "phase12_dbp_nondip",
     "phase12_sbp",
     "phase12_sbp_nondip",
+    "phase24_dbp",
     "phase24_dbp_nondip",
     "phase24_sbp",
     "phase24_sbp_nondip"

@@ -73,7 +73,6 @@ Lu_2014_lipoprotein_qsp <- function() {
     "ln_alpha0",
     "lr_in",
     "lr_in_vldl",
-    "lslope_hdl_fusion",
     "n_aa_apoa1",
     "n_apoa1_nascent",
     "r_tg_ce",

@@ -36,7 +36,9 @@ Kletting_2009_antiCD45_pbpk <- function() {
   paper_specific_parameters <- c(
     "ag0_lymph",
     "ag0_marrow",
-    "ag0_plasma"
+    "ag0_plasma",
+    "lambda_db",
+    "lambda_du"
   )
 
   compartmentData <- list(

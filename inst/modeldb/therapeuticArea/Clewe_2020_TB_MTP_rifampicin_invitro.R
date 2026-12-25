@@ -37,9 +37,13 @@ Clewe_2020_TB_MTP_rifampicin_invitro <- function() {
   )
 
   paper_specific_parameters <- c(
-    "lkfn",
-    "lksf",
-    "lksn"
+    "lfd_ec50",
+    "lfd_emax",
+    "lfg_k",
+    "lnd_ec50",
+    "lnd_emax",
+    "lsd_ec50",
+    "lsd_emax"
   )
 
   compartmentData <- list(

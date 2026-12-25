@@ -9,6 +9,8 @@ Sathe_2024_sacituzumab <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("max_red_tab")
+
   compartmentData <- list(
     central = list(analyte = "SG", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "SG", units = "mg", specimen = "plasma", verified = FALSE),

@@ -56,6 +56,7 @@ Cao_2026_lecanemab <- function() {
     "TS",
     "TP"
   )
+  paper_specific_parameters <- c("ln0")
 
   units <- list(
     time = "year",

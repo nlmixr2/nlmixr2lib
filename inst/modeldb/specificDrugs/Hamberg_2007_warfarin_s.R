@@ -19,6 +19,11 @@ Hamberg_2007_warfarin_s <- function() {
     "coag_s6",
     "coag_l1"
   )
+  paper_specific_parameters <- c(
+    "llambda",
+    "lmtt1",
+    "lmtt2"
+  )
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 

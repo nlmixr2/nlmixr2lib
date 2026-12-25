@@ -7,8 +7,6 @@ Wan_2025_bosutinib_qsp <- function() {
   paper_specific_parameters <- c(
     "latp50_ref",
     "lcth",
-    "lfb0",
-    "lfb_lvesv",
     "lfb_lvesv_dcm",
     "lfb_lvesv_hypert",
     "lkinj",

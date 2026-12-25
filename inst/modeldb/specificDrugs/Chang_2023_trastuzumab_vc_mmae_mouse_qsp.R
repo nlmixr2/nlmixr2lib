@@ -155,6 +155,11 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     "tumor3",
     "tumor4"
   )
+  paper_specific_parameters <- c(
+    "leps_ab",
+    "lfsc",
+    "lkgl"
+  )
 
   ini({
     # --------------------------------------------------------------------- #

@@ -45,6 +45,21 @@ Salehi_2025_nicotine_pbpk <- function() {
 
   # Every ODE state. `analyte` / `specimen` checked against the Salehi 2025
   # supplementary MCSim listing and Rostami 2022 Tables 1-2.
+  paper_specific_parameters <- c(
+    "clkc",
+    "clkmc",
+    "fnc",
+    "fng",
+    "gclc",
+    "hro",
+    "kbh",
+    "kblu",
+    "mwcot",
+    "mwglu",
+    "spd",
+    "vgdc"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "nicotine", units = "mg", specimen = "administration site", verified = TRUE),
     buccal_slab1 = list(analyte = "nicotine", units = "mg", specimen = "tissue", verified = TRUE),

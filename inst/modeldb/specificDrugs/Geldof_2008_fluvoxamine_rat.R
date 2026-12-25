@@ -39,6 +39,8 @@ Geldof_2008_fluvoxamine_rat <- function() {
   vignette <- "Geldof_2008_fluvoxamine_rat"
 
   paper_specific_compartments <- c("brain_total")
+  paper_specific_parameters <- c("lnstar_max")
+
   paper_specific_etas <- c("etalkin", "etalkout")
   paper_specific_residual_sds <- c("propSd_Cecf", "propSd_Cbrain")
 

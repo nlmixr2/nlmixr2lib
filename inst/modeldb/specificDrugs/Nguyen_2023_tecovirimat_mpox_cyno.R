@@ -37,6 +37,7 @@ Nguyen_2023_tecovirimat_mpox_cyno <- function() {
   paper_specific_parameters <- c(
     "lcinoc",
     "lpt0",
+    "t0",
     "vinoc0"
   )
 

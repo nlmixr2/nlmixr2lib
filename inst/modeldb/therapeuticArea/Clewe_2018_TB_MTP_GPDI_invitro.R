@@ -32,11 +32,6 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
   # biological matrix. Decoded from this model's systematic state-naming
   # scheme; units are not derivable from its units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "lkfn",
-    "lksf",
-    "lksn"
-  )
 
   compartmentData <- list(
     aroff = list(

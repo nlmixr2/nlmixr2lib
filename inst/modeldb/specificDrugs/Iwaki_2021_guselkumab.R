@@ -51,6 +51,8 @@ Iwaki_2021_guselkumab <- function() {
     )
   )
 
+  paper_specific_parameters <- c("dp_slope")
+
   compartmentData <- list(
     depot = list(analyte = "guselkumab", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "guselkumab", units = "mg", specimen = "serum", verified = TRUE),

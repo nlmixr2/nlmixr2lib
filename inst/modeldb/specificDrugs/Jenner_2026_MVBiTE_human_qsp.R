@@ -106,7 +106,9 @@ Jenner_2026_MVBiTE_human_qsp <- function() {
     "dtcell",
     "dvir",
     "ebase",
-    "k_recruitment_t_cell"
+    "k_recruitment_t_cell",
+    "l",
+    "tcell0"
   )
 
   ini({

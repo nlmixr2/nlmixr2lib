@@ -68,7 +68,10 @@ Koomen_2020_dapagliflozin_creatinine <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lthalfon")
+  paper_specific_parameters <- c(
+    "lthalfon",
+    "lthalfrec"
+  )
 
   population <- list(
     species = "human",

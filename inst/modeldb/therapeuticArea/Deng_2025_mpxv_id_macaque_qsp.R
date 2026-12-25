@@ -45,6 +45,9 @@ Deng_2025_mpxv_id_macaque_qsp <- function() {
   paper_specific_parameters <- c(
     "eps_tecovirimat",
     "lc_max",
+    "llambda1",
+    "lt0",
+    "lv0",
     "mu_imm",
     "phi_trans"
   )

@@ -48,6 +48,8 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     "nlbeta",
     "nlphi",
     "rho_pop",
+    "sigma",
+    "t0",
     "t_adaptive_immunity"
   )
 

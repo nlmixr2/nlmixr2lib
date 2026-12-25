@@ -60,8 +60,6 @@ Gulave_2025_morphine_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("f_trans")
-
   compartmentData <- list(
     central = list(analyte = "morphine", units = "ng", specimen = "plasma", verified = TRUE),
     brain_vascular = list(analyte = "morphine", units = "ng", specimen = "plasma", verified = TRUE),

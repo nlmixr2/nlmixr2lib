@@ -84,6 +84,13 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     "c3",
     "ptu"
   )
+  paper_specific_parameters <- c(
+    "lrm1",
+    "lrm2",
+    "lrm3",
+    "pct_cd4",
+    "pct_cd8"
+  )
 
   compartmentData <- list(
     cd8_tn_pb = list(analyte = "naive CD8+ CAR-T cells", units = "cells/L", specimen = "whole blood", verified = FALSE),

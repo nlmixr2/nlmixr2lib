@@ -13,6 +13,7 @@ Ayyar_2022_ixekizumab_mpbpk <- function() {
   # the TE-based MBMA (Results 'Target Engagement Model-Based Meta-Analysis')
   # is read from a cumulative accumulator of free skin IL-17A (% baseline).
   paper_specific_compartments <- c("total_target_skin", "auc_free_target_skin")
+  paper_specific_parameters <- c("lvleaky")
 
   compartmentData <- list(
     depot = list(analyte = "ixekizumab", units = "pmol", specimen = "administration site", verified = TRUE),

@@ -30,6 +30,8 @@ Wiczling_2016_dexmedetomidine <- function() {
 
   dosing <- "central"
 
+  paper_specific_parameters <- c("nu")
+
   compartmentData <- list(
     central = list(analyte = "dexmedetomidine", units = "ug", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "dexmedetomidine", units = "ug", specimen = "plasma", verified = TRUE)

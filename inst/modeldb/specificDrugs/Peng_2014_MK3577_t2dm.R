@@ -36,6 +36,14 @@ Peng_2014_MK3577_t2dm <- function() {
   vignette <- "Peng_2014_MK3577"
 
   paper_specific_compartments <- c("glucose_peripheral", "glucagon")
+  paper_specific_parameters <- c(
+    "lclg",
+    "lcli",
+    "lgss",
+    "liprg",
+    "liss",
+    "lvi"
+  )
 
   units <- list(
     time = "h",

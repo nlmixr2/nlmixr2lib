@@ -23,6 +23,11 @@ Zhou_2026_nipocalimab <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lfcrn0",
+    "ligg0"
+  )
+
   compartmentData <- list(
     central = list(analyte = "nipocalimab", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "nipocalimab", units = "mg", specimen = "tissue", verified = TRUE),

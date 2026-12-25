@@ -41,6 +41,9 @@ Rodallec_2026_docetaxelAnc_mouse <- function() {
   paper_specific_compartments <- c("tumor_anc")
   paper_specific_parameters <- c(
     "gomp_ceiling",
+    "lkc",
+    "lkct",
+    "lres",
     "lvinj",
     "t0adm"
   )

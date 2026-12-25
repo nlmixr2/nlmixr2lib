@@ -22,8 +22,6 @@ Nasim_2022_irinotecan_diffusionLimited_sw620_mouse <- function() {
   units <- list(time = "day", dosing = "mg/kg", concentration = "mg/kg (irinotecan K-PD exposure w)")
   dosing <- "depot_kpd"
 
-  paper_specific_parameters <- c("probitdrug_slope")
-
   compartmentData <- list(
     depot_kpd = list(analyte = "irinotecan", units = "mg/kg", specimen = "not applicable", verified = TRUE),
     tumor_vol = list(analyte = "tumour volume", units = "cm^3", specimen = "tumor", verified = TRUE)

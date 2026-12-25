@@ -53,6 +53,8 @@ Zhu_2024_borneol_human_pbpk <- function() {
   # See the rat sibling for the compartment-name mapping to the paper's
   # notation: `vp_adipose` is the paper's C1 (Equation 11, "vascular"),
   # `adipose` is C2 (Equation 12, "extravascular"), `other` is "rest of body".
+  paper_specific_parameters <- c("ps")
+
   compartmentData <- list(
     lung = list(analyte = "SPT-07A (D-borneol)", units = "mg", specimen = "tissue", verified = TRUE),
     heart = list(analyte = "SPT-07A (D-borneol)", units = "mg", specimen = "tissue", verified = TRUE),

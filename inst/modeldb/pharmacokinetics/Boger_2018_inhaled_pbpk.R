@@ -37,6 +37,8 @@ Boger_2018_inhaled_pbpk <- function() {
   # dose between case studies (Table 1).
   covariateData <- list()
 
+  paper_specific_parameters <- c("dens")
+
   compartmentData <- list(
     a_spleen = list(analyte = "generic neutral small molecule", units = "nmol", specimen = "tissue", verified = TRUE),
     a_rapidly_perfused = list(

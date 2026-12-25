@@ -84,6 +84,10 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     "PB5_LN",
     "PC_LN"
   )
+  paper_specific_parameters <- c(
+    "kinf",
+    "n_pb"
+  )
 
   # What each ODE state holds, in what units, in what matrix. Transcribed
   # from Table S2 (Model Species: compartment, definition, units).

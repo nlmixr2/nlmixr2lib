@@ -48,6 +48,7 @@ Perkins_1995_methanol_ethanol <- function() {
     "inhib_lo",
     "inhib_max",
     "inhib_mid",
+    "texp",
     "vvent"
   )
 

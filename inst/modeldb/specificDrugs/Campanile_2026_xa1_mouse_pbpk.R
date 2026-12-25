@@ -31,7 +31,8 @@ Campanile_2026_xa1_mouse_pbpk <- function() {
     "iadj",
     "lkchain",
     "lktransfer",
-    "lktranslate"
+    "lktranslate",
+    "lkup"
   )
 
   # All antibody and LNP/mRNA ODE states are amounts in ug; free endosomal

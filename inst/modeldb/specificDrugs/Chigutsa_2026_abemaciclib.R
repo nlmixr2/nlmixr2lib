@@ -160,6 +160,8 @@ Chigutsa_2026_abemaciclib <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkgl")
+
   compartmentData <- list(
     depot = list(analyte = "abemaciclib", units = "umol", specimen = "administration site", verified = TRUE),
     transit1 = list(analyte = "abemaciclib", units = "umol", specimen = "administration site", verified = TRUE),

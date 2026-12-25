@@ -51,6 +51,10 @@ Mi_2024_aditoprim_pbpk <- function() {
   # Mi_2023_cefquinome_pbpk.R declares its biliary sink `bile` the same
   # way.
   paper_specific_compartments <- c("metabolized")
+  paper_specific_parameters <- c(
+    "lfb",
+    "lkdiss"
+  )
 
   # Time in hours, doses in mg (the paper prescribes mg/kg; the vignette
   # multiplies by WT), concentrations in ug/mL. States hold amounts in mg

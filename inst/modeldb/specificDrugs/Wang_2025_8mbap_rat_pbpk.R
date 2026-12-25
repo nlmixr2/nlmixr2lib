@@ -105,8 +105,8 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     "fub_3oh8mbap",
     "k_bile_3oh8mbap",
     "k_int_transit",
-    "k_iv_needle",
     "k_trachea",
+    "mpl",
     "msl",
     "sa_int_seg"
   )

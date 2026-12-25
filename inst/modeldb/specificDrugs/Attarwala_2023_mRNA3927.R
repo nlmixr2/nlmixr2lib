@@ -3,6 +3,7 @@ Attarwala_2023_mRNA3927 <- function() {
   reference <- "Attarwala H, Lumley M, Liang M, Ivaturi V, Senn J. Translational Pharmacokinetic/Pharmacodynamic Model for mRNA-3927, an Investigational Therapeutic for the Treatment of Propionic Acidemia. Nucleic Acid Ther. 2023;33(2):141-147. doi:10.1089/nat.2022.0036"
   vignette <- "Attarwala_2023_mRNA3927"
   paper_specific_compartments <- c("pcc", "pcc_p")
+  paper_specific_parameters <- c("lcl20")
 
   units <- list(
     time = "h",

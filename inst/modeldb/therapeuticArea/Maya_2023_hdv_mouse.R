@@ -33,6 +33,7 @@ Maya_2023_hdv_mouse <- function() {
   vignette <- "Maya_2023_hdv_mouse"
 
   paper_specific_compartments <- c("virus_bound")
+  paper_specific_parameters <- c("lkl")
 
   # HDV inoculation as a bolus into virus.
   dosing <- "virus"

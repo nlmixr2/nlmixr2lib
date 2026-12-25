@@ -53,10 +53,9 @@ Gall_2023_fluorouracil_mouse <- function() {
   )
   paper_specific_parameters <- c(
     "b1",
-    "lambda_s",
-    "mm",
-    "pss",
-    "sss"
+    "gam",
+    "kadj",
+    "kper"
   )
 
   units <- list(

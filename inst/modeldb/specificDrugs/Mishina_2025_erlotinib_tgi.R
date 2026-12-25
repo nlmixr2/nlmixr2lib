@@ -39,7 +39,10 @@ Mishina_2025_erlotinib_tgi <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lambda_tumor_size")
+  paper_specific_parameters <- c(
+    "lambda_tumor_size",
+    "lres"
+  )
 
   population <- list(
     species = "human",

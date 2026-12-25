@@ -16,6 +16,11 @@ Cheah_2016_polymyxin_AB3070294 <- function() {
   )
 
   paper_specific_compartments <- c("bact_s", "bact_r", "bact_d", "r_adapt")
+  paper_specific_parameters <- c(
+    "kill_max",
+    "mgt_r",
+    "mgt_s"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the

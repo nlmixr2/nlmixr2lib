@@ -20,6 +20,18 @@ Cerou_2026_tusamitamab_tgi_pfs <- function() {
     concentration = "Cc in ug/mL of conjugated ADC; tumor_size in mm; sur = progression-free probability"
   )
 
+  paper_specific_parameters <- c(
+    "lcladc",
+    "lkdec1",
+    "lkdec2",
+    "lkdec3",
+    "lkdec4",
+    "lkdec5",
+    "lkdec6",
+    "lres",
+    "lscale_haz"
+  )
+
   compartmentData <- list(
     dar8_central = list(
       analyte = "tusamitamab ravtansine DAR8 species (conjugated ADC)",

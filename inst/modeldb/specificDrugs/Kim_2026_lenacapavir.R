@@ -62,6 +62,10 @@ Kim_2026_lenacapavir <- function() {
     "macro_infected",
     "virus_noninfectious"
   )
+  paper_specific_parameters <- c(
+    "delta_m",
+    "delta_t"
+  )
 
   covariateData <- list(
     DOSE_LENACAPAVIR_PO_MG = list(

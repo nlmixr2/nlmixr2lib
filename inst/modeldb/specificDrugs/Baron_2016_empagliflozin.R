@@ -24,6 +24,11 @@ Baron_2016_empagliflozin <- function() {
     concentration = "Cc in nmol/L (= nM; converted from mg/L via MW 450.91 g/mol); FPG in mmol/L; HbA1c in % (NGSP)"
   )
   paper_specific_compartments <- c("hba1c")
+  paper_specific_parameters <- c(
+    "lgmax",
+    "lkfpgout",
+    "lkhba1cout"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the

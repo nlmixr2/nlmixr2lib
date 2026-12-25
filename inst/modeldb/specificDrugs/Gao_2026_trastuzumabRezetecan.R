@@ -26,6 +26,8 @@ Gao_2026_trastuzumabRezetecan <- function() {
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix.
+  paper_specific_parameters <- c("lfactor1")
+
   compartmentData <- list(
     central = list(analyte = "trastuzumab rezetecan (intact ADC)", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(

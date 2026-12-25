@@ -65,6 +65,11 @@ deWitte_2018_morphine_rat_ectbpl1 <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lkefflux_bbb",
+    "lnstar_max"
+  )
+
   compartmentData <- list(
     central = list(analyte = "morphine", units = "nmol", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "morphine", units = "nmol", specimen = "plasma", verified = TRUE),

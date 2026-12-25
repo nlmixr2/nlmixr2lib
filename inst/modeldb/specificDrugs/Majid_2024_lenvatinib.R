@@ -90,6 +90,8 @@ Majid_2024_lenvatinib <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lfcap")
+
   compartmentData <- list(
     depot = list(
       analyte = "lenvatinib",

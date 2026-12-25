@@ -49,7 +49,11 @@ Hsin_2023_selatogrel <- function() {
     "complex_h4_ticagrelor",
     "complex_prasam_ticagrelor"
   )
-  paper_specific_parameters <- c("lkoff_ternary_ratio")
+  paper_specific_parameters <- c(
+    "ldur_clopidogrel",
+    "ldur_prasugrel",
+    "lkoff_ternary_ratio"
+  )
 
   covariateData <- list(
     WT = list(

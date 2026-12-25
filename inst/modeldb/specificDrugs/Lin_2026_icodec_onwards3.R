@@ -22,6 +22,8 @@ Lin_2026_icodec_onwards3 <- function() {
   vignette <- "Lin_2026_icodec"
   units <- list(time = "h", dosing = "U", concentration = "nmol/L")
 
+  paper_specific_parameters <- c("beta_fpg")
+
   compartmentData <- list(
     depot = list(analyte = "insulin icodec", units = "U", specimen = "administration site", verified = TRUE),
     central = list(analyte = "insulin icodec", units = "U", specimen = "plasma", verified = TRUE),

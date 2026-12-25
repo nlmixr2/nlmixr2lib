@@ -60,11 +60,11 @@ Vaccari_2024_pfos_pbpk <- function() {
     "drinkconc_tap1",
     "drinkconc_tap2",
     "drinkconc_well",
-    "dur_intake",
     "fil_frac",
     "n_menst",
     "oraldose",
-    "t2017"
+    "t2017",
+    "tm_per_kg"
   )
 
   compartmentData <- list(

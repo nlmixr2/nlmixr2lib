@@ -66,6 +66,10 @@ NA_NA_paracetamol <- function() {
   ddmore_id <- "DDMODEL00000228"
   replicate_of <- NULL
   paper_specific_compartments <- c("effect_glu_prod", "effect_ins", "cumloss_apap")
+  paper_specific_parameters <- c(
+    "lgam",
+    "lvg"
+  )
 
   units <- list(
     time = "min",

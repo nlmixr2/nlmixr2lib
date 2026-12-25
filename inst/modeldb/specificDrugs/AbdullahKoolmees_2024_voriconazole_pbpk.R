@@ -96,6 +96,8 @@ AbdullahKoolmees_2024_voriconazole_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c("tind")
+
   compartmentData <- list(
     depot = list(analyte = "voriconazole", units = "mg", specimen = "administration site", verified = TRUE),
     gut = list(analyte = "voriconazole", units = "mg", specimen = "tissue", verified = TRUE),

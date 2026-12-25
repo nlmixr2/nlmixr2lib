@@ -123,11 +123,13 @@ Bindellini_2024_hydrocortisone <- function() {
 
   paper_specific_parameters <- c(
     "idex",
+    "lkcbg",
     "lsa1",
     "lsa2",
     "lsw1",
     "lsw2",
     "n_surge",
+    "nsalb",
     "pt1",
     "pt2"
   )

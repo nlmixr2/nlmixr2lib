@@ -29,6 +29,8 @@ Cadot_2024_ibrutinib_cll_thl <- function() {
     "treg_blood"
   )
   paper_specific_parameters <- c(
+    "lfin",
+    "lfout",
     "lmu_cd4",
     "lmu_cd8",
     "lmu_nk",

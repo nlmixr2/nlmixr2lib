@@ -45,7 +45,9 @@ Olivares_2025_ceftazidime_avibactam_microbiota <- function() {
   )
   paper_specific_parameters <- c(
     "kad_avi",
+    "lkad",
     "lkcharc",
+    "lkct",
     "lkct_avi",
     "lke_avi",
     "lkt_avi",

@@ -29,6 +29,8 @@ Lu_2020_vismodegib_spasm_dtmm <- function() {
   vignette <- "Lu_2020_vismodegib_spasm"
   units <- list(time = "day", dosing = "mg", concentration = "umol/L")
 
+  paper_specific_parameters <- c("lslp_ae")
+
   compartmentData <- list(
     depot = list(analyte = "vismodegib", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "vismodegib (total, bound + unbound)", units = "mg", specimen = "plasma", verified = TRUE)

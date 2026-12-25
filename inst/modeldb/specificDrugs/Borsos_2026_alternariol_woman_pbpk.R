@@ -70,6 +70,7 @@ Borsos_2026_alternariol_woman_pbpk <- function() {
     "tpassli",
     "tpasssi",
     "vlmp",
+    "vls9",
     "vmaxglucc",
     "vmaxp1c"
   )

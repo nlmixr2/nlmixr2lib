@@ -43,10 +43,7 @@ Karakitsios_2024_isoniazid_mouse_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lperm_cells",
-    "sa_cells"
-  )
+  paper_specific_parameters <- c("ph_ew")
 
   compartmentData <- list(
     depot = list(analyte = "isoniazid", units = "mg", specimen = "administration site", verified = TRUE),

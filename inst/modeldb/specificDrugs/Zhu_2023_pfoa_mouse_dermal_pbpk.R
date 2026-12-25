@@ -42,7 +42,8 @@ Zhu_2023_pfoa_mouse_dermal_pbpk <- function() {
     "kvol",
     "perfused_frac",
     "permeability_skin",
-    "qfilc"
+    "qfilc",
+    "tmc"
   )
 
   compartmentData <- list(

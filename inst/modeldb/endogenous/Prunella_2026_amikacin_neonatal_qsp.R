@@ -52,6 +52,7 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     "ec50r0",
     "ec50s0",
     "kcap",
+    "sigma",
     "vss_target"
   )
 

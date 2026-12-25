@@ -93,6 +93,13 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     "cd_c",
     "cd_u"
   )
+  paper_specific_parameters <- c(
+    "lam",
+    "qgfr",
+    "sa_u_cd",
+    "sa_u_dt",
+    "sa_u_pt"
+  )
 
   compartmentData <- list(
     intestine = list(analyte = "cimetidine", units = "ug", specimen = "administration site", verified = TRUE),

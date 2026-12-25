@@ -52,7 +52,8 @@ Zhu_2023_pfos_human_oral_pbpk <- function() {
     "kabsc",
     "kunabsc",
     "perfused_frac",
-    "qfilc"
+    "qfilc",
+    "tmc"
   )
 
   compartmentData <- list(

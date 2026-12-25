@@ -181,6 +181,7 @@ Lehmann_2023_retrorsine_mouse_pbtk <- function() {
     "kliv_intuvi",
     "kliv_vasvi",
     "kmliv",
+    "kper",
     "lambda1_dna",
     "lambda2_dna",
     "lambda_gsh",

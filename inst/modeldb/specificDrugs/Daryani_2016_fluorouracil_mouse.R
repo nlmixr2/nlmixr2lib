@@ -34,6 +34,8 @@ Daryani_2016_fluorouracil_mouse <- function() {
     concentration = "umol/L (plasma and tECF); tumor bioluminescence is a fold change relative to day 7 after implantation (unitless)"
   )
 
+  paper_specific_parameters <- c("lvecf")
+
   compartmentData <- list(
     central = list(analyte = "5-fluorouracil", units = "mg/kg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "5-fluorouracil", units = "mg/kg", specimen = "tissue", verified = TRUE),

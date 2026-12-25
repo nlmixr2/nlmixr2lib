@@ -49,6 +49,10 @@ Dodds_2021_covid19_viralkinetic <- function() {
   vignette <- "Dodds_2021_covid19_viralkinetic"
 
   paper_specific_compartments <- c("eclipse")
+  paper_specific_parameters <- c(
+    "lt0",
+    "lv0"
+  )
 
   units <- list(
     time = "day",

@@ -54,6 +54,7 @@ Zhao_2024_ciprofloxacin_colistin_plasma <- function() {
     "bact_nc4",
     "bact_pr"
   )
+  paper_specific_parameters <- c("co_exp")
 
   # Ciprofloxacin states are in mg and the colistimethate/colistin states in
   # mol, matching the units the two upstream population PK models were built

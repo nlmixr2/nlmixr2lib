@@ -22,6 +22,10 @@ Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp <- function() {
     "tumor_ext_dxd",
     "gh2ax"
   )
+  paper_specific_parameters <- c(
+    "lkdiff",
+    "lkup"
+  )
 
   compartmentData <- list(
     central_tab = list(

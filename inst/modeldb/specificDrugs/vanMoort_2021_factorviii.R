@@ -4,6 +4,8 @@ vanMoort_2021_factorviii <- function() {
   vignette <- "vanMoort_2021_factorviii"
   units <- list(time = "h", dosing = "IU", concentration = "IU/mL")
 
+  paper_specific_parameters <- c("theta_bdp")
+
   compartmentData <- list(
     central = list(analyte = "factor viii", units = "IU", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "factor viii", units = "IU", specimen = "plasma", verified = TRUE)

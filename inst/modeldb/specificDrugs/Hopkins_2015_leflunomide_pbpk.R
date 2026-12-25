@@ -42,7 +42,11 @@ Hopkins_2015_leflunomide_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("cprot")
+  paper_specific_parameters <- c(
+    "cprot",
+    "f_hepatic_artery_hepatic_flow",
+    "f_portal_vein_hepatic_flow"
+  )
 
   compartmentData <- list(
     depot = list(analyte = "leflunomide", units = "mg", specimen = "administration site", verified = TRUE),

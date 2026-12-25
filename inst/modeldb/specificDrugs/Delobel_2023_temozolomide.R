@@ -47,6 +47,7 @@ Delobel_2023_temozolomide <- function() {
     "e_switch",
     "lk_persister_resistant",
     "lk_sensitive_persister",
+    "llambda1",
     "lrho1",
     "lrho2"
   )

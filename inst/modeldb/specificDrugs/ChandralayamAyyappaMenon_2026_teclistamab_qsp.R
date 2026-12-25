@@ -75,6 +75,7 @@ ChandralayamAyyappaMenon_2026_teclistamab_qsp <- function() {
     "complex_cd3cd4_sbcma_cd38_bonemarrow",
     "complex_cd3cd8_sbcma_cd38_bonemarrow"
   )
+  paper_specific_parameters <- c("vtight")
 
   compartmentData <- list(
     depot = list(

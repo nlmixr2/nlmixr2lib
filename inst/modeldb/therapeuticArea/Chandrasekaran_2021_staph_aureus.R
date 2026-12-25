@@ -16,6 +16,7 @@ Chandrasekaran_2021_staph_aureus <- function() {
     "area",
     "dens_max",
     "hyp_soap",
+    "kadj",
     "klogis"
   )
 

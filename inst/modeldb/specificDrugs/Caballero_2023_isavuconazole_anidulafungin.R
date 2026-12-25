@@ -12,6 +12,10 @@ Caballero_2023_isavuconazole_anidulafungin <- function() {
   # CANF CISV) and follow the `c<drug>` bath-concentration family (`cmem`,
   # `ctob`); they are not registered canonicals, so they are declared here.
   paper_specific_compartments <- c("cisv", "canf")
+  paper_specific_parameters <- c(
+    "inter",
+    "lklag"
+  )
 
   compartmentData <- list(
     log_cfu = list(

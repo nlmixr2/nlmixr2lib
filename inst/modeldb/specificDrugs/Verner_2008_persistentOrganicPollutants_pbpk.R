@@ -61,6 +61,7 @@ Verner_2008_persistentOrganicPollutants_pbpk <- function() {
     "a_elim",
     "auc_blood"
   )
+  paper_specific_parameters <- c("half_life_yr")
 
   compartmentData <- list(
     liver = list(analyte = "POP", units = "ug", specimen = "tissue", verified = TRUE),

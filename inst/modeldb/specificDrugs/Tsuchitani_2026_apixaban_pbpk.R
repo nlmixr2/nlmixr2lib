@@ -119,6 +119,12 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     "a_bile_duodenum",
     "auc_blood"
   )
+  paper_specific_parameters <- c(
+    "gamma_ent",
+    "sa_u_cd",
+    "sa_u_dt",
+    "sa_u_pt"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. verified = FALSE means NOT checked against the

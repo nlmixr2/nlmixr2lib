@@ -42,6 +42,13 @@ Biliouris_2018_nusinersen <- function() {
     "spinal_cord_thoracic",
     "pons"
   )
+  paper_specific_parameters <- c(
+    "lk_brain_deep",
+    "lk_csf_plasma",
+    "lk_deep_brain",
+    "lk_periph_plasma",
+    "lk_plasma_periph"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the

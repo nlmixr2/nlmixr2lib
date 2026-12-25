@@ -42,7 +42,6 @@ Hirasawa_2022_sucrose_rat_pbpk <- function() {
   paper_specific_compartments <- c("brain_choroid_plexus_vascular")
   paper_specific_parameters <- c(
     "cf_ppa",
-    "f_trans",
     "ud_ratio"
   )
 

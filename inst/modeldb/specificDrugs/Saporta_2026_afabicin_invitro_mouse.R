@@ -41,6 +41,10 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     "log_cfu_invitro",
     "log_cfu_thigh"
   )
+  paper_specific_parameters <- c(
+    "lnamp",
+    "lnsw"
+  )
 
   compartmentData <- list(
     afabicin_desphosphono = list(

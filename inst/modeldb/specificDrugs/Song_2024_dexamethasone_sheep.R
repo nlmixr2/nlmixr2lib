@@ -96,7 +96,8 @@ Song_2024_dexamethasone_sheep <- function() {
   paper_specific_compartments <- c("fetal", "cort", "dspc")
   paper_specific_parameters <- c(
     "cortbl",
-    "dspcbl"
+    "dspcbl",
+    "gr"
   )
 
   ini({

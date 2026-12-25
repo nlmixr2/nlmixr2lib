@@ -151,6 +151,7 @@ BoivinChampeaux_2026_hepatitisB_qsp <- function() {
     "IL2_LN",
     "IL10_LN"
   )
+  paper_specific_parameters <- c("n_pb")
 
   # Issue #482: what each ODE state holds, in what units, in what matrix.
   # Every entry is transcribed from SM3 Table S4 (Initial conditions for

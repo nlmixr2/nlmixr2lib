@@ -36,6 +36,7 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
   # which is assayed on its own, so they carry specimen 'tissue' with the
   # physical interpretation in the analyte text.
   paper_specific_parameters <- c(
+    "clp",
     "clreab",
     "deb",
     "fv_kidney_vascular",
@@ -45,7 +46,8 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     "kunbind",
     "sa_kid",
     "skp_lung",
-    "skpu_lung"
+    "skpu_lung",
+    "wt"
   )
 
   compartmentData <- list(

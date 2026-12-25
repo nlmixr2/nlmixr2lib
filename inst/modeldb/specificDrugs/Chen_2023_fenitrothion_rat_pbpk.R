@@ -157,10 +157,10 @@ Chen_2023_fenitrothion_rat_pbpk <- function() {
     "urine_mnp"
   )
   paper_specific_parameters <- c(
-    "fu_fno",
     "fupliver_fno",
     "fupliver_fnt",
-    "mpb"
+    "mpb",
+    "mpl"
   )
 
   population <- list(

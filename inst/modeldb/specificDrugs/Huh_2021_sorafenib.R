@@ -13,6 +13,8 @@ Huh_2021_sorafenib <- function() {
   # Oral doses enter only the absorption compartment, through transit().
   dosing <- "depot"
 
+  paper_specific_parameters <- c("fent")
+
   compartmentData <- list(
     depot = list(analyte = "sorafenib", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "sorafenib", units = "mg", specimen = "plasma", verified = TRUE),

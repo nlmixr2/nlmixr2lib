@@ -86,6 +86,10 @@ Asaumi_2019_repaglinide_rifampicin_pbpk <- function() {
     "oatp1b_liver4",
     "oatp1b_liver5"
   )
+  paper_specific_parameters <- c(
+    "fb",
+    "fh"
+  )
 
   # Rifampicin: doses in umol (MW 822.94 g/mol, 600 mg = 729 umol), states
   # in umol/L. Repaglinide: doses in ug, states in ug/L = ng/mL.

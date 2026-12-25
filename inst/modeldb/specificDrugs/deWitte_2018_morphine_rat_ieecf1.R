@@ -41,6 +41,10 @@ deWitte_2018_morphine_rat_ieecf1 <- function() {
   # The EEG-amplitude turnover pool of the indirect-response model is
   # specific to this paper (no canonical EEG response state exists).
   paper_specific_compartments <- c("eeg_resp")
+  paper_specific_parameters <- c(
+    "lkefflux_bbb",
+    "lnstar_max"
+  )
 
   units <- list(
     time = "min",

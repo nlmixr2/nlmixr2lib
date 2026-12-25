@@ -14,6 +14,8 @@ Takita_2021_coproporphyrin_I_bloodSynthesis_pbpk <- function() {
   vignette <- "Takita_2021_coproporphyrin_I"
   units <- list(time = "h", dosing = "none", concentration = "nmol/L")
 
+  paper_specific_parameters <- c("lki")
+
   compartmentData <- list(
     central = list(analyte = "coproporphyrin I", units = "nmol", specimen = "whole blood", verified = TRUE),
     is_liver = list(analyte = "coproporphyrin I", units = "nmol", specimen = "whole blood", verified = TRUE),

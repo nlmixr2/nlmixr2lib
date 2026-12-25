@@ -57,6 +57,8 @@ Makino_2026_amrubicin <- function() {
       source_name = "SLC28A3"
     )
   )
+  paper_specific_parameters <- c("lambda_anc")
+
   compartmentData <- list(
     central = list(analyte = "amrubicin", units = "umol", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "amrubicin", units = "umol", specimen = "tissue", verified = TRUE),

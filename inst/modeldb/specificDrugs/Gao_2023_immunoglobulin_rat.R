@@ -76,6 +76,11 @@ Gao_2023_immunoglobulin_rat <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lkrec",
+    "lkup"
+  )
+
   compartmentData <- list(
     depot = list(
       analyte = "human immunoglobulin G",

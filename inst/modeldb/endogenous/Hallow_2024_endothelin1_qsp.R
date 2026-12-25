@@ -52,8 +52,7 @@ Hallow_2024_endothelin1_qsp <- function() {
     "fb_t",
     "k_era_t",
     "kia",
-    "kib",
-    "rtot_p"
+    "kib"
   )
 
   # Infusions enter big_et (Hunter 2017 Big ET-1), et1_tot_p (Kaasjager 1997

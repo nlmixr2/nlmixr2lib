@@ -31,6 +31,8 @@ Chu_2024_miltefosine <- function() {
   vignette <- "Chu_2024_paromomycin_miltefosine"
   units <- list(time = "day", dosing = "mg", concentration = "mg/L")
 
+  paper_specific_parameters <- c("lfred_mult")
+
   compartmentData <- list(
     depot = list(analyte = "miltefosine", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "miltefosine", units = "mg", specimen = "plasma", verified = TRUE),

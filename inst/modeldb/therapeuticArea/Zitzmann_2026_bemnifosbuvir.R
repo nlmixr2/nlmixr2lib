@@ -81,6 +81,8 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkappa")
+
   population <- list(
     species = "human",
     n_subjects = 30L,

@@ -102,6 +102,11 @@ Rao_2023_covid19_qsp <- function() {
     "Ab22",
     "vpeaked"
   )
+  paper_specific_parameters <- c(
+    "b_n",
+    "k_i",
+    "k_v"
+  )
 
   units <- list(
     time = "h",

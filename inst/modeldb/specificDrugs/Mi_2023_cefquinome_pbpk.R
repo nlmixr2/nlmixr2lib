@@ -47,6 +47,7 @@ Mi_2023_cefquinome_pbpk <- function() {
   # elimination sink in inst/references/compartment-names.md, so it is
   # declared here rather than silently extending the register.
   paper_specific_compartments <- c("bile")
+  paper_specific_parameters <- c("lkdiss")
 
   # Time in hours, doses in mg (the paper prescribes mg/kg; the vignette
   # multiplies by WT), concentrations in ug/mL. States hold amounts in mg

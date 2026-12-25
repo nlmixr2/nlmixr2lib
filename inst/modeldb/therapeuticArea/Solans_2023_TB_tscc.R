@@ -14,6 +14,8 @@ Solans_2023_TB_tscc <- function() {
     dosing = "(none; no drug-exposure term in the model)",
     concentration = "(none; output is the probability of remaining culture-positive, sur)"
   )
+  paper_specific_parameters <- c("lgam_haz")
+
   compartmentData <- list(
     cumhaz = list(
       analyte = "cumulative hazard of stable sputum culture conversion",

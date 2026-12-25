@@ -43,6 +43,10 @@ Fu_2022_atenolol_qsp <- function() {
   vignette <- "Fu_2022_atenolol_qsp"
 
   paper_specific_compartments <- c("hr", "edv", "tpr", "ctr")
+  paper_specific_parameters <- c(
+    "hor_tpr",
+    "lfb"
+  )
 
   units <- list(
     time = "h",

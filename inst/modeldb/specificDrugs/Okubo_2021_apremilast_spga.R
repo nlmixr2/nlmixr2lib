@@ -53,6 +53,12 @@ Okubo_2021_apremilast_spga <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "asym_pbo",
+    "bsl_pbo",
+    "lkdrug"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 1442L,

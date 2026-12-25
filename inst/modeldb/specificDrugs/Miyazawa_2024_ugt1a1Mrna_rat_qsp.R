@@ -126,9 +126,9 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     "jin",
     "kescape",
     "koff_bil",
-    "kon_bil",
     "krecycle_base",
     "ktranslate",
+    "kup",
     "l_ln_ref",
     "l_po_ref",
     "liver_mass_ref"

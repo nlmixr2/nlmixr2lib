@@ -104,6 +104,11 @@ Nassar_2023_paclitaxel_crp <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lkgl",
+    "lres"
+  )
+
   compartmentData <- list(
     tumor_size = list(
       analyte = "tumor (sum of target-lesion diameters)",

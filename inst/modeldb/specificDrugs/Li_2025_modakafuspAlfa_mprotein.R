@@ -56,6 +56,8 @@ Li_2025_modakafuspAlfa_mprotein <- function() {
     )
   )
 
+  paper_specific_parameters <- c("llambda")
+
   compartmentData <- list(
     central = list(
       analyte = "modakafusp alfa (unbound; the species measured by the ELISA)",

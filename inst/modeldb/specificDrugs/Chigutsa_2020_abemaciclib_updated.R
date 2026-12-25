@@ -128,14 +128,6 @@ Chigutsa_2020_abemaciclib_updated <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-
-    "bpr_m2",
-
-    "bpr_m20"
-
-  )
-
   compartmentData <- list(
     depot = list(analyte = "abemaciclib", units = "umol", specimen = "administration site", verified = TRUE),
     transit1 = list(analyte = "abemaciclib", units = "umol", specimen = "administration site", verified = TRUE),

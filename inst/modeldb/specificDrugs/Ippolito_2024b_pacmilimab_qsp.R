@@ -281,10 +281,21 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     "q_syn_M_C_CD80m"
   )
   paper_specific_parameters <- c(
-    "k_cell_clear",
-    "p0_50",
-    "p1_50",
-    "vol_cell"
+    "c_max",
+    "il12_50",
+    "k_cl_actla4",
+    "k_cl_apd1",
+    "k_cl_apdl1",
+    "koff_cd28_cd80",
+    "koff_cd28_cd86",
+    "koff_cd80_pdl1",
+    "koff_ctla4_actla4",
+    "koff_ctla4_cd80",
+    "koff_pd1_apd1",
+    "koff_pdl1_apdl1",
+    "vol_v_c",
+    "vol_v_ln",
+    "vol_v_p"
   )
 
   units <- list(

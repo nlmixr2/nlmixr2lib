@@ -59,6 +59,8 @@ Abrams_2022_sar442257_qsp <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c("e")
+
   compartmentData <- list(
     tsAb = list(analyte = "SAR442257 (free)", units = "molecules", specimen = "whole blood", verified = TRUE),
     CD8_N = list(analyte = "naive CD8+ T cells (free)", units = "cells", specimen = "blood cell", verified = TRUE),

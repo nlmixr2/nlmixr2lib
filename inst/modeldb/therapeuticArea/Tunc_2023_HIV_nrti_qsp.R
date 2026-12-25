@@ -51,8 +51,11 @@ Tunc_2023_HIV_nrti_qsp <- function() {
   paper_specific_parameters <- c(
     "c_m",
     "c_t",
+    "delta_m",
     "delta_m_inf",
+    "delta_t",
     "delta_t_inf",
+    "delta_v",
     "fc_3tc",
     "fc_abc",
     "fc_d4t",

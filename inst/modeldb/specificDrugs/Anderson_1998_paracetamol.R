@@ -30,6 +30,8 @@ Anderson_1998_paracetamol <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lkeq")
+
   compartmentData <- list(
     depot = list(analyte = "paracetamol", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "paracetamol", units = "mg", specimen = "plasma", verified = FALSE),

@@ -107,6 +107,10 @@ Tensil_2026_losartan_pbpk <- function() {
     "ang2",
     "aldosterone"
   )
+  paper_specific_parameters <- c(
+    "covbw",
+    "fvpo"
+  )
 
   covariateData <- list(
     WT = list(

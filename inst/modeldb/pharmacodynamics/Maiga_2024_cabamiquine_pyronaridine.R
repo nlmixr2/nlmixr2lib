@@ -49,7 +49,8 @@ Maiga_2024_cabamiquine_pyronaridine <- function() {
   paper_specific_compartments <- c("parasite", "ar_off", "ar_on", "cab", "pyr")
   paper_specific_parameters <- c(
     "lkadapt",
-    "lmaxadapt"
+    "lmaxadapt",
+    "ln0"
   )
 
   # Issue #482: what each ODE state holds. All are dimensionless PD / bookkeeping

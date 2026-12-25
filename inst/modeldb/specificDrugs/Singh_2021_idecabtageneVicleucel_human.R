@@ -59,6 +59,7 @@ Singh_2021_idecabtageneVicleucel_human <- function() {
     "cartm_t",
     "sbcma"
   )
+  paper_specific_parameters <- c("lrm")
 
   units <- list(
     time = "day",

@@ -65,6 +65,10 @@ Guiastrennec_2016_gastric_emptying <- function() {
     "pool_l",
     "cckl"
   )
+  paper_specific_parameters <- c(
+    "lkg0",
+    "sig"
+  )
 
   units <- list(
     time = "min",

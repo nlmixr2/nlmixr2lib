@@ -47,6 +47,7 @@ Moein_2025_etrolizumab <- function() {
   # compartment role. See the model() block for why an ODE state is the
   # right vehicle.
   paper_specific_compartments <- c("tssd")
+  paper_specific_parameters <- c("logitmaxred")
 
   compartmentData <- list(
     depot = list(analyte = "etrolizumab", units = "mg", specimen = "administration site", verified = TRUE),

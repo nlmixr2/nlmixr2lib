@@ -28,9 +28,12 @@ Wicha_2018_rifampicin <- function() {
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
-    "lkfn",
-    "lksf",
-    "lksn"
+    "lfd_ec50",
+    "lfd_emax",
+    "lfg_k",
+    "lkelf",
+    "lsd_ec50",
+    "lsd_emax"
   )
 
   compartmentData <- list(

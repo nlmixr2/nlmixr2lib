@@ -59,6 +59,8 @@ Chatterjee_2017_pembrolizumab_consolidated <- function() {
   # Methods and drawn in Figure 1a ("the labels 'f' and '1-f' represent
   # proportions of target tumor tissue that are accessible to treatment and
   # undergoing unimpeded exponential growth, respectively").
+  paper_specific_parameters <- c("logitfresp")
+
   compartmentData <- list(
     growth = list(analyte = "tumor-size", units = NA_character_, specimen = "tumor", verified = TRUE),
     shrink = list(analyte = "tumor-size", units = NA_character_, specimen = "tumor", verified = TRUE)

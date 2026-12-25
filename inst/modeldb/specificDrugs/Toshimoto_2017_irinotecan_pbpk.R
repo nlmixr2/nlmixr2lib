@@ -154,6 +154,11 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     "auc_u_sn38",
     "auc_u_ent_sn38"
   )
+  paper_specific_parameters <- c(
+    "ar",
+    "fb",
+    "fh"
+  )
 
   # Time in hours. Every volume, flow and clearance in Supplementary Tables 1
   # and 4 is expressed per kilogram of body weight and is multiplied by WT in

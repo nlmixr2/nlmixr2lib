@@ -145,6 +145,7 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
 
   paper_specific_parameters <- c(
     "conc_alb",
+    "koff_alb",
     "kps_brain",
     "kps_tumor1",
     "kps_tumor2",

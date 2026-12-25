@@ -111,8 +111,17 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     "auc_pakt"
   )
   paper_specific_parameters <- c(
+    "k11",
+    "k27",
     "k3",
+    "k32",
+    "k39",
+    "k43",
     "k56",
+    "k6",
+    "k7",
+    "k8",
+    "k9",
     "k_inactivation_pi3k"
   )
 

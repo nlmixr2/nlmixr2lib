@@ -32,6 +32,11 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
   # radiation dose in Gy; radiosensitizer dose in mg/kg.
   units <- list(time = "day", dosing = "mg/kg", concentration = "ug/mL")
 
+  paper_specific_parameters <- c(
+    "lv0",
+    "lvf"
+  )
+
   compartmentData <- list(
     central = list(analyte = "radiosensitizer", units = "mg/kg", specimen = "plasma", verified = TRUE),
     rad_depot = list(

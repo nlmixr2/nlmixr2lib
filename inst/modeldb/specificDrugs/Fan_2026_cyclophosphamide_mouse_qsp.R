@@ -48,6 +48,7 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     "th_lung",
     "treg_lung"
   )
+  paper_specific_parameters <- c("lvecf")
 
   compartmentData <- list(
     central = list(analyte = "cyclophosphamide", units = "umol", specimen = "plasma", verified = TRUE),

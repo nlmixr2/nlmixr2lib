@@ -39,7 +39,8 @@ Zhu_2023_pfoa_mouse_nasal_pbpk <- function() {
   paper_specific_compartments <- c("plasma", "lung", "rest", "filtrate")
   paper_specific_parameters <- c(
     "perfused_frac",
-    "qfilc"
+    "qfilc",
+    "tmc"
   )
 
   compartmentData <- list(

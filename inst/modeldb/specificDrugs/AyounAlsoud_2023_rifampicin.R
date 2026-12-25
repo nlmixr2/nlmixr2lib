@@ -28,9 +28,10 @@ AyounAlsoud_2023_rifampicin <- function() {
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
     "lfdk",
-    "lkfn",
-    "lksf",
-    "lksn"
+    "lnd_ec50",
+    "lnd_emax",
+    "lsd_ec50",
+    "lsd_emax"
   )
 
   compartmentData <- list(

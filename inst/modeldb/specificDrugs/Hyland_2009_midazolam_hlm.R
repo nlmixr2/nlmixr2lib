@@ -25,6 +25,7 @@ Hyland_2009_midazolam_hlm <- function() {
   # role in compartment-names.md: this is an enzyme-kinetic incubation, not a
   # body, so there is no depot / central / peripheral structure to map onto.
   paper_specific_compartments <- c("midazolam", "mdzg")
+  paper_specific_parameters <- c("lki")
 
   compartmentData <- list(
     midazolam = list(analyte = "midazolam", units = "umol/L", specimen = "administration site", verified = TRUE),

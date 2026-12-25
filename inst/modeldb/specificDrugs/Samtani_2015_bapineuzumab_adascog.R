@@ -83,6 +83,8 @@ Samtani_2015_bapineuzumab_adascog <- function() {
     )
   )
 
+  paper_specific_parameters <- c("sl")
+
   population <- list(
     species = "human",
     n_subjects = 2451L,

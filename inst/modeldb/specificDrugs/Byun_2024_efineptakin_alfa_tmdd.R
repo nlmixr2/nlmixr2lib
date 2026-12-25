@@ -26,6 +26,17 @@ Byun_2024_efineptakin_alfa_tmdd <- function() {
   units <- list(time = "h", dosing = "pmol", concentration = "pmol/L")
   dosing <- c("depot", "depot2")
 
+  paper_specific_parameters <- c(
+    "lc_fcrn_t",
+    "lc_il7r_t",
+    "lkoff1",
+    "lkoff2",
+    "lkon1",
+    "lkon2",
+    "lkrec",
+    "lkup"
+  )
+
   compartmentData <- list(
     depot = list(
       analyte = "efineptakin alfa (IL-7 basis)",

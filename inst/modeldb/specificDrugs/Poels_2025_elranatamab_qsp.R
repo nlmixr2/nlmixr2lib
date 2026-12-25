@@ -32,6 +32,7 @@ Poels_2025_elranatamab_qsp <- function() {
   # because the paper models a generic pro-inflammatory cytokine and IL-6 is
   # only the calibration data.
   paper_specific_compartments <- c("cauc")
+  paper_specific_parameters <- c("lkg0")
 
   compartmentData <- list(
     depot = list(analyte = "elranatamab", units = "pmol", specimen = "administration site", verified = TRUE),

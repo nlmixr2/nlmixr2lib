@@ -27,6 +27,8 @@ Landersdorfer_2013_nisin_amikacin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lk2r")
+
   compartmentData <- list(
     bact_susceptible_susceptible1 = list(
       analyte = "methicillin-resistant Staphylococcus aureus (susceptible to nisin and ",

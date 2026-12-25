@@ -19,6 +19,13 @@ Lau_2026_paracetamol <- function() {
   # the gut wall on the same footing as a fresh oral dose. It is therefore a
   # second absorption depot in the blessed depot<n> family, not a route-specific
   # depot_<route>.
+  paper_specific_parameters <- c(
+    "lcle_cysmer",
+    "lcle_gluc",
+    "lcle_sulf",
+    "ldgb"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "paracetamol", units = "umol", specimen = "administration site", verified = TRUE),
     central = list(analyte = "paracetamol", units = "umol", specimen = "plasma", verified = TRUE),

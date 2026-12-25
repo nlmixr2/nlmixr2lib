@@ -70,6 +70,7 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     "tpassli",
     "tpasssi",
     "vlmp",
+    "vls9",
     "vmaxglucc",
     "vmaxp1c"
   )

@@ -13,9 +13,7 @@ Deroche_2023_ceftolozanetazobactam_PAO1 <- function() {
   paper_specific_compartments <- c("cdrug")
   paper_specific_parameters <- c(
     "ec50off",
-    "ec50on",
-    "tlag_growth_first_kill_curve",
-    "tlag_growth_second_kill_curve"
+    "ec50on"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what

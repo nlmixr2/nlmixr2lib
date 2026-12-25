@@ -59,9 +59,8 @@ Krzyzanski_2021_corticosteroids_neutrophils <- function() {
   )
 
   paper_specific_parameters <- c(
-    "lcosine_coefficient",
-    "lsc50_bet",
-    "lsc50_dex"
+    "a2",
+    "lcosine_coefficient"
   )
 
   compartmentData <- list(

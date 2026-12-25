@@ -31,6 +31,7 @@ Neant_2023_covid19_news2_highvl <- function() {
   # Eclipse-phase cells and the noninfectious virion pool are states of this
   # viral-kinetic framework with no register entry.
   paper_specific_compartments <- c("eclipse", "virus_ni")
+  paper_specific_parameters <- c("t0")
 
   units <- list(
     time = "day",

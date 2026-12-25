@@ -90,6 +90,11 @@ Dai_2021_covid19_qsp <- function() {
     "AT1_postclear",
     "AT2_postclear"
   )
+  paper_specific_parameters <- c(
+    "b_n",
+    "k_i",
+    "k_v"
+  )
 
   units <- list(
     time = "h",

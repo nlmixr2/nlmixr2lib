@@ -20,8 +20,6 @@ Wan_2025_afatinib_qsp <- function() {
     "latp50_ref",
     "lcth",
     "leec",
-    "lfb0",
-    "lfb_lvesv",
     "lfb_lvesv_dcm",
     "lfb_lvesv_hypert",
     "lkinj",

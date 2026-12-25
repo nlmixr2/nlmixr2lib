@@ -19,6 +19,16 @@ Kim_2018_tacrolimus <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lehc",
+    "lk32",
+    "lk56",
+    "lk65",
+    "lk90",
+    "lmtime1",
+    "lmtime2"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "tacrolimus", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "tacrolimus", units = "mg", specimen = "plasma", verified = FALSE),

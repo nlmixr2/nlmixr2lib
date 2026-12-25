@@ -33,6 +33,8 @@ Cao_2025_ferricCarboxymaltose_rat <- function() {
   # states and the two aging chains are declared here pending the
   # maintainers' ratification as a canonical hematopoiesis family.
   paper_specific_compartments <- c("bfue", "cfue", "nor", "ret", "rbc")
+  paper_specific_parameters <- c("lcf")
+
   paper_specific_compartment_pattern <- "^(mk|plt)[0-9]+$"
 
   compartmentData <- list(

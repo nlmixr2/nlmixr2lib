@@ -14,6 +14,8 @@ Lee_2015_sumatriptan <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lalag1")
+
   compartmentData <- list(
     depot = list(analyte = "sumatriptan", units = "mg", specimen = "administration site", verified = FALSE),
     depot2 = list(analyte = "sumatriptan", units = "mg", specimen = "administration site", verified = FALSE),

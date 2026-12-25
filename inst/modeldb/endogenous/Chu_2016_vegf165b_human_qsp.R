@@ -39,6 +39,8 @@ Chu_2016_vegf165b_human_qsp <- function() {
   covariateData <- list()
 
   # One entry per ODE state, named after the SBML species (Supplementary File 2).
+  paper_specific_parameters <- c("sr")
+
   compartmentData <- list(
     bld_V165 = list(analyte = "free VEGF165a", units = "mol/cm3 blood", specimen = "whole blood", verified = TRUE),
     bld_V121 = list(analyte = "free VEGF121", units = "mol/cm3 blood", specimen = "whole blood", verified = TRUE),

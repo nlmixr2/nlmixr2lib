@@ -56,6 +56,10 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     "auc_plasma",
     "auc_plasma_neo"
   )
+  paper_specific_parameters <- c(
+    "lkefflux",
+    "lkunabs"
+  )
 
   compartmentData <- list(
     stomach = list(analyte = "PFOS", units = "mg", specimen = "administration site", verified = TRUE),

@@ -57,6 +57,8 @@ Zhu_2024_borneol_rat_pbpk <- function() {
   # registered `is_` prefix denotes interstitial FLUID, whereas for a small
   # lipophilic monoterpene with Kadipose:plasma = 1.92 the extravascular space is
   # predominantly intracellular lipid. `other` is the paper's "rest of body" (ROB).
+  paper_specific_parameters <- c("ps")
+
   compartmentData <- list(
     lung = list(analyte = "SPT-07A (D-borneol)", units = "mg", specimen = "tissue", verified = TRUE),
     heart = list(analyte = "SPT-07A (D-borneol)", units = "mg", specimen = "tissue", verified = TRUE),

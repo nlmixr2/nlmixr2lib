@@ -73,7 +73,6 @@ Strasser_2025_IgG4_oligomerization_qsp <- function() {
     "k_mass_transport",
     "k_monovalent_bivalent",
     "km2",
-    "kon_fab",
     "ne430g"
   )
 

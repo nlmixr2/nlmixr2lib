@@ -36,6 +36,11 @@ Cao_2021_covid19_ivdm <- function() {
     concentration = "virus copies/mL; target and infected cells cells/mL; output log10 copies/mL"
   )
 
+  paper_specific_parameters <- c(
+    "lt0",
+    "lv0"
+  )
+
   compartmentData <- list(
     target = list(
       analyte = "uninfected SARS-CoV-2-susceptible target cells (lung epithelium)",

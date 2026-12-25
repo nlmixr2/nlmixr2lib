@@ -17,6 +17,8 @@ Friberg_2012_voriconazole <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lvmax1")
+
   compartmentData <- list(
     depot = list(analyte = "voriconazole", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "voriconazole", units = "mg", specimen = "plasma", verified = FALSE),

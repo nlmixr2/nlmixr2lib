@@ -920,7 +920,6 @@ Goetz_2024_belvarafenib_cobimetinib_braf_qsp <- function() {
     s875 = "CRAF(mek=1, raf=2, rafi=3, S642='p') % CRAF(mek=4, raf=2, rafi=5, S642='p') % ERK(CD=6, phospho='u') % ERK(CD=7, phospho='u') % MEK(Dsite=6, meki=8, phospho='u', raf=1) % MEK(Dsite=7, meki=9, phospho='u', raf=4) % MEKi(mek=8) % MEKi(mek=9) % RAFi(raf=3) % RAFi(raf=5)"
   )
   paper_specific_parameters <- c(
-    "avogadro",
     "bind_dusp_perk_dg",
     "bind_dusp_perk_kf",
     "bind_dusp_perk_phi",
@@ -954,6 +953,7 @@ Goetz_2024_belvarafenib_cobimetinib_braf_qsp <- function() {
     "ep_pmek_meki_ddg",
     "ep_raf_raf_mod_rafi_double_ddg",
     "ep_raf_raf_mod_rafi_single_ddg",
+    "erk_0",
     "mdusp_eq",
     "meki_0",
     "msynthesize_perk_dusp_kdeg",

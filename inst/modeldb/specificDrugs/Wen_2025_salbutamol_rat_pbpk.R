@@ -39,6 +39,11 @@ Wen_2025_salbutamol_rat_pbpk <- function() {
   # sub-compartments of each airway generation are the epithelial lining fluid
   # (elf_NN), the epithelium (epi_NN) and the subepithelium (sub_NN) of Wen 2025
   # Figure 1b. Generations 01-16 are tracheobronchial, 17-24 alveolar.
+  paper_specific_parameters <- c(
+    "fqbr",
+    "lfuelf"
+  )
+
   compartmentData <- list(
     elf_01 = list(analyte = "salbutamol", units = "nmol", specimen = "epithelial lining fluid", verified = TRUE), # generation 1 (tracheobronchial)
     epi_01 = list(analyte = "salbutamol", units = "nmol", specimen = "tissue", verified = TRUE),

@@ -62,7 +62,6 @@ Arav_2023_levodopa <- function() {
   # remainder with an evid = 5 (replace) record of amt = 0 on `tablet`.
 
   paper_specific_parameters <- c(
-    "amp_microvilli",
     "dens_villi",
     "dsi",
     "dur_ge_lag",
@@ -71,6 +70,7 @@ Arav_2023_levodopa <- function() {
     "hvilli_prox",
     "ldu",
     "lje",
+    "lsi",
     "phimax",
     "rsi",
     "rvilli",

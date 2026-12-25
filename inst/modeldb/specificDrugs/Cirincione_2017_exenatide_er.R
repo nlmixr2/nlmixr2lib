@@ -22,6 +22,14 @@ Cirincione_2017_exenatide_er <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c(
+    "lf2",
+    "lktr1",
+    "lktr2",
+    "lntr1",
+    "lntr2"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "exenatide er", units = "ug", specimen = "administration site", verified = FALSE),
     central = list(analyte = "exenatide er", units = "ug", specimen = "plasma", verified = FALSE),

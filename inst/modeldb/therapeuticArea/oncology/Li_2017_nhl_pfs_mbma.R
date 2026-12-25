@@ -305,6 +305,8 @@ Li_2017_nhl_pfs_mbma <- function() {
     )
   )
 
+  paper_specific_parameters <- c("llambda")
+
   population <- list(
     species = "human",
     n_subjects = 11824L,

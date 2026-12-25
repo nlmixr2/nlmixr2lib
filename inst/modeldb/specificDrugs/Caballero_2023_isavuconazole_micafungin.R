@@ -12,6 +12,10 @@ Caballero_2023_isavuconazole_micafungin <- function() {
   # CMCF CISV) and follow the `c<drug>` bath-concentration family (`cmem`,
   # `ctob`); they are not registered canonicals, so they are declared here.
   paper_specific_compartments <- c("cisv", "cmcf")
+  paper_specific_parameters <- c(
+    "inter",
+    "lklag"
+  )
 
   compartmentData <- list(
     log_cfu = list(

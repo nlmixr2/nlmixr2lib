@@ -213,7 +213,9 @@ Ren_2024_aloeemodin_rat <- function() {
     "kmag1",
     "kmag2",
     "kmag3",
-    "kmrh"
+    "kmrh",
+    "mpl",
+    "vls9"
   )
 
   population <- list(

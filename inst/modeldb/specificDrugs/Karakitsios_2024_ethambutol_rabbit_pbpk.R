@@ -24,10 +24,7 @@ Karakitsios_2024_ethambutol_rabbit_pbpk <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
   dosing <- c("depot", "central")
 
-  paper_specific_parameters <- c(
-    "lperm_cells",
-    "sa_cells"
-  )
+  paper_specific_parameters <- c("ph_ew")
 
   compartmentData <- list(
     depot = list(analyte = "ethambutol", units = "mg", specimen = "administration site", verified = TRUE),

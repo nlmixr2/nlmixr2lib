@@ -61,15 +61,8 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
     "f_sa_trans",
     "pgp_vitro",
     "pgp_vivo",
-    "ph_csf",
-    "ph_ecf",
-    "ph_icf",
     "ph_lyso",
     "ph_mv",
-    "sa_bbb",
-    "sa_bcm",
-    "sa_bcsfb",
-    "sa_lyso",
     "vphb",
     "width_bbb"
   )

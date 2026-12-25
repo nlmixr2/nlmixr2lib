@@ -199,6 +199,7 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     "AMetTCAprod",
     "AMetDCAprod"
   )
+  paper_specific_parameters <- c("lkad")
 
   population <- list(
     species = "mouse (B6C3F1/J; one hybrid plus 16 inbred strains in the full analysis)",

@@ -80,6 +80,8 @@ Koomen_2020_dapagliflozin_gti <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lgam_haz")
+
   compartmentData <- list(
     cumhaz = list(
       analyte = "Cumulative hazard of a genital tract infection",

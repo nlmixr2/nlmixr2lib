@@ -39,6 +39,8 @@ Linninger_2023_aso_monkey <- function() {
     "hw_psf",
     "k3",
     "k4",
+    "k6",
+    "l",
     "phi_cerebellum",
     "phi_hippocampus",
     "phi_pons",

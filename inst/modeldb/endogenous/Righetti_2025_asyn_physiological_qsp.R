@@ -58,6 +58,10 @@ Righetti_2025_asyn_physiological_qsp <- function() {
   paper_specific_parameters <- c(
     "dmps0",
     "kbind_off",
+    "kc1",
+    "kc2",
+    "kl1",
+    "kl2",
     "kmax_iil",
     "kmax_iip",
     "kmax_iistar",

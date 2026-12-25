@@ -38,21 +38,7 @@ Alexandre_2025_ciprofloxacin <- function() {
   vignette <- "Alexandre_2025_delafloxacin_ciprofloxacin"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
-  paper_specific_parameters <- c(
-
-    "cfu0r",
-
-    "linoc_atcc",
-
-    "linoc_ec02",
-
-    "linoc_ec11",
-
-    "lkgrow_ec02",
-
-    "lkgrow_ec11"
-
-  )
+  paper_specific_parameters <- c("cfu0r")
 
   compartmentData <- list(
     central = list(

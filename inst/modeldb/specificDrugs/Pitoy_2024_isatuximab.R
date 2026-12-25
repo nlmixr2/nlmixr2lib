@@ -15,6 +15,11 @@ Pitoy_2024_isatuximab <- function() {
   units <- list(time = "day", dosing = "mg", concentration = "mg/L")
   dosing <- c("central", "depot_kpd_dexamethasone", "depot_kpd_pomalidomide")
 
+  paper_specific_parameters <- c(
+    "llambda",
+    "llambda_pfs"
+  )
+
   compartmentData <- list(
     central = list(analyte = "isatuximab", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "isatuximab", units = "mg", specimen = "plasma", verified = TRUE),

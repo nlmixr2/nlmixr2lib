@@ -69,6 +69,7 @@ Borsos_2026_alternariolMonomethylEther_man_pbpk <- function() {
     "tpassli",
     "tpasssi",
     "vlmp",
+    "vls9",
     "vmaxglucc",
     "vmaxp1c"
   )

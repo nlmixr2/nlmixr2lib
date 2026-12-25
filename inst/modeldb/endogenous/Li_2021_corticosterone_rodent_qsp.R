@@ -108,6 +108,7 @@ Li_2021_corticosterone_rodent_qsp <- function() {
     "light_sensitivity",
     "n_subunits_core",
     "n_subunits_shell",
+    "pe",
     "pm",
     "re",
     "rm",

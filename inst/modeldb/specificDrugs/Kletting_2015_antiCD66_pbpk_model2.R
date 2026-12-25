@@ -77,6 +77,11 @@ Kletting_2015_antiCD66_pbpk_model2 <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lambda_db",
+    "lambda_du"
+  )
+
   compartmentData <- list(
     ab_fa_plasma_unlab = list(analyte = "anti-CD66 antibody", units = "nmol", specimen = "serum", verified = TRUE),
     ab_fa_plasma_lab = list(

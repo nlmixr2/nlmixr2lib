@@ -21,6 +21,8 @@ Parhiz_2024_mRNALNP <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lslu")
+
   compartmentData <- list(
     blood = list(analyte = "mRNA-LNP complex", units = "ug", specimen = "whole blood", verified = FALSE),
     bldeg = list(analyte = "LNP", units = "ug", specimen = "administration site", verified = FALSE),

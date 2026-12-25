@@ -63,6 +63,7 @@ Mainou_2026_shiv_rebound_qsp <- function() {
   # biological matrix. verified = TRUE -- checked against Mainou 2026
   # Methods 'The Model' and Table 1.
   paper_specific_parameters <- c(
+    "log10beta",
     "log10pt0",
     "ltstart"
   )

@@ -147,6 +147,12 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     "cd_u_met",
     "urine_met"
   )
+  paper_specific_parameters <- c(
+    "qgfr",
+    "sa_u_cd",
+    "sa_u_dt",
+    "sa_u_pt"
+  )
 
   compartmentData <- list(
     intestine_cim = list(analyte = "cimetidine", units = "ug", specimen = "administration site", verified = TRUE),

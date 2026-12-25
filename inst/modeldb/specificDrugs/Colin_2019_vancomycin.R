@@ -24,6 +24,8 @@ Colin_2019_vancomycin <- function() {
   vignette <- "Colin_2019_vancomycin"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
+  paper_specific_parameters <- c("ltdec50")
+
   compartmentData <- list(
     central = list(analyte = "vancomycin", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "vancomycin", units = "mg", specimen = "plasma", verified = TRUE)

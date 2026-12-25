@@ -30,6 +30,7 @@ Lu_2020_vismodegib_spasm_ctmm <- function() {
   units <- list(time = "day", dosing = "mg", concentration = "umol/L")
 
   paper_specific_parameters <- c(
+    "llambda10",
     "lslp01_ae",
     "lslp02_ae",
     "lslp10_ae",

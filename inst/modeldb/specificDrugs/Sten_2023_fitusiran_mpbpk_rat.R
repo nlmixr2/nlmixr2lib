@@ -36,6 +36,7 @@ Sten_2023_fitusiran_mpbpk_rat <- function() {
     "risc",
     "protein"
   )
+  paper_specific_parameters <- c("krec")
 
   compartmentData <- list(
     depot = list(analyte = "GalNAc-conjugated siRNA", units = "mg", specimen = "administration site", verified = TRUE),

@@ -40,14 +40,12 @@ Pin_2026_poziotinib_human <- function() {
   paper_specific_parameters <- c(
     "c50arrest",
     "c50kill",
+    "g0",
     "g2",
+    "gam",
     "hillarrest",
     "hillkill",
-    "karrest",
-    "lambda_s",
-    "mm",
-    "pss",
-    "sss"
+    "karrest"
   )
 
   units <- list(

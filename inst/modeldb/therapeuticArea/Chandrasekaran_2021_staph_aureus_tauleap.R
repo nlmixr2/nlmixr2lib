@@ -20,9 +20,11 @@ Chandrasekaran_2021_staph_aureus_tauleap <- function() {
     "hyp_soap",
     "ied",
     "int32_counts",
+    "kadj",
     "kcoop",
     "klogis",
-    "ncrit"
+    "ncrit",
+    "tend"
   )
 
   dosing <- "unadjusted"

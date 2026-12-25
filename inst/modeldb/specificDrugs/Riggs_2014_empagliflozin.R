@@ -43,6 +43,11 @@ Riggs_2014_empagliflozin <- function() {
     )
   )
   paper_specific_compartments <- c("hba1c")
+  paper_specific_parameters <- c(
+    "beta_fpg",
+    "lkfpgout",
+    "lkhba1cout"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix.

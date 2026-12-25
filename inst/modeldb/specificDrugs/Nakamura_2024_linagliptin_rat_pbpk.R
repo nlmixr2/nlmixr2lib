@@ -136,6 +136,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     "Xurine",
     "Xfeces"
   )
+  paper_specific_parameters <- c("ar")
 
   compartmentData <- list(
     Aehc = list(analyte = "linagliptin", units = "nmol", specimen = "tissue", verified = FALSE),

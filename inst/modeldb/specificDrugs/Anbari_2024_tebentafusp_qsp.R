@@ -166,23 +166,25 @@ Anbari_2024_tebentafusp_qsp <- function() {
   )
   paper_specific_parameters <- c(
     "c1_gp100_total",
+    "c_max",
     "gamma_c_teben",
     "gamma_ln_teben",
     "gamma_p_teben",
     "gamma_t_teben",
     "gp100_cd3_50",
-    "k_cell_clear",
+    "il12_50",
+    "k_c_btreg",
     "k_cl_teben",
-    "koff_cd3_teben",
+    "koff_cd28_cd80",
+    "koff_cd28_cd86",
+    "koff_cd80_pdl1",
+    "koff_ctla4_cd80",
     "koff_gp100_teben",
-    "kon_cd3_teben",
-    "kon_cd3_teben2",
-    "kon_gp100_teben",
-    "kon_gp100_teben2",
     "n_gp100_cd3",
-    "p0_50",
-    "p1_50",
-    "vol_cell"
+    "sa_cell",
+    "vol_v_c",
+    "vol_v_ln",
+    "vol_v_p"
   )
 
   units <- list(

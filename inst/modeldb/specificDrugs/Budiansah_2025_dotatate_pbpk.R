@@ -228,6 +228,15 @@ Budiansah_2025_dotatate_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "kdiss",
+    "lrdens_kidney",
+    "lrdens_liver",
+    "lrdens_spleen",
+    "lrdens_tumor",
+    "rratio_gi"
+  )
+
   compartmentData <- list(
     pv_tumor_tot = list(
       analyte = "DOTATATE (labelled plus unlabelled)",

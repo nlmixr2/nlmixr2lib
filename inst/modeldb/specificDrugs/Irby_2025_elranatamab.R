@@ -174,6 +174,7 @@ Irby_2025_elranatamab <- function() {
   )
 
   paper_specific_parameters <- c(
+    "b10",
     "dos10",
     "ldos01",
     "lmat01",

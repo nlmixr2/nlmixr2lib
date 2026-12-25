@@ -12,6 +12,12 @@ Goulooze_2022_finerenone <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "bxpar_basek",
+    "lbasek",
+    "ltslope_placebo"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "finerenone", units = NA_character_, specimen = "administration site", verified = FALSE),
     serum_k = list(analyte = "potassium", units = NA_character_, specimen = "serum", verified = FALSE)

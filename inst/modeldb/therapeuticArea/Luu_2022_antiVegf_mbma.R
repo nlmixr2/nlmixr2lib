@@ -9,6 +9,11 @@ Luu_2022_antiVegf_mbma <- function() {
     response = "SCORE_BCVA (arm-mean ETDRS letters, 0-100), output bcva"
   )
 
+  paper_specific_parameters <- c(
+    "ldemax0",
+    "lgss"
+  )
+
   compartmentData <- list(
     central = list(
       analyte = "anti-VEGF drug of the arm (ranibizumab, aflibercept, brolucizumab or abicipar)",

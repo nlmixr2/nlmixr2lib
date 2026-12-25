@@ -56,6 +56,7 @@ Liu_2022_tcdd_pbpk <- function() {
     "cyp1a2_mrna",
     "cyp1a2"
   )
+  paper_specific_parameters <- c("kelim")
 
   compartmentData <- list(
     gi = list(analyte = "TCDD", units = "nmol", specimen = "administration site", verified = TRUE),

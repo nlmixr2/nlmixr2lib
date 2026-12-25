@@ -47,6 +47,21 @@ Zhang_2014_sunitinib_vegfr_qsp <- function() {
     "sunitinib_vegf_vr2",
     "bevacizumab_vegf"
   )
+  paper_specific_parameters <- c(
+    "lk17",
+    "lk19",
+    "lk1f",
+    "lk25",
+    "lk26",
+    "lk2r",
+    "lk32",
+    "lk7",
+    "lk8",
+    "lk9",
+    "lkdeg2",
+    "lkh",
+    "nf1"
+  )
 
   units <- list(
     time = "min",

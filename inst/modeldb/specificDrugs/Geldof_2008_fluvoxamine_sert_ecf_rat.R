@@ -43,6 +43,7 @@ Geldof_2008_fluvoxamine_sert_ecf_rat <- function() {
   # Geldof 2008 Pharm Res Eq 10); same declaration as the already-merged
   # upstream model inst/modeldb/specificDrugs/Geldof_2008_fluvoxamine_rat.R.
   paper_specific_compartments <- c("brain_total")
+  paper_specific_parameters <- c("lnstar_max")
 
   units <- list(
     time = "min",

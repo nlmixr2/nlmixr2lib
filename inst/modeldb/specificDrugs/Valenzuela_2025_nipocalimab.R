@@ -8,6 +8,11 @@ Valenzuela_2025_nipocalimab <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lfcrn0",
+    "ligg0"
+  )
+
   compartmentData <- list(
     central = list(analyte = "nipocalimab", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "nipocalimab", units = "mg", specimen = "plasma", verified = FALSE),

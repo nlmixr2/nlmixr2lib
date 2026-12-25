@@ -60,6 +60,7 @@ Fornari_2019_carboplatin_rat <- function() {
     "circ_ret",
     "circ_rbc"
   )
+  paper_specific_parameters <- c("lkrep")
 
   compartmentData <- list(
     central = list(analyte = "carboplatin (free platinum)", units = "mg/kg", specimen = "plasma", verified = TRUE),

@@ -28,6 +28,11 @@ Dogra_2023_covid19vaccine <- function() {
     "infected_cell",
     "virus"
   )
+  paper_specific_parameters <- c(
+    "delta_p",
+    "delta_t",
+    "k_v"
+  )
 
   units <- list(
     time = "day",

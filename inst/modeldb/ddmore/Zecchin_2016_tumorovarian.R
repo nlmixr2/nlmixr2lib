@@ -24,6 +24,8 @@ Zecchin_2016_tumorovarian <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lkd1")
+
   compartmentData <- list(
     tumor_size = list(analyte = "tumour size", units = NA_character_, specimen = "not applicable", verified = FALSE)
   )

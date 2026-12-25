@@ -56,8 +56,17 @@ Snowden_2018_thiopental_chemotaxis_qsp <- function() {
     "chebp"
   )
   paper_specific_parameters <- c(
+    "k11",
     "k3",
-    "km2"
+    "k6",
+    "k7",
+    "k8",
+    "k9",
+    "km11",
+    "km2",
+    "km7",
+    "km8",
+    "km9"
   )
 
   compartmentData <- list(

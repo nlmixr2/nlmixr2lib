@@ -64,6 +64,10 @@ Kim_2024_islatravir <- function() {
     "macro_infected",
     "virus_noninfectious"
   )
+  paper_specific_parameters <- c(
+    "delta_m",
+    "delta_t"
+  )
 
   covariateData <- list(
     DOSE_ISLATRAVIR_MG = list(

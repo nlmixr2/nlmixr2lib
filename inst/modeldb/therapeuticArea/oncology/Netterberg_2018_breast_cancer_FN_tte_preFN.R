@@ -22,6 +22,8 @@ Netterberg_2018_breast_cancer_FN_tte_preFN <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("beta3")
+
   compartmentData <- list(
     il6 = list(analyte = "IL-6", units = NA_character_, specimen = "plasma", verified = FALSE),
     crp = list(analyte = "CRP", units = NA_character_, specimen = "plasma", verified = FALSE),

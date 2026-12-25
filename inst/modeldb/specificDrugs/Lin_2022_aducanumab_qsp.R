@@ -80,6 +80,7 @@ Lin_2022_aducanumab_qsp <- function() {
     "mab_aolig_fcr_bisf",
     "mab_aplaq_fcr_bisf"
   )
+  paper_specific_parameters <- c("lkcleave")
 
   units <- list(
     time = "day",

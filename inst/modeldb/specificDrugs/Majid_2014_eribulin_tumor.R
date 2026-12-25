@@ -17,6 +17,8 @@ Majid_2014_eribulin_tumor <- function() {
     concentration = "mm (the observed variable is tumor size, the sum of the longest diameters of the target lesions, not a drug concentration)"
   )
 
+  paper_specific_parameters <- c("lres")
+
   compartmentData <- list(
     tumor_size = list(
       analyte = "tumor size (sum of the longest diameters of the target lesions)",

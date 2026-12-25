@@ -8,6 +8,11 @@ Aubry_2023_ceftazidime_avibactam_colistin_NARA1584 <- function() {
   # canonical and accept a registered drug suffix (as `aron_col` does), but
   # `caz` is not a registered suffix token.
   paper_specific_compartments <- c("aron_caz", "aroff_caz")
+  paper_specific_parameters <- c(
+    "ec50int_col_caz",
+    "hillint_col_caz",
+    "int_col_caz"
+  )
 
   compartmentData <- list(
     cfu = list(

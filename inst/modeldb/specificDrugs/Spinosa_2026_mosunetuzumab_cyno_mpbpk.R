@@ -49,6 +49,7 @@ Spinosa_2026_mosunetuzumab_cyno_mpbpk <- function() {
     "elim_cd20",
     "elim_cd3"
   )
+  paper_specific_parameters <- c("lvleaky")
 
   compartmentData <- list(
     central = list(analyte = "mosunetuzumab (free)", units = "nM", specimen = "serum", verified = TRUE),

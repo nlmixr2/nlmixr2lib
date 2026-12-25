@@ -17,6 +17,8 @@ Betts_2019_pf_06671008_qsp <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lkg0")
+
   compartmentData <- list(
     central = list(analyte = "PF-06671008", units = NA_character_, specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "PF-06671008", units = NA_character_, specimen = "plasma", verified = FALSE),

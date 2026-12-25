@@ -46,6 +46,8 @@ Feng_2008_risperidone <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lclm")
+
   compartmentData <- list(
     depot = list(analyte = "risperidone", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "risperidone", units = "mg", specimen = "plasma", verified = FALSE),

@@ -34,10 +34,6 @@ Sang_2021_doxorubicin_human_qsp <- function() {
   vignette <- "Sang_2021_doxorubicin_cardiotoxicity"
 
   paper_specific_compartments <- c("sv", "edv", "tpr", "auc_heart")
-  paper_specific_parameters <- c(
-    "lfb0",
-    "lfb_lvesv"
-  )
 
   units <- list(
     time = "h",

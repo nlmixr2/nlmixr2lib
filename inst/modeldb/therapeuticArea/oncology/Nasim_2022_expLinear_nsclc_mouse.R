@@ -18,11 +18,6 @@ Nasim_2022_expLinear_nsclc_mouse <- function() {
   units <- list(time = "day", dosing = "not applicable (untreated)", concentration = "not applicable (untreated)")
   dosing <- character(0)
 
-  paper_specific_parameters <- c(
-    "probittumor_exp_growth",
-    "probittumor_lin_growth"
-  )
-
   compartmentData <- list(
     tumor_vol = list(analyte = "tumour volume", units = "cm^3", specimen = "tumor", verified = TRUE)
   )

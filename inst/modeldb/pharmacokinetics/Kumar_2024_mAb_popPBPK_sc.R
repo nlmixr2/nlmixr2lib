@@ -49,6 +49,12 @@ Kumar_2024_mAb_popPBPK_sc <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lclup",
+    "lksc",
+    "lslu"
+  )
+
   compartmentData <- list(
     vp_heart = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = FALSE),
     vp_lung = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = FALSE),

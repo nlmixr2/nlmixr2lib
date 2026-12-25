@@ -23,6 +23,11 @@ Kwak_2024_mdtcs_mouse <- function() {
   units <- list(time = "h", dosing = "nmol", concentration = "nM")
   dosing <- "central"
 
+  paper_specific_parameters <- c(
+    "lkrec",
+    "lkup"
+  )
+
   compartmentData <- list(
     central = list(analyte = "MDTCS", units = "nmol", specimen = "plasma", verified = TRUE),
     endosome = list(analyte = "MDTCS", units = "nmol", specimen = "endosome", verified = TRUE),

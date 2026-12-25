@@ -32,6 +32,7 @@ Krzyzanski_2021_corticosteroids_cortisol <- function() {
   # cortisol observation is cortisol = cort0 + cortisol_adrenal.
   paper_specific_compartments <- c("cortisol_adrenal")
   paper_specific_parameters <- c(
+    "a2",
     "aa0",
     "lcort0",
     "lcosine_coefficient"

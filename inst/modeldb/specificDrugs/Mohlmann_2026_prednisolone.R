@@ -156,6 +156,8 @@ Mohlmann_2026_prednisolone <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkcbg")
+
   compartmentData <- list(
     depot = list(analyte = "prednisolone", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "prednisolone unbound", units = "mg", specimen = "serum", verified = TRUE),

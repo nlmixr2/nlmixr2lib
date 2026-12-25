@@ -48,6 +48,7 @@ Yamaguchi_2024_covid19_viral_dynamics <- function() {
     "limmpow",
     "limmpow_vaccinated",
     "lkia",
+    "lt0",
     "ltinf",
     "ltinf_vaccinated"
   )

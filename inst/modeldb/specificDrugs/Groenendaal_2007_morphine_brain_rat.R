@@ -50,6 +50,11 @@ Groenendaal_2007_morphine_brain_rat <- function() {
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix.
+  paper_specific_parameters <- c(
+    "lkefflux_bbb",
+    "lnstar_max"
+  )
+
   compartmentData <- list(
     central = list(analyte = "morphine", units = "ng", specimen = "whole blood", verified = TRUE),
     peripheral1 = list(analyte = "morphine", units = "ng", specimen = "whole blood", verified = TRUE),

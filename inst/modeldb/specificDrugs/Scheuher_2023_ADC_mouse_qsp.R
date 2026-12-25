@@ -17,6 +17,11 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "leps_ab",
+    "lkcleave"
+  )
+
   compartmentData <- list(
     adc_central = list(analyte = "ADC", units = "nmol", specimen = "plasma", verified = FALSE),
     ab_central = list(analyte = "naked antibody", units = "nmol", specimen = "plasma", verified = FALSE),

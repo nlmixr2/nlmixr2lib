@@ -36,8 +36,6 @@ AranzanaCliment_2024_colistin_meropenem <- function() {
     "int_2092",
     "kada_1845",
     "kada_2092",
-    "kgrow_1845",
-    "kgrow_2092",
     "ofv_1845",
     "ofv_2092"
   )

@@ -185,7 +185,11 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     "k_ileum_large_intestine",
     "k_jejunum_ileum",
     "kffrac",
+    "kmbsep",
+    "l1",
+    "l2",
     "l3",
+    "mwbsep",
     "vlm"
   )
 

@@ -20,6 +20,7 @@ Aborig_2019_goldNanoparticle_rat_pbpk <- function() {
   # 30 nm particle; set rnp = 23 for the Fraga dataset. See the vignette source-trace.
 
   paper_specific_parameters <- c(
+    "clup",
     "fbio",
     "fmrec",
     "fmup",

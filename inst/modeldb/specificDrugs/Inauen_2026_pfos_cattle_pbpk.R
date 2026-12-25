@@ -59,7 +59,8 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     "gku",
     "gw0",
     "jmax",
-    "qbile"
+    "qbile",
+    "t0"
   )
 
   compartmentData <- list(

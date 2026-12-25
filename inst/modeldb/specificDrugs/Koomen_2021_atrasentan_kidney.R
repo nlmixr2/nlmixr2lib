@@ -19,6 +19,8 @@ Koomen_2021_atrasentan_kidney <- function() {
     concentration = "probability (the model output `sur` is the kidney-event-free probability, not a drug concentration)"
   )
 
+  paper_specific_parameters <- c("llambda")
+
   compartmentData <- list(
     cumhaz = list(
       analyte = "cumulative hazard of the kidney composite outcome",

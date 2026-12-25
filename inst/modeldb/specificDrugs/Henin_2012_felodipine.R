@@ -32,6 +32,7 @@ Henin_2012_felodipine <- function() {
   )
   vignette <- "Henin_2012_gastrointestinal_transit_time_absorption"
   paper_specific_compartments <- c("fundus", "antrum", "proximal_si", "distal_si", "colon")
+  paper_specific_parameters <- c("sig")
 
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 

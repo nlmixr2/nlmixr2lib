@@ -51,6 +51,8 @@ Svensson_2020_rifampicin <- function() {
   # IPRED2 = A(4) with no volume division ("The relation was coded without
   # actual mass transfer in the model", supplement, Pharmacokinetic model).
   # Same convention as Abdelgawad_2025_rifampicin.R.
+  paper_specific_parameters <- c("ldur")
+
   compartmentData <- list(
     depot = list(
       analyte = "rifampicin",

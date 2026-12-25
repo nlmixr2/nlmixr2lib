@@ -270,7 +270,6 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     "fu8pngluc",
     "fuixn",
     "fuixngluc",
-    "isef",
     "kmg8pn",
     "kmgixngluc",
     "kml8pn",
@@ -282,7 +281,8 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     "sfmprot",
     "tpass_li",
     "tpass_si",
-    "vgs9"
+    "vgs9",
+    "vls9"
   )
 
   population <- list(

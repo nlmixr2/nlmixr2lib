@@ -118,6 +118,8 @@ Lindauer_2025_risperidone_panss <- function() {
     )
   )
 
+  paper_specific_parameters <- c("llambda")
+
   compartmentData <- list(
     cumhaz = list(
       analyte = "dropout cumulative hazard",

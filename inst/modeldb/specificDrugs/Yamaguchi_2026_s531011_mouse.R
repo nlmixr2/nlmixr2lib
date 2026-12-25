@@ -30,6 +30,7 @@ Yamaguchi_2026_s531011_mouse <- function() {
     "complex2_peripheral1",
     "complex2_tumor"
   )
+  paper_specific_parameters <- c("lpdist")
 
   compartmentData <- list(
     central = list(analyte = "S-531011 (free)", units = "mg", specimen = "serum", verified = TRUE),

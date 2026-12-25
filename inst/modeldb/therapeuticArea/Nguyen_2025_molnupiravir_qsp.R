@@ -55,12 +55,16 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     "lgompertz_asymptote",
     "lgompertz_production",
     "lk_mutation_growth",
+    "lkappa",
+    "lkdrug",
     "logit_eps_mv",
     "logit_mutation_0",
     "lorv",
+    "lt0",
     "lta",
     "lti",
     "mu0",
+    "tend",
     "tstart"
   )
 

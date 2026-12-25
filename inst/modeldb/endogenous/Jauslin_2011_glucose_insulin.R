@@ -39,6 +39,14 @@ Jauslin_2011_glucose_insulin <- function() {
     concentration = "glucose Gc in mmol/L; insulin Ic in pmol/L (central glucose amount in mmol, insulin amount in pmol)"
   )
 
+  paper_specific_parameters <- c(
+    "lclg",
+    "lcli",
+    "liprg",
+    "lvg",
+    "lvi"
+  )
+
   compartmentData <- list(
     depot = list(
       analyte = "meal carbohydrate (as glucose)",

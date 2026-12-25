@@ -59,7 +59,8 @@ Inauen_2026_pfos_chicken_pbpk <- function() {
     "gw0",
     "is_gompertz",
     "jmax",
-    "qbile"
+    "qbile",
+    "t0"
   )
 
   compartmentData <- list(

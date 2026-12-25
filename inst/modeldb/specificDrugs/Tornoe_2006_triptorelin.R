@@ -28,6 +28,13 @@ Tornoe_2006_triptorelin <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   paper_specific_compartments <- c("feedback", "lhpool", "lh", "testosterone")
+  paper_specific_parameters <- c(
+    "lkappa",
+    "lkef",
+    "llambda",
+    "logitfburst"
+  )
+
   paper_specific_etas <- c(
     "etalksc1",
     "etalksc2",

@@ -49,6 +49,15 @@ Hong_2013_glucose_insulin_MTT <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "labsg50",
+    "lclg",
+    "lcli",
+    "liprg",
+    "lvg",
+    "lvi"
+  )
+
   compartmentData <- list(
     glucose = list(analyte = "Glucose", units = NA_character_, specimen = "blood cell", verified = FALSE),
     insulin = list(analyte = "Insulin", units = NA_character_, specimen = "blood cell", verified = FALSE),

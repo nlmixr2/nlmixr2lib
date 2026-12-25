@@ -38,17 +38,9 @@ Hu_2022_mAb_pbpk <- function() {
   covariateData <- list()
 
   paper_specific_parameters <- c(
+    "alpha_l",
+    "alpha_s",
     "f_recyc",
-    "fcrn_gi",
-    "fcrn_heart",
-    "fcrn_kidney",
-    "fcrn_liver",
-    "fcrn_lung",
-    "fcrn_muscle",
-    "fcrn_other",
-    "fcrn_rt",
-    "fcrn_skin",
-    "fcrn_spleen",
     "hep_rt",
     "heprt_mean",
     "heprt_sxx",
@@ -66,6 +58,7 @@ Hu_2022_mAb_pbpk <- function() {
     "rse_spino",
     "sdiffconv_int",
     "spino_int",
+    "x_j",
     "x_p"
   )
 

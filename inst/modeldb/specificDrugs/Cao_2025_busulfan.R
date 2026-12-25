@@ -8,6 +8,8 @@ Cao_2025_busulfan <- function() {
   # biological matrix. Verified against the Supplementary Text S2 NONMEM control
   # stream ($MODEL NCOMP=3: CENTRAL / PERIPH / GSH; S1 = V1/1000 confirms the
   # central amount is in mg while the fitted concentration scale was ng/mL).
+  paper_specific_parameters <- c("tm50_mat")
+
   compartmentData <- list(
     central = list(analyte = "busulfan", units = "mg", specimen = "whole blood", verified = TRUE),
     peripheral1 = list(analyte = "busulfan", units = "mg", specimen = "whole blood", verified = TRUE),

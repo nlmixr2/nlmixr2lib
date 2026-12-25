@@ -37,6 +37,10 @@ Pandey_2023_hydroxyurea <- function() {
   # Mean cell volume, the hydroxyurea-derived HbF-inducing intermediate and
   # mean cell fetal hemoglobin are states specific to this model.
   paper_specific_compartments <- c("mcv", "hbf_intermediate", "hbf_mc")
+  paper_specific_parameters <- c(
+    "lkdf",
+    "lkdi"
+  )
 
   compartmentData <- list(
     depot = list(analyte = "hydroxyurea", units = "mg", specimen = "administration site", verified = TRUE),

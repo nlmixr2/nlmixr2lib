@@ -54,6 +54,7 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
     "ccl20_soa"
   )
   paper_specific_parameters <- c(
+    "fsc",
     "kpst",
     "tp0",
     "vs"

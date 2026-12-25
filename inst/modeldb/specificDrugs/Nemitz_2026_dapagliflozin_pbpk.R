@@ -91,6 +91,10 @@ Nemitz_2026_dapagliflozin_pbpk <- function() {
     "urine_d3og",
     "glc_urine"
   )
+  paper_specific_parameters <- c(
+    "covbw",
+    "fvpo"
+  )
 
   covariateData <- list(
     WT = list(

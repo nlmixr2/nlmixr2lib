@@ -20,6 +20,8 @@ Xie_2000_m3g_rat <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lqbr")
+
   compartmentData <- list(
     central = list(analyte = "morphine-3-glucuronide (unbound)", units = "umol", specimen = "plasma", verified = FALSE),
     brain_csf = list(

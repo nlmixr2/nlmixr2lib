@@ -122,6 +122,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     "intestine_ent_endox",
     "intestine_muc_endox"
   )
+  paper_specific_parameters <- c("ar")
 
   # Time in hours. Every volume, flow and clearance in Supplementary Tables
   # S1 and S2 is per kilogram of body weight and is multiplied by WT in

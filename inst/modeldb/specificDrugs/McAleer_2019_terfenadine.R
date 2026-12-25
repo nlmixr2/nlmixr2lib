@@ -71,6 +71,14 @@ McAleer_2019_terfenadine <- function() {
   # transcript carries no explicit compartment volumes, so the states are in
   # medium-equivalent concentration units.
   paper_specific_compartments <- c("media", "pdms", "cardiac", "fexo")
+  paper_specific_parameters <- c(
+    "kc1",
+    "kc2",
+    "kl1",
+    "kl2",
+    "kp1",
+    "kp2"
+  )
 
   population <- list(
     species = paste(

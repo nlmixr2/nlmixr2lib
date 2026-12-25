@@ -70,12 +70,13 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     "rbc"
   )
   paper_specific_parameters <- c(
+    "lcf",
     "lkcp1_carb",
     "lkcp2_carb",
     "lkill",
     "lkpc1_carb",
     "lkpc2_carb",
-    "lsc50_epo"
+    "lmch"
   )
 
   paper_specific_compartment_pattern <- "^(mk|plt)[0-9]+$"

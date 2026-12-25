@@ -35,9 +35,7 @@ Milani_2024_midazolam_invitro <- function() {
     "lncell_ent",
     "lncell_hep",
     "nperm",
-    "sa_transwell",
-    "vcell_ent",
-    "vcell_hep"
+    "sa_transwell"
   )
 
   compartmentData <- list(

@@ -43,9 +43,10 @@ Yarnvitayalert_2025_andrographolide_adaptive_qsp <- function() {
   paper_specific_parameters <- c(
     "eps_bar",
     "lg_imm",
-    "llambda_t",
     "lomega_imm",
-    "lsigma"
+    "lsigma",
+    "lt0",
+    "lv0"
   )
 
   units <- list(

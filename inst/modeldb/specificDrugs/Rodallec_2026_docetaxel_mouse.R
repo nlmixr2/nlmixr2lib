@@ -38,6 +38,8 @@ Rodallec_2026_docetaxel_mouse <- function() {
 
   paper_specific_parameters <- c(
     "gomp_ceiling",
+    "lkc",
+    "lres",
     "lvinj",
     "t0adm"
   )

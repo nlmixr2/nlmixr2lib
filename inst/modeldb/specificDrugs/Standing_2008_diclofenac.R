@@ -14,6 +14,11 @@ Standing_2008_diclofenac <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c(
+    "lmtt1",
+    "lmtt2"
+  )
+
   compartmentData <- list(
     depot1 = list(analyte = "diclofenac", units = "nmol", specimen = "administration site", verified = FALSE),
     depot2 = list(analyte = "diclofenac", units = "nmol", specimen = "administration site", verified = FALSE),

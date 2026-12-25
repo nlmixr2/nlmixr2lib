@@ -77,6 +77,12 @@ Pressly_2023_trastuzumab_mpbpk_shedding <- function() {
   # family (`target_isf`, `complex_isf`) holds the shed, soluble target here;
   # the membrane-bound species has no canonical name.
   paper_specific_compartments <- c("target_mem_isf", "complex_mem_isf")
+  paper_specific_parameters <- c(
+    "lc_fcrn_t",
+    "lkrec",
+    "lksh",
+    "lkup"
+  )
 
   dosing <- "central"
 

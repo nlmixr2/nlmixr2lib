@@ -88,6 +88,10 @@ Jia_2026_aprocitentan_pd <- function() {
   )
 
   paper_specific_parameters <- c(
+    "lamp12_dbp",
+    "lamp12_sbp",
+    "lamp24_dbp",
+    "lamp24_sbp",
     "lamp8_dbp",
     "lamp8_sbp",
     "tacro12_dbp",

@@ -70,6 +70,11 @@ Echterhof_2026_phage_mouse_pbpk <- function() {
   # of the package specimen vocabulary for gastrointestinal luminal content
   # destined for excretion; the paper measured it in the stomach, not the
   # faeces, so read the label as "GI lumen".
+  paper_specific_parameters <- c(
+    "m_kidney",
+    "ps"
+  )
+
   compartmentData <- list(
     venous = list(analyte = "125I-labelled phage", units = "%ID", specimen = "plasma", verified = TRUE),
     int_venous = list(analyte = "125I-labelled phage", units = "%ID", specimen = "endosome", verified = TRUE),

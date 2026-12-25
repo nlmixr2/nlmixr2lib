@@ -72,6 +72,16 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
   # red-cell fraction for red-cell-bound 212Bi), early-endosomal and sorting
   # states are endosomes, urinary excretion is urine, and everything else is
   # tissue (tumour for the tumour).
+  paper_specific_parameters <- c(
+    "fsc",
+    "krec",
+    "lrdens_kidney",
+    "lrdens_liver",
+    "lrdens_spleen",
+    "lrdens_tumor",
+    "rratio_gi"
+  )
+
   compartmentData <- local({
     vsp <- c("pb", "bis", "bi", "bihwpp", "birbc", "tl", "cold")
     isp <- c("pb", "bis", "bi", "tl", "cold")

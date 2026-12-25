@@ -17,6 +17,8 @@ Schindler_2017_axitinib_biomarkers_sld <- function() {
   )
   vignette <- "Schindler_2017_axitinib"
   paper_specific_compartments <- c("svegfr1", "tumor_nadir")
+  paper_specific_parameters <- c("llambda")
+
   units <- list(
     time = "day",
     dosing = "mg",

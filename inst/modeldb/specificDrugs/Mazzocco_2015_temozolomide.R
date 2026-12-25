@@ -18,6 +18,10 @@ Mazzocco_2015_temozolomide <- function() {
   )
   vignette <- "Mazzocco_2015_temozolomide"
   paper_specific_compartments <- c("prolif", "quiesc", "quiescDam")
+  paper_specific_parameters <- c(
+    "lq0",
+    "lres"
+  )
 
   units <- list(
     time = "month",

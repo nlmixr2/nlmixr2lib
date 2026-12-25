@@ -17,6 +17,7 @@ Bulitta_2010_colistin_URMC2 <- function() {
 
   depends <- c("CONC_COLISTIN_MGL", "CONC_DIVALENT_CATION_UM")
   paper_specific_compartments <- c("bact_slag", "bact_s", "bact_i", "bact_r", "signal")
+  paper_specific_parameters <- c("lk2r")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the

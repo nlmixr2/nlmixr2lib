@@ -50,6 +50,7 @@ Sayama_2021_ASP2453_human_qsp <- function() {
     "td"
   )
   paper_specific_parameters <- c(
+    "fb",
     "gain_fb1",
     "gain_fb2",
     "gain_fb3",

@@ -197,6 +197,11 @@ He_2021_psoriasis_pasi90_mbma <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "asym_pbo",
+    "bsl_pbo"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 40323L,

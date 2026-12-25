@@ -40,6 +40,10 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     "urine_pb",
     "venous_pb"
   )
+  paper_specific_parameters <- c(
+    "kinf",
+    "ph"
+  )
 
   compartmentData <- list(
     a_metabolized = list(

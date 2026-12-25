@@ -254,6 +254,7 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     "blood_equol",
     "auc_equol"
   )
+  paper_specific_parameters <- c("vls9")
 
   population <- list(
     species = "human",

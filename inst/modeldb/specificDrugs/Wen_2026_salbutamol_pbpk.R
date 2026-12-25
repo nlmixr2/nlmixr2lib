@@ -43,6 +43,11 @@ Wen_2026_salbutamol_pbpk <- function() {
   # sub_ layer naming is used by the authors' rat model Wen_2025_salbutamol_rat_pbpk.
   paper_specific_compartment_pattern <- c("^depot_lung_", "^elf_", "^epi_", "^sub_")
 
+  paper_specific_parameters <- c(
+    "lfuelf",
+    "lkdiss"
+  )
+
   compartmentData <- list(
     depot_lung_bronchial = list(
       analyte = "salbutamol",

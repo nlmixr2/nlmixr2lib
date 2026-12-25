@@ -37,8 +37,6 @@ Yamamoto_2017_phenytoin_rat_pbpk <- function() {
 
   units <- list(time = "min", dosing = "ng", concentration = "ng/mL")
 
-  paper_specific_parameters <- c("f_trans")
-
   compartmentData <- list(
     central = list(analyte = "phenytoin", units = "ng", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "phenytoin", units = "ng", specimen = "tissue", verified = TRUE),
