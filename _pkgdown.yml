@@ -996,6 +996,8 @@ navbar:
         href: articles/Bihorel_2021_BMS986166.html
       - text: "BMS986184 (Cai 2020)"
         href: articles/Cai_2020_BMS986184.html
+      - text: "Baclofen (Simon 2018)"
+        href: articles/Simon_2018_baclofen.html
       - text: "Balcinrenone (Parkinson 2025)"
         href: articles/Parkinson_2025_balcinrenone.html
       - text: "Balcinrenone QTcF (Sundell 2025)"
@@ -14292,6 +14294,7 @@ articles:
   - articles/Sime_2019_posaconazole
   - articles/Sime_2019b_ceftolozane_tazobactam
   - articles/Sime_2020_ceftolozane_tazobactam
+  - articles/Simon_2018_baclofen
   - articles/Simons_2022_s_ketamine
   - articles/Simpson_2006_artesunate
   - articles/Simpson_2013_artesunate
