@@ -11136,6 +11136,8 @@ navbar:
         href: articles/Mao_2012_vernakalant.html
       - text: "VestronidaseAlfa (Qi 2019)"
         href: articles/Qi_2019_vestronidaseAlfa.html
+      - text: "Vigabatrin (FDA 2013)"
+        href: articles/FDA_2013_vigabatrin.html
       - text: "Vigabatrin (Nielsen 2015)"
         href: articles/Nielsen_2015_vigabatrin.html
       - text: "Vilanterol (Mehta 2018)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2013_vigabatrin
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat

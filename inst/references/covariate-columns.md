@@ -1635,6 +1635,7 @@ Do **not** collapse the two onto one column, and do not use a single `_PRE` suff
 - **Scope:** general
 - **Reference category:** n/a -- used with power scaling `(CRCL / ref)^exponent` or with linear centering `(1 + slope * (CRCL - ref))`. Reference values observed: 76 mL/min/1.73 m^2 (Hamren 2008, iohexol-clearance-measured GFR), 80 mL/min/1.73 m^2 (Cirincione 2017, MDRD eGFR), 90 mL/min/1.73 m^2 (Li 2019, calculated GFR; Bajaj 2017, CKD-EPI eGFR), 100 mL/min/1.73 m^2 (Xu 2019, measured-CrCl BSA-normalized), 141 mL/min/1.73 m^2 (Jung 2024, bedside Schwartz eGFR in critically ill children, whose renal function skews supranormal), 96 mL/min/1.73 m^2 (Shiau 2026, CKiD U25 eGFR in critically ill children with multiple organ dysfunction syndrome).
 - **Source aliases:**
+  - `CRCL` (vigabatrin sponsor popPK, raw mL/min, NOT BSA-normalized) -- Cockcroft-Gault creatinine clearance in adults and the Schwartz estimate in children, pooled in one mL/min column; for infants without serum creatinine the sponsor substituted the Rhodin 2009 GFR prediction from age and weight. Used in `FDA_2013_vigabatrin.R` as the power term `(CRCL / 100)^0.538` on CL/F.
   - `CGCL` (Cockcroft-Gault creatinine clearance, raw mL/min, NOT BSA-normalized) -- the body-weight convention is not stated. Used in `Friedrich_2014_evacetrapib.R` as the linear centred term `(1 + 0.00198 * (CRCL - 91.28))` on CL/F, 91.28 mL/min being the population median.
   - `eGFR` -- estimated glomerular filtration rate; the estimating equation varies by cohort and must be documented per model. MDRD variant used in `Cirincione_2017_exenatide.R` and `Kotani_2022_astegolimab.R`; creatinine-based CKD-EPI variant in `Bajaj_2017_nivolumab.R`; the **cystatin-C-based** CKD-EPI variant in `Patel_2025_eteplirsen.R`, where creatinine is explicitly rejected as a renal marker because it is a by-product of the muscle breakdown that defines Duchenne muscular dystrophy (cystatin C is produced by all nucleated cells and is therefore independent of muscle mass -- see `CYSC`); the paediatric bedside Schwartz variant `0.413 x height (cm) / Scr (mg/dL)` in `Jung_2024_vancomycin.R`; the **combined creatinine-cystatin C** CKD-EPI 2021 variant in `Taylor_2026_methotrexate.R`, where the paper's whole purpose was to show that the combined equation beats both single-marker CKD-EPI equations and either raw laboratory value as a predictor of clearance (dOFV 117.1 against the base model, versus 81.5 for cystatin C alone and 42.9 for creatinine alone). The same combined-equation variant, under the source column name `eGFRCre-Cys`, is used in `Tseng_2026_piperacillin.R`, which ran the same three-way comparison in the opposite population -- adults with LOW body weight, where creatinine-based equations OVERestimate filtration because serum creatinine is a product of skeletal muscle metabolism -- and reached the same ranking (dOFV 12.13 for the combined equation, versus 10.50 for cystatin C alone and 6.48 for Cockcroft-Gault creatinine clearance).
   - `EGFR` -- all-caps variant.
@@ -27110,7 +27111,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Reference category:** 0 (the pooled adult studies 24 and 25).
 - **Source aliases:**
   - `ST118` -- used in `Nielsen_2015_vigabatrin.R` (Nielsen 2015 Equations 10c and 10f preamble, "indicators equal to 1 if ith patient was from Studies 118, 192, or 221, respectively, or zero otherwise").
-- **Example models:** `Nielsen_2015_vigabatrin.R` (shifts log overdispersion by -0.671 and the asymptotic time effect by +0.120, and raises the log SD of the baseline-rate random effect by +0.586).
+- **Example models:** `Nielsen_2015_vigabatrin.R` (shifts log overdispersion by -0.671 and the asymptotic time effect by +0.120, and raises the log SD of the baseline-rate random effect by +0.586), `FDA_2013_vigabatrin.R` (sponsor popPK reproduced in the FDA review of NDA 20-427 S011: exponential shift exp(-0.644) on CL/F and the Study 118 proportional residual SD 0.87; source column `IST118`).
 - **Notes:** Member of the `STUDY_<id>` auto-approve family of paper-specific study cohort indicators (siblings `STUDY_PKU015`, `STUDY_C2201`, `STUDY_FU2022_AZ`, `STUDY1`). Because the three pediatric studies enrolled only children and studies 24/25 only adults, `STUDY_118 + STUDY_192 + STUDY_221` doubles as the pediatric-cohort flag; the model uses its complement to gate the adults-only Box-Cox transform on the baseline-rate random effect. Study 118 is the cohort whose asymptotic time effect is *smaller* than adults' and whose AS shift moved when active-treatment data were added -- the paper flags this as unexplained. See also the Study 118 60-kg dosing-weight cap documented under `DOSE_VGB_MGD`.
 
 ### STUDY_192 (**canonical for Nielsen 2015 vigabatrin pediatric Study 192 cohort indicator**)
@@ -27121,7 +27122,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Reference category:** 0 (the pooled adult studies 24 and 25).
 - **Source aliases:**
   - `ST192` -- used in `Nielsen_2015_vigabatrin.R` (Nielsen 2015 Equation 10c).
-- **Example models:** `Nielsen_2015_vigabatrin.R` (shifts log overdispersion by -0.940 and the asymptotic time effect by -0.584, and raises the log SD of the baseline-rate random effect by +0.886).
+- **Example models:** `Nielsen_2015_vigabatrin.R` (shifts log overdispersion by -0.940 and the asymptotic time effect by -0.584, and raises the log SD of the baseline-rate random effect by +0.886), `FDA_2013_vigabatrin.R` (exponential shift exp(-0.385) on CL/F and the Study 192 proportional residual SD 0.615; source column `IST192`).
 - **Notes:** Member of the `STUDY_<id>` auto-approve family; sibling of `STUDY_118` and `STUDY_221`. Study 192's placebo arm is the single group whose observed seizure rate fell outside the final model's 90% prediction interval in the paper's visual predictive check (over-predicted in both the baseline and post-baseline periods); the authors could identify no covariate or trial difference explaining it.
 
 ### STUDY_221 (**canonical for Nielsen 2015 vigabatrin pediatric Study 221 cohort indicator**)
@@ -27132,8 +27133,52 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Reference category:** 0 (the pooled adult studies 24 and 25).
 - **Source aliases:**
   - `ST221` -- used in `Nielsen_2015_vigabatrin.R` (Nielsen 2015 Equation 10c).
-- **Example models:** `Nielsen_2015_vigabatrin.R` (shifts log overdispersion by -1.420 and the asymptotic time effect by -0.374, and raises the log SD of the baseline-rate random effect by +0.358).
+- **Example models:** `Nielsen_2015_vigabatrin.R` (shifts log overdispersion by -1.420 and the asymptotic time effect by -0.374, and raises the log SD of the baseline-rate random effect by +0.358), `FDA_2013_vigabatrin.R` (exponential shift exp(-0.608) on CL/F and the Study 221 proportional residual SD 0.571; source column `IST221`).
 - **Notes:** Member of the `STUDY_<id>` auto-approve family; sibling of `STUDY_118` and `STUDY_192`. Studies 192 and 221 are the two pediatric cohorts with a *larger* maximum time (placebo) effect than adults, which the paper reconciles with the Rheims meta-analysis finding that placebo responder rates are about 1.9-fold greater in children than adults.
+
+### STUDY_18 (**canonical for vigabatrin adult intensive-sampling Study 18 (71754-2-C-018) indicator**)
+- **Description:** 1 = subject enrolled in adult Study 18 (71754-2-C-018; n = 12, adults with complex partial seizures, intensive sampling on Day 4) of the pooled vigabatrin popPK analysis; 0 = otherwise. Time-fixed per subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (any other study of the pooled vigabatrin popPK analysis).
+- **Source aliases:**
+  - `STUDY` = 18 -- study number column of the sponsor's pooled vigabatrin popPK dataset (FDA Clinical Pharmacology Review of NDA 20-427 S011 / 22-006 S012, Tables 11-13).
+- **Example models:** `FDA_2013_vigabatrin.R` (selects the Study 18 proportional residual SD 0.188).
+- **Notes:** Member of the `STUDY_<id>` auto-approve family; sibling vigabatrin study indicators `STUDY_18`, `STUDY_24`, `STUDY_25`, `STUDY_97`, `STUDY_118`, `STUDY_192`, `STUDY_221`. The bare study number follows the `STUDY_118` precedent; it names the vigabatrin study only.
+
+### STUDY_24 (**canonical for vigabatrin adult rCPS Study 24 (71754-3-C-024) indicator**)
+- **Description:** 1 = subject enrolled in adult Study 24 (71754-3-C-024; n = 92 in the popPK analysis, adults with refractory complex partial seizures, trough samples) of the pooled vigabatrin popPK analysis; 0 = otherwise. Time-fixed per subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (any other study of the pooled vigabatrin popPK analysis).
+- **Source aliases:**
+  - `STUDY` = 24 -- study number column of the sponsor's pooled vigabatrin popPK dataset (FDA Clinical Pharmacology Review of NDA 20-427 S011 / 22-006 S012, Tables 11-13).
+- **Example models:** `FDA_2013_vigabatrin.R` (selects the Study 24 proportional residual SD 0.392).
+- **Notes:** Member of the `STUDY_<id>` auto-approve family; sibling vigabatrin study indicators `STUDY_18`, `STUDY_24`, `STUDY_25`, `STUDY_97`, `STUDY_118`, `STUDY_192`, `STUDY_221`. The bare study number follows the `STUDY_118` precedent; it names the vigabatrin study only.
+
+### STUDY_25 (**canonical for vigabatrin adult rCPS Study 25 (71754-3-C-025) indicator**)
+- **Description:** 1 = subject enrolled in adult Study 25 (71754-3-C-025; n = 126 in the popPK analysis, adults with refractory complex partial seizures, trough samples) of the pooled vigabatrin popPK analysis; 0 = otherwise. Time-fixed per subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (any other study of the pooled vigabatrin popPK analysis).
+- **Source aliases:**
+  - `STUDY` = 25 -- study number column of the sponsor's pooled vigabatrin popPK dataset (FDA Clinical Pharmacology Review of NDA 20-427 S011 / 22-006 S012, Tables 11-13).
+- **Example models:** `FDA_2013_vigabatrin.R` (selects the Study 25 proportional residual SD 0.377).
+- **Notes:** Member of the `STUDY_<id>` auto-approve family; sibling vigabatrin study indicators `STUDY_18`, `STUDY_24`, `STUDY_25`, `STUDY_97`, `STUDY_118`, `STUDY_192`, `STUDY_221`. The bare study number follows the `STUDY_118` precedent; it names the vigabatrin study only.
+
+### STUDY_97 (**canonical for vigabatrin infantile-spasms Study 97 indicator**)
+- **Description:** 1 = subject enrolled in Study 97 (n = 12 children with infantile spasms, age 0.617-14.2 years, intensive sampling over the first five days of dosing) of the pooled vigabatrin popPK analysis; 0 = otherwise. Time-fixed per subject.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (any other study of the pooled vigabatrin popPK analysis).
+- **Source aliases:**
+  - `STUDY` = 97 -- study number column of the sponsor's pooled vigabatrin popPK dataset (FDA Clinical Pharmacology Review of NDA 20-427 S011 / 22-006 S012, Tables 11-13).
+- **Example models:** `FDA_2013_vigabatrin.R` (switches on the inter-occasion variability on ktr and on relative bioavailability, and selects the Study 97 proportional residual SD 0.275).
+- **Notes:** Member of the `STUDY_<id>` auto-approve family; sibling vigabatrin study indicators `STUDY_18`, `STUDY_24`, `STUDY_25`, `STUDY_97`, `STUDY_118`, `STUDY_192`, `STUDY_221`. The bare study number follows the `STUDY_118` precedent; it names the vigabatrin study only.
 
 ### STUDY_200622 (**canonical for the mepolizumab Phase III hypereosinophilic syndrome Study 200622 indicator**)
 - **Description:** 1 = participant of GSK Study 200622 (mepolizumab 300 mg SC Q4W vs placebo in HES; Roufosse 2020), 0 = otherwise. Time-fixed per subject.
