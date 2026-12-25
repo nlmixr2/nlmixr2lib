@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kovanda 2018 micafungin ([doi:10.1097/INF.0000000000001957](https://doi.org/10.1097/INF.0000000000001957)) -- neonates and young infants under 4 months.
+- Add Simon 2018 baclofen ([doi:10.3389/fpsyt.2018.00385](https://doi.org/10.3389/fpsyt.2018.00385)) -- adults with alcohol use disorder receiving high-dose oral baclofen (30-300 mg/day).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
