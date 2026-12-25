@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Li 2019 enasidenib PK and CYP3A induction (4beta-hydroxycholesterol/cholesterol ratio) ([doi:10.2147/CPAA.S192687](https://doi.org/10.2147/CPAA.S192687)) -- adults with IDH2-mutant advanced hematologic malignancies.
+- Add Held 2019 dexamethasone and oscillatory cortisol suppression test ([doi:10.1007/s10928-018-09617-0](https://doi.org/10.1007/s10928-018-09617-0)) -- healthy Standardbred horses.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
