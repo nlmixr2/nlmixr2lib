@@ -1,0 +1,543 @@
+---
+title: "Meropenem (Blassmann 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem (Blassmann 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse   = TRUE,
+  comment    = "#>",
+  fig.width  = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta}
+mod <- readModelDb("Blassmann_2016_meropenem")
+mod_meta <- rxode2::rxode(mod)$meta
+```
+
+* Citation: `r mod_meta$reference`
+* Description: `r mod_meta$description`
+* Article (DOI): <https://doi.org/10.1186/s13054-016-1523-y>
+
+Blassmann and colleagues fitted a three-compartment model (central, peripheral,
+apparent CSF) to 209 serum and 199 ventricular CSF meropenem concentrations from
+21 neurocritical care adults with an intraventricular catheter and proven or
+suspected ventriculitis. They used the non-parametric adaptive grid algorithm in
+Pmetrics. The structure was adapted from Lodise 2007 (J Antimicrob Chemother
+60:1038-1044). No covariate was retained.
+
+# Population
+
+Table 1 of the paper describes the cohort: median age 52 years (46-80), median
+weight 76 kg (55-105), 47.6% female, median Cockcroft-Gault creatinine
+clearance on the day of inclusion 120.1 mL/min (52.3-217.6), SAPS II 47 (13-62)
+and SOFA 6 (1-12). Seventeen patients had subarachnoid haemorrhage. Only one
+patient had a positive CSF culture (*Pseudomonas aeruginosa*). Meropenem was
+given as 2000 mg every 8 h, infused over 4 h, and reduced to 1000 mg every 8 h
+for adverse effects or creatinine clearance <= 50 mL/min.
+
+```{r population}
+str(mod_meta$population)
+```
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| ODE, central | `-(CL/Vc + Kcp + Kcb) X1 + Kpc X2 + Kbc X3` + infusion | Equation 1 (see Errata on the `Kbc*X1` term) |
+| ODE, peripheral | `Kcp X1 - Kpc X2` | Equation 2 |
+| ODE, CSF | `Kcb X1 - Kbc X3` | Equation 3 |
+| Serum concentration | `X1 / Vc` | Methods, text after Equation 3 |
+| CSF concentration | `X3 / VCSF` | Methods, text after Equation 3 |
+| `lcl` | log(16.045) L/h | Table 4, CL mean |
+| `lvc` | log(10.949) L | Table 4, Vc mean |
+| `lk12` | log(1.562) 1/h | Table 4, Kcp mean |
+| `lk21` | log(1.686) 1/h | Table 4, Kpc mean |
+| `lk_central_csf` | log(0.052) 1/h | Table 4, Kcb mean |
+| `lk_csf_central` | log(0.092) 1/h | Table 4, Kbc mean |
+| `lvcsf` | log(82.932) L | Table 4, VCSF mean |
+| `etalcl` ... `etalvcsf` | log(1 + (SD/mean)^2) | Table 4, SD and mean columns |
+| Residual error | fixed at 0 | Methods: assay-variance weighting and a fixed lambda, no values published |
+| Dosing | 1000 or 2000 mg q8h, 4-h infusion | Methods, 'Drug administration' |
+| Simulated regimens | 2000 mg q8h, 4000 mg q8h, 4000 mg q6h, 5000 mg q6h, 4-h infusion | Methods, 'Assessment of meropenem concentration in CSF'; Figs. 2-3 |
+
+# Virtual cohort and event tables
+
+No covariate enters the model, so a virtual patient needs no covariates. The
+four regimens are the ones the paper simulated for Figures 2 and 3.
+
+```{r regimens}
+regimens <- tibble::tribble(
+  ~regimen,    ~dose, ~ii,
+  "2000 mg q8", 2000,  8,
+  "4000 mg q8", 4000,  8,
+  "4000 mg q6", 4000,  6,
+  "5000 mg q6", 5000,  6
+) |>
+  dplyr::mutate(regimen = factor(regimen, levels = regimen))
+
+t_end <- 96
+
+make_events <- function(dose, ii, ids, obs_times) {
+  dose_times <- seq(0, t_end - ii, by = ii)
+  dosing <- tidyr::expand_grid(id = ids, time = dose_times) |>
+    dplyr::mutate(amt = dose, rate = dose / 4, evid = 1L, cmt = "central", dvid = NA_integer_)
+  # Multi-output model: observation rows carry dvid = 1 (the first endpoint);
+  # rxSolve still returns both Cc and Ccsf as columns on every observation row.
+  obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
+    dplyr::mutate(amt = 0, rate = 0, evid = 0L, cmt = "central", dvid = 1L)
+  dplyr::bind_rows(dosing, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+```
+
+# Typical-value simulation: Figure 2
+
+Figure 2 of the paper shows the median serum and CSF profiles of a 1000-patient
+Pmetrics simulation over 4 days. Here the typical patient (all etas zero) is
+solved on the same regimens.
+
+```{r typical}
+mod_typ <- rxode2::zeroRe(mod)
+obs_dense <- seq(0, t_end, by = 0.1)
+
+ev_typ <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  make_events(regimens$dose[i], regimens$ii[i], ids = i, obs_times = obs_dense)
+}))
+id_map <- regimens |> dplyr::mutate(id = dplyr::row_number())
+
+sim_typ <- rxode2::rxSolve(mod_typ, events = ev_typ, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::left_join(id_map, by = "id")
+
+stopifnot(nrow(sim_typ) > 0, !anyNA(sim_typ$Cc), !anyNA(sim_typ$Ccsf))
+```
+
+```{r fig2, fig.cap = "Replicates Figure 2 of Blassmann 2016: typical-value serum (dashed) and CSF (solid) meropenem concentrations for four 4-h prolonged-infusion regimens. Horizontal lines mark the CSF targets of 1, 2 and 4 mg/L."}
+sim_typ |>
+  dplyr::filter(time > 0) |>
+  tidyr::pivot_longer(c(Cc, Ccsf), names_to = "matrix", values_to = "conc") |>
+  dplyr::mutate(matrix = dplyr::recode(matrix, Cc = "Serum", Ccsf = "CSF")) |>
+  ggplot(aes(time, conc, colour = regimen, linetype = matrix)) +
+  geom_line() +
+  geom_hline(yintercept = c(1, 2, 4), linetype = "dotted", colour = "grey40") +
+  scale_y_log10(limits = c(0.1, 100)) +
+  scale_linetype_manual(values = c(Serum = "dashed", CSF = "solid")) +
+  labs(x = "Time (h)", y = "Meropenem concentration (mg/L)",
+       colour = "Regimen", linetype = "Matrix") +
+  theme_bw()
+```
+
+## Mean or median column?
+
+Table 4 prints the mean, the median and the SD of each NPAG marginal
+distribution, and the means and medians differ by up to twofold (Kcb 0.052 vs
+0.026 1/h). The steady-state CSF level does not tell them apart. It depends only
+on the dose rate, CL and the ratio `Kcb * Vc / (Kbc * VCSF)`, which is 0.075 for
+the means and 0.070 for the medians. How fast the CSF level approaches steady
+state does tell them apart. The CSF curves of Figure 2 were digitised by the
+maintainers. The table below compares them with typical-value solves using each
+column.
+
+```{r mean-vs-median}
+mod_med <- suppressMessages(
+  mod_typ |>
+    rxode2::ini(
+      lcl = log(15.025), lvc = log(13.736), lk12 = log(1.248), lk21 = log(1.898),
+      lk_central_csf = log(0.026), lk_csf_central = log(0.054), lvcsf = log(93.902)
+    )
+)
+sim_med <- rxode2::rxSolve(mod_med, events = ev_typ, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::left_join(id_map, by = "id")
+
+# Digitised from Figure 2 (CSF curves): mean over 72-94 h, and the value at 24 h.
+fig2 <- tibble::tribble(
+  ~regimen,     ~fig_ss, ~fig_24,
+  "2000 mg q8",  1.22,    0.99,
+  "4000 mg q8",  2.51,    1.97,
+  "4000 mg q6",  3.51,    2.99,
+  "5000 mg q6",  4.38,    3.70
+)
+
+summ_csf <- function(sim, lab) {
+  sim |>
+    dplyr::group_by(regimen) |>
+    dplyr::summarise(
+      ss = mean(Ccsf[time >= 72 & time <= 94]),
+      c24 = Ccsf[which.min(abs(time - 24))],
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(regimen = as.character(regimen), column = lab)
+}
+
+mvm <- dplyr::bind_rows(summ_csf(sim_typ, "mean"), summ_csf(sim_med, "median")) |>
+  tidyr::pivot_wider(names_from = column, values_from = c(ss, c24)) |>
+  dplyr::left_join(fig2, by = "regimen") |>
+  dplyr::mutate(
+    fig_ratio = fig_24 / fig_ss,
+    ratio_mean = c24_mean / ss_mean,
+    ratio_median = c24_median / ss_median
+  )
+
+mvm |>
+  dplyr::select(regimen, fig_ss, ss_mean, ss_median, fig_ratio, ratio_mean, ratio_median) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Fig. 2 CSF 72-94 h (mg/L)" = fig_ss,
+    "Means: CSF 72-94 h" = ss_mean,
+    "Medians: CSF 72-94 h" = ss_median,
+    "Fig. 2 C24h / Css" = fig_ratio,
+    "Means: C24h / Css" = ratio_mean,
+    "Medians: C24h / Css" = ratio_median
+  ) |>
+  knitr::kable(digits = 2, caption = "CSF approach to steady state: Figure 2 against typical-value solves with the Table 4 means and medians.")
+```
+
+```{r mean-vs-median-gate}
+# Deterministic typical-value solves against digitised values. The means track
+# the Figure 2 approach to steady state; the medians sit about 0.12 lower.
+stopifnot(
+  all(abs(mvm$ratio_mean - mvm$fig_ratio) < 0.05),
+  all(mvm$fig_ratio - mvm$ratio_median > 0.08),
+  # Figure 2 is the median of a simulated population, not a typical-value
+  # solve; the typical patient sits 5-12% below it.
+  all(abs(mvm$ss_mean / mvm$fig_ss - 1) < 0.15)
+)
+```
+
+The means reproduce the Figure 2 approach to steady state (C24h / Css within
+0.02) and the medians do not, so the packaged model uses the means. The typical
+CSF plateau sits 5-12% below the Figure 2 median curves. This is expected,
+because the median of a simulated population with skewed transfer rates is not
+the typical-patient profile.
+
+## Closed-form checks
+
+With the same parameters on both sides, two identities must hold at steady
+state. The serum AUC over a day equals the daily dose divided by CL. The
+CSF/serum AUC ratio equals `Kcb * Vc / (Kbc * VCSF)`.
+
+```{r closed-form}
+th <- rxode2::rxode(mod)$theta
+cl_t <- exp(th[["lcl"]])
+vc_t <- exp(th[["lvc"]])
+ratio_closed <- exp(th[["lk_central_csf"]]) * vc_t /
+  (exp(th[["lk_csf_central"]]) * exp(th[["lvcsf"]]))
+
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+ss_auc <- sim_typ |>
+  dplyr::filter(time >= t_end - 24, time <= t_end) |>
+  dplyr::group_by(regimen, dose, ii) |>
+  dplyr::summarise(auc_serum = trap(time, Cc), auc_csf = trap(time, Ccsf), .groups = "drop") |>
+  dplyr::mutate(
+    auc_serum_closed = 24 / ii * dose / cl_t,
+    ratio = auc_csf / auc_serum
+  )
+knitr::kable(ss_auc, digits = 3, caption = "Typical-value AUC over 72-96 h against the closed forms.")
+cat(sprintf("Closed-form CSF/serum ratio: %.4f\n", ratio_closed))
+
+stopifnot(
+  all(abs(ss_auc$auc_serum / ss_auc$auc_serum_closed - 1) < 0.01),
+  all(abs(ss_auc$ratio / ratio_closed - 1) < 0.02)
+)
+```
+
+# Stochastic simulation: Figure 3
+
+A cohort of 200 virtual patients per regimen is drawn from the log-normal
+approximation of the NPAG marginals. The CSF trough is read at 96 h, the end of
+the last dosing interval. The probabilities that it reaches 1, 2 and 4 mg/L are
+compared with Figure 3. The Figure 3 bars were digitised by the maintainers;
+the text quotes two of them exactly (53.8% and 95.1%).
+
+```{r cohort}
+n_per_arm <- 200
+obs_cohort <- sort(unique(c(seq(0, t_end, by = 0.5), 76)))
+ev_cohort <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  make_events(regimens$dose[i], regimens$ii[i],
+              ids = (i - 1) * n_per_arm + seq_len(n_per_arm),
+              obs_times = obs_cohort)
+}))
+cohort_map <- tibble::tibble(
+  id = seq_len(nrow(regimens) * n_per_arm),
+  regimen = rep(regimens$regimen, each = n_per_arm)
+)
+
+rxode2::rxSetSeed(20161026)
+sim_cohort <- rxode2::rxSolve(mod, events = ev_cohort) |>
+  as.data.frame() |>
+  dplyr::left_join(cohort_map, by = "id")
+stopifnot(!anyNA(sim_cohort$Ccsf))
+```
+
+```{r fig3}
+fig3 <- tibble::tribble(
+  ~regimen,     ~pub_1, ~pub_2, ~pub_4,
+  "2000 mg q8",  82.7,   53.8,   24.2,
+  "4000 mg q6",  98.3,   91.9,   72.4,
+  "4000 mg q8",  95.0,   82.7,   53.8,
+  "5000 mg q6",  99.0,   95.1,   81.2
+)
+
+pta <- sim_cohort |>
+  dplyr::filter(time == t_end) |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    median_trough = median(Ccsf),
+    sim_1 = 100 * mean(Ccsf >= 1),
+    sim_2 = 100 * mean(Ccsf >= 2),
+    sim_4 = 100 * mean(Ccsf >= 4),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(regimen = as.character(regimen)) |>
+  dplyr::left_join(fig3, by = "regimen")
+
+pta |>
+  dplyr::select(regimen, median_trough, pub_1, sim_1, pub_2, sim_2, pub_4, sim_4) |>
+  dplyr::rename(
+    "Regimen" = regimen, "Median CSF trough (mg/L)" = median_trough,
+    "Fig. 3 >= 1" = pub_1, "Sim >= 1" = sim_1,
+    "Fig. 3 >= 2" = pub_2, "Sim >= 2" = sim_2,
+    "Fig. 3 >= 4" = pub_4, "Sim >= 4" = sim_4
+  ) |>
+  knitr::kable(digits = 1, caption = "Probability (%) that the CSF trough at 96 h reaches 1, 2 and 4 mg/L: Figure 3 of Blassmann 2016 against the packaged model.")
+```
+
+```{r fig3-plot, fig.cap = "Probability of CSF target attainment by regimen: Figure 3 of Blassmann 2016 (digitised) against the packaged model's simulated cohort."}
+pta |>
+  tidyr::pivot_longer(c(starts_with("pub_"), starts_with("sim_")),
+                      names_to = c("source", "target"), names_sep = "_",
+                      values_to = "pta") |>
+  dplyr::mutate(
+    source = dplyr::recode(source, pub = "Figure 3", sim = "Packaged model"),
+    target = paste0(">= ", target, " mg/L")
+  ) |>
+  ggplot(aes(regimen, pta, fill = source)) +
+  geom_col(position = "dodge") +
+  facet_wrap(~target) +
+  labs(x = NULL, y = "Probability of target attainment (%)", fill = NULL) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+```{r fig3-gate}
+# Structural check only: the median simulated CSF trough must agree with the
+# typical-value trough. A wrong transfer rate or CSF volume moves both by tens
+# of percent; tail probabilities are not gated (see Assumptions and deviations).
+typ_trough <- sim_typ |>
+  dplyr::filter(abs(time - t_end) < 1e-8) |>
+  dplyr::mutate(regimen = as.character(regimen)) |>
+  dplyr::select(regimen, typ = Ccsf)
+chk <- dplyr::left_join(pta, typ_trough, by = "regimen")
+print(chk[, c("regimen", "median_trough", "typ")])
+stopifnot(all(abs(chk$median_trough / chk$typ - 1) < 0.35))
+```
+
+The simulated attainment is lower than Figure 3 for every regimen and target,
+by 4 to 32 percentage points; the gap is smallest for the 4 mg/L target on
+2000 mg q8h. The paper's own figures explain why the gap is not a
+transcription error in the model. Figure 2 puts the median CSF trough at about
+1.1 mg/L for 2000 mg q8h, yet Figure 3 says that 53.8% of patients reach 2 mg/L
+on that regimen, which needs a median trough near 2 mg/L. The packaged model
+reproduces Figure 2, so it cannot also reproduce Figure 3.
+
+# PKNCA validation
+
+NCA of the typical patient on 2000 mg q8h, for the first dosing interval and
+for the steady-state day (72-96 h), in serum and CSF.
+
+```{r pknca-typical}
+typ_2000 <- sim_typ |>
+  dplyr::filter(regimen == "2000 mg q8") |>
+  dplyr::mutate(treatment = "2000 mg q8h")
+
+nca_conc_typ <- dplyr::bind_rows(
+  typ_2000 |> dplyr::transmute(id, time, treatment, matrix = "Serum", conc = Cc),
+  typ_2000 |> dplyr::transmute(id, time, treatment, matrix = "CSF", conc = Ccsf)
+) |>
+  dplyr::filter(!is.na(conc))
+stopifnot(any(nca_conc_typ$time == 0))
+
+nca_dose_typ <- ev_typ |>
+  dplyr::filter(evid == 1L, id == 1L) |>
+  dplyr::transmute(id, time, amt, treatment = "2000 mg q8h") |>
+  tidyr::crossing(matrix = c("Serum", "CSF"))
+
+nca_typ <- suppressWarnings(PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_conc_typ, conc ~ time | treatment + matrix + id,
+                   concu = "mg/L", timeu = "hr"),
+  PKNCA::PKNCAdose(nca_dose_typ, amt ~ time | treatment + matrix + id, doseu = "mg"),
+  intervals = data.frame(
+    start = c(0, 72), end = c(8, 96),
+    cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+  )
+)))
+knitr::kable(summary(nca_typ), caption = "Typical-value NCA, 2000 mg q8h (4-h infusion).")
+```
+
+```{r pknca-gate}
+res_typ <- as.data.frame(nca_typ$result)
+auc_ss_serum <- res_typ |>
+  dplyr::filter(matrix == "Serum", start == 72, PPTESTCD == "auclast") |>
+  dplyr::pull(PPORRES)
+stopifnot(length(auc_ss_serum) == 1L)
+cat(sprintf("PKNCA serum AUC72-96: %.1f mg*h/L (closed form 6000 / CL = %.1f)\n",
+            auc_ss_serum, 6000 / cl_t))
+stopifnot(abs(auc_ss_serum / (6000 / cl_t) - 1) < 0.01)
+```
+
+NCA on the stochastic 2000 mg q8h cohort over the steady-state day gives the
+per-subject exposures compared with the paper below.
+
+```{r pknca-cohort}
+coh_2000 <- sim_cohort |>
+  dplyr::filter(regimen == "2000 mg q8") |>
+  dplyr::mutate(treatment = "2000 mg q8h")
+
+nca_conc_coh <- dplyr::bind_rows(
+  coh_2000 |> dplyr::transmute(id, time, treatment, matrix = "Serum", conc = Cc),
+  coh_2000 |> dplyr::transmute(id, time, treatment, matrix = "CSF", conc = Ccsf)
+) |>
+  dplyr::filter(!is.na(conc))
+
+nca_dose_coh <- ev_cohort |>
+  dplyr::filter(evid == 1L, id %in% unique(coh_2000$id)) |>
+  dplyr::transmute(id, time, amt, treatment = "2000 mg q8h") |>
+  tidyr::crossing(matrix = c("Serum", "CSF"))
+
+nca_coh <- suppressWarnings(PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_conc_coh, conc ~ time | treatment + matrix + id,
+                   concu = "mg/L", timeu = "hr"),
+  PKNCA::PKNCAdose(nca_dose_coh, amt ~ time | treatment + matrix + id, doseu = "mg"),
+  intervals = data.frame(start = 72, end = 96, cmax = TRUE, cmin = TRUE, auclast = TRUE)
+)))
+```
+
+# Comparison against published NCA
+
+The paper reports per-patient exposures in two places. Table 3 gives the median
+daily average AUC (cumulative Bayesian posterior AUC divided by the time on
+study, times 24): 350.22 mg*h/L in serum and 26.56 mg*h/L in CSF. Table 2 gives
+the median observed serum peak (21.51 mg/L) and trough (2.95 mg/L) on 2000 mg.
+Here they are compared with the simulated 2000 mg q8h steady-state day, so
+`auclast` over 72-96 h is a daily AUC.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,    ~matrix, ~auclast, ~cmax, ~cmin,
+  "2000 mg q8h", "Serum", 350.22,   21.51, 2.95,
+  "2000 mg q8h", "CSF",   26.56,    NA,    NA
+)
+
+sim_long <- as.data.frame(nca_coh$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "cmin")) |>
+  dplyr::filter(!(matrix == "CSF" & PPTESTCD != "auclast")) |>
+  dplyr::select(treatment, matrix, id, PPTESTCD, PPORRES)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = sim_long,
+  reference     = published,
+  by            = c("treatment", "matrix"),
+  units         = c(auclast = "mg*h/L", cmax = "mg/L", cmin = "mg/L"),
+  tolerance_pct = 20
+)
+cmp |>
+  dplyr::rename("Regimen" = treatment, "Matrix" = matrix) |>
+  knitr::kable(
+    digits = 2,
+    caption = paste(
+      "Simulated cohort medians (2000 mg q8h, 72-96 h) against Blassmann 2016",
+      "Table 3 (AUC0-24) and Table 2 (observed serum Cmax and Cmin on 2000 mg).",
+      "* differs from the published value by more than 20%."
+    )
+  )
+```
+
+```{r nca-compare-gate}
+med_of <- function(m, p) {
+  v <- sim_long$PPORRES[sim_long$matrix == m & sim_long$PPTESTCD == p]
+  stopifnot(length(v) > 0L)
+  stats::median(v)
+}
+auc_serum_med <- med_of("Serum", "auclast")
+auc_csf_med <- med_of("CSF", "auclast")
+cat(sprintf("Serum AUC24 median %.1f vs 350.22; CSF AUC24 median %.2f vs 26.56\n",
+            auc_serum_med, auc_csf_med))
+# Centre only. The references mix 1000 and 2000 mg patients and the accumulation
+# phase, so the simulated 2000 mg steady state sits somewhat above them.
+stopifnot(
+  abs(auc_serum_med / 350.22 - 1) < 0.25,
+  abs(auc_csf_med / 26.56 - 1) < 0.40
+)
+```
+
+The serum and CSF daily AUC medians agree with Table 3 to within 4%. The Table 3 values are not a like-for-like target, for three reasons.
+They come from patients on both 1000 and 2000 mg. They average over the whole
+time on study, including the first day before the CSF reaches steady state. And
+they are Bayesian posteriors. The simulated serum peak sits above the observed
+median because the observed "peak" was drawn after the end of the infusion, at
+times the paper does not report.
+
+# Assumptions and deviations
+
+- **Non-parametric density approximated by independent log-normals.** Pmetrics
+  NPAG estimates a discrete joint distribution of support points. Table 4
+  publishes only the mean, median and SD of each marginal. The packaged model
+  takes the **mean** as the typical value and sets `omega^2 = log(1 + (SD/mean)^2)`,
+  the same convention as `modellib("Stott_2018_fluconazole")` from the same
+  research group. The means were chosen because they reproduce the approach to
+  steady state of the paper's own simulated CSF curves (Figure 2) and the
+  medians do not (see the table above). Correlations between parameters are not
+  reported, so the etas are independent, and any multimodality in the NPAG
+  density cannot be recovered.
+- **Equation 1, `- kbc * X1`.** As printed, Equation 1 removes drug from the
+  central compartment at `Kbc * X1`, while Equation 3 adds it to the CSF at
+  `Kcb * X1`. The paper calls all four constants "first-order transfer
+  constants connecting the various compartments", and the subscripts denote
+  direction (c = central, b = brain/CSF). So the term in Equation 1 is read
+  as a subscript transposition of `Kcb`, which conserves mass. Taking Equation 1
+  literally would add a net loss of `(Kbc - Kcb) * X1` from the central
+  compartment. With the means this is 0.040 1/h x 10.95 L = 0.44 L/h, about
+  3% of CL, so serum and CSF exposures would be about 3% lower.
+- **Units of the rate constants.** Table 4 gives the transfer constants in
+  "L-1". They are rate constants, so the unit is read as 1/h. This reading is
+  consistent with the Table 3 half-lives, for example median `t1/2cb` 23.10 h,
+  which corresponds to Kcb = 0.030 1/h.
+- **Apparent CSF volume.** VCSF (about 83 L) is not a physiological volume; the
+  paper calls it "merely a scalar that explains the concentration observed in
+  the CSF".
+- **Residual error not published.** The fit weighted observations by the inverse
+  of an assay-variance polynomial and added a fixed lambda, but neither the
+  polynomial coefficients nor lambda is printed. All residual SDs are therefore
+  fixed at 0, so simulated `sim` values equal the individual predictions. This
+  follows `modellib("Stott_2018_fluconazole")`.
+- **Figure 3 not reproducible.** The probabilities of target attainment in
+  Figure 3 are 4 to 32 points higher than this model gives. They are also
+  inconsistent with the paper's own Figure 2, whose median CSF curves sit near
+  1.1 mg/L for 2000 mg q8h against a Figure 3 median trough near 2 mg/L. Pmetrics
+  simulates from a multivariate normal fitted to the support points, not from a
+  log-normal. With CVs of 94-105% on Kcb and Kbc, a normal draw truncated at zero
+  produces many very small Kbc values and therefore very high CSF troughs. That
+  is a plausible source of the heavier upper tail, but it cannot be reproduced
+  without the support points. The model was not tuned toward Figure 3.
+- **Trough timing.** The CSF trough for Figure 3 is read at 96 h, the end of the
+  last simulated dosing interval. The paper does not say at which time it
+  evaluated the trough. The CSF profile is flat after about 48 h (Figure 2), so
+  any interval after the second day gives nearly the same answer.
+- **Errata.** A literature check on 2026-12-25 (Europe PMC) found no published
+  correction, and the article has no supplementary material.

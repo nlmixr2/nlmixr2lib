@@ -8116,6 +8116,8 @@ navbar:
         href: articles/Barreto_2023_meropenem.html
       - text: "Meropenem (Bergen 2017)"
         href: articles/Bergen_2017_meropenem.html
+      - text: "Meropenem (Blassmann 2016)"
+        href: articles/Blassmann_2016_meropenem.html
       - text: "Meropenem (Braune 2018)"
         href: articles/Braune_2018_meropenem.html
       - text: "Meropenem (Briquet 2026)"
@@ -15281,6 +15283,7 @@ articles:
   - articles/Bjornsson_2023_buprenorphine
   - articles/Blackman_2026_methotrexate
   - articles/Blair_2004_raltitrexed
+  - articles/Blassmann_2016_meropenem
   - articles/Blesch_2003_capecitabine
   - articles/Bloomingdale_2021_mab_brain_mpbpk
   - articles/BlussevanOudAlblas_2019_propofol
