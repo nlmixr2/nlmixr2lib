@@ -4112,6 +4112,8 @@ navbar:
         href: articles/Adamiszak_2025_fluconazole.html
       - text: "Fluconazole (Han 2013)"
         href: articles/Han_2013_fluconazole.html
+      - text: "Fluconazole (Hope 2019)"
+        href: articles/Hope_2019_fluconazole.html
       - text: "Fluconazole (Leroux 2018)"
         href: articles/Leroux_2018_fluconazole_micafungin.html
       - text: "Fluconazole (Mackova 2026)"
@@ -4134,6 +4136,8 @@ navbar:
         href: articles/Watt_2015_fluconazole.html
       - text: "Fluconazole (Zhang 2025)"
         href: articles/Zhang_2025_fluconazole.html
+      - text: "Fluconazole mouse (Hope 2019)"
+        href: articles/Hope_2019_fluconazole.html
       - text: "Flucytosine (Stott 2023)"
         href: articles/Stott_2023_flucytosine.html
       - text: "Fludarabine (Ivaturi 2017)"
@@ -12750,6 +12754,7 @@ articles:
   - articles/Hong_2025_datopotamab
   - articles/Hong_2026_datopotamab_exposure_response
   - articles/Hood_2021_medi7836
+  - articles/Hope_2019_fluconazole
   - articles/Hopkins_2015_leflunomide
   - articles/Hopkins_2017_doxycycline
   - articles/Hopkins_2024_amisulpride

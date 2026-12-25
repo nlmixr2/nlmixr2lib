@@ -1,0 +1,468 @@
+---
+title: "Fluconazole resistance in cryptococcal meningitis (Hope 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fluconazole resistance in cryptococcal meningitis (Hope 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+```{r model-load}
+ui <- rxode2::rxode(readModelDb("Hope_2019_fluconazole"))
+ui_mouse <- rxode2::rxode(readModelDb("Hope_2019_fluconazole_mouse"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.1128/mBio.02575-19>
+
+Hope 2019 combines a hollow-fiber infection model, a murine model of
+cryptococcal meningoencephalitis, and a clinical study of fluconazole
+monotherapy in Tanzania to show that fluconazole fails to sterilize the CNS
+because a resistant *Cryptococcus neoformans* subpopulation (chromosome-1
+disomy carrying the *ERG11* target) emerges under drug pressure. Two linked
+PK-PD models are packaged, both fitted by the nonparametric adaptive grid
+(NPAG) algorithm of Pmetrics:
+
+1. **`Hope_2019_fluconazole`** (human) -- a four-compartment PK model (gut,
+   plasma, peripheral, cerebrospinal fluid; Table 3) linked to a
+   two-subpopulation fungal model in CSF (Table 5). The susceptible
+   subpopulation can only decline (growth is not observable when therapy is not
+   withheld); the resistant subpopulation grows logistically and is killed. This
+   is the model behind the headline Monte Carlo simulation (Figure 5).
+2. **`Hope_2019_fluconazole_mouse`** (preclinical) -- the same PK-PD framework
+   fitted to CD1 mice with cerebral fungal burdens (Table 1), where *both*
+   subpopulations grow.
+
+The structural PK equations (Materials and Methods, "PK-PD modeling") are shared
+by both models. Because each model has four residual-error endpoints, every
+observation row in an event table must nominate one through `dvid` (1 = `Cc`);
+rxode2 then returns all outputs (`Cc`, `Ccsf`/`Ccerebrum`, `logtot`, `logres`)
+as columns on every row.
+
+```{r endpoints}
+# Outputs of the human model.
+ui$predDf[, c("cond", "var")]
+```
+
+# Population
+
+The clinical model was fitted to 16 adults (of 17 enrolled; one excluded for a
+single PK sample) with a first episode of cryptococcal meningitis receiving
+fluconazole 800-1200 mg/day as induction monotherapy at Muhimbili National
+Hospital, Dar es Salaam (Hope 2019 Table 2). Ages ranged 19-56 years, 10 of 16
+(62.5%) were female, the median CD4 count was 28 cells/mm3, half had a Glasgow
+coma scale below 15, and the median baseline CSF fungal burden was 11,200 CFU/mL
+(IQR 390-63,000). Eleven patients with more than one CSF fungal-density estimate
+formed the PD substudy (Table 4). The murine model was fitted to cohorts of male
+CD1 mice (~25 g) with disseminated cryptococcosis after intravenous inoculation
+of 6e7 CFU *C. neoformans* H99, dosed 25-250 mg/kg/day by oral gavage from 24 h
+postinoculation (Table 1).
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+Every `ini()` entry in the two model files carries an in-file comment pointing at
+its source location. They are collected here, and the printed constants are
+restated once so that the checks below are driven by numbers transcribed from the
+paper rather than by the models' own variables.
+
+| Equation / parameter | Source location |
+|---|---|
+| `d/dt(central)` etc. (both models) | Materials and Methods, "PK-PD modeling", Eqs 1-4; both central<->peripheral constants print as `Kcp` but Tables 1/3 and the prose give distinct `Kcp`/`Kpc` (see Assumptions) |
+| `Cc`, `Ccsf`/`Ccerebrum` | Eqs 5-6: `Y(1) = X(2)/V`, `Y(2) = X(4)/Vcsf` |
+| `d/dt(fungal_s)`, `d/dt(fungal_r)` (human) | Eqs 7-8 (susceptible kill only; resistant logistic growth + kill) |
+| `logtot`, `logres` | Eqs 9-10: `Y(1) = DLOG10[X(5)+X(6)]`, `Y(2) = DLOG10[X(6)]` |
+| human PK `lka`..`lfdepot` | Table 3 "Mean" column |
+| human PD `lpopmax`..`lic_r` | Table 5 "Mean" column |
+| murine PK/PD `lka`..`lic_r` | Table 1 "Mean" column |
+| residual `propSd`, `propSd_Ccsf` | Materials and Methods, LC-MS/MS interday CV (assay stand-in; not fitted) |
+
+```{r paper-constants}
+paper <- list(
+  # Human PK, Table 3: mean and median of each NPAG marginal
+  ka = c(mean = 4.383, median = 1.031),
+  cl = c(mean = 0.794, median = 0.624), # L/h
+  vc = c(mean = 18.136, median = 10.464), # L
+  kcp = c(mean = 10.341, median = 0.260), # 1/h
+  kpc = c(mean = 15.603, median = 14.915), # 1/h
+  kcs = c(mean = 27.805, median = 27.189), # 1/h
+  ksc = c(mean = 35.756, median = 39.671), # 1/h
+  vcsf = c(mean = 16.293, median = 13.425), # L
+  fdepot = c(mean = 0.903, median = 1.000),
+  # Human PD, Table 5
+  popmax = c(mean = 9066008.322, median = 9986903.386), # CFU/mL
+  kkmax_s = c(mean = 0.101, median = 0.035), # 1/h
+  c50k_s = c(mean = 35.563, median = 37.687), # mg/L
+  hk_s = c(mean = 12.409, median = 13.691),
+  ic_s = c(mean = 89543.363, median = 11218.526), # CFU/mL
+  ic_r = c(mean = 304.542, median = 94.955), # CFU/mL
+  # Clinical results
+  partition_mean = 94.54, # % total-drug CSF:plasma (Results)
+  partition_sd = 29.59,
+  partition_lo = 46.38,
+  partition_hi = 170.97,
+  sterilised_pct = 12.8, # Fig 5, 1200 mg/day, 336 h
+  resistant_detectable_pct = 83.4, # Fig 5
+  fauc_mic_suppress = 305.6, # CSF fAUC:MIC suppressing resistance
+  dose_mg = 1200,
+  ndays = 14L,
+  # Murine, Table 1
+  m_cl = 0.006, m_vc = 0.008, m_kcs = 18.853, m_ksc = 11.872, m_vcns = 0.024,
+  m_dose_mgkg = 250, m_wt_g = 25
+)
+```
+
+# Deterministic structural checks (human model)
+
+These use the typical-value model (`zeroRe()`) and compare it against arithmetic
+carried out independently from the printed constants. They are deterministic and
+are asserted tightly.
+
+```{r typical-model}
+ui_typ <- rxode2::zeroRe(ui)
+
+make_events <- function(dose_mg, cmt, n_id = 1L, ndays = paper$ndays,
+                        tgrid = seq(0, 24 * paper$ndays, by = 0.1)) {
+  ids <- seq_len(n_id)
+  dose <- tidyr::crossing(id = ids, time = 24 * (seq_len(ndays) - 1)) |>
+    mutate(evid = 1L, cmt = cmt, amt = dose_mg, dvid = NA_integer_)
+  obs <- tidyr::crossing(id = ids, time = tgrid) |>
+    mutate(evid = 0L, cmt = NA_character_, amt = NA_real_, dvid = 1L)
+  bind_rows(dose, obs) |>
+    arrange(id, time, desc(evid)) |>
+    as.data.frame()
+}
+
+ev_typ <- make_events(paper$dose_mg, "depot")
+sim_typ <- rxode2::rxSolve(ui_typ, events = ev_typ, returnType = "data.frame")
+
+# The explicit four-compartment ODE must be kept, not converted to linCmt().
+stopifnot(
+  is.null(ui$linCmt),
+  all(c("central", "peripheral1", "csf", "fungal_s", "fungal_r") %in% names(sim_typ))
+)
+```
+
+## Steady-state CSF partitioning
+
+At steady state the CSF compartment is in flux balance, `Kcs * X(2) = Ksc * X(4)`,
+so the CSF:plasma concentration ratio is `(Kcs/Ksc) * (Vc/Vcsf)`, independent of
+dose and clearance. This is a direct algebraic consequence of Eqs 2-6 and a
+strong check on the four rate constants and two volumes at once.
+
+```{r partition}
+part_closed <- with(paper, (kcs[["mean"]] / ksc[["mean"]]) * (vc[["mean"]] / vcsf[["mean"]]))
+
+# Trough-to-trough on the last full day, where the system is at steady state.
+ss <- sim_typ |> filter(time >= 24 * (paper$ndays - 1), time <= 24 * paper$ndays)
+part_sim <- sum(ss$Ccsf) / sum(ss$Cc)
+
+tibble(
+  Quantity = c("Closed form (Kcs/Ksc)(Vc/Vcsf)", "Simulated SS AUC ratio", "Reported patient mean"),
+  "CSF:plasma partitioning (%)" = 100 * c(part_closed, part_sim, paper$partition_mean / 100)
+) |>
+  knitr::kable(digits = 1, caption = "Total-drug CSF:plasma partitioning. Reported mean 94.5% (range 46.4-171.0%).")
+
+# Solver must reproduce the algebra; and the typical value must sit inside the
+# reported patient range.
+stopifnot(
+  abs(part_sim - part_closed) / part_closed < 0.02,
+  100 * part_sim > paper$partition_lo, 100 * part_sim < paper$partition_hi
+)
+```
+
+## Steady-state plasma exposure against dose / clearance
+
+At steady state the plasma AUC over one dosing interval equals `F * Dose / CL`
+(mass balance: everything absorbed is cleared). This ties the absorption,
+disposition and observation blocks to a single number.
+
+```{r ss-auc}
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+auc_ss <- trap(ss$time, ss$Cc)
+auc_massbal <- with(paper, fdepot[["mean"]] * dose_mg / cl[["mean"]])
+
+tibble(
+  Quantity = c("Simulated AUC0-24 at steady state", "F * Dose / CL"),
+  "mg*h/L" = c(auc_ss, auc_massbal)
+) |>
+  knitr::kable(digits = 1)
+
+stopifnot(abs(auc_ss - auc_massbal) / auc_massbal < 0.02)
+```
+
+## Susceptible subpopulation against the integrated kill equation
+
+Equation 7 is linear in the susceptible density `X(5)`, so its solution is
+`X(5)(t) = IC_s * exp(-integral of kill_s)`, where
+`kill_s = kkmax_s * Ccsf^Hk_s / (C50k_s^Hk_s + Ccsf^Hk_s)` and `Ccsf` is the
+typical CSF concentration. The reference below is built from the printed Table 5
+constants and the simulated `Ccsf`, independent of the `fungal_s` state.
+
+```{r kill-susceptible}
+cs <- pmax(sim_typ$Ccsf, 0)
+ks <- with(paper, kkmax_s[["mean"]] * cs^hk_s[["mean"]] /
+  (c50k_s[["mean"]]^hk_s[["mean"]] + cs^hk_s[["mean"]]))
+cum <- c(0, cumsum(diff(sim_typ$time) * (head(ks, -1) + tail(ks, -1)) / 2))
+fs_ref <- paper$ic_s[["mean"]] * exp(-cum)
+
+# Trapezoid quadrature against the ODE on a 0.1 h grid: solver error only.
+stopifnot(max(abs(log10(fs_ref) - log10(sim_typ$fungal_s))) < 1e-2)
+max(abs(log10(fs_ref) - log10(sim_typ$fungal_s)))
+```
+
+## Fungal time course for the typical patient (Figure 5 median)
+
+The typical-value run reproduces the paper's central finding: at 1200 mg/day the
+total CSF fungal density declines only slightly over 14 days, because a resistant
+subpopulation persists even as the susceptible one is killed.
+
+```{r typical-pd}
+pd_typ <- sim_typ |>
+  filter(time %in% seq(0, 24 * paper$ndays, by = 2)) |>
+  select(time, logtot, logres) |>
+  tidyr::pivot_longer(c(logtot, logres), names_to = "population", values_to = "log10cfu") |>
+  mutate(population = recode(population, logtot = "Total", logres = "Resistant"))
+
+ggplot(pd_typ, aes(time, log10cfu, colour = population)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 1, linetype = 3) +
+  labs(
+    x = "Time (h)", y = "log10 CFU/mL CSF", colour = NULL,
+    caption = "Typical patient, fluconazole 1200 mg/day. Replicates the median trajectory of Figure 5 (dotted line: sterilisation threshold, log10 CFU = 1)."
+  ) +
+  theme_bw()
+
+logtot_end <- tail(sim_typ$logtot, 1)
+logres_end <- tail(sim_typ$logres, 1)
+# Structural: the typical patient is NOT sterilised and retains resistance, and
+# the total falls by less than ~4 log over the course (the paper's "minor
+# decline"). A mis-scaled kill rate or initial density would blow these.
+stopifnot(
+  logtot_end > 1,
+  logres_end > 0,
+  sim_typ$logtot[1] - logtot_end < 4
+)
+```
+
+# Virtual cohort and the Monte Carlo simulation (Figure 5)
+
+Hope 2019 simulated 1200 mg/day in a larger population and reported that only
+12.8% of patients achieved CSF sterilisation (log10 CFU < 1) at 14 days while
+resistant colonies remained detectable (log10 CFU > 1) in 83.4%. The cohort
+below applies the packaged IIV (independent log-normal marginals; see
+Assumptions) to 200 subjects.
+
+```{r cohort}
+# set.seed() seeds R's RNG; rxode2's eta sampler is partitioned per solver
+# thread, so the drawn cohort can differ across machines. Every assertion below
+# is on a broad fraction, not an extreme.
+set.seed(20191203)
+rxode2::rxSetSeed(20191203)
+n_sub <- 200L
+
+ev_cohort <- make_events(paper$dose_mg, "depot", n_id = n_sub,
+  tgrid = c(seq(0, 24, by = 1), seq(26, 24 * paper$ndays, by = 2)))
+ev_cohort$treatment <- "1200 mg q24h"
+
+sim <- rxode2::rxSolve(ui, events = ev_cohort, keep = "treatment", returnType = "data.frame")
+
+end <- sim |> filter(abs(time - 24 * paper$ndays) < 1e-6)
+sterilised <- mean(end$logtot < 1, na.rm = TRUE)
+resistant_detectable <- mean(end$logres > 1, na.rm = TRUE)
+
+tibble(
+  Quantity = c("Sterilised at 14 days (log10 CFU < 1)", "Resistant detectable (log10 CFU > 1)"),
+  "Hope 2019 (%)" = c(paper$sterilised_pct, paper$resistant_detectable_pct),
+  "Simulated (%)" = 100 * c(sterilised, resistant_detectable)
+) |>
+  knitr::kable(digits = 1, caption = "End of 14-day induction, 1200 mg/day. Simulated fractions approximate the published values; the NPAG support-point distribution is not public (see Assumptions).")
+
+# The paper's qualitative conclusion must hold: most patients are NOT sterilised
+# and resistance persists widely. Loose bounds, robust to the cohort draw.
+stopifnot(sterilised < 0.40, resistant_detectable > 0.40)
+```
+
+```{r figure-5}
+pct <- sim |>
+  filter(time > 0) |>
+  group_by(time) |>
+  summarise(
+    p05 = quantile(logtot, 0.05), p50 = quantile(logtot, 0.50),
+    p95 = quantile(logtot, 0.95), .groups = "drop"
+  )
+
+ggplot(pct, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "grey80") +
+  geom_line(aes(y = p50), linewidth = 1) +
+  geom_hline(yintercept = 1, linetype = 3) +
+  labs(
+    x = "Time (h)", y = "log10 total CFU/mL CSF",
+    caption = "Replicates Figure 5A of Hope 2019: 5th-95th percentile band and median of the total fungal burden, 1200 mg/day (dotted line: log10 CFU = 1)."
+  ) +
+  theme_bw()
+```
+
+## Plasma exposure with PKNCA
+
+PKNCA computes each simulated patient's steady-state plasma AUC over the last
+dosing interval; the median is compared against `F * Dose / CL`.
+
+```{r pknca}
+tau <- 24
+t0 <- 24 * (paper$ndays - 1)
+conc_df <- sim |>
+  filter(!is.na(Cc), time >= t0) |>
+  mutate(tad = time - t0) |>
+  select(id, tad, Cc, treatment)
+dose_df <- ev_cohort |>
+  filter(evid == 1, time == t0) |>
+  mutate(tad = 0) |>
+  select(id, tad, amt, treatment)
+
+o_conc <- PKNCA::PKNCAconc(conc_df, Cc ~ tad | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ tad | treatment + id)
+intervals <- data.frame(start = 0, end = tau, auclast = TRUE, cmax = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+
+auc_sub <- as.data.frame(nca$result) |>
+  filter(PPTESTCD == "auclast")
+stopifnot(nrow(auc_sub) == n_sub, !anyNA(auc_sub$PPORRES))
+
+reference <- data.frame(
+  treatment = "1200 mg q24h",
+  auclast = with(paper, fdepot[["mean"]] * dose_mg / cl[["mean"]])
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca,
+  reference = reference,
+  by = "treatment",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 25
+)
+knitr::kable(cmp, caption = "Median steady-state plasma AUC0-24 against F * Dose / CL (1365 mg*h/L).")
+
+# Centre only: a mis-scaled clearance or bioavailability moves this by tens of
+# percent.
+stopifnot(abs(median(auc_sub$PPORRES) - reference$auclast) / reference$auclast < 0.25)
+```
+
+# Murine model (Table 1)
+
+The murine model shares the PK-PD framework but fits cerebral fungal burdens in
+CD1 mice, where *both* subpopulations grow (Table 1 reports `Kgmax_s`). Its PD
+ODEs are not printed, so both subpopulations are given logistic growth sharing
+the carrying capacity `popmax` with the clinical sigmoidal-kill form (see
+Assumptions). A 25 g mouse at 250 mg/kg/day receives 6.25 mg once daily by
+gavage.
+
+```{r mouse}
+ui_mouse_typ <- rxode2::zeroRe(ui_mouse)
+dose_mg_mouse <- paper$m_dose_mgkg * paper$m_wt_g / 1000 # 6.25 mg
+ev_m <- make_events(dose_mg_mouse, "depot", ndays = 10L,
+  tgrid = seq(0, 240, by = 0.5))
+# make_events dosed 14 days; restrict to the first 10 for the mouse course.
+ev_m <- ev_m |> filter(!(evid == 1 & time >= 240))
+sim_m <- rxode2::rxSolve(ui_mouse_typ, events = ev_m, returnType = "data.frame")
+
+# Cerebrum:plasma partitioning closed form, as for the human CSF compartment.
+part_m_closed <- with(paper, (m_kcs / m_ksc) * (m_vc / m_vcns))
+ss_m <- sim_m |> filter(time >= 24, time <= 48)
+part_m_sim <- sum(ss_m$Ccerebrum) / sum(ss_m$Cc)
+stopifnot(abs(part_m_sim - part_m_closed) / part_m_closed < 0.05)
+
+sim_m |>
+  filter(time %in% seq(0, 240, by = 2)) |>
+  select(time, Total = logtot, Resistant = logres) |>
+  tidyr::pivot_longer(c(Total, Resistant), names_to = "population", values_to = "log10cfu") |>
+  ggplot(aes(time, log10cfu, colour = population)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (h)", y = "log10 CFU/g cerebrum", colour = NULL,
+    caption = "Murine typical-value time course at 250 mg/kg/day. Qualitatively reproduces Figure 3D (cerebral burden reduced under therapy with late resistant dynamics)."
+  ) +
+  theme_bw()
+
+cat(sprintf("Murine cerebrum:plasma partitioning: closed form %.1f%%, simulated %.1f%%\n",
+            100 * part_m_closed, 100 * part_m_sim))
+stopifnot(!anyNA(sim_m$Cc), !anyNA(sim_m$logtot))
+```
+
+# Assumptions and deviations
+
+* **Printed PK equations corrected.** Equations 2-3 render both
+  central<->peripheral rate constants as `Kcp`
+  (`XP(2) = ... - Kcp X(2) + Kcp X(3) ...`, `XP(3) = Kcp X(2) - Kcp X(3)`). As
+  printed, mass is not conserved. Table 1, Table 3 and the prose both name two
+  distinct constants (`Kcp` central->peripheral, `Kpc` peripheral->central), so
+  the packaged models use the mass-balanced form with `Kpc` on the return terms.
+  The same typesetting slip and the same correction appear in the sibling
+  `Le_2019_amphotericinB_deoxycholate` model from this group.
+* **Growth/kill rate units.** Tables 1 and 5 label `Kgmax`, `kkmax` as
+  "log10 CFU/(ml or g)/h", but Equations 7-8 multiply them directly by the CFU
+  state, which makes them natural-scale first-order rate constants (1/h). This is
+  the same labelling convention documented for the sibling Le 2019 model and is
+  how the equations are encoded here.
+* **Typical values are the NPAG means.** Pmetrics reports the mean, median and
+  SD of each parameter's nonparametric marginal. The means are packaged as the
+  typical values, following the same group's `Le_2019_amphotericinB_deoxycholate`
+  model; the medians are recorded in each parameter comment. The paper's own text
+  notes that the *median* Bayesian posteriors described individual patients well,
+  so means and medians are both defensible; several marginals are strongly skewed
+  (e.g. human `Kcp` mean 10.3 vs median 0.26), and the choice affects the cohort
+  spread more than the typical trajectory.
+* **Inter-individual variability.** Each NPAG marginal is approximated by an
+  independent log-normal with the reported coefficient of variation,
+  `omega^2 = log(1 + (SD/mean)^2)`, carrying the mean as the log-normal median.
+  The support-point joint distribution and its correlations are not published, so
+  the cohort fractions (20.5% sterilised, 71% resistant detectable here) only
+  approximate the paper's 12.8% and 83.4%, which came from its exact 100x100
+  nonparametric Monte Carlo (Materials and Methods, "Monte Carlo simulations").
+* **Residual error.** Hope 2019 publishes no residual-error magnitude (only
+  observed-vs-predicted r2 of 0.58 plasma and 0.77 CSF). The two PK proportional
+  SDs are set to the LC-MS/MS interday imprecision reported in Materials and
+  Methods (6.7% plasma, 5.3% CSF) as assay stand-ins enabling stochastic
+  simulation, not fitted residuals; the PD additive SDs (on the log10 density
+  scale) are fixed at zero.
+* **Murine PD structure inferred.** The paper prints the PD ODEs only for the
+  clinical model. Table 1 reports a susceptible growth rate `Kgmax_s` as well as
+  the resistant one, so the murine model gives both subpopulations logistic
+  growth against the single shared carrying capacity `popmax` (the "maximum
+  theoretical fungal density"), keeping the clinical sigmoidal-kill form. The
+  murine typical-value trajectory is therefore a reconstruction; it is shown
+  qualitatively and not asserted against digitised figure values.
+* **Dosing route and bioavailability.** Clinical fluconazole was given orally or
+  intravenously; the model estimates oral bioavailability `F` (Table 3), applied
+  to the gut `depot` compartment. An intravenous dose is given directly into
+  `central` (F = 1). The murine PK parameters are apparent (`SCL/F`, `V/F`,
+  `Vcns/f`) because bioavailability is not identifiable from oral-only data, so no
+  explicit `F` is applied there.
+* **Compartment for the murine CNS.** The human CSF compartment is the canonical
+  `csf`; the murine model measured whole-cerebrum homogenate, so its CNS
+  compartment is named `cerebrum` (declared as a paper-specific compartment) with
+  the fungal density in CFU/g.
+* **Not packaged.** The hollow-fiber infection model (Figure 2) was a
+  concentration-controlled in vitro system used to delineate the full
+  exposure-response surface, not a fitted population model, and is not packaged.
+  The whole-genome-sequencing / aneuploidy analyses and the inverted-U
+  resistance relationship are mechanistic findings, not part of the PK-PD model.
+* **Literature check.** No erratum or correction to Hope 2019 was found in
+  Europe PMC (checked 2026-12-25); the supplementary material is two figures
+  (S1, S2) with no additional parameter values or equations.
+```
