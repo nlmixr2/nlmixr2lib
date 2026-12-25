@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gutierrez 2012 doxycycline IV, oral and long-acting SC ([doi:10.1186/1751-0147-54-35](https://doi.org/10.1186/1751-0147-54-35)) -- healthy mongrel dogs.
+- Add Ortega 2013 gamma-secretase inhibitor secretase-network QSP (DAPT, DPH-111122, semagacestat) ([doi:10.1074/jbc.M112.419135](https://doi.org/10.1074/jbc.M112.419135)) -- HEK APPwt / APPswe and SH-SY5Y cells in vitro, and healthy Japanese volunteers given single oral semagacestat doses.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

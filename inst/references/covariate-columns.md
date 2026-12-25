@@ -11426,16 +11426,35 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Example models:** `Yu_2025_doxorubicin_trastuzumab_ac16.R`, `Yu_2025_doxorubicin_trastuzumab_bnp_ac16.R`.
 - **Notes:** Specific scope because the value is bound to trastuzumab and to the in-vitro culture design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM siblings `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`). The paper reports the levels in uM (25 uM, 12.5 uM, 13.3 / 23 / 28.4 uM); multiply by 1000 for this column.
 
-### CONC_VEMURAFENIB_UM (**canonical for in-vitro vemurafenib concentration applied to a melanoma cell culture**)
-- **Description:** Vemurafenib concentration applied to the culture medium of an in-vitro melanoma cell-population experiment, supplied as an exogenous covariate (the control input `u(t)` of the founding paper). Usually constant from time 0, but may change over time to describe a switched or continuously varied exposure. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
-- **Units:** uM
+### CONC_DAPT_NM (**canonical for static in-vitro DAPT concentration driving a gamma-secretase inhibition model**)
+- **Description:** Applied (time-invariant) concentration of the gamma-secretase inhibitor DAPT in the medium of an in-vitro cell culture, supplied as an exogenous covariate that inhibits gamma-secretase cleavage of the APP C-terminal fragments C83 and C99. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+- **Units:** nM
 - **Type:** continuous
 - **Scope:** specific
-- **Reference category:** n/a -- selects the growth, drug-induced death and resistance-induction rates by piecewise-linear interpolation in log10(concentration) between the fitted concentrations 0.032, 0.32 and 3.2 uM; values outside that interval are held at the nearest end, so a drug-free control is not represented. Founding experiment: 0.032, 0.1, 0.32, 1 and 3.2 uM.
-- **Source aliases:**
-  - `u` -- Gevertz 2025 Methods Eqs 10-14 and 19 (applied dosage `u(t)`; `u_tilde = log10(u)` in the optimal-control code).
-- **Example models:** `Gevertz_2025_vemurafenib_invitro.R` (COLO858 BRAF V600E melanoma cells, two-population drug-induced-resistance model).
-- **Notes:** Specific scope because the value is bound to vemurafenib and to the in-vitro culture design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (uM siblings `CONC_OXA_UM`, `CONC_SN38_UM`, `CONC_BAI_UM`).
+- **Reference category:** n/a -- enters the mixed-inhibition gamma-secretase rate laws `Vm / (1 + X/Kic)` and `(1 + X/Kiu) / (1 + X/Kic)` of Ortega 2013 Table 2 as `X`; set to 0 for the drug-free control incubation that defines the A-beta reference level.
+- **Source aliases:** none -- Ortega 2013 writes the inhibitor concentration as `X`.
+- **Example models:** `Ortega_2013_dapt_hekappwt_invitro.R`, `Ortega_2013_dapt_hekappswe_invitro.R` (HEK293 cells expressing wild-type or Swedish-mutant APP; 0.05-3000 nM).
+- **Notes:** Specific scope because the value is bound to DAPT and to the in-vitro culture design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM siblings `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`, `CONC_DPH111122_NM`, `CONC_SEMAGACESTAT_NM`).
+
+### CONC_DPH111122_NM (**canonical for static in-vitro DPH-111122 concentration driving a gamma-secretase inhibition model**)
+- **Description:** Applied (time-invariant) concentration of the gamma-secretase inhibitor DPH-111122 in the medium of an in-vitro cell culture, supplied as an exogenous covariate that inhibits gamma-secretase cleavage of the APP C-terminal fragments C83 and C99. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+- **Units:** nM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the mixed-inhibition gamma-secretase rate laws of Ortega 2013 Table 2 as `X`; set to 0 for the drug-free control incubation.
+- **Source aliases:** none -- Ortega 2013 writes the inhibitor concentration as `X`.
+- **Example models:** `Ortega_2013_dph111122_hekappwt_invitro.R`, `Ortega_2013_dph111122_hekappswe_invitro.R` (HEK293 cells expressing wild-type or Swedish-mutant APP; 0.05-1000 nM).
+- **Notes:** Specific scope because the value is bound to DPH-111122 and to the in-vitro culture design. The drug token drops the hyphen of the compound code. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM sibling `CONC_DAPT_NM`).
+
+### CONC_SEMAGACESTAT_NM (**canonical for static in-vitro semagacestat concentration driving a gamma-secretase inhibition model**)
+- **Description:** Applied (time-invariant) concentration of the gamma-secretase inhibitor semagacestat (LY450139) in the medium of an in-vitro cell culture, supplied as an exogenous covariate that inhibits gamma-secretase cleavage of the APP C-terminal fragments C83 and C99. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+- **Units:** nM
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the competitive gamma-secretase rate laws of Ortega 2013 Table 2 (uncompetitive constants reported as 'Large') as `X`; set to 0 for the drug-free control incubation.
+- **Source aliases:** none -- Ortega 2013 writes the inhibitor concentration as `X`.
+- **Example models:** `Ortega_2013_semagacestat_shsy5y_invitro.R` (SH-SY5Y cells expressing wild-type APP; 0.1-330 nM).
+- **Notes:** Specific scope because the value is bound to semagacestat and to the in-vitro culture design. The in-vivo sibling `Ortega_2013_semagacestat_qsp.R` derives the inhibitor concentration from the plasma state instead. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM sibling `CONC_DAPT_NM`).
 
 ### CONC_ROMIDEPSIN_NGML (**canonical for static in-vitro romidepsin concentration applied to a cell culture**)
 - **Description:** Romidepsin concentration applied to the medium of an in-vitro cell culture and held constant over the incubation, supplied as an exogenous covariate that drives a static concentration-response curve. Applied experimental concentration in the in-vitro matrix; distinct from the `CP_<drug>` plasma PD-driver family.
