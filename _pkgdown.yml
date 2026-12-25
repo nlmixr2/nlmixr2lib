@@ -7420,8 +7420,8 @@ navbar:
         href: articles/Zhang_2022_linezolid.html
       - text: "Linezolid (Zhang 2026)"
         href: articles/Zhang_2026_linezolid.html
-      - text: "Linezolid anemia (Brooks 2024)"
-        href: articles/Brooks_2024_linezolid_anemia.html
+      - text: "Linezolid (Zoller 2014)"
+        href: articles/Zoller_2014_linezolid.html
       - text: "Linezolid cns pbpk (Litjens 2023)"
         href: articles/Litjens_2023_linezolid_tuberculous_meningitis.html
       - text: "Linezolid combination (Strydom 2024)"
@@ -19322,6 +19322,7 @@ articles:
   - articles/Zingmark_2003_clomethiazole
   - articles/Zitzmann_2026_bemnifosbuvir
   - articles/Zitzmann_2026_bemnifosbuvir_ruzasvir
+  - articles/Zoller_2014_linezolid
   - articles/Zou_2012_MI_219
   - articles/Zou_2020_leuprorelin
   - articles/Zou_2022_bedaquiline

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Markovetz 2014 mucociliary clearance and liquid absorption of inhaled radiolabelled probes ([doi:10.1371/journal.pone.0111972](https://doi.org/10.1371/journal.pone.0111972)) -- adults and children with cystic fibrosis and non-CF controls.
+- Add Zoller 2014 linezolid ([doi:10.1186/cc13984](https://doi.org/10.1186/cc13984)) -- critically ill adult ICU patients with suspected severe infection.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
