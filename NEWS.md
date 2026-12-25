@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Veal 2016 cyclophosphamide ([doi:10.1016/j.ejca.2015.12.007](https://doi.org/10.1016/j.ejca.2015.12.007)) -- children with B-cell non-Hodgkin's lymphoma.
+- Add Webb 2016 azilsartan ([doi:10.1007/s00228-015-1987-8](https://doi.org/10.1007/s00228-015-1987-8)) -- hypertensive children and adolescents aged 4-16 years and healthy adults.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
