@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Qiu 2019 PF-06751979 CSF amyloid-beta indirect-response PD model ([doi:10.3233/JAD-190228](https://doi.org/10.3233/JAD-190228)) -- healthy adults and healthy older subjects.
+- Add Khatri 2019 risankizumab ([doi:10.1002/jcph.1473](https://doi.org/10.1002/jcph.1473)) -- healthy white, Japanese and Chinese adults and patients with plaque, generalized pustular or erythrodermic psoriasis (global and Japanese studies).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
