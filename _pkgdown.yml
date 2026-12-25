@@ -1876,12 +1876,8 @@ navbar:
         href: articles/ElMessaoudi_2024_bulevirtide.html
       - text: "Bumetanide pbpk (Gu 2025)"
         href: articles/Gu_2025_heart_failure_pbpk.html
-      - text: "Bupivacaine (Sessler 2025)"
-        href: articles/Sessler_2025_bupivacaine.html
-      - text: "Bupivacaine motor block (Sessler 2025)"
-        href: articles/Sessler_2025_bupivacaine.html
-      - text: "Bupivacaine sensory block (Sessler 2025)"
-        href: articles/Sessler_2025_bupivacaine.html
+      - text: "Bupivacaine (FDA 1996)"
+        href: articles/FDA_1996_ropivacaine_bupivacaine.html
       - text: "Buprenorphine (Bjornsson 2023)"
         href: articles/Bjornsson_2023_buprenorphine.html
       - text: "Buprenorphine (Gu 2023)"
@@ -11222,6 +11218,8 @@ navbar:
         href: articles/Kaikousidis_2024_ropinirole.html
       - text: "Ropinirole misspecified (Kaikousidis 2024)"
         href: articles/Kaikousidis_2024_ropinirole.html
+      - text: "Ropivacaine (FDA 1996)"
+        href: articles/FDA_1996_ropivacaine_bupivacaine.html
       - text: "Ropivacaine (Ling 2025)"
         href: articles/Ling_2025_ropivacaine.html
       - text: "Ropivacaine (Ollier 2015)"
@@ -15377,7 +15375,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
-  - articles/FDA_2008_triamcinoloneAcetonide
+  - articles/FDA_1996_ropivacaine_bupivacaine
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faelens_2022_tacrolimus
