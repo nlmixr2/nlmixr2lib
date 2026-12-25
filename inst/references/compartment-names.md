@@ -6241,6 +6241,34 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Example models:** `Liu_2016_histamine.R` (founding example; direct-response fractional Emax model of the histamine iontophoresis laser-Doppler response in children with asthma).
 - **Notes:** Holds a laser-Doppler perfusion flux in arbitrary units, not a drug concentration, so parameter and residual labels use the `unitless` slot (arbitrary assay units). Single-output residual error uses the bare `addSd` (`addSd_flux` when multi-output).
 
+### prob_jiaacr30 (**canonical landmark JIAACR30 responder probability output**)
+- **Type:** compartment
+- **Role:** Cumulative probability (0..1) that a pediatric patient with polyarticular juvenile idiopathic arthritis (pJIA) meets the American College of Rheumatology Pediatric 30% improvement criteria (ACR Pedi 30 / JIAACR30) at a landmark assessment (Month 4 / Day 113) in a static exposure-response proportional-odds model.
+- **Source aliases:** `P(JIAACR30)` (FDA BLA 125118 SUPPL-211, Appendix 2 Section 2.2.3, pp. 41-42).
+- **Example models:** `FDA_2017_abatacept_jiaacr.R` (abatacept in pJIA ages 6-17 years; four-threshold proportional-odds logit model driven by `log(CTROUGH / 20.23 ug/mL)` at Month 4).
+- **Notes:** Distinct from adult `prob_acr20` / `prob_acr50` / `prob_acr70` because pediatric JIA uses the ACR Pediatric core set and starts at the 30% threshold (JIAACR30, 50, 70, 100). A probability, not a measured score; carries a placeholder additive residual because the source likelihood is ordered-categorical (multinomial).
+
+### prob_jiaacr50 (**canonical landmark JIAACR50 responder probability output**)
+- **Type:** compartment
+- **Role:** Cumulative probability (0..1) that a pediatric patient with pJIA meets the ACR Pediatric 50% improvement criteria (JIAACR50) at a landmark assessment in a static exposure-response proportional-odds model.
+- **Source aliases:** `P(JIAACR50)` (FDA BLA 125118 SUPPL-211, Appendix 2 Section 2.2.3, pp. 41-42).
+- **Example models:** `FDA_2017_abatacept_jiaacr.R` (see `prob_jiaacr30`).
+- **Notes:** See `prob_jiaacr30`.
+
+### prob_jiaacr70 (**canonical landmark JIAACR70 responder probability output**)
+- **Type:** compartment
+- **Role:** Cumulative probability (0..1) that a pediatric patient with pJIA meets the ACR Pediatric 70% improvement criteria (JIAACR70) at a landmark assessment in a static exposure-response proportional-odds model.
+- **Source aliases:** `P(JIAACR70)` (FDA BLA 125118 SUPPL-211, Appendix 2 Section 2.2.3, pp. 41-42).
+- **Example models:** `FDA_2017_abatacept_jiaacr.R` (see `prob_jiaacr30`).
+- **Notes:** See `prob_jiaacr30`.
+
+### prob_jiaacr100 (**canonical landmark JIAACR100 responder probability output**)
+- **Type:** compartment
+- **Role:** Cumulative probability (0..1) that a pediatric patient with pJIA meets the ACR Pediatric 100% improvement criteria (JIAACR100) at a landmark assessment in a static exposure-response proportional-odds model.
+- **Source aliases:** `P(JIAACR100)` (FDA BLA 125118 SUPPL-211, Appendix 2 Section 2.2.3, pp. 41-42).
+- **Example models:** `FDA_2017_abatacept_jiaacr.R` (see `prob_jiaacr30`).
+- **Notes:** See `prob_jiaacr30`.
+
 ## Adaptive-resistance bacterial states
 
 ### aron (**canonical adaptive-resistance on state**)
