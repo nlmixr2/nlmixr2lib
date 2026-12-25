@@ -2340,8 +2340,8 @@ navbar:
         href: articles/Santavy_2022_cefazolin.html
       - text: "Cefazolin (Schmitz 2021)"
         href: articles/Schmitz_2021_cefazolin.html
-      - text: "Cefazolin (Srivastava 2021)"
-        href: articles/Srivastava_2021_cefazolin.html
+      - text: "Cefazolin (So 2014)"
+        href: articles/So_2014_cefazolin.html
       - text: "Cefazolin (Wassef 2026)"
         href: articles/Wassef_2026_cefazolin.html
       - text: "Cefazolin avibactam static (Srivastava 2021)"
@@ -18272,6 +18272,7 @@ articles:
   - articles/Snelder_2020_ASP8232
   - articles/Snelder_2020_finerenone
   - articles/Snowden_2018_pbpk_chemotaxis_reduction
+  - articles/So_2014_cefazolin
   - articles/Soehoel_2022_tralokinumab
   - articles/Soeorg_2026_meropenem_colistin_polymyxinB
   - articles/Soheili_2026_glucosamine
