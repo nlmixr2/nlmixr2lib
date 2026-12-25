@@ -3842,3 +3842,81 @@ test_that("a residual error with an unregistered level is reported", {
   expect_equal(res$name[res$category == "parameter_naming"], "propSd_m1_iv")
 })
 # nolint end
+
+test_that("a model may cite several sources", {
+  # A model whose analysis is reported twice -- a journal paper and the FDA
+  # review of the same fit -- carries both citations, each its own element.
+  two_refs <- function() {
+    description <- "A"
+    reference <- c("Author A. Paper. J Pharmacokinet 2020;1:1-9.", "FDA. Review of NDA 000000.")
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("a")
+      lvc <- 1; label("b")
+      propSd <- 0.1; label("d")
+    })
+    model({
+      cl <- exp(lcl)
+      vc <- exp(lvc)
+      d/dt(central) <- -(cl / vc) * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  ui <- rxode2::rxode2(two_refs)
+  # rxode2 keeps the vector whole: an article renders every citation it holds.
+  expect_equal(
+    as.list(ui$meta)$reference,
+    c("Author A. Paper. J Pharmacokinet 2020;1:1-9.", "FDA. Review of NDA 000000.")
+  )
+  res <- suppressWarnings(checkModelConventions(two_refs, verbose = FALSE))
+  expect_equal(nrow(res[res$name == "reference", ]), 0L)
+
+  # An empty element is a citation that was never filled in.
+  one_blank <- function() {
+    description <- "A"
+    reference <- c("Author A. Paper. J Pharmacokinet 2020;1:1-9.", "")
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("a")
+      lvc <- 1; label("b")
+      propSd <- 0.1; label("d")
+    })
+    model({
+      cl <- exp(lcl)
+      vc <- exp(lvc)
+      d/dt(central) <- -(cl / vc) * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  blank_rows <- suppressWarnings(checkModelConventions(one_blank, verbose = FALSE))
+  blank_rows <- blank_rows[blank_rows$name == "reference", ]
+  expect_equal(nrow(blank_rows), 1L)
+  expect_equal(blank_rows$severity, "error")
+  expect_match(blank_rows$message, "missing or empty")
+
+  # The same source listed twice is a copy-paste, not a second source.
+  same_twice <- function() {
+    description <- "A"
+    reference <- c("Author A. Paper. J Pharmacokinet 2020;1:1-9.", "Author A. Paper. J Pharmacokinet 2020;1:1-9.")
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("a")
+      lvc <- 1; label("b")
+      propSd <- 0.1; label("d")
+    })
+    model({
+      cl <- exp(lcl)
+      vc <- exp(lvc)
+      d/dt(central) <- -(cl / vc) * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  dup_rows <- suppressWarnings(checkModelConventions(same_twice, verbose = FALSE))
+  dup_rows <- dup_rows[dup_rows$name == "reference", ]
+  expect_equal(nrow(dup_rows), 1L)
+  expect_equal(dup_rows$severity, "error")
+  expect_match(dup_rows$message, "same citation twice")
+})

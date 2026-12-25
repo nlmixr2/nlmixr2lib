@@ -230,6 +230,13 @@ Files in a model library should have the following characteristics:
 * If the model has a literature reference associated with it, then the second
   line of inside the function should have the reference, for example,
   `reference <- "Richard Hooijmaijers, Matthew Fidler, William S. Denney (2022).  nlmixr2lib: A Model Library for 'nlmixr2'.  https://nlmixr2.github.io/nlmixr2lib/"`
+* One analysis is sometimes reported in two places: a journal article and the
+  FDA review of the same fit, or a paper and the thesis it came from. Such a
+  model cites both, as a character vector with one citation per element and the
+  source the values were read from first:
+  `reference <- c("<paper citation>", "FDA CDER. <product> NDA <number> approval package: Clinical Pharmacology and Biopharmaceutics Review. <url>")`.
+  The same citation must not appear twice; `checkModelConventions()` reports
+  both an empty element and a repeat as an error.
 * If it would be helpful to give the user some information about the model on
   load, it can be added as meta-data as a `"message"` attribute to the model.
   Note that in that case, you must give the function name as the last line of

@@ -243,7 +243,11 @@ checkModelConventions <- function(model, verbose = TRUE) {
   endo <- .isEndogenousOrTemplate(ui)
   for (fld in conv$requiredMetadata) {
     val <- meta[[fld]]
-    missing <- is.null(val) || (is.character(val) && !nzchar(val))
+    # `reference` holds one citation per element: a model whose source is
+    # reported twice (a paper and the FDA review of the same analysis) cites
+    # both. Every element is tested, and a zero-length value counts as missing.
+    missing <- is.null(val) || length(val) == 0L ||
+      (is.character(val) && !all(nzchar(val)))
     if (!missing) {
       next
     }
@@ -262,6 +266,19 @@ checkModelConventions <- function(model, verbose = TRUE) {
         fld,
         sprintf("Metadata field '%s' missing or empty.", fld),
         sprintf("Add `%s <- ...` at the top of the model function body.", fld)
+      )
+    )
+  }
+  refs <- meta$reference
+  if (is.character(refs) && anyDuplicated(refs)) {
+    issues <- rbind(
+      issues,
+      .issue(
+        "file_metadata",
+        "error",
+        "reference",
+        "Metadata field 'reference' lists the same citation twice.",
+        "Cite each source once, as its own element of the character vector."
       )
     )
   }
