@@ -166,7 +166,7 @@ param_cmp <- tibble::tribble(
   "lk_cetp_lh",  "k_LH^CETP",    "1/day",        2.89,    0.34,   2.88450252517575,   TRUE,  "Table 5; run_LMK_Model.m param(12)",
   "lk_cetp_hl",  "k_HL^CETP",    "1/day",        6.92,    0.81,   6.923659948740105,  TRUE,  "Table 5; run_LMK_Model.m param(13)",
   "lk_out_ldl",  "k_out^LDL",    "1/day",        0.64,    0.07,   0.644091339983471,  TRUE,  "Table 5; run_LMK_Model.m param(14)",
-  "lk_hdl_fusion",        "k_hdl_fusion",          "1/(mmol/dL)",  50000,   15440,  49999.61845385841,  TRUE,  "Erratum e1004001; run_LMK_Model.m param(15)",
+  "lslope_hdl_fusion",        "slope_hdl_fusion",          "1/(mmol/dL)",  50000,   15440,  49999.61845385841,  TRUE,  "Erratum e1004001; run_LMK_Model.m param(15)",
   "k_holo_l",    "k_holo^l",     "1/(day*nm)",   -0.016,  0.004,  -0.015916899032753, FALSE, "Table 5; run_LMK_Model.m param(16)"
 ) |>
   dplyr::rowwise() |>
@@ -323,7 +323,7 @@ k_vl       <- exp(th["lk_vl"])
 k_cetp_lh  <- exp(th["lk_cetp_lh"])
 k_cetp_hl  <- exp(th["lk_cetp_hl"])
 k_out_ldl  <- exp(th["lk_out_ldl"])
-k_hdl_fusion        <- exp(th["lk_hdl_fusion"])
+slope_hdl_fusion        <- exp(th["lslope_hdl_fusion"])
 mw_apoa1   <- th["mw_apoa1"]
 mw_fc      <- th["mw_fc"]
 n_nascent  <- th["n_apoa1_nascent"]
@@ -335,7 +335,7 @@ k_holo_ss <- max(0, k_holo_c + k_holo_l * (s$hdl_size - d_ref))
 mb <- tibble::tribble(
   ~State, ~Units, ~Influx, ~Outflux,
   "n_alpha",  "mmol/dL/day",
-  (1 / n_nascent) * k_abca1 * (s$a_lp / mw_apoa1) / (1 + k_hdl_fusion * s$n_alpha),
+  (1 / n_nascent) * k_abca1 * (s$a_lp / mw_apoa1) / (1 + slope_hdl_fusion * s$n_alpha),
   k_holo_ss * s$n_alpha,
   "a_lp",     "mg/dL/day",
   r_in + s$remodel_flux,
@@ -701,7 +701,7 @@ n_vp <- 200L
 pos_params <- c(
   "lgamma", "lr_in", "lk_holo_c", "lk_abca1", "lk_kidney", "lk_dissoc",
   "lk_cetp_hv", "lk_srb1", "lr_in_vldl", "lk_out_vldl", "lk_vl",
-  "lk_cetp_lh", "lk_cetp_hl", "lk_out_ldl", "lk_hdl_fusion"
+  "lk_cetp_lh", "lk_cetp_hl", "lk_out_ldl", "lslope_hdl_fusion"
 )
 
 p_vp <- as.data.frame(as.list(ui$theta))[rep(1L, n_vp), , drop = FALSE]

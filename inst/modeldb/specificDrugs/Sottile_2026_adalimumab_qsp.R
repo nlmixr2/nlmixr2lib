@@ -269,7 +269,7 @@ Sottile_2026_adalimumab_qsp <- function() {
     # ---- plasma cells and B10 (Table J) ----
     mps <- fixed(0.13); label("Short-lived plasma cell death rate mu_Ps (1/day)")  # Table J (mu_Ps = 0.13 (day)^-1)
     kdeath_plasma_cell <- fixed(0.01); label("Long-lived plasma cell death rate mu_P (1/day)")  # Table J (mu_P = 0.01 (day)^-1)
-    k_supply_breg <- fixed(1); label("B10 (Breg) cell supply/scaling K10 (cells/mL)")  # Table J (K10 = 1, scaled)
+    scale_supply_breg <- fixed(1); label("B10 (Breg) cell supply/scaling K10 (cells/mL)")  # Table J (K10 = 1, scaled)
     mu10 <- fixed(0.032); label("B10 cell turnover rate mu_10 (1/day)")  # Table J (mu_10 = mu_Ba = 0.032)
 
     # ---- methotrexate modes of action (Tables C-F, Section C.5) ----
@@ -297,7 +297,7 @@ Sottile_2026_adalimumab_qsp <- function() {
   model({
     # --- derived terms ---
     tnfFactor <- TNFa / (TNFa + km_tnf)  # TNF-alpha dose-dependent factor (0..1)
-    c10 <- B10 / k_supply_breg  # relative B10/IL-10 abundance; proxy for IL-10 suppression (1 at baseline)
+    c10 <- B10 / scale_supply_breg  # relative B10/IL-10 abundance; proxy for IL-10 suppression (1 at baseline)
 
     # MTX mode-of-action responses (each gated by its switch in the ODEs below)
     phiApc <- gamma1 * mtx * D0
@@ -305,7 +305,7 @@ Sottile_2026_adalimumab_qsp <- function() {
     phiActT_Hma <- gamma4 * mtx^2 / (c4^2 + mtx^2) * Hma
     phiNK0 <- gamma2 * mtx * NK0
     phiNK1 <- gamma3 * mtx * NK1
-    phiBreg <- a10 * mtx * k_supply_breg
+    phiBreg <- a10 * mtx * scale_supply_breg
     phiActB_Ba <- c40 * mtx * Ba
     phiActB_Bma <- c41 * mtx * Bma
 
@@ -380,7 +380,7 @@ Sottile_2026_adalimumab_qsp <- function() {
       mtx_on_nk * phiNK1
 
     # --- B regulatory (B10) cells ---
-    d/dt(B10) <- mu10 * (k_supply_breg + mtx_on_breg * phiBreg - B10)
+    d/dt(B10) <- mu10 * (scale_supply_breg + mtx_on_breg * phiBreg - B10)
 
     # --- initial conditions (biological baseline before treatment) ---
     depotAda(0) <- 0
@@ -405,7 +405,7 @@ Sottile_2026_adalimumab_qsp <- function() {
     NK1(0) <- nk1_0
     Ps(0) <- 0
     P(0) <- 0
-    B10(0) <- k_supply_breg
+    B10(0) <- scale_supply_breg
 
     # --- observables ---
     Cc <- central  # adalimumab blood concentration (ug/mL)

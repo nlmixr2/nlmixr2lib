@@ -101,8 +101,8 @@ Hopkins_2015_leflunomide_pbpk <- function() {
     # ---- Fixed system physiology (per 70 kg FFM; Table 1 'Fixed' rows) ----
     qc <- fixed(8640); label("Cardiac output per 70 kg FFM (L/day)") # Table 1 QCO = 8640; control stream QCO = 8640*((FFM/MFFM)**0.75)
     q_liver <- fixed(2160); label("Hepatic blood flow per 70 kg FFM (L/day)") # Table 1 QH = 2160; control stream QH = 2160*((FFM/MFFM)**0.75)
-    fq_hepatic_artery <- fixed(0.25); label("Hepatic-artery fraction of hepatic blood flow (fraction)") # Table 1 QHA = QH x 0.25; control stream QHA = QH*0.25
-    fq_portal_vein <- fixed(0.75); label("Portal-vein fraction of hepatic blood flow (fraction)") # Table 1 QHP = QH x 0.75; control stream QHP = QH*0.75
+    f_hepatic_artery_hepatic_flow <- fixed(0.25); label("Hepatic-artery fraction of hepatic blood flow (fraction)") # Table 1 QHA = QH x 0.25; control stream QHA = QH*0.25
+    f_portal_vein_hepatic_flow <- fixed(0.75); label("Portal-vein fraction of hepatic blood flow (fraction)") # Table 1 QHP = QH x 0.75; control stream QHP = QH*0.75
     v_lung <- fixed(1); label("Lung (arterial mixing) volume per 70 kg FFM (L)") # Table 1 VLUNG = 1; control stream VLUNG = 1*(FFM/MFFM)
     v_liver <- fixed(1.5); label("Liver volume per 70 kg FFM (L)") # Table 1 VLIV = 1.5; control stream VLIV = 1.5*(FFM/MFFM)
     v_portal <- fixed(0.5); label("Portal blood volume per 70 kg FFM (L)") # Table 1 VPORT = 0.5; control stream VPORTAL = 0.5*(FFM/MFFM)
@@ -149,8 +149,8 @@ Hopkins_2015_leflunomide_pbpk <- function() {
     # System physiology
     qco <- qc * fsize_flow
     qh <- q_liver * fsize_flow
-    qha <- fq_hepatic_artery * qh
-    qhp <- fq_portal_vein * qh
+    qha <- f_hepatic_artery_hepatic_flow * qh
+    qhp <- f_portal_vein_hepatic_flow * qh
     qbody <- qco - qh
     vlung <- v_lung * fsize_vol
     vliv <- v_liver * fsize_vol

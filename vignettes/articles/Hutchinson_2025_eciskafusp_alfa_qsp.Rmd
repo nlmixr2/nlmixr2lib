@@ -137,7 +137,7 @@ stopifnot(drift["ri_tcell_blood"] < 1e-6, drift["ri_nk_blood"] < 1e-6, drift["ab
 
 # Validation 2: PD-1 mass balance
 
-PD-1 receptors are recycled but never synthesised or degraded (`krecy_pd1 = 1`),
+PD-1 receptors are recycled but never synthesised or degraded (`recycling_multiplier_pd1 = 1`),
 so the total PD-1 across all configurations
 (`RP + XP + 2 XP2 + XP1I + 2 XP2I`) must be conserved after a dose. Checked on
 the blood T-cell module after a 1 mg dose.

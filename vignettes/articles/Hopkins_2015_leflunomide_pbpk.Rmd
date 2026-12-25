@@ -110,7 +110,7 @@ authors' example control stream.
 |---|---|---|
 | `qc` (cardiac output) | 8640 L/day per 70 kg FFM, fixed | Table 1 QCO; code `QCO` |
 | `q_liver` (hepatic blood flow) | 2160 L/day, fixed | Table 1 QH; code `QH` |
-| `fq_hepatic_artery`, `fq_portal_vein` | 0.25, 0.75, fixed | Table 1 QHA, QHP; code `QHA = QH*0.25`, `QHP = QH*0.75` |
+| `f_hepatic_artery_hepatic_flow`, `f_portal_vein_hepatic_flow` | 0.25, 0.75, fixed | Table 1 QHA, QHP; code `QHA = QH*0.25`, `QHP = QH*0.75` |
 | `qbody` | `qc - q_liver` | Table 1 QBODY 6480; code `QBODY = QCO-QH` |
 | `v_lung`, `v_liver`, `v_portal`, `v_bile` | 1, 1.5, 0.5, 0.5 L, fixed | Table 1 VLUNG, VLIV, VPORT, VBILE; code |
 | `q_bile`, `freab` | 0.5 L/day, 0.95, fixed | Table 1 BILEFLOW, aQREABS, aQE; code `KREABS`, `KE` |

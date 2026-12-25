@@ -75,7 +75,7 @@ it disambiguates the structure or the reporting scale.
 | `lfdepot` | fixed(log(1)) | Table 2 F 1 fixed; control file `$THETA 5 FIX` |
 | `lke0` | log(0.198 1/h) | Table 2 k plasma-CSF 0.198 (.0849-.340), RSE 33.7% |
 | `lkp_csf` | log(0.365) | Table 2 PPCmax 0.365 (.238-.566), RSE 23.2% |
-| `e_csf_tpro_kp_csf` | 1.18 g/L | Table 2 CSF protein max 1.18 (.730-1.90), RSE 24.4% |
+| `csf_total_protein_breakpoint` | 1.18 g/L | Table 2 CSF protein max 1.18 (.730-1.90), RSE 24.4% |
 | `e_ffm_vmax` | fixed(0.75) | Results, PK Modeling; control file `$PK` `ALLMCL_FFM = (FFM/45)**0.75` |
 | `e_ffm_vc` | fixed(1) | Results, PK Modeling; control file `$PK` `ALLMV_FFM = (FFM/45)` |
 | `etalvmax` | 0.009216 = 0.0960^2 | Table 2 BSV in CLmax 9.60% (3.44-13.9) |
@@ -111,9 +111,9 @@ structural <- tibble::tibble(
   Model = c(
     exp(th[["lvmax"]]) / exp(th[["lkm"]]),
     log(2) / exp(th[["lke0"]]),
-    exp(th[["lkp_csf"]]) / th[["e_csf_tpro_kp_csf"]],
-    100 * exp(th[["lkp_csf"]]) / th[["e_csf_tpro_kp_csf"]] * 0.1,
-    exp(th[["lkp_csf"]]) * min(0.995 / th[["e_csf_tpro_kp_csf"]], 1)
+    exp(th[["lkp_csf"]]) / th[["csf_total_protein_breakpoint"]],
+    100 * exp(th[["lkp_csf"]]) / th[["csf_total_protein_breakpoint"]] * 0.1,
+    exp(th[["lkp_csf"]]) * min(0.995 / th[["csf_total_protein_breakpoint"]], 1)
   ),
   Published = c(7.25, 3.5, 0.847 * 0.365, 3, 0.31),
   `Source` = c(
@@ -269,7 +269,7 @@ ppc_curve <- rxode2::rxSolve(mod_typical, events = ppc_grid,
   as.data.frame() |>
   dplyr::distinct(CSF_TPRO, kp_csf)
 
-brk <- th[["e_csf_tpro_kp_csf"]]
+brk <- th[["csf_total_protein_breakpoint"]]
 ggplot(ppc_curve, aes(CSF_TPRO, kp_csf)) +
   geom_line(linewidth = 0.8) +
   geom_vline(xintercept = brk, linetype = "dashed") +
@@ -443,7 +443,7 @@ auc_ratio <- simulated_long |>
   tidyr::pivot_wider(names_from = matrix, values_from = PPORRES) |>
   dplyr::mutate(ratio = CSF / Plasma)
 
-ppc_expected <- exp(th[["lkp_csf"]]) * min(0.995 / th[["e_csf_tpro_kp_csf"]], 1)
+ppc_expected <- exp(th[["lkp_csf"]]) * min(0.995 / th[["csf_total_protein_breakpoint"]], 1)
 
 auc_ratio |>
   dplyr::group_by(treatment) |>
@@ -474,7 +474,7 @@ by the same factor `0.750 / 0.995`. Rescaling is therefore a one-line
 prediction with nothing tuned.
 
 ```{r csf-600-check}
-ppc_day28 <- exp(th[["lkp_csf"]]) * min(0.750 / th[["e_csf_tpro_kp_csf"]], 1)
+ppc_day28 <- exp(th[["lkp_csf"]]) * min(0.750 / th[["csf_total_protein_breakpoint"]], 1)
 scale_day28 <- ppc_day28 / ppc_expected
 
 csf_600_ref <- tibble::tribble(

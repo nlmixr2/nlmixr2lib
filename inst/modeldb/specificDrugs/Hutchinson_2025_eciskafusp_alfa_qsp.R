@@ -73,8 +73,6 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     "kon_il2v",
     "kon_pd1",
     "koutup",
-    "krecy_il2rbg",
-    "krecy_pd1",
     "nblood",
     "ntum",
     "r_blood_ipc",
@@ -82,6 +80,8 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     "r_tum_ipc",
     "r_tum_ppc",
     "rcell",
+    "recycling_multiplier_il2rbg",
+    "recycling_multiplier_pd1",
     "rnk_blood_ipc",
     "rnk_tum_ipc",
     "rpi",
@@ -199,13 +199,13 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     # ================= Fixed TMDD / turnover parameters (Table S2) =================
     kint_il2rbg <- fixed(0.0122) # Table S2: kintI = 0.0122 1/h, source '[2]' (Ribba 2018)
     label("Internalization rate of IL-2Rbg receptors (1/h)")
-    krecy_il2rbg <- fixed(1.84) # Table S2: krecyI = 1.84 (unitless, >1 => upregulation), source '[2]'
+    recycling_multiplier_il2rbg <- fixed(1.84) # Table S2: krecyI = 1.84 (unitless, >1 => upregulation), source '[2]'
     label("Recycling multiplier of internalized IL-2Rbg receptors (unitless)")
     kout_il2rbg <- fixed(0.0111) # Table S2: koutI = 0.0111 1/h, source '[2]'
     label("IL-2Rbg receptor turnover rate out (1/h)")
     kint_pd1 <- fixed(0.0122) # Table S2: kintP = 0.0122 1/h, 'same as kintI'
     label("Internalization rate of PD-1 receptors (1/h)")
-    krecy_pd1 <- fixed(1) # Table S2: krecyP = 1 (unitless, PD-1 conserved, not upregulated), 'Assumed'
+    recycling_multiplier_pd1 <- fixed(1) # Table S2: krecyP = 1 (unitless, PD-1 conserved, not upregulated), 'Assumed'
     label("Recycling multiplier of internalized PD-1 receptors (unitless)")
 
     # ================= Fixed tumour-uptake parameters (Table S2) =================
@@ -291,12 +291,12 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
         konPeffP_blood * xp_tcell_blood * rp_tcell_blood + 2 * koffPh * xp2_tcell_blood -
         2 * konIeffP_blood * xi_tcell_blood * rp_tcell_blood + koffPh * xp1i_tcell_blood -
         konPeffP_blood * xp1i_tcell_blood * rp_tcell_blood + 2 * koffPh * xp2i_tcell_blood) +
-      krecy_pd1 * kint_pd1 * (xp1i_tcell_blood + 2 * xp2i_tcell_blood)
+      recycling_multiplier_pd1 * kint_pd1 * (xp1i_tcell_blood + 2 * xp2i_tcell_blood)
     d/dt(ri_tcell_blood) <-
       (-konIh * ab_blood * ri_tcell_blood + koffIh * xi_tcell_blood -
         konPeffI_blood * xp2_tcell_blood * ri_tcell_blood + koffIh * xp2i_tcell_blood -
         konPeffI_blood * xp_tcell_blood * ri_tcell_blood + koffIh * xp1i_tcell_blood) +
-      krecy_il2rbg * (kint_il2rbg * xi_tcell_blood + kint_pd1 * (xp1i_tcell_blood + xp2i_tcell_blood)) -
+      recycling_multiplier_il2rbg * (kint_il2rbg * xi_tcell_blood + kint_pd1 * (xp1i_tcell_blood + xp2i_tcell_blood)) -
       kout_il2rbg * ri_tcell_blood + kinI_bt
     d/dt(xp_tcell_blood) <-
       2 * konPh * ab_blood * rp_tcell_blood - koffPh * xp_tcell_blood -
@@ -322,7 +322,7 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     # Blood NK-cell module (IL-2R only; no PD-1 => no cis-binding).
     d/dt(ri_nk_blood) <-
       (-konIh * ab_blood * ri_nk_blood + koffIh * xi_nk_blood) +
-      krecy_il2rbg * kint_il2rbg * xi_nk_blood - kout_il2rbg * ri_nk_blood + kinI_bn
+      recycling_multiplier_il2rbg * kint_il2rbg * xi_nk_blood - kout_il2rbg * ri_nk_blood + kinI_bn
     d/dt(xi_nk_blood) <-
       konIh * ab_blood * ri_nk_blood - koffIh * xi_nk_blood - kint_il2rbg * xi_nk_blood
 
@@ -340,12 +340,12 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
         konPeffP_tum * xp_tcell_tumour * rp_tcell_tumour + 2 * koffPh * xp2_tcell_tumour -
         2 * konIeffP_tum * xi_tcell_tumour * rp_tcell_tumour + koffPh * xp1i_tcell_tumour -
         konPeffP_tum * xp1i_tcell_tumour * rp_tcell_tumour + 2 * koffPh * xp2i_tcell_tumour) +
-      krecy_pd1 * kint_pd1 * (xp1i_tcell_tumour + 2 * xp2i_tcell_tumour)
+      recycling_multiplier_pd1 * kint_pd1 * (xp1i_tcell_tumour + 2 * xp2i_tcell_tumour)
     d/dt(ri_tcell_tumour) <-
       (-konIh * ab_tumour * ri_tcell_tumour + koffIh * xi_tcell_tumour -
         konPeffI_tum * xp2_tcell_tumour * ri_tcell_tumour + koffIh * xp2i_tcell_tumour -
         konPeffI_tum * xp_tcell_tumour * ri_tcell_tumour + koffIh * xp1i_tcell_tumour) +
-      krecy_il2rbg * (kint_il2rbg * xi_tcell_tumour + kint_pd1 * (xp1i_tcell_tumour + xp2i_tcell_tumour)) -
+      recycling_multiplier_il2rbg * (kint_il2rbg * xi_tcell_tumour + kint_pd1 * (xp1i_tcell_tumour + xp2i_tcell_tumour)) -
       kout_il2rbg * ri_tcell_tumour + kinI_tt
     d/dt(xp_tcell_tumour) <-
       2 * konPh * ab_tumour * rp_tcell_tumour - koffPh * xp_tcell_tumour -
@@ -370,7 +370,7 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
 
     d/dt(ri_nk_tumour) <-
       (-konIh * ab_tumour * ri_nk_tumour + koffIh * xi_nk_tumour) +
-      krecy_il2rbg * kint_il2rbg * xi_nk_tumour - kout_il2rbg * ri_nk_tumour + kinI_tn
+      recycling_multiplier_il2rbg * kint_il2rbg * xi_nk_tumour - kout_il2rbg * ri_nk_tumour + kinI_tn
     d/dt(xi_nk_tumour) <-
       konIh * ab_tumour * ri_nk_tumour - koffIh * xi_nk_tumour - kint_il2rbg * xi_nk_tumour
 

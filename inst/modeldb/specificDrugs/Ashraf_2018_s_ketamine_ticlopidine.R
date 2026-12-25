@@ -281,7 +281,7 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     fq_portal <- fixed(0.75)
     label("Portal-vein blood flow as a fraction of hepatic blood flow (unitless)") # Table 1, Q PV = 0.75 * Q H (Williams 1989)
 
-    fq_hepatic_artery <- fixed(0.25)
+    f_hepatic_artery_hepatic_flow <- fixed(0.25)
     label("Hepatic-artery blood flow as a fraction of hepatic blood flow (unitless)") # Table 1, Q HA = 0.25 * Q H (Williams 1989)
 
     fq_intestinal <- fixed(0.40)
@@ -357,7 +357,7 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     # =================================================================
     qh <- qh_coef * WT^e_wt_qh
     qpv <- fq_portal * qh
-    qha <- fq_hepatic_artery * qh
+    qha <- f_hepatic_artery_hepatic_flow * qh
     qint <- fq_intestinal * qh
     qmu <- fq_mucosal * qint
     qvi <- fq_villous * qmu

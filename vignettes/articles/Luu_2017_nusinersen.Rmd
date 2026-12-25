@@ -75,7 +75,7 @@ The table below collects them in one place; all values come from Luu
 | `lcl` (CL_p)                                    | log(2.36) L/h        | Table 2 final: 2.36 L/h (%RSE 5.04)                              |
 | `lcl_csf` (CL_CSF, one-way CSF -> plasma)       | log(0.136) L/h       | Table 2 final: 0.136 L/h (%RSE 9.12)                             |
 | `lq` (Q_p)                                      | log(0.568) L/h       | Table 2 final: 0.568 L/h (%RSE 11.7)                             |
-| `lq_csf` (Q_CSF, csf <-> cns_tissue)             | log(0.0712) L/h      | Table 2 final: 0.0712 L/h (%RSE 19.5)                            |
+| `lq_csf_cns_tissue` (Q_CSF, csf <-> cns_tissue)             | log(0.0712) L/h      | Table 2 final: 0.0712 L/h (%RSE 19.5)                            |
 | `lvc` (V_p)                                     | log(29.0) L          | Table 2 final: 29.0 L (%RSE 11.4)                                |
 | `lvp` (V_systemic_tissue)                       | log(418) L           | Table 2 final: 418 L (%RSE 20.9)                                 |
 | `lv_csf` (V_CSF)                                 | log(0.433) L         | Table 2 final: 0.433 L (%RSE 21.7)                               |
@@ -405,10 +405,10 @@ cat(sprintf("Typical V_CSF  at BWT = MBWT: %.3f L     (Table 2 final: 0.433)\n",
 
 - **Paper-specific parameter names for the CSF subsystem.** The CSF
   subsystem clearance `lcl_csf` (one-way CSF -> plasma transport,
-  CL_CSF in the paper), inter-compartmental clearance `lq_csf` (csf <->
+  CL_CSF in the paper), inter-compartmental clearance `lq_csf_cns_tissue` (csf <->
   cns_tissue, Q_CSF in the paper), and volume `lvcns` (V_CNS_tissue)
   are not in the canonical parameter register. They follow the
-  `Perez-Ruixo 2025 posdinemab` precedent of `lv_csf` / `lq_csf` for
+  `Perez-Ruixo 2025 posdinemab` precedent of `lv_csf` / `lq_csf_cns_tissue` for
   CSF-side parameter naming. `checkModelConventions()` flags these as
   paper-specific deviations.
 

@@ -2502,6 +2502,7 @@ f_fib_plaque
 f_flow_total
 f_gfrmax
 f_globus_pallidus
+f_hepatic_artery_hepatic_flow
 f_hydrol_gut
 f_immune
 f_ind_2c19_1_total
@@ -4491,7 +4492,6 @@ k_stomach
 k_stroma_blood
 k_stroma_blood_active
 k_stroma_epi
-k_supply_breg
 k_svegfr3
 k_syn_asyn_str0
 k_synth
@@ -7164,7 +7164,6 @@ lf3_mups225
 lf3_mups30
 lf3_solution
 lf5
-lf_assay_correction
 lf_bd_gb
 lf_bd_gut
 lf_bulk
@@ -7200,6 +7199,7 @@ lfact_hs50
 lfact_hs70
 lfactor
 lfactor1
+lfactor_assay_correction
 lfadapt_fof
 lfadapt_lzd
 lfaed
@@ -9569,6 +9569,7 @@ lq_cranial_subarachnoid_space_tumor_rim
 lq_cranial_subarachnoid_space_ventricle
 lq_csf
 lq_csf_active
+lq_csf_cns_tissue
 lq_csf_resting
 lq_duodenum_mucosa
 lq_fat_density
@@ -11882,6 +11883,7 @@ q_adipose_density
 q_adipose_ml
 q_adrenals_density
 q_alveolar_ventilation
+q_alveolar_ventilation_per_kg
 q_blood_spleen
 q_brain
 q_brain_c1
@@ -12514,6 +12516,7 @@ scale_haz
 scale_kd_eff_g12c
 scale_nefa_uptake
 scale_ppg
+scale_supply_breg
 scale_tg_ester
 scale_vldl_prod
 scaleppg
