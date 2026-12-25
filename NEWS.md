@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhao 2019 chlorpyrifos PBPK ([doi:10.1093/toxsci/kfz134](https://doi.org/10.1093/toxsci/kfz134)) -- deterministic whole-body toxicokinetic model, one file each for the Caucasian and Chinese adult population.
+- Add Rees 2019 tobramycin + ciprofloxacin ([doi:10.3390/pharmaceutics11090470](https://doi.org/10.3390/pharmaceutics11090470)) -- in vitro static time-kill against four *Pseudomonas aeruginosa* strains (PAO1, hypermutable PAOdelta-mutS, and clinical hypermutable cystic fibrosis isolates CW19 and CW44).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
