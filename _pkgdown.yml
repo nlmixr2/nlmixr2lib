@@ -2848,6 +2848,8 @@ navbar:
         href: articles/Yang_2023_diclazuril.html
       - text: "Diclofenac (Henin 2012)"
         href: articles/Henin_2012_gastrointestinal_transit_time_absorption.html
+      - text: "Diclofenac (Jonsdottir 2025)"
+        href: articles/Jonsdottir_2025_diclofenac.html
       - text: "Diclofenac (Standing 2008)"
         href: articles/Standing_2008_diclofenac.html
       - text: "Diclofenac (Szederkenyi 2024)"
@@ -12932,6 +12934,7 @@ articles:
   - articles/Jones_2019_mab_pbpk
   - articles/Jones_2019_olaratumab_exposure_response
   - articles/Jones_2021_buprenorphine
+  - articles/Jonsdottir_2025_diclofenac
   - articles/Jonsson_2005_disufenton
   - articles/Jonsson_2011_ethambutol
   - articles/Jonsson_2011_ethambutol_ddmore
