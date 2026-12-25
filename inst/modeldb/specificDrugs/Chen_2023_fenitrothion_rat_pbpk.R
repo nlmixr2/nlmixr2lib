@@ -230,35 +230,35 @@ Chen_2023_fenitrothion_rat_pbpk <- function() {
     # Tissue:blood partition coefficients (Table S1). Predicted with QIVIVE
     # tool v2.0 (Punt 2021) and divided by the blood:plasma ratio.
     # =====================================================================
-    pf_fnt <- fixed(13.58)
+    pc_fat_fnt <- fixed(13.58)
     label("FNT fat:blood partition coefficient (unitless)") # code PFFNT = 13.58 (Table S1)
-    pl_fnt <- fixed(4.02)
+    pc_liver_fnt <- fixed(4.02)
     label("FNT liver:blood partition coefficient (unitless)") # code PLFNT = 4.02 (Table S1)
-    pk_fnt <- fixed(3.78)
+    pc_kidney_fnt <- fixed(3.78)
     label("FNT kidney:blood partition coefficient (unitless)") # code PKFNT = 3.78 (Table S1)
-    pr_fnt <- fixed(5.78)
+    pc_rapidly_perfused_fnt <- fixed(5.78)
     label("FNT rapidly-perfused:blood partition coefficient (unitless)") # code PRFNT = 5.78 (Table S1)
-    ps_fnt <- fixed(3.45)
+    pc_slowly_perfused_fnt <- fixed(3.45)
     label("FNT slowly-perfused:blood partition coefficient (unitless)") # code PSFNT = 3.45 (Table S1)
-    pf_fno <- fixed(11.22)
+    pc_fat_fno <- fixed(11.22)
     label("FNO fat:blood partition coefficient (unitless)") # code PFFNO = 11.22 (Table S1)
-    pl_fno <- fixed(3.60)
+    pc_liver_fno <- fixed(3.60)
     label("FNO liver:blood partition coefficient (unitless)") # code PLFNO = 3.60 (Table S1)
-    pk_fno <- fixed(3.40)
+    pc_kidney_fno <- fixed(3.40)
     label("FNO kidney:blood partition coefficient (unitless)") # code PKFNO = 3.40 (Table S1)
-    pr_fno <- fixed(5.13)
+    pc_rapidly_perfused_fno <- fixed(5.13)
     label("FNO rapidly-perfused:blood partition coefficient (unitless)") # code PRFNO = 5.13 (Table S1)
-    ps_fno <- fixed(3.10)
+    pc_slowly_perfused_fno <- fixed(3.10)
     label("FNO slowly-perfused:blood partition coefficient (unitless)") # code PSFNO = 3.10 (Table S1)
-    pf_mnp <- fixed(0.15)
+    pc_fat_mnp <- fixed(0.15)
     label("MNP fat:blood partition coefficient (unitless)") # code PFMNP = 0.15 (Table S1)
-    pl_mnp <- fixed(0.29)
+    pc_liver_mnp <- fixed(0.29)
     label("MNP liver:blood partition coefficient (unitless)") # code PLMNP = 0.29 (Table S1)
-    pk_mnp <- fixed(0.36)
+    pc_kidney_mnp <- fixed(0.36)
     label("MNP kidney:blood partition coefficient (unitless)") # code PKMNP = 0.36 (Table S1)
-    pr_mnp <- fixed(0.45)
+    pc_rapidly_perfused_mnp <- fixed(0.45)
     label("MNP rapidly-perfused:blood partition coefficient (unitless)") # code PRMNP = 0.45 (Table S1)
-    ps_mnp <- fixed(0.38)
+    pc_slowly_perfused_mnp <- fixed(0.38)
     label("MNP slowly-perfused:blood partition coefficient (unitless)") # code PSMNP = 0.38 (Table S1)
 
     # =====================================================================
@@ -362,41 +362,41 @@ Chen_2023_fenitrothion_rat_pbpk <- function() {
     # cv_* is the venous blood concentration leaving the tissue (C/P).
     # ==================================================================
     c_liver_fnt <- liver_fnt / v_liver
-    cv_liver_fnt <- c_liver_fnt / pl_fnt
+    cv_liver_fnt <- c_liver_fnt / pc_liver_fnt
     c_kidney_fnt <- kidney_fnt / v_kidney
-    cv_kidney_fnt <- c_kidney_fnt / pk_fnt
+    cv_kidney_fnt <- c_kidney_fnt / pc_kidney_fnt
     c_fat_fnt <- fat_fnt / v_fat
-    cv_fat_fnt <- c_fat_fnt / pf_fnt
+    cv_fat_fnt <- c_fat_fnt / pc_fat_fnt
     c_rapid_fnt <- rapid_fnt / v_rapid
-    cv_rapid_fnt <- c_rapid_fnt / pr_fnt
+    cv_rapid_fnt <- c_rapid_fnt / pc_rapidly_perfused_fnt
     c_slow_fnt <- slow_fnt / v_slow
-    cv_slow_fnt <- c_slow_fnt / ps_fnt
+    cv_slow_fnt <- c_slow_fnt / pc_slowly_perfused_fnt
     cb_fnt <- blood_fnt / v_blood
 
     # FENITROOXON (FNO): concentrations (uM).
     c_liver_fno <- liver_fno / v_liver
-    cv_liver_fno <- c_liver_fno / pl_fno
+    cv_liver_fno <- c_liver_fno / pc_liver_fno
     c_kidney_fno <- kidney_fno / v_kidney
-    cv_kidney_fno <- c_kidney_fno / pk_fno
+    cv_kidney_fno <- c_kidney_fno / pc_kidney_fno
     c_fat_fno <- fat_fno / v_fat
-    cv_fat_fno <- c_fat_fno / pf_fno
+    cv_fat_fno <- c_fat_fno / pc_fat_fno
     c_rapid_fno <- rapid_fno / v_rapid
-    cv_rapid_fno <- c_rapid_fno / pr_fno
+    cv_rapid_fno <- c_rapid_fno / pc_rapidly_perfused_fno
     c_slow_fno <- slow_fno / v_slow
-    cv_slow_fno <- c_slow_fno / ps_fno
+    cv_slow_fno <- c_slow_fno / pc_slowly_perfused_fno
     cb_fno <- blood_fno / v_blood
 
     # 3-METHYL-4-NITROPHENOL (MNP): concentrations (uM).
     c_liver_mnp <- liver_mnp / v_liver
-    cv_liver_mnp <- c_liver_mnp / pl_mnp
+    cv_liver_mnp <- c_liver_mnp / pc_liver_mnp
     c_kidney_mnp <- kidney_mnp / v_kidney
-    cv_kidney_mnp <- c_kidney_mnp / pk_mnp
+    cv_kidney_mnp <- c_kidney_mnp / pc_kidney_mnp
     c_fat_mnp <- fat_mnp / v_fat
-    cv_fat_mnp <- c_fat_mnp / pf_mnp
+    cv_fat_mnp <- c_fat_mnp / pc_fat_mnp
     c_rapid_mnp <- rapid_mnp / v_rapid
-    cv_rapid_mnp <- c_rapid_mnp / pr_mnp
+    cv_rapid_mnp <- c_rapid_mnp / pc_rapidly_perfused_mnp
     c_slow_mnp <- slow_mnp / v_slow
-    cv_slow_mnp <- c_slow_mnp / ps_mnp
+    cv_slow_mnp <- c_slow_mnp / pc_slowly_perfused_mnp
     cb_mnp <- blood_mnp / v_blood
 
     # ==================================================================

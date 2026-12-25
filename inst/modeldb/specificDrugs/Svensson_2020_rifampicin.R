@@ -251,9 +251,9 @@ Svensson_2020_rifampicin <- function() {
     label("Slope of the CSF partition coefficient on the relative deviation of log10 CSF protein from log10(165 mg/dL) (unitless)")  # Table E1 effect of protein 63.1% (46%); $THETA (-1,0.630943,10) ; 14 Effect of CSFPROT on PC linear (read as THETA(15) in $PK)
 
     # ----- Fixed hepatic physiology and dosing constants (control stream) --
-    lqh <- fixed(log(50))
+    lq_liver <- fixed(log(50))
     label("Hepatic plasma flow QH at FFM 44.55 kg (L/h)")                                                  # supplement 'Hepatic plasma flow and liver volume were fixed to 50 L/h and 1 L'; $PK QH = 50*ALLMCL
-    lvh <- fixed(log(1))
+    lv_liver <- fixed(log(1))
     label("Liver volume VH at FFM 44.55 kg (L)")                                                           # supplement 'liver volume ... fixed to ... 1 L'; $PK VH = 1*ALLMV
     fub <- fixed(0.2)
     label("Fraction of rifampicin unbound in plasma, fu (unitless)")                                       # supplement 'Rifampin protein binding was assumed to be 20%'; $PK FU = 0.2 ; proportion free unbound
@@ -267,13 +267,13 @@ Svensson_2020_rifampicin <- function() {
     label("Allometric exponent of fat-free mass on CLint,max (unitless)")  # $PK TVCLINTB = THETA(1)*ALLMCL*...
     e_ffm_q <- fixed(0.75)
     label("Allometric exponent of fat-free mass on Q (unitless)")          # $PK TVQ = THETA(10)*ALLMCL
-    e_ffm_qh <- fixed(0.75)
+    e_ffm_q_liver <- fixed(0.75)
     label("Allometric exponent of fat-free mass on QH (unitless)")         # $PK QH = 50*ALLMCL
     e_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on V (unitless)")          # $PK TVV = THETA(3)*ALLMV
     e_ffm_vp <- fixed(1)
     label("Allometric exponent of fat-free mass on Vp (unitless)")         # $PK TVVP = THETA(11)*ALLMV
-    e_ffm_vh <- fixed(1)
+    e_ffm_v_liver <- fixed(1)
     label("Allometric exponent of fat-free mass on VH (unitless)")         # $PK VH = 1*ALLMV
 
     # =======================================================================
@@ -334,8 +334,8 @@ Svensson_2020_rifampicin <- function() {
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)
     fdepot <- expit(logitfdepot + iov_logitfdepot)
-    qh <- exp(lqh) * (FFM / 44.55)^e_ffm_qh
-    vh <- exp(lvh) * (FFM / 44.55)^e_ffm_vh
+    q_liver <- exp(lq_liver) * (FFM / 44.55)^e_ffm_q_liver
+    v_liver <- exp(lv_liver) * (FFM / 44.55)^e_ffm_v_liver
     ke0 <- exp(lke0)
     ppc <- exp(lppc + etalppc) * ppc_prot
 
@@ -344,10 +344,10 @@ Svensson_2020_rifampicin <- function() {
     #           EH = CLINT*FU/(CLINT*FU + QH); CLH = EH*QH*EXP(IOVCL)
     #     The between-occasion eta scales only the eliminated flux CLH, not
     #     the (1 - EH) outflow to plasma, exactly as in the control stream.
-    c_liver <- liver / vh
+    c_liver <- liver / v_liver
     clint <- clint_max * km / (c_liver + km)
-    eh <- clint * fub / (clint * fub + qh)
-    clh <- eh * qh * exp(iov_cl)
+    eh <- clint * fub / (clint * fub + q_liver)
+    clh <- eh * q_liver * exp(iov_cl)
 
     # --- 6. ODE system, $DES DADT(1)-DADT(5). ------------------------------
     #     transit() is rxode2's implementation of the Savic 2007 analytical
@@ -356,8 +356,8 @@ Svensson_2020_rifampicin <- function() {
     #     KTR = (NN + 1)/MTT, L = Stirling approximation of log(NN!).
     #     Bioavailability enters as the third argument, exactly as BIO does.
     d/dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot
-    d/dt(liver) <- ka * depot - qh * (1 - eh) / vh * liver + qh / vc * central - clh / vh * liver
-    d/dt(central) <- qh * (1 - eh) / vh * liver - qh / vc * central - q / vc * central + q / vp * peripheral1
+    d/dt(liver) <- ka * depot - q_liver * (1 - eh) / v_liver * liver + q_liver / vc * central - clh / v_liver * liver
+    d/dt(central) <- q_liver * (1 - eh) / v_liver * liver - q_liver / vc * central - q / vc * central + q / vp * peripheral1
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
 
     Cc <- central / vc

@@ -72,11 +72,11 @@ Zhu_2023_pfoa_mouse_nasal_pbpk <- function() {
     # Deterministic PBTK; all fixed(). Partition coefficients on the log
     # scale. Chemical parameters are the PFOA nasal set from 'Model
     # Codes.txt' (pars.nasal, full precision) and Table S7; physiology Table S6.
-    lpl    <- fixed(log(0.8290716))   ; label("Liver:plasma partition coefficient (unitless)")   # Model Codes.txt pars.nasal PL; Table S7 PFOA nasal 0.83
-    lpk    <- fixed(log(0.02937613))  ; label("Kidney:plasma partition coefficient (unitless)")   # Model Codes.txt pars.nasal PK; Table S7 PFOA nasal 2.94E-2
-    lplung <- fixed(log(9.832482e-3)) ; label("Lung:plasma partition coefficient (unitless)")     # Model Codes.txt pars.nasal PLung; Table S7 PFOA nasal 0.01
+    lkp_liver    <- fixed(log(0.8290716))   ; label("Liver:plasma partition coefficient (unitless)")   # Model Codes.txt pars.nasal PL; Table S7 PFOA nasal 0.83
+    lkp_kidney    <- fixed(log(0.02937613))  ; label("Kidney:plasma partition coefficient (unitless)")   # Model Codes.txt pars.nasal PK; Table S7 PFOA nasal 2.94E-2
+    lkp_lung <- fixed(log(9.832482e-3)) ; label("Lung:plasma partition coefficient (unitless)")     # Model Codes.txt pars.nasal PLung; Table S7 PFOA nasal 0.01
     lpder  <- fixed(log(0.15810824))  ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Model Codes.txt pars.nasal PDer; Table S7 PFOA nasal 0.16
-    lprest <- fixed(log(0.35949095))  ; label("Rest-of-body:plasma partition coefficient (unitless)")   # Model Codes.txt pars.nasal PRest; Table S7 PFOA nasal 0.36
+    lkp_rest <- fixed(log(0.35949095))  ; label("Rest-of-body:plasma partition coefficient (unitless)")   # Model Codes.txt pars.nasal PRest; Table S7 PFOA nasal 0.36
     lplunga <- fixed(log(4268.459))   ; label("Lung:exhaled-breath partition coefficient (unitless)")   # Model Codes.txt pars.nasal PLungA; Table S7 PFOA 4268.46
 
     free    <- fixed(0.02104425) ; label("Free fraction of PFOA in plasma (unitless)")           # Model Codes.txt pars.nasal Free; Table S7 PFOA 2.10E-2
@@ -124,11 +124,11 @@ Zhu_2023_pfoa_mouse_nasal_pbpk <- function() {
     Kbile  <- kbile * bw^(-0.25)
     Kurine <- kurinec * bw^(-0.25)
     Tm     <- tmc * bw^0.75
-    PL     <- exp(lpl)
-    PK     <- exp(lpk)
-    PLung  <- exp(lplung)
+    PL     <- exp(lkp_liver)
+    PK     <- exp(lkp_kidney)
+    PLung  <- exp(lkp_lung)
     PDer   <- exp(lpder)
-    PRest  <- exp(lprest)
+    PRest  <- exp(lkp_rest)
     PLungA <- exp(lplunga)
 
     CA     <- plasma / (VPlas * free)

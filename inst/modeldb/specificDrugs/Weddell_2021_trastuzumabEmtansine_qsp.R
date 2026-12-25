@@ -758,10 +758,10 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     sigma_tight <- fixed(0.95); label("Tight-tissue vascular reflection coefficient Zt (unitless)") # Table S1 'Zt' = 0.95
     sigma_leaky <- fixed(0.90); label("Leaky-tissue vascular reflection coefficient Zl (unitless)") # Table S1 'Zl' = 0.90
     sigma_lymph <- fixed(0.20); label("Lymphatic reflection coefficient Zlm (unitless)") # Table S1 'Zlm' = 0.20
-    vplasma <- fixed(3.126); label("Plasma volume (L)") # SBML compartment 'Plasma' = 3.126 L
+    v_plasma <- fixed(3.126); label("Plasma volume (L)") # SBML compartment 'Plasma' = 3.126 L
     vtight <- fixed(58.566); label("Tight-tissue volume (L)") # SBML compartment 'Tight' = 58.566 L
     vleaky <- fixed(8.926); label("Leaky-tissue volume (L)") # SBML compartment 'Leaky' = 8.926 L
-    vlymph <- fixed(0.274); label("Lymph volume (L)") # SBML compartment 'Lymph' = 0.274 L
+    v_lymph <- fixed(0.274); label("Lymph volume (L)") # SBML compartment 'Lymph' = 0.274 L
     q_tight0 <- fixed(80.372); label("Tight-tissue plasma flow before tumour-flow correction (L/h)") # SBML rule 'Qt = 80.372 - 0.5*(Qtm - Qtm_initial)'
     q_leaky0 <- fixed(97.519); label("Leaky-tissue plasma flow before tumour-flow correction (L/h)") # SBML rule 'Ql = 97.519 - 0.5*(Qtm - Qtm_initial)'
     q_tumor0 <- fixed(0.063); label("Tumour plasma flow at the baseline tumour mass (L/h)") # SBML parameter 'Qtm_initial' = 0.063 L/h
@@ -834,10 +834,10 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     qlm <- qtlm + qllm + qtmlm
     kperm <- 2 * p_ab * rcap / rkrogh^2
 
-    c_plasma <- central / vplasma
+    c_plasma <- central / v_plasma
     c_tight <- tight / vtight
     c_leaky <- leaky / vleaky
-    c_lymph <- lymph / vlymph
+    c_lymph <- lymph / v_lymph
     c_vtumor <- vp_tumor / vtv
     # The capillary-wall boundary species lives in a compartment whose size
     # equals the tumour vascular volume.

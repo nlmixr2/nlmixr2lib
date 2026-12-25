@@ -94,7 +94,7 @@ Karakitsios_2024_isoniazid_mouse_pbpk <- function() {
     # =====================================================================
     # 3. Species-related lung physiology for the mouse (Table S2).
     # =====================================================================
-    qlung     <- fixed(14.01 * 60) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S2 mouse blood flow rate = 14.01 mL/min
+    q_lung     <- fixed(14.01 * 60) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S2 mouse blood flow rate = 14.01 mL/min
     v_pb      <- fixed(0.03135)    ; label("Volume of pulmonary blood VPB (mL)")            # Table S2 mouse volume of pulmonary blood = 0.03135 mL
     v_ew      <- fixed(0.019155)   ; label("Volume of lung extracellular water VEW (mL)")   # Table S2 mouse extracellular volume of lung tissue = 0.019155 mL
     v_iw      <- fixed(0.099495)   ; label("Volume of lung intracellular water VIW (mL)")   # Table S2 mouse intracellular volume of lung tissue = 0.099495 mL
@@ -153,7 +153,7 @@ Karakitsios_2024_isoniazid_mouse_pbpk <- function() {
     # 4. Healthy/uninvolved lung, equations (1) and (2). lung_ew holds the
     #    UNBOUND EW concentration; lung_iw holds the TOTAL IW concentration.
     d/dt(lung_ew) <- fu_ew / v_ew_eff *
-      (qlung * cblood - qlung * lung_ew / (fu_ew * kewb) - jcells)
+      (q_lung * cblood - q_lung * lung_ew / (fu_ew * kewb) - jcells)
     d/dt(lung_iw) <- jcells / v_iw
 
     # 5. Observations. Cc is the BLOOD concentration of the Chen 2016 model.

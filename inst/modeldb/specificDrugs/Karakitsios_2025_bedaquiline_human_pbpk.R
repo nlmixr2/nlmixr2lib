@@ -190,7 +190,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     # =====================================================================
     # 3. Species-related lung physiology for humans (Table S3).
     # =====================================================================
-    qlung        <- fixed(356000) ; label("Lung blood flow rate Qlung (mL/h)")                   # Table S3 human blood flow rate = 356000 mL/h
+    q_lung        <- fixed(356000) ; label("Lung blood flow rate Qlung (mL/h)")                   # Table S3 human blood flow rate = 356000 mL/h
     sa_cells     <- fixed(960000) ; label("Surface area of lung cells SAcells (cm^2)")           # Table S3 human surface area lung cells = 960000 cm^2 (Stone 1992)
     v_pb         <- fixed(101.2)  ; label("Volume of pulmonary blood VPB (mL)")                  # Table S3 human volume of pulmonary blood = 101.2 mL (Gill 2016; 80.7 kg human)
     v_ew         <- fixed(89.2)   ; label("Volume of lung extracellular water VEW (mL)")         # Table S3 human volume of EW = 89.2 mL
@@ -339,7 +339,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     # -------------------------------------------------------------------
     # 6. Healthy/uninvolved lung -- equations (S1) and (S4).
     # -------------------------------------------------------------------
-    d/dt(lung_ew) <- (qlung * cblood - (qlung / fu_ew) * (lung_ew / kewb) - jperm) / v_ew_eff
+    d/dt(lung_ew) <- (q_lung * cblood - (q_lung / fu_ew) * (lung_ew / kewb) - jperm) / v_ew_eff
     d/dt(lung_iw) <- jperm / v_iw_eff
 
     cu_ew_ni <- lung_ew * fi_ew

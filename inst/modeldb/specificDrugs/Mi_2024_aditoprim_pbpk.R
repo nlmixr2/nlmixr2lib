@@ -154,19 +154,19 @@ Mi_2024_aditoprim_pbpk <- function() {
     # (PL 4, PK 5, PM 0.75, PF 1, POT 0.26); Table 2 is the final record
     # and is what is encoded here. See vignette Errata.
     # ---------------------------------------------------------------
-    lkp_liver <- log(5.249)
+    lpc_liver <- log(5.249)
     label("Liver-to-blood partition coefficient PL (unitless)")                         # Mi 2024 Table 2 (PL = 5.249, Calculated/optimized)
 
-    lkp_kidney <- log(6)
+    lpc_kidney <- log(6)
     label("Kidney-to-blood partition coefficient PK (unitless)")                        # Mi 2024 Table 2 (PK = 6, Calculated/optimized)
 
-    lkp_muscle <- log(0.79)
+    lpc_muscle <- log(0.79)
     label("Muscle-to-blood partition coefficient PM (unitless)")                        # Mi 2024 Table 2 (PM = 0.79, Calculated/optimized)
 
-    lkp_adipose <- log(1.1)
+    lpc_adipose <- log(1.1)
     label("Fat-to-blood partition coefficient PF (unitless)")                           # Mi 2024 Table 2 (PF = 1.1, Calculated/optimized)
 
-    lkp_other <- log(0.18)
+    lpc_other <- log(0.18)
     label("Rest-of-body-to-blood partition coefficient PT (unitless)")                  # Mi 2024 Table 2 (PT = 0.18, Calculated/optimized)
 
     # ---------------------------------------------------------------
@@ -223,13 +223,13 @@ Mi_2024_aditoprim_pbpk <- function() {
     # prints 40% for the six chemical-specific rows and 10% for Frac, and
     # the Table 3 bounds confirm the printed CVs. Table 3 is followed.
     # ---------------------------------------------------------------
-    etalkp_liver ~ fixed(0.1484200)
+    etalpc_liver ~ fixed(0.1484200)
     # Mi 2024 Table 3 (PL, Lognormal, CV 0.40): log(1 + 0.40^2) = 0.1484200
-    etalkp_kidney ~ fixed(0.1484200)
+    etalpc_kidney ~ fixed(0.1484200)
     # Mi 2024 Table 3 (PK, Lognormal, CV 0.40)
-    etalkp_muscle ~ fixed(0.1484200)
+    etalpc_muscle ~ fixed(0.1484200)
     # Mi 2024 Table 3 (PM, Lognormal, CV 0.40)
-    etalkp_adipose ~ fixed(0.1484200)
+    etalpc_adipose ~ fixed(0.1484200)
     # Mi 2024 Table 3 (PF, Lognormal, CV 0.40)
     etalcl_renal ~ fixed(0.1484200)
     # Mi 2024 Table 3 (KurineC, Lognormal, CV 0.40)
@@ -316,11 +316,11 @@ Mi_2024_aditoprim_pbpk <- function() {
     pb <- min(max(exp(lfb + etalfb), 0.36), 0.99)             # Mi 2024 Table 3 (PB bounds 0.36, 0.99)
     fu <- 1 - pb                                              # Suppl 3.1 `CAfree = CA*(1-PB)`
 
-    kp_liver <- min(max(exp(lkp_liver + etalkp_liver), 2.29), 10.37)      # Mi 2024 Table 3 (PL bounds)
-    kp_kidney <- min(max(exp(lkp_kidney + etalkp_kidney), 2.62), 11.85)   # Mi 2024 Table 3 (PK bounds)
-    kp_muscle <- min(max(exp(lkp_muscle + etalkp_muscle), 0.34), 1.56)    # Mi 2024 Table 3 (PM bounds)
-    kp_adipose <- min(max(exp(lkp_adipose + etalkp_adipose), 0.48), 2.17) # Mi 2024 Table 3 (PF bounds)
-    kp_other <- exp(lkp_other)                                # not carried through Monte Carlo
+    pc_liver <- min(max(exp(lpc_liver + etalpc_liver), 2.29), 10.37)      # Mi 2024 Table 3 (PL bounds)
+    pc_kidney <- min(max(exp(lpc_kidney + etalpc_kidney), 2.62), 11.85)   # Mi 2024 Table 3 (PK bounds)
+    pc_muscle <- min(max(exp(lpc_muscle + etalpc_muscle), 0.34), 1.56)    # Mi 2024 Table 3 (PM bounds)
+    pc_adipose <- min(max(exp(lpc_adipose + etalpc_adipose), 0.48), 2.17) # Mi 2024 Table 3 (PF bounds)
+    pc_other <- exp(lpc_other)                                # not carried through Monte Carlo
 
     # Per-kg clearances scaled to the individual (L/h).
     cl_renal <- min(max(exp(lcl_renal + etalcl_renal), 0.04), 0.20) * WT  # Mi 2024 Table 3 (KurineC bounds); Suppl 3.1 `Kurine = KurineC * BW`
@@ -331,11 +331,11 @@ Mi_2024_aditoprim_pbpk <- function() {
     # =================================================================
     # Emergent venous concentrations leaving each perfusion-limited
     # organ, Suppl 3.1 `CVL = AL/(VL * PL)` and siblings.
-    cv_liver <- liver / (v_liver * kp_liver)
-    cv_kidney <- kidney / (v_kidney * kp_kidney)
-    cv_muscle <- muscle / (v_muscle * kp_muscle)
-    cv_adipose <- adipose / (v_adipose * kp_adipose)
-    cv_other <- other / (v_other * kp_other)
+    cv_liver <- liver / (v_liver * pc_liver)
+    cv_kidney <- kidney / (v_kidney * pc_kidney)
+    cv_muscle <- muscle / (v_muscle * pc_muscle)
+    cv_adipose <- adipose / (v_adipose * pc_adipose)
+    cv_other <- other / (v_other * pc_other)
 
     # Arterial (== whole-pool) blood concentration, Suppl 3.1
     # `CA = AA/Vblood`.

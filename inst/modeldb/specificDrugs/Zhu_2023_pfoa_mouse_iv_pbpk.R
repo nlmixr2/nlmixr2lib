@@ -69,11 +69,11 @@ Zhu_2023_pfoa_mouse_iv_pbpk <- function() {
     # Deterministic PBTK; all fixed(). Partition coefficients on the log
     # scale. Chemical parameters are the PFOA IV set from 'Model Codes.txt'
     # (pars.IV, full precision); physiology is Table S6.
-    lpl    <- fixed(log(0.92283219)) ; label("Liver:plasma partition coefficient (unitless)")   # Model Codes.txt pars.IV PL
-    lpk    <- fixed(log(0.04401475)) ; label("Kidney:plasma partition coefficient (unitless)")   # Model Codes.txt pars.IV PK
-    lplung <- fixed(log(0.1367528))  ; label("Lung:plasma partition coefficient (unitless)")     # Model Codes.txt pars.IV PLung
+    lkp_liver    <- fixed(log(0.92283219)) ; label("Liver:plasma partition coefficient (unitless)")   # Model Codes.txt pars.IV PL
+    lkp_kidney    <- fixed(log(0.04401475)) ; label("Kidney:plasma partition coefficient (unitless)")   # Model Codes.txt pars.IV PK
+    lkp_lung <- fixed(log(0.1367528))  ; label("Lung:plasma partition coefficient (unitless)")     # Model Codes.txt pars.IV PLung
     lpder  <- fixed(log(0.13323227)) ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Model Codes.txt pars.IV PDer
-    lprest <- fixed(log(0.35531232)) ; label("Rest-of-body:plasma partition coefficient (unitless)")   # Model Codes.txt pars.IV PRest
+    lkp_rest <- fixed(log(0.35531232)) ; label("Rest-of-body:plasma partition coefficient (unitless)")   # Model Codes.txt pars.IV PRest
 
     free    <- fixed(0.02104425) ; label("Free fraction of PFOA in plasma (unitless)")           # Model Codes.txt pars.IV Free; Table S7 PFOA 2.10E-2
     kbile  <- fixed(0.03223453) ; label("Biliary elimination rate constant (1/h/g^-0.25)")      # Model Codes.txt pars.IV KbileC; Table S7 PFOA 3.22E-2
@@ -118,11 +118,11 @@ Zhu_2023_pfoa_mouse_iv_pbpk <- function() {
     Kbile  <- kbile * bw^(-0.25)
     Kurine <- kurinec * bw^(-0.25)
     Tm     <- tmc * bw^0.75
-    PL    <- exp(lpl)
-    PK    <- exp(lpk)
-    PLung <- exp(lplung)
+    PL    <- exp(lkp_liver)
+    PK    <- exp(lkp_kidney)
+    PLung <- exp(lkp_lung)
     PDer  <- exp(lpder)
-    PRest <- exp(lprest)
+    PRest <- exp(lkp_rest)
 
     CA     <- plasma / (VPlas * free)
     Cliver <- liver / VL

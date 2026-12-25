@@ -91,7 +91,7 @@ Goncalves_2017_primaquine <- function() {
     # Liver plasma flow: adult liver blood flow 90 L/h times plasma
     # fraction 0.55 (haematocrit 45%), scaled allometrically like the
     # other flows (Methods 'Pharmacokinetic modeling').
-    lqh <- fixed(log(49.5)); label("Liver plasma flow QH at 70 kg (L/h)") # Methods 'We assumed a liver plasma flow (QH) of 49.5 liters/h'
+    lq_liver <- fixed(log(49.5)); label("Liver plasma flow QH at 70 kg (L/h)") # Methods 'We assumed a liver plasma flow (QH) of 49.5 liters/h'
 
     # Allometric exponents fixed (Methods; Table 2 footnote).
     e_wt_cl <- fixed(0.75); label("Allometric exponent on all flows and clearances; QH, CLint,MAO, CLint,CYP2D6, CLCPQ (unitless)") # Methods 'fixed at 0.75 ... for flow'
@@ -133,7 +133,7 @@ Goncalves_2017_primaquine <- function() {
     # CLint,CYP2D6,i = AS * CLint,CYP2D6,pop (Methods).
     clint_cyp2d6 <- CYP2D6 * exp(lclint_cyp2d6) * (WT / 70)^e_wt_cl
     cl_cpq <- exp(lcl_cpq) * (WT / 70)^e_wt_cl
-    qh <- exp(lqh) * (WT / 70)^e_wt_cl
+    q_liver <- exp(lq_liver) * (WT / 70)^e_wt_cl
 
     # 3. Transit absorption, ktr = (n + 1)/MAT with n = 2 transit
     #    compartments (Methods; Figure 2: k12 = k23 = k34 = 3/MAT).
@@ -145,9 +145,9 @@ Goncalves_2017_primaquine <- function() {
     #    CLint. Figure 2: k40 = CLH,CYP2D6/VL, k45 = CLH,MAO/VL,
     #    k46 = QH (1 - EH)/VL, k64 = QH/VPQ.
     clint <- clint_mao + clint_cyp2d6
-    eh <- clint / (qh + clint)
-    clh_mao <- qh * clint_mao / (qh + clint)
-    clh_cyp2d6 <- qh * clint_cyp2d6 / (qh + clint)
+    eh <- clint / (q_liver + clint)
+    clh_mao <- q_liver * clint_mao / (q_liver + clint)
+    clh_cyp2d6 <- q_liver * clint_cyp2d6 / (q_liver + clint)
 
     # 5. Relative bioavailability matures with age (Results).
     fdepot <- AGE / (AGE + age50_fdepot)
@@ -164,10 +164,10 @@ Goncalves_2017_primaquine <- function() {
     d/dt(depot) <- -ktr * depot
     d/dt(transit1) <- ktr * depot - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
-    d/dt(liver) <- ktr * transit2 + qh * central / vc -
-      qh * (1 - eh) * liver / vliver -
+    d/dt(liver) <- ktr * transit2 + q_liver * central / vc -
+      q_liver * (1 - eh) * liver / vliver -
       (clh_mao + clh_cyp2d6) * liver / vliver
-    d/dt(central) <- qh * (1 - eh) * liver / vliver - qh * central / vc
+    d/dt(central) <- q_liver * (1 - eh) * liver / vliver - q_liver * central / vc
     d/dt(central_cpq) <- mw_ratio * clh_mao * liver / vliver -
       cl_cpq * central_cpq / vc_cpq
 

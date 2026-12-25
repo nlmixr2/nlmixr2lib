@@ -89,7 +89,7 @@ Yamaguchi_2026_s531011_mouse <- function() {
     lvp <- log(1.71e-3); label("Volume of the peripheral compartment (L)") # Table 1 Mouse Vper 1.71e-3 L; Table S5 Mouse Vper (CV 17.2%)
 
     # --- Tumor distribution ---
-    lvtumor <- fixed(log(1.70e-4)); label("Volume of the tumor compartment (L)") # Table 1 Mouse Vtum 1.70e-4 L; Methods 'baseline tumor volume in mice was obtained from the literature [23]'
+    lv_tumor <- fixed(log(1.70e-4)); label("Volume of the tumor compartment (L)") # Table 1 Mouse Vtum 1.70e-4 L; Methods 'baseline tumor volume in mice was obtained from the literature [23]'
     lpdist <- fixed(log(0.61)); label("Tumor-to-serum concentration ratio of S-531011, Pdist (unitless)") # Results 'mean concentration ratio ... in the tumor to serum ... was 0.61'; Methods mouse Pdist same as human
     lfint <- fixed(log(0.55)); label("Fraction of interstitial space volume in the tumor, fint (unitless)") # Methods 'the value of fint (0.55) for mice was reported [17]'
 
@@ -123,7 +123,7 @@ Yamaguchi_2026_s531011_mouse <- function() {
     k21 <- exp(lk21)
     vc <- exp(lvc)
     vp <- exp(lvp)
-    vtumor <- exp(lvtumor)
+    v_tumor <- exp(lv_tumor)
     pdist <- exp(lpdist)
     fint <- exp(lfint)
     kon <- exp(lkon)
@@ -132,8 +132,8 @@ Yamaguchi_2026_s531011_mouse <- function() {
 
     # Derived constants (Table S2, applied to mouse values per Methods)
     tdist <- ln2c / k12
-    k13 <- (ln2c / tdist) * (pdist / fint) / ((pdist / fint) + vc / (fint * vtumor))
-    k31 <- (ln2c / tdist) / (1 + (pdist / fint) * (fint * vtumor) / vc)
+    k13 <- (ln2c / tdist) * (pdist / fint) / ((pdist / fint) + vc / (fint * v_tumor))
+    k31 <- (ln2c / tdist) / (1 + (pdist / fint) * (fint * v_tumor) / vc)
     koff <- kd * fadj * kon
     kdeg <- ln2c / thalf_cpx
 
@@ -153,8 +153,8 @@ Yamaguchi_2026_s531011_mouse <- function() {
     bind2_cen <- kon / vc * target * complex - koff * complex2
     bind1_per <- kon / vp * target_peripheral1 * drug_per_nmol - koff * complex_peripheral1
     bind2_per <- kon / vp * target_peripheral1 * complex_peripheral1 - koff * complex2_peripheral1
-    bind1_tum <- kon / vtumor * target_tumor * drug_tum_nmol - koff * complex_tumor
-    bind2_tum <- kon / vtumor * target_tumor * complex_tumor - koff * complex2_tumor
+    bind1_tum <- kon / v_tumor * target_tumor * drug_tum_nmol - koff * complex_tumor
+    bind2_tum <- kon / v_tumor * target_tumor * complex_tumor - koff * complex2_tumor
 
     target(0) <- rbase_target
     target_peripheral1(0) <- rbase_target_peripheral1

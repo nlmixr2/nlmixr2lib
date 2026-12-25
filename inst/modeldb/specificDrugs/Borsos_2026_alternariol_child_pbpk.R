@@ -115,9 +115,9 @@ Borsos_2026_alternariol_child_pbpk <- function() {
     label("Small-intestine-tissue fractional volume (unitless)") # ICRP
     fvol_blood <- fixed(0.0737)
     label("Blood fractional volume (unitless)") # ICRP
-    vsil <- fixed(0.48)
+    v_small_intestine_lumen <- fixed(0.48)
     label("Small-intestine lumen volume (L)") # ICRP, cylinder (Valentin 2002)
-    vlil <- fixed(1.19)
+    v_large_intestine_lumen <- fixed(1.19)
     label("Large-intestine lumen volume (L)") # ICRP, cylinder (Valentin 2002)
 
     # Cardiac output and fractional blood flows (ICRP). Read from the code as
@@ -162,17 +162,17 @@ Borsos_2026_alternariol_child_pbpk <- function() {
     # plasma binding, Burkhardt et al. 2009 Caco-2 permeability scaled to AOH).
     mw <- fixed(258.23)
     label("Molecular weight of AOH (g/mol)") # Chemaxon
-    pliv <- fixed(3.21)
+    pc_liver <- fixed(3.21)
     label("Liver:blood partition coefficient (unitless)") # qivivetools Berezhkovskiy
-    prap <- fixed(0.898)
+    pc_rapidly_perfused <- fixed(0.898)
     label("Rapidly-perfused:blood partition coefficient (unitless)") # qivivetools
-    pslo <- fixed(4.733)
+    pc_slowly_perfused <- fixed(4.733)
     label("Slowly-perfused:blood partition coefficient (unitless)") # qivivetools
-    pfat <- fixed(7.3)
+    pc_fat <- fixed(7.3)
     label("Fat:blood partition coefficient (unitless)") # qivivetools
-    pmus <- fixed(2.09)
+    pc_muscle <- fixed(2.09)
     label("Muscle:blood partition coefficient (unitless)") # qivivetools
-    pkid <- fixed(2.07)
+    pc_kidney <- fixed(2.07)
     label("Kidney:blood partition coefficient (unitless)") # qivivetools
     psig <- fixed(3.97)
     label("Gut-tissue:blood partition coefficient (unitless)") # qivivetools
@@ -247,23 +247,23 @@ Borsos_2026_alternariol_child_pbpk <- function() {
     # the tissue:blood partition coefficient; the portal pool equilibrates at
     # 1:1 (no partition in the deposited code).
     # ================================================================
-    csi <- siLumen / vsil
-    cli <- liLumen / vlil
+    csi <- siLumen / v_small_intestine_lumen
+    cli <- liLumen / v_large_intestine_lumen
     cgsi <- gut / vsi
     cvgsi <- cgsi / psig
     cliv <- liver / vl
-    cvliv <- cliv / pliv
+    cvliv <- cliv / pc_liver
     cport <- portal / vport
     cfat <- fat / vf
-    cvfat <- cfat / pfat
+    cvfat <- cfat / pc_fat
     cmus <- muscle / vmus
-    cvmus <- cmus / pmus
+    cvmus <- cmus / pc_muscle
     crap <- rapid / vr
-    cvrap <- crap / prap
+    cvrap <- crap / pc_rapidly_perfused
     cslo <- slow / vs
-    cvslo <- cslo / pslo
+    cvslo <- cslo / pc_slowly_perfused
     ckid <- kidney / vk
-    cvkid <- ckid / pkid
+    cvkid <- ckid / pc_kidney
     cb <- blood / vb
     cbug <- cb * mw
 

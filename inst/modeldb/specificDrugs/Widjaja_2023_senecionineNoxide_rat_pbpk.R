@@ -253,16 +253,16 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     "lslopec",
     "mwsen",
     "mwseno",
-    "pfsen",
-    "pfseno",
-    "pksen",
-    "pkseno",
-    "plsen",
-    "plseno",
-    "prsen",
-    "prseno",
-    "pssen",
-    "psseno",
+    "pc_fat_sen",
+    "pc_fat_seno",
+    "pc_kidney_sen",
+    "pc_kidney_seno",
+    "pc_liver_sen",
+    "pc_liver_seno",
+    "pc_rapidly_perfused_sen",
+    "pc_rapidly_perfused_seno",
+    "pc_slowly_perfused_sen",
+    "pc_slowly_perfused_seno",
     "s9l",
     "vmaxlim1c",
     "vmaxlm2c"
@@ -333,25 +333,25 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # Physicochemical parameters -- partition coefficients (QIVIVE tools,
     # WFSR); Table 1S. SENO Log P 0.5, SEN Log P 1.1 (XLogP3 3.0).
     # =====================================================================
-    pfseno <- fixed(0.27)
+    pc_fat_seno <- fixed(0.27)
     label("SENO fat/blood partition coefficient (unitless)") # Table 1S, PF_SENO
-    plseno <- fixed(0.82)
+    pc_liver_seno <- fixed(0.82)
     label("SENO liver/blood partition coefficient (unitless)") # Table 1S, PL_SENO
-    pkseno <- fixed(0.88)
+    pc_kidney_seno <- fixed(0.88)
     label("SENO kidney/blood partition coefficient (unitless)") # Table 1S, PK_SENO
-    prseno <- fixed(0.91)
+    pc_rapidly_perfused_seno <- fixed(0.91)
     label("SENO rapidly perfused tissue/blood partition coefficient (unitless)") # Table 1S, PR_SENO
-    psseno <- fixed(0.72)
+    pc_slowly_perfused_seno <- fixed(0.72)
     label("SENO slowly perfused tissue/blood partition coefficient (unitless)") # Table 1S, PS_SENO
-    pfsen <- fixed(0.42)
+    pc_fat_sen <- fixed(0.42)
     label("SEN fat/blood partition coefficient (unitless)") # Table 1S, PF_SEN
-    plsen <- fixed(0.70)
+    pc_liver_sen <- fixed(0.70)
     label("SEN liver/blood partition coefficient (unitless)") # Table 1S, PL_SEN
-    pksen <- fixed(0.73)
+    pc_kidney_sen <- fixed(0.73)
     label("SEN kidney/blood partition coefficient (unitless)") # Table 1S, PK_SEN
-    prsen <- fixed(0.79)
+    pc_rapidly_perfused_sen <- fixed(0.79)
     label("SEN rapidly perfused tissue/blood partition coefficient (unitless)") # Table 1S, PR_SEN
-    pssen <- fixed(0.62)
+    pc_slowly_perfused_sen <- fixed(0.62)
     label("SEN slowly perfused tissue/blood partition coefficient (unitless)") # Table 1S, PS_SEN
 
     # =====================================================================
@@ -448,27 +448,27 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # =====================================================================
     CLI_seno <- li_seno / (fbw * bw)
     CL_seno <- liver_seno / VL
-    CVL_seno <- CL_seno / plseno
+    CVL_seno <- CL_seno / pc_liver_seno
     CF_seno <- fat_seno / VF
-    CVF_seno <- CF_seno / pfseno
+    CVF_seno <- CF_seno / pc_fat_seno
     CK_seno <- kidney_seno / VK
-    CVK_seno <- CK_seno / pkseno
+    CVK_seno <- CK_seno / pc_kidney_seno
     CR_seno <- rapid_seno / VR
-    CVR_seno <- CR_seno / prseno
+    CVR_seno <- CR_seno / pc_rapidly_perfused_seno
     CS_seno <- slow_seno / VS
-    CVS_seno <- CS_seno / psseno
+    CVS_seno <- CS_seno / pc_slowly_perfused_seno
     CB_seno <- blood_seno / VB
 
     CL_sen <- liver_sen / VL
-    CVL_sen <- CL_sen / plsen
+    CVL_sen <- CL_sen / pc_liver_sen
     CF_sen <- fat_sen / VF
-    CVF_sen <- CF_sen / pfsen
+    CVF_sen <- CF_sen / pc_fat_sen
     CK_sen <- kidney_sen / VK
-    CVK_sen <- CK_sen / pksen
+    CVK_sen <- CK_sen / pc_kidney_sen
     CR_sen <- rapid_sen / VR
-    CVR_sen <- CR_sen / prsen
+    CVR_sen <- CR_sen / pc_rapidly_perfused_sen
     CS_sen <- slow_sen / VS
-    CVS_sen <- CS_sen / pssen
+    CVS_sen <- CS_sen / pc_slowly_perfused_sen
     CB_sen <- blood_sen / VB
 
     # =====================================================================

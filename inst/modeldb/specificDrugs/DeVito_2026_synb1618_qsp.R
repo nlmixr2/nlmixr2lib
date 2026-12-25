@@ -80,7 +80,7 @@ DeVito_2026_synb1618_qsp <- function() {
     "km_bl",
     "km_ci",
     "km_pal",
-    "vol_stomach"
+    "v_stomach"
   )
 
   compartmentData <- list(
@@ -182,8 +182,8 @@ DeVito_2026_synb1618_qsp <- function() {
     c_phe_blood <- fixed(0.06); label("Healthy baseline blood Phe concentration, taken from Charbonneau 2021 (mM)") # Charbonneau et al. 2021 Fig. 3d: 0.06 mmol/L healthy baseline blood Phe
 
     # ---- Compartment fluid volumes ----------------------------------------
-    vol_stomach <- fixed(0.25); label("Stomach fluid volume; assumed, not stated in source (L)") # Assumed 250 mL postprandial gastric fluid volume
-    vol_si <- fixed(0.417); label("Adult small intestinal compartment volume, taken from Mays and Nair 2021 (L)") # Mays & Nair 2021 Table 1 adult SI: pi*(1.25 cm)^2 * 595.5 cm / 7 = 417 mL
+    v_stomach <- fixed(0.25); label("Stomach fluid volume; assumed, not stated in source (L)") # Assumed 250 mL postprandial gastric fluid volume
+    v_small_intestine <- fixed(0.417); label("Adult small intestinal compartment volume, taken from Mays and Nair 2021 (L)") # Mays & Nair 2021 Table 1 adult SI: pi*(1.25 cm)^2 * 595.5 cm / 7 = 417 mL
     vol_co1 <- fixed(0.05); label("Ascending colon luminal fluid volume, 50 mL (L)") # DeVito 2026 Methods 'Extending BCAT to the colon': 50 mL
     vol_co2 <- fixed(0.03); label("Transverse colon luminal fluid volume, 30 mL (L)") # DeVito 2026 Methods 'Extending BCAT to the colon': 30 mL
     vol_co3 <- fixed(0.02); label("Descending colon luminal fluid volume, 20 mL (L)") # DeVito 2026 Methods 'Extending BCAT to the colon': 20 mL
@@ -194,7 +194,7 @@ DeVito_2026_synb1618_qsp <- function() {
     j_bl_in <- ju_bl_max * c_phe_blood / (km_bl + c_phe_blood) + fu_bl * c_phe_blood
 
     # ---- Stomach (Table 5, Eq. 30) ----------------------------------------
-    phe_s_uM <- max(phe_stomach, 0) / vol_stomach
+    phe_s_uM <- max(phe_stomach, 0) / v_stomach
     f_s <- vmax_pal * max(probiotic_stomach, 0) * phe_s_uM / (km_pal + phe_s_uM)
     d/dt(phe_stomach) <- -k_e * phe_stomach - f_s
     d/dt(tca_stomach) <- f_s - k_e * tca_stomach
@@ -202,7 +202,7 @@ DeVito_2026_synb1618_qsp <- function() {
 
     # ---- Small intestine compartments 1-7 (Table 5, Eq. 30) ---------------
     # Dynamic beta_i = JBL / JAP per Hu & Borchardt (1992) / Mays & Nair (2021).
-    phe_si1_uM <- max(phe_si1, 0) / vol_si
+    phe_si1_uM <- max(phe_si1, 0) / v_small_intestine
     clum_1 <- phe_si1_uM / 1000
     cinter_1 <- ci_max * clum_1 / (km_ci + clum_1)
     jap_1 <- (ju_ap_max * clum_1 / (km_ap + clum_1) + fu_ap * clum_1) - fe_ap * cinter_1
@@ -213,7 +213,7 @@ DeVito_2026_synb1618_qsp <- function() {
     d/dt(tca_si1) <- k_e * tca_stomach + f_si1 - k_t * tca_si1 - ka_tca_si * tca_si1
     d/dt(probiotic_si1) <- k_e * probiotic_stomach - k_t * probiotic_si1
 
-    phe_si2_uM <- max(phe_si2, 0) / vol_si
+    phe_si2_uM <- max(phe_si2, 0) / v_small_intestine
     clum_2 <- phe_si2_uM / 1000
     cinter_2 <- ci_max * clum_2 / (km_ci + clum_2)
     jap_2 <- (ju_ap_max * clum_2 / (km_ap + clum_2) + fu_ap * clum_2) - fe_ap * cinter_2
@@ -224,7 +224,7 @@ DeVito_2026_synb1618_qsp <- function() {
     d/dt(tca_si2) <- k_t * (tca_si1 - tca_si2) + f_si2 - ka_tca_si * tca_si2
     d/dt(probiotic_si2) <- k_t * (probiotic_si1 - probiotic_si2)
 
-    phe_si3_uM <- max(phe_si3, 0) / vol_si
+    phe_si3_uM <- max(phe_si3, 0) / v_small_intestine
     clum_3 <- phe_si3_uM / 1000
     cinter_3 <- ci_max * clum_3 / (km_ci + clum_3)
     jap_3 <- (ju_ap_max * clum_3 / (km_ap + clum_3) + fu_ap * clum_3) - fe_ap * cinter_3
@@ -235,7 +235,7 @@ DeVito_2026_synb1618_qsp <- function() {
     d/dt(tca_si3) <- k_t * (tca_si2 - tca_si3) + f_si3 - ka_tca_si * tca_si3
     d/dt(probiotic_si3) <- k_t * (probiotic_si2 - probiotic_si3)
 
-    phe_si4_uM <- max(phe_si4, 0) / vol_si
+    phe_si4_uM <- max(phe_si4, 0) / v_small_intestine
     clum_4 <- phe_si4_uM / 1000
     cinter_4 <- ci_max * clum_4 / (km_ci + clum_4)
     jap_4 <- (ju_ap_max * clum_4 / (km_ap + clum_4) + fu_ap * clum_4) - fe_ap * cinter_4
@@ -246,7 +246,7 @@ DeVito_2026_synb1618_qsp <- function() {
     d/dt(tca_si4) <- k_t * (tca_si3 - tca_si4) + f_si4 - ka_tca_si * tca_si4
     d/dt(probiotic_si4) <- k_t * (probiotic_si3 - probiotic_si4)
 
-    phe_si5_uM <- max(phe_si5, 0) / vol_si
+    phe_si5_uM <- max(phe_si5, 0) / v_small_intestine
     clum_5 <- phe_si5_uM / 1000
     cinter_5 <- ci_max * clum_5 / (km_ci + clum_5)
     jap_5 <- (ju_ap_max * clum_5 / (km_ap + clum_5) + fu_ap * clum_5) - fe_ap * cinter_5
@@ -257,7 +257,7 @@ DeVito_2026_synb1618_qsp <- function() {
     d/dt(tca_si5) <- k_t * (tca_si4 - tca_si5) + f_si5 - ka_tca_si * tca_si5
     d/dt(probiotic_si5) <- k_t * (probiotic_si4 - probiotic_si5)
 
-    phe_si6_uM <- max(phe_si6, 0) / vol_si
+    phe_si6_uM <- max(phe_si6, 0) / v_small_intestine
     clum_6 <- phe_si6_uM / 1000
     cinter_6 <- ci_max * clum_6 / (km_ci + clum_6)
     jap_6 <- (ju_ap_max * clum_6 / (km_ap + clum_6) + fu_ap * clum_6) - fe_ap * cinter_6
@@ -268,7 +268,7 @@ DeVito_2026_synb1618_qsp <- function() {
     d/dt(tca_si6) <- k_t * (tca_si5 - tca_si6) + f_si6 - ka_tca_si * tca_si6
     d/dt(probiotic_si6) <- k_t * (probiotic_si5 - probiotic_si6)
 
-    phe_si7_uM <- max(phe_si7, 0) / vol_si
+    phe_si7_uM <- max(phe_si7, 0) / v_small_intestine
     clum_7 <- phe_si7_uM / 1000
     cinter_7 <- ci_max * clum_7 / (km_ci + clum_7)
     jap_7 <- (ju_ap_max * clum_7 / (km_ap + clum_7) + fu_ap * clum_7) - fe_ap * cinter_7

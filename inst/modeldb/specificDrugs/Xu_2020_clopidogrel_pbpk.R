@@ -343,7 +343,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
     q_skin_min <- fixed(0.21);    label("Skin blood flow (L/min)")                   # Table 1 Skin
     q_kidney_min <- fixed(0.89);  label("Kidney blood flow (L/min)")                 # Table 1 Kidney
     q_spleen_min <- fixed(0.16);  label("Spleen blood flow (L/min)")                 # Table 1 Spleen
-    q_ha_min <- fixed(0.42);      label("Hepatic-artery blood flow Qliv (L/min)")    # Table 1 Liver (Qliv of Eq 11)
+    q_hepatic_artery_min <- fixed(0.42);      label("Hepatic-artery blood flow Qliv (L/min)")    # Table 1 Liver (Qliv of Eq 11)
     q_other_min <- fixed(0.68);   label("Rest-of-body blood flow (L/min)")           # Table 1 ROB
     q_wall_stomach_min <- fixed(0.13);  label("Stomach wall blood flow (L/min)")     # Table 1 Stomach
     q_wall_duodenum_min <- fixed(0.08); label("Duodenum wall blood flow (L/min)")    # Table 1 Duodenum
@@ -493,7 +493,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
     q_skin <- 60 * q_skin_min * fq
     q_kidney <- 60 * q_kidney_min * fq
     q_spleen <- 60 * q_spleen_min * fq
-    q_ha <- 60 * q_ha_min * fq
+    q_ha <- 60 * q_hepatic_artery_min * fq
     q_other <- 60 * q_other_min * fq
     q_wall_stomach <- 60 * q_wall_stomach_min * fq
     q_wall_duodenum <- 60 * q_wall_duodenum_min * fq

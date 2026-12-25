@@ -196,7 +196,7 @@ mod_code <- mod |>
     d/dt(target_bonemarrow) <- kshed * target_bcma_bonemarrow - ktr_sbcma_bm_c * target_bonemarrow -
       kon_sbcma * target_bonemarrow * bonemarrow + koff_sbcma * complex_bonemarrow -
       kon_sbcma * target_bonemarrow * drug_cd3_bonemarrow + koff_sbcma * complex_cd3_sbcma_bonemarrow +
-      vc / vbm * ktr_ab_c_bm * target
+      vc / v_bone_marrow * ktr_ab_c_bm * target
     # Bone-marrow drug-sBCMA dimer cleared at kout
     d/dt(complex_bonemarrow) <- kon_sbcma * target_bonemarrow * bonemarrow - koff_sbcma * complex_bonemarrow -
       kon_cd3 * target_cd3_bonemarrow * complex_bonemarrow + koff_cd3 * complex_cd3_sbcma_bonemarrow -

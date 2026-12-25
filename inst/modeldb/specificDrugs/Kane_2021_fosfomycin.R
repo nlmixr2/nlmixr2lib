@@ -187,7 +187,7 @@ Kane_2021_fosfomycin <- function() {
     label("Intercompartmental clearance Q2 between central and CSF at 70 kg (L/h)")
     # Supplementary control stream $THETA 0.017 FIX (9.); Table 2 'Q2 (L/h/70 kg)' = 0.017 (fixed), from the adult Kuhnen 1987 fits
 
-    lvcsf <- fixed(log(0.15))
+    lv_csf <- fixed(log(0.15))
     label("CSF compartment volume V4 at 70 kg (L)")
     # Supplementary control stream V4 = 0.15 * WTV (hardcoded); Table 2 'V4 (L/70 kg)' = 0.15 (fixed)
 
@@ -261,7 +261,7 @@ Kane_2021_fosfomycin <- function() {
     q <- exp(lq) * (WT / 70)^e_wt_cl_q
     vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
     qcsf <- exp(lqcsf) * (WT / 70)^e_wt_cl_q
-    vcsf <- exp(lvcsf) * (WT / 70)^e_wt_vc_vp
+    v_csf <- exp(lv_csf) * (WT / 70)^e_wt_vc_vp
     ka <- exp(lka)
 
     # Oral bioavailability, logit-normal (BIO1, BIO2, F1)
@@ -278,7 +278,7 @@ Kane_2021_fosfomycin <- function() {
     k12 <- q / vc
     k21 <- q / vp
     k_central_csf <- qcsf * ppc / vc
-    k_csf_central <- qcsf / vcsf
+    k_csf_central <- qcsf / v_csf
 
     # 4. ODE system (ADVAN5: depot -> central <-> peripheral1, central <-> csf)
     d/dt(depot) <- -ka * depot
@@ -290,7 +290,7 @@ Kane_2021_fosfomycin <- function() {
 
     # 5. Observation and error
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
     propSd_Cc <- propSd_oral * ROUTE_ORAL + propSd_iv * (1 - ROUTE_ORAL)
 
     Cc ~ prop(propSd_Cc)

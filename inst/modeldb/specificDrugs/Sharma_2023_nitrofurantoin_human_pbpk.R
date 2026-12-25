@@ -191,11 +191,11 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     # Tissue:plasma partition coefficients -- Table S4, shared across species.
     # Calculated (Berezhkovskiy) -> fixed(); rest-of-body is the fitted one.
     # ==================================================================
-    kgut_plasma      <- fixed(0.622) ; label("Gut:plasma partition coefficient (unitless)")            # Table S4 Kgut_plasma, Calculated
-    kliver_plasma    <- fixed(0.651) ; label("Liver:plasma partition coefficient (unitless)")          # Table S4 Kliver_plasma, Calculated
-    kkidney_plasma   <- fixed(0.671) ; label("Kidney:plasma partition coefficient (unitless)")         # Table S4 Kkidney_plasma, Calculated
-    kfat_plasma      <- fixed(0.159) ; label("Fat:plasma partition coefficient (unitless)")            # Table S4 Kfat_plasma, Calculated
-    krestbody_plasma <- 0.42         ; label("Rest-of-body:plasma partition coefficient (unitless)")   # deposited human Monte-Carlo input 0.42 (Table S4 prints 0.423; V4 posterior mean 0.4213)
+    kp_gut      <- fixed(0.622) ; label("Gut:plasma partition coefficient (unitless)")            # Table S4 Kgut_plasma, Calculated
+    kp_liver    <- fixed(0.651) ; label("Liver:plasma partition coefficient (unitless)")          # Table S4 Kliver_plasma, Calculated
+    kp_kidney   <- fixed(0.671) ; label("Kidney:plasma partition coefficient (unitless)")         # Table S4 Kkidney_plasma, Calculated
+    kp_fat      <- fixed(0.159) ; label("Fat:plasma partition coefficient (unitless)")            # Table S4 Kfat_plasma, Calculated
+    kp_rest <- 0.42         ; label("Rest-of-body:plasma partition coefficient (unitless)")   # deposited human Monte-Carlo input 0.42 (Table S4 prints 0.423; V4 posterior mean 0.4213)
 
     fu  <- fixed(0.41) ; label("Fraction unbound in plasma (unitless)")                                # deposited human Monte-Carlo input 0.41 (Table S4 prints 0.42; Watari 1985)
     kbp <- fixed(0.76) ; label("Blood:plasma partition coefficient (unitless)")                        # Table S4 Kbp = 0.76 (Zhang 2022)
@@ -239,11 +239,11 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     # All 18 variances are FIXED at the same assumed value (they were not
     # estimated from inter-individual data), so each is written ~ fixed(...).
     # ==================================================================
-    etakgut_plasma      ~ fixed(0.02465) # Agedynamic_montecarlo.in.R Distrib(Kgut_plasma, LogNormal, 0.622, 1.17); log(1.17)^2
-    etakliver_plasma    ~ fixed(0.02465) # Distrib(Kliver_plasma, LogNormal, 0.651, 1.17)
-    etakkidney_plasma   ~ fixed(0.02465) # Distrib(Kkidney_plasma, LogNormal, 0.671, 1.17)
-    etakfat_plasma      ~ fixed(0.02465) # Distrib(Kfat_plasma, LogNormal, 0.159, 1.17)
-    etakrestbody_plasma ~ fixed(0.02465) # Distrib(Krestbody_plasma, LogNormal, 0.42, 1.17)
+    etakp_gut      ~ fixed(0.02465) # Agedynamic_montecarlo.in.R Distrib(Kgut_plasma, LogNormal, 0.622, 1.17); log(1.17)^2
+    etakp_liver    ~ fixed(0.02465) # Distrib(Kliver_plasma, LogNormal, 0.651, 1.17)
+    etakp_kidney   ~ fixed(0.02465) # Distrib(Kkidney_plasma, LogNormal, 0.671, 1.17)
+    etakp_fat      ~ fixed(0.02465) # Distrib(Kfat_plasma, LogNormal, 0.159, 1.17)
+    etakp_rest ~ fixed(0.02465) # Distrib(Krestbody_plasma, LogNormal, 0.42, 1.17)
     etafu               ~ fixed(0.02465) # Distrib(fu, LogNormal, 0.41, 1.17)
     etakbp              ~ fixed(0.02465) # Distrib(Kbp, LogNormal, 0.76, 1.17)
     etaqurinec          ~ fixed(0.02465) # Distrib(QurineC, LogNormal, 13.45, 1.17)
@@ -269,11 +269,11 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     # 1. Individual drug-specific parameters: mean * exp(eta), lognormal
     #    between-subject variability with geometric SD 1.17.
     # ================================================================
-    kgut_p   <- kgut_plasma      * exp(etakgut_plasma)
-    kliver_p <- kliver_plasma    * exp(etakliver_plasma)
-    kkid_p   <- kkidney_plasma   * exp(etakkidney_plasma)
-    kfat_p   <- kfat_plasma      * exp(etakfat_plasma)
-    krest_p  <- krestbody_plasma * exp(etakrestbody_plasma)
+    kgut_p   <- kp_gut      * exp(etakp_gut)
+    kliver_p <- kp_liver    * exp(etakp_liver)
+    kkid_p   <- kp_kidney   * exp(etakp_kidney)
+    kfat_p   <- kp_fat      * exp(etakp_fat)
+    krest_p  <- kp_rest * exp(etakp_rest)
     fu_i     <- fu               * exp(etafu)
     kbp_i    <- kbp              * exp(etakbp)
     qurinec_i  <- qurinec          * exp(etaqurinec)

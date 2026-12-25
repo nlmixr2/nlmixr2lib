@@ -99,7 +99,7 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     # ---- Physiological constants (Table 2, footnote a: from Cao 2013, Chen 2018, Shah 2012) ----
     lvc <- fixed(log(0.85)); label("Serum volume Vs (mL)") # Table 2: Vs = 0.85 mL (fixed)
     lvisf <- fixed(log(4.35)); label("Total interstitial fluid volume ISF (mL)") # Table 2: ISF = 4.35 mL (fixed)
-    lvlymph <- fixed(log(1.60)); label("Lymph volume Vlymph (mL)") # Table 2: Vlymph = 1.60 mL (fixed)
+    lv_lymph <- fixed(log(1.60)); label("Lymph volume Vlymph (mL)") # Table 2: Vlymph = 1.60 mL (fixed)
     llymphflow <- fixed(log(0.12)); label("Total lymph flow rate L (mL/h)") # Table 2: L = 0.12 mL/hr (fixed)
     sigma_l <- fixed(0.20); label("Lymphatic capillary reflection coefficient sigma_L (unitless)") # Table 2: sigma_L = 0.20 (fixed)
     kp <- fixed(0.8); label("Available fraction of ISF for IgG distribution Kp (unitless)") # Methods Step I text: Kp = .8
@@ -153,7 +153,7 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
 
     vc <- exp(lvc)
     visf <- exp(lvisf)
-    vlymph <- exp(lvlymph)
+    v_lymph <- exp(lv_lymph)
     lymphflow <- exp(llymphflow)
     km <- exp(lkm)
     ka <- exp(lka)
@@ -186,7 +186,7 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     cs <- plasma / vc
     ctight <- tight / vtight
     cleaky <- leaky / vleaky
-    clymph <- lymph / vlymph
+    clymph <- lymph / v_lymph
     ccolon1 <- colon1 / vcolon_seg
     ccolon2 <- colon2 / vcolon_seg
 

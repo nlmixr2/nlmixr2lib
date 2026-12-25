@@ -242,7 +242,7 @@ AbdullahKoolmees_2024_voriconazole_pbpk <- function() {
     finf_cyp2c9  <- fixed(1.5);  label("Fold decrease in CYP2C9 Vmax during severe infection (unitless)")   # Table 5
 
     # ---- Renal elimination ----------------------------------------------
-    lclr <- fixed(log(0.096)); label("Renal clearance of unbound voriconazole (L/h)")  # supplement `CL_ki = 0.096`; Table 1 renal excretion < 2%
+    lcl_renal <- fixed(log(0.096)); label("Renal clearance of unbound voriconazole (L/h)")  # supplement `CL_ki = 0.096`; Table 1 renal excretion < 2%
 
     # ---- Residual error --------------------------------------------------
     # The source performed one deterministic simulation per scenario and
@@ -280,7 +280,7 @@ AbdullahKoolmees_2024_voriconazole_pbpk <- function() {
     # ================= Individual parameters =============================
     ka  <- exp(lka)
     fa  <- exp(lfdepot)
-    clr <- exp(lclr)
+    cl_renal <- exp(lcl_renal)
 
     # Tissue:plasma partition coefficients, Appendix I equation 7
     # (Kp = Kpu * Funbound). FU is the scenario fraction unbound.
@@ -363,7 +363,7 @@ AbdullahKoolmees_2024_voriconazole_pbpk <- function() {
     # Kidney with linear clearance of unbound drug (equation 18).
     d/dt(kidney) <- q_kidney * c_arterial -
                     q_kidney * ((kidney / v_kidney) / (kp_kidney / bpr)) -
-                    clr * (((kidney / v_kidney) * FU) / (kp_kidney / bpr))
+                    cl_renal * (((kidney / v_kidney) * FU) / (kp_kidney / bpr))
 
     # Venous pool: receives every tissue that drains directly to blood
     # (gut and spleen drain to the liver instead) and feeds the lung

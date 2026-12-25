@@ -125,8 +125,8 @@ Bienczak_2016_nevirapine <- function() {
     # (no scaling), QH scales with allometric exponent 0.75, VH with 1.0.
     # =========================================================================
     fu_fix  <- fixed(0.40);  label("Nevirapine fraction unbound in plasma fu (unitless)")                # Bienczak 2016 Methods 'Structural model' paragraph 1: 'nevirapine fraction unbound in plasma (fu) 40%' (reference 41)
-    lqh_70  <- fixed(log(50));  label("Hepatic plasma flow QH at the 70 kg adult reference (L/h)")       # Bienczak 2016 Methods 'Structural model' paragraph 1: 'hepatic plasma flow (QH) 50 L/h' (reference 42); allometrically scaled with WT
-    lvh_70  <- fixed(log(1));   label("Liver volume VH at the 70 kg adult reference (L)")                # Bienczak 2016 Methods 'Structural model' paragraph 1: 'liver volume (VH) 1 L' (reference 40); allometrically scaled with WT (reported for transparency; VH does not enter the well-stirred extraction algebra below)
+    lq_liver_70  <- fixed(log(50));  label("Hepatic plasma flow QH at the 70 kg adult reference (L/h)")       # Bienczak 2016 Methods 'Structural model' paragraph 1: 'hepatic plasma flow (QH) 50 L/h' (reference 42); allometrically scaled with WT
+    lv_liver_70  <- fixed(log(1));   label("Liver volume VH at the 70 kg adult reference (L)")                # Bienczak 2016 Methods 'Structural model' paragraph 1: 'liver volume (VH) 1 L' (reference 40); allometrically scaled with WT (reported for transparency; VH does not enter the well-stirred extraction algebra below)
 
     # =========================================================================
     # Allometric exponents. Fixed by convention (Anderson and Holford,
@@ -252,8 +252,8 @@ Bienczak_2016_nevirapine <- function() {
 
     # Physiological constants (allometrically scaled from the 70-kg adult
     # reference of the well-stirred liver model).
-    qh <- exp(lqh_70) * (WT / 70)^e_wt_cl
-    vh <- exp(lvh_70) * (WT / 70)^e_wt_vc  # reported for transparency; not used in the algebraic well-stirred extraction below
+    qh <- exp(lq_liver_70) * (WT / 70)^e_wt_cl
+    vh <- exp(lv_liver_70) * (WT / 70)^e_wt_vc  # reported for transparency; not used in the algebraic well-stirred extraction below
 
     # Pre-hepatic bioavailability: older-child reference * age-driven
     # maturation, with BSV on the log scale (paper estimates an IIV term on

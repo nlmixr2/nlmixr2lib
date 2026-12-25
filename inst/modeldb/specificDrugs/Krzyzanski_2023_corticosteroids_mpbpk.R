@@ -54,9 +54,9 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
   )
   paper_specific_parameters <- c(
     "lqco_fetal",
+    "lv_placenta",
     "lvamniotic",
     "lvblood_fetal",
-    "lvplacenta",
     "rb_fetal",
     "rho_tissue"
   )
@@ -147,10 +147,10 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
     lqco_fetal <- fixed(log(82.62)); label("Fetal cardiac output Q^f_CO (L/h)") # Table S2: 82.62 L/h (Mielke 2001)
     lq_placenta <- fixed(log(39.0)); label("Maternal blood flow in the placenta Q^m_p (L/h)") # Table S2: 39.0 L/h (Wang 2010)
     lq_umbilical <- fixed(log(26.58)); label("Fetal (umbilical-cord) blood flow through the placenta Q^f_p (L/h)") # Table S2: 26.58 L/h (Wang 2010)
-    lvblood <- fixed(log(5.738)); label("Maternal blood volume V^m_B (L)") # Table S2: 5.738 L (Abduljalil 2012)
+    lv_blood <- fixed(log(5.738)); label("Maternal blood volume V^m_B (L)") # Table S2: 5.738 L (Abduljalil 2012)
     lvblood_fetal <- fixed(log(0.471)); label("Fetoplacental blood volume V^f_B (L)") # Table S2: 0.471 L (Mandelbrot 1988)
     lvfetus <- fixed(log(3.356)); label("Fetal volume V^f (L)") # Table S2: 3.356 L (Abduljalil 2012)
-    lvplacenta <- fixed(log(0.640)); label("Placenta volume V^p (L)") # Table S2: 0.640 L (Abduljalil 2012)
+    lv_placenta <- fixed(log(0.640)); label("Placenta volume V^p (L)") # Table S2: 0.640 L (Abduljalil 2012)
     lvamniotic <- fixed(log(0.886)); label("Amniotic fluid volume V_a (L)") # Table S2: 0.886 L (Abduljalil 2012)
     bw_maternal <- fixed(76.27); label("Typical maternal body weight BW^m (kg)") # Table S2: 76.27 kg (Abduljalil 2012)
     rho_tissue <- fixed(1); label("Tissue density rho (kg/L)") # Table S2: 1.0 kg/L, assigned; Methods Eq. 13
@@ -192,15 +192,15 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
     qco_fetal <- exp(lqco_fetal)
     q_placenta <- exp(lq_placenta)
     q_umbilical <- exp(lq_umbilical)
-    vblood <- exp(lvblood)
+    v_blood <- exp(lv_blood)
     vblood_fetal <- exp(lvblood_fetal)
     vfetus <- exp(lvfetus)
-    vplacenta <- exp(lvplacenta)
+    v_placenta <- exp(lv_placenta)
     vamniotic <- exp(lvamniotic)
 
     # Eq. 13: maternal tissue volume = body volume less blood, fetus, placenta
     # and amniotic fluid (65.65 L; Table S2 prints 65.66)
-    vtissue <- bw_maternal / rho_tissue - vblood - vfetus - vplacenta - vamniotic
+    vtissue <- bw_maternal / rho_tissue - v_blood - vfetus - v_placenta - vamniotic
     # Eq. 14: split between Tissue 1 and Tissue 2
     vp <- frac_vt_tissue1 * vtissue
     vp2 <- (1 - frac_vt_tissue1) * vtissue
@@ -208,7 +208,7 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
     # fetoplacental blood (2.96 L). Eq. 6 prints V^f; the fetal tissue volume
     # is used because Table S2 derives it for this purpose and it reproduces
     # the paper's simulated fetal peaks (vignette).
-    vfetus_tissue <- vfetus - vblood_fetal * vfetus / (vfetus + vplacenta)
+    vfetus_tissue <- vfetus - vblood_fetal * vfetus / (vfetus + v_placenta)
 
     kp <- exp(lkp)
     kp_fetal <- kp
@@ -235,17 +235,17 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
     # States are amounts (mg). Blood states hold the amount in blood, so the
     # plasma concentration is amount / (R_b * V_B) (Eqs. 1 and 5 multiplied
     # by the blood volume).
-    cp_dexamethasone <- central_dexamethasone / (rb * vblood)
+    cp_dexamethasone <- central_dexamethasone / (rb * v_blood)
     ct1_dexamethasone <- peripheral1_dexamethasone / vp
     ct2_dexamethasone <- peripheral2_dexamethasone / vp2
-    cpl_dexamethasone <- placenta_dexamethasone / vplacenta
+    cpl_dexamethasone <- placenta_dexamethasone / v_placenta
     cfp_dexamethasone <- fetal_blood_dexamethasone / (rb_fetal * vblood_fetal)
     cf_dexamethasone <- fetus_dexamethasone / vfetus_tissue
 
-    cp_betamethasone <- central_betamethasone / (rb * vblood)
+    cp_betamethasone <- central_betamethasone / (rb * v_blood)
     ct1_betamethasone <- peripheral1_betamethasone / vp
     ct2_betamethasone <- peripheral2_betamethasone / vp2
-    cpl_betamethasone <- placenta_betamethasone / vplacenta
+    cpl_betamethasone <- placenta_betamethasone / v_placenta
     cfp_betamethasone <- fetal_blood_betamethasone / (rb_fetal * vblood_fetal)
     cf_betamethasone <- fetus_betamethasone / vfetus_tissue
 

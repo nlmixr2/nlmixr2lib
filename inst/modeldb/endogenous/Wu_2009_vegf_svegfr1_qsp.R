@@ -134,7 +134,7 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     # --- Geometry (Table 1; Section 3.1) ---------------------------------
     vol_norm <- fixed(60453); label("Volume of the rest-of-body tissue compartment U_N (cm^3)") # Table 1 'Compartment Volume' Normal = 60453 cm3
     vol_calf <- fixed(868); label("Volume of the calf tissue compartment U_D (cm^3)") # Table 1 'Compartment Volume' Healthy Calf = 868 cm3
-    vol_blood <- fixed(5000); label("Blood volume U_B (cm^3)") # Section 3.1iii: blood volume 5 L
+    v_blood <- fixed(5000); label("Blood volume U_B (cm^3)") # Section 3.1iii: blood volume 5 L
     kav_norm <- fixed(0.03); label("Available interstitial fluid volume fraction, rest of body KAV_N (fraction)") # Table 1 'Available IF Volume Fraction' Normal = 3%
     kav_calf <- fixed(0.11); label("Available interstitial fluid volume fraction, calf KAV_D (fraction)") # Table 1 'Available IF Volume Fraction' Healthy Calf = 11%
     kav_blood <- fixed(0.6); label("Plasma volume fraction of blood KAV_B (fraction)") # Section 3.1iii: 60% of blood volume is plasma
@@ -400,10 +400,10 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     # U_j / U_B (lymph: kL_j / U_B; permeability: gamma_j * ESAV_j * U_j / U_B).
     jb_v121_sr1 <- kon_v_sr1_blood * v121_blood * sr1_blood - koff_v_sr1 * v121_sr1_blood
     jb_v165_sr1 <- kon_v_sr1_blood * v165_blood * sr1_blood - koff_v_sr1 * v165_sr1_blood
-    blym_norm <- klymph_norm / vol_blood
-    blym_calf <- klymph_calf / vol_blood
-    bperm_norm <- gamma_norm * esav_norm * vol_norm / vol_blood
-    bperm_calf <- gamma_calf * esav_calf * vol_calf / vol_blood
+    blym_norm <- klymph_norm / v_blood
+    blym_calf <- klymph_calf / v_blood
+    bperm_norm <- gamma_norm * esav_norm * vol_norm / v_blood
+    bperm_calf <- gamma_calf * esav_calf * vol_calf / v_blood
 
     d/dt(v121_blood) <- -kcl_v * v121_blood +
       blym_norm * v121_norm / kav_norm + blym_calf * v121_calf / kav_calf +

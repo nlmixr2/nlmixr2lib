@@ -584,7 +584,7 @@ make_mc_params <- function(stage_row, n = 100L) {
   pmat$fu_plasma <- pmat$fu_plasma * u_fu
   pmat$pc_rapid  <- pmat$pc_rapid  * u_prp
   pmat$pc_slow   <- pmat$pc_slow   * u_psp
-  pmat$cl_gi_tprm <- pmat$cl_gi_tprm * u_clg
+  pmat$cl_gut_tprm <- pmat$cl_gut_tprm * u_clg
   for (s in c("dlm", "ccyf", "tcyf", "ccpm", "tcpm", "cprm", "tprm")) {
     pmat[[paste0("pc_brain_", s)]] <- pmat[[paste0("pc_brain_", s)]] * u_pbrn
     pmat[[paste0("pc_fat_", s)]]   <- pmat[[paste0("pc_fat_", s)]]   * u_pfat

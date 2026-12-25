@@ -297,9 +297,9 @@ Welf_2026_odronextamab_qsp <- function() {
 
     # --- Fixed IL-6 serum read-out geometry (Table S1 / Data S1) ----------
     fil6   <- fixed(0.3)   ; label("Fraction of tissue IL-6 reaching the central serum read-out (fraction)")  # Table S1 fIL6
-    vln    <- fixed(0.2702); label("Lymph node volume (L)")                                   # Table S1 VLN
-    vbm    <- fixed(1.75)  ; label("Bone marrow volume (L)")                                   # Table S1 VBM
-    vblood <- fixed(5)     ; label("Blood volume (L)")                                          # Data S1 VBlood
+    v_lymph_node    <- fixed(0.2702); label("Lymph node volume (L)")                                   # Table S1 VLN
+    v_bone_marrow    <- fixed(1.75)  ; label("Bone marrow volume (L)")                                   # Table S1 VBM
+    v_blood <- fixed(5)     ; label("Blood volume (L)")                                          # Data S1 VBlood
 
     # --- Residual error (simulation-only QSP model; none reported) --------
     # Single endpoint on the drug concentration, matching the Betts-family QSP
@@ -531,7 +531,7 @@ Welf_2026_odronextamab_qsp <- function() {
     Cc <- central # odronextamab serum concentration (pM)
     # Serum IL-6 read-out: blood IL-6 plus a fraction of the tissue IL-6
     # amounts returned to the central blood volume (Data S1).
-    il6Serum <- il6_blood + fil6 * (il6_ln * vln + il6_bm * vbm) / vblood # pg/mL = ng/L
+    il6Serum <- il6_blood + fil6 * (il6_ln * v_lymph_node + il6_bm * v_bone_marrow) / v_blood # pg/mL = ng/L
     tumorLN <- bcell_ln # lymph-node B-cell (tumor) burden (cells/uL)
 
     Cc ~ prop(propSd)

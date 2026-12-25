@@ -201,8 +201,8 @@ Syvanen_2011_verapamil_rat <- function() {
     # Paper-specific PK-parameter names (lvbr1, lvbr2, lqin, lqout, lqbr)
     # because the brain-side parameterisation does not collapse to the
     # canonical PK V / Q register.
-    lvbr1 <- log(7.23);   label("Brain compartment 1 (brain_csf) volume Vbr1 (mL)")         # Syvanen 2011 Table 3: Vbr1 = 7.23 mL (SE 2.00)
-    lvbr2 <- log(10.7);   label("Brain compartment 2 (brain_deep) volume Vbr2 (mL)")        # Syvanen 2011 Table 3: Vbr2 = 10.7 mL (SE 2.22)
+    lv_brain_1 <- log(7.23);   label("Brain compartment 1 (brain_csf) volume Vbr1 (mL)")         # Syvanen 2011 Table 3: Vbr1 = 7.23 mL (SE 2.00)
+    lv_brain_2 <- log(10.7);   label("Brain compartment 2 (brain_deep) volume Vbr2 (mL)")        # Syvanen 2011 Table 3: Vbr2 = 10.7 mL (SE 2.22)
     lqin  <- log(1.75);   label("BBB influx clearance central -> brain_csf Qin (mL/min)")   # Syvanen 2011 Table 3: Qin = 1.75 mL/min (SE 0.26)
     lqout <- log(1.81);   label("BBB efflux clearance brain_csf -> central Qout (mL/min)")  # Syvanen 2011 Table 3: Qout = 1.81 mL/min (SE 0.283)
     lqbr  <- log(0.692);  label("Inter-compartmental brain clearance brain_csf <-> brain_deep Qbr (mL/min)") # Syvanen 2011 Table 3: Qbr = 0.692 mL/min (SE 0.143)
@@ -225,11 +225,11 @@ Syvanen_2011_verapamil_rat <- function() {
     # ------------------------------------------------------------------
     e_conmed_tariquidar_vp   <- log(1.20)
     label("Log fractional change in Vp1 with tariquidar; paper theta = 1.20, ratio form (unitless)")  # Syvanen 2011 Table 3: tariquidar covariate on Vp1 = 1.20 (SE 0.119)
-    e_conmed_tariquidar_vbr1 <- log(2.41)
+    e_conmed_tariquidar_v_brain_1 <- log(2.41)
     label("Log fractional change in Vbr1 with tariquidar; paper theta = 2.41, ratio form (unitless)") # Syvanen 2011 Table 3: tariquidar covariate on Vbr1 = 2.41 (SE 0.505)
     e_conmed_tariquidar_qin  <- log(12.0)
     label("Log fractional change in Qin with tariquidar; paper theta = 12.0, ratio form (unitless)")  # Syvanen 2011 Table 3: tariquidar covariate on Qin = 12.0 (SE 0.554)
-    e_dis_postse_kainate_vbr1 <- log(1.32)
+    e_dis_postse_kainate_v_brain_1 <- log(1.32)
     label("Log fractional change in Vbr1 with kainate post-SE state; paper theta = 1.32, ratio form (unitless)") # Syvanen 2011 Table 3: kainate covariate on Vbr1 = 1.32 (SE 0.416)
     e_wt_cl <- 1.98
     label("Allometric body-weight exponent on plasma CL; paper Equation 4 (unitless)")       # Syvanen 2011 Table 3: weight covariate on CL = 1.98 (SE 0.362), reference weight 0.3084 kg
@@ -290,9 +290,9 @@ Syvanen_2011_verapamil_rat <- function() {
     q   <- exp(lq   + etalq)
     q2  <- exp(lq2  + etalq)  # shared eta with q (Q1 and Q2 share IIV per Table 3)
 
-    vbr1 <- exp(lvbr1 + e_conmed_tariquidar_vbr1 * CONMED_TARIQUIDAR +
-                e_dis_postse_kainate_vbr1 * DIS_POSTSE_KAINATE + etalvbr)
-    vbr2 <- exp(lvbr2 + etalvbr)  # shared eta with vbr1 (Vbr1 and Vbr2 share IIV per Table 3)
+    v_brain_1 <- exp(lv_brain_1 + e_conmed_tariquidar_v_brain_1 * CONMED_TARIQUIDAR +
+                e_dis_postse_kainate_v_brain_1 * DIS_POSTSE_KAINATE + etalvbr)
+    v_brain_2 <- exp(lv_brain_2 + etalvbr)  # shared eta with vbr1 (Vbr1 and Vbr2 share IIV per Table 3)
     qin  <- exp(lqin  + e_conmed_tariquidar_qin * CONMED_TARIQUIDAR)
     qout <- exp(lqout)
     qbr  <- exp(lqbr)
@@ -304,8 +304,8 @@ Syvanen_2011_verapamil_rat <- function() {
     # via the table footer relation 'K1 = Qin/Vc * (Vc/(Vbr1+Vbr2))'.
     # ------------------------------------------------------------------
     cpl    <- central     / vc
-    cbr1   <- brain_csf   / vbr1
-    cbr2   <- brain_deep  / vbr2
+    cbr1   <- brain_csf   / v_brain_1
+    cbr2   <- brain_deep  / v_brain_2
 
     # ODE system. Plasma central exchanges with two peripherals (Q1, Q2)
     # and clears systemically (CL); brain_csf exchanges with plasma via
@@ -333,7 +333,7 @@ Syvanen_2011_verapamil_rat <- function() {
     # both brain compartments per total brain volume (Vbr1 + Vbr2).
     # ------------------------------------------------------------------
     Cc     <- cpl
-    Cbrain <- (brain_csf + brain_deep) / (vbr1 + vbr2)
+    Cbrain <- (brain_csf + brain_deep) / (v_brain_1 + v_brain_2)
 
     Cc     ~ prop(propSd)
     Cbrain ~ prop(propSd_Cbrain)

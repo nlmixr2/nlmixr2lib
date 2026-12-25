@@ -180,13 +180,13 @@ Evelo_1993_butadiene_mouse_pbpk <- function() {
     # and are recomputed in model() so they stay consistent with the inputs.
 
     # --- Organ volumes, mL (Table 2, mouse) ---------------------------------
-    vli_ml <- fixed(1.65)
+    v_liver_ml <- fixed(1.65)
     label("Liver volume (mL)") # Table 2, 'Liver' volume 1.65
-    vf_ml <- fixed(2.94)
+    v_fat_ml <- fixed(2.94)
     label("Fat volume (mL)") # Table 2, 'Fat' volume 2.94
-    vm_ml <- fixed(19.09)
+    v_muscle_ml <- fixed(19.09)
     label("Muscle volume (mL)") # Table 2, 'Muscle' volume 19.09
-    vvr_ml <- fixed(1.17)
+    v_rapidly_perfused_ml <- fixed(1.17)
     label("Vessel-rich group volume (mL)") # Table 2, 'Vessel-rich tissue' volume 1.17
     vbr_ml <- fixed(0.2)
     label("Bronchial lung-area volume (mL)") # Table 2, 'Bronchial lung area' volume 0.2
@@ -201,15 +201,15 @@ Evelo_1993_butadiene_mouse_pbpk <- function() {
     label("Blood:air partition coefficient, estimate 1 (unitless)") # Table 3, 'Blood/air' 1.184 (mean value used)
     pbl_air_b <- fixed(0.603)
     label("Blood:air partition coefficient, estimate 2 (unitless)") # Table 3, 'Blood/air' 0.603 (mean value used)
-    pf_bl <- fixed(32.362)
+    pc_fat <- fixed(32.362)
     label("Fat:blood partition coefficient (unitless)") # Table 3, 'Fat-blood' 32.362
-    pli_bl <- fixed(2.675)
+    pc_liver <- fixed(2.675)
     label("Liver:blood partition coefficient (unitless)") # Table 3, 'Liver-blood' 2.675
-    pm_bl <- fixed(1.871)
+    pc_muscle <- fixed(1.871)
     label("Muscle:blood partition coefficient (unitless)") # Table 3, 'Muscle-blood' 1.871
-    plu_bl <- fixed(1.272)
+    pc_lung <- fixed(1.272)
     label("Lung:blood partition coefficient, both lung areas (unitless)") # Table 3, 'Lung-blood' 1.272
-    pvr_bl <- fixed(2.02)
+    pc_rapidly_perfused <- fixed(2.02)
     label("Vessel-rich:blood partition coefficient (unitless)") # Table 3, 'Vessel rich-blood' 2.02 (mean of kidney- and brain-blood)
 
     # --- Metabolic parameters, mouse (Table 4) ------------------------------
@@ -255,10 +255,10 @@ Evelo_1993_butadiene_mouse_pbpk <- function() {
     qpu <- qli + qf + qm + qvr
     qtot <- qpu + qbr
 
-    vli <- vli_ml * 0.001
-    vf <- vf_ml * 0.001
-    vm <- vm_ml * 0.001
-    vvr <- vvr_ml * 0.001
+    vli <- v_liver_ml * 0.001
+    vf <- v_fat_ml * 0.001
+    vm <- v_muscle_ml * 0.001
+    vvr <- v_rapidly_perfused_ml * 0.001
     vbr <- vbr_ml * 0.001
     vpu <- vpu_ml * 0.001
 
@@ -272,12 +272,12 @@ Evelo_1993_butadiene_mouse_pbpk <- function() {
     # 2. Venous-effluent concentrations (Eq 10, well-stirred): Cv,x = Cx/Px
     #    with Cx = Ax/Vx. The two lung areas share the lung:blood coefficient.
     # -------------------------------------------------------------------
-    cv_li <- a_liver / (vli * pli_bl)
-    cv_f <- a_fat / (vf * pf_bl)
-    cv_m <- a_muscle / (vm * pm_bl)
-    cv_vr <- a_vesselrich / (vvr * pvr_bl)
-    cv_pu <- a_alveolar / (vpu * plu_bl)
-    cv_br <- a_bronchial / (vbr * plu_bl)
+    cv_li <- a_liver / (vli * pc_liver)
+    cv_f <- a_fat / (vf * pc_fat)
+    cv_m <- a_muscle / (vm * pc_muscle)
+    cv_vr <- a_vesselrich / (vvr * pc_rapidly_perfused)
+    cv_pu <- a_alveolar / (vpu * pc_lung)
+    cv_br <- a_bronchial / (vbr * pc_lung)
 
     # -------------------------------------------------------------------
     # 3. Mixed venous blood returning to the lung (Eq 11), the algebraic

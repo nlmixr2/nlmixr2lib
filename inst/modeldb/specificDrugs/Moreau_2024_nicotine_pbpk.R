@@ -102,8 +102,8 @@ Moreau_2024_nicotine_pbpk <- function() {
     "ftb",
     "furt",
     "fvapor",
-    "lpalv",
-    "lprb",
+    "lpc_alveolar",
+    "lpc_rest",
     "lptb",
     "lpurt",
     "n_session",
@@ -211,11 +211,11 @@ Moreau_2024_nicotine_pbpk <- function() {
     # log-transformed by convention; diffusion coefficient is linear.
     # =====================================================================
     dlc <- fixed(4.87e-9); label("Nicotine diffusion coefficient across epithelium (cm^2/s)") # Supp Mat 1 'DLc = 4.87*10^-9'; Table 2 DLc = 4.87E-9 (QSAR)
-    lpl <- fixed(log(7)); label("Liver:blood partition coefficient (unitless)") # Supp Mat 1 'PL = 7'; Table 2 PL fitted = 7 (Teeguarden 2013)
+    lpc_liver <- fixed(log(7)); label("Liver:blood partition coefficient (unitless)") # Supp Mat 1 'PL = 7'; Table 2 PL fitted = 7 (Teeguarden 2013)
     lpurt <- fixed(log(1.23)); label("Upper respiratory tract:blood partition coefficient (unitless)") # Supp Mat 1 'PURT = 1.23'; Table 2 PURT fitted = 1.23 (Robinson 1992)
     lptb <- fixed(log(0.1)); label("Tracheobronchial:blood partition coefficient (unitless)") # Supp Mat 1 'PTB = 0.1'; Table 2 PTB fitted = 0.1 (Robinson 1992)
-    lpalv <- fixed(log(0.1)); label("Alveolar:blood partition coefficient (unitless)") # Supp Mat 1 'PALV = 0.1'; Table 2 PALV fitted = 0.1 (Robinson 1992)
-    lprb <- fixed(log(1.48)); label("Rest-of-body:blood partition coefficient (unitless)") # Supp Mat 1 'PRB = 1.48'; Table 2 PRB fitted = 1.48 (Teeguarden 2013)
+    lpc_alveolar <- fixed(log(0.1)); label("Alveolar:blood partition coefficient (unitless)") # Supp Mat 1 'PALV = 0.1'; Table 2 PALV fitted = 0.1 (Robinson 1992)
+    lpc_rest <- fixed(log(1.48)); label("Rest-of-body:blood partition coefficient (unitless)") # Supp Mat 1 'PRB = 1.48'; Table 2 PRB fitted = 1.48 (Teeguarden 2013)
     fu <- fixed(0.95); label("Nicotine plasma unbound fraction (unitless)") # Supp Mat 1 'Fu = 0.95'; Table 2 Fu = 0.95 (Robinson 1992)
     lcl_renal <- fixed(log(4.25)); label("Renal clearance, applied to the arterial concentration (L/h)") # Supp Mat 1 'CLr = 4.25'; Table 2 CLr = 4.25 (Yamazaki 2010)
     lclint <- fixed(log(128.5)); label("Hepatic intrinsic clearance, applied to the unbound liver-outflow concentration (L/h)") # Supp Mat 1 'CLint = 128.5'; Table 2 CLint fitted = 128.5 (Robinson 1992)
@@ -280,11 +280,11 @@ Moreau_2024_nicotine_pbpk <- function() {
     kturt <- (dl * saurt) / ((tmucepithurt / 2) + (turt / 2))
     kttb <- (dl * satb) / ((tmucepithtb / 2) + (ttb / 2))
     ktpulm <- (dl * (sata + sapulm)) / ((tmucepithpulm / 2) + (tta / 2))
-    pl <- exp(lpl)
+    pc_liver <- exp(lpc_liver)
     purt <- exp(lpurt)
     ptb <- exp(lptb)
-    palv <- exp(lpalv)
-    prb <- exp(lprb)
+    pc_alveolar <- exp(lpc_alveolar)
+    pc_rest <- exp(lpc_rest)
     cl_renal <- exp(lcl_renal)
     clint <- exp(lclint)
 
@@ -317,9 +317,9 @@ Moreau_2024_nicotine_pbpk <- function() {
     c_art <- a_arterial / vart
     c_ven <- a_venous / vv
     c_liver <- a_liver / vl
-    cout_liver <- c_liver / pl
+    cout_liver <- c_liver / pc_liver
     c_rest <- a_rest / vrb
-    cout_rest <- c_rest / prb
+    cout_rest <- c_rest / pc_rest
     c_urtm <- a_urt_mucus / vt1
     c_urt <- a_urt / vurt
     cout_urt <- c_urt / purt
@@ -328,7 +328,7 @@ Moreau_2024_nicotine_pbpk <- function() {
     cout_tb <- c_tb / ptb
     c_pulmm <- a_pulm_mucus / vt3
     c_pulm <- a_pulm / vpulm
-    cout_pulm <- c_pulm / palv
+    cout_pulm <- c_pulm / pc_alveolar
 
     # =====================================================================
     # 6. DISPOSITION ODEs (umol/h) -- Supplementary Material 1. Hepatic
@@ -348,8 +348,8 @@ Moreau_2024_nicotine_pbpk <- function() {
     d/dt(a_urt) <- kturt * cm3_to_l * (c_urtm / purt) + qurt * (c_art - cout_urt)
     d/dt(a_tb_mucus) <- ftb * rpuff * dosing_on - kttb * cm3_to_l * c_tbm / ptb
     d/dt(a_tb) <- kttb * cm3_to_l * (c_tbm / ptb) + qtb * (c_art - cout_tb)
-    d/dt(a_pulm_mucus) <- fpulm * rpuff * dosing_on - ktpulm * cm3_to_l * c_pulmm / palv
-    d/dt(a_pulm) <- ktpulm * cm3_to_l * (c_pulmm / palv) + qalv * (c_art - cout_pulm)
+    d/dt(a_pulm_mucus) <- fpulm * rpuff * dosing_on - ktpulm * cm3_to_l * c_pulmm / pc_alveolar
+    d/dt(a_pulm) <- ktpulm * cm3_to_l * (c_pulmm / pc_alveolar) + qalv * (c_art - cout_pulm)
 
     # =====================================================================
     # 7. ACCUMULATORS for mass balance, exposure and AUC (Supplementary

@@ -255,9 +255,9 @@ gate1 <- lapply(af_models, function(nm) {
             s$Q_CSF_ven_U, s$q_csf_cis_d, s$Q_CSF_cis_U, sas, s$Qp_BCSFB, s$Qt_BCSFB,
             s$PHF_MV, s$PHF_CSF, 1)
   if (s$kpuu_ecf < 1) {
-    bbb <- c(s$AF_BBB_ef, af_bbb_ef(s$q_cbf, s$q_ecf, s$kpuu_ecf, s$Qp_BBB, s$Qt_BBB, s$PHF_MV, s$PHF_ECF, 1))
+    bbb <- c(s$AF_BBB_ef, af_bbb_ef(s$q_brain, s$q_ecf, s$kpuu_ecf, s$Qp_BBB, s$Qt_BBB, s$PHF_MV, s$PHF_ECF, 1))
   } else {
-    bbb <- c(s$AF_BBB_in, af_bbb_in(s$q_cbf, s$q_ecf, s$kpuu_ecf, s$Qp_BBB, s$Qt_BBB, s$PHF_MV, s$PHF_ECF, 1))
+    bbb <- c(s$AF_BBB_in, af_bbb_in(s$q_brain, s$q_ecf, s$kpuu_ecf, s$Qp_BBB, s$Qt_BBB, s$PHF_MV, s$PHF_ECF, 1))
   }
   if (s$kpuu_cm < 1) {
     lv <- c(s$AF_LV_ef, do.call(af_lv_ef, a))

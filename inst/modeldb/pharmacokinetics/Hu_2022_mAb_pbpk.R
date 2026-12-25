@@ -38,73 +38,141 @@ Hu_2022_mAb_pbpk <- function() {
   covariateData <- list()
 
   paper_specific_parameters <- c(
+
     "clpino_gi",
+
     "clpino_heart",
+
     "clpino_kidney",
+
     "clpino_liver",
+
     "clpino_lung",
+
     "clpino_muscle",
+
     "clpino_other",
+
     "clpino_skin",
+
     "clpino_spleen",
+
     "f_recyc",
+
     "fcrn_gi",
+
     "fcrn_heart",
+
     "fcrn_kidney",
+
     "fcrn_liver",
+
     "fcrn_lung",
+
     "fcrn_muscle",
+
     "fcrn_other",
+
     "fcrn_rt",
+
     "fcrn_skin",
+
     "fcrn_spleen",
+
     "hep_rt",
+
     "heprt_mean",
+
     "heprt_sxx",
+
     "igg0",
+
     "k_lymnode",
+
     "kd60_0",
+
     "koff60",
+
     "koff74",
+
     "kon60_igg",
+
     "kon74",
+
     "mw_igg",
+
     "n_mab_reg",
+
     "r_l",
+
     "r_s",
+
     "rse_sdiffconv",
+
     "rse_spino",
+
     "sdiffconv_int",
+
     "spino_int",
+
+    "v_gut_endosomal",
+
+    "v_gut_interstitial",
+
+    "v_gut_vascular",
+
+    "v_heart_endosomal",
+
+    "v_heart_interstitial",
+
+    "v_heart_vascular",
+
+    "v_kidney_endosomal",
+
+    "v_kidney_interstitial",
+
+    "v_kidney_vascular",
+
+    "v_liver_endosomal",
+
+    "v_liver_interstitial",
+
+    "v_liver_vascular",
+
+    "v_lung_endosomal",
+
+    "v_lung_interstitial",
+
+    "v_lung_vascular",
+
     "v_lymves",
-    "vendo_gi",
-    "vendo_heart",
-    "vendo_kidney",
-    "vendo_liver",
-    "vendo_lung",
-    "vendo_muscle",
-    "vendo_other",
-    "vendo_skin",
-    "vendo_spleen",
-    "vinter_gi",
-    "vinter_heart",
-    "vinter_kidney",
-    "vinter_liver",
-    "vinter_lung",
-    "vinter_muscle",
-    "vinter_other",
-    "vinter_skin",
-    "vinter_spleen",
-    "vvasc_gi",
-    "vvasc_heart",
-    "vvasc_kidney",
-    "vvasc_liver",
-    "vvasc_lung",
-    "vvasc_muscle",
-    "vvasc_other",
-    "vvasc_skin",
-    "vvasc_spleen",
+
+    "v_muscle_endosomal",
+
+    "v_muscle_interstitial",
+
+    "v_muscle_vascular",
+
+    "v_other_endosomal",
+
+    "v_other_interstitial",
+
+    "v_other_vascular",
+
+    "v_skin_endosomal",
+
+    "v_skin_interstitial",
+
+    "v_skin_vascular",
+
+    "v_spleen_endosomal",
+
+    "v_spleen_interstitial",
+
+    "v_spleen_vascular",
+
     "x_p"
+
   )
 
   compartmentData <- list(
@@ -618,77 +686,77 @@ Hu_2022_mAb_pbpk <- function() {
 
     # ---- Organ physiology (Table 3) ---------------------------------------
     # Lung
-    vvasc_lung <- fixed(58.11); label("Lung vascular volume (mL)") # Table 3, Lung row, Vascular volume = 58.11
-    vinter_lung <- fixed(151.2); label("Lung interstitial volume (mL)") # Table 3, Lung row, Interstitial volume = 151.2
+    v_lung_vascular <- fixed(58.11); label("Lung vascular volume (mL)") # Table 3, Lung row, Vascular volume = 58.11
+    v_lung_interstitial <- fixed(151.2); label("Lung interstitial volume (mL)") # Table 3, Lung row, Interstitial volume = 151.2
     q_lung <- fixed(5.148e6); label("Lung plasma flow (mL/day)") # Table 3, Lung row, Plasma flow = 5.148e6
     l_lung <- fixed(4.015e3); label("Lung lymph flow (mL/day)") # Table 3, Lung row, Lymph flow = 4.015e3
     fcrn_lung <- fixed(33000); label("Lung endosomal FcRn concentration (nM)") # Table 3, Lung row, FcRn = 33000
     clpino_lung <- fixed(1.083); label("Lung vascular IgG pinocytosis clearance (mL/day)") # Table 3, Lung row, CLpino = 1.083
-    vendo_lung <- fixed(8.120e-3); label("Lung endosomal volume (mL)") # Table 3, Lung row, Endosomal volume = 8.120e-3
+    v_lung_endosomal <- fixed(8.120e-3); label("Lung endosomal volume (mL)") # Table 3, Lung row, Endosomal volume = 8.120e-3
     # Heart
-    vvasc_heart <- fixed(2.571); label("Heart vascular volume (mL)") # Table 3, Heart row, Vascular volume = 2.571
-    vinter_heart <- fixed(47.67); label("Heart interstitial volume (mL)") # Table 3, Heart row, Interstitial volume = 47.67
+    v_heart_vascular <- fixed(2.571); label("Heart vascular volume (mL)") # Table 3, Heart row, Vascular volume = 2.571
+    v_heart_interstitial <- fixed(47.67); label("Heart interstitial volume (mL)") # Table 3, Heart row, Interstitial volume = 47.67
     q_heart <- fixed(2.059e5); label("Heart plasma flow (mL/day)") # Table 3, Heart row, Plasma flow = 2.059e5
     l_heart <- fixed(1.606e2); label("Heart lymph flow (mL/day)") # Table 3, Heart row, Lymph flow = 1.606e2
     fcrn_heart <- fixed(20200); label("Heart endosomal FcRn concentration (nM)") # Table 3, Heart row, FcRn = 20200
     clpino_heart <- fixed(0.7286); label("Heart vascular IgG pinocytosis clearance (mL/day)") # Table 3, Heart row, CLpino = 0.7286
-    vendo_heart <- fixed(5.460e-3); label("Heart endosomal volume (mL)") # Table 3, Heart row, Endosomal volume = 5.460e-3
+    v_heart_endosomal <- fixed(5.460e-3); label("Heart endosomal volume (mL)") # Table 3, Heart row, Endosomal volume = 5.460e-3
     # Liver
-    vvasc_liver <- fixed(25.71); label("Liver vascular volume (mL)") # Table 3, Liver row, Vascular volume = 25.71
-    vinter_liver <- fixed(382.5); label("Liver interstitial volume (mL)") # Table 3, Liver row, Interstitial volume = 382.5
+    v_liver_vascular <- fixed(25.71); label("Liver vascular volume (mL)") # Table 3, Liver row, Vascular volume = 25.71
+    v_liver_interstitial <- fixed(382.5); label("Liver interstitial volume (mL)") # Table 3, Liver row, Interstitial volume = 382.5
     q_liver <- fixed(3.346e5); label("Liver plasma flow (mL/day)") # Table 3, Liver row, Plasma flow = 3.346e5; hepatic ARTERY plasma flow -- the nine Table 3 flows sum to the 5.148e6 mL/day cardiac output
     l_liver <- fixed(2.610e2); label("Liver lymph flow (mL/day)") # Table 3, Liver row, Lymph flow = 2.610e2
     fcrn_liver <- fixed(33000); label("Liver endosomal FcRn concentration (nM)") # Table 3, Liver row, FcRn = 33000
     clpino_liver <- fixed(3.975); label("Liver vascular IgG pinocytosis clearance (mL/day)") # Table 3, Liver row, CLpino = 3.975
-    vendo_liver <- fixed(2.980e-2); label("Liver endosomal volume (mL)") # Table 3, Liver row, Endosomal volume = 2.980e-2
+    v_liver_endosomal <- fixed(2.980e-2); label("Liver endosomal volume (mL)") # Table 3, Liver row, Endosomal volume = 2.980e-2
     # Spleen
-    vvasc_spleen <- fixed(3.600); label("Spleen vascular volume (mL)") # Table 3, Spleen row, Vascular volume = 3.600
-    vinter_spleen <- fixed(32.59); label("Spleen interstitial volume (mL)") # Table 3, Spleen row, Interstitial volume = 32.59
+    v_spleen_vascular <- fixed(3.600); label("Spleen vascular volume (mL)") # Table 3, Spleen row, Vascular volume = 3.600
+    v_spleen_interstitial <- fixed(32.59); label("Spleen interstitial volume (mL)") # Table 3, Spleen row, Interstitial volume = 32.59
     q_spleen <- fixed(1.544e5); label("Spleen plasma flow (mL/day)") # Table 3, Spleen row, Plasma flow = 1.544e5
     l_spleen <- fixed(1.205e2); label("Spleen lymph flow (mL/day)") # Table 3, Spleen row, Lymph flow = 1.205e2
     fcrn_spleen <- fixed(33000); label("Spleen endosomal FcRn concentration (nM)") # Table 3, Spleen row, FcRn = 33000
     clpino_spleen <- fixed(0.3249); label("Spleen vascular IgG pinocytosis clearance (mL/day)") # Table 3, Spleen row, CLpino = 0.3249
-    vendo_spleen <- fixed(2.430e-3); label("Spleen endosomal volume (mL)") # Table 3, Spleen row, Endosomal volume = 2.430e-3
+    v_spleen_endosomal <- fixed(2.430e-3); label("Spleen endosomal volume (mL)") # Table 3, Spleen row, Endosomal volume = 2.430e-3
     # GI Tract
-    vvasc_gi <- fixed(18.00); label("GI Tract vascular volume (mL)") # Table 3, GI Tract row, Vascular volume = 18.00
-    vinter_gi <- fixed(335.1); label("GI Tract interstitial volume (mL)") # Table 3, GI Tract row, Interstitial volume = 335.1
+    v_gut_vascular <- fixed(18.00); label("GI Tract vascular volume (mL)") # Table 3, GI Tract row, Vascular volume = 18.00
+    v_gut_interstitial <- fixed(335.1); label("GI Tract interstitial volume (mL)") # Table 3, GI Tract row, Interstitial volume = 335.1
     q_gi <- fixed(7.722e5); label("GI Tract plasma flow (mL/day)") # Table 3, GI Tract row, Plasma flow = 7.722e5
     l_gi <- fixed(6.023e2); label("GI Tract lymph flow (mL/day)") # Table 3, GI Tract row, Lymph flow = 6.023e2
     fcrn_gi <- fixed(4180); label("GI Tract endosomal FcRn concentration (nM)") # Table 3, GI Tract row, FcRn = 4180
     clpino_gi <- fixed(4.484); label("GI Tract vascular IgG pinocytosis clearance (mL/day)") # Table 3, GI Tract row, CLpino = 4.484
-    vendo_gi <- fixed(3.360e-2); label("GI Tract endosomal volume (mL)") # Table 3, GI Tract row, Endosomal volume = 3.360e-2
+    v_gut_endosomal <- fixed(3.360e-2); label("GI Tract endosomal volume (mL)") # Table 3, GI Tract row, Endosomal volume = 3.360e-2
     # Kidney
-    vvasc_kidney <- fixed(5.143); label("Kidney vascular volume (mL)") # Table 3, Kidney row, Vascular volume = 5.143
-    vinter_kidney <- fixed(46.85); label("Kidney interstitial volume (mL)") # Table 3, Kidney row, Interstitial volume = 46.85
+    v_kidney_vascular <- fixed(5.143); label("Kidney vascular volume (mL)") # Table 3, Kidney row, Vascular volume = 5.143
+    v_kidney_interstitial <- fixed(46.85); label("Kidney interstitial volume (mL)") # Table 3, Kidney row, Interstitial volume = 46.85
     q_kidney <- fixed(9.781e5); label("Kidney plasma flow (mL/day)") # Table 3, Kidney row, Plasma flow = 9.781e5
     l_kidney <- fixed(7.629e2); label("Kidney lymph flow (mL/day)") # Table 3, Kidney row, Lymph flow = 7.629e2
     fcrn_kidney <- fixed(33000); label("Kidney endosomal FcRn concentration (nM)") # Table 3, Kidney row, FcRn = 33000
     clpino_kidney <- fixed(0.6714); label("Kidney vascular IgG pinocytosis clearance (mL/day)") # Table 3, Kidney row, CLpino = 0.6714
-    vendo_kidney <- fixed(5.036e-3); label("Kidney endosomal volume (mL)") # Table 3, Kidney row, Endosomal volume = 5.036e-3
+    v_kidney_endosomal <- fixed(5.036e-3); label("Kidney endosomal volume (mL)") # Table 3, Kidney row, Endosomal volume = 5.036e-3
     # Muscle
-    vvasc_muscle <- fixed(36.00); label("Muscle vascular volume (mL)") # Table 3, Muscle row, Vascular volume = 36.00
-    vinter_muscle <- fixed(3702); label("Muscle interstitial volume (mL)") # Table 3, Muscle row, Interstitial volume = 3702
+    v_muscle_vascular <- fixed(36.00); label("Muscle vascular volume (mL)") # Table 3, Muscle row, Vascular volume = 36.00
+    v_muscle_interstitial <- fixed(3702); label("Muscle interstitial volume (mL)") # Table 3, Muscle row, Interstitial volume = 3702
     q_muscle <- fixed(8.752e5); label("Muscle plasma flow (mL/day)") # Table 3, Muscle row, Plasma flow = 8.752e5
     l_muscle <- fixed(6.826e2); label("Muscle lymph flow (mL/day)") # Table 3, Muscle row, Lymph flow = 6.826e2
     fcrn_muscle <- fixed(33000); label("Muscle endosomal FcRn concentration (nM)") # Table 3, Muscle row, FcRn = 33000
     clpino_muscle <- fixed(63.36); label("Muscle vascular IgG pinocytosis clearance (mL/day)") # Table 3, Muscle row, CLpino = 63.36
-    vendo_muscle <- fixed(4.751e-1); label("Muscle endosomal volume (mL)") # Table 3, Muscle row, Endosomal volume = 4.751e-1
+    v_muscle_endosomal <- fixed(4.751e-1); label("Muscle endosomal volume (mL)") # Table 3, Muscle row, Endosomal volume = 4.751e-1
     # Skin
-    vvasc_skin <- fixed(7.714); label("Skin vascular volume (mL)") # Table 3, Skin row, Vascular volume = 7.714
-    vinter_skin <- fixed(1099); label("Skin interstitial volume (mL)") # Table 3, Skin row, Interstitial volume = 1099
+    v_skin_vascular <- fixed(7.714); label("Skin vascular volume (mL)") # Table 3, Skin row, Vascular volume = 7.714
+    v_skin_interstitial <- fixed(1099); label("Skin interstitial volume (mL)") # Table 3, Skin row, Interstitial volume = 1099
     q_skin <- fixed(2.574e5); label("Skin plasma flow (mL/day)") # Table 3, Skin row, Plasma flow = 2.574e5
     l_skin <- fixed(2.008e2); label("Skin lymph flow (mL/day)") # Table 3, Skin row, Lymph flow = 2.008e2
     fcrn_skin <- fixed(33000); label("Skin endosomal FcRn concentration (nM)") # Table 3, Skin row, FcRn = 33000
     clpino_skin <- fixed(7.286); label("Skin vascular IgG pinocytosis clearance (mL/day)") # Table 3, Skin row, CLpino = 7.286
-    vendo_skin <- fixed(5.460e-2); label("Skin endosomal volume (mL)") # Table 3, Skin row, Endosomal volume = 5.460e-2
+    v_skin_endosomal <- fixed(5.460e-2); label("Skin endosomal volume (mL)") # Table 3, Skin row, Endosomal volume = 5.460e-2
     # Other
-    vvasc_other <- fixed(46.54); label("Other vascular volume (mL)") # Table 3, Other row, Vascular volume = 46.54
-    vinter_other <- fixed(4677); label("Other interstitial volume (mL)") # Table 3, Other row, Interstitial volume = 4677
+    v_other_vascular <- fixed(46.54); label("Other vascular volume (mL)") # Table 3, Other row, Vascular volume = 46.54
+    v_other_interstitial <- fixed(4677); label("Other interstitial volume (mL)") # Table 3, Other row, Interstitial volume = 4677
     q_other <- fixed(1.570e6); label("Other plasma flow (mL/day)") # Table 3, Other row, Plasma flow = 1.570e6
     l_other <- fixed(1.225e3); label("Other lymph flow (mL/day)") # Table 3, Other row, Lymph flow = 1.225e3
     fcrn_other <- fixed(33000); label("Other endosomal FcRn concentration (nM)") # Table 3, Other row, FcRn = 33000
     clpino_other <- fixed(59.49); label("Other vascular IgG pinocytosis clearance (mL/day)") # Table 3, Other row, CLpino = 59.49
-    vendo_other <- fixed(4.461e-1); label("Other endosomal volume (mL)") # Table 3, Other row, Endosomal volume = 4.461e-1
+    v_other_endosomal <- fixed(4.461e-1); label("Other endosomal volume (mL)") # Table 3, Other row, Endosomal volume = 4.461e-1
 
     # ---- Between-antibody prediction uncertainty --------------------------
     # Standard-normal deviates. The model scales them by the antibody-specific
@@ -752,51 +820,51 @@ Hu_2022_mAb_pbpk <- function() {
     fjl <- alpha_l + x_j
 
     # ---- Concentrations (nM = 1000 * nmol / mL) ---------------------------
-    vsub_lung <- vendo_lung / 3
-    c_vasc_igg_lung <- 1000 * vasc_igg_lung / vvasc_lung
-    c_vasc_mab_lung <- 1000 * vasc_mab_lung / vvasc_lung
-    c_inter_igg_lung <- 1000 * inter_igg_lung / vinter_lung
-    c_inter_mab_lung <- 1000 * inter_mab_lung / vinter_lung
-    vsub_heart <- vendo_heart / 3
-    c_vasc_igg_heart <- 1000 * vasc_igg_heart / vvasc_heart
-    c_vasc_mab_heart <- 1000 * vasc_mab_heart / vvasc_heart
-    c_inter_igg_heart <- 1000 * inter_igg_heart / vinter_heart
-    c_inter_mab_heart <- 1000 * inter_mab_heart / vinter_heart
-    vsub_liver <- vendo_liver / 3
-    c_vasc_igg_liver <- 1000 * vasc_igg_liver / vvasc_liver
-    c_vasc_mab_liver <- 1000 * vasc_mab_liver / vvasc_liver
-    c_inter_igg_liver <- 1000 * inter_igg_liver / vinter_liver
-    c_inter_mab_liver <- 1000 * inter_mab_liver / vinter_liver
-    vsub_spleen <- vendo_spleen / 3
-    c_vasc_igg_spleen <- 1000 * vasc_igg_spleen / vvasc_spleen
-    c_vasc_mab_spleen <- 1000 * vasc_mab_spleen / vvasc_spleen
-    c_inter_igg_spleen <- 1000 * inter_igg_spleen / vinter_spleen
-    c_inter_mab_spleen <- 1000 * inter_mab_spleen / vinter_spleen
-    vsub_gi <- vendo_gi / 3
-    c_vasc_igg_gi <- 1000 * vasc_igg_gi / vvasc_gi
-    c_vasc_mab_gi <- 1000 * vasc_mab_gi / vvasc_gi
-    c_inter_igg_gi <- 1000 * inter_igg_gi / vinter_gi
-    c_inter_mab_gi <- 1000 * inter_mab_gi / vinter_gi
-    vsub_kidney <- vendo_kidney / 3
-    c_vasc_igg_kidney <- 1000 * vasc_igg_kidney / vvasc_kidney
-    c_vasc_mab_kidney <- 1000 * vasc_mab_kidney / vvasc_kidney
-    c_inter_igg_kidney <- 1000 * inter_igg_kidney / vinter_kidney
-    c_inter_mab_kidney <- 1000 * inter_mab_kidney / vinter_kidney
-    vsub_muscle <- vendo_muscle / 3
-    c_vasc_igg_muscle <- 1000 * vasc_igg_muscle / vvasc_muscle
-    c_vasc_mab_muscle <- 1000 * vasc_mab_muscle / vvasc_muscle
-    c_inter_igg_muscle <- 1000 * inter_igg_muscle / vinter_muscle
-    c_inter_mab_muscle <- 1000 * inter_mab_muscle / vinter_muscle
-    vsub_skin <- vendo_skin / 3
-    c_vasc_igg_skin <- 1000 * vasc_igg_skin / vvasc_skin
-    c_vasc_mab_skin <- 1000 * vasc_mab_skin / vvasc_skin
-    c_inter_igg_skin <- 1000 * inter_igg_skin / vinter_skin
-    c_inter_mab_skin <- 1000 * inter_mab_skin / vinter_skin
-    vsub_other <- vendo_other / 3
-    c_vasc_igg_other <- 1000 * vasc_igg_other / vvasc_other
-    c_vasc_mab_other <- 1000 * vasc_mab_other / vvasc_other
-    c_inter_igg_other <- 1000 * inter_igg_other / vinter_other
-    c_inter_mab_other <- 1000 * inter_mab_other / vinter_other
+    vsub_lung <- v_lung_endosomal / 3
+    c_vasc_igg_lung <- 1000 * vasc_igg_lung / v_lung_vascular
+    c_vasc_mab_lung <- 1000 * vasc_mab_lung / v_lung_vascular
+    c_inter_igg_lung <- 1000 * inter_igg_lung / v_lung_interstitial
+    c_inter_mab_lung <- 1000 * inter_mab_lung / v_lung_interstitial
+    vsub_heart <- v_heart_endosomal / 3
+    c_vasc_igg_heart <- 1000 * vasc_igg_heart / v_heart_vascular
+    c_vasc_mab_heart <- 1000 * vasc_mab_heart / v_heart_vascular
+    c_inter_igg_heart <- 1000 * inter_igg_heart / v_heart_interstitial
+    c_inter_mab_heart <- 1000 * inter_mab_heart / v_heart_interstitial
+    vsub_liver <- v_liver_endosomal / 3
+    c_vasc_igg_liver <- 1000 * vasc_igg_liver / v_liver_vascular
+    c_vasc_mab_liver <- 1000 * vasc_mab_liver / v_liver_vascular
+    c_inter_igg_liver <- 1000 * inter_igg_liver / v_liver_interstitial
+    c_inter_mab_liver <- 1000 * inter_mab_liver / v_liver_interstitial
+    vsub_spleen <- v_spleen_endosomal / 3
+    c_vasc_igg_spleen <- 1000 * vasc_igg_spleen / v_spleen_vascular
+    c_vasc_mab_spleen <- 1000 * vasc_mab_spleen / v_spleen_vascular
+    c_inter_igg_spleen <- 1000 * inter_igg_spleen / v_spleen_interstitial
+    c_inter_mab_spleen <- 1000 * inter_mab_spleen / v_spleen_interstitial
+    vsub_gi <- v_gut_endosomal / 3
+    c_vasc_igg_gi <- 1000 * vasc_igg_gi / v_gut_vascular
+    c_vasc_mab_gi <- 1000 * vasc_mab_gi / v_gut_vascular
+    c_inter_igg_gi <- 1000 * inter_igg_gi / v_gut_interstitial
+    c_inter_mab_gi <- 1000 * inter_mab_gi / v_gut_interstitial
+    vsub_kidney <- v_kidney_endosomal / 3
+    c_vasc_igg_kidney <- 1000 * vasc_igg_kidney / v_kidney_vascular
+    c_vasc_mab_kidney <- 1000 * vasc_mab_kidney / v_kidney_vascular
+    c_inter_igg_kidney <- 1000 * inter_igg_kidney / v_kidney_interstitial
+    c_inter_mab_kidney <- 1000 * inter_mab_kidney / v_kidney_interstitial
+    vsub_muscle <- v_muscle_endosomal / 3
+    c_vasc_igg_muscle <- 1000 * vasc_igg_muscle / v_muscle_vascular
+    c_vasc_mab_muscle <- 1000 * vasc_mab_muscle / v_muscle_vascular
+    c_inter_igg_muscle <- 1000 * inter_igg_muscle / v_muscle_interstitial
+    c_inter_mab_muscle <- 1000 * inter_mab_muscle / v_muscle_interstitial
+    vsub_skin <- v_skin_endosomal / 3
+    c_vasc_igg_skin <- 1000 * vasc_igg_skin / v_skin_vascular
+    c_vasc_mab_skin <- 1000 * vasc_mab_skin / v_skin_vascular
+    c_inter_igg_skin <- 1000 * inter_igg_skin / v_skin_interstitial
+    c_inter_mab_skin <- 1000 * inter_mab_skin / v_skin_interstitial
+    vsub_other <- v_other_endosomal / 3
+    c_vasc_igg_other <- 1000 * vasc_igg_other / v_other_vascular
+    c_vasc_mab_other <- 1000 * vasc_mab_other / v_other_vascular
+    c_inter_igg_other <- 1000 * inter_igg_other / v_other_interstitial
+    c_inter_mab_other <- 1000 * inter_mab_other / v_other_interstitial
     c_venous_igg <- 1000 * venous_igg / v_venous
     c_venous_mab <- 1000 * venous_mab / v_venous
     c_arterial_igg <- 1000 * arterial_igg / v_arterial

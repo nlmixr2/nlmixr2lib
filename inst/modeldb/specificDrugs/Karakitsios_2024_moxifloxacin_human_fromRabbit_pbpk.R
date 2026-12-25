@@ -82,7 +82,7 @@ Karakitsios_2024_moxifloxacin_human_fromRabbit_pbpk <- function() {
     # =====================================================================
     # 3. Species-related lung physiology for humans (Table S4).
     # =====================================================================
-    qlung     <- fixed(356 * 1000) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S4 human blood flow rate = 356 L/hr
+    q_lung     <- fixed(356 * 1000) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S4 human blood flow rate = 356 L/hr
     v_pb      <- fixed(101.195)    ; label("Volume of pulmonary blood VPB (mL)")            # Table S4 human volume of pulmonary blood = 101.195 mL
     v_ew      <- fixed(89.161)     ; label("Volume of lung extracellular water VEW (mL)")   # Table S4 human extracellular volume of lung tissue = 89.161 mL
     v_iw      <- fixed(356.644)    ; label("Volume of lung intracellular water VIW (mL)")   # Table S4 human intracellular volume of lung tissue = 356.644 mL
@@ -157,7 +157,7 @@ Karakitsios_2024_moxifloxacin_human_fromRabbit_pbpk <- function() {
     # 4. Lung, equations (3), (4) and (2), in mass-conserving form (see
     #    vignette). lung_ew holds the UNBOUND EW concentration; vp_lung and
     #    lung_iw hold TOTAL concentrations.
-    d/dt(vp_lung) <- (qlung * (cblood - vp_lung) - jcap) / v_pb
+    d/dt(vp_lung) <- (q_lung * (cblood - vp_lung) - jcap) / v_pb
     d/dt(lung_ew) <- fu_ew / v_ew * (jcap - jcells)
     d/dt(lung_iw) <- jcells / v_iw
 

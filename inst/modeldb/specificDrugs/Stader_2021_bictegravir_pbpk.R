@@ -285,7 +285,7 @@ Stader_2021_bictegravir_pbpk <- function() {
     label("CYP3A4 intrinsic clearance; CYP3A4 (uL/min/pmol)") # bictegravir.m DRUG.CLint_CYP_1(CYP3A4) = 0.114; Table S1 'CYP3A4 CLint' 0.114 (retrograde)
     clint_ugt1a1 <- fixed(0.292)
     label("UGT1A1 intrinsic clearance; UGT1A1 (uL/min/pmol)") # bictegravir.m DRUG.CLint_UGT_1(UGT1A1) = 0.292; Table S1 'UGT1A1 CLint' 0.292 (retrograde)
-    clint_hep <- fixed(3.993)
+    clint_hepatic <- fixed(3.993)
     label("Hepatic intrinsic clearance not assigned to an enzyme; per mg microsomal protein (uL/min/mg)") # bictegravir.m DRUG.CLint = 3.993; Table S1 'Unspecified' 3.993 (retrograde)
     lcl_renal <- fixed(log(0.0043))
     label("Log renal clearance at GFR 130 mL/min (men) or 120 mL/min (women) and reference albumin (L/h)") # bictegravir.m DRUG.CLrenal = 0.0043 L/h; Table S1 'CLrenal' 0.004
@@ -896,7 +896,7 @@ Stader_2021_bictegravir_pbpk <- function() {
     # abundance, MPPGL and liver weight in g; applied to the unbound
     # intracellular liver concentration.
     # ====================================================================
-    clint_liver <- (clint_cyp3a4 * ab_cyp3a4_liver + clint_ugt1a1 * ab_ugt1a1_liver + clint_hep) *
+    clint_liver <- (clint_cyp3a4 * ab_cyp3a4_liver + clint_ugt1a1 * ab_ugt1a1_liver + clint_hepatic) *
       60e-6 * mppgl * (w_liver * 1000)
     # Intestinal CYP3A4 split 0.136 / 0.544 / 0.320 over duodenum, jejunum,
     # ileum (Paine 1997); nmol -> pmol by 1e3.

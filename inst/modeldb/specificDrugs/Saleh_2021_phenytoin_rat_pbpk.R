@@ -88,7 +88,7 @@ Saleh_2021_phenytoin_rat_pbpk <- function() {
     # Brain cell membrane (phospholipid) volume is 5% of total brain volume
     # (main text, Brain tissue non-specific binding); total brain 1.8 mL.
     v_bcm <- fixed(0.05 * 1.8); label("Brain cell membrane (phospholipid) volume (mL)")  # Main text 5% x Suppl. table 2 V_tot 1.8 mL
-    q_cbf <- fixed(2.87); label("Cerebral blood flow (mL/min)")  # Suppl. table 2
+    q_brain <- fixed(2.87); label("Cerebral blood flow (mL/min)")  # Suppl. table 2
     q_ecf <- fixed(0.0002); label("Brain ECF bulk flow (mL/min)")  # Suppl. table 2
     q_csf <- fixed(0.0022); label("CSF flow (mL/min)")  # Suppl. table 2
     sa_bbb <- fixed(155); label("BBB surface area (cm^2)")  # Suppl. table 2
@@ -168,42 +168,42 @@ Saleh_2021_phenytoin_rat_pbpk <- function() {
     # Kp,uu = 1: both are 1 (main text, Asymmetry factors).
     if (kp_ecf < 1) {
       AF_BBB_in <- 1
-      AF_BBB_ef <- (-(kp_ecf * q_cbf * q_ecf + kp_cm * q_csf * (PHF_MV * Qt_BBB + Qp_BBB) +
-        q_cbf * (kp_ecf * Qp_BBB - PHF_MV * Qt_BBB - Qp_BBB)) /
-        (kp_ecf * PHF_ECF * Qt_BBB * q_cbf))
+      AF_BBB_ef <- (-(kp_ecf * q_brain * q_ecf + kp_cm * q_csf * (PHF_MV * Qt_BBB + Qp_BBB) +
+        q_brain * (kp_ecf * Qp_BBB - PHF_MV * Qt_BBB - Qp_BBB)) /
+        (kp_ecf * PHF_ECF * Qt_BBB * q_brain))
     } else if (kp_ecf > 1) {
       AF_BBB_ef <- 1
-      AF_BBB_in <- (-(kp_ecf * q_cbf * q_ecf + kp_cm * Qp_BBB * q_csf +
-        q_cbf * (kp_ecf * (PHF_ECF * Qt_BBB + Qp_BBB) - Qp_BBB)) /
-        (PHF_MV * Qt_BBB * (kp_cm * q_csf - q_cbf)))
+      AF_BBB_in <- (-(kp_ecf * q_brain * q_ecf + kp_cm * Qp_BBB * q_csf +
+        q_brain * (kp_ecf * (PHF_ECF * Qt_BBB + Qp_BBB) - Qp_BBB)) /
+        (PHF_MV * Qt_BBB * (kp_cm * q_csf - q_brain)))
     } else {
       AF_BBB_in <- 1
       AF_BBB_ef <- 1
     }
     if (kp_lv < 1) {
       AF_LV_in <- 1
-      AF_LV_ef <- ((kp_ecf * q_cbf * q_ecf - q_csf * (kp_cm * (PHF_MV * Qt_BCSFB + Qp_BCSFB) + kp_lv * q_cbf) +
-        q_cbf * (-kp_lv * Qp_BCSFB + PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
-        (kp_lv * PHF_CSF * Qt_BCSFB * q_cbf))
+      AF_LV_ef <- ((kp_ecf * q_brain * q_ecf - q_csf * (kp_cm * (PHF_MV * Qt_BCSFB + Qp_BCSFB) + kp_lv * q_brain) +
+        q_brain * (-kp_lv * Qp_BCSFB + PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
+        (kp_lv * PHF_CSF * Qt_BCSFB * q_brain))
     } else if (kp_lv > 1) {
       AF_LV_ef <- 1
-      AF_LV_in <- ((kp_ecf * q_cbf * q_ecf - q_csf * (kp_lv * q_cbf + kp_cm * Qp_BCSFB) -
-        q_cbf * (kp_lv * (PHF_CSF * Qt_BCSFB + Qp_BCSFB) - Qp_BCSFB)) /
-        (PHF_MV * Qt_BCSFB * (kp_cm * q_csf - q_cbf)))
+      AF_LV_in <- ((kp_ecf * q_brain * q_ecf - q_csf * (kp_lv * q_brain + kp_cm * Qp_BCSFB) -
+        q_brain * (kp_lv * (PHF_CSF * Qt_BCSFB + Qp_BCSFB) - Qp_BCSFB)) /
+        (PHF_MV * Qt_BCSFB * (kp_cm * q_csf - q_brain)))
     } else {
       AF_LV_in <- 1
       AF_LV_ef <- 1
     }
     if (kp_cm < 1) {
       AF_TFV_in <- 1
-      AF_TFV_ef <- ((q_csf * (q_cbf * (kp_lv - kp_cm) - kp_cm * (PHF_MV * Qt_BCSFB + Qp_BCSFB)) +
-        q_cbf * (-kp_cm * Qp_BCSFB + PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
-        (kp_cm * PHF_CSF * Qt_BCSFB * q_cbf))
+      AF_TFV_ef <- ((q_csf * (q_brain * (kp_lv - kp_cm) - kp_cm * (PHF_MV * Qt_BCSFB + Qp_BCSFB)) +
+        q_brain * (-kp_cm * Qp_BCSFB + PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
+        (kp_cm * PHF_CSF * Qt_BCSFB * q_brain))
     } else if (kp_cm > 1) {
       AF_TFV_ef <- 1
-      AF_TFV_in <- ((q_csf * (q_cbf * (kp_lv - kp_cm) - kp_cm * Qp_BCSFB) +
-        q_cbf * (-kp_cm * (PHF_CSF * Qt_BCSFB + Qp_BCSFB) + Qp_BCSFB)) /
-        (PHF_MV * Qt_BCSFB * (kp_cm * q_csf - q_cbf)))
+      AF_TFV_in <- ((q_csf * (q_brain * (kp_lv - kp_cm) - kp_cm * Qp_BCSFB) +
+        q_brain * (-kp_cm * (PHF_CSF * Qt_BCSFB + Qp_BCSFB) + Qp_BCSFB)) /
+        (PHF_MV * Qt_BCSFB * (kp_cm * q_csf - q_brain)))
     } else {
       AF_TFV_in <- 1
       AF_TFV_ef <- 1
@@ -242,7 +242,7 @@ Saleh_2021_phenytoin_rat_pbpk <- function() {
     # flow drains brain ECF into the lateral ventricles; CSF flows from the
     # lateral ventricles through the third + fourth ventricles and cisterna
     # magna to the subarachnoid space and is absorbed there.
-    d/dt(brain_vascular) <- q_cbf * (C_PL - C_MV) - inBBB + efBBB - inLV + efLV - inTFV + efTFV
+    d/dt(brain_vascular) <- q_brain * (C_PL - C_MV) - inBBB + efBBB - inLV + efLV - inTFV + efTFV
     d/dt(brain_ecf) <- inBBB - efBBB - q_ecf * C_ECF - CL_wo * PHF_ECF * C_ECF + CL_ow * C_BCM
     d/dt(brain_cell_membrane) <- CL_wo * PHF_ECF * C_ECF + CL_wo * PHF_ICF * C_ICF - 2 * CL_ow * C_BCM
     d/dt(brain_icf) <- CL_ow * C_BCM - CL_wo * PHF_ICF * C_ICF - Q_LYSO * PHF_ICF * C_ICF + Q_LYSO * PHF_LYS * C_LYS

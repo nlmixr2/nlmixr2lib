@@ -172,7 +172,7 @@ OHanlon_2024_cefazolin_vancomycin_cpbdevice <- function() {
     lthalf_off_albumin <- fixed(log(1));   label("Cefazolin dissociation half-time from albumin, assumed fast (min)")                        # Table 3: T2off Albumin = 1 FIX; Methods p. 1411
 
     # Red-cell partitioning parameters (Methods p. 1411, Data S1)
-    krbc         <- fixed(0.08); label("Cefazolin erythrocyte-to-plasma-water partition coefficient, from Derendorf 1987 (unitless)")  # Methods p. 1411: assumed 0.08; Data S1 RBC_PARTITION_CEF = 0.08
+    kp_rbc         <- fixed(0.08); label("Cefazolin erythrocyte-to-plasma-water partition coefficient, from Derendorf 1987 (unitless)")  # Methods p. 1411: assumed 0.08; Data S1 RBC_PARTITION_CEF = 0.08
     thalf_eq_rbc <- fixed(5);    label("Red-cell partitioning equilibration half-time, assumed from Derendorf 1987 (min)")             # Methods p. 1411: assumed 5 min; Data S1 TEQ_RBC_CEF = 5/60 h (also used in KEQ_RBC_VAN)
 
     # Vancomycin depot input and device binding parameters (Table 6, Original estimates; Data S1)
@@ -184,7 +184,7 @@ OHanlon_2024_cefazolin_vancomycin_cpbdevice <- function() {
     lthalf_off_van_pmea   <- log(0.685); label("Vancomycin dissociation half-time for Xcoating PMEA circuits (min)")                  # Table 6: T2off Xcoating = 0.685 min (RSE 101%)
     lkd_van_nopmea        <- log(0.01);  label("Vancomycin equilibrium dissociation constant for PH.I.S.I.O circuits (mg/L)")         # Table 6: Kd PH.I.S.I.O = 0.01 mg/L (RSE 188%)
     lthalf_off_van_nopmea <- log(0.751); label("Vancomycin dissociation half-time for PH.I.S.I.O circuits (min)")                     # Table 6: T2off PH.I.S.I.O = 0.751 min (RSE 87.2%)
-    krbc_van              <- fixed(0.333); label("Vancomycin erythrocyte-to-plasma-water partition coefficient, from Shin 1992 (unitless)") # Data S1: RBC_PARTITION_VAN = 0.333
+    kp_rbc_van              <- fixed(0.333); label("Vancomycin erythrocyte-to-plasma-water partition coefficient, from Shin 1992 (unitless)") # Data S1: RBC_PARTITION_VAN = 0.333
 
     # Inter-run variability on shared mixing duration TK0 (Table 3: PPV = sqrt(omega) = 0.254 -> omega = 0.254^2 = 0.064516)
     etald1 ~ 0.064516  # Table 3: 'PPV TK0' = 0.254 (sqrt(omega), RSE 60.3%); Data S1 initial $OMEGA 0.069
@@ -281,9 +281,9 @@ OHanlon_2024_cefazolin_vancomycin_cpbdevice <- function() {
     ron_van <- kon_van * c_van * (bmax_van - bound_device_van)         # mg/h
     roff_van <- koff_van * bound_device_van                            # mg/h
 
-    rin_rbc_cef <- keq_rbc * rbc_vol_device * krbc * c_cef * has_blood      # mg/h
+    rin_rbc_cef <- keq_rbc * rbc_vol_device * kp_rbc * c_cef * has_blood      # mg/h
     rout_rbc_cef <- keq_rbc * rbc_vol_device * c_cef_rbc * has_blood        # mg/h
-    rin_rbc_van <- keq_rbc * rbc_vol_device * krbc_van * c_van * has_blood  # mg/h
+    rin_rbc_van <- keq_rbc * rbc_vol_device * kp_rbc_van * c_van * has_blood  # mg/h
     rout_rbc_van <- keq_rbc * rbc_vol_device * c_van_rbc * has_blood        # mg/h
 
     # Experimental sampling removal rates (mg/h and L/h)

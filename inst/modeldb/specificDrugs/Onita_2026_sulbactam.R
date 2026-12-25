@@ -182,9 +182,9 @@ Onita_2026_sulbactam <- function() {
     label("Power exponent on (CSF protein / 48 mg/dL) for KPCSF (unitless)") # Supp Table 2: thetaPRO 0.953 (RSE 38.7%), bootstrap 95% CI 0.432-1.78
     e_csf_glu_kp_csf <- 0.659
     label("Power exponent on (50.5 mg/dL / CSF glucose) for KPCSF (unitless)") # Supp Table 2: thetaGLU 0.659 (RSE 0.06% as printed), bootstrap 95% CI 0.0421-1.51
-    lqcsf <- fixed(log(0.021))
+    lq_csf <- fixed(log(0.021))
     label("CSF flow (L/h)") # Supp Table 2: QCSF (L/h) = thetaQCSF 0.021 Fixed (footnote c, ref 13); Methods 'QCSF = 0.021 (L/h)'
-    lvcsf <- fixed(log(0.092))
+    lv_csf <- fixed(log(0.092))
     label("CSF volume (L)") # Supp Table 2: VCSF (L) = thetaVCSF 0.092 Fixed (footnote c, ref 13); Methods 'VCSF = 0.092 (L)'
 
     # ---- Interindividual variability (Supplementary Table 2, 'exponential
@@ -196,8 +196,8 @@ Onita_2026_sulbactam <- function() {
     etalq ~ fixed(0.430) # Supp Table 2: etaQ 0.430, carried from Onita 2025 (footnote a)
     etalvp ~ fixed(0.504) # Supp Table 2: etaVperipheral 0.504, carried from Onita 2025 (footnote a)
     etalkp_csf ~ 0.828 # Supp Table 2: etaKPCSF 0.828 (RSE 50.9%), bootstrap 95% CI 0.112-2.039
-    etalqcsf ~ 2.036 # Supp Table 2: etaQCSF 2.036 (RSE 166.3%), bootstrap 95% CI 0.126-469.27
-    etalvcsf ~ 2.034 # Supp Table 2: etaVCSF 2.034 (RSE 215.3%), bootstrap 95% CI 0.126-436.06
+    etalq_csf ~ 2.036 # Supp Table 2: etaQCSF 2.036 (RSE 166.3%), bootstrap 95% CI 0.126-469.27
+    etalv_csf ~ 2.034 # Supp Table 2: etaVCSF 2.034 (RSE 215.3%), bootstrap 95% CI 0.126-436.06
 
     # ---- Residual variability (Supplementary Table 2, 'proportional error
     # model'). The single epsilon 0.0699 is a variance (the Onita 2025 value),
@@ -227,8 +227,8 @@ Onita_2026_sulbactam <- function() {
     kp_csf <- exp(lkp_csf + etalkp_csf) *
       (csf_tpro_mgdl / 48)^e_csf_tpro_kp_csf *
       (50.5 / csf_glu_mgdl)^e_csf_glu_kp_csf
-    qcsf <- exp(lqcsf + etalqcsf)
-    vcsf <- exp(lvcsf + etalvcsf)
+    q_csf <- exp(lq_csf + etalq_csf)
+    v_csf <- exp(lv_csf + etalv_csf)
 
     # Methods display equations, in amounts (mg); the infusion rate Rinf
     # enters central through the dosing records:
@@ -240,10 +240,10 @@ Onita_2026_sulbactam <- function() {
     # exactly that of Onita 2025. At equilibrium Ccsf = KPCSF x Cc.
     d/dt(central) <- -(cl / vc + q / vc) * central + q * peripheral1 / vp
     d/dt(peripheral1) <- q * central / vc - q * peripheral1 / vp
-    d/dt(csf) <- qcsf * central / vc - qcsf * csf / vcsf / kp_csf
+    d/dt(csf) <- q_csf * central / vc - q_csf * csf / v_csf / kp_csf
 
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
 
     Cc ~ prop(propSd)
     Ccsf ~ prop(propSd_Ccsf)

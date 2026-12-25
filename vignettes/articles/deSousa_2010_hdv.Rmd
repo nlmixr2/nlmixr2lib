@@ -157,8 +157,8 @@ both sides use the same parameters, so the agreement is numerical.
 
 ```{r equilibria}
 p <- readModelDb("deSousa_2010_hdv")()$theta
-lambda <- p[["frac_mitosis"]] * p[["ncell_liver"]] / p[["vblood"]]
-x0 <- p[["ncell_liver"]] / p[["vblood"]]
+lambda <- p[["frac_mitosis"]] * p[["ncell_liver"]] / p[["v_blood"]]
+x0 <- p[["ncell_liver"]] / p[["v_blood"]]
 delta <- lambda / x0
 
 hbv_equilibrium <- function(cell_days, virion_hours) {

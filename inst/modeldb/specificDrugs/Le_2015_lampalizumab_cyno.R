@@ -74,7 +74,7 @@ Le_2015_lampalizumab_cyno <- function() {
     # Systemic structural parameters. Le 2015 Table 2 ("Systemic parameters"
     # block).
     # ------------------------------------------------------------------
-    lvser <- log(130);        label("Serum (central) volume V_ser (mL)")                                                             # Le 2015 Table 2 row 'V_ser' (130 mL, RSE 5.8%)
+    lv_serum <- log(130);        label("Serum (central) volume V_ser (mL)")                                                             # Le 2015 Table 2 row 'V_ser' (130 mL, RSE 5.8%)
     lk    <- log(22);         label("Systemic first-order elimination rate constant k of unbound lampalizumab (1/day)")               # Le 2015 Table 2 row 'k' (22 /day, RSE 6.6%; paper text gives 21.3 /day for the derived 0.8-hour half-life)
     lkdeg <- log(96);         label("Systemic elimination rate constant of free CFD k_deg (1/day)")                                   # Le 2015 Table 2 row 'k_deg' (96 /day, RSE 10%)
     lkint <- log(4.2);        label("Systemic elimination rate constant of lampalizumab-CFD complex k_int (1/day)")                   # Le 2015 Table 2 row 'k_int' (4.2 /day, RSE 5.6%; paper text uses symbol k_inT interchangeably)
@@ -126,7 +126,7 @@ Le_2015_lampalizumab_cyno <- function() {
     lambda_VR  <- exp(llambda_vr)
     F1         <- exp(lf_vitreous)
 
-    Vser  <- exp(lvser)
+    Vser  <- exp(lv_serum)
     k     <- exp(lk)
     kdeg  <- exp(lkdeg)
     kint  <- exp(lkint)

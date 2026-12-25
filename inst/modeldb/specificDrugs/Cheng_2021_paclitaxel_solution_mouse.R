@@ -41,7 +41,7 @@ Cheng_2021_paclitaxel_solution_mouse <- function() {
     leps <- fixed(log(0.44)); label("Tumor fraction accessible by free PTX EPTX (unitless)") # Table 1: 0.44, literature [31,33]
     lrkrogh <- fixed(log(0.0008)); label("Inter-capillary (Krogh) distance Rkrogh, as coded (cm)") # Table 1: 0.0008; control stream RKROGH = 0.0008
     lrcap <- fixed(log(0.0075)); label("Tumor capillary radius Rcap, as coded (cm)") # Table 1: 0.0075; control stream RCAP = 0.0075
-    lvtumor <- fixed(log(0.3)); label("Tumor volume VT (mL)") # Table 1: 0.3 (PK), assumed
+    lv_tumor <- fixed(log(0.3)); label("Tumor volume VT (mL)") # Table 1: 0.3 (PK), assumed
     lrtumor <- fixed(log(0.42)); label("Tumor radius Rtumor (cm)") # Table 1: 0.42 (PK), calculated from VT
 
     # Residual error (naive pooled; Table 1 RUV CV% = 100 * SD, see vignette)
@@ -60,16 +60,16 @@ Cheng_2021_paclitaxel_solution_mouse <- function() {
     eps <- exp(leps)
     rkrogh <- exp(lrkrogh)
     rcap <- exp(lrcap)
-    vtumor <- exp(lvtumor)
+    v_tumor <- exp(lv_tumor)
     rtumor <- exp(lrtumor)
 
     # Vascular (2 P Rcap / Rkrogh^2) plus surface (6 D / Rtumor^2) exchange, 1/h
     kx <- 2 * perm * rcap / (rkrogh * rkrogh) + 6 * dif / (rtumor * rtumor)
 
     cc_blood <- central / vc
-    ct <- tumor_ptx / vtumor
+    ct <- tumor_ptx / v_tumor
     cp <- peripheral1 / vp
-    flux_tumor <- kx * vtumor * (cc_blood * eps - ct)
+    flux_tumor <- kx * v_tumor * (cc_blood * eps - ct)
 
     d/dt(central) <- q * (cp - cc_blood) - cl * cc_blood - flux_tumor
     d/dt(tumor_ptx) <- flux_tumor

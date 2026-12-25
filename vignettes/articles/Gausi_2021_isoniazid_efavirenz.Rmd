@@ -137,13 +137,13 @@ extraction ratio would be 43% instead of the tabulated 65%.
 ```{r liver-tables}
 liver_table <- function(ui, clint_names) {
   th <- ui$theta
-  qh <- exp(th[["lqh"]])
+  q_liver <- exp(th[["lq_liver"]])
   fu <- th[["fu"]]
   clint <- unname(exp(th[clint_names]))
-  eh <- fu * clint / (fu * clint + qh)
+  eh <- fu * clint / (fu * clint + q_liver)
   data.frame(
     genotype = names(clint_names),
-    clint = clint, clh = qh * eh, eh = eh, fh = 1 - eh, cl_f = qh * eh / (1 - eh)
+    clint = clint, clh = q_liver * eh, eh = eh, fh = 1 - eh, cl_f = q_liver * eh / (1 - eh)
   )
 }
 s2 <- liver_table(ui_inh, c(rapid = "lclint_rapid", intermediate = "lclint_int", slow = "lclint_slow"))

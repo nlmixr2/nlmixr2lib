@@ -278,19 +278,19 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # (code Species == 3). All TCE partition scaling parameters are fixed at
     # their defaults (Table S3 notes k-r), so these equal the coded baselines.
     # =====================================================================
-    pb_tce <- fixed(15.0)
+    pc_blood_air_tce <- fixed(15.0)
     label("TCE blood/air partition coefficient (unitless)") # code Species==3 PB 15; Table S3 PB0
-    pfat_tce <- fixed(36.0)
+    pc_fat_tce <- fixed(36.0)
     label("TCE fat/blood partition coefficient (unitless)") # code Species==3 PFat 36; Table S3 PFatC0
-    pgut_tce <- fixed(1.9)
+    pc_gut_tce <- fixed(1.9)
     label("TCE gut/blood partition coefficient (unitless)") # code Species==3 PGut 1.9; Table S3 PGutC0
-    pliv_tce <- fixed(1.7)
+    pc_liver_tce <- fixed(1.7)
     label("TCE liver/blood partition coefficient (unitless)") # code Species==3 PLiv 1.7; Table S3 PLivC0
-    prap_tce <- fixed(1.9)
+    pc_rapidly_perfused_tce <- fixed(1.9)
     label("TCE rapidly perfused/blood partition coefficient (unitless)") # code Species==3 PRap 1.9; Table S3 PRapC0
-    pkid_tce <- fixed(2.1)
+    pc_kidney_tce <- fixed(2.1)
     label("TCE kidney/blood partition coefficient (unitless)") # code Species==3 PKid 2.1; Table S3 PKidC0
-    pslw_tce <- fixed(2.4)
+    pc_slowly_perfused_tce <- fixed(2.4)
     label("TCE slowly perfused/blood partition coefficient (unitless)") # code Species==3 PSlw 2.4; Table S3 PSlwC0
 
     # =====================================================================
@@ -419,11 +419,11 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # =====================================================================
     pbod_tcoh <- fixed(1.11)
     label("TCOH body/blood partition coefficient (unitless)") # code Species==3 PBodTCOH 1.11; Table S3 PBodTCOH0
-    pliv_tcoh <- fixed(1.3)
+    pc_liver_tcoh <- fixed(1.3)
     label("TCOH liver/blood partition coefficient (unitless)") # code Species==3 PLivTCOH 1.3; Table S3 PLivTCOH0
     pbod_tcog <- fixed(1.11)
     label("TCOG body/blood partition coefficient (unitless)") # code Species==3 PBodTCOG 1.11; Table S3 PBodTCOG0
-    pliv_tcog <- fixed(1.3)
+    pc_liver_tcog <- fixed(1.3)
     label("TCOG liver/blood partition coefficient (unitless)") # code Species==3 PLivTCOG 1.3; Table S3 PLivTCOG0
     pbod_tca0 <- fixed(0.88)
     label("Free-TCA body/blood baseline partition (multiplied by TCAPlas) (unitless)") # code Species==3 PBodTCA 0.88; Table S3 PBodTCAC0
@@ -554,18 +554,18 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     CGut <- AGut / VGut
     CLiv <- ALiv / VLiv
     CKid <- AKid / VKid
-    CVRap <- CRap / prap_tce
-    CVSlw <- CSlw / pslw_tce
-    CVFat <- CFat / pfat_tce
-    CVGut <- CGut / pgut_tce
-    CVLiv <- CLiv / pliv_tce
-    CVKid <- CKid / pkid_tce
+    CVRap <- CRap / pc_rapidly_perfused_tce
+    CVSlw <- CSlw / pc_slowly_perfused_tce
+    CVFat <- CFat / pc_fat_tce
+    CVGut <- CGut / pc_gut_tce
+    CVLiv <- CLiv / pc_liver_tce
+    CVKid <- CKid / pc_kidney_tce
     CVen <- ABld / VBld
 
     # Steady-state lung: arterial TCE is reduced from mixed-venous by volatile
     # first-pass pulmonary exhalation (the QP/PB term); no inhalation source
     # for oral gavage.
-    CArt <- QC * CVen / (QC + QP / pb_tce)
+    CArt <- QC * CVen / (QC + QP / pc_blood_air_tce)
 
     # -------------------------------------------------------------------
     # Oral absorption of TCE (stomach -> duodenum -> gut compartment). kTD
@@ -604,7 +604,7 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # and a lumped "other" route; receives recirculated TCOG from bile.
     # -------------------------------------------------------------------
     CVBodTCOH <- ABodTCOH / VBodTCOH / pbod_tcoh
-    CVLivTCOH <- ALivTCOH / VLiv / pliv_tcoh
+    CVLivTCOH <- ALivTCOH / VLiv / pc_liver_tcoh
     CTCOH <- (QBod * CVBodTCOH + QGutLiv * CVLivTCOH) / QC
     RAMetTCOHTCA <- VMaxTCOH * CVLivTCOH / (KMTCOH + CVLivTCOH)
     RAMetTCOHGluc <- VMaxGluc * CVLivTCOH / (KMGluc + CVLivTCOH)
@@ -658,7 +658,7 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # hepatic TCOH.
     # -------------------------------------------------------------------
     CVBodTCOG <- ABodTCOG / VBodTCOH / pbod_tcog
-    CVLivTCOG <- ALivTCOG / VLiv / pliv_tcog
+    CVLivTCOG <- ALivTCOG / VLiv / pc_liver_tcog
     CTCOG <- (QBod * CVBodTCOG + QGutLiv * CVLivTCOG) / QC
     RUrnTCOG <- kUrnTCOG * ABodTCOG
     RBileTCOG <- kBile * ALivTCOG

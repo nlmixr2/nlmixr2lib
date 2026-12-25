@@ -355,7 +355,7 @@ draws <- tibble::tibble(
   tv         = exp(rtruncnorm(n_mc, log(1.3), ln_sd(0.12))),
   puffvolume = rtruncnorm(n_mc, 0.0695, 0.30 * 0.0695),
   fvapor     = runif(n_mc, 0.2 - sqrt(3) * 0.06, 0.2 + sqrt(3) * 0.06),
-  lprb       = rtruncnorm(n_mc, log(1.48), ln_sd(0.30)),
+  lpc_rest       = rtruncnorm(n_mc, log(1.48), ln_sd(0.30)),
   fpulm      = runif(n_mc, 0.1454 - sqrt(3) * 0.0437, 0.1454 + sqrt(3) * 0.0437),
   lclint     = rtruncnorm(n_mc, log(128.5), ln_sd(0.30))
 )
@@ -368,7 +368,7 @@ for (i in seq_len(n_mc)) {
     mod, ev,
     c(qc = draws$qc[i], fq_liver = draws$fq_liver[i], ds = draws$ds[i], br = draws$br[i],
       tv = draws$tv[i], puffvolume = draws$puffvolume[i], fvapor = draws$fvapor[i],
-      lprb = draws$lprb[i], fpulm = draws$fpulm[i], lclint = draws$lclint[i]),
+      lpc_rest = draws$lpc_rest[i], fpulm = draws$fpulm[i], lclint = draws$lclint[i]),
     returnType = "data.frame"
   )
   s <- s[!is.na(s$Cc), c("time", "Cc")]

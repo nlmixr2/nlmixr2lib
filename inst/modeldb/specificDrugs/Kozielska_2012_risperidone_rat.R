@@ -199,9 +199,9 @@ Kozielska_2012_risperidone_rat <- function() {
     label("5-HT2A receptor density in frontal cortex Bmax-5-HT2A (nM)") # Table III: Bmax-5-HT2A = 46.5 (RSE 11%)
 
     # ----- Fixed physiological values and literature binding (Methods, PK-PD Modeling) -----
-    lvbv <- fixed(log(0.00024))
+    lv_brain_vascular <- fixed(log(0.00024))
     label("Brain vascular volume Vbv (L/kg)") # Methods: 0.00024 L/kg (refs 17, 18)
-    lvbev <- fixed(log(0.00656))
+    lv_brain_extravascular <- fixed(log(0.00656))
     label("Brain extravascular volume Vbev (L/kg)") # Methods: total extra-vascular 0.00656 L/kg (refs 17, 18)
     lvstr <- fixed(log(0.0002))
     label("Striatum volume Vstr (L/kg)") # Methods: 0.0002 L/kg (refs 17, 18)
@@ -272,8 +272,8 @@ Kozielska_2012_risperidone_rat <- function() {
     vp_9oh <- exp(lvp_9oh)
     q_9oh <- exp(lq_9oh)
 
-    vbv <- exp(lvbv)
-    vbev <- exp(lvbev)
+    v_brain_vascular <- exp(lv_brain_vascular)
+    v_brain_extravascular <- exp(lv_brain_extravascular)
     vstr <- exp(lvstr)
     vcor <- exp(lvcor)
     cl_bv <- exp(lcl_bv)
@@ -294,10 +294,10 @@ Kozielska_2012_risperidone_rat <- function() {
     # ----- Concentrations (mg/L) -----
     Cp <- central / vc
     Cp_9oh <- central_9oh / vc_9oh
-    Cbv <- brain_vascular / vbv
-    Cbv_9oh <- brain_vascular_9oh / vbv
-    Cbev <- brain_extravascular / vbev
-    Cbev_9oh <- brain_extravascular_9oh / vbev
+    Cbv <- brain_vascular / v_brain_vascular
+    Cbv_9oh <- brain_vascular_9oh / v_brain_vascular
+    Cbev <- brain_extravascular / v_brain_extravascular
+    Cbev_9oh <- brain_extravascular_9oh / v_brain_extravascular
     Cstr <- brain_striatum / vstr
     Cstr_9oh <- brain_striatum_9oh / vstr
     Ccor <- brain_cortex / vcor
@@ -387,7 +387,7 @@ Kozielska_2012_risperidone_rat <- function() {
     a_brain_9oh <- brain_vascular_9oh + brain_extravascular_9oh +
       brain_striatum_9oh + complex_d2_9oh + brain_cortex_9oh +
       complex_5ht2a_9oh
-    v_brain <- vbv + vbev + vstr + vcor
+    v_brain <- v_brain_vascular + v_brain_extravascular + vstr + vcor
     Cbrain_exstr <- (a_brain - brain_striatum - complex_d2) / (v_brain - vstr)
     Cbrain_excor <- (a_brain - brain_cortex - complex_5ht2a) / (v_brain - vcor)
     Cstriatum <- (brain_striatum + complex_d2) / vstr

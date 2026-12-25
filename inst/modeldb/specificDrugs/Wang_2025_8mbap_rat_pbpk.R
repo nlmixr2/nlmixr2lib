@@ -115,10 +115,10 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     "k_int_transit",
     "k_iv_needle",
     "k_trachea",
-    "lkp_rapid",
-    "lkp_rapid_3oh8mbap",
-    "lkp_slow",
-    "lkp_slow_3oh8mbap",
+    "lpc_rapid",
+    "lpc_rapid_3oh8mbap",
+    "lpc_slow",
+    "lpc_slow_3oh8mbap",
     "msl",
     "papp_caco2_log10",
     "sa_int_seg",
@@ -256,26 +256,26 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     # Tissue:blood partition coefficients (Berezhkovskiy 2004; Table 2 &
     # Supplementary file 1).
     # ------------------------------------------------------------------
-    lkp_fat <- fixed(log(434.55))
+    lpc_fat <- fixed(log(434.55))
     label("Fat-to-blood partition coefficient of 8-MBaP PF8MBaP (unitless)") # Table 2 & Suppl. 1: PF8MBaP = 434.55
-    lkp_liver <- fixed(log(12.85))
+    lpc_liver <- fixed(log(12.85))
     label("Liver-to-blood partition coefficient of 8-MBaP PL8MBaP (unitless)") # Table 2 & Suppl. 1: PL8MBaP = 12.85
-    lkp_lung <- fixed(log(14.65))
+    lpc_lung <- fixed(log(14.65))
     label("Lung-to-blood partition coefficient of 8-MBaP PLu8MBaP (unitless)") # Table 2 & Suppl. 1: PLu8MBaP = 14.65
-    lkp_rapid <- fixed(log(12.85))
+    lpc_rapid <- fixed(log(12.85))
     label("Rapidly perfused tissue-to-blood partition coefficient of 8-MBaP PR8MBaP (unitless)") # Table 2 & Suppl. 1: PR8MBaP = 12.85
-    lkp_slow <- fixed(log(7.13))
+    lpc_slow <- fixed(log(7.13))
     label("Slowly perfused tissue-to-blood partition coefficient of 8-MBaP PS8MBaP (unitless)") # Table 2 & Suppl. 1: PS8MBaP = 7.13
 
-    lkp_fat_3oh8mbap <- fixed(log(392.83))
+    lpc_fat_3oh8mbap <- fixed(log(392.83))
     label("Fat-to-blood partition coefficient of 3-OH-8-MBaP PF3OH8MBaP (unitless)") # Table 2 & Suppl. 1: PF3OH8MBaP = 392.83
-    lkp_liver_3oh8mbap <- fixed(log(12.55))
+    lpc_liver_3oh8mbap <- fixed(log(12.55))
     label("Liver-to-blood partition coefficient of 3-OH-8-MBaP PL3OH8MBaP (unitless)") # Table 2 & Suppl. 1: PL3OH8MBaP = 12.55
-    lkp_lung_3oh8mbap <- fixed(log(14.31))
+    lpc_lung_3oh8mbap <- fixed(log(14.31))
     label("Lung-to-blood partition coefficient of 3-OH-8-MBaP PLu3OH8MBaP (unitless)") # Table 2 & Suppl. 1: PLu3OH8MBaP = 14.31
-    lkp_rapid_3oh8mbap <- fixed(log(12.55))
+    lpc_rapid_3oh8mbap <- fixed(log(12.55))
     label("Rapidly perfused tissue-to-blood partition coefficient of 3-OH-8-MBaP PR3OH8MBaP (unitless)") # Table 2 & Suppl. 1: PR3OH8MBaP = 12.55
-    lkp_slow_3oh8mbap <- fixed(log(6.98))
+    lpc_slow_3oh8mbap <- fixed(log(6.98))
     label("Slowly perfused tissue-to-blood partition coefficient of 3-OH-8-MBaP PS3OH8MBaP (unitless)") # Table 2 & Suppl. 1: PS3OH8MBaP = 6.98
 
     # ------------------------------------------------------------------
@@ -331,17 +331,17 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     kfec <- exp(lkfec)
     kbile <- exp(lkbile)
 
-    kp_fat <- exp(lkp_fat)
-    kp_liver <- exp(lkp_liver)
-    kp_lung <- exp(lkp_lung)
-    kp_rapid <- exp(lkp_rapid)
-    kp_slow <- exp(lkp_slow)
+    pc_fat <- exp(lpc_fat)
+    pc_liver <- exp(lpc_liver)
+    pc_lung <- exp(lpc_lung)
+    pc_rapid <- exp(lpc_rapid)
+    pc_slow <- exp(lpc_slow)
 
-    kp_fat_3oh <- exp(lkp_fat_3oh8mbap)
-    kp_liver_3oh <- exp(lkp_liver_3oh8mbap)
-    kp_lung_3oh <- exp(lkp_lung_3oh8mbap)
-    kp_rapid_3oh <- exp(lkp_rapid_3oh8mbap)
-    kp_slow_3oh <- exp(lkp_slow_3oh8mbap)
+    pc_fat_3oh <- exp(lpc_fat_3oh8mbap)
+    pc_liver_3oh <- exp(lpc_liver_3oh8mbap)
+    pc_lung_3oh <- exp(lpc_lung_3oh8mbap)
+    pc_rapid_3oh <- exp(lpc_rapid_3oh8mbap)
+    pc_slow_3oh <- exp(lpc_slow_3oh8mbap)
 
     # Tissue volumes (L, assuming 1 kg/L density; Suppl. 1 lines 20-48)
     f_vol_rapid <- 1 - (f_vol_fat + f_vol_liver + f_vol_lung +
@@ -389,29 +389,29 @@ Wang_2025_8mbap_rat_pbpk <- function() {
 
     # Parent 8-MBaP tissue & blood concentrations (uM)
     c_liver <- liver / v_liver
-    cv_liver <- c_liver / kp_liver
+    cv_liver <- c_liver / pc_liver
     c_fat <- fat / v_fat
-    cv_fat <- c_fat / kp_fat
+    cv_fat <- c_fat / pc_fat
     c_rapid <- rapidly_perfused / v_rapid
-    cv_rapid <- c_rapid / kp_rapid
+    cv_rapid <- c_rapid / pc_rapid
     c_slow <- slowly_perfused / v_slow
-    cv_slow <- c_slow / kp_slow
+    cv_slow <- c_slow / pc_slow
     c_lung <- lung / v_lung
-    cv_lung <- c_lung / kp_lung
+    cv_lung <- c_lung / pc_lung
     Cven_8mbap <- venous / v_venous
     Cart_8mbap <- arterial / v_arterial
 
     # Active metabolite 3-OH-8-MBaP tissue & blood concentrations (uM)
     c_liver_3oh <- liver_3oh8mbap / v_liver
-    cv_liver_3oh <- c_liver_3oh / kp_liver_3oh
+    cv_liver_3oh <- c_liver_3oh / pc_liver_3oh
     c_fat_3oh <- fat_3oh8mbap / v_fat
-    cv_fat_3oh <- c_fat_3oh / kp_fat_3oh
+    cv_fat_3oh <- c_fat_3oh / pc_fat_3oh
     c_rapid_3oh <- rapidly_perfused_3oh8mbap / v_rapid
-    cv_rapid_3oh <- c_rapid_3oh / kp_rapid_3oh
+    cv_rapid_3oh <- c_rapid_3oh / pc_rapid_3oh
     c_slow_3oh <- slowly_perfused_3oh8mbap / v_slow
-    cv_slow_3oh <- c_slow_3oh / kp_slow_3oh
+    cv_slow_3oh <- c_slow_3oh / pc_slow_3oh
     c_lung_3oh <- lung_3oh8mbap / v_lung
-    cv_lung_3oh <- c_lung_3oh / kp_lung_3oh
+    cv_lung_3oh <- c_lung_3oh / pc_lung_3oh
     Cven_3oh8mbap_free <- venous_3oh8mbap / v_venous
     Cven_3oh8mbap_bound <- venous_bound_3oh8mbap / v_venous
     Cart_3oh8mbap_free <- arterial_3oh8mbap / v_arterial
@@ -420,14 +420,14 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     # ==================================================================
     # 3. Saturable hepatic metabolic fluxes (umol/h)
     # ==================================================================
-    rate_met_3oh <- vmax1 * (liver / v_liver / kp_liver) /
-      (km1 + liver / v_liver / kp_liver)
-    rate_met_other <- vmax2 * (liver / v_liver / kp_liver) /
-      (km2 + liver / v_liver / kp_liver)
-    rate_sulf_3oh <- vmax3 * (liver_3oh8mbap / v_liver / kp_liver_3oh) /
-      (km3 + liver_3oh8mbap / v_liver / kp_liver_3oh)
-    rate_gluc_3oh <- vmax4 * (liver_3oh8mbap / v_liver / kp_liver_3oh) /
-      (km4 + liver_3oh8mbap / v_liver / kp_liver_3oh)
+    rate_met_3oh <- vmax1 * (liver / v_liver / pc_liver) /
+      (km1 + liver / v_liver / pc_liver)
+    rate_met_other <- vmax2 * (liver / v_liver / pc_liver) /
+      (km2 + liver / v_liver / pc_liver)
+    rate_sulf_3oh <- vmax3 * (liver_3oh8mbap / v_liver / pc_liver_3oh) /
+      (km3 + liver_3oh8mbap / v_liver / pc_liver_3oh)
+    rate_gluc_3oh <- vmax4 * (liver_3oh8mbap / v_liver / pc_liver_3oh) /
+      (km4 + liver_3oh8mbap / v_liver / pc_liver_3oh)
 
     # ==================================================================
     # 4. Differential equations: parent 8-MBaP (umol/h)

@@ -226,7 +226,7 @@ Calderin_2025_isoniazid <- function() {
     # reports the value rescaled to the cohort median, 90*(45/56.1)^0.75 =
     # 76.3 L/h, so the control stream's 90 L/h at 56.1 kg is the parameter
     # and 76.3 L/h is its typical-individual consequence.
-    lqh <- fixed(log(90))
+    lq_liver <- fixed(log(90))
     label("Log of hepatic plasma flow at FFM 56.1 kg (L/h)")                               # Methods "typical value of hepatic blood flow (Qh) was fixed at 90 L/h, which corresponds to a 70 kg male"; S10 $THETA 11 (90) FIX with ALLMCL_FFM_HEP = (FFM/56.1)**0.75; Table 2 footnote e
     fu <- fixed(0.95)
     label("Unbound fraction of isoniazid in plasma (fraction)")                                      # Methods "the unbound fraction of isoniazid was fixed at 95%"; S10 $THETA 12 (0.95) FIX
@@ -326,7 +326,7 @@ Calderin_2025_isoniazid <- function() {
     vc <- exp(lvc) * (FFM / 45)^e_ffm_vc
     vp <- exp(lvp) * (FFM / 45)^e_ffm_vc
     q <- exp(lq) * (FFM / 45)^e_ffm_cl
-    qh <- exp(lqh) * (FFM / 56.1)^e_ffm_cl
+    q_liver <- exp(lq_liver) * (FFM / 56.1)^e_ffm_cl
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)
@@ -340,9 +340,9 @@ Calderin_2025_isoniazid <- function() {
     #   S10: EH = (CLINT*FU)/((CLINT*FU)+QH)
     #        FH = 1 - EH
     #        K20 = QH*EH/V
-    eh <- (clint * fu) / (clint * fu + qh)
+    eh <- (clint * fu) / (clint * fu + q_liver)
     fh <- 1 - eh
-    k20 <- qh * eh / vc
+    k20 <- q_liver * eh / vc
     k23 <- q / vc
     k32 <- q / vp
 

@@ -465,19 +465,19 @@ CherkaouiRbati_2017_midazolam_qsp <- function() {
 
   ini({
     # ---- Physiology: S1 Table, average 70 kg man (flows L/min -> L/h) ----
-    vart <- fixed(1.73); label("Arterial blood volume (L)")  # S1 Table, arterial blood
-    vven <- fixed(3.47); label("Venous blood volume (L)")  # S1 Table, venous blood
-    vkid <- fixed(0.28); label("Kidney volume (L)")  # S1 Table, kidney
-    vlun <- fixed(1.17); label("Lung volume (L)")  # S1 Table, lungs
-    vrem <- fixed(63.67); label("Rest-of-body volume (L)")  # S1 Table, sum of adipose, bone, brain, heart, muscle, pancreas, skin, spleen and stomach
-    vgut <- fixed(0.23); label("Gut-wall volume (L)")  # S1 Table, gut wall
+    v_arterial <- fixed(1.73); label("Arterial blood volume (L)")  # S1 Table, arterial blood
+    v_venous <- fixed(3.47); label("Venous blood volume (L)")  # S1 Table, venous blood
+    v_kidney <- fixed(0.28); label("Kidney volume (L)")  # S1 Table, kidney
+    v_lung <- fixed(1.17); label("Lung volume (L)")  # S1 Table, lungs
+    v_remainder <- fixed(63.67); label("Rest-of-body volume (L)")  # S1 Table, sum of adipose, bone, brain, heart, muscle, pancreas, skin, spleen and stomach
+    v_gut <- fixed(0.23); label("Gut-wall volume (L)")  # S1 Table, gut wall
     vpor <- fixed(0.34); label("Portal vein volume (L)")  # S1 Table, portal vein
     qtot <- fixed(326.46); label("Cardiac output (L/h)")  # S1 Table, total blood flow 5.441 L/min
-    qkid <- fixed(74.4); label("Kidney blood flow (L/h)")  # S1 Table, 1.24 L/min
-    qliv <- fixed(87); label("Total liver blood flow (L/h)")  # S1 Table, 1.45 L/min
+    q_kidney <- fixed(74.4); label("Kidney blood flow (L/h)")  # S1 Table, 1.24 L/min
+    q_liver <- fixed(87); label("Total liver blood flow (L/h)")  # S1 Table, 1.45 L/min
     qpor <- fixed(66); label("Portal vein blood flow (L/h)")  # S1 Table, 1.1 L/min
-    qha <- fixed(21); label("Hepatic artery blood flow (L/h)")  # S1 Table, liver minus portal vein
-    qrem <- fixed(165.06); label("Rest-of-body blood flow (L/h)")  # S1 Table, cardiac output minus liver and kidney
+    q_hepatic_artery <- fixed(21); label("Hepatic artery blood flow (L/h)")  # S1 Table, liver minus portal vein
+    q_remainder <- fixed(165.06); label("Rest-of-body blood flow (L/h)")  # S1 Table, cardiac output minus liver and kidney
 
     # ---- CYP3A4: S2 Table amounts and degradation rates ----
     e0liv <- fixed(6.62954); label("Baseline hepatic CYP3A4 concentration (umol/L)")  # S2 Table 9228.32 nmol / hepatocyte volume 1.392 L from the lobule model
@@ -572,24 +572,24 @@ CherkaouiRbati_2017_midazolam_qsp <- function() {
 
     # =====================================================================
     # 2. SYSTEMIC BLOOD AND TISSUE CONCENTRATIONS (umol/L of blood/tissue)
-    cArtM <- a_arterial / vart
-    cVenM <- a_venous / vven
-    cKidM <- a_kidney / vkid
-    cLunM <- a_lung / vlun
-    cRemM <- a_remainder / vrem
+    cArtM <- a_arterial / v_arterial
+    cVenM <- a_venous / v_venous
+    cKidM <- a_kidney / v_kidney
+    cLunM <- a_lung / v_lung
+    cRemM <- a_remainder / v_remainder
     cPorM <- a_portal / vpor
-    cGutM <- a_gut / vgut
-    cArtP <- a_arterial_perpetrator / vart
-    cVenP <- a_venous_perpetrator / vven
-    cKidP <- a_kidney_perpetrator / vkid
-    cLunP <- a_lung_perpetrator / vlun
-    cRemP <- a_remainder_perpetrator / vrem
+    cGutM <- a_gut / v_gut
+    cArtP <- a_arterial_perpetrator / v_arterial
+    cVenP <- a_venous_perpetrator / v_venous
+    cKidP <- a_kidney_perpetrator / v_kidney
+    cLunP <- a_lung_perpetrator / v_lung
+    cRemP <- a_remainder_perpetrator / v_remainder
     cPorP <- a_portal_perpetrator / vpor
-    cGutP <- a_gut_perpetrator / vgut
+    cGutP <- a_gut_perpetrator / v_gut
 
     # Lobule inlet: flow-weighted mix of hepatic artery and portal vein (Eq 6)
-    cInM <- (qha * cArtM + qpor * cPorM) / (qha + qpor)
-    cInP <- (qha * cArtP + qpor * cPorP) / (qha + qpor)
+    cInM <- (q_hepatic_artery * cArtM + qpor * cPorM) / (q_hepatic_artery + qpor)
+    cInP <- (q_hepatic_artery * cArtP + qpor * cPorP) / (q_hepatic_artery + qpor)
 
     # =====================================================================
     # 3. LOBULE NODE ALGEBRA
@@ -901,8 +901,8 @@ CherkaouiRbati_2017_midazolam_qsp <- function() {
     ebarg <- enzyme_gut / (1 + betg)
     indg <- (fimaxmdz - 1) * ugM * rec50mdz / (1 + ugM * rec50mdz) + (fimaxperp - 1) * ugP * rec50perp / (1 + ugP * rec50perp)
     mbig <- (kinactmdz * rkiimdz * ugM + kinactperp * rkiiperp * ugP) / (kdeggut * (1 + betg))
-    rgM <- vgut * ((cli3a4mdz * e0gut / e0liv + kinactmdz * rkiimdz * e0gut) * ebarg * ugM + vmax2gmdz * ugM / (km2mdz + ugM))
-    rgP <- vgut * ((cli3a4perp * e0gut / e0liv + kinactperp * rkiiperp * e0gut) * ebarg * ugP + vmax2gperp * ugP / (km2perp + ugP))
+    rgM <- v_gut * ((cli3a4mdz * e0gut / e0liv + kinactmdz * rkiimdz * e0gut) * ebarg * ugM + vmax2gmdz * ugM / (km2mdz + ugM))
+    rgP <- v_gut * ((cli3a4perp * e0gut / e0liv + kinactperp * rkiiperp * e0gut) * ebarg * ugP + vmax2gperp * ugP / (km2perp + ugP))
 
     # =====================================================================
     # 5. ODE SYSTEM
@@ -924,108 +924,108 @@ CherkaouiRbati_2017_midazolam_qsp <- function() {
     # 5c. Liver lobule (Eq 4 blood, Eq 10 hepatocytes, Eq 12 enzyme).
     #     Advection is the upwind scheme of S1 Code f1_Mat; node 1 takes the
     #     inlet boundary condition C_0(t) of Eq 6.
-    d/dt(sinusoid_slab1) <- qliv * (cInM - cbM1) - jM1
-    d/dt(sinusoid_perpetrator_slab1) <- qliv * (cInP - cbP1) - jP1
+    d/dt(sinusoid_slab1) <- q_liver * (cInM - cbM1) - jM1
+    d/dt(sinusoid_perpetrator_slab1) <- q_liver * (cInP - cbP1) - jP1
     d/dt(hepatocyte_slab1) <- jM1 - rM1
     d/dt(hepatocyte_perpetrator_slab1) <- jP1 - rP1
     d/dt(enzyme_liver_slab1) <- kdegliv * (1 + ind1 - enzyme_liver_slab1 * (1 + mbi1))
-    d/dt(sinusoid_slab2) <- qliv * (cbM1 - cbM2) - jM2
-    d/dt(sinusoid_perpetrator_slab2) <- qliv * (cbP1 - cbP2) - jP2
+    d/dt(sinusoid_slab2) <- q_liver * (cbM1 - cbM2) - jM2
+    d/dt(sinusoid_perpetrator_slab2) <- q_liver * (cbP1 - cbP2) - jP2
     d/dt(hepatocyte_slab2) <- jM2 - rM2
     d/dt(hepatocyte_perpetrator_slab2) <- jP2 - rP2
     d/dt(enzyme_liver_slab2) <- kdegliv * (1 + ind2 - enzyme_liver_slab2 * (1 + mbi2))
-    d/dt(sinusoid_slab3) <- qliv * (cbM2 - cbM3) - jM3
-    d/dt(sinusoid_perpetrator_slab3) <- qliv * (cbP2 - cbP3) - jP3
+    d/dt(sinusoid_slab3) <- q_liver * (cbM2 - cbM3) - jM3
+    d/dt(sinusoid_perpetrator_slab3) <- q_liver * (cbP2 - cbP3) - jP3
     d/dt(hepatocyte_slab3) <- jM3 - rM3
     d/dt(hepatocyte_perpetrator_slab3) <- jP3 - rP3
     d/dt(enzyme_liver_slab3) <- kdegliv * (1 + ind3 - enzyme_liver_slab3 * (1 + mbi3))
-    d/dt(sinusoid_slab4) <- qliv * (cbM3 - cbM4) - jM4
-    d/dt(sinusoid_perpetrator_slab4) <- qliv * (cbP3 - cbP4) - jP4
+    d/dt(sinusoid_slab4) <- q_liver * (cbM3 - cbM4) - jM4
+    d/dt(sinusoid_perpetrator_slab4) <- q_liver * (cbP3 - cbP4) - jP4
     d/dt(hepatocyte_slab4) <- jM4 - rM4
     d/dt(hepatocyte_perpetrator_slab4) <- jP4 - rP4
     d/dt(enzyme_liver_slab4) <- kdegliv * (1 + ind4 - enzyme_liver_slab4 * (1 + mbi4))
-    d/dt(sinusoid_slab5) <- qliv * (cbM4 - cbM5) - jM5
-    d/dt(sinusoid_perpetrator_slab5) <- qliv * (cbP4 - cbP5) - jP5
+    d/dt(sinusoid_slab5) <- q_liver * (cbM4 - cbM5) - jM5
+    d/dt(sinusoid_perpetrator_slab5) <- q_liver * (cbP4 - cbP5) - jP5
     d/dt(hepatocyte_slab5) <- jM5 - rM5
     d/dt(hepatocyte_perpetrator_slab5) <- jP5 - rP5
     d/dt(enzyme_liver_slab5) <- kdegliv * (1 + ind5 - enzyme_liver_slab5 * (1 + mbi5))
-    d/dt(sinusoid_slab6) <- qliv * (cbM5 - cbM6) - jM6
-    d/dt(sinusoid_perpetrator_slab6) <- qliv * (cbP5 - cbP6) - jP6
+    d/dt(sinusoid_slab6) <- q_liver * (cbM5 - cbM6) - jM6
+    d/dt(sinusoid_perpetrator_slab6) <- q_liver * (cbP5 - cbP6) - jP6
     d/dt(hepatocyte_slab6) <- jM6 - rM6
     d/dt(hepatocyte_perpetrator_slab6) <- jP6 - rP6
     d/dt(enzyme_liver_slab6) <- kdegliv * (1 + ind6 - enzyme_liver_slab6 * (1 + mbi6))
-    d/dt(sinusoid_slab7) <- qliv * (cbM6 - cbM7) - jM7
-    d/dt(sinusoid_perpetrator_slab7) <- qliv * (cbP6 - cbP7) - jP7
+    d/dt(sinusoid_slab7) <- q_liver * (cbM6 - cbM7) - jM7
+    d/dt(sinusoid_perpetrator_slab7) <- q_liver * (cbP6 - cbP7) - jP7
     d/dt(hepatocyte_slab7) <- jM7 - rM7
     d/dt(hepatocyte_perpetrator_slab7) <- jP7 - rP7
     d/dt(enzyme_liver_slab7) <- kdegliv * (1 + ind7 - enzyme_liver_slab7 * (1 + mbi7))
-    d/dt(sinusoid_slab8) <- qliv * (cbM7 - cbM8) - jM8
-    d/dt(sinusoid_perpetrator_slab8) <- qliv * (cbP7 - cbP8) - jP8
+    d/dt(sinusoid_slab8) <- q_liver * (cbM7 - cbM8) - jM8
+    d/dt(sinusoid_perpetrator_slab8) <- q_liver * (cbP7 - cbP8) - jP8
     d/dt(hepatocyte_slab8) <- jM8 - rM8
     d/dt(hepatocyte_perpetrator_slab8) <- jP8 - rP8
     d/dt(enzyme_liver_slab8) <- kdegliv * (1 + ind8 - enzyme_liver_slab8 * (1 + mbi8))
-    d/dt(sinusoid_slab9) <- qliv * (cbM8 - cbM9) - jM9
-    d/dt(sinusoid_perpetrator_slab9) <- qliv * (cbP8 - cbP9) - jP9
+    d/dt(sinusoid_slab9) <- q_liver * (cbM8 - cbM9) - jM9
+    d/dt(sinusoid_perpetrator_slab9) <- q_liver * (cbP8 - cbP9) - jP9
     d/dt(hepatocyte_slab9) <- jM9 - rM9
     d/dt(hepatocyte_perpetrator_slab9) <- jP9 - rP9
     d/dt(enzyme_liver_slab9) <- kdegliv * (1 + ind9 - enzyme_liver_slab9 * (1 + mbi9))
-    d/dt(sinusoid_slab10) <- qliv * (cbM9 - cbM10) - jM10
-    d/dt(sinusoid_perpetrator_slab10) <- qliv * (cbP9 - cbP10) - jP10
+    d/dt(sinusoid_slab10) <- q_liver * (cbM9 - cbM10) - jM10
+    d/dt(sinusoid_perpetrator_slab10) <- q_liver * (cbP9 - cbP10) - jP10
     d/dt(hepatocyte_slab10) <- jM10 - rM10
     d/dt(hepatocyte_perpetrator_slab10) <- jP10 - rP10
     d/dt(enzyme_liver_slab10) <- kdegliv * (1 + ind10 - enzyme_liver_slab10 * (1 + mbi10))
-    d/dt(sinusoid_slab11) <- qliv * (cbM10 - cbM11) - jM11
-    d/dt(sinusoid_perpetrator_slab11) <- qliv * (cbP10 - cbP11) - jP11
+    d/dt(sinusoid_slab11) <- q_liver * (cbM10 - cbM11) - jM11
+    d/dt(sinusoid_perpetrator_slab11) <- q_liver * (cbP10 - cbP11) - jP11
     d/dt(hepatocyte_slab11) <- jM11 - rM11
     d/dt(hepatocyte_perpetrator_slab11) <- jP11 - rP11
     d/dt(enzyme_liver_slab11) <- kdegliv * (1 + ind11 - enzyme_liver_slab11 * (1 + mbi11))
-    d/dt(sinusoid_slab12) <- qliv * (cbM11 - cbM12) - jM12
-    d/dt(sinusoid_perpetrator_slab12) <- qliv * (cbP11 - cbP12) - jP12
+    d/dt(sinusoid_slab12) <- q_liver * (cbM11 - cbM12) - jM12
+    d/dt(sinusoid_perpetrator_slab12) <- q_liver * (cbP11 - cbP12) - jP12
     d/dt(hepatocyte_slab12) <- jM12 - rM12
     d/dt(hepatocyte_perpetrator_slab12) <- jP12 - rP12
     d/dt(enzyme_liver_slab12) <- kdegliv * (1 + ind12 - enzyme_liver_slab12 * (1 + mbi12))
-    d/dt(sinusoid_slab13) <- qliv * (cbM12 - cbM13) - jM13
-    d/dt(sinusoid_perpetrator_slab13) <- qliv * (cbP12 - cbP13) - jP13
+    d/dt(sinusoid_slab13) <- q_liver * (cbM12 - cbM13) - jM13
+    d/dt(sinusoid_perpetrator_slab13) <- q_liver * (cbP12 - cbP13) - jP13
     d/dt(hepatocyte_slab13) <- jM13 - rM13
     d/dt(hepatocyte_perpetrator_slab13) <- jP13 - rP13
     d/dt(enzyme_liver_slab13) <- kdegliv * (1 + ind13 - enzyme_liver_slab13 * (1 + mbi13))
-    d/dt(sinusoid_slab14) <- qliv * (cbM13 - cbM14) - jM14
-    d/dt(sinusoid_perpetrator_slab14) <- qliv * (cbP13 - cbP14) - jP14
+    d/dt(sinusoid_slab14) <- q_liver * (cbM13 - cbM14) - jM14
+    d/dt(sinusoid_perpetrator_slab14) <- q_liver * (cbP13 - cbP14) - jP14
     d/dt(hepatocyte_slab14) <- jM14 - rM14
     d/dt(hepatocyte_perpetrator_slab14) <- jP14 - rP14
     d/dt(enzyme_liver_slab14) <- kdegliv * (1 + ind14 - enzyme_liver_slab14 * (1 + mbi14))
-    d/dt(sinusoid_slab15) <- qliv * (cbM14 - cbM15) - jM15
-    d/dt(sinusoid_perpetrator_slab15) <- qliv * (cbP14 - cbP15) - jP15
+    d/dt(sinusoid_slab15) <- q_liver * (cbM14 - cbM15) - jM15
+    d/dt(sinusoid_perpetrator_slab15) <- q_liver * (cbP14 - cbP15) - jP15
     d/dt(hepatocyte_slab15) <- jM15 - rM15
     d/dt(hepatocyte_perpetrator_slab15) <- jP15 - rP15
     d/dt(enzyme_liver_slab15) <- kdegliv * (1 + ind15 - enzyme_liver_slab15 * (1 + mbi15))
-    d/dt(sinusoid_slab16) <- qliv * (cbM15 - cbM16) - jM16
-    d/dt(sinusoid_perpetrator_slab16) <- qliv * (cbP15 - cbP16) - jP16
+    d/dt(sinusoid_slab16) <- q_liver * (cbM15 - cbM16) - jM16
+    d/dt(sinusoid_perpetrator_slab16) <- q_liver * (cbP15 - cbP16) - jP16
     d/dt(hepatocyte_slab16) <- jM16 - rM16
     d/dt(hepatocyte_perpetrator_slab16) <- jP16 - rP16
     d/dt(enzyme_liver_slab16) <- kdegliv * (1 + ind16 - enzyme_liver_slab16 * (1 + mbi16))
-    d/dt(sinusoid_slab17) <- qliv * (cbM16 - cbM17) - jM17
-    d/dt(sinusoid_perpetrator_slab17) <- qliv * (cbP16 - cbP17) - jP17
+    d/dt(sinusoid_slab17) <- q_liver * (cbM16 - cbM17) - jM17
+    d/dt(sinusoid_perpetrator_slab17) <- q_liver * (cbP16 - cbP17) - jP17
     d/dt(hepatocyte_slab17) <- jM17 - rM17
     d/dt(hepatocyte_perpetrator_slab17) <- jP17 - rP17
     d/dt(enzyme_liver_slab17) <- kdegliv * (1 + ind17 - enzyme_liver_slab17 * (1 + mbi17))
-    d/dt(sinusoid_slab18) <- qliv * (cbM17 - cbM18) - jM18
-    d/dt(sinusoid_perpetrator_slab18) <- qliv * (cbP17 - cbP18) - jP18
+    d/dt(sinusoid_slab18) <- q_liver * (cbM17 - cbM18) - jM18
+    d/dt(sinusoid_perpetrator_slab18) <- q_liver * (cbP17 - cbP18) - jP18
     d/dt(hepatocyte_slab18) <- jM18 - rM18
     d/dt(hepatocyte_perpetrator_slab18) <- jP18 - rP18
     d/dt(enzyme_liver_slab18) <- kdegliv * (1 + ind18 - enzyme_liver_slab18 * (1 + mbi18))
-    d/dt(sinusoid_slab19) <- qliv * (cbM18 - cbM19) - jM19
-    d/dt(sinusoid_perpetrator_slab19) <- qliv * (cbP18 - cbP19) - jP19
+    d/dt(sinusoid_slab19) <- q_liver * (cbM18 - cbM19) - jM19
+    d/dt(sinusoid_perpetrator_slab19) <- q_liver * (cbP18 - cbP19) - jP19
     d/dt(hepatocyte_slab19) <- jM19 - rM19
     d/dt(hepatocyte_perpetrator_slab19) <- jP19 - rP19
     d/dt(enzyme_liver_slab19) <- kdegliv * (1 + ind19 - enzyme_liver_slab19 * (1 + mbi19))
-    d/dt(sinusoid_slab20) <- qliv * (cbM19 - cbM20) - jM20
-    d/dt(sinusoid_perpetrator_slab20) <- qliv * (cbP19 - cbP20) - jP20
+    d/dt(sinusoid_slab20) <- q_liver * (cbM19 - cbM20) - jM20
+    d/dt(sinusoid_perpetrator_slab20) <- q_liver * (cbP19 - cbP20) - jP20
     d/dt(hepatocyte_slab20) <- jM20 - rM20
     d/dt(hepatocyte_perpetrator_slab20) <- jP20 - rP20
     d/dt(enzyme_liver_slab20) <- kdegliv * (1 + ind20 - enzyme_liver_slab20 * (1 + mbi20))
-    d/dt(sinusoid_slab21) <- qliv * (cbM20 - cbM21) - jM21
-    d/dt(sinusoid_perpetrator_slab21) <- qliv * (cbP20 - cbP21) - jP21
+    d/dt(sinusoid_slab21) <- q_liver * (cbM20 - cbM21) - jM21
+    d/dt(sinusoid_perpetrator_slab21) <- q_liver * (cbP20 - cbP21) - jP21
     d/dt(hepatocyte_slab21) <- jM21 - rM21
     d/dt(hepatocyte_perpetrator_slab21) <- jP21 - rP21
     d/dt(enzyme_liver_slab21) <- kdegliv * (1 + ind21 - enzyme_liver_slab21 * (1 + mbi21))
@@ -1034,14 +1034,14 @@ CherkaouiRbati_2017_midazolam_qsp <- function() {
     #     concentration at the last lobule node (node 21).
     d/dt(a_arterial) <- qtot * (cLunM * rbpmdz / kplunmdz - cArtM)
     d/dt(a_arterial_perpetrator) <- qtot * (cLunP * rbpperp / kplunperp - cArtP)
-    d/dt(a_venous) <- qliv * cbM21 + qkid * cKidM * rbpmdz / kpkidmdz + qrem * cRemM * rbpmdz / kpremmdz - qtot * cVenM
-    d/dt(a_venous_perpetrator) <- qliv * cbP21 + qkid * cKidP * rbpperp / kpkidperp + qrem * cRemP * rbpperp / kpremperp - qtot * cVenP
-    d/dt(a_kidney) <- qkid * (cArtM - cKidM * rbpmdz / kpkidmdz) - clintrmdz * cKidM
-    d/dt(a_kidney_perpetrator) <- qkid * (cArtP - cKidP * rbpperp / kpkidperp) - clintrperp * cKidP
+    d/dt(a_venous) <- q_liver * cbM21 + q_kidney * cKidM * rbpmdz / kpkidmdz + q_remainder * cRemM * rbpmdz / kpremmdz - qtot * cVenM
+    d/dt(a_venous_perpetrator) <- q_liver * cbP21 + q_kidney * cKidP * rbpperp / kpkidperp + q_remainder * cRemP * rbpperp / kpremperp - qtot * cVenP
+    d/dt(a_kidney) <- q_kidney * (cArtM - cKidM * rbpmdz / kpkidmdz) - clintrmdz * cKidM
+    d/dt(a_kidney_perpetrator) <- q_kidney * (cArtP - cKidP * rbpperp / kpkidperp) - clintrperp * cKidP
     d/dt(a_lung) <- qtot * (cVenM - cLunM * rbpmdz / kplunmdz)
     d/dt(a_lung_perpetrator) <- qtot * (cVenP - cLunP * rbpperp / kplunperp)
-    d/dt(a_remainder) <- qrem * (cArtM - cRemM * rbpmdz / kpremmdz)
-    d/dt(a_remainder_perpetrator) <- qrem * (cArtP - cRemP * rbpperp / kpremperp)
+    d/dt(a_remainder) <- q_remainder * (cArtM - cRemM * rbpmdz / kpremmdz)
+    d/dt(a_remainder_perpetrator) <- q_remainder * (cArtP - cRemP * rbpperp / kpremperp)
 
     # 5e. Enzyme states start at their basal level (Eq 12 normalisation)
     enzyme_gut(0) <- 1

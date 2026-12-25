@@ -107,12 +107,12 @@ Luu_2001_d4_rat <- function() {
     # 'd' / 'e' footnotes in Table 3 mark Sprague-Dawley vs F344; the IV
     # calibration is Sprague-Dawley, so the SD values are used.
     # -------------------------------------------------------------------
-    ldr <- fixed(log(10)); label("Richly-perfused tissue:blood distribution coefficient (unitless)") # Table 3 'Dr' = 10
+    lpc_rapidly_perfused <- fixed(log(10)); label("Richly-perfused tissue:blood distribution coefficient (unitless)") # Table 3 'Dr' = 10
     ldf1 <- fixed(log(700)); label("Weakly-bound fat:blood distribution coefficient (unitless)") # Table 3 'Df1' = 700
     ldf2 <- fixed(log(2000)); label("Strongly-bound fat:blood distribution coefficient (unitless)") # Table 3 'Df2' = 2,000 (estimated from Log P = 5.1)
-    ldl <- fixed(log(7.4)); label("Liver:blood distribution coefficient (unitless)") # Table 3 'Dl' SD-rat = 7.4
-    ldgi <- fixed(log(0.41)); label("GI tract:blood distribution coefficient (unitless)") # Table 3 'Dgi' = 0.41
-    lDk <- fixed(log(40)); label("Kidney:blood distribution coefficient (unitless)") # Table 3 'Dk' = 40
+    lpc_liver <- fixed(log(7.4)); label("Liver:blood distribution coefficient (unitless)") # Table 3 'Dl' SD-rat = 7.4
+    lpc_gut <- fixed(log(0.41)); label("GI tract:blood distribution coefficient (unitless)") # Table 3 'Dgi' = 0.41
+    lpc_kidney <- fixed(log(40)); label("Kidney:blood distribution coefficient (unitless)") # Table 3 'Dk' = 40
     lhair <- fixed(log(20)); label("Blood:air partition constant (unitless)") # Table 3 'Hair' = 20.0
 
     lkel <- fixed(log(9)); label("Hepatic metabolism rate constant (1/h)") # Table 3 'kel' SD-rat = 9 /h
@@ -143,12 +143,12 @@ Luu_2001_d4_rat <- function() {
     # ===================================================================
     # 0. Back-transforms (calibrated Table 3 parameters)
     # ===================================================================
-    Dr <- exp(ldr)
+    Dr <- exp(lpc_rapidly_perfused)
     Df1 <- exp(ldf1)
     Df2 <- exp(ldf2)
-    Dl <- exp(ldl)
-    Dgi <- exp(ldgi)
-    Dk <- exp(lDk)
+    Dl <- exp(lpc_liver)
+    Dgi <- exp(lpc_gut)
+    pc_kidney <- exp(lpc_kidney)
     Hair <- exp(lhair)
     kel <- exp(lkel)
     ksi <- exp(lksi)
@@ -211,11 +211,11 @@ Luu_2001_d4_rat <- function() {
     # GI arterial inflow: Appendix prints Ql*Clung*Hair; the GI flow is
     # Qgi, so Ql is a typo corrected to Qgi here.
     d / dt(Cgi) <- (Qgi * Cart + Qgi * xi / Qt - Qgi * Cgi / Dgi) / Vgi
-    d / dt(Ck) <- (Qk * Cart + Qk * xi / Qt - Qk * Ck / Dk) / Vk
+    d / dt(Ck) <- (Qk * Cart + Qk * xi / Qt - Qk * Ck / pc_kidney) / Vk
 
     d / dt(Cai) <-
       (Qr * Cr / Dr + Qf1 * Cf1 / Df1 + Ql * Cl / Dl + Qgi * Cgi / Dgi +
-        Qk * Ck / Dk + kwo * Cwk - kwi * Cai - Qt * Cai) / Vblood
+        Qk * Ck / pc_kidney + kwo * Cwk - kwi * Cai - Qt * Cai) / Vblood
     d / dt(Cwk) <- (kwi * Cai + kso * Cstr - kwo * Cwk - ksi * Cwk) / Vweak
     d / dt(Cstr) <- (ksi * Cwk - kso * Cstr) / Vstrong
 

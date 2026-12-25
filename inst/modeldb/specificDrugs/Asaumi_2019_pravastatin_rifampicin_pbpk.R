@@ -243,7 +243,7 @@ Asaumi_2019_pravastatin_rifampicin_pbpk <- function() {
     label("Blood (central) volume (L/kg)") # Table S1A Blood 0.0743; code Vb = 0.0743 * BW
     v_hc <- fixed(0.0174)
     label("Hepatocyte volume, all five units (L/kg)") # Table S1A Hepatocytes 0.0174; code Vh
-    v_he <- fixed(0.0067)
+    v_liver_extracellular <- fixed(0.0067)
     label("Hepatic extracellular volume, all five units (L/kg)") # Table S1A Hepatic extracellular space 0.0067; code Vi
     v_muscle <- fixed(0.429)
     label("Muscle volume (L/kg)") # Table S1A Muscle 0.429; code Vm
@@ -280,13 +280,13 @@ Asaumi_2019_pravastatin_rifampicin_pbpk <- function() {
     label("Rifampicin unbound fraction in enterocytes fE (unitless)") # Table 1 footnote: fE (0.115)
     sfkp_rif <- fixed(6.65)
     label("Rifampicin common scaling factor on in silico Kp values (unitless)") # Table 1 Rifampicin SF Kp 6.65
-    lkp_muscle_rif <- fixed(log(0.0947))
+    lpc_muscle_rif <- fixed(log(0.0947))
     label("Rifampicin muscle-to-blood partition coefficient (unitless)") # Table 1 Rifampicin Kp,muscle 0.0947
-    lkp_skin_rif <- fixed(log(0.326))
+    lpc_skin_rif <- fixed(log(0.326))
     label("Rifampicin skin-to-blood partition coefficient (unitless)") # Table 1 Rifampicin Kp,skin 0.326
-    lkp_adipose_rif <- fixed(log(0.0629))
+    lpc_adipose_rif <- fixed(log(0.0629))
     label("Rifampicin adipose-to-blood partition coefficient (unitless)") # Table 1 Rifampicin Kp,adipose 0.0629
-    lkp_serosa_rif <- fixed(log(0.200))
+    lpc_serosa_rif <- fixed(log(0.200))
     label("Rifampicin serosa-to-blood partition coefficient (unitless)") # Table 1 Rifampicin Kp,serosa 0.200
     fbclint_all_rif <- fixed(0.251)
     label("Rifampicin unbound-blood overall hepatic intrinsic clearance fB*CLint,all (L/h/kg)") # Table 1 Rifampicin fB CLint,all 0.251
@@ -336,11 +336,11 @@ Asaumi_2019_pravastatin_rifampicin_pbpk <- function() {
     # Fixed pravastatin parameters -- Table 1 'Pravastatin' column.
     fafg <- fixed(0.5)
     label("Pravastatin intestinal availability FaFg (unitless)") # Table 1 Pravastatin FaFg 0.5
-    lkp_muscle <- fixed(log(0.409))
+    lpc_muscle <- fixed(log(0.409))
     label("Pravastatin muscle-to-blood partition coefficient (unitless)") # Table 1 Pravastatin Kp,muscle 0.409
-    lkp_skin <- fixed(log(0.716))
+    lpc_skin <- fixed(log(0.716))
     label("Pravastatin skin-to-blood partition coefficient (unitless)") # Table 1 Pravastatin Kp,skin 0.716
-    lkp_adipose <- fixed(log(0.185))
+    lpc_adipose <- fixed(log(0.185))
     label("Pravastatin adipose-to-blood partition coefficient (unitless)") # Table 1 Pravastatin Kp,adipose 0.185
     fb <- fixed(0.99)
     label("Pravastatin unbound fraction in blood (unitless)") # Table 1 Pravastatin fB 0.99
@@ -378,7 +378,7 @@ Asaumi_2019_pravastatin_rifampicin_pbpk <- function() {
     qhart <- qh - qser - qvilli
     vb <- v_blood * WT
     vh <- v_hc * WT
-    vi <- v_he * WT
+    vi <- v_liver_extracellular * WT
     vm <- v_muscle * WT
     vs <- v_skin * WT
     va <- v_adipose * WT
@@ -403,10 +403,10 @@ Asaumi_2019_pravastatin_rifampicin_pbpk <- function() {
     q_gut_rif <- fent_rif * ps_ent_rif * qvilli / (qvilli + fb_rif * ps_ent_rif)
     cl_met_ent_rif <- (q_gut_rif * (1 / fg_rif - 1) - (1 - fa_rif) * fent_rif * ps_ent_rif) / fent_rif
     clr_rif <- exp(lcl_renal_rif) * WT
-    kp_muscle_rif <- exp(lkp_muscle_rif)
-    kp_skin_rif <- exp(lkp_skin_rif)
-    kp_adipose_rif <- exp(lkp_adipose_rif)
-    kp_serosa_rif <- exp(lkp_serosa_rif)
+    pc_muscle_rif <- exp(lpc_muscle_rif)
+    pc_skin_rif <- exp(lpc_skin_rif)
+    pc_adipose_rif <- exp(lpc_adipose_rif)
+    pc_serosa_rif <- exp(lpc_serosa_rif)
     upt1_rif <- fb_rif * (vmax_oatp_rif / (km_oatp_rif + fb_rif * is_liver1_rif) + ps_dif_inf_rif) * is_liver1_rif
     eff1_rif <- fh_rif * ps_dif_eff_rif * int_liver1_rif
     met1_rif <- fh_rif * cl_int_met_rif * (1 + fm_ugt * (enzyme_ugt_liver1 - 1)) * int_liver1_rif
@@ -424,12 +424,12 @@ Asaumi_2019_pravastatin_rifampicin_pbpk <- function() {
     met5_rif <- fh_rif * cl_int_met_rif * (1 + fm_ugt * (enzyme_ugt_liver5 - 1)) * int_liver5_rif
 
     d/dt(central_rif) <- (qh * is_liver5_rif +
-      qm * (muscle_rif / (sfkp_rif * kp_muscle_rif) - central_rif) +
-      qs * (skin_rif / (sfkp_rif * kp_skin_rif) - central_rif) +
-      qa * (adipose_rif / (sfkp_rif * kp_adipose_rif) - central_rif) -
+      qm * (muscle_rif / (sfkp_rif * pc_muscle_rif) - central_rif) +
+      qs * (skin_rif / (sfkp_rif * pc_skin_rif) - central_rif) +
+      qa * (adipose_rif / (sfkp_rif * pc_adipose_rif) - central_rif) -
       (qhart + qser + qvilli) * central_rif - clr_rif * central_rif) / vb # code y51
     d/dt(is_liver1_rif) <- (qhart * central_rif + qvilli * intestine_muc_rif +
-      qser * serosa_rif / (sfkp_rif * kp_serosa_rif) - qh * is_liver1_rif +
+      qser * serosa_rif / (sfkp_rif * pc_serosa_rif) - qh * is_liver1_rif +
       (eff1_rif - upt1_rif) / 5) / (vi / 5) # code y52
     d/dt(int_liver1_rif) <- (upt1_rif - eff1_rif - met1_rif) / vh # code y53
     d/dt(is_liver2_rif) <- (qh * (is_liver1_rif - is_liver2_rif) + (eff2_rif - upt2_rif) / 5) / (vi / 5) # code y54
@@ -440,10 +440,10 @@ Asaumi_2019_pravastatin_rifampicin_pbpk <- function() {
     d/dt(int_liver4_rif) <- (upt4_rif - eff4_rif - met4_rif) / vh # code y59
     d/dt(is_liver5_rif) <- (qh * (is_liver4_rif - is_liver5_rif) + (eff5_rif - upt5_rif) / 5) / (vi / 5) # code y60
     d/dt(int_liver5_rif) <- (upt5_rif - eff5_rif - met5_rif) / vh # code y61
-    d/dt(serosa_rif) <- qser * (central_rif - serosa_rif / (sfkp_rif * kp_serosa_rif)) / vser # code y62
-    d/dt(muscle_rif) <- qm * (central_rif - muscle_rif / (sfkp_rif * kp_muscle_rif)) / vm # code y63
-    d/dt(skin_rif) <- qs * (central_rif - skin_rif / (sfkp_rif * kp_skin_rif)) / vs # code y64
-    d/dt(adipose_rif) <- qa * (central_rif - adipose_rif / (sfkp_rif * kp_adipose_rif)) / va # code y65
+    d/dt(serosa_rif) <- qser * (central_rif - serosa_rif / (sfkp_rif * pc_serosa_rif)) / vser # code y62
+    d/dt(muscle_rif) <- qm * (central_rif - muscle_rif / (sfkp_rif * pc_muscle_rif)) / vm # code y63
+    d/dt(skin_rif) <- qs * (central_rif - skin_rif / (sfkp_rif * pc_skin_rif)) / vs # code y64
+    d/dt(adipose_rif) <- qa * (central_rif - adipose_rif / (sfkp_rif * pc_adipose_rif)) / va # code y65
     # Segregated-flow intestine: lumen amount (umol), enterocyte and
     # mucosal-blood concentrations (umol/L).
     d/dt(gut_lumen_rif) <- -kin_rif / fa_rif * gut_lumen_rif + fent_rif * ps_ent_rif * intestine_ent_rif # code y66
@@ -490,9 +490,9 @@ Asaumi_2019_pravastatin_rifampicin_pbpk <- function() {
     ka <- exp(lka)
     kbile <- exp(lkbile)
     clr <- exp(lcl_renal) * WT
-    kp_muscle <- exp(lkp_muscle)
-    kp_skin <- exp(lkp_skin)
-    kp_adipose <- exp(lkp_adipose)
+    pc_muscle <- exp(lpc_muscle)
+    pc_skin <- exp(lpc_skin)
+    pc_adipose <- exp(lpc_adipose)
 
     cl_int_all <- fbclint_all * WT / fb
     ps_act_inf <- 1 / (1 + rdif) * cl_int_all / beta
@@ -528,9 +528,9 @@ Asaumi_2019_pravastatin_rifampicin_pbpk <- function() {
     elim5 <- bile5 + fh * cl_int_met * int_liver5
 
     d/dt(central) <- (qh * (is_liver5 - central) +
-      qm * (muscle / (sfkp * kp_muscle) - central) +
-      qs * (skin / (sfkp * kp_skin) - central) +
-      qa * (adipose / (sfkp * kp_adipose) - central) - clr * central) / vb # code y1
+      qm * (muscle / (sfkp * pc_muscle) - central) +
+      qs * (skin / (sfkp * pc_skin) - central) +
+      qa * (adipose / (sfkp * pc_adipose) - central) - clr * central) / vb # code y1
     d/dt(is_liver1) <- (qh * central - qh * is_liver1 + (eff1 - upt1) / 5 + ka * gut_lumen) / (vi / 5) # code y2
     d/dt(int_liver1) <- (upt1 - eff1 - elim1) / vh # code y3
     d/dt(is_liver2) <- (qh * (is_liver1 - is_liver2) + (eff2 - upt2) / 5) / (vi / 5) # code y4
@@ -541,9 +541,9 @@ Asaumi_2019_pravastatin_rifampicin_pbpk <- function() {
     d/dt(int_liver4) <- (upt4 - eff4 - elim4) / vh # code y9
     d/dt(is_liver5) <- (qh * (is_liver4 - is_liver5) + (eff5 - upt5) / 5) / (vi / 5) # code y10
     d/dt(int_liver5) <- (upt5 - eff5 - elim5) / vh # code y11
-    d/dt(muscle) <- qm * (central - muscle / (sfkp * kp_muscle)) / vm # code y12
-    d/dt(skin) <- qs * (central - skin / (sfkp * kp_skin)) / vs # code y13
-    d/dt(adipose) <- qa * (central - adipose / (sfkp * kp_adipose)) / va # code y14
+    d/dt(muscle) <- qm * (central - muscle / (sfkp * pc_muscle)) / vm # code y12
+    d/dt(skin) <- qs * (central - skin / (sfkp * pc_skin)) / vs # code y13
+    d/dt(adipose) <- qa * (central - adipose / (sfkp * pc_adipose)) / va # code y14
     # Enterohepatic circulation: three biliary transit compartments and
     # the gut lumen (amounts), reabsorbed into hepatic extracellular unit 1.
     d/dt(ehc1) <- (bile1 + bile2 + bile3 + bile4 + bile5) / 5 - kbile * ehc1 # code y15

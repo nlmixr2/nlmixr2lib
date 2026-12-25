@@ -499,24 +499,24 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
   )
 
   ini({
-    lvblood <- fixed(log(0.0178571428571429)); label("Blood volume (L)")  # Table S1 rat physiological parameter VBlood = 0.01785714
-    lveh <- fixed(log(0.00328)); label("Extra-Hepatic (Disse/Interstitial) volume (L)")  # Table S1 rat physiological parameter Veh = 0.00328
+    lv_blood <- fixed(log(0.0178571428571429)); label("Blood volume (L)")  # Table S1 rat physiological parameter VBlood = 0.01785714
+    lv_extrahepatic <- fixed(log(0.00328)); label("Extra-Hepatic (Disse/Interstitial) volume (L)")  # Table S1 rat physiological parameter Veh = 0.00328
     lventerocyte <- fixed(log(0.0002083325)); label("Enterocyte volume (L)")  # Table S1 rat physiological parameter Venterocyte = 0.0002083325
     lv_liver <- fixed(log(0.0118)); label("Liver volume (L)")  # Table S1 rat physiological parameter Vh = 0.0118
     lvintestinal_lumen <- fixed(log(0.00138889)); label("Intestinal Lumen volume (L)")  # Table S1 rat physiological parameter Vintestinal_lumen = 0.00138889
-    lvktubule <- fixed(log(0.000907142857142857)); label("Kidney Tubule (Duct) volume (L)")  # Table S1 rat physiological parameter Vktubule = 0.0009071429
+    lv_kidney_tubule <- fixed(log(0.000907142857142857)); label("Kidney Tubule (Duct) volume (L)")  # Table S1 rat physiological parameter Vktubule = 0.0009071429
     lvkves <- fixed(log(0.00109285714285714)); label("Kidney Vessel+cell volume (L)")  # Table S1 rat physiological parameter Vkves = 0.001092857
     lv_lung <- fixed(log(0.00155)); label("Lung volume (L)")  # Table S1 rat physiological parameter Vl = 0.00155
     lvmucosal_blood <- fixed(log(0.0001125)); label("Mucosal Blood volume (L)")  # Table S1 rat physiological parameter Vmucosal_blood = 0.0001125
-    lvpan <- fixed(log(0.00125)); label("Pancreas volume (L)")  # Table S1 rat physiological parameter Vpan = 0.00125
-    lvplasma <- fixed(log(0.01)); label("Plasma volume (L)")  # Table S1 rat physiological parameter Vplasma = 0.01
-    lvrem <- fixed(log(0.17908)); label("Remainder volume (L)")  # Table S1 rat physiological parameter Vrem = 0.17908
-    lvrep <- fixed(log(0.00288)); label("Reproductive Organs volume (L)")  # Table S1 rat physiological parameter Vrep = 0.00288
-    lvs <- fixed(log(0.04)); label("Skin volume (L)")  # Table S1 rat physiological parameter Vs = 0.04
-    lvsal <- fixed(log(0.00043)); label("Salivary Gland volume (L)")  # Table S1 rat physiological parameter Vsal = 0.00043
-    lvserosa <- fixed(log(0.0028875)); label("Serosa volume (L)")  # Table S1 rat physiological parameter Vserosa = 0.0028875
-    lvspl <- fixed(log(0.00075)); label("Spleen volume (L)")  # Table S1 rat physiological parameter Vspl = 0.00075
-    lvthy <- fixed(log(0.00025)); label("Thymus volume (L)")  # Table S1 rat physiological parameter Vthy = 0.00025
+    lv_pancreas <- fixed(log(0.00125)); label("Pancreas volume (L)")  # Table S1 rat physiological parameter Vpan = 0.00125
+    lv_plasma <- fixed(log(0.01)); label("Plasma volume (L)")  # Table S1 rat physiological parameter Vplasma = 0.01
+    lv_remainder <- fixed(log(0.17908)); label("Remainder volume (L)")  # Table S1 rat physiological parameter Vrem = 0.17908
+    lv_reproductive_organ <- fixed(log(0.00288)); label("Reproductive Organs volume (L)")  # Table S1 rat physiological parameter Vrep = 0.00288
+    lv_skin <- fixed(log(0.04)); label("Skin volume (L)")  # Table S1 rat physiological parameter Vs = 0.04
+    lv_saliva <- fixed(log(0.00043)); label("Salivary Gland volume (L)")  # Table S1 rat physiological parameter Vsal = 0.00043
+    lv_serosa <- fixed(log(0.0028875)); label("Serosa volume (L)")  # Table S1 rat physiological parameter Vserosa = 0.0028875
+    lv_spleen <- fixed(log(0.00075)); label("Spleen volume (L)")  # Table S1 rat physiological parameter Vspl = 0.00075
+    lv_thymus <- fixed(log(0.00025)); label("Thymus volume (L)")  # Table S1 rat physiological parameter Vthy = 0.00025
     fvkvesv <- fixed(0.105); label("Kidney fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVkvesv = 0.105
     fvlv <- fixed(0.262); label("Lung fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVlv = 0.262
     fvpanv <- fixed(0.1); label("Pancreas fractional capillary (vessel) volume (unitless)")  # Table S1 rat physiological parameter fVpanv = 0.1
@@ -530,29 +530,29 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     lgfr <- fixed(log(0.0785)); label("Glomerular filtration rate (L/h)")  # Table S1 rat physiological parameter GFR = 0.0785
     lq_liver <- fixed(log(0.612)); label("Liver blood flow (L/h)")  # Table S1 rat physiological parameter Qh = 0.612
     lqha_proper <- fixed(log(0.2125)); label("Proper Hepatic Artery blood flow (L/h)")  # Table S1 rat physiological parameter Qha_proper = 0.2125
-    lqk <- fixed(log(0.398)); label("Kidney blood flow (L/h)")  # Table S1 rat physiological parameter Qk = 0.398
+    lq_kidney <- fixed(log(0.398)); label("Kidney blood flow (L/h)")  # Table S1 rat physiological parameter Qk = 0.398
     lq_lung <- fixed(log(3.06)); label("Lung blood flow (L/h)")  # Table S1 rat physiological parameter Ql = 3.06
     lqmucosal <- fixed(log(0.03325)); label("Mucosal blood flow (L/h)")  # Table S1 rat physiological parameter Qmucosal = 0.03325
-    lqpan <- fixed(log(0.0428)); label("Pancreas blood flow (L/h)")  # Table S1 rat physiological parameter Qpan = 0.0428
-    lqrem <- fixed(log(1.63573)); label("Remainder blood flow (L/h)")  # Table S1 rat physiological parameter Qrem = 1.63573
+    lq_pancreas <- fixed(log(0.0428)); label("Pancreas blood flow (L/h)")  # Table S1 rat physiological parameter Qpan = 0.0428
+    lq_remainder <- fixed(log(1.63573)); label("Remainder blood flow (L/h)")  # Table S1 rat physiological parameter Qrem = 1.63573
     lq_reproductive_organ <- fixed(log(0.026)); label("Reproductive Organs blood flow (L/h)")  # Table S1 rat physiological parameter Qrep = 0.026
-    lqs <- fixed(log(0.315)); label("Skin blood flow (L/h)")  # Table S1 rat physiological parameter Qs = 0.315
-    lqsal <- fixed(log(0.052)); label("Salivary Gland blood flow (L/h)")  # Table S1 rat physiological parameter Qsal = 0.052
-    lqserosa <- fixed(log(0.3)); label("Serosa blood flow (L/h)")  # Table S1 rat physiological parameter Qserosa = 0.3
-    lqspl <- fixed(log(0.0245)); label("Spleen blood flow (L/h)")  # Table S1 rat physiological parameter Qspl = 0.0245
-    lqthy <- fixed(log(0.0214)); label("Thymus blood flow (L/h)")  # Table S1 rat physiological parameter Qthy = 0.0214
-    lqu <- fixed(log(0.00208333)); label("Urine blood flow (L/h)")  # Table S1 rat physiological parameter Qu = 0.00208333
-    lkpa_calc <- fixed(log(0.201)); label("Adipose tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpa_calc = 0.201
-    lkpgut_calc <- fixed(log(1.181)); label("Gut tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpgut_calc = 1.181
-    lkph_calc <- fixed(log(1.915)); label("Liver tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kph_calc = 1.915
-    lkphrt_calc <- fixed(log(1.00752594533395)); label("Heart tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kphrt_calc = 1.007526
-    lkpk_calc <- fixed(log(2.058)); label("Kidney tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpk_calc = 2.058
-    lkpl_calc <- fixed(log(1.59)); label("Lung tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpl_calc = 1.59
-    lkpm_calc <- fixed(log(0.913)); label("Muscle tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpm_calc = 0.913
-    lkppan_calc <- fixed(log(0.92286251315842)); label("Pancreas tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kppan_calc = 0.9228625
-    lkps_calc <- fixed(log(0.726)); label("Skin tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kps_calc = 0.726
-    lkpspl_calc <- fixed(log(1.36651167316662)); label("Spleen tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpspl_calc = 1.366512
-    lkpthy_calc <- fixed(log(1.1888252721636)); label("Thymus tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpthy_calc = 1.188825
+    lq_skin <- fixed(log(0.315)); label("Skin blood flow (L/h)")  # Table S1 rat physiological parameter Qs = 0.315
+    lq_saliva <- fixed(log(0.052)); label("Salivary Gland blood flow (L/h)")  # Table S1 rat physiological parameter Qsal = 0.052
+    lq_serosa <- fixed(log(0.3)); label("Serosa blood flow (L/h)")  # Table S1 rat physiological parameter Qserosa = 0.3
+    lq_spleen <- fixed(log(0.0245)); label("Spleen blood flow (L/h)")  # Table S1 rat physiological parameter Qspl = 0.0245
+    lq_thymus <- fixed(log(0.0214)); label("Thymus blood flow (L/h)")  # Table S1 rat physiological parameter Qthy = 0.0214
+    lq_urine <- fixed(log(0.00208333)); label("Urine blood flow (L/h)")  # Table S1 rat physiological parameter Qu = 0.00208333
+    lkp_adipose_calc <- fixed(log(0.201)); label("Adipose tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpa_calc = 0.201
+    lkp_gut_calc <- fixed(log(1.181)); label("Gut tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpgut_calc = 1.181
+    lkp_liver_calc <- fixed(log(1.915)); label("Liver tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kph_calc = 1.915
+    lkp_heart_calc <- fixed(log(1.00752594533395)); label("Heart tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kphrt_calc = 1.007526
+    lkp_kidney_calc <- fixed(log(2.058)); label("Kidney tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpk_calc = 2.058
+    lkp_lung_calc <- fixed(log(1.59)); label("Lung tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpl_calc = 1.59
+    lkp_muscle_calc <- fixed(log(0.913)); label("Muscle tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpm_calc = 0.913
+    lkp_pancreas_calc <- fixed(log(0.92286251315842)); label("Pancreas tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kppan_calc = 0.9228625
+    lkp_skin_calc <- fixed(log(0.726)); label("Skin tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kps_calc = 0.726
+    lkp_spleen_calc <- fixed(log(1.36651167316662)); label("Spleen tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpspl_calc = 1.366512
+    lkp_thymus_calc <- fixed(log(1.1888252721636)); label("Thymus tissue:plasma partition coefficient (unitless)")  # Table S1 rat physiological parameter Kpthy_calc = 1.188825
     fgut <- fixed(0.232); label("Free fraction in enterocyte (unitless)")  # Table S1 rat physiological parameter fgut = 0.232
     fupalb <- fixed(0.225); label("Non-saturable plasma free fraction (albumin binding) (unitless)")  # Table S1 rat physiological parameter fupAlb = 0.225
     lkmpgp <- fixed(log(187000)); label("Michaelis constant for intestinal P-gp (nmol/L)")  # Table S1 rat physiological parameter KmPgp = 187000
@@ -572,8 +572,8 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     fdpp4_saliva <- fixed(0.001410761); label("Salivary Gland fraction of transmembrane DPP-4 (unitless)")  # Data S2; salivary-gland fraction of transmembrane DPP-4 (Figure 1e)
     fdpp4_thymus <- fixed(0.001276369); label("Thymus fraction of transmembrane DPP-4 (unitless)")  # Data S2; thymus fraction of transmembrane DPP-4 (Figure 1e)
     fdpp4_reprod <- fixed(0.01497193); label("Reproductive Organs fraction of transmembrane DPP-4 (unitless)")  # Data S2; reproductive-organ fraction of transmembrane DPP-4 (Figure 1e)
-    lkph_vivo <- fixed(log(12.9439)); label("Liver tissue:plasma partition coefficient (unitless)")  # Data S2 rat plasma; Kp liver 12.94390 carried from rat autoradiography analysis
-    lclinth <- log(5.16); label("Hepatic intrinsic clearance (L/h)")  # Table 1 (plasma) CLint,h median 5.16 L/h
+    lkp_liver_vivo <- fixed(log(12.9439)); label("Liver tissue:plasma partition coefficient (unitless)")  # Data S2 rat plasma; Kp liver 12.94390 carried from rat autoradiography analysis
+    lclint_hepatic <- log(5.16); label("Hepatic intrinsic clearance (L/h)")  # Table 1 (plasma) CLint,h median 5.16 L/h
     lclsecint <- log(0.695); label("Renal tubular secretion clearance (L/h)")  # Table 1 (plasma) CLsec,int median 0.695 L/h
     lclreabdpp4 <- log(0.00000716); label("DPP-4-complex-mediated renal reabsorption clearance (L/h)")  # Table 1 (plasma) CLreab,DPP4 median 7.16e-6 L/h
     ladpp4 <- log(15.79); label("Total amount of DPP-4, soluble + transmembrane (nmol)")  # Table 1 (plasma) AsDPP4 0.0312 nmol / fsDPP4 0.001975627 = 15.79 nmol total DPP-4
@@ -582,9 +582,9 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     lKd <- log(0.0238); label("LNG-DPP-4 dissociation constant (nmol/L)")  # Table 1 (plasma) K d median 0.0238 nM
     flumen_kidney <- 0.0419; label("Fraction of kidney DPP-4 on the luminal side (unitless)")  # Table 1 (plasma) f lumen,kidney median 0.0419
     flumen_gut <- 0.605; label("Fraction of intestinal DPP-4 on the luminal side (unitless)")  # Table 1 (plasma) f lumen,gut median 0.605
-    lkprep_vivo <- log(2.31); label("Reproductive Organs tissue:plasma partition coefficient (unitless)")  # Table 1 (plasma) K p,rep.vivo median 2.31
-    lkpsal_vivo <- log(1.76); label("Salivary Gland tissue:plasma partition coefficient (unitless)")  # Table 1 (plasma) K p,sal.vivo median 1.76
-    lkprem_vivo <- log(3.13); label("Remainder tissue:plasma partition coefficient (unitless)")  # Table 1 (plasma) K p,rem.vivo median 3.13
+    lkp_reproductive_organ_vivo <- log(2.31); label("Reproductive Organs tissue:plasma partition coefficient (unitless)")  # Table 1 (plasma) K p,rep.vivo median 2.31
+    lkp_saliva_vivo <- log(1.76); label("Salivary Gland tissue:plasma partition coefficient (unitless)")  # Table 1 (plasma) K p,sal.vivo median 1.76
+    lkp_remainder_vivo <- log(3.13); label("Remainder tissue:plasma partition coefficient (unitless)")  # Table 1 (plasma) K p,rem.vivo median 3.13
     lkbile <- log(0.0623); label("Biliary transit rate constant (1/h)")  # Table 1 (plasma) k bile median 0.0623 1/h
     lvmaxpgp <- log(4170); label("Maximum intestinal P-gp transport rate (nmol/h)")  # Table 1 (plasma) V max,Pgp median 4.17e3 nmol/h
     llr <- log(4.29); label("Ratio of lumen-to-enterocyte vs blood-to-enterocyte permeability (unitless)")  # Table 1 (plasma) LR median 4.29
@@ -594,63 +594,63 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
 
   model({
     # Back-transform the log-scale parameters.
-    VBlood <- exp(lvblood)
-    Veh <- exp(lveh)
+    VBlood <- exp(lv_blood)
+    Veh <- exp(lv_extrahepatic)
     Venterocyte <- exp(lventerocyte)
     Vh <- exp(lv_liver)
     Vintestinal_lumen <- exp(lvintestinal_lumen)
-    Vktubule <- exp(lvktubule)
+    Vktubule <- exp(lv_kidney_tubule)
     Vkves <- exp(lvkves)
     Vl <- exp(lv_lung)
     Vmucosal_blood <- exp(lvmucosal_blood)
-    Vpan <- exp(lvpan)
-    Vplasma <- exp(lvplasma)
-    Vrem <- exp(lvrem)
-    Vrep <- exp(lvrep)
-    Vs <- exp(lvs)
-    Vsal <- exp(lvsal)
-    Vserosa <- exp(lvserosa)
-    Vspl <- exp(lvspl)
-    Vthy <- exp(lvthy)
+    Vpan <- exp(lv_pancreas)
+    Vplasma <- exp(lv_plasma)
+    Vrem <- exp(lv_remainder)
+    Vrep <- exp(lv_reproductive_organ)
+    Vs <- exp(lv_skin)
+    Vsal <- exp(lv_saliva)
+    Vserosa <- exp(lv_serosa)
+    Vspl <- exp(lv_spleen)
+    Vthy <- exp(lv_thymus)
     GFR <- exp(lgfr)
     Qh <- exp(lq_liver)
     Qha_proper <- exp(lqha_proper)
-    Qk <- exp(lqk)
+    Qk <- exp(lq_kidney)
     Ql <- exp(lq_lung)
     Qmucosal <- exp(lqmucosal)
-    Qpan <- exp(lqpan)
-    Qrem <- exp(lqrem)
+    Qpan <- exp(lq_pancreas)
+    Qrem <- exp(lq_remainder)
     Qrep <- exp(lq_reproductive_organ)
-    Qs <- exp(lqs)
-    Qsal <- exp(lqsal)
-    Qserosa <- exp(lqserosa)
-    Qspl <- exp(lqspl)
-    Qthy <- exp(lqthy)
-    Qu <- exp(lqu)
-    Kpa_calc <- exp(lkpa_calc)
-    Kpgut_calc <- exp(lkpgut_calc)
-    Kph_calc <- exp(lkph_calc)
-    Kphrt_calc <- exp(lkphrt_calc)
-    Kpk_calc <- exp(lkpk_calc)
-    Kpl_calc <- exp(lkpl_calc)
-    Kpm_calc <- exp(lkpm_calc)
-    Kppan_calc <- exp(lkppan_calc)
-    Kps_calc <- exp(lkps_calc)
-    Kpspl_calc <- exp(lkpspl_calc)
-    Kpthy_calc <- exp(lkpthy_calc)
+    Qs <- exp(lq_skin)
+    Qsal <- exp(lq_saliva)
+    Qserosa <- exp(lq_serosa)
+    Qspl <- exp(lq_spleen)
+    Qthy <- exp(lq_thymus)
+    Qu <- exp(lq_urine)
+    Kpa_calc <- exp(lkp_adipose_calc)
+    Kpgut_calc <- exp(lkp_gut_calc)
+    Kph_calc <- exp(lkp_liver_calc)
+    Kphrt_calc <- exp(lkp_heart_calc)
+    Kpk_calc <- exp(lkp_kidney_calc)
+    Kpl_calc <- exp(lkp_lung_calc)
+    Kpm_calc <- exp(lkp_muscle_calc)
+    Kppan_calc <- exp(lkp_pancreas_calc)
+    Kps_calc <- exp(lkp_skin_calc)
+    Kpspl_calc <- exp(lkp_spleen_calc)
+    Kpthy_calc <- exp(lkp_thymus_calc)
     KmPgp <- exp(lkmpgp)
     rGL <- exp(lrgl)
     kfeces <- exp(lkfeces)
-    Kph_vivo <- exp(lkph_vivo)
-    CLinth <- exp(lclinth)
+    Kph_vivo <- exp(lkp_liver_vivo)
+    CLinth <- exp(lclint_hepatic)
     CLsecint <- exp(lclsecint)
     CLreabDPP4 <- exp(lclreabdpp4)
     ADPP4 <- exp(ladpp4)
     koff <- exp(lkoff)
     Kd <- exp(lKd)
-    Kprep_vivo <- exp(lkprep_vivo)
-    Kpsal_vivo <- exp(lkpsal_vivo)
-    Kprem_vivo <- exp(lkprem_vivo)
+    Kprep_vivo <- exp(lkp_reproductive_organ_vivo)
+    Kpsal_vivo <- exp(lkp_saliva_vivo)
+    Kprem_vivo <- exp(lkp_remainder_vivo)
     kbile <- exp(lkbile)
     VmaxPgp <- exp(lvmaxpgp)
     LR <- exp(llr)

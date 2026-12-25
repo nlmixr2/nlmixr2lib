@@ -114,13 +114,13 @@ Yanagi_2021_neopetasitenine_rat <- function() {
     # Qh = Qr: the text reports a single blood-flow value for '(Qh and
     # Qr) in rats', so the hepatic and renal flows are set equal.
     # -----------------------------------------------------------------
-    qh <- fixed(0.853)
+    q_liver <- fixed(0.853)
     label("Hepatic blood flow (L/h)") # Methods p. 394: hepatic and renal blood flow in rats 0.853 L/h
-    qr <- fixed(0.853)
+    q_kidney <- fixed(0.853)
     label("Renal blood flow (L/h)") # Methods p. 394: hepatic and renal blood flow in rats 0.853 L/h
-    vliver <- fixed(0.0085)
+    v_liver <- fixed(0.0085)
     label("Liver volume (L)") # Methods p. 394: rat hepatic volume 8.5 mL
-    vkidney <- fixed(0.0037)
+    v_kidney <- fixed(0.0037)
     label("Kidney volume (L)") # Methods p. 394: rat renal volume 3.7 mL
     fafg <- fixed(0.559)
     label("Fraction absorbed x intestinal availability Fa.Fg (fraction)") # Table 2, PBPK: Fa.Fg 0.559
@@ -129,9 +129,9 @@ Yanagi_2021_neopetasitenine_rat <- function() {
     # Fixed renal clearances (derived; CLh:CLr set at 9:1 for the parent,
     # Table 2 tabulates both). Values are the Table 2 PBPK rat column.
     # -----------------------------------------------------------------
-    clr <- fixed(0.055)
+    cl_renal <- fixed(0.055)
     label("Neopetasitenine renal clearance (L/h)") # Table 2, PBPK rat: CLr_substrate 0.055 L/h
-    clr_peta <- fixed(0.065)
+    cl_renal_peta <- fixed(0.065)
     label("Petasitenine renal clearance (L/h)") # Table 2, PBPK rat: CLr_metabolite 0.065 L/h
 
     # -----------------------------------------------------------------
@@ -186,35 +186,35 @@ Yanagi_2021_neopetasitenine_rat <- function() {
     # Compartment concentrations (amount / volume). The liver and kidney
     # volumes are the physical organ volumes, shared by parent and
     # metabolite; only the systemic-circulation volume differs.
-    ch <- liver / vliver
+    ch <- liver / v_liver
     cb <- central / vc
-    cr <- kidney / vkidney
-    chm <- liver_peta / vliver
+    cr <- kidney / v_kidney
+    chm <- liver_peta / v_liver
     cbm <- central_peta / vc_peta
-    crm <- kidney_peta / vkidney
+    crm <- kidney_peta / v_kidney
 
     # Neopetasitenine (parent): gut -> liver -> systemic circulation,
     # with a kidney compartment. Hepatic elimination is a well-stirred
     # intrinsic clearance on the unbound liver concentration.
     d/dt(depot) <- -ka * depot
-    d/dt(liver) <- ka * depot - qh * ch * bpr / kp_liver -
-      clint * (ch / kp_liver) * fup + qh * cb
-    d/dt(central) <- -(qh + qr) * cb + qh * ch * bpr / kp_liver +
-      qr * cr * bpr / kp_kidney
-    d/dt(kidney) <- qr * cb - qr * cr * bpr / kp_kidney -
-      clr * (cr / kp_kidney) * fup
+    d/dt(liver) <- ka * depot - q_liver * ch * bpr / kp_liver -
+      clint * (ch / kp_liver) * fup + q_liver * cb
+    d/dt(central) <- -(q_liver + q_kidney) * cb + q_liver * ch * bpr / kp_liver +
+      q_kidney * cr * bpr / kp_kidney
+    d/dt(kidney) <- q_kidney * cb - q_kidney * cr * bpr / kp_kidney -
+      cl_renal * (cr / kp_kidney) * fup
 
     # Petasitenine (metabolite): formed in the liver from the parent at
     # fm * CLh,int, plus its own oral depot for the direct-dosing case.
     d/dt(depot_peta) <- -ka_peta * depot_peta
     d/dt(liver_peta) <- ka_peta * depot_peta +
       fm * clint * (ch / kp_liver) * fup +
-      qh * cbm - qh * chm * bpr_peta / kp_liver_peta -
+      q_liver * cbm - q_liver * chm * bpr_peta / kp_liver_peta -
       clint_peta * (chm / kp_liver_peta) * fup_peta
-    d/dt(central_peta) <- -(qh + qr) * cbm + qh * chm * bpr_peta / kp_liver_peta +
-      qr * crm * bpr_peta / kp_kidney_peta
-    d/dt(kidney_peta) <- qr * cbm - qr * crm * bpr_peta / kp_kidney_peta -
-      clr_peta * (crm / kp_kidney_peta) * fup_peta
+    d/dt(central_peta) <- -(q_liver + q_kidney) * cbm + q_liver * chm * bpr_peta / kp_liver_peta +
+      q_kidney * crm * bpr_peta / kp_kidney_peta
+    d/dt(kidney_peta) <- q_kidney * cbm - q_kidney * crm * bpr_peta / kp_kidney_peta -
+      cl_renal_peta * (crm / kp_kidney_peta) * fup_peta
 
     # Only the bioavailable fraction Fa.Fg of an oral dose reaches the gut.
     f(depot) <- fafg

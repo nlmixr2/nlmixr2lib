@@ -1590,7 +1590,7 @@ Dasti_2025_mrna1273_qsp <- function() {
   ini({
     kdmrna       <- fixed(log(2) / (10 / 24)); label("mRNA degradation rate; from the 10-h mRNA half-life (1/day)") # Table S3 general parameters (1.6636/day); ref 3
     v_lnode          <- fixed(5e-4); label("Draining lymph node volume (L)") # Table S3 general parameters; ref 5
-    vbl          <- fixed(5); label("Blood volume (L)") # Table S2 blood initial values (all four are per-5-L); Table S3 prints 5.5 L -- see vignette Errata
+    v_blood          <- fixed(5); label("Blood volume (L)") # Table S2 blood initial values (all four are per-5-L); Table S3 prints 5.5 L -- see vignette Errata
     navo         <- fixed(6.022e23); label("Avogadro constant (molecules/mol)") # Table S3 general parameters; ref 7
     kdeg         <- fixed(0.118692187); label("LNP/mRNA degradation rate by muscle uptake (1/day)") # Table S3 (0.1186); fitted on Liang 2017 data
     kmrna        <- fixed(0.2072438573); label("mRNA amount giving 50% naive-APC recruitment rate (pmol)") # Table S3 (0.2072); fitted on Liang 2017 data
@@ -2411,7 +2411,7 @@ Dasti_2025_mrna1273_qsp <- function() {
     AbTot <- Ab1 + Ab2 + Ab3 + Ab4 + Ab5 + Ab6 + 
       Ab7 + Ab8 + Ab9 + Ab10 + Ab11 + Ab12 + 
       Ab13 + Ab14 + Ab15 + Ab16 + Ab17
-    Cc <- AbTot * 1e-12 * mwab * 1e9 / (vbl * 1e3)
+    Cc <- AbTot * 1e-12 * mwab * 1e9 / (v_blood * 1e3)
     Cc ~ lnorm(expSd)
   })
 }

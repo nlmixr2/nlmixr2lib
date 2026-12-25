@@ -170,7 +170,7 @@ mb <- lapply(list(c(450, 0), c(1350, 0), c(600, 1)), function(x) {
                     dose_times = 0, obs_times = mb_times)
   s <- as.data.frame(rxode2::rxSolve(mod_pk_typ, ev))
   data.frame(dose = x[1], route = if (x[2] == 1) "IV" else "oral",
-             eliminated = trapz(s$time, s$clh / s$vh * s$liver),
+             eliminated = trapz(s$time, s$clh / s$v_liver * s$liver),
              expected = x[1] * if (x[2] == 1) 1 else f_typ,
              max_depot = max(s$depot))
 })

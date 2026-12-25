@@ -175,7 +175,7 @@ expected <- c(
   keff_liver_hcc = 1.535,
   kphos_liver_hcc = 0.04,
   kdephos_liver_hcc = 0.11,
-  fha_hcc = 0.824,
+  fq_hepatic_artery_hcc = 0.824,
   fvasc_liver_hcc = 0.062,
   addSd = 0
 )

@@ -85,15 +85,15 @@ rather than fitted quantities.
 knitr::kable(
   tibble::tribble(
     ~Quantity, ~`Model name`, ~Source,
-    "Liver:plasma partition coefficient", "lk_liv", "Table 4 (2.5584); supplement `Pli=2.558408`",
-    "Kidney:plasma partition coefficient", "lk_kid", "Table 4 (1.7734); supplement `Pki=1.77341`",
-    "Lung:plasma partition coefficient", "lk_lun", "Table 4 (1.5333); supplement `Plu=1.533326`",
-    "Spleen:plasma partition coefficient", "lk_spl", "Table 4 (1.0047); supplement `Psp=1.004675`",
-    "Heart:plasma partition coefficient", "lk_hrt", "Table 4 (1.3839); supplement `Phe=1.383948`",
-    "Muscle:plasma partition coefficient", "lk_mus", "Table 4 (1.0686); supplement `Pmu=1.068578`",
-    "Fat:plasma partition coefficient", "lk_adi", "Table 4 (0.7526); supplement `Pfa=0.7526104`",
-    "Brain:plasma partition coefficient", "lk_bra", "Table 4 (0.6896); supplement `Pbr=0.6896452`",
-    "Rest-of-body:plasma partition coefficient", "lk_res", "Table 4 (9.0888); supplement `Pre=9.088835`",
+    "Liver:plasma partition coefficient", "lkp_liver", "Table 4 (2.5584); supplement `Pli=2.558408`",
+    "Kidney:plasma partition coefficient", "lkp_kidney", "Table 4 (1.7734); supplement `Pki=1.77341`",
+    "Lung:plasma partition coefficient", "lkp_lung", "Table 4 (1.5333); supplement `Plu=1.533326`",
+    "Spleen:plasma partition coefficient", "lkp_spleen", "Table 4 (1.0047); supplement `Psp=1.004675`",
+    "Heart:plasma partition coefficient", "lkp_heart", "Table 4 (1.3839); supplement `Phe=1.383948`",
+    "Muscle:plasma partition coefficient", "lkp_muscle", "Table 4 (1.0686); supplement `Pmu=1.068578`",
+    "Fat:plasma partition coefficient", "lkp_adipose", "Table 4 (0.7526); supplement `Pfa=0.7526104`",
+    "Brain:plasma partition coefficient", "lkp_brain", "Table 4 (0.6896); supplement `Pbr=0.6896452`",
+    "Rest-of-body:plasma partition coefficient", "lkp_other", "Table 4 (9.0888); supplement `Pre=9.088835`",
     "Muscle permeability coefficient", "lpp_mus", "Table 4 Ppmu (0.0271); supplement `PPmu=0.02712495`",
     "Fat permeability coefficient", "lpp_adi", "Table 4 Ppfa (0.0054); supplement `PPfa=0.00537883`",
     "Brain permeability coefficient", "lpp_bra", "Table 4 Ppbr (0.0068); supplement `PPbr=0.006772557`",
@@ -101,7 +101,7 @@ knitr::kable(
     "Gastric emptying rate constant", "lkst", "Table 4 Kst (0.0910); supplement `kst=0.09103672`",
     "Absorption rate constant", "lka", "Table 4 Ka (0.9861); supplement `ka=0.9861192`",
     "Fecal loss rate constant", "lkgut", "Table 4 'K int' (0.9016); supplement `kint=0.9016421`",
-    "Hepatic clearance", "lclhe", "Table 4 (0.0624 L/h/kg); supplement `clhe=0.06243522`",
+    "Hepatic clearance", "lcl_hepatic_per_kg", "Table 4 (0.0624 L/h/kg); supplement `clhe=0.06243522`",
     "Renal clearance", "lclre", "Table 4 (0.0001 L/h/kg); supplement `clre=0.0001090409`",
     "Plasma protein binding ratio", "lpbind", "supplement `pbind=0.1651634` (Table 6 sensitivity parameter)",
     "Organ weight fractions", "vc_* literals", "Table 3; supplement `Vcli`, `Vcki`, ...",
@@ -136,7 +136,7 @@ ev_mb <- rxode2::et(amt = 30000, cmt = "venous", time = 0) |>
 
 sim_mb <- rxode2::rxSolve(
   m, events = ev_mb,
-  params = c(lclhe = log(1e-12), lclre = log(1e-12)),
+  params = c(lcl_hepatic_per_kg = log(1e-12), lclre = log(1e-12)),
   returnType = "data.frame", addDosing = FALSE
 )
 

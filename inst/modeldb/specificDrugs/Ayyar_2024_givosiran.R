@@ -132,9 +132,9 @@ Ayyar_2024_givosiran <- function() {
     # Kidney - Table 1, Kidney section
     # All physiological values fixed; no estimation.
     # =============================================================
-    lqkid   <- log(23.5);    label("Renal plasma flow Q_kid (L/h)")                             # Table 1, human (physiological)
+    lq_kidney   <- log(23.5);    label("Renal plasma flow Q_kid (L/h)")                             # Table 1, human (physiological)
     lvk     <- log(0.296);   label("Kidney interstitial and cellular volume V_k (L)")           # Table 1, human (physiological)
-    lvkvas  <- log(0.0182);  label("Kidney plasma vascular volume V_k_vas (L)")                 # Table 1, human (physiological)
+    lv_kidney_vascular  <- log(0.0182);  label("Kidney plasma vascular volume V_k_vas (L)")                 # Table 1, human (physiological)
     lgfr    <- log(7.20);    label("Glomerular filtration rate GFR (L/h)")                      # Table 1, human (physiological)
     lfuk    <- log(0.04);    label("Kidney free fraction f_u_k (unitless)")                     # Table 1, shared (35% RSE rat fit)
     lfugfr  <- log(1);       label("Fraction renally filtered f_u_GFR (unitless)")              # Table 1, footnote g: free non-ASGPR-bound siRNA assumed subject to GFR
@@ -179,9 +179,9 @@ Ayyar_2024_givosiran <- function() {
     ka      <- exp(lka + etalka)
     vc      <- exp(lvc + etalvc)
     clm     <- exp(lclm)
-    qkid    <- exp(lqkid)
+    q_kidney    <- exp(lq_kidney)
     vk      <- exp(lvk)
-    vkvas   <- exp(lvkvas)
+    v_kidney_vascular   <- exp(lv_kidney_vascular)
     gfr     <- exp(lgfr)
     fuk     <- exp(lfuk)
     fugfr   <- exp(lfugfr)
@@ -220,8 +220,8 @@ Ayyar_2024_givosiran <- function() {
     cytoCm <- cyto_asn1 / vhep
     RISC   <- risc / vhep
     # Kidney compartments:
-    Ckvas   <- kidney_vas / vkvas
-    Ckvas_m <- kidney_vas_asn1 / vkvas
+    Ckvas   <- kidney_vas / v_kidney_vascular
+    Ckvas_m <- kidney_vas_asn1 / v_kidney_vascular
     Ck      <- kidney / vk
     Ck_m    <- kidney_asn1 / vk
 
@@ -246,13 +246,13 @@ Ayyar_2024_givosiran <- function() {
     d/dt(central) <- ka * depot -
                      flux_par_bind + flux_par_unbind -
                      clm * Cp -
-                     qkid * Cp + qkid * Ckvas
+                     q_kidney * Cp + q_kidney * Ckvas
 
     # Eq 2: AS(N-1)3' metabolite in central plasma (nmol)
     d/dt(central_asn1) <- clm * Cp -
                           flux_met_bind + flux_met_unbind -
                           clm * Cp_m -
-                          qkid * Cp_m + qkid * Ckvas_m
+                          q_kidney * Cp_m + q_kidney * Ckvas_m
 
     # Eq 3: free ASGPR (target, nmol) - amount form of dRf/dt * Vc
     d/dt(target) <- ksyn * vc - kdeg * target -
@@ -303,21 +303,21 @@ Ayyar_2024_givosiran <- function() {
     d/dt(risc) <- flux_par_risc + flux_met_risc - kcomplx * risc
 
     # Eq 15: parent in kidney vasculature (nmol)
-    d/dt(kidney_vas) <- qkid * Cp + qkid * fuk * Ck -
-                     2 * qkid * Ckvas -
+    d/dt(kidney_vas) <- q_kidney * Cp + q_kidney * fuk * Ck -
+                     2 * q_kidney * Ckvas -
                      gfr * fugfr * Ckvas
 
     # Eq 16: metabolite in kidney vasculature (nmol)
-    d/dt(kidney_vas_asn1) <- qkid * Cp_m + qkid * fuk * Ck_m -
-                          2 * qkid * Ckvas_m -
+    d/dt(kidney_vas_asn1) <- q_kidney * Cp_m + q_kidney * fuk * Ck_m -
+                          2 * q_kidney * Ckvas_m -
                           gfr * fugfr * Ckvas_m
 
     # Eq 17: parent in kidney tissue (nmol)
-    d/dt(kidney) <- qkid * Ckvas - qkid * fuk * Ck -
+    d/dt(kidney) <- q_kidney * Ckvas - q_kidney * fuk * Ck -
                  kassk * fuk * kidney + kdisk * kidney_deep
 
     # Eq 18: metabolite in kidney tissue (nmol)
-    d/dt(kidney_asn1) <- qkid * Ckvas_m - qkid * fuk * Ck_m -
+    d/dt(kidney_asn1) <- q_kidney * Ckvas_m - q_kidney * fuk * Ck_m -
                       kassk * fuk * kidney_asn1 + kdisk * kidney_deep_asn1
 
     # Eq 19: kidney bound pool parent (nmol)

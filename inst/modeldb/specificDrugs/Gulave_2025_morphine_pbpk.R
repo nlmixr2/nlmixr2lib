@@ -131,7 +131,7 @@ Gulave_2025_morphine_pbpk <- function() {
     # (Saleh 2021 main text); total brain volume 1250 mL.
     v_bcm <- fixed(0.05 * 1250); label("Brain phospholipid volume (mL)")  # Saleh 2021: 5% of V_tot = 1250 mL
 
-    q_cbf <- fixed(689); label("Cerebral blood flow (mL/min)")  # Saleh 2021 Suppl. table 2
+    q_brain <- fixed(689); label("Cerebral blood flow (mL/min)")  # Saleh 2021 Suppl. table 2
     q_ecf <- fixed(0.2); label("Brain ECF bulk flow (mL/min)")  # Saleh 2021 Suppl. table 2
     q_csf <- fixed(0.42); label("CSF flow (mL/min)")  # Saleh 2021 Suppl. table 2
 
@@ -213,33 +213,33 @@ Gulave_2025_morphine_pbpk <- function() {
     # Methods 2.2: rat-derived Kp,uu translated by the P-gp expression ratio).
     if (kpuu_ecf >= 1) {
       AF_BBB_ef <- 1
-      AF_BBB_in <- faf_bbb * (-(kpuu_ecf * q_cbf * q_ecf + kpuu_cm * Qp_BBB * q_csf +
-        q_cbf * (kpuu_ecf * (PHF_ECF * Qt_BBB + Qp_BBB) - Qp_BBB)) /
-        (PHF_MV * Qt_BBB * (kpuu_cm * q_csf - q_cbf)))
+      AF_BBB_in <- faf_bbb * (-(kpuu_ecf * q_brain * q_ecf + kpuu_cm * Qp_BBB * q_csf +
+        q_brain * (kpuu_ecf * (PHF_ECF * Qt_BBB + Qp_BBB) - Qp_BBB)) /
+        (PHF_MV * Qt_BBB * (kpuu_cm * q_csf - q_brain)))
       AF_LV_ef <- 1
       AF_TFV_ef <- 1
-      AF_LV_in <- (kpuu_ecf * q_cbf * q_ecf - q_csf * (kpuu_lv * q_cbf + kpuu_cm * Qp_BCSFB) -
-        q_cbf * (kpuu_lv * (PHF_CSF * Qt_BCSFB + Qp_BCSFB) - Qp_BCSFB)) /
-        (PHF_MV * Qt_BCSFB * (kpuu_cm * q_csf - q_cbf))
-      AF_TFV_in <- (q_csf * (q_cbf * (kpuu_lv - kpuu_cm) - kpuu_cm * Qp_BCSFB) +
-        q_cbf * (-kpuu_cm * (PHF_CSF * Qt_BCSFB + Qp_BCSFB) + Qp_BCSFB)) /
-        (PHF_MV * Qt_BCSFB * (kpuu_cm * q_csf - q_cbf))
+      AF_LV_in <- (kpuu_ecf * q_brain * q_ecf - q_csf * (kpuu_lv * q_brain + kpuu_cm * Qp_BCSFB) -
+        q_brain * (kpuu_lv * (PHF_CSF * Qt_BCSFB + Qp_BCSFB) - Qp_BCSFB)) /
+        (PHF_MV * Qt_BCSFB * (kpuu_cm * q_csf - q_brain))
+      AF_TFV_in <- (q_csf * (q_brain * (kpuu_lv - kpuu_cm) - kpuu_cm * Qp_BCSFB) +
+        q_brain * (-kpuu_cm * (PHF_CSF * Qt_BCSFB + Qp_BCSFB) + Qp_BCSFB)) /
+        (PHF_MV * Qt_BCSFB * (kpuu_cm * q_csf - q_brain))
     } else {
       AF_BBB_in <- 1
-      AF_BBB_ef <- faf_bbb * (-(kpuu_ecf * q_cbf * q_ecf +
+      AF_BBB_ef <- faf_bbb * (-(kpuu_ecf * q_brain * q_ecf +
         kpuu_cm * q_csf * (PHF_MV * Qt_BBB + Qp_BBB) +
-        q_cbf * (kpuu_ecf * Qp_BBB - PHF_MV * Qt_BBB - Qp_BBB)) /
-        (kpuu_ecf * PHF_ECF * Qt_BBB * q_cbf))
+        q_brain * (kpuu_ecf * Qp_BBB - PHF_MV * Qt_BBB - Qp_BBB)) /
+        (kpuu_ecf * PHF_ECF * Qt_BBB * q_brain))
       AF_LV_in <- 1
       AF_TFV_in <- 1
-      AF_LV_ef <- (kpuu_ecf * q_cbf * q_ecf -
-        q_csf * (kpuu_cm * (PHF_MV * Qt_BCSFB + Qp_BCSFB) + kpuu_lv * q_cbf) +
-        q_cbf * (-kpuu_lv * Qp_BCSFB + PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
-        (kpuu_lv * PHF_CSF * Qt_BCSFB * q_cbf)
-      AF_TFV_ef <- (q_csf * (q_cbf * (kpuu_lv - kpuu_cm) -
+      AF_LV_ef <- (kpuu_ecf * q_brain * q_ecf -
+        q_csf * (kpuu_cm * (PHF_MV * Qt_BCSFB + Qp_BCSFB) + kpuu_lv * q_brain) +
+        q_brain * (-kpuu_lv * Qp_BCSFB + PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
+        (kpuu_lv * PHF_CSF * Qt_BCSFB * q_brain)
+      AF_TFV_ef <- (q_csf * (q_brain * (kpuu_lv - kpuu_cm) -
         kpuu_cm * (PHF_MV * Qt_BCSFB + Qp_BCSFB)) +
-        q_cbf * (-kpuu_cm * Qp_BCSFB + PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
-        (kpuu_cm * PHF_CSF * Qt_BCSFB * q_cbf)
+        q_brain * (-kpuu_cm * Qp_BCSFB + PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
+        (kpuu_cm * PHF_CSF * Qt_BCSFB * q_brain)
     }
 
     # ---- 7. P-gp DDI at the BBB (Eqs. 2-4) ----
@@ -272,7 +272,7 @@ Gulave_2025_morphine_pbpk <- function() {
     d/dt(central) <- -(cl / vc) * central
 
     # ---- 11. CNS PBPK system ----
-    d/dt(brain_vascular) <- q_cbf * (central / vc - brain_vascular / v_mv) -
+    d/dt(brain_vascular) <- q_brain * (central / vc - brain_vascular / v_mv) -
       inBBB + efBBB - inLV + efLV - inTFV + efTFV
     d/dt(brain_ecf) <- inBBB - efBBB - q_ecf * C_ECF -
       CL_wo * PHF_ECF * C_ECF + CL_ow * C_BCM

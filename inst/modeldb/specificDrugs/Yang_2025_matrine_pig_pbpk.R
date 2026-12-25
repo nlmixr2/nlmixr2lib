@@ -69,8 +69,8 @@ Yang_2025_matrine_pig_pbpk <- function() {
     lkfec     <- fixed(log(0.007358172)); label("First-order faecal excretion rate constant for unabsorbed drug (1/h)")               # Yang 2025 Table 5 (starting 0.01; optimized 0.007358172, by optimization)
     lkbile    <- fixed(log(0.05834594));  label("First-order biliary excretion rate constant, liver to intestinal lumen (1/h)")      # Yang 2025 Table 5 (starting 0.01; optimized 0.05834594, by optimization)
     lfdepot   <- fixed(log(0.7925891));   label("Oral bioavailability (fraction)")                                                     # Yang 2025 Table 5 (starting 0.171 from ref 14; optimized 0.7925891)
-    lkp_liver <- fixed(log(2.936615));    label("Liver-to-blood partition coefficient (unitless)")                                    # Yang 2025 Table 5 (starting 5.5 from ref 15; optimized 2.936615)
-    lkp_other <- fixed(log(11.33514));    label("Other organs-to-blood partition coefficient (unitless)")                            # Yang 2025 Table 5 (starting 5; optimized 11.33514, by optimization)
+    lpc_liver <- fixed(log(2.936615));    label("Liver-to-blood partition coefficient (unitless)")                                    # Yang 2025 Table 5 (starting 5.5 from ref 15; optimized 2.936615)
+    lpc_other <- fixed(log(11.33514));    label("Other organs-to-blood partition coefficient (unitless)")                            # Yang 2025 Table 5 (starting 5; optimized 11.33514, by optimization)
     lcl_renal <- fixed(log(0.2805897));   label("Renal clearance per unit body weight; Clrenal (L/(h*kg))")                               # Yang 2025 Table 5 (starting 1.182 from ref 14; optimized 0.2805897)
 
     # Yang 2025 reports the plasma protein BINDING Pb = 0.319, i.e. the BOUND
@@ -131,8 +131,8 @@ Yang_2025_matrine_pig_pbpk <- function() {
     ka       <- exp(lka)
     kfec     <- exp(lkfec)
     kbile    <- exp(lkbile)
-    kp_liver <- exp(lkp_liver)
-    kp_other <- exp(lkp_other)
+    pc_liver <- exp(lpc_liver)
+    pc_other <- exp(lpc_other)
 
     # ------------------------------------------------------------------
     # Compartment volumes (L) and plasma flows (L/h). Yang 2025 gives
@@ -188,11 +188,11 @@ Yang_2025_matrine_pig_pbpk <- function() {
     # ------------------------------------------------------------------
     d/dt(stomach)   <- -kst * stomach
     d/dt(gut_lumen) <- kst * stomach + kbile * liver - ka * gut_lumen - kfec * gut_lumen   # Table 1, intestinal lumen
-    d/dt(liver)     <- q_liver * (Cfree - Cliver / kp_liver) - kbile * liver               # Table 1, liver
-    d/dt(other)     <- q_other * (Cfree - Cother / kp_other) - cl_renal * Cc               # Table 1, other organs (renal excretion is incorporated here; Section 2.6)
+    d/dt(liver)     <- q_liver * (Cfree - Cliver / pc_liver) - kbile * liver               # Table 1, liver
+    d/dt(other)     <- q_other * (Cfree - Cother / pc_other) - cl_renal * Cc               # Table 1, other organs (renal excretion is incorporated here; Section 2.6)
     d/dt(blood)     <- ka * gut_lumen +
-                       q_liver * Cliver / kp_liver +
-                       q_other * Cother / kp_other -
+                       q_liver * Cliver / pc_liver +
+                       q_other * Cother / pc_other -
                        q_total * Cfree                                                     # Table 1, blood
 
     f(stomach) <- exp(lfdepot)   # Yang 2025 Table 5 bioavailability F, applied to the oral dose

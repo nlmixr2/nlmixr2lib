@@ -163,11 +163,11 @@ production - intest. - renal
 Numerically at the typical reference subject (kp0 = 50.5 mg/h, cl_i = 0.27 L/h, GFR = 130 mL/min -> gfr_lh = 7.8 L/h, fe0 = 0.07, V_UA = 19 L):
 
 ```{r mass-balance}
-kp0 <- 50.5; cl_i <- 0.27; v_ua <- 19; fe0 <- 0.07
+kp0 <- 50.5; cl_intestine <- 0.27; v_ua <- 19; fe0 <- 0.07
 gfr_lh <- 130 * 60 / 1000
-sua_mgL <- kp0 / (cl_i + gfr_lh * fe0)
+sua_mgL <- kp0 / (cl_intestine + gfr_lh * fe0)
 prod   <- kp0
-intest <- cl_i * sua_mgL
+intest <- cl_intestine * sua_mgL
 renal  <- gfr_lh * fe0 * sua_mgL
 cat("Steady-state serum UA:", round(sua_mgL, 2), "mg/L =",
     round(sua_mgL / 10, 3), "mg/dL\n")

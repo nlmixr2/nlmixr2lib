@@ -205,10 +205,10 @@ Kervezee_2014_quinidine_rat <- function() {
     # Physiological volumes fixed to rat anatomy per Westerhout 2013 Methods
     # (page 331) and Kervezee 2014 Table II 'b' superscript (physiological
     # values from literature).
-    lvpl   <- fixed(log(10.6));    label("Plasma volume V_PL (mL)")                       # Kervezee 2014 Table II: V_PL 10.6 mL (physiological, fixed)
+    lv_plasma   <- fixed(log(10.6));    label("Plasma volume V_PL (mL)")                       # Kervezee 2014 Table II: V_PL 10.6 mL (physiological, fixed)
     lvper1 <- log(7420);            label("Peripheral1 volume V_PER1 (mL)")               # Kervezee 2014 Table II: V_PER1 7.42 L = 7420 mL, RSE 5.7%
     lvper2 <- log(7090);            label("Peripheral2 volume V_PER2 (mL)")               # Kervezee 2014 Table II: V_PER2 7.09 L = 7090 mL, RSE 17.3%
-    lvdbr  <- fixed(log(1.44));    label("Deep brain volume V_DBR (mL)")                  # Kervezee 2014 Table II: V_Deep Brain 1440 uL = 1.44 mL (physiological, fixed; Westerhout 2013 ref 38)
+    lv_brain_deep  <- fixed(log(1.44));    label("Deep brain volume V_DBR (mL)")                  # Kervezee 2014 Table II: V_Deep Brain 1440 uL = 1.44 mL (physiological, fixed; Westerhout 2013 ref 38)
     lvecf  <- fixed(log(0.29));    label("Brain ECF volume V_ECF (mL)")                   # Kervezee 2014 Table II: V_ECF 290 uL = 0.29 mL (physiological, fixed; Westerhout 2013 ref 39)
     lvlv   <- fixed(log(0.05));    label("CSF lateral-ventricle volume V_LV (mL)")        # Kervezee 2014 Table II: V_LV 50 uL = 0.05 mL (physiological, fixed; Westerhout 2013 refs 41, 42)
     lvtfv  <- fixed(log(0.05));    label("CSF third+fourth-ventricle volume V_TFV (mL)")  # Kervezee 2014 Table II: V_TFV 50 uL = 0.05 mL (physiological, fixed; Westerhout 2013 ref 43)
@@ -298,10 +298,10 @@ Kervezee_2014_quinidine_rat <- function() {
     q_csf   <- q_csf_r * (1 - PERIOD_ACTIVE) + q_csf_a * PERIOD_ACTIVE
 
     # Volumes.
-    vPl   <- exp(lvpl)
+    vPl   <- exp(lv_plasma)
     vPer1 <- exp(lvper1)
     vPer2 <- exp(lvper2)
-    vDbr  <- exp(lvdbr)
+    vDbr  <- exp(lv_brain_deep)
     vEcf  <- exp(lvecf)
     vLv   <- exp(lvlv)
     vTfv  <- exp(lvtfv)

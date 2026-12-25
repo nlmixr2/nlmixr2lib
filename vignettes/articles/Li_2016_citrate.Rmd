@@ -104,7 +104,7 @@ ui <- rxode2::rxode(mod)
 th <- setNames(ui$iniDf$est, ui$iniDf$name)
 cl <- exp(th[["lcl"]]); vc <- exp(th[["lvc"]]); fdepot <- exp(th[["lfdepot"]])
 bl <- exp(th[["lrbase_citrate"]])
-clh <- th[["qh"]] * th[["f_plasma"]] * (th[["fa"]] - fdepot)
+clh <- th[["q_liver"]] * th[["f_plasma"]] * (th[["fa"]] - fdepot)
 mw <- 192.12 # g/mol citric acid
 wt <- 70     # kg
 mmolkgmin_to_gday <- wt * 1440 * mw / 1000

@@ -242,11 +242,11 @@ vegf_in <- sum(vapply(names(vols), function(j) {
 }, numeric(1)))
 vegf_out <- internalized(c("v121_r1", "v121_r2", "v121_n1", "v165_r1", "v165_r2", "v165_n1",
                            "v121_r1_n1", "v121_sr1_n1", "r2_v165_n1")) +
-  th[["vol_blood"]] * (th[["kcl_v"]] * (ctrl$v121_blood + ctrl$v165_blood) +
+  th[["v_blood"]] * (th[["kcl_v"]] * (ctrl$v121_blood + ctrl$v165_blood) +
                          th[["kcl_v_sr1"]] * (ctrl$v121_sr1_blood + ctrl$v165_sr1_blood))
 sr1_in <- sum(vapply(names(vols), function(j) th[[paste0("ksyn_sr1_", j)]] * vols[[j]], numeric(1)))
 sr1_out <- internalized(c("sr1_n1", "v121_sr1_n1")) +
-  th[["vol_blood"]] * (th[["kcl_sr1"]] * ctrl$sr1_blood +
+  th[["v_blood"]] * (th[["kcl_sr1"]] * ctrl$sr1_blood +
                          th[["kcl_v_sr1"]] * (ctrl$v121_sr1_blood + ctrl$v165_sr1_blood))
 mb <- tibble::tibble(
   Species = c("VEGF", "sVEGFR1"),

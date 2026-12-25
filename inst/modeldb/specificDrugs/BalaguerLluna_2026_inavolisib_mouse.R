@@ -103,7 +103,7 @@ BalaguerLluna_2026_inavolisib_mouse <- function() {
     label("Plasma-to-CSF transfer rate constant kpCSF, reinterpreted per Errata (1/h)") # reinterpreted from Table S4 kpCSF (printed 2, fixed)
     lkeff_csf <- log(9.1 / 0.036)
     label("CSF elimination rate constant keff_csf = CLCSF/VCSF (1/h)") # Table S4 CLCSF 9.1 (RSE 21.5%) / VCSF 0.036 = 252.8 1/h
-    lvcsf <- fixed(log(0.036))
+    lv_csf <- fixed(log(0.036))
     label("CSF volume VCSF (mL)") # Table S4 VCSF = 0.036 mL (fixed, reference mouse value)
     # --- Interindividual variability (Table S4 random effects; CV% via omega^2 = ln(CV^2+1)) ---
     etalcl ~ 0.1206 # Table S4 'IIV_CL' 35.8% CV -> omega^2 = ln(1+0.358^2)
@@ -132,7 +132,7 @@ BalaguerLluna_2026_inavolisib_mouse <- function() {
     v_brain <- exp(lv_brain)
     k_central_csf <- exp(lk_central_csf)
     keff_csf <- exp(lkeff_csf + etalkeff_csf)
-    vcsf <- exp(lvcsf)
+    v_csf <- exp(lv_csf)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -161,7 +161,7 @@ BalaguerLluna_2026_inavolisib_mouse <- function() {
 
     Cc <- central / vc
     Cbrain <- brain / v_brain
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
 
     Cc ~ add(addSd)
     Cbrain ~ prop(propSd_Cbrain)

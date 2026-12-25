@@ -145,8 +145,8 @@ Lau_2026_paracetamol <- function() {
     lclperm        <- fixed(log(3.79)); label("Permeability clearance through the enterocytes CL_perm (L/min)")           # Table 2 / Table S1 CL_perm = 3.79 L/min fixed = P_app * A with P_app 31.6e-6 cm/s and A 200 m^2, citing Faassen 2003 (Table S1 reference 3); control stream THETA(9) '3.79 FIX'
 
     # ---- Fixed semi-physiological volumes (Table S1, Frechen 2013) ----
-    lvh            <- fixed(log(1))   ; label("Liver volume V_H (L)")                                                     # Table S1 V_H = 1 L fixed, citing Frechen 2013; control stream 'VH= 1'
-    lvpv           <- fixed(log(1))   ; label("Portal vein volume V_PV (L)")                                              # Table S1 V_PV = 1 L fixed, citing Frechen 2013; control stream 'VPV= 1'
+    lv_liver            <- fixed(log(1))   ; label("Liver volume V_H (L)")                                                     # Table S1 V_H = 1 L fixed, citing Frechen 2013; control stream 'VH= 1'
+    lv_portal_vein           <- fixed(log(1))   ; label("Portal vein volume V_PV (L)")                                              # Table S1 V_PV = 1 L fixed, citing Frechen 2013; control stream 'VPV= 1'
     lvgw           <- fixed(log(1))   ; label("Gut wall volume V_GW (L)")                                                 # Table S1 V_GW = 1 L fixed, citing Frechen 2013; control stream 'VGW= 1'
 
     # ---- Metabolite disposition ---------------------------------------
@@ -272,8 +272,8 @@ Lau_2026_paracetamol <- function() {
     # flow is a fixed fraction of it, so all extraction ratios scale with
     # body size even where no explicit covariate was estimated.
     # ------------------------------------------------------------------
-    vh       <- exp(lvh)
-    vpv      <- exp(lvpv)
+    v_liver       <- exp(lv_liver)
+    v_portal_vein      <- exp(lv_portal_vein)
     vgw      <- exp(lvgw)
     clperm   <- exp(lclperm)
 
@@ -347,9 +347,9 @@ Lau_2026_paracetamol <- function() {
     # ------------------------------------------------------------------
     absrate <- ka * depot + ka2 * depot2
     agutw   <- absrate / (qvilli / vgw)
-    apv     <- ((qvilli / vgw) * agutw * fg + (qpv / vc) * central) / (qpv / vpv)
-    ah      <- ((qha / vc) * central + (qpv / vpv) * apv) / (qh / vh)
-    liverin <- (qh / vh) * ah
+    apv     <- ((qvilli / vgw) * agutw * fg + (qpv / vc) * central) / (qpv / v_portal_vein)
+    ah      <- ((qha / vc) * central + (qpv / v_portal_vein) * apv) / (qh / v_liver)
+    liverin <- (qh / v_liver) * ah
     agutwm  <- egut * agutw
 
     # ------------------------------------------------------------------

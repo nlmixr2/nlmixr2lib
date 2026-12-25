@@ -84,7 +84,7 @@ Pawaskar_2022_garadacimab_mpbpk_human <- function() {
     # ---- Physiological parameters, 70 kg adult (Table 2) ----
     visf    <- fixed(223);       label("Total tissue interstitial fluid volume (mL/kg)")          # Table 2: ISF = 223 mL/kg
     kp      <- fixed(0.4);       label("Fraction of interstitial fluid available to the antibody (unitless)") # Table 2: Kp = 0.4
-    vplasma <- fixed(37.1);      label("Plasma volume (mL/kg)")                                   # Table 2: VP = 37.1 mL/kg
+    v_plasma <- fixed(37.1);      label("Plasma volume (mL/kg)")                                   # Table 2: VP = 37.1 mL/kg
     vlymph  <- fixed(74.3);      label("Lymph volume, set equal to blood volume (mL/kg)")         # Table 2: VL = 74.3 mL/kg
     ltot    <- fixed(1.73);      label("Total lymph flow rate (mL/h/kg)")                         # Table 2: L = 1.73 mL/h/kg
     sigmal  <- fixed(0.2);       label("Lymphatic capillary reflection coefficient (unitless)")   # Methods Step I: sigmaL assumed 0.2 (not species-specific)
@@ -106,7 +106,7 @@ Pawaskar_2022_garadacimab_mpbpk_human <- function() {
     # Quasi-steady-state binding (Eqs 10-12, 14). `plasma` holds total
     # garadacimab; `total_target` holds total FXII(a) as a concentration.
     kss <- (koff + kint) / kon
-    ctot <- plasma / vplasma
+    ctot <- plasma / v_plasma
     cfree <- 0.5 * ((ctot - kss - total_target) +
       sqrt((ctot - kss - total_target)^2 + 4 * ctot * kss))
     complex_conc <- total_target * cfree / (kss + cfree)
@@ -121,7 +121,7 @@ Pawaskar_2022_garadacimab_mpbpk_human <- function() {
     d/dt(plasma) <- ka * depot -
       cfree * (cl + l1 * (1 - sigma_tight) + l2 * (1 - sigma_leaky)) +
       lymph * ltot / vlymph -
-      kint * complex_conc * vplasma
+      kint * complex_conc * v_plasma
     d/dt(tight) <- cfree * l1 * (1 - sigma_tight) -
       tight / vtight * l1 * (1 - sigmal)
     d/dt(leaky) <- cfree * l2 * (1 - sigma_leaky) -

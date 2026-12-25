@@ -161,7 +161,7 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     # ESTIMATED parameters in the rat chemical model, so they are NOT
     # wrapped in fixed(). frac and GFR are literature/software values.
     # =====================================================================
-    pa_thyroid         <- 0.005            ; label("Thyroid blood-to-tissue permeability-area product (L/h)")  # Table 4, PAThy rat (footnote 5: fit to rat data)
+    ps_thyroid         <- 0.005            ; label("Thyroid blood-to-tissue permeability-area product (L/h)")  # Table 4, PAThy rat (footnote 5: fit to rat data)
     clr_coef           <- 1.275            ; label("Hepatic metabolic clearance allometric coefficient (L/h/kg^0.75)")  # Table 4, CLR rat = 1.275*(Avg.BW)^0.75 (footnote 5: fit to rat data)
     lka                <- log(0.00375)     ; label("Log first-order oral absorption rate constant from gut lumen (1/h)")  # Table 4, Ka rat = 0.00375 (footnote 5: fit to rat data)
     frac               <- fixed(0.08)      ; label("Fraction of oxyfluorfen unbound in blood (unitless)")      # Table 4, frac (footnote 2: GastroPlus 9.8)
@@ -355,8 +355,8 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     # dAthyblood/dt  = Qthy*(Cart - Cthyblood) + PAthy*(Cthytissue/pcthy - Cthyblood)
     # dAthytissue/dt = -PAthy*(Cthytissue/pcthy - Cthyblood)
     d/dt(a_thyroid_blood)    <- q_thyroid * (c_art - c_thyroid_blood) +
-                                pa_thyroid * (cv_thyroid_tissue - c_thyroid_blood)
-    d/dt(a_thyroid_tissue)   <- -pa_thyroid * (cv_thyroid_tissue - c_thyroid_blood)
+                                ps_thyroid * (cv_thyroid_tissue - c_thyroid_blood)
+    d/dt(a_thyroid_tissue)   <- -ps_thyroid * (cv_thyroid_tissue - c_thyroid_blood)
 
     # Single well-mixed blood pool. This is the ONE chemical ODE the paper
     # does not print. It is reconstructed by mass-balance closure of the ten

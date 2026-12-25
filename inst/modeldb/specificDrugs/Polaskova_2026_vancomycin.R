@@ -138,7 +138,7 @@ Polaskova_2026_vancomycin <- function() {
     e_crcl_cl <- 1.20; label("Power exponent of absolute eGFR (mL/min, reference 120) on CL (unitless)") # Table 2: beta_CL_eGFR = 1.20 (R.S.E. 17.5%)
     lqcsf <- log(0.0079); label("Inter-compartmental clearance between serum and CSF (L/h)") # Table 2: Q_pop = 0.0079 L/h (R.S.E. 13.1%)
     lcl_csf <- log(0.019); label("Clearance out of the body from the CSF compartment (L/h)") # Table 2: CLCSF_pop = 0.019 L/h (R.S.E. 13.8%)
-    lvcsf <- fixed(log(0.15)); label("Volume of the CSF compartment (L)") # Table 2 and Methods: VdCSF fixed to 0.15 L
+    lv_csf <- fixed(log(0.15)); label("Volume of the CSF compartment (L)") # Table 2 and Methods: VdCSF fixed to 0.15 L
 
     # IIV. Monolix parameterises log-normal random effects by their standard
     # deviation omega; Methods define shrinkage as 1 - Var(eta_i)/omega^2, so
@@ -161,13 +161,13 @@ Polaskova_2026_vancomycin <- function() {
     cl <- exp(lcl + etalcl) * (CRCL / 120)^e_crcl_cl
     qcsf <- exp(lqcsf + etalqcsf)
     cl_csf <- exp(lcl_csf + etalcl_csf)
-    vcsf <- exp(lvcsf)
+    v_csf <- exp(lv_csf)
 
     # Supplementary Monolix model file rate constants
     kel <- cl / vc
     k_central_csf <- qcsf / vc
-    k_csf_central <- qcsf / vcsf
-    kel_csf <- cl_csf / vcsf
+    k_csf_central <- qcsf / v_csf
+    kel_csf <- cl_csf / v_csf
 
     # Intravenous doses go to central (Monolix iv(cmt=1)); elimination from
     # both compartments to the outside (elimination(cmt=1), elimination(cmt=2)).
@@ -175,7 +175,7 @@ Polaskova_2026_vancomycin <- function() {
     d/dt(csf) <- k_central_csf * central - k_csf_central * csf - kel_csf * csf
 
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
 
     Cc ~ prop(propSd)
     Ccsf ~ prop(propSd_Ccsf)

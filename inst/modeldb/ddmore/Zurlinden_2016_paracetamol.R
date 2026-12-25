@@ -246,20 +246,20 @@ Zurlinden_2016_paracetamol <- function() {
     # Tissue:blood partition coefficients for APAP (Rodgers/Lukacova predictions).
     # The gut compartment is not a state in this model (gut joins the liver via QL),
     # so PG_APAP from the bundle line 68 is omitted from this ini() block.
-    pf_apap        <- 0.447   ; label("APAP fat:blood partition coefficient (unitless)")              # line 67
-    pk_apap        <- 0.711   ; label("APAP kidney:blood partition coefficient (unitless)")           # line 69
-    pl_apap        <- 0.687   ; label("APAP liver:blood partition coefficient (unitless)")            # line 70
-    pm_apap        <- 0.687   ; label("APAP muscle:blood partition coefficient (unitless)")           # line 71
-    pr_apap        <- 0.676   ; label("APAP rapidly-perfused tissue:blood partition coefficient (unitless)")     # line 73
-    ps_apap        <- 0.606   ; label("APAP slowly-perfused tissue:blood partition coefficient (unitless)")      # line 74
+    pc_fat_apap        <- 0.447   ; label("APAP fat:blood partition coefficient (unitless)")              # line 67
+    pc_kidney_apap        <- 0.711   ; label("APAP kidney:blood partition coefficient (unitless)")           # line 69
+    pc_liver_apap        <- 0.687   ; label("APAP liver:blood partition coefficient (unitless)")            # line 70
+    pc_muscle_apap        <- 0.687   ; label("APAP muscle:blood partition coefficient (unitless)")           # line 71
+    pc_rapidly_perfused_apap        <- 0.676   ; label("APAP rapidly-perfused tissue:blood partition coefficient (unitless)")     # line 73
+    pc_slowly_perfused_apap        <- 0.606   ; label("APAP slowly-perfused tissue:blood partition coefficient (unitless)")      # line 74
 
     # Tissue:blood partition coefficients for AS (sulfate).  PG_AS line 78 is omitted (gut not a state).
-    pf_as          <- 0.088   ; label("AS fat:blood partition coefficient (unitless)")                # line 77
-    pk_as          <- 0.261   ; label("AS kidney:blood partition coefficient (unitless)")             # line 79
-    pl_as          <- 0.203   ; label("AS liver:blood partition coefficient (unitless)")              # line 80
-    pm_as          <- 0.199   ; label("AS muscle:blood partition coefficient (unitless)")             # line 81
-    pr_as          <- 0.207   ; label("AS rapidly-perfused tissue:blood partition coefficient (unitless)")       # line 83
-    ps_as          <- 0.254   ; label("AS slowly-perfused tissue:blood partition coefficient (unitless)")        # line 84
+    pc_fat_as          <- 0.088   ; label("AS fat:blood partition coefficient (unitless)")                # line 77
+    pc_kidney_as          <- 0.261   ; label("AS kidney:blood partition coefficient (unitless)")             # line 79
+    pc_liver_as          <- 0.203   ; label("AS liver:blood partition coefficient (unitless)")              # line 80
+    pc_muscle_as          <- 0.199   ; label("AS muscle:blood partition coefficient (unitless)")             # line 81
+    pc_rapidly_perfused_as          <- 0.207   ; label("AS rapidly-perfused tissue:blood partition coefficient (unitless)")       # line 83
+    pc_slowly_perfused_as          <- 0.254   ; label("AS slowly-perfused tissue:blood partition coefficient (unitless)")        # line 84
 
     # Tissue:blood partition coefficients for AG (glucuronide).  PG_AG line 88 omitted.
     # NOTE: bundle line 91 has the linear value `PF_AG = 0.336` paired with a
@@ -268,12 +268,12 @@ Zurlinden_2016_paracetamol <- function() {
     # picks up via `PM_AG = exp(lnPM_AG)` ... unless the lnPM_AG override on
     # the same line is loaded; the order-of-execution is bundle-dependent).
     # Flagged in the vignette Errata.
-    pf_ag          <- 0.128   ; label("AG fat:blood partition coefficient (unitless)")                # line 87
-    pk_ag          <- 0.392   ; label("AG kidney:blood partition coefficient (unitless)")             # line 89
-    pl_ag          <- 0.321   ; label("AG liver:blood partition coefficient (unitless)")              # line 90
-    pm_ag          <- 0.336   ; label("AG muscle:blood partition coefficient; bundle .model line 91 is internally inconsistent -- see Errata (unitless)")  # line 91
-    pr_ag          <- 0.364   ; label("AG rapidly-perfused tissue:blood partition coefficient (unitless)")       # line 93
-    ps_ag          <- 0.351   ; label("AG slowly-perfused tissue:blood partition coefficient (unitless)")        # line 94
+    pc_fat_ag          <- 0.128   ; label("AG fat:blood partition coefficient (unitless)")                # line 87
+    pc_kidney_ag          <- 0.392   ; label("AG kidney:blood partition coefficient (unitless)")             # line 89
+    pc_liver_ag          <- 0.321   ; label("AG liver:blood partition coefficient (unitless)")              # line 90
+    pc_muscle_ag          <- 0.336   ; label("AG muscle:blood partition coefficient; bundle .model line 91 is internally inconsistent -- see Errata (unitless)")  # line 91
+    pc_rapidly_perfused_ag          <- 0.364   ; label("AG rapidly-perfused tissue:blood partition coefficient (unitless)")       # line 93
+    pc_slowly_perfused_ag          <- 0.351   ; label("AG slowly-perfused tissue:blood partition coefficient (unitless)")        # line 94
 
     # Molecular weights (g/mol) -- unit-conversion factors mcmol -> mcg
     mw_apap        <- 151.17  ; label("APAP molecular weight (g/mol)")                                # line 15
@@ -370,45 +370,45 @@ Zurlinden_2016_paracetamol <- function() {
     # ---------------------------------------------------------------------
     # APAP tissues
     CF_APAP  <- a_fat_apap / VF
-    CVF_APAP <- CF_APAP / pf_apap
+    CVF_APAP <- CF_APAP / pc_fat_apap
     CK_APAP  <- a_kidney_apap / VK
-    CVK_APAP <- CK_APAP / pk_apap
+    CVK_APAP <- CK_APAP / pc_kidney_apap
     CM_APAP  <- a_muscle_apap / VM
-    CVM_APAP <- CM_APAP / pm_apap
+    CVM_APAP <- CM_APAP / pc_muscle_apap
     CL_APAP  <- a_liver_apap / VL
-    CVL_APAP <- CL_APAP / pl_apap
+    CVL_APAP <- CL_APAP / pc_liver_apap
     CR_APAP  <- a_rapidly_perfused_apap / VR
-    CVR_APAP <- CR_APAP / pr_apap
+    CVR_APAP <- CR_APAP / pc_rapidly_perfused_apap
     CS_APAP  <- a_slowly_perfused_apap / VS
-    CVS_APAP <- CS_APAP / ps_apap
+    CVS_APAP <- CS_APAP / pc_slowly_perfused_apap
 
     # AS tissues
     CF_AS    <- a_fat_apaps / VF
-    CVF_AS   <- CF_AS / pf_as
+    CVF_AS   <- CF_AS / pc_fat_as
     CK_AS    <- a_kidney_apaps / VK
-    CVK_AS   <- CK_AS / pk_as
+    CVK_AS   <- CK_AS / pc_kidney_as
     CM_AS    <- a_muscle_apaps / VM
-    CVM_AS   <- CM_AS / pm_as
+    CVM_AS   <- CM_AS / pc_muscle_as
     CL_AS    <- a_liver_apaps / VL
-    CVL_AS   <- CL_AS / pl_as
+    CVL_AS   <- CL_AS / pc_liver_as
     CR_AS    <- a_rapidly_perfused_apaps / VR
-    CVR_AS   <- CR_AS / pr_as
+    CVR_AS   <- CR_AS / pc_rapidly_perfused_as
     CS_AS    <- a_slowly_perfused_apaps / VS
-    CVS_AS   <- CS_AS / ps_as
+    CVS_AS   <- CS_AS / pc_slowly_perfused_as
 
     # AG tissues
     CF_AG    <- a_fat_apapg / VF
-    CVF_AG   <- CF_AG / pf_ag
+    CVF_AG   <- CF_AG / pc_fat_ag
     CK_AG    <- a_kidney_apapg / VK
-    CVK_AG   <- CK_AG / pk_ag
+    CVK_AG   <- CK_AG / pc_kidney_ag
     CM_AG    <- a_muscle_apapg / VM
-    CVM_AG   <- CM_AG / pm_ag
+    CVM_AG   <- CM_AG / pc_muscle_ag
     CL_AG    <- a_liver_apapg / VL
-    CVL_AG   <- CL_AG / pl_ag
+    CVL_AG   <- CL_AG / pc_liver_ag
     CR_AG    <- a_rapidly_perfused_apapg / VR
-    CVR_AG   <- CR_AG / pr_ag
+    CVR_AG   <- CR_AG / pc_rapidly_perfused_ag
     CS_AG    <- a_slowly_perfused_apapg / VS
-    CVS_AG   <- CS_AG / ps_ag
+    CVS_AG   <- CS_AG / pc_slowly_perfused_ag
 
     # ---------------------------------------------------------------------
     # 7. Blood and plasma concentrations (mcmol/L). Bundle lines 712-722.

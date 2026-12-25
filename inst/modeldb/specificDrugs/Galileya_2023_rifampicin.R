@@ -202,9 +202,9 @@ Galileya_2023_rifampicin <- function() {
 
     # Hepatic physiology held constant at the values of a 70 kg adult male
     # (Table 3 footnote 2), scaled allometrically on weight.
-    lqh <- fixed(log(90))
+    lq_liver <- fixed(log(90))
     label("Hepatic blood flow at 70 kg (L/h)") # Table 3 'Hepatic blood flow-QH' 90 FIXED; control stream THETA(16) = 4.49980967 FIX = log(90)
-    lvh <- fixed(log(1))
+    lv_liver <- fixed(log(1))
     label("Liver compartment volume at 70 kg (L)") # Table 3 'Hepatic volume-VH' 1 FIXED; control stream THETA(18) = 0 FIX = log(1)
     lfu <- fixed(log(0.2))
     label("Fraction of rifampicin unbound in plasma (unitless)") # Table 3 'Fraction of unbound drug-Fu' 0.2 FIXED; control stream THETA(17) = -1.60943791 FIX = log(0.2)
@@ -302,8 +302,8 @@ Galileya_2023_rifampicin <- function() {
     clint_max <- exp(lclint_max + etalclint_max) * mat_cl * (WT / 14)^e_wt_cl *
       (1 + e_lopinavir_clint_max * CONMED_LOPINAVIR)
     vc <- exp(lvc) * (WT / 14)^e_wt_vc
-    qh <- exp(lqh) * (WT / 70)^e_wt_cl
-    vh <- exp(lvh) * (WT / 70)^e_wt_vc
+    q_liver <- exp(lq_liver) * (WT / 70)^e_wt_cl
+    v_liver <- exp(lv_liver) * (WT / 70)^e_wt_vc
     fu <- exp(lfu)
     km <- exp(lkm)
     ka <- exp(lka + iov_ka)
@@ -330,16 +330,16 @@ Galileya_2023_rifampicin <- function() {
     # EH = SAT_CL*FU/(SAT_CL*FU + QH); K20 = QH*EH/VH; K23 = QH*FH/VH;
     # K32 = QH/V.
     vmax <- clint_max * km
-    c_liver <- liver / vh
+    c_liver <- liver / v_liver
     clint <- 0
     if (c_liver > 0) {
       clint <- vmax / (c_liver + km)
     }
-    eh <- clint * fu / (clint * fu + qh)
+    eh <- clint * fu / (clint * fu + q_liver)
     fh <- 1 - eh
-    kliver_el <- qh * eh / vh
-    kliver_c <- qh * fh / vh
-    kc_liver <- qh / vc
+    kliver_el <- q_liver * eh / v_liver
+    kliver_c <- q_liver * fh / v_liver
+    kc_liver <- q_liver / vc
 
     d/dt(depot) <- trin - ka * depot
     d/dt(liver) <- ka * depot - kliver_el * liver - kliver_c * liver + kc_liver * central

@@ -141,7 +141,7 @@ Yamamoto_2017_methotrexate_rat_pbpk <- function() {
     v_sas <- fixed(180 / 1000);  label("Subarachnoid-space CSF volume (mL)")  # Table 3: 180 uL
     v_mv  <- fixed(60 / 1000);   label("Brain microvascular volume (mL)")  # Table 3: 60 uL
 
-    q_cbf <- fixed(1.2);    label("Cerebral blood flow (mL/min)")  # Table 3
+    q_brain <- fixed(1.2);    label("Cerebral blood flow (mL/min)")  # Table 3
     q_ecf <- fixed(0.0002); label("Brain extracellular-fluid bulk flow (mL/min)")  # Table 3
     q_csf <- fixed(0.0022); label("Cerebrospinal-fluid flow (mL/min)")  # Table 3
 
@@ -213,14 +213,14 @@ Yamamoto_2017_methotrexate_rat_pbpk <- function() {
     d/dt(central) <- -(cl / vc) * central -
       (q / vc) * central + (q / vp) * peripheral1 -
       (q2 / vc) * central + (q2 / vp2) * peripheral2 -
-      q_cbf * C_PL + q_cbf * C_MV
+      q_brain * C_PL + q_brain * C_MV
     d/dt(peripheral1) <- (q / vc) * central - (q / vp) * peripheral1
     d/dt(peripheral2) <- (q2 / vc) * central - (q2 / vp2) * peripheral2
 
     # ---- 6. CNS PBPK system (control stream $DES, DADT(4)-DADT(12)) ----
     # Brain microvasculature is the donor compartment for BOTH barriers and
     # receives the subarachnoid CSF back-flow, closing the CSF loop.
-    d/dt(brain_vascular) <- q_cbf * C_PL - q_cbf * C_MV -
+    d/dt(brain_vascular) <- q_brain * C_PL - q_brain * C_MV -
       Q_BBB_in * C_MV + Q_BBB_out * C_ECF -
       Q_BCSFB1_in * C_MV + Q_BCSFB1_out * C_LV -
       Q_BCSFB2_in * C_MV + Q_BCSFB2_out * C_TFV +

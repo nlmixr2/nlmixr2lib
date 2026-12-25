@@ -178,9 +178,9 @@ Krishnatry_2022_molibresib_platelets <- function() {
     label("Molibresib clearance CL/F at baseline enzyme amount (L/h)") # Krishnatry 2021 Table 3 CL/F 9.02 L/h
     lvc <- fixed(log(53.1))
     label("Molibresib central volume V1/F at 70 kg (L)") # Krishnatry 2021 Table 3 V1/F 53.1 L
-    lqh <- fixed(log(55.0))
+    lq_liver <- fixed(log(55.0))
     label("Liver plasma flow Qh (L/h)") # Krishnatry 2021 Table 3 Qh 55.0 L/h Fixed; Krishnatry 2022 Text S1 QH = EXP(4.007333)
-    lvh <- fixed(log(1.50))
+    lv_liver <- fixed(log(1.50))
     label("Liver volume Vh (L)") # Krishnatry 2021 Table 3 Vh 1.50 L Fixed; Krishnatry 2022 Text S1 VH = EXP(0.4054651)
     lq <- fixed(log(0.999))
     label("Molibresib intercompartmental clearance Q1 (L/h)") # Krishnatry 2021 Table 3 Q1 0.999 L/h
@@ -255,8 +255,8 @@ Krishnatry_2022_molibresib_platelets <- function() {
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc) * cov_wt_vc
-    qh <- exp(lqh)
-    vh <- exp(lvh)
+    q_liver <- exp(lq_liver)
+    v_liver <- exp(lv_liver)
     q <- exp(lq)
     vp <- exp(lvp)
     tlag <- exp(ltlag)
@@ -278,12 +278,12 @@ Krishnatry_2022_molibresib_platelets <- function() {
 
     # Liver model (Text S1 $DES): EH = CL*A(6)/QH, FH = 1 - EH. The 1E-9
     # numerical guard on the liver concentration is omitted.
-    ch <- liver / vh
-    eh <- cl * enzyme / qh
+    ch <- liver / v_liver
+    eh <- cl * enzyme / q_liver
     fh <- 1 - eh
-    k_liver_central <- qh * fh / vh
-    k_liver_transit1 <- qh * eh / vh
-    k_central_liver <- qh / vc
+    k_liver_central <- q_liver * fh / v_liver
+    k_liver_transit1 <- q_liver * eh / v_liver
+    k_central_liver <- q_liver / vc
 
     enzyme(0) <- 1
 

@@ -115,7 +115,7 @@ Kumta_2025_piperacillin <- function() {
     # and draws NO elimination arrow from the CSF box. Results: "a three-
     # compartment model without clearance from the CSF compartment".
     lqcsf <- log(0.00024); label("Inter-compartmental clearance central <-> CSF (L/h)")                           # Table 3: Q3 0.00024 L/h (%RSE 85.3); bootstrap median 0.00025 (95% CI 0.00013-0.00047)
-    lvcsf <- log(0.16);    label("CSF compartment volume (L)")                                                    # Table 3: V3 0.16 L (%RSE 80.2); bootstrap median 0.16 (95% CI 0.12-0.25)
+    lv_csf <- log(0.16);    label("CSF compartment volume (L)")                                                    # Table 3: V3 0.16 L (%RSE 80.2); bootstrap median 0.16 (95% CI 0.12-0.25)
 
     # ---- Between-subject variability ----
     # Methods: BSV used the exponential model theta_j = theta_p * exp(eta_j)
@@ -148,12 +148,12 @@ Kumta_2025_piperacillin <- function() {
     q    <- exp(lq)
     vp   <- exp(lvp)
     qcsf <- exp(lqcsf + etalqcsf)
-    vcsf <- exp(lvcsf)
+    v_csf <- exp(lv_csf)
 
     # Concentrations (mg/L). States are amounts in mg.
     Cc   <- central     / vc    # Fig. 1: Cc,   plasma concentration in the central compartment
     Cp   <- peripheral1 / vp    # Fig. 1: Cp,   concentration in the peripheral compartment
-    Ccsf <- csf         / vcsf  # Fig. 1: CCSF, concentration in CSF
+    Ccsf <- csf         / v_csf  # Fig. 1: CCSF, concentration in CSF
 
     # Kumta 2025 Fig. 1. Elimination (Cl/V1) leaves the central compartment
     # only; the central <-> peripheral leg is the symmetric pair Q/V1 and

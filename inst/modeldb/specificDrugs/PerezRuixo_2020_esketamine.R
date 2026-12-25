@@ -167,7 +167,7 @@ PerezRuixo_2020_esketamine <- function() {
     lvp            <- log(143);                label("Esketamine shallow peripheral volume of distribution Vp1 (L)")    # Table 3: Vp1 = 143 L
     lq2            <- log(37.6);               label("Esketamine inter-compartmental clearance Q2 to peripheral2 (L/h)")  # Table 3: Q2 = 37.6 L/h
     lvp2           <- log(417);                label("Esketamine deep peripheral volume of distribution Vp2 (L)")       # Table 3: Vp2 = 417 L
-    lqh            <- log(151);                label("Esketamine hepatic blood flow Qh (L/h)")                          # Table 3: Qh = 151 L/h
+    lq_liver            <- log(151);                label("Esketamine hepatic blood flow Qh (L/h)")                          # Table 3: Qh = 151 L/h
     e_age_qh       <- 2.19;                    label("Linear decrement of Qh per year of age above 60 (L/h/year)")      # Table 3: Age on Qh = -2.19 L/year (applied only for AGE > 60)
     lvh            <- log(101);                label("Esketamine hepato-portal volume of distribution Vh (L)")          # Table 3: Vh = 101 L
     lkel           <- log(1.11);               label("Esketamine hepatic elimination rate constant kel to other metabolites (1/h)")  # Table 3: kel = 1.11 L/h (table units typo; rate constants have units 1/h)
@@ -215,7 +215,7 @@ PerezRuixo_2020_esketamine <- function() {
     etalka_oral   ~ 1.009             # Table 3 omega(ka_po) = 132 CV%; same value as ka_sw (Table 3 row gives identical 132 CV%, 9.80 RSE)
     etalvc      ~ log(1 + 0.275^2)  # Table 3 omega(Vc) = 27.5 CV%
     etalvp      ~ 0.218             # Table 3 omega(Vp1) = 49.3 CV%; omega^2 = log(1 + 0.493^2) = 0.218
-    etalqh      ~ 0.0524            # Table 3 omega(Qh) = 23.2 CV%; omega^2 = log(1 + 0.232^2) = 0.0524
+    etalq_liver      ~ 0.0524            # Table 3 omega(Qh) = 23.2 CV%; omega^2 = log(1 + 0.232^2) = 0.0524
     etalvh      ~ 0.113             # Table 3 omega(Vh) = 34.6 CV%; omega^2 = log(1 + 0.346^2) = 0.113
     etalkel     ~ 0.892             # Table 3 omega(kel) = 120 CV%; omega^2 = log(1 + 1.2^2) = 0.892
     etalkmet    ~ 0.0862            # Table 3 omega(kmet) reported (Section 2.4) but Estimate column blank; placeholder CV = 30% used (omega^2 = log(1 + 0.30^2) = 0.0862) - see vignette Errata
@@ -261,7 +261,7 @@ PerezRuixo_2020_esketamine <- function() {
     Vp     <- exp(lvp     + etalvp)
     Q2     <- exp(lq2)
     Vp2    <- exp(lvp2)
-    Qh     <- (exp(lqh) - e_age_qh * max(0, AGE - 60)) * exp(etalqh)
+    Qh     <- (exp(lq_liver) - e_age_qh * max(0, AGE - 60)) * exp(etalq_liver)
     Vh     <- exp(lvh     + etalvh)
     kel    <- exp(lkel    + etalkel)  * (e_asian_kel ^ RACE_ASIAN)
     kmet   <- exp(lkmet   + etalkmet)

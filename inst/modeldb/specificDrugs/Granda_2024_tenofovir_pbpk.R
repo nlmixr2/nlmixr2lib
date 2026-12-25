@@ -219,7 +219,7 @@ Granda_2024_tenofovir_pbpk <- function() {
     label("Central (venous blood) volume of distribution (L)")  # Huang & Isoherranen 2020 MATLAB V_ven0 = 42 L
     fu_invitro <- fixed(1)
     label("Un-ionized fraction in the transwell donor chamber (unitless)")  # Huang & Isoherranen 2020 MATLAB In_vitro_unionization = 1 (framework default; not reported by Granda 2024, and provably immaterial here because the passive terms vanish)
-    clh <- fixed(0)
+    cl_hepatic <- fixed(0)
     label("Hepatic (non-renal) blood clearance (L/h)")  # Huang & Isoherranen 2020 MATLAB CLh = 0; Granda 2024 simulates renal clearance only
     clreabs_api <- fixed(0)
     label("Active apical reabsorption clearance (L/h)")  # Huang & Isoherranen 2020 MATLAB CL_api_reabs = 0; no active reabsorption reported for this compound
@@ -484,7 +484,7 @@ Granda_2024_tenofovir_pbpk <- function() {
     ## =====================================================================
     ## 8. Systemic compartment and bladder.
     ## =====================================================================
-    d/dt(central) <- qk * (c_cd5_blood - cb) - clh * cb / bpr
+    d/dt(central) <- qk * (c_cd5_blood - cb) - cl_hepatic * cb / bpr
     d/dt(urine)   <- q_urine * c_cd5_lumen
 
     ## =====================================================================

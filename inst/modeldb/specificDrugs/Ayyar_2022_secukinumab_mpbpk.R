@@ -96,7 +96,7 @@ Ayyar_2022_secukinumab_mpbpk <- function() {
     lvleaky <- fixed(log(4.368)); label("Leaky-tissue ISF volume V2 (L)") # DataSheet2 THETA(9) V2 = 4.368 FIX; Table 2 prints 4.37 (rounded)
     lvskin <- fixed(log(1.81)); label("Skin ISF volume Vs (L)") # Table 2: Vs, skin = 1.81 L (fixed)
     lvmuscle <- fixed(log(6.3)); label("Muscle ISF volume V1 (L)") # Table 2: V1, muscle = 6.3 L (fixed)
-    lvlymph <- fixed(log(2.6)); label("Lymph volume VL (L)") # Table 2: VL, lymph = 2.6 L (fixed)
+    lv_lymph <- fixed(log(2.6)); label("Lymph volume VL (L)") # Table 2: VL, lymph = 2.6 L (fixed)
 
     # ---- Vascular and lymphatic reflection coefficients (Table 2) ----
     sigma_skin <- 0.630; label("Vascular reflection coefficient for skin sigma_s (unitless)") # Table 2: sigma_s, skin = 0.630 (RSE 7.0%)
@@ -149,7 +149,7 @@ Ayyar_2022_secukinumab_mpbpk <- function() {
     vleaky <- exp(lvleaky)
     vskin <- exp(lvskin)
     vmuscle <- exp(lvmuscle)
-    vlymph <- exp(lvlymph)
+    v_lymph <- exp(lv_lymph)
 
     kdeg <- exp(lkdeg)
     kdeg_skin <- exp(lkdeg_skin)
@@ -170,7 +170,7 @@ Ayyar_2022_secukinumab_mpbpk <- function() {
     cmuscle <- is_muscle / vmuscle
     cleaky <- leaky / vleaky
     cskin <- is_skin / vskin
-    clymph <- lymph / vlymph
+    clymph <- lymph / v_lymph
 
     # Quasi-equilibrium free drug (Supplementary Eq. 9-10). Written in the
     # algebraically identical form that avoids cancellation in each sign branch

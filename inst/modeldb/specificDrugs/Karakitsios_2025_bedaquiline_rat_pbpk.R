@@ -99,7 +99,7 @@ Karakitsios_2025_bedaquiline_rat_pbpk <- function() {
     # =====================================================================
     # 3. Species-related lung physiology for the rat (Table S3).
     # =====================================================================
-    qlung       <- fixed(4800)   ; label("Lung blood flow rate Qlung (mL/h)")                    # Table S3 rat blood flow rate = 4800 mL/h
+    q_lung       <- fixed(4800)   ; label("Lung blood flow rate Qlung (mL/h)")                    # Table S3 rat blood flow rate = 4800 mL/h
     sa_cells    <- fixed(3900)   ; label("Surface area of lung cells SAcells (cm^2)")            # Table S3 rat surface area lung cells = 3900 cm^2
     v_pb        <- fixed(0.314)  ; label("Volume of pulmonary blood VPB (mL)")                   # Table S3 rat volume of pulmonary blood = 0.314 mL
     v_ew        <- fixed(0.103)  ; label("Volume of lung extracellular water VEW (mL)")          # Table S3 rat volume of EW = 0.103 mL
@@ -190,7 +190,7 @@ Karakitsios_2025_bedaquiline_rat_pbpk <- function() {
     f(depot) <- exp(lfdepot)
 
     # 5. Healthy/uninvolved lung -- equations (S1) and (S4).
-    d/dt(lung_ew) <- (qlung * cblood - (qlung / fu_ew) * (lung_ew / kewb) - jperm) / v_ew_eff
+    d/dt(lung_ew) <- (q_lung * cblood - (q_lung / fu_ew) * (lung_ew / kewb) - jperm) / v_ew_eff
     d/dt(lung_iw) <- jperm / v_iw_eff
 
     # 6. Observations.

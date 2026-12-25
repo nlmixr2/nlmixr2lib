@@ -87,11 +87,11 @@ Zhu_2023_pfos_human_oral_pbpk <- function() {
     # scale. Free, KbileC and PRest are the human-recalibrated values
     # (Table S10); the remaining PFOS chemical parameters are the mouse oral
     # set (Table S7); physiology is the human set (Table S9).
-    lpl    <- fixed(log(5.31))    ; label("Liver:plasma partition coefficient (unitless)")   # Table S7 PFOS mouse oral 5.31 (retained)
-    lpk    <- fixed(log(8.70e-2)) ; label("Kidney:plasma partition coefficient (unitless)")   # Table S7 PFOS mouse oral 8.70E-2 (retained)
-    lplung <- fixed(log(0.74))    ; label("Lung:plasma partition coefficient (unitless)")     # Table S7 PFOS mouse oral 0.74 (retained)
+    lkp_liver    <- fixed(log(5.31))    ; label("Liver:plasma partition coefficient (unitless)")   # Table S7 PFOS mouse oral 5.31 (retained)
+    lkp_kidney    <- fixed(log(8.70e-2)) ; label("Kidney:plasma partition coefficient (unitless)")   # Table S7 PFOS mouse oral 8.70E-2 (retained)
+    lkp_lung <- fixed(log(0.74))    ; label("Lung:plasma partition coefficient (unitless)")     # Table S7 PFOS mouse oral 0.74 (retained)
     lpder  <- fixed(log(0.27))    ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Table S7 PFOS mouse oral 0.27 (retained)
-    lprest <- fixed(log(0.00814)) ; label("Rest-of-body:plasma partition coefficient (unitless)")   # Table S10 human PRest 0.00814
+    lkp_rest <- fixed(log(0.00814)) ; label("Rest-of-body:plasma partition coefficient (unitless)")   # Table S10 human PRest 0.00814
 
     free    <- fixed(1.46e-5) ; label("Free fraction of PFOS in plasma (unitless)")           # Table S10 human Free 1.46E-5
     kbile  <- fixed(2.74e-4) ; label("Biliary elimination rate constant (1/h/g^-0.25)")      # Table S10 human KbileC 2.74E-4
@@ -144,11 +144,11 @@ Zhu_2023_pfos_human_oral_pbpk <- function() {
     Kbile  <- kbile * bw^(-0.25)
     Kurine <- kurinec * bw^(-0.25)
     Tm     <- tmc * bw^0.75
-    PL    <- exp(lpl)
-    PK    <- exp(lpk)
-    PLung <- exp(lplung)
+    PL    <- exp(lkp_liver)
+    PK    <- exp(lkp_kidney)
+    PLung <- exp(lkp_lung)
     PDer  <- exp(lpder)
-    PRest <- exp(lprest)
+    PRest <- exp(lkp_rest)
 
     CA     <- plasma / (VPlas * free)
     Cliver <- liver / VL

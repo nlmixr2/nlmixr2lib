@@ -715,7 +715,7 @@ substituting a reverse-engineered number would not be traceable to any printed
 source. Users who want the paper's reported ratio can override the parameter:
 
 ```{r e2-demo, eval = FALSE}
-mod_art |> rxode2::ini(lkp_lung = log(3.34))
+mod_art |> rxode2::ini(lpc_lung = log(3.34))
 ```
 
 **E3 -- the absolute exposures in Table 3 are not dose-proportional and are not

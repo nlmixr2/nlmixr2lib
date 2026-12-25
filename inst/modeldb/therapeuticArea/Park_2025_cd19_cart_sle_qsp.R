@@ -343,9 +343,9 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     label("Association rate constant of the FMC63 CAR for CD19 (1/M/s)")                       # Park 2025 Table 1 reference 25 (Kon_orig)
     koff_car <- fixed(0.0000681)
     label("Dissociation rate constant of the FMC63 CAR from CD19 (1/s)")                       # Park 2025 Table 1 reference 25 (Koff_orig)
-    vb_ref <- fixed(5)
+    v_blood_ref <- fixed(5)
     label("Peripheral blood volume at the 70 kg reference weight (L)")                         # Park 2025 Table 1 reference 22 (Vb)
-    vbm_ref <- fixed(1.6)
+    v_bone_marrow_ref <- fixed(1.6)
     label("Bone marrow volume at the 70 kg reference weight (L)")                              # Park 2025 Table 1 reference 22 (Vt)
     ratio_kexp <- fixed(1.12)
     label("Ratio of the CD8+ to CD4+ maximum expansion rate constants (unitless)")             # Appendix S2 (Kexp2_max = Kexp1_max/1.12), from Salem 2023 as cited in Methods 2.4
@@ -498,8 +498,8 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     koff <- koff_car * 60 * 60 * 24           # 1/s -> 1/day
 
     # Allometric volumes (Park 2025 Table 1)
-    vb <- vb_ref * (WT / 70)                # peripheral blood volume, L
-    vbm <- vbm_ref * (WT / 70)              # bone marrow volume, L
+    vb <- v_blood_ref * (WT / 70)                # peripheral blood volume, L
+    vbm <- v_bone_marrow_ref * (WT / 70)              # bone marrow volume, L
     vu <- WT * 24 / 100                     # daily urine volume, dL/day (1 cc/kg/h)
 
     # -------------------------------------------------------------------

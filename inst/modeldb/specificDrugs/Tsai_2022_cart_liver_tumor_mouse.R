@@ -103,9 +103,9 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     label("Venous blood volume; V_vb (mL)") # Table S3 V_vb = 0.8585 mL
     l_lung <- fixed(0.746)
     label("Lung lymph flow; L_Lungs (mL/h)") # Table S3 L_Lungs = 0.746 mL/hr
-    vv_lung <- fixed(0.0536)
+    v_lung_vascular <- fixed(0.0536)
     label("Lung vascular volume; Vv_Lungs (mL)") # Table S3 Vv_Lungs = 0.0536 mL
-    vi_lung <- fixed(0.0384)
+    v_lung_interstitial <- fixed(0.0384)
     label("Lung interstitial volume; Vi_Lungs (mL)") # Table S3 Vi_Lungs = 0.0384 mL
     j_lung <- fixed(1843)
     label("CAR T transmigration rate constant into lung interstitium; J_Lungs (1/h)") # Table S3 J_Lungs = 1843 1/hr (Khot 2019)
@@ -123,9 +123,9 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     label("Hepatic artery blood flow into the liver; Q_Liver, HA (mL/h)") # Table S3 Q_Liver,HA = 18.7 mL/hr
     l_liver <- fixed(0.1874)
     label("Total liver lymph flow; L_total, Liver (mL/h)") # Table S3 L_total,Liver = 0.1874 mL/hr
-    vv_liver <- fixed(0.298)
+    v_liver_vascular <- fixed(0.298)
     label("Liver vascular volume; Vv_Liver (mL)") # Table S3 Vv_Liver = 0.298 mL
-    vi_liver <- fixed(0.385)
+    v_liver_interstitial <- fixed(0.385)
     label("Liver interstitial volume; Vi_Liver (mL)") # Table S3 Vi_Liver = 0.385 mL
     j_liver <- fixed(126.9)
     label("CAR T transmigration rate constant into liver interstitium; J_Liver (1/h)") # Table S3 J_Liver = 126.9 1/hr (Khot 2019)
@@ -135,9 +135,9 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     label("Blood flow into the GI tract; Q_GI (mL/h)") # Table S3 Q_GI = 137 mL/hr
     l_gi <- fixed(0.1508)
     label("GI tract lymph flow; L_GI (mL/h)") # Table S3 L_GI = 0.1508 mL/hr
-    vv_gi <- fixed(0.03019)
+    v_gut_vascular <- fixed(0.03019)
     label("GI tract vascular volume; Vv_GI (mL)") # Table S3 Vv_GI = 0.03019 mL
-    vi_gi <- fixed(0.1815)
+    v_gut_interstitial <- fixed(0.1815)
     label("GI tract interstitial volume; Vi_GI (mL)") # Table S3 Vi_GI = 0.1815 mL
     j_gi <- fixed(18.1)
     label("CAR T transmigration rate constant into GI interstitium; J_GI (1/h)") # Table S3 J_GI = 18.1 1/hr (Khot 2019)
@@ -145,9 +145,9 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     label("Blood flow into the spleen; Q_Spleen (mL/h)") # Table S3 Q_Spleen = 14.88 mL/hr
     l_spleen <- fixed(0.01636)
     label("Spleen lymph flow; L_Spleen (mL/h)") # Table S3 L_Spleen = 0.01636 mL/hr
-    vv_spleen <- fixed(0.028)
+    v_spleen_vascular <- fixed(0.028)
     label("Spleen vascular volume; Vv_Spleen (mL)") # Table S3 Vv_Spleen = 0.028 mL
-    vi_spleen <- fixed(0.0254)
+    v_spleen_interstitial <- fixed(0.0254)
     label("Spleen interstitial volume; Vi_Spleen (mL)") # Table S3 Vi_Spleen = 0.0254 mL
     j_spleen <- fixed(114)
     label("CAR T transmigration rate constant into spleen interstitium; J_Spleen (1/h)") # Table S3 J_Spleen = 114 1/hr (Khot 2019)
@@ -161,9 +161,9 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     label("Blood flow into other tissues; Q_ot (mL/h)") # Table S3 Q_ot = 507.42 mL/hr
     l_other <- fixed(0.549)
     label("Lymph flow of other tissues; L_ot (mL/h)") # Table S3 L_ot = 0.549 mL/hr
-    vv_other <- fixed(1.076)
+    v_other_vascular <- fixed(1.076)
     label("Vascular volume of other tissues; Vv_ot (mL)") # Table S3 Vv_ot = 1.076 mL
-    vi_other <- fixed(4.278)
+    v_other_interstitial <- fixed(4.278)
     label("Interstitial volume of other tissues; Vi_ot (mL)") # Table S3 Vi_ot = 4.278 mL
     j_other <- fixed(16.7)
     label("CAR T transmigration rate constant into other tissues; J_ot (1/h)") # Table S3 J_ot = 16.7 1/hr derived by Eq. 1 (used for Figs. 7-8); the fitted alternative is 94.3 1/hr (RSE 20.0), used for Figs. S5, S6, S8
@@ -236,16 +236,16 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
 
     c_arterial <- a_arterial / v_arterial
     c_venous <- a_venous / v_venous
-    c_lung_vas <- vp_lung / vv_lung
-    c_lung_int <- is_lung / vi_lung
-    c_liver_vas <- vp_liver / vv_liver
-    c_liver_int <- is_liver / vi_liver
-    c_gi_vas <- vp_gut / vv_gi
-    c_gi_int <- is_gut / vi_gi
-    c_spleen_vas <- vp_spleen / vv_spleen
-    c_spleen_int <- is_spleen / vi_spleen
-    c_other_vas <- vp_other / vv_other
-    c_other_int <- is_other / vi_other
+    c_lung_vas <- vp_lung / v_lung_vascular
+    c_lung_int <- is_lung / v_lung_interstitial
+    c_liver_vas <- vp_liver / v_liver_vascular
+    c_liver_int <- is_liver / v_liver_interstitial
+    c_gi_vas <- vp_gut / v_gut_vascular
+    c_gi_int <- is_gut / v_gut_interstitial
+    c_spleen_vas <- vp_spleen / v_spleen_vascular
+    c_spleen_int <- is_spleen / v_spleen_interstitial
+    c_other_vas <- vp_other / v_other_vascular
+    c_other_int <- is_other / v_other_interstitial
     c_lnode <- lnode / v_lnode
     c_tumor_vas <- vp_tumor / vv_tumor
     c_tumor_int <- is_tumor / vi_tumor

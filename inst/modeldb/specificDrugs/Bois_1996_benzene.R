@@ -137,15 +137,15 @@ Bois_1996_benzene <- function() {
 
     lpba <- log(9.65)
     label("Blood/air partition coefficient (unitless)") # Table 2 Pba exp(mu) = 9.65
-    lpwp <- log(1.0)
+    lpc_rapidly_perfused <- log(1.0)
     label("Well-perfused tissue/blood partition coefficient (unitless)") # Table 2 Pwp exp(mu) = 1.0
-    lppp <- log(1.7)
+    lpc_slowly_perfused <- log(1.7)
     label("Poorly perfused tissue/blood partition coefficient (unitless)") # Table 2 Ppp exp(mu) = 1.7
-    lpf <- log(19)
+    lpc_fat <- log(19)
     label("Fat/blood partition coefficient (unitless)") # Table 2 Pf exp(mu) = 19
-    lpbm <- log(7.67)
+    lpc_bone_marrow <- log(7.67)
     label("Bone marrow/blood partition coefficient (unitless)") # Table 2 Pbm exp(mu) = 7.67
-    lpl <- log(1.8)
+    lpc_liver <- log(1.8)
     label("Liver/blood partition coefficient (unitless)") # Table 2 Pl exp(mu) = 1.8
 
     lscvmaxl <- log(5.8)
@@ -179,11 +179,11 @@ Bois_1996_benzene <- function() {
     etalscvbm ~ 0.002380 # Table 2 Vbm exp(Sigma) = 1.05
     etalscvl ~ 0.002380 # Table 2 Vl exp(Sigma) = 1.05
     etalpba ~ 0.017168 # Table 2 Pba exp(Sigma) = 1.14
-    etalpwp ~ 0.017168 # Table 2 Pwp exp(Sigma) = 1.14
-    etalppp ~ 0.017168 # Table 2 Ppp exp(Sigma) = 1.14
-    etalpf ~ 0.017168 # Table 2 Pf exp(Sigma) = 1.14
-    etalpbm ~ 0.017168 # Table 2 Pbm exp(Sigma) = 1.14
-    etalpl ~ 0.017168 # Table 2 Pl exp(Sigma) = 1.14
+    etalpc_rapidly_perfused ~ 0.017168 # Table 2 Pwp exp(Sigma) = 1.14
+    etalpc_slowly_perfused ~ 0.017168 # Table 2 Ppp exp(Sigma) = 1.14
+    etalpc_fat ~ 0.017168 # Table 2 Pf exp(Sigma) = 1.14
+    etalpc_bone_marrow ~ 0.017168 # Table 2 Pbm exp(Sigma) = 1.14
+    etalpc_liver ~ 0.017168 # Table 2 Pl exp(Sigma) = 1.14
     etalscvmaxl ~ 0.118054 # Table 2 Vmaxl exp(Sigma) = 1.41
     etalscvmaxbm ~ 0.118054 # Table 2 Vmaxbm exp(Sigma) = 1.41
     etalrkml ~ 0.108441 # Table 2 Kml exp(Sigma) = 1.39
@@ -226,11 +226,11 @@ Bois_1996_benzene <- function() {
     scvbm <- exp(lscvbm + etalscvbm)
     scvl <- exp(lscvl + etalscvl)
     pba <- exp(lpba + etalpba)
-    pwp <- exp(lpwp + etalpwp)
-    ppp <- exp(lppp + etalppp)
-    pf <- exp(lpf + etalpf)
-    pbm <- exp(lpbm + etalpbm)
-    pl <- exp(lpl + etalpl)
+    pc_rapidly_perfused <- exp(lpc_rapidly_perfused + etalpc_rapidly_perfused)
+    pc_slowly_perfused <- exp(lpc_slowly_perfused + etalpc_slowly_perfused)
+    pc_fat <- exp(lpc_fat + etalpc_fat)
+    pc_bone_marrow <- exp(lpc_bone_marrow + etalpc_bone_marrow)
+    pc_liver <- exp(lpc_liver + etalpc_liver)
     scvmaxl <- exp(lscvmaxl + etalscvmaxl)
     scvmaxbm <- exp(lscvmaxbm + etalscvmaxbm)
     rkml <- exp(lrkml + etalrkml)
@@ -281,8 +281,8 @@ Bois_1996_benzene <- function() {
     # ================================================================
     Cinh <- cexp * (t < texp)
     venflux <-
-      Fpp * Cpp / ppp + Fwp * Cwp / pwp + Ffat * Cfat / pf +
-      Fbm * Cbm / pbm + Fliv * Cliv / pl
+      Fpp * Cpp / pc_slowly_perfused + Fwp * Cwp / pc_rapidly_perfused + Ffat * Cfat / pc_fat +
+      Fbm * Cbm / pc_bone_marrow + Fliv * Cliv / pc_liver
     Cart <- (venflux + Qalv * Cinh) / (Qc + Qalv / pba)
     Cven <- venflux / Qc
 
@@ -293,11 +293,11 @@ Bois_1996_benzene <- function() {
     # ================================================================
     # 4. Tissue ODEs (flow-limited); liver and bone marrow metabolize.
     # ================================================================
-    d / dt(Cpp) <- Fpp / Vpp * (Cart - Cpp / ppp)
-    d / dt(Cwp) <- Fwp / Vwp * (Cart - Cwp / pwp)
-    d / dt(Cfat) <- Ffat / Vfat * (Cart - Cfat / pf)
-    d / dt(Cbm) <- Fbm / Vbm * (Cart - Cbm / pbm) - metabBM
-    d / dt(Cliv) <- Fliv / Vliv * (Cart - Cliv / pl) - metabL
+    d / dt(Cpp) <- Fpp / Vpp * (Cart - Cpp / pc_slowly_perfused)
+    d / dt(Cwp) <- Fwp / Vwp * (Cart - Cwp / pc_rapidly_perfused)
+    d / dt(Cfat) <- Ffat / Vfat * (Cart - Cfat / pc_fat)
+    d / dt(Cbm) <- Fbm / Vbm * (Cart - Cbm / pc_bone_marrow) - metabBM
+    d / dt(Cliv) <- Fliv / Vliv * (Cart - Cliv / pc_liver) - metabL
 
     # ================================================================
     # 5. Phenolic-metabolite pool and cumulative amounts. The pool gains

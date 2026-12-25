@@ -208,7 +208,7 @@ Gausi_2021_isoniazid <- function() {
     # entering the well-stirred equations is 37.4 L/h for the typical
     # individual, scaled by fat-free mass, and their CLh, Eh and Fh columns
     # reproduce only with 37.4 (see the vignette).
-    lqh <- fixed(log(37.4))
+    lq_liver <- fixed(log(37.4))
     label("Hepatic plasma flow at FFM 39 kg (L/h)")                                           # Table S2 footnote 'liver hepatic plasma flow (Qh) 37.4 L/h' (Table 2 'QH, L/hour' 90 FIXED is blood flow)
     fu <- fixed(0.95)
     label("Unbound fraction of isoniazid in plasma (fraction)")                               # Table 2 'fu, %' 95 FIXED; Methods 'fixed to ... 95%'
@@ -249,7 +249,7 @@ Gausi_2021_isoniazid <- function() {
     vc <- exp(lvc) * (WT / 67)^e_wt_vc
     vp <- exp(lvp) * (WT / 67)^e_wt_vc
     q <- exp(lq) * (FFM / 39)^e_ffm_cl
-    qh <- exp(lqh) * (FFM / 39)^e_ffm_cl
+    q_liver <- exp(lq_liver) * (FFM / 39)^e_ffm_cl
     ka <- exp(lka + etaiov_lka)
     mtt <- exp(lmtt + etaiov_lmtt)
     ntr <- exp(lntr)
@@ -260,9 +260,9 @@ Gausi_2021_isoniazid <- function() {
     # central compartment) and systemic drug is cleared at clh = qh * eh.
     # The liver has no volume of its own, as in the same group's isoniazid
     # models (Kengo_2024_isoniazid.R, Calderin_2025_isoniazid.R).
-    eh <- (clint * fu) / (clint * fu + qh)
+    eh <- (clint * fu) / (clint * fu + q_liver)
     fh <- 1 - eh
-    clh <- qh * eh
+    clh <- q_liver * eh
     kel <- clh / vc
     k12 <- q / vc
     k21 <- q / vp

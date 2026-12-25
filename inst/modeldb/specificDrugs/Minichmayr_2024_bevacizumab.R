@@ -98,7 +98,7 @@ Minichmayr_2024_bevacizumab <- function() {
 
     # ---- CSF pharmacokinetics ----
     # VCSF fixed to 150 mL / 70 kg with linear weight scaling (Table 1 footnote a).
-    lvcsf <- fixed(log(0.15)); label("CSF volume for a 70 kg patient (L)") # Table 1: VCSF = 150 mL x (TBW/70)
+    lv_csf <- fixed(log(0.15)); label("CSF volume for a 70 kg patient (L)") # Table 1: VCSF = 150 mL x (TBW/70)
     # Uptake factor UPTK = steady-state CSF:serum concentration ratio. Table 1
     # prints 0.158 without a unit; it is a PERCENTAGE: Results report the
     # sensitivity rerun as 'UPTK 0.0016', and the observed CSF concentrations
@@ -139,7 +139,7 @@ Minichmayr_2024_bevacizumab <- function() {
     vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
 
     # CSF compartment (Table 1 footnotes a and b; Results).
-    vcsf <- exp(lvcsf) * (WT / 70)
+    v_csf <- exp(lv_csf) * (WT / 70)
     # Cardiac output CO = 15,000 mL/h x TBW^0.74 (15 L/h x TBW^0.74); 12% of CO
     # goes to the brain, and (1 - Hct) converts blood flow to plasma flow.
     qc <- 15 * WT^0.74
@@ -147,7 +147,7 @@ Minichmayr_2024_bevacizumab <- function() {
     kp_csf <- exp(lkp_csf + etalkp_csf)
 
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
 
     # Fig. 1: central exchanges with the peripheral compartment (Q) and with
     # the CSF compartment (QCSF), with uptake into the CSF scaled by UPTK so

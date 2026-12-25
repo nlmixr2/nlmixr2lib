@@ -182,11 +182,11 @@ Aoki_2024_bosentan_pbpk <- function() {
     label("Skin volume (L)")                                                             # s004.r parameter block: Vs=8.69
     lv_adipose <- fixed(log(11.1))
     label("Adipose volume (L)")                                                          # s004.r parameter block: Va=11.1
-    lk_muscle <- fixed(log(0.119))
+    lkp_muscle <- fixed(log(0.119))
     label("Muscle-to-plasma partition coefficient (unitless)")                           # s004.r parameter block: Kpm=0.119
-    lk_skin <- fixed(log(0.483))
+    lkp_skin <- fixed(log(0.483))
     label("Skin-to-plasma partition coefficient (unitless)")                             # s004.r parameter block: Kps=0.483
-    lk_adipose <- fixed(log(0.121))
+    lkp_adipose <- fixed(log(0.121))
     label("Adipose-to-plasma partition coefficient (unitless)")                          # s004.r parameter block: Kpa=0.121
     fu_b <- fixed(0.033)
     label("Unbound fraction in plasma (unitless)")                                       # s004.r parameter block: fb=0.033
@@ -233,9 +233,9 @@ Aoki_2024_bosentan_pbpk <- function() {
     v_muscle <- exp(lv_muscle)
     v_skin <- exp(lv_skin)
     v_adipose <- exp(lv_adipose)
-    k_muscle <- exp(lk_muscle)
-    k_skin <- exp(lk_skin)
-    k_adipose <- exp(lk_adipose)
+    kp_muscle <- exp(lkp_muscle)
+    kp_skin <- exp(lkp_skin)
+    kp_adipose <- exp(lkp_adipose)
 
     # 2. Derived terms.
     #    The liver is split into five equal tandem sub-compartments, so
@@ -277,9 +277,9 @@ Aoki_2024_bosentan_pbpk <- function() {
     #    TMDD binding terms.
     d/dt(central) <- (q_liver * is_liver5 - q_liver * central -
       cl_renal * central -
-      q_muscle * (central - muscle / k_muscle) -
-      q_skin * (central - skin / k_skin) -
-      q_adipose * (central - adipose / k_adipose) +
+      q_muscle * (central - muscle / kp_muscle) -
+      q_skin * (central - skin / kp_skin) -
+      q_adipose * (central - adipose / kp_adipose) +
       unbind - bind) / vc
 
     #    Hepatic extracellular (sinusoidal) tandem chain. Sub-compartment
@@ -311,9 +311,9 @@ Aoki_2024_bosentan_pbpk <- function() {
       fdisp * cl_met * fu_liver * int_liver5) / (fdisp * v_liver)
 
     #    Perfusion-limited, well-stirred peripheral tissues.
-    d/dt(muscle) <- q_muscle * (central - muscle / k_muscle) / v_muscle
-    d/dt(skin) <- q_skin * (central - skin / k_skin) / v_skin
-    d/dt(adipose) <- q_adipose * (central - adipose / k_adipose) / v_adipose
+    d/dt(muscle) <- q_muscle * (central - muscle / kp_muscle) / v_muscle
+    d/dt(skin) <- q_skin * (central - skin / kp_skin) / v_skin
+    d/dt(adipose) <- q_adipose * (central - adipose / kp_adipose) / v_adipose
 
     #    TMDD layer in plasma (amounts, umol).
     d/dt(target) <- unbind - bind

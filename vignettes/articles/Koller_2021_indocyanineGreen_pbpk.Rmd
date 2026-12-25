@@ -774,7 +774,7 @@ the systemic clearance, `Dose / AUCinf`.
   rest-of-body remainder.
 
 ```{r fv-errata}
-mod_table2 <- mod |> rxode2::ini(fvgi = 0.0171, fvlu = 0.0297)
+mod_table2 <- mod |> rxode2::ini(fvol_gut = 0.0171, fvol_lung = 0.0297)
 fv_par <- bind_rows(
   solve_icg(mod, make_bolus_events(cirr_design)) |> mutate(variant = "archive"),
   solve_icg(mod_table2, make_bolus_events(cirr_design)) |>

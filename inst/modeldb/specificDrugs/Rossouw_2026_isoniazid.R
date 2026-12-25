@@ -204,7 +204,7 @@ Rossouw_2026_isoniazid <- function() {
     label("First-order absorption rate constant (1/h)") # Table 3 ka = 3.14 1/h (2.55-5.16); control stream THETA(4)
     lfdepot <- fixed(log(1))
     label("Prehepatic oral bioavailability without metformin (unitless)") # Table 3 bioavailability = 1 fixed; control stream THETA(5) = 1 FIX
-    lqh <- fixed(log(90))
+    lq_liver <- fixed(log(90))
     label("Hepatic plasma flow at the reference fat-free mass of 56.1 kg (L/h)") # Methods 'Qh fixed to 90 L/h for a standard 70 kg male'; control stream THETA(11) = 90 FIX with (FFM/56.1)^0.75; Table 3 76.3 L/h fixed at 45 kg
     fu <- fixed(0.95)
     label("Fraction of isoniazid unbound in plasma (unitless)") # Methods 'unbound fraction at 95%'; control stream THETA(12) = 0.95 FIX
@@ -246,16 +246,16 @@ Rossouw_2026_isoniazid <- function() {
     vc <- exp(lvc) * (FFM / 45)^e_ffm_vc
     vp <- exp(lvp) * (FFM / 45)^e_ffm_vc
     q <- exp(lq) * (FFM / 45)^e_ffm_cl
-    qh <- exp(lqh) * (FFM / 56.1)^e_ffm_cl
+    q_liver <- exp(lq_liver) * (FFM / 56.1)^e_ffm_cl
     ka <- exp(lka + iov_ka)
     fdepot <- exp(lfdepot + iov_fdepot) *
       (1 + e_conmed_metformin_fdepot * CONMED_METFORMIN)
 
     # Well-stirred liver without a liver compartment (control stream $PK):
     # EH = CLINT*FU/(CLINT*FU + QH); FH = 1 - EH; K = QH*EH/V; F1 = FH*BIO.
-    eh <- clint * fu / (clint * fu + qh)
+    eh <- clint * fu / (clint * fu + q_liver)
     fh <- 1 - eh
-    kel <- qh * eh / vc
+    kel <- q_liver * eh / vc
     k12 <- q / vc
     k21 <- q / vp
 

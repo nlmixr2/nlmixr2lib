@@ -109,7 +109,7 @@ Saleh_2023_topotecan_mouse_pbpk <- function() {
     # Brain phospholipid (cell membrane) volume = 0.05 x total brain volume
     v_bcm <- fixed(0.05 * 360 / 1000); label("Brain phospholipid volume (mL)")  # Table III: 0.05 volume fraction x 360 uL total brain
 
-    q_cbf <- fixed(0.46134);   label("Cerebral blood flow (mL/min)")  # Table III
+    q_brain <- fixed(0.46134);   label("Cerebral blood flow (mL/min)")  # Table III
     q_ecf <- fixed(0.0003744); label("Brain ECF bulk flow (mL/min)")  # Table III
     q_csf <- fixed(0.000343);  label("CSF flow (mL/min)")  # Table III
 
@@ -185,18 +185,18 @@ Saleh_2023_topotecan_mouse_pbpk <- function() {
     # ---- 5. Asymmetry factors (back-solved from Kp,uu) ----
     # Closed forms from the Saleh 2021 supplementary equations, solved for the
     # efflux factor with the influx factor fixed at 1 (valid when Kp,uu < 1).
-    AF_BBB_ef <- -(kpuu_ecf * q_cbf * q_ecf +
+    AF_BBB_ef <- -(kpuu_ecf * q_brain * q_ecf +
                    kpuu_cm * q_csf * (af_in * PHF_MV * Qt_BBB + Qp_BBB) +
-                   q_cbf * (kpuu_ecf * Qp_BBB - af_in * PHF_MV * Qt_BBB - Qp_BBB)) /
-                 (kpuu_ecf * PHF_ECF * Qt_BBB * q_cbf)
-    AF_LV_ef <- (kpuu_ecf * q_cbf * q_ecf -
-                 q_csf * (kpuu_cm * (af_in * PHF_MV * Qt_BCSFB + Qp_BCSFB) + kpuu_lv * q_cbf) +
-                 q_cbf * (-kpuu_lv * Qp_BCSFB + af_in * PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
-               (kpuu_lv * PHF_CSF * Qt_BCSFB * q_cbf)
-    AF_TFV_ef <- (q_csf * (q_cbf * (kpuu_lv - kpuu_cm) -
+                   q_brain * (kpuu_ecf * Qp_BBB - af_in * PHF_MV * Qt_BBB - Qp_BBB)) /
+                 (kpuu_ecf * PHF_ECF * Qt_BBB * q_brain)
+    AF_LV_ef <- (kpuu_ecf * q_brain * q_ecf -
+                 q_csf * (kpuu_cm * (af_in * PHF_MV * Qt_BCSFB + Qp_BCSFB) + kpuu_lv * q_brain) +
+                 q_brain * (-kpuu_lv * Qp_BCSFB + af_in * PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
+               (kpuu_lv * PHF_CSF * Qt_BCSFB * q_brain)
+    AF_TFV_ef <- (q_csf * (q_brain * (kpuu_lv - kpuu_cm) -
                            kpuu_cm * (af_in * PHF_MV * Qt_BCSFB + Qp_BCSFB)) +
-                  q_cbf * (-kpuu_cm * Qp_BCSFB + af_in * PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
-                (kpuu_cm * PHF_CSF * Qt_BCSFB * q_cbf)
+                  q_brain * (-kpuu_cm * Qp_BCSFB + af_in * PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
+                (kpuu_cm * PHF_CSF * Qt_BCSFB * q_brain)
 
     # ---- 6. CNS compartment concentrations ----
     # Every CNS state holds an amount; each compartment carries the TOTAL
@@ -228,7 +228,7 @@ Saleh_2023_topotecan_mouse_pbpk <- function() {
     d/dt(peripheral1) <- (q / vc) * central - (q / vp) * peripheral1
 
     # ---- 9. CNS PBPK system ----
-    d/dt(brain_vascular)      <- q_cbf * (central / vc - brain_vascular / v_mv) -
+    d/dt(brain_vascular)      <- q_brain * (central / vc - brain_vascular / v_mv) -
                                  inBBB + efBBB - inLV + efLV - inTFV + efTFV
     d/dt(brain_ecf)           <- inBBB - efBBB - q_ecf * C_ECF -
                                  CL_wo * PHF_ECF * C_ECF + CL_ow * C_BCM

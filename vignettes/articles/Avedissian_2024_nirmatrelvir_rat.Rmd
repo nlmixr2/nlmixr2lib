@@ -77,7 +77,7 @@ cl <- 0.23
 vc <- 1.05
 k23 <- 0.05
 k30 <- 0.24
-vcsf <- 3.46
+v_csf <- 3.46
 
 # Terminal plasma half-life of the typical rat. Drug leaves central by
 # elimination AND by the one-way transfer into CSF.
@@ -108,7 +108,7 @@ sim_sd <- rxode2::rxSolve(
 auc_p <- PKNCA::pk.calc.auc.last(conc = sim_sd$Cc, time = sim_sd$time)
 auc_c <- PKNCA::pk.calc.auc.last(conc = sim_sd$Ccsf, time = sim_sd$time)
 auc_p_cf <- dose_mg / (cl + k23 * vc)
-ratio_cf <- k23 * vc / (k30 * vcsf)
+ratio_cf <- k23 * vc / (k30 * v_csf)
 c(
   auc_plasma = auc_p, auc_plasma_closed_form = auc_p_cf,
   csf_plasma_ratio = auc_c / auc_p, csf_plasma_ratio_closed_form = ratio_cf

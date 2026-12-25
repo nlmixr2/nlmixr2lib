@@ -103,8 +103,8 @@ Bloomingdale_2021_mab_brain_mpbpk_mouse <- function() {
 
     # Physiological flows (MOESM1 parameters_mouse_mPBPKv2.m; Table 1 Mouse column)
     qt     <- fixed(0.36135);  label("Lumped tissue plasma flow QT (L/h)")       # MOESM1 p.tissue_flow_plasma (Table 1: 0.361)
-    qb     <- fixed(0.011781); label("Brain plasma flow QB (L/h)")               # MOESM1 p.brain_flow_plasma (Table 1: 0.0118)
-    qb_ecf <- fixed(1.8e-6);   label("Brain extracellular fluid flow QBECF (L/h)") # Table 1 & MOESM1 p.ECF_flow_total
+    q_brain     <- fixed(0.011781); label("Brain plasma flow QB (L/h)")               # MOESM1 p.brain_flow_plasma (Table 1: 0.0118)
+    q_brain_extracellular <- fixed(1.8e-6);   label("Brain extracellular fluid flow QBECF (L/h)") # Table 1 & MOESM1 p.ECF_flow_total
     qb_csf <- fixed(1.98e-5);  label("Brain CSF flow QBCSF (L/h)")               # Table 1 & MOESM1 p.CSF_flow_total
   })
 
@@ -119,7 +119,7 @@ Bloomingdale_2021_mab_brain_mpbpk_mouse <- function() {
 
     # 2. Derived physiological flows, endosomal volumes, and uptake clearances (Eqs. 4, 6-12)
     lt         <- 0.002 * qt
-    lb         <- qb_ecf + qb_csf
+    lb         <- q_brain_extracellular + qb_csf
     v_bbb_e    <- v_brain_e * f_bbb
     v_bcsfb_e  <- v_brain_e * (1 - f_bbb)
     clup_t     <- kclup_t * v_tissue_e
@@ -153,10 +153,10 @@ Bloomingdale_2021_mab_brain_mpbpk_mouse <- function() {
     # 5. ODE system (Fig. 2 Eqs. 1-16; MOESM1 mPBPKv2.m, expressed in nmol)
     # 1. Plasma
     d/dt(central) <- (qt - lt) * c_tissue_vasc +
-      (qb - lb) * c_brain_vasc +
+      (q_brain - lb) * c_brain_vasc +
       (lt + lb) * c_lymph -
       qt * c_plasma -
-      qb * c_plasma
+      q_brain * c_plasma
 
     # 2. Tissue vascular
     d/dt(tissue_vasc) <- qt * c_plasma -
@@ -181,9 +181,9 @@ Bloomingdale_2021_mab_brain_mpbpk_mouse <- function() {
       clup_t * c_tissue_isf
 
     # 6. Brain vascular
-    d/dt(brain_vascular) <- qb * c_plasma -
-      (qb - lb) * c_brain_vasc -
-      (1 - sigma_bbb) * qb_ecf * c_brain_vasc -
+    d/dt(brain_vascular) <- q_brain * c_plasma -
+      (q_brain - lb) * c_brain_vasc -
+      (1 - sigma_bbb) * q_brain_extracellular * c_brain_vasc -
       (1 - sigma_bcsfb) * qb_csf * c_brain_vasc -
       clup_b * c_brain_vasc +
       clup_bbb * fr_brain * c_bbb_eb +
@@ -199,12 +199,12 @@ Bloomingdale_2021_mab_brain_mpbpk_mouse <- function() {
       clup_bbb * c_bbb_eb
 
     # 9. Brain interstitial fluid (ISF)
-    d/dt(brain_isf) <- (1 - sigma_bbb) * qb_ecf * c_brain_vasc -
-      (1 - sigma_isf) * qb_ecf * c_brain_isf +
+    d/dt(brain_isf) <- (1 - sigma_bbb) * q_brain_extracellular * c_brain_vasc -
+      (1 - sigma_isf) * q_brain_extracellular * c_brain_isf +
       clup_bbb * (1 - fr_brain) * c_bbb_eb -
       clup_bbb * c_brain_isf -
-      qb_ecf * c_brain_isf +
-      qb_ecf * c_csf
+      q_brain_extracellular * c_brain_isf +
+      q_brain_extracellular * c_csf
 
     # 10. BCSFB endosomal (unbound mAb)
     d/dt(bcsfb_endo_u) <- clup_bcsfb * (c_brain_vasc + c_csf) -
@@ -219,14 +219,14 @@ Bloomingdale_2021_mab_brain_mpbpk_mouse <- function() {
     d/dt(csf) <- (1 - sigma_bcsfb) * qb_csf * c_brain_vasc -
       clup_bcsfb * c_csf +
       clup_bcsfb * (1 - fr_brain) * c_bcsfb_eb +
-      qb_ecf * c_brain_isf -
+      q_brain_extracellular * c_brain_isf -
       (1 - sigma_csf) * qb_csf * c_csf -
-      qb_ecf * c_csf
+      q_brain_extracellular * c_csf
 
     # 13. Lymph
     d/dt(lymph) <- (1 - sigma_tl) * lt * c_tissue_isf +
       (1 - sigma_csf) * qb_csf * c_csf +
-      (1 - sigma_isf) * qb_ecf * c_brain_isf -
+      (1 - sigma_isf) * q_brain_extracellular * c_brain_isf -
       (lt + lb) * c_lymph
 
     # 14. Tissue endosomal unbound FcRn

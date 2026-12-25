@@ -209,13 +209,13 @@ Salehi_2025_nicotine_pbpk <- function() {
     # =====================================================================
     # PARTITION COEFFICIENTS -- Rostami 2022 Table 2
     # =====================================================================
-    plu    <- fixed(0.90)  ; label("Nicotine lung:blood partition coefficient (unitless)")            # Rostami 2022 Table 2 PLU
+    pc_lung    <- fixed(0.90)  ; label("Nicotine lung:blood partition coefficient (unitless)")            # Rostami 2022 Table 2 PLU
     pf     <- fixed(0.80)  ; label("Nicotine fat:blood partition coefficient (unitless)")             # Rostami 2022 Table 2 PF
-    pbr    <- fixed(3.00)  ; label("Nicotine brain:blood partition coefficient (unitless)")           # Rostami 2022 Table 2 PBR
+    pc_brain    <- fixed(3.00)  ; label("Nicotine brain:blood partition coefficient (unitless)")           # Rostami 2022 Table 2 PBR
     pl     <- fixed(7.50)  ; label("Nicotine liver:blood partition coefficient (unitless)")           # Rostami 2022 Table 2 PL
-    ph     <- fixed(1.60)  ; label("Nicotine heart:blood partition coefficient (unitless)")           # Rostami 2022 Table 2 PH
-    psk    <- fixed(1.50)  ; label("Nicotine skin:blood partition coefficient (unitless)")            # Rostami 2022 Table 2 PSK
-    pm     <- fixed(1.50)  ; label("Nicotine muscle:blood partition coefficient (unitless)")          # Rostami 2022 Table 2 PM
+    pc_heart     <- fixed(1.60)  ; label("Nicotine heart:blood partition coefficient (unitless)")           # Rostami 2022 Table 2 PH
+    pc_skin    <- fixed(1.50)  ; label("Nicotine skin:blood partition coefficient (unitless)")            # Rostami 2022 Table 2 PSK
+    pc_muscle     <- fixed(1.50)  ; label("Nicotine muscle:blood partition coefficient (unitless)")          # Rostami 2022 Table 2 PM
     PR     <- fixed(7.50)  ; label("Nicotine rapidly-perfused:blood partition coefficient (unitless)")# Rostami 2022 Table 2 PR (set to liver)
     ps     <- fixed(1.50)  ; label("Nicotine slowly-perfused:blood partition coefficient (unitless)") # Rostami 2022 Table 2 PS (set to muscle)
     pml    <- fixed(2.00)  ; label("Cotinine liver:blood partition coefficient (unitless)")           # Rostami 2022 Table 2 PML
@@ -448,22 +448,22 @@ Salehi_2025_nicotine_pbpk <- function() {
     cslow <- a_slowly_perfused / vs
     cfa   <- a_fat / vf
 
-    cvh   <- 0.5 * (sqrt(((bmh + vh * ph * kbh - a_heart) / (vh * ph))^2 +
-                           4 * a_heart * kbh / (vh * ph)) -
-                      (bmh + vh * ph * kbh - a_heart) / (vh * ph))
-    cvpul <- 0.5 * (sqrt(((bmlu + vpul * plu * kblu - a_pulmonary) / (vpul * plu))^2 +
-                           4 * a_pulmonary * kblu / (vpul * plu)) -
-                      (bmlu + vpul * plu * kblu - a_pulmonary) / (vpul * plu))
-    cvbr  <- cbr / pbr
+    cvh   <- 0.5 * (sqrt(((bmh + vh * pc_heart * kbh - a_heart) / (vh * pc_heart))^2 +
+                           4 * a_heart * kbh / (vh * pc_heart)) -
+                      (bmh + vh * pc_heart * kbh - a_heart) / (vh * pc_heart))
+    cvpul <- 0.5 * (sqrt(((bmlu + vpul * pc_lung * kblu - a_pulmonary) / (vpul * pc_lung))^2 +
+                           4 * a_pulmonary * kblu / (vpul * pc_lung)) -
+                      (bmlu + vpul * pc_lung * kblu - a_pulmonary) / (vpul * pc_lung))
+    cvbr  <- cbr / pc_brain
     cvr   <- cr / PR
     cvl   <- cliv / pl
-    cvsk  <- csk / psk
-    cvm   <- cmu / pm
+    cvsk  <- csk / pc_skin
+    cvm   <- cmu / pc_muscle
     cvfa  <- cfa * pf
     cvs   <- cslow / ps
-    cvbus <- (a_buccal / vbu) / plu
-    cvcas <- (a_conducting_airway / vca) / plu
-    cvtas <- (a_transitional_airway / vta) / plu
+    cvbus <- (a_buccal / vbu) / pc_lung
+    cvcas <- (a_conducting_airway / vca) / pc_lung
+    cvtas <- (a_transitional_airway / vta) / pc_lung
 
     # =====================================================================
     # 7. NICOTINE MASS BALANCE

@@ -482,7 +482,7 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     cl_liv_cprm <- fixed(1.56) ; label("Hepatic intrinsic clearance per kg body weight for cis-Permethrin (L/h/kg)") # gPYR_pbk.model CLLivC[5] = 1.56 (Quindroit et al. 2019)
     cl_liv_tprm <- fixed(3.97) ; label("Hepatic intrinsic clearance per kg body weight for trans-Permethrin (L/h/kg)") # gPYR_pbk.model CLLivC[6] = 3.97 (Quindroit et al. 2019)
     # GI metabolic clearance is 0 for isomers 0-5 and nonzero only for trans-permethrin.
-    cl_gi_tprm <- fixed(0.78) ; label("GI metabolic clearance per kg body weight for trans-Permethrin (L/h/kg)") # gPYR_pbk.model CLGIC[6] = 0.78 (Quindroit et al. 2019)
+    cl_gut_tprm <- fixed(0.78) ; label("GI metabolic clearance per kg body weight for trans-Permethrin (L/h/kg)") # gPYR_pbk.model CLGIC[6] = 0.78 (Quindroit et al. 2019)
 
     # --- Urinary metabolite excretion rate constants (Quindroit et al. 2019) ---
     kuri_3pba <- fixed(0.094) ; label("Urinary excretion rate constant for 3PBA (1/h)") # gPYR_pbk.model KUri3PBA = 0.094
@@ -903,7 +903,7 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     paf_tprm <- pa_fat_tprm * v_fat^0.75
     pasp_tprm <- pa_slow_tprm * v_slow^0.75
     rmet_liv_tprm <- cl_liv_tprm * WT * clf_tprm
-    rmet_gi_tprm <- cl_gi_tprm * WT * cgif_tprm
+    rmet_gi_tprm <- cl_gut_tprm * WT * cgif_tprm
     rmet_tprm <- rmet_liv_tprm + rmet_gi_tprm
     rinh_tprm <- qalv * conc_air_prm * (1 - ratio_cis_prm) * inh_on
     rexh_tprm <- qalv * cpls_tprm / pc_plasma_air

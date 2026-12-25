@@ -126,11 +126,11 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
     # -------------------------------------------------------------------
     # Chemical-specific parameters, TCDD (xlsx row '2,3,7,8-TCDD').
     # -------------------------------------------------------------------
-    pl_tcdd <- fixed(6.0)
+    pc_liver_tcdd <- fixed(6.0)
     label("TCDD liver:blood partition coefficient (unitless)") # xlsx 'PL' = 6
-    pf_tcdd <- fixed(100.0)
+    pc_fat_tcdd <- fixed(100.0)
     label("TCDD fat:blood partition coefficient (unitless)") # xlsx 'PF' = 100
-    prb_tcdd <- fixed(1.5)
+    pc_rest_tcdd <- fixed(1.5)
     label("TCDD rest-of-body:blood partition coefficient (unitless)") # xlsx 'PRB' = 1.5
     kdahr_tcdd <- fixed(0.1)
     label("TCDD-AHR dissociation constant Kd,AHR (nM)") # xlsx 'KDAHR' = 0.1
@@ -144,11 +144,11 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
     # -------------------------------------------------------------------
     # Chemical-specific parameters, 2,3,4,7,8-PeCDF (xlsx row 1).
     # -------------------------------------------------------------------
-    pl_pecdf <- fixed(27.551020)
+    pc_liver_pecdf <- fixed(27.551020)
     label("PeCDF liver:blood partition coefficient (unitless)") # xlsx 'PL' = 27.55102
-    pf_pecdf <- fixed(136.03239)
+    pc_fat_pecdf <- fixed(136.03239)
     label("PeCDF fat:blood partition coefficient (unitless)") # xlsx 'PF' = 136.03239
-    prb_pecdf <- fixed(3.1666667)
+    pc_rest_pecdf <- fixed(3.1666667)
     label("PeCDF rest-of-body:blood partition coefficient (unitless)") # xlsx 'PRB' = 3.1666667
     kdahr_pecdf <- fixed(0.1492537)
     label("PeCDF-AHR dissociation constant Kd,AHR (nM)") # xlsx 'KDAHR' = 0.1492537
@@ -266,8 +266,8 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
       QL * (liver_blood_pecdf / VLB) + kabs_pecdf * gi_pecdf * a) / (QC + cluri)
 
     # Liver-tissue free concentrations and complex concentrations (nM).
-    CFLL_tcdd <- liver_tcdd / VL / pl_tcdd * fu
-    CFLL_pecdf <- liver_pecdf / VL / pl_pecdf * fu
+    CFLL_tcdd <- liver_tcdd / VL / pc_liver_tcdd * fu
+    CFLL_pecdf <- liver_pecdf / VL / pc_liver_pecdf * fu
     Dioxin_AHR_tcdd <- dioxin_ahr_tcdd / VL
     Dioxin_AHR_pecdf <- dioxin_ahr_pecdf / VL
     Dioxin_CYP1A2_tcdd <- dioxin_cyp1a2_tcdd / VL
@@ -284,18 +284,18 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
     d/dt(gi_pecdf) <- -(kst + kabs_pecdf) * gi_pecdf + ODR_pecdf
 
     d/dt(fat_blood_tcdd) <- QF * (CA_tcdd - fat_blood_tcdd / VFB) -
-      PAF * (fat_blood_tcdd / VFB * fu - (fat_tcdd / VF) / pf_tcdd * fu)
-    d/dt(fat_tcdd) <- PAF * (fat_blood_tcdd / VFB * fu - (fat_tcdd / VF) / pf_tcdd * fu)
+      PAF * (fat_blood_tcdd / VFB * fu - (fat_tcdd / VF) / pc_fat_tcdd * fu)
+    d/dt(fat_tcdd) <- PAF * (fat_blood_tcdd / VFB * fu - (fat_tcdd / VF) / pc_fat_tcdd * fu)
     d/dt(fat_blood_pecdf) <- QF * (CA_pecdf - fat_blood_pecdf / VFB) -
-      PAF * (fat_blood_pecdf / VFB * fu - (fat_pecdf / VF) / pf_pecdf * fu)
-    d/dt(fat_pecdf) <- PAF * (fat_blood_pecdf / VFB * fu - (fat_pecdf / VF) / pf_pecdf * fu)
+      PAF * (fat_blood_pecdf / VFB * fu - (fat_pecdf / VF) / pc_fat_pecdf * fu)
+    d/dt(fat_pecdf) <- PAF * (fat_blood_pecdf / VFB * fu - (fat_pecdf / VF) / pc_fat_pecdf * fu)
 
     d/dt(rest_blood_tcdd) <- QRB * (CA_tcdd - rest_blood_tcdd / VRBB) -
-      PARB * (rest_blood_tcdd / VRBB * fu - rest_tcdd / VRB / prb_tcdd * fu)
-    d/dt(rest_tcdd) <- PARB * (rest_blood_tcdd / VRBB * fu - rest_tcdd / VRB / prb_tcdd * fu)
+      PARB * (rest_blood_tcdd / VRBB * fu - rest_tcdd / VRB / pc_rest_tcdd * fu)
+    d/dt(rest_tcdd) <- PARB * (rest_blood_tcdd / VRBB * fu - rest_tcdd / VRB / pc_rest_tcdd * fu)
     d/dt(rest_blood_pecdf) <- QRB * (CA_pecdf - rest_blood_pecdf / VRBB) -
-      PARB * (rest_blood_pecdf / VRBB * fu - rest_pecdf / VRB / prb_pecdf * fu)
-    d/dt(rest_pecdf) <- PARB * (rest_blood_pecdf / VRBB * fu - rest_pecdf / VRB / prb_pecdf * fu)
+      PARB * (rest_blood_pecdf / VRBB * fu - rest_pecdf / VRB / pc_rest_pecdf * fu)
+    d/dt(rest_pecdf) <- PARB * (rest_blood_pecdf / VRBB * fu - rest_pecdf / VRB / pc_rest_pecdf * fu)
 
     d/dt(liver_blood_tcdd) <- QL * (CA_tcdd - liver_blood_tcdd / VLB) -
       PAL * (liver_blood_tcdd / VLB * fu - CFLL_tcdd) + kabs_tcdd * gi_tcdd * b

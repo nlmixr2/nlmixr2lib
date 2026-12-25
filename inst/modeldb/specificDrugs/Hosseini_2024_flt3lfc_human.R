@@ -136,8 +136,8 @@ Hosseini_2024_flt3lfc_human <- function() {
 
   ini({
     # ---- Human physiology (Hosseini 2024 Table S2, Human column) ----
-    vplasma     <- fixed(2.6);     label("Plasma volume (L)")                                          # Table S2 Vplasma, Cao 2013
-    vlymph      <- fixed(5.2);     label("Lymph volume (L)")                                           # Table S2 Vlymph, Cao 2013
+    v_plasma     <- fixed(2.6);     label("Plasma volume (L)")                                          # Table S2 Vplasma, Cao 2013
+    v_lymph      <- fixed(5.2);     label("Lymph volume (L)")                                           # Table S2 Vlymph, Cao 2013
     visf        <- fixed(15.6);    label("Total interstitial fluid volume (L)")                        # Table S2 ISF, Cao 2014; table unit label 'mL/kg' is a typo -- the SimBiology project names the parameter ISF_L, i.e. litres
     kp          <- fixed(0.8);     label("Fraction of interstitial space available to IgG1 (unitless)") # Table S2 Kp, Cao 2013
     ltot        <- fixed(0.121);   label("Total lymph flow (L/h)")                                     # Table S2 L, Cao 2013
@@ -221,10 +221,10 @@ Hosseini_2024_flt3lfc_human <- function() {
     lleaky <- 0.67 * ltot
 
     # Concentrations from amounts
-    cp_ugL     <- plasma / vplasma
+    cp_ugL     <- plasma / v_plasma
     ctight_ugL <- tight / vtight
     cleaky_ugL <- leaky / vleaky
-    clymph_ugL <- lymph / vlymph
+    clymph_ugL <- lymph / v_lymph
     cp_nM      <- cp_ugL / mw_ug_nmol
 
     # CDX-301 is body-weight normalised: amounts in ug/kg over a volume in
@@ -250,7 +250,7 @@ Hosseini_2024_flt3lfc_human <- function() {
       (rodb_frac^hill_prolif + km_prolif^hill_prolif)
 
     # ---- FLT3L-Fc disposition, minimal PBPK (Eq 1 and supplement ODEs) ----
-    d/dt(plasma) <- -bind1 * vplasma * mw_ug_nmol -
+    d/dt(plasma) <- -bind1 * v_plasma * mw_ug_nmol -
       (1 - sigma_tight) * ltight * cp_ugL -
       (1 - sigma_leaky) * lleaky * cp_ugL +
       ltot * clymph_ugL -

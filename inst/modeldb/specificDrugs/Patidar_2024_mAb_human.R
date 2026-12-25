@@ -165,7 +165,7 @@ Patidar_2024_mAb_human <- function() {
     # ---- Human physiology (Patidar 2024 Suppl. Table 1, human column) -----
     bw     <- fixed(70);     label("Body weight (kg)")                                                                  # Patidar 2024 Suppl. Table 1 (Yuan 2018); Fig. 7: "human subjects (70 kg)"
     lvp    <- fixed(log(2.6)); label("Plasma volume (L)") # Patidar 2024 Suppl. Table 1 (Yuan 2018)
-    vlymph <- fixed(5.2);    label("Lymph compartment volume (L)")                                                      # Patidar 2024 Suppl. Table 1 (Yuan 2018)
+    v_lymph <- fixed(5.2);    label("Lymph compartment volume (L)")                                                      # Patidar 2024 Suppl. Table 1 (Yuan 2018)
     l1     <- fixed(0.039);  label("Lymph flow rate in tight tissue (L/h)")                                             # Patidar 2024 Suppl. Table 1 (Yuan 2018)
     l2     <- fixed(0.081);  label("Lymph flow rate in leaky tissue (L/h)")                                             # Patidar 2024 Suppl. Table 1 (Yuan 2018)
     ltot   <- fixed(0.12);   label("Total lymph flow rate (L/h)")                                                       # Patidar 2024 Suppl. Table 1 (Yuan 2018); consistent with the table note L = L1 + L2 = 0.039 + 0.081 = 0.12
@@ -555,13 +555,13 @@ Patidar_2024_mAb_human <- function() {
     # =====================================================================
     # Lymph compartment (Patidar 2024 eqs. A38-A39)
     # =====================================================================
-    d/dt(a_l) <- (1 - sigma_large) * l1 * a_is1 / vlymph +
-                 (1 - sigma_large) * l2 * a_is2 / vlymph -
-                 ltot * a_l / vlymph
+    d/dt(a_l) <- (1 - sigma_large) * l1 * a_is1 / v_lymph +
+                 (1 - sigma_large) * l2 * a_is2 / v_lymph -
+                 ltot * a_l / v_lymph
 
-    d/dt(atc_l) <- (1 - sigma_large) * l1 * atc_is1 / vlymph +
-                   (1 - sigma_large) * l2 * atc_is2 / vlymph -
-                   ltot * atc_l / vlymph
+    d/dt(atc_l) <- (1 - sigma_large) * l1 * atc_is1 / v_lymph +
+                   (1 - sigma_large) * l2 * atc_is2 / v_lymph -
+                   ltot * atc_l / v_lymph
 
     # =====================================================================
     # Dosing and initial conditions

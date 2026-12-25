@@ -167,7 +167,7 @@ vanOs_2024_lefamulin_pkpd <- function() {
     lqsub_deep <- log(0.623); label("Intercompartmental clearance subcutaneous ISF-deep tissue Qsub_p (L/h)") # Table 1: Qsub_p 0.623, %RSE 20.9
     vsub_deep  <- 2.79; label("Deep subcutaneous tissue volume Vsub_p (L)")                                    # Table 1: Vsub_p 2.79, %RSE 22.8
     lqmus_deep <- log(0.52); label("Intercompartmental clearance muscle ISF-deep tissue Qmus_p (L/h)")        # Table 1: Qmus_p 0.52, %RSE 41.3
-    vmus_deep  <- 1.80; label("Deep muscle tissue volume Vmus_p (L)")                                          # Table 1: Vmus_p 1.80, %RSE 30.7
+    v_muscle_deep  <- 1.80; label("Deep muscle tissue volume Vmus_p (L)")                                          # Table 1: Vmus_p 1.80, %RSE 30.7
 
     # ---- In vitro pharmacodynamic model (Table 3, Lefamulin) ---------------
     # Shared bacteria-related parameters (estimated jointly for both drugs of
@@ -234,8 +234,8 @@ vanOs_2024_lefamulin_pkpd <- function() {
       (qsub_i + qsub_deep) / vsub * subcutis + qsub_deep / vsub_deep * subcutis_deep
     d/dt(subcutis_deep) <- qsub_deep / vsub * subcutis - qsub_deep / vsub_deep * subcutis_deep
     d/dt(muscle) <- qmus_i / vc * central -
-      (qmus_i + qmus_deep) / vmus * muscle + qmus_deep / vmus_deep * muscle_deep
-    d/dt(muscle_deep) <- qmus_deep / vmus * muscle - qmus_deep / vmus_deep * muscle_deep
+      (qmus_i + qmus_deep) / vmus * muscle + qmus_deep / v_muscle_deep * muscle_deep
+    d/dt(muscle_deep) <- qmus_deep / vmus * muscle - qmus_deep / v_muscle_deep * muscle_deep
 
     # ---- Unbound site concentrations (mg/L) and total plasma output --------
     Cc <- central / vc

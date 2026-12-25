@@ -107,17 +107,17 @@ Katz_2024_argon_adultmale_pbpk <- function() {
     # Argon partition coefficients -- Katz 2024 Table 1 (same for all four columns).
     pc_blood_air <- fixed(0.03)
     label("Blood:gas partition coefficient of argon (unitless)") # Table 1, 'Blood:gas' = 0.03 (text: 'we use 0.030 compared to 0.037 in the previous paper')
-    lkp_fat <- fixed(log(4.162))
+    lpc_fat <- fixed(log(4.162))
     label("Fat:blood partition coefficient of argon, both fat compartments (unitless)") # Table 1, 'Fat:blood' = 4.162
-    lkp_liver <- fixed(log(0.754))
+    lpc_liver <- fixed(log(0.754))
     label("Liver:blood partition coefficient of argon (unitless)") # Table 1, 'Liver:blood' = 0.754
-    lkp_rapidly_perfused <- fixed(log(1.028))
+    lpc_rapidly_perfused <- fixed(log(1.028))
     label("Richly perfused tissue:blood partition coefficient of argon (unitless)") # Table 1, 'Richly perfused tissue:blood' = 1.028
-    lkp_slowly_perfused <- fixed(log(0.999))
+    lpc_slowly_perfused <- fixed(log(0.999))
     label("Poorly perfused tissue:blood partition coefficient of argon (unitless)") # Table 1, 'Poorly perfused tissue:blood' = 0.999
-    lkp_muscle <- fixed(log(0.72))
+    lpc_muscle <- fixed(log(0.72))
     label("Muscle:blood partition coefficient of argon (unitless)") # Table 1, 'Muscle:blood' = 0.72
-    lkp_brain <- fixed(log(0.675))
+    lpc_brain <- fixed(log(0.675))
     label("Brain:blood partition coefficient of argon (unitless)") # Table 1, 'Brain:blood' = 0.675
 
     # Lung -- Katz 2015 Eq. 1 with the 2024 assumption that the alveolar
@@ -164,12 +164,12 @@ Katz_2024_argon_adultmale_pbpk <- function() {
     q_muscle <- fq_muscle * qc
     q_brain <- fq_brain * qc
 
-    kp_fat <- exp(lkp_fat)
-    kp_liver <- exp(lkp_liver)
-    kp_rapidly_perfused <- exp(lkp_rapidly_perfused)
-    kp_slowly_perfused <- exp(lkp_slowly_perfused)
-    kp_muscle <- exp(lkp_muscle)
-    kp_brain <- exp(lkp_brain)
+    pc_fat <- exp(lpc_fat)
+    pc_liver <- exp(lpc_liver)
+    pc_rapidly_perfused <- exp(lpc_rapidly_perfused)
+    pc_slowly_perfused <- exp(lpc_slowly_perfused)
+    pc_muscle <- exp(lpc_muscle)
+    pc_brain <- exp(lpc_brain)
 
     # Inspired concentration (umol/L), Katz 2015 Eq. 2, during the window.
     inh_on <- 0
@@ -186,13 +186,13 @@ Katz_2024_argon_adultmale_pbpk <- function() {
     c_lung <- (1 - f_shunt) * pc_blood_air * c_inhaled + f_shunt * c_venous
 
     # Venous-equivalent tissue concentrations, Katz 2015 Eq. 3.
-    cv_fat_richly_perfused <- a_fat_richly_perfused / v_fat_richly_perfused / kp_fat
-    cv_fat_poorly_perfused <- a_fat_poorly_perfused / v_fat_poorly_perfused / kp_fat
-    cv_liver <- a_liver / v_liver / kp_liver
-    cv_rapidly_perfused <- a_rapidly_perfused / v_rapidly_perfused / kp_rapidly_perfused
-    cv_slowly_perfused <- a_slowly_perfused / v_slowly_perfused / kp_slowly_perfused
-    cv_muscle <- a_muscle / v_muscle / kp_muscle
-    cv_brain <- a_brain / v_brain / kp_brain
+    cv_fat_richly_perfused <- a_fat_richly_perfused / v_fat_richly_perfused / pc_fat
+    cv_fat_poorly_perfused <- a_fat_poorly_perfused / v_fat_poorly_perfused / pc_fat
+    cv_liver <- a_liver / v_liver / pc_liver
+    cv_rapidly_perfused <- a_rapidly_perfused / v_rapidly_perfused / pc_rapidly_perfused
+    cv_slowly_perfused <- a_slowly_perfused / v_slowly_perfused / pc_slowly_perfused
+    cv_muscle <- a_muscle / v_muscle / pc_muscle
+    cv_brain <- a_brain / v_brain / pc_brain
 
     # Perfusion-limited tissues, Katz 2015 Eq. 4 (written for amounts).
     d/dt(a_fat_richly_perfused) <- q_fat_richly_perfused * (c_arterial - cv_fat_richly_perfused)

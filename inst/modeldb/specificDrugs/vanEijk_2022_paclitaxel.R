@@ -153,8 +153,8 @@ vanEijk_2022_paclitaxel <- function() {
     lclint <- log(746); label("Uninhibited intrinsic clearance CLint0 of paclitaxel (L/h)") # Table 1 'CL int0' = 746 L/h (95% CI 585-937)
     limax <- log(570); label("Maximum ritonavir-induced reduction of paclitaxel intrinsic clearance Imax (L/h)") # Table 1 'I max' = 570 L/h (95% CI 400-776)
     lki <- log(375); label("Ritonavir plasma concentration giving half of Imax, KI (ng/mL)") # Table 1 'KI' = 375 ng/mL (95% CI 135-906)
-    qh <- fixed(80); label("Hepatic blood flow QH (L/h)") # Methods 'Pharmacokinetic model': QH fixed at 80 L/h (ref [31])
-    vh <- fixed(1); label("Liver compartment volume VH (L)") # Methods 'Pharmacokinetic model': VH fixed to 1 L (ref [32])
+    q_liver <- fixed(80); label("Hepatic blood flow QH (L/h)") # Methods 'Pharmacokinetic model': QH fixed at 80 L/h (ref [31])
+    v_liver <- fixed(1); label("Liver compartment volume VH (L)") # Methods 'Pharmacokinetic model': VH fixed to 1 L (ref [32])
     fu <- fixed(0.13); label("Fraction of paclitaxel unbound in plasma, literature value (fraction)") # Methods 'Pharmacokinetic model': literature fu of 13% (ref [33])
 
     # ---- Paclitaxel systemic disposition (Table 1) ---------------------------
@@ -285,7 +285,7 @@ vanEijk_2022_paclitaxel <- function() {
     #    (Eqs. 1-3); ritonavir plasma concentration in ng/mL (mg/L * 1000).
     Cc_rtv <- central_rtv / vc_rtv * 1000
     clint <- clint0 - imax * Cc_rtv / (ki + Cc_rtv)
-    eh <- clint * fu / (qh + clint * fu)
+    eh <- clint * fu / (q_liver + clint * fu)
 
     # 7. TSP-1 turnover (Eqs. 4-6)
     rbase <- exp(lrbase + etalrbase)
@@ -298,8 +298,8 @@ vanEijk_2022_paclitaxel <- function() {
     #    (1 - EH) returns to the central compartment (Fig. 1).
     d/dt(depot1) <- -ka1 * depot1
     d/dt(depot2) <- -ka2 * depot2
-    d/dt(liver) <- ka1 * depot1 + ka2 * depot2 + qh * central / vc - qh * liver / vh
-    d/dt(central) <- qh * (1 - eh) * liver / vh - qh * central / vc -
+    d/dt(liver) <- ka1 * depot1 + ka2 * depot2 + q_liver * central / vc - q_liver * liver / v_liver
+    d/dt(central) <- q_liver * (1 - eh) * liver / v_liver - q_liver * central / vc -
       q * central / vc + q * peripheral1 / vp
     d/dt(peripheral1) <- q * central / vc - q * peripheral1 / vp
     d/dt(depot1_rtv) <- -hz_r1 * depot1_rtv

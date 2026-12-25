@@ -163,7 +163,7 @@ Decrane_2023_oxyfluorfen_human <- function() {
     # in-vitro hepatocyte data (footnote 1), frac is GastroPlus (footnote 2)
     # and GFR is literature (footnote 4). All therefore fixed().
     # =====================================================================
-    pa_thyroid         <- fixed(0.005)     ; label("Thyroid blood-to-tissue permeability-area product (L/h)")  # Table 4, PAThy human (footnote 6: assumed like the rat value)
+    ps_thyroid         <- fixed(0.005)     ; label("Thyroid blood-to-tissue permeability-area product (L/h)")  # Table 4, PAThy human (footnote 6: assumed like the rat value)
     clr                <- fixed(118)       ; label("Hepatic metabolic clearance (L/h)")                        # Table 4, CLR human (footnote 1: calculated from in vitro hepatic clearance of 7.88 ul/min/10^6 cells, Wetmore et al. 2012)
     lka                <- fixed(log(0.00375)) ; label("Log first-order oral absorption rate constant from gut lumen (1/h)")  # Table 4, Ka human = 0.00375 (footnote 6: assumed like the rat value)
     frac               <- fixed(0.08)      ; label("Fraction of oxyfluorfen unbound in blood (unitless)")      # Table 4, frac (footnote 2: GastroPlus 9.8)
@@ -336,8 +336,8 @@ Decrane_2023_oxyfluorfen_human <- function() {
     d/dt(a_rapidly_perfused) <- q_rapidly_perfused  * (c_art - cv_rapidly_perfused)
 
     d/dt(a_thyroid_blood)    <- q_thyroid * (c_art - c_thyroid_blood) +
-                                pa_thyroid * (cv_thyroid_tissue - c_thyroid_blood)
-    d/dt(a_thyroid_tissue)   <- -pa_thyroid * (cv_thyroid_tissue - c_thyroid_blood)
+                                ps_thyroid * (cv_thyroid_tissue - c_thyroid_blood)
+    d/dt(a_thyroid_tissue)   <- -ps_thyroid * (cv_thyroid_tissue - c_thyroid_blood)
 
     # Blood pool: the one chemical ODE the paper does not print, reconstructed
     # by mass-balance closure of the ten printed tissue equations. See Errata.

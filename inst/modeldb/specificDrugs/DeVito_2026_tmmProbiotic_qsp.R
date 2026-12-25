@@ -217,7 +217,7 @@ DeVito_2026_tmmProbiotic_qsp <- function() {
     eeq_tmm <- fixed(1e-9); label("Equilibrium TMM enzyme mass per probiotic cell, Eeq (mg/CFU)") # Table 3, row Eeq = 1.0e-9 mg/CFU (ref 82, Dyson et al. 2004)
 
     # ---- Luminal fluid volumes (Methods 'Extending BCAT to the colon') ----
-    vol_si <- fixed(0.1); label("Small intestinal fluid volume per compartment; assumed, not stated in source (L)") # Assumed 100 mL; TMA output is insensitive across 0.05-0.25 L because 99.8% of TMA production is colonic
+    v_small_intestine <- fixed(0.1); label("Small intestinal fluid volume per compartment; assumed, not stated in source (L)") # Assumed 100 mL; TMA output is insensitive across 0.05-0.25 L because 99.8% of TMA production is colonic
     vol_co1 <- fixed(0.05); label("Ascending colon luminal fluid volume, 50 mL (L)") # Methods 'Extending BCAT to the colon': 50 mL
     vol_co2 <- fixed(0.03); label("Transverse colon luminal fluid volume, 30 mL (L)") # Methods 'Extending BCAT to the colon': 30 mL
     vol_co3 <- fixed(0.02); label("Descending colon luminal fluid volume, 20 mL (L)") # Methods 'Extending BCAT to the colon': 20 mL
@@ -242,57 +242,57 @@ DeVito_2026_tmmProbiotic_qsp <- function() {
 
     # ---- Small intestine compartments 1-7 (Tables 2 and 6, Eqs. 28-30) ----
     # Luminal concentrations in uM = umol / L; reaction fluxes in umol/h.
-    c_si1_uM <- max(choline_si1, 0) / vol_si
-    phi_si1_uM <- max(tma_si1, 0) / vol_si
-    g_si1 <- vol_si * vmax_bact * b_si1 * c_si1_uM / (km_bact + c_si1_uM)
+    c_si1_uM <- max(choline_si1, 0) / v_small_intestine
+    phi_si1_uM <- max(tma_si1, 0) / v_small_intestine
+    g_si1 <- v_small_intestine * vmax_bact * b_si1 * c_si1_uM / (km_bact + c_si1_uM)
     f_si1 <- vmax_tmm_cell * max(probiotic_si1, 0) * phi_si1_uM / (km_tmm + phi_si1_uM)
     d/dt(choline_si1) <- k_e * choline_stomach - (k_t + ka_choline_si) * choline_si1 - g_si1
     d/dt(tma_si1) <- g_si1 - f_si1 - (k_t + ka_tma_si) * tma_si1
     d/dt(probiotic_si1) <- k_e * probiotic_stomach - k_t * probiotic_si1
 
-    c_si2_uM <- max(choline_si2, 0) / vol_si
-    phi_si2_uM <- max(tma_si2, 0) / vol_si
-    g_si2 <- vol_si * vmax_bact * b_si2 * c_si2_uM / (km_bact + c_si2_uM)
+    c_si2_uM <- max(choline_si2, 0) / v_small_intestine
+    phi_si2_uM <- max(tma_si2, 0) / v_small_intestine
+    g_si2 <- v_small_intestine * vmax_bact * b_si2 * c_si2_uM / (km_bact + c_si2_uM)
     f_si2 <- vmax_tmm_cell * max(probiotic_si2, 0) * phi_si2_uM / (km_tmm + phi_si2_uM)
     d/dt(choline_si2) <- k_t * (choline_si1 - choline_si2) - ka_choline_si * choline_si2 - g_si2
     d/dt(tma_si2) <- k_t * (tma_si1 - tma_si2) + g_si2 - f_si2 - ka_tma_si * tma_si2
     d/dt(probiotic_si2) <- k_t * (probiotic_si1 - probiotic_si2)
 
-    c_si3_uM <- max(choline_si3, 0) / vol_si
-    phi_si3_uM <- max(tma_si3, 0) / vol_si
-    g_si3 <- vol_si * vmax_bact * b_si3 * c_si3_uM / (km_bact + c_si3_uM)
+    c_si3_uM <- max(choline_si3, 0) / v_small_intestine
+    phi_si3_uM <- max(tma_si3, 0) / v_small_intestine
+    g_si3 <- v_small_intestine * vmax_bact * b_si3 * c_si3_uM / (km_bact + c_si3_uM)
     f_si3 <- vmax_tmm_cell * max(probiotic_si3, 0) * phi_si3_uM / (km_tmm + phi_si3_uM)
     d/dt(choline_si3) <- k_t * (choline_si2 - choline_si3) - ka_choline_si * choline_si3 - g_si3
     d/dt(tma_si3) <- k_t * (tma_si2 - tma_si3) + g_si3 - f_si3 - ka_tma_si * tma_si3
     d/dt(probiotic_si3) <- k_t * (probiotic_si2 - probiotic_si3)
 
-    c_si4_uM <- max(choline_si4, 0) / vol_si
-    phi_si4_uM <- max(tma_si4, 0) / vol_si
-    g_si4 <- vol_si * vmax_bact * b_si4 * c_si4_uM / (km_bact + c_si4_uM)
+    c_si4_uM <- max(choline_si4, 0) / v_small_intestine
+    phi_si4_uM <- max(tma_si4, 0) / v_small_intestine
+    g_si4 <- v_small_intestine * vmax_bact * b_si4 * c_si4_uM / (km_bact + c_si4_uM)
     f_si4 <- vmax_tmm_cell * max(probiotic_si4, 0) * phi_si4_uM / (km_tmm + phi_si4_uM)
     d/dt(choline_si4) <- k_t * (choline_si3 - choline_si4) - ka_choline_si * choline_si4 - g_si4
     d/dt(tma_si4) <- k_t * (tma_si3 - tma_si4) + g_si4 - f_si4 - ka_tma_si * tma_si4
     d/dt(probiotic_si4) <- k_t * (probiotic_si3 - probiotic_si4)
 
-    c_si5_uM <- max(choline_si5, 0) / vol_si
-    phi_si5_uM <- max(tma_si5, 0) / vol_si
-    g_si5 <- vol_si * vmax_bact * b_si5 * c_si5_uM / (km_bact + c_si5_uM)
+    c_si5_uM <- max(choline_si5, 0) / v_small_intestine
+    phi_si5_uM <- max(tma_si5, 0) / v_small_intestine
+    g_si5 <- v_small_intestine * vmax_bact * b_si5 * c_si5_uM / (km_bact + c_si5_uM)
     f_si5 <- vmax_tmm_cell * max(probiotic_si5, 0) * phi_si5_uM / (km_tmm + phi_si5_uM)
     d/dt(choline_si5) <- k_t * (choline_si4 - choline_si5) - ka_choline_si * choline_si5 - g_si5
     d/dt(tma_si5) <- k_t * (tma_si4 - tma_si5) + g_si5 - f_si5 - ka_tma_si * tma_si5
     d/dt(probiotic_si5) <- k_t * (probiotic_si4 - probiotic_si5)
 
-    c_si6_uM <- max(choline_si6, 0) / vol_si
-    phi_si6_uM <- max(tma_si6, 0) / vol_si
-    g_si6 <- vol_si * vmax_bact * b_si6 * c_si6_uM / (km_bact + c_si6_uM)
+    c_si6_uM <- max(choline_si6, 0) / v_small_intestine
+    phi_si6_uM <- max(tma_si6, 0) / v_small_intestine
+    g_si6 <- v_small_intestine * vmax_bact * b_si6 * c_si6_uM / (km_bact + c_si6_uM)
     f_si6 <- vmax_tmm_cell * max(probiotic_si6, 0) * phi_si6_uM / (km_tmm + phi_si6_uM)
     d/dt(choline_si6) <- k_t * (choline_si5 - choline_si6) - ka_choline_si * choline_si6 - g_si6
     d/dt(tma_si6) <- k_t * (tma_si5 - tma_si6) + g_si6 - f_si6 - ka_tma_si * tma_si6
     d/dt(probiotic_si6) <- k_t * (probiotic_si5 - probiotic_si6)
 
-    c_si7_uM <- max(choline_si7, 0) / vol_si
-    phi_si7_uM <- max(tma_si7, 0) / vol_si
-    g_si7 <- vol_si * vmax_bact * b_si7 * c_si7_uM / (km_bact + c_si7_uM)
+    c_si7_uM <- max(choline_si7, 0) / v_small_intestine
+    phi_si7_uM <- max(tma_si7, 0) / v_small_intestine
+    g_si7 <- v_small_intestine * vmax_bact * b_si7 * c_si7_uM / (km_bact + c_si7_uM)
     f_si7 <- vmax_tmm_cell * max(probiotic_si7, 0) * phi_si7_uM / (km_tmm + phi_si7_uM)
     d/dt(choline_si7) <- k_t * (choline_si6 - choline_si7) - ka_choline_si * choline_si7 - g_si7
     d/dt(tma_si7) <- k_t * (tma_si6 - tma_si7) + g_si7 - f_si7 - ka_tma_si * tma_si7

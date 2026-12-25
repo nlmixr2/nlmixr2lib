@@ -52,8 +52,8 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     "ec50r0",
     "ec50s0",
     "kcap",
-    "ph",
-    "pk",
+    "pc_heart",
+    "pc_kidney",
     "rs"
   )
 
@@ -156,8 +156,8 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     qc   <- fixed(17.871)  ; label("Cardiac output (L/h)")                          # reconstructed from code: HR 155 bpm * SV_index 22.3 mL/m2 * BSA 0.0862 m2 / 1000 * 60 (computeHemodynamicParamsRow.m, mean, GA 25 / PNA 4 / female)
     cl   <- fixed(0.037)   ; label("Renal clearance of amikacin (L/h)")             # reconstructed from code Schwartz eGFR = 0.33 * Ht 33.7 cm / sCr 0.9 mg/dL, CL = eGFR * BSA/1.73 (representative early-preterm sCr; see Errata)
     vdss <- fixed(0.32706) ; label("Target apparent volume of distribution (L)")    # code pickVdPerKg: 0.414 L/kg for GA <= 28 & PNA < 7; Vd = 0.414 * 0.79 kg (Hughes 2017)
-    ph   <- fixed(0.25)    ; label("Heart-to-blood partition coefficient (unitless)")  # deposited code PartitionCoefficientHearth default 0.25 (runProject.m); negligible effect on serum Cc because Pr is recalibrated to Vdss (Errata)
-    pk   <- fixed(0.30)    ; label("Kidney-to-blood partition coefficient (unitless)") # deposited code PartitionCoefficientKidney default 0.30 (runProject.m)
+    pc_heart   <- fixed(0.25)    ; label("Heart-to-blood partition coefficient (unitless)")  # deposited code PartitionCoefficientHearth default 0.25 (runProject.m); negligible effect on serum Cc because Pr is recalibrated to Vdss (Errata)
+    pc_kidney   <- fixed(0.30)    ; label("Kidney-to-blood partition coefficient (unitless)") # deposited code PartitionCoefficientKidney default 0.30 (runProject.m)
   })
 
   model({
@@ -180,7 +180,7 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     # Remainder partition coefficient fit to reproduce the apparent volume
     # of distribution (Methods): Pr = max((Vdss - Vb - Ph*Vh - Pk*Vk)/Vr,
     # 0.05). The 0.05 floor is inactive for this neonate (Pr ~ 0.31).
-    Pr <- (vdss - Vb - ph * Vh - pk * Vk) / Vr
+    Pr <- (vdss - Vb - pc_heart * Vh - pc_kidney * Vk) / Vr
 
     # Concentrations from amounts.
     Cb <- central / Vb
@@ -197,10 +197,10 @@ Prunella_2026_amikacin_neonatal_qsp <- function() {
     #    are amounts; the dose is a 1-h zero-order infusion into central.
     #    Renal elimination is a first-order loss CL*Cb from serum.
     # ===================================================================
-    d/dt(central)   <- -Qh * Cb + Qh * Ch / ph - Qk * Cb + Qk * Ck / pk -
+    d/dt(central)   <- -Qh * Cb + Qh * Ch / pc_heart - Qk * Cb + Qk * Ck / pc_kidney -
       Qr * Cb + Qr * Cr / Pr - cl * Cb
-    d/dt(heart)     <- Qh * Cb - Qh * Ch / ph
-    d/dt(kidney)    <- Qk * Cb - Qk * Ck / pk
+    d/dt(heart)     <- Qh * Cb - Qh * Ch / pc_heart
+    d/dt(kidney)    <- Qk * Cb - Qk * Ck / pc_kidney
     d/dt(remainder) <- Qr * Cb - Qr * Cr / Pr
 
     # ===================================================================

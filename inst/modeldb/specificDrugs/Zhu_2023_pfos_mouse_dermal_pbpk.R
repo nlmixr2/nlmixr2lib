@@ -76,11 +76,11 @@ Zhu_2023_pfos_mouse_dermal_pbpk <- function() {
     # Deterministic PBTK; all fixed(). Partition coefficients on the log
     # scale. Chemical parameters are the PFOS dermal set from Table S7 (the
     # deposited 'Model Codes.txt' carries only PFOA); physiology is Table S6.
-    lpl     <- fixed(log(3.00))    ; label("Liver:plasma partition coefficient (unitless)")   # Table S7 PFOS dermal 3.00
-    lpk     <- fixed(log(1.03e-1)) ; label("Kidney:plasma partition coefficient (unitless)")   # Table S7 PFOS dermal 1.03E-1
-    lplung  <- fixed(log(0.67))    ; label("Lung:plasma partition coefficient (unitless)")     # Table S7 PFOS dermal 0.67
+    lkp_liver     <- fixed(log(3.00))    ; label("Liver:plasma partition coefficient (unitless)")   # Table S7 PFOS dermal 3.00
+    lkp_kidney     <- fixed(log(1.03e-1)) ; label("Kidney:plasma partition coefficient (unitless)")   # Table S7 PFOS dermal 1.03E-1
+    lkp_lung  <- fixed(log(0.67))    ; label("Lung:plasma partition coefficient (unitless)")     # Table S7 PFOS dermal 0.67
     lpder   <- fixed(log(0.44))    ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Table S7 PFOS dermal 0.44
-    lprest  <- fixed(log(0.75))    ; label("Rest-of-body:plasma partition coefficient (unitless)")   # Table S7 PFOS dermal 0.75
+    lkp_rest  <- fixed(log(0.75))    ; label("Rest-of-body:plasma partition coefficient (unitless)")   # Table S7 PFOS dermal 0.75
     lpdercha <- fixed(log(3.34))   ; label("Dermis:chamber partition coefficient (unitless)")  # Table S7 PFOS 3.34
 
     free    <- fixed(4.30e-2)  ; label("Free fraction of PFOS in plasma (unitless)")           # Table S7 PFOS 4.30E-2
@@ -130,11 +130,11 @@ Zhu_2023_pfos_mouse_dermal_pbpk <- function() {
     Kbile  <- kbile * bw^(-0.25)
     Kurine <- kurinec * bw^(-0.25)
     Tm     <- tmc * bw^0.75
-    PL     <- exp(lpl)
-    PK     <- exp(lpk)
-    PLung  <- exp(lplung)
+    PL     <- exp(lkp_liver)
+    PK     <- exp(lkp_kidney)
+    PLung  <- exp(lkp_lung)
     PDer   <- exp(lpder)
-    PRest  <- exp(lprest)
+    PRest  <- exp(lkp_rest)
     PDerCha <- exp(lpdercha)
 
     CA     <- plasma / (VPlas * free)

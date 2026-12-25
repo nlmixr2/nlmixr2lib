@@ -82,7 +82,7 @@ Karakitsios_2024_moxifloxacin_rabbit_pbpk <- function() {
     # =====================================================================
     # 3. Species-related lung physiology for the rabbit (Table S3).
     # =====================================================================
-    qlung     <- fixed(5.5211 * 3600) ; label("Lung blood flow rate Qlung (mL/h)")              # Table S3 rabbit blood flow rate = 5.5211 mL/sec
+    q_lung     <- fixed(5.5211 * 3600) ; label("Lung blood flow rate Qlung (mL/h)")              # Table S3 rabbit blood flow rate = 5.5211 mL/sec
     v_pb      <- fixed(3.135)         ; label("Volume of pulmonary blood VPB (mL)")             # Table S3 rabbit volume of pulmonary blood = 3.135 mL
     v_ew      <- fixed(2.577)         ; label("Volume of lung extracellular water VEW (mL)")    # Table S3 rabbit extracellular volume of lung tissue = 2.577 mL
     v_iw      <- fixed(11.288)        ; label("Volume of lung intracellular water VIW (mL)")    # Table S3 rabbit intracellular volume of lung tissue = 11.288 mL
@@ -160,7 +160,7 @@ Karakitsios_2024_moxifloxacin_rabbit_pbpk <- function() {
     #    out at the PB concentration) and the capillary flux leaves PB and
     #    enters EW (see vignette). lung_ew holds the UNBOUND EW
     #    concentration; vp_lung and lung_iw hold TOTAL concentrations.
-    d/dt(vp_lung) <- (qlung * (cblood - vp_lung) - jcap) / v_pb
+    d/dt(vp_lung) <- (q_lung * (cblood - vp_lung) - jcap) / v_pb
     d/dt(lung_ew) <- fu_ew / v_ew * (jcap - jcells)
     d/dt(lung_iw) <- jcells / v_iw
 

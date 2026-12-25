@@ -75,7 +75,7 @@ Kane_2021_fosfomycin_adult <- function() {
     label("Intercompartmental clearance between central and CSF (L/h)")
     # Adult CSF control stream $THETA 0.0163026 (5.); Figure S1 table 'Q2 (L/h/70kg)' = 0.0163
 
-    lvcsf <- fixed(log(0.15))
+    lv_csf <- fixed(log(0.15))
     label("CSF compartment volume (L)")
     # Adult CSF control stream V3 = 0.15 (hardcoded, 'fixed volume of 150 mL CSF in 70Kg adult'); Figure S1 table 'V4' = 0.15 (fixed)
 
@@ -99,14 +99,14 @@ Kane_2021_fosfomycin_adult <- function() {
     q <- exp(lq)
     vp <- exp(lvp)
     qcsf <- exp(lqcsf)
-    vcsf <- exp(lvcsf)
+    v_csf <- exp(lv_csf)
     ppc <- expit(logitppc)
 
     kel <- cl / vc
     k12 <- q / vc
     k21 <- q / vp
     k_central_csf <- qcsf * ppc / vc
-    k_csf_central <- qcsf / vcsf
+    k_csf_central <- qcsf / v_csf
 
     d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1 -
       k_central_csf * central + k_csf_central * csf
@@ -114,7 +114,7 @@ Kane_2021_fosfomycin_adult <- function() {
     d/dt(csf) <- k_central_csf * central - k_csf_central * csf
 
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
 
     Cc ~ prop(propSd)
     Ccsf ~ add(addSd_Ccsf)

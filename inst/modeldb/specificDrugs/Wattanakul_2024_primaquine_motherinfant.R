@@ -126,8 +126,8 @@ Wattanakul_2024_primaquine_motherinfant <- function() {
     logitfm <- log(0.282 / (1 - 0.282)); label("Logit of the fraction of primaquine converted to carboxyprimaquine by maternal first-pass metabolism; FM = 0.282 (unitless)")  # Table 2 'F_M 0.282'; $THETA 7
 
     lq_milk    <- log(0.400);      label("Apparent inter-compartmental clearance Q/F between the maternal central and breast-milk compartments, shared by primaquine and carboxyprimaquine (L/h)")  # Table 2 'Q/F PQ' and 'Q/F CPQ' footnote c; $THETA 8
-    pcmilk     <- 0.376;           label("Milk:plasma partition coefficient PC_PQ, the fraction of primaquine freely distributed to breast milk (unitless)")           # Table 2 'PC PQ 0.376'; $THETA 9
-    pcmilk_cpq <- 0.00889;         label("Milk:plasma partition coefficient PC_CPQ, the fraction of carboxyprimaquine freely distributed to breast milk (unitless)")   # Table 2 'PC CPQ 0.00889'; $THETA 10
+    kp_milk     <- 0.376;           label("Milk:plasma partition coefficient PC_PQ, the fraction of primaquine freely distributed to breast milk (unitless)")           # Table 2 'PC PQ 0.376'; $THETA 9
+    kp_milk_cpq <- 0.00889;         label("Milk:plasma partition coefficient PC_CPQ, the fraction of carboxyprimaquine freely distributed to breast milk (unitless)")   # Table 2 'PC CPQ 0.00889'; $THETA 10
 
     cfcap     <- 0.898;            label("Capillary:venous conversion factor CF_PQ for primaquine (unitless)")            # Table 2 'CF PQ 0.898'; $THETA 11
     cfcap_cpq <- 1.06;             label("Capillary:venous conversion factor CF_CPQ for carboxyprimaquine (unitless)")    # Table 2 'CF CPQ 1.06'; $THETA 12
@@ -250,9 +250,9 @@ Wattanakul_2024_primaquine_motherinfant <- function() {
     kel     <- cl     / vc         # K23, maternal PQ central -> maternal CPQ central
     kel_cpq <- cl_cpq / vc_cpq     # K30, maternal CPQ central -> elimination
 
-    k_central_milk     <- (q_milk / vc)     * pcmilk       # K28
+    k_central_milk     <- (q_milk / vc)     * kp_milk       # K28
     k_milk_central     <-  q_milk / vmilk                  # K82
-    k_central_milk_cpq <- (q_milk / vc_cpq) * pcmilk_cpq   # K39
+    k_central_milk_cpq <- (q_milk / vc_cpq) * kp_milk_cpq   # K39
     k_milk_central_cpq <-  q_milk / vmilk                  # K93
 
     # As in the mother, the infant's entire systemic primaquine clearance

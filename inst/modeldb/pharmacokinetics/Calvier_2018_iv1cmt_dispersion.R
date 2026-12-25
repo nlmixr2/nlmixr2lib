@@ -90,7 +90,7 @@ Calvier_2018_iv1cmt_dispersion <- function() {
   )
 
   ini({
-    lqh <- fixed(log(20.30106)); label("Hepatic blood flow Qh (L/h)") # Supp. material 3 beta QH = 0.338351 L/min * 60 = 20.30 L/h; Table I 'Theta Qh 20.3 L/h'; Table III 1 year 20.3
+    lq_liver <- fixed(log(20.30106)); label("Hepatic blood flow Qh (L/h)") # Supp. material 3 beta QH = 0.338351 L/min * 60 = 20.30 L/h; Table I 'Theta Qh 20.3 L/h'; Table III 1 year 20.3
     lclint <- fixed(log(80.31137)); label("Whole-liver unbound intrinsic clearance of drug A, CLint,u,WL (L/h)") # Supp. table 1 row ER 0.940000027: clint 1.338522914 L/min * 60; within Table I range 0.10-156 L/h
     clint_ratio <- fixed(0.05818729); label("CLintratio = CLint,u,WL of drug B / CLint,u,WL of drug A (unitless)") # eq 7; Supp. table 1 clint 0.077884914 (ER 0.199999899) / 1.338522914 (ER 0.940000027); within Table I range 0.00065-0.97
     dn <- fixed(0.17); label("Dispersion number DN of the hepatic dispersion model (unitless)") # Methods text after eq 6 'taken to be 0.17'; Table I Theta DN 0.17 Fixed; Supp. material 2 Dn <- 0.17
@@ -101,7 +101,7 @@ Calvier_2018_iv1cmt_dispersion <- function() {
     lvc <- fixed(log(4)); label("Volume of distribution of drug A, VA (L)") # Table I Theta VA 4 L; Supp. material 3 beta VA = 4
     lvc_drugb <- fixed(log(4)); label("Volume of distribution of drug B, VB (L)") # Table I Theta VB 4 L; Supp. material 3 beta VB = 4
 
-    etalqh ~ fixed(0.1) # Supp. material 3 omega diag QH = 0.1 (project 'OMEGA QH = 0.1 & OMEGA CLINT = 0.1'); Table I range 0.1-0.6
+    etalq_liver ~ fixed(0.1) # Supp. material 3 omega diag QH = 0.1 (project 'OMEGA QH = 0.1 & OMEGA CLINT = 0.1'); Table I range 0.1-0.6
     etalclint ~ fixed(0.1) # Supp. material 3 omega diag CLINTA = 0.1; Table I range 0.1-0.8
     etalvc ~ fixed(0.25) # Table I omega^2 VA 0.25; Supp. material 3 omega diag VA = 0.25
     etalvc_drugb ~ fixed(0.25) # Table I omega^2 VB 0.25; Supp. material 3 omega diag VB = 0.25
@@ -114,7 +114,7 @@ Calvier_2018_iv1cmt_dispersion <- function() {
     # System-specific Qh and the drug-A intrinsic clearance carry the
     # between-subject variability; drug B's intrinsic clearance is the same
     # individual value times the fixed in-vitro ratio (equations 8 and 9).
-    qh <- exp(lqh + etalqh)
+    q_liver <- exp(lq_liver + etalq_liver)
     clint <- exp(lclint + etalclint)
     clint_drugb <- clint * clint_ratio
     vc <- exp(lvc + etalvc)
@@ -123,17 +123,17 @@ Calvier_2018_iv1cmt_dispersion <- function() {
     # Dispersion model (equations 1-6): efficiency number rn, hepatic
     # availability fh, extraction ratio eh, total plasma clearance
     # CLp = Qh * ER * B:P. Written exactly as the deposited PFIM model.
-    rn <- (fu / bpr) * clint / qh
+    rn <- (fu / bpr) * clint / q_liver
     a_disp <- sqrt(1 + 4 * rn * dn)
     fh <- 4 * a_disp / ((1 + a_disp)^2 * exp((a_disp - 1) / (2 * dn)) - (1 - a_disp)^2 * exp(-(a_disp + 1) / (2 * dn)))
     eh <- 1 - fh
-    cl <- qh * eh * bpr
+    cl <- q_liver * eh * bpr
 
-    rn_drugb <- (fu_drugb / bp_drugb) * clint_drugb / qh
+    rn_drugb <- (fu_drugb / bp_drugb) * clint_drugb / q_liver
     a_disp_drugb <- sqrt(1 + 4 * rn_drugb * dn)
     fh_drugb <- 4 * a_disp_drugb / ((1 + a_disp_drugb)^2 * exp((a_disp_drugb - 1) / (2 * dn)) - (1 - a_disp_drugb)^2 * exp(-(a_disp_drugb + 1) / (2 * dn)))
     eh_drugb <- 1 - fh_drugb
-    cl_drugb <- qh * eh_drugb * bp_drugb
+    cl_drugb <- q_liver * eh_drugb * bp_drugb
 
     kel <- cl / vc
     kel_drugb <- cl_drugb / vc_drugb

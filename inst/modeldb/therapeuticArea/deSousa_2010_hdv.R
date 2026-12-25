@@ -120,7 +120,7 @@ deSousa_2010_hdv <- function() {
 
     # --- Liver and blood (Table 1).
     ncell_liver <- fixed(1e12) ; label("Number of hepatocytes in an adult liver (cells)") # Table 1 'Liver cell number' = 1 x 10^12
-    vblood <- fixed(6000) ; label("Adult blood volume (mL)") # Table 1 'Blood volume' = 6000 mL
+    v_blood <- fixed(6000) ; label("Adult blood volume (mL)") # Table 1 'Blood volume' = 6000 mL
     frac_mitosis <- fixed(0.003) ; label("Fraction of hepatocytes dividing per day (1/day)") # Table 1 'Cell division rate' = 0.3%/day
 
     # --- Infection rates b1 = b2 (Table 1; Methods b_j = 4 x 10^-10).
@@ -155,8 +155,8 @@ deSousa_2010_hdv <- function() {
     # (printed 1.7e8), lambda = 0.003 * 1e12 / 6000 = 5e5 cells/mL/day,
     # and delta = lambda / x(0) = 0.003/day so the uninfected liver is at
     # equilibrium before infection.
-    target0 <- ncell_liver / vblood
-    ksyn_target <- frac_mitosis * ncell_liver / vblood
+    target0 <- ncell_liver / v_blood
+    ksyn_target <- frac_mitosis * ncell_liver / v_blood
     kdeath_target <- ksyn_target / target0
 
     kdeath_infected_hbv <- 1 / lifespan_infected_hbv

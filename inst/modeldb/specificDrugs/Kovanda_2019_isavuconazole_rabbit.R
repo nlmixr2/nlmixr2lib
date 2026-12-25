@@ -73,7 +73,7 @@ Kovanda_2019_isavuconazole_rabbit <- function() {
     lka            <- log(3.196);   label("Absorption rate constant Ka, depot to central (1/h)")                    # Kovanda 2019 Table 2: Ka mean 3.196 /h (SD 4.62)
     lcl            <- log(2.639);   label("Apparent clearance CL/F from central (L/h)")                             # Kovanda 2019 Table 2: CL/F mean 2.639 L/h (SD 2.26)
     lvc            <- log(12.255);  label("Apparent central volume Vc/F (L)")                                       # Kovanda 2019 Table 2: Vc/F mean 12.255 L (SD 5.79)
-    lvcsf          <- log(165.876); label("Apparent CSF compartment volume, paper's Vb/F (L)")                      # Kovanda 2019 Table 2: Vb/F mean 165.876 L (SD 51.75)
+    lv_csf          <- log(165.876); label("Apparent CSF compartment volume, paper's Vb/F (L)")                      # Kovanda 2019 Table 2: Vb/F mean 165.876 L (SD 51.75)
     lk12           <- log(17.942);  label("Transfer rate constant central to peripheral1, paper's Kcp (1/h)")       # Kovanda 2019 Table 2: Kcp mean 17.942 /h (SD 9.82)
     lk21           <- log(20.135);  label("Transfer rate constant peripheral1 to central, paper's Kpc (1/h)")       # Kovanda 2019 Table 2: Kpc mean 20.135 /h (SD 9.83)
     lk_central_csf <- log(13.959);  label("Transfer rate constant central to CSF, paper's Kcm (1/h)")               # Kovanda 2019 Table 2: Kcm mean 13.959 /h (SD 13.52)
@@ -88,7 +88,7 @@ Kovanda_2019_isavuconazole_rabbit <- function() {
     etalka            ~ 1.12805   # Kovanda 2019 Table 2: Ka   SD/mean = 4.62/3.196    (CV 144.6%) -> log(1 + 1.4456^2)
     etalcl            ~ 0.55008   # Kovanda 2019 Table 2: CL/F SD/mean = 2.26/2.639    (CV 85.6%)  -> log(1 + 0.8564^2)
     etalvc            ~ 0.20149   # Kovanda 2019 Table 2: Vc/F SD/mean = 5.79/12.255   (CV 47.2%)  -> log(1 + 0.4725^2)
-    etalvcsf          ~ 0.09288   # Kovanda 2019 Table 2: Vb/F SD/mean = 51.75/165.876 (CV 31.2%)  -> log(1 + 0.3120^2)
+    etalv_csf          ~ 0.09288   # Kovanda 2019 Table 2: Vb/F SD/mean = 51.75/165.876 (CV 31.2%)  -> log(1 + 0.3120^2)
     etalk12           ~ 0.26202   # Kovanda 2019 Table 2: Kcp  SD/mean = 9.82/17.942   (CV 54.7%)  -> log(1 + 0.5473^2)
     etalk21           ~ 0.21377   # Kovanda 2019 Table 2: Kpc  SD/mean = 9.83/20.135   (CV 48.8%)  -> log(1 + 0.4882^2)
     etalk_central_csf ~ 0.66170   # Kovanda 2019 Table 2: Kcm  SD/mean = 13.52/13.959  (CV 96.9%)  -> log(1 + 0.9686^2)
@@ -111,7 +111,7 @@ Kovanda_2019_isavuconazole_rabbit <- function() {
     ka            <- exp(lka            + etalka)
     cl            <- exp(lcl            + etalcl)
     vc            <- exp(lvc            + etalvc)
-    vcsf          <- exp(lvcsf          + etalvcsf)
+    v_csf          <- exp(lv_csf          + etalv_csf)
     k12           <- exp(lk12           + etalk12)
     k21           <- exp(lk21           + etalk21)
     k_central_csf <- exp(lk_central_csf + etalk_central_csf)
@@ -138,7 +138,7 @@ Kovanda_2019_isavuconazole_rabbit <- function() {
     # 1, Figure 2b) and the CSF:plasma ratio, whereas X(3)/Vc would put CSF
     # above 80% of plasma.
     Cc   <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
 
     Cc   ~ add(addSd)      + prop(propSd)
     Ccsf ~ add(addSd_Ccsf) + prop(propSd_Ccsf)

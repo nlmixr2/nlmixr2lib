@@ -108,11 +108,11 @@ Sharma_2023_nitrofurantoin_rat_pbpk <- function() {
     # species. Calculated (Berezhkovskiy) -> fixed(); the rest-of-body
     # coefficient is the one fitted partition coefficient.
     # ------------------------------------------------------------------
-    kgut_plasma      <- fixed(0.622) ; label("Gut:plasma partition coefficient (unitless)")             # Table S4 Kgut_plasma, Calculated
-    kliver_plasma    <- fixed(0.651) ; label("Liver:plasma partition coefficient (unitless)")           # Table S4 Kliver_plasma, Calculated
-    kkidney_plasma   <- fixed(0.671) ; label("Kidney:plasma partition coefficient (unitless)")          # Table S4 Kkidney_plasma, Calculated
-    kfat_plasma      <- fixed(0.159) ; label("Fat:plasma partition coefficient (unitless)")             # Table S4 Kfat_plasma, Calculated
-    krestbody_plasma <- 0.423        ; label("Rest-of-body:plasma partition coefficient (unitless)")    # Table S4, Fitted, 0.423 (0.39-0.45); V4 posterior mean 0.4213 (deposited rat file rounds to 0.421)
+    kp_gut      <- fixed(0.622) ; label("Gut:plasma partition coefficient (unitless)")             # Table S4 Kgut_plasma, Calculated
+    kp_liver    <- fixed(0.651) ; label("Liver:plasma partition coefficient (unitless)")           # Table S4 Kliver_plasma, Calculated
+    kp_kidney   <- fixed(0.671) ; label("Kidney:plasma partition coefficient (unitless)")          # Table S4 Kkidney_plasma, Calculated
+    kp_fat      <- fixed(0.159) ; label("Fat:plasma partition coefficient (unitless)")             # Table S4 Kfat_plasma, Calculated
+    kp_rest <- 0.423        ; label("Rest-of-body:plasma partition coefficient (unitless)")    # Table S4, Fitted, 0.423 (0.39-0.45); V4 posterior mean 0.4213 (deposited rat file rounds to 0.421)
 
     fu  <- fixed(0.4149) ; label("Fraction unbound in plasma (unitless)")                               # deposited rat file fu = 0.4149; Table S4 rounds to 0.42 (Watari 1985)
     kbp <- fixed(0.76)   ; label("Blood:plasma partition coefficient (unitless)")                       # Table S4 Kbp = 0.76 (Zhang 2022)
@@ -201,11 +201,11 @@ Sharma_2023_nitrofurantoin_rat_pbpk <- function() {
     # ================================================================
     fu_bp     <- fu / kbp
     cu_plasma <- Cc       * fu_bp
-    cu_gut    <- c_gut    * fu_bp / kgut_plasma
-    cu_liver  <- c_liver  * fu_bp / kliver_plasma
-    cu_kidney <- c_kidney * fu_bp / kkidney_plasma
-    cu_fat    <- c_fat    * fu_bp / kfat_plasma
-    cu_rest   <- c_rest   * fu_bp / krestbody_plasma
+    cu_gut    <- c_gut    * fu_bp / kp_gut
+    cu_liver  <- c_liver  * fu_bp / kp_liver
+    cu_kidney <- c_kidney * fu_bp / kp_kidney
+    cu_fat    <- c_fat    * fu_bp / kp_fat
+    cu_rest   <- c_rest   * fu_bp / kp_rest
 
     # ================================================================
     # 6. Renal processes. Secretion is driven by the unbound KIDNEY-TISSUE

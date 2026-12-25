@@ -77,11 +77,11 @@ Zhu_2023_pfoa_mouse_dermal_pbpk <- function() {
     # Deterministic PBTK; all fixed(). Partition coefficients on the log
     # scale. Chemical parameters are the PFOA dermal set from 'Model
     # Codes.txt' (pars.dermal, full precision) and Table S7; physiology Table S6.
-    lpl     <- fixed(log(1.11999145)) ; label("Liver:plasma partition coefficient (unitless)")   # Model Codes.txt pars.dermal PL; Table S7 PFOA dermal 1.12
-    lpk     <- fixed(log(0.04465616)) ; label("Kidney:plasma partition coefficient (unitless)")   # Model Codes.txt pars.dermal PK; Table S7 PFOA dermal 4.47E-2
-    lplung  <- fixed(log(0.17447577)) ; label("Lung:plasma partition coefficient (unitless)")     # Model Codes.txt pars.dermal PLung; Table S7 PFOA dermal 0.17
+    lkp_liver     <- fixed(log(1.11999145)) ; label("Liver:plasma partition coefficient (unitless)")   # Model Codes.txt pars.dermal PL; Table S7 PFOA dermal 1.12
+    lkp_kidney     <- fixed(log(0.04465616)) ; label("Kidney:plasma partition coefficient (unitless)")   # Model Codes.txt pars.dermal PK; Table S7 PFOA dermal 4.47E-2
+    lkp_lung  <- fixed(log(0.17447577)) ; label("Lung:plasma partition coefficient (unitless)")     # Model Codes.txt pars.dermal PLung; Table S7 PFOA dermal 0.17
     lpder   <- fixed(log(0.32097265)) ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Model Codes.txt pars.dermal PDer; Table S7 PFOA dermal 0.32
-    lprest  <- fixed(log(0.33042595)) ; label("Rest-of-body:plasma partition coefficient (unitless)")   # Model Codes.txt pars.dermal PRest; Table S7 PFOA dermal 0.33
+    lkp_rest  <- fixed(log(0.33042595)) ; label("Rest-of-body:plasma partition coefficient (unitless)")   # Model Codes.txt pars.dermal PRest; Table S7 PFOA dermal 0.33
     lpdercha <- fixed(log(5.26928447)); label("Dermis:chamber partition coefficient (unitless)")  # Model Codes.txt pars.dermal PDerCha; Table S7 PFOA 5.27
 
     free    <- fixed(0.02104425)   ; label("Free fraction of PFOA in plasma (unitless)")           # Model Codes.txt pars.dermal Free; Table S7 PFOA 2.10E-2
@@ -131,11 +131,11 @@ Zhu_2023_pfoa_mouse_dermal_pbpk <- function() {
     Kbile  <- kbile * bw^(-0.25)
     Kurine <- kurinec * bw^(-0.25)
     Tm     <- tmc * bw^0.75
-    PL     <- exp(lpl)
-    PK     <- exp(lpk)
-    PLung  <- exp(lplung)
+    PL     <- exp(lkp_liver)
+    PK     <- exp(lkp_kidney)
+    PLung  <- exp(lkp_lung)
     PDer   <- exp(lpder)
-    PRest  <- exp(lprest)
+    PRest  <- exp(lkp_rest)
     PDerCha <- exp(lpdercha)
 
     CA     <- plasma / (VPlas * free)

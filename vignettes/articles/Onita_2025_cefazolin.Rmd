@@ -101,7 +101,7 @@ N_SUBJ <- 200L
 set.seed(20251011)
 omega_diag <- c(
   etalcl = 0.102, etalvc = 0.325, etalq = 0.437, etalvp = 0.01,
-  etalkp_csf = 1.39, etalqcsf = 1.22, etalvcsf = 1.22
+  etalkp_csf = 1.39, etalq_csf = 1.22, etalv_csf = 1.22
 )
 etas <- as.data.frame(lapply(omega_diag, function(v) rnorm(N_SUBJ, 0, sqrt(v))))
 etas$sid <- seq_len(N_SUBJ)

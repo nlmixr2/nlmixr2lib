@@ -193,15 +193,15 @@ stopifnot(all(ss_check$Max_rel_drift < 1e-6))
 nb0 <- 1.8e6; kout_nb <- 0.115; rin_nb <- nb0 * kout_nb
 mb0 <- 4e5; kout_mb <- 0.04; rin_mb <- mb0 * kout_mb
 ma0 <- 4e6; ml0 <- ma0 / 3; mmax <- 3 * ma0
-vb <- 1.2; vl <- 1.0
+vb <- 1.2; v_lung <- 1.0
 k_mbl <- 2 * kout_mb
-k_mlb <- k_mbl * mb0 / ml0 * (vb / vl)
+k_mlb <- k_mbl * mb0 / ml0 * (vb / v_lung)
 kout_am <- 0.001
 alpha_am <- kout_am / (1 - ma0 / mmax)
 
 flux_nb <- rin_nb - kout_nb * nb0
-flux_mb <- rin_mb - (kout_mb + k_mbl) * mb0 + k_mlb * ml0 * (vl / vb)
-flux_ml <- k_mbl * mb0 * (vb / vl) - k_mlb * ml0
+flux_mb <- rin_mb - (kout_mb + k_mbl) * mb0 + k_mlb * ml0 * (v_lung / vb)
+flux_ml <- k_mbl * mb0 * (vb / v_lung) - k_mlb * ml0
 flux_ma <- alpha_am * ma0 * (1 - ma0 / mmax) - kout_am * ma0
 stopifnot(max(abs(c(flux_nb, flux_mb, flux_ml, flux_ma))) < 1e-9)
 ```

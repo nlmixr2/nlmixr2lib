@@ -254,7 +254,7 @@ mb_one <- function(df, dose_per_day, n_days, wt) {
   in_body <- with(df, a_gut + liver + kidney + skin_fat + muscle + other +
                     lung + arterial + venous)
   fecal   <- kgut * trap(df$a_gut)
-  hepatic <- exp(p[["lclhe"]]) * wt * trap(df$Cliver / exp(p[["lk_liv"]]))
+  hepatic <- exp(p[["lcl_hepatic_per_kg"]]) * wt * trap(df$Cliver / exp(p[["lkp_liver"]]))
   dosed   <- dose_per_day * n_days
   tibble::tibble(
     Dosed = dosed, `In body` = utils::tail(in_body, 1),

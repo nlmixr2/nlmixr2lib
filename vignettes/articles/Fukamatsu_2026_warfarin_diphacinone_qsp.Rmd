@@ -108,7 +108,7 @@ the molar initial amount the model's nM concentrations require.
 
 ```{r grid}
 grid <- tibble::tribble(
-  ~compound,      ~species,          ~vh,   ~clh,  ~ic50, ~dose_mgkg, ~bw_kg,  ~mw,
+  ~compound,      ~species,          ~v_liver,   ~cl_hepatic,  ~ic50, ~dose_mgkg, ~bw_kg,  ~mw,
   "Diphacinone",  "SD rat",          0.45,  0.03,  66,    4,          0.195,   340.37,
   "Diphacinone",  "FGAR-sensitive",  0.15,  0.01,  65,    0.5,        0.1343,  340.37,
   "Diphacinone",  "FGAR-resistant",  0.20,  0.01,  1060,  0.5,        0.1286,  340.37,
@@ -123,7 +123,7 @@ grid <- tibble::tribble(
     group = paste(compound, species, sep = " - ")
   )
 knitr::kable(
-  grid |> dplyr::select(compound, species, vh, clh, ic50, dose_mgkg, bw_kg, amt_nmol),
+  grid |> dplyr::select(compound, species, v_liver, cl_hepatic, ic50, dose_mgkg, bw_kg, amt_nmol),
   digits = c(0, 0, 2, 2, 0, 2, 4, 1),
   caption = "Species- and compound-specific parameter sets (Tables 2 and 4)."
 )
@@ -171,7 +171,7 @@ Each species-compound combination is solved with its baseline-optimized `Vh`,
 solve_one <- function(row) {
   ev <- rxode2::et(tgrid)
   ev <- rxode2::et(ev, amt = row$amt_nmol, cmt = "depot", time = 0)
-  pars <- c(lvh = log(row$vh), lclh = log(row$clh), ic50 = row$ic50)
+  pars <- c(lv_liver = log(row$v_liver), lcl_hepatic = log(row$cl_hepatic), ic50 = row$ic50)
   s <- rxode2::rxSolve(mod, ev, params = pars, returnType = "data.frame")
   s$compound <- row$compound
   s$species <- row$species
@@ -268,7 +268,7 @@ adjustments; the readjusted values are those printed in Table S9.
 
 ```{r readjust, fig.cap = "Baseline vs. readjusted PT-INR trajectories for the three combinations refined in Table S9 / Figure 3."}
 readj <- tibble::tribble(
-  ~compound,      ~species,         ~vh,   ~clh,  ~ic50,    ~qh,  ~kdeg, ~hill, ~emax, ~hillp, ~dose_mgkg, ~bw_kg,  ~mw,
+  ~compound,      ~species,         ~v_liver,   ~cl_hepatic,  ~ic50,    ~q_liver,  ~kdeg, ~hill, ~emax, ~hillp, ~dose_mgkg, ~bw_kg,  ~mw,
   "Warfarin",     "FGAR-resistant", 0.05,  0.04,  5250,     1.0,  0.07,  1.5,   10,    17,     10,         0.1129,  308.33,
   "Warfarin",     "Egyptian bat",   0.10,  0.01,  1494.30,  0.5,  0.06,  1.0,   10,    12,     2,          0.124,   308.33,
   "Diphacinone",  "Egyptian bat",   0.35,  0.01,  388.20,   0.5,  0.10,  1.0,   9,     8,      4,          0.124,   340.37
@@ -279,8 +279,8 @@ solve_readj <- function(row) {
   ev <- rxode2::et(tgrid)
   ev <- rxode2::et(ev, amt = amt, cmt = "depot", time = 0)
   pars <- c(
-    lvh = log(row$vh), lclh = log(row$clh), ic50 = row$ic50,
-    lqh = log(row$qh), kdeg = row$kdeg, hill = row$hill,
+    lv_liver = log(row$v_liver), lcl_hepatic = log(row$cl_hepatic), ic50 = row$ic50,
+    lq_liver = log(row$q_liver), kdeg = row$kdeg, hill = row$hill,
     emax = row$emax, hill_ptinr = row$hillp
   )
   s <- rxode2::rxSolve(mod, ev, params = pars, returnType = "data.frame")

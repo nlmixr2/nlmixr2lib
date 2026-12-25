@@ -100,7 +100,7 @@ Karakitsios_2025_bedaquiline_dog_pbpk <- function() {
     # =====================================================================
     # 3. Species-related lung physiology for the dog (Table S3).
     # =====================================================================
-    qlung       <- fixed(122940) ; label("Lung blood flow rate Qlung (mL/h)")                    # Table S3 dog blood flow rate = 122940 mL/h
+    q_lung       <- fixed(122940) ; label("Lung blood flow rate Qlung (mL/h)")                    # Table S3 dog blood flow rate = 122940 mL/h
     sa_cells    <- fixed(506000) ; label("Surface area of lung cells SAcells (cm^2)")            # Table S3 dog surface area lung cells = 506000 cm^2
     v_pb        <- fixed(12.54)  ; label("Volume of pulmonary blood VPB (mL)")                   # Table S3 dog volume of pulmonary blood = 12.54 mL
     v_ew        <- fixed(14.98)  ; label("Volume of lung extracellular water VEW (mL)")          # Table S3 dog volume of EW = 14.98 mL
@@ -185,7 +185,7 @@ Karakitsios_2025_bedaquiline_dog_pbpk <- function() {
     f(depot) <- exp(lfdepot + etalfdepot)
 
     # 5. Healthy/uninvolved lung -- equations (S1) and (S4).
-    d/dt(lung_ew) <- (qlung * cblood - (qlung / fu_ew) * (lung_ew / kewb) - jperm) / v_ew_eff
+    d/dt(lung_ew) <- (q_lung * cblood - (q_lung / fu_ew) * (lung_ew / kewb) - jperm) / v_ew_eff
     d/dt(lung_iw) <- jperm / v_iw_eff
 
     # 6. Observations.

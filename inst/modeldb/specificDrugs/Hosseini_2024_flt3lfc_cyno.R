@@ -63,8 +63,8 @@ Hosseini_2024_flt3lfc_cyno <- function() {
 
   ini({
     # ---- Species physiology (Hosseini 2024 Table S2, Cyno column) ----
-    vplasma     <- fixed(0.09);    label("Plasma volume (L)")                                          # Table S2 Vplasma, cyno fit from data
-    vlymph      <- fixed(0.086);   label("Lymph volume (L)")                                           # Table S2 Vlymph, cyno fit from data
+    v_plasma     <- fixed(0.09);    label("Plasma volume (L)")                                          # Table S2 Vplasma, cyno fit from data
+    v_lymph      <- fixed(0.086);   label("Lymph volume (L)")                                           # Table S2 Vlymph, cyno fit from data
     visf        <- fixed(0.579);   label("Total interstitial fluid volume (L)")                        # Table S2 ISF, cyno fit from data; table unit label 'mL/kg' is a typo -- the SimBiology project names the parameter ISF_L, i.e. litres
     kp          <- fixed(0.8);     label("Fraction of interstitial space available to IgG1 (unitless)") # Table S2 Kp, Cao 2013
     ltot        <- fixed(0.012);   label("Total lymph flow (L/h)")                                     # Table S2 L, cyno fit from data
@@ -120,10 +120,10 @@ Hosseini_2024_flt3lfc_cyno <- function() {
     lleaky <- 0.67 * ltot
 
     # Concentrations from amounts
-    cp_ugL     <- plasma / vplasma
+    cp_ugL     <- plasma / v_plasma
     ctight_ugL <- tight / vtight
     cleaky_ugL <- leaky / vleaky
-    clymph_ugL <- lymph / vlymph
+    clymph_ugL <- lymph / v_lymph
     cp_nM      <- cp_ugL / mw_ug_nmol
 
     # Mass-action binding fluxes (nM/h)
@@ -146,7 +146,7 @@ Hosseini_2024_flt3lfc_cyno <- function() {
       (rodb_frac^hill_prolif + km_prolif^hill_prolif)
 
     # ---- Drug disposition, minimal PBPK (Eq 1 and supplement ODEs) ----
-    d/dt(plasma) <- -bind1 * vplasma * mw_ug_nmol -
+    d/dt(plasma) <- -bind1 * v_plasma * mw_ug_nmol -
       (1 - sigma_tight) * ltight * cp_ugL -
       (1 - sigma_leaky) * lleaky * cp_ugL +
       ltot * clymph_ugL -

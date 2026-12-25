@@ -204,7 +204,7 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     k_lh <- fixed(0.9661); label("LH release rate to blood (1/day)") # 2026 Table A kLH 0.9661
     c_lh_p <- fixed(1.98); label("P4 stimulation constant for LH release (mL/ng)") # 2026 Table A cLH,P 1.98
     c_lh_e <- fixed(6.0); label("E2 inhibition constant for LH release (mL/ng)") # 2026 Table A cLH,E 0.0060 mL/pg = 6.0 mL/ng
-    vblood <- fixed(2.5); label("Blood distribution volume for LH and FSH (L)") # 2023 S1 Table B v 2.50
+    v_blood <- fixed(2.5); label("Blood distribution volume for LH and FSH (L)") # 2023 S1 Table B v 2.50
     a_lh <- fixed(14.0); label("LH blood clearance rate (1/day)") # 2026 Table A alphaLH 14.0
     ki_fsh_inh <- fixed(16.83); label("Inhibin inhibition constant for FSH synthesis (IU/mL)") # 2026 Table A KiFSH,Inh 16.83
     w_fsh <- fixed(9.21); label("P4 inhibition constant for FSH synthesis (ng/mL)") # 2026 Table A w 9.21
@@ -333,10 +333,10 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     # --- Pituitary / hypothalamic dynamics (Eqs 1-4) ------------------------
     d/dt(RPLH) <- (v0_lh + v1_lh * E2^8 / (km_lh^8 + E2^8)) / (1 + P4 / ki_lh_p) * circ_lh -
       k_lh * (1 + c_lh_p * P4) * RPLH / (1 + c_lh_e * E2)
-    d/dt(LH) <- (1 / vblood) * k_lh * (1 + c_lh_p * P4) * RPLH / (1 + c_lh_e * E2) - a_lh * LH
+    d/dt(LH) <- (1 / v_blood) * k_lh * (1 + c_lh_p * P4) * RPLH / (1 + c_lh_e * E2) - a_lh * LH
     d/dt(RPFSH) <- v_fsh / (1 + inh_delayed / ki_fsh_inh + P4 / w_fsh) * circ_fsh -
       k_fsh * (1 + c_fsh_p * P4) * RPFSH / (1 + c_fsh_e * E2^2)
-    d/dt(FSH) <- (1 / vblood) * k_fsh * (1 + c_fsh_p * P4) * RPFSH / (1 + c_fsh_e * E2^2) - a_fsh * FSH
+    d/dt(FSH) <- (1 / v_blood) * k_fsh * (1 + c_fsh_p * P4) * RPFSH / (1 + c_fsh_e * E2^2) - a_fsh * FSH
 
     # --- Follicular and luteal dynamics (Eqs 5-13) --------------------------
     d/dt(RcF) <- (b_rcf + c1_rcf * RcF) * FSH / (1 + P4 / q_rcf) - c2 * lh_pow_a * RcF

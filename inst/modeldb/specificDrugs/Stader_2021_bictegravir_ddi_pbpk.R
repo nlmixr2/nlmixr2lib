@@ -1690,7 +1690,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     label("Victim drug: UGT1A4 Km (uM)") # bictegravir.m: not set (framework default 1)
     clint_hep <- fixed(3.993)
     label("Victim drug: hepatic intrinsic clearance not assigned to an enzyme (uL/min/mg)") # bictegravir.m line 98: DRUG.CLint = 3.993
-    clrenal <- fixed(0.0043)
+    cl_renal <- fixed(0.0043)
     label("Victim drug: renal clearance at GFR 130 (men) or 120 (women) mL/min (L/h)") # bictegravir.m line 101: DRUG.CLrenal = 0.0043
     clbile <- fixed(0)
     label("Victim drug: biliary clearance of unbound intracellular liver drug (L/h)") # bictegravir.m line 105: DRUG.CLbile = 0.0
@@ -2777,7 +2777,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     clab_ileum <- surf_ileum * 1.6 * 4.5 * peff * (len_ileum / len_total) * 1e-4 * 3600 * 0.001
     clab_colon <- surf_colon * 1.0 * 6.5 * peff * (len_colon / len_total) * 1e-4 * 3600 * 0.001 * fabscolon
     # Renal clearance on the kidney vascular (blood) concentration (PBPK_Drug_elimination.m).
-    clr <- clrenal * (gfr / (130 - 10 * SEXF)) * (fup / fu)
+    clr <- cl_renal * (gfr / (130 - 10 * SEXF)) * (fup / fu)
     kiinv_cyp3a4 <- 0
     if (ki_cyp3a4 > 0) {
       kiinv_cyp3a4 <- 1 / ki_cyp3a4

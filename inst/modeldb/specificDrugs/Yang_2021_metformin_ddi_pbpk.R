@@ -451,21 +451,21 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     v_gw_colon    <- fixed(1116); label("Colon wall volume (mL)")    # Table S1 colon V
 
     # Intestinal lumen volumes (mL), Eq 4 (duodenum, jejunum, ileum).
-    vl_duodenum <- fixed(314.2);   label("Duodenum lumen volume (mL)") # Eq 4 Vi, duodenum
-    vl_jejunum  <- fixed(2170.19); label("Jejunum lumen volume (mL)")  # Eq 4 Vi, jejunum
-    vl_ileum    <- fixed(2609.05); label("Ileum lumen volume (mL)")    # Eq 4 Vi, ileum
+    v_duodenum_lumen <- fixed(314.2);   label("Duodenum lumen volume (mL)") # Eq 4 Vi, duodenum
+    v_jejunum_lumen  <- fixed(2170.19); label("Jejunum lumen volume (mL)")  # Eq 4 Vi, jejunum
+    v_ileum_lumen    <- fixed(2609.05); label("Ileum lumen volume (mL)")    # Eq 4 Vi, ileum
 
     # Perfused-organ volumes (mL), Table S1.
     v_spleen <- fixed(190);   label("Spleen volume (mL)")  # Table S1 spleen
-    v_hb     <- fixed(608.3); label("Hepatic blood volume (mL)")  # Eqs 7-8 Vh,b
+    v_liver_vascular     <- fixed(608.3); label("Hepatic blood volume (mL)")  # Eqs 7-8 Vh,b
     v_hc     <- fixed(1081.7); label("Hepatocyte volume (mL)")    # Eqs 7-8 Vh,c
     v_liver  <- fixed(1690);  label("Liver volume, well-stirred perpetrator (mL)") # Table S1 liver
-    v_rb     <- fixed(33.8);  label("Renal blood volume (mL)")    # Eqs 12-13 Vr,b
+    v_kidney_vascular     <- fixed(33.8);  label("Renal blood volume (mL)")    # Eqs 12-13 Vr,b
     v_re     <- fixed(246.2); label("Renal tubule volume (mL)")   # Eqs 12-13 Vr,e
     v_kidney <- fixed(280);   label("Kidney volume, well-stirred perpetrator (mL)") # Table S1 kidney
     v_lung   <- fixed(1170);  label("Lung volume (mL)")     # Table S1 lung
-    v_art    <- fixed(1730);  label("Arterial blood volume (mL)") # Table S1 artery
-    v_ven    <- fixed(3470);  label("Venous blood volume (mL)")   # Table S1 venous
+    v_arterial    <- fixed(1730);  label("Arterial blood volume (mL)") # Table S1 artery
+    v_venous    <- fixed(3470);  label("Venous blood volume (mL)")   # Table S1 venous
     v_heart  <- fixed(310);   label("Heart volume (mL)")    # Table S1 heart
     v_brain  <- fixed(1450);  label("Brain volume (mL)")    # Table S1 brain
     v_muscle <- fixed(35000); label("Muscle volume (mL)")   # Table S1 muscle
@@ -483,7 +483,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     q_spleen <- fixed(80);   label("Spleen blood flow (mL/min)")  # Table S1 spleen Q
     q_h      <- fixed(300);  label("Hepatic-artery blood flow (mL/min)") # Table S1 liver Q (hepatic artery)
     q_liver_out      <- fixed(1518); label("Total hepatic (outflow) blood flow (mL/min)") # Qh + Qsp + sum(Qgwi)
-    q_r      <- fixed(1240); label("Renal blood flow (mL/min)")   # Table S1 kidney Q
+    q_kidney      <- fixed(1240); label("Renal blood flow (mL/min)")   # Table S1 kidney Q
     q_tot    <- fixed(5600); label("Cardiac output (mL/min)")     # Table S1 lung Q
     q_heart  <- fixed(240);  label("Heart blood flow (mL/min)")   # Table S1 heart Q
     q_brain  <- fixed(700);  label("Brain blood flow (mL/min)")   # Table S1 brain Q
@@ -633,7 +633,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     d/dt(colon_perpetrator)    <- kt4 * cecum_perpetrator - kt5 * colon_perpetrator
 
     # ================= Perpetrator gut wall (Eq 6) ======================
-    p_cart <- arterial_perpetrator / v_art
+    p_cart <- arterial_perpetrator / v_arterial
     d/dt(gw_stomach_perpetrator)  <- q_gw_stomach * (p_cart - gw_stomach_perpetrator / v_gw_stomach / ksb_p)
     d/dt(gw_duodenum_perpetrator) <- q_gw_duodenum * (p_cart - gw_duodenum_perpetrator / v_gw_duodenum / kgb_p) + pj_duo
     d/dt(gw_jejunum_perpetrator)  <- q_gw_jejunum * (p_cart - gw_jejunum_perpetrator / v_gw_jejunum / kgb_p) + pj_jej
@@ -650,7 +650,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
       q_spleen * spleen_perpetrator / v_spleen / kspb_p
 
     # ================= Perpetrator liver: transporter arm (tr = 1) ======
-    p_chb <- liver_blood_perpetrator / v_hb
+    p_chb <- liver_blood_perpetrator / v_liver_vascular
     p_chc <- hepatocyte_perpetrator / v_hc / khb_p
     p_up1 <- p_clint_up_oct1 * p_fub * p_chb
     p_pd  <- p_fub * p_clint_pd * (p_chc - p_chb)
@@ -662,19 +662,19 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     d/dt(liver_perpetrator) <- (1 - p_tr) * (q_h * p_cart + p_portal - q_liver_out * p_ch - p_fub * p_clmet * p_ch)
 
     # ================= Perpetrator kidney: transporter arm (tr = 1) =====
-    p_crb <- kidney_blood_perpetrator / v_rb
+    p_crb <- kidney_blood_perpetrator / v_kidney_vascular
     p_cre <- tubule_perpetrator / v_re / krb_p
-    d/dt(kidney_blood_perpetrator) <- p_tr * (q_r * (p_cart - p_crb) -
+    d/dt(kidney_blood_perpetrator) <- p_tr * (q_kidney * (p_cart - p_crb) -
       raf * p_clint_up_oct2 * p_fub * p_crb + p_clint_up_oct2 * p_fub * p_cre - p_fub * gfr * p_crb)
     d/dt(tubule_perpetrator) <- p_tr * (raf * p_clint_up_oct2 * p_fub * p_crb -
       p_clint_up_oct2 * p_fub * p_cre - raf * p_clint_eff_mate * p_fub * p_cre)
 
     # ================= Perpetrator kidney: well-stirred arm (tr = 0) =====
     p_ck <- kidney_perpetrator / v_kidney / krb_p
-    d/dt(kidney_perpetrator) <- (1 - p_tr) * (q_r * (p_cart - p_ck) - p_fub * p_clint_renal * p_ck)
+    d/dt(kidney_perpetrator) <- (1 - p_tr) * (q_kidney * (p_cart - p_ck) - p_fub * p_clint_renal * p_ck)
 
     # ================= Perpetrator blood and tissues ====================
-    p_cven <- venous_perpetrator / v_ven
+    p_cven <- venous_perpetrator / v_venous
     d/dt(lung_perpetrator) <- q_tot * (p_cven - lung_perpetrator / v_lung / klub_p)
     d/dt(arterial_perpetrator) <- q_tot * (lung_perpetrator / v_lung / klub_p - p_cart)
     d/dt(heart_perpetrator)   <- q_heart * (p_cart - heart_perpetrator / v_heart / kheb_p)
@@ -690,7 +690,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
       q_skin * skin_perpetrator / v_skin / kskb_p +
       q_other * other_perpetrator / v_other / kreb_p +
       p_tr * q_liver_out * p_chb + (1 - p_tr) * q_liver_out * p_ch +
-      p_tr * q_r * p_crb + (1 - p_tr) * q_r * p_ck - q_tot * p_cven
+      p_tr * q_kidney * p_crb + (1 - p_tr) * q_kidney * p_ck - q_tot * p_cven
 
     # ================= Perpetrator inhibitor concentrations =============
     # The inhibitor concentration presented to each metformin transporter.
@@ -698,9 +698,9 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     # tubule amounts. Well-stirred arm: the well-stirred tissue amount,
     # selected by tissopt / cellopt (tissue A/V vs blood-equilibrium
     # A/V/Kp). Multiplied by p_fub in the metformin equations.
-    ci_h  <- p_tr * liver_blood_perpetrator / v_hb +
+    ci_h  <- p_tr * liver_blood_perpetrator / v_liver_vascular +
       (1 - p_tr) * (tissopt * liver_perpetrator / v_liver + (1 - tissopt) * liver_perpetrator / v_liver / khb_p)
-    ci_rb <- p_tr * kidney_blood_perpetrator / v_rb +
+    ci_rb <- p_tr * kidney_blood_perpetrator / v_kidney_vascular +
       (1 - p_tr) * (tissopt * kidney_perpetrator / v_kidney + (1 - tissopt) * kidney_perpetrator / v_kidney / krb_p)
     ci_re <- p_tr * tubule_perpetrator / v_re +
       (1 - p_tr) * (cellopt * kidney_perpetrator / v_kidney + (1 - cellopt) * kidney_perpetrator / v_kidney / krb_p)
@@ -710,17 +710,17 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     # enterocyte concentration. Intestinal OCT3 is competitively inhibited
     # by the perpetrator lumen concentration (Eq 4).
     d/dt(stomach) <- -kt0 * stomach
-    c_duo <- duodenum / vl_duodenum
-    c_jej <- jejunum / vl_jejunum
-    c_ile <- ileum / vl_ileum
+    c_duo <- duodenum / v_duodenum_lumen
+    c_jej <- jejunum / v_jejunum_lumen
+    c_ile <- ileum / v_ileum_lumen
     j_duo <- 0.3 * ka_duodenum * duodenum +
-      pbsf_duodenum * vmax_oct3 / (1 + duodenum_perpetrator / vl_duodenum / ki_oct3) * c_duo / (km_oct3 + c_duo) * tex_duodenum * tph_oct3_duodenum +
+      pbsf_duodenum * vmax_oct3 / (1 + duodenum_perpetrator / v_duodenum_lumen / ki_oct3) * c_duo / (km_oct3 + c_duo) * tex_duodenum * tph_oct3_duodenum +
       pbsf_duodenum * vmax_pmat * c_duo / (km_pmat + c_duo) * tph_pmat_duodenum
     j_jej <- 0.3 * ka_jejunum * jejunum +
-      pbsf_jejunum * vmax_oct3 / (1 + jejunum_perpetrator / vl_jejunum / ki_oct3) * c_jej / (km_oct3 + c_jej) * tex_jejunum * tph_oct3_jejunum +
+      pbsf_jejunum * vmax_oct3 / (1 + jejunum_perpetrator / v_jejunum_lumen / ki_oct3) * c_jej / (km_oct3 + c_jej) * tex_jejunum * tph_oct3_jejunum +
       pbsf_jejunum * vmax_pmat * c_jej / (km_pmat + c_jej) * tph_pmat_jejunum
     j_ile <- 0.3 * ka_ileum * ileum +
-      pbsf_ileum * vmax_oct3 / (1 + ileum_perpetrator / vl_ileum / ki_oct3) * c_ile / (km_oct3 + c_ile) * tex_ileum * tph_oct3_ileum +
+      pbsf_ileum * vmax_oct3 / (1 + ileum_perpetrator / v_ileum_lumen / ki_oct3) * c_ile / (km_oct3 + c_ile) * tex_ileum * tph_oct3_ileum +
       pbsf_ileum * vmax_pmat * c_ile / (km_pmat + c_ile) * tph_pmat_ileum
     d/dt(duodenum) <- kt0 * stomach - kt1 * duodenum - j_duo
     d/dt(jejunum)  <- kt1 * duodenum - kt2 * jejunum - j_jej
@@ -730,7 +730,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     d/dt(a_feces)  <- kt5 * colon
 
     # ================= Metformin gut wall (Eq 3) ========================
-    cart <- arterial / v_art
+    cart <- arterial / v_arterial
     d/dt(gw_stomach)  <- q_gw_stomach * (cart - gw_stomach / v_gw_stomach / ksb_met)
     d/dt(gw_duodenum) <- q_gw_duodenum * (cart - gw_duodenum / v_gw_duodenum / kgb_met) + j_duo
     d/dt(gw_jejunum)  <- q_gw_jejunum * (cart - gw_jejunum / v_gw_jejunum / kgb_met) + j_jej
@@ -741,7 +741,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
 
     # ================= Metformin liver (Eqs 7-8) ========================
     # OCT1 uptake competitively inhibited by the perpetrator (p_fub*ci_h).
-    chb <- liver_blood / v_hb
+    chb <- liver_blood / v_liver_vascular
     chc <- hepatocyte / v_hc / khb_met
     up1 <- clint_up_oct1 / (1 + p_fub * ci_h / ki_oct1) * fub_met * chb
     pd  <- fub_met * clint_pd * (chc - chb)
@@ -758,9 +758,9 @@ Yang_2021_metformin_ddi_pbpk <- function() {
     # ================= Metformin kidney (Eqs 12-13) =====================
     # OCT2 uptake and back-flux, and MATE efflux, each competitively
     # inhibited by the perpetrator.
-    crb <- kidney_blood / v_rb
+    crb <- kidney_blood / v_kidney_vascular
     cre <- tubule / v_re / krb_met
-    d/dt(kidney_blood) <- q_r * (cart - crb) -
+    d/dt(kidney_blood) <- q_kidney * (cart - crb) -
       raf * clint_up_oct2 / (1 + p_fub * ci_rb / ki_oct2) * fub_met * crb +
       clint_up_oct2 / (1 + p_fub * ci_re / ki_oct2) * fub_met * cre -
       fub_met * gfr * crb
@@ -771,7 +771,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
       raf * clint_eff_mate / (1 + p_fub * ci_re / ki_mate) * fub_met * cre
 
     # ================= Metformin blood and tissues (Eqs 16-17) ==========
-    cven <- venous / v_ven
+    cven <- venous / v_venous
     d/dt(lung) <- q_tot * (cven - lung / v_lung / klub_met)
     d/dt(arterial) <- q_tot * (lung / v_lung / klub_met - cart)
     d/dt(heart)   <- q_heart * (cart - heart / v_heart / kheb_met)
@@ -786,7 +786,7 @@ Yang_2021_metformin_ddi_pbpk <- function() {
       q_adipose * adipose / v_adipose / kadb_met +
       q_skin * skin / v_skin / kskb_met +
       q_other * other / v_other / kreb_met +
-      q_liver_out * chb + q_r * crb - q_tot * cven
+      q_liver_out * chb + q_kidney * crb - q_tot * cven
 
     # ================= Outputs ==========================================
     Cc <- cven / rbp_met           # metformin plasma concentration (ug/mL)

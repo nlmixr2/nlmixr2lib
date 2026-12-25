@@ -217,7 +217,7 @@ p <- setNames(ui$iniDf$est, ui$iniDf$name)
 lin <- function(nm) if (startsWith(nm, "l")) exp(p[[nm]]) else p[[nm]]
 
 WT      <- 70
-vb      <- lin("vb_ref") * WT / 70
+vb      <- lin("v_blood_ref") * WT / 70
 vu      <- WT * 24 / 100
 b0      <- lin("lrbase_cd19b")
 aab0    <- lin("lrbase_aab")

@@ -56,25 +56,45 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
   dosing <- c("central") # morphine IV infusion into plasma (Table 1)
 
   paper_specific_parameters <- c(
+
     "erc",
+
     "f_sa_bcsfb_para",
+
     "f_sa_trans",
+
     "pgp_vitro",
+
     "pgp_vivo",
+
     "ph_csf",
+
     "ph_ecf",
+
     "ph_icf",
+
     "ph_lyso",
+
     "ph_mv",
-    "qcbf",
-    "qcsf",
+
+    "q_brain",
+
+    "q_csf",
+
     "qecf",
+
     "sa_bbb",
+
     "sa_bcm",
+
     "sa_bcsfb",
+
     "sa_lyso",
+
     "vphb",
+
     "width_bbb"
+
   )
 
   compartmentData <- list(
@@ -182,11 +202,11 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
     vphb <- fixed(0.0533)
     label("Brain phospholipid volume fraction (unitless)") # Suppl. Table 1 Vphb 0.0533
 
-    qcbf <- fixed(2.87)
+    q_brain <- fixed(2.87)
     label("Cerebral blood flow (mL/min)") # Suppl. Table 1 QCBF 2.87
     qecf <- fixed(0.0002)
     label("Brain ECF bulk flow (mL/min)") # Suppl. Table 1 QECF 0.0002
-    qcsf <- fixed(0.0022)
+    q_csf <- fixed(0.0022)
     label("CSF flow (mL/min)") # Suppl. Table 1 QCSF 0.0022
 
     sa_bbb <- fixed(155)
@@ -300,7 +320,7 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
     d/dt(peripheral2) <- q2 * c_pl - q2 * c_per2
 
     # ---- CNS PBPK system ----
-    d/dt(brain_vascular) <- qcbf * (c_pl - brain_vascular / v_brain_vascular) -
+    d/dt(brain_vascular) <- q_brain * (c_pl - brain_vascular / v_brain_vascular) -
       in_bbb + ef_bbb - in_lv + ef_lv - in_tfv + ef_tfv
     d/dt(brain_ecf) <- in_bbb - ef_bbb - qecf * c_ecf -
       cl_wo * phf_ecf * c_ecf + cl_ow * c_bcm
@@ -309,10 +329,10 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
     d/dt(brain_icf) <- cl_ow * c_bcm - cl_wo * phf_icf * c_icf -
       q_lyso * phf_icf * c_icf + q_lyso * phf_lyso * c_lyso
     d/dt(brain_lysosome) <- q_lyso * phf_icf * c_icf - q_lyso * phf_lyso * c_lyso
-    d/dt(brain_csf_lv) <- in_lv - ef_lv + qecf * c_ecf - qcsf * c_lv
-    d/dt(brain_csf_tfv) <- in_tfv - ef_tfv + qcsf * c_lv - qcsf * c_tfv
-    d/dt(brain_csf_cm) <- qcsf * c_tfv - qcsf * c_cm
-    d/dt(brain_csf_sas) <- qcsf * c_cm - qcsf * c_sas
+    d/dt(brain_csf_lv) <- in_lv - ef_lv + qecf * c_ecf - q_csf * c_lv
+    d/dt(brain_csf_tfv) <- in_tfv - ef_tfv + q_csf * c_lv - q_csf * c_tfv
+    d/dt(brain_csf_cm) <- q_csf * c_tfv - q_csf * c_cm
+    d/dt(brain_csf_sas) <- q_csf * c_cm - q_csf * c_sas
 
     # ---- observations (unbound concentrations, ng/mL) ----
     # Cc is total plasma (the empirical model); Ccu is unbound plasma, which

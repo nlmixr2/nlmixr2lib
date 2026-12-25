@@ -455,7 +455,7 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
     # ================================================================
     lvp            <- fixed(log(2.81)); label("Plasma volume (L)")                                        # Table S2, Human QSP model
     vtight        <- fixed(8.1);  label("Interstitial fluid volume of tight tissue (L)")            # Table S2, Human QSP model
-    vlymph        <- fixed(5.2);  label("Lymph volume (L)")                                         # Table S2, Human QSP model
+    v_lymph        <- fixed(5.2);  label("Lymph volume (L)")                                         # Table S2, Human QSP model
     vleaky_wo_bm  <- fixed(4);    label("Interstitial fluid volume of leaky tissue excluding bone marrow (L)")  # Table S2, Human QSP model
     vbonemarrow   <- fixed(0.37); label("Interstitial fluid volume of bone marrow (L)")             # Table S2, Human QSP model
 
@@ -955,7 +955,7 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
     d/dt(lymph) <- (lflow2 * (1 - sigma_l) * f_leaky * leaky +
                       (1 - sigma_l) * lflow1 * tight +
                       lflow2 * (1 - sigma_l) * f_bm * bonemarrow -
-                      lflow * lymph) / vlymph
+                      lflow * lymph) / v_lymph
 
     d/dt(leaky) <- (-lflow2 * (1 - sigma_l) * f_leaky * leaky +
                       (1 - sigma_leaky) * lflow2 * f_leaky * plasma) / vleaky_wo_bm

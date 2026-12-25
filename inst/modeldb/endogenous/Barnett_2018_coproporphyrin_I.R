@@ -73,7 +73,7 @@ Barnett_2018_coproporphyrin_I <- function() {
     # CLr,CPI are the biliary and renal clearance components.
     lksyn   <- log(12.7);  label("CPI synthesis rate ksyn (nmol/h)")                       # Table 1, CPI row 'k syn' = 12.7 (SE 6%). The unit is reported in the paper as 'nM/h' but the steady-state baseline = ksyn / (CLb + CLr) only resolves dimensionally with ksyn in nmol/h (amount/time); see vignette Errata for the unit discussion.
     lclb    <- log(12.3);  label("CPI biliary clearance CLb,CPI; baseline (L/h)")          # Table 1, CPI row 'CL b,CPI' = 12.3 (SE 10%)
-    lclr    <- log(1.64);  label("CPI renal clearance CLr,CPI (L/h)")                      # Table 1, CPI row 'CL R,CPI' = 1.64 (SE 6%)
+    lcl_renal    <- log(1.64);  label("CPI renal clearance CLr,CPI (L/h)")                      # Table 1, CPI row 'CL R,CPI' = 1.64 (SE 6%)
     lvc     <- log(6.59);  label("CPI volume of distribution Vcpi; baseline phase (L)")    # Table 1, CPI row 'V CPI (L)' = 6.59 (SE 12%)
     lki     <- log(1.15);  label("Total rifampicin OATP1B inhibition constant KiCPI (umol/L)")  # Table 1, CPI row 'Ki CPI (uM) c' = 1.15 (SE 9%); footnote c notes the unbound Ki = 0.13 umol/L after correction by RIF fu = 0.11.
 
@@ -87,7 +87,7 @@ Barnett_2018_coproporphyrin_I <- function() {
     # via the standard omega^2 = log(1 + CV^2) conversion.
     etalksyn ~ 0.00084   # Table 1, CPI IIV ksyn   = 2.9%  CV (RSE 318.7%, very poorly estimated); log(1 + 0.029^2) = 0.000841
     etalclb  ~ 0.02024   # Table 1, CPI IIV CLb    = 14.3% CV (RSE 63.8%); log(1 + 0.143^2) = 0.02024
-    etalclr  ~ 0.00898   # Table 1, CPI IIV CLr    =  9.5% CV (RSE 31.9%); log(1 + 0.095^2) = 0.00898
+    etalcl_renal  ~ 0.00898   # Table 1, CPI IIV CLr    =  9.5% CV (RSE 31.9%); log(1 + 0.095^2) = 0.00898
     etalvc   ~ log(1 + 0.352^2)  # Table 1, CPI IIV Vcpi   = 35.2% CV (RSE 24.7%)
     etalki   ~ 0.03473   # Table 1, CPI IIV KiCPI  = 18.8% CV (RSE 40.6%); log(1 + 0.188^2) = 0.03473
 
@@ -124,7 +124,7 @@ Barnett_2018_coproporphyrin_I <- function() {
     # Individual typical-value parameters with log-normal IIV / IOV.
     ksyn <- exp(lksyn + etalksyn + iov_ksyn)
     cl_b <- exp(lclb  + etalclb  + iov_clb)
-    cl_r <- exp(lclr  + etalclr)
+    cl_r <- exp(lcl_renal  + etalcl_renal)
     vc   <- exp(lvc   + etalvc) * (1 + e_rif_vc * CONMED_RIF)
     ki   <- exp(lki   + etalki)
 

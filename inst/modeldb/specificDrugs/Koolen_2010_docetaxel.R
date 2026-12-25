@@ -196,7 +196,7 @@ Koolen_2010_docetaxel <- function() {
     lq2     <- log(15.7)               ; label("Inter-compartmental clearance Q2 between central and peripheral2 (L/h)") # Table 2: Q2 = 15.7 L/h, CV 14%
     lvp2    <- log(376)                ; label("Peripheral2 volume of distribution, V_peripheral2 (L)")   # Table 2: V4 = 376 L, CV 15%
     lmat    <- log(1.3)                ; label("Docetaxel mean absorption time, MAT; ktr = 2 / MAT (h)")  # Table 2: MAT = 1.3 h, CV 21%
-    qhep    <- fixed(80)               ; label("Hepatic blood flow, Q_hep (L/h)")                  # Table 2: Q = 80 L/h (fixed); Methods: 'The hepatic blood flow was fixed at 80 L h-1 ... estimation of this parameter resulted in a poor precision'.
+    q_liver    <- fixed(80)               ; label("Hepatic blood flow, Q_hep (L/h)")                  # Table 2: Q = 80 L/h (fixed); Methods: 'The hepatic blood flow was fixed at 80 L h-1 ... estimation of this parameter resulted in a poor precision'.
 
     # Gut bioavailability of docetaxel. The canonical lfdepot is the
     # log-scale F when CONMED_RTV = 0; the additive log-scale
@@ -336,8 +336,8 @@ Koolen_2010_docetaxel <- function() {
     # symmetrically.
     # ------------------------------------------------------------
     cli      <- cli0 / (1 + Cc_rtv / ki)
-    fhep     <- qhep / (cli + qhep)
-    cl       <- qhep * cli / (cli + qhep)
+    fhep     <- q_liver / (cli + q_liver)
+    cl       <- q_liver * cli / (cli + q_liver)
 
     # ------------------------------------------------------------
     # Absorption-chain rate constant (Koolen 2010 Figure 1 caption:

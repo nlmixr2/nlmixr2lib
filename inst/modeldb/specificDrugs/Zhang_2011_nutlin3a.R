@@ -74,17 +74,17 @@ Zhang_2011_nutlin3a <- function() {
     # Tissue:plasma partition coefficients (Table 2). Unitless ratios. Held as
     # estimated point values in the paper; encoded here as log-transformed
     # constants so users can perturb via rxSolve(params=) if desired.
-    lk_adi   <- log(1.61)    ; label("Adipose tissue:plasma partition coefficient (unitless)")  # Table 2 (K_ADI)
+    lkp_adipose   <- log(1.61)    ; label("Adipose tissue:plasma partition coefficient (unitless)")  # Table 2 (K_ADI)
     lk_adr   <- log(2.05)    ; label("Adrenal gland tissue:plasma partition coefficient (unitless)") # Table 2 (K_ADR)
-    lk_bra   <- log(0.055)   ; label("Brain tissue:plasma partition coefficient (unitless)")    # Table 2 (K_BRA)
-    lk_int   <- log(12.2)    ; label("Intestine tissue:plasma partition coefficient (unitless)") # Table 2 (K_INT)
-    lk_liv   <- log(7.54)    ; label("Liver tissue:plasma partition coefficient (unitless)")    # Table 2 (K_LIV)
-    lk_lun   <- log(1.78)    ; label("Lung tissue:plasma partition coefficient (unitless)")     # Table 2 (K_LUN)
-    lk_mus   <- log(2.08)    ; label("Muscle tissue:plasma partition coefficient (unitless)")   # Table 2 (K_MUS)
+    lkp_brain   <- log(0.055)   ; label("Brain tissue:plasma partition coefficient (unitless)")    # Table 2 (K_BRA)
+    lkp_intestine   <- log(12.2)    ; label("Intestine tissue:plasma partition coefficient (unitless)") # Table 2 (K_INT)
+    lkp_liver   <- log(7.54)    ; label("Liver tissue:plasma partition coefficient (unitless)")    # Table 2 (K_LIV)
+    lkp_lung   <- log(1.78)    ; label("Lung tissue:plasma partition coefficient (unitless)")     # Table 2 (K_LUN)
+    lkp_muscle   <- log(2.08)    ; label("Muscle tissue:plasma partition coefficient (unitless)")   # Table 2 (K_MUS)
     lk_ret   <- log(4.01)    ; label("Retina tissue:plasma partition coefficient (unitless)")   # Table 2 (K_RET)
-    lk_spl   <- log(2.72)    ; label("Spleen tissue:plasma partition coefficient (unitless)")   # Table 2 (K_SPL)
+    lkp_spleen   <- log(2.72)    ; label("Spleen tissue:plasma partition coefficient (unitless)")   # Table 2 (K_SPL)
     lk_vit   <- log(0.012)   ; label("Vitreous tissue:plasma partition coefficient (unitless)") # Table 2 (K_VIT)
-    lk_mrw   <- fixed(log(1.0)) ; label("Bone marrow tissue:plasma partition coefficient; not reported in Table 2 (unitless)") # see vignette Errata
+    lkp_bone_marrow   <- fixed(log(1.0)) ; label("Bone marrow tissue:plasma partition coefficient; not reported in Table 2 (unitless)") # see vignette Errata
     lk_res   <- log(4.8)     ; label("Residual diffusion-limited tissue:plasma partition coefficient (unitless)") # Table 2 (K_RES)
 
     # Permeability-surface area products for diffusion-limited compartments
@@ -131,17 +131,17 @@ Zhang_2011_nutlin3a <- function() {
     vmax    <- exp(lvmax + etalvmax)
     km      <- exp(lkm)
 
-    k_adi   <- exp(lk_adi)
+    kp_adipose   <- exp(lkp_adipose)
     k_adr   <- exp(lk_adr)
-    k_bra   <- exp(lk_bra)
-    k_int   <- exp(lk_int)
-    k_liv   <- exp(lk_liv)
-    k_lun   <- exp(lk_lun)
-    k_mus   <- exp(lk_mus)
+    kp_brain   <- exp(lkp_brain)
+    kp_intestine   <- exp(lkp_intestine)
+    kp_liver   <- exp(lkp_liver)
+    kp_lung   <- exp(lkp_lung)
+    kp_muscle   <- exp(lkp_muscle)
     k_ret   <- exp(lk_ret)
-    k_spl   <- exp(lk_spl)
+    kp_spleen   <- exp(lkp_spleen)
     k_vit   <- exp(lk_vit)
-    k_mrw   <- exp(lk_mrw)
+    kp_bone_marrow   <- exp(lkp_bone_marrow)
     k_res   <- exp(lk_res)
 
     pa_vit  <- exp(lpa_vit)
@@ -227,40 +227,40 @@ Zhang_2011_nutlin3a <- function() {
     # spleen and intestine therefore appear in the liver inflow, not in
     # the venous pool inflow.
     d/dt(venous) <-
-        q_adi * (c_adi / k_adi) +
+        q_adi * (c_adi / kp_adipose) +
         q_adr * (c_adr / k_adr) +
-        q_mrw * (c_mrw / k_mrw) +
-        q_bra * (c_bra / k_bra) +
-        q_mus * (c_mus / k_mus) +
+        q_mrw * (c_mrw / kp_bone_marrow) +
+        q_bra * (c_bra / kp_brain) +
+        q_mus * (c_mus / kp_muscle) +
         q_ret * (c_ret / k_ret) +
-        q_liv * (c_liv / k_liv) +
+        q_liv * (c_liv / kp_liver) +
         q_res * c_res_vasc -
         q_blo * c_ven
 
     # Lung -- receives all cardiac output from the venous pool; output to
     # arterial. "The lungs received all venous input, and the arterial
     # input was the output from the lungs."
-    d/dt(lung) <- q_lun * (c_ven - c_lun / k_lun)
+    d/dt(lung) <- q_lun * (c_ven - c_lun / kp_lung)
 
     # Arterial blood pool -- receives lung output; contains saturable
     # elimination. "V_ART x dA_ART/dt = Q_BLO x (C_LUN/K_LUN - C_ART)
     # - V_max x C_ART / (K_m + C_ART)".
-    d/dt(arterial) <- q_blo * (c_lun / k_lun - c_art) -
+    d/dt(arterial) <- q_blo * (c_lun / kp_lung - c_art) -
                       vmax * c_art / (km + c_art)
 
     # Perfusion-limited tissues. dA_i/dt = Q_i x (C_ART - C_i/K_i).
-    d/dt(adipose)    <- q_adi * (c_art - c_adi / k_adi)
+    d/dt(adipose)    <- q_adi * (c_art - c_adi / kp_adipose)
     d/dt(adrenal)    <- q_adr * (c_art - c_adr / k_adr)
-    d/dt(bonemarrow) <- q_mrw * (c_art - c_mrw / k_mrw)
-    d/dt(brain)      <- q_bra * (c_art - c_bra / k_bra)
-    d/dt(muscle)     <- q_mus * (c_art - c_mus / k_mus)
-    d/dt(spleen)     <- q_spl * (c_art - c_spl / k_spl)
+    d/dt(bonemarrow) <- q_mrw * (c_art - c_mrw / kp_bone_marrow)
+    d/dt(brain)      <- q_bra * (c_art - c_bra / kp_brain)
+    d/dt(muscle)     <- q_mus * (c_art - c_mus / kp_muscle)
+    d/dt(spleen)     <- q_spl * (c_art - c_spl / kp_spleen)
 
     # Intestine tissue -- perfusion-limited inflow from arterial, outflow
     # to liver via portal vein, plus first-order absorption input from
     # the depot (lumen): ka x A_depot, per "Absorption from the lumen
     # was assumed to be linear..." and the Figure 1 schematic.
-    d/dt(intestine) <- ka * depot + q_int * (c_art - c_int / k_int)
+    d/dt(intestine) <- ka * depot + q_int * (c_art - c_int / kp_intestine)
 
     # Liver -- hepatic artery inflow + portal returns from spleen and
     # intestine, outflow proportional to combined liver flow, plus a
@@ -269,9 +269,9 @@ Zhang_2011_nutlin3a <- function() {
     # Assumptions and deviations.
     d/dt(liver) <-
         q_ha  * c_art +
-        q_spl * (c_spl / k_spl) +
-        q_int * (c_int / k_int) -
-        q_liv * (c_liv / k_liv) -
+        q_spl * (c_spl / kp_spleen) +
+        q_int * (c_int / kp_intestine) -
+        q_liv * (c_liv / kp_liver) -
         ke_cl * c_art
 
     # Retina -- perfusion-limited inflow from arterial, plus diffusion to

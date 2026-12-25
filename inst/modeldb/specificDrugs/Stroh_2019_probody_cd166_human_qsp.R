@@ -376,7 +376,7 @@ Stroh_2019_probody_cd166_human_qsp <- function() {
   ini({
     # ---- physiologic volumes (Table 2) ----
     lvc <- fixed(log(2.6)); label("Plasma volume V1 (L)")  # Table 2, 'Plasma volume, V 1 (L)' = 2.6, from Davies & Morris 1993
-    lvtumor <- fixed(log(0.01)); label("Tumour volume V3 (L)")  # Table 2, 'Tumor volume, V 3 (L)' = 0.01, based on a breast tumour
+    lv_tumor <- fixed(log(0.01)); label("Tumour volume V3 (L)")  # Table 2, 'Tumor volume, V 3 (L)' = 0.01, based on a breast tumour
 
     # ---- disposition (Table 2) ----
     lkel <- fixed(log(6.3e-7)); label("First-order elimination rate constant of free Pb-Tx from plasma and periphery (1/s)")  # Table 2, allometric scaling of the monkey value: kel * (BW_human/BW_monkey)^0.85 * (V_monkey/V_human)
@@ -412,7 +412,7 @@ Stroh_2019_probody_cd166_human_qsp <- function() {
     # c_oR, o_oR, oR_oR, c_mR, o_mR, oR_m, oR_mR, m_mR, mR_mR (Figure 2a).
 
     vc <- exp(lvc)
-    vtumor <- exp(lvtumor)
+    v_tumor <- exp(lv_tumor)
     kel <- exp(lkel)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
@@ -605,7 +605,7 @@ Stroh_2019_probody_cd166_human_qsp <- function() {
     pbIntactPlasma <- (pb_c_c_central + pb_c_o_central + pb_o_o_central + pb_c_oR_central + pb_o_oR_central + pb_oR_oR_central) / vc
     pbCleavedPlasma <- Cc - pbIntactPlasma
     pbPeripheral <- pb_c_c_peripheral + pb_c_o_peripheral + pb_o_o_peripheral + pb_c_m_peripheral + pb_o_m_peripheral + pb_m_m_peripheral + pb_c_oR_peripheral + pb_o_oR_peripheral + pb_oR_oR_peripheral + pb_c_mR_peripheral + pb_o_mR_peripheral + pb_oR_m_peripheral + pb_oR_mR_peripheral + pb_m_mR_peripheral + pb_mR_mR_peripheral
-    pbTumor <- (pb_c_c_tumor + pb_c_o_tumor + pb_o_o_tumor + pb_c_m_tumor + pb_o_m_tumor + pb_m_m_tumor + pb_c_oR_tumor + pb_o_oR_tumor + pb_oR_oR_tumor + pb_c_mR_tumor + pb_o_mR_tumor + pb_oR_m_tumor + pb_oR_mR_tumor + pb_m_mR_tumor + pb_mR_mR_tumor) / vtumor
+    pbTumor <- (pb_c_c_tumor + pb_c_o_tumor + pb_o_o_tumor + pb_c_m_tumor + pb_o_m_tumor + pb_m_m_tumor + pb_c_oR_tumor + pb_o_oR_tumor + pb_oR_oR_tumor + pb_c_mR_tumor + pb_o_mR_tumor + pb_oR_m_tumor + pb_oR_mR_tumor + pb_m_mR_tumor + pb_mR_mR_tumor) / v_tumor
     uptakePeripheral <- pb_tmdd_m_peripheral + pb_tmdd_o_peripheral
     uptakeTumor <- pb_tmdd_m_tumor + pb_tmdd_o_tumor
   })

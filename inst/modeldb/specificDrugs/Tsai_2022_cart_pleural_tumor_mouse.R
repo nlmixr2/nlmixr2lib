@@ -101,9 +101,9 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
     label("Venous blood volume; V_vb (mL)") # Table S2 V_vb = 0.8585 mL (50 percent of total blood volume)
     l_lung <- fixed(0.746)
     label("Lung lymph flow; L_Lungs (mL/h)") # Table S2 L_Lungs = 0.746 mL/hr
-    vv_lung <- fixed(0.0536)
+    v_lung_vascular <- fixed(0.0536)
     label("Lung vascular volume; Vv_Lungs (mL)") # Table S2 Vv_Lungs = 0.0536 mL
-    vi_lung <- fixed(0.0384)
+    v_lung_interstitial <- fixed(0.0384)
     label("Lung interstitial volume; Vi_Lungs (mL)") # Table S2 Vi_Lungs = 0.0384 mL
     j_lung <- fixed(1843)
     label("CAR T transmigration rate constant into lung interstitium; J_Lungs (1/h)") # Table S2 J_Lungs = 1843 1/hr (Khot 2019)
@@ -113,9 +113,9 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
     label("Blood flow into other tissues; Q_ot (mL/h)") # Table S2 Q_ot = 678 mL/hr
     l_other <- fixed(0.904)
     label("Lymph flow of other tissues; L_ot (mL/h)") # Table S2 L_ot = 0.904 mL/hr
-    vv_other <- fixed(1.432)
+    v_other_vascular <- fixed(1.432)
     label("Vascular volume of other tissues; Vv_ot (mL)") # Table S2 Vv_ot = 1.432 mL
-    vi_other <- fixed(4.870)
+    v_other_interstitial <- fixed(4.870)
     label("Interstitial volume of other tissues; Vi_ot (mL)") # Table S2 Vi_ot = 4.870 mL
     j_other <- fixed(41.4)
     label("CAR T transmigration rate constant into other tissues; J_ot (1/h)") # Table S2 J_ot = 41.4 1/hr, derived by Eq. 1 from Khot 2019
@@ -196,10 +196,10 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
 
     c_arterial <- a_arterial / v_arterial
     c_venous <- a_venous / v_venous
-    c_lung_vas <- vp_lung / vv_lung
-    c_lung_int <- is_lung / vi_lung
-    c_other_vas <- vp_other / vv_other
-    c_other_int <- is_other / vi_other
+    c_lung_vas <- vp_lung / v_lung_vascular
+    c_lung_int <- is_lung / v_lung_interstitial
+    c_other_vas <- vp_other / v_other_vascular
+    c_other_int <- is_other / v_other_interstitial
     c_lnode <- lnode / v_lnode
     c_pleural <- pleural_space / v_pleural
 
@@ -225,7 +225,7 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
     # Outputs. Concentrations are cells/mL (equal to cells/g at unit density).
     # Blood is the venous pool, which reproduces the Table 2 blood exposure.
     Cblood <- c_venous
-    Clung <- (vp_lung + is_lung) / (vv_lung + vi_lung)
+    Clung <- (vp_lung + is_lung) / (v_lung_vascular + v_lung_interstitial)
     Cpleural <- (pleural_space + complex) / v_pleural
     cart_total <- a_arterial + a_venous + vp_lung + is_lung + vp_other + is_other +
       lnode + pleural_space + complex

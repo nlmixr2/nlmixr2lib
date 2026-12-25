@@ -214,17 +214,17 @@ Iulini_2024_pfoa_pbpk <- function() {
     label("Renal resorption affinity, Kt (ug/L)") # Table 1, PFOA Kt (EFSA CONTAM 2018)
     free <- fixed(0.02)
     label("Free fraction of PFOA in plasma (unitless)") # Table 1, PFOA Free (fit to monkey plasma, Loccisano et al. 2011)
-    pl <- fixed(2.2)
+    kp_liver <- fixed(2.2)
     label("Liver/plasma partition coefficient (unitless)") # Table 1, PFOA PL (Kudo et al. 2007)
-    pf <- fixed(0.04)
+    kp_fat <- fixed(0.04)
     label("Fat/plasma partition coefficient (unitless)") # Table 1, PFOA PF (Kudo et al. 2007)
-    pk <- fixed(1.05)
+    kp_kidney <- fixed(1.05)
     label("Kidney/plasma partition coefficient (unitless)") # Table 1, PFOA PK (Kudo et al. 2007)
-    psk <- fixed(0.1)
+    kp_skin <- fixed(0.1)
     label("Skin/plasma partition coefficient (unitless)") # Table 1, PFOA PSk (Kudo et al. 2007)
-    PR <- fixed(0.12)
+    kp_rest <- fixed(0.12)
     label("Rest of body/plasma partition coefficient (unitless)") # Table 1, PFOA PR (Kudo et al. 2007)
-    pg <- fixed(0.05)
+    kp_gut <- fixed(0.05)
     label("Gut/plasma partition coefficient (unitless)") # Table 1, PFOA PG (Kudo et al. 2007)
     kurinec <- fixed(0.0003)
     label("Urinary elimination rate constant (1/h/kg^-0.25)") # Table 1, PFOA kurinec (estimated from Harada et al. 2005)
@@ -299,12 +299,12 @@ Iulini_2024_pfoa_pbpk <- function() {
     kurine <- kurinec * BW^(-0.25)
 
     # ---- free fractions in tissues (Free / partition) -------------------
-    FreeL <- free / pl
-    FreeF <- free / pf
-    FreeK <- free / pk
-    FreeSk <- free / psk
-    FreeR <- free / PR
-    FreeG <- free / pg
+    FreeL <- free / kp_liver
+    FreeF <- free / kp_fat
+    FreeK <- free / kp_kidney
+    FreeSk <- free / kp_skin
+    FreeR <- free / kp_rest
+    FreeG <- free / kp_gut
 
     # ---- time-varying oral intake rate into the gut (ug/h) --------------
     # Year 1: breast milk, with the milk concentration declining each month.
@@ -363,11 +363,11 @@ Iulini_2024_pfoa_pbpk <- function() {
     VRbirth <- bwbirth * (0.84 - fvol_liver - fvol_fat - fvol_kidney - fvol_filtrate - fvol_gut - fvol_plasma) -
       (skinarea * skinthickness) / 1000
     plasma(0) <- CONCbirth * free * fvol_plasma * bwbirth
-    gut(0) <- CONCbirth * pg * fvol_gut * bwbirth
-    liver(0) <- CONCbirth * pl * fvol_liver * bwbirth
-    fat(0) <- CONCbirth * pf * fvol_fat * bwbirth
-    kidney(0) <- CONCbirth * pk * fvol_kidney * bwbirth
-    rest(0) <- CONCbirth * PR * VRbirth
+    gut(0) <- CONCbirth * kp_gut * fvol_gut * bwbirth
+    liver(0) <- CONCbirth * kp_liver * fvol_liver * bwbirth
+    fat(0) <- CONCbirth * kp_fat * fvol_fat * bwbirth
+    kidney(0) <- CONCbirth * kp_kidney * fvol_kidney * bwbirth
+    rest(0) <- CONCbirth * kp_rest * VRbirth
 
     # ---- cumulative oral intake (mass-balance accounting) ---------------
     d/dt(cumdose) <- oralInput + drinkInput

@@ -186,20 +186,20 @@ Simcyp-derived Qh at each age.
 ```{r table3}
 table3 <- data.frame(
   age = c("25 years", "15 years", "5 years", "2 years", "1 year", "6 months", "1 month", "1 day"),
-  qh = c(87.0, 89.2, 41.5, 30.0, 20.3, 13.0, 7.5, 6.4),
+  q_liver = c(87.0, 89.2, 41.5, 30.0, 20.3, 13.0, 7.5, 6.4),
   clp027_published = c(23.5, 24.1, 11.2, 8.1, 5.5, 3.5, 2.0, 1.7),
   clp093_published = c(80.9, 83.0, 38.6, 27.9, 18.9, 12.1, 7.0, 6.0)
 )
 table3 <- table3 |>
   dplyr::mutate(
-    clp027_model = qh * 0.27,
-    clp093_model = qh * 0.93
+    clp027_model = q_liver * 0.27,
+    clp093_model = q_liver * 0.93
   )
 knitr::kable(
   table3 |>
     dplyr::rename(
       "Age" = age,
-      "Qh (L/h)" = qh,
+      "Qh (L/h)" = q_liver,
       "CLp at ER 0.27 (published)" = clp027_published,
       "CLp at ER 0.27 (model)" = clp027_model,
       "CLp at ER 0.93 (published)" = clp093_published,
@@ -360,14 +360,14 @@ indiv <- sim |>
   dplyr::inner_join(
     sim_par |>
       dplyr::mutate(id = as.integer(as.character(id))) |>
-      dplyr::select(id, etalqh, etalclint),
+      dplyr::select(id, etalq_liver, etalclint),
     by = "id"
   )
 stopifnot(nrow(indiv) == 2 * n_arm)
 sens <- data.frame(
   Clearance = c("Drug A (ER 0.94)", "Drug B (ER 0.20)"),
   `cor(log CL, eta Qh)` = c(
-    cor(log(indiv$cl), indiv$etalqh), cor(log(indiv$cl_drugb), indiv$etalqh)
+    cor(log(indiv$cl), indiv$etalq_liver), cor(log(indiv$cl_drugb), indiv$etalq_liver)
   ),
   `cor(log CL, eta CLint)` = c(
     cor(log(indiv$cl), indiv$etalclint), cor(log(indiv$cl_drugb), indiv$etalclint)

@@ -98,7 +98,7 @@ Chan_2008_maraviroc <- function() {
     # Fixed structural anchors (Chan 2008 Table 4 and Methods)
     absemax <- fixed(1)     ; label("Maximum F_ABS; Eq 4; by the authors (fraction)")                                       # Chan 2008 Table 4: ABSEmax = 1 FIX
     fq      <- fixed(59.59) ; label("Hepatic plasma flow used in Eqs 2-3 (L/h)")                                 # Chan 2008 Table 4: FQ = 59.59 L/h FIX (from a prior mass-balance maraviroc analysis)
-    clr     <- fixed(12)    ; label("Renal clearance (L/h)")                                                     # Chan 2008 Methods: CL_R fixed at 12 L/h (taken from a previous mass-balance maraviroc analysis)
+    cl_renal     <- fixed(12)    ; label("Renal clearance (L/h)")                                                     # Chan 2008 Methods: CL_R fixed at 12 L/h (taken from a previous mass-balance maraviroc analysis)
 
     # TAD-dependent residual error (Chan 2008 Eq 12). The error is additive on
     # log-transformed concentration: ln(Y) = ln(Cc) + W(TAD) * eps with var(eps)
@@ -140,7 +140,7 @@ Chan_2008_maraviroc <- function() {
 
     # ---- Clearance decomposition (Chan 2008 Eqs 2-3 + text) ----
     clh  <- fq * eh        # Hepatic CL (Eq 2)
-    cl   <- clh + clr      # Total CL = CL_H + CL_R (Methods text)
+    cl   <- clh + cl_renal      # Total CL = CL_H + CL_R (Methods text)
     fhep <- 1 - eh         # F_HEP = 1 - E_H (Eq 3)
 
     # ---- Volumes and inter-compartmental CL with race / age covariates ----

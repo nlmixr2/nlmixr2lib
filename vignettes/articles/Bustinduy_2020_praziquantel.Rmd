@@ -150,7 +150,7 @@ as_theta <- function(p) {
     lka = log(p[["ka"]]), lcl = log(p[["cl"]]), lvc = log(p[["vc"]]),
     lk12 = log(p[["kcp"]]), lk21 = log(p[["kpc"]]),
     lk_central_milk = log(p[["kcb"]]), lk_milk_central = log(p[["kbc"]]),
-    lvmilk = log(p[["vb"]]), ltlag = log(p[["tlag"]])
+    lv_milk = log(p[["vb"]]), ltlag = log(p[["tlag"]])
   )
 }
 

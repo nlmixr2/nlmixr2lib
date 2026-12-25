@@ -109,7 +109,7 @@ Hossain_2025_sxl6_mouse <- function() {
 
     # Brain-to-blood target engagement partition coefficient from 1-h
     # post-IV snapshot: %TE_brain = %TE_blood * Kp(TE).
-    lkp_brain <- fixed(log(1.01)); label("Brain-to-blood target engagement partition coefficient Kp(TE) (unitless)") # Fig. 4 IV summary box: Kp (Brain) = 1.01 (Results D6 text: Kp[TE]@1hour = 1.0)
+    lpc_brain <- fixed(log(1.01)); label("Brain-to-blood target engagement partition coefficient Kp(TE) (unitless)") # Fig. 4 IV summary box: Kp (Brain) = 1.01 (Results D6 text: Kp[TE]@1hour = 1.0)
 
     # No between-subject variability (n = 2 deterministic curve fit) and
     # no residual-error model reported; residual SDs are fixed at zero.
@@ -123,7 +123,7 @@ Hossain_2025_sxl6_mouse <- function() {
     beta <- exp(lbeta)
     vc <- exp(lvc)
     k21 <- exp(lk21)
-    kp_brain <- exp(lkp_brain)
+    pc_brain <- exp(lpc_brain)
 
     # 2. Micro-constants from alpha * beta = kel * k21 and
     #    alpha + beta = kel + k12 + k21
@@ -143,7 +143,7 @@ Hossain_2025_sxl6_mouse <- function() {
     # 4. Observations: whole-blood %TE (Cc, %) and extrapolated brain %TE
     #    (Cbrain, %; Methods: %TE_target_tissue = %TE_blood * Kp(TE)).
     Cc <- central / vc
-    Cbrain <- Cc * kp_brain
+    Cbrain <- Cc * pc_brain
 
     Cc ~ add(addSd)
     Cbrain ~ add(addSd_Cbrain)

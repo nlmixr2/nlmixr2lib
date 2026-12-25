@@ -133,7 +133,7 @@ Johnson_2011_olanzapine_rat <- function() {
     # model per the Sensitivity Analysis (Results, Hybrid Physiology-Based
     # PK-PD Model). The remaining estimated brain parameters are CLbev, Kd
     # and koff; kon is derived as koff/Kd.
-    lcl_bev <- log(0.394)
+    lcl_brain_extravascular <- log(0.394)
     label("Brain-extravascular clearance CLbev (L/h/kg)")             # Table V: CLbev = 0.394 (RSE 15%)
 
     lkd     <- log(14.7)
@@ -152,13 +152,13 @@ Johnson_2011_olanzapine_rat <- function() {
     #    0.312 L/h/kg (18).  ... The unbound fraction of olanzapine in
     #    plasma (fu_plasma) and brain (fu_brain) was fixed to the values
     #    obtained from literature: 0.23 and 0.034, respectively (19)."
-    lvbv      <- fixed(log(0.00024))
+    lv_brain_vascular      <- fixed(log(0.00024))
     label("Brain-vascular volume Vbv; rat physiology (L/kg)")          # Methods: Vbv = 0.00024 L/kg (ref. 18)
 
-    lvbev     <- fixed(log(0.00656))
+    lv_brain_extravascular     <- fixed(log(0.00656))
     label("Brain-extravascular volume Vbev; rat physiology (L/kg)")    # Methods: Vbev = 0.00656 L/kg (ref. 18)
 
-    lcl_bv    <- fixed(log(0.312))
+    lcl_brain_vascular    <- fixed(log(0.312))
     label("Brain-vascular clearance CLbv = cerebral blood flow; rat physiology (L/h/kg)") # Methods: CLbv = 0.312 L/h/kg (ref. 18)
 
     fu_plasma <- fixed(0.23)
@@ -224,10 +224,10 @@ Johnson_2011_olanzapine_rat <- function() {
     cl      <- exp(lcl + etalcl)
     vp      <- exp(lvp)
     q       <- exp(lq)
-    vbv     <- exp(lvbv)
-    vbev    <- exp(lvbev)
-    cl_bv   <- exp(lcl_bv)
-    cl_bev  <- exp(lcl_bev)
+    v_brain_vascular     <- exp(lv_brain_vascular)
+    v_brain_extravascular    <- exp(lv_brain_extravascular)
+    cl_brain_vascular   <- exp(lcl_brain_vascular)
+    cl_brain_extravascular  <- exp(lcl_brain_extravascular)
     kd      <- exp(lkd)
     koff    <- exp(lkoff)
     kon     <- koff / kd                       # nM^-1 h^-1; derived (Methods)
@@ -235,8 +235,8 @@ Johnson_2011_olanzapine_rat <- function() {
     # ----- Working concentrations -----
     Cp           <- central             / vc   # plasma central       (mg/L)
     Ct           <- peripheral1         / vp   # plasma peripheral    (mg/L)
-    Cbv          <- brain_vascular      / vbv  # brain vascular       (mg/L)
-    Cbev         <- brain_extravascular / vbev # brain extravascular  (mg/L)
+    Cbv          <- brain_vascular      / v_brain_vascular  # brain vascular       (mg/L)
+    Cbev         <- brain_extravascular / v_brain_extravascular # brain extravascular  (mg/L)
     Cbev_nM      <- Cbev * 1e6 / mw_olanzapine     # mg/L -> nM
     Cbev_free_nM <- fu_brain * Cbev_nM             # free brain conc (nM)
 
@@ -247,18 +247,18 @@ Johnson_2011_olanzapine_rat <- function() {
     #   blood flow rather than a one-way clearance).
     d/dt(central)             <- -cl    * Cp -
                                   q     * (Cp  - Ct) -
-                                  cl_bv * (Cp  - Cbv)
+                                  cl_brain_vascular * (Cp  - Cbv)
     d/dt(peripheral1)         <-  q     * (Cp  - Ct)
 
     # Brain-vascular: cerebral-blood-flow in/out + BBB-clearance to brain
     #   extravascular (CLbev applied to the *unbound* concentration on each
     #   side because "only the unbound olanzapine in this intravascular
     #   compartment crosses the BBB", Methods).
-    d/dt(brain_vascular)      <-  cl_bv  * (Cp - Cbv) -
-                                  cl_bev * (fu_plasma * Cbv - fu_brain * Cbev)
+    d/dt(brain_vascular)      <-  cl_brain_vascular  * (Cp - Cbv) -
+                                  cl_brain_extravascular * (fu_plasma * Cbv - fu_brain * Cbev)
 
     # Brain-extravascular: receives the BBB flux only.
-    d/dt(brain_extravascular) <-  cl_bev * (fu_plasma * Cbv - fu_brain * Cbev)
+    d/dt(brain_extravascular) <-  cl_brain_extravascular * (fu_plasma * Cbv - fu_brain * Cbev)
 
     # D2 receptor occupancy (fractional, 0-1). Reduced model: the
     # striatum-free compartment is dropped (the binding to D2 receptors is

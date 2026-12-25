@@ -55,12 +55,12 @@ Ying_2024_dioxin_pbpk <- function() {
     "f_ab",
     "f_fat_birth",
     "f_min",
+    "fvol_liver",
     "k_half",
     "ke_hep",
     "milk_conc",
     "milk_fat",
-    "wa",
-    "wh"
+    "wa"
   )
 
   compartmentData <- list(
@@ -158,7 +158,7 @@ Ying_2024_dioxin_pbpk <- function() {
     wa <- fixed(0.25)
     label("Adipose tissue fraction of body weight, from Knutsen 2018 (fraction)") # inherited from Knutsen/EFSA 2018 Appendix E (wa = 0.25; Ruiz 2014 Table 1)
 
-    wh <- fixed(0.03)
+    fvol_liver <- fixed(0.03)
     label("Liver fraction of body weight, from Knutsen 2018 (fraction)") # inherited from Knutsen/EFSA 2018 Appendix E (wh = 0.03; Ruiz 2014 Table 1)
 
     f_fat_birth <- fixed(0.10)
@@ -237,7 +237,7 @@ Ying_2024_dioxin_pbpk <- function() {
     # ===================================================================
     hfactor <- f_min + ((f_max - f_min) * cbody) / (k_half + cbody)
     Ca <- (cbody / wa) * (1 - hfactor) # adipose lipid concentration (pg TEQ/g fat = ng TEQ/kg fat)
-    Ch <- (cbody / wh) * hfactor # liver wet-weight concentration (ng TEQ/kg wet weight)
+    Ch <- (cbody / fvol_liver) * hfactor # liver wet-weight concentration (ng TEQ/kg wet weight)
 
     # ===================================================================
     # Elimination and growth-dilution fluxes (ng TEQ / kg bw / month).

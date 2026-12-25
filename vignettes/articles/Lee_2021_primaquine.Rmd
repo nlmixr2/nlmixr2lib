@@ -100,7 +100,7 @@ paper's own Table 3. At steady state the well-stirred reading gives
 `Dose * (1 - EH) / CL_int`:
 
 ```{r eh-reading}
-qh <- 49.5
+q_liver <- 49.5
 clint_at <- function(wt, as = 1.5) 19.1 + 7.5 * exp(1.254 * (as - 1.5) + 0.041 * (wt - 77.45))
 readings <- tibble::tibble(
   group = c("Normal weight", "Obese"),
@@ -109,7 +109,7 @@ readings <- tibble::tibble(
 ) |>
   mutate(
     clint = clint_at(wt),
-    eh = clint / (qh + clint),
+    eh = clint / (q_liver + clint),
     auc_wellstirred = 15000 / clint,
     auc_literal = 15000 * (1 - eh) / clint
   )

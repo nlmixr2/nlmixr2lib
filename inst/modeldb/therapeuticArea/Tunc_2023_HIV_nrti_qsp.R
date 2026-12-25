@@ -228,7 +228,7 @@ Tunc_2023_HIV_nrti_qsp <- function() {
     init_tcell <- fixed(1e6); label("Initial uninfected CD4+ T cells T(0) (cells/mL)") # Results 'Details of model simulations', 10^6 cell/ml
     init_macro <- fixed(150); label("Initial uninfected macrophages M(0) (cells/mL)") # Results 'Details of model simulations', 150 cell/ml
     init_virus <- fixed(1); label("Initial free virions V(0) (virions/mL)") # Results 'Details of model simulations', 1 virion/ml
-    vplasma <- fixed(3000); label("Host plasma volume holding one infected T cell and one infected macrophage at t = 0 (mL)") # Methods, 3,000 ml plasma; 'Measuring the therapy success', one infected CD4+ T cell and one infected macrophage
+    v_plasma <- fixed(3000); label("Host plasma volume holding one infected T cell and one infected macrophage at t = 0 (mL)") # Methods, 3,000 ml plasma; 'Measuring the therapy success', one infected CD4+ T cell and one infected macrophage
   })
 
   model({
@@ -309,9 +309,9 @@ Tunc_2023_HIV_nrti_qsp <- function() {
     # ---- 4. Within-host model (Eq. 5 with a single strain; Eq. 1 when no
     # drug is given and fitcost = 0) -----------------------------------------
     tcell_uninfected(0) <- init_tcell
-    tcell_infected(0) <- 1 / vplasma
+    tcell_infected(0) <- 1 / v_plasma
     macro_uninfected(0) <- init_macro
-    macro_infected(0) <- 1 / vplasma
+    macro_infected(0) <- 1 / v_plasma
     virus(0) <- init_virus
 
     d/dt(tcell_uninfected) <- s_t - beta_t * tcell_uninfected * virus -

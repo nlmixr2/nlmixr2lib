@@ -594,15 +594,15 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     label("Tamoxifen unbound fraction in plasma (unitless)") # Suppl Table S1B: fp 0.0157
     rb <- fixed(0.803)
     label("Tamoxifen blood-to-plasma ratio RB (unitless)") # Suppl Table S1B: RB 0.803
-    lkp_liver <- fixed(log(5.23))
+    lpc_liver <- fixed(log(5.23))
     label("Tamoxifen liver-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,liver 5.23
-    lkp_muscle <- fixed(log(3.03))
+    lpc_muscle <- fixed(log(3.03))
     label("Tamoxifen muscle-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,mus 3.03
-    lkp_skin <- fixed(log(14.8))
+    lpc_skin <- fixed(log(14.8))
     label("Tamoxifen skin-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,skin 14.8
-    lkp_adipose <- fixed(log(36.2))
+    lpc_adipose <- fixed(log(36.2))
     label("Tamoxifen adipose-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,adi 36.2
-    lkp_gut <- fixed(log(10.0))
+    lpc_gut <- fixed(log(10.0))
     label("Tamoxifen gut-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,gut 10.0
     fgut <- fixed(0.00214)
     label("Tamoxifen enterocyte free fraction fgut (unitless)") # Suppl Table S1B: fgut 0.00214
@@ -610,15 +610,15 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     label("NDMT unbound fraction in plasma (unitless)") # Suppl Table S1B: fp 0.0198
     rb_ndmtam <- fixed(0.815)
     label("NDMT blood-to-plasma ratio RB (unitless)") # Suppl Table S1B: RB 0.815
-    lkp_liver_ndmtam <- fixed(log(9.52))
+    lpc_liver_ndmtam <- fixed(log(9.52))
     label("NDMT liver-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,liver 9.52
-    lkp_muscle_ndmtam <- fixed(log(3.36))
+    lpc_muscle_ndmtam <- fixed(log(3.36))
     label("NDMT muscle-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,mus 3.36
-    lkp_skin_ndmtam <- fixed(log(4.19))
+    lpc_skin_ndmtam <- fixed(log(4.19))
     label("NDMT skin-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,skin 4.19
-    lkp_adipose_ndmtam <- fixed(log(4.44))
+    lpc_adipose_ndmtam <- fixed(log(4.44))
     label("NDMT adipose-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,adi 4.44
-    lkp_gut_ndmtam <- fixed(log(5.82))
+    lpc_gut_ndmtam <- fixed(log(5.82))
     label("NDMT gut-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,gut 5.82
     fgut_ndmtam <- fixed(0.00476)
     label("NDMT enterocyte free fraction fgut (unitless)") # Suppl Table S1B: fgut 0.00476
@@ -626,15 +626,15 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     label("4-OHT unbound fraction in plasma (unitless)") # Suppl Table S1B: fp 0.0135
     rb_ohtam <- fixed(0.880)
     label("4-OHT blood-to-plasma ratio RB (unitless)") # Suppl Table S1B: RB 0.880
-    lkp_liver_ohtam <- fixed(log(11.2))
+    lpc_liver_ohtam <- fixed(log(11.2))
     label("4-OHT liver-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,liver 11.2
-    lkp_muscle_ohtam <- fixed(log(4.03))
+    lpc_muscle_ohtam <- fixed(log(4.03))
     label("4-OHT muscle-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,mus 4.03
-    lkp_skin_ohtam <- fixed(log(6.06))
+    lpc_skin_ohtam <- fixed(log(6.06))
     label("4-OHT skin-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,skin 6.06
-    lkp_adipose_ohtam <- fixed(log(7.45))
+    lpc_adipose_ohtam <- fixed(log(7.45))
     label("4-OHT adipose-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,adi 7.45
-    lkp_gut_ohtam <- fixed(log(7.45))
+    lpc_gut_ohtam <- fixed(log(7.45))
     label("4-OHT gut-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,gut 7.45
     fgut_ohtam <- fixed(0.00224)
     label("4-OHT enterocyte free fraction fgut (unitless)") # Suppl Table S1B: fgut 0.00224
@@ -642,15 +642,15 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     label("4-OHT-G unbound fraction in plasma (unitless)") # Suppl Table S1B: fp 0.0365
     rb_ohtamg <- fixed(0.648)
     label("4-OHT-G blood-to-plasma ratio RB (unitless)") # Suppl Table S1B: RB 0.648
-    lkp_liver_ohtamg <- fixed(log(0.185))
+    lpc_liver_ohtamg <- fixed(log(0.185))
     label("4-OHT-G liver-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,liver 0.185
-    lkp_muscle_ohtamg <- fixed(log(0.148))
+    lpc_muscle_ohtamg <- fixed(log(0.148))
     label("4-OHT-G muscle-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,mus 0.148
-    lkp_skin_ohtamg <- fixed(log(0.507))
+    lpc_skin_ohtamg <- fixed(log(0.507))
     label("4-OHT-G skin-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,skin 0.507
-    lkp_adipose_ohtamg <- fixed(log(0.132))
+    lpc_adipose_ohtamg <- fixed(log(0.132))
     label("4-OHT-G adipose-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,adi 0.132
-    lkp_gut_ohtamg <- fixed(log(0.316))
+    lpc_gut_ohtamg <- fixed(log(0.316))
     label("4-OHT-G gut-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,gut 0.316
     fgut_ohtamg <- fixed(0.390)
     label("4-OHT-G enterocyte free fraction fgut (unitless)") # Suppl Table S1B: fgut 0.390
@@ -658,15 +658,15 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     label("Endoxifen unbound fraction in plasma (unitless)") # Suppl Table S1B: fp 0.0200
     rb_endox <- fixed(0.897)
     label("Endoxifen blood-to-plasma ratio RB (unitless)") # Suppl Table S1B: RB 0.897
-    lkp_liver_endox <- fixed(log(12.3))
+    lpc_liver_endox <- fixed(log(12.3))
     label("Endoxifen liver-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,liver 12.3
-    lkp_muscle_endox <- fixed(log(4.18))
+    lpc_muscle_endox <- fixed(log(4.18))
     label("Endoxifen muscle-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,mus 4.18
-    lkp_skin_endox <- fixed(log(4.02))
+    lpc_skin_endox <- fixed(log(4.02))
     label("Endoxifen skin-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,skin 4.02
-    lkp_adipose_endox <- fixed(log(2.06))
+    lpc_adipose_endox <- fixed(log(2.06))
     label("Endoxifen adipose-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,adi 2.06
-    lkp_gut_endox <- fixed(log(6.74))
+    lpc_gut_endox <- fixed(log(6.74))
     label("Endoxifen gut-to-blood partition coefficient (unitless)") # Suppl Table S1B: Kp,gut 6.74
     fgut_endox <- fixed(0.0376)
     label("Endoxifen enterocyte free fraction fgut (unitless)") # Suppl Table S1B: fgut 0.0376
@@ -769,51 +769,51 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     # ===============================================================
     sfkp <- exp(lsfkp)
     fb <- fp / rb
-    kpl <- exp(lkp_liver) * sfkp
-    kpm <- exp(lkp_muscle) * sfkp
-    kps <- exp(lkp_skin) * sfkp
-    kpa <- exp(lkp_adipose) * sfkp
-    kpg <- exp(lkp_gut) * sfkp
+    kpl <- exp(lpc_liver) * sfkp
+    kpm <- exp(lpc_muscle) * sfkp
+    kps <- exp(lpc_skin) * sfkp
+    kpa <- exp(lpc_adipose) * sfkp
+    kpg <- exp(lpc_gut) * sfkp
     fliver <- fb / kpl
     v_central <- exp(lv_central) * WT * exp(etalv_central)
 
     sfkp_ndmtam <- exp(lsfkp_ndmtam)
     fb_ndmtam <- fp_ndmtam / rb_ndmtam
-    kpl_ndmtam <- exp(lkp_liver_ndmtam) * sfkp_ndmtam
-    kpm_ndmtam <- exp(lkp_muscle_ndmtam) * sfkp_ndmtam
-    kps_ndmtam <- exp(lkp_skin_ndmtam) * sfkp_ndmtam
-    kpa_ndmtam <- exp(lkp_adipose_ndmtam) * sfkp_ndmtam
-    kpg_ndmtam <- exp(lkp_gut_ndmtam) * sfkp_ndmtam
+    kpl_ndmtam <- exp(lpc_liver_ndmtam) * sfkp_ndmtam
+    kpm_ndmtam <- exp(lpc_muscle_ndmtam) * sfkp_ndmtam
+    kps_ndmtam <- exp(lpc_skin_ndmtam) * sfkp_ndmtam
+    kpa_ndmtam <- exp(lpc_adipose_ndmtam) * sfkp_ndmtam
+    kpg_ndmtam <- exp(lpc_gut_ndmtam) * sfkp_ndmtam
     fliver_ndmtam <- fb_ndmtam / kpl_ndmtam
     v_central_ndmtam <- exp(lv_central_ndmtam) * WT * exp(etalv_central)
 
     sfkp_ohtam <- exp(lsfkp_ohtam)
     fb_ohtam <- fp_ohtam / rb_ohtam
-    kpl_ohtam <- exp(lkp_liver_ohtam) * sfkp_ohtam
-    kpm_ohtam <- exp(lkp_muscle_ohtam) * sfkp_ohtam
-    kps_ohtam <- exp(lkp_skin_ohtam) * sfkp_ohtam
-    kpa_ohtam <- exp(lkp_adipose_ohtam) * sfkp_ohtam
-    kpg_ohtam <- exp(lkp_gut_ohtam) * sfkp_ohtam
+    kpl_ohtam <- exp(lpc_liver_ohtam) * sfkp_ohtam
+    kpm_ohtam <- exp(lpc_muscle_ohtam) * sfkp_ohtam
+    kps_ohtam <- exp(lpc_skin_ohtam) * sfkp_ohtam
+    kpa_ohtam <- exp(lpc_adipose_ohtam) * sfkp_ohtam
+    kpg_ohtam <- exp(lpc_gut_ohtam) * sfkp_ohtam
     fliver_ohtam <- fb_ohtam / kpl_ohtam
     v_central_ohtam <- exp(lv_central_ohtam) * WT * exp(etalv_central)
 
     sfkp_ohtamg <- exp(lsfkp_ohtamg)
     fb_ohtamg <- fp_ohtamg / rb_ohtamg
-    kpl_ohtamg <- exp(lkp_liver_ohtamg) * sfkp_ohtamg
-    kpm_ohtamg <- exp(lkp_muscle_ohtamg) * sfkp_ohtamg
-    kps_ohtamg <- exp(lkp_skin_ohtamg) * sfkp_ohtamg
-    kpa_ohtamg <- exp(lkp_adipose_ohtamg) * sfkp_ohtamg
-    kpg_ohtamg <- exp(lkp_gut_ohtamg) * sfkp_ohtamg
+    kpl_ohtamg <- exp(lpc_liver_ohtamg) * sfkp_ohtamg
+    kpm_ohtamg <- exp(lpc_muscle_ohtamg) * sfkp_ohtamg
+    kps_ohtamg <- exp(lpc_skin_ohtamg) * sfkp_ohtamg
+    kpa_ohtamg <- exp(lpc_adipose_ohtamg) * sfkp_ohtamg
+    kpg_ohtamg <- exp(lpc_gut_ohtamg) * sfkp_ohtamg
     fliver_ohtamg <- fb_ohtamg / kpl_ohtamg
     v_central_ohtamg <- exp(lv_central_ohtamg) * WT * exp(etalv_central)
 
     sfkp_endox <- exp(lsfkp_endox)
     fb_endox <- fp_endox / rb_endox
-    kpl_endox <- exp(lkp_liver_endox) * sfkp_endox
-    kpm_endox <- exp(lkp_muscle_endox) * sfkp_endox
-    kps_endox <- exp(lkp_skin_endox) * sfkp_endox
-    kpa_endox <- exp(lkp_adipose_endox) * sfkp_endox
-    kpg_endox <- exp(lkp_gut_endox) * sfkp_endox
+    kpl_endox <- exp(lpc_liver_endox) * sfkp_endox
+    kpm_endox <- exp(lpc_muscle_endox) * sfkp_endox
+    kps_endox <- exp(lpc_skin_endox) * sfkp_endox
+    kpa_endox <- exp(lpc_adipose_endox) * sfkp_endox
+    kpg_endox <- exp(lpc_gut_endox) * sfkp_endox
     fliver_endox <- fb_endox / kpl_endox
     v_central_endox <- exp(lv_central_endox) * WT * exp(etalv_central)
 

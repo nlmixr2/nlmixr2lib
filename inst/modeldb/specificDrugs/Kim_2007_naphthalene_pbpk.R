@@ -237,11 +237,11 @@ Kim_2007_naphthalene_pbpk <- function() {
     label("Blood:air partition coefficient, Pb:a (unitless)") # Table 1, measured by vial equilibration (Eq. 6); Pb:a = 10.3
     p_sc_ve <- fixed(1.8)
     label("Stratum-corneum:viable-epidermis partition coefficient, Psc:ve (unitless)") # Table 1, Psc:ve = 1.8 (McCarley and Bunge 2001)
-    p_ve_blood <- fixed(2.8)
+    pc_viable_epidermis <- fixed(2.8)
     label("Viable-epidermis:blood partition coefficient, Pve:b (unitless)") # Table 1, Pve:b = 2.8 (McCarley and Bunge 2001)
-    p_fat_blood <- fixed(25.6)
+    pc_fat <- fixed(25.6)
     label("Fat:blood partition coefficient, Pf:b (unitless)") # Table 2 10-volunteer mean, Pf:b = 25.6 (estimated)
-    p_other_blood <- fixed(5.2)
+    pc_other <- fixed(5.2)
     label("Other-tissue:blood partition coefficient, Po:b (unitless)") # Table 2 10-volunteer mean, Po:b = 5.2 (estimated)
 
     # --- Skin permeability and dermal input (Table 2 means) --------------
@@ -328,15 +328,15 @@ Kim_2007_naphthalene_pbpk <- function() {
     #    exchange with blood at Q*(CB - Ctissue/Ptissue:blood).
     # -------------------------------------------------------------------
     d/dt(a_sc) <- input_derm - cl_sc_ve * cd # Eq. 2
-    d/dt(a_ve) <- cl_sc_ve * cd + q_skin * (cb - ce / p_ve_blood) # Eq. 3
+    d/dt(a_ve) <- cl_sc_ve * cd + q_skin * (cb - ce / pc_viable_epidermis) # Eq. 3
     d/dt(a_blood) <- uptake_inh +
-      q_skin * (ce / p_ve_blood - cb) +
-      q_fat * (cf / p_fat_blood - cb) +
-      q_other * (co / p_other_blood - cb) -
+      q_skin * (ce / pc_viable_epidermis - cb) +
+      q_fat * (cf / pc_fat - cb) +
+      q_other * (co / pc_other - cb) -
       qp / pc_blood_air * cb -
       cl_metab * cb # blood pool: inhalation + tissue return - exhalation - metabolism
-    d/dt(a_fat) <- q_fat * (cb - cf / p_fat_blood) # fat (perfusion-limited)
-    d/dt(a_other) <- q_other * (cb - co / p_other_blood) # other tissue (perfusion-limited)
+    d/dt(a_fat) <- q_fat * (cb - cf / pc_fat) # fat (perfusion-limited)
+    d/dt(a_other) <- q_other * (cb - co / pc_other) # other tissue (perfusion-limited)
 
     # Cumulative integrators for the mass-balance check.
     d/dt(a_inhaled) <- uptake_inh # cumulative inhaled uptake

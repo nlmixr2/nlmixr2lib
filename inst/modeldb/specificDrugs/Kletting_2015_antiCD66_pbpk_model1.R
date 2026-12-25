@@ -541,11 +541,11 @@ Kletting_2015_antiCD66_pbpk_model1 <- function() {
     ag0spleen <- fixed(0.22) ; label("Total CD66 antigen number in the spleen, Ag0,S (nmol)")    # Table 1
     exliver <- fixed(0.235) ; label("Liver fraction of the extravascular delay compartment, exL (unitless)")    # Table 1
     exspleen <- fixed(0.107) ; label("Spleen fraction of the extravascular delay compartment, exS (unitless)") # Table 1
-    frm <- fixed(0.0067) ; label("Fraction of total plasma flow reaching the red marrow, fRM (unitless)")      # Table 1 reports fRM in per cent
+    fq_red_marrow <- fixed(0.0067) ; label("Fraction of total plasma flow reaching the red marrow, fRM (unitless)")      # Table 1 reports fRM in per cent
     crm <- fixed(1.22) ; label("Individual correction of the L2-L4 to whole red marrow scaling factor, cRM (unitless)") # Table 1
     lambdadb <- fixed(6.8e-5) ; label("Degradation rate of bound antibody, lambda_db (1/min)")       # Table 1 reports lambda_db in units of 1e-5 /min
     rim <- fixed(0.801) ; label("Probability that one antibody arm is immunoreactive, r_im (unitless)")  # Table 1
-    vserum <- fixed(2.99) ; label("Total serum volume, V (L)")                                        # Table 1
+    v_serum <- fixed(2.99) ; label("Total serum volume, V (L)")                                        # Table 1
 
     # ---- Binding (S1 Text Table B) ---------------------------------------
     konmono <- fixed(0.006) ; label("Monovalent association rate onto CD66, k_on,mono (L/nmol/min)")      # Table B, ref [3]; fixed to a typical value because sensitivity analysis showed no material effect
@@ -603,19 +603,19 @@ Kletting_2015_antiCD66_pbpk_model1 <- function() {
   model({
     # ================= Volumes, flows and antigen pools ==================
     # Antibody distribution volumes, S1 Text Eq 1 (L).
-    vLiver <- fvolliver * vserum
-    vSpleen <- fvolspleen * vserum
-    vGi <- fvolgi * vserum
-    vMarrow <- fvolmarrow * vserum
+    vLiver <- fvolliver * v_serum
+    vSpleen <- fvolspleen * v_serum
+    vGi <- fvolgi * v_serum
+    vMarrow <- fvolmarrow * v_serum
     # Table B: V_P = V - V_L - V_S - V_GI - V_RM.
-    vPlasma <- vserum - vLiver - vSpleen - vGi - vMarrow
+    vPlasma <- v_serum - vLiver - vSpleen - vGi - vMarrow
 
     # Plasma flows, S1 Text Table B (L/min).
-    fTotal <- fflowtotal * vserum
+    fTotal <- fflowtotal * v_serum
     fLiver <- fflowliver * fTotal
     fSpleen <- fflowspleen * fTotal
     fGi <- fflowgi * fTotal
-    fMarrow <- frm * fTotal
+    fMarrow <- fq_red_marrow * fTotal
 
     # Total antigen numbers (nmol). Only the liver and spleen numbers are
     # fitted; blood and red marrow follow from the granulocyte-pool ratios.
@@ -915,29 +915,29 @@ Kletting_2015_antiCD66_pbpk_model1 <- function() {
     # Eq 17: liver region of interest (nmol).
     abLiverRoi <- agbi_fa_liver_lab + agmono_fa_liver_lab + ab_fa_liver_lab +
       agmono_ha_liver_lab + ab_ha_liver_lab + ab_na_liver_lab +
-      exliver * exLab + (vLiver / vserum) * (metaLab + boundPlasmaLab) +
+      exliver * exLab + (vLiver / v_serum) * (metaLab + boundPlasmaLab) +
       intliver * intLab
 
     # Eq 18: spleen region of interest (nmol).
     abSpleenRoi <- agbi_fa_spleen_lab + agmono_fa_spleen_lab + ab_fa_spleen_lab +
       agmono_ha_spleen_lab + ab_ha_spleen_lab + ab_na_spleen_lab +
-      exspleen * exLab + (vSpleen / vserum) * (metaLab + boundPlasmaLab) +
+      exspleen * exLab + (vSpleen / v_serum) * (metaLab + boundPlasmaLab) +
       intspleen * intLab
 
     # Eq 19: serum concentration of radiolabelled material (nmol/L).
-    Cc <- (freePlasmaLab + (vPlasma / vserum) * metaLab) / vPlasma
+    Cc <- (freePlasmaLab + (vPlasma / v_serum) * metaLab) / vPlasma
 
     # Total red marrow content: the bracket of Eq 20 without the blood
     # background x. This is the quantity the red-marrow time-integrated activity
     # coefficient of Table 2 is computed from.
     abMarrow <- agbi_fa_marrow_lab + agmono_fa_marrow_lab + ab_fa_marrow_lab +
       agmono_ha_marrow_lab + ab_ha_marrow_lab + ab_na_marrow_lab +
-      (vMarrow / vserum) * (metaLab + boundPlasmaLab)
+      (vMarrow / v_serum) * (metaLab + boundPlasmaLab)
 
     # Eq 21: activity of the arteries and veins overlapping the L2-L4 region of
     # interest.
     xBlood <- (vroil2l4 / vPlasma) *
-      (freePlasmaLab + (vPlasma / vserum) * (metaLab + boundPlasmaLab))
+      (freePlasmaLab + (vPlasma / v_serum) * (metaLab + boundPlasmaLab))
 
     # Eq 20 with Table A: the L2-L4 gamma-camera reading the model predicts.
     kScale <- (krefheight / HT) / kreffraction

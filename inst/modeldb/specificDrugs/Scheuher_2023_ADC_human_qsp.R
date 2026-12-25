@@ -207,7 +207,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
     # PD parameters (Table S2d + S2e: human HER2+ MBC, using N87 T-DM1 defaults)
     # -------------------------------------------------------------------
     lpsi <- fixed(log(20)); label("Growth-phase switch psi (unitless)")
-    lvtumor_max <- fixed(log(0.5238));  label("Max human tumor volume V_tumor_max (L)")  # Table S2d: 0.5238 L
+    lv_tumor_max <- fixed(log(0.5238));  label("Max human tumor volume V_tumor_max (L)")  # Table S2d: 0.5238 L
     lvtumor_i   <- log(0.0016); label("Initial human tumor volume V_tumor_i (L)")         # Table S2d: 0.0016 L
 
     ltdouble <- log(25 * 24); label("Human tumor doubling time (h)")                   # Table S2d: 25 day
@@ -256,7 +256,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
     Pab <- exp(lpab); Dab <- exp(ldab); Ppl <- exp(lppl); Dpl <- exp(ldpl)
     Rcap <- exp(lrcap); Rkrogh <- exp(lrkrogh); eps_ab <- exp(leps_ab); eps_pl <- exp(leps_pl)
 
-    psi <- exp(lpsi); Vtumor_max <- exp(lvtumor_max); Vtumor_i <- exp(lvtumor_i)
+    psi <- exp(lpsi); Vtumor_max <- exp(lv_tumor_max); Vtumor_i <- exp(lvtumor_i)
     tdouble <- exp(ltdouble); klin_h <- exp(lklin)
     kkill_max <- exp(lkkill_max); tau_kill <- exp(ltau); kc50 <- exp(lkc50); nHill <- exp(lnhill)
 

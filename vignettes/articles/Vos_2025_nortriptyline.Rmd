@@ -83,7 +83,7 @@ mod <- readModelDb("Vos_2025_nortriptyline")
 ini_df <- rxode2::rxode(mod)$iniDf
 theta <- setNames(ini_df$est, ini_df$name)
 clint_tv <- exp(theta[["lclint"]])
-qh_tv <- exp(theta[["lqh"]])
+qh_tv <- exp(theta[["lq_liver"]])
 vc_tv <- exp(theta[["lvc"]])
 cl_tv <- qh_tv * clint_tv / (qh_tv + clint_tv)
 f_tv <- qh_tv / (qh_tv + clint_tv)
@@ -179,11 +179,11 @@ dose.
 ```{r ebe-helpers}
 conc_single_dose <- function(eta, t, dose, theta) {
   clint <- exp(theta[["lclint"]] + eta)
-  qh <- exp(theta[["lqh"]])
+  q_liver <- exp(theta[["lq_liver"]])
   vc <- exp(theta[["lvc"]])
   ka <- exp(theta[["lka"]])
-  kel <- qh * clint / (qh + clint) / vc
-  f <- qh / (qh + clint)
+  kel <- q_liver * clint / (q_liver + clint) / vc
+  f <- q_liver / (q_liver + clint)
   1000 * f * dose * ka / (vc * (ka - kel)) * (exp(-kel * t) - exp(-ka * t))
 }
 

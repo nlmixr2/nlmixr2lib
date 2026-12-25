@@ -172,10 +172,10 @@ Takita_2020_enterocyteTurnover_qsp <- function() {
     v_propria <- fixed(0.564698713); label("Volume of the lamina propria (L)") # NEWE_ODE.m v_propria = 0.564698713 L; Table S1 0.56 L
 
     q_villi <- fixed(18); label("Blood flow to the lamina propria (villi) (L/h)") # Table S1 Q_villi = 18 L/h; NEWE_ODE.m q_villi = 18
-    q_pv <- fixed(68); label("Portal-vein blood flow (L/h)") # Table S1 Q_pv = 68 L/h; NEWE_ODE.m q_pv = 68
-    q_ha <- fixed(22); label("Hepatic-artery blood flow (L/h)") # Table S1 Q_HA = 22 L/h; NEWE_ODE.m q_ha = 22
+    q_portal_vein <- fixed(68); label("Portal-vein blood flow (L/h)") # Table S1 Q_pv = 68 L/h; NEWE_ODE.m q_pv = 68
+    q_hepatic_artery <- fixed(22); label("Hepatic-artery blood flow (L/h)") # Table S1 Q_HA = 22 L/h; NEWE_ODE.m q_ha = 22
     v_liver <- fixed(1.5); label("Liver volume (L)") # Table S1 V_liver = 1.5 L; NEWE_ODE.m v_liver = 1.5
-    clh <- fixed(45); label("Hepatic clearance (L/h)") # Table S1 CL_h = 45 L/h; NEWE_ODE.m CLh = 45
+    cl_hepatic <- fixed(45); label("Hepatic clearance (L/h)") # Table S1 CL_h = 45 L/h; NEWE_ODE.m CLh = 45
     v_central <- fixed(100); label("Volume of the central compartment (L)") # Table S1 V_central = 100 L; NEWE_ODE.m v_ss = 100
   })
   model({
@@ -459,10 +459,10 @@ Takita_2020_enterocyteTurnover_qsp <- function() {
     d/dt(lamina_propria) <- cl_p3 * sum_ent / v_ent + q_villi * c_central - (n_cells * cl_p4 + q_villi) * c_propria # Eq. S3
     # Eq. S4: the (q_pv - q_villi) term is the splanchnic flow that bypasses the
     # lamina propria ('Other' in Figure 1a, not a compartment in NEWE_ODE.m)
-    d/dt(liver) <- (q_ha + q_pv - q_villi) * c_central + q_villi * c_propria - (q_pv + q_ha + clh) * c_liver
-    d/dt(central) <- (q_pv + q_ha) * (c_liver - c_central) # Eq. S5
+    d/dt(liver) <- (q_hepatic_artery + q_portal_vein - q_villi) * c_central + q_villi * c_propria - (q_portal_vein + q_hepatic_artery + cl_hepatic) * c_liver
+    d/dt(central) <- (q_portal_vein + q_hepatic_artery) * (c_liver - c_central) # Eq. S5
     d/dt(a_feces) <- kout_lumen * gut_lumen # NEWE_ODE.m y(406), faecal excretion
-    d/dt(a_liver_eliminated) <- clh * c_liver # NEWE_ODE.m y(405), hepatic elimination
+    d/dt(a_liver_eliminated) <- cl_hepatic * c_liver # NEWE_ODE.m y(405), hepatic elimination
 
     # Whole-gut totals (umol per gut) and target occupancy (Eq. 9 integrand;
     # NEWE_run.m TO_gi_sum).

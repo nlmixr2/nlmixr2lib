@@ -286,7 +286,7 @@ Lindauer_2026_copper <- function() {
     label("Log plasma to urine excretion rate of NCC (1/day)") # Table 1 k_pl_urine = 0.411
     lk_tis_abs <- log(0.983)
     label("Log elimination rate, tissue to the absorption compartment (1/day)") # Table 1 k_tis_abs = 0.983
-    lvpl <- fixed(log(2.8))
+    lv_plasma <- fixed(log(2.8))
     label("Log plasma volume (L)") # Methods 'average plasma volume of 2800 mL'; Data S2 theta.csv V_pl = 2800 mL
 
     # ATP7B activity factors
@@ -340,7 +340,7 @@ Lindauer_2026_copper <- function() {
     etalk_tis_sweat ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
     etalk_pl_urine ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
     etalk_tis_abs ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
-    etalvpl ~ fixed(0.0225) # simulation assumption, Data S2 omega.csv carries V_pl
+    etalv_plasma ~ fixed(0.0225) # simulation assumption, Data S2 omega.csv carries V_pl
 
     # Residual error: proportional per matrix (Table 1). The fit weighted each
     # SD by 1/sqrt(N) for mean data; these are the per-individual values.
@@ -397,7 +397,7 @@ Lindauer_2026_copper <- function() {
     k_tis_abs <- exp(lk_tis_abs + etalk_tis_abs)
     k_plcp_tiscp <- exp(lk_plcp_tiscp + etalk_plcp_tiscp)
     k_tiscp_plcp <- exp(lk_tiscp_plcp + etalk_tiscp_plcp)
-    vpl <- exp(lvpl + etalvpl)
+    v_plasma <- exp(lv_plasma + etalv_plasma)
 
     # Biliary output split: 25% reabsorbed in the proximal gut, 75% to distal gut
     k_liv_gutd <- k_livpre_out * f_bile_out
@@ -420,15 +420,15 @@ Lindauer_2026_copper <- function() {
     d/dt(trt_af) <- 0
 
     # Fitted outputs (amounts in dose units; concentrations in mg/L)
-    Cc <- (plasma_ncc + plasma_cp) / vpl
-    Ccp <- plasma_cp / vpl
+    Cc <- (plasma_ncc + plasma_cp) / v_plasma
+    Ccp <- plasma_cp / v_plasma
     cum_feces <- feces
     cum_urine <- urine
     liver_total <- liver + liver_storage + liver_precursor
 
     # Cold-copper biomarkers (Data S2 model.campsis; molar mass 63.5 g/mol,
     # liver 1500 g wet weight with 75% water)
-    Cncc <- plasma_ncc / vpl
+    Cncc <- plasma_ncc / v_plasma
     cu_total_umol_l <- 1000 * Cc / 63.5
     ncc_umol_l <- 1000 * Cncc / 63.5
     rec <- 100 * Cncc / Cc

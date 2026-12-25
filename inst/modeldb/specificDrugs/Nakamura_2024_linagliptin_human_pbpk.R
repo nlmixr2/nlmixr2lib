@@ -628,29 +628,29 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   )
 
   ini({
-    lvblood <- fixed(log(5.2)); label("Blood volume (L)")  # Table S2 blood volume 5.2
-    lvduodenum_enterocyte <- fixed(log(0.0588)); label("Duodenum Enterocyte volume (L)")  # Table S2 duodenum enterocyte volume 0.0588
-    lvduodenum_lumen <- fixed(log(0.0651)); label("Duodenum Lumen volume (L)")  # Table S2 duodenum lumen volume 0.0651
-    lveh <- fixed(log(0.469)); label("Extra-Hepatic (Disse/Interstitial) volume (L)")  # Table S2 extra hepatic volume 0.469
+    lv_blood <- fixed(log(5.2)); label("Blood volume (L)")  # Table S2 blood volume 5.2
+    lv_duodenum_enterocyte <- fixed(log(0.0588)); label("Duodenum Enterocyte volume (L)")  # Table S2 duodenum enterocyte volume 0.0588
+    lv_duodenum_lumen <- fixed(log(0.0651)); label("Duodenum Lumen volume (L)")  # Table S2 duodenum lumen volume 0.0651
+    lv_extrahepatic <- fixed(log(0.469)); label("Extra-Hepatic (Disse/Interstitial) volume (L)")  # Table S2 extra hepatic volume 0.469
     lv_liver <- fixed(log(1.689)); label("Liver volume (L)")  # Table S2 liver volume 1.689
-    lvileum_enterocyte <- fixed(log(0.2499)); label("Ileum Enterocyte volume (L)")  # Table S2 ileum enterocyte volume 0.2499
-    lvileum_lumen <- fixed(log(0.2765)); label("Ileum Lumen volume (L)")  # Table S2 ileum lumen volume 0.2765
-    lvjejunum_enterocyte <- fixed(log(0.2093)); label("Jejunum Enterocyte volume (L)")  # Table S2 jejunum enterocyte volume 0.2093
-    lvjejunum_lumen <- fixed(log(0.2317)); label("Jejunum Lumen volume (L)")  # Table S2 jejunum lumen volume 0.2317
-    lvktubule <- fixed(log(0.127)); label("Kidney Tubule (Duct) volume (L)")  # Table S2 kidney tubule(duct) volume 0.127
+    lv_ileum_enterocyte <- fixed(log(0.2499)); label("Ileum Enterocyte volume (L)")  # Table S2 ileum enterocyte volume 0.2499
+    lv_ileum_lumen <- fixed(log(0.2765)); label("Ileum Lumen volume (L)")  # Table S2 ileum lumen volume 0.2765
+    lv_jejunum_enterocyte <- fixed(log(0.2093)); label("Jejunum Enterocyte volume (L)")  # Table S2 jejunum enterocyte volume 0.2093
+    lv_jejunum_lumen <- fixed(log(0.2317)); label("Jejunum Lumen volume (L)")  # Table S2 jejunum lumen volume 0.2317
+    lv_kidney_tubule <- fixed(log(0.127)); label("Kidney Tubule (Duct) volume (L)")  # Table S2 kidney tubule(duct) volume 0.127
     lvkves <- fixed(log(0.153)); label("Kidney Vessel+cell volume (L)")  # Table S2 kidney vessel volume 0.153
     lv_lung <- fixed(log(1.17)); label("Lung volume (L)")  # Table S2 lung volume 1.17
     lvmucosal_blood1 <- fixed(log(0.00791)); label("Duodenum Mucosal Blood volume (L)")  # Table S2 duodenum mucosal blood volume 0.00791
     lvmucosal_blood2 <- fixed(log(0.028)); label("Jejunum Mucosal Blood volume (L)")  # Table S2 jejunum mucosal blood volume 0.028
     lvmucosal_blood3 <- fixed(log(0.03339)); label("Ileum Mucosal Blood volume (L)")  # Table S2 ileum mucosal blood volume 0.03339
-    lvpan <- fixed(log(0.134)); label("Pancreas volume (L)")  # Table S2 pancreas volume 0.134
-    lvrem <- fixed(log(65.744)); label("Remainder volume (L)")  # Table S2 remainder volume 65.744
-    lvrep <- fixed(log(0.0374)); label("Reproductive Organs volume (L)")  # Table S2 reproductive organs volume 0.0374
-    lvs <- fixed(log(7.8)); label("Skin volume (L)")  # Table S2 skin volume 7.8
-    lvsal <- fixed(log(0.081)); label("Salivary Gland volume (L)")  # Table S2 salivary gland volume 0.081
-    lvserosa <- fixed(log(0.4914)); label("Serosa volume (L)")  # Table S2 serosa volume 0.4914
-    lvspl <- fixed(log(0.192)); label("Spleen volume (L)")  # Table S2 spleen volume 0.192
-    lvthy <- fixed(log(0.024)); label("Thymus volume (L)")  # Table S2 thymus volume 0.024
+    lv_pancreas <- fixed(log(0.134)); label("Pancreas volume (L)")  # Table S2 pancreas volume 0.134
+    lv_remainder <- fixed(log(65.744)); label("Remainder volume (L)")  # Table S2 remainder volume 65.744
+    lv_reproductive_organ <- fixed(log(0.0374)); label("Reproductive Organs volume (L)")  # Table S2 reproductive organs volume 0.0374
+    lv_skin <- fixed(log(7.8)); label("Skin volume (L)")  # Table S2 skin volume 7.8
+    lv_saliva <- fixed(log(0.081)); label("Salivary Gland volume (L)")  # Table S2 salivary gland volume 0.081
+    lv_serosa <- fixed(log(0.4914)); label("Serosa volume (L)")  # Table S2 serosa volume 0.4914
+    lv_spleen <- fixed(log(0.192)); label("Spleen volume (L)")  # Table S2 spleen volume 0.192
+    lv_thymus <- fixed(log(0.024)); label("Thymus volume (L)")  # Table S2 thymus volume 0.024
     fvkvesv <- fixed(0.105); label("Kidney fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of kidney vessel volume 0.105
     fvlv <- fixed(0.262); label("Lung fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of lung vessel volume 0.262
     fvpanv <- fixed(0.1); label("Pancreas fractional capillary (vessel) volume (unitless)")  # Table S2 fraction of pancreas vessel volume 0.1
@@ -667,28 +667,28 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     lqha_proper <- fixed(log(13.72)); label("Proper Hepatic Artery blood flow (L/h)")  # Table S2 hepatic artery blood flow 13.72
     lqile_muc <- fixed(log(5.572)); label("Ileum Mucosal blood flow (L/h)")  # Table S2 ileum mucosal blood flow 5.572
     lqjeju_muc <- fixed(log(6.3)); label("Jejunum Mucosal blood flow (L/h)")  # Table S2 jejunum mucosal blood flow 6.3
-    lqk <- fixed(log(74.4)); label("Kidney blood flow (L/h)")  # Table S2 kidney blood flow 74.4
+    lq_kidney <- fixed(log(74.4)); label("Kidney blood flow (L/h)")  # Table S2 kidney blood flow 74.4
     lq_lung <- fixed(log(262)); label("Lung blood flow (L/h)")  # Table S2 lung blood flow 262
-    lqpan <- fixed(log(3.36)); label("Pancreas blood flow (L/h)")  # Table S2 pancreas blood flow 3.36
-    lqrem <- fixed(log(155.1)); label("Remainder blood flow (L/h)")  # Table S2 remainder blood flow 155.1
+    lq_pancreas <- fixed(log(3.36)); label("Pancreas blood flow (L/h)")  # Table S2 pancreas blood flow 3.36
+    lq_remainder <- fixed(log(155.1)); label("Remainder blood flow (L/h)")  # Table S2 remainder blood flow 155.1
     lq_reproductive_organ <- fixed(log(1.04)); label("Reproductive Organs blood flow (L/h)")  # Table S2 reproductive organs blood flow 1.04
-    lqs <- fixed(log(18)); label("Skin blood flow (L/h)")  # Table S2 skin blood flow 18
-    lqsal <- fixed(log(0.104)); label("Salivary Gland blood flow (L/h)")  # Table S2 salivary gland blood flow 0.104
-    lqserosa <- fixed(log(52.08)); label("Serosa blood flow (L/h)")  # Table S2 serosa blood flow 52.08
-    lqspl <- fixed(log(4.62)); label("Spleen blood flow (L/h)")  # Table S2 spleen blood flow 4.62
-    lqthy <- fixed(log(0.201)); label("Thymus blood flow (L/h)")  # Table S2 thymus blood flow 0.201
-    lqu <- fixed(log(0.05833333)); label("Urine blood flow (L/h)")  # Table S2 urin flow 0.05833333
-    lkpa_calc <- fixed(log(0.201)); label("Adipose tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of adipose 0.201
-    lkpgut_calc <- fixed(log(1.181)); label("Gut tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of gut 1.181
-    lkph_calc <- fixed(log(1.915)); label("Liver tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of liver 1.915
-    lkphrt_calc <- fixed(log(1.00752594533395)); label("Heart tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of heart 1.007526
-    lkpk_calc <- fixed(log(2.058)); label("Kidney tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of kidney 2.058
-    lkpl_calc <- fixed(log(1.59)); label("Lung tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of lung 1.59
-    lkpm_calc <- fixed(log(0.913)); label("Muscle tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of muscle 0.913
-    lkppan_calc <- fixed(log(0.92286251315842)); label("Pancreas tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of pancreas 0.9228625
-    lkps_calc <- fixed(log(0.726)); label("Skin tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of skin 0.726
-    lkpspl_calc <- fixed(log(1.36651167316662)); label("Spleen tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of spleen 1.366512
-    lkpthy_calc <- fixed(log(1.1888252721636)); label("Thymus tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of thymus 1.188825
+    lq_skin <- fixed(log(18)); label("Skin blood flow (L/h)")  # Table S2 skin blood flow 18
+    lq_saliva <- fixed(log(0.104)); label("Salivary Gland blood flow (L/h)")  # Table S2 salivary gland blood flow 0.104
+    lq_serosa <- fixed(log(52.08)); label("Serosa blood flow (L/h)")  # Table S2 serosa blood flow 52.08
+    lq_spleen <- fixed(log(4.62)); label("Spleen blood flow (L/h)")  # Table S2 spleen blood flow 4.62
+    lq_thymus <- fixed(log(0.201)); label("Thymus blood flow (L/h)")  # Table S2 thymus blood flow 0.201
+    lq_urine <- fixed(log(0.05833333)); label("Urine blood flow (L/h)")  # Table S2 urin flow 0.05833333
+    lkp_adipose_calc <- fixed(log(0.201)); label("Adipose tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of adipose 0.201
+    lkp_gut_calc <- fixed(log(1.181)); label("Gut tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of gut 1.181
+    lkp_liver_calc <- fixed(log(1.915)); label("Liver tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of liver 1.915
+    lkp_heart_calc <- fixed(log(1.00752594533395)); label("Heart tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of heart 1.007526
+    lkp_kidney_calc <- fixed(log(2.058)); label("Kidney tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of kidney 2.058
+    lkp_lung_calc <- fixed(log(1.59)); label("Lung tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of lung 1.59
+    lkp_muscle_calc <- fixed(log(0.913)); label("Muscle tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of muscle 0.913
+    lkp_pancreas_calc <- fixed(log(0.92286251315842)); label("Pancreas tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of pancreas 0.9228625
+    lkp_skin_calc <- fixed(log(0.726)); label("Skin tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of skin 0.726
+    lkp_spleen_calc <- fixed(log(1.36651167316662)); label("Spleen tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of spleen 1.366512
+    lkp_thymus_calc <- fixed(log(1.1888252721636)); label("Thymus tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of thymus 1.188825
     fgut <- fixed(0.232); label("Free fraction in enterocyte (unitless)")  # Table S2 free fraction in enterocyte 0.232
     fupalb <- fixed(0.227); label("Non-saturable plasma free fraction (albumin binding) (unitless)")  # Table S2 free fraction of 2nd binding protein (not saturable) 0.227
     ht <- fixed(0.44); label("Haematocrit (unitless)")  # Table S2 bloodcell plasma volume ratio, hematocrit 0.44
@@ -703,8 +703,8 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     lcdpp4_salivarygland <- fixed(log(120.95336)); label("Transmembrane DPP-4 concentration in salivary gland; per L organ (nmol/L)")  # Data S2; rat-derived tissue DPP-4 concentration (Figure 1e)
     lcdpp4_thymus <- fixed(log(174.63852)); label("Transmembrane DPP-4 concentration in thymus; per L organ (nmol/L)")  # Data S2; rat-derived tissue DPP-4 concentration (Figure 1e)
     lcdpp4_reproductiveorgans <- fixed(log(176.00888)); label("Transmembrane DPP-4 concentration in reproductive organs; per L organ (nmol/L)")  # Data S2; rat-derived tissue DPP-4 concentration (Figure 1e)
-    lkprep_vivo <- fixed(log(2.128587)); label("Reproductive Organs tissue:plasma partition coefficient (unitless)")  # Table S2 Kp reproductive organ 2.13 (estimated in rat analysis)
-    lkpsal_vivo <- fixed(log(1.634672)); label("Salivary Gland tissue:plasma partition coefficient (unitless)")  # Table S2 Kp salivary gland 1.63 (estimated in rat analysis)
+    lkp_reproductive_organ_vivo <- fixed(log(2.128587)); label("Reproductive Organs tissue:plasma partition coefficient (unitless)")  # Table S2 Kp reproductive organ 2.13 (estimated in rat analysis)
+    lkp_saliva_vivo <- fixed(log(1.634672)); label("Salivary Gland tissue:plasma partition coefficient (unitless)")  # Table S2 Kp salivary gland 1.63 (estimated in rat analysis)
     ar <- fixed(1); label("Apical reabsorption-ratio switch (unitless)")  # Data S2 AR=1 (apical reabsorption-ratio switch, off)
     fdif_duodenum <- fixed(0.076); label("Duodenal fraction of small-intestinal diffusion area (unitless)")  # Data S2; duodenal fraction of small-intestinal passive-diffusion area (Pang segmented-flow)
     fdif_jejunum <- fixed(0.395); label("Jejunal fraction of small-intestinal diffusion area (unitless)")  # Data S2; jejunal fraction of small-intestinal passive-diffusion area
@@ -716,8 +716,8 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     lkfeces_duodenum <- fixed(log(5.12)); label("Duodenal luminal transit rate constant (1/h)")  # Data S2; duodenal luminal transit rate constant (1/h)
     lkfeces_ileum <- fixed(log(1.21)); label("Ileal luminal transit rate constant (1/h)")  # Data S2; ileal luminal transit rate constant (1/h)
     lkfeces_jejunum <- fixed(log(1.47)); label("Jejunal luminal transit rate constant (1/h)")  # Data S2; jejunal luminal transit rate constant (1/h)
-    lkph_vivo <- fixed(log(13.07857)); label("Liver tissue:plasma partition coefficient (unitless)")  # Table S2 Kp liver 13.07857 (estimated in rat analysis)
-    lclinth <- log(407); label("Hepatic intrinsic clearance (L/h)")  # Table 2 CLint,h median 407 L/h
+    lkp_liver_vivo <- fixed(log(13.07857)); label("Liver tissue:plasma partition coefficient (unitless)")  # Table S2 Kp liver 13.07857 (estimated in rat analysis)
+    lclint_hepatic <- log(407); label("Hepatic intrinsic clearance (L/h)")  # Table 2 CLint,h median 407 L/h
     lclsecint <- log(61.5); label("Renal tubular secretion clearance (L/h)")  # Table 2 CLsec,int median 61.5 L/h
     lclreabdpp4 <- log(0.0228); label("DPP-4-complex-mediated renal reabsorption clearance (L/h)")  # Table 2 CLreab,DPP4 median 0.0228 L/h
     lasdpp4 <- log(31); label("Total amount of soluble DPP-4 (nmol)")  # Table 2 AsDPP4 median 31.0 nmol
@@ -730,7 +730,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     lpsdifentbe <- log(1.91); label("Mucosal-blood-to-enterocyte permeability clearance (L/h)")  # Table 2 PSdif,ent,BE median 1.91 L/h
     llr <- log(6.22); label("Ratio of lumen-to-enterocyte vs blood-to-enterocyte permeability (unitless)")  # Table 2 LR median 6.22
     ralpha <- 0.694; label("Intestinal-transit scaling factor under gastrointestinal-motility inhibition (unitless)")  # Table 2 rAlpha median 0.694
-    lkprem_vivo <- log(1.85); label("Remainder tissue:plasma partition coefficient (unitless)")  # Table 2 Kp,rem.vivo median 1.85
+    lkp_remainder_vivo <- log(1.85); label("Remainder tissue:plasma partition coefficient (unitless)")  # Table 2 Kp,rem.vivo median 1.85
     flumen_gut <- 0.56; label("Fraction of intestinal DPP-4 on the luminal side (unitless)")  # Table 2 flumen,gut median 0.56
     lrgl <- log(59.3); label("Intestine-to-liver DPP-4 amount ratio (unitless)")  # Table 2 rGL median 59.3
     propSd <- fixed(0.1); label("Proportional residual error; placeholder; not estimated (fraction)")  # placeholder: CGNM is fixed-effects least-squares; the paper reports no residual-error model
@@ -738,57 +738,57 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
 
   model({
     # Back-transform the log-scale parameters.
-    VBlood <- exp(lvblood)
-    Vduodenum_enterocyte <- exp(lvduodenum_enterocyte)
-    Vduodenum_lumen <- exp(lvduodenum_lumen)
-    Veh <- exp(lveh)
+    VBlood <- exp(lv_blood)
+    Vduodenum_enterocyte <- exp(lv_duodenum_enterocyte)
+    Vduodenum_lumen <- exp(lv_duodenum_lumen)
+    Veh <- exp(lv_extrahepatic)
     Vh <- exp(lv_liver)
-    Vileum_enterocyte <- exp(lvileum_enterocyte)
-    Vileum_lumen <- exp(lvileum_lumen)
-    Vjejunum_enterocyte <- exp(lvjejunum_enterocyte)
-    Vjejunum_lumen <- exp(lvjejunum_lumen)
-    Vktubule <- exp(lvktubule)
+    Vileum_enterocyte <- exp(lv_ileum_enterocyte)
+    Vileum_lumen <- exp(lv_ileum_lumen)
+    Vjejunum_enterocyte <- exp(lv_jejunum_enterocyte)
+    Vjejunum_lumen <- exp(lv_jejunum_lumen)
+    Vktubule <- exp(lv_kidney_tubule)
     Vkves <- exp(lvkves)
     Vl <- exp(lv_lung)
     Vmucosal_blood1 <- exp(lvmucosal_blood1)
     Vmucosal_blood2 <- exp(lvmucosal_blood2)
     Vmucosal_blood3 <- exp(lvmucosal_blood3)
-    Vpan <- exp(lvpan)
-    Vrem <- exp(lvrem)
-    Vrep <- exp(lvrep)
-    Vs <- exp(lvs)
-    Vsal <- exp(lvsal)
-    Vserosa <- exp(lvserosa)
-    Vspl <- exp(lvspl)
-    Vthy <- exp(lvthy)
+    Vpan <- exp(lv_pancreas)
+    Vrem <- exp(lv_remainder)
+    Vrep <- exp(lv_reproductive_organ)
+    Vs <- exp(lv_skin)
+    Vsal <- exp(lv_saliva)
+    Vserosa <- exp(lv_serosa)
+    Vspl <- exp(lv_spleen)
+    Vthy <- exp(lv_thymus)
     GFR <- exp(lgfr)
     Qduode_muc <- exp(lqduode_muc)
     Qh <- exp(lq_liver)
     Qha_proper <- exp(lqha_proper)
     Qile_muc <- exp(lqile_muc)
     Qjeju_muc <- exp(lqjeju_muc)
-    Qk <- exp(lqk)
+    Qk <- exp(lq_kidney)
     Ql <- exp(lq_lung)
-    Qpan <- exp(lqpan)
-    Qrem <- exp(lqrem)
+    Qpan <- exp(lq_pancreas)
+    Qrem <- exp(lq_remainder)
     Qrep <- exp(lq_reproductive_organ)
-    Qs <- exp(lqs)
-    Qsal <- exp(lqsal)
-    Qserosa <- exp(lqserosa)
-    Qspl <- exp(lqspl)
-    Qthy <- exp(lqthy)
-    Qu <- exp(lqu)
-    Kpa_calc <- exp(lkpa_calc)
-    Kpgut_calc <- exp(lkpgut_calc)
-    Kph_calc <- exp(lkph_calc)
-    Kphrt_calc <- exp(lkphrt_calc)
-    Kpk_calc <- exp(lkpk_calc)
-    Kpl_calc <- exp(lkpl_calc)
-    Kpm_calc <- exp(lkpm_calc)
-    Kppan_calc <- exp(lkppan_calc)
-    Kps_calc <- exp(lkps_calc)
-    Kpspl_calc <- exp(lkpspl_calc)
-    Kpthy_calc <- exp(lkpthy_calc)
+    Qs <- exp(lq_skin)
+    Qsal <- exp(lq_saliva)
+    Qserosa <- exp(lq_serosa)
+    Qspl <- exp(lq_spleen)
+    Qthy <- exp(lq_thymus)
+    Qu <- exp(lq_urine)
+    Kpa_calc <- exp(lkp_adipose_calc)
+    Kpgut_calc <- exp(lkp_gut_calc)
+    Kph_calc <- exp(lkp_liver_calc)
+    Kphrt_calc <- exp(lkp_heart_calc)
+    Kpk_calc <- exp(lkp_kidney_calc)
+    Kpl_calc <- exp(lkp_lung_calc)
+    Kpm_calc <- exp(lkp_muscle_calc)
+    Kppan_calc <- exp(lkp_pancreas_calc)
+    Kps_calc <- exp(lkp_skin_calc)
+    Kpspl_calc <- exp(lkp_spleen_calc)
+    Kpthy_calc <- exp(lkp_thymus_calc)
     kbile <- exp(lkbile)
     KmPgp <- exp(lkmpgp)
     CDPP4_skin <- exp(lcdpp4_skin)
@@ -799,13 +799,13 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     CDPP4_salivarygland <- exp(lcdpp4_salivarygland)
     CDPP4_thymus <- exp(lcdpp4_thymus)
     CDPP4_reproductiveorgans <- exp(lcdpp4_reproductiveorgans)
-    Kprep_vivo <- exp(lkprep_vivo)
-    Kpsal_vivo <- exp(lkpsal_vivo)
+    Kprep_vivo <- exp(lkp_reproductive_organ_vivo)
+    Kpsal_vivo <- exp(lkp_saliva_vivo)
     kfeces_duodenum <- exp(lkfeces_duodenum)
     kfeces_ileum <- exp(lkfeces_ileum)
     kfeces_jejunum <- exp(lkfeces_jejunum)
-    Kph_vivo <- exp(lkph_vivo)
-    CLinth <- exp(lclinth)
+    Kph_vivo <- exp(lkp_liver_vivo)
+    CLinth <- exp(lclint_hepatic)
     CLsecint <- exp(lclsecint)
     CLreabDPP4 <- exp(lclreabdpp4)
     AsDPP4 <- exp(lasdpp4)
@@ -815,7 +815,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     VmaxPgp <- exp(lvmaxpgp)
     PSdifentBE <- exp(lpsdifentbe)
     LR <- exp(llr)
-    Kprem_vivo <- exp(lkprem_vivo)
+    Kprem_vivo <- exp(lkp_remainder_vivo)
     rGL <- exp(lrgl)
 
   if (GIMI==0) {

@@ -110,7 +110,7 @@ Avedissian_2024_nirmatrelvir_rat <- function() {
     label("One-way transfer rate constant central -> CSF, K23 (1/h)") # Table 1a, 'K23 (hr-1)' median 0.05
     lkel_csf <- log(0.24)
     label("Elimination rate constant out of the CSF compartment, K30 (1/h)") # Table 1a, 'K30 (hr-1)' median 0.24
-    lvcsf <- log(3.46)
+    lv_csf <- log(3.46)
     label("Apparent CSF compartment volume, Vcsf (L)") # Table 1a, 'Vcsf (L)' median 3.46
 
     # =====================================================================
@@ -126,7 +126,7 @@ Avedissian_2024_nirmatrelvir_rat <- function() {
     etalvc ~ 0.156222 # Table 1a Vc: CV 41.12%; log(1 + 0.4112^2)
     etalk_central_csf ~ 0.752414 # Table 1a K23: CV 105.93%; log(1 + 1.0593^2)
     etalkel_csf ~ 0.174987 # Table 1a K30: CV 43.73%; log(1 + 0.4373^2)
-    etalvcsf ~ 0.343124 # Table 1a Vcsf: CV 63.98%; log(1 + 0.6398^2)
+    etalv_csf ~ 0.343124 # Table 1a Vcsf: CV 63.98%; log(1 + 0.6398^2)
 
     # =====================================================================
     # RESIDUAL ERROR -- Supplemental Figure 2 legend: 'error = (SD^2 +
@@ -152,7 +152,7 @@ Avedissian_2024_nirmatrelvir_rat <- function() {
     vc <- exp(lvc + etalvc)
     k_central_csf <- exp(lk_central_csf + etalk_central_csf)
     kel_csf <- exp(lkel_csf + etalkel_csf)
-    vcsf <- exp(lvcsf + etalvcsf)
+    v_csf <- exp(lv_csf + etalv_csf)
 
     kel <- cl / vc
 
@@ -171,7 +171,7 @@ Avedissian_2024_nirmatrelvir_rat <- function() {
 
     # mg / L = mg/L, the units of the Pmetrics fit (Supplemental Figure 2).
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
 
     Cc ~ add(addSd) + prop(propSd) + combined1()
     Ccsf ~ add(addSd_Ccsf) + prop(propSd_Ccsf) + combined1()

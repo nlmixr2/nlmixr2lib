@@ -82,44 +82,44 @@ Pan_2019_fentanyl_pbpk <- function() {
 
     v_brain <- fixed(1.4); label("Brain volume (L)") # S1A 'Vbra = 1.4'
     qn_brain <- fixed(0.56); label("Brain blood flow per kg tissue (L/min/kg)") # S1A 'Qbra = 0.56*Vbra'
-    lkp_brain <- fixed(log(4)); label("Brain:blood partition coefficient (unitless)") # S1A 'KPbra = 4'
+    lpc_brain <- fixed(log(4)); label("Brain:blood partition coefficient (unitless)") # S1A 'KPbra = 4'
 
     v_heart <- fixed(0.33); label("Heart volume (L)") # S1A 'Vhea = 0.33'
     qn_heart <- fixed(0.8); label("Heart blood flow per kg tissue (L/min/kg)") # S1A 'Qhea = 0.8*Vhea'
-    lkp_heart <- fixed(log(5.1)); label("Heart:blood partition coefficient (unitless)") # S1A 'KPhea = 5.1'
+    lpc_heart <- fixed(log(5.1)); label("Heart:blood partition coefficient (unitless)") # S1A 'KPhea = 5.1'
 
     v_kidney <- fixed(0.31); label("Kidney volume (L)") # S1A 'Vkid = 0.31'
     qn_kidney <- fixed(4); label("Kidney blood flow per kg tissue (L/min/kg)") # S1A 'Qkid = 4*Vkid'
-    lkp_kidney <- fixed(log(13.7)); label("Kidney:blood partition coefficient (unitless)") # S1A 'KPkid = 13.7'
+    lpc_kidney <- fixed(log(13.7)); label("Kidney:blood partition coefficient (unitless)") # S1A 'KPkid = 13.7'
 
     v_liver <- fixed(1.8); label("Liver volume (L)") # S1A 'Vliv = 1.8'
     qn_liver <- fixed(0.96); label("Liver blood flow per kg tissue (L/min/kg)") # S1A 'Qliv = 0.96*Vliv'
-    lkp_liver <- fixed(log(4.3)); label("Liver:blood partition coefficient (unitless)") # S1A 'KPliv = 4.3'
+    lpc_liver <- fixed(log(4.3)); label("Liver:blood partition coefficient (unitless)") # S1A 'KPliv = 4.3'
 
     v_muscle <- fixed(30); label("Muscle volume (L)") # S1A 'Vmus = 30'
     qn_muscle <- fixed(0.038); label("Muscle blood flow per kg tissue (L/min/kg)") # S1A 'Qmus = 0.038*Vmus'
-    lkp_muscle <- fixed(log(3.5)); label("Muscle:blood partition coefficient (unitless)") # S1A 'KPmus = 3.5'
+    lpc_muscle <- fixed(log(3.5)); label("Muscle:blood partition coefficient (unitless)") # S1A 'KPmus = 3.5'
 
     v_skin <- fixed(3.3); label("Skin volume (L)") # S1A 'Vski = 3.3'
     qn_skin <- fixed(0.12); label("Skin blood flow per kg tissue (L/min/kg)") # S1A 'Qski = 0.12*Vski'
-    lkp_skin <- fixed(log(2.3)); label("Skin:blood partition coefficient (unitless)") # S1A 'KPski = 2.3'
+    lpc_skin <- fixed(log(2.3)); label("Skin:blood partition coefficient (unitless)") # S1A 'KPski = 2.3'
 
     v_adipose <- fixed(12.5); label("Adipose volume (L)") # S1A 'Vfat = 12.5'
     qn_adipose <- fixed(0.028); label("Adipose blood flow per kg tissue (L/min/kg)") # S1A 'Qfat = 0.028*Vfat'
-    lkp_adipose <- fixed(log(30.3)); label("Adipose:blood partition coefficient (unitless)") # S1A 'KPfat = 30.3'
+    lpc_adipose <- fixed(log(30.3)); label("Adipose:blood partition coefficient (unitless)") # S1A 'KPfat = 30.3'
 
     v_other <- fixed(15.5); label("Carcass volume (L)") # S1A 'Vcar = 15.5'
     qn_other <- fixed(0.04); label("Carcass blood flow per kg tissue (L/min/kg)") # S1A 'Qcar = 0.04*Vcar'
-    lkp_other <- fixed(log(1)); label("Carcass:blood partition coefficient, assumed (unitless)") # S1A 'KPcar = 1; (not available)'
+    lpc_other <- fixed(log(1)); label("Carcass:blood partition coefficient, assumed (unitless)") # S1A 'KPcar = 1; (not available)'
 
     v_gut <- fixed(1.2); label("Gut volume, also the first gut compartment volume (L)") # S1A 'Vgut = 1.2', 'Vgut_1 = Vgut'
     qn_gut <- fixed(0.83); label("Gut blood flow per kg tissue (L/min/kg)") # S1A 'Qgut = 0.83*Vgut'
-    lkp_gut <- fixed(log(9)); label("Gut:blood partition coefficient (unitless)") # S1A 'KPgut = 9'
+    lpc_gut <- fixed(log(9)); label("Gut:blood partition coefficient (unitless)") # S1A 'KPgut = 9'
 
     # Pancreas + spleen: Bjorkman 1994 pancreas and spleen values averaged.
     v_spleen <- fixed(0.14); label("Pancreas + spleen volume, mean of the two organs (L)") # S1A 'Vpas = (0.18+0.10)/2'
     qn_spleen <- fixed(0.9); label("Pancreas + spleen blood flow per kg tissue, mean of the two organs (L/min/kg)") # S1A 'Qpas = (0.6+1.2)/2*Vpas'
-    lkp_spleen <- fixed(log(27.7)); label("Pancreas + spleen:blood partition coefficient, mean of the two organs (unitless)") # S1A 'KPpas = (24.1+31.3)/2'
+    lpc_spleen <- fixed(log(27.7)); label("Pancreas + spleen:blood partition coefficient, mean of the two organs (unitless)") # S1A 'KPpas = (24.1+31.3)/2'
 
     # Intra-organ sub-model constants, per kg of the organ (Bjorkman 1994 p 388
     # reports them in mL/min per g and mL per g; Section 1A converts to L/min
@@ -137,16 +137,16 @@ Pan_2019_fentanyl_pbpk <- function() {
   })
 
   model({
-    kp_brain <- exp(lkp_brain)
-    kp_heart <- exp(lkp_heart)
-    kp_kidney <- exp(lkp_kidney)
-    kp_liver <- exp(lkp_liver)
-    kp_muscle <- exp(lkp_muscle)
-    kp_skin <- exp(lkp_skin)
-    kp_adipose <- exp(lkp_adipose)
-    kp_other <- exp(lkp_other)
-    kp_gut <- exp(lkp_gut)
-    kp_spleen <- exp(lkp_spleen)
+    pc_brain <- exp(lpc_brain)
+    pc_heart <- exp(lpc_heart)
+    pc_kidney <- exp(lpc_kidney)
+    pc_liver <- exp(lpc_liver)
+    pc_muscle <- exp(lpc_muscle)
+    pc_skin <- exp(lpc_skin)
+    pc_adipose <- exp(lpc_adipose)
+    pc_other <- exp(lpc_other)
+    pc_gut <- exp(lpc_gut)
+    pc_spleen <- exp(lpc_spleen)
 
     # Blood flows (L/min) and tissue efflux rate constants KT = Q / (V * KP)
     # (1/min), as in Section 1A.
@@ -161,16 +161,16 @@ Pan_2019_fentanyl_pbpk <- function() {
     q_gut <- qn_gut * v_gut
     q_spleen <- qn_spleen * v_spleen
 
-    kt_brain <- q_brain / (v_brain * kp_brain)
-    kt_heart <- q_heart / (v_heart * kp_heart)
-    kt_kidney <- q_kidney / (v_kidney * kp_kidney)
-    kt_liver <- q_liver / (v_liver * kp_liver)
-    kt_muscle <- q_muscle / (v_muscle * kp_muscle)
-    kt_skin <- q_skin / (v_skin * kp_skin)
-    kt_adipose <- q_adipose / (v_adipose * kp_adipose)
-    kt_other <- q_other / (v_other * kp_other)
-    kt_gut <- q_gut / (v_gut * kp_gut)
-    kt_spleen <- q_spleen / (v_spleen * kp_spleen)
+    kt_brain <- q_brain / (v_brain * pc_brain)
+    kt_heart <- q_heart / (v_heart * pc_heart)
+    kt_kidney <- q_kidney / (v_kidney * pc_kidney)
+    kt_liver <- q_liver / (v_liver * pc_liver)
+    kt_muscle <- q_muscle / (v_muscle * pc_muscle)
+    kt_skin <- q_skin / (v_skin * pc_skin)
+    kt_adipose <- q_adipose / (v_adipose * pc_adipose)
+    kt_other <- q_other / (v_other * pc_other)
+    kt_gut <- q_gut / (v_gut * pc_gut)
+    kt_spleen <- q_spleen / (v_spleen * pc_spleen)
 
     # Intra-organ sub-models (L/min and L).
     cl_spleen_deep <- cln_spleen_deep * v_spleen

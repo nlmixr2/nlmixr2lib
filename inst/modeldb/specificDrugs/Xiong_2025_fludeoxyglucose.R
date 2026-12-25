@@ -185,7 +185,7 @@ Xiong_2025_fludeoxyglucose <- function() {
     label("Hexokinase phosphorylation rate constant k3, HCC lesion (1/min)") # Table 1 DPMO-BO 'HCC' k3 = 0.04 +/- 0.069 1/min
     kdephos_liver_hcc <- fixed(0.11)
     label("Glucose-6-phosphatase dephosphorylation rate constant k4, HCC lesion (1/min)") # Table 1 DPMO-BO 'HCC' k4 = 0.11 +/- 0.088 1/min
-    fha_hcc <- fixed(0.824)
+    fq_hepatic_artery_hcc <- fixed(0.824)
     label("Hepatic arterial blood-flow fraction fa, HCC lesion (fraction)") # Table 1 DPMO-BO 'HCC' fa = 82.4 +/- 20.6 % (0.824)
     fvasc_liver_hcc <- fixed(0.062)
     label("Fractional blood volume vb, HCC lesion (fraction)") # Table 1 DPMO-BO 'HCC' vb = 0.062 +/- 0.059
@@ -209,7 +209,7 @@ Xiong_2025_fludeoxyglucose <- function() {
     keff_liver <- sel_norm * keff_liver_norm + TUMTP_HCC * keff_liver_hcc
     kphos_liver <- sel_norm * kphos_liver_norm + TUMTP_HCC * kphos_liver_hcc
     kdephos_liver <- sel_norm * kdephos_liver_norm + TUMTP_HCC * kdephos_liver_hcc
-    fha <- sel_norm * fha_norm + TUMTP_HCC * fha_hcc
+    fha <- sel_norm * fha_norm + TUMTP_HCC * fq_hepatic_artery_hcc
     fvasc_liver <- sel_norm * fvasc_liver_norm + TUMTP_HCC * fvasc_liver_hcc
 
     # Eq. 1: dual-input total blood 18F-FDG concentration Ci(t).

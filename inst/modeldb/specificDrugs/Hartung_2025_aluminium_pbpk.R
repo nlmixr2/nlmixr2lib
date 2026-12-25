@@ -75,12 +75,12 @@ Hartung_2025_aluminium_pbpk <- function() {
     "lgut2blo",
     "lkcit2mix",
     "lklsk",
-    "lkmus",
-    "lkrob",
     "logitfbio",
     "logitibra",
     "logitilsk",
     "logitimus",
+    "lpc_muscle",
+    "lpc_other",
     "ltk0",
     "ltk0_im_ah",
     "ltk0_im_ap",
@@ -246,9 +246,9 @@ Hartung_2025_aluminium_pbpk <- function() {
     label("Log first-order oral absorption rate constant gut2blo (1/h)")   # run041 gut2blo_pop = 2.8175 (logNormal)
     lklsk <- fixed(log(75593.7787374092))
     label("Log tissue:blood partition coefficient, liver/spleen/kidney Klsk (unitless)")   # run041 Klsk_pop = 75593.78 (logNormal, no IIV)
-    lkmus <- fixed(log(110.192303817762))
+    lpc_muscle <- fixed(log(110.192303817762))
     label("Log tissue:blood partition coefficient, muscle Kmus (unitless)")   # run041 Kmus_pop = 110.19 (logNormal, no IIV)
-    lkrob <- fixed(log(0.549733987600164))
+    lpc_other <- fixed(log(0.549733987600164))
     label("Log tissue:blood partition coefficient, rest of body Krob (unitless)")   # run041 Krob_pop = 0.5497 (logNormal, no IIV)
     lkcit2mix <- fixed(log(0.0308563980400948))
     label("Log citrate-to-mix conversion rate constant kCit2Mix (1/h)")   # run041 kCit2Mix_pop = 0.030856 (logNormal, no IIV)
@@ -517,8 +517,8 @@ Hartung_2025_aluminium_pbpk <- function() {
     # ======================================================================
     gut2blo <- exp(lgut2blo + etalgut2blo)
     Klsk <- exp(lklsk)
-    Kmus <- exp(lkmus)
-    Krob <- exp(lkrob)
+    Kmus <- exp(lpc_muscle)
+    Krob <- exp(lpc_other)
     kCit2Mix <- exp(lkcit2mix)
     alpha <- exp(lalpha + etalalpha)
     beta <- exp(lbeta + etalbeta)

@@ -170,13 +170,13 @@ ident <- typ_sim |>
     auc_plasma = trapz(time, Cc),
     auc_elf    = trapz(time, Celf),
     cl = dplyr::first(cl), fdepot = dplyr::first(fdepot),
-    pcelf = dplyr::first(pcelf), .groups = "drop"
+    kpu_elf = dplyr::first(kpu_elf), .groups = "drop"
   ) |>
   dplyr::mutate(
     auc_closed_form = 2 * 100 * fdepot / cl,
     pct_diff_auc    = 100 * (auc_plasma / auc_closed_form - 1),
     ratio_elf       = auc_elf / auc_plasma,
-    ratio_expected  = th[["fu"]] * pcelf
+    ratio_expected  = th[["fu"]] * kpu_elf
   )
 
 ident |>
@@ -466,7 +466,7 @@ goes red if any shipped value drifts.
 ```{r deterministic-medians}
 cl_typ <- exp(th[["lcl"]])
 fu_typ <- th[["fu"]]
-pc_typ <- exp(th[["lpcelf"]])
+pc_typ <- exp(th[["lkpu_elf"]])
 age_slope <- th[["e_age_fdepot"]]
 var_of <- function(nm) etas$est[match(nm, etas$name)]
 

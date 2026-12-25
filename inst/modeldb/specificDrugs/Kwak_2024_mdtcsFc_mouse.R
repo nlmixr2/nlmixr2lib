@@ -64,7 +64,7 @@ Kwak_2024_mdtcsFc_mouse <- function() {
     lvc <- fixed(log(0.85)); label("Plasma volume V1 (mL)") # Table 1 V1 = 0.85 mL (Zhao 2015)
     lvendosome <- fixed(log(0.1)); label("Endosomal volume V2 (mL)") # Table 1 V2 = 0.1 mL (Garg and Balthasar 2007)
     lvisf <- fixed(log(4.35)); label("Interstitial fluid volume V3 (mL)") # Table 1 V3 = 4.35 mL (Zhao 2015)
-    lvlymph <- fixed(log(1.6)); label("Lymph volume V4 (mL)") # Table 1 V4 = 1.6 mL (Zhao 2015)
+    lv_lymph <- fixed(log(1.6)); label("Lymph volume V4 (mL)") # Table 1 V4 = 1.6 mL (Zhao 2015)
     llymphflow <- fixed(log(0.12)); label("Lymph flow L (mL/h)") # Table 1 L = 0.12 mL/h (Zhao 2015)
     lkrec <- fixed(log(5.1975)); label("Endosomal recycling rate constant krc (1/h)") # Table 1 krc = 5.1975 1/h (Yuan 2018)
     lkdeg <- fixed(log(0.5396)); label("Endosome-to-lysosome transfer rate constant ke (1/h)") # Table 1 ke = 0.5396 1/h (Yuan 2018)
@@ -87,7 +87,7 @@ Kwak_2024_mdtcsFc_mouse <- function() {
     vc <- exp(lvc) / 1000
     vendosome <- exp(lvendosome) / 1000
     visf <- exp(lvisf) / 1000
-    vlymph <- exp(lvlymph) / 1000
+    v_lymph <- exp(lv_lymph) / 1000
     lymphflow <- exp(llymphflow) / 1000
     krec <- exp(lkrec)
     kdeg <- exp(lkdeg)
@@ -103,7 +103,7 @@ Kwak_2024_mdtcsFc_mouse <- function() {
     # Supplementary Method [MDTCS-Fc] equations, written in amounts (C x V2 for
     # the endosomal species); kon x V2 x C2 x FcRn_free = kon x endosome x fcrn / V2.
     binding <- kon_fcrn * endosome * fcrn / vendosome
-    d/dt(central) <- fr_recycle * krec * complex_fcrn + lymphflow * lymph / vlymph -
+    d/dt(central) <- fr_recycle * krec * complex_fcrn + lymphflow * lymph / v_lymph -
       (kup + k_central_isf) * central
     d/dt(complex_fcrn) <- binding - fr_recycle * krec * complex_fcrn -
       (1 - fr_recycle) * krec * complex_fcrn - koff_fcrn * complex_fcrn
@@ -111,7 +111,7 @@ Kwak_2024_mdtcsFc_mouse <- function() {
       kdeg * endosome
     d/dt(isf) <- (1 - fr_recycle) * krec * complex_fcrn + k_central_isf * central -
       kup * isf - lymphflow * isf / visf
-    d/dt(lymph) <- lymphflow * isf / visf - lymphflow * lymph / vlymph
+    d/dt(lymph) <- lymphflow * isf / visf - lymphflow * lymph / v_lymph
     d/dt(fcrn) <- koff_fcrn * complex_fcrn - binding
 
     Cc <- central / vc

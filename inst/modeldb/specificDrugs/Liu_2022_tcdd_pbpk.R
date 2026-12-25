@@ -115,11 +115,11 @@ Liu_2022_tcdd_pbpk <- function() {
     # Source: DLC_human_parameters.xlsx row '2,3,7,8-TCDD' (paper Table
     # S3); unchanged from the Emond TCDD model. All FIXED.
     # -------------------------------------------------------------------
-    pl <- fixed(6.0)
+    pc_liver <- fixed(6.0)
     label("Liver tissue:blood partition coefficient (unitless)") # xlsx 'PL' TCDD = 6
-    pf <- fixed(100.0)
+    pc_fat <- fixed(100.0)
     label("Fat tissue:blood partition coefficient (unitless)") # xlsx 'PF' TCDD = 100
-    prb <- fixed(1.5)
+    pc_rest <- fixed(1.5)
     label("Rest-of-body tissue:blood partition coefficient (unitless)") # xlsx 'PRB' TCDD = 1.5
     palc <- fixed(0.35)
     label("Liver permeability-area coefficient, fraction of liver blood flow (unitless)") # xlsx 'PALC' = 0.35
@@ -234,7 +234,7 @@ Liu_2022_tcdd_pbpk <- function() {
       QL * (liver_blood / VLB) + kabs * gi * a) / (QC + cluri)
 
     # Liver-tissue concentrations
-    CFLL <- liver / VL / pl * fu # free + nonspecific-bound free concentration (nM)
+    CFLL <- liver / VL / pc_liver * fu # free + nonspecific-bound free concentration (nM)
     Dioxin_CYP1A2 <- dioxin_cyp1a2 / VL
     Dioxin_AHR <- dioxin_ahr / VL
 
@@ -247,12 +247,12 @@ Liu_2022_tcdd_pbpk <- function() {
     d/dt(urine) <- cluri * CA # cumulative slow blood clearance
 
     d/dt(fat_blood) <- QF * (CA - fat_blood / VFB) -
-      PAF * (fat_blood / VFB * fu - (fat / VF) / pf * fu)
-    d/dt(fat) <- PAF * (fat_blood / VFB * fu - (fat / VF) / pf * fu)
+      PAF * (fat_blood / VFB * fu - (fat / VF) / pc_fat * fu)
+    d/dt(fat) <- PAF * (fat_blood / VFB * fu - (fat / VF) / pc_fat * fu)
 
     d/dt(rest_blood) <- QRB * (CA - rest_blood / VRBB) -
-      PARB * (rest_blood / VRBB * fu - rest / VRB / prb * fu)
-    d/dt(rest) <- PARB * (rest_blood / VRBB * fu - rest / VRB / prb * fu)
+      PARB * (rest_blood / VRBB * fu - rest / VRB / pc_rest * fu)
+    d/dt(rest) <- PARB * (rest_blood / VRBB * fu - rest / VRB / pc_rest * fu)
 
     d/dt(liver_blood) <- QL * (CA - liver_blood / VLB) -
       PAL * (liver_blood / VLB * fu - CFLL) + kabs * gi * b
@@ -280,7 +280,7 @@ Liu_2022_tcdd_pbpk <- function() {
     Cc <- CA # arterial/venous blood (CA)
     Cfat <- fat / VF # CF
     Crest <- rest / VRB # CRB
-    Cliver_free <- liver / VL / pl # CLfree
+    Cliver_free <- liver / VL / pc_liver # CLfree
     Cliver_total <- (liver + dioxin_ahr + dioxin_cyp1a2) / VL # CL
     Ccyp1a2 <- cyp1a2 # free CYP1A2 protein
   })

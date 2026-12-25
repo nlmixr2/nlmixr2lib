@@ -226,7 +226,7 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
 
     # ---- Physiological organ volumes (Table S1; mlxtran) ----
     lvb <- fixed(log(1.2)); label("Mouse blood volume, from Mitruka 1977 (mL)")  # Table S1 Vb = 1.2 mL (Mitruka et al. 1977); mlxtran V_b_pop = 0.0012 L FIXED
-    lvl <- fixed(log(1)); label("Mouse lung volume, from Irvin 2003 (mL)")  # Table S1 Vl = 1 mL (Irvin et al. 2003); mlxtran V_l_pop = 0.001 L FIXED
+    lv_lung <- fixed(log(1)); label("Mouse lung volume, from Irvin 2003 (mL)")  # Table S1 Vl = 1 mL (Irvin et al. 2003); mlxtran V_l_pop = 0.001 L FIXED
 
     # ---- Neutrophil dynamics (Eqs. S2-S3; Table S1) ----
     lnb0 <- log(1.8e6); label("Baseline blood neutrophil concentration (cells/mL)")  # Table S1 NB0 = 1.8e6 cells/mL (RSE 12%, omega 0.41; This study); mlxtran NB0_pop MLE
@@ -295,7 +295,7 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     a50_c <- exp(la50_c + etala50_c)
 
     vb <- exp(lvb)
-    vl <- exp(lvl)
+    v_lung <- exp(lv_lung)
 
     nb0 <- exp(lnb0 + etalnb0)
     kout_nb <- exp(lkout_nb)
@@ -315,7 +315,7 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     ml0 <- ma0 / 3
     mmax <- ma0 * 3
     k_mbl <- 2 * kout_mb
-    k_mlb <- k_mbl * mb0 / ml0 * (vb / vl)
+    k_mlb <- k_mbl * mb0 / ml0 * (vb / v_lung)
     fcm <- exp(lfcm)
     kout_am <- exp(lkout_am)
     alpha_am <- kout_am / (1 - ma0 / mmax)
@@ -368,14 +368,14 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     d/dt(neut_blood) <- rin_nb - kout_nb * neut_blood - neut_rec
 
     # Eq. S3: Lung neutrophil concentration (cells/mL)
-    d/dt(neut_lung) <- neut_rec * (vb / vl)
+    d/dt(neut_lung) <- neut_rec * (vb / v_lung)
 
     # Eq. S4: Blood monocyte concentration (cells/mL)
     d/dt(mono_blood) <- rin_mb - (kout_mb + mono_rec) * mono_blood +
-      k_mlb * mono_lung * (vl / vb)
+      k_mlb * mono_lung * (v_lung / vb)
 
     # Eq. S5: Lung monocyte concentration (cells/mL)
-    d/dt(mono_lung) <- mono_rec * mono_blood * (vb / vl) -
+    d/dt(mono_lung) <- mono_rec * mono_blood * (vb / v_lung) -
       k_mlb * mono_lung - mono_diff * mono_lung
 
     # Eqs. S6-S8: Five-stage monocyte-to-AM differentiation transit chain (cells/mL)
@@ -436,8 +436,8 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     phage_lytic(0) <- 0
 
     # 5. Observations and residual error models (Monolix OUTPUT and LONGITUDINAL blocks)
-    logB <- log10(max(bact_tot, 0) / (vl * fcb) + 1e-6)
-    logP <- log10(max(phage_tot, 0) / (vl * fcp) + 1e-6)
+    logB <- log10(max(bact_tot, 0) / (v_lung * fcb) + 1e-6)
+    logP <- log10(max(phage_tot, 0) / (v_lung * fcp) + 1e-6)
     AMbal <- macrophage_lung * fcm
     NLbal <- neut_lung * fcn
     MB <- mono_blood

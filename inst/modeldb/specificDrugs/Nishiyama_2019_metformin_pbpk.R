@@ -273,37 +273,37 @@ Nishiyama_2019_metformin_pbpk <- function() {
     # ---------------------------------------------------------------
     ht <- fixed(0.44)
     label("Haematocrit (fraction)") # Table S2: Ht 0.44
-    vblood <- fixed(5.20)
+    v_blood <- fixed(5.20)
     label("Blood volume (L)") # Table S2: Vblood 5.20 L
     vhc <- fixed(1.22)
     label("Hepatocyte volume (L)") # Table S2: VHC 1.22 L
-    veh <- fixed(0.469)
+    v_liver_extracellular <- fixed(0.469)
     label("Hepatic extracellular volume (L)") # Table S2: VEH 0.469 L
-    vmuscle <- fixed(35.0)
+    v_muscle <- fixed(35.0)
     label("Muscle volume (L)") # Table S2: Vmuscle 35.0 L
-    vskin <- fixed(7.80)
+    v_skin <- fixed(7.80)
     label("Skin volume (L)") # Table S2: Vskin 7.80 L
-    vadipose <- fixed(10.0)
+    v_adipose <- fixed(10.0)
     label("Adipose volume (L)") # Table S2: Vadipose 10.0 L
-    vkidney <- fixed(0.28)
+    v_kidney <- fixed(0.28)
     label("Kidney volume (L)") # Table S2: Vr 0.28 L
-    qh <- fixed(87.0)
+    q_liver <- fixed(87.0)
     label("Hepatic blood flow (L/h)") # Table S2: Qh 87.0 L/h
-    qmuscle <- fixed(45.0)
+    q_muscle <- fixed(45.0)
     label("Muscle blood flow (L/h)") # Table S2: Qmuscle 45.0 L/h
-    qskin <- fixed(18.0)
+    q_skin <- fixed(18.0)
     label("Skin blood flow (L/h)") # Table S2: Qskin 18.0 L/h
-    qadipose <- fixed(15.6)
+    q_adipose <- fixed(15.6)
     label("Adipose blood flow (L/h)") # Table S2: Qadipose 15.6 L/h
 
     # ---------------------------------------------------------------
     # Kidney physiology -- Table S3.
     # ---------------------------------------------------------------
-    qr <- fixed(74.4)
+    q_kidney <- fixed(74.4)
     label("Renal blood flow (L/h)") # Table S3: Qr 74.4 L/h
     qgfr <- fixed(7.50)
     label("Glomerular filtration rate (L/h)") # Table S3: QGFR 7.50 L/h
-    qurine <- fixed(0.06)
+    q_urine <- fixed(0.06)
     label("Urine flow (L/h)") # Table S3: Qurine 0.06 L/h
     sa_r_pt <- fixed(0.81)
     label("Proximal-tubule basolateral surface area (m^2)") # Table S3: proximal tubule vessel 0.81 m^2
@@ -415,28 +415,28 @@ Nishiyama_2019_metformin_pbpk <- function() {
     #     the glomerular filtrate and the final urine, and the reabsorbed
     #     water returns to the peritubular vasculature.
     qu1 <- qgfr
-    dqu <- (qgfr - qurine) / 5
+    dqu <- (qgfr - q_urine) / 5
     qu2 <- qu1 - dqu
     qu3 <- qu2 - dqu
     qu4 <- qu3 - dqu
     qu5 <- qu4 - dqu
-    qu6 <- qurine
-    qr1 <- qr - qgfr
+    qu6 <- q_urine
+    qr1 <- q_kidney - qgfr
     qr2 <- qr1 + dqu
     qr3 <- qr2 + dqu
     qr4 <- qr3 + dqu
     qr5 <- qr4 + dqu
-    qr6 <- qr - qu6
-    qh_p <- qh * (1 - ht)
-    qh_e <- qh * ht
-    qmuscle_p <- qmuscle * (1 - ht)
-    qmuscle_e <- qmuscle * ht
-    qskin_p <- qskin * (1 - ht)
-    qskin_e <- qskin * ht
-    qadipose_p <- qadipose * (1 - ht)
-    qadipose_e <- qadipose * ht
-    qr_p <- qr * (1 - ht)
-    qr_e <- qr * ht
+    qr6 <- q_kidney - qu6
+    qh_p <- q_liver * (1 - ht)
+    qh_e <- q_liver * ht
+    qmuscle_p <- q_muscle * (1 - ht)
+    qmuscle_e <- q_muscle * ht
+    qskin_p <- q_skin * (1 - ht)
+    qskin_e <- q_skin * ht
+    qadipose_p <- q_adipose * (1 - ht)
+    qadipose_e <- q_adipose * ht
+    qr_p <- q_kidney * (1 - ht)
+    qr_e <- q_kidney * ht
     qr1_p <- qr1 * (1 - ht)
     qr1_e <- qr1 * ht
     qr2_p <- qr2 * (1 - ht)
@@ -458,20 +458,20 @@ Nishiyama_2019_metformin_pbpk <- function() {
     #     the glomerulus, proximal tubule, distal tubule and collecting
     #     duct (denominator 129 for the vascular and luminal spaces, 124
     #     for the cellular space, which has no glomerular member).
-    v_plasma <- (1 - ht) * vblood
-    v_rbc <- ht * vblood
-    v_eh_p <- (1 - ht) * veh
-    v_eh_e <- ht * veh
-    v_muscle_p <- (1 - ht) * (0.026 + 0.12) * vmuscle + 0.854 * vmuscle
-    v_muscle_e <- ht * (0.026 + 0.12) * vmuscle
-    v_skin_p <- (1 - ht) * (0.019 + 0.302) * vskin + 0.679 * vskin
-    v_skin_e <- ht * (0.019 + 0.302) * vskin
-    v_adipose_p <- (1 - ht) * (0.01 + 0.135) * vadipose + 0.855 * vadipose
-    v_adipose_e <- ht * (0.01 + 0.135) * vadipose
-    vr_p <- 0.30 * (1 - ht) * vkidney
-    vr_e <- 0.30 * ht * vkidney
-    vr_cell <- 0.24 * vkidney
-    vr_u <- 0.46 * vkidney
+    v_plasma <- (1 - ht) * v_blood
+    v_rbc <- ht * v_blood
+    v_eh_p <- (1 - ht) * v_liver_extracellular
+    v_eh_e <- ht * v_liver_extracellular
+    v_muscle_p <- (1 - ht) * (0.026 + 0.12) * v_muscle + 0.854 * v_muscle
+    v_muscle_e <- ht * (0.026 + 0.12) * v_muscle
+    v_skin_p <- (1 - ht) * (0.019 + 0.302) * v_skin + 0.679 * v_skin
+    v_skin_e <- ht * (0.019 + 0.302) * v_skin
+    v_adipose_p <- (1 - ht) * (0.01 + 0.135) * v_adipose + 0.855 * v_adipose
+    v_adipose_e <- ht * (0.01 + 0.135) * v_adipose
+    vr_p <- 0.30 * (1 - ht) * v_kidney
+    vr_e <- 0.30 * ht * v_kidney
+    vr_cell <- 0.24 * v_kidney
+    vr_u <- 0.46 * v_kidney
     v_glom_p <- 5 / 129 * vr_p
     v_pt_p <- 17 / 129 * vr_p
     v_dt_p <- 11 / 129 * vr_p

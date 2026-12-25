@@ -83,7 +83,7 @@ Karakitsios_2024_rifampicin_rabbit_pbpk <- function() {
     # =====================================================================
     # 3. Species-related lung physiology for the rabbit (Table S3).
     # =====================================================================
-    qlung    <- fixed(5.5211 * 3600) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S3 rabbit blood flow rate = 5.5211 mL/sec
+    q_lung    <- fixed(5.5211 * 3600) ; label("Lung blood flow rate Qlung (mL/h)")             # Table S3 rabbit blood flow rate = 5.5211 mL/sec
     v_pb     <- fixed(3.135)         ; label("Volume of pulmonary blood VPB (mL)")            # Table S3 rabbit volume of pulmonary blood = 3.135 mL
     v_ew     <- fixed(2.577)         ; label("Volume of lung extracellular water VEW (mL)")   # Table S3 rabbit extracellular volume of lung tissue = 2.577 mL
     v_iw     <- fixed(11.288)        ; label("Volume of lung intracellular water VIW (mL)")   # Table S3 rabbit intracellular volume of lung tissue = 11.288 mL
@@ -152,7 +152,7 @@ Karakitsios_2024_rifampicin_rabbit_pbpk <- function() {
     #    UNBOUND EW concentration Cu_EW; lung_iw holds the TOTAL IW
     #    concentration.
     d/dt(lung_ew) <- fu_ew / v_ew_eff *
-      (qlung * cblood - qlung * lung_ew / (fu_ew * kewb) - jcells)
+      (q_lung * cblood - q_lung * lung_ew / (fu_ew * kewb) - jcells)
     d/dt(lung_iw) <- jcells / v_iw
 
     # 5. Infected lung, equations (10) and (11).

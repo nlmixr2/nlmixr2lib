@@ -160,12 +160,12 @@ Wen_2025_salbutamol_rat_pbpk <- function() {
     # Both are FIXED here at their published point estimates.
     # ------------------------------------------------------------------
     lpeff    <- fixed(log(1.18e-5)); label("Effective permeability, all generations (cm/s)")          # Wen 2025 section 3.2 (95% CI 9.93e-6 to 1.36e-5)
-    lkpulung <- fixed(log(8.83));    label("Unbound lung:plasma partition coefficient (unitless)")    # Wen 2025 section 3.2 (95% CI 6.96 to 10.68)
+    lkpu_lung <- fixed(log(8.83));    label("Unbound lung:plasma partition coefficient (unitless)")    # Wen 2025 section 3.2 (95% CI 6.96 to 10.68)
 
     # ------------------------------------------------------------------
     # Fixed drug parameters (Wen 2025 Table 1).
     # ------------------------------------------------------------------
-    lkplung <- fixed(log(4.66)); label("Total lung:plasma partition coefficient (unitless)")          # Wen 2025 Table 1, from Boger and Friden
+    lkp_lung <- fixed(log(4.66)); label("Total lung:plasma partition coefficient (unitless)")          # Wen 2025 Table 1, from Boger and Friden
     lfuelf  <- fixed(log(0.80)); label("Fraction unbound in epithelial lining fluid (unitless)")      # Wen 2025 Table 1; Appendix S1 Eq S21 from fu,p = 0.71
     lbp     <- fixed(log(0.96)); label("Blood-to-plasma ratio (unitless)")                            # Wen 2025 Table 1, from Boger and Friden
 
@@ -203,8 +203,8 @@ Wen_2025_salbutamol_rat_pbpk <- function() {
     # 1. Individual parameters
     # ==================================================================
     peff    <- exp(lpeff)      # cm/s
-    kpulung <- exp(lkpulung)
-    kplung  <- exp(lkplung)
+    kpu_lung <- exp(lkpu_lung)
+    kp_lung  <- exp(lkp_lung)
     fuelf   <- exp(lfuelf)
     bp      <- exp(lbp)
 
@@ -307,101 +307,101 @@ Wen_2025_salbutamol_rat_pbpk <- function() {
     #    jelf: ELF -> epithelium, jepi: epithelium -> subepithelium,
     #    jbld: subepithelium -> plasma.
     # ==================================================================
-    jelf01 <- pk * aelf01 * (fuelf * elf_01 / velf01 - epi_01 / vepi01 / kpulung)
-    jepi01 <- pk * aepi01 * (epi_01 / vepi01 / kpulung - sub_01 / (rsub01 * vrem) / kpulung)
-    jbld01 <- qbr * wq01 * (bp * sub_01 / (rsub01 * vrem) / kplung - Cc)
+    jelf01 <- pk * aelf01 * (fuelf * elf_01 / velf01 - epi_01 / vepi01 / kpu_lung)
+    jepi01 <- pk * aepi01 * (epi_01 / vepi01 / kpu_lung - sub_01 / (rsub01 * vrem) / kpu_lung)
+    jbld01 <- qbr * wq01 * (bp * sub_01 / (rsub01 * vrem) / kp_lung - Cc)
 
-    jelf02 <- pk * aelf02 * (fuelf * elf_02 / velf02 - epi_02 / vepi02 / kpulung)
-    jepi02 <- pk * aepi02 * (epi_02 / vepi02 / kpulung - sub_02 / (rsub02 * vrem) / kpulung)
-    jbld02 <- qbr * wq02 * (bp * sub_02 / (rsub02 * vrem) / kplung - Cc)
+    jelf02 <- pk * aelf02 * (fuelf * elf_02 / velf02 - epi_02 / vepi02 / kpu_lung)
+    jepi02 <- pk * aepi02 * (epi_02 / vepi02 / kpu_lung - sub_02 / (rsub02 * vrem) / kpu_lung)
+    jbld02 <- qbr * wq02 * (bp * sub_02 / (rsub02 * vrem) / kp_lung - Cc)
 
-    jelf03 <- pk * aelf03 * (fuelf * elf_03 / velf03 - epi_03 / vepi03 / kpulung)
-    jepi03 <- pk * aepi03 * (epi_03 / vepi03 / kpulung - sub_03 / (rsub03 * vrem) / kpulung)
-    jbld03 <- qbr * wq03 * (bp * sub_03 / (rsub03 * vrem) / kplung - Cc)
+    jelf03 <- pk * aelf03 * (fuelf * elf_03 / velf03 - epi_03 / vepi03 / kpu_lung)
+    jepi03 <- pk * aepi03 * (epi_03 / vepi03 / kpu_lung - sub_03 / (rsub03 * vrem) / kpu_lung)
+    jbld03 <- qbr * wq03 * (bp * sub_03 / (rsub03 * vrem) / kp_lung - Cc)
 
-    jelf04 <- pk * aelf04 * (fuelf * elf_04 / velf04 - epi_04 / vepi04 / kpulung)
-    jepi04 <- pk * aepi04 * (epi_04 / vepi04 / kpulung - sub_04 / (rsub04 * vrem) / kpulung)
-    jbld04 <- qbr * wq04 * (bp * sub_04 / (rsub04 * vrem) / kplung - Cc)
+    jelf04 <- pk * aelf04 * (fuelf * elf_04 / velf04 - epi_04 / vepi04 / kpu_lung)
+    jepi04 <- pk * aepi04 * (epi_04 / vepi04 / kpu_lung - sub_04 / (rsub04 * vrem) / kpu_lung)
+    jbld04 <- qbr * wq04 * (bp * sub_04 / (rsub04 * vrem) / kp_lung - Cc)
 
-    jelf05 <- pk * aelf05 * (fuelf * elf_05 / velf05 - epi_05 / vepi05 / kpulung)
-    jepi05 <- pk * aepi05 * (epi_05 / vepi05 / kpulung - sub_05 / (rsub05 * vrem) / kpulung)
-    jbld05 <- qbr * wq05 * (bp * sub_05 / (rsub05 * vrem) / kplung - Cc)
+    jelf05 <- pk * aelf05 * (fuelf * elf_05 / velf05 - epi_05 / vepi05 / kpu_lung)
+    jepi05 <- pk * aepi05 * (epi_05 / vepi05 / kpu_lung - sub_05 / (rsub05 * vrem) / kpu_lung)
+    jbld05 <- qbr * wq05 * (bp * sub_05 / (rsub05 * vrem) / kp_lung - Cc)
 
-    jelf06 <- pk * aelf06 * (fuelf * elf_06 / velf06 - epi_06 / vepi06 / kpulung)
-    jepi06 <- pk * aepi06 * (epi_06 / vepi06 / kpulung - sub_06 / (rsub06 * vrem) / kpulung)
-    jbld06 <- qbr * wq06 * (bp * sub_06 / (rsub06 * vrem) / kplung - Cc)
+    jelf06 <- pk * aelf06 * (fuelf * elf_06 / velf06 - epi_06 / vepi06 / kpu_lung)
+    jepi06 <- pk * aepi06 * (epi_06 / vepi06 / kpu_lung - sub_06 / (rsub06 * vrem) / kpu_lung)
+    jbld06 <- qbr * wq06 * (bp * sub_06 / (rsub06 * vrem) / kp_lung - Cc)
 
-    jelf07 <- pk * aelf07 * (fuelf * elf_07 / velf07 - epi_07 / vepi07 / kpulung)
-    jepi07 <- pk * aepi07 * (epi_07 / vepi07 / kpulung - sub_07 / (rsub07 * vrem) / kpulung)
-    jbld07 <- qbr * wq07 * (bp * sub_07 / (rsub07 * vrem) / kplung - Cc)
+    jelf07 <- pk * aelf07 * (fuelf * elf_07 / velf07 - epi_07 / vepi07 / kpu_lung)
+    jepi07 <- pk * aepi07 * (epi_07 / vepi07 / kpu_lung - sub_07 / (rsub07 * vrem) / kpu_lung)
+    jbld07 <- qbr * wq07 * (bp * sub_07 / (rsub07 * vrem) / kp_lung - Cc)
 
-    jelf08 <- pk * aelf08 * (fuelf * elf_08 / velf08 - epi_08 / vepi08 / kpulung)
-    jepi08 <- pk * aepi08 * (epi_08 / vepi08 / kpulung - sub_08 / (rsub08 * vrem) / kpulung)
-    jbld08 <- qbr * wq08 * (bp * sub_08 / (rsub08 * vrem) / kplung - Cc)
+    jelf08 <- pk * aelf08 * (fuelf * elf_08 / velf08 - epi_08 / vepi08 / kpu_lung)
+    jepi08 <- pk * aepi08 * (epi_08 / vepi08 / kpu_lung - sub_08 / (rsub08 * vrem) / kpu_lung)
+    jbld08 <- qbr * wq08 * (bp * sub_08 / (rsub08 * vrem) / kp_lung - Cc)
 
-    jelf09 <- pk * aelf09 * (fuelf * elf_09 / velf09 - epi_09 / vepi09 / kpulung)
-    jepi09 <- pk * aepi09 * (epi_09 / vepi09 / kpulung - sub_09 / (rsub09 * vrem) / kpulung)
-    jbld09 <- qbr * wq09 * (bp * sub_09 / (rsub09 * vrem) / kplung - Cc)
+    jelf09 <- pk * aelf09 * (fuelf * elf_09 / velf09 - epi_09 / vepi09 / kpu_lung)
+    jepi09 <- pk * aepi09 * (epi_09 / vepi09 / kpu_lung - sub_09 / (rsub09 * vrem) / kpu_lung)
+    jbld09 <- qbr * wq09 * (bp * sub_09 / (rsub09 * vrem) / kp_lung - Cc)
 
-    jelf10 <- pk * aelf10 * (fuelf * elf_10 / velf10 - epi_10 / vepi10 / kpulung)
-    jepi10 <- pk * aepi10 * (epi_10 / vepi10 / kpulung - sub_10 / (rsub10 * vrem) / kpulung)
-    jbld10 <- qbr * wq10 * (bp * sub_10 / (rsub10 * vrem) / kplung - Cc)
+    jelf10 <- pk * aelf10 * (fuelf * elf_10 / velf10 - epi_10 / vepi10 / kpu_lung)
+    jepi10 <- pk * aepi10 * (epi_10 / vepi10 / kpu_lung - sub_10 / (rsub10 * vrem) / kpu_lung)
+    jbld10 <- qbr * wq10 * (bp * sub_10 / (rsub10 * vrem) / kp_lung - Cc)
 
-    jelf11 <- pk * aelf11 * (fuelf * elf_11 / velf11 - epi_11 / vepi11 / kpulung)
-    jepi11 <- pk * aepi11 * (epi_11 / vepi11 / kpulung - sub_11 / (rsub11 * vrem) / kpulung)
-    jbld11 <- qbr * wq11 * (bp * sub_11 / (rsub11 * vrem) / kplung - Cc)
+    jelf11 <- pk * aelf11 * (fuelf * elf_11 / velf11 - epi_11 / vepi11 / kpu_lung)
+    jepi11 <- pk * aepi11 * (epi_11 / vepi11 / kpu_lung - sub_11 / (rsub11 * vrem) / kpu_lung)
+    jbld11 <- qbr * wq11 * (bp * sub_11 / (rsub11 * vrem) / kp_lung - Cc)
 
-    jelf12 <- pk * aelf12 * (fuelf * elf_12 / velf12 - epi_12 / vepi12 / kpulung)
-    jepi12 <- pk * aepi12 * (epi_12 / vepi12 / kpulung - sub_12 / (rsub12 * vrem) / kpulung)
-    jbld12 <- qbr * wq12 * (bp * sub_12 / (rsub12 * vrem) / kplung - Cc)
+    jelf12 <- pk * aelf12 * (fuelf * elf_12 / velf12 - epi_12 / vepi12 / kpu_lung)
+    jepi12 <- pk * aepi12 * (epi_12 / vepi12 / kpu_lung - sub_12 / (rsub12 * vrem) / kpu_lung)
+    jbld12 <- qbr * wq12 * (bp * sub_12 / (rsub12 * vrem) / kp_lung - Cc)
 
-    jelf13 <- pk * aelf13 * (fuelf * elf_13 / velf13 - epi_13 / vepi13 / kpulung)
-    jepi13 <- pk * aepi13 * (epi_13 / vepi13 / kpulung - sub_13 / (rsub13 * vrem) / kpulung)
-    jbld13 <- qbr * wq13 * (bp * sub_13 / (rsub13 * vrem) / kplung - Cc)
+    jelf13 <- pk * aelf13 * (fuelf * elf_13 / velf13 - epi_13 / vepi13 / kpu_lung)
+    jepi13 <- pk * aepi13 * (epi_13 / vepi13 / kpu_lung - sub_13 / (rsub13 * vrem) / kpu_lung)
+    jbld13 <- qbr * wq13 * (bp * sub_13 / (rsub13 * vrem) / kp_lung - Cc)
 
-    jelf14 <- pk * aelf14 * (fuelf * elf_14 / velf14 - epi_14 / vepi14 / kpulung)
-    jepi14 <- pk * aepi14 * (epi_14 / vepi14 / kpulung - sub_14 / (rsub14 * vrem) / kpulung)
-    jbld14 <- qbr * wq14 * (bp * sub_14 / (rsub14 * vrem) / kplung - Cc)
+    jelf14 <- pk * aelf14 * (fuelf * elf_14 / velf14 - epi_14 / vepi14 / kpu_lung)
+    jepi14 <- pk * aepi14 * (epi_14 / vepi14 / kpu_lung - sub_14 / (rsub14 * vrem) / kpu_lung)
+    jbld14 <- qbr * wq14 * (bp * sub_14 / (rsub14 * vrem) / kp_lung - Cc)
 
-    jelf15 <- pk * aelf15 * (fuelf * elf_15 / velf15 - epi_15 / vepi15 / kpulung)
-    jepi15 <- pk * aepi15 * (epi_15 / vepi15 / kpulung - sub_15 / (rsub15 * vrem) / kpulung)
-    jbld15 <- qbr * wq15 * (bp * sub_15 / (rsub15 * vrem) / kplung - Cc)
+    jelf15 <- pk * aelf15 * (fuelf * elf_15 / velf15 - epi_15 / vepi15 / kpu_lung)
+    jepi15 <- pk * aepi15 * (epi_15 / vepi15 / kpu_lung - sub_15 / (rsub15 * vrem) / kpu_lung)
+    jbld15 <- qbr * wq15 * (bp * sub_15 / (rsub15 * vrem) / kp_lung - Cc)
 
-    jelf16 <- pk * aelf16 * (fuelf * elf_16 / velf16 - epi_16 / vepi16 / kpulung)
-    jepi16 <- pk * aepi16 * (epi_16 / vepi16 / kpulung - sub_16 / (rsub16 * vrem) / kpulung)
-    jbld16 <- qbr * wq16 * (bp * sub_16 / (rsub16 * vrem) / kplung - Cc)
+    jelf16 <- pk * aelf16 * (fuelf * elf_16 / velf16 - epi_16 / vepi16 / kpu_lung)
+    jepi16 <- pk * aepi16 * (epi_16 / vepi16 / kpu_lung - sub_16 / (rsub16 * vrem) / kpu_lung)
+    jbld16 <- qbr * wq16 * (bp * sub_16 / (rsub16 * vrem) / kp_lung - Cc)
 
-    jelf17 <- pk * aelf17 * (fuelf * elf_17 / velf17 - epi_17 / vepi17 / kpulung)
-    jepi17 <- pk * aepi17 * (epi_17 / vepi17 / kpulung - sub_17 / (rsub17 * vrem) / kpulung)
-    jbld17 <- qco * wq17 * (bp * sub_17 / (rsub17 * vrem) / kplung - Cc)
+    jelf17 <- pk * aelf17 * (fuelf * elf_17 / velf17 - epi_17 / vepi17 / kpu_lung)
+    jepi17 <- pk * aepi17 * (epi_17 / vepi17 / kpu_lung - sub_17 / (rsub17 * vrem) / kpu_lung)
+    jbld17 <- qco * wq17 * (bp * sub_17 / (rsub17 * vrem) / kp_lung - Cc)
 
-    jelf18 <- pk * aelf18 * (fuelf * elf_18 / velf18 - epi_18 / vepi18 / kpulung)
-    jepi18 <- pk * aepi18 * (epi_18 / vepi18 / kpulung - sub_18 / (rsub18 * vrem) / kpulung)
-    jbld18 <- qco * wq18 * (bp * sub_18 / (rsub18 * vrem) / kplung - Cc)
+    jelf18 <- pk * aelf18 * (fuelf * elf_18 / velf18 - epi_18 / vepi18 / kpu_lung)
+    jepi18 <- pk * aepi18 * (epi_18 / vepi18 / kpu_lung - sub_18 / (rsub18 * vrem) / kpu_lung)
+    jbld18 <- qco * wq18 * (bp * sub_18 / (rsub18 * vrem) / kp_lung - Cc)
 
-    jelf19 <- pk * aelf19 * (fuelf * elf_19 / velf19 - epi_19 / vepi19 / kpulung)
-    jepi19 <- pk * aepi19 * (epi_19 / vepi19 / kpulung - sub_19 / (rsub19 * vrem) / kpulung)
-    jbld19 <- qco * wq19 * (bp * sub_19 / (rsub19 * vrem) / kplung - Cc)
+    jelf19 <- pk * aelf19 * (fuelf * elf_19 / velf19 - epi_19 / vepi19 / kpu_lung)
+    jepi19 <- pk * aepi19 * (epi_19 / vepi19 / kpu_lung - sub_19 / (rsub19 * vrem) / kpu_lung)
+    jbld19 <- qco * wq19 * (bp * sub_19 / (rsub19 * vrem) / kp_lung - Cc)
 
-    jelf20 <- pk * aelf20 * (fuelf * elf_20 / velf20 - epi_20 / vepi20 / kpulung)
-    jepi20 <- pk * aepi20 * (epi_20 / vepi20 / kpulung - sub_20 / (rsub20 * vrem) / kpulung)
-    jbld20 <- qco * wq20 * (bp * sub_20 / (rsub20 * vrem) / kplung - Cc)
+    jelf20 <- pk * aelf20 * (fuelf * elf_20 / velf20 - epi_20 / vepi20 / kpu_lung)
+    jepi20 <- pk * aepi20 * (epi_20 / vepi20 / kpu_lung - sub_20 / (rsub20 * vrem) / kpu_lung)
+    jbld20 <- qco * wq20 * (bp * sub_20 / (rsub20 * vrem) / kp_lung - Cc)
 
-    jelf21 <- pk * aelf21 * (fuelf * elf_21 / velf21 - epi_21 / vepi21 / kpulung)
-    jepi21 <- pk * aepi21 * (epi_21 / vepi21 / kpulung - sub_21 / (rsub21 * vrem) / kpulung)
-    jbld21 <- qco * wq21 * (bp * sub_21 / (rsub21 * vrem) / kplung - Cc)
+    jelf21 <- pk * aelf21 * (fuelf * elf_21 / velf21 - epi_21 / vepi21 / kpu_lung)
+    jepi21 <- pk * aepi21 * (epi_21 / vepi21 / kpu_lung - sub_21 / (rsub21 * vrem) / kpu_lung)
+    jbld21 <- qco * wq21 * (bp * sub_21 / (rsub21 * vrem) / kp_lung - Cc)
 
-    jelf22 <- pk * aelf22 * (fuelf * elf_22 / velf22 - epi_22 / vepi22 / kpulung)
-    jepi22 <- pk * aepi22 * (epi_22 / vepi22 / kpulung - sub_22 / (rsub22 * vrem) / kpulung)
-    jbld22 <- qco * wq22 * (bp * sub_22 / (rsub22 * vrem) / kplung - Cc)
+    jelf22 <- pk * aelf22 * (fuelf * elf_22 / velf22 - epi_22 / vepi22 / kpu_lung)
+    jepi22 <- pk * aepi22 * (epi_22 / vepi22 / kpu_lung - sub_22 / (rsub22 * vrem) / kpu_lung)
+    jbld22 <- qco * wq22 * (bp * sub_22 / (rsub22 * vrem) / kp_lung - Cc)
 
-    jelf23 <- pk * aelf23 * (fuelf * elf_23 / velf23 - epi_23 / vepi23 / kpulung)
-    jepi23 <- pk * aepi23 * (epi_23 / vepi23 / kpulung - sub_23 / (rsub23 * vrem) / kpulung)
-    jbld23 <- qco * wq23 * (bp * sub_23 / (rsub23 * vrem) / kplung - Cc)
+    jelf23 <- pk * aelf23 * (fuelf * elf_23 / velf23 - epi_23 / vepi23 / kpu_lung)
+    jepi23 <- pk * aepi23 * (epi_23 / vepi23 / kpu_lung - sub_23 / (rsub23 * vrem) / kpu_lung)
+    jbld23 <- qco * wq23 * (bp * sub_23 / (rsub23 * vrem) / kp_lung - Cc)
 
-    jelf24 <- pk * aelf24 * (fuelf * elf_24 / velf24 - epi_24 / vepi24 / kpulung)
-    jepi24 <- pk * aepi24 * (epi_24 / vepi24 / kpulung - sub_24 / (rsub24 * vrem) / kpulung)
-    jbld24 <- qco * wq24 * (bp * sub_24 / (rsub24 * vrem) / kplung - Cc)
+    jelf24 <- pk * aelf24 * (fuelf * elf_24 / velf24 - epi_24 / vepi24 / kpu_lung)
+    jepi24 <- pk * aepi24 * (epi_24 / vepi24 / kpu_lung - sub_24 / (rsub24 * vrem) / kpu_lung)
+    jbld24 <- qco * wq24 * (bp * sub_24 / (rsub24 * vrem) / kp_lung - Cc)
 
     # ==================================================================
     # 4. ODE system

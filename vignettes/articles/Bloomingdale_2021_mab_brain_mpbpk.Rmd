@@ -396,7 +396,7 @@ sa_params <- tibble::tribble(
   "lkclup_t",   "kCLUPT",        TRUE,    FALSE,
   "fr_brain",   "FRB",           FALSE,   TRUE,
   "lkclup_b",   "kCLUPB",        TRUE,    FALSE,
-  "qb_ecf",     "QB_ECF",        FALSE,   FALSE,
+  "q_brain_extracellular",     "QB_ECF",        FALSE,   FALSE,
   "qb_csf",     "QB_CSF",        FALSE,   FALSE,
   "sigma_bcsfb","sigma_BCSFB",   FALSE,   TRUE,
   "sigma_bbb",  "sigma_BBB",     FALSE,   TRUE

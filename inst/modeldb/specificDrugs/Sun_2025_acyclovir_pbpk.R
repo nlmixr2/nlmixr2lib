@@ -114,7 +114,7 @@ Sun_2025_acyclovir_pbpk <- function() {
     # (Saleh 2021); total brain volume 1250 mL from Table S1.
     v_bcm <- fixed(0.05 * 1250); label("Brain phospholipid volume (mL)")  # Saleh 2021: 5% of Vtot; Table S1: Vtot 1250 mL
 
-    q_cbf <- fixed(689); label("Cerebral blood flow (mL/min)")  # Table S1: QCBF 689 mL/min
+    q_brain <- fixed(689); label("Cerebral blood flow (mL/min)")  # Table S1: QCBF 689 mL/min
     q_ecf <- fixed(0.2); label("Brain ECF bulk flow (mL/min)")  # Table S1: QECF 0.2 mL/min
 
     sa_bcsfb <- fixed(15000); label("BCSFB total surface area (cm^2)")  # Table S1: SABCSFB 15000 cm^2
@@ -183,20 +183,20 @@ Sun_2025_acyclovir_pbpk <- function() {
     # All Kp,uu values are below 1, so the influx factors are 1 and the
     # efflux factors are back-calculated from Kp,uu.
     AF_BBB_in <- 1
-    AF_BBB_ef <- -(kpuu_ecf * q_cbf * q_ecf +
+    AF_BBB_ef <- -(kpuu_ecf * q_brain * q_ecf +
       kpuu_cm * q_csf * (PHF_MV * Qt_BBB + Qp_BBB) +
-      q_cbf * (kpuu_ecf * Qp_BBB - PHF_MV * Qt_BBB - Qp_BBB)) /
-      (kpuu_ecf * PHF_ECF * Qt_BBB * q_cbf)
+      q_brain * (kpuu_ecf * Qp_BBB - PHF_MV * Qt_BBB - Qp_BBB)) /
+      (kpuu_ecf * PHF_ECF * Qt_BBB * q_brain)
     AF_LV_in <- 1
     AF_TFV_in <- 1
-    AF_LV_ef <- (kpuu_ecf * q_cbf * q_ecf -
-      q_csf * (kpuu_cm * (PHF_MV * Qt_BCSFB + Qp_BCSFB) + kpuu_lv * q_cbf) +
-      q_cbf * (-kpuu_lv * Qp_BCSFB + PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
-      (kpuu_lv * PHF_CSF * Qt_BCSFB * q_cbf)
-    AF_TFV_ef <- (q_csf * (q_cbf * (kpuu_lv - kpuu_cm) -
+    AF_LV_ef <- (kpuu_ecf * q_brain * q_ecf -
+      q_csf * (kpuu_cm * (PHF_MV * Qt_BCSFB + Qp_BCSFB) + kpuu_lv * q_brain) +
+      q_brain * (-kpuu_lv * Qp_BCSFB + PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
+      (kpuu_lv * PHF_CSF * Qt_BCSFB * q_brain)
+    AF_TFV_ef <- (q_csf * (q_brain * (kpuu_lv - kpuu_cm) -
       kpuu_cm * (PHF_MV * Qt_BCSFB + Qp_BCSFB)) +
-      q_cbf * (-kpuu_cm * Qp_BCSFB + PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
-      (kpuu_cm * PHF_CSF * Qt_BCSFB * q_cbf)
+      q_brain * (-kpuu_cm * Qp_BCSFB + PHF_MV * Qt_BCSFB + Qp_BCSFB)) /
+      (kpuu_cm * PHF_CSF * Qt_BCSFB * q_brain)
 
     # ---- 6. CNS compartment concentrations (mg/mL) ----
     C_MVu <- fu_plasma * (brain_vascular / v_mv)
@@ -225,7 +225,7 @@ Sun_2025_acyclovir_pbpk <- function() {
     f(depot) <- exp(lfdepot)
 
     # ---- 9. CNS PBPK system ----
-    d/dt(brain_vascular) <- q_cbf * (central / vc - brain_vascular / v_mv) -
+    d/dt(brain_vascular) <- q_brain * (central / vc - brain_vascular / v_mv) -
       inBBB + efBBB - inLV + efLV - inTFV + efTFV
     d/dt(brain_ecf) <- inBBB - efBBB - q_ecf * C_ECF -
       CL_wo * PHF_ECF * C_ECF + CL_ow * C_BCM

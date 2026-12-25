@@ -133,7 +133,7 @@ Yuan_2019_concizumab <- function() {
     # Physiological parameters (Yuan 2019 Table 2, human column)
     lvp    <- fixed(log(2.6)); label("Plasma volume (L)")                                                                       # Yuan 2019 Table 2 (Cao 2013)
     visf   <- fixed(15.6);    label("Total interstitial fluid volume (L)")                                                      # Yuan 2019 Table 2 (Cao 2013)
-    vlymph <- fixed(5.2);     label("Lymph volume (L)")                                                                         # Yuan 2019 Table 2 (Cao 2013)
+    v_lymph <- fixed(5.2);     label("Lymph volume (L)")                                                                         # Yuan 2019 Table 2 (Cao 2013)
     ltot   <- fixed(2.904);   label("Total lymph flow (L/day)")                                                                 # Yuan 2019 Table 2 (Cao 2013)
     sigma_tight <- fixed(0.945);   label("Vascular reflection coefficient for tight tissues (unitless)")                             # Yuan 2019 Table 2 (Cao 2013)
     sigma_leaky <- fixed(0.697);   label("Vascular reflection coefficient for leaky tissues (unitless)")                             # Yuan 2019 Table 2 (Cao 2013)
@@ -217,8 +217,8 @@ Yuan_2019_concizumab <- function() {
     c_astfpi_t   <- astfpi_t / v1eff
     c_a_lk        <- a_lk / v2eff
     c_astfpi_lk  <- astfpi_lk / v2eff
-    c_a_lm        <- a_lm / vlymph
-    c_astfpi_lm  <- astfpi_lm / vlymph
+    c_a_lm        <- a_lm / v_lymph
+    c_astfpi_lm  <- astfpi_lm / v_lymph
 
     # Plasma binding fluxes (nmol/day): rate * concentration * concentration * volume
     rsp_bind_plasma <- kon_per_nm_day * c_ap * c_stfpi_p * vp - koff_per_day * astfpi_p

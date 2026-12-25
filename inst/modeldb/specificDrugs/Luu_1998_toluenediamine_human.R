@@ -158,7 +158,7 @@ Luu_1998_toluenediamine_human <- function() {
     ldmg <- fixed(log(10.0)); label("4-AAT GI tract:blood distribution coefficient (unitless)") # Table 3 = 10.0
 
     # Excretion flows and urine/feces distribution coefficients (Table 3).
-    lqurine <- fixed(log(90)); label("Urine flow (mL/h)") # Table 3 'Urine flow' human = 90 mL/hr
+    lq_urine <- fixed(log(90)); label("Urine flow (mL/h)") # Table 3 'Urine flow' human = 90 mL/hr
     lqfeces <- fixed(log(18)); label("Feces flow (mL/h)") # Table 3 'Feces flow' human = 18 mL/hr
     ldurine <- fixed(log(0.5)); label("2,4-TDA urine:kidney distribution coefficient (unitless)") # Table 3 '2,4-TDA Durine' = 0.5
     ldmurine <- fixed(log(10.0)); label("4-AAT urine:kidney distribution coefficient (unitless)") # Table 3 '4-AAT Durine' = 10.0
@@ -202,7 +202,7 @@ Luu_1998_toluenediamine_human <- function() {
     Dml <- exp(ldml)
     Dmk <- exp(ldmk)
     Dmg <- exp(ldmg)
-    Qurine <- exp(lqurine)
+    Qurine <- exp(lq_urine)
     Qfeces <- exp(lqfeces)
     Durine <- exp(ldurine)
     Dmurine <- exp(ldmurine)

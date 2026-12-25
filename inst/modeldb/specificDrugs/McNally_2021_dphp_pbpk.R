@@ -174,10 +174,12 @@ McNally_2021_dphp_pbpk <- function() {
     "drinktime",
     "fb_dphp",
     "fb_mphp",
+    "fq_hepatic_artery",
     "fracdosehep",
     "fracdoselymph",
     "fracmetabcx",
     "fracmetabmoh",
+    "fvol_lymph",
     "giperm1",
     "giperm2",
     "gipermlymph",
@@ -207,9 +209,7 @@ McNally_2021_dphp_pbpk <- function() {
     "pspdb",
     "pspdm",
     "pstb",
-    "pstm",
-    "qhepartc",
-    "vlymphc"
+    "pstm"
   )
 
   # The oral dose is split across three absorption routes via bioavailability.
@@ -269,12 +269,12 @@ McNally_2021_dphp_pbpk <- function() {
     label("Rapidly-perfused tissue volume as fraction of body weight (unitless)") # MCSim VrpdC
     fvol_liver <- fixed(0.0203)
     label("Liver volume as fraction of body weight (unitless)") # MCSim VliC
-    vlymphc <- fixed(0.0036)
+    fvol_lymph <- fixed(0.0036)
     label("Lymph volume as fraction of body weight (unitless)") # MCSim VlymphC
     fvol_blood <- fixed(0.05)
     label("Blood volume as fraction of body weight (unitless)") # MCSim VBldC
 
-    qhepartc <- fixed(0.06)
+    fq_hepatic_artery <- fixed(0.06)
     label("Hepatic-artery flow as fraction of cardiac output (unitless)") # MCSim QhepartC
     fq_gut <- fixed(0.17)
     label("Gut flow as fraction of cardiac output (unitless)") # MCSim QguC
@@ -429,16 +429,16 @@ McNally_2021_dphp_pbpk <- function() {
     HEME <- 1 - VplasC / fvol_blood
     VRBC <- HEME * fvol_blood
 
-    Qcci <- fq_rapidly_perfused + fq_slowly_perfused + qhepartc + fq_fat + fq_stomach + fq_gut
+    Qcci <- fq_rapidly_perfused + fq_slowly_perfused + fq_hepatic_artery + fq_fat + fq_stomach + fq_gut
     Qrpdci <- fq_rapidly_perfused / Qcci
     Qspdci <- fq_slowly_perfused / Qcci
-    Qhepartci <- qhepartc / Qcci
+    Qhepartci <- fq_hepatic_artery / Qcci
     Qfaci <- fq_fat / Qcci
     Qstci <- fq_stomach / Qcci
     Qguci <- fq_gut / Qcci
 
     Vti <- (1 - VT) + fvol_rapidly_perfused + fvol_slowly_perfused + fvol_liver + fvol_fat + fvol_stomach + fvol_gut +
-      VplasC + VRBC + vlymphc
+      VplasC + VRBC + fvol_lymph
     Vguci <- fvol_gut / Vti
     Vstci <- fvol_stomach / Vti
     Vfaci <- fvol_fat / Vti
@@ -448,7 +448,7 @@ McNally_2021_dphp_pbpk <- function() {
     Vbldci <- fvol_blood / Vti
     Vplasci <- VplasC / Vti
     VRBCci <- VRBC / Vti
-    Vlymphci <- vlymphc / Vti
+    Vlymphci <- fvol_lymph / Vti
 
     # tissue volumes (L; density 1)
     Vfa <- Vfaci * BW

@@ -86,7 +86,7 @@ Schulz_2022_voriconazole_hlm <- function() {
     liver_mass <- fixed(1561)
     label("Mean human liver mass (g)") # Table S1: liver mass = 1561 g
 
-    qh <- fixed(1450)
+    q_liver <- fixed(1450)
     label("Hepatic blood flow (mL/min)") # Table S1: QH = 1450 mL/min
 
     fup <- fixed(0.5)
@@ -116,7 +116,7 @@ Schulz_2022_voriconazole_hlm <- function() {
     # Equation (8): well-stirred liver model, hepatic plasma clearance in
     # mL/min. Section 3.3: 227.
     clint_hep_ub <- fup / bpr * clint_hep_invivo
-    cl_hep <- qh * clint_hep_ub / (qh + clint_hep_ub)
+    cl_hep <- q_liver * clint_hep_ub / (q_liver + clint_hep_ub)
 
     vNoxide ~ add(addSd)
   })

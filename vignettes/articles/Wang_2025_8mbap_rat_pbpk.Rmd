@@ -348,9 +348,9 @@ sens_params <- c(
   "QFc"         = "f_q_fat",
   "QLc"         = "f_q_liver",
   "kin"         = "k_int_transit",
-  "PR8MBaP"     = "lkp_rapid",
-  "PS8MBaP"     = "lkp_slow",
-  "PS3OH8MBaP"  = "lkp_slow_3oh8mbap",
+  "PR8MBaP"     = "lpc_rapid",
+  "PS8MBaP"     = "lpc_slow",
+  "PS3OH8MBaP"  = "lpc_slow_3oh8mbap",
   "MPL"         = "mpl",
   "VMax1c"      = "vmax1c",
   "Km1"         = "km1",
@@ -381,7 +381,7 @@ for (r_name in names(routes_map)) {
   for (lbl in names(sens_params)) {
     p_nm <- sens_params[[lbl]]
     th <- theta_base
-    if (startsWith(p_nm, "lkp_")) {
+    if (startsWith(p_nm, "lpc_")) {
       # Log-transformed parameter: +10% on natural scale = +log(1.1) on log scale
       p0 <- exp(theta_base[[p_nm]])
       p1 <- p0 * 1.1

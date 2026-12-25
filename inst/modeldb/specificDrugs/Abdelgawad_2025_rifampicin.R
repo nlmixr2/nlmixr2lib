@@ -384,9 +384,9 @@ Abdelgawad_2025_rifampicin <- function() {
     label("Duration of the intravenous infusion into the central compartment (h)")                                        # Table 2 footnote g "The infusion duration is 1 hour according to the protocol"; control stream D2 = DUR*EXP(BSVD2) with the protocol DUR column
 
     # ----- Fixed hepatic physiology (Table 2 footnote a) -------------------
-    lvh <- fixed(log(1))
+    lv_liver <- fixed(log(1))
     label("Liver volume VH at the reference fat-free mass of 56.1 kg (L)")                                                # Table 2 footnote a "Hepatic volume of distribution ... fixed to 1 L"; control stream $THETA 1 FIX ; 8 VH
-    lqh <- fixed(log(90))
+    lq_liver <- fixed(log(90))
     label("Hepatic blood flow QH at the reference fat-free mass of 56.1 kg (L/h)")                                        # Table 2 footnote a "hepatic intercompartmental clearance ... fixed to ... 90 L/h"; control stream $THETA 90 FIX ; 9 QH
     fub <- fixed(0.2)
     label("Fraction of rifampicin unbound in blood, fu (unitless)")                                                       # Table 2 footnote a "fraction unbound ... fixed to ... 0.2"
@@ -440,9 +440,9 @@ Abdelgawad_2025_rifampicin <- function() {
     label("Allometric exponent of fat-free mass on V (unitless)")                    # control stream ALLMV_FFM = (FFM/TVFFM) with TVFFM = 46
     e_ffm_vp <- fixed(1)
     label("Allometric exponent of fat-free mass on Vp (unitless)")                   # control stream TVV2 = THETA(12)*ALLMV_FFM
-    e_ffm_qh <- fixed(0.75)
+    e_ffm_q_liver <- fixed(0.75)
     label("Allometric exponent of fat-free mass on QH (unitless)")                   # control stream ALLMCL_H_FFM = (FFM/56.1)**0.75
-    e_ffm_vh <- fixed(1)
+    e_ffm_v_liver <- fixed(1)
     label("Allometric exponent of fat-free mass on VH (unitless)")                   # control stream ALLMV_H_FFM = (FFM/56.1)
 
     # =======================================================================
@@ -547,8 +547,8 @@ Abdelgawad_2025_rifampicin <- function() {
     allm_q  <- (FFM / 46)^e_ffm_q
     allm_v  <- (FFM / 46)^e_ffm_vc
     allm_vp <- (FFM / 46)^e_ffm_vp
-    allm_qh <- (FFM / 56.1)^e_ffm_qh
-    allm_vh <- (FFM / 56.1)^e_ffm_vh
+    allm_qh <- (FFM / 56.1)^e_ffm_q_liver
+    allm_vh <- (FFM / 56.1)^e_ffm_v_liver
 
     # --- 3. Dose-group and visit selection of the typical CLint,max. -------
     #     The four control-stream branches, written as mutually exclusive
@@ -568,8 +568,8 @@ Abdelgawad_2025_rifampicin <- function() {
     mtt    <- exp(lmtt + iov_mtt)
     ntr    <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot)
-    qh     <- exp(lqh) * allm_qh
-    vh     <- exp(lvh) * allm_vh
+    q_liver     <- exp(lq_liver) * allm_qh
+    v_liver     <- exp(lv_liver) * allm_vh
     km     <- exp(lkm)
     ke0    <- exp(lke0)
     ppc    <- exp(lppc)
@@ -592,14 +592,14 @@ Abdelgawad_2025_rifampicin <- function() {
     #     dose. The control stream guards the division with IF (CH>0), a
     #     no-op because every term it feeds is multiplied by a liver amount;
     #     the smooth form is used here so the solver sees no discontinuity.
-    c_liver <- liver / vh
+    c_liver <- liver / v_liver
     clint   <- vmax / (c_liver + km)
-    eh      <- (clint * fub) / (clint * fub + qh)
+    eh      <- (clint * fub) / (clint * fub + q_liver)
     fh      <- 1 - eh
 
-    k30 <- qh * eh / vh   # liver -> eliminated
-    k32 <- qh * fh / vh   # liver -> central (the fraction escaping extraction)
-    k23 <- qh / vc        # central -> liver (recirculation with hepatic blood flow)
+    k30 <- q_liver * eh / v_liver   # liver -> eliminated
+    k32 <- q_liver * fh / v_liver   # liver -> central (the fraction escaping extraction)
+    k23 <- q_liver / vc        # central -> liver (recirculation with hepatic blood flow)
     k24 <- q / vc         # central -> peripheral
     k42 <- q / vp         # peripheral -> central
 

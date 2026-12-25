@@ -128,7 +128,7 @@ Humphries_2021_kanamycin <- function() {
     # parameters".
     qc         <- fixed(356);   label("Cardiac output (L/h)")                              # Gaohua 2015 via Jamei 2014 ESM1 Table S3 ("On average the cardiac output (CO) is 356 (L/h)")
     vlungtotal <- fixed(0.53);  label("Total lung volume (L)")                             # Gaohua 2015 via Jamei 2014 ESM1 Table S1 (Lungs 0.53 L)
-    varterial  <- fixed(1.955); label("Arterial blood volume (L)")                         # Gaohua 2015 via Jamei 2014 ESM1 Table S1 (blood 5.75 L; "venous blood volume is assumed to be 66% of the total blood volume") -> 0.34 * 5.75
+    v_arterial  <- fixed(1.955); label("Arterial blood volume (L)")                         # Gaohua 2015 via Jamei 2014 ESM1 Table S1 (blood 5.75 L; "venous blood volume is assumed to be 66% of the total blood volume") -> 0.34 * 5.75
     vpbrtotal  <- fixed(0.089); label("Total pulmonary blood reservoir volume (L)")        # Gaohua 2015 Methods "Tissue volumes" (mean 89 mL, CV 20%, literature range 63-114 mL)
     velftotal  <- fixed(0.025); label("Total epithelial lining fluid volume (L)")          # Gaohua 2015 Methods "Tissue volumes" (mean 25 mL, CV 20%, literature range 10-40 mL)
     valvtotal  <- fixed(5.6);   label("Total alveolar air volume (L)")                     # Gaohua 2015 Methods "Distribution of alveolar volume" (5.6 L, CV 10%)
@@ -325,7 +325,7 @@ Humphries_2021_kanamycin <- function() {
     # =============== 4. Compartment concentrations ===============
     Cc   <- central / vc
     Cvb  <- Cc * bpr
-    Cab  <- arterial / varterial
+    Cab  <- arterial / v_arterial
     Cpbr <- lung_pbr / vpbrtotal
 
     Cblood_rt <- lung_rt_blood / vBloodLobe

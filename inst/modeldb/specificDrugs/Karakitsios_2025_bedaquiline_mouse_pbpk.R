@@ -129,7 +129,7 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     #    Flows in mL/h, volumes in mL, surface area in cm^2 -- the units the
     #    permeability-limited lung equations (S1) and (S4) are written in.
     # =====================================================================
-    qlung        <- fixed(840.6)  ; label("Lung blood flow rate Qlung (mL/h)")                     # Table S3 mouse blood flow rate = 840.6 mL/h
+    q_lung        <- fixed(840.6)  ; label("Lung blood flow rate Qlung (mL/h)")                     # Table S3 mouse blood flow rate = 840.6 mL/h
     sa_cells     <- fixed(500)    ; label("Surface area of lung cells SAcells (cm^2)")             # Table S3 mouse surface area lung cells = 500 cm^2
     v_pb         <- fixed(0.0314) ; label("Volume of pulmonary blood VPB (mL)")                    # Table S3 mouse volume of pulmonary blood = 0.0314 mL
     v_ew         <- fixed(0.0192) ; label("Volume of lung extracellular water VEW (mL)")           # Table S3 mouse volume of EW = 0.0192 mL
@@ -300,7 +300,7 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     #    the UNBOUND extracellular-water concentration; lung_iw holds the
     #    TOTAL intracellular-water concentration.
     # -------------------------------------------------------------------
-    d/dt(lung_ew) <- (qlung * cblood - (qlung / fu_ew) * (lung_ew / kewb) - jperm) / v_ew_eff
+    d/dt(lung_ew) <- (q_lung * cblood - (q_lung / fu_ew) * (lung_ew / kewb) - jperm) / v_ew_eff
     d/dt(lung_iw) <- jperm / v_iw_eff
 
     # Unbound-unionised extracellular driver shared by both infected-lung arms.

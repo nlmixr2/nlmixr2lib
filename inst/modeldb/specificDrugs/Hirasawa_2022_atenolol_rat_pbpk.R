@@ -122,7 +122,7 @@ Hirasawa_2022_atenolol_rat_pbpk <- function() {
     v_tfv <- fixed(0.0075); label("Third + fourth ventricle CSF volume (mL)")  # Saleh 2021 Suppl. table 2
     v_cm <- fixed(0.017); label("Cisterna-magna CSF volume (mL)")  # Saleh 2021 Suppl. table 2
     v_sas <- fixed(0.135); label("Subarachnoid-space CSF volume (mL)")  # Saleh 2021 Suppl. table 2
-    q_cbf <- fixed(2.87); label("Cerebral blood flow (mL/min)")  # Saleh 2021 Suppl. table 2
+    q_brain <- fixed(2.87); label("Cerebral blood flow (mL/min)")  # Saleh 2021 Suppl. table 2
     q_ecf <- fixed(0.0002); label("Brain ECF bulk flow (mL/min)")  # Saleh 2021 Suppl. table 2
     sa_bbb <- fixed(155); label("BBB surface area (cm^2)")  # Saleh 2021 Suppl. table 2
     # Total BCSFB area; half each at the lateral and third + fourth ventricles.
@@ -188,7 +188,7 @@ Hirasawa_2022_atenolol_rat_pbpk <- function() {
     # Equations (the vignette checks the two agree).
     ss_sas <- q_csf_cis_d * kpuu_cm / (Q_CSF_cis_U + q_sas)
     ss_tfv <- ((Q_CSF_ven_U + q_csf_cis_d) * kpuu_cm - Q_CSF_cis_U * ss_sas) / q_csf_ven_d
-    ss_mv <- 1 - q_ecf * kpuu_ecf / q_cbf
+    ss_mv <- 1 - q_ecf * kpuu_ecf / q_brain
     ss_cp <- 1 + (q_ecf * kpuu_ecf - q_csf_ven_d * ss_tfv + Q_CSF_ven_U * kpuu_cm) / q_cpbf
     if (kpuu_ecf < 1) {
       AF_BBB_in <- 1
@@ -245,13 +245,13 @@ Hirasawa_2022_atenolol_rat_pbpk <- function() {
     # ---- 8. Plasma, mass-balanced with the CNS (Figure 1B) ----
     d/dt(central) <- -cl * C_PL -
       q * (C_PL - C_P1) - q2 * (C_PL - C_P2) -
-      q_cbf * (C_PL - C_MV) - q_cpbf * (C_PL - C_CP) +
+      q_brain * (C_PL - C_MV) - q_cpbf * (C_PL - C_CP) +
       q_sas * C_SAS
     d/dt(peripheral1) <- q * (C_PL - C_P1)
     d/dt(peripheral2) <- q2 * (C_PL - C_P2)
 
     # ---- 9. CNS (Figure 1B) ----
-    d/dt(brain_vascular) <- q_cbf * (C_PL - C_MV) - inBBB + efBBB
+    d/dt(brain_vascular) <- q_brain * (C_PL - C_MV) - inBBB + efBBB
     d/dt(brain_choroid_plexus_vascular) <- q_cpbf * (C_PL - C_CP) - inLV + efLV - inTFV + efTFV
     d/dt(brain_ecf) <- inBBB - efBBB - q_ecf * C_ECF -
       CL_wo * PHF_ECF * C_ECF + CL_ow * C_BCM

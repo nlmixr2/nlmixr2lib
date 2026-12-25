@@ -190,7 +190,7 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
     label("Log normal (non-leukaemic) leukocyte number in peripheral blood, relapsed/refractory patients (10^9 cells)")  # S4 run100 tbldnrm_rr = 2.8503700 -> 17.3; Table 1 NRMbld,RR = 17.3 (95% CI 12.1-24.8)
     lnrmln         <- 0.7843116
     label("Log normal (non-leukaemic) lymph-node size (cm^2)")  # S4 run100 tlnss = 0.7843116 -> 2.19; Table 1 NRMLN = 2.19 (95% CI 1.25-3.82)
-    vbld           <- fixed(5)
+    v_blood           <- fixed(5)
     label("Blood volume used to convert peripheral-blood CLL cell number to leukocyte concentration (L)")  # Table 1 'VBld (L) = 5 FIX'; S4 run100 divides by 5
 
     # --- CLL cell kinetics ---------------------------------------------
@@ -377,7 +377,7 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
     #    divided by blood volume. SPD = the three tissue subpopulations
     #    plus the normal lymph-node size.
     # ------------------------------------------------------------------
-    leukocyte <- (cll_bld + nrmbld) / vbld
+    leukocyte <- (cll_bld + nrmbld) / v_blood
     tumorSpd  <- cll_subpop1 + cll_subpop2 + cll_subpop3 + nrmln
 
     # Total CLL burden on the cell-count scale: the three lymphoid-tissue

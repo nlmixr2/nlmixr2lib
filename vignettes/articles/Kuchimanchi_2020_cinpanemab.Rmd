@@ -238,7 +238,7 @@ typ <- function(wt) {
   vp <- exp(th[["lvp"]])
   k13 <- exp(th[["lk_central_csf"]])
   k31 <- exp(th[["lk_csf_central"]])
-  vcsf <- exp(th[["lvcsf"]])
+  v_csf <- exp(th[["lv_csf"]])
   kmat <- rbind(
     c(-(cl / vc + q / vc + k13), q / vp, k31),
     c(q / vc, -q / vp, 0),
@@ -249,7 +249,7 @@ typ <- function(wt) {
     WT = wt, CL = cl,
     Vss = vc + vp + k13 * vc / k31,
     t_half_days = log(2) / lz / 24,
-    csf_ratio_pct = 100 * k13 * vc / (vcsf * (k31 - lz))
+    csf_ratio_pct = 100 * k13 * vc / (v_csf * (k31 - lz))
   )
 }
 ident <- do.call(rbind, lapply(c(70, 76), typ))

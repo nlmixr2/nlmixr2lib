@@ -145,8 +145,8 @@ vanBeek_2021_isoniazid <- function() {
 
     # Well-stirred liver, all fixed (Results: 'The volume of the liver
     # compartment and hepatic plasma flow were fixed to 1 L and 49.5 L/h').
-    lvh <- fixed(log(1)); label("Liver compartment volume VH at 45 kg FFM (L)") # Results; ESM 3 'VH = 1 * FV'
-    lqh <- fixed(log(0.55 * 90)); label("Hepatic plasma flow QH at 45 kg FFM (L/h)") # Results '49.5 L/h'; ESM 3 'QH = 0.55 * 90 * FCL'
+    lv_liver <- fixed(log(1)); label("Liver compartment volume VH at 45 kg FFM (L)") # Results; ESM 3 'VH = 1 * FV'
+    lq_liver <- fixed(log(0.55 * 90)); label("Hepatic plasma flow QH at 45 kg FFM (L/h)") # Results '49.5 L/h'; ESM 3 'QH = 0.55 * 90 * FCL'
     fu <- fixed(0.9); label("Fraction of isoniazid unbound in plasma (fraction)") # ESM 3 'FU = 0.9'
 
     # Acetylisoniazid
@@ -195,22 +195,22 @@ vanBeek_2021_isoniazid <- function() {
     q <- exp(lq) * fcl
     clint <- exp(lclint + e_mix_fast_elim_clint * MIX_FAST_ELIM + etalclint) * fcl
     clint_other <- exp(lclint_other + etalclint_other) * fcl
-    vh <- exp(lvh) * fv
-    qh <- exp(lqh) * fcl
+    v_liver <- exp(lv_liver) * fv
+    q_liver <- exp(lq_liver) * fcl
     vc_acinh <- exp(lvc_acinh + etalvc_acinh) * fv
     cl_acinh <- exp(lcl_acinh + etalcl_acinh) * fcl
 
     # Well-stirred liver as written in ESM 3. The total extraction ratio sets
     # the return flow to plasma; the acetylation route uses its own
     # extraction ratio, and the non-NAT2 route leaves the liver at CLO / VH.
-    eh <- (clint + clint_other) * fu / ((clint + clint_other) * fu + qh)
-    eh_acinh <- clint * fu / (clint * fu + qh)
-    cl_form_acinh <- eh_acinh * qh
+    eh <- (clint + clint_other) * fu / ((clint + clint_other) * fu + q_liver)
+    eh_acinh <- clint * fu / (clint * fu + q_liver)
+    cl_form_acinh <- eh_acinh * q_liver
 
-    kliver_central <- qh * (1 - eh) / vh
-    kcentral_liver <- qh / vc
-    kform_acinh <- cl_form_acinh / vh
-    kliver_other <- clint_other / vh
+    kliver_central <- q_liver * (1 - eh) / v_liver
+    kcentral_liver <- q_liver / vc
+    kform_acinh <- cl_form_acinh / v_liver
+    kliver_other <- clint_other / v_liver
     k12 <- q / vc
     k21 <- q / vp
     kel_acinh <- cl_acinh / vc_acinh

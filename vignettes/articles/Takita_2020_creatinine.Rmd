@@ -327,7 +327,7 @@ ss <- bind_rows(lapply(names(scenarios_typ), function(sc) {
   ) |> mutate(scenario = sc)
 }))
 # Non-renal clearance is a fixed ini() value, not a column of the solve
-cl_nr <- ui_up$iniDf$est[ui_up$iniDf$name == "cl_nr_creatinine"]
+cl_nr <- ui_up$iniDf$est[ui_up$iniDf$name == "cl_nonrenal_creatinine"]
 ss_check <- ss |>
   group_by(scenario, id) |>
   summarise(

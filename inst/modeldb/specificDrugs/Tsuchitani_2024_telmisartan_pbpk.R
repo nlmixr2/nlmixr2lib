@@ -542,13 +542,13 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     # telmisartan"), except km_glu_bile which that table reports as an
     # assumed value.
     # =================================================================
-    lkp_adipose <- fixed(log(0.452))
+    lpc_adipose <- fixed(log(0.452))
     label("Adipose-to-blood partition coefficient (unitless)")                                             # Table S6 Kp,adipose 0.452, Rodgers & Rowland
-    lkp_muscle <- fixed(log(0.516))
+    lpc_muscle <- fixed(log(0.516))
     label("Muscle-to-blood partition coefficient (unitless)")                                              # Table S6 Kp,muscle 0.516
-    lkp_skin <- fixed(log(0.335))
+    lpc_skin <- fixed(log(0.335))
     label("Skin-to-blood partition coefficient (unitless)")                                                # Table S6 Kp,skin 0.335
-    lkp_gut <- fixed(log(0.284))
+    lpc_gut <- fixed(log(0.284))
     label("Gut-to-blood partition coefficient (unitless)")                                                 # Table S6 Kp,gut 0.284
     fu_b <- fixed(0.00645)
     label("Unbound fraction of telmisartan in blood (unitless)")                                           # Table S6 fb = fp/Rb = 0.005/0.775
@@ -567,7 +567,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     # CONSTANTS SET IN THE PARAMETER BLOCK OF Data S1. Each is written
     # there as a bare assignment rather than being fitted.
     # =================================================================
-    cl_r <- fixed(0)
+    cl_renal <- fixed(0)
     label("Renal clearance of telmisartan (L/h)")                                                          # Data S1 `CLr=0`
     sf_kp <- fixed(1)
     label("Scaling factor applied to every tissue-to-blood partition coefficient (unitless)")              # Data S1 `SF=1`
@@ -636,7 +636,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     label("Colonic lumen volume (L)")                                                                      # Table S3 gut lumen colon 0.0503
     q_hepatic <- fixed(136)
     label("Total hepatic blood flow (L/h)")                                                                # Appendix S1 section 1: 97 L/h adjusted 1.4-fold to 136
-    q_ha <- fixed(33.8)
+    q_hepatic_artery <- fixed(33.8)
     label("Hepatic arterial blood flow (L/h)")                                                             # Table S3 hepatic artery 33.8
     q_serosa <- fixed(81.5)
     label("Intestinal serosal blood flow (L/h)")                                                           # Table S3 serosa 81.5
@@ -756,10 +756,10 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     r_dif <- exp(lr_dif)
     koff <- exp(lkoff)
     km_glu_bile <- exp(lkm_glu_bile)
-    kp_adipose <- exp(lkp_adipose)
-    kp_muscle <- exp(lkp_muscle)
-    kp_skin <- exp(lkp_skin)
-    kp_gut <- exp(lkp_gut)
+    pc_adipose <- exp(lpc_adipose)
+    pc_muscle <- exp(lpc_muscle)
+    pc_skin <- exp(lpc_skin)
+    pc_gut <- exp(lpc_gut)
     k_bile <- exp(lk_bile)
     kfeces_duodenum <- exp(lkfeces_duodenum)
     kfeces_jejunum <- exp(lkfeces_jejunum)
@@ -816,10 +816,10 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     #    that drive receptor binding there. Data S1 writes these
     #    inline as `y15 / Kpm / SF` etc.
     # -----------------------------------------------------------------
-    cb_muscle <- muscle / kp_muscle / sf_kp
-    cb_skin <- skin / kp_skin / sf_kp
-    cb_adipose <- adipose / kp_adipose / sf_kp
-    cb_serosa <- serosa / kp_gut / sf_kp
+    cb_muscle <- muscle / pc_muscle / sf_kp
+    cb_skin <- skin / pc_skin / sf_kp
+    cb_adipose <- adipose / pc_adipose / sf_kp
+    cb_serosa <- serosa / pc_gut / sf_kp
 
     # -----------------------------------------------------------------
     # 4. Receptor binding. Data S1 writes association inline as
@@ -963,7 +963,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     # and to the three perfusion-limited tissues, and exchanges with the
     # central receptor pool.
     d/dt(central) <- 1 / v_central *
-      (q_hepatic * (is_liver5 - central) - cl_r * central -
+      (q_hepatic * (is_liver5 - central) - cl_renal * central -
          q_muscle * (central - cb_muscle) -
          q_skin * (central - cb_skin) -
          q_adipose * (central - cb_adipose) +
@@ -975,7 +975,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     # mucosal-blood drainages; segments 2-5 receive the preceding
     # segment.
     d/dt(is_liver1) <- 1 / v_is_seg *
-      (q_ha * central + q_serosa * cb_serosa +
+      (q_hepatic_artery * central + q_serosa * cb_serosa +
          (q_duodenum_muc * duodenum_muc + q_jejunum_muc * jejunum_muc +
             q_ileum_muc * ileum_muc) -
          q_hepatic * is_liver1 - uptake1 + efflux1 +
@@ -1172,7 +1172,7 @@ Tsuchitani_2024_telmisartan_pbpk <- function() {
     # Cumulative blood AUC and urinary output (the latter is
     # identically zero because cl_r is fixed to zero).
     d/dt(auc_blood) <- central                                              # Data S1 y31
-    d/dt(a_urine) <- central * cl_r                                         # Data S1 y33
+    d/dt(a_urine) <- central * cl_renal                                         # Data S1 y33
 
     # Free AT1 receptor in each location. Data S1 uses R_free* without
     # defining it; it is the complement of the bound complex within a

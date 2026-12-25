@@ -200,7 +200,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     label("Log normal (non-leukaemic) lymph-node size (cm^2)")  # Table 1 SPDnrm = 2.70 (95% CI 1.98-3.67)
     lspleennrm        <- log(252)
     label("Log normal (non-leukaemic) spleen volume (mL)")  # Table 1 SPLEENnrm = 252 (95% CI 200-317)
-    vbld              <- fixed(5)
+    v_blood              <- fixed(5)
     label("Blood volume used to convert peripheral-blood cell numbers to counts per litre (L)")  # Table 1 'Vbld (L) = 5 FIX'; Data S1 run8634_eff divides by 5
     logit_flymphocyte <- log(0.310 / (1 - 0.310))
     label("Logit of the fraction of the normal lymphocyte count relative to the normal leukocyte count (unitless)")  # Table 1 f_lymphocyte = 0.310 (95% CI 0.253-0.374); Data S1 codes it on the logit scale
@@ -476,10 +476,10 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     spleenVolume <- cll_tiss_total * (spleenbase / clltiss0) + spleennrm
 
     # eq. 4 -- leukocyte count (10^9 cells/L)
-    leukocyte <- (cll_bld + leuknrm) / vbld
+    leukocyte <- (cll_bld + leuknrm) / v_blood
 
     # eq. 5 -- lymphocyte count (10^9 cells/L)
-    lymphocyte <- (cll_bld + leuknrm * f_lymphocyte) / vbld
+    lymphocyte <- (cll_bld + leuknrm * f_lymphocyte) / v_blood
 
     # Total CLL burden on the cell-count scale, the quantity the paper's
     # response-depth criteria are evaluated against.

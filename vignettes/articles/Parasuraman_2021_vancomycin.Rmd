@@ -193,7 +193,7 @@ cl_typ <- exp(th[["lcl"]]) * (1.6 / 70)^th[["e_wt_cl"]] *
   34.4^th[["hill"]] / (th[["tmat50"]]^th[["hill"]] + 34.4^th[["hill"]])
 v_typ <- exp(th[["lvc"]]) * (1.6 / 70)^th[["e_wt_vc"]]
 k_typ <- cl_typ / v_typ
-vcsf_typ <- exp(th[["lvcsf"]])
+vcsf_typ <- exp(th[["lv_csf"]])
 kcsf_typ <- exp(th[["lcl_csf"]]) / vcsf_typ
 
 csf_analytic <- 10 / vcsf_typ * exp(-kcsf_typ * sim_typ$time)

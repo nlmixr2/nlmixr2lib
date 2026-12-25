@@ -136,9 +136,9 @@ Fukamatsu_2026_warfarin_diphacinone_qsp <- function() {
     lcl  <- fixed(log(0.005)) ; label("Total body clearance (L/h)")          # Table 1 CL = 0.005 L/hr
     lvc  <- fixed(log(0.05))  ; label("Central volume of distribution (L)")   # Table 1 Vc = 0.05 L
     lka  <- fixed(log(0.50))  ; label("First-order absorption rate constant (1/h)") # Table 1 ka = 0.50 1/hr
-    lqh  <- fixed(log(0.50))  ; label("Hepatic blood flow (L/h)")            # Table 1 Qh = 0.50 L/hr
-    lvh  <- fixed(log(0.40))  ; label("Hepatic distribution volume (L)")      # Table 4 Vh = 0.40 L (warfarin, SD rat; grid-search optimized)
-    lclh <- fixed(log(0.01))  ; label("Hepatic clearance (L/h)")             # Table 4 CLh = 0.01 L/hr (warfarin, SD rat; grid-search optimized)
+    lq_liver  <- fixed(log(0.50))  ; label("Hepatic blood flow (L/h)")            # Table 1 Qh = 0.50 L/hr
+    lv_liver  <- fixed(log(0.40))  ; label("Hepatic distribution volume (L)")      # Table 4 Vh = 0.40 L (warfarin, SD rat; grid-search optimized)
+    lcl_hepatic <- fixed(log(0.01))  ; label("Hepatic clearance (L/h)")             # Table 4 CLh = 0.01 L/hr (warfarin, SD rat; grid-search optimized)
 
     # --- VKOR turnover and Hill-type inhibition by hepatic drug concentration
     ksyn <- fixed(0.10)   ; label("VKOR activity synthesis rate constant (1/h)")   # Table 1 ksyn = 0.10 1/hr
@@ -162,9 +162,9 @@ Fukamatsu_2026_warfarin_diphacinone_qsp <- function() {
     cl  <- exp(lcl)
     vc  <- exp(lvc)
     ka  <- exp(lka)
-    qh  <- exp(lqh)
-    vh  <- exp(lvh)
-    clh <- exp(lclh)
+    q_liver  <- exp(lq_liver)
+    v_liver  <- exp(lv_liver)
+    cl_hepatic <- exp(lcl_hepatic)
 
     # Coagulation-factor synthesis and degradation rate constants share the
     # physiological half-life: ksyn_f = kdeg_f = ln2 / t_half_f (Table 1).
@@ -177,9 +177,9 @@ Fukamatsu_2026_warfarin_diphacinone_qsp <- function() {
     # qh * central, outflow qh * liver (back to central) plus clh * liver
     # (metabolism); the central compartment also loses cl * central.
     d/dt(depot)   <- -ka * depot                                             # Eq. 1
-    d/dt(central) <- ka * depot / vc - (qh / vc + cl / vc) * central +
-      qh / vc * liver                                                        # Eq. 2
-    d/dt(liver)   <- qh / vh * central - (qh / vh + clh / vh) * liver        # Eq. 3
+    d/dt(central) <- ka * depot / vc - (q_liver / vc + cl / vc) * central +
+      q_liver / vc * liver                                                        # Eq. 2
+    d/dt(liver)   <- q_liver / v_liver * central - (q_liver / v_liver + cl_hepatic / v_liver) * liver        # Eq. 3
 
     # --- PD: VKOR activity turnover with Hill-type inhibition (Eq. 4) -------
     # Drug-free steady state is vkora = 1; hepatic drug drives the loss term.

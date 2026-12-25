@@ -118,7 +118,7 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     # patients (Table S3) return exactly zero for every one of them.
     # ---------------------------------------------------------------------
 
-    lvbb <- fixed(log(0.063)); label("Volume of brain blood (L)")  # Table 1 + Table S2 'Sim1'
+    lv_brain_vascular <- fixed(log(0.063)); label("Volume of brain blood (L)")  # Table 1 + Table S2 'Sim1'
     lvbm1 <- fixed(log(0.12)); label("Volume of brain parenchyma adjacent to the CSF tract (L)")  # Table 1 + Table S2 'Sim1'
     lvbm2 <- fixed(log(1.08)); label("Volume of deep brain parenchyma (L)")  # Table 1 + Table S2 'Sim1'
     lvt1 <- fixed(log(0.07)); label("Volume of the infiltrative tumor rim (L)")  # Table 1 + Table S2 'Sim1'
@@ -127,7 +127,7 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     lvvcsf <- fixed(log(0.025)); label("Volume of ventricular CSF (L)")  # Table 1 + Table S2 'Sim1'
     lvccsf <- fixed(log(0.045)); label("Volume of cranial subarachnoid CSF (L)")  # Table 1 + Table S2 'Sim1'
     lvscsf <- fixed(log(0.08)); label("Volume of spinal subarachnoid CSF (L)")  # Table 1 + Table S2 'Sim1'
-    lqbrain <- fixed(log(39)); label("Cerebral blood flow (L/h)")  # Table 1 + Table S2 'Sim1'
+    lq_brain <- fixed(log(39)); label("Cerebral blood flow (L/h)")  # Table 1 + Table S2 'Sim1'
     lqcsink <- fixed(log(0.013)); label("Absorption rate of cranial CSF into blood via arachnoid villi (L/h)")  # Table 1 + Table S2 'Sim1'
     lqssink <- fixed(log(0.008)); label("Absorption rate of spinal CSF into blood via arachnoid villi (L/h)")  # Table 1 + Table S2 'Sim1'
     lqbulkcb1 <- fixed(log(0.0013)); label("Paravascular bulk flow rate, cranial subarachnoid CSF to brain parenchyma 1 (L/h)")  # Table 1 + Table S2 'Sim1'
@@ -222,7 +222,7 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     # than an estimated variance -- see the vignette Errata.
     # ---------------------------------------------------------------------
 
-    etalvbb ~ 0.03922071
+    etalv_brain_vascular ~ 0.03922071
     etalvbm1 ~ 0.03922071
     etalvbm2 ~ 0.03922071
     etalvt1 ~ 0.03922071
@@ -231,7 +231,7 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     etalvvcsf ~ 0.03922071
     etalvccsf ~ 0.03922071
     etalvscsf ~ 0.03922071
-    etalqbrain ~ 0.03922071
+    etalq_brain ~ 0.03922071
     etalqcsink ~ 0.03922071
     etalqssink ~ 0.03922071
     etalqbulkcb1 ~ 0.03922071
@@ -302,7 +302,7 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     # 1. Individual parameter values (lognormal IIV, 20% CV on each).
     # -------------------------------------------------------------------
 
-    Vbb <- exp(lvbb + etalvbb)
+    Vbb <- exp(lv_brain_vascular + etalv_brain_vascular)
     Vbm1 <- exp(lvbm1 + etalvbm1)
     Vbm2 <- exp(lvbm2 + etalvbm2)
     VT1 <- exp(lvt1 + etalvt1)
@@ -311,7 +311,7 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     Vvcsf <- exp(lvvcsf + etalvvcsf)
     Vccsf <- exp(lvccsf + etalvccsf)
     Vscsf <- exp(lvscsf + etalvscsf)
-    Qbrain <- exp(lqbrain + etalqbrain)
+    Qbrain <- exp(lq_brain + etalq_brain)
     QCsink <- exp(lqcsink + etalqcsink)
     QSsink <- exp(lqssink + etalqssink)
     QbulkCB1 <- exp(lqbulkcb1 + etalqbulkcb1)

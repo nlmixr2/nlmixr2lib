@@ -124,7 +124,7 @@ Dong_2015_snx2112_nanocrystal_rat_pbpk <- function() {
     label("Log lung-to-plasma partition coefficient Kp,lu (unitless)") # Table 4 row 'Kp,lu' = 0.0213 (cosolvent-arm estimate)
     lkp_other <- fixed(log(5.15))
     label("Log remaining-tissue-to-plasma partition coefficient Kp,rm (unitless)") # Table 4 row 'Kp,rm' = 5.1500 (cosolvent-arm estimate)
-    lclh <- fixed(log(0.0246))
+    lcl_hepatic <- fixed(log(0.0246))
     label("Log apparent hepatic clearance CLH acting on the liver tissue concentration (L/h)") # Table 4 row 'CLH' = 0.0246 L/h (cosolvent-arm estimate)
 
     # ----------------------------------------------------------------
@@ -150,7 +150,7 @@ Dong_2015_snx2112_nanocrystal_rat_pbpk <- function() {
     kp_liver <- exp(lkp_liver)
     kp_lung <- exp(lkp_lung)
     kp_other <- exp(lkp_other)
-    clh <- exp(lclh)
+    cl_hepatic <- exp(lcl_hepatic)
     clup_liver <- exp(lclup_liver)
     clup_spleen <- exp(lclup_spleen)
     krel <- exp(lkrel)
@@ -199,7 +199,7 @@ Dong_2015_snx2112_nanocrystal_rat_pbpk <- function() {
       q_intestine * c_intestine / kp_intestine +
       q_spleen * c_spleen / kp_spleen -
       q_liver * c_liver / kp_liver -
-      clh * c_liver +
+      cl_hepatic * c_liver +
       rel_liver
     # Eq 18
     d/dt(liver_np) <- clup_liver * c_plasma_np - rel_liver

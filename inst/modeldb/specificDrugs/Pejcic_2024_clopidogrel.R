@@ -222,10 +222,10 @@ Pejcic_2024_clopidogrel <- function() {
     # Both values were fixed to physiological constants taken from
     # Jiang 2016 (source reference 24), not estimated.
 
-    lqh <- fixed(log(50))
+    lq_liver <- fixed(log(50))
     label("Liver plasma flow, Qh (L/h)")                                               # Pejcic 2024 Table 2: Q_h = 50 FIX; Methods section 2.2: "The model employed a physiological liver volume of 1.5 L and a liver plasma flow (Qh) of 50 L/h [24]." Table 2 gives the unit as "L/h" (not "L/h/70 kg"), so this term is NOT allometrically scaled.
 
-    lvh <- fixed(log(1.5))
+    lv_liver <- fixed(log(1.5))
     label("Hepatic (liver) compartment volume, Vh; for a 70 kg reference (L)")                          # Pejcic 2024 Table 2: V_h = 1.5 FIX, unit "L/70 kg" -- allometrically scaled with exponent 1 like the other volumes
 
     # ------------------------------------------------------------------
@@ -425,8 +425,8 @@ Pejcic_2024_clopidogrel <- function() {
 
     cl       <- exp(lcl) * wtCl
     vc       <- exp(lvc + etalvc) * wtV
-    qh       <- exp(lqh)                 # Table 2 unit is "L/h", not "L/h/70 kg" -- deliberately unscaled
-    vh       <- exp(lvh) * wtV
+    q_liver       <- exp(lq_liver)                 # Table 2 unit is "L/h", not "L/h/70 kg" -- deliberately unscaled
+    v_liver       <- exp(lv_liver) * wtV
     mtt      <- exp(lmttTv + iovMtt)
     ktr      <- 3 / mtt                  # Savic 2007 (source reference 35): Ktr = (n_transit + 1) / MTT with n_transit = 2
 
@@ -458,10 +458,10 @@ Pejcic_2024_clopidogrel <- function() {
     d/dt(depot)    <- -ktr * depot
     d/dt(transit1) <-  ktr * depot    - ktr * transit1
     d/dt(transit2) <-  ktr * transit1 - ktr * transit2
-    d/dt(liver)    <-  ktr * transit2 + cl / vc * central - qh / vh * liver
-    d/dt(central)  <-  fp * qh / vh * liver - cl / vc * central
+    d/dt(liver)    <-  ktr * transit2 + cl / vc * central - q_liver / v_liver * liver
+    d/dt(central)  <-  fp * q_liver / v_liver * liver - cl / vc * central
 
-    d/dt(central_cloca) <- mwRatio * fiam * qh / vh * liver -
+    d/dt(central_cloca) <- mwRatio * fiam * q_liver / v_liver * liver -
                            cl_cloca / vc_cloca * central_cloca -
                            q_cloca  / vc_cloca * central_cloca +
                            q_cloca  / vp_cloca * peripheral1_cloca

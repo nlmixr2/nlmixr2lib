@@ -75,8 +75,8 @@ knitr::kable(
     "Faecal excretion rate constant",   "lkfec",              "Table 5, ke = 0.007358172 /h (by optimization)",
     "Biliary excretion rate constant",  "lkbile",             "Table 5, kbi = 0.05834594 /h (by optimization)",
     "Bioavailability",                  "lfdepot",            "Table 5, F = 0.7925891 (optimized)",
-    "Liver:blood partition coeff.",     "lkp_liver",          "Table 5, Pl = 2.936615 (optimized)",
-    "Other:blood partition coeff.",     "lkp_other",          "Table 5, Pot = 11.33514 (by optimization)",
+    "Liver:blood partition coeff.",     "lpc_liver",          "Table 5, Pl = 2.936615 (optimized)",
+    "Other:blood partition coeff.",     "lpc_other",          "Table 5, Pot = 11.33514 (by optimization)",
     "Renal clearance",                  "lcl_renal",          "Table 5, Clrenal = 0.2805897 L/(h*kg)",
     "Unbound fraction in blood",        "fu",                 "Table 5, Pb = 0.319 (BOUND fraction); fu = 1 - 0.319",
     "Cardiac output",                   "qcar literal",       "Table 5, Qcar = 4.944 L/(h*kg), ref 23",
@@ -406,7 +406,7 @@ solve_sens <- function(extra = NULL) {
 b <- solve_sens()
 
 nsc <- lapply(
-  c("lfdepot", "lkbile", "lkp_liver", "lka", "lcl_renal", "lkst", "lkp_other"),
+  c("lfdepot", "lkbile", "lpc_liver", "lka", "lcl_renal", "lkst", "lpc_other"),
   function(p) {
     s <- solve_sens(stats::setNames(base_theta[[p]] + log(1.01), p))
     tibble::tibble(Parameter = p,
@@ -430,13 +430,13 @@ stopifnot(
   # late-time coefficient to clear that reporting threshold too.
   get("lfdepot",   "NSC at 0.5 h") > 0.1, get("lfdepot",   "NSC at 72 h") > 0.1,
   get("lkbile",    "NSC at 0.5 h") > 0,   get("lkbile",    "NSC at 72 h") > 0.1,
-  get("lkp_liver", "NSC at 0.5 h") > 0,   get("lkp_liver", "NSC at 72 h") > 0.1,
+  get("lpc_liver", "NSC at 0.5 h") > 0,   get("lpc_liver", "NSC at 72 h") > 0.1,
   # Negative: ka, Clrenal.
   get("lka",       "NSC at 0.5 h") < 0,   get("lka",       "NSC at 72 h") < -0.1,
   get("lcl_renal", "NSC at 0.5 h") < 0,   get("lcl_renal", "NSC at 72 h") < -0.1,
   # Dualistic: kst and Pot each change sign between the two times.
   get("lkst",      "NSC at 0.5 h") > 0,   get("lkst",      "NSC at 72 h") < 0,
-  get("lkp_other", "NSC at 0.5 h") < 0,   get("lkp_other", "NSC at 72 h") > 0.1
+  get("lpc_other", "NSC at 0.5 h") < 0,   get("lpc_other", "NSC at 72 h") > 0.1
 )
 ```
 

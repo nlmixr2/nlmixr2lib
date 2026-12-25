@@ -83,8 +83,8 @@ parameterisation end to end.
 ```{r table2}
 micro <- function(name) {
   p <- exp(rxode2::rxode(readModelDb(name))$theta)
-  vapp_other <- p[["lv_other"]] * p[["lkp_other"]]
-  vapp_brain <- p[["lv_brain"]] * p[["lkp_brain"]]
+  vapp_other <- p[["lv_other"]] * p[["lpc_other"]]
+  vapp_brain <- p[["lv_brain"]] * p[["lpc_brain"]]
   c(
     k12 = p[["lq_other"]] / p[["lvc"]],
     k21 = p[["lq_other"]] / vapp_other,

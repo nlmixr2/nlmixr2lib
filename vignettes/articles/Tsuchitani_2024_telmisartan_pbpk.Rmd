@@ -663,7 +663,7 @@ stopifnot(
 # Hepatic blood-flow mass balance: the five inflows to the first sinusoidal
 # segment must equal the outflow Qh. The component flows are tabulated to
 # three significant figures, so they close on 136 L/h to 0.3%.
-inflow <- sum(th[c("q_ha", "q_serosa", "q_duodenum_muc",
+inflow <- sum(th[c("q_hepatic_artery", "q_serosa", "q_duodenum_muc",
                           "q_jejunum_muc", "q_ileum_muc")])
 c(inflow_sum = inflow, q_hepatic = th[["q_hepatic"]],
   pct_diff = 100 * (inflow - th[["q_hepatic"]]) / th[["q_hepatic"]])

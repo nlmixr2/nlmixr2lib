@@ -212,57 +212,57 @@ Lehmann_2023_retrorsine_mouse_pbtk <- function() {
     # =====================================================================
 
     # ---- Mouse tissue volumes (L); Table S1, 'Mouse' column -------------
-    vven <- fixed(6.80e-4)
+    v_venous <- fixed(6.80e-4)
     label("Venous blood volume (L)") # Table S1 Vven mouse; assumed 2/3 of Vblo (Diehl 2001)
-    vart <- fixed(3.40e-4)
+    v_arterial <- fixed(3.40e-4)
     label("Arterial blood volume (L)") # Table S1 Vart mouse; assumed 1/3 of Vblo (Diehl 2001)
-    vadi <- fixed(1.91e-3)
+    v_adipose <- fixed(1.91e-3)
     label("Adipose volume (L)") # Table S1 Vadi mouse; Brown et al. (1997)
-    vbon <- fixed(2.06e-3)
+    v_bone <- fixed(2.06e-3)
     label("Bone volume (L)") # Table S1 Vbon mouse; Brown et al. (1997)
-    vbra <- fixed(4.13e-4)
+    v_brain <- fixed(4.13e-4)
     label("Brain volume (L)") # Table S1 Vbra mouse; Brown et al. (1997)
-    vgut <- fixed(1.06e-3)
+    v_gut <- fixed(1.06e-3)
     label("Gut tissue volume (L)") # Table S1 Vgut mouse; Brown et al. (1997)
-    vhea <- fixed(1.25e-4)
+    v_heart <- fixed(1.25e-4)
     label("Heart volume (L)") # Table S1 Vhea mouse; Brown et al. (1997)
-    vkid <- fixed(4.18e-4)
+    v_kidney <- fixed(4.18e-4)
     label("Kidney volume (L)") # Table S1 Vkid mouse; Brown et al. (1997)
-    vliv <- fixed(1.37e-3)
+    v_liver <- fixed(1.37e-3)
     label("Total liver volume (L)") # Table S1 Vliv mouse; Brown et al. (1997)
-    vliv_c <- fixed(9.91e-4)
+    v_liver_intracellular <- fixed(9.91e-4)
     label("Liver cellular-space volume (L)") # Table S1 Vliv^c mouse; Kawai et al. (1994)
     vliv_vi <- fixed(3.82e-4)
     label("Liver vascular/interstitial-space volume (L)") # Table S1 Vliv^vi mouse; Kawai et al. (1994)
-    vlun <- fixed(1.83e-4)
+    v_lung <- fixed(1.83e-4)
     label("Lung volume (L)") # Table S1 Vlun mouse; Brown et al. (1997)
-    vmus <- fixed(9.60e-3)
+    v_muscle <- fixed(9.60e-3)
     label("Muscle volume (L)") # Table S1 Vmus mouse; Brown et al. (1997)
-    vski <- fixed(4.13e-3)
+    v_skin <- fixed(4.13e-3)
     label("Skin volume (L)") # Table S1 Vski mouse; Brown et al. (1997)
-    vspl <- fixed(8.75e-5)
+    v_spleen <- fixed(8.75e-5)
     label("Spleen volume (L)") # Table S1 Vspl mouse; Brown et al. (1997)
 
     # ---- Mouse tissue blood flows (L/h); Table S1, 'Mouse' column -------
-    qadi <- fixed(0.0726)
+    q_adipose <- fixed(0.0726)
     label("Adipose blood flow (L/h)") # Table S1 Qadi mouse; Brown (1997), El-Masri & Portier (1998)
-    qbon <- fixed(0.114)
+    q_bone <- fixed(0.114)
     label("Bone blood flow (L/h)") # Table S1 Qbon mouse
-    qbra <- fixed(0.0342)
+    q_brain <- fixed(0.0342)
     label("Brain blood flow (L/h)") # Table S1 Qbra mouse
-    qgut <- fixed(0.146)
+    q_gut <- fixed(0.146)
     label("Gut blood flow (L/h)") # Table S1 Qgut mouse
-    qhea <- fixed(0.0685)
+    q_heart <- fixed(0.0685)
     label("Heart blood flow (L/h)") # Table S1 Qhea mouse
-    qkid <- fixed(0.0944)
+    q_kidney <- fixed(0.0944)
     label("Kidney blood flow (L/h)") # Table S1 Qkid mouse
     qliv <- fixed(0.168)
     label("Total liver blood flow (L/h)") # Table S1 Qliv mouse
-    qmus <- fixed(0.165)
+    q_muscle <- fixed(0.165)
     label("Muscle blood flow (L/h)") # Table S1 Qmus mouse
-    qski <- fixed(0.0602)
+    q_skin <- fixed(0.0602)
     label("Skin blood flow (L/h)") # Table S1 Qski mouse
-    qspl <- fixed(0.0104)
+    q_spleen <- fixed(0.0104)
     label("Spleen blood flow (L/h)") # Table S1 Qspl mouse
     qc <- fixed(0.777)
     label("Cardiac output (L/h)") # Table S1 Qc mouse; Brown et al. (1997)
@@ -282,25 +282,25 @@ Lehmann_2023_retrorsine_mouse_pbtk <- function() {
     label("Fraction neutral in liver cell (unitless)") # Table S1 fnc_liv; Henderson-Hasselbalch
 
     # ---- Tissue-to-plasma partition coefficients (Both species) ---------
-    kadi <- fixed(0.184)
+    kp_adipose <- fixed(0.184)
     label("Adipose-to-plasma partition coefficient (unitless)") # Table S1 Kadi; Rodgers & Rowland (2006)
-    kbon <- fixed(0.602)
+    kp_bone <- fixed(0.602)
     label("Bone-to-plasma partition coefficient (unitless)") # Table S1 Kbon
-    kbra <- fixed(0.997)
+    kp_brain <- fixed(0.997)
     label("Brain-to-plasma partition coefficient (unitless)") # Table S1 Kbra
-    kgut <- fixed(1.01)
+    kp_gut <- fixed(1.01)
     label("Gut-to-plasma partition coefficient (unitless)") # Table S1 Kgut
-    khea <- fixed(0.833)
+    kp_heart <- fixed(0.833)
     label("Heart-to-plasma partition coefficient (unitless)") # Table S1 Khea
-    kkid <- fixed(0.936)
+    kp_kidney <- fixed(0.936)
     label("Kidney-to-plasma partition coefficient (unitless)") # Table S1 Kkid
-    klun <- fixed(0.874)
+    kp_lung <- fixed(0.874)
     label("Lung-to-plasma partition coefficient (unitless)") # Table S1 Klun
-    kmus <- fixed(0.986)
+    kp_muscle <- fixed(0.986)
     label("Muscle-to-plasma partition coefficient (unitless)") # Table S1 Kmus
-    kski <- fixed(0.946)
+    kp_skin <- fixed(0.946)
     label("Skin-to-plasma partition coefficient (unitless)") # Table S1 Kski
-    kspl <- fixed(0.829)
+    kp_spleen <- fixed(0.829)
     label("Spleen-to-plasma partition coefficient (unitless)") # Table S1 Kspl
     kliv_vasvi <- fixed(1.05)
     label("Liver vascular-to-lumped partition coefficient (unitless)") # Table S1 Kliv^vas:vi; Schweinoch (2014) Eq. S10
@@ -362,30 +362,30 @@ Lehmann_2023_retrorsine_mouse_pbtk <- function() {
     # KM is converted from uM to nmol/L (the concentration unit of
     # amount[nmol] / volume[L]) by * 1000.
     # =================================================================
-    clactin_o <- clactin * vliv * 60 # active uptake clearance (L/h)
-    clactef_o <- clactef * vliv * 60 # active efflux clearance (L/h)
-    psdiff_o <- psdiff * vliv * 60 # passive diffusion flow (L/h)
-    clbile_o <- clbile * vliv * 60 # biliary clearance (L/h)
-    vmaxliv_o <- vmaxliv * vliv * 60000 # hepatic Vmax (nmol/h)
+    clactin_o <- clactin * v_liver * 60 # active uptake clearance (L/h)
+    clactef_o <- clactef * v_liver * 60 # active efflux clearance (L/h)
+    psdiff_o <- psdiff * v_liver * 60 # passive diffusion flow (L/h)
+    clbile_o <- clbile * v_liver * 60 # biliary clearance (L/h)
+    vmaxliv_o <- vmaxliv * v_liver * 60000 # hepatic Vmax (nmol/h)
     vmaxgut_o <- vmaxliv_o / 10 # gut Vmax, assumed 1/10 of hepatic (Table S1)
     kmliv_c <- kmliv * 1000 # hepatic KM (nmol/L)
     kmgut_c <- kmliv * 1000 # gut KM, assumed equal to hepatic (Table S1)
 
     # Concentrations (nmol/L) = amount / compartment volume.
-    c_art <- arterial / vart
-    c_ven <- venous / vven
-    c_lun <- lung / vlun
-    c_adi <- adipose / vadi
-    c_bon <- bone / vbon
-    c_bra <- brain / vbra
-    c_hea <- heart / vhea
-    c_mus <- muscle / vmus
-    c_ski <- skin / vski
-    c_spl <- spleen / vspl
-    c_kid <- kidney / vkid
-    c_gut <- gut / vgut
+    c_art <- arterial / v_arterial
+    c_ven <- venous / v_venous
+    c_lun <- lung / v_lung
+    c_adi <- adipose / v_adipose
+    c_bon <- bone / v_bone
+    c_bra <- brain / v_brain
+    c_hea <- heart / v_heart
+    c_mus <- muscle / v_muscle
+    c_ski <- skin / v_skin
+    c_spl <- spleen / v_spleen
+    c_kid <- kidney / v_kidney
+    c_gut <- gut / v_gut
     c_liv_vi <- liver_vi / vliv_vi
-    c_liv_c <- liver_c / vliv_c
+    c_liv_c <- liver_c / v_liver_intracellular
 
     # Saturable hepatic metabolism (nmol/h); the fractions f_* split this
     # total flux into the three measured adducts and f_other (Eq. S11,
@@ -404,36 +404,36 @@ Lehmann_2023_retrorsine_mouse_pbtk <- function() {
     d/dt(gutlumen) <- -kagut * fa * gutlumen
     # Venous blood (i.v. site, Eq. S3): tissue returns + liver outflow -
     # cardiac output.
-    d/dt(venous) <- qadi * c_adi / kadi + qbon * c_bon / kbon +
-      qbra * c_bra / kbra + qhea * c_hea / khea + qkid * c_kid / kkid +
-      qmus * c_mus / kmus + qski * c_ski / kski +
+    d/dt(venous) <- q_adipose * c_adi / kp_adipose + q_bone * c_bon / kp_bone +
+      q_brain * c_bra / kp_brain + q_heart * c_hea / kp_heart + q_kidney * c_kid / kp_kidney +
+      q_muscle * c_mus / kp_muscle + q_skin * c_ski / kp_skin +
       qliv * kliv_vasvi * c_liv_vi - qc * c_ven
     # Arterial blood (Eq. S4).
-    d/dt(arterial) <- qc * (c_lun / klun - c_art)
+    d/dt(arterial) <- qc * (c_lun / kp_lung - c_art)
     # Lung (Eq. S5).
-    d/dt(lung) <- qc * (c_ven - c_lun / klun)
+    d/dt(lung) <- qc * (c_ven - c_lun / kp_lung)
     # Perfusion-limited tissues (Eq. S6).
-    d/dt(adipose) <- qadi * (c_art - c_adi / kadi)
-    d/dt(bone) <- qbon * (c_art - c_bon / kbon)
-    d/dt(brain) <- qbra * (c_art - c_bra / kbra)
-    d/dt(heart) <- qhea * (c_art - c_hea / khea)
-    d/dt(muscle) <- qmus * (c_art - c_mus / kmus)
-    d/dt(skin) <- qski * (c_art - c_ski / kski)
-    d/dt(spleen) <- qspl * (c_art - c_spl / kspl)
+    d/dt(adipose) <- q_adipose * (c_art - c_adi / kp_adipose)
+    d/dt(bone) <- q_bone * (c_art - c_bon / kp_bone)
+    d/dt(brain) <- q_brain * (c_art - c_bra / kp_brain)
+    d/dt(heart) <- q_heart * (c_art - c_hea / kp_heart)
+    d/dt(muscle) <- q_muscle * (c_art - c_mus / kp_muscle)
+    d/dt(skin) <- q_skin * (c_art - c_ski / kp_skin)
+    d/dt(spleen) <- q_spleen * (c_art - c_spl / kp_spleen)
     # Kidney (Eq. S7): perfusion + glomerular filtration of unbound drug.
-    d/dt(kidney) <- qkid * (c_art - c_kid / kkid) - fup * gfr * c_kid
+    d/dt(kidney) <- q_kidney * (c_art - c_kid / kp_kidney) - fup * gfr * c_kid
     # Urine (Eq. S8): cumulative renal excretion.
     d/dt(urine) <- fup * gfr * c_kid
     # Gut tissue (Eq. S9): oral absorption + perfusion - intestinal
     # (Michaelis-Menten) metabolism.
-    d/dt(gut) <- kagut * fa * gutlumen + qgut * (c_art - c_gut / kgut) -
+    d/dt(gut) <- kagut * fa * gutlumen + q_gut * (c_art - c_gut / kp_gut) -
       vmaxgut_o * fugut * c_gut / (kmgut_c + fugut * c_gut)
     # Liver vascular/interstitial space (Eq. S10): peritoneal absorption,
     # arterial + splenic + gut (portal) inflow, lumped-space outflow,
     # active+passive uptake into cells, active+passive efflux from cells.
     d/dt(liver_vi) <- kper * peritoneum +
-      (qliv - qspl - qgut) * c_art +
-      qspl * c_spl / kspl + qgut * c_gut / kgut -
+      (qliv - q_spleen - q_gut) * c_art +
+      q_spleen * c_spl / kp_spleen + q_gut * c_gut / kp_gut -
       qliv * kliv_vasvi * c_liv_vi -
       (clactin_o + psdiff_o) * kliv_intuvi * c_liv_vi +
       clactef_o * fuc_liv * c_liv_c +
@@ -468,6 +468,6 @@ Lehmann_2023_retrorsine_mouse_pbtk <- function() {
     # reported.
     cp <- c_ven
     ret_liver <- liver_vi + liver_c
-    cliver <- (liver_vi + liver_c) / vliv
+    cliver <- (liver_vi + liver_c) / v_liver
   })
 }

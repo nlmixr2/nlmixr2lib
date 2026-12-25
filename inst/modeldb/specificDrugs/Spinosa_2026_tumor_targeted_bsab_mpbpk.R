@@ -203,7 +203,7 @@ Spinosa_2026_tumor_targeted_bsab_mpbpk <- function() {
     lvleaky <- fixed(log(62.4)); label("Leaky-tissue interstitial volume (mL/kg)") # workbook V_lea = 62.4
     lvtight <- fixed(log(115.9)); label("Tight-tissue interstitial volume (mL/kg)") # workbook V_tig = 115.9
     lvtumor <- fixed(log(4)); label("Tumor interstitial volume (mL/kg)") # workbook V_eff = 4
-    lvlymph <- fixed(log(37.14)); label("Lymph volume (mL/kg)") # workbook V_lym = 37.14
+    lv_lymph <- fixed(log(37.14)); label("Lymph volume (mL/kg)") # workbook V_lym = 37.14
     llymphflow <- fixed(log(41.4288)); label("Total lymph flow (mL/day/kg)") # workbook L_D1 = 41.4288
     flymph_leaky <- fixed(0.58); label("Fraction of lymph flow through leaky tissue (fraction)") # workbook f_lea_D1 = 0.58
     flymph_tight <- fixed(0.35); label("Fraction of lymph flow through tight tissue (fraction)") # workbook f_tig_D1 = 0.35
@@ -240,7 +240,7 @@ Spinosa_2026_tumor_targeted_bsab_mpbpk <- function() {
     vleaky <- exp(lvleaky)
     vtight <- exp(lvtight)
     vtumor <- exp(lvtumor)
-    vlymph <- exp(lvlymph)
+    v_lymph <- exp(lv_lymph)
     lymphflow <- exp(llymphflow)
     l_leaky <- flymph_leaky * lymphflow
     l_tight <- flymph_tight * lymphflow
@@ -252,7 +252,7 @@ Spinosa_2026_tumor_targeted_bsab_mpbpk <- function() {
     k_leaky_l <- l_leaky * (1 - sigma_l) / vleaky
     k_tight_l <- l_tight * (1 - sigma_l) / vtight
     k_tumor_l <- l_tumor * (1 - sigma_l) / vtumor
-    k_l_c <- lymphflow / vlymph
+    k_l_c <- lymphflow / v_lymph
     kel <- cl / vc
 
     # Receptors per mL -> nM: cells/mL * receptors/cell / Avogadro * 1e3 mL/L * 1e9 nmol/mol
@@ -299,12 +299,12 @@ Spinosa_2026_tumor_targeted_bsab_mpbpk <- function() {
 
     # Free drug
     d/dt(central) <- -kel * central - (k_c_leaky + k_c_tight + k_c_tumor) * central +
-      k_l_c * vlymph / vc * lymph - bth_c - btg_c
+      k_l_c * v_lymph / vc * lymph - bth_c - btg_c
     d/dt(leaky) <- k_c_leaky * vc / vleaky * central - k_leaky_l * leaky - bth_lk - btg_lk
     d/dt(tight) <- k_c_tight * vc / vtight * central - k_tight_l * tight - bth_tt - btg_tt
     d/dt(tumor_isf) <- k_c_tumor * vc / vtumor * central - k_tumor_l * tumor_isf - bth_tu - btg_tu
-    d/dt(lymph) <- k_leaky_l * vleaky / vlymph * leaky + k_tight_l * vtight / vlymph * tight +
-      k_tumor_l * vtumor / vlymph * tumor_isf - k_l_c * lymph
+    d/dt(lymph) <- k_leaky_l * vleaky / v_lymph * leaky + k_tight_l * vtight / v_lymph * tight +
+      k_tumor_l * vtumor / v_lymph * tumor_isf - k_l_c * lymph
 
     # Free receptors: synthesis, turnover, binding, and recycling of the
     # partner receptor when a trimer internalizes through the other one.

@@ -235,13 +235,13 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     # Tissue/blood partition coefficients -- Supplementary Table S1
     # (Rodgers and Rowland method via the QIVIVE tool)
     # =====================================================================
-    pf <- fixed(0.17)
+    pc_fat <- fixed(0.17)
     label("Fat/blood partition coefficient (unitless)") # Table S1, PF
-    pl <- fixed(0.54)
+    pc_liver <- fixed(0.54)
     label("Liver/blood partition coefficient (unitless)") # Table S1, PL
-    PR <- fixed(0.53)
+    pc_rapidly_perfused <- fixed(0.53)
     label("Rapidly perfused tissue/blood partition coefficient (unitless)") # Table S1, PR
-    ps <- fixed(0.48)
+    pc_slowly_perfused <- fixed(0.48)
     label("Slowly perfused tissue/blood partition coefficient (unitless)") # Table S1, PS
 
     # =====================================================================
@@ -316,13 +316,13 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     Cin6 <- intestine6 / vin
     Cin7 <- intestine7 / vin
     Cliver <- liver / VL
-    CVliver <- Cliver / pl
+    CVliver <- Cliver / pc_liver
     Cfat <- fat / VF
-    CVfat <- Cfat / pf
+    CVfat <- Cfat / pc_fat
     Crapid <- rapid / VR
-    CVrapid <- Crapid / PR
+    CVrapid <- Crapid / pc_rapidly_perfused
     Cslow <- slow / VS
-    CVslow <- Cslow / ps
+    CVslow <- Cslow / pc_slowly_perfused
     Cblood <- blood / VB
 
     # =====================================================================

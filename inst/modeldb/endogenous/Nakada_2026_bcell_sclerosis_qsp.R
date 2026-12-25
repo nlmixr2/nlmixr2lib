@@ -186,7 +186,7 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     "ltot",
     "mw_ineb",
     "mw_rtx",
-    "qbm",
+    "q_bone_marrow",
     "qperi",
     "rd20",
     "sbw",
@@ -268,7 +268,7 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     ltot <- fixed(0.1208) ; label("Total lymph flow (L/h)")   # Table S1/S3 (physiological/systems parameter)
     mw_ineb <- fixed(149000) ; label("Molecular weight of INEB (g/mol)")   # Table S1/S3 (physiological/systems parameter)
     mw_rtx <- fixed(144510) ; label("Molecular weight of RTX (ng/nmol)")   # Table S1/S3 (physiological/systems parameter)
-    qbm <- fixed(2.554) ; label("Bone-marrow blood flow (L/h)")   # Table S1/S3 (physiological/systems parameter)
+    q_bone_marrow <- fixed(2.554) ; label("Bone-marrow blood flow (L/h)")   # Table S1/S3 (physiological/systems parameter)
     qperi <- fixed(28.2583) ; label("Peripheral steroid distribution flow (L/h)")   # Table S1/S3; [Nakada T & Mager DE, RA-BCD model]
     rd20 <- fixed(56334) ; label("Surface CD20 receptor density (molecules/cell)")   # Table S1/S3; Surface CD20 density per cell [D'Arena G, 2000]
     sbw <- fixed(70) ; label("Reference body weight (kg)")   # Table S1/S3; Standard BW per person.
@@ -308,7 +308,7 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     L1_BW <- l1*WT/sbw
     L2_BW <- l2*WT/sbw
     Ltot_BW <- ltot*WT/sbw
-    Qbm_BW <- qbm*WT/sbw
+    Qbm_BW <- q_bone_marrow*WT/sbw
     Qperi_BW <- qperi*WT/sbw
     CL_INEB_BW <- cl_ineb*WT/sbw
     CL_RTX_BW <- cl_rtx*WT/sbw

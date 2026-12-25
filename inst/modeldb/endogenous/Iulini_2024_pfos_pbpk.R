@@ -217,17 +217,17 @@ Iulini_2024_pfos_pbpk <- function() {
     label("Renal resorption affinity, Kt (ug/L)") # Table 1, PFOS Kt (EFSA CONTAM 2018)
     free <- fixed(0.025)
     label("Free fraction of PFOS in plasma (unitless)") # Table 1, PFOS Free (fit to monkey plasma, Loccisano et al. 2011)
-    pl <- fixed(3.72)
+    kp_liver <- fixed(3.72)
     label("Liver/plasma partition coefficient (unitless)") # Table 1, PFOS PL (Loccisano et al. 2011)
-    pf <- fixed(0.14)
+    kp_fat <- fixed(0.14)
     label("Fat/plasma partition coefficient (unitless)") # Table 1, PFOS PF (Loccisano et al. 2011)
-    pk <- fixed(0.8)
+    kp_kidney <- fixed(0.8)
     label("Kidney/plasma partition coefficient (unitless)") # Table 1, PFOS PK (Loccisano et al. 2011)
-    psk <- fixed(0.29)
+    kp_skin <- fixed(0.29)
     label("Skin/plasma partition coefficient (unitless)") # Table 1, PFOS PSk (Loccisano et al. 2011)
-    PR <- fixed(0.2)
+    kp_rest <- fixed(0.2)
     label("Rest of body/plasma partition coefficient (unitless)") # Table 1, PFOS PR (Loccisano et al. 2011)
-    pg <- fixed(0.57)
+    kp_gut <- fixed(0.57)
     label("Gut/plasma partition coefficient (unitless)") # Table 1, PFOS PG (Loccisano et al. 2011)
     kurinec <- fixed(0.001)
     label("Urinary elimination rate constant (1/h/kg^-0.25)") # Table 1, PFOS kurinec (estimated from Harada et al. 2005)
@@ -302,12 +302,12 @@ Iulini_2024_pfos_pbpk <- function() {
     kurine <- kurinec * BW^(-0.25)
 
     # ---- free fractions in tissues (Free / partition) -------------------
-    FreeL <- free / pl
-    FreeF <- free / pf
-    FreeK <- free / pk
-    FreeSk <- free / psk
-    FreeR <- free / PR
-    FreeG <- free / pg
+    FreeL <- free / kp_liver
+    FreeF <- free / kp_fat
+    FreeK <- free / kp_kidney
+    FreeSk <- free / kp_skin
+    FreeR <- free / kp_rest
+    FreeG <- free / kp_gut
 
     # ---- time-varying oral intake rate into the gut (ug/h) --------------
     # Year 1: breast milk, with the milk concentration declining each month.
@@ -366,11 +366,11 @@ Iulini_2024_pfos_pbpk <- function() {
     VRbirth <- bwbirth * (0.84 - fvol_liver - fvol_fat - fvol_kidney - fvol_filtrate - fvol_gut - fvol_plasma) -
       (skinarea * skinthickness) / 1000
     plasma(0) <- CONCbirth * free * fvol_plasma * bwbirth
-    gut(0) <- CONCbirth * pg * fvol_gut * bwbirth
-    liver(0) <- CONCbirth * pl * fvol_liver * bwbirth
-    fat(0) <- CONCbirth * pf * fvol_fat * bwbirth
-    kidney(0) <- CONCbirth * pk * fvol_kidney * bwbirth
-    rest(0) <- CONCbirth * PR * VRbirth
+    gut(0) <- CONCbirth * kp_gut * fvol_gut * bwbirth
+    liver(0) <- CONCbirth * kp_liver * fvol_liver * bwbirth
+    fat(0) <- CONCbirth * kp_fat * fvol_fat * bwbirth
+    kidney(0) <- CONCbirth * kp_kidney * fvol_kidney * bwbirth
+    rest(0) <- CONCbirth * kp_rest * VRbirth
 
     # ---- cumulative oral intake (mass-balance accounting) ---------------
     d/dt(cumdose) <- oralInput + drinkInput

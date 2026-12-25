@@ -109,7 +109,7 @@ Kunz_2025_NG004 <- function() {
     lvp    <- fixed(log(68.9));       label("Systemic peripheral volume of distribution V2 (mL)")                # Kunz 2025 Table 2: V2 = 68.9 mL (Fixed, based on ref. 34)
     lq     <- fixed(log(60));         label("Systemic inter-compartmental clearance Q (mL/day)")                    # Kunz 2025 Table 2: Q = 60 mL/d (Fixed, based on ref. 34)
     lcl    <- log(9.24);              label("Systemic clearance Cl (mL/day)")                                       # Kunz 2025 Table 2: Cl = 9.24 mL/d (CV 27%, RSE 8.8%)
-    lvcsf  <- fixed(log(9.7));        label("CSF volume V1csf (mL)")                                              # Kunz 2025 Table 2: V1csf = 9.7 mL (no IIV, Fixed, based on ref. 36)
+    lv_csf  <- fixed(log(9.7));        label("CSF volume V1csf (mL)")                                              # Kunz 2025 Table 2: V1csf = 9.7 mL (no IIV, Fixed, based on ref. 36)
 
     # ---- Body-weight allometric exponents (Kunz 2025 Table 2 covariate
     #      coefficients; Eq. 11 power model phi * (BW/2.5)^beta). All fixed.
@@ -117,7 +117,7 @@ Kunz_2025_NG004 <- function() {
     e_wt_vp    <- fixed(1);      label("Allometric exponent of (BW/2.5) on V2 (unitless)")       # Kunz 2025 Table 2: betaV2_logtBW = 1 (Fixed, based on ref. 34)
     e_wt_q     <- fixed(0.67);   label("Allometric exponent of (BW/2.5) on Q (unitless)")        # Kunz 2025 Table 2: betaQ_logtBW = 0.67 (Fixed, based on ref. 34)
     e_wt_cl    <- fixed(0.8);    label("Allometric exponent of (BW/2.5) on Cl (unitless)")       # Kunz 2025 Table 2: betaCl_logtBW = 0.8 (Fixed, based on refs. 34,35)
-    e_wt_vcsf  <- fixed(0.475);  label("Allometric exponent of (BW/2.5) on V1csf (unitless)")    # Kunz 2025 Table 2: betaV1csf_logtBW = 0.475 (Fixed, based on ref. 36)
+    e_wt_v_csf  <- fixed(0.475);  label("Allometric exponent of (BW/2.5) on V1csf (unitless)")    # Kunz 2025 Table 2: betaV1csf_logtBW = 0.475 (Fixed, based on ref. 36)
 
     # ---- IIV (Kunz 2025 Table 2 'Standard deviations'; Eq. 9 phi_i =
     #      phi_pop * exp(eta), eta ~ N(0, omega). Reported omega is the SD,
@@ -149,10 +149,10 @@ Kunz_2025_NG004 <- function() {
     vp   <- exp(lvp)          * wt_ratio^e_wt_vp    # mL
     q    <- exp(lq) / 24      * wt_ratio^e_wt_q     # mL/d -> mL/h
     cl   <- exp(lcl + etalcl) / 24 * wt_ratio^e_wt_cl # mL/d -> mL/h
-    vcsf <- exp(lvcsf)        * wt_ratio^e_wt_vcsf  # mL
+    v_csf <- exp(lv_csf)        * wt_ratio^e_wt_v_csf  # mL
 
     # Concentrations (ug/mL): amount [ug] / volume [mL].
-    Ccsf <- csf     / vcsf
+    Ccsf <- csf     / v_csf
     Cc   <- central / vc
 
     # Structural ODE system (Kunz 2025 Eqs. 1-6). Intrathecal bolus dose

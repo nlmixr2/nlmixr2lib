@@ -218,7 +218,7 @@ Sokolov_2019_antipcsk9_qsp <- function() {
     n1sirna <- 0.26; label("Power of PCSK9 on LDL-receptor degradation, siRNA arms (unitless)") # Table S2, fitted, 95% CI [0.25; 0.27]; identical in the inclisiran and ALN-PCS blocks
 
     # --- Plasma volume and lipid partition constants --------------------
-    vpl <- fixed(2.75); label("Plasma volume (L)") # Table S2, taken from the literature (ref 20)
+    v_plasma <- fixed(2.75); label("Plasma volume (L)") # Table S2, taken from the literature (ref 20)
     lamtg <- 0.34; label("Influence of triglyceride on HDL-C (unitless)") # Table S2, fitted, 95% CI [0.23; 0.47]
     lamapob <- fixed(0.654); label("Non-HDL-C to apoB conversion coefficient (unitless)") # Table S2, 'calculated'; printed there as -0.654, sign corrected -- see vignette Errata
     lamtgvldl <- fixed(0.78); label("Fraction of the plasma triglyceride pool carried by VLDL (unitless)") # Methods: 'primarily divided between VLDL (78%) and LDL (22%) particles'
@@ -447,7 +447,7 @@ Sokolov_2019_antipcsk9_qsp <- function() {
     # concentrations were subsequently calculated by dividing the derived
     # PCSK9 quantities by plasma volume (2.75 l)"; the same division gives
     # the free-mAb concentrations that drive the binding terms above.
-    Cpcsk9 <- pcsk9 / vpl
+    Cpcsk9 <- pcsk9 / v_plasma
     LDLc <- ldl
     LpAc <- lpa
     Caliro <- central_aliro / vdaliro

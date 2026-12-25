@@ -120,7 +120,7 @@ Spinosa_2026_mosunetuzumab_cyno_mpbpk <- function() {
     # Minimal PBPK physiology (workbook)
     lvleaky <- fixed(log(62.4)); label("Leaky-tissue interstitial volume (mL/kg)") # workbook V_lea = 62.4
     lvtight <- fixed(log(115.9)); label("Tight-tissue interstitial volume (mL/kg)") # workbook V_tig = 115.9
-    lvlymph <- fixed(log(44.4)); label("Lymph volume (mL/kg)") # workbook V_lym = 44.4
+    lv_lymph <- fixed(log(44.4)); label("Lymph volume (mL/kg)") # workbook V_lym = 44.4
     llymphflow <- fixed(log(41.4288)); label("Total lymph flow (mL/day/kg)") # workbook L_D1 = 41.4288
     flymph_leaky <- fixed(0.65); label("Fraction of lymph flow through leaky tissue (fraction)") # workbook f_lea_D1 = 0.65
     flymph_tight <- fixed(0.35); label("Fraction of lymph flow through tight tissue (fraction)") # workbook f_tig_D1 = 0.35
@@ -149,7 +149,7 @@ Spinosa_2026_mosunetuzumab_cyno_mpbpk <- function() {
     vc <- exp(lvc)
     vleaky <- exp(lvleaky)
     vtight <- exp(lvtight)
-    vlymph <- exp(lvlymph)
+    v_lymph <- exp(lv_lymph)
     lymphflow <- exp(llymphflow)
     l_leaky <- flymph_leaky * lymphflow
     l_tight <- flymph_tight * lymphflow
@@ -158,7 +158,7 @@ Spinosa_2026_mosunetuzumab_cyno_mpbpk <- function() {
     k_c_tight <- l_tight * (1 - sigma_tight) / vc
     k_leaky_l <- l_leaky * (1 - sigma_l) / vleaky
     k_tight_l <- l_tight * (1 - sigma_l) / vtight
-    k_l_c <- lymphflow / vlymph
+    k_l_c <- lymphflow / v_lymph
     kel <- cl / vc
 
     # Receptor-bound drug internalizes at the receptor turnover rate (the
@@ -179,10 +179,10 @@ Spinosa_2026_mosunetuzumab_cyno_mpbpk <- function() {
     b3to20 <- kon_cd20 * (drug_cd3_central * target_cd20_central - kd_cd20 * trimer)
 
     d/dt(central) <- -kel * central - (k_c_leaky + k_c_tight) * central +
-      k_l_c * vlymph / vc * lymph - b20 - b3
+      k_l_c * v_lymph / vc * lymph - b20 - b3
     d/dt(leaky) <- k_c_leaky * vc / vleaky * central - k_leaky_l * leaky
     d/dt(tight) <- k_c_tight * vc / vtight * central - k_tight_l * tight
-    d/dt(lymph) <- k_leaky_l * vleaky / vlymph * leaky + k_tight_l * vtight / vlymph * tight - k_l_c * lymph
+    d/dt(lymph) <- k_leaky_l * vleaky / v_lymph * leaky + k_tight_l * vtight / v_lymph * tight - k_l_c * lymph
 
     d/dt(target_cd20_central) <- ksyn_cd20 - kdeg_cd20 * target_cd20_central - b20 - b3to20 +
       kdeg_cd3 * trimer

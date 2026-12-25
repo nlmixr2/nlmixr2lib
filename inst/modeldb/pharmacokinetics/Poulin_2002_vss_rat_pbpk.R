@@ -132,18 +132,18 @@ Poulin_2002_vss_rat_pbpk <- function() {
 
     # ---- Tissue volumes (fraction of body weight, L/kg) ----
     # Table 1, adult-male-rat column 'Tissue Volume (Fraction of Body Weight; L/kg)'.
-    vt_adipose <- fixed(0.0761);   label("Tissue volume, adipose; fraction of body weight (L/kg)") # Table 1 rat
-    vt_bone <- fixed(0.041476);    label("Tissue volume, bone; fraction of body weight (L/kg)")    # Table 1 rat
-    vt_brain <- fixed(0.0057);     label("Tissue volume, brain; fraction of body weight (L/kg)")   # Table 1 rat
-    vt_gut <- fixed(0.027);        label("Tissue volume, gut; fraction of body weight (L/kg)")     # Table 1 rat
-    vt_heart <- fixed(0.0033);     label("Tissue volume, heart; fraction of body weight (L/kg)")   # Table 1 rat
-    vt_kidney <- fixed(0.0073);    label("Tissue volume, kidney; fraction of body weight (L/kg)")  # Table 1 rat
-    vt_liver <- fixed(0.0366);     label("Tissue volume, liver; fraction of body weight (L/kg)")   # Table 1 rat
-    vt_lung <- fixed(0.005);       label("Tissue volume, lung; fraction of body weight (L/kg)")    # Table 1 rat
-    vt_muscle <- fixed(0.404);     label("Tissue volume, skeletal muscle; fraction of body weight (L/kg)") # Table 1 rat
-    vt_skin <- fixed(0.190);       label("Tissue volume, skin; fraction of body weight (L/kg)")    # Table 1 rat
-    vt_spleen <- fixed(0.002);     label("Tissue volume, spleen; fraction of body weight (L/kg)")  # Table 1 rat
-    vt_plasma <- fixed(0.0449);    label("Plasma volume; fraction of body weight (L/kg)")          # Table 1 rat
+    fvol_adipose <- fixed(0.0761);   label("Tissue volume, adipose; fraction of body weight (L/kg)") # Table 1 rat
+    fvol_bone <- fixed(0.041476);    label("Tissue volume, bone; fraction of body weight (L/kg)")    # Table 1 rat
+    fvol_brain <- fixed(0.0057);     label("Tissue volume, brain; fraction of body weight (L/kg)")   # Table 1 rat
+    fvol_gut <- fixed(0.027);        label("Tissue volume, gut; fraction of body weight (L/kg)")     # Table 1 rat
+    fvol_heart <- fixed(0.0033);     label("Tissue volume, heart; fraction of body weight (L/kg)")   # Table 1 rat
+    fvol_kidney <- fixed(0.0073);    label("Tissue volume, kidney; fraction of body weight (L/kg)")  # Table 1 rat
+    fvol_liver <- fixed(0.0366);     label("Tissue volume, liver; fraction of body weight (L/kg)")   # Table 1 rat
+    fvol_lung <- fixed(0.005);       label("Tissue volume, lung; fraction of body weight (L/kg)")    # Table 1 rat
+    fvol_muscle <- fixed(0.404);     label("Tissue volume, skeletal muscle; fraction of body weight (L/kg)") # Table 1 rat
+    fvol_skin <- fixed(0.190);       label("Tissue volume, skin; fraction of body weight (L/kg)")    # Table 1 rat
+    fvol_spleen <- fixed(0.002);     label("Tissue volume, spleen; fraction of body weight (L/kg)")  # Table 1 rat
+    fvol_plasma <- fixed(0.0449);    label("Plasma volume; fraction of body weight (L/kg)")          # Table 1 rat
     vt_erythrocyte <- fixed(0.0367); label("Erythrocyte volume; fraction of body weight (L/kg)")   # Table 1 rat
 
     # ---- Fractional water content (v/v of wet tissue) ----
@@ -273,18 +273,18 @@ Poulin_2002_vss_rat_pbpk <- function() {
     # Steady-state volume of distribution (Eq. 1): sum of tissue volume x
     # Pt:p over the eleven tissues, plus the erythrocyte term (Ve x E:P)
     # and the plasma term (Vp, with Pt:p plasma = 1 by definition).
-    Vss <- vt_adipose * ptp_adipose +
-      vt_bone * ptp_bone +
-      vt_brain * ptp_brain +
-      vt_gut * ptp_gut +
-      vt_heart * ptp_heart +
-      vt_kidney * ptp_kidney +
-      vt_liver * ptp_liver +
-      vt_lung * ptp_lung +
-      vt_muscle * ptp_muscle +
-      vt_skin * ptp_skin +
-      vt_spleen * ptp_spleen +
+    Vss <- fvol_adipose * ptp_adipose +
+      fvol_bone * ptp_bone +
+      fvol_brain * ptp_brain +
+      fvol_gut * ptp_gut +
+      fvol_heart * ptp_heart +
+      fvol_kidney * ptp_kidney +
+      fvol_liver * ptp_liver +
+      fvol_lung * ptp_lung +
+      fvol_muscle * ptp_muscle +
+      fvol_skin * ptp_skin +
+      fvol_spleen * ptp_spleen +
       vt_erythrocyte * ep +
-      vt_plasma
+      fvol_plasma
   })
 }

@@ -117,19 +117,19 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     # 19.00 exactly. V1 / V2 are from PK-Sim 11.2 (paper text below Eq 12).
     # ------------------------------------------------------------------
     v_lung_ml      <- fixed(1.25)   ; label("Lung volume (mL)")                          # Table 1 rat Lung Volume
-    vheart     <- fixed(0.83)   ; label("Heart volume (mL)")                         # Table 1 rat Heart Volume
+    v_heart_ml     <- fixed(0.83)   ; label("Heart volume (mL)")                         # Table 1 rat Heart Volume
     v_brain_ml     <- fixed(1.43)   ; label("Brain volume (mL)")                         # Table 1 rat Brain Volume
-    vmuscle    <- fixed(117.50) ; label("Muscle volume (mL)")                        # Table 1 rat Muscle Volume
-    vskin      <- fixed(47.50)  ; label("Skin volume (mL)")                          # Table 1 rat Skin Volume
-    vadipose1  <- fixed(2.66)   ; label("Adipose vascular sub-compartment volume V1 (mL)")      # paper text below Eq 12, 'for rats, they are 2.66 mL and 16.34 mL' (PK-Sim 11.2)
-    vadipose2  <- fixed(16.34)  ; label("Adipose extravascular sub-compartment volume V2 (mL)") # paper text below Eq 12; V1 + V2 = 19.00 = Table 1 rat Adipose Volume
+    v_muscle_ml    <- fixed(117.50) ; label("Muscle volume (mL)")                        # Table 1 rat Muscle Volume
+    v_skin_ml      <- fixed(47.50)  ; label("Skin volume (mL)")                          # Table 1 rat Skin Volume
+    v_adipose_vascular_ml  <- fixed(2.66)   ; label("Adipose vascular sub-compartment volume V1 (mL)")      # paper text below Eq 12, 'for rats, they are 2.66 mL and 16.34 mL' (PK-Sim 11.2)
+    v_adipose_extravascular_ml  <- fixed(16.34)  ; label("Adipose extravascular sub-compartment volume V2 (mL)") # paper text below Eq 12; V1 + V2 = 19.00 = Table 1 rat Adipose Volume
     v_kidney_ml    <- fixed(1.83)   ; label("Kidney volume (mL)")                        # Table 1 rat Kidney Volume
     v_spleen_ml    <- fixed(0.50)   ; label("Spleen volume (mL)")                        # Table 1 rat Spleen Volume
-    vstomach   <- fixed(1.10)   ; label("Stomach volume (mL)")                       # Table 1 rat Stomach Volume
+    v_stomach_ml   <- fixed(1.10)   ; label("Stomach volume (mL)")                       # Table 1 rat Stomach Volume
     v_liver_ml     <- fixed(9.15)   ; label("Liver volume (mL)")                         # Table 1 rat Liver Volume
-    vvenous    <- fixed(13.60)  ; label("Venous blood volume (mL)")                  # Table 1 rat Vein Volume
-    varterial  <- fixed(6.80)   ; label("Arterial blood volume (mL)")                # Table 1 rat Artery Volume
-    vintestine <- fixed(10.01)  ; label("Intestine volume (mL)")                     # Table 1 rat intestine Volume
+    v_venous_ml    <- fixed(13.60)  ; label("Venous blood volume (mL)")                  # Table 1 rat Vein Volume
+    v_arterial_ml  <- fixed(6.80)   ; label("Arterial blood volume (mL)")                # Table 1 rat Artery Volume
+    v_intestine_ml <- fixed(10.01)  ; label("Intestine volume (mL)")                     # Table 1 rat intestine Volume
     v_other_ml     <- fixed(19.50)  ; label("Rest-of-body volume (mL)")                  # Table 1 rat 'Rest of body' Volume
 
     # ------------------------------------------------------------------
@@ -142,16 +142,16 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     # = 1.99 + 1.66 + 1.13 + 7.52 = 12.30, and is reconstructed in model().
     # ------------------------------------------------------------------
     qtotal     <- fixed(83.90) ; label("Cardiac output (mL/min)")                    # Table 1 rat Lung Blood Flow (= cardiac output, Eq 8-10 Qtotal)
-    qheart     <- fixed(4.07)  ; label("Heart blood flow (mL/min)")                  # Table 1 rat Heart Blood Flow
-    qbrain     <- fixed(1.66)  ; label("Brain blood flow (mL/min)")                  # Table 1 rat Brain Blood Flow
-    qmuscle    <- fixed(8.23)  ; label("Muscle blood flow (mL/min)")                 # Table 1 rat Muscle Blood Flow
-    qadipose   <- fixed(5.82)  ; label("Adipose blood flow (mL/min)")                # Table 1 rat Adipose Blood Flow
-    qskin      <- fixed(4.82)  ; label("Skin blood flow (mL/min)")                   # Table 1 rat Skin Blood Flow
+    q_heart_ml     <- fixed(4.07)  ; label("Heart blood flow (mL/min)")                  # Table 1 rat Heart Blood Flow
+    q_brain_ml     <- fixed(1.66)  ; label("Brain blood flow (mL/min)")                  # Table 1 rat Brain Blood Flow
+    q_muscle_ml    <- fixed(8.23)  ; label("Muscle blood flow (mL/min)")                 # Table 1 rat Muscle Blood Flow
+    q_adipose_ml   <- fixed(5.82)  ; label("Adipose blood flow (mL/min)")                # Table 1 rat Adipose Blood Flow
+    q_skin_ml      <- fixed(4.82)  ; label("Skin blood flow (mL/min)")                   # Table 1 rat Skin Blood Flow
     q_kidney_ml    <- fixed(11.71) ; label("Kidney blood flow (mL/min)")                 # Table 1 rat Kidney Blood Flow
-    qspleen    <- fixed(1.66)  ; label("Spleen blood flow (mL/min)")                 # Table 1 rat Spleen Blood Flow
+    q_spleen_ml    <- fixed(1.66)  ; label("Spleen blood flow (mL/min)")                 # Table 1 rat Spleen Blood Flow
     q_stomach_ml   <- fixed(1.13)  ; label("Stomach blood flow (mL/min)")                # Table 1 rat Stomach Blood Flow
-    qhepart    <- fixed(1.99)  ; label("Hepatic artery blood flow (mL/min)")         # Table 1 rat 'Liver-art' Blood Flow (Qhep in Eq 14)
-    qintestine <- fixed(7.52)  ; label("Intestine blood flow (mL/min)")              # Table 1 rat intestine Blood Flow
+    q_hepatic_artery_ml    <- fixed(1.99)  ; label("Hepatic artery blood flow (mL/min)")         # Table 1 rat 'Liver-art' Blood Flow (Qhep in Eq 14)
+    q_intestine_ml <- fixed(7.52)  ; label("Intestine blood flow (mL/min)")              # Table 1 rat intestine Blood Flow
     q_other_ml     <- fixed(35.29) ; label("Rest-of-body blood flow (mL/min)")           # Table 1 rat 'Rest of body' Blood Flow
 
     # ------------------------------------------------------------------
@@ -168,7 +168,7 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     kp_skin      <- fixed(7.20) ; label("Skin:plasma partition coefficient (unitless)")        # Table 1 rat Skin Kt:pl
     kp_kidney    <- fixed(1.51) ; label("Kidney:plasma partition coefficient (unitless)")      # Table 1 rat Kidney Kt:pl
     kp_spleen    <- fixed(0.98) ; label("Spleen:plasma partition coefficient (unitless)")      # Table 1 rat Spleen Kt:pl
-    kpstomach   <- fixed(1.00) ; label("Stomach:plasma partition coefficient (unitless)")     # Table 1 rat Stomach Kt:pl
+    kp_stomach   <- fixed(1.00) ; label("Stomach:plasma partition coefficient (unitless)")     # Table 1 rat Stomach Kt:pl
     kp_liver     <- fixed(1.53) ; label("Liver:plasma partition coefficient (unitless)")       # Table 1 rat Liver Kt:pl
     kp_intestine <- fixed(1.00) ; label("Intestine:plasma partition coefficient (unitless)")   # Table 1 rat intestine Kt:pl
     kp_other     <- fixed(1.00) ; label("Rest-of-body:plasma partition coefficient (unitless)") # Table 1 rat 'Rest of body' Kt:pl
@@ -187,9 +187,9 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     # printed); kidney and intestine are UGT-only (Results 3.1.2 reports no
     # CYP-mediated metabolism in renal or intestinal microsomes).
     # ------------------------------------------------------------------
-    clintliver     <- fixed(3390) ; label("Unbound hepatic whole-organ intrinsic clearance (mL/min/kg)")     # Table 2 rat RLMs 'Total CL int,in vivo,u' 3390 (UGT 3380 + CYP 8.43)
-    clintkidney    <- fixed(196)  ; label("Unbound renal whole-organ intrinsic clearance (mL/min/kg)")       # Table 2 rat RKMs CL int,in vivo,u 196 (UGT only)
-    clintintestine <- fixed(17.2) ; label("Unbound intestinal whole-organ intrinsic clearance (mL/min/kg)")  # Table 2 rat RIMs CL int,in vivo,u 17.2 (UGT only)
+    clint_hepatic     <- fixed(3390) ; label("Unbound hepatic whole-organ intrinsic clearance (mL/min/kg)")     # Table 2 rat RLMs 'Total CL int,in vivo,u' 3390 (UGT 3380 + CYP 8.43)
+    clint_renal    <- fixed(196)  ; label("Unbound renal whole-organ intrinsic clearance (mL/min/kg)")       # Table 2 rat RKMs CL int,in vivo,u 196 (UGT only)
+    clint_intestine <- fixed(17.2) ; label("Unbound intestinal whole-organ intrinsic clearance (mL/min/kg)")  # Table 2 rat RIMs CL int,in vivo,u 17.2 (UGT only)
 
     # ------------------------------------------------------------------
     # Adipose permeability-surface product (mL/min).
@@ -229,32 +229,32 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     #    with dosing in mg the concentrations come out in mg/L.
     # ================================================================
     v_lung      <- v_lung_ml      * 1e-3
-    v_heart     <- vheart     * 1e-3
+    v_heart     <- v_heart_ml     * 1e-3
     v_brain     <- v_brain_ml     * 1e-3
-    v_muscle    <- vmuscle    * 1e-3
-    v_skin      <- vskin      * 1e-3
-    v_adipose1  <- vadipose1  * 1e-3
-    v_adipose2  <- vadipose2  * 1e-3
+    v_muscle    <- v_muscle_ml    * 1e-3
+    v_skin      <- v_skin_ml      * 1e-3
+    v_adipose1  <- v_adipose_vascular_ml  * 1e-3
+    v_adipose2  <- v_adipose_extravascular_ml  * 1e-3
     v_kidney    <- v_kidney_ml    * 1e-3
     v_spleen    <- v_spleen_ml    * 1e-3
-    v_stomach   <- vstomach   * 1e-3
+    v_stomach   <- v_stomach_ml   * 1e-3
     v_liver     <- v_liver_ml     * 1e-3
-    v_venous    <- vvenous    * 1e-3
-    v_arterial  <- varterial  * 1e-3
-    v_intestine <- vintestine * 1e-3
+    v_venous    <- v_venous_ml    * 1e-3
+    v_arterial  <- v_arterial_ml  * 1e-3
+    v_intestine <- v_intestine_ml * 1e-3
     v_other     <- v_other_ml     * 1e-3
 
     q_total     <- qtotal     * 1e-3
-    q_heart     <- qheart     * 1e-3
-    q_brain     <- qbrain     * 1e-3
-    q_muscle    <- qmuscle    * 1e-3
-    q_adipose   <- qadipose   * 1e-3
-    q_skin      <- qskin      * 1e-3
+    q_heart     <- q_heart_ml     * 1e-3
+    q_brain     <- q_brain_ml     * 1e-3
+    q_muscle    <- q_muscle_ml    * 1e-3
+    q_adipose   <- q_adipose_ml   * 1e-3
+    q_skin      <- q_skin_ml      * 1e-3
     q_kidney    <- q_kidney_ml    * 1e-3
-    q_spleen    <- qspleen    * 1e-3
+    q_spleen    <- q_spleen_ml    * 1e-3
     q_stomach   <- q_stomach_ml   * 1e-3
-    q_hepart    <- qhepart    * 1e-3
-    q_intestine <- qintestine * 1e-3
+    q_hepart    <- q_hepatic_artery_ml    * 1e-3
+    q_intestine <- q_intestine_ml * 1e-3
     q_other     <- q_other_ml     * 1e-3
     ps_adipose  <- ps         * 1e-3
 
@@ -297,7 +297,7 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     e_skin      <- c_skin      / (kp_skin      / bpr)
     e_other     <- c_other     / (kp_other     / bpr)
     e_spleen    <- c_spleen    / (kp_spleen    / bpr)
-    e_stomach   <- c_stomach   / (kpstomach   / bpr)
+    e_stomach   <- c_stomach   / (kp_stomach   / bpr)
     e_adipose   <- c_adipose2  / (kp_adipose   / bpr)
     e_kidney    <- c_kidney    / (kp_kidney    / bpr)
     e_intestine <- c_intestine / (kp_intestine / bpr)
@@ -312,9 +312,9 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     #    own well-stirred organ clearances (Results 3.1.3: liver 46.6,
     #    kidney 24.4, intestine 3.90 mL/min/kg for the rat).
     # ================================================================
-    elim_liver     <- clintliver     * 1e-3 * bw * fup * c_liver     / kp_liver
-    elim_kidney    <- clintkidney    * 1e-3 * bw * fup * c_kidney    / kp_kidney
-    elim_intestine <- clintintestine * 1e-3 * bw * fup * c_intestine / kp_intestine
+    elim_liver     <- clint_hepatic     * 1e-3 * bw * fup * c_liver     / kp_liver
+    elim_kidney    <- clint_renal    * 1e-3 * bw * fup * c_kidney    / kp_kidney
+    elim_intestine <- clint_intestine * 1e-3 * bw * fup * c_intestine / kp_intestine
 
     # ================================================================
     # 5. Perfusion-rate-limited, non-eliminating tissues (Equation 7).

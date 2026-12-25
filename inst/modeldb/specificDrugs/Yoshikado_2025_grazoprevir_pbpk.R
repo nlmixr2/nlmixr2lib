@@ -219,17 +219,17 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     label("Unbound fraction of grazoprevir in hepatocytes (unitless)") # Table S1A fh 0.0173, measured in plated hepatocytes
     fu_gut <- fixed(0.0197)
     label("Unbound fraction of grazoprevir in enterocytes (unitless)") # Table S1A fgut 0.0197
-    lkp_adipose <- fixed(log(0.126))
+    lpc_adipose <- fixed(log(0.126))
     label("Adipose-to-blood partition coefficient (unitless)") # Table S1A Kp,adipose 0.126
-    lkp_gut <- fixed(log(0.26))
+    lpc_gut <- fixed(log(0.26))
     label("Gut-serosa-to-blood partition coefficient (unitless)") # Table S1A Kp,gut 0.26
-    lkp_muscle <- fixed(log(0.107))
+    lpc_muscle <- fixed(log(0.107))
     label("Muscle-to-blood partition coefficient (unitless)") # Table S1A Kp,muscle 0.107
-    lkp_skin <- fixed(log(0.446))
+    lpc_skin <- fixed(log(0.446))
     label("Skin-to-blood partition coefficient (unitless)") # Table S1A Kp,skin 0.446
     sf_kp <- fixed(1)
     label("Scaling factor applied to every tissue-to-blood partition coefficient (unitless)") # Table S1A SF_Kp 1
-    cl_r <- fixed(0)
+    cl_renal <- fixed(0)
     label("Renal clearance of grazoprevir from blood (L/h)") # Table S1A CLr 0
     ra_oatp1b1_mt <- fixed(0.344)
     label("OATP1B1 activity of the c.521C variant relative to wild type (unitless)") # Table S1A RA OATP1B1_mt/wt 0.344
@@ -353,10 +353,10 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     km_pgp <- exp(lkm_pgp)
     ps_dif_ent_be <- exp(lps_dif_ent_be)
     kpuu <- exp(lkpuu)
-    kp_adipose <- exp(lkp_adipose)
-    kp_gut <- exp(lkp_gut)
-    kp_muscle <- exp(lkp_muscle)
-    kp_skin <- exp(lkp_skin)
+    pc_adipose <- exp(lpc_adipose)
+    pc_gut <- exp(lpc_gut)
+    pc_muscle <- exp(lpc_muscle)
+    pc_skin <- exp(lpc_skin)
 
     v_central <- v_central_kg * bw
     v_is_seg <- 0.2 * v_is_liver_kg * bw
@@ -411,10 +411,10 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     ps_dif_ent_eb <- ps_dif_ent_be / gamma_ent
 
     # Blood concentrations leaving the perfusion-limited tissues.
-    cb_muscle <- muscle / kp_muscle / sf_kp
-    cb_skin <- skin / kp_skin / sf_kp
-    cb_adipose <- adipose / kp_adipose / sf_kp
-    cb_serosa <- serosa / kp_gut / sf_kp
+    cb_muscle <- muscle / pc_muscle / sf_kp
+    cb_skin <- skin / pc_skin / sf_kp
+    cb_adipose <- adipose / pc_adipose / sf_kp
+    cb_serosa <- serosa / pc_gut / sf_kp
 
     # -----------------------------------------------------------------
     # 3. Hepatic transport and elimination per dispersion segment (each
@@ -467,7 +467,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     # 5. ODEs -- deposited code; the code's state name ends every line.
     # -----------------------------------------------------------------
     d/dt(central) <- 1 / v_central *
-      (q_hepatic * (is_liver5 - central) - cl_r * central -
+      (q_hepatic * (is_liver5 - central) - cl_renal * central -
         q_muscle * (central - cb_muscle) -
         q_skin * (central - cb_skin) -
         q_adipose * (central - cb_adipose)) # GZR_1
