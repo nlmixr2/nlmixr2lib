@@ -1129,13 +1129,9 @@
     "photons",
     "lesion",
     "lesions",
-    # Conidial equivalents (CE): the qPCR count of fungal genome copies
-    # expressed as equivalent conidia, the burden unit of murine invasive
-    # aspergillosis models (Lepak 2026).
-    "CE",
-    "conidial equivalent",
-    "conidial equivalents",
-    "count"
+    "count",
+    # colour change unit, the culture titre of mycoplasmas ("ccu/mL")
+    "ccu"
   )
 )
 
