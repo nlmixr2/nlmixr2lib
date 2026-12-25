@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2008 argatroban PK and aPTT Emax model ([FDA NDA 20-883 S8-014 Pharmacometrics Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020883se8-014_Argatroban_Clinpharm_PREA.pdf)) -- healthy adults and seriously ill pediatric patients with heparin-induced thrombocytopenia.
+- Add FDA 2007 valsartan pediatric sitting systolic and diastolic blood-pressure Emax dose-response models (`FDA_2007_valsartan_sbp`, `FDA_2007_valsartan_dbp`; [NDA 021283 SUPPL-24](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2007/021283Orig1s024.pdf)) -- hypertensive pediatric patients aged 6-16 years (Study CVAL489A2302).
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
