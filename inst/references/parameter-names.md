@@ -7433,7 +7433,7 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 ### lkm_pathway2, lkm_sglt2 (**canonical log-transformed Michaelis-Menten constant of a named second elimination pathway or transporter**)
 - **Type:** paper-named-param
 - **Role:** Log-transformed Michaelis constant of the pathway the name states, alongside that pathway's `lvmax`. The pathway is named rather than numbered: `lkm2` is ambiguous with the bare `km2` that the mass-action models take from a source reverse rate constant `k-2`.
-- **Source aliases:** `Km2` -- the table spelling in both models.
+- **Source aliases:** none. Both papers tabulate the constant as Km2, which is not registered as a spelling of it: the mass-action models use a bare `km2` for the reverse rate constant of their second reaction.
 - **Example models:** `Andersson_2017_nicotinicAcid_lean_rat.R` (`lkm_pathway2`, nicotinic acid elimination pathway 2), `Lu_2014_sglt_qsp.R` (`lkm_sglt2`, glucose reabsorption through SGLT2).
 
 ### lkoa (**canonical log-transformed hemodialyzer mass transfer-area coefficient**)
