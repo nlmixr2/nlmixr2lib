@@ -1,0 +1,614 @@
+---
+title: "Fosaprepitant (FDA 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fosaprepitant (FDA 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2018_fosaprepitant"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2018_fosaprepitant"))$description`
+* Regulatory review: [FDA Pediatric Clinical Pharmacology Review, Emend for Injection NDA 022023 S-017](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/261_22023S017-fosaprepitant-clinpharm-bpca.pdf) (also reprinted in the [S-017 approval package](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/022023Orig1s017.pdf))
+
+The final population PK model (Section 4.3.1.4.2, Table 44, p. 90) was
+**fitted by the sponsor (Merck)** with NONMEM 7.3 (FOCE) to aprepitant
+concentrations from four pediatric studies after oral aprepitant or IV
+fosaprepitant. The **FDA reviewer accepted it without refitting**: "the
+population PK model was acceptable for the description of aprepitant PK in
+the product label and simulations for the exposure matching of aprepitant.
+No additional model development by the reviewer was required" (p. 106). The
+exposure-response section of the review (Section 4.3.1.6, pp. 108-111) is a
+graphical exploration of complete response against aprepitant exposure with
+no fitted model, so there is nothing further to package.
+
+Fosaprepitant is a phosphorylated prodrug that is converted to aprepitant
+within about 30 minutes of the end of an IV infusion, so the model describes
+aprepitant only. The sponsor entered IV fosaprepitant doses as
+aprepitant-equivalent amounts, multiplying by the molecular-weight ratio
+534.44 / 614.4 (p. 87). **All doses into this model, and the `DOSE`
+covariate, are therefore mg of aprepitant**: convert an IV fosaprepitant dose
+before dosing `central`.
+
+The sponsor's starting point was the earlier pediatric aprepitant model from
+Studies P097, P134 and P148 that supported the approval of oral Emend in
+children (reviewed under NDA 207865 and NDA 21549 S-025, packaged separately
+as FDA_2015_aprepitant). This 2018 model adds Study P029 and the IV
+fosaprepitant data (315 rather than 147 subjects), replaces the fixed CYP3A4
+maturation function on CL with a power effect of age on V2, and adds
+formulation effects on Ka and an EDTA effect on CL; every estimate differs
+from the 2015 model, so it is a separate model.
+
+# Population
+
+Concentration-time data of aprepitant from 316 pediatric subjects in four
+studies were used (Section 4.3.1.2, p. 85); one Study P029 subject was
+excluded from the final data set because the dose was not adequately
+captured (Table 40 note, p. 86), leaving 315.
+
+* **P097 (CINV):** adolescents 12-17 years, adult 3-day oral capsule regimen
+  (125 mg Day 1, 80 mg Days 2-3).
+* **P134 (CINV):** adolescents 12-17 years, 115 mg IV fosaprepitant Day 1 and
+  80 mg oral suspension Days 2-3 (original high-EDTA IV formulation), and
+  children 6 months to 12 years receiving weight-adjusted oral suspension or
+  3 mg/kg IV fosaprepitant (Part V).
+* **P148 (PONV):** adolescents 12-17 years, 40 mg capsule single dose;
+  children 2-12 years, single weight-adjusted doses of a suspension for
+  excipients.
+* **P029 (CINV):** single-dose IV fosaprepitant dose-ranging study across all
+  pediatric age groups (reduced-EDTA formulation).
+
+| Age group | N | Age, median [range] (years) | Weight, median [range] (kg) | Female |
+|-----------|---|-----------------------------|-----------------------------|--------|
+| < 2 years | 52 | 1.17 [0.50-1.92] | 9.95 [6.80-14.3] | 46.2% |
+| 2 to < 6 years | 81 | 4.08 [2.00-5.92] | 15.4 [9.20-33.8] | 55.6% |
+| 6 to < 12 years | 96 | 9.33 [6.00-11.9] | 29.7 [15.9-68.4] | 49.0% |
+| 12 to 19 years | 87 | 14.5 [12.0-19.0] | 54.4 [32.0-104] | 39.1% |
+
+Source: Tables 40 and 41 (p. 86), which use interim Study P029 data and
+include the excluded subject. Overall, 79.7% of subjects were White, 3.8%
+Black, 5.7% Asian, 0.6% American Indian and 10.1% multi-racial or other. Sex
+and race were screened and had no clinically meaningful effect (Figures 19
+and 20; p. 45). The same information is available from
+`readModelDb("FDA_2018_fosaprepitant")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to the review. The
+table collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | `log(5.38)` L/h | Table 44, p. 90 (SE 0.363) |
+| `lvc` | `log(47.8)` L | Table 44, p. 90 (SE 4.94) |
+| `lq` | `log(35.6)` L/h | Table 44, p. 90 (SE 8.52) |
+| `lvp` | `log(37.9)` L | Table 44, p. 90 (SE 4.48) |
+| `lka` | `log(0.319)` 1/h (capsule) | Table 44, p. 90 (SE 0.118) |
+| `ltlag` | `log(0.938)` h (capsule); suspensions 0 fixed | Table 44, p. 90 (SE 0.0272) |
+| `lfdepot` | `log(0.918)` | Table 44, p. 90 (SE 0.0803) |
+| `e_wt_cl_q`, `e_wt_vc_vp` | `fixed(0.75)`, `fixed(1)` | Section 4.3.1.3, p. 87; Table 44 |
+| `e_dose_cl` | -0.253 on `(DOSE/80)` | Table 44, p. 90; p. 88 (95% CI -0.333, -0.172) |
+| `e_age_vc` | -0.205 on `(AGE/8)` | Table 44, p. 90; p. 88 (95% CI -0.288, -0.122) |
+| `e_form_aprepitant_suspension_ka` | 0.369 (Ka x exp(0.369), P134 suspension) | Table 44, p. 90; p. 88 |
+| `e_form_aprepitant_suspension_excipients_ka` | 0.821 (Ka x exp(0.821), P148 suspension) | Table 44, p. 90; p. 88 |
+| `e_form_fosaprepitant_reduced_edta_cl` | -0.295 (CL x exp(-0.295), P029) | Table 44, p. 90; p. 88 |
+| `etalcl`, `etalvc`, `etalq`, `etalvp`, `etalka`, `etalfdepot` | 0.369, 0.346, 0.521, 0.380, 1.07, 0.304 | Table 44, p. 90 (omega^2; CV% = 100 x sqrt(omega^2)) |
+| IIV on Tlag | 0 fixed (omitted) | Table 44, p. 90 |
+| `expSd` | 0.159 x log(10) = 0.366110 | Table 44, p. 90: `log10(Cobs) = log10(Cpred) + Log10ResErr`, SD 0.159 |
+| Two-compartment model, oral dose into depot, IV dose into central | ADVAN4 / TRANS4 | Section 4.3.1.3, p. 87; Table 42, p. 88 |
+| Fosaprepitant to aprepitant dose conversion | x 534.44 / 614.4 | Section 4.3.1.3, p. 87 |
+
+# Deterministic verification
+
+The review prints four typical-value predictions from the final model (p. 46):
+for 150 mg IV fosaprepitant, CL is 2.50 L/h in a 9-year-old weighing 29.7 kg
+and 4.67 L/h in a 9-year-old weighing 68.4 kg; V2 is 19.8 L for a 9-year-old
+and 21.5 L for a 6-year-old of 29.7 kg. These pin the age and dose
+normalizations and show that `DOSE` is the aprepitant-equivalent amount
+(150 x 534.44 / 614.4 = 130.5 mg): with `DOSE = 150` the predicted CL would be
+2.41 L/h. The reviewer's CL values carry no EDTA effect, that is, they
+describe the reference (original-EDTA) formulation.
+
+```{r deterministic}
+mod <- readModelDb("FDA_2018_fosaprepitant")
+mod_typ <- rxode2::zeroRe(mod)
+
+mw_ratio <- 534.44 / 614.4
+
+ev_det <- tibble::tibble(
+  id = 1:7,
+  WT = c(29.7, 68.4, 29.7, 29.7, 29.7, 29.7, 29.7),
+  AGE = c(9, 9, 6, 9, 9, 9, 9),
+  DOSE = c(150 * mw_ratio, 150 * mw_ratio, 150 * mw_ratio, 80, 80, 80, 80),
+  FORM_APREPITANT_SUSPENSION = c(0, 0, 0, 0, 1, 0, 0),
+  FORM_APREPITANT_SUSPENSION_EXCIPIENTS = c(0, 0, 0, 0, 0, 1, 0),
+  FORM_FOSAPREPITANT_REDUCED_EDTA = c(0, 0, 0, 0, 0, 0, 1),
+  cmt = c("central", "central", "central", "depot", "depot", "depot", "central")
+) |>
+  tidyr::crossing(time = c(0, 0.5, 1, 2)) |>
+  dplyr::mutate(
+    evid = dplyr::if_else(time == 0, 1L, 0L),
+    amt = dplyr::if_else(time == 0, DOSE, NA_real_),
+    cmt = dplyr::if_else(time == 0, cmt, "central")
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::select(id, time, amt, evid, cmt, dplyr::everything())
+
+det <- rxode2::rxSolve(mod_typ, events = ev_det, addlKeepsCov = FALSE) |>
+  as.data.frame()
+
+at2 <- det[det$time == 2, ]
+cl_29 <- at2$cl[at2$id == 1]
+cl_68 <- at2$cl[at2$id == 2]
+vc_9 <- at2$vc[at2$id == 1]
+vc_6 <- at2$vc[at2$id == 3]
+ka_cap <- at2$ka[at2$id == 4]
+ka_susp <- at2$ka[at2$id == 5]
+ka_exc <- at2$ka[at2$id == 6]
+edta_ratio <- at2$cl[at2$id == 7] / at2$cl[at2$id == 4]
+cc_cap_05 <- det$Cc[det$id == 4 & det$time == 0.5]
+cc_susp_05 <- det$Cc[det$id == 5 & det$time == 0.5]
+
+stopifnot(
+  abs(cl_29 - 2.50) < 0.005,
+  abs(cl_68 - 4.67) < 0.005,
+  abs(vc_9 - 19.8) < 0.05,
+  abs(vc_6 - 21.5) < 0.05,
+  abs(ka_susp / ka_cap - exp(0.369)) < 1e-6,
+  abs(ka_exc / ka_cap - exp(0.821)) < 1e-6,
+  abs(edta_ratio - exp(-0.295)) < 1e-6,
+  # capsule dose is still inside its 0.938 h lag at 0.5 h; suspension is not
+  cc_cap_05 == 0,
+  cc_susp_05 > 0
+)
+
+tibble::tibble(
+  check = c(
+    "CL, 150 mg IV, 29.7 kg, 9 years (L/h)",
+    "CL, 150 mg IV, 68.4 kg, 9 years (L/h)",
+    "V2, 29.7 kg, 9 years (L)",
+    "V2, 29.7 kg, 6 years (L)",
+    "Ka ratio, P134 suspension / capsule",
+    "Ka ratio, P148 suspension / capsule",
+    "CL ratio, reduced / original EDTA"
+  ),
+  review = c("2.50", "4.67", "19.8", "21.5", "exp(0.369) = 1.446", "exp(0.821) = 2.273", "exp(-0.295) = 0.745"),
+  model = sprintf(
+    "%.3f",
+    c(cl_29, cl_68, vc_9, vc_6, ka_susp / ka_cap, ka_exc / ka_cap, edta_ratio)
+  )
+) |>
+  dplyr::rename(
+    "Check" = check,
+    "Review (p. 46 / Table 44)" = review,
+    "Model" = model
+  ) |>
+  knitr::kable(caption = "Typical-value predictions against the review's worked examples (p. 46) and Table 44 effects.")
+```
+
+# Virtual cohorts
+
+Subject-level data are not public. Virtual subjects are drawn per age group
+from Table 40 (p. 86): age uniform over the group's range and body weight
+log-normal around the group mean and CV, truncated to the group's range. Two
+sets of simulations are built, 200 subjects per arm:
+
+1. **Single IV dose (Tables 20 and 21, p. 36).** Children 2 to < 6 and 6 to
+   < 12 years receive 3, 3.5 or 4 mg/kg IV fosaprepitant over 60 minutes,
+   with the to-be-marketed reduced-EDTA formulation
+   (`FORM_FOSAPREPITANT_REDUCED_EDTA = 1`). The typical-value AUCinf of the
+   6 to < 12 year group at 3 mg/kg is about 36,500 ng*h/mL with the EDTA
+   effect and 49,000 without it, against the review's simulated 36,981, so
+   the sponsor's simulations used the reduced-EDTA formulation.
+2. **Three-day regimens (Table 3, p. 9).** Every age group receives oral
+   aprepitant on Days 1-3 (PO/PO/PO: 125/80/80 mg capsules for adolescents,
+   3/2/2 mg/kg suspension, maximum 125/80/80 mg, below 12 years) or IV
+   fosaprepitant on Day 1 followed by oral aprepitant on Days 2-3 (IV/PO/PO:
+   115 mg over 30 minutes for adolescents, 3 mg/kg over 60 minutes with a
+   115 mg maximum below 12 years, as in Table 6, p. 15). The reduced-EDTA
+   indicator is 1 during Day 1 only (see Assumptions and deviations).
+
+Each record carries the covariates of the dose that opened its interval
+(doses sorted first, then filled down), and every solve passes
+`addlKeepsCov = FALSE`, because CL depends on the per-administration `DOSE`
+and the capsule dose is lagged.
+
+```{r cohort}
+set.seed(20180403)
+
+age_bands <- tibble::tribble(
+  ~band, ~age_min, ~age_max, ~wt_mean, ~wt_cv, ~wt_min, ~wt_max,
+  "6 months to < 2 years", 0.5, 1.99, 9.94, 0.181, 6.80, 14.3,
+  "2 to < 6 years", 2.0, 5.99, 15.8, 0.230, 9.20, 33.8,
+  "6 to < 12 years", 6.0, 11.99, 32.0, 0.318, 15.9, 68.4,
+  "Adolescents", 12.0, 17.99, 55.3, 0.264, 32.0, 104
+)
+
+draw_subjects <- function(band_row, n) {
+  sdlog <- sqrt(log(1 + band_row$wt_cv^2))
+  meanlog <- log(band_row$wt_mean) - sdlog^2 / 2
+  wt <- numeric(0)
+  while (length(wt) < n) {
+    w <- stats::rlnorm(2 * n, meanlog, sdlog)
+    wt <- c(wt, w[w >= band_row$wt_min & w <= band_row$wt_max])
+  }
+  tibble::tibble(
+    AGE = stats::runif(n, band_row$age_min, band_row$age_max),
+    WT = wt[seq_len(n)]
+  )
+}
+
+n_arm <- 200L
+
+# Set 1: single IV dose, Tables 20 and 21
+iv_times <- sort(unique(c(0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48, 60, 72, 96, 120)))
+iv_arms <- tidyr::crossing(
+  band = c("2 to < 6 years", "6 to < 12 years"),
+  mgkg = c(3, 3.5, 4)
+)
+```
+
+```{r cohort-build}
+# Doses are aprepitant-equivalent (IV fosaprepitant mg x 534.44 / 614.4); every
+# record carries the DOSE of the administration that opened its interval.
+build_arm <- function(subj, dose_table, obs_times) {
+  dose_rows <- dose_table |>
+    dplyr::inner_join(subj, by = "id") |>
+    dplyr::mutate(evid = 1L, rate = ifelse(dur > 0, amt / dur, 0), DOSE = amt)
+  obs_rows <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, rate = NA_real_, cmt = "central", DOSE = NA_real_)
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::group_by(id) |>
+    tidyr::fill(DOSE, .direction = "down") |>
+    dplyr::ungroup() |>
+    dplyr::select(id, time, amt, rate, evid, cmt, dplyr::everything(), -dur)
+}
+
+id_next <- 0L
+ev_iv <- vector("list", nrow(iv_arms))
+for (i in seq_len(nrow(iv_arms))) {
+  b <- age_bands[age_bands$band == iv_arms$band[i], ]
+  subj <- draw_subjects(b, n_arm) |>
+    dplyr::mutate(
+      id = id_next + seq_len(n_arm),
+      band = iv_arms$band[i],
+      treatment = sprintf("%s, %s mg/kg", iv_arms$band[i], iv_arms$mgkg[i]),
+      FORM_APREPITANT_SUSPENSION = 0,
+      FORM_APREPITANT_SUSPENSION_EXCIPIENTS = 0,
+      FORM_FOSAPREPITANT_REDUCED_EDTA = 1
+    )
+  dose_table <- subj |>
+    dplyr::transmute(id, time = 0, cmt = "central", dur = 1, amt = iv_arms$mgkg[i] * WT * mw_ratio)
+  ev_iv[[i]] <- build_arm(subj, dose_table, iv_times)
+  id_next <- id_next + n_arm
+}
+ev_iv <- dplyr::bind_rows(ev_iv)
+
+# Set 2: three-day regimens, Table 3
+d3_times <- sort(unique(c(
+  seq(0, 24, by = 0.5), seq(24, 48, by = 1), seq(48, 72, by = 1), 0.25, 0.75
+)))
+ev_3d <- list()
+for (b_i in seq_len(nrow(age_bands))) {
+  b <- age_bands[b_i, ]
+  adolescent <- b$band == "Adolescents"
+  for (reg in c("PO/PO/PO", "IV/PO/PO")) {
+    subj <- draw_subjects(b, n_arm) |>
+      dplyr::mutate(
+        id = id_next + seq_len(n_arm),
+        band = b$band,
+        regimen = reg,
+        treatment = paste(b$band, reg),
+        FORM_APREPITANT_SUSPENSION = as.numeric(!adolescent),
+        FORM_APREPITANT_SUSPENSION_EXCIPIENTS = 0,
+        FORM_FOSAPREPITANT_REDUCED_EDTA = 0
+      )
+    po_d1 <- if (adolescent) rep(125, n_arm) else pmin(125, 3 * subj$WT)
+    po_d23 <- if (adolescent) rep(80, n_arm) else pmin(80, 2 * subj$WT)
+    iv_d1 <- if (adolescent) rep(115, n_arm) else pmin(115, 3 * subj$WT)
+    iv_dur <- if (adolescent) 0.5 else 1
+    day1 <- if (reg == "PO/PO/PO") {
+      tibble::tibble(id = subj$id, time = 0, cmt = "depot", dur = 0, amt = po_d1)
+    } else {
+      tibble::tibble(id = subj$id, time = 0, cmt = "central", dur = iv_dur, amt = iv_d1 * mw_ratio)
+    }
+    dose_table <- dplyr::bind_rows(
+      day1,
+      tibble::tibble(id = subj$id, time = 24, cmt = "depot", dur = 0, amt = po_d23),
+      tibble::tibble(id = subj$id, time = 48, cmt = "depot", dur = 0, amt = po_d23)
+    )
+    ev_3d[[length(ev_3d) + 1L]] <- build_arm(subj, dose_table, d3_times)
+    id_next <- id_next + n_arm
+  }
+}
+# The reduced-EDTA effect is carried on the IV day only (see Assumptions)
+ev_3d <- dplyr::bind_rows(ev_3d) |>
+  dplyr::mutate(
+    FORM_FOSAPREPITANT_REDUCED_EDTA = as.numeric(regimen == "IV/PO/PO" & time < 24)
+  )
+
+stopifnot(
+  !anyDuplicated(c(unique(ev_iv$id), unique(ev_3d$id))),
+  !anyNA(ev_iv$DOSE), !anyNA(ev_3d$DOSE)
+)
+```
+
+# Simulation
+
+```{r simulate}
+keep_cols <- c("treatment", "band", "WT", "AGE")
+sim_iv <- rxode2::rxSolve(
+  mod,
+  events = ev_iv,
+  keep = keep_cols,
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+sim_3d <- rxode2::rxSolve(
+  mod,
+  events = ev_3d,
+  keep = c(keep_cols, "regimen"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_iv$Cc), !anyNA(sim_3d$Cc))
+# The ODE solver can undershoot zero by < 1e-6 ng/mL far into the terminal
+# phase of fast-clearing subjects; anything larger would be a real defect.
+stopifnot(min(sim_iv$Cc) > -1e-6, min(sim_3d$Cc) > -1e-6)
+sim_iv$Cc <- pmax(sim_iv$Cc, 0)
+sim_3d$Cc <- pmax(sim_3d$Cc, 0)
+```
+
+## Concentration-time profiles of the three-day regimens
+
+Compare with Figure 24 (p. 107), which shows the sponsor's simulated
+exposures for the three-day regimens.
+
+```{r profiles, fig.height = 6}
+sim_3d |>
+  dplyr::group_by(band, regimen, time) |>
+  dplyr::summarise(
+    p05 = stats::quantile(Cc, 0.05),
+    p50 = stats::median(Cc),
+    p95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(band = factor(band, levels = age_bands$band)) |>
+  ggplot(aes(time, p50, colour = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  facet_wrap(~band) +
+  labs(
+    x = "Time after first dose (h)",
+    y = "Aprepitant concentration (ng/mL)",
+    colour = NULL,
+    fill = NULL,
+    caption = "Median and 90% prediction interval, 200 virtual subjects per arm."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+```{r pknca-iv}
+conc_iv <- sim_iv |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_iv <- ev_iv |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment) |>
+  dplyr::mutate(duration = 1)
+
+nca_iv <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_iv, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_iv, amt ~ time | treatment + id, duration = "duration", route = "intravascular", doseu = "mg"),
+  intervals = data.frame(
+    start = c(0, 0),
+    end = c(24, Inf),
+    auclast = c(TRUE, FALSE),
+    cmax = c(TRUE, FALSE),
+    aucinf.obs = c(FALSE, TRUE)
+  )
+))
+```
+
+```{r pknca-3d}
+conc_3d <- sim_3d |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_3d <- ev_3d |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_3d <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_3d, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_3d, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(
+    start = c(0, 24, 48),
+    end = c(24, 48, 72),
+    auclast = TRUE,
+    cmax = TRUE
+  )
+))
+```
+
+## Single IV dose against Tables 20 and 21
+
+The review's values are geometric means of the sponsor's simulations, so the
+simulated values below are geometric means too.
+
+```{r compare-iv}
+geo_mean <- function(x) exp(mean(log(x)))
+
+ref_iv <- tibble::tribble(
+  ~treatment, ~auclast, ~cmax, ~aucinf.obs,
+  "2 to < 6 years, 3 mg/kg", 20249, 2301.3, 26436,
+  "2 to < 6 years, 3.5 mg/kg", 24190, 2690.5, 32069,
+  "2 to < 6 years, 4 mg/kg", 28205, 3080.2, 37909,
+  "6 to < 12 years, 3 mg/kg", 25446, 2684.8, 36981,
+  "6 to < 12 years, 3.5 mg/kg", 30301, 3137.9, 44860,
+  "6 to < 12 years, 4 mg/kg", 35235, 3591.4, 53031
+)
+
+sim_iv_gm <- as.data.frame(nca_iv$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "aucinf.obs")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(PPORRES = geo_mean(PPORRES), .groups = "drop")
+
+cmp_iv <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_iv_gm,
+  reference = ref_iv,
+  by = "treatment",
+  params = c("auclast", "cmax", "aucinf.obs"),
+  units = c(auclast = "ng*h/mL", cmax = "ng/mL", aucinf.obs = "ng*h/mL")
+)
+knitr::kable(
+  cmp_iv,
+  caption = "Geometric means after a single 60-minute IV fosaprepitant infusion (reduced EDTA), 200 virtual subjects per arm, against the review's simulated geometric means (Table 20 and Table 21, p. 36). AUC0-24 is the 0-24 h `auclast`."
+)
+
+pct_iv <- sim_iv_gm |>
+  dplyr::inner_join(
+    tidyr::pivot_longer(ref_iv, -treatment, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct = 100 * (PPORRES - ref) / ref)
+
+stopifnot(
+  abs(stats::median(pct_iv$pct)) < 10,
+  stats::quantile(abs(pct_iv$pct), 0.9) < 20
+)
+```
+
+## Three-day regimens against Table 3
+
+```{r compare-3d}
+ref_3d <- tibble::tribble(
+  ~band, ~regimen, ~day, ~auclast, ~cmax,
+  "Adolescents", "PO/PO/PO", 1, 17958, 1152.8,
+  "Adolescents", "PO/PO/PO", 2, 17491, 1097.1,
+  "Adolescents", "PO/PO/PO", 3, 16833, 1055.9,
+  "Adolescents", "IV/PO/PO", 1, 20938, 2424.5,
+  "Adolescents", "IV/PO/PO", 2, 16820, 1061.1,
+  "Adolescents", "IV/PO/PO", 3, 16508, 1036.1,
+  "6 to < 12 years", "PO/PO/PO", 1, 21354, 1489.2,
+  "6 to < 12 years", "PO/PO/PO", 2, 18832, 1343.7,
+  "6 to < 12 years", "PO/PO/PO", 3, 18140, 1291.9,
+  "6 to < 12 years", "IV/PO/PO", 1, 25659, 2699.3,
+  "6 to < 12 years", "IV/PO/PO", 2, 19604, 1403.9,
+  "6 to < 12 years", "IV/PO/PO", 3, 18260, 1299.7,
+  "2 to < 6 years", "PO/PO/PO", 1, 16398, 1230.9,
+  "2 to < 6 years", "PO/PO/PO", 2, 13297, 1034.9,
+  "2 to < 6 years", "PO/PO/PO", 3, 12710, 987.39,
+  "2 to < 6 years", "IV/PO/PO", 1, 20196, 2287.3,
+  "2 to < 6 years", "IV/PO/PO", 2, 13707, 1070.8,
+  "2 to < 6 years", "IV/PO/PO", 3, 12724, 988.1,
+  "6 months to < 2 years", "PO/PO/PO", 1, 13431, 1023.2,
+  "6 months to < 2 years", "PO/PO/PO", 2, 10611, 842.31,
+  "6 months to < 2 years", "PO/PO/PO", 3, 10120, 801.92,
+  "6 months to < 2 years", "IV/PO/PO", 1, 16616, 1864.4,
+  "6 months to < 2 years", "IV/PO/PO", 2, 10915, 870.12,
+  "6 months to < 2 years", "IV/PO/PO", 3, 10125, 802.06
+) |>
+  dplyr::mutate(treatment = sprintf("%s %s, Day %d", band, regimen, day)) |>
+  dplyr::select(treatment, auclast, cmax)
+
+sim_3d_gm <- as.data.frame(nca_3d$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax")) |>
+  dplyr::mutate(treatment = sprintf("%s, Day %d", treatment, as.integer(start / 24) + 1L)) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(PPORRES = geo_mean(PPORRES), .groups = "drop")
+
+cmp_3d <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_3d_gm,
+  reference = ref_3d,
+  by = "treatment",
+  params = c("auclast", "cmax"),
+  units = c(auclast = "ng*h/mL", cmax = "ng/mL")
+)
+knitr::kable(
+  cmp_3d,
+  caption = "Geometric means per 24-hour dosing interval, 200 virtual subjects per arm, against the review's simulated geometric means (Table 3, p. 9). AUC is AUC0-24 of each day."
+)
+
+pct_3d <- sim_3d_gm |>
+  dplyr::inner_join(
+    tidyr::pivot_longer(ref_3d, -treatment, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct = 100 * (PPORRES - ref) / ref)
+
+stopifnot(
+  abs(stats::median(pct_3d$pct)) < 10,
+  stats::quantile(abs(pct_3d$pct), 0.9) < 25
+)
+```
+
+The single-dose IV arms agree with Tables 20 and 21 within about 10%, and
+the three-day regimens with Table 3 within about 10% except the oral
+(PO/PO/PO) arm of the 6 to < 12 year group, which is about 15% lower on every
+day. The IV/PO/PO arm of the same virtual cohort agrees within 10%, so the gap
+is specific to the oral weight-based doses; the review does not describe the
+sponsor's virtual population (body weights, the 125/80 mg caps), which is the
+likely source.
+
+# Assumptions and deviations
+
+* **Doses are aprepitant-equivalent.** The model's amounts and its `DOSE`
+  covariate are mg of aprepitant. IV fosaprepitant doses are multiplied by
+  534.44 / 614.4 before dosing `central`, as in the sponsor's control files
+  (p. 87). The reviewer's CL example (p. 46) reproduces only with this
+  conversion applied to `DOSE`.
+* **Formulation indicators.** The capsule (both suspension indicators 0) is
+  the reference for Ka and carries the 0.938 h lag; the Study P134 suspension
+  and the Study P148 suspension for excipients have zero lag and the Ka shifts
+  of Table 44. Table 44 labels the zero lag "Tlag - Suspension"; it is
+  applied to both suspensions, as the Ka effects are.
+* **EDTA effect.** The reduced-EDTA effect on CL was estimated from Study
+  P029, in which every subject received a single IV dose, so the data cannot
+  say whether it persists after the IV dosing day. In the sponsor's three-day
+  simulations (Table 3) the IV/PO/PO and PO/PO/PO regimens give the same
+  exposure on Days 2 and 3 while the Day 1 IV exposure needs the effect, which
+  is what a per-record indicator set only during the IV day produces; carrying
+  it through Days 2-3 over-predicts those days by 10-30%. The IV/PO/PO
+  simulations here therefore set `FORM_FOSAPREPITANT_REDUCED_EDTA = 1` from 0
+  to 24 h and 0 afterwards. The FDA reviewer judged the EDTA effect on
+  exposure negligible (p. 47); the reviewer's CL values on p. 46 describe the
+  original formulation.
+* **Residual error.** `log10(Cobs) = log10(Cpred) + Log10ResErr` with SD 0.159
+  (Table 44) is encoded as `Cc ~ lnorm(expSd)` with
+  `expSd = 0.159 * log(10)`. Table 44 prints no SE for this term.
+* **IIV on Tlag** is fixed to 0 in Table 44 and is left out of `ini()`.
+* **Simulation designs.** The review does not describe the sponsor's
+  simulated populations. The virtual cohorts above are drawn from the Table 40
+  summary statistics without an age-weight correlation; weight-based IV doses
+  in Tables 20 and 21 are not capped at 150 mg; Table 3 regimens follow
+  Table 6 (p. 15), with capsules for adolescents and the P134 suspension below
+  12 years. The comparison therefore tests centre and spread, not the exact
+  values.
+* **Not packaged.** The structural (base) model of Table 43 (p. 89) is an
+  intermediate step of the covariate search, and the exposure-response
+  analysis of Study P029 (Section 4.3.1.6) is graphical only.
+* **Redactions.** Redacted `(b) (4)` and `(b) (6)` passages in the review
+  (the sponsor's initially proposed three-day regimen, p. 38, and a subject
+  identifier) do not affect any model parameter and were left missing.

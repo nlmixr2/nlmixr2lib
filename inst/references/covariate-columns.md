@@ -23959,6 +23959,28 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Sahasrabudhe_2026_ceftibuten_avibactam.R` and `Sahasrabudhe_2026_ceftibuten_avibactam_crcl.R` (raises the avibactam transit rate constant 3.4-fold / 3.0-fold and relative bioavailability by 38% / 32%; founding examples).
 - **Notes:** Member of the auto-approved `FORM_<drug>_<formulation>` family. The suspension was used only in the single-agent study C4691002, so it is confounded with `CONMED_CEFTIBUTEN = 0`.
 
+### FORM_APREPITANT_SUSPENSION, FORM_APREPITANT_SUSPENSION_EXCIPIENTS (**canonical for the Study P134 and Study P148 aprepitant oral suspension indicators**)
+- **Description:** Aprepitant oral formulation indicators against the oral capsule reference. `FORM_APREPITANT_SUSPENSION` = 1 for the aprepitant oral suspension as used in Merck pediatric Study P134 (CINV); `FORM_APREPITANT_SUSPENSION_EXCIPIENTS` = 1 for the 'suspension for excipients' used in Study P148 (PONV, children 2-12 years). Mutually exclusive; both 0 on an oral dose selects the capsule (Studies P097 and P148 adolescents). Per-dose-record indicators; they have no effect on IV fosaprepitant doses into the central compartment.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 for both (oral capsule).
+- **Source aliases:**
+  - `Form_Ka (suspension, study 134)` / `Form_Ka (Excipients, study 148)` -- FDA NDA 022023 S-017 pediatric review Table 44 row labels for the two log-scale Ka shifts. The source dataset column name is not published.
+- **Example models:** `FDA_2018_fosaprepitant.R` (founding example; Ka multiplied by exp(0.369) for the P134 suspension and exp(0.821) for the P148 suspension, and zero absorption lag for both, against the capsule's Ka 0.319 1/h and lag 0.938 h; Table 44).
+- **Notes:** Members of the `FORM_<drug>_<formulation>` family. Distinct from the general `FORM_SUSPENSION`, which means an extemporaneously compounded suspension. The two suspension products differ only in their estimated Ka shifts; a later aprepitant suspension with its own estimate registers its own sibling.
+
+### FORM_FOSAPREPITANT_REDUCED_EDTA (**canonical for the reduced-EDTA IV fosaprepitant formulation indicator**)
+- **Description:** 1 = subject received the reduced-EDTA IV fosaprepitant formulation (5.4 mg edetate disodium per 150 mg vial, approved for adults under NDA 022023 S-014 and used in pediatric Study P029), 0 = the original high-EDTA formulation (18.8 mg edetate disodium per 150 mg vial, Study P134) or oral aprepitant only.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (original high-EDTA IV formulation, or no IV fosaprepitant).
+- **Source aliases:**
+  - `EDTA_CL (study 029)` -- FDA NDA 022023 S-017 pediatric review Table 44 row label ('CL = CL x exp(EDTA_CL for low - P029)'). The source dataset column name is not published.
+- **Example models:** `FDA_2018_fosaprepitant.R` (founding example; aprepitant clearance multiplied by exp(-0.295), Table 44).
+- **Notes:** Member of the `FORM_<drug>_<formulation>` family. The sponsor estimated the effect at study level (Study P029 against all other studies), so it is confounded with Study P029. Every P029 subject received a single IV dose, so whether the effect persists after the IV dosing day is not identifiable; the sponsor's three-day simulations (review Table 3) match a per-record indicator set during the IV day only. The FDA reviewer judged the formulation effect on exposure negligible (review p. 47).
+
 ### FORM_CLESACOSTAT_TABLETB (**canonical for the clesacostat tablet formulation B indicator**)
 - **Description:** 1 = clesacostat tablet formulation B (alone or with the ervogastat IR tablet), 0 = tablet formulation A.
 - **Units:** (binary)
