@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Elbadawy 2015 diclofenac and sulfamonomethoxine ([doi:10.1292/jvms.14-0261](https://doi.org/10.1292/jvms.14-0261)) -- healthy male Shiba goats (IV and oral).
+- Add Xiao 2015 cefquinome PK/PD ([doi:10.1186/s12917-015-0343-7](https://doi.org/10.1186/s12917-015-0343-7)) -- pigs (serum PK) with an in vitro %T>MIC model against *Haemophilus parasuis*.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
