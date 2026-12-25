@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sang 2015 enrofloxacin ([doi:10.3389/fvets.2015.00080](https://doi.org/10.3389/fvets.2015.00080)) -- healthy and *E. coli*-infected broiler chickens (intestinal-content PK and ex vivo PK/PD index).
+- Add Zhou 2015 cefquinome PK/PD against *Staphylococcus aureus* catheter biofilm ([doi:10.3389/fmicb.2015.01513](https://doi.org/10.3389/fmicb.2015.01513)) -- mouse model, four isolates (MSSA and MRSA), planktonic and biofilm.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
