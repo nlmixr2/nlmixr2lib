@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Rorick-Kehn 2014 aticaprant (LY2456302) pupillometry exposure-response models ([doi:10.1093/ijnp/pyu036](https://doi.org/10.1093/ijnp/pyu036)) -- healthy adults (MaxCPD ratio and pupil AUEC against plasma AUC) and male Sprague-Dawley rats (MaxCPD ratio against brain concentration).
+- Add Ahmad 2015 cefquinome ([doi:10.3389/fmicb.2015.00588](https://doi.org/10.3389/fmicb.2015.00588)) -- calves given cefquinome intravenously, with mechanism-based and AUC24h/MIC PK/PD models against *Staphylococcus aureus*.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
