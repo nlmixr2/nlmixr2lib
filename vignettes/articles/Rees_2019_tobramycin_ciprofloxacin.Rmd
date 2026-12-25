@@ -1,0 +1,606 @@
+---
+title: "Tobramycin + ciprofloxacin against hypermutable Pseudomonas aeruginosa (Rees 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tobramycin + ciprofloxacin against hypermutable Pseudomonas aeruginosa (Rees 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 6.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Article: <https://doi.org/10.3390/pharmaceutics11090470>
+* Supplement (Figures S1-S2, Table S1): <https://www.mdpi.com/1999-4923/11/9/470/s1>
+
+```{r citations}
+stems <- c(
+  PAO1    = "Rees_2019_tobramycin_ciprofloxacin_PAO1",
+  PAOmutS = "Rees_2019_tobramycin_ciprofloxacin_PAOmutS",
+  CW19    = "Rees_2019_tobramycin_ciprofloxacin_CW19",
+  CW44    = "Rees_2019_tobramycin_ciprofloxacin_CW44"
+)
+mods <- lapply(stems, function(nm) rxode2::rxode(readModelDb(nm)))
+cat(mods$PAO1$reference, sep = "\n")
+```
+
+Rees et al. (2019) evaluate tobramycin and ciprofloxacin alone and in combination
+in 48-h static-concentration time-kill (SCTK) experiments against four
+*Pseudomonas aeruginosa* strains: the non-hypermutable wild-type reference strain
+PAO1, its isogenic hypermutable knockout PAOdelta-mutS, and two clinical
+hypermutable cystic fibrosis isolates (mucoid CW19 and nonmucoid CW44). They
+fit a three-subpopulation, two-state life-cycle mechanism-based pharmacodynamic
+model (MBM) independently to each strain in S-ADAPT (version 1.57, importance
+sampling `pmethod = 4`), incorporating both subpopulation synergy and
+mechanistic synergy (tobramycin lowering the effective ciprofloxacin KC50 of the
+tobramycin-intermediate / ciprofloxacin-resistant subpopulation).
+
+Following the authors' strain-by-strain fitting design (every parameter in Table
+2 is strain-specific, PAO1 uniquely requires a Hill coefficient on tobramycin,
+and PAOdelta-mutS uniquely requires three subpopulation-specific `KC50,TOB`
+values), the paper is packaged as **four sibling model files** linked to this
+single validation article:
+
+* `Rees_2019_tobramycin_ciprofloxacin_PAO1` -- non-hypermutable wild-type PAO1
+* `Rees_2019_tobramycin_ciprofloxacin_PAOmutS` -- hypermutable PAOdelta-mutS
+* `Rees_2019_tobramycin_ciprofloxacin_CW19` -- clinical hypermutable mucoid CW19
+* `Rees_2019_tobramycin_ciprofloxacin_CW44` -- clinical hypermutable nonmucoid CW44
+
+This is **not** a population PK model: tobramycin and ciprofloxacin are held at
+static experimental broth concentrations over 48 h (`d/dt(ctob) <- 0`,
+`d/dt(ccip) <- 0`), with no systemic absorption or elimination profile. Because
+there is no PK concentration-time curve to integrate for NCA, PKNCA validation
+does not apply; the mechanistic checks below (dimensional analysis, steady-state
+carrying-capacity hold, perturbation recovery, mechanistic synergy fold-change,
+and Figure 4 time-kill replication) replace it.
+
+# Population (biological context)
+
+All four strains were evaluated in 48-h SCTK experiments in 15 mL of
+cation-adjusted Mueller-Hinton broth (CAMHB; 25 mg/L Ca2+, 12.5 mg/L Mg2+) at a
+targeted high inoculum of ~10^7.5 CFU/mL (Section 2.2). Baseline MIC values from
+Table 1 are:
+
+* **PAO1** (non-hypermutable wild-type reference strain): tobramycin 0.5 mg/L,
+  ciprofloxacin 0.125 mg/L (CLSI agar dilution).
+* **PAOdelta-mutS** (isogenic hypermutable *mutS* knockout of PAO1): tobramycin
+  0.5 mg/L, ciprofloxacin 0.125 mg/L (CLSI agar dilution).
+* **CW19** (clinical hypermutable mucoid cystic fibrosis respiratory isolate):
+  tobramycin 1 mg/L, ciprofloxacin 0.5 mg/L (Etest).
+* **CW44** (clinical hypermutable nonmucoid cystic fibrosis respiratory
+  isolate): tobramycin 1 mg/L, ciprofloxacin 0.19 mg/L (Etest).
+
+Combination studies tested tobramycin (1, 4, and 8 mg/L) and ciprofloxacin
+(0.125, 1, and 4 mg/L) alone and in all nine combinations, alongside an
+antibiotic-free growth control (16 profiles per strain). Viable counts were
+collected at 0 (5 min prior to dosing), 1.5, 3, 6, 24, 29, and 48 h on
+drug-free agar (limit of counting 1.0 log10 CFU/mL) and at 24 and 48 h on
+antibiotic-containing agar (limit of counting 0.7 log10 CFU/mL; counts with no
+detectable colonies plotted at 0 log10 CFU/mL). Selective agar concentrations
+were 2.5 mg/L tobramycin and 0.625 mg/L ciprofloxacin for PAO1 and
+PAOdelta-mutS, 5 mg/L tobramycin and 2.5 mg/L ciprofloxacin for CW19, and
+2.5 mg/L tobramycin and 5 mg/L ciprofloxacin for CW44 (Section 2.3).
+
+The same metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Rees_2019_tobramycin_ciprofloxacin_PAO1"))$population`
+(and identically for the `_PAOmutS`, `_CW19`, and `_CW44` siblings).
+
+# Source trace
+
+Every `ini()` line in each of the four model files carries a trailing comment
+pointing to its source location in Rees 2019. The table below summarises all
+parameters and equations across the four strains.
+
+| Parameter / equation | PAO1 | PAOdelta-mutS | CW19 | CW44 | Source location |
+|---|---|---|---|---|---|
+| `log10cfu0` (log10 CFU/mL) | 7.09 | 7.62 | 7.87 | 7.26 | Table 2, `Log10 CFU0` |
+| `log10cfumax` (log10 CFU/mL) | 9.33 | 9.01 | 9.00 | 8.94 | Table 2, `Log10 CFUmax` |
+| `lk21` (1/h) | `fixed(log(50))` | `fixed(log(50))` | `fixed(log(50))` | `fixed(log(50))` | Section 2.4.1 prose (`k21` set to 50 h^-1) |
+| `mgt_ss` (min; shared with IR) | 50.9 | 55.9 | 115 | 124 | Table 2, `1/k12,SS` and `1/k12,IR` (footnote 1) |
+| `mgt_ri` (min) | 340 | 254 | 327 | 141 | Table 2, `1/k12,RI` |
+| `log10mf_tob` (unitless) | -3.68 | -3.93 | -3.3 | -4.81 | Table 2, `Log10 MFTOB` (seeds `RI1(0)`) |
+| `log10mf_cip` (unitless) | -7.68 | -8.39 | -5.79 | -7.47 | Table 2, `Log10 MFCIP` (seeds `IR1(0)`) |
+| `kmax_tob_ss` (1/h) | 12.2 | 10.8 | 5.18 | 3.26 | Table 2, `Kmax,SS,TOB` |
+| `kmax_tob_ri` (1/h) | 0.251 | 0.305 | 0.354 | 0.60 | Table 2, `Kmax,RI,TOB` |
+| `kmax_tob_ir` (1/h) | 1.17 | 0.367 | 0.690 | 5.02 | Table 2, `Kmax,IR,TOB` |
+| `kc50_tob` (mg/L, shared) | 3.68 | -- | 53.4 | 18.5 | Table 2, `KC50,TOB` |
+| `kc50_ss_tob` / `kc50_ri_tob` / `kc50_ir_tob` (mg/L) | -- | 2.11 / 7.33 / 4.50 | -- | -- | Table 2, `KC50,TOB` (footnotes 2, 3, 4) |
+| `hill_tob` (unitless) | 0.790 | -- (1 implicit) | -- (1 implicit) | -- (1 implicit) | Table 2, `HILLTOB` (footnote 5, PAO1 only) |
+| `kmax_cip_ss` (1/h) | 16.4 | 17.1 | 2.43 | 5.11 | Table 2, `Kmax,SS,CIP` |
+| `kmax_cip_ri` (1/h) | 0.392 | 0.307 | 0.730 | 1.14 | Table 2, `Kmax,RI,CIP` |
+| `kmax_cip_ir` (1/h) | 1.83 | 0.812 | 0.562 | 0.226 | Table 2, `Kmax,IR,CIP` |
+| `kc50_cip` (mg/L, shared) | 1.29 | 1.09 | 7.07 | 8.30 | Table 2, `KC50,CIP` |
+| `imax_syn` (unitless) | `fixed(1)` | `fixed(1)` | `fixed(1)` | `fixed(1)` | Table 2, `Imax,SYN` (fixed; footnote 6) |
+| `ic50_syn` (mg/L) | 2.16 | 1.10 | 2.01 | 1.74 | Table 2, `IC50,SYN` |
+| `addSd` (log10 CFU/mL) | 0.303 | 0.383 | 0.296 | 0.273 | Table 2, `SDCFU` (total population) |
+| `CFUall` sum of 6 states | n/a | n/a | n/a | n/a | Equation (1), Section 2.4.1 |
+| Two-state life-cycle ODEs + killing | n/a | n/a | n/a | n/a | Equations (2)-(3), Section 2.4.1; Figure 1 |
+| `PLAT = 1 - CFUall / (CFUall + CFUmax)` | n/a | n/a | n/a | n/a | Section 2.4.1 prose |
+| `SYN = 1 - Imax,SYN * CTOB / (CTOB + IC50,SYN)` | n/a | n/a | n/a | n/a | Equation (4), Section 2.4.2; Figure 1; Table 2 fn 6 |
+| Initial conditions (state 1 only, `SS = total - RI - IR`) | n/a | n/a | n/a | n/a | Section 2.4.4 prose |
+
+## Units (dimensional analysis)
+
+| Symbol | Role | Units |
+|---|---|---|
+| `bact_susceptible_susceptible1/2`, `bact_resistant_intermediate1/2`, `bact_intermediate_resistant1/2` | Bacterial subpopulation states | CFU/mL |
+| `CFUall`, `CFUri`, `CFUir`, `cfu0`, `cfumax` | Bacterial densities | CFU/mL |
+| `ctob`, `ccip`, `kc50_*`, `ic50_syn` | Antibiotic concentrations | mg/L |
+| `mgt_ss`, `mgt_ri` | Mean generation times | min |
+| `k21`, `k12ss`, `k12ri`, `k12ir`, `kmax_*`, `kill_*` | First-order rate constants | 1/h |
+| `plat`, `syn`, `imax_syn`, `hill_tob`, `log10mf_*` | Dimensionless factors / exponents | unitless |
+| `log_cfu`, `addSd` | Observed log10 viable count and residual SD | log10 CFU/mL |
+
+Every right-hand side term in the six bacterial ODEs has units
+`(1/h) * (CFU/mL) = (CFU/mL)/h`, matching `d/dt(bact_*)`. The conversion
+`k12 = 60 / mgt` carries `60 min/h` in the numerator so `k12` has units `1/h`.
+Both drug states (`ctob`, `ccip`) satisfy `d/dt(c) = 0` in `(mg/L)/h`.
+
+# Parameter tables (paper vs. file)
+
+```{r param-table}
+all_pars <- unique(unlist(lapply(mods, function(m) names(m$theta))))
+param_df <- data.frame(
+  parameter = all_pars,
+  PAO1      = vapply(all_pars, function(p) if (p %in% names(mods$PAO1$theta)) mods$PAO1$theta[[p]] else NA_real_, numeric(1)),
+  PAOmutS   = vapply(all_pars, function(p) if (p %in% names(mods$PAOmutS$theta)) mods$PAOmutS$theta[[p]] else NA_real_, numeric(1)),
+  CW19      = vapply(all_pars, function(p) if (p %in% names(mods$CW19$theta)) mods$CW19$theta[[p]] else NA_real_, numeric(1)),
+  CW44      = vapply(all_pars, function(p) if (p %in% names(mods$CW44$theta)) mods$CW44$theta[[p]] else NA_real_, numeric(1)),
+  row.names = NULL
+)
+
+param_df |>
+  dplyr::rename(
+    "Parameter"     = parameter,
+    "PAO1"          = PAO1,
+    "PAOdelta-mutS" = PAOmutS,
+    "CW19"          = CW19,
+    "CW44"          = CW44
+  ) |>
+  knitr::kable(
+    digits  = 4,
+    caption = "Typical-value parameters loaded from the four packaged model files (Table 2 of Rees 2019; lk21 = log(50) = 3.9120)."
+  )
+```
+
+# Steady-state hold, perturbation recovery, and carrying-capacity check
+
+In the absence of antibiotics (`ctob = 0`, `ccip = 0`), summing the state-1 and
+state-2 equations for any subpopulation yields:
+
+`d/dt(S1 + S2) = (2 * PLAT - 1) * k21 * S2`
+
+Steady state (`d/dt(S1 + S2) = 0`) therefore requires `PLAT = 0.5`. Substituting
+`PLAT = 1 - CFUall / (CFUall + CFUmax) = 0.5` yields `CFUall = CFUmax` exactly
+(symbolically zero net flux when `CFUall = CFUmax`).
+
+We verify three mechanistic invariants across all four strains:
+1. **Growth-control plateau**: starting from the published `Log10 CFU0`,
+   antibiotic-free trajectories converge to `Log10 CFUmax` (`9.33`, `9.01`,
+   `9.00`, `8.94`).
+2. **Steady-state hold**: setting the initial inoculum to `Log10 CFUmax`
+   (`PLAT = 0.5` at `t = 0`, so `d/dt(CFUall) = 0` identically) holds
+   `Log10 CFUmax` across 96 h with zero drift.
+3. **Perturbation recovery**: displacing `Log10 CFU0` to `0.5 * CFUmax` or
+   `2.0 * CFUmax` monotonically recovers to `CFUmax`.
+
+```{r steady-state-checks}
+ev_ss <- data.frame(
+  id   = 1L,
+  time = seq(0, 96, by = 1),
+  evid = 0L,
+  cmt  = "bact_susceptible_susceptible1",
+  amt  = NA_real_
+)
+
+gc_list    <- list()
+pert_list  <- list()
+ss_summary <- list()
+
+for (nm in names(mods)) {
+  m <- mods[[nm]]
+  cfumax_log <- m$theta[["log10cfumax"]]
+
+  # 1. Growth control from published inoculum
+  s_gc <- rxode2::rxSolve(m, ev_ss, returnType = "data.frame", maxsteps = 1e6)
+  gc_list[[nm]] <- s_gc |>
+    dplyr::transmute(time, log_cfu, strain = nm)
+
+  # 2. Steady-state hold and 3. Perturbation recovery (0.5x and 2x CFUmax)
+  solve_mult <- function(mult) {
+    p <- m$theta
+    p[["log10cfu0"]] <- cfumax_log + log10(mult)
+    rxode2::rxSolve(m, p, ev_ss, returnType = "data.frame", maxsteps = 1e6)
+  }
+
+  s_hold <- solve_mult(1.0)
+  s_low  <- solve_mult(0.5)
+  s_high <- solve_mult(2.0)
+
+  pert_list[[nm]] <- dplyr::bind_rows(
+    s_hold |> dplyr::transmute(time, log_cfu, strain = nm, init = "1.0x CFUmax (SS hold)"),
+    s_low  |> dplyr::transmute(time, log_cfu, strain = nm, init = "0.5x CFUmax"),
+    s_high |> dplyr::transmute(time, log_cfu, strain = nm, init = "2.0x CFUmax")
+  )
+
+  max_hold_drift <- max(abs(s_hold$log_cfu - cfumax_log))
+  end_gc         <- tail(s_gc$log_cfu, 1)
+  end_low        <- tail(s_low$log_cfu, 1)
+  end_high       <- tail(s_high$log_cfu, 1)
+
+  stopifnot(max_hold_drift < 1e-6)
+  stopifnot(abs(end_gc   - cfumax_log) < 1e-3)
+  stopifnot(abs(end_low  - cfumax_log) < 1e-3)
+  stopifnot(abs(end_high - cfumax_log) < 1e-3)
+
+  ss_summary[[nm]] <- data.frame(
+    strain         = nm,
+    log10cfumax    = cfumax_log,
+    gc_t48         = s_gc$log_cfu[s_gc$time == 48],
+    gc_t96         = end_gc,
+    ss_max_drift   = max_hold_drift,
+    low_t96        = end_low,
+    high_t96       = end_high
+  )
+}
+
+ss_tab <- dplyr::bind_rows(ss_summary)
+ss_tab |>
+  dplyr::rename(
+    "Strain"              = strain,
+    "Target Log10 CFUmax" = log10cfumax,
+    "Growth ctrl 48 h"    = gc_t48,
+    "Growth ctrl 96 h"    = gc_t96,
+    "SS hold max drift"   = ss_max_drift,
+    "0.5x init at 96 h"   = low_t96,
+    "2.0x init at 96 h"   = high_t96
+  ) |>
+  knitr::kable(
+    digits  = 5,
+    caption = "Steady-state hold, perturbation recovery, and growth-control carrying capacity across all four strains."
+  )
+```
+
+```{r perturbation-plot, fig.height = 4.2}
+pert_df <- dplyr::bind_rows(pert_list) |>
+  dplyr::mutate(strain = factor(strain, levels = names(mods)))
+
+ggplot(pert_df, aes(time, log_cfu, colour = init)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~strain, nrow = 1) +
+  scale_x_continuous(breaks = seq(0, 96, by = 24)) +
+  labs(
+    x = "Time (h)",
+    y = expression(log[10]~CFU/mL),
+    colour = NULL,
+    title = "Steady-state hold and perturbation recovery (0.5x and 2.0x CFUmax)"
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Mechanistic synergy check
+
+Equation (4) encodes tobramycin-mediated enhancement of ciprofloxacin killing on
+the `TOB-I / CIP-R` subpopulation:
+
+`SYN = 1 - Imax,SYN * CTOB / (CTOB + IC50,SYN)`
+
+with `Imax,SYN = 1` fixed for all four strains. The effective ciprofloxacin KC50
+is `SYN * KC50,CIP`, so the fold-decrease in `KC50,CIP` is `1 / SYN = 1 + CTOB / IC50,SYN`.
+Section 3.2.2 of Rees 2019 reports that *"the ciprofloxacin concentration
+required for half-maximal killing (KC50,CIP) was decreased by on average 5.9-fold
+in the presence of 8 mg/L tobramycin for all strains."*
+
+```{r synergy-check}
+tob_grid <- c(0, 1, 4, 8)
+syn_rows <- lapply(names(mods), function(nm) {
+  ic50 <- mods[[nm]]$theta[["ic50_syn"]]
+  imax <- mods[[nm]]$theta[["imax_syn"]]
+  syn_v <- 1 - imax * tob_grid / (tob_grid + ic50)
+  data.frame(
+    strain    = nm,
+    ic50_syn  = ic50,
+    tob_mgL   = tob_grid,
+    syn       = syn_v,
+    fold_dec  = 1 / syn_v
+  )
+})
+syn_df <- dplyr::bind_rows(syn_rows)
+
+mean_fold_8 <- mean(syn_df$fold_dec[syn_df$tob_mgL == 8])
+stopifnot(abs(mean_fold_8 - 5.9) < 0.05)
+
+syn_wide <- syn_df |>
+  dplyr::select(strain, ic50_syn, tob_mgL, fold_dec) |>
+  tidyr::pivot_wider(names_from = tob_mgL, values_from = fold_dec, names_prefix = "tob_")
+
+syn_wide |>
+  dplyr::rename(
+    "Strain"                  = strain,
+    "IC50,SYN (mg/L)"         = ic50_syn,
+    "Fold dec. at 0 mg/L"     = tob_0,
+    "Fold dec. at 1 mg/L"     = tob_1,
+    "Fold dec. at 4 mg/L"     = tob_4,
+    "Fold dec. at 8 mg/L"     = tob_8
+  ) |>
+  knitr::kable(
+    digits  = 2,
+    caption = sprintf(
+      "Mechanistic synergy fold-decrease in effective KC50,CIP (1/SYN) by tobramycin concentration. Mean at 8 mg/L across the four strains = %.2f-fold (paper Section 3.2.2: 5.9-fold).",
+      mean_fold_8
+    )
+  )
+```
+
+# Replicate Figure 4 (48-h static-concentration time-kill)
+
+Figure 4 of Rees 2019 presents the 48-h time-course profiles of total viable
+counts (`PopTOT`, solid lines) and less-susceptible populations (`PopTOB`,
+`PopCIP`) across all four strains and all 16 experimental arms (growth control,
+three ciprofloxacin monotherapies, three tobramycin monotherapies, and nine
+combinations). Below we simulate all 16 deterministic typical-value arms for
+each strain and arrange them in the exact 4-row (tobramycin tier) x 4-column
+(strain) layout of Figure 4.
+
+```{r figure-4-sim}
+combos <- tidyr::crossing(
+  tob_mgL = c(0, 1, 4, 8),
+  cip_mgL = c(0, 0.125, 1, 4)
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    tob_tier = factor(
+      dplyr::case_when(
+        tob_mgL == 0 ~ "CIP monotherapy",
+        tob_mgL == 1 ~ "TOB 1 mg/L +/- CIP",
+        tob_mgL == 4 ~ "TOB 4 mg/L +/- CIP",
+        tob_mgL == 8 ~ "TOB 8 mg/L +/- CIP"
+      ),
+      levels = c("CIP monotherapy", "TOB 1 mg/L +/- CIP",
+                 "TOB 4 mg/L +/- CIP", "TOB 8 mg/L +/- CIP")
+    ),
+    cip_arm = factor(
+      dplyr::case_when(
+        tob_mgL == 0 & cip_mgL == 0     ~ "Growth control",
+        tob_mgL >  0 & cip_mgL == 0     ~ "TOB monotherapy",
+        cip_mgL == 0.125                ~ "TOB +/- CIP 0.125 mg/L",
+        cip_mgL == 1                    ~ "TOB +/- CIP 1 mg/L",
+        cip_mgL == 4                    ~ "TOB +/- CIP 4 mg/L"
+      ),
+      levels = c("Growth control", "TOB monotherapy",
+                 "TOB +/- CIP 0.125 mg/L", "TOB +/- CIP 1 mg/L",
+                 "TOB +/- CIP 4 mg/L")
+    )
+  )
+
+obs_times <- sort(unique(c(seq(0, 48, by = 0.5), 1.5, 29)))
+
+obs_rows <- combos |>
+  tidyr::crossing(time = obs_times) |>
+  dplyr::mutate(
+    evid = 0L,
+    cmt  = "bact_susceptible_susceptible1",
+    amt  = NA_real_
+  )
+
+dose_tob <- combos |>
+  dplyr::filter(tob_mgL > 0) |>
+  dplyr::mutate(time = 0, evid = 1L, cmt = "ctob", amt = tob_mgL)
+
+dose_cip <- combos |>
+  dplyr::filter(cip_mgL > 0) |>
+  dplyr::mutate(time = 0, evid = 1L, cmt = "ccip", amt = cip_mgL)
+
+events <- dplyr::bind_rows(dose_tob, dose_cip, obs_rows) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+# Disjoint subject IDs check: each (id, time, evid) unique per compartment
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid", "cmt")]))
+
+sim_all <- dplyr::bind_rows(lapply(names(mods), function(nm) {
+  rxode2::rxSolve(
+    mods[[nm]],
+    events     = events,
+    keep       = c("tob_mgL", "cip_mgL", "tob_tier", "cip_arm"),
+    returnType = "data.frame",
+    maxsteps   = 1e6
+  ) |>
+    dplyr::mutate(strain = nm)
+})) |>
+  dplyr::mutate(
+    strain = factor(
+      strain,
+      levels = c("PAO1", "PAOmutS", "CW19", "CW44"),
+      labels = c("(a) PAO1", "(b) PAOdelta-mutS", "(c) CW19", "(d) CW44")
+    )
+  )
+
+stopifnot(all(is.finite(sim_all$log_cfu)))
+stopifnot(all(sim_all$log_cfu >= 0))
+```
+
+```{r figure-4-plot, fig.width = 9, fig.height = 8}
+# Replicates Figure 4 of Rees 2019 (total viable counts PopTOT across all 4 strains x 16 arms).
+# Also adds the growth control reference curve to every tobramycin tier, matching Figure 4.
+gc_ref <- sim_all |>
+  dplyr::filter(tob_mgL == 0, cip_mgL == 0) |>
+  dplyr::select(-tob_tier) |>
+  tidyr::crossing(tob_tier = levels(combos$tob_tier)[-1]) |>
+  dplyr::mutate(tob_tier = factor(tob_tier, levels = levels(combos$tob_tier)))
+
+plot_df <- dplyr::bind_rows(sim_all, gc_ref)
+
+arm_cols <- c(
+  "Growth control"         = "black",
+  "TOB monotherapy"        = "#2166AC",
+  "TOB +/- CIP 0.125 mg/L" = "#D73027",
+  "TOB +/- CIP 1 mg/L"     = "#1B7837",
+  "TOB +/- CIP 4 mg/L"     = "#762A83"
+)
+
+ggplot(plot_df, aes(time, log_cfu, colour = cip_arm)) +
+  geom_line(linewidth = 0.85) +
+  facet_grid(tob_tier ~ strain) +
+  scale_colour_manual(values = arm_cols) +
+  scale_x_continuous(breaks = seq(0, 48, by = 8)) +
+  scale_y_continuous(limits = c(0, 10), breaks = seq(0, 10, by = 2)) +
+  labs(
+    x = "Time (h)",
+    y = expression(log[10]~CFU/mL),
+    colour = NULL,
+    title = "Figure 4 -- 48-h static-concentration time-kill simulations (total population)",
+    caption = "Replicates Figure 4 (solid PopTOT lines) of Rees 2019 across PAO1, PAOdelta-mutS, CW19, and CW44."
+  ) +
+  theme(
+    legend.position = "bottom",
+    strip.text = element_text(size = 8.5)
+  )
+```
+
+## Quantitative 48-h synergy summary
+
+Following Section 3.2 of Rees 2019, microbiological synergy is defined as
+`>= 2 log10 CFU/mL` greater bacterial killing at 48 h by the combination compared
+with the most active corresponding monotherapy.
+
+```{r synergy-table}
+t48 <- sim_all |>
+  dplyr::filter(time == 48) |>
+  dplyr::select(strain, tob_mgL, cip_mgL, log_cfu)
+
+mono_tob <- t48 |>
+  dplyr::filter(cip_mgL == 0, tob_mgL > 0) |>
+  dplyr::rename(tob_mono_48h = log_cfu) |>
+  dplyr::select(strain, tob_mgL, tob_mono_48h)
+
+mono_cip <- t48 |>
+  dplyr::filter(tob_mgL == 0, cip_mgL > 0) |>
+  dplyr::rename(cip_mono_48h = log_cfu) |>
+  dplyr::select(strain, cip_mgL, cip_mono_48h)
+
+combo_eval <- t48 |>
+  dplyr::filter(tob_mgL > 0, cip_mgL > 0) |>
+  dplyr::left_join(mono_tob, by = c("strain", "tob_mgL")) |>
+  dplyr::left_join(mono_cip, by = c("strain", "cip_mgL")) |>
+  dplyr::mutate(
+    best_mono_48h = pmin(tob_mono_48h, cip_mono_48h),
+    delta_log10   = best_mono_48h - log_cfu,
+    synergistic   = delta_log10 >= 2.0
+  )
+
+# Verify headline synergy findings reported in Section 3.2:
+# - PAO1: TOB 1/4/8 + CIP 1 mg/L are all synergistic (>2 log10 below best monotherapy)
+# - PAOdelta-mutS: TOB 4/8 + CIP 1 and TOB 1/4/8 + CIP 4 mg/L are synergistic
+# - CW19: TOB 4/8 + CIP 4 mg/L are synergistic
+# - CW44: TOB 4/8 + CIP 1 and TOB 1/4/8 + CIP 4 mg/L are synergistic
+check_syn <- function(st, tob, cip) {
+  v <- combo_eval$delta_log10[combo_eval$strain == st &
+                                combo_eval$tob_mgL == tob &
+                                combo_eval$cip_mgL == cip]
+  stopifnot(length(v) == 1L, v >= 2.0)
+}
+check_syn("(a) PAO1",         1, 1)
+check_syn("(a) PAO1",         4, 1)
+check_syn("(a) PAO1",         8, 1)
+check_syn("(b) PAOdelta-mutS", 4, 1)
+check_syn("(b) PAOdelta-mutS", 8, 1)
+check_syn("(b) PAOdelta-mutS", 1, 4)
+check_syn("(b) PAOdelta-mutS", 4, 4)
+check_syn("(b) PAOdelta-mutS", 8, 4)
+check_syn("(c) CW19",         4, 4)
+check_syn("(c) CW19",         8, 4)
+check_syn("(d) CW44",         4, 1)
+check_syn("(d) CW44",         8, 1)
+check_syn("(d) CW44",         1, 4)
+check_syn("(d) CW44",         4, 4)
+check_syn("(d) CW44",         8, 4)
+
+combo_eval |>
+  dplyr::filter(cip_mgL %in% c(1, 4)) |>
+  dplyr::arrange(strain, cip_mgL, tob_mgL) |>
+  dplyr::rename(
+    "Strain"                       = strain,
+    "TOB (mg/L)"                   = tob_mgL,
+    "CIP (mg/L)"                   = cip_mgL,
+    "Combo 48 h (log10 CFU/mL)"    = log_cfu,
+    "TOB mono 48 h"                = tob_mono_48h,
+    "CIP mono 48 h"                = cip_mono_48h,
+    "Best mono 48 h"               = best_mono_48h,
+    "Extra kill vs best mono"      = delta_log10,
+    "Synergy (>= 2 log10)"         = synergistic
+  ) |>
+  knitr::kable(
+    digits  = 2,
+    caption = "Simulated 48-h total viable counts and synergy (additional log10 CFU/mL killing over the more active monotherapy) for 1 and 4 mg/L ciprofloxacin combinations across all four strains."
+  )
+```
+
+# Assumptions and deviations
+
+* **Model class and validation strategy.** These are in-vitro mechanism-based
+  pharmacodynamic models with static broth drug concentrations (`d/dt(ctob) = 0`,
+  `d/dt(ccip) = 0`) and no systemic PK component. PKNCA is not applicable;
+  dimensional analysis, steady-state carrying-capacity hold, perturbation
+  recovery, mechanistic synergy verification, and Figure 4 replication replace
+  it.
+* **Four sibling files, one validation article.** Rees 2019 estimated all
+  parameters independently for each of the four *P. aeruginosa* strains (Table
+  2), with strain-specific structural features (`hill_tob` required only for
+  PAO1; three subpopulation-specific `KC50,TOB` values required only for
+  PAOdelta-mutS). Packaging one self-contained `.R` file per strain preserves
+  each strain's exact structure and parameter estimates while this single
+  vignette documents and validates the full paper.
+* **Subpopulation receiving mechanistic synergy (Equations 2-3, Figure 1, and
+  Table 2 footnote 6 vs. Section 3.2.2 prose).** Equations (2)-(3) write `SYN`
+  explicitly inside the `CFU_IR1` and `CFU_IR2` equations, Figure 1 draws the
+  mechanistic synergy arrow from `TOB` directly to `Pop 3 (TOB-I/CIP-R)`, and
+  Table 2 footnote 6 states *"Mechanistic synergy applied to the TOB-I/CIP-R
+  population, Imax,SYN was zero for the other populations."* A single prose
+  sentence in Section 3.2.2 refers instead to *"the tobramycin-resistant and
+  ciprofloxacin-intermediate population."* The packaged models follow Equations
+  (2)-(3), Figure 1, and Table 2 footnote 6; applying `SYN` to `TOB-R/CIP-I`
+  instead fails to reproduce Figure 4 across PAOdelta-mutS, CW19, and CW44.
+* **Between-curve variability (BCV) and Figure 4 individual vs. population
+  fits.** Section 2.4 notes that S-ADAPT between-curve variability was fixed to
+  15% CV at the end of estimation as a regularisation aid; no random-effect
+  variance table or per-parameter BCV mapping is published. Consistent with
+  other S-ADAPT bacterial life-cycle models in this package, the packaged models
+  omit random effects and generate deterministic population-mean predictions
+  (corresponding to the bottom row of Supplement Figure S2, R = 0.87-0.96).
+  Minor curve-level differences versus the individual empirical Bayes fits in
+  Figure 4 (most notably PAOdelta-mutS at TOB 1 + CIP 1 mg/L, where the
+  population-mean initial `IR` density is `10^(7.62 - 8.39) = 0.17 CFU/mL`, or
+  ~2.5 cells in 15 mL, so the population fit regrows while the observed tube
+  stayed suppressed and appears as an outlier in Figure S2b bottom panel)
+  reflect individual curve-level random effects not reproduced in typical-value
+  simulation.
+* **Selective-agar resistant-subpopulation observations.** Section 2.4.3 states
+  that viable counts on tobramycin- and ciprofloxacin-containing agar plates
+  were co-fitted using estimated fractions of each subpopulation able to grow on
+  selective plates, and Table 2 reports the corresponding residual SDs
+  (`SD_CFU,TOB` = 1.05, 0.401, 0.883, 0.197; `SD_CFU,CIP` = 3.64, 1.18, 0.586,
+  0.740 for PAO1, PAOdelta-mutS, CW19, CW44). Because the estimated plating
+  fractions are not tabulated in the article or supplement, only the total
+  viable count endpoint (`log_cfu` with `addSd = SD_CFU`) is observed in the
+  packaged models, while unfloored linear subpopulation totals (`CFUall`,
+  `CFUri`, `CFUir`) are returned directly by `model()`.
+* **Below-limit-of-counting floor.** Section 2.3 reports that samples with no
+  detectable colonies were plotted at `0 log10 CFU/mL`. The model outputs
+  `log_cfu <- log10(max(CFUall, 1))`, which is exact for all `CFUall >= 1` and
+  floors smoothly at `0` when bacteria are eradicated below 1 CFU/mL; raw
+  unfloored `CFUall` is also available in the solve output.
+* **Non-negative concentration guard.** For PAO1 (`hill_tob = 0.790 < 1`),
+  evaluating `ctob^hill_tob` on slight negative solver noise at `ctob = 0` would
+  produce `NaN`. Every model guards concentrations with `max(ctob, 0)` and
+  `max(ccip, 0)` (and `max(syn, 0)`).
+* **Errata check.** No correction or erratum notice is present in the PMC XML
+  metadata or publisher front matter on disk (checked 2026-12-25; offline
+  verification only).
