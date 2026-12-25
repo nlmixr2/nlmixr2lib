@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gilbert-Sandoval 2020 aflatoxin B1 whole-body PBK models for rat and human ([doi:10.1002/mnfr.202000063](https://doi.org/10.1002/mnfr.202000063)) -- 0.250 kg reference rat (Michaelis-Menten hepatic S9 conversion) and 70 kg reference adult human (parallel Hill-kinetic AFQ1 and AFBO microsomal pathways) for reverse-dosimetry QIVIVE of acute hepatotoxicity.
+- Add Parsley 2019 voriconazole first-order and Michaelis-Menten population PK models ([doi:10.1111/jvp.12709](https://doi.org/10.1111/jvp.12709)) -- adult captive Magellanic penguins (*Spheniscus magellanicus*), externally evaluated against a 43-day clinical aspergillosis case.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
