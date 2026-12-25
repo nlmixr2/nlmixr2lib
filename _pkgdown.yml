@@ -1096,6 +1096,8 @@ navbar:
         href: articles/Struemper_2017_belimumab.html
       - text: "Belimumab (Wu 2025)"
         href: articles/Wu_2025_belimumab.html
+      - text: "Belimumab (Yapa 2016)"
+        href: articles/Yapa_2016_belimumab.html
       - text: "Belimumab (Zhou 2021)"
         href: articles/Zhou_2021_belimumab.html
       - text: "Belimumab sri (Wu 2025)"
@@ -15001,6 +15003,7 @@ articles:
   - articles/Yao_2025_flurbiprofen
   - articles/Yao_2025_simnotrelvir
   - articles/Yao_2026_SIG001
+  - articles/Yapa_2016_belimumab
   - articles/Yarur_2025_ustekinumab
   - articles/Yassen_2025_asundexian
   - articles/Yata_2026_sildenafil_dog
