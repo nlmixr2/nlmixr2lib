@@ -1,0 +1,440 @@
+---
+title: "Trastuzumab deruxtecan population PK and exposure-response (FDA review of BLA 761139 SUPPL-28, 2024)"
+output:
+  html_document:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{Trastuzumab deruxtecan population PK and exposure-response (FDA review of BLA 761139 SUPPL-28, 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+```
+
+## Source
+
+The models come from the FDA NDA/BLA Multi-disciplinary Review and
+Evaluation of BLA 761139 SUPPL-28 (Enhertu, fam-trastuzumab
+deruxtecan-nxki), the supplement that added the tumour-agnostic indication
+for HER2-positive (IHC 3+) unresectable or metastatic solid tumours
+(approved 5 April 2024; Reference ID 5360015;
+<https://www.accessdata.fda.gov/drugsatfda_docs/nda/2025/761139Orig1s028.pdf>).
+
+All three models were **fitted by the sponsor** (Daiichi Sankyo) and
+presented in the "Applicant's Position" sections of the review. The FDA
+reviewers verified the analyses ("no significant discordance identified")
+and fitted no models of their own.
+
+| File | Model | Source in the review |
+|---|---|---|
+| `FDA_2024_trastuzumabDeruxtecan_pk` | Two-compartment popPK of intact T-DXd | Section 19.4.1, Applicant Table 37 (pp. 189-190) |
+| `FDA_2024_trastuzumabDeruxtecan_orr` | Logistic model of ORR on baseline albumin | Section 19.4.2.2, Applicant Table 40 model 5 (pp. 209-214) |
+| `FDA_2024_trastuzumabDeruxtecan_ild` | Logistic model of any-grade ILD on age, region and T-DXd AUCss | Section 19.4.2.4, "Model Structure" row (p. 217) and Applicant Table 41 |
+
+Related library models: `Yin_2021_trastuzumabDeruxtecan` is the
+published first version of the same sponsor popPK model (639 patients, 5
+studies). The present update pools 16 studies (N = 2829), so it is a new
+data cut with different estimates and added tumour-type covariates. The
+Yin 2021b exposure-response models are fitted to a different, earlier
+safety population.
+
+## Population
+
+The popPK update pooled 2829 patients from studies J101, J102, A103, A104,
+DESTINY-Breast01 to -04, DESTINY-Gastric01 and -02, DESTINY-Lung01 and -02,
+DESTINY-CRC01 and -02 and DESTINY-PanTumor01 and -02, dosed at 0.8 to 8.0
+mg/kg IV every 3 weeks. Patients were 77.2% female, median age 58.0 years
+and median body weight 61.0 kg; 47.8% were Asian (26.7% Japanese), 43.5%
+White and 2.0% Black (review Section 6.3.1 and Applicant Tables 35-36).
+The data set held 34016 intact T-DXd and 33868 DXd concentrations.
+
+The exposure-response analyses used 236 patients with HER2 IHC 3+ tumours
+from DESTINY-PanTumor02 (n = 111), DESTINY-Lung01 (n = 27) and DESTINY-CRC02
+(n = 98) at 5.4 or 6.4 mg/kg: median age 62 years (23-85), median weight 68
+kg (37-124), 52.1% female, median baseline albumin 39.0 g/L (Applicant
+Tables 38-39). Any-grade ILD occurred in 35 patients (14.8%).
+
+## Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| CL, V1, Q, V2 (intact T-DXd) | 18.9 mL/h, 2881 mL, 8.04 mL/h, 5852 mL (all fixed) | Table 37 TH1-TH4, p. 189 |
+| Albumin, tumour size, weight on CL (power) | -0.478, 0.0667, 0.424 | Table 37 TH7, TH10, TH11 |
+| Japan, male on CL (fractional) | -0.0965, 0 | Table 37 TH8, TH9 |
+| Male, weight on V1 | 0.112 (fractional), 0.462 (power) | Table 37 TH12, TH13 |
+| Japan on V2 | -0.187 | Table 37 TH14 |
+| GC, NSCLC, CRC on CL | 0.1223, 0, 0.156 | Table 37 TH15-TH17 |
+| GC, NSCLC, CRC on V1 | 0.0783, -0.0646, 0.0256 | Table 37 TH18-TH20 |
+| IIV SD on CL, V1, Q, V2; CL-V1 correlation | 0.255, 0.156, 0.292, 0.652; 0.549 | Table 37, p. 190 |
+| Proportional, additive residual SD | 0.172, 1020 ng/mL | Table 37 TH5, TH6 |
+| Reference covariates 61 kg, 40 g/L, 56 mm | forest-plot reference patient | Applicant Figures 5-7, pp. 193-195 |
+| ORR logit | -2.221 + 0.06879 * BALB | p. 209 and Table 40 model 5 |
+| ILD logit | -1.3 - 1.7 AGE/62 - 0.2 EU + 0.2 JP + 0.1 USA - 1.5 Other + 1.3 AUCss/16798965 | p. 217 |
+
+## Intact T-DXd PK
+
+### Virtual cohort
+
+Two arms of 200 patients each, given 8 cycles every 3 weeks: breast cancer
+at the labelled 5.4 mg/kg, and gastric cancer at the labelled 6.4 mg/kg.
+Body weight, albumin and tumour size are drawn around the population
+medians (61 kg, 39 g/L, 55 mm); 77% are female and 27% Japanese.
+
+```{r cohort}
+rxode2::rxSetSeed(20240405)
+n_arm <- 200
+make_arm <- function(arm, dose_mgkg, gastric, id0) {
+  data.frame(
+    id = id0 + seq_len(n_arm),
+    treatment = arm,
+    dose_mgkg = dose_mgkg,
+    WT = pmin(pmax(rlnorm(n_arm, log(61), 0.2), 35), 125),
+    ALB = pmin(pmax(rnorm(n_arm, 39, 4.5), 25), 50),
+    TUMSZ = pmin(pmax(rlnorm(n_arm, log(55), 0.6), 10), 300),
+    SEXF = rbinom(n_arm, 1, 0.772),
+    REGION_JAPAN = rbinom(n_arm, 1, 0.267),
+    TUMTP_GASTRIC = gastric,
+    TUMTP_NSCLC = 0,
+    TUMTP_CRC = 0
+  )
+}
+cohort <- rbind(
+  make_arm("Breast, 5.4 mg/kg", 5.4, 0, 0),
+  make_arm("Gastric, 6.4 mg/kg", 6.4, 1, n_arm)
+)
+
+tau <- 504 # 21 days in hours
+n_cycle <- 8
+dose_times <- (seq_len(n_cycle) - 1) * tau
+obs_times <- sort(unique(c(
+  as.vector(outer(dose_times, c(0, 0.5, 1.5, 2, 4, 8, 24, 48, 96, 168, 336, 503), "+")),
+  n_cycle * tau
+)))
+
+build_events <- function(cov) {
+  doses <- cov[rep(seq_len(nrow(cov)), each = n_cycle), ]
+  doses$time <- rep(dose_times, nrow(cov))
+  doses$amt <- doses$dose_mgkg * doses$WT
+  # Label: first infusion over 90 minutes, later infusions over 30 minutes.
+  doses$rate <- doses$amt / ifelse(doses$time == 0, 1.5, 0.5)
+  doses$evid <- 1
+  doses$cmt <- "central"
+  obs <- cov[rep(seq_len(nrow(cov)), each = length(obs_times)), ]
+  obs$time <- rep(obs_times, nrow(cov))
+  obs$amt <- 0
+  obs$rate <- 0
+  obs$evid <- 0
+  obs$cmt <- "central"
+  ev <- rbind(doses, obs)
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+events <- build_events(cohort)
+```
+
+### Simulation
+
+```{r simulate}
+mod_pk <- readModelDb("FDA_2024_trastuzumabDeruxtecan_pk")
+sim <- rxode2::rxSolve(mod_pk, events, keep = c("treatment", "WT")) |> as.data.frame()
+stopifnot(!anyNA(sim$Cc))
+```
+
+```{r vpc, fig.cap = "Simulated intact T-DXd serum concentrations every 3 weeks (median and 5th-95th percentiles, 200 virtual patients per arm)."}
+sim |>
+  group_by(treatment, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 24, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(x = "Time (day)", y = "Intact T-DXd (ug/mL)")
+```
+
+### PKNCA
+
+The label printed in the review (Section 12.3) gives, at 5.4 mg/kg for
+breast cancer, NSCLC and IHC 3+ solid tumours, geometric-mean Cmax 132
+ug/mL and AUC 772 ug*day/mL with about 35% accumulation at steady state,
+and for gastric cancer at 6.4 mg/kg a steady-state Cmax,ss of 126 ug/mL and
+AUCss of 743 ug*day/mL. The label does not say which cycle the 5.4 mg/kg
+AUC refers to. For linear PK the single-dose AUC0-inf equals the
+steady-state AUC over the dosing interval (dose / CL), so it is compared
+with the Cycle 8 AUC0-21d. A Cycle 1 AUC0-inf from NCA is not used: the
+21-day sampling window ends before the slow terminal phase, so lambda-z
+falls on the distribution phase and the extrapolated AUC is biased low.
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  mutate(
+    cycle = ifelse(time < tau, "Cycle 1", ifelse(time >= (n_cycle - 1) * tau, "Cycle 8", NA))
+  ) |>
+  dplyr::filter(!is.na(cycle)) |>
+  mutate(time = ifelse(cycle == "Cycle 1", time, time - (n_cycle - 1) * tau)) |>
+  select(id, time, Cc, treatment, cycle)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1, time %in% c(0, (n_cycle - 1) * tau)) |>
+  mutate(cycle = ifelse(time == 0, "Cycle 1", "Cycle 8"), time = 0) |>
+  select(id, time, amt, treatment, cycle)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + cycle + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + cycle + id)
+intervals <- data.frame(
+  cycle = c("Cycle 1", "Cycle 8"),
+  start = 0,
+  end = tau,
+  cmax = TRUE,
+  auclast = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+gm <- as.data.frame(nca$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  group_by(treatment, cycle, PPTESTCD) |>
+  summarise(gmean = exp(mean(log(PPORRES))), .groups = "drop") |>
+  mutate(gmean = ifelse(PPTESTCD == "cmax", gmean, gmean / 24))
+gm |>
+  dplyr::rename(
+    "Arm" = treatment, "Cycle" = cycle, "Parameter" = PPTESTCD,
+    "Geometric mean (ug/mL or ug*day/mL)" = gmean
+  ) |>
+  knitr::kable(digits = 1, caption = "PKNCA geometric means of the simulated cohort.")
+```
+
+```{r nca-compare}
+ref <- data.frame(
+  treatment = c("Breast, 5.4 mg/kg", "Breast, 5.4 mg/kg", "Gastric, 6.4 mg/kg"),
+  cycle = c("Cycle 1", "Cycle 8", "Cycle 8"),
+  cmax = c(132, NA, 126),
+  auclast = c(NA, 772 * 24, 743 * 24)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca,
+  reference = ref,
+  by = c("treatment", "cycle"),
+  params = c("cmax", "auclast"),
+  units = c(cmax = "ug/mL", auclast = "ug*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "NCA of the virtual cohort (Simulated, median) against the label geometric means quoted in the review (Reference).")
+
+gmv <- function(arm, cyc, par) gm$gmean[gm$treatment == arm & gm$cycle == cyc & gm$PPTESTCD == par]
+acc <- gmv("Breast, 5.4 mg/kg", "Cycle 8", "auclast") / gmv("Breast, 5.4 mg/kg", "Cycle 1", "auclast")
+cat("Simulated AUC0-21d accumulation, Cycle 8 / Cycle 1:", round(acc, 2), "\n")
+
+stopifnot(
+  abs(gmv("Breast, 5.4 mg/kg", "Cycle 8", "auclast") / 772 - 1) < 0.2,
+  abs(gmv("Gastric, 6.4 mg/kg", "Cycle 8", "auclast") / 743 - 1) < 0.2,
+  abs(gmv("Gastric, 6.4 mg/kg", "Cycle 8", "cmax") / 126 - 1) < 0.2,
+  abs(gmv("Breast, 5.4 mg/kg", "Cycle 1", "cmax") / 132 - 1) < 0.2,
+  acc > 1.15, acc < 1.6
+)
+```
+
+The simulated exposures fall within 20% of the label values. The 5.4 mg/kg
+Cycle 1 Cmax is lower than the label's 132 ug/mL; the label pools breast,
+NSCLC and IHC 3+ solid-tumour patients and does not state the cycle of its
+Cmax, while the virtual cohort is breast cancer only. The gastric arm
+checks the steady-state values and the gastric-cancer covariates on CL and
+V1.
+
+### Body-weight forest plot
+
+Applicant Figure 5 shows the steady-state T-DXd AUC at the 5th, 25th, 75th
+and 95th weight percentiles relative to a 61 kg patient under mg/kg
+dosing: 0.80, 0.91, 1.11 and 1.30. The typical-value replication below
+solves the model without random effects for each weight and takes the
+Cycle 8 AUC.
+
+```{r forest-weight}
+fw <- data.frame(
+  id = 1:5,
+  dose_mgkg = 5.4,
+  WT = c(61, 43.7, 52.9, 71.2, 91.5),
+  ALB = 40, TUMSZ = 56, SEXF = 1, REGION_JAPAN = 0,
+  TUMTP_GASTRIC = 0, TUMTP_NSCLC = 0, TUMTP_CRC = 0
+)
+sim_fw <- rxode2::rxSolve(rxode2::zeroRe(mod_pk), build_events(fw), keep = "WT") |>
+  as.data.frame() |>
+  dplyr::filter(time >= (n_cycle - 1) * tau)
+auc_fw <- sim_fw |>
+  group_by(id, WT) |>
+  summarise(auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2), .groups = "drop") |>
+  mutate(ratio = auc / auc[WT == 61])
+fig5 <- data.frame(WT = c(43.7, 52.9, 71.2, 91.5), fig5_ratio = c(0.80, 0.91, 1.11, 1.30))
+fw_cmp <- auc_fw |>
+  dplyr::inner_join(fig5, by = "WT") |>
+  mutate(pct_diff = 100 * (ratio / fig5_ratio - 1))
+fw_cmp |>
+  select(WT, ratio, fig5_ratio, pct_diff) |>
+  dplyr::rename(
+    "Body weight (kg)" = WT,
+    "Model AUCss ratio" = ratio,
+    "Figure 5 ratio" = fig5_ratio,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 3, caption = "Replicates the T-DXd column of Applicant Figure 5.")
+stopifnot(all(abs(fw_cmp$pct_diff) < 5))
+```
+
+The typical-value ratios agree with Figure 5 to within 5%. Figure 5 shows
+medians over a cohort with between-subject variability, which explains the
+small differences.
+
+## Objective response (ORR)
+
+The final exposure-efficacy model has no exposure term: once baseline
+covariates entered, the steady-state T-DXd Cmax was no longer significant,
+and baseline albumin alone gave the lowest AIC (Table 40 model 5, p =
+0.0233).
+
+```{r orr}
+mod_orr <- readModelDb("FDA_2024_trastuzumabDeruxtecan_orr")
+alb_grid <- data.frame(id = 1:23, time = 0, evid = 0, ALB = seq(27, 49, by = 1))
+sim_orr <- rxode2::rxSolve(rxode2::zeroRe(mod_orr), alb_grid, keep = "ALB") |> as.data.frame()
+stopifnot(!anyNA(sim_orr$prob_orr))
+p_med <- sim_orr$prob_orr[sim_orr$ALB == 39]
+stopifnot(abs(p_med - plogis(-2.221 + 0.06879 * 39)) < 1e-6)
+ggplot(sim_orr, aes(ALB, prob_orr)) +
+  geom_line() +
+  labs(x = "Baseline albumin (g/L)", y = "Probability of objective response")
+```
+
+At the median baseline albumin of 39 g/L the model gives a response
+probability of `r round(p_med, 3)`.
+
+## Any-grade ILD
+
+The sponsor reported the final equation shown in the Source trace table.
+AUCss enters divided by 16798965 (ng*h/mL), which is 699.957 ug*day/mL,
+the size of the median steady-state AUC at 5.4 mg/kg.
+
+```{r ild}
+mod_ild <- readModelDb("FDA_2024_trastuzumabDeruxtecan_ild")
+reg <- data.frame(
+  region = c("Asia (not Japan)", "Japan", "Europe", "USA", "Other"),
+  REGION_JAPAN = c(0, 1, 0, 0, 0),
+  REGION_EUROPE = c(0, 0, 1, 0, 0),
+  REGION_USA = c(0, 0, 0, 1, 0),
+  REGION_ROW = c(0, 0, 0, 0, 1)
+)
+grid <- merge(reg, data.frame(AUC_TRASTUZUMAB_DERUXTECAN_SS = seq(300, 1500, by = 50)))
+grid$AGE <- 62
+grid$id <- seq_len(nrow(grid))
+grid$time <- 0
+grid$evid <- 0
+sim_ild <- rxode2::rxSolve(rxode2::zeroRe(mod_ild), grid,
+  keep = c("region", "AUC_TRASTUZUMAB_DERUXTECAN_SS")
+) |> as.data.frame()
+stopifnot(!anyNA(sim_ild$prob_ild))
+ggplot(sim_ild, aes(AUC_TRASTUZUMAB_DERUXTECAN_SS, prob_ild, colour = region)) +
+  geom_line() +
+  labs(
+    x = "Steady-state AUC of intact T-DXd (ug*day/mL)",
+    y = "Probability of any-grade ILD", colour = "Region"
+  )
+```
+
+```{r ild-check}
+p_ref <- sim_ild$prob_ild[sim_ild$region == "Asia (not Japan)" &
+  sim_ild$AUC_TRASTUZUMAB_DERUXTECAN_SS == 700]
+stopifnot(abs(p_ref - plogis(-1.3 - 1.7 + 1.3 * 700 / 699.957)) < 1e-6)
+```
+
+For a 62-year-old patient from Asia outside Japan at the median AUCss the
+model gives `r round(p_ref, 3)`; 14.8% of the 236 patients had an
+any-grade ILD event.
+
+The FDA reviewer noted that this equation differs from the best model of
+the selection table (Applicant Table 41, model 9, lowest AIC 195.41) in the
+transformation of AUCss and age, that its coefficients "cannot be fully
+verified", and treated it as a sensitivity analysis. Model 9 prints
+intercept -25.595, AGE -0.028, AUCSS_TOTAL 1.548 and region shifts -0.173
+(Europe), 0.236 (Japan), 0.064 (USA) and -1.484 (Other). Its region and
+age coefficients are the rounded terms of the final equation (-0.028 * 62
+= -1.74). The table does not label the AUCss transformation; with an
+intercept of -25.6 the coefficient 1.548 can only multiply the natural log
+of AUCss in ng*h/mL. On that reading, the two forms are compared below
+for the reference region at age 62. Model 9 is not packaged because its
+exposure transformation is not printed.
+
+```{r ild-model9}
+auc_ugday <- c(350, 700, 1050)
+data.frame(
+  auc = auc_ugday,
+  final = plogis(-1.3 - 1.7 + 1.3 * auc_ugday / 699.957),
+  model9 = plogis(-25.595 - 0.028 * 62 + 1.548 * log(auc_ugday * 24000))
+) |>
+  dplyr::rename(
+    "AUCss (ug*day/mL)" = auc,
+    "Final equation (packaged)" = final,
+    "Table 41 model 9, log-AUC reading" = model9
+  ) |>
+  knitr::kable(digits = 3, caption = "Any-grade ILD probability, Asia outside Japan, age 62.")
+```
+
+## Assumptions and deviations
+
+- **DXd layer not included.** The sponsor's model also describes released
+  DXd with a one-compartment model and a time-varying release rate
+  (Table 37: CL_DXd 17.9 L/h, KREL 0.0164 /h, FPC1 0.719, FPC2 -0.141, IIV
+  SDs 0.313 / 0.483 / 0.298 / 0.769, proportional SD 0.308 printed as
+  -0.308, and covariates for ritonavir, itraconazole, AST, bilirubin,
+  weight, age, formulation, tumour type and race). It cannot be rebuilt
+  from the review: no typical DXd volume is printed (Table 37 has no V3
+  theta; an earlier FDA review of BLA 761139 prints it as fixed 17 * BSA
+  L), the drug-antibody ratio and molar-mass factor that converts released
+  T-DXd into DXd input are not printed (the label says only "approximately
+  8 molecules of deruxtecan" per antibody), and the form of the FPC1
+  variability is not stated. The published first version of the model
+  (Yin 2021) does not print the conversion factor either.
+- **T-DXd values are fixed carry-overs.** Table 37 flags every T-DXd
+  parameter as FIXED: this update re-estimated only the DXd layer and kept
+  the T-DXd values of the previous 12-study analysis.
+- **Units.** Table 37 prints no units. CL and Q are taken as mL/h and the
+  volumes as mL, which matches the DXd release rate in 1/h and gives a V1
+  of 2.88 L against the labelled Vc of 2.68 L. SIGADD (1020) is taken as
+  ng/mL, as in the earlier versions of this model.
+- **Covariate normalisation.** Table 37 does not print the reference
+  values of the power covariates. The model uses the reference patient of
+  the sponsor's forest plots: 61 kg (Figure 5), albumin 40 g/L (Figure 6,
+  axis printed as "40 mg/mL") and tumour size 56 mm (Figure 7). Power and
+  fractional forms follow the earlier versions of the same model.
+- **Categorical covariates.** The race-country effect "JPGRP" (Asian
+  patients from Japan) is supplied as `REGION_JAPAN`. V1SEX1 is the male
+  effect on V1 and is applied to `1 - SEXF`. Tumour-type effects are
+  fractional against breast cancer; Table 37 prints no T-DXd effect for
+  "other" tumour types, so those patients take all `TUMTP_*` = 0.
+- **IIV.** The Table 37 IIV values are standard deviations (they match the
+  26%, 16%, 64% and 28% CVs quoted in the text for CL, V1, V2 and Q); the
+  text's V2 and Q CVs are rounded from 0.652 and 0.292.
+- **Residual error.** Proportional and additive SDs are combined as a sum
+  of variances (`add() + prop()`).
+- **Infusion duration.** The virtual cohort uses the labelled 90-minute
+  first infusion and 30-minute later infusions.
+- **ILD exposure unit.** The ILD equation prints the AUC divisor as
+  16798965 "(ng/mL)"; it is read as ng*h/mL and converted to 699.957
+  ug*day/mL, the unit of the `AUC_TRASTUZUMAB_DERUXTECAN_SS` column. "Asia"
+  in the review text is read as Asia outside Japan, since Japan has its
+  own term. "+- 0.2 REGIONEUROPE" is read as -0.2.
+- **ORR endpoint.** The review does not say whether the ORR in the
+  exposure-response analysis was assessed by the investigator or by
+  independent review, so the output is `prob_orr`.
+- **Placeholder residuals.** Both logistic models carry a fixed 0.001
+  additive residual on the probability; the source likelihood is
+  Bernoulli.
