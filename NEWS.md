@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Noh 2017 7-O-succinyl macrolactin A ([doi:10.4062/biomolther.2016.192](https://doi.org/10.4062/biomolther.2016.192)) -- healthy male ICR mice, Sprague-Dawley rats, and beagle dogs.
+- Add Saito 2017 mizoribine ([doi:10.1007/s10157-016-1340-2](https://doi.org/10.1007/s10157-016-1340-2)) -- adult Japanese patients with kidney disease.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
