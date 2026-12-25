@@ -49,7 +49,6 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     "virus_mut"
   )
   paper_specific_parameters <- c(
-    "Vzero",
     "lklp",
     "lkpl1",
     "log10paf",
@@ -57,7 +56,8 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     "log10pi",
     "log10rho",
     "lvol",
-    "molmass"
+    "molmass",
+    "vzero"
   )
 
   units <- list(

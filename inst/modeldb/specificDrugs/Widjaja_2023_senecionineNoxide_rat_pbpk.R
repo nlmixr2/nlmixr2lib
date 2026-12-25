@@ -241,31 +241,31 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     "auc_sen"
   )
   paper_specific_parameters <- c(
-    "F2",
-    "FBW",
-    "Fubsen",
-    "Fubseno",
-    "KmLIM1",
-    "KmLM2",
-    "Lslope2c",
-    "Lslopec",
-    "MWsen",
-    "MWseno",
-    "PFsen",
-    "PFseno",
-    "PKsen",
-    "PKseno",
-    "PLsen",
-    "PLseno",
-    "PRsen",
-    "PRseno",
-    "PSsen",
-    "PSseno",
-    "S9L",
-    "VmaxLIM1c",
-    "VmaxLM2c",
+    "f2",
+    "fbw",
+    "fubsen",
+    "fubseno",
     "kb1",
-    "kb2"
+    "kb2",
+    "kmlim1",
+    "kmlm2",
+    "lslope2c",
+    "lslopec",
+    "mwsen",
+    "mwseno",
+    "pfsen",
+    "pfseno",
+    "pksen",
+    "pkseno",
+    "plsen",
+    "plseno",
+    "prsen",
+    "prseno",
+    "pssen",
+    "psseno",
+    "s9l",
+    "vmaxlim1c",
+    "vmaxlm2c"
   )
 
   population <- list(
@@ -303,30 +303,30 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # =====================================================================
     bw <- fixed(0.250)
     label("Body weight of rat (kg)") # Table 1S, BW = 0.25
-    vfc <- fixed(0.070)
+    fvol_fat <- fixed(0.070)
     label("Fat tissue volume as fraction of body weight (unitless)") # Table 1S, VFc
-    vlc <- fixed(0.034)
+    fvol_liver <- fixed(0.034)
     label("Liver tissue volume as fraction of body weight (unitless)") # Table 1S, VLc
-    vbc <- fixed(0.074)
+    fvol_blood <- fixed(0.074)
     label("Blood volume as fraction of body weight (unitless)") # Table 1S, VBc
-    vkc <- fixed(0.007)
+    fvol_kidney <- fixed(0.007)
     label("Kidney volume as fraction of body weight (unitless)") # Table 1S, VKc
-    vrc <- fixed(0.041)
+    fvol_rapidly_perfused <- fixed(0.041)
     label("Rapidly perfused tissue volume as fraction of body weight (unitless)") # Table 1S, VRc
-    vsc <- fixed(0.774)
+    fvol_slowly_perfused <- fixed(0.774)
     label("Slowly perfused tissue volume as fraction of body weight (unitless)") # Table 1S, VSc
 
     qc <- fixed(5.380)
     label("Cardiac output (L/h)") # Table 1S, QC = 5.38 (= 15 * BW^0.74)
-    qfc <- fixed(0.070)
+    fq_fat <- fixed(0.070)
     label("Fraction of cardiac output to fat (unitless)") # Table 1S, QFc
-    qlc <- fixed(0.250)
+    fq_liver <- fixed(0.250)
     label("Fraction of cardiac output to liver (unitless)") # Table 1S, QLc
-    qkc <- fixed(0.141)
+    fq_kidney <- fixed(0.141)
     label("Fraction of cardiac output to kidney (unitless)") # Table 1S, QKc
-    qrc <- fixed(0.369)
+    fq_rapidly_perfused <- fixed(0.369)
     label("Fraction of cardiac output to rapidly perfused tissue (unitless)") # Table 1S, QRc (0.76 - QLc - QKc)
-    qsc <- fixed(0.170)
+    fq_slowly_perfused <- fixed(0.170)
     label("Fraction of cardiac output to slowly perfused tissue (unitless)") # Table 1S, QSc (0.24 - QFc)
 
     # =====================================================================
@@ -418,20 +418,20 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # Scaling calculations (Supplementary Material code)
     # =====================================================================
     # ---- tissue volumes (L) ---------------------------------------------
-    VF <- vfc * bw
-    VL <- vlc * bw
-    VB <- vbc * bw
-    VK <- vkc * bw
-    VR <- vrc * bw
-    VS <- vsc * bw
+    VF <- fvol_fat * bw
+    VL <- fvol_liver * bw
+    VB <- fvol_blood * bw
+    VK <- fvol_kidney * bw
+    VR <- fvol_rapidly_perfused * bw
+    VS <- fvol_slowly_perfused * bw
     # ---- grams of liver per kg bw, used in the S9 Vmax scaling ----------
-    L <- vlc * 1000
+    L <- fvol_liver * 1000
     # ---- blood flows (L/h) ----------------------------------------------
-    QF <- qfc * qc
-    QL <- qlc * qc
-    QK <- qkc * qc
-    QR <- qrc * qc
-    QS <- qsc * qc
+    QF <- fq_fat * qc
+    QL <- fq_liver * qc
+    QK <- fq_kidney * qc
+    QR <- fq_rapidly_perfused * qc
+    QS <- fq_slowly_perfused * qc
     # ---- scaled rate constants (umol/h, or L/h for first-order slopes) --
     # Gut microbiota: umol/h/g feces -> umol/h over the fecal mass.
     VmaxLIM1 <- vmaxlim1c * fbw * bw * 1000

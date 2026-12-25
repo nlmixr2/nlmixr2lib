@@ -34,12 +34,19 @@ Kletting_2009_antiCD45_pbpk <- function() {
   paper_specific_compartment_pattern <- "^(ab|agab|ex|metap|metaex1|metaex2|cleared)_"
 
   paper_specific_parameters <- c(
-    "ag0Lymph",
-    "ag0Marrow",
-    "ag0Plasma",
-    "fFlowLymph",
-    "fFlowMarrow",
-    "fVolLymph"
+
+    "ag0lymph",
+
+    "ag0marrow",
+
+    "ag0plasma",
+
+    "fflowlymph",
+
+    "fflowmarrow",
+
+    "fvollymph"
+
   )
 
   compartmentData <- list(

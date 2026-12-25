@@ -435,11 +435,11 @@ drug_states <- c(
 th <- ui$theta
 in_body <- rowSums(sol_mdz[, drug_states])
 elim_rate <- rowSums(sol_mdz[, paste0("rM", 1:K)]) +
-  sol_mdz$rgM + th[["clintRMdz"]] * sol_mdz$cKidM
+  sol_mdz$rgM + th[["clintrmdz"]] * sol_mdz$cKidM
 cum_elim <- c(0, cumsum(
   diff(sol_mdz$time) * (head(elim_rate, -1) + tail(elim_rate, -1)) / 2
 ))
-absorbed <- 15 * 1000 / MW_MDZ * th[["faMdz"]]
+absorbed <- 15 * 1000 / MW_MDZ * th[["famdz"]]
 balance <- (in_body + cum_elim) / absorbed
 
 c(

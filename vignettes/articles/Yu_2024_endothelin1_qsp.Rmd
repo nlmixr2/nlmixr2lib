@@ -102,9 +102,9 @@ constants and the derived steady-state set points come from the deposited
 
 ```{r sourcetrace}
 slopes <- c(
-  "ET1_ETA_preaff_scale1", "ET1_ETA_PT_scale1", "ET1_ETA_aff_scale1",
-  "ET1_ETA_svr_scale1", "ET1_ETA_eff_scale1", "ET1_ETB_eff_scale",
-  "ET1_ETB_svr_scale1"
+  "et1_eta_preaff_scale1", "et1_eta_pt_scale1", "et1_eta_aff_scale1",
+  "et1_eta_svr_scale1", "et1_eta_eff_scale1", "et1_etb_eff_scale",
+  "et1_etb_svr_scale1"
 )
 mod$iniDf |>
   dplyr::filter(name %in% slopes) |>
@@ -223,7 +223,7 @@ hour, with the per-period water intake the authors used.
 
 ```{r kaasjager}
 kaasjager <- function(mod, p, ini) {
-  q_store <- p[["Q_Na_store"]]
+  q_store <- p[["q_na_store"]]
   p <- set_p(p, q_na_store = 0, na_intake_rate = 0.14)
   ini <- last_state(solve_seg(mod, p, ev_obs(seq(0, 24 * 60 * 500, by = 1000)), ini), mod)
   p <- set_p(p, nom_water_intake = 30, q_na_store = q_store)
@@ -382,7 +382,7 @@ vascular resistance.
 
 ```{r vuurmans}
 vuurmans <- function(mod, p, ini) {
-  q_store <- p[["Q_Na_store"]]
+  q_store <- p[["q_na_store"]]
   p <- set_p(p, q_na_store = 0, na_intake_rate = 0.16, nom_water_intake = 2.1)
   ini <- last_state(solve_seg(mod, p, ev_obs(seq(0, 24 * 2 * 60, by = 1)), ini), mod)
   p <- set_p(p, nom_water_intake = 18)

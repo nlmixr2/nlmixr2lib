@@ -46,7 +46,7 @@ Phan_2026_azd5582_qsp <- function() {
     "bzetarhmab",
     "deltai",
     "dlatent",
-    "epsApop",
+    "epsapop",
     "gammapop",
     "kelz",
     "l0init",

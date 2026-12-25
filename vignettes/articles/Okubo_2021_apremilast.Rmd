@@ -431,7 +431,7 @@ frac <- printed |>
   mutate(
     bsl = th_s[["bsl_pbo"]] * th_s[["e_race_japanese_bsl_pbo"]]^RACE_JAPANESE,
     pbo = th_s[["asym_pbo"]] * th_s[["e_race_japanese_asym_pbo"]]^RACE_JAPANESE *
-      (1 - exp(-exp(th_s[["lkpbo"]]) * 16)),
+      (1 - exp(-exp(th_s[["lkplacebo"]]) * 16)),
     drug_full = th_s[["emax"]] * th_s[["e_race_japanese_emax"]]^RACE_JAPANESE *
       AUC_APREMILAST / (exp(th_s[["lauc50"]]) + AUC_APREMILAST),
     fraction = (logit(paper_pct / 100) - bsl - pbo) / drug_full

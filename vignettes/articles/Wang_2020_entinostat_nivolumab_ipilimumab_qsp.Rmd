@@ -269,7 +269,7 @@ fitting a printed parameter to a reported simulation is not done in this
 library.
 
 ```{r ent-pk-scenario}
-p_kcln <- mod$iniDf$est[mod$iniDf$name == "k_cln_ENT"]
+p_kcln <- mod$iniDf$est[mod$iniDf$name == "k_cln_ent"]
 scen <- bind_rows(lapply(ent_levels, function(lv) {
   amt <- lv * 1.7 / mw[["entinostat"]] * 1e6
   s <- SOLVE(

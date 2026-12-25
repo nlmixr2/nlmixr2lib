@@ -183,10 +183,10 @@ WT_ref <- 70
 
 qc_ref    <- getval("qc_coef") * WT_ref^getval("e_wt_qc") * 60 / 1000
 qliv_ref  <- getval("fq_liver") * qc_ref
-fub_ref   <- getval("fu") / getval("bp")
+fub_ref   <- getval("fu") / getval("bpr")
 clint_ref <- exp(getval("lclint"))
 cl_blood  <- qliv_ref * fub_ref * clint_ref / (qliv_ref + fub_ref * clint_ref)
-cl_plasma <- cl_blood * getval("bp")
+cl_plasma <- cl_blood * getval("bpr")
 
 # (3) Constant infusion to steady state: Css = Rate / CL_plasma, exactly.
 rate_inf <- 10  # mg/h

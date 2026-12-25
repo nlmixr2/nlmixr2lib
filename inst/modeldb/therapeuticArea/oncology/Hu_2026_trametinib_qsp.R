@@ -57,9 +57,7 @@ Hu_2026_trametinib_qsp <- function() {
     "cell"
   )
   paper_specific_parameters <- c(
-    "BRAF_II",
-    "Q_tra",
-    "Vp_tra",
+    "braf_ii",
     "kcl_tra"
   )
 

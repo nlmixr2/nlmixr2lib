@@ -236,32 +236,32 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     # =====================================================================
     bw <- fixed(70)
     label("Body weight (kg)") # Suppl. II, BW = 70 {Kg}
-    vfc <- fixed(0.214)
+    fvol_fat <- fixed(0.214)
     label("Fat tissue volume fraction of BW (unitless)") # Suppl. II, VFc
-    vlc <- fixed(0.026)
+    fvol_liver <- fixed(0.026)
     label("Liver tissue volume fraction of BW (unitless)") # Suppl. II, VLc
-    vrc <- fixed(0.054)
+    fvol_rapidly_perfused <- fixed(0.054)
     label("Rapidly perfused tissue volume fraction of BW (unitless)") # Suppl. II, VRc
-    vsc <- fixed(0.6033)
+    fvol_slowly_perfused <- fixed(0.6033)
     label("Slowly perfused tissue volume fraction of BW (unitless)") # Suppl. II, VSc
-    vbc <- fixed(0.079)
+    fvol_blood <- fixed(0.079)
     label("Blood volume fraction of BW (unitless)") # Suppl. II, VBc
-    vic <- fixed(0.009)
+    fvol_intestine <- fixed(0.009)
     label("Intestinal tissue volume fraction of BW (unitless)") # Suppl. II, VIc
-    vgc <- fixed(0.0007)
+    fvol_gallbladder <- fixed(0.0007)
     label("Gall-bladder volume fraction of BW (unitless)") # Suppl. II, VGc (Van Erpecum 1992)
-    vluc <- fixed(0.014)
+    fvol_intestinal_lumen <- fixed(0.014)
     label("Intestinal-lumen volume fraction of BW (unitless)") # Suppl. II, VLuc
 
-    qfc <- fixed(0.052)
+    fq_fat <- fixed(0.052)
     label("Fraction of cardiac output to fat (unitless)") # Suppl. II, QFc
-    qlc <- fixed(0.046)
+    fq_liver <- fixed(0.046)
     label("Fraction of cardiac output to liver, excl. portal vein (unitless)") # Suppl. II, QLc
-    qsc <- fixed(0.248)
+    fq_slowly_perfused <- fixed(0.248)
     label("Fraction of cardiac output to slowly perfused tissue (unitless)") # Suppl. II, QSc
-    qrc <- fixed(0.473)
+    fq_rapidly_perfused <- fixed(0.473)
     label("Fraction of cardiac output to rapidly perfused tissue (unitless)") # Suppl. II, QRc
-    qic <- fixed(0.181)
+    fq_intestine <- fixed(0.181)
     label("Fraction of cardiac output to intestines (unitless)") # Suppl. II, QIc
 
     # =====================================================================
@@ -384,25 +384,25 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     # et al. 1997). Bosentan / metabolite lump intestine into rapidly
     # perfused and gall bladder + lumen into slowly perfused (Suppl. II).
     # =====================================================================
-    VF <- vfc * bw
-    VL <- vlc * bw
-    VR <- vrc * bw
-    VS <- vsc * bw
-    VB <- vbc * bw
-    VI <- vic * bw
-    VLu <- vluc * bw
+    VF <- fvol_fat * bw
+    VL <- fvol_liver * bw
+    VR <- fvol_rapidly_perfused * bw
+    VS <- fvol_slowly_perfused * bw
+    VB <- fvol_blood * bw
+    VI <- fvol_intestine * bw
+    VLu <- fvol_intestinal_lumen * bw
 
     QC <- 15 * bw^0.74
-    QF <- qfc * QC
-    QL <- qlc * QC
-    QS <- qsc * QC
-    QR <- qrc * QC
-    QI <- qic * QC
+    QF <- fq_fat * QC
+    QL <- fq_liver * QC
+    QS <- fq_slowly_perfused * QC
+    QR <- fq_rapidly_perfused * QC
+    QI <- fq_intestine * QC
 
     # bosentan / metabolite lumped tissue groups
-    VRbos <- (vrc + vic) * bw
-    VSbos <- (vsc + vgc + vluc) * bw
-    QRbos <- (qrc + qic) * QC
+    VRbos <- (fvol_rapidly_perfused + fvol_intestine) * bw
+    VSbos <- (fvol_slowly_perfused + fvol_gallbladder + fvol_intestinal_lumen) * bw
+    QRbos <- (fq_rapidly_perfused + fq_intestine) * QC
 
     # =====================================================================
     # Partition coefficients (numerator / blood:plasma ratio).

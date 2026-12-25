@@ -115,7 +115,7 @@ Lin_2025_hexane_pbtk <- function() {
     fvol_blood     <- fixed(0.068)  ; label("Blood volume, fraction of body weight (fraction)")           # text/Table S2, VB = 6.8% of BW (ICRP 2002)
     fvol_kidney    <- fixed(0.00458); label("Kidney volume, fraction of body weight (fraction)")          # text/Table S2, VK = 0.458% of BW (ICRP 2002)
     fvol_liver     <- fixed(0.0233) ; label("Liver volume, fraction of body weight (fraction)")           # text/Table S2, VL = 2.33% of BW (ICRP 2002)
-    fv_body      <- fixed(0.91)   ; label("Total tissue volume, fraction of body weight (fraction)")    # Table S2, VRB = 0.91 x BW - sum(organs) (Smith et al. 2020)
+    fvol_body      <- fixed(0.91)   ; label("Total tissue volume, fraction of body weight (fraction)")    # Table S2, VRB = 0.91 x BW - sum(organs) (Smith et al. 2020)
     l_skin       <- fixed(0.2)    ; label("Skin thickness (cm)")                                        # text, l = 0.2 cm
 
     # =====================================================================
@@ -168,7 +168,7 @@ Lin_2025_hexane_pbtk <- function() {
     v_blood     <- fvol_blood  * WT * 1000
     v_kidney    <- fvol_kidney * WT * 1000
     v_liver     <- fvol_liver  * WT * 1000
-    v_remainder <- fv_body   * WT * 1000 - (v_fat + v_blood + v_kidney + v_liver)
+    v_remainder <- fvol_body   * WT * 1000 - (v_fat + v_blood + v_kidney + v_liver)
 
     ka          <- perm_skin / l_skin
     vmax        <- exp(lvmax)

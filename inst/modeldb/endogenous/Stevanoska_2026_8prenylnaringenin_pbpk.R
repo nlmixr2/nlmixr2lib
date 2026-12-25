@@ -263,77 +263,70 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     "ABr8PNGluc"
   )
   paper_specific_parameters <- c(
-    "FU8PN",
-    "FU8PNGluc",
-    "FUIXN",
-    "FUIXNGluc",
-    "ISEF",
-    "KmG8PN",
-    "KmGIXNGluc",
-    "KmL8PN",
-    "KmLIXNGluc",
-    "KmLiXN8PN",
-    "KmM8PN",
-    "PBr8PN",
-    "PBr8PNGluc",
-    "PBrIXN",
-    "PBrIXNGluc",
-    "PF8PN",
-    "PF8PNGluc",
-    "PFIXN",
-    "PFIXNGluc",
-    "PG8PN",
-    "PG8PNGluc",
-    "PGIXN",
-    "PGIXNGluc",
-    "PK8PN",
-    "PK8PNGluc",
-    "PKIXN",
-    "PKIXNGluc",
-    "PL8PN",
-    "PL8PNGluc",
-    "PLIXN",
-    "PLIXNGluc",
-    "PP8PN",
-    "PP8PNGluc",
-    "PPIXN",
-    "PPIXNGluc",
-    "PR8PN",
-    "PR8PNGluc",
-    "PRIXN",
-    "PRIXNGluc",
-    "PS8PN",
-    "PS8PNGluc",
-    "PSIXN",
-    "PSIXNGluc",
-    "PU8PN",
-    "PU8PNGluc",
-    "PUIXN",
-    "PUIXNGluc",
-    "QBrc",
-    "QGc",
-    "QLAc",
-    "QUc",
-    "SFmprot",
-    "VBrc",
-    "VGS9",
-    "VLI",
-    "VPc",
-    "VSI",
-    "VUc",
-    "VmaxG8PN",
-    "VmaxGIXNGluc",
-    "VmaxL8PN",
-    "VmaxLIXNGluc",
-    "VmaxLiXN8PNc",
-    "VmaxM8PN",
-    "areaLI",
-    "areaSI",
-    "cCYP1A2",
-    "logPapp8PN",
-    "logPappIXN",
-    "tpassLI",
-    "tpassSI"
+    "areali",
+    "areasi",
+    "ccyp1a2",
+    "fu8pn",
+    "fu8pngluc",
+    "fuixn",
+    "fuixngluc",
+    "isef",
+    "kmg8pn",
+    "kmgixngluc",
+    "kml8pn",
+    "kmlixn8pn",
+    "kmlixngluc",
+    "kmm8pn",
+    "logpapp8pn",
+    "logpappixn",
+    "pbr8pn",
+    "pbr8pngluc",
+    "pbrixn",
+    "pbrixngluc",
+    "pf8pn",
+    "pf8pngluc",
+    "pfixn",
+    "pfixngluc",
+    "pg8pn",
+    "pg8pngluc",
+    "pgixn",
+    "pgixngluc",
+    "pk8pn",
+    "pk8pngluc",
+    "pkixn",
+    "pkixngluc",
+    "pl8pn",
+    "pl8pngluc",
+    "plixn",
+    "plixngluc",
+    "pp8pn",
+    "pp8pngluc",
+    "ppixn",
+    "ppixngluc",
+    "pr8pn",
+    "pr8pngluc",
+    "prixn",
+    "prixngluc",
+    "ps8pn",
+    "ps8pngluc",
+    "psixn",
+    "psixngluc",
+    "pu8pn",
+    "pu8pngluc",
+    "puixn",
+    "puixngluc",
+    "sfmprot",
+    "tpassli",
+    "tpasssi",
+    "vgs9",
+    "vli",
+    "vmaxg8pn",
+    "vmaxgixngluc",
+    "vmaxl8pn",
+    "vmaxlixn8pnc",
+    "vmaxlixngluc",
+    "vmaxm8pn",
+    "vsi"
   )
 
   population <- list(
@@ -373,25 +366,25 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     # =====================================================================
     bw <- fixed(60)
     label("Body weight (kg)") # SI2, BW = 60 (mean Caucasian female)
-    vgc <- fixed(0.014666)
+    fvol_gut <- fixed(0.014666)
     label("Gut (small-intestine) tissue volume, fraction of BW (unitless)") # SI2, VGc
-    vlc <- fixed(0.02333)
+    fvol_liver <- fixed(0.02333)
     label("Liver tissue volume, fraction of BW (unitless)") # SI2, VLc
-    vpc <- fixed(0.0216666)
+    fvol_portal_perfused <- fixed(0.0216666)
     label("Portal-vein-perfused tissue volume, fraction of BW (unitless)") # SI2, VPc (stomach, spleen, pancreas, large intestine)
-    vrc <- fixed(0.033283)
+    fvol_rapidly_perfused <- fixed(0.033283)
     label("Rapidly perfused tissue volume, fraction of BW (unitless)") # SI2, VRc (heart, lungs, brain)
-    vsc <- fixed(0.456666)
+    fvol_slowly_perfused <- fixed(0.456666)
     label("Slowly perfused tissue volume, fraction of BW (unitless)") # SI2, VSc (bone, skin, muscle)
-    vfc <- fixed(0.31666)
+    fvol_fat <- fixed(0.31666)
     label("Fat (adipose) tissue volume, fraction of BW (unitless)") # SI2, VFc
-    vkc <- fixed(0.004583)
+    fvol_kidney <- fixed(0.004583)
     label("Kidney tissue volume, fraction of BW (unitless)") # SI2, VKc
-    vuc <- fixed(0.001333)
+    fvol_uterus <- fixed(0.001333)
     label("Uterus tissue volume, fraction of BW (unitless)") # SI2, VUc
-    vbc <- fixed(0.068333)
+    fvol_blood <- fixed(0.068333)
     label("Blood volume, fraction of BW (unitless)") # SI2, VBc
-    vbrc <- fixed(0.0083333)
+    fvol_breast <- fixed(0.0083333)
     label("Breast tissue volume, fraction of BW (unitless)") # SI2, VBrc
     vsi <- fixed(9.03)
     label("Small-intestine lumen volume (L)") # SI2, VSI (reference 2)
@@ -401,25 +394,25 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     # ---- blood flows (SI2 'Blood flow rates, human female') -------------
     qc <- fixed(354)
     label("Cardiac output, resting human female (L/h)") # SI2, QC
-    qgc <- fixed(0.11)
+    fq_gut <- fixed(0.11)
     label("Fraction of cardiac output to gut / small intestine (unitless)") # SI2, QGc
     QPc <- fixed(0.1)
     label("Fraction of cardiac output to portal-vein-perfused tissues (unitless)") # SI2, QPc
-    qlac <- fixed(0.065)
+    fq_hepatic_artery <- fixed(0.065)
     label("Fraction of cardiac output to liver via hepatic artery (unitless)") # SI2, QLAc
-    qlc <- fixed(0.27)
+    fq_liver <- fixed(0.27)
     label("Fraction of cardiac output to liver in total (unitless)") # SI2, QLc
-    qrc <- fixed(0.195)
+    fq_rapidly_perfused <- fixed(0.195)
     label("Fraction of cardiac output to rapidly perfused tissue (unitless)") # SI2, QRc
-    qsc <- fixed(0.22)
+    fq_slowly_perfused <- fixed(0.22)
     label("Fraction of cardiac output to slowly perfused tissue (unitless)") # SI2, QSc
-    qfc <- fixed(0.085)
+    fq_fat <- fixed(0.085)
     label("Fraction of cardiac output to fat (unitless)") # SI2, QFc
-    qkc <- fixed(0.17)
+    fq_kidney <- fixed(0.17)
     label("Fraction of cardiac output to kidneys (unitless)") # SI2, QKc
-    quc <- fixed(0.0004)
+    fq_uterus <- fixed(0.0004)
     label("Fraction of cardiac output to uterus (unitless)") # SI2, QUc
-    qbrc <- fixed(0.004)
+    fq_breast <- fixed(0.004)
     label("Fraction of cardiac output to breast (unitless)") # SI2, QBrc
     gfr <- fixed(125)
     label("Glomerular filtration rate (mL/min)") # SI2, GFR = 125 (reference 3)
@@ -585,33 +578,33 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     # Derived physiological quantities (SI2 'calculated' lines)
     # =====================================================================
     # ---- tissue volumes (L) ---------------------------------------------
-    VG <- vgc * bw
-    VL <- vlc * bw
-    VP <- vpc * bw
-    VR <- vrc * bw
-    VS <- vsc * bw
-    VF <- vfc * bw
-    VK <- vkc * bw
-    VB <- vbc * bw
-    VU <- vuc * bw
-    VBr <- vbrc * bw
+    VG <- fvol_gut * bw
+    VL <- fvol_liver * bw
+    VP <- fvol_portal_perfused * bw
+    VR <- fvol_rapidly_perfused * bw
+    VS <- fvol_slowly_perfused * bw
+    VF <- fvol_fat * bw
+    VK <- fvol_kidney * bw
+    VB <- fvol_blood * bw
+    VU <- fvol_uterus * bw
+    VBr <- fvol_breast * bw
     # ---- blood flows (L/h) ----------------------------------------------
-    QG <- qgc * qc
+    QG <- fq_gut * qc
     QP <- QPc * qc
-    QLA <- qlac * qc
-    QL <- qlc * qc
-    QR <- qrc * qc
-    QS <- qsc * qc
-    QF <- qfc * qc
-    QK <- qkc * qc
-    QU <- quc * qc
-    QBr <- qbrc * qc
+    QLA <- fq_hepatic_artery * qc
+    QL <- fq_liver * qc
+    QR <- fq_rapidly_perfused * qc
+    QS <- fq_slowly_perfused * qc
+    QF <- fq_fat * qc
+    QK <- fq_kidney * qc
+    QU <- fq_uterus * qc
+    QBr <- fq_breast * qc
     # ---- GI transit rate constants (1/h) --------------------------------
     Ksi <- 1 / tpasssi
     Kli <- 1 / tpassli
     # ---- gram-of-tissue-per-kg factors used in S9 Vmax scaling ----------
-    L <- vlc * 1000
-    G <- vgc * 1000
+    L <- fvol_liver * 1000
+    G <- fvol_gut * 1000
     # ---- effective permeabilities and lumen-to-tissue transfer (L/h) ----
     # Peff scaled from Papp per Sun et al. 2002 (SI2 reference 7).
     PeffIXN <- (3600 / 10) * (10^(0.6836 * logpappixn - 0.5579))

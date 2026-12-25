@@ -154,8 +154,8 @@ Bachler_2015_goldNanoparticle_mouse_pbpk <- function() {
     # Organ weight fractions of total body weight (Table S3 Mouse Weight [%]/100)
     fvol_liver <- fixed(0.0549); label("Liver weight fraction of body weight (fraction)")         # Additional file 1 Table S3, Mouse Liver Weight = 5.49 +/- 1.32%
     fvol_kidney <- fixed(0.0167); label("Kidneys weight fraction of body weight (fraction)")      # Additional file 1 Table S3, Mouse Kidneys Weight = 1.67 +/- 0.17%
-    fv_spleen <- fixed(0.0035); label("Spleen weight fraction of body weight (fraction)")       # Additional file 1 Table S3, Mouse Spleen Weight = 0.35 +/- 0.16%
-    fv_heart <- fixed(0.0050); label("Heart weight fraction of body weight (fraction)")         # Additional file 1 Table S3, Mouse Heart Weight = 0.50 +/- 0.07%
+    fvol_spleen <- fixed(0.0035); label("Spleen weight fraction of body weight (fraction)")       # Additional file 1 Table S3, Mouse Spleen Weight = 0.35 +/- 0.16%
+    fvol_heart <- fixed(0.0050); label("Heart weight fraction of body weight (fraction)")         # Additional file 1 Table S3, Mouse Heart Weight = 0.50 +/- 0.07%
     fvol_brain <- fixed(0.0165); label("Brain weight fraction of body weight (fraction)")         # Additional file 1 Table S3, Mouse Brain Weight = 1.65 +/- 0.26%
     fvol_lung <- fixed(0.0073); label("Lung weight fraction of body weight (fraction)")           # Additional file 1 Table S3, Mouse Lung Weight = 0.73 +/- 0.08%
     fvol_remainder <- fixed(0.8961); label("Remainder weight fraction of body weight (fraction)") # Additional file 1 Table S3, Mouse Remainder Weight = 89.61 +/- 1.37%
@@ -207,8 +207,8 @@ Bachler_2015_goldNanoparticle_mouse_pbpk <- function() {
     m_blood <- v_blood * 1000
     m_liver <- bw * 1000 * fvol_liver
     m_kidney <- bw * 1000 * fvol_kidney
-    m_spleen <- bw * 1000 * fv_spleen
-    m_heart <- bw * 1000 * fv_heart
+    m_spleen <- bw * 1000 * fvol_spleen
+    m_heart <- bw * 1000 * fvol_heart
     m_brain <- bw * 1000 * fvol_brain
     m_lung <- bw * 1000 * fvol_lung
     m_remainder <- bw * 1000 * fvol_remainder

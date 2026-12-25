@@ -199,8 +199,8 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     fq_kidney <- fixed(0.09); label("Flow to kidney, fraction of cardiac output (fraction)") # Table S2, QKC
     fq_rapidly_perfused <- fixed(0.52); label("Flow to rapidly-perfused tissue, fraction of cardiac output (fraction)") # supplement code, QRC
 
-    vlc <- fixed(0.0549); label("Liver volume, fraction of body weight (fraction)") # Table S2, VLC
-    vluc <- fixed(0.0073); label("Lung volume, fraction of body weight (fraction)") # Table S2, VLUC
+    fvol_liver <- fixed(0.0549); label("Liver volume, fraction of body weight (fraction)") # Table S2, VLC
+    fvol_lung <- fixed(0.0073); label("Lung volume, fraction of body weight (fraction)") # Table S2, VLUC
     fvol_fat <- fixed(0.1); label("Fat volume, fraction of body weight (fraction)") # Table S2, VFC
     fvol_rapidly_perfused <- fixed(0.08098); label("Rapidly-perfused volume, fraction of body weight (fraction)") # Table S2, VRC
     fvol_slowly_perfused <- fixed(0.384); label("Slowly-perfused volume, fraction of body weight (fraction)") # Table S2, VSC
@@ -293,9 +293,9 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     qr <- fq_rapidly_perfused * qci / qtot_frac
     qc <- ql + qf + qs + qk + qr
 
-    vtot <- vlc + vluc + fvol_fat + fvol_slowly_perfused + fvol_rapidly_perfused + fvol_kidney
-    vl <- vlc * WT * (vtot_b / vtot)
-    vlu <- vluc * WT * (vtot_b / vtot)
+    vtot <- fvol_liver + fvol_lung + fvol_fat + fvol_slowly_perfused + fvol_rapidly_perfused + fvol_kidney
+    vl <- fvol_liver * WT * (vtot_b / vtot)
+    vlu <- fvol_lung * WT * (vtot_b / vtot)
     vf <- fvol_fat * WT * (vtot_b / vtot)
     vs <- fvol_slowly_perfused * WT * (vtot_b / vtot)
     vr <- fvol_rapidly_perfused * WT * (vtot_b / vtot)

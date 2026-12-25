@@ -59,9 +59,7 @@ Hu_2026_vemurafenib_qsp <- function() {
     "cell"
   )
   paper_specific_parameters <- c(
-    "BRAF_I",
-    "Q_vem",
-    "Vp_vem",
+    "braf_i",
     "kcl_vem"
   )
 

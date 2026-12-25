@@ -130,7 +130,7 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     "blood",
     "auc"
   )
-  paper_specific_parameters <- c("PInum")
+  paper_specific_parameters <- c("pinum")
 
   population <- list(
     species = "human",
@@ -169,30 +169,30 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     # =====================================================================
     bw <- fixed(70)
     label("Body weight (kg)") # S2, BW = 70 {Kg}; Table S2
-    vlc <- fixed(0.026)
+    fvol_liver <- fixed(0.026)
     label("Liver tissue volume fraction of BW (unitless)") # S2, VLc; Table S2
-    vrc <- fixed(0.055)
+    fvol_rapidly_perfused <- fixed(0.055)
     label("Rapidly perfused tissue volume fraction of BW (unitless)") # S2, VRc; Table S2
-    vsc <- fixed(0.603)
+    fvol_slowly_perfused <- fixed(0.603)
     label("Slowly perfused tissue volume fraction of BW (unitless)") # S2, VSc; Table S2
-    vfc <- fixed(0.214)
+    fvol_fat <- fixed(0.214)
     label("Fat tissue volume fraction of BW (unitless)") # S2, VFc; Table S2
-    vbc <- fixed(0.079)
+    fvol_blood <- fixed(0.079)
     label("Blood volume fraction of BW (unitless)") # S2, VBc; Table S2
-    vic <- fixed(0.009)
+    fvol_intestine <- fixed(0.009)
     label("Intestinal tissue volume fraction of BW (unitless)") # S2, VIc; Table S2
     vlu <- fixed(0.561)
     label("Large-intestine (colon) lumen content volume (L)") # S2, VLU = 0.561 {L} (Pritchard 2014)
 
-    qlc <- fixed(0.046)
+    fq_liver <- fixed(0.046)
     label("Fraction of cardiac output to liver (unitless)") # S2, QLc; Table S2
-    qrc <- fixed(0.473)
+    fq_rapidly_perfused <- fixed(0.473)
     label("Fraction of cardiac output to rapidly perfused tissue (unitless)") # S2, QRc; Table S2
-    qsc <- fixed(0.248)
+    fq_slowly_perfused <- fixed(0.248)
     label("Fraction of cardiac output to slowly perfused tissue (unitless)") # S2, QSc; Table S2
-    qfc <- fixed(0.052)
+    fq_fat <- fixed(0.052)
     label("Fraction of cardiac output to fat (unitless)") # S2, QFc; Table S2
-    qic <- fixed(0.181)
+    fq_intestine <- fixed(0.181)
     label("Fraction of cardiac output to intestinal tissue (unitless)") # S2, QIc; Table S2
 
     # =====================================================================
@@ -258,19 +258,19 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     # Scaled volumes (L) and blood flows (L/h). QC = 15 * BW^0.74 (Brown
     # et al. 1997).
     # =====================================================================
-    VL <- vlc * bw
-    VR <- vrc * bw
-    VS <- vsc * bw
-    VF <- vfc * bw
-    VB <- vbc * bw
-    VI <- vic * bw
+    VL <- fvol_liver * bw
+    VR <- fvol_rapidly_perfused * bw
+    VS <- fvol_slowly_perfused * bw
+    VF <- fvol_fat * bw
+    VB <- fvol_blood * bw
+    VI <- fvol_intestine * bw
 
     QC <- 15 * bw^0.74
-    QL <- qlc * QC
-    QR <- qrc * QC
-    QS <- qsc * QC
-    QF <- qfc * QC
-    QI <- qic * QC
+    QL <- fq_liver * QC
+    QR <- fq_rapidly_perfused * QC
+    QS <- fq_slowly_perfused * QC
+    QF <- fq_fat * QC
+    QI <- fq_intestine * QC
 
     # =====================================================================
     # Partition coefficients (numerator / blood:plasma ratio).
@@ -301,7 +301,7 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     # per kg (VLc * 1000) and whole-body scaling (S2 CLintDON). Renal:
     # mL/min/kg -> L/h (S2 GF).
     # =====================================================================
-    CLintDON <- clintdonc * vlm * (vlc * 1000) * bw * 60 / 1000 # L/h
+    CLintDON <- clintdonc * vlm * (fvol_liver * 1000) * bw * 60 / 1000 # L/h
     GF <- gfr / 1000 * bw * 60 # L/h
 
     # =====================================================================

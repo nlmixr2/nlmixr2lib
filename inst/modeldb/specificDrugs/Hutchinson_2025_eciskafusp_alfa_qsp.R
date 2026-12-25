@@ -66,29 +66,29 @@ Hutchinson_2025_eciskafusp_alfa_qsp <- function() {
     "xi_nk_tumour"
   )
   paper_specific_parameters <- c(
-    "Av",
-    "Nblood",
-    "Ntum",
-    "RNKbloodIpc",
-    "RNKtumIpc",
-    "RbloodIpc",
-    "RbloodPpc",
-    "RtumIpc",
-    "RtumPpc",
-    "Vblood",
-    "Vtum",
-    "kintI",
-    "kintP",
+    "av",
+    "kinti",
+    "kintp",
     "kinup",
-    "koffP",
-    "konP",
-    "koutI",
+    "koffp",
+    "konp",
+    "kouti",
     "koutup",
-    "krecyI",
-    "krecyP",
+    "krecyi",
+    "krecyp",
+    "nblood",
+    "ntum",
+    "rbloodipc",
+    "rbloodppc",
     "rcell",
+    "rnkbloodipc",
+    "rnktumipc",
     "rpi",
-    "rpp"
+    "rpp",
+    "rtumipc",
+    "rtumppc",
+    "vblood",
+    "vtum"
   )
 
   compartmentData <- list(

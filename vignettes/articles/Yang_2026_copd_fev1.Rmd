@@ -496,7 +496,7 @@ rises with the prediction.
 ev_dt <- make_events(list(adipd_covs(DTYPE_AGGREGATED = 0, N_ARM = 1)),
                      times = c(0, 24))
 s_dt <- solve_typical(ui_adipd, ev_dt)
-expected_sd <- ui_adipd$theta[["powSd_FEV1"]] *
+expected_sd <- ui_adipd$theta[["powsd_fev1"]] *
   s_dt$FEV1^ui_adipd$theta[["powExp_FEV1"]]
 cat(sprintf("Individual-record residual SD at FEV1 = %.3f L: %.5f L\n",
             s_dt$FEV1[2], s_dt$sdFEV1[2]))

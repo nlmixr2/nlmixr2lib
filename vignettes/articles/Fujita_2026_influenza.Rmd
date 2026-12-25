@@ -115,10 +115,10 @@ indiv <- s9 |>
     etalbeta = beta_log - (th[["lbeta"]] + th[["e_influenza_b_beta"]] * INFLUENZA_B),
     etalgamma = gamma_log - (th[["lgamma"]] + th[["e_influenza_b_gamma"]] * INFLUENZA_B),
     etaldelta = delta_log - (th[["ldelta"]] + th[["e_influenza_b_delta"]] * INFLUENZA_B),
-    etalv0 = v0_log - (th[["lV0"]] + th[["e_influenza_b_V0"]] * INFLUENZA_B)
+    etalv0 = v0_log - (th[["lv0"]] + th[["e_influenza_b_V0"]] * INFLUENZA_B)
   )
 table(indiv$virus_type)
-eta_cols <- c("id", "etalbeta", "etalgamma", "etaldelta", "etalV0")
+eta_cols <- c("id", "etalbeta", "etalgamma", "etaldelta", "etalv0")
 ```
 
 The titre falls by up to 11 orders of magnitude by day 8. With rxode2's default

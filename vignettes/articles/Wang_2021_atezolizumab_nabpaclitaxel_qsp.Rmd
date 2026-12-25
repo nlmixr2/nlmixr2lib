@@ -320,8 +320,8 @@ knitr::kable(as.data.frame(np_nca$result)[, c("PPTESTCD", "PPORRES")], digits = 
              caption = "NCA of plasma nab-paclitaxel (ug/L, h) after 100 mg/m^2 over 30 minutes, BSA 1.9 m^2.")
 cmax_np <- max(np_conc$Cc_nabp)
 stopifnot(
-  cmax_np < nabp_ug(100) / mod$theta[["vol_V_1"]],
-  cmax_np > nabp_ug(100) / (mod$theta[["vol_V_1"]] + mod$theta[["vol_V_3"]] + mod$theta[["vol_V_2"]])
+  cmax_np < nabp_ug(100) / mod$theta[["vol_v_1"]],
+  cmax_np > nabp_ug(100) / (mod$theta[["vol_v_1"]] + mod$theta[["vol_v_3"]] + mod$theta[["vol_v_2"]])
 )
 
 ggplot(np_conc[np_conc$time_h > 0, ], aes(time_h, Cc_nabp)) +
@@ -448,7 +448,7 @@ lhs_u <- function(n) (sample(n) - stats::runif(n)) / n
 r_lnorm <- function(med, sdlog) exp(log(med) + sdlog * stats::qnorm(lhs_u(n_vp)))
 r_lunif <- function(lo, hi) exp(log(lo) + (log(hi) - log(lo)) * lhs_u(n_vp))
 r_unif <- function(lo, hi) lo + (hi - lo) * lhs_u(n_vp)
-navg <- mod$theta[["NAVG_nmol"]]
+navg <- mod$theta[["navg_nmol"]]
 # Table S1 values in their tabulated units, converted to the model's base units.
 vp <- data.frame(
   id = seq_len(n_vp),

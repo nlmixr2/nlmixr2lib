@@ -175,27 +175,27 @@ Iulini_2024_pfos_pbpk <- function() {
     # =====================================================================
     qcc <- fixed(12.5)
     label("Cardiac output (L/h/kg^0.75)") # supplement, QCC
-    qfc <- fixed(0.052)
+    fq_fat <- fixed(0.052)
     label("Fraction of cardiac output to fat (unitless)") # supplement, QFC
     fq_liver <- fixed(0.069)
     label("Fraction of cardiac output to liver, hepatic artery (unitless)") # supplement, QLC
     fq_kidney <- fixed(0.175)
     label("Fraction of cardiac output to kidney (unitless)") # supplement, QKC
-    qskc <- fixed(0.058)
+    fq_skin <- fixed(0.058)
     label("Fraction of cardiac output to skin (unitless)") # supplement, QSkC
-    qgc <- fixed(0.181)
+    fq_gut <- fixed(0.181)
     label("Fraction of cardiac output to gut, portal (unitless)") # supplement, QGC
     fvol_liver <- fixed(0.026)
     label("Liver volume as fraction of body weight (unitless)") # supplement, VLC
-    vfc <- fixed(0.214)
+    fvol_fat <- fixed(0.214)
     label("Fat volume as fraction of body weight (unitless)") # supplement, VFC
     fvol_kidney <- fixed(0.004)
     label("Kidney volume as fraction of body weight (unitless)") # supplement, VKC
-    vfilc <- fixed(0.0004)
+    fvol_filtrate <- fixed(0.0004)
     label("Filtrate compartment volume as fraction of body weight (unitless)") # supplement, VfilC (10% of kidney volume)
-    vgc <- fixed(0.0171)
+    fvol_gut <- fixed(0.0171)
     label("Gut volume as fraction of body weight (unitless)") # supplement, VGC
-    vplasc <- fixed(0.0428)
+    fvol_plasma <- fixed(0.0428)
     label("Plasma volume as fraction of body weight (unitless)") # supplement, VPlasC (58% of blood)
     htc <- fixed(0.44)
     label("Hematocrit (unitless)") # supplement, Htc
@@ -273,11 +273,11 @@ Iulini_2024_pfos_pbpk <- function() {
 
     # ---- scaled tissue volumes (L) --------------------------------------
     VL <- fvol_liver * BW
-    VF <- vfc * BW
+    VF <- fvol_fat * BW
     VK <- fvol_kidney * BW
-    Vfil <- vfilc * BW
-    VG <- vgc * BW
-    VPlas <- vplasc * BW
+    Vfil <- fvol_filtrate * BW
+    VG <- fvol_gut * BW
+    VPlas <- fvol_plasma * BW
     VSk <- (skinarea * skinthickness) / 1000 # supplement, VSk from exposed area x thickness (constant)
     VR <- 0.84 * BW - VL - VF - VK - Vfil - VG - VPlas - VSk # supplement, rest-of-body volume
 
@@ -285,13 +285,13 @@ Iulini_2024_pfos_pbpk <- function() {
     QC <- qcc * BW^0.75
     QCP <- QC * (1 - htc) # plasma flow
     QL <- fq_liver * QCP
-    QF <- qfc * QCP
+    QF <- fq_fat * QCP
     QK <- fq_kidney * QCP
     Qfil <- 0.2 * QK # supplement, filtrate flow = 20% of kidney plasma flow
-    QG <- qgc * QCP
+    QG <- fq_gut * QCP
     if (dermconc > 0) {
       SkinTarea <- 9.1 * ((BW * 1000)^0.666)
-      QSk <- qskc * QCP * (skinarea / SkinTarea)
+      QSk <- fq_skin * QCP * (skinarea / SkinTarea)
     } else {
       QSk <- 0
     }
@@ -363,12 +363,12 @@ Iulini_2024_pfos_pbpk <- function() {
     # supplement hard-codes these multipliers for PFOA/PFNA only; the
     # equilibrium form reproduces them and generalises to every PFAS.
     CONCbirth <- pfasmaternal * pt
-    VRbirth <- bwbirth * (0.84 - fvol_liver - vfc - fvol_kidney - vfilc - vgc - vplasc) -
+    VRbirth <- bwbirth * (0.84 - fvol_liver - fvol_fat - fvol_kidney - fvol_filtrate - fvol_gut - fvol_plasma) -
       (skinarea * skinthickness) / 1000
-    plasma(0) <- CONCbirth * free * vplasc * bwbirth
-    gut(0) <- CONCbirth * pg * vgc * bwbirth
+    plasma(0) <- CONCbirth * free * fvol_plasma * bwbirth
+    gut(0) <- CONCbirth * pg * fvol_gut * bwbirth
     liver(0) <- CONCbirth * pl * fvol_liver * bwbirth
-    fat(0) <- CONCbirth * pf * vfc * bwbirth
+    fat(0) <- CONCbirth * pf * fvol_fat * bwbirth
     kidney(0) <- CONCbirth * pk * fvol_kidney * bwbirth
     rest(0) <- CONCbirth * PR * VRbirth
 

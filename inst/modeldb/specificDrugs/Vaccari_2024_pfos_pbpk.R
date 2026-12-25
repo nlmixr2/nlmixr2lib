@@ -178,7 +178,7 @@ Vaccari_2024_pfos_pbpk <- function() {
     fvol_liver   <- fixed(0.026)  ; label("Liver volume, fraction of body weight (fraction)")           # VLC = 0.026
     fvol_fat     <- fixed(0.214)  ; label("Fat volume, fraction of body weight (fraction)")             # VFC = 0.214
     fvol_kidney  <- fixed(0.004)  ; label("Kidney volume, fraction of body weight (fraction)")          # VKC = 0.004
-    fv_filtrate <- fixed(0.0004); label("Filtrate volume, fraction of body weight (fraction)")        # VfilC = 0.0004
+    fvol_filtrate <- fixed(0.0004); label("Filtrate volume, fraction of body weight (fraction)")        # VfilC = 0.0004
     fvol_gut     <- fixed(0.0171) ; label("Gut volume, fraction of body weight (fraction)")             # VGC = 0.0171
     fvol_plasma  <- fixed(0.0428) ; label("Plasma volume, fraction of body weight (fraction)")          # VPlasC = 0.0428 (58% of blood)
     htc        <- fixed(0.44)   ; label("Haematocrit (fraction)")                                     # Htc = 0.44
@@ -273,7 +273,7 @@ Vaccari_2024_pfos_pbpk <- function() {
     v_liver    <- fvol_liver    * WT
     v_fat      <- fvol_fat      * WT
     v_kidney   <- fvol_kidney   * WT
-    v_filtrate <- fv_filtrate * WT
+    v_filtrate <- fvol_filtrate * WT
     v_gut      <- fvol_gut      * WT
     v_plasma   <- fvol_plasma   * WT
     v_rest     <- f_perfused * WT - v_liver - v_fat - v_kidney - v_filtrate -

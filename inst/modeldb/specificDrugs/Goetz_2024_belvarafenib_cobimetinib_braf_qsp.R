@@ -920,11 +920,11 @@ Goetz_2024_belvarafenib_cobimetinib_braf_qsp <- function() {
     s875 = "CRAF(mek=1, raf=2, rafi=3, S642='p') % CRAF(mek=4, raf=2, rafi=5, S642='p') % ERK(CD=6, phospho='u') % ERK(CD=7, phospho='u') % MEK(Dsite=6, meki=8, phospho='u', raf=1) % MEK(Dsite=7, meki=9, phospho='u', raf=4) % MEKi(mek=8) % MEKi(mek=9) % RAFi(raf=3) % RAFi(raf=5)"
   )
   paper_specific_parameters <- c(
-    "BRAF_0",
-    "catalyze_RAFrafiNone_MEKmekiNone_p_kcat",
-    "catalyze_RAFrafiNone_MEKmeki_MEKi_p_kcatr",
-    "catalyze_pERK_BRAF_pT753_kcat",
-    "catalyze_phosphatase_BRAF_uT753_kcatr"
+    "braf_0",
+    "catalyze_perk_braf_pt753_kcat",
+    "catalyze_phosphatase_braf_ut753_kcatr",
+    "catalyze_rafrafinone_mekmeki_meki_p_kcatr",
+    "catalyze_rafrafinone_mekmekinone_p_kcat"
   )
 
   compartmentData <- c(

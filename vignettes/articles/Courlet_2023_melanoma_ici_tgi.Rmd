@@ -163,7 +163,7 @@ cf_sim <- rxode2::rxSolve(
   as.data.frame()
 
 ttb0 <- exp(ui$theta[["lrbase"]])
-kg <- exp(ui$theta[["lkgrowth"]])
+kg <- exp(ui$theta[["lkgrow"]])
 kk <- exp(ui$theta[["lkkill"]])
 cf_sim <- cf_sim |>
   mutate(
@@ -281,8 +281,8 @@ iiv_tab <- data.frame(
   # Base-model CVs: Table 2 (base model) and Table S5 (substudy base model).
   base_cv = c(2.00, 0.59, 1.69, 0.39, 2.24),
   final_omega = c(
-    omega_pkg(ui, "etalrbase"), omega_pkg(ui, "etalkgrowth"),
-    omega_pkg(ui_rad, "etalrbase"), omega_pkg(ui_rad, "etalkgrowth"),
+    omega_pkg(ui, "etalrbase"), omega_pkg(ui, "etalkgrow"),
+    omega_pkg(ui_rad, "etalrbase"), omega_pkg(ui_rad, "etalkgrow"),
     omega_pkg(ui_rad, "etalkkill")
   ),
   published = c(-24, -16, -75, -71, 35)

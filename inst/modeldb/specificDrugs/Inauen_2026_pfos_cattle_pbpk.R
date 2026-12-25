@@ -134,10 +134,10 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     # --- Physiological fractions (Table S2, beef cattle) -----------------
     qc       <- fixed(6.82)   ; label("Cardiac output per body weight (L/h/kg)")                 # Table S2 cattle CO = 6.82 (Dorne et al. 2023)
     fvol_blood   <- fixed(0.0440) ; label("Blood volume, fraction of body weight (fraction)")      # Table S2 cattle Vblood = 4.40 %BW
-    fv_adipose <- fixed(0.2125) ; label("Adipose volume, fraction of body weight (fraction)")    # Table S2 cattle Vadipose = 21.25 %BW
+    fvol_adipose <- fixed(0.2125) ; label("Adipose volume, fraction of body weight (fraction)")    # Table S2 cattle Vadipose = 21.25 %BW
     fvol_brain   <- fixed(0.0012) ; label("Brain volume, fraction of body weight (fraction)")      # Table S2 cattle Vbrain = 0.12 %BW
-    fv_bone    <- fixed(0.1478) ; label("Bone volume, fraction of body weight (fraction)")       # Table S2 cattle Vbone = 14.78 %BW
-    fv_heart   <- fixed(0.0046) ; label("Heart volume, fraction of body weight (fraction)")      # Table S2 cattle Vheart = 0.46 %BW
+    fvol_bone    <- fixed(0.1478) ; label("Bone volume, fraction of body weight (fraction)")       # Table S2 cattle Vbone = 14.78 %BW
+    fvol_heart   <- fixed(0.0046) ; label("Heart volume, fraction of body weight (fraction)")      # Table S2 cattle Vheart = 0.46 %BW
     fvol_gut     <- fixed(0.0196) ; label("Gut volume, fraction of body weight (fraction)")        # Table S2 cattle Vgut = 1.96 %BW
     fvol_kidney  <- fixed(0.0028) ; label("Kidney volume, fraction of body weight (fraction)")     # Table S2 cattle Vkidney = 0.28 %BW
     fvol_liver   <- fixed(0.0150) ; label("Liver volume, fraction of body weight (fraction)")      # Table S2 cattle Vliver = 1.50 %BW
@@ -189,10 +189,10 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
 
     # Volumes (L) and flows (L/h) scaled to the current body weight.
     vblood   <- fvol_blood * bw
-    vadipose <- fv_adipose * bw
+    vadipose <- fvol_adipose * bw
     vbrain   <- fvol_brain * bw
-    vbone    <- fv_bone * bw
-    vheart   <- fv_heart * bw
+    vbone    <- fvol_bone * bw
+    vheart   <- fvol_heart * bw
     vgut     <- fvol_gut * bw
     vkidney  <- fvol_kidney * bw
     vliver   <- fvol_liver * bw

@@ -89,7 +89,7 @@ Every `ini()` value in both files, with its source location.
 ```{r source-trace}
 tibble::tribble(
   ~Model, ~Parameter, ~Value, ~Source,
-  "mixture", "lkgrowth", "2.76e-3 /day", "Table 2, KL (log-estimated, back-transformed)",
+  "mixture", "lkgrow", "2.76e-3 /day", "Table 2, KL (log-estimated, back-transformed)",
   "mixture", "lkdeath", "3.57e-3 /day", "Table 2, KD (log-estimated, back-transformed)",
   "mixture", "lrbase_shallow", "56.3 mm", "Table 2, BASEL1",
   "mixture", "lrbase_deep", "25.1 mm", "Table 2, BASEL2",
@@ -106,7 +106,7 @@ tibble::tribble(
   "mixture", "etalrv", "26.1% CV", "Table 2, ETA_EPS",
   "mixture", "(no eta on lkgrowth)", "fixed to zero", "control stream, $OMEGA 0 FIX ; IIV_KL",
   "mixture", "propSd / addSd", "10.3% / 3.29 mm", "Table 2, residual error; combined log-scale form from the control stream",
-  "consolidated", "lkgrowth", "5.12e-4 /day", "supplementary Table 4C, kgrowth",
+  "consolidated", "lkgrow", "5.12e-4 /day", "supplementary Table 4C, kgrowth",
   "consolidated", "lkdeath", "6.09e-3 /day", "supplementary Table 4C, kdeath",
   "consolidated", "logitfresp", "f = 0.696", "supplementary Table 4C, f (natural scale; logit transform per Supplementary Methods)",
   "consolidated", "e_auc_kdeath_ipinaive", "0.131", "supplementary Table 4C, IPI naive AUC exponent",

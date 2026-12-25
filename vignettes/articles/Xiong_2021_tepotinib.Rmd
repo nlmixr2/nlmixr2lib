@@ -434,8 +434,8 @@ corrected for protein binding (x 0.029 / 0.016).
 
 ```{r tsc}
 p <- rxode2::rxode(mod_m)$theta
-tsc <- exp(p[["ltumorExpGrowth"]]) * exp(p[["lkc50"]]) /
-  (exp(p[["lkmax"]]) - exp(p[["ltumorExpGrowth"]]))
+tsc <- exp(p[["ltumorexpgrowth"]]) * exp(p[["lkc50"]]) /
+  (exp(p[["lkkill"]]) - exp(p[["ltumorexpgrowth"]]))
 ec90_h <- 9 * exp(p[["lkc50"]]) * 0.029 / 0.016
 ec95_h <- 19 * exp(p[["lkc50"]]) * 0.029 / 0.016
 c(TSC = tsc, EC90_human = ec90_h, EC95_human = ec95_h)

@@ -294,17 +294,17 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     # =====================================================================
     bw <- fixed(70)
     label("Body weight (kg)") # SI2, BW = 70 {Kg}
-    vsic <- fixed(0.0091)
+    fvol_small_intestine <- fixed(0.0091)
     label("Small-intestine tissue volume as fraction of body weight (unitless)") # SI2, VSIc
-    vlc <- fixed(0.0257)
+    fvol_liver <- fixed(0.0257)
     label("Liver tissue volume as fraction of body weight (unitless)") # SI2, VLc
-    vrc <- fixed(0.0442)
+    fvol_rapidly_perfused <- fixed(0.0442)
     label("Rapidly perfused tissue volume as fraction of body weight (unitless)") # SI2, VRc
-    vsc <- fixed(0.5428)
+    fvol_slowly_perfused <- fixed(0.5428)
     label("Slowly perfused tissue volume as fraction of body weight (unitless)") # SI2, VSc
-    vfc <- fixed(0.2142)
+    fvol_fat <- fixed(0.2142)
     label("Fat tissue volume as fraction of body weight (unitless)") # SI2, VFc
-    vbc <- fixed(0.0790)
+    fvol_blood <- fixed(0.0790)
     label("Blood volume as fraction of body weight (unitless)") # SI2, VBc
     vmb <- fixed(0.0140)
     label("Gastrointestinal-tract (feces) contents as fraction of body weight (unitless)") # SI2, VMB (14 mL feces/kg bw)
@@ -312,15 +312,15 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     # ---- blood flows (SI2 'Blood flow rates', Brown et al. 1997) ---------
     qc <- fixed(347.9)
     label("Cardiac output (L/h)") # SI2, QC = 347.9 {L/h} (= 15 * BW^0.74)
-    qsic <- fixed(0.09)
+    fq_small_intestine <- fixed(0.09)
     label("Fraction of cardiac output to small intestine (unitless)") # SI2, QSIc
-    qlc <- fixed(0.137)
+    fq_liver <- fixed(0.137)
     label("Fraction of cardiac output to liver (unitless)") # SI2, QLc (0.227 - QSIc)
-    qrc <- fixed(0.473)
+    fq_rapidly_perfused <- fixed(0.473)
     label("Fraction of cardiac output to rapidly perfused tissue (unitless)") # SI2, QRc (0.7 - QSIc - QLc)
-    qsc <- fixed(0.248)
+    fq_slowly_perfused <- fixed(0.248)
     label("Fraction of cardiac output to slowly perfused tissue (unitless)") # SI2, QSc (0.3 - QFc)
-    qfc <- fixed(0.052)
+    fq_fat <- fixed(0.052)
     label("Fraction of cardiac output to fat (unitless)") # SI2, QFc
 
     # =====================================================================
@@ -440,21 +440,21 @@ Wang_2022_daidzein_equol_pbpk <- function() {
     # Scaling calculations (SI2)
     # =====================================================================
     # ---- tissue volumes (L) ---------------------------------------------
-    VSI <- vsic * bw
-    VL <- vlc * bw
-    VR <- vrc * bw
-    VS <- vsc * bw
-    VF <- vfc * bw
-    VB <- vbc * bw
+    VSI <- fvol_small_intestine * bw
+    VL <- fvol_liver * bw
+    VR <- fvol_rapidly_perfused * bw
+    VS <- fvol_slowly_perfused * bw
+    VF <- fvol_fat * bw
+    VB <- fvol_blood * bw
     # ---- gram-of-tissue-per-kg factors used in the S9 Vmax scaling ------
-    SI <- vsic * 1000
-    L <- vlc * 1000
+    SI <- fvol_small_intestine * 1000
+    L <- fvol_liver * 1000
     # ---- blood flows (L/h) ----------------------------------------------
-    QSI <- qsic * qc
-    QL <- qlc * qc
-    QR <- qrc * qc
-    QS <- qsc * qc
-    QF <- qfc * qc
+    QSI <- fq_small_intestine * qc
+    QL <- fq_liver * qc
+    QR <- fq_rapidly_perfused * qc
+    QS <- fq_slowly_perfused * qc
+    QF <- fq_fat * qc
 
     # ---- scaled Vmax values (umol/h) ------------------------------------
     # Small-intestine S9: nmol/min/mg -> umol/h over the whole SI S9 pool.

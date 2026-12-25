@@ -242,11 +242,11 @@ to these rate parameters:
 ```{r severity}
 eff_params <- c(
   "p_CD4_lnl", "p_CD8_lnl", "p_CD8_lnua", "p_B_lnl", "p_B_lnua",
-  "a_CD8_CTL_lnl", "a_CD8_CTL_lnua", "m_IDC_ln_lnl", "m_IDC_ln_lnua",
+  "a_cd8_ctl_lnl", "a_cd8_ctl_lnua", "m_idc_ln_lnl", "m_idc_ln_lnua",
   "e_V_IgA_l", "e_V_IgG_l", "e_V_IgM_l", "e_V_Ig_ua",
-  "e_EPi_CTL_l", "e_EPi_CTL_ua", "a_Mr_Ma_l"
+  "e_EPi_CTL_l", "e_EPi_CTL_ua", "a_mr_ma_l"
 )
-naive_params <- c("B_0_lnl", "CD8_0_lnl", "CD4_0_lnl", "B_0_lnua", "CD8_0_lnua")
+naive_params <- c("b_0_lnl", "cd8_0_lnl", "cd4_0_lnl", "b_0_lnua", "cd8_0_lnua")
 
 base_params <- rxode2::rxode2(mod)$theta
 

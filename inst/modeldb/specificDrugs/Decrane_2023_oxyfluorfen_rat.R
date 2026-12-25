@@ -110,8 +110,8 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     # use it as the volume of the well-mixed blood pool that supplies Cart.
     # Carried verbatim; see the vignette Errata.
     fvol_plasma          <- fixed(0.074)     ; label("Blood-pool volume, fraction of body weight; Table 1 'Plasma' (fraction)")  # Table 1
-    fv_thyroid_total   <- fixed(0.00005)   ; label("Total thyroid volume, fraction of body weight (fraction)")            # Table 1, Thyroid Total
-    fv_thyroid_blood   <- fixed(0.18)      ; label("Thyroid blood sub-compartment, fraction of TOTAL THYROID volume (fraction)")  # Table 1, Thyroid Blood
+    fvol_thyroid_total   <- fixed(0.00005)   ; label("Total thyroid volume, fraction of body weight (fraction)")            # Table 1, Thyroid Total
+    fvol_thyroid_blood   <- fixed(0.18)      ; label("Thyroid blood sub-compartment, fraction of TOTAL THYROID volume (fraction)")  # Table 1, Thyroid Blood
     fvol_fat             <- fixed(0.070)     ; label("Fat volume, fraction of body weight (fraction)")                      # Table 1
     fvol_muscle          <- fixed(0.4043)    ; label("Muscle volume, fraction of body weight (fraction)")                   # Table 1
     fvol_skin            <- fixed(0.1903)    ; label("Skin volume, fraction of body weight (fraction)")                     # Table 1
@@ -272,8 +272,8 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     #    volume (0.00005 of body weight), not of body weight.
     # -------------------------------------------------------------------
     v_blood            <- fvol_plasma           * WT
-    v_thyroid_total    <- fv_thyroid_total    * WT
-    v_thyroid_blood    <- fv_thyroid_blood    * v_thyroid_total
+    v_thyroid_total    <- fvol_thyroid_total    * WT
+    v_thyroid_blood    <- fvol_thyroid_blood    * v_thyroid_total
     v_thyroid_tissue   <- v_thyroid_total - v_thyroid_blood
     v_fat              <- fvol_fat              * WT
     v_muscle           <- fvol_muscle           * WT

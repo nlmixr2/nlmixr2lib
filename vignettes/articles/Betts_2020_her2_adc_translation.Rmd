@@ -267,8 +267,8 @@ tsc_eq7 <- function(kgex, kg, vmax, kkmax, kc50, n, v0, psi = 20) {
 tgi_par <- function(name) {
   p <- rxode2::rxode2(readModelDb(name))$theta
   data.frame(
-    kgex = exp(p[["ltumorExpGrowth"]]), kg = exp(p[["ltumorLinGrowth"]]),
-    vmax = exp(p[["ltsmax"]]), kkmax = exp(p[["lkmax"]]),
+    kgex = exp(p[["ltumorexpgrowth"]]), kg = exp(p[["ltumorlingrowth"]]),
+    vmax = exp(p[["ltsmax"]]), kkmax = exp(p[["lkkill"]]),
     kc50 = exp(p[["lkc50"]]), n = exp(p[["lhill"]])
   )
 }

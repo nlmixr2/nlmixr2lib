@@ -139,9 +139,9 @@ make_arm <- function(ui, arm, label, dose_u_kg, dose_times, obs_times) {
   subj <- lattice |>
     mutate(
       id = (arm - 1L) * n_arm + i,
-      etaltumorexpgrowth = sqrt(om["etaltumorExpGrowth", "etaltumorExpGrowth"]) * z_l0,
-      etaltumorlingrowth = if ("etaltumorLinGrowth" %in% rownames(om)) {
-        sqrt(om["etaltumorLinGrowth", "etaltumorLinGrowth"]) * z_l1
+      etaltumorexpgrowth = sqrt(om["etaltumorexpgrowth", "etaltumorexpgrowth"]) * z_l0,
+      etaltumorlingrowth = if ("etaltumorlingrowth" %in% rownames(om)) {
+        sqrt(om["etaltumorlingrowth", "etaltumorlingrowth"]) * z_l1
       } else {
         0
       },

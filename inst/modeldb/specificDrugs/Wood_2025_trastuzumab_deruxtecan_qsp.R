@@ -63,32 +63,27 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     "Average_DAR"
   )
   paper_specific_parameters <- c(
-    "CL_pay",
-    "IC50_Agneg",
-    "P_ADC_cap",
-    "P_pay_cap",
-    "Pmemb",
-    "Pmemb_Agneg",
-    "Q_ADC",
-    "Q_pay",
-    "RKrogh",
-    "Rcap",
-    "Vce_ADC",
-    "Vce_pay",
-    "Vcell",
-    "Vpe_ADC",
-    "Vpe_pay",
-    "Vtu_init",
-    "eps_ADC",
+    "eps_adc",
     "eps_pay",
     "flag_one_cell",
     "flag_recruitment",
+    "ic50_agneg",
     "k_exp",
     "k_lin",
     "kdc",
     "kon2d",
     "kon3d",
-    "kt_Agneg"
+    "kt_agneg",
+    "pmemb",
+    "pmemb_agneg",
+    "rcap",
+    "rkrogh",
+    "vce_adc",
+    "vce_pay",
+    "vcell",
+    "vpe_adc",
+    "vpe_pay",
+    "vtu_init"
   )
 
   covariateData <- list()

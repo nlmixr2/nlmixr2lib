@@ -237,14 +237,14 @@ Echterhof_2026_phage_mouse_pbpk <- function() {
     fvol_lung             <- fixed(0.0073)   ; label("Lung volume as a fraction of body weight (unitless)")            # Table S3 F V_Lun, Mouse
     fvol_brain            <- fixed(0.0165)   ; label("Brain volume as a fraction of body weight (unitless)")           # Table S3 F V_Brn, Mouse
     fvol_liver            <- fixed(0.0549)   ; label("Liver volume as a fraction of body weight (unitless)")           # Table S3 F V_Lvr, Mouse
-    fv_spleen           <- fixed(0.005)    ; label("Spleen volume as a fraction of body weight (unitless)")          # Table S3 F V_Spn, Mouse (row captioned "Fraction of BW as Lung" -- a copy-paste label error; the row is spleen, see Errata)
-    fv_small_intestine  <- fixed(0.0253)   ; label("Small-intestine volume as a fraction of body weight (unitless)") # Table S3 F V_SI, Mouse
-    fv_large_intestine  <- fixed(0.0109)   ; label("Large-intestine volume as a fraction of body weight (unitless)") # Table S3 F V_LI, Mouse
+    fvol_spleen           <- fixed(0.005)    ; label("Spleen volume as a fraction of body weight (unitless)")          # Table S3 F V_Spn, Mouse (row captioned "Fraction of BW as Lung" -- a copy-paste label error; the row is spleen, see Errata)
+    fvol_small_intestine  <- fixed(0.0253)   ; label("Small-intestine volume as a fraction of body weight (unitless)") # Table S3 F V_SI, Mouse
+    fvol_large_intestine  <- fixed(0.0109)   ; label("Large-intestine volume as a fraction of body weight (unitless)") # Table S3 F V_LI, Mouse
     fvol_kidney           <- fixed(0.0167)   ; label("Kidney volume as a fraction of body weight (unitless)")          # Table S3 F V_Kid, Mouse
     fvol_muscle           <- fixed(0.384)    ; label("Muscle volume as a fraction of body weight (unitless)")          # Table S3 F V_Msc, Mouse
     fvol_skin             <- fixed(0.1653)   ; label("Skin volume as a fraction of body weight (unitless)")            # Table S3 F V_Ski, Mouse
-    fv_bone             <- fixed(0.03)     ; label("Bone volume as a fraction of body weight (unitless)")            # Table S3 F V_Mar, Mouse
-    fv_stomach          <- fixed(0.006)    ; label("Stomach volume as a fraction of body weight (unitless)")         # Table S3 Fr_V_Sto, Mouse
+    fvol_bone             <- fixed(0.03)     ; label("Bone volume as a fraction of body weight (unitless)")            # Table S3 F V_Mar, Mouse
+    fvol_stomach          <- fixed(0.006)    ; label("Stomach volume as a fraction of body weight (unitless)")         # Table S3 Fr_V_Sto, Mouse
     fvol_blood            <- fixed(0.029029) ; label("Blood volume as a fraction of body weight (unitless)")           # Table S3 F V_Pla, Mouse
 
     # Vascular (capillary blood) fraction of each organ's volume (unitless).
@@ -374,14 +374,14 @@ Echterhof_2026_phage_mouse_pbpk <- function() {
     v_lung             <- fvol_lung             * WT * 1000
     v_brain            <- fvol_brain            * WT * 1000
     v_liver            <- fvol_liver            * WT * 1000
-    v_spleen           <- fv_spleen           * WT * 1000
-    v_small_intestine  <- fv_small_intestine  * WT * 1000
-    v_large_intestine  <- fv_large_intestine  * WT * 1000
+    v_spleen           <- fvol_spleen           * WT * 1000
+    v_small_intestine  <- fvol_small_intestine  * WT * 1000
+    v_large_intestine  <- fvol_large_intestine  * WT * 1000
     v_kidney           <- fvol_kidney           * WT * 1000
     v_muscle           <- fvol_muscle           * WT * 1000
     v_skin             <- fvol_skin             * WT * 1000
-    v_bone             <- fv_bone             * WT * 1000
-    v_stomach          <- fv_stomach          * WT * 1000
+    v_bone             <- fvol_bone             * WT * 1000
+    v_stomach          <- fvol_stomach          * WT * 1000
     v_blood            <- fvol_blood            * WT * 1000
 
     v_remainder <- WT * 1000 - v_lung - v_brain - v_liver - v_spleen -

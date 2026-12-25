@@ -506,7 +506,7 @@ belva_tc <- c(0, 0.1333521432163324)
 par_braf <- bind_rows(grid, tibble(rafi_0 = c(0, 0), meki_0 = c(0, 0)))
 sol_braf <- solveQsp(ui_braf, qspEvents(9, 2, belva_tc), par_braf)
 
-fb <- ui_nras$iniDf$est[match(c("ep_RAF_RAF_mod_pRAF_ddG", "ep_RAF_RAS_mod_pRAF_ddG"), ui_nras$iniDf$name)]
+fb <- ui_nras$iniDf$est[match(c("ep_raf_raf_mod_praf_ddg", "ep_raf_ras_mod_praf_ddg"), ui_nras$iniDf$name)]
 nofb <- tibble(rafi_0 = belva_lv[c(1, 1, 3)], meki_0 = cobi_lv[c(1, 3, 3)])
 par_nras <- bind_rows(grid, tibble(rafi_0 = c(0, 0), meki_0 = c(0, 0)), nofb) |>
   mutate(
@@ -533,7 +533,7 @@ sim_ss <- bind_rows(
   ) |>
   select(model, rafi_0, meki_0, sim_actRAF = Active_RAF_percent, sim_pMEK = pMEK_percent, sim_pERK = pERK_percent)
 ss_cmp <- dep_ss |>
-  left_join(sim_ss, by = c("model", "RAFi_0", "MEKi_0"))
+  left_join(sim_ss, by = c("model", "rafi_0", "meki_0"))
 ss_cmp |>
   transmute(model,
     belva_uM = signif(rafi_0, 3), cobi_uM = signif(meki_0, 3),

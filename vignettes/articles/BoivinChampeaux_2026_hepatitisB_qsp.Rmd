@@ -133,12 +133,12 @@ IL-10 balances against plasma IL-10 only if the influx term carries
 # Symbolic check of the liver/plasma IL-10 pair (Eq. S25 and Eq. S53) at the
 # uninfected baseline, where the only IL-10 source is naive mDC in the liver.
 th <- setNames(ui$theta, names(ui$theta))
-prod_IL10 <- th[["kprod_IL10_mDCnaive"]] * 1.92e4              # pg/mL/day
+prod_IL10 <- th[["kprod_il10_mdcnaive"]] * 1.92e4              # pg/mL/day
 # Eq. S53 steady state: IL10_PL = kLV_PL_IL10 * (V_LV/V_PL) / kPL_LV_IL10 * IL10_LV
-ratio_PL_LV <- th[["kLV_PL_IL10"]] * (th[["V_LV"]] / th[["V_PL"]]) / th[["kPL_LV_IL10"]]
+ratio_PL_LV <- th[["klv_pl_il10"]] * (th[["v_lv"]] / th[["v_pl"]]) / th[["kpl_lv_il10"]]
 # Eq. S25 steady state, substituting IL10_PL:
-loss  <- th[["kdeg_IL10"]] + th[["kLV_PL_IL10"]] + th[["kdrain_IL10"]]
-recyc <- th[["kPL_LV_IL10"]] * ratio_PL_LV * (th[["V_PL"]] / th[["V_LV"]])
+loss  <- th[["kdeg_IL10"]] + th[["klv_pl_il10"]] + th[["kdrain_il10"]]
+recyc <- th[["kpl_lv_il10"]] * ratio_PL_LV * (th[["v_pl"]] / th[["v_lv"]])
 IL10_LV_ss <- prod_IL10 / (loss - recyc)
 c(IL10_LV_predicted = IL10_LV_ss,
   IL10_LV_tableS2   = 4.824,
@@ -193,11 +193,11 @@ local sensitivity analysis (Figure 5) ranked as most influential.
 
 ```{r param-table}
 lsa_params <- c(
-  "k_cccDNA_inc", "k_HBV_intern", "NTCP", "KD_HBV", "f_cccDNA",
-  "kdeg_HBV_LV", "kdeg_HBV_PL", "kLV_PL_HBV", "f_liver_vasc", "kdeath_iHep",
-  "kprol_PB", "kdeath_plasmablasts", "Emax_IL4_PBprol", "Emax_IL21_PBdiff",
-  "kdeath_Bnaive_LN", "EC50_IL4_PBprol", "kprod_Ab_HBs", "n_PB", "MTT_PB",
-  "kdiff_CD8_LN", "kdeath_eCD8", "n_HBV_mDC", "MAX_Hep_LV"
+  "k_cccdna_inc", "k_hbv_intern", "ntcp", "kd_hbv", "f_cccdna",
+  "kdeg_HBV_LV", "kdeg_HBV_PL", "klv_pl_hbv", "f_liver_vasc", "kdeath_iHep",
+  "kprol_pb", "kdeath_plasmablasts", "emax_il4_pbprol", "emax_il21_pbdiff",
+  "kdeath_Bnaive_LN", "ec50_il4_pbprol", "kprod_ab_hbs", "n_pb", "mtt_pb",
+  "kdiff_cd8_ln", "kdeath_eCD8", "n_hbv_mdc", "max_hep_lv"
 )
 published <- c(
   k_cccdna_inc = 0.0024, k_hbv_intern = 7.33, ntcp = 225, kd_hbv = 450,
@@ -300,7 +300,7 @@ elsewhere. Liver IL-6 is produced by naive Kupffer cells (Eq. S26) and lymph
 IL-6 is fed by liver drainage (Eq. S87), so both inherit the same offset.
 
 ```{r kc-fixed-point}
-kc_fixed_point <- th[["MAX_KC_LV"]] * (1 - th[["kdeath_KCnaive"]] / th[["kprol_KC"]])
+kc_fixed_point <- th[["max_kc_lv"]] * (1 - th[["kdeath_KCnaive"]] / th[["kprol_kc"]])
 c(`Table S4 baseline`   = 3.70e7,
   `Eq. S6 fixed point`  = kc_fixed_point,
   `simulated t = 450`   = ss$KCn_LV[nrow(ss)],
@@ -371,9 +371,9 @@ rate that matches the analytic relaxation constant of its own balance equation.
 baselines <- c(TGFb_LV = 45, IL10_PL = 1.5, NKn_PL = 3.0e5, CD4n_LN = 9.0e7)
 # Analytic relaxation rate of each pool at the uninfected baseline.
 rate <- c(
-  TGFb_LV = th[["kdeg_TGFb"]] + th[["kdrain_TGFb"]],           # Eq. S24
-  IL10_PL = th[["kPL_LV_IL10"]],                               # Eq. S53
-  NKn_PL  = th[["kPL_LV_NK"]] + th[["kdeath_NKnaive"]],        # Eq. S35
+  TGFb_LV = th[["kdeg_TGFb"]] + th[["kdrain_tgfb"]],           # Eq. S24
+  IL10_PL = th[["kpl_lv_il10"]],                               # Eq. S53
+  NKn_PL  = th[["kpl_lv_nk"]] + th[["kdeath_NKnaive"]],        # Eq. S35
   CD4n_LN = th[["kdeath_CD4naive_LN"]]                         # Eq. S57
 )
 final <- rec |>
@@ -407,23 +407,23 @@ that the tabulated rate constants are the ones that make them so.
 p <- function(x) th[[x]]
 flux <- tibble::tribble(
   ~equation, ~species, ~predicted, ~tableS2,
-  "S35", "NKn_PL",  p("ksyn_NK") / (p("kPL_LV_NK") + p("kdeath_NKnaive")),                 3.00e5,
+  "S35", "NKn_PL",  p("ksyn_NK") / (p("kpl_lv_nk") + p("kdeath_NKnaive")),                 3.00e5,
   "S36", "pDCn_PL", p("ksyn_pDC") / p("kdeath_pDCnaive"),                                  1.32e4,
-  "S38", "mDCn_PL", p("ksyn_mDC") / (p("kPL_LV_DC") + p("kdeath_mDCnaive")),               2.40e4,
-  "S11", "mDCn_LV", p("kPL_LV_DC") * 2.4e4 * (p("V_PL") / p("V_LV")) / p("kdeath_mDCnaive"), 1.92e4,
-  "S8",  "NKn_LV",  p("kPL_LV_NK") * 3.0e5 * (p("V_PL") / p("V_LV")) /
+  "S38", "mDCn_PL", p("ksyn_mDC") / (p("kpl_lv_dc") + p("kdeath_mDCnaive")),               2.40e4,
+  "S11", "mDCn_LV", p("kpl_lv_dc") * 2.4e4 * (p("v_pl") / p("v_lv")) / p("kdeath_mDCnaive"), 1.92e4,
+  "S8",  "NKn_LV",  p("kpl_lv_nk") * 3.0e5 * (p("v_pl") / p("v_lv")) /
                       (p("kdeath_NKnaive") + p("kact_eff0")),                              1.46e5,
-  "S9",  "NKbr_LV", p("kact_eff0") * 1.4591e5 / (p("kdeath_NKact") + p("kmature_NK_LV")),   3.88e4,
-  "S10", "NKdim_LV", p("kmature_NK_LV") * 3.88e4 / p("kdeath_NKact"),                      8.74e4,
+  "S9",  "NKbr_LV", p("kact_eff0") * 1.4591e5 / (p("kdeath_NKact") + p("kmature_nk_lv")),   3.88e4,
+  "S10", "NKdim_LV", p("kmature_nk_lv") * 3.88e4 / p("kdeath_NKact"),                      8.74e4,
   "S55", "CD8n_LN", p("ksyn_CD8") / p("kdeath_CD8naive_LN"),                               5.00e7,
   "S57", "CD4n_LN", p("ksyn_CD4") / p("kdeath_CD4naive_LN"),                               9.00e7,
   "S62", "BnHBs_LN", p("ksyn_Bcell") / p("kdeath_Bnaive_LN"),                              1.50e4,
-  "S24", "TGFb_LV", p("kprod_TGFb_mDCnaive") * 1.92e4 / (p("kdeg_TGFb") + p("kdrain_TGFb")), 45.000,
-  "S85", "TGFb_LN", p("kdrain_TGFb") * 45 * (p("V_LV") / p("V_LN")) / p("kdeg_TGFb"),      10.000,
-  "S26", "IL6_LV",  p("kprod_IL6_KCnaive") * 3.7e7 / (p("kdeg_IL6") + p("kdrain_IL6")),     5.000,
-  "S87", "IL6_LN",  p("kdrain_IL6") * 5 * (p("V_LV") / p("V_LN")) / p("kdeg_IL6"),         15.420,
-  "S89", "IL10_LN", p("kdrain_IL10") * 4.824 * (p("V_LV") / p("V_LN")) / p("kdeg_IL10"),    0.420,
-  "S1",  "Hep_LV",  1.6e8 * (1 - p("kdeath_Hep") / p("kprol_Hep")),                        1.60e8
+  "S24", "TGFb_LV", p("kprod_tgfb_mdcnaive") * 1.92e4 / (p("kdeg_TGFb") + p("kdrain_tgfb")), 45.000,
+  "S85", "TGFb_LN", p("kdrain_tgfb") * 45 * (p("v_lv") / p("v_lnode")) / p("kdeg_TGFb"),      10.000,
+  "S26", "IL6_LV",  p("kprod_il6_kcnaive") * 3.7e7 / (p("kdeg_IL6") + p("kdrain_il6")),     5.000,
+  "S87", "IL6_LN",  p("kdrain_il6") * 5 * (p("v_lv") / p("v_lnode")) / p("kdeg_IL6"),         15.420,
+  "S89", "IL10_LN", p("kdrain_il10") * 4.824 * (p("v_lv") / p("v_lnode")) / p("kdeg_IL10"),    0.420,
+  "S1",  "Hep_LV",  1.6e8 * (1 - p("kdeath_Hep") / p("kprol_hep")),                        1.60e8
 ) |>
   mutate(`rel. error` = abs(predicted - tableS2) / tableS2)
 knitr::kable(flux, digits = c(0, 0, 5, 5, 6))

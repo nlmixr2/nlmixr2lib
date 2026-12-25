@@ -111,9 +111,6 @@ Moreau_2024_nicotine_pbpk <- function() {
     "puff_dur",
     "puff_int",
     "puffvolume",
-    "qalvc",
-    "qtbc",
-    "qurtc",
     "sapulm",
     "sata",
     "satb",
@@ -125,9 +122,7 @@ Moreau_2024_nicotine_pbpk <- function() {
     "tta",
     "ttb",
     "turt",
-    "tv",
-    "vartc",
-    "vvc"
+    "tv"
   )
 
   compartmentData <- list(
@@ -185,9 +180,9 @@ Moreau_2024_nicotine_pbpk <- function() {
     # =====================================================================
     qc <- fixed(423.37); label("Cardiac output (L/h)") # Supp Mat 1 'QC = 423.37'; Table 2 QC = 423.37 (ScitoVation database)
     fq_liver <- fixed(0.235); label("Liver blood flow; fraction of cardiac output (fraction)") # Supp Mat 1 'QLc = 0.235'; Table 2 QLc = 0.235
-    qurtc <- fixed(0.00247); label("Upper respiratory tract blood flow; fraction of cardiac output (fraction)") # Supp Mat 1 'QURTc = 0.00247'; Table 2 QURTc = 0.00247 (Campbell 2015)
-    qtbc <- fixed(0.0075); label("Tracheobronchial blood flow; fraction of cardiac output (fraction)") # Supp Mat 1 'QTBc = 0.0075'; Table 2 QTBc = 0.0075 (Campbell 2015)
-    qalvc <- fixed(0.0067); label("Pulmonary (alveolar) blood flow; fraction of cardiac output (fraction)") # Supp Mat 1 'QALVc = 0.0067'; Table 2 QALVc = 0.0067 (Butler 1992)
+    fq_upper_respiratory_tract <- fixed(0.00247); label("Upper respiratory tract blood flow; fraction of cardiac output (fraction)") # Supp Mat 1 'QURTc = 0.00247'; Table 2 QURTc = 0.00247 (Campbell 2015)
+    fq_tracheobronchial <- fixed(0.0075); label("Tracheobronchial blood flow; fraction of cardiac output (fraction)") # Supp Mat 1 'QTBc = 0.0075'; Table 2 QTBc = 0.0075 (Campbell 2015)
+    fq_alveolar <- fixed(0.0067); label("Pulmonary (alveolar) blood flow; fraction of cardiac output (fraction)") # Supp Mat 1 'QALVc = 0.0067'; Table 2 QALVc = 0.0067 (Butler 1992)
 
     tv <- fixed(1.3); label("Tidal volume (L)") # Supp Mat 1 'TV = 1.3'; Table 2 TV = 1.3 (Brown 1997)
     ds <- fixed(0.15); label("Dead space in the lung (L)") # Supp Mat 1 'DS = 0.15'; Table 2 DS = 0.15 (Brown 1997)
@@ -206,9 +201,9 @@ Moreau_2024_nicotine_pbpk <- function() {
     ttb <- fixed(0.0132); label("Submucosa thickness, tracheobronchial (cm)") # Supp Mat 1 'TTB = 0.0132'; Table 2 TTB = 0.0132
     tta <- fixed(0.002); label("Submucosa thickness, transitional airway (cm)") # Supp Mat 1 'TTA = 0.002'; Table 2 TTA = 0.002
 
-    vlc <- fixed(0.0197); label("Liver volume; fraction of body weight (fraction)") # Supp Mat 1 'VLc = 0.0197'; Table 2 VLc = 0.0197 (ScitoVation database)
-    vartc <- fixed(0.0142); label("Arterial blood volume; fraction of body weight (fraction)") # Supp Mat 1 'VArtc = 0.0142'; Table 2 VArtc = 0.0142
-    vvc <- fixed(0.0427); label("Venous blood volume; fraction of body weight (fraction)") # Supp Mat 1 'VVc = 0.0427'; Table 2 VVc = 0.0427
+    fvol_liver <- fixed(0.0197); label("Liver volume; fraction of body weight (fraction)") # Supp Mat 1 'VLc = 0.0197'; Table 2 VLc = 0.0197 (ScitoVation database)
+    fvol_arterial <- fixed(0.0142); label("Arterial blood volume; fraction of body weight (fraction)") # Supp Mat 1 'VArtc = 0.0142'; Table 2 VArtc = 0.0142
+    fvol_venous <- fixed(0.0427); label("Venous blood volume; fraction of body weight (fraction)") # Supp Mat 1 'VVc = 0.0427'; Table 2 VVc = 0.0427
 
     # =====================================================================
     # BIOCHEMISTRY -- Supplementary Material 1 and Table 2 (fitted column
@@ -253,9 +248,9 @@ Moreau_2024_nicotine_pbpk <- function() {
     # =====================================================================
     qp <- (tv - ds) * br # alveolar ventilation (L/h)
     ql <- fq_liver * qc
-    qurt <- qurtc * qc
-    qtb <- qtbc * qc
-    qalv <- qalvc * qc
+    qurt <- fq_upper_respiratory_tract * qc
+    qtb <- fq_tracheobronchial * qc
+    qalv <- fq_alveolar * qc
     qrb <- qc - ql - qurt - qtb - qalv # rest-of-body blood flow by balance
 
     # =====================================================================
@@ -270,10 +265,10 @@ Moreau_2024_nicotine_pbpk <- function() {
     vpulm <- sata * tta * cm3_to_l # transitional-airway submucosa (no submucosa in alveoli)
     vlu <- vurt + vtb + vpulm + vt1 + vt2 + vt3
     vluc <- vlu / WT
-    vl <- vlc * WT
-    vart <- vartc * WT
-    vv <- vvc * WT
-    vrbc <- 0.85 - (vlc + vartc + vvc + vluc) # 15% of body assumed non-perfused (Clewell 2004)
+    vl <- fvol_liver * WT
+    vart <- fvol_arterial * WT
+    vv <- fvol_venous * WT
+    vrbc <- 0.85 - (fvol_liver + fvol_arterial + fvol_venous + vluc) # 15% of body assumed non-perfused (Clewell 2004)
     vrb <- vrbc * WT
 
     # =====================================================================

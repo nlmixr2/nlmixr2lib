@@ -143,16 +143,16 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     # --- Physiological fractions (Table S2, dairy sheep) -----------------
     qc       <- fixed(6.60)   ; label("Cardiac output per body weight (L/h/kg)")                 # Table S2 dairy sheep CO = 6.60 (Dorne et al. 2023)
     fvol_blood   <- fixed(0.0585) ; label("Blood volume, fraction of body weight (fraction)")      # Table S2 dairy sheep Vblood = 5.85 %BW
-    fv_adipose <- fixed(0.2405) ; label("Adipose volume, fraction of body weight (fraction)")    # Table S2 dairy sheep Vadipose = 24.05 %BW
+    fvol_adipose <- fixed(0.2405) ; label("Adipose volume, fraction of body weight (fraction)")    # Table S2 dairy sheep Vadipose = 24.05 %BW
     fvol_brain   <- fixed(0.0031) ; label("Brain volume, fraction of body weight (fraction)")      # Table S2 dairy sheep Vbrain = 0.31 %BW
-    fv_bone    <- fixed(0.1233) ; label("Bone volume, fraction of body weight (fraction)")       # Table S2 dairy sheep Vbone = 12.33 %BW
-    fv_heart   <- fixed(0.0057) ; label("Heart volume, fraction of body weight (fraction)")      # Table S2 dairy sheep Vheart = 0.57 %BW
+    fvol_bone    <- fixed(0.1233) ; label("Bone volume, fraction of body weight (fraction)")       # Table S2 dairy sheep Vbone = 12.33 %BW
+    fvol_heart   <- fixed(0.0057) ; label("Heart volume, fraction of body weight (fraction)")      # Table S2 dairy sheep Vheart = 0.57 %BW
     fvol_gut     <- fixed(0.0680) ; label("Gut volume, fraction of body weight (fraction)")        # Table S2 dairy sheep Vgut = 6.80 %BW
     fvol_kidney  <- fixed(0.0031) ; label("Kidney volume, fraction of body weight (fraction)")     # Table S2 dairy sheep Vkidney = 0.31 %BW
     fvol_liver   <- fixed(0.0189) ; label("Liver volume, fraction of body weight (fraction)")      # Table S2 dairy sheep Vliver = 1.89 %BW
     fvol_lung    <- fixed(0.0138) ; label("Lung volume, fraction of body weight (fraction)")       # Table S2 dairy sheep Vlung = 1.38 %BW
     fvol_muscle  <- fixed(0.4432) ; label("Muscle volume, fraction of body weight (fraction)")     # Table S2 dairy sheep Vmuscle = 44.32 %BW
-    fv_mammary <- fixed(0.0219) ; label("Mammary volume, fraction of body weight (fraction)")    # Table S2 dairy sheep Vother = 2.19 %BW (the dairy-specific mammary mass; see Errata)
+    fvol_mammary <- fixed(0.0219) ; label("Mammary volume, fraction of body weight (fraction)")    # Table S2 dairy sheep Vother = 2.19 %BW (the dairy-specific mammary mass; see Errata)
     fq_adipose <- fixed(0.0202) ; label("Adipose blood flow, fraction of cardiac output (fraction)")   # Table S2 dairy sheep Qadipose = 2.02 %CO
     fq_bone    <- fixed(0.0579) ; label("Bone blood flow, fraction of cardiac output (fraction)")      # Table S2 dairy sheep Qbone = 5.79 %CO
     fq_brain   <- fixed(0.0165) ; label("Brain blood flow, fraction of cardiac output (fraction)")     # Table S2 dairy sheep Qbrain = 1.65 %CO
@@ -199,16 +199,16 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
 
     # Volumes (L) and flows (L/h) scaled to the current body weight.
     vblood   <- fvol_blood * bw
-    vadipose <- fv_adipose * bw
+    vadipose <- fvol_adipose * bw
     vbrain   <- fvol_brain * bw
-    vbone    <- fv_bone * bw
-    vheart   <- fv_heart * bw
+    vbone    <- fvol_bone * bw
+    vheart   <- fvol_heart * bw
     vgut     <- fvol_gut * bw
     vkidney  <- fvol_kidney * bw
     vliver   <- fvol_liver * bw
     vlung    <- fvol_lung * bw
     vmuscle  <- fvol_muscle * bw
-    vmammary <- fv_mammary * bw
+    vmammary <- fvol_mammary * bw
     qc       <- qc * bw
     qadipose <- fq_adipose * qc
     qbone    <- fq_bone * qc

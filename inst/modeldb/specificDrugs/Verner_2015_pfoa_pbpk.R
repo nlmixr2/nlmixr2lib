@@ -195,14 +195,14 @@ Verner_2015_pfoa_pbpk <- function() {
     # --- Maternal physiology: tissue volumes ----------------------------
     fvol_liver         <- fixed(0.026)  ; label("Liver volume, fraction of pre-pregnancy body weight (fraction)")      # acslX VLC = 0.026
     fvol_kidney        <- fixed(0.004)  ; label("Kidney volume, fraction of pre-pregnancy body weight (fraction)")     # acslX VKC = 0.004
-    fv_filtrate      <- fixed(0.0004) ; label("Filtrate volume, fraction of pre-pregnancy body weight (fraction)")   # acslX VfilC = 0.0004
+    fvol_filtrate      <- fixed(0.0004) ; label("Filtrate volume, fraction of pre-pregnancy body weight (fraction)")   # acslX VfilC = 0.0004
     fvol_gut           <- fixed(0.0171) ; label("Gut volume, fraction of pre-pregnancy body weight (fraction)")        # acslX VGC = 0.0171
-    fv_mammary       <- fixed(0.0062) ; label("Initial mammary volume, fraction of pre-pregnancy body weight (fraction)")  # acslX VMamC = 0.0062
+    fvol_mammary       <- fixed(0.0062) ; label("Initial mammary volume, fraction of pre-pregnancy body weight (fraction)")  # acslX VMamC = 0.0062
     fvol_fat           <- fixed(0.214)  ; label("Initial fat volume, fraction of pre-pregnancy body weight (fraction)")      # acslX VFatC = 0.214
     v_skin           <- fixed(0.0972) ; label("Skin volume (L)")                                          # acslX VSk = 0.0972, commented 'Skin volume (L)' -- see vignette Errata
     f_perfused       <- fixed(0.84)   ; label("Fraction of pre-pregnancy body weight available as perfused tissue (unitless)")  # acslX VR = (0.84*BWINIT) - ...
-    fv_body_fet      <- fixed(0.92)   ; label("Fraction of fetal weight available as perfused fetal tissue (unitless)")         # acslX VRF = (0.92*VFet) - VPlasF
-    fv_plasma_fet    <- fixed(0.0428) ; label("Fetal plasma volume, fraction of fetal weight (fraction)")            # acslX VPlasFC = 0.0428
+    fvol_body_fet      <- fixed(0.92)   ; label("Fraction of fetal weight available as perfused fetal tissue (unitless)")         # acslX VRF = (0.92*VFet) - VPlasF
+    fvol_plasma_fet    <- fixed(0.0428) ; label("Fetal plasma volume, fraction of fetal weight (fraction)")            # acslX VPlasFC = 0.0428
     htc_fet          <- fixed(0.5)    ; label("Fetal haematocrit (unitless)")                             # acslX HtcF = 0.5
 
     # --- Gestational growth curves --------------------------------------
@@ -471,24 +471,24 @@ Verner_2015_pfoa_pbpk <- function() {
     # =====================================================================
     v_liver       <- fvol_liver    * WT
     v_kidney      <- fvol_kidney   * WT
-    v_filtrate    <- fv_filtrate * WT
+    v_filtrate    <- fvol_filtrate * WT
     v_gut         <- fvol_gut      * WT
-    v_mammary_0   <- fv_mammary  * WT
+    v_mammary_0   <- fvol_mammary  * WT
     v_fat_0       <- fvol_fat      * WT
     v_plasma_0    <- fv_plasma_0 * WT
 
     v_rest <- f_perfused * WT - v_liver - v_kidney - v_filtrate - v_gut -
               v_plasma_0 - v_skin - v_mammary_0 - v_fat_0
 
-    v_mammary <- WT * (fv_mammary + v_mam_a * exp(-v_mam_b * exp(-v_mam_c * time)))
+    v_mammary <- WT * (fvol_mammary + v_mam_a * exp(-v_mam_b * exp(-v_mam_c * time)))
     v_fat     <- WT * (fvol_fat     + v_fat_a * exp(-v_fat_b * exp(-v_fat_c * time)))
 
     bw        <- WT + (v_fat - v_fat_0) + (v_mammary - v_mammary_0) +
                  v_pla + v_fet + v_amn
     v_plasma  <- fv_plasma * bw
 
-    v_plasma_fet <- fv_plasma_fet * v_fet
-    v_rest_fet   <- fv_body_fet * v_fet - v_plasma_fet
+    v_plasma_fet <- fvol_plasma_fet * v_fet
+    v_rest_fet   <- fvol_body_fet * v_fet - v_plasma_fet
 
     # =====================================================================
     # 5. Blood (plasma) flows, L/h.

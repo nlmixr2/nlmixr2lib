@@ -267,7 +267,7 @@ afatinib 10 mg/kg/day cannot eradicate the tumor.
 
 ```{r ct}
 th <- ui$theta
-ct_aft <- exp(th[["ltumorExpGrowth"]]) / exp(th[["ldrugSlope"]])
+ct_aft <- exp(th[["ltumorexpgrowth"]]) / exp(th[["ldrugslope"]])
 ct_comb <- ct_aft / (1 + th[["e_conmed_hadb1_drugSlope"]])
 cavg_ss <- 1000 * 10 / (exp(th[["lcl"]]) * 24) # ng/mL; dose / (CL/F * tau)
 c(CT_AFT = ct_aft, CT_COMB = ct_comb, Cavg_ss_typical = cavg_ss)

@@ -284,8 +284,8 @@ typ_tss <- data.frame(
   model = c("Logistic proliferation", "Innate immune response"),
   tss_tableC = c(3.67, 2.33),
   tss_model = c(
-    first_e2_time(ui_lp, c(), ui_lp$theta[["lE20"]]),
-    first_e2_time(ui_ii, c(), ui_ii$theta[["lE20"]])
+    first_e2_time(ui_lp, c(), ui_lp$theta[["le20"]]),
+    first_e2_time(ui_ii, c(), ui_ii$theta[["le20"]])
   ),
   tss_mutation_only = c(
     first_e2_time(ui_lp, c(), log(1e-30)),

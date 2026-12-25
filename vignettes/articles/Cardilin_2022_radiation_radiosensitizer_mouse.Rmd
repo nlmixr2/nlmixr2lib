@@ -304,8 +304,8 @@ kg <- exp(th[["lp"]])
 kk <- exp(th[["lkdeath"]])
 alpha <- exp(th[["lalpha"]])
 beta <- alpha / th[["abratio"]]
-a_j <- c(A1 = exp(th[["lbRad_compounda1"]]), A2 = exp(th[["lbRad_compounda2"]]),
-         A3 = exp(th[["lbRad_compounda3"]]))
+a_j <- c(A1 = exp(th[["lbrad_compounda1"]]), A2 = exp(th[["lbrad_compounda2"]]),
+         A3 = exp(th[["lbrad_compounda3"]]))
 
 # TSE_rho (Supplemental Information S2, Eq. 19): daily radiation dose that
 # shrinks V1 by the fraction rho per interval T at radiosensitizer

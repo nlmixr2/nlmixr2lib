@@ -74,9 +74,9 @@ Cha_2025_phage_invivo_qsp <- function() {
     "PA", "PA2", "PB", "PB2", "PC", "PC2", "I"
   )
   paper_specific_parameters <- c(
-    "B50",
-    "B50imm",
-    "burst_PPB"
+    "b50",
+    "b50imm",
+    "burst_ppb"
   )
 
   # Phages are dosed into the central lung titre compartments.

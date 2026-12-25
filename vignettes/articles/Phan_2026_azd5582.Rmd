@@ -239,9 +239,9 @@ c(ten_dose = decline10, five_dose = decline5)
 
 ```{r closed-form}
 p <- readModelDb("Phan_2026_azd5582_qsp")()
-est <- vapply(c("epsApop", "omegarpop", "gammapop", "deltai"),
+est <- vapply(c("epsapop", "omegarpop", "gammapop", "deltai"),
               function(nm) p$theta[[nm]], numeric(1))
-epsA <- est[["epsApop"]]; omega <- est[["omegarpop"]]
+epsA <- est[["epsapop"]]; omega <- est[["omegarpop"]]
 gamma <- est[["gammapop"]]; deltaI <- est[["deltai"]]
 N <- 10; M <- 10
 

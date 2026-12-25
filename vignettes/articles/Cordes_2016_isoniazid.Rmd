@@ -212,7 +212,7 @@ literature-derived 0.0209. The assertion below states that explicitly so the
 choice is mechanically gated rather than argued in prose.
 
 ```{r mu-reconciliation}
-mu_used <- exp(mod$theta[["lkgrowth"]])
+mu_used <- exp(mod$theta[["lkgrow"]])
 beta0_used <- exp(mod$theta[["lkimm"]])
 
 stopifnot(

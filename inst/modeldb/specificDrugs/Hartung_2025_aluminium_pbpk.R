@@ -70,22 +70,22 @@ Hartung_2025_aluminium_pbpk <- function() {
     "other"
   )
   paper_specific_parameters <- c(
-    "lGFRH",
-    "lGFRR",
-    "lKlsk",
-    "lKmus",
-    "lKrob",
-    "lTk0",
-    "lTk0_im_AH",
-    "lTk0_im_AP",
-    "lTk0_sc_AH",
-    "lTk0_sc_AHsitu",
+    "lgfrh",
+    "lgfrr",
     "lgut2blo",
-    "lkCit2Mix",
-    "logitFbio",
-    "logitIbra",
-    "logitIlsk",
-    "logitImus"
+    "lkcit2mix",
+    "lklsk",
+    "lkmus",
+    "lkrob",
+    "logitfbio",
+    "logitibra",
+    "logitilsk",
+    "logitimus",
+    "ltk0",
+    "ltk0_im_ah",
+    "ltk0_im_ap",
+    "ltk0_sc_ah",
+    "ltk0_sc_ahsitu"
   )
 
   # Compartments that receive doses (set via the event-table cmt column):

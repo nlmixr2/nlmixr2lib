@@ -202,7 +202,7 @@ sim |>
   dplyr::filter(time <= 40) |>
   ggplot(aes(time, Cil6)) +
   geom_line(linewidth = 0.8, colour = "darkorange") +
-  geom_hline(yintercept = exp(th[["lIL60"]]), linetype = 2, colour = "grey40") +
+  geom_hline(yintercept = exp(th[["lil60"]]), linetype = 2, colour = "grey40") +
   labs(x = "Time (days)", y = "IL-6 (ng/L)") +
   theme_bw()
 ```
@@ -288,8 +288,8 @@ patients). The split fluxes are recomputed here from the solved trajectory.
 
 ```{r mechanisms}
 g0    <- exp(th[["lg0"]])
-Asat  <- exp(th[["lAsat"]]); Bsat <- exp(th[["lBsat"]]); Csat <- exp(th[["lCsat"]])
-betaB <- exp(th[["lbetaB"]]); betaK <- exp(th[["lbetaK"]]); betaC <- exp(th[["lbetaC"]])
+Asat  <- exp(th[["lasat"]]); Bsat <- exp(th[["lbsat"]]); Csat <- exp(th[["lcsat"]])
+betaB <- exp(th[["lbetab"]]); betaK <- exp(th[["lbetak"]]); betaC <- exp(th[["lbetac"]])
 
 mech <- sim |>
   dplyr::mutate(

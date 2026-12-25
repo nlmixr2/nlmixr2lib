@@ -71,7 +71,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     "temDelay"
   )
   paper_specific_parameters <- c(
-    "hillGrow",
+    "hillgrow",
     "ltcell50"
   )
 

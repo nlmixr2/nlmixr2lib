@@ -172,7 +172,7 @@ structural <- tibble::tibble(
     exp(mp[["lcl"]]) / exp(mp[["lvc"]]),
     log(2) / exp(mp[["lkout"]]),
     1 - exp(mtx[["limax_fdepot"]]) * MTX_DOSE_MGM2 /
-      (exp(mtx[["ld50_fdepot"]]) + MTX_DOSE_MGM2)
+      (exp(mtx[["lfdepot_dose50"]]) + MTX_DOSE_MGM2)
   ),
   Paper = c(14.2944, 0.9888, 2.64, 4.347, 15.4, 0.29, 0.6151),
   Source = c(
@@ -271,7 +271,7 @@ mtx_sd <- rxode2::rxSolve(
   as.data.frame()
 
 f_mtx  <- 1 - exp(mtx[["limax_fdepot"]]) * MTX_DOSE_MGM2 /
-  (exp(mtx[["ld50_fdepot"]]) + MTX_DOSE_MGM2)
+  (exp(mtx[["lfdepot_dose50"]]) + MTX_DOSE_MGM2)
 sum_ab <- cl_mtx / vc_mtx + q_mtx / vc_mtx + q_mtx / vp_mtx
 prd_ab <- (cl_mtx / vc_mtx) * (q_mtx / vp_mtx)
 lambda_z_mtx <- (sum_ab - sqrt(sum_ab^2 - 4 * prd_ab)) / 2

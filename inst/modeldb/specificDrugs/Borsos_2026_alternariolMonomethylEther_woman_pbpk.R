@@ -99,9 +99,9 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     # ICRP reference individual, Valentin 2002). Deposited code S8 {Globals}.
     bw <- fixed(60)
     label("Body weight (kg)") # ICRP reference adult female
-    vlc <- fixed(0.0298)
+    fvol_liver <- fixed(0.0298)
     label("Liver fractional volume (unitless)") # ICRP
-    vpc <- fixed(0.0064)
+    fvol_portal_perfused <- fixed(0.0064)
     label("Portal-vein-perfused (spleen/stomach/pancreas) fractional volume (unitless)") # ICRP
     fvol_rapidly_perfused <- fixed(0.0199)
     label("Rapidly-perfused (heart/lung) fractional volume (unitless)") # ICRP
@@ -109,15 +109,15 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     label("Slowly-perfused (bone/skin) fractional volume (unitless)") # ICRP
     fvol_fat <- fixed(0.3055)
     label("Fat (adipose) fractional volume (unitless)") # ICRP
-    vmc <- fixed(0.2985)
+    fvol_muscle <- fixed(0.2985)
     label("Muscle fractional volume (unitless)") # ICRP
     fvol_kidney <- fixed(0.0059)
     label("Kidney fractional volume (unitless)") # ICRP
-    vsic <- fixed(0.0125)
+    fvol_small_intestine <- fixed(0.0125)
     label("Small-intestine-tissue fractional volume (unitless)") # ICRP
-    vbc <- fixed(0.065)
+    fvol_blood <- fixed(0.065)
     label("Blood fractional volume (unitless)") # ICRP
-    vuc <- fixed(0.0016)
+    fvol_uterus <- fixed(0.0016)
     label("Uterus fractional volume (unitless)") # ICRP
     vsil <- fixed(4.13)
     label("Small-intestine lumen volume (L)") # ICRP, cylinder (Valentin 2002)
@@ -129,7 +129,7 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     # rapidly-perfused/lung flow exceeds cardiac output) - code governs.
     qcc <- fixed(5.9)
     label("Cardiac output (L/min)") # ICRP
-    qportc <- fixed(0.05)
+    fq_portal_perfused <- fixed(0.05)
     label("Portal-perfused fractional blood flow (unitless)") # ICRP
     fq_liver <- fixed(0.065)
     label("Hepatic-arterial fractional blood flow (unitless)") # ICRP
@@ -139,13 +139,13 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     label("Slowly-perfused fractional blood flow (unitless)") # ICRP
     fq_fat <- fixed(0.085)
     label("Fat fractional blood flow (unitless)") # ICRP
-    qmc <- fixed(0.12)
+    fq_muscle <- fixed(0.12)
     label("Muscle fractional blood flow (unitless)") # ICRP
     fq_kidney <- fixed(0.17)
     label("Kidney fractional blood flow (unitless)") # ICRP
-    qsic <- fixed(0.11)
+    fq_small_intestine <- fixed(0.11)
     label("Small-intestine fractional blood flow (unitless)") # ICRP
-    quc <- fixed(0.004)
+    fq_uterus <- fixed(0.004)
     label("Uterus fractional blood flow (unitless)") # ICRP
     gfrate <- fixed(125)
     label("Glomerular filtration rate (mL/min)") # Levey et al. 2014
@@ -213,27 +213,27 @@ Borsos_2026_alternariolMonomethylEther_woman_pbpk <- function() {
     # ================================================================
     # Tissue volumes (L) and blood flows (L/h). Deposited code S8.
     # ================================================================
-    vl <- vlc * bw
-    vport <- vpc * bw
+    vl <- fvol_liver * bw
+    vport <- fvol_portal_perfused * bw
     vr <- fvol_rapidly_perfused * bw
     vs <- fvol_slowly_perfused * bw
     vf <- fvol_fat * bw
-    vmus <- vmc * bw
+    vmus <- fvol_muscle * bw
     vk <- fvol_kidney * bw
-    vb <- vbc * bw
-    vsi <- vsic * bw
-    vu <- vuc * bw
+    vb <- fvol_blood * bw
+    vsi <- fvol_small_intestine * bw
+    vu <- fvol_uterus * bw
 
     qc <- qcc * 60
-    qp <- qportc * qc
+    qp <- fq_portal_perfused * qc
     ql <- fq_liver * qc
     qr <- fq_rapidly_perfused * qc
     qs <- fq_slowly_perfused * qc
     qf <- fq_fat * qc
-    qm <- qmc * qc
+    qm <- fq_muscle * qc
     qk <- fq_kidney * qc
-    qsi <- qsic * qc
-    qu <- quc * qc
+    qsi <- fq_small_intestine * qc
+    qu <- fq_uterus * qc
 
     # Gastric emptying (first-order from the meal half-time), gut-lumen transit
     # constants, and passive effective permeability (Sun et al. 2002 regression

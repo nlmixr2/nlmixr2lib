@@ -195,11 +195,11 @@ Chen_2023_fenitrothion_rat_pbpk <- function() {
     label("Body weight (kg)") # code BW = 0.25 (Table S1)
     fvol_fat <- fixed(0.070)
     label("Fat volume fraction of body weight (unitless)") # code VFc = 0.070 (Table S1 7.0%)
-    vlc <- fixed(0.034)
+    fvol_liver <- fixed(0.034)
     label("Liver volume fraction of body weight (unitless)") # code VLc = 0.034 (Table S1 3.4%)
     fvol_kidney <- fixed(0.007)
     label("Kidney volume fraction of body weight (unitless)") # code VKc = 0.007 (Table S1 0.7%)
-    vbc <- fixed(0.074)
+    fvol_blood <- fixed(0.074)
     label("Blood volume fraction of body weight (unitless)") # code VBc = 0.074 (Table S1 7.4%)
     fvol_rapidly_perfused <- fixed(0.091)
     label("Rapidly-perfused-tissue volume fraction of body weight (unitless)") # code VRc = 0.091 (Table S1 9.1%)
@@ -331,9 +331,9 @@ Chen_2023_fenitrothion_rat_pbpk <- function() {
     # Derived physiological volumes (L) and flows (L/h). Tissue density 1.
     # ==================================================================
     v_fat <- fvol_fat * bw
-    v_liver <- vlc * bw
+    v_liver <- fvol_liver * bw
     v_kidney <- fvol_kidney * bw
-    v_blood <- vbc * bw
+    v_blood <- fvol_blood * bw
     v_rapid <- fvol_rapidly_perfused * bw
     v_slow <- fvol_slowly_perfused * bw
 

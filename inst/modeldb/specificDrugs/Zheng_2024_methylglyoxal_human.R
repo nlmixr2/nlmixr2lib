@@ -208,27 +208,27 @@ Zheng_2024_methylglyoxal_human <- function() {
     label("Body weight (kg)") # Table S1, human BW = 70
 
     # ---- tissue volume fractions (unitless) -----------------------------
-    vfc <- fixed(0.214)
+    fvol_fat <- fixed(0.214)
     label("Fat tissue volume as fraction of body weight (unitless)") # Table S1, human VFc
-    vlc <- fixed(0.026)
+    fvol_liver <- fixed(0.026)
     label("Liver tissue volume as fraction of body weight (unitless)") # Table S1, human VLc
-    vbc <- fixed(0.079)
+    fvol_blood <- fixed(0.079)
     label("Blood volume as fraction of body weight (unitless)") # Table S1, human VBc
-    vrc <- fixed(0.068)
+    fvol_rapidly_perfused <- fixed(0.068)
     label("Rapidly perfused tissue volume as fraction of body weight (unitless)") # Table S1, human VRc
-    vsc <- fixed(0.613)
+    fvol_slowly_perfused <- fixed(0.613)
     label("Slowly perfused tissue volume as fraction of body weight (unitless)") # Table S1, human VSc
 
     # ---- cardiac output and blood-flow fractions ------------------------
     qcc <- fixed(15)
     label("Cardiac output allometric coefficient; QC = QCc * BW^0.74 (L/h)") # Table S1, human QC = 15*BW^0.74
-    qfc <- fixed(0.052)
+    fq_fat <- fixed(0.052)
     label("Fraction of cardiac output to fat (unitless)") # Table S1, human QFc
-    qlc <- fixed(0.227)
+    fq_liver <- fixed(0.227)
     label("Fraction of cardiac output to liver (unitless)") # Table S1, human QLc
-    qrc <- fixed(0.370)
+    fq_rapidly_perfused <- fixed(0.370)
     label("Fraction of cardiac output to rapidly perfused tissue (unitless)") # Table S1, human QRc
-    qsc <- fixed(0.351)
+    fq_slowly_perfused <- fixed(0.351)
     label("Fraction of cardiac output to slowly perfused tissue (unitless)") # Table S1, human QSc
 
     # =====================================================================
@@ -274,17 +274,17 @@ Zheng_2024_methylglyoxal_human <- function() {
     # Scaling calculations (human model code)
     # =====================================================================
     # ---- tissue volumes (L) ---------------------------------------------
-    VF <- vfc * bw
-    VL <- vlc * bw
-    VB <- vbc * bw
-    VR <- vrc * bw
-    VS <- vsc * bw
+    VF <- fvol_fat * bw
+    VL <- fvol_liver * bw
+    VB <- fvol_blood * bw
+    VR <- fvol_rapidly_perfused * bw
+    VS <- fvol_slowly_perfused * bw
     # ---- cardiac output and blood flows (L/h) ---------------------------
     QC <- qcc * bw^0.74 # human QC = 15 * BW^0.74
-    QF <- qfc * QC
-    QL <- qlc * QC
-    QR <- qrc * QC
-    QS <- qsc * QC
+    QF <- fq_fat * QC
+    QL <- fq_liver * QC
+    QR <- fq_rapidly_perfused * QC
+    QS <- fq_slowly_perfused * QC
 
     # ---- Caco-2 apparent permeability scaled to in vivo (Eq. 1) ---------
     # Eq. 1: Log(Papp,human) = 0.6836*Log(Papp,Caco-2) - 0.5579; the

@@ -213,27 +213,27 @@ Zurlinden_2016_paracetamol <- function() {
     qcc            <- 16.2    ; label("Cardiac-output allometric constant (L/h/kg^0.75)")  # Executable_APAP.model line 24
 
     # Tissue volume fractions (fraction of body weight, dimensionless)
-    vfc            <- 0.214   ; label("Fat tissue volume fraction (kg/kg)")              # line 27
+    fvol_fat            <- 0.214   ; label("Fat tissue volume fraction (kg/kg)")              # line 27
     fvol_kidney            <- 0.0044  ; label("Kidney tissue volume fraction (kg/kg)")           # line 28
     fvol_liver            <- 0.0257  ; label("Liver tissue volume fraction (kg/kg)")            # line 30
-    vmc            <- 0.4     ; label("Muscle tissue volume fraction (kg/kg)")           # line 31
-    vblac          <- 0.0243  ; label("Arterial-blood volume fraction (kg/kg)")          # line 32
-    vblvc          <- 0.0557  ; label("Venous-blood volume fraction (kg/kg)")            # line 33
-    vsc            <- 0.185   ; label("Slowly-perfused tissue volume fraction (kg/kg)")  # line 34
-    vrc            <- 0.0765  ; label("Rapidly-perfused tissue volume fraction (kg/kg)") # line 35
+    fvol_muscle            <- 0.4     ; label("Muscle tissue volume fraction (kg/kg)")           # line 31
+    fvol_arterial          <- 0.0243  ; label("Arterial-blood volume fraction (kg/kg)")          # line 32
+    fvol_venous          <- 0.0557  ; label("Venous-blood volume fraction (kg/kg)")            # line 33
+    fvol_slowly_perfused            <- 0.185   ; label("Slowly-perfused tissue volume fraction (kg/kg)")  # line 34
+    fvol_rapidly_perfused            <- 0.0765  ; label("Rapidly-perfused tissue volume fraction (kg/kg)") # line 35
     # NB: bundle line 29 declares VGC = 0.0144 (gut) -- used only inside the VTC
     # normalising sum which collapses to 1.0 exactly, so the gut volume fraction
     # is unused in this nlmixr2 translation and is not declared in this ini()
     # block to avoid a `parameter declared but not used` build-time error.
 
     # Tissue blood-flow fractions (fraction of cardiac output)
-    qfc            <- 0.052   ; label("Fat blood-flow fraction (unitless)")              # line 39
+    fq_fat            <- 0.052   ; label("Fat blood-flow fraction (unitless)")              # line 39
     fq_kidney            <- 0.175   ; label("Kidney blood-flow fraction (unitless)")           # line 40
-    qgc            <- 0.181   ; label("Gut blood-flow fraction; gut joins the liver via QL = QG + QLB (unitless)")  # line 41
-    qlbc           <- 0.046   ; label("Hepatic-artery blood-flow fraction (unitless)")   # line 42
-    qmc            <- 0.191   ; label("Muscle blood-flow fraction (unitless)")           # line 43
-    qsc            <- 0.14    ; label("Slowly-perfused blood-flow fraction (unitless)")  # line 44
-    qrc            <- 0.215   ; label("Rapidly-perfused blood-flow fraction (unitless)") # line 45
+    fq_gut            <- 0.181   ; label("Gut blood-flow fraction; gut joins the liver via QL = QG + QLB (unitless)")  # line 41
+    fq_hepatic_artery           <- 0.046   ; label("Hepatic-artery blood-flow fraction (unitless)")   # line 42
+    fq_muscle            <- 0.191   ; label("Muscle blood-flow fraction (unitless)")           # line 43
+    fq_slowly_perfused            <- 0.14    ; label("Slowly-perfused blood-flow fraction (unitless)")  # line 44
+    fq_rapidly_perfused            <- 0.215   ; label("Rapidly-perfused blood-flow fraction (unitless)") # line 45
 
     # Renal-clearance scalars (alpha) per chemical (unitless)
     alpha_apap     <- 1.0     ; label("APAP renal-clearance scalar (unitless)")  # line 59
@@ -320,14 +320,14 @@ Zurlinden_2016_paracetamol <- function() {
     #    single `+` expression as a missed-eta hint).  Verbatim numerical
     #    behaviour is preserved.
     # ---------------------------------------------------------------------
-    VF   <- vfc   * WT
+    VF   <- fvol_fat   * WT
     VK   <- fvol_kidney   * WT
     VL   <- fvol_liver   * WT
-    VM   <- vmc   * WT
-    VBLA <- vblac * WT
-    VBLV <- vblvc * WT
-    VR   <- vrc   * WT
-    VS   <- vsc   * WT
+    VM   <- fvol_muscle   * WT
+    VBLA <- fvol_arterial * WT
+    VBLV <- fvol_venous * WT
+    VR   <- fvol_rapidly_perfused   * WT
+    VS   <- fvol_slowly_perfused   * WT
 
     # ---------------------------------------------------------------------
     # 4. Compartment blood flows (L/h). Bundle lines 622-634.
@@ -343,13 +343,13 @@ Zurlinden_2016_paracetamol <- function() {
     #    separately).
     # ---------------------------------------------------------------------
     QC  <- qcc * WT^0.75
-    QF  <- qfc  * QC
+    QF  <- fq_fat  * QC
     QK  <- fq_kidney  * QC
-    QG  <- qgc  * QC
-    QM  <- qmc  * QC
-    QLB <- qlbc * QC
-    QR  <- qrc  * QC
-    QS  <- qsc  * QC
+    QG  <- fq_gut  * QC
+    QM  <- fq_muscle  * QC
+    QLB <- fq_hepatic_artery * QC
+    QR  <- fq_rapidly_perfused  * QC
+    QS  <- fq_slowly_perfused  * QC
     QL  <- QG + QLB
 
     # ---------------------------------------------------------------------

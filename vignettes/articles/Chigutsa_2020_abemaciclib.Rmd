@@ -140,7 +140,7 @@ low amounts ka,max / Km = 1.73 1/h (Results).
 th <- setNames(ui$iniDf$est, ui$iniDf$name)
 qh70 <- 1.35 * 60
 clint70 <- exp(th[["lclint_form_m2"]]) + exp(th[["lclint_form_m20"]])
-fub <- th[["fu"]] / th[["bp"]]
+fub <- th[["fu"]] / th[["bpr"]]
 eh70 <- clint70 * fub / (qh70 + clint70 * fub)
 cf <- data.frame(
   quantity = c("Total CLint (L/h)", "Hepatic extraction ratio", "Fh", "Clearance QH x EH (L/h)", "ka,max / Km (1/h)"),

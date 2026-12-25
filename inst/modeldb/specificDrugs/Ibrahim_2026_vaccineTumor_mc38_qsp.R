@@ -67,20 +67,20 @@ Ibrahim_2026_vaccineTumor_mc38_qsp <- function() {
     "pepDelay"
   )
   paper_specific_parameters <- c(
-    "highDoseTime",
-    "kinPerMax",
+    "highdosetime",
+    "kinpermax",
     "lab50",
-    "lfacPep",
-    "lkdTc",
+    "lfacpep",
     "lkdn1",
     "lkdn2",
-    "lkdtAb",
-    "lkdtDirAb",
-    "lke0Pep",
-    "lke0Tc",
+    "lkdtab",
+    "lkdtc",
+    "lkdtdirab",
+    "lke0pep",
+    "lke0tc",
     "lkinab50",
     "lresistn2",
-    "powTumVeh"
+    "powtumveh"
   )
 
   covariateData <- list(

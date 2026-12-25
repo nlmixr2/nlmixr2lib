@@ -116,7 +116,7 @@ Karrer_2018_bisphenolF_pbpk <- function() {
     fvol_liver <- fixed(0.0233); label("Table S1 / C3, liver volume; fraction of body weight (fraction)")
     fvol_brain <- fixed(0.0217); label("Table S1 / C3, brain volume; fraction of body weight (fraction)")
     fvol_skin <- fixed(0.0383); label("Table S1 / C3, skin volume; fraction of body weight (fraction)")
-    fv_gonads <- fixed(0.000183); label("Table S1 / C3, gonad volume; fraction of body weight (fraction)")
+    fvol_gonads <- fixed(0.000183); label("Table S1 / C3, gonad volume; fraction of body weight (fraction)")
     fvol_slowly_perfused <- fixed(0.430); label("Table S1 / C3, slowly-perfused volume; fraction of body weight (fraction)")
     fvol_rapidly_perfused <- fixed(0.0594); label("Table S1 / C3, richly-perfused volume; fraction of body weight (fraction)")
 
@@ -199,7 +199,7 @@ Karrer_2018_bisphenolF_pbpk <- function() {
     v_liver <- fvol_liver * WT
     v_brain <- fvol_brain * WT
     v_skin <- fvol_skin * WT
-    v_gonad <- fv_gonads * WT
+    v_gonad <- fvol_gonads * WT
     v_slow <- fvol_slowly_perfused * WT
     v_rich <- fvol_rapidly_perfused * WT
     v_bodyg <- v_plasma

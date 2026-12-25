@@ -166,68 +166,50 @@ McNally_2021_dphp_pbpk <- function() {
     "AMMPHPU_cx"
   )
   paper_specific_parameters <- c(
-    "BELLYPERM",
-    "BELLYPERMlymph",
-    "CAE",
-    "DPHP_GUT_half_life",
-    "DPHP_half_life",
-    "DRINKTIME",
-    "FB_DPHP",
-    "FB_MPHP",
-    "FracDOSEHep",
-    "FracDOSELymph",
-    "FracMetabMOH",
-    "FracMetabcx",
-    "GIPERM1",
-    "GIPERM2",
-    "GIPERMlymph",
-    "Gutswitch",
-    "Incub_vol",
-    "K1Lymph",
-    "K1_DPHP_GUT",
-    "K1_DPHP_LIVER",
-    "K1_MOH",
-    "K1_MPHP_GUT",
-    "K1_MPHP_LIVER",
-    "K1_cx",
-    "KEMAX",
-    "KEMIN",
-    "Lymphswitch",
-    "MPHP_half_life",
-    "MPY",
-    "MPYgu",
-    "MWMPHP",
-    "MWMPHPOH",
-    "MWMPHPcx",
-    "Microsome_prot",
-    "PbaM",
-    "Pbab",
-    "PfaM",
-    "Pfab",
-    "PguM",
-    "Pgub",
-    "PliM",
-    "Plib",
-    "PrpdM",
-    "Prpdb",
-    "PspdM",
-    "Pspdb",
-    "PstM",
-    "Pstb",
-    "QfaC",
-    "QguC",
-    "QhepartC",
-    "QrpdC",
-    "QspdC",
-    "QstC",
-    "VBldC",
-    "VfaC",
-    "VguC",
-    "VliC",
-    "VlymphC",
-    "VrpdC",
-    "VspdC",
-    "VstC"
+    "bellyperm",
+    "bellypermlymph",
+    "cae",
+    "dphp_gut_half_life",
+    "dphp_half_life",
+    "drinktime",
+    "fb_dphp",
+    "fb_mphp",
+    "fracdosehep",
+    "fracdoselymph",
+    "fracmetabcx",
+    "fracmetabmoh",
+    "giperm1",
+    "giperm2",
+    "gipermlymph",
+    "gutswitch",
+    "incub_vol",
+    "k1lymph",
+    "kemax",
+    "kemin",
+    "lymphswitch",
+    "microsome_prot",
+    "mphp_half_life",
+    "mpy",
+    "mpygu",
+    "mwmphp",
+    "mwmphpcx",
+    "mwmphpoh",
+    "pbab",
+    "pbam",
+    "pfab",
+    "pfam",
+    "pgub",
+    "pgum",
+    "plib",
+    "plim",
+    "prpdb",
+    "prpdm",
+    "pspdb",
+    "pspdm",
+    "pstb",
+    "pstm",
+    "qhepartc",
+    "vlymphc"
   )
 
   # The oral dose is split across three absorption routes via bioavailability.
@@ -275,34 +257,34 @@ McNally_2021_dphp_pbpk <- function() {
     VT <- fixed(0.95)
     label("Proportion of vascularised tissue (unitless)") # MCSim VT
 
-    vfac <- fixed(0.195)
+    fvol_fat <- fixed(0.195)
     label("Fat volume as fraction of body weight (unitless)") # MCSim VfaC
-    vguc <- fixed(0.067)
+    fvol_gut <- fixed(0.067)
     label("Gut volume as fraction of body weight (unitless)") # MCSim VguC
-    vstc <- fixed(0.0158)
+    fvol_stomach <- fixed(0.0158)
     label("Stomach volume as fraction of body weight (unitless)") # MCSim VstC
-    vspdc <- fixed(0.4714)
+    fvol_slowly_perfused <- fixed(0.4714)
     label("Slowly-perfused tissue volume as fraction of body weight (unitless)") # MCSim VspdC
-    vrpdc <- fixed(0.033)
+    fvol_rapidly_perfused <- fixed(0.033)
     label("Rapidly-perfused tissue volume as fraction of body weight (unitless)") # MCSim VrpdC
-    vlic <- fixed(0.0203)
+    fvol_liver <- fixed(0.0203)
     label("Liver volume as fraction of body weight (unitless)") # MCSim VliC
     vlymphc <- fixed(0.0036)
     label("Lymph volume as fraction of body weight (unitless)") # MCSim VlymphC
-    vbldc <- fixed(0.05)
+    fvol_blood <- fixed(0.05)
     label("Blood volume as fraction of body weight (unitless)") # MCSim VBldC
 
     qhepartc <- fixed(0.06)
     label("Hepatic-artery flow as fraction of cardiac output (unitless)") # MCSim QhepartC
-    qguc <- fixed(0.17)
+    fq_gut <- fixed(0.17)
     label("Gut flow as fraction of cardiac output (unitless)") # MCSim QguC
-    qstc <- fixed(0.01)
+    fq_stomach <- fixed(0.01)
     label("Stomach flow as fraction of cardiac output (unitless)") # MCSim QstC
-    qspdc <- fixed(0.27)
+    fq_slowly_perfused <- fixed(0.27)
     label("Slowly-perfused flow as fraction of cardiac output (unitless)") # MCSim QspdC
-    qrpdc <- fixed(0.42)
+    fq_rapidly_perfused <- fixed(0.42)
     label("Rapidly-perfused flow as fraction of cardiac output (unitless)") # MCSim QrpdC
-    qfac <- fixed(0.05)
+    fq_fat <- fixed(0.05)
     label("Fat flow as fraction of cardiac output (unitless)") # MCSim QfaC
 
     # =====================================================================
@@ -443,27 +425,27 @@ McNally_2021_dphp_pbpk <- function() {
     # =====================================================================
     BW <- WT
     BWc <- BW^cae
-    VplasC <- 0.55 * vbldc
-    HEME <- 1 - VplasC / vbldc
-    VRBC <- HEME * vbldc
+    VplasC <- 0.55 * fvol_blood
+    HEME <- 1 - VplasC / fvol_blood
+    VRBC <- HEME * fvol_blood
 
-    Qcci <- qrpdc + qspdc + qhepartc + qfac + qstc + qguc
-    Qrpdci <- qrpdc / Qcci
-    Qspdci <- qspdc / Qcci
+    Qcci <- fq_rapidly_perfused + fq_slowly_perfused + qhepartc + fq_fat + fq_stomach + fq_gut
+    Qrpdci <- fq_rapidly_perfused / Qcci
+    Qspdci <- fq_slowly_perfused / Qcci
     Qhepartci <- qhepartc / Qcci
-    Qfaci <- qfac / Qcci
-    Qstci <- qstc / Qcci
-    Qguci <- qguc / Qcci
+    Qfaci <- fq_fat / Qcci
+    Qstci <- fq_stomach / Qcci
+    Qguci <- fq_gut / Qcci
 
-    Vti <- (1 - VT) + vrpdc + vspdc + vlic + vfac + vstc + vguc +
+    Vti <- (1 - VT) + fvol_rapidly_perfused + fvol_slowly_perfused + fvol_liver + fvol_fat + fvol_stomach + fvol_gut +
       VplasC + VRBC + vlymphc
-    Vguci <- vguc / Vti
-    Vstci <- vstc / Vti
-    Vfaci <- vfac / Vti
-    Vlici <- vlic / Vti
-    Vspdci <- vspdc / Vti
-    Vrpdci <- vrpdc / Vti
-    Vbldci <- vbldc / Vti
+    Vguci <- fvol_gut / Vti
+    Vstci <- fvol_stomach / Vti
+    Vfaci <- fvol_fat / Vti
+    Vlici <- fvol_liver / Vti
+    Vspdci <- fvol_slowly_perfused / Vti
+    Vrpdci <- fvol_rapidly_perfused / Vti
+    Vbldci <- fvol_blood / Vti
     Vplasci <- VplasC / Vti
     VRBCci <- VRBC / Vti
     Vlymphci <- vlymphc / Vti

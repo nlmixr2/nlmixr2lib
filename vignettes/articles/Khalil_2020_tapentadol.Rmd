@@ -141,7 +141,7 @@ adult |>
 # Discussion, 'Factors Influencing Tapentadol PK Parameters Across Age': with
 # PMA50 about 35 weeks, '80% of maturation is expected to be achieved at a PMA
 # of about 140 weeks'. For a Hill exponent of 1, PMA(80%) = 4 * PMA50.
-pma80 <- 4 * exp(typ("fixed", "ltm50_cl"))
+pma80 <- 4 * exp(typ("fixed", "ltmat50"))
 
 # Figure 4D (fixed exponents): V/F per kg does not depend on weight when the V
 # exponent is 1, so it isolates the F maturation equation. Read off the figure:
@@ -222,7 +222,7 @@ arms <- tibble::tribble(
 auc_typ <- function(m, d) {
   pna_wk <- d$pna_mo * 30.4375 / 7
   pma <- d$ga + pna_wk
-  tm50 <- exp(typ(m, "ltm50_cl"))
+  tm50 <- exp(typ(m, "ltmat50"))
   cl <- exp(typ(m, "lcl")) * pma / (pma + tm50) * (d$wt / 70)^typ(m, "e_wt_cl")
   f <- ifelse(d$route == "PO",
               exp(typ(m, "lfdepot")) * (1 + exp(-typ(m, "e_pna_fdepot") * pna_wk)), 1)

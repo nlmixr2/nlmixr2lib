@@ -163,7 +163,7 @@ The minimal PAA for tumor regression is `CT = kg / slp`; the paper reports
 220 IU/L.
 
 ```{r mouse-ct}
-ct <- exp(modMouse$theta[["ltumorExpGrowth"]]) / exp(modMouse$theta[["ldrugSlope"]])
+ct <- exp(modMouse$theta[["ltumorexpgrowth"]]) / exp(modMouse$theta[["ldrugslope"]])
 ct
 stopifnot(abs(ct - 220) < 1)
 ```

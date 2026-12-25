@@ -103,9 +103,9 @@ Borsos_2026_alternariol_mouse_pbpk <- function() {
     # ------------------------------------------------------------------
     bw <- fixed(0.037)
     label("Body weight (kg)") # Schuchardt et al. 2014 mean mouse bw
-    vlc <- fixed(0.0549)
+    fvol_liver <- fixed(0.0549)
     label("Liver fractional volume (unitless)") # Brown et al. 1997
-    vpc <- fixed(0.0155)
+    fvol_portal_perfused <- fixed(0.0155)
     label("Portal-vein-perfused (spleen/stomach/pancreas) fractional volume (unitless)") # Brown et al. 1997
     fvol_rapidly_perfused <- fixed(0.0123)
     label("Rapidly-perfused (heart/lung) fractional volume (unitless)") # Brown et al. 1997
@@ -113,13 +113,13 @@ Borsos_2026_alternariol_mouse_pbpk <- function() {
     label("Slowly-perfused (bone/skin) fractional volume (unitless)") # Brown et al. 1997
     fvol_fat <- fixed(0.0048)
     label("Fat (adipose) fractional volume (unitless)") # Brown et al. 1997
-    vmc <- fixed(0.3840)
+    fvol_muscle <- fixed(0.3840)
     label("Muscle fractional volume (unitless)") # Brown et al. 1997
     fvol_kidney <- fixed(0.0167)
     label("Kidney fractional volume (unitless)") # Brown et al. 1997
-    vsic <- fixed(0.0253)
+    fvol_small_intestine <- fixed(0.0253)
     label("Small-intestine-tissue fractional volume (unitless)") # Brown et al. 1997
-    vbc <- fixed(0.08)
+    fvol_blood <- fixed(0.08)
     label("Blood fractional volume (unitless)") # Brown et al. 1997 (VB = 0.08*BW)
     vsil <- fixed(0.002851)
     label("Small-intestine lumen volume (L)") # Casteleyn et al. 2010, cylinder
@@ -132,7 +132,7 @@ Borsos_2026_alternariol_mouse_pbpk <- function() {
     # ------------------------------------------------------------------
     qcoef <- fixed(0.275)
     label("Cardiac-output allometric coefficient, L/min/kg^0.75 (unitless)") # Brown et al. 1997
-    qportc <- fixed(0.141)
+    fq_portal_perfused <- fixed(0.141)
     label("Portal-perfused fractional blood flow (unitless)") # Brown et al. 1997
     fq_liver <- fixed(0.162)
     label("Hepatic (total) fractional blood flow (unitless)") # Brown et al. 1997
@@ -142,11 +142,11 @@ Borsos_2026_alternariol_mouse_pbpk <- function() {
     label("Slowly-perfused fractional blood flow (unitless)") # Brown et al. 1997
     fq_fat <- fixed(0.07)
     label("Fat fractional blood flow (unitless)") # Brown et al. 1997
-    qmc <- fixed(0.159)
+    fq_muscle <- fixed(0.159)
     label("Muscle fractional blood flow (unitless)") # Brown et al. 1997
     fq_kidney <- fixed(0.091)
     label("Kidney fractional blood flow (unitless)") # Brown et al. 1997
-    qsic <- fixed(0.135)
+    fq_small_intestine <- fixed(0.135)
     label("Small-intestine fractional blood flow (unitless)") # Stott et al.
 
     gfrate <- fixed(0.28)
@@ -224,25 +224,25 @@ Borsos_2026_alternariol_mouse_pbpk <- function() {
     # Tissue volumes (L) and blood flows (L/h). Deposited code S2. Cardiac
     # output is allometric (QC = qcoef*BW^0.75 L/min, then to L/h).
     # ================================================================
-    vl <- vlc * bw
-    vport <- vpc * bw
+    vl <- fvol_liver * bw
+    vport <- fvol_portal_perfused * bw
     vr <- fvol_rapidly_perfused * bw
     vs <- fvol_slowly_perfused * bw
     vf <- fvol_fat * bw
-    vmus <- vmc * bw
+    vmus <- fvol_muscle * bw
     vk <- fvol_kidney * bw
-    vb <- vbc * bw
-    vsi <- vsic * bw
+    vb <- fvol_blood * bw
+    vsi <- fvol_small_intestine * bw
 
     qc <- qcoef * bw^0.75 * 60
-    qp <- qportc * qc
+    qp <- fq_portal_perfused * qc
     ql <- fq_liver * qc
     qr <- fq_rapidly_perfused * qc
     qs <- fq_slowly_perfused * qc
     qf <- fq_fat * qc
-    qm <- qmc * qc
+    qm <- fq_muscle * qc
     qk <- fq_kidney * qc
-    qsi <- qsic * qc
+    qsi <- fq_small_intestine * qc
 
     # Gastric emptying (first-order from the meal half-time), gut-lumen transit
     # constants, and passive effective permeability (Sun et al. 2002 regression

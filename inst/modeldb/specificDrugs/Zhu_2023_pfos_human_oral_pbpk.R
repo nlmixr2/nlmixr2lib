@@ -106,18 +106,18 @@ Zhu_2023_pfos_human_oral_pbpk <- function() {
     qcc    <- fixed(12.5)   ; label("Cardiac output (mL/h/g^0.75)")                 # Table S9 QCC (ICRP)
     fq_liver    <- fixed(0.25)   ; label("Fractional blood flow to liver (fraction)")    # Table S9 QLC (ICRP)
     fq_kidney    <- fixed(0.175)  ; label("Fractional blood flow to kidney (fraction)")   # Table S9 QKC (ICRP)
-    qlungc <- fixed(0.025)  ; label("Fractional blood flow to lung (fraction)")     # Table S9 QLungC
-    qskinc <- fixed(0.058)  ; label("Fractional blood flow to skin (fraction)")     # Table S9 QSkinC
+    fq_lung <- fixed(0.025)  ; label("Fractional blood flow to lung (fraction)")     # Table S9 QLungC
+    fq_skin <- fixed(0.058)  ; label("Fractional blood flow to skin (fraction)")     # Table S9 QSkinC
     qfilc  <- fixed(0.035)  ; label("Fractional plasma flow to filtrate (fraction)")  # Table S9 QFilC = 50% of QKC
     htc    <- fixed(0.44)   ; label("Hematocrit (unitless)")                        # Table S9 Htc (ICRP)
-    vplasc <- fixed(0.0428) ; label("Fractional volume of plasma (mL/g)")           # Table S9 VplasC
+    fvol_plasma <- fixed(0.0428) ; label("Fractional volume of plasma (mL/g)")           # Table S9 VplasC
     fvol_liver    <- fixed(0.026)  ; label("Fractional volume of liver (fraction)")        # Table S9 VLC (ICRP)
     fvol_kidney    <- fixed(0.004)  ; label("Fractional volume of kidney (fraction)")       # Table S9 VKC (ICRP)
-    vfilc  <- fixed(0.0004) ; label("Fractional volume of filtrate (mL/g)")         # Table S9 VFilC = 10% of VKC
-    vlungc <- fixed(0.0076) ; label("Fractional volume of lung (fraction)")         # Table S9 VLungC
-    vskinc <- fixed(0.0371) ; label("Fractional volume of skin (fraction)")         # Table S9 VSkinC
-    vstc   <- fixed(0.0021) ; label("Fractional volume of stomach (fraction)")      # Table S9 VSTC
-    vsic   <- fixed(0.144)  ; label("Fractional volume of small intestine (fraction)")  # Table S9 VSIC
+    fvol_filtrate  <- fixed(0.0004) ; label("Fractional volume of filtrate (mL/g)")         # Table S9 VFilC = 10% of VKC
+    fvol_lung <- fixed(0.0076) ; label("Fractional volume of lung (fraction)")         # Table S9 VLungC
+    fvol_skin <- fixed(0.0371) ; label("Fractional volume of skin (fraction)")         # Table S9 VSkinC
+    fvol_stomach   <- fixed(0.0021) ; label("Fractional volume of stomach (fraction)")      # Table S9 VSTC
+    fvol_small_intestine   <- fixed(0.144)  ; label("Fractional volume of small intestine (fraction)")  # Table S9 VSIC
     gec    <- fixed(3.51)   ; label("Gastric emptying rate constant (1/h/g^-0.25)")  # Table S9 GEC = 3.51
     perfused_frac <- fixed(0.91) ; label("Perfused-tissue fraction of body weight (fraction)")  # Brown et al. standard; rest-of-body volume = 0.91*BW minus modelled tissues
   })
@@ -126,17 +126,17 @@ Zhu_2023_pfos_human_oral_pbpk <- function() {
     QCP   <- qcc * bw^0.75 * (1 - htc)
     QL    <- fq_liver * QCP
     QK    <- fq_kidney * QCP
-    QLung <- qlungc * QCP
-    QSkin <- qskinc * QCP
+    QLung <- fq_lung * QCP
+    QSkin <- fq_skin * QCP
     QFil  <- qfilc * QCP
-    QRest <- (1 - (fq_liver + fq_kidney + qlungc + qskinc)) * QCP
-    VPlas <- vplasc * bw
+    QRest <- (1 - (fq_liver + fq_kidney + fq_lung + fq_skin)) * QCP
+    VPlas <- fvol_plasma * bw
     VL    <- fvol_liver * bw
     VK    <- fvol_kidney * bw
-    VFil  <- vfilc * bw
-    VLung <- vlungc * bw
-    VSkin <- vskinc * bw
-    VRest <- (perfused_frac - (vplasc + fvol_liver + fvol_kidney + vlungc + vskinc + vstc + vsic)) * bw
+    VFil  <- fvol_filtrate * bw
+    VLung <- fvol_lung * bw
+    VSkin <- fvol_skin * bw
+    VRest <- (perfused_frac - (fvol_plasma + fvol_liver + fvol_kidney + fvol_lung + fvol_skin + fvol_stomach + fvol_small_intestine)) * bw
     K0     <- k0 * bw^(-0.25)
     Kabs   <- kabsc * bw^(-0.25)
     Kunabs <- kunabsc * bw^(-0.25)

@@ -131,20 +131,20 @@ Zake_2021_metformin_mouse_pbpk <- function() {
 
     fvol_brain <- fixed(0.0165); label("Brain volume; fraction of body weight (fraction)") # S1 Table 'Volumes' Brain 0.0165
     fvol_fat <- fixed(0.07); label("Adipose volume; fraction of body weight (fraction)") # S1 Table 'Volumes' Adipose 0.07
-    fv_heart <- fixed(0.005); label("Heart volume; fraction of body weight (fraction)") # S1 Table 'Volumes' Heart 0.005
-    fv_enterocytes <- fixed(0.0025); label("Enterocyte volume; fraction of body weight (fraction)") # S1 Table 'Volumes' IntestineEnterocytes 0.0025
-    fv_gut_vascular <- fixed(0.0228); label("Small-intestine vascular and interstitial volume; fraction of body weight (fraction)") # S1 Table 'Volumes' IntestineVascular 0.0228
-    fv_kidney_plasma <- fixed(0.0056); label("Renal plasma volume; fraction of body weight (fraction)") # S1 Table 'Volumes' KidneyPlasma 0.0056
-    fv_kidney_tissue <- fixed(0.0056); label("Renal tissue volume; fraction of body weight (fraction)") # S1 Table 'Volumes' KidneyTissue 0.0056
-    fv_kidney_tubule <- fixed(0.0056); label("Proximal tubular lumen volume; fraction of body weight (fraction)") # S1 Table 'Volumes' KidneyTubular 0.0056
+    fvol_heart <- fixed(0.005); label("Heart volume; fraction of body weight (fraction)") # S1 Table 'Volumes' Heart 0.005
+    fvol_enterocytes <- fixed(0.0025); label("Enterocyte volume; fraction of body weight (fraction)") # S1 Table 'Volumes' IntestineEnterocytes 0.0025
+    fvol_gut_vascular <- fixed(0.0228); label("Small-intestine vascular and interstitial volume; fraction of body weight (fraction)") # S1 Table 'Volumes' IntestineVascular 0.0228
+    fvol_kidney_plasma <- fixed(0.0056); label("Renal plasma volume; fraction of body weight (fraction)") # S1 Table 'Volumes' KidneyPlasma 0.0056
+    fvol_kidney_tissue <- fixed(0.0056); label("Renal tissue volume; fraction of body weight (fraction)") # S1 Table 'Volumes' KidneyTissue 0.0056
+    fvol_kidney_tubule <- fixed(0.0056); label("Proximal tubular lumen volume; fraction of body weight (fraction)") # S1 Table 'Volumes' KidneyTubular 0.0056
     fvol_liver <- fixed(0.0549); label("Liver volume; fraction of body weight (fraction)") # S1 Table 'Volumes' Liver 0.0549
     fvol_lung <- fixed(0.0073); label("Lung volume; fraction of body weight (fraction)") # S1 Table 'Volumes' Lungs 0.0073
     fvol_muscle <- fixed(0.384); label("Skeletal muscle volume; fraction of body weight (fraction)") # S1 Table 'Volumes' Skeletal muscle 0.384
     fvol_remainder <- fixed(0.3585); label("Remainder volume; fraction of body weight (fraction)") # S1 Table 'Volumes' All other organs 0.3585
-    fv_arterial <- fixed(0.0125); label("Arterial plasma volume; fraction of body weight (fraction)") # S1 Table 'Volumes' Arterial plasma 0.0125
-    fv_venous <- fixed(0.0375); label("Venous plasma volume; fraction of body weight (fraction)") # S1 Table 'Volumes' Venous plasma 0.0375
-    fv_portal <- fixed(0.0058); label("Portal vein volume; fraction of body weight (fraction)") # S1 Table 'Volumes' Portal vein 0.0058
-    fv_stomach <- fixed(0.006); label("Stomach wall volume; fraction of body weight (fraction)") # S1 Table 'Volumes' Stomach wall 0.006
+    fvol_arterial <- fixed(0.0125); label("Arterial plasma volume; fraction of body weight (fraction)") # S1 Table 'Volumes' Arterial plasma 0.0125
+    fvol_venous <- fixed(0.0375); label("Venous plasma volume; fraction of body weight (fraction)") # S1 Table 'Volumes' Venous plasma 0.0375
+    fvol_portal <- fixed(0.0058); label("Portal vein volume; fraction of body weight (fraction)") # S1 Table 'Volumes' Portal vein 0.0058
+    fvol_stomach <- fixed(0.006); label("Stomach wall volume; fraction of body weight (fraction)") # S1 Table 'Volumes' Stomach wall 0.006
     v_stomach_lumen <- fixed(0.4); label("Stomach lumen volume (mL)") # S1 Table 'Volumes' Stomach lumen 0.4 mL (McConnell 2008)
     v_gut_lumen <- fixed(0.6); label("Small-intestine lumen volume (mL)") # S1 Table 'Volumes' Intestinal lumen 0.6 mL (McConnell 2008)
 
@@ -189,20 +189,20 @@ Zake_2021_metformin_mouse_pbpk <- function() {
     bw <- WT * 1000
     v_brain <- bw * fvol_brain
     v_fat <- bw * fvol_fat
-    v_heart <- bw * fv_heart
-    v_enterocytes <- bw * fv_enterocytes
-    v_gut_vascular <- bw * fv_gut_vascular
-    v_kidney_plasma <- bw * fv_kidney_plasma
-    v_kidney_tissue <- bw * fv_kidney_tissue
-    v_kidney_tubule <- bw * fv_kidney_tubule
+    v_heart <- bw * fvol_heart
+    v_enterocytes <- bw * fvol_enterocytes
+    v_gut_vascular <- bw * fvol_gut_vascular
+    v_kidney_plasma <- bw * fvol_kidney_plasma
+    v_kidney_tissue <- bw * fvol_kidney_tissue
+    v_kidney_tubule <- bw * fvol_kidney_tubule
     v_liver <- bw * fvol_liver
     v_lung <- bw * fvol_lung
     v_muscle <- bw * fvol_muscle
     v_remainder <- bw * fvol_remainder
-    v_arterial <- bw * fv_arterial
-    v_venous <- bw * fv_venous
-    v_portal <- bw * fv_portal
-    v_stomach <- bw * fv_stomach
+    v_arterial <- bw * fvol_arterial
+    v_venous <- bw * fvol_venous
+    v_portal <- bw * fvol_portal
+    v_stomach <- bw * fvol_stomach
 
     # ---- Blood flows (mL/h); absolute, not weight-scaled, as in the source ----
     qc <- exp(lqc)

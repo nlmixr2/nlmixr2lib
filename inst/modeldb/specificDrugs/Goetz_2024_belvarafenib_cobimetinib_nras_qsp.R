@@ -928,20 +928,20 @@ Goetz_2024_belvarafenib_cobimetinib_nras_qsp <- function() {
     s881 = "CRAF(RBD=1, mek=2, raf=3, rafi=4, S642='p') % CRAF(RBD=5, mek=6, raf=3, rafi=7, S642='p') % ERK(CD=8, phospho='u') % ERK(CD=9, phospho='u') % MEK(Dsite=8, meki=10, phospho='u', raf=2) % MEK(Dsite=9, meki=11, phospho='u', raf=6) % MEKi(mek=10) % MEKi(mek=11) % RAFi(raf=4) % RAFi(raf=7) % RAS(raf=1, state='gtp') % RAS(raf=5, state='gtp')"
   )
   paper_specific_parameters <- c(
-    "SOS1_0",
-    "bind_RASgtp_RAF_dG",
-    "bind_RASgtp_RAF_kf",
-    "bind_RASgtp_RAF_phi",
-    "bind_SOS1_RAS_dG",
-    "bind_SOS1_RAS_kf",
-    "catalyze_NF1_RAS_gdp_kcatr",
-    "catalyze_SOS1_RAS_gtp_kcat",
-    "catalyze_pERK_SOS1_pS1134_kbase",
-    "catalyze_pERK_SOS1_pS1134_kcat",
-    "catalyze_phosphatase_SOS1_uS1134_kcatr",
-    "ep_RAF_RAF_mod_RASgtp_double_ddG",
-    "ep_RAF_RAF_mod_pRAF_ddG",
-    "ep_RAF_RAS_mod_pRAF_ddG"
+    "bind_rasgtp_raf_dg",
+    "bind_rasgtp_raf_kf",
+    "bind_rasgtp_raf_phi",
+    "bind_sos1_ras_dg",
+    "bind_sos1_ras_kf",
+    "catalyze_nf1_ras_gdp_kcatr",
+    "catalyze_perk_sos1_ps1134_kbase",
+    "catalyze_perk_sos1_ps1134_kcat",
+    "catalyze_phosphatase_sos1_us1134_kcatr",
+    "catalyze_sos1_ras_gtp_kcat",
+    "ep_raf_raf_mod_praf_ddg",
+    "ep_raf_raf_mod_rasgtp_double_ddg",
+    "ep_raf_ras_mod_praf_ddg",
+    "sos1_0"
   )
 
   compartmentData <- c(

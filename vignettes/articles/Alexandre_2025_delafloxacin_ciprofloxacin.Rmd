@@ -124,7 +124,7 @@ param_tbl <- dplyr::full_join(tab_del, tab_cip, by = "Parameter") |>
   dplyr::mutate(
     Source = dplyr::case_when(
       Parameter %in% c("lvc", "lkel", "fu") ~ "Table S2 footnote a (Shiu 2019 / Catchpole 1994)",
-      Parameter == "cfu0R" ~ "Methods and Text S1 (R_0 = 1 CFU/mL)",
+      Parameter == "cfu0r" ~ "Methods and Text S1 (R_0 = 1 CFU/mL)",
       grepl("^addSd", Parameter) ~ "Not reported in source (held at 0)",
       TRUE ~ "Table S2 (SAEM estimates with %RSE)"
     )
@@ -271,8 +271,8 @@ run_mc_drug <- function(mod, ui, drug_name, dose_mg) {
   for (k in seq_len(nrow(arms))) {
     bact_k <- arms$BACT[k]
     ph_k   <- arms$PH_MEDIUM[k]
-    st_sfx <- if (bact_k == 25922L) "Atcc" else if (bact_k == 2L) "Ec02" else "Ec11"
-    ph_sfx <- if (ph_k < 6.15) "Ph50" else "Ph73"
+    st_sfx <- if (bact_k == 25922L) "atcc" else if (bact_k == 2L) "ec02" else "ec11"
+    ph_sfx <- if (ph_k < 6.15) "ph50" else "ph73"
 
     rb <- rse_bact[rse_bact$BACT == bact_k, ]
     rp <- rse_pd[rse_pd$drug == drug_name & rse_pd$BACT == bact_k & rse_pd$PH_MEDIUM == ph_k, ]
@@ -295,8 +295,8 @@ run_mc_drug <- function(mod, ui, drug_name, dose_mg) {
     pmat[[paste0("lemax", st_sfx, ph_sfx)]]  <- ln_draw(base_th[[paste0("lemax", st_sfx, ph_sfx)]],  rp$rse_emax)
     h_nm <- paste0("hill", st_sfx, ph_sfx)
     pmat[[h_nm]] <- pmax(base_th[[h_nm]] * exp(stats::rnorm(n_mc, 0, sqrt(log(1 + rp$rse_hill^2)))), 0.1)
-    pmat[[paste0("lec50S", st_sfx, ph_sfx)]] <- ln_draw(base_th[[paste0("lec50S", st_sfx, ph_sfx)]], rp$rse_ec50s)
-    pmat[[paste0("lec50R", st_sfx, ph_sfx)]] <- ln_draw(base_th[[paste0("lec50R", st_sfx, ph_sfx)]], rp$rse_ec50r)
+    pmat[[paste0("lec50s", st_sfx, ph_sfx)]] <- ln_draw(base_th[[paste0("lec50s", st_sfx, ph_sfx)]], rp$rse_ec50s)
+    pmat[[paste0("lec50r", st_sfx, ph_sfx)]] <- ln_draw(base_th[[paste0("lec50r", st_sfx, ph_sfx)]], rp$rse_ec50r)
 
     ev_base <- dplyr::bind_rows(
       as.data.frame(rxode2::et(amt = dose_mg, ii = 12, addl = 9L, cmt = "central")) |>
@@ -474,18 +474,18 @@ th_cip <- ui_cip$theta
 th_del <- ui_del$theta
 
 # 1. EC50_S ratios (CIP / DEL at pH 5.0) and pH 7.3 -> pH 5.0 fold-changes
-ratio_wt_ph50   <- exp(th_cip[["lec50SAtccPh50"]]) / exp(th_del[["lec50SAtccPh50"]])
-ratio_ec02_ph50 <- exp(th_cip[["lec50SEc02Ph50"]]) / exp(th_del[["lec50SEc02Ph50"]])
+ratio_wt_ph50   <- exp(th_cip[["lec50satccph50"]]) / exp(th_del[["lec50satccph50"]])
+ratio_ec02_ph50 <- exp(th_cip[["lec50sec02ph50"]]) / exp(th_del[["lec50sec02ph50"]])
 
 cip_fold <- c(
-  ATCC = exp(th_cip[["lec50SAtccPh50"]]) / exp(th_cip[["lec50SAtccPh73"]]),
-  EC02 = exp(th_cip[["lec50SEc02Ph50"]]) / exp(th_cip[["lec50SEc02Ph73"]]),
-  EC11 = exp(th_cip[["lec50SEc11Ph50"]]) / exp(th_cip[["lec50SEc11Ph73"]])
+  ATCC = exp(th_cip[["lec50satccph50"]]) / exp(th_cip[["lec50satccph73"]]),
+  EC02 = exp(th_cip[["lec50sec02ph50"]]) / exp(th_cip[["lec50sec02ph73"]]),
+  EC11 = exp(th_cip[["lec50sec11ph50"]]) / exp(th_cip[["lec50sec11ph73"]])
 )
 del_improve <- c(
-  ATCC = exp(th_del[["lec50SAtccPh73"]]) / exp(th_del[["lec50SAtccPh50"]]),
-  EC02 = exp(th_del[["lec50SEc02Ph73"]]) / exp(th_del[["lec50SEc02Ph50"]]),
-  EC11 = exp(th_del[["lec50SEc11Ph73"]]) / exp(th_del[["lec50SEc11Ph50"]])
+  ATCC = exp(th_del[["lec50satccph73"]]) / exp(th_del[["lec50satccph50"]]),
+  EC02 = exp(th_del[["lec50sec02ph73"]]) / exp(th_del[["lec50sec02ph50"]]),
+  EC11 = exp(th_del[["lec50sec11ph73"]]) / exp(th_del[["lec50sec11ph50"]])
 )
 
 # 2. Untreated growth-control plateau at 48 h must equal Pop_max for each strain

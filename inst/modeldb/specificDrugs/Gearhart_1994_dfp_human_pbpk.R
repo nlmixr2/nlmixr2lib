@@ -174,17 +174,17 @@ Gearhart_1994_dfp_human_pbpk <- function() {
     label("Liver volume, fraction of body weight (fraction)") # Table 4, Liver, human = 4.00%
     fvol_kidney <- fixed(0.0043)
     label("Kidney volume, fraction of body weight (fraction)") # Table 4, Kidney, human = 0.43%
-    fv_rich <- fixed(0.0343)
+    fvol_rich <- fixed(0.0343)
     label("Richly perfused volume, fraction of body weight (fraction)") # Table 4, Richly perfused, human = 3.43%
     fvol_fat <- fixed(0.1700)
     label("Fat volume, fraction of body weight (fraction)") # Table 4, Fat, human = 17.00%
-    fv_slow <- fixed(0.5514)
+    fvol_slow <- fixed(0.5514)
     label("Slowly perfused volume, fraction of body weight (fraction)") # Table 4, Slowly perfused, human = 55.14%
-    fv_diaphragm <- fixed(0.0030)
+    fvol_diaphragm <- fixed(0.0030)
     label("Diaphragm volume, fraction of body weight (fraction)") # Table 4, Diaphragm, human = 0.3%
-    fv_venous <- fixed(0.0570)
+    fvol_venous <- fixed(0.0570)
     label("Venous blood volume, fraction of body weight (fraction)") # Table 4, Venous blood, human = 5.70%
-    fv_arterial <- fixed(0.0200)
+    fvol_arterial <- fixed(0.0200)
     label("Arterial blood volume, fraction of body weight (fraction)") # Table 4, Arterial blood, human = 2.00%
 
     # ---- tissue blood flows, fraction of cardiac output (Table 4) -------
@@ -286,12 +286,12 @@ Gearhart_1994_dfp_human_pbpk <- function() {
     v_brain <- fvol_brain * bw
     v_liver <- fvol_liver * bw
     v_kidney <- fvol_kidney * bw
-    v_rich <- fv_rich * bw
+    v_rich <- fvol_rich * bw
     v_fat <- fvol_fat * bw
-    v_slow <- fv_slow * bw
-    v_diaphragm <- fv_diaphragm * bw
-    v_venous <- fv_venous * bw
-    v_arterial <- fv_arterial * bw
+    v_slow <- fvol_slow * bw
+    v_diaphragm <- fvol_diaphragm * bw
+    v_venous <- fvol_venous * bw
+    v_arterial <- fvol_arterial * bw
 
     q_brain <- fq_brain * qc
     q_liver <- fq_liver * qc

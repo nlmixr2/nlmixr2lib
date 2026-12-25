@@ -36,11 +36,6 @@ Panjasawatwong_2020_tbm_mortality <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "llam_haz_tbm_grade_ii",
-    "llam_haz_tbm_grade_iii"
-  )
-
   population <- list(
     species = "human",
     n_subjects = 100L,

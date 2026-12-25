@@ -251,10 +251,10 @@ package also ships as `Ahamadi_2017_pembrolizumab`:
 
 ```{r pk_constants}
 qsp_pk <- c(
-  CL = th[["k_cl_aPD1"]] * th[["gamma_C_aPD1"]],
-  Vc = th[["vol_V_C"]] * th[["gamma_C_aPD1"]],
+  CL = th[["k_cl_apd1"]] * th[["gamma_c_apd1"]],
+  Vc = th[["vol_v_c"]] * th[["gamma_c_apd1"]],
   Q = th[["q_P_aPD1"]],
-  Vp = th[["vol_V_P"]] * th[["gamma_P_aPD1"]]
+  Vp = th[["vol_v_p"]] * th[["gamma_p_apd1"]]
 )
 aha <- rxode2::rxode2(readModelDb("Ahamadi_2017_pembrolizumab"))
 aha_pk <- exp(c(CL = aha$theta[["lcl"]], Vc = aha$theta[["lvc"]],
@@ -273,7 +273,7 @@ keeps the primary tumour of the Data S1 configuration.
 ```{r pk}
 pk_t <- sort(unique(c(seq(0, 42, by = 0.25), 21, 42)))
 pk_par <- th
-pk_par[c("delay_Ln1", "delay_Ln2", "delay_other")] <- 1e6
+pk_par[c("delay_ln1", "delay_ln2", "delay_other")] <- 1e6
 pk <- solve_course(pk_par, c(0, 21), pk_t)
 pk$Cp_ug_mL <- pk$Cp_pembro * MW_pembro / 1e9 # nmol/L x mg/mol -> ug/mL
 
@@ -329,8 +329,8 @@ knitr::kable(nca_tab[, c("PPTESTCD", "PPORRES")], digits = 3,
              caption = "NCA of central pembrolizumab (nmol/L, day) after a single 200 mg dose.")
 auc <- nca_tab$PPORRES[nca_tab$PPTESTCD == "aucinf.obs"]
 stopifnot(length(auc) == 1)
-c(dose_nmol = pembro_nmol(200), cl_times_auc = auc * th[["k_cl_aPD1"]])
-stopifnot(abs(auc * th[["k_cl_aPD1"]] / pembro_nmol(200) - 1) < 0.01)
+c(dose_nmol = pembro_nmol(200), cl_times_auc = auc * th[["k_cl_apd1"]])
+stopifnot(abs(auc * th[["k_cl_apd1"]] / pembro_nmol(200) - 1) < 0.01)
 ```
 
 ## Typical virtual patient
@@ -342,7 +342,7 @@ sampling script. All other parameters keep their Data S1 values. The primary
 tumour is resected (no cancer cells), as in the virtual trial.
 
 ```{r typical_params}
-navg <- th[["NAVG_nmol"]]
+navg <- th[["navg_nmol"]]
 area <- 1 / (navg * 1e-10) # molecule/um^2 -> nmol/dm^2
 # Centre of each sampled distribution (PSA_param_in_TNBC_w60_vct.m), in the
 # model's base units.
@@ -361,19 +361,19 @@ centre <- c(
   m_pd1_total = gmid(1.5e3, 6.2e4) / navg, k_m1_phago = 0.33,
   sirpa_50 = 37 * area, k_mac_c = 2
 )
-for (k in 1:8) centre[c(sprintf("k_P%d_d1", k), sprintf("n_T%d_clones", k))] <- c(27, 189)
+for (k in 1:8) centre[c(sprintf("k_p%d_d1", k), sprintf("n_t%d_clones", k))] <- c(27, 189)
 for (c in 1:5) {
-  centre[sprintf("k_C%d_growth", c)] <- 0.0065
-  centre[sprintf("ncells_C%d", c)] <- 0 # primary tumour resected
+  centre[sprintf("k_c%d_growth", c)] <- 0.0065
+  centre[sprintf("ncells_c%d", c)] <- 0 # primary tumour resected
   for (m in mets) {
-    centre[sprintf("k_C%d_growth_%s", c, m)] <- 0.0065
-    centre[sprintf("ncells_C%d_%s", c, m)] <- 4.7e6 / 5
+    centre[sprintf("k_c%d_growth_%s", c, tolower(m))] <- 0.0065
+    centre[sprintf("ncells_c%d_%s", c, tolower(m))] <- 4.7e6 / 5
   }
 }
 # Seeding delays: lung metastasis 1 at the 25th percentile of the log-normal
 # (median 2100 d, sdlog 1); the others at the median, which falls after the
 # authors' 2000-day pre-treatment window, so they are never seeded.
-centre[c("delay_Ln1", "delay_Ln2", "delay_other")] <- c(2100 * exp(stats::qnorm(0.25)), 2100, 2100)
+centre[c("delay_ln1", "delay_ln2", "delay_other")] <- c(2100 * exp(stats::qnorm(0.25)), 2100, 2100)
 stopifnot(all(names(centre) %in% names(th)))
 typ_par <- th
 typ_par[names(centre)] <- centre
@@ -395,7 +395,7 @@ t_tx <- pre$time[k_tx]
 t_tx
 stopifnot(!is.na(k_tx))
 
-ggplot(pre[pre$time >= centre[["delay_Ln1"]] - 50, ], aes(time, tumour_diameter_Ln1_cm)) +
+ggplot(pre[pre$time >= centre[["delay_ln1"]] - 50, ], aes(time, tumour_diameter_Ln1_cm)) +
   geom_line() +
   geom_hline(yintercept = 1.65, linetype = 2) +
   geom_vline(xintercept = t_tx, linetype = 3) +
@@ -509,20 +509,20 @@ r_unif <- function(lo, hi) lo + (hi - lo) * lhs_u(n_vp)
 # converted to the model's base units.
 vp <- data.frame(id = seq_len(n_vp), initial_met_diameter = r_lnorm(1.65, 0.3) / 10)
 for (m in mets) {
-  vp[[paste0("delay_", m)]] <- r_lnorm(2100, 1)
+  vp[[paste0("delay_", tolower(m))]] <- r_lnorm(2100, 1)
   for (c in 1:5) {
-    vp[[sprintf("ncells_C%d_%s", c, m)]] <- r_lnorm(4.7e6 / 5, 0.3)
-    vp[[sprintf("k_C%d_growth_%s", c, m)]] <- r_lnorm(0.0065, 0.7)
+    vp[[sprintf("ncells_c%d_%s", c, tolower(m))]] <- r_lnorm(4.7e6 / 5, 0.3)
+    vp[[sprintf("k_c%d_growth_%s", c, tolower(m))]] <- r_lnorm(0.0065, 0.7)
   }
 }
 for (c in 1:5) {
-  vp[[sprintf("k_C%d_growth", c)]] <- r_lnorm(0.0065, 0.7)
-  vp[[sprintf("ncells_C%d", c)]] <- 0 # primary tumour resected
+  vp[[sprintf("k_c%d_growth", c)]] <- r_lnorm(0.0065, 0.7)
+  vp[[sprintf("ncells_c%d", c)]] <- 0 # primary tumour resected
 }
 vp$k_c_t1 <- r_lnorm(0.95, 1)
 for (k in 1:8) {
-  vp[[sprintf("k_P%d_d1", k)]] <- r_lnorm(27, 1) # nM
-  vp[[sprintf("n_T%d_clones", k)]] <- r_lnorm(189, 0.7)
+  vp[[sprintf("k_p%d_d1", k)]] <- r_lnorm(27, 1) # nM
+  vp[[sprintf("n_t%d_clones", k)]] <- r_lnorm(189, 0.7)
 }
 vp$n_t0_clones <- r_lnorm(63, 0.7)
 vp$n_il2_cd8 <- r_unif(10, 12)

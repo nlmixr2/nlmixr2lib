@@ -72,10 +72,10 @@ Cha_2025_phage_invitro_qsp <- function() {
     "PA", "PB", "PC"
   )
   paper_specific_parameters <- c(
-    "lburst_MPA",
-    "lburst_PPA",
-    "lburst_PPB",
-    "lkDP"
+    "lburst_mpa",
+    "lburst_ppa",
+    "lburst_ppb",
+    "lkdp"
   )
 
   # Phages are given as dosing events into their titre compartments; the

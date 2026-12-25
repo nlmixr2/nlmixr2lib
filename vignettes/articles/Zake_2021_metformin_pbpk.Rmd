@@ -829,7 +829,7 @@ base_theta <- mod_h$theta
 body_scenario <- function(theta, tissue, add_mL, wt = 70) {
   p <- as.list(theta)
   qc <- exp(p$lqc)
-  fv_name <- paste0("fv_", tissue)
+  fv_name <- paste0("fvol_", tissue)
   fq_name <- paste0("fq_", tissue)
   v0 <- wt * 1000 * p[[fv_name]]
   q0 <- qc * p[[fq_name]]

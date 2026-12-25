@@ -160,7 +160,7 @@ build_events <- function(scen, obs_times) {
       amt = abx$dose / abx$n_doses, cmt = "central", evid = 1L
     ))
   }
-  covs <- scen[, c("id", "NEUT", "MONO_ABS", "MIC", "kgmin", "lhill", "lkgrowth")]
+  covs <- scen[, c("id", "NEUT", "MONO_ABS", "MIC", "kgmin", "lhill", "lkgrow")]
   ev <- merge(ev, covs, by = "id")
   ev <- ev[order(ev$id, ev$time, -ev$evid), ]
   list(events = ev, scen = scen)

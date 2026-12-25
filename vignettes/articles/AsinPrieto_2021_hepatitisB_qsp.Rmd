@@ -376,7 +376,7 @@ and time to cure but not the outcome.
 
 ```{r fig5b}
 scan <- tidyr::expand_grid(
-  parameter = c("kprol_CTL", "ksyn_HBV"),
+  parameter = c("kprol_ctl", "ksyn_HBV"),
   factor = c(0.5, 1, 1.5)
 )
 scan_sim <- dplyr::bind_rows(lapply(seq_len(nrow(scan)), function(i) {
@@ -392,7 +392,7 @@ scan_summary <- scan_sim |>
 knitr::kable(scan_summary, digits = 3)
 
 stopifnot(
-  scan_summary$outcome[scan_summary$parameter == "kprol_CTL" & scan_summary$factor == 0.5] == "chronic",
+  scan_summary$outcome[scan_summary$parameter == "kprol_ctl" & scan_summary$factor == 0.5] == "chronic",
   all(scan_summary$outcome[scan_summary$parameter == "ksyn_HBV"] == "resolves"),
   all(scan_summary$outcome[scan_summary$factor >= 1] == "resolves")
 )

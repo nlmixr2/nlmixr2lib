@@ -257,7 +257,7 @@ tLa <- crossTime(sm$time, sm$MHCbPM, 0.01 * mx, FALSE)
 dtMin <- c(tM, tH - tM, tHa - tH, tMa - tHa, tLa - tMa)
 stopifnot(length(dtMin) == 5, all(dtMin > 0))
 
-published <- vapply(c("ktrMmDC", "ktrHmDC", "katrHmDC", "katrMmDC", "katrLmDC"),
+published <- vapply(c("ktrmmdc", "ktrhmdc", "katrhmdc", "katrmmdc", "katrlmdc"),
                     function(p) as.numeric(mods$general$theta[p]), numeric(1))
 stopifnot(!anyNA(published))
 layerTab <- data.frame(
@@ -281,7 +281,7 @@ maximum MHC-II/antigen count per mature dendritic cell, which was taken from
 the same construction.
 
 ```{r nmax-check}
-nmax <- as.numeric(mods$general$theta["NmaxMHCmDC"])
+nmax <- as.numeric(mods$general$theta["nmaxmhcmdc"])
 stopifnot(is.finite(nmax), nmax > 0)
 cat(sprintf("molecular-layer peak = %.0f molecules; tissue-layer NmaxMHC = %.0f (ratio %.3f)\n",
             mx, nmax, mx / nmax))
@@ -490,9 +490,9 @@ knitr::kable(ptab, row.names = FALSE, caption = "SI Table S9 vs Table S3.")
 rat <- setNames(ptab$`Ratio (over-60 / general)`, ptab$Parameter)
 stopifnot(length(rat) == 6, !anyNA(rat))
 # delayB is by far the largest change, and it is a DECREASE.
-stopifnot(rat[["delayB"]] < 0.1,
-          rat[["delayB"]] == min(rat),
-          rat[["kprolABM"]] < 1, rat[["kln2blPC"]] < 1)
+stopifnot(rat[["delayb"]] < 0.1,
+          rat[["delayb"]] == min(rat),
+          rat[["kprolabm"]] < 1, rat[["kln2blpc"]] < 1)
 ```
 
 Every element of the paper's narrative holds: `delayB` falls ~21-fold and is

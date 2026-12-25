@@ -80,19 +80,19 @@ vanValkengoed_2026_pgp_qsp <- function() {
     "efflux"
   )
   paper_specific_parameters <- c(
-    "Cpgptot",
-    "Dose",
-    "KAO",
-    "KBO",
-    "KIL",
-    "PAC",
-    "PBC",
-    "SAA",
-    "SAB",
-    "VAO",
-    "VBO",
-    "VIL",
-    "kv"
+    "cpgptot",
+    "dose",
+    "kao",
+    "kbo",
+    "kil",
+    "kv",
+    "pac",
+    "pbc",
+    "saa",
+    "sab",
+    "vao",
+    "vbo",
+    "vil"
   )
 
   population <- list(

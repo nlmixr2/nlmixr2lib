@@ -242,11 +242,11 @@ threshold <- fate |>
 ```{r celltheque-compare}
 reported <- check_cells |>
   select(cellid, `0` = Veneto_0, `5` = Veneto_5) |>
-  pivot_longer(-cellid, names_to = "Mcl1_I0", values_to = "deposited") |>
+  pivot_longer(-cellid, names_to = "mcl1_i0", values_to = "deposited") |>
   mutate(mcl1_i0 = as.numeric(mcl1_i0))
 
 comparison <- threshold |>
-  left_join(reported, by = c("cellid", "Mcl1_I0")) |>
+  left_join(reported, by = c("cellid", "mcl1_i0")) |>
   # Element-wise on purpose: a whole-vector all.equal() here would collapse to a
   # single scalar and could mark every row as agreeing when only most of them do.
   mutate(agrees = (is.infinite(simulated) & is.infinite(deposited)) |

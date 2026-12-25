@@ -45,19 +45,11 @@ Bagga_2023_thyroidHormones_pbk <- function() {
   # blood, RB = RB blood, L = Liver blood, RBT = RB tissue proper, LT = Liver
   # tissue proper.
   paper_specific_parameters <- c(
-    "ALBtotConc",
-    "QTC",
-    "TBGtotConc",
-    "TTRtotConc",
-    "VLBC",
-    "VPC",
-    "VRBBC",
-    "VTBC",
-    "VTC",
-    "fuT3LT",
-    "fuT3RBT",
-    "fuT4LT",
-    "fuT4RBT",
+    "albtotconc",
+    "fut3lt",
+    "fut3rbt",
+    "fut4lt",
+    "fut4rbt",
     "k20",
     "k24base",
     "k25",
@@ -70,14 +62,19 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     "k35base",
     "k36",
     "k37",
-    "kdT3ALB",
-    "kdT3TBG",
-    "kdT3TTR",
-    "kdT4ALB",
-    "kdT4TBG",
-    "kdT4TTR",
-    "kdXTBG",
-    "kdXTTR"
+    "kdt3alb",
+    "kdt3tbg",
+    "kdt3ttr",
+    "kdt4alb",
+    "kdt4tbg",
+    "kdt4ttr",
+    "kdxtbg",
+    "kdxttr",
+    "tbgtotconc",
+    "ttrtotconc",
+    "vlbc",
+    "vrbbc",
+    "vtbc"
   )
 
   compartmentData <- list(
@@ -162,17 +159,17 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     HCT <- fixed(0.44)
     label("Hematocrit (fraction)") # Table S1, 'Hematocrit' = 0.44 (Davies and Morris 1993)
     # --- Fractional blood flows of cardiac output -------------------------
-    qtc <- fixed(0.015)
+    fq_thyroid <- fixed(0.015)
     label("Thyroid fractional blood flow of QC (fraction)") # Table S1 (Brown 1997)
     fq_liver <- fixed(0.25)
     label("Liver fractional blood flow of QC (fraction)") # Table S1 (Brown 1997)
     # QRBC = 1 - QTC - QLC derived in model()
     # --- Fractional tissue volumes of body weight -------------------------
-    vtc <- fixed(0.0003)
+    fvol_thyroid <- fixed(0.0003)
     label("Thyroid fractional tissue volume of BW (fraction)") # Table S1 (Brown 1997)
     fvol_liver <- fixed(0.0257)
     label("Liver fractional tissue volume of BW (fraction)") # Table S1 (Brown 1997)
-    vpc <- fixed(0.0424)
+    fvol_plasma <- fixed(0.0424)
     label("Plasma fractional volume of BW (fraction)") # Table S1 (Poulin and Theil 2002)
     # VRBC = 0.91 - VTC - VLC - VPC derived in model()
     # --- Fractional blood volumes of each tissue --------------------------
@@ -280,14 +277,14 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     # =====================================================================
     # Derived physiological quantities (MATLAB TH_PBK_Nonspatial_CMD.m)
     # =====================================================================
-    QRBC <- 1 - qtc - fq_liver # Table S1, QRBC = 1 - QTC - QLC
-    VRBC <- 0.91 - vtc - fvol_liver - vpc # Table S1, VRBC = 0.91 - VTC - VLC - VPC
+    QRBC <- 1 - fq_thyroid - fq_liver # Table S1, QRBC = 1 - QTC - QLC
+    VRBC <- 0.91 - fvol_thyroid - fvol_liver - fvol_plasma # Table S1, VRBC = 0.91 - VTC - VLC - VPC
     QC <- 15 * bw^0.74 / 3600 * (1 - HCT) # Table S1 footnote a, plasma cardiac output (L/s)
-    QT <- qtc * QC # plasma flow to Thyroid (L/s)
+    QT <- fq_thyroid * QC # plasma flow to Thyroid (L/s)
     QL <- fq_liver * QC # plasma flow to Liver (L/s)
     QRB <- QRBC * QC # plasma flow to RB (L/s)
-    VPtot <- vpc * bw # total plasma volume (L)
-    VT <- vtc * bw # thyroid tissue volume (L)
+    VPtot <- fvol_plasma * bw # total plasma volume (L)
+    VT <- fvol_thyroid * bw # thyroid tissue volume (L)
     VRB <- VRBC * bw # RB tissue volume (L)
     VL <- fvol_liver * bw # liver tissue volume (L)
     VTB <- VT * vtbc * (1 - HCT) # thyroid blood plasma volume (L)

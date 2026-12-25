@@ -256,7 +256,7 @@ tolerance is tight.
 effect_check <- function(model, conc_col) {
   mod <- rxode2::rxode2(readModelDb(model))
   pars <- mod$theta
-  kmax <- exp(pars[["lkmax"]]); ec50_pM <- exp(pars[["lec50"]])
+  kmax <- exp(pars[["lkkill"]]); ec50_pM <- exp(pars[["lec50"]])
   # Probe below, at, and above EC50 (concentrations in nM; model converts * 1000).
   conc_nM <- ec50_pM * c(0.1, 1, 10) / 1000
   conc_pM <- conc_nM * 1000
@@ -288,7 +288,7 @@ knitr::kable(
 # At C = EC50 the signal equals kmax/2.
 at_ec50 <- effect |> dplyr::filter(conc_over_ec50 == 1)
 kmax_vec <- vapply(models, function(m)
-  exp(rxode2::rxode2(readModelDb(m))$theta[["lkmax"]]), numeric(1))
+  exp(rxode2::rxode2(readModelDb(m))$theta[["lkkill"]]), numeric(1))
 stopifnot(
   all(effect$abs_diff < 1e-4),
   max(abs(at_ec50$effect3_ss - kmax_vec / 2)) < 1e-4
@@ -315,7 +315,7 @@ plateau_concs <- list(
 plateau_check <- function(model, conc_col) {
   mod <- rxode2::rxode2(readModelDb(model))
   pars <- mod$theta
-  kmax <- exp(pars[["lkmax"]]); ec50 <- exp(pars[["lec50"]])
+  kmax <- exp(pars[["lkkill"]]); ec50 <- exp(pars[["lec50"]])
   kg <- exp(pars[["lkg"]]); K <- exp(pars[["ltsmax"]])
   conc_nM <- plateau_concs[[model]]
   conc_pM <- conc_nM * 1000

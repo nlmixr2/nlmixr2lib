@@ -230,7 +230,7 @@ for (i in seq_along(events_list)) {
   dose_mg <- ev$dose_mg[1L]
   FRn_eff <- effective_FRn(dose_mg)
   params  <- theta_default
-  params[["logitFRn"]] <- logit(FRn_eff)
+  params[["logitfrn"]] <- logit(FRn_eff)
   s <- rxode2::rxSolve(
     mod, events = ev, params = params,
     keep = c("stratum", "dose_mg", "RACE_ASIAN", "RACE_JAPANESE", "AGE",

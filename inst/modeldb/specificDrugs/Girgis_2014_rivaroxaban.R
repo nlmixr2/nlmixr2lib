@@ -12,8 +12,8 @@ Girgis_2014_rivaroxaban <- function() {
 
   # What each ODE state holds, in what amount units, in what biological matrix.
   paper_specific_parameters <- c(
-    "lpow_decline_PT",
-    "lpow_decline_PiCT"
+    "lpow_decline_pict",
+    "lpow_decline_pt"
   )
 
   compartmentData <- list(

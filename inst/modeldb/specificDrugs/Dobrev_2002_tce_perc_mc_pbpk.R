@@ -235,9 +235,9 @@ Dobrev_2002_tce_perc_mc_pbpk <- function() {
     label("Blood flow to fat, fraction of cardiac output (unitless)") # Table 1, 'Blood flow to fat' 0.052
 
     # ---- tissue volumes, fraction of body weight (Table 1, human) -------
-    fv_slow <- fixed(0.651)
+    fvol_slow <- fixed(0.651)
     label("Slowly perfused tissue volume, fraction of body weight (unitless)") # Table 1, 'Fraction slowly perfused' 0.651
-    fv_rapid <- fixed(0.118)
+    fvol_rapid <- fixed(0.118)
     label("Richly perfused tissue volume, fraction of body weight (unitless)") # Table 1, 'Fraction richly perfused' 0.118
     fvol_fat <- fixed(0.214)
     label("Fat volume, fraction of body weight (unitless)") # Table 1, 'Fraction fat' 0.214
@@ -357,8 +357,8 @@ Dobrev_2002_tce_perc_mc_pbpk <- function() {
     # 1. Scaled volumes (L), blood flows (L/h) and metabolic capacities.
     # -------------------------------------------------------------------
     v_fat <- fvol_fat * WT
-    v_rapid <- fv_rapid * WT
-    v_slow <- fv_slow * WT
+    v_rapid <- fvol_rapid * WT
+    v_slow <- fvol_slow * WT
     v_liver <- fvol_liver * WT
 
     qc <- qc_per_kg * WT^e_wt_flow

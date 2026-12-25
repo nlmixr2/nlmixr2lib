@@ -137,7 +137,7 @@ increase in baseline score (eResults). Each is recomputed from the packaged
 parameter values.
 
 ```{r closed-form}
-k <- vapply(uis, function(u) exp(u$theta[["lkpbo"]]), numeric(1))
+k <- vapply(uis, function(u) exp(u$theta[["lkplacebo"]]), numeric(1))
 emax <- vapply(uis, function(u) u$theta[["emax"]], numeric(1))
 theta_bl <- c(
   uis$pain$theta[["e_score_womac_pain_emax"]],

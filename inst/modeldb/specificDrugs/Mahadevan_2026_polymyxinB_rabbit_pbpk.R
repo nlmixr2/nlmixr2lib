@@ -131,17 +131,17 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     fq_hepart <- fixed(0.07); label("Fraction of plasma flow to hepatic artery (unitless)")  # Table S1 FQ hepatic artery = 0.07
     fq_kidney <- fixed(0.174); label("Fraction of plasma flow to kidney (unitless)")         # Table S1 FQ kidney = 0.174
 
-    fv_arterial <- fixed(0.02); label("Arterial blood volume as a fraction of body weight (unitless)")   # Table S1 FV artery = 0.02
-    fv_venous <- fixed(0.048); label("Venous blood volume as a fraction of body weight (unitless)")      # Table S1 FV venous = 0.048
+    fvol_arterial <- fixed(0.02); label("Arterial blood volume as a fraction of body weight (unitless)")   # Table S1 FV artery = 0.02
+    fvol_venous <- fixed(0.048); label("Venous blood volume as a fraction of body weight (unitless)")      # Table S1 FV venous = 0.048
     fvol_lung <- fixed(0.0068); label("Lung volume as a fraction of body weight (unitless)")               # Table S1 FV lung = 0.0068
     fvol_brain <- fixed(0.0056); label("Brain volume as a fraction of body weight (unitless)")             # Table S1 FV brain = 0.0056
-    fv_heart <- fixed(0.0024); label("Heart volume as a fraction of body weight (unitless)")             # Table S1 FV heart = 0.0024
+    fvol_heart <- fixed(0.0024); label("Heart volume as a fraction of body weight (unitless)")             # Table S1 FV heart = 0.0024
     fvol_muscle <- fixed(0.54); label("Muscle volume as a fraction of body weight (unitless)")             # Table S1 FV muscle = 0.54
     fvol_skin <- fixed(0.044); label("Skin volume as a fraction of body weight (unitless)")                # Table S1 FV skin = 0.044
-    fv_adipose <- fixed(0.0375); label("Adipose volume as a fraction of body weight (unitless)")         # Table S1 FV adipose = 0.0375
+    fvol_adipose <- fixed(0.0375); label("Adipose volume as a fraction of body weight (unitless)")         # Table S1 FV adipose = 0.0375
     fvol_liver <- fixed(0.0287); label("Liver volume as a fraction of body weight (unitless)")             # Table S1 FV liver = 0.0287
     fvol_gut <- fixed(0.027); label("Gut volume as a fraction of body weight (unitless)")                  # Table S1 FV GI = 0.027
-    fv_spleen <- fixed(0.0004); label("Spleen volume as a fraction of body weight (unitless)")           # Table S1 FV spleen = 0.0004
+    fvol_spleen <- fixed(0.0004); label("Spleen volume as a fraction of body weight (unitless)")           # Table S1 FV spleen = 0.0004
     fvol_kidney <- fixed(0.0052); label("Kidney volume as a fraction of body weight (unitless)")           # Table S1 FV kidney = 0.0052
     fv_kidney_vascular <- fixed(0.142); label("Vascular fraction of kidney volume (unitless)")           # Table S1 FV kidney,vascular = 0.142
     fv_tubule <- fixed(0.2); label("Tubular fraction of kidney volume (unitless)")                       # Table S1 FV kidney_tubular = 0.2
@@ -236,17 +236,17 @@ Mahadevan_2026_polymyxinB_rabbit_pbpk <- function() {
     # ================================================================
     # 2. Organ volumes (L). Remainder closes total body volume by subtraction.
     # ================================================================
-    v_arterial <- fv_arterial * wt
-    v_venous <- fv_venous * wt
+    v_arterial <- fvol_arterial * wt
+    v_venous <- fvol_venous * wt
     v_lung <- fvol_lung * wt
     v_brain <- fvol_brain * wt
-    v_heart <- fv_heart * wt
+    v_heart <- fvol_heart * wt
     v_muscle <- fvol_muscle * wt
     v_skin <- fvol_skin * wt
-    v_adipose <- fv_adipose * wt
+    v_adipose <- fvol_adipose * wt
     v_liver <- fvol_liver * wt
     v_gut <- fvol_gut * wt
-    v_spleen <- fv_spleen * wt
+    v_spleen <- fvol_spleen * wt
     v_kidney <- fvol_kidney * wt
     v_kidney_vascular <- fv_kidney_vascular * v_kidney
     v_tubule <- fv_tubule * v_kidney

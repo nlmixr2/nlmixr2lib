@@ -104,7 +104,7 @@ tibble::tribble(
 ini <- ui$iniDf
 theta <- setNames(ini$est, ini$name)
 stopifnot(
-  abs(exp(theta[["lT0"]]) - 5.76e3) < 1e-6,
+  abs(exp(theta[["lt0"]]) - 5.76e3) < 1e-6,
   abs(exp(theta[["ldelta"]]) - 0.994) < 1e-9,
   abs(exp(theta[["ldelta_t50"]]) - 32.6) < 1e-9,
   theta[["delta_time_max"]] == 175,

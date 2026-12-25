@@ -52,7 +52,7 @@ Inauen_2026_pfos_chicken_pbpk <- function() {
     "urine",
     "urineex"
   )
-  paper_specific_parameters <- c("isGompertz")
+  paper_specific_parameters <- c("isgompertz")
 
   compartmentData <- list(
     lumen = list(analyte = "PFOS", units = "mg", specimen = "administration site", verified = TRUE),
@@ -136,10 +136,10 @@ Inauen_2026_pfos_chicken_pbpk <- function() {
     # --- Physiological fractions (Table S2, chicken) ---------------------
     qc       <- fixed(9.95)   ; label("Cardiac output per body weight (L/h/kg)")                 # Table S2 chicken CO = 9.95 (Dorne et al. 2023)
     fvol_blood   <- fixed(0.0806) ; label("Blood volume, fraction of body weight (fraction)")      # Table S2 chicken Vblood = 8.06 %BW
-    fv_adipose <- fixed(0.1214) ; label("Adipose volume, fraction of body weight (fraction)")    # Table S2 chicken Vadipose = 12.14 %BW
+    fvol_adipose <- fixed(0.1214) ; label("Adipose volume, fraction of body weight (fraction)")    # Table S2 chicken Vadipose = 12.14 %BW
     fvol_brain   <- fixed(0.0030) ; label("Brain volume, fraction of body weight (fraction)")      # Table S2 chicken Vbrain = 0.30 %BW
-    fv_bone    <- fixed(0.2315) ; label("Bone volume, fraction of body weight (fraction)")       # Table S2 chicken Vbone = 23.15 %BW
-    fv_heart   <- fixed(0.0068) ; label("Heart volume, fraction of body weight (fraction)")      # Table S2 chicken Vheart = 0.68 %BW
+    fvol_bone    <- fixed(0.2315) ; label("Bone volume, fraction of body weight (fraction)")       # Table S2 chicken Vbone = 23.15 %BW
+    fvol_heart   <- fixed(0.0068) ; label("Heart volume, fraction of body weight (fraction)")      # Table S2 chicken Vheart = 0.68 %BW
     fvol_gut     <- fixed(0.0454) ; label("Gut volume, fraction of body weight (fraction)")        # Table S2 chicken Vgut = 4.54 %BW
     fvol_kidney  <- fixed(0.0095) ; label("Kidney volume, fraction of body weight (fraction)")     # Table S2 chicken Vkidney = 0.95 %BW
     fvol_liver   <- fixed(0.0272) ; label("Liver volume, fraction of body weight (fraction)")      # Table S2 chicken Vliver = 2.72 %BW
@@ -196,10 +196,10 @@ Inauen_2026_pfos_chicken_pbpk <- function() {
 
     # Volumes (L) and flows (L/h) scaled to the current body weight.
     vblood   <- fvol_blood * bw
-    vadipose <- fv_adipose * bw
+    vadipose <- fvol_adipose * bw
     vbrain   <- fvol_brain * bw
-    vbone    <- fv_bone * bw
-    vheart   <- fv_heart * bw
+    vbone    <- fvol_bone * bw
+    vheart   <- fvol_heart * bw
     vgut     <- fvol_gut * bw
     vkidney  <- fvol_kidney * bw
     vliver   <- fvol_liver * bw

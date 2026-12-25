@@ -42,19 +42,19 @@ Nguyen_2025_molnupiravir_qsp <- function() {
   # no register entry (Neant 2023 precedent for eclipse / virus_ni).
   paper_specific_compartments <- c("eclipse", "refractory", "virus_ni")
   paper_specific_parameters <- c(
-    "bAge_ke0",
-    "bAge_phi",
-    "bMale_alpha1",
-    "bMale_epsA",
-    "lA90",
-    "lORv",
+    "bage_ke0",
+    "bage_phi",
+    "bmale_alpha1",
+    "bmale_epsa",
+    "la90",
     "ldelta0",
-    "lepsA",
-    "lepsMP",
-    "lepsP",
-    "logit_epsMV",
-    "ltA",
-    "ltI",
+    "lepsa",
+    "lepsmp",
+    "lepsp",
+    "logit_epsmv",
+    "lorv",
+    "lta",
+    "lti",
     "mu0",
     "tstart"
   )

@@ -207,8 +207,8 @@ Ren_2024_aloeemodin_rat <- function() {
     "blood_rhein"
   )
   paper_specific_parameters <- c(
-    "CLintHepRH",
-    "CellDL"
+    "celldl",
+    "clintheprh"
   )
 
   population <- list(
@@ -242,29 +242,29 @@ Ren_2024_aloeemodin_rat <- function() {
     # =====================================================================
     bw <- fixed(0.25)
     label("Body weight (kg)") # SI code, BW = 0.250 {Kg} (variable by study)
-    vfc <- fixed(0.070)
+    fvol_fat <- fixed(0.070)
     label("Fat volume as fraction of body weight (unitless)") # SI code, VFc; Table S1 fat 7.0%
-    vlc <- fixed(0.034)
+    fvol_liver <- fixed(0.034)
     label("Liver volume as fraction of body weight (unitless)") # SI code, VLc; Table S1 liver 3.4%
-    vkc <- fixed(0.007)
+    fvol_kidney <- fixed(0.007)
     label("Kidney volume as fraction of body weight (unitless)") # SI code, VKc; Table S1 kidney 0.7%
-    vbc <- fixed(0.074)
+    fvol_blood <- fixed(0.074)
     label("Blood volume as fraction of body weight (unitless)") # SI code, VBc; Table S1 blood 7.4%
-    vrc <- fixed(0.091)
+    fvol_rapidly_perfused <- fixed(0.091)
     label("Rapidly perfused tissue volume as fraction of body weight (unitless)") # SI code, VRc; Table S1 9.1%
-    vsc <- fixed(0.724)
+    fvol_slowly_perfused <- fixed(0.724)
     label("Slowly perfused tissue volume as fraction of body weight (unitless)") # SI code, VSc; Table S1 72.4%
 
     # ---- blood-flow fractions (SI code; Table S1 % cardiac output) ------
-    qfc <- fixed(0.090)
+    fq_fat <- fixed(0.090)
     label("Fraction of cardiac output to fat (unitless)") # SI code, QFc; Table S1 fat 9.0%
-    qlc <- fixed(0.250)
+    fq_liver <- fixed(0.250)
     label("Fraction of cardiac output to liver (unitless)") # SI code, QLc; Table S1 liver 25.0%
-    qkc <- fixed(0.200)
+    fq_kidney <- fixed(0.200)
     label("Fraction of cardiac output to kidney (unitless)") # SI code, QKc; Table S1 kidney 20.0%
-    qrc <- fixed(0.316)
+    fq_rapidly_perfused <- fixed(0.316)
     label("Fraction of cardiac output to rapidly perfused tissue (unitless)") # SI code, QRc; Table S1 31.6%
-    qsc <- fixed(0.144)
+    fq_slowly_perfused <- fixed(0.144)
     label("Fraction of cardiac output to slowly perfused tissue (unitless)") # SI code, QSc; Table S1 14.4%
 
     # =====================================================================
@@ -357,19 +357,19 @@ Ren_2024_aloeemodin_rat <- function() {
     # Scaling calculations (SI PBK code)
     # =====================================================================
     # ---- tissue volumes (L) ---------------------------------------------
-    VF <- vfc * bw
-    VL <- vlc * bw
-    VK <- vkc * bw
-    VB <- vbc * bw
-    VR <- vrc * bw
-    VS <- vsc * bw
+    VF <- fvol_fat * bw
+    VL <- fvol_liver * bw
+    VK <- fvol_kidney * bw
+    VB <- fvol_blood * bw
+    VR <- fvol_rapidly_perfused * bw
+    VS <- fvol_slowly_perfused * bw
     # ---- cardiac output and blood flows (L/h) ---------------------------
     QC <- 15 * bw^0.74
-    QF <- qfc * QC
-    QL <- qlc * QC
-    QK <- qkc * QC
-    QR <- qrc * QC
-    QS <- qsc * QC
+    QF <- fq_fat * QC
+    QL <- fq_liver * QC
+    QK <- fq_kidney * QC
+    QR <- fq_rapidly_perfused * QC
+    QS <- fq_slowly_perfused * QC
     # ---- scaled glomerular filtration rate (L/h) ------------------------
     GFR <- gf / 1000 * bw * 60
     # ---- scaled Vmax values (umol/h) ------------------------------------

@@ -200,12 +200,12 @@ drug_params <- function(drug, dose = 0.85) {
   comp <- row$binding == "Competitive"
   if (!is.na(row$agonist_targets)) {
     for (tg in strsplit(row$agonist_targets, ";")[[1]]) {
-      if (comp) out[paste0("dcomp_", tg)] <- -dose else out[paste0("dncag_", tg)] <- dose
+      if (comp) out[paste0("dcomp_", tolower(tg))] <- -dose else out[paste0("dncag_", tolower(tg))] <- dose
     }
   }
   if (!is.na(row$antagonist_targets)) {
     for (tg in strsplit(row$antagonist_targets, ";")[[1]]) {
-      if (comp) out[paste0("dcomp_", tg)] <- dose else out[paste0("dncant_", tg)] <- dose
+      if (comp) out[paste0("dcomp_", tolower(tg))] <- dose else out[paste0("dncant_", tolower(tg))] <- dose
     }
   }
   out
@@ -232,12 +232,12 @@ weights from 0.25 to 0.6.
 ```{r static-sim}
 conditions <- list(
   "Control" = character(0),
-  "IL1" = "w_inputIL1",
-  "TGFB" = "w_inputTGFB",
-  "AngII" = "w_inputAngII",
-  "IL1 + NP" = c("w_inputIL1", "w_inputNP"),
-  "TGFB + ET1" = c("w_inputTGFB", "w_inputET1"),
-  "AngII + NE" = c("w_inputNE", "w_inputAngII")
+  "IL1" = "w_inputil1",
+  "TGFB" = "w_inputtgfb",
+  "AngII" = "w_inputangii",
+  "IL1 + NP" = c("w_inputil1", "w_inputnp"),
+  "TGFB + ET1" = c("w_inputtgfb", "w_inputet1"),
+  "AngII + NE" = c("w_inputne", "w_inputangii")
 )
 static_design <- expand.grid(drug = c("none", drugs$drug), condition = names(conditions),
   stringsAsFactors = FALSE)

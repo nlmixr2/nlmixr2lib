@@ -469,7 +469,7 @@ pbo <- solve_one(2L)
 min_expected <- exp(theta[["lrbase"]]) - exp(theta[["lscale_pbo"]]) / exp(1)
 stopifnot(
   abs(min(pbo$cough) - min_expected) < 1e-6,
-  abs(pbo$time[which.min(pbo$cough)] - 1 / exp(theta[["lkpbo"]])) < 0.011
+  abs(pbo$time[which.min(pbo$cough)] - 1 / exp(theta[["lkplacebo"]])) < 0.011
 )
 
 # Formed dextrorphan: AUCinf = Dose * fraction reaching DOR / (k(DOR) * V).

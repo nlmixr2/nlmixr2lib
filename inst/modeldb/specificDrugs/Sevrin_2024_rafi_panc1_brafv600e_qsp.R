@@ -32,8 +32,8 @@ Sevrin_2024_rafi_panc1_brafv600e_qsp <- function() {
   covariateData <- list()
   paper_specific_compartment_pattern <- "^(s[0-9]+|s19|s20|s21|s22|s23|s24)$"
   paper_specific_parameters <- c(
-    "BRAFV600E_0",
-    "diff_V600E_dim"
+    "brafv600e_0",
+    "diff_v600e_dim"
   )
 
   compartmentData <- list(

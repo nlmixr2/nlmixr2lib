@@ -230,8 +230,8 @@ scan$ratio <- ratio
 
 scan_sim <- as.data.frame(rxode2::rxSolve(
   mod, rxode2::et(20000),
-  params = scan[, c("id", "V165bSecretionRatio_Normal", "V165bSecretionRatio_Blood",
-                    "V165bSecretionRatio_Disease")],
+  params = scan[, c("id", "v165bsecretionratio_normal", "v165bsecretionratio_blood",
+                    "v165bsecretionratio_disease")],
   atol = 1e-30, rtol = 1e-10, maxsteps = 1e6
 ))
 # One parameter set per row with a shared event table: rxode2 labels the rows sim.id.

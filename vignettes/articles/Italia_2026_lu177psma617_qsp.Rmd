@@ -228,7 +228,7 @@ dose_mbq <- 7.8e3
 tot_gbq <- n_inj * 7.8
 tinj_v <- (0:(n_inj - 1)) * 6 * 168
 tend <- 52 * 7 * 24
-pars_keep <- setdiff(names(violet), "suvWholeBody") # suvWholeBody is also a model theta
+pars_keep <- setdiff(names(violet), "suvwholebody") # suvWholeBody is also a model theta
 
 solve_vp <- function(v) {
   pr <- c(

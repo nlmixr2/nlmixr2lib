@@ -56,26 +56,26 @@ Santurio_2025_cart_crs_qsp <- function() {
     "IL6"
   )
   paper_specific_parameters <- c(
-    "lAsat",
-    "lBsat",
-    "lCI0",
-    "lCsat",
-    "lIL60",
-    "lMi0",
-    "lTN0",
-    "lTP0",
-    "lbetaB",
-    "lbetaC",
-    "lbetaK",
-    "ldeltaI",
-    "ldeltaM",
+    "lasat",
+    "lbetab",
+    "lbetac",
+    "lbetak",
+    "lbsat",
+    "lci0",
+    "lcsat",
+    "ldeltai",
+    "ldeltam",
     "leta",
     "lg0",
-    "lmuE",
-    "lmuI",
-    "lmuP",
-    "lsigmaI",
-    "lsigmaM"
+    "lil60",
+    "lmi0",
+    "lmue",
+    "lmui",
+    "lmup",
+    "lsigmai",
+    "lsigmam",
+    "ltn0",
+    "ltp0"
   )
 
   compartmentData <- list(

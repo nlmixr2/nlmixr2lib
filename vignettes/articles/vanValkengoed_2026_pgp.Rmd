@@ -169,7 +169,7 @@ s <- rxode2::rxSolve(
   atol = 1e-12, rtol = 1e-10, method = "lsoda"
 )
 pgp_total <- s$pgp_free + s$pgp_bound
-rel_err <- max(abs(pgp_total - pars[["Cpgptot"]]) / pars[["Cpgptot"]])
+rel_err <- max(abs(pgp_total - pars[["cpgptot"]]) / pars[["cpgptot"]])
 cat(sprintf("Max relative deviation of (free + bound) P-gp from Cpgptot: %.2e\n", rel_err))
 # Pure numerical error against an exact conservation law -> a tight bound is
 # correct here (the two sides share the same drawn parameters).

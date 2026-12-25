@@ -349,7 +349,7 @@ interpretation.
 ```{r unit-check}
 eq_probe <- equilibrate(stages[["CKD 4"]])
 lr_ratio <- eq_probe$inits[["EPO_LR_complex"]] /
-  stages[["CKD 4"]][["Km_EPO_EPOR_Progenitors"]]
+  stages[["CKD 4"]][["km_epo_epor_progenitors"]]
 cat(sprintf(
   "Baseline EPO-EPOR complex / Km = %.3g (with mLperL = 1000)\n", lr_ratio))
 cat(sprintf(

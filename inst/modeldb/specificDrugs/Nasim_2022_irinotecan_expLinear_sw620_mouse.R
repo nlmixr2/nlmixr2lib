@@ -21,7 +21,7 @@ Nasim_2022_irinotecan_expLinear_sw620_mouse <- function() {
   units <- list(time = "day", dosing = "mg/kg", concentration = "mg/kg (irinotecan K-PD exposure w)")
   dosing <- "depot_kpd"
 
-  paper_specific_parameters <- c("probitdamageTransit")
+  paper_specific_parameters <- c("probitdamagetransit")
 
   compartmentData <- list(
     depot_kpd = list(analyte = "irinotecan", units = "mg/kg", specimen = "not applicable", verified = TRUE),

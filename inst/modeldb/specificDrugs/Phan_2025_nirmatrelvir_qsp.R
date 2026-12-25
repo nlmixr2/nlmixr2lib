@@ -42,8 +42,8 @@ Phan_2025_nirmatrelvir_qsp <- function() {
   paper_specific_compartments <- c("refractory", "eclipse")
   paper_specific_parameters <- c(
     "delta0",
-    "deltaMaxFold",
-    "lKrho",
+    "deltamaxfold",
+    "lkrho",
     "nlbeta",
     "nlphi",
     "rho_pop"
