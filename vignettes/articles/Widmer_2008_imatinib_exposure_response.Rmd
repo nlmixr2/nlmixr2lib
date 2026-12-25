@@ -1,0 +1,495 @@
+---
+title: "Imatinib unbound exposure, toxicity and response in CML and GIST (Widmer 2008)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Imatinib unbound exposure, toxicity and response in CML and GIST (Widmer 2008)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 100
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Widmer N, Decosterd LA, Leyvraz S, Duchosal MA, Rosselet A, Debiec-Rychter M,
+Csajka C, Biollaz J, Buclin T. *Relationship of imatinib-free plasma levels and
+target genotype with efficacy and tolerability.* Br J Cancer.
+2008;98(10):1633-1640.
+[doi:10.1038/sj.bjc.6604355](https://doi.org/10.1038/sj.bjc.6604355)
+
+Imatinib is about 95% bound in plasma, mainly to alpha1-acid glycoprotein
+(AGP), whose concentration varies several-fold between patients. Widmer 2008
+took the steady-state AUC over the dosing interval of each sample, computed as
+dose / CL from the individual post hoc estimates of the authors' population
+PK model (Widmer 2006, Br J Clin Pharmacol 62:97-112), and the unbound AUC
+(AUCu = dose / CLu) from the AGP-binding version of that model. It then related
+these exposures to the number of side effects and to tumour response by
+per-sample ordered logistic regression (Stata). Odds ratios are per doubling of
+the exposure (the predictors enter as log2 values).
+
+The paper reports odds ratios for many regressions (Table 2) but no intercepts
+or cutpoints. Five of them can be completed from the paper's own figures, and
+those five are packaged here:
+
+| Model | Endpoint | Cohort | Slope | Intercept / cutpoints |
+|---|---|---|---|---|
+| `Widmer_2008_imatinib_ae_cml` | side-effect score 0/1/2/3+ | CML, 44 samples | printed OR 6.1 | Figure 1 curves |
+| `Widmer_2008_imatinib_ae_gist` | side-effect score 0/1/2/3+ | GIST, 193 samples | printed OR 2.7 | Figure 1 curves |
+| `Widmer_2008_imatinib_orr_gist` | RECIST CR + PR | genotyped GIST, 111 samples | printed OR 2.6, genotype OR 0.6 | Figure 2 points |
+| `Widmer_2008_imatinib_orr_gist_kitexon9wt` | RECIST CR + PR | KIT exon 9 / wild type, 33 samples | Figure 2 curve | Figure 2 curve |
+| `Widmer_2008_imatinib_orr_gist_kitexon11` | RECIST CR + PR | KIT exon 11, 78 samples | printed OR 1.3 | Figure 2 points |
+
+Every model takes the unbound AUC as the data column `AUCU_IMATINIB`
+(ug*h/L), entered as `log2(AUCU_IMATINIB / 500)`. None has a PK layer, a
+random effect or an estimated residual error.
+
+```{r models}
+mods <- c(
+  "Widmer_2008_imatinib_ae_cml", "Widmer_2008_imatinib_ae_gist",
+  "Widmer_2008_imatinib_orr_gist", "Widmer_2008_imatinib_orr_gist_kitexon9wt",
+  "Widmer_2008_imatinib_orr_gist_kitexon11"
+)
+mod <- setNames(lapply(mods, function(m) rxode2::rxode2(readModelDb(m))), mods)
+```
+
+# Population
+
+The observational cohort was followed at Lausanne University Hospital over
+three years (Widmer 2008 Methods and Table 1). Fifty-eight patients contributed
+280 steady-state plasma samples at routine visits, on imatinib 150-800 mg daily:
+
+- **CML:** 20 patients (9 men, 11 women), 53 samples, per-sample median age
+  48 years (27-71), median dose 400 mg (150-800), median AGP 0.7 g/L
+  (0.4-3.0). 44 samples had an unbound-exposure estimate. Haematological
+  response was scored at each visit; no BCR-ABL kinase-domain mutation was
+  found.
+- **GIST:** 38 patients (24 men, 14 women), 227 samples, per-sample median age
+  57 years (20-79), median dose 600 mg (200-800), median AGP 0.9 g/L
+  (0.4-3.2). 193 samples had an unbound-exposure estimate. RECIST response was
+  dichotomised as complete or partial response (OR) versus stable or
+  progressive disease. KIT genotype was known for 20 patients: 13 with an exon
+  11 mutation (78 samples with AUCu) and 7 with an exon 9 insertion or wild-type
+  KIT (33 samples).
+
+Side effects were scored as the **number** of distinct side effects at the
+visit (0, 1, 2, 3 or more), because NCI-CTC grading was not systematically
+recorded.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Exposure metric | AUCu = dose / CLu, per dosing interval, ug*h/L | Methods, 'Assessment of imatinib exposure' |
+| Odds-ratio scale | per doubling (log2 predictors) | Methods 'Statistics'; Table 2 footnote |
+| CML toxicity slope | OR 6.1 (+-4.5), P = 0.013 | Table 2, Free exposure, All CML, Toxicity vs AUCu |
+| CML toxicity cutpoints | logit P(score >= 1, 2, 3) at 500 ug*h/L = 1.738, 0.352, -0.995 | Figure 1 upper right, fitted curves (digitised from the vector paths) |
+| GIST toxicity slope | OR 2.7 (+-0.6), P < 0.001 | Table 2, Free exposure, All GIST, Toxicity vs AUCu; Abstract |
+| GIST toxicity cutpoints | logit P(score >= 1, 2, 3) at 500 ug*h/L = 1.301, 0.043, -1.452 | Figure 1 lower right, fitted curves (digitised) |
+| GIST response, AUCu slope | OR 2.6 (+-1.1), P = 0.026 | Table 2, Free exposure, All GIST, Response vs AUCu + mut; Abstract |
+| GIST response, genotype | OR 0.6 (+-0.2), P = 0.299 | Table 2, same model, '+ mut' row |
+| GIST response, intercept | logit -0.397 at 500 ug*h/L, exon 11 | solved from Figure 2 per-sample points and caption counts |
+| Exon 9 / wild-type response | slope 6.04 per doubling, logit -2.41 at 500 ug*h/L | Figure 2 lower right, fitted curve (digitised); Table 2 prints OR '-> infinity', P = 0.029 |
+| Exon 11 response, slope | OR 1.3 (+-0.6), P = 0.621 | Table 2, Free exposure, Exon 11 mutation GIST (row printed against 'mut') |
+| Exon 11 response, intercept | logit -0.371 at 500 ug*h/L | solved from Figure 2 upper-left points and caption counts |
+| Genotype coding | mut = 1 for KIT exon 9 or wild type, 0 for exon 11 | Methods, 'Study population and genetic characterisation' |
+| Sample counts | 46 / 32 (exon 11), 23 / 10 (exon 9 or wt), SD+PD / OR | Figure 2 caption |
+
+Pages 4 and 6 of the article PDF, which carry Figures 1 and 2, are vector art.
+Every fitted curve is a polyline and every scatter marker is a separate object,
+so both were read exactly from the drawing paths and placed on the axes by the
+printed tick marks.
+
+# Digitised per-sample data
+
+The scatter panels of Figure 1 (lower left, GIST) and Figure 2 (left) give one
+marker per sample. Their counts match the paper: 193 GIST toxicity markers
+(the Table 2 free-exposure n) and 46 / 32 / 23 / 10 response markers (the
+Figure 2 caption). They are used below only as an independent check of the
+packaged coefficients. The values are AUCu in ug*h/L, rounded to the nearest
+whole unit; the source exposures were themselves printed on a 10 ug*h/L grid.
+
+```{r digitised-data}
+gist_ae <- list(
+  s0 = c(
+    160, 200, 210, 210, 270, 270, 270, 290, 290, 300, 300, 320, 320, 340,
+    340, 350, 350, 350, 350, 390, 390, 390, 430, 439, 439, 530, 539, 560,
+    580, 580, 580, 650, 680, 680, 680, 680, 689, 689, 689, 709, 769, 780,
+    819
+  ),
+  s1 = c(
+    160, 200, 200, 300, 310, 320, 330, 340, 340, 350, 360, 400, 420, 430,
+    430, 440, 440, 440, 440, 440, 460, 470, 480, 491, 510, 510, 580, 580,
+    580, 620, 620, 640, 640, 650, 650, 660, 670, 670, 680, 680, 680, 680,
+    680, 690, 690, 700, 730, 741, 781, 921
+  ),
+  s2 = c(
+    240, 270, 290, 300, 310, 310, 320, 350, 360, 390, 390, 400, 400, 410,
+    410, 410, 420, 420, 430, 430, 440, 480, 500, 500, 500, 510, 510, 510,
+    510, 520, 550, 560, 570, 590, 600, 620, 620, 620, 620, 620, 620, 640,
+    650, 680, 680, 690, 690, 690, 710, 710, 750, 761, 800, 831, 870, 1081,
+    1101, 1119, 1142, 1182
+  ),
+  s3 = c(
+    240, 270, 280, 360, 390, 390, 400, 440, 451, 491, 510, 510, 520, 580,
+    600, 610, 610, 640, 680, 690, 690, 700, 710, 721, 721, 730, 741, 741,
+    750, 761, 761, 761, 761, 770, 781, 781, 790, 820, 890, 951
+  )
+)
+gist_orr <- list(
+  exon11_sdpd = c(
+    310, 310, 310, 320, 320, 320, 350, 390, 390, 400, 410, 410, 410, 420,
+    420, 420, 430, 440, 440, 440, 450, 480, 490, 490, 500, 500, 510, 510,
+    599, 640, 640, 650, 660, 670, 680, 680, 680, 680, 689, 710, 729, 740,
+    740, 760, 760, 760
+  ),
+  exon11_or = c(
+    240, 240, 350, 350, 350, 350, 360, 360, 440, 440, 440, 440, 440, 440,
+    460, 470, 500, 580, 680, 690, 690, 690, 690, 690, 750, 750, 760, 770,
+    780, 790, 819, 949
+  ),
+  exon9wt_sdpd = c(
+    200, 200, 270, 270, 270, 280, 330, 390, 390, 400, 400, 400, 510, 550,
+    580, 580, 590, 620, 620, 620, 640, 669, 819
+  ),
+  exon9wt_or = c(
+    480, 690, 699, 710, 710, 710, 720, 720, 730, 740
+  )
+)
+```
+
+```{r helpers}
+# Evaluate a static model at a set of covariate rows. The models have no time
+# axis, so time is only a row index.
+er_eval <- function(model, covs) {
+  ev <- data.frame(id = 1L, time = seq_len(nrow(covs)), amt = 0, evid = 0L)
+  ev <- cbind(ev, covs)
+  s <- as.data.frame(rxode2::rxSolve(model, events = ev, returnType = "data.frame"))
+  stopifnot(nrow(s) == nrow(covs))
+  s
+}
+ae_obs <- data.frame(
+  AUCU_IMATINIB = unlist(gist_ae, use.names = FALSE),
+  score = rep(0:3, lengths(gist_ae))
+)
+orr_obs <- data.frame(
+  AUCU_IMATINIB = unlist(gist_orr, use.names = FALSE),
+  group = rep(names(gist_orr), lengths(gist_orr))
+) |>
+  mutate(
+    resp = as.integer(grepl("_or$", group)),
+    TUM_KIT_EXON11_MUT = as.integer(grepl("^exon11", group)),
+    mut = 1L - TUM_KIT_EXON11_MUT
+  )
+stopifnot(
+  nrow(ae_obs) == 193,
+  identical(as.vector(table(ae_obs$score)), c(43L, 50L, 60L, 40L)),
+  nrow(orr_obs) == 111,
+  sum(orr_obs$resp) == 42,
+  sum(orr_obs$resp[orr_obs$mut == 1]) == 10
+)
+```
+
+# Replicate Figure 1: probability of side effects
+
+Figure 1 (right panels) draws `P(score >= 1)`, `P(score >= 2)` and
+`P(score >= 3)` against AUCu on a log2 axis, with the observed score
+percentages in three AUCu bins as stacked bars. The bar percentages below are
+the bar heights read from the figure; in the lowest CML bin (below 150
+ug*h/L) every sample scored 0.
+
+```{r figure-1, fig.height = 6}
+grid_ae <- function(lo, hi) data.frame(AUCU_IMATINIB = exp(seq(log(lo), log(hi), length.out = 121)))
+curves_ae <- bind_rows(
+  er_eval(mod$Widmer_2008_imatinib_ae_cml, grid_ae(75, 600)) |> mutate(disease = "CML"),
+  er_eval(mod$Widmer_2008_imatinib_ae_gist, grid_ae(150, 1200)) |> mutate(disease = "GIST")
+) |>
+  transmute(disease, AUCU_IMATINIB,
+    `score >= 1` = 1 - p0, `score >= 2` = p2 + p3, `score >= 3` = p3
+  ) |>
+  pivot_longer(starts_with("score"), names_to = "threshold", values_to = "prob")
+
+bars_ae <- tribble(
+  ~disease, ~AUCU_IMATINIB, ~threshold, ~prob,
+  "CML", 212, "score >= 1", 0.63, "CML", 212, "score >= 2", 0.19, "CML", 212, "score >= 3", 0.06,
+  "CML", 424, "score >= 1", 0.67, "CML", 424, "score >= 2", 0.45, "CML", 424, "score >= 3", 0.19,
+  "GIST", 212, "score >= 1", 0.51, "GIST", 212, "score >= 2", 0.34, "GIST", 212, "score >= 3", 0.17,
+  "GIST", 424, "score >= 1", 0.76, "GIST", 424, "score >= 2", 0.46, "GIST", 424, "score >= 3", 0.12,
+  "GIST", 849, "score >= 1", 0.87, "GIST", 849, "score >= 2", 0.62, "GIST", 849, "score >= 3", 0.31
+)
+
+ggplot(curves_ae, aes(AUCU_IMATINIB, 100 * prob, colour = threshold)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = bars_ae, shape = 1, size = 2.5) +
+  scale_x_continuous(trans = "log2", breaks = c(75, 150, 300, 600, 1200)) +
+  facet_wrap(~disease, ncol = 1, scales = "free_x") +
+  labs(
+    x = "Unbound AUC (ug*h/L)", y = "Probability (%)", colour = NULL,
+    caption = "Replicates Figure 1 (right panels) of Widmer 2008.\nLines: packaged models. Circles: observed percentages per AUCu bin."
+  ) +
+  theme_bw()
+```
+
+The CML curve at 75 ug*h/L starts near 4% for `P(score >= 1)` and reaches
+about 90% at 600 ug*h/L, and the GIST curve runs from about 40% at 150 to
+about 93% at 1200 ug*h/L, as drawn in Figure 1.
+
+# Check the toxicity cutpoints against the GIST sample data
+
+The packaged GIST cutpoints were read from the curves of Figure 1. The 193
+per-sample points of the same figure give an independent check: an ordered
+logistic refit on them must reproduce the printed odds ratio, and with the
+slope held at the printed value it must reproduce the packaged cutpoints.
+
+```{r refit-ae}
+nll_ologit <- function(z, b, x, y) {
+  cum_ge <- sapply(1:3, function(k) plogis(z[k] + b * x))
+  pr <- cbind(1, cum_ge) - cbind(cum_ge, 0)
+  -sum(log(pr[cbind(seq_along(y), y + 1)]))
+}
+x_ae <- log2(ae_obs$AUCU_IMATINIB / 500)
+free_fit <- optim(c(1, 0, -1, 1),
+  function(p) nll_ologit(p[1:3], p[4], x_ae, ae_obs$score),
+  method = "BFGS", control = list(reltol = 1e-12)
+)
+fixed_fit <- optim(c(1, 0, -1),
+  function(z) nll_ologit(z, log(2.7), x_ae, ae_obs$score),
+  method = "BFGS", control = list(reltol = 1e-12)
+)
+ini_gist <- as.list(mod$Widmer_2008_imatinib_ae_gist$theta)
+packaged_ge <- -c(
+  ini_gist$logite0,
+  ini_gist$logite0 + ini_gist$logitstep1,
+  ini_gist$logite0 + ini_gist$logitstep1 + ini_gist$logitstep2
+)
+tab_ae <- data.frame(
+  quantity = c("OR per doubling (free refit)", "logit P(score >= 1) at 500", "logit P(score >= 2) at 500", "logit P(score >= 3) at 500"),
+  printed_or_packaged = c(2.7, packaged_ge),
+  refit = c(exp(free_fit$par[4]), fixed_fit$par)
+)
+knitr::kable(tab_ae, digits = 3)
+stopifnot(
+  abs(exp(free_fit$par[4]) - 2.7) < 0.1,
+  max(abs(fixed_fit$par - packaged_ge)) < 0.02
+)
+```
+
+The refit gives OR 2.66 (printed 2.7) and the same cutpoints to within 0.01
+logit, so the curves and the scatter are the same fit.
+
+For a maximum-likelihood fit, the probabilities averaged over the analysed
+samples equal the observed score frequencies. The packaged GIST model meets
+this over the digitised samples:
+
+```{r score-ae}
+pred_ae <- er_eval(mod$Widmer_2008_imatinib_ae_gist, ae_obs["AUCU_IMATINIB"])
+freq_ae <- data.frame(
+  score = c("0", "1", "2", "3 or more"),
+  observed = as.vector(table(ae_obs$score)) / nrow(ae_obs),
+  predicted = colMeans(pred_ae[, c("p0", "p1", "p2", "p3")])
+)
+knitr::kable(freq_ae, digits = 3, row.names = FALSE)
+stopifnot(max(abs(freq_ae$observed - freq_ae$predicted)) < 0.02)
+```
+
+No such check is possible for CML. The CML scatter of Figure 1 (upper left)
+holds 91 markers split 15 / 61 / 9 / 6 by score, which matches neither the 44
+CML samples with an unbound exposure (Table 2) nor the 53 CML samples of Table
+1 (19 / 15 / 10 / 9), and an ordered logistic refit on those markers gives OR
+2.5 rather than 6.1. The CML curves themselves are consistent with the table:
+read with a free slope, all three give 1.82 logit per doubling (OR 6.19), close
+to the printed 6.1. The packaged CML cutpoints therefore rest on the curves
+only.
+
+# Replicate Figure 2: probability of response in GIST
+
+Figure 2 draws the fitted response curve for the exon 9 / wild-type subgroup
+only; for exon 11 the paper states that the curve 'could not be modelled'. The
+plot below adds the packaged exon 11 model and the two-genotype model.
+
+```{r figure-2}
+grid_orr <- data.frame(AUCU_IMATINIB = exp(seq(log(150), log(1200), length.out = 121)))
+curves_orr <- bind_rows(
+  er_eval(mod$Widmer_2008_imatinib_orr_gist_kitexon9wt, grid_orr) |>
+    mutate(model = "exon 9 / wt subgroup", genotype = "KIT exon 9 or wild type"),
+  er_eval(mod$Widmer_2008_imatinib_orr_gist_kitexon11, grid_orr) |>
+    mutate(model = "exon 11 subgroup", genotype = "KIT exon 11"),
+  er_eval(mod$Widmer_2008_imatinib_orr_gist, cbind(grid_orr, TUM_KIT_EXON11_MUT = 0)) |>
+    mutate(model = "AUCu + genotype", genotype = "KIT exon 9 or wild type"),
+  er_eval(mod$Widmer_2008_imatinib_orr_gist, cbind(grid_orr, TUM_KIT_EXON11_MUT = 1)) |>
+    mutate(model = "AUCu + genotype", genotype = "KIT exon 11")
+)
+bars_orr <- tribble(
+  ~genotype, ~AUCU_IMATINIB, ~prob,
+  "KIT exon 11", 212, 1, "KIT exon 11", 424, 0.36, "KIT exon 11", 849, 0.44,
+  "KIT exon 9 or wild type", 212, 0, "KIT exon 9 or wild type", 424, 0.08,
+  "KIT exon 9 or wild type", 849, 0.60
+)
+ggplot(curves_orr, aes(AUCU_IMATINIB, 100 * prob_orr, colour = model)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = bars_orr, aes(y = 100 * prob), colour = "black", shape = 1, size = 2.5) +
+  scale_x_continuous(trans = "log2", breaks = c(75, 150, 300, 600, 1200)) +
+  facet_wrap(~genotype, ncol = 1) +
+  labs(
+    x = "Unbound AUC (ug*h/L)", y = "Probability of OR (%)", colour = NULL,
+    caption = "Replicates Figure 2 (right panels) of Widmer 2008.\nCircles: observed OR percentages per AUCu bin (exon 11 below 300: 2 samples)."
+  ) +
+  theme_bw()
+```
+
+# Check the response models against the GIST sample data
+
+Logistic refits of the 111 digitised points reproduce the printed Table 2
+entries, which confirms both the digitisation and the reading of the table.
+
+```{r refit-orr}
+fit_all <- glm(resp ~ log2(AUCU_IMATINIB / 500) + mut, binomial, orr_obs)
+fit_9 <- suppressWarnings(glm(resp ~ log2(AUCU_IMATINIB / 500), binomial, subset(orr_obs, mut == 1)))
+fit_11 <- glm(resp ~ log2(AUCU_IMATINIB / 500), binomial, subset(orr_obs, mut == 0))
+co <- function(f, i) summary(f)$coefficients[i, ]
+tab_orr <- data.frame(
+  regression = c("All genotyped, AUCu", "All genotyped, mut", "Exon 11, AUCu", "Exon 9 / wt, AUCu"),
+  printed_OR = c(2.6, 0.6, 1.3, NA),
+  printed_P = c(0.026, 0.299, 0.621, 0.029),
+  refit_OR = exp(c(co(fit_all, 2)[1], co(fit_all, 3)[1], co(fit_11, 2)[1], co(fit_9, 2)[1])),
+  refit_P = c(co(fit_all, 2)[4], co(fit_all, 3)[4], co(fit_11, 2)[4], co(fit_9, 2)[4])
+)
+knitr::kable(tab_orr, digits = 3)
+stopifnot(
+  abs(tab_orr$refit_OR[1] - 2.6) < 0.1, abs(tab_orr$refit_OR[2] - 0.6) < 0.1,
+  abs(tab_orr$refit_OR[3] - 1.3) < 0.1,
+  max(abs(tab_orr$refit_P - tab_orr$printed_P)) < 0.005
+)
+```
+
+Table 2 prints the exon 9 / wild-type odds ratio only as tending to infinity
+('groups entirely distinct'); the refit gives OR of about 425 per doubling and
+P = 0.029, the printed P value. In both genotype-subgroup columns the AUCu
+result sits on the line labelled 'mut', one line below 'AUCu': the genotype is
+constant within a subgroup, so 'mut' cannot be a predictor there, and the exon
+11 entry on that line (OR 1.3, P = 0.621) is the refit's.
+
+The exon 9 / wild-type curve of Figure 2 is the same fit as the refit:
+
+```{r exon9-curve}
+ini_9 <- as.list(mod$Widmer_2008_imatinib_orr_gist_kitexon9wt$theta)
+cmp_9 <- data.frame(
+  coefficient = c("logit at 500 ug*h/L", "slope per doubling"),
+  packaged_from_curve = c(ini_9$logit_ref, ini_9$e_aucu_imatinib_logit),
+  refit_on_points = unname(coef(fit_9))
+)
+knitr::kable(cmp_9, digits = 3)
+stopifnot(max(abs(cmp_9$packaged_from_curve / cmp_9$refit_on_points - 1)) < 0.03)
+```
+
+The intercepts of the two-genotype and exon 11 models were solved with the
+printed slopes held fixed, so they reproduce the responder count of the
+samples they were fitted to by construction. The genotype split is not forced,
+and the two-genotype model still allocates the 42 responses as observed:
+
+```{r score-orr}
+pred_orr <- er_eval(mod$Widmer_2008_imatinib_orr_gist, orr_obs[c("AUCU_IMATINIB", "TUM_KIT_EXON11_MUT")])
+split_orr <- data.frame(
+  genotype = c("KIT exon 11", "KIT exon 9 or wild type"),
+  observed_responders = c(sum(orr_obs$resp[orr_obs$mut == 0]), sum(orr_obs$resp[orr_obs$mut == 1])),
+  predicted_responders = c(sum(pred_orr$prob_orr[orr_obs$mut == 0]), sum(pred_orr$prob_orr[orr_obs$mut == 1]))
+)
+knitr::kable(split_orr, digits = 2)
+stopifnot(
+  abs(sum(pred_orr$prob_orr) - 42) < 0.1,
+  max(abs(split_orr$observed_responders - split_orr$predicted_responders)) < 0.5
+)
+pred_11 <- er_eval(mod$Widmer_2008_imatinib_orr_gist_kitexon11, subset(orr_obs, mut == 0)["AUCU_IMATINIB"])
+stopifnot(abs(sum(pred_11$prob_orr) - 32) < 0.1)
+```
+
+# Model predictions at typical exposures
+
+```{r typical}
+typ <- data.frame(AUCU_IMATINIB = c(250, 500, 1000))
+ae_c <- er_eval(mod$Widmer_2008_imatinib_ae_cml, typ)
+ae_g <- er_eval(mod$Widmer_2008_imatinib_ae_gist, typ)
+or_11 <- er_eval(mod$Widmer_2008_imatinib_orr_gist, cbind(typ, TUM_KIT_EXON11_MUT = 1))
+or_9 <- er_eval(mod$Widmer_2008_imatinib_orr_gist, cbind(typ, TUM_KIT_EXON11_MUT = 0))
+data.frame(
+  AUCu = typ$AUCU_IMATINIB,
+  `CML P(>=1 side effect)` = 1 - ae_c$p0,
+  `GIST P(>=1 side effect)` = 1 - ae_g$p0,
+  `GIST P(>=3 side effects)` = ae_g$p3,
+  `GIST P(OR), exon 11` = or_11$prob_orr,
+  `GIST P(OR), exon 9 / wt` = or_9$prob_orr,
+  check.names = FALSE
+) |>
+  knitr::kable(digits = 2)
+```
+
+# PKNCA
+
+Not applicable. The packaged models are static concentration-effect
+regressions with no PK layer: the unbound AUC is an input column, so there is
+no simulated concentration-time profile to analyse. The checks above compare
+the models with the paper's printed odds ratios and P values, its figures and
+its per-sample data instead.
+
+# Assumptions and deviations
+
+- **Unprinted intercepts and cutpoints.** No intercept or cutpoint is printed
+  anywhere in the paper. They were recovered by the maintainers from Figures 1
+  and 2, which are vector drawings, so curve vertices and markers were read
+  exactly from the PDF drawing paths: the toxicity cutpoints from the fitted
+  curves of Figure 1 with the slope held at the printed odds ratio; the
+  two-genotype and exon 11 response intercepts by maximum likelihood over the
+  Figure 2 per-sample points with the slopes held at the printed odds ratios;
+  and both exon 9 / wild-type coefficients from its fitted curve.
+- **Printed slopes are rounded.** Table 2 gives odds ratios to one decimal.
+  The packaged slopes use the printed values; the digitised free slopes are
+  OR 6.19 (CML toxicity) and 2.65 (GIST toxicity) against the printed 6.1 and
+  2.7.
+- **CML scatter not usable.** The CML scatter panel of Figure 1 does not match
+  the CML sample counts of the paper (see above), so the CML cutpoints have no
+  check beyond the agreement of the curve slope with the printed odds ratio.
+- **Exon 9 / wild-type slope is not printed.** Table 2 reports the odds ratio
+  only as tending to infinity; the fit is close to complete separation on 33
+  samples from 7 patients, so the steep slope (6.04 logit per doubling) is very
+  uncertain (refit SE 2.77).
+- **Table 2 row alignment in the genotype subgroups.** The AUCu odds ratios of
+  the exon 11 and exon 9 / wild-type columns are read from the line labelled
+  'mut', as explained above.
+- **Genotype column.** The paper's 'mut' code (1 = KIT exon 9 mutation or wild
+  type, 0 = exon 11 mutation) is supplied as `1 - TUM_KIT_EXON11_MUT`, exact for
+  this cohort, which contained no other genotype. The models do not cover KIT
+  exon 13 / 17 or PDGFRA mutants.
+- **Per-sample, not per-patient.** All fits treat each sample as independent,
+  as the paper's main analysis did; patients contributed several samples
+  (Table 1), so the stated standard errors are optimistic. The paper reports
+  that per-patient analyses gave similar trends without significance.
+- **Dosing interval of the AUC.** AUC is dose / CL over the dosing interval.
+  The paper does not say whether the 800 mg/day regimen (400 mg twice daily)
+  contributed a 12 h or a 24 h AUC.
+- **Regressions not packaged.** The remaining Table 2 regressions (on dose,
+  total AUC, total and unbound clearance; CML response; GIST toxicity with
+  genotype; all-GIST response on AUCu alone) have no curve and no per-sample
+  data in the paper, so their intercepts cannot be recovered.
+- **Placeholder residual.** The binary-response models carry a fixed 0.001
+  additive residual on the probability only so that rxode2 has an observation
+  declaration; the source likelihood is Bernoulli.
+- **Exposure source.** The unbound clearance model (Widmer 2006, AGP-binding
+  version) is not packaged; `Widmer_2006_imatinib` in this package is the total
+  imatinib model without covariates, so it cannot supply `AUCU_IMATINIB`.
+- **Errata.** None found (PubMed and journal record checked 2026-12-25).

@@ -4886,6 +4886,16 @@ navbar:
         href: articles/Yang_2025_imatinib_external_evaluation.html
       - text: "Imatinib (Yamakawa 2011)"
         href: articles/Yang_2025_imatinib_external_evaluation.html
+      - text: "Imatinib ae cml (Widmer 2008)"
+        href: articles/Widmer_2008_imatinib_exposure_response.html
+      - text: "Imatinib ae gist (Widmer 2008)"
+        href: articles/Widmer_2008_imatinib_exposure_response.html
+      - text: "Imatinib orr gist (Widmer 2008)"
+        href: articles/Widmer_2008_imatinib_exposure_response.html
+      - text: "Imatinib orr gist kitexon11 (Widmer 2008)"
+        href: articles/Widmer_2008_imatinib_exposure_response.html
+      - text: "Imatinib orr gist kitexon9wt (Widmer 2008)"
+        href: articles/Widmer_2008_imatinib_exposure_response.html
       - text: "Imatinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Imc002 (Jeong 2025)"
@@ -14831,6 +14841,7 @@ articles:
   - articles/Wickramasinghe_2025_pamiparib
   - articles/Wickramasinghe_2025_spatial_cns_pbpk
   - articles/Wiczling_2016_dexmedetomidine
+  - articles/Widmer_2008_imatinib_exposure_response
   - articles/Wiebe_2020_midazolam
   - articles/Wijk_2024_first_line_tb_drugs
   - articles/Wilbaux_2014_ovarianCancer_ca125
