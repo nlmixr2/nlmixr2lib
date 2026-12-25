@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hassan 2011 azithromycin ([doi:10.1177/0091270010382021](https://doi.org/10.1177/0091270010382021)) -- extremely preterm neonates (24-28 weeks gestation) at risk for Ureaplasma colonization.
+- Add Prados 2014 cephalexin ([doi:10.1155/2014/789353](https://doi.org/10.1155/2014/789353)) -- healthy adult and aged Beagle and mixed-breed dogs given a single oral dose.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
