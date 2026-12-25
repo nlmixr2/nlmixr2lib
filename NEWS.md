@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Miller 2016 bioconcentration of eight pharmaceuticals (propranolol, formoterol, imipramine, metoprolol, terbutaline, ranitidine, diclofenac, ibuprofen) in Gammarus pulex ([doi:10.1016/j.scitotenv.2015.12.145](https://doi.org/10.1016/j.scitotenv.2015.12.145)) -- freshwater amphipod, OECD 305 toxicokinetic uptake/depuration model.
+- Add Daryaee 2016 PT119 saFabI inhibitor drug-target-kinetics PD model ([doi:10.1039/c6sc01000h](https://doi.org/10.1039/c6sc01000h)) -- in vitro *Staphylococcus aureus* post-antibiotic effect.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
