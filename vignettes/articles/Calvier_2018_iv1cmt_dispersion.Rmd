@@ -63,7 +63,7 @@ str(mod_fun()$meta$population, max.level = 1)
 | `lclint` | log(80.31137) L/h | Supplementary table 1 row with ER 0.94 (clint 1.338522914 L/min) |
 | `clint_ratio` | 0.05818729 | Supplementary table 1 rows with ER 0.20 and 0.94 (0.077884914 / 1.338522914) |
 | `dn` | 0.17 | Text after equation 6; Table I; Supplementary material 2 |
-| `fu`, `fu_drugb`, `bpr`, `bp_drugb` | 1 | Table I; Supplementary material 2 |
+| `fu`, `fu_drugb`, `bpr`, `bpr_drugb` | 1 | Table I; Supplementary material 2 |
 | `lvc`, `lvc_drugb` | log(4) L | Table I; Supplementary material 3 |
 | `etalq_liver`, `etalclint` | 0.1 | Supplementary material 3 `omega` (scenario 'OMEGA QH = 0.1 & OMEGA CLINT = 0.1'); Table I ranges 0.1-0.6 and 0.1-0.8 |
 | `etalvc`, `etalvc_drugb` | 0.25 | Table I; Supplementary material 3 |

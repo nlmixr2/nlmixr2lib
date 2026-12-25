@@ -107,7 +107,7 @@ Schmidt_2009_rwj416457 <- function() {
     # and kd were estimated from the growth control data and were
     # assumed to be constant." Their between-experiment IIVs are still
     # estimated, however -- see the variance block below.
-    lnmax <- fixed(log(3.39e9));  label("Log maximum bacterial population Nmax; from growth control (CFU/mL)") # Table 1: Nmax FIXED to 3.39e9
+    lpopmax <- fixed(log(3.39e9));  label("Log maximum bacterial population Nmax; from growth control (CFU/mL)") # Table 1: Nmax FIXED to 3.39e9
     ldgs  <- fixed(log(0.24));    label("Log growth-onset delay-rate dgs; from growth control (1/h)")          # Table 1: dgs FIXED to 0.24
 
     # dks is estimated in the joint fit
@@ -151,7 +151,7 @@ Schmidt_2009_rwj416457 <- function() {
     # (sqrt(omega^2)) which is how each value below was checked.
     # =================================================================
     etalks    ~ 0.013   # Table 1: eta(ks)   = 0.013 +/- 0.005 (bootstrap SD 0.11 ~ sqrt(0.013))
-    etalnmax  ~ 0.219   # Table 1: eta(Nmax) = 0.219 +/- 0.082 (bootstrap SD 0.51 ~ sqrt(0.219))
+    etalpopmax  ~ 0.219   # Table 1: eta(Nmax) = 0.219 +/- 0.082 (bootstrap SD 0.51 ~ sqrt(0.219))
     etaldgs   ~ 0.184   # Table 1: eta(dgs)  = 0.184 +/- 0.071 (bootstrap SD 0.43 ~ sqrt(0.184))
     etaldks   ~ 0.079   # Table 1: eta(dks)  = 0.079 +/- 0.029 (bootstrap SD 0.26 ~ sqrt(0.079))
 
@@ -175,7 +175,7 @@ Schmidt_2009_rwj416457 <- function() {
     ks    <- exp(lks   + etalks)
     kmax  <- exp(lkkill)
     ec50  <- exp(lec50)
-    nmax  <- exp(lnmax + etalnmax)
+    popmax  <- exp(lpopmax + etalpopmax)
     dgs   <- exp(ldgs  + etaldgs)
     dks   <- exp(ldks  + etaldks)
     ksp   <- exp(lksp)
@@ -192,7 +192,7 @@ Schmidt_2009_rwj416457 <- function() {
 
     # ---- Logistic carrying-capacity factor (plat in (0,1)) ----
     ntot <- bact_susceptible + bact_persister
-    plat <- 1 - ntot / nmax
+    plat <- 1 - ntot / popmax
 
     # ---- Emax drug-induced killing of the susceptible subpopulation ----
     kill <- kmax * central / (ec50 + central) * delay_kill

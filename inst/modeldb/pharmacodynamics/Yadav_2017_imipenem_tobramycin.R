@@ -118,9 +118,9 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # Experiment 1 (IPM 4 g/day + TOB) Log CFU0 = 4.93; experiment 2
     # (IPM 5 g/day + TOB) Log CFU0 = 4.78. The packaged default uses
     # experiment 1's value; see population$notes.
-    logcfu0   <- 4.93
+    log10_cfu0   <- 4.93
     label("Initial total inoculum; per thigh; experiment 1 default (log10 CFU)")  # Yadav 2017 Table 1 (Log CFU0)
-    logcfumax <- 8.00
+    log10_cfumax <- 8.00
     label("Maximum population size; per thigh (log10 CFU)")  # Yadav 2017 Table 1 (LogCFUmax)
 
     # =============================================================
@@ -198,7 +198,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # exactly CFUmax (algebra: 2*k21*S2*PLAT = k21*S2 implies
     # PLAT = 0.5 -> CFUall = CFUmax).
     cfu_total <- bact_susceptible_resistant1 + bact_susceptible_resistant2 + bact_intermediate_resistant1 + bact_intermediate_resistant2
-    cfumax    <- 10 ^ logcfumax
+    cfumax    <- 10 ^ log10_cfumax
     plat      <- 1 - cfu_total / (cfu_total + cfumax)
 
     # =============================================================
@@ -256,7 +256,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # that a naive "all in S1" initialisation would impose during
     # the first ~1/k21 minute. Paper Methods cite the
     # previously-described implementation (refs 40, 63 in Yadav 2017).
-    total0  <- 10 ^ logcfu0
+    total0  <- 10 ^ log10_cfu0
     frac_ir <- 10 ^ log10_mut_ipm
     frac_sr <- 1 - frac_ir
     f_s2    <- k12 / (k12 + k21)

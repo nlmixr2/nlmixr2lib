@@ -74,8 +74,8 @@ S1 -> S2 transition at rate `k12_p` (1 / "mean generation time") and a
 fast doubling S2 -> 2*S1 at a fixed rate of 50 /h (file parameter
 `lk21`, log-transformed) shared across subpops.
 The slow rate is attenuated by the carrying-capacity logistic factor
-`growth_attn = 1 - total / 10^logcfumax` so that the no-drug asymptote
-lands at `logcfumax = 10.1 log10 CFU/mL`. Per Table 1 footnote (c),
+`growth_attn = 1 - total / 10^log10_cfumax` so that the no-drug asymptote
+lands at `log10_cfumax = 10.1 log10 CFU/mL`. Per Table 1 footnote (c),
 the IR subpopulation shares the SS mean generation time (no benefit
 of estimating it separately).
 
@@ -96,8 +96,8 @@ mechanistic synergy"). The model encodes this as a discrete switch at
 
 | Parameter (paper symbol) | File name | Value | Units | Source |
 |--------------------------|-----------|------:|-------|--------|
-| log CFU0                 | `logcfu0`         | 7.29     | log10 CFU/mL | Table 1 |
-| log CFUmax               | `logcfumax`       | 10.1     | log10 CFU/mL | Table 1 |
+| log CFU0                 | `log10_cfu0`         | 7.29     | log10 CFU/mL | Table 1 |
+| log CFUmax               | `log10_cfumax`       | 10.1     | log10 CFU/mL | Table 1 |
 | k21 (FIXED)              | `lk21`            | 50       | 1/h          | Table 1 |
 | 1/k12,SS                 | `mgt_ss`          | 33.7     | min          | Table 1 (shared by pop 3 per fn c) |
 | 1/k12,RI                 | `mgt_ri`          | 63.2     | min          | Table 1 |
@@ -284,7 +284,7 @@ ggplot(sweep_sim, aes(time, log_cfu, color = factor(round(CONC_TOBRAMYCIN_MGL, 2
 # Key qualitative checks
 
 **Growth control (no drug).** The no-drug trajectory must climb from
-`10^logcfu0 = 7.29` toward the asymptote `logcfumax = 10.1 log10 CFU/mL`.
+`10^log10_cfu0 = 7.29` toward the asymptote `log10_cfumax = 10.1 log10 CFU/mL`.
 
 ```{r check-gc}
 gc <- mono_sim |>
@@ -337,9 +337,9 @@ knitr::kable(step, digits = 3,
      slow S1 -> S2 step or the doubling S2 -> 2*S1 step.** The packaged
      model attenuates the slow step (`k12_p_eff = k12_p_base *
      (1 - cfu_total / 10^logcfumax)`), which makes the no-drug
-     asymptote land exactly at `logcfumax`. The alternative of
+     asymptote land exactly at `log10_cfumax`. The alternative of
      attenuating the doubling step would instead place the asymptote
-     at `0.5 * 10^logcfumax`, which is inconsistent with the paper's
+     at `0.5 * 10^log10_cfumax`, which is inconsistent with the paper's
      reported maximum population size; the packaged form is therefore
      the more defensible default given Table 1.
   2. **Whether drug killing applies to S1, S2, or both.** The

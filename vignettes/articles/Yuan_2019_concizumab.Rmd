@@ -47,7 +47,7 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `ltot`                | 2.904         | L/day | Yuan 2019 Table 2 (Cao 2013) |
 | `sigma1`              | 0.945         | -     | Yuan 2019 Table 2 (Cao 2013) |
 | `sigma2`              | 0.697         | -     | Yuan 2019 Table 2 (Cao 2013) |
-| `sigmal`              | 0.2           | -     | Yuan 2019 Table 2 (Cao 2013) |
+| `sigma_l`              | 0.2           | -     | Yuan 2019 Table 2 (Cao 2013) |
 | `kp` (IgG4)           | 0.4           | -     | Yuan 2019 Table 2 (Cao 2013) |
 | `kon_per_nm_day`      | 387.072       | 1/(nM*day) | Yuan 2019 Table 2 (Hilden 2012 in vitro): 4.48e6 1/(M*s) |
 | `koff_per_day`        | 150.336       | 1/day | Yuan 2019 Table 1 (optimised in reduced model): 1.74e-3 1/s |

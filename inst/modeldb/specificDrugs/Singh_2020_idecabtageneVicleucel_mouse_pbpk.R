@@ -187,7 +187,7 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     label("Extravascular volume of other tissues (mL)") # code V_Other_e = 4.11183; Supp Table 1 prints 4.11
     lv_lnode <- fixed(log(0.113))
     label("Lymph-node volume; V_LN (mL)") # Supp Table 1 LN total volume = 0.113 mL; code V_LN = 0.113
-    f_vasc_tumor <- fixed(0.113)
+    fvasc_tumor <- fixed(0.113)
     label("Vascular fraction of total tumour volume (unitless)") # Methods: VTumorV = 11.3% of total tumour volume (Eq. 33 block); code V_Tumor_v = 0.113 * V_Tumor
 
     # ---- Transmigration and elimination (Table 2, PBPK block; fixed in the PBPK-PD fit) ----
@@ -254,8 +254,8 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     ec50_exp <- exp(lec50_exp)
 
     # Tumour volume (mL) is split 11.3 / 88.7 percent vascular / extravascular.
-    vv_tumor <- f_vasc_tumor * tumor
-    vi_tumor <- (1 - f_vasc_tumor) * tumor
+    vv_tumor <- fvasc_tumor * tumor
+    vi_tumor <- (1 - fvasc_tumor) * tumor
 
     # Complexes per tumour cell: complex is per mL of tumour extravascular
     # space, which holds tumor_cell_density tumour cells per mL.

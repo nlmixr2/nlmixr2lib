@@ -118,7 +118,7 @@ Mestareehi_2026_cefquinome_MS <- function() {
     label("Cefquinome concentration giving half-maximal killing EC50 (ug/mL)") # Mestareehi 2026 Table 2, MS: EC50 = 0.15 ug/mL (SD 0.03)
     hill <- 1.54
     label("Hill coefficient h of the concentration-killing relationship (unitless)") # Mestareehi 2026 Table 2, MS: h = 1.54 (SD 0.32)
-    lnmax <- log(2.15e7)
+    lpopmax <- log(2.15e7)
     label("Carrying capacity (maximum bacterial density) Nmax (CFU/mL)") # Mestareehi 2026 Table 2, MS: Nmax = 2.15e7 CFU/mL
     lkdelay <- log(2.308)
     label("Onset-delay rate constant gamma of cefquinome killing (1/h)") # Mestareehi 2026 Table 2, MS: gamma = 2.308 1/h (SD 0.15)
@@ -141,7 +141,7 @@ Mestareehi_2026_cefquinome_MS <- function() {
     kgrow <- exp(lkgrow)
     kmax <- exp(lkkill)
     ec50 <- exp(lec50)
-    nmax <- exp(lnmax)
+    popmax <- exp(lpopmax)
     kdelay <- exp(lkdelay)
     inoc <- exp(linoc)
 
@@ -164,7 +164,7 @@ Mestareehi_2026_cefquinome_MS <- function() {
     # bactericidal activity of the reduced-susceptibility mutant.
     delay <- 1 - exp(-kdelay * t)
     kill <- kmax * cc_pos^hill / (ec50^hill + cc_pos^hill) * delay
-    d/dt(bact) <- kgrow * (1 - bact / nmax) * bact - kill * bact
+    d/dt(bact) <- kgrow * (1 - bact / popmax) * bact - kill * bact
     bact(0) <- inoc
 
     log_cfu <- log10(bact + 1e-6)

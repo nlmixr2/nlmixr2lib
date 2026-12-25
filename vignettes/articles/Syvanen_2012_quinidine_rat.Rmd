@@ -65,11 +65,11 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `lvp` (V2)                   | `log(1840)` mL         | Table II: V2 = 1840 mL (RSE 6.5%)                                                 |
 | `lcl_bbb_efflux` (Q_out)              | `fixed(log(10.8))`     | Table II: Q_out = 10.8 mL/min FIXED; Results p90 explains the bootstrap rationale |
 | `lf1` (f1 = Q_in / Q_out)    | `log(0.0619)`          | Table II: f1 = 0.0619 (RSE 8.2%)                                                   |
-| `lvbr` (V_Br)                | `log(269)` mL          | Table II: V_Br = 269 mL (RSE 14%)                                                  |
+| `lv_brain_ecf` (V_Br)                | `log(269)` mL          | Table II: V_Br = 269 mL (RSE 14%)                                                  |
 | `lf2` (f2)                   | `log(8.67)`            | Table II: f2 = 8.67 (RSE 2.7%)                                                     |
 | `e_dis_postse_kainate_cl`        | `log(0.537)`           | Table II + Table IV: theta_kainate(CL) = 0.537 (RSE 8.5%)                          |
 | `e_dis_postse_kainate_vp`        | `log(0.678)`           | Table II + Table IV: theta_kainate(V2) = 0.678 (RSE 7.0%)                          |
-| `e_dis_postse_kainate_vbr`       | `log(0.592)`           | Table II + Table IV: theta_kainate(V_Br) = 0.592 (RSE 13%)                         |
+| `e_dis_postse_kainate_v_brain_ecf`       | `log(0.592)`           | Table II + Table IV: theta_kainate(V_Br) = 0.592 (RSE 13%)                         |
 | `e_conmed_tariquidar_cl`     | `log(0.835)`           | Table II + Table IV: theta_tariquidar(CL) = 0.835 (RSE 6.8%)                       |
 | `e_conmed_tariquidar_cl_bbb_efflux`   | `log(0.366)`           | Table II + Table IV: theta_tariquidar(Q_out) = 0.366 (RSE 14%)                     |
 | `e_conmed_tariquidar_qin`    | `log(2.65)`            | Table II + Table IV: theta_tariquidar(Q_in) = 2.65 (RSE 17%)                       |
@@ -78,7 +78,7 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | `etalvc` (omega^2(V1))       | 1.92                   | Table II: omega^2(V1) = 1.92 (RSE 30%, shrinkage 18%) -- high IIV per paper         |
 | `etalvp` (omega^2(V2))       | 0.0686                 | Table II: omega^2(V2) = 0.0686 (RSE 34%, shrinkage 15%)                             |
 | `etalqin` (omega^2(Q_in))    | 0.101                  | Table II: omega^2(Q_in) = 0.101 (RSE 19%, shrinkage 13%)                            |
-| `etalvbr` (omega^2(V_Br))    | 0.196                  | Table II: omega^2(V_Br) = 0.196 (RSE 31%, shrinkage 16%)                            |
+| `etalv_brain_ecf` (omega^2(V_Br))    | 0.196                  | Table II: omega^2(V_Br) = 0.196 (RSE 31%, shrinkage 16%)                            |
 | `propSd` (plasma)            | `sqrt(0.270)` = 0.520  | Table II: sigma^2(plasma) = 0.270 (RSE 7.0%)                                         |
 | `propSd_Cbrain_csf`          | `sqrt(0.185)` = 0.430  | Table II: sigma^2(brain ECF) = 0.185 (RSE 9.4%)                                      |
 | `propSd_Cbrain_deep`         | `sqrt(0.694)` = 0.833  | Table II: sigma^2(total brain) = 0.694 (RSE 21%)                                     |

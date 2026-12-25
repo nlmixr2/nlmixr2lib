@@ -147,7 +147,7 @@ Poulin_2002_vss_human_pbpk <- function() {
     label("Blood:plasma concentration ratio (unitless)") # Tables 2-3 'B:P'; Eq. 6
 
     # ================ Physiological constants (human) ================
-    ht <- fixed(0.45)
+    hct <- fixed(0.45)
     label("Haematocrit; fraction of blood volume that is erythrocytes (fraction)") # Methods, 'assumed to be 45%'; Eq. 6
 
     # ---- Tissue volumes (fraction of body weight, L/kg) ----
@@ -220,7 +220,7 @@ Poulin_2002_vss_human_pbpk <- function() {
 
     # Erythrocyte:plasma ratio from the blood:plasma ratio and haematocrit
     # (Eq. 6: E:P = [B:P - (1 - Ht)]/Ht).
-    ep <- (bpr - (1 - ht)) / ht
+    ep <- (bpr - (1 - hct)) / hct
 
     # Partition coefficients are computed on the linear scale (Methods:
     # log Po:w and log Dvo:w* are back-transformed before use in Eqs. 2-3).

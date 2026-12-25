@@ -78,7 +78,7 @@ physiological scaling parameters, together with the published ODE equations.
 | `kdeg_ugt` | 0.0189 | 1/h | Table S5, Table S6 (SE 0.005), DataSheet2.xlsx `kdeg_UGT` (Table 1: 0.019) |
 | `ksyn_bil` | 6.4912 | nmol/h | DataSheet2.xlsx `ksyn` (Table S6: 6.4884, SE 0.2669; Table 1/S5: 6.49) |
 | `kdeg_bil_fast` | 0.31 | 1/h | Table 1, Table S6 (SE 0.04), DataSheet2.xlsx `kdeg_Bil_fast` (Table S5 typo: 0.2483) |
-| `sigma_i` | 0.2 (fixed) | unitless | Table S5 `Sigma_i`, DataSheet2.xlsx `sigma_i` (Shah and Betts 2012) |
+| `sigma_l` | 0.2 (fixed) | unitless | Table S5 `Sigma_i`, DataSheet2.xlsx `sigma_l` (Shah and Betts 2012) |
 | `kdeg_endop` | 1.6486 (fixed) | 1/h | DataSheet2.xlsx `kdeg_Endop` |
 | `kdeg_lnpp_sys` | 0 (fixed) | 1/h | DataSheet2.xlsx `kdeg_LNPp_sys` |
 | `kon_bil`, `koff_bil`, `kcat_bil` | 3.6, 932, 3.96 (fixed) | 1/(nM*h), 1/h, 1/h | Table S5, DataSheet2.xlsx `kon`, `koff`, `kcat` |
@@ -99,7 +99,7 @@ evaluates to `nmol/h`:
 
 | Mechanism | Representative expression | Factor units | Resulting flux unit |
 |---|---|---|---|
-| Convective plasma / lymph flow | `q_lung * c_lnp_venous`, `l_liver * (1 - sigma_i) * c_lnp_liver_isf` | `(L/h) * (nmol/L)` | `nmol/h` |
+| Convective plasma / lymph flow | `q_lung * c_lnp_venous`, `l_liver * (1 - sigma_l) * c_lnp_liver_isf` | `(L/h) * (nmol/L)` | `nmol/h` |
 | Transvascular infiltration | `jin * c_lnp_liver_vas` | `(L/h) * (nmol/L)` | `nmol/h` |
 | Cellular uptake | `kup * v_liver_hep * c_lnp_liver_isf` | `(1/h) * L * (nmol/L)` | `nmol/h` |
 | First-order escape / recycling / degradation / translation | `kescape * lnp_liver_hep`, `ktranslate * mrna_hep` | `(1/h) * nmol` | `nmol/h` |

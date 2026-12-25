@@ -217,7 +217,7 @@ Kang_2025_radotinib <- function() {
     label("Fractional amplitude of the 24 h cosinor circadian rhythm on CL/F; fraction of the mesor (fraction)")
     # Table 2 row 'CL/F Circadian effect' = 0.683 (RSE 14.8%); bootstrap 0.686 (0.502-0.871)
 
-    acrophase_cl <- fixed(7)
+    tacro_cl <- fixed(7)
     label("Acrophase of the CL/F circadian rhythm, in hours after the first dose (h)")
     # Kang 2025 equation 1: cos{2*pi*(TIME - 7)/24}; not tabulated in Table 2, no RSE reported
 
@@ -293,7 +293,7 @@ Kang_2025_radotinib <- function() {
     #    canonical stems are reserved for SECULAR (monotone) time-dependent
     #    clearance, and parameter-names.md states that periodic (diurnal /
     #    circadian) variation keeps its own names.
-    amp_cl_t <- amp_cl * cos(2 * pi * (time - acrophase_cl) / 24)
+    amp_cl_t <- amp_cl * cos(2 * pi * (time - tacro_cl) / 24)
 
     # 4. Individual structural PK parameters.
     #    CL/F: equation 1. The disease coefficient multiplies (1 - DIS_CML)

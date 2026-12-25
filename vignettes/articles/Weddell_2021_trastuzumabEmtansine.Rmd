@@ -79,7 +79,7 @@ human, HER2-positive metastatic breast cancer.
 | Radial growth | `L0 * P / (1 + (L0 / L1 * w_i)^psi)^(1/psi)` | Eq S4; SBML |
 | Kill | `kkill * Emax * DAR * X / (IC50 + DAR * X) * P` | Eq S5; SBML |
 | `q_tumor` = 0.0035 mL/g/s | fixed | Table S1 `Q` |
-| `sigma_tight`, `sigma_leaky`, `sigma_lymph` = 0.95, 0.90, 0.20 | fixed | Table S1 `Zt`, `Zl`, `Zlm` |
+| `sigma_tight`, `sigma_leaky`, `sigma_l` = 0.95, 0.90, 0.20 | fixed | Table S1 `Zt`, `Zl`, `Zlm` |
 | Volumes 3.126 / 58.566 / 8.926 / 0.274 L | fixed | SBML compartments |
 | Flows 80.372 / 97.519 L/h, tumour flow 0.063 L/h, flow ratio 500, 0.07 mL/g vascular volume | fixed | SBML rules |
 | `vmax` = 7 nmol/h, `km` = 50 nM | estimated by the authors | SBML (the paper does not print them) |

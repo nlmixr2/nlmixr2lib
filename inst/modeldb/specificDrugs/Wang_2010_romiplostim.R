@@ -111,7 +111,7 @@ Wang_2010_romiplostim <- function() {
     # NP = NPLT = 10 (Wang 2010 Methods, "Pharmacodynamic Model"); held
     # as numeric constants in model() rather than as estimable thetas.
     # ---------------------------------------------------------------------
-    ltp    <- log(142);     label("Mean megakaryocyte precursor-cell lifespan TP (h)")                     # Wang 2010 Table I: TP = 142 h (~5.9 days; RSE 5.1%)
+    lt_precursor_lifespan    <- log(142);     label("Mean megakaryocyte precursor-cell lifespan TP (h)")                     # Wang 2010 Table I: TP = 142 h (~5.9 days; RSE 5.1%)
     ltplt  <- log(253);     label("Mean platelet lifespan TPLT (h)")                                       # Wang 2010 Table I: TPLT = 253 h (~10.5 days; RSE 1.6%)
 
     # ---------------------------------------------------------------------
@@ -151,7 +151,7 @@ Wang_2010_romiplostim <- function() {
 
     ec50  <- exp(lec50)
     emax  <- exp(lemax)
-    tp    <- exp(ltp)
+    t_precursor_lifespan    <- exp(lt_precursor_lifespan)
     tplt  <- exp(ltplt)
     rbase <- exp(lrbase)
 
@@ -160,7 +160,7 @@ Wang_2010_romiplostim <- function() {
     # (Wang 2010 Pharmacodynamic Model: "A cascade of NP = 10 age
     # compartments ... NPLT = 10 age compartments").
     # ---------------------------------------------------------------------
-    np_per_tp     <- 10 / tp     # transit rate constant in the precursor chain (1/h)
+    np_per_tp     <- 10 / t_precursor_lifespan     # transit rate constant in the precursor chain (1/h)
     nplt_per_tplt <- 10 / tplt   # transit rate constant in the platelet chain (1/h)
 
     # ---------------------------------------------------------------------
@@ -248,16 +248,16 @@ Wang_2010_romiplostim <- function() {
     # Initial conditions (drug-free steady state; Wang 2010 Eqs 7, 15, 16).
     # central / peripheral1 / depot default to 0 (no drug at t = 0).
     # ---------------------------------------------------------------------
-    precursor1(0)  <- rbase * tp / (10 * tplt)
-    precursor2(0)  <- rbase * tp / (10 * tplt)
-    precursor3(0)  <- rbase * tp / (10 * tplt)
-    precursor4(0)  <- rbase * tp / (10 * tplt)
-    precursor5(0)  <- rbase * tp / (10 * tplt)
-    precursor6(0)  <- rbase * tp / (10 * tplt)
-    precursor7(0)  <- rbase * tp / (10 * tplt)
-    precursor8(0)  <- rbase * tp / (10 * tplt)
-    precursor9(0)  <- rbase * tp / (10 * tplt)
-    precursor10(0) <- rbase * tp / (10 * tplt)
+    precursor1(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
+    precursor2(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
+    precursor3(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
+    precursor4(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
+    precursor5(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
+    precursor6(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
+    precursor7(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
+    precursor8(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
+    precursor9(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
+    precursor10(0) <- rbase * t_precursor_lifespan / (10 * tplt)
 
     plt1(0)  <- rbase / 10
     plt2(0)  <- rbase / 10

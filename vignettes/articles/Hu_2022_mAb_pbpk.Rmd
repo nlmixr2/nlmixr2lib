@@ -73,7 +73,7 @@ are:
 | `x_p`, `x_j` | 13197 nm^3, 0.38 | Hu & D'Argenio 2020, text after Eq. 32 |
 | `mw_igg` | 150000 g/mol | Table 4 header ("150 kDa IgG as an example") |
 | `igg0`, `v_venous`, `v_arterial` | 15400 nmol/day, 1947 mL, 755 mL | Supplement S6; Methods |
-| `k_lymnode`, `v_lymves`, `q_lymves`, `sigma_lymph` | 23.83/day, 11.35 mL, 4000 mL/day, 0.2 | Supplement S6 |
+| `k_lymnode`, `v_lymves`, `q_lymves`, `sigma_l` | 23.83/day, 11.35 mL, 4000 mL/day, 0.2 | Supplement S6 |
 | `vvasc_*`, `vinter_*`, `q_*`, `l_*`, `fcrn_*`, `clpino_*`, `vendo_*` | 63 values | Table 3 (one row per organ) |
 | `addSd`, `propSd` | 0 (fixed) | Methods: additive plus proportional error used, values not reported |
 | Organ vascular, interstitial and endosomal ODEs | -- | Hu 2022 Eqs. 1-19; Supplement S5 (typical organ, liver, lung) |

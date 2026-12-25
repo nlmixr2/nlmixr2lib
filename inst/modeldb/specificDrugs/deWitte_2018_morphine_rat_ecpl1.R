@@ -154,7 +154,7 @@ deWitte_2018_morphine_rat_ecpl1 <- function() {
     lemax <- log(27.9); label("Maximal morphine-induced increase in EEG amplitude, Emax (uV)") # Table 4: Emax = 27.9 uV (CV 23%)
     lec50 <- log(1270); label("Effect-compartment concentration giving half-maximal effect, EC50 (nM)") # Table 4: EC50 = 1270 nM (CV 52%)
     lhill <- log(1.44); label("Hill coefficient, NH (unitless)") # Table 4: NH = 1.44 (CV 43%)
-    drift <- -0.024; label("Linear change of the EEG amplitude per minute of experiment time, slope (uV/min)") # Table 4: slope = -0.024 uV/min (CV 22%)
+    slope_time <- -0.024; label("Linear change of the EEG amplitude per minute of experiment time, slope (uV/min)") # Table 4: slope = -0.024 uV/min (CV 22%)
 
     # ------------------------------------------------------------------
     # Inter-animal variability, log-normal (paper eqs 1-2); the table rows
@@ -233,7 +233,7 @@ deWitte_2018_morphine_rat_ecpl1 <- function() {
     ec50 <- exp(lec50)
     hill <- exp(lhill)
     ceff <- max(effect2, 0)
-    eeg <- e0 + drift * t + emax * ceff^hill / (ec50^hill + ceff^hill)
+    eeg <- e0 + slope_time * t + emax * ceff^hill / (ec50^hill + ceff^hill)
 
     Cc ~ prop(propSd)
     Cbrain_ecf ~ prop(propSd_Cbrain_ecf)

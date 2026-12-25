@@ -79,7 +79,7 @@ collects them in one place.
 | `CLCRRT = CLTM + CLads` | -- | Equation 3; Table 1 'CLCRRT' |
 | `CLTM = SA x QE` (post-dilution CVVHDF) | -- | Supplementary Section two, Equation 7; Table 1 'CLTM' |
 | `sc_crrt` (AV600S saturation coefficient) | 0.19, fixed | Table 3, scenario 3 'SC/SA' |
-| `e_filt_adsorptive_sc_crrt` (OXIRIS saturation coefficient) | 0.04, fixed | Table 3, scenario 3 'SC/SA' |
+| `e_filt_adsorptive_sieving` (OXIRIS saturation coefficient) | 0.04, fixed | Table 3, scenario 3 'SC/SA' |
 | `e_filt_adsorptive_cl_crrt` (OXIRIS adsorptive clearance) | 5.18 L/h, fixed | Table 3 'CLads', scenario 3; Table S3 |
 | `etalcl` | 0.148420 = log(1 + 0.40^2), fixed | Table 1 'IIV for CLintrinsic' 40% |
 | `etalcl_crrt` | 0.014297 = log(1 + 0.12^2), fixed | Table 1 'IIV for CLCRRT' 12% |
@@ -594,7 +594,7 @@ stopifnot(diff(range(parent_auc$day4)) / mean(parent_auc$day4) < 0.02)
   studies used other study-specific values (2.57 L/h for the M150 filter of
   Wang 2022 and 3.49 L/h for Pi 2023, with a saturation coefficient of 0);
   those scenarios can be simulated by changing `e_filt_adsorptive_cl_crrt` and
-  `e_filt_adsorptive_sc_crrt` with `ini()`. The Wang 2022 and Pi 2023
+  `e_filt_adsorptive_sieving` with `ini()`. The Wang 2022 and Pi 2023
   comparisons of Table 4 are not replicated because the per-patient inputs
   (creatinine clearance, doses and CRRT settings) are only summarised.
 * **Adsorption-fraction sensitivity.** The 10% and 0-40% / 60-100% adsorption

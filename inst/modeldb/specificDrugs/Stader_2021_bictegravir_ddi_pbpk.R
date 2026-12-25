@@ -1692,7 +1692,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     label("Victim drug: hepatic intrinsic clearance not assigned to an enzyme (uL/min/mg)") # bictegravir.m line 98: DRUG.CLint = 3.993
     cl_renal <- fixed(0.0043)
     label("Victim drug: renal clearance at GFR 130 (men) or 120 (women) mL/min (L/h)") # bictegravir.m line 101: DRUG.CLrenal = 0.0043
-    clbile <- fixed(0)
+    cl_bile <- fixed(0)
     label("Victim drug: biliary clearance of unbound intracellular liver drug (L/h)") # bictegravir.m line 105: DRUG.CLbile = 0.0
     ki_cyp3a4 <- fixed(0)
     label("Victim drug: CYP3A4 competitive inhibition constant (0 none) (uM)") # bictegravir.m line 134: DRUG.Ki_CYP(CYP3A4) = 0.0
@@ -1740,7 +1740,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     label("Perpetrator drug: pKa 1 (unitless)") # voriconazole.m line 25: DRUG.pka1 = 1.76; Table S1 'pKa 1' 1.76
     pka2_perpetrator <- fixed(0)
     label("Perpetrator drug: pKa 2 (0 when not used) (unitless)") # voriconazole.m line 26: DRUG.pka2 = 0.0
-    bp_perpetrator <- fixed(1.23)
+    bpr_perpetrator <- fixed(1.23)
     label("Perpetrator drug: blood:plasma concentration ratio (unitless)") # voriconazole.m line 29: DRUG.BP = 1.23; Table S1 'BP' 1.23
     fu_perpetrator <- fixed(0.42)
     label("Perpetrator drug: fraction unbound in plasma at the reference binding-protein concentration (unitless)") # voriconazole.m line 32: DRUG.fu = 0.42; Table S1 'fup' 0.42
@@ -1810,7 +1810,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     label("Perpetrator drug: hepatic intrinsic clearance not assigned to an enzyme (uL/min/mg)") # voriconazole.m line 110: DRUG.CLint = 0.346; Table S1 'Unspecified' 0.346
     clrenal_perpetrator <- fixed(0.096)
     label("Perpetrator drug: renal clearance at GFR 130 (men) or 120 (women) mL/min (L/h)") # voriconazole.m line 113: DRUG.CLrenal = 0.096; Table S1 'CLrenal' 0.096
-    clbile_perpetrator <- fixed(0)
+    cl_bile_perpetrator <- fixed(0)
     label("Perpetrator drug: biliary clearance of unbound intracellular liver drug (L/h)") # voriconazole.m line 117: DRUG.CLbile = 0.0
     ki_cyp3a4_perpetrator <- fixed(0.66)
     label("Perpetrator drug: CYP3A4 competitive inhibition constant (0 none) (uM)") # voriconazole.m line 145: DRUG.Ki_CYP(CYP3A4) = 0.66; Table S1 'CYP3A4 Ki' 0.66
@@ -1858,7 +1858,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     label("Second perpetrator drug: pKa 1 (unitless)") # rifampicin.m line 27: DRUG.pka1 = 1.7
     pka2_perpetrator2 <- fixed(7.9)
     label("Second perpetrator drug: pKa 2 (0 when not used) (unitless)") # rifampicin.m line 28: DRUG.pka2 = 7.9
-    bp_perpetrator2 <- fixed(0.9)
+    bpr_perpetrator2 <- fixed(0.9)
     label("Second perpetrator drug: blood:plasma concentration ratio (unitless)") # rifampicin.m line 31: DRUG.BP = 0.90
     fu_perpetrator2 <- fixed(0.15)
     label("Second perpetrator drug: fraction unbound in plasma at the reference binding-protein concentration (unitless)") # rifampicin.m line 34: DRUG.fu = 0.15
@@ -1928,7 +1928,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     label("Second perpetrator drug: hepatic intrinsic clearance not assigned to an enzyme (uL/min/mg)") # rifampicin.m line 105: DRUG.CLint = 6.55
     clrenal_perpetrator2 <- fixed(1.2)
     label("Second perpetrator drug: renal clearance at GFR 130 (men) or 120 (women) mL/min (L/h)") # rifampicin.m line 108: DRUG.CLrenal = 1.2
-    clbile_perpetrator2 <- fixed(0)
+    cl_bile_perpetrator2 <- fixed(0)
     label("Second perpetrator drug: biliary clearance of unbound intracellular liver drug (L/h)") # rifampicin.m line 112: DRUG.CLbile = 0.0
     ki_cyp3a4_perpetrator2 <- fixed(10.5)
     label("Second perpetrator drug: CYP3A4 competitive inhibition constant (0 none) (uM)") # rifampicin.m line 140: DRUG.Ki_CYP(CYP3A4) = 10.5
@@ -2809,7 +2809,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     }
     if (strong_perpetrator == 1) {
       logd_perpetrator <- 1.115 * abs(logp_perpetrator) - 1.35 - log10(krio_plasma_perpetrator) # vegetable oil:water, adipose only
-      kpurbc_perpetrator <- ((bp_perpetrator * hct) + (1 - 0.91 * hct)) / fup_perpetrator
+      kpurbc_perpetrator <- ((bpr_perpetrator * hct) + (1 - 0.91 * hct)) / fup_perpetrator
       kaap_perpetrator <- (kpurbc_perpetrator - ((krio_rbc_perpetrator / krio_plasma_perpetrator) * 0.666) - ((logp_perpetrator * 0.17 + (0.3 * logp_perpetrator + 0.7) * 0.29) / krio_plasma_perpetrator)) *
         (krio_rbc_perpetrator / (0.44 * (krio_rbc_perpetrator - 1)))
       kpu_lung_perpetrator <- abs((krio_660_perpetrator * 0.463 / krio_plasma_perpetrator + 0.348 + kaap_perpetrator * 0.5 * (krio_660_perpetrator - 1) / krio_plasma_perpetrator + (logp_perpetrator * 0.003 + (0.3 * logp_perpetrator + 0.7) * 0.009) / krio_plasma_perpetrator) * kpscalar_perpetrator)
@@ -2937,7 +2937,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     }
     if (strong_perpetrator2 == 1) {
       logd_perpetrator2 <- 1.115 * abs(logp_perpetrator2) - 1.35 - log10(krio_plasma_perpetrator2) # vegetable oil:water, adipose only
-      kpurbc_perpetrator2 <- ((bp_perpetrator2 * hct) + (1 - 0.91 * hct)) / fup_perpetrator2
+      kpurbc_perpetrator2 <- ((bpr_perpetrator2 * hct) + (1 - 0.91 * hct)) / fup_perpetrator2
       kaap_perpetrator2 <- (kpurbc_perpetrator2 - ((krio_rbc_perpetrator2 / krio_plasma_perpetrator2) * 0.666) - ((logp_perpetrator2 * 0.17 + (0.3 * logp_perpetrator2 + 0.7) * 0.29) / krio_plasma_perpetrator2)) *
         (krio_rbc_perpetrator2 / (0.44 * (krio_rbc_perpetrator2 - 1)))
       kpu_lung_perpetrator2 <- abs((krio_660_perpetrator2 * 0.463 / krio_plasma_perpetrator2 + 0.348 + kaap_perpetrator2 * 0.5 * (krio_660_perpetrator2 - 1) / krio_plasma_perpetrator2 + (logp_perpetrator2 * 0.003 + (0.3 * logp_perpetrator2 + 0.7) * 0.009) / krio_plasma_perpetrator2) * kpscalar_perpetrator2)
@@ -3453,7 +3453,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     r_ugt1a1 <- clint_ugt1a1 / com_ugt1a1 * 60e-6 * ab_ugt1a1_liver * enzyme_ugt1a1_liver
     r_ugt1a4 <- vmax_ugt1a4 / (km_ugt1a4 + cul) * 60e-6 * ab_ugt1a4_liver
     clmet_liver <- (r_cyp3a4 + r_cyp2c19 + r_cyp2d6 + r_cyp2c8 + r_cyp1a2 + r_cyp2a6 +
-      r_cyp2b6 + r_cyp2j2 + r_ugt1a1 + r_ugt1a4 + clint_hepatic * 60e-6) * mppgl * (w_liver * 1000) + clbile
+      r_cyp2b6 + r_cyp2j2 + r_ugt1a1 + r_ugt1a4 + clint_hepatic * 60e-6) * mppgl * (w_liver * 1000) + cl_bile
     clmet_duodenum <- ((vmax1_cyp3a4 / (km1_cyp3a4 * comg_cyp3a4_du + cudu) + vmax2_cyp3a4 / (km2_cyp3a4 * comg_cyp3a4_du + cudu) +
       clint_cyp3a4 / comg_cyp3a4_du) * abg_cyp3a4_duodenum * enzyme_cyp3a4_duodenum +
       (vmax1_cyp2c19 / (km1_cyp2c19 * comg_cyp2c19_du + cudu) + clint_cyp2c19 / comg_cyp2c19_du) * abg_cyp2c19_duodenum +
@@ -3479,7 +3479,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     r_ugt1a1_perpetrator <- clint_ugt1a1_perpetrator / com_ugt1a1_perpetrator * 60e-6 * ab_ugt1a1_liver * enzyme_ugt1a1_liver_perpetrator
     r_ugt1a4_perpetrator <- vmax_ugt1a4_perpetrator / (km_ugt1a4_perpetrator + cul_perpetrator) * 60e-6 * ab_ugt1a4_liver
     clmet_liver_perpetrator <- (r_cyp3a4_perpetrator + r_cyp2c19_perpetrator + r_cyp2d6_perpetrator + r_cyp2c8_perpetrator + r_cyp1a2_perpetrator + r_cyp2a6_perpetrator +
-      r_cyp2b6_perpetrator + r_cyp2j2_perpetrator + r_ugt1a1_perpetrator + r_ugt1a4_perpetrator + clint_hepatic_perpetrator * 60e-6) * mppgl * (w_liver * 1000) + clbile_perpetrator
+      r_cyp2b6_perpetrator + r_cyp2j2_perpetrator + r_ugt1a1_perpetrator + r_ugt1a4_perpetrator + clint_hepatic_perpetrator * 60e-6) * mppgl * (w_liver * 1000) + cl_bile_perpetrator
     clmet_duodenum_perpetrator <- ((vmax1_cyp3a4_perpetrator / (km1_cyp3a4_perpetrator * comg_cyp3a4_du_perpetrator + cudu_perpetrator) + vmax2_cyp3a4_perpetrator / (km2_cyp3a4_perpetrator * comg_cyp3a4_du_perpetrator + cudu_perpetrator) +
       clint_cyp3a4_perpetrator / comg_cyp3a4_du_perpetrator) * abg_cyp3a4_duodenum * enzyme_cyp3a4_duodenum_perpetrator +
       (vmax1_cyp2c19_perpetrator / (km1_cyp2c19_perpetrator * comg_cyp2c19_du_perpetrator + cudu_perpetrator) + clint_cyp2c19_perpetrator / comg_cyp2c19_du_perpetrator) * abg_cyp2c19_duodenum +
@@ -3505,7 +3505,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     r_ugt1a1_perpetrator2 <- clint_ugt1a1_perpetrator2 / com_ugt1a1_perpetrator2 * 60e-6 * ab_ugt1a1_liver * enzyme_ugt1a1_liver_perpetrator2
     r_ugt1a4_perpetrator2 <- vmax_ugt1a4_perpetrator2 / (km_ugt1a4_perpetrator2 + cul_perpetrator2) * 60e-6 * ab_ugt1a4_liver
     clmet_liver_perpetrator2 <- (r_cyp3a4_perpetrator2 + r_cyp2c19_perpetrator2 + r_cyp2d6_perpetrator2 + r_cyp2c8_perpetrator2 + r_cyp1a2_perpetrator2 + r_cyp2a6_perpetrator2 +
-      r_cyp2b6_perpetrator2 + r_cyp2j2_perpetrator2 + r_ugt1a1_perpetrator2 + r_ugt1a4_perpetrator2 + clint_hep_perpetrator2 * 60e-6) * mppgl * (w_liver * 1000) + clbile_perpetrator2
+      r_cyp2b6_perpetrator2 + r_cyp2j2_perpetrator2 + r_ugt1a1_perpetrator2 + r_ugt1a4_perpetrator2 + clint_hep_perpetrator2 * 60e-6) * mppgl * (w_liver * 1000) + cl_bile_perpetrator2
     clmet_duodenum_perpetrator2 <- ((vmax1_cyp3a4_perpetrator2 / (km1_cyp3a4_perpetrator2 * comg_cyp3a4_du_perpetrator2 + cudu_perpetrator2) + vmax2_cyp3a4_perpetrator2 / (km2_cyp3a4_perpetrator2 * comg_cyp3a4_du_perpetrator2 + cudu_perpetrator2) +
       clint_cyp3a4_perpetrator2 / comg_cyp3a4_du_perpetrator2) * abg_cyp3a4_duodenum * enzyme_cyp3a4_duodenum_perpetrator2 +
       (vmax1_cyp2c19_perpetrator2 / (km1_cyp2c19_perpetrator2 * comg_cyp2c19_du_perpetrator2 + cudu_perpetrator2) + clint_cyp2c19_perpetrator2 / comg_cyp2c19_du_perpetrator2) * abg_cyp2c19_duodenum +
@@ -3639,64 +3639,64 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     enzyme_cyp3a4_jejunum(0) <- 1
     enzyme_cyp3a4_ileum(0) <- 1
     # --- perpetrator block ODEs (PBPK_ODE_solution.m rhs_function, amount form) ---
-    d/dt(lung_vas_perpetrator) <- q_lung * c_venous_perpetrator - ql_lung * cv_lung_perpetrator - p_lung * fin_all_perpetrator * jin_adipose_perpetrator * cv_lung_perpetrator / bp_perpetrator + (p_lung - l_lung) * ce_lung_perpetrator
-    d/dt(lung_ew_perpetrator) <- p_lung * fin_all_perpetrator * jin_adipose_perpetrator * cv_lung_perpetrator / bp_perpetrator - (p_lung - l_lung) * ce_lung_perpetrator - l_lung * ce_lung_perpetrator -
+    d/dt(lung_vas_perpetrator) <- q_lung * c_venous_perpetrator - ql_lung * cv_lung_perpetrator - p_lung * fin_all_perpetrator * jin_adipose_perpetrator * cv_lung_perpetrator / bpr_perpetrator + (p_lung - l_lung) * ce_lung_perpetrator
+    d/dt(lung_ew_perpetrator) <- p_lung * fin_all_perpetrator * jin_adipose_perpetrator * cv_lung_perpetrator / bpr_perpetrator - (p_lung - l_lung) * ce_lung_perpetrator - l_lung * ce_lung_perpetrator -
       clin_lung_perpetrator * jin_all_perpetrator * ce_lung_perpetrator * fuint_lung_perpetrator + clin_lung_perpetrator * ci_lung_perpetrator * fucel_lung_perpetrator
     d/dt(lung_iw_perpetrator) <- clin_lung_perpetrator * jin_all_perpetrator * ce_lung_perpetrator * fuint_lung_perpetrator - clin_lung_perpetrator * ci_lung_perpetrator * fucel_lung_perpetrator
-    d/dt(adipose_vas_perpetrator) <- q_adipose * c_arterial_perpetrator - ql_adipose * cv_adipose_perpetrator - p_adipose * fin_all_perpetrator * cv_adipose_perpetrator / bp_perpetrator + (p_adipose - l_adipose) * ce_adipose_perpetrator
-    d/dt(adipose_ew_perpetrator) <- p_adipose * fin_all_perpetrator * cv_adipose_perpetrator / bp_perpetrator - (p_adipose - l_adipose) * ce_adipose_perpetrator - l_adipose * ce_adipose_perpetrator -
+    d/dt(adipose_vas_perpetrator) <- q_adipose * c_arterial_perpetrator - ql_adipose * cv_adipose_perpetrator - p_adipose * fin_all_perpetrator * cv_adipose_perpetrator / bpr_perpetrator + (p_adipose - l_adipose) * ce_adipose_perpetrator
+    d/dt(adipose_ew_perpetrator) <- p_adipose * fin_all_perpetrator * cv_adipose_perpetrator / bpr_perpetrator - (p_adipose - l_adipose) * ce_adipose_perpetrator - l_adipose * ce_adipose_perpetrator -
       clin_adipose_perpetrator * jin_all_perpetrator * jin_adipose_perpetrator * ce_adipose_perpetrator * fuint_adipose_perpetrator + clin_adipose_perpetrator * ci_adipose_perpetrator * fucel_adipose_perpetrator
     d/dt(adipose_iw_perpetrator) <- clin_adipose_perpetrator * jin_all_perpetrator * jin_adipose_perpetrator * ce_adipose_perpetrator * fuint_adipose_perpetrator - clin_adipose_perpetrator * ci_adipose_perpetrator * fucel_adipose_perpetrator
-    d/dt(bone_vas_perpetrator) <- q_bone * c_arterial_perpetrator - ql_bone * cv_bone_perpetrator - p_bone * fin_all_perpetrator * cv_bone_perpetrator / bp_perpetrator + (p_bone - l_bone) * ce_bone_perpetrator
-    d/dt(bone_ew_perpetrator) <- p_bone * fin_all_perpetrator * cv_bone_perpetrator / bp_perpetrator - (p_bone - l_bone) * ce_bone_perpetrator - l_bone * ce_bone_perpetrator -
+    d/dt(bone_vas_perpetrator) <- q_bone * c_arterial_perpetrator - ql_bone * cv_bone_perpetrator - p_bone * fin_all_perpetrator * cv_bone_perpetrator / bpr_perpetrator + (p_bone - l_bone) * ce_bone_perpetrator
+    d/dt(bone_ew_perpetrator) <- p_bone * fin_all_perpetrator * cv_bone_perpetrator / bpr_perpetrator - (p_bone - l_bone) * ce_bone_perpetrator - l_bone * ce_bone_perpetrator -
       clin_bone_perpetrator * jin_all_perpetrator * ce_bone_perpetrator * fuint_bone_perpetrator + clin_bone_perpetrator * ci_bone_perpetrator * fucel_bone_perpetrator
     d/dt(bone_iw_perpetrator) <- clin_bone_perpetrator * jin_all_perpetrator * ce_bone_perpetrator * fuint_bone_perpetrator - clin_bone_perpetrator * ci_bone_perpetrator * fucel_bone_perpetrator
-    d/dt(brain_vas_perpetrator) <- q_brain * c_arterial_perpetrator - ql_brain * cv_brain_perpetrator - p_brain * fin_all_perpetrator * cv_brain_perpetrator / bp_perpetrator + (p_brain - l_brain) * ce_brain_perpetrator
-    d/dt(brain_ew_perpetrator) <- p_brain * fin_all_perpetrator * cv_brain_perpetrator / bp_perpetrator - (p_brain - l_brain) * ce_brain_perpetrator - l_brain * ce_brain_perpetrator -
+    d/dt(brain_vas_perpetrator) <- q_brain * c_arterial_perpetrator - ql_brain * cv_brain_perpetrator - p_brain * fin_all_perpetrator * cv_brain_perpetrator / bpr_perpetrator + (p_brain - l_brain) * ce_brain_perpetrator
+    d/dt(brain_ew_perpetrator) <- p_brain * fin_all_perpetrator * cv_brain_perpetrator / bpr_perpetrator - (p_brain - l_brain) * ce_brain_perpetrator - l_brain * ce_brain_perpetrator -
       clin_brain_perpetrator * jin_all_perpetrator * ce_brain_perpetrator * fuint_brain_perpetrator + clin_brain_perpetrator * ci_brain_perpetrator * fucel_brain_perpetrator
     d/dt(brain_iw_perpetrator) <- clin_brain_perpetrator * jin_all_perpetrator * ce_brain_perpetrator * fuint_brain_perpetrator - clin_brain_perpetrator * ci_brain_perpetrator * fucel_brain_perpetrator
-    d/dt(gonads_vas_perpetrator) <- q_gonads * c_arterial_perpetrator - ql_gonads * cv_gonads_perpetrator - p_gonads * fin_all_perpetrator * cv_gonads_perpetrator / bp_perpetrator + (p_gonads - l_gonads) * ce_gonads_perpetrator
-    d/dt(gonads_ew_perpetrator) <- p_gonads * fin_all_perpetrator * cv_gonads_perpetrator / bp_perpetrator - (p_gonads - l_gonads) * ce_gonads_perpetrator - l_gonads * ce_gonads_perpetrator -
+    d/dt(gonads_vas_perpetrator) <- q_gonads * c_arterial_perpetrator - ql_gonads * cv_gonads_perpetrator - p_gonads * fin_all_perpetrator * cv_gonads_perpetrator / bpr_perpetrator + (p_gonads - l_gonads) * ce_gonads_perpetrator
+    d/dt(gonads_ew_perpetrator) <- p_gonads * fin_all_perpetrator * cv_gonads_perpetrator / bpr_perpetrator - (p_gonads - l_gonads) * ce_gonads_perpetrator - l_gonads * ce_gonads_perpetrator -
       clin_gonads_perpetrator * jin_all_perpetrator * ce_gonads_perpetrator * fuint_gonads_perpetrator + clin_gonads_perpetrator * ci_gonads_perpetrator * fucel_gonads_perpetrator
     d/dt(gonads_iw_perpetrator) <- clin_gonads_perpetrator * jin_all_perpetrator * ce_gonads_perpetrator * fuint_gonads_perpetrator - clin_gonads_perpetrator * ci_gonads_perpetrator * fucel_gonads_perpetrator
-    d/dt(heart_vas_perpetrator) <- q_heart * c_arterial_perpetrator - ql_heart * cv_heart_perpetrator - p_heart * fin_all_perpetrator * cv_heart_perpetrator / bp_perpetrator + (p_heart - l_heart) * ce_heart_perpetrator
-    d/dt(heart_ew_perpetrator) <- p_heart * fin_all_perpetrator * cv_heart_perpetrator / bp_perpetrator - (p_heart - l_heart) * ce_heart_perpetrator - l_heart * ce_heart_perpetrator -
+    d/dt(heart_vas_perpetrator) <- q_heart * c_arterial_perpetrator - ql_heart * cv_heart_perpetrator - p_heart * fin_all_perpetrator * cv_heart_perpetrator / bpr_perpetrator + (p_heart - l_heart) * ce_heart_perpetrator
+    d/dt(heart_ew_perpetrator) <- p_heart * fin_all_perpetrator * cv_heart_perpetrator / bpr_perpetrator - (p_heart - l_heart) * ce_heart_perpetrator - l_heart * ce_heart_perpetrator -
       clin_heart_perpetrator * jin_all_perpetrator * ce_heart_perpetrator * fuint_heart_perpetrator + clin_heart_perpetrator * ci_heart_perpetrator * fucel_heart_perpetrator
     d/dt(heart_iw_perpetrator) <- clin_heart_perpetrator * jin_all_perpetrator * ce_heart_perpetrator * fuint_heart_perpetrator - clin_heart_perpetrator * ci_heart_perpetrator * fucel_heart_perpetrator
-    d/dt(kidney_vas_perpetrator) <- q_kidney * c_arterial_perpetrator - ql_kidney * cv_kidney_perpetrator - p_kidney * fin_all_perpetrator * jin_muscle_perpetrator * cv_kidney_perpetrator / bp_perpetrator + (p_kidney - l_kidney) * ce_kidney_perpetrator - clr_perpetrator * cv_kidney_perpetrator
-    d/dt(kidney_ew_perpetrator) <- p_kidney * fin_all_perpetrator * jin_muscle_perpetrator * cv_kidney_perpetrator / bp_perpetrator - (p_kidney - l_kidney) * ce_kidney_perpetrator - l_kidney * ce_kidney_perpetrator -
+    d/dt(kidney_vas_perpetrator) <- q_kidney * c_arterial_perpetrator - ql_kidney * cv_kidney_perpetrator - p_kidney * fin_all_perpetrator * jin_muscle_perpetrator * cv_kidney_perpetrator / bpr_perpetrator + (p_kidney - l_kidney) * ce_kidney_perpetrator - clr_perpetrator * cv_kidney_perpetrator
+    d/dt(kidney_ew_perpetrator) <- p_kidney * fin_all_perpetrator * jin_muscle_perpetrator * cv_kidney_perpetrator / bpr_perpetrator - (p_kidney - l_kidney) * ce_kidney_perpetrator - l_kidney * ce_kidney_perpetrator -
       clin_kidney_perpetrator * jin_all_perpetrator * ce_kidney_perpetrator * fuint_kidney_perpetrator + clin_kidney_perpetrator * ci_kidney_perpetrator * fucel_kidney_perpetrator
     d/dt(kidney_iw_perpetrator) <- clin_kidney_perpetrator * jin_all_perpetrator * ce_kidney_perpetrator * fuint_kidney_perpetrator - clin_kidney_perpetrator * ci_kidney_perpetrator * fucel_kidney_perpetrator
-    d/dt(muscle_vas_perpetrator) <- q_muscle * c_arterial_perpetrator - ql_muscle * cv_muscle_perpetrator - p_muscle * fin_all_perpetrator * cv_muscle_perpetrator / bp_perpetrator + (p_muscle - l_muscle) * ce_muscle_perpetrator
-    d/dt(muscle_ew_perpetrator) <- p_muscle * fin_all_perpetrator * cv_muscle_perpetrator / bp_perpetrator - (p_muscle - l_muscle) * ce_muscle_perpetrator - l_muscle * ce_muscle_perpetrator -
+    d/dt(muscle_vas_perpetrator) <- q_muscle * c_arterial_perpetrator - ql_muscle * cv_muscle_perpetrator - p_muscle * fin_all_perpetrator * cv_muscle_perpetrator / bpr_perpetrator + (p_muscle - l_muscle) * ce_muscle_perpetrator
+    d/dt(muscle_ew_perpetrator) <- p_muscle * fin_all_perpetrator * cv_muscle_perpetrator / bpr_perpetrator - (p_muscle - l_muscle) * ce_muscle_perpetrator - l_muscle * ce_muscle_perpetrator -
       clin_muscle_perpetrator * jin_all_perpetrator * jin_muscle_perpetrator * ce_muscle_perpetrator * fuint_muscle_perpetrator + clin_muscle_perpetrator * ci_muscle_perpetrator * fucel_muscle_perpetrator
     d/dt(muscle_iw_perpetrator) <- clin_muscle_perpetrator * jin_all_perpetrator * jin_muscle_perpetrator * ce_muscle_perpetrator * fuint_muscle_perpetrator - clin_muscle_perpetrator * ci_muscle_perpetrator * fucel_muscle_perpetrator
-    d/dt(skin_vas_perpetrator) <- q_skin * c_arterial_perpetrator - ql_skin * cv_skin_perpetrator - p_skin * fin_all_perpetrator * cv_skin_perpetrator / bp_perpetrator + (p_skin - l_skin) * ce_skin_perpetrator
-    d/dt(skin_ew_perpetrator) <- p_skin * fin_all_perpetrator * cv_skin_perpetrator / bp_perpetrator - (p_skin - l_skin) * ce_skin_perpetrator - l_skin * ce_skin_perpetrator -
+    d/dt(skin_vas_perpetrator) <- q_skin * c_arterial_perpetrator - ql_skin * cv_skin_perpetrator - p_skin * fin_all_perpetrator * cv_skin_perpetrator / bpr_perpetrator + (p_skin - l_skin) * ce_skin_perpetrator
+    d/dt(skin_ew_perpetrator) <- p_skin * fin_all_perpetrator * cv_skin_perpetrator / bpr_perpetrator - (p_skin - l_skin) * ce_skin_perpetrator - l_skin * ce_skin_perpetrator -
       clin_skin_perpetrator * jin_all_perpetrator * ce_skin_perpetrator * fuint_skin_perpetrator + clin_skin_perpetrator * ci_skin_perpetrator * fucel_skin_perpetrator
     d/dt(skin_iw_perpetrator) <- clin_skin_perpetrator * jin_all_perpetrator * ce_skin_perpetrator * fuint_skin_perpetrator - clin_skin_perpetrator * ci_skin_perpetrator * fucel_skin_perpetrator
-    d/dt(thymus_vas_perpetrator) <- q_thymus * c_arterial_perpetrator - ql_thymus * cv_thymus_perpetrator - p_thymus * fin_all_perpetrator * cv_thymus_perpetrator / bp_perpetrator + (p_thymus - l_thymus) * ce_thymus_perpetrator
-    d/dt(thymus_ew_perpetrator) <- p_thymus * fin_all_perpetrator * cv_thymus_perpetrator / bp_perpetrator - (p_thymus - l_thymus) * ce_thymus_perpetrator - l_thymus * ce_thymus_perpetrator -
+    d/dt(thymus_vas_perpetrator) <- q_thymus * c_arterial_perpetrator - ql_thymus * cv_thymus_perpetrator - p_thymus * fin_all_perpetrator * cv_thymus_perpetrator / bpr_perpetrator + (p_thymus - l_thymus) * ce_thymus_perpetrator
+    d/dt(thymus_ew_perpetrator) <- p_thymus * fin_all_perpetrator * cv_thymus_perpetrator / bpr_perpetrator - (p_thymus - l_thymus) * ce_thymus_perpetrator - l_thymus * ce_thymus_perpetrator -
       clin_thymus_perpetrator * jin_all_perpetrator * ce_thymus_perpetrator * fuint_thymus_perpetrator + clin_thymus_perpetrator * ci_thymus_perpetrator * fucel_thymus_perpetrator
     d/dt(thymus_iw_perpetrator) <- clin_thymus_perpetrator * jin_all_perpetrator * ce_thymus_perpetrator * fuint_thymus_perpetrator - clin_thymus_perpetrator * ci_thymus_perpetrator * fucel_thymus_perpetrator
-    d/dt(spleen_vas_perpetrator) <- q_spleen * c_arterial_perpetrator - ql_spleen * cv_spleen_perpetrator - p_spleen * fin_all_perpetrator * cv_spleen_perpetrator / bp_perpetrator + (p_spleen - l_spleen) * ce_spleen_perpetrator
-    d/dt(spleen_ew_perpetrator) <- p_spleen * fin_all_perpetrator * cv_spleen_perpetrator / bp_perpetrator - (p_spleen - l_spleen) * ce_spleen_perpetrator - l_spleen * ce_spleen_perpetrator -
+    d/dt(spleen_vas_perpetrator) <- q_spleen * c_arterial_perpetrator - ql_spleen * cv_spleen_perpetrator - p_spleen * fin_all_perpetrator * cv_spleen_perpetrator / bpr_perpetrator + (p_spleen - l_spleen) * ce_spleen_perpetrator
+    d/dt(spleen_ew_perpetrator) <- p_spleen * fin_all_perpetrator * cv_spleen_perpetrator / bpr_perpetrator - (p_spleen - l_spleen) * ce_spleen_perpetrator - l_spleen * ce_spleen_perpetrator -
       clin_spleen_perpetrator * jin_all_perpetrator * ce_spleen_perpetrator * fuint_spleen_perpetrator + clin_spleen_perpetrator * ci_spleen_perpetrator * fucel_spleen_perpetrator
     d/dt(spleen_iw_perpetrator) <- clin_spleen_perpetrator * jin_all_perpetrator * ce_spleen_perpetrator * fuint_spleen_perpetrator - clin_spleen_perpetrator * ci_spleen_perpetrator * fucel_spleen_perpetrator
-    d/dt(pancreas_vas_perpetrator) <- q_pancreas * c_arterial_perpetrator - ql_pancreas * cv_pancreas_perpetrator - p_pancreas * fin_all_perpetrator * jin_liver_perpetrator * cv_pancreas_perpetrator / bp_perpetrator + (p_pancreas - l_pancreas) * ce_pancreas_perpetrator
-    d/dt(pancreas_ew_perpetrator) <- p_pancreas * fin_all_perpetrator * jin_liver_perpetrator * cv_pancreas_perpetrator / bp_perpetrator - (p_pancreas - l_pancreas) * ce_pancreas_perpetrator - l_pancreas * ce_pancreas_perpetrator -
+    d/dt(pancreas_vas_perpetrator) <- q_pancreas * c_arterial_perpetrator - ql_pancreas * cv_pancreas_perpetrator - p_pancreas * fin_all_perpetrator * jin_liver_perpetrator * cv_pancreas_perpetrator / bpr_perpetrator + (p_pancreas - l_pancreas) * ce_pancreas_perpetrator
+    d/dt(pancreas_ew_perpetrator) <- p_pancreas * fin_all_perpetrator * jin_liver_perpetrator * cv_pancreas_perpetrator / bpr_perpetrator - (p_pancreas - l_pancreas) * ce_pancreas_perpetrator - l_pancreas * ce_pancreas_perpetrator -
       clin_pancreas_perpetrator * jin_all_perpetrator * ce_pancreas_perpetrator * fuint_pancreas_perpetrator + clin_pancreas_perpetrator * ci_pancreas_perpetrator * fucel_pancreas_perpetrator
     d/dt(pancreas_iw_perpetrator) <- clin_pancreas_perpetrator * jin_all_perpetrator * ce_pancreas_perpetrator * fuint_pancreas_perpetrator - clin_pancreas_perpetrator * ci_pancreas_perpetrator * fucel_pancreas_perpetrator
-    d/dt(other_vas_perpetrator) <- q_other * c_arterial_perpetrator - ql_other * cv_other_perpetrator - p_other * fin_all_perpetrator * cv_other_perpetrator / bp_perpetrator + (p_other - l_other) * ce_other_perpetrator
-    d/dt(other_ew_perpetrator) <- p_other * fin_all_perpetrator * cv_other_perpetrator / bp_perpetrator - (p_other - l_other) * ce_other_perpetrator - l_other * ce_other_perpetrator -
+    d/dt(other_vas_perpetrator) <- q_other * c_arterial_perpetrator - ql_other * cv_other_perpetrator - p_other * fin_all_perpetrator * cv_other_perpetrator / bpr_perpetrator + (p_other - l_other) * ce_other_perpetrator
+    d/dt(other_ew_perpetrator) <- p_other * fin_all_perpetrator * cv_other_perpetrator / bpr_perpetrator - (p_other - l_other) * ce_other_perpetrator - l_other * ce_other_perpetrator -
       clin_other_perpetrator * jin_all_perpetrator * ce_other_perpetrator * fuint_other_perpetrator + clin_other_perpetrator * ci_other_perpetrator * fucel_other_perpetrator
     d/dt(other_iw_perpetrator) <- clin_other_perpetrator * jin_all_perpetrator * ce_other_perpetrator * fuint_other_perpetrator - clin_other_perpetrator * ci_other_perpetrator * fucel_other_perpetrator
-    d/dt(gut_vas_perpetrator) <- q_gut * c_arterial_perpetrator - ql_gut * cv_gut_perpetrator - p_gut * fin_all_perpetrator * cv_gut_perpetrator / bp_perpetrator + (p_gut - l_gut) * ce_gut_perpetrator
-    d/dt(gut_ew_perpetrator) <- p_gut * fin_all_perpetrator * cv_gut_perpetrator / bp_perpetrator - (p_gut - l_gut) * ce_gut_perpetrator - l_gut * ce_gut_perpetrator +
+    d/dt(gut_vas_perpetrator) <- q_gut * c_arterial_perpetrator - ql_gut * cv_gut_perpetrator - p_gut * fin_all_perpetrator * cv_gut_perpetrator / bpr_perpetrator + (p_gut - l_gut) * ce_gut_perpetrator
+    d/dt(gut_ew_perpetrator) <- p_gut * fin_all_perpetrator * cv_gut_perpetrator / bpr_perpetrator - (p_gut - l_gut) * ce_gut_perpetrator - l_gut * ce_gut_perpetrator +
       clin_gut_perpetrator * fgp_perpetrator * fucel_gut_perpetrator * (cent_duodenum_perpetrator + cent_jejunum_perpetrator + cent_ileum_perpetrator + cent_colon_perpetrator)
     d/dt(liver_vas_perpetrator) <- ql_gut * cv_gut_perpetrator + ql_spleen * cv_spleen_perpetrator + ql_pancreas * cv_pancreas_perpetrator + (q_ha + q_by) * c_arterial_perpetrator -
-      ql_liver * cv_liver_perpetrator - p_liver * fin_all_perpetrator * cv_liver_perpetrator / bp_perpetrator + (p_liver - l_liver) * ce_liver_perpetrator
-    d/dt(liver_ew_perpetrator) <- p_liver * fin_all_perpetrator * cv_liver_perpetrator / bp_perpetrator - (p_liver - l_liver) * ce_liver_perpetrator - l_liver * ce_liver_perpetrator -
+      ql_liver * cv_liver_perpetrator - p_liver * fin_all_perpetrator * cv_liver_perpetrator / bpr_perpetrator + (p_liver - l_liver) * ce_liver_perpetrator
+    d/dt(liver_ew_perpetrator) <- p_liver * fin_all_perpetrator * cv_liver_perpetrator / bpr_perpetrator - (p_liver - l_liver) * ce_liver_perpetrator - l_liver * ce_liver_perpetrator -
       clin_liver_perpetrator * jin_all_perpetrator * jin_liver_perpetrator * ce_liver_perpetrator * fuint_liver_perpetrator + clin_liver_perpetrator * ci_liver_perpetrator * fucel_liver_perpetrator
     d/dt(liver_iw_perpetrator) <- clin_liver_perpetrator * jin_all_perpetrator * jin_liver_perpetrator * ce_liver_perpetrator * fuint_liver_perpetrator - clin_liver_perpetrator * ci_liver_perpetrator * fucel_liver_perpetrator -
       clmet_liver_perpetrator * ci_liver_perpetrator * fucel_liver_perpetrator
@@ -3759,64 +3759,64 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     enzyme_cyp3a4_jejunum_perpetrator(0) <- 1
     enzyme_cyp3a4_ileum_perpetrator(0) <- 1
     # --- perpetrator2 block ODEs (PBPK_ODE_solution.m rhs_function, amount form) ---
-    d/dt(lung_vas_perpetrator2) <- q_lung * c_venous_perpetrator2 - ql_lung * cv_lung_perpetrator2 - p_lung * fin_all_perpetrator2 * jin_adipose_perpetrator2 * cv_lung_perpetrator2 / bp_perpetrator2 + (p_lung - l_lung) * ce_lung_perpetrator2
-    d/dt(lung_ew_perpetrator2) <- p_lung * fin_all_perpetrator2 * jin_adipose_perpetrator2 * cv_lung_perpetrator2 / bp_perpetrator2 - (p_lung - l_lung) * ce_lung_perpetrator2 - l_lung * ce_lung_perpetrator2 -
+    d/dt(lung_vas_perpetrator2) <- q_lung * c_venous_perpetrator2 - ql_lung * cv_lung_perpetrator2 - p_lung * fin_all_perpetrator2 * jin_adipose_perpetrator2 * cv_lung_perpetrator2 / bpr_perpetrator2 + (p_lung - l_lung) * ce_lung_perpetrator2
+    d/dt(lung_ew_perpetrator2) <- p_lung * fin_all_perpetrator2 * jin_adipose_perpetrator2 * cv_lung_perpetrator2 / bpr_perpetrator2 - (p_lung - l_lung) * ce_lung_perpetrator2 - l_lung * ce_lung_perpetrator2 -
       clin_lung_perpetrator2 * jin_all_perpetrator2 * ce_lung_perpetrator2 * fuint_lung_perpetrator2 + clin_lung_perpetrator2 * ci_lung_perpetrator2 * fucel_lung_perpetrator2
     d/dt(lung_iw_perpetrator2) <- clin_lung_perpetrator2 * jin_all_perpetrator2 * ce_lung_perpetrator2 * fuint_lung_perpetrator2 - clin_lung_perpetrator2 * ci_lung_perpetrator2 * fucel_lung_perpetrator2
-    d/dt(adipose_vas_perpetrator2) <- q_adipose * c_arterial_perpetrator2 - ql_adipose * cv_adipose_perpetrator2 - p_adipose * fin_all_perpetrator2 * cv_adipose_perpetrator2 / bp_perpetrator2 + (p_adipose - l_adipose) * ce_adipose_perpetrator2
-    d/dt(adipose_ew_perpetrator2) <- p_adipose * fin_all_perpetrator2 * cv_adipose_perpetrator2 / bp_perpetrator2 - (p_adipose - l_adipose) * ce_adipose_perpetrator2 - l_adipose * ce_adipose_perpetrator2 -
+    d/dt(adipose_vas_perpetrator2) <- q_adipose * c_arterial_perpetrator2 - ql_adipose * cv_adipose_perpetrator2 - p_adipose * fin_all_perpetrator2 * cv_adipose_perpetrator2 / bpr_perpetrator2 + (p_adipose - l_adipose) * ce_adipose_perpetrator2
+    d/dt(adipose_ew_perpetrator2) <- p_adipose * fin_all_perpetrator2 * cv_adipose_perpetrator2 / bpr_perpetrator2 - (p_adipose - l_adipose) * ce_adipose_perpetrator2 - l_adipose * ce_adipose_perpetrator2 -
       clin_adipose_perpetrator2 * jin_all_perpetrator2 * jin_adipose_perpetrator2 * ce_adipose_perpetrator2 * fuint_adipose_perpetrator2 + clin_adipose_perpetrator2 * ci_adipose_perpetrator2 * fucel_adipose_perpetrator2
     d/dt(adipose_iw_perpetrator2) <- clin_adipose_perpetrator2 * jin_all_perpetrator2 * jin_adipose_perpetrator2 * ce_adipose_perpetrator2 * fuint_adipose_perpetrator2 - clin_adipose_perpetrator2 * ci_adipose_perpetrator2 * fucel_adipose_perpetrator2
-    d/dt(bone_vas_perpetrator2) <- q_bone * c_arterial_perpetrator2 - ql_bone * cv_bone_perpetrator2 - p_bone * fin_all_perpetrator2 * cv_bone_perpetrator2 / bp_perpetrator2 + (p_bone - l_bone) * ce_bone_perpetrator2
-    d/dt(bone_ew_perpetrator2) <- p_bone * fin_all_perpetrator2 * cv_bone_perpetrator2 / bp_perpetrator2 - (p_bone - l_bone) * ce_bone_perpetrator2 - l_bone * ce_bone_perpetrator2 -
+    d/dt(bone_vas_perpetrator2) <- q_bone * c_arterial_perpetrator2 - ql_bone * cv_bone_perpetrator2 - p_bone * fin_all_perpetrator2 * cv_bone_perpetrator2 / bpr_perpetrator2 + (p_bone - l_bone) * ce_bone_perpetrator2
+    d/dt(bone_ew_perpetrator2) <- p_bone * fin_all_perpetrator2 * cv_bone_perpetrator2 / bpr_perpetrator2 - (p_bone - l_bone) * ce_bone_perpetrator2 - l_bone * ce_bone_perpetrator2 -
       clin_bone_perpetrator2 * jin_all_perpetrator2 * ce_bone_perpetrator2 * fuint_bone_perpetrator2 + clin_bone_perpetrator2 * ci_bone_perpetrator2 * fucel_bone_perpetrator2
     d/dt(bone_iw_perpetrator2) <- clin_bone_perpetrator2 * jin_all_perpetrator2 * ce_bone_perpetrator2 * fuint_bone_perpetrator2 - clin_bone_perpetrator2 * ci_bone_perpetrator2 * fucel_bone_perpetrator2
-    d/dt(brain_vas_perpetrator2) <- q_brain * c_arterial_perpetrator2 - ql_brain * cv_brain_perpetrator2 - p_brain * fin_all_perpetrator2 * cv_brain_perpetrator2 / bp_perpetrator2 + (p_brain - l_brain) * ce_brain_perpetrator2
-    d/dt(brain_ew_perpetrator2) <- p_brain * fin_all_perpetrator2 * cv_brain_perpetrator2 / bp_perpetrator2 - (p_brain - l_brain) * ce_brain_perpetrator2 - l_brain * ce_brain_perpetrator2 -
+    d/dt(brain_vas_perpetrator2) <- q_brain * c_arterial_perpetrator2 - ql_brain * cv_brain_perpetrator2 - p_brain * fin_all_perpetrator2 * cv_brain_perpetrator2 / bpr_perpetrator2 + (p_brain - l_brain) * ce_brain_perpetrator2
+    d/dt(brain_ew_perpetrator2) <- p_brain * fin_all_perpetrator2 * cv_brain_perpetrator2 / bpr_perpetrator2 - (p_brain - l_brain) * ce_brain_perpetrator2 - l_brain * ce_brain_perpetrator2 -
       clin_brain_perpetrator2 * jin_all_perpetrator2 * ce_brain_perpetrator2 * fuint_brain_perpetrator2 + clin_brain_perpetrator2 * ci_brain_perpetrator2 * fucel_brain_perpetrator2
     d/dt(brain_iw_perpetrator2) <- clin_brain_perpetrator2 * jin_all_perpetrator2 * ce_brain_perpetrator2 * fuint_brain_perpetrator2 - clin_brain_perpetrator2 * ci_brain_perpetrator2 * fucel_brain_perpetrator2
-    d/dt(gonads_vas_perpetrator2) <- q_gonads * c_arterial_perpetrator2 - ql_gonads * cv_gonads_perpetrator2 - p_gonads * fin_all_perpetrator2 * cv_gonads_perpetrator2 / bp_perpetrator2 + (p_gonads - l_gonads) * ce_gonads_perpetrator2
-    d/dt(gonads_ew_perpetrator2) <- p_gonads * fin_all_perpetrator2 * cv_gonads_perpetrator2 / bp_perpetrator2 - (p_gonads - l_gonads) * ce_gonads_perpetrator2 - l_gonads * ce_gonads_perpetrator2 -
+    d/dt(gonads_vas_perpetrator2) <- q_gonads * c_arterial_perpetrator2 - ql_gonads * cv_gonads_perpetrator2 - p_gonads * fin_all_perpetrator2 * cv_gonads_perpetrator2 / bpr_perpetrator2 + (p_gonads - l_gonads) * ce_gonads_perpetrator2
+    d/dt(gonads_ew_perpetrator2) <- p_gonads * fin_all_perpetrator2 * cv_gonads_perpetrator2 / bpr_perpetrator2 - (p_gonads - l_gonads) * ce_gonads_perpetrator2 - l_gonads * ce_gonads_perpetrator2 -
       clin_gonads_perpetrator2 * jin_all_perpetrator2 * ce_gonads_perpetrator2 * fuint_gonads_perpetrator2 + clin_gonads_perpetrator2 * ci_gonads_perpetrator2 * fucel_gonads_perpetrator2
     d/dt(gonads_iw_perpetrator2) <- clin_gonads_perpetrator2 * jin_all_perpetrator2 * ce_gonads_perpetrator2 * fuint_gonads_perpetrator2 - clin_gonads_perpetrator2 * ci_gonads_perpetrator2 * fucel_gonads_perpetrator2
-    d/dt(heart_vas_perpetrator2) <- q_heart * c_arterial_perpetrator2 - ql_heart * cv_heart_perpetrator2 - p_heart * fin_all_perpetrator2 * cv_heart_perpetrator2 / bp_perpetrator2 + (p_heart - l_heart) * ce_heart_perpetrator2
-    d/dt(heart_ew_perpetrator2) <- p_heart * fin_all_perpetrator2 * cv_heart_perpetrator2 / bp_perpetrator2 - (p_heart - l_heart) * ce_heart_perpetrator2 - l_heart * ce_heart_perpetrator2 -
+    d/dt(heart_vas_perpetrator2) <- q_heart * c_arterial_perpetrator2 - ql_heart * cv_heart_perpetrator2 - p_heart * fin_all_perpetrator2 * cv_heart_perpetrator2 / bpr_perpetrator2 + (p_heart - l_heart) * ce_heart_perpetrator2
+    d/dt(heart_ew_perpetrator2) <- p_heart * fin_all_perpetrator2 * cv_heart_perpetrator2 / bpr_perpetrator2 - (p_heart - l_heart) * ce_heart_perpetrator2 - l_heart * ce_heart_perpetrator2 -
       clin_heart_perpetrator2 * jin_all_perpetrator2 * ce_heart_perpetrator2 * fuint_heart_perpetrator2 + clin_heart_perpetrator2 * ci_heart_perpetrator2 * fucel_heart_perpetrator2
     d/dt(heart_iw_perpetrator2) <- clin_heart_perpetrator2 * jin_all_perpetrator2 * ce_heart_perpetrator2 * fuint_heart_perpetrator2 - clin_heart_perpetrator2 * ci_heart_perpetrator2 * fucel_heart_perpetrator2
-    d/dt(kidney_vas_perpetrator2) <- q_kidney * c_arterial_perpetrator2 - ql_kidney * cv_kidney_perpetrator2 - p_kidney * fin_all_perpetrator2 * jin_muscle_perpetrator2 * cv_kidney_perpetrator2 / bp_perpetrator2 + (p_kidney - l_kidney) * ce_kidney_perpetrator2 - clr_perpetrator2 * cv_kidney_perpetrator2
-    d/dt(kidney_ew_perpetrator2) <- p_kidney * fin_all_perpetrator2 * jin_muscle_perpetrator2 * cv_kidney_perpetrator2 / bp_perpetrator2 - (p_kidney - l_kidney) * ce_kidney_perpetrator2 - l_kidney * ce_kidney_perpetrator2 -
+    d/dt(kidney_vas_perpetrator2) <- q_kidney * c_arterial_perpetrator2 - ql_kidney * cv_kidney_perpetrator2 - p_kidney * fin_all_perpetrator2 * jin_muscle_perpetrator2 * cv_kidney_perpetrator2 / bpr_perpetrator2 + (p_kidney - l_kidney) * ce_kidney_perpetrator2 - clr_perpetrator2 * cv_kidney_perpetrator2
+    d/dt(kidney_ew_perpetrator2) <- p_kidney * fin_all_perpetrator2 * jin_muscle_perpetrator2 * cv_kidney_perpetrator2 / bpr_perpetrator2 - (p_kidney - l_kidney) * ce_kidney_perpetrator2 - l_kidney * ce_kidney_perpetrator2 -
       clin_kidney_perpetrator2 * jin_all_perpetrator2 * ce_kidney_perpetrator2 * fuint_kidney_perpetrator2 + clin_kidney_perpetrator2 * ci_kidney_perpetrator2 * fucel_kidney_perpetrator2
     d/dt(kidney_iw_perpetrator2) <- clin_kidney_perpetrator2 * jin_all_perpetrator2 * ce_kidney_perpetrator2 * fuint_kidney_perpetrator2 - clin_kidney_perpetrator2 * ci_kidney_perpetrator2 * fucel_kidney_perpetrator2
-    d/dt(muscle_vas_perpetrator2) <- q_muscle * c_arterial_perpetrator2 - ql_muscle * cv_muscle_perpetrator2 - p_muscle * fin_all_perpetrator2 * cv_muscle_perpetrator2 / bp_perpetrator2 + (p_muscle - l_muscle) * ce_muscle_perpetrator2
-    d/dt(muscle_ew_perpetrator2) <- p_muscle * fin_all_perpetrator2 * cv_muscle_perpetrator2 / bp_perpetrator2 - (p_muscle - l_muscle) * ce_muscle_perpetrator2 - l_muscle * ce_muscle_perpetrator2 -
+    d/dt(muscle_vas_perpetrator2) <- q_muscle * c_arterial_perpetrator2 - ql_muscle * cv_muscle_perpetrator2 - p_muscle * fin_all_perpetrator2 * cv_muscle_perpetrator2 / bpr_perpetrator2 + (p_muscle - l_muscle) * ce_muscle_perpetrator2
+    d/dt(muscle_ew_perpetrator2) <- p_muscle * fin_all_perpetrator2 * cv_muscle_perpetrator2 / bpr_perpetrator2 - (p_muscle - l_muscle) * ce_muscle_perpetrator2 - l_muscle * ce_muscle_perpetrator2 -
       clin_muscle_perpetrator2 * jin_all_perpetrator2 * jin_muscle_perpetrator2 * ce_muscle_perpetrator2 * fuint_muscle_perpetrator2 + clin_muscle_perpetrator2 * ci_muscle_perpetrator2 * fucel_muscle_perpetrator2
     d/dt(muscle_iw_perpetrator2) <- clin_muscle_perpetrator2 * jin_all_perpetrator2 * jin_muscle_perpetrator2 * ce_muscle_perpetrator2 * fuint_muscle_perpetrator2 - clin_muscle_perpetrator2 * ci_muscle_perpetrator2 * fucel_muscle_perpetrator2
-    d/dt(skin_vas_perpetrator2) <- q_skin * c_arterial_perpetrator2 - ql_skin * cv_skin_perpetrator2 - p_skin * fin_all_perpetrator2 * cv_skin_perpetrator2 / bp_perpetrator2 + (p_skin - l_skin) * ce_skin_perpetrator2
-    d/dt(skin_ew_perpetrator2) <- p_skin * fin_all_perpetrator2 * cv_skin_perpetrator2 / bp_perpetrator2 - (p_skin - l_skin) * ce_skin_perpetrator2 - l_skin * ce_skin_perpetrator2 -
+    d/dt(skin_vas_perpetrator2) <- q_skin * c_arterial_perpetrator2 - ql_skin * cv_skin_perpetrator2 - p_skin * fin_all_perpetrator2 * cv_skin_perpetrator2 / bpr_perpetrator2 + (p_skin - l_skin) * ce_skin_perpetrator2
+    d/dt(skin_ew_perpetrator2) <- p_skin * fin_all_perpetrator2 * cv_skin_perpetrator2 / bpr_perpetrator2 - (p_skin - l_skin) * ce_skin_perpetrator2 - l_skin * ce_skin_perpetrator2 -
       clin_skin_perpetrator2 * jin_all_perpetrator2 * ce_skin_perpetrator2 * fuint_skin_perpetrator2 + clin_skin_perpetrator2 * ci_skin_perpetrator2 * fucel_skin_perpetrator2
     d/dt(skin_iw_perpetrator2) <- clin_skin_perpetrator2 * jin_all_perpetrator2 * ce_skin_perpetrator2 * fuint_skin_perpetrator2 - clin_skin_perpetrator2 * ci_skin_perpetrator2 * fucel_skin_perpetrator2
-    d/dt(thymus_vas_perpetrator2) <- q_thymus * c_arterial_perpetrator2 - ql_thymus * cv_thymus_perpetrator2 - p_thymus * fin_all_perpetrator2 * cv_thymus_perpetrator2 / bp_perpetrator2 + (p_thymus - l_thymus) * ce_thymus_perpetrator2
-    d/dt(thymus_ew_perpetrator2) <- p_thymus * fin_all_perpetrator2 * cv_thymus_perpetrator2 / bp_perpetrator2 - (p_thymus - l_thymus) * ce_thymus_perpetrator2 - l_thymus * ce_thymus_perpetrator2 -
+    d/dt(thymus_vas_perpetrator2) <- q_thymus * c_arterial_perpetrator2 - ql_thymus * cv_thymus_perpetrator2 - p_thymus * fin_all_perpetrator2 * cv_thymus_perpetrator2 / bpr_perpetrator2 + (p_thymus - l_thymus) * ce_thymus_perpetrator2
+    d/dt(thymus_ew_perpetrator2) <- p_thymus * fin_all_perpetrator2 * cv_thymus_perpetrator2 / bpr_perpetrator2 - (p_thymus - l_thymus) * ce_thymus_perpetrator2 - l_thymus * ce_thymus_perpetrator2 -
       clin_thymus_perpetrator2 * jin_all_perpetrator2 * ce_thymus_perpetrator2 * fuint_thymus_perpetrator2 + clin_thymus_perpetrator2 * ci_thymus_perpetrator2 * fucel_thymus_perpetrator2
     d/dt(thymus_iw_perpetrator2) <- clin_thymus_perpetrator2 * jin_all_perpetrator2 * ce_thymus_perpetrator2 * fuint_thymus_perpetrator2 - clin_thymus_perpetrator2 * ci_thymus_perpetrator2 * fucel_thymus_perpetrator2
-    d/dt(spleen_vas_perpetrator2) <- q_spleen * c_arterial_perpetrator2 - ql_spleen * cv_spleen_perpetrator2 - p_spleen * fin_all_perpetrator2 * cv_spleen_perpetrator2 / bp_perpetrator2 + (p_spleen - l_spleen) * ce_spleen_perpetrator2
-    d/dt(spleen_ew_perpetrator2) <- p_spleen * fin_all_perpetrator2 * cv_spleen_perpetrator2 / bp_perpetrator2 - (p_spleen - l_spleen) * ce_spleen_perpetrator2 - l_spleen * ce_spleen_perpetrator2 -
+    d/dt(spleen_vas_perpetrator2) <- q_spleen * c_arterial_perpetrator2 - ql_spleen * cv_spleen_perpetrator2 - p_spleen * fin_all_perpetrator2 * cv_spleen_perpetrator2 / bpr_perpetrator2 + (p_spleen - l_spleen) * ce_spleen_perpetrator2
+    d/dt(spleen_ew_perpetrator2) <- p_spleen * fin_all_perpetrator2 * cv_spleen_perpetrator2 / bpr_perpetrator2 - (p_spleen - l_spleen) * ce_spleen_perpetrator2 - l_spleen * ce_spleen_perpetrator2 -
       clin_spleen_perpetrator2 * jin_all_perpetrator2 * ce_spleen_perpetrator2 * fuint_spleen_perpetrator2 + clin_spleen_perpetrator2 * ci_spleen_perpetrator2 * fucel_spleen_perpetrator2
     d/dt(spleen_iw_perpetrator2) <- clin_spleen_perpetrator2 * jin_all_perpetrator2 * ce_spleen_perpetrator2 * fuint_spleen_perpetrator2 - clin_spleen_perpetrator2 * ci_spleen_perpetrator2 * fucel_spleen_perpetrator2
-    d/dt(pancreas_vas_perpetrator2) <- q_pancreas * c_arterial_perpetrator2 - ql_pancreas * cv_pancreas_perpetrator2 - p_pancreas * fin_all_perpetrator2 * jin_liver_perpetrator2 * cv_pancreas_perpetrator2 / bp_perpetrator2 + (p_pancreas - l_pancreas) * ce_pancreas_perpetrator2
-    d/dt(pancreas_ew_perpetrator2) <- p_pancreas * fin_all_perpetrator2 * jin_liver_perpetrator2 * cv_pancreas_perpetrator2 / bp_perpetrator2 - (p_pancreas - l_pancreas) * ce_pancreas_perpetrator2 - l_pancreas * ce_pancreas_perpetrator2 -
+    d/dt(pancreas_vas_perpetrator2) <- q_pancreas * c_arterial_perpetrator2 - ql_pancreas * cv_pancreas_perpetrator2 - p_pancreas * fin_all_perpetrator2 * jin_liver_perpetrator2 * cv_pancreas_perpetrator2 / bpr_perpetrator2 + (p_pancreas - l_pancreas) * ce_pancreas_perpetrator2
+    d/dt(pancreas_ew_perpetrator2) <- p_pancreas * fin_all_perpetrator2 * jin_liver_perpetrator2 * cv_pancreas_perpetrator2 / bpr_perpetrator2 - (p_pancreas - l_pancreas) * ce_pancreas_perpetrator2 - l_pancreas * ce_pancreas_perpetrator2 -
       clin_pancreas_perpetrator2 * jin_all_perpetrator2 * ce_pancreas_perpetrator2 * fuint_pancreas_perpetrator2 + clin_pancreas_perpetrator2 * ci_pancreas_perpetrator2 * fucel_pancreas_perpetrator2
     d/dt(pancreas_iw_perpetrator2) <- clin_pancreas_perpetrator2 * jin_all_perpetrator2 * ce_pancreas_perpetrator2 * fuint_pancreas_perpetrator2 - clin_pancreas_perpetrator2 * ci_pancreas_perpetrator2 * fucel_pancreas_perpetrator2
-    d/dt(other_vas_perpetrator2) <- q_other * c_arterial_perpetrator2 - ql_other * cv_other_perpetrator2 - p_other * fin_all_perpetrator2 * cv_other_perpetrator2 / bp_perpetrator2 + (p_other - l_other) * ce_other_perpetrator2
-    d/dt(other_ew_perpetrator2) <- p_other * fin_all_perpetrator2 * cv_other_perpetrator2 / bp_perpetrator2 - (p_other - l_other) * ce_other_perpetrator2 - l_other * ce_other_perpetrator2 -
+    d/dt(other_vas_perpetrator2) <- q_other * c_arterial_perpetrator2 - ql_other * cv_other_perpetrator2 - p_other * fin_all_perpetrator2 * cv_other_perpetrator2 / bpr_perpetrator2 + (p_other - l_other) * ce_other_perpetrator2
+    d/dt(other_ew_perpetrator2) <- p_other * fin_all_perpetrator2 * cv_other_perpetrator2 / bpr_perpetrator2 - (p_other - l_other) * ce_other_perpetrator2 - l_other * ce_other_perpetrator2 -
       clin_other_perpetrator2 * jin_all_perpetrator2 * ce_other_perpetrator2 * fuint_other_perpetrator2 + clin_other_perpetrator2 * ci_other_perpetrator2 * fucel_other_perpetrator2
     d/dt(other_iw_perpetrator2) <- clin_other_perpetrator2 * jin_all_perpetrator2 * ce_other_perpetrator2 * fuint_other_perpetrator2 - clin_other_perpetrator2 * ci_other_perpetrator2 * fucel_other_perpetrator2
-    d/dt(gut_vas_perpetrator2) <- q_gut * c_arterial_perpetrator2 - ql_gut * cv_gut_perpetrator2 - p_gut * fin_all_perpetrator2 * cv_gut_perpetrator2 / bp_perpetrator2 + (p_gut - l_gut) * ce_gut_perpetrator2
-    d/dt(gut_ew_perpetrator2) <- p_gut * fin_all_perpetrator2 * cv_gut_perpetrator2 / bp_perpetrator2 - (p_gut - l_gut) * ce_gut_perpetrator2 - l_gut * ce_gut_perpetrator2 +
+    d/dt(gut_vas_perpetrator2) <- q_gut * c_arterial_perpetrator2 - ql_gut * cv_gut_perpetrator2 - p_gut * fin_all_perpetrator2 * cv_gut_perpetrator2 / bpr_perpetrator2 + (p_gut - l_gut) * ce_gut_perpetrator2
+    d/dt(gut_ew_perpetrator2) <- p_gut * fin_all_perpetrator2 * cv_gut_perpetrator2 / bpr_perpetrator2 - (p_gut - l_gut) * ce_gut_perpetrator2 - l_gut * ce_gut_perpetrator2 +
       clin_gut_perpetrator2 * fgp_perpetrator2 * fucel_gut_perpetrator2 * (cent_duodenum_perpetrator2 + cent_jejunum_perpetrator2 + cent_ileum_perpetrator2 + cent_colon_perpetrator2)
     d/dt(liver_vas_perpetrator2) <- ql_gut * cv_gut_perpetrator2 + ql_spleen * cv_spleen_perpetrator2 + ql_pancreas * cv_pancreas_perpetrator2 + (q_ha + q_by) * c_arterial_perpetrator2 -
-      ql_liver * cv_liver_perpetrator2 - p_liver * fin_all_perpetrator2 * cv_liver_perpetrator2 / bp_perpetrator2 + (p_liver - l_liver) * ce_liver_perpetrator2
-    d/dt(liver_ew_perpetrator2) <- p_liver * fin_all_perpetrator2 * cv_liver_perpetrator2 / bp_perpetrator2 - (p_liver - l_liver) * ce_liver_perpetrator2 - l_liver * ce_liver_perpetrator2 -
+      ql_liver * cv_liver_perpetrator2 - p_liver * fin_all_perpetrator2 * cv_liver_perpetrator2 / bpr_perpetrator2 + (p_liver - l_liver) * ce_liver_perpetrator2
+    d/dt(liver_ew_perpetrator2) <- p_liver * fin_all_perpetrator2 * cv_liver_perpetrator2 / bpr_perpetrator2 - (p_liver - l_liver) * ce_liver_perpetrator2 - l_liver * ce_liver_perpetrator2 -
       clin_liver_perpetrator2 * jin_all_perpetrator2 * jin_liver_perpetrator2 * ce_liver_perpetrator2 * fuint_liver_perpetrator2 + clin_liver_perpetrator2 * ci_liver_perpetrator2 * fucel_liver_perpetrator2
     d/dt(liver_iw_perpetrator2) <- clin_liver_perpetrator2 * jin_all_perpetrator2 * jin_liver_perpetrator2 * ce_liver_perpetrator2 * fuint_liver_perpetrator2 - clin_liver_perpetrator2 * ci_liver_perpetrator2 * fucel_liver_perpetrator2 -
       clmet_liver_perpetrator2 * ci_liver_perpetrator2 * fucel_liver_perpetrator2

@@ -109,7 +109,7 @@ Moein_2022_etrolizumab <- function() {
 
     # Time-dependent CL parameters (Equation 1, Moein 2022).
     logitmaxred  <- logit(0.263);  label("Maximum fractional reduction of CL over time, Maxred; logit scale (unitless)")   # Table 4: Maxred = 0.263
-    lonset       <- log(4.81);     label("Half-life of the time-dependent CL change (week)")             # Table 4: Onset = 4.81 weeks
+    lcl_exp_thalf       <- log(4.81);     label("Half-life of the time-dependent CL change (week)")             # Table 4: Onset = 4.81 weeks
 
     # Allometric exponents on body weight (reference 70 kg; Table 4 notes a, b).
     e_wt_cl_q  <- 0.872;  label("Allometric exponent of WT on CL and Q (unitless)")                                          # Table 4: WT on CL/Q = 0.872
@@ -151,8 +151,8 @@ Moein_2022_etrolizumab <- function() {
     # depot dose, so tad() == tad(depot) by construction.
     tdose        <- time - tad()
     maxred       <- expit(logitmaxred + etalogitmaxred)
-    onset        <- exp(lonset)
-    td_cl_factor <- 1 - maxred * (1 - exp(-log(2) / (onset * 7) * tdose))
+    cl_exp_thalf        <- exp(lcl_exp_thalf)
+    td_cl_factor <- 1 - maxred * (1 - exp(-log(2) / (cl_exp_thalf * 7) * tdose))
 
     # Covariate effects on CL (Table 4 notes d and g).
     alb_cl      <- exp(e_alb_cl  * (ALB - 41))

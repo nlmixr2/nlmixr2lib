@@ -108,8 +108,8 @@ Zou_2022_furmonertinib <- function() {
     # peripheral compartments (Zou 2022 Fig. 1 legend and Methods paragraph 4).
     lcl_ast5902 <- log(119) ; label("Apparent clearance of AST5902 Clm/(F*Fm) (L/h)")                                          # Zou 2022 Table 2: Clm/(F*Fm) = 119 L/h, %RSE 3.56; bootstrap median 119 (111, 128)
     lvc_ast5902 <- log(291) ; label("Apparent central volume of distribution of AST5902 Vcm/(F*Fm) (L)")                       # Zou 2022 Table 2: Vcm/(F*Fm) = 291 L, %RSE 9.27; bootstrap median 286 (215, 341)
-    lk67        <- log(0.952)  ; label("AST5902 central-to-peripheral distribution rate constant k67 (1/h)")                  # Zou 2022 Table 2: k67 = 0.952 1/h, %RSE 17.5; bootstrap median 0.972 (0.743, 1.67)
-    lk76        <- log(0.0542) ; label("AST5902 peripheral-to-central distribution rate constant k76 (1/h)")                  # Zou 2022 Table 2: k76 = 0.0542 1/h, %RSE 9.20; bootstrap median 0.0540 (0.0471, 0.0711)
+    lk12_ast5902        <- log(0.952)  ; label("AST5902 central-to-peripheral distribution rate constant k67 (1/h)")                  # Zou 2022 Table 2: k67 = 0.952 1/h, %RSE 17.5; bootstrap median 0.972 (0.743, 1.67)
+    lk21_ast5902        <- log(0.0542) ; label("AST5902 peripheral-to-central distribution rate constant k76 (1/h)")                  # Zou 2022 Table 2: k76 = 0.0542 1/h, %RSE 9.20; bootstrap median 0.0540 (0.0471, 0.0711)
 
     # --- Covariate effects (power exponents; reference values are cohort medians) ---
     e_alp_cl_base    <- fixed(-0.505) ; label("Power exponent of ALP on CLbase/F; reference 77.2 U/L (unitless)")             # Zou 2022 Table 2: theta_CLbase/F,ALP = -0.505, %RSE 17.5; bootstrap median -0.501 (-0.679, -0.235). Fixed here as a covariate coefficient without IIV, per convention.
@@ -166,8 +166,8 @@ Zou_2022_furmonertinib <- function() {
                      (ALP / 77.2) ^ e_alp_cl_ast5902 *
                      (WT  / 65)   ^ e_wt_cl_ast5902
     vc_ast5902  <- exp(lvc_ast5902  + etalvc_ast5902)
-    k67         <- exp(lk67)
-    k76         <- exp(lk76)
+    k12_ast5902         <- exp(lk12_ast5902)
+    k21_ast5902         <- exp(lk21_ast5902)
 
     # ------------------------------------------------------------------------
     # 2. Observations in ng/mL (dose in mg, volumes in L => central/vc in
@@ -208,8 +208,8 @@ Zou_2022_furmonertinib <- function() {
     # Fm_TV = 1 - 0.335 * FOOD).
     d/dt(central_ast5902)     <- (1 + e_fed_fm * FED_HIGHFAT) * cl / vc * central -
                                    cl_ast5902 / vc_ast5902 * central_ast5902 -
-                                   k67 * central_ast5902 + k76 * peripheral1_ast5902
-    d/dt(peripheral1_ast5902) <-  k67 * central_ast5902 - k76 * peripheral1_ast5902
+                                   k12_ast5902 * central_ast5902 + k21_ast5902 * peripheral1_ast5902
+    d/dt(peripheral1_ast5902) <-  k12_ast5902 * central_ast5902 - k21_ast5902 * peripheral1_ast5902
 
     # Autoinduction enzyme pool (linear-slope IDR III form; Zou 2022 Eq. 11).
     d/dt(enz_pool) <- kenz * (1 + s_ind * Cc) - kenz * enz_pool

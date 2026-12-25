@@ -75,7 +75,7 @@ Yin_2021_pexidartinib <- function() {
     # modelled on the log scale (baseline, kdrug, konset, and all covariate
     # multipliers), so the linear-scale values are taken directly from Table S2
     # and re-logged here for the standard `l` (log) prefix convention.
-    lbase   <- log(9.36)     ; label("Typical baseline tumor size Y0 at reference (cm)")                              # Yin 2021 Table S2 theta1 = 9.36 (95% CI 8.04, 10.7), RSE 7.18%
+    lrbase   <- log(9.36)     ; label("Typical baseline tumor size Y0 at reference (cm)")                              # Yin 2021 Table S2 theta1 = 9.36 (95% CI 8.04, 10.7), RSE 7.18%
     lkdrug  <- log(0.196)    ; label("Typical drug-effect rate constant kdrug at reference ((mg/L)^-1)")             # Yin 2021 Table S2 exp(theta6) = 0.196 (95% CI 0.101, 0.377), RSE 20.6%
     lkonset <- log(0.000225) ; label("Typical drug-effect onset rate constant konset at reference (1/h)")           # Yin 2021 Table S2 exp(theta8) = 0.000225 (95% CI 0.000119, 0.000425), RSE 3.86%
 
@@ -112,7 +112,7 @@ Yin_2021_pexidartinib <- function() {
     #                                                              the 0.925 numeric covariance is retained here)
     #   %CV verified: sqrt(exp(0.410) - 1) = 71.2% (paper); sqrt(exp(2.22) - 1) = 287% (paper);
     #                 sqrt(exp(2.18) - 1) = 280% (paper).
-    etalbase + etalkdrug + etalkonset ~ c(0.410,
+    etalrbase + etalkdrug + etalkonset ~ c(0.410,
                                           -0.161,  2.22,
                                           -0.157,  0.925, 2.18)
 
@@ -135,7 +135,7 @@ Yin_2021_pexidartinib <- function() {
     # Individual baseline tumor size Y0, drug-effect rate constant kdrug, and
     # drug-effect onset rate constant konset -- log-normal IIV with a 3x3
     # correlated block; multiplicative covariate effects (Yin 2021 Table S2).
-    y0     <- exp(lbase   + etalbase   + e_ext_base   * TUMEXT_UPPER + e_size_base   * JOINT_SMALL + e_age_base   * age_dev)
+    y0     <- exp(lrbase   + etalrbase   + e_ext_base   * TUMEXT_UPPER + e_size_base   * JOINT_SMALL + e_age_base   * age_dev)
     kdrug  <- exp(lkdrug  + etalkdrug  + e_ext_kdrug  * TUMEXT_UPPER + e_size_kdrug  * JOINT_SMALL + e_age_kdrug  * age_dev)
     konset <- exp(lkonset + etalkonset + e_ext_konset * TUMEXT_UPPER + e_size_konset * JOINT_SMALL + e_age_konset * age_dev)
 

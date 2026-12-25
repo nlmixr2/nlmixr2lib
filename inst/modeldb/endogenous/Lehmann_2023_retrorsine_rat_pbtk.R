@@ -338,7 +338,7 @@ Lehmann_2023_retrorsine_rat_pbtk <- function() {
     label("Active uptake clearance per gram liver (mL/min/g)") # Table S1 CLact,in rat; medium loss assay
     clactef <- fixed(0)
     label("Active efflux clearance per gram liver (mL/min/g)") # Table S1 CLact,ef; assumed negligible
-    clbile <- fixed(0.101)
+    cl_bile <- fixed(0.101)
     label("Biliary clearance per gram liver (mL/min/g)") # Table S1 CLbile rat; MLE [0.0878, 0.118]
 
     # ---- Liver metabolism (rat); Table S1 -------------------------------
@@ -389,7 +389,7 @@ Lehmann_2023_retrorsine_rat_pbtk <- function() {
     clactin_o <- clactin * v_liver * 60 # active uptake clearance (L/h)
     clactef_o <- clactef * v_liver * 60 # active efflux clearance (L/h)
     psdiff_o <- psdiff * v_liver * 60 # passive diffusion flow (L/h)
-    clbile_o <- clbile * v_liver * 60 # biliary clearance (L/h)
+    clbile_o <- cl_bile * v_liver * 60 # biliary clearance (L/h)
     vmaxliv_o <- vmaxliv * v_liver * 60000 # hepatic Vmax (nmol/h)
     vmaxgut_o <- vmaxliv_o / 10 # gut Vmax, assumed 1/10 of hepatic (Table S1)
     kmliv_c <- kmliv * 1000 # hepatic KM (nmol/L)

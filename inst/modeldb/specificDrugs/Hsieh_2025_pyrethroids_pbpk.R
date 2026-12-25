@@ -347,7 +347,7 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     pc_plasma_air <- fixed(1000) ; label("Plasma:air partition coefficient (unitless)") # gPYR_pbk.model PPA = 1000 (Mallick et al. 2020)
     kds <- fixed(0.0025) ; label("Dermal surface-to-stratum corneum transfer rate constant (1/h)") # gPYR_pbk.model Kds = 0.0025 (Quindroit et al. 2019)
     kdv <- fixed(0.25) ; label("Stratum corneum-to-viable epidermis transfer rate constant (1/h)") # gPYR_pbk.model Kdv = 0.25 (Quindroit et al. 2019)
-    f_lymphatic <- fixed(0.086) ; label("Fraction of oral uptake entering plasma via lymph (fraction)") # gPYR_pbk.model LYMPHSWTCH = 0.086 (Mallick et al. 2020)
+    flnode <- fixed(0.086) ; label("Fraction of oral uptake entering plasma via lymph (fraction)") # gPYR_pbk.model LYMPHSWTCH = 0.086 (Mallick et al. 2020)
 
     # --- pc_brain across the 7 stereoisomers ---
     pc_brain_dlm <- fixed(0.14) ; label("Brain:plasma partition coefficient for Deltamethrin (unitless)") # gPYR_pbk.model PBRNC[0] = 0.14 (Quindroit et al. 2019)
@@ -583,9 +583,9 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     d/dt(a_rapid_dlm) <- q_rapid * (cplsf_dlm - crpf_dlm)
     d/dt(a_metabolized_dlm) <- rmet_dlm
     d/dt(a_exhaled_dlm) <- rexh_dlm
-    d/dt(a_plasma_dlm) <- rinh_dlm - rexh_dlm + qc75 * (cv_dlm - cpls_dlm) + f_lymphatic * ka_dlm * a_lumen_dlm
+    d/dt(a_plasma_dlm) <- rinh_dlm - rexh_dlm + qc75 * (cv_dlm - cpls_dlm) + flnode * ka_dlm * a_lumen_dlm
     d/dt(a_liver_dlm) <- q_liver_art * cplsf_dlm + q_liver_gi * cgif_dlm - q_liver * clf_dlm - rmet_liv_dlm
-    d/dt(a_gut_dlm) <- q_liver_gi * (cplsf_dlm - cgif_dlm) + (1 - f_lymphatic) * ka_dlm * a_lumen_dlm - rmet_gi_dlm
+    d/dt(a_gut_dlm) <- q_liver_gi * (cplsf_dlm - cgif_dlm) + (1 - flnode) * ka_dlm * a_lumen_dlm - rmet_gi_dlm
 
     # --- Isomer 1: cis-Cyfluthrin (ccyf) ---
     cpls_ccyf <- a_plasma_ccyf / v_pls
@@ -632,9 +632,9 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     d/dt(a_rapid_ccyf) <- q_rapid * (cplsf_ccyf - crpf_ccyf)
     d/dt(a_metabolized_ccyf) <- rmet_ccyf
     d/dt(a_exhaled_ccyf) <- rexh_ccyf
-    d/dt(a_plasma_ccyf) <- rinh_ccyf - rexh_ccyf + qc75 * (cv_ccyf - cpls_ccyf) + f_lymphatic * ka_ccyf * a_lumen_ccyf
+    d/dt(a_plasma_ccyf) <- rinh_ccyf - rexh_ccyf + qc75 * (cv_ccyf - cpls_ccyf) + flnode * ka_ccyf * a_lumen_ccyf
     d/dt(a_liver_ccyf) <- q_liver_art * cplsf_ccyf + q_liver_gi * cgif_ccyf - q_liver * clf_ccyf - rmet_liv_ccyf
-    d/dt(a_gut_ccyf) <- q_liver_gi * (cplsf_ccyf - cgif_ccyf) + (1 - f_lymphatic) * ka_ccyf * a_lumen_ccyf - rmet_gi_ccyf
+    d/dt(a_gut_ccyf) <- q_liver_gi * (cplsf_ccyf - cgif_ccyf) + (1 - flnode) * ka_ccyf * a_lumen_ccyf - rmet_gi_ccyf
 
     # --- Isomer 2: trans-Cyfluthrin (tcyf) ---
     cpls_tcyf <- a_plasma_tcyf / v_pls
@@ -681,9 +681,9 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     d/dt(a_rapid_tcyf) <- q_rapid * (cplsf_tcyf - crpf_tcyf)
     d/dt(a_metabolized_tcyf) <- rmet_tcyf
     d/dt(a_exhaled_tcyf) <- rexh_tcyf
-    d/dt(a_plasma_tcyf) <- rinh_tcyf - rexh_tcyf + qc75 * (cv_tcyf - cpls_tcyf) + f_lymphatic * ka_tcyf * a_lumen_tcyf
+    d/dt(a_plasma_tcyf) <- rinh_tcyf - rexh_tcyf + qc75 * (cv_tcyf - cpls_tcyf) + flnode * ka_tcyf * a_lumen_tcyf
     d/dt(a_liver_tcyf) <- q_liver_art * cplsf_tcyf + q_liver_gi * cgif_tcyf - q_liver * clf_tcyf - rmet_liv_tcyf
-    d/dt(a_gut_tcyf) <- q_liver_gi * (cplsf_tcyf - cgif_tcyf) + (1 - f_lymphatic) * ka_tcyf * a_lumen_tcyf - rmet_gi_tcyf
+    d/dt(a_gut_tcyf) <- q_liver_gi * (cplsf_tcyf - cgif_tcyf) + (1 - flnode) * ka_tcyf * a_lumen_tcyf - rmet_gi_tcyf
 
     # --- Isomer 3: cis-Cypermethrin (ccpm) ---
     cpls_ccpm <- a_plasma_ccpm / v_pls
@@ -730,9 +730,9 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     d/dt(a_rapid_ccpm) <- q_rapid * (cplsf_ccpm - crpf_ccpm)
     d/dt(a_metabolized_ccpm) <- rmet_ccpm
     d/dt(a_exhaled_ccpm) <- rexh_ccpm
-    d/dt(a_plasma_ccpm) <- rinh_ccpm - rexh_ccpm + qc75 * (cv_ccpm - cpls_ccpm) + f_lymphatic * ka_ccpm * a_lumen_ccpm
+    d/dt(a_plasma_ccpm) <- rinh_ccpm - rexh_ccpm + qc75 * (cv_ccpm - cpls_ccpm) + flnode * ka_ccpm * a_lumen_ccpm
     d/dt(a_liver_ccpm) <- q_liver_art * cplsf_ccpm + q_liver_gi * cgif_ccpm - q_liver * clf_ccpm - rmet_liv_ccpm
-    d/dt(a_gut_ccpm) <- q_liver_gi * (cplsf_ccpm - cgif_ccpm) + (1 - f_lymphatic) * ka_ccpm * a_lumen_ccpm - rmet_gi_ccpm
+    d/dt(a_gut_ccpm) <- q_liver_gi * (cplsf_ccpm - cgif_ccpm) + (1 - flnode) * ka_ccpm * a_lumen_ccpm - rmet_gi_ccpm
 
     # --- Isomer 4: trans-Cypermethrin (tcpm) ---
     cpls_tcpm <- a_plasma_tcpm / v_pls
@@ -779,9 +779,9 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     d/dt(a_rapid_tcpm) <- q_rapid * (cplsf_tcpm - crpf_tcpm)
     d/dt(a_metabolized_tcpm) <- rmet_tcpm
     d/dt(a_exhaled_tcpm) <- rexh_tcpm
-    d/dt(a_plasma_tcpm) <- rinh_tcpm - rexh_tcpm + qc75 * (cv_tcpm - cpls_tcpm) + f_lymphatic * ka_tcpm * a_lumen_tcpm
+    d/dt(a_plasma_tcpm) <- rinh_tcpm - rexh_tcpm + qc75 * (cv_tcpm - cpls_tcpm) + flnode * ka_tcpm * a_lumen_tcpm
     d/dt(a_liver_tcpm) <- q_liver_art * cplsf_tcpm + q_liver_gi * cgif_tcpm - q_liver * clf_tcpm - rmet_liv_tcpm
-    d/dt(a_gut_tcpm) <- q_liver_gi * (cplsf_tcpm - cgif_tcpm) + (1 - f_lymphatic) * ka_tcpm * a_lumen_tcpm - rmet_gi_tcpm
+    d/dt(a_gut_tcpm) <- q_liver_gi * (cplsf_tcpm - cgif_tcpm) + (1 - flnode) * ka_tcpm * a_lumen_tcpm - rmet_gi_tcpm
 
     # --- Isomer 5: cis-Permethrin (cprm) ---
     cpls_cprm <- a_plasma_cprm / v_pls
@@ -828,9 +828,9 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     d/dt(a_rapid_cprm) <- q_rapid * (cplsf_cprm - crpf_cprm)
     d/dt(a_metabolized_cprm) <- rmet_cprm
     d/dt(a_exhaled_cprm) <- rexh_cprm
-    d/dt(a_plasma_cprm) <- rinh_cprm - rexh_cprm + qc75 * (cv_cprm - cpls_cprm) + f_lymphatic * ka_cprm * a_lumen_cprm
+    d/dt(a_plasma_cprm) <- rinh_cprm - rexh_cprm + qc75 * (cv_cprm - cpls_cprm) + flnode * ka_cprm * a_lumen_cprm
     d/dt(a_liver_cprm) <- q_liver_art * cplsf_cprm + q_liver_gi * cgif_cprm - q_liver * clf_cprm - rmet_liv_cprm
-    d/dt(a_gut_cprm) <- q_liver_gi * (cplsf_cprm - cgif_cprm) + (1 - f_lymphatic) * ka_cprm * a_lumen_cprm - rmet_gi_cprm
+    d/dt(a_gut_cprm) <- q_liver_gi * (cplsf_cprm - cgif_cprm) + (1 - flnode) * ka_cprm * a_lumen_cprm - rmet_gi_cprm
 
     # --- Isomer 6: trans-Permethrin (tprm) ---
     cpls_tprm <- a_plasma_tprm / v_pls
@@ -877,9 +877,9 @@ Hsieh_2025_pyrethroids_pbpk <- function() {
     d/dt(a_rapid_tprm) <- q_rapid * (cplsf_tprm - crpf_tprm)
     d/dt(a_metabolized_tprm) <- rmet_tprm
     d/dt(a_exhaled_tprm) <- rexh_tprm
-    d/dt(a_plasma_tprm) <- rinh_tprm - rexh_tprm + qc75 * (cv_tprm - cpls_tprm) + f_lymphatic * ka_tprm * a_lumen_tprm
+    d/dt(a_plasma_tprm) <- rinh_tprm - rexh_tprm + qc75 * (cv_tprm - cpls_tprm) + flnode * ka_tprm * a_lumen_tprm
     d/dt(a_liver_tprm) <- q_liver_art * cplsf_tprm + q_liver_gi * cgif_tprm - q_liver * clf_tprm - rmet_liv_tprm
-    d/dt(a_gut_tprm) <- q_liver_gi * (cplsf_tprm - cgif_tprm) + (1 - f_lymphatic) * ka_tprm * a_lumen_tprm - rmet_gi_tprm
+    d/dt(a_gut_tprm) <- q_liver_gi * (cplsf_tprm - cgif_tprm) + (1 - flnode) * ka_tprm * a_lumen_tprm - rmet_gi_tprm
 
     # -------------------------------------------------------------------
     # 4. Five shared urinary metabolite sub-models (mg, ug/h, ug/L).

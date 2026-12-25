@@ -139,7 +139,7 @@ Brekkan_2018_pegfilgrastim <- function() {
     # neutrophil elimination was fixed to the frequently reported half-life
     # (~7 h)'; 'MMT was fixed to 120 h'). BASE is the only estimated turnover
     # parameter (Discussion page 9).
-    lbase  <- log(2.70)       ; label("Baseline neutrophil count BASE (10^9 cells/L)")           # Table I page 5: BASE 2.70, RSE 3.75%
+    lrbase  <- log(2.70)       ; label("Baseline neutrophil count BASE (10^9 cells/L)")           # Table I page 5: BASE 2.70, RSE 3.75%
     lthalf <- fixed(log(7))   ; label("Circulating neutrophil half-life T1/2 (h)")               # Table I page 5: T1/2 7 h, Fixed
     lmmt   <- fixed(log(120)) ; label("Mean maturation time MMT (h)")                            # Table I page 5: MMT 120 h, Fixed
 
@@ -164,7 +164,7 @@ Brekkan_2018_pegfilgrastim <- function() {
     etalkm     ~ 0.271441 # Table I page 5: IIV Km SD 0.521
     etalr_depot     ~ 0.104329 # Table I page 5: IIV R1 SD 0.323
     etalfdepot ~ 0.045796 # Table I page 5: IIV Frel SD 0.214
-    etalbase   ~ 0.063504 # Table I page 5: IIV BASE SD 0.252
+    etalrbase   ~ 0.063504 # Table I page 5: IIV BASE SD 0.252
     etalthalf  ~ 0.075076 # Table I page 5: IIV T1/2 SD 0.274
 
     # EC50, Emax,mat and Emax,prol share an Omega block (Results page 4).
@@ -198,7 +198,7 @@ Brekkan_2018_pegfilgrastim <- function() {
     cl_anc <- exp(lcl_anc + etalcl_anc)
 
     # Individual PD parameters
-    base_anc   <- exp(lbase + etalbase)
+    base_anc   <- exp(lrbase + etalrbase)
     thalf_anc  <- exp(lthalf + etalthalf)
     mmt        <- exp(lmmt)
     ec50       <- exp(lec50 + etalec50)

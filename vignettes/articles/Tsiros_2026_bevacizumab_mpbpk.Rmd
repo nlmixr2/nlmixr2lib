@@ -75,7 +75,7 @@ str(ui$population)
 | `hct` | 0.43 (fixed) | Appendix C text |
 | `kp` | 0.8 (fixed) | Appendix C text (native IgG1, Cao 2013) |
 | `q_lymph` | 3 L/day = 0.125 L/h (fixed) | Appendix C text |
-| `sigmal` | 0.2 (fixed) | Appendix C text |
+| `sigma_l` | 0.2 (fixed) | Appendix C text |
 | `sigma_tight` | 0.8378 | Table 3, D-PINNs (sigma1) |
 | `sigma_leaky` | 0.7529 | Table 3, D-PINNs (sigma2) |
 | `lcl` | log(0.010832) L/h | Table 3, D-PINNs: mean 0.0115, SD 0.0041, converted to the median (see below) |

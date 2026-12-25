@@ -99,7 +99,7 @@ stopifnot(all(abs(drinks$kcal - c(300, 503, 506, 500)) <= 0.5))
 | HLRB, T2D effect | `1250 * (1 - 0.481 * DIS_DIAB)` min | Eq. 4; Table 2 |
 | Slopeefat, age and T2D effects | `101 * (1 - 0.025 * (AGE - 64)) * (1 - 0.329 * DIS_DIAB)` | Eq. 5; Table 2 |
 | MTTA,L, sex and carbohydrate effects | `109 * (1 - 0.279 * SEXF) * (1 + 0.00614 * (DOSE_CARB_G - 93))` min | Eq. 6; Table 2 |
-| `lbase_gb` | log(29.4) mL for 70 kg | Table 2 |
+| `lrbase_gb` | log(29.4) mL for 70 kg | Table 2 |
 | `lhldj` | log(2.52) min | Table 2 |
 | `pcarb`, `pprot`, `pfat` | 0.0574, 0.823, 1 (fixed) | Table 2 |
 | `slope_refill`, `ltrefill_onset`, `ltrefill_dur` | 0.155, log(25.6), log(156) | Table 2 |
@@ -152,7 +152,7 @@ make_events <- function(n_per_drink, subject = list(WT = 70, HT = 170, AGE = 64,
 Before the drink, the initial conditions are the fasting steady state
 written in the authors' code. A fasted subject must therefore stay flat.
 The baseline plasma TBA concentration then has a closed form,
-`base_gb * krb * gb_cc * (1 - EH) / (QH * EH)`.
+`rbase_gb * krb * gb_cc * (1 - EH) / (QH * EH)`.
 
 ```{r steady-state}
 mod_typ <- rxode2::zeroRe(ui)

@@ -108,7 +108,7 @@ Wen_2026_salbutamol_pbpk <- function() {
     fdep_bronchiolar <- fixed(0.226); label("Fraction of the lung dose deposited in the bronchiolar region (fraction)") # ESM NONMEM code: FBR = 0.226 (Results text: 22.6%)
 
     # Compound-specific parameters (Table 3, 'Compound-specific parameters').
-    lbp <- fixed(log(0.96)); label("Blood-to-plasma concentration ratio R (unitless)") # Table 3: B:P ratio 0.96 FIX
+    lbpr <- fixed(log(0.96)); label("Blood-to-plasma concentration ratio R (unitless)") # Table 3: B:P ratio 0.96 FIX
     lfuelf <- fixed(log(0.74)); label("Fraction unbound in epithelial lining fluid (fraction)") # Table 3: fu_ELF 0.74 FIX
     lfu <- fixed(log(0.65)); label("Fraction unbound in plasma (fraction)") # Table 3: fu 0.65 FIX
 
@@ -140,7 +140,7 @@ Wen_2026_salbutamol_pbpk <- function() {
     fdepot_oral <- exp(lfdepot_oral)
     fdep_alveolar <- 1 - fdep_bronchial - fdep_bronchiolar
 
-    bp <- exp(lbp)
+    bpr <- exp(lbpr)
     fuelf <- exp(lfuelf)
     fu <- exp(lfu)
     kpu_lung <- exp(lkpu_lung)
@@ -176,15 +176,15 @@ Wen_2026_salbutamol_pbpk <- function() {
     # interstitium, interstitium -> plasma.
     j_elf_bronchial <- peff * a_elf_bronchial * (fuelf * elf_bronchial / v_elf_bronchial - epi_bronchial / v_epi_bronchial / kpu_lung)
     j_epi_bronchial <- peff * a_epi_bronchial * (epi_bronchial / v_epi_bronchial / kpu_lung - sub_bronchial / v_sub_bronchial / kpu_lung)
-    j_bld_bronchial <- q_bronchial * (bp * sub_bronchial / v_sub_bronchial / kplung - Cc)
+    j_bld_bronchial <- q_bronchial * (bpr * sub_bronchial / v_sub_bronchial / kplung - Cc)
 
     j_elf_bronchiolar <- peff * a_elf_bronchiolar * (fuelf * elf_bronchiolar / v_elf_bronchiolar - epi_bronchiolar / v_epi_bronchiolar / kpu_lung)
     j_epi_bronchiolar <- peff * a_epi_bronchiolar * (epi_bronchiolar / v_epi_bronchiolar / kpu_lung - sub_bronchiolar / v_sub_bronchiolar / kpu_lung)
-    j_bld_bronchiolar <- q_bronchiolar * (bp * sub_bronchiolar / v_sub_bronchiolar / kplung - Cc)
+    j_bld_bronchiolar <- q_bronchiolar * (bpr * sub_bronchiolar / v_sub_bronchiolar / kplung - Cc)
 
     j_elf_alveolar <- peff * a_elf_alveolar * (fuelf * elf_alveolar / v_elf_alveolar - epi_alveolar / v_epi_alveolar / kpu_lung)
     j_epi_alveolar <- peff * a_epi_alveolar * (epi_alveolar / v_epi_alveolar / kpu_lung - sub_alveolar / v_sub_alveolar / kpu_lung)
-    j_bld_alveolar <- q_alveolar * (bp * sub_alveolar / v_sub_alveolar / kplung - Cc)
+    j_bld_alveolar <- q_alveolar * (bpr * sub_alveolar / v_sub_alveolar / kplung - Cc)
 
     d/dt(depot_lung_bronchial) <- -kdiss * depot_lung_bronchial
     d/dt(depot_lung_bronchiolar) <- -kdiss * depot_lung_bronchiolar

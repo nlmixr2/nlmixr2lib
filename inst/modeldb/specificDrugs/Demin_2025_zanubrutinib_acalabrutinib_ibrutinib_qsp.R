@@ -251,7 +251,7 @@ Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp <- function() {
     koff_zan <- fixed(8.1216); label("Dissociation rate constant of zanubrutinib from BTK (1/day)")  # Table S1 k_off^zan = 8.12, K_d^zan = 0.264 (estimated as Kd_ibr x IC50_zan/IC50_ibr), k_inact^zan = 2880, BP_ratio^zan = 0.804
     kd_zan <- fixed(0.264); label("Equilibrium dissociation constant of zanubrutinib for BTK (nmol/L)")  # Table S1 k_off^zan = 8.12, K_d^zan = 0.264 (estimated as Kd_ibr x IC50_zan/IC50_ibr), k_inact^zan = 2880, BP_ratio^zan = 0.804
     kinact_zan <- fixed(2877.12); label("Covalent BTK inactivation rate constant by zanubrutinib (1/day)")  # Table S1 k_off^zan = 8.12, K_d^zan = 0.264 (estimated as Kd_ibr x IC50_zan/IC50_ibr), k_inact^zan = 2880, BP_ratio^zan = 0.804
-    bp_zan <- fixed(0.804); label("Blood-to-plasma ratio of zanubrutinib (unitless)")  # Table S1 k_off^zan = 8.12, K_d^zan = 0.264 (estimated as Kd_ibr x IC50_zan/IC50_ibr), k_inact^zan = 2880, BP_ratio^zan = 0.804
+    bpr_zan <- fixed(0.804); label("Blood-to-plasma ratio of zanubrutinib (unitless)")  # Table S1 k_off^zan = 8.12, K_d^zan = 0.264 (estimated as Kd_ibr x IC50_zan/IC50_ibr), k_inact^zan = 2880, BP_ratio^zan = 0.804
     kp_isf_zan <- fixed(1); label("ISF-to-unbound-plasma partition coefficient of zanubrutinib (unitless)")  # Table S1 Kp_isf_pu = 1 for all moieties (Rodgers 2006: Cu,ew = Cu,p for weak bases, neutrals and zwitterions)
     fu_zan <- fixed(0.055); label("Fraction unbound in plasma of zanubrutinib (unitless)")  # Table S1 fup^zan = 0.055 (FDA BRUKINSA multidisciplinary review)
     mr_zan <- fixed(471.55); label("Molecular weight of zanubrutinib (g/mol)")  # model code Const Mr_zan = 471.55 g/mol
@@ -259,7 +259,7 @@ Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp <- function() {
     koff_aca <- fixed(7.92); label("Dissociation rate constant of acalabrutinib from BTK (1/day)")  # Table S1 k_off^aca = 7.92, K_d^aca = 0.816 (estimated as Kd_ibr x IC50_aca/IC50_ibr), k_inact^aca = 483, BP_ratio^aca = 0.79
     kd_aca <- fixed(0.816); label("Equilibrium dissociation constant of acalabrutinib for BTK (nmol/L)")  # Table S1 k_off^aca = 7.92, K_d^aca = 0.816 (estimated as Kd_ibr x IC50_aca/IC50_ibr), k_inact^aca = 483, BP_ratio^aca = 0.79
     kinact_aca <- fixed(482.976); label("Covalent BTK inactivation rate constant by acalabrutinib (1/day)")  # Table S1 k_off^aca = 7.92, K_d^aca = 0.816 (estimated as Kd_ibr x IC50_aca/IC50_ibr), k_inact^aca = 483, BP_ratio^aca = 0.79
-    bp_aca <- fixed(0.79); label("Blood-to-plasma ratio of acalabrutinib (unitless)")  # Table S1 k_off^aca = 7.92, K_d^aca = 0.816 (estimated as Kd_ibr x IC50_aca/IC50_ibr), k_inact^aca = 483, BP_ratio^aca = 0.79
+    bpr_aca <- fixed(0.79); label("Blood-to-plasma ratio of acalabrutinib (unitless)")  # Table S1 k_off^aca = 7.92, K_d^aca = 0.816 (estimated as Kd_ibr x IC50_aca/IC50_ibr), k_inact^aca = 483, BP_ratio^aca = 0.79
     kp_isf_aca <- fixed(1); label("ISF-to-unbound-plasma partition coefficient of acalabrutinib (unitless)")  # Table S1 Kp_isf_pu = 1 for all moieties (Rodgers 2006: Cu,ew = Cu,p for weak bases, neutrals and zwitterions)
     fu_aca <- fixed(0.025); label("Fraction unbound in plasma of acalabrutinib (unitless)")  # Table S1 fup^aca = 0.025
     mr_aca <- fixed(465.52); label("Molecular weight of acalabrutinib (g/mol)")  # model code Const Mr_aca = 465.52 g/mol
@@ -267,7 +267,7 @@ Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp <- function() {
     koff_acp <- fixed(7.92); label("Dissociation rate constant of ACP-5862 from BTK (1/day)")  # Table S1 k_off^acp = 7.92 (assumed equal to acalabrutinib), K_d^acp = 0.8, k_inact^acp = 268, BP_ratio^acp = 0.66
     kd_acp <- fixed(0.8); label("Equilibrium dissociation constant of ACP-5862 for BTK (nmol/L)")  # Table S1 k_off^acp = 7.92 (assumed equal to acalabrutinib), K_d^acp = 0.8, k_inact^acp = 268, BP_ratio^acp = 0.66
     kinact_acp <- fixed(267.84); label("Covalent BTK inactivation rate constant by ACP-5862 (1/day)")  # Table S1 k_off^acp = 7.92 (assumed equal to acalabrutinib), K_d^acp = 0.8, k_inact^acp = 268, BP_ratio^acp = 0.66
-    bp_acp <- fixed(0.66); label("Blood-to-plasma ratio of ACP-5862 (unitless)")  # Table S1 k_off^acp = 7.92 (assumed equal to acalabrutinib), K_d^acp = 0.8, k_inact^acp = 268, BP_ratio^acp = 0.66
+    bpr_acp <- fixed(0.66); label("Blood-to-plasma ratio of ACP-5862 (unitless)")  # Table S1 k_off^acp = 7.92 (assumed equal to acalabrutinib), K_d^acp = 0.8, k_inact^acp = 268, BP_ratio^acp = 0.66
     kp_isf_acp <- fixed(1); label("ISF-to-unbound-plasma partition coefficient of ACP-5862 (unitless)")  # Table S1 Kp_isf_pu = 1 for all moieties (Rodgers 2006: Cu,ew = Cu,p for weak bases, neutrals and zwitterions)
     fu_acp <- fixed(0.014); label("Fraction unbound in plasma of ACP-5862 (unitless)")  # Table S1 fup^acp = 0.014
     mr_acp <- fixed(481.52); label("Molecular weight of ACP-5862 (g/mol)")  # model code Const Mr_acp = 481.52 g/mol
@@ -275,7 +275,7 @@ Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp <- function() {
     koff_ibr <- fixed(11.1744); label("Dissociation rate constant of ibrutinib from BTK (1/day)")  # Table S1 k_off^ibr = 11.2, K_d^ibr = 0.24 (taken directly from the literature), k_inact^ibr = 2300, BP_ratio^ibr = 0.7
     kd_ibr <- fixed(0.24); label("Equilibrium dissociation constant of ibrutinib for BTK (nmol/L)")  # Table S1 k_off^ibr = 11.2, K_d^ibr = 0.24 (taken directly from the literature), k_inact^ibr = 2300, BP_ratio^ibr = 0.7
     kinact_ibr <- fixed(2298.24); label("Covalent BTK inactivation rate constant by ibrutinib (1/day)")  # Table S1 k_off^ibr = 11.2, K_d^ibr = 0.24 (taken directly from the literature), k_inact^ibr = 2300, BP_ratio^ibr = 0.7
-    bp_ibr <- fixed(0.7); label("Blood-to-plasma ratio of ibrutinib (unitless)")  # Table S1 k_off^ibr = 11.2, K_d^ibr = 0.24 (taken directly from the literature), k_inact^ibr = 2300, BP_ratio^ibr = 0.7
+    bpr_ibr <- fixed(0.7); label("Blood-to-plasma ratio of ibrutinib (unitless)")  # Table S1 k_off^ibr = 11.2, K_d^ibr = 0.24 (taken directly from the literature), k_inact^ibr = 2300, BP_ratio^ibr = 0.7
     kp_isf_ibr <- fixed(1); label("ISF-to-unbound-plasma partition coefficient of ibrutinib (unitless)")  # Table S1 Kp_isf_pu = 1 for all moieties (Rodgers 2006: Cu,ew = Cu,p for weak bases, neutrals and zwitterions)
     fu_ibr <- fixed(0.027); label("Fraction unbound in plasma of ibrutinib (unitless)")  # Table S1 fup^ibr = 0.027
     mr_ibr <- fixed(440.51); label("Molecular weight of ibrutinib (g/mol)")  # model code Const Mr_ibr = 440.51 g/mol
@@ -283,7 +283,7 @@ Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp <- function() {
     koff_pci <- fixed(11.1744); label("Dissociation rate constant of PCI-45227 from BTK (1/day)")  # Table S1 k_off^pci = 11.2 and k_inact^pci = 2300 (both assumed equal to ibrutinib), K_d^pci = 3.6 (15x less potent than ibrutinib), BP_ratio^pci = 1.1
     kd_pci <- fixed(3.6); label("Equilibrium dissociation constant of PCI-45227 for BTK (nmol/L)")  # Table S1 k_off^pci = 11.2 and k_inact^pci = 2300 (both assumed equal to ibrutinib), K_d^pci = 3.6 (15x less potent than ibrutinib), BP_ratio^pci = 1.1
     kinact_pci <- fixed(2298.24); label("Covalent BTK inactivation rate constant by PCI-45227 (1/day)")  # Table S1 k_off^pci = 11.2 and k_inact^pci = 2300 (both assumed equal to ibrutinib), K_d^pci = 3.6 (15x less potent than ibrutinib), BP_ratio^pci = 1.1
-    bp_pci <- fixed(1.1); label("Blood-to-plasma ratio of PCI-45227 (unitless)")  # Table S1 k_off^pci = 11.2 and k_inact^pci = 2300 (both assumed equal to ibrutinib), K_d^pci = 3.6 (15x less potent than ibrutinib), BP_ratio^pci = 1.1
+    bpr_pci <- fixed(1.1); label("Blood-to-plasma ratio of PCI-45227 (unitless)")  # Table S1 k_off^pci = 11.2 and k_inact^pci = 2300 (both assumed equal to ibrutinib), K_d^pci = 3.6 (15x less potent than ibrutinib), BP_ratio^pci = 1.1
     kp_isf_pci <- fixed(1); label("ISF-to-unbound-plasma partition coefficient of PCI-45227 (unitless)")  # Table S1 Kp_isf_pu = 1 for all moieties (Rodgers 2006: Cu,ew = Cu,p for weak bases, neutrals and zwitterions)
     fu_pci <- fixed(0.09); label("Fraction unbound in plasma of PCI-45227 (unitless)")  # Table S1 fup^pci = 0.09 (FDA IMBRUVICA clinical pharmacology review)
     mr_pci <- fixed(474.52); label("Molecular weight of PCI-45227 (g/mol)")  # model code Const Mr_pci = 474.52 g/mol
@@ -404,11 +404,11 @@ Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp <- function() {
     kdeg_bm   <- kdeg_btk * coef_kdeg_bm
 
     # ---------------- Partition coefficients (equations 8 and 9) ----------------
-    kp_rbc_zan  <- (bp_zan - (1 - hct_ref)) / hct_ref
-    kp_rbc_aca  <- (bp_aca - (1 - hct_ref)) / hct_ref
-    kp_rbc_acp  <- (bp_acp - (1 - hct_ref)) / hct_ref
-    kp_rbc_ibr  <- (bp_ibr - (1 - hct_ref)) / hct_ref
-    kp_rbc_pci  <- (bp_pci - (1 - hct_ref)) / hct_ref
+    kp_rbc_zan  <- (bpr_zan - (1 - hct_ref)) / hct_ref
+    kp_rbc_aca  <- (bpr_aca - (1 - hct_ref)) / hct_ref
+    kp_rbc_acp  <- (bpr_acp - (1 - hct_ref)) / hct_ref
+    kp_rbc_ibr  <- (bpr_ibr - (1 - hct_ref)) / hct_ref
+    kp_rbc_pci  <- (bpr_pci - (1 - hct_ref)) / hct_ref
     kp_cell_zan <- (kp_rbc_zan / fu_zan) * c_adj_pbmc
     kp_cell_aca <- (kp_rbc_aca / fu_aca) * c_adj_pbmc
     kp_cell_acp <- (kp_rbc_acp / fu_acp) * c_adj_pbmc

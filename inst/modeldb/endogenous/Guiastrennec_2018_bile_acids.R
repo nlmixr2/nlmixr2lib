@@ -190,7 +190,7 @@ Guiastrennec_2018_bile_acids <- function() {
     label("Half-life of calorie transfer from duodenum to jejunum HLDJ (min)") # Table 2: HLDJ = 2.52 min
 
     # --- Gallbladder emptying ---------------------------------------------
-    lbase_gb <- log(29.4)
+    lrbase_gb <- log(29.4)
     label("Baseline (fasting) gallbladder volume for 70 kg (mL)") # Table 2: Base GB = 29.4 mL
     lhlrb <- log(1250)
     label("Half-life of basal gallbladder emptying HLRB (min)") # Table 2: HLRB = 1,250 min
@@ -249,7 +249,7 @@ Guiastrennec_2018_bile_acids <- function() {
     # Total variability (BSV + BOV, one eta per parameter), Table S3 final
     # variance-covariance. Order: Base GB, HLRB, Slopeefat, FAU (logit), MTTA,L,
     # EH (logit), Trefill_onset, refill offset time.
-    etalbase_gb + etalhlrb + etalslope_efat + etalogitfau + etalmtt_al + etalogiteh + etaltrefill_onset + etatrefill_off ~ c(
+    etalrbase_gb + etalhlrb + etalslope_efat + etalogitfau + etalmtt_al + etalogiteh + etaltrefill_onset + etatrefill_off ~ c(
       0.0718,
       0.0343, 0.894,
       0.00748, 0.688, 1.04,
@@ -288,7 +288,7 @@ Guiastrennec_2018_bile_acids <- function() {
     kdj <- log(2) / exp(lhldj)
 
     # Gallbladder emptying (Eqs. 3-5)
-    base_gb <- exp(lbase_gb + etalbase_gb) * (WT / 70)
+    rbase_gb <- exp(lrbase_gb + etalrbase_gb) * (WT / 70)
     hlrb <- exp(lhlrb + etalhlrb) * (1 + e_dis_diab_hlrb * DIS_DIAB)
     krb <- log(2) / hlrb
     slope_efat <- exp(lslope_efat + etalslope_efat) *
@@ -364,14 +364,14 @@ Guiastrennec_2018_bile_acids <- function() {
     d/dt(peripheral1) <- central * q / vc - peripheral1 * q / vp
 
     # Fasting steady state (supplementary code A_0 block).
-    gallbladder(0) <- base_gb
-    bile_upper_si(0) <- base_gb * krb * gb_cc / (ktul + kau)
-    lower_si1(0) <- base_gb * krb * gb_cc * ktul / ((ktul + kau) * kal)
-    lower_si2(0) <- base_gb * krb * gb_cc * ktul / ((ktul + kau) * kal)
-    lower_si3(0) <- base_gb * krb * gb_cc * ktul / ((ktul + kau) * kal)
-    liver(0) <- base_gb * krb * gb_cc * vh / (qh_fast * eh)
-    central(0) <- base_gb * krb * gb_cc * fh * vc / (qh_fast * eh)
-    peripheral1(0) <- base_gb * krb * gb_cc * fh * vp / (qh_fast * eh)
+    gallbladder(0) <- rbase_gb
+    bile_upper_si(0) <- rbase_gb * krb * gb_cc / (ktul + kau)
+    lower_si1(0) <- rbase_gb * krb * gb_cc * ktul / ((ktul + kau) * kal)
+    lower_si2(0) <- rbase_gb * krb * gb_cc * ktul / ((ktul + kau) * kal)
+    lower_si3(0) <- rbase_gb * krb * gb_cc * ktul / ((ktul + kau) * kal)
+    liver(0) <- rbase_gb * krb * gb_cc * vh / (qh_fast * eh)
+    central(0) <- rbase_gb * krb * gb_cc * fh * vc / (qh_fast * eh)
+    peripheral1(0) <- rbase_gb * krb * gb_cc * fh * vp / (qh_fast * eh)
 
     Cc <- central / vc
     GVol <- gallbladder

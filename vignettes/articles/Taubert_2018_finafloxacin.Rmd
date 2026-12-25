@@ -64,8 +64,8 @@ below collects them in one place for review.
 | `lfdepot`                       | log(0.75)                           | Table 3 oral (F)                               |
 | `logitf1st`                     | logit(0.77)                         | Table 3 oral (f1st)                            |
 | `lka`                           | log(6.61)                           | Table 3 oral (Ka)                              |
-| `ltlag1`                        | log(0.22)                           | Table 3 oral (LAG1)                            |
-| `ld0`                           | log(7.77)                           | Table 3 oral (D0)                              |
+| `ltlag`                        | log(0.22)                           | Table 3 oral (LAG1)                            |
+| `ld1`                           | log(7.77)                           | Table 3 oral (D0)                              |
 | `ltlag2`                        | log(0.54)                           | Table 3 oral (LAG2)                            |
 | `etalcl_renal`                  | log(1 + 0.57^2)                     | combined CL_total IIV (54%) + FER1 IIV (19%)   |
 | `etalcl_nonrenal`                 | log(1 + 0.54^2)                     | Table 3 (IIV on CL_total)                      |

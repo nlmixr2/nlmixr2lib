@@ -256,10 +256,10 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     bpr <- fixed(0.50)
     label("S-ketamine blood-to-plasma concentration ratio (unitless)") # Table 1, BP RATIO = 0.50 for S-ketamine (Launiainen 2014)
 
-    bp_snk <- fixed(1)
+    bpr_snk <- fixed(1)
     label("Norketamine blood-to-plasma concentration ratio (unitless)") # Table 1, BP RATIO = 1 for norketamine (Yang 2007)
 
-    bp_tic <- fixed(1)
+    bpr_tic <- fixed(1)
     label("Ticlopidine blood-to-plasma concentration ratio (unitless)") # Table 1, BP RATIO = 1 for ticlopidine (Yang 2007)
 
     fu_gut <- fixed(1)
@@ -365,8 +365,8 @@ Ashraf_2018_s_ketamine_ticlopidine <- function() {
     # Unbound fractions in BLOOD, fu,b = fu,plasma / (blood:plasma ratio)
     # (control stream KFUB / NKFUB / TFUB).
     fub <- fu / bpr
-    fub_snk <- fu_snk / bp_snk
-    fub_tic <- fu_tic / bp_tic
+    fub_snk <- fu_snk / bpr_snk
+    fub_tic <- fu_tic / bpr_tic
 
     # =================================================================
     # 2. Individual parameters

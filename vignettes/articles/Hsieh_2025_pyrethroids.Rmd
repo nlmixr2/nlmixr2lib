@@ -58,7 +58,7 @@ For each parent isomer:
   tissue-volume$^{0.75}$.
 * **Four exposure routes:** oral bolus into gut lumen (`a_lumen_*`) with first-order
   absorption (`ka_*`), faecal loss (`kfeces_*`), and 8.6% lymphatic bypass directly to
-  plasma (`f_lymphatic`); IV bolus into plasma (`a_plasma_*`); dermal contact
+  plasma (`flnode`); IV bolus into plasma (`a_plasma_*`); dermal contact
   exponentially transferred from skin surface through stratum corneum (`a_sc_*`) to
   viable epidermis (`a_ve_*`); and inhalation/exhalation through alveolar ventilation
   (`qalv`) and the plasma:air partition coefficient (`pc_plasma_air = 1000`).
@@ -106,7 +106,7 @@ deposit (`MCSim/gPYR_pbk.model` and `MCSim/*.in` at
 | Tissue volume fractions (`fv_*`, `f_vascular_tissue`) | `fvol_blood` 0.079, `fvol_brain` 0.020, `fvol_fat` 0.214, `fvol_liver` 0.026, `fvol_viable_epidermis` 0.037 | `MCSim/gPYR_pbk.model` (Tornero-Velez et al. 2012) |
 | Plasma flow fractions (`fq_*`, `vol_urine_per_kg`) | `fq_brain` 0.12, `fq_fat` 0.05, `fq_liver` 0.227, `fq_skin` 0.05, `vol_urine_per_kg` 0.0006 | `MCSim/gPYR_pbk.model` |
 | Molecular weights (`mw_*`) | DLM 505.2, PRM 391.3, CPM 416.3, CYF 434.3; 3PBA 214.22, FPBA 232.21, DBCA 297.97, DCCA 209.07 g/mol | `MCSim/gPYR_pbk.model` |
-| Shared binding, partition, dermal and lymphatic constants | `fu_plasma` 0.1, `pc_rapidly_perfused` 1.71, `pc_slowly_perfused` 3.94, `pc_plasma_air` 1000, `kds` 0.0025 /h, `kdv` 0.25 /h, `f_lymphatic` 0.086 | `MCSim/gPYR_pbk.model` (Mallick et al. 2020; Quindroit et al. 2019) |
+| Shared binding, partition, dermal and lymphatic constants | `fu_plasma` 0.1, `pc_rapidly_perfused` 1.71, `pc_slowly_perfused` 3.94, `pc_plasma_air` 1000, `kds` 0.0025 /h, `kdv` 0.25 /h, `flnode` 0.086 | `MCSim/gPYR_pbk.model` (Mallick et al. 2020; Quindroit et al. 2019) |
 | Isomer partition coefficients (`pc_brain_*`, `pc_fat_*`, `pc_liver_*`, `pc_gut_*`, `pc_ve_*`) | e.g., DLM: 0.14, 75.0, 19.0, 8.10, 8.10 | `MCSim/gPYR_pbk.model` (Quindroit et al. 2019) |
 | Isomer permeability-area coefficients (`pa_brain_*`, `pa_fat_*`, `pa_slow_*`) | e.g., DLM: 0.095, 1.2, 2.064 L/h/kg^0.75 | `MCSim/gPYR_pbk.model` (Quindroit et al. 2019) |
 | Oral uptake and faecal excretion rates (`ka_*`, `kfeces_*`) | DLM 1.51 / 0.59 /h; cis-isomers 0.52 / 0.39 /h; trans-isomers 1.3 / 0.85 /h | Table A3; `MCSim/gPYR_pbk.model` |

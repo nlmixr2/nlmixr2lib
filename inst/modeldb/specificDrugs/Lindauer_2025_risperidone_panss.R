@@ -159,7 +159,7 @@ Lindauer_2025_risperidone_panss <- function() {
     # Drug sub-model
     emax <- 0.0661; label("Maximal drug effect as an additional fractional reduction from baseline (fraction)") # Table 2 'EMAX' = 0.0661
     lec50 <- fixed(log(4.6)); label("Active-moiety Cav,ss giving half the maximal drug effect (ng/mL)") # Table 2 'EC50' = 4.6 (fixed to Ivaturi 2017)
-    drift <- -0.0929; label("Linear PANSS drift in actively treated patients; PANSS points (1/day)") # Table 2 'DRIFT' = -0.0929
+    slope_time <- -0.0929; label("Linear PANSS drift in actively treated patients; PANSS points (1/day)") # Table 2 'DRIFT' = -0.0929
     lkthl <- log(8.96); label("Half-life of the drug-effect onset delay KTHL, gluteal injection (day)") # Table 2 'KTHL' = 8.96
 
     # Covariate effects
@@ -171,7 +171,7 @@ Lindauer_2025_risperidone_panss <- function() {
     # additive on PMAX, EMAX and DRIFT (variance = SD^2). Covariances are
     # r * sqrt(var_i * var_j) from the Table 2 correlation coefficients.
     # Order TD, BL, PMAX, EMAX, DRIFT, KTHL as in the control stream BLOCK(6).
-    etaltd + etalrbase + etapmax + etaemax + etadrift + etalkthl ~ c(
+    etaltd + etalrbase + etapmax + etaemax + etaslope_time + etalkthl ~ c(
       log(1 + 0.583^2),
       -0.264 * sqrt(log(1 + 0.583^2) * log(1 + 0.0651^2)), log(1 + 0.0651^2),
       -0.294 * sqrt(log(1 + 0.583^2) * 0.12^2), 0.146 * sqrt(log(1 + 0.0651^2) * 0.12^2), 0.12^2,
@@ -197,7 +197,7 @@ Lindauer_2025_risperidone_panss <- function() {
     td <- exp(ltd + etaltd) * (1 + e_panss_bl_td * (PANSS_BL - 95))
     pmax_i <- pmax + etapmax
     emax_i <- emax + etaemax
-    drift_i <- drift * active + etadrift
+    drift_i <- slope_time * active + etaslope_time
     kthl <- exp(lkthl + etalkthl) * (1 + e_injsite_arm_kthl * INJSITE_ARM)
     ec50 <- exp(lec50)
     kt <- log(2) / kthl

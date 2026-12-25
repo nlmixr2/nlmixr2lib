@@ -71,8 +71,8 @@ in one place.
 | `e_sex_cl`                   | 0.862 multiplier            | Table 3A theta_SEX_on_CL (paper Eq. (theta)^(SEX-1))     |
 | `q_vc_scale`                 | 2.73                        | Table 3A theta_IIV_on_Q; paper Eq. eta_Q = theta * eta_Vc |
 | IIV block (CL, Vc, Vp)       | omega^2 = (CV/100)^2        | Table 3A footnote b on p2069                             |
-| `lbase`, `e_*_base`          | typical BLCRP per cohort    | Table 3B theta_BLCRP,HV/RA/CD/SLE (p2068)                |
-| `e_alb_base`                 | -3.69                       | Table 3B theta_ALB_on_BLCRP                              |
+| `lrbase`, `e_*_base`          | typical BLCRP per cohort    | Table 3B theta_BLCRP,HV/RA/CD/SLE (p2068)                |
+| `e_alb_rbase`                 | -3.69                       | Table 3B theta_ALB_on_BLCRP                              |
 | `lic50`, `e_*_ic50`          | typical IC50 per cohort     | Table 3B IC50,HV/RA/CD/SLE                                |
 | `logitimax`, `e_*_logitimax` | typical Imax per cohort     | Table 3B Imax,HV/RA/CD/SLE (Imax = exp(theta_Imax)/(1 + exp(theta_Imax))) |
 | `e_alb_logitimax`            | -1.53 power exp (logit scale) | Table 3B theta_ALB_on_Imax                             |

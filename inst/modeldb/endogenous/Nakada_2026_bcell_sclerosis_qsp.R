@@ -190,7 +190,7 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     "sigma1_rtx",
     "sigma2_ineb",
     "sigma2_rtx",
-    "sigmal"
+    "sigma_l"
   )
 
   population <- list(
@@ -264,7 +264,7 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     sigma1_rtx <- fixed(0.81723) ; label("Vascular reflection coefficient, leaky tissues, RTX (unitless)")   # S4 Step-1b sigma1,RTX=0.817 (CV 30.1%)
     sigma2_ineb <- fixed(0.91712) ; label("Vascular reflection coefficient, tight tissues, INEB (unitless)")   # S4 Step-1a sigma2,INEB=0.917 (CV 8.3%)
     sigma2_rtx <- fixed(1) ; label("Vascular reflection coefficient, tight tissues, RTX (unitless)")   # S4 Step-1b sigma2,RTX=1.00 (CV <0.1%)
-    sigmal <- fixed(0.2) ; label("Lymphatic capillary reflection coefficient (unitless)")   # Table S1/S3 (physiological/systems parameter)
+    sigma_l <- fixed(0.2) ; label("Lymphatic capillary reflection coefficient (unitless)")   # Table S1/S3 (physiological/systems parameter)
     smax_gcb_st <- fixed(38008) ; label("Maximum glucocorticoid stimulation of GCB transduction (unitless)")   # S4 Step-2c Smax,GCB,ST=3.80e4 (CV 27.4%)
     smax_mp <- fixed(0.01783) ; label("Maximum glucocorticoid stimulation of B-cell differentiation (unitless)")   # S4 Step-2a Smax,BM,ST=0.0178 (CV 5.0%)
     v_bone_marrow <- fixed(1.12192) ; label("Bone-marrow volume (L)")   # Table S1/S3; [Sender R et al, 2023]
@@ -402,8 +402,8 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     r_RTX_CL <- CL_RTX_BW*RTX_s
     r_Dist_s_to_ti_RTX <- (1-sigma1_rtx)*L1_BW*RTX_s
     r_Dist_s_to_le_RTX <- (1-sigma2_rtx)*L2_BW*RTX_s
-    r_Dist_ti_to_ly_RTX <- (1-sigmal)*L1_BW*RTX_ti
-    r_Dist_le_to_ly_RTX <- (1-sigmal)*L2_BW*RTX_le
+    r_Dist_ti_to_ly_RTX <- (1-sigma_l)*L1_BW*RTX_ti
+    r_Dist_le_to_ly_RTX <- (1-sigma_l)*L2_BW*RTX_le
     r_Dist_ly_to_s_RTX <- Ltot_BW*RTX_ly
     r_Synthesis_ProB <- kin_B*(1/AF_B)^(gam_b)
     r_Migration_Systemic_BM_PC <- ksb_PC*PC_s-kbs*PC_bm/kp_bone_marrow_plasma_cell*Vbm/Vsys
@@ -459,9 +459,9 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     r_INEB_CL <- CL_INEB_BW*INEB_s
     r_Dist_bm_to_s_INEB <- Qbm_BW*(INEB_s-INEB_bm/kp_bone_marrow)
     r_Dist_ly_to_s_INEB <- Ltot_BW*INEB_ly
-    r_Dist_ti_to_ly_INEB <- (1-sigmal)*L1_BW*INEB_ti
+    r_Dist_ti_to_ly_INEB <- (1-sigma_l)*L1_BW*INEB_ti
     r_Dist_s_to_ti_INEB <- (1-sigma1_ineb)*L1_BW*INEB_s
-    r_Dist_le_to_ly_INEB <- (1-sigmal)*L2_BW*INEB_le
+    r_Dist_le_to_ly_INEB <- (1-sigma_l)*L2_BW*INEB_le
     r_Dist_s_to_le_INEB <- (1-sigma2_ineb)*L2_BW*INEB_s
     r_INEB_CL_TMDD <- vmax_ineb*INEB_s/(kd_ineb+INEB_s) * BS_CD19/bsref_cd19
     r_Apop_PB_s <- ckap_P*PB_s*(1+kkillpc_ineb*INEB_s/(kc50pc_ineb+INEB_s))*(1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_pl)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_pl/kc50_mp)+1))

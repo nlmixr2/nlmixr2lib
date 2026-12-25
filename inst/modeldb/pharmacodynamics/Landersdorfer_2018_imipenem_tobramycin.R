@@ -124,9 +124,9 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     label("Mean generation time IPM-R/TOB-I subpop; population 2 (min)")  # Landersdorfer 2018 Table 1
 
     # Initial total inoculum and carrying capacity (log10 CFU/mL).
-    logcfu0   <- 7.29
+    log10_cfu0   <- 7.29
     label("Initial total inoculum (log10 CFU/mL)")  # Landersdorfer 2018 Table 1 (log CFU0)
-    logcfumax <- 10.1
+    log10_cfumax <- 10.1
     label("Maximum population size (log10 CFU/mL)")  # Landersdorfer 2018 Table 1 (logCFUmax)
 
     # =============================================================
@@ -229,7 +229,7 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # when this model was built -- see the vignette Assumptions and
     # deviations section.
     cfu_total <- bact_susceptible_susceptible1 + bact_susceptible_susceptible2 + bact_resistant_intermediate1 + bact_resistant_intermediate2 + bact_intermediate_resistant1 + bact_intermediate_resistant2
-    growth_attn <- 1 - cfu_total / (10 ^ logcfumax)
+    growth_attn <- 1 - cfu_total / (10 ^ log10_cfumax)
     k12_ss <- k12_ss_base * growth_attn
     k12_ri <- k12_ri_base * growth_attn
     k12_ir <- k12_ir_base * growth_attn
@@ -300,7 +300,7 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # naive "all in S1" initialisation would impose during the
     # first ~1/k21 ~= 1.2 min and would distort the very dense
     # early sampling of the HFIM.
-    total0 <- 10 ^ logcfu0
+    total0 <- 10 ^ log10_cfu0
     frac_ri <- 10 ^ log10_mut_ipm
     frac_ir <- 10 ^ log10_mut_tob
     frac_ss <- 1 - frac_ri - frac_ir

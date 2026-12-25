@@ -140,7 +140,7 @@ Mallick_2020_pyrethroids_pbpk <- function() {
 
     # --- Absorption, binding and restrictive-clearance parameters ---------
     k_uptake <- fixed(5) ; label("Oral uptake rate constant (1/h)") # Table 1S, KA
-    f_lymphatic <- fixed(0.086) ; label("Fraction of the oral dose absorbed via lymph, bypassing hepatic first pass (unitless)") # Table 1S, LYMPHSWTCH
+    flnode <- fixed(0.086) ; label("Fraction of the oral dose absorbed via lymph, bypassing hepatic first pass (unitless)") # Table 1S, LYMPHSWTCH
     fu_plasma <- fixed(0.1) ; label("Fraction unbound in plasma (unitless)") # Table 1S, FuPLS
     kmf <- fixed(5) ; label("Empirical free-concentration adjustment factor for restrictive clearance (unitless)") # Table 1S, KMF (fitted)
 
@@ -229,7 +229,7 @@ Mallick_2020_pyrethroids_pbpk <- function() {
     # 4. Mass-balance ODE system (Supplementary 4, Model Equations).
     # -------------------------------------------------------------------
     d/dt(gut_lumen) <- -k_uptake * gut_lumen
-    d/dt(a_gut) <- QLIVGI * (CPLSf - CGIf) + (1 - f_lymphatic) * avlbl_dose
+    d/dt(a_gut) <- QLIVGI * (CPLSf - CGIf) + (1 - flnode) * avlbl_dose
     d/dt(a_liver) <- QLIVH * CPLSf + QLIVGI * CGIf - QLIV * CLf - LRAM
     d/dt(a_metabolized) <- LRAM
     d/dt(a_fat_plasma) <- QFAT * (CPLSf - CVFf) + PAF * (CFf - CVFf)
@@ -239,7 +239,7 @@ Mallick_2020_pyrethroids_pbpk <- function() {
     d/dt(a_slowly_perfused) <- PASP * (CVSPf - CSPf)
     d/dt(a_brain_plasma) <- QBRN * (CPLSf - CVBf) + PAB * (CBf - CVBf)
     d/dt(a_brain) <- PAB * (CVBf - CBf)
-    d/dt(plasma) <- cardiac_output * (CV - CPLS) + f_lymphatic * avlbl_dose
+    d/dt(plasma) <- cardiac_output * (CV - CPLS) + flnode * avlbl_dose
 
     # -------------------------------------------------------------------
     # 5. Outputs (umol/L). Cc is plasma; Cbrain is the target-tissue

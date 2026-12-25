@@ -109,7 +109,7 @@ Every `ini()` value carries an in-file comment naming its source. Summary:
 | `v_plasma` (mL/kg) | 44.9 | 37.1 | Table 1 / Table 2 |
 | `vlymph` (mL/kg) | 89.7 | 74.3 | Table 1 / Table 2 |
 | `ltot` (mL/h/kg) | 3.51 | 1.73 | Table 1 / Table 2 |
-| `sigmal` | 0.2 | 0.2 | Methods Step I; control stream `SIGMAL` |
+| `sigma_l` | 0.2 | 0.2 | Methods Step I; control stream `SIGMAL` |
 | Tissue split 0.65/0.35 of ISF, 0.33/0.67 of lymph flow | -- | -- | Methods Step I; control stream `FrT`, `FrL`, `0.33*L`, `0.67*L` |
 | `d/dt(plasma)`, `d/dt(tight)`, `d/dt(leaky)`, `d/dt(lymph)` | -- | -- | Eqs 5-8; control stream `DADT(1)`-`DADT(4)` |
 | `d/dt(total_target)` | -- | -- | Eq 9; control stream `DADT(5)` |

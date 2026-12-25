@@ -155,7 +155,7 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     lkkill_max <- log(0.31 / 24); label("Maximum tumor kill rate kkill_max; N87+T-DM1 (1/h)")  # Table S2c N87+T-DM1: 0.31 /day = 0.01292 /h
     ltau      <- log(0.25 * 24); label("Kill transduction delay tau; N87+T-DM1 (h)")           # Table S2c: 0.25 day = 6 hour
     lkc50     <- log(485); label("Kill half-max concentration kc50; N87+T-DM1 (nM)")               # Table S2c: 485 nM
-    ln_hill    <- fixed(log(1)); label("Hill coefficient n_Hill - N87+T-DM1 (unitless)")                        # Table S2c: 1
+    lhill    <- fixed(log(1)); label("Hill coefficient n_Hill - N87+T-DM1 (unitless)")                        # Table S2c: 1
 
     ltdouble <- log(12.37 * 24); label("Exponential tumor doubling time t_double; N87 (h)")   # Table S2c: 12.37 day = 296.88 hour
     lklin    <- log(189.56 / 24); label("Linear tumor growth rate k_lin; N87 (mm^3/h)")        # Table S2c: 189.56 mm^3/day = 7.898 mm^3/h
@@ -216,7 +216,7 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     kkill_max <- exp(lkkill_max)
     tau_kill <- exp(ltau)
     kc50     <- exp(lkc50)
-    nHill    <- exp(ln_hill)
+    nHill    <- exp(lhill)
     tdouble  <- exp(ltdouble)
     klin_h   <- exp(lklin)      # mm^3/h
 

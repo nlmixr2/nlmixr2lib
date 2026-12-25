@@ -76,7 +76,7 @@ is the model-development supplement.
 | `lvc_tic`, `lq_tic`, `lvp_tic`, `lclint_liver_tic` | 50.3, 26.3, 191, 1505 | Table 2, ticlopidine block |
 | `clint_gut_tic` | 0 (fixed) | Table 2 `CL INT,GW,TIC = 0 (FIXED)`; S3 `$THETA 20 = 0 FIX` |
 | `fu`, `fu_snk`, `fu_tic` | 0.70, 0.50, 0.02 | Table 1 |
-| `bpr`, `bp_snk`, `bp_tic` | 0.50, 1, 1 | Table 1 `BP RATIO` |
+| `bpr`, `bpr_snk`, `bpr_tic` | 0.50, 1, 1 | Table 1 `BP RATIO` |
 | `fu_gut`, `fu_gut_snk`, `fu_gut_tic` | 1, 1, 1 | Table 1 |
 | `qh_coef`, `e_wt_qh` | 3.75, 0.75 | Table 1 `Q H = 3.75 * WTKG^0.75` |
 | `fq_portal`, `f_hepatic_artery_hepatic_flow`, `fq_intestinal`, `fq_mucosal`, `fq_villous` | 0.75, 0.25, 0.40, 0.80, 0.60 | Table 1 |

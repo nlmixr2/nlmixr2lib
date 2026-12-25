@@ -58,7 +58,7 @@ Every `ini()` value carries an in-file comment naming its table and page in
 | `lvmax` (Vmax/F) | 0.0467 mg/h | Table I, page 5 |
 | `lkm` (Km) | 2.05 ng/mL | Table I, page 5 |
 | `lcl_anc` (CL/F, ANC-dependent) | 2.80 (printed unit '10^6 cells L/h'; divided by 1000 in `model()`) | Table I, page 5 |
-| `lbase` (BASE) | 2.70 10^9 cells/L | Table I, page 5 |
+| `lrbase` (BASE) | 2.70 10^9 cells/L | Table I, page 5 |
 | `lthalf` (neutrophil T1/2) | 7 h (fixed) | Table I, page 5; Results page 3 |
 | `lmmt` (MMT) | 120 h (fixed) | Table I, page 5; Results page 3 |
 | `lec50` (EC50) | 9.24 ng/mL | Table I, page 5 |
@@ -154,7 +154,7 @@ times the EC50 of 9 ng/mL (Discussion page 9). The typical subject reproduces
 each of these.
 
 ```{r typical-checks}
-base_anc <- exp(ui$theta[["lbase"]])
+base_anc <- exp(ui$theta[["lrbase"]])
 stopifnot(
   # Saturable route dominates; ANC route below about half even at its peak.
   amt_anc / (amt_anc + amt_mm) < 0.5,

@@ -314,7 +314,7 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     # Body physiology -- Table S2, the standard 70 kg adult of
     # Davies & Morris 1993.
     # ---------------------------------------------------------------
-    ht <- fixed(0.44)
+    hct <- fixed(0.44)
     label("Haematocrit (fraction)") # Table S2: Ht 0.44
     v_blood <- fixed(5.20)
     label("Blood volume (L)") # Table S2: Vblood 5.20 L
@@ -746,41 +746,41 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     km_oct2_met <- km_oct2_um_met * mw_met
     vmax_oct2_met <- ps_oct2_met * km_oct2_met
 
-    qh_p_met <- q_liver * (1 - ht)
-    qh_e_met <- q_liver * ht
-    qmuscle_p_met <- q_muscle * (1 - ht)
-    qmuscle_e_met <- q_muscle * ht
-    qskin_p_met <- q_skin * (1 - ht)
-    qskin_e_met <- q_skin * ht
-    qadipose_p_met <- q_adipose * (1 - ht)
-    qadipose_e_met <- q_adipose * ht
-    qr_p_met <- q_kidney * (1 - ht)
-    qr_e_met <- q_kidney * ht
-    qr1_p_met <- qr1 * (1 - ht)
-    qr1_e_met <- qr1 * ht
-    qr2_p_met <- qr2 * (1 - ht)
-    qr2_e_met <- qr2 * ht
-    qr3_p_met <- qr3 * (1 - ht)
-    qr3_e_met <- qr3 * ht
-    qr4_p_met <- qr4 * (1 - ht)
-    qr4_e_met <- qr4 * ht
-    qr5_p_met <- qr5 * (1 - ht)
-    qr5_e_met <- qr5 * ht
-    qr6_p_met <- qr6 * (1 - ht)
-    qr6_e_met <- qr6 * ht
+    qh_p_met <- q_liver * (1 - hct)
+    qh_e_met <- q_liver * hct
+    qmuscle_p_met <- q_muscle * (1 - hct)
+    qmuscle_e_met <- q_muscle * hct
+    qskin_p_met <- q_skin * (1 - hct)
+    qskin_e_met <- q_skin * hct
+    qadipose_p_met <- q_adipose * (1 - hct)
+    qadipose_e_met <- q_adipose * hct
+    qr_p_met <- q_kidney * (1 - hct)
+    qr_e_met <- q_kidney * hct
+    qr1_p_met <- qr1 * (1 - hct)
+    qr1_e_met <- qr1 * hct
+    qr2_p_met <- qr2 * (1 - hct)
+    qr2_e_met <- qr2 * hct
+    qr3_p_met <- qr3 * (1 - hct)
+    qr3_e_met <- qr3 * hct
+    qr4_p_met <- qr4 * (1 - hct)
+    qr4_e_met <- qr4 * hct
+    qr5_p_met <- qr5 * (1 - hct)
+    qr5_e_met <- qr5 * hct
+    qr6_p_met <- qr6 * (1 - hct)
+    qr6_e_met <- qr6 * hct
 
-    v_plasma_met <- (1 - ht) * v_blood
-    v_rbc_met <- ht * v_blood
-    v_eh_p_met <- (1 - ht) * v_liver_extracellular
-    v_eh_e_met <- ht * v_liver_extracellular
-    v_muscle_p_met <- (1 - ht) * (0.026 + 0.12) * v_muscle + 0.854 * v_muscle
-    v_muscle_e_met <- ht * (0.026 + 0.12) * v_muscle
-    v_skin_p_met <- (1 - ht) * (0.019 + 0.302) * v_skin + 0.679 * v_skin
-    v_skin_e_met <- ht * (0.019 + 0.302) * v_skin
-    v_adipose_p_met <- (1 - ht) * (0.01 + 0.135) * v_adipose + 0.855 * v_adipose
-    v_adipose_e_met <- ht * (0.01 + 0.135) * v_adipose
-    vr_p_met <- 0.30 * (1 - ht) * v_kidney
-    vr_e_met <- 0.30 * ht * v_kidney
+    v_plasma_met <- (1 - hct) * v_blood
+    v_rbc_met <- hct * v_blood
+    v_eh_p_met <- (1 - hct) * v_liver_extracellular
+    v_eh_e_met <- hct * v_liver_extracellular
+    v_muscle_p_met <- (1 - hct) * (0.026 + 0.12) * v_muscle + 0.854 * v_muscle
+    v_muscle_e_met <- hct * (0.026 + 0.12) * v_muscle
+    v_skin_p_met <- (1 - hct) * (0.019 + 0.302) * v_skin + 0.679 * v_skin
+    v_skin_e_met <- hct * (0.019 + 0.302) * v_skin
+    v_adipose_p_met <- (1 - hct) * (0.01 + 0.135) * v_adipose + 0.855 * v_adipose
+    v_adipose_e_met <- hct * (0.01 + 0.135) * v_adipose
+    vr_p_met <- 0.30 * (1 - hct) * v_kidney
+    vr_e_met <- 0.30 * hct * v_kidney
     vr_cell_met <- 0.24 * v_kidney
     vr_u_met <- 0.46 * v_kidney
     v_glom_p_met <- 5 / 129 * vr_p_met
@@ -963,7 +963,7 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     #     cimetidine in plasma, the perpetrator exposure driving the
     #     inhibition.
     Cc <- c_plasma_met
-    Cb <- (1 - ht) * c_plasma_met + ht * c_rbc_met
+    Cb <- (1 - hct) * c_plasma_met + hct * c_rbc_met
     Ccim <- c_blood_cim / rb_cim
     Cc ~ prop(propSd)
   })

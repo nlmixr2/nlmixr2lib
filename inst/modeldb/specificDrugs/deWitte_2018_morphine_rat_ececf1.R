@@ -141,7 +141,7 @@ deWitte_2018_morphine_rat_ececf1 <- function() {
     e_conmed_elacridar_emax <- log(43.2 / 24.9); label("Log-ratio of Emax with GF120918 to Emax without (unitless)") # Table 7: Emax-Pgp = 43.2 uV (CV 15%)
     lec50 <- log(182); label("Effect-compartment concentration giving half-maximal effect, EC50 (nM)") # Table 7: EC50 = 182 nM (CV 26%)
     lhill <- log(2.02); label("Hill coefficient, NH (unitless)") # Table 7: NH = 2.02 (CV 43%)
-    drift <- -0.0373; label("Linear change of the EEG amplitude per minute of experiment time, slope (uV/min)") # Table 7: slope = -0.0373 uV/min (CV 19%)
+    slope_time <- -0.0373; label("Linear change of the EEG amplitude per minute of experiment time, slope (uV/min)") # Table 7: slope = -0.0373 uV/min (CV 19%)
 
     # ------------------------------------------------------------------
     # Inter-animal variability, log-normal (paper eqs 1-2); the table rows
@@ -214,7 +214,7 @@ deWitte_2018_morphine_rat_ececf1 <- function() {
     ec50 <- exp(lec50)
     hill <- exp(lhill)
     cdrv <- max(effect, 0)
-    eeg <- e0 + drift * t + emax * cdrv^hill / (ec50^hill + cdrv^hill)
+    eeg <- e0 + slope_time * t + emax * cdrv^hill / (ec50^hill + cdrv^hill)
 
     Cc ~ prop(propSd)
     Cbrain_ecf ~ prop(propSd_Cbrain_ecf)

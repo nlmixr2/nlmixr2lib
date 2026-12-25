@@ -208,7 +208,7 @@ Poels_2025_elranatamab_qsp <- function() {
     psi_switch  <- fixed(20);         label("Exponential-to-linear growth switch exponent (unitless)")  # Suppl Table 3 Sect 2.2: psi, fixed from literature [9] (Simeoni 2004)
     lalpha_kill <- log(0.02);         label("Maximum trimer-driven myeloma kill rate (1/h)")        # Suppl Table 3 Sect 2.2: alpha_kill, calibrated with clinical data
     lkm_kill    <- log(4.25e-4);      label("Trimer:myeloma-cell ratio at half-maximum kill (pM/(cells/uL))")  # Suppl Table 3 Sect 2.2: km, estimated with clinical data and literature
-    ln_kill     <- log(0.8);          label("Hill coefficient of the trimer-driven kill term (unitless)")  # Suppl Table 3 Sect 2.2: n_kill, calibrated with clinical data
+    lhill_kill     <- log(0.8);          label("Hill coefficient of the trimer-driven kill term (unitless)")  # Suppl Table 3 Sect 2.2: n_kill, calibrated with clinical data
     ltau_mm     <- log(24);           label("Transit time through the myeloma-cell death chain (h)")  # Suppl Table 3 Sect 2.2: tau_M [tau TA], calibrated with clinical data and literature
     lmm_max     <- log(3e6);          label("Maximum myeloma-cell burden in bone marrow (cells/uL)")  # Suppl Table 3 Sect 2.2: MM_max, estimated with clinical data
     lalpha_resis <- log(0.5);         label("Maximum multiplicative increase in half-maximal kill from resistance (unitless)")  # Suppl Table 3 Sect 2.2: alpha_resis, calibrated with clinical data
@@ -233,8 +233,8 @@ Poels_2025_elranatamab_qsp <- function() {
     imax_tc          <- fixed(1);  label("Maximum inhibition of T-cell egress from bone marrow (fraction)")  # Suppl Table 3 Sect 2.3: Imax_TC, estimated (value at the bound)
     lksat_tc         <- log(150);  label("Cytokine concentration at 50% of maximum T-cell egress inhibition (pg/mL)")  # Suppl Table 3 Sect 2.3: K1, estimated
     lksat_trimer_tc  <- log(0.02); label("Trimer concentration at 50% of maximum T-cell egress inhibition (pM)")  # Suppl Table 3 Sect 2.3: K2, estimated
-    ln_cytokine_tc   <- log(2);    label("Hill coefficient of the cytokine arm of T-cell egress inhibition (unitless)")  # Suppl Table 3 Sect 2.3: n_cyt, estimated
-    ln_trimer_tc     <- log(1.5);  label("Hill coefficient of the trimer arm of T-cell egress inhibition (unitless)")  # Suppl Table 3 Sect 2.3: n_tri, estimated
+    lhill_cytokine_tc   <- log(2);    label("Hill coefficient of the cytokine arm of T-cell egress inhibition (unitless)")  # Suppl Table 3 Sect 2.3: n_cyt, estimated
+    lhill_trimer_tc     <- log(1.5);  label("Hill coefficient of the trimer arm of T-cell egress inhibition (unitless)")  # Suppl Table 3 Sect 2.3: n_tri, estimated
 
     # --- Numerical guards ------------------------------------------------
     # Supplementary Sect 1.2.2 introduces epsilon as "a small value introduced
@@ -299,7 +299,7 @@ Poels_2025_elranatamab_qsp <- function() {
     kg1         <- exp(lkg1)
     alpha_kill  <- exp(lalpha_kill)
     km_kill     <- exp(lkm_kill)
-    n_kill      <- exp(ln_kill)
+    hill_kill      <- exp(lhill_kill)
     tau_mm      <- exp(ltau_mm)
     mm_max      <- exp(lmm_max)
     alpha_resis <- exp(lalpha_resis)
@@ -310,8 +310,8 @@ Poels_2025_elranatamab_qsp <- function() {
 
     ksat_tc        <- exp(lksat_tc)
     ksat_trimer_tc <- exp(lksat_trimer_tc)
-    n_cytokine_tc  <- exp(ln_cytokine_tc)
-    n_trimer_tc    <- exp(ln_trimer_tc)
+    hill_cytokine_tc  <- exp(lhill_cytokine_tc)
+    hill_trimer_tc    <- exp(lhill_trimer_tc)
 
     sbcma0_central <- exp(lsbcma0_central)
     tcell0_central <- exp(ltcell0_central)
@@ -370,8 +370,8 @@ Poels_2025_elranatamab_qsp <- function() {
 
     trimer_pos   <- max(trimer, 0)
     trimer_ratio <- trimer_pos / (eps_kill + cycling_cells)
-    kmkill_rate  <- alpha_kill * trimer_ratio^n_kill /
-      (km_kill_t^n_kill + trimer_ratio^n_kill)
+    kmkill_rate  <- alpha_kill * trimer_ratio^hill_kill /
+      (km_kill_t^hill_kill + trimer_ratio^hill_kill)
 
     # =================================================================
     # 7. Cytokine release and T-cell retention (Suppl Eqs 29, 38)
@@ -382,8 +382,8 @@ Poels_2025_elranatamab_qsp <- function() {
     cauc_pos    <- max(cauc, 0)
 
     t_inh <- imax_tc *
-      (cyt_bar_pos^n_cytokine_tc / (ksat_tc^n_cytokine_tc + cyt_bar_pos^n_cytokine_tc)) *
-      (trimer_pos^n_trimer_tc / (ksat_trimer_tc^n_trimer_tc + trimer_pos^n_trimer_tc))   # Suppl Eq 29
+      (cyt_bar_pos^hill_cytokine_tc / (ksat_tc^hill_cytokine_tc + cyt_bar_pos^hill_cytokine_tc)) *
+      (trimer_pos^hill_trimer_tc / (ksat_trimer_tc^hill_trimer_tc + trimer_pos^hill_trimer_tc))   # Suppl Eq 29
 
     # Imax * C^n / (IC50^n + C^n) divided through by C^n: cauc keeps growing
     # over repeated cycles, and C^n overflows to Inf (Inf / Inf = NaN) once

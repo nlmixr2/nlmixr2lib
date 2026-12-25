@@ -756,7 +756,7 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     q_tumor <- fixed(0.0035); label("Tumour blood flow per gram of tumour Q (mL/g/s)") # Table S1 'Q' = 0.0035 mL/g/s, Fixed
     sigma_tight <- fixed(0.95); label("Tight-tissue vascular reflection coefficient Zt (unitless)") # Table S1 'Zt' = 0.95
     sigma_leaky <- fixed(0.90); label("Leaky-tissue vascular reflection coefficient Zl (unitless)") # Table S1 'Zl' = 0.90
-    sigma_lymph <- fixed(0.20); label("Lymphatic reflection coefficient Zlm (unitless)") # Table S1 'Zlm' = 0.20
+    sigma_l <- fixed(0.20); label("Lymphatic reflection coefficient Zlm (unitless)") # Table S1 'Zlm' = 0.20
     v_plasma <- fixed(3.126); label("Plasma volume (L)") # SBML compartment 'Plasma' = 3.126 L
     vtight <- fixed(58.566); label("Tight-tissue volume (L)") # SBML compartment 'Tight' = 58.566 L
     vleaky <- fixed(8.926); label("Leaky-tissue volume (L)") # SBML compartment 'Leaky' = 8.926 L
@@ -847,9 +847,9 @@ Weddell_2021_trastuzumabEmtansine_qsp <- function() {
     d/dt(central) <- -(1 - sigma_leaky) * ql * c_plasma + (ql - qllm) * c_leaky -
       (1 - sigma_tight) * qt * c_plasma + (qt - qtlm) * c_tight + qlm * c_lymph -
       qtm * c_plasma + (qtm - qtmlm) * c_vtumor - vmax * c_plasma / (km + c_plasma)
-    d/dt(tight) <- (1 - sigma_tight) * qt * c_plasma - (1 - sigma_lymph) * qtlm * c_tight - (qt - qtlm) * c_tight
-    d/dt(leaky) <- (1 - sigma_leaky) * ql * c_plasma - (1 - sigma_lymph) * qllm * c_leaky - (ql - qllm) * c_leaky
-    d/dt(lymph) <- (1 - sigma_lymph) * (qtlm * c_tight + qllm * c_leaky) - qlm * c_lymph
+    d/dt(tight) <- (1 - sigma_tight) * qt * c_plasma - (1 - sigma_l) * qtlm * c_tight - (qt - qtlm) * c_tight
+    d/dt(leaky) <- (1 - sigma_leaky) * ql * c_plasma - (1 - sigma_l) * qllm * c_leaky - (ql - qllm) * c_leaky
+    d/dt(lymph) <- (1 - sigma_l) * (qtlm * c_tight + qllm * c_leaky) - qlm * c_lymph
     # Capillary permeation (Eq S1 as coded): flux into the boundary species,
     # which then feeds radial point 1 without being depleted by it.
     d/dt(vp_tumor) <- qtm * c_plasma - (qtm - qtmlm) * c_vtumor - kperm * (c_vtumor - adc_free_slab1 / eps) * vtv

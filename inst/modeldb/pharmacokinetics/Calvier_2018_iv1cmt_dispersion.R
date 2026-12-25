@@ -97,7 +97,7 @@ Calvier_2018_iv1cmt_dispersion <- function() {
     fu <- fixed(1); label("Fraction unbound in plasma of drug A (unitless)") # Table I Theta fu 1 Fixed; Supp. material 2 FuA <- 1
     fu_drugb <- fixed(1); label("Fraction unbound in plasma of drug B (unitless)") # Table I Theta fu 1 Fixed; Supp. material 2 FuB <- 1
     bpr <- fixed(1); label("Blood-to-plasma ratio B:P of drug A (unitless)") # Table I Theta B:P 1 Fixed; Supp. material 2 BPA <- 1
-    bp_drugb <- fixed(1); label("Blood-to-plasma ratio B:P of drug B (unitless)") # Table I Theta B:P 1 Fixed; Supp. material 2 BPB <- 1
+    bpr_drugb <- fixed(1); label("Blood-to-plasma ratio B:P of drug B (unitless)") # Table I Theta B:P 1 Fixed; Supp. material 2 BPB <- 1
     lvc <- fixed(log(4)); label("Volume of distribution of drug A, VA (L)") # Table I Theta VA 4 L; Supp. material 3 beta VA = 4
     lvc_drugb <- fixed(log(4)); label("Volume of distribution of drug B, VB (L)") # Table I Theta VB 4 L; Supp. material 3 beta VB = 4
 
@@ -129,11 +129,11 @@ Calvier_2018_iv1cmt_dispersion <- function() {
     eh <- 1 - fh
     cl <- q_liver * eh * bpr
 
-    rn_drugb <- (fu_drugb / bp_drugb) * clint_drugb / q_liver
+    rn_drugb <- (fu_drugb / bpr_drugb) * clint_drugb / q_liver
     a_disp_drugb <- sqrt(1 + 4 * rn_drugb * dn)
     fh_drugb <- 4 * a_disp_drugb / ((1 + a_disp_drugb)^2 * exp((a_disp_drugb - 1) / (2 * dn)) - (1 - a_disp_drugb)^2 * exp(-(a_disp_drugb + 1) / (2 * dn)))
     eh_drugb <- 1 - fh_drugb
-    cl_drugb <- q_liver * eh_drugb * bp_drugb
+    cl_drugb <- q_liver * eh_drugb * bpr_drugb
 
     kel <- cl / vc
     kel_drugb <- cl_drugb / vc_drugb

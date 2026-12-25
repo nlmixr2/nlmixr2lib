@@ -578,7 +578,7 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     # 2. Literature-fixed kinetic, recycling, and bilirubin-pathway constants
     #    (Table S5 and DataSheet2.xlsx Sheet 'Parameters').
     # ========================================================================
-    sigma_i <- fixed(0.2) ; label("Interstitial lymphatic reflection coefficient (unitless)")    # Table S5 Sigma_i, DataSheet2.xlsx sigma_i (Shah and Betts 2012)
+    sigma_l <- fixed(0.2) ; label("Interstitial lymphatic reflection coefficient (unitless)")    # Table S5 Sigma_i, DataSheet2.xlsx sigma_i (Shah and Betts 2012)
     kdeg_mrna_other <- fixed(0.0385) ; label("Escaped mRNA degradation rate in non-hepatocyte/non-venous cells (1/h)") # DataSheet2.xlsx kdeg_mRNA_Lung/Arterial/PO/OO/Kupffer/LN
     kdeg_endop <- fixed(1.6486) ; label("Endosomal degradation rate constant of recycled LNPp (1/h)") # DataSheet2.xlsx kdeg_Endop
     kdeg_lnpp_sys <- fixed(0) ; label("Systemic vascular degradation rate constant of recycled LNPp (1/h)") # DataSheet2.xlsx kdeg_LNPp_sys
@@ -730,16 +730,16 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
 
     # Intact LNP vascular convective and lymphatic flows (R12-R25)
     r12 <- q_lung * c_lnp_venous
-    r13 <- l_lung * (1 - sigma_i) * c_lnp_lung_isf
+    r13 <- l_lung * (1 - sigma_l) * c_lnp_lung_isf
     r14 <- (q_lung - l_lung) * c_lnp_lung_vas
     r15 <- q_po * c_lnp_arterial
-    r16 <- l_po * (1 - sigma_i) * c_lnp_po_isf
+    r16 <- l_po * (1 - sigma_l) * c_lnp_po_isf
     r17 <- q_liver * c_lnp_arterial
-    r18 <- l_liver * (1 - sigma_i) * c_lnp_liver_isf
+    r18 <- l_liver * (1 - sigma_l) * c_lnp_liver_isf
     r19 <- (q_po - l_po) * c_lnp_po_vas
     r20 <- (q_liver - l_liver + q_po - l_po) * c_lnp_liver_vas
     r21 <- q_oo * c_lnp_arterial
-    r22 <- l_oo * (1 - sigma_i) * c_lnp_oo_isf
+    r22 <- l_oo * (1 - sigma_l) * c_lnp_oo_isf
     r23 <- (q_oo - l_oo) * c_lnp_oo_vas
     r24 <- kup * v_ln_mac * c_lnp_ln
     r25 <- l_ln * c_lnp_ln
@@ -822,7 +822,7 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     r93 <- kescape * lnpp_po_mac
     r95 <- kupp * v_oo_mac * c_lnpp_oo_isf
     r96 <- kescape * lnpp_oo_mac
-    r97 <- l_liver * (1 - sigma_i) * c_lnpp_liver_isf
+    r97 <- l_liver * (1 - sigma_l) * c_lnpp_liver_isf
     r98 <- l_ln * c_lnpp_ln
     r99 <- q_lung * c_lnpp_venous
     r100 <- jinp * c_lnpp_lung_vas
@@ -838,9 +838,9 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     r111 <- jinp * c_lnpp_oo_vas
     r112 <- q_oo * c_lnpp_arterial
     r113 <- (q_oo - l_oo) * c_lnpp_oo_vas
-    r114 <- l_po * (1 - sigma_i) * c_lnpp_po_isf
-    r115 <- l_oo * (1 - sigma_i) * c_lnpp_oo_isf
-    r116 <- l_lung * (1 - sigma_i) * c_lnpp_lung_isf
+    r114 <- l_po * (1 - sigma_l) * c_lnpp_po_isf
+    r115 <- l_oo * (1 - sigma_l) * c_lnpp_oo_isf
+    r116 <- l_lung * (1 - sigma_l) * c_lnpp_lung_isf
     r117 <- jinp * c_lnpp_po_vas
     r118 <- kdeg_endop * lnpp_hep
     r119 <- kdeg_endop * lnpp_venous_mac

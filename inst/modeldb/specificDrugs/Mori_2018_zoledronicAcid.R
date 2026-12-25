@@ -154,7 +154,7 @@ Mori_2018_zoledronicAcid <- function() {
 
     # Sigmoidal inhibition of marker synthesis by KD * A
     lhill  <- log(4.583e-1); label("Hill coefficient Gamma (unitless)")                                  # Mori 2018 Table 2: Gamma = 4.583e-1 (SE 2.626e-3)
-    lekd50 <- log(5.776e-3); label("Drug-effect signal at half-maximum inhibition EKD50; KD * A units (mg/day)")  # Mori 2018 Table 2: EKD50 = 5.776e-3 mg/day (SE 3.800e-5)
+    ledk50 <- log(5.776e-3); label("Drug-effect signal at half-maximum inhibition EKD50; KD * A units (mg/day)")  # Mori 2018 Table 2: EKD50 = 5.776e-3 mg/day (SE 3.800e-5)
 
     # Marker indirect-response turnover (Kin computed from baseline; Kout estimated)
     lkout <- log(4.584e-1); label("TRACP-5b first-order elimination rate Kout (1/day)")                  # Mori 2018 Table 2: Kout = 4.584e-1 /day (SE 3.592e-3)
@@ -174,7 +174,7 @@ Mori_2018_zoledronicAcid <- function() {
     # Centred on TRACP5B_BL_REF = 400 mU/dL (cohort reference; see Errata).
     # Scale covariate is significant ONLY in the active arm (ON_TREATMENT = 1).
     # ---------------------------------------------------------------
-    e_tracp5b_bl_ekd50 <- -1.534; label("Power exponent for TRACP5B_BL on EKD50 (unitless)")  # Mori 2018 Table 2: TRACP-5b baseline effect on EKD50 = -1.534 (SE 1.699e-2)
+    e_tracp5b_bl_edk50 <- -1.534; label("Power exponent for TRACP5B_BL on EKD50 (unitless)")  # Mori 2018 Table 2: TRACP-5b baseline effect on EKD50 = -1.534 (SE 1.699e-2)
     e_tracp5b_bl_slope <- -1.350; label("Power exponent for TRACP5B_BL on Slope (unitless)")  # Mori 2018 Table 2: TRACP-5b baseline effect on Slope = -1.350 (SE 2.093e-2)
     e_tracp5b_bl_t50   <- -1.319; label("Power exponent for TRACP5B_BL on T50 (unitless)")    # Mori 2018 Table 2: TRACP-5b baseline effect on T50 = -1.319 (SE 2.974e-2)
     e_tracp5b_bl_scale <- -1.112; label("Power exponent for TRACP5B_BL on Scale; active arm only, gated by ON_TREATMENT (unitless)")  # Mori 2018 Table 2: TRACP-5b baseline effect on Scale (ZOL arm only) = -1.112 (SE 2.635e-1)
@@ -187,7 +187,7 @@ Mori_2018_zoledronicAcid <- function() {
     # with the off-diagonals shown in Table 2; EKD50, Ke0 and Scale etas
     # are reported as independent diagonal entries.
     # ---------------------------------------------------------------
-    etalekd50 ~ 2.255e-1                                                  # Mori 2018 Table 2: omega^2(EKD50) = 2.255e-1 (SE 4.892e-3)
+    etaledk50 ~ 2.255e-1                                                  # Mori 2018 Table 2: omega^2(EKD50) = 2.255e-1 (SE 4.892e-3)
 
     # Emax + Slope + T50 block (Mori 2018 Table 2 IIV block):
     #   row 1: omega^2(Emax)   = 8.584e-2 (SE 2.655e-3)
@@ -247,7 +247,7 @@ Mori_2018_zoledronicAcid <- function() {
 
     kd    <- exp(lkel)
     hill  <- exp(lhill)
-    ekd50 <- exp(lekd50 + etalekd50 + e_tracp5b_bl_ekd50 * log_cov_ratio)
+    edk50 <- exp(ledk50 + etaledk50 + e_tracp5b_bl_edk50 * log_cov_ratio)
     kout  <- exp(lkout)
     slope_dp  <- exp(lslope_dp + etalslope_dp + e_tracp5b_bl_slope * log_cov_ratio)
     emax_dp_i <- emax_dp + etaemax_dp
@@ -278,7 +278,7 @@ Mori_2018_zoledronicAcid <- function() {
     # Equal to 1 when signal = 0 (no drug, full Kin); approaches 0 as
     # signal grows. Multiplies the zero-order synthesis term.
     # ---------------------------------------------------------------
-    inh_factor <- 1 - drug_signal^hill / (ekd50^hill + drug_signal^hill)
+    inh_factor <- 1 - drug_signal^hill / (edk50^hill + drug_signal^hill)
 
     # ---------------------------------------------------------------
     # Bone-resorption marker (TRACP-5b) compartment.

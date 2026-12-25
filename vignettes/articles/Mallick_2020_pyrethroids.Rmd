@@ -55,7 +55,7 @@ compartments; fat, brain and slowly-perfused tissues are **diffusion-limited**,
 each split into a vascular plasma sub-compartment and a tissue sub-compartment
 coupled by a permeability-area product scaled to tissue-weight$^{0.75}$. Oral
 dose enters a gut-lumen depot and is absorbed first order; a lymphatic fraction
-(`f_lymphatic` = 0.086) bypasses hepatic first pass straight into plasma, while
+(`flnode` = 0.086) bypasses hepatic first pass straight into plasma, while
 the remainder enters the GI portal path to the liver. Hepatic elimination is
 first-order **restrictive** clearance,
 
@@ -100,7 +100,7 @@ Every model equation is from Supplementary 4 (the deposited R code); every
 | Partition coefficients `pc_fat`, `pc_brain`, `pc_slowly_perfused` | Suppl 2, Table 1S (PFAT, PBRN, PSP) |
 | Liver/GI/RP partition (from `kmf`) | Suppl 2, Table 1S footnote (scaled PLIV) |
 | Permeability coefficients `pa_*_coef` | Suppl 2, Table 1S (PAFC, PABC, PASPC) |
-| `k_uptake`, `f_lymphatic`, `fu_plasma`, `kmf` | Suppl 2, Table 1S (KA, LYMPHSWTCH, FuPLS, KMF) |
+| `k_uptake`, `flnode`, `fu_plasma`, `kmf` | Suppl 2, Table 1S (KA, LYMPHSWTCH, FuPLS, KMF) |
 | `clint_liver` (deltamethrin, per age) | Suppl 3, "Final clearance results" |
 | Validation targets (hepatic CL, QLIV) | Main text, Table 2 |
 | Brain $C_\max$ cross-age ratios | Abstract; Figure 7 |
@@ -145,7 +145,7 @@ const <- c(
   fq_liver_arterial = 0.05, f_vascular_tissue = 0.05,
   pc_fat = 68.7, pc_brain = 0.44, pc_slowly_perfused = 3.94,
   pa_fat_coef = 1.5, pa_brain_coef = 0.095, pa_slowly_perfused_coef = 0.05,
-  k_uptake = 5, f_lymphatic = 0.086, fu_plasma = 0.1, kmf = 5
+  k_uptake = 5, flnode = 0.086, fu_plasma = 0.1, kmf = 5
 )
 knitr::kable(phys, digits = 4, caption = "Table 1S physiology at the six tabulated ages (male).")
 ```

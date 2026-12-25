@@ -124,11 +124,11 @@ Appendix. The observed BPN plasma concentration range across the study was
 ```{r source-trace-drugliking}
 tibble::tribble(
   ~Parameter, ~Value, ~Source,
-  "lbase", "log(45.3) VAS units", "Table 1, drug liking block (RSE 2.40%)",
+  "lrbase", "log(45.3) VAS units", "Table 1, drug liking block (RSE 2.40%)",
   "lic50", "log(0.075) ng/mL", "Table 1, drug liking block (RSE 30.4%)",
   "imax", "1 (FIX)", "Table 1, drug liking block: Imax 1.00 (FIX)",
   "hill", "1 (FIX)", "Results, Model development: 'Imax and gamma were fixed to 1'",
-  "etalbase", "0.106^2", "Table 1: IIV Baseline SD 0.106 (RSE 19.8%, shrinkage 11.6%)",
+  "etalrbase", "0.106^2", "Table 1: IIV Baseline SD 0.106 (RSE 19.8%, shrinkage 11.6%)",
   "etalic50", "1.90^2", "Table 1: IIV IC50 SD 1.90 (RSE 10.3%, shrinkage 13.3%)",
   "addSd", "0.744", "Table 1: Additive RUV (logit scale) 0.744 (RSE 8.62%)",
   "Structure", "VAS = BASE * (1 - Imax * Cp^g / (IC50^g + Cp^g))", "Methods, Model development",
@@ -375,7 +375,7 @@ sd_log <- function(rse) sqrt(log(1 + rse^2))
 # depend only on this chunk.
 set.seed(20240501)
 
-base_draw <- exp(est("lbase") + rnorm(n_draw, 0, sd_log(0.0240)))
+base_draw <- exp(est("lrbase") + rnorm(n_draw, 0, sd_log(0.0240)))
 ic50_draw <- exp(est("lic50") + rnorm(n_draw, 0, sd_log(0.304)))
 
 # The uncertainty band is evaluated in closed form rather than by solving one
@@ -422,7 +422,7 @@ fig4 <- dplyr::left_join(typ, unc, by = "CP_BPN_NGML")
 # multi-row `params` problem described above.
 stopifnot(isTRUE(all.equal(
   fig4$typical,
-  vas_curve(fig4$CP_BPN_NGML, exp(est("lbase")), exp(est("lic50"))),
+  vas_curve(fig4$CP_BPN_NGML, exp(est("lrbase")), exp(est("lic50"))),
   tolerance = 1e-8
 )))
 

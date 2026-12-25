@@ -120,8 +120,8 @@ Assumptions and deviations section.
 
 | Parameter (paper symbol) | File name | Value | Units | Source |
 |--------------------------|-----------|------:|-------|--------|
-| Log CFU0 (experiment 1)  | `logcfu0`         | 4.93     | log10 CFU/thigh | Table 1 |
-| Log CFUmax               | `logcfumax`       | 8.00     | log10 CFU/thigh | Table 1 |
+| Log CFU0 (experiment 1)  | `log10_cfu0`         | 4.93     | log10 CFU/thigh | Table 1 |
+| Log CFUmax               | `log10_cfumax`       | 8.00     | log10 CFU/thigh | Table 1 |
 | k21 (FIXED)              | `lk21`            | 50       | 1/h             | Table 1 |
 | 1/k12 (shared SR and IR) | `mgt`             | 142      | min             | Table 1 (k12,SR^-1 = k12,IR^-1) |
 | Log MUT,IPM              | `log10_mut_ipm`   | -3.09    | log10 fraction  | Table 1 |
@@ -315,7 +315,7 @@ knitr::kable(
 # Key qualitative checks
 
 **Growth control (no drug).** The no-drug trajectory must climb from
-`10^logcfu0 = 4.93` toward the asymptote `logcfumax = 8.00 log10 CFU/thigh`.
+`10^log10_cfu0 = 4.93` toward the asymptote `log10_cfumax = 8.00 log10 CFU/thigh`.
 
 ```{r check-gc}
 gc <- exp1_sim |>
@@ -407,7 +407,7 @@ knitr::kable(combo_check, digits = 3,
   Log CFU0 values, one per experiment (4.93 for experiment 1 IPM
   4 g/day + TOB; 4.78 for experiment 2 IPM 5 g/day + TOB). The
   packaged `ini()` uses experiment 1's value as the default; to
-  reproduce experiment 2 exactly, update `logcfu0` to 4.78.
+  reproduce experiment 2 exactly, update `log10_cfu0` to 4.78.
 - **No supplementary material available.** The full S-ADAPT control
   stream was not available when this model was built. The model encoded
   here applies the standard Bulitta LCGM convention shared by the

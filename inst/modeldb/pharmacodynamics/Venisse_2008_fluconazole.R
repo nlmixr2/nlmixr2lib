@@ -65,7 +65,7 @@ Venisse_2008_fluconazole <- function() {
     lkd <- log(0.0414)
     label("Candida natural-death rate constant Kd (1/h)")
     # Venisse 2008 Table 2: Kd = 0.0414 1/h, SE = 0.0245.
-    lnmax <- log(1.48e6)
+    lpopmax <- log(1.48e6)
     label("Maximum Candida carrying capacity Nmax (CFU/mL)")
     # Venisse 2008 Table 2: Nmax = 1.48e6 CFU/mL, SE = 5.54e5.
     lke <- fixed(log(0.231))
@@ -86,7 +86,7 @@ Venisse_2008_fluconazole <- function() {
     # ----- Interindividual variability (between-experiment) -----
     # Paper Table 2 reports eta(Nmax) = 225% CV exponential model.
     # omega^2 = log(CV^2 + 1) = log(2.25^2 + 1) = log(6.0625) = 1.802.
-    etalnmax ~ 1.802
+    etalpopmax ~ 1.802
     # Venisse 2008 Table 2: eta(Nmax) = 225% CV; converted via log(CV^2 + 1).
 
     # ----- Residual variability -----
@@ -104,7 +104,7 @@ Venisse_2008_fluconazole <- function() {
     vc   <- exp(lvc)
     kgrow   <- exp(lkgrow)
     kd   <- exp(lkd)
-    nmax <- exp(lnmax + etalnmax)
+    popmax <- exp(lpopmax + etalpopmax)
     ke   <- exp(lke)
     ic50 <- exp(lic50)
 
@@ -124,7 +124,7 @@ Venisse_2008_fluconazole <- function() {
     # analysis paragraph and Eq 3 / Eq 4).
     d/dt(central) <- -kel * central
     d/dt(candida) <-
-      kgrow * (1 - candida / nmax) * (1 - e_flu) * candida -
+      kgrow * (1 - candida / popmax) * (1 - e_flu) * candida -
       kd * candida -
       ke * candida
 

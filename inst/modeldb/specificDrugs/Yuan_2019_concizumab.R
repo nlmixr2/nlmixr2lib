@@ -137,7 +137,7 @@ Yuan_2019_concizumab <- function() {
     ltot   <- fixed(2.904);   label("Total lymph flow (L/day)")                                                                 # Yuan 2019 Table 2 (Cao 2013)
     sigma_tight <- fixed(0.945);   label("Vascular reflection coefficient for tight tissues (unitless)")                             # Yuan 2019 Table 2 (Cao 2013)
     sigma_leaky <- fixed(0.697);   label("Vascular reflection coefficient for leaky tissues (unitless)")                             # Yuan 2019 Table 2 (Cao 2013)
-    sigmal <- fixed(0.2);     label("Lymphatic vascular reflection coefficient (unitless)")                                     # Yuan 2019 Table 2 (Cao 2013)
+    sigma_l <- fixed(0.2);     label("Lymphatic vascular reflection coefficient (unitless)")                                     # Yuan 2019 Table 2 (Cao 2013)
     kp     <- fixed(0.4);     label("Fraction of interstitial space available for IgG4 antibody distribution (unitless)")       # Yuan 2019 Table 2 (Cao 2013); 0.4 for IgG4, 0.8 for IgG1
 
     # Target (mTFPI / sTFPI) parameters (Yuan 2019 Tables 1-2, human)
@@ -329,28 +329,28 @@ Yuan_2019_concizumab <- function() {
 
     # Eq. (18) Free antibody in tight tissue
     d/dt(a_t) <- (1 - sigma_tight) * l1 * c_ap -
-                 (1 - sigmal) * l1 * c_a_t
+                 (1 - sigma_l) * l1 * c_a_t
 
     # Eq. (19) Antibody-sTFPI complex in tight tissue
     d/dt(astfpi_t) <- (1 - sigma_tight) * l1 * c_astfpi_p -
-                      (1 - sigmal) * l1 * c_astfpi_t
+                      (1 - sigma_l) * l1 * c_astfpi_t
 
     # Eq. (20) Free antibody in leaky tissue
     d/dt(a_lk) <- (1 - sigma_leaky) * l2 * c_ap -
-                  (1 - sigmal) * l2 * c_a_lk
+                  (1 - sigma_l) * l2 * c_a_lk
 
     # Eq. (21) Antibody-sTFPI complex in leaky tissue
     d/dt(astfpi_lk) <- (1 - sigma_leaky) * l2 * c_astfpi_p -
-                       (1 - sigmal) * l2 * c_astfpi_lk
+                       (1 - sigma_l) * l2 * c_astfpi_lk
 
     # Eq. (22) Free antibody in lymph
-    d/dt(a_lm) <- (1 - sigmal) * l1 * c_a_t +
-                  (1 - sigmal) * l2 * c_a_lk -
+    d/dt(a_lm) <- (1 - sigma_l) * l1 * c_a_t +
+                  (1 - sigma_l) * l2 * c_a_lk -
                   ltot * c_a_lm
 
     # Eq. (23) Antibody-sTFPI complex in lymph
-    d/dt(astfpi_lm) <- (1 - sigmal) * l1 * c_astfpi_t +
-                       (1 - sigmal) * l2 * c_astfpi_lk -
+    d/dt(astfpi_lm) <- (1 - sigma_l) * l1 * c_astfpi_t +
+                       (1 - sigma_l) * l2 * c_astfpi_lk -
                        ltot * c_astfpi_lm
 
     # SC bioavailability (applied to dose amounts targeting depot)

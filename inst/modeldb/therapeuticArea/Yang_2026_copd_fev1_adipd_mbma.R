@@ -425,7 +425,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # both are shown in the trailing comment.
     # ==================================================================
 
-    base <- 1.06908 ; label("Typical baseline FEV1 at the reference covariate values (L)")   # Table S3 'Typical baseline FEV1 (L)' = 1.07 (RSE 0.3%); $THETA (1.) = 1.06908
+    rbase <- 1.06908 ; label("Typical baseline FEV1 at the reference covariate values (L)")   # Table S3 'Typical baseline FEV1 (L)' = 1.07 (RSE 0.3%); $THETA (1.) = 1.06908
     dps  <- 0.03432 ; label("Typical disease-progression slope, a DECLINE in FEV1 (L/year)") # Table S3 'Disease progression slope (L/year)' = 0.0343 (RSE 7.5%); $THETA (2.) = 0.03432; enters with a minus sign, so a positive value is a decline
     pmx  <- -0.00588548 ; label("Immediate placebo effect, constant for t > 0 (L)")          # Table S3 'Immediate placebo effect (L)' = -0.00589 (RSE 35.0%); $THETA (3.) = -0.00588548
 
@@ -500,17 +500,17 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     int_labd <- 1.35496 ; label("LABA / LAAC / MABA interaction exponent (unitless)")  # Table S3 'LABD interaction parameter' = 1.35 (RSE 3.2%); combines the class effects as (sum of class^int)^(1/int), which is INFRA-additive for int > 1
 
     # ---- Covariate effects on baseline -----------------------------------
-    e_age_base       <- -0.0143876 ; label("Fractional change in baseline FEV1 per year of age above 63.4 (1/year)")             # Table S3 'Covariate effect of age on baseline' = -0.0144 (RSE 3.8%)
-    e_gold_base      <- -0.402018  ; label("Fractional change in baseline FEV1 per GOLD stage above 3 (unitless)")                 # Table S3 'Covariate effect of disease severity on baseline' = -0.402 (RSE 1.8%); a SINGLE linear slope -- the hockey stick of the individual-patient model was linearized away
-    e_incl_exac_base <- -0.0213129 ; label("Fractional change in baseline FEV1 in a trial requiring exacerbation history (unitless)") # Table S3 'Covariate effect of exacerbation history on baseline' = -0.0213 (RSE 43.1%)
-    e_sexf_base      <-  0.276389  ; label("Coefficient on the male-coded, 0.671-centred sex column for baseline FEV1 (unitless)")  # Table S3 'Covariate effect of sex on baseline' = 0.276 (RSE 3.4%); applied in model() as (0.329 - SEXF), see the SEXF covariateData entry
-    e_smoke_base     <-  0.0365392 ; label("Coefficient on the 0.463-centred current-smoker column for baseline FEV1 (unitless)")   # Table S3 'Covariate effect of smoke on baseline' = 0.0366 (RSE 24.7%)
+    e_age_rbase       <- -0.0143876 ; label("Fractional change in baseline FEV1 per year of age above 63.4 (1/year)")             # Table S3 'Covariate effect of age on baseline' = -0.0144 (RSE 3.8%)
+    e_gold_rbase      <- -0.402018  ; label("Fractional change in baseline FEV1 per GOLD stage above 3 (unitless)")                 # Table S3 'Covariate effect of disease severity on baseline' = -0.402 (RSE 1.8%); a SINGLE linear slope -- the hockey stick of the individual-patient model was linearized away
+    e_incl_exac_rbase <- -0.0213129 ; label("Fractional change in baseline FEV1 in a trial requiring exacerbation history (unitless)") # Table S3 'Covariate effect of exacerbation history on baseline' = -0.0213 (RSE 43.1%)
+    e_sexf_rbase      <-  0.276389  ; label("Coefficient on the male-coded, 0.671-centred sex column for baseline FEV1 (unitless)")  # Table S3 'Covariate effect of sex on baseline' = 0.276 (RSE 3.4%); applied in model() as (0.329 - SEXF), see the SEXF covariateData entry
+    e_smoke_rbase     <-  0.0365392 ; label("Coefficient on the 0.463-centred current-smoker column for baseline FEV1 (unitless)")   # Table S3 'Covariate effect of smoke on baseline' = 0.0366 (RSE 24.7%)
 
     # The individual-patient model's hockey-stick GOLD slopes on baseline and
     # its GOLD slope on the disease-progression slope were both dropped in the
     # combined model; the source keeps them in the control stream fixed to zero.
-    e_gold_lo_base <- fixed(0) ; label("Second GOLD slope on baseline below stage 3; fractional per stage (unitless)") # $THETA (64) '0 FIX ; B_FLCOPD1'; the hockey stick was linearized away, Section 2.3.1
-    e_gold_hi_base <- fixed(0) ; label("Second GOLD slope on baseline above stage 3; fractional per stage (unitless)") # $THETA (65) '0 FIX ; B_FLCOPD2'; as above
+    e_gold_lo_rbase <- fixed(0) ; label("Second GOLD slope on baseline below stage 3; fractional per stage (unitless)") # $THETA (64) '0 FIX ; B_FLCOPD1'; the hockey stick was linearized away, Section 2.3.1
+    e_gold_hi_rbase <- fixed(0) ; label("Second GOLD slope on baseline above stage 3; fractional per stage (unitless)") # $THETA (65) '0 FIX ; B_FLCOPD2'; as above
     e_gold_dps     <- fixed(0) ; label("GOLD slope on the disease-progression slope; fractional per stage (unitless)") # $THETA (67) '0 FIX ; DPSFL_COPD'; dropped as redundant once baseline drives disease progression
 
     # ---- Covariate effects of the predicted baseline on drug effects ------
@@ -568,7 +568,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     eta_arm_base ~ fixed(1)         # $OMEGA (9.)-(18.) 'IAV.Baseline.A1 AD' ... ten BLOCK(1) 1 FIX records; the source's IOV-like method, paper Section 2.2
 
     # Subject-level effects, active on individual-patient records only.
-    etabase        ~ fixed(1)       # $OMEGA (8.) 'BLOCK(1) 1 FIX ; IIV.Baseline.A1 IPD'; the actual scale is cv_base = 0.236954
+    etarbase        ~ fixed(1)       # $OMEGA (8.) 'BLOCK(1) 1 FIX ; IIV.Baseline.A1 IPD'; the actual scale is cv_base = 0.236954
     etadps         ~ 0.0607811      # $OMEGA (25.) '0.0607811 ; IIV DPS'; Table S3 'IIV variance of disease progression slope of IPD' = 0.0608 (RSE 6.3%)
     etaeffref_vil  ~ fixed(0)       # $OMEGA (26.) '0 FIX ; IIV VIL eff'; estimated to zero in the combined model, unlike the 0.00698 of the individual-patient-only model
     etapowSd_fev1  ~ 0.128503       # $OMEGA (7.) '0.128503 ; Eta.on.eps for IPD'; Table S3 'IIV variance of residual error of IPD' = 0.129 (RSE 4.7%)
@@ -660,14 +660,14 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # Four multiplicative, linear-in-deviation covariate effects. The sex
     # term is written on the source's male-coded, 0.671-centred column,
     # which on the canonical female indicator is (0.329 - SEXF).
-    tvb <- base *
-      (1 + e_age_base * (age_use - 63.4)) *
-      (1 + e_gold_base * (gold_use - 3)) *
-      (1 + e_incl_exac_base * INCL_EXAC_REQUIRED) *
-      (1 + e_sexf_base * (0.329 - SEXF)) *
-      (1 + e_smoke_base * (smoke_use - 0.463)) *
+    tvb <- rbase *
+      (1 + e_age_rbase * (age_use - 63.4)) *
+      (1 + e_gold_rbase * (gold_use - 3)) *
+      (1 + e_incl_exac_rbase * INCL_EXAC_REQUIRED) *
+      (1 + e_sexf_rbase * (0.329 - SEXF)) *
+      (1 + e_smoke_rbase * (smoke_use - 0.463)) *
       # Both hockey-stick slopes are fixed to zero in the combined model.
-      (1 + (e_gold_lo_base * (gold_use <= 3) + e_gold_hi_base * (gold_use > 3)) * (gold_use - 3))
+      (1 + (e_gold_lo_rbase * (gold_use <= 3) + e_gold_hi_rbase * (gold_use > 3)) * (gold_use - 3))
 
     # Post-bronchodilator baseline: a shift by the median absolute
     # reversibility of 0.18 L (paper Section 2.4 note).
@@ -686,12 +686,12 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     ln_mean  <- exp(cv_base * cv_base / 2)
     ln_sd    <- sqrt(exp(cv_base * cv_base) - 1) * ln_mean
     b_ad     <- tvb * study_b * ln_mean + tvb * study_b * ln_sd / sqrt(N_ARM) * eta_arm_base
-    b_ipd    <- tvb * study_b * exp(etabase * cv_base)
+    b_ipd    <- tvb * study_b * exp(etarbase * cv_base)
     b        <- DTYPE_AGGREGATED * b_ad + (1 - DTYPE_AGGREGATED) * b_ipd
 
     b_pbd_ad  <- tvb_pbd * study_b * ln_mean +
       tvb_pbd * study_b * ln_sd / sqrt(N_ARM) * eta_arm_base
-    b_pbd_ipd <- tvb_pbd * study_b * exp(etabase * cv_base)
+    b_pbd_ipd <- tvb_pbd * study_b * exp(etarbase * cv_base)
     b_pbd     <- DTYPE_AGGREGATED * b_pbd_ad + (1 - DTYPE_AGGREGATED) * b_pbd_ipd
 
     # ==================================================================

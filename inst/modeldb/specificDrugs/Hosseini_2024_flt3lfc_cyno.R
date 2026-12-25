@@ -71,7 +71,7 @@ Hosseini_2024_flt3lfc_cyno <- function() {
     clp         <- fixed(4.2e-4);  label("Nonspecific clearance of FLT3L-Fc from plasma (L/h)")        # Table S2 CLp, cyno fit from data
     sigma_tight <- fixed(0.985);   label("Vascular reflection coefficient, tight tissues (unitless)")  # Table S2 sigma_tight, fit from data
     sigma_leaky <- fixed(0.656);   label("Vascular reflection coefficient, leaky tissues (unitless)")  # Table S2 sigma_leaky, fit from data
-    sigma_lymph <- fixed(0.2);     label("Lymphatic reflection coefficient (unitless)")                # Table S2 sigma_lymph, Cao 2013
+    sigma_l <- fixed(0.2);     label("Lymphatic reflection coefficient (unitless)")                # Table S2 sigma_lymph, Cao 2013
 
     # ---- FLT3 target turnover and binding (Table S2, Cyno column) ----
     rbase_target <- fixed(11.3);   label("Baseline free FLT3 receptor concentration in plasma (nM)")   # Table S2 CR,0, fit from data
@@ -153,13 +153,13 @@ Hosseini_2024_flt3lfc_cyno <- function() {
       clp * cp_ugL
 
     d/dt(tight) <- (1 - sigma_tight) * ltight * cp_ugL -
-      (1 - sigma_lymph) * ltight * ctight_ugL
+      (1 - sigma_l) * ltight * ctight_ugL
 
     d/dt(leaky) <- (1 - sigma_leaky) * lleaky * cp_ugL -
-      (1 - sigma_lymph) * lleaky * cleaky_ugL
+      (1 - sigma_l) * lleaky * cleaky_ugL
 
-    d/dt(lymph) <- (1 - sigma_lymph) * ltight * ctight_ugL +
-      (1 - sigma_lymph) * lleaky * cleaky_ugL -
+    d/dt(lymph) <- (1 - sigma_l) * ltight * ctight_ugL +
+      (1 - sigma_l) * lleaky * cleaky_ugL -
       q_lymph_total * clymph_ugL
 
     # ---- Target and complexes in plasma (Eq 2-4) ----

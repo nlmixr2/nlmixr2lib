@@ -129,8 +129,11 @@ Chigutsa_2020_abemaciclib_updated <- function() {
   )
 
   paper_specific_parameters <- c(
-    "bp_m2",
-    "bp_m20"
+
+    "bpr_m2",
+
+    "bpr_m20"
+
   )
 
   compartmentData <- list(
@@ -201,9 +204,9 @@ Chigutsa_2020_abemaciclib_updated <- function() {
     fu <- fixed(0.027); label("Fraction unbound of abemaciclib in plasma (unitless)") # control stream: FU = 0.027 (measured)
     bpr <- fixed(0.84); label("Blood-to-plasma concentration ratio of abemaciclib (unitless)") # control stream: EH uses FU/0.84
     fu_m2 <- fixed(0.107); label("Fraction unbound of M2 in plasma (unitless)") # control stream: FUMET2 = 0.107 (measured)
-    bp_m2 <- fixed(0.815); label("Blood-to-plasma concentration ratio of M2 (unitless)") # control stream: EHEP_MET2 uses FUMET2/0.815
+    bpr_m2 <- fixed(0.815); label("Blood-to-plasma concentration ratio of M2 (unitless)") # control stream: EHEP_MET2 uses FUMET2/0.815
     fu_m20 <- fixed(0.064); label("Fraction unbound of M20 in plasma (unitless)") # control stream: FUM20 = 0.064 (measured)
-    bp_m20 <- fixed(0.728); label("Blood-to-plasma concentration ratio of M20 (unitless)") # control stream: EHEP_M20 uses FUM20/0.728
+    bpr_m20 <- fixed(0.728); label("Blood-to-plasma concentration ratio of M20 (unitless)") # control stream: EHEP_M20 uses FUM20/0.728
 
     # IIV: omega^2 = log(1 + CV^2) from the Table S2 %CV (footnote a).
     etaltmax_abs ~ 0.316342 # Table S2: omega(1,1) ka,max 61.0% CV
@@ -296,8 +299,8 @@ Chigutsa_2020_abemaciclib_updated <- function() {
     # ---- Well-stirred liver: metabolites (inter-occasion term only) ----
     clint_m2 <- exp(lclint_m2 + etalclint_m2) * (WT / 70)^0.75 * exp(iov_clint)
     clint_m20 <- exp(lclint_m20 + etalclint_m20) * (WT / 70)^0.75 * exp(iov_clint)
-    eh_m2 <- clint_m2 * (fu_m2 / bp_m2) / (qh + clint_m2 * fu_m2 / bp_m2)
-    eh_m20 <- clint_m20 * (fu_m20 / bp_m20) / (qh + clint_m20 * fu_m20 / bp_m20)
+    eh_m2 <- clint_m2 * (fu_m2 / bpr_m2) / (qh + clint_m2 * fu_m2 / bpr_m2)
+    eh_m20 <- clint_m20 * (fu_m20 / bpr_m20) / (qh + clint_m20 * fu_m20 / bpr_m20)
 
     # ---- ODEs (amounts in umol) ----
     abs_sat <- tmax_abs * transit4 / (kt_abs + transit4)

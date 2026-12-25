@@ -93,7 +93,7 @@ Pawaskar_2022_garadacimab_mpbpk_human <- function() {
     v_plasma <- fixed(37.1);      label("Plasma volume (mL/kg)")                                   # Table 2: VP = 37.1 mL/kg
     vlymph  <- fixed(74.3);      label("Lymph volume, set equal to blood volume (mL/kg)")         # Table 2: VL = 74.3 mL/kg
     ltot    <- fixed(1.73);      label("Total lymph flow rate (mL/h/kg)")                         # Table 2: L = 1.73 mL/h/kg
-    sigmal  <- fixed(0.2);       label("Lymphatic capillary reflection coefficient (unitless)")   # Methods Step I: sigmaL assumed 0.2 (not species-specific)
+    sigma_l  <- fixed(0.2);       label("Lymphatic capillary reflection coefficient (unitless)")   # Methods Step I: sigmaL assumed 0.2 (not species-specific)
   })
 
   model({
@@ -129,11 +129,11 @@ Pawaskar_2022_garadacimab_mpbpk_human <- function() {
       lymph * ltot / vlymph -
       kint * complex_conc * v_plasma
     d/dt(tight) <- cfree * l1 * (1 - sigma_tight) -
-      tight / vtight * l1 * (1 - sigmal)
+      tight / vtight * l1 * (1 - sigma_l)
     d/dt(leaky) <- cfree * l2 * (1 - sigma_leaky) -
-      leaky / vleaky * l2 * (1 - sigmal)
-    d/dt(lymph) <- tight / vtight * l1 * (1 - sigmal) +
-      leaky / vleaky * l2 * (1 - sigmal) -
+      leaky / vleaky * l2 * (1 - sigma_l)
+    d/dt(lymph) <- tight / vtight * l1 * (1 - sigma_l) +
+      leaky / vleaky * l2 * (1 - sigma_l) -
       lymph * ltot / vlymph
     d/dt(total_target) <- ksyn - kdeg * (total_target - complex_conc) -
       kint * complex_conc

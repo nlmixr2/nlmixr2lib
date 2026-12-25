@@ -58,7 +58,7 @@ Every parameter value in `inst/modeldb/specificDrugs/Nakada_2026_rituximab_qsp.R
 | `lcl` | `log(0.0096373)` | Estimated (CV 21.1%) | L/h | Table S3 Step 2 (0.00964); Data S2 `CL_RTX` |
 | `sigma_tight` | `0.73936` | Estimated (CV 2.3%) | unitless | Table S3 Step 2 (0.739); Data S2 `sigma1_RTX` |
 | `sigma_leaky` | `1.0` | Estimated (CV <0.1%) | unitless | Table S3 Step 2 (1.00); Data S2 `sigma2_RTX` |
-| `sigma_lymph` | `0.2` | Fixed | unitless | Table S1 (0.200, Cao & Jusko 2014); Data S2 `sigmaL` |
+| `sigma_l` | `0.2` | Fixed | unitless | Table S1 (0.200, Cao & Jusko 2014); Data S2 `sigmaL` |
 | `v_serum`, `v_lymph`, `v_tight`, `v_leaky` | `3.0`, `5.2`, `8.112`, `4.368` | Fixed | L | Table S1 (3.00, 5.20, 8.11, 4.37); Data S2 |
 | `v_bone_marrow`, `v_sys`, `v_slo` | `1.12192`, `5.274`, `0.38164` | Fixed | L | Tables S1/S2 (`Vbm` 1.12, `Vslo` 0.382); Data S2 (`V_sys` 5.274, Sender 2023) |
 | `q_lymph_tight`, `q_lymph_leaky`, `q_lymph_total`, `q_bone_marrow` | `0.04028`, `0.08056`, `0.1208`, `2.554` | Fixed | L/h | Table S1 (0.0403, 0.0806, 0.121, 2.55); Data S2 |

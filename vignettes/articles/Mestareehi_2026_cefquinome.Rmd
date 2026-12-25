@@ -83,7 +83,7 @@ metadata, e.g. `readModelDb("Mestareehi_2026_cefquinome_NI")()$population`.
 | `lkkill` (kmax)       | 1.39 / 0.78 / 0.99 1/h | Table 2 |
 | `lec50` (EC50)       | 0.08 / 0.18 / 0.15 ug/mL | Table 2 |
 | `hill` (h)           | 1.2 / 0.6 / 1.54     | Table 2 |
-| `lnmax` (Nmax)       | 1.66e7 / 1.8e8 / 2.15e7 CFU/mL | Table 2 |
+| `lpopmax` (Nmax)       | 1.66e7 / 1.8e8 / 2.15e7 CFU/mL | Table 2 |
 | `lkdelay` (gamma)    | ND / 1.2 / 2.308 1/h | Table 2 |
 | `linoc` (N0)         | 5e5 / 5e7 / 1e5 CFU/mL | Section 2.7 |
 | `d/dt(bact)` equation | n/a                 | Section 2.8 |

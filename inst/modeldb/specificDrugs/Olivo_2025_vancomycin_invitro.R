@@ -110,7 +110,7 @@ Olivo_2025_vancomycin_invitro <- function() {
     # ---- Bacterial system (Table 4) --------------------------------------
     lkgrow <- log(1.96); label("Log growth rate constant of the active bacterial state (1/h)")   # Table 4: k growth = 1.96 1/h, RSE 1.8%, SIR 1.95 (1.89-2.01)
     lkdeath <- log(1.85); label("Log natural death rate constant, both bacterial states (1/h)")  # Table 4: k death = 1.85 1/h, RSE 1.4%, SIR 1.85 (1.80-1.89). Methods 2.2: "a natural death rate in both states"
-    nmax <- 8.94; label("Maximum bacterial density (log10 CFU/mL)")                              # Table 4: Maximum bacteria = 8.94 Log CFU/mL, RSE 1.8%, SIR 8.93 (8.66-9.21)
+    log10_cfumax <- 8.94; label("Maximum bacterial density (log10 CFU/mL)")                              # Table 4: Maximum bacteria = 8.94 Log CFU/mL, RSE 1.8%, SIR 8.93 (8.66-9.21)
     lkda <- log(0.022); label("Log transfer rate constant from the dormant to the active state (1/h)") # Table 4: k DA = 0.022 1/h, RSE 3.7%, SIR 0.022 (0.020-0.023)
 
     # ---- Vancomycin effect (Table 4, Equation 3) -------------------------
@@ -167,7 +167,7 @@ Olivo_2025_vancomycin_invitro <- function() {
     ec500 <- exp(lec50_ref) * mic / mic_ref
 
     # ---- 3. Density-dependent transfer into the dormant state (Eq S3) -----
-    kad <- (kgrow - kdeath) * (gro + pers) / nmax
+    kad <- (kgrow - kdeath) * (gro + pers) / log10_cfumax
 
     # ---- 4. Adaptive resistance on potency (Eq S6, S7) --------------------
     areff <- 1 + slope_ar * aron

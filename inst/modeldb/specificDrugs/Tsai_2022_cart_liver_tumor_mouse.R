@@ -183,7 +183,7 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     label("Tumor lymph flow attributed to the portal vein supply; L_Tumor, PV (mL/h)") # Table S3 L_Tumor,PV = 0.032 mL/hr, assumed
     j_tumor <- fixed(126.9)
     label("CAR T transmigration rate constant into tumor interstitium; J_Tumor (1/h)") # Table S3 J_Tumor = 126.9 1/hr, assumed equal to liver
-    f_vasc_tumor <- fixed(0.15)
+    fvasc_tumor <- fixed(0.15)
     label("Vascular fraction of total tumor volume (unitless)") # Table S3 Vv_Tumor = 15 percent of V_total Tumor, liver proportion
     f_isf_tumor <- fixed(0.2)
     label("Interstitial fraction of total tumor volume (unitless)") # Table S3 Vi_Tumor = 20 percent of V_total Tumor, liver proportion
@@ -223,8 +223,8 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
 
     # Tumor volumes scale with the tumor cell number (Supplementary Model
     # Equations ii: tumor cells occupy 1 - 0.2 - 0.15 of the tumor volume).
-    v_tumor <- v_cell_tumor * tumor / (1 - f_isf_tumor - f_vasc_tumor)
-    vv_tumor <- f_vasc_tumor * v_tumor
+    v_tumor <- v_cell_tumor * tumor / (1 - f_isf_tumor - fvasc_tumor)
+    vv_tumor <- fvasc_tumor * v_tumor
     vi_tumor <- f_isf_tumor * v_tumor
 
     # Flows routed through the tumor are subtracted from the normal liver.

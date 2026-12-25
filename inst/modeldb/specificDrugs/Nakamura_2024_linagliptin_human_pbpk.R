@@ -690,7 +690,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     lkp_thymus_calc <- fixed(log(1.1888252721636)); label("Thymus tissue:plasma partition coefficient (unitless)")  # Table S2 Kp value of thymus 1.188825
     fgut <- fixed(0.232); label("Free fraction in enterocyte (unitless)")  # Table S2 free fraction in enterocyte 0.232
     fu_alb <- fixed(0.227); label("Non-saturable plasma free fraction (albumin binding) (unitless)")  # Table S2 free fraction of 2nd binding protein (not saturable) 0.227
-    ht <- fixed(0.44); label("Haematocrit (unitless)")  # Table S2 bloodcell plasma volume ratio, hematocrit 0.44
+    hct <- fixed(0.44); label("Haematocrit (unitless)")  # Table S2 bloodcell plasma volume ratio, hematocrit 0.44
     lkbile <- fixed(log(0.605)); label("Biliary transit rate constant (1/h)")  # Table S2 biliary transit rate constant 0.605
     lkmpgp <- fixed(log(187000)); label("Michaelis constant for intestinal P-gp (nmol/L)")  # Table S2 Km for P-gp in human 187000
     bpr <- fixed(0.691); label("Blood-to-plasma concentration ratio (unitless)")  # Table S2 blood to plasma ratio 0.691
@@ -824,7 +824,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   }
   
   # used in simulation
-  Vplasma <- VBlood*(1-ht)
+  Vplasma <- VBlood*(1-hct)
   
   Vh_i <- Vh/5
   Veh_i <- Veh/5

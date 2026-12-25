@@ -76,7 +76,7 @@ str(readModelDb("Maciel_2024_quinine_mouse")()$population)
 | Mouse `e_form_ncp80_vp`, `e_form_nceud_vp` | +4.494, +0.274 | Table 2, influence of nanostructures in mice |
 | Mouse PD ODE | n/a | Equation 5 |
 | Mouse `lkgrow` | 0.012 1/h | Table 3, kg_pop |
-| Mouse `lnmax` | 9.2 % (fixed) | Table 3, Nmax |
+| Mouse `lpopmax` | 9.2 % (fixed) | Table 3, Nmax |
 | Mouse `lemax_free`, `lemax_ncp80`, `lemax_nceud` | 0.055, 0.025, 0.069 1/h | Table 3, Results 3.4 |
 | Mouse `lec50` | 3.59 mg/L | Table 3, EC50_pop |
 | Mouse IIV Emax, EC50 | 0.008, 5.9 % CV | Table 3, IIV column |

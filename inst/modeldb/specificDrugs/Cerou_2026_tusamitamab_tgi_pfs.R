@@ -203,7 +203,7 @@ Cerou_2026_tusamitamab_tgi_pfs <- function() {
     lfrnab <- fixed(log(0.071 / 0.009)); label("Log ratio of the administered naked-antibody to DAR8 fraction (unitless)") # carried from modellib('Pouzin_2022_tusamitamab'): Pouzin 2022 Table 4 F_NAB 7.1%
 
     # ----- Tumour size (Claret TGI): Cerou 2026 Table 3, efficacy model -----
-    lbase <- log(64.064); label("Typical baseline tumour size TS0 (mm)") # Cerou 2026 Table 3: TS0 = 64.064 mm (RSE 8%)
+    lrbase <- log(64.064); label("Typical baseline tumour size TS0 (mm)") # Cerou 2026 Table 3: TS0 = 64.064 mm (RSE 8%)
     lp <- log(0.002); label("Exponential tumour growth rate kge (1/day)") # Cerou 2026 Table 3: kge = 0.002 day-1 (RSE 15%)
     e_tbilir_p <- -0.516; label("Power exponent of normalized bilirubin on the growth rate (unitless)") # Cerou 2026 Table 3: beta logtBILN = -0.516 (RSE 50%)
     e_bmi_p <- -2.796; label("Power exponent of BMI on the growth rate (unitless)") # Cerou 2026 Table 3: beta logtBMI = -2.796 (RSE 26%)
@@ -234,7 +234,7 @@ Cerou_2026_tusamitamab_tgi_pfs <- function() {
     etalfrnab ~ fixed(0.174724) # carried from modellib('Pouzin_2022_tusamitamab'): FR_NAB omega 0.418
 
     # ----- Tumour-size IIV (Cerou 2026 Table 3 SDs squared) -----
-    etalbase ~ 0.571536 # Cerou 2026 Table 3: omega TS0 = 0.756 (RSE 8%)
+    etalrbase ~ 0.571536 # Cerou 2026 Table 3: omega TS0 = 0.756 (RSE 8%)
     etalp ~ 0.829921 # Cerou 2026 Table 3: omega kge = 0.911 (RSE 12%)
     etalkkill ~ 0.815409 # Cerou 2026 Table 3: omega kkill = 0.903 (RSE 17%)
     etalres ~ 1.705636 # Cerou 2026 Table 3: omega lambda = 1.306 (RSE 19%)
@@ -313,7 +313,7 @@ Cerou_2026_tusamitamab_tgi_pfs <- function() {
     res <- exp(lres + etalres)
     kill <- kkill * cm_adc * exp(-res * t) # Data S3: K = kkill * EXPOSURE * exp(-lambda * (t - Tstart)), Tstart = 0 at the first dose
 
-    tumor_size(0) <- exp(lbase + etalbase)
+    tumor_size(0) <- exp(lrbase + etalrbase)
     if (tumor_size > 1e12) {
       dts <- 0
     } else {

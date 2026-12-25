@@ -126,7 +126,7 @@ Guo_2016_taurocholate_schh <- function() {
     # the trailing comment; the paper reports no hierarchical random effects.
     lcluptake <- log(0.63);  label("Total uptake clearance of taurocholate; per g liver (mL/min/g)")                       # Table 2: CLUptake 0.63, SD 0.12, CV 20%
     lclbl <- log(0.034);     label("Total basolateral efflux clearance of taurocholate; per g liver (mL/min/g)")           # Table 2: CLBL 0.034, SD 0.011, CV 32%
-    lclbile <- log(0.074);   label("Total biliary clearance of taurocholate; per g liver (mL/min/g)")                      # Table 2: CLBile 0.074, SD 0.030, CV 36%
+    lcl_bile <- log(0.074);   label("Total biliary clearance of taurocholate; per g liver (mL/min/g)")                      # Table 2: CLBile 0.074, SD 0.030, CV 36%
     lkflux <- log(0.018);    label("First-order rate constant of flux from the bile networks into the medium (1/min)")  # Table 2: KFlux 0.018, SD 0.0015, CV 8%
 
     # ---- Fixed system constants ------------------------------------------
@@ -163,7 +163,7 @@ Guo_2016_taurocholate_schh <- function() {
     # the well gives the per-well clearances the ODE states need, in uL/min.
     cluptake <- exp(lcluptake) * 1000 / protein_per_liver * PROTEIN_MG
     clbl <- exp(lclbl) * 1000 / protein_per_liver * PROTEIN_MG
-    clbile <- exp(lclbile) * 1000 / protein_per_liver * PROTEIN_MG
+    cl_bile <- exp(lcl_bile) * 1000 / protein_per_liver * PROTEIN_MG
     kflux <- exp(lkflux)
     vcells <- vcells_per_protein * PROTEIN_MG
 
@@ -187,7 +187,7 @@ Guo_2016_taurocholate_schh <- function() {
     # intracellular inhibitor concentration.
     clblInhib <- clbl / (1 + CONC_INHIBITOR_CELL_UM / ic50Mrp3)
     # eq. 10: biliary efflux is attributed entirely to BSEP.
-    clbileInhib <- clbile / (1 + CONC_INHIBITOR_CELL_UM / ic50Bsep)
+    clbileInhib <- cl_bile / (1 + CONC_INHIBITOR_CELL_UM / ic50Bsep)
 
     # ---- 4. Concentrations ------------------------------------------------
     ctBuffer <- buffer / vbuffer

@@ -82,7 +82,7 @@ Stevens_2012_remoxipride <- function() {
 
     lkel_prl    <- log(5.20);   label("Prolactin elimination rate kel_prl = K70 (1/h)")                            # TH1, .lst L1283
     lec50_prl   <- log(0.0510); label("Remoxipride brain-ECF EC50 for stimulation of prolactin release ec50_prl; the source's brain-ECF 'concentration' is amount/V_brain with V_brain in L/kg, so the unit carries a kg (mg*kg/L)") # TH2, .lst L1283
-    lbsl        <- log(6.64);   label("Typical baseline plasma prolactin BSL (ug/L)")                              # TH14, .lst L1284
+    lrbase        <- log(6.64);   label("Typical baseline plasma prolactin BSL (ug/L)")                              # TH14, .lst L1284
     lemax_prl   <- log(17.5);   label("Maximum stimulation factor of prolactin release Emax_prl; multiplier on the lactotroph release rate (unitless)") # TH15, .lst L1284
     lstdm       <- log(0.125);  label("Positive-feedback synthesis-stimulation slope stdm (1/(ug/L))")             # TH16, .lst L1284
     e_studydd_bsl <- -0.290;    label("Double-dosing-study effect on the typical baseline prolactin; additive on (1 + e * STUDY_DD); reference is single-dose (unitless)") # TH17, .lst L1284
@@ -92,7 +92,7 @@ Stevens_2012_remoxipride <- function() {
     # IIV. The .mod fits ETA(1..3) but $OMEGA fixes ETA(2) and ETA(3) to 0
     # in the production run (only the BSL eta is non-zero). Variance from
     # the .lst OMEGA block, line 1294.
-    etalbsl ~ 0.0465  # OMEGA(1,1), .lst L1294: log-scale variance on baseline prolactin
+    etalrbase ~ 0.0465  # OMEGA(1,1), .lst L1294: log-scale variance on baseline prolactin
 
     # Residual error. NONMEM .mod $ERROR is
     #   Y = IPRED * (1 + EPS(1)) + EPS(2)
@@ -129,8 +129,8 @@ Stevens_2012_remoxipride <- function() {
     ftot     <- exp(lftot)
 
     # Individual PD parameters; etalbsl is the only non-FIX random effect.
-    bsl_typ  <- exp(lbsl) * (1 + e_studydd_bsl * STUDY_DD)        # .mod L56: TBSL = THETA(14) * (1 + THETA(17) * STDY)
-    bsl_i    <- bsl_typ * exp(etalbsl)                            # .mod L57: BSL = TBSL * EXP(ETA(1))
+    bsl_typ  <- exp(lrbase) * (1 + e_studydd_bsl * STUDY_DD)        # .mod L56: TBSL = THETA(14) * (1 + THETA(17) * STDY)
+    bsl_i    <- bsl_typ * exp(etalrbase)                            # .mod L57: BSL = TBSL * EXP(ETA(1))
     kel_prl  <- exp(lkel_prl)                                     # .mod L60: K70 = THETA(1)
     ec50_prl <- exp(lec50_prl)                                    # .mod L62
     emax_prl <- exp(lemax_prl)                                    # .mod L61

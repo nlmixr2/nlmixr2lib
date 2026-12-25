@@ -66,7 +66,7 @@ entry of `inst/modeldb/specificDrugs/Robatel_2003_meropenem.R`. Collected here:
 | `lk21` (k21)         | 2.38 /h | Table III, mean of k21 |
 | `lkel` (k10)         | 0.57 /h | Table III, mean of k10; CL_RNR = k10 * V |
 | `lvc` (V)            | 7.6 L   | Table III, geometric mean of V |
-| `sc_crrt` (SC)       | 0.89    | Table III, geometric mean of SC |
+| `sieving` (SC)       | 0.89    | Table III, geometric mean of SC |
 | `v_filter` (Vf)       | 0.066 L | Methods: inner filter blood volume |
 | `v_dialysate` (Vc)    | 0.095 L | Methods: outer filtrate-dialysate cartridge |
 | `q_blood_circuit` (QBlood)      | 7.1 L/h | Abstract / Table I mean blood flow |

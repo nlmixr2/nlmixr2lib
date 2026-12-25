@@ -228,8 +228,8 @@ Setting both derivatives to zero with `effect = 0` gives
 `gro + pers = nmax * (kdeath + kda) / kdeath`.
 
 ```{r ss-control}
-kgrow <- 1.96; kdeath <- 1.85; kda <- 0.022; nmax <- 8.94
-ss_pred <- nmax * (kdeath + kda) / kdeath
+kgrow <- 1.96; kdeath <- 1.85; kda <- 0.022; log10_cfumax <- 8.94
+ss_pred <- log10_cfumax * (kdeath + kda) / kdeath
 
 ctrl_long <- solve_static(conc = 0, times = seq(0, 400, by = 1))
 ss_sim <- tail(ctrl_long$Cc, 1)
@@ -249,7 +249,7 @@ With `effect` saturated at `emax`, the same balance gives
 
 ```{r ss-kill}
 emax <- 0.061
-kill_pred <- nmax * (1 - emax / (kgrow - kdeath)) * (kdeath + kda) / kdeath
+kill_pred <- log10_cfumax * (1 - emax / (kgrow - kdeath)) * (kdeath + kda) / kdeath
 
 kill_long <- solve_static(conc = 16, times = seq(0, 400, by = 1))
 kill_sim <- tail(kill_long$Cc, 1)

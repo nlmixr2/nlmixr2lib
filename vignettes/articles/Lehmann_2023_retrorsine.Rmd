@@ -80,7 +80,7 @@ hepatic elimination are collected here.
 | `clactin` active uptake clearance | 0.516 | 0.887 | mL/min/g liver | Table S1; medium-loss assay |
 | `psdiff` passive diffusion flow | 0.190 | 0.394 | mL/min/g liver | Table S1; medium-loss assay |
 | `clactef` active efflux clearance | 0 | 0 | mL/min/g liver | Table S1; assumed negligible |
-| `clbile` biliary clearance | 0 | 0.101 | mL/min/g liver | Table S1; rat MLE [0.0878, 0.118] |
+| `cl_bile` biliary clearance | 0 | 0.101 | mL/min/g liver | Table S1; rat MLE [0.0878, 0.118] |
 | `vmaxliv` max hepatic velocity | 27.6 | 91.7 | nmol/min/g liver | Table S1; microsomal assay (Eq. S32) |
 | `kmliv` Michaelis constant | 55.4 | 44.3 | uM | Table S1; microsomal assay |
 | `fu` fraction unbound plasma | 0.600 | 0.600 | - | Table S1; Haas 2019 |
@@ -120,9 +120,9 @@ clliv_mlminkg <- function(p, bw_kg) {
   wliv_g <- p$v_liver * 1000
   qliv_mlming <- p$q_liver * 1000 / 60 / wliv_g # L/h -> mL/min/g liver
   clmet <- p$vmaxliv / p$kmliv # nmol/min/g / (uM = nmol/mL) = mL/min/g
-  num <- qliv_mlming * p$fu * p$clactin * (clmet + p$clbile)
-  den <- qliv_mlming * (p$clactef + clmet + p$clbile) +
-    p$fu * p$clactin * (clmet + p$clbile)
+  num <- qliv_mlming * p$fu * p$clactin * (clmet + p$cl_bile)
+  den <- qliv_mlming * (p$clactef + clmet + p$cl_bile) +
+    p$fu * p$clactin * (clmet + p$cl_bile)
   (num / den) * wliv_g / bw_kg # mL/min/g liver -> mL/min/kg bw
 }
 

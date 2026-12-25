@@ -110,7 +110,7 @@ column "Final estimate".
 | `lvp2` (the paper's Vp2) | 6.98 L | Table 2, Vp2 "Coefficient" |
 | `e_wt_vp2` | 1.62 | Table 2, "Vp2-weight power" |
 | `e_inotrope_vp2` | 3.90 | Table 2, Vp2 "Proportional increase for vasopressor use" |
-| `sc_crrt` | 0.734 | Table 2, CLCRRT "Sieving coefficient"; re-estimated in final refinement from the base-model 0.926 (Results "(iii) Final covariate model refinement") |
+| `sieving` | 0.734 | Table 2, CLCRRT "Sieving coefficient"; re-estimated in final refinement from the base-model 0.926 (Results "(iii) Final covariate model refinement") |
 | CRRT CL = SC x (UFR + DFR), additive on residual CL, only while CRRT operative | n/a | Materials and Methods "(i) Development of the structural population PK model"; Results "(iv) Final population PK model" |
 | `etalcl`, `etalvc`, `etalvp` block | 0.103 / 0.211 / 0.0678 with covariances 0.0931, 0.0734, 0.0649 | Table 2, omega-squared rows and the three "Covariance between ..." rows |
 | `etalq`, `etalq2`, `etalvp2` | 0.0661 / 0.0350 / 0.170 | Table 2, omega-squared rows |

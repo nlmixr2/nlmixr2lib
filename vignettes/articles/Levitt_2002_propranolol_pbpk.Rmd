@@ -76,8 +76,8 @@ collects them in one place.
 
 The partition coefficients enter the model as the canonical tissue-to-plasma
 `kp_<tissue>` family (so `kp_rest = ktiss = 9.67`); the blood-to-plasma ratio
-is the canonical `bp = rblpl = 0.85`; and the plasma free fraction is the
-canonical `fup = freepl = 0.08`.
+is the canonical `bpr = rblpl = 0.85`; and the plasma free fraction is the
+canonical `fu = freepl = 0.08`.
 
 # Virtual cohort
 

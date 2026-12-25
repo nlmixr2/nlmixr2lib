@@ -158,12 +158,12 @@ Kasai_2021_zoledronicAcid_fracture_bmd <- function() {
     # ---------------------------------------------------------------
     lkel <- log(3.719e-3); label("Effect-site first-order disappearance rate KD (1/day)") # Kasai 2021 Table S1: KD = 3.719e-3 1/day
     lhill <- log(4.583e-1); label("Hill coefficient of the marker-synthesis inhibition (unitless)") # Kasai 2021 Table S1: gamma = 4.583e-1
-    lekd50 <- log(5.776e-3); label("Drug signal KD * A giving half-maximal inhibition EKD50 (mg/day)") # Kasai 2021 Table S1: EKD50 = 5.776e-3 mg/day
+    ledk50 <- log(5.776e-3); label("Drug signal KD * A giving half-maximal inhibition EKD50 (mg/day)") # Kasai 2021 Table S1: EKD50 = 5.776e-3 mg/day
     lkout <- log(4.584e-1); label("TRACP-5b first-order elimination rate Kout (1/day)") # Kasai 2021 Table S1: Kout = 4.584e-1 1/day
     lslope_dp <- log(2.688e-4); label("Linear time effect Slope on observed TRACP-5b (1/day)") # Kasai 2021 Table S1: Slope = 2.688e-4 1/day
     emax_dp <- -8.266e-2; label("Relative maximal time effect Emax on observed TRACP-5b (unitless)") # Kasai 2021 Table S1: Emax = -8.266e-2
     lt50 <- log(1.166e2); label("Time to half of the maximal time effect T50 (day)") # Kasai 2021 Table S1: T50 = 1.166e2 day
-    e_tracp5b_bl_ekd50 <- -1.534; label("Power exponent of TRACP5B_BL on EKD50 (unitless)") # Kasai 2021 Table S1: baseline effect on EKD50 = -1.534
+    e_tracp5b_bl_edk50 <- -1.534; label("Power exponent of TRACP5B_BL on EKD50 (unitless)") # Kasai 2021 Table S1: baseline effect on EKD50 = -1.534
     e_tracp5b_bl_slope <- -1.350; label("Power exponent of TRACP5B_BL on Slope (unitless)") # Kasai 2021 Table S1: baseline effect on Slope = -1.350
     e_tracp5b_bl_t50 <- -1.319; label("Power exponent of TRACP5B_BL on T50 (unitless)") # Kasai 2021 Table S1: baseline effect on T50 = -1.319
 
@@ -177,7 +177,7 @@ Kasai_2021_zoledronicAcid_fracture_bmd <- function() {
     # prints no covariances; the Emax / Slope / T50 off-diagonals are
     # carried from Mori 2018 Table 2 via Mori_2018_zoledronicAcid.
     # ---------------------------------------------------------------
-    etalekd50 ~ 2.255e-1 # Kasai 2021 Table S1: EKD50 variance 2.255e-1
+    etaledk50 ~ 2.255e-1 # Kasai 2021 Table S1: EKD50 variance 2.255e-1
     etaemax_dp + etalslope_dp + etalt50 ~ c(
       8.584e-2,
       -7.576e-2, 1.573e-1,
@@ -199,7 +199,7 @@ Kasai_2021_zoledronicAcid_fracture_bmd <- function() {
 
     kd <- exp(lkel)
     hill <- exp(lhill)
-    ekd50 <- exp(lekd50 + etalekd50 + e_tracp5b_bl_ekd50 * log_cov_ratio)
+    edk50 <- exp(ledk50 + etaledk50 + e_tracp5b_bl_edk50 * log_cov_ratio)
     kout <- exp(lkout)
     slope_dp <- exp(lslope_dp + etalslope_dp + e_tracp5b_bl_slope * log_cov_ratio)
     emax_dp_i <- emax_dp + etaemax_dp
@@ -214,7 +214,7 @@ Kasai_2021_zoledronicAcid_fracture_bmd <- function() {
     # Table S1: dA/dt = -KD * A; EFF = (KD*A)^gamma / (EKD50^gamma + (KD*A)^gamma)
     d/dt(depot_kpd) <- -kd * depot_kpd
     drug_signal <- kd * depot_kpd
-    eff <- drug_signal^hill / (ekd50^hill + drug_signal^hill)
+    eff <- drug_signal^hill / (edk50^hill + drug_signal^hill)
 
     # Table S1: dTRACP5b/dt = Kin * (1 - EFF) - Kout * TRACP5b
     d/dt(effect) <- kin * (1 - eff) - kout * effect

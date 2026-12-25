@@ -77,7 +77,7 @@ Supplementary Figure 2.
 | `lkbfform` (fixed) | 8.7e-10 %/CFU/h | Table 1 (calibrated from Li 2022) |
 | `linoc` (N0) | 10^5.68 CFU/mL | Table 1 |
 | `lk0` (K0) | 0.12 1/h | Table 1 |
-| `lnmax` (Nmax) | 10^9.43 CFU/mL | Table 1 |
+| `lpopmax` (Nmax) | 10^9.43 CFU/mL | Table 1 |
 | `lkkill_max` (Kkill,max) | 0.26 1/h | Table 1 |
 | `lkc50s` (KC50,s) | 0.23 &micro;g/mL | Table 1 |
 | `lkctob` (kCtoB) | 0.027 1/h | Table 1 |
@@ -86,7 +86,7 @@ Supplementary Figure 2.
 | `ladjk0` (ADJk0) | 0.96 | Table 1 |
 | `mics` (fixed) | 3.13 mg/L | Results (naive MIC) |
 | `micls` (fixed) | 50 mg/L | Supplementary Figure 2 (regrown, without biofilm) |
-| `etalk0` / `etalnmax` / `etalkkill_max` | 8.99 / 10.04 / 9.60 CV% | Table 1 |
+| `etalk0` / `etalpopmax` / `etalkkill_max` | 8.99 / 10.04 / 9.60 CV% | Table 1 |
 | ODEs `d/dt(...)` | n/a | Equations 3, 5, 7, 9, 12-23 |
 
 # Simulation setup

@@ -108,7 +108,7 @@ Robatel_2003_meropenem <- function() {
     label("Non-circuit (renal + nonrenal) elimination rate constant k10 (1/h)") # Table III, 'k10' arithmetic mean = 0.57 (SD 0.37); CL_RNR = k10 * V
     lvc <- log(7.6)
     label("Central compartment volume V (L)") # Table III, 'V' geometric mean = 7.6 (CV 27%)
-    sc_crrt <- 0.89
+    sieving <- 0.89
     label("Meropenem sieving coefficient SC across the filter membrane, CFD/CV (unitless)") # Table III, 'SC' geometric mean = 0.89 (CV 32%)
 
     # Filter dimensions, fixed (Methods, Compartmental Modeling).
@@ -156,7 +156,7 @@ Robatel_2003_meropenem <- function() {
     qfd <- qdia + qpfr + q_pre_blood_pump
     k13 <- qplasma / vc
     k31 <- (qplasma - qpfr) / v_filter
-    k34 <- sc_crrt * qfd / v_filter
+    k34 <- sieving * qfd / v_filter
     k40 <- qfd / v_dialysate
 
     d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1 -

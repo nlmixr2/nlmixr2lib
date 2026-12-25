@@ -172,8 +172,8 @@ Levitt_2002_propranolol_pbpk <- function() {
     lkp_muscle  <- fixed(log(3.62)); label("Tissue/plasma partition coefficient, muscle (unitless)")           # prop_iv_fagen ktiss[muscle] = 3.62
     lkp_adipose <- fixed(log(2.42)); label("Tissue/plasma partition coefficient, adipose (unitless)")          # prop_iv_fagen ktiss[lipid] = 2.42
 
-    lfup <- fixed(log(0.08)); label("Fraction unbound in plasma (fraction)")   # prop_iv_fagen freepl = 0.08
-    lbp  <- fixed(log(0.85)); label("Blood-to-plasma concentration ratio (unitless)") # prop_iv_fagen rblpl = 0.85
+    lfu <- fixed(log(0.08)); label("Fraction unbound in plasma (fraction)")   # prop_iv_fagen freepl = 0.08
+    lbpr  <- fixed(log(0.85)); label("Blood-to-plasma concentration ratio (unitless)") # prop_iv_fagen rblpl = 0.85
 
     # Intrinsic liver clearance (Tclr), relating the rate of metabolism to
     # the free-water liver concentration (Q_liver = Tclr * c_free_water).
@@ -235,8 +235,8 @@ Levitt_2002_propranolol_pbpk <- function() {
     kp_lung    <- exp(lkp_lung)
     kp_muscle  <- exp(lkp_muscle)
     kp_adipose <- exp(lkp_adipose)
-    fup        <- exp(lfup)
-    bp         <- exp(lbp)
+    fu        <- exp(lfu)
+    bpr         <- exp(lbpr)
     clint_liver       <- exp(lclint_liver)
 
     # Plasma water fraction (liters water per liter plasma). Physiological
@@ -271,58 +271,58 @@ Levitt_2002_propranolol_pbpk <- function() {
     c_arterial  <- arterial  / v_arterial
 
     # Observable: venous plasma concentration = venous blood / blood:plasma.
-    c_venous_plasma <- c_venous / bp
+    c_venous_plasma <- c_venous / bpr
 
     # Free effluent-plasma concentration leaving the liver (drives the
     # metabolic clearance): (liver effluent plasma conc) * fup.
-    cu_liver <- (c_liver / kp_rest) * fup
+    cu_liver <- (c_liver / kp_rest) * fu
 
     # ================= Flow-limited mass balance (mg/min) =================
     # Non-eliminating tissues (paper eq 4 with fclear = 1): the tissue
     # gains arterial blood at c_arterial and loses blood at the effluent
     # concentration c_i / kp_i * bp.
-    d/dt(kidney)  <- q_kidney  * (c_arterial - c_kidney  / kp_rest    * bp)
-    d/dt(muscle)  <- q_muscle  * (c_arterial - c_muscle  / kp_muscle  * bp)
-    d/dt(brain)   <- q_brain   * (c_arterial - c_brain   / kp_rest    * bp)
-    d/dt(heart)   <- q_heart   * (c_arterial - c_heart   / kp_rest    * bp)
-    d/dt(skin)    <- q_skin    * (c_arterial - c_skin    / kp_rest    * bp)
-    d/dt(adipose) <- q_adipose * (c_arterial - c_adipose / kp_adipose * bp)
-    d/dt(other)   <- q_other   * (c_arterial - c_other   / kp_rest    * bp)
-    d/dt(bone)    <- q_bone    * (c_arterial - c_bone    / kp_rest    * bp) # q_bone = 0 -> inert
+    d/dt(kidney)  <- q_kidney  * (c_arterial - c_kidney  / kp_rest    * bpr)
+    d/dt(muscle)  <- q_muscle  * (c_arterial - c_muscle  / kp_muscle  * bpr)
+    d/dt(brain)   <- q_brain   * (c_arterial - c_brain   / kp_rest    * bpr)
+    d/dt(heart)   <- q_heart   * (c_arterial - c_heart   / kp_rest    * bpr)
+    d/dt(skin)    <- q_skin    * (c_arterial - c_skin    / kp_rest    * bpr)
+    d/dt(adipose) <- q_adipose * (c_arterial - c_adipose / kp_adipose * bpr)
+    d/dt(other)   <- q_other   * (c_arterial - c_other   / kp_rest    * bpr)
+    d/dt(bone)    <- q_bone    * (c_arterial - c_bone    / kp_rest    * bpr) # q_bone = 0 -> inert
 
     # Intestine (paper's 'portal') receives arterial blood and drains via
     # the portal vein into the liver (its effluent is c_intestine/kp*bp).
-    d/dt(intestine) <- q_intestine * (c_arterial - c_intestine / kp_rest * bp)
+    d/dt(intestine) <- q_intestine * (c_arterial - c_intestine / kp_rest * bpr)
 
     # Liver: hepatic artery inflow (q_ha at c_arterial) + portal-vein
     # inflow (q_intestine at the intestine effluent) - hepatic-vein
     # outflow (q_hepatic at the liver effluent) - linear metabolism.
     d/dt(liver) <-
       q_ha        * c_arterial +
-      q_intestine * (c_intestine / kp_rest * bp) -
-      q_hepatic   * (c_liver / kp_rest * bp) -
+      q_intestine * (c_intestine / kp_rest * bpr) -
+      q_hepatic   * (c_liver / kp_rest * bpr) -
       cl_liver_free * cu_liver
 
     # Lung receives the full venous return (q_lung at c_venous) and
     # returns to the arterial pool.
-    d/dt(lung) <- q_lung * (c_venous - c_lung / kp_lung * bp)
+    d/dt(lung) <- q_lung * (c_venous - c_lung / kp_lung * bpr)
 
     # Arterial blood: pulmonary-vein inflow minus delivery to the tissues.
-    d/dt(arterial) <- q_lung * (c_lung / kp_lung * bp) - q_lung * c_arterial
+    d/dt(arterial) <- q_lung * (c_lung / kp_lung * bpr) - q_lung * c_arterial
 
     # Venous blood: sum of the tissue effluents returning to the vein
     # (the liver returns the whole splanchnic bed at q_hepatic; the
     # intestine does not return directly) minus the pulmonary inflow.
     d/dt(venous) <-
-      q_kidney  * (c_kidney  / kp_rest    * bp) +
-      q_muscle  * (c_muscle  / kp_muscle  * bp) +
-      q_brain   * (c_brain   / kp_rest    * bp) +
-      q_heart   * (c_heart   / kp_rest    * bp) +
-      q_skin    * (c_skin    / kp_rest    * bp) +
-      q_adipose * (c_adipose / kp_adipose * bp) +
-      q_other   * (c_other   / kp_rest    * bp) +
-      q_bone    * (c_bone    / kp_rest    * bp) +
-      q_hepatic * (c_liver   / kp_rest    * bp) -
+      q_kidney  * (c_kidney  / kp_rest    * bpr) +
+      q_muscle  * (c_muscle  / kp_muscle  * bpr) +
+      q_brain   * (c_brain   / kp_rest    * bpr) +
+      q_heart   * (c_heart   / kp_rest    * bpr) +
+      q_skin    * (c_skin    / kp_rest    * bpr) +
+      q_adipose * (c_adipose / kp_adipose * bpr) +
+      q_other   * (c_other   / kp_rest    * bpr) +
+      q_bone    * (c_bone    / kp_rest    * bpr) +
+      q_hepatic * (c_liver   / kp_rest    * bpr) -
       q_lung    * c_venous
 
     # ================= Observation =================

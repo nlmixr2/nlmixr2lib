@@ -148,7 +148,7 @@ deWitte_2018_morphine_rat_tbecf1 <- function() {
     lrtot <- fixed(log(1)); label("Total target concentration, Rtot (nM)") # TBPL text and Tables 5-6: Rtot = 1 FIX nM (assumed for TBECF1, see vignette)
     le0 <- log(48.9); label("Baseline EEG delta amplitude at t = 0, E0 (uV)") # Table 7: E0 = 48.9 uV (CV 6%)
     lemax <- log(32.7); label("EEG amplitude increase at full target occupancy, Emax (uV)") # Table 7: Emax = 32.7 uV (CV 17%)
-    drift <- -0.0400; label("Linear change of the EEG amplitude per minute of experiment time, slope (uV/min)") # Table 7: slope = -0.0400 uV/min (CV 17%)
+    slope_time <- -0.0400; label("Linear change of the EEG amplitude per minute of experiment time, slope (uV/min)") # Table 7: slope = -0.0400 uV/min (CV 17%)
 
     # ------------------------------------------------------------------
     # Inter-animal variability, log-normal (paper eqs 1-2); the table rows
@@ -226,7 +226,7 @@ deWitte_2018_morphine_rat_tbecf1 <- function() {
     # ---- EEG amplitude, linear in occupancy (Supplement S1 eq 17) ----
     e0 <- exp(le0 + etale0)
     emax <- exp(lemax)
-    eeg <- e0 + drift * t + emax * complex / rtot
+    eeg <- e0 + slope_time * t + emax * complex / rtot
 
     Cc ~ prop(propSd)
     Cbrain_ecf ~ prop(propSd_Cbrain_ecf)

@@ -41,10 +41,10 @@ Mahadevan_2026_polymyxinB_mbm <- function() {
     "kslope_r_936",
     "kslope_s_1010",
     "kslope_s_936",
-    "logcfu0_1010",
-    "logcfu0_936",
-    "logcfumax_1010",
-    "logcfumax_936",
+    "log10_cfu0_1010",
+    "log10_cfu0_936",
+    "log10_cfumax_1010",
+    "log10_cfumax_936",
     "logmf_r_1010",
     "logmf_r_936",
     "mgt_r_1010",
@@ -126,8 +126,8 @@ Mahadevan_2026_polymyxinB_mbm <- function() {
     lk21 <- fixed(log(50)); label("Rapid life-cycle doubling transition rate constant (1/h)")             # Table S7: k21 = 50 (fixed) for both strains
 
     # ---- Strain GR936 (Table S7) -----------------------------------------
-    logcfu0_936 <- 6.39; label("Initial bacterial inoculum, GR936 (log10 CFU/mL)")                        # Table S7 GR936 LogCFU0 = 6.39 (CV 1.52%)
-    logcfumax_936 <- 8.49; label("Maximum population size, GR936 (log10 CFU/mL)")                         # Table S7 GR936 LogCFUmax = 8.49 (CV 1.16%)
+    log10_cfu0_936 <- 6.39; label("Initial bacterial inoculum, GR936 (log10 CFU/mL)")                        # Table S7 GR936 LogCFU0 = 6.39 (CV 1.52%)
+    log10_cfumax_936 <- 8.49; label("Maximum population size, GR936 (log10 CFU/mL)")                         # Table S7 GR936 LogCFUmax = 8.49 (CV 1.16%)
     mgt_s_936 <- 97.7; label("Mean generation time of the susceptible subpopulation, GR936 (min)")        # Table S7 GR936 MGT PMB-S = 97.7 (CV 12.1%)
     mgt_r_936 <- 34.9; label("Mean generation time of the resistant subpopulation, GR936 (min)")          # Table S7 GR936 MGT PMB-R = 34.9 (CV 8.69%)
     logmf_r_936 <- -6.80; label("Log10 mutant frequency of the resistant subpopulation at baseline, GR936 (unitless)")  # Table S7 GR936 log10 MF PMB-R = -6.80 (CV 1.56%)
@@ -137,8 +137,8 @@ Mahadevan_2026_polymyxinB_mbm <- function() {
     addSd_936 <- 0.32; label("Additive residual SD on log10 bacterial count, GR936 (log10 CFU/mL)")       # Table S7 GR936 additive residual variability = 0.32 (CV 17.8%)
 
     # ---- Strain GR1010 (Table S7) ----------------------------------------
-    logcfu0_1010 <- 6.69; label("Initial bacterial inoculum, GR1010 (log10 CFU/mL)")                      # Table S7 GR1010 LogCFU0 = 6.69 (CV 5.09%)
-    logcfumax_1010 <- 8.34; label("Maximum population size, GR1010 (log10 CFU/mL)")                       # Table S7 GR1010 LogCFUmax = 8.34 (CV 2.26%)
+    log10_cfu0_1010 <- 6.69; label("Initial bacterial inoculum, GR1010 (log10 CFU/mL)")                      # Table S7 GR1010 LogCFU0 = 6.69 (CV 5.09%)
+    log10_cfumax_1010 <- 8.34; label("Maximum population size, GR1010 (log10 CFU/mL)")                       # Table S7 GR1010 LogCFUmax = 8.34 (CV 2.26%)
     mgt_s_1010 <- 52.8; label("Mean generation time of the susceptible subpopulation, GR1010 (min)")      # Table S7 GR1010 MGT PMB-S = 52.8 (CV 7.53%)
     mgt_r_1010 <- 38.3; label("Mean generation time of the resistant subpopulation, GR1010 (min)")        # Table S7 GR1010 MGT PMB-R = 38.3 (CV 10.3%)
     logmf_r_1010 <- -2.38; label("Log10 mutant frequency of the resistant subpopulation at baseline, GR1010 (unitless)")  # Table S7 GR1010 log10 MF PMB-R = -2.38 (CV 4.79%)
@@ -151,8 +151,8 @@ Mahadevan_2026_polymyxinB_mbm <- function() {
   model({
     # ---- 1. Select the strain-specific parameter set (BACT) ---------------
     if (BACT == 1010) {
-      logcfu0 <- logcfu0_1010
-      logcfumax <- logcfumax_1010
+      logcfu0 <- log10_cfu0_1010
+      logcfumax <- log10_cfumax_1010
       mgt_s <- mgt_s_1010
       mgt_r <- mgt_r_1010
       logmf_r <- logmf_r_1010
@@ -161,8 +161,8 @@ Mahadevan_2026_polymyxinB_mbm <- function() {
       hill <- hill_1010
       addSd <- addSd_1010
     } else {
-      logcfu0 <- logcfu0_936
-      logcfumax <- logcfumax_936
+      logcfu0 <- log10_cfu0_936
+      logcfumax <- log10_cfumax_936
       mgt_s <- mgt_s_936
       mgt_r <- mgt_r_936
       logmf_r <- logmf_r_936

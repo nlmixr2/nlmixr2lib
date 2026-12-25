@@ -143,8 +143,8 @@ Pei_2026_polymyxinB <- function() {
     lq <- fixed(log(10.28)); label("Intercompartmental clearance (L/h)") # Table 1 'Q (L/h)' 10.28, median of 3 studies
 
     # CRRT clearance, Equation 3: CLCRRT = CLTM + CLads
-    sc_crrt <- fixed(0.19); label("Saturation coefficient of the polysulfone (AV600S) membrane (unitless)") # Table 3 'SC/SA', scenario 3, AV600S filter 0.19 +/- 0.05
-    e_filt_adsorptive_sc_crrt <- fixed(0.04); label("Saturation coefficient of the adsorptive AN69 (OXIRIS) membrane, replacing sc_crrt (unitless)") # Table 3 'SC/SA', scenario 3, OXIRIS filter 0.04 +/- 0.03
+    sieving <- fixed(0.19); label("Saturation coefficient of the polysulfone (AV600S) membrane (unitless)") # Table 3 'SC/SA', scenario 3, AV600S filter 0.19 +/- 0.05
+    e_filt_adsorptive_sieving <- fixed(0.04); label("Saturation coefficient of the adsorptive AN69 (OXIRIS) membrane, replacing sc_crrt (unitless)") # Table 3 'SC/SA', scenario 3, OXIRIS filter 0.04 +/- 0.03
     e_filt_adsorptive_cl_crrt <- fixed(5.18); label("Adsorptive clearance of the AN69 (OXIRIS) membrane, added to the CRRT clearance (L/h)") # Table 3 'CLads (L/h)' scenario 3 = 5.18; Table S3 mean 5.18 +/- 0.72
 
     # Between-subject variability, Table 1 'IIV for CLintrinsic' 40% and
@@ -161,7 +161,7 @@ Pei_2026_polymyxinB <- function() {
 
     # Transmembrane clearance, post-dilution: SA x QE (Supplementary Equation 7)
     effluent_lh <- RRT_CRRT_EFFLUENT_FLOW / 1000
-    sc <- sc_crrt * (1 - FILT_ADSORPTIVE) + e_filt_adsorptive_sc_crrt * FILT_ADSORPTIVE
+    sc <- sieving * (1 - FILT_ADSORPTIVE) + e_filt_adsorptive_sieving * FILT_ADSORPTIVE
     cl_tm <- sc * effluent_lh
     # Adsorptive clearance (Equation 5), AN69 membrane only
     cl_ads <- e_filt_adsorptive_cl_crrt * FILT_ADSORPTIVE

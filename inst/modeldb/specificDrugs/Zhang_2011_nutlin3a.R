@@ -96,7 +96,7 @@ Zhang_2011_nutlin3a <- function() {
     # to map venous-blood concentration to a plasma concentration for the Cc
     # observation. Plasma protein binding (Bmax, KA) is not in the ODE system;
     # see model() for the unbound-fraction derivation it powers.
-    lbp      <- fixed(log(0.70)); label("Blood:plasma concentration ratio (unitless)")  # Results, Fig 2A (B/P = 0.70)
+    lbpr      <- fixed(log(0.70)); label("Blood:plasma concentration ratio (unitless)")  # Results, Fig 2A (B/P = 0.70)
 
     # In-vitro Langmuir plasma protein binding (Results, p.18). Bmax in uM,
     # KA in 1/uM. Used to compute the unbound plasma concentration C_pu and
@@ -146,7 +146,7 @@ Zhang_2011_nutlin3a <- function() {
 
     ps_vitreous  <- exp(lps_vitreous)
     pa_res  <- exp(lpa_res)
-    bp      <- exp(lbp)
+    bpr      <- exp(lbpr)
 
     # Body weight in kg (mouse default 0.025 kg = 25 g). Users override
     # via the event-table covariate column WT or rxSolve(params=c(WT=...)).
@@ -298,19 +298,19 @@ Zhang_2011_nutlin3a <- function() {
     # reported as an auxiliary output. Both bmax and ka_bind are in uM
     # units; convert plasma concentration mg/L -> uM via mw (g/mol).
     # ------------------------------------------------------------------
-    Cc_uM   <- (c_ven / bp) * 1000 / mw
+    Cc_uM   <- (c_ven / bpr) * 1000 / mw
     cpu_uM  <- (-(1 + bmax - ka_bind * Cc_uM) +
                   sqrt((1 + bmax - ka_bind * Cc_uM) ^ 2 + 4 * ka_bind * Cc_uM)) /
                  (2 * ka_bind)
     fub     <- cpu_uM / (Cc_uM + 1e-12)
-    Cc_unbound <- (c_ven / bp) * fub
+    Cc_unbound <- (c_ven / bpr) * fub
 
     # ------------------------------------------------------------------
     # Observation -- plasma concentration in mg/L. C_plasma = C_venous_blood
     # / (B/P). The proportional residual error from Table 2 is applied
     # here.
     # ------------------------------------------------------------------
-    Cc <- c_ven / bp
+    Cc <- c_ven / bpr
     Cc ~ prop(propSd)
   })
 }

@@ -108,7 +108,7 @@ Yang_2026_copd_fev1_ipd <- function() {
     # (e.g. 1.18 vs the final 1.17 for baseline).
     # ==================================================================
 
-    base <- 1.17    ; label("Typical baseline FEV1 at the reference covariate values (L)")           # Table S2 'Typical baseline FEV1 (L)' = 1.17 (RSE 1.10%)
+    rbase <- 1.17    ; label("Typical baseline FEV1 at the reference covariate values (L)")           # Table S2 'Typical baseline FEV1 (L)' = 1.17 (RSE 1.10%)
     dps  <- 0.0241  ; label("Typical disease-progression slope, a DECLINE in FEV1 (L/year)")         # Table S2 'Disease progression slope (L/year)' = 0.0241 (RSE 35.60%); enters model() with a minus sign, so a positive value is a decline
 
     # Placebo effect: the IPD model retained NO placebo effect (Section 3.3,
@@ -132,11 +132,11 @@ Yang_2026_copd_fev1_ipd <- function() {
 
     # ---- Covariate effects on baseline ---------------------------------
     # All are LINEAR-PROPORTIONAL deviations, i.e. (1 + theta * (cov - ref)).
-    e_age_base      <- -0.0144 ; label("Fractional change in baseline FEV1 per year of age above 62 (1/year)")                        # Table S2 'Covariate effect of age on baseline' = -0.0144 (RSE 4.10%); control stream 'BAGE = (1 + THETA(10)*(AGE - 62))'
-    e_gold_lo_base  <- -0.47   ; label("Fractional change in baseline FEV1 per GOLD stage above 3, for stages <= 3 (unitless)")         # Table S2 'Covariate effect of disease severity on baseline (first slope of hockey-stick model, cutoff value is the median of disease severity =3)' = -0.47 (RSE 3.30%)
-    e_gold_hi_base  <- -0.368  ; label("Fractional change in baseline FEV1 per GOLD stage above 3, for stages > 3 (unitless)")          # Table S2 'Covariate effect of disease severity on baseline (second slope of hockey-stick model ...)' = -0.368 (RSE 3.40%)
-    e_nonsmoke_base <- -0.0419 ; label("Fractional change in baseline FEV1 for a non-current smoker vs a current smoker (unitless)")    # Table S2 'Covariate effect of non-smoke on baseline' = -0.0419 (RSE 24.60%)
-    e_sexf_base     <- -0.248  ; label("Fractional change in baseline FEV1 for a female vs a male subject (unitless)")                  # Table S2 'Covariate effect of female on baseline' = -0.248 (RSE 3.30%)
+    e_age_rbase      <- -0.0144 ; label("Fractional change in baseline FEV1 per year of age above 62 (1/year)")                        # Table S2 'Covariate effect of age on baseline' = -0.0144 (RSE 4.10%); control stream 'BAGE = (1 + THETA(10)*(AGE - 62))'
+    e_gold_lo_rbase  <- -0.47   ; label("Fractional change in baseline FEV1 per GOLD stage above 3, for stages <= 3 (unitless)")         # Table S2 'Covariate effect of disease severity on baseline (first slope of hockey-stick model, cutoff value is the median of disease severity =3)' = -0.47 (RSE 3.30%)
+    e_gold_hi_rbase  <- -0.368  ; label("Fractional change in baseline FEV1 per GOLD stage above 3, for stages > 3 (unitless)")          # Table S2 'Covariate effect of disease severity on baseline (second slope of hockey-stick model ...)' = -0.368 (RSE 3.40%)
+    e_nonsmoke_rbase <- -0.0419 ; label("Fractional change in baseline FEV1 for a non-current smoker vs a current smoker (unitless)")    # Table S2 'Covariate effect of non-smoke on baseline' = -0.0419 (RSE 24.60%)
+    e_sexf_rbase     <- -0.248  ; label("Fractional change in baseline FEV1 for a female vs a male subject (unitless)")                  # Table S2 'Covariate effect of female on baseline' = -0.248 (RSE 3.30%)
 
     # ---- Covariate effects on the vilanterol reference efficacy --------
     e_age_effref_vi     <- -0.0119 ; label("Fractional change in vilanterol efficacy per year of age above 62 (1/year)")              # Table S2 'Covariate effect of age on efficacy of vilanterol' = -0.0119 (RSE 33.60%)
@@ -160,7 +160,7 @@ Yang_2026_copd_fev1_ipd <- function() {
     # the residual-error magnitude.
     # ==================================================================
 
-    etabase       ~ 0.0534   # Table S2 'IIV variance of baseline' = 0.0534 (RSE 3.50%)
+    etarbase       ~ 0.0534   # Table S2 'IIV variance of baseline' = 0.0534 (RSE 3.50%)
     etadps        ~ 0.0605   # Table S2 'IIV variance of disease progression slope' = 0.0605 (RSE 8.60%)
     etaeffref_vi  ~ 0.00698  # Table S2 'IIV variance of the efficacy of vilanterol' = 0.00698 (RSE 19.20%)
     etapowSd_fev1        ~ 0.128    # Table S2 'IIV variance of residual error' = 0.128 (RSE 6.10%)
@@ -172,18 +172,18 @@ Yang_2026_copd_fev1_ipd <- function() {
     # stage 3: a separate slope below and above the knee. Both branches
     # pass through 1 at GOLD stage 3, so the function is continuous.
     gold_dev  <- DIS_COPD_GOLD - 3
-    b_gold    <- 1 + (e_gold_lo_base * (DIS_COPD_GOLD <= 3) +
-                        e_gold_hi_base * (DIS_COPD_GOLD > 3)) * gold_dev
-    b_age     <- 1 + e_age_base * (AGE - 62)
+    b_gold    <- 1 + (e_gold_lo_rbase * (DIS_COPD_GOLD <= 3) +
+                        e_gold_hi_rbase * (DIS_COPD_GOLD > 3)) * gold_dev
+    b_age     <- 1 + e_age_rbase * (AGE - 62)
     # The source codes the smoking coefficient on the NON-current-smoker
     # level with current smoker as the reference, hence (1 - SMOKE).
-    b_smoke   <- 1 + e_nonsmoke_base * (1 - SMOKE)
+    b_smoke   <- 1 + e_nonsmoke_rbase * (1 - SMOKE)
     # The source codes the sex coefficient on the FEMALE level with male as
     # the reference; SEXF is 1 for a female subject.
-    b_sexf    <- 1 + e_sexf_base * SEXF
+    b_sexf    <- 1 + e_sexf_rbase * SEXF
 
     # ---- 2. Baseline FEV1 with exponential IIV -------------------------
-    base_i <- base * b_age * b_gold * b_smoke * b_sexf * exp(etabase)
+    base_i <- rbase * b_age * b_gold * b_smoke * b_sexf * exp(etarbase)
 
     # ---- 3. Disease progression (a DECLINE; subtracted below) ----------
     # A single GOLD-stage slope, no hockey stick, and ADDITIVE IIV.

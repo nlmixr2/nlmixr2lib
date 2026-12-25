@@ -425,7 +425,7 @@ N_IND <- 40L
 N_REP <- 10L
 
 TAB2 <- list(cluptake = c(0.63, 0.12), clbl = c(0.034, 0.011),
-             clbile   = c(0.074, 0.030), kflux = c(0.018, 0.0015))
+             cl_bile   = c(0.074, 0.030), kflux = c(0.018, 0.0015))
 
 # CL was "assumed to be normally distributed" (Methods). A normal draw can go
 # non-positive at CV 32-36%; those draws are resampled, which the paper does not
@@ -440,7 +440,7 @@ draws <- lapply(seq_len(N_REP), function(rep) {
   data.frame(
     lcluptake = log(rnorm_pos(N_IND, TAB2$cluptake[1], TAB2$cluptake[2])),
     lclbl     = log(rnorm_pos(N_IND, TAB2$clbl[1],     TAB2$clbl[2])),
-    lclbile   = log(rnorm_pos(N_IND, TAB2$clbile[1],   TAB2$clbile[2])),
+    lcl_bile   = log(rnorm_pos(N_IND, TAB2$cl_bile[1],   TAB2$cl_bile[2])),
     lkflux    = log(rnorm_pos(N_IND, TAB2$kflux[1],    TAB2$kflux[2]))
   )
 })

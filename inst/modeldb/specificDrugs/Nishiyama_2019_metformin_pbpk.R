@@ -271,7 +271,7 @@ Nishiyama_2019_metformin_pbpk <- function() {
     # Body physiology -- Table S2, the standard 70 kg adult of
     # Davies & Morris 1993.
     # ---------------------------------------------------------------
-    ht <- fixed(0.44)
+    hct <- fixed(0.44)
     label("Haematocrit (fraction)") # Table S2: Ht 0.44
     v_blood <- fixed(5.20)
     label("Blood volume (L)") # Table S2: Vblood 5.20 L
@@ -427,28 +427,28 @@ Nishiyama_2019_metformin_pbpk <- function() {
     qr4 <- qr3 + dqu
     qr5 <- qr4 + dqu
     qr6 <- q_kidney - qu6
-    qh_p <- q_liver * (1 - ht)
-    qh_e <- q_liver * ht
-    qmuscle_p <- q_muscle * (1 - ht)
-    qmuscle_e <- q_muscle * ht
-    qskin_p <- q_skin * (1 - ht)
-    qskin_e <- q_skin * ht
-    qadipose_p <- q_adipose * (1 - ht)
-    qadipose_e <- q_adipose * ht
-    qr_p <- q_kidney * (1 - ht)
-    qr_e <- q_kidney * ht
-    qr1_p <- qr1 * (1 - ht)
-    qr1_e <- qr1 * ht
-    qr2_p <- qr2 * (1 - ht)
-    qr2_e <- qr2 * ht
-    qr3_p <- qr3 * (1 - ht)
-    qr3_e <- qr3 * ht
-    qr4_p <- qr4 * (1 - ht)
-    qr4_e <- qr4 * ht
-    qr5_p <- qr5 * (1 - ht)
-    qr5_e <- qr5 * ht
-    qr6_p <- qr6 * (1 - ht)
-    qr6_e <- qr6 * ht
+    qh_p <- q_liver * (1 - hct)
+    qh_e <- q_liver * hct
+    qmuscle_p <- q_muscle * (1 - hct)
+    qmuscle_e <- q_muscle * hct
+    qskin_p <- q_skin * (1 - hct)
+    qskin_e <- q_skin * hct
+    qadipose_p <- q_adipose * (1 - hct)
+    qadipose_e <- q_adipose * hct
+    qr_p <- q_kidney * (1 - hct)
+    qr_e <- q_kidney * hct
+    qr1_p <- qr1 * (1 - hct)
+    qr1_e <- qr1 * hct
+    qr2_p <- qr2 * (1 - hct)
+    qr2_e <- qr2 * hct
+    qr3_p <- qr3 * (1 - hct)
+    qr3_e <- qr3 * hct
+    qr4_p <- qr4 * (1 - hct)
+    qr4_e <- qr4 * hct
+    qr5_p <- qr5 * (1 - hct)
+    qr5_e <- qr5 * hct
+    qr6_p <- qr6 * (1 - hct)
+    qr6_e <- qr6 * hct
 
     # --- Volumes. The tissue vascular fractions (0.026 + 0.12 for muscle,
     #     0.019 + 0.302 for skin, 0.01 + 0.135 for adipose) and the
@@ -458,18 +458,18 @@ Nishiyama_2019_metformin_pbpk <- function() {
     #     the glomerulus, proximal tubule, distal tubule and collecting
     #     duct (denominator 129 for the vascular and luminal spaces, 124
     #     for the cellular space, which has no glomerular member).
-    v_plasma <- (1 - ht) * v_blood
-    v_rbc <- ht * v_blood
-    v_eh_p <- (1 - ht) * v_liver_extracellular
-    v_eh_e <- ht * v_liver_extracellular
-    v_muscle_p <- (1 - ht) * (0.026 + 0.12) * v_muscle + 0.854 * v_muscle
-    v_muscle_e <- ht * (0.026 + 0.12) * v_muscle
-    v_skin_p <- (1 - ht) * (0.019 + 0.302) * v_skin + 0.679 * v_skin
-    v_skin_e <- ht * (0.019 + 0.302) * v_skin
-    v_adipose_p <- (1 - ht) * (0.01 + 0.135) * v_adipose + 0.855 * v_adipose
-    v_adipose_e <- ht * (0.01 + 0.135) * v_adipose
-    vr_p <- 0.30 * (1 - ht) * v_kidney
-    vr_e <- 0.30 * ht * v_kidney
+    v_plasma <- (1 - hct) * v_blood
+    v_rbc <- hct * v_blood
+    v_eh_p <- (1 - hct) * v_liver_extracellular
+    v_eh_e <- hct * v_liver_extracellular
+    v_muscle_p <- (1 - hct) * (0.026 + 0.12) * v_muscle + 0.854 * v_muscle
+    v_muscle_e <- hct * (0.026 + 0.12) * v_muscle
+    v_skin_p <- (1 - hct) * (0.019 + 0.302) * v_skin + 0.679 * v_skin
+    v_skin_e <- hct * (0.019 + 0.302) * v_skin
+    v_adipose_p <- (1 - hct) * (0.01 + 0.135) * v_adipose + 0.855 * v_adipose
+    v_adipose_e <- hct * (0.01 + 0.135) * v_adipose
+    vr_p <- 0.30 * (1 - hct) * v_kidney
+    vr_e <- 0.30 * hct * v_kidney
     vr_cell <- 0.24 * v_kidney
     vr_u <- 0.46 * v_kidney
     v_glom_p <- 5 / 129 * vr_p
@@ -668,7 +668,7 @@ Nishiyama_2019_metformin_pbpk <- function() {
     #     relative to plasma over the first hours is the erythrocyte
     #     distribution signature the model was built to capture.
     Cc <- c_plasma
-    Cb <- (1 - ht) * c_plasma + ht * c_rbc
+    Cb <- (1 - hct) * c_plasma + hct * c_rbc
     Cc ~ prop(propSd)
   })
 }

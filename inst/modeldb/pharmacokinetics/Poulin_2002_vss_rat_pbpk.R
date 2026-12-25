@@ -166,7 +166,7 @@ Poulin_2002_vss_rat_pbpk <- function() {
     label("Distribution-mode flag: 0 homogeneous (Eqs. 2-3), 1 extracellular-space only (Eqs. 4-5) (unitless)") # Methods; Table 2-3 vs Table 4
 
     # ================ Physiological constants (rat) ================
-    ht <- fixed(0.45)
+    hct <- fixed(0.45)
     label("Haematocrit; fraction of blood volume that is erythrocytes (fraction)") # Methods, 'assumed to be 45%'; Eq. 6
 
     # ---- Tissue volumes (fraction of body weight, L/kg) ----
@@ -254,7 +254,7 @@ Poulin_2002_vss_rat_pbpk <- function() {
 
     # Erythrocyte:plasma ratio from the blood:plasma ratio and haematocrit
     # (Eq. 6: E:P = [B:P - (1 - Ht)]/Ht).
-    ep <- (bpr - (1 - ht)) / ht
+    ep <- (bpr - (1 - hct)) / hct
 
     # Partition coefficients on the linear scale (Methods: log Po:w and
     # log Dvo:w* are back-transformed before use in Eqs. 2-3).

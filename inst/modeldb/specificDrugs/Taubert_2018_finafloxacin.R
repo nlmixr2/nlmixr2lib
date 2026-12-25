@@ -189,9 +189,9 @@ Taubert_2018_finafloxacin <- function() {
     # Paper Table 3 oral: f1st = 0.77 (IIV 39%, IOV 36%)
     lka       <- log(6.61) ;     label("First-order oral absorption rate constant Ka (1/h)")
     # Paper Table 3 oral: Ka = 6.61 1/h (IIV 33%, IOV 168%)
-    ltlag1    <- log(0.22) ;     label("First-order absorption lag time LAG1 (h)")
+    ltlag    <- log(0.22) ;     label("First-order absorption lag time LAG1 (h)")
     # Paper Table 3 oral: LAG1 = 0.22 h (IIV 30%, IOV 28%)
-    ld0       <- log(7.77) ;     label("Zero-order absorption duration D0 (h)")
+    ld1       <- log(7.77) ;     label("Zero-order absorption duration D0 (h)")
     # Paper Table 3 oral: D0 = 7.77 h (IIV 31%, IOV 31%)
     ltlag2    <- log(0.54) ;     label("Zero-order absorption lag time LAG2 (h)")
     # Paper Table 3 oral: LAG2 = 0.54 h (IIV 33%, IOV 32%)
@@ -229,8 +229,8 @@ Taubert_2018_finafloxacin <- function() {
     etalfdepot    ~ log(1 + 0.33 ^ 2)    # paper Table 3 oral: F IIV = 33%
     etalogitffo  ~ log(1 + 0.39 ^ 2)    # paper Table 3 oral: f1st IIV = 39%
     etalka        ~ log(1 + 0.33 ^ 2)    # paper Table 3 oral: Ka IIV = 33%
-    etaltlag1     ~ log(1 + 0.30 ^ 2)    # paper Table 3 oral: LAG1 IIV = 30%
-    etald0        ~ log(1 + 0.31 ^ 2)    # paper Table 3 oral: D0 IIV = 31%
+    etaltlag     ~ log(1 + 0.30 ^ 2)    # paper Table 3 oral: LAG1 IIV = 30%
+    etald1        ~ log(1 + 0.31 ^ 2)    # paper Table 3 oral: D0 IIV = 31%
     etaltlag2     ~ log(1 + 0.33 ^ 2)    # paper Table 3 oral: LAG2 IIV = 33%
 
     # ------------------------------------------------------------------------
@@ -276,8 +276,8 @@ Taubert_2018_finafloxacin <- function() {
     fdepot <- exp(lfdepot + etalfdepot)
     f1st   <- expit(logitffo + etalogitffo)
     ka     <- exp(lka + etalka)
-    tlag1  <- exp(ltlag1 + etaltlag1)
-    d0     <- exp(ld0 + etald0)
+    tlag  <- exp(ltlag + etaltlag)
+    d1     <- exp(ld1 + etald1)
     tlag2  <- exp(ltlag2 + etaltlag2)
 
     # Micro-constants
@@ -321,11 +321,11 @@ Taubert_2018_finafloxacin <- function() {
 
     # Bioavailability and timing for the two oral absorption arms.
     f(depot)     <- fdepot * f1st
-    alag(depot)  <- tlag1
+    alag(depot)  <- tlag
 
     f(depot2)    <- fdepot * (1 - f1st)
     alag(depot2) <- tlag2
-    dur(depot2)  <- d0
+    dur(depot2)  <- d1
 
     # ---------------------------------------------------------------------
     # Observations.

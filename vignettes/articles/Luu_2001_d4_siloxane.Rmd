@@ -115,27 +115,27 @@ expected conserved total is `1.05 x 1400 = 1470` ug.
 V <- c(Vlung = 14, Vr = 146, Vf1 = 14.2, Vf2 = 0.73 * 14.2, Vl = 8,
        Vgi = 6, Vk = 1.9, Vblood = 8.5, Vweak = 1, Vstrong = 1)
 s_mb <- rxode2::rxSolve(rat, rxode2::et(seq(0, 72, by = 0.5)),
-                        c(DOSE = 1400, tinj = 0.1)) |> as.data.frame()
+                        c(DOSE = 1400, dur_iv = 0.1)) |> as.data.frame()
 parent <- with(s_mb, Clung * V["Vlung"] + Cr * V["Vr"] + Cf1 * V["Vf1"] +
   Cf2 * V["Vf2"] + Cl * V["Vl"] + Cgi * V["Vgi"] + Ck * V["Vk"] +
   Cai * V["Vblood"] + Cwk * V["Vweak"] + Cstr * V["Vstrong"])
 total <- parent + s_mb$Mmet
 rel_err <- max(abs(total[s_mb$time > 0.2] - 1470) / 1470)
-cat(sprintf("max relative mass-balance error (t > tinj): %.2e\n", rel_err))
+cat(sprintf("max relative mass-balance error (t > dur_iv): %.2e\n", rel_err))
 stopifnot(rel_err < 1e-6)
 ```
 
 # Rat intravenous disposition
 
 A single 7 mg/kg IV dose in a 0.20 kg rat is `DOSE = 1400` ug delivered over a
-near-instantaneous `tinj = 0.1` h forcing window (the paper reports
+near-instantaneous `dur_iv = 0.1` h forcing window (the paper reports
 `tmax = 0`). The plasma (total blood D4) profile is biphasic, driven by rapid
 tissue distribution and slow redistribution out of the high-affinity fat
 depot.
 
 ```{r rat-sim}
 tgrid <- sort(unique(c(seq(0, 2, by = 0.02), seq(2, 72, by = 0.25))))
-rat_sim <- rxode2::rxSolve(rat, rxode2::et(tgrid), c(DOSE = 1400, tinj = 0.1)) |>
+rat_sim <- rxode2::rxSolve(rat, rxode2::et(tgrid), c(DOSE = 1400, dur_iv = 0.1)) |>
   as.data.frame()
 ```
 
@@ -190,12 +190,12 @@ stopifnot(
 
 The human validation scenario is the Utell (1998) 1-h inhalation exposure,
 which the authors reduce to a net absorbed dose of 11.1 mg delivered to the
-lung (`DOSE = 11100` ug, `tinj = 1` h), with 0.8% preloaded to the
+lung (`DOSE = 11100` ug, `inhale_time = 1` h), with 0.8% preloaded to the
 weakly-bound blood pool. Concentrations are reported in ng/mL.
 
 ```{r human-sim}
 hgrid <- sort(unique(c(seq(0, 2, by = 0.02), seq(2, 48, by = 0.1))))
-hum_sim <- rxode2::rxSolve(hum, rxode2::et(hgrid), c(DOSE = 11100, tinj = 1.0)) |>
+hum_sim <- rxode2::rxSolve(hum, rxode2::et(hgrid), c(DOSE = 11100, inhale_time = 1.0)) |>
   as.data.frame()
 ```
 
@@ -258,12 +258,12 @@ stopifnot(
   the inflow `Qf2*Cf1/Df1`. The liver venous term is printed `Ql*Cl/Dr`; the
   liver:blood coefficient is `Dl`. The GI arterial term is printed
   `Ql*Clung*Hair`; the GI flow is `Qgi`.
-* **IV duration `tinj`.** The injection duration is not stated. The reported
-  `tmax = 0` implies a near-bolus; `tinj = 0.1` h is used and affects only the
+* **IV duration `dur_iv`.** The injection duration is not stated. The reported
+  `tmax = 0` implies a near-bolus; `dur_iv = 0.1` h is used and affects only the
   first few minutes.
 * **Human inhalation input.** The paper reduces the 1-h, rest/exercise,
   capture-efficiency exposure to a stated net absorbed dose of 11.1 mg. The
-  human model delivers this amount to the lung over `tinj` rather than
+  human model delivers this amount to the lung over `inhale_time` rather than
   re-deriving the alveolar gas-exchange kinetics; the five period-specific
   ventilation forcing functions of the Appendix are not reproduced.
 * **Excretion mass balance not reproduced.** The core ODEs eliminate parent D4

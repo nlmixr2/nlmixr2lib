@@ -399,7 +399,7 @@ Trang_2019_plazomicin <- function() {
     label("Proportional change in the second peripheral volume for vasopressor use (fraction)") # Table 2, Vp2 'Proportional increase for vasopressor use' = 3.90 (%SEE 36.0)
 
     # Continuous renal replacement therapy
-    sc_crrt <- 0.734
+    sieving <- 0.734
     label("Plazomicin sieving coefficient across the CRRT membrane (unitless)") # Table 2, CLCRRT 'Sieving coefficient' = 0.734 (%SEE 94.7); re-estimated during final refinement from the base-model value of 0.926
 
     # -----------------------------------------------------------------
@@ -484,7 +484,7 @@ Trang_2019_plazomicin <- function() {
     # arm is additive on top of the individual clearance and carries no
     # IIV of its own. The effluent-flow column is in mL/h and clearance
     # in L/h, hence the division by 1000.
-    cl_crrt <- sc_crrt * (RRT_CRRT_EFFLUENT_FLOW / 1000) * RRT_CRRT_ACTIVE
+    cl_crrt <- sieving * (RRT_CRRT_EFFLUENT_FLOW / 1000) * RRT_CRRT_ACTIVE
 
     # 2. Individual PK parameters.
     cl <- (cl_nonrenal + cl_renal) *

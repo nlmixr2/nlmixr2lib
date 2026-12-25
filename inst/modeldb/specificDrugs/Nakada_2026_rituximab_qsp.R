@@ -285,7 +285,7 @@ Nakada_2026_rituximab_qsp <- function() {
     label("Rituximab vascular reflection coefficient for tight tissue (unitless)") # Table S3 Step 2 (0.739, CV 2.3%); Data S2 sigma1_RTX = 0.73936
     sigma_leaky <- 1.0
     label("Rituximab vascular reflection coefficient for leaky tissue (unitless)") # Table S3 Step 2 (1.00, CV <0.1%); Data S2 sigma2_RTX = 1.0
-    sigma_lymph <- fixed(0.2)
+    sigma_l <- fixed(0.2)
     label("Lymphatic capillary reflection coefficient (unitless)") # Table S1 (0.200, Cao & Jusko 2014); Data S2 sigmaL = 0.2
     v_serum <- fixed(3.0)
     label("Serum and plasma volume at 70 kg (L)") # Table S1 (3.00, Davies & Morris 1993); Data S2 V_serum = 3.0
@@ -609,9 +609,9 @@ Nakada_2026_rituximab_qsp <- function() {
       (1.0 - sigma_leaky) * l2 * c_rtx_s -
       qbm * (c_rtx_s - c_rtx_bm / kp_bone_marrow_rtx) -
       cl_rtx * c_rtx_s
-    d/dt(tight) <- (1.0 - sigma_tight) * l1 * c_rtx_s - (1.0 - sigma_lymph) * l1 * c_rtx_ti
-    d/dt(leaky) <- (1.0 - sigma_leaky) * l2 * c_rtx_s - (1.0 - sigma_lymph) * l2 * c_rtx_le
-    d/dt(lymph) <- (1.0 - sigma_lymph) * (l1 * c_rtx_ti + l2 * c_rtx_le) - ltot * c_rtx_ly
+    d/dt(tight) <- (1.0 - sigma_tight) * l1 * c_rtx_s - (1.0 - sigma_l) * l1 * c_rtx_ti
+    d/dt(leaky) <- (1.0 - sigma_leaky) * l2 * c_rtx_s - (1.0 - sigma_l) * l2 * c_rtx_le
+    d/dt(lymph) <- (1.0 - sigma_l) * (l1 * c_rtx_ti + l2 * c_rtx_le) - ltot * c_rtx_ly
     d/dt(rtx_bm) <- qbm * (c_rtx_s - c_rtx_bm / kp_bone_marrow_rtx)
 
     # Methylprednisolone (MP) IV prodrug PK (Supp S1.1 Eqs. 1-4)

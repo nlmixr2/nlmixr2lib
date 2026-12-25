@@ -34,11 +34,17 @@ Eissing_2027_finerenone_ntprobnp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "lbsl_pop1",
-    "lbsl_pop2",
-    "lbsl_pop3",
+
+    "lrbase_pop1",
+
+    "lrbase_pop2",
+
+    "lrbase_pop3",
+
     "ratio_ss_pop1",
+
     "ratio_ss_pop3"
+
   )
 
   compartmentData <- list(
@@ -167,9 +173,9 @@ Eissing_2027_finerenone_ntprobnp <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability anchor (fraction)") # Eissing 2027 Table S1 'Relative bioavailability (fixed)' = 1
 
     # Mixture baselines (pg/mL): final Supplementary Table S3 estimates.
-    lbsl_pop1 <- log(1440); label("Typical baseline NT-proBNP, population 1 (pg/mL)") # Table S3 'Baseline Population 1, BSL' = 1.44e3; code TH8
-    lbsl_pop2 <- log(643); label("Typical baseline NT-proBNP, population 2 (largest subpopulation, reference) (pg/mL)") # Table S3 'Baseline Population 2, BSL' = 643; code TH2
-    lbsl_pop3 <- log(63.8); label("Typical baseline NT-proBNP, population 3 (pg/mL)") # Table S3 'log(theta Baseline Population 3)' = 4.16 -> 63.8; code TH11
+    lrbase_pop1 <- log(1440); label("Typical baseline NT-proBNP, population 1 (pg/mL)") # Table S3 'Baseline Population 1, BSL' = 1.44e3; code TH8
+    lrbase_pop2 <- log(643); label("Typical baseline NT-proBNP, population 2 (largest subpopulation, reference) (pg/mL)") # Table S3 'Baseline Population 2, BSL' = 643; code TH2
+    lrbase_pop3 <- log(63.8); label("Typical baseline NT-proBNP, population 3 (pg/mL)") # Table S3 'log(theta Baseline Population 3)' = 4.16 -> 63.8; code TH11
 
     # Steady-state-to-baseline ratio by population (population 2 = 1).
     ratio_ss_pop1 <- fixed(0.0902); label("Steady-state-to-baseline ratio, population 1 (unitless)") # Table S3 'steady-state/BSL Population 1' = 0.0902; code TH10
@@ -242,7 +248,7 @@ Eissing_2027_finerenone_ntprobnp <- function() {
     # Mixture: typical population baseline and its steady-state ratio, drawn
     # per subject with the typical-subject probabilities. The two mix() calls
     # share the same drawn population (first call sets the probabilities).
-    tvbsl_pop <- mix(exp(lbsl_pop1), p_cohort1, exp(lbsl_pop3), p_cohort2, exp(lbsl_pop2))
+    tvbsl_pop <- mix(exp(lrbase_pop1), p_cohort1, exp(lrbase_pop3), p_cohort2, exp(lrbase_pop2))
     ratio_ss <- mix(ratio_ss_pop1, ratio_ss_pop3, 1)
 
     bsl <- tvbsl_pop * covfac_bsl * exp(etabsl)

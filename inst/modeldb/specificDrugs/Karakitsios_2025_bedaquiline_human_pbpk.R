@@ -170,7 +170,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     #    (F-relative) values, so F is fixed to 1.
     # =====================================================================
     lmat      <- log(0.6620 * 6)               ; label("Mean absorption time MAT (h)")             # inherited from Svensson 2016 Table 3: MAT = 0.66 as a fraction of 6 h
-    logitfmat <- log(0.4664 / (1 - 0.4664))    ; label("Fraction of MAT in the transit delay FR; logit scale (unitless)")     # inherited from Svensson 2016 Table 3: FR = 0.47
+    logitfr <- log(0.4664 / (1 - 0.4664))    ; label("Fraction of MAT in the transit delay FR; logit scale (unitless)")     # inherited from Svensson 2016 Table 3: FR = 0.47
     lcl       <- log(2.616)                    ; label("Apparent clearance CL/F (L/h)")            # inherited from Svensson 2016 Table 3: CL/F = 2.62 L/h
     lvc       <- log(198.34)                   ; label("Apparent central volume Vc/F (L)")         # inherited from Svensson 2016 Table 3: V/F = 198 L per 70 kg
     lq        <- log(3.658)                    ; label("Apparent inter-compartmental clearance Q1/F (L/h)")   # inherited from Svensson 2016 Table 3: Q1/F = 3.66 L/h
@@ -274,7 +274,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     # 2. Individual plasma parameters.
     # -------------------------------------------------------------------
     mat <- exp(lmat + etalmat)
-    fr  <- expit(logitfmat)
+    fr  <- expit(logitfr)
     mtt <- mat * fr
     ka  <- log(2) / (mat * (1 - fr) / 3.3)
     ktr <- 2 / mtt
