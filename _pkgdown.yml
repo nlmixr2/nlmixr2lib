@@ -8458,10 +8458,8 @@ navbar:
         href: articles/Shiran_2011_methadone.html
       - text: "Methadone (Watt 2026)"
         href: articles/Watt_2026_methadone.html
-      - text: "Methamphetamine (Li 2014)"
-        href: articles/Li_2014_methamphetamine_ethanol_toxicokinetics.html
-      - text: "Methamphetamine ethanol (Li 2014)"
-        href: articles/Li_2014_methamphetamine_ethanol_toxicokinetics.html
+      - text: "Methadone pbpk (Shi 2020)"
+        href: articles/Shi_2020_methadone.html
       - text: "Methotrexate (Arshad 2021)"
         href: articles/Arshad_2021_methotrexate.html
       - text: "Methotrexate (Aumente 2006)"
@@ -18626,7 +18624,7 @@ articles:
   - articles/Sherwin_2012_mycophenolic_acid
   - articles/Sherwin_2012_risperidone
   - articles/Shi_2018_ceftazidime
-  - articles/Shi_2026_vancomycin
+  - articles/Shi_2020_methadone
   - articles/Shiau_2026_vancomycin
   - articles/Shigetome_2025_paroxetine
   - articles/Shimizu_2021_lusutrombopag

@@ -1,0 +1,715 @@
+---
+title: "Methadone and EDDP PBPK (Shi 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Methadone and EDDP PBPK (Shi 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("Shi_2020_methadone_pbpk")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Archives of Toxicology 94(8):2809-2827 (2020)](https://doi.org/10.1007/s00204-020-02766-7)
+* Full text (PMC): [PMC7395048](https://pmc.ncbi.nlm.nih.gov/articles/PMC7395048/)
+
+# Population
+
+Shi et al. (2020) constructed a whole-body flow-limited human physiologically
+based kinetic (PBK) model for oral methadone and its primary hepatic metabolite
+EDDP (2-ethylidene-1,5-dimethyl-3,3-diphenylpyrrolidine) using reference adult
+human physiology (70 kg body weight) from Brown et al. (1997) (Table 1). Hepatic
+Michaelis-Menten conversion of methadone to EDDP was parameterized from in vitro
+incubations with pooled human liver microsomes (150 donors; Table 3) scaled with
+a liver microsomal protein yield of 32 mg protein/g liver (Barter et al. 2007).
+Tissue:blood partition coefficients for both analytes were derived from Simcyp
+V18 Berezhkovskiy tissue:plasma predictions divided by clinical blood-to-plasma
+concentration ratios (`BPr = 0.70` for methadone and `0.87` for EDDP from
+patients on methadone maintenance treatment; Hsu et al. 2013, Table 2).
+
+Two EDDP elimination parameters (`RCLeddp` and `Kbile`) were fitted in Berkeley
+Madonna 8.3.18 to steady-state EDDP blood `Cmax` from n = 20 opioid-dependent
+patients receiving 57.5 mg/day oral methadone (De Vos et al. 1995; Table 1).
+Model predictions for repeated daily oral methadone (free base) were evaluated
+against four published methadone maintenance treatment (MMT) clinical studies
+spanning mean body weights of 64.7-90 kg and daily doses of 57.5-100 mg/day
+(Table 4: Foster et al. 2000, Liu et al. 2007, Diong et al. 2014, and De Vos et
+al. 1995). No inter-individual random effects or residual error model were
+estimated; instead, inter-individual sensitivity to methadone-induced QTc
+prolongation was evaluated externally across four plasma unbound fractions
+(`fu,p = 0.034, 0.055, 0.15, 0.22`) in the reverse-dosimetry equation (Eq. 5).
+
+The structured population metadata are available programmatically via
+`rxode2::rxode(readModelDb("Shi_2020_methadone_pbpk"))$population`.
+
+# Source trace
+
+Every parameter and equation in `inst/modeldb/specificDrugs/Shi_2020_methadone_pbpk.R`
+is traced to Shi et al. (2020) Tables 1-3 and Supplementary materials 2 (the
+deposited Berkeley Madonna 8.3.18 model code). Where the printed tables round
+values to two decimals, the full-precision values in the deposited code are
+used.
+
+| Parameter / equation | Value | Source location |
+|---|---|---|
+| `WT` (source `BW`) | 70 kg reference (64.7-90 kg in Table 4) | Table 1; Supplementary materials 2 (`BW = 70`); Table 4 |
+| `qc_per_kg`, `e_wt_flow` | 15 L/h/kg^0.74, 0.74 | Supplementary materials 2 (`QC = 15 * BW^0.74`); Table 1 (`Qc = 347.9 L/h` at 70 kg) |
+| `fv_liver` (`VLc`) | 0.0257 | Table 1; Supplementary materials 2 (Brown et al. 1997) |
+| `fv_fat` (`VFc`) | 0.2142 | Table 1; Supplementary materials 2 (Brown et al. 1997) |
+| `fv_lung` (`VLuc`) | 0.0076 | Table 1; Supplementary materials 2 (Brown et al. 1997) |
+| `fv_arterial` (`VAc`) | 0.0198 | Table 1; Supplementary materials 2 (Brown et al. 1997) |
+| `fv_venous` (`VVc`) | 0.0593 | Table 1; Supplementary materials 2 (Brown et al. 1997) |
+| `fv_kidney` (`VKc`) | 0.004 | Table 1; Supplementary materials 2 (Brown et al. 1997) |
+| `fv_heart` (`VHc`) | 0.0047 | Table 1; Supplementary materials 2 (Brown et al. 1997) |
+| `fv_rapidly_perfused` | 0.09 (group; remainder `VRc = 0.0480`) | Supplementary materials 2 (`VRc = 0.09 - VLc - VLuc - VKc - VHc`; Table 1 lists 0.052) |
+| `fv_slowly_perfused` | 0.746 (group; remainder `VSc = 0.5318`) | Supplementary materials 2 (`VSc = 0.746 - VFc`); Table 1 (`0.5318`) |
+| `fq_liver` (`QLc`) | 0.227 | Table 1; Supplementary materials 2 (Brown et al. 1997) |
+| `fq_fat` (`QFc`) | 0.052 | Table 1; Supplementary materials 2 (Brown et al. 1997) |
+| `fq_kidney` (`QKc`) | 0.175 | Table 1; Supplementary materials 2 (Brown et al. 1997) |
+| `fq_heart` (`QHc`) | 0.04 | Table 1; Supplementary materials 2 (Brown et al. 1997) |
+| `fq_rapidly_perfused` | 0.76 (group; remainder `QRc = 0.318`) | Supplementary materials 2 (`QRc = 0.76 - QLc - QKc - QHc`); Table 1 (`0.318`) |
+| `fq_slowly_perfused` | 0.24 (group; remainder `QSc = 0.188`) | Supplementary materials 2 (`QSc = 0.24 - QFc`); Table 1 (`0.188`) |
+| `mppgl` (`MPL`) | 32 mg protein/g liver | Methods; Supplementary materials 2 (`MPL = 32`; Barter et al. 2007) |
+| `mw`, `mw_eddp` | 309.4, 277.41 g/mol | Supplementary materials 2 (`MWmet = 309.4`, `MWeddp = 277.41`) |
+| `bpr`, `bpr_eddp` | 0.70, 0.87 | Table 2; Supplementary materials 2 header (Hsu et al. 2013) |
+| `lkp_liver` (`PLmet`) | `log(12.448)` | Supplementary materials 2 (`12.448`; Table 2: `12.45`) |
+| `lkp_fat` (`PFmet`) | `log(0.461)` | Supplementary materials 2 (`0.461`; Table 2: `0.46`) |
+| `lkp_rapidly_perfused` (`PRmet`) | `log(12.448)` | Supplementary materials 2 (`12.448`; Table 2: `12.45`) |
+| `lkp_slowly_perfused` (`PSmet`) | `log(7.668)` | Supplementary materials 2 (`7.668`; Table 2: `7.67`) |
+| `lkp_lung` (`PLumet`) | `log(1.768)` | Supplementary materials 2 (`1.768`; Table 2: `1.77`) |
+| `lkp_kidney` (`PKmet`) | `log(7.555)` | Supplementary materials 2 (`7.555`; Table 2: `7.56`) |
+| `lkp_heart` (`PHmet`) | `log(4.904)` | Supplementary materials 2 (`4.904`; Table 2: `4.9`) |
+| `lkp_liver_eddp` (`PLeddp`) | `log(11.51)` | Table 2; Supplementary materials 2 |
+| `lkp_fat_eddp` (`PFeddp`) | `log(0.18)` | Table 2; Supplementary materials 2 |
+| `lkp_rapidly_perfused_eddp` (`PReddp`) | `log(11.51)` | Table 2; Supplementary materials 2 |
+| `lkp_slowly_perfused_eddp` (`PSeddp`) | `log(7.06)` | Table 2; Supplementary materials 2 |
+| `lkp_lung_eddp` (`PLueddp`) | `log(1.56)` | Table 2; Supplementary materials 2 |
+| `lkp_kidney_eddp` (`PKeddp`) | `log(6.95)` | Table 2; Supplementary materials 2 |
+| `lkp_heart_eddp` (`PHeddp`) | `log(4.48)` | Table 2; Supplementary materials 2 |
+| `lka` (`ka`) | `log(0.59)` 1/h | Table 1; Supplementary materials 2 (Foster et al. 2000; Wolff et al. 2000) |
+| `lfdepot` (`Fa`) | `log(0.88)` | Table 1; Supplementary materials 2 (Ke et al. 2014) |
+| `lcl_renal` (`RCLmet`) | `log(1.45)` L/h | Table 1; Supplementary materials 2 (Boulton 2001; Foster 2000; Kharasch 2009) |
+| `lvmax` (`Vmaxc`) | `log(0.8156)` nmol/min/mg | Supplementary materials 2 (`0.8156`; Table 3: `0.82 +/- 0.026`) |
+| `lkm` (`Km`) | `log(275)` umol/L | Table 3 (`275 +/- 26.78 uM`); Supplementary materials 2 (`Km = 275`) |
+| `lcl_renal_eddp` (`RCLeddp`) | `log(19.99)` L/h (fitted) | Table 1 (footnote a); Supplementary materials 2 (fitted to De Vos et al. 1995) |
+| `lkbile_eddp` (`Kbile`) | `log(1.64883)` 1/h (fitted) | Supplementary materials 2 (`1.64883`; Table 1 footnote a: `1.65`) |
+| `d/dt(depot)` and `f(depot)` | `-ka * depot`, `fdepot / mw * 1000` | Supplementary materials 2 (`AGImet'`, `ODOSE`, `DOSE`) |
+| Methadone tissue/blood ODEs (9 organs + 2 accumulators) | Flow-limited + hepatic MM + renal CL | Supplementary materials 2 (`ASmet'` .. `AVmet'`, `AMLmet'`, `ACLmet'`) |
+| EDDP tissue/blood ODEs (9 organs + 2 accumulators) | Flow-limited + hepatic formation + biliary + renal CL | Supplementary materials 2 (`ASeddp'` .. `AVeddp'`, `Abeddp'`, `ACLeddp'`) |
+
+# Virtual cohort
+
+The model is deterministic, so each clinical evaluation study from Table 4 of
+Shi et al. (2020) is represented by a single typical subject with that study's
+mean body weight, daily oral methadone free-base dose, and repeated-dosing
+duration (60 days for Foster et al. 2000 as in Figure 6a; 30 days for Liu et
+al. 2007 as in Figure 6b, Diong et al. 2014, and De Vos et al. 1995 as in
+Supplementary materials 2 `Stoptime = 30*24`).
+
+```{r cohort}
+studies_t4 <- tibble::tibble(
+  id = 1:4,
+  treatment = c(
+    "Foster 2000 (70 mg/d, 74 kg)",
+    "Liu 2007 (100 mg/d, 90 kg)",
+    "Diong 2014 (61 mg/d, 70 kg)",
+    "De Vos 1995 (57.5 mg/d, 64.7 kg)"
+  ),
+  WT = c(74, 90, 70, 64.7),
+  dose_mg = c(70, 100, 61, 57.5),
+  days = c(60L, 30L, 30L, 30L)
+)
+
+make_study_events <- function(row) {
+  t_last_start <- (row$days - 1L) * 24
+  t_end <- row$days * 24
+
+  doses <- tibble::tibble(
+    id = row$id,
+    time = seq(0, t_last_start, by = 24),
+    amt = row$dose_mg,
+    evid = 1L,
+    cmt = "depot"
+  )
+
+  # Coarse grid over the run-in plus fine grid (0.05 h) over the last 24 h
+  # so Figure 6 and steady-state PKNCA both resolve Cmax and Tmax cleanly.
+  obs_times <- sort(unique(c(
+    seq(0, t_last_start, by = 2),
+    seq(t_last_start, t_end, by = 0.05)
+  )))
+
+  obs <- tibble::tibble(
+    id = row$id,
+    time = obs_times,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "a_venous"
+  )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(
+      WT = row$WT,
+      treatment = row$treatment,
+      dose_mg = row$dose_mg,
+      days = row$days
+    )
+}
+
+events <- dplyr::bind_rows(lapply(seq_len(nrow(studies_t4)), function(i) {
+  make_study_events(studies_t4[i, ])
+}))
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "WT", "dose_mg", "days"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Verify non-negativity and exact molar mass balance for both methadone and EDDP
+stopifnot(
+  all(is.finite(sim$Cc)),
+  all(is.finite(sim$Cc_eddp)),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  all(sim$Cc_eddp >= -1e-6 * max(sim$Cc_eddp))
+)
+
+mb_check <- sim |>
+  dplyr::group_by(treatment, WT, dose_mg, days) |>
+  dplyr::slice_tail(n = 1) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(
+    expected_bioavail_umol = days * dose_mg * 0.88 / 309.4 * 1000,
+    met_rel_err = abs(Amass - expected_bioavail_umol) / expected_bioavail_umol,
+    eddp_rel_err = abs(Amass_eddp - a_metabolized) / a_metabolized
+  )
+
+stopifnot(
+  all(mb_check$met_rel_err < 1e-10),
+  all(mb_check$eddp_rel_err < 1e-10)
+)
+
+mb_check |>
+  dplyr::select(treatment, expected_bioavail_umol, Amass, met_rel_err,
+                a_metabolized, Amass_eddp, eddp_rel_err) |>
+  dplyr::mutate(
+    expected_bioavail_umol = round(expected_bioavail_umol, 2),
+    Amass = round(Amass, 2),
+    a_metabolized = round(a_metabolized, 2),
+    Amass_eddp = round(Amass_eddp, 2),
+    met_rel_err = signif(met_rel_err, 2),
+    eddp_rel_err = signif(eddp_rel_err, 2)
+  ) |>
+  dplyr::rename(
+    "Study" = treatment,
+    "Bioavailable methadone (umol)" = expected_bioavail_umol,
+    "Methadone mass sum (umol)" = Amass,
+    "Methadone rel. error" = met_rel_err,
+    "EDDP formed (umol)" = a_metabolized,
+    "EDDP mass sum (umol)" = Amass_eddp,
+    "EDDP rel. error" = eddp_rel_err
+  ) |>
+  knitr::kable(
+    caption = "End-of-simulation molar mass balance for methadone and EDDP."
+  )
+```
+
+# Replicate published figures
+
+## Figure 6: Repeated-dose methadone blood concentration-time profiles
+
+```{r figure-6, fig.height = 5}
+# Replicates Figure 6 of Shi et al. (2020): repeated oral dosing of
+# 70 mg/day for 60 days (panel a, Foster et al. 2000, WT = 74 kg) and
+# 100 mg/day for 30 days (panel b, Liu et al. 2007, WT = 90 kg).
+fig6_df <- sim |>
+  dplyr::filter(treatment %in% c(
+    "Foster 2000 (70 mg/d, 74 kg)",
+    "Liu 2007 (100 mg/d, 90 kg)"
+  )) |>
+  dplyr::mutate(
+    panel = ifelse(
+      grepl("Foster", treatment),
+      "a) Foster 2000: 70 mg/day x 60 days (74 kg)",
+      "b) Liu 2007: 100 mg/day x 30 days (90 kg)"
+    )
+  )
+
+ggplot(fig6_df, aes(x = time, y = Cc)) +
+  geom_line(linewidth = 0.45, color = "#1f4e79") +
+  facet_wrap(~panel, scales = "free_x") +
+  coord_cartesian(ylim = c(0, 500)) +
+  labs(
+    x = "Time (h)",
+    y = "Methadone venous blood concentration (ng/mL)",
+    title = "Figure 6 -- Repeated-dose methadone blood profiles",
+    caption = "Replicates Figure 6a-b of Shi et al. (2020)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-6-ss, fig.height = 4.5}
+# Zoomed steady-state 24-h dosing interval across all four Table 4 studies
+# for both methadone (Cc) and EDDP (Cc_eddp).
+ss_profiles <- sim |>
+  dplyr::mutate(t_last_start = (days - 1L) * 24) |>
+  dplyr::filter(time >= t_last_start) |>
+  dplyr::mutate(time_rel = time - t_last_start) |>
+  dplyr::select(treatment, time_rel, Cc, Cc_eddp) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, Cc_eddp),
+    names_to = "analyte",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    analyte = ifelse(analyte == "Cc", "Methadone (venous blood)", "EDDP (venous blood)")
+  )
+
+ggplot(ss_profiles, aes(x = time_rel, y = conc, color = treatment)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(
+    x = "Time after steady-state dose (h)",
+    y = "Venous blood concentration (ng/mL)",
+    color = "Clinical study",
+    title = "Steady-state 24-h venous blood profiles for methadone and EDDP"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(color = guide_legend(nrow = 2))
+```
+
+## Figure 7: Local parameter sensitivity analysis
+
+Shi et al. (2020) evaluated local normalized sensitivity coefficients (`SC`,
+Eq. 4) for a 1% increase in each parameter on steady-state heart venous blood
+`Cmax` (`Cheart_venous`) for a 70 kg adult receiving 20 mg/day or 200 mg/day
+oral methadone. Eight parameters exceeded the `|SC| > 0.1` threshold (`BW`,
+`VLc`, `PRmet`, `ka`, `Fa`, `MPL`, `Vmaxc`, and `Km`) and were dose-independent
+up to 200 mg/day.
+
+```{r figure-7}
+# Replicates Figure 7 of Shi et al. (2020): local sensitivity analysis
+# on steady-state heart venous blood Cmax at 20 and 200 mg/day (70 kg).
+get_heart_cmax <- function(dose_mg, wt = 70, theta_override = NULL) {
+  t0 <- 29 * 24
+  t1 <- 30 * 24
+  ev_d <- tibble::tibble(
+    id = 1L, time = seq(0, t0, by = 24), amt = dose_mg, evid = 1L, cmt = "depot"
+  )
+  ev_o <- tibble::tibble(
+    id = 1L, time = seq(t0, t1, by = 0.05), amt = NA_real_, evid = 0L, cmt = "a_venous"
+  )
+  ev_df <- dplyr::bind_rows(ev_d, ev_o) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(WT = wt)
+
+  out <- if (is.null(theta_override)) {
+    rxode2::rxSolve(ui, ev_df, rtol = 1e-10, atol = 1e-12)
+  } else {
+    rxode2::rxSolve(ui, params = theta_override, ev_df, rtol = 1e-10, atol = 1e-12)
+  }
+  max(out$Cheart_venous[out$time >= t0])
+}
+
+theta_base <- ui$theta
+sens_spec <- tibble::tribble(
+  ~paper_symbol, ~param_name,            ~is_log, ~is_wt,
+  "BW",          "WT",                   FALSE,   TRUE,
+  "VLc",         "fv_liver",             FALSE,   FALSE,
+  "PRmet",       "lkp_rapidly_perfused", TRUE,    FALSE,
+  "ka",          "lka",                  TRUE,    FALSE,
+  "Fa",          "lfdepot",              TRUE,    FALSE,
+  "MPL",         "mppgl",                FALSE,   FALSE,
+  "Vmaxc",       "lvmax",                TRUE,    FALSE,
+  "Km",          "lkm",                  TRUE,    FALSE
+)
+
+base_20 <- get_heart_cmax(20, 70)
+base_200 <- get_heart_cmax(200, 70)
+
+sens_res <- dplyr::bind_rows(lapply(seq_len(nrow(sens_spec)), function(i) {
+  sp <- sens_spec[i, ]
+  if (sp$is_wt) {
+    c20 <- get_heart_cmax(20, 70 * 1.01)
+    c200 <- get_heart_cmax(200, 70 * 1.01)
+  } else {
+    th <- theta_base
+    if (sp$is_log) {
+      th[[sp$param_name]] <- log(exp(th[[sp$param_name]]) * 1.01)
+    } else {
+      th[[sp$param_name]] <- th[[sp$param_name]] * 1.01
+    }
+    c20 <- get_heart_cmax(20, 70, th)
+    c200 <- get_heart_cmax(200, 70, th)
+  }
+  tibble::tibble(
+    paper_symbol = sp$paper_symbol,
+    dose = c("20 mg/day", "200 mg/day"),
+    SC = c(
+      (c20 - base_20) / (0.01 * base_20),
+      (c200 - base_200) / (0.01 * base_200)
+    )
+  )
+})) |>
+  dplyr::mutate(
+    paper_symbol = factor(paper_symbol, levels = sens_spec$paper_symbol),
+    dose = factor(dose, levels = c("20 mg/day", "200 mg/day"))
+  )
+
+# Confirm all 8 published influential parameters exceed |SC| > 0.1 and
+# reproduce the published magnitudes (Fa ~= +1.0, BW ~= -0.87, liver ~=-0.60,
+# Km ~= +0.60, ka ~= +0.27, PRmet ~= -0.11).
+stopifnot(
+  all(abs(sens_res$SC) > 0.10),
+  max(abs(sens_res$SC[sens_res$paper_symbol == "Fa"] - 1.0)) < 0.02,
+  max(abs(sens_res$SC[sens_res$paper_symbol == "BW"] - (-0.87))) < 0.02,
+  max(abs(sens_res$SC[sens_res$paper_symbol == "Vmaxc"] - (-0.60))) < 0.02,
+  max(abs(sens_res$SC[sens_res$paper_symbol == "Km"] - 0.60)) < 0.02
+)
+
+ggplot(sens_res, aes(x = paper_symbol, y = SC, fill = dose)) +
+  geom_col(position = position_dodge(width = 0.7), width = 0.6, color = "black") +
+  geom_hline(yintercept = c(-0.1, 0.1), linetype = "dashed") +
+  geom_hline(yintercept = 0, linewidth = 0.4) +
+  scale_fill_manual(values = c("20 mg/day" = "white", "200 mg/day" = "black")) +
+  coord_cartesian(ylim = c(-1.0, 1.05)) +
+  labs(
+    x = "PBK model parameter",
+    y = "Normalized sensitivity coefficient",
+    fill = "Daily dose",
+    title = "Figure 7 -- Local sensitivity of steady-state heart venous blood Cmax",
+    caption = "Replicates Figure 7 of Shi et al. (2020); dashed lines mark |SC| = 0.1."
+  ) +
+  theme_bw()
+```
+
+## Reverse dosimetry checks (Eq. 5 and EDDP potency comparison)
+
+Shi et al. (2020) converted unbound in vitro hiPSC-CM MEA concentrations to
+equivalent total human heart venous blood concentrations via Eq. 5
+(`C_total,blood = C_in_vitro * fu,m * BPr / fu,p`, with `fu,m = 0.79`,
+`BPr = 0.70`, and four `fu,p` scenarios: `0.22`, `0.15`, `0.055`, and `0.034`)
+and inverted the PBK model to obtain the corresponding daily oral methadone
+dose. They also reported that at 200 mg/day methadone (70 kg), unbound EDDP
+blood `Cmax` reaches `0.17 uM` (versus `0.05 uM` at 57.5 mg/day in De Vos et al.
+1995), and that roughly `2600 mg/day` methadone would be required for unbound
+EDDP to reach its in vitro cardiotoxicity `BMC20` of `2.07 uM`.
+
+```{r reverse-dosimetry}
+# 1. Check EDDP unbound blood Cmax at 57.5 mg/day (De Vos, 64.7 kg) and 200 mg/day (70 kg)
+get_eddp_free_uM <- function(dose_mg, wt = 70) {
+  t0 <- 29 * 24
+  t1 <- 30 * 24
+  ev_df <- dplyr::bind_rows(
+    tibble::tibble(id = 1L, time = seq(0, t0, by = 24), amt = dose_mg, evid = 1L, cmt = "depot"),
+    tibble::tibble(id = 1L, time = seq(t0, t1, by = 0.1), amt = NA_real_, evid = 0L, cmt = "a_venous")
+  ) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(WT = wt)
+  out <- rxode2::rxSolve(ui, ev_df, rtol = 1e-10, atol = 1e-12)
+  cmax_ng_ml <- max(out$Cc_eddp[out$time >= t0])
+  (cmax_ng_ml / 277.41) * (0.30 / 0.87)
+}
+
+eddp_57_5 <- get_eddp_free_uM(57.5, wt = 64.7)
+eddp_200 <- get_eddp_free_uM(200, wt = 70)
+eddp_2600 <- get_eddp_free_uM(2600, wt = 70)
+
+stopifnot(
+  abs(eddp_57_5 - 0.05) < 0.005,
+  abs(eddp_200 - 0.17) < 0.005,
+  abs(eddp_2600 - 2.07) / 2.07 < 0.10
+)
+
+# 2. Methadone reverse dosimetry (Eq. 5) for in vitro BMC20 = 0.6 uM across the
+# four fu,p scenarios (70 kg adult; fu,m = 0.79, BPr = 0.70, MW = 309.4 g/mol).
+# Because Km = 275 uM is >> liver blood concentrations at clinical doses,
+# steady-state heart venous blood Cmax is nearly linear in dose, so uniroot
+# inverts the PBK model cleanly.
+invert_methadone_dose <- function(target_c_blood_ng_ml) {
+  uniroot(
+    function(d) get_heart_cmax(d, wt = 70) - target_c_blood_ng_ml,
+    interval = c(0.1, 2000),
+    tol = 1e-3
+  )$root
+}
+
+fup_vals <- c(0.22, 0.15, 0.055, 0.034)
+rd_tbl <- tibble::tibble(
+  fu_p = fup_vals,
+  fu_p_source = c(
+    "Literature upper extreme",
+    "Simcyp in silico prediction",
+    "RED assay (pooled human plasma)",
+    "Literature lower extreme"
+  ),
+  target_c_blood_uM = 0.6 * 0.79 * 0.70 / fup_vals,
+  target_c_blood_ng_ml = target_c_blood_uM * 309.4,
+  equiv_dose_mg_day = vapply(target_c_blood_ng_ml, invert_methadone_dose, numeric(1))
+)
+
+rd_tbl |>
+  dplyr::mutate(
+    target_c_blood_uM = round(target_c_blood_uM, 3),
+    target_c_blood_ng_ml = round(target_c_blood_ng_ml, 1),
+    equiv_dose_mg_day = round(equiv_dose_mg_day, 1)
+  ) |>
+  dplyr::rename(
+    "fu,p" = fu_p,
+    "Source" = fu_p_source,
+    "Target blood Cmax (uM)" = target_c_blood_uM,
+    "Target blood Cmax (ng/mL)" = target_c_blood_ng_ml,
+    "Predicted oral dose for BMC20 (mg/day)" = equiv_dose_mg_day
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Reverse-dosimetry translation of methadone in vitro BMC20 (0.6 uM,",
+      "unbound 0.474 uM) to steady-state oral dose across the four fu,p values",
+      "of Shi et al. (2020) Eq. 5 and Figure 8."
+    )
+  )
+```
+
+Unbound EDDP venous blood `Cmax` is `r sprintf("%.3f", eddp_57_5)` uM at
+57.5 mg/day (De Vos et al. 1995; paper reports `0.05 uM`), `r sprintf("%.3f", eddp_200)` uM
+at 200 mg/day (70 kg; paper reports `0.17 uM`), and `r sprintf("%.2f", eddp_2600)` uM
+at 2600 mg/day (paper estimates `2600 mg/day` to reach EDDP's unbound `BMC20` of
+`2.07 uM`).
+
+# PKNCA validation
+
+Steady-state 24-h non-compartmental analysis (PKNCA Recipe 3) is performed over
+the final dosing interval (`time_rel = 0` to `24 h`) for all four clinical
+evaluation studies in Table 4, for both methadone (`Cc`) and EDDP (`Cc_eddp`).
+
+```{r pknca}
+# Shift each study's final 24-h dosing interval to [0, 24] so every study has
+# an explicit time = 0 pre-dose trough and identical 0-24 h AUC interval.
+sim_ss <- sim |>
+  dplyr::mutate(t_last_start = (days - 1L) * 24) |>
+  dplyr::filter(time >= t_last_start, !is.na(Cc)) |>
+  dplyr::mutate(
+    time = round(time - t_last_start, 6),
+    Cc = pmax(Cc, 0),
+    Cc_eddp = pmax(Cc_eddp, 0)
+  )
+
+dose_ss <- studies_t4 |>
+  dplyr::transmute(
+    id = id,
+    treatment = treatment,
+    time = 0,
+    amt = dose_mg
+  )
+
+intervals_ss <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+# Methadone PKNCA
+conc_met <- PKNCA::PKNCAconc(
+  sim_ss |> dplyr::select(id, time, Cc, treatment),
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_ss,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+nca_met <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_met, dose_obj, intervals = intervals_ss)
+)
+
+# EDDP PKNCA
+conc_eddp <- PKNCA::PKNCAconc(
+  sim_ss |> dplyr::select(id, time, Cc_eddp, treatment),
+  Cc_eddp ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+nca_eddp <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_eddp, dose_obj, intervals = intervals_ss)
+)
+
+nca_eddp$result |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, cmin, auclast, cav) |>
+  dplyr::mutate(dplyr::across(c(cmax, tmax, cmin, auclast, cav), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Study" = treatment,
+    "EDDP Cmax (ng/mL)" = cmax,
+    "EDDP Tmax (h)" = tmax,
+    "EDDP Cmin (ng/mL)" = cmin,
+    "EDDP AUC0-24 (ng*h/mL)" = auclast,
+    "EDDP Cavg (ng/mL)" = cav
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state 24-h venous blood NCA for EDDP across the four clinical evaluation cohorts."
+  )
+```
+
+## Comparison against published NCA
+
+Table 4 of Shi et al. (2020) reports both the PBK model's predicted steady-state
+methadone blood `Cmax` and `AUC0-24` and the corresponding observed in vivo
+clinical values (converted from plasma by multiplying by `BPr = 0.70`). The
+first table compares the packaged model's PKNCA metrics directly against Shi et
+al.'s own PBK predictions in Table 4 (verifying transcription fidelity); the
+second table compares against the in vivo clinical values in Table 4.
+
+```{r nca-compare-pbk}
+published_pbk <- tibble::tribble(
+  ~treatment,                          ~cmax, ~auclast,
+  "Foster 2000 (70 mg/d, 74 kg)",      320.5, 4967,
+  "Liu 2007 (100 mg/d, 90 kg)",        385.2, 5969,
+  "Diong 2014 (61 mg/d, 70 kg)",       293.1, 4542,
+  "De Vos 1995 (57.5 mg/d, 64.7 kg)",  296.4, 4591
+)
+
+cmp_pbk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_met,
+  reference = published_pbk,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+# Assert tight agreement with the published Berkeley Madonna predictions
+sim_vals <- nca_met$result |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(published_pbk, by = "treatment", suffix = c("_sim", "_pub")) |>
+  dplyr::mutate(
+    cmax_pct = abs(cmax_sim / cmax_pub - 1) * 100,
+    auc_pct = abs(auclast_sim / auclast_pub - 1) * 100
+  )
+
+stopifnot(
+  nrow(sim_vals) == 4L,
+  all(sim_vals$auc_pct < 0.5),
+  all(sim_vals$cmax_pct < 2.0)
+)
+
+knitr::kable(
+  cmp_pbk,
+  caption = "Packaged model PKNCA vs. Shi et al. (2020) Table 4 PBK predictions (methadone steady-state venous blood). * differs from reference by >20%."
+)
+```
+
+Every `AUC0-24` matches the published Berkeley Madonna predictions within 0.13%,
+and every `Cmax` matches within 1.3% (zero starred rows).
+
+```{r nca-compare-invivo}
+published_invivo <- tibble::tribble(
+  ~treatment,                          ~cmax, ~auclast,
+  "Foster 2000 (70 mg/d, 74 kg)",      346.2, 5097,
+  "Liu 2007 (100 mg/d, 90 kg)",        453.6, 7889,
+  "Diong 2014 (61 mg/d, 70 kg)",       216.0, NA_real_,
+  "De Vos 1995 (57.5 mg/d, 64.7 kg)",  383.6, 5978
+)
+
+cmp_invivo <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_met,
+  reference = published_invivo,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_invivo,
+  caption = "Packaged model PKNCA vs. observed clinical in vivo values reported in Shi et al. (2020) Table 4 (methadone steady-state venous blood). * differs from reference by >20%."
+)
+```
+
+As reported by Shi et al. (2020) Table 4, the model's predictions versus the
+observed clinical cohorts fall within 0.76- to 1.37-fold (published ratios:
+0.78-1.35 for `Cmax` and 0.76-0.97 for `AUC`). The four starred rows (`Diong 2014`
+`Cmax`, `De Vos 1995` `Cmax` and `AUC`, and `Liu 2007` `AUC`; observed `AUC`
+was not reported for `Diong 2014`) reproduce the exact model-vs-clinical differences
+discussed in Shi et al. (2020), which arise from inter-individual CYP2B6 and
+plasma protein binding variability not represented in the deterministic 70 kg
+reference PBK model.
+
+# Assumptions and deviations
+
+* **Deposited code vs. printed tables (`VRc` and parameter precision):**
+  * Table 1 prints `0.052` for the rapidly perfused tissue volume fraction
+    (`VRc`), whereas the deposited Berkeley Madonna code (Supplementary
+    materials 2) computes `VRc = 0.09 - VLc - VLuc - VKc - VHc = 0.0480`, which
+    satisfies the code's own mass-fraction check (`total of fractions = 0.9151`;
+    `0.052` omits `VKc = 0.004`). The deposited code equation is used.
+  * Tables 1-3 round several parameters to two decimals, whereas Supplementary
+    materials 2 carries full precision: methadone tissue:blood partition
+    coefficients (`12.448, 0.461, 12.448, 7.668, 1.768, 7.555, 4.904` vs. Table
+    2 `12.45, 0.46, 12.45, 7.67, 1.77, 7.56, 4.9`), `Vmaxc` (`0.8156` vs. Table
+    3 `0.82`), and `Kbile` (`1.64883` vs. Table 1 `1.65`). The deposited code
+    values are used and reproduce Table 4 `AUC0-24` values within 0.01-0.13%.
+* **Small (~1.2%) `Cmax` offset relative to Table 4:** Steady-state `AUC0-24`
+  matches Table 4 to 4 significant digits (e.g., 4967 vs. 4967 ng*h/mL for
+  Foster 2000; 5969 vs. 5969 ng*h/mL for Liu 2007), while steady-state `Cmax`
+  from instantaneous rxode2 oral bolus dosing is 1.1-1.3% higher than Table 4
+  (e.g., 324.5 vs. 320.5 ng/mL for Foster 2000). This reflects Berkeley
+  Madonna's `pulse(DOSE*Fa, 0, dose_int)` dosing implementation with
+  `DTMAX = 1 h` and Rosenbrock integration.
+* **Oral dose units and internal molar conversion:** Consistent with `TDOSE` in
+  Supplementary materials 2 and clinical dosing in Table 4, doses into `depot`
+  are supplied in `mg` of methadone free base and converted internally to
+  bioavailable `umol` via `f(depot) <- fdepot / mw * 1000`. All ODE states are
+  in `umol`, and blood/plasma outputs (`Cc`, `Cc_eddp`, `Cheart_venous`,
+  `Cheart_venous_eddp`, `Cplasma`, `Cplasma_eddp`) are in `ng/mL` (`= ug/L`).
+* **Deterministic model (no IIV or residual error):** Shi et al. (2020) did not
+  estimate between-subject variability or residual error; inter-individual
+  sensitivity in QTc prolongation was explored externally through four `fu,p`
+  values (`0.034, 0.055, 0.15, 0.22`) in Eq. 5.
+* **In vitro cardiotoxicity / BMD curves not packaged:** The paper reports
+  hiPSC-CM MEA FPDc data and PROAST model-averaged `BMDL10`/`BMDU10` intervals
+  (Tables S3-S6) without publishing fitted four-parameter logistic or PROAST
+  curve parameter estimates, so only the methadone + EDDP PBK model is packaged
+  in `inst/modeldb/specificDrugs/Shi_2020_methadone_pbpk.R`.
+* **Errata check:** PubMed (`PMID 32367273`), CrossRef
+  (`doi:10.1007/s00204-020-02766-7`), and EuropePMC were checked on 2026-12-25;
+  no published errata, corrigenda, or retractions were found.

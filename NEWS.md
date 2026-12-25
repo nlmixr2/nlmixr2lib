@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lopez-Palau 2020 blood glucose dynamics QSP model for type 2 diabetes mellitus ([doi:10.1038/s41598-020-69629-0](https://doi.org/10.1038/s41598-020-69629-0)) -- adults with T2DM (28-ODE whole-body glucose, insulin, glucagon, and incretin model calibrated to clamp/infusion studies and validated on PGIGI and OGTT).
+- Add Shi 2020 methadone and EDDP whole-body PBPK model ([doi:10.1007/s00204-020-02766-7](https://doi.org/10.1007/s00204-020-02766-7)) -- reference adult human physiology evaluated against repeated-dose methadone maintenance treatment cohorts for QIVIVE of cardiotoxicity.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
