@@ -12620,8 +12620,8 @@ navbar:
         href: articles/Rotarescu_2025_tacrolimus.html
       - text: "Tacrolimus (Rower 2017)"
         href: articles/Rower_2017_tacrolimus.html
-      - text: "Tacrolimus (Rower 2023)"
-        href: articles/Rower_2023_tacrolimus.html
+      - text: "Tacrolimus (Sanghavi 2017)"
+        href: articles/Sanghavi_2017_tacrolimus.html
       - text: "Tacrolimus (Saqr 2024)"
         href: articles/Saqr_2024_tacrolimus.html
       - text: "Tacrolimus (Storset 2014)"
@@ -18139,6 +18139,7 @@ articles:
   - articles/Sandra_2024_siRNA_hbsag_mouse_mbma
   - articles/Sang_2015_enrofloxacin_chicken
   - articles/Sang_2021_doxorubicin_cardiotoxicity
+  - articles/Sanghavi_2017_tacrolimus
   - articles/Sanghavi_2020_ipilimumab
   - articles/Sanghavi_2021_nivolumab_adjuvant_melanoma
   - articles/Sangro_2023_nivolumab_ipilimumab_hcc

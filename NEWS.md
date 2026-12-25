@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Booka 2016 S-1 fluorouracil, gimeracil and tegafur ([doi:10.1007/s10120-015-0536-6](https://doi.org/10.1007/s10120-015-0536-6)) -- Japanese adults with solid tumours and creatinine clearance 15.9-108.8 mL/min.
+- Add Sanghavi 2017 tacrolimus ([doi:10.1038/tpj.2015.87](https://doi.org/10.1038/tpj.2015.87)) -- African American adult kidney transplant recipients (CYP3A5 *3/*6/*7 loss-of-function genotype on CL/F).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
