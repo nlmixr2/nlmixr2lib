@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Rockwood 2016 rifampicin, isoniazid and pyrazinamide ([doi:10.1128/AAC.00480-16](https://doi.org/10.1128/AAC.00480-16)) -- South African adult TB outpatients, 65% HIV-1 coinfected.
+- Add Yu 2016b cefquinome mammary-gland PK/PD ([doi:10.3389/fmicb.2016.01595](https://doi.org/10.3389/fmicb.2016.01595)) -- lactating mice with intramammary *Staphylococcus aureus* mastitis (gland-tissue AUC0-24/MIC model).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

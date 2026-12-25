@@ -2500,8 +2500,8 @@ navbar:
         href: articles/Zhou_2015_cefquinome.html
       - text: "Cefquinome mouse aucmic (Yu 2016)"
         href: articles/Yu_2016_cefquinome.html
-      - text: "Cefquinome mouse pk (Zhou 2015)"
-        href: articles/Zhou_2015_cefquinome.html
+      - text: "Cefquinome mouse aucmic (Yu 2016b)"
+        href: articles/Yu_2016b_cefquinome.html
       - text: "Cefquinome mouse tmic (Yu 2016)"
         href: articles/Yu_2016_cefquinome.html
       - text: "Cefquinome pbpk (Mi 2023)"
@@ -19258,6 +19258,7 @@ articles:
   - articles/Yu_2015_sunitinib
   - articles/Yu_2016_antimicrobial_peptides
   - articles/Yu_2016_cefquinome
+  - articles/Yu_2016b_cefquinome
   - articles/Yu_2017_mycophenolic_acid
   - articles/Yu_2020_inotersen
   - articles/Yu_2021_polymyxinB
