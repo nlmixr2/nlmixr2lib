@@ -25,23 +25,24 @@ rxode2::rxSetSeed(1027)
 
 * Citation: Eissing T, Mc Causland FR, Vaduganathan M, Goulooze SC, Marostica E, Berkhout J, van den Berg P, Snelder N, Claggett BL, McMurray JJV, Solomon SD, Garmann D, Lippert J, Brinker M. Dose-Exposure-Response Analysis of Finerenone on Serum Potassium and Cardiovascular Outcomes Among Patients With Heart Failure: Insights From FINEARTS-HF. *Diabetes Obes Metab.* 2027.
 * Article: <https://doi.org/10.1111/dom.71493>
-* Parameter values: Supplementary Tables S1-S3 and the FINEARTS-HF NONMEM control streams in the Supporting Information.
+* Parameter values: Supplementary Tables S1-S4 and the FINEARTS-HF NONMEM control streams in the Supporting Information.
 
 FINEARTS-HF randomised 6001 patients with heart failure and a mildly reduced or
 preserved ejection fraction (HFmrEF/HFpEF) to finerenone or placebo, with an
 eGFR-guided starting/target dose (10->20 mg if baseline eGFR <= 60 mL/min/1.73
 m^2; 20->40 mg if > 60) and protocol titration by serum potassium and eGFR. The
-paper fitted a population PK model and sequential PK/PD models for serum
-potassium and for NT-proBNP (plus a repeated time-to-event model for the
-cardiovascular composite outcome, which is not packaged here -- see *Assumptions
-and deviations*). This package contributes three model files, all loaded through
+paper fitted a population PK model, sequential PK/PD models for serum potassium
+and for NT-proBNP, and a repeated time-to-event model for the cardiovascular
+composite outcome. This package contributes four model files, all loaded through
 `modellib()`:
 
 * `Eissing_2027_finerenone` -- the population PK model;
 * `Eissing_2027_finerenone_potassium` -- the serum-potassium PK/PD model;
-* `Eissing_2027_finerenone_ntprobnp` -- the NT-proBNP PK/PD model.
+* `Eissing_2027_finerenone_ntprobnp` -- the NT-proBNP PK/PD model;
+* `Eissing_2027_finerenone_cvrtte` -- the repeated time-to-event model for total
+  heart-failure events and cardiovascular death.
 
-The two PK/PD models reuse the PK layer reduced to its typical apparent clearance
+The PK/PD and outcome models reuse the PK layer reduced to its typical apparent clearance
 (23.3 L/h) and drive the pharmacology through the steady-state exposure
 AUC$_\text{ss} = F \cdot \text{DOSE} / \text{CL}$, reconstructed via
 `podo(depot) / cl` so that a titration / interruption event simply changes the
@@ -51,12 +52,13 @@ most-recent depot dose amount.
 pk <- modellib("Eissing_2027_finerenone")
 pot <- modellib("Eissing_2027_finerenone_potassium")
 bnp <- modellib("Eissing_2027_finerenone_ntprobnp")
+cv <- modellib("Eissing_2027_finerenone_cvrtte")
 ```
 
 # Source trace
 
-Every structural parameter traces to Supplementary Table S1 (PK), S2 (potassium)
-or S3 (NT-proBNP) and the matching NONMEM control stream; the in-file `ini()`
+Every structural parameter traces to Supplementary Table S1 (PK), S2 (potassium),
+S3 (NT-proBNP) or S4 (cardiovascular outcome) and the matching NONMEM control stream; the in-file `ini()`
 comments carry the per-parameter page/table/code reference. Load-bearing values:
 
 | Quantity | Value | Source |
@@ -70,6 +72,14 @@ comments carry the per-parameter page/table/code reference. Load-bearing values:
 | Potassium max effect | +7.7% (0.34 mmol/L), half-max at AUC 0.471 mg*h/L | Discussion |
 | NT-proBNP baselines (pop 2/1/3) | 643 / 1440 / 63.8 pg/mL | Table S3 |
 | NT-proBNP Emax (logit) / EC50 | -1.19 (0.233) / 0.621 mg*h/L | Table S3 |
+| Outcome log baseline hazard | -9.33 log(1/day) | Table S4 |
+| Outcome covariates (K0, UACR, NT-proBNP, SBP powers; smoking, HF timing, SGLT2i, NYHA III-IV, diabetes) | -1.16, 0.117, 0.487, -0.975; 0.323, 1.59 / 0.510, 0.239, 0.371, 0.227 | Table S4 |
+| Dose-percentile term Emax / decay / Hill / EC50 (10 mg, 20 mg start) | -1 (fixed) / -0.000447 per day / 7.77 / 0.663, 0.519 | Table S4; code TH11-TH15 |
+| Post-event added log hazard / decay | -5.49 / -0.0195 per day | Table S4 |
+| Gompertz shape (no recent HF / HF <= 270 d) + 10 mg-start shift | 0.000125 / -0.000436 + 0.000530 per day | Table S4 |
+| Exposure-response logit Emax / log EC50 / Hill | -0.800 / 6.30 log(ug*h/L) / 1 (fixed) | Table S4; code TH22 |
+| Frailty variance | 1.90 | Table S4 |
+| Outcome hazard equation | $h = \lambda \cdot PF \cdot DOSEEFF \cdot TRT \cdot e^{\gamma t} e^{\eta} + POSTEV$ | RTTE control stream `$DES` |
 
 # Population PK
 
@@ -337,6 +347,280 @@ cat(sprintf("median NT-proBNP ratio (40 mg / placebo) at ~12 months = %.3f\n",
 stopifnot(ratio12 < 1) # finerenone lowers NT-proBNP
 ```
 
+# Cardiovascular outcome (repeated time-to-event)
+
+The outcome model is a Gompertz hazard per day for the composite of total
+heart-failure events and cardiovascular death, with a log-normal frailty, a
+covariate multiplier on the baseline hazard, an exposure effect
+$TRT = 1 + E_\max \cdot AUC / (AUC + EC50)$ that applies to the finerenone arm, and
+two terms that the paper uses to model the event process itself:
+
+* a de-confounding term (Goulooze et al.) driven by `DOSE_AVG_PCTRANK`, the
+  percentile-rank of the average study-drug amount received across both arms,
+  so subjects who received more of their assigned treatment have a lower hazard
+  in either arm;
+* an additive hazard after each event, $\exp(-5.49 - 0.0195\,(t - t_\text{event}))$
+  per day, read from `T_STATE_ENTRY` (the time of the most recent event; 0 before
+  the first).
+
+The exposure driver is the average daily AUC, computed as
+$1000 \cdot \text{DOSE} / \text{CL}$ in ug*h/L from a single depot record carrying
+the average daily dose (0 for placebo) and the typical CL/F of 23.3 L/h.
+
+```{r cv-setup}
+cv_typ <- rxode2::zeroRe(cv)
+ref_cov <- data.frame(
+  POT = 4.4, UACR = 18, NTPROBNP = 1.0414, SBP = 130, SMOKE_NEVER = 1,
+  T_LAST_HF = 9999, CONMED_SGLT2I = 0, DIS_CHF_NYHA3 = 0, DIS_CHF_NYHA4 = 0,
+  DIS_DIAB = 0, CRCL_BASE = 75, DOSE_AVG_PCTRANK = 0.5, T_STATE_ENTRY = 0
+)
+cv_ev <- function(dose, cov, times) {
+  ev <- rxode2::et(amt = dose, cmt = "depot") |> rxode2::et(times)
+  ev <- as.data.frame(ev)
+  for (nm in names(cov)) ev[[nm]] <- cov[[nm]]
+  ev
+}
+```
+
+## Figure 3D: exposure-response
+
+Figure 3D plots the hazard ratio against AUC as the median and 95% interval of
+curves sampled from the uncertainty of the logit-Emax and log-EC50 estimates.
+The packaged model's `trt` term equals the closed form at the point estimates.
+Sampling the two estimates from their Table S4 standard errors (0.682 and 1.03),
+assumed independent, gives a median curve that matches the median digitised by
+the maintainers from Figure 3D. The point-estimate curve sits 0.01-0.03 lower,
+because the logistic and exponential back-transforms are not linear.
+
+```{r cv-fig3d}
+auc <- c(250, 400, 600, 750, 900, 1000, 1250, 1500, 2000, 2500, 2950)
+fig3d_med <- c(0.910, 0.884, 0.858, 0.843, 0.831, 0.824, 0.810, 0.796,
+               0.775, 0.762, 0.752) # digitised Figure 3D median
+hr_model <- vapply(auc, function(a) {
+  s <- rxode2::rxSolve(cv_typ, cv_ev(a * 23.3 / 1000, ref_cov, c(0, 1)),
+                       returnType = "data.frame")
+  s$trt[1]
+}, numeric(1))
+hr_closed <- 1 - plogis(-0.800) * auc / (auc + exp(6.30))
+
+set.seed(2027) # base-R draws: identical on every machine
+n_draw <- 20000
+le <- stats::rnorm(n_draw, -0.800, 0.682)
+l50 <- stats::rnorm(n_draw, 6.30, 1.03)
+unc <- t(vapply(auc, function(a) {
+  stats::quantile(1 - plogis(le) * a / (a + exp(l50)), c(0.025, 0.5, 0.975))
+}, numeric(3)))
+fig3d <- data.frame(auc, fig3d_med, hr_point = hr_model,
+                    hr_median = unc[, 2], lo = unc[, 1], hi = unc[, 3])
+knitr::kable(
+  fig3d |>
+    dplyr::rename(
+      "AUC (ug*h/L)" = auc, "Figure 3D median" = fig3d_med,
+      "Model point estimate" = hr_point, "Uncertainty median" = hr_median,
+      "2.5th pct" = lo, "97.5th pct" = hi
+    ),
+  digits = 3, caption = "Hazard ratio versus average daily AUC (Figure 3D)"
+)
+ggplot(fig3d, aes(auc)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey85") +
+  geom_line(aes(y = hr_median), linewidth = 0.9) +
+  geom_line(aes(y = hr_point), linetype = "dotted") +
+  geom_point(aes(y = fig3d_med), colour = "#b2182b") +
+  geom_vline(xintercept = c(10, 20, 40) * 1000 / 23.3, linetype = "dashed",
+             colour = "grey50") +
+  labs(x = "Average daily AUC (ug*h/L)", y = "Hazard ratio",
+       title = "Replicates Figure 3D of Eissing 2027",
+       subtitle = "line: uncertainty median; dotted: point estimate; points: digitised") +
+  theme_bw()
+stopifnot(
+  max(abs(hr_model - hr_closed)) < 1e-10,
+  max(abs(fig3d$hr_median - fig3d$fig3d_med)) < 0.015
+)
+```
+
+The paper's 95% band is narrower than the band above (for example 0.71-0.93 at
+750 ug*h/L, against 0.55-0.97 here). Sampling the two estimates independently
+ignores their covariance, which is not published, so the band is shown only for
+orientation and is not checked.
+
+## Closed-form cumulative hazard
+
+For a subject with fixed covariates and no event, the cumulative hazard has a
+closed form:
+$\Lambda(t) = \lambda \cdot TRT \left[(e^{\gamma t} - 1)/\gamma + A (e^{(\gamma + k)t} - 1)/(\gamma + k)\right]$,
+where $A$ is the dose-percentile term at $t = 0$ and $k$ its decay rate. After an
+event at $t_e$, the post-event term adds
+$e^{-5.49}(1 - e^{-0.0195 (t - t_e)})/0.0195$. The ODE solution matches both.
+
+```{r cv-closed}
+tt <- seq(0, 1000, by = 50)
+s <- rxode2::rxSolve(cv_typ, cv_ev(20, ref_cov, tt), returnType = "data.frame")
+lam <- exp(-9.33); g <- 0.000125; k <- -0.000447
+A <- -0.99999 * 0.5^7.77 / (0.5^7.77 + 0.519^7.77) # CRCL_BASE 75: 20 mg start
+auc20 <- 20000 / 23.3
+trt20 <- 1 - plogis(-0.800) * auc20 / (auc20 + exp(6.30))
+ch <- lam * trt20 * ((exp(g * tt) - 1) / g + A * (exp((g + k) * tt) - 1) / (g + k))
+
+pe_cov <- ref_cov
+pe_cov$T_STATE_ENTRY <- 200
+tt2 <- seq(200, 1000, by = 50)
+s2 <- rxode2::rxSolve(cv_typ, cv_ev(20, pe_cov, c(0, tt2)), returnType = "data.frame")
+s2 <- s2[s2$time >= 200, ]
+inc_model <- s2$cumhaz - s2$cumhaz[1]
+inc_closed <- (ch[match(tt2, tt)] - ch[tt == 200]) +
+  exp(-5.49) * (1 - exp(-0.0195 * (tt2 - 200))) / 0.0195
+cat(sprintf("max relative error, no event = %.2e\n",
+            max(abs(s$cumhaz - ch) / pmax(ch, 1e-12))))
+cat(sprintf("max absolute error, after an event at day 200 = %.2e\n",
+            max(abs(inc_model - inc_closed))))
+stopifnot(
+  max(abs(s$cumhaz - ch) / pmax(ch, 1e-12)) < 1e-4,
+  max(abs(inc_model - inc_closed)) < 1e-4
+)
+```
+
+## Dose-percentile de-confounding term
+
+The hazard multiplier from `DOSE_AVG_PCTRANK` at the start of the study is close
+to 1 for subjects who received little of their assigned treatment. It falls
+steeply above the stratum's EC50 to a floor at a percentile-rank of 1: about 0.04
+in the 10 mg starting-dose stratum and about 0.006 in the 20 mg stratum. The
+same term applies in both arms.
+
+```{r cv-dosepct}
+pct <- seq(0, 1, by = 0.02)
+dp <- do.call(rbind, lapply(c(75, 50), function(egfr) {
+  do.call(rbind, lapply(pct, function(p) {
+    cv1 <- ref_cov
+    cv1$CRCL_BASE <- egfr
+    cv1$DOSE_AVG_PCTRANK <- p
+    s <- rxode2::rxSolve(cv_typ, cv_ev(0, cv1, c(0, 1)), returnType = "data.frame")
+    data.frame(pct = p, mult = s$doseeff[1],
+               stratum = if (egfr <= 60) "10 mg start" else "20 mg start")
+  }))
+}))
+ggplot(dp, aes(pct, mult, colour = stratum)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Percentile-rank of average study-drug amount received",
+       y = "Hazard multiplier at t = 0", colour = NULL) +
+  theme_bw()
+half <- dp[abs(dp$pct - 0.5) < 1e-9 & dp$stratum == "20 mg start", "mult"]
+floor10 <- dp[dp$pct == 1 & dp$stratum == "10 mg start", "mult"]
+floor20 <- dp[dp$pct == 1 & dp$stratum == "20 mg start", "mult"]
+cat(sprintf("multiplier at percentile-rank 1: %.3f (10 mg start), %.4f (20 mg start)\n",
+            floor10, floor20))
+stopifnot(
+  abs(half - (1 + A)) < 1e-8,
+  abs(floor10 - (1 - 0.99999 / (1 + 0.663^7.77))) < 1e-8,
+  abs(floor20 - (1 - 0.99999 / (1 + 0.519^7.77))) < 1e-8
+)
+```
+
+## Simulated outcome cohort
+
+Event times are drawn one at a time by inverting the cumulative hazard. Each
+subject's next event time solves $\Lambda(t) - \Lambda(t_\text{last}) = -\log U$,
+with `T_STATE_ENTRY` set to that subject's last event time. Frailties are drawn in
+base R and passed as an event-table column. Covariates are drawn from the
+baseline category counts in the control stream (smoking 3697/1793/511; last HF
+event none 1817, within 270 days 3552, after 270 days 632; NYHA II/III/IV
+4146/1813/41; type 2 diabetes 2439 of 6001). The remaining distributions and the
+fixed 20 mg average daily dose are illustrative. The cohort is 200 subjects per
+arm, followed for three years.
+
+```{r cv-cohort}
+set.seed(1027)
+n <- 200
+mk_cv_coh <- function(n, arm, id0) {
+  hfe <- sample(c("none", "le270", "gt270"), n, TRUE, prob = c(1817, 3552, 632))
+  nyha <- sample(2:4, n, TRUE, prob = c(4146, 1813, 41))
+  data.frame(
+    id = id0 + seq_len(n), arm = arm, dose = if (arm == "placebo") 0 else 20,
+    POT = exp(stats::rnorm(n, log(4.4), 0.1)),
+    UACR = exp(stats::rnorm(n, log(18), 1.2)),
+    NTPROBNP = exp(stats::rnorm(n, log(1.0414), 0.8)),
+    SBP = stats::rnorm(n, 130, 15),
+    SMOKE_NEVER = stats::rbinom(n, 1, 3697 / 6001),
+    T_LAST_HF = ifelse(hfe == "none", 9999,
+                       ifelse(hfe == "le270", stats::runif(n, 1, 270),
+                              stats::runif(n, 271, 1500))),
+    CONMED_SGLT2I = 0,
+    DIS_CHF_NYHA3 = as.integer(nyha == 3), DIS_CHF_NYHA4 = as.integer(nyha == 4),
+    DIS_DIAB = stats::rbinom(n, 1, 2439 / 6001),
+    CRCL_BASE = exp(stats::rnorm(n, log(61), 0.3)),
+    DOSE_AVG_PCTRANK = stats::runif(n),
+    etallam_haz = stats::rnorm(n, 0, sqrt(1.90))
+  )
+}
+coh <- rbind(mk_cv_coh(n, "placebo", 0L), mk_cv_coh(n, "20 mg", n))
+tgrid <- seq(0, 3 * 365, by = 3)
+cov_cols <- setdiff(names(coh), c("arm", "dose"))
+solve_gap <- function(sub, tstate) {
+  obs <- data.frame(id = rep(sub$id, each = length(tgrid)), time = tgrid,
+                    evid = 0L, amt = 0, cmt = "cumhaz")
+  dose <- data.frame(id = sub$id, time = 0, evid = 1L, amt = sub$dose, cmt = "depot")
+  ev <- rbind(dose, obs)
+  ev <- ev[order(ev$id, ev$time, -ev$evid), ]
+  covs <- sub[, cov_cols]
+  covs$T_STATE_ENTRY <- tstate
+  ev <- cbind(ev, covs[match(ev$id, covs$id), setdiff(names(covs), "id")])
+  # Frailties come from the etallam_haz column, so no omega is simulated;
+  # rxode2 warns that a multi-subject solve has no omega.
+  suppressWarnings(rxode2::rxSolve(cv, ev, omega = NA, returnType = "data.frame"))
+}
+tlast <- rep(0, nrow(coh))
+active <- rep(TRUE, nrow(coh))
+events <- list()
+eta_check <- NULL
+for (gap in 1:10) {
+  if (!any(active)) break
+  s <- solve_gap(coh[active, ], tlast[active])
+  if (gap == 1) eta_check <- s
+  by_id <- split(s[, c("time", "cumhaz")], s$id)
+  for (i in which(active)) {
+    si <- by_id[[as.character(coh$id[i])]]
+    target <- stats::approx(si$time, si$cumhaz, tlast[i])$y - log(stats::runif(1))
+    if (max(si$cumhaz) < target) {
+      active[i] <- FALSE
+      next
+    }
+    te <- stats::approx(si$cumhaz, si$time, target, ties = "ordered")$y
+    events[[length(events) + 1]] <- data.frame(id = coh$id[i], arm = coh$arm[i],
+                                               event = gap, time = te)
+    tlast[i] <- te
+  }
+}
+ev_sim <- do.call(rbind, events)
+rates <- ev_sim |>
+  dplyr::count(arm, name = "events") |>
+  dplyr::mutate(per_100_py = 100 * events / (n * 3))
+knitr::kable(rates, digits = 1,
+             caption = "Simulated events per 100 patient-years (illustrative cohort)")
+mcf <- ev_sim |>
+  dplyr::arrange(arm, time) |>
+  dplyr::group_by(arm) |>
+  dplyr::mutate(mean_events = dplyr::row_number() / n) |>
+  dplyr::ungroup()
+ggplot(mcf, aes(time / 30.4, mean_events, colour = arm)) +
+  geom_step(linewidth = 0.9) +
+  labs(x = "Month", y = "Mean cumulative events per subject", colour = NULL,
+       title = "Simulated total HF events and CV deaths") +
+  theme_bw()
+# Frailty pass-through: the solved baseline hazard carries each subject's eta.
+first_rows <- eta_check[!duplicated(eta_check$id), ]
+eta_back <- log(first_rows$lam / first_rows$pf) - (-9.33)
+eta_in <- coh$etallam_haz[match(first_rows$id, coh$id)]
+# Event times within a subject must increase.
+mono <- ev_sim |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(ok = all(diff(time) > 0), .groups = "drop")
+stopifnot(
+  max(abs(eta_back - eta_in)) < 1e-8,
+  all(mono$ok),
+  !anyNA(ev_sim$time)
+)
+```
+
 # Assumptions and deviations
 
 * **PK layer reduced to typical clearance in the PK/PD models.** The paper drives
@@ -370,10 +654,34 @@ stopifnot(ratio12 < 1) # finerenone lowers NT-proBNP
 * **Exposure metric requires a depot dose.** AUC$_\text{ss}$ is read from
   `podo(depot)`, so every subject -- placebo included -- needs a depot dose
   record (`amt = 0` for placebo); otherwise the exposure metric is undefined.
-* **Repeated time-to-event (CV outcome) model not packaged here.** The paper's
-  fourth model, a parametric repeated time-to-event model for the composite of
-  heart-failure events and cardiovascular death, uses a cross-arm dose
-  percentile-rank covariate (AVDOSE5) that cannot be derived from a single
-  subject's data and requires a new canonical covariate; it is left for a
-  separate extraction.
-```
+* **Outcome exposure from the typical clearance and an average dose.** The paper
+  drives the outcome model with each subject's average daily AUC (NONMEM `AVAUC2`)
+  from individual post hoc PK and the actual dosing history, including
+  interruptions. The packaged file computes it from one depot record carrying the
+  subject's average daily dose and the typical CL/F of 23.3 L/h, which is also
+  the clearance behind the dose markers in Figure 3D. Supply one dose record per
+  subject (0 for placebo); with repeated dose records, the most recent dose
+  amount sets the exposure.
+* **Starting-dose stratum from baseline eGFR.** The source selects the
+  dose-percentile EC50 and the Gompertz-shape shift by randomised starting dose
+  (treatment groups 1 and 3 = 10 mg). Table S4 labels the shift 'local eGFR <=
+  60', and the protocol assigned 10 mg when screening or baseline eGFR was <= 60
+  mL/min/1.73 m^2. The packaged file uses `CRCL_BASE <= 60`, which agrees with the
+  randomised stratum whenever the local and analysed eGFR values agree.
+* **No prior heart-failure event.** The outcome model has separate effects for a
+  last heart-failure event within 270 days and one more than 270 days before
+  randomisation. The longer band is open-ended, so the file reads exactly
+  `T_LAST_HF >= 9999` as no prior event. Use 9999 for those subjects, as the
+  sibling models do.
+* **Event history as data.** The post-event hazard needs the time of each
+  subject's most recent event (`T_STATE_ENTRY`, the source's `TSTART`). The model
+  cannot generate events on its own, so the simulation above draws them one at a
+  time in R and passes the history back in. A Kaplan-Meier visual predictive
+  check (Supplementary Figure 3) needs the trial's covariate data and is not
+  reproduced.
+* **Fixed values.** The dose-percentile Emax (-0.99999) and the
+  exposure-response Hill coefficient (1) are fixed, as in the control stream.
+  Table S4 prints the former as -1.000 and leaves the latter out.
+* **Placeholder residual.** The survivor function `sur` carries a placeholder
+  additive error (0.001) so the model has an observation line. A time-to-event
+  likelihood has no residual error, and this value is not from the source.
