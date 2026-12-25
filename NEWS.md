@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Huynh-Delerme 2012 ethanol inhalation PBPK ([doi:10.1155/2012/959070](https://doi.org/10.1155/2012/959070)) -- five-tissue flow-limited human toxicokinetic model evaluated on classroom ethanol-based hand sanitizer vapor exposure in a 70 kg reference adult.
+- Add Peronnet 2012 deuterium oxide one- and two-compartment water kinetics ([doi:10.1007/s00421-011-2194-7](https://doi.org/10.1007/s00421-011-2194-7)) -- healthy young adult males ingesting D2O-labeled low-mineral water.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
