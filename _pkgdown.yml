@@ -3364,6 +3364,10 @@ navbar:
         href: articles/Ooi_2026_elafibranor.html
       - text: "Elagolix (Beck 2022)"
         href: articles/Beck_2022_elagolix.html
+      - text: "Elbasvir sofosbuvir compound23 h77d qsp (Benzine 2017)"
+        href: articles/Benzine_2017_hcv_replicase_complex.html
+      - text: "Elbasvir sofosbuvir compound23 h77s3 qsp (Benzine 2017)"
+        href: articles/Benzine_2017_hcv_replicase_complex.html
       - text: "Elexacaftor (Truong 2025)"
         href: articles/Truong_2025_elexacaftor_tezacaftor_ivacaftor.html
       - text: "Elinzanetant (Willmann 2024)"
@@ -11746,6 +11750,7 @@ articles:
   - articles/Benson_2010_bhma_mouse
   - articles/Benson_2010_reboxetine_hnet_binding
   - articles/Benson_2014_PF04457845_qsp
+  - articles/Benzine_2017_hcv_replicase_complex
   - articles/BeraldiMagalhaes_2021_ethambutol
   - articles/Beredaki_2023_micafungin
   - articles/Beredaki_2024_amphotericinB_liposomal
