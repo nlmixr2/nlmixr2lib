@@ -6829,6 +6829,13 @@ The Li 2015 taspoglutide MBMA model maintains separate placebo and drug arms for
 - **Example models:** `AlHuniti_2017_naloxegol.R` (founding example; linear in the daily naloxegol `DOSE` on the logit with an additive eta on E0, no time trend; fitted jointly with a Weibull dropout model whose output is `sur`).
 - **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct from the `sbm` output of `AlHuniti_2016_naloxegol_sbm.R`, which is the ordinal daily SBM COUNT, not a weekly responder probability. The source likelihood is Bernoulli, so the model carries a fixed placeholder additive residual.
 
+### prob_lor (**canonical loss-of-responsiveness probability output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) of clinical loss of responsiveness (LOR; absence of eye opening, head nodding, or other responsive behavior to mild shoulder prodding and verbal command) during induction of general anesthesia, modelled as a function of anesthetic effect-site concentration (e.g., probit `pnorm(slope * (effect - ec50))` or sigmoid Emax).
+- **Source aliases:** `PLOR`, `P_LOR`, "Probability of LOR" -- Kim 2010 Results, Figure 3, and Table 4.
+- **Example models:** `Kim_2010_propofol.R` (founding example; probit regression of LOR on propofol effect-site concentration driven by the Schnider 3-compartment PK model with Kim 2010 titrated `ke0 = 0.3692 /min`).
+- **Notes:** A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct from `prob_roc` (`Koo_2012_propofol.R`), which models recovery of consciousness during emergence from anesthesia (decreasing with increasing propofol effect-site concentration), whereas `prob_lor` models loss of responsiveness during induction (increasing with effect-site concentration).
+
 ## Placebo kinetic-system compartments
 
 A recurring device in placebo-controlled PD modelling is to give the placebo response its own *hypothetical* kinetic system: a dimensionless dummy dose is administered at each dosing time into a depot, transferred at an onset rate constant into a second state, and lost from that state at an offset rate constant. The contents of the second state are the driver of the placebo term of the effect model. The pair below names those two states. They are amounts of a dimensionless dummy dose, not concentrations of anything measurable, so `compartmentData` records them with `specimen = "not applicable"`. Distinct from the MBMA `<endpoint>_placebo` arms above, which are *output* states holding a clinical endpoint in its own units; and distinct from a K-PD `depot_kpd`, which holds an amount of real administered drug.

@@ -8320,6 +8320,8 @@ navbar:
         href: articles/Chi_2018_propofol.html
       - text: "Propofol (Diepstraten 2013)"
         href: articles/Diepstraten_2013_propofol.html
+      - text: "Propofol (Kim 2010)"
+        href: articles/Kim_2010_propofol.html
       - text: "Propofol (Koo 2012)"
         href: articles/Koo_2012_propofol.html
       - text: "Propofol (Przybylowski 2015)"
@@ -13032,6 +13034,7 @@ articles:
   - articles/Khwarg_2024_proguanil
   - articles/Kielbasa_2020_galcanezumab
   - articles/Kim_2008_aripiprazole
+  - articles/Kim_2010_propofol
   - articles/Kim_2015_paroxetine
   - articles/Kim_2015_valsartan
   - articles/Kim_2016_piperacillin_tazobactam
