@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Rigby-Jones 2010 Org 25435 interim 3-compartment PK, final 4-compartment PK, and sequential effect-compartment EEG theta-power PK/PD models ([doi:10.1186/1471-2253-10-10](https://doi.org/10.1186/1471-2253-10-10)) -- healthy male volunteers (first-in-human Phase 1 of an intravenous anaesthetic).
+- Add Yamazaki 2010 nicotine and cotinine simplified PBPK ([doi:10.3390/ijerph7093406](https://doi.org/10.3390/ijerph7093406)) -- rat (Sprague-Dawley) and a scaled-up human model for tobacco-smoke biomonitoring.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
