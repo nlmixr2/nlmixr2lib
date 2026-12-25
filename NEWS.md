@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jost 2019 cytarabine ([doi:10.1371/journal.pone.0204540](https://doi.org/10.1371/journal.pone.0204540)) -- adults with acute myeloid leukemia receiving consolidation cytarabine.
+- Add Jolling 2019 tanimilast (CHF6001) concentration-QTc models, linear mixed-effects and cosine ([doi:10.1002/psp4.12405](https://doi.org/10.1002/psp4.12405)) -- healthy volunteers.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

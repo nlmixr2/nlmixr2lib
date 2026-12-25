@@ -3421,7 +3421,7 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Example models:** `Carreno_2025_linerixibat.R` (founding example; 8-h and 12-h harmonics on serum C4 synthesis).
 - **Notes:** Extends the `<param>_circ_famp_<qualifier>` family of [[cl_circ_famp_day]] to a production rate and to a numbered multi-harmonic rhythm: the `_<n>` suffix numbers harmonics in the order the source lists them, not by period. Linear (never log-transformed) because the amplitudes are fractions estimated on the natural scale and may be signed. Distinct from `lamp` / `ltacro`, which carry an ABSOLUTE amplitude in the state's units on a single 24-h cosine. A single-harmonic rhythm on `kin` drops the number (`kin_circ_famp`, `tacro`).
 
-### k_release_circ_famp1, k_release_circ_famp2 (**canonical fractional amplitudes of a multi-harmonic cosine rhythm on a pool release rate**)
+### tacro1, tacro2, tacro3 (**canonical bare acrophases of a multi-harmonic cosine rhythm**)
 - **Type:** paper-named-param
 - **Role:** Dimensionless fractional amplitudes of the harmonics of a cosine circadian rhythm on the first-order release rate `k_release` of a precursor-pool model: `release <- k_release * (1 + k_release_circ_famp1 * cos(2 * pi * (t - tacro1) / P1) + k_release_circ_famp2 * cos(2 * pi * (t - tacro2) / P2)) * pool`. Harmonic `<n>` pairs with acrophase `tacro<n>`; the periods are structural constants stated in the model comments.
 - **Source aliases:**
@@ -3434,18 +3434,9 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
 - **Role:** Acrophase (time units; the time at which harmonic `<n>` peaks) of harmonic `<n>` of a multi-harmonic cosine rhythm, paired with the amplitude `<param>_circ_famp<n>`. Numbered members of the `tacro` family for a rhythm with more than one harmonic. The time origin is the model's time axis unless the model says otherwise; when the rhythm is driven by the wall-clock covariate `TCLOCK`, the acrophases are hours since midnight.
 - **Source aliases:**
   - `Tpeak`, `Tpeak2` / `Acrophase1`, `Acrophase2` -- Carreno 2025 Supplementary Equation 1 and Table 2 (5.77 h and 21.7 h).
-  - `24-h / 12-h / 6-h cycle acrophase` -- Abdelwahab 2026 Table 2 (3.32, 3.54, 5.14 h since midnight for the three QTcF harmonics).
-- **Example models:** `Carreno_2025_linerixibat.R` (founding example; `tacro1`, `tacro2` on serum C4 synthesis), `Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.R` (`tacro1`, `tacro2`, `tacro3` of the three-harmonic diurnal rhythm on baseline QTcF, driven by `TCLOCK`), `Vongjarudech_2025_bedaquiline_hr.R` (24-h and 12-h heart-rate harmonics peaking at clock times 15.7 h and 10.1 h, paired with the ABSOLUTE amplitudes `lamp1` / `lamp2` in beats/min, the numbered form of `lamp`, which share one Box-Cox eta `etalamp1` with shape `boxcox_lamp1`; the time origin there is clock time, `TCLOCK`).
-- **Notes:** Carried on the linear scale because the source estimates them untransformed; use `ltacro<n>` if a future paper estimates them on the log scale. An acrophase longer than its harmonic's period, such as Carreno 2025's 21.7 h on a 12-h harmonic, is equivalent to the acrophase modulo the period; keep the printed value so it matches the source table. Extended from `tacro1, tacro2` to a third harmonic with the Abdelwahab 2026 QTcF model; a model with more harmonics continues the numbering.
-
-### amp1, amp2 (**canonical bare absolute amplitudes of a multi-harmonic cosine rhythm**)
-- **Type:** paper-named-param
-- **Role:** Absolute (not fractional) amplitude, in the state's own units, of harmonic `<n>` of an additive multi-harmonic cosine rhythm, paired with the acrophase [[tacro1]] / `tacro2`: `CIRC <- amp1 * cos(2 * pi * (TCLOCK - tacro1) / P1) + amp2 * cos(2 * pi * (TCLOCK - tacro2) / P2)`, added to a PD prediction. The periods `P<n>` are structural constants from the source (24 h and 12 h in the founding example), stated in the model comments. Harmonic `<n>` pairs with `tacro<n>`; the `_<n>` suffix numbers harmonics in the order the source lists them, matching the `tacro<n>` rule.
-- **Scale:** carried bare in `ini()`, signed, and never log-transformed, so the extracted value matches the printed table.
-- **Source aliases:**
-  - `A24`, `A12` / `AMPLI24`, `AMPLI12` -- Vongjarudech 2025 Equation 2 and Supplement S1 (`THETA(6)`, `THETA(8)`), the 24-h and 12-h QTc circadian amplitudes in ms.
-- **Example models:** `Vongjarudech_2025_bedaquiline_QTcTBT.R` and `Vongjarudech_2025_bedaquiline_QTcF.R` (24-h and 12-h additive circadian harmonics on the QTc prediction, 1.73 / 1.18 ms and 2.78 / 1.45 ms respectively).
-- **Notes:** Maintainers' ruling 2026-12-24. The absolute, numbered-harmonic sibling of the single-harmonic absolute `lamp` / `ltacro` (Gonzalez-Sales 2015 testosterone), carried bare rather than log-transformed because the source estimates the amplitudes untransformed and they may be signed. Deliberately distinct from the FRACTIONAL `<param>_circ_famp<n>` family ([[kin_circ_famp1]], [[cl_circ_famp_day]]), which carries a dimensionless fraction of a multiplied baseline; `amp<n>` is an additive amplitude in the endpoint's units. A single-harmonic absolute rhythm drops the number and uses `lamp` / `ltacro`.
+  - `PIK`, `PIK2`, `PIK3` -- Jolling 2019 Table 2 and Code S2 (0 h fixed, 10.6 h and 21.3 h for the 24-, 12- and 6-h harmonics).
+- **Example models:** `Carreno_2025_linerixibat.R` (founding example), `Jolling_2019_tanimilast_QTcF.R` (three harmonics, `tacro1` fixed to 0).
+- **Notes:** Carried on the linear scale because the source estimates them untransformed; use `ltacro<n>` if a future paper estimates them on the log scale. An acrophase longer than its harmonic's period, such as Carreno 2025's 21.7 h on a 12-h harmonic, is equivalent to the acrophase modulo the period; keep the printed value so it matches the source table. The time origin is the model's time axis (for Carreno 2025, time after the first dose), not clock time, unless the model says otherwise.
 
 ### e_rbase_kin_circ_famp1 (**canonical linear effect of the individual baseline on a circadian fractional amplitude**)
 - **Type:** paper-named-param
@@ -3495,6 +3486,14 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
   - `theta_2`, `theta_4` -- Hempel 1998 Eq. 3 and Table IV (-0.0797 for the 24-h harmonic, -0.0274 for the 12-h harmonic), the fractional amplitudes of the two cosine terms on the diastolic-blood-pressure mesor.
 - **Example models:** `Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.R` (founding example; three-harmonic 24-h / 12-h / 6-h diurnal rhythm on baseline QTcF, driven by `TCLOCK`), `Hempel_1998_moxonidine.R` (founding example; 24-h and 12-h harmonics on the diastolic-blood-pressure baseline).
 - **Notes:** Numbered in the source's harmonic order (1 = 24 h, 2 = 12 h, 3 = 6 h in Abdelwahab 2026). The bare [[rbase_circ_famp]] stays the single-harmonic form on a baseline; these are the multi-harmonic extension, mirroring `kin_circ_famp1`/`kin_circ_famp2` on a production rate. Linear because the amplitudes are fractions estimated on the natural scale and may be signed. Diurnal amplitudes are usually fixed or prior-stabilised and carry no IIV. In Hempel 1998 the first-harmonic phase shift (`theta_3`) was "Not included" (fixed at 0), so `tacro1 = 0` and the first harmonic carries no phase term; the second-harmonic phase shift `theta_5 = 0.517` rad is carried as the registered hour-scale acrophase `tacro2 = 0.517 * 12 / (2 * pi)`.
+
+### rbase_circ_famp1, rbase_circ_famp2, rbase_circ_famp3 (**canonical fractional amplitudes of a multi-harmonic cosine rhythm on a baseline level**)
+- **Type:** paper-named-param
+- **Role:** Dimensionless fractional amplitudes of the harmonics of a cosine diurnal rhythm that multiplies a baseline (mesor) level: `state = rbase * (1 + rbase_circ_famp1 * cos(2 * pi * (t - tacro1) / P1) + rbase_circ_famp2 * cos(2 * pi * (t - tacro2) / P2) + ...)`. Harmonic `<n>` pairs with acrophase `tacro<n>`; the periods `P<n>` are structural constants chosen by the source paper and stated in the model comments.
+- **Source aliases:**
+  - `AMP`, `AMP2`, `AMP3` -- Jolling 2019 Results equation, Table 2 and Code S2 (0.00401, 0.0137 and 0.00641 for the 24-, 12- and 6-h harmonics of the QTcF baseline).
+- **Example models:** `Jolling_2019_tanimilast_QTcF.R` (founding example; three harmonics, with log-normal IIV on the first two as `etarbase_circ_famp1`, `etarbase_circ_famp2`).
+- **Notes:** The multi-harmonic member of [[rbase_circ_famp]], numbered as [[kin_circ_famp1]] numbers its harmonics (in the order the source lists them, not by period). Linear in `ini()`; a source that puts an exponential random effect on an amplitude is carried as `rbase_circ_famp<n> * exp(etarbase_circ_famp<n>)` in `model()`. The third acrophase of the founding model is `tacro3`, the next member of [[tacro1]].
 
 ### kd (**canonical mechanistic dissociation / dissociation-like rate**)
 - **Type:** paper-named-param
