@@ -8058,6 +8058,8 @@ navbar:
         href: articles/Hoglund_2012_piperaquine.html
       - text: "Piperaquine (Hoglund 2017)"
         href: articles/Hoglund_2017_piperaquine.html
+      - text: "Piperaquine (Sambol 2015)"
+        href: articles/Sambol_2015_piperaquine.html
       - text: "Piperaquine (Tarning 2008)"
         href: articles/Tarning_2008_piperaquine.html
       - text: "Piperaquine (Tarning 2012)"
@@ -14124,6 +14126,7 @@ articles:
   - articles/Samant_2017_desipramine_pbpk
   - articles/Samant_2018_ribociclib
   - articles/Samb_2022_gentamicin
+  - articles/Sambol_2015_piperaquine
   - articles/Samineni_2022_venetoclax
   - articles/Sampson_2014_azithromycin
   - articles/Sampson_2014_gentamicin
