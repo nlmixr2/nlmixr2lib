@@ -3486,10 +3486,22 @@ navbar:
         href: articles/Shenkoya_2026_enoxaparin.html
       - text: "Enrofloxacin chicken (Temmerman 2021)"
         href: articles/Temmerman_2021_enrofloxacin_chicken.html
+      - text: "Enrofloxacin chicken blood enr (Xiao 2018)"
+        href: articles/Xiao_2018_enrofloxacin_chicken.html
+      - text: "Enrofloxacin chicken blood enrcip (Xiao 2018)"
+        href: articles/Xiao_2018_enrofloxacin_chicken.html
       - text: "Enrofloxacin chicken healthy (Li 2017)"
         href: articles/Li_2017_enrofloxacin_chicken.html
       - text: "Enrofloxacin chicken infected (Li 2017)"
         href: articles/Li_2017_enrofloxacin_chicken.html
+      - text: "Enrofloxacin chicken liver enr (Xiao 2018)"
+        href: articles/Xiao_2018_enrofloxacin_chicken.html
+      - text: "Enrofloxacin chicken liver enrcip (Xiao 2018)"
+        href: articles/Xiao_2018_enrofloxacin_chicken.html
+      - text: "Enrofloxacin chicken lung enr (Xiao 2018)"
+        href: articles/Xiao_2018_enrofloxacin_chicken.html
+      - text: "Enrofloxacin chicken lung enrcip (Xiao 2018)"
+        href: articles/Xiao_2018_enrofloxacin_chicken.html
       - text: "Enrofloxacin ciprofloxacin cat (Foster 2023)"
         href: articles/Foster_2023_enrofloxacin_cat.html
       - text: "Enrofloxacin isf dog (Mag 2026)"
@@ -14913,6 +14925,7 @@ articles:
   - articles/Xiang_2025_tacrolimus
   - articles/Xiao_2016_ceftolozane_tazobactam
   - articles/Xiao_2018_danofloxacin_rabbit
+  - articles/Xiao_2018_enrofloxacin_chicken
   - articles/Xie_2000_m3g_rat
   - articles/Xie_2019_agomelatine
   - articles/Xie_2019_tofacitinib
