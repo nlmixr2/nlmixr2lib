@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2017 nivolumab population PK model with time-varying clearance ([FDA BLA 125554/S-041](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2017/125554Orig1s041.pdf)) -- sponsor PopPK analysis in adults with advanced hepatocellular carcinoma (CheckMate 040 / CA209040) and other solid tumors, including an HCC-specific T50 effect on time-varying clearance.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

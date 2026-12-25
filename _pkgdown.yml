@@ -7162,6 +7162,8 @@ navbar:
         href: articles/Barrett_2015_nitroprusside.html
       - text: "Nivolumab (Bajaj 2017)"
         href: articles/Bajaj_2017_nivolumab.html
+      - text: "Nivolumab (FDA 2017)"
+        href: articles/FDA_2017_nivolumab.html
       - text: "Nivolumab (Hu 2024)"
         href: articles/Hu_2024_nivolumab_ipilimumab_pediatric.html
       - text: "Nivolumab (Tohi 2023)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2017_nivolumab
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
