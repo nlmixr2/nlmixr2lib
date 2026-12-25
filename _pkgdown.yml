@@ -1648,6 +1648,8 @@ navbar:
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
       - text: "Carboplatin (DeCarlo 2026)"
         href: articles/DeCarlo_2026_carboplatin.html
+      - text: "Carboplatin (Dittrich 2007)"
+        href: articles/Dittrich_2007_indisulam_carboplatin.html
       - text: "Carboplatin (Ekhart 2008)"
         href: articles/Ekhart_2008_carboplatin.html
       - text: "Carboplatin (Zandvliet 2008)"
@@ -5022,6 +5024,8 @@ navbar:
         href: articles/Kappelhoff_2005_indinavir.html
       - text: "Indisulam (Keizer 2015)"
         href: articles/Keizer_2015_indisulam.html
+      - text: "Indisulam carboplatin thrombocytopenia (Dittrich 2007)"
+        href: articles/Dittrich_2007_indisulam_carboplatin.html
       - text: "IndocyanineGreen pbpk (Koller 2021)"
         href: articles/Koller_2021_indocyanineGreen_pbpk.html
       - text: "Indomethacin (Szederkenyi 2024)"
