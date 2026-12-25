@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Li 2018 paclitaxel (KoEL and nab formulations) mouse PK ([doi:10.2147/CPAA.S185449](https://doi.org/10.2147/CPAA.S185449)) -- CD-1 IGS mice given 10 mg/kg IV.
+- Add de Vries Schultink 2018 zenocutuzumab (MCLA-128) cynomolgus monkey allometric PK and mouse JIMT-1 xenograft tumor growth inhibition models ([doi:10.1007/s10637-018-0593-x](https://doi.org/10.1007/s10637-018-0593-x)) -- healthy cynomolgus monkeys (scaled to 70 kg humans and 0.02 kg mice) and CB.17 SCID mice bearing JIMT-1 breast carcinoma xenografts.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
