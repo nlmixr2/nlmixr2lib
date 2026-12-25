@@ -6,7 +6,7 @@
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
-- Add FDA 2013 rabeprazole (FDA Pharmacometric Review of NDA 204736, [review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/20973_clinpharm_review.pdf)) -- neonates, infants and children with GERD, adolescents and healthy adults.
+- Add FDA 2006 celecoxib population PK and JRA-30 responder exposure-response models ([FDA clinical pharmacology review, NDA 20-998 SUPPL-21](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020998s021_celecoxib_Celebrex-ClinPharmRev.pdf)) -- children with juvenile rheumatoid arthritis and adults with rheumatoid arthritis.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
