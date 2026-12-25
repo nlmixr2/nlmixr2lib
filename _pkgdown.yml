@@ -7722,6 +7722,10 @@ navbar:
         href: articles/Bulitta_2019_pefloxacin.html
       - text: "Pefloxacin (Wahlby 2004)"
         href: articles/Wahlby_2004_time_varying_covariates.html
+      - text: "Pefloxacin chicken iv (Martinez 2017)"
+        href: articles/Martinez_2017_pefloxacin_chicken.html
+      - text: "Pefloxacin chicken oral (Martinez 2017)"
+        href: articles/Martinez_2017_pefloxacin_chicken.html
       - text: "Pefloxacin rat pbpk hcmec (SanchezDengra 2021)"
         href: articles/SanchezDengra_2021_neuro_pbpk_rat.html
       - text: "Pefloxacin rat pbpk mdck (SanchezDengra 2021)"
@@ -13532,6 +13536,7 @@ articles:
   - articles/MartinCerezuela_2024_isavuconazole
   - articles/Martin_2018_zorifertinib
   - articles/MartinezCasanova_2023_piperacillin
+  - articles/Martinez_2017_pefloxacin_chicken
   - articles/Martinez_2019_alirocumab
   - articles/Martson_2020_caspofungin
   - articles/Mascarenhas_2015_pentadecanoic_triheptadecanoic

@@ -1,0 +1,468 @@
+---
+title: "Pefloxacin in broiler chickens (Martinez 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pefloxacin in broiler chickens (Martinez 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Martinez_2017_pefloxacin_chicken_iv"))$reference`
+* Intravenous model: `r rxode2::rxode(readModelDb("Martinez_2017_pefloxacin_chicken_iv"))$description`
+* Oral model: `r rxode2::rxode(readModelDb("Martinez_2017_pefloxacin_chicken_oral"))$description`
+* Article: <https://doi.org/10.3389/fvets.2017.00077>
+
+Martinez 2017 measured pefloxacin and its N-demethyl metabolite
+(norfloxacin) in the plasma of healthy broiler chickens after a single
+10 mg/kg intravenous or oral dose, to estimate the oral bioavailability of
+pefloxacin and to judge an oral 10 mg/kg once-daily regimen against
+published MIC values. The intravenous and oral groups were different birds
+and were analysed separately: every bird was fitted on its own with a
+two-compartment model in Phoenix 7.0, and Table 1 reports the mean and SD of
+the eight individual estimates in each group. The two routes are therefore
+packaged as two models, `Martinez_2017_pefloxacin_chicken_iv` and
+`Martinez_2017_pefloxacin_chicken_oral`.
+
+# Population
+
+Eighteen healthy male Ross broilers, 40 days old and 2.5 kg each, were
+housed individually in Madrid, Spain. Eight received pefloxacin 10 mg/kg as
+an intravenous bolus into the right brachial vein, eight received 10 mg/kg
+by gavage into the crop after a 12 h fast, and two untreated birds supplied
+blank plasma for the assay validation. Plasma was drawn through a cannula in
+the left brachial vein at 0.16, 0.33, 0.5, 1, 2, 4, 6, 8, 12 and 24 h, and
+pefloxacin and norfloxacin were measured by HPLC with fluorescence detection
+(LOQ 0.02 and 0.03 ug/mL). Source: Methods 'Animals', 'Experimental Design'
+and 'Analytical Method and Validation'.
+
+```{r population}
+str(readModelDb("Martinez_2017_pefloxacin_chicken_iv")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| IV curve `C = A1 exp(-alpha t) + A2 exp(-beta t)` | n/a | Methods 'Data Analysis', IV equation |
+| Oral curve `C = A1 exp(-alpha t) + A2 exp(-beta t) - A3 exp(-Ka t)` | n/a | Methods 'Data Analysis', oral equation |
+| IV `A1`, `A2`, `alpha`, `beta` | 14.77, 2.69 ug/mL; 0.70, 0.082 1/h | Table 1, IV column |
+| IV `lvc` | log(0.57274) L/kg | Derived: Dose / (A1 + A2) |
+| IV `lcl` | log(0.18551) L/h/kg | Derived: K10 x Vc (Table 1 'CL' = 0.19) |
+| IV `lvp` | log(0.90779) L/kg | Derived: Q / K21 |
+| IV `lq` | log(0.16087) L/h/kg | Derived: K12 x Vc |
+| Oral `A1`, `A2`, `A3`, `alpha`, `beta`, `Ka` | 16.33, 1.27, 18.40 ug/mL; 0.43, 0.054, 0.80 1/h | Table 1, Oral column |
+| Oral `lka` | log(0.80) 1/h | Table 1, Oral 'Ka' |
+| Oral `lvc` | log(1.14458) L/kg (Vc/F) | Derived from A1, A2, alpha, beta, Ka |
+| Oral `lcl` | log(0.25320) L/h/kg (CL/F) | Derived: K10 x Vc/F |
+| Oral `lvp` | log(1.72091) L/kg (Vp/F) | Derived: (Q/F) / K21 |
+| Oral `lq` | log(0.18064) L/h/kg (Q/F) | Derived: K12 x Vc/F |
+| `propSd` (both) | fixed(0) | Not reported |
+| Dose 10 mg/kg, IV bolus or oral gavage into the crop | 10 mg/kg | Methods 'Experimental Design' |
+| Mean observed profiles (validation target) | n/a | Figure 2; Results text (oral 0.24, 0.84, 1.15, 0.81 ug/mL at 10 min, 20 min, 8 h, 12 h) |
+| Bioavailability F (validation target) | 70% | Table 1, Oral 'F (%)'; Methods F = AUCoral / mean AUCIV |
+
+# Deriving the packaged parameters from Table 1
+
+Table 1 gives, for each route, the mean of the individual fitted
+macro-constants (A1, A2, A3, alpha, beta, Ka) and the mean of the
+individual microconstants computed from them (K10, K12, K21). The
+macro-constants define the published mean curves, so the packaged
+parameters are derived from them with the standard identities and the
+printed microconstants are used as the independent check. The chunk below
+re-derives every structural parameter and asserts that the packaged
+`ini()` values are those numbers.
+
+```{r derive}
+dose <- 10 # mg/kg
+
+# Intravenous: C = A1 exp(-alpha t) + A2 exp(-beta t)
+iv_tab <- c(A1 = 14.77, A2 = 2.69, alpha = 0.70, beta = 0.082)
+iv <- with(as.list(iv_tab), {
+  vc <- dose / (A1 + A2)
+  k21 <- (A1 * beta + A2 * alpha) / (A1 + A2)
+  k10 <- alpha * beta / k21
+  k12 <- alpha + beta - k21 - k10
+  c(vc = vc, k10 = k10, k12 = k12, k21 = k21,
+    cl = k10 * vc, q = k12 * vc, vp = k12 * vc / k21)
+})
+
+# Oral: C = A1 exp(-alpha t) + A2 exp(-beta t) - A3 exp(-Ka t). For a
+# lag-free two-compartment oral model the ratio A1/A2 fixes K21.
+po_tab <- c(A1 = 16.33, A2 = 1.27, A3 = 18.40, alpha = 0.43, beta = 0.054, ka = 0.80)
+po <- with(as.list(po_tab), {
+  ratio_gap <- function(k21) {
+    (alpha - k21) * (ka - beta) / ((k21 - beta) * (ka - alpha)) - A1 / A2
+  }
+  k21 <- uniroot(ratio_gap, c(beta + 1e-9, alpha - 1e-9), tol = 1e-12)$root
+  k10 <- alpha * beta / k21
+  k12 <- alpha + beta - k21 - k10
+  vc <- ka * dose * (k21 - alpha) / (A1 * (ka - alpha) * (beta - alpha))
+  c(vc = vc, k10 = k10, k12 = k12, k21 = k21,
+    cl = k10 * vc, q = k12 * vc, vp = k12 * vc / k21, ka = ka)
+})
+
+mod_iv <- readModelDb("Martinez_2017_pefloxacin_chicken_iv")
+mod_po <- readModelDb("Martinez_2017_pefloxacin_chicken_oral")
+th_iv <- with(rxode2::rxode(mod_iv)$iniDf, setNames(est, name))
+th_po <- with(rxode2::rxode(mod_po)$iniDf, setNames(est, name))
+
+packaged <- function(th) exp(th[c("lvc", "lcl", "lvp", "lq")])
+stopifnot(
+  max(abs(packaged(th_iv) / iv[c("vc", "cl", "vp", "q")] - 1)) < 1e-4,
+  max(abs(packaged(th_po) / po[c("vc", "cl", "vp", "q")] - 1)) < 1e-4,
+  abs(exp(th_po[["lka"]]) - 0.80) < 1e-12
+)
+
+micro <- tibble::tibble(
+  Route = rep(c("IV", "Oral"), each = 3),
+  Constant = rep(c("K10 (1/h)", "K12 (1/h)", "K21 (1/h)"), 2),
+  derived = round(c(iv[c("k10", "k12", "k21")], po[c("k10", "k12", "k21")]), 4),
+  table1 = c(0.32, 0.28, 0.18, 0.21, 0.16, 0.10)
+)
+micro |>
+  dplyr::rename("Derived from macro-constants" = derived, "Table 1 mean" = table1) |>
+  knitr::kable(caption = "Microconstants derived from the Table 1 mean macro-constants vs. the Table 1 mean microconstants.")
+
+# Every derived microconstant rounds to within 0.011 of the printed two-
+# decimal mean; a mis-transcribed alpha, beta or A coefficient moves them by
+# far more.
+stopifnot(max(abs(micro$derived - micro$table1)) < 0.012)
+```
+
+# Secondary parameters against Table 1
+
+The packaged models are deterministic (no between-bird variability), so
+their secondary parameters follow in closed form. Table 1 reports means of
+individual estimates, which need not be mutually consistent, so agreement
+within a few percent is the expectation.
+
+```{r secondary}
+two_cmt <- function(p, ka = NULL) {
+  s <- p[["k10"]] + p[["k12"]] + p[["k21"]]
+  disc <- sqrt(s^2 - 4 * p[["k10"]] * p[["k21"]])
+  alpha <- (s + disc) / 2
+  beta <- (s - disc) / 2
+  c(
+    alpha = alpha, beta = beta,
+    half_alpha = log(2) / alpha, half_beta = log(2) / beta,
+    auc = dose / p[["cl"]], cl = p[["cl"]],
+    vss = p[["vc"]] + p[["vp"]],
+    vz = p[["cl"]] / beta,
+    mrt = (p[["vc"]] + p[["vp"]]) / p[["cl"]] + if (is.null(ka)) 0 else 1 / ka
+  )
+}
+sec_iv <- two_cmt(iv)
+sec_po <- two_cmt(po, ka = po[["ka"]])
+
+sec_tab <- dplyr::bind_rows(
+  tibble::tibble(
+    Route = "IV",
+    Parameter = c("t1/2 alpha (h)", "t1/2 beta (h)", "AUC (mg*h/L)", "CL (L/h/kg)",
+                  "Vss (L/kg)", "Vd(area) (L/kg)", "MRT (h)"),
+    model = sec_iv[c("half_alpha", "half_beta", "auc", "cl", "vss", "vz", "mrt")],
+    table1 = c(1.00, 8.44, 53.56, 0.19, 1.54, 2.36, 7.94)
+  ),
+  tibble::tibble(
+    Route = "Oral",
+    Parameter = c("t1/2 alpha (h)", "t1/2 beta (h)", "AUC (mg*h/L)", "MRT (h)"),
+    model = sec_po[c("half_alpha", "half_beta", "auc", "mrt")],
+    table1 = c(1.68, 13.18, 37.71, 13.57)
+  )
+) |>
+  dplyr::mutate(model = signif(model, 4), pct_diff = round(100 * (model / table1 - 1), 1))
+
+sec_tab |>
+  dplyr::rename("Packaged model" = model, "Table 1 mean" = table1, "Difference (%)" = pct_diff) |>
+  knitr::kable(caption = "Secondary parameters of the packaged models vs. the Table 1 means of eight individual fits per route.")
+
+# alpha and beta are reproduced exactly by construction, so only the half-
+# lives of the mean rate constants differ from the mean half-lives; the
+# exposure rows (AUC, CL, MRT) agree within the stated bounds.
+stopifnot(
+  abs(sec_iv[["alpha"]] - 0.70) < 1e-6, abs(sec_iv[["beta"]] - 0.082) < 1e-6,
+  abs(sec_po[["alpha"]] - 0.43) < 1e-6, abs(sec_po[["beta"]] - 0.054) < 1e-6,
+  abs(sec_iv[["auc"]] / 53.56 - 1) < 0.02,
+  abs(sec_iv[["mrt"]] / 7.94 - 1) < 0.02,
+  abs(sec_iv[["vss"]] / 1.54 - 1) < 0.05,
+  abs(sec_po[["auc"]] / 37.71 - 1) < 0.06,
+  abs(sec_po[["mrt"]] / 13.57 - 1) < 0.10
+)
+```
+
+The intravenous model reproduces Table 1 closely: AUC and MRT within 1%,
+clearance within 3% of the two-decimal 0.19 L/h/kg, and Vss 4% below the
+mean individual Vss. The mean half-lives (1.00 and 8.44 h) are means of
+individual half-lives and sit slightly away from the half-lives of the mean
+rate constants (0.99 and 8.45 h).
+
+The oral model's AUC is 5% above the Table 1 mean because the mean A3
+(18.40 ug/mL) is larger than mean A1 + mean A2 (17.60 ug/mL); a lag-free
+two-compartment model forces A3 = A1 + A2, and the packaged model keeps A1,
+A2 and the three rate constants exactly.
+
+# Oral bioavailability
+
+The authors computed F as each oral bird's AUC divided by the mean IV AUC.
+The same ratio between the two packaged models gives:
+
+```{r bioavailability}
+f_model <- sec_po[["auc"]] / sec_iv[["auc"]]
+f_model
+# Table 1: F = 70 +/- 2%. The model ratio is 73%; the 3-point gap is the
+# 5% AUC excess of the oral model described above.
+stopifnot(abs(f_model - 0.70) < 0.05)
+```
+
+# Replicate Figure 2
+
+Figure 2 shows the mean (SD) plasma concentrations of pefloxacin (squares)
+and norfloxacin (triangles) after the IV (panel A) and oral (panel B) dose.
+The pefloxacin means were digitised by the maintainers from the published
+figure. The 0.16 h and 0.33 h IV points are hidden under the error bars of
+the neighbouring markers and could not be read. The digitised oral values
+at 10 min, 20 min, 8 h and 12 h agree with those quoted in the Results text
+(0.24, 0.84, 1.15 and 0.81 ug/mL) to within 0.01 ug/mL. Solid lines are the
+packaged typical-value profiles; dashed lines are the Methods equations
+evaluated at the Table 1 mean coefficients (for the IV route the two
+coincide).
+
+```{r figure-2, fig.width = 7, fig.height = 4.5}
+fig2 <- tibble::tribble(
+  ~route, ~time, ~conc,
+  "IV", 0.5, 12.4,
+  "IV", 1, 10.17,
+  "IV", 2, 6.11,
+  "IV", 4, 2.70,
+  "IV", 6, 1.77,
+  "IV", 8, 1.47,
+  "IV", 12, 1.11,
+  "IV", 24, 0.38,
+  "Oral", 0.16, 0.240,
+  "Oral", 0.33, 0.840,
+  "Oral", 0.5, 2.17,
+  "Oral", 1, 3.30,
+  "Oral", 2, 4.55,
+  "Oral", 4, 3.55,
+  "Oral", 6, 1.90,
+  "Oral", 8, 1.157,
+  "Oral", 12, 0.815,
+  "Oral", 24, 0.361
+)
+
+t_grid <- sort(unique(c(seq(0, 2, by = 0.01), seq(2, 48, by = 0.05), fig2$time)))
+ev_iv <- rxode2::et(amt = dose, cmt = "central") |> rxode2::et(t_grid, cmt = "central")
+ev_po <- rxode2::et(amt = dose, cmt = "depot") |> rxode2::et(t_grid, cmt = "central")
+sim_iv <- rxode2::rxSolve(mod_iv, events = ev_iv, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::mutate(route = "IV")
+sim_po <- rxode2::rxSolve(mod_po, events = ev_po, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::mutate(route = "Oral")
+sim <- dplyr::bind_rows(sim_iv, sim_po) |> dplyr::select(route, time, Cc)
+
+published_curve <- dplyr::bind_rows(
+  tibble::tibble(route = "IV", time = t_grid) |>
+    dplyr::mutate(conc = with(as.list(iv_tab), A1 * exp(-alpha * time) + A2 * exp(-beta * time))),
+  tibble::tibble(route = "Oral", time = t_grid) |>
+    dplyr::mutate(conc = with(as.list(po_tab),
+                              A1 * exp(-alpha * time) + A2 * exp(-beta * time) - A3 * exp(-ka * time)))
+) |>
+  dplyr::filter(conc > 0)
+
+# Plotting window only (log axis); the PKNCA input below keeps every row.
+sim_plot <- sim[sim$time <= 24 & sim$Cc > 0, ]
+ggplot() +
+  geom_line(data = sim_plot, aes(time, Cc), colour = "steelblue") +
+  geom_line(data = dplyr::filter(published_curve, time <= 24), aes(time, conc),
+            colour = "grey40", linetype = "dashed") +
+  geom_point(data = fig2, aes(time, conc)) +
+  facet_wrap(~route) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)", y = "Pefloxacin plasma concentration (ug/mL)",
+    caption = "Replicates Figure 2 of Martinez 2017 (points: digitised means; solid: packaged model; dashed: Table 1 mean equation)."
+  )
+
+# The packaged IV solve is the Methods IV equation at the Table 1 means. The
+# packaged parameters are stored to five significant figures, which limits
+# the agreement to about 5e-5 (measured); any transcription error in A1, A2,
+# alpha or beta moves it by percent.
+iv_check <- dplyr::inner_join(sim_iv, dplyr::filter(published_curve, route == "IV"), by = c("time", "route"))
+iv_max_rel <- max(abs(iv_check$Cc / iv_check$conc - 1))
+iv_max_rel
+stopifnot(iv_max_rel < 1e-3)
+
+fig2_cmp <- dplyr::inner_join(fig2, sim, by = c("route", "time")) |>
+  dplyr::mutate(pct_diff = 100 * (Cc / conc - 1))
+stopifnot(nrow(fig2_cmp) == nrow(fig2))
+
+fig2_cmp |>
+  dplyr::mutate(Cc = signif(Cc, 3), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    "Route" = route, "Time (h)" = time, "Digitised mean (ug/mL)" = conc,
+    "Typical prediction (ug/mL)" = Cc, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Typical-value prediction vs. the digitised Figure 2 means.")
+
+fig2_iv <- dplyr::filter(fig2_cmp, route == "IV")
+fig2_po_late <- dplyr::filter(fig2_cmp, route == "Oral", time >= 1)
+stopifnot(
+  abs(median(fig2_iv$pct_diff)) < 10,
+  max(abs(fig2_iv$pct_diff)) < 15,
+  abs(median(fig2_po_late$pct_diff)) < 10,
+  max(abs(fig2_po_late$pct_diff)) < 20
+)
+```
+
+The IV model is within 10% of every readable mean. The oral model is within
+15% of the means from 2 h onwards, 19-20% high at 0.5 and 1 h, and rises
+much faster than the data before that: at 10 and 20 min it predicts about 1.0 and 1.9 ug/mL against
+observed means of 0.24 and 0.84 ug/mL. The Table 1 oral equation has the
+same shape (dashed line), because a lag-free first-order absorption with
+Ka = 0.80 1/h cannot produce the slow start; the published mean A3 being
+larger than A1 + A2 is consistent with some birds having a short delay that
+the reported equation does not carry.
+
+# PKNCA validation
+
+NCA of the typical-value profiles on the fine simulation grid to 48 h.
+Clearance and volume rows use the IV dose; for the oral route the PKNCA
+clearance is the apparent CL/F, so only Cmax, Tmax, AUC and half-life are
+compared there.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L, treatment = ifelse(route == "IV", "10 mg/kg IV", "10 mg/kg oral"))
+
+dose_df <- data.frame(
+  id = 1L, treatment = c("10 mg/kg IV", "10 mg/kg oral"), time = 0, amt = dose,
+  route = c("intravascular", "extravascular")
+)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "route")
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE,
+  cl.obs = TRUE, vss.obs = TRUE, mrt.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~aucinf.obs, ~half.life, ~cl.obs, ~vss.obs, ~mrt.obs,
+  "10 mg/kg IV", NA, NA, 53.56, 8.44, 0.19, 1.54, 7.94,
+  "10 mg/kg oral", 4.02, 2.01, 37.71, 13.18, NA, NA, 13.57
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ug/mL", tmax = "h", aucinf.obs = "mg*h/L", half.life = "h",
+    cl.obs = "L/h/kg", vss.obs = "L/kg", mrt.obs = "h"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "NCA of the typical-value profiles vs. Table 1 (means of eight individual fits per route). * differs from reference by >20%."
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_iv <- dplyr::filter(nca_wide, treatment == "10 mg/kg IV")
+nca_po <- dplyr::filter(nca_wide, treatment == "10 mg/kg oral")
+
+# Deterministic self-consistency: NCA of the solved profiles must recover the
+# closed-form AUC and terminal half-life (48 h leaves about 2% of the IV AUC
+# and 8% of the oral AUC to extrapolation).
+stopifnot(
+  abs(nca_iv$aucinf.obs / sec_iv[["auc"]] - 1) < 0.01,
+  abs(nca_po$aucinf.obs / sec_po[["auc"]] - 1) < 0.01,
+  abs(nca_iv$half.life / sec_iv[["half_beta"]] - 1) < 0.02,
+  abs(nca_po$half.life / sec_po[["half_beta"]] - 1) < 0.02,
+  abs(nca_po$cmax / 4.02 - 1) < 0.15,
+  abs(nca_po$tmax - 2.01) < 0.3
+)
+```
+
+The oral Cmax of the typical profile (about 4.5 ug/mL at 1.8 h) is 12%
+above the Table 1 mean Cmax of 4.02 ug/mL. Table 1 reports the mean of the
+individual observed Cmax values, yet Figure 2 shows a mean concentration of
+about 4.5 ug/mL at 2 h; a mean of individual maxima cannot be smaller than
+the mean concentration at any single time, so the printed Cmax and the
+plotted means are not mutually consistent. The packaged model agrees with
+the Figure 2 mean at 2 h within 1%.
+
+# Norfloxacin (N-demethyl pefloxacin)
+
+Table 2 reports half-lives, microconstants, AUC, MRT, Cmax and Tmax for
+norfloxacin after both routes, but no model links norfloxacin to
+pefloxacin. The metabolite curves were described with the same exponential
+equations as if norfloxacin itself had been dosed (after the IV dose the
+fitted curve starts at its maximum at time zero), and no formation fraction,
+metabolite volume or metabolite coefficient was reported. The Table 2
+microconstants are therefore not the disposition of norfloxacin; they
+largely track the pefloxacin curve that forms it (IV terminal half-life
+8.02 h for norfloxacin vs 8.44 h for pefloxacin). Coupling them to the
+pefloxacin model would count the pefloxacin disposition twice: the
+metabolite MRT would become the sum of both MRTs (about 15.5 h) instead of
+the reported 7.54 h. No norfloxacin model is packaged. The paper's summary
+statement is that norfloxacin concentrations were about 5% of those of
+pefloxacin (Table 2 AUC / Table 1 AUC: 2.70 / 53.56 = 5.0% after IV and
+1.93 / 37.71 = 5.1% after oral dosing).
+
+# Assumptions and deviations
+
+- **Two-stage source, not a population fit.** Table 1 reports the mean and
+  SD of eight individual Phoenix fits per route. No population typical
+  values, between-bird variances or residual-error magnitude exist; each
+  route is packaged as a fixed-parameter typical bird with no random
+  effects and the proportional residual SD fixed at 0 (the weighting of the
+  individual fits is not stated). The Table 1 SDs describe the spread of
+  eight individual estimates and are not encoded as between-bird variances.
+- **Parameters derived from the macro-constants.** Volumes and clearances
+  are not printed in Table 1 except Vss, Vd(area) and CL. The packaged
+  parameters are derived from the mean macro-constants (A1, A2, alpha, beta
+  and, for the oral route, Ka), which reproduce the published mean curve
+  and the printed mean microconstants. The IV model reproduces the Methods
+  IV equation at the Table 1 means exactly.
+- **Oral A3.** A lag-free two-compartment oral model requires
+  A3 = A1 + A2. The Table 1 means give A3 = 18.40 against
+  A1 + A2 = 17.60 ug/mL; the packaged oral model keeps A1, A2 and the rate
+  constants and so implies A3 = 17.60. This puts the oral AUC 5% above the
+  Table 1 mean and the model's F (oral AUC / IV AUC) at 73% against the
+  published 70%.
+- **No absorption lag.** The Methods oral equation has no lag time and none
+  is reported, so none is packaged, although the oral model overpredicts
+  the first two samples (10 and 20 min).
+- **Route-specific disposition.** The oral fit has a slower terminal phase
+  than the IV fit (half-life 13.18 vs 8.44 h, P < 0.001), which the authors
+  attribute to continued absorption, possibly enterohepatic recycling. The
+  two routes are packaged as the authors fitted them, so the oral model's
+  apparent disposition (Vc/F, CL/F, Vp/F, Q/F) is not the IV disposition
+  divided by F. The oral model carries no bioavailability term; the full
+  dose enters the depot.
+- **Per-kg parameterisation.** All volumes and clearances are per kg body
+  weight as published, so doses are entered in mg/kg. There is no
+  body-weight covariate; every bird weighed 2.5 kg.
+- **Norfloxacin not packaged.** See the section above.
+- **Figure 2 digitisation.** The pefloxacin means were digitised from the
+  published figure; the 0.16 h and 0.33 h IV means could not be read.
+- **Errata.** No correction notice for this article was found in Europe PMC
+  (checked 2026-12-25).
