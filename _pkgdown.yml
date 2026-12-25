@@ -8594,6 +8594,8 @@ navbar:
         href: articles/Gallo_2021_remdesivir_pbpk.html
       - text: "Remifentanil (Choi 2011)"
         href: articles/Choi_2011_remifentanil.html
+      - text: "Remifentanil (Park 2018)"
+        href: articles/Park_2018_remifentanil.html
       - text: "Remifentanil (Traynard 2020)"
         href: articles/Traynard_2020_remifentanil.html
       - text: "Remifentanil (Yang 2017)"
@@ -13876,6 +13878,7 @@ articles:
   - articles/Park_2001_ketoprofen
   - articles/Park_2014_SKL10406
   - articles/Park_2014_triflusal
+  - articles/Park_2018_remifentanil
   - articles/Park_2023_bevacizumab
   - articles/Park_2023_everolimus
   - articles/Park_2023_mycophenolic_acid

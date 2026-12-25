@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Park 2018 remifentanil probability of adequate sedation ([doi:10.17245/jdapm.2018.18.5.295](https://doi.org/10.17245/jdapm.2018.18.5.295)) -- ASA I-II adults undergoing maxillary plate removal under dexmedetomidine sedation.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

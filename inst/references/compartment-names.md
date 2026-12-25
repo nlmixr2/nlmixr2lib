@@ -3405,6 +3405,12 @@ One family in this section is validated by shape rather than by enumeration -- s
 - **Source aliases:** none.
 - **Example models:** `Shin_2014_sevoflurane.R`.
 
+### prob_sedation (**canonical probability-of-adequate-sedation output**)
+- **Type:** compartment
+- **Role:** Probability (0..1) that a patient reaches an adequate (procedural) sedation depth as defined by a sedation-scale threshold, in a static landmark exposure-response sigmoid Emax (logistic) model of a scalar effect-site or plasma concentration. Unlike `prob_roc` (probability of *recovery* of consciousness, which *decreases* with anesthetic exposure), `prob_sedation` *increases* with the sedative/analgesic concentration: deeper sedation is the modelled event, so `prob_sedation = Ce^gamma / (Ce50^gamma + Ce^gamma)`. The sedation-scale threshold that defines "adequate" is model-specific and is documented in each model's `population`/`description` (e.g. a Modified Observer's Assessment of Alertness/Sedation, MOAA/S, score of 3 -- "responds only after mild prodding or shaking"). A probability, not a measured sedation score; carries a placeholder additive residual because the source likelihood is Bernoulli. Accepted as an observation variable only, never as a compartment (no ODE state).
+- **Source aliases:** none.
+- **Example models:** `Park_2018_remifentanil.R` (remifentanil effect-site concentration drives the probability of reaching MOAA/S = 3 during maxillary plate removal under dexmedetomidine sedation; `CEFFECT` is the PD driver, `Ce50` = 1.28 ng/mL and the Hill steepness `gamma` = 4.3723 is back-solved from the reported Ce50 and Ce95 quantiles; 18 ASA I-II adults, naive-pooled NONMEM Bernoulli likelihood).
+
 ### prob_acr20 (**canonical longitudinal ACR20 responder probability output**)
 - **Type:** compartment
 - **Role:** Probability (0..1) that a rheumatoid arthritis patient meets the American College of Rheumatology 20% improvement criteria (ACR20) at a given visit, in a longitudinal (time-dependent) logistic exposure-response model. Unlike the landmark `prob_<endpoint>` outputs it varies with study day and, in Markov form, with the previous visit's response.
