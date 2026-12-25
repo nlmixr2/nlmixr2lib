@@ -867,7 +867,7 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Source aliases:**
   - `TP` -- source spelling in `Koomen_2020_dapagliflozin_gti.R`, `Koomen_2020_dapagliflozin_uti.R`; no value transformation.
 - **Example models:** `Koomen_2020_dapagliflozin_gti.R`, `Koomen_2020_dapagliflozin_uti.R`.
-- **Notes:** paste(
+- **Notes:** The source NONMEM code integrates the hazard on T - TP, where TP is reset to 0 for each new subject (IF(NEWIND.NE.2) TP = 0) and moves to the event time after each event. Supply it as a step function of time (constant between events, last observation carried forward); for a forward simulation without simulated events, set it to 0 so the hazard runs on time since study start.
 
 ### DRINK_OGTT (**canonical for oral-glucose-tolerance-test-only drink indicator**)
 - **Description:** Binary indicator that the postprandial test drink is glucose-only (oral glucose tolerance test, OGTT). 1 = the drink is glucose-only with no fat content (e.g., 25 / 75 / 125 g OGTT); 0 = otherwise (water, or any drink containing fat). Per-occasion (per-test-drink-administration) covariate -- a single subject in a crossover challenge protocol receives different drink types across occasions, so the indicator varies per dose-record rather than per subject.
@@ -1028,8 +1028,8 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Example models:** `Allegaert_2015_paracetamol.R`, `Csajka_2005_ephedrine_caffeine.R`, `Angeli_2016_iron_hepcidin.R` (multiplicative effect on iron elimination `kout_iron`; women on oral contraception have ~18% lower iron elimination, consistent with the paper's narrative that contraception limits menstrual blood loss; `e_conmed_birthcontrol_kout_iron = -0.20`), `Scholl_2018_egc.R` (multiplies the apparent central volume of epigallocatechin by 0.450, i.e. -55 percent; Scholl 2018 Table 3 `CONCEP` and Table 5).
 - **Notes:** Specific scope because the canonical encoding pools all oral contraceptive types (combined / progestin-only) into a single binary; future models that need to distinguish formulations should register a finer-grained canonical (e.g., `CONMED_BIRTHCONTROL_COMBINED`, `CONMED_BIRTHCONTROL_PROGESTIN`). The full-word canonical name was chosen over a shorter `BC_USE` form for clarity in source traces.
 
-### CONMED_XI_DISCRETE (**canonical for paste(**)
-- **Description:** paste(
+### CONMED_XI_DISCRETE (**canonical for per-arm latent-scale treatment effect of a discrete-effect regimen**)
+- **Description:** Per-arm latent-scale discrete-treatment effect xi passed directly for discrete-effect regimens (Goteti 2024 Table 4); 0 for placebo + SoC arms and for arms whose drug is covered by a continuous-Emax dose-response above.
 - **Units:** (unitless)
 - **Type:** continuous
 - **Scope:** specific
@@ -1037,7 +1037,7 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Source aliases:**
   - `xi_delta_d (Goteti 2024 Table 4 discrete-effect column)` -- source spelling in `Goteti_2024_SLE_mbma.R`; no value transformation.
 - **Example models:** `Goteti_2024_SLE_mbma.R`.
-- **Notes:** paste(
+- **Notes:** MBMA study-arm-level covariate documenting the arm's discrete-effect xi value. The paper fit per-regimen additive effects on the latent-scale (1 + xi) multiplier for 24 drug- dose-regimen combinations that did not have three-plus doses at the same route and frequency (Goteti 2024 Table 4). Users reproduce a specific arm by passing that arm's tabulated xi value here. Lookup table (Goteti 2024 Table 4; values are posterior means): ALX-0061 150 mg s.c. q2w: -0.148 ALX-0061 150 mg s.c. q4w: -0.11 ALX-0061 225 mg s.c. q2w: -0.0935 ALX-0061 75 mg s.c. q4w: +0.269 Atacicept 150 mg s.c. q.w.: +0.00109 Atacicept 75 mg s.c. q.w.: -0.0347 Baricitinib 2 mg oral q.d.: +0.131 Baricitinib 4 mg oral q.d.: +0.24 Belimumab 200 mg s.c. q.w.: +0.16 Epratuzumab 600 mg i.v. q.w.: +0.324 Evobrutinib 25 mg oral q.d.: +0.352 Evobrutinib 50 mg oral b.i.d.: +0.213 Evobrutinib 75 mg oral q.d.: +0.314 Fenebrutinib 150 mg oral q.d.: +0.0978 Fenebrutinib 200 mg oral b.i.d.: +0.00941 IPP-201101 200 mcg s.c. q4w: +0.134 Lulizumab pegol 12.5 mg s.c. q.w.: +0.206 Lupuzor 200 mg s.c. q2w: +0.12 Lupuzor 200 mg s.c. q4w: +0.205 (Table 4 prints 201 mg; the source Table 1 uses 200 mg - Lupuzor is dosed at 200 mg. Treat 201 as a Table 4 typo.) PF-04236921 10 mg s.c. q8wx3: +0.351 PF-04236921 50 mg s.c. q8wx3: -0.101 Tabalumab 120 mg s.c. q2w: +0.0699 Tabalumab 120 mg s.c. q4w: +0.0886 Ustekinumab 6 mg/kg i.v. once + 90 mg s.c. q8w: -0.182 Placebo + SoC arms and continuous-Emax arms pass CONMED_XI_DISCRETE = 0. Units: latent-scale relative delta multiplier. Reference: 0 (placebo + standard of care).
 
 ### CONMED_TDF (**canonical for concomitant tenofovir disoproxil fumarate indicator**)
 - **Description:** Concomitant tenofovir disoproxil fumarate (TDF) indicator
@@ -1050,8 +1050,8 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Example models:** `Foissac_2011_atazanavir.R`.
 - **Notes:** 1 = subject receives concomitant TDF (typically 300 mg q.d.) as part of the NRTI backbone of the antiretroviral regimen; 0 = no TDF. 21 of the 39 ATV/r-treated children also received TDF (Foissac 2011 Results, Demographic data). TDF increases ATV/r apparent oral clearance by 25%: CL/F = exp(lcl) * (1 + e_tdf_cl * CONMED_TDF) * (WT/70)^0.75. With TDF (and RTV), CL/F is multiplied by 1.25 (giving 8.9 L/h at 70 kg per Table 2 footnote).
 
-### CONMED_SIVRHMABS (**canonical for paste(**)
-- **Description:** paste(
+### CONMED_SIVRHMABS (**canonical for coadministration of the four-antibody SIV Env rhesus IgG1 monoclonal antibody cocktail at the start of antiretroviral therapy**)
+- **Description:** Indicator for coadministration of the four-antibody SIV Env rhesus IgG1 monoclonal antibody cocktail (ITS09.01-LS, ITS102.01-LS, ITS103.01-LS, ITS113.01-LS; 20 mg/kg SC each) at ART initiation: 1 = received SIV RhmAbs, 0 = ART only.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
@@ -1059,7 +1059,7 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Source aliases:**
   - `RhmAbs (i_RhmAbs,j in Eq. 2)` -- source spelling in `Farinre_2025_siv_viralDecay_monkey.R`; no value transformation.
 - **Example models:** `Farinre_2025_siv_viralDecay_monkey.R`.
-- **Notes:** paste(
+- **Notes:** Time-fixed per subject. Additive effect on first-phase decay rate b1 (+0.65 /day, p < 0.001); no statistically significant effect on second-phase decay rate b2 (p > 0.05, excluded in stepwise covariate modeling). Active in both the ART + SIV RhmAbs arm (n = 7) and the ART + SIV RhmAbs + N-803 arm (n = 5).
 
 ### CONMED_SILYMARIN (**canonical for concomitant silymarin co-therapy at the PK observation**)
 - **Description:** Concomitant silymarin (milk thistle, Silybum marianum) co-therapy at the PK observation.
@@ -1072,8 +1072,8 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Example models:** `Jiao_2009_sirolimus.R`.
 - **Notes:** 1 = subject is receiving silymarin co-therapy at the PK record, 0 = no concomitant silymarin. In Jiao 2009 silymarin was prescribed in patients with abnormal liver-function indices (all 15 silymarin-treated subjects had elevated ALT), so the modelled effect reflects combined hepatic impairment + silymarin CYP3A4 / P-gp inhibition. Multiplicative power-form effect on CL/F: cl_eff *= 0.65^CONMED_SILYMARIN, i.e. ~35% reduction in apparent sirolimus CL/F.
 
-### CONMED_NOGAPENDEKIN (**canonical for paste(**)
-- **Description:** paste(
+### CONMED_NOGAPENDEKIN (**canonical for coadministration of the IL-15 superagonist nogapendekin alfa inbakicept (N-803)**)
+- **Description:** Indicator for coadministration of the IL-15 superagonist N-803 (nogapendekin alfa inbakicept; 0.1 mg/kg SC single dose) at ART initiation: 1 = received N-803 (with ART + SIV RhmAbs), 0 = no N-803.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
@@ -1081,7 +1081,7 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Source aliases:**
   - `N803 (i_N803,j in Eq. 2)` -- source spelling in `Farinre_2025_siv_viralDecay_monkey.R`; no value transformation.
 - **Example models:** `Farinre_2025_siv_viralDecay_monkey.R`.
-- **Notes:** paste(
+- **Notes:** Time-fixed per subject. Additive shifts on both first-phase decay rate b1 (-0.79 /day, p < 0.001) and second-phase decay rate b2 (-0.031 /day, p = 0.001). In this study N-803 was only administered together with ART + SIV RhmAbs (Group 3, n = 5 modeled after 2 early euthanasias due to adverse events; S2 Table), so setting CONMED_NOGAPENDEKIN = 1 with CONMED_SIVRHMABS = 1 reproduces Group 3.
 
 ### CONMED_HARMALINE (**canonical for concomitant harmaline coadministration indicator**)
 - **Description:** Concomitant harmaline coadministration indicator; 1 = 5-MeO-DMT given to a harmaline-pretreated animal, 0 = 5-MeO-DMT given alone or after vehicle
@@ -1114,7 +1114,7 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Source aliases:**
   - `INH` -- source spelling in `Pettersen_2009_pantoprazole.R`; no value transformation.
 - **Example models:** `Pettersen_2009_pantoprazole.R`.
-- **Notes:** paste(
+- **Notes:** Pettersen 2009 pools fluconazole, voriconazole, and isoniazid into the inhibitor-positive group. 4 of 20 patients positive (all from cohort I); patient #4 received both fluconazole and the inducer rifampicin -- the inducer covariate was not retained in the final model (only 1 of 20 patients positive, no significant OFV change). Time-fixed indicator over the PK observation window; future models may treat it as time-varying when concomitant medication start / stop dates are resolved at the per-observation level.
 
 ### CONMED_CHARCOAL (**canonical for single-dose activated charcoal administered for gut decontamination**)
 - **Description:** Single-dose activated charcoal administered for gut decontamination
@@ -1136,7 +1136,7 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Source aliases:**
   - `supplemental therapy` -- source spelling in `Pillai_2004_ibandronate.R`; no value transformation.
 - **Example models:** `Pillai_2004_ibandronate.R`.
-- **Notes:** paste(
+- **Notes:** Per-subject baseline indicator. Drives the multiplicative covariate effect on KDE (the K-PD virtual-compartment elimination rate constant: 0.112 /day without supplements, 0.014 /day with supplements) AND gates the multiplicative VITD = 1 - VIT * (1 - exp(-KVIT * t)) suppression term so that VITD = 1 when CONMED_CAVITD = 0 (the term contributes no extra uCTX suppression) and adds up to a 31.4% additional uCTX suppression at long times when CONMED_CAVITD = 1. Paper studies MF4361 and MF4411 (Thiebaud et al. 1997; Delmas et al. 1996) used daily oral calcium + vitamin D supplementation; study MF9853 did not. Source label: 'supplemental therapy' (Pillai 2004 narrative + Table 4 legend).
 
 ### CONMED_AMOXCLAV (**canonical for concomitant amoxicillin-clavulanic acid coadministration indicator**)
 - **Description:** Concomitant amoxicillin-clavulanic acid coadministration indicator
@@ -1147,7 +1147,7 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Source aliases:**
   - `AMX` -- source spelling in `MarquesMinana_2010_vancomycin.R`; no value transformation.
 - **Example models:** `MarquesMinana_2010_vancomycin.R`.
-- **Notes:** paste(
+- **Notes:** Time-fixed per subject's vancomycin course. Marques-Minana 2010 Table 3 theta2 = 0.650: multiplicative deviation on CL when amoxicillin-clavulanic acid is coadministered (+65% CL vs no coadministration). Mechanistic rationale (Discussion): amoxicillin is a substrate of the renal peptide transporters hPepT1 / hPepT2 (Li et al. 2006); since vancomycin undergoes tubular reabsorption, amoxicillin may competitively inhibit that reabsorption and thereby increase vancomycin renal clearance. Population prevalence not tabulated in the paper (one of 21 co-administered drugs evaluated).
 
 ### CONMED_AMODIAQUINE (**canonical for coadministration of amodiaquine**)
 - **Description:** Coadministration of amodiaquine (triple ACT versus artemether-lumefantrine alone)
@@ -1156,7 +1156,7 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Scope:** specific
 - **Reference category:** n/a -- not stated by the model
 - **Example models:** `Ding_2026_lumefantrine.R`.
-- **Notes:** paste(
+- **Notes:** Screened as a binary drug-drug-interaction covariate on every PK parameter of lumefantrine and desbutyl-lumefantrine, and additionally assessed by a 500-bootstrap full covariate model, but NOT retained: Ding 2026 Results 3.1.3, 'Coadministration of amodiaquine did not affect the PK properties of lumefantrine. This was further confirmed by the full covariate model, which showed no significant DDI effect of amodiaquine on the main primary PK parameters of lumefantrine (Figure S9)', and the same for desbutyl-lumefantrine. The final model therefore has no amodiaquine term, and this single model serves both the artemether-lumefantrine and the artemether-lumefantrine-amodiaquine arms.
 
 ### CONMED_ESTROGEN (**canonical for estrogen-containing hormonal medication use indicator**)
 - **Description:** Binary indicator of concomitant estrogen-containing hormonal medication use for any indication (combined oral contraceptives or non-contraceptive estrogen-containing regimens such as in vitro fertilization, history of miscarriage, or preterm-labor protocols); `1` = taking an estrogen-containing hormonal medication, `0` = progestin-only hormonal medication or no hormonal medication. Time-varying across study occasions.
@@ -1234,7 +1234,7 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
   - `VWD type` -- source spelling in `Bukkems_2021_vwfFviii_humateP.R`, `Leebeek_2024_vonicogAlfa.R`, `Leebeek_2024_vonicogAlfa_bleed.R`; no value transformation.
   - `VWD type 3` -- source spelling in `Bukkems_2021_vwfFviii_humateP.R`, `Leebeek_2024_vonicogAlfa.R`, `Leebeek_2024_vonicogAlfa_bleed.R`; no value transformation.
 - **Example models:** `Bukkems_2021_vwfFviii_humateP.R`, `Leebeek_2024_vonicogAlfa.R`, `Leebeek_2024_vonicogAlfa_bleed.R`.
-- **Notes:** paste(
+- **Notes:** Multiplicative factors 0.18 on the VWF baseline and 0.34 on FVIII clearance (Table 2 footnote: '0.18^VWD type 3', '0.34^VWD type 3'). 6 of 118 patients (Table 1). Mutually exclusive with DIS_VON_WILLEBRAND_TYPE2.
 
 ### DIS_VON_WILLEBRAND_TYPE2 (**canonical for von Willebrand disease type 2 indicator**)
 - **Description:** von Willebrand disease type 2 (any subtype 2A, 2B, 2M or 2N) indicator (1 = type 2, 0 = type 1 or type 3)
@@ -1245,7 +1245,7 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Source aliases:**
   - `VWD type 2` -- source spelling in `Bukkems_2021_vwfFviii_humateP.R`; no value transformation.
 - **Example models:** `Bukkems_2021_vwfFviii_humateP.R`.
-- **Notes:** paste(
+- **Notes:** Multiplicative factors 0.39 on the VWF baseline and 0.44 on FVIII clearance (Table 2 footnote: '0.39^VWD type 2', '0.44^VWD type 2'). VWD type as diagnosed by the local centre. The paper does not split the type 2 subtypes in the covariate model; Table 1 lists 2A 32, 2B 9, 2M 11 and 2N 3 patients, all carried here as type 2. Mutually exclusive with DIS_VON_WILLEBRAND_TYPE3.
 
 ### DIS_SIRS (**canonical for systemic inflammatory response syndrome indicator**)
 - **Description:** Systemic inflammatory response syndrome (SIRS) indicator
@@ -1256,7 +1256,7 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Source aliases:**
   - `SIRS` -- source spelling in `Pettersen_2009_pantoprazole.R`; no value transformation.
 - **Example models:** `Pettersen_2009_pantoprazole.R`.
-- **Notes:** paste(
+- **Notes:** Pettersen 2009 follows the consensus paediatric SIRS criteria of the ACCP / SCCM (Bone 1992; reference 39 in the paper): >= 2 of (1) temperature > 38 C or < 36 C, (2) heart rate above the age-specific threshold, (3) respiratory rate or PaCO2 above age-specific threshold, (4) WBC > 12000 or < 4000 cells/mm3 or >= 10% bands. 7 of 20 patients met SIRS criteria at study entry. Treated as time-fixed at the start of the PK observation window; future use of this covariate over a time-varying ICU course should set DIS_SIRS on each day SIRS criteria are met.
 
 ### DIS_MF (**canonical for myelofibrosis disease-state indicator: 1 if myelofibrosis**)
 - **Description:** Myelofibrosis disease-state indicator: 1 if myelofibrosis (MF), 0 otherwise.
@@ -1283,8 +1283,8 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Example models:** `Angeli_2016_iron_hepcidin.R` (per-subject mean of the three most recent cycles' Higham scores; enters ksynH and koutH via power-law effects with exponents 0.66 and 0.83 respectively).
 - **Notes:** Specific scope because the Higham / PBAC score is a reproductive-health-specific instrument. Promote to general if a second menstrual-cycle or iron-status paper registers the same instrument. Distinct from generic blood-loss quantities reported in mL (which would warrant a separate `MENSTRUAL_BLOOD_LOSS_ML` canonical). The threshold for menorrhagia is 100 (Higham 1990 BJOG 97:734); the Angeli 2016 cohort had a mean of 96.6 with SD 60.5 (Table I), so most subjects sat near the menorrhagia threshold.
 
-### SCORE_PPI (**canonical for paste0(**)
-- **Description:** paste0(
+### SCORE_PPI (**canonical for prepulse inhibition of the acoustic startle response (%)**)
+- **Description:** Prepulse inhibition of the acoustic startle response (%), the rodent sensorimotor-gating measure used as the continuous disease-severity covariate for the schizophrenia phenotype.
 - **Units:** %
 - **Type:** continuous
 - **Scope:** specific
@@ -1292,7 +1292,7 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Source aliases:**
   - `PPI` -- source spelling in `Dias_2024_quetiapine_rat.R`; no value transformation.
 - **Example models:** `Dias_2024_quetiapine_rat.R`.
-- **Notes:** paste0(
+- **Notes:** Centred at PPImd = 33.4% and entered linearly on both the dopamine baseline (Eq 7) and the quetiapine effect slope (Eq 6). Group medians reported in Supplementary Material S1: 49.7% for naive animals and 23.6% for SPR. Higher PPI (less disease) gives a higher dopamine baseline and a larger drug effect. Sex and body weight were screened and not retained (p > 0.05). Reference: 33.4 (PPImd, the median PPI across the whole animal study population).
 
 ### SCORE_CTP (**canonical for child-Turcotte-Pugh numeric hepatic-function score**)
 - **Description:** Child-Turcotte-Pugh (CTP) numeric hepatic-function score (5-15 points)
@@ -1303,7 +1303,7 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Source aliases:**
   - `CTP` -- source spelling in `Esmaeili_2022_rivaroxaban.R`; no value transformation.
 - **Example models:** `Esmaeili_2022_rivaroxaban.R`.
-- **Notes:** paste(
+- **Notes:** Numeric Child-Turcotte-Pugh hepatic-function score (Methods 2.1, Table 1). Cohort median 5 (range 5-8; patients with cirrhosis were excluded); population weighted average used for normalization in Equation 3 is 5.7 (Section 3.3, p. 1287). Enters CL/F as (SCORE_CTP / 5.7)^e_score_ctp_cl.
 
 ### DLOSS (**canonical for menstrual-period duration**)
 - **Description:** Per-subject length of the menstrual period (days of menstrual bleeding) used as a time bound on the increased-elimination phase in joint iron / hepcidin turnover models. Time-fixed per subject within a single menstrual cycle (the Angeli 2016 use); set to the individual's observed menses length over the study cycle rather than estimated from the data.
@@ -1573,7 +1573,7 @@ Use these columns only in a genuine dyad model, i.e. one that carries maternal a
 - **Source aliases:**
   - `baseline MAP (covariate in the Emax model)` -- source spelling in `Hammer_2008_fenoldopam.R`; no value transformation.
 - **Example models:** `Hammer_2008_fenoldopam.R`.
-- **Notes:** paste(
+- **Notes:** Additive baseline anchor of the MAP Emax term (map = MAP_BL + emax * Cc/(ec50 + Cc)). Hammer 2008 reports that baseline MAP significantly enhanced the Emax model fit; the paper does not tabulate a typical baseline MAP, so downstream users supply each subject's own pre-treatment MAP. A target MAP floor of 50 mmHg (40 mmHg for neonates) was used during titration.
 
 ### BODYTEMP (**canonical for body temperature**)
 - **Description:** Subject body temperature (typically axillary or oral) at the relevant clinical observation. Captured at study admission in acute-infection PK studies (fever as a marker of acute illness severity); may be time-varying when serial temperature measurements are recorded across visits. Document baseline-vs-time-varying status in `covariateData[[BODYTEMP]]$notes` per model.
@@ -5454,8 +5454,8 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Example models:** `Strydom_2024_tbi223_mouse_dog.R`.
 - **Notes:** Selects the dose-level bioavailability (Appendix A Table 1A F25 / F100 / F250 / F500 mg/kg). Doses below 100 mg/kg take F25, below 250 take F100, below 500 take F250, and 500 or more take F500. Not used for intravenous doses into central.
 
-### DOSE_SIFALIMUMAB_MG (**canonical for paste(**)
-- **Description:** paste(
+### DOSE_SIFALIMUMAB_MG (**canonical for per-arm sifalimumab dose amount (mg IV q2w x 3 + q4w)**)
+- **Description:** Per-arm sifalimumab dose amount (mg IV q2w x 3 + q4w); 0 if the arm did not receive sifalimumab.
 - **Units:** mg
 - **Type:** continuous
 - **Scope:** specific
@@ -5463,7 +5463,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `Sifalimumab dose (Goteti 2024 Table 1 / Table 4)` -- source spelling in `Goteti_2024_SLE_mbma.R`; no value transformation.
 - **Example models:** `Goteti_2024_SLE_mbma.R`.
-- **Notes:** paste(
+- **Notes:** MBMA study-arm-level covariate. Continuous Emax dose-response for the sifalimumab i.v. q2wx3+q4w regimen across three doses (200, 600, 1200 mg; Goteti 2024 Table 1). Enters xi_ij via (Dose * Emax) / (Dose + ED50) with Emax_SIFA = 0.0131 and ED50_SIFA = 942 mg (Table 4). Effect size is small and the posterior interval crosses zero on Emax.
 
 ### DOSE_PYRAZINAMIDE_MGKG (**canonical for oral pyrazinamide dose of the treatment group in mg per kg body weight**)
 - **Description:** Oral pyrazinamide dose of the treatment group in mg per kg body weight; selects the dose-dependent bioavailability
@@ -5496,10 +5496,10 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `DOSE (dose-level arm)` -- source spelling in `Tang_2020_nintedanib_fvc.R`, `Tang_2020_nintedanib_fvcpp.R`; no value transformation.
 - **Example models:** `Tang_2020_nintedanib_fvc.R`, `Tang_2020_nintedanib_fvcpp.R`.
-- **Notes:** paste(
+- **Notes:** Selects the annual rate of change: 0 -> slope_placebo, 50 -> slope_dose50mg, 100 -> slope_dose100mg, 150 -> slope_dose150mg (Table S1 rows 'Slope for placebo' and 'Slope for nintedanib 50 / 100 / 150 mg bid'). ONLY these four values are valid: any other value matches none of the indicator terms and gives a slope of 0 plus the subject's eta. Table S1 does not say whether the analysis assigned the randomised or the current dose; the column may be time-varying (INPULSIS allowed a reduction from 150 to 100 mg for adverse events) because the state is integrated as an ODE.
 
-### DOSE_LULIZUMAB_SCQ2W_MG (**canonical for paste(**)
-- **Description:** paste(
+### DOSE_LULIZUMAB_SCQ2W_MG (**canonical for per-arm lulizumab pegol dose, subcutaneous every 2 weeks**)
+- **Description:** Per-arm lulizumab pegol dose amount for the s.c. q2w regimen (mg); 0 if the arm did not receive lulizumab pegol s.c. q2w. Do NOT use for the 12.5 mg s.c. q.w. lulizumab pegol arm (which uses a discrete effect via CONMED_XI_DISCRETE).
 - **Units:** mg
 - **Type:** continuous
 - **Scope:** specific
@@ -5507,7 +5507,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `Lulizumab pegol dose s.c. q2w (Goteti 2024 Table 1 / Table 4)` -- source spelling in `Goteti_2024_SLE_mbma.R`; no value transformation.
 - **Example models:** `Goteti_2024_SLE_mbma.R`.
-- **Notes:** paste(
+- **Notes:** MBMA study-arm-level covariate. Continuous Emax dose-response for the lulizumab pegol s.c. q2w regimen across three doses (1.25, 5, 12.5 mg; Goteti 2024 Table 1). Enters xi_ij via (Dose * Emax) / (Dose + ED50) with Emax_LULI = 0.165 and ED50_LULI = 9.47 mg (Table 4). The 12.5 mg s.c. q.w. lulizumab pegol regimen has its own discrete-effect value 0.206 (Table 4); pass that as CONMED_XI_DISCRETE.
 
 ### DOSE_LU177DOTATATE_GBQ (**canonical for administered [177Lu]Lu-DOTATATE radioactivity for the treatment cycle**)
 - **Description:** Administered [177Lu]Lu-DOTATATE radioactivity for the treatment cycle. Both cohorts received the same flat 7.4 GBq per cycle for 4 cycles 8 weeks apart.
@@ -5518,7 +5518,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `activity (GBq)` -- source spelling in `Sood_2026_lu177dotatate_dosimetry_adult.R`, `Sood_2026_lu177dotatate_dosimetry_pooled.R`; no value transformation.
 - **Example models:** `Sood_2026_lu177dotatate_dosimetry_adult.R`, `Sood_2026_lu177dotatate_dosimetry_pooled.R`.
-- **Notes:** paste(
+- **Notes:** Enters both organ regressions as the power term (DOSE_LU177DOTATATE_GBQ / 7.4)^exponent, with the 7.4 GBq label activity as the normalizing reference printed inside Eqs. 3 and 4. Used as a SURROGATE FOR EXPOSURE rather than as a dose amount: popPK-predicted AUC from time zero to infinity was available only for the 20 NETTER-1 patients and, for the kidney, did not correlate with dosimetry at all (R = -0.027, P = 0.91), whereas activity is recorded for all 47 adults including the 27 ERASMUS patients for whom no popPK exposure metric was ever derived. The paper's own simulations exercise the term over 1-8 GBq per cycle (Fig. 3), so that is the range over which the exponent is supported.
 
 ### DOSE_HARMALINE_MGKG (**canonical for administered harmaline dose level per kg body weight**)
 - **Description:** Administered harmaline dose level per kg body weight
@@ -5531,8 +5531,8 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Example models:** `Jiang_2016_harmaline_meodmt_mouse.R`.
 - **Notes:** Harmaline i.p. bioavailability rises with dose (Methods p.494: 34.6 / 74.2 / 90.3 percent at 2 / 5 / 15 mg/kg in wild-type mice and 36.8 / 68.8 / 80.1 percent in Tg-CYP2D6 mice). The model reproduces those six published values exactly at the three published dose levels and interpolates linearly between them; outside 2-15 mg/kg the nearest published value is held. Values at doses other than 2, 5 and 15 mg/kg are an encoding choice, not a published quantity - see the vignette Errata. Reference: n/a - used as a dose-group selector for the dose-dependent bioavailability, not as a normalized continuous term.
 
-### DOSE_EPRATUZUMAB_IVQ2W_MG (**canonical for paste(**)
-- **Description:** paste(
+### DOSE_EPRATUZUMAB_IVQ2W_MG (**canonical for per-arm epratuzumab dose, intravenous every 2 weeks**)
+- **Description:** Per-arm epratuzumab dose amount for the i.v. q2w regimen (mg); 0 if the arm did not receive epratuzumab i.v. q2w. Do NOT use for the 600 mg i.v. q.w. epratuzumab arm (which uses a discrete effect via CONMED_XI_DISCRETE).
 - **Units:** mg
 - **Type:** continuous
 - **Scope:** specific
@@ -5540,10 +5540,10 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `Epratuzumab dose i.v. q2w (Goteti 2024 Table 1 / Table 4)` -- source spelling in `Goteti_2024_SLE_mbma.R`; no value transformation.
 - **Example models:** `Goteti_2024_SLE_mbma.R`.
-- **Notes:** paste(
+- **Notes:** MBMA study-arm-level covariate. Continuous Emax dose-response for the epratuzumab i.v. q2w regimen across three doses (100, 400, 1200, 1800 mg; Goteti 2024 Table 1). Enters xi_ij via (Dose * Emax) / (Dose + ED50) with Emax_EPRA = 0.397 and ED50_EPRA = 827 mg (Table 4). The 600 mg i.v. q.w. epratuzumab regimen has its own discrete-effect value 0.324 (Table 4); pass that as CONMED_XI_DISCRETE.
 
-### DOSE_CC220_MG (**canonical for paste(**)
-- **Description:** paste(
+### DOSE_CC220_MG (**canonical for per-arm CC-220 (iberdomide) dose amount (mg oral qd)**)
+- **Description:** Per-arm CC-220 (iberdomide) dose amount (mg oral qd); 0 if the arm did not receive CC-220.
 - **Units:** mg
 - **Type:** continuous
 - **Scope:** specific
@@ -5551,10 +5551,10 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `CC-220 dose (Goteti 2024 Table 1 / Table 4)` -- source spelling in `Goteti_2024_SLE_mbma.R`; no value transformation.
 - **Example models:** `Goteti_2024_SLE_mbma.R`.
-- **Notes:** paste(
+- **Notes:** MBMA study-arm-level covariate. Continuous Emax dose-response for the CC-220 oral qd regimen across three doses (0.15, 0.30, 0.45 mg; Goteti 2024 Table 1). Enters xi_ij via (Dose * Emax) / (Dose + ED50) with Emax_CC220 = 0.415 and ED50_CC220 = 0.415 mg (Table 4). Note the paper's ED50 credible interval crosses zero on the Emax point estimate, reflecting high posterior uncertainty for this small dose-response cohort.
 
-### DOSE_BELIMUMAB_MGKG (**canonical for paste(**)
-- **Description:** paste(
+### DOSE_BELIMUMAB_MGKG (**canonical for per-arm belimumab dose amount (mg/kg IV q2w x 3 + q4w)**)
+- **Description:** Per-arm belimumab dose amount (mg/kg IV q2w x 3 + q4w); 0 if the arm did not receive belimumab by that regimen. Do NOT use for the 200 mg s.c. q.w. belimumab arm (which uses a discrete effect via CONMED_XI_DISCRETE).
 - **Units:** mg/kg
 - **Type:** continuous
 - **Scope:** specific
@@ -5562,10 +5562,10 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `Belimumab dose (Goteti 2024 Table 1 / Table 4)` -- source spelling in `Goteti_2024_SLE_mbma.R`; no value transformation.
 - **Example models:** `Goteti_2024_SLE_mbma.R`.
-- **Notes:** paste(
+- **Notes:** MBMA study-arm-level covariate. The paper fit a continuous Emax dose-response for the belimumab i.v. q2wx3+q4w regimen across three doses (1, 4, 10 mg/kg; Goteti 2024 Table 1). Enters the drug-effect xi_ij via (Dose * Emax) / (Dose + ED50) with Emax_BEL = 0.165 and ED50_BEL = 0.787 mg/kg (Table 4). The 200 mg s.c. q.w. belimumab regimen has its own discrete-effect value 0.16 (Table 4 first belimumab row); pass that as CONMED_XI_DISCRETE.
 
-### DOSE_ANIFROLUMAB_MG (**canonical for paste(**)
-- **Description:** paste(
+### DOSE_ANIFROLUMAB_MG (**canonical for per-arm anifrolumab dose amount (mg IV q4w)**)
+- **Description:** Per-arm anifrolumab dose amount (mg IV q4w); 0 if the arm did not receive anifrolumab.
 - **Units:** mg
 - **Type:** continuous
 - **Scope:** specific
@@ -5573,7 +5573,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `Anifrolumab dose (Goteti 2024 Table 1 / Table 4)` -- source spelling in `Goteti_2024_SLE_mbma.R`; no value transformation.
 - **Example models:** `Goteti_2024_SLE_mbma.R`.
-- **Notes:** paste(
+- **Notes:** MBMA study-arm-level covariate. The paper fit a continuous Emax dose-response for the anifrolumab i.v. q4w regimen across three doses (150, 300, 1000 mg; Goteti 2024 Table 1). Enters the drug-effect xi_ij via (Dose * Emax) / (Dose + ED50) with Emax_ANIF = 0.257 and ED50_ANIF = 259 mg (Table 4). Only used for the anifrolumab i.v. q4w regimen; other routes / frequencies are not covered by this continuous dose-response.
 
 ### DOSE_MTX_MGM2 (**canonical for administered methotrexate dose per body-surface area**)
 - **Description:** The methotrexate dose administered on the current dose record, normalised to body-surface area and expressed in mg/m^2. Per-dose-record covariate; constant within an inter-dose interval and updated when the prescriber alters the dose.
@@ -8142,8 +8142,8 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Example models:** `Hoefman_2021_asp8232.R` (drives three drug-effect terms: (a) acute additive eGFR CysC decline `theta_4 * Cu`; (b) sigmoid Imax albuminuria-lowering on AER via `logCu = log(1 + 1000 * Cu)`, `theta_9 * logCu^theta_24 / (theta_23^theta_24 + logCu^theta_24)` with `theta_24` = Hill = 10 FIXED; (c) proportional Emax creatinine-transporter-inhibition on sCr `theta_13 * Cu / (theta_31 + Cu)` with `theta_31` = 52.9 nM FIXED from a separate multi-trial PopPK model per Discussion / "data on file").
 - **Notes:** Specific scope because the value is intrinsically tied to a particular drug (ASP8232) and a particular upstream PK model; the concept "time-varying unbound driver-drug concentration supplied as external data because the modelling paper does not embed a PK layer" is not currently generalizable across drugs. Future PD-only exposure-response models for other drugs that inherit their PK from a companion paper should register sibling canonicals (e.g., `CU_<DRUG>`) rather than reuse this name. The `log(1 + 1000 * Cu)` linearization stated in Table 1's caption is a nM-to-per-unit unit-shift plus a `log(1 + x)` transform for numerical stability at Cu = 0 -- the `1 +...` is what allows the transform to remain finite in the placebo condition. Distinct from `CAV` (period-averaged concentration of the modelled drug from an in-file PK model) and `PRED_CMAX_FREE` (co-medication free concentration): `CU_ASP8232` is the concentration of the modelled drug, but supplied externally rather than computed in the model file.
 
-### CU_QTP_BRAIN (**canonical for paste0(**)
-- **Description:** paste0(
+### CU_QTP_BRAIN (**canonical for unbound quetiapine concentration in medial prefrontal cortex interstitial fluid**)
+- **Description:** Unbound quetiapine concentration in medial prefrontal cortex interstitial fluid (ng/mL), supplied externally as a time-varying covariate. This is the driver of the whole PD system.
 - **Units:** ng/mL
 - **Type:** continuous
 - **Scope:** specific
@@ -8151,7 +8151,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `CBRAIN` -- source spelling in `Dias_2024_quetiapine_rat.R`; no value transformation.
 - **Example models:** `Dias_2024_quetiapine_rat.R`.
-- **Notes:** paste0(
+- **Notes:** Time-varying. The paper contains no PK layer: Methods state that 'typical unbound brain QTP concentration profiles for each experimental group were generated from the semimechanistic PK model developed previously (Figure S2) and were used as the drivers of the DA response'. In the NM-TRAN control stream (Supplementary Material S1) the value arrives as the data item CBRAIN and is assigned CB = CBRAIN in $PK, then carried into $DES as CONC. The interpolation block in $PK (LCP / LTM / SLOP) is inert because LCP and LTM are never updated after the first record, so CONC collapses to the record's CBRAIN value; rxode2's covariate interpolation supplies the same driver. Profiles for all four experimental groups are plotted in Figure 4a and Figure S2. Source of the profiles: Carreno et al. 2020 JPET, doi:10.1124/jpet.120.000109.
 
 ### CU_DABIGATRAN_UM (**canonical for time-varying unbound sum dabigatran plasma concentration as a PD driver**)
 - **Description:** Time-varying unbound sum dabigatran plasma concentration: unbound dabigatran plus unbound dabigatran acyl-glucuronide, i.e. the pharmacologically active moiety bound neither to plasma proteins nor to the antidote idarucizumab. Per-observation covariate supplied by the user because the source's PK layer (a PK-Sim / MoBi whole-body PBPK model) is not reproducible in nlmixr2lib. Units: dabigatran MW 471.5 g/mol, so 1 umol/L = 471.5 ng/mL; divide an unbound concentration in ng/mL by 471.5.
@@ -8195,7 +8195,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `AUCss` -- source spelling in `Gong_2023_pemigatinib_creatinine.R`, `Gong_2023_pemigatinib_phosphate.R`; no value transformation.
 - **Example models:** `Gong_2023_pemigatinib_creatinine.R`, `Gong_2023_pemigatinib_phosphate.R`.
-- **Notes:** paste(
+- **Notes:** Static (time-fixed) drug-exposure covariate. Gong 2023 Methods 'Exposure-response evaluation': NONMEM 7.5 was used to simulate a dense steady-state post hoc concentration-time profile for each patient using the updated population PK model, and AUCss was derived from it by noncompartmental methods; the exposure-response regressions were then run in SAS 9.4 on those per-subject AUCss values. Reference values from the paper: the mean AUCss at the 13.5 mg once-daily dose is 2850 h*nM (Results, 'Exposure-response analysis of efficacy'); the observed AUCss quartile boundaries in the CCA efficacy population were 817, 1828, 2351, 3104, and 8446 h*nM (Figure 3b). Set AUC_PEMI = 0 to recover the untreated condition, where the Emax term vanishes and the predicted change from baseline is zero.
 
 ### AUC_PEMETREXED (**canonical for model-predicted pemetrexed plasma AUC from 0 to 24 h after a single cycle dose**)
 - **Description:** Per-patient pemetrexed plasma AUC from 0 to 24 h after the cycle-1 dose, used as a time-fixed exposure covariate in exposure-toxicity models. In the founding model it is predicted by the authors' PK-Sim PBPK model from patient characteristics (race, age, sex, height, weight, BMI, BSA, eGFR) and the administered dose, with no measured concentrations; the PBPK model itself is not shipped. Units: Document per-model via `covariateData[[AUC_PEMETREXED]]$units`.
@@ -9603,7 +9603,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `C (Jia 2024 Table 6; Figure 4 plasma concentration in ng/mL; Table 5 in ug/L)` -- source spelling in `Jia_2024_tyrosol_ast_rat.R`, `Jia_2024_tyrosol_ck_rat.R`, `Jia_2024_tyrosol_hbdh_rat.R`; no value transformation.
 - **Example models:** `Jia_2024_tyrosol_ast_rat.R`, `Jia_2024_tyrosol_ck_rat.R`, `Jia_2024_tyrosol_hbdh_rat.R`, `Jia_2024_tyrosol_ldh_rat.R`, `Jia_2024_tyrosol_sod_rat.R`.
-- **Notes:** paste(
+- **Notes:** Time-varying plasma concentration in ng/mL (= ug/L), matching Figure 4 and Table 5; converted inside model() to ug/mL (= mg/L, / 1000) to match the concentration scale of Table 7 ED50 (confirmed against Figure 5). Jia 2024 reports non-compartmental PK parameters only (Table 5) and no compartmental PK model, so users supply the plasma trajectory externally. Observed MDG mean Cmax = 143.38 +/- 1.41 ug/L at Tmax = 0.96 +/- 0.10 h and AUC(0-t) = 837.42 +/- 66.81 ug*h/L after 2 g/kg oral Rhodiola crenulata ethanol extract (Table 5); assay LOQ = 2 ng/mL (Table 1). Set to 0 before dosing.
 
 ### CP_SALIDROSIDE_NGML (**canonical for instantaneous plasma concentration of salidroside supplied as an external time-varying**)
 - **Description:** Instantaneous plasma concentration of salidroside supplied as an external time-varying covariate driving the effect compartment
@@ -9614,7 +9614,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `C (Jia 2024 Table 6; Figure 4 plasma concentration in ng/mL; Table 5 in ug/L)` -- source spelling in `Jia_2024_salidroside_ast_rat.R`, `Jia_2024_salidroside_ck_rat.R`, `Jia_2024_salidroside_hbdh_rat.R`; no value transformation.
 - **Example models:** `Jia_2024_salidroside_ast_rat.R`, `Jia_2024_salidroside_ck_rat.R`, `Jia_2024_salidroside_hbdh_rat.R`, `Jia_2024_salidroside_ldh_rat.R`, `Jia_2024_salidroside_sod_rat.R`.
-- **Notes:** paste(
+- **Notes:** Time-varying plasma concentration in ng/mL (= ug/L), matching Figure 4 and Table 5; converted inside model() to ug/mL (= mg/L, / 1000) to match the concentration scale of Table 7 ED50 (confirmed against Figure 5). Jia 2024 reports non-compartmental PK parameters only (Table 5) and no compartmental PK model, so users supply the plasma trajectory externally. Observed MDG mean Cmax = 1348.87 +/- 133.39 ug/L at Tmax = 0.83 +/- 0.13 h and AUC(0-t) = 7789.88 +/- 1156.98 ug*h/L after 2 g/kg oral Rhodiola crenulata ethanol extract (Table 5); assay LOQ = 1 ng/mL (Table 1). Set to 0 before dosing.
 
 ### CP_RHODIOSIN_NGML (**canonical for instantaneous plasma concentration of rhodiosin supplied as an external time-varying covariate**)
 - **Description:** Instantaneous plasma concentration of rhodiosin supplied as an external time-varying covariate driving the effect compartment
@@ -9625,10 +9625,10 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `C (Jia 2024 Table 6; Figure 4 plasma concentration in ng/mL; Table 5 in ug/L)` -- source spelling in `Jia_2024_rhodiosin_ast_rat.R`, `Jia_2024_rhodiosin_ck_rat.R`, `Jia_2024_rhodiosin_hbdh_rat.R`; no value transformation.
 - **Example models:** `Jia_2024_rhodiosin_ast_rat.R`, `Jia_2024_rhodiosin_ck_rat.R`, `Jia_2024_rhodiosin_hbdh_rat.R`, `Jia_2024_rhodiosin_ldh_rat.R`, `Jia_2024_rhodiosin_sod_rat.R`.
-- **Notes:** paste(
+- **Notes:** Time-varying plasma concentration in ng/mL (= ug/L), matching Figure 4 and Table 5; converted inside model() to ug/mL (= mg/L, / 1000) to match the concentration scale of Table 7 ED50 (confirmed against Figure 5). Jia 2024 reports non-compartmental PK parameters only (Table 5) and no compartmental PK model, so users supply the plasma trajectory externally. Observed MDG mean Cmax = 336.63 +/- 22.81 ug/L at Tmax = 2.5 +/- 1.23 h and AUC(0-t) = 1736.61 +/- 257.41 ug*h/L after 2 g/kg oral Rhodiola crenulata ethanol extract (Table 5); assay LOQ = 2 ng/mL (Table 1). Set to 0 before dosing.
 
-### CP_NAV17_INHIBITOR_UM (**canonical for paste(**)
-- **Description:** paste(
+### CP_NAV17_INHIBITOR_UM (**canonical for total plasma concentration of the NaV1.7 inhibitor**)
+- **Description:** Total (bound + unbound) plasma concentration of the NaV1.7 inhibitor at each record, supplied as a time-varying covariate that drives the effect compartment.
 - **Units:** umol/L
 - **Type:** continuous
 - **Scope:** specific
@@ -9637,7 +9637,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
   - `Cp (Ballard 2020 Eq. 5)` -- source spelling in `Ballard_2020_nav17_olfaction_rhesus.R`, `Ballard_2020_nav17_pooled_rhesus.R`; no value transformation.
   - `Cp (Ballard 2020 Eq. 6)` -- source spelling in `Ballard_2020_nav17_olfaction_rhesus.R`, `Ballard_2020_nav17_pooled_rhesus.R`; no value transformation.
 - **Example models:** `Ballard_2020_nav17_olfaction_rhesus.R`, `Ballard_2020_nav17_pooled_rhesus.R`.
-- **Notes:** paste(
+- **Notes:** Total, not unbound: the Table II EC50 estimates are on the total plasma scale. Set to 0 before the first dose. The paper generated this input by simulating a two-compartment PK model (Eq. 8) fitted to satellite rhesus PK data, whose per-compound CL, CL2, V and V2 are not reported; supply a measured or separately simulated trajectory. Use linear covariate interpolation (rxSolve(covsInterpolation = 'linear')) when the trajectory is on a coarse grid.
 
 ### CP_MVC_NGML (**canonical for time-varying maraviroc plasma concentration driving the linear concentration-QT term theta3 ***)
 - **Description:** Time-varying maraviroc plasma concentration driving the linear concentration-QT term theta3 * Cp.
@@ -9650,8 +9650,8 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Example models:** `Davis_2008_maraviroc.R`.
 - **Notes:** Davis 2008 Methods 'Concentration-QT modelling' (page 70): the one-stage analysis uses all postdose data for maraviroc 100, 300 and 900 mg, plus placebo and run-in-day predose data (Cp = 0 on placebo / predose). For simulation supply Cp at each observation time-point either from a separate maraviroc popPK source or from interpolated mean profiles of Davis 2008 Figure 2. Placebo simulations use Cp = 0 throughout.
 
-### CP_MK3577_NM (**canonical for paste(**)
-- **Description:** paste(
+### CP_MK3577_NM (**canonical for instantaneous MK-3577 plasma concentration**)
+- **Description:** Instantaneous MK-3577 plasma concentration in nM supplied as a time-varying regressor that drives the Imax inhibition of glucagon stimulation on glucose production (IC50,MK = 13.9 nM) and the Emax stimulation of glucagon secretion (EC50,MK = 575 nM FIX). Set to 0 for placebo subjects and for time points before any MK-3577 dose.
 - **Units:** nM
 - **Type:** continuous
 - **Scope:** specific
@@ -9659,7 +9659,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `CMK` -- source spelling in `Peng_2014_MK3577.R`, `Peng_2014_MK3577_t2dm.R`; no value transformation.
 - **Example models:** `Peng_2014_MK3577.R`, `Peng_2014_MK3577_t2dm.R`.
-- **Notes:** paste(
+- **Notes:** Supplied externally because the Peng 2014 PDF does not report the MK-3577 absorption rate ka, apparent volume V/F, or molecular weight needed to derive a mg-dose-to-nM-plasma profile internally. Users with access to a published or internal MK-3577 PK model should simulate that PK separately and feed the resulting Cp profile in nM through this column. For demonstration the validation vignette uses a stylised one-compartment first-order absorption profile with placeholder ka / V / MW values that are documented in the vignette Errata section as illustrative only.
 
 ### CP_KAEMPFEROL_NGML (**canonical for instantaneous plasma concentration of kaempferol supplied as an external time-varying**)
 - **Description:** Instantaneous plasma concentration of kaempferol supplied as an external time-varying covariate driving the effect compartment
@@ -9670,7 +9670,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `C (Jia 2024 Table 6; Figure 4 plasma concentration in ng/mL; Table 5 in ug/L)` -- source spelling in `Jia_2024_kaempferol_ast_rat.R`, `Jia_2024_kaempferol_ck_rat.R`, `Jia_2024_kaempferol_hbdh_rat.R`; no value transformation.
 - **Example models:** `Jia_2024_kaempferol_ast_rat.R`, `Jia_2024_kaempferol_ck_rat.R`, `Jia_2024_kaempferol_hbdh_rat.R`, `Jia_2024_kaempferol_ldh_rat.R`, `Jia_2024_kaempferol_sod_rat.R`.
-- **Notes:** paste(
+- **Notes:** Time-varying plasma concentration in ng/mL (= ug/L), matching Figure 4 and Table 5; converted inside model() to ug/mL (= mg/L, / 1000) to match the concentration scale of Table 7 ED50 (confirmed against Figure 5). Jia 2024 reports non-compartmental PK parameters only (Table 5) and no compartmental PK model, so users supply the plasma trajectory externally. Observed MDG mean Cmax = 38.40 +/- 4.92 ug/L at Tmax = 0.75 +/- 0 h and AUC(0-t) = 354.36 +/- 50.37 ug*h/L after 2 g/kg oral Rhodiola crenulata ethanol extract (Table 5); assay LOQ = 1 ng/mL (Table 1). Set to 0 before dosing.
 
 ### CP_GALLIC_ACID_NGML (**canonical for instantaneous plasma concentration of gallic acid supplied as an external time-varying**)
 - **Description:** Instantaneous plasma concentration of gallic acid supplied as an external time-varying covariate driving the effect compartment
@@ -9681,7 +9681,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `C (Jia 2024 Table 6; Figure 4 plasma concentration in ng/mL; Table 5 in ug/L)` -- source spelling in `Jia_2024_gallicAcid_ast_rat.R`, `Jia_2024_gallicAcid_ck_rat.R`, `Jia_2024_gallicAcid_hbdh_rat.R`; no value transformation.
 - **Example models:** `Jia_2024_gallicAcid_ast_rat.R`, `Jia_2024_gallicAcid_ck_rat.R`, `Jia_2024_gallicAcid_hbdh_rat.R`, `Jia_2024_gallicAcid_ldh_rat.R`, `Jia_2024_gallicAcid_sod_rat.R`.
-- **Notes:** paste(
+- **Notes:** Time-varying plasma concentration in ng/mL (= ug/L), matching Figure 4 and Table 5; converted inside model() to ug/mL (= mg/L, / 1000) to match the concentration scale of Table 7 ED50 (confirmed against Figure 5). Jia 2024 reports non-compartmental PK parameters only (Table 5) and no compartmental PK model, so users supply the plasma trajectory externally. Observed MDG mean Cmax = 129.74 +/- 19.93 ug/L at Tmax = 0.92 +/- 0.13 h and AUC(0-t) = 530.79 +/- 60.89 ug*h/L after 2 g/kg oral Rhodiola crenulata ethanol extract (Table 5); assay LOQ = 0.5 ng/mL (Table 1). Set to 0 before dosing.
 
 ### CP_ER_MGL (**canonical for instantaneous plasma erucic acid concentration as a time-varying PD driver**)
 - **Description:** Instantaneous plasma erucic acid concentration as a time-varying PD driver
@@ -10471,7 +10471,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
   - `D1 (Franco 2023 Section 2.4 Eq. 1; [UV-4B] in Figure 1B)` -- source spelling in `Franco_2023_uv4b_eidd1931_beta.R`, `Franco_2023_uv4b_eidd1931_delta.R`, `Franco_2023_uv4b_eidd1931_omicron.R`; no value transformation.
   - `D1 (Franco 2023 Section 2.4 Eq. 1; [UV-4B] in Figure 1C)` -- source spelling in `Franco_2023_uv4b_eidd1931_beta.R`, `Franco_2023_uv4b_eidd1931_delta.R`, `Franco_2023_uv4b_eidd1931_omicron.R`; no value transformation.
 - **Example models:** `Franco_2023_uv4b_eidd1931_beta.R`, `Franco_2023_uv4b_eidd1931_delta.R`, `Franco_2023_uv4b_eidd1931_omicron.R`.
-- **Notes:** paste0(
+- **Notes:** Static drug concentrations evaluated against the beta variant in combination studies (Section 3.2, Figure 1A): 0, 0.11, 0.33, 1, 3, and 9 ug/mL (= mg/L). Set to 0 for no-treatment controls or EIDD-1931 monotherapy arms.
 
 ### CONC_UMIFENOVIR_UM (**canonical for static in-vitro umifenovir concentration in the culture medium**)
 - **Description:** Static in-vitro umifenovir (arbidol) concentration in the culture medium (assumed downstream drug)
@@ -10542,7 +10542,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `C_RBV (Pires de Mello 2018 Eq 11)` -- source spelling in `PiresdeMello_2018_zika_FAV_IFN_RBV.R`; no value transformation.
 - **Example models:** `PiresdeMello_2018_zika_FAV_IFN_RBV.R`.
-- **Notes:** paste(
+- **Notes:** Time-invariant. RBV tested at 0, 1, 10, 100, and 1,000 ug/mL (Figure 1B). Set to 0 in regimens without RBV. Drives three effects: the Hill-Imax inhibition of vi4 -> vi5 transit (Eq 11), the FAV+RBV antagonism factor (Eq 13), and the first-order cytotoxicity rate k_cytotox on uninfected and infected host cells and on the intracellular virus chain (Eq 12). Paper-specific covariate.
 
 ### CONC_PALBOCICLIB_NM (**canonical for static palbociclib concentration in the culture medium**)
 - **Description:** Static palbociclib concentration in the culture medium (CDK4/6 inhibitor).
@@ -10599,7 +10599,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `C_IFN (Pires de Mello 2018 Eq 9)` -- source spelling in `PiresdeMello_2018_zika_FAV_IFN_RBV.R`; no value transformation.
 - **Example models:** `PiresdeMello_2018_zika_FAV_IFN_RBV.R`.
-- **Notes:** paste(
+- **Notes:** Time-invariant. IFN tested at 0, 10, 100, 1,000, and 10,000 IU/mL (Figure 1C). Set to 0 in regimens without IFN. Drives the Hill-Imax inhibition of cellular infection (Eq 9), entering as a multiplicative factor on the second-order infection rate kinfect * INH_IFN * vextra * U. Paper-specific covariate.
 
 ### CONC_GEMCITABINE_NM (**canonical for static gemcitabine concentration in the culture medium**)
 - **Description:** Static gemcitabine concentration in the culture medium (nucleoside analogue antimetabolite).
@@ -10622,7 +10622,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
   - `C_FAV (Pires de Mello 2018 Eq 10)` -- source spelling in `PiresdeMello_2018_zika_FAV_HFIM.R`, `PiresdeMello_2018_zika_FAV_IFN_RBV.R`; no value transformation.
   - `C_FAV (Pires de Mello 2018 Eq 8)` -- source spelling in `PiresdeMello_2018_zika_FAV_HFIM.R`, `PiresdeMello_2018_zika_FAV_IFN_RBV.R`; no value transformation.
 - **Example models:** `PiresdeMello_2018_zika_FAV_HFIM.R`, `PiresdeMello_2018_zika_FAV_IFN_RBV.R`.
-- **Notes:** paste(
+- **Notes:** Time-varying covariate driving Eq 8 (INH_FAV). The HFIM system simulates the free-drug concentration-time profiles associated with clinically utilized FAV regimens (Pires de Mello 2018 Fig 4), delivered via syringe pumps to the central reservoir. Two regimens were prospectively validated: (a) low-dose influenza (1,800 mg at 0 and 12 h on day 1, then 800 mg q12h from day 2) and (b) high-dose Ebola (2,400 mg at 0 and 8 h, 1,800 mg at 16 h on day 1, then 1,200 mg q12h from day 2). Static dose-ranging studies used continuous infusion at 31.25-500 uM. Set to 0 for the no-treatment growth control. Paper-specific covariate not in inst/references/covariate-columns.md because the canonical concentration concept in nlmixr2lib is a state-derived plasma concentration (log10_viral_load), not an exogenous-drug-concentration covariate used to drive an in vitro PD model.
 
 ### CONC_FAVIPIRAVIR_UM (**canonical for favipiravir concentration in the incubation medium**)
 - **Description:** Favipiravir concentration in the incubation medium, taken to equal the free concentration
@@ -10633,7 +10633,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `[favipiravir]media` -- source spelling in `Pertinez_2021_favipiravir_mdck.R`; no value transformation.
 - **Example models:** `Pertinez_2021_favipiravir_mdck.R`.
-- **Notes:** paste(
+- **Notes:** Time-varying: the nominal medium concentration (32, 100, 320 or 1000 uM in Smee et al.) from time 0 until the 24 h medium wash/replace, then 0 (blank medium). The medium concentration is treated as constant during incubation because well under 1 percent of the favipiravir is converted (Methods).
 
 ### CONC_DOXORUBICIN_NM (**canonical for static doxorubicin concentration in the culture medium**)
 - **Description:** Static doxorubicin concentration in the culture medium (anthracycline topoisomerase II inhibitor).
@@ -11179,7 +11179,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
   - `D2 (Franco 2023 Section 2.4 Eq. 1; [EIDD-1931] in Figure 1B)` -- source spelling in `Franco_2023_uv4b_eidd1931_beta.R`, `Franco_2023_uv4b_eidd1931_delta.R`, `Franco_2023_uv4b_eidd1931_omicron.R`; no value transformation.
   - `D2 (Franco 2023 Section 2.4 Eq. 1; [EIDD-1931] in Figure 1C)` -- source spelling in `Franco_2023_uv4b_eidd1931_beta.R`, `Franco_2023_uv4b_eidd1931_delta.R`, `Franco_2023_uv4b_eidd1931_omicron.R`; no value transformation.
 - **Example models:** `Franco_2023_uv4b_eidd1931_beta.R`, `Franco_2023_uv4b_eidd1931_delta.R`, `Franco_2023_uv4b_eidd1931_omicron.R`.
-- **Notes:** paste0(
+- **Notes:** Static drug concentrations evaluated against the beta variant in combination studies (Section 3.2, Figure 1A): 0, 0.03125, 0.0625, 0.125, 0.25, and 0.5 ug/mL (= mg/L). EIDD-1931 was tested directly rather than the prodrug molnupiravir. Set to 0 for no-treatment controls or UV-4B monotherapy arms.
 
 ### CONC_DEXAMETHASONE_UM (**canonical for in-vitro / ex-vivo dexamethasone concentration in an incubation buffer driving a glucocorticoid-receptor binding model**)
 - **Description:** Dexamethasone concentration in the incubation buffer of an in-vitro or ex-vivo (tissue-slice, cell-culture) experiment, supplied as an exogenous covariate that drives drug binding to the glucocorticoid receptor. May be time-varying: the applied concentration while the drug is in the buffer, stepping to 0 at a washout. Applied experimental concentration in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
@@ -12098,7 +12098,7 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Source aliases:**
   - `fT>MIC / 'Percent of time > MIC' (Wenker 2024 Figure 1 x-axis and Results, Dose-fractionation study; per-patient medians in Table 1)` -- source spelling in `Wenker_2024_piperacillin_tazobactam.R`; no value transformation.
 - **Example models:** `Wenker_2024_piperacillin_tazobactam.R`.
-- **Notes:** paste(
+- **Notes:** Per-experiment PK/PD index, supplied as a covariate because Wenker 2024 published no structural PK model for the HFIM (Supplementary Methods states only that a model was fit in nlmixr2 to the bioassay concentrations, with the fit shown graphically in Figure S2 and no parameter values reported). Set to 0 for the untreated growth-control experiments, at which the sigmoid term vanishes and the predicted 24 h change reduces to e0. The scale is percent (0-100), NOT a fraction: the fitted ec50 of 51.01 is on the percent scale (Wenker 2024 Figure 1 x-axis, labelled 'Percent of time > MIC'). The HFIM circulates protein-free Mueller-Hinton broth, so the free fraction is 1 and fT>MIC equals T>MIC in this system. Not previously in inst/references/covariate-columns.md; registered with this extraction as the first member of the FTMIC_<DRUG> family, parallel to the AUC_<DRUG> family (AUC_TILM and siblings) for interval-integrated exposure driving a PK/PD-index model. Units: 0-100.
 
 ### TIME_ABOVE_EFFECTIVE_CONC_INDOMETHACIN (**canonical for the per-regimen time per day above the effective indomethacin concentration**)
 - **Description:** Time per day (h/day) that the indomethacin plasma concentration of a dosing regimen stays at or above an effective antiviral concentration, used as a per-regimen covariate in a proportionality rule that scales a PD time course. It is an exposure summary computed from a PK simulation of the regimen over the treatment course, not a measured patient characteristic. Unlike `FTMIC_<DRUG>`, the threshold is an in vitro effective concentration rather than the MIC of an isolate, and the unit is h/day rather than percent of the dosing interval (multiply by 100/24 to convert).
@@ -13905,7 +13905,7 @@ readable.
 - **Source aliases:**
   - `PEG (Monolix regressors Start_PEG, End_PEG_1, Restart_PEG_1, End_PEG_2, Restart_PEG_2, End_PEG_3; tlag = 8.5 days)` -- source spelling in `ElMessaoudi_2024_bulevirtide.R`; no value transformation.
 - **Example models:** `ElMessaoudi_2024_bulevirtide.R`.
-- **Notes:** paste(
+- **Notes:** Time-varying. Multiplies virion production by (1 - eps_pegifn * TRT_PEGINTERFERON_ALFA) (supplementary Monolix code 'ddt_VL = p*(1-eps_p)*IC - c*VL'). The source applies a fixed pharmacological delay of 8.5 days to the START of each Peg-IFN course (Monolix 'PEG = 1 if t >= Start_PEG + tlag'), while the effect stops immediately when Peg-IFN is stopped. Supply the column with that delay built in: 1 from 8.5 days after each Peg-IFN start or restart until the stop date, 0 otherwise. Peg-IFN dose (45-180 ug weekly) is not a model input.
 
 ### TRT_PCSK9I (**canonical for indicator that the trial's active arm was an anti-PCSK9 therapy rather than a statin**)
 - **Description:** Indicator that the trial's active arm was an anti-PCSK9 therapy (monoclonal antibody or siRNA) rather than a statin.
@@ -13927,7 +13927,7 @@ readable.
 - **Source aliases:**
   - `BLV (Monolix regressors First_stop_BLV, Restart_BLV_1, End_BLV_2, Restart_BLV_2)` -- source spelling in `ElMessaoudi_2024_bulevirtide.R`; no value transformation.
 - **Example models:** `ElMessaoudi_2024_bulevirtide.R`.
-- **Notes:** paste(
+- **Notes:** Time-varying. Multiplies the infection term by (1 - eps_blv * TRT_BULEVIRTIDE) (paper Eq. 1; supplementary Monolix code 'eps_beta = eps_beta_BLV' while BLV = 1). Set to 0 before treatment start and after a definitive or temporary interruption: the paper sets the efficacy to 0 after treatment interruption, with no delay on start or stop.
 
 ### PDV (**canonical for previous-period observed count (Markov-feedback state)**)
 - **Description:** Previous-period observed count, supplied per-record as a covariate input to capture Markov dependence on the previous count. For daily-count datasets PDV is the observation on the immediately preceding day; for monthly (or other aggregate) records PDV is the observed count from the immediately preceding interval. The biological identity of the count is paper-specific (seizures in Ahn 2010 / Schoemaker 2018, contrast-enhancing MS lesions in Velez de Mendizabal 2013); the canonical concept is "the immediately preceding observed count, used as a Markov-state covariate". Units: non-negative integer.
@@ -15255,8 +15255,8 @@ Geographical study-site region indicators. Distinct from race / ethnicity (`RACE
 - **Example models:** `Yamada_2025_zolbetuximab.R` (fractional effects on CLss, CLT, V1).
 - **Notes:** Applicable to any PK model where gastrointestinal anatomy affects absorption, first-pass, or protein turnover; not inherently oncology-specific. No distinction between partial vs total gastrectomy unless the source paper separates them.
 
-### PRIOR_CARBOPLATIN (**canonical for paste(**)
-- **Description:** paste(
+### PRIOR_CARBOPLATIN (**canonical for carboplatin conditioning chemotherapy on the 5 days before the melphalan dose**)
+- **Description:** Binary indicator for prior carboplatin chemotherapy administered as part of the BMT conditioning block on each of the 5 days preceding the melphalan dose. Carboplatin dose was determined by the Calvert formula targeting AUC = 4 mg/mL/min using each child's GFR and BSA.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
@@ -15264,7 +15264,7 @@ Geographical study-site region indicators. Distinct from race / ethnicity (`RACE
 - **Source aliases:**
   - `CPT` -- source spelling in `Nath_2007_melphalan.R`; no value transformation.
 - **Example models:** `Nath_2007_melphalan.R`.
-- **Notes:** paste(
+- **Notes:** Additive linear effect on CL with coefficient theta6 = -3.17 L/h (Table 4). Prior-carboplatin recipients have melphalan CL reduced by 3.17 L/h compared with carboplatin-naive recipients of the same body weight and GFR; the mechanism is residual renal-tubular injury from the 5-day carboplatin pre-treatment block. Development cohort 17/39 received prior carboplatin.
 
 ### PRIOR_GAST_PARTIAL (**canonical for prior partial gastrectomy**)
 - **Description:** Prior partial gastrectomy indicator, 1 = the patient underwent a partial (subtotal) gastrectomy before the modelled treatment, 0 = otherwise (no gastrectomy, or a total gastrectomy, which is coded by `PRIOR_GAST_TOTAL`). Time-fixed per subject.
@@ -17624,7 +17624,7 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Scope:** specific
 - **Reference category:** n/a -- continuous; the reference is read from the model equations
 - **Example models:** `Ding_2026_lumefantrine.R`.
-- **Notes:** paste(
+- **Notes:** Identified as statistically significant on desbutyl-lumefantrine inter-compartmental clearance by the stepwise covariate search but deliberately discarded: Ding 2026 Results 3.1.3, 'One additional covariate was identified in the stepwise covariate process; gametocyte density on intercompartment clearance. However, considering its biologically implausible nature, this covariate was not retained in the final model.' Methods ('Covariates model') confirms the general policy: 'In the final covariate model, covariates that were statistically significant but biologically implausible were not retained in the final model.' No point estimate is published for the discarded coefficient, which is why no canonical entry is proposed for it in inst/references/covariate-columns.md; the name is written to sit beside the registered asexual-parasitaemia canonical PARA. Gametocytes were present in only 5.2-10.3% of patients (Table 1).
 
 ### CT_TCRUZI_BASE (**canonical for baseline *Trypanosoma cruzi* qPCR cycle threshold**)
 - **Description:** Pre-treatment (screening visit) cycle threshold from quantitative real-time PCR for *T. cruzi* satellite DNA in whole blood, reported as the mean of nine measurements (three venous blood samples, each assayed in triplicate). Time-fixed per subject. **The scale is inverse to parasite burden**: the cycle threshold counts the amplification cycles needed to cross the detection threshold, so a HIGHER Ct means less starting template, i.e. a LOWER circulating parasite density. Samples with no amplification within the assay's cycle budget are reported at the ceiling value (40 in Assmus 2025).
@@ -18462,7 +18462,7 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Source aliases:**
   - `Omicron BA.2/5 (Table 1; Table S1 D{Omicron BA.2})` -- source spelling in `Beaulieu_2024_tixagevimab_cilgavimab.R`; no value transformation.
 - **Example models:** `Beaulieu_2024_tixagevimab_cilgavimab.R`.
-- **Notes:** paste(
+- **Notes:** Time-fixed per subject; mutually exclusive with SARS_VARIANT_OMICRON_BA1 (reference (0, 0) = Pre-Omicron). Shifts Evusheld neutralization increment D from 5956 (Pre-Omicron) to 4325 (Omicron BA.2/5; Table S1 and Results p. 2890). Pools 21 Omicron BA.2 patients and 1 Omicron BA.5 patient based on equivalent in vitro neutralization (Methods p. 2888; Table 1 footnote a).
 
 ### SARS_VARIANT_OMICRON_BA1 (**canonical for infecting SARS-CoV-2 variant indicator for Omicron BA.1: 1 = Omicron BA.1**)
 - **Description:** Infecting SARS-CoV-2 variant indicator for Omicron BA.1: 1 = Omicron BA.1, 0 = other variant
@@ -18473,7 +18473,7 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Source aliases:**
   - `Omicron BA.1 (Table 1; Table S1 D{Omicron BA.1})` -- source spelling in `Beaulieu_2024_tixagevimab_cilgavimab.R`; no value transformation.
 - **Example models:** `Beaulieu_2024_tixagevimab_cilgavimab.R`.
-- **Notes:** paste(
+- **Notes:** Time-fixed per subject; mutually exclusive with SARS_VARIANT_OMICRON_BA2 (reference (0, 0) = Pre-Omicron). Shifts Evusheld neutralization increment D from 5956 (Pre-Omicron) to 263 (Omicron BA.1; Table S1 and Results p. 2890). Present in 29% of Evusheld and 22% of placebo patients (Table 1).
 
 ### SARS_VARIANT_UNKNOWN (**canonical for undetermined infecting SARS-CoV-2 lineage indicator**)
 - **Description:** 1 = the lineage of the infecting SARS-CoV-2 was not determined (no sequencing or variant typing result), 0 = lineage known. Time-fixed per infection. Sibling of [[SARS_VARIANT_OMICRON]]; at most one `SARS_VARIANT_<lineage>` indicator is 1.
@@ -18508,7 +18508,7 @@ Baseline seizure-severity indicators derived from a pre-trial seizure count (typ
 - **Source aliases:**
   - `Fully or partially vaccinated (Table 1; Table S1 ED50{Fully vaccinated})` -- source spelling in `Beaulieu_2024_tixagevimab_cilgavimab.R`; no value transformation.
 - **Example models:** `Beaulieu_2024_tixagevimab_cilgavimab.R`.
-- **Notes:** paste(
+- **Notes:** Time-fixed per subject. Shifts maximal endogenous serum neutralization activity ED50_bar in Equation 1 from 1501 (unvaccinated) to 6272 (partially or fully vaccinated; P < 10^-4, Wald test; Results p. 2890 and Table S1). Table S1 abbreviates the vaccinated row label as 'Fully vaccinated', whereas Table 1 and Results explicitly define the covariate as partially or fully vaccinated (45% Evusheld, 49% placebo).
 
 ### LUNG_CAVITY_GE4CM (**canonical for large lung cavitation (aggregate diameter >= 4 cm) on chest X-ray**)
 - **Description:** 1 = single or multiple cavities with an aggregate diameter of 4 cm or more on the baseline chest X-ray, 0 = no cavity, or single or multiple cavities with an aggregate diameter below 4 cm. A baseline radiological marker of pulmonary tuberculosis extent graded by cavity size rather than by the presence of any cavity.
@@ -20842,7 +20842,7 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Source aliases:**
   - `SCOUNT` -- source spelling in `Koomen_2020_dapagliflozin_uti.R`; no value transformation.
 - **Example models:** `Koomen_2020_dapagliflozin_uti.R`.
-- **Notes:** paste(
+- **Notes:** Source SCOUNT, the previous-infection counter, reset to 0 for each new subject (IF(NEWIND.NE.2) SCOUNT = 0) and incremented after each event. Enters linearly on the log hazard (COV2 = SCOUNT*THETA(4)), so each previous infection multiplies the hazard by exp(e_n_prev_event_haz). Set to 0 for a forward simulation without simulated events.
 
 ### N_PRIOR_LINES_GE3 (**canonical for three-or-more prior lines of therapy indicator**)
 - **Description:** Binary indicator that the patient received three or more prior lines (regimens) of anticancer therapy, 1 = >= 3 prior lines, 0 = 0-2 prior lines. Time-fixed per subject.
@@ -24316,7 +24316,7 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Source aliases:**
   - `Group II (Kim 2008 Table 2)` -- source spelling in `Kim_2008_aripiprazole.R`; no value transformation.
 - **Example models:** `Kim_2008_aripiprazole.R`.
-- **Notes:** paste(
+- **Notes:** 1 = subject is a CYP2D6 extensive metabolizer carrying one fully functional allele (*1, *2) paired with one partially-deficient allele (*10, *41); 0 otherwise. The paired *10 (100 C>T, P34S) and *41 (-1584 C>G) alleles encode partially functional CYP2D6 in the Kim 2008 classification scheme. Cohort distribution per Kim 2008 Table 2: Group II 26/80 subjects (32.5%) comprising *1/*10 (22), *1/*41 (1), and *2/*10 (3). Time-fixed germline genotype. In the final model this indicator multiplicatively selects the lcl_em_1f1pd typical-value clearance (2.66 L/h) instead of the Group I reference lcl_em_2func (3.15 L/h).
 
 ### CYP2D6_EM_1FUNC_1NULL (**canonical for CYP2D6 extensive-metabolizer with 1 functional + 1 null allele indicator**)
 - **Description:** CYP2D6 extensive-metabolizer with 1 functional + 1 null allele indicator (Kim 2008 Group III)
@@ -24327,7 +24327,7 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
 - **Source aliases:**
   - `Group III (Kim 2008 Table 2)` -- source spelling in `Kim_2008_aripiprazole.R`; no value transformation.
 - **Example models:** `Kim_2008_aripiprazole.R`.
-- **Notes:** paste(
+- **Notes:** 1 = subject is a CYP2D6 extensive metabolizer carrying one fully functional allele (*1, *2) paired with one null allele (*4, *5, *14, *36); 0 otherwise. The *4 (1846 G>A), *5 (gene deletion), *14 (1758 G>A), and *36 (CYP2D6 -> CYP2D7P conversion in exon 9) alleles encode no CYP2D6 activity. Cohort distribution per Kim 2008 Table 2: Group III 12/80 subjects (15.0%) comprising *1/*5 (6), *1/*14 (2), *1/*36 (1), *2/*5 (2), and *2/*36 (1). Time-fixed germline genotype. In the final model this indicator selects the lcl_em_1f1null typical-value clearance (2.27 L/h) instead of the Group I reference lcl_em_2func (3.15 L/h).
 
 ### CYP2D6_IM (**canonical for CYP2D6 intermediate-metabolizer phenotype indicator**)
 - **Description:** 1 = subject is a CYP2D6 intermediate metabolizer (genotype encoding reduced but non-zero enzyme activity; e.g. one non-functional allele paired with one reduced-function allele, or two reduced-function alleles); 0 = subject is an extensive, ultrarapid, or poor metabolizer. Time-fixed per subject (germline genotype-derived phenotype). Designed to be paired with `CYP2D6_PM` so that both indicators = 0 selects the POOLED extensive-plus-ultrarapid reference group.
@@ -28110,8 +28110,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Yoo_2025_benzylpenicillin.R` (founding example; multiplicative ratio on the central volume, `vc * 1.96^REGIMEN_CONTINF`, per Yoo 2025 Table 4 'Ratio,Vc' with `Vc,Linf = Vc x Ratio,Vc`. `REGIMEN_CONTINF = 0` on the 600 mg IV bolus given over 3 min and 1 on the 46.9-1133.6 ug/h continuous infusions of the CHIPS trial, so the column varies within subject. The source attributes part of the larger central volume to the infusion fluid load, 20 mL/h versus a single 10 mL bolus.), `Ravix_2025_piperacillin.R` (selects the proportional residual-error magnitude only, 0.63 for samples under intermittent infusion and 0.44 under continuous infusion, per Ravix 2025 Table 3 and the File S1 `$ERROR` block; no structural parameter depends on it. Here the comparator mode is an intermittent infusion of 1 min to 4 h rather than a bolus, and the value is read on the observation rows.), `Liu_2024_ciprofol.R` (study-design flag applied to the complement on four parameters: CL `exp(0.229 * (1 - REGIMEN_CONTINF))`, V2 `exp(-2.08 * ...)`, Q3 `exp(0.802 * ...)`, V3 `exp(-1.62 * ...)`; Liu 2024 Equation 3 and Table 2. The paper's flag `FLG` is 1 for the seven bolus / short-infusion studies and 0 for the five long-term maintenance-infusion studies, so `FLG = 1 - REGIMEN_CONTINF`, assigned per study rather than from each dose's infusion duration -- a 1 min bolus plus 30 min infusion study is 0 -- as the Notes below require. Time-fixed per subject.), `RoshanNS_2024_vancomycin.R` (reverse-coded shift on log clearance, `cl = exp(lcl + e_intinf_cl * (1 - REGIMEN_CONTINF) + etalcl) * WT` with `e_intinf_cl = 0.48`, per Roshan N.S. 2024 Table 3 'Beta-Cl-route-IIV' and footnote; the typical-value clearance 0.11 L/h/kg is that of continuous infusion (15 mg/kg loading dose then 60 mg/kg/day), and the comparator is 15 mg/kg every 6 h infused over 1 h. Randomised arm, time-fixed per subject.)
 - **Notes:** Administration MODE within one route, which is why it is neither a `ROUTE_*` canonical (both modes are intravenous) nor a `FORM_*` canonical (the same solution is given both ways), nor `OCC` (a fixed-effect typical-value shift, not an inter-occasion random effect). It is settable for a simulated regimen that was never studied, which a study-membership indicator such as `STUDY_<id>` is not. The `REGIMEN_` prefix collects dosing-strategy indicators (how a dose is delivered over time); a short infusion of fixed duration given in place of a bolus is still `REGIMEN_CONTINF = 0` unless the source models it with the continuous-infusion effect. Do not derive the column from an inequality on infusion rate or duration: the source paper defines the two groups by the trial phase, and an intermediate regimen was never studied.
 
-### REGIMEN_SPLIT (**canonical for paste(**)
-- **Description:** paste(
+### REGIMEN_SPLIT (**canonical for split-dose mefloquine regimen for intermittent preventive treatment in pregnancy**)
+- **Description:** Binary indicator for the split-dose mefloquine IPTp regimen: 1 = 7.5 mg/kg on two consecutive days (split-dose group); 0 = 15 mg/kg on a single day (single-dose group).
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
@@ -28119,7 +28119,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `SPLIT` -- source spelling in `Ramharter_2019_mefloquine.R`; no value transformation.
 - **Example models:** `Ramharter_2019_mefloquine.R`.
-- **Notes:** paste(
+- **Notes:** Acts multiplicatively on the relative oral bioavailability of both parent enantiomer depots (paper Table 2: SPLIT = 1.05; 90% CI 1.01-1.16). Encoded in the model as a +5% bioavailability increment when REGIMEN_SPLIT = 1 (i.e. e_regimen_split_fdepot = 0.05). The paper attributes the effect to saturation of intestinal / hepatic uptake processes after the single high dose and concludes the magnitude 'may have only limited clinical significance' (Discussion paragraph 3). Time-fixed per subject.
 
 ### REGIMEN_MAINT_100MG (**canonical for 100-mg-maintenance arm indicator of a loading/maintenance depot regimen**)
 - **Description:** 1 = the subject was randomised to the 100-mg maintenance regimen of a monthly depot (for BUP-XR: 300-mg loading injections followed by 100-mg maintenance injections, the '300/100 mg' arm), 0 = the 300-mg maintenance regimen ('300/300 mg') or placebo. Subject-level, time-fixed from randomisation.
@@ -28217,8 +28217,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Jamois_2025_tocilizumab_ra.R` and `Jamois_2025_tocilizumab_crs.R` (multiplies the SC absorption rate ka by exp(theta16) = 0.807; inherited fixed in the CRS model, where it is always 0).
 - **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family; one indicator covers two studies because the model gives them a single shared effect, as `STUDY_DORZA_EARLY` does.
 
-### STUDY_WANG2018 (**canonical for paste(**)
-- **Description:** paste(
+### STUDY_WANG2018 (**canonical for pembrolizumab calibration data set (Wang 2018)**)
+- **Description:** 1 = pembrolizumab calibration dataset (Wang 2018, FASEB J 32:1537; 'study 3' of Supplementary Table S1); 0 = otherwise.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
@@ -28239,8 +28239,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Puisset_2007_docetaxel.R`.
 - **Notes:** Multiplicative effect on the drug-effect slope: slope = ... * e_study_toulouse_slope^STUDY_TOULOUSE with e_study_toulouse_slope = 1.82 (Puisset 2007 Table 3 final model). Patients enrolled in Toulouse have an 82% higher Slope than the Paris cohort, attributed by the authors (Discussion, page 293) to an HPLC-assay underestimation of plasma docetaxel in Toulouse and a coarser PK sampling schedule (4 sampling times vs 3) that biased the Bayesian individual CL estimates upward. A simultaneous +70% CEN effect appears on docetaxel CL in the same paper (Results: CL = 31.3 * (AAG/1.29)^(-0.412) * 1.7^CEN, page 293). Source NM-TRAN column `CEN` (Methods, page 291: 'CEN = 0 or = 1 if data corresponded to Paris or Toulouse, respectively'). For typical-value simulation, leave STUDY_TOULOUSE = 0 (Paris reference) since the effect is a study-level artefact, not a generalisable PD covariate.
 
-### STUDY_SMAD (**canonical for paste(**)
-- **Description:** paste(
+### STUDY_SMAD (**canonical for single- and multiple-ascending-dose study indicator**)
+- **Description:** Study indicator: 1 = the single-and-multiple-ascending-dose study (NCT01954238), 0 = the first-in-human single-ascending-dose study (NCT01651234).
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
@@ -28248,7 +28248,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `STUDY` -- source spelling in `Choi_2016_gcc4401c.R`; no value transformation.
 - **Example models:** `Choi_2016_gcc4401c.R`.
-- **Notes:** paste(
+- **Notes:** Switches three things. (i) The apparent central volume, encoding the relative accuracy of the two bioanalytical assays: the supplementary control stream sets S2 = V2/1000 and, for STUDY = 2, S2 = (V2/1000)/THETA(10) with THETA(10) = 0.82, i.e. plasma concentrations measured in the S&MAD study are about 18% lower on average than those of the SAD study (Choi 2016 Eqs. 7-8 and Table 2 footnote d). (ii) The sigmoidicity of the coagulation-factor-X PD model (Table 3a). (iii) The EC50 of the two prothrombin-time PD models and the Emax of the aPTT PD model (Table 3d, 3e, 3f).
 
 ### STUDY_RGHMD03 (**canonical for indicator for enrolment in study RGH-MD-03**)
 - **Description:** Indicator for enrolment in study RGH-MD-03
@@ -28270,7 +28270,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `cat_Cohort` -- source spelling in `Esmaeili_2024_nirmatrelvir_covid19_platcov.R`; no value transformation.
 - **Example models:** `Esmaeili_2024_nirmatrelvir_covid19_platcov.R`.
-- **Notes:** paste(
+- **Notes:** Monolix covariate tCat_Cohort (G_NBA vs G_PLATCOV_PLATCOV_trtmnt). Shifts log(tau) by -0.831 and logit(tzero) by +1.05. Table S5 prints both rows as the deviation 'for NBA'; the deposited individual estimates put the NBA subjects at the reference values (mean conditional eta about 0) and the PLATCOV subjects at the shifted ones, and Results states the PLATCOV t0 is the larger. Time in PLATCOV is measured from the baseline swab, in the NBA cohort from first detection.
 
 ### STUDY_NETTER_P (**canonical for indicator for the NETTER-P adolescent study cohort: 1 for the 10 NETTER-P adolescents**)
 - **Description:** Indicator for the NETTER-P adolescent study cohort: 1 for the 10 NETTER-P adolescents, 0 for the 47 NETTER-1 and ERASMUS adults.
@@ -28281,7 +28281,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `study (NETTER-P)` -- source spelling in `Sood_2026_lu177dotatate_dosimetry_pooled.R`; no value transformation.
 - **Example models:** `Sood_2026_lu177dotatate_dosimetry_pooled.R`.
-- **Notes:** paste(
+- **Notes:** Printed inside Eq. 5 as the conditional exponent modifier '(-0.55 [+1.58 if study is NETTER-P])', so the column is a STUDY-LEVEL, not a subject-level, attribute and it modifies the creatinine-clearance EXPONENT rather than the kidney absorbed dose directly. The paper is explicit that the column stands in for age: 'The study effect, which can be assumed as adult versus adolescent population, was used instead of age.' It was added only for the kidney; the bone marrow model gained nothing from additional covariates. Two cautions the paper itself raises: the term rests on 10 adolescents, and it makes the renal-function relationship change sign, which is physiologically surprising and is flagged as needing cautious interpretation.
 
 ### STUDY_HZC111348 (**canonical for study HZC111348 cohort indicator**)
 - **Description:** Study HZC111348 (Study 4) cohort indicator
@@ -28327,8 +28327,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Stevens_2012_remoxipride.R`.
 - **Notes:** Derived from the source dataset's STUD column (paper-specific integer). The .mod (line 51) sets STDY = 1 when STUD == 3 and 0 otherwise; that mapping is reproduced in covariate notes here. STUDY_DD enters as a multiplicative shift on the typical baseline plasma prolactin (TBSL = bsl * (1 + e_studydd_bsl * STUDY_DD)), making the double-dosing-study baseline ~29% lower than the single-dose-study baseline.
 
-### STUDY_CHEN2021 (**canonical for paste(**)
-- **Description:** paste(
+### STUDY_CHEN2021 (**canonical for atezolizumab calibration data set (Chen 2021)**)
+- **Description:** 1 = atezolizumab calibration dataset (Chen 2021, Theranostics 11:3392; 'study 2' of Supplementary Table S1); 0 = otherwise.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
@@ -28338,8 +28338,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Dogra_2024_antimir155_mouse_qsp.R`.
 - **Notes:** Selects the study-2 tumor growth rate (0.21/week) and TAM recruitment rate (0.086 cm^3/week).
 
-### STUDY_38825 (**canonical for paste(**)
-- **Description:** paste(
+### STUDY_38825 (**canonical for trial 38825 (NCT00696878) indicator**)
+- **Description:** Trial 38825 (NCT00696878) indicator. 1 = subject is from trial 38825 of the Zandvliet 2016 integrated population PK analysis (phase III open-label uncontrolled repeated-cycle trial; up to 3 cycles of 150 ug SC corifollitropin alfa); 0 = otherwise.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
@@ -28347,10 +28347,10 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `STUD38825` -- source spelling in `Zandvliet_2016_corifollitropin_alfa.R`; no value transformation.
 - **Example models:** `Zandvliet_2016_corifollitropin_alfa.R`.
-- **Notes:** paste(
+- **Notes:** Subject-level / time-fixed. Multiplicative factor 1.12 on the total FSH immunoreactivity prediction in trial 38825 (Zandvliet 2016 Table 3 theta_15). The trial effect was introduced to account for unexplained between-trial differences in the FSH immunoreactivity assay; it leaves corifollitropin alfa concentrations unaffected. Default 0 for general simulation use; set to 1 only when replicating Zandvliet 2016 trial 38825.
 
-### STUDY_06029 (**canonical for paste(**)
-- **Description:** paste(
+### STUDY_06029 (**canonical for trial 06029 (NCT01144416) indicator**)
+- **Description:** Trial 06029 (NCT01144416) indicator. 1 = subject is from trial 06029 of the Zandvliet 2016 integrated population PK analysis (phase III multiple-cycles non-inferiority trial; single 150 ug SC dose per cycle); 0 = otherwise.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
@@ -28358,7 +28358,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `STUD06029` -- source spelling in `Zandvliet_2016_corifollitropin_alfa.R`; no value transformation.
 - **Example models:** `Zandvliet_2016_corifollitropin_alfa.R`.
-- **Notes:** paste(
+- **Notes:** Subject-level / time-fixed. Multiplicative factor 1.26 on the total FSH immunoreactivity prediction in trial 06029 (Zandvliet 2016 Table 3 theta_14). The trial effect was introduced to account for unexplained between-trial differences in the FSH immunoreactivity assay; it leaves corifollitropin alfa concentrations unaffected. Default 0 for general simulation use; set to 1 only when replicating Zandvliet 2016 trial 06029.
 
 ### STUDY_CSL112_1001 (**canonical for the CSL112_1001 renal-impairment phase 1 study indicator**)
 - **Description:** 1 = subject in the CSL112 phase 1 study CSL112_1001 (NCT02427035; single doses of placebo, 2 or 6 g CSL112 in subjects with moderate renal impairment and matched healthy subjects); 0 = any other study. Subject-level (time-fixed).
@@ -29896,10 +29896,10 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `FORM` -- source spelling in `Li_2020_ubrogepant.R`, `Li_2020_ubrogepant_placebodelinked.R`; no value transformation.
 - **Example models:** `Li_2020_ubrogepant.R`, `Li_2020_ubrogepant_placebodelinked.R`.
-- **Notes:** paste(
+- **Notes:** Per-dose formulation switch for ka, F1 and the absorption lag (supplementary code FORM = 1 for SD-OCT and FORM = 4 for the low-compression HME tablet, 'HME_Low' in Figures 2 and S7). All E-R data came from SD-OCT; the HME branch is used for the phase III dose predictions (Figures 2 to 4). The SD-OCT bioavailability carries the migraine-attack reduction of the control stream; the HME branch has none, as written in the code.
 
-### FORM_QTP_QLNC (**canonical for paste0(**)
-- **Description:** paste0(
+### FORM_QTP_QLNC (**canonical for quetiapine formulation indicator**)
+- **Description:** Quetiapine formulation indicator: 1 = lipid core nanocapsules (QLNC), 0 = quetiapine solution (FQ).
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
@@ -29907,7 +29907,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `NANO` -- source spelling in `Dias_2024_quetiapine_rat.R`; no value transformation.
 - **Example models:** `Dias_2024_quetiapine_rat.R`.
-- **Notes:** paste0(
+- **Notes:** Gates the nanoparticle state: the NM-TRAN control stream sets A_0(6) = DNANO and DADT(6) = -KELNANO * A(6) only when NANO == 1, and uses the blunting term 1/(1 + NP) in the drug effect only when NANO == 1. Because NP0 is multiplied by this indicator, nano(0) is zero for FQ, the nano ODE is identically zero, and the blunting term collapses to 1 -- so the single unified expression used in model() reproduces both NM-TRAN branches exactly.
 
 ### FORM_LUSUTROMBOPAG_TAB3 (**canonical for dose given as the 3 mg tablet in the fed state**)
 - **Description:** Dose given as the 3 mg tablet in the fed state
@@ -29962,7 +29962,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `F1 formulation/food category` -- source spelling in `Katsube_2019_lusutrombopag.R`; no value transformation.
 - **Example models:** `Katsube_2019_lusutrombopag.R`.
-- **Notes:** paste(
+- **Notes:** One of seven mutually exclusive formulation/food indicators; all seven = 0 is the oral solution in the fasted state, the F1 = 1 reference (Methods 'Pharmacokinetic Modelling'). Relative F1 0.884 (fixed), and its own KA 0.166 /h and lag time 0.568 h (Table 2). Used in healthy-subject study 0806M0613 (0.25 and 0.5 mg).
 
 ### FORM_LUSUTROMBOPAG_MIX30 (**canonical for 3.0 mg dose given as 4 x 0.25 mg tablets plus 1 x 2 mg tablet in the fed state**)
 - **Description:** 3.0 mg dose given as 4 x 0.25 mg tablets plus 1 x 2 mg tablet in the fed state
@@ -29997,8 +29997,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Arav_2023_levodopa.R`.
 - **Notes:** Delays the start of tablet release to trel_eccr = 2 h after ingestion (Eq. 16; Table 1 'Release commence 2 h, 1 h after stomach emptying'). Both tablets release first-order at krel = 0.23 /h. The ECCR has no burst (Table 1, B = 0 mg), so dose it wholly into `tablet`; Sinemet CR puts B = 60 mg into `stomach`.
 
-### FORM_BELZ_FMF (**canonical for paste(**)
-- **Description:** paste(
+### FORM_BELZ_FMF (**canonical for belzutifan final market formulation (film-coated tablet) indicator**)
+- **Description:** Belzutifan final market formulation (film-coated tablet) indicator; 0 = oral compressed fit-for-purpose (FFP) tablet
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
@@ -30006,7 +30006,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `FORM` -- source spelling in `Marathe_2023_belzutifan.R`; no value transformation.
 - **Example models:** `Marathe_2023_belzutifan.R`.
-- **Notes:** paste(
+- **Notes:** Per-dose-record indicator. Linear-deviation effect on the absorption rate constant: KA = KApop * (1 + (-0.47) * FORM_BELZ_FMF), i.e. a 47.4% reduction in KA for the film-coated final market formulation relative to the FFP compressed tablet (2.40 -> 1.26 1/h; Marathe 2023 Table 3). Formulation had no effect on AUCss (Discussion). Assessed in a crossover relative- bioavailability study (Study 6), so a subject can contribute both levels; Table S2 reports 190 (79.5%) FFP and 67 (28.0%) FMF records. The source control stream (supplement 2) codes FORM = 1 for FFP (the most common level, reference), FORM = 2 for FMF, and FORM = -99 for missing, with missing mapped onto the FFP reference; the canonical column is re-oriented as FORM_BELZ_FMF = 1 for FMF and 0 for FFP or missing. Formulation was tested on lag time in the SCM but not retained (Table S3).
 
 ### FORM_ERVOGASTAT_SUSP (**canonical for the ervogastat immediate-release oral suspension indicator**)
 - **Description:** 1 = ervogastat given as the immediate-release oral suspension, 0 = any ervogastat tablet (immediate release, slow or fast controlled release, or modified release).
@@ -32802,7 +32802,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `FOR` -- source spelling in `JacoboCabral_2015_tacrolimus.R`; no value transformation.
 - **Example models:** `JacoboCabral_2015_tacrolimus.R`.
-- **Notes:** paste0(
+- **Notes:** Time-fixed per subject. 1 = subject's tacrolimus formulation was not recorded in the source cohort (n = 7 of 53; 13%); 0 = subject's formulation was documented (any of Prograf, Limustin, Framebin or Tenacrine). The Jacobo-Cabral 2015 final model retained the unknown stratum as a separate categorical level with its own Ka and F coefficients rather than imputing or excluding. Downstream simulators normally set FORM_TAC_UNK = 0 for every virtual subject (formulation is known by design); the indicator is included for faithful reproduction of the published equations only.
 
 ### FORM_TAC_LIMUSTIN (**canonical for limustin Mexican generic tacrolimus formulation indicator**)
 - **Description:** Limustin Mexican generic tacrolimus formulation indicator
@@ -32813,7 +32813,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `FOR` -- source spelling in `JacoboCabral_2015_tacrolimus.R`; no value transformation.
 - **Example models:** `JacoboCabral_2015_tacrolimus.R`.
-- **Notes:** paste0(
+- **Notes:** Time-fixed per subject (formulation does not switch within subject in this cohort). 1 = subject received Limustin (a Mexican generic IR tacrolimus product); 0 = subject received any of the three reference-pool formulations (Prograf innovator, Framebin generic, Tenacrine generic) OR formulation was unknown (the unknown stratum is captured separately by FORM_TAC_UNK). The paper groups the Prograf + Framebin + Tenacrine formulations as the reference after backward elimination found no significant difference between them. Jacobo-Cabral 2015 cohort (Methods): 9/53 (17%) received Limustin; the reference pool covers 37/53 (70%; Prograf 29, Framebin 5, Tenacrine 3); 7/53 (13%) had unknown formulation (-> FORM_TAC_UNK = 1).
 
 ### FORM_TAC_ENVARSUS (**canonical for the LCP-Tac / Envarsus MeltDose extended-release tacrolimus formulation indicator**)
 - **Description:** 1 = subject (or occasion) received once-daily LCP-Tac, the life-cycle-pharma MeltDose melt-extrusion extended-release tacrolimus tablet marketed as Envarsus / Envarsus XR (Chiesi Farmaceutici in Europe, Veloxis in the US); 0 = subject received a non-LCP-Tac oral tacrolimus product, in practice the twice-daily immediate-release formulation IR-Tac (Prograf, Astellas). Per-subject in parallel-group designs and per-occasion in the within-patient conversion designs that dominate this literature. MeltDose technology raises oral bioavailability and spreads release along the whole gastrointestinal tract to the colon, which is why LCP-Tac needs a lower daily dose than IR-Tac for equal exposure.
@@ -35608,7 +35608,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `mu` -- source spelling in `Chae_2024_rocuronium_mepcv.R`; no value transformation.
 - **Example models:** `Chae_2024_rocuronium_mepcv.R`.
-- **Notes:** paste(
+- **Notes:** Positive mean MEP amplitude (mu, uV), supplied as a continuous input covariate (e.g., from observed replicate MEP recordings or from Chae_2024_rocuronium.R predictions). Note that Table 3's sub-heading prints '(mV)' by typographical error; Section 3.4, Figure 3A, Table 2, and Table S2 confirm all MEP amplitudes are in microvolts (uV).
 
 ### MONTH1 (**canonical for first-month-of-treatment landmark indicator**)
 - **Description:** Binary within-subject landmark indicator: 1 = the observation falls within the first 30 days after treatment initiation, 0 = subsequent months. Time-varying within subject -- gates a transient step change in typical-value CL that the source paper attributes to higher Erwinia asparaginase clearance in the first month of pediatric ALL therapy.
@@ -36419,7 +36419,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `species` -- source spelling in `Jeong_2021_metformin_mpbpk.R`; no value transformation.
 - **Example models:** `Jeong_2021_metformin_mpbpk.R`.
-- **Notes:** paste(
+- **Notes:** 1 = horse, 0 = another species. Selects the horse joint-fit clearance of Table 3 (5.51 mL/min/kg) and the horse physiology of Supplementary Table S2 (BW 530 kg, VB 39800 mL, QCO 26000 mL/min).
 
 ### SPECIES_CAT (**canonical for cat species indicator**)
 - **Description:** Cat species indicator
@@ -36430,7 +36430,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `species` -- source spelling in `Jeong_2021_metformin_mpbpk.R`; no value transformation.
 - **Example models:** `Jeong_2021_metformin_mpbpk.R`.
-- **Notes:** paste(
+- **Notes:** 1 = cat (domestic shorthair), 0 = another species. Selects the cat joint-fit clearance of Table 3 (2.90 mL/min/kg) and the cat physiology of Supplementary Table S2 (BW 5 kg, VB 300 mL, QCO 786 mL/min).
 
 ### SPECIES_MACAQUE (**canonical for cynomolgus macaque species indicator in cross-species / animal-to-human translation models**)
 - **Description:** 1 = the subject is a cynomolgus macaque (*Macaca fascicularis*); 0 = the subject belongs to another species in the same model. Time-fixed per subject. The non-human-primate member of the `SPECIES_<NAME>` one-hot family; see `SPECIES_RABBIT` for the family conventions.
@@ -36752,8 +36752,8 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Fattinger_1991_quinidine.R` (multiplicative reduction of the non-renal CL arm of total apparent CL from 12.6 L/h to 6.8 L/h when set to 1; log-multiplicative effect `e_dis_hf_or_lf_sev_cl_nonren = log(6.8/12.6) = log(0.5397)`; Table 1 reduction in objective function 10.8, P < 0.005).
 - **Notes:** Scope kept `specific` because the pooled HF-or-LF semantic is paper-specific (Fattinger 1991 pools the two severe end-organ-failure axes because the cohort had n = 2 + 3 subjects in those groups and similar effect sizes). A future model that retains severe HF and severe LF as separate covariates (with enough subjects in each to estimate them independently) should use the existing `HEPIMP_SEV` canonical for the severe-hepatic axis and register a parallel `CARDIMP_SEV` canonical for the severe-cardiac axis rather than reuse this pooled indicator. The DIS_HF_OR_LF_SEV pooling preserves the load-bearing convention of the source paper without forcing later users to artificially separate the two axes when the published evidence base lumps them.
 
-### DIS_HF_OR_CARDSURG (**canonical for paste(**)
-- **Description:** paste(
+### DIS_HF_OR_CARDSURG (**canonical for cardiac failure or cardiac surgery, pooled**)
+- **Description:** Pooled binary indicator for cardiac failure or cardiac surgery, the only non-weight covariate retained after backward stepwise elimination.
 - **Units:** (binary)
 - **Type:** binary
 - **Scope:** specific
@@ -36761,7 +36761,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Source aliases:**
   - `HEART` -- source spelling in `Hawwa_2013_ranitidine.R`; no value transformation.
 - **Example models:** `Hawwa_2013_ranitidine.R`.
-- **Notes:** paste(
+- **Notes:** 1 = subject has cardiac failure or has undergone (or is in the postoperative period of) cardiac surgery; 0 = neither. Hawwa 2013 Table 1 reports 14 subjects with cardiac failure, 10 with cardiac surgery, and 17 in the union (7-subject overlap) out of 78. Surgical indications include patent ductus arteriosus (n = 2), atrial or ventricular septal defect (n = 3), hypoplasia of the left ventricle (n = 1), bilateral pleural effusion (n = 1), and other (n = 3). Patients who had undergone cardiac surgery received only intravenous therapy during the first week following surgery (Table 1 footnote). The covariate is treated as time-fixed per subject.
 
 ### FORM_QUIN_SR (**canonical for slow-release quinidine bisulphate vs immediate-release quinidine sulphate formulation indicator**)
 - **Description:** 1 = subject received slow-release quinidine bisulphate (e.g., Kinidin duriles, Astra; oral slow-release tablets); 0 = subject received immediate-release quinidine sulphate (e.g., Chinidin sulfuricum, Siegfried; oral immediate-release). Per-dose-occasion indicator: in mixed-formulation cohorts a single subject may receive both formulations across dose records, with FORM_QUIN_SR set on each dose record to identify the formulation. The indicator drives the structural switch between formulation-specific zero-order absorption durations and relative bioavailability (slow-release QBS shows ~6 h duration of absorption vs ~1.4 h for immediate-release QS, and ~1.36-fold higher relative bioavailability vs the QS reference).
