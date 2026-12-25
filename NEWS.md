@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Cazer 2017 chlortetracycline PK/PD and enteric E. coli antimicrobial-resistance QSP model in beef cattle ([doi:10.3389/fmicb.2017.01753](https://doi.org/10.3389/fmicb.2017.01753); corrigendum [doi:10.3389/fmicb.2018.00949](https://doi.org/10.3389/fmicb.2018.00949)) -- feedlot beef steers under ARLA, ADC and ADT oral dosing regimens.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
