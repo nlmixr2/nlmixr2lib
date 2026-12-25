@@ -22501,6 +22501,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
   - "Route of administration: IV / IM" (supplementary Table S1 row in Clegg 2024) -- used in `Clegg_2024_tixagevimab_cilgavimab.R`, `Clegg_2024_tixagevimab.R`, `Clegg_2024_cilgavimab.R`. The comparator non-IV route here is **intramuscular**, not SC.
 - **Example models:**
   - `Yu_2022_ofatumumab.R` (exponential effect on R0, CL, Q, ksyninf).
+  - `FDA_2020_ofatumumab.R` (exponential effect on baseline target synthesis rate ksyn0 per BLA 125326 SUPPL-70 Table 2-1).
   - `Zierhut_2008_osteoprotegerin.R` (per-subject indicator switching the PK observation residual SD between the IV cohort (`propSd_Cc_iv`) and the SC cohort (`propSd_Cc_sc`)).
   - `Wang_2021_pertuzumab.R` (per-subject indicator switching the proportional residual SD between the IV (`propSd_Cc_iv` = 0.175) and SC (`propSd_Cc_sc` = 0.155) cohorts of the FeDeriCa popPK).
   - `FiedlerKelly_2019_fremanezumab.R` (per-subject indicator switching both the central volume of distribution (Vc,IV = 2.98 L FIXED vs Vc,SC = 1.88 L) and the residual-error structure (IV: proportional-only with SD = sqrt(0.0467) = 0.21610; SC: combined additive sqrt(0.204) + proportional sqrt(0.0531)) in the pooled phase 1/2b/3 fremanezumab popPK).
@@ -22650,7 +22651,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Scope:** specific
 - **Reference category:** 0 (PFS).
 - **Source aliases:** "Formulation = AI" (categorical effect column in Yu 2022 covariate equations).
-- **Example models:** `Yu_2022_ofatumumab.R` (exponential effect on k_e(P) and R0), `Diep_2026_donidalorsen.R` (Phoenix linear-effect `(1 + e_device_ai_ka * DEVICE_AI)` on the typical SC absorption rate constant with theta = +0.262 -> multiplier 1.262 for autoinjector vs vial-and-syringe reference; characterized in the ISIS 721744-CS9 single-dose bioequivalence cohort).
+- **Example models:** `Yu_2022_ofatumumab.R` (exponential effect on k_e(P) and R0), `FDA_2020_ofatumumab.R` (exponential effect on complex elimination rate ke(P) per BLA 125326 SUPPL-70 Table 2-1), `Diep_2026_donidalorsen.R` (Phoenix linear-effect `(1 + e_device_ai_ka * DEVICE_AI)` on the typical SC absorption rate constant with theta = +0.262 -> multiplier 1.262 for autoinjector vs vial-and-syringe reference; characterized in the ISIS 721744-CS9 single-dose bioequivalence cohort).
 - **Notes:** Set to 0 (PFS / vial reference) for IV subjects, since the device is undefined for IV; the IV-specific effects are captured by `ROUTE_IV` instead. Scope: specific because the AI / vial / PFS contrast and which parameters it affects depend on the study's device-comparison design.
 
 ### INJSITE_ARM (**canonical for injection-site = arm indicator**)
