@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zheng 2020 JNJ-61178104, golimumab, and CNTO 6785 TNF-alpha/IL-17A quasi-equilibrium TMDD models ([doi:10.1080/19420862.2020.1770018](https://doi.org/10.1080/19420862.2020.1770018)) -- cynomolgus monkeys and healthy human subjects (allometric projection and observed FIH PK).
+- Add Caruso 2020 alternative complement pathway, hemolysis, and eculizumab QSP model ([doi:10.1371/journal.pcbi.1008139](https://doi.org/10.1371/journal.pcbi.1008139)) -- healthy human homeostasis, paroxysmal nocturnal hemoglobinuria (PNH type 2 and type 3) treated with eculizumab, and in vitro fluid-phase and hemolytic assays.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 

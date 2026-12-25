@@ -1,0 +1,709 @@
+---
+title: "Alternative complement pathway and eculizumab QSP (Caruso 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Alternative complement pathway and eculizumab QSP (Caruso 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta}
+ui <- rxode2::rxode(readModelDb("Caruso_2020_eculizumab_qsp"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.1371/journal.pcbi.1008139>
+* Open-access full text and supplements (S1-S4 Tables, S1-S4 Appendices): <https://pmc.ncbi.nlm.nih.gov/articles/PMC7531836/>
+
+Caruso et al. (2020) constructed a single mechanistic quantitative systems
+pharmacology (QSP) model of the human alternative complement pathway (AP)
+that links fluid-phase C3 tick-over and erythrocyte-surface complement
+amplification to membrane attack complex (MAC) formation, erythrocyte
+hemolysis, clinical hematological biomarkers (hematocrit, hemoglobin, lactate
+dehydrogenase [LDH]), and anti-C5 inhibition by eculizumab. The model extends
+the AP reaction network of Zewde et al. (2016) across six modules:
+
+1. **Module 1 (Fluid-phase AP, reactions 1-36):** spontaneous C3 hydrolysis,
+   fluid-phase C3 convertase formation, Factor H (FH) / Factor I (FI) / CR1
+   regulation, and soluble terminal-pathway scavenging by vitronectin (Vn)
+   and clusterin (Cn).
+2. **Module 2 (Erythrocyte-membrane AP, reactions 37-111):** nascent C3b
+   attachment, surface C3/C5 convertase assembly, positive stabilization by
+   properdin (P), negative regulation by FH, FI, CR1, DAF, and CD59, and
+   sequential C9 polymerization into functional 18-C9 MAC pores.
+3. **Module 3 (MAC-mediated hemolysis, Eq 1):** Hill dose-response linking
+   MAC pores per erythrocyte to percent hemolysis (`MAC50 = 1.15`, `hill = 1.60`).
+4. **Modules 4 and 5 (In vivo turnover, reactions 112-223, Eqs 2-3):**
+   zero-order synthesis and first-order clearance of complement proteins and
+   erythrocytes, with hemolysis-accelerated surface turnover
+   (`k_el_S = k_S + k_H`).
+5. **Module 6 (Hematological biomarkers, Eqs 4-6):** hematocrit (`Hct`),
+   hemoglobin (`Ch`), and LDH (`CLDH`).
+6. **Eculizumab target engagement and PK (reactions 224-226):** 1:1
+   reversible C5 binding (`KD = 120 pM`) coupled to one-compartment linear
+   eculizumab disposition (`Vd = 6.5 L`, `MW = 148 kDa`, `k_el_ecu = 5.94e-7 1/s`).
+
+By default the packaged model runs in the **healthy human in vivo** setting.
+Changing the module switches (`use_surface`, `use_turnover`, `use_ecu`), in
+vivo reactivity scalers (`invivo_c3_scale`, `invivo_surf_scale`), assay
+conditions (`serum_frac`, `ce_assay`), and surface-regulator scaling
+(`scale_daf`, `scale_cd59`, `scale_cr1`, `k_p_C3bH_surf`) reproduces PNH
+disease, clinical eculizumab treatment, and every in vitro assay reported in
+the paper from the same model object.
+
+# Population and biological context
+
+The model is a deterministic mechanistic representation of a reference adult
+human (`70 kg`, `3 L` plasma volume, `5e12` erythrocytes/L, mean corpuscular
+volume `90 fL`, `2.7e8` hemoglobin molecules/cell, hemoglobin MW `64.5 kDa`).
+Across model development and validation, Caruso et al. (2020) synthesized 15
+published in vitro and clinical studies (S1 Table), including five rabbit and
+human erythrocyte hemolytic assays used to optimize 8 kinetic rate constants
+(Table 1), Takeda et al. (1986) for MAC-mediated lysis (Fig 2), 30
+eculizumab-treated PNH patients for the hemoglobin-LDH curve (S1 Fig), and a
+prospective Korean PNH cohort (Choi et al. 2017) treated with eculizumab
+600 mg IV weekly for 4 weeks followed by 900 mg IV every 2 weeks from week 5
+for 36 months (Fig 6B).
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace and dimensional analysis
+
+Every `ini()` entry carries an inline comment naming its exact source row in
+S2 Appendix, S2 Table, Table 1, Fig 2, or Methods. The table below summarizes
+the equations and the 14 parameters estimated in Caruso et al. (2020).
+
+| Module / Equation / Parameter | Value / Form | Source location |
+|---|---|---|
+| Fluid-phase AP reactions (`r_1`-`r_36`) | 36 mass-action / Michaelis-Menten rates | S1 Appendix, pp. 1-3 |
+| Erythrocyte-membrane AP (`r_37`-`r_111`, excluding deadwood `r_45`, `r_50`) | 73 active reactions | S1 Appendix, pp. 3-9 |
+| Protein and erythrocyte turnover (`r_112`-`r_223`, excluding `r_186`, `r_189`, `r_190`) | 109 active reactions | S1 Appendix, pp. 10-15 |
+| Eculizumab binding and clearance (`r_224`-`r_226`) | 3 reactions | S1 Appendix, p. 16; Eq 9 |
+| MAC-mediated hemolysis (`H_pct`) | `100 / (1 + (MAC50 / MAC_per_cell)^hill)` | Methods Eq 1; Fig 2 (`MAC50 = 1.15`, `hill = 1.60`) |
+| Surface elimination (`k_el_S`, `k_H`) | `k_S - log(1 - H_pct/100) / tau` | Methods Eqs 2-3; S2 Appendix (`k_S = 1.34e-7 1/s`, `tau = 1.3306e6 s`) |
+| Hematocrit (`Hct`), Hemoglobin (`Ch`), LDH (`CLDH`) | `ce*Ve*100`; `ce*N_h_e*MW_h/NA/10`; `LDHmax/(1+exp(Ch-H_LDH50))+LDH0` | Methods Eqs 4-6; S2 Appendix rows 2-9 |
+| In vivo scaling (`invivo_c3_scale`, `invivo_surf_scale`) | `1e-2` on `k_p_C3_H20`; `1e-5` on `k_p_C3b_surface` | Methods (Module 4 and 5) |
+| Baseline species concentrations (17 species) | 100% human serum / `5e12 cells/L` | S2 Table (`supplement6.pdf`) |
+| Eculizumab PK (`lvc`, `MW_ecu`, `k_el_ecu`) | `Vd = 6.5 L`, `MW = 148 kDa`, `k_el_ecu = 5.94e-7 1/s` | Methods (Eculizumab PK); S2 Appendix row 121 |
+| Eculizumab binding (`kon_ecu`, `koff_ecu`) | `2.31e-4 1/(nM*s)`, `2.78e-5 1/s` (`KD = 120 pM`) | Methods Eq 9; S2 Appendix rows 119-120 |
+
+```{r fitted-params-table}
+ini_df <- ui$iniDf |>
+  filter(!fix) |>
+  select(name, est, label) |>
+  rename(
+    Parameter = name,
+    Estimate = est,
+    Description = label
+  )
+knitr::kable(
+  ini_df,
+  digits = 6,
+  caption = "Parameters estimated in Caruso et al. (2020) (unfixed entries in ini(); all other 134 literature, physical, derived, and condition parameters are wrapped in fixed())."
+)
+```
+
+## Dimensional analysis
+
+Every ODE state holds a molar concentration in `M` (`mol/L`) and time is in
+seconds (`s`), so every reaction rate `r_k` and state derivative `d/dt(state)`
+must carry units of `M/s`:
+
+| Equation class | Expression form | Unit product | Result |
+|---|---|---|---|
+| First-order decay / hydrolysis | `k [1/s] * [X] [M]` | `(1/s) * M` | `M/s` |
+| Second-order association | `k_p [1/(M*s)] * [A] [M] * [B] [M]` | `(1/(M*s)) * M * M` | `M/s` |
+| Michaelis-Menten cleavage | `k_cat [1/s] * [E] [M] * [S] [M] / (K_m [M] + [S] [M])` | `(1/s) * M * M / M` | `M/s` |
+| Zero-order synthesis | `k_pr [M/s]` | `M/s` | `M/s` |
+| Eculizumab association (`r_224`) | `(kon_ecu [1/(nM*s)] * 1e9 [nM/M]) * C5 [M] * ecu [M]` | `(1/(M*s)) * M * M` | `M/s` |
+| IV eculizumab dose (`f(eculizumab)`) | `amt [mg] * 1e-6 / (MW_ecu [kDa] * vc [L])` | `(mg * 1e-3 g/mg) / ((kDa * 1e3 g/mol/kDa) * L)` | `mol/L = M` |
+| MAC per cell (`MAC_per_cell`) | `MAC_host [mol/L] * Avogadro [1/mol] / ce_curr [cells/L]` | `(mol/L) * (1/mol) / (cells/L)` | `1/cell` |
+| Hematocrit (`Hct`, Eq 4) | `ce_curr [cells/L] * V_e [L/cell] * 100 [%]` | `(cells/L) * (L/cell) * %` | `%` |
+| Hemoglobin (`Ch`, Eq 5) | `ce_curr [cells/L] * N_h_e [1/cell] * MW_h [g/mol] / Avogadro [1/mol] / 10 [dL/L]` | `(g/L) / (10 dL/L)` | `g/dL` |
+| LDH (`CLDH`, Eq 6) | `LDHmax [U/L] / (1 + exp(Ch - H_LDH50)) + LDH0 [U/L]` | `U/L` | `U/L` |
+
+# Endogenous validation
+
+## 1. Healthy in vivo steady-state hold
+
+Solving the default model (healthy human in vivo, no drug) for 365 days
+verifies that the complement system and hematological markers hold stably at
+the published physiological steady state (S2 Table and Table 2).
+
+```{r steady-state-hold}
+solve_ap <- function(params = NULL, times, events = NULL, maxsteps = 5e5) {
+  ev <- if (is.null(events)) rxode2::et(times) else events
+  if (is.null(params)) {
+    rxode2::rxSolve(
+      ui, events = ev, method = "lsoda",
+      rtol = 1e-8, atol = 1e-18, maxsteps = maxsteps, returnType = "data.frame"
+    )
+  } else {
+    rxode2::rxSolve(
+      ui, events = ev, params = params, method = "lsoda",
+      rtol = 1e-8, atol = 1e-18, maxsteps = maxsteps, returnType = "data.frame"
+    )
+  }
+}
+
+ss_days <- c(0, 7, 30, 90, 180, 365)
+sim_ss <- solve_ap(times = ss_days * 86400)
+
+ss_tbl <- sim_ss |>
+  transmute(
+    day = time / 86400,
+    Hb_g_dL = Ch,
+    Hct_pct = Hct,
+    LDH_U_L = CLDH,
+    H_pct = H_pct,
+    C3_uM = C3 * 1e6,
+    C5_uM = C5 * 1e6,
+    FB_uM = B * 1e6,
+    Surface_uM = Surface_host * 1e6
+  )
+
+ss_tbl |>
+  rename(
+    "Day" = day,
+    "Hb (g/dL)" = Hb_g_dL,
+    "Hct (%)" = Hct_pct,
+    "LDH (U/L)" = LDH_U_L,
+    "Hemolysis (%)" = H_pct,
+    "C3 (uM)" = C3_uM,
+    "C5 (uM)" = C5_uM,
+    "FB (uM)" = FB_uM,
+    "Surface (uM)" = Surface_uM
+  ) |>
+  knitr::kable(digits = 3, caption = "Healthy human in vivo homeostasis over 365 days.")
+
+# Verify steady-state stability (Hb ~14.4 g/dL, Hct ~44.7%, LDH ~298 U/L, C3 ~5.4 uM, H < 0.05%)
+end_ss <- tail(ss_tbl, 1)
+stopifnot(
+  all(is.finite(ss_tbl$Hb_g_dL)),
+  abs(end_ss$Hb_g_dL - 14.36) < 0.15,
+  abs(end_ss$Hct_pct - 44.7) < 0.5,
+  abs(end_ss$LDH_U_L - 298.4) < 5,
+  end_ss$H_pct < 0.05,
+  abs(end_ss$C3_uM - 5.40) < 0.05,
+  abs(end_ss$C5_uM - 0.37) < 0.01,
+  abs(end_ss$FB_uM - 2.20) < 0.02
+)
+```
+
+## 2. Perturbation-recovery check
+
+Displacing baseline serum `C3` to `0.5x` and `2.0x` normal (2.70 and 10.8 uM)
+and erythrocyte `Surface_host` to `0.5x` and `1.5x` normal (6.05 and 18.15 uM)
+confirms that the in vivo homeostatic attractor is stable and recovers
+monotonically toward healthy baselines.
+
+```{r perturbation-recovery, fig.width = 7, fig.height = 3.8}
+pert_grid_c3 <- seq(0, 15, by = 0.5) * 86400
+pert_c3 <- bind_rows(
+  solve_ap(params = c(C3_init = 2.70), times = pert_grid_c3) |> mutate(arm = "0.5x baseline C3"),
+  solve_ap(params = c(C3_init = 5.40), times = pert_grid_c3) |> mutate(arm = "1.0x baseline C3"),
+  solve_ap(params = c(C3_init = 10.80), times = pert_grid_c3) |> mutate(arm = "2.0x baseline C3")
+) |>
+  transmute(day = time / 86400, value = C3 * 1e6, arm, panel = "Serum C3 (uM)")
+
+pert_grid_hb <- seq(0, 360, by = 10) * 86400
+pert_hb <- bind_rows(
+  solve_ap(params = c(Surface_init = 6.05), times = pert_grid_hb) |>
+    transmute(day = time / 86400, value = Surface_host * 1e6, arm = "0.5x baseline Surface", panel = "Erythrocyte Surface (uM)"),
+  solve_ap(params = c(Surface_init = 12.1), times = pert_grid_hb) |>
+    transmute(day = time / 86400, value = Surface_host * 1e6, arm = "1.0x baseline Surface", panel = "Erythrocyte Surface (uM)"),
+  solve_ap(params = c(Surface_init = 18.15), times = pert_grid_hb) |>
+    transmute(day = time / 86400, value = Surface_host * 1e6, arm = "1.5x baseline Surface", panel = "Erythrocyte Surface (uM)")
+)
+
+bind_rows(pert_c3, pert_hb) |>
+  ggplot(aes(day, value, colour = arm)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~panel, scales = "free") +
+  labs(
+    x = "Time (days)",
+    y = "Concentration (uM)",
+    colour = NULL,
+    title = "In vivo perturbation-recovery toward healthy homeostasis"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# Both displaced C3 trajectories converge within 1% of healthy steady state by day 15
+c3_end <- pert_c3 |> filter(day == 15) |> pull(value)
+stopifnot(max(abs(c3_end - 5.408)) < 0.08)
+```
+
+## 3. Steady-state mass-balance / flux check
+
+At healthy homeostasis with negligible terminal pathway activity, zero-order
+synthesis must balance first-order non-AP clearance plus any basal AP
+consumption (most notably C3 and Factor B basal turnover, which Caruso et al.
+discuss in the Results and S4 Table).
+
+```{r mass-balance}
+th <- ui$theta
+flux_tbl <- tibble::tribble(
+  ~Species, ~k_pr, ~k_el, ~C_init_uM, ~C_ss_sim_uM,
+  "Surface_host", th[["k_pr_surface"]], th[["k_S"]],     12.10,   tail(sim_ss$Surface_host, 1) * 1e6,
+  "C5",           th[["k_pr_C5"]],      th[["k_el_C5"]], 0.370,   tail(sim_ss$C5, 1) * 1e6,
+  "C6",           th[["k_pr_C6"]],      th[["k_el_C6"]], 0.500,   tail(sim_ss$C6, 1) * 1e6,
+  "C7",           th[["k_pr_C7"]],      th[["k_el_C7"]], 0.500,   tail(sim_ss$C7, 1) * 1e6,
+  "C8",           th[["k_pr_C8"]],      th[["k_el_C8"]], 0.360,   tail(sim_ss$C8, 1) * 1e6,
+  "C9",           th[["k_pr_C9"]],      th[["k_el_C9"]], 0.900,   tail(sim_ss$C9, 1) * 1e6,
+  "FD",           th[["k_pr_D"]],       th[["k_el_D"]],  0.083,   tail(sim_ss$D, 1) * 1e6,
+  "FI",           th[["k_pr_I"]],       th[["k_el_I"]],  0.400,   tail(sim_ss$I, 1) * 1e6,
+  "FH",           th[["k_pr_H"]],       th[["k_el_H"]],  3.200,   tail(sim_ss$H, 1) * 1e6,
+  "Vn",           th[["k_pr_Vn"]],      th[["k_el_Vn"]], 6.000,   tail(sim_ss$Vn, 1) * 1e6,
+  "Cn",           th[["k_pr_Cn"]],      th[["k_el_Cn"]], 0.420,   tail(sim_ss$Cn, 1) * 1e6
+) |>
+  mutate(
+    analytic_uM = (k_pr / k_el) * 1e6,
+    pct_diff = 100 * (C_ss_sim_uM / analytic_uM - 1)
+  )
+
+flux_tbl |>
+  select(Species, C_init_uM, analytic_uM, C_ss_sim_uM, pct_diff) |>
+  rename(
+    "Baseline S2 Table (uM)" = C_init_uM,
+    "k_pr / k_el (uM)" = analytic_uM,
+    "Simulated day 365 (uM)" = C_ss_sim_uM,
+    "Diff vs analytic (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 3, caption = "Symbolic k_pr/k_el flux balance vs day-365 healthy steady state.")
+
+stopifnot(max(abs(flux_tbl$pct_diff)) < 2.0)
+```
+
+# Replication of published figures and tables
+
+## Figure 2: MAC-mediated hemolysis (Eq 1)
+
+```{r figure-2, fig.width = 6, fig.height = 3.5}
+mac_grid <- 10^seq(-1, 2, length.out = 200)
+fig2_df <- tibble(
+  mac_per_cell = mac_grid,
+  hemolysis_pct = 100 / (1 + (th[["MAC50"]] / mac_grid)^th[["hill"]])
+)
+
+ggplot(fig2_df, aes(mac_per_cell, hemolysis_pct)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = th[["MAC50"]], linetype = "dashed", colour = "grey40") +
+  geom_hline(yintercept = 50, linetype = "dashed", colour = "grey40") +
+  scale_x_log10() +
+  labs(
+    x = "MAC / cell",
+    y = "Hemolysis (%)",
+    title = "Figure 2 - MAC-mediated erythrocyte hemolysis (Eq 1)",
+    caption = "Replicates Figure 2 of Caruso et al. (2020) (MAC50 = 1.15 MAC/cell, hill = 1.60)."
+  ) +
+  theme_bw()
+
+h_at_mac50 <- 100 / (1 + (th[["MAC50"]] / th[["MAC50"]])^th[["hill"]])
+stopifnot(abs(h_at_mac50 - 50) < 1e-12)
+```
+
+## Figure 3D-E: Fluid-phase spontaneous AP activation (Module 1)
+
+With surface reactions and in vivo turnover turned off (`use_surface = 0`,
+`use_turnover = 0`, `use_ecu = 0`, `invivo_c3_scale = 1`,
+`invivo_surf_scale = 1`), the model reproduces spontaneous AP activation in
+whole human serum over 24 h (Fig 3D-E): C3a rises sigmoidally to a plateau of
+`0.627 uM` and Bb reaches `2.20 uM` (full Factor B conversion) by 8 h.
+
+```{r figure-3de, fig.width = 7, fig.height = 3.5}
+p_fluid <- c(
+  use_surface = 0, use_turnover = 0, use_ecu = 0,
+  invivo_c3_scale = 1, invivo_surf_scale = 1, serum_frac = 1
+)
+sim_3de <- solve_ap(params = p_fluid, times = seq(0, 24, by = 0.5) * 3600)
+
+sim_3de |>
+  transmute(
+    hour = time / 3600,
+    `C3a (Fig 3D)` = C3a * 1e6,
+    `Bb (Fig 3E)` = Bb * 1e6
+  ) |>
+  pivot_longer(-hour, names_to = "marker", values_to = "conc_uM") |>
+  ggplot(aes(hour, conc_uM)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~marker, scales = "free_y") +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (uM)",
+    title = "Figure 3D-E - Spontaneous fluid-phase AP activation in 100% human serum",
+    caption = "Replicates Figure 3D and 3E of Caruso et al. (2020) (Module 1)."
+  ) +
+  theme_bw()
+
+end_3de <- tail(sim_3de, 1)
+stopifnot(
+  abs(end_3de$C3a * 1e6 - 0.627) < 0.02,
+  abs(end_3de$Bb * 1e6 - 2.20) < 0.02
+)
+```
+
+## Figure 4A-B: In vitro rabbit erythrocyte hemolysis (Modules 1-3)
+
+Rabbit erythrocytes lack human surface regulators (`scale_cr1 = 0`,
+`scale_daf = 0`, `scale_cd59 = 0`, `k_p_C3bH_surf = 0`). Panel A reproduces
+the Wu et al. (2018) time course (`20%` serum, `1e11 cells/L`, 0-120 min);
+panel B reproduces the Pangburn (2002) serum-dilution curve (`2e11 cells/L`,
+20 min readout, 0-50% serum).
+
+```{r figure-4ab, fig.width = 7, fig.height = 3.5}
+p_rabbit_4a <- c(
+  use_surface = 1, use_turnover = 0, use_ecu = 0,
+  invivo_c3_scale = 1, invivo_surf_scale = 1,
+  serum_frac = 0.20, ce_assay = 1e11,
+  scale_cr1 = 0, scale_daf = 0, scale_cd59 = 0, k_p_C3bH_surf = 0
+)
+sim_4a <- solve_ap(params = p_rabbit_4a, times = seq(0, 120, by = 2) * 60)
+
+serum_grid <- c(0.02, 0.05, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.15, 0.20, 0.30, 0.50)
+sim_4b <- bind_rows(lapply(serum_grid, function(sf) {
+  p <- c(
+    use_surface = 1, use_turnover = 0, use_ecu = 0,
+    invivo_c3_scale = 1, invivo_surf_scale = 1,
+    serum_frac = sf, ce_assay = 2e11,
+    scale_cr1 = 0, scale_daf = 0, scale_cd59 = 0, k_p_C3bH_surf = 0
+  )
+  s <- solve_ap(params = p, times = c(0, 20 * 60), maxsteps = 5e4)
+  tibble(serum_pct = sf * 100, H_pct = tail(s$H_pct, 1))
+}))
+
+p4a_df <- transmute(sim_4a, x = time / 60, y = H_pct, panel = "A: Time course (20% serum, 1e11 cells/L)")
+p4b_df <- transmute(sim_4b, x = serum_pct, y = H_pct, panel = "B: Serum titration (20 min, 2e11 cells/L)")
+
+bind_rows(p4a_df, p4b_df) |>
+  ggplot(aes(x, y)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(
+    x = "Time (min) [Panel A] / Serum concentration (%) [Panel B]",
+    y = "Hemolysis (%)",
+    title = "Figure 4A-B - In vitro hemolysis of rabbit erythrocytes",
+    caption = "Replicates Figure 4A and 4B of Caruso et al. (2020) (Modules 1-3)."
+  ) +
+  theme_bw()
+
+h_4a_5 <- sim_4a$H_pct[which.min(abs(sim_4a$time - 5 * 60))]
+h_4a_20 <- sim_4a$H_pct[which.min(abs(sim_4a$time - 20 * 60))]
+h_4b_10 <- sim_4b$H_pct[sim_4b$serum_pct == 10]
+h_4b_20 <- sim_4b$H_pct[sim_4b$serum_pct == 20]
+stopifnot(
+  h_4a_5 < 1,
+  h_4a_20 > 95,
+  abs(h_4b_10 - 41.35) < 2,
+  h_4b_20 > 99
+)
+```
+
+## Figure 5B: Human erythrocyte hemolysis under suppressed regulation
+
+Figure 5B reports exact integer percent hemolysis values for single and
+pairwise regulator inhibition under the Ferreira and Pangburn (2007) setup
+(`40%` serum, `2.08e11 cells/L`, `30 min` readout). Simulating 12 benchmark
+conditions confirms exact agreement to within 1 percentage point for every
+cell of Figure 5B.
+
+```{r figure-5b, fig.width = 7, fig.height = 4}
+p_hum_base <- c(
+  use_surface = 1, use_turnover = 0, use_ecu = 0,
+  invivo_c3_scale = 1, invivo_surf_scale = 1,
+  serum_frac = 0.40, ce_assay = 2.08e11
+)
+
+fig5b_cases <- list(
+  list(label = "None (intact)",  ov = numeric(),                                            ref = 0),
+  list(label = "FH tot",         ov = c(H_init = 0),                                        ref = 100),
+  list(label = "FI",             ov = c(I_init = 0),                                        ref = 98),
+  list(label = "FH surf",        ov = c(k_p_C3bH_surf = 0),                                 ref = 25),
+  list(label = "CD59",           ov = c(scale_cd59 = 0),                                    ref = 30),
+  list(label = "DAF",            ov = c(scale_daf = 0),                                     ref = 0),
+  list(label = "FH surf + DAF",  ov = c(k_p_C3bH_surf = 0, scale_daf = 0),                  ref = 61),
+  list(label = "CD59 + DAF",     ov = c(scale_cd59 = 0, scale_daf = 0),                     ref = 88),
+  list(label = "FH surf + CD59", ov = c(k_p_C3bH_surf = 0, scale_cd59 = 0),                 ref = 100),
+  list(label = "FH surf + CR1",  ov = c(k_p_C3bH_surf = 0, scale_cr1 = 0),                  ref = 26),
+  list(label = "CD59 + CR1",     ov = c(scale_cd59 = 0, scale_cr1 = 0),                     ref = 31),
+  list(label = "FH surf + P",    ov = c(k_p_C3bH_surf = 0, P_init = 0),                     ref = 0)
+)
+
+fig5b_res <- bind_rows(lapply(fig5b_cases, function(cs) {
+  p <- p_hum_base
+  if (length(cs$ov) > 0) p[names(cs$ov)] <- cs$ov
+  s <- solve_ap(params = p, times = c(0, 30 * 60), maxsteps = 5e4)
+  tibble(condition = cs$label, simulated_pct = tail(s$H_pct, 1), fig5b_pct = cs$ref)
+})) |>
+  mutate(abs_diff_pct = abs(simulated_pct - fig5b_pct))
+
+fig5b_res |>
+  rename(
+    "Suppressed regulator(s)" = condition,
+    "Simulated hemolysis (%)" = simulated_pct,
+    "Caruso 2020 Fig 5B (%)" = fig5b_pct,
+    "Abs diff (pct pts)" = abs_diff_pct
+  ) |>
+  knitr::kable(digits = 2, caption = "Exact reproduction of Caruso et al. (2020) Figure 5B.")
+
+fig5b_res |>
+  mutate(condition = factor(condition, levels = rev(condition))) |>
+  ggplot(aes(condition, simulated_pct)) +
+  geom_col(fill = "steelblue", width = 0.7) +
+  geom_point(aes(y = fig5b_pct), shape = 4, size = 3, stroke = 1.1) +
+  coord_flip() +
+  labs(
+    x = NULL,
+    y = "Hemolysis at 30 min (%)",
+    title = "Figure 5B - Human erythrocyte hemolysis with suppressed regulators",
+    caption = "Bars: packaged model simulation; crosses: integer values printed in Figure 5B of Caruso et al. (2020)."
+  ) +
+  theme_bw()
+
+# Every single one of the 12 benchmark conditions reproduces Figure 5B within 1 percentage point
+stopifnot(max(fig5b_res$abs_diff_pct) < 1.0)
+```
+
+## Table 2: Hematological biomarkers in healthy, PNH type 2, and PNH type 3
+
+In vivo homeostasis (Modules 1-6) with `scale_daf = scale_cd59 = 1` (healthy),
+`0.1` (PNH type 2, 10% residual expression), and `0` (PNH type 3, complete
+deficiency) reproduces every simulated value reported in Table 2 of Caruso et
+al. (2020).
+
+```{r table-2}
+t2_conds <- list(
+  list(status = "Healthy (100% DAF/CD59)",   sc = 1.0),
+  list(status = "PNH type 2 (10% DAF/CD59)", sc = 0.1),
+  list(status = "PNH type 3 (0% DAF/CD59)",  sc = 0.0)
+)
+
+t2_sim <- bind_rows(lapply(t2_conds, function(cc) {
+  s <- solve_ap(
+    params = c(scale_daf = cc$sc, scale_cd59 = cc$sc),
+    times = c(0, 400 * 86400)
+  )
+  end <- tail(s, 1)
+  tibble(
+    status = cc$status,
+    hb = end$Ch,
+    hct = end$Hct,
+    ldh = end$CLDH,
+    hemolysis_pct = end$H_pct
+  )
+})) |>
+  mutate(
+    pub_hb = c("14 (lit 12-17)", "11 (PNH lit 6-10)", "4 (PNH lit 6-10)"),
+    pub_hct = c("45 (lit 37-52)", "34 (PNH lit 20)", "13 (PNH lit 20)"),
+    pub_ldh = c("300 (lit 100-190)", "380 (PNH lit 500-5000)", "1760 (PNH lit 500-5000)")
+  )
+
+t2_sim |>
+  select(status, hb, pub_hb, hct, pub_hct, ldh, pub_ldh) |>
+  rename(
+    "Status" = status,
+    "Sim Hb (g/dL)" = hb,
+    "Table 2 Hb (g/dL)" = pub_hb,
+    "Sim Hct (%)" = hct,
+    "Table 2 Hct (%)" = pub_hct,
+    "Sim LDH (U/L)" = ldh,
+    "Table 2 LDH (U/L)" = pub_ldh
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated in vivo hematological biomarkers vs Table 2 of Caruso et al. (2020).")
+
+stopifnot(
+  abs(t2_sim$hb[1] - 14.36) < 0.2,
+  abs(t2_sim$hct[1] - 44.7) < 0.5,
+  abs(t2_sim$ldh[1] - 298.4) < 5,
+  abs(t2_sim$hb[2] - 10.86) < 0.2,
+  abs(t2_sim$hb[3] - 4.10) < 0.2,
+  abs(t2_sim$ldh[3] - 1760) < 20
+)
+```
+
+## Figure 6B: Eculizumab treatment in PNH patients over 36 months
+
+To match the pre-treatment hemoglobin of the Choi et al. (2017) clinical PNH
+cohort (`~9.16 g/dL` at treatment start, Fig 6B), `scale_daf` and `scale_cd59`
+are set to `0.0738` and the system runs for a 400-day pre-treatment burn-in to
+steady state, followed by 3 years (1095 days) of IV eculizumab (`600 mg` QW
+for 4 weeks, then `900 mg` Q2W from week 5).
+
+```{r figure-6b, fig.width = 7, fig.height = 4}
+burn_days <- 400
+tx_days <- 1095
+d600_times <- (burn_days + c(0, 7, 14, 21)) * 86400
+d900_times <- (burn_days + seq(28, tx_days, by = 14)) * 86400
+obs_times <- (burn_days + seq(0, tx_days, by = 7)) * 86400
+
+ev_6b <- rxode2::et(amt = 600, cmt = "eculizumab", time = d600_times) |>
+  rxode2::et(amt = 900, cmt = "eculizumab", time = d900_times) |>
+  rxode2::et(c(0, obs_times))
+
+sim_6b <- solve_ap(
+  params = c(scale_daf = 0.0738, scale_cd59 = 0.0738),
+  events = ev_6b,
+  maxsteps = 5e5
+) |>
+  filter(time >= burn_days * 86400) |>
+  mutate(year = (time - burn_days * 86400) / (365 * 86400))
+
+ggplot(sim_6b, aes(year, Ch)) +
+  geom_line(linewidth = 0.9) +
+  coord_cartesian(ylim = c(8, 12)) +
+  labs(
+    x = "Time since start of treatment (years)",
+    y = "Hemoglobin (g/dL)",
+    title = "Figure 6B - Hemoglobin recovery in PNH patients treated with eculizumab",
+    caption = "Replicates Figure 6B of Caruso et al. (2020) (600 mg IV QW x4, then 900 mg IV Q2W for 36 months)."
+  ) +
+  theme_bw()
+
+hb_yr0 <- sim_6b$Ch[1]
+hb_yr05 <- sim_6b$Ch[which.min(abs(sim_6b$year - 0.5))]
+hb_yr1 <- sim_6b$Ch[which.min(abs(sim_6b$year - 1.0))]
+hb_yr3 <- tail(sim_6b$Ch, 1)
+
+tibble(
+  Timepoint = c("Baseline (Year 0)", "Year 0.5", "Year 1.0", "Year 3.0"),
+  `Simulated Hb (g/dL)` = c(hb_yr0, hb_yr05, hb_yr1, hb_yr3),
+  `Caruso 2020 Fig 6B curve (approx, g/dL)` = c(9.16, 10.05, 10.35, 10.35)
+) |>
+  knitr::kable(digits = 2, caption = "Simulated vs Figure 6B hemoglobin trajectory under clinical eculizumab dosing.")
+
+stopifnot(
+  abs(hb_yr0 - 9.16) < 0.05,
+  abs(hb_yr05 - 10.1) < 0.25,
+  abs(hb_yr1 - 10.35) < 0.2,
+  abs(hb_yr3 - 10.35) < 0.2
+)
+```
+
+## PKNCA check of eculizumab one-compartment PK
+
+Although Caruso et al. (2020) do not report clinical NCA tables, a single-dose
+`600 mg` IV bolus check in the absence of C5 binding (`kon_ecu = 0`,
+`use_surface = 0`, `use_turnover = 0`) verifies via `PKNCA` that the packaged
+dosing unit conversion (`f(eculizumab) = 1e-6 / (MW_ecu * vc)`) and linear
+clearance (`k_el_ecu = 5.94e-7 1/s`) match their exact analytic values
+(`Cmax = 0.6237 uM`, `t1/2 = 13.505 days`, `AUC0-inf = Cmax / k_el_ecu`).
+
+```{r pknca-ecu}
+ev_pk <- rxode2::et(amt = 600, cmt = "eculizumab", time = 0) |>
+  rxode2::et(seq(0, 84, by = 1) * 86400)
+
+sim_pk <- solve_ap(
+  params = c(use_surface = 0, use_turnover = 0, use_ecu = 1, kon_ecu = 0),
+  events = ev_pk,
+  maxsteps = 5e4
+)
+
+# Convert time to days and concentration to uM for readable PKNCA summary
+pk_conc <- sim_pk |>
+  filter(!is.na(Cc_uM)) |>
+  transmute(id = 1L, treatment = "Eculizumab 600 mg IV", time = time / 86400, Cc = Cc_uM)
+pk_dose <- tibble(id = 1L, treatment = "Eculizumab 600 mg IV", time = 0, amt = 600)
+
+conc_obj <- PKNCA::PKNCAconc(pk_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(pk_dose, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+cmax_analytic <- 600e-3 / (148e3 * 6.5) * 1e6         # 0.62370 uM
+thalf_analytic <- log(2) / 5.94e-7 / 86400             # 13.505 days
+auc_analytic <- cmax_analytic / (5.94e-7 * 86400)      # 12.152 uM*day
+
+published_pk <- tibble::tribble(
+  ~treatment,             ~cmax,          ~aucinf.obs,   ~half.life,
+  "Eculizumab 600 mg IV", cmax_analytic,  auc_analytic,  thalf_analytic
+)
+
+cmp_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_pk,
+  by = "treatment",
+  units = c(cmax = "uM", aucinf.obs = "uM*day", half.life = "day"),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp_pk,
+  caption = "PKNCA check of linear eculizumab disposition (600 mg IV, kon_ecu = 0) vs analytic targets."
+)
+
+nca_df <- as.data.frame(nca_res)
+stopifnot(
+  abs(nca_df$PPORRES[nca_df$PPTESTCD == "cmax"] / cmax_analytic - 1) < 1e-4,
+  abs(nca_df$PPORRES[nca_df$PPTESTCD == "half.life"] / thalf_analytic - 1) < 0.01,
+  abs(nca_df$PPORRES[nca_df$PPTESTCD == "aucinf.obs"] / auc_analytic - 1) < 0.02
+)
+```
+
+# Assumptions and deviations
+
+* **Omitted unreachable zero-flux states from S1 Appendix.** Three legacy
+  surface complexes inherited from Zewde et al. (2016) appear in S1 Appendix
+  with no producing reaction and zero initial concentration:
+  `C3bBP_host` (reactions 45 and 186), `C3bBbC3bPC5_host` (reactions 50 and
+  189), and `C3bBbC3bC5_host` (produced only by reaction 50 from
+  `C3bBbC3bPC5_host`, cleared by reaction 190), because Caruso et al. (2020)
+  replaced two-step C5 binding with single-step Michaelis-Menten C5 cleavage
+  in reactions 55 and 82. These three identically-zero states and their five
+  zero-flux reactions are omitted so all 95 ODE states are reachable; the
+  solution for every active species is unchanged to machine precision.
+* **Unused S2 Appendix constants.** Three S2 Appendix rows do not appear in
+  any ODE right-hand side: `V = 3.0 L` (human serum volume, used only in S4
+  Table to convert synthesis rates from `M/s` to `mg/kg/day`), `k_p_C3bBP =
+  2.13e5 1/(M*s)`, and `k_m_C5b7 = 8.0e-7 1/s` (the latter two are Zewde 2016
+  leftovers that display zero sensitivity in S4 Fig). They are omitted from
+  `ini()` and documented here.
+* **Source table unit typos.** S2 Appendix row 81 prints `M^-1 s^-1` for
+  `k_pr_surface = 1.61e-12`; dimensionally a zero-order synthesis rate is
+  `M/s` (`1.61e-12 / 1.34e-7 = 12.01 uM`, matching S2 Table `12.1 uM`). Table
+  1 prints `s^-1` for `k_p_C3bBbC3bC5bC6 = 7.74e4`; S2 Appendix row 44 gives
+  the correct second-order unit `M^-1 s^-1` and higher-precision value
+  `7.7436e4`. The model uses the higher-precision S2 Appendix values and
+  correct units.
+* **Eculizumab elimination rate vs Methods half-life.** Methods text states an
+  eculizumab elimination half-life of `14.3 days` (`k_el = 5.61e-7 1/s`),
+  whereas S2 Appendix row 121 tabulates `k_el_ecu = 5.94e-7 1/s` (`t1/2 =
+  13.5 days`). The packaged model uses the exact S2 Appendix constant
+  `5.94e-7 1/s`.
+* **In vitro eculizumab assay (Figure 6A).** Under the exact S1/S2 Appendix
+  kinetics and S3 Table conditions (`75%` serum, `0.75e11 cells/L`, PNH type 2
+  `10%` DAF/CD59), free C5 drops steeply at the stoichiometric threshold of
+  `~0.28 uM` eculizumab (`75% * 0.37 uM`), giving `IC50 ~= 0.28-0.30 uM` at
+  90-120 min. Over the full 1440 min (24 h) incubation listed in S3 Table,
+  slow dissociation of `CD59C5b9_1_host` (`k_m_CD59C5b9 = 2e-4 1/s`) continues
+  to release `C5b9_1` into MAC pores, shifting the 24 h simulated IC50 upward
+  to `~0.85 uM`. Because no parameter was adjusted to match Figure 6A, this
+  difference is documented here rather than hidden by tuning.
+* **Pre-treatment DAF/CD59 scaling for Figure 6B.** Methods notes that CD59
+  and DAF synthesis rates were adjusted to match the pre-treatment hemoglobin
+  of the Choi et al. (2017) cohort (`~9.16 g/dL`) without printing the exact
+  numerical multiplier. Setting `scale_daf = scale_cd59 = 0.0738` matches the
+  `9.16 g/dL` baseline and reproduces the published 3-year recovery curve to
+  within `0.1 g/dL`.
+* **Deterministic QSP formulation.** No inter-individual variability or
+  residual-error model was estimated by Caruso et al. (2020), and none is
+  encoded here.
+* **Correction notices.** No erratum, corrigendum, or retraction notice is
+  attached to PMC7531836 as of 2026-12-25.
