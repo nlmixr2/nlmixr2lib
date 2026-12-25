@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Delavenne 2020 simoctocog alfa ([doi:10.1111/hae.13935](https://doi.org/10.1111/hae.13935)) -- adults with severe hemophilia A.
+- Add Sturm 2020 bisphenol A, BPA-glucuronide and total BPA ([doi:10.1038/s41598-020-63286-z](https://doi.org/10.1038/s41598-020-63286-z)) -- lactating Istrian Pramenka dairy sheep (dietary and subcutaneous dosing with mammary transfer into milk).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
