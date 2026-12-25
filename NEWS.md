@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kent 2014 famotidine PK and intragastric pH, alone and in the ibuprofen/famotidine combination ([doi:10.3109/21556660.2014.895371](https://doi.org/10.3109/21556660.2014.895371)) -- healthy volunteers (mean-profile PK).
+- Add Gardiner 2016 DPP1 inhibitors AZ1 and AZ2 (rat) and AZ2 (human projection) PK / indirect-response models for neutrophil serine protease activity ([doi:10.1111/bph.13515](https://doi.org/10.1111/bph.13515)) -- Sprague-Dawley rats and a human projection.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
