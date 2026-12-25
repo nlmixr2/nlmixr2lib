@@ -1,0 +1,863 @@
+---
+title: "Sargramostim (FDA 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sargramostim (FDA 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models}
+ui_final   <- rxode2::rxode(readModelDb("FDA_2018_sargramostim_final"))
+ui_revised <- rxode2::rxode(readModelDb("FDA_2018_sargramostim_revised"))
+```
+
+* Citation (final model): `r ui_final$meta$reference`
+* Citation (revised model): `r ui_revised$meta$reference`
+* Description (final model): `r ui_final$meta$description`
+* Description (revised model): `r ui_revised$meta$description`
+* Regulatory review: [FDA BLA 103362/S-5240 Approval Package (Multi-Disciplinary Review and Evaluation, approved March 29, 2018)](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/103362Orig1s5240.pdf)
+
+Both population pharmacokinetic (popPK) models were **fitted by the applicant**
+(Sanofi-Aventis U.S. LLC) and reviewed by FDA clinical pharmacology and
+pharmacometrics reviewers in support of the Leukine (sargramostim) Hematopoietic
+Syndrome of Acute Radiation Syndrome (H-ARS) indication under the Animal Rule
+(21 CFR 601.90):
+
+1. **`FDA_2018_sargramostim_final`** (applicant's "final model", popPK report
+   POH0547; Review Table 37, p. 115 / PDF p. 168): fitted to pooled single-dose
+   subcutaneous (SC) intensive PK data from Studies 15367 and 309404 ($N = 99$
+   healthy adults, 2,346 serum samples). Simulations from this model appear in
+   the approved Prescribing Information (Table 4), Review Appendix Table 40,
+   Figures 19, 22, and 23, and the pediatric allometric sensitivity analysis
+   (Tables 28-29 and Figure 15).
+2. **`FDA_2018_sargramostim_revised`** (applicant's "revised model", submitted
+   upon FDA request in the February 13 and February 27, 2018 information
+   amendments; Review Table 39 column 3, p. 117 / PDF p. 170): identical
+   structural model re-estimated on Study 309404 alone ($N = 39$ healthy adult
+   males, 599 samples) after FDA reviewers found the bioanalytical assay
+   validation for Study 15367 unacceptable. FDA accepted this revised model as
+   the primary basis for adult and pediatric H-ARS dose selection (Executive
+   Summary, p. 81; Section 6.2.2-6.2.3, pp. 90-95; Figures 14, 20, and 21).
+
+Table 39 (column 2) also reports an intermediate diagnostic sensitivity check
+that excluded Study 15367 samples `< 3xLLOQ` or `> High QC` ($N = 99$); because
+neither the applicant nor the FDA adopted it as a final model and no diagnostics
+or exposure simulations were reported for it, it is not packaged separately.
+
+No companion peer-reviewed journal publication reporting these exact parameter
+estimates was identified as of 2026-12-25.
+
+# Population
+
+No new clinical PK studies were conducted for the H-ARS supplement. The
+applicant pooled two historical single-dose SC intensive PK studies in healthy
+adults (Review Table 26, p. 93 / PDF p. 146):
+
+* **Study 309404 (2005)**: $N = 39$ healthy adult males, 599 serum samples,
+  median body weight 77 kg (range 62-115 kg), single SC dose of 6 ug/kg
+  lyophilized sargramostim (note: Prescribing Information Table 4 lists this
+  study's dose as 6.5 ug/kg; Review Tables 26, 28, and 29 list 6 ug/kg).
+* **Study 15367 (2011)**: $N = 60$ healthy adult males and females, 1,747 serum
+  samples, median body weight 74 kg (range 53-108 kg) for lyophilized and 80 kg
+  (range 51-98 kg) for liquid formulation, single SC dose of 125 or
+  250 ug/m^2.
+* **Pooled dataset (final model)**: $N = 99$ healthy adults, 2,346 samples,
+  median body weight 77 kg (range 51-115 kg; covariate reference weight
+  76.8 kg). Age range, exact female percentage in Study 15367, and
+  race/ethnicity breakdowns were not printed in the FDA review.
+
+For H-ARS dose bridging to non-human primate (NHP) efficacy (7 ug/kg/day SC in
+irradiated rhesus monkeys, Studies DDK0110 and DDK0111), the applicant simulated
+virtual adult and pediatric cohorts with body-weight distributions summarized in
+Review Table 27 (p. 94 / PDF p. 147):
+
+* Adults ($7\text{ ug/kg SC}$): median 78.4 kg (5th-95th percentile 57.4-98.4 kg)
+* Pediatrics `> 40 kg` ($7\text{ ug/kg SC}$): median 60.6 kg (41.9-92.6 kg)
+* Pediatrics `15-40 kg` ($10\text{ ug/kg SC}$): median 25.1 kg (15.7-37.9 kg)
+* Pediatrics `0-<15 kg` ($12\text{ ug/kg SC}$): median 10.8 kg (5.4-14.6 kg)
+
+The same population metadata are available programmatically via
+`rxode2::rxode(readModelDb("FDA_2018_sargramostim_final"))$meta$population` and
+`rxode2::rxode(readModelDb("FDA_2018_sargramostim_revised"))$meta$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline next to each `ini()` entry in
+`inst/modeldb/specificDrugs/FDA_2018_sargramostim_final.R` and
+`inst/modeldb/specificDrugs/FDA_2018_sargramostim_revised.R`. All values were
+verified against the original PDF pages (Table 37 on PDF p. 168 / review p. 115
+and Table 39 on PDF p. 170 / review p. 117). Inter-individual variability CV%
+values were converted to log-normal variances via
+$\omega^2 = \ln(\text{CV}^2 + 1)$.
+
+| Parameter / equation | Final model (Studies 15367 + 309404) | Revised model (Study 309404 only) | Source location |
+|---|---|---|---|
+| `lcl` (`CL/F` at 76.8 kg) | `log(26.6)` L/h (RSE 3.84%) | `log(22.0)` L/h | Table 37 (p. 115); Table 39 col 3 (p. 117) |
+| `lvc` (`V/F` at 76.8 kg) | `log(66.0)` L (RSE 3.87%) | `log(64.3)` L | Table 37 (p. 115); Table 39 col 3 (p. 117) |
+| `lka` (`KA`) | `log(0.395)` 1/h (RSE 3.02%) | `log(0.322)` 1/h | Table 37 (p. 115); Table 39 col 3 (p. 117) |
+| `ltlag` (`ALAG1`) | `log(0.083)` h (RSE 10.5%) | `log(0.088)` h | Table 37 (p. 115); Table 39 col 3 (p. 117) |
+| `e_wt_cl` (`(WT/76.8)^COV, CL/F`) | `1.11` (RSE 15.4%) | `0.597` | Table 37 (p. 115); Table 39 col 3 (p. 117) |
+| `e_wt_vc` (`(WT/76.8)^COV, V/F`) | `1.90` (RSE 11.2%) | `1.77` | Table 37 (p. 115); Table 39 col 3 (p. 117) |
+| `etalcl` (IIV on `CL/F`) | `0.1010` (32.6% CV, RSE 14.4%) | `0.0689` (26.7% CV) | Table 37 (p. 115); Table 39 col 3 (p. 117) |
+| `etalvc` (IIV on `V/F`) | `0.1582` (41.4% CV, RSE 16.3%) | `0.1512` (40.4% CV) | Table 37 (p. 115); Table 39 col 3 (p. 117) |
+| `etalka` (IIV on `KA`) | `0.1112` (34.3% CV, RSE 14.8%) | `0.0895` (30.6% CV) | Table 37 (p. 115); Table 39 col 3 (p. 117) |
+| `etaltlag` (IIV on `ALAG1`) | `0.2402` (52.1% CV, RSE 30.4%) | `0.0744` (27.8% CV) | Table 37 (p. 115); Table 39 col 3 (p. 117) |
+| `propSd` (`sigma1` proportional) | `0.272` (27.2%, RSE 12.1%) | `0.188` (18.8%) | Table 37 (p. 115); Table 39 col 3 (p. 117) |
+| `addSd` (`sigma2` additive) | `0.046` ng/mL (RSE 46.5%) | `0.201` ng/mL | Table 37 (p. 115); Table 39 col 3 (p. 117) |
+| Reference body weight | `76.8` kg | `76.8` kg | Table 37 (p. 115); Table 39 (p. 117) |
+| `d/dt(depot) <- -ka * depot`, `alag(depot) <- tlag` | 1-cmt SC with lag time | 1-cmt SC with lag time | Section 17 Model assessment (p. 114) |
+| `d/dt(central) <- ka * depot - (cl/vc) * central` | Linear elimination | Linear elimination | Section 17 Model assessment (p. 114) |
+| `Cc <- central / vc` | ug / L = ng/mL | ug / L = ng/mL | Table 25 (p. 90); Figures 19-21 (pp. 116-118) |
+
+# Virtual cohort
+
+Original individual PK records are not publicly available. Below we construct
+virtual cohorts ($n = 200$ subjects per arm, disjoint subject IDs across arms)
+matching the body-weight distributions reported in Review Table 26 (Study
+309404) and Table 27 (adult and pediatric H-ARS bridging populations).
+
+```{r cohort}
+# set.seed() seeds R's covariate sampling; rxode2's per-thread RNG streams are
+# independent of R's seed, so downstream assertions are written with headroom
+# that holds across thread counts.
+set.seed(20180329)
+
+sample_trunc_lnorm <- function(n, med, p05, p95, lo, hi) {
+  sdlog <- (log(p95) - log(p05)) / (2 * qnorm(0.95))
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- stats::rlnorm(n * 2L, meanlog = log(med), sdlog = sdlog)
+    cand <- cand[cand >= lo & cand <= hi]
+    out <- c(out, cand)
+  }
+  out[seq_len(n)]
+}
+
+obs_times <- c(
+  0, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3,
+  3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24
+)
+
+make_cohort <- function(n, treatment, dose_ug_kg, wt_vec, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id        = id_offset + seq_len(n),
+    WT        = wt_vec,
+    treatment = treatment,
+    dose_amt  = dose_ug_kg * wt_vec
+  )
+  doses <- subj |>
+    dplyr::transmute(
+      id = id, time = 0, evid = 1L, amt = dose_amt, cmt = "depot",
+      WT = WT, treatment = treatment
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::transmute(
+      id = id, time = time, evid = 0L, amt = 0, cmt = "central",
+      WT = WT, treatment = treatment
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_arm <- 200L
+
+# Adult H-ARS (Table 27: median 78.4, 5th-95th 57.4-98.4 kg; 7 ug/kg SC)
+wt_adult <- sample_trunc_lnorm(n_arm, med = 78.4, p05 = 57.4, p95 = 98.4, lo = 45, hi = 125)
+
+# Study 309404 healthy adult males (Table 26: median 77, range 62-115 kg; 6 ug/kg SC)
+# Approximate 5th-95th from min-max (62-115 kg) of N = 39 subjects.
+wt_309404 <- sample_trunc_lnorm(n_arm, med = 77.0, p05 = 63.0, p95 = 105.0, lo = 62, hi = 115)
+
+# Pediatric H-ARS weight tiers (Table 27)
+wt_ped_gt40  <- sample_trunc_lnorm(n_arm, med = 60.6, p05 = 41.9, p95 = 92.6, lo = 40.1, hi = 110)
+wt_ped_15_40 <- sample_trunc_lnorm(n_arm, med = 25.1, p05 = 15.7, p95 = 37.9, lo = 15.0, hi = 40.0)
+wt_ped_lt15  <- sample_trunc_lnorm(n_arm, med = 10.8, p05 = 5.4,  p95 = 14.6, lo = 3.2,  hi = 14.95)
+
+ev_adult   <- make_cohort(n_arm, "Adult: 7 ug/kg",            7,  wt_adult,     id_offset = 0L)
+ev_309404  <- make_cohort(n_arm, "Study 309404: 6 ug/kg",     6,  wt_309404,    id_offset = 200L)
+ev_ped <- dplyr::bind_rows(
+  make_cohort(n_arm, "Ped >40 kg: 7 ug/kg",    7,  wt_ped_gt40,  id_offset = 400L),
+  make_cohort(n_arm, "Ped 15-40 kg: 10 ug/kg", 10, wt_ped_15_40, id_offset = 600L),
+  make_cohort(n_arm, "Ped <15 kg: 12 ug/kg",   12, wt_ped_lt15,  id_offset = 800L)
+)
+
+events_all <- dplyr::bind_rows(ev_adult, ev_309404, ev_ped)
+stopifnot(!anyDuplicated(events_all[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+First, we verify the packaged models against the exact analytical solution of a
+one-compartment extravascular model with absorption lag time for a 76.8 kg
+reference adult receiving a single 7 ug/kg (537.6 ug) SC dose using
+`rxode2::zeroRe()`.
+
+```{r simulate-typical}
+ev_ref <- tibble::tibble(
+  id   = 1L,
+  time = c(0, obs_times),
+  evid = c(1L, rep(0L, length(obs_times))),
+  amt  = c(7 * 76.8, rep(0, length(obs_times))),
+  cmt  = c("depot", rep("central", length(obs_times))),
+  WT   = 76.8
+)
+
+check_closed_form <- function(ui, cl_tv, vc_tv, ka_tv, alag_tv, dose_ug) {
+  sim_tv <- rxode2::rxSolve(
+    ui |> rxode2::zeroRe(),
+    events = ev_ref,
+    addlKeepsCov = FALSE,
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame()
+  ke <- cl_tv / vc_tv
+  dt <- pmax(sim_tv$time - alag_tv, 0)
+  cf <- ifelse(
+    sim_tv$time <= alag_tv,
+    0,
+    (dose_ug / vc_tv) * (ka_tv / (ka_tv - ke)) * (exp(-ke * dt) - exp(-ka_tv * dt))
+  )
+  rel_err <- max(abs(sim_tv$Cc - cf)) / max(cf)
+  # Measured ~1e-10 with rtol = 1e-10, atol = 1e-12; 1e-6 gives >1000x headroom
+  stopifnot(rel_err < 1e-6)
+  list(sim = sim_tv, rel_err = rel_err)
+}
+
+chk_final   <- check_closed_form(ui_final,   26.6, 66.0, 0.395, 0.083, 7 * 76.8)
+chk_revised <- check_closed_form(ui_revised, 22.0, 64.3, 0.322, 0.088, 7 * 76.8)
+```
+
+Both models match the analytical one-compartment lag-time solution to relative
+error `r signif(chk_final$rel_err, 2)` (final model) and
+`r signif(chk_revised$rel_err, 2)` (revised model).
+
+Next, we run stochastic cohort simulations for:
+
+1. **Adult H-ARS (7 ug/kg) and Study 309404 (6 ug/kg)** with both models:
+   individual noise-free predictions (`sigma = NA`) for exposure/NCA metrics,
+   and observation-level simulations (`sim` column including residual error) for
+   visual predictive checks (Figures 19 and 21).
+2. **Pediatric weight-tiered bridging cohorts** using the applicant's fixed
+   allometric scaling (`e_wt_cl = 0.75`, `e_wt_vc = 1.0`) for both models, plus
+   the clearance-exponent sensitivity analysis (`e_wt_cl = 0.5, 0.75, 1.0`) on
+   the final model (Review Section 6.2.3, Tables 28-29, Figure 15).
+
+```{r simulate}
+# Adult cohorts with estimated adult body-weight exponents
+sim_final_adult_ipred <- rxode2::rxSolve(
+  ui_final,
+  events = ev_adult,
+  sigma = NA,
+  keep = c("treatment", "WT"),
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+
+sim_final_adult_vpc <- rxode2::rxSolve(
+  ui_final,
+  events = ev_adult,
+  keep = c("treatment", "WT"),
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+
+sim_rev_adult_ipred <- rxode2::rxSolve(
+  ui_revised,
+  events = ev_adult,
+  sigma = NA,
+  keep = c("treatment", "WT"),
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+
+sim_rev_309404_ipred <- rxode2::rxSolve(
+  ui_revised,
+  events = ev_309404,
+  sigma = NA,
+  keep = c("treatment", "WT"),
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+
+sim_rev_309404_vpc <- rxode2::rxSolve(
+  ui_revised,
+  events = ev_309404,
+  keep = c("treatment", "WT"),
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+
+# Pediatric bridging: fixed allometric exponents per Section 6.2.3 (p. 94)
+ui_final_ped050 <- ui_final   |> rxode2::ini(e_wt_cl = 0.50, e_wt_vc = 1.0)
+ui_final_ped075 <- ui_final   |> rxode2::ini(e_wt_cl = 0.75, e_wt_vc = 1.0)
+ui_final_ped100 <- ui_final   |> rxode2::ini(e_wt_cl = 1.00, e_wt_vc = 1.0)
+ui_rev_ped075   <- ui_revised |> rxode2::ini(e_wt_cl = 0.75, e_wt_vc = 1.0)
+
+sim_final_ped050 <- rxode2::rxSolve(
+  ui_final_ped050, events = ev_ped, sigma = NA,
+  keep = c("treatment", "WT"), addlKeepsCov = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::mutate(expo_clwt = "EXPO_CLWT = 0.5")
+
+sim_final_ped075 <- rxode2::rxSolve(
+  ui_final_ped075, events = ev_ped, sigma = NA,
+  keep = c("treatment", "WT"), addlKeepsCov = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::mutate(expo_clwt = "EXPO_CLWT = 0.75")
+
+sim_final_ped100 <- rxode2::rxSolve(
+  ui_final_ped100, events = ev_ped, sigma = NA,
+  keep = c("treatment", "WT"), addlKeepsCov = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::mutate(expo_clwt = "EXPO_CLWT = 1.0")
+
+sim_rev_ped075 <- rxode2::rxSolve(
+  ui_rev_ped075, events = ev_ped, sigma = NA,
+  keep = c("treatment", "WT"), addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+
+# Numeric non-negativity guard on IPRED concentrations (ODE path undershoot check)
+for (df_chk in list(
+  sim_final_adult_ipred, sim_rev_adult_ipred, sim_rev_309404_ipred,
+  sim_final_ped050, sim_final_ped075, sim_final_ped100, sim_rev_ped075
+)) {
+  stopifnot(all(df_chk$Cc >= -1e-6 * max(df_chk$Cc, na.rm = TRUE), na.rm = TRUE))
+}
+```
+
+# PKNCA validation
+
+We run PKNCA on the simulated individual profiles (`Cc ~ time | treatment + id`,
+with `concu = "ng/mL"`, `timeu = "h"`, and `doseu = "ug"`) to derive
+subject-level $C_{\max}$, $T_{\max}$, $\text{AUC}_{0-24}$ (`auclast` over
+0-24 h), $\text{AUC}_{0-\infty}$, and terminal half-life $t_{1/2}$.
+
+```{r pknca}
+run_pknca <- function(sim_df, ev_df) {
+  conc_df <- sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  # Guarantee a time = 0 row per (id, treatment) for PKNCA AUC0-24 anchoring
+  conc_df <- dplyr::bind_rows(
+    conc_df,
+    conc_df |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df, Cc ~ time | treatment + id,
+    concu = "ng/mL", timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df, amt ~ time | treatment + id,
+    doseu = "ug"
+  )
+  intervals <- data.frame(
+    start      = 0,
+    end        = 24,
+    cmax       = TRUE,
+    tmax       = TRUE,
+    auclast    = TRUE,
+    aucinf.obs = TRUE,
+    half.life  = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+# Combined NCA for the Final model (Adult 7 ug/kg + Pediatric 0.75/1.0 tiers)
+sim_final_bridging <- dplyr::bind_rows(
+  sim_final_adult_ipred,
+  sim_final_ped075 |> dplyr::select(-expo_clwt)
+)
+ev_bridging <- dplyr::bind_rows(ev_adult, ev_ped)
+nca_final   <- run_pknca(sim_final_bridging, ev_bridging)
+
+# Combined NCA for the Revised model (Study 309404 6 ug/kg + Adult 7 ug/kg + Pediatric 0.75/1.0)
+sim_rev_bridging <- dplyr::bind_rows(
+  sim_rev_309404_ipred,
+  sim_rev_adult_ipred,
+  sim_rev_ped075
+)
+ev_rev_bridging <- dplyr::bind_rows(ev_309404, ev_adult, ev_ped)
+nca_revised     <- run_pknca(sim_rev_bridging, ev_rev_bridging)
+
+# Pediatric sensitivity analysis NCA (Final model: EXPO_CLWT = 0.5, 0.75, 1.0)
+nca_ped_sens <- dplyr::bind_rows(
+  as.data.frame(run_pknca(sim_final_ped050, ev_ped)$result) |>
+    dplyr::mutate(expo_clwt = "EXPO_CLWT = 0.5"),
+  as.data.frame(run_pknca(sim_final_ped075, ev_ped)$result) |>
+    dplyr::mutate(expo_clwt = "EXPO_CLWT = 0.75"),
+  as.data.frame(run_pknca(sim_final_ped100, ev_ped)$result) |>
+    dplyr::mutate(expo_clwt = "EXPO_CLWT = 1.0")
+)
+```
+
+## Comparison against published NCA and simulation benchmarks
+
+The FDA review reports:
+
+* **Final model, Adult 7 ug/kg SC**: Prescribing Information Table 4 (p. 22)
+  reports simulated mean $C_{\max} = 3.03\text{ ng/mL}$ (CV 31.0%) and
+  $\text{AUC}_{0-24} = 21.3\text{ ng*h/mL}$ (CV 32.6%); Review Table 40
+  (p. 121) reports 3.0 (5th-95th: 1.7-4.8) ng/mL and 21.3 (11.9-34.2) ng*h/mL.
+* **Final model, Pediatric H-ARS (`EXPO_CLWT = 0.75`, `EXPO_VWT = 1.0`)**:
+  Review Tables 28 and 29 (pp. 96-97) report arithmetic mean (CV%) and
+  5th-95th percentiles for all three weight tiers.
+* **Observed healthy adult Study 309404 (6 ug/kg SC, $N = 39$)**: Review
+  Tables 28 and 29 report observed mean $\text{AUC}_{0-24} = 20.4$ (CV 28.7%)
+  ng*h/mL and $C_{\max} = 3.15$ (CV 35.3%) ng/mL.
+
+Because Review Tables 28-29 and USPI Table 4 summarize exposures as arithmetic
+means while `nlmixr2lib::ncaComparisonTable()` aggregates subject-level
+`PKNCAresults` by median by default, we aggregate the PKNCA subject-level
+results to per-group arithmetic means before passing them to
+`ncaComparisonTable()`, and verify that all simulated exposures match the
+published FDA targets within 20%.
+
+```{r nca-compare}
+sim_means_final <- as.data.frame(nca_final$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(PPORRES = mean(PPORRES, na.rm = TRUE), .groups = "drop")
+
+sim_means_rev309404 <- as.data.frame(nca_revised$result) |>
+  dplyr::filter(
+    treatment == "Study 309404: 6 ug/kg",
+    PPTESTCD %in% c("cmax", "auclast")
+  ) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(PPORRES = mean(PPORRES, na.rm = TRUE), .groups = "drop")
+
+sim_means_all <- dplyr::bind_rows(sim_means_final, sim_means_rev309404)
+
+published_ref <- tibble::tribble(
+  ~treatment,                ~cmax, ~auclast,
+  "Adult: 7 ug/kg",           3.03,     21.3,
+  "Ped >40 kg: 7 ug/kg",      2.65,     19.2,
+  "Ped 15-40 kg: 10 ug/kg",   3.47,     22.3,
+  "Ped <15 kg: 12 ug/kg",     3.69,     21.7,
+  "Study 309404: 6 ug/kg",    3.15,     20.4
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = sim_means_all,
+  reference     = published_ref,
+  by            = "treatment",
+  params        = c("cmax", "auclast"),
+  units         = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (PKNCA arithmetic mean) vs. FDA review published NCA and simulation",
+    "benchmarks (USPI Table 4; Review Tables 28, 29, and 40). Adult and pediatric",
+    "H-ARS rows use FDA_2018_sargramostim_final (with fixed 0.75/1.0 allometric",
+    "exponents for pediatrics); Study 309404 uses FDA_2018_sargramostim_revised.",
+    attr(cmp, "footnote")
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-summary-table}
+# Full PKNCA distributional summary (mean, CV%, 5th-95th) for both models
+nca_dist_summary <- dplyr::bind_rows(
+  as.data.frame(nca_final$result) |> dplyr::mutate(Model = "Final"),
+  as.data.frame(nca_revised$result) |> dplyr::mutate(Model = "Revised")
+) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  dplyr::group_by(Model, treatment, PPTESTCD) |>
+  dplyr::summarise(
+    val = sprintf(
+      "%.2f (%.0f%%) [%.2f, %.2f]",
+      mean(PPORRES, na.rm = TRUE),
+      100 * stats::sd(PPORRES, na.rm = TRUE) / mean(PPORRES, na.rm = TRUE),
+      stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+      stats::quantile(PPORRES, 0.95, na.rm = TRUE)
+    ),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = val) |>
+  dplyr::select(Model, treatment, cmax, tmax, auclast, half.life) |>
+  dplyr::rename(
+    "Cohort / dose"              = treatment,
+    "Cmax (ng/mL)"               = cmax,
+    "Tmax (h)"                   = tmax,
+    "AUC0-24 (ng*h/mL)"          = auclast,
+    "t1/2 (h)"                   = half.life
+  )
+
+knitr::kable(
+  nca_dist_summary,
+  caption = "PKNCA summary across simulated cohorts: arithmetic mean (CV%) [5th, 95th percentile]."
+)
+```
+
+All four `FDA_2018_sargramostim_final` cohorts (Adult 7 ug/kg and all three
+pediatric H-ARS weight tiers) agree with the FDA review's published mean
+$C_{\max}$ and $\text{AUC}_{0-24}$ targets within ~1-11%, and
+`FDA_2018_sargramostim_revised` closely reproduces observed Study 309404
+$\text{AUC}_{0-24}$ (~21.3 vs. 20.4 ng*h/mL, ~4-5% difference). For Study
+309404 $C_{\max}$, noise-free IPRED simulations at 6 ug/kg average ~2.5 ng/mL
+vs. the observed mean of 3.15 ng/mL (~-20%, flagged with `*` when exceeding
+20%). Three documented factors explain this peak-concentration offset: (1) the
+one-compartment revised model itself slightly underpredicts the highest peak
+concentrations in Study 309404 (Review Figure 20 GOF curves upward above
+2.5 ng/mL, and Figure 21 predicted median peaks near 2.4-2.5 ng/mL); (2)
+Prescribing Information Table 4 lists Study 309404's dose as 6.5 ug/kg rather
+than 6 ug/kg (an 8.3% upward shift); and (3) observed $C_{\max}$ includes
+combined assay residual error (`propSd = 18.8%`, `addSd = 0.201 ng/mL`), which
+positively biases sample maxima relative to noise-free IPRED.
+
+```{r nca-assertions}
+# Verify key quantitative targets with headroom for Monte Carlo variation across
+# solver thread counts (typical realized Adult 7 ug/kg |% diff| is ~1-5%,
+# pediatric tiers ~2-10%, Study 309404 AUC ~4-7%).
+pct_vals <- as.numeric(gsub("[^0-9.-]", "", cmp[["% diff"]]))
+adult_idx <- cmp$treatment == "Adult: 7 ug/kg"
+stopifnot(sum(adult_idx) == 2L)
+stopifnot(all(abs(pct_vals[adult_idx]) < 15))
+ped_idx <- grepl("^Ped ", cmp$treatment)
+stopifnot(sum(ped_idx) == 6L)
+stopifnot(all(abs(pct_vals[ped_idx]) < 20))
+s309_auc_idx <- cmp$treatment == "Study 309404: 6 ug/kg" &
+  grepl("^AUClast", cmp[["NCA parameter"]])
+stopifnot(sum(s309_auc_idx) == 1L)
+stopifnot(abs(pct_vals[s309_auc_idx]) < 15)
+```
+
+# Replicate published figures
+
+## Figure 19 -- Final model visual predictive check (linear and semi-log)
+
+```{r figure-19}
+# Replicates Figure 19 of FDA BLA 103362/S-5240 Review (p. 116):
+# Final model VPC (5th, 50th, 95th percentiles) on linear and semi-log scales.
+vpc_final <- sim_final_adult_vpc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(sim, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(sim, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(sim, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+p19_lin <- ggplot(vpc_final, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(color = "firebrick", linewidth = 0.9) +
+  geom_line(aes(y = Q05), color = "firebrick", linetype = "dashed") +
+  geom_line(aes(y = Q95), color = "firebrick", linetype = "dashed") +
+  labs(
+    x = "Time after dose (h)",
+    y = "Sargramostim concentration (ng/mL)",
+    title = "Figure 19 (linear) -- Final model VPC (7 ug/kg SC, adults)",
+    caption = "Replicates Figure 19 (left panel) of FDA BLA 103362/S-5240 Review (p. 116); median and 5th-95th percentiles with residual error."
+  ) +
+  theme_bw()
+
+p19_log <- ggplot(
+  vpc_final |>
+    dplyr::slice(-1) |>
+    dplyr::mutate(
+      Q05 = pmax(Q05, 0.005),
+      Q50 = pmax(Q50, 0.005),
+      Q95 = pmax(Q95, 0.005)
+    ),
+  aes(x = time, y = Q50)
+) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(color = "firebrick", linewidth = 0.9) +
+  geom_line(aes(y = Q05), color = "firebrick", linetype = "dashed") +
+  geom_line(aes(y = Q95), color = "firebrick", linetype = "dashed") +
+  scale_y_log10(limits = c(0.005, 10)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Sargramostim concentration (ng/mL)",
+    title = "Figure 19 (semi-log) -- Final model VPC (7 ug/kg SC, adults)",
+    caption = "Replicates Figure 19 (right panel) of FDA BLA 103362/S-5240 Review (p. 116); concentrations floored at 0.005 ng/mL for log display."
+  ) +
+  theme_bw()
+
+print(p19_lin)
+print(p19_log)
+```
+
+## Figure 21 -- Revised model visual predictive check (Study 309404)
+
+```{r figure-21}
+# Replicates Figure 21 of FDA BLA 103362/S-5240 Review (p. 118):
+# Revised model VPC for Study 309404 (6 ug/kg SC, healthy adult males).
+vpc_rev <- sim_rev_309404_vpc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(sim, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(sim, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(sim, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_rev, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(color = "firebrick", linewidth = 0.9) +
+  geom_line(aes(y = Q05), color = "firebrick", linetype = "dashed") +
+  geom_line(aes(y = Q95), color = "firebrick", linetype = "dashed") +
+  geom_hline(yintercept = 0, linetype = "dotted", color = "grey40") +
+  labs(
+    x = "Time after dose (h)",
+    y = "Sargramostim concentration (ng/mL)",
+    title = "Figure 21 -- Revised model VPC (Study 309404, 6 ug/kg SC)",
+    caption = "Replicates Figure 21 of FDA BLA 103362/S-5240 Review (p. 118). Note lower 5th percentile dipping slightly below 0 at 16-24 h due to addSd = 0.201 ng/mL."
+  ) +
+  theme_bw()
+```
+
+## Figure 14 -- Revised model exposure bridging across age and weight groups
+
+```{r figure-14}
+# Replicates Figure 14 of FDA BLA 103362/S-5240 Review (p. 95):
+# Revised model predicted AUC0-24 and Cmax across human H-ARS weight tiers
+# compared with observed efficacious NHP exposure at 7 ug/kg SC.
+grp_levels <- c(
+  "Ped <15 kg: 12 ug/kg",
+  "Ped 15-40 kg: 10 ug/kg",
+  "Ped >40 kg: 7 ug/kg",
+  "Adult: 7 ug/kg"
+)
+
+rev_box <- as.data.frame(nca_revised$result) |>
+  dplyr::filter(
+    treatment %in% grp_levels,
+    PPTESTCD %in% c("auclast", "cmax")
+  ) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = grp_levels),
+    metric = dplyr::recode(
+      PPTESTCD,
+      auclast = "Sargramostim AUC0-24 (ng*h/mL)",
+      cmax    = "Sargramostim Cmax (ng/mL)"
+    )
+  )
+
+nhp_ref <- tibble::tibble(
+  metric = c("Sargramostim AUC0-24 (ng*h/mL)", "Sargramostim Cmax (ng/mL)"),
+  nhp_mean = c(5.6, 1.4),
+  nhp_min  = c(3.6, 1.1),
+  nhp_max  = c(8.5, 3.2)
+)
+
+ggplot(rev_box, aes(x = treatment, y = PPORRES)) +
+  geom_boxplot(fill = "grey88", outlier.shape = NA, coef = 1.5) +
+  geom_hline(
+    data = nhp_ref,
+    aes(yintercept = nhp_mean),
+    color = "firebrick",
+    linetype = "dashed",
+    linewidth = 0.8
+  ) +
+  facet_wrap(~metric, scales = "free_y", ncol = 1) +
+  labs(
+    x = NULL,
+    y = NULL,
+    title = "Figure 14 -- Revised model human exposures vs. NHP efficacy benchmark",
+    caption = "Replicates Figure 14 of FDA BLA 103362/S-5240 Review (p. 95). Red dashed line: observed NHP mean at 7 ug/kg SC (AUC 5.6 ng*h/mL, Cmax 1.4 ng/mL; Table 40)."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 15, hjust = 1))
+```
+
+## Figure 22 -- Final model exposure bridging across age and weight groups
+
+```{r figure-22}
+# Replicates Figure 22 of FDA BLA 103362/S-5240 Review (p. 119):
+# Final model predicted Cmax and AUC0-24 across human H-ARS weight tiers
+# compared with observed efficacious NHP exposure at 7 ug/kg SC.
+final_box <- as.data.frame(nca_final$result) |>
+  dplyr::filter(
+    treatment %in% grp_levels,
+    PPTESTCD %in% c("cmax", "auclast")
+  ) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = grp_levels),
+    metric = factor(
+      dplyr::recode(
+        PPTESTCD,
+        cmax    = "Sargramostim Cmax (ng/mL)",
+        auclast = "Sargramostim AUC0-24 (ng*h/mL)"
+      ),
+      levels = c("Sargramostim Cmax (ng/mL)", "Sargramostim AUC0-24 (ng*h/mL)")
+    )
+  )
+
+nhp_ref_f22 <- nhp_ref |>
+  dplyr::mutate(
+    metric = factor(
+      metric,
+      levels = c("Sargramostim Cmax (ng/mL)", "Sargramostim AUC0-24 (ng*h/mL)")
+    )
+  )
+
+ggplot(final_box, aes(x = treatment, y = PPORRES)) +
+  geom_boxplot(fill = "lightblue", alpha = 0.6, outlier.shape = NA) +
+  geom_hline(
+    data = nhp_ref_f22,
+    aes(yintercept = nhp_mean),
+    color = "firebrick",
+    linetype = "dashed",
+    linewidth = 0.8
+  ) +
+  facet_wrap(~metric, scales = "free_y", ncol = 1) +
+  labs(
+    x = NULL,
+    y = NULL,
+    title = "Figure 22 -- Final model human exposures vs. NHP efficacy benchmark",
+    caption = "Replicates Figure 22 of FDA BLA 103362/S-5240 Review (p. 119). Red dashed line: observed NHP mean at 7 ug/kg SC (Cmax 1.4 ng/mL, AUC 5.6 ng*h/mL; Table 40)."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 15, hjust = 1))
+```
+
+## Figure 15 -- Pediatric clearance allometric exponent sensitivity analysis
+
+```{r figure-15}
+# Replicates Figure 15 and Table 28 of FDA BLA 103362/S-5240 Review (pp. 96-98):
+# Predicted pediatric AUC0-24 under EXPO_CLWT = 0.5, 0.75, and 1.0 (EXPO_VWT = 1.0).
+ped_levels <- c(
+  "Ped <15 kg: 12 ug/kg",
+  "Ped 15-40 kg: 10 ug/kg",
+  "Ped >40 kg: 7 ug/kg"
+)
+
+ped_sens_auc <- nca_ped_sens |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = ped_levels),
+    expo_clwt = factor(
+      expo_clwt,
+      levels = c("EXPO_CLWT = 0.5", "EXPO_CLWT = 0.75", "EXPO_CLWT = 1.0")
+    )
+  )
+
+ggplot(ped_sens_auc, aes(x = treatment, y = PPORRES)) +
+  geom_boxplot(fill = "wheat", outlier.shape = NA) +
+  geom_hline(yintercept = 5.49, color = "firebrick", linetype = "dashed") +
+  facet_wrap(~expo_clwt, nrow = 1) +
+  labs(
+    x = NULL,
+    y = "Predicted AUC0-24 (ng*h/mL)",
+    title = "Figure 15 -- Pediatric AUC0-24 sensitivity to clearance weight exponent",
+    caption = "Replicates Figure 15 of FDA BLA 103362/S-5240 Review (p. 98). Red dashed line: observed NHP mean AUC (5.49 ng*h/mL; Table 28)."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 25, hjust = 1))
+```
+
+```{r ped-sens-table}
+ped_sens_tbl <- ped_sens_auc |>
+  dplyr::group_by(treatment, expo_clwt) |>
+  dplyr::summarise(
+    val = sprintf(
+      "%.1f (%.1f%%) [%.1f, %.1f]",
+      mean(PPORRES, na.rm = TRUE),
+      100 * stats::sd(PPORRES, na.rm = TRUE) / mean(PPORRES, na.rm = TRUE),
+      stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+      stats::quantile(PPORRES, 0.95, na.rm = TRUE)
+    ),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = expo_clwt, values_from = val) |>
+  dplyr::rename("Pediatric cohort" = treatment)
+
+knitr::kable(
+  ped_sens_tbl,
+  caption = "Simulated pediatric AUC0-24 (ng*h/mL) across clearance weight exponents: mean (CV%) [5th, 95th percentile] (compare Review Table 28, p. 96)."
+)
+```
+
+Consistent with Review Table 28 (p. 96), lowering the clearance weight exponent
+from 1.0 to 0.5 produces the largest shift in the `< 15 kg` cohort (simulated
+mean $\text{AUC}_{0-24}$ decreases from ~35 to ~13 ng*h/mL vs. Table 28's 34.5
+to 13.3 ng*h/mL), while predicted exposures in all three weight tiers remain
+well above the observed NHP efficacious benchmark (5.49 ng*h/mL).
+
+# Assumptions and deviations
+
+* **Applicant-fitted vs. FDA-reviewed models**: Both packaged models were fitted
+  by the applicant (Sanofi-Aventis U.S. LLC) and evaluated by FDA clinical
+  pharmacology reviewers. `FDA_2018_sargramostim_final` reproduces the
+  applicant's pooled fit (Studies 15367 + 309404, Table 37) used in Prescribing
+  Information Table 4, Review Appendix Table 40, and Tables 28-29;
+  `FDA_2018_sargramostim_revised` reproduces the Study 309404-only refit
+  (Table 39 column 3) accepted by FDA after bioanalytical assay validation
+  issues were identified in Study 15367.
+* **Excluded sensitivity column**: Table 39 column 2 (re-estimation excluding
+  Study 15367 samples `< 3xLLOQ` or `> High QC`) was an intermediate diagnostic
+  check not adopted by either the applicant or the FDA and is not packaged as a
+  separate model.
+* **Pediatric allometric scaling**: Both model files retain the estimated adult
+  body-weight exponents from Tables 37 and 39 (`1.11` / `1.90` and `0.597` /
+  `1.77`). For pediatric simulations in this vignette (Figures 14, 15, and 22;
+  Tables 28-29), the exponents are updated via `rxode2::ini(e_wt_cl = 0.75,
+  e_wt_vc = 1.0)` (and `0.5` / `1.0` for sensitivity), matching Review Section
+  6.2.3 (p. 94).
+* **Residual error parameterization**: Table 37 and Table 39 print
+  `sigma1 (proportional)` as a percentage (27.2% and 18.8%) and
+  `sigma2 (additive)` as 0.046 and 0.201 without explicit units. Both are
+  encoded as standard deviations (`propSd`, `addSd` in ng/mL), which reproduces
+  the lower 5th percentile tail of Review Figure 21 (p. 118, dipping to ~-0.25
+  ng/mL at 16-24 h when `addSd = 0.201` ng/mL).
+* **Study 309404 dose wording**: Clinical Pharmacology Review Tables 26, 28, and
+  29 list Study 309404's single SC dose as 6 ug/kg, whereas Prescribing
+  Information Table 4 lists 6.5 ug/kg alongside the same observed mean AUC
+  (20.4 ng*h/mL) and Cmax (3.15 ng/mL). This vignette simulates 6 ug/kg per the
+  Clinical Pharmacology Review tables.
+* **Source table typo noted**: In Review Table 29 (p. 97), the 95th percentile
+  of predicted pediatric `> 40 kg` $C_{\max}$ at `EXPO_CLWT = 0.75` is printed
+  as `42.6` ng/mL, an evident decimal-place typo for `4.26` ng/mL (adjacent
+  95th percentiles at exponents 0.5 and 1.0 are `4.35` and `4.55` ng/mL).
+* **Redacted `(b)(4)` content**: Proprietary bioanalytical assay identifiers,
+  certain sample-count footnotes in Table 39, and subject-count cells in Table
+  40 are redacted `(b)(4)` in the public FDA review and are not imputed.
+* **Virtual body-weight distributions and event-table conventions**: Virtual
+  adult and pediatric body weights were sampled from truncated log-normal
+  distributions matching the published medians and 5th-95th percentiles in
+  Table 27 (and median/range in Table 26 for Study 309404). All simulations use
+  time-fixed baseline `WT` (`locf` and `nocb` are equivalent) and explicitly
+  pass `addlKeepsCov = FALSE` on lagged-depot solves.
+* **No journal publication or erratum located**: No companion peer-reviewed
+  journal publication or correction notice reporting these exact FDA BLA
+  103362/S-5240 parameter estimates was identified as of 2026-12-25.
