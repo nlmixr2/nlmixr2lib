@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jost 2020 6-mercaptopurine myelosuppression ([doi:10.3389/fphys.2020.00217](https://doi.org/10.3389/fphys.2020.00217)) -- children on maintenance therapy for acute lymphoblastic leukemia (registers the `tgn` and `mmpn` metabolite suffixes).
+- Add Kim 2020 vancomycin innovator (Vancocin CP) and five Korean generic Hill dose-response models against *Staphylococcus aureus* ATCC 29213 and h-VISA Mu3 at low (10^4) and high (10^8) inocula ([doi:10.3349/ymj.2020.61.4.301](https://doi.org/10.3349/ymj.2020.61.4.301)) -- preclinical neutropenic ICR mouse thigh-infection model (registers `DOSE_VANCOMYCIN_MGKGD` and `FORM_VANCOMYCIN_GENERICA` through `FORM_VANCOMYCIN_GENERICE`).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
