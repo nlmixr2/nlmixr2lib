@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 1996 remifentanil effect-site EEG spectral-edge PK/PD ([Drugs@FDA NDA 20-630](https://www.accessdata.fda.gov/drugsatfda_docs/nda/pre96/020630Orig1s000rev.pdf)) -- healthy adult volunteers (studies USA-104 and USA-216).
+- Add FDA 2006 modafinil pediatric population PK (sponsor's model reproduced in the FDA Pediatric Clinical Pharmacology Review of NDA 20-717, [review PDF](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020717s21_modafinil_Provigil-ClinPharmRev.pdf)) -- children and adolescents aged 6-17 years with ADHD, applied to pediatric narcolepsy.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
