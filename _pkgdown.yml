@@ -1116,6 +1116,10 @@ navbar:
         href: articles/Ji_2020_benapenem.html
       - text: "Benazepril pbpk (Luo 2024)"
         href: articles/Luo_2024_CES1_cirrhosis.html
+      - text: "Bendamustine (FDA 2012)"
+        href: articles/FDA_2012_bendamustine.html
+      - text: "Bendamustine m3 (FDA 2012)"
+        href: articles/FDA_2012_bendamustine.html
       - text: "Benralizumab (Jin 2025)"
         href: articles/Jin_2025_benralizumab.html
       - text: "Benralizumab (Wang 2017)"
@@ -12349,6 +12353,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2012_bendamustine
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2012 bendamustine and metabolite M3 population PK models (`FDA_2012_bendamustine` and `FDA_2012_bendamustine_m3`, [NDA 022249 SUPPL-12 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/022249Orig1s012_bendamustine%20clinpharm_bpca.pdf)) -- pediatric patients aged 1-19 years with relapsed or refractory acute leukemia (ALL or AML).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
