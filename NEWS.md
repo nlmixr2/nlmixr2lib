@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Vongjarudech 2025 bedaquiline exposure-QTc (QTcTBT and QTcF) ([doi:10.1002/psp4.70047](https://doi.org/10.1002/psp4.70047)) -- adults with multidrug-resistant tuberculosis.
+- Add Li 2025 cefquinome PK/PD ([doi:10.3389/fmicb.2025.1533892](https://doi.org/10.3389/fmicb.2025.1533892)) -- in vitro dynamic model against *Streptococcus uberis* from bovine mastitis (apparatus PK, static kill rate, %T>MBC and AUC0-72h/MBC models).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

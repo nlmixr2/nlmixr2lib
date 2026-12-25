@@ -2436,12 +2436,8 @@ navbar:
         href: articles/Jang_2019_cefprozil.html
       - text: "Cefprozil trans (Jang 2019)"
         href: articles/Jang_2019_cefprozil.html
-      - text: "Cefquinome HI (Mestareehi 2026)"
-        href: articles/Mestareehi_2026_cefquinome.html
-      - text: "Cefquinome MS (Mestareehi 2026)"
-        href: articles/Mestareehi_2026_cefquinome.html
-      - text: "Cefquinome NI (Mestareehi 2026)"
-        href: articles/Mestareehi_2026_cefquinome.html
+      - text: "Cefquinome aucmbc (Li 2025)"
+        href: articles/Li_2025_cefquinome.html
       - text: "Cefquinome enrofloxacin lung aucmic (Wei 2026)"
         href: articles/Wei_2026_enrofloxacin_cefquinome.html
       - text: "Cefquinome enrofloxacin lung cmaxmic (Wei 2026)"
@@ -2458,8 +2454,10 @@ navbar:
         href: articles/Wei_2023_enrofloxacin_cefquinome.html
       - text: "Cefquinome foal (Gao 2025)"
         href: articles/Gao_2025_cefquinome.html
-      - text: "Cefquinome goat (CarcelesRodriguez 2026)"
-        href: articles/CarcelesRodriguez_2026_cefquinome.html
+      - text: "Cefquinome invitro pk (Li 2025)"
+        href: articles/Li_2025_cefquinome.html
+      - text: "Cefquinome killrate (Li 2025)"
+        href: articles/Li_2025_cefquinome.html
       - text: "Cefquinome mouse aucmic (Yu 2016)"
         href: articles/Yu_2016_cefquinome.html
       - text: "Cefquinome mouse tmic (Yu 2016)"
@@ -2478,8 +2476,8 @@ navbar:
         href: articles/Chen_2024_cefquinome_pig.html
       - text: "Cefquinome pkpd index (Gao 2025)"
         href: articles/Gao_2025_cefquinome.html
-      - text: "Cefquinome sheep (CarcelesRodriguez 2026)"
-        href: articles/CarcelesRodriguez_2026_cefquinome.html
+      - text: "Cefquinome tmbc (Li 2025)"
+        href: articles/Li_2025_cefquinome.html
       - text: "Ceftaroline (Adamiszak 2025)"
         href: articles/Adamiszak_2025_ceftaroline.html
       - text: "Ceftaroline (Chan 2021)"
@@ -16696,6 +16694,7 @@ articles:
   - articles/Li_2024_orin1001
   - articles/Li_2024_rituximab
   - articles/Li_2025_amikacin
+  - articles/Li_2025_cefquinome
   - articles/Li_2025_doxycycline_florfenicol_ducks
   - articles/Li_2025_epcoritamab
   - articles/Li_2025_fospropofol_beagle
