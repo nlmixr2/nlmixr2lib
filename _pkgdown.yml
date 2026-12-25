@@ -3816,6 +3816,8 @@ navbar:
         href: articles/Ma_2023_difloxacin_crucianCarp.html
       - text: "Digoxin (Hirai 2022)"
         href: articles/Hirai_2022_digoxin.html
+      - text: "Digoxin (Hsin 2020)"
+        href: articles/Hsin_2020_digoxin.html
       - text: "Digoxin (Jelliffe 2014)"
         href: articles/Jelliffe_2014_digoxin.html
       - text: "Digoxin (Komatsu 2015)"
@@ -16756,7 +16758,7 @@ articles:
   - articles/Hou_2010_mangiferin
   - articles/HourcadePotelleret_2014_trastuzumab
   - articles/Howden_2025_antisecretory_mbma
-  - articles/Hsu_2026_isoflurane
+  - articles/Hsin_2020_digoxin
   - articles/Hu_2014_bapineuzumab
   - articles/Hu_2017_peginterferon_beta_1a
   - articles/Hu_2019_coptisine_rat
