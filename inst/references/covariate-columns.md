@@ -4447,6 +4447,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Beguin_2024_carboplatin_thrombocytopenia_dog.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_MTX_MGM2`, `DOSE_EMPA_MGD`), so no separate ratification was required. A dedicated column rather than the general `DOSE` canonical, and rather than a `podo()`-derived amount, for two reasons: the model's `amt` is in ug per kg (the unit its ug/L concentration state demands) while the published regression is calibrated in mg/kg, so one shared column would silently mix units by a factor of 1000; and Beguin 2024 fitted the dose arm to the PRESCRIBED dose rather than to an amount reconstructed from the infusion record, so the covariate must remain evaluable when the PK layer is not solved. Convert with `amt [ug/kg] = DOSE_CARBOPLATIN_MGKG [mg/kg] * 1000`. Note that the paper prescribed on body-surface area, `BSA(m2) = 0.1 * WT(kg)^(2/3)` (Beguin 2024 Eq. 1), and reports the per-kg equivalent; the paper's own conclusion is that the per-kg figure is the better toxicity predictor of the two.
 
+### DOSE_PACLITAXEL_MGKG (**canonical for administered paclitaxel dose per kilogram of body weight**)
+- **Description:** The single-administration paclitaxel (PTX) dose normalised to body weight in mg/kg; 0 for untreated controls. Time-fixed per subject in its founding use.
+- **Units:** mg/kg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- drives the initial condition of the dose-activated host invasion cascade via a Hill function, `E00(D) = D^gamma_D / (ED50^gamma_D + D^gamma_D)` (Benguigui 2018 Global model equation and Supplementary Table 2, `ED50 = 7 mg/kg`, `gamma_D = 28`). Studied doses: 0, 5, 10, 15, and 25 mg/kg single IP injection.
+- **Source aliases:**
+  - `D` -- Benguigui 2018 Materials and Methods (Equations and assumptions) and Figures 3A, 3E, 4A. Same orientation and units, no value transformation.
+- **Example models:** `Benguigui_2018_paclitaxel_mouse.R`.
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_CARBOPLATIN_MGKG`, `DOSE_PANITUMUMAB_MGKG`). Required alongside the `depot` dosing event (`amt` in mg/kg) because Benguigui 2018 models the pro-invasive host response as directly triggered at t = 0 by the administered dose `D` through a Hill-threshold initial condition on `inv_act0(0)`, whereas the circulating endothelial progenitor (CEP) and migration arms are driven by the two-stage PK disposition compartments (`depot` -> `central` -> `factor_cep` / `factor_mig`). Set `DOSE_PACLITAXEL_MGKG` equal to the single IP dose administered at t = 0 (or 0 for untreated controls).
+
 ### DOSE_MF_CUM_MGKG (**canonical for cumulative administered miltefosine dose per kilogram of body weight**)
 - **Description:** Running total of the oral miltefosine dose administered to the subject up to and including the current record, divided by body weight, in mg/kg. Time-varying per-record covariate.
 - **Units:** mg/kg

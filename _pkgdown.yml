@@ -7548,6 +7548,8 @@ navbar:
         href: articles/Zhou_2020_paclitaxel_liposomal.html
       - text: "Paclitaxel liposomal neutropenia (Zhou 2020)"
         href: articles/Zhou_2020_paclitaxel_liposomal.html
+      - text: "Paclitaxel mouse (Benguigui 2018)"
+        href: articles/Benguigui_2018_paclitaxel_mouse.html
       - text: "Paclitaxel mouse (Mo 2014)"
         href: articles/Mo_2014_lifespan_tgi.html
       - text: "Paclitaxel mouse pbpk (Fu 2019)"
@@ -11742,6 +11744,7 @@ articles:
   - articles/Bender_2014_trastuzumabEmtansine_mechanistic
   - articles/Bender_2014_trastuzumabEmtansine_reduced
   - articles/Bender_2024_mosunetuzumab
+  - articles/Benguigui_2018_paclitaxel_mouse
   - articles/Benkali_2010_tacrolimus
   - articles/Benson_2010_bhma_mouse
   - articles/Benson_2010_reboxetine_hnet_binding
