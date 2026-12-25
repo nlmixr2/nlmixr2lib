@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Rangwala 2014 hydroxychloroquine ([doi:10.4161/auto.29118](https://doi.org/10.4161/auto.29118)) -- adults with advanced solid tumors and melanoma on dose-intense temozolomide.
+- Add Chen 2014 adalimumab immunogenicity QSP ([doi:10.1038/psp.2014.31](https://doi.org/10.1038/psp.2014.31)) -- single-subject (HLA-DRB1\*04:11) antidrug-antibody response under chronic 40 mg q2w subcutaneous dosing; the Part 2 application of the Chen 2014 immunogenicity framework.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
