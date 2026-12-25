@@ -1,0 +1,293 @@
+---
+title: "M. tuberculosis infection and adaptive immunity in mice (Zhang 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{M. tuberculosis infection and adaptive immunity in mice (Zhang 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Zhang 2020 built a mechanism-based model of *Mycobacterium tuberculosis* H37Rv
+lung infection in untreated mice, pooling the control arms of 74 BALB/c and 12
+athymic-nude mouse efficacy studies plus one dedicated infectious-dose
+experiment. A single bacterial compartment (`bact`, lung CFU) replicates
+first-order at rate `Kg` and dies first-order at a literature-fixed rate `Kd`.
+The adaptive immune response inhibits bacterial *growth* through the product of
+two sigmoidal (Hill) factors -- one of the bacterial load and one of the
+incubation time since inoculation (the paper's equation 3):
+
+$$
+\frac{dB}{dt} = K_g\,B
+\left(1 - \frac{K_B\,B^{\gamma_B}}{B_{50}^{\gamma_B} + B^{\gamma_B}}\right)
+\left(1 - \frac{K_T\,t^{\gamma_T}}{T_{50}^{\gamma_T} + t^{\gamma_T}}\right)
+- K_d\,B .
+$$
+
+The two mouse strains are fit separately (Table 1) and extracted as two model
+files; this one vignette validates both.
+
+```{r models}
+mods <- c(
+  balbc = "Zhang_2020_TB_adaptiveImmune_balbc",
+  nude  = "Zhang_2020_TB_adaptiveImmune_nude"
+)
+# readModelDb() returns the model FUNCTION; rxode2::rxode() resolves the rxUi.
+ui <- lapply(mods, \(n) rxode2::rxode(readModelDb(n)))
+# Fixed-effect values as coded in each file (validated against Table 1 below).
+th <- lapply(ui, \(u) u$theta)
+```
+
+## Parameters (file vs. Table 1)
+
+```{r partab}
+tab1 <- tibble::tribble(
+  ~Parameter, ~balbc_paper, ~nude_paper,
+  "kg",     1.22,   1.14,
+  "kd",     0.41,   0.41,
+  "imax_b", 0.203,  0.0901,   # KB 20.3% / 9.01%
+  "b50",    7.86,   4.65,
+  "hill_b", 3.11,   1.00,     # nude gammaB not tabulated; set to Hill initial 1
+  "imax_t", 0.702,  0.462,    # KT 70.2% / 46.2%
+  "t50",    17.4,   19.2,
+  "hill_t", 5.00,   4.78
+)
+file_vals <- tab1 |>
+  dplyr::mutate(
+    balbc_file = vapply(Parameter, \(p) unname(th$balbc[[p]]), numeric(1), USE.NAMES = FALSE),
+    nude_file  = vapply(Parameter, \(p) unname(th$nude[[p]]),  numeric(1), USE.NAMES = FALSE)
+  )
+file_vals |>
+  dplyr::rename(
+    "BALB/c (paper)" = balbc_paper, "nude (paper)" = nude_paper,
+    "BALB/c (file)" = balbc_file, "nude (file)" = nude_file
+  ) |>
+  knitr::kable(digits = 4)
+
+# The file must reproduce Table 1 exactly (nude hill_b is the assumed 1).
+stopifnot(
+  isTRUE(all.equal(file_vals$balbc_paper, file_vals$balbc_file, tolerance = 1e-8)),
+  isTRUE(all.equal(file_vals$nude_paper,  file_vals$nude_file,  tolerance = 1e-8))
+)
+```
+
+## Source trace and units
+
+Every structural value is the final FOCEI estimate of Table 1. `Kd` is fixed to
+the literature value 0.41 day$^{-1}$ (reference 29); the other values are
+estimated. `B50` is reported in log$_{10}$ CFU (7.86 for BALB/c, 4.65 for nude):
+Figure 5 (top left) plots the CFU-dependent immune effect against log$_{10}$ CFU
+with a half-maximum at `b50` and a steep (about 0.6 log$_{10}$ wide) rise, i.e. a Hill
+function of the **linear** count whose half-maximum is $10^{b50}$ CFU. The model
+therefore forms `cfu50 <- 10^b50` and evaluates the sigmoid on `bact`.
+
+| ODE term | expression | units |
+| --- | --- | --- |
+| growth | $K_g\,B$ | day$^{-1}\cdot$ CFU = CFU day$^{-1}$ |
+| CFU immune factor | $1 - K_B B^{\gamma_B}/(B_{50}^{\gamma_B}+B^{\gamma_B})$ | dimensionless |
+| time immune factor | $1 - K_T t^{\gamma_T}/(T_{50}^{\gamma_T}+t^{\gamma_T})$ | dimensionless |
+| death | $K_d\,B$ | day$^{-1}\cdot$ CFU = CFU day$^{-1}$ |
+| observation | $\log_{10} B$ | log$_{10}$ CFU |
+
+Every term of $dB/dt$ is CFU day$^{-1}$, matching the state's CFU per unit day.
+
+# Growth trajectories (replicates Figure 4)
+
+The untreated burden is solved for a representative low aerosol inoculum and for
+a higher one spanning the reported 0.5-4.8 log$_{10}$ CFU range. In BALB/c mice
+the burden peaks near 8 log$_{10}$ CFU around three to four weeks and then slowly
+declines as the time-dependent immune effect matures past its half-time; in
+athymic-nude mice the weak immune control lets the burden keep climbing -- the
+behaviour the VPCs of Figure 4 show.
+
+```{r traj}
+solve_inoc <- function(u, inoc, tmax = 98) {
+  ev <- rxode2::et(seq(0, tmax, by = 0.5))
+  s <- rxode2::rxSolve(u, ev, params = c(binoc = inoc), returnType = "data.frame")
+  s$inoc <- factor(inoc)
+  s
+}
+traj <- dplyr::bind_rows(
+  transform(dplyr::bind_rows(lapply(c(2, 4), \(i) solve_inoc(ui$balbc, i))), strain = "BALB/c"),
+  transform(dplyr::bind_rows(lapply(c(2, 4), \(i) solve_inoc(ui$nude, i, tmax = 56))), strain = "athymic nude")
+)
+stopifnot(!anyNA(traj$log_cfu))
+
+ggplot(traj, aes(time, log_cfu, colour = inoc)) +
+  geom_line() +
+  facet_wrap(~strain, scales = "free_x") +
+  labs(x = "Days after inoculation", y = expression(log[10]~CFU), colour = "inoculum\n(log10 CFU)") +
+  theme_bw()
+```
+
+```{r traj-checks}
+peak <- traj |>
+  dplyr::group_by(strain, inoc) |>
+  dplyr::summarise(
+    peak = max(log_cfu),
+    t_peak = time[which.max(log_cfu)],
+    last = log_cfu[which.max(time)],
+    .groups = "drop"
+  )
+peak |> knitr::kable(digits = 2)
+
+balbc2 <- dplyr::filter(peak, strain == "BALB/c", inoc == "2")
+nude2  <- dplyr::filter(peak, strain == "athymic nude", inoc == "2")
+stopifnot(
+  # BALB/c controls the infection: it peaks in the Figure-4 range and then falls.
+  balbc2$peak > 6.5, balbc2$peak < 9,
+  balbc2$t_peak > 18, balbc2$t_peak < 40,
+  balbc2$last < balbc2$peak,
+  # Athymic nude mice fail to control it: higher burden and still rising at the
+  # end of follow-up (weaker immune maxima).
+  nude2$last > balbc2$last
+)
+```
+
+# Adaptive immune effect (replicates Figure 5, left column)
+
+The two inhibitory factors are reconstructed from each file's parameters. The
+CFU-dependent effect saturates at `imax_b` (20.3% BALB/c, 9.01% nude) with a
+half-maximum at `b50`; the time-dependent effect saturates at `imax_t` (70.2%
+vs 46.2%) with a half-maximum at `t50`. BALB/c mounts the stronger, sharper
+response on both axes.
+
+```{r immune}
+imm_cfu <- function(t, logb) {
+  b <- 10^logb
+  cfu50 <- 10^t[["b50"]]
+  t[["imax_b"]] * b^t[["hill_b"]] / (cfu50^t[["hill_b"]] + b^t[["hill_b"]])
+}
+imm_time <- function(t, days) {
+  t[["imax_t"]] * days^t[["hill_t"]] / (t[["t50"]]^t[["hill_t"]] + days^t[["hill_t"]])
+}
+logb_grid <- seq(0.5, 10, by = 0.05)
+day_grid <- seq(0, 60, by = 0.5)
+imm <- dplyr::bind_rows(
+  data.frame(strain = "BALB/c", x = logb_grid, effect = 100 * imm_cfu(th$balbc, logb_grid), panel = "CFU-dependent"),
+  data.frame(strain = "athymic nude", x = logb_grid, effect = 100 * imm_cfu(th$nude, logb_grid), panel = "CFU-dependent"),
+  data.frame(strain = "BALB/c", x = day_grid, effect = 100 * imm_time(th$balbc, day_grid), panel = "time-dependent"),
+  data.frame(strain = "athymic nude", x = day_grid, effect = 100 * imm_time(th$nude, day_grid), panel = "time-dependent")
+)
+ggplot(imm, aes(x, effect, colour = strain)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(x = "log10 CFU  /  days after inoculation", y = "inhibitory immune effect (%)") +
+  theme_bw()
+```
+
+```{r immune-checks}
+# Closed-form identities that pin the sigmoids to Table 1.
+for (s in c("balbc", "nude")) {
+  t <- th[[s]]
+  stopifnot(
+    # Half-maximum at b50 and t50.
+    isTRUE(all.equal(imm_cfu(t, t[["b50"]]),  t[["imax_b"]] / 2, tolerance = 1e-8)),
+    isTRUE(all.equal(imm_time(t, t[["t50"]]), t[["imax_t"]] / 2, tolerance = 1e-8)),
+    # Saturation at the reported maxima.
+    isTRUE(all.equal(imm_cfu(t, 12),  t[["imax_b"]], tolerance = 1e-3)),
+    isTRUE(all.equal(imm_time(t, 1e4), t[["imax_t"]], tolerance = 1e-6))
+  )
+}
+# BALB/c mounts a stronger response than nude on both axes.
+stopifnot(
+  th$balbc[["imax_b"]] > th$nude[["imax_b"]],
+  th$balbc[["imax_t"]] > th$nude[["imax_t"]]
+)
+```
+
+# Quasi-steady state at the peak (flux balance)
+
+At the BALB/c burden peak $dB/dt = 0$, so the growth and death fluxes balance:
+$K_g(1 - f_{CFU})(1 - f_{time}) = K_d$. The time-dependent factor is the larger
+contributor (the paper notes $K_T \gg K_B$), but the CFU-dependent factor is not
+negligible here because the realised peak burden sits close to $B_{50}$. The
+check is that the solved peak satisfies the flux balance.
+
+```{r flux}
+u <- ui$balbc; t <- th$balbc
+ev <- rxode2::et(seq(0, 98, by = 0.1))
+s <- rxode2::rxSolve(u, ev, params = c(binoc = 2), returnType = "data.frame")
+i_peak <- which.max(s$log_cfu)
+Bp <- 10^s$log_cfu[i_peak]; tp <- s$time[i_peak]
+fcfu <- t[["imax_b"]] * Bp^t[["hill_b"]] / ((10^t[["b50"]])^t[["hill_b"]] + Bp^t[["hill_b"]])
+ftime <- t[["imax_t"]] * tp^t[["hill_t"]] / (t[["t50"]]^t[["hill_t"]] + tp^t[["hill_t"]])
+net <- t[["kg"]] * (1 - fcfu) * (1 - ftime) - t[["kd"]]
+cat(sprintf("peak at %.1f d, burden %.2f log10 CFU; f_CFU %.3f, f_time %.3f; net %.4f /day\n",
+            tp, log10(Bp), fcfu, ftime, net))
+stopifnot(
+  # Growth balances death at the peak, within the 0.1-day solver grid.
+  abs(net) < 0.02,
+  # The time-dependent factor dominates the immune effect (KT >> KB).
+  ftime > fcfu
+)
+```
+
+# Faster recall immunity during relapse (replicates Figure 6)
+
+For bacterial relapse after chemotherapy, Zhang 2020 re-estimated only `T50`,
+shortening it from 17.4 days to 6.59 days to represent an accelerated recall
+immune response; the regrowing burden then plateaus lower than in a primary
+infection. Overriding `t50` on the same model reproduces that behaviour: with
+the short recall `T50`, the immune effect rises sooner and holds the burden
+below the primary-infection trajectory from the same starting point.
+
+```{r relapse}
+ev <- rxode2::et(seq(0, 42, by = 0.5))
+primary <- rxode2::rxSolve(ui$balbc, ev, params = c(binoc = 2, t50 = 17.4), returnType = "data.frame")
+recall  <- rxode2::rxSolve(ui$balbc, ev, params = c(binoc = 2, t50 = 6.59), returnType = "data.frame")
+rel <- dplyr::bind_rows(
+  transform(primary, scenario = "primary (T50 = 17.4 d)"),
+  transform(recall,  scenario = "recall (T50 = 6.59 d)")
+)
+ggplot(rel, aes(time, log_cfu, colour = scenario)) +
+  geom_line() +
+  labs(x = "Days", y = expression(log[10]~CFU), colour = NULL) +
+  theme_bw()
+
+stopifnot(
+  # Faster immune onset -> lower plateau than the primary infection.
+  max(recall$log_cfu) < max(primary$log_cfu),
+  recall$log_cfu[which.max(recall$time)] < primary$log_cfu[which.max(primary$time)]
+)
+```
+
+# Assumptions and deviations
+
+- **No IIV or residual error.** Table 1 reports only fixed-effect estimates with
+  their relative standard errors. The inter- and intra-individual variability
+  used in the paper's visual predictive checks is not tabulated, so both files
+  carry the typical (population) trajectory only; no `eta` or residual-error
+  parameters are invented.
+- **Nude `gammaB` is not tabulated.** Table 1 gives `gammaB` only for BALB/c
+  (3.11). The nude file uses the Hill initial value of 1, which reproduces the
+  gentler nude CFU-dependent immune curve of Figure 5 (top left, red). The
+  CFU-dependent effect is the minor component in both strains, so the choice has
+  little effect on the trajectory.
+- **Day-4 growth turning point omitted.** For BALB/c the paper mentions an early
+  lag in which `Kg` takes a slower value until a turning point at day 4, after
+  which it switches to the tabulated 1.22 day$^{-1}$. The early value is not
+  reported and the equations (1-3) and Table 1 carry a single `Kg`, so the files
+  use the single tabulated value. This slightly overstates growth in the first
+  few days; it does not change the peak or plateau, which are set by the
+  time-dependent immune effect.
+- **Inoculum is a parameter.** The aerosol infectious dose (0.5-4.8 log$_{10}$
+  CFU) is an experiment-specific input, exposed as `binoc` (log$_{10}$ CFU,
+  default 2) and set as the `bact` initial condition. Override it per experiment.
+- **Drug and vaccine applications.** The paper layers a drug effect on the
+  baseline by multiplying the growth term by `(1 - EFF)` (estimated as
+  piecewise-constant percent inhibition per sampling interval for PZA and RHZ)
+  and models BCG-vaccine protection by shortening `T50` (to 9.54-13.1 days by
+  immunisation route). These are data-driven overlays on the baseline model
+  rather than separate structures; the relapse section above demonstrates the
+  `T50` mechanism.
+```
