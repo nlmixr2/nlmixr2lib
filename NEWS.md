@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bardol 2025 clonidine and midazolam sedation PK/PKPD ([doi:10.1111/pan.70050](https://doi.org/10.1111/pan.70050)) -- mechanically ventilated, critically ill children (0-6 years) in the pediatric intensive care unit.
+- Add Chen 2025 tarlatamab exposure-efficacy and exposure-safety ([doi:10.1158/1078-0432.CCR-25-2134](https://doi.org/10.1158/1078-0432.CCR-25-2134)) -- adults with previously treated small cell lung cancer.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
