@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hard 2017 aripiprazole lauroxil with aripiprazole and dehydro-aripiprazole as `Hard_2017b_aripiprazole_lauroxil` ([doi:10.1097/JCP.0000000000000691](https://doi.org/10.1097/JCP.0000000000000691)) -- adults with schizophrenia (registers the metabolite suffix `dhari` and the covariate `FORM_ARIPIPRAZOLELAUROXIL_F1`).
+- Add Martinez 2017 pefloxacin intravenous and oral models ([doi:10.3389/fvets.2017.00077](https://doi.org/10.3389/fvets.2017.00077)) -- healthy male broiler chickens.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
