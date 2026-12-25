@@ -4481,6 +4481,28 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Khera_2024_dyp688_mouse_tgi.R`.
 - **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_CARBOPLATIN_MGKG`). Carried in mg/kg because the model's `amt` is in nmol of antibody, so the categorical level cannot be recovered from the dose records. The 3 mg/kg Q2W and Q4W groups share one level; the categorical effect is a per-dose-level fit and is not an exposure-response, so the authors used the reference (smallest) kkill for every simulation outside the fitted groups.
 
+### DOSE_BEVACIZUMAB_MGKG (**canonical for the bevacizumab dose per administration of the treatment group, in mg/kg**)
+- **Description:** The bevacizumab dose per administration of the animal's treatment group, normalised to body weight and expressed in mg/kg. Per-subject (per-group) covariate; 0 for animals not on bevacizumab.
+- **Units:** mg/kg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** 0 (not on bevacizumab). In the founding model only the sign matters: any positive value switches the full bevacizumab vessel kill rate and the normalisation window on, because the source assumes maximal drug effect from the first 10 mg/kg weekly dose and models no PK.
+- **Source aliases:**
+  - `Bev` -- Hutchinson 2016 Monolix code: a non-eliminated amount (`ddt_Bev = 0`) dosed through administration 2, equal to 1 from the first dose; translates to `DOSE_BEVACIZUMAB_MGKG > 0`.
+- **Example models:** `Hutchinson_2016_bevacizumab_vanucizumab_mouse.R` (KPL-4 xenograft vascular tumour-growth model; founding example).
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_DYP688_MGKG`). The founding model is not an exposure-response: values other than the studied 10 mg/kg are outside the data.
+
+### DOSE_VANUCIZUMAB_MGKG (**canonical for the vanucizumab dose per administration of the treatment group, in mg/kg**)
+- **Description:** The vanucizumab (bispecific anti-VEGF / anti-angiopoietin-2 antibody) dose per administration of the animal's treatment group, normalised to body weight and expressed in mg/kg. Per-subject (per-group) covariate; 0 for animals not on vanucizumab.
+- **Units:** mg/kg
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** 0 (not on vanucizumab). In the founding model only the sign matters, as for `DOSE_BEVACIZUMAB_MGKG`.
+- **Source aliases:**
+  - `Van` -- Hutchinson 2016 Monolix code: a non-eliminated amount (`ddt_Van = 0`) dosed through administration 4, equal to 1 from the first dose; translates to `DOSE_VANUCIZUMAB_MGKG > 0`.
+- **Example models:** `Hutchinson_2016_bevacizumab_vanucizumab_mouse.R` (founding example).
+- **Notes:** Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family. Values other than the studied 10 mg/kg are outside the data of the founding model.
+
 ### DOSE_FAT_G (**canonical for grams of fat in an ingested test meal or drink**)
 - **Description:** Amount of fat in the test meal or test drink given at the dose record, in grams. Per-occasion covariate: a subject in a crossover meal-challenge study receives a different meal on each occasion.
 - **Units:** g
@@ -14395,7 +14417,7 @@ Serum neutralizing (SN) titre readouts from vaccine model-based meta-analyses th
   - `total tumor volume` (Siebinga 2023 clinical CT-delineated volume summed over all PSMA-positive lesions; reported in mL, so multiply by 1000 to reach the canonical mm^3).
   - `TS0` (Khera 2024 Monolix regressor for the observed initial 92.1 xenograft tumour volume in mm^3; tumour volume = L * W^2 * pi / 6).
   - `v0_err` (Schneider 2025 deposited Monolix code; volume of the single modelled lesion at time 0, derived from its observed longest diameter D0 in mm as a sphere, `pi / 6 * D0^3`).
-- **Example models:** `Ouerdani_2015_pazopanib_mouse.R` (Ouerdani 2015 preclinical TGI in CAKI-2 xenograft mice; per-subject `TUM_VOL` initialises the `tumorSize` state and is held constant per individual across the 24-day dosing window), `Siebinga_2023_lu177psma617.R` (clinical CT-delineated total tumor volume as a power covariate on the tumor uptake rate constant, `(TUM_VOL / 1730)^0.705`; re-measured before each treatment cycle), `Schneider_2025_bevacizumab_nsclc_tgi.R` (clinical NSCLC; per-lesion volume from the baseline longest diameter under a spherical-lesion assumption, used as the initial condition of the proliferating tumor volume and as the reference volume of its baseline-scaled Gompertz growth term), `Khera_2024_dyp688_mouse_tgi.R` (Khera 2024 92.1 uveal melanoma xenograft TGI; `TUM_VOL` initialises the Gompertz `tumor_size` state), `Singh_2019_trastuzumab_vc_mmae_mouse_qsp.R` (NCI-N87 / GFP-MCF7 xenografts; `TUM_VOL` initialises the proliferating `tumor1` state of a three-stage death-transit TGI model and so also sets the starting tumor radius and cell count of its Krogh-cylinder ADC disposition).
+- **Example models:** `Ouerdani_2015_pazopanib_mouse.R` (Ouerdani 2015 preclinical TGI in CAKI-2 xenograft mice; per-subject `TUM_VOL` initialises the `tumorSize` state and is held constant per individual across the 24-day dosing window), `Siebinga_2023_lu177psma617.R` (clinical CT-delineated total tumor volume as a power covariate on the tumor uptake rate constant, `(TUM_VOL / 1730)^0.705`; re-measured before each treatment cycle), `Schneider_2025_bevacizumab_nsclc_tgi.R` (clinical NSCLC; per-lesion volume from the baseline longest diameter under a spherical-lesion assumption, used as the initial condition of the proliferating tumor volume and as the reference volume of its baseline-scaled Gompertz growth term), `Khera_2024_dyp688_mouse_tgi.R` (Khera 2024 92.1 uveal melanoma xenograft TGI; `TUM_VOL` initialises the Gompertz `tumor_size` state), `Singh_2019_trastuzumab_vc_mmae_mouse_qsp.R` (NCI-N87 / GFP-MCF7 xenografts; `TUM_VOL` initialises the proliferating `tumor1` state of a three-stage death-transit TGI model and so also sets the starting tumor radius and cell count of its Krogh-cylinder ADC disposition), `Hutchinson_2016_bevacizumab_vanucizumab_mouse.R` (KPL-4 xenograft; Monolix regressor `X` initialises `tumor_vol` and, through the estimated ratio K, the `carrying_capacity` state).
 - **Notes:** General scope because tumor-volume measurements have a shared meaning across papers regardless of drug, cell line, or measurement modality. Carried in mm^3 regardless of the unit the source reports (clinical papers usually report mL; 1 mL = 1000 mm^3), so convert on data ingestion and scale any per-model reference accordingly to keep `(TUM_VOL / ref)^exp` numerically invariant. Use `TUM_SLD` for clinical RECIST sum-of-longest-diameters (a length, not a volume) and `TUMSZ` for the pooled "baseline tumor burden as a covariate on PK" use case where the source does not resolve to a volume. The promotion follows the `CRCL` precedent, where creatinine-based and tracer-measured GFR are pooled onto one canonical because they play the same operational role. For clinical functional-imaging-segmented tumor volumes where a paper reports BOTH the whole-body burden and the segmented target-lesion subset separately, use the finer-grained siblings `TUM_VOL_TOTAL` / `TUM_VOL_TARGET` below instead, so the two volumes stay distinguishable; `TUM_VOL` remains correct when a paper reports a single volumetric tumor burden with no target-lesion subset.
 
 ### TUM_VOL_TOTAL (**canonical for total clinical imaging-segmented tumor volume over all lesions**)
