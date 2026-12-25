@@ -1810,6 +1810,8 @@ navbar:
         href: articles/Amajor_2026_cefepime.html
       - text: "Cefepime qsp (LopezArguello 2023)"
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
+      - text: "Cefepime rat (Avedissian 2019)"
+        href: articles/Avedissian_2019_cefepime_rat.html
       - text: "Cefepime rat (Pais 2026)"
         href: articles/Pais_2026_cefepime_rat.html
       - text: "Cefepime seizure auccortex rat (Pais 2026)"
@@ -11680,6 +11682,7 @@ articles:
   - articles/Aubry_2025_ceftazidime_avibactam_colistin
   - articles/Augustin_2023_warfarin_qsp
   - articles/Avachat_2025_vancomycin
+  - articles/Avedissian_2019_cefepime_rat
   - articles/Axelsen_2024_selexipag
   - articles/Ayyar_2022_il17a_target_engagement
   - articles/Ayyar_2024_givosiran
