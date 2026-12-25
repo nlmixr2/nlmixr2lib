@@ -1888,6 +1888,10 @@ navbar:
         href: articles/Wei_2026_enrofloxacin_cefquinome.html
       - text: "Cefquinome foal (Gao 2025)"
         href: articles/Gao_2025_cefquinome.html
+      - text: "Cefquinome foal im (Lee 2020)"
+        href: articles/Lee_2020_cefquinome.html
+      - text: "Cefquinome foal iv (Lee 2020)"
+        href: articles/Lee_2020_cefquinome.html
       - text: "Cefquinome mouse aucmic (Yu 2016)"
         href: articles/Yu_2016_cefquinome.html
       - text: "Cefquinome mouse tmic (Yu 2016)"
@@ -1896,6 +1900,8 @@ navbar:
         href: articles/Mi_2023_cefquinome_pbpk.html
       - text: "Cefquinome pkpd index (Gao 2025)"
         href: articles/Gao_2025_cefquinome.html
+      - text: "Cefquinome pkpd index (Lee 2020)"
+        href: articles/Lee_2020_cefquinome.html
       - text: "Ceftaroline (Adamiszak 2025)"
         href: articles/Adamiszak_2025_ceftaroline.html
       - text: "Ceftaroline (Chauzy 2022)"
@@ -13242,6 +13248,7 @@ articles:
   - articles/Lee_2017_doripenem
   - articles/Lee_2018_leuprolide
   - articles/Lee_2019_tramadol
+  - articles/Lee_2020_cefquinome
   - articles/Lee_2020_leuprolide
   - articles/Lee_2021_meropenem
   - articles/Lee_2021_primaquine

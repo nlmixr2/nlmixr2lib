@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Lee 2020 cefquinome IV two-compartment PK, IM one-compartment PK and ex vivo inhibitory sigmoid Emax PK/PD integration ([doi:10.1186/s13567-020-00853-2](https://doi.org/10.1186/s13567-020-00853-2)) -- healthy Thoroughbred foals (PK) and *Streptococcus equi* subsp. *equi* ATCC 39506 in foal serum (ex vivo PD).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
