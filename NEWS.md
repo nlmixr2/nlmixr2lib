@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zeng 2017 marbofloxacin PK/PD ([doi:10.1186/s12917-017-1099-z](https://doi.org/10.1186/s12917-017-1099-z)) -- castrated piglets with subcutaneous tissue-cage Pasteurella multocida infection.
+- Add Frymoyer 2017 erythropoietin ([doi:10.1038/pr.2017.15](https://doi.org/10.1038/pr.2017.15)) -- term neonates with hypoxic-ischemic encephalopathy receiving therapeutic hypothermia.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
