@@ -136,7 +136,7 @@ Park_2026b_tigecycline_qsp <- function() {
     label("Log net bacterial growth rate constant, k0 (1/h)") # Table 1: K0 = 0.12 1/h (RSE 9.56%)
     lnmax <- log(10^9.43)
     label("Log maximum M. abscessus density in cartridge media, Nmax (CFU/mL)") # Table 1: Nmax = 9.43 log10(CFU/mL) (RSE 81.5%)
-    lkkillmax <- log(0.26)
+    lkkill_max <- log(0.26)
     label("Log maximum bacterial killing rate constant, Kkill,max (1/h)") # Table 1: Kkill.max = 0.26 1/h (RSE 4.99%)
     lkc50s <- log(0.23)
     label("Log tigecycline concentration for half-maximal killing of susceptible M. abscessus, KC50,s (ug/mL)") # Table 1: KC50.s = 0.23 ug/mL (RSE 29.8%)
@@ -161,7 +161,7 @@ Park_2026b_tigecycline_qsp <- function() {
     # Monolix log-normal random effects reported as CV%; omega^2 = log(1 + CV^2).
     etalk0 ~ 0.008050 # Table 1: [K0] 8.99 CV% -> log(1 + 0.0899^2)
     etalnmax ~ 0.010030 # Table 1: [Nmax] 10.04 CV% -> log(1 + 0.1004^2)
-    etalkkillmax ~ 0.009174 # Table 1: [Kkill.max] 9.60 CV% -> log(1 + 0.0960^2)
+    etalkkill_max ~ 0.009174 # Table 1: [Kkill.max] 9.60 CV% -> log(1 + 0.0960^2)
   })
 
   model({
@@ -180,7 +180,7 @@ Park_2026b_tigecycline_qsp <- function() {
     n0 <- exp(linoc)
     k0 <- exp(lk0 + etalk0)
     nmax <- exp(lnmax + etalnmax)
-    kkillmax <- exp(lkkillmax + etalkkillmax)
+    kkill_max <- exp(lkkill_max + etalkkill_max)
     kc50s <- exp(lkc50s)
     kctob <- exp(lkctob)
     kbtoc <- exp(lkbtoc)
@@ -227,10 +227,10 @@ Park_2026b_tigecycline_qsp <- function() {
     # exposure (Eq 12, 13).
     ktr_cart <- k0 * (Ncart / nmax) * (Ccart > 1e-8)
     ktr_bf <- k0bf * (Nbf / nmaxbf) * (Cbf > 1e-8)
-    kill_s_cart <- kkillmax * Ccart / (kc50s + Ccart)
-    kill_ls_cart <- kkillmax * Ccart / (kc50ls + Ccart)
-    kill_s_bf <- kkillmax * Cbf / (kc50s + Cbf)
-    kill_ls_bf <- kkillmax * Cbf / (kc50ls + Cbf)
+    kill_s_cart <- kkill_max * Ccart / (kc50s + Ccart)
+    kill_ls_cart <- kkill_max * Ccart / (kc50ls + Ccart)
+    kill_s_bf <- kkill_max * Cbf / (kc50s + Cbf)
+    kill_ls_bf <- kkill_max * Cbf / (kc50ls + Cbf)
 
     d/dt(Ns_cart) <- Ns_cart *
       (k0 * (1 - Ncart / nmax) - kill_s_cart - ktr_cart) -

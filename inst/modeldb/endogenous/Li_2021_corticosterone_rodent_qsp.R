@@ -415,11 +415,11 @@ Li_2021_corticosterone_rodent_qsp <- function() {
     ic50_grm <- fixed(26.2) ; label("Nuclear CORT-GR concentration halving GR mRNA synthesis (not stated)")  # not in Table 1; code h(12) = 26.2
     kdeg_grm <- fixed(0.112403101) ; label("GR mRNA degradation rate (1/h)")  # Table 1 #76 kdeg,GRm = 0.11; code h(13)
     ksyn_gr <- fixed(1.19876124) ; label("GR protein synthesis rate per GR mRNA (1/h)")  # Table 1 #71 ksyn,GR = 1.2; code h(14)
-    rf <- fixed(0.49) ; label("Fraction of nuclear CORT-GR recycled to free cytosolic GR (unitless)")  # Table 1 #72 rf = 0.49; code h(15)
-    kre <- fixed(0.57) ; label("Nuclear CORT-GR turnover (recycling) rate (1/h)")  # Table 1 #73 kre = 0.57; code h(16)
+    f_receptor_recycled <- fixed(0.49) ; label("Fraction of nuclear CORT-GR recycled to free cytosolic GR (unitless)")  # Table 1 #72 rf = 0.49; code h(15)
+    k_nuclear_recycling <- fixed(0.57) ; label("Nuclear CORT-GR turnover (recycling) rate (1/h)")  # Table 1 #73 kre = 0.57; code h(16)
     kon <- fixed(0.00329) ; label("Second-order CORT-GR binding rate constant (L/nmol/h)")  # code h(17) = 0.00329; Table 1 #74 prints 0.03 (see vignette)
     kdeg_gr <- fixed(0.0572) ; label("Free GR degradation rate (1/h)")  # Table 1 #75 kdeg,GR = 0.06; code h(18)
-    kt <- fixed(0.63) ; label("CORT-GR nuclear translocation rate (1/h)")  # Table 1 #77 kT = 0.63; code h(19)
+    k_nuclear_translocation <- fixed(0.63) ; label("CORT-GR nuclear translocation rate (1/h)")  # Table 1 #77 kT = 0.63; code h(19)
   })
 
   model({
@@ -469,9 +469,9 @@ Li_2021_corticosterone_rodent_qsp <- function() {
     # of which the fraction rf returns to free GR (authors' code; Eq. 24
     # prints the loss as rf * kre, see the vignette).
     d/dt(gr_mrna) <- ksyn_grm * (1 - cort_gr_nuc / (ic50_grm + cort_gr_nuc)) - kdeg_grm * gr_mrna
-    d/dt(gr) <- ksyn_gr * gr_mrna + rf * kre * cort_gr_nuc - kon * cort * gr - kdeg_gr * gr
-    d/dt(cort_gr) <- kon * cort * gr - kt * cort_gr
-    d/dt(cort_gr_nuc) <- kt * cort_gr - kre * cort_gr_nuc
+    d/dt(gr) <- ksyn_gr * gr_mrna + f_receptor_recycled * k_nuclear_recycling * cort_gr_nuc - kon * cort * gr - kdeg_gr * gr
+    d/dt(cort_gr) <- kon * cort * gr - k_nuclear_translocation * cort_gr
+    d/dt(cort_gr_nuc) <- k_nuclear_translocation * cort_gr - k_nuclear_recycling * cort_gr_nuc
 
     # Initial conditions: every state starts at 1 (code B = ones(1, 23)).
     # This is an arbitrary start, not the limit cycle; the published

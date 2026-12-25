@@ -157,8 +157,8 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     lr0 <- log(5.60); label("Within-host basic reproduction number R0 (unitless)") # Table 1 'R0' = 5.60 (RSE 21%)
     lpmut0 <- log(1.32e6); label("Product p x mu x T0 of production rate, infectious proportion and target cells (copies/day)") # Table 1 'pmuT0 (copies/mL/day)' = 1.32 x 10^6 (RSE 72%); per lesion, see vignette
     ldelta <- log(0.64); label("Loss rate of productively infected cells delta (1/day)") # Table 1 'delta (cells/day)' = 0.64 (RSE 10%)
-    lk <- fixed(log(4)); label("Eclipse-to-productive transition rate k (1/day)") # Materials and methods 'Assumptions on parameter values': k fixed to 4 per day
-    lc <- fixed(log(10)); label("Virion clearance rate c (1/day)") # Materials and methods 'Assumptions on parameter values': c fixed to 10 virions/day
+    lktr_eclipse <- fixed(log(4)); label("Eclipse-to-productive transition rate k (1/day)") # Materials and methods 'Assumptions on parameter values': k fixed to 4 per day
+    lkel_virus <- fixed(log(10)); label("Virion clearance rate c (1/day)") # Materials and methods 'Assumptions on parameter values': c fixed to 10 virions/day
     mu <- fixed(1e-3); label("Proportion of produced virions that are infectious mu (fraction)") # Materials and methods 'Model building and parameter estimation': mu fixed to 10^-3
     t0 <- fixed(2e5); label("Susceptible target cells per lesion at infection T0 (cells)") # S7 Fig caption reference model: T0 = 200,000 cells (Methods text derives 2.3 x 10^5); see vignette
     i10 <- fixed(1); label("Eclipse-phase cells per lesion at infection I1(0) (cells)") # back-solved from the deposited individual predictions (S1 Data, Data C): I1(0)/T0 = 5e-6
@@ -207,10 +207,10 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     R0 <- exp(lr0 + etalr0)
     pmut0 <- exp(lpmut0 + etalpmut0)
     delta <- exp(ldelta + etaldelta)
-    k <- exp(lk)
-    c <- exp(lc)
+    ktr_eclipse <- exp(lktr_eclipse)
+    kel_virus <- exp(lkel_virus)
     p <- pmut0 / (mu * t0)
-    beta <- R0 * c * delta / (p * t0 * mu)
+    beta <- R0 * kel_virus * delta / (p * t0 * mu)
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
@@ -227,10 +227,10 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     # Target-cell-limited model with an eclipse phase (Equations 1 and 2,
     # without the inoculum compartment used for the macaques).
     d/dt(target) <- -beta * virus * target
-    d/dt(eclipse) <- beta * virus * target - k * eclipse
-    d/dt(infected) <- k * eclipse - delta * infected
-    d/dt(virus) <- mu * p * (1 - eps) * infected - c * virus
-    d/dt(virus_ni) <- (1 - mu) * p * (1 - eps) * infected - c * virus_ni
+    d/dt(eclipse) <- beta * virus * target - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
+    d/dt(virus) <- mu * p * (1 - eps) * infected - kel_virus * virus
+    d/dt(virus_ni) <- (1 - mu) * p * (1 - eps) * infected - kel_virus * virus_ni
     target(0) <- t0
     eclipse(0) <- i10
 

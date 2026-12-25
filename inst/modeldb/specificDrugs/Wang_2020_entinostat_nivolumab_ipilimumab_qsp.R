@@ -836,9 +836,9 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     k_p0_d1 <- fixed(6.02214199e+16); label("Antigen-MHC kd (count/L)")  # Table S2 (k_P0_d1 = 1e-07 molarity)
     p0_50 <- fixed(264550.26455); label("calculated based on the number of molecules for half-maximal T cell activation and synapse surface area (count/dm^2)")  # Table S2 (p0_50 = 2.6455026455026456e-05 molecule/micrometer^2)
     p0_c1 <- fixed(6.02214199e+15); label("Concentration of P0 in C1 (1/L)")  # Table S2 (P0_C1 = 1e-08 molarity/cell)
-    a_syn <- fixed(3.78e-09); label("Surface area of the synapse (dm^2)")  # Table S2 (A_syn = 37.8 micrometer^2)
-    a_tcell <- fixed(1.5131041193e-08); label("Surface area of the T cell calculated based on the average T cell diameter (dm^2)")  # Table S2 (A_Tcell = 151.31041193043737 micrometer^2)
-    a_cell <- fixed(9.07920276887e-08); label("Surface area of the Cancer cell calculated based on the average Cancer cell diameter (dm^2)")  # Table S2 (A_cell = 907.9202768874502 micrometer^2)
+    a_synapse <- fixed(3.78e-09); label("Surface area of the synapse (dm^2)")  # Table S2 (A_syn = 37.8 micrometer^2)
+    a_t_cell <- fixed(1.5131041193e-08); label("Surface area of the T cell calculated based on the average T cell diameter (dm^2)")  # Table S2 (A_Tcell = 151.31041193043737 micrometer^2)
+    a_cancer_cell <- fixed(9.07920276887e-08); label("Surface area of the Cancer cell calculated based on the average Cancer cell diameter (dm^2)")  # Table S2 (A_cell = 907.9202768874502 micrometer^2)
     a_apc <- fixed(9e-08); label("Surface area of the APC (dm^2)")  # Table S2 (A_APC = 900 micrometer^2)
     k_m1p0_tcr_on <- fixed(8.64e-06); label("Rate of TCR binding to MHC-peptide complex (dm^2/(count*day))")  # Table S2 (k_M1p0_TCR_on = 1 1/(second*molecule/micrometer^2))
     k_m1p0_tcr_off <- fixed(86400); label("Rate of TCR unbinding from MHC-peptide complex (1/day)")  # Table S2 (k_M1p0_TCR_off = 1 1/second)
@@ -1274,9 +1274,9 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     v127 <- ((2*kon_pdl1_durv*((x_syn_T_APC_TPDL1*x_V_LN_durv)/gamma_ln_durv))-(koff_pdl1_durv*x_syn_T_APC_TPDL1_durv))*m_syn_T_APC   # R127 binding and unbinding of PDL1 to Durv on APC surface in synapse
     v128 <- ((chi_pdl1_durv*kon_pdl1_durv*x_syn_T_APC_TPDL1*x_syn_T_APC_TPDL1_durv)-(2*koff_pdl1_durv*x_syn_T_APC_TPDL1_durv_TPDL1))*m_syn_T_APC   # R128 binding and unbinding of PDL1 to PDL1-Durv on APC surface in synapse
     v129 <- (kon_ctla4_ipi*((x_V_T_Treg_CTLA4*x_V_T_ipi)/gamma_c_ipi))-(koff_ctla4_ipi*x_V_T_Treg_CTLA4_ipi)   # R129 binding and unbinding of CTLA4 to Ipi on Treg surface in Tumor
-    v130 <- ((chi_ctla4_ipi*kon_ctla4_ipi*x_V_T_Treg_CTLA4*x_V_T_Treg_CTLA4_ipi)/a_tcell)-(koff_ctla4_ipi*x_V_T_Treg_CTLA4_ipi_CTLA4)   # R130 binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Tumor
+    v130 <- ((chi_ctla4_ipi*kon_ctla4_ipi*x_V_T_Treg_CTLA4*x_V_T_Treg_CTLA4_ipi)/a_t_cell)-(koff_ctla4_ipi*x_V_T_Treg_CTLA4_ipi_CTLA4)   # R130 binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Tumor
     v131 <- (kon_ctla4_ipi*((x_V_P_Treg_CTLA4*x_V_P_ipi)/gamma_p_ipi))-(koff_ctla4_ipi*x_V_P_Treg_CTLA4_ipi)   # R131 binding and unbinding of CTLA4 to Ipi on Treg surface in Peripheral compartment
-    v132 <- ((chi_ctla4_ipi*kon_ctla4_ipi*x_V_P_Treg_CTLA4*x_V_P_Treg_CTLA4_ipi)/a_tcell)-(koff_ctla4_ipi*x_V_P_Treg_CTLA4_ipi_CTLA4)   # R132 binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Peripheral compartment
+    v132 <- ((chi_ctla4_ipi*kon_ctla4_ipi*x_V_P_Treg_CTLA4*x_V_P_Treg_CTLA4_ipi)/a_t_cell)-(koff_ctla4_ipi*x_V_P_Treg_CTLA4_ipi_CTLA4)   # R132 binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Peripheral compartment
     v133 <- k_ctla4_adcc*x_V_T_T0*H_Treg_T   # R133 CTLA4 ADCC in the tumor compartment
     v134 <- k_ctla4_adcc*x_V_P_T0*H_Treg_P   # R134 CTLA4 ADCC in the peripheral compartment
     v135 <- k_rec_mdsc*((mdsc_max*vol_V_T)-x_V_T_MDSC)*(x_V_T_CCL2/(ec50_ccl2_rec+x_V_T_CCL2))   # R135 MDSC recruitment into the tumor compartment
@@ -1439,20 +1439,20 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     q_A_s_M1(0) <- 0.0009   # Table S5 (A_s.M1 = 1e-06 molecule/micrometer^2)
     q_A_s_M1p0(0) <- 0.0009   # Table S5 (A_s.M1p0 = 1e-06 molecule/micrometer^2)
     q_A_s_M1p1(0) <- 0.0009   # Table S5 (A_s.M1p1 = 1e-06 molecule/micrometer^2)
-    q_syn_T_C1_PD1(0) <- (t_pd1_total/a_tcell)*m_syn_T_C1
-    q_syn_T_C1_PDL1(0) <- (c1_pdl1_total/a_cell)*m_syn_T_C1
-    q_syn_T_C1_PDL2(0) <- (c1_pdl2_total/a_cell)*m_syn_T_C1
-    q_syn_T_C1_TPDL1(0) <- (t_pdl1_total/a_tcell)*m_syn_T_C1
-    q_syn_T_C1_CD28(0) <- (t_cd28_total/a_tcell)*m_syn_T_C1
-    q_syn_T_C1_CTLA4(0) <- (t_ctla4_syn/a_syn)*m_syn_T_C1
-    q_syn_T_C1_CD80(0) <- (c1_cd80_total/a_cell)*m_syn_T_C1
-    q_syn_T_C1_CD86(0) <- (c1_cd86_total/a_cell)*m_syn_T_C1
-    q_syn_T_APC_PD1(0) <- (t_pd1_total/a_tcell)*m_syn_T_APC
+    q_syn_T_C1_PD1(0) <- (t_pd1_total/a_t_cell)*m_syn_T_C1
+    q_syn_T_C1_PDL1(0) <- (c1_pdl1_total/a_cancer_cell)*m_syn_T_C1
+    q_syn_T_C1_PDL2(0) <- (c1_pdl2_total/a_cancer_cell)*m_syn_T_C1
+    q_syn_T_C1_TPDL1(0) <- (t_pdl1_total/a_t_cell)*m_syn_T_C1
+    q_syn_T_C1_CD28(0) <- (t_cd28_total/a_t_cell)*m_syn_T_C1
+    q_syn_T_C1_CTLA4(0) <- (t_ctla4_syn/a_synapse)*m_syn_T_C1
+    q_syn_T_C1_CD80(0) <- (c1_cd80_total/a_cancer_cell)*m_syn_T_C1
+    q_syn_T_C1_CD86(0) <- (c1_cd86_total/a_cancer_cell)*m_syn_T_C1
+    q_syn_T_APC_PD1(0) <- (t_pd1_total/a_t_cell)*m_syn_T_APC
     q_syn_T_APC_PDL1(0) <- (apc_pdl1_total/a_apc)*m_syn_T_APC
     q_syn_T_APC_PDL2(0) <- (apc_pdl2_total/a_apc)*m_syn_T_APC
-    q_syn_T_APC_TPDL1(0) <- (t_pdl1_total/a_tcell)*m_syn_T_APC
-    q_syn_T_APC_CD28(0) <- (t_cd28_total/a_tcell)*m_syn_T_APC
-    q_syn_T_APC_CTLA4(0) <- (t_ctla4_syn/a_syn)*m_syn_T_APC
+    q_syn_T_APC_TPDL1(0) <- (t_pdl1_total/a_t_cell)*m_syn_T_APC
+    q_syn_T_APC_CD28(0) <- (t_cd28_total/a_t_cell)*m_syn_T_APC
+    q_syn_T_APC_CTLA4(0) <- (t_ctla4_syn/a_synapse)*m_syn_T_APC
     q_syn_T_APC_CD80(0) <- (apc_cd80_total/a_apc)*m_syn_T_APC
     q_syn_T_APC_CD86(0) <- (apc_cd86_total/a_apc)*m_syn_T_APC
 

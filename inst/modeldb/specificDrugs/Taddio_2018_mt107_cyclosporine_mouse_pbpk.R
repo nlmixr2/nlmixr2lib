@@ -134,11 +134,11 @@ Taddio_2018_mt107_cyclosporine_mouse_pbpk <- function() {
     kt2b <- 0.0335; label("Slow peripheral pool to plasma mass-transfer rate constant (1/min)") # Suppl. Table 1 'kT2B' 0.0335, SD 0.0043
 
     # ---- Volumes and physiological constants -----------------------------
-    vtissue_bw <- 0.7919; label("Peripheral tissue volume per unit body weight (mL/g)") # Suppl. Table 1 'VTissue/BW' 0.7919, SD 0.0955; Methods 2.2 quote 0.79 +/- 0.10 cm3/g, not significantly different from control (p = 0.47). Estimated during fitting
-    vplasma_bw <- fixed(0.03276); label("Plasma volume per unit body weight (mL/g)") # Suppl. Table 1 footer 'vPlasma 0.03276 ml/g'; Methods 2.3: VBlood * (1 - hematocrit) = 0.0585 * 0.56
-    vliver_bw <- fixed(0.065); label("Liver volume per unit body weight (mL/g)") # Methods 2.2: '0.065 cm3 per g BW for liver', Davies and Morris
-    vkidney_bw <- fixed(0.0164); label("Kidney volume per unit body weight (mL/g)") # Methods 2.2: '0.0164 cm3 per g BW for kidneys', Davies and Morris
-    vblood_bw <- fixed(0.0585); label("Blood volume per unit body weight (mL/g)") # Methods 2.2: 'V Blood 0.0585 ml per g body weight'
+    fvol_tissue <- 0.7919; label("Peripheral tissue volume per unit body weight (mL/g)") # Suppl. Table 1 'VTissue/BW' 0.7919, SD 0.0955; Methods 2.2 quote 0.79 +/- 0.10 cm3/g, not significantly different from control (p = 0.47). Estimated during fitting
+    fvol_plasma <- fixed(0.03276); label("Plasma volume per unit body weight (mL/g)") # Suppl. Table 1 footer 'vPlasma 0.03276 ml/g'; Methods 2.3: VBlood * (1 - hematocrit) = 0.0585 * 0.56
+    fvol_liver <- fixed(0.065); label("Liver volume per unit body weight (mL/g)") # Methods 2.2: '0.065 cm3 per g BW for liver', Davies and Morris
+    fvol_kidney <- fixed(0.0164); label("Kidney volume per unit body weight (mL/g)") # Methods 2.2: '0.0164 cm3 per g BW for kidneys', Davies and Morris
+    fvol_blood <- fixed(0.0585); label("Blood volume per unit body weight (mL/g)") # Methods 2.2: 'V Blood 0.0585 ml per g body weight'
     hct <- fixed(0.44); label("Hematocrit (unitless)") # Methods 2.2: 'The hematocrit was assumed 0.44'
     q_liver <- fixed(1000); label("Hepatic plasma flow (uL/min)") # Suppl. Table 1 footer 'QH 1000 ul/min'; Methods 2.3 QP,H 1.0 mL/min
     q_kidney <- fixed(730); label("Renal plasma flow (uL/min)") # Suppl. Table 1 footer 'QR 730 ul/min'; Methods 2.3 QP,R 0.73 mL/min
@@ -151,10 +151,10 @@ Taddio_2018_mt107_cyclosporine_mouse_pbpk <- function() {
   model({
     # ---- Absolute volumes for this animal --------------------------------
     bwg <- WT * 1000
-    vplasma <- vplasma_bw * bwg
-    vliver <- vliver_bw * bwg
-    vkidney <- vkidney_bw * bwg
-    vtissue <- vtissue_bw * bwg
+    vplasma <- fvol_plasma * bwg
+    vliver <- fvol_liver * bwg
+    vkidney <- fvol_kidney * bwg
+    vtissue <- fvol_tissue * bwg
 
     # ---- Compartment system (Figure 2) -----------------------------------
     d/dt(central) <- kh1b * liver_exchange - kbh1 * central +
@@ -177,9 +177,9 @@ Taddio_2018_mt107_cyclosporine_mouse_pbpk <- function() {
     # ---- Observables -----------------------------------------------------
     Cc <- central / vplasma
     Cblood <- Cc * (1 - hct)
-    Aliver <- liver_exchange + liver_deep + vblood_bw * vliver * Cblood
-    Akidney <- kidney_exchange + kidney_deep + vblood_bw * vkidney * Cblood
-    Atissue <- peripheral1 + peripheral2 + vblood_bw * vtissue * Cblood
+    Aliver <- liver_exchange + liver_deep + fvol_blood * vliver * Cblood
+    Akidney <- kidney_exchange + kidney_deep + fvol_blood * vkidney * Cblood
+    Atissue <- peripheral1 + peripheral2 + fvol_blood * vtissue * Cblood
     Agallbladder <- gallbladder_intestine
     Aurine <- urine
 

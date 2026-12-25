@@ -162,13 +162,13 @@ Righetti_2025_asyn_acidic_qsp <- function() {
     # --- Primary nucleation ----------------------------------------------
     kn <- fixed(1.21e-06); label("Homogeneous primary nucleation rate constant (1/(uM*h))") # Table 2(b) 'kn' = 1.21e-06 uM^-1 h^-1 (homogeneous primary nucleation), carried from Table 2(a)
     kmaxi <- fixed(6.32e-03); label("Heterogeneous primary nucleation maximum rate (uM/h)") # Table 2(b) 'kmax,I' = 6.32e-03 uM/h (heterogeneous primary nucleation max rate), carried from Table 2(a)
-    Kp <- fixed(5.25); label("Heterogeneous nucleation equilibrium constant (uM)") # Table 2(b) 'KP' = 5.25 uM (heterogeneous nucleation equilibrium constant), carried from Table 2(a)
+    km_heterogeneous_nucleation <- fixed(5.25); label("Heterogeneous nucleation equilibrium constant (uM)") # Table 2(b) 'KP' = 5.25 uM (heterogeneous nucleation equilibrium constant), carried from Table 2(a)
 
     # --- Secondary nucleation (pure fibril surfaces only) ----------------
     kmax_iip <- fixed(7.89e-03); label("Secondary nucleation rate on pure fibril surfaces (1/h)") # Table 2(b) 'kmax,II' = 7.89e-03 1/h (secondary nucleation on pure fibrils), fitted
     kmax_iil <- fixed(0); label("Secondary nucleation rate on lipidic fibril surfaces (1/h)") # lipidic-fibril secondary nucleation off (no lipids)
     kmax_iistar <- fixed(0); label("Secondary nucleation rate on newly generated fibril surfaces (1/h)") # newly-generated-fibril secondary nucleation off (Supp Fig 4 + code; kmax,II,* = 0)
-    Ks <- fixed(2.13); label("Secondary nucleation equilibrium constant (uM)") # Table 2(b) 'KS' = 2.13 uM (secondary nucleation equilibrium constant), fitted
+    km_secondary_nucleation <- fixed(2.13); label("Secondary nucleation equilibrium constant (uM)") # Table 2(b) 'KS' = 2.13 uM (secondary nucleation equilibrium constant), fitted
 
     # --- Oligomer conversion / dissociation ------------------------------
     kc1 <- fixed(2.76e-01); label("Type-A to type-B oligomer conversion rate (1/h)") # Table 2(b) 'kc1' = 2.76e-01 1/h (type-A -> type-B oligomer conversion), fitted
@@ -203,8 +203,8 @@ Righetti_2025_asyn_acidic_qsp <- function() {
     kbind_on <- kbind_off / kd # k+ = k- / KD (forward monomer-vesicle binding), Table 1
 
     # Saturating (Hill, order n) nucleation factors.
-    hillP <- monomer^n / (monomer^n + Kp^n) # heterogeneous primary nucleation saturation
-    hillS <- monomer^n / (monomer^n + Ks^n) # secondary nucleation saturation
+    hillP <- monomer^n / (monomer^n + km_heterogeneous_nucleation^n) # heterogeneous primary nucleation saturation
+    hillS <- monomer^n / (monomer^n + km_secondary_nucleation^n) # secondary nucleation saturation
 
     # Mature (seed-excluding) fibril mass and total aggregate bookkeeping.
     massPureTilde <- massPure - massNew # M~F,p = MF,p - MF* (mature pure fibril mass)

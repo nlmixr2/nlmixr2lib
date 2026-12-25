@@ -44,9 +44,9 @@ Linninger_2023_aso_monkey <- function() {
 
     "hw_psf",
 
-    "phi_cerb",
+    "phi_cerebellum",
 
-    "phi_hipp",
+    "phi_hippocampus",
 
     "phi_pons",
 
@@ -343,8 +343,8 @@ Linninger_2023_aso_monkey <- function() {
     # Brain sub-region partition coefficients (Table S1, calibrated);
     # phi_cort = 1 - (phi_pons + phi_hipp + phi_cerb) is derived in model()
     phi_pons <- 0.008; label("Brain partition coefficient for pons (fraction)") # Table S1 phi_pons = 0.008
-    phi_hipp <- 0.01; label("Brain partition coefficient for hippocampus (fraction)") # Table S1 phi_hipp = 0.01
-    phi_cerb <- 0.123; label("Brain partition coefficient for cerebellum (fraction)") # Table S1 phi_cerb = 0.123
+    phi_hippocampus <- 0.01; label("Brain partition coefficient for hippocampus (fraction)") # Table S1 phi_hipp = 0.01
+    phi_cerebellum <- 0.123; label("Brain partition coefficient for cerebellum (fraction)") # Table S1 phi_cerb = 0.123
 
     # Transport in spinal CSF
     D <- 0.1; label("Effective ASO dispersion coefficient in spinal CSF (cm^2/min)") # Table S1 D = 0.1 cm2/min; Results 'D ~ 0.1 cm2/min'
@@ -368,7 +368,7 @@ Linninger_2023_aso_monkey <- function() {
     v_brain_hippocampus <- exp(lv_brain_hippocampus)
     v_brain_cerebellum <- exp(lv_brain_cerebellum)
     v_brain_cortex <- v_brain - v_brain_pons - v_brain_hippocampus - v_brain_cerebellum
-    phi_cort <- 1 - (phi_pons + phi_hipp + phi_cerb)
+    phi_cort <- 1 - (phi_pons + phi_hippocampus + phi_cerebellum)
     ka <- exp(lka)
 
     ncell <- 100
@@ -1073,8 +1073,8 @@ Linninger_2023_aso_monkey <- function() {
     Cbrain <- 1e6 * cbrain
     # Brain sub-regions (Eq. 8): C_i = phi_i * V4 * C4 / V_i
     Cbrain_pons <- phi_pons * v_brain / v_brain_pons * Cbrain
-    Cbrain_hippocampus <- phi_hipp * v_brain / v_brain_hippocampus * Cbrain
-    Cbrain_cerebellum <- phi_cerb * v_brain / v_brain_cerebellum * Cbrain
+    Cbrain_hippocampus <- phi_hippocampus * v_brain / v_brain_hippocampus * Cbrain
+    Cbrain_cerebellum <- phi_cerebellum * v_brain / v_brain_cerebellum * Cbrain
     Cbrain_cortex <- phi_cort * v_brain / v_brain_cortex * Cbrain
     # Segment means over equal thirds of the neuraxis (cells 1-33, 34-67, 68-100)
     s_csf_lumbar <- c_csf1 + c_csf2 + c_csf3 + c_csf4 + c_csf5

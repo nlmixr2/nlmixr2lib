@@ -375,7 +375,7 @@ Scholze_2020_linuron_pbpk <- function() {
     label("Linuron kidney:plasma partition coefficient (unitless)") # Table 1 kidney 5.10; code P_Kidney
     kp_placenta <- fixed(4.3)
     label("Linuron placenta:plasma partition coefficient (unitless)") # code P_Placenta = 4.3 (equals well-perfused; see vignette Errata re the text's 'poorly perfused' claim)
-    p_fetus <- fixed(1)
+    kp_fetus <- fixed(1)
     label("Linuron fetus:plasma partition coefficient; set to 1 (unitless)") # Methods 'for all simulations KpFetus was set to 1'; code P_Fetus = 1
     k_as <- fixed(0.5)
     label("Linuron portal GI absorption rate constant into liver (L/h)") # Table 1 KAS 0.5; code K_AS
@@ -417,7 +417,7 @@ Scholze_2020_linuron_pbpk <- function() {
     label("DPMU (M1) kidney:plasma partition coefficient (unitless)") # Table 1 kidney 4.90; code P_Kidney_M1
     kp_placenta_m1 <- fixed(4.2)
     label("DPMU (M1) placenta:plasma partition coefficient (unitless)") # code P_Placenta_M1 = 4.2 (equals well-perfused)
-    p_fetus_m1 <- fixed(1)
+    kp_fetus_m1 <- fixed(1)
     label("DPMU (M1) fetus:plasma partition coefficient; set to 1 (unitless)") # code P_Fetus_M1 = 1
     k_change_m1 <- fixed(0.22)
     label("Linuron -> DPMU (M1) hepatic conversion rate constant (1/h)") # Table 1 metabolite col 0.22; code K_Change_M1
@@ -443,7 +443,7 @@ Scholze_2020_linuron_pbpk <- function() {
     label("DPU (M2) kidney:plasma partition coefficient (unitless)") # Table 1 kidney 2.00; code P_Kidney_M2
     kp_placenta_m2 <- fixed(1.8)
     label("DPU (M2) placenta:plasma partition coefficient (unitless)") # code P_Placenta_M2 = 1.8 (equals well-perfused)
-    p_fetus_m2 <- fixed(1)
+    kp_fetus_m2 <- fixed(1)
     label("DPU (M2) fetus:plasma partition coefficient; set to 1 (unitless)") # code P_Fetus_M2 = 1
     k_change_m2 <- fixed(0.25)
     label("Linuron -> DPU (M2) hepatic conversion rate constant (1/h)") # Table 1 metabolite col 0.25; code K_Change_M2
@@ -550,9 +550,9 @@ Scholze_2020_linuron_pbpk <- function() {
     c_pla_chorio <- (gd > 10) * pla_chorio / v_pla_chorio
     cv_pla_chorio <- c_pla_chorio / kp_placenta
     c_fet_yolk <- fet_yolk / bw_fetus
-    cv_fet_yolk <- c_fet_yolk / p_fetus
+    cv_fet_yolk <- c_fet_yolk / kp_fetus
     c_fet_chorio <- fet_chorio / bw_fetus
-    cv_fet_chorio <- c_fet_chorio / p_fetus
+    cv_fet_chorio <- c_fet_chorio / kp_fetus
     c_plasma <- (q_fat * cv_fat + q_wellp * cv_wellp + q_poorp * cv_poorp +
       q_kidney * cv_kidney + q_liver * cv_liver +
       n_concepti * q_pla_yolk * cv_pla_yolk +
@@ -576,9 +576,9 @@ Scholze_2020_linuron_pbpk <- function() {
     c_pla_chorio_m1 <- (gd > 10) * pla_chorio_m1 / v_pla_chorio
     cv_pla_chorio_m1 <- c_pla_chorio_m1 / kp_placenta_m1
     c_fet_yolk_m1 <- fet_yolk_m1 / bw_fetus
-    cv_fet_yolk_m1 <- c_fet_yolk_m1 / p_fetus_m1
+    cv_fet_yolk_m1 <- c_fet_yolk_m1 / kp_fetus_m1
     c_fet_chorio_m1 <- fet_chorio_m1 / bw_fetus
-    cv_fet_chorio_m1 <- c_fet_chorio_m1 / p_fetus_m1
+    cv_fet_chorio_m1 <- c_fet_chorio_m1 / kp_fetus_m1
     c_plasma_m1 <- (q_fat * cv_fat_m1 + q_wellp * cv_wellp_m1 + q_poorp * cv_poorp_m1 +
       q_kidney * cv_kidney_m1 + q_liver * cv_liver_m1 +
       n_concepti * q_pla_yolk * cv_pla_yolk_m1 +
@@ -602,9 +602,9 @@ Scholze_2020_linuron_pbpk <- function() {
     c_pla_chorio_m2 <- (gd > 10) * pla_chorio_m2 / v_pla_chorio
     cv_pla_chorio_m2 <- c_pla_chorio_m2 / kp_placenta_m2
     c_fet_yolk_m2 <- fet_yolk_m2 / bw_fetus
-    cv_fet_yolk_m2 <- c_fet_yolk_m2 / p_fetus_m2
+    cv_fet_yolk_m2 <- c_fet_yolk_m2 / kp_fetus_m2
     c_fet_chorio_m2 <- fet_chorio_m2 / bw_fetus
-    cv_fet_chorio_m2 <- c_fet_chorio_m2 / p_fetus_m2
+    cv_fet_chorio_m2 <- c_fet_chorio_m2 / kp_fetus_m2
     c_plasma_m2 <- (q_fat * cv_fat_m2 + q_wellp * cv_wellp_m2 + q_poorp * cv_poorp_m2 +
       q_kidney * cv_kidney_m2 + q_liver * cv_liver_m2 +
       n_concepti * q_pla_yolk * cv_pla_yolk_m2 +

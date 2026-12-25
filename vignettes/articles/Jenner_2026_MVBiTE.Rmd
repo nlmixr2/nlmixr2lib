@@ -97,7 +97,7 @@ ptab <- tibble::tribble(
   "l", "2.73e9", "5.6e9", "cells", "Table 2 / S1 sec 3",
   "beta", "25", "25", "1/day", "Table 2 (in vivo)",
   "kmInf (eta)", "9.04e5", "4.7e8", "cells", "Table 2 / S1 sec 3",
-  "k", "0.2567", "0.2567", "1/day", "Table 2, Fig 4C-E",
+  "kkill", "0.2567", "0.2567", "1/day", "Table 2, Fig 4C-E",
   "ebase (epsilon)", "0.98", "0.98", "unitless", "Table 2, Fig 4C-E",
   "kmBite (gamma)", "4.25e-3", "4.25e-3", "ug/mL", "Table 2 (S2 Fig)",
   "dD", "5.8", "5.8", "1/day", "Table 2, Fig 4C-E",

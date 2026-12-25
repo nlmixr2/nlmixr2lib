@@ -107,8 +107,8 @@ Koomen_2021_atrasentan_hf_edema <- function() {
     # Table 2 labels THETA(1) 'Baseline hazard' and THETA(2) 'Shape
     # parameter'; in the control stream THETA(1) is the SD of log time and
     # THETA(2) * 1000 is the median time in days of the log-normal hazard.
-    sdlogt <- 1.89; label("Scale sigma of the log-normal event-time distribution, the SD of log time (unitless)") # Table 2 Baseline hazard = 1.89 (RSE 4.64%); control stream BASE = THETA(1)
-    ltmed <- log(3880); label("Median event time of the log-normal distribution without atrasentan (day)") # Table 2 Shape parameter = 3.88 (RSE 27.10%); control stream ALPHA = THETA(2)*1000
+    sd_log_time <- 1.89; label("Scale sigma of the log-normal event-time distribution, the SD of log time (unitless)") # Table 2 Baseline hazard = 1.89 (RSE 4.64%); control stream BASE = THETA(1)
+    lt_median <- log(3880); label("Median event time of the log-normal distribution without atrasentan (day)") # Table 2 Shape parameter = 3.88 (RSE 27.10%); control stream ALPHA = THETA(2)*1000
     lauc50 <- log(174.00); label("Atrasentan AUC giving half the maximal shortening of the median time (ng*h/mL)") # Table 2 AUC50 = 174.00 ng.h/mL (RSE 50.62%)
     e_b_type_natriuretic_peptide_haz <- 0.10; label("Coefficient of B-type natriuretic peptide / 51 pg/mL in the log hazard (unitless)") # Table 2 BNP = 0.10 (RSE 22.65%)
     e_crcl_haz <- -0.44; label("Coefficient of eGFR / 40 mL/min/1.73 m^2 in the log hazard (unitless)") # Table 2 eGFR = -0.44 (RSE 29.60%)
@@ -126,7 +126,7 @@ Koomen_2021_atrasentan_hf_edema <- function() {
     # Control stream DRUG = AUC/(AUC+THETA(6)); 0 for placebo. The drug
     # shortens the median: ALPHA = THETA(2)*1000*(1 - DRUG).
     drug <- AUC_ATRASENTAN / (AUC_ATRASENTAN + auc50)
-    tmed <- exp(ltmed) * (1 - drug)
+    t_median <- exp(lt_median) * (1 - drug)
 
     # Control stream COV: uncentred covariate terms summed in the exponent.
     # DIUR is read as 1 for patients not on a diuretic (1 - CONMED_DIURETIC);
@@ -138,8 +138,8 @@ Koomen_2021_atrasentan_hf_edema <- function() {
     # Control stream $DES: log-normal hazard PDF / (1 - PHI(NUM/BASE)) with
     # NUM = LOG(T/ALPHA), zero at t <= 0.
     if (t > 0) {
-      zlogt <- log(t / tmed) / sdlogt
-      pdf_logt <- exp(-zlogt^2 / 2) / (sqrt(2 * pi) * sdlogt * t)
+      zlogt <- log(t / t_median) / sd_log_time
+      pdf_logt <- exp(-zlogt^2 / 2) / (sqrt(2 * pi) * sd_log_time * t)
       hazard <- pdf_logt / (1 - pnorm(zlogt)) * exp(lcov)
     } else {
       zlogt <- 0

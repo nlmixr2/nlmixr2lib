@@ -202,7 +202,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # Parameter Values'; T0, mu0, kappa, c per Neant 2021 [ref 14])
     lkappa <- fixed(log(4))
     label("Eclipse-to-productive transition rate kappa (1/day)") # Methods: kappa = 4 d^-1 (mean eclipse phase 6 h)
-    lc <- fixed(log(10))
+    lkel_virus <- fixed(log(10))
     label("Virion clearance rate c (1/day)") # Methods: c = 10 d^-1
     mu0 <- fixed(1e-4)
     label("Proportion of produced virions that are infectious (fraction)") # Methods: mu0 = 10^-4
@@ -324,7 +324,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     epsMV <- expit(logit_eps_mv + etalogit_eps_mv)
 
     kappa <- exp(lkappa)
-    c <- exp(lc)
+    kel_virus <- exp(lkel_virus)
     T0 <- exp(lt0)
 
     Amax <- exp(lAmax + etalAmax)
@@ -395,8 +395,8 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     d/dt(refractory) <- phi * infected * target - rho * refractory
     d/dt(eclipse) <- beta * virus * target - kappa * eclipse
     d/dt(infected) <- kappa * eclipse - deltat * infected
-    d/dt(virus) <- mu0 * pit * infected - c * virus
-    d/dt(virus_ni) <- (1 - mu0) * pit * infected - c * virus_ni
+    d/dt(virus) <- mu0 * pit * infected - kel_virus * virus
+    d/dt(virus_ni) <- (1 - mu0) * pit * infected - kel_virus * virus_ni
     d/dt(effect) <- ke0 * Cpk - ke0 * effect
 
     # Initial conditions at infection (Neant 2021): T = T0, one productively

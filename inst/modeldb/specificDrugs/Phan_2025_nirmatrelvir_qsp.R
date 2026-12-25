@@ -151,14 +151,14 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     label("Negative log10 rate of entry into refractory state -log10(phi), logit-normal on [5, 12] (unitless)") # Pop_est(4) = 6.49; phi = 10^-nlphi
     delta0 <- 1.85
     label("Baseline infected-cell death rate delta0, log-normal (1/day)") # Pop_est(5) = 1.85
-    tstar <- 13.1
+    t_adaptive_immunity <- 13.1
     label("Onset time of the adaptive immune response t*, logit-normal on [7, 28] (day)") # Pop_est(6) = 13.1 days post infection
     lkrho <- 0.67
     label("log10 half-saturation infected-cell density for refractory return log10(Krho), log-normal (unitless)") # Pop_est(8) = 0.67; Krho = 10^lKrho
 
-    k <- fixed(4)
+    ktr_eclipse <- fixed(4)
     label("Eclipse-to-productive transition rate k (1/day)") # model(): k = 4
-    c <- fixed(10)
+    kel_virus <- fixed(10)
     label("Free-virus clearance rate c (1/day)") # model(): c = 10
     sigma <- fixed(0.5)
     label("Expansion rate of the adaptive immune response sigma (1/day)") # Methods: sigma fixed at 0.5/day
@@ -186,7 +186,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     etarho ~ 0.9801 # SD_RE(3) = 0.99; 0.99^2
     etanlphi ~ 0.005929 # SD_RE(4) = 0.077; 0.077^2
     etadelta0 ~ 0.0784 # SD_RE(5) = 0.28; 0.28^2
-    etatstar ~ 0.3721 # SD_RE(6) = 0.61; 0.61^2
+    etat_adaptive_immunity ~ 0.3721 # SD_RE(6) = 0.61; 0.61^2
     etalkrho ~ 0.9025 # SD_RE(8) = 0.95; 0.95^2
 
     # Monolix residual error on the log viral load (supplementary Table S1) is
@@ -225,7 +225,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     tstar_lo <- 7
     tstar_hi <- 28
     tstari <- tstar_lo + (tstar_hi - tstar_lo) *
-      expit(log((tstar - tstar_lo) / (tstar_hi - tstar)) + etatstar)
+      expit(log((t_adaptive_immunity - tstar_lo) / (tstar_hi - t_adaptive_immunity)) + etat_adaptive_immunity)
 
     # Krho: log10(Krho) carries multiplicative log-normal IIV.
     Krho <- 10^(lkrho * exp(etalkrho))
@@ -257,9 +257,9 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     # Viral dynamics (Materials and Methods ODEs; authors' model()).
     d/dt(target) <- -beta * target * virus - phi * infected * target + rhoI * refractory
     d/dt(refractory) <- phi * infected * target - rhoI * refractory
-    d/dt(eclipse) <- beta * target * virus - k * eclipse
-    d/dt(infected) <- k * eclipse - delta * infected
-    d/dt(virus) <- (1 - eff) * p * infected - c * virus
+    d/dt(eclipse) <- beta * target * virus - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
+    d/dt(virus) <- (1 - eff) * p * infected - kel_virus * virus
 
     target(0) <- t0
     refractory(0) <- 0

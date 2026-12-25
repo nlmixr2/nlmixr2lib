@@ -118,7 +118,7 @@ The paper makes two precise, checkable claims about the two-pore formalism (Resu
 
 ```{r twopore}
 mw <- 149000; av <- 6.0221415e23
-r_l <- 22.85; r_s <- 4.44; rgas <- 62.363; temp_k <- 310; st <- 1
+r_l <- 22.85; r_s <- 4.44; gas_constant <- 62.363; temp_k <- 310; st <- 1
 al <- 0.042; as_ <- 0.958; dp <- 10; sal_l <- 0.108; sal_s <- 0.95
 
 a_e     <- 0.0483 * mw^0.386
@@ -126,7 +126,7 @@ sigma_s <- 1 - 0.8489 * exp(-0.00004 * mw)
 sigma_l <- 0.000035 * mw^0.717
 a_ao_s  <- 0.2352 * exp(-0.00008295 * mw) + 0.7767 * exp(-0.00053095 * mw)
 a_ao_l  <- 0.3429 * exp(-0.00012175 * mw) + 0.6571 * exp(-0.00000421 * mw)
-xp      <- (rgas * temp_k / (6 * pi * av)) * (8 / st) * 1e24
+xp      <- (gas_constant * temp_k / (6 * pi * av)) * (8 / st) * 1e24
 xp_s    <- xp * a_ao_s * as_ / (a_e * r_s^2)
 xp_l    <- xp * a_ao_l * al  / (a_e * r_l^2)
 xj      <- al * as_ * (sal_s - sal_l) * dp / st

@@ -956,8 +956,8 @@ Budiansah_2025_dotatate_pbpk <- function() {
     f_ex_frac  <- fixed(0.98)    ; label("Excreted fraction of the filtered load (fraction)")               # Table S1, f_ex; the remaining 2 % re-enters the serum
 
     # ---- Tumour-type-specific physiology (Table S1) ----------------------
-    vfrac_tu_int_net <- fixed(0.3)  ; label("Tumour interstitial volume fraction, NET (fraction)")           # Table S1
-    vfrac_tu_int_men <- fixed(0.23) ; label("Tumour interstitial volume fraction, meningioma (fraction)")    # Table S1
+    fvol_tumor_interstitial_net <- fixed(0.3)  ; label("Tumour interstitial volume fraction, NET (fraction)")           # Table S1
+    fvol_tumor_interstitial_meningioma <- fixed(0.23) ; label("Tumour interstitial volume fraction, meningioma (fraction)")    # Table S1
     fvasc_tumor_net   <- fixed(0.1)  ; label("Tumour vascular volume fraction, NET (fraction)")               # Table S1
     fvasc_tumor_men   <- fixed(0.11) ; label("Tumour vascular volume fraction, meningioma (fraction)")        # Table S1
     q_tumor_density_net     <- fixed(1.0)  ; label("Tumour serum flow density, NET (mL/min/g)")          # Table S1; setting II prior knowledge
@@ -1033,7 +1033,7 @@ Budiansah_2025_dotatate_pbpk <- function() {
     f_reab  <- f_fil - f_exc                   # the 2 % that returns to the serum via the tubular cells
 
     # ---- Tumour-type switches (Table S1) ---------------------------------
-    vfrac_tu_int <- vfrac_tu_int_net * TUMTP_NET + vfrac_tu_int_men * (1 - TUMTP_NET)
+    vfrac_tu_int <- fvol_tumor_interstitial_net * TUMTP_NET + fvol_tumor_interstitial_meningioma * (1 - TUMTP_NET)
     vfrac_tu_v   <- fvasc_tumor_net * TUMTP_NET + fvasc_tumor_men * (1 - TUMTP_NET)
     fperf_tumor  <- q_tumor_density_net * TUMTP_NET + q_tumor_density_men * (1 - TUMTP_NET)
     kps_tumor    <- ps_tumor_density_net * TUMTP_NET + ps_tumor_density_men * (1 - TUMTP_NET)

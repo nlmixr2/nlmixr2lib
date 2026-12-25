@@ -168,7 +168,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     p0_50 <- fixed(4.39296049517e-10); label("calculated based on the number of molecules for half-maximal T cell activation (Kimachi 1997, PMID: 9464819) and synapse surface area (nmol/dm^2)")  # Table S4 (p0_50 = 2.6455e-05 molecule/micrometer^2)
     p0_c1 <- fixed(0.00054); label("Concentration of P0 in C1 (estimated by 2.7e6 proteins/um^3 in a cancer cell (Milo 2013, PMID: 24114984) * cancer cell volume / Avogadro constant) (nmol/cell)")  # Table S4 (P0_C1 = 5.4e-13 mole/cell)
     p0_c2 <- fixed(0.00054); label("Concentration of P0 in C2 (estimated by 2.7e6 proteins/um^3 in a cancer cell (Milo 2013, PMID: 24114984) * cancer cell volume / Avogadro constant) (nmol/cell)")  # Table S4 (P0_C2 = 5.4e-13 mole/cell)
-    a_tcell <- fixed(1.5131041193e-08); label("Surface area of the T cell calculated based on the average T cell diameter (Chapman 1981, PMID: 6975780) (dm^2)")  # Table S4 (A_Tcell = 151.31 micrometer^2)
+    a_t_cell <- fixed(1.5131041193e-08); label("Surface area of the T cell calculated based on the average T cell diameter (Chapman 1981, PMID: 6975780) (dm^2)")  # Table S4 (A_Tcell = 151.31 micrometer^2)
     a_cancer_cell <- fixed(8.97270277792e-08); label("Surface area of the Cancer cell calculated based on the average cancer cell diameter (Jafarnejad 2019 PMID: 31236847) (dm^2)")  # Table S4 (A_cell = 897.27 micrometer^2)
     a_apc <- fixed(9e-08); label("Surface area of the APC (Agrawal and Linderman 1996, PMID: 8944895) (dm^2)")  # Table S4 (A_APC = 900 micrometer^2)
     k_m1p0_tcr_on <- fixed(5203129616.64); label("Rate of TCR binding to MHC-peptide complex (Lever 2014, PMID: 25145757) (dm^2/(day*nmol))")  # Table S4 (k_M1p0_TCR_on = 1 1/(second*molecule/micrometer^2))
@@ -756,9 +756,9 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v159 <- (((2*kon_pdl1_atezo)*((x_syn_T_APC_TPDL1*x_V_LN_atezo)/gamma_ln_atezo))-(koff_pdl1_atezo*x_syn_T_APC_TPDL1_atezo))   # R159 syn_T_APC.TPDL1 <-> syn_T_APC.TPDL1_atezo: binding and unbinding of PDL1 to atezo on APC surface in synapse
     v160 <- (((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_APC_TPDL1*x_syn_T_APC_TPDL1_atezo))-((2*koff_pdl1_atezo)*x_syn_T_APC_TPDL1_atezo_TPDL1))   # R160 syn_T_APC.TPDL1_atezo + syn_T_APC.TPDL1 <-> syn_T_APC.TPDL1_atezo_TPDL1: binding and unbinding of PDL1 to PDL1-atezo on APC surface in synapse
     v161 <- ((kon_ctla4_ipi*((x_V_T_Treg_CTLA4*x_V_T_ipi)/gamma_c_ipi))-(koff_ctla4_ipi*x_V_T_Treg_CTLA4_ipi))   # R161 V_T.Treg_CTLA4 <-> V_T.Treg_CTLA4_ipi: binding and unbinding of CTLA4 to Ipi on Treg surface in Tumor
-    v162 <- ((((chi_ctla4_ipi*kon_ctla4_ipi)*(x_V_T_Treg_CTLA4*x_V_T_Treg_CTLA4_ipi))/a_tcell)-(koff_ctla4_ipi*x_V_T_Treg_CTLA4_ipi_CTLA4))   # R162 V_T.Treg_CTLA4_ipi + V_T.Treg_CTLA4 <-> V_T.Treg_CTLA4_ipi_CTLA4: binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Tumor
+    v162 <- ((((chi_ctla4_ipi*kon_ctla4_ipi)*(x_V_T_Treg_CTLA4*x_V_T_Treg_CTLA4_ipi))/a_t_cell)-(koff_ctla4_ipi*x_V_T_Treg_CTLA4_ipi_CTLA4))   # R162 V_T.Treg_CTLA4_ipi + V_T.Treg_CTLA4 <-> V_T.Treg_CTLA4_ipi_CTLA4: binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Tumor
     v163 <- ((kon_ctla4_ipi*((x_V_P_Treg_CTLA4*x_V_P_ipi)/gamma_p_ipi))-(koff_ctla4_ipi*x_V_P_Treg_CTLA4_ipi))   # R163 V_P.Treg_CTLA4 <-> V_P.Treg_CTLA4_ipi: binding and unbinding of CTLA4 to Ipi on Treg surface in Peripheral compartment
-    v164 <- ((((chi_ctla4_ipi*kon_ctla4_ipi)*(x_V_P_Treg_CTLA4*x_V_P_Treg_CTLA4_ipi))/a_tcell)-(koff_ctla4_ipi*x_V_P_Treg_CTLA4_ipi_CTLA4))   # R164 V_P.Treg_CTLA4_ipi + V_P.Treg_CTLA4 <-> V_P.Treg_CTLA4_ipi_CTLA4: binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Peripheral compartment
+    v164 <- ((((chi_ctla4_ipi*kon_ctla4_ipi)*(x_V_P_Treg_CTLA4*x_V_P_Treg_CTLA4_ipi))/a_t_cell)-(koff_ctla4_ipi*x_V_P_Treg_CTLA4_ipi_CTLA4))   # R164 V_P.Treg_CTLA4_ipi + V_P.Treg_CTLA4 <-> V_P.Treg_CTLA4_ipi_CTLA4: binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Peripheral compartment
     v165 <- ((k_ctla4_adcc*x_V_T_T0)*H_Treg_T)   # R165 V_T.T0 -> null: CTLA4 ADCC in the tumor compartment
     v166 <- ((k_ctla4_adcc*x_V_P_T0)*H_Treg_P)   # R166 V_P.T0 -> null: CTLA4 ADCC in the peripheral compartment
     v167 <- ((k_rec_mdsc*((mdsc_max*vol_V_T)-x_V_T_MDSC))*(x_V_T_CCL2/(a_EC50_CCL2_rec+x_V_T_CCL2)))   # R167 null -> V_T.MDSC: MDSC recruitment into the tumor compartment
@@ -990,20 +990,20 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     q_A_s_M1(0) <- 1.66053906717e-11*m_A_s*navg_nmol   # Table S3 (1e-06 molecule/micrometer^2)
     q_A_s_M1p0(0) <- 1.66053906717e-11*m_A_s*navg_nmol   # Table S3 (1e-06 molecule/micrometer^2)
     q_A_s_M1p1(0) <- 1.66053906717e-11*m_A_s*navg_nmol   # Table S3 (1e-06 molecule/micrometer^2)
-    q_syn_T_C1_PD1(0) <- ((t_pd1_total/a_tcell))*m_syn_T_C1*navg_nmol   # Table S6 rule 16
+    q_syn_T_C1_PD1(0) <- ((t_pd1_total/a_t_cell))*m_syn_T_C1*navg_nmol   # Table S6 rule 16
     q_syn_T_C1_PDL1(0) <- ((c1_pdl1_base/a_cancer_cell))*m_syn_T_C1*navg_nmol   # Table S6 rule 20
     q_syn_T_C1_PDL2(0) <- (((c1_pdl1_base*r_pdl2c1)/a_cancer_cell))*m_syn_T_C1*navg_nmol   # Table S6 rule 21
-    q_syn_T_C1_TPDL1(0) <- ((t_pdl1_total/a_tcell))*m_syn_T_C1*navg_nmol   # Table S6 rule 19
-    q_syn_T_C1_CD28(0) <- ((t_cd28_total/a_tcell))*m_syn_T_C1*navg_nmol   # Table S6 rule 17
-    q_syn_T_C1_CTLA4(0) <- ((t_ctla4_syn/a_tcell))*m_syn_T_C1*navg_nmol   # Table S6 rule 18
+    q_syn_T_C1_TPDL1(0) <- ((t_pdl1_total/a_t_cell))*m_syn_T_C1*navg_nmol   # Table S6 rule 19
+    q_syn_T_C1_CD28(0) <- ((t_cd28_total/a_t_cell))*m_syn_T_C1*navg_nmol   # Table S6 rule 17
+    q_syn_T_C1_CTLA4(0) <- ((t_ctla4_syn/a_t_cell))*m_syn_T_C1*navg_nmol   # Table S6 rule 18
     q_syn_T_C1_CD80(0) <- ((c1_cd80_total/a_cancer_cell))*m_syn_T_C1*navg_nmol   # Table S6 rule 24
     q_syn_T_C1_CD86(0) <- ((c1_cd86_total/a_cancer_cell))*m_syn_T_C1*navg_nmol   # Table S6 rule 25
-    q_syn_T_APC_PD1(0) <- ((t_pd1_total/a_tcell))*m_syn_T_APC*navg_nmol   # Table S6 rule 28
+    q_syn_T_APC_PD1(0) <- ((t_pd1_total/a_t_cell))*m_syn_T_APC*navg_nmol   # Table S6 rule 28
     q_syn_T_APC_PDL1(0) <- ((apc_pdl1_base/a_apc))*m_syn_T_APC*navg_nmol   # Table S6 rule 32
     q_syn_T_APC_PDL2(0) <- (((apc_pdl1_base*r_pdl2apc)/a_apc))*m_syn_T_APC*navg_nmol   # Table S6 rule 33
-    q_syn_T_APC_TPDL1(0) <- ((t_pdl1_total/a_tcell))*m_syn_T_APC*navg_nmol   # Table S6 rule 31
-    q_syn_T_APC_CD28(0) <- ((t_cd28_total/a_tcell))*m_syn_T_APC*navg_nmol   # Table S6 rule 29
-    q_syn_T_APC_CTLA4(0) <- ((t_ctla4_syn/a_tcell))*m_syn_T_APC*navg_nmol   # Table S6 rule 30
+    q_syn_T_APC_TPDL1(0) <- ((t_pdl1_total/a_t_cell))*m_syn_T_APC*navg_nmol   # Table S6 rule 31
+    q_syn_T_APC_CD28(0) <- ((t_cd28_total/a_t_cell))*m_syn_T_APC*navg_nmol   # Table S6 rule 29
+    q_syn_T_APC_CTLA4(0) <- ((t_ctla4_syn/a_t_cell))*m_syn_T_APC*navg_nmol   # Table S6 rule 30
     q_syn_T_APC_CD80(0) <- ((apc_cd80_total/a_apc))*m_syn_T_APC*navg_nmol   # Table S6 rule 36
     q_syn_T_APC_CD86(0) <- ((apc_cd86_total/a_apc))*m_syn_T_APC*navg_nmol   # Table S6 rule 37
 

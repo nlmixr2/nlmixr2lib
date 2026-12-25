@@ -250,7 +250,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     k21 <- fixed(0.0043)  ; label("TRAIL peripheral-to-central rate (1/day)")       # Supp Table 2 k21 = 0.0043
     vt <- fixed(100.04)   ; label("TRAIL central volume (mL)")                      # Supp Table 2 V = 100.04
     kint <- fixed(22.15)  ; label("TRAIL complex internalization rate (1/day)")     # Supp Table 2 kint = 22.15
-    tstar <- fixed(0.08090) ; label("Homeostatic TRAIL concentration (ng/mL)")     # Supp Table 1 T* = 0.08090, 'Xiang et al.'
+    trail_homeostatic <- fixed(0.08090) ; label("Homeostatic TRAIL concentration (ng/mL)")     # Supp Table 1 T* = 0.08090, 'Xiang et al.'
 
     # --- Combination pharmacodynamics, Greco interaction surface (Supp
     #     Table 3; Cardinal et al. 2022). ---
@@ -273,8 +273,8 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # Homeostatic intrinsic TRAIL production, calculated so that d(trail)/dt = 0
     # in the treatment-absent steady state (Materials and methods: "T_prod was
     # calculated directly assuming homeostasis for T(t)").
-    trail_complex_ss <- kon * r0 * tstar / (kint + kon * tstar)
-    tprod <- kel * tstar + kon * (r0 - trail_complex_ss) * tstar
+    trail_complex_ss <- kon * r0 * trail_homeostatic / (kint + kon * trail_homeostatic)
+    tprod <- kel * trail_homeostatic + kon * (r0 - trail_complex_ss) * trail_homeostatic
 
     # Saturating virion infection rate, Eq 6: kappa * V / (eta_1/2 + V).
     inf_rate <- kappa * virus / (etahalf + virus)
@@ -295,7 +295,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # effect through its excess over the homeostatic concentration; the excess
     # is floored at zero so the non-integer Hill power is always real (TRAIL
     # only rises above T* during treatment).
-    trail_excess <- trail - tstar
+    trail_excess <- trail - trail_homeostatic
     xp <- (pac_central / (potency * ec50pac))^gammapac
     xt <- (max(trail_excess, 0.0) / (potency * ec50tr))^gammatr
     e_combo <- (emaxpac * xp + emaxtr * xt +
@@ -358,9 +358,9 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # The tumour, virus and immune states start at zero (rxode2 default) and
     # are set per scenario via the event table / inits in the vignette.
     # ===================================================================
-    trail(0) <- tstar
+    trail(0) <- trail_homeostatic
     trail_complex(0) <- trail_complex_ss
-    trail_periph(0) <- k12 * vt * tstar / k21
+    trail_periph(0) <- k12 * vt * trail_homeostatic / k21
 
     # No residual-error model and no IIV: the integrated model is simulated
     # deterministically at population typical values (see description / Errata).

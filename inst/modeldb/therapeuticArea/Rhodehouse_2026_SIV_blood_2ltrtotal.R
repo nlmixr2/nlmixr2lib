@@ -91,30 +91,30 @@ Rhodehouse_2026_SIV_blood_2ltrtotal <- function() {
     y0log10_nonctrl <- fixed(3.68)
     label("log10 baseline DNA, non-controllers (log10 copies/10^6 cells)") # Table S1 (Peripheral Blood/Plasma) Non-controllers Y0 = 3.68
 
-    lA <- fixed(qlogis(0.83))
+    logitf_controller_first <- fixed(qlogis(0.83))
     label("First-phase fraction A, controllers, logit scale (unitless)") # Table S1 (Peripheral Blood/Plasma) A = 0.83
-    lB <- fixed(qlogis(0.55))
+    logitf_noncontroller_first <- fixed(qlogis(0.55))
     label("Post-ART first-phase fraction B, non-controllers, logit scale (unitless)") # Table S1 (Peripheral Blood/Plasma) B = 0.55
 
-    la1 <- fixed(log(0.026))
+    lkdecay_controller_first <- fixed(log(0.026))
     label("log magnitude of first-phase decay rate a1, controllers (1/day)") # Table S1 (Peripheral Blood/Plasma) a1 = -0.026
-    la3 <- fixed(log(0.011))
+    lkdecay_noncontroller_untreated <- fixed(log(0.011))
     label("log magnitude of pre-ART decay rate a3, non-controllers (1/day)") # Table S1 (Peripheral Blood/Plasma) a3 = -0.011
-    lb1 <- fixed(log(5))
+    lkdecay_noncontroller_first <- fixed(log(5))
     label("log magnitude of post-ART first-phase rate b1, non-controllers (1/day)") # Table S1 (Peripheral Blood/Plasma) b1 = -5
-    la2b2 <- fixed(log(0.0047))
+    lkdecay_second <- fixed(log(0.0047))
     label("log magnitude of shared second-phase decay rate a2=b2 (1/day)") # Table S1 (Peripheral Blood/Plasma) a2=b2 = -0.0047
 
     # Section 'Modeling of decay processes': log-normal / logit-normal IIV on the
     # parameters; magnitudes not reported, so held at zero.
     etay0log10_ctrl ~ fixed(0)
     etay0log10_nonctrl ~ fixed(0)
-    etalA ~ fixed(0)
-    etalB ~ fixed(0)
-    etala1 ~ fixed(0)
-    etala3 ~ fixed(0)
-    etalb1 ~ fixed(0)
-    etala2b2 ~ fixed(0)
+    etalogitf_controller_first ~ fixed(0)
+    etalogitf_noncontroller_first ~ fixed(0)
+    etalkdecay_controller_first ~ fixed(0)
+    etalkdecay_noncontroller_untreated ~ fixed(0)
+    etalkdecay_noncontroller_first ~ fixed(0)
+    etalkdecay_second ~ fixed(0)
 
     # Residual error reported but not quantified, so held at zero.
     addSd <- fixed(0)
@@ -124,21 +124,21 @@ Rhodehouse_2026_SIV_blood_2ltrtotal <- function() {
   model({
     base_ctrl <- 10^(y0log10_ctrl + etay0log10_ctrl)
     base_nonctrl <- 10^(y0log10_nonctrl + etay0log10_nonctrl)
-    A <- expit(lA + etalA)
-    B <- expit(lB + etalB)
-    a1 <- -exp(la1 + etala1)
-    a3 <- -exp(la3 + etala3)
-    b1 <- -exp(lb1 + etalb1)
-    a2b2 <- -exp(la2b2 + etala2b2)
+    f_controller_first <- expit(logitf_controller_first + etalogitf_controller_first)
+    f_noncontroller_first <- expit(logitf_noncontroller_first + etalogitf_noncontroller_first)
+    kdecay_controller_first <- -exp(lkdecay_controller_first + etalkdecay_controller_first)
+    kdecay_noncontroller_untreated <- -exp(lkdecay_noncontroller_untreated + etalkdecay_noncontroller_untreated)
+    kdecay_noncontroller_first <- -exp(lkdecay_noncontroller_first + etalkdecay_noncontroller_first)
+    kdecay_second <- -exp(lkdecay_second + etalkdecay_second)
     tT <- T_ART_INIT
 
     # Eq. 1 (controllers): biphasic decay from the acute peak
-    Yctrl <- base_ctrl * (A * exp(a1 * time) + (1 - A) * exp(a2b2 * time))
+    Yctrl <- base_ctrl * (f_controller_first * exp(kdecay_controller_first * time) + (1 - f_controller_first) * exp(kdecay_second * time))
 
     # Eq. 2 (non-controllers): single-exponential pre-ART, biphasic post-ART
-    Ync <- base_nonctrl * exp(a3 * time) * (time < tT) +
-      base_nonctrl * exp(a3 * tT) *
-        (B * exp(b1 * (time - tT)) + (1 - B) * exp(a2b2 * (time - tT))) *
+    Ync <- base_nonctrl * exp(kdecay_noncontroller_untreated * time) * (time < tT) +
+      base_nonctrl * exp(kdecay_noncontroller_untreated * tT) *
+        (f_noncontroller_first * exp(kdecay_noncontroller_first * (time - tT)) + (1 - f_noncontroller_first) * exp(kdecay_second * (time - tT))) *
         (time >= tT)
 
     proviral_dna <- Yctrl * (1 - VIRAL_NONCONTROLLER) + Ync * VIRAL_NONCONTROLLER

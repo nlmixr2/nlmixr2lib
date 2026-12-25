@@ -32,7 +32,7 @@ Owens_2024_covid19_treiv <- function() {
   vignette <- "Owens_2024_covid19_treiv"
 
   paper_specific_compartments <- c("eclipse", "refractory")
-  paper_specific_parameters <- c("logittdet")
+  paper_specific_parameters <- c("logitt_detection")
 
   units <- list(
     time = "day",
@@ -140,11 +140,11 @@ Owens_2024_covid19_treiv <- function() {
     label("Conversion rate of susceptible to refractory cells, phi (cell^-1*day^-1)") # Table S4 log10 phi = -5.29; populationParameters.txt log10phi_pop = -5.29267
     ldelta <- log(1.37931300333376)
     label("Infected-cell clearance rate delta (1/day)") # Table S4 delta = 1.38; populationParameters.txt delta_pop = 1.37931
-    lm <- log(16.3608670452505)
+    lm_adapt <- log(16.3608670452505)
     label("Additional infected-cell clearance after acquired-immunity onset, m (1/day)") # Table S4 m = 16.4; populationParameters.txt m_pop = 16.36087
     ltau <- log(15.9489447947577)
     label("Onset of acquired immunity relative to detection, tau (day)") # Table S4 tau = 15.9; populationParameters.txt tau_pop = 15.94894
-    logittdet <- -2.156065658
+    logitt_detection <- -2.156065658
     label("Delay from infection to detection tdet, logit of tdet/20 (day)") # Table S4 t0 = 2.08 day, logit [0, 20]; populationParameters.txt tzero_pop = 2.07532 -> log(2.07532 / (20 - 2.07532))
 
     # Categorical covariate effects (reference: pre-VOC/Alpha/Delta lineage,
@@ -162,9 +162,9 @@ Owens_2024_covid19_treiv <- function() {
     label("Second-dose or booster vaccination shift in log tau (unitless)") # Table S4 -.141 (row label 'unvaccinated/no record'); populationParameters.txt beta_tau_tCat_VaccStatus_G_Boosted_Second_dose = -0.14125
 
     # Fixed structural constants (Methods; Table S4 'Source' column)
-    lk <- fixed(log(4))
+    lktr_eclipse <- fixed(log(4))
     label("Eclipse-to-productive transition rate k (1/day)") # Methods: k = 4 per Ke et al.; Table S4 1/k = 1/4
-    lc <- fixed(log(15))
+    lkel_virus <- fixed(log(15))
     label("Free-virus clearance rate gamma (1/day)") # Methods: gamma = 15 per Goyal et al.; Table S4
     lv0 <- fixed(log(97))
     label("Initial free virus at infection V0 (copies/mL)") # Methods: V0 fixed at 97; Table S4 caption
@@ -187,8 +187,8 @@ Owens_2024_covid19_treiv <- function() {
       0.2127164822,
       -0.5557605073, 5.012447542
     )
-    etalm ~ 0.252460198 # omega_m = 0.502454 (Table S4 0.502); 0.502454^2
-    etalogittdet ~ 0.2141430972 # omega_tzero = 0.462756 on the logit scale (populationParameters.txt; Table S4 prints 0.900); 0.462756^2
+    etalm_adapt ~ 0.252460198 # omega_m = 0.502454 (Table S4 0.502); 0.502454^2
+    etalogitt_detection ~ 0.2141430972 # omega_tzero = 0.462756 on the logit scale (populationParameters.txt; Table S4 prints 0.900); 0.462756^2
 
     addSd <- fixed(0.4)
     label("Additive residual SD on log10 viral load (log10 copies/mL)") # Methods and Table S4 caption: a = 0.4 log10 copies/mL, fixed
@@ -201,23 +201,23 @@ Owens_2024_covid19_treiv <- function() {
     phi <- exp(lphi + e_omicron_lphi * SARS_VARIANT_OMICRON +
       e_variant_unknown_lphi * SARS_VARIANT_UNKNOWN + etalphi)
     delta <- exp(ldelta + etaldelta)
-    m <- exp(lm + etalm)
+    m_adapt <- exp(lm_adapt + etalm_adapt)
     tau <- exp(ltau + e_omicron_ltau * SARS_VARIANT_OMICRON +
       e_variant_unknown_ltau * SARS_VARIANT_UNKNOWN +
       e_vaccine_ge2doses_ltau * SARS_VACCINE_GE2DOSES + etaltau)
     # Logit-normal on [0, 20] days (Methods: t0 restricted to 0-20 days)
-    tdet_ind <- logittdet + etalogittdet
-    tdet <- 20 / (1 + exp(-tdet_ind))
-    k <- exp(lk)
-    c <- exp(lc)
+    tdet_ind <- logitt_detection + etalogitt_detection
+    t_detection <- 20 / (1 + exp(-tdet_ind))
+    ktr_eclipse <- exp(lktr_eclipse)
+    kel_virus <- exp(lkel_virus)
     V0 <- exp(lv0)
     T0 <- exp(lt0)
 
     # tau is measured from detection (Table S4); the deposited simulation
     # code integrates from -t0 on a detection-relative clock and switches m
     # on when that clock passes tau. Here t is days since infection.
-    time_detect <- t - tdet
-    m_acq <- m * (time_detect > tau)
+    time_detect <- t - t_detection
+    m_acq <- m_adapt * (time_detect > tau)
     # Methods: viral production is zero when IP < 1
     prod_virus <- p * infected * (infected >= 1)
 
@@ -228,9 +228,9 @@ Owens_2024_covid19_treiv <- function() {
 
     d/dt(target) <- -beta * target * virus_pos - phi * infected * target + rho * refractory
     d/dt(refractory) <- phi * infected * target - rho * refractory
-    d/dt(eclipse) <- beta * target * virus_pos - k * eclipse
-    d/dt(infected) <- k * eclipse - delta * infected - m_acq * infected
-    d/dt(virus) <- prod_virus - c * virus
+    d/dt(eclipse) <- beta * target * virus_pos - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected - m_acq * infected
+    d/dt(virus) <- prod_virus - kel_virus * virus
     target(0) <- T0
     virus(0) <- V0
 

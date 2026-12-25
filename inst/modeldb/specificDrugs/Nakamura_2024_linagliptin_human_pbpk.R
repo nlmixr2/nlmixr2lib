@@ -637,11 +637,11 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     lv_jejunum_enterocyte <- fixed(log(0.2093)); label("Jejunum Enterocyte volume (L)")  # Table S2 jejunum enterocyte volume 0.2093
     lv_jejunum_lumen <- fixed(log(0.2317)); label("Jejunum Lumen volume (L)")  # Table S2 jejunum lumen volume 0.2317
     lv_kidney_tubule <- fixed(log(0.127)); label("Kidney Tubule (Duct) volume (L)")  # Table S2 kidney tubule(duct) volume 0.127
-    lvkves <- fixed(log(0.153)); label("Kidney Vessel+cell volume (L)")  # Table S2 kidney vessel volume 0.153
+    lv_kidney_vessel_cell <- fixed(log(0.153)); label("Kidney Vessel+cell volume (L)")  # Table S2 kidney vessel volume 0.153
     lv_lung <- fixed(log(1.17)); label("Lung volume (L)")  # Table S2 lung volume 1.17
-    lvmucosal_blood1 <- fixed(log(0.00791)); label("Duodenum Mucosal Blood volume (L)")  # Table S2 duodenum mucosal blood volume 0.00791
-    lvmucosal_blood2 <- fixed(log(0.028)); label("Jejunum Mucosal Blood volume (L)")  # Table S2 jejunum mucosal blood volume 0.028
-    lvmucosal_blood3 <- fixed(log(0.03339)); label("Ileum Mucosal Blood volume (L)")  # Table S2 ileum mucosal blood volume 0.03339
+    lv_duodenum_mucosal_blood <- fixed(log(0.00791)); label("Duodenum Mucosal Blood volume (L)")  # Table S2 duodenum mucosal blood volume 0.00791
+    lv_jejunum_mucosal_blood <- fixed(log(0.028)); label("Jejunum Mucosal Blood volume (L)")  # Table S2 jejunum mucosal blood volume 0.028
+    lv_ileum_mucosal_blood <- fixed(log(0.03339)); label("Ileum Mucosal Blood volume (L)")  # Table S2 ileum mucosal blood volume 0.03339
     lv_pancreas <- fixed(log(0.134)); label("Pancreas volume (L)")  # Table S2 pancreas volume 0.134
     lv_remainder <- fixed(log(65.744)); label("Remainder volume (L)")  # Table S2 remainder volume 65.744
     lv_reproductive_organ <- fixed(log(0.0374)); label("Reproductive Organs volume (L)")  # Table S2 reproductive organs volume 0.0374
@@ -725,7 +725,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     lkoff <- log(0.229); label("LNG-DPP-4 dissociation rate constant (1/h)")  # Table 2 koff median 0.229 1/h
     lKd <- log(0.0259); label("LNG-DPP-4 dissociation constant (nmol/L)")  # Table 2 Kd median 0.0259 nM
     flumen_kidney <- 0.447; label("Fraction of kidney DPP-4 on the luminal side (unitless)")  # Table 2 flumen,kidney median 0.447
-    lvmaxpgp <- log(10000000); label("Maximum intestinal P-gp transport rate (nmol/h)")  # Table 2 Vmax,P-gp median 1e7 nmol/h
+    lvmax_pgp <- log(10000000); label("Maximum intestinal P-gp transport rate (nmol/h)")  # Table 2 Vmax,P-gp median 1e7 nmol/h
     lpsdifentbe <- log(1.91); label("Mucosal-blood-to-enterocyte permeability clearance (L/h)")  # Table 2 PSdif,ent,BE median 1.91 L/h
     llr <- log(6.22); label("Ratio of lumen-to-enterocyte vs blood-to-enterocyte permeability (unitless)")  # Table 2 LR median 6.22
     ralpha <- 0.694; label("Intestinal-transit scaling factor under gastrointestinal-motility inhibition (unitless)")  # Table 2 rAlpha median 0.694
@@ -747,11 +747,11 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     Vjejunum_enterocyte <- exp(lv_jejunum_enterocyte)
     Vjejunum_lumen <- exp(lv_jejunum_lumen)
     Vktubule <- exp(lv_kidney_tubule)
-    Vkves <- exp(lvkves)
+    Vkves <- exp(lv_kidney_vessel_cell)
     Vl <- exp(lv_lung)
-    Vmucosal_blood1 <- exp(lvmucosal_blood1)
-    Vmucosal_blood2 <- exp(lvmucosal_blood2)
-    Vmucosal_blood3 <- exp(lvmucosal_blood3)
+    Vmucosal_blood1 <- exp(lv_duodenum_mucosal_blood)
+    Vmucosal_blood2 <- exp(lv_jejunum_mucosal_blood)
+    Vmucosal_blood3 <- exp(lv_ileum_mucosal_blood)
     Vpan <- exp(lv_pancreas)
     Vrem <- exp(lv_remainder)
     Vrep <- exp(lv_reproductive_organ)
@@ -811,7 +811,7 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     AtDPP4 <- exp(latdpp4)
     koff <- exp(lkoff)
     Kd <- exp(lKd)
-    VmaxPgp <- exp(lvmaxpgp)
+    VmaxPgp <- exp(lvmax_pgp)
     PSdifentBE <- exp(lpsdifentbe)
     LR <- exp(llr)
     Kprem_vivo <- exp(lkp_remainder_vivo)

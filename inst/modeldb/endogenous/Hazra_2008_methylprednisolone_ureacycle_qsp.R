@@ -407,9 +407,9 @@ Hazra_2008_methylprednisolone_ureacycle_qsp <- function() {
     kdgr_grmrna <- fixed(0.122) ; label("GR mRNA loss rate constant (1/h)")  # Table 1 'kdgr,GRmRNA' = 0.122
     ic50_grmrna <- fixed(123.7) ; label("DR(N) for 50% inhibition of GR mRNA synthesis (fmol/mg)")  # Table 1 'IC50' = 123.7
     kon <- fixed(0.019) ; label("Association rate constant for steroid-GR binding (1/(nM*h))")  # Table 1 'kon' = 1.9e-2
-    kt <- fixed(58.1) ; label("Translocation rate constant DR to nucleus (1/h)")  # Table 1 'kT' = 58.1
-    kre <- fixed(0.402) ; label("Overall turnover rate of DR(N) (1/h)")  # Table 1 'kre' = 0.402
-    rf <- fixed(0.690) ; label("Fraction of GR recycled from nucleus (unitless)")  # Table 1 'Rf' = 0.690
+    k_nuclear_translocation <- fixed(58.1) ; label("Translocation rate constant DR to nucleus (1/h)")  # Table 1 'kT' = 58.1
+    k_nuclear_recycling <- fixed(0.402) ; label("Overall turnover rate of DR(N) (1/h)")  # Table 1 'kre' = 0.402
+    f_receptor_recycled <- fixed(0.690) ; label("Fraction of GR recycled from nucleus (unitless)")  # Table 1 'Rf' = 0.690
     kdgr_gr <- fixed(0.0403) ; label("Free GR loss rate constant (1/h)")  # Table 1 'kdgr,GR' = 0.0403
     # Regimen-specific receptor baselines (used to derive ksyn via Eqs 7-8 and
     # as initial conditions). ksyn,GRmRNA = kdgr,GRmRNA*mRNA0GR gives the
@@ -565,9 +565,9 @@ Hazra_2008_methylprednisolone_ureacycle_qsp <- function() {
     # common driving force for all gene models.
     # ---------------------------------------------------------------
     d/dt(mrna_gr) <- ksyn_grmrna * (1 - drn / (ic50_grmrna + drn)) - kdgr_grmrna * mrna_gr
-    d/dt(r) <- ksyn_gr * mrna_gr + rf * kre * drn - kon * cmplf * r - kdgr_gr * r
-    d/dt(dr) <- kon * cmplf * r - kt * dr
-    d/dt(drn) <- kt * dr - kre * drn
+    d/dt(r) <- ksyn_gr * mrna_gr + f_receptor_recycled * k_nuclear_recycling * drn - kon * cmplf * r - kdgr_gr * r
+    d/dt(dr) <- kon * cmplf * r - k_nuclear_translocation * dr
+    d/dt(drn) <- k_nuclear_translocation * dr - k_nuclear_recycling * drn
     mrna_gr(0) <- mrna0_gr
     r(0) <- r0
 

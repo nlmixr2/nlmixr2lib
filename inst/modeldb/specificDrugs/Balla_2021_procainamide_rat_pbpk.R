@@ -163,27 +163,27 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     "clint_renal_base_napa",
     "clintl",
     "form",
+    "kp_adipose",
     "kp_adipose_napa",
+    "kp_bone",
     "kp_bone_napa",
+    "kp_brain",
     "kp_brain_napa",
+    "kp_gut",
     "kp_gut_napa",
     "kp_heart_napa",
     "kp_kidney_passive_napa",
     "kp_kidney_passive_pa",
+    "kp_liver",
     "kp_liver_napa",
+    "kp_lung",
     "kp_lung_napa",
+    "kp_muscle",
     "kp_muscle_napa",
+    "kp_skin",
     "kp_skin_napa",
+    "kp_spleen",
     "kp_spleen_napa",
-    "kpa",
-    "kpb",
-    "kpbo",
-    "kpg",
-    "kpi",
-    "kpl",
-    "kpm",
-    "kps",
-    "kpsk",
     "nfup",
     "nmw",
     "pp",
@@ -233,25 +233,25 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     # ---- Tissue-to-plasma partition coefficients, PA (Table 3, Control) ----
     # Liver/kidney are Kp = Kp,ss/(1-ER); others are the measured Kp,ss or the
     # in-silico predictions (adipose/bone/gut/muscle/skin, reference 43).
-    kpl <- fixed(1.44)
+    kp_liver <- fixed(1.44)
     label("PA liver partition coefficient Kp,LI (unitless)")
-    kpb <- fixed(0.3904)
+    kp_brain <- fixed(0.3904)
     label("PA brain partition coefficient (unitless)")
-    KpH <- fixed(2.362)
+    kp_heart <- fixed(2.362)
     label("PA heart partition coefficient (unitless)")
-    kpg <- fixed(0.9077)
+    kp_lung <- fixed(0.9077)
     label("PA lung partition coefficient (unitless)")
-    kps <- fixed(2.027)
+    kp_spleen <- fixed(2.027)
     label("PA spleen partition coefficient (unitless)")
-    kpi <- fixed(4.87)
+    kp_gut <- fixed(4.87)
     label("PA gut partition coefficient (unitless)")
-    kpm <- fixed(3.93)
+    kp_muscle <- fixed(3.93)
     label("PA muscle partition coefficient (unitless)")
-    kpa <- fixed(0.721)
+    kp_adipose <- fixed(0.721)
     label("PA adipose partition coefficient (unitless)")
-    kpsk <- fixed(2.96)
+    kp_skin <- fixed(2.96)
     label("PA skin partition coefficient (unitless)")
-    kpbo <- fixed(1.96)
+    kp_bone <- fixed(1.96)
     label("PA bone partition coefficient (unitless)")
 
     # ---- Tissue-to-plasma partition coefficients, NAPA (Table 3, Control) ----
@@ -445,24 +445,24 @@ Balla_2021_procainamide_rat_pbpk <- function() {
     # ADAPT per-volume equation multiplied through by the compartment volume so
     # the state is an amount; dosing is an IV bolus into `venous`.
     # ================================================================
-    d/dt(venous) <- QC * Cart + QL * Cliv / kpl + QB * Cbr / kpb +
-      (QK - QU) * Crbl + QH * Che / KpH + QM * Cmu / kpm +
-      QA * Cad / kpa + QSk * Csk / kpsk + QBo * Cbo / kpbo - Q * Cven
-    d/dt(lung) <- Q * (Cven - Clung / kpg)
-    d/dt(arterial) <- Q * (Clung / kpg - Cart)
+    d/dt(venous) <- QC * Cart + QL * Cliv / kp_liver + QB * Cbr / kp_brain +
+      (QK - QU) * Crbl + QH * Che / kp_heart + QM * Cmu / kp_muscle +
+      QA * Cad / kp_adipose + QSk * Csk / kp_skin + QBo * Cbo / kp_bone - Q * Cven
+    d/dt(lung) <- Q * (Cven - Clung / kp_lung)
+    d/dt(arterial) <- Q * (Clung / kp_lung - Cart)
     d/dt(liver) <- QL * (Cart -
-      (QS * (Cart - Csp / kps) + QI * (Cart - Cgu / kpi)) / QL - Cliv / kpl) -
-      clintl * fup / kpl * Cliv
-    d/dt(brain) <- QB * (Cart - Cbr / kpb)
+      (QS * (Cart - Csp / kp_spleen) + QI * (Cart - Cgu / kp_gut)) / QL - Cliv / kp_liver) -
+      clintl * fup / kp_liver * Cliv
+    d/dt(brain) <- QB * (Cart - Cbr / kp_brain)
     d/dt(ptc) <- fup * PK * 60 * sk * Vptc * (Crbl - Cptc / KpK) +
       CLrabs * Cs23 - CLintK * fup / kp_kidney_passive_pa * Cptc
-    d/dt(heart) <- QH * (Cart - Che / KpH)
-    d/dt(spleen) <- QS * (Cart - Csp / kps)
-    d/dt(gut) <- QI * (Cart - Cgu / kpi)
-    d/dt(muscle) <- QM * (Cart - Cmu / kpm)
-    d/dt(adipose) <- QA * (Cart - Cad / kpa)
-    d/dt(skin) <- QSk * (Cart - Csk / kpsk)
-    d/dt(bone) <- QBo * (Cart - Cbo / kpbo)
+    d/dt(heart) <- QH * (Cart - Che / kp_heart)
+    d/dt(spleen) <- QS * (Cart - Csp / kp_spleen)
+    d/dt(gut) <- QI * (Cart - Cgu / kp_gut)
+    d/dt(muscle) <- QM * (Cart - Cmu / kp_muscle)
+    d/dt(adipose) <- QA * (Cart - Cad / kp_adipose)
+    d/dt(skin) <- QSk * (Cart - Csk / kp_skin)
+    d/dt(bone) <- QBo * (Cart - Cbo / kp_bone)
     d/dt(glom) <- QK * (Cart - Cgl)
     d/dt(s1a) <- fup * GFR * Cgl - QS2 * Cs1a
     d/dt(s1b) <- QS2 * Cs1a - QS3 * Cs1b
@@ -486,7 +486,7 @@ Balla_2021_procainamide_rat_pbpk <- function() {
       QA * Nad / kp_adipose_napa + QSk * Nsk / kp_skin_napa + QBo * Nbo / kp_bone_napa - Q * Nven
     d/dt(lung_napa) <- Q * (Nven - Nlung / kp_lung_napa)
     d/dt(arterial_napa) <- Q * (Nlung / kp_lung_napa - Nart)
-    d/dt(liver_napa) <- form * clintl * fup / kpl * Cliv * nmw / MW +
+    d/dt(liver_napa) <- form * clintl * fup / kp_liver * Cliv * nmw / MW +
       QL * (Nart -
         (QS * (Nart - Nsp / kp_spleen_napa) + QI * (Nart - Ngu / kp_gut_napa)) / QL -
         Nliv / kp_liver_napa) - clint_hepatic_napa * nfup / kp_liver_napa * Nliv

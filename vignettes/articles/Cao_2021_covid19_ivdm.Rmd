@@ -112,7 +112,7 @@ stopifnot(
   # Table 1 reports omegas as SDs; the model stores variances.
   abs(sqrt(ini$est[ini$name == "etaldelta"]) - 0.414) < 1e-9,
   abs(sqrt(ini$est[ini$name == "etalrho"]) - 1.72) < 1e-9,
-  abs(sqrt(ini$est[ini$name == "etalc"]) - 1.23) < 1e-9,
+  abs(sqrt(ini$est[ini$name == "etalkel_virus"]) - 1.23) < 1e-9,
   abs(sqrt(ini$est[ini$name == "etaldelta_t50"]) - 0.686) < 1e-9
 )
 ```
@@ -207,7 +207,7 @@ treatment scenarios, which gives the same common-random-number design.
 ```{r cohort}
 n_sub <- 200
 set.seed(20210614)
-omega_sd <- c(etaldelta = 0.414, etalrho = 1.72, etalc = 1.23, etaldelta_t50 = 0.686)
+omega_sd <- c(etaldelta = 0.414, etalrho = 1.72, etalkel_virus = 1.23, etaldelta_t50 = 0.686)
 etas <- as.data.frame(lapply(omega_sd, function(s) rnorm(n_sub, 0, s)))
 etas$id <- seq_len(n_sub)
 t_grid <- seq(0, 80, by = 0.25)

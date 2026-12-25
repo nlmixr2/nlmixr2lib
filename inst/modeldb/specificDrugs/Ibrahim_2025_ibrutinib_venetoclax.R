@@ -186,7 +186,7 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     label("Log normal (non-leukaemic) leukocyte number in peripheral blood, relapsed/refractory patients (10^9 cells)")  # Table 1 LEUKnrm,R/R = 19.9 (95% CI 14-28.3)
     lspdnrm           <- log(2.70)
     label("Log normal (non-leukaemic) lymph-node size (cm^2)")  # Table 1 SPDnrm = 2.70 (95% CI 1.98-3.67)
-    lspleennrm        <- log(252)
+    lv_spleen_normal        <- log(252)
     label("Log normal (non-leukaemic) spleen volume (mL)")  # Table 1 SPLEENnrm = 252 (95% CI 200-317)
     v_blood              <- fixed(5)
     label("Blood volume used to convert peripheral-blood cell numbers to counts per litre (L)")  # Table 1 'Vbld (L) = 5 FIX'
@@ -270,7 +270,7 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     etalrbase_spleen    ~ 0.78300    # Table 1 SPLEENbaseline CV% = 109 -> ln(1 + 1.09^2)
     etalleuknrm_tn      ~ 0.115556   # Table 1 LEUKnrm,TN CV% = 35 -> ln(1 + 0.35^2)
     etalleuknrm_rr      ~ 0.417684   # Table 1 LEUKnrm,R/R CV% = 72 -> ln(1 + 0.72^2)
-    etalspleennrm       ~ 0.316354   # Table 1 SPLEENnrm CV% = 61 -> ln(1 + 0.61^2)
+    etalv_spleen_normal       ~ 0.316354   # Table 1 SPLEENnrm CV% = 61 -> ln(1 + 0.61^2)
     etalogit_f1         ~ 2.74188    # Table 1 f1 CV% = 381 -> ln(1 + 3.81^2)
     etalogit_f2         ~ 1.09463    # Table 1 f2 CV% = 141 -> ln(1 + 1.41^2)
     etalkp              ~ 0.75308    # Table 1 kp CV% = 106 -> ln(1 + 1.06^2)
@@ -306,7 +306,7 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
 
     clltiss0   <- exp(lrbase_clltiss + etalrbase_clltiss)
     spleenbase <- exp(lrbase_spleen + etalrbase_spleen)
-    spleennrm  <- exp(lspleennrm + etalspleennrm)
+    v_spleen_normal  <- exp(lv_spleen_normal + etalv_spleen_normal)
     leuknrm_tn <- exp(lleuknrm_tn + etalleuknrm_tn)
     leuknrm_rr <- exp(lleuknrm_rr + etalleuknrm_rr)
     # Two random effects applied as a product of exponentials: rxode2
@@ -416,7 +416,7 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     cll_tiss_total <- cll_subpop1 + cll_subpop2 + cll_subpop3
 
     tumorSpd     <- cll_tiss_total * (spdbase / clltiss0) + spdnrm
-    spleenVolume <- cll_tiss_total * (spleenbase / clltiss0) + spleennrm
+    spleenVolume <- cll_tiss_total * (spleenbase / clltiss0) + v_spleen_normal
     leukocyte    <- (cll_bld + leuknrm) / v_blood
     lymphocyte   <- (cll_bld + leuknrm * f_lymphocyte) / v_blood
 

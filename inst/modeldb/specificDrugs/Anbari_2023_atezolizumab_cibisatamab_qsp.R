@@ -168,8 +168,8 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     p0_50 <- fixed(264550.2646); label("calculated based on the number of molecules for half-maximal T cell... (molecules/dm^2)")  # Table S4 (p0_50 = 2.645502646e-05 molecule/micrometer^2)
     p0_c1 <- fixed(0.00054); label("Concentration of P0 in C1 (estimated by 2.7e6 proteins/um^3 in a cancer... (nmol/cell)")  # Table S4 (P0_C1 = 5.4e-13 mole/cell)
     p0_c2 <- fixed(0.00054); label("Concentration of P0 in C2 (estimated by 2.7e6 proteins/um^3 in a cancer... (nmol/cell)")  # Table S4 (P0_C2 = 5.4e-13 mole/cell)
-    a_tcell <- fixed(1.513104119e-08); label("Surface area of the T cell calculated based on the average T cell diameter... (dm^2)")  # Table S4 (A_Tcell = 151.3104119 micrometer^2)
-    a_cell <- fixed(9.079202769e-08); label("Surface area of the Cancer cell calculated based on the average cancer cell... (dm^2)")  # Table S4 (A_cell = 907.9202769 micrometer^2)
+    a_t_cell <- fixed(1.513104119e-08); label("Surface area of the T cell calculated based on the average T cell diameter... (dm^2)")  # Table S4 (A_Tcell = 151.3104119 micrometer^2)
+    a_cancer_cell <- fixed(9.079202769e-08); label("Surface area of the Cancer cell calculated based on the average cancer cell... (dm^2)")  # Table S4 (A_cell = 907.9202769 micrometer^2)
     a_apc <- fixed(9e-08); label("Surface area of the APC (Agrawal and Linderman 1996, PMID: 8944895) (dm^2)")  # Table S4 (A_APC = 900 micrometer^2)
     k_m1p0_tcr_on <- fixed(8.64e-06); label("Rate of TCR binding to MHC-peptide complex (Lever 2014, PMID: 25145757) (1/(day*molecules/dm^2))")  # Table S4 (k_M1p0_TCR_on = 1 1/(second*molecule/micrometer^2))
     k_m1p0_tcr_off <- fixed(86400); label("Rate of TCR unbinding from MHC-peptide complex (Lever 2014, PMID: 25145757) (1/day)")  # Table S4 (k_M1p0_TCR_off = 1 1/second)
@@ -557,20 +557,20 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v95 <- ((q_LD_atezo*x_V_T_atezo)/gamma_t_atezo)   # R95 atezo convective transport from tumor to lymph node
     v96 <- ((q_LD_atezo*x_V_LN_atezo)/gamma_ln_atezo)   # R96 atezo convective transport from lymph node to central
     v97 <- (k_cl_atezo*x_V_C_atezo)   # R97 Drug clearance from central compartment
-    v98 <- (((k_out_pdl1*x_V_T_IFNg)/(x_V_T_IFNg+ifng_50_ind))*(1-(x_syn_T_C1_PDL1_total/((c1_pdl1_base*r_pdl1_ifng)/a_cell))))   # R98 Translocation of PDL1 between cell surface and cytoplasm
-    v99 <- ((((k_out_pdl1*r_pdl2c1)*x_V_T_IFNg)/(x_V_T_IFNg+ifng_50_ind))*(1-(x_syn_T_C1_PDL2_total/(((c1_pdl1_base*r_pdl1_ifng)/a_cell)*r_pdl2c1))))   # R99 Translocation of PDL2 between cell surface and cytoplasm
-    v100 <- (k_in_pdl1*((c1_pdl1_base/a_cell)-x_syn_T_C1_PDL1_total))   # R100 Translocation of PDL1 between cell surface and cytoplasm
-    v101 <- (k_in_pdl1*(((c1_pdl1_base/a_cell)*r_pdl2c1)-x_syn_T_C1_PDL2_total))   # R101 Translocation of PDL2 between cell surface and cytoplasm
+    v98 <- (((k_out_pdl1*x_V_T_IFNg)/(x_V_T_IFNg+ifng_50_ind))*(1-(x_syn_T_C1_PDL1_total/((c1_pdl1_base*r_pdl1_ifng)/a_cancer_cell))))   # R98 Translocation of PDL1 between cell surface and cytoplasm
+    v99 <- ((((k_out_pdl1*r_pdl2c1)*x_V_T_IFNg)/(x_V_T_IFNg+ifng_50_ind))*(1-(x_syn_T_C1_PDL2_total/(((c1_pdl1_base*r_pdl1_ifng)/a_cancer_cell)*r_pdl2c1))))   # R99 Translocation of PDL2 between cell surface and cytoplasm
+    v100 <- (k_in_pdl1*((c1_pdl1_base/a_cancer_cell)-x_syn_T_C1_PDL1_total))   # R100 Translocation of PDL1 between cell surface and cytoplasm
+    v101 <- (k_in_pdl1*(((c1_pdl1_base/a_cancer_cell)*r_pdl2c1)-x_syn_T_C1_PDL2_total))   # R101 Translocation of PDL2 between cell surface and cytoplasm
     v102 <- ((((kon_pd1_pdl1*x_syn_T_C1_PD1)*x_syn_T_C1_PDL1)/navg_nmol)-(koff_pd1_pdl1*x_syn_T_C1_PD1_PDL1))   # R102 binding and unbinding of PD1 PDL1 in synapse
     v103 <- ((((kon_pd1_pdl2*x_syn_T_C1_PD1)*x_syn_T_C1_PDL2)/navg_nmol)-(koff_pd1_pdl2*x_syn_T_C1_PD1_PDL2))   # R103 binding and unbinding of PD1 PDL2 in synapse
     v104 <- (((2*kon_pdl1_atezo)*((x_syn_T_C1_PDL1*x_V_T_atezo)/gamma_t_atezo))-(koff_pdl1_atezo*x_syn_T_C1_PDL1_atezo))   # R104 binding and unbinding of PDL1 to atezo on C1 surface in sy
     v105 <- ((((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_C1_PDL1*x_syn_T_C1_PDL1_atezo))/navg_nmol)-((2*koff_pdl1_atezo)*x_syn_T_C1_PDL1_atezo_PDL1))   # R105 binding and unbinding of PDL1 to PDL1-atezo on C1 surface 
     v106 <- (((2*kon_pdl1_atezo)*((x_syn_T_C1_TPDL1*x_V_T_atezo)/gamma_t_atezo))-(koff_pdl1_atezo*x_syn_T_C1_TPDL1_atezo))   # R106 binding and unbinding of PDL1 to atezo on C1 surface in sy
     v107 <- ((((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_C1_TPDL1*x_syn_T_C1_TPDL1_atezo))/navg_nmol)-((2*koff_pdl1_atezo)*x_syn_T_C1_TPDL1_atezo_TPDL1))   # R107 binding and unbinding of PDL1 to PDL1-atezo on C1 surface 
-    v108 <- (((k_out_pdl1*x_V_T_IFNg)/(x_V_T_IFNg+ifng_50_ind))*(1-(x_syn_T_APC_PDL1_total/((apc_pdl1_base*r_pdl1_ifng)/a_cell))))   # R108 Translocation of PDL1 between cell surface and cytoplasm
-    v109 <- ((((k_out_pdl1*r_pdl2apc)*x_V_T_IFNg)/(x_V_T_IFNg+ifng_50_ind))*(1-(x_syn_T_APC_PDL2_total/(((apc_pdl1_base*r_pdl1_ifng)/a_cell)*r_pdl2apc))))   # R109 Translocation of PDL2 between cell surface and cytoplasm
-    v110 <- (k_in_pdl1*((apc_pdl1_base/a_cell)-x_syn_T_APC_PDL1_total))   # R110 Translocation of PDL1 between cell surface and cytoplasm
-    v111 <- (k_in_pdl1*(((apc_pdl1_base/a_cell)*r_pdl2apc)-x_syn_T_APC_PDL2_total))   # R111 Translocation of PDL2 between cell surface and cytoplasm
+    v108 <- (((k_out_pdl1*x_V_T_IFNg)/(x_V_T_IFNg+ifng_50_ind))*(1-(x_syn_T_APC_PDL1_total/((apc_pdl1_base*r_pdl1_ifng)/a_cancer_cell))))   # R108 Translocation of PDL1 between cell surface and cytoplasm
+    v109 <- ((((k_out_pdl1*r_pdl2apc)*x_V_T_IFNg)/(x_V_T_IFNg+ifng_50_ind))*(1-(x_syn_T_APC_PDL2_total/(((apc_pdl1_base*r_pdl1_ifng)/a_cancer_cell)*r_pdl2apc))))   # R109 Translocation of PDL2 between cell surface and cytoplasm
+    v110 <- (k_in_pdl1*((apc_pdl1_base/a_cancer_cell)-x_syn_T_APC_PDL1_total))   # R110 Translocation of PDL1 between cell surface and cytoplasm
+    v111 <- (k_in_pdl1*(((apc_pdl1_base/a_cancer_cell)*r_pdl2apc)-x_syn_T_APC_PDL2_total))   # R111 Translocation of PDL2 between cell surface and cytoplasm
     v112 <- ((((kon_pd1_pdl1*x_syn_T_APC_PD1)*x_syn_T_APC_PDL1)/navg_nmol)-(koff_pd1_pdl1*x_syn_T_APC_PD1_PDL1))   # R112 binding and unbinding of PD1 PDL1 in synapse
     v113 <- ((((kon_pd1_pdl2*x_syn_T_APC_PD1)*x_syn_T_APC_PDL2)/navg_nmol)-(koff_pd1_pdl2*x_syn_T_APC_PD1_PDL2))   # R113 binding and unbinding of PD1 PDL2 in synapse
     v114 <- (((2*kon_pdl1_atezo)*((x_syn_T_APC_PDL1*x_V_LN_atezo)/gamma_ln_atezo))-(koff_pdl1_atezo*x_syn_T_APC_PDL1_atezo))   # R114 binding and unbinding of PDL1 to atezo on APC surface in s
@@ -640,14 +640,14 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     q_A_s_M1(0) <- 0.0009   # Table S3
     q_A_s_M1p0(0) <- 0.0009   # Table S3
     q_A_s_M1p1(0) <- 0.0009   # Table S3
-    q_syn_T_C1_PD1(0) <- ((t_pd1_total/a_tcell))*vol_syn_t_c1   # Table S5 rule 16
-    q_syn_T_C1_PDL1(0) <- ((c1_pdl1_base/a_cell))*vol_syn_t_c1   # Table S5 rule 20
-    q_syn_T_C1_PDL2(0) <- (((c1_pdl1_base*r_pdl2c1)/a_cell))*vol_syn_t_c1   # Table S5 rule 21
-    q_syn_T_C1_TPDL1(0) <- ((t_pdl1_total/a_tcell))*vol_syn_t_c1   # Table S5 rule 19
-    q_syn_T_APC_PD1(0) <- ((t_pd1_total/a_tcell))*vol_syn_t_apc   # Table S5 rule 27
+    q_syn_T_C1_PD1(0) <- ((t_pd1_total/a_t_cell))*vol_syn_t_c1   # Table S5 rule 16
+    q_syn_T_C1_PDL1(0) <- ((c1_pdl1_base/a_cancer_cell))*vol_syn_t_c1   # Table S5 rule 20
+    q_syn_T_C1_PDL2(0) <- (((c1_pdl1_base*r_pdl2c1)/a_cancer_cell))*vol_syn_t_c1   # Table S5 rule 21
+    q_syn_T_C1_TPDL1(0) <- ((t_pdl1_total/a_t_cell))*vol_syn_t_c1   # Table S5 rule 19
+    q_syn_T_APC_PD1(0) <- ((t_pd1_total/a_t_cell))*vol_syn_t_apc   # Table S5 rule 27
     q_syn_T_APC_PDL1(0) <- ((apc_pdl1_base/a_apc))*vol_syn_t_apc   # Table S5 rule 31
     q_syn_T_APC_PDL2(0) <- (((apc_pdl1_base*r_pdl2apc)/a_apc))*vol_syn_t_apc   # Table S5 rule 32
-    q_syn_T_APC_TPDL1(0) <- ((t_pdl1_total/a_tcell))*vol_syn_t_apc   # Table S5 rule 30
+    q_syn_T_APC_TPDL1(0) <- ((t_pdl1_total/a_t_cell))*vol_syn_t_apc   # Table S5 rule 30
     q_TCEsyn_T1_C1_CEA(0) <- ((c1_cea_total/sa_cell))*vol_tcesyn_t1_c1   # Table S5 rule 43
     q_TCEsyn_T1_C1_CD3(0) <- ((t1_cd3_total/sa_tcell))*vol_tcesyn_t1_c1   # Table S5 rule 42
     q_TCEsyn_T0_C1_CEA(0) <- ((c1_cea_total/sa_cell))*vol_tcesyn_t0_c1   # Table S5 rule 46

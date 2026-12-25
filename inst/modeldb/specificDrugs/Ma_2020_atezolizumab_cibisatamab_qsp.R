@@ -553,8 +553,8 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     k_p0_d1 <- fixed(6.02214199e+16); label("Antigen-MHC kd (count/L)")  # SBML k_P0_d1 = 1e-07 molarity
     p0_50 <- fixed(264550.26455); label("MHC-Epitope-TCR Concentration for Half-Maximal T Cell Activation (count/dm^2)")  # SBML p0_50 = 2.645502646e-05 molecule/micrometer^2
     p0_c1 <- fixed(6.02214199e+15); label("Concentration of P0 in C1 (1/L)")  # SBML P0_C1 = 1e-08 molarity/cell
-    a_tcell <- fixed(1.5131041193e-08); label("Surface area of the T cell T Cell Surface Area (dm^2)")  # SBML A_Tcell = 151.3104119 micrometer^2
-    a_cell <- fixed(8.97270277792e-08); label("Surface area of the Cancer cell Cancer Cell Surface Area (dm^2)")  # SBML A_cell = 897.2702778 micrometer^2
+    a_t_cell <- fixed(1.5131041193e-08); label("Surface area of the T cell T Cell Surface Area (dm^2)")  # SBML A_Tcell = 151.3104119 micrometer^2
+    a_cancer_cell <- fixed(8.97270277792e-08); label("Surface area of the Cancer cell Cancer Cell Surface Area (dm^2)")  # SBML A_cell = 897.2702778 micrometer^2
     a_apc <- fixed(9e-08); label("Surface area of the APC APC Surface Area (dm^2)")  # SBML A_APC = 900 micrometer^2
     k_m1p0_tcr_on <- fixed(8.64e-06); label("Rate of TCR binding to MHC-peptide complex Rate of TCR Binding (dm^2/(count*day))")  # SBML k_M1p0_TCR_on = 1 1/(second*molecule/micrometer^2)
     k_m1p0_tcr_off <- fixed(86400); label("Rate of TCR unbinding from MHC-peptide complex Rate of TCR Unbinding (1/day)")  # SBML k_M1p0_TCR_off = 1 1/second
@@ -958,10 +958,10 @@ Ma_2020_atezolizumab_cibisatamab_qsp <- function() {
     q_A_s_M1(0) <- 0.0009   # SBML A_s.M1 = 1e-06 molecule/micrometer^2
     q_A_s_M1p0(0) <- 0.0009   # SBML A_s.M1p0 = 1e-06 molecule/micrometer^2
     q_A_s_M1p1(0) <- 0.0009   # SBML A_s.M1p1 = 1e-06 molecule/micrometer^2
-    q_syn_T1_C1_PD1(0) <- (t_pd1_total/a_tcell)*m_syn_T1_C1
-    q_syn_T1_C1_PDL1(0) <- (c_pdl1_total/a_cell)*m_syn_T1_C1
-    q_syn_T1_C1_PDL2(0) <- ((c_pdl1_total*r_pdl2c)/a_cell)*m_syn_T1_C1
-    q_syn_T1_APC_PD1(0) <- (t_pd1_total/a_tcell)*m_syn_T1_APC
+    q_syn_T1_C1_PD1(0) <- (t_pd1_total/a_t_cell)*m_syn_T1_C1
+    q_syn_T1_C1_PDL1(0) <- (c_pdl1_total/a_cancer_cell)*m_syn_T1_C1
+    q_syn_T1_C1_PDL2(0) <- ((c_pdl1_total*r_pdl2c)/a_cancer_cell)*m_syn_T1_C1
+    q_syn_T1_APC_PD1(0) <- (t_pd1_total/a_t_cell)*m_syn_T1_APC
     q_syn_T1_APC_PDL1(0) <- (apc_pdl1_total/a_apc)*m_syn_T1_APC
     q_syn_T1_APC_PDL2(0) <- ((apc_pdl1_total*r_pdl2apc)/a_apc)*m_syn_T1_APC
     q_TCEsyn_T1_C1_CEA(0) <- (c1_cea_total/sa_cell)*m_TCEsyn_T1_C1

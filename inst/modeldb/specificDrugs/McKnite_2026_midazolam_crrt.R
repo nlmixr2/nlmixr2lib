@@ -101,7 +101,7 @@ McKnite_2026_midazolam_crrt <- function() {
     # carried in L/h to match units$time; the paper prints blood flow in
     # mL/min and the rest in mL/h.
     # ------------------------------------------------------------------
-    qbfr <- fixed(4.8); label("Blood flow rate through the circuit, Q_BFR (L/h)")               # Methods 2.5: "blood flow rate, 80 mL/min" = 4.8 L/h
+    q_blood_circuit <- fixed(4.8); label("Blood flow rate through the circuit, Q_BFR (L/h)")               # Methods 2.5: "blood flow rate, 80 mL/min" = 4.8 L/h
     qdia <- fixed(0.4); label("Dialysate flow rate, Q_DIA (L/h)")                               # Methods 2.5: "dialysate flow rate, 400 mL/min". The printed "mL/min" is a unit typo -- 400 mL/min = 24 L/h exceeds the PrisMax maximum dialysate rate and would be 5x the blood flow, every other flow in the same sentence is mL/h, and the deposited MoBi project stores the patient Q_DIA at mL/h scale. Read as 400 mL/h = 0.4 L/h; see the vignette Errata
     q_pre_blood_pump <- fixed(0.3); label("Pre-blood pump flow rate, Q_PBP (L/h)")                          # Methods 2.5: "pre-blood pump, 300 mL/h"
     qrep <- fixed(0.1); label("Total replacement fluid flow rate, Q_REP (L/h)")                 # Methods 2.5: "replacement fluids, 100 mL/h"
@@ -111,8 +111,8 @@ McKnite_2026_midazolam_crrt <- function() {
     # ------------------------------------------------------------------
     # Circuit volumes (Methods 2.5, HF1000 hemofilter)
     # ------------------------------------------------------------------
-    vreservoir <- fixed(0.600); label("Blood reservoir volume (L)")                             # Methods 2.5: "a reservoir volume of 600 mL"
-    vfilter <- fixed(0.165); label("Hemofilter plus circuit blood volume (L)")                  # Methods 2.5: "filter volume 165 mL ... The filter volume represented both the HF1000 filter and circuit prime volumes to account for the additional volume of the circuit". Consistent with Table S3, which lists 165 mL as the HF1000 circuit blood volume
+    v_reservoir <- fixed(0.600); label("Blood reservoir volume (L)")                             # Methods 2.5: "a reservoir volume of 600 mL"
+    v_filter <- fixed(0.165); label("Hemofilter plus circuit blood volume (L)")                  # Methods 2.5: "filter volume 165 mL ... The filter volume represented both the HF1000 filter and circuit prime volumes to account for the additional volume of the circuit". Consistent with Table S3, which lists 165 mL as the HF1000 circuit blood volume
     vdialysate <- fixed(0.0591); label("Hemofilter dialysate-side volume (L)")                  # Methods 2.5: "dialysate volume 59.1 mL ... The volume of dialysate was equivalent to HF1000 filter prime volume"
 
     # ------------------------------------------------------------------
@@ -159,24 +159,24 @@ McKnite_2026_midazolam_crrt <- function() {
     # ---- 1. Derived circuit flows (Appendix S1, Equations 1-4) --------
     qfil <- q_pre_blood_pump + qrep + qpfr                    # Eq 1: blood-to-dialysate filtration flow
     qeff <- qdia + qfil                           # Eq 2: effluent waste flow off the machine
-    qret <- qbfr - qrep - qpfr                    # Eq 4: return-line blood flow
+    qret <- q_blood_circuit - qrep - qpfr                    # Eq 4: return-line blood flow
     # Eq 3 (Q_PR, the total fluid removal rate) is a reporting quantity that
     # does not enter any mass transfer and is therefore not carried here.
 
     # ---- 2. Hematocrit across the filter (Equations 5-6) -------------
     # Dilution by the pre-blood pump lowers the hematocrit entering the
     # filter; removal of plasma water as filtrate raises it on the way out.
-    hctin <- hct * qbfr / (qbfr + q_pre_blood_pump)           # Eq 5: pre-filter hematocrit
-    hctout <- hct * qbfr / qret                   # Eq 6: post-filter hematocrit
+    hctin <- hct * q_blood_circuit / (q_blood_circuit + q_pre_blood_pump)           # Eq 5: pre-filter hematocrit
+    hctout <- hct * q_blood_circuit / qret                   # Eq 6: post-filter hematocrit
     # The deposited MoBi project splits the filter's plasma and red-cell
     # sub-compartment volumes on the mean of the two.
     hctfil <- (hctin + hctout) / 2
 
     # ---- 3. Sub-compartment volumes ----------------------------------
-    vrespls <- vreservoir * (1 - hct)
-    vresrbc <- vreservoir * hct
-    vfilpls <- vfilter * (1 - hctfil)
-    vfilrbc <- vfilter * hctfil
+    vrespls <- v_reservoir * (1 - hct)
+    vresrbc <- v_reservoir * hct
+    vfilpls <- v_filter * (1 - hctfil)
+    vfilrbc <- v_filter * hctfil
 
     # ---- 4. Concentrations -------------------------------------------
     crespls <- reservoir_plasma / vrespls
@@ -193,8 +193,8 @@ McKnite_2026_midazolam_crrt <- function() {
     # larger than the blood flow, so in practice the two phases stay at
     # equilibrium and the red-cell states act as a partition-scaled
     # extension of their plasma partners.
-    psres <- satovrbc * vreservoir * hct * fu * permrbc
-    psfil <- satovrbc * vfilter * hctfil * fu * permrbc
+    psres <- satovrbc * v_reservoir * hct * fu * permrbc
+    psfil <- satovrbc * v_filter * hctfil * fu * permrbc
     jresrbc <- psres * (crespls - cresrbc / kp_rbc)
     jfilrbc <- psfil * (cfilpls - cfilrbc / kp_rbc)
 
@@ -203,8 +203,8 @@ McKnite_2026_midazolam_crrt <- function() {
     # the systemic hematocrit; the return legs carry the return-line flow
     # split on the post-filter hematocrit, so the plasma volume lost as
     # filtrate is not returned while the red-cell flux balances exactly.
-    jinpls <- qbfr * (1 - hct) * crespls          # Eq 8, reservoir -> circuit
-    jinrbc <- qbfr * hct * cresrbc                # Eq 7, reservoir -> circuit
+    jinpls <- q_blood_circuit * (1 - hct) * crespls          # Eq 8, reservoir -> circuit
+    jinrbc <- q_blood_circuit * hct * cresrbc                # Eq 7, reservoir -> circuit
     joutpls <- qret * (1 - hctout) * cfilpls      # Eq 8, circuit -> reservoir
     joutrbc <- qret * hctout * cfilrbc            # Eq 7, circuit -> reservoir
 

@@ -262,9 +262,9 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     # =========================================================================
     # Viral-dynamic constants held at literature values (Methods p. 2889).
     # =========================================================================
-    lk <- fixed(log(4))
+    lktr_eclipse <- fixed(log(4))
     label("Eclipse-to-productive transition rate constant k (1/day)") # Methods p. 2889: k = 4 d^-1 (ref 22)
-    lc <- fixed(log(10))
+    lkel_virus <- fixed(log(10))
     label("Free-virion clearance rate constant c (1/day)") # Methods p. 2889: c = 10 d^-1 (ref 22)
     mu <- fixed(1e-4)
     label("Proportion of produced virions that are infectious mu (fraction)") # Methods p. 2889: mu = 10^-4 (ref 23)
@@ -314,8 +314,8 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     phi <- exp(lphi)
     rho <- exp(lrho)
     kon <- exp(lkon)
-    k <- exp(lk)
-    c <- exp(lc)
+    ktr_eclipse <- exp(lktr_eclipse)
+    kel_virus <- exp(lkel_virus)
     koff <- exp(lkoff)
     gamma <- exp(lgamma)
 
@@ -324,7 +324,7 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     # beta*c*delta/(p*T0*mu), a typographical inversion of the standard Baccam/Guedj
     # dimensionless reproductive ratio; beta = R0 * c * delta / (p * T0 * mu) is
     # required for dimensional consistency and reproduces Figures 5-7.
-    beta <- R0 * c * delta / (p * t0 * mu)
+    beta <- R0 * kel_virus * delta / (p * t0 * mu)
 
     # 3. Serum neutralization activity ED50(t) -- Equation 1
     ed50 <- ed50_max * exp(-exp(-g * (t - tau))) + d_evusheld * ON_TREATMENT
@@ -332,10 +332,10 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     # 4. Viral-dynamics ODE system with virus-antibody complexes -- Equation 2
     d/dt(target) <- -beta * virus * target - phi * infected * target + rho * refractory
     d/dt(refractory) <- phi * infected * target - rho * refractory
-    d/dt(eclipse) <- beta * virus * target - k * eclipse
-    d/dt(infected) <- k * eclipse - delta * infected
-    d/dt(virus) <- p * mu * infected - kon * ed50 * virus + koff * complex - c * virus
-    d/dt(virus_ni) <- p * (1 - mu) * infected - kon * ed50 * virus_ni + koff * complex_ni - c * virus_ni
+    d/dt(eclipse) <- beta * virus * target - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
+    d/dt(virus) <- p * mu * infected - kon * ed50 * virus + koff * complex - kel_virus * virus
+    d/dt(virus_ni) <- p * (1 - mu) * infected - kon * ed50 * virus_ni + koff * complex_ni - kel_virus * virus_ni
     d/dt(complex) <- kon * ed50 * virus - koff * complex - gamma * complex
     d/dt(complex_ni) <- kon * ed50 * virus_ni - koff * complex_ni - gamma * complex_ni
 

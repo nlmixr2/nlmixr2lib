@@ -357,9 +357,9 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # =====================================================================
     # Kinetic parameters -- absorption/transfer rates (1/h), Table 1S
     # =====================================================================
-    kin1 <- fixed(0.46)
+    k_ileum_cecum_seno <- fixed(0.46)
     label("Transfer rate of SENO from lower ileum (small intestine) to cecum (large intestine) (1/h)") # Table 1S, kin1 (Kimura 2002)
-    kin2 <- fixed(0.46)
+    k_ileum_cecum_sen <- fixed(0.46)
     label("Transfer rate of SEN from lower ileum (small intestine) to cecum (large intestine) (1/h)") # Table 1S, kin2 (Kimura 2002)
     ka1 <- fixed(0.245)
     label("Transfer (absorption) rate of SENO from small intestine to liver (1/h)") # Table 1S, ka1 (Yang 2020; Chen 2018)
@@ -489,8 +489,8 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # =====================================================================
     # Senecionine N-oxide (SENO) main-model ODEs
     # =====================================================================
-    d/dt(si_seno) <- -kin1 * si_seno - ka1 * si_seno
-    d/dt(li_seno) <- kin1 * si_seno - rLIM1 - ka2 * li_seno
+    d/dt(si_seno) <- -k_ileum_cecum_seno * si_seno - ka1 * si_seno
+    d/dt(li_seno) <- k_ileum_cecum_seno * si_seno - rLIM1 - ka2 * li_seno
     d/dt(a_lim1_seno) <- rLIM1
     d/dt(liver_seno) <- QL * (CB_seno - CVL_seno) - rLM1 +
       ka1 * si_seno + ka2 * li_seno
@@ -512,8 +512,8 @@ Widjaja_2023_senecionineNoxide_rat_pbpk <- function() {
     # overall SEN clearance rLM2; the cancellation is kept implicit here by
     # simply not subtracting rLM4 from liver_sen.
     # =====================================================================
-    d/dt(si_sen) <- -kin2 * si_sen - kb1 * si_sen
-    d/dt(li_sen) <- kin2 * si_sen - kb2 * li_sen + rLIM1
+    d/dt(si_sen) <- -k_ileum_cecum_sen * si_sen - kb1 * si_sen
+    d/dt(li_sen) <- k_ileum_cecum_sen * si_sen - kb2 * li_sen + rLIM1
     d/dt(liver_sen) <- QL * (CB_sen - CVL_sen) + kb1 * si_sen + kb2 * li_sen +
       rLM1 - rLM2
     d/dt(a_lm2_sen) <- rLM2

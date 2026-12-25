@@ -163,23 +163,23 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     label("Acquired-immunity increase in infected-cell clearance m (1/day)") # Table S5 'm' = 20.9
     ltau_adapt <- log(10.8)
     label("Onset of acquired immunity relative to detection, NBA reference tau (day)") # Table S5 'tau' = 10.8
-    logittzero <- log(2.13 / (20 - 2.13))
+    logitt_detection <- log(2.13 / (20 - 2.13))
     label("Delay from infection to detection, NBA reference tzero, logit of tzero on (0, 20) days (unitless)") # Table S5 't0' = 2.13, 'logit[0,20]'
 
     e_unvacc_tau <- -0.057
     label("Unvaccinated / first-dose / no-record shift in log tau, log scale (unitless)") # Table S5 'Deviation from tau for unvaccinated/no record' = -0.057
     e_platcov_tau <- -0.831
     label("PLATCOV shift in log tau, log scale (unitless)") # Table S5 row 'Deviation from tau' = -0.831 (printed 'for NBA Omicron Individuals'; see vignette)
-    e_platcov_tzero <- 1.05
+    e_platcov_t_detection <- 1.05
     label("PLATCOV shift in logit tzero, logit scale (unitless)") # Table S5 row 'Deviation from t0' = 1.05 (printed 'for NBA'; see vignette)
 
     lv0 <- fixed(log(97))
     label("Viral inoculum at infection V0 (copies/mL)") # Table S5 'V0' = 97 (fixed)
     lt0 <- fixed(log(1e7))
     label("Susceptible cells at infection S0 (cells)") # Table S5 'S0' (Ortiz et al.); Methods 'We start the simulations with 10^7 susceptible cells'
-    lcvir <- fixed(log(15))
+    lkel_virus <- fixed(log(15))
     label("Free-virus clearance rate gamma (1/day)") # Table S5 'gamma' = 15 (Goyal et al.)
-    lktr_ecl <- fixed(log(4))
+    lktr_eclipse <- fixed(log(4))
     label("Eclipse-to-productive transition rate kappa (1/day)") # Table S5 '1/k' = 1/4
 
     # ---- Nirmatrelvir PK, fixed at the population values (Table S2) ----
@@ -212,7 +212,7 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     etaldelta ~ 0.309136 # Table S5 delta SD 0.556
     etaltau_adapt ~ 0.223729 # Table S5 tau SD 0.473
     etalm_adapt ~ 0.300304 # Table S5 m SD 0.548
-    etalogittzero ~ 0.207936 # Table S5 t0 SD 0.456 (logit scale)
+    etalogitt_detection ~ 0.207936 # Table S5 t0 SD 0.456 (logit scale)
     etalprf ~ 0.682276 # Table S5 prf SD 0.826
 
     # ---- Residual error ----
@@ -229,13 +229,13 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     delta <- exp(ldelta + etaldelta)
     m_adapt <- exp(lm_adapt + etalm_adapt)
     tau_adapt <- exp(ltau_adapt + e_platcov_tau * STUDY_PLATCOV + e_unvacc_tau * (1 - SARS_VACCINE_GE2DOSES) + etaltau_adapt)
-    logittzero_i <- logittzero + e_platcov_tzero * STUDY_PLATCOV + etalogittzero
-    tzero <- 20 / (1 + exp(-logittzero_i))
-    cvir <- exp(lcvir)
-    ktr_ecl <- exp(lktr_ecl)
+    logittzero_i <- logitt_detection + e_platcov_t_detection * STUDY_PLATCOV + etalogitt_detection
+    t_detection <- 20 / (1 + exp(-logittzero_i))
+    kel_virus <- exp(lkel_virus)
+    ktr_eclipse <- exp(lktr_eclipse)
 
     # Acquired cytolytic response m(t): on from tzero + tau days since infection
-    t_adapt <- tzero + tau_adapt
+    t_adapt <- t_detection + tau_adapt
     madapt_t <- 0
     if (t >= t_adapt) madapt_t <- m_adapt
 
@@ -261,9 +261,9 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     d/dt(target) <- -beta * target * virus_pos - phi * infected * target + rho * refractory
     d/dt(refractory) <- phi * infected * target - rho * refractory
-    d/dt(eclipse) <- beta * target * virus_pos - ktr_ecl * eclipse
-    d/dt(infected) <- ktr_ecl * eclipse - delta * infected - madapt_t * infected
-    d/dt(virus) <- (1 - eps) * p * infected - cvir * virus
+    d/dt(eclipse) <- beta * target * virus_pos - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected - madapt_t * infected
+    d/dt(virus) <- (1 - eps) * p * infected - kel_virus * virus
 
     target(0) <- exp(lt0)
     virus(0) <- exp(lv0)

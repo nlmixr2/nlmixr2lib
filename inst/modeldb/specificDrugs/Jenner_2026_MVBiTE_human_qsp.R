@@ -117,7 +117,7 @@ Jenner_2026_MVBiTE_human_qsp <- function() {
     label("Virions produced per infected cell (virions/cell)") # Table 2 (alphaV = 100.56 virions/cell, S1 Fig)
 
     # ---- BiTE production and T-cell killing ----
-    k <- fixed(0.2567)
+    kkill <- fixed(0.2567)
     label("T-cell killing rate (1/day)") # Table 2 (k in vivo = 0.2567 1/day, Fig 4C-4E); per-patient optimised in the human cohort
     ebase <- fixed(0.98)
     label("Basal T-cell killing constant (unitless)") # Table 2 (epsilon in vivo = 0.98, Fig 4C-4E)
@@ -157,7 +157,7 @@ Jenner_2026_MVBiTE_human_qsp <- function() {
     # Saturable infection flux beta*U*V/(U+eta) (shared by Eqs 1-4).
     infFlux <- beta * tumor * virus / (tumor + km_inf)
     # T-cell-mediated kill flux k*U*T/N*(epsilon + B/(B+gamma)) (Eqs 1-2).
-    killFlux <- k * tumor * tcell / NtotPos * (ebase + bite / (bite + km_bite))
+    killFlux <- kkill * tumor * tcell / NtotPos * (ebase + bite / (bite + km_bite))
 
     # Eq 1: uninfected tumour cells (Gompertzian growth, infection loss, kill).
     d/dt(tumor) <- r * tumor * log(l / tumorPos) - infFlux - killFlux

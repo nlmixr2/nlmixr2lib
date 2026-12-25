@@ -142,7 +142,7 @@ solve_kpuu <- function(mod) {
 
 eq7 <- function(mod) {
   ini <- mod$theta
-  unname(ini["cli"] / (ini["cli"] + ini["clpgp"]))
+  unname(ini["cli"] / (ini["cli"] + ini["cl_pgp"]))
 }
 
 ss <- tibble(

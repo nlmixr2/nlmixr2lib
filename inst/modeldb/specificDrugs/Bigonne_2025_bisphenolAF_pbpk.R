@@ -186,7 +186,7 @@ Bigonne_2025_bisphenolAF_pbpk <- function() {
     # =====================================================================
     km_liver_gluc <- fixed(4210); label("microsome kinetics (Karrer 2018, deposited molecule_parameters.csv), BPAF hepatic glucuronidation Km (nM)")
     vmax_liver_gluc <- fixed(5660); label("microsome kinetics (Karrer 2018, deposited molecule_parameters.csv), BPAF hepatic glucuronidation Vmax; pre-scaled per gram liver (nmol/h/g)")
-    ksi <- fixed(219000); label("microsome kinetics (Karrer 2018, deposited molecule_parameters.csv), BPAF hepatic glucuronidation substrate-inhibition constant Ksi (nM)")
+    k_substrateinh <- fixed(219000); label("microsome kinetics (Karrer 2018, deposited molecule_parameters.csv), BPAF hepatic glucuronidation substrate-inhibition constant Ksi (nM)")
 
     # =====================================================================
     # Enterohepatic circulation rate -- Table S10 (man). Fraction of hepatic
@@ -308,7 +308,7 @@ Bigonne_2025_bisphenolAF_pbpk <- function() {
     ven_breast <- q_breast * cv_breast * SEXF
 
     ur_parent <- gfr * (c_art * fu_parent)
-    r_liver_gluc <- vmax_tot * cv_liver / (km_liver_gluc + cv_liver * (1 + cv_liver / ksi))
+    r_liver_gluc <- vmax_tot * cv_liver / (km_liver_gluc + cv_liver * (1 + cv_liver / k_substrateinh))
     ven_liver_gluc <- (1 - ehcr) * q_liver * cv_liver_gluc
     biliary <- ehcr * q_liver * cv_liver_gluc
     ur_gluc_fil <- gfr * (c_blood_gluc * fu_gluc)

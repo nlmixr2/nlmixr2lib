@@ -140,7 +140,7 @@ ev_sub <- data.frame(
 s1_sub <- rxode2::rxSolve(
   mod_innate,
   events = ev_sub,
-  params = c(lc = log(c_sub), eps_bar = 0),
+  params = c(lkel_virus = log(c_sub), eps_bar = 0),
   rtol = 1e-10, atol = 1e-12,
   returnType = "data.frame"
 )
@@ -419,7 +419,7 @@ pts <- tibble::tribble(
 
 ev_pts <- tidyr::crossing(id = pts$id, time = seq(0, 20, by = 0.1)) |>
   left_join(pts, by = "id") |>
-  mutate(evid = 0L, cmt = "virus", lbeta = log(beta), lc = log(c_val))
+  mutate(evid = 0L, cmt = "virus", lbeta = log(beta), lkel_virus = log(c_val))
 
 stopifnot(!anyDuplicated(ev_pts[, c("id", "time", "evid")]))
 

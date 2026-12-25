@@ -481,7 +481,7 @@ arm, the same subjects in both arms.
 ```{r platcov}
 set.seed(20240614)
 eta_pc <- draw_etas(ui_pc, n_trial)
-tz_pc <- expit_tzero(log(2.13 / (20 - 2.13)) + 1.05 + eta_pc$etalogittzero)
+tz_pc <- expit_tzero(log(2.13 / (20 - 2.13)) + 1.05 + eta_pc$etalogitt_detection)
 platcov_arm <- function(dosed) {
   ev <- bind_rows(lapply(seq_len(n_trial), function(i) {
     dose_times <- if (dosed) tz_pc[i] + seq(0, 4.5, by = 0.5) else numeric(0)

@@ -198,22 +198,22 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     ldelta <- log(1.64431)
     label("Productively infected cell loss rate delta (1/day)") # Table S4: delta = 1.6443 /day (log-normal)
 
-    lm <- log(19.0863)
+    lm_adapt <- log(19.0863)
     label("Added infected-cell clearance from acquired immunity m (1/day)") # Table S4: m = 19.086 /day (log-normal)
 
     ltau <- log(8.33893)
     label("Onset of acquired immunity relative to symptom onset tau (day)") # Table S4: tau = 8.3389 days (log-normal)
 
-    logittzero <- -3.10604
+    logitt_symptom_onset <- -3.10604
     label("Logit of the infection-to-symptom-onset delay tzero, bounded 0.75-20 days (unitless)") # Table S4: tzero = 1.5750 days; logit on [0.75,20] = -3.1060
 
     log10paf <- -0.78978
     label("log10 potency adjustment factor paf = in vivo EC50 / in vitro EC50 (unitless)") # Table S4: log10paf (log10prf) = -0.7898; paf = 0.162
 
     # --- Viral-dynamics constants held fixed (Supplemental Table 4; Methods)
-    lk <- fixed(log(4))
+    lktr_eclipse <- fixed(log(4))
     label("Eclipse-to-productive transition rate k (1/day)") # Table S4: 1/k = 1/4 day, k = 4 /day (Ke et al.)
-    lc <- fixed(log(15))
+    lkel_virus <- fixed(log(15))
     label("Virion clearance rate c = gamma (1/day)") # Table S4: gamma = 15 /day (Goyal et al.)
     vzero <- fixed(97)
     label("Initial viral inoculum at infection (copies/mL)") # Table S4: V0 = 97 copies/mL (fixed)
@@ -252,8 +252,8 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     # (SD of the random effects). log10pi, log10phi and delta are a correlated
     # block; tau and log10rho are a correlated pair; the rest are diagonal.
     etalog10beta ~ 0.000647704 # Table S4: omega_log10beta 0.02545; 0.02545^2
-    etalm ~ 0.297494 # Table S4: omega_m 0.54543 (log scale); 0.54543^2
-    etalogittzero ~ 0.227018 # Table S4: omega_tzero 0.47646 (logit scale); 0.47646^2
+    etalm_adapt ~ 0.297494 # Table S4: omega_m 0.54543 (log scale); 0.54543^2
+    etalogitt_symptom_onset ~ 0.227018 # Table S4: omega_tzero 0.47646 (logit scale); 0.47646^2
     etalog10paf ~ 0.288184 # Table S4: omega_log10paf 0.53683; 0.53683^2
 
     # Correlated block {log10pi, log10phi, delta}: variances from omegas
@@ -288,13 +288,13 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     rho <- 10^(log10rho + etalog10rho)
     phi <- 10^(log10phi + etalog10phi)
     delta <- exp(ldelta + etaldelta)
-    m <- exp(lm + etalm)
+    m_adapt <- exp(lm_adapt + etalm_adapt)
     tau <- exp(ltau + etaltau)
     # tzero logit-normal, bounded to (0.75, 20) days (deposit sampling bounds)
-    tzero <- 0.75 + (20 - 0.75) * expit(logittzero + etalogittzero)
+    t_symptom_onset <- 0.75 + (20 - 0.75) * expit(logitt_symptom_onset + etalogitt_symptom_onset)
     paf <- 10^(log10paf + etalog10paf)
-    k <- exp(lk)
-    c <- exp(lc)
+    ktr_eclipse <- exp(lktr_eclipse)
+    kel_virus <- exp(lkel_virus)
 
     # Molnupiravir PK (no IIV)
     ka <- exp(lka)
@@ -316,7 +316,7 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
 
     # Acquired immunity activates tau days after symptom onset (symptom onset
     # is tzero days after infection, which is model time t = 0)
-    m_ai <- m * (t > (tzero + tau))
+    m_ai <- m_adapt * (t > (t_symptom_onset + tau))
 
     # Virion production is switched off once fewer than one productively
     # infected cell remains (deposit I >= 1 guard; load-bearing - prevents
@@ -331,17 +331,17 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     # Viral dynamics (Equations 1A-1D with the Equation 4 production split)
     d/dt(target) <- -beta * target * virus - phi * infected * target + rho * refractory
     d/dt(refractory) <- phi * infected * target - rho * refractory
-    d/dt(eclipse) <- beta * target * virus - k * eclipse
-    d/dt(infected) <- k * eclipse - delta * infected - m_ai * infected
-    d/dt(virus) <- prodon * (1 - eps) * pit * infected - c * virus
-    d/dt(virus_mut) <- prodon * eps * pit * infected - c * virus_mut
+    d/dt(eclipse) <- beta * target * virus - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected - m_ai * infected
+    d/dt(virus) <- prodon * (1 - eps) * pit * infected - kel_virus * virus
+    d/dt(virus_mut) <- prodon * eps * pit * infected - kel_virus * virus_mut
 
     # Initial conditions at infection (t = 0): susceptible pool and inoculum
     target(0) <- t0
     virus(0) <- vzero
 
     # Days since symptom onset, for plotting against trial time
-    tsymptom <- t - tzero
+    tsymptom <- t - t_symptom_onset
 
     # Outputs. The 1e-10 floors keep the logs finite once the virus clears.
     Cc <- conc

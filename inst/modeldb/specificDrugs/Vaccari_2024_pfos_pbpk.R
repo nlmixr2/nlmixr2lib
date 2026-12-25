@@ -57,21 +57,21 @@ Vaccari_2024_pfos_pbpk <- function() {
     "rest"
   )
   paper_specific_parameters <- c(
-    "ca0_plasma",
-    "cg0",
-    "ck0",
-    "cl0",
-    "cr0",
+    "c0_gut",
+    "c0_kidney",
+    "c0_liver",
+    "c0_plasma_free",
+    "c0_rest",
     "drinkconc_tap1",
     "drinkconc_tap2",
     "drinkconc_well",
-    "drinkrate",
+    "dur_intake",
     "fil_frac",
-    "htc",
+    "hct",
     "n_menst",
     "oraldose",
     "t2017",
-    "tinput"
+    "water_intake"
   )
 
   compartmentData <- list(
@@ -181,7 +181,7 @@ Vaccari_2024_pfos_pbpk <- function() {
     fvol_filtrate <- fixed(0.0004); label("Filtrate volume, fraction of body weight (fraction)")        # VfilC = 0.0004
     fvol_gut     <- fixed(0.0171) ; label("Gut volume, fraction of body weight (fraction)")             # VGC = 0.0171
     fvol_plasma  <- fixed(0.0428) ; label("Plasma volume, fraction of body weight (fraction)")          # VPlasC = 0.0428 (58% of blood)
-    htc        <- fixed(0.44)   ; label("Haematocrit (fraction)")                                     # Htc = 0.44
+    hct        <- fixed(0.44)   ; label("Haematocrit (fraction)")                                     # Htc = 0.44
     f_perfused <- fixed(0.84)   ; label("Fraction of body weight available as perfused tissue (fraction)")  # VR = 0.84*BW - ...
     v_skin     <- fixed(0.0005) ; label("Skin volume (L)")                                            # VSk = Skinarea*Skinthickness/1000 = 5*0.1/1000
 
@@ -201,7 +201,7 @@ Vaccari_2024_pfos_pbpk <- function() {
     fu         <- fixed(0.03)  ; label("Free fraction of PFOS in plasma (unitless)")                  # Free = 0.03 (ML2 value)
     tm_per_kg  <- fixed(3270)  ; label("Maximum renal reabsorption rate (ug/h/kg^0.75)")              # Tmc = 3270 (ML2 PFOS)
     km         <- fixed(23.0)  ; label("Renal reabsorption affinity constant (ug/L)")                 # Kt = 23.0
-    kurine_per_kg <- fixed(0.001) ; label("Urinary elimination rate constant (1/h/kg^-0.25)")         # kurinec = 0.001 (Harada et al. 2005)
+    kurine_scaled <- fixed(0.001) ; label("Urinary elimination rate constant (1/h/kg^-0.25)")         # kurinec = 0.001 (Harada et al. 2005)
 
     # --- Menstruation ('ML29' modification; main text Eq. 1) ------------
     # Plasma loss term -N*CA*QCP for women, tuned to lower the predicted
@@ -218,9 +218,9 @@ Vaccari_2024_pfos_pbpk <- function() {
     drinkconc_well <- fixed(0.037) ; label("PFOS concentration in private-well water (ug/L)")         # Drinkconcpozzo = 0.037
     drinkconc_tap1 <- fixed(0.012) ; label("PFOS concentration in tap water before 2017 (ug/L)")      # Drinkconcrete = 0.012
     drinkconc_tap2 <- fixed(0.007) ; label("PFOS concentration in tap water from 2017 (ug/L)")        # Drinkconcretedal2017 = 0.007
-    drinkrate     <- fixed(0.5)    ; label("Drinking-water intake rate (L/day)")                      # Drinkrate = 1.50/3
-    tinput        <- fixed(24)     ; label("Duration of the daily intake (h)")                        # Tinput = 24
-    tchng         <- fixed(99482)  ; label("Time at which private-well exposure ends (h)")            # tchng = 99482
+    water_intake     <- fixed(0.5)    ; label("Drinking-water intake rate (L/day)")                      # Drinkrate = 1.50/3
+    dur_intake        <- fixed(24)     ; label("Duration of the daily intake (h)")                        # Tinput = 24
+    t_exposure_end         <- fixed(99482)  ; label("Time at which private-well exposure ends (h)")            # tchng = 99482
     t2017         <- fixed(131018) ; label("Time at which tap-water concentration steps down (h)")    # T3 = 131018
 
     # --- Initial conditions (deposited listing) -------------------------
@@ -229,12 +229,12 @@ Vaccari_2024_pfos_pbpk <- function() {
     # free-concentration basis of the listing (init APlas = ca0_plasma*VPlas,
     # where APlas holds the free amount). They do not set the sampling-time
     # prediction, which is governed by the exposure.
-    ca0_plasma <- fixed(2.3) ; label("Initial plasma free-concentration anchor (ug/L)")               # init APlas = 2.3*VPlas
-    cg0        <- fixed(1.3) ; label("Initial gut concentration (ug/L)")                              # init AG = 1.3*VG
-    cl0        <- fixed(6.1) ; label("Initial liver concentration (ug/L)")                            # init AL = 6.1*VL
-    cf0        <- fixed(0.8) ; label("Initial fat concentration (ug/L)")                              # init AF = 0.8*VF
-    ck0        <- fixed(3.5) ; label("Initial kidney concentration (ug/L)")                           # init AK = 3.5*VK
-    cr0        <- fixed(0.5) ; label("Initial rest-of-body concentration (ug/L)")                     # init AR = 0.5*VR
+    c0_plasma_free <- fixed(2.3) ; label("Initial plasma free-concentration anchor (ug/L)")               # init APlas = 2.3*VPlas
+    c0_gut        <- fixed(1.3) ; label("Initial gut concentration (ug/L)")                              # init AG = 1.3*VG
+    c0_liver        <- fixed(6.1) ; label("Initial liver concentration (ug/L)")                            # init AL = 6.1*VL
+    c0_fat        <- fixed(0.8) ; label("Initial fat concentration (ug/L)")                              # init AF = 0.8*VF
+    c0_kidney        <- fixed(3.5) ; label("Initial kidney concentration (ug/L)")                           # init AK = 3.5*VK
+    c0_rest        <- fixed(0.5) ; label("Initial rest-of-body concentration (ug/L)")                     # init AR = 0.5*VR
 
     # =====================================================================
     # No IIV and no residual error: the parameters are literature constants
@@ -261,7 +261,7 @@ Vaccari_2024_pfos_pbpk <- function() {
 
     # --- Scaled flows (L/h) and volumes (L) -----------------------------
     qc  <- qcc * WT^0.75          # cardiac output
-    qcp <- qc * (1 - htc)         # plasma flow
+    qcp <- qc * (1 - hct)         # plasma flow
     ql  <- fq_liver  * qcp
     qf  <- fq_fat    * qcp
     qk  <- fq_kidney * qcp
@@ -280,15 +280,15 @@ Vaccari_2024_pfos_pbpk <- function() {
                   v_gut - v_plasma - v_skin
 
     tm     <- tm_per_kg * WT^0.75          # maximum reabsorption (ug/h)
-    kurine <- kurine_per_kg * WT^(-0.25)   # urinary rate constant (1/h)
+    kurine <- kurine_scaled * WT^(-0.25)   # urinary rate constant (1/h)
 
     # --- Exposure forcing function (ug/h) -------------------------------
     # Tinput = 24 h makes each daily intake continuous.
-    intake_food <- oraldose / tinput
-    intake_well <- (drinkconc_well * drinkrate) / tinput
-    intake_tap1 <- (drinkconc_tap1 * drinkrate) / tinput
-    intake_tap2 <- (drinkconc_tap2 * drinkrate) / tinput
-    doseon_well <- (time < tchng)          # private-well exposure active before tchng
+    intake_food <- oraldose / dur_intake
+    intake_well <- (drinkconc_well * water_intake) / dur_intake
+    intake_tap1 <- (drinkconc_tap1 * water_intake) / dur_intake
+    intake_tap2 <- (drinkconc_tap2 * water_intake) / dur_intake
+    doseon_well <- (time < t_exposure_end)          # private-well exposure active before tchng
     doseon_2017 <- (time > t2017)          # tap-water step-down active from 2017
 
     # --- Concentrations -------------------------------------------------
@@ -343,12 +343,12 @@ Vaccari_2024_pfos_pbpk <- function() {
     # Plasma state holds the free amount (free conc * volume); tissue states
     # hold the total amount (total conc * volume). Filtrate, urine and skin
     # start empty (the dermal route is off).
-    plasma(0) <- ca0_plasma * v_plasma
-    gut(0)    <- cg0 * v_gut
-    liver(0)  <- cl0 * v_liver
-    fat(0)    <- cf0 * v_fat
-    kidney(0) <- ck0 * v_kidney
-    rest(0)   <- cr0 * v_rest
+    plasma(0) <- c0_plasma_free * v_plasma
+    gut(0)    <- c0_gut * v_gut
+    liver(0)  <- c0_liver * v_liver
+    fat(0)    <- c0_fat * v_fat
+    kidney(0) <- c0_kidney * v_kidney
+    rest(0)   <- c0_rest * v_rest
 
     # --- Outputs --------------------------------------------------------
     Cc      <- ca              # total PFOS concentration in plasma/serum (ug/L = ng/mL)

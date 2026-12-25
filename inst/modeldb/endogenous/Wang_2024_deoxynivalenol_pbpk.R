@@ -233,11 +233,11 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     label("Length of ileum (dm)") # S2, L2 = 30 {dm} (Kararli 1995)
     l3 <- fixed(18.7)
     label("Length of large intestine (dm)") # S2, L3 = 18.7 {dm} (Kararli 1995)
-    ksto <- fixed(1.99)
+    kst <- fixed(1.99)
     label("Stomach emptying rate (1/h)") # S2, ksto = 1.99 (Kimura & Higaki 2002)
-    kin1 <- fixed(2.17)
+    k_jejunum_ileum <- fixed(2.17)
     label("DON transfer rate jejunum to ileum lumen (1/h)") # S2, kin1 = 2.17 (Kimura & Higaki 2002)
-    kin2 <- fixed(0.25)
+    k_ileum_large_intestine <- fixed(0.25)
     label("DON transfer rate ileum to large-intestine lumen (1/h)") # S2, kin2 = 0.25 (Kimura & Higaki 2002)
 
     # =====================================================================
@@ -329,10 +329,10 @@ Wang_2024_deoxynivalenol_pbpk <- function() {
     # =====================================================================
     # DON PBK ODEs (S2 'Main model calculations/dynamics'). Amounts (umol).
     # =====================================================================
-    d/dt(stomach) <- -ksto * stomach
-    d/dt(jejunum_lumen) <- ksto * stomach - kin1 * jejunum_lumen - kab1 * jejunum_lumen
-    d/dt(ileum_lumen) <- kin1 * jejunum_lumen - kin2 * ileum_lumen - kab2 * ileum_lumen
-    d/dt(colon_lumen) <- kin2 * ileum_lumen - kab3 * colon_lumen
+    d/dt(stomach) <- -kst * stomach
+    d/dt(jejunum_lumen) <- kst * stomach - k_jejunum_ileum * jejunum_lumen - kab1 * jejunum_lumen
+    d/dt(ileum_lumen) <- k_jejunum_ileum * jejunum_lumen - k_ileum_large_intestine * ileum_lumen - kab2 * ileum_lumen
+    d/dt(colon_lumen) <- k_ileum_large_intestine * ileum_lumen - kab3 * colon_lumen
     d/dt(intestine) <- QI * (CB - CVIDON) + kab1 * jejunum_lumen +
       kab2 * ileum_lumen + kab3 * colon_lumen
     d/dt(liver) <- QL * CB + QI * CVIDON - (QL + QI) * CVLDON - rclear

@@ -249,7 +249,7 @@ sample_shared_mc <- function(n) {
     b_trans_bile = rlnorm_ms(n, 61.3e-4, 3.28e-4),
     b_trans_urine = rlnorm_ms(n, 1.55e-4, 0.0830e-4),
     k_organ_blood = rlnorm_ms(n, 33.0e-4, 11.3e-4),
-    f_bbb = 0.1,
+    f_bbb_return = 0.1,
     k_storage_lung = rlnorm_ms(n, 300e-4, 120e-4)
   )
 }

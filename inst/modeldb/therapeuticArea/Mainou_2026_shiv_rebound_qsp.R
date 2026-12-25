@@ -157,7 +157,7 @@ Mainou_2026_shiv_rebound_qsp <- function() {
     e_viral_rebound_log10pt0 <- -2.107
     label("Additive rebound effect on log10 pT0 (unitless)") # Table S7 model 111AC1: rebound modifier on log10pT0 = -2.107
 
-    lc <- fixed(log(3))
+    lkel_virus <- fixed(log(3))
     label("Virion clearance rate c (1/day)") # Methods: c fixed to 3/day; Table S7 model 111AC1 c = 3
 
     log10beta <- -4.946
@@ -168,7 +168,7 @@ Mainou_2026_shiv_rebound_qsp <- function() {
     ltstart <- log(3.114)
     label("Onset of exponential viral growth tstart (day)") # Table S7 model 111AC1: tstart_pop = 3.114
 
-    ld_target <- fixed(log(0.01))
+    lkdeath_target <- fixed(log(0.01))
     label("Target-cell death rate d (1/day)") # Methods: d fixed to 0.01/day (Stafford 2000)
 
     virus0 <- fixed(1)
@@ -182,7 +182,7 @@ Mainou_2026_shiv_rebound_qsp <- function() {
     etaldelta ~ 0.751689 # SD(omega_delta) = 0.867 -> 0.867^2
     etalog10pt0 ~ 0.0441 # SD(omega_log10pT0) = 0.21 -> 0.21^2
     etaltstart ~ 0.638401 # SD(omega_tstart) = 0.799 -> 0.799^2
-    etalc + etalog10beta ~ c(
+    etalkel_virus + etalog10beta ~ c(
       3.644281, # SD(omega_c) = 1.909 -> 1.909^2
       0.825550, # cov = corr 0.922 * 1.909 * 0.469
       0.219961 # SD(omega_log10beta) = 0.469 -> 0.469^2
@@ -197,10 +197,10 @@ Mainou_2026_shiv_rebound_qsp <- function() {
     # covariate effect; delta, c and tstart are log-normal.
     delta <- exp(ldelta + etaldelta)
     pt0 <- 10^(log10pt0 + e_viral_rebound_log10pt0 * VIRAL_REBOUND + etalog10pt0)
-    c <- exp(lc + etalc)
+    kel_virus <- exp(lkel_virus + etalkel_virus)
     beta <- 10^(log10beta + e_viral_rebound_log10beta * VIRAL_REBOUND + etalog10beta)
     tstart <- exp(ltstart + etaltstart)
-    d_target <- exp(ld_target)
+    kdeath_target <- exp(lkdeath_target)
 
     # Exponential growth is gated to begin at tstart (the onset of detectable
     # viral growth); before tstart the system is held at its pre-growth
@@ -214,9 +214,9 @@ Mainou_2026_shiv_rebound_qsp <- function() {
     #           d_target*(1 - target) - beta*target*virus
     #   dI/dt = beta*T*V - delta*I
     #   dV/dt = p*I - c*V, with p*T0 estimated as the composite pt0
-    d/dt(target) <- grow * (d_target * (1 - target) - beta * target * virus)
+    d/dt(target) <- grow * (kdeath_target * (1 - target) - beta * target * virus)
     d/dt(infected) <- grow * (beta * target * virus - delta * infected)
-    d/dt(virus) <- grow * (pt0 * infected - c * virus)
+    d/dt(virus) <- grow * (pt0 * infected - kel_virus * virus)
 
     target(0) <- 1
     virus(0) <- virus0

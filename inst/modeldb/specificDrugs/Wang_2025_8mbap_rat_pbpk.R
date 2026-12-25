@@ -289,24 +289,24 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     msl <- fixed(125)
     label("Rat liver S9 protein scaling factor MSL (mg/g)") # Methods & Suppl. 1: MSL = 125 mg/g liver (Houston & Galetin 2008)
 
-    vmax1c <- fixed(0.07)
+    vmax_hydroxylation <- fixed(0.07)
     label("In vitro Vmax of 8-MBaP to 3-OH-8-MBaP; per mg microsomal protein (nmol/min/mg)") # Table 1 & Suppl. 1: VMax1c = 0.07
-    km1 <- fixed(12)
+    km_hydroxylation <- fixed(12)
     label("Michaelis constant Km1 for 8-MBaP to 3-OH-8-MBaP (uM)") # Suppl. 1: Km1 = 12 uM (Table 1 reports 11.55 uM)
 
-    vmax2c <- fixed(0.43)
+    vmax_other_metabolites <- fixed(0.43)
     label("In vitro Vmax of 8-MBaP to other metabolites; per mg microsomal protein (nmol/min/mg)") # Table 1 & Suppl. 1: VMax2c = 0.43
-    km2 <- fixed(8)
+    km_other_metabolites <- fixed(8)
     label("Michaelis constant Km2 for 8-MBaP to other metabolites (uM)") # Suppl. 1: Km2 = 8 uM (Table 1 reports 8.07 uM)
 
-    vmax3c <- fixed(0.15)
+    vmax_sulfation <- fixed(0.15)
     label("In vitro Vmax of 3-OH-8-MBaP sulfation; per mg S9 protein (nmol/min/mg)") # Table 1 & Suppl. 1: VMax3c = 0.15
-    km3 <- fixed(26)
+    km_sulfation <- fixed(26)
     label("Michaelis constant Km3 for 3-OH-8-MBaP sulfation (uM)") # Suppl. 1: Km3 = 26 uM (Table 1 reports 26.07 uM)
 
-    vmax4c <- fixed(6.92)
+    vmax_glucuronidation <- fixed(6.92)
     label("In vitro Vmax of 3-OH-8-MBaP glucuronidation; per mg S9 protein (nmol/min/mg)") # Table 1 & Suppl. 1: Vmax4c = 6.92
-    km4 <- fixed(16)
+    km_glucuronidation <- fixed(16)
     label("Michaelis constant Km4 for 3-OH-8-MBaP glucuronidation (uM)") # Suppl. 1: Km4 = 16 uM (Table 1 reports 15.58 uM)
 
     # ------------------------------------------------------------------
@@ -369,10 +369,10 @@ Wang_2025_8mbap_rat_pbpk <- function() {
 
     # Scaled whole-liver Vmax (umol/h/liver; Suppl. 1 lines 206-252)
     # (nmol/min/mg) / 1000 [umol/nmol] * 60 [min/h] * (mg/g) * (L * 1000 g/L)
-    vmax1 <- vmax1c / 1000 * 60 * mpl * v_liver * 1000
-    vmax2 <- vmax2c / 1000 * 60 * mpl * v_liver * 1000
-    vmax3 <- vmax3c / 1000 * 60 * msl * v_liver * 1000
-    vmax4 <- vmax4c / 1000 * 60 * msl * v_liver * 1000
+    vmax1 <- vmax_hydroxylation / 1000 * 60 * mpl * v_liver * 1000
+    vmax2 <- vmax_other_metabolites / 1000 * 60 * mpl * v_liver * 1000
+    vmax3 <- vmax_sulfation / 1000 * 60 * msl * v_liver * 1000
+    vmax4 <- vmax_glucuronidation / 1000 * 60 * msl * v_liver * 1000
 
     fb_3oh8mbap <- 1 - fub_3oh8mbap
 
@@ -421,13 +421,13 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     # 3. Saturable hepatic metabolic fluxes (umol/h)
     # ==================================================================
     rate_met_3oh <- vmax1 * (liver / v_liver / pc_liver) /
-      (km1 + liver / v_liver / pc_liver)
+      (km_hydroxylation + liver / v_liver / pc_liver)
     rate_met_other <- vmax2 * (liver / v_liver / pc_liver) /
-      (km2 + liver / v_liver / pc_liver)
+      (km_other_metabolites + liver / v_liver / pc_liver)
     rate_sulf_3oh <- vmax3 * (liver_3oh8mbap / v_liver / pc_liver_3oh) /
-      (km3 + liver_3oh8mbap / v_liver / pc_liver_3oh)
+      (km_sulfation + liver_3oh8mbap / v_liver / pc_liver_3oh)
     rate_gluc_3oh <- vmax4 * (liver_3oh8mbap / v_liver / pc_liver_3oh) /
-      (km4 + liver_3oh8mbap / v_liver / pc_liver_3oh)
+      (km_glucuronidation + liver_3oh8mbap / v_liver / pc_liver_3oh)
 
     # ==================================================================
     # 4. Differential equations: parent 8-MBaP (umol/h)

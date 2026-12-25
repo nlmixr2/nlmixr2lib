@@ -123,7 +123,7 @@ Yarnvitayalert_2025_andrographolide_innate_qsp <- function() {
     lbeta <- log(4.48e-2)
     label("Target-cell infection rate constant beta (mL/copies/day)") # Table 3, Average row: beta = 4.48 x 10^-2 (Patients 1-4: 4.20e-4, 8.71e-3, 8.00e-2, 9.00e-2)
 
-    lc <- log(262.75)
+    lkel_virus <- log(262.75)
     label("Free-virion clearance rate constant c (1/day)") # Table 3, Average row: c = 262.75 (Patients 1-4: 700, 226, 50, 75)
 
     # =========================================================================
@@ -134,7 +134,7 @@ Yarnvitayalert_2025_andrographolide_innate_qsp <- function() {
     lsigma <- fixed(log(1.97e-6))
     label("Rate of innate-immune inhibition of target-cell infection sigma (mL/cells/day)") # Table 2 ('assumed [10]') and Table 3: sigma = 1.97 x 10^-6
 
-    lk <- fixed(log(3))
+    lktr_eclipse <- fixed(log(3))
     label("Eclipse-to-productive transition rate constant k (1/day)") # Table 2 ('assumed [6]') and Table 3: k = 3 1/day
 
     ldelta <- fixed(log(0.6))
@@ -175,9 +175,9 @@ Yarnvitayalert_2025_andrographolide_innate_qsp <- function() {
   model({
     # 1. Back-transform parameters (deterministic model, no random effects)
     beta      <- exp(lbeta)
-    c         <- exp(lc)
+    kel_virus         <- exp(lkel_virus)
     sigma     <- exp(lsigma)
-    k         <- exp(lk)
+    ktr_eclipse         <- exp(lktr_eclipse)
     delta_I2  <- exp(ldelta)
     p         <- exp(lrho)
     omega_imm <- exp(lomega_imm)
@@ -187,9 +187,9 @@ Yarnvitayalert_2025_andrographolide_innate_qsp <- function() {
 
     # 2. Model 1 ODE system (Eq. 4, nonspecific innate immune response)
     d/dt(target)   <- -beta * target * virus - sigma * target * immune
-    d/dt(eclipse)  <-  beta * target * virus - k * eclipse
-    d/dt(infected) <-  k * eclipse - delta_I2 * infected
-    d/dt(virus)    <-  (1 - eps_bar) * p * infected - c * virus
+    d/dt(eclipse)  <-  beta * target * virus - ktr_eclipse * eclipse
+    d/dt(infected) <-  ktr_eclipse * eclipse - delta_I2 * infected
+    d/dt(virus)    <-  (1 - eps_bar) * p * infected - kel_virus * virus
     d/dt(immune)   <-  g_imm * eclipse - omega_imm * immune
 
     # 3. Initial conditions (Table 2; V(0) from Figures 4B/4E/5E)
@@ -200,7 +200,7 @@ Yarnvitayalert_2025_andrographolide_innate_qsp <- function() {
     immune(0)   <- 0
 
     # 4. Derived outputs (within-host R0 from Eq. 14; viral-load observables)
-    R0               <- (1 - eps_bar) * p * beta * T0 / (c * delta_I2)
+    R0               <- (1 - eps_bar) * p * beta * T0 / (kel_virus * delta_I2)
     viral_load       <- virus
     log10_viral_load <- log10(max(virus, 0) + 1e-12)
   })

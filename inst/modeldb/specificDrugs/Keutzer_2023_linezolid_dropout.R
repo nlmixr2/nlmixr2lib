@@ -81,11 +81,11 @@ Keutzer_2023_linezolid_dropout <- function() {
   )
 
   ini({
-    ltmed <- 5.22
+    lt_median <- 5.22
     label("Mean mu of the log-normal dropout-time distribution, on the natural-log scale of time in days (unitless)")
     # Table 5 row 'mu Mean of the log-normal hazard model for dropout' = 5.22 (90% CI 4.83-5.60)
 
-    sdlogt <- 0.983
+    sd_log_time <- 0.983
     label("SD sigma of the log-normal dropout-time distribution, on the natural-log scale of time in days (unitless)")
     # Table 5 row 'sigma SD of the log-normal hazard model for dropout' = 0.983 (0.786-1.180)
 
@@ -101,8 +101,8 @@ Keutzer_2023_linezolid_dropout <- function() {
     # density; the hazard of a log-normal distribution is f / (1 - F), which
     # is used here. The 1e-6 day offset keeps log(t) finite at t = 0, where
     # the hazard is 0.
-    zt <- (log(t + 1e-6) - ltmed) / sdlogt
-    dens_lnorm <- exp(-0.5 * zt^2) / sqrt(2 * pi) / ((t + 1e-6) * sdlogt)
+    zt <- (log(t + 1e-6) - lt_median) / sd_log_time
+    dens_lnorm <- exp(-0.5 * zt^2) / sqrt(2 * pi) / ((t + 1e-6) * sd_log_time)
     surv_lnorm <- 1 - pnorm(zt)
     haz0 <- dens_lnorm / surv_lnorm
 

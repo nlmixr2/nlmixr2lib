@@ -128,7 +128,7 @@ Kapitanov_2021_antiIL33_qsp <- function() {
     # --- SoA geometry / drug distribution inputs (Drug Distribution
     #     Parameters; Eqs 8-10). ratio is the steady-state SoA:plasma free-drug
     #     concentration ratio; vs is the interstitial SoA (lung) volume.
-    ratio <- fixed(0.30); label("SoA:plasma free-drug concentration ratio (fraction)") # Drug Distribution Parameters: 30% standard for non-brain/non-muscle tissue
+    kpuu_site_of_action <- fixed(0.30); label("SoA:plasma free-drug concentration ratio (fraction)") # Drug Distribution Parameters: 30% standard for non-brain/non-muscle tissue
     vs <- fixed(0.3); label("Interstitial SoA (lung) volume VS (L)")             # IL-13 lung example: interstitial lung volume 0.3 L (Shah and Betts 2012)
 
     # --- Drug-target binding (Binding Parameters; Table 1). kon fixed at
@@ -176,7 +176,7 @@ Kapitanov_2021_antiIL33_qsp <- function() {
     kel <- cl / vc
     ksp <- q / vp
     ktp <- q / vp
-    kps <- ratio * (q / vp) * (vs / vc)
+    kps <- kpuu_site_of_action * (q / vp) * (vs / vc)
     kpt <- q / vc - kps
     kpsc <- kps
     kspc <- ksp

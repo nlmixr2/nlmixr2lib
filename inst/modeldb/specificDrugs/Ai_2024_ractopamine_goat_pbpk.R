@@ -86,10 +86,10 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     # `PAmu=PPmu*Qmu` etc.), so PPxx is the permeability expressed as a
     # fraction of tissue plasma flow. Optimised and FIXED.
     # ---------------------------------------------------------------------
-    lpp_mus <- fixed(log(0.02712495));  label("Muscle membrane permeability coefficient; fraction of muscle plasma flow (fraction)") # Ai 2024 Table 4 Ppmu (0.0271) / supplement `PPmu=0.02712495`
-    lpp_adi <- fixed(log(0.00537883));  label("Fat membrane permeability coefficient; fraction of fat plasma flow (fraction)")       # Ai 2024 Table 4 Ppfa (0.0054) / supplement `PPfa=0.00537883`
-    lpp_bra <- fixed(log(0.006772557)); label("Brain membrane permeability coefficient; fraction of brain plasma flow (fraction)")   # Ai 2024 Table 4 Ppbr (0.0068) / supplement `PPbr=0.006772557`
-    lpp_res <- fixed(log(0.002063587)); label("Rest-of-body membrane permeability coefficient; fraction of rest plasma flow (fraction)") # Ai 2024 Table 4 Ppre (0.0021) / supplement `PPre=0.002063587`
+    lpa_muscle <- fixed(log(0.02712495));  label("Muscle membrane permeability coefficient; fraction of muscle plasma flow (fraction)") # Ai 2024 Table 4 Ppmu (0.0271) / supplement `PPmu=0.02712495`
+    lpa_adipose <- fixed(log(0.00537883));  label("Fat membrane permeability coefficient; fraction of fat plasma flow (fraction)")       # Ai 2024 Table 4 Ppfa (0.0054) / supplement `PPfa=0.00537883`
+    lpa_brain <- fixed(log(0.006772557)); label("Brain membrane permeability coefficient; fraction of brain plasma flow (fraction)")   # Ai 2024 Table 4 Ppbr (0.0068) / supplement `PPbr=0.006772557`
+    lpa_other <- fixed(log(0.002063587)); label("Rest-of-body membrane permeability coefficient; fraction of rest plasma flow (fraction)") # Ai 2024 Table 4 Ppre (0.0021) / supplement `PPre=0.002063587`
 
     # ---------------------------------------------------------------------
     # Absorption. Gastric emptying (Kst) moves drug from the gastric
@@ -198,10 +198,10 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     kp_adipose  <- exp(lkp_adipose)
     kp_brain  <- exp(lkp_brain)
     kp_other  <- exp(lkp_other)
-    pp_mus <- exp(lpp_mus)
-    pp_adi <- exp(lpp_adi)
-    pp_bra <- exp(lpp_bra)
-    pp_res <- exp(lpp_res)
+    pa_muscle <- exp(lpa_muscle)
+    pa_adipose <- exp(lpa_adipose)
+    pa_brain <- exp(lpa_brain)
+    pa_other <- exp(lpa_other)
 
     fu     <- 1 - pbind                    # unbound fraction; supplement `pfree=1-pbind`
     f_oral <- ka / (ka + kgut)              # bioavailability; Ai 2024 Section 2.5 / supplement `F=ka/(ka+kint)`
@@ -268,10 +268,10 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     q_other    <- q_total * qc_other
 
     # Permeability-area products (L/h); supplement `PAmu=PPmu*Qmu` etc.
-    pa_muscle  <- pp_mus * q_muscle
-    pa_adipose <- pp_adi * q_adipose
-    pa_brain   <- pp_bra * q_brain
-    pa_other   <- pp_res * q_other
+    ps_muscle  <- pa_muscle * q_muscle
+    ps_adipose <- pa_adipose * q_adipose
+    ps_brain   <- pa_brain * q_brain
+    ps_other   <- pa_other * q_other
 
     # Clearances scaled to the animal (L/h); supplement `CCLhe=clhe*bw`.
     cl_hepatic <- cl_hepatic_per_kg * WT
@@ -334,25 +334,25 @@ Ai_2024_ractopamine_goat_pbpk <- function() {
     # with arterial plasma by flow and with the tissue sub-compartment
     # across the membrane; at equilibrium C_tissue = P * C_vascular.
     d/dt(vp_muscle)   <- q_muscle * (c_arterial - c_vp_muscle) +
-                         pa_muscle * c_int_muscle / kp_muscle -
-                         pa_muscle * c_vp_muscle                           # supplement `ramub=...`
-    d/dt(int_muscle)  <- -pa_muscle * c_int_muscle / kp_muscle +
-                         pa_muscle * c_vp_muscle                           # supplement `ramut=...`
+                         ps_muscle * c_int_muscle / kp_muscle -
+                         ps_muscle * c_vp_muscle                           # supplement `ramub=...`
+    d/dt(int_muscle)  <- -ps_muscle * c_int_muscle / kp_muscle +
+                         ps_muscle * c_vp_muscle                           # supplement `ramut=...`
     d/dt(vp_adipose)  <- q_adipose * (c_arterial - c_vp_adipose) +
-                         pa_adipose * c_int_adipose / kp_adipose -
-                         pa_adipose * c_vp_adipose                         # supplement `rafab=...`
-    d/dt(int_adipose) <- -pa_adipose * c_int_adipose / kp_adipose +
-                         pa_adipose * c_vp_adipose                         # supplement `rafat=...`
+                         ps_adipose * c_int_adipose / kp_adipose -
+                         ps_adipose * c_vp_adipose                         # supplement `rafab=...`
+    d/dt(int_adipose) <- -ps_adipose * c_int_adipose / kp_adipose +
+                         ps_adipose * c_vp_adipose                         # supplement `rafat=...`
     d/dt(vp_brain)    <- q_brain * (c_arterial - c_vp_brain) +
-                         pa_brain * c_int_brain / kp_brain -
-                         pa_brain * c_vp_brain                             # supplement `rabrb=...`
-    d/dt(int_brain)   <- -pa_brain * c_int_brain / kp_brain +
-                         pa_brain * c_vp_brain                             # supplement `rabrt=...`
+                         ps_brain * c_int_brain / kp_brain -
+                         ps_brain * c_vp_brain                             # supplement `rabrb=...`
+    d/dt(int_brain)   <- -ps_brain * c_int_brain / kp_brain +
+                         ps_brain * c_vp_brain                             # supplement `rabrt=...`
     d/dt(vp_other)    <- q_other * (c_arterial - c_vp_other) +
-                         pa_other * c_int_other / kp_other -
-                         pa_other * c_vp_other                             # supplement `rareb=...`
-    d/dt(int_other)   <- -pa_other * c_int_other / kp_other +
-                         pa_other * c_vp_other                             # supplement `raret=...`
+                         ps_other * c_int_other / kp_other -
+                         ps_other * c_vp_other                             # supplement `rareb=...`
+    d/dt(int_other)   <- -ps_other * c_int_other / kp_other +
+                         ps_other * c_vp_other                             # supplement `raret=...`
 
     # Lung sees the whole venous return; arterial plasma is its outflow.
     d/dt(lung)     <- q_lung * (Cc - Clung / kp_lung)                        # supplement `ralu=Qlu*(Cvp-Clu/Plu)`

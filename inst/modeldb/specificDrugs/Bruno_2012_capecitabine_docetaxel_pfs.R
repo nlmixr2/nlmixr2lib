@@ -122,7 +122,7 @@ Bruno_2012_capecitabine_docetaxel_pfs <- function() {
     e_studyno16853_tmed <- 0.216
     label("Effect of the 1/2-coded study indicator on log median PFS (unitless)")                        # Bruno 2012 Table 2: beta_4 = 0.216 (RSE 26%, 95% CI 0.107 to 0.325, P < 0.001, delta-2LL +15.09); footnote c: the estimate corresponds to study SO14999 and for study NO16853 is 0.216 x 2 = 0.432
 
-    sdlogt <- 0.799
+    sd_log_time <- 0.799
     label("Scale sigma of the log-normal PFS distribution; SD of log PFS time (unitless)")              # Bruno 2012 Table 2: sigma = 0.799 (random variability; no RSE or CI reported)
   })
   model({
@@ -148,7 +148,7 @@ Bruno_2012_capecitabine_docetaxel_pfs <- function() {
     # Progression-free (survival) function of the log-normal distribution. The
     # 1e-6 offset keeps log(t) finite at t = 0, where the expression already
     # evaluates to 1.
-    surv <- 1 - pnorm((log(t + 1e-6) - mu_logt) / sdlogt)
+    surv <- 1 - pnorm((log(t + 1e-6) - mu_logt) / sd_log_time)
 
     # Cumulative hazard, exposed for convenience when sampling event times.
     cumhaz <- -log(surv)

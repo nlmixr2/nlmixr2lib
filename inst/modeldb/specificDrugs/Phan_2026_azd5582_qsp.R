@@ -284,7 +284,7 @@ Phan_2026_azd5582_qsp <- function() {
     label("Natural reactivation rate of latently infected cells a (1/day)")  # Table B a = 0.001 [ref 9]
     dlatent <- fixed(0.004)
     label("Death rate of the latent reservoir dL (1/day)")  # Table B dL = 0.004 (= 4*a) [refs 64,100]
-    cvir <- fixed(23)
+    kel_virus <- fixed(23)
     label("Viral clearance rate c (1/day)")  # Table B c = 23 [ref 101]
     deltai <- fixed(1)
     label("Death rate of productively infected cells deltaI (1/day)")  # Table B deltaI = 1 [refs 71,102]
@@ -331,7 +331,7 @@ Phan_2026_azd5582_qsp <- function() {
     # ---- Pre-dose steady-state initial conditions (deposited code) ----
     latent(0) <- l0init
     infected(0) <- a_react * l0init / deltai
-    virus(0) <- (pprod / cvir) * (a_react * l0init / deltai)
+    virus(0) <- (pprod / kel_virus) * (a_react * l0init / deltai)
 
     # ---- AZD5582 plasma PK and EC50-saturated latency-reversal drive ----
     d/dt(central) <- -kelz * central
@@ -367,7 +367,7 @@ Phan_2026_azd5582_qsp <- function() {
 
     # ---- Naturally reactivated productively infected cells and plasma virus ----
     d/dt(infected) <- a_react * latent - deltai * infected
-    d/dt(virus) <- pprod * (infected + epsA * reactivated) - cvir * virus
+    d/dt(virus) <- pprod * (infected + epsA * reactivated) - kel_virus * virus
 
     # ---- Outputs: log10 plasma viral load and log10 CA-DNA-scaled reservoir ----
     reservoir <- latent + lstage1 + lstage2 + lstage3 + lstage4 + lstage5 +

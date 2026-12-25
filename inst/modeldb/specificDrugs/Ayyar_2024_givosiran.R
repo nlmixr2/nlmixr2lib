@@ -133,7 +133,7 @@ Ayyar_2024_givosiran <- function() {
     # All physiological values fixed; no estimation.
     # =============================================================
     lq_kidney   <- log(23.5);    label("Renal plasma flow Q_kid (L/h)")                             # Table 1, human (physiological)
-    lvk     <- log(0.296);   label("Kidney interstitial and cellular volume V_k (L)")           # Table 1, human (physiological)
+    lv_kidney     <- log(0.296);   label("Kidney interstitial and cellular volume V_k (L)")           # Table 1, human (physiological)
     lv_kidney_vascular  <- log(0.0182);  label("Kidney plasma vascular volume V_k_vas (L)")                 # Table 1, human (physiological)
     lgfr    <- log(7.20);    label("Glomerular filtration rate GFR (L/h)")                      # Table 1, human (physiological)
     lfuk    <- log(0.04);    label("Kidney free fraction f_u_k (unitless)")                     # Table 1, shared (35% RSE rat fit)
@@ -146,7 +146,7 @@ Ayyar_2024_givosiran <- function() {
     # =============================================================
     lkassl   <- log(0.00035); label("Liver binding association constant k_ass_l (1/h)")          # Table 1, shared rat/human: 0.00035 (58% RSE)
     lkdisl   <- log(0.0036);  label("Liver binding dissociation constant k_dis_l (1/h)")         # Table 1, shared rat/human: 0.0036 (29% RSE)
-    lvhep    <- log(0.69);    label("Liver hepatocyte cellular volume V_hep (L)")                # Table 1, human (allometric exponent b_vol=1.0; rat 0.00272 L)
+    lv_hepatocyte    <- log(0.69);    label("Liver hepatocyte cellular volume V_hep (L)")                # Table 1, human (allometric exponent b_vol=1.0; rat 0.00272 L)
     lfesc    <- log(0.01);    label("Escaped fraction of endosomal siRNA f_esc (unitless)")      # Table 1, fixed at 0.01 (1%); paper text p.180
     lkdege   <- log(0.007);   label("Endosomal degradation rate constant k_deg_e (1/h)")         # Table 1, human (allometric, b_deg=-0.24; rat 0.028, monkey 0.013)
     lkcle    <- log(1.32);    label("GalNAc cleavage rate from GalNAc-siRNA k_cle (1/h)")        # Table 1, shared across species: 1.32 (= k_off; Ayyar 2021)
@@ -180,7 +180,7 @@ Ayyar_2024_givosiran <- function() {
     vc      <- exp(lvc + etalvc)
     clm     <- exp(lclm)
     q_kidney    <- exp(lq_kidney)
-    vk      <- exp(lvk)
+    v_kidney      <- exp(lv_kidney)
     v_kidney_vascular   <- exp(lv_kidney_vascular)
     gfr     <- exp(lgfr)
     fuk     <- exp(lfuk)
@@ -189,7 +189,7 @@ Ayyar_2024_givosiran <- function() {
     kdisk   <- exp(lkdisk)
     kassl   <- exp(lkassl)
     kdisl   <- exp(lkdisl)
-    vhep    <- exp(lvhep)
+    v_hepatocyte    <- exp(lv_hepatocyte)
     fesc    <- exp(lfesc)
     kdege   <- exp(lkdege)
     kcle    <- exp(lkcle)
@@ -216,14 +216,14 @@ Ayyar_2024_givosiran <- function() {
     RC     <- complex / vc
     RCm    <- complex_asn1 / vc
     # Cytoplasmic and RISC concentrations live in V_hep:
-    cytoC  <- cyto / vhep
-    cytoCm <- cyto_asn1 / vhep
-    RISC   <- risc / vhep
+    cytoC  <- cyto / v_hepatocyte
+    cytoCm <- cyto_asn1 / v_hepatocyte
+    RISC   <- risc / v_hepatocyte
     # Kidney compartments:
     Ckvas   <- kidney_vas / v_kidney_vascular
     Ckvas_m <- kidney_vas_asn1 / v_kidney_vascular
-    Ck      <- kidney / vk
-    Ck_m    <- kidney_asn1 / vk
+    Ck      <- kidney / v_kidney
+    Ck_m    <- kidney_asn1 / v_kidney
 
     # 4. Receptor-binding fluxes (nmol/h) - parent and metabolite
     flux_par_bind   <- kon * Cp   * Rf  * vc

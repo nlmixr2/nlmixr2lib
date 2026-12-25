@@ -171,9 +171,9 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p0_50 <- fixed(264550.26455); label("calculated based on the number of molecules for half-maximal T cell activation (Kimac... (molecules/dm^2)")  # Ippolito Table S2 (p0_50 = 2.64550264550265e-05 molecule/micrometer^2)
     p0_c1 <- fixed(0.00054); label("Concentration of P0 in C1 (estimated by 2.7e6 proteins/um^3 in a cancer cell (Milo 20... (nmol/cell)")  # Ippolito Table S2 (P0_C1 = 5.4e-13 mole/cell)
     p0_c2 <- fixed(0.00054); label("Concentration of P0 in C2 (estimated by 2.7e6 proteins/um^3 in a cancer cell (Milo 20... (nmol/cell)")  # Ippolito Table S2 (P0_C2 = 5.4e-13 mole/cell)
-    a_syn <- fixed(3.78e-09); label("Surface area of the synapse (Jansson 2005, PMID: 16034096) (dm^2)")  # Ippolito Table S2 (A_syn = 37.8 micrometer^2)
-    a_tcell <- fixed(1.5131041193e-08); label("Surface area of the T cell calculated based on the average T cell diameter (Chapman 1... (dm^2)")  # Ippolito Table S2 (A_Tcell = 151.310411930437 micrometer^2)
-    a_cell <- fixed(9.07920276887e-08); label("Surface area of the Cancer cell calculated based on the average cancer cell diameter ... (dm^2)")  # Ippolito Table S2 (A_cell = 907.92027688745 micrometer^2)
+    a_synapse <- fixed(3.78e-09); label("Surface area of the synapse (Jansson 2005, PMID: 16034096) (dm^2)")  # Ippolito Table S2 (A_syn = 37.8 micrometer^2)
+    a_t_cell <- fixed(1.5131041193e-08); label("Surface area of the T cell calculated based on the average T cell diameter (Chapman 1... (dm^2)")  # Ippolito Table S2 (A_Tcell = 151.310411930437 micrometer^2)
+    a_cancer_cell <- fixed(9.07920276887e-08); label("Surface area of the Cancer cell calculated based on the average cancer cell diameter ... (dm^2)")  # Ippolito Table S2 (A_cell = 907.92027688745 micrometer^2)
     a_apc <- fixed(9e-08); label("Surface area of the APC (Agrawal and Linderman 1996, PMID: 8944895) (dm^2)")  # Ippolito Table S2 (A_APC = 900 micrometer^2)
     k_m1p0_tcr_on <- fixed(8.64e-06); label("Rate of TCR binding to MHC-peptide complex (Lever 2014, PMID: 25145757) (1/(day*molecules/dm^2))")  # Ippolito Table S2 (k_M1p0_TCR_on = 1 1/(second*molecule/micrometer^2))
     k_m1p0_tcr_off <- fixed(86400); label("Rate of TCR unbinding from MHC-peptide complex (Lever 2014, PMID: 25145757) (1/day)")  # Ippolito Table S2 (k_M1p0_TCR_off = 1 1/second)
@@ -315,7 +315,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     c_cd47 <- fixed(4e+12); label("CD47 expression on cancer cells (Morrissey 2020, PMID: 32768386) (molecules/dm^2)")  # Ippolito Table S2 (C_CD47 = 400 molecule/micrometer^2)
     m_pd1_total <- fixed(9640); label("PD-1 expression on macrophages estimated based on PD-1 expression on T cell (Cheng 20... (molecule)")  # Ippolito Table S2 (M_PD1_total = 9640 molecule)
     m_sirpa <- fixed(1e+12); label("SIRPa expression on macrophages (Subramanian 2006, PMID: 16291597) (molecules/dm^2)")  # Ippolito Table S2 (M_SIRPa = 100 molecule/micrometer^2)
-    a_mcell <- fixed(1.38544236023e-07); label("Surface area of the macrophage calculated based on the average macrophage diameter (K... (dm^2)")  # Ippolito Table S2 (A_Mcell = 1385.4423602331 micrometer^2)
+    a_macrophage <- fixed(1.38544236023e-07); label("Surface area of the macrophage calculated based on the average macrophage diameter (K... (dm^2)")  # Ippolito Table S2 (A_Mcell = 1385.4423602331 micrometer^2)
     il10_50_phago <- fixed(0.27); label("Half-maximal IL-10 level for phagocytosis by macrophage (Bian 2016, PMID: 27578867) (nM)")  # Ippolito Table S2 (IL10_50_phago = 270 picomolarity)
     k_mac_c <- fixed(1); label("Association coefficient for macrophage and cancer cell (Gardner 2020, PMID: 33209523) (unitless)")  # Ippolito Table S2 (K_Mac_C = 1 dimensionless)
     K_M <- fixed(0.00571428571429); label("Probody unmasking equilibrium constant (Stroh 2019, PMID: 31250966) (unitless)")  # Ippolito Table S2 (K_M = 0.00571428571428571 dimensionless)
@@ -424,9 +424,9 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_p0_50 <- p0_50
     p_P0_C1 <- p0_c1
     p_P0_C2 <- p0_c2
-    p_A_syn <- a_syn
-    p_A_Tcell <- a_tcell
-    p_A_cell <- a_cell
+    p_A_syn <- a_synapse
+    p_A_Tcell <- a_t_cell
+    p_A_cell <- a_cancer_cell
     p_A_APC <- a_apc
     p_k_M1p0_TCR_on <- k_m1p0_tcr_on
     p_k_M1p0_TCR_off <- k_m1p0_tcr_off
@@ -568,7 +568,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_C_CD47 <- c_cd47
     p_M_PD1_total <- m_pd1_total
     p_M_SIRPa <- m_sirpa
-    p_A_Mcell <- a_mcell
+    p_A_Mcell <- a_macrophage
     p_IL10_50_phago <- il10_50_phago
     p_K_Mac_C <- k_mac_c
     p_K_M <- K_M

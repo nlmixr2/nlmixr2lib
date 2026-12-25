@@ -128,7 +128,7 @@ Sheng_2024_sugemalimab_os <- function() {
 
     # survreg estimates the log of the scale; the Table 3 footnote defines the
     # scale as the standard deviation of log(OS): exp(-0.141) = 0.868.
-    lsdlogt <- -0.141; label("Log of the scale sigma of the log-normal OS distribution, the SD of log survival time (unitless)") # Table 3 study-specific: Log(scale) = -0.141, SE 0.0515
+    lsd_log_time <- -0.141; label("Log of the scale sigma of the log-normal OS distribution, the SD of log survival time (unitless)") # Table 3 study-specific: Log(scale) = -0.141, SE 0.0515
   })
   model({
     # Log-normal accelerated-failure-time model: log(T) = mu_logt + sigma * eps,
@@ -137,13 +137,13 @@ Sheng_2024_sugemalimab_os <- function() {
       e_ttg_sld_tmed * TTG_SLD +
       e_metastatic_site_count_tmed * METASTATIC_SITE_COUNT +
       e_nlr_tmed * NLR
-    sdlogt <- exp(lsdlogt)
+    sd_log_time <- exp(lsd_log_time)
 
     tmed <- exp(mu_logt)
 
     # Survival function. The 1e-6 offset keeps log(t) finite at t = 0, where
     # the expression already evaluates to 1.
-    surv <- 1 - pnorm((log(t + 1e-6) - mu_logt) / sdlogt)
+    surv <- 1 - pnorm((log(t + 1e-6) - mu_logt) / sd_log_time)
     cumhaz <- -log(surv)
   })
 }

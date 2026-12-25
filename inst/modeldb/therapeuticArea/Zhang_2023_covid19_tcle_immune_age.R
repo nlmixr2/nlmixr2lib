@@ -119,9 +119,9 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
     label("Viral load at contact V(0), log scale (copies/mL)") # Supplement S2 simulation code: tv0 = 3.19332606 '## V0 from NM'
     lrho <- fixed(log(6000))
     label("Viral production rate per productively infected cell rho (copies/cell/day)") # Table 3: rho = 6000 (fixed); Supplement S2: trho = fix(log(6000))
-    lc <- fixed(log(20))
+    lkel_virus <- fixed(log(20))
     label("Free-virus clearance rate c (1/day)") # Table 3: c = 20 (fixed); Supplement S2: tc = fix(log(20))
-    lk <- fixed(log(3))
+    lktr_eclipse <- fixed(log(3))
     label("Eclipse-to-productive transition rate k (1/day)") # Table 3: k = 3 (fixed); Supplement S2: tk = fix(log(3))
     ldf <- fixed(log(0.4))
     label("Elimination rate of the immune response dF (1/day)") # Table 3: dF = 0.4 (fixed); Supplement S2: tdF = fix(log(0.4))
@@ -155,8 +155,8 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
     theta <- exp(ltheta + etaltheta)
     V0 <- exp(lv0 + etalv0)
     rho <- exp(lrho)
-    c <- exp(lc)
-    k <- exp(lk)
+    kel_virus <- exp(lkel_virus)
+    ktr_eclipse <- exp(lktr_eclipse)
     dF <- exp(ldf)
     T0 <- exp(lt0)
 
@@ -166,9 +166,9 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
 
     # Supplement S1 M7 (TCLE + increasing viral clearance) and Eq. 3-7.
     d/dt(target) <- -beta_eff * virus * target
-    d/dt(eclipse) <- beta_eff * virus * target - k * eclipse
-    d/dt(infected) <- k * eclipse - delta * infected
-    d/dt(virus) <- rho * infected - c * virus -
+    d/dt(eclipse) <- beta_eff * virus * target - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
+    d/dt(virus) <- rho * infected - kel_virus * virus -
       phi * immune / (immune + theta) * virus -
       beta_eff * virus * target
     d/dt(immune) <- infected - dF * immune
@@ -180,7 +180,7 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
     immune(0) <- 0
 
     # Basic reproductive number with F(0) = 0 (Results 'Parameter estimation').
-    R0 <- rho * beta * T0 / (delta * (c + beta * T0))
+    R0 <- rho * beta * T0 / (delta * (kel_virus + beta * T0))
     # Fraction of target cells still uninfected (Figure 3d-f, 'Target cell ratio').
     f_target <- target / T0
 

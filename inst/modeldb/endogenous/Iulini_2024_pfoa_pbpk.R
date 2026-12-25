@@ -197,7 +197,7 @@ Iulini_2024_pfoa_pbpk <- function() {
     label("Gut volume as fraction of body weight (unitless)") # supplement, VGC
     fvol_plasma <- fixed(0.0428)
     label("Plasma volume as fraction of body weight (unitless)") # supplement, VPlasC (58% of blood)
-    htc <- fixed(0.44)
+    hct <- fixed(0.44)
     label("Hematocrit (unitless)") # supplement, Htc
     skinarea <- fixed(972)
     label("Exposed skin area for dermal route (cm^2)") # supplement, Skinarea
@@ -212,7 +212,7 @@ Iulini_2024_pfoa_pbpk <- function() {
     label("Maximum renal resorption rate, Tmc (ug/h/kg^0.75)") # Table 1, PFOA Tmc (EFSA CONTAM 2018); fitted to a ~2.7-year human half-life
     Kt <- fixed(55)
     label("Renal resorption affinity, Kt (ug/L)") # Table 1, PFOA Kt (EFSA CONTAM 2018)
-    free <- fixed(0.02)
+    fu <- fixed(0.02)
     label("Free fraction of PFOA in plasma (unitless)") # Table 1, PFOA Free (fit to monkey plasma, Loccisano et al. 2011)
     kp_liver <- fixed(2.2)
     label("Liver/plasma partition coefficient (unitless)") # Table 1, PFOA PL (Kudo et al. 2007)
@@ -226,7 +226,7 @@ Iulini_2024_pfoa_pbpk <- function() {
     label("Rest of body/plasma partition coefficient (unitless)") # Table 1, PFOA PR (Kudo et al. 2007)
     kp_gut <- fixed(0.05)
     label("Gut/plasma partition coefficient (unitless)") # Table 1, PFOA PG (Kudo et al. 2007)
-    kurinec <- fixed(0.0003)
+    kurine_scaled <- fixed(0.0003)
     label("Urinary elimination rate constant (1/h/kg^-0.25)") # Table 1, PFOA kurinec (estimated from Harada et al. 2005)
 
     # =====================================================================
@@ -237,7 +237,7 @@ Iulini_2024_pfoa_pbpk <- function() {
     label("Maternal serum PFOA concentration at delivery (ug/L)") # supplement, PFOamaternal (EFSA code default placeholder)
     pt <- fixed(0.74)
     label("Placental transfer ratio, cord/maternal serum (unitless)") # supplement, PT
-    ratio <- fixed(0.03)
+    kp_milk <- fixed(0.03)
     label("Breast-milk / maternal-serum concentration ratio (unitless)") # text + supplement, 0.03 for PFOA and PFNA
     decline <- fixed(0.077)
     label("Monthly fractional decline of PFOA in milk (1/month)") # text + supplement, 7.7%/month for PFOA and PFNA
@@ -253,13 +253,13 @@ Iulini_2024_pfoa_pbpk <- function() {
     label("Chronic dietary oral exposure after year 1 (ug/kg/day)") # text, PFOA scenario 1 = 0.187 ng/kg/day
     drinkconc <- fixed(0)
     label("Drinking-water concentration; off by default (ug/L)") # supplement, Drinkconc (0 in the opinion)
-    drinkrate <- fixed(13)
+    water_intake <- fixed(13)
     label("Drinking-water intake rate (mL/kg/day)") # supplement, Drinkrate
     dermconc <- fixed(0)
     label("Dermal exposure concentration; off by default (mg/mL)") # supplement, Dermconc (0 in the opinion)
-    tinput <- fixed(24)
+    dur_intake <- fixed(24)
     label("Duration over which the daily oral dose is delivered (h)") # supplement, Tinput (continuous dietary exposure)
-    tchng <- fixed(657000)
+    t_exposure_end <- fixed(657000)
     label("Time at which oral exposure stops (h)") # supplement, tchng (657000 h = 75 years; set lower for a washout)
   })
 
@@ -280,7 +280,7 @@ Iulini_2024_pfoa_pbpk <- function() {
 
     # ---- scaled blood (plasma) flows (L/h) ------------------------------
     QC <- qcc * BW^0.75
-    QCP <- QC * (1 - htc) # plasma flow
+    QCP <- QC * (1 - hct) # plasma flow
     QL <- fq_liver * QCP
     QF <- fq_fat * QCP
     QK <- fq_kidney * QCP
@@ -296,20 +296,20 @@ Iulini_2024_pfoa_pbpk <- function() {
 
     # ---- renal transporter capacity and urinary rate constant -----------
     Tm <- tmc * BW^0.75
-    kurine <- kurinec * BW^(-0.25)
+    kurine <- kurine_scaled * BW^(-0.25)
 
     # ---- free fractions in tissues (Free / partition) -------------------
-    FreeL <- free / kp_liver
-    FreeF <- free / kp_fat
-    FreeK <- free / kp_kidney
-    FreeSk <- free / kp_skin
-    FreeR <- free / kp_rest
-    FreeG <- free / kp_gut
+    FreeL <- fu / kp_liver
+    FreeF <- fu / kp_fat
+    FreeK <- fu / kp_kidney
+    FreeSk <- fu / kp_skin
+    FreeR <- fu / kp_rest
+    FreeG <- fu / kp_gut
 
     # ---- time-varying oral intake rate into the gut (ug/h) --------------
     # Year 1: breast milk, with the milk concentration declining each month.
     # After year 1: chronic dietary oral exposure (oralexpo).
-    milkConc0 <- pfasmaternal * ratio # initial milk concentration at birth (ug/L)
+    milkConc0 <- pfasmaternal * kp_milk # initial milk concentration at birth (ug/L)
     monthIndex <- floor(year * 12)
     intakeMilk <- milkConc0 * milkconsumption * (1 - decline)^monthIndex # ug/day
     if (year < 1) {
@@ -318,18 +318,18 @@ Iulini_2024_pfoa_pbpk <- function() {
       Oralconc <- oralexpo
     }
     Oraldose <- Oralconc * BW # ug/day
-    Drinkdose <- (drinkconc * drinkrate / 1000) * BW # ug/day
-    if (t < tchng) {
+    Drinkdose <- (drinkconc * water_intake / 1000) * BW # ug/day
+    if (t < t_exposure_end) {
       doseOn <- 1
     } else {
       doseOn <- 0
     }
-    oralInput <- Oraldose / tinput * doseOn # ug/h (continuous, Tinput = 24 h)
-    drinkInput <- Drinkdose / tinput * doseOn # ug/h
+    oralInput <- Oraldose / dur_intake * doseOn # ug/h (continuous, Tinput = 24 h)
+    drinkInput <- Drinkdose / dur_intake * doseOn # ug/h
 
     # ---- concentrations (ug/L) ------------------------------------------
     CAFree <- plasma / VPlas # free plasma concentration
-    CA <- CAFree / free # total plasma concentration (observation)
+    CA <- CAFree / fu # total plasma concentration (observation)
     CG <- gut / VG
     CL <- liver / VL
     CF <- fat / VF
@@ -362,7 +362,7 @@ Iulini_2024_pfoa_pbpk <- function() {
     CONCbirth <- pfasmaternal * pt
     VRbirth <- bwbirth * (0.84 - fvol_liver - fvol_fat - fvol_kidney - fvol_filtrate - fvol_gut - fvol_plasma) -
       (skinarea * skinthickness) / 1000
-    plasma(0) <- CONCbirth * free * fvol_plasma * bwbirth
+    plasma(0) <- CONCbirth * fu * fvol_plasma * bwbirth
     gut(0) <- CONCbirth * kp_gut * fvol_gut * bwbirth
     liver(0) <- CONCbirth * kp_liver * fvol_liver * bwbirth
     fat(0) <- CONCbirth * kp_fat * fvol_fat * bwbirth

@@ -101,7 +101,7 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     label("Baseline (pre-treatment) HCV RNA V0 (IU/mL)") # Table S6: V0 = 10^6.2 [10^6.0, 10^6.4] IU/mL
     ldelta <- log(0.44)
     label("Loss rate of infected cells delta (1/day)") # Table S6: delta = 0.44 [0.36, 0.54] 1/d
-    lc <- log(12.31)
+    lkel_virus <- log(12.31)
     label("Plasma virion clearance rate c (1/day)") # Table S6: c = 12.31 [10.43, 14.53] 1/d
     ltau <- log(0.22)
     label("Pharmacological delay tau before the drug effect starts (day)") # Table S6: tau_v = 0.22 [0.20, 0.24] days
@@ -164,7 +164,7 @@ Zitzmann_2026_bemnifosbuvir <- function() {
 
     v0 <- exp(lrbase + etalrbase)
     delta <- exp(ldelta + etaldelta)
-    c <- exp(lc)
+    kel_virus <- exp(lkel_virus)
     tau <- exp(ltau)
     alpha_r <- exp(lalpha_r)
     rho <- exp(lrho)
@@ -186,9 +186,9 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     n_ss <- rho * (alpha_r + delta) / (delta * (rho + mu + delta))
     a_r <- alpha_r * (1 - eps_alpha)
     b_rna <- rho * (1 - eps_s) + kappa * mu
-    pref <- (1 - eps_s) * c * rho / n_ss
-    term3 <- a_r / ((b_rna - gamma) * delta * (c - delta - gamma))
-    term2 <- (n_ss / rho - a_r / ((b_rna - gamma) * delta)) / (c - b_rna - delta)
+    pref <- (1 - eps_s) * kel_virus * rho / n_ss
+    term3 <- a_r / ((b_rna - gamma) * delta * (kel_virus - delta - gamma))
+    term2 <- (n_ss / rho - a_r / ((b_rna - gamma) * delta)) / (kel_virus - b_rna - delta)
     c3_vl <- pref * term3
     c2_vl <- pref * term2
     c1_vl <- 1 - c2_vl - c3_vl
@@ -196,7 +196,7 @@ Zitzmann_2026_bemnifosbuvir <- function() {
     # Viral load is V0 until the pharmacological delay has elapsed; the three
     # coefficients sum to 1, so the solution is continuous at t = tau.
     t_eff <- (t - tau) * (t > tau)
-    vl <- v0 * (c1_vl * exp(-c * t_eff) + c2_vl * exp(-(b_rna + delta) * t_eff) +
+    vl <- v0 * (c1_vl * exp(-kel_virus * t_eff) + c2_vl * exp(-(b_rna + delta) * t_eff) +
       c3_vl * exp(-(gamma + delta) * t_eff))
 
     # Eq. (3): ALT relaxes from A0 to the uninfected level s / c_A as

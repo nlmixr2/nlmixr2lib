@@ -156,7 +156,7 @@ Italia_2023_vincristine_cyclophosphamide_qsp <- function() {
     fgrow_mild <- fixed(0.905192485664634); label("Growth-rate multiplier, no to mild resistance (fraction)") # code a = alpha_01/alpha_00 = 0.028724723932730/0.031733277051719; Table 1 r1,0/r0,0 = 7.7e-3/8.5e-3
     fgrow_strong <- fixed(0.971584698330661); label("Growth-rate multiplier, mild to strong resistance (fraction)") # code b = alpha_02/alpha_01 = 0.027908502236813/0.028724723932730; Table 1 r2,0/r1,0 = 7.5e-3/7.7e-3
     lcarrycap <- fixed(log(1e10)); label("Tumour carrying capacity K (cells)") # Table 1: K = 1e10 cells; code K = 1e10
-    fmut <- fixed(1e-4); label("Mutation probability per division mu (fraction)") # Table 1: mu = 1e-4; code mu = 1e-4
+    f_mutation <- fixed(1e-4); label("Mutation probability per division mu (fraction)") # Table 1: mu = 1e-4; code mu = 1e-4
 
     # ---- Vincristine kill m1(c) = m1,0 * c / (1 + alpha1 * c^beta1), c in
     # ng/mL. Values from Simulation.m; Table 1 prints these divided by
@@ -259,28 +259,28 @@ Italia_2023_vincristine_cyclophosphamide_qsp <- function() {
     gr_v1_c2 <- r_v1_c2 * cells_v1_c2
     gr_v2_c2 <- r_v2_c2 * cells_v2_c2
 
-    d/dt(cells_v0_c0) <- crowd * (gr_v0_c0 * (1 - 2 * fmut) + fmut * (gr_v1_c0 + gr_v0_c1)) -
+    d/dt(cells_v0_c0) <- crowd * (gr_v0_c0 * (1 - 2 * f_mutation) + f_mutation * (gr_v1_c0 + gr_v0_c1)) -
       (kv0 + kc0) * cells_v0_c0 / rd
-    d/dt(cells_v1_c0) <- crowd * (gr_v1_c0 * (1 - 3 * fmut) + fmut * (gr_v0_c0 + gr_v2_c0 + gr_v1_c1)) -
+    d/dt(cells_v1_c0) <- crowd * (gr_v1_c0 * (1 - 3 * f_mutation) + f_mutation * (gr_v0_c0 + gr_v2_c0 + gr_v1_c1)) -
       (kv1 + kc0) * cells_v1_c0 / rd
-    d/dt(cells_v2_c0) <- crowd * (gr_v2_c0 * (1 - 2 * fmut) + fmut * (gr_v1_c0 + gr_v2_c1)) -
+    d/dt(cells_v2_c0) <- crowd * (gr_v2_c0 * (1 - 2 * f_mutation) + f_mutation * (gr_v1_c0 + gr_v2_c1)) -
       (kv2 + kc0) * cells_v2_c0 / rd
-    d/dt(cells_v0_c1) <- crowd * (gr_v0_c1 * (1 - 3 * fmut) + fmut * (gr_v0_c0 + gr_v0_c2 + gr_v1_c1)) -
+    d/dt(cells_v0_c1) <- crowd * (gr_v0_c1 * (1 - 3 * f_mutation) + f_mutation * (gr_v0_c0 + gr_v0_c2 + gr_v1_c1)) -
       (kv0 + kc1) * cells_v0_c1 / rd
-    d/dt(cells_v1_c1) <- crowd * (gr_v1_c1 * (1 - 4 * fmut) + fmut * (gr_v1_c0 + gr_v0_c1 + gr_v2_c1 + gr_v1_c2)) -
+    d/dt(cells_v1_c1) <- crowd * (gr_v1_c1 * (1 - 4 * f_mutation) + f_mutation * (gr_v1_c0 + gr_v0_c1 + gr_v2_c1 + gr_v1_c2)) -
       (kv1 + kc1) * cells_v1_c1 / rd
     # As run in the authors' code, which produced the published results: the
     # mutation inflow from n2,0 enters as r2,0 * n2,1 instead of paper Eq. 1's
     # r2,0 * n2,0 (code 'dot N12' line), so n2,1 is fed only through n1,1 and
     # n2,2. With the Eq. 1 form n2,1 is selected under VCR and the final sizes
     # of VCR-resistant tumours move by up to about 2-fold (see the vignette).
-    d/dt(cells_v2_c1) <- crowd * (gr_v2_c1 * (1 - 3 * fmut) + fmut * (r_v2_c0 * cells_v2_c1 + gr_v1_c1 + gr_v2_c2)) -
+    d/dt(cells_v2_c1) <- crowd * (gr_v2_c1 * (1 - 3 * f_mutation) + f_mutation * (r_v2_c0 * cells_v2_c1 + gr_v1_c1 + gr_v2_c2)) -
       (kv2 + kc1) * cells_v2_c1 / rd
-    d/dt(cells_v0_c2) <- crowd * (gr_v0_c2 * (1 - 2 * fmut) + fmut * (gr_v0_c1 + gr_v1_c2)) -
+    d/dt(cells_v0_c2) <- crowd * (gr_v0_c2 * (1 - 2 * f_mutation) + f_mutation * (gr_v0_c1 + gr_v1_c2)) -
       (kv0 + kc2) * cells_v0_c2 / rd
-    d/dt(cells_v1_c2) <- crowd * (gr_v1_c2 * (1 - 3 * fmut) + fmut * (gr_v0_c2 + gr_v2_c2 + gr_v1_c1)) -
+    d/dt(cells_v1_c2) <- crowd * (gr_v1_c2 * (1 - 3 * f_mutation) + f_mutation * (gr_v0_c2 + gr_v2_c2 + gr_v1_c1)) -
       (kv1 + kc2) * cells_v1_c2 / rd
-    d/dt(cells_v2_c2) <- crowd * (gr_v2_c2 * (1 - 2 * fmut) + fmut * (gr_v1_c2 + gr_v2_c1)) -
+    d/dt(cells_v2_c2) <- crowd * (gr_v2_c2 * (1 - 2 * f_mutation) + f_mutation * (gr_v1_c2 + gr_v2_c1)) -
       (kv2 + kc2) * cells_v2_c2 / rd
 
     # Adaptation memory (days): rises at 1 day/day while the summed drug

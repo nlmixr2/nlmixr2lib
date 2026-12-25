@@ -130,7 +130,7 @@ vac <- summary_typ[summary_typ$vaccinated == 1L, ]
 
 # Discussion: the observed and simulated median Vi/Vni ratios were about
 # 0.000021 and 0.000043; at quasi-steady state the ratio is c/kia.
-ck <- exp(mod()$theta[["lc"]]) / exp(mod()$theta[["lkia"]])
+ck <- exp(mod()$theta[["lkel_virus"]]) / exp(mod()$theta[["lkia"]])
 stopifnot(
   # Vi/Vni ratio matches the paper's simulated ~4.3e-5 and the c/kia identity;
   # had kia been the Table's 0.0932 rather than 0.0932e6 the ratio would be ~42.

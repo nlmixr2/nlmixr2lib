@@ -272,15 +272,15 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     # =====================================================================
     bpr_gcdca <- fixed(0.55)
     label("GCDCA blood:plasma ratio; 1 - Hct, assumption (unitless)") # Suppl. II, RGCDCA; Table 1
-    pfnum <- fixed(0.05)
+    kp_fat_numerator <- fixed(0.05)
     label("GCDCA fat:plasma partition numerator (unitless)") # Suppl. II, PF = 0.05 / RGCDCA
-    plnum <- fixed(0.09)
+    kp_liver_numerator <- fixed(0.09)
     label("GCDCA liver:plasma partition numerator (unitless)") # Suppl. II, PL = 0.09 / RGCDCA
-    prnum <- fixed(0.125)
+    kp_rapidly_perfused_numerator <- fixed(0.125)
     label("GCDCA rapidly perfused:plasma partition numerator (unitless)") # Suppl. II, PR = 0.125 / RGCDCA
-    psnum <- fixed(0.19)
+    kp_slowly_perfused_numerator <- fixed(0.19)
     label("GCDCA slowly perfused:plasma partition numerator (unitless)") # Suppl. II, PS = 0.19 / RGCDCA
-    pgnum <- fixed(0.16)
+    kp_gut_numerator <- fixed(0.16)
     label("GCDCA gut:plasma partition numerator (unitless)") # Suppl. II, PG = 0.16 / RGCDCA
 
     # =====================================================================
@@ -407,11 +407,11 @@ deBruijn_2022_bileacid_bosentan_pbpk <- function() {
     # =====================================================================
     # Partition coefficients (numerator / blood:plasma ratio).
     # =====================================================================
-    PF <- pfnum / bpr_gcdca
-    PL <- plnum / bpr_gcdca
-    PR <- prnum / bpr_gcdca
-    PS <- psnum / bpr_gcdca
-    PG <- pgnum / bpr_gcdca
+    PF <- kp_fat_numerator / bpr_gcdca
+    PL <- kp_liver_numerator / bpr_gcdca
+    PR <- kp_rapidly_perfused_numerator / bpr_gcdca
+    PS <- kp_slowly_perfused_numerator / bpr_gcdca
+    PG <- kp_gut_numerator / bpr_gcdca
 
     PFbos <- kp_fat_numerator_bos / bpr_bos
     PLbos <- kp_liver_numerator_bos / bpr_bos

@@ -119,7 +119,7 @@ Maya_2023_hdv_mouse <- function() {
     label("Binding on-rate of free virus to non-specific cells kon (1/h)") # Table 3: kon = 0.05 1/hour (SE 0.01)
     lkoff <- log(0.11)
     label("Dissociation off-rate of bound virus koff (1/h)") # Table 3: koff = 0.11 1/hour (SE 0.02)
-    lc <- log(1.18)
+    lkel_virus <- log(1.18)
     label("Clearance rate of free virus from circulation c (1/h)") # Table 3: c = 1.18 1/hour (SE 0.11); t1/2 = 35 min
     lkl <- log(0.07)
     label("Loss-after-binding rate kl in hNTCP mice (1/h)") # Table 3: kl = 0.07 1/hour (SE 0.04), hNTCP only; kl = 0 for NRG
@@ -135,7 +135,7 @@ Maya_2023_hdv_mouse <- function() {
     etalrbase_virus ~ 0.01908684 # Table 3: omega(Vf0) = 0.06 log10 units -> (log(10)*0.06)^2
     etalkon ~ 0.9801 # Table 3: omega(kon) = 0.99 -> 0.99^2
     etalkoff ~ 0.0529 # Table 3: omega(koff) = 0.23 -> 0.23^2
-    etalc ~ 0.1936 # Table 3: omega(c) = 0.44 -> 0.44^2
+    etalkel_virus ~ 0.1936 # Table 3: omega(c) = 0.44 -> 0.44^2
     etalkl ~ 0.0049 # Table 3: omega(kl) = 0.07 -> 0.07^2 (hNTCP only)
 
     # ========================================================================
@@ -154,7 +154,7 @@ Maya_2023_hdv_mouse <- function() {
     v0 <- exp(lrbase_virus + etalrbase_virus)
     kon <- exp(lkon + etalkon)
     koff <- exp(lkoff + etalkoff)
-    c <- exp(lc + etalc)
+    kel_virus <- exp(lkel_virus + etalkel_virus)
     # Loss-after-binding is present only in hNTCP transgenic mice; the covariate
     # gate makes kl exactly 0 for non-transgenic NRG mice.
     kl <- STRAIN_HNTCP_TG * exp(lkl + etalkl)
@@ -164,7 +164,7 @@ Maya_2023_hdv_mouse <- function() {
     #   dVb/dt = kon*Vf - (koff + kl)*Vb
     # The inoculation source term R(t) is supplied as bolus dosing events into
     # the 'virus' compartment (see f(virus) below).
-    d/dt(virus) <- koff * virus_bound - (kon + c) * virus
+    d/dt(virus) <- koff * virus_bound - (kon + kel_virus) * virus
     d/dt(virus_bound) <- kon * virus - (koff + kl) * virus_bound
 
     # Each inoculation deposits the baseline load V0 (= estimated Vf(0)); a unit

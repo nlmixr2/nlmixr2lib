@@ -129,7 +129,7 @@ Bruno_2012_capecitabine_docetaxel_os <- function() {
     e_studyno16853_tmed <- 0.131
     label("Effect of the 1/2-coded study indicator on log median OS (unitless)")                         # Bruno 2012 Table 1: beta_5 = 0.131 (RSE 44%, 95% CI 0.017 to 0.245, P = 0.0239, delta-2LL +5.16); footnote c: the estimate corresponds to study SO14999 and for study NO16853 is 0.131 x 2 = 0.262
 
-    sdlogt <- 0.773
+    sd_log_time <- 0.773
     label("Scale sigma of the log-normal survival distribution (SD of log survival time) (unitless)")    # Bruno 2012 Table 1: sigma = 0.773 (random variability; no RSE or CI reported)
   })
   model({
@@ -156,7 +156,7 @@ Bruno_2012_capecitabine_docetaxel_os <- function() {
 
     # Survival function of the log-normal distribution. The 1e-6 offset keeps
     # log(t) finite at t = 0, where the expression already evaluates to 1.
-    surv <- 1 - pnorm((log(t + 1e-6) - mu_logt) / sdlogt)
+    surv <- 1 - pnorm((log(t + 1e-6) - mu_logt) / sd_log_time)
 
     # Cumulative hazard, exposed for convenience when sampling event times.
     cumhaz <- -log(surv)

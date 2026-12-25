@@ -215,10 +215,10 @@ the Table 2 values.
 
 ```{r theorem1}
 feff0 <- with(as.list(th), {
-  num <- lambda_t * k_t * (delta_burst * n_burst * beta_t + cl_virus * omega_c2c) -
-    cl_virus * delta_t * (delta_burst + delta_t) * (delta_c2c + k_t)
-  den <- k_t * (lambda_t * (delta_burst * n_burst * beta_t + cl_virus * omega_c2c) -
-    cl_virus * delta_t * (delta_burst + delta_t))
+  num <- lambda_t * k_t * (delta_burst * n_burst * beta_t + kel_virus * omega_c2c) -
+    kel_virus * delta_t * (delta_burst + delta_t) * (delta_c2c + k_t)
+  den <- k_t * (lambda_t * (delta_burst * n_burst * beta_t + kel_virus * omega_c2c) -
+    kel_virus * delta_t * (delta_burst + delta_t))
   num / den
 })
 feff0
@@ -285,7 +285,7 @@ jac_r <- function(uk, uw, feff, sk, sw, p) {
         -(df + delta_t), 0, 0, kinf * h0,
         0, -(dc + delta_c2c), winf * h0, 0,
         df, dc, -(delta_burst + delta_t), 0,
-        0, 0, n_burst * delta_burst, -cl_virus
+        0, 0, n_burst * delta_burst, -kel_virus
       ),
       4,
       byrow = TRUE
@@ -304,7 +304,7 @@ eq33 <- function(uk, uw, feff, sk, sw, r, p) {
     H0 <- lambda_t / delta_t
     d <- delta_burst
     N <- n_burst
-    ct <- cl_virus + r
+    ct <- kel_virus + r
     mt <- delta_t + r
     mct <- delta_c2c + r
     Cf <- H0 * (d * N * K * (mct + Dc) + ct * Dc * W) - ct * (d + mt) * (mct + Dc)

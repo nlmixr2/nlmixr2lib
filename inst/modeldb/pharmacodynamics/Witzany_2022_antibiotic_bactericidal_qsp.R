@@ -196,8 +196,8 @@ Witzany_2022_antibiotic_bactericidal_qsp <- function() {
     h_mut <- fixed(230); label("Fold mutation-rate increase for hyper-mutators, h_mu (unitless)") # Table S2: h_mu = 230; main.R: h_p = 230
 
     # ---- Persistence switching parameters (Table S2; main.R) ----
-    s_f <- fixed(1.2e-6); label("Forward switching rate into persister state for N and M, sF (1/h)") # Table S2: sF = 1.2 x 10^-6 h^-1; main.R: s_F = 1.2e-6
-    s_b <- fixed(0.1); label("Back-switching rate from persister to growing state for N and M, sB (1/h)") # Table S2: sB = 0.1 h^-1; main.R: s_B = 0.1
+    k_growing_persister <- fixed(1.2e-6); label("Forward switching rate into persister state for N and M, sF (1/h)") # Table S2: sF = 1.2 x 10^-6 h^-1; main.R: s_F = 1.2e-6
+    k_persister_growing <- fixed(0.1); label("Back-switching rate from persister to growing state for N and M, sB (1/h)") # Table S2: sB = 0.1 h^-1; main.R: s_B = 0.1
     h_f <- fixed(833.3333); label("Fold increase in forward switching rate for high-persisters, hF (unitless)") # main.R: h_F = 833.3333 (Table S2 rounded to 833.3)
     h_b <- fixed(1e-3); label("Fold decrease in back-switching rate for high-persisters, hB (unitless)") # Table S2: hB = 10^-3; main.R: h_B = 1e-3
   })
@@ -214,14 +214,14 @@ Witzany_2022_antibiotic_bactericidal_qsp <- function() {
     # Derived hyper-mutator mutation rates and high-persister switching rates
     mu_hm_res <- h_mut * mu_res
     mu_hm_hp <- h_mut * mu_hp
-    s_f_hp <- h_f * s_f
-    s_b_hp <- h_b * s_b
+    s_f_hp <- h_f * k_growing_persister
+    s_b_hp <- h_b * k_persister_growing
 
     # Equilibrium initial wildtype growing (N) and persister (Np) subpopulations
     # per calculate_y() in mutator_persister_evolution_main.R (yields Np(0) ~= 571 CFU
     # for B0 = 10^9 CFU, matching Main text p. 5 '~5 x 10^2 CFU'; see vignette notes).
-    lambda_init <- psi_max - s_f - s_b + sqrt((-psi_max + s_f + s_b)^2 + 4 * psi_max * s_b)
-    v_ratio <- (lambda_init + s_b) / s_f
+    lambda_init <- psi_max - k_growing_persister - k_persister_growing + sqrt((-psi_max + k_growing_persister + k_persister_growing)^2 + 4 * psi_max * k_persister_growing)
+    v_ratio <- (lambda_init + k_persister_growing) / k_growing_persister
     np0 <- b0 / (1 + v_ratio)
     n0 <- b0 - np0
 
@@ -253,8 +253,8 @@ Witzany_2022_antibiotic_bactericidal_qsp <- function() {
     # Wildtype susceptible growing (N, Eq. S1) and persister (Np, Eq. S2)
     d/dt(bact_wt) <- (psi_max * (1 - mu_res - mu_hm - mu_hp) - kdeath - e_n -
       (1 - mu_res - mu_hm - mu_hp) * psi_max * cap_frac) * bact_wt -
-      s_f * bact_wt + s_b * bact_wt_persister
-    d/dt(bact_wt_persister) <- s_f * bact_wt - s_b * bact_wt_persister
+      k_growing_persister * bact_wt + k_persister_growing * bact_wt_persister
+    d/dt(bact_wt_persister) <- k_growing_persister * bact_wt - k_persister_growing * bact_wt_persister
 
     # Resistant wildtype (NR, Eq. S3)
     d/dt(bact_wt_res) <- mu_res * psi_max * bact_wt +
@@ -275,8 +275,8 @@ Witzany_2022_antibiotic_bactericidal_qsp <- function() {
     d/dt(bact_hm) <- mu_hm * psi_max * bact_wt +
       (psi_max_m * (1 - mu_hm_res - mu_hm_hp) - kdeath - e_m -
       (1 - mu_hm_res - mu_hm_hp) * psi_max_m * cap_frac) * bact_hm -
-      s_f * bact_hm + s_b * bact_hm_persister
-    d/dt(bact_hm_persister) <- s_f * bact_hm - s_b * bact_hm_persister
+      k_growing_persister * bact_hm + k_persister_growing * bact_hm_persister
+    d/dt(bact_hm_persister) <- k_growing_persister * bact_hm - k_persister_growing * bact_hm_persister
 
     # Resistant hyper-mutator (MR, Eq. S9)
     d/dt(bact_hm_res) <- mu_hm_res * psi_max_m * bact_hm +

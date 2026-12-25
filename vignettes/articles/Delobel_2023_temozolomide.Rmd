@@ -89,8 +89,8 @@ table1 <- data.frame(
   rho2 = c(5.54, 1.98, 4.35, 10.2, 1.796, 7.25, 1.73) * 1e-3,
   tau = c(5.82, 2.09, 2.89, 8.9, 1.69, 9.64, 2.57) * 1e-3,
   psi = c(9.79, 2.9, 5.33, 3.96, 1.9, 3.9, 3.5) * 1e-1,
-  alpha1 = c(5.13, 2.2, 3.5, 4.98, 2.55, 2.68, 3.88) * 1e-1,
-  alpha2 = c(8.9, 4, 6, 9.9, 5.3, 7.5, 7.2) * 1e-2
+  k_sensitive_persister = c(5.13, 2.2, 3.5, 4.98, 2.55, 2.68, 3.88) * 1e-1,
+  k_persister_resistant = c(8.9, 4, 6, 9.9, 5.3, 7.5, 7.2) * 1e-2
 )
 kable(table1, digits = 6, caption = "Table 1 of Delobel 2023 (rates in 1/day).")
 ```
@@ -176,7 +176,7 @@ patient_params <- table1 |>
   left_join(first_vol, by = "patient") |>
   transmute(
     id = patient, lrbase = log(v0), lrho1 = log(rho1), lrho2 = log(rho2),
-    ltau = log(tau), lpsi = log(psi), lalpha1 = log(alpha1), lalpha2 = log(alpha2)
+    ltau = log(tau), lpsi = log(psi), lk_sensitive_persister = log(k_sensitive_persister), lk_persister_resistant = log(k_persister_resistant)
   )
 
 grid_ev <- do.call(rbind, lapply(1:7, function(p) {
@@ -359,16 +359,16 @@ unif_range <- function(n, x) runif(n, min(x), max(x))
 virtual_patients <- function(n) {
   rho1 <- unif_range(n, table1$rho1)
   tau <- unif_range(n, table1$tau)
-  alpha1 <- unif_range(n, table1$alpha1)
+  k_sensitive_persister <- unif_range(n, table1$k_sensitive_persister)
   rho1_ind <- unif_range(n, table1$rho1)
   tau_ind <- unif_range(n, table1$tau)
-  alpha1_ind <- unif_range(n, table1$alpha1)
+  alpha1_ind <- unif_range(n, table1$k_sensitive_persister)
   data.frame(
     id = seq_len(n),
-    rho1 = rho1, tau = tau, alpha1 = alpha1,
+    rho1 = rho1, tau = tau, k_sensitive_persister = k_sensitive_persister,
     rho2 = correlated_draw(0.749, 0.0008, 0.785, tau, tau_ind),
     psi = correlated_draw(722, -0.1834, 0.821, rho1, rho1_ind),
-    alpha2 = correlated_draw(0.168, 0.0074, 0.954, alpha1, alpha1_ind),
+    k_persister_resistant = correlated_draw(0.168, 0.0074, 0.954, k_sensitive_persister, alpha1_ind),
     v0 = draw_truncated(n, function(k) sample(v0_cohort, k, replace = TRUE) + rnorm(k, 0, 10), 1.2, 181),
     n_cycles = draw_truncated(n, function(k) round(rnorm(k, 19, 7)), 6, 32),
     v_fatal = rnorm(n, 280, 20)
@@ -389,7 +389,7 @@ ID21 and ID28; each schedule gives the same total number of doses
 t_start <- 36
 vp_params <- with(vp, data.frame(
   id = id, lrbase = log(v0), lrho1 = log(rho1), lrho2 = log(rho2), ltau = log(tau),
-  lpsi = log(psi), lalpha1 = log(alpha1), lalpha2 = log(alpha2)
+  lpsi = log(psi), lk_sensitive_persister = log(k_sensitive_persister), lk_persister_resistant = log(k_persister_resistant)
 ))
 obs_grid <- seq(0, 9000, 2)
 

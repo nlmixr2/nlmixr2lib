@@ -566,7 +566,7 @@ osSim <- as.data.frame(rxode2::rxSolve(osMod, events = evOS, keep = "KG"))
 osSim$closed <- 1 - pnorm((log(osSim$time + 1e-6) - muClosed(refPatient, osSim$KG)) / exp(-0.3191))
 
 stopifnot(
-  abs(th[["sdlogt"]] - exp(-0.3191)) < 1e-12,
+  abs(th[["sd_log_time"]] - exp(-0.3191)) < 1e-12,
   # rxSolve against its own closed form: pure numerical identity.
   max(abs(osSim$surv - osSim$closed)) < 1e-8,
   # The median output is exp(mu), so S(tmed) = 0.5.

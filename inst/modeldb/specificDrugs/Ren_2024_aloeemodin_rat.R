@@ -306,7 +306,7 @@ Ren_2024_aloeemodin_rat <- function() {
     label("Aloe-emodin oral fraction of dose absorbed (unitless)") # SI code, Fa = 0.26 (pkCSM Log Papp QSAR)
     kb <- fixed(1)
     label("Aloe-emodin biliary excretion rate constant (1/h)") # SI code, kb = 1 (assumed)
-    gf <- fixed(5.2)
+    gfr <- fixed(5.2)
     label("Glomerular filtration rate; per kg body weight (mL/min/kg)") # SI code, GF = 5.2 (rat)
 
     # =====================================================================
@@ -371,7 +371,7 @@ Ren_2024_aloeemodin_rat <- function() {
     QR <- fq_rapidly_perfused * QC
     QS <- fq_slowly_perfused * QC
     # ---- scaled glomerular filtration rate (L/h) ------------------------
-    GFR <- gf / 1000 * bw * 60
+    GFR <- gfr / 1000 * bw * 60
     # ---- scaled Vmax values (umol/h) ------------------------------------
     # Microsomal: nmol/min/mg -> umol/h over the whole liver microsomal pool.
     VmaxRH <- vmax_rhc / 1000 * 60 * mpl * VL * 1000

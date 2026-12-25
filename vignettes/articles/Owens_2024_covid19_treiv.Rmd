@@ -133,8 +133,8 @@ ka_params <- ka_ref |>
     id = seq_len(dplyr::n()),
     lbeta = log10beta * log(10), lp = log10pi * log(10),
     lrho = log10rho * log(10), lphi = log10phi * log(10),
-    ldelta = log(delta), lm = log(m), ltau = log(tau),
-    logittdet = log(tzero / (20 - tzero))
+    ldelta = log(delta), lm_adapt = log(m), ltau = log(tau),
+    logitt_detection = log(tzero / (20 - tzero))
   )
 ka_events <- ka_ref |>
   dplyr::mutate(id = seq_len(dplyr::n())) |>
@@ -259,7 +259,7 @@ typ_sim |>
 typ_summary <- typ_sim |>
   dplyr::group_by(lineage, SARS_VACCINE_GE2DOSES) |>
   dplyr::summarise(
-    tdet = dplyr::first(tdet),
+    t_detection = dplyr::first(t_detection),
     tau = dplyr::first(tau),
     peak = max(log10_viral_load),
     peak_day = time_detect[which.max(log10_viral_load)],
@@ -270,14 +270,14 @@ typ_summary |>
   dplyr::mutate(dplyr::across(where(is.numeric), \(x) round(x, 2))) |>
   dplyr::rename(
     "Lineage" = lineage, ">= 2 vaccine doses" = SARS_VACCINE_GE2DOSES,
-    "Detection delay (day)" = tdet, "tau (day after detection)" = tau,
+    "Detection delay (day)" = t_detection, "tau (day after detection)" = tau,
     "Peak log10 VL" = peak, "Peak day" = peak_day,
     "Last day above 454 copies/mL" = clear_day
   ) |>
   knitr::kable()
 ref_row <- typ_summary$lineage == "pre-VOC/Alpha/Delta" & typ_summary$SARS_VACCINE_GE2DOSES == 0
 stopifnot(
-  abs(typ_summary$tdet[ref_row] - 2.0753) < 1e-3,
+  abs(typ_summary$t_detection[ref_row] - 2.0753) < 1e-3,
   abs(typ_summary$tau[ref_row] - 15.949) < 1e-2,
   # Deterministic typical-value solve: the Omicron typical peak is lower than
   # the reference lineage's (higher phi), as the paper reports for Omicron.
@@ -362,7 +362,7 @@ draw_cohort <- function(n, omicron, p_vacc, id0, group) {
   cohort$SARS_VARIANT_OMICRON <- omicron
   cohort$SARS_VARIANT_UNKNOWN <- 0
   cohort$SARS_VACCINE_GE2DOSES <- stats::rbinom(n, 1, p_vacc)
-  cohort$tdet_i <- 20 * stats::plogis(-2.156065658 + cohort$etalogittdet)
+  cohort$tdet_i <- 20 * stats::plogis(-2.156065658 + cohort$etalogitt_detection)
   cohort
 }
 cohort <- dplyr::bind_rows(

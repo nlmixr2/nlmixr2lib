@@ -133,8 +133,8 @@ Delobel_2023_temozolomide <- function() {
     lrho2 <- log(4.35e-3); label("Resistant-cell proliferation rate rho2 (1/day)") # Table 1 patient 3: rho2 = 4.35 x 10^-3
     ltau <- log(2.89e-3); label("Damaged-cell death rate tau (1/day)") # Table 1 patient 3: tau = 2.89 x 10^-3
     lpsi <- log(5.33e-1); label("TMZ damage rate of sensitive cells psi, per unit effect E (1/day)") # Table 1 patient 3: psi = 5.33 x 10^-1
-    lalpha1 <- log(3.5e-1); label("TMZ-induced sensitive-to-intermediate-persister rate alpha1, per unit E (1/day)") # Table 1 patient 3: alpha1 = 3.5 x 10^-1
-    lalpha2 <- log(6e-2); label("TMZ-induced persister-to-resistant rate alpha2, per unit E (1/day)") # Table 1 patient 3: alpha2 = 6 x 10^-2
+    lk_sensitive_persister <- log(3.5e-1); label("TMZ-induced sensitive-to-intermediate-persister rate alpha1, per unit E (1/day)") # Table 1 patient 3: alpha1 = 3.5 x 10^-1
+    lk_persister_resistant <- log(6e-2); label("TMZ-induced persister-to-resistant rate alpha2, per unit E (1/day)") # Table 1 patient 3: alpha2 = 6 x 10^-2
 
     # Fixed for every patient.
     lbeta <- fixed(log(0.1)); label("Persister-to-sensitive reversion rate beta (1/day)") # Methods 'Estimation of patient-specific parameters': beta = 0.1 d^-1 set for all patients after preliminary fits (S3 File)
@@ -153,8 +153,8 @@ Delobel_2023_temozolomide <- function() {
     rho2 <- exp(lrho2)
     tau <- exp(ltau)
     psi <- exp(lpsi)
-    alpha1 <- exp(lalpha1)
-    alpha2 <- exp(lalpha2)
+    k_sensitive_persister <- exp(lk_sensitive_persister)
+    k_persister_resistant <- exp(lk_persister_resistant)
     beta <- exp(lbeta)
     kel <- exp(lkel)
     lambda1 <- exp(llambda1)
@@ -167,12 +167,12 @@ Delobel_2023_temozolomide <- function() {
 
     d/dt(depot_kpd) <- -kel * depot_kpd
     d/dt(tumor_sensitive) <- rho1 * tumor_sensitive - psi * tumor_sensitive * tmz_effect -
-      alpha1 * tumor_sensitive * tmz_effect + beta * tumor_persister
+      k_sensitive_persister * tumor_sensitive * tmz_effect + beta * tumor_persister
     d/dt(tumor_damaged) <- psi * tumor_sensitive * tmz_effect - tau * tumor_damaged
-    d/dt(tumor_persister_int) <- alpha1 * tumor_sensitive * tmz_effect - f_act * tumor_persister_int
-    d/dt(tumor_persister) <- f_act * tumor_persister_int - alpha2 * tumor_persister * tmz_effect -
+    d/dt(tumor_persister_int) <- k_sensitive_persister * tumor_sensitive * tmz_effect - f_act * tumor_persister_int
+    d/dt(tumor_persister) <- f_act * tumor_persister_int - k_persister_resistant * tumor_persister * tmz_effect -
       beta * tumor_persister
-    d/dt(tumor_resistant) <- rho2 * tumor_resistant + alpha2 * tumor_persister * tmz_effect
+    d/dt(tumor_resistant) <- rho2 * tumor_resistant + k_persister_resistant * tumor_persister * tmz_effect
 
     tumor_sensitive(0) <- rbase
 

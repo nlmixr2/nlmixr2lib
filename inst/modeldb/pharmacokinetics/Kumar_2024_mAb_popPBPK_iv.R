@@ -222,7 +222,7 @@ Kumar_2024_mAb_popPBPK_iv <- function() {
     label("FcRn-IgG association rate constant; human (1/M/h)") # Shah and Betts 2012 text p.73
     lkoff <- fixed(log(23.9))
     label("FcRn-IgG dissociation rate constant; human (1/h)") # Shah and Betts 2012 text p.73
-    llymphnode <- fixed(log(3.670))
+    lq_lymph_node <- fixed(log(3.670))
     label("Lymph-node-to-plasma flow; human (L/h)") # Shah and Betts 2012 Table 4 row Ly. Node
 
     # --- Inter-antibody variability (Supplementary Table S2) ---
@@ -238,7 +238,7 @@ Kumar_2024_mAb_popPBPK_iv <- function() {
     fcrn_M <- exp(lfcrn)
     kon_M <- exp(lkon)
     koff <- exp(lkoff)
-    l_lnode <- exp(llymphnode)
+    l_lnode <- exp(lq_lymph_node)
 
     # Convert FcRn molar concentration to nM and kon from 1/M/h to 1/(nM h)
     # so that all states can be carried as nmol.

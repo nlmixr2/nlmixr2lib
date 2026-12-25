@@ -63,7 +63,7 @@ Else_2024_dolutegravir <- function() {
     lvp <- log(0.381); label("Apparent peripheral volume Vp/F (L)") # Table S2: Vp/F = 0.381 L (90% CI 0.381-0.830)
 
     # Urine:plasma concentration ratio (the paper's urine accumulation ratio ARU)
-    lfurine <- log(0.0862); label("Urine:plasma concentration ratio ARU (unitless)") # Table S2: ARU = 0.0862 (90% CI 0.0815-0.994); Results text 'ARU 0.086'
+    lratio_urine_central <- log(0.0862); label("Urine:plasma concentration ratio ARU (unitless)") # Table S2: ARU = 0.0862 (90% CI 0.0815-0.994); Results text 'ARU 0.086'
 
     # IIV: Table S2 reports %CV; converted to log-scale variance with
     # omega^2 = log(CV^2 + 1). The CL/F-Vc/F 'covariance' row (90.9%) is read
@@ -73,7 +73,7 @@ Else_2024_dolutegravir <- function() {
       0.20277, 0.23038
     ) # Table S2: IIV CL/F 49.1%, IIV Vc/F 50.9%, Covariance IIV CL/F-Vc/F 90.9%
     etalka ~ 0.86243 # Table S2: IIV ka 117%
-    etalfurine ~ 0.20268 # Table S2: IIV ARU 47.4%
+    etalratio_urine_central ~ 0.20268 # Table S2: IIV ARU 47.4%
 
     # Residual error: combined proportional + additive in each matrix (Table S2)
     propSd <- 0.210; label("Proportional residual SD, plasma (fraction)") # Table S2: Proportional Plasma 21.0%
@@ -89,7 +89,7 @@ Else_2024_dolutegravir <- function() {
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
-    furine <- exp(lfurine + etalfurine)
+    ratio_urine_central <- exp(lratio_urine_central + etalratio_urine_central)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -104,7 +104,7 @@ Else_2024_dolutegravir <- function() {
     # concentration scaled by the urine accumulation ratio (Else 2024 Results
     # 'Predicted concentrations': urine modelled as a proportion of plasma).
     Cc <- central / vc
-    Curine <- furine * Cc
+    Curine <- ratio_urine_central * Cc
 
     Cc ~ add(addSd) + prop(propSd)
     Curine ~ add(addSd_Curine) + prop(propSd_Curine)

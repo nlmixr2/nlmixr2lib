@@ -269,7 +269,7 @@ Kim_2024_islatravir <- function() {
     beta_m <- fixed(1e-13); label("Infection rate of macrophages without drug betaM (1/(virion*day))") # deposit 'betaM0': 1e-13
     n_m <- fixed(67); label("Infectious virions released per productively infected macrophage NM (virions/(cell*day))") # deposit 'NM': 67 = 0.67 x 100 (Duwal 2012 Table 2)
     n_m_noninf <- fixed(33); label("Non-infectious virions released per productively infected macrophage (virions/(cell*day))") # deposit 'NMdiff': 33 = 100 - 67
-    cl_virus <- fixed(23); label("Clearance rate of free virus in infected individuals CL (1/day)") # deposit 'CL': 23; Duwal 2012 Table 2 CL(infected)
+    kel_virus <- fixed(23); label("Clearance rate of free virus in infected individuals CL (1/day)") # deposit 'CL': 23; Duwal 2012 Table 2 CL(infected)
     cl_virus_naive <- fixed(2.3); label("Clearance rate of free virus at exposure, prophylaxis setting (1/day)") # deposit pgs_ISL.py CL = 2.3; Duwal 2012 Table 2 CL(naive)
   })
 
@@ -406,10 +406,10 @@ Kim_2024_islatravir <- function() {
     g_m <- beta_m * (delta_m1 + k_m) / a_m
     r_t <- beta_t * (n_t * k_t / (a_t * delta_t2) - 2)
     r_m <- beta_m * (n_m * k_m / (a_m * delta_m2) - 2)
-    qa <- cl_virus * g_t * g_m
-    qb <- cl_virus * (delta_t * g_m + delta_m * g_t) - r_t * lambda_t * g_m -
+    qa <- kel_virus * g_t * g_m
+    qb <- kel_virus * (delta_t * g_m + delta_m * g_t) - r_t * lambda_t * g_m -
       r_m * lambda_m * g_t
-    qc <- cl_virus * delta_t * delta_m - r_t * lambda_t * delta_m -
+    qc <- kel_virus * delta_t * delta_m - r_t * lambda_t * delta_m -
       r_m * lambda_m * delta_t
     v_ss <- (-qb + sqrt(qb^2 - 4 * qa * qc)) / (2 * qa)
     tu_ss <- lambda_t / (delta_t + g_t * v_ss)
@@ -418,7 +418,7 @@ Kim_2024_islatravir <- function() {
     m1_ss <- beta_m * v_ss * mu_ss / a_m
     t2_ss <- k_t * t1_ss / delta_t2
     m2_ss <- k_m * m1_ss / delta_m2
-    vn_ss <- (n_t_noninf * t2_ss + n_m_noninf * m2_ss) / cl_virus
+    vn_ss <- (n_t_noninf * t2_ss + n_m_noninf * m2_ss) / kel_virus
 
     tcell_uninfected(0) <- tu_ss
     tcell_early(0) <- t1_ss
@@ -440,10 +440,10 @@ Kim_2024_islatravir <- function() {
     d/dt(tcell_infected) <- (k_t * tcell_early - delta_t2 * tcell_infected) / 24
     d/dt(macro_infected) <- (k_m * macro_early - delta_m2 * macro_infected) / 24
     d/dt(virus) <- (n_m * macro_infected + n_t * tcell_infected -
-      virus * (cl_virus + (beta_t_drug + cl_t_drug) * tcell_uninfected +
+      virus * (kel_virus + (beta_t_drug + cl_t_drug) * tcell_uninfected +
         (cl_m_drug + beta_m_drug) * macro_uninfected)) / 24
     d/dt(virus_noninfectious) <- (n_t_noninf * tcell_infected +
-      n_m_noninf * macro_infected - cl_virus * virus_noninfectious) / 24
+      n_m_noninf * macro_infected - kel_virus * virus_noninfectious) / 24
 
     # ---- 6. Prophylactic efficacy at a constant ISL-TP level (Text S1) -----
     # Extinction probabilities of the branching process with propensities

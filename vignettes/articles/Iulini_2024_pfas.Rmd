@@ -183,7 +183,7 @@ substance.
 thalf <- vapply(names(mods), function(nm) {
   s <- as.data.frame(rxode2::rxSolve(mods[[nm]],
     rxode2::et(seq(0, 90 * yr, by = yr / 2)),
-    params = c(tchng = 40 * yr), atol = 1e-9, rtol = 1e-9, maxsteps = 1e7
+    params = c(t_exposure_end = 40 * yr), atol = 1e-9, rtol = 1e-9, maxsteps = 1e7
   ))
   s$year <- s$time / yr
   wo <- s[s$year >= 45 & s$year <= 85, ]

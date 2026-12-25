@@ -76,9 +76,9 @@ AvilaPoncedeLeon_2026_molnupiravir <- function() {
   ini({
     # ---- Two-compartment oral PK (Table S4; all fixed from the PK fit) ----
     ka <- fixed(16.48)    ; label("Absorption rate constant, GI to plasma (1/day)")        # Table S4, molnupiravir
-    kpl <- fixed(2.36)    ; label("Transfer rate constant, plasma to lung tissue (1/day)") # Table S4, molnupiravir (kPL)
-    klp <- fixed(0.71)    ; label("Transfer rate constant, lung tissue to plasma (1/day)") # Table S4, molnupiravir (kLP)
-    kcl <- fixed(13.55)   ; label("Elimination rate constant from plasma (1/day)")         # Table S4, molnupiravir (kcl)
+    k_central_lung <- fixed(2.36)    ; label("Transfer rate constant, plasma to lung tissue (1/day)") # Table S4, molnupiravir (kPL)
+    k_lung_central <- fixed(0.71)    ; label("Transfer rate constant, lung tissue to plasma (1/day)") # Table S4, molnupiravir (kLP)
+    kel <- fixed(13.55)   ; label("Elimination rate constant from plasma (1/day)")         # Table S4, molnupiravir (kcl)
     v_plasma <- fixed(92569.9) ; label("Apparent plasma volume (mL)")                            # Table S4, molnupiravir (Vol)
 
     # ---- Hill pharmacodynamics (drug drives lethal mutagenesis) -----------
@@ -95,8 +95,8 @@ AvilaPoncedeLeon_2026_molnupiravir <- function() {
     pvir <- 63.0957    ; label("Viral production rate per infected cell (1/day)")     # Table 1 nasal = 10^1.8 (lung = 10^1.26 = 18.197)
     phi <- 2.34423e-5  ; label("Rate of conversion of susceptible to refractory cells (1/cell/day)")  # Table 1 nasal = 10^-4.63 (lung = 10^-4.34 = 4.57088e-5)
     rho <- 0.0114815   ; label("Rate of reversion of refractory to susceptible cells (1/day)")  # Table 1 nasal = 10^-1.94 (lung = 10^-1.98 = 0.0104713)
-    kinf <- fixed(4)   ; label("Eclipse-to-productive transition rate (1/day)")      # Methods, fixed
-    cvir <- fixed(15)  ; label("Free-virus clearance rate (1/day)")                  # Methods, fixed
+    ktr_eclipse <- fixed(4)   ; label("Eclipse-to-productive transition rate (1/day)")      # Methods, fixed
+    kel_virus <- fixed(15)  ; label("Free-virus clearance rate (1/day)")                  # Methods, fixed
 
     # ---- Residual error on the primary observable (log10 total viral RNA) ----
     addSd_log10_viral_load <- 0.5  ; label("Additive residual error on log10 total viral RNA (log10 PFU/mL)")   # not reported; nominal
@@ -105,8 +105,8 @@ AvilaPoncedeLeon_2026_molnupiravir <- function() {
   model({
     # ---- PK: two-compartment oral (amounts in mg; vol in mL) --------------
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot + klp * peripheral1 - (kcl + kpl) * central
-    d/dt(peripheral1) <- kpl * central - klp * peripheral1
+    d/dt(central) <- ka * depot + k_lung_central * peripheral1 - (kel + k_central_lung) * central
+    d/dt(peripheral1) <- k_central_lung * central - k_lung_central * peripheral1
     Cp <- central / v_plasma * 1e6  # plasma concentration, ng/mL
 
     # ---- PD: Hill efficacy driving mutagenesis ----------------------------
@@ -119,12 +119,12 @@ AvilaPoncedeLeon_2026_molnupiravir <- function() {
     # Vpfu is cleared at the free-virus rate cvir (authors' selected model;
     # see the vignette Errata re: the displayed delta*Vpfu equation).
     d/dt(S) <- -beta * Vpfu * S - phi * Icell * S + rho * Rref
-    d/dt(Ecl) <- beta * Vpfu * S - kinf * Ecl
-    d/dt(Icell) <- kinf * Ecl - delta * Icell
+    d/dt(Ecl) <- beta * Vpfu * S - ktr_eclipse * Ecl
+    d/dt(Icell) <- ktr_eclipse * Ecl - delta * Icell
     d/dt(Rref) <- phi * Icell * S - rho * Rref
-    d/dt(Vpfu) <- (1 - eff) * mu * pvir * Icell - cvir * Vpfu
-    d/dt(Vni) <- (1 - eff) * (1 - mu) * pvir * Icell - cvir * Vni
-    d/dt(Vmut) <- eff * pvir * Icell - cvir * Vmut
+    d/dt(Vpfu) <- (1 - eff) * mu * pvir * Icell - kel_virus * Vpfu
+    d/dt(Vni) <- (1 - eff) * (1 - mu) * pvir * Icell - kel_virus * Vni
+    d/dt(Vmut) <- eff * pvir * Icell - kel_virus * Vmut
 
     # ---- Initial conditions (time 0 = intranasal infection) ---------------
     S(0) <- 2.6e6

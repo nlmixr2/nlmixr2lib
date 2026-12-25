@@ -171,9 +171,9 @@ Khot_2019_tcell_mouse <- function() {
     # maintainers within the Shah and Betts 2012 framework (vignette
     # Assumptions)
     # ---------------------------------------------------------------------
-    f_vasc_tumor <- fixed(0.068)
+    fvasc_tumor <- fixed(0.068)
     label("Vascular fraction of the tumor volume (fraction)") # median (VV + BV) / total over the 13 Shah 2012 organs used here; not reported by Khot 2019
-    f_isf_tumor <- fixed(0.174)
+    fvol_tumor_interstitial <- fixed(0.174)
     label("Extravascular (interstitial) fraction of the tumor volume (fraction)") # median IV / total over the 13 Shah 2012 organs used here; not reported by Khot 2019
 
     # ---------------------------------------------------------------------
@@ -340,8 +340,8 @@ Khot_2019_tcell_mouse <- function() {
     q_other_net <- q_other - q_tumor
     l_other <- f_lymph * f_plasma * q_other_net
     l_tumor <- f_lymph * f_plasma * q_tumor
-    vv_tumor <- f_vasc_tumor * v_tumor
-    vi_tumor <- f_isf_tumor * v_tumor
+    vv_tumor <- fvasc_tumor * v_tumor
+    vi_tumor <- fvol_tumor_interstitial * v_tumor
 
     # Inguinal nodes pass on the lymph they receive (Eqs 11-12); the
     # whole-body node returns all lymph to blood (Eqs 1 and 10).

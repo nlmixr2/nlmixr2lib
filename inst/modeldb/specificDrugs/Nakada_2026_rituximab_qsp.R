@@ -105,16 +105,16 @@ Nakada_2026_rituximab_qsp <- function() {
     "c50_il6_df",
     "gam_b",
     "gam_pc",
-    "k_bm_b",
-    "k_bm_pc",
-    "k_slo_b",
-    "k_slo_pc",
     "kc50_mp",
     "kc50_pn",
+    "kp_bone_marrow_b_cell",
     "kp_bone_marrow_fpnl",
     "kp_bone_marrow_mp",
+    "kp_bone_marrow_plasma_cell",
     "kp_bone_marrow_pns",
     "kp_bone_marrow_rtx",
+    "kp_secondary_lymphoid_organ_b_cell",
+    "kp_secondary_lymphoid_organ_plasma_cell",
     "lc50_afnb",
     "lkap_b",
     "lkap_bm",
@@ -410,13 +410,13 @@ Nakada_2026_rituximab_qsp <- function() {
     label("Memory B cell apoptotic rate constant in SLO survival niche (1/h)") # Table S2 (0.000813, Koike 2023); Data S2 kap_SLO = 0.00081338
     lkap_bm <- fixed(log(0.00016876))
     label("Plasma cell apoptotic rate constant in BM survival niche (1/h)") # Table S2 (0.000169, Koike 2023); Data S2 kap_BM = 0.00016876
-    k_bm_b <- fixed(50.183)
+    kp_bone_marrow_b_cell <- fixed(50.183)
     label("Bone marrow partition coefficient for CD20+ B cells (unitless)") # Table S2 (50.2, Sender 2023); Data S2 K_bm_B = 50.183
-    k_slo_b <- fixed(2387.7)
+    kp_secondary_lymphoid_organ_b_cell <- fixed(2387.7)
     label("SLO partition coefficient for CD20+ B cells (unitless)") # Table S2 (2388, Sender 2023); Data S2 K_slo_B = 2387.7
-    k_bm_pc <- fixed(564.69)
+    kp_bone_marrow_plasma_cell <- fixed(564.69)
     label("Bone marrow partition coefficient for plasma cells (unitless)") # Table S2 (565, Sender 2023); Data S2 K_bm_PC = 564.69
-    k_slo_pc <- fixed(909.19)
+    kp_secondary_lymphoid_organ_plasma_cell <- fixed(909.19)
     label("SLO partition coefficient for plasma cells (unitless)") # Table S2 (909, Sender 2023); Data S2 K_slo_PC = 909.19
     bs_tb_s <- fixed(21.6847)
     label("Baseline peripheral blood transitional B cell count in RA (10^6 cells/L)") # Table S2 (21.7, Mei 2010 / Vital 2011 / Liu 2019); Data S2 BS_TB_s = 21.6847
@@ -559,20 +559,20 @@ Nakada_2026_rituximab_qsp <- function() {
     kin_pc <- ((kmg + ckap_p) * (1.0 + ckap_p / kmg + kap_bm / kmg * kmg / (kmg + kap_bm)) - kmg) *
       (vsys / vslo) * bs_pc_s / eff_il6_df
 
-    bs_prob_bm <- kin_b / (ckdf + kap_b) * k_bm_b
+    bs_prob_bm <- kin_b / (ckdf + kap_b) * kp_bone_marrow_b_cell
     bs_preb_bm <- beta1 * ckdf / (ckdf + kap_b) * bs_prob_bm
     bs_ib_bm <- beta2 * ckdf / (ckdf + kap_b) * bs_preb_bm
-    bs_tb1_bm <- bs_tb_s * (vsys / vbm) * k_bm_b * (kap_b / km_tb)
+    bs_tb1_bm <- bs_tb_s * (vsys / vbm) * kp_bone_marrow_b_cell * (kap_b / km_tb)
     bs_tb2_bm <- alpha_b * bs_tb1_bm
     bs_nb_bm <- alpha_b * bs_tb2_bm * ckdf / (kmg + kap_b)
-    bs_mb_bm <- kmg / (kap_b + kmg) * (vsys / vbm) * k_bm_b * bs_mb_s
+    bs_mb_bm <- kmg / (kap_b + kmg) * (vsys / vbm) * kp_bone_marrow_b_cell * bs_mb_s
     bs_mb_slo <- (1.0 + kap_b / kmg + kmg / kmg * (1.0 - kmg / (kmg + kap_b))) *
-      (vsys / vslo) * k_slo_b * bs_mb_s
+      (vsys / vslo) * kp_secondary_lymphoid_organ_b_cell * bs_mb_s
     bs_pb_bm <- kmg / (kmg + ckap_p) * (vsys / vbm) * bs_pb_s
     bs_pb_slo <- kmg / (kmg + ckap_p) * (vsys / vslo) * bs_pb_s
-    bs_pc_bm <- kmg / (kap_bm + kmg) * (vsys / vbm) * k_bm_pc * bs_pc_s
+    bs_pc_bm <- kmg / (kap_bm + kmg) * (vsys / vbm) * kp_bone_marrow_plasma_cell * bs_pc_s
     bs_pc_slo <- (1.0 + ckap_p / kmg + kmg / kmg * (1.0 - kmg / (kmg + kap_bm))) *
-      (vsys / vslo) * k_slo_pc * bs_pc_s
+      (vsys / vslo) * kp_secondary_lymphoid_organ_plasma_cell * bs_pc_s
 
     # Initial conditions at steady state (t = 0)
     b_prob_bm(0) <- bs_prob_bm
@@ -695,48 +695,48 @@ Nakada_2026_rituximab_qsp <- function() {
     # ---------------------------------------------------------------------
     # Bone marrow early B cell lineage (ProB -> PreB -> IB -> TB1 -> TB2 -> NB)
     d/dt(b_prob_bm) <- kin_b * (1.0 / af_b)^gam_b -
-      (ckdf * (1.0 + eff_gc_bm_df) + kap_b * e_gc_bm) * b_prob_bm / k_bm_b
+      (ckdf * (1.0 + eff_gc_bm_df) + kap_b * e_gc_bm) * b_prob_bm / kp_bone_marrow_b_cell
 
-    d/dt(b_preb_bm) <- beta1 * ckdf * (1.0 + eff_gc_bm_df) * b_prob_bm / k_bm_b -
-      (ckdf * (1.0 + eff_gc_bm_df) + kap_b * e_rtx_preb_bm * e_gc_bm) * b_preb_bm / k_bm_b -
-      kon_rtx * c_rtx_bm * b_preb_bm / k_bm_b +
-      koff_rtx * rc_preb_bm / k_bm_b * na_const / rd20
-    d/dt(rc_preb_bm) <- kon_rtx * c_rtx_bm * b_preb_bm / k_bm_b * rd20 / na_const -
-      (koff_rtx + kelm_rtx) * rc_preb_bm / k_bm_b
+    d/dt(b_preb_bm) <- beta1 * ckdf * (1.0 + eff_gc_bm_df) * b_prob_bm / kp_bone_marrow_b_cell -
+      (ckdf * (1.0 + eff_gc_bm_df) + kap_b * e_rtx_preb_bm * e_gc_bm) * b_preb_bm / kp_bone_marrow_b_cell -
+      kon_rtx * c_rtx_bm * b_preb_bm / kp_bone_marrow_b_cell +
+      koff_rtx * rc_preb_bm / kp_bone_marrow_b_cell * na_const / rd20
+    d/dt(rc_preb_bm) <- kon_rtx * c_rtx_bm * b_preb_bm / kp_bone_marrow_b_cell * rd20 / na_const -
+      (koff_rtx + kelm_rtx) * rc_preb_bm / kp_bone_marrow_b_cell
 
-    d/dt(b_ib_bm) <- beta2 * ckdf * (1.0 + eff_gc_bm_df) * b_preb_bm / k_bm_b -
-      (ckdf * (1.0 + eff_gc_bm_df) + kap_b * e_rtx_bm * e_gc_bm) * b_ib_bm / k_bm_b -
-      kon_rtx * c_rtx_bm * b_ib_bm / k_bm_b +
-      koff_rtx * rc_ib_bm / k_bm_b * na_const / rd20
-    d/dt(rc_ib_bm) <- kon_rtx * c_rtx_bm * b_ib_bm / k_bm_b * rd20 / na_const -
-      (koff_rtx + kelm_rtx) * rc_ib_bm / k_bm_b
+    d/dt(b_ib_bm) <- beta2 * ckdf * (1.0 + eff_gc_bm_df) * b_preb_bm / kp_bone_marrow_b_cell -
+      (ckdf * (1.0 + eff_gc_bm_df) + kap_b * e_rtx_bm * e_gc_bm) * b_ib_bm / kp_bone_marrow_b_cell -
+      kon_rtx * c_rtx_bm * b_ib_bm / kp_bone_marrow_b_cell +
+      koff_rtx * rc_ib_bm / kp_bone_marrow_b_cell * na_const / rd20
+    d/dt(rc_ib_bm) <- kon_rtx * c_rtx_bm * b_ib_bm / kp_bone_marrow_b_cell * rd20 / na_const -
+      (koff_rtx + kelm_rtx) * rc_ib_bm / kp_bone_marrow_b_cell
 
-    d/dt(b_tb1_bm) <- beta3 * ckdf * (1.0 + eff_gc_bm_df) * b_ib_bm / k_bm_b -
-      (ckdf * (1.0 + eff_gc_bm_df) + km_tb + kap_b * e_rtx_bm * e_gc_bm) * b_tb1_bm / k_bm_b -
-      kon_rtx * c_rtx_bm * b_tb1_bm / k_bm_b +
-      koff_rtx * rc_tb1_bm / k_bm_b * na_const / rd20
-    d/dt(rc_tb1_bm) <- kon_rtx * c_rtx_bm * b_tb1_bm / k_bm_b * rd20 / na_const -
-      (koff_rtx + kelm_rtx) * rc_tb1_bm / k_bm_b
+    d/dt(b_tb1_bm) <- beta3 * ckdf * (1.0 + eff_gc_bm_df) * b_ib_bm / kp_bone_marrow_b_cell -
+      (ckdf * (1.0 + eff_gc_bm_df) + km_tb + kap_b * e_rtx_bm * e_gc_bm) * b_tb1_bm / kp_bone_marrow_b_cell -
+      kon_rtx * c_rtx_bm * b_tb1_bm / kp_bone_marrow_b_cell +
+      koff_rtx * rc_tb1_bm / kp_bone_marrow_b_cell * na_const / rd20
+    d/dt(rc_tb1_bm) <- kon_rtx * c_rtx_bm * b_tb1_bm / kp_bone_marrow_b_cell * rd20 / na_const -
+      (koff_rtx + kelm_rtx) * rc_tb1_bm / kp_bone_marrow_b_cell
 
     d/dt(b_tb2_bm) <- ckdf * (1.0 + eff_gc_bm_df) *
-      (alpha_b * b_tb1_bm / k_bm_b - b_tb2_bm / k_bm_b)
+      (alpha_b * b_tb1_bm / kp_bone_marrow_b_cell - b_tb2_bm / kp_bone_marrow_b_cell)
 
-    d/dt(b_nb_bm) <- alpha_b * ckdf * (1.0 + eff_gc_bm_df) * b_tb2_bm / k_bm_b -
-      (kmg + kap_b * e_rtx_bm * e_gc_bm) * b_nb_bm / k_bm_b -
-      kon_rtx * c_rtx_bm * b_nb_bm / k_bm_b +
-      koff_rtx * rc_nb_bm / k_bm_b * na_const / rd20
-    d/dt(rc_nb_bm) <- kon_rtx * c_rtx_bm * b_nb_bm / k_bm_b * rd20 / na_const -
-      (koff_rtx + kelm_rtx) * rc_nb_bm / k_bm_b
+    d/dt(b_nb_bm) <- alpha_b * ckdf * (1.0 + eff_gc_bm_df) * b_tb2_bm / kp_bone_marrow_b_cell -
+      (kmg + kap_b * e_rtx_bm * e_gc_bm) * b_nb_bm / kp_bone_marrow_b_cell -
+      kon_rtx * c_rtx_bm * b_nb_bm / kp_bone_marrow_b_cell +
+      koff_rtx * rc_nb_bm / kp_bone_marrow_b_cell * na_const / rd20
+    d/dt(rc_nb_bm) <- kon_rtx * c_rtx_bm * b_nb_bm / kp_bone_marrow_b_cell * rd20 / na_const -
+      (koff_rtx + kelm_rtx) * rc_nb_bm / kp_bone_marrow_b_cell
 
     # Systemic peripheral blood TB and NB cells
-    d/dt(b_tb_s) <- km_tb * b_tb1_bm / k_bm_b * vbm / vsys -
+    d/dt(b_tb_s) <- km_tb * b_tb1_bm / kp_bone_marrow_b_cell * vbm / vsys -
       kap_b * e_rtx_s * e_gc_s * b_tb_s -
       kon_rtx * c_rtx_s * b_tb_s +
       koff_rtx * rc_tb_s * na_const / rd20
     d/dt(rc_tb_s) <- kon_rtx * c_rtx_s * b_tb_s * rd20 / na_const -
       (koff_rtx + kelm_rtx) * rc_tb_s
 
-    d/dt(b_nb_s) <- kmg * b_nb_bm / k_bm_b * vbm / vsys -
+    d/dt(b_nb_s) <- kmg * b_nb_bm / kp_bone_marrow_b_cell * vbm / vsys -
       kap_b * e_rtx_s * e_gc_s * b_nb_s -
       kon_rtx * c_rtx_s * b_nb_s +
       koff_rtx * rc_nb_s * na_const / rd20
@@ -754,23 +754,23 @@ Nakada_2026_rituximab_qsp <- function() {
     # identically zero in the authors' fitted SimBiology model (reproducing Fig. 3D);
     # the dead rc_mb_slo state is therefore omitted here (see vignette Errata).
     d/dt(b_mb_slo) <- kin_mb * af_gcb2^gam_b * eff_il6_df * (1.0 / af_mb)^gam_b +
-      kmg * (b_mb_s * vsys / vslo - b_mb_slo / k_slo_b) -
-      kap_slo * e_rtx_slo * e_gc_slo * b_mb_slo / k_slo_b
+      kmg * (b_mb_s * vsys / vslo - b_mb_slo / kp_secondary_lymphoid_organ_b_cell) -
+      kap_slo * e_rtx_slo * e_gc_slo * b_mb_slo / kp_secondary_lymphoid_organ_b_cell
 
-    d/dt(b_mb_s) <- kmg * (b_mb_slo / k_slo_b * vslo / vsys - b_mb_s) +
-      kmg * (b_mb_bm / k_bm_b * vbm / vsys - b_mb_s) -
+    d/dt(b_mb_s) <- kmg * (b_mb_slo / kp_secondary_lymphoid_organ_b_cell * vslo / vsys - b_mb_s) +
+      kmg * (b_mb_bm / kp_bone_marrow_b_cell * vbm / vsys - b_mb_s) -
       kap_b * e_rtx_s * e_gc_s * b_mb_s -
       kon_rtx * c_rtx_s * b_mb_s +
       koff_rtx * rc_mb_s * na_const / rd20
     d/dt(rc_mb_s) <- kon_rtx * c_rtx_s * b_mb_s * rd20 / na_const -
       (koff_rtx + kelm_rtx) * rc_mb_s
 
-    d/dt(b_mb_bm) <- kmg * (b_mb_s * vsys / vbm - b_mb_bm / k_bm_b) -
-      kap_b * e_rtx_bm * e_gc_bm * b_mb_bm / k_bm_b -
-      kon_rtx * c_rtx_bm * b_mb_bm / k_bm_b +
-      koff_rtx * rc_mb_bm / k_bm_b * na_const / rd20
-    d/dt(rc_mb_bm) <- kon_rtx * c_rtx_bm * b_mb_bm / k_bm_b * rd20 / na_const -
-      (koff_rtx + kelm_rtx) * rc_mb_bm / k_bm_b
+    d/dt(b_mb_bm) <- kmg * (b_mb_s * vsys / vbm - b_mb_bm / kp_bone_marrow_b_cell) -
+      kap_b * e_rtx_bm * e_gc_bm * b_mb_bm / kp_bone_marrow_b_cell -
+      kon_rtx * c_rtx_bm * b_mb_bm / kp_bone_marrow_b_cell +
+      koff_rtx * rc_mb_bm / kp_bone_marrow_b_cell * na_const / rd20
+    d/dt(rc_mb_bm) <- kon_rtx * c_rtx_bm * b_mb_bm / kp_bone_marrow_b_cell * rd20 / na_const -
+      (koff_rtx + kelm_rtx) * rc_mb_bm / kp_bone_marrow_b_cell
 
     # Plasmablasts (systemic peripheral blood, SLOs, bone marrow; natural log per Data S2 Reaction 525)
     e_afnb <- 1.0 - (-log(af_nb)) / (c50_afnb + abs(-log(af_nb)))
@@ -786,13 +786,13 @@ Nakada_2026_rituximab_qsp <- function() {
 
     # Plasma cells (SLOs, systemic peripheral blood, bone marrow; Data S2 Reaction 447 omits e_gc_bm on b_pc_bm)
     d/dt(b_pc_slo) <- kin_pc * af_gcb2 * eff_il6_df +
-      kmg * (b_pc_s * vsys / vslo - b_pc_slo / k_slo_pc) -
-      ckap_p * e_gc_slo * b_pc_slo / k_slo_pc
-    d/dt(b_pc_s) <- kmg * (b_pc_slo / k_slo_pc * vslo / vsys - b_pc_s) +
-      kmg * (b_pc_bm / k_bm_pc * vbm / vsys - b_pc_s) -
+      kmg * (b_pc_s * vsys / vslo - b_pc_slo / kp_secondary_lymphoid_organ_plasma_cell) -
+      ckap_p * e_gc_slo * b_pc_slo / kp_secondary_lymphoid_organ_plasma_cell
+    d/dt(b_pc_s) <- kmg * (b_pc_slo / kp_secondary_lymphoid_organ_plasma_cell * vslo / vsys - b_pc_s) +
+      kmg * (b_pc_bm / kp_bone_marrow_plasma_cell * vbm / vsys - b_pc_s) -
       ckap_p * e_gc_s * b_pc_s
-    d/dt(b_pc_bm) <- kmg * (b_pc_s * vsys / vbm - b_pc_bm / k_bm_pc) -
-      kap_bm * b_pc_bm / k_bm_pc
+    d/dt(b_pc_bm) <- kmg * (b_pc_s * vsys / vbm - b_pc_bm / kp_bone_marrow_plasma_cell) -
+      kap_bm * b_pc_bm / kp_bone_marrow_plasma_cell
 
     # ---------------------------------------------------------------------
     # 9. Observation outputs (Supp S2.8 Eqs. 83-85; Data S2 Rules 259-266, 340-342)

@@ -124,7 +124,7 @@ Katz_2024_argon_pig_pbpk <- function() {
     # Ideal-gas conversion of the inspired volume fraction -- Katz 2015 Eq. 2.
     p_total <- fixed(101325)
     label("Total (ambient) pressure (Pa)") # Katz 2015 Eq. 2 text: 'Ptotal = 1 atm = 1.01325 x 10^5 Pa'
-    r_gas <- fixed(8314.4621)
+    gas_constant <- fixed(8314.4621)
     label("Universal gas constant (Pa*L/(mol*K))") # Katz 2015 Eq. 2 text: 'R = 8 314.4621 Pa. L. mol-1. K-1'
     temp_k <- fixed(298)
     label("Gas temperature (K)") # Katz 2015 Eq. 2 text: 'T = 298K'
@@ -168,7 +168,7 @@ Katz_2024_argon_pig_pbpk <- function() {
     # Inspired concentration (umol/L), Katz 2015 Eq. 2, during the window.
     inh_on <- 0
     if (t < inhale_time) inh_on <- 1
-    c_inhaled <- conc_air_pct / 100 * p_total / (r_gas * temp_k) * 1e6 * inh_on
+    c_inhaled <- conc_air_pct / 100 * p_total / (gas_constant * temp_k) * 1e6 * inh_on
 
     c_arterial <- a_arterial / v_arterial
     c_venous <- a_venous / v_venous

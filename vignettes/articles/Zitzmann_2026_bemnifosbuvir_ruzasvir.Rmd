@@ -234,7 +234,7 @@ params_ind <- ind |>
     id,
     lrbase = log(10^log10V0),
     ldelta = log(delta),
-    lc = log(c),
+    lkel_virus = log(c),
     ltau = log(tau),
     logiteps_alpha = qlogis(eps_alpha),
     logiteps_s = qlogis(eps_s),

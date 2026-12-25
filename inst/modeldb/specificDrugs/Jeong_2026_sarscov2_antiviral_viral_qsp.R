@@ -118,7 +118,7 @@ Jeong_2026_sarscov2_antiviral_viral_qsp <- function() {
     label("Viral production rate per infected cell, p; viral load in arbitrary (unitless) assay units (1/(cells*h))") # Table 1: p = 5e3/24 (fix)
     ldelta <- fixed(log(0.5 / 24))
     label("Infected-cell death rate constant delta (1/h)") # Table 1: delta = 0.5/24 (fix)
-    lc_virus <- fixed(log(5 / 24))
+    lkel_virus <- fixed(log(5 / 24))
     label("Free-virus clearance rate constant c (1/h)") # Table 1: c = 5/24 (fix)
 
     # ==================================================================
@@ -163,7 +163,7 @@ Jeong_2026_sarscov2_antiviral_viral_qsp <- function() {
     beta <- exp(lbeta)
     p_virus <- exp(lp_virus)
     delta <- exp(ldelta)
-    c_virus <- exp(lc_virus)
+    kel_virus <- exp(lkel_virus)
 
     # Single-drug unaffected fractions at the static applied concentrations
     # (Methods: fu_D = 1 - D^n / (IC50_D^n + D^n)). An absent drug has
@@ -189,7 +189,7 @@ Jeong_2026_sarscov2_antiviral_viral_qsp <- function() {
     # Target cell-infected cell-virus system (Methods; Wang et al. 2020).
     d/dt(target) <- -beta_eff * target * virus
     d/dt(infected) <- beta_eff * target * virus - delta * infected
-    d/dt(virus) <- p_eff * infected - c_virus * virus
+    d/dt(virus) <- p_eff * infected - kel_virus * virus
     # Viral-load AUC accumulator for the treated-vs-control efficacy ratio.
     d/dt(auc_virus) <- virus
 

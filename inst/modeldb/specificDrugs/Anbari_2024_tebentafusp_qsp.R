@@ -583,8 +583,8 @@ Anbari_2024_tebentafusp_qsp <- function() {
     k_p0_d1 <- fixed(100); label("Antigen-MHC kd Stone 2015, PMID: 25618219 (nM)")  # Supplementary Data 2 (k_P0_d1 = 1e-07 molarity)
     p0_50 <- fixed(264550.264550265); label("calculated based on the number of molecules for half-maximal T cell activatio... (molecule/dm^2)")  # Supplementary Data 2 (p0_50 = 2.64550264550265e-05 molecule/micrometer^2)
     p0_c1 <- fixed(0.00054); label("Concentration of P0 in C1 estimated by 2.7e6 proteins/um^3 in a cancer cell M... (nmol/cell)")  # Supplementary Data 2 (P0_C1 = 5.4e-13 mole/cell)
-    a_tcell <- fixed(1.51310411930437e-08); label("Surface area of the T cell calculated based on the average T cell diameter Ch... (dm^2)")  # Supplementary Data 2 (A_Tcell = 151.310411930437 micrometer^2)
-    a_cell <- fixed(9.0792027688745e-08); label("Surface area of the Cancer cell calculated based on the average cancer cell d... (dm^2)")  # Supplementary Data 2 (A_cell = 907.92027688745 micrometer^2)
+    a_t_cell <- fixed(1.51310411930437e-08); label("Surface area of the T cell calculated based on the average T cell diameter Ch... (dm^2)")  # Supplementary Data 2 (A_Tcell = 151.310411930437 micrometer^2)
+    a_cancer_cell <- fixed(9.0792027688745e-08); label("Surface area of the Cancer cell calculated based on the average cancer cell d... (dm^2)")  # Supplementary Data 2 (A_cell = 907.92027688745 micrometer^2)
     a_apc <- fixed(9e-08); label("Surface area of the APC Agrawal and Linderman 1996, PMID: 8944895 (dm^2)")  # Supplementary Data 2 (A_APC = 900 micrometer^2)
     k_m1p0_tcr_on <- fixed(8.64e-06); label("Rate of TCR binding to MHC-peptide complex Lever 2014, PMID: 25145757 (dm^2/molecule/day)")  # Supplementary Data 2 (k_M1p0_TCR_on = 1 1/(second*molecule/micrometer^2))
     k_m1p0_tcr_off <- fixed(86400); label("Rate of TCR unbinding from MHC-peptide complex Lever 2014, PMID: 25145757 (1/day)")  # Supplementary Data 2 (k_M1p0_TCR_off = 1 1/second)
@@ -694,7 +694,7 @@ Anbari_2024_tebentafusp_qsp <- function() {
     c_cd47 <- fixed(5e+12); label("CD47 expression on cancer cells Basile1 2019 https://doi.org/10.1371/ journal... (molecule/dm^2)")  # Supplementary Data 2 (C_CD47 = 500 molecule/micrometer^2)
     m_pd1_total <- fixed(12500); label("PD-1 expression on macrophages estimated based on PD-1 expression on T cell C... (molecule)")  # Supplementary Data 2 (M_PD1_total = 12500 molecule)
     m_sirpa <- fixed(1e+12); label("SIRPa expression on macrophages Subramanian 2006, PMID: 16291597 (molecule/dm^2)")  # Supplementary Data 2 (M_SIRPa = 100 molecule/micrometer^2)
-    a_mcell <- fixed(1.3854423602331e-07); label("Surface area of the macrophage calculated based on the average macrophage dia... (dm^2)")  # Supplementary Data 2 (A_Mcell = 1385.4423602331 micrometer^2)
+    a_macrophage <- fixed(1.3854423602331e-07); label("Surface area of the macrophage calculated based on the average macrophage dia... (dm^2)")  # Supplementary Data 2 (A_Mcell = 1385.4423602331 micrometer^2)
     il10_50_phago <- fixed(0.27); label("Half-maximal IL-10 level for phagocytosis by macrophage Bian 2016, PMID: 2757... (nM)")  # Supplementary Data 2 (IL10_50_phago = 270 picomolarity)
     k_mac_c <- fixed(2); label("Association coefficient for macrophage and cancer cell estimated (unitless)")  # Supplementary Data 2 (K_Mac_C = 2 dimensionless)
     sa_tcell <- fixed(1.51310411930437e-08); label("Surface area of the T cell calculated based on the average T cell diameter Ch... (dm^2)")  # Supplementary Data 2 (SA_Tcell = 151.310411930437 micrometer^2)
@@ -987,8 +987,8 @@ Anbari_2024_tebentafusp_qsp <- function() {
     v41 <- k_t1_pro/N_aT * 2^(N_aT) * x_V_LN_aT1   # Supplementary Data 5 R41: aT1 cell proliferation
     v46 <- k_cell_clear * x_V_T_T1 * (kc_rec/(C_total^2 + kc_rec))   # Supplementary Data 5 R46: T cell clearance upon antigen clearance
     v48 <- k_t1 * x_V_T_T1 * C_total/(C_total + x_V_T_T1 + cell) * H_PD1_C1   # Supplementary Data 5 R48: T cell death from cancer
-    v106 <- k_in_pdl1 * (apc_pdl1_base/a_cell - x_syn_T_APC_PDL1_total)   # Supplementary Data 5 R106: Translocation of PDL1 between cell surface and cytoplasm
-    v107 <- k_in_pdl1 * (apc_pdl1_base/a_cell * r_pdl2apc - x_syn_T_APC_PDL2_total)   # Supplementary Data 5 R107: Translocation of PDL2 between cell surface and cytoplasm
+    v106 <- k_in_pdl1 * (apc_pdl1_base/a_cancer_cell - x_syn_T_APC_PDL1_total)   # Supplementary Data 5 R106: Translocation of PDL1 between cell surface and cytoplasm
+    v107 <- k_in_pdl1 * (apc_pdl1_base/a_cancer_cell * r_pdl2apc - x_syn_T_APC_PDL2_total)   # Supplementary Data 5 R107: Translocation of PDL2 between cell surface and cytoplasm
     v124 <- (k_t0_pro/N_aTh) * x_V_LN_aTh   # Supplementary Data 5 R124, reactant side per Th_module.m: aTh cell proliferation
     v125 <- (k_t0_pro/N_aTh) * 2^N_aTh * x_V_LN_aTh   # Supplementary Data 5 R125: aTh cell proliferation
     v131 <- k_cell_clear * x_V_T_Th * (kc_rec/(C_total^2 + kc_rec))   # Supplementary Data 5 R131: T cell clearance upon antigen clearance
@@ -996,14 +996,14 @@ Anbari_2024_tebentafusp_qsp <- function() {
     v145 <- k_cell_clear * x_V_T_MDSC * (kc_rec/(C_total^2 + kc_rec))   # Supplementary Data 5 R145: MDSC death upon tumor eradication
     v151 <- k_cell_clear * x_V_T_Mac_M1 * (kc_rec/(C_total^2 + kc_rec))   # Supplementary Data 5 R151: Macrophage death upon tumor eradication
     v152 <- k_cell_clear * x_V_T_Mac_M2 * (kc_rec/(C_total^2 + kc_rec))   # Supplementary Data 5 R152: Macrophage death upon tumor eradication
-    v165 <- k_in_pdl1 * (c1_pdl1_base/a_cell - x_syn_M_C_PDL1_total)   # Supplementary Data 5 R165: Translocation of PDL1 between cell surface and cytoplasm
-    v166 <- k_in_pdl1 * (c1_pdl1_base/a_cell * r_pdl2c1 - x_syn_M_C_PDL2_total)   # Supplementary Data 5 R166: Translocation of PDL2 between cell surface and cytoplasm
+    v165 <- k_in_pdl1 * (c1_pdl1_base/a_cancer_cell - x_syn_M_C_PDL1_total)   # Supplementary Data 5 R165: Translocation of PDL1 between cell surface and cytoplasm
+    v166 <- k_in_pdl1 * (c1_pdl1_base/a_cancer_cell * r_pdl2c1 - x_syn_M_C_PDL2_total)   # Supplementary Data 5 R166: Translocation of PDL2 between cell surface and cytoplasm
     v180 <- k_treg_tce * x_V_T_T1 * Tregs_/(x_V_T_T1 + Tregs_ + cell) * H_gp100_C1_T0   # Supplementary Data 5 R180: TCEs mediated T cell death from Tregs
     v181 <- k_c_btcell * x_V_T_T1 * x_V_T_C1/(k_t_c * x_V_T_C1 + x_V_T_T1 + cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + cell) * H_gp100_C1_T1 + k_c_btreg * x_V_T_T1 * x_V_T_C1/(k_t_c * x_V_T_C1 + x_V_T_C1 + cell) * x_V_T_C1/(x_V_T_C1 + k_t_treg * Tregs_ + cell) * H_gp100_C1_T0   # Supplementary Data 5 R181: TCEs Mediated Cancer cell killing by T cells
     vc2 <- k_t0_pro/N_aT0 * x_V_LN_aT0   # restored from Treg_module.m: aT0 cell proliferation aT0 consumed
     vc4 <- k_t1_pro/N_aT * x_V_LN_aT1   # restored from Teff_module.m: aT1 cell proliferation aT1 consumed
-    vc9 <- k_in_pdl1 * (c1_pdl1_base/a_cell - x_syn_T_C1_PDL1_total)   # restored from checkpoint_module.m: Translocation of PDL1 between cell surface and cytoplasm
-    vc10 <- k_in_pdl1 * (c1_pdl1_base/a_cell * r_pdl2c1 - x_syn_T_C1_PDL2_total)   # restored from checkpoint_module.m: Translocation of PDL2 between cell surface and cytoplasm
+    vc9 <- k_in_pdl1 * (c1_pdl1_base/a_cancer_cell - x_syn_T_C1_PDL1_total)   # restored from checkpoint_module.m: Translocation of PDL1 between cell surface and cytoplasm
+    vc10 <- k_in_pdl1 * (c1_pdl1_base/a_cancer_cell * r_pdl2c1 - x_syn_T_C1_PDL2_total)   # restored from checkpoint_module.m: Translocation of PDL2 between cell surface and cytoplasm
     x_V_T_P0 <- q_V_T_P0/vol_V_T
     x_V_T_P1 <- q_V_T_P1/vol_V_T
     x_V_T_teben <- q_V_T_teben/vol_V_T
@@ -1039,10 +1039,10 @@ Anbari_2024_tebentafusp_qsp <- function() {
     v73 <- k_p1_up * cell * x_V_T_P1 * vol_v_e   # Supplementary Data 5 R73: Antigen uptake by mature antigen presenting cells
     v81 <- q_T_teben * (x_V_C_teben/gamma_c_teben - x_V_T_teben/gamma_t_teben)   # Supplementary Data 5 R81: teben diffusive transport to tumor compartment
     v83 <- q_LD_teben * vol_V_T * x_V_T_teben/gamma_t_teben   # Supplementary Data 5 R83: teben convective transport from tumor to lymph node
-    v86 <- k_out_pdl1 * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_T_C1_PDL1_total/(c1_pdl1_base * r_pdl1_ifng/a_cell))   # Supplementary Data 5 R86: Translocation of PDL1 between cell surface and cytoplasm
-    v87 <- k_out_pdl1 * r_pdl2c1 * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_T_C1_PDL2_total/(c1_pdl1_base * r_pdl1_ifng/a_cell * r_pdl2c1))   # Supplementary Data 5 R87: Translocation of PDL2 between cell surface and cytoplasm
-    v104 <- k_out_pdl1 * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_T_APC_PDL1_total/(apc_pdl1_base * r_pdl1_ifng/a_cell))   # Supplementary Data 5 R104: Translocation of PDL1 between cell surface and cytoplasm
-    v105 <- k_out_pdl1 * r_pdl2apc * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_T_APC_PDL2_total/(apc_pdl1_base * r_pdl1_ifng/a_cell * r_pdl2apc))   # Supplementary Data 5 R105: Translocation of PDL2 between cell surface and cytoplasm
+    v86 <- k_out_pdl1 * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_T_C1_PDL1_total/(c1_pdl1_base * r_pdl1_ifng/a_cancer_cell))   # Supplementary Data 5 R86: Translocation of PDL1 between cell surface and cytoplasm
+    v87 <- k_out_pdl1 * r_pdl2c1 * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_T_C1_PDL2_total/(c1_pdl1_base * r_pdl1_ifng/a_cancer_cell * r_pdl2c1))   # Supplementary Data 5 R87: Translocation of PDL2 between cell surface and cytoplasm
+    v104 <- k_out_pdl1 * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_T_APC_PDL1_total/(apc_pdl1_base * r_pdl1_ifng/a_cancer_cell))   # Supplementary Data 5 R104: Translocation of PDL1 between cell surface and cytoplasm
+    v105 <- k_out_pdl1 * r_pdl2apc * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_T_APC_PDL2_total/(apc_pdl1_base * r_pdl1_ifng/a_cancer_cell * r_pdl2apc))   # Supplementary Data 5 R105: Translocation of PDL2 between cell surface and cytoplasm
     v137 <- k_tgfb_deg * (tgfbase - x_V_T_TGFb) * vol_V_T   # Supplementary Data 5 R137: TGFb secretion by triple-negative breast cancer cells
     v140 <- k_ifng_deg * x_V_T_IFNg   # Supplementary Data 5 R140: IFNg degradtion in tumor
     v142 <- k_ccl2_deg * x_V_T_CCL2   # Supplementary Data 5 R142: CCL2 degradation
@@ -1054,8 +1054,8 @@ Anbari_2024_tebentafusp_qsp <- function() {
     v160 <- k_il10_deg * x_V_T_IL10   # Supplementary Data 5 R160: Degradation of IL-10 in tumor
     v161 <- k_m2_pol * x_V_T_Mac_M1 * (x_V_T_TGFb/(x_V_T_TGFb + tgfb_50) + x_V_T_IL10/(x_V_T_IL10 + il10_50))   # Supplementary Data 5 R161: M1 to M2 macrophage polarization in tumor
     v162 <- k_m1_pol * x_V_T_Mac_M2 * (x_V_T_IL12/(x_V_T_IL12 + il12_50) + x_V_T_IFNg/(x_V_T_IFNg + ifng_50))   # Supplementary Data 5 R162: M2 to M1 macrophage polarization in tumor
-    v163 <- k_out_pdl1 * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_M_C_PDL1_total/(c1_pdl1_base * r_pdl1_ifng/a_cell))   # Supplementary Data 5 R163: Translocation of PDL1 between cell surface and cytoplasm
-    v164 <- k_out_pdl1 * r_pdl2c1 * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_M_C_PDL2_total/(c1_pdl1_base * r_pdl1_ifng/a_cell * r_pdl2c1))   # Supplementary Data 5 R164: Translocation of PDL2 between cell surface and cytoplasm
+    v163 <- k_out_pdl1 * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_M_C_PDL1_total/(c1_pdl1_base * r_pdl1_ifng/a_cancer_cell))   # Supplementary Data 5 R163: Translocation of PDL1 between cell surface and cytoplasm
+    v164 <- k_out_pdl1 * r_pdl2c1 * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_M_C_PDL2_total/(c1_pdl1_base * r_pdl1_ifng/a_cancer_cell * r_pdl2c1))   # Supplementary Data 5 R164: Translocation of PDL2 between cell surface and cytoplasm
     v172 <- kon_gp100_teben * (x_TCEsyn_T1_C1_gp100 * x_V_T_teben) - koff_gp100_teben * x_TCEsyn_T1_C1_gp100_teben   # Supplementary Data 5 R172: binding and unbinding of gp100 to teben on surface in synapse
     v174 <- kon_cd3_teben * (x_TCEsyn_T1_C1_CD3 * x_V_T_teben) - koff_cd3_teben * x_TCEsyn_T1_C1_CD3_teben   # Supplementary Data 5 R174: binding and unbinding of CD3 to teben on surface in synapse
     v176 <- kon_gp100_teben * (x_TCEsyn_T0_C1_gp100 * x_V_T_teben) - koff_gp100_teben * x_TCEsyn_T0_C1_gp100_teben   # Supplementary Data 5 R176: binding and unbinding of gp100 to teben on surface in synapse
@@ -1217,26 +1217,26 @@ Anbari_2024_tebentafusp_qsp <- function() {
     q_A_s_M1(0) <- 10000*vol_a_s   # Supplementary Data 4 (A_s.M1 = 1e-06 molecule/micrometer^2)
     q_A_s_M1p0(0) <- 10000*vol_a_s   # Supplementary Data 4 (A_s.M1p0 = 1e-06 molecule/micrometer^2)
     q_A_s_M1p1(0) <- 10000*vol_a_s   # Supplementary Data 4 (A_s.M1p1 = 1e-06 molecule/micrometer^2)
-    q_syn_T_C1_PD1(0) <- (t_pd1_total/a_tcell)*vol_syn_t_c1   # Supplementary Data 6 initialAssignment (syn_T_C1.PD1 = T_PD1_total /A_Tcell)
-    q_syn_T_C1_PDL1(0) <- (c1_pdl1_base/a_cell)*vol_syn_t_c1   # Supplementary Data 6 initialAssignment (syn_T_C1.PDL1 = C1_PDL1_base /A_cell)
-    q_syn_T_C1_PDL2(0) <- (c1_pdl1_base * r_pdl2c1/a_cell)*vol_syn_t_c1   # Supplementary Data 6 initialAssignment (syn_T_C1.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell)
-    q_syn_T_C1_CD28(0) <- (t_cd28_total/a_tcell)*vol_syn_t_c1   # Supplementary Data 6 initialAssignment (syn_T_C1.CD28 = T_CD28_total /A_Tcell)
-    q_syn_T_C1_CTLA4(0) <- (t_ctla4_syn/a_tcell)*vol_syn_t_c1   # Supplementary Data 6 initialAssignment (syn_T_C1.CTLA4 = T_CTLA4_syn /A_Tcell)
-    q_syn_T_C1_CD80(0) <- (c1_cd80_total/a_cell)*vol_syn_t_c1   # Supplementary Data 6 initialAssignment (syn_T_C1.CD80 = C1_CD80_total /A_cell)
-    q_syn_T_C1_CD86(0) <- (c1_cd86_total/a_cell)*vol_syn_t_c1   # Supplementary Data 6 initialAssignment (syn_T_C1.CD86 = C1_CD86_total /A_cell)
-    q_syn_T_APC_PD1(0) <- (t_pd1_total/a_tcell)*vol_syn_t_apc   # Supplementary Data 6 initialAssignment (syn_T_APC.PD1 = T_PD1_total /A_Tcell)
+    q_syn_T_C1_PD1(0) <- (t_pd1_total/a_t_cell)*vol_syn_t_c1   # Supplementary Data 6 initialAssignment (syn_T_C1.PD1 = T_PD1_total /A_Tcell)
+    q_syn_T_C1_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*vol_syn_t_c1   # Supplementary Data 6 initialAssignment (syn_T_C1.PDL1 = C1_PDL1_base /A_cell)
+    q_syn_T_C1_PDL2(0) <- (c1_pdl1_base * r_pdl2c1/a_cancer_cell)*vol_syn_t_c1   # Supplementary Data 6 initialAssignment (syn_T_C1.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell)
+    q_syn_T_C1_CD28(0) <- (t_cd28_total/a_t_cell)*vol_syn_t_c1   # Supplementary Data 6 initialAssignment (syn_T_C1.CD28 = T_CD28_total /A_Tcell)
+    q_syn_T_C1_CTLA4(0) <- (t_ctla4_syn/a_t_cell)*vol_syn_t_c1   # Supplementary Data 6 initialAssignment (syn_T_C1.CTLA4 = T_CTLA4_syn /A_Tcell)
+    q_syn_T_C1_CD80(0) <- (c1_cd80_total/a_cancer_cell)*vol_syn_t_c1   # Supplementary Data 6 initialAssignment (syn_T_C1.CD80 = C1_CD80_total /A_cell)
+    q_syn_T_C1_CD86(0) <- (c1_cd86_total/a_cancer_cell)*vol_syn_t_c1   # Supplementary Data 6 initialAssignment (syn_T_C1.CD86 = C1_CD86_total /A_cell)
+    q_syn_T_APC_PD1(0) <- (t_pd1_total/a_t_cell)*vol_syn_t_apc   # Supplementary Data 6 initialAssignment (syn_T_APC.PD1 = T_PD1_total /A_Tcell)
     q_syn_T_APC_PDL1(0) <- (apc_pdl1_base/a_apc)*vol_syn_t_apc   # Supplementary Data 6 initialAssignment (syn_T_APC.PDL1 = APC_PDL1_base /A_APC)
     q_syn_T_APC_PDL2(0) <- (apc_pdl1_base * r_pdl2apc/a_apc)*vol_syn_t_apc   # Supplementary Data 6 initialAssignment (syn_T_APC.PDL2 = APC_PDL1_base*r_PDL2APC /A_APC)
-    q_syn_T_APC_CD28(0) <- (t_cd28_total/a_tcell)*vol_syn_t_apc   # Supplementary Data 6 initialAssignment (syn_T_APC.CD28 = T_CD28_total /A_Tcell)
-    q_syn_T_APC_CTLA4(0) <- (t_ctla4_syn/a_tcell)*vol_syn_t_apc   # Supplementary Data 6 initialAssignment (syn_T_APC.CTLA4 = T_CTLA4_syn /A_Tcell)
+    q_syn_T_APC_CD28(0) <- (t_cd28_total/a_t_cell)*vol_syn_t_apc   # Supplementary Data 6 initialAssignment (syn_T_APC.CD28 = T_CD28_total /A_Tcell)
+    q_syn_T_APC_CTLA4(0) <- (t_ctla4_syn/a_t_cell)*vol_syn_t_apc   # Supplementary Data 6 initialAssignment (syn_T_APC.CTLA4 = T_CTLA4_syn /A_Tcell)
     q_syn_T_APC_CD80(0) <- (apc_cd80_total/a_apc)*vol_syn_t_apc   # Supplementary Data 6 initialAssignment (syn_T_APC.CD80 = APC_CD80_total /A_APC)
     q_syn_T_APC_CD86(0) <- (apc_cd86_total/a_apc)*vol_syn_t_apc   # Supplementary Data 6 initialAssignment (syn_T_APC.CD86 = APC_CD86_total /A_APC)
     q_syn_M_C_CD47(0) <- (c_cd47)*vol_syn_m_c   # Supplementary Data 6 initialAssignment (syn_M_C.CD47 = C_CD47)
     q_syn_M_C_SIRPa(0) <- (m_sirpa)*vol_syn_m_c   # Supplementary Data 6 initialAssignment (syn_M_C.SIRPa = M_SIRPa)
-    q_syn_M_C_PD1(0) <- (m_pd1_total/a_mcell)*vol_syn_m_c   # Supplementary Data 6 initialAssignment (syn_M_C.PD1 = M_PD1_total /A_Mcell)
-    q_syn_M_C_PDL1(0) <- (c1_pdl1_base/a_cell)*vol_syn_m_c   # Supplementary Data 6 initialAssignment (syn_M_C.PDL1 = C1_PDL1_base /A_cell)
-    q_syn_M_C_PDL2(0) <- (c1_pdl1_base * r_pdl2c1/a_cell)*vol_syn_m_c   # Supplementary Data 6 initialAssignment (syn_M_C.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell)
-    q_syn_M_C_CD80(0) <- (c1_cd80_total/a_cell)*vol_syn_m_c   # Supplementary Data 6 initialAssignment (syn_M_C.CD80 = C1_CD80_total/A_cell)
+    q_syn_M_C_PD1(0) <- (m_pd1_total/a_macrophage)*vol_syn_m_c   # Supplementary Data 6 initialAssignment (syn_M_C.PD1 = M_PD1_total /A_Mcell)
+    q_syn_M_C_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*vol_syn_m_c   # Supplementary Data 6 initialAssignment (syn_M_C.PDL1 = C1_PDL1_base /A_cell)
+    q_syn_M_C_PDL2(0) <- (c1_pdl1_base * r_pdl2c1/a_cancer_cell)*vol_syn_m_c   # Supplementary Data 6 initialAssignment (syn_M_C.PDL2 = C1_PDL1_base*r_PDL2C1 /A_cell)
+    q_syn_M_C_CD80(0) <- (c1_cd80_total/a_cancer_cell)*vol_syn_m_c   # Supplementary Data 6 initialAssignment (syn_M_C.CD80 = C1_CD80_total/A_cell)
     q_TCEsyn_T1_C1_gp100(0) <- (c1_gp100_total/sa_cell)*vol_tcesyn_t1_c1   # Supplementary Data 6 initialAssignment (TCEsyn_T1_C1.gp100 = C1_gp100_total /SA_cell)
     q_TCEsyn_T1_C1_CD3(0) <- (t1_cd3_total/sa_tcell)*vol_tcesyn_t1_c1   # Supplementary Data 6 initialAssignment (TCEsyn_T1_C1.CD3 = T1_CD3_total /SA_Tcell)
     q_TCEsyn_T0_C1_gp100(0) <- (c1_gp100_total/sa_cell)*vol_tcesyn_t0_c1   # Supplementary Data 6 initialAssignment (TCEsyn_T0_C1.gp100 = C1_gp100_total /SA_cell)

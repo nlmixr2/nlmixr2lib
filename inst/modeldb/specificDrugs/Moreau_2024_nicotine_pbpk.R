@@ -105,7 +105,7 @@ Moreau_2024_nicotine_pbpk <- function() {
     "lpc_alveolar",
     "lpc_rest",
     "lpc_tracheobronchial",
-    "lpurt",
+    "lpc_upper_respiratory_tract",
     "n_session",
     "npuffpersession",
     "puff_dur",
@@ -212,7 +212,7 @@ Moreau_2024_nicotine_pbpk <- function() {
     # =====================================================================
     dlc <- fixed(4.87e-9); label("Nicotine diffusion coefficient across epithelium (cm^2/s)") # Supp Mat 1 'DLc = 4.87*10^-9'; Table 2 DLc = 4.87E-9 (QSAR)
     lpc_liver <- fixed(log(7)); label("Liver:blood partition coefficient (unitless)") # Supp Mat 1 'PL = 7'; Table 2 PL fitted = 7 (Teeguarden 2013)
-    lpurt <- fixed(log(1.23)); label("Upper respiratory tract:blood partition coefficient (unitless)") # Supp Mat 1 'PURT = 1.23'; Table 2 PURT fitted = 1.23 (Robinson 1992)
+    lpc_upper_respiratory_tract <- fixed(log(1.23)); label("Upper respiratory tract:blood partition coefficient (unitless)") # Supp Mat 1 'PURT = 1.23'; Table 2 PURT fitted = 1.23 (Robinson 1992)
     lpc_tracheobronchial <- fixed(log(0.1)); label("Tracheobronchial:blood partition coefficient (unitless)") # Supp Mat 1 'PTB = 0.1'; Table 2 PTB fitted = 0.1 (Robinson 1992)
     lpc_alveolar <- fixed(log(0.1)); label("Alveolar:blood partition coefficient (unitless)") # Supp Mat 1 'PALV = 0.1'; Table 2 PALV fitted = 0.1 (Robinson 1992)
     lpc_rest <- fixed(log(1.48)); label("Rest-of-body:blood partition coefficient (unitless)") # Supp Mat 1 'PRB = 1.48'; Table 2 PRB fitted = 1.48 (Teeguarden 2013)
@@ -281,7 +281,7 @@ Moreau_2024_nicotine_pbpk <- function() {
     kttb <- (dl * satb) / ((tmucepithtb / 2) + (ttb / 2))
     ktpulm <- (dl * (sata + sapulm)) / ((tmucepithpulm / 2) + (tta / 2))
     pc_liver <- exp(lpc_liver)
-    purt <- exp(lpurt)
+    pc_upper_respiratory_tract <- exp(lpc_upper_respiratory_tract)
     pc_tracheobronchial <- exp(lpc_tracheobronchial)
     pc_alveolar <- exp(lpc_alveolar)
     pc_rest <- exp(lpc_rest)
@@ -322,7 +322,7 @@ Moreau_2024_nicotine_pbpk <- function() {
     cout_rest <- c_rest / pc_rest
     c_urtm <- a_urt_mucus / vt1
     c_urt <- a_urt / vurt
-    cout_urt <- c_urt / purt
+    cout_urt <- c_urt / pc_upper_respiratory_tract
     c_tbm <- a_tb_mucus / vt2
     c_tb <- a_tb / vtb
     cout_tb <- c_tb / pc_tracheobronchial
@@ -344,8 +344,8 @@ Moreau_2024_nicotine_pbpk <- function() {
 
     # Respiratory tract: aerosol particles deposit into each mucus layer and
     # diffuse into the perfused submucosa, which exchanges with arterial blood.
-    d/dt(a_urt_mucus) <- furt * rpuff * dosing_on - kturt * cm3_to_l * c_urtm / purt
-    d/dt(a_urt) <- kturt * cm3_to_l * (c_urtm / purt) + qurt * (c_art - cout_urt)
+    d/dt(a_urt_mucus) <- furt * rpuff * dosing_on - kturt * cm3_to_l * c_urtm / pc_upper_respiratory_tract
+    d/dt(a_urt) <- kturt * cm3_to_l * (c_urtm / pc_upper_respiratory_tract) + qurt * (c_art - cout_urt)
     d/dt(a_tb_mucus) <- ftb * rpuff * dosing_on - kttb * cm3_to_l * c_tbm / pc_tracheobronchial
     d/dt(a_tb) <- kttb * cm3_to_l * (c_tbm / pc_tracheobronchial) + qtb * (c_art - cout_tb)
     d/dt(a_pulm_mucus) <- fpulm * rpuff * dosing_on - ktpulm * cm3_to_l * c_pulmm / pc_alveolar

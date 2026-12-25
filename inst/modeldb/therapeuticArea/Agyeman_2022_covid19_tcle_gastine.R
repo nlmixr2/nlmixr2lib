@@ -96,9 +96,9 @@ Agyeman_2022_covid19_tcle_gastine <- function() {
     label("Death rate of productively infected cells delta (1/day)") # Table S2, TCLE column: delta = 0.69 1/day (RSE 12.6%)
     lrho <- log(2.96e3)
     label("Viral production rate rho (copies/cell/day)") # Table S2, TCLE column: rho = 2.96 x 10^3 copies/ml.day^-1 (RSE 4.3%)
-    lc <- log(11.6)
+    lkel_virus <- log(11.6)
     label("Viral clearance rate c (1/day)") # Table S2, TCLE column: c = 11.6 1/day (RSE 9.4%)
-    lk <- log(9.23)
+    lktr_eclipse <- log(9.23)
     label("Conversion rate from eclipse-phase to productively infected cells k (1/day)") # Table S2, TCLE column: k = 9.23 1/day (RSE 10.6%)
 
     lt0 <- fixed(log(1.3e5))
@@ -115,8 +115,8 @@ Agyeman_2022_covid19_tcle_gastine <- function() {
     etalbeta ~ fixed(0)
     etaldelta ~ fixed(0)
     etalrho ~ fixed(0)
-    etalc ~ fixed(0)
-    etalk ~ fixed(0)
+    etalkel_virus ~ fixed(0)
+    etalktr_eclipse ~ fixed(0)
 
     # Section 2.3: additive (normal) residual error on the log-transformed viral
     # load; magnitude not reported, so held at zero.
@@ -128,8 +128,8 @@ Agyeman_2022_covid19_tcle_gastine <- function() {
     beta <- exp(lbeta + etalbeta)
     delta <- exp(ldelta + etaldelta)
     rho <- exp(lrho + etalrho)
-    c <- exp(lc + etalc)
-    k <- exp(lk + etalk)
+    kel_virus <- exp(lkel_virus + etalkel_virus)
+    ktr_eclipse <- exp(lktr_eclipse + etalktr_eclipse)
     T0 <- exp(lt0)
     I10 <- exp(li10)
     V0 <- exp(lv0)
@@ -138,9 +138,9 @@ Agyeman_2022_covid19_tcle_gastine <- function() {
     # infection flux is a gain for I1 (Figure 1D, and Equation 7 reproduces the
     # tabulated R0 only with this sign).
     d/dt(target) <- -beta * target * virus
-    d/dt(eclipse) <- beta * target * virus - k * eclipse
-    d/dt(infected) <- k * eclipse - delta * infected
-    d/dt(virus) <- rho * infected - c * virus - beta * target * virus
+    d/dt(eclipse) <- beta * target * virus - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
+    d/dt(virus) <- rho * infected - kel_virus * virus - beta * target * virus
     target(0) <- T0
     eclipse(0) <- I10
     infected(0) <- 0

@@ -127,9 +127,9 @@ r0_l <- function(ui, structure) {
     SI = NA_real_,
     rTCL = exp(th[["lgamma"]]) / delta,
     TCL = exp(th[["lrho"]] + th[["lbeta"]] + th[["lt0"]]) /
-      (exp(th[["lc"]]) * delta),
+      (exp(th[["lkel_virus"]]) * delta),
     TCLE = exp(th[["lrho"]] + th[["lbeta"]] + th[["lt0"]]) /
-      (delta * (exp(th[["lc"]]) + exp(th[["lbeta"]] + th[["lt0"]])))
+      (delta * (exp(th[["lkel_virus"]]) + exp(th[["lbeta"]] + th[["lt0"]])))
   )
   c(R0 = r0, L = 1 / delta)
 }

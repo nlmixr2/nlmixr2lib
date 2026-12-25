@@ -2397,7 +2397,7 @@ Boger_2018_inhaled_pbpk <- function() {
     kp_fat <- fixed(0.5558844999); label("Kp, adipose (unitless)")                                           # Table 2, K_p,adipose = 0.56
     kp_liver <- fixed(5.926939171); label("Kp, hepatic (unitless)")                                         # Table 2, K_p,hepatic = 5.9
     kp_gut <- fixed(3.69975855); label("Kp, gut (unitless)")                                               # Table 2, K_p,gut = 3.7
-    kpulung <- fixed(6.5); label("Unbound tissue-plasma partition coefficient, lung (unitless)")  # Table 2, K_p,u,lung = 6.5
+    kpu_lung <- fixed(6.5); label("Unbound tissue-plasma partition coefficient, lung (unitless)")  # Table 2, K_p,u,lung = 6.5
 
     # ---------------- physiology (Table S1, 70 kg adult) ----------------
     v_spleen <- fixed(0.182); label("Spleen volume (L)")                                   # Table S1, 0.0026 x 70 kg
@@ -2425,7 +2425,7 @@ Boger_2018_inhaled_pbpk <- function() {
     ka <- exp(lka)
     # Kp,lung from the unbound partition coefficient and the plasma
     # unbound fraction (Appendix S2, +drug/loadData.m).
-    kplung <- kpulung * fup
+    kplung <- kpu_lung * fup
     # Nernst-Brunner shrinkage rate in squared radius (Eq. 10):
     # dz/dt = -2 * vdiff / (dens * vrr) * (cs - fuelf * C_elf).
     kdiss <- 2 * vdiff / (dens * vrr)
@@ -3052,107 +3052,107 @@ Boger_2018_inhaled_pbpk <- function() {
       cl * cven
 
     # Tracheobronchial slabs (Eqs 7-9); perfused by bronchial blood flow.
-    d/dt(elf_tb_slab1) <- -fuelf * que1 * cuf1 + que1 * cup1 / kpulung + disu1
-    d/dt(epithelium_tb_slab1) <- fuelf * que1 * cuf1 - que1 * cup1 / kpulung -
-      qus1 * cup1 / kpulung + qus1 * cus1 / kpulung
-    d/dt(subepithelium_tb_slab1) <- qus1 * cup1 / kpulung - qus1 * cus1 / kpulung +
+    d/dt(elf_tb_slab1) <- -fuelf * que1 * cuf1 + que1 * cup1 / kpu_lung + disu1
+    d/dt(epithelium_tb_slab1) <- fuelf * que1 * cuf1 - que1 * cup1 / kpu_lung -
+      qus1 * cup1 / kpu_lung + qus1 * cus1 / kpu_lung
+    d/dt(subepithelium_tb_slab1) <- qus1 * cup1 / kpu_lung - qus1 * cus1 / kpu_lung +
       qu1 * cart - qu1 * bpr * cus1 / kplung
-    d/dt(elf_tb_slab2) <- -fuelf * que2 * cuf2 + que2 * cup2 / kpulung + disu2
-    d/dt(epithelium_tb_slab2) <- fuelf * que2 * cuf2 - que2 * cup2 / kpulung -
-      qus2 * cup2 / kpulung + qus2 * cus2 / kpulung
-    d/dt(subepithelium_tb_slab2) <- qus2 * cup2 / kpulung - qus2 * cus2 / kpulung +
+    d/dt(elf_tb_slab2) <- -fuelf * que2 * cuf2 + que2 * cup2 / kpu_lung + disu2
+    d/dt(epithelium_tb_slab2) <- fuelf * que2 * cuf2 - que2 * cup2 / kpu_lung -
+      qus2 * cup2 / kpu_lung + qus2 * cus2 / kpu_lung
+    d/dt(subepithelium_tb_slab2) <- qus2 * cup2 / kpu_lung - qus2 * cus2 / kpu_lung +
       qu2 * cart - qu2 * bpr * cus2 / kplung
-    d/dt(elf_tb_slab3) <- -fuelf * que3 * cuf3 + que3 * cup3 / kpulung + disu3
-    d/dt(epithelium_tb_slab3) <- fuelf * que3 * cuf3 - que3 * cup3 / kpulung -
-      qus3 * cup3 / kpulung + qus3 * cus3 / kpulung
-    d/dt(subepithelium_tb_slab3) <- qus3 * cup3 / kpulung - qus3 * cus3 / kpulung +
+    d/dt(elf_tb_slab3) <- -fuelf * que3 * cuf3 + que3 * cup3 / kpu_lung + disu3
+    d/dt(epithelium_tb_slab3) <- fuelf * que3 * cuf3 - que3 * cup3 / kpu_lung -
+      qus3 * cup3 / kpu_lung + qus3 * cus3 / kpu_lung
+    d/dt(subepithelium_tb_slab3) <- qus3 * cup3 / kpu_lung - qus3 * cus3 / kpu_lung +
       qu3 * cart - qu3 * bpr * cus3 / kplung
-    d/dt(elf_tb_slab4) <- -fuelf * que4 * cuf4 + que4 * cup4 / kpulung + disu4
-    d/dt(epithelium_tb_slab4) <- fuelf * que4 * cuf4 - que4 * cup4 / kpulung -
-      qus4 * cup4 / kpulung + qus4 * cus4 / kpulung
-    d/dt(subepithelium_tb_slab4) <- qus4 * cup4 / kpulung - qus4 * cus4 / kpulung +
+    d/dt(elf_tb_slab4) <- -fuelf * que4 * cuf4 + que4 * cup4 / kpu_lung + disu4
+    d/dt(epithelium_tb_slab4) <- fuelf * que4 * cuf4 - que4 * cup4 / kpu_lung -
+      qus4 * cup4 / kpu_lung + qus4 * cus4 / kpu_lung
+    d/dt(subepithelium_tb_slab4) <- qus4 * cup4 / kpu_lung - qus4 * cus4 / kpu_lung +
       qu4 * cart - qu4 * bpr * cus4 / kplung
-    d/dt(elf_tb_slab5) <- -fuelf * que5 * cuf5 + que5 * cup5 / kpulung + disu5
-    d/dt(epithelium_tb_slab5) <- fuelf * que5 * cuf5 - que5 * cup5 / kpulung -
-      qus5 * cup5 / kpulung + qus5 * cus5 / kpulung
-    d/dt(subepithelium_tb_slab5) <- qus5 * cup5 / kpulung - qus5 * cus5 / kpulung +
+    d/dt(elf_tb_slab5) <- -fuelf * que5 * cuf5 + que5 * cup5 / kpu_lung + disu5
+    d/dt(epithelium_tb_slab5) <- fuelf * que5 * cuf5 - que5 * cup5 / kpu_lung -
+      qus5 * cup5 / kpu_lung + qus5 * cus5 / kpu_lung
+    d/dt(subepithelium_tb_slab5) <- qus5 * cup5 / kpu_lung - qus5 * cus5 / kpu_lung +
       qu5 * cart - qu5 * bpr * cus5 / kplung
-    d/dt(elf_tb_slab6) <- -fuelf * que6 * cuf6 + que6 * cup6 / kpulung + disu6
-    d/dt(epithelium_tb_slab6) <- fuelf * que6 * cuf6 - que6 * cup6 / kpulung -
-      qus6 * cup6 / kpulung + qus6 * cus6 / kpulung
-    d/dt(subepithelium_tb_slab6) <- qus6 * cup6 / kpulung - qus6 * cus6 / kpulung +
+    d/dt(elf_tb_slab6) <- -fuelf * que6 * cuf6 + que6 * cup6 / kpu_lung + disu6
+    d/dt(epithelium_tb_slab6) <- fuelf * que6 * cuf6 - que6 * cup6 / kpu_lung -
+      qus6 * cup6 / kpu_lung + qus6 * cus6 / kpu_lung
+    d/dt(subepithelium_tb_slab6) <- qus6 * cup6 / kpu_lung - qus6 * cus6 / kpu_lung +
       qu6 * cart - qu6 * bpr * cus6 / kplung
-    d/dt(elf_tb_slab7) <- -fuelf * que7 * cuf7 + que7 * cup7 / kpulung + disu7
-    d/dt(epithelium_tb_slab7) <- fuelf * que7 * cuf7 - que7 * cup7 / kpulung -
-      qus7 * cup7 / kpulung + qus7 * cus7 / kpulung
-    d/dt(subepithelium_tb_slab7) <- qus7 * cup7 / kpulung - qus7 * cus7 / kpulung +
+    d/dt(elf_tb_slab7) <- -fuelf * que7 * cuf7 + que7 * cup7 / kpu_lung + disu7
+    d/dt(epithelium_tb_slab7) <- fuelf * que7 * cuf7 - que7 * cup7 / kpu_lung -
+      qus7 * cup7 / kpu_lung + qus7 * cus7 / kpu_lung
+    d/dt(subepithelium_tb_slab7) <- qus7 * cup7 / kpu_lung - qus7 * cus7 / kpu_lung +
       qu7 * cart - qu7 * bpr * cus7 / kplung
-    d/dt(elf_tb_slab8) <- -fuelf * que8 * cuf8 + que8 * cup8 / kpulung + disu8
-    d/dt(epithelium_tb_slab8) <- fuelf * que8 * cuf8 - que8 * cup8 / kpulung -
-      qus8 * cup8 / kpulung + qus8 * cus8 / kpulung
-    d/dt(subepithelium_tb_slab8) <- qus8 * cup8 / kpulung - qus8 * cus8 / kpulung +
+    d/dt(elf_tb_slab8) <- -fuelf * que8 * cuf8 + que8 * cup8 / kpu_lung + disu8
+    d/dt(epithelium_tb_slab8) <- fuelf * que8 * cuf8 - que8 * cup8 / kpu_lung -
+      qus8 * cup8 / kpu_lung + qus8 * cus8 / kpu_lung
+    d/dt(subepithelium_tb_slab8) <- qus8 * cup8 / kpu_lung - qus8 * cus8 / kpu_lung +
       qu8 * cart - qu8 * bpr * cus8 / kplung
-    d/dt(elf_tb_slab9) <- -fuelf * que9 * cuf9 + que9 * cup9 / kpulung + disu9
-    d/dt(epithelium_tb_slab9) <- fuelf * que9 * cuf9 - que9 * cup9 / kpulung -
-      qus9 * cup9 / kpulung + qus9 * cus9 / kpulung
-    d/dt(subepithelium_tb_slab9) <- qus9 * cup9 / kpulung - qus9 * cus9 / kpulung +
+    d/dt(elf_tb_slab9) <- -fuelf * que9 * cuf9 + que9 * cup9 / kpu_lung + disu9
+    d/dt(epithelium_tb_slab9) <- fuelf * que9 * cuf9 - que9 * cup9 / kpu_lung -
+      qus9 * cup9 / kpu_lung + qus9 * cus9 / kpu_lung
+    d/dt(subepithelium_tb_slab9) <- qus9 * cup9 / kpu_lung - qus9 * cus9 / kpu_lung +
       qu9 * cart - qu9 * bpr * cus9 / kplung
-    d/dt(elf_tb_slab10) <- -fuelf * que10 * cuf10 + que10 * cup10 / kpulung + disu10
-    d/dt(epithelium_tb_slab10) <- fuelf * que10 * cuf10 - que10 * cup10 / kpulung -
-      qus10 * cup10 / kpulung + qus10 * cus10 / kpulung
-    d/dt(subepithelium_tb_slab10) <- qus10 * cup10 / kpulung - qus10 * cus10 / kpulung +
+    d/dt(elf_tb_slab10) <- -fuelf * que10 * cuf10 + que10 * cup10 / kpu_lung + disu10
+    d/dt(epithelium_tb_slab10) <- fuelf * que10 * cuf10 - que10 * cup10 / kpu_lung -
+      qus10 * cup10 / kpu_lung + qus10 * cus10 / kpu_lung
+    d/dt(subepithelium_tb_slab10) <- qus10 * cup10 / kpu_lung - qus10 * cus10 / kpu_lung +
       qu10 * cart - qu10 * bpr * cus10 / kplung
-    d/dt(elf_tb_slab11) <- -fuelf * que11 * cuf11 + que11 * cup11 / kpulung + disu11
-    d/dt(epithelium_tb_slab11) <- fuelf * que11 * cuf11 - que11 * cup11 / kpulung -
-      qus11 * cup11 / kpulung + qus11 * cus11 / kpulung
-    d/dt(subepithelium_tb_slab11) <- qus11 * cup11 / kpulung - qus11 * cus11 / kpulung +
+    d/dt(elf_tb_slab11) <- -fuelf * que11 * cuf11 + que11 * cup11 / kpu_lung + disu11
+    d/dt(epithelium_tb_slab11) <- fuelf * que11 * cuf11 - que11 * cup11 / kpu_lung -
+      qus11 * cup11 / kpu_lung + qus11 * cus11 / kpu_lung
+    d/dt(subepithelium_tb_slab11) <- qus11 * cup11 / kpu_lung - qus11 * cus11 / kpu_lung +
       qu11 * cart - qu11 * bpr * cus11 / kplung
-    d/dt(elf_tb_slab12) <- -fuelf * que12 * cuf12 + que12 * cup12 / kpulung + disu12
-    d/dt(epithelium_tb_slab12) <- fuelf * que12 * cuf12 - que12 * cup12 / kpulung -
-      qus12 * cup12 / kpulung + qus12 * cus12 / kpulung
-    d/dt(subepithelium_tb_slab12) <- qus12 * cup12 / kpulung - qus12 * cus12 / kpulung +
+    d/dt(elf_tb_slab12) <- -fuelf * que12 * cuf12 + que12 * cup12 / kpu_lung + disu12
+    d/dt(epithelium_tb_slab12) <- fuelf * que12 * cuf12 - que12 * cup12 / kpu_lung -
+      qus12 * cup12 / kpu_lung + qus12 * cus12 / kpu_lung
+    d/dt(subepithelium_tb_slab12) <- qus12 * cup12 / kpu_lung - qus12 * cus12 / kpu_lung +
       qu12 * cart - qu12 * bpr * cus12 / kplung
 
     # Alveolar slabs (Eqs 7-9); perfused by the whole cardiac output.
-    d/dt(elf_alv_slab1) <- -fuelf * qle1 * clf1 + qle1 * clp1 / kpulung + disl1
-    d/dt(epithelium_alv_slab1) <- fuelf * qle1 * clf1 - qle1 * clp1 / kpulung -
-      qls1 * clp1 / kpulung + qls1 * cls1 / kpulung
-    d/dt(subepithelium_alv_slab1) <- qls1 * clp1 / kpulung - qls1 * cls1 / kpulung +
+    d/dt(elf_alv_slab1) <- -fuelf * qle1 * clf1 + qle1 * clp1 / kpu_lung + disl1
+    d/dt(epithelium_alv_slab1) <- fuelf * qle1 * clf1 - qle1 * clp1 / kpu_lung -
+      qls1 * clp1 / kpu_lung + qls1 * cls1 / kpu_lung
+    d/dt(subepithelium_alv_slab1) <- qls1 * clp1 / kpu_lung - qls1 * cls1 / kpu_lung +
       ql1 * cven - ql1 * bpr * cls1 / kplung
-    d/dt(elf_alv_slab2) <- -fuelf * qle2 * clf2 + qle2 * clp2 / kpulung + disl2
-    d/dt(epithelium_alv_slab2) <- fuelf * qle2 * clf2 - qle2 * clp2 / kpulung -
-      qls2 * clp2 / kpulung + qls2 * cls2 / kpulung
-    d/dt(subepithelium_alv_slab2) <- qls2 * clp2 / kpulung - qls2 * cls2 / kpulung +
+    d/dt(elf_alv_slab2) <- -fuelf * qle2 * clf2 + qle2 * clp2 / kpu_lung + disl2
+    d/dt(epithelium_alv_slab2) <- fuelf * qle2 * clf2 - qle2 * clp2 / kpu_lung -
+      qls2 * clp2 / kpu_lung + qls2 * cls2 / kpu_lung
+    d/dt(subepithelium_alv_slab2) <- qls2 * clp2 / kpu_lung - qls2 * cls2 / kpu_lung +
       ql2 * cven - ql2 * bpr * cls2 / kplung
-    d/dt(elf_alv_slab3) <- -fuelf * qle3 * clf3 + qle3 * clp3 / kpulung + disl3
-    d/dt(epithelium_alv_slab3) <- fuelf * qle3 * clf3 - qle3 * clp3 / kpulung -
-      qls3 * clp3 / kpulung + qls3 * cls3 / kpulung
-    d/dt(subepithelium_alv_slab3) <- qls3 * clp3 / kpulung - qls3 * cls3 / kpulung +
+    d/dt(elf_alv_slab3) <- -fuelf * qle3 * clf3 + qle3 * clp3 / kpu_lung + disl3
+    d/dt(epithelium_alv_slab3) <- fuelf * qle3 * clf3 - qle3 * clp3 / kpu_lung -
+      qls3 * clp3 / kpu_lung + qls3 * cls3 / kpu_lung
+    d/dt(subepithelium_alv_slab3) <- qls3 * clp3 / kpu_lung - qls3 * cls3 / kpu_lung +
       ql3 * cven - ql3 * bpr * cls3 / kplung
-    d/dt(elf_alv_slab4) <- -fuelf * qle4 * clf4 + qle4 * clp4 / kpulung + disl4
-    d/dt(epithelium_alv_slab4) <- fuelf * qle4 * clf4 - qle4 * clp4 / kpulung -
-      qls4 * clp4 / kpulung + qls4 * cls4 / kpulung
-    d/dt(subepithelium_alv_slab4) <- qls4 * clp4 / kpulung - qls4 * cls4 / kpulung +
+    d/dt(elf_alv_slab4) <- -fuelf * qle4 * clf4 + qle4 * clp4 / kpu_lung + disl4
+    d/dt(epithelium_alv_slab4) <- fuelf * qle4 * clf4 - qle4 * clp4 / kpu_lung -
+      qls4 * clp4 / kpu_lung + qls4 * cls4 / kpu_lung
+    d/dt(subepithelium_alv_slab4) <- qls4 * clp4 / kpu_lung - qls4 * cls4 / kpu_lung +
       ql4 * cven - ql4 * bpr * cls4 / kplung
-    d/dt(elf_alv_slab5) <- -fuelf * qle5 * clf5 + qle5 * clp5 / kpulung + disl5
-    d/dt(epithelium_alv_slab5) <- fuelf * qle5 * clf5 - qle5 * clp5 / kpulung -
-      qls5 * clp5 / kpulung + qls5 * cls5 / kpulung
-    d/dt(subepithelium_alv_slab5) <- qls5 * clp5 / kpulung - qls5 * cls5 / kpulung +
+    d/dt(elf_alv_slab5) <- -fuelf * qle5 * clf5 + qle5 * clp5 / kpu_lung + disl5
+    d/dt(epithelium_alv_slab5) <- fuelf * qle5 * clf5 - qle5 * clp5 / kpu_lung -
+      qls5 * clp5 / kpu_lung + qls5 * cls5 / kpu_lung
+    d/dt(subepithelium_alv_slab5) <- qls5 * clp5 / kpu_lung - qls5 * cls5 / kpu_lung +
       ql5 * cven - ql5 * bpr * cls5 / kplung
-    d/dt(elf_alv_slab6) <- -fuelf * qle6 * clf6 + qle6 * clp6 / kpulung + disl6
-    d/dt(epithelium_alv_slab6) <- fuelf * qle6 * clf6 - qle6 * clp6 / kpulung -
-      qls6 * clp6 / kpulung + qls6 * cls6 / kpulung
-    d/dt(subepithelium_alv_slab6) <- qls6 * clp6 / kpulung - qls6 * cls6 / kpulung +
+    d/dt(elf_alv_slab6) <- -fuelf * qle6 * clf6 + qle6 * clp6 / kpu_lung + disl6
+    d/dt(epithelium_alv_slab6) <- fuelf * qle6 * clf6 - qle6 * clp6 / kpu_lung -
+      qls6 * clp6 / kpu_lung + qls6 * cls6 / kpu_lung
+    d/dt(subepithelium_alv_slab6) <- qls6 * clp6 / kpu_lung - qls6 * cls6 / kpu_lung +
       ql6 * cven - ql6 * bpr * cls6 / kplung
-    d/dt(elf_alv_slab7) <- -fuelf * qle7 * clf7 + qle7 * clp7 / kpulung + disl7
-    d/dt(epithelium_alv_slab7) <- fuelf * qle7 * clf7 - qle7 * clp7 / kpulung -
-      qls7 * clp7 / kpulung + qls7 * cls7 / kpulung
-    d/dt(subepithelium_alv_slab7) <- qls7 * clp7 / kpulung - qls7 * cls7 / kpulung +
+    d/dt(elf_alv_slab7) <- -fuelf * qle7 * clf7 + qle7 * clp7 / kpu_lung + disl7
+    d/dt(epithelium_alv_slab7) <- fuelf * qle7 * clf7 - qle7 * clp7 / kpu_lung -
+      qls7 * clp7 / kpu_lung + qls7 * cls7 / kpu_lung
+    d/dt(subepithelium_alv_slab7) <- qls7 * clp7 / kpu_lung - qls7 * cls7 / kpu_lung +
       ql7 * cven - ql7 * bpr * cls7 / kplung
-    d/dt(elf_alv_slab8) <- -fuelf * qle8 * clf8 + qle8 * clp8 / kpulung + disl8
-    d/dt(epithelium_alv_slab8) <- fuelf * qle8 * clf8 - qle8 * clp8 / kpulung -
-      qls8 * clp8 / kpulung + qls8 * cls8 / kpulung
-    d/dt(subepithelium_alv_slab8) <- qls8 * clp8 / kpulung - qls8 * cls8 / kpulung +
+    d/dt(elf_alv_slab8) <- -fuelf * qle8 * clf8 + qle8 * clp8 / kpu_lung + disl8
+    d/dt(epithelium_alv_slab8) <- fuelf * qle8 * clf8 - qle8 * clp8 / kpu_lung -
+      qls8 * clp8 / kpu_lung + qls8 * cls8 / kpu_lung
+    d/dt(subepithelium_alv_slab8) <- qls8 * clp8 / kpu_lung - qls8 * cls8 / kpu_lung +
       ql8 * cven - ql8 * bpr * cls8 / kplung
 
     # Particle number density, advected by MCC in conservative upwind

@@ -116,9 +116,9 @@ Song_2024_dexamethasone_sheep <- function() {
     #     CLp-gp is the estimated P-gp active efflux (fetal -> maternal).
     cl_placenta_passive_diffusion <- fixed(23.9)
     label("Placental passive-diffusion clearance CLPD (L/h)") # Table 1 CLPD = 23.9 L/h FIX (placental blood flow, ref 24)
-    clpgp <- 16.6
+    cl_placenta_pgp <- 16.6
     label("Placental P-gp active-efflux clearance CLp-gp (L/h)") # Table 1 CLp-gp = 16.6 L/h (CV 3%)
-    vf <- 0.492
+    v_fetus <- 0.492
     label("Apparent fetal volume Vf/F (L)") # Table 1 Vf/F = 0.492 L (CV 20%)
 
     # --- Cort/DEX-GR binding and cortisol turnover (Table 2, eqs 5-7).
@@ -160,12 +160,12 @@ Song_2024_dexamethasone_sheep <- function() {
     d/dt(central) <- ka * depot -
       (cl + q + cl_placenta_passive_diffusion) / vc * central +
       q / vp * peripheral1 +
-      (cl_placenta_passive_diffusion + clpgp) / vf * fetal
+      (cl_placenta_passive_diffusion + cl_placenta_pgp) / v_fetus * fetal
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
-    d/dt(fetal) <- cl_placenta_passive_diffusion / vc * central - (cl_placenta_passive_diffusion + clpgp) / vf * fetal
+    d/dt(fetal) <- cl_placenta_passive_diffusion / vc * central - (cl_placenta_passive_diffusion + cl_placenta_pgp) / v_fetus * fetal
 
     Cc <- central / vc # maternal plasma DEX (ng/mL)
-    Cf <- fetal / vf # fetal DEX (ng/mL)
+    Cf <- fetal / v_fetus # fetal DEX (ng/mL)
     # Fetal DEX in nM for the GR-binding equations (MW dexamethasone 392.46).
     CfnM <- Cf * 1000 / 392.46
 

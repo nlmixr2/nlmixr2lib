@@ -212,10 +212,10 @@ Lu_2014_sglt_qsp <- function() {
     # typical values so downstream users can refit if needed.
     # =====================================================================
 
-    lvctx  <- log(0.216) ; label("Renal cortex volume VCTX (L)")                                        # Lu 2014 Table 2, Thelwall et al. 2011
-    fvptc  <- 0.3        ; label("Proximal tubule volume as fraction of renal cortex VPTC (unitless)")  # Lu 2014 Table 2, Moller and Skriver 1985
-    fvpctc <- 0.7        ; label("PCT volume as fraction of proximal tubules VPCTC (unitless)")         # Lu 2014 Table 2, assumed
-    lvx    <- log(0.2)   ; label("Urinary bladder volume VX (L)")                                       # Lu 2014 Table 2, Brown et al. 2011
+    lv_renal_cortex  <- log(0.216) ; label("Renal cortex volume VCTX (L)")                                        # Lu 2014 Table 2, Thelwall et al. 2011
+    fvol_proximal_tubule  <- 0.3        ; label("Proximal tubule volume as fraction of renal cortex VPTC (unitless)")  # Lu 2014 Table 2, Moller and Skriver 1985
+    fvol_proximal_convoluted_tubule <- 0.7        ; label("PCT volume as fraction of proximal tubules VPCTC (unitless)")         # Lu 2014 Table 2, assumed
+    lv_bladder    <- log(0.2)   ; label("Urinary bladder volume VX (L)")                                       # Lu 2014 Table 2, Brown et al. 2011
 
     lgfr <- log(6.65)    ; label("Glomerular filtration rate GFR (L/h)")  # Lu 2014 Table 2 DeFronzo et al. 2013 healthy baseline range 5.66-7.38; midpoint 6.52
     lkx  <- log(0.83)    ; label("Urinary bladder voiding rate KX (L/h)") # Lu 2014 Table 2 DeFronzo et al. 2013 healthy baseline range 0.63-1.20; midpoint 0.92
@@ -265,11 +265,11 @@ Lu_2014_sglt_qsp <- function() {
     # is split equally among 6 PCT and 3 PST sub-segments per the Lu 2014
     # Methods 'Model Structure' paragraph.
     # ---------------------------------------------------------------------
-    vctx          <- exp(lvctx)
-    vx            <- exp(lvx)
-    v_pt          <- fvptc * vctx
-    v_pct         <- fvpctc * v_pt
-    v_pst         <- (1 - fvpctc) * v_pt
+    v_renal_cortex          <- exp(lv_renal_cortex)
+    v_bladder            <- exp(lv_bladder)
+    v_pt          <- fvol_proximal_tubule * v_renal_cortex
+    v_pct         <- fvol_proximal_convoluted_tubule * v_pt
+    v_pst         <- (1 - fvol_proximal_convoluted_tubule) * v_pt
     v_pct_subseg  <- v_pct / 6
     v_pst_subseg  <- v_pst / 3
 
@@ -326,7 +326,7 @@ Lu_2014_sglt_qsp <- function() {
     cglu_pst1    <- glu_pst1    / v_pst_subseg
     cglu_pst2    <- glu_pst2    / v_pst_subseg
     cglu_pst3    <- glu_pst3    / v_pst_subseg
-    cglu_bladder <- glu_bladder / vx
+    cglu_bladder <- glu_bladder / v_bladder
 
     cdrug_pct1    <- drug_pct1    / v_pct_subseg
     cdrug_pct2    <- drug_pct2    / v_pct_subseg
@@ -337,7 +337,7 @@ Lu_2014_sglt_qsp <- function() {
     cdrug_pst1    <- drug_pst1    / v_pst_subseg
     cdrug_pst2    <- drug_pst2    / v_pst_subseg
     cdrug_pst3    <- drug_pst3    / v_pst_subseg
-    cdrug_bladder <- drug_bladder / vx
+    cdrug_bladder <- drug_bladder / v_bladder
 
     # ---------------------------------------------------------------------
     # Per-sub-segment glucose reabsorption rates (Lu 2014 Eq. 2,

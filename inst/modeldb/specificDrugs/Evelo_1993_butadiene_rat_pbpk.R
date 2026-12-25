@@ -157,7 +157,7 @@ Evelo_1993_butadiene_rat_pbpk <- function() {
     label("Blood flow to fat (mL/min)") # Table 2, 'Fat' blood flow 6.52
     q_muscle <- fixed(11.13)
     label("Blood flow to muscle (mL/min)") # Table 2, 'Muscle' blood flow 11.13
-    qvr_ml_min <- fixed(33.60)
+    q_vessel_rich_group <- fixed(33.60)
     label("Blood flow to vessel-rich group (mL/min)") # Table 2, 'Vessel-rich tissue' blood flow 33.60
     q_bronchial <- fixed(5.514)
     label("Blood flow to bronchial lung area (mL/min)") # Table 2, 'Bronchial lung area' blood flow 5.514
@@ -228,7 +228,7 @@ Evelo_1993_butadiene_rat_pbpk <- function() {
     qli <- q_liver * 0.06
     qf <- q_fat * 0.06
     qm <- q_muscle * 0.06
-    qvr <- qvr_ml_min * 0.06
+    qvr <- q_vessel_rich_group * 0.06
     qbr <- q_bronchial * 0.06
     qpu <- qli + qf + qm + qvr
     qtot <- qpu + qbr

@@ -121,7 +121,7 @@ Kuroda_2022_flunixin_horse <- function() {
     # Methods, Pharmacokinetic analysis: urinary concentration expressed as
     # proportional to plasma concentration, with Rss the factor of
     # proportionality, estimated from urine collected from 24 h post dose.
-    lfurine <- log(36.8); label("Steady-state urine-to-plasma concentration ratio Rss (unitless)") # Table 2: Rss = 36.8 (Table 3 bootstrap median 37.1)
+    lratio_urine_central <- log(36.8); label("Steady-state urine-to-plasma concentration ratio Rss (unitless)") # Table 2: Rss = 36.8 (Table 3 bootstrap median 37.1)
 
     # Between-subject variability: Table 2 CV% column. Equation 1 is the
     # exponential model theta_i = theta_tv * exp(eta_i) and Equation 2 gives
@@ -133,7 +133,7 @@ Kuroda_2022_flunixin_horse <- function() {
     etalcl ~ 0.0861777 # Table 2 CV% = 30.0 for CL
     etalq ~ 0.0216676 # Table 2 CV% = 14.8 for CL2
     etalq2 ~ 0.0105531 # Table 2 CV% = 10.3 for CL3
-    etalfurine ~ 0.268518 # Table 2 CV% = 55.5 for Rss
+    etalratio_urine_central ~ 0.268518 # Table 2 CV% = 55.5 for Rss
 
     # Residual error: Table 3 bootstrap medians (the only place the paper
     # reports them). Equation 4: C(t) = f(theta, Time) * (1 + eps1) + eps2.
@@ -151,7 +151,7 @@ Kuroda_2022_flunixin_horse <- function() {
     cl <- exp(lcl + etalcl) * WT
     q <- exp(lq + etalq) * WT
     q2 <- exp(lq2 + etalq2) * WT
-    furine <- exp(lfurine + etalfurine)
+    ratio_urine_central <- exp(lratio_urine_central + etalratio_urine_central)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -167,7 +167,7 @@ Kuroda_2022_flunixin_horse <- function() {
 
     # mg / L = ug/mL; x 1000 gives ng/mL
     Cc <- central / vc * 1000
-    Curine <- furine * Cc
+    Curine <- ratio_urine_central * Cc
 
     # One proportional SD (Table 3 tvCMultStdev) serves both matrices; an
     # endpoint cannot name the same ini() parameter twice, so the urine

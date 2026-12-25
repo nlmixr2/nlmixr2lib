@@ -312,7 +312,7 @@ OHara_2011_ventricularAP_qsp <- function() {
     ko <- fixed(5.4); label("Extracellular K+ concentration (mM)") # model.m L8; Text S1 p. 5
 
     # --- Physical constants (model.m L11-13) --------------------------------
-    r_gas <- fixed(8314.0); label("Universal gas constant, mJ/(mol*K) (J/(kmol*K))") # model.m L11; main.cpp L143
+    gas_constant <- fixed(8314.0); label("Universal gas constant, mJ/(mol*K) (J/(kmol*K))") # model.m L11; main.cpp L143
     temp_k <- fixed(310.0); label("Absolute temperature, 37 degC (K)") # model.m L12; main.cpp L144
     faraday <- fixed(96485.0); label("Faraday constant, C/mol (J/(V*mol))") # model.m L13; main.cpp L145
 
@@ -476,7 +476,7 @@ OHara_2011_ventricularAP_qsp <- function() {
     f_camk <- 1.0 / (1.0 + km_camk / CaMKa)
 
     # --- Reversal potentials and GHK shorthands (model.m L88-95) ------------
-    rt_over_f <- r_gas * temp_k / faraday
+    rt_over_f <- gas_constant * temp_k / faraday
     ENa <- rt_over_f * log(nao / nai)
     EK <- rt_over_f * log(ko / ki)
     EKs <- rt_over_f * log((ko + pkna * nao) / (ki + pkna * nai))

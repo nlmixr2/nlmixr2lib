@@ -96,7 +96,7 @@ paper <- tibble::tribble(
   "V0 (GE/mL)",  10^7.9,             exp(th[["lrbase_virus"]]),
   "kon (1/h)",   0.05,               exp(th[["lkon"]]),
   "koff (1/h)",  0.11,               exp(th[["lkoff"]]),
-  "c (1/h)",     1.18,               exp(th[["lc"]]),
+  "c (1/h)",     1.18,               exp(th[["lkel_virus"]]),
   "kl (1/h)",    0.07,               exp(th[["lkl"]])
 )
 knitr::kable(paper, digits = c(0, 3, 3), caption = "Maya 2023 Table 3 vs. the packaged model.")
@@ -106,7 +106,7 @@ stopifnot(
   abs(exp(th[["lrbase_virus"]]) - 10^7.9) / 10^7.9 < 1e-6,
   abs(exp(th[["lkon"]]) - 0.05) < 1e-8,
   abs(exp(th[["lkoff"]]) - 0.11) < 1e-8,
-  abs(exp(th[["lc"]]) - 1.18) < 1e-8,
+  abs(exp(th[["lkel_virus"]]) - 1.18) < 1e-8,
   abs(exp(th[["lkl"]]) - 0.07) < 1e-8
 )
 ```
@@ -117,7 +117,7 @@ The authors report a free-virus clearance half-life of 35 minutes (SE 6.3),
 corresponding to the clearance rate `c`. The packaged `c` must reproduce it.
 
 ```{r halflife}
-c_val <- exp(th[["lc"]])
+c_val <- exp(th[["lkel_virus"]])
 t_half_min <- log(2) / c_val * 60
 t_half_min
 # Paper: 35 min. ln(2)/1.18 * 60 = 35.2 min.
@@ -140,7 +140,7 @@ d_cons$STRAIN_HNTCP_TG <- 0 # NRG -> kl = 0
 sim_cons <- rxode2::rxSolve(
   mod |> rxode2::zeroRe(),
   d_cons,
-  params = c(lc = log(1e-10)), # clearance switched off
+  params = c(lkel_virus = log(1e-10)), # clearance switched off
   returnType = "data.frame"
 )
 total <- sim_cons$virus + sim_cons$virus_bound

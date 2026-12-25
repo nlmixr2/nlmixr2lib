@@ -85,7 +85,7 @@ Agyeman_2022_covid19_tcl_neant <- function() {
     label("Death rate of infected cells delta (1/day)") # Table S3, TCL column: delta = 0.74 1/day (RSE 25.3%)
     lrho <- log(0.29)
     label("Viral production rate rho; copies/mL per infected cell/mL per day (copies/(cell*day))") # Table S3, TCL column: rho = 0.29 copies/ml.day^-1 (RSE 21.4%)
-    lc <- log(0.93)
+    lkel_virus <- log(0.93)
     label("Viral clearance rate c (1/day)") # Table S3, TCL column: c = 0.93 1/day (RSE 130%)
 
     lt0 <- fixed(log(1e8))
@@ -100,7 +100,7 @@ Agyeman_2022_covid19_tcl_neant <- function() {
     etalbeta ~ fixed(0)
     etaldelta ~ fixed(0)
     etalrho ~ fixed(0)
-    etalc ~ fixed(0)
+    etalkel_virus ~ fixed(0)
 
     # Section 2.3: additive (normal) residual error on the log-transformed viral
     # load; magnitude not reported, so held at zero.
@@ -112,7 +112,7 @@ Agyeman_2022_covid19_tcl_neant <- function() {
     beta <- exp(lbeta + etalbeta)
     delta <- exp(ldelta + etaldelta)
     rho <- exp(lrho + etalrho)
-    c <- exp(lc + etalc)
+    kel_virus <- exp(lkel_virus + etalkel_virus)
     T0 <- exp(lt0)
     V0 <- exp(lv0)
 
@@ -121,7 +121,7 @@ Agyeman_2022_covid19_tcl_neant <- function() {
     # tabulated R0 only with this sign).
     d/dt(target) <- -beta * target * virus
     d/dt(infected) <- beta * target * virus - delta * infected
-    d/dt(virus) <- rho * infected - c * virus
+    d/dt(virus) <- rho * infected - kel_virus * virus
     target(0) <- T0
     infected(0) <- 0
     virus(0) <- V0

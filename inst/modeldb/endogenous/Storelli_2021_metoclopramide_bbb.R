@@ -110,7 +110,7 @@ Storelli_2021_metoclopramide_bbb <- function() {
     cli <- fixed(279)
     label("In vivo passive unbound diffusion clearance into/out of the membranes, CLi = CLo (mL/min)")
     # Table 2, metoclopramide IVIV-extrapolated CLi = 279 mL/min (CLo = CLi, Eq 7)
-    clpgp <- fixed(189)
+    cl_pgp <- fixed(189)
     label("In vivo P-gp-mediated efflux clearance from the apical membrane to blood (mL/min)")
     # Table 2, metoclopramide IVIV-extrapolated CLP-gp = 189 mL/min
 
@@ -147,7 +147,7 @@ Storelli_2021_metoclopramide_bbb <- function() {
     # Blood is a forcing function held at the dosed concentration.
     d/dt(central) <- 0
     d/dt(apical_membrane) <-
-      cli * (Cu_blood + Cu_c) - 2 * clo * Cu_am - clpgp * Cu_am
+      cli * (Cu_blood + Cu_c) - 2 * clo * Cu_am - cl_pgp * Cu_am
     d/dt(cellular) <-
       -2 * cli * Cu_c + clo * (Cu_am + Cu_bm)
     d/dt(basal_membrane) <-

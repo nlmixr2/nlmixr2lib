@@ -219,7 +219,7 @@ parameters alone, so the solver must reproduce them to numerical accuracy:
 ```{r closed-form}
 th <- rxode2::rxode(mod)$theta
 pr <- list(
-  beta = exp(th[["lbeta_inf"]]), p = exp(th[["lp_prod"]]), cc = exp(th[["lc_clr"]]),
+  beta = exp(th[["lbeta_inf"]]), p = exp(th[["lp_prod"]]), cc = exp(th[["lkel_virus"]]),
   delta = exp(th[["ldelta_clr"]]), auc50 = exp(th[["lauc50"]])
 )
 r_growth <- with(pr, (-(delta + cc) + sqrt((delta - cc)^2 + 4 * beta * 4e8 * p)) / 2)

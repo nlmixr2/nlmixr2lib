@@ -96,9 +96,9 @@ nmw <- 277.362
 # Treated-group (1,25(OH)2D3) parameter overrides, Table 3 treatment column.
 trt_override <- c(
   roct = 0.675, rmate = 0.312, clintl = 25, form = 0.845,
-  kpl = 0.649, kp_liver_napa = 7.25, kpb = 0.2861, kp_brain_napa = 0.2458,
-  KpH = 1.658, kp_heart_napa = 2.29, kpg = 0.9282, kp_lung_napa = 4.191,
-  kps = 1.507, kp_spleen_napa = 5.186
+  kp_liver = 0.649, kp_liver_napa = 7.25, kp_brain = 0.2861, kp_brain_napa = 0.2458,
+  kp_heart = 1.658, kp_heart_napa = 2.29, kp_lung = 0.9282, kp_lung_napa = 4.191,
+  kp_spleen = 1.507, kp_spleen_napa = 5.186
 )
 
 # One subject per scenario. The venous-blood output has a sharp sub-minute

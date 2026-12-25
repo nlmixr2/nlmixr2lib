@@ -81,11 +81,11 @@ Zhang_2011_nutlin3a <- function() {
     lkp_liver   <- log(7.54)    ; label("Liver tissue:plasma partition coefficient (unitless)")    # Table 2 (K_LIV)
     lkp_lung   <- log(1.78)    ; label("Lung tissue:plasma partition coefficient (unitless)")     # Table 2 (K_LUN)
     lkp_muscle   <- log(2.08)    ; label("Muscle tissue:plasma partition coefficient (unitless)")   # Table 2 (K_MUS)
-    lk_ret   <- log(4.01)    ; label("Retina tissue:plasma partition coefficient (unitless)")   # Table 2 (K_RET)
+    lkp_retina   <- log(4.01)    ; label("Retina tissue:plasma partition coefficient (unitless)")   # Table 2 (K_RET)
     lkp_spleen   <- log(2.72)    ; label("Spleen tissue:plasma partition coefficient (unitless)")   # Table 2 (K_SPL)
     lkp_vitreous   <- log(0.012)   ; label("Vitreous tissue:plasma partition coefficient (unitless)") # Table 2 (K_VIT)
     lkp_bone_marrow   <- fixed(log(1.0)) ; label("Bone marrow tissue:plasma partition coefficient; not reported in Table 2 (unitless)") # see vignette Errata
-    lk_res   <- log(4.8)     ; label("Residual diffusion-limited tissue:plasma partition coefficient (unitless)") # Table 2 (K_RES)
+    lkp_residual   <- log(4.8)     ; label("Residual diffusion-limited tissue:plasma partition coefficient (unitless)") # Table 2 (K_RES)
 
     # Permeability-surface area products for diffusion-limited compartments
     # (Table 2). Encoded in L/h to match the L/h flow units used in model().
@@ -138,11 +138,11 @@ Zhang_2011_nutlin3a <- function() {
     kp_liver   <- exp(lkp_liver)
     kp_lung   <- exp(lkp_lung)
     kp_muscle   <- exp(lkp_muscle)
-    k_ret   <- exp(lk_ret)
+    kp_retina   <- exp(lkp_retina)
     kp_spleen   <- exp(lkp_spleen)
     kp_vitreous   <- exp(lkp_vitreous)
     kp_bone_marrow   <- exp(lkp_bone_marrow)
-    k_res   <- exp(lk_res)
+    kp_residual   <- exp(lkp_residual)
 
     ps_vitreous  <- exp(lps_vitreous)
     pa_res  <- exp(lpa_res)
@@ -232,7 +232,7 @@ Zhang_2011_nutlin3a <- function() {
         q_mrw * (c_mrw / kp_bone_marrow) +
         q_bra * (c_bra / kp_brain) +
         q_mus * (c_mus / kp_muscle) +
-        q_ret * (c_ret / k_ret) +
+        q_ret * (c_ret / kp_retina) +
         q_liv * (c_liv / kp_liver) +
         q_res * c_res_vasc -
         q_blo * c_ven
@@ -277,7 +277,7 @@ Zhang_2011_nutlin3a <- function() {
     # Retina -- perfusion-limited inflow from arterial, plus diffusion to
     # vitreous (no direct blood flow to vitreous). "Input into the
     # vitreous was by diffusion from the retina."
-    d/dt(retina)   <- q_ret * (c_art - c_ret / k_ret) -
+    d/dt(retina)   <- q_ret * (c_art - c_ret / kp_retina) -
                       ps_vitreous * (c_ret - c_vit / kp_vitreous)
     d/dt(vitreous) <- ps_vitreous * (c_ret - c_vit / kp_vitreous)
 
@@ -287,8 +287,8 @@ Zhang_2011_nutlin3a <- function() {
     # profile of nutlin-3a. Therefore, the residual compartment was
     # modeled as diffusion-limited..."
     d/dt(res_vasc) <- q_res * (c_art - c_res_vasc) -
-                      pa_res * (c_res_vasc - c_res_tis / k_res)
-    d/dt(res_tis)  <- pa_res * (c_res_vasc - c_res_tis / k_res)
+                      pa_res * (c_res_vasc - c_res_tis / kp_residual)
+    d/dt(res_tis)  <- pa_res * (c_res_vasc - c_res_tis / kp_residual)
 
     # ------------------------------------------------------------------
     # Plasma protein binding (Results, p.18). Used to derive an unbound

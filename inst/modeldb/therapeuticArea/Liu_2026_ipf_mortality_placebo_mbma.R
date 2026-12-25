@@ -124,27 +124,27 @@ Liu_2026_ipf_mortality_placebo_mbma <- function() {
   )
 
   ini({
-    ltmed <- 5.45
+    lt_median <- 5.45
     label("Location mu of the log-normal time-to-death distribution; log of the median time to death in months (unitless)") # Supplementary Material 2 Table S5 (all-cause mortality) 'theta MU' = 5.45 (RSE 13.3%; bootstrap median 5.5, 95% CI 4.7-7.0). Control stream MU = THETA(2)*EXP(ETA(2)) with $OMEGA 0 FIX on ETA(2), so no IIV is carried on mu.
 
-    lsdlogt <- log(1.84)
+    lsd_log_time <- log(1.84)
     label("Log of the scale sigma of the log-normal time-to-death distribution, the SD of log time to death (unitless)") # Supplementary Material 2 Table S5 'theta SIGM' = 1.84 (RSE 25.3%; bootstrap median 1.89, 95% CI 1.34-2.94). Control stream SIGM = THETA(1)*EXP(ETA(1)).
 
-    etalsdlogt ~ 0.075076 # Supplementary Material 2 Table S5 'eta SIGM' = 0.274 (RSE 22.5%), read as an SD: 0.274^2 = 0.075076. Between-trial (inter-arm) variability.
+    etalsd_log_time ~ 0.075076 # Supplementary Material 2 Table S5 'eta SIGM' = 0.274 (RSE 22.5%), read as an SD: 0.274^2 = 0.075076. Between-trial (inter-arm) variability.
 
     addSd <- 0.207
     label("Residual SD multiplier on the binomial standard error of the arm's cumulative mortality proportion (unitless)") # Supplementary Material 2 Table S5 'epsilon' = 0.207 (RSE 39.8%), read as an SD. Control stream Y = EFT + W*ERR(1), W = SQRT((IPRED+0.001)*(1-IPRED+0.001)/Size).
   })
 
   model({
-    sdlogt <- exp(lsdlogt + etalsdlogt)
+    sd_log_time <- exp(lsd_log_time + etalsd_log_time)
 
     # Log-normal hazard of the control stream's $DES block, h(t) = phi(z) /
     # (sigma * t * (1 - Phi(z))) with z = (log(t) - mu) / sigma; the 1e-12
     # offset is the control stream's DEL and keeps log(t) finite at t = 0.
     tim <- t + 1e-12
-    z_death <- (log(tim) - ltmed) / sdlogt
-    hazard <- exp(-0.5 * z_death^2) / sqrt(2 * pi) / (tim * sdlogt) / (1 - phi(z_death))
+    z_death <- (log(tim) - lt_median) / sd_log_time
+    hazard <- exp(-0.5 * z_death^2) / sqrt(2 * pi) / (tim * sd_log_time) / (1 - phi(z_death))
 
     d/dt(cumhaz) <- hazard
     cumhaz(0) <- 0

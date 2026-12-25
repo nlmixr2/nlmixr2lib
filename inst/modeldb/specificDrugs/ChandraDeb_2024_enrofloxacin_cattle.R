@@ -136,7 +136,7 @@ ChandraDeb_2024_enrofloxacin_cattle <- function() {
     # held fixed for typical-value simulation.
 
     # ---- Drug disposition (enrofloxacin + ciprofloxacin combined) -----------
-    k_abs <- fixed(0.44)
+    ka <- fixed(0.44)
     label("Drug absorption rate, subcutaneous depot -> plasma (1/h)")  # Table 1 'k'; fixed from Erwin et al. 2020
     f_plasma <- fixed(0.0016)
     label("Drug conversion factor into plasma (ug*kg/mg/mL)")  # Table 1 'beta' = 0.0016 ug mg-1 kg mL-1; estimated
@@ -199,8 +199,8 @@ ChandraDeb_2024_enrofloxacin_cattle <- function() {
 
     # ---- Drug disposition ---------------------------------------------------
     # depot_sc holds total mg of drug; plasma/colon/lung are concentrations.
-    d/dt(depot_sc) <- -k_abs * depot_sc
-    d/dt(plasma) <- f_plasma * k_abs * depot_sc - (k_pc + k_pl) * plasma
+    d/dt(depot_sc) <- -ka * depot_sc
+    d/dt(plasma) <- f_plasma * ka * depot_sc - (k_pc + k_pl) * plasma
     d/dt(colon) <- k_pc * plasma - k_ce * colon
     d/dt(lung) <- k_pl * plasma - k_le * lung
 

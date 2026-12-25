@@ -63,12 +63,12 @@ Tunc_2023_HIV_nrti_qsp <- function() {
     "init_macro",
     "init_tcell",
     "init_virus",
+    "kprol_t_cell",
     "lic50_3tc",
     "lic50_abc",
     "lic50_d4t",
     "lic50_ddi",
     "lic50_zdv",
-    "rho_t",
     "s_m",
     "s_t"
   )
@@ -219,8 +219,8 @@ Tunc_2023_HIV_nrti_qsp <- function() {
     delta_m <- fixed(0.001); label("Death rate of uninfected macrophages delta_M (1/day)") # Table 2, delta_M = 0.001
     delta_m_inf <- fixed(0.001); label("Death rate of infected macrophages delta_M* (1/day)") # Table 2, delta_M* = 0.001
     delta_v <- fixed(2.4); label("Clearance rate of free virions delta_V (1/day)") # Table 2, delta_V = 2.4
-    rho_t <- fixed(0.01); label("Maximum virus-driven proliferation rate of CD4+ T cells rho_T (1/day)") # Table 2, rho_T = 0.01
-    rho_m <- fixed(0.003); label("Maximum virus-driven proliferation rate of macrophages rho_M (1/day)") # Table 2, rho_M = 0.003
+    kprol_t_cell <- fixed(0.01); label("Maximum virus-driven proliferation rate of CD4+ T cells rho_T (1/day)") # Table 2, rho_T = 0.01
+    kprol_macrophage <- fixed(0.003); label("Maximum virus-driven proliferation rate of macrophages rho_M (1/day)") # Table 2, rho_M = 0.003
     c_t <- fixed(3e5); label("Virion level for half-maximal CD4+ T-cell proliferation c_T (virions/mL)") # Table 2, c_T = 3e5
     c_m <- fixed(2.2e5); label("Virion level for half-maximal macrophage proliferation c_M (virions/mL)") # Table 2, c_M = 2.2e5
 
@@ -316,12 +316,12 @@ Tunc_2023_HIV_nrti_qsp <- function() {
 
     d/dt(tcell_uninfected) <- s_t - beta_t * tcell_uninfected * virus -
       delta_t * tcell_uninfected +
-      rho_t * virus / (c_t + virus) * tcell_uninfected
+      kprol_t_cell * virus / (c_t + virus) * tcell_uninfected
     d/dt(tcell_infected) <- beta_t * tcell_uninfected * virus -
       delta_t_inf * tcell_infected
     d/dt(macro_uninfected) <- s_m - beta_m * macro_uninfected * virus -
       delta_m * macro_uninfected +
-      rho_m * virus / (c_m + virus) * macro_uninfected
+      kprol_macrophage * virus / (c_m + virus) * macro_uninfected
     d/dt(macro_infected) <- beta_m * macro_uninfected * virus -
       delta_m_inf * macro_infected
     d/dt(virus) <- p_t * tcell_infected + p_m * macro_infected - delta_v * virus

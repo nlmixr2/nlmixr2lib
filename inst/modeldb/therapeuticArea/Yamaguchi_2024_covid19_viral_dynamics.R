@@ -165,14 +165,14 @@ Yamaguchi_2024_covid19_viral_dynamics <- function() {
     label("Loss rate of productively infected cells delta (1/day)") # Table 2: delta = 0.0266 /day
     lkia <- log(9.32e4)
     label("In-activation rate of infectious virus kia (1/day)") # Table 2 prints 0.0932 but NONMEM MU_7 = LOG(THETA(7)*10^6) => 0.0932e6 = 9.32e4 /day; see Errata
-    lc <- log(3.92)
+    lkel_virus <- log(3.92)
     label("Clearance rate of infectious and non-infectious virus c (1/day)") # Table 2: c = 3.92 /day
     limmpow <- log(0.295)
     label("Immune-effect power exponent, unvaccinated (unitless)") # Table 2: theta_unvaccinated = 0.295
     limmpow_vaccinated <- log(0.318)
     label("Immune-effect power exponent, vaccinated (unitless)") # Table 2: theta_vaccinated = 0.318
 
-    lk <- fixed(log(3))
+    lktr_eclipse <- fixed(log(3))
     label("Eclipse-to-productive transition rate k (1/day)") # Table 2: k = 3 /day (fixed)
     ldf <- fixed(log(0.4))
     label("Loss rate of the immune effector dF (1/day)") # Table 2: d f = 0.4 /day (fixed)
@@ -208,8 +208,8 @@ Yamaguchi_2024_covid19_viral_dynamics <- function() {
     p <- exp(lp + etalp)
     delta <- exp(ldelta)
     kia <- exp(lkia)
-    c <- exp(lc)
-    k <- exp(lk)
+    kel_virus <- exp(lkel_virus)
+    ktr_eclipse <- exp(lktr_eclipse)
     dF <- exp(ldf)
     T0 <- exp(lt0)
 
@@ -219,10 +219,10 @@ Yamaguchi_2024_covid19_viral_dynamics <- function() {
     # all other rate constants are the per-day Table 2 values directly. See
     # the vignette Assumptions and deviations.
     d/dt(target) <- -beta * virus_inf * target
-    d/dt(eclipse) <- beta * virus_inf * target - k * eclipse
-    d/dt(infected) <- k * eclipse - delta * (1 + immune^immpow) * infected
-    d/dt(virus_inf) <- p * infected - kia * virus_inf - c * virus_inf
-    d/dt(virus_noninf) <- kia * virus_inf - c * virus_noninf
+    d/dt(eclipse) <- beta * virus_inf * target - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - delta * (1 + immune^immpow) * infected
+    d/dt(virus_inf) <- p * infected - kia * virus_inf - kel_virus * virus_inf
+    d/dt(virus_noninf) <- kia * virus_inf - kel_virus * virus_noninf
     d/dt(immune) <- 24 * infected - dF * immune
 
     # Methods: at infection T = T0, I1 = 0, I2 = 1/30 cells/mL, Vi = Vni = 0.

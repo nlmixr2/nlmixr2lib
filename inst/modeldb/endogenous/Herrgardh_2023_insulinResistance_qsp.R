@@ -301,8 +301,8 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     rhol <- fixed(7.6e6); label("Energy density of lean tissue (J/kg)") # Table S6 rhol 7.6e6
     rhof <- fixed(39.5e6); label("Energy density of fat (J/kg)") # Table S6 rhof 39.5e6
     rhog <- fixed(17.6e6); label("Energy density of glycogen (J/kg)") # Table S6 rhog 17.6e6
-    gf <- fixed(13000); label("Fat-mass maintenance energy cost (J/kg/day)") # Table S6 gf 13000
-    gl <- fixed(92000); label("Lean-mass maintenance energy cost (J/kg/day)") # Table S6 gl 92000
+    maintenance_energy_fat <- fixed(13000); label("Fat-mass maintenance energy cost (J/kg/day)") # Table S6 gf 13000
+    maintenance_energy_lean <- fixed(92000); label("Lean-mass maintenance energy cost (J/kg/day)") # Table S6 gl 92000
     etal <- fixed(960000); label("Energy cost of lean tissue synthesis (J/kg)") # Table S6 etal 960000
     etaf <- fixed(750000); label("Energy cost of fat synthesis (J/kg)") # Table S6 etaf 750000
     btef <- fixed(0.1); label("Thermic effect of feeding coefficient (fraction)") # Table S6 bTEF 0.1
@@ -360,10 +360,10 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     m_5 <- fixed(0.027423389529392952); label("Slope of hepatic insulin extraction on secretion (min*kg/pmol)") # Table S3 m5 0.0274
     m_6 <- fixed(0.5920564714348966); label("Intercept of hepatic insulin extraction (unitless)") # Table S3 m6 0.5921
     i_b <- fixed(29.11793191845638); label("Basal plasma insulin used in the simulations (pmol/L)") # Table S3 prints Ib 27.5 (the value the steady state was computed with); the deposit's simulateFastfood.m resets Ib to I_p(0)/V_I = 1.566978/0.053815 before simulating
-    s_b <- fixed(1.8284673214853613); label("Basal insulin secretion (pmol/kg/min)") # Table S3 Sb 1.83
+    insulin_secretion_basal <- fixed(1.8284673214853613); label("Basal insulin secretion (pmol/kg/min)") # Table S3 Sb 1.83
     k_max <- fixed(0.05247761830907055); label("Maximal gastric emptying rate (1/min)") # Table S3 kmax 0.0525
     k_min <- fixed(0.008777953885116195); label("Minimal gastric emptying rate (1/min)") # Table S3 kmin 0.00878
-    k_abs <- fixed(0.062386236966135); label("Intestinal glucose absorption rate (1/min)") # Table S3 kabs 0.0624
+    ka_glucose <- fixed(0.062386236966135); label("Intestinal glucose absorption rate (1/min)") # Table S3 kabs 0.0624
     k_gri <- fixed(0.05916380241059381); label("Stomach grinding rate (1/min)") # Table S3 kgri 0.0592
     f_abs <- fixed(0.919015880096016); label("Fraction of absorbed glucose appearing in plasma (fraction)") # Table S3 f 0.919
     b_empt <- fixed(0.7407207725058804); label("Gastric emptying shape parameter b, as a fraction of the meal (fraction)") # Table S3 b 0.741
@@ -501,13 +501,13 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     ci <- fcin * ei_veh
     bw <- fat + lean + (1 + 2.7) * gly + ecf
     tef <- btef * (ei - ei_init)
-    kk <- ee_init - (gf * f_init + gl * l_init + delta * bw_init)
+    kk <- ee_init - (maintenance_energy_fat * f_init + maintenance_energy_lean * l_init + delta * bw_init)
     ee <- (-bw * delta * rhof * rhol - kk * rhof * rhol - rhof * rhol * tef - rhof * rhol * at +
       etal * pfrac * rhof * ci + etaf * rhol * ci - etaf * pfrac * rhol * ci -
       etal * pfrac * rhof * ei - etaf * rhol * ei + etaf * pfrac * rhol * ei -
-      gf * rhof * rhol * fat - etal * kg * pfrac * rhof * gly * gly -
+      maintenance_energy_fat * rhof * rhol * fat - etal * kg * pfrac * rhof * gly * gly -
       etaf * kg * rhol * gly * gly + etaf * kg * pfrac * rhol * gly * gly -
-      gl * rhof * rhol * lean) / (-etal * pfrac * rhof - etaf * rhol + etaf * pfrac * rhol - rhof * rhol)
+      maintenance_energy_lean * rhof * rhol * lean) / (-etal * pfrac * rhof - etaf * rhol + etaf * pfrac * rhol - rhof * rhol)
     ebal <- ei - ee
     vgly <- ci - kg * gly^2
     vat <- (bat * (ei - ei_init) - at) / tat
@@ -528,11 +528,11 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     he <- -m_5 * s_ins + m_6
     m_3 <- he * m_1 / (1 - he)
     qsto <- qsto1 + qsto2
-    ra <- f_abs * k_abs * qgut / bw
+    ra <- f_abs * ka_glucose * qgut / bw
     k_empt <- k_min + (k_max - k_min) / 2 *
       (tanh(aa * (qsto - b_empt * dmeal)) - tanh(cc_empt * (qsto - d_empt * dmeal)) + 2)
     bfe_f <- bradykinin * (be + kbf * (ins_f + ins_offset))
-    s_po <- ysec + k_sec * (egp + ra - renal - u_ii - k_1 * gp + k_2 * gt) / v_g + s_b
+    s_po <- ysec + k_sec * (egp + ra - renal - u_ii - k_1 * gp + k_2 * gt) / v_g + insulin_secretion_basal
     v_mmax <- v_m + v_mx * insx
     v_lmax <- v_l + v_lx * insx
     ins_fe <- nc * (k8 * glut4m / pf + glut1 / pf + bfe_f)
@@ -548,7 +548,7 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     d/dt(ip) <- (-m_2 * ip - m_4 * ip + m_1 * il) * tconv
     d/dt(qsto1) <- -k_gri * qsto1 * tconv
     d/dt(qsto2) <- (-k_empt * qsto2 + k_gri * qsto1) * tconv
-    d/dt(qgut) <- (-k_abs * qgut + k_empt * qsto2) * tconv
+    d/dt(qgut) <- (-ka_glucose * qgut + k_empt * qsto2) * tconv
     d/dt(i_1) <- -k_i * (i_1 - insulin) * tconv
     d/dt(i_d) <- -k_i * (i_d - i_1) * tconv
     d/dt(ipo) <- (-gamma_po * ipo + s_po) * f_ir_ins * tconv

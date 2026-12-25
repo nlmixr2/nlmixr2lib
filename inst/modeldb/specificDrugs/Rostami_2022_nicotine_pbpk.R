@@ -183,8 +183,8 @@ Rostami_2022_nicotine_pbpk <- function() {
     # capacities are ~1.6e-3 mg (heart) and ~5e-5 mg (lung), i.e. well under
     # 0.1% of a typical nicotine dose. Implemented as coded.
     # =====================================================================
-    bmlurc <- fixed(0.00235); label("Lung nicotine binding capacity per unit tissue volume (mg/L)") # Rostami 2022 supplementary MCSim listing: BMLURC = 0.00235
-    bmhrc <- fixed(0.00427); label("Heart nicotine binding capacity per unit tissue volume (mg/L)") # Rostami 2022 supplementary MCSim listing: BMHRC = 0.00427
+    bmax_lung <- fixed(0.00235); label("Lung nicotine binding capacity per unit tissue volume (mg/L)") # Rostami 2022 supplementary MCSim listing: BMLURC = 0.00235
+    bmax_heart <- fixed(0.00427); label("Heart nicotine binding capacity per unit tissue volume (mg/L)") # Rostami 2022 supplementary MCSim listing: BMHRC = 0.00427
     kblu <- fixed(0); label("Lung nicotine binding affinity (mg/L)") # Rostami 2022 supplementary MCSim listing: KBLU = 0
     kbh <- fixed(0); label("Heart nicotine binding affinity (mg/L)") # Rostami 2022 supplementary MCSim listing: KBH = 0
 
@@ -232,8 +232,8 @@ Rostami_2022_nicotine_pbpk <- function() {
     vab <- fvol_arterial * WT / vtotalc
     vvb <- fvol_venous * WT / vtotalc
     vgd <- vgdc * WT
-    bmh <- bmhrc * vh
-    bmlu <- bmlurc * vlu
+    bmh <- bmax_heart * vh
+    bmlu <- bmax_lung * vlu
 
     # =====================================================================
     # 2. SCALED CLEARANCES (L/h)

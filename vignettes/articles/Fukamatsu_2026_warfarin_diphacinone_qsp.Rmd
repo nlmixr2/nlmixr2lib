@@ -143,13 +143,13 @@ ev_nodose <- rxode2::et(tgrid)
 ss <- rxode2::rxSolve(mod, ev_nodose, returnType = "data.frame")
 
 resting_ptinr <- ss$PT_INR[1]
-cf0 <- 100
+c0_coagulation_factor <- 100
 
 stopifnot(
   # VKOR activity holds at its drug-free value of 1.
   max(abs(ss$vkora - 1)) < 1e-6,
   # The coagulation pool holds at Cf0.
-  max(abs(ss$cf - cf0)) < 1e-6,
+  max(abs(ss$cf - c0_coagulation_factor)) < 1e-6,
   # PT-INR is constant with no drug on board.
   max(abs(ss$PT_INR - resting_ptinr)) < 1e-6
 )
@@ -223,7 +223,7 @@ stopifnot(
   # Physical bounds: VKOR activity stays within (0, 1]; the coagulation pool
   # never exceeds its baseline; PT-INR never falls below the additive baseline.
   min(sim$vkora) > 0, max(sim$vkora) <= 1 + 1e-6,
-  min(sim$cf) > 0, max(sim$cf) <= cf0 + 1e-6,
+  min(sim$cf) > 0, max(sim$cf) <= c0_coagulation_factor + 1e-6,
   min(sim$PT_INR) >= 1 - 1e-6,
 
   # Sensitive species reach the PT-INR measurement ceiling (>= 8) for both drugs.

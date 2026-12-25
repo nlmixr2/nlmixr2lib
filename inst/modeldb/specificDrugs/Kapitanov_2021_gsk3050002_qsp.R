@@ -103,7 +103,7 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
     fsc <- fixed(0.60); label("SC bioavailability (fraction)")                   # Inherited Table 3 F = 60%
 
     # --- SoA geometry / drug distribution (Drug Distribution Parameters).
-    ratio <- fixed(0.20); label("SoA:plasma free-drug concentration ratio (fraction)") # text: measured skin:plasma drug ratio 20%
+    kpuu_site_of_action <- fixed(0.20); label("SoA:plasma free-drug concentration ratio (fraction)") # text: measured skin:plasma drug ratio 20%
     vs <- fixed(1.125); label("Interstitial SoA (skin) volume VS (L)")           # text: interstitial skin volume 1.125 L (Shah and Betts 2012)
 
     # --- Drug-target binding (Binding Parameters). Bivalent scheme.
@@ -140,7 +140,7 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
     kel <- cl / vc
     ksp <- q / vp
     ktp <- q / vp
-    kps <- ratio * (q / vp) * (vs / vc)
+    kps <- kpuu_site_of_action * (q / vp) * (vs / vc)
     kpt <- q / vc - kps
     kpsc <- kps
     kspc <- ksp

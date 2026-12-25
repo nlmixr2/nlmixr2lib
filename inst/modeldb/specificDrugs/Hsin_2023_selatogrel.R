@@ -378,7 +378,7 @@ Hsin_2023_selatogrel <- function() {
     # ---------------------------------------------------------------
     # PD: receptor binding and PRU signal (Table 2, final PK/PD model)
     # ---------------------------------------------------------------
-    logitpd50 <- log(0.278 / (1 - 0.278))
+    logitf_receptor50 <- log(0.278 / (1 - 0.278))
     label("Free-receptor fraction giving half-maximal PRU signal, PD50 (fraction)") # Table 2, PD50 = 0.278 (RSE 1.44%); logit-normal in the PK/PD mlxtran
     lhill <- log(2.49)
     label("Hill coefficient of the PRU signal (unitless)") # Table 2, gamma = 2.49 (RSE 3.89%)
@@ -390,7 +390,7 @@ Hsin_2023_selatogrel <- function() {
     label("Cumulative effect at half-maximal binding enhancement, E50 (unitless)") # Table 2, E50 = 0.0473 (RSE 1.90%)
     lhill_cum <- log(3.63)
     label("Hill coefficient of the cumulative effect (unitless)") # Table 2, gammac = 3.63 (RSE 2.19%)
-    lkcum <- log(0.00820)
+    lk_cumulative <- log(0.00820)
     label("Rate constant of the cumulative-effect state (1/h)") # Table 2, kCum = 0.00820 1/h (RSE 1.70%)
     lkon <- log(6.57)
     label("Selatogrel binding rate constant to free receptor, kSel (L/nmol/h)") # Table 2, kSel = 6.57 L/nmol/h (RSE 3.49%)
@@ -425,11 +425,11 @@ Hsin_2023_selatogrel <- function() {
     label("Duration of zero-order input into the clopidogrel depot, CoD (h)") # Supplementary PK/PD code: CoD = 0.479
     lfdepot_clopidogrel_ld <- fixed(log(0.491))
     label("Clopidogrel loading-dose bioavailability relative to maintenance, CoF (fraction)") # Supplementary PK/PD code: CoF = 0.491 if DFLCO == 2
-    lk_oxoclop_ld <- fixed(log(1.86))
+    lkf_oxoclop_ld <- fixed(log(1.86))
     label("Formation rate constant of 2-oxo-clopidogrel after a loading dose, Cok13 (1/h)") # Supplementary PK/PD code: Cok13 = 1.86 if DFLCO == 2
-    lk_oxoclop_md <- fixed(log(3.93))
+    lkf_oxoclop_md <- fixed(log(3.93))
     label("Formation rate constant of 2-oxo-clopidogrel after a maintenance dose, Cok13 (1/h)") # Supplementary PK/PD code: Cok13 = 3.93 otherwise
-    lk_h4 <- fixed(log(27.4))
+    lkf_h4 <- fixed(log(27.4))
     label("Formation rate constant of the clopidogrel active metabolite, Cok32 (1/h)") # Supplementary PK/PD code: Cok32 = 27.4
     lkel_h4 <- fixed(log(2.33))
     label("Elimination rate constant of the clopidogrel active metabolite, Cok20 (1/h)") # Supplementary PK/PD code: Cok20 = 2.33
@@ -446,11 +446,11 @@ Hsin_2023_selatogrel <- function() {
     # ---------------------------------------------------------------
     ldur_prasugrel <- fixed(log(0.473))
     label("Duration of zero-order input into the prasugrel depot, PrD (h)") # Supplementary PK/PD code: PrD = 0.473 (PrF = 1)
-    lk_prasam_direct <- fixed(log(6.55))
+    lkf_prasam_direct <- fixed(log(6.55))
     label("Direct formation rate constant of the prasugrel active metabolite from the depot, Prk12 (1/h)") # Supplementary PK/PD code: Prk12 = 6.55
-    k_prasint <- fixed(3.86)
+    kf_prasint <- fixed(3.86)
     label("Formation rate constant of the prasugrel precursor at zero dose, Prk13 intercept (1/h)") # Supplementary PK/PD code: Prk13 = 3.86 - 0.0123 * PrDose
-    e_dose_k_prasint <- fixed(-0.0123)
+    e_dose_kf_prasint <- fixed(-0.0123)
     label("Linear dose slope of the prasugrel precursor formation rate constant (1/h/mg)") # Supplementary PK/PD code: Prk13 = 3.86 - 0.0123 * PrDose
     cl_prasam <- fixed(169)
     label("Prasugrel active-metabolite clearance at zero dose and 85 kg, PrCL20X intercept (L/h)") # Supplementary PK/PD code: PrCL20X = 169 - 0.334 * PrDose
@@ -519,12 +519,12 @@ Hsin_2023_selatogrel <- function() {
     etalvp2 ~ 1.3924 # Table 2, omega Vp2 = 1.18 (CV 174%)
 
     etalrbase ~ 0.00481636 # Table 2, omega PRU0 = 0.0694 (CV 6.95%); normal eta on log(PRU0)
-    etalogitpd50 ~ fixed(0.0025) # Table 2, omega PD50 = 0.05 'fix' (logit scale)
+    etalogitf_receptor50 ~ fixed(0.0025) # Table 2, omega PD50 = 0.05 'fix' (logit scale)
     etalhill ~ 0.410881 # Table 2, omega gamma = 0.641 (CV 71.3%)
     etalkout ~ 0.570025 # Table 2, omega kout = 0.755 (CV 87.7%)
     etalec50_cum ~ fixed(0.0025) # Table 2, omega E50 = 0.05 'fix'
     etalhill_cum ~ fixed(0.0025) # Table 2, omega gammac = 0.05 'fix'
-    etalkcum ~ fixed(0.0025) # Table 2, omega kCum = 0.05 'fix'
+    etalk_cumulative ~ fixed(0.0025) # Table 2, omega kCum = 0.05 'fix'
     etalkon ~ fixed(0.0025) # Table 2, omega kSel = 0.05 'fix'
     etalkd ~ 0.293764 # Table 2, omega KdSel = 0.542 (CV 58.4%)
     etalemax_kon ~ fixed(0.0025) # Table 2, omega MkSel = 0.05 'fix'
@@ -575,16 +575,16 @@ Hsin_2023_selatogrel <- function() {
       ld_clo <- 1
     }
     f_clo <- ld_clo * exp(lfdepot_clopidogrel_ld) + (1 - ld_clo)
-    k_oxoclop <- ld_clo * exp(lk_oxoclop_ld) + (1 - ld_clo) * exp(lk_oxoclop_md)
-    k_h4 <- exp(lk_h4)
+    k_oxoclop <- ld_clo * exp(lkf_oxoclop_ld) + (1 - ld_clo) * exp(lkf_oxoclop_md)
+    kf_h4 <- exp(lkf_h4)
     kel_h4 <- exp(lkel_h4)
     vc_h4 <- exp(lvc_h4)
     k12_oxoclop <- exp(lk12_oxoclop)
     k21_oxoclop <- exp(lk21_oxoclop)
 
     # Prasugrel: dose-dependent precursor formation and active-metabolite clearance
-    k_prasam_direct <- exp(lk_prasam_direct)
-    k_prasint_form <- k_prasint + e_dose_k_prasint * DOSE_PRASUGREL_MG
+    kf_prasam_direct <- exp(lkf_prasam_direct)
+    k_prasint_form <- kf_prasint + e_dose_kf_prasint * DOSE_PRASUGREL_MG
     cl_prasam_i <- (cl_prasam + e_dose_cl_prasam * DOSE_PRASUGREL_MG) * exp((WT - 85) * e_wt_cl_prasam)
     vc_prasam <- exp(lvc_prasam)
     vc_prasint <- exp(lvc_prasint)
@@ -611,14 +611,14 @@ Hsin_2023_selatogrel <- function() {
 
     # PD individual parameters
     rbase <- BL_PRU * exp(etalrbase)
-    pd50 <- expit(logitpd50 + etalogitpd50)
+    f_receptor50 <- expit(logitf_receptor50 + etalogitf_receptor50)
     hill <- exp(lhill + etalhill)
     r0 <- exp(lr0)
     kout <- exp(lkout + etalkout)
     kin <- r0 * kout
     ec50_cum <- exp(lec50_cum + etalec50_cum)
     hill_cum <- exp(lhill_cum + etalhill_cum)
-    kcum <- exp(lkcum + etalkcum)
+    k_cumulative <- exp(lk_cumulative + etalk_cumulative)
     kon <- exp(lkon + etalkon)
     kd <- exp(lkd + etalkd + e_dis_acs_kd * DIS_ACS)
     koff <- kon * kd
@@ -662,17 +662,17 @@ Hsin_2023_selatogrel <- function() {
 
     # Clopidogrel PK
     d/dt(depot_clopidogrel) <- -k_oxoclop * depot_clopidogrel
-    d/dt(central_oxoclop) <- k_oxoclop * depot_clopidogrel - k_h4 * central_oxoclop -
+    d/dt(central_oxoclop) <- k_oxoclop * depot_clopidogrel - kf_h4 * central_oxoclop -
       k12_oxoclop * central_oxoclop + k21_oxoclop * peripheral1_oxoclop
     d/dt(peripheral1_oxoclop) <- k12_oxoclop * central_oxoclop - k21_oxoclop * peripheral1_oxoclop
-    d/dt(central_h4) <- k_h4 * central_oxoclop - kel_h4 * central_h4
+    d/dt(central_h4) <- kf_h4 * central_oxoclop - kel_h4 * central_h4
 
     # Prasugrel PK
-    d/dt(depot_prasugrel) <- -k_prasint_form * depot_prasugrel - k_prasam_direct * depot_prasugrel
+    d/dt(depot_prasugrel) <- -k_prasint_form * depot_prasugrel - kf_prasam_direct * depot_prasugrel
     d/dt(central_prasint) <- k_prasint_form * depot_prasugrel - k_prasam * central_prasint -
       k12_prasint * central_prasint + k21_prasint * peripheral1_prasint
     d/dt(peripheral1_prasint) <- k12_prasint * central_prasint - k21_prasint * peripheral1_prasint
-    d/dt(central_prasam) <- k_prasam_direct * depot_prasugrel + k_prasam * central_prasint -
+    d/dt(central_prasam) <- kf_prasam_direct * depot_prasugrel + k_prasam * central_prasint -
       kel_prasam * central_prasam
 
     # Ticagrelor PK
@@ -696,7 +696,7 @@ Hsin_2023_selatogrel <- function() {
     b_ticagrelor <- kon_ticagrelor * c_tictot_nm
     b_h4 <- kon_h4 * c_h4_nm
     b_prasam <- kon_prasam * c_prasam_nm
-    d/dt(cumeffect) <- kcum * rbound / r0 - kcum * cumeffect
+    d/dt(cumeffect) <- k_cumulative * rbound / r0 - k_cumulative * cumeffect
     d/dt(complex) <- b_sel * fk_sel * target - koff * complex -
       b_ticagrelor * complex + koff_ticagrelor2 * complex_sel_ticagrelor - kout * complex
     d/dt(complex_h4) <- b_h4 * target - b_ticagrelor * complex_h4 +
@@ -730,7 +730,7 @@ Hsin_2023_selatogrel <- function() {
     # Observations
     Cc <- central / vc * 1000
     frf <- target / r0
-    PRU <- rbase * (1 + pd50^hill) * frf^hill / (pd50^hill + frf^hill)
+    PRU <- rbase * (1 + f_receptor50^hill) * frf^hill / (f_receptor50^hill + frf^hill)
     IPA <- (rbase - PRU) / rbase * 100
 
     Cc ~ prop(propSd)

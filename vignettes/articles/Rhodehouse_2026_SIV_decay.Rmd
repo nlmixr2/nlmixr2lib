@@ -115,12 +115,12 @@ param_row <- function(nm) {
     model = sub("Rhodehouse_2026_SIV_", "", nm),
     Y0_ctrl = 10^getp("y0log10_ctrl"),
     Y0_nonctrl = 10^getp("y0log10_nonctrl"),
-    A = plogis(getp("lA")),
-    B = plogis(getp("lB")),
-    a1 = -exp(getp("la1")),
-    a3 = -exp(getp("la3")),
-    b1 = -exp(getp("lb1")),
-    a2b2 = -exp(getp("la2b2"))
+    A = plogis(getp("logitf_controller_first")),
+    B = plogis(getp("logitf_noncontroller_first")),
+    kdecay_controller_first = -exp(getp("lkdecay_controller_first")),
+    kdecay_noncontroller_untreated = -exp(getp("lkdecay_noncontroller_untreated")),
+    kdecay_noncontroller_first = -exp(getp("lkdecay_noncontroller_first")),
+    kdecay_second = -exp(getp("lkdecay_second"))
   )
 }
 params <- bind_rows(lapply(all_names, param_row))
@@ -183,11 +183,11 @@ ln2 <- log(2)
 rates <- params |>
   transmute(
     model,
-    ctrl_1st = ln2 / abs(a1),
-    ctrl_2nd = ln2 / abs(a2b2),
-    nonctrl_preART = ln2 / abs(a3),
-    nonctrl_postART_1st = ln2 / abs(b1),
-    nonctrl_2nd = ln2 / abs(a2b2)
+    ctrl_1st = ln2 / abs(kdecay_controller_first),
+    ctrl_2nd = ln2 / abs(kdecay_second),
+    nonctrl_preART = ln2 / abs(kdecay_noncontroller_untreated),
+    nonctrl_postART_1st = ln2 / abs(kdecay_noncontroller_first),
+    nonctrl_2nd = ln2 / abs(kdecay_second)
   )
 
 # Table S1 reported half-lives (days). NA where Table S1 gave "not identified".

@@ -204,7 +204,7 @@ tv <- th(ui)
 derive <- function(rb) {
   pt0 <- 10^(tv[["log10pt0"]] + tv[["e_viral_rebound_log10pt0"]] * rb)
   beta <- 10^(tv[["log10beta"]] + tv[["e_viral_rebound_log10beta"]] * rb)
-  c <- exp(tv[["lc"]])
+  c <- exp(tv[["lkel_virus"]])
   delta <- exp(tv[["ldelta"]])
   data.frame(
     phase = ifelse(rb == 0, "Acute infection", "Viral rebound"),

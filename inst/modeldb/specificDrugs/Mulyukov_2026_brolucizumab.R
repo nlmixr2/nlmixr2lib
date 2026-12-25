@@ -128,7 +128,7 @@ Mulyukov_2026_brolucizumab <- function() {
     e_csft_bl_rfluid <- 0.92; label("Power exponent of baseline CSFT on Rfluid (unitless)") # supplement p4 'Baseline CSFT effect theta1 on Rfluid' 0.92 (0.60)
 
     # BCVA model
-    lkeff <- log(0.030); label("Effect-compartment rate keff (1/day)") # supplement p4 'Effect compartment rate keff, day-1' 0.030 (10)
+    lke0 <- log(0.030); label("Effect-compartment rate keff (1/day)") # supplement p4 'Effect compartment rate keff, day-1' 0.030 (10)
     vmax_bcva <- 0.53; label("Maximal BCVA improvement on the logit scale Vmax (unitless)") # supplement p4 'BCVA improvement Vmax' 0.53 (3.8)
     gamma <- 0.65; label("Exponent of E(t) in the BCVA model (unitless)") # supplement p4 'gamma' 0.65 (2.3)
     e_score_bcva_vmax <- -0.57; label("Linear effect of (baseline BCVA - 60)/60 on Vmax (unitless)") # supplement p4 'Baseline BCVA effect theta2 on Vmax' -0.57 (12)
@@ -140,7 +140,7 @@ Mulyukov_2026_brolucizumab <- function() {
     etalk ~ 1.5446 # supplement p4 IIV 192 %CV: log(1 + 1.92^2)
     etalemax ~ 0.5636 # supplement p4 IIV 87 %CV (common to the three drug-specific Emax): log(1 + 0.87^2)
     etavmax_bcva ~ 0.4113 # supplement p4 IIV 121 %CV on an additive-normal eta: SD = 1.21 * 0.53 = 0.6413
-    etalkeff ~ 4.7417 # supplement p4 IIV 1066 %CV: log(1 + 10.66^2)
+    etalke0 ~ 4.7417 # supplement p4 IIV 1066 %CV: log(1 + 10.66^2)
     etaruv_bcva ~ 0.3894 # supplement p4 IIV 69 %CV on the BCVA residual SD: log(1 + 0.69^2)
 
     # Residual error
@@ -178,7 +178,7 @@ Mulyukov_2026_brolucizumab <- function() {
     k <- exp(lk + etalk)
 
     # Individual BCVA parameters (supplement p3); Vmax has an additive eta
-    keff <- exp(lkeff + etalkeff)
+    ke0 <- exp(lke0 + etalke0)
     vmax_i <- vmax_bcva + e_score_bcva_vmax * (SCORE_BCVA - 60) / 60 +
       e_age_vmax * (AGE - 77) / 77 + etavmax_bcva
 
@@ -195,7 +195,7 @@ Mulyukov_2026_brolucizumab <- function() {
 
     # Delayed CSFT reduction driving BCVA, Eq 3. r(t) cannot exceed 1, so E(t)
     # is non-negative; the floor only stops round-off from giving E^gamma = NaN.
-    d/dt(effect) <- keff * (1 - r_fluid - effect)
+    d/dt(effect) <- ke0 * (1 - r_fluid - effect)
     effect_pos <- effect
     if (effect < 0) {
       effect_pos <- 0

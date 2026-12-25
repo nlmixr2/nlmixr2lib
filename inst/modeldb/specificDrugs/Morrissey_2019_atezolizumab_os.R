@@ -194,7 +194,7 @@ Morrissey_2019_atezolizumab_os <- function() {
     e_alp_tmed <- -0.001383
     label("Effect of baseline alkaline phosphatase on log median OS (1/(U/L))") # Table S2 'Alkaline phosphatase (IU)' -0.001383 (SE 0.0003242)
 
-    sdlogt <- exp(-0.3191)
+    sd_log_time <- exp(-0.3191)
     label("Scale sigma of the log-normal survival distribution (SD of log survival time) (unitless)") # Table S2 'Log(scale)' -0.3191 (SE 0.03497); sigma = exp(-0.3191) = 0.7268
   })
   model({
@@ -214,7 +214,7 @@ Morrissey_2019_atezolizumab_os <- function() {
 
     # Survival function of the log-normal distribution. The 1e-6 offset keeps
     # log(t) finite at t = 0, where the expression already evaluates to 1.
-    surv <- 1 - pnorm((log(t + 1e-6) - mu_logt) / sdlogt)
+    surv <- 1 - pnorm((log(t + 1e-6) - mu_logt) / sd_log_time)
 
     # Cumulative hazard, exposed for convenience when sampling event times.
     cumhaz <- -log(surv)

@@ -269,8 +269,8 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
     # half of PSB; PSE is large enough to represent "no barrier" between
     # brain mass and cranial CSF.
     lps_bbb  <- fixed(log(1.0))   ; label("Permeability-surface-area product, blood-brain barrier (L/h)")            # Suppl. Table S1, BBB: PSB = 1.0, optimized [6]
-    lpsc  <- fixed(log(0.5))   ; label("Permeability-surface-area product, blood-cranial-CSF barrier (L/h)")      # Suppl. Table S1, Blood-cranial CSF barrier: PSC = 0.5, assumed half of PSB [7]
-    lpse  <- fixed(log(300))   ; label("Permeability-surface-area product, brain mass to cranial CSF (L/h)")      # Suppl. Table S1, Brain-CSF barrier: PSE = 300 [7]
+    lps_blood_csf_barrier  <- fixed(log(0.5))   ; label("Permeability-surface-area product, blood-cranial-CSF barrier (L/h)")      # Suppl. Table S1, Blood-cranial CSF barrier: PSC = 0.5, assumed half of PSB [7]
+    lps_brain_csf  <- fixed(log(300))   ; label("Permeability-surface-area product, brain mass to cranial CSF (L/h)")      # Suppl. Table S1, Brain-CSF barrier: PSE = 300 [7]
 
     # ---- Blood-brain-barrier efflux transporters. In-vitro efflux
     # clearances were measured in-house in MDCKII-BCRP and MDCKII-P-gp
@@ -371,8 +371,8 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
     v_brain_ref <- 1.36 / 1.04
     ps_scale <- ifelse(paed, v_brain / v_brain_ref, 1)   # Verscheijden 2019 S2 Table, paediatric column: PSb = Vbrain/(1.36/1.04) * PSb_adult
     ps_bbb <- exp(lps_bbb) * ps_scale
-    psc <- exp(lpsc) * ps_scale
-    pse <- exp(lpse)                                     # Verscheijden 2019 S2 Table: PSe = 300 in both columns (no barrier assumed)
+    ps_blood_csf_barrier <- exp(lps_blood_csf_barrier) * ps_scale
+    ps_brain_csf <- exp(lps_brain_csf)                                     # Verscheijden 2019 S2 Table: PSe = 300 in both columns (no barrier assumed)
 
     # Whole-brain efflux-transporter clearance at the blood-brain barrier.
     # Litjens Suppl. File S2 Eq. S3: CLefflux,vivo = CLefflux,vitro * RAF,
@@ -412,19 +412,19 @@ Litjens_2023_linezolid_cns_pbpk <- function() {
     # Verscheijden 2019 Eq. 2 (brain blood) + CLbout influx.
     d/dt(brain_blood) <- q_brain * (Cbla - Cbb) +
       ps_bbb * (fu_br * Cbm - fu_bb * Cbb) +
-      psc * (fu_csf * Cccsf - fu_bb * Cbb) +
+      ps_blood_csf_barrier * (fu_csf * Cccsf - fu_bb * Cbb) +
       q_ssink * Cscsf + q_csink * Cccsf +
       cl_bout * fu_br * Cbm
 
     # Verscheijden 2019 Eq. 3 (brain mass) - CLbout efflux.
     d/dt(brain_mass) <- ps_bbb * (fu_bb * Cbb - fu_br * Cbm) +
-      pse * (fu_csf * Cccsf - fu_br * Cbm) -
+      ps_brain_csf * (fu_csf * Cccsf - fu_br * Cbm) -
       q_bulk * Cbm -
       cl_bout * fu_br * Cbm
 
     # Verscheijden 2019 Eq. 4 (cranial CSF).
-    d/dt(csf_cranial) <- pse * (fu_br * Cbm - fu_csf * Cccsf) +
-      psc * (fu_bb * Cbb - fu_csf * Cccsf) +
+    d/dt(csf_cranial) <- ps_brain_csf * (fu_br * Cbm - fu_csf * Cccsf) +
+      ps_blood_csf_barrier * (fu_bb * Cbb - fu_csf * Cccsf) +
       q_bulk * Cbm + q_sout * Cscsf -
       q_sin * Cccsf - q_csink * Cccsf
 

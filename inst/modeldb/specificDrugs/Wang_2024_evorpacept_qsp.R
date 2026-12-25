@@ -158,8 +158,8 @@ Wang_2024_evorpacept_qsp <- function() {
     k_p0_d1 <- fixed(100.0); label("Antigen-MHC kd (Stone 2015, PMID: 25618219) (nM)")  # Table S2 (k_P0_d1 = 1e-07 molarity)
     p0_50 <- fixed(4.392960495168906e-10); label("calculated based on the number of molecules for half-maximal T cell activation (K... (nmol/dm^2)")  # Table S2 (p0_50 = 2.6455026455026456e-05 molecule/micrometer^2)
     p0_c1 <- fixed(325195601040.00006); label("Concentration of P0 in C1 (estimated by 2.7e6 proteins/um^3 in a cancer cell (Mil... (nmol/nmol)")  # Table S2 (P0_C1 = 5.4e-13 mole/cell)
-    a_syn <- fixed(3.780000000000001e-09); label("Surface area of the synapse (Jansson 2005, PMID: 16034096) (dm^2)")  # Table S2 (A_syn = 37.8 micrometer^2)
-    a_tcell <- fixed(1.513104119304374e-08); label("Surface area of the T cell calculated based on the average T cell diameter (Chapm... (dm^2)")  # Table S2 (A_Tcell = 151.31041193043737 micrometer^2)
+    a_synapse <- fixed(3.780000000000001e-09); label("Surface area of the synapse (Jansson 2005, PMID: 16034096) (dm^2)")  # Table S2 (A_syn = 37.8 micrometer^2)
+    a_t_cell <- fixed(1.513104119304374e-08); label("Surface area of the T cell calculated based on the average T cell diameter (Chapm... (dm^2)")  # Table S2 (A_Tcell = 151.31041193043737 micrometer^2)
     a_cancer_cell <- fixed(8.97270277791781e-08); label("Surface area of the Cancer cell calculated based on the average cancer cell diame... (dm^2)")  # Table S2 (A_cell = 897.2702777917808 micrometer^2)
     a_apc <- fixed(9.000000000000001e-08); label("Surface area of the APC (Agrawal and Linderman 1996, PMID: 8944895) (dm^2)")  # Table S2 (A_APC = 900 micrometer^2)
     d_syn <- fixed(3.0000000000000004e-08); label("The synapse gap distance (kd2D = kd3D*d_syn) (Jansson 2005, PMID: 16034096) (dm)")  # Table S2 (d_syn = 3 nanometer)
@@ -321,7 +321,7 @@ Wang_2024_evorpacept_qsp <- function() {
     c_cd47 <- fixed(0.0016605390671738463); label("CD47 expression on cancer cells (Morrissey 2020, PMID: 32768386; Zhang 2019, PMID... (nmol/dm^2)")  # Table S2 (C_CD47 = 100 molecule/micrometer^2)
     m_pd1_total <- fixed(2.0756738339673084e-11); label("PD-1 expression on macrophages estimated based on PD-1 expression on T cell (Chen... (nmol)")  # Table S2 (M_PD1_total = 12500 molecule)
     m_sirpa <- fixed(0.0016605390671738463); label("SIRPa expression on macrophages (Subramanian 2006, PMID: 16291597) (nmol/dm^2)")  # Table S2 (M_SIRPa = 100 molecule/micrometer^2)
-    a_mcell <- fixed(1.385442360233099e-07); label("Surface area of the macrophage calculated based on the average macrophage diamete... (dm^2)")  # Table S2 (A_Mcell = 1385.4423602330987 micrometer^2)
+    a_macrophage <- fixed(1.385442360233099e-07); label("Surface area of the macrophage calculated based on the average macrophage diamete... (dm^2)")  # Table S2 (A_Mcell = 1385.4423602330987 micrometer^2)
     il10_50_phago <- fixed(0.27); label("Half-maximal IL-10 level for phagocytosis by macrophage (Bian 2016, PMID: 27578867) (nM)")  # Table S2 (IL10_50_phago = 270 picomolarity)
     k_mac_c <- fixed(2.0); label("Association coefficient for macrophage and cancer cell (estimated) (unitless)")  # Table S2 (K_Mac_C = 2 dimensionless)
 
@@ -839,7 +839,7 @@ Wang_2024_evorpacept_qsp <- function() {
     v220 <- k_out_pdl1*r_pdl2c1*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_M_C_PDL2_total/(c1_pdl1_base*r_pdl1_ifng/a_cancer_cell*r_pdl2c1))   # R220 Translocation of PDL2 between cell surface and cytoplasm
     v221 <- k_in_pdl1*(c1_pdl1_base/a_cancer_cell-x_syn_M_C_PDL1_total)   # R221 Translocation of PDL1 between cell surface and cytoplasm
     v222 <- k_in_pdl1*(c1_pdl1_base/a_cancer_cell*r_pdl2c1-x_syn_M_C_PDL2_total)   # R222 Translocation of PDL2 between cell surface and cytoplasm
-    v223 <- kdeg_CD47*a_syn*c_cd47   # R223 Translocation of CD47 between cell surface and cytoplasm
+    v223 <- kdeg_CD47*a_synapse*c_cd47   # R223 Translocation of CD47 between cell surface and cytoplasm
     v224 <- kdeg_CD47*x_syn_M_C_CD47   # R224 Internalization of CD47 on cancer cell
     v225 <- kon_cd47_sirpa*x_syn_M_C_CD47*x_syn_M_C_SIRPa-koff_cd47_sirpa*x_syn_M_C_CD47_SIRPa   # R225 binding and unbinding of CD47-SIRPa in synapse
     v226 <- kon_pd1_pdl1*x_syn_M_C_PD1*x_syn_M_C_PDL1-koff_pd1_pdl1*x_syn_M_C_PD1_PDL1   # R226 binding and unbinding of PD1 PDL1 in synapse
@@ -878,25 +878,25 @@ Wang_2024_evorpacept_qsp <- function() {
     q_A_s_M1(0) <- 1.494485160456462e-18   # Table S3 (1e-06 molecule/micrometer^2)
     q_A_s_M1p0(0) <- 1.494485160456462e-18   # Table S3 (1e-06 molecule/micrometer^2)
     q_A_s_M1p1(0) <- 1.494485160456462e-18   # Table S3 (1e-06 molecule/micrometer^2)
-    q_syn_T_C1_PD1(0) <- (t_pd1_total/a_tcell)*m_syn_T_C1   # Table S5 initialAssignment
+    q_syn_T_C1_PD1(0) <- (t_pd1_total/a_t_cell)*m_syn_T_C1   # Table S5 initialAssignment
     q_syn_T_C1_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*m_syn_T_C1   # Table S5 initialAssignment
     q_syn_T_C1_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cancer_cell)*m_syn_T_C1   # Table S5 initialAssignment
-    q_syn_T_C1_TPDL1(0) <- (t_pdl1_total/a_tcell)*m_syn_T_C1   # Table S5 initialAssignment
-    q_syn_T_C1_CD28(0) <- (t_cd28_total/a_tcell)*m_syn_T_C1   # Table S5 initialAssignment
-    q_syn_T_C1_CTLA4(0) <- (t_ctla4_syn/a_tcell)*m_syn_T_C1   # Table S5 initialAssignment
+    q_syn_T_C1_TPDL1(0) <- (t_pdl1_total/a_t_cell)*m_syn_T_C1   # Table S5 initialAssignment
+    q_syn_T_C1_CD28(0) <- (t_cd28_total/a_t_cell)*m_syn_T_C1   # Table S5 initialAssignment
+    q_syn_T_C1_CTLA4(0) <- (t_ctla4_syn/a_t_cell)*m_syn_T_C1   # Table S5 initialAssignment
     q_syn_T_C1_CD80(0) <- (c1_cd80_total/a_cancer_cell)*m_syn_T_C1   # Table S5 initialAssignment
     q_syn_T_C1_CD86(0) <- (c1_cd86_total/a_cancer_cell)*m_syn_T_C1   # Table S5 initialAssignment
-    q_syn_T_APC_PD1(0) <- (t_pd1_total/a_tcell)*m_syn_T_APC   # Table S5 initialAssignment
+    q_syn_T_APC_PD1(0) <- (t_pd1_total/a_t_cell)*m_syn_T_APC   # Table S5 initialAssignment
     q_syn_T_APC_PDL1(0) <- (apc_pdl1_base/a_apc)*m_syn_T_APC   # Table S5 initialAssignment
     q_syn_T_APC_PDL2(0) <- (apc_pdl1_base*r_pdl2apc/a_apc)*m_syn_T_APC   # Table S5 initialAssignment
-    q_syn_T_APC_TPDL1(0) <- (t_pdl1_total/a_tcell)*m_syn_T_APC   # Table S5 initialAssignment
-    q_syn_T_APC_CD28(0) <- (t_cd28_total/a_tcell)*m_syn_T_APC   # Table S5 initialAssignment
-    q_syn_T_APC_CTLA4(0) <- (t_ctla4_syn/a_tcell)*m_syn_T_APC   # Table S5 initialAssignment
+    q_syn_T_APC_TPDL1(0) <- (t_pdl1_total/a_t_cell)*m_syn_T_APC   # Table S5 initialAssignment
+    q_syn_T_APC_CD28(0) <- (t_cd28_total/a_t_cell)*m_syn_T_APC   # Table S5 initialAssignment
+    q_syn_T_APC_CTLA4(0) <- (t_ctla4_syn/a_t_cell)*m_syn_T_APC   # Table S5 initialAssignment
     q_syn_T_APC_CD80(0) <- (apc_cd80_total/a_apc)*m_syn_T_APC   # Table S5 initialAssignment
     q_syn_T_APC_CD86(0) <- (apc_cd86_total/a_apc)*m_syn_T_APC   # Table S5 initialAssignment
     q_syn_M_C_CD47(0) <- (c_cd47)*m_syn_M_C   # Table S5 initialAssignment
     q_syn_M_C_SIRPa(0) <- (m_sirpa)*m_syn_M_C   # Table S5 initialAssignment
-    q_syn_M_C_PD1(0) <- (m_pd1_total/a_mcell)*m_syn_M_C   # Table S5 initialAssignment
+    q_syn_M_C_PD1(0) <- (m_pd1_total/a_macrophage)*m_syn_M_C   # Table S5 initialAssignment
     q_syn_M_C_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*m_syn_M_C   # Table S5 initialAssignment
     q_syn_M_C_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cancer_cell)*m_syn_M_C   # Table S5 initialAssignment
     q_syn_M_C_CD80(0) <- (c1_cd80_total/a_cancer_cell)*m_syn_M_C   # Table S5 initialAssignment

@@ -175,7 +175,7 @@ ev_c$WT <- 3.105
 ev_c$DOSE_TECOVIRIMAT_MGKG <- 10
 ev_c$dvid <- 1L
 sim_c <- rxSolve(ind_cyno, ev_c, returnType = "data.frame")
-sim_c4 <- rxSolve(ind_cyno |> ini(lk = log(4)), ev_c, returnType = "data.frame")
+sim_c4 <- rxSolve(ind_cyno |> ini(lktr_eclipse = log(4)), ev_c, returnType = "data.frame")
 chk_c <- data.frame(
   time = t_c,
   deposited = c(4.73856, 5.04851, 5.63987, 6.48452, 7.23739, 7.62179),
@@ -515,7 +515,7 @@ med4 <- median_metrics(metrics)
 
 # Variant matching the published projections: infectious virion production
 # is not inhibited.
-mod_human_fig4 <- mod_human |> model(d/dt(virus) <- mu * p * infected - c * virus)
+mod_human_fig4 <- mod_human |> model(d/dt(virus) <- mu * p * infected - kel_virus * virus)
 rxode2::rxSetSeed(20231224)
 sim4_alt <- rxSolve(mod_human_fig4 |> zeroRe("sigma"), ev4,
   keep = "scenario", returnType = "data.frame", addlKeepsCov = FALSE

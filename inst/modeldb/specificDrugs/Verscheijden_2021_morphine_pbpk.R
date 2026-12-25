@@ -235,8 +235,8 @@ Verscheijden_2021_morphine_pbpk <- function() {
     # expressed per kg of brain (Vbrain * 1.04 kg/L).
     lps_bbb_density <- fixed(log(0.2112)); label("Morphine blood-brain barrier PS product per kg brain (L/h/kg)") # Table 1, PSb morphine = 0.2112*(Vbrain*1.04)
     lps_bbb_density_m6g <- fixed(log(0.0072)); label("M6G blood-brain barrier PS product per kg brain (L/h/kg)") # Table 1, PSb M6G = 0.0072*(Vbrain*1.04)
-    f_psc <- fixed(0.5); label("Blood-CSF barrier PS product as a fraction of the blood-brain barrier PS product (fraction)") # Table 1, PSc = PSb*0.5, 'Surface area ~50% of BBB'
-    lpse <- fixed(log(300)); label("Brain mass to cranial CSF PS product, both analytes (L/h)") # Table 1, PSe = 300, 'Assumed to be no barrier'
+    f_ps_blood_csf_barrier <- fixed(0.5); label("Blood-CSF barrier PS product as a fraction of the blood-brain barrier PS product (fraction)") # Table 1, PSc = PSb*0.5, 'Surface area ~50% of BBB'
+    lps_brain_csf <- fixed(log(300)); label("Brain mass to cranial CSF PS product, both analytes (L/h)") # Table 1, PSe = 300, 'Assumed to be no barrier'
 
     # ---- Active P-gp efflux of morphine at the blood-brain barrier
     # (Methods Eqs 2-3). CLefflux,vivo = 2*(ER-1)*Papp*SA/Procell *
@@ -607,10 +607,10 @@ Verscheijden_2021_morphine_pbpk <- function() {
 
     brain_kg <- v_brain * 1.04
     ps_bbb_density <- exp(lps_bbb_density) * brain_kg
-    psc <- f_psc * ps_bbb_density
+    psc <- f_ps_blood_csf_barrier * ps_bbb_density
     ps_bbb_density_m6g <- exp(lps_bbb_density_m6g) * brain_kg
-    psc_m6g <- f_psc * ps_bbb_density_m6g
-    pse <- exp(lpse)
+    psc_m6g <- f_ps_blood_csf_barrier * ps_bbb_density_m6g
+    ps_brain_csf <- exp(lps_brain_csf)
 
     # P-gp efflux clearance (L/h), Methods Eqs 2-3: uL-scale unit chain
     # cm3/s/ug -> x1000 ug/mg -> x(ex vivo/in vitro abundance) x BMvPGB x
@@ -698,9 +698,9 @@ Verscheijden_2021_morphine_pbpk <- function() {
     d/dt(brain_vascular) <- q_brain * (c_art - c_bb) + ps_bbb_density * (fu_br * c_bm - fu_bb * c_bb) +
       psc * (fu_csf * c_ccsf - fu_bb * c_bb) + q_ssink * c_scsf + q_csink * c_ccsf +
       q_pgp * c_bm * fu_br
-    d/dt(brain) <- ps_bbb_density * (fu_bb * c_bb - fu_br * c_bm) + pse * (fu_csf * c_ccsf - fu_br * c_bm) -
+    d/dt(brain) <- ps_bbb_density * (fu_bb * c_bb - fu_br * c_bm) + ps_brain_csf * (fu_csf * c_ccsf - fu_br * c_bm) -
       q_bulk * c_bm - q_pgp * c_bm * fu_br
-    d/dt(brain_csf_sas_cranial) <- pse * (fu_br * c_bm - fu_csf * c_ccsf) + psc * (fu_bb * c_bb - fu_csf * c_ccsf) +
+    d/dt(brain_csf_sas_cranial) <- ps_brain_csf * (fu_br * c_bm - fu_csf * c_ccsf) + psc * (fu_bb * c_bb - fu_csf * c_ccsf) +
       q_bulk * c_bm + q_sout * c_scsf - q_sin * c_ccsf - q_csink * c_ccsf
     d/dt(brain_csf_sas_spinal) <- q_sin * c_ccsf - q_sout * c_scsf - q_ssink * c_scsf
 
@@ -731,9 +731,9 @@ Verscheijden_2021_morphine_pbpk <- function() {
       q_liver * m_li / kp_liver_m6g * bp_m6g
     d/dt(brain_vascular_m6g) <- q_brain * (m_art - m_bb) + ps_bbb_density_m6g * (fu_br_m6g * m_bm - fu_bb_m6g * m_bb) +
       psc_m6g * (fu_csf_m6g * m_ccsf - fu_bb_m6g * m_bb) + q_ssink * m_scsf + q_csink * m_ccsf
-    d/dt(brain_m6g) <- ps_bbb_density_m6g * (fu_bb_m6g * m_bb - fu_br_m6g * m_bm) + pse * (fu_csf_m6g * m_ccsf - fu_br_m6g * m_bm) -
+    d/dt(brain_m6g) <- ps_bbb_density_m6g * (fu_bb_m6g * m_bb - fu_br_m6g * m_bm) + ps_brain_csf * (fu_csf_m6g * m_ccsf - fu_br_m6g * m_bm) -
       q_bulk * m_bm
-    d/dt(brain_csf_sas_cranial_m6g) <- pse * (fu_br_m6g * m_bm - fu_csf_m6g * m_ccsf) +
+    d/dt(brain_csf_sas_cranial_m6g) <- ps_brain_csf * (fu_br_m6g * m_bm - fu_csf_m6g * m_ccsf) +
       psc_m6g * (fu_bb_m6g * m_bb - fu_csf_m6g * m_ccsf) +
       q_bulk * m_bm + q_sout * m_scsf - q_sin * m_ccsf - q_csink * m_ccsf
     d/dt(brain_csf_sas_spinal_m6g) <- q_sin * m_ccsf - q_sout * m_scsf - q_ssink * m_scsf

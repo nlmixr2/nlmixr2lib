@@ -197,7 +197,7 @@ Scotcher_2020_creatinine_bidirectionalOCT2 <- function() {
     em_ptc <- fixed(-0.07); label("Membrane potential across the basolateral membrane of the proximal tubule cell (V)") # Table 1 PhiPTC -0.07; .mat system(10) 'Em' -0.07
     z_creatinine <- fixed(1); label("Valence of cationic creatinine (unitless)") # Table 1 Z +1; Creatinine_Inh_model_bidirectional.slx block 'N/z' (default value 1)
     faraday <- fixed(96490); label("Faraday constant; C/mol (not stated)") # Table 1 F 96,490; .slx block 'N/F' 96490
-    rgas <- fixed(8.314); label("Gas constant (J/mol/K)") # Table 1 R 8.314; .slx block 'N/R' 8.314
+    gas_constant <- fixed(8.314); label("Gas constant (J/mol/K)") # Table 1 R 8.314; .slx block 'N/R' 8.314
     temp_body <- fixed(310); label("Absolute temperature (K)") # Table 1 T 310; .slx block 'N/T' 310
     lka_creatinine <- fixed(log(1)); label("Absorption rate constant of oral exogenous creatinine (1/h)") # Table 1 k_a 1 'Assumed value to recover rapid absorption'
 
@@ -390,7 +390,7 @@ Scotcher_2020_creatinine_bidirectionalOCT2 <- function() {
     # Creatinine_Inh_model_bidirectional.slx) ---
     f_cation_blood <- 10^(pka_creatinine - ph_blood) / (10^(pka_creatinine - ph_blood) + 1)
     f_cation_cell <- 10^(pka_creatinine - ph_ptc) / (10^(pka_creatinine - ph_ptc) + 1)
-    n_ptc <- z_creatinine * em_ptc * faraday / (rgas * temp_body)
+    n_ptc <- z_creatinine * em_ptc * faraday / (gas_constant * temp_body)
     ghk_ptc <- n_ptc / (exp(n_ptc) - 1)
     oct2_in <- clint_oct2 * ghk_ptc * f_cation_blood
     oct2_out <- clint_oct2 * ghk_ptc * f_cation_cell * exp(n_ptc)

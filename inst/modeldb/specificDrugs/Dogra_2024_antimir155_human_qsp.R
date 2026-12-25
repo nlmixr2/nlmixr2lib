@@ -270,7 +270,7 @@ Dogra_2024_antimir155_human_qsp <- function() {
     sa_tumor <- fixed(566.6) ; label("Tumor microvascular surface area per unit tumor volume (cm^2/cm^3)") # Table S1 S = 566.6 cm2/cm3 (ref 17)
     len_ic <- fixed(0.01) ; label("Characteristic intercapillary distance in tumor interstitium (cm)") # Table S1 Len = 0.01 cm (ref 18)
     dx_cap <- fixed(0.0005) ; label("Capillary wall thickness (cm)") # Table S1 Delta x = 0.0005 cm (ref 19)
-    f_int <- fixed(0.275) ; label("Tumor interstitial volume fraction (fraction)") # Table S1 f_I = 27.5% (ref 1)
+    fvol_tumor_interstitial <- fixed(0.275) ; label("Tumor interstitial volume fraction (fraction)") # Table S1 f_I = 27.5% (ref 1)
     fvasc_tumor <- fixed(0.17) ; label("Tumor vascular volume fraction (fraction)") # Table S1 f_V = 17% (ref 2)
 
     # --- anti-miR-155 (Table S2, 'Anti-mir-155 related parameters')
@@ -317,8 +317,8 @@ Dogra_2024_antimir155_human_qsp <- function() {
     # and vascular space (Supplementary text after Eq. S27); the interstitial
     # volume is f_int * vtumor (text after Eq. S18).
     vcell <- tumor + tam + cd8
-    vtumor <- vcell / (1 - f_int - fvasc_tumor)
-    vint <- f_int * vtumor
+    vtumor <- vcell / (1 - fvol_tumor_interstitial - fvasc_tumor)
+    vint <- fvol_tumor_interstitial * vtumor
 
     # miR-155 regulating function H(t) of Eq. S10: multiplies proliferation
     # and the cisplatin EC50.

@@ -110,9 +110,9 @@ Song_2024_dexamethasone_monkey <- function() {
     #     perfusion-limited fixing used in sheep failed on the sparse data).
     cl_placenta_passive_diffusion <- 0.214
     label("Placental passive-diffusion clearance CLPD (L/h)") # Table 1 CLPD = 0.214 L/h (CV 8%)
-    clpgp <- 0.42
+    cl_placenta_pgp <- 0.42
     label("Placental P-gp active-efflux clearance CLp-gp (L/h)") # Table 1 CLp-gp = 0.42 L/h (CV 10%)
-    vf <- 3.26
+    v_fetus <- 3.26
     label("Apparent fetal volume Vf/F (L)") # Table 1 Vf/F = 3.26 L (CV 1%)
 
     # --- Cort/DEX-GR binding and cortisol turnover (Table 2, eqs 5-7),
@@ -156,12 +156,12 @@ Song_2024_dexamethasone_monkey <- function() {
     d/dt(central) <- ka * depot -
       (cl + q + cl_placenta_passive_diffusion) / vc * central +
       q / vp * peripheral1 +
-      (cl_placenta_passive_diffusion + clpgp) / vf * fetal
+      (cl_placenta_passive_diffusion + cl_placenta_pgp) / v_fetus * fetal
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
-    d/dt(fetal) <- cl_placenta_passive_diffusion / vc * central - (cl_placenta_passive_diffusion + clpgp) / vf * fetal
+    d/dt(fetal) <- cl_placenta_passive_diffusion / vc * central - (cl_placenta_passive_diffusion + cl_placenta_pgp) / v_fetus * fetal
 
     Cc <- central / vc # maternal plasma DEX (ng/mL)
-    Cf <- fetal / vf # fetal DEX (ng/mL)
+    Cf <- fetal / v_fetus # fetal DEX (ng/mL)
     # Fetal DEX in nM for the GR-binding equations (MW dexamethasone 392.46).
     CfnM <- Cf * 1000 / 392.46
 

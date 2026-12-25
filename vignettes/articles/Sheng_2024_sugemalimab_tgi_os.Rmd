@@ -459,13 +459,13 @@ os_par <- sim_os |>
   group_by(id) |>
   slice(1) |>
   ungroup() |>
-  select(id, mu_logt, sdlogt) |>
+  select(id, mu_logt, sd_log_time) |>
   left_join(os_cohort |> select(id, PLACEBO), by = "id")
 stopifnot(nrow(os_par) == nrow(os_cohort), !anyNA(os_par$mu_logt))
 # Event times: log-normal with the model's scale; censoring U(30, 1100) days.
 os_par <- os_par |>
   mutate(
-    os_day = exp(mu_logt + sdlogt * rnorm(n())),
+    os_day = exp(mu_logt + sd_log_time * rnorm(n())),
     cens_day = runif(n(), 30, 1100),
     event = as.integer(os_day <= cens_day),
     obs_day = pmin(os_day, cens_day)

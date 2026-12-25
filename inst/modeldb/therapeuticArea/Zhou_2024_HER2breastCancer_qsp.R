@@ -526,10 +526,10 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     # -----------------------------------------------------------------
     # Tumour partition coefficients, switches and growth parameters
     # -----------------------------------------------------------------
-    p1 <- fixed(0.04)    ; label("Lapatinib tumour partition coefficient (unitless)")                            # Parameters: p1, fitted
-    p2 <- fixed(0.5)     ; label("Pyrotinib tumour partition coefficient (unitless)")                            # Parameters: p2, fitted
+    kp_tumor_lap <- fixed(0.04)    ; label("Lapatinib tumour partition coefficient (unitless)")                            # Parameters: p1, fitted
+    kp_tumor_pyr <- fixed(0.5)     ; label("Pyrotinib tumour partition coefficient (unitless)")                            # Parameters: p2, fitted
     p3 <- fixed(3.5e-13) ; label("Rate of ADC entering the tumour microenvironment (1/day)")          # Parameters: p3 = 3.5e-13 (T-DM1); T-DXd 1e-14
-    p4 <- fixed(35)      ; label("5-FU tumour partition coefficient (unitless)")                                 # Parameters: p4, fitted
+    kp_tumor_fluorouracil <- fixed(35)      ; label("5-FU tumour partition coefficient (unitless)")                                 # Parameters: p4, fitted
     s0 <- fixed(1)       ; label("Dimensionalising divisor for Hill-function arguments (nmol/L)")     # Parameters: s0
     rx <- fixed(1)       ; label("Tumour-present switch, 1 when a tumour exists and 0 otherwise (unitless)")     # Parameters: Rx
     pten <- fixed(1)     ; label("PTEN level; constant (nmol/L)")                                     # Species: Cell.PTEN initial amount 1 nM, no ODE
@@ -595,9 +595,9 @@ Zhou_2024_HER2breastCancer_qsp <- function() {
     # printed as an equation, see the vignette Errata.
     # =================================================================
     TTmAb     <- adc_central + mab_central
-    lap_tumor <- p1 * lap_central
-    pyr_tumor <- p2 * pyr_central
-    fu_tumor  <- p4 * fu
+    lap_tumor <- kp_tumor_lap * lap_central
+    pyr_tumor <- kp_tumor_pyr * pyr_central
+    fu_tumor  <- kp_tumor_fluorouracil * fu
 
     # =================================================================
     # Reaction fluxes v1-v79 (Table S1 sheet Reactions, column Fluxes)

@@ -252,7 +252,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     vmaxc1o <- fixed(2.25); label("1-CEO oxidation Vmax, liver, mouse only (mg/h/kg^0.75)") # Table 1, VMAXC1O
     km1o <- fixed(1.5); label("1-CEO oxidation Km, liver (mg/L)") # Table 1, KM1O
     lloxact <- fixed(0.42); label("Lung:liver ratio for 1-CEO oxidation (unitless)") # Table 1, LLOXACT
-    pa1 <- fixed(1.0); label("1-CEO tissue<->blood permeation coefficient; fraction of blood flow (fraction)") # supplement code, PA1
+    pa_tissue_1 <- fixed(1.0); label("1-CEO tissue<->blood permeation coefficient; fraction of blood flow (fraction)") # supplement code, PA1
 
     # --- Reactive product (RP) pool and GSH, mouse (Table 1) ----------------
     kgshlc <- fixed(0.13); label("2nd-order rate of RP reaction with GSH, liver (L/umol/h)") # Table 1, KGSHLC
@@ -390,10 +390,10 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     ramlu1o <- vmaxlu1o * cvlu1 / (km1o + cvlu1)
 
     # Conversion of CP-mass 1-CEO production to 1-CEO mass: * mwceo / mw.
-    d/dt(a_ceo1_lung_epi) <- pa1 * qc * (cvlu1 - clue1 / pc_lung_1) + ramlucp_1ceo * beta * mwceo / mw - ramlu1 - ramlu1o
-    d/dt(a_ceo1_lung) <- qc * (cpu1 - cvlu1) + pa1 * qc * (clue1 / pc_lung_1 - cvlu1)
-    d/dt(a_ceo1_liver_epi) <- pa1 * ql * (cvl1 - cle1 / pc_liver_1) + ramcp_1ceo * beta * mwceo / mw - ram1 - ram1o
-    d/dt(a_ceo1_liver) <- ql * (cvlu1 - cvl1) + pa1 * ql * (cle1 / pc_liver_1 - cvl1)
+    d/dt(a_ceo1_lung_epi) <- pa_tissue_1 * qc * (cvlu1 - clue1 / pc_lung_1) + ramlucp_1ceo * beta * mwceo / mw - ramlu1 - ramlu1o
+    d/dt(a_ceo1_lung) <- qc * (cpu1 - cvlu1) + pa_tissue_1 * qc * (clue1 / pc_lung_1 - cvlu1)
+    d/dt(a_ceo1_liver_epi) <- pa_tissue_1 * ql * (cvl1 - cle1 / pc_liver_1) + ramcp_1ceo * beta * mwceo / mw - ram1 - ram1o
+    d/dt(a_ceo1_liver) <- ql * (cvlu1 - cvl1) + pa_tissue_1 * ql * (cle1 / pc_liver_1 - cvl1)
     d/dt(a_ceo1_slow) <- qs * (cvlu1 - cvs1)
     d/dt(a_ceo1_rapid) <- (qr + qk) * (cvlu1 - cvr1)
     d/dt(a_ceo1_fat) <- qf * (cvlu1 - cvf1)

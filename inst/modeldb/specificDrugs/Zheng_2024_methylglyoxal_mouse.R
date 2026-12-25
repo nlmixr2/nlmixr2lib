@@ -247,7 +247,7 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     # =====================================================================
     # Gastrointestinal transport and absorption -- mouse model code
     # =====================================================================
-    ksto <- fixed(0.36)
+    kst <- fixed(0.36)
     label("Stomach emptying rate (1/h)") # mouse code, ksto = 0.36
     papp_caco2 <- fixed(-5.96)
     label("Log10 apparent permeability from the Caco-2 model (log10 cm/s)") # mouse code, PappCaco2 = -5.96 (Papp,Caco-2 = 1.09e-6 cm/s)
@@ -329,8 +329,8 @@ Zheng_2024_methylglyoxal_mouse <- function() {
     # ODEs (mouse model code)
     # =====================================================================
     # ---- stomach and seven-compartment intestinal lumen transit --------
-    d/dt(stomach) <- -ksto * stomach
-    d/dt(intestine1) <- ksto * stomach - kin * intestine1 - kabin * Cin1
+    d/dt(stomach) <- -kst * stomach
+    d/dt(intestine1) <- kst * stomach - kin * intestine1 - kabin * Cin1
     d/dt(intestine2) <- kin * intestine1 - kin * intestine2 - kabin * Cin2
     d/dt(intestine3) <- kin * intestine2 - kin * intestine3 - kabin * Cin3
     d/dt(intestine4) <- kin * intestine3 - kin * intestine4 - kabin * Cin4

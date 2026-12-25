@@ -122,13 +122,13 @@ Dodds_2021_covid19_viralkinetic <- function() {
     label("Initial target-cell density T0 (cells/mL)")                              # Dodds 2021 Section 2.1: T0 = 1.33E5 #/mL
     lv0    <- fixed(log(0.1))
     label("Initial free-virion concentration V0 (copies/mL)")                   # Dodds 2021 Section 2.1: V0 = 0.1 #/mL
-    lk     <- fixed(log(3))
+    lktr_eclipse     <- fixed(log(3))
     label("Eclipse-to-productive transition rate k (1/day)")                    # Dodds 2021 Section 2.1: k = 3 1/d
     ldelta <- fixed(log(0.60))
     label("Productively-infected cell death rate delta (1/day)")                # Dodds 2021 Section 2.1: delta = 0.60 1/d
     lrho   <- fixed(log(22.7))
     label("Virion production rate rho (virions/cell/day)")                      # Dodds 2021 Section 2.1: rho = 22.7 1/d
-    lc     <- fixed(log(10))
+    lkel_virus     <- fixed(log(10))
     label("Free-virion clearance rate c (1/day)")                               # Dodds 2021 Section 2.1: c = 10 1/d
     lr0    <- fixed(log(8.6))
     label("Basic reproductive ratio R0 (unitless)")                             # Dodds 2021 Section 2.1: R0 = 8.6 (used to derive beta)
@@ -155,13 +155,13 @@ Dodds_2021_covid19_viralkinetic <- function() {
 
     imax_beta  <- fixed(0)
     label("Fractional inhibition of beta at t >= t_intervention (0-1); default = 0; no effect (unitless)")  # Dodds 2021 Section 2.2 (inhibitory function on beta)
-    imax_k     <- fixed(0)
+    imax_ktr_eclipse     <- fixed(0)
     label("Fractional inhibition of k at t >= t_intervention (0-1); default = 0; no effect (unitless)")     # Dodds 2021 Section 2.2 (inhibitory function on k)
     imax_rho   <- fixed(0)
     label("Fractional inhibition of rho at t >= t_intervention (0-1); default = 0; no effect (unitless)")   # Dodds 2021 Section 2.2 (inhibitory function on rho)
     smax_delta <- fixed(0)
     label("Multiplicative stimulation of delta at t >= t_intervention (>= 0); default = 0 (unitless)")       # Dodds 2021 Section 2.2 (stimulatory function on delta)
-    smax_c     <- fixed(0)
+    smax_kel_virus     <- fixed(0)
     label("Multiplicative stimulation of c at t >= t_intervention (>= 0); default = 0 (unitless)")           # Dodds 2021 Section 2.2 (stimulatory function on c)
     t_intervention <- fixed(1e6)
     label("Intervention start time; default = 1e6 (never during a normal simulation window) (day)")  # Dodds 2021 Section 2.2 (Heaviside onset time)
@@ -173,10 +173,10 @@ Dodds_2021_covid19_viralkinetic <- function() {
     # =========================================================================
     T0    <- exp(lt0)
     V0    <- exp(lv0)
-    k     <- exp(lk)
+    ktr_eclipse     <- exp(lktr_eclipse)
     delta <- exp(ldelta)
     rho   <- exp(lrho)
-    c     <- exp(lc)
+    kel_virus     <- exp(lkel_virus)
     R0    <- exp(lr0)
 
     # =========================================================================
@@ -188,7 +188,7 @@ Dodds_2021_covid19_viralkinetic <- function() {
     #        = 2.21e-5 mL/#/day
     # which matches the beta value reported in Section 2.1.
     # =========================================================================
-    beta <- R0 * delta * c / (T0 * (rho - R0 * delta))
+    beta <- R0 * delta * kel_virus / (T0 * (rho - R0 * delta))
 
     # =========================================================================
     # 3. Heaviside step function for the intervention onset (Dodds 2021
@@ -200,10 +200,10 @@ Dodds_2021_covid19_viralkinetic <- function() {
     step_active <- (t >= t_intervention)
 
     beta_eff  <- beta  * (1 - imax_beta  * step_active)
-    k_eff     <- k     * (1 - imax_k     * step_active)
+    k_eff     <- ktr_eclipse     * (1 - imax_ktr_eclipse     * step_active)
     rho_eff   <- rho   * (1 - imax_rho   * step_active)
     delta_eff <- delta * (1 + smax_delta * step_active)
-    c_eff     <- c     * (1 + smax_c     * step_active)
+    c_eff     <- kel_virus     * (1 + smax_kel_virus     * step_active)
 
     # =========================================================================
     # 4. Target-cell-limited-with-eclipse ODE system (Dodds 2021 Section

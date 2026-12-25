@@ -71,9 +71,9 @@ AvilaPoncedeLeon_2026_nirmatrelvir <- function() {
     # ---- Two-compartment oral PK (Table S4; all fixed from the PK fit) ----
     # GI (depot) -> plasma (central) <-> lung tissue (peripheral1); rates /day.
     ka <- fixed(57.89)    ; label("Absorption rate constant, GI to plasma (1/day)")        # Table S4, nirmatrelvir
-    kpl <- fixed(2.81)    ; label("Transfer rate constant, plasma to lung tissue (1/day)") # Table S4, nirmatrelvir (kPL)
-    klp <- fixed(1.21)    ; label("Transfer rate constant, lung tissue to plasma (1/day)") # Table S4, nirmatrelvir (kLP)
-    kcl <- fixed(30.81)   ; label("Elimination rate constant from plasma (1/day)")         # Table S4, nirmatrelvir (kcl)
+    k_central_lung <- fixed(2.81)    ; label("Transfer rate constant, plasma to lung tissue (1/day)") # Table S4, nirmatrelvir (kPL)
+    k_lung_central <- fixed(1.21)    ; label("Transfer rate constant, lung tissue to plasma (1/day)") # Table S4, nirmatrelvir (kLP)
+    kel <- fixed(30.81)   ; label("Elimination rate constant from plasma (1/day)")         # Table S4, nirmatrelvir (kcl)
     v_plasma <- fixed(25058.3) ; label("Apparent plasma volume (mL)")                            # Table S4, nirmatrelvir (Vol)
 
     # ---- Hill pharmacodynamics (drug blocks viral production) --------------
@@ -91,8 +91,8 @@ AvilaPoncedeLeon_2026_nirmatrelvir <- function() {
     pvir <- 63.0957    ; label("Viral production rate per infected cell (1/day)")     # Table 1 nasal = 10^1.8 (lung = 10^1.26 = 18.197)
     phi <- 2.34423e-5  ; label("Rate of conversion of susceptible to refractory cells (1/cell/day)")  # Table 1 nasal = 10^-4.63 (lung = 10^-4.34 = 4.57088e-5)
     rho <- 0.0114815   ; label("Rate of reversion of refractory to susceptible cells (1/day)")  # Table 1 nasal = 10^-1.94 (lung = 10^-1.98 = 0.0104713)
-    kinf <- fixed(4)   ; label("Eclipse-to-productive transition rate (1/day)")      # Methods, fixed
-    cvir <- fixed(15)  ; label("Free-virus clearance rate (1/day)")                  # Methods, fixed
+    ktr_eclipse <- fixed(4)   ; label("Eclipse-to-productive transition rate (1/day)")      # Methods, fixed
+    kel_virus <- fixed(15)  ; label("Free-virus clearance rate (1/day)")                  # Methods, fixed
 
     # ---- Residual error on the primary observable (log10 total viral RNA) ----
     # Residual SD is not reported numerically; nominal value for structure.
@@ -102,8 +102,8 @@ AvilaPoncedeLeon_2026_nirmatrelvir <- function() {
   model({
     # ---- PK: two-compartment oral (amounts in mg; vol in mL) --------------
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot + klp * peripheral1 - (kcl + kpl) * central
-    d/dt(peripheral1) <- kpl * central - klp * peripheral1
+    d/dt(central) <- ka * depot + k_lung_central * peripheral1 - (kel + k_central_lung) * central
+    d/dt(peripheral1) <- k_central_lung * central - k_lung_central * peripheral1
     # Plasma concentration in ng/mL (mg/mL * 1e6).
     Cp <- central / v_plasma * 1e6
 
@@ -116,11 +116,11 @@ AvilaPoncedeLeon_2026_nirmatrelvir <- function() {
     # Methods equation showing a delta*Vpfu clearance is an internal
     # inconsistency -- see the vignette Errata).
     d/dt(S) <- -beta * Vpfu * S - phi * Icell * S + rho * Rref
-    d/dt(Ecl) <- beta * Vpfu * S - kinf * Ecl
-    d/dt(Icell) <- kinf * Ecl - delta * Icell
+    d/dt(Ecl) <- beta * Vpfu * S - ktr_eclipse * Ecl
+    d/dt(Icell) <- ktr_eclipse * Ecl - delta * Icell
     d/dt(Rref) <- phi * Icell * S - rho * Rref
-    d/dt(Vpfu) <- (1 - eff) * mu * pvir * Icell - cvir * Vpfu
-    d/dt(Vni) <- (1 - eff) * (1 - mu) * pvir * Icell - cvir * Vni
+    d/dt(Vpfu) <- (1 - eff) * mu * pvir * Icell - kel_virus * Vpfu
+    d/dt(Vni) <- (1 - eff) * (1 - mu) * pvir * Icell - kel_virus * Vni
 
     # ---- Initial conditions (time 0 = intranasal infection) ---------------
     S(0) <- 2.6e6  # susceptible cells/mL (Methods)

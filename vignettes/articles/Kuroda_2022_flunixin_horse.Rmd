@@ -57,7 +57,7 @@ theta <- setNames(ini_df$est, ini_df$name)[!is.na(ini_df$ntheta)]
 tv <- list(
   vc = exp(theta[["lvc"]]), vp = exp(theta[["lvp"]]), vp2 = exp(theta[["lvp2"]]),
   cl = exp(theta[["lcl"]]), q = exp(theta[["lq"]]), q2 = exp(theta[["lq2"]]),
-  furine = exp(theta[["lfurine"]])
+  ratio_urine_central = exp(theta[["lratio_urine_central"]])
 )
 dose_mg_per_kg <- 1.1
 ```
@@ -125,7 +125,7 @@ mrt <- vss / tv$cl
 # IUC = IPC * Rss.
 epc <- dose_mg_per_kg / (tv$cl * 24) * 1000
 ipc <- epc / 500
-iuc <- ipc * tv$furine
+iuc <- ipc * tv$ratio_urine_central
 
 secondary <- tibble::tibble(
   Parameter = c(

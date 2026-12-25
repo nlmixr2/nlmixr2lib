@@ -162,11 +162,11 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
     # -------------------------------------------------------------------
     # Shared chemical parameters (equal across all 11 congeners in the xlsx).
     # -------------------------------------------------------------------
-    palc <- fixed(0.35)
+    pa_liver <- fixed(0.35)
     label("Liver permeability-area coefficient, fraction of liver blood flow (unitless)") # xlsx 'PALC' = 0.35
-    pafc <- fixed(0.12)
+    pa_fat <- fixed(0.12)
     label("Fat permeability-area coefficient, fraction of fat blood flow (unitless)") # xlsx 'PAFC' = 0.12
-    parbc <- fixed(0.03)
+    pa_rest <- fixed(0.03)
     label("Rest-of-body permeability-area coefficient, fraction of RB blood flow (unitless)") # xlsx 'PARBC' = 0.03
     fu <- fixed(1.0)
     label("Fraction of congener unbound in tissue blood (unitless)") # xlsx 'Fu' = 1
@@ -243,9 +243,9 @@ Liu_2022_dioxin_mixture_pbpk <- function() {
     QL <- QLC * QC
     QRB <- QRBC * QC
 
-    PAF <- pafc * QF
-    PARB <- parbc * QRB
-    PAL <- palc * QL
+    PAF <- pa_fat * QF
+    PARB <- pa_rest * QRB
+    PAL <- pa_liver * QL
 
     # Association rate constants (1/nM/h). kb,AHR, kb,1A2, Kd,1A2 shared, so
     # kf1A2 is common; kfAHR differs through each congener's Kd,AHR.

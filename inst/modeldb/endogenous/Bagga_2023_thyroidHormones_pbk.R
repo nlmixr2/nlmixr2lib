@@ -156,7 +156,7 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     # --- Body size and hematocrit -----------------------------------------
     bw <- fixed(75)
     label("Body weight (kg)") # Table S1, 'Body weight' = 75 kg
-    HCT <- fixed(0.44)
+    hct <- fixed(0.44)
     label("Hematocrit (fraction)") # Table S1, 'Hematocrit' = 0.44 (Davies and Morris 1993)
     # --- Fractional blood flows of cardiac output -------------------------
     fq_thyroid <- fixed(0.015)
@@ -279,7 +279,7 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     # =====================================================================
     QRBC <- 1 - fq_thyroid - fq_liver # Table S1, QRBC = 1 - QTC - QLC
     VRBC <- 0.91 - fvol_thyroid - fvol_liver - fvol_plasma # Table S1, VRBC = 0.91 - VTC - VLC - VPC
-    QC <- 15 * bw^0.74 / 3600 * (1 - HCT) # Table S1 footnote a, plasma cardiac output (L/s)
+    QC <- 15 * bw^0.74 / 3600 * (1 - hct) # Table S1 footnote a, plasma cardiac output (L/s)
     QT <- fq_thyroid * QC # plasma flow to Thyroid (L/s)
     QL <- fq_liver * QC # plasma flow to Liver (L/s)
     QRB <- QRBC * QC # plasma flow to RB (L/s)
@@ -287,10 +287,10 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     VT <- fvol_thyroid * bw # thyroid tissue volume (L)
     VRB <- VRBC * bw # RB tissue volume (L)
     VL <- fvol_liver * bw # liver tissue volume (L)
-    VTB <- VT * fvasc_thyroid * (1 - HCT) # thyroid blood plasma volume (L)
-    VRBB <- VRB * vrbbc * (1 - HCT) # RB blood plasma volume (L)
+    VTB <- VT * fvasc_thyroid * (1 - hct) # thyroid blood plasma volume (L)
+    VRBB <- VRB * vrbbc * (1 - hct) # RB blood plasma volume (L)
     VRBT <- VRB * (1 - vrbbc) # RB tissue-proper volume (L)
-    VLB <- VL * fvasc_liver * (1 - HCT) # liver blood plasma volume (L)
+    VLB <- VL * fvasc_liver * (1 - hct) # liver blood plasma volume (L)
     VLT <- VL * (1 - fvasc_liver) # liver tissue-proper volume (L)
     VB <- VPtot - VTB - VRBB - VLB # Body Blood plasma volume (L)
 

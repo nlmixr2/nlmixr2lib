@@ -487,8 +487,8 @@ Yang_2016_methylphenidate_pbpk <- function() {
     pc_gonads <- fixed(3.12); label("Gonad:blood partition coefficient (unitless)") # S1 File PGonad = 3.12
     pc_heart <- fixed(2.19); label("Heart:blood partition coefficient (unitless)") # S1 File Pheart = 2.19
     pc_liver <- fixed(5.66); label("Liver:blood partition coefficient (unitless)") # S1 File PLiver = 5.66
-    p_gut <- fixed(5.66); label("Small-intestine enterocyte:blood partition coefficient (unitless)") # S1 File KPGUT = 5.66; Table 2 'set to the value of the liver'
-    p_colon <- fixed(5.66); label("Cecum / ascending-colon wall:blood partition coefficient (unitless)") # S1 File KPcolon = 5.66
+    pc_small_intestine <- fixed(5.66); label("Small-intestine enterocyte:blood partition coefficient (unitless)") # S1 File KPGUT = 5.66; Table 2 'set to the value of the liver'
+    pc_colon <- fixed(5.66); label("Cecum / ascending-colon wall:blood partition coefficient (unitless)") # S1 File KPcolon = 5.66
 
     # ---- Gastrointestinal physiology (Table 1; S1 File) ----
     mtt_stomach <- fixed(0.25); label("Stomach transit time, fasted (h)") # Table 1 0.25 (fasting); S1 File TSTOMACH = 0.25
@@ -737,7 +737,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(duodenum_er_d) <- stomach_er_d / mtt_stomach_i - duodenum_er_d / mtt_duodenum - rel_duodenum_d
     d/dt(duodenum_ir_d) <- stomach_ir_d / mtt_stomach_i - duodenum_ir_d / mtt_duodenum - diss_duodenum_d
     d/dt(duodenum_lumen_d) <- stomach_lumen_d / mtt_stomach_i - duodenum_lumen_d / mtt_duodenum + diss_duodenum_d + rel_duodenum_d - abs_duodenum_d
-    out_duodenum_d <- q_seg * duodenum_ent_d / (vent_duodenum * p_gut)
+    out_duodenum_d <- q_seg * duodenum_ent_d / (vent_duodenum * pc_small_intestine)
     d/dt(duodenum_ent_d) <- q_seg * ca_d - out_duodenum_d - k5_d * duodenum_ent_d + abs_duodenum_d
 
     # ---- D-MPH: jejunum1 ----
@@ -747,7 +747,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(jejunum1_er_d) <- duodenum_er_d / mtt_duodenum - jejunum1_er_d / mtt_jejunum1 - rel_jejunum1_d
     d/dt(jejunum1_ir_d) <- duodenum_ir_d / mtt_duodenum - jejunum1_ir_d / mtt_jejunum1 - diss_jejunum1_d
     d/dt(jejunum1_lumen_d) <- duodenum_lumen_d / mtt_duodenum - jejunum1_lumen_d / mtt_jejunum1 + diss_jejunum1_d + rel_jejunum1_d - abs_jejunum1_d
-    out_jejunum1_d <- q_seg * jejunum1_ent_d / (vent_jejunum1 * p_gut)
+    out_jejunum1_d <- q_seg * jejunum1_ent_d / (vent_jejunum1 * pc_small_intestine)
     d/dt(jejunum1_ent_d) <- q_seg * ca_d - out_jejunum1_d - k5_d * jejunum1_ent_d + abs_jejunum1_d
 
     # ---- D-MPH: jejunum2 ----
@@ -757,7 +757,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(jejunum2_er_d) <- jejunum1_er_d / mtt_jejunum1 - jejunum2_er_d / mtt_jejunum2 - rel_jejunum2_d
     d/dt(jejunum2_ir_d) <- jejunum1_ir_d / mtt_jejunum1 - jejunum2_ir_d / mtt_jejunum2 - diss_jejunum2_d
     d/dt(jejunum2_lumen_d) <- jejunum1_lumen_d / mtt_jejunum1 - jejunum2_lumen_d / mtt_jejunum2 + diss_jejunum2_d + rel_jejunum2_d - abs_jejunum2_d
-    out_jejunum2_d <- q_seg * jejunum2_ent_d / (vent_jejunum2 * p_gut)
+    out_jejunum2_d <- q_seg * jejunum2_ent_d / (vent_jejunum2 * pc_small_intestine)
     d/dt(jejunum2_ent_d) <- q_seg * ca_d - out_jejunum2_d - k5_d * jejunum2_ent_d + abs_jejunum2_d
 
     # ---- D-MPH: ileum1 ----
@@ -767,7 +767,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(ileum1_er_d) <- jejunum2_er_d / mtt_jejunum2 - ileum1_er_d / mtt_ileum1 - rel_ileum1_d
     d/dt(ileum1_ir_d) <- jejunum2_ir_d / mtt_jejunum2 - ileum1_ir_d / mtt_ileum1 - diss_ileum1_d
     d/dt(ileum1_lumen_d) <- jejunum2_lumen_d / mtt_jejunum2 - ileum1_lumen_d / mtt_ileum1 + diss_ileum1_d + rel_ileum1_d - abs_ileum1_d
-    out_ileum1_d <- q_seg * ileum1_ent_d / (vent_ileum1 * p_gut)
+    out_ileum1_d <- q_seg * ileum1_ent_d / (vent_ileum1 * pc_small_intestine)
     d/dt(ileum1_ent_d) <- q_seg * ca_d - out_ileum1_d - k5_d * ileum1_ent_d + abs_ileum1_d
 
     # ---- D-MPH: ileum2 ----
@@ -777,7 +777,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(ileum2_er_d) <- ileum1_er_d / mtt_ileum1 - ileum2_er_d / mtt_ileum2 - rel_ileum2_d
     d/dt(ileum2_ir_d) <- ileum1_ir_d / mtt_ileum1 - ileum2_ir_d / mtt_ileum2 - diss_ileum2_d
     d/dt(ileum2_lumen_d) <- ileum1_lumen_d / mtt_ileum1 - ileum2_lumen_d / mtt_ileum2 + diss_ileum2_d + rel_ileum2_d - abs_ileum2_d
-    out_ileum2_d <- q_seg * ileum2_ent_d / (vent_ileum2 * p_gut)
+    out_ileum2_d <- q_seg * ileum2_ent_d / (vent_ileum2 * pc_small_intestine)
     d/dt(ileum2_ent_d) <- q_seg * ca_d - out_ileum2_d - k5_d * ileum2_ent_d + abs_ileum2_d
 
     # ---- D-MPH: ileum3 ----
@@ -787,7 +787,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(ileum3_er_d) <- ileum2_er_d / mtt_ileum2 - ileum3_er_d / mtt_ileum3 - rel_ileum3_d
     d/dt(ileum3_ir_d) <- ileum2_ir_d / mtt_ileum2 - ileum3_ir_d / mtt_ileum3 - diss_ileum3_d
     d/dt(ileum3_lumen_d) <- ileum2_lumen_d / mtt_ileum2 - ileum3_lumen_d / mtt_ileum3 + diss_ileum3_d + rel_ileum3_d - abs_ileum3_d
-    out_ileum3_d <- q_seg * ileum3_ent_d / (vent_ileum3 * p_gut)
+    out_ileum3_d <- q_seg * ileum3_ent_d / (vent_ileum3 * pc_small_intestine)
     d/dt(ileum3_ent_d) <- q_seg * ca_d - out_ileum3_d - k5_d * ileum3_ent_d + abs_ileum3_d
 
     # ---- D-MPH: cecum ----
@@ -797,7 +797,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(cecum_er_d) <- ileum3_er_d / mtt_ileum3 - cecum_er_d / mtt_cecum - rel_cecum_d
     d/dt(cecum_ir_d) <- ileum3_ir_d / mtt_ileum3 - cecum_ir_d / mtt_cecum - diss_cecum_d
     d/dt(cecum_lumen_d) <- ileum3_lumen_d / mtt_ileum3 - cecum_lumen_d / mtt_cecum + diss_cecum_d + rel_cecum_d - abs_cecum_d
-    out_cecum_d <- q_seg * cecum_ent_d / (vent_cecum * p_colon)
+    out_cecum_d <- q_seg * cecum_ent_d / (vent_cecum * pc_colon)
     d/dt(cecum_ent_d) <- q_seg * ca_d - out_cecum_d - k5_d * cecum_ent_d + abs_cecum_d
 
     # ---- D-MPH: colon ----
@@ -807,7 +807,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(colon_er_d) <- cecum_er_d / mtt_cecum - colon_er_d / mtt_colon - rel_colon_d
     d/dt(colon_ir_d) <- cecum_ir_d / mtt_cecum - colon_ir_d / mtt_colon - diss_colon_d
     d/dt(colon_lumen_d) <- cecum_lumen_d / mtt_cecum - colon_lumen_d / mtt_colon + diss_colon_d + rel_colon_d - abs_colon_d
-    out_colon_d <- q_seg * colon_ent_d / (vent_colon * p_colon)
+    out_colon_d <- q_seg * colon_ent_d / (vent_colon * pc_colon)
     d/dt(colon_ent_d) <- q_seg * ca_d - out_colon_d - k5_d * colon_ent_d + abs_colon_d
 
     # ---- D-MPH: systemic PBPK (flow-limited; concentrations ug/L) ----
@@ -839,7 +839,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(duodenum_er_l) <- stomach_er_l / mtt_stomach_i - duodenum_er_l / mtt_duodenum - rel_duodenum_l
     d/dt(duodenum_ir_l) <- stomach_ir_l / mtt_stomach_i - duodenum_ir_l / mtt_duodenum - diss_duodenum_l
     d/dt(duodenum_lumen_l) <- stomach_lumen_l / mtt_stomach_i - duodenum_lumen_l / mtt_duodenum + diss_duodenum_l + rel_duodenum_l - abs_duodenum_l
-    out_duodenum_l <- q_seg * duodenum_ent_l / (vent_duodenum * p_gut)
+    out_duodenum_l <- q_seg * duodenum_ent_l / (vent_duodenum * pc_small_intestine)
     d/dt(duodenum_ent_l) <- q_seg * ca_l - out_duodenum_l - k5_l * duodenum_ent_l + abs_duodenum_l
 
     # ---- L-MPH: jejunum1 ----
@@ -849,7 +849,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(jejunum1_er_l) <- duodenum_er_l / mtt_duodenum - jejunum1_er_l / mtt_jejunum1 - rel_jejunum1_l
     d/dt(jejunum1_ir_l) <- duodenum_ir_l / mtt_duodenum - jejunum1_ir_l / mtt_jejunum1 - diss_jejunum1_l
     d/dt(jejunum1_lumen_l) <- duodenum_lumen_l / mtt_duodenum - jejunum1_lumen_l / mtt_jejunum1 + diss_jejunum1_l + rel_jejunum1_l - abs_jejunum1_l
-    out_jejunum1_l <- q_seg * jejunum1_ent_l / (vent_jejunum1 * p_gut)
+    out_jejunum1_l <- q_seg * jejunum1_ent_l / (vent_jejunum1 * pc_small_intestine)
     d/dt(jejunum1_ent_l) <- q_seg * ca_l - out_jejunum1_l - k5_l * jejunum1_ent_l + abs_jejunum1_l
 
     # ---- L-MPH: jejunum2 ----
@@ -859,7 +859,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(jejunum2_er_l) <- jejunum1_er_l / mtt_jejunum1 - jejunum2_er_l / mtt_jejunum2 - rel_jejunum2_l
     d/dt(jejunum2_ir_l) <- jejunum1_ir_l / mtt_jejunum1 - jejunum2_ir_l / mtt_jejunum2 - diss_jejunum2_l
     d/dt(jejunum2_lumen_l) <- jejunum1_lumen_l / mtt_jejunum1 - jejunum2_lumen_l / mtt_jejunum2 + diss_jejunum2_l + rel_jejunum2_l - abs_jejunum2_l
-    out_jejunum2_l <- q_seg * jejunum2_ent_l / (vent_jejunum2 * p_gut)
+    out_jejunum2_l <- q_seg * jejunum2_ent_l / (vent_jejunum2 * pc_small_intestine)
     d/dt(jejunum2_ent_l) <- q_seg * ca_l - out_jejunum2_l - k5_l * jejunum2_ent_l + abs_jejunum2_l
 
     # ---- L-MPH: ileum1 ----
@@ -869,7 +869,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(ileum1_er_l) <- jejunum2_er_l / mtt_jejunum2 - ileum1_er_l / mtt_ileum1 - rel_ileum1_l
     d/dt(ileum1_ir_l) <- jejunum2_ir_l / mtt_jejunum2 - ileum1_ir_l / mtt_ileum1 - diss_ileum1_l
     d/dt(ileum1_lumen_l) <- jejunum2_lumen_l / mtt_jejunum2 - ileum1_lumen_l / mtt_ileum1 + diss_ileum1_l + rel_ileum1_l - abs_ileum1_l
-    out_ileum1_l <- q_seg * ileum1_ent_l / (vent_ileum1 * p_gut)
+    out_ileum1_l <- q_seg * ileum1_ent_l / (vent_ileum1 * pc_small_intestine)
     d/dt(ileum1_ent_l) <- q_seg * ca_l - out_ileum1_l - k5_l * ileum1_ent_l + abs_ileum1_l
 
     # ---- L-MPH: ileum2 ----
@@ -879,7 +879,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(ileum2_er_l) <- ileum1_er_l / mtt_ileum1 - ileum2_er_l / mtt_ileum2 - rel_ileum2_l
     d/dt(ileum2_ir_l) <- ileum1_ir_l / mtt_ileum1 - ileum2_ir_l / mtt_ileum2 - diss_ileum2_l
     d/dt(ileum2_lumen_l) <- ileum1_lumen_l / mtt_ileum1 - ileum2_lumen_l / mtt_ileum2 + diss_ileum2_l + rel_ileum2_l - abs_ileum2_l
-    out_ileum2_l <- q_seg * ileum2_ent_l / (vent_ileum2 * p_gut)
+    out_ileum2_l <- q_seg * ileum2_ent_l / (vent_ileum2 * pc_small_intestine)
     d/dt(ileum2_ent_l) <- q_seg * ca_l - out_ileum2_l - k5_l * ileum2_ent_l + abs_ileum2_l
 
     # ---- L-MPH: ileum3 ----
@@ -889,7 +889,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(ileum3_er_l) <- ileum2_er_l / mtt_ileum2 - ileum3_er_l / mtt_ileum3 - rel_ileum3_l
     d/dt(ileum3_ir_l) <- ileum2_ir_l / mtt_ileum2 - ileum3_ir_l / mtt_ileum3 - diss_ileum3_l
     d/dt(ileum3_lumen_l) <- ileum2_lumen_l / mtt_ileum2 - ileum3_lumen_l / mtt_ileum3 + diss_ileum3_l + rel_ileum3_l - abs_ileum3_l
-    out_ileum3_l <- q_seg * ileum3_ent_l / (vent_ileum3 * p_gut)
+    out_ileum3_l <- q_seg * ileum3_ent_l / (vent_ileum3 * pc_small_intestine)
     d/dt(ileum3_ent_l) <- q_seg * ca_l - out_ileum3_l - k5_l * ileum3_ent_l + abs_ileum3_l
 
     # ---- L-MPH: cecum ----
@@ -899,7 +899,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(cecum_er_l) <- ileum3_er_l / mtt_ileum3 - cecum_er_l / mtt_cecum - rel_cecum_l
     d/dt(cecum_ir_l) <- ileum3_ir_l / mtt_ileum3 - cecum_ir_l / mtt_cecum - diss_cecum_l
     d/dt(cecum_lumen_l) <- ileum3_lumen_l / mtt_ileum3 - cecum_lumen_l / mtt_cecum + diss_cecum_l + rel_cecum_l - abs_cecum_l
-    out_cecum_l <- q_seg * cecum_ent_l / (vent_cecum * p_colon)
+    out_cecum_l <- q_seg * cecum_ent_l / (vent_cecum * pc_colon)
     d/dt(cecum_ent_l) <- q_seg * ca_l - out_cecum_l - k5_l * cecum_ent_l + abs_cecum_l
 
     # ---- L-MPH: colon ----
@@ -909,7 +909,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(colon_er_l) <- cecum_er_l / mtt_cecum - colon_er_l / mtt_colon - rel_colon_l
     d/dt(colon_ir_l) <- cecum_ir_l / mtt_cecum - colon_ir_l / mtt_colon - diss_colon_l
     d/dt(colon_lumen_l) <- cecum_lumen_l / mtt_cecum - colon_lumen_l / mtt_colon + diss_colon_l + rel_colon_l - abs_colon_l
-    out_colon_l <- q_seg * colon_ent_l / (vent_colon * p_colon)
+    out_colon_l <- q_seg * colon_ent_l / (vent_colon * pc_colon)
     d/dt(colon_ent_l) <- q_seg * ca_l - out_colon_l - k5_l * colon_ent_l + abs_colon_l
 
     # ---- L-MPH: systemic PBPK (flow-limited; concentrations ug/L) ----

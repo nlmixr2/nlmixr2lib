@@ -187,7 +187,7 @@ Bigonne_2025_bisphenolB_pbpk <- function() {
     # =====================================================================
     km_liver_gluc <- fixed(12340); label("Table S9, human liver S9, BPB hepatic glucuronidation Km = 12.34 uM (nM)")
     vmax_liver_gluc <- fixed(5.81); label("Table S9, human liver S9, BPB hepatic glucuronidation Vmax; human liver S9 (nmol/min/mg)")
-    ksi <- fixed(21480); label("Table S9, human liver S9, BPB hepatic glucuronidation substrate-inhibition constant Ksi (nM)")
+    k_substrateinh <- fixed(21480); label("Table S9, human liver S9, BPB hepatic glucuronidation substrate-inhibition constant Ksi (nM)")
 
     # =====================================================================
     # Enterohepatic circulation rate -- Table S10 (man). Fraction of hepatic
@@ -309,7 +309,7 @@ Bigonne_2025_bisphenolB_pbpk <- function() {
     ven_breast <- q_breast * cv_breast * SEXF
 
     ur_parent <- gfr * (c_art * fu_parent)
-    r_liver_gluc <- vmax_tot * cv_liver / (km_liver_gluc + cv_liver * (1 + cv_liver / ksi))
+    r_liver_gluc <- vmax_tot * cv_liver / (km_liver_gluc + cv_liver * (1 + cv_liver / k_substrateinh))
     ven_liver_gluc <- (1 - ehcr) * q_liver * cv_liver_gluc
     biliary <- ehcr * q_liver * cv_liver_gluc
     ur_gluc_fil <- gfr * (c_blood_gluc * fu_gluc)

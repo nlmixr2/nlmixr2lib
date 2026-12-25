@@ -188,7 +188,7 @@ Takita_2020_creatinine_bidirectionalOCT2 <- function() {
     em_ptc <- fixed(-0.07); label("Basolateral membrane potential of the proximal tubule cell (V)") # DefineSystem.m 'Em' -0.07
     z_creatinine <- fixed(1); label("Charge number of cationic creatinine (unitless)") # Creatinine_Inh_model_bidirectional.slx block 'z' (value 1)
     faraday <- fixed(96490); label("Faraday constant; C/mol (J/V/mol)") # Creatinine_Inh_model_bidirectional.slx block 'F' 96490
-    rgas <- fixed(8.314); label("Gas constant (J/mol/K)") # Creatinine_Inh_model_bidirectional.slx block 'R' 8.314
+    gas_constant <- fixed(8.314); label("Gas constant (J/mol/K)") # Creatinine_Inh_model_bidirectional.slx block 'R' 8.314
     temp_body <- fixed(310); label("Body temperature (K)") # Creatinine_Inh_model_bidirectional.slx block 'T' 310
 
     # Passive permeability of creatinine: optimised in vitro apparent
@@ -329,7 +329,7 @@ Takita_2020_creatinine_bidirectionalOCT2 <- function() {
     # membrane potential (Goldman-Hodgkin-Katz form of the Simulink diagram) ---
     f_cation_blood <- 10^(pka_creatinine - ph_blood) / (10^(pka_creatinine - ph_blood) + 1)
     f_cation_cell <- 10^(pka_creatinine - ph_ptc) / (10^(pka_creatinine - ph_ptc) + 1)
-    phi_ptc <- z_creatinine * em_ptc * faraday / (rgas * temp_body)
+    phi_ptc <- z_creatinine * em_ptc * faraday / (gas_constant * temp_body)
     ghk_ptc <- phi_ptc / (exp(phi_ptc) - 1)
     oct2_in <- clint_oct2 * ghk_ptc * f_cation_blood
     oct2_out <- clint_oct2 * ghk_ptc * f_cation_cell * exp(phi_ptc)

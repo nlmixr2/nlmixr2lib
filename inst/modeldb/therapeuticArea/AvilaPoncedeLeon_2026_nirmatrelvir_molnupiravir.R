@@ -39,12 +39,12 @@ AvilaPoncedeLeon_2026_nirmatrelvir_molnupiravir <- function() {
     "Vmut"
   )
   paper_specific_parameters <- c(
-    "kcl_mol",
-    "kcl_nir",
-    "klp_mol",
-    "klp_nir",
-    "kpl_mol",
-    "kpl_nir",
+    "k_central_lung_mol",
+    "k_central_lung_nir",
+    "k_lung_central_mol",
+    "k_lung_central_nir",
+    "kel_mol",
+    "kel_nir",
     "v_plasma_mol",
     "v_plasma_nir"
   )
@@ -105,16 +105,16 @@ AvilaPoncedeLeon_2026_nirmatrelvir_molnupiravir <- function() {
   ini({
     # ---- Nirmatrelvir two-compartment oral PK (Table S4; fixed) -----------
     ka_nir <- fixed(57.89)    ; label("Nirmatrelvir absorption rate constant (1/day)")           # Table S4
-    kpl_nir <- fixed(2.81)    ; label("Nirmatrelvir plasma-to-lung transfer rate (1/day)")       # Table S4 (kPL)
-    klp_nir <- fixed(1.21)    ; label("Nirmatrelvir lung-to-plasma transfer rate (1/day)")       # Table S4 (kLP)
-    kcl_nir <- fixed(30.81)   ; label("Nirmatrelvir elimination rate constant (1/day)")          # Table S4 (kcl)
+    k_central_lung_nir <- fixed(2.81)    ; label("Nirmatrelvir plasma-to-lung transfer rate (1/day)")       # Table S4 (kPL)
+    k_lung_central_nir <- fixed(1.21)    ; label("Nirmatrelvir lung-to-plasma transfer rate (1/day)")       # Table S4 (kLP)
+    kel_nir <- fixed(30.81)   ; label("Nirmatrelvir elimination rate constant (1/day)")          # Table S4 (kcl)
     v_plasma_nir <- fixed(25058.3) ; label("Nirmatrelvir apparent plasma volume (mL)")                # Table S4 (Vol)
 
     # ---- Molnupiravir two-compartment oral PK (Table S4; fixed) -----------
     ka_mol <- fixed(16.48)    ; label("Molnupiravir absorption rate constant (1/day)")           # Table S4
-    kpl_mol <- fixed(2.36)    ; label("Molnupiravir plasma-to-lung transfer rate (1/day)")       # Table S4 (kPL)
-    klp_mol <- fixed(0.71)    ; label("Molnupiravir lung-to-plasma transfer rate (1/day)")       # Table S4 (kLP)
-    kcl_mol <- fixed(13.55)   ; label("Molnupiravir elimination rate constant (1/day)")          # Table S4 (kcl)
+    k_central_lung_mol <- fixed(2.36)    ; label("Molnupiravir plasma-to-lung transfer rate (1/day)")       # Table S4 (kPL)
+    k_lung_central_mol <- fixed(0.71)    ; label("Molnupiravir lung-to-plasma transfer rate (1/day)")       # Table S4 (kLP)
+    kel_mol <- fixed(13.55)   ; label("Molnupiravir elimination rate constant (1/day)")          # Table S4 (kcl)
     v_plasma_mol <- fixed(92569.9) ; label("Molnupiravir apparent plasma volume (mL)")                # Table S4 (Vol)
 
     # ---- Hill pharmacodynamics for each drug (nasal in-vivo EC50) ---------
@@ -132,8 +132,8 @@ AvilaPoncedeLeon_2026_nirmatrelvir_molnupiravir <- function() {
     pvir <- 63.0957    ; label("Viral production rate per infected cell (1/day)")     # Table 1 nasal = 10^1.8 (lung = 10^1.26 = 18.197)
     phi <- 2.34423e-5  ; label("Rate of conversion of susceptible to refractory cells (1/cell/day)")  # Table 1 nasal = 10^-4.63 (lung = 10^-4.34 = 4.57088e-5)
     rho <- 0.0114815   ; label("Rate of reversion of refractory to susceptible cells (1/day)")  # Table 1 nasal = 10^-1.94 (lung = 10^-1.98 = 0.0104713)
-    kinf <- fixed(4)   ; label("Eclipse-to-productive transition rate (1/day)")      # Methods, fixed
-    cvir <- fixed(15)  ; label("Free-virus clearance rate (1/day)")                  # Methods, fixed
+    ktr_eclipse <- fixed(4)   ; label("Eclipse-to-productive transition rate (1/day)")      # Methods, fixed
+    kel_virus <- fixed(15)  ; label("Free-virus clearance rate (1/day)")                  # Methods, fixed
 
     # ---- Residual error on the primary observable (log10 total viral RNA) ----
     addSd_log10_viral_load <- 0.5  ; label("Additive residual error on log10 total viral RNA (log10 PFU/mL)")   # not reported; nominal
@@ -142,14 +142,14 @@ AvilaPoncedeLeon_2026_nirmatrelvir_molnupiravir <- function() {
   model({
     # ---- Nirmatrelvir PK (amounts in mg; vol in mL) -----------------------
     d/dt(depot_nir) <- -ka_nir * depot_nir
-    d/dt(central_nir) <- ka_nir * depot_nir + klp_nir * peripheral1_nir - (kcl_nir + kpl_nir) * central_nir
-    d/dt(peripheral1_nir) <- kpl_nir * central_nir - klp_nir * peripheral1_nir
+    d/dt(central_nir) <- ka_nir * depot_nir + k_lung_central_nir * peripheral1_nir - (kel_nir + k_central_lung_nir) * central_nir
+    d/dt(peripheral1_nir) <- k_central_lung_nir * central_nir - k_lung_central_nir * peripheral1_nir
     Cp_nir <- central_nir / v_plasma_nir * 1e6  # ng/mL
 
     # ---- Molnupiravir PK --------------------------------------------------
     d/dt(depot_mol) <- -ka_mol * depot_mol
-    d/dt(central_mol) <- ka_mol * depot_mol + klp_mol * peripheral1_mol - (kcl_mol + kpl_mol) * central_mol
-    d/dt(peripheral1_mol) <- kpl_mol * central_mol - klp_mol * peripheral1_mol
+    d/dt(central_mol) <- ka_mol * depot_mol + k_lung_central_mol * peripheral1_mol - (kel_mol + k_central_lung_mol) * central_mol
+    d/dt(peripheral1_mol) <- k_central_lung_mol * central_mol - k_lung_central_mol * peripheral1_mol
     Cp_mol <- central_mol / v_plasma_mol * 1e6  # ng/mL
 
     # ---- Hill efficacies --------------------------------------------------
@@ -165,12 +165,12 @@ AvilaPoncedeLeon_2026_nirmatrelvir_molnupiravir <- function() {
     # split (Vpfu <- mu) is kept; the paper's combination display swaps mu
     # between the two virus states, an apparent typo (see Errata).
     d/dt(S) <- -beta * Vpfu * S - phi * Icell * S + rho * Rref
-    d/dt(Ecl) <- beta * Vpfu * S - kinf * Ecl
-    d/dt(Icell) <- kinf * Ecl - delta * Icell
+    d/dt(Ecl) <- beta * Vpfu * S - ktr_eclipse * Ecl
+    d/dt(Icell) <- ktr_eclipse * Ecl - delta * Icell
     d/dt(Rref) <- phi * Icell * S - rho * Rref
-    d/dt(Vpfu) <- (1 - effm) * (1 - effp) * mu * pvir * Icell - cvir * Vpfu
-    d/dt(Vni) <- (1 - effm) * (1 - effp) * (1 - mu) * pvir * Icell - cvir * Vni
-    d/dt(Vmut) <- effm * pvir * Icell - cvir * Vmut
+    d/dt(Vpfu) <- (1 - effm) * (1 - effp) * mu * pvir * Icell - kel_virus * Vpfu
+    d/dt(Vni) <- (1 - effm) * (1 - effp) * (1 - mu) * pvir * Icell - kel_virus * Vni
+    d/dt(Vmut) <- effm * pvir * Icell - kel_virus * Vmut
 
     # ---- Initial conditions (time 0 = intranasal infection) ---------------
     S(0) <- 2.6e6

@@ -274,15 +274,15 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # =====================================================================
     bpr_gcdca <- fixed(0.55)
     label("GCDCA blood:plasma ratio; 1 - Hct, assumption (unitless)") # S3, RGCDCA = 0.55
-    pfnum <- fixed(0.05)
+    kp_fat_numerator <- fixed(0.05)
     label("GCDCA fat:plasma partition numerator (unitless)") # S3, PF = 0.05 / RGCDCA
-    plnum <- fixed(0.09)
+    kp_liver_numerator <- fixed(0.09)
     label("GCDCA liver:plasma partition numerator (unitless)") # S3, PL = 0.09 / RGCDCA
-    prnum <- fixed(0.125)
+    kp_rapidly_perfused_numerator <- fixed(0.125)
     label("GCDCA rapidly perfused:plasma partition numerator (unitless)") # S3, PR = 0.125 / RGCDCA
-    psnum <- fixed(0.19)
+    kp_slowly_perfused_numerator <- fixed(0.19)
     label("GCDCA slowly perfused:plasma partition numerator (unitless)") # S3, PS = 0.19 / RGCDCA
-    pgnum <- fixed(0.16)
+    kp_gut_numerator <- fixed(0.16)
     label("GCDCA gut:plasma partition numerator (unitless)") # S3, PG = 0.16 / RGCDCA
 
     # =====================================================================
@@ -358,11 +358,11 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     label("Length of ileum (dm)") # S3, L2 = 30 {dm}
     l3 <- fixed(18.7)
     label("Length of large intestine (dm)") # S3, L3 = 18.7 {dm}
-    ksto <- fixed(1.99)
+    kst <- fixed(1.99)
     label("Stomach emptying rate (1/h)") # S3, ksto = 1.99
-    kin1 <- fixed(2.17)
+    k_jejunum_ileum <- fixed(2.17)
     label("DON transfer rate jejunum to ileum lumen (1/h)") # S3, kin1 = 2.17
-    kin2 <- fixed(0.25)
+    k_ileum_large_intestine <- fixed(0.25)
     label("DON transfer rate ileum to large-intestine lumen (1/h)") # S3, kin2 = 0.25
 
     # =====================================================================
@@ -400,11 +400,11 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # =====================================================================
     # Partition coefficients (numerator / blood:plasma ratio).
     # =====================================================================
-    PF <- pfnum / bpr_gcdca
-    PL <- plnum / bpr_gcdca
-    PR <- prnum / bpr_gcdca
-    PS <- psnum / bpr_gcdca
-    PG <- pgnum / bpr_gcdca
+    PF <- kp_fat_numerator / bpr_gcdca
+    PL <- kp_liver_numerator / bpr_gcdca
+    PR <- kp_rapidly_perfused_numerator / bpr_gcdca
+    PS <- kp_slowly_perfused_numerator / bpr_gcdca
+    PG <- kp_gut_numerator / bpr_gcdca
 
     PLDON <- pc_liver_numerator_don / bpr_don
     PRDON <- pc_rapidly_perfused_numerator_don / bpr_don
@@ -529,10 +529,10 @@ Wang_2024_deoxynivalenol_gcdca_pbpk <- function() {
     # not feed back to the ileum lumen. The physically correct DON arterial
     # term CBDON is used here; see the vignette Errata.
     # =====================================================================
-    d/dt(don_stomach) <- -ksto * don_stomach
-    d/dt(don_jejunum) <- ksto * don_stomach - kin1 * don_jejunum - kab1 * don_jejunum
-    d/dt(don_ileum) <- kin1 * don_jejunum - kin2 * don_ileum - kab2 * don_ileum
-    d/dt(don_colon) <- kin2 * don_ileum - kab3 * don_colon
+    d/dt(don_stomach) <- -kst * don_stomach
+    d/dt(don_jejunum) <- kst * don_stomach - k_jejunum_ileum * don_jejunum - kab1 * don_jejunum
+    d/dt(don_ileum) <- k_jejunum_ileum * don_jejunum - k_ileum_large_intestine * don_ileum - kab2 * don_ileum
+    d/dt(don_colon) <- k_ileum_large_intestine * don_ileum - kab3 * don_colon
     d/dt(don_intestine) <- QI * (CBDON - CVIDON) + kab1 * don_jejunum +
       kab2 * don_ileum + kab3 * don_colon
     d/dt(don_liver) <- QL * CBDON + QI * CVIDON - (QL + QI) * CVLDON - rclearDON

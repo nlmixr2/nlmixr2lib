@@ -267,13 +267,13 @@ Chen_2023_fenitrothion_rat_pbpk <- function() {
     # =====================================================================
     fa <- fixed(0.9)
     label("Fraction of the oral dose absorbed (fraction)") # code Fa = 0.9 (EFSA 2006)
-    kas <- fixed(0.1)
+    ka_stomach <- fixed(0.1)
     label("Stomach-to-liver absorption rate constant (1/h)") # code kaS = 0.1 (diazinon, Zhao 2021)
-    kai <- fixed(0.59)
+    ka_intestine <- fixed(0.59)
     label("Intestine-to-liver absorption rate constant (1/h)") # code kaI = 0.59 (diazinon, Zhao 2021)
-    ksi <- fixed(0.48)
+    kst <- fixed(0.48)
     label("Stomach-to-intestine transfer rate constant (1/h)") # code ksI = 0.48 (diazinon, Zhao 2021)
-    kn <- fixed(1000000)
+    k_iv_needle <- fixed(1000000)
     label("Needle-to-blood iv transfer rate constant (1/h)") # code kn = 1000000 (near-instant iv bolus)
 
     # =====================================================================
@@ -285,21 +285,21 @@ Chen_2023_fenitrothion_rat_pbpk <- function() {
     label("Liver microsomal protein yield; mg microsomal protein per g liver (mg/g)") # code MPL = 35 (Medinsky 1994)
     mpb <- fixed(59)
     label("Plasma total protein concentration; mg protein per mL plasma (mg/mL)") # code MPB = 59 (measured)
-    vmax1c <- fixed(4.113)
+    vmax_fnt_fno <- fixed(4.113)
     label("In vitro Vmax, FNT->FNO (CYP450), per mg microsomal protein (nmol/min/mg)") # code VMax1c = 4.113 (Table S4)
-    km1 <- fixed(8.28)
+    km_fnt_fno <- fixed(8.28)
     label("Km, FNT->FNO (CYP450) (umol/L)") # code Km1 = 8.28 (Table S4)
-    vmax2c <- fixed(0.7612)
+    vmax_fnt_mnp <- fixed(0.7612)
     label("In vitro Vmax, FNT->MNP (CYP450), per mg microsomal protein (nmol/min/mg)") # code VMax2c = 0.7612 (Table S4)
-    km2 <- fixed(20.51)
+    km_fnt_mnp <- fixed(20.51)
     label("Km, FNT->MNP (CYP450) (umol/L)") # code Km2 = 20.51 (Table S4)
-    vmax3c <- fixed(25.38)
+    vmax_fno_mnp_liver <- fixed(25.38)
     label("In vitro Vmax, FNO->MNP liver (PON1), per mg microsomal protein (nmol/min/mg)") # code VMax3c = 25.38 (Table S4)
-    km3 <- fixed(4528)
+    km_fno_mnp_liver <- fixed(4528)
     label("Km, FNO->MNP liver (PON1) (umol/L)") # code Km3 = 4528 (Table S4)
-    vmax4c <- fixed(19.26)
+    vmax_fno_mnp_plasma <- fixed(19.26)
     label("In vitro Vmax, FNO->MNP plasma (PON1), per mg plasma protein (nmol/min/mg)") # code VMax4c = 19.26 (Table S4)
-    km4 <- fixed(4075)
+    km_fno_mnp_plasma <- fixed(4075)
     label("Km, FNO->MNP plasma (PON1) (umol/L)") # code Km4 = 4075 (Table S4)
 
     # =====================================================================
@@ -351,10 +351,10 @@ Chen_2023_fenitrothion_rat_pbpk <- function() {
     # deposited code so the scaling is auditable. Plasma PON1 uses the
     # plasma fraction of blood (bpr).
     # ==================================================================
-    vmax1 <- vmax1c / 1000 * 60 * mpl * 1000 * v_liver # FNT->FNO (code VMax1)
-    vmax2 <- vmax2c / 1000 * 60 * mpl * 1000 * v_liver # FNT->MNP (code VMax2)
-    vmax3 <- vmax3c / 1000 * 60 * mpl * 1000 * v_liver # FNO->MNP liver (code VMax3)
-    vmax4 <- vmax4c / 1000 * 60 * mpb * 1000 * v_blood * bpr # FNO->MNP plasma (code VMax4)
+    vmax1 <- vmax_fnt_fno / 1000 * 60 * mpl * 1000 * v_liver # FNT->FNO (code VMax1)
+    vmax2 <- vmax_fnt_mnp / 1000 * 60 * mpl * 1000 * v_liver # FNT->MNP (code VMax2)
+    vmax3 <- vmax_fno_mnp_liver / 1000 * 60 * mpl * 1000 * v_liver # FNO->MNP liver (code VMax3)
+    vmax4 <- vmax_fno_mnp_plasma / 1000 * 60 * mpb * 1000 * v_blood * bpr # FNO->MNP plasma (code VMax4)
     gf <- gfr / 1000 * bw * 60 # glomerular filtration (L/h) (code GF)
 
     # ==================================================================
@@ -406,13 +406,13 @@ Chen_2023_fenitrothion_rat_pbpk <- function() {
     # unbound blood FNO concentration (FupFNO/bpr).
     # ==================================================================
     rate_fnt_fno <- vmax1 * cv_liver_fnt * (fupliver_fnt / bpr) /
-      (km1 + cv_liver_fnt * (fupliver_fnt / bpr)) # AMFO'
+      (km_fnt_fno + cv_liver_fnt * (fupliver_fnt / bpr)) # AMFO'
     rate_fnt_mnp <- vmax2 * cv_liver_fnt * (fupliver_fnt / bpr) /
-      (km2 + cv_liver_fnt * (fupliver_fnt / bpr)) # AMFT1'
+      (km_fnt_mnp + cv_liver_fnt * (fupliver_fnt / bpr)) # AMFT1'
     rate_fno_mnp_liver <- vmax3 * cv_liver_fno * (fupliver_fno / bpr) /
-      (km3 + cv_liver_fno * (fupliver_fno / bpr)) # AMFT2'
+      (km_fno_mnp_liver + cv_liver_fno * (fupliver_fno / bpr)) # AMFT2'
     rate_fno_mnp_blood <- vmax4 * cb_fno * (fup_fno / bpr) /
-      (km4 + cb_fno * (fup_fno / bpr)) # AMFT3'
+      (km_fno_mnp_plasma + cb_fno * (fup_fno / bpr)) # AMFT3'
 
     # Renal elimination rates (umol/h): GFR times venous kidney concentration.
     rate_urine_fnt <- gf * cv_kidney_fnt
@@ -422,16 +422,16 @@ Chen_2023_fenitrothion_rat_pbpk <- function() {
     # ==================================================================
     # FNT ODEs (umol). Oral dose enters stomach (f = Fa); iv enters needle.
     # ==================================================================
-    d/dt(needle) <- -kn * needle
-    d/dt(stomach) <- -kas * stomach - ksi * stomach
-    d/dt(intestine) <- ksi * stomach - kai * intestine
-    d/dt(liver_fnt) <- kas * stomach + kai * intestine +
+    d/dt(needle) <- -k_iv_needle * needle
+    d/dt(stomach) <- -ka_stomach * stomach - kst * stomach
+    d/dt(intestine) <- kst * stomach - ka_intestine * intestine
+    d/dt(liver_fnt) <- ka_stomach * stomach + ka_intestine * intestine +
       q_liver * (cb_fnt - cv_liver_fnt) - rate_fnt_fno - rate_fnt_mnp
     d/dt(kidney_fnt) <- q_kidney * (cb_fnt - cv_kidney_fnt) - rate_urine_fnt
     d/dt(fat_fnt) <- q_fat * (cb_fnt - cv_fat_fnt)
     d/dt(rapid_fnt) <- q_rapid * (cb_fnt - cv_rapid_fnt)
     d/dt(slow_fnt) <- q_slow * (cb_fnt - cv_slow_fnt)
-    d/dt(blood_fnt) <- kn * needle + q_fat * cv_fat_fnt + q_liver * cv_liver_fnt +
+    d/dt(blood_fnt) <- k_iv_needle * needle + q_fat * cv_fat_fnt + q_liver * cv_liver_fnt +
       q_kidney * cv_kidney_fnt + q_slow * cv_slow_fnt + q_rapid * cv_rapid_fnt -
       q_sum * cb_fnt
     d/dt(met_fno) <- rate_fnt_fno

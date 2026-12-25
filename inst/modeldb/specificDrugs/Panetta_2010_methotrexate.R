@@ -141,7 +141,7 @@ Panetta_2010_methotrexate <- function() {
     # -----------------------------------------------------------------------
     lvmax_in   <- log(796.7) ; label("Maximum carrier-mediated MTX influx into leukemia cells (pmol/10^9 cells/h)")  # Table S2: Vmax-in population mean = 796.7
     lkm_in     <- log(2.46)  ; label("Plasma MTX concentration at half-maximal influx (uM)")                        # Table S2: Km-in population mean = 2.46
-    lkeff      <- log(5.48)  ; label("First-order efflux rate constant of intracellular MTX (1/h)")                 # Table S2: Kefflux population mean = 5.48
+    lkefflux      <- log(5.48)  ; label("First-order efflux rate constant of intracellular MTX (1/h)")                 # Table S2: Kefflux population mean = 5.48
     lvmax_fpgs <- log(255.8) ; label("Maximum FPGS glutamylation rate (pmol/10^9 cells/h)")                         # Table S2: Vmax-fpgs population mean = 255.8
     lkm_fpgs   <- log(22.2)  ; label("Intracellular MTXPG1 at half-maximal FPGS activity (pmol/10^9 cells)")        # Table S2: Km-fpgs population mean = 22.2
     lkggh      <- log(0.205) ; label("First-order GGH hydrolysis rate constant of MTXPG2-7 (1/h)")                  # Table S2: Kggh population mean = 0.205
@@ -149,7 +149,7 @@ Panetta_2010_methotrexate <- function() {
 
     etalvmax_in   ~ 0.842551   # Table S2: Vmax-in IIV 115% CV; omega^2 = log(1.15^2 + 1)
     etalkm_in     ~ 1.772268   # Table S2: Km-in IIV 221% CV; omega^2 = log(2.21^2 + 1)
-    etalkeff      ~ 1.008918   # Table S2: Kefflux IIV 132% CV; omega^2 = log(1.32^2 + 1)
+    etalkefflux      ~ 1.008918   # Table S2: Kefflux IIV 132% CV; omega^2 = log(1.32^2 + 1)
     etalvmax_fpgs ~ 0.633152   # Table S2: Vmax-fpgs IIV 94% CV; omega^2 = log(0.94^2 + 1)
     etalkm_fpgs   ~ 1.366989   # Table S2: Km-fpgs IIV 171% CV; omega^2 = log(1.71^2 + 1)
     etalkggh      ~ 0.862327   # Table S2: Kggh IIV 117% CV; omega^2 = log(1.17^2 + 1)
@@ -179,7 +179,7 @@ Panetta_2010_methotrexate <- function() {
     # Intracellular submodel parameters.
     vmax_in   <- exp(lvmax_in + etalvmax_in)
     km_in     <- exp(lkm_in + etalkm_in)
-    keff      <- exp(lkeff + etalkeff)
+    kefflux      <- exp(lkefflux + etalkefflux)
     vmax_fpgs <- exp(lvmax_fpgs + etalvmax_fpgs)
     km_fpgs   <- exp(lkm_fpgs + etalkm_fpgs)
     kggh      <- exp(lkggh + etalkggh)
@@ -202,7 +202,7 @@ Panetta_2010_methotrexate <- function() {
 
     d/dt(central)     <- -(ke + k12) * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(mtxpg1)      <- influx_active + influx_passive - keff * mtxpg1 - fpgs + kggh * mtxpg27
+    d/dt(mtxpg1)      <- influx_active + influx_passive - kefflux * mtxpg1 - fpgs + kggh * mtxpg27
     d/dt(mtxpg27)     <- fpgs - kggh * mtxpg27
 
     # Observations: plasma MTX (uM, Fig. 1A), intracellular MTXPG1 and MTXPG2-7

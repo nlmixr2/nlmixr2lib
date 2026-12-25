@@ -73,7 +73,7 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     "kdc",
     "kon2d",
     "kon3d",
-    "kt_agneg",
+    "ktr_agneg",
     "pmemb",
     "pmemb_agneg",
     "rcap",
@@ -256,9 +256,9 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     label("Payload amount per Ag+ cell for half-maximal killing (nmol/cell)") # Table D 'IC50'
     ic50_agneg <- fixed(2.7e-11)
     label("Payload amount per Ag- cell for half-maximal killing (nmol/cell)") # Table D 'IC50-'
-    kt <- fixed(0.25)
+    ktr <- fixed(0.25)
     label("Damaged-cell transit rate, Ag+ cells (1/h)") # Table D 'kt'
-    kt_agneg <- fixed(0.25)
+    ktr_agneg <- fixed(0.25)
     label("Damaged-cell transit rate, Ag- cells (1/h)") # Table D 'kt'
 
     # ---- Average DAR and tumor initial condition -------------------------
@@ -345,33 +345,33 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
 
     # --- Tumor ADC / target / payload ODEs (S1 Text 1.5.1, 1.6) ----------
     d/dt(A_tu) <- pADC - bind1 +
-      frac4 * kt * (A_int_tu + AT_tu + ATT_tu)
+      frac4 * ktr * (A_int_tu + AT_tu + ATT_tu)
     d/dt(T_tu) <- -bind1 - bind2 + kint * AT_tu + 2 * kint * ATT_tu -
-      frac4 * kt * T_tu +
+      frac4 * ktr * T_tu +
       k_double_Agpos * growth_drive * rho / mol_per_nmol
-    d/dt(AT_tu) <- bind1 - bind2 - kint * AT_tu - frac4 * kt * AT_tu
-    d/dt(ATT_tu) <- bind2 - kint * ATT_tu - frac4 * kt * ATT_tu
+    d/dt(AT_tu) <- bind1 - bind2 - kint * AT_tu - frac4 * ktr * AT_tu
+    d/dt(ATT_tu) <- bind2 - kint * ATT_tu - frac4 * ktr * ATT_tu
     d/dt(A_int_tu) <- kint * AT_tu + kint * ATT_tu - kdeg * A_int_tu -
-      frac4 * kt * A_int_tu
+      frac4 * ktr * A_int_tu
     d/dt(P_tu) <- pPay + kdc * Average_DAR * (A_tu + AT_tu + ATT_tu) -
-      memb + frac4 * kt * P_int_tu -
-      memb_Agneg + frac4_Agneg * kt_agneg * P_int_Ag_neg_tu
+      memb + frac4 * ktr * P_int_tu -
+      memb_Agneg + frac4_Agneg * ktr_agneg * P_int_Ag_neg_tu
     d/dt(P_int_tu) <- kdeg * A_int_tu * Average_DAR + memb -
-      frac4 * kt * P_int_tu + kdc * A_int_tu * Average_DAR
-    d/dt(P_int_Ag_neg_tu) <- memb_Agneg - frac4_Agneg * kt_agneg * P_int_Ag_neg_tu
+      frac4 * ktr * P_int_tu + kdc * A_int_tu * Average_DAR
+    d/dt(P_int_Ag_neg_tu) <- memb_Agneg - frac4_Agneg * ktr_agneg * P_int_Ag_neg_tu
 
     # --- Ag+ cell dynamics: kill transit + exponential-linear growth -----
     d/dt(cell_tu) <- -kill * cell_tu + k_double_Agpos * growth_drive
-    d/dt(cell_2_tu) <- kill * cell_tu - kt * cell_2_tu
-    d/dt(cell_3_tu) <- kt * cell_2_tu - kt * cell_3_tu
-    d/dt(cell_4_tu) <- kt * cell_3_tu - kt * cell_4_tu
+    d/dt(cell_2_tu) <- kill * cell_tu - ktr * cell_2_tu
+    d/dt(cell_3_tu) <- ktr * cell_2_tu - ktr * cell_3_tu
+    d/dt(cell_4_tu) <- ktr * cell_3_tu - ktr * cell_4_tu
 
     # --- Ag- cell dynamics (bystander models; flag_one_cell = 0) ---------
     d/dt(cell_Ag_neg_tu) <- -kill_Agneg * cell_Ag_neg_tu +
       (1 - flag_one_cell) * k_double * cell_Ag_neg_tu
-    d/dt(cell_2_Ag_neg_tu) <- kill_Agneg * cell_Ag_neg_tu - kt * cell_2_Ag_neg_tu
-    d/dt(cell_3_Ag_neg_tu) <- kt * cell_2_Ag_neg_tu - kt * cell_3_Ag_neg_tu
-    d/dt(cell_4_Ag_neg_tu) <- kt * cell_3_Ag_neg_tu - kt * cell_4_Ag_neg_tu
+    d/dt(cell_2_Ag_neg_tu) <- kill_Agneg * cell_Ag_neg_tu - ktr * cell_2_Ag_neg_tu
+    d/dt(cell_3_Ag_neg_tu) <- ktr * cell_2_Ag_neg_tu - ktr * cell_3_Ag_neg_tu
+    d/dt(cell_4_Ag_neg_tu) <- ktr * cell_3_Ag_neg_tu - ktr * cell_4_Ag_neg_tu
 
     # --- Average DAR decay by linker deconjugation (S1 Text 1.5.2) -------
     # The discrete DAR rise at each dose (S1 Text Eq 13) is a no-op while

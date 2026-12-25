@@ -417,17 +417,17 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # not in Tables S4/S6, so fixed at their coded mouse defaults). Free-TCA
     # tissue partitions (Table S3 note t: scaling fixed at 0).
     # =====================================================================
-    pbod_tcoh <- fixed(1.11)
+    pc_body_tcoh <- fixed(1.11)
     label("TCOH body/blood partition coefficient (unitless)") # code Species==3 PBodTCOH 1.11; Table S3 PBodTCOH0
     pc_liver_tcoh <- fixed(1.3)
     label("TCOH liver/blood partition coefficient (unitless)") # code Species==3 PLivTCOH 1.3; Table S3 PLivTCOH0
-    pbod_tcog <- fixed(1.11)
+    pc_body_tcog <- fixed(1.11)
     label("TCOG body/blood partition coefficient (unitless)") # code Species==3 PBodTCOG 1.11; Table S3 PBodTCOG0
     pc_liver_tcog <- fixed(1.3)
     label("TCOG liver/blood partition coefficient (unitless)") # code Species==3 PLivTCOG 1.3; Table S3 PLivTCOG0
-    pbod_tca0 <- fixed(0.88)
+    pc_body_tca_baseline <- fixed(0.88)
     label("Free-TCA body/blood baseline partition (multiplied by TCAPlas) (unitless)") # code Species==3 PBodTCA 0.88; Table S3 PBodTCAC0
-    pliv_tca0 <- fixed(1.18)
+    pc_liver_tca_baseline <- fixed(1.18)
     label("Free-TCA liver/blood baseline partition (multiplied by TCAPlas) (unitless)") # code Species==3 PLivTCA 1.18; Table S3 PLivTCAC0
     vmaxkid0 <- fixed(60.0)
     label("Renal GSH-conjugation VMax per kg kidney (mg/h/kg)") # code Species==3 VMaxKidDCVG baseline 60 (scaling fixed; not in Table S6)
@@ -500,8 +500,8 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # Partition coefficients for the metabolite submodels.
     # -------------------------------------------------------------------
     TCAPlas <- frac_plas + (1 - frac_plas) * 0.5 * exp(ln_prbc_plas_tcac)
-    PBodTCA <- TCAPlas * pbod_tca0
-    PLivTCA <- TCAPlas * pliv_tca0
+    PBodTCA <- TCAPlas * pc_body_tca_baseline
+    PLivTCA <- TCAPlas * pc_liver_tca_baseline
     kDissoc <- exp(lnk_dissoc_c) * 107
     BMax <- kDissoc * exp(lnbmaxkdc) * 0.88
 
@@ -534,7 +534,7 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     kMetTCA <- exp(lnk_met_tcac) / BW25
     kBile <- exp(lnk_bile_c) / BW25
     kEHR <- exp(lnk_ehrc) / BW25
-    kUrnTCOG <- exp(lnk_urn_tcogc) * 0.6 * WT / (VBodTCOH * pbod_tcog)
+    kUrnTCOG <- exp(lnk_urn_tcogc) * 0.6 * WT / (VBodTCOH * pc_body_tcog)
     kDCVG <- exp(lnk_dcvgc) / BW25
     kElimDCVC <- exp(lnk_elimdcvcc) / BW25
     kClearDCA <- exp(lnk_clear_dcac) / BW25
@@ -603,7 +603,7 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # oxidation; cleared by onward oxidation to TCA, glucuronidation to TCOG,
     # and a lumped "other" route; receives recirculated TCOG from bile.
     # -------------------------------------------------------------------
-    CVBodTCOH <- ABodTCOH / VBodTCOH / pbod_tcoh
+    CVBodTCOH <- ABodTCOH / VBodTCOH / pc_body_tcoh
     CVLivTCOH <- ALivTCOH / VLiv / pc_liver_tcoh
     CTCOH <- (QBod * CVBodTCOH + QGutLiv * CVLivTCOH) / QC
     RAMetTCOHTCA <- VMaxTCOH * CVLivTCOH / (KMTCOH + CVLivTCOH)
@@ -657,7 +657,7 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # in urine from the body, in bile from the liver; bile recirculates to
     # hepatic TCOH.
     # -------------------------------------------------------------------
-    CVBodTCOG <- ABodTCOG / VBodTCOH / pbod_tcog
+    CVBodTCOG <- ABodTCOG / VBodTCOH / pc_body_tcog
     CVLivTCOG <- ALivTCOG / VLiv / pc_liver_tcog
     CTCOG <- (QBod * CVBodTCOG + QGutLiv * CVLivTCOG) / QC
     RUrnTCOG <- kUrnTCOG * ABodTCOG

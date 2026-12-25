@@ -124,9 +124,9 @@ Deng_2025_mpxv_ir_macaque_qsp <- function() {
     label("Initial plasma MPXV viral load V(0) (copies/mL)") # Table 1: V(0) = 50 copies/ml (PCR detection limit; S1 Text X0(4) = 50)
     llambda1 <- fixed(log(3e4))
     label("Recruitment rate of uninfected monocytes lambda1 (cells/mL/day)") # Table 1: lambda1 = 3e4 ml^-1 day^-1 (= d1 * T0)
-    ld_target <- fixed(log(0.15))
+    lkdeath_target <- fixed(log(0.15))
     label("Death rate of uninfected monocytes d1 (1/day)") # Table 1: d1 = 0.15 day^-1
-    lk <- fixed(log(4))
+    lktr_eclipse <- fixed(log(4))
     label("Eclipse-to-productive transition rate k (1/day)") # Table 1: k = 4 day^-1 (1/k = 6 h)
     lc0 <- fixed(log(10))
     label("Base free-virus clearance rate c0 (1/day)") # Table 1: c0 = 10 day^-1
@@ -176,8 +176,8 @@ Deng_2025_mpxv_ir_macaque_qsp <- function() {
     T0 <- exp(lt0)
     V0 <- exp(lv0)
     lambda1 <- exp(llambda1)
-    d_target <- exp(ld_target)
-    k <- exp(lk)
+    kdeath_target <- exp(lkdeath_target)
+    ktr_eclipse <- exp(lktr_eclipse)
     c0 <- exp(lc0)
     beta <- exp(lbeta)
     delta <- exp(ldelta)
@@ -196,9 +196,9 @@ Deng_2025_mpxv_ir_macaque_qsp <- function() {
     inf_flux <- (beta / (1 + gamma * infected)) * target * virus
 
     # 4. ODE system (Eq. 6 when eps_tecovirimat = 0; Eq. 7 when active)
-    d/dt(target) <- lambda1 - d_target * target - inf_flux
-    d/dt(eclipse) <- inf_flux - k * eclipse
-    d/dt(infected) <- k * eclipse - delta * infected
+    d/dt(target) <- lambda1 - kdeath_target * target - inf_flux
+    d/dt(eclipse) <- inf_flux - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
     d/dt(virus) <- (1 - eps_eff) * p * infected - c_t * virus
     d/dt(virus_ni) <- eps_eff * p * infected - c_t * virus_ni
 

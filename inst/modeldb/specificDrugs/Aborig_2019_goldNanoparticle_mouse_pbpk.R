@@ -114,7 +114,7 @@ Aborig_2019_goldNanoparticle_mouse_pbpk <- function() {
 
     # ---- Fixed structural / physicochemical constants (Table S7) ----
     rnp <- fixed(12) ; label("Nanoparticle hydrodynamic radius (nm)")                               # Model Building PK: median hydrodynamic radius 12 nm (25.00 nm EGCG, 19.62 nm Curc diameters by DLS)
-    kpart <- fixed(0.96) ; label("Interstitial:plasma partition coefficient (unitless)")            # Table S7 K
+    kp_interstitial <- fixed(0.96) ; label("Interstitial:plasma partition coefficient (unitless)")            # Table S7 K
     clup <- fixed(0.05) ; label("Pinocytosis/exocytosis rate per unit cell volume (mL/h/mL)")       # Table S7 CLup; Section 2.9.3 set to 0.05 uL/h/uL
     fup <- fixed(0.5) ; label("Fraction of pinocytic uptake from organ plasma space (fraction)")    # Table S7 F_up
     frec <- fixed(0.5) ; label("Fraction of exocytosis into organ plasma space (fraction)")         # Table S7 F_rec
@@ -300,21 +300,21 @@ Aborig_2019_goldNanoparticle_mouse_pbpk <- function() {
     # S5/S7/S12-S14 using Pe = J(1-sigma)/(P*S): P*S*(Cp-Cis/K)*Pe/(exp(Pe)-1) =
     # J(1-sigma)*(Cp-Cis/K)/(exp(Pe)-1). Avoids exp() overflow when a pore is
     # closed (Pe->Inf gives finite/Inf = 0); identical to the published form.
-    extrav_heart <- jl_heart * (1 - sigl_heart) * (cp_heart + (cp_heart - cis_heart / kpart) / (exp(pel_heart) - 1)) + js_heart * (1 - sigs_heart) * (cp_heart + (cp_heart - cis_heart / kpart) / (exp(pes_heart) - 1))
-    extrav_kidney <- jl_kidney * (1 - sigl_kidney) * (cp_kidney + (cp_kidney - cis_kidney / kpart) / (exp(pel_kidney) - 1)) + js_kidney * (1 - sigs_kidney) * (cp_kidney + (cp_kidney - cis_kidney / kpart) / (exp(pes_kidney) - 1))
-    extrav_muscle <- jl_muscle * (1 - sigl_muscle) * (cp_muscle + (cp_muscle - cis_muscle / kpart) / (exp(pel_muscle) - 1)) + js_muscle * (1 - sigs_muscle) * (cp_muscle + (cp_muscle - cis_muscle / kpart) / (exp(pes_muscle) - 1))
-    extrav_skin <- jl_skin * (1 - sigl_skin) * (cp_skin + (cp_skin - cis_skin / kpart) / (exp(pel_skin) - 1)) + js_skin * (1 - sigs_skin) * (cp_skin + (cp_skin - cis_skin / kpart) / (exp(pes_skin) - 1))
-    extrav_brain <- jl_brain * (1 - sigl_brain) * (cp_brain + (cp_brain - cis_brain / kpart) / (exp(pel_brain) - 1)) + js_brain * (1 - sigs_brain) * (cp_brain + (cp_brain - cis_brain / kpart) / (exp(pes_brain) - 1))
-    extrav_adipose <- jl_adipose * (1 - sigl_adipose) * (cp_adipose + (cp_adipose - cis_adipose / kpart) / (exp(pel_adipose) - 1)) + js_adipose * (1 - sigs_adipose) * (cp_adipose + (cp_adipose - cis_adipose / kpart) / (exp(pes_adipose) - 1))
-    extrav_gonads <- jl_gonads * (1 - sigl_gonads) * (cp_gonads + (cp_gonads - cis_gonads / kpart) / (exp(pel_gonads) - 1)) + js_gonads * (1 - sigs_gonads) * (cp_gonads + (cp_gonads - cis_gonads / kpart) / (exp(pes_gonads) - 1))
-    extrav_liver <- jl_liver * (1 - sigl_liver) * (cp_liver + (cp_liver - cis_liver / kpart) / (exp(pel_liver) - 1)) + js_liver * (1 - sigs_liver) * (cp_liver + (cp_liver - cis_liver / kpart) / (exp(pes_liver) - 1))
-    extrav_stomach <- jl_stomach * (1 - sigl_stomach) * (cp_stomach + (cp_stomach - cis_stomach / kpart) / (exp(pel_stomach) - 1)) + js_stomach * (1 - sigs_stomach) * (cp_stomach + (cp_stomach - cis_stomach / kpart) / (exp(pes_stomach) - 1))
-    extrav_spleen <- jl_spleen * (1 - sigl_spleen) * (cp_spleen + (cp_spleen - cis_spleen / kpart) / (exp(pel_spleen) - 1)) + js_spleen * (1 - sigs_spleen) * (cp_spleen + (cp_spleen - cis_spleen / kpart) / (exp(pes_spleen) - 1))
-    extrav_pancreas <- jl_pancreas * (1 - sigl_pancreas) * (cp_pancreas + (cp_pancreas - cis_pancreas / kpart) / (exp(pel_pancreas) - 1)) + js_pancreas * (1 - sigs_pancreas) * (cp_pancreas + (cp_pancreas - cis_pancreas / kpart) / (exp(pes_pancreas) - 1))
-    extrav_small_intestine <- jl_small_intestine * (1 - sigl_small_intestine) * (cp_small_intestine + (cp_small_intestine - cis_small_intestine / kpart) / (exp(pel_small_intestine) - 1)) + js_small_intestine * (1 - sigs_small_intestine) * (cp_small_intestine + (cp_small_intestine - cis_small_intestine / kpart) / (exp(pes_small_intestine) - 1))
-    extrav_large_intestine <- jl_large_intestine * (1 - sigl_large_intestine) * (cp_large_intestine + (cp_large_intestine - cis_large_intestine / kpart) / (exp(pel_large_intestine) - 1)) + js_large_intestine * (1 - sigs_large_intestine) * (cp_large_intestine + (cp_large_intestine - cis_large_intestine / kpart) / (exp(pes_large_intestine) - 1))
-    extrav_bone <- jl_bone * (1 - sigl_bone) * (cp_bone + (cp_bone - cis_bone / kpart) / (exp(pel_bone) - 1)) + js_bone * (1 - sigs_bone) * (cp_bone + (cp_bone - cis_bone / kpart) / (exp(pes_bone) - 1))
-    extrav_lung <- jl_lung * (1 - sigl_lung) * (cp_lung + (cp_lung - cis_lung / kpart) / (exp(pel_lung) - 1)) + js_lung * (1 - sigs_lung) * (cp_lung + (cp_lung - cis_lung / kpart) / (exp(pes_lung) - 1))
+    extrav_heart <- jl_heart * (1 - sigl_heart) * (cp_heart + (cp_heart - cis_heart / kp_interstitial) / (exp(pel_heart) - 1)) + js_heart * (1 - sigs_heart) * (cp_heart + (cp_heart - cis_heart / kp_interstitial) / (exp(pes_heart) - 1))
+    extrav_kidney <- jl_kidney * (1 - sigl_kidney) * (cp_kidney + (cp_kidney - cis_kidney / kp_interstitial) / (exp(pel_kidney) - 1)) + js_kidney * (1 - sigs_kidney) * (cp_kidney + (cp_kidney - cis_kidney / kp_interstitial) / (exp(pes_kidney) - 1))
+    extrav_muscle <- jl_muscle * (1 - sigl_muscle) * (cp_muscle + (cp_muscle - cis_muscle / kp_interstitial) / (exp(pel_muscle) - 1)) + js_muscle * (1 - sigs_muscle) * (cp_muscle + (cp_muscle - cis_muscle / kp_interstitial) / (exp(pes_muscle) - 1))
+    extrav_skin <- jl_skin * (1 - sigl_skin) * (cp_skin + (cp_skin - cis_skin / kp_interstitial) / (exp(pel_skin) - 1)) + js_skin * (1 - sigs_skin) * (cp_skin + (cp_skin - cis_skin / kp_interstitial) / (exp(pes_skin) - 1))
+    extrav_brain <- jl_brain * (1 - sigl_brain) * (cp_brain + (cp_brain - cis_brain / kp_interstitial) / (exp(pel_brain) - 1)) + js_brain * (1 - sigs_brain) * (cp_brain + (cp_brain - cis_brain / kp_interstitial) / (exp(pes_brain) - 1))
+    extrav_adipose <- jl_adipose * (1 - sigl_adipose) * (cp_adipose + (cp_adipose - cis_adipose / kp_interstitial) / (exp(pel_adipose) - 1)) + js_adipose * (1 - sigs_adipose) * (cp_adipose + (cp_adipose - cis_adipose / kp_interstitial) / (exp(pes_adipose) - 1))
+    extrav_gonads <- jl_gonads * (1 - sigl_gonads) * (cp_gonads + (cp_gonads - cis_gonads / kp_interstitial) / (exp(pel_gonads) - 1)) + js_gonads * (1 - sigs_gonads) * (cp_gonads + (cp_gonads - cis_gonads / kp_interstitial) / (exp(pes_gonads) - 1))
+    extrav_liver <- jl_liver * (1 - sigl_liver) * (cp_liver + (cp_liver - cis_liver / kp_interstitial) / (exp(pel_liver) - 1)) + js_liver * (1 - sigs_liver) * (cp_liver + (cp_liver - cis_liver / kp_interstitial) / (exp(pes_liver) - 1))
+    extrav_stomach <- jl_stomach * (1 - sigl_stomach) * (cp_stomach + (cp_stomach - cis_stomach / kp_interstitial) / (exp(pel_stomach) - 1)) + js_stomach * (1 - sigs_stomach) * (cp_stomach + (cp_stomach - cis_stomach / kp_interstitial) / (exp(pes_stomach) - 1))
+    extrav_spleen <- jl_spleen * (1 - sigl_spleen) * (cp_spleen + (cp_spleen - cis_spleen / kp_interstitial) / (exp(pel_spleen) - 1)) + js_spleen * (1 - sigs_spleen) * (cp_spleen + (cp_spleen - cis_spleen / kp_interstitial) / (exp(pes_spleen) - 1))
+    extrav_pancreas <- jl_pancreas * (1 - sigl_pancreas) * (cp_pancreas + (cp_pancreas - cis_pancreas / kp_interstitial) / (exp(pel_pancreas) - 1)) + js_pancreas * (1 - sigs_pancreas) * (cp_pancreas + (cp_pancreas - cis_pancreas / kp_interstitial) / (exp(pes_pancreas) - 1))
+    extrav_small_intestine <- jl_small_intestine * (1 - sigl_small_intestine) * (cp_small_intestine + (cp_small_intestine - cis_small_intestine / kp_interstitial) / (exp(pel_small_intestine) - 1)) + js_small_intestine * (1 - sigs_small_intestine) * (cp_small_intestine + (cp_small_intestine - cis_small_intestine / kp_interstitial) / (exp(pes_small_intestine) - 1))
+    extrav_large_intestine <- jl_large_intestine * (1 - sigl_large_intestine) * (cp_large_intestine + (cp_large_intestine - cis_large_intestine / kp_interstitial) / (exp(pel_large_intestine) - 1)) + js_large_intestine * (1 - sigs_large_intestine) * (cp_large_intestine + (cp_large_intestine - cis_large_intestine / kp_interstitial) / (exp(pes_large_intestine) - 1))
+    extrav_bone <- jl_bone * (1 - sigl_bone) * (cp_bone + (cp_bone - cis_bone / kp_interstitial) / (exp(pel_bone) - 1)) + js_bone * (1 - sigs_bone) * (cp_bone + (cp_bone - cis_bone / kp_interstitial) / (exp(pes_bone) - 1))
+    extrav_lung <- jl_lung * (1 - sigl_lung) * (cp_lung + (cp_lung - cis_lung / kp_interstitial) / (exp(pel_lung) - 1)) + js_lung * (1 - sigs_lung) * (cp_lung + (cp_lung - cis_lung / kp_interstitial) / (exp(pes_lung) - 1))
 
     # Intraperitoneal depot (S24). Dose enters with bioavailability fbio;
     # absorbed first-order (kabs) into the portal organs (S13) and lymph (S3).

@@ -93,9 +93,9 @@ Zhu_2023_pfos_human_oral_pbpk <- function() {
     lkp_skin  <- fixed(log(0.27))    ; label("Skin (dermis):plasma partition coefficient (unitless)")  # Table S7 PFOS mouse oral 0.27 (retained)
     lkp_rest <- fixed(log(0.00814)) ; label("Rest-of-body:plasma partition coefficient (unitless)")   # Table S10 human PRest 0.00814
 
-    free    <- fixed(1.46e-5) ; label("Free fraction of PFOS in plasma (unitless)")           # Table S10 human Free 1.46E-5
+    fu    <- fixed(1.46e-5) ; label("Free fraction of PFOS in plasma (unitless)")           # Table S10 human Free 1.46E-5
     kbile  <- fixed(2.74e-4) ; label("Biliary elimination rate constant (1/h/g^-0.25)")      # Table S10 human KbileC 2.74E-4
-    kurinec <- fixed(10.59)   ; label("Urinary elimination rate constant (1/h/g^-0.25)")      # Table S7 PFOS mouse oral 10.59 (retained)
+    kurine_scaled <- fixed(10.59)   ; label("Urinary elimination rate constant (1/h/g^-0.25)")      # Table S7 PFOS mouse oral 10.59 (retained)
     tmc     <- fixed(1.20e5)  ; label("Maximal renal reabsorption rate (ng/h/g^0.75)")        # Table S7 PFOS mouse oral 1.20E+05 (retained)
     Kt      <- fixed(1.67e4)  ; label("Renal transporter affinity constant (ng/mL)")          # Table S7 PFOS mouse oral 1.67E+04 (retained)
     k0     <- fixed(0.10)    ; label("Gastric uptake rate constant into liver (1/h/g^-0.25)")   # Table S7 PFOS mouse oral 0.10 (retained)
@@ -109,7 +109,7 @@ Zhu_2023_pfos_human_oral_pbpk <- function() {
     fq_lung <- fixed(0.025)  ; label("Fractional blood flow to lung (fraction)")     # Table S9 QLungC
     fq_skin <- fixed(0.058)  ; label("Fractional blood flow to skin (fraction)")     # Table S9 QSkinC
     qfilc  <- fixed(0.035)  ; label("Fractional plasma flow to filtrate (fraction)")  # Table S9 QFilC = 50% of QKC
-    htc    <- fixed(0.44)   ; label("Hematocrit (unitless)")                        # Table S9 Htc (ICRP)
+    hct    <- fixed(0.44)   ; label("Hematocrit (unitless)")                        # Table S9 Htc (ICRP)
     fvol_plasma <- fixed(0.0428) ; label("Fractional volume of plasma (mL/g)")           # Table S9 VplasC
     fvol_liver    <- fixed(0.026)  ; label("Fractional volume of liver (fraction)")        # Table S9 VLC (ICRP)
     fvol_kidney    <- fixed(0.004)  ; label("Fractional volume of kidney (fraction)")       # Table S9 VKC (ICRP)
@@ -123,7 +123,7 @@ Zhu_2023_pfos_human_oral_pbpk <- function() {
   })
 
   model({
-    QCP   <- qcc * bw^0.75 * (1 - htc)
+    QCP   <- qcc * bw^0.75 * (1 - hct)
     QL    <- fq_liver * QCP
     QK    <- fq_kidney * QCP
     QLung <- fq_lung * QCP
@@ -142,7 +142,7 @@ Zhu_2023_pfos_human_oral_pbpk <- function() {
     Kunabs <- kunabsc * bw^(-0.25)
     GE     <- gec * bw^(-0.25)
     Kbile  <- kbile * bw^(-0.25)
-    Kurine <- kurinec * bw^(-0.25)
+    Kurine <- kurine_scaled * bw^(-0.25)
     Tm     <- tmc * bw^0.75
     PL    <- exp(lkp_liver)
     PK    <- exp(lkp_kidney)
@@ -150,7 +150,7 @@ Zhu_2023_pfos_human_oral_pbpk <- function() {
     PDer  <- exp(lkp_skin)
     PRest <- exp(lkp_rest)
 
-    CA     <- plasma / (VPlas * free)
+    CA     <- plasma / (VPlas * fu)
     Cliver <- liver / VL
     Ckidn  <- kidney / VK
     Clung  <- lung / VLung
@@ -159,20 +159,20 @@ Zhu_2023_pfos_human_oral_pbpk <- function() {
 
     d/dt(stomach)   <- -K0 * stomach - GE * stomach
     d/dt(intestine) <- GE * stomach - Kabs * intestine - Kunabs * intestine
-    d/dt(liver)     <- QL * (CA * free - Cliver * free / PL) - Kbile * liver +
+    d/dt(liver)     <- QL * (CA * fu - Cliver * fu / PL) - Kbile * liver +
                        Kabs * intestine + K0 * stomach
-    d/dt(kidney)    <- QK * (CA * free - Ckidn * free / PK) +
+    d/dt(kidney)    <- QK * (CA * fu - Ckidn * fu / PK) +
                        Tm * (filtrate / VFil) / (Kt + filtrate / VFil)
-    d/dt(filtrate)  <- QFil * CA * free - filtrate * Kurine -
+    d/dt(filtrate)  <- QFil * CA * fu - filtrate * Kurine -
                        Tm * (filtrate / VFil) / (Kt + filtrate / VFil)
-    d/dt(lung)      <- QLung * (CA * free - Clung * free / PLung)
-    d/dt(skin)      <- QSkin * (CA * free - Cskin * free / PDer)
-    d/dt(rest)      <- QRest * (CA * free - Crest * free / PRest)
-    d/dt(plasma)    <- QL * Cliver * free / PL + QK * Ckidn * free / PK +
-                       QLung * Clung * free / PLung + QSkin * Cskin * free / PDer +
-                       QRest * Crest * free / PRest -
-                       (QL + QK + QLung + QSkin + QRest) * CA * free -
-                       QFil * CA * free
+    d/dt(lung)      <- QLung * (CA * fu - Clung * fu / PLung)
+    d/dt(skin)      <- QSkin * (CA * fu - Cskin * fu / PDer)
+    d/dt(rest)      <- QRest * (CA * fu - Crest * fu / PRest)
+    d/dt(plasma)    <- QL * Cliver * fu / PL + QK * Ckidn * fu / PK +
+                       QLung * Clung * fu / PLung + QSkin * Cskin * fu / PDer +
+                       QRest * Crest * fu / PRest -
+                       (QL + QK + QLung + QSkin + QRest) * CA * fu -
+                       QFil * CA * fu
     d/dt(urine)     <- filtrate * Kurine
 
     Cc      <- CA

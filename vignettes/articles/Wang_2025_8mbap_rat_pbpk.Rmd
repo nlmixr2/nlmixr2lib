@@ -352,13 +352,13 @@ sens_params <- c(
   "PS8MBaP"     = "lpc_slowly_perfused",
   "PS3OH8MBaP"  = "lpc_slowly_perfused_3oh8mbap",
   "MPL"         = "mpl",
-  "VMax1c"      = "vmax1c",
-  "Km1"         = "km1",
-  "VMax2c"      = "vmax2c",
-  "Km2"         = "km2",
+  "VMax1c"      = "vmax_hydroxylation",
+  "Km1"         = "km_hydroxylation",
+  "VMax2c"      = "vmax_other_metabolites",
+  "Km2"         = "km_other_metabolites",
   "MSL"         = "msl",
-  "VMax4c"      = "vmax4c",
-  "Km4"         = "km4",
+  "VMax4c"      = "vmax_glucuronidation",
+  "Km4"         = "km_glucuronidation",
   "fub3OH8MBaP" = "fub_3oh8mbap"
 )
 

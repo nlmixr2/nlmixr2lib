@@ -190,7 +190,7 @@ Bachler_2015_goldNanoparticle_rat_pbpk <- function() {
 
     # Calibrated on Kreyling et al. (2014) 18 nm rat instillation data (Section 4.1.5)
     k_organ_blood <- 33.0e-4; label("Translocation rate from organs to blood (1/min)")                    # Additional file 1 Table S5, k_trans_organ_blood = 33.0 +/- 11.3 [10^-4 min^-1]
-    f_bbb <- fixed(0.1); label("Blood-brain barrier reduction factor on brain-to-blood return (unitless)") # Additional file 1 Table S5 footnote c, decreased by factor of 10 for brain
+    f_bbb_return <- fixed(0.1); label("Blood-brain barrier reduction factor on brain-to-blood return (unitless)") # Additional file 1 Table S5 footnote c, decreased by factor of 10 for brain
 
     # =====================================================================
     # Pulmonary absorption parameters -- Additional file 1 Table S6
@@ -237,7 +237,7 @@ Bachler_2015_goldNanoparticle_rat_pbpk <- function() {
     k_blood_bile <- b_trans_bile * q_liver / v_blood
     k_blood_urine <- b_trans_urine * q_kidney / v_blood
 
-    k_brain_blood <- f_bbb * k_organ_blood
+    k_brain_blood <- f_bbb_return * k_organ_blood
 
     # ---------------------------------------------------------------------
     # 3. Mass-balance ODE system (ng) -- Additional file 1 Table S8

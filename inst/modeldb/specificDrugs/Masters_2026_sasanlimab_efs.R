@@ -82,7 +82,7 @@ Masters_2026_sasanlimab_efs <- function() {
     e_age_tmed <- -0.0108; label("Linear fractional effect of age on mu (1/year)") # Table S4: theta Age on mu = -0.0108 (RSE 21.3%)
     e_wt_tmed <- -0.336; label("Power exponent of baseline body weight on mu (unitless)") # Table S4: theta Body Weight on mu = -0.336 (RSE 34.9%)
     e_bcgnomaint_tmed <- -0.144; label("Fractional change in mu for arm B (BCG induction only) vs arm A (unitless)") # Table S4: theta Treatment Arm on mu = -0.144 (RSE 28.0%)
-    sdlogt <- 2.28; label("Scale sigma of the log-normal EFS distribution; SD of log EFS time (unitless)") # Table S4: theta sigma = 2.28 (RSE 4.6%)
+    sd_log_time <- 2.28; label("Scale sigma of the log-normal EFS distribution; SD of log EFS time (unitless)") # Table S4: theta sigma = 2.28 (RSE 4.6%)
   })
 
   model({
@@ -96,7 +96,7 @@ Masters_2026_sasanlimab_efs <- function() {
     tmed <- exp(mu_logt)
 
     # Event-free probability; the 1e-6 offset keeps log(t) finite at t = 0.
-    sur <- 1 - pnorm((log(t + 1e-6) - mu_logt) / sdlogt)
+    sur <- 1 - pnorm((log(t + 1e-6) - mu_logt) / sd_log_time)
     cumhaz <- -log(sur)
   })
 }

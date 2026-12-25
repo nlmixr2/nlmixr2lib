@@ -146,11 +146,11 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     label("Baseline infected-cell death rate delta (1/day)") # Supplement Table C: delta = 2.28 (logistic proliferation model)
     delta_max_ratio <- fixed(10)
     label("Maximal-to-baseline infected-cell death-rate ratio deltaM/delta (unitless)") # Methods Eq. 3: 'For simplicity, we set deltaM = 10 delta'
-    lk <- fixed(log(4))
+    lktr_eclipse <- fixed(log(4))
     label("Eclipse-to-productive infection transition rate k (1/day)") # Methods 'Population fitting' and Supplement Table C: k = 4 per day, fixed
     lp_virus <- log(1175.5)
     label("Virus production and sampling rate per productively infected cell pi (copies/mL/day)") # Supplement Table C: pi = 1175.5 (logistic proliferation model)
-    lc <- fixed(log(10))
+    lkel_virus <- fixed(log(10))
     label("Free-virus clearance rate c (1/day)") # Methods 'Population fitting' and Supplement Table C: c = 10 per day, fixed
     lr <- log(0.79)
     label("Maximum target-cell proliferation rate r (1/day)") # Supplement Table C: r = 0.79
@@ -164,7 +164,7 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     label("Emergence rate of the adaptive immune response sigma (1/day)") # Supplement Table C: sigma = 0.27 (logistic proliferation model)
     lt_adapt <- log(15.75)
     label("Time after infection at which adaptive immunity begins t* (day)") # Supplement Table C: t* = 15.75 (logistic proliferation model)
-    fmut <- fixed(1e-6)
+    f_mutation <- fixed(1e-6)
     label("Mutation rate mu: fraction of BAM-sensitive progeny that is BAM-resistant (unitless)") # Methods 'Population fitting': mu fixed to 10^-6; Supplement Table C
     lkon <- fixed(log(5.5e5))
     label("BAM-spike association rate constant kon (1/(M*s))") # Methods 'Population fitting' and Supplement Table C: kon = 5.5 x 10^5 1/(M*s), fixed
@@ -201,9 +201,9 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     beta2 <- beta1 * expit(logitbeta_ratio + etalogitbeta_ratio)
     delta <- exp(ldelta + etaldelta)
     delta_max <- delta_max_ratio * delta
-    k <- exp(lk)
+    ktr_eclipse <- exp(lktr_eclipse)
     p_virus <- exp(lp_virus + etalp_virus)
-    c <- exp(lc)
+    kel_virus <- exp(lkel_virus)
     r <- exp(lr + etalr)
     T0 <- exp(lt0)
     TM <- T0
@@ -218,7 +218,7 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     # (1 ug/mL = 6.85 x 10^-9 M) and 86400 s/day; koff from 1/s to 1/day.
     kon <- exp(lkon) * 6.85e-9 * 86400
     koff <- exp(lkoff) * 86400
-    gamma_complex <- gamma_c_ratio * c
+    gamma_complex <- gamma_c_ratio * kel_virus
 
     # Eq. 3: adaptive immunity raises the infected-cell loss rate from delta
     # towards deltaM from t* onwards.
@@ -244,17 +244,17 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
       beta2 * virus_resistant * target +
       r * target * (1 - n_cells / TM)
     # Eq. 2
-    d/dt(eclipse_sensitive) <- beta1 * virus_sensitive * target - k * eclipse_sensitive
-    d/dt(eclipse_resistant) <- beta2 * virus_resistant * target - k * eclipse_resistant
-    d/dt(infected_sensitive) <- k * eclipse_sensitive - delta_t * infected_sensitive
-    d/dt(infected_resistant) <- k * eclipse_resistant - delta_t * infected_resistant
+    d/dt(eclipse_sensitive) <- beta1 * virus_sensitive * target - ktr_eclipse * eclipse_sensitive
+    d/dt(eclipse_resistant) <- beta2 * virus_resistant * target - ktr_eclipse * eclipse_resistant
+    d/dt(infected_sensitive) <- ktr_eclipse * eclipse_sensitive - delta_t * infected_sensitive
+    d/dt(infected_resistant) <- ktr_eclipse * eclipse_resistant - delta_t * infected_resistant
     # Eq. 5, with kon,2 negligible so the resistant complex C2 is not tracked.
-    d/dt(virus_sensitive) <- p_virus * (1 - fmut) * infected_sensitive -
-      kon * virus_sensitive * central + koff * complex - c * virus_sensitive
+    d/dt(virus_sensitive) <- p_virus * (1 - f_mutation) * infected_sensitive -
+      kon * virus_sensitive * central + koff * complex - kel_virus * virus_sensitive
     d/dt(complex) <- kon * virus_sensitive * central - koff * complex -
       gamma_complex * complex
     d/dt(virus_resistant) <- p_virus * infected_resistant +
-      fmut * p_virus * infected_sensitive - c * virus_resistant
+      f_mutation * p_virus * infected_sensitive - kel_virus * virus_resistant
 
     target(0) <- T0
     eclipse_sensitive(0) <- E10

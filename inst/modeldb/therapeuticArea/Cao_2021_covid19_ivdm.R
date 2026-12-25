@@ -110,7 +110,7 @@ Cao_2021_covid19_ivdm <- function() {
     label("Infected-cell death rate delta in mild cases (1/day)") # Table 1 'delta_pop' = 0.994
     lrho <- log(3.84e3)
     label("Viral production rate p (virions/cell/day)") # Table 1 'p_pop' = 3.84e+3
-    lc <- log(25.4)
+    lkel_virus <- log(25.4)
     label("Viral clearance rate c (1/day)") # Table 1 'c_pop' = 25.4
     ldelta_t50 <- log(32.6)
     label("Time to half-maximal adaptive-immune killing T50 (day)") # Table 1 'T50_pop' = 32.6
@@ -129,7 +129,7 @@ Cao_2021_covid19_ivdm <- function() {
 
     etaldelta ~ 0.171396 # Table 1 omega_delta = 0.414 (SD); variance 0.414^2
     etalrho ~ 2.9584 # Table 1 omega_p = 1.72 (SD); variance 1.72^2
-    etalc ~ 1.5129 # Table 1 omega_c = 1.23 (SD); variance 1.23^2
+    etalkel_virus ~ 1.5129 # Table 1 omega_c = 1.23 (SD); variance 1.23^2
     etaldelta_t50 ~ 0.470596 # Table 1 omega_T50 = 0.686 (SD); variance 0.686^2
 
     addSd <- 1.65
@@ -145,7 +145,7 @@ Cao_2021_covid19_ivdm <- function() {
     delta <- exp(ldelta + e_dis_covid19_mod_delta * DIS_COVID19_MOD +
       e_dis_covid19_sev_delta * DIS_COVID19_SEV + etaldelta)
     rho <- exp(lrho + etalrho)
-    c <- exp(lc + etalc)
+    kel_virus <- exp(lkel_virus + etalkel_virus)
     delta_t50 <- exp(ldelta_t50 + etaldelta_t50)
 
     # Eq. 1 / model_22.txt: time-dependent adaptive-immune multiplier on the
@@ -168,7 +168,7 @@ Cao_2021_covid19_ivdm <- function() {
     virus_pos <- max(virus, 0)
     d/dt(target) <- -beta * virus_pos * target
     d/dt(infected) <- beta * virus_pos * target - delta_eff * (infected - 1e-200)
-    d/dt(virus) <- (1 - imax_rho) * rho * infected - c * (virus - 1e-200)
+    d/dt(virus) <- (1 - imax_rho) * rho * infected - kel_virus * (virus - 1e-200)
 
     # SI Methods / model_22.txt: T(0) = lambda_pop, I(0) = 1 cell/mL,
     # V(0) = 10 copies/mL at symptom onset.

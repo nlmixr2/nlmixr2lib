@@ -138,7 +138,7 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
     # Body size and blood (Table S1, mouse column).
     # ===================================================================
     bw <- fixed(0.025); label("Body weight (kg)") # Table S1 'Body weight' mouse = 0.025 kg
-    HCT <- fixed(0.45); label("Hematocrit (fraction)") # Table S1 'Hematocrit' mouse = 0.45
+    hct <- fixed(0.45); label("Hematocrit (fraction)") # Table S1 'Hematocrit' mouse = 0.45
 
     # ===================================================================
     # Organ/tissue volumes (L) -- Table S1, mouse 'Organ/Tissue Volume'.
@@ -251,7 +251,7 @@ Park_2026_tigecycline_mouse_pbpk <- function() {
 
     # Venous whole-blood volume used for the IV-dose concentration scaling
     # (the plasma compartment volume divided by the plasma fraction of blood).
-    v_bl <- v_pl / (1 - HCT)
+    v_bl <- v_pl / (1 - hct)
 
     # Concentration-dependent unbound plasma fraction (tigecycline's atypical
     # binding: the unbound fraction falls as plasma concentration rises). The

@@ -185,7 +185,7 @@ arms <- arms |>
     vdia_ml = ifelse(arm == "Ex vivo", 59.1, NA_real_),
     id = seq_len(dplyr::n()),
     # Flows to L/h. Blood flow is printed in mL/min, everything else in mL/h.
-    qbfr = bfr_mlmin * 0.06,
+    q_blood_circuit = bfr_mlmin * 0.06,
     qdia = qdia_mlh / 1000,
     q_pre_blood_pump = qpbp_mlh / 1000,
     qrep = qrep_mlh / 1000,
@@ -194,7 +194,7 @@ arms <- arms |>
     # model wants dm^2; the blood-side volume is the Table S3 circuit blood
     # volume, matching what Methods 2.5 used for the HF1000.
     safilter = sa_m2 * 100,
-    vfilter = circuit_ml / 1000,
+    v_filter = circuit_ml / 1000,
     # ASSUMPTION for the five clinical arms. Table S3 does not tabulate a
     # dialysate-side volume for any filter; Methods 2.5 gives it only for the
     # HF1000 (59.1 mL, "equivalent to HF1000 filter prime volume"). Scaled here
@@ -207,12 +207,12 @@ arms <- arms |>
 
 knitr::kable(
   arms |>
-    dplyr::select(arm, filter, qbfr, qdia, q_pre_blood_pump, qrep, qpfr, safilter, vfilter, vdialysate) |>
+    dplyr::select(arm, filter, q_blood_circuit, qdia, q_pre_blood_pump, qrep, qpfr, safilter, v_filter, vdialysate) |>
     dplyr::rename(
       "Arm" = arm, "Filter" = filter,
-      "Q_BFR (L/h)" = qbfr, "Q_DIA (L/h)" = qdia, "Q_PBP (L/h)" = q_pre_blood_pump,
+      "Q_BFR (L/h)" = q_blood_circuit, "Q_DIA (L/h)" = qdia, "Q_PBP (L/h)" = q_pre_blood_pump,
       "Q_REP (L/h)" = qrep, "Q_PFR (L/h)" = qpfr,
-      "SA (dm2)" = safilter, "V filter (L)" = vfilter, "V dialysate (L)" = vdialysate
+      "SA (dm2)" = safilter, "V filter (L)" = v_filter, "V dialysate (L)" = vdialysate
     ),
   digits = 4,
   caption = "Circuit configurations. Ex vivo arm from Methods 2.5; the five clinical arms from Table S4 with filter geometry from Table S3."
@@ -269,9 +269,9 @@ solve_arms <- function(dose, id_offset = 0L, extra = NULL, arm_tbl = arms) {
   out <- vector("list", nrow(arm_tbl))
   for (i in seq_len(nrow(arm_tbl))) {
     p <- c(
-      qbfr = arm_tbl$qbfr[i], qdia = arm_tbl$qdia[i], q_pre_blood_pump = arm_tbl$q_pre_blood_pump[i],
+      q_blood_circuit = arm_tbl$q_blood_circuit[i], qdia = arm_tbl$qdia[i], q_pre_blood_pump = arm_tbl$q_pre_blood_pump[i],
       qrep = arm_tbl$qrep[i], qpfr = arm_tbl$qpfr[i],
-      safilter = arm_tbl$safilter[i], vfilter = arm_tbl$vfilter[i],
+      safilter = arm_tbl$safilter[i], v_filter = arm_tbl$v_filter[i],
       vdialysate = arm_tbl$vdialysate[i]
     )
     if (!is.null(extra)) p[names(extra)] <- extra
@@ -316,9 +316,9 @@ flows <- arms |>
   dplyr::mutate(
     qfil = q_pre_blood_pump + qrep + qpfr,                 # Eq 1
     qeff = qdia + qfil,                        # Eq 2
-    qret = qbfr - qrep - qpfr,                 # Eq 4
-    hctin = hct0 * qbfr / (qbfr + q_pre_blood_pump),       # Eq 5
-    hctout = hct0 * qbfr / qret                # Eq 6
+    qret = q_blood_circuit - qrep - qpfr,                 # Eq 4
+    hctin = hct0 * q_blood_circuit / (q_blood_circuit + q_pre_blood_pump),       # Eq 5
+    hctout = hct0 * q_blood_circuit / qret                # Eq 6
   )
 
 # Every derived flow must be strictly positive: a prescription whose
@@ -385,15 +385,15 @@ the assumed per-filter dialysate volumes above cannot matter.
 
 ```{r gate-dialysate}
 xv <- arms[arms$arm == "Ex vivo", ]
-hctfil_xv <- 0.5 * (hct0 * xv$qbfr / (xv$qbfr + xv$q_pre_blood_pump) +
-                      hct0 * xv$qbfr / (xv$qbfr - xv$qrep - xv$qpfr))
+hctfil_xv <- 0.5 * (hct0 * xv$q_blood_circuit / (xv$q_blood_circuit + xv$q_pre_blood_pump) +
+                      hct0 * xv$q_blood_circuit / (xv$q_blood_circuit - xv$qrep - xv$qpfr))
 
 dia <- sim_exvivo |>
   dplyr::filter(arm == "Ex vivo", time > 0.1) |>
   dplyr::mutate(
     c_dia = circuit_dialysate / xv$vdialysate,
     c_fil_pls_unbound = 0.02 * circuit_plasma /
-      (xv$vfilter * (1 - hctfil_xv))
+      (xv$v_filter * (1 - hctfil_xv))
   )
 # Realised worst deviation 2.9e-6 across the whole 24 h window: the quasi-
 # equilibrium is essentially exact, as predicted by
@@ -410,7 +410,7 @@ stopifnot(max(abs(dia$c_dia / dia$c_fil_pls_unbound - 1)) < 1e-3)
 # clearance-level sensitivity is quantified after the PKNCA section.
 v_dia_eq <- xv$vdialysate * 0.02
 v_system <- 0.600 * (1 - hct0) + 0.600 * hct0 * krbc0 +
-  xv$vfilter * (1 - hctfil_xv) + xv$vfilter * hctfil_xv * krbc0 + v_dia_eq
+  xv$v_filter * (1 - hctfil_xv) + xv$v_filter * hctfil_xv * krbc0 + v_dia_eq
 cat(sprintf("dialysate plasma-equivalent volume %.5g L of %.5g L total (%.3g%%)\n",
             v_dia_eq, v_system, 100 * v_dia_eq / v_system))
 stopifnot(v_dia_eq / v_system < 0.005)
@@ -499,8 +499,8 @@ which involves no fitted quantity beyond the two Michaelis-Menten constants and
 closed_form <- flows |>
   dplyr::mutate(
     kads = 0.047888 / 0.358347,                      # vmaxcrrt / kmcrrt
-    A = qbfr * (1 - hct0) + qbfr * hct0 * krbc0,
-    B = qret * (1 - hctout) + qbfr * hct0 * krbc0,
+    A = q_blood_circuit * (1 - hct0) + q_blood_circuit * hct0 * krbc0,
+    B = qret * (1 - hctout) + q_blood_circuit * hct0 * krbc0,
     R = 0.02 * qeff + kads * (1 + krbc0),
     cl_closed = A * R / (B + R)
   ) |>

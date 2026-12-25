@@ -150,9 +150,9 @@ Neant_2023_covid19_news2_highvl <- function() {
     label("Viral production rate per productively infected cell (virions/cell/day)") # Table S1: p = 3.06 x 10^6 virus/cell/day (RSE 16.10%)
 
     # Viral-kinetic constants held at literature values (Methods, 'Assumptions on parameter values'; the same constants are used for the supplementary fits)
-    lk <- fixed(log(4))
+    lktr_eclipse <- fixed(log(4))
     label("Eclipse-to-productive transition rate k (1/day)") # Methods: k = 4 days^-1
-    lc <- fixed(log(10))
+    lkel_virus <- fixed(log(10))
     label("Virion clearance rate c (1/day)") # Methods: c = 10 days^-1
     mu <- fixed(1e-4)
     label("Fraction of produced virions that are infectious (fraction)") # Methods: mu = 10^-4
@@ -206,8 +206,8 @@ Neant_2023_covid19_news2_highvl <- function() {
     R0 <- exp(lr0 + etalr0)
     delta <- exp(ldelta_agelt65 * (1 - AGE_GE65) + ldelta_agege65 * AGE_GE65 + etaldelta)
     p <- exp(lp + etalp)
-    k <- exp(lk)
-    c <- exp(lc)
+    ktr_eclipse <- exp(lktr_eclipse)
+    kel_virus <- exp(lkel_virus)
     ke0 <- exp(lke0_agelt65 * (1 - AGE_GE65) + lke0_agege65 * AGE_GE65 + etalke0)
     hill <- exp(lhill + etalhill)
     lvl50 <- exp(llvl50 + etallvl50)
@@ -219,17 +219,17 @@ Neant_2023_covid19_news2_highvl <- function() {
     tinc <- exp(ltinc + etaltinc)
 
     # Infection rate constant from R0 = beta * p * T0 * mu / (c * delta) (Methods)
-    beta <- R0 * c * delta / (p * t0 * mu)
+    beta <- R0 * kel_virus * delta / (p * t0 * mu)
 
     # Remdesivir reduces viral production by the fraction eps (Equation 4)
     p_eff <- p * (1 - eps * TRT_REMDESIVIR)
 
     # Equation 1 with Equation 4 production terms
     d/dt(target) <- -beta * virus * target
-    d/dt(eclipse) <- beta * virus * target - k * eclipse
-    d/dt(infected) <- k * eclipse - delta * infected
-    d/dt(virus) <- mu * p_eff * infected - c * virus
-    d/dt(virus_ni) <- (1 - mu) * p_eff * infected - c * virus_ni
+    d/dt(eclipse) <- beta * virus * target - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
+    d/dt(virus) <- mu * p_eff * infected - kel_virus * virus
+    d/dt(virus_ni) <- (1 - mu) * p_eff * infected - kel_virus * virus_ni
 
     # Normalised (observed-scale) viral load, Vobs = f * (Vi + Vni)
     vl_obs <- fscale * (virus + virus_ni)

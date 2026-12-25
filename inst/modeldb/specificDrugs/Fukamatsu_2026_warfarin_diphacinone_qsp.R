@@ -147,7 +147,7 @@ Fukamatsu_2026_warfarin_diphacinone_qsp <- function() {
     hill <- fixed(1.0)    ; label("Hill coefficient for VKOR inhibition (unitless)") # Table 1 'gamma' = 1.00
 
     # --- Coagulation-factor pool (synthesized in proportion to VKOR activity)
-    cf0      <- fixed(100) ; label("Baseline coagulation factor concentration (ug/mL)") # Table 1 Cf0 = 100.00 ug/mL
+    c0_coagulation_factor      <- fixed(100) ; label("Baseline coagulation factor concentration (ug/mL)") # Table 1 Cf0 = 100.00 ug/mL
     thalf_cf <- fixed(8)   ; label("Physiological half-life of coagulation factors (h)") # Table 1 t_half_f = 8.00 hr; ksyn_f = kdeg_f = ln2 / t_half_f
 
     # --- PT-INR observation (nonlinear Emax on the depleted coagulation pool)
@@ -188,10 +188,10 @@ Fukamatsu_2026_warfarin_diphacinone_qsp <- function() {
 
     # --- PD: coagulation-factor pool, synthesized in proportion to VKORa ----
     # Drug-free steady state is cf = cf0 (ksyn_cf = kdeg_cf).
-    d/dt(cf) <- ksyn_cf * vkora * cf0 - kdeg_cf * cf                         # Eq. 5
+    d/dt(cf) <- ksyn_cf * vkora * c0_coagulation_factor - kdeg_cf * cf                         # Eq. 5
 
     vkora(0) <- 1
-    cf(0)    <- cf0
+    cf(0)    <- c0_coagulation_factor
 
     # --- Observations ------------------------------------------------------
     # Drug central concentration (nM) and the PT-INR response (Eq. 6): PT-INR

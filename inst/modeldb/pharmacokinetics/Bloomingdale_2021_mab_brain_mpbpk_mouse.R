@@ -102,7 +102,7 @@ Bloomingdale_2021_mab_brain_mpbpk_mouse <- function() {
     v_csf_tfv     <- fixed(2.45e-6);         label("Third-fourth ventricle CSF volume for homogenate output VCSFTFV (L)") # MOESM1 p.CSF_volume_TFventricle
 
     # Physiological flows (MOESM1 parameters_mouse_mPBPKv2.m; Table 1 Mouse column)
-    qt     <- fixed(0.36135);  label("Lumped tissue plasma flow QT (L/h)")       # MOESM1 p.tissue_flow_plasma (Table 1: 0.361)
+    q_tissue     <- fixed(0.36135);  label("Lumped tissue plasma flow QT (L/h)")       # MOESM1 p.tissue_flow_plasma (Table 1: 0.361)
     q_brain     <- fixed(0.011781); label("Brain plasma flow QB (L/h)")               # MOESM1 p.brain_flow_plasma (Table 1: 0.0118)
     q_brain_extracellular <- fixed(1.8e-6);   label("Brain extracellular fluid flow QBECF (L/h)") # Table 1 & MOESM1 p.ECF_flow_total
     q_brain_csf <- fixed(1.98e-5);  label("Brain CSF flow QBCSF (L/h)")               # Table 1 & MOESM1 p.CSF_flow_total
@@ -118,7 +118,7 @@ Bloomingdale_2021_mab_brain_mpbpk_mouse <- function() {
     kclup_b   <- exp(lkclup_b)
 
     # 2. Derived physiological flows, endosomal volumes, and uptake clearances (Eqs. 4, 6-12)
-    lt         <- 0.002 * qt
+    lt         <- 0.002 * q_tissue
     lb         <- q_brain_extracellular + q_brain_csf
     v_bbb_e    <- v_brain_endosomal * f_bbb
     v_bcsfb_e  <- v_brain_endosomal * (1 - f_bbb)
@@ -152,15 +152,15 @@ Bloomingdale_2021_mab_brain_mpbpk_mouse <- function() {
 
     # 5. ODE system (Fig. 2 Eqs. 1-16; MOESM1 mPBPKv2.m, expressed in nmol)
     # 1. Plasma
-    d/dt(central) <- (qt - lt) * c_tissue_vasc +
+    d/dt(central) <- (q_tissue - lt) * c_tissue_vasc +
       (q_brain - lb) * c_brain_vasc +
       (lt + lb) * c_lymph -
-      qt * c_plasma -
+      q_tissue * c_plasma -
       q_brain * c_plasma
 
     # 2. Tissue vascular
-    d/dt(tissue_vasc) <- qt * c_plasma -
-      (qt - lt) * c_tissue_vasc -
+    d/dt(tissue_vasc) <- q_tissue * c_plasma -
+      (q_tissue - lt) * c_tissue_vasc -
       (1 - sigma_tv) * lt * c_tissue_vasc -
       clup_t * c_tissue_vasc +
       clup_t * fr_tissue * c_tissue_eb

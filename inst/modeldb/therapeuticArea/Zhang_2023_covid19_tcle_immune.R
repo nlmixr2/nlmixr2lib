@@ -120,9 +120,9 @@ Zhang_2023_covid19_tcle_immune <- function() {
     label("Viral load at contact V(0) (copies/mL)") # Table 3, c and k fixed column: V0 = 23.33 copies/mL (RSE 7.70%)
     lrho <- fixed(log(6000))
     label("Viral production rate per productively infected cell rho (copies/cell/day)") # Table 3: rho = 6000 (fixed)
-    lc <- fixed(log(20))
+    lkel_virus <- fixed(log(20))
     label("Free-virus clearance rate c (1/day)") # Table 3, c and k fixed column: c = 20 (fixed)
-    lk <- fixed(log(3))
+    lktr_eclipse <- fixed(log(3))
     label("Eclipse-to-productive transition rate k (1/day)") # Table 3, c and k fixed column: k = 3 (fixed)
     ldf <- fixed(log(0.4))
     label("Elimination rate of the immune response dF (1/day)") # Table 3: dF = 0.4 (fixed); Methods 'Assumptions on parameters'
@@ -155,15 +155,15 @@ Zhang_2023_covid19_tcle_immune <- function() {
     theta <- exp(ltheta + etaltheta)
     V0 <- exp(lv0 + etalv0)
     rho <- exp(lrho)
-    c <- exp(lc)
-    k <- exp(lk)
+    kel_virus <- exp(lkel_virus)
+    ktr_eclipse <- exp(lktr_eclipse)
     dF <- exp(ldf)
     T0 <- exp(lt0)
 
     # Results 'Parameter estimation': R0 = rho*beta*T0 / (delta*(c + beta*T0 +
     # phi*F0/(F0 + theta))) with F0 = F(0) = 0, solved for the typical beta.
     # IIV then acts on beta (Supplement S2: beta = exp(tbeta + ebeta)).
-    beta_typ <- R0 * delta_typ * c / (T0 * (rho - R0 * delta_typ))
+    beta_typ <- R0 * delta_typ * kel_virus / (T0 * (rho - R0 * delta_typ))
     beta <- beta_typ * exp(etalbeta)
 
     # Eq. 3-7: blockade of de novo infection, (1 - eta*H(t)) * beta.
@@ -172,9 +172,9 @@ Zhang_2023_covid19_tcle_immune <- function() {
 
     # Supplement S1 M7 (TCLE + increasing viral clearance) and Eq. 3-7.
     d/dt(target) <- -beta_eff * virus * target
-    d/dt(eclipse) <- beta_eff * virus * target - k * eclipse
-    d/dt(infected) <- k * eclipse - delta * infected
-    d/dt(virus) <- rho * infected - c * virus -
+    d/dt(eclipse) <- beta_eff * virus * target - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
+    d/dt(virus) <- rho * infected - kel_virus * virus -
       phi * immune / (immune + theta) * virus -
       beta_eff * virus * target
     d/dt(immune) <- infected - dF * immune

@@ -245,7 +245,7 @@ Verner_2015_pfos_pbpk <- function() {
     # --- Chemical-specific: renal reabsorption and urinary excretion ----
     tm_per_kg        <- fixed(3.5) ; label("Maximum renal reabsorption velocity (mg/h/kg^0.75)")  # acslX PFOS_TMC = 3.5; Table 1 Monte Carlo mean 3.5, SD 0.525
     km               <- fixed(0.023)        ; label("Renal transporter affinity constant (mg/L)")          # acslX PFOS_KT = 0.023; Table 1 Monte Carlo mean 0.023, SD 0.003
-    kurine_per_kg    <- fixed(0.005)       ; label("Urinary elimination rate constant (1/h/kg^-0.25)")  # acslX kurinec = 0.005
+    kurine_scaled    <- fixed(0.005)       ; label("Urinary elimination rate constant (1/h/kg^-0.25)")  # acslX kurinec = 0.005
 
     # --- Chemical-specific: placental and amniotic-fluid transfer -------
     ktrans1_per_kg   <- fixed(0.46) ; label("Placenta-to-fetal-plasma transfer constant (L/h/kg^0.75)")     # acslX PFOS_k1c = 0.46
@@ -523,7 +523,7 @@ Verner_2015_pfos_pbpk <- function() {
     # =====================================================================
     # 6. Allometrically scaled kinetic parameters.
     # =====================================================================
-    kurine   <- kurine_per_kg * WT^(-0.25)      # acslX kurine = kurinec*(BWINIT**(-0.25))
+    kurine   <- kurine_scaled * WT^(-0.25)      # acslX kurine = kurinec*(BWINIT**(-0.25))
     tm       <- tm_per_kg * bw^0.75             # acslX Tm = Tmc*BW**0.75, on gestational BW
     ktrans1  <- ktrans1_per_kg * v_fet^0.75
     ktrans2  <- ktrans2_per_kg * v_fet^0.75

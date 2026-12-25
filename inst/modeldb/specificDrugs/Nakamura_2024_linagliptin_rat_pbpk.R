@@ -501,13 +501,13 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
   ini({
     lv_blood <- fixed(log(0.0178571428571429)); label("Blood volume (L)")  # Table S1 rat physiological parameter VBlood = 0.01785714
     lv_extrahepatic <- fixed(log(0.00328)); label("Extra-Hepatic (Disse/Interstitial) volume (L)")  # Table S1 rat physiological parameter Veh = 0.00328
-    lventerocyte <- fixed(log(0.0002083325)); label("Enterocyte volume (L)")  # Table S1 rat physiological parameter Venterocyte = 0.0002083325
+    lv_enterocyte <- fixed(log(0.0002083325)); label("Enterocyte volume (L)")  # Table S1 rat physiological parameter Venterocyte = 0.0002083325
     lv_liver <- fixed(log(0.0118)); label("Liver volume (L)")  # Table S1 rat physiological parameter Vh = 0.0118
     lv_intestine_lumen <- fixed(log(0.00138889)); label("Intestinal Lumen volume (L)")  # Table S1 rat physiological parameter Vintestinal_lumen = 0.00138889
     lv_kidney_tubule <- fixed(log(0.000907142857142857)); label("Kidney Tubule (Duct) volume (L)")  # Table S1 rat physiological parameter Vktubule = 0.0009071429
-    lvkves <- fixed(log(0.00109285714285714)); label("Kidney Vessel+cell volume (L)")  # Table S1 rat physiological parameter Vkves = 0.001092857
+    lv_kidney_vessel_cell <- fixed(log(0.00109285714285714)); label("Kidney Vessel+cell volume (L)")  # Table S1 rat physiological parameter Vkves = 0.001092857
     lv_lung <- fixed(log(0.00155)); label("Lung volume (L)")  # Table S1 rat physiological parameter Vl = 0.00155
-    lvmucosal_blood <- fixed(log(0.0001125)); label("Mucosal Blood volume (L)")  # Table S1 rat physiological parameter Vmucosal_blood = 0.0001125
+    lv_mucosal_blood <- fixed(log(0.0001125)); label("Mucosal Blood volume (L)")  # Table S1 rat physiological parameter Vmucosal_blood = 0.0001125
     lv_pancreas <- fixed(log(0.00125)); label("Pancreas volume (L)")  # Table S1 rat physiological parameter Vpan = 0.00125
     lv_plasma <- fixed(log(0.01)); label("Plasma volume (L)")  # Table S1 rat physiological parameter Vplasma = 0.01
     lv_remainder <- fixed(log(0.17908)); label("Remainder volume (L)")  # Table S1 rat physiological parameter Vrem = 0.17908
@@ -532,7 +532,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     lq_hepatic_artery <- fixed(log(0.2125)); label("Proper Hepatic Artery blood flow (L/h)")  # Table S1 rat physiological parameter Qha_proper = 0.2125
     lq_kidney <- fixed(log(0.398)); label("Kidney blood flow (L/h)")  # Table S1 rat physiological parameter Qk = 0.398
     lq_lung <- fixed(log(3.06)); label("Lung blood flow (L/h)")  # Table S1 rat physiological parameter Ql = 3.06
-    lqmucosal <- fixed(log(0.03325)); label("Mucosal blood flow (L/h)")  # Table S1 rat physiological parameter Qmucosal = 0.03325
+    lq_mucosa <- fixed(log(0.03325)); label("Mucosal blood flow (L/h)")  # Table S1 rat physiological parameter Qmucosal = 0.03325
     lq_pancreas <- fixed(log(0.0428)); label("Pancreas blood flow (L/h)")  # Table S1 rat physiological parameter Qpan = 0.0428
     lq_remainder <- fixed(log(1.63573)); label("Remainder blood flow (L/h)")  # Table S1 rat physiological parameter Qrem = 1.63573
     lq_reproductive_organ <- fixed(log(0.026)); label("Reproductive Organs blood flow (L/h)")  # Table S1 rat physiological parameter Qrep = 0.026
@@ -596,13 +596,13 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     # Back-transform the log-scale parameters.
     VBlood <- exp(lv_blood)
     Veh <- exp(lv_extrahepatic)
-    Venterocyte <- exp(lventerocyte)
+    Venterocyte <- exp(lv_enterocyte)
     Vh <- exp(lv_liver)
     Vintestinal_lumen <- exp(lv_intestine_lumen)
     Vktubule <- exp(lv_kidney_tubule)
-    Vkves <- exp(lvkves)
+    Vkves <- exp(lv_kidney_vessel_cell)
     Vl <- exp(lv_lung)
-    Vmucosal_blood <- exp(lvmucosal_blood)
+    Vmucosal_blood <- exp(lv_mucosal_blood)
     Vpan <- exp(lv_pancreas)
     Vplasma <- exp(lv_plasma)
     Vrem <- exp(lv_remainder)
@@ -617,7 +617,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     Qha_proper <- exp(lq_hepatic_artery)
     Qk <- exp(lq_kidney)
     Ql <- exp(lq_lung)
-    Qmucosal <- exp(lqmucosal)
+    Qmucosal <- exp(lq_mucosa)
     Qpan <- exp(lq_pancreas)
     Qrem <- exp(lq_remainder)
     Qrep <- exp(lq_reproductive_organ)

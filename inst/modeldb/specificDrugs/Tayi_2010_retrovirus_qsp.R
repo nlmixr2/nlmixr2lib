@@ -62,10 +62,10 @@ Tayi_2010_retrovirus_qsp <- function() {
   paper_specific_parameters <- c(
     "cf_init",
     "ct_max",
+    "density_vector",
     "g_force",
     "ldiam_v",
     "ldiff_v",
-    "rho_v",
     "t_exp",
     "use_ctmax",
     "visc_m",
@@ -162,9 +162,9 @@ Tayi_2010_retrovirus_qsp <- function() {
     label("Average retroviral vector spherical diameter from TEM, dv = 115 nm (cm)") # Results p. 201
     ldiff_v <- fixed(log(1.98e-4))
     label("Retroviral vector Brownian diffusivity in medium at 37 degC, Dv from Eq. 20 (cm^2/h)") # Results p. 201
-    rho_v <- fixed(1.16)
+    density_vector <- fixed(1.16)
     label("Retroviral vector particle density, from Fassati and Goff 1999 (g/cm^3)") # Results p. 201
-    rho_m <- fixed(1.01)
+    density_medium <- fixed(1.01)
     label("Virus-containing culture medium density at 37 degC (g/cm^3)") # Results p. 201
     visc_m <- fixed(25.6)
     label("Virus-containing culture medium dynamic viscosity at 37 degC, eta (g/(cm*h))") # Results p. 201
@@ -206,7 +206,7 @@ Tayi_2010_retrovirus_qsp <- function() {
     # -z direction of Figure 1A. Standard gravity g = 981 cm/s^2 =
     # 1.271376e10 cm/h^2 (floating-point literal avoids 32-bit C int overflow).
     # Yields 5.47e-4 cm/h at 1g and 1.094 cm/h (~1.1 cm/h) at 2000g (p. 205).
-    u_settle <- g_force * 1.271376e10 * (rho_v - rho_m) * diam_v^2 / (18 * visc_m)
+    u_settle <- g_force * 1.271376e10 * (density_vector - density_medium) * diam_v^2 / (18 * visc_m)
 
     # Patankar (1980) exponential differencing scheme across N = 20 uniform
     # slabs of thickness dz = h_vcm / 20 (Numerical Methods, p. 200).

@@ -181,9 +181,9 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     kup_adrenal <- fixed(0)    ; label("Free 212Bi uptake rate, adrenal cells (1/min)")               # not tabulated in Table S1; set to 0 by the maintainers (see vignette)
 
     # ---- Permeability-surface densities (Table S1) -------------------------
-    kps_muscle_p <- fixed(0.02) ; label("Peptide permeability-surface density, muscle (mL/min/g)")          # Table S1, k_Mus,p = 0.02
-    kps_muscle_f <- fixed(0.22) ; label("Free-nuclide permeability-surface density, muscle (mL/min/g)")     # Table S1, k_Mus,f = 0.22
-    kps_tumor_p  <- fixed(0.31) ; label("Peptide permeability-surface density, tumour (mL/min/g)")          # Table S1, k_T = 0.31
+    ps_muscle_density_p <- fixed(0.02) ; label("Peptide permeability-surface density, muscle (mL/min/g)")          # Table S1, k_Mus,p = 0.02
+    ps_muscle_density_f <- fixed(0.22) ; label("Free-nuclide permeability-surface density, muscle (mL/min/g)")     # Table S1, k_Mus,f = 0.22
+    ps_tumor_density_p  <- fixed(0.31) ; label("Peptide permeability-surface density, tumour (mL/min/g)")          # Table S1, k_T = 0.31
 
     # ---- Kidney (Table S1) -------------------------------------------------
     gfr          <- fixed(0.0001)    ; label("Glomerular filtration rate (L/min)")                  # Table S1, GFR = 0.0001
@@ -366,34 +366,34 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     qr_livout <- qr_liver + qr_spleen + qr_pancreas + qr_gi
 
     # ---- Permeability-surface products, PS_i = k_i * V_i,total (L/min) ----
-    psp_tumor    <- kps_tumor_p * v_tumor
-    psp_liver    <- 500 * kps_muscle_p * vtot_liver
-    psp_spleen   <- 500 * kps_muscle_p * vtot_spleen
-    psp_pancreas <- 100 * kps_muscle_p * vtot_pancreas
-    psp_gi       <- kps_muscle_p * vtot_gi
-    psp_adrenal  <- 100 * kps_muscle_p * vtot_adrenal
-    psp_lung     <- 100 * kps_muscle_p * vtot_lung
-    psp_muscle   <- kps_muscle_p * vtot_muscle
-    psp_skin     <- kps_muscle_p * vtot_skin
-    psp_heart    <- kps_muscle_p * vtot_heart
-    psp_bone     <- kps_muscle_p * vtot_bone
-    psp_fat      <- kps_muscle_p * vtot_fat
-    psp_rb       <- kps_muscle_p * vtot_rb
+    psp_tumor    <- ps_tumor_density_p * v_tumor
+    psp_liver    <- 500 * ps_muscle_density_p * vtot_liver
+    psp_spleen   <- 500 * ps_muscle_density_p * vtot_spleen
+    psp_pancreas <- 100 * ps_muscle_density_p * vtot_pancreas
+    psp_gi       <- ps_muscle_density_p * vtot_gi
+    psp_adrenal  <- 100 * ps_muscle_density_p * vtot_adrenal
+    psp_lung     <- 100 * ps_muscle_density_p * vtot_lung
+    psp_muscle   <- ps_muscle_density_p * vtot_muscle
+    psp_skin     <- ps_muscle_density_p * vtot_skin
+    psp_heart    <- ps_muscle_density_p * vtot_heart
+    psp_bone     <- ps_muscle_density_p * vtot_bone
+    psp_fat      <- ps_muscle_density_p * vtot_fat
+    psp_rb       <- ps_muscle_density_p * vtot_rb
     # Table S1 gives no free-nuclide value for the tumour; every tabulated
     # tissue has k_i,f / k_i,p = k_Mus,f / k_Mus,p, which is applied to k_T.
-    psf_tumor    <- kps_tumor_p * (kps_muscle_f / kps_muscle_p) * v_tumor
-    psf_liver    <- 500 * kps_muscle_f * vtot_liver
-    psf_spleen   <- 500 * kps_muscle_f * vtot_spleen
-    psf_pancreas <- 100 * kps_muscle_f * vtot_pancreas
-    psf_gi       <- kps_muscle_f * vtot_gi
-    psf_adrenal  <- 100 * kps_muscle_f * vtot_adrenal
-    psf_lung     <- 100 * kps_muscle_f * vtot_lung
-    psf_muscle   <- kps_muscle_f * vtot_muscle
-    psf_skin     <- kps_muscle_f * vtot_skin
-    psf_heart    <- kps_muscle_f * vtot_heart
-    psf_bone     <- kps_muscle_f * vtot_bone
-    psf_fat      <- kps_muscle_f * vtot_fat
-    psf_rb       <- kps_muscle_f * vtot_rb
+    psf_tumor    <- ps_tumor_density_p * (ps_muscle_density_f / ps_muscle_density_p) * v_tumor
+    psf_liver    <- 500 * ps_muscle_density_f * vtot_liver
+    psf_spleen   <- 500 * ps_muscle_density_f * vtot_spleen
+    psf_pancreas <- 100 * ps_muscle_density_f * vtot_pancreas
+    psf_gi       <- ps_muscle_density_f * vtot_gi
+    psf_adrenal  <- 100 * ps_muscle_density_f * vtot_adrenal
+    psf_lung     <- 100 * ps_muscle_density_f * vtot_lung
+    psf_muscle   <- ps_muscle_density_f * vtot_muscle
+    psf_skin     <- ps_muscle_density_f * vtot_skin
+    psf_heart    <- ps_muscle_density_f * vtot_heart
+    psf_bone     <- ps_muscle_density_f * vtot_bone
+    psf_fat      <- ps_muscle_density_f * vtot_fat
+    psf_rb       <- ps_muscle_density_f * vtot_rb
 
     # ---- Free sst2 sites, shared by the labelled and unlabelled systems:
     #      total minus the surface-bound and the early-endosomal peptide.

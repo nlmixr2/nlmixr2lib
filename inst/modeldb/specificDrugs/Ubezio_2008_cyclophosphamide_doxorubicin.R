@@ -109,7 +109,7 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
     label("Unperturbed tumour doubling time Td (day)") # Additional file 1, sheet 'growth': 'Td 30'; Appendix 2 grid value Td = 30 (fast tumour)
     ltc <- fixed(log(8))
     label("Cell-cycle time of cycling cells Tc (day)") # Additional file 1, sheet 'growth': 'Tc 8'; Appendix 2 grid value Tc = 8 days
-    gf <- fixed(0.37)
+    growth_fraction <- fixed(0.37)
     label("Growth fraction GF, the patient's %Ki67+ (fraction)") # Additional file 1, sheet 'growth': 'GF 0.37'; Methods: GF estimated by %Ki67+
     kqp <- fixed(0)
     label("Recycling rate gamma, quiescent to cycling (1/day)") # Additional file 1, sheet 'growth': 'g 0'; Appendix 2 grid value gamma = 0
@@ -163,8 +163,8 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
     kgrow <- log(2) / td
     ebtc <- exp(kgrow * tc)
     udiv <- kgrow / (ebtc - 1)
-    tpot <- td / gf * (ebtc - 1)
-    muq <- log(2) * (1 / tpot - 1 / td) / (1 - gf)
+    tpot <- td / growth_fraction * (ebtc - 1)
+    muq <- log(2) * (1 / tpot - 1 / td) / (1 - growth_fraction)
     theta <- 0.5 * ebtc - 0.5 * kqp * (2 - ebtc) / (muq + kgrow)
 
     # Level III sensitivity shift: cycles given at or after tshift use
@@ -200,10 +200,10 @@ Ubezio_2008_cyclophosphamide_doxorubicin <- function() {
 
     # Initial pools (Appendix 1): GF of the cells are cycling and a
     # fraction IniR = 1 - fsen is resistant.
-    cycling_cells(0) <- v0 * gf * fsen
-    quiescent_cells(0) <- v0 * (1 - gf) * fsen
-    cycling_cells_resistant(0) <- v0 * gf * (1 - fsen)
-    quiescent_cells_resistant(0) <- v0 * (1 - gf) * (1 - fsen)
+    cycling_cells(0) <- v0 * growth_fraction * fsen
+    quiescent_cells(0) <- v0 * (1 - growth_fraction) * fsen
+    cycling_cells_resistant(0) <- v0 * growth_fraction * (1 - fsen)
+    quiescent_cells_resistant(0) <- v0 * (1 - growth_fraction) * (1 - fsen)
 
     # Total tumour cells (sensitive, resistant and dying-not-yet-lost) in
     # cm^3 (1 cm^3 = 1e9 cells, Appendix 1).
