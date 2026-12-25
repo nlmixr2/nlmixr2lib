@@ -484,6 +484,8 @@ navbar:
         href: articles/Tang_2019_amoxicillin.html
       - text: "Amoxicillin (Zhang 2023)"
         href: articles/Zhang_2023_aztreonam_amoxicillin_clavulanate.html
+      - text: "Amoxicillin cattle (Burmanczuk 2017)"
+        href: articles/Burmanczuk_2017_amoxicillin_penicillinGProcaine_cattle.html
       - text: "Amoxicillin dog (VegasComitre 2021)"
         href: articles/VegasComitre_2021_amoxicillin_dog.html
       - text: "Amoxicillin mouse (Franck 2021)"
@@ -7846,6 +7848,8 @@ navbar:
         href: articles/Li_2014_penicillinG.html
       - text: "PenicillinG swine pbpk (Chou 2022)"
         href: articles/Chou_2022_igpbpk.html
+      - text: "PenicillinGProcaine cattle (Burmanczuk 2017)"
+        href: articles/Burmanczuk_2017_amoxicillin_penicillinGProcaine_cattle.html
       - text: "Pentadecanoic triheptadecanoic (Mascarenhas 2015)"
         href: articles/Mascarenhas_2015_pentadecanoic_triheptadecanoic.html
       - text: "Pentobarbital (Helfer 2026)"
@@ -11883,6 +11887,7 @@ articles:
   - articles/Bulitta_2019_pefloxacin
   - articles/Bulitta_2024_contezolid
   - articles/Burlot_2026_S65487
+  - articles/Burmanczuk_2017_amoxicillin_penicillinGProcaine_cattle
   - articles/BurmeisterGetz_2025_iptacopan
   - articles/Burns_2015_tenofovir
   - articles/Bursi_2017_lidocaine
