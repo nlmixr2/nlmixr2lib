@@ -1,0 +1,623 @@
+---
+title: "Dolutegravir HIV prophylaxis (Duwal 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dolutegravir HIV prophylaxis (Duwal 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Duwal_2018_dolutegravir"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Duwal_2018_dolutegravir"))$description`
+* Article: <https://doi.org/10.1371/journal.pcbi.1006155> (open access, PMC6001963)
+
+Duwal et al. developed a hybrid stochastic-deterministic framework to predict
+the HIV-1 prophylactic efficacy of oral dolutegravir (DTG) across once-daily
+pre-exposure prophylaxis (PrEP), incomplete adherence, event-driven PrEP
+("on demand") and post-exposure prophylaxis (PEP). The framework couples three
+layers:
+
+1. a two-compartment oral population PK model of DTG fitted simultaneously to
+   healthy volunteers and HIV-1-infected adults switching from efavirenz,
+   parameterised in Table 2 for HIV-negative healthy individuals;
+2. a sigmoid Emax inhibition of proviral integration driven by plasma DTG,
+   using protein-binding-adjusted ex vivo IC50 and Hill coefficient estimates
+   with parameter variability;
+3. a three-state viral-replication model of the initial events after viral
+   exposure (free infectious virus, early pre-integration infected T cells,
+   and productively infected T cells, with uninfected T cells held constant).
+
+The packaged model carries all three layers in deterministic ODE form: the
+population PK ODEs, the direct-effect inhibition `eta_d`, the expected-value
+(mean-field) ODEs of the six viral reactions, and the closed-form prophylactic
+efficacy `phi` against a single transmitted virion at constant plasma DTG
+concentration (Eqs. 1 and 19-21; Figure 4A). The hybrid stochastic EXTRANDE
+simulations behind Figures 2 and 4B-D (random viral inocula, random exposure
+times, missed-dose schedules and PEP delays) are a stochastic simulation
+protocol layered on top of these equations and are not reproduced here.
+
+# Population
+
+The population PK model was fitted simultaneously to 354 plasma DTG
+concentrations from 56 adults across two clinical studies (Methods, "Parameter
+and model inference"; Results, "Pharmacokinetics of oral dolutegravir"):
+
+* Study 1 (Elliot et al., *J Antimicrob Chemother* 2016;71:1031-1036): 17
+  healthy volunteers (12 female, 8 Caucasian) given 50 mg oral DTG once daily
+  for 10 days, contributing 270 intensive samples from 0 (pre-dose) to 216 h
+  after the final dose.
+* Study 2 (Bracchi et al., HIV Drug Therapy Glasgow 2016, Abstract P209): 39
+  virologically suppressed HIV-1-infected adults (viral load < 40 copies/mL;
+  2 female, 27 Caucasian) switched from efavirenz-based therapy to 50 mg oral
+  DTG once daily, contributing 84 random single samples drawn 1-25.75 h
+  post-dose at weeks 1, 2, 3 and 4 post-switch.
+
+Across all 56 individuals, median (range) age was 47 years (26-68), weight was
+76 kg (51-105), and BMI was 26 kg/m^2; 25% (14/56) were female and 62.5%
+(35/56) were Caucasian. Table 2 and all prophylaxis simulations in the paper
+use the healthy-volunteer PK parameters. The viral-dynamics and PD constants
+come from the literature (Table 1; Methods, "Pharmacodynamic parameters").
+
+The same information is available programmatically via
+`readModelDb("Duwal_2018_dolutegravir")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline next to each `ini()` entry in
+`inst/modeldb/specificDrugs/Duwal_2018_dolutegravir.R`. The table below
+collects all model equations and parameters in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | Eqs. (12)-(15) | Methods, "Final PK model"; Figure 3A |
+| `lka` | `fixed(log(2.24))` 1/h | Table 2 legend (fixed from Zhang et al. 2015, ref 88) |
+| `lcl` (CL/Fbio) | `log(0.85)` L/h | Table 2, row `CL/Fbio` |
+| `lvc` (Vc/Fbio) | `log(17.7)` L | Table 2, row `Vc/Fbio` |
+| `lq` (Q/Fbio) | `log(0.0082)` L/h | Table 2, row `Q/Fbio` |
+| `lvp` (Vp/Fbio) | `log(0.73)` L | Table 2, row `Vp/Fbio` |
+| `e_wt_cl_q`, `e_wt_vc_vp` | `fixed(0.75)`, `fixed(1)` | Results, "Pharmacokinetics of oral dolutegravir" (allometric scaling centred on 70 kg; standard exponents assumed) |
+| `etalcl + etalvc` | `c(0.028161, 0.012688, 0.026541)` | Table 2 (`CL/Fbio` CV 16.9%, `Vc/Fbio` CV 16.4%, covariance 11.3% via `log(1 + CV^2)`) |
+| `propSd`, `addSd` | `0.213`, `0.0019` mg/L | Table 2 legend (healthy volunteers; RSE 37.2%, 40.9%), Eq. (10) |
+| Direct effect `eta_d` | Eq. (9) | Methods, "Viral dynamics" |
+| `lic50`, `hill` | `fixed(log(89))` nM, `fixed(1.3)` | Methods, "Pharmacodynamic parameters" (protein-binding-adjusted, ref 23) |
+| `etalic50`, `etahill` | `fixed(0.062044)`, `fixed(0.023139)` | Methods, "Pharmacodynamic parameters" (CV 25.3% and 15.3% via `log(1 + CV^2)`) |
+| Viral ODEs (`virus`, `tcell_early`, `tcell_infected`) | Reactions (3)-(8) | Methods, "Viral dynamics (stochastic part)"; S1 Fig |
+| `lambda_t`, `delta_t`, `delta_t1`, `delta_t2`, `delta_pic_t`, `k_t`, `beta_t`, `n_t`, `cl_virus_naive` | `2e9`, `0.02`, `0.02`, `1`, `0.35`, `0.35`, `8e-12`, `670`, `2.3` (1/day) | Table 1 |
+| `rho_rev` | `fixed(0.5)` | Methods, "Viral dynamics (stochastic part)" |
+| Prophylactic efficacy `phi` | Eqs. (1), (19)-(21) | Methods, "Prophylactic efficacy" and "Classification of trajectories"; Figure 4A |
+
+# Virtual cohort
+
+Original individual data are not publicly available. To replicate the paper's
+virtual healthy-volunteer PK simulations (Figure 3B-D and steady-state 2, 10
+and 50 mg dosing), we simulate 100 subjects per dose arm with body weights
+drawn from a log-normal distribution centred on the pooled median of 76 kg
+and truncated to the reported 51-105 kg range. Each subject receives 10 daily
+oral doses (0 to 216 h, matching Study 1), with dense sampling over the first
+4 days (0-96 h), the day-10 dosing interval (216-240 h), and the 216 h washout
+after the final dose (216-432 h).
+
+```{r cohort}
+set.seed(20180614)
+
+mw_dtg <- 419.38 # dolutegravir free-acid molar mass (g/mol)
+n_arm <- 100L
+
+draw_arm <- function(n, dose_mg, label, id_offset) {
+  tibble(
+    id = id_offset + seq_len(n),
+    treatment = label,
+    dose = dose_mg,
+    WT = pmin(pmax(exp(rnorm(n, log(76), 0.14)), 51), 105)
+  )
+}
+
+subjects <- bind_rows(
+  draw_arm(n_arm, 2, "2 mg", 0L),
+  draw_arm(n_arm, 10, "10 mg", n_arm),
+  draw_arm(n_arm, 50, "50 mg", 2L * n_arm)
+)
+
+obs_times <- sort(unique(c(
+  seq(0, 96, by = 0.5),
+  seq(96, 216, by = 12),
+  seq(216, 219, by = 0.1),
+  seq(219, 240, by = 1),
+  seq(240, 432, by = 6)
+)))
+
+doses <- subjects |>
+  tidyr::crossing(time = 24 * (0:9)) |>
+  mutate(amt = dose, evid = 1L, cmt = "depot")
+
+obs <- subjects |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(amt = 0, evid = 0L, cmt = "central")
+
+events <- bind_rows(doses, obs) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, evid, cmt, treatment, WT)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Duwal_2018_dolutegravir"))
+mod_typ <- rxode2::zeroRe(mod)
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "WT"),
+  returnType = "data.frame"
+)
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+sim <- sim |>
+  mutate(
+    Cc = pmax(Cc, 0),
+    Cc_uM = Cc / mw_dtg * 1e3,
+    Cc_nM = Cc / mw_dtg * 1e6
+  )
+```
+
+# Replicate published figures
+
+## Population pharmacokinetics (Figure 3B-D)
+
+Figure 3B-D of Duwal 2018 displays predicted DTG plasma concentrations in uM
+(median in red, interquartile range in dark grey, 5-95% range in light grey)
+for 50 mg once daily during the first four days (panel B), over a 24 h
+steady-state dosing interval (panel C), and during a 216 h washout after the
+final dose (panel D).
+
+```{r figure-3b, fig.width = 7, fig.height = 4}
+sim_50 <- sim |> filter(treatment == "50 mg")
+
+summarise_pk <- function(d) {
+  d |>
+    group_by(time) |>
+    summarise(
+      q05 = quantile(Cc_uM, 0.05),
+      q25 = quantile(Cc_uM, 0.25),
+      q50 = median(Cc_uM),
+      q75 = quantile(Cc_uM, 0.75),
+      q95 = quantile(Cc_uM, 0.95),
+      .groups = "drop"
+    )
+}
+
+fig3b <- summarise_pk(filter(sim_50, time <= 96))
+ggplot(fig3b, aes(time)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "grey85") +
+  geom_ribbon(aes(ymin = q25, ymax = q75), fill = "grey60") +
+  geom_line(aes(y = q50), colour = "red", linewidth = 0.9) +
+  scale_x_continuous(breaks = seq(0, 96, by = 24)) +
+  labs(
+    x = "Time after initial dose (h)",
+    y = "DTG plasma concentration (uM)",
+    title = "Time to plateau (50 mg once daily)",
+    caption = "Replicates Figure 3B of Duwal 2018."
+  )
+```
+
+```{r figure-3cd, fig.width = 7, fig.height = 4}
+fig3c <- summarise_pk(filter(sim_50, time >= 216, time <= 240)) |>
+  mutate(t_rel = time - 216, panel = "Within dosing interval (plateau)")
+fig3d <- summarise_pk(filter(sim_50, time >= 216)) |>
+  mutate(t_rel = time - 216, panel = "Wash out (after final dose)")
+
+bind_rows(fig3c, fig3d) |>
+  ggplot(aes(t_rel)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "grey85") +
+  geom_ribbon(aes(ymin = q25, ymax = q75), fill = "grey60") +
+  geom_line(aes(y = q50), colour = "red", linewidth = 0.9) +
+  facet_wrap(~panel, scales = "free_x") +
+  scale_y_log10() +
+  labs(
+    x = "Time after final dose (h)",
+    y = "DTG plasma concentration (uM)",
+    title = "Steady-state interval and 216 h washout (50 mg once daily)",
+    caption = "Replicates Figure 3C and Figure 3D of Duwal 2018."
+  )
+```
+
+As in Figure 3B-D, plasma concentrations reach steady state by day 4, peak near
+1.6 h post-dose at approximately 8.5 uM, trough near 3.0 uM at 24 h, and show
+a biphasic terminal washout down to approximately 0.01 uM at 216 h after the
+last dose.
+
+## Concentration-prophylaxis profile (Figure 4A)
+
+Figure 4A shows the prophylactic efficacy `phi` as a function of constant
+plasma DTG concentration, alongside the steady-state `[Cmin, Cmax]` intervals
+for 2, 10 and 50 mg once daily. To evaluate `phi` at fixed concentrations, we
+place `conc * Vc` directly into `central` with `CL` and `Q` set near zero so
+that `Cc` stays constant over the evaluation window.
+
+```{r figure-4a, fig.width = 7, fig.height = 4.5}
+conc_grid_nM <- 10^seq(-1, 5, length.out = 200)
+conc_events <- function(conc_nM, n_rep = 1L) {
+  conc_mgL <- rep(conc_nM, each = n_rep) * mw_dtg * 1e-6
+  tibble(
+    id = seq_along(conc_mgL),
+    conc_nM = rep(conc_nM, each = n_rep),
+    conc_mgL = conc_mgL
+  ) |>
+    tidyr::crossing(evid = c(1L, 0L)) |>
+    mutate(
+      time = ifelse(evid == 1L, 0, 1),
+      amt = ifelse(evid == 1L, conc_mgL * 17.7, 0),
+      cmt = "central",
+      WT = 70
+    ) |>
+    arrange(id, time, desc(evid))
+}
+
+no_elim <- c(lcl = log(1e-12), lq = log(1e-12))
+
+phi_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = conc_events(conc_grid_nM),
+  params = no_elim,
+  keep = "conc_nM",
+  returnType = "data.frame"
+) |>
+  filter(time == 1)
+
+# Deterministic EC50(V^) and EC90(V^) by log-linear interpolation of the
+# monotone rising segment against Results (145.18 nM and 722.23 nM).
+ec_at <- function(conc_nM, phi_val, level) {
+  rising <- phi_val > 0.005 & phi_val < 0.999
+  10^approx(phi_val[rising], log10(conc_nM[rising]), xout = level)$y
+}
+
+ec_tab <- tibble(
+  Target = c("EC50 (single virion, nM)", "EC90 (single virion, nM)"),
+  Published = c(145.18, 722.23),
+  Simulated = c(
+    ec_at(phi_typ$conc_nM, phi_typ$phi, 0.5),
+    ec_at(phi_typ$conc_nM, phi_typ$phi, 0.9)
+  )
+) |>
+  mutate(`Difference (%)` = 100 * (Simulated / Published - 1))
+
+knitr::kable(
+  ec_tab,
+  digits = c(0, 2, 2, 2),
+  caption = "Simulated (typical-value) vs published 50% and 90% preventive DTG concentrations."
+)
+
+# Deterministic single-virion calculation: agrees with published values to <0.1%.
+stopifnot(all(abs(ec_tab$`Difference (%)`) < 1))
+
+# Uncertainty band from ex vivo IC50 and Hill CV% (60 draws per grid point).
+conc_coarse_nM <- 10^seq(-1, 5, length.out = 35)
+phi_var <- rxode2::rxSolve(
+  mod,
+  events = conc_events(conc_coarse_nM, n_rep = 60L),
+  params = no_elim,
+  keep = "conc_nM",
+  returnType = "data.frame"
+) |>
+  filter(time == 1) |>
+  group_by(conc_nM) |>
+  summarise(
+    q05 = quantile(phi, 0.05),
+    q25 = quantile(phi, 0.25),
+    q50 = median(phi),
+    q75 = quantile(phi, 0.75),
+    q95 = quantile(phi, 0.95),
+    .groups = "drop"
+  )
+
+reg_boxes <- tibble(
+  regimen = factor(c("2 mg OD", "10 mg OD", "50 mg OD"),
+    levels = c("2 mg OD", "10 mg OD", "50 mg OD")),
+  cmin = c(117, 583, 2918),
+  cmax = c(339, 1694, 8471)
+)
+
+ggplot(phi_var, aes(conc_nM)) +
+  geom_rect(
+    data = reg_boxes,
+    aes(xmin = cmin, xmax = cmax, ymin = 0, ymax = 100, fill = regimen),
+    inherit.aes = FALSE,
+    alpha = 0.15
+  ) +
+  geom_ribbon(aes(ymin = 100 * q05, ymax = 100 * q95), fill = "grey80") +
+  geom_ribbon(aes(ymin = 100 * q25, ymax = 100 * q75), fill = "grey55") +
+  geom_line(data = phi_typ, aes(y = 100 * phi), colour = "black", linewidth = 0.9) +
+  scale_x_log10() +
+  labs(
+    x = "DTG plasma concentration (nM)",
+    y = "Prophylactic efficacy phi (%)",
+    fill = "Published SS range",
+    title = "Prophylactic efficacy vs constant DTG concentration",
+    caption = "Replicates Figure 4A of Duwal 2018 (single-virion analytical curve with PD parameter uncertainty)."
+  )
+```
+
+Evaluating `phi` at the paper's published steady-state `[Cmin, Cmax]` bounds
+reproduces the reported prophylactic efficacy ranges across all three regimens:
+
+```{r eff-ranges}
+phi_at <- function(c_nM) {
+  100 * approx(log10(phi_typ$conc_nM), phi_typ$phi, xout = log10(c_nM))$y
+}
+
+eff_tab <- tibble(
+  Regimen = c("2 mg OD", "10 mg OD", "50 mg OD"),
+  `Published range (%)` = c("43.6-75.7", "87.1-97.5", "99.5-100"),
+  `Simulated at published Cmin (%)` = c(phi_at(117), phi_at(583), phi_at(2918)),
+  `Simulated at published Cmax (%)` = c(phi_at(339), phi_at(1694), phi_at(8471))
+)
+knitr::kable(eff_tab, digits = c(0, 0, 1, 1),
+  caption = "Single-virion prophylactic efficacy at published steady-state trough and peak DTG concentrations.")
+
+stopifnot(
+  abs(eff_tab$`Simulated at published Cmin (%)`[1] - 43.6) < 2,
+  abs(eff_tab$`Simulated at published Cmax (%)`[1] - 75.7) < 2,
+  abs(eff_tab$`Simulated at published Cmin (%)`[2] - 87.1) < 2,
+  abs(eff_tab$`Simulated at published Cmax (%)`[2] - 97.5) < 2,
+  eff_tab$`Simulated at published Cmin (%)`[3] > 99
+)
+```
+
+# Viral dynamics after exposure
+
+Because uninfected T cells are held constant (`Tu = lambda_t / delta_t`), the
+six viral-replication reactions are linear in `(virus, tcell_early, tcell_infected)`
+and the ODEs give the exact expected copy numbers over time. Without drug, a
+single virion's expected progeny expands exponentially (`R0 > 1`). Under 50 mg
+once-daily DTG, inhibition of proviral integration (`a5`) suppresses `R0` well
+below 1 and the expected viral burden decays monotonically -- more gradually
+than under a reverse-transcriptase inhibitor, because free virions still form
+early infected T cells (`tcell_early`) that clear via intracellular decay of
+the pre-integration complex (`delta_pic_t + delta_t1 = 0.37 /day`).
+
+```{r viral-dynamics, fig.width = 7, fig.height = 4}
+expo <- 9 * 24 # day 10 (216 h)
+vd_events <- function(with_drug) {
+  ev <- tibble(id = 1L, time = expo, amt = 1, evid = 1L, cmt = "virus")
+  if (with_drug) {
+    ev <- bind_rows(
+      ev,
+      tibble(id = 1L, time = 24 * (0:19), amt = 50, evid = 1L, cmt = "depot")
+    )
+  }
+  bind_rows(
+    ev,
+    tibble(id = 1L, time = seq(expo, expo + 10 * 24, by = 2), amt = 0, evid = 0L, cmt = "central")
+  ) |>
+    mutate(WT = 70) |>
+    arrange(time, desc(evid))
+}
+
+vd <- bind_rows(
+  rxode2::rxSolve(mod_typ, events = vd_events(TRUE), returnType = "data.frame") |>
+    mutate(regimen = "DTG 50 mg daily"),
+  rxode2::rxSolve(mod_typ, events = vd_events(FALSE), returnType = "data.frame") |>
+    mutate(regimen = "No drug")
+)
+
+ggplot(vd, aes((time - expo) / 24, pmax(virus, 1e-6), colour = regimen)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10() +
+  labs(
+    x = "Days after single-virion exposure",
+    y = "Expected free virions",
+    colour = NULL,
+    title = "Mean-field viral trajectory after single-virion challenge"
+  )
+
+v_end <- vd |> filter(time == max(time))
+stopifnot(
+  v_end$virus[v_end$regimen == "No drug"] > 10,
+  v_end$virus[v_end$regimen == "DTG 50 mg daily"] < 0.05
+)
+```
+
+# PKNCA validation
+
+Steady-state PK metrics are computed with PKNCA over the day-10 dosing
+interval (`216-240 h`, matching Study 1's 10-day dosing duration). The
+concentration input uses `Cc` in the model's native `mg/L` units with a
+defensive time-zero record per subject.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 216,
+  end = 240,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+The paper reports steady-state median `Cmin` and `Cmax` (in nM) for 2, 10 and
+50 mg once daily, plus `Tmax` (`1.58 h`, 5-95% range `1.53-1.63 h`) and
+dosing-interval half-life (`14.5 h`, 5-95% range `13.5-15.9 h`) for 50 mg
+once daily (Results, "Pharmacokinetics of oral dolutegravir" and "Prophylactic
+utility of oral dolutegravir"). Published nM concentrations are converted to
+`mg/L` using the dolutegravir free-acid molar mass (`419.38 g/mol`) so they
+match the model's native `Cc` unit.
+
+```{r nca_compare}
+nM_to_mgL <- function(x) x * mw_dtg * 1e-6
+
+published <- tibble::tribble(
+  ~treatment, ~cmax,                ~cmin,                ~tmax, ~half.life,
+  "2 mg",     nM_to_mgL(339),       nM_to_mgL(117),       NA,    NA,
+  "10 mg",    nM_to_mgL(1694),      nM_to_mgL(583),       NA,    NA,
+  "50 mg",    nM_to_mgL(8471),      nM_to_mgL(2918),      1.58,  14.5
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = c("cmax", "cmin", "tmax", "half.life"),
+  units = c(cmax = "mg/L", cmin = "mg/L", tmax = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (day-10 median) vs published steady-state PK metrics. * differs from reference by >20%."
+)
+
+# Realised max |% diff| across 8 published comparisons is ~5-9% at 100
+# subjects/arm (n=100 median SE ~2.5-3%); 20% matches tolerance_pct while
+# catching any dose, volume or unit transcription error.
+has_ref <- grepl("[0-9]", cmp$`% diff`)
+pct_vals <- as.numeric(gsub("[^0-9.-]", "", cmp$`% diff`[has_ref]))
+stopifnot(
+  length(pct_vals) == 8L,
+  !anyNA(pct_vals),
+  all(abs(pct_vals) < 20)
+)
+```
+
+Every steady-state metric (`Cmax`, `Cmin`, `Tmax` and dosing-interval
+half-life) agrees with the published values to within ~10%, and the simulated
+5-95% ranges for 50 mg once daily closely match the published intervals:
+
+```{r pk-ranges}
+ss_50 <- as.data.frame(nca_res$result) |>
+  filter(treatment == "50 mg", PPTESTCD %in% c("cmax", "cmin", "tmax", "half.life")) |>
+  mutate(
+    val = ifelse(PPTESTCD %in% c("cmax", "cmin"), PPORRES / mw_dtg * 1e6, PPORRES)
+  ) |>
+  group_by(PPTESTCD) |>
+  summarise(
+    median = median(val, na.rm = TRUE),
+    q05 = quantile(val, 0.05, na.rm = TRUE),
+    q95 = quantile(val, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  mutate(
+    Metric = c(
+      cmax = "Cmax (nM)",
+      cmin = "Cmin (nM)",
+      half.life = "t1/2, 0-24 h (h)",
+      tmax = "Tmax (h)"
+    )[PPTESTCD],
+    Published = c(
+      cmax = "8471 (6353-11331)",
+      cmin = "2918 (1916-4336)",
+      half.life = "14.5 (13.5-15.9)",
+      tmax = "1.58 (1.53-1.63)"
+    )[PPTESTCD],
+    Simulated = sprintf("%.2f (%.2f-%.2f)", median, q05, q95)
+  ) |>
+  select(Metric, Published, Simulated)
+
+knitr::kable(
+  ss_50,
+  caption = "Simulated vs published median (5-95% range) at 50 mg once daily."
+)
+```
+
+# Assumptions and deviations
+
+* **Allometric weight scaling exponents.** Results ("Pharmacokinetics of oral
+  dolutegravir") reports that allometric weight scaling centred on 70 kg was
+  included as a fixed effect, but does not print the exponents. Standard
+  allometric exponents (`0.75` on `CL/F` and `Q/F`, `1` on `Vc/F` and `Vp/F`)
+  are assumed; with the pooled cohort median weight of 76 kg, they reproduce
+  the published 50 mg steady-state `Cmax`, `Cmin`, `Tmax` and 5-95% ranges
+  closely.
+* **Healthy-volunteer parameterisation vs pooled HIV-patient fit.** The
+  NONMEM fit pooled 17 healthy volunteers and 39 HIV-infected patients
+  switching from efavirenz, estimating five separate `CL/F` values (healthy
+  volunteers and weeks 1-4 post-switch) and a separate proportional residual
+  error (`0.402`, RSE 24.2%) for HIV patients. Only the healthy-volunteer
+  parameters are reported in Table 2 and used in the paper's prophylaxis
+  simulations, so the packaged model carries the healthy-volunteer `CL/F`
+  (`0.85 L/h`) and combined proportional-additive residual error (`propSd =
+  0.213`, `addSd = 0.0019 mg/L`).
+* **Peripheral compartment scaling in Eqs. (13)-(14).** The text refers to
+  `Z3` as the peripheral concentration, while Eqs. (13)-(14) write `Z2 =
+  central / (Vc/F)` and `Z3 = peripheral1 / (Vc/F)`. Those equations are
+  algebraically identical to the standard mass-balance two-compartment amount
+  ODEs implemented in `model()`.
+* **Molar mass conversion.** The paper reports PK volumes in L, doses in mg
+  and additive residual error in `mg/L`, while presenting Figure 3 in `uM`
+  and `IC50` (`89 nM`) and Figure 4A in `nM`. The model keeps `Cc` in `mg/L`
+  and converts `IC50` with the dolutegravir free-acid molar mass
+  (`419.38 g/mol`).
+* **PD parameter variability.** Methods ("Pharmacodynamic parameters")
+  reports `IC50 = 89 nM (CV = 25.3%)` and `m = 1.3 (CV = 15.3%)` without
+  stating the parametric distribution; both are encoded as log-normal via
+  `log(1 + CV^2)` so both remain strictly positive.
+* **Dosing-interval half-life 5-95% range.** Individual dosing-interval
+  half-lives in the simulated cohort span ~11-19 h (consistent with the
+  reported 16.9% and 16.4% CVs on `CL/F` and `Vc/F` with 11.3% covariance,
+  correlation 0.464), whereas the paper reports a narrower 5-95% range of
+  13.5-15.9 h (matching the slope of the 5th and 95th percentile concentration
+  curves in Figure 3C).
+* **Stochastic EXTRANDE protocol not reproduced.** The hybrid stochastic
+  EXTRANDE simulations behind Figures 2 and 4B-D (binomial homosexual viral
+  inocula, random exposure timing, partial adherence, PrEP on demand and PEP)
+  are a stochastic simulation protocol on top of the model equations and are
+  not implemented here.
+* **Virtual cohort weights.** Only the pooled median (76 kg) and range
+  (51-105 kg) are published; weights are drawn from a truncated log-normal
+  distribution matching that median and range.
+* **Correction check.** No erratum or correction notice for this article was
+  found in Europe PMC as of 2026-12-25.
