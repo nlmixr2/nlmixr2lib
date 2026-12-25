@@ -3158,8 +3158,8 @@ navbar:
         href: articles/Hong_2025_cyclophosphamide.html
       - text: "Cyclophosphamide (Jaber 2023)"
         href: articles/Jaber_2023_cyclophosphamide.html
-      - text: "Cyclophosphamide doxorubicin (Ubezio 2008)"
-        href: articles/Ubezio_2008_cyclophosphamide_doxorubicin.html
+      - text: "Cyclophosphamide (Veal 2016)"
+        href: articles/Veal_2016_cyclophosphamide.html
       - text: "Cyclophosphamide mouse (Campagne 2019)"
         href: articles/Campagne_2019_cyclophosphamide_mouse.html
       - text: "Cyclophosphamide mouse pbpk (Saleh 2023)"
@@ -18762,7 +18762,7 @@ articles:
   - articles/Vasalou_2024_trastuzumabDeruxtecan
   - articles/Vaskeikina_2026_systemicSclerosis
   - articles/VasquezBahena_2009_lumiracoxib_rat
-  - articles/Veal_2007_isotretinoin
+  - articles/Veal_2016_cyclophosphamide
   - articles/VegaVilla_2013_sodium_nitrite_qsp
   - articles/VegasComitre_2021_amoxicillin_dog
   - articles/Veinstein_2013_gentamicin
