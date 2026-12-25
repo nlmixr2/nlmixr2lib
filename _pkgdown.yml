@@ -3786,6 +3786,8 @@ navbar:
         href: articles/Hoch_2014_etirinotecanPegol.html
       - text: "Etoposide (Freyer 2000)"
         href: articles/Freyer_2000_AVI_regimen.html
+      - text: "Etoposide (Lowis 1998)"
+        href: articles/Lowis_1998_etoposide.html
       - text: "Etoposide (Toffoli 2001)"
         href: articles/Toffoli_2001_etoposide.html
       - text: "Etranacogene (Li 2026)"
@@ -13442,6 +13444,7 @@ articles:
   - articles/LopezArguello_2023_pbp_binding_pseudomonas
   - articles/Loprete_2016_safinamide
   - articles/Lowe_2009_omalizumab
+  - articles/Lowis_1998_etoposide
   - articles/Lu_2014_sglt_qsp
   - articles/Lu_2014_trastuzumabemtansine
   - articles/Lu_2015_dcds5017a_cyno
