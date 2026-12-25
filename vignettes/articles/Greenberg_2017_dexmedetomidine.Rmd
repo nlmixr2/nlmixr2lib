@@ -1,0 +1,625 @@
+---
+title: "Dexmedetomidine (Greenberg 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dexmedetomidine (Greenberg 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("Greenberg_2017_dexmedetomidine")
+ui  <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [J Clin Pharmacol 2017;57(9):1174-1182](https://doi.org/10.1002/jcph.904)
+* Open-access manuscript: [PMC5561462](https://pmc.ncbi.nlm.nih.gov/articles/PMC5561462/)
+
+# Population
+
+Greenberg et al. (2017) conducted an open-label, single-center population
+pharmacokinetic study of intravenous dexmedetomidine in 20 hospitalized infants
+(<12 months of age) cared for in the Intensive Care Nursery, Pediatric Intensive
+Care Unit, or Pediatric Cardiac Intensive Care Unit at Duke University Medical
+Center (Table 1 of Greenberg et al. 2017). At the time of the first PK sample,
+the cohort had a median gestational age at birth of 39 weeks (range 27-40 weeks;
+3/20 born prematurely at 27, 32, and 32 weeks), median postnatal age of 43 days
+(range 4-203 days), median postmenstrual age (PMA) of 44 weeks (Table 1 range
+33-61 weeks; the Results text notes one preterm infant had a PMA of 32 weeks at
+first PK sampling), median body weight of 4.02 kg (4020 g; range 2.0-6.0 kg),
+and median birth weight of 2.90 kg (range 0.640-4.054 kg). Eleven infants (55%)
+were female; race distribution was 40% White, 50% Black, and 10% multiple races.
+Sixteen infants (80%) were mechanically ventilated and 4 (20%) had undergone
+cardiac surgery with cardiopulmonary bypass within 48 hours of PK sampling.
+
+All 20 infants received continuous intravenous infusions of dexmedetomidine
+(Precedex, 4 ug/mL; median infusion rate 1.0 ug/kg/h, range 0.1-2.5 ug/kg/h;
+median maximum infusion rate 1.8 ug/kg/h, range 0.5-2.5 ug/kg/h), and 19/20
+(95%) also received supplemental IV bolus doses (median 0.5 ug/kg, range
+0.1-3.0 ug/kg). Every infant received at least one concomitant sedative or
+paralytic medication within 24 hours of sampling (most commonly midazolam 75%,
+methadone 70%, fentanyl 70%, and clonidine 70%; Table 2). Of 92 plasma samples
+assayed by HPLC-MS/MS (dexmedetomidine base; LLOQ 0.05 ng/mL), 3 samples below
+the LLOQ were excluded, leaving 89 quantifiable samples (median 4 per infant,
+range 1-10; median observed concentration 0.68 ng/mL, range 0.07-2.44 ng/mL).
+
+The same demographic summary is stored programmatically in the model metadata
+(`readModelDb("Greenberg_2017_dexmedetomidine")()$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded in trailing comments inside
+`inst/modeldb/specificDrugs/Greenberg_2017_dexmedetomidine.R`. The table below
+collects every `ini()` parameter and structural equation for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`theta1`, CL at 70 kg and 43.6 weeks PMA) | `log(48.2)` L/h (RSE 9%) | Table 4, row `theta1 (L/h)` (bootstrap median 47.6, 95% CI 41.6-56.0) |
+| `lvc` (V at 70 kg) | `log(106.0)` L (RSE 30%) | Table 4, row `V (L, 70kg)` (bootstrap median 108.0, 95% CI 77.1-398.9) |
+| `e_wt_cl` (allometric weight exponent on CL) | `fixed(0.75)` | Methods 'PK Analysis', Table 3, and Table 4: `(WT/70)^0.75` |
+| `e_wt_vc` (allometric weight exponent on V) | `fixed(1)` | Methods 'PK Analysis' and Table 3: `(WT/70)^1.0` |
+| `e_page_cl` (`theta2`, PMA power exponent on CL) | `1.94` (RSE 27%) | Table 4, row `theta2` (bootstrap median 1.93, 95% CI 0.82-3.27) |
+| `etalcl` (IIV variance on CL) | `0.11618` (35.1% CV; RSE 32%, shrinkage 6%) | Table 4, row `CL IIV`; `omega^2 = log(1 + 0.351^2)` (V IIV not estimable per Results) |
+| `propSd` (proportional residual SD) | `0.19` (19.0%; RSE 20%, shrinkage 10%) | Table 4, row `Proportional Error (%)` |
+| `addSd` (additive residual SD) | `0.11` ng/mL (RSE 25%, shrinkage 10%) | Table 4, row `Additive Error (ng/ml)` |
+| `cl` equation | `exp(lcl + etalcl) * (WT / 70)^0.75 * (PAGE / 43.6)^1.94` | Table 3 (Final model) and Table 4 |
+| `vc` equation | `exp(lvc) * (WT / 70)^1.0` | Methods 'PK Analysis', Table 3, and Table 4 |
+| `d/dt(central)` | `-kel * central` (`kel = cl / vc`) | Methods 'PK Analysis' and Results (one-compartment IV model) |
+| `Cc` and residual error | `central / vc`, `add(addSd) + prop(propSd)` | Methods 'PK Analysis' and Table 4 (ug / L = ng/mL) |
+
+# Virtual cohort
+
+Original individual patient data are not publicly available. To evaluate model
+behavior across the observed infant population, we construct:
+
+1. A **deterministic typical-value grid** spanning the study PMA range (33-61
+   weeks) and body weight range (2.0-6.0 kg), anchored on the paper's typical
+   infant (`WT = 4.0 kg`, `PAGE = 44 weeks`, Table 4 footnote) plus WHO
+   weight-for-age-aligned infant weight/PMA pairs.
+2. A **stochastic virtual cohort** of `N = 150` infants per dosing arm (within
+   the 200-per-arm cap) across three continuous IV infusion regimens spanning
+   Table 1: `0.5 ug/kg/h` (low clinical dose), `1.0 ug/kg/h` (median clinical
+   infusion rate), and `1.8 ug/kg/h` (median maximum clinical infusion rate).
+   Infants receive an 8-hour continuous IV infusion into `central` (>10 typical
+   half-lives, reaching >99.9% of steady state) followed by an 8-hour washout
+   to characterize both steady-state exposure and terminal elimination.
+
+```{r cohort}
+set.seed(201709)
+
+# Correlated virtual infant demographics approximating Table 1:
+#   PAGE (PMA): 33-61 weeks, median ~44 weeks
+#   WT: 2.0-6.0 kg, median ~4.0 kg, following infant weight-for-PMA growth
+#   (approximating Fenton/WHO median weight-for-age from 33 to 61 weeks PMA)
+draw_infants <- function(n, id_offset = 0L) {
+  # Mix centered around 44 weeks PMA spanning 33-61 weeks
+  u <- stats::rbeta(n, shape1 = 2.2, shape2 = 3.1)
+  page <- 33 + u * (61 - 33)
+  # Approximate median infant weight (kg) vs PMA (weeks):
+  # ~2.0 kg at 33 wk, ~3.4 kg at 40 wk, ~4.1 kg at 44 wk, ~5.6 kg at 61 wk
+  wt_med <- stats::approx(
+    x = c(33, 36, 40, 44, 48, 52, 56, 61),
+    y = c(2.0, 2.6, 3.4, 4.1, 4.7, 5.2, 5.6, 6.0),
+    xout = page,
+    rule = 2
+  )$y
+  wt <- pmin(pmax(wt_med * exp(stats::rnorm(n, mean = 0, sd = 0.12)), 2.0), 6.0)
+  tibble::tibble(
+    id   = id_offset + seq_len(n),
+    WT   = wt,
+    PAGE = page
+  )
+}
+
+obs_times <- c(
+  0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8,
+  8.25, 8.5, 9, 9.5, 10, 11, 12, 13, 14, 16
+)
+infusion_dur <- 8 # hours (>10 typical half-lives; >99.9% of steady state)
+
+make_cohort <- function(n, rate_ug_kg_h, treatment_label, id_offset = 0L) {
+  subj <- draw_infants(n, id_offset = id_offset)
+  doses <- subj |>
+    dplyr::mutate(
+      time      = 0,
+      evid      = 1L,
+      cmt       = "central",
+      amt       = rate_ug_kg_h * WT * infusion_dur,
+      dur       = infusion_dur,
+      treatment = treatment_label,
+      rate_arm  = rate_ug_kg_h
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      evid      = 0L,
+      cmt       = "central",
+      amt       = NA_real_,
+      dur       = NA_real_,
+      treatment = treatment_label,
+      rate_arm  = rate_ug_kg_h
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 150L
+events <- dplyr::bind_rows(
+  make_cohort(n_per_arm, 0.5, "0.5 ug/kg/h", id_offset = 0L),
+  make_cohort(n_per_arm, 1.0, "1.0 ug/kg/h", id_offset = n_per_arm),
+  make_cohort(n_per_arm, 1.8, "1.8 ug/kg/h", id_offset = 2L * n_per_arm)
+)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+First, we verify the deterministic typical-value predictions against every
+closed-form and derived parameter reported in Greenberg et al. (2017):
+
+- Typical infant (`WT = 4.0 kg`, `PAGE = 44 weeks`, Table 4 footnote):
+  weight-normalized `CL = 1.434 L/h/kg` (`5.734 L/h`; Table 4 footnote prints
+  `1.43 L/h`, omitting `/kg`), `V = 1.514 L/kg` (`6.057 L`; paper reports
+  `1.5 L/kg`), and steady-state concentration `Css = 0.698 ng/mL` at `1.0 ug/kg/h`
+  (observed median in Results: `0.68 ng/mL`).
+- PMA maturation rate at median PMA (44 weeks): `(45 / 44)^1.94 - 1 = 4.46%`
+  increase in CL per 1-week increase in PMA (Results reports `4.5%`).
+- Developmental CL range across the study PMA and weight span (33-61 weeks,
+  2-6 kg): Abstract and Discussion report `0.87-2.65 L/kg/h` and `V = 1.5 L/kg`.
+
+```{r simulate-typical}
+mod_typ <- mod |> rxode2::zeroRe()
+
+typ_grid <- tibble::tibble(
+  id   = seq_len(6L),
+  label = c(
+    "Preterm (33 wk, 2.0 kg)",
+    "Term newborn (40 wk, 3.4 kg)",
+    "Typical infant (44 wk, 4.0 kg)",
+    "Typical + 1 wk (45 wk, 4.0 kg)",
+    "3-month infant (52 wk, 5.2 kg)",
+    "Older infant (61 wk, 6.0 kg)"
+  ),
+  WT   = c(2.0, 3.4, 4.0, 4.0, 5.2, 6.0),
+  PAGE = c(33, 40, 44, 45, 52, 61)
+)
+
+typ_doses <- typ_grid |>
+  dplyr::mutate(
+    time = 0,
+    evid = 1L,
+    cmt  = "central",
+    amt  = 1.0 * WT * infusion_dur,
+    dur  = infusion_dur
+  )
+
+typ_obs <- typ_grid |>
+  tidyr::crossing(time = obs_times) |>
+  dplyr::mutate(
+    evid = 0L,
+    cmt  = "central",
+    amt  = NA_real_,
+    dur  = NA_real_
+  )
+
+typ_events <- dplyr::bind_rows(typ_doses, typ_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = typ_events,
+  keep = c("label", "WT", "PAGE"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Verify ODE steady-state concentration against exact 1-cmt closed form at t = 8 h
+typ_summary <- sim_typ |>
+  dplyr::filter(time == infusion_dur) |>
+  dplyr::mutate(
+    cl_l_h     = cl,
+    cl_l_h_kg  = cl / WT,
+    v_l        = vc,
+    v_l_kg     = vc / WT,
+    thalf_h    = log(2) * vc / cl,
+    css_exact  = (1.0 * WT / cl) * (1 - exp(-(cl / vc) * infusion_dur)),
+    rel_err    = abs(Cc / css_exact - 1)
+  ) |>
+  dplyr::select(label, PAGE, WT, cl_l_h, cl_l_h_kg, v_l_kg, thalf_h, Cc, rel_err)
+
+# Deterministic ODE vs closed-form identity (measured ~1e-10 under rtol=1e-10)
+stopifnot(max(typ_summary$rel_err) < 1e-7)
+
+# Verify published typical-patient values (Table 4 footnote and Results)
+typ_row <- typ_summary |> dplyr::filter(PAGE == 44, WT == 4.0)
+typ_p1  <- typ_summary |> dplyr::filter(PAGE == 45, WT == 4.0)
+stopifnot(abs(typ_row$cl_l_h_kg - 1.43) / 1.43 < 0.01)
+stopifnot(abs(typ_row$v_l_kg - 1.50) / 1.50 < 0.02)
+pma_wk_pct <- (typ_p1$cl_l_h_kg / typ_row$cl_l_h_kg - 1) * 100
+stopifnot(abs(pma_wk_pct - 4.5) < 0.1)
+
+typ_summary |>
+  dplyr::select(label, PAGE, WT, cl_l_h, cl_l_h_kg, v_l_kg, thalf_h, Cc) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 3))) |>
+  dplyr::rename(
+    "Profile"          = label,
+    "PMA (wk)"         = PAGE,
+    "WT (kg)"          = WT,
+    "CL (L/h)"         = cl_l_h,
+    "CL (L/h/kg)"      = cl_l_h_kg,
+    "V (L/kg)"         = v_l_kg,
+    "t1/2 (h)"         = thalf_h,
+    "Css at 1 ug/kg/h (ng/mL)" = Cc
+  ) |>
+  knitr::kable(
+    caption = "Typical-value PK parameters across the study PMA and weight range during a 1.0 ug/kg/h IV infusion."
+  )
+```
+
+Now we simulate the stochastic 3-arm virtual infant cohort (`N = 150` per arm)
+with between-subject variability on clearance (`etalcl ~ 0.11618`, 35.1% CV)
+and combined residual variability (`propSd = 0.19`, `addSd = 0.11 ng/mL` in
+`sim` output column `sim`; noise-free individual predictions in `Cc`).
+
+```{r simulate-stochastic}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "rate_arm", "WT", "PAGE"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(all(!is.na(sim$Cc)))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE)))
+```
+
+# Replicate published figures
+
+## Figure 3B: Visual predictive check across infusion rates
+
+Figure 3B of Greenberg et al. (2017) presents the visual predictive check of
+dexmedetomidine plasma concentrations (5th, 50th, and 95th prediction
+percentiles) versus time after dose. Because the study enrolled infants on
+individualized clinical infusion rates (median 1.0 ug/kg/h, range 0.1-2.5
+ug/kg/h; median maximum 1.8 ug/kg/h), the figure below shows the model-predicted
+5th-95th percentile ribbons and median trajectories across three representative
+continuous IV infusion rates (`0.5`, `1.0`, and `1.8 ug/kg/h`), together with
+the observed study median concentration (`0.68 ng/mL`) and observed range
+(`0.07-2.44 ng/mL`) reported in Results.
+
+```{r figure-3b}
+# Replicates Figure 3B of Greenberg et al. (2017): predicted 5th, 50th, and 95th
+# percentiles of plasma dexmedetomidine concentration across representative IV
+# infusion regimens from Table 1.
+vpc_df <- sim |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("0.5 ug/kg/h", "1.0 ug/kg/h", "1.8 ug/kg/h")),
+    # Residual-error-inclusive simulated observations floored at 0 for display
+    y_obs_sim = pmax(sim, 0)
+  ) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    Y05 = stats::quantile(y_obs_sim, 0.05, na.rm = TRUE),
+    Y95 = stats::quantile(y_obs_sim, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(vpc_df, ggplot2::aes(x = time, y = Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Y05, ymax = Y95), fill = "grey80", alpha = 0.5) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), fill = "#2c7fb8", alpha = 0.35) +
+  ggplot2::geom_line(color = "#08519c", linewidth = 0.9) +
+  ggplot2::geom_hline(yintercept = 0.68, linetype = "dashed", color = "#d95f02") +
+  ggplot2::geom_vline(xintercept = infusion_dur, linetype = "dotted", color = "grey40") +
+  ggplot2::facet_wrap(~treatment, nrow = 1) +
+  ggplot2::labs(
+    x = "Time since start of 8-hour IV infusion (h)",
+    y = "Plasma dexmedetomidine (ng/mL)",
+    title = "Figure 3B analog: Predicted dexmedetomidine concentration percentiles",
+    subtitle = "Blue band: 5th-95th IPRED (IIV); grey band: 5th-95th with residual error; dashed line: published median (0.68 ng/mL)",
+    caption = "Replicates Figure 3B prediction structure of Greenberg et al. (2017) across Table 1 infusion rates."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Developmental maturation of clearance with postmenstrual age
+
+Greenberg et al. (2017) demonstrated that after allometric body-weight scaling,
+postmenstrual age was the primary predictor of clearance (`CL` increasing by
+4.5% per week at the 44-week median PMA, spanning 0.87-2.65 L/kg/h across PMA
+33-61 weeks and body weight 2-6 kg). The figure below shows individual simulated
+weight-normalized clearance (`CL / WT`) versus `PAGE` (PMA) for the `1.0 ug/kg/h`
+cohort alongside the deterministic typical-value maturation curve.
+
+```{r figure-maturation}
+ind_cl <- sim |>
+  dplyr::filter(treatment == "1.0 ug/kg/h", time == infusion_dur) |>
+  dplyr::mutate(cl_kg = cl / WT)
+
+pma_seq <- seq(33, 61, by = 0.5)
+wt_seq <- stats::approx(
+  x = c(33, 36, 40, 44, 48, 52, 56, 61),
+  y = c(2.0, 2.6, 3.4, 4.1, 4.7, 5.2, 5.6, 6.0),
+  xout = pma_seq,
+  rule = 2
+)$y
+curve_df <- tibble::tibble(
+  PAGE  = pma_seq,
+  cl_kg = 48.2 * (wt_seq / 70)^0.75 * (pma_seq / 43.6)^1.94 / wt_seq
+)
+
+ggplot2::ggplot(ind_cl, ggplot2::aes(x = PAGE, y = cl_kg)) +
+  ggplot2::geom_point(alpha = 0.45, color = "#2c7fb8") +
+  ggplot2::geom_line(data = curve_df, color = "#08519c", linewidth = 1.1) +
+  ggplot2::geom_hline(yintercept = c(0.87, 2.65), linetype = "dashed", color = "grey45") +
+  ggplot2::labs(
+    x = "Postmenstrual age, PAGE (weeks)",
+    y = "Weight-normalized clearance (L/h/kg)",
+    title = "Developmental maturation of dexmedetomidine clearance in infants",
+    subtitle = "Points: simulated individual infants (IIV 35.1% CV); solid line: typical curve; dashed lines: published range (0.87-2.65 L/h/kg)",
+    caption = "Illustrates the PMA maturation relationship reported in Greenberg et al. (2017) Results and Table 4."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+We run non-compartmental analysis via `PKNCA` on the three-arm virtual infant
+cohort (`Cc ~ time | treatment + id`, IV infusion duration `dur = 8 h`, units
+`ng/mL`, `h`, and `ug`). Following best practice for numeric ODE integration,
+tiny solver-noise values in the far post-peak tail are floored and trimmed
+below `1e-6 * max(Cc)` per subject while keeping the `time = 0` row intact.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment) for PKNCA
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, dur, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  route    = "intravascular",
+  duration = "dur",
+  doseu    = "ug"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE,
+  cl.obs     = TRUE,
+  vss.iv.obs = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+
+# Join subject WT (1:1 by id) to compute weight-normalized CL (L/h/kg) and Vss (L/kg)
+subj_wt <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, treatment, WT, PAGE)
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::left_join(subj_wt, by = c("id", "treatment"))
+
+# Summarize per-treatment NCA metrics (median and 5th-95th percentile)
+nca_summary <- nca_tbl |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life", "cl.obs", "vss.iv.obs")) |>
+  dplyr::mutate(
+    # Note: ug / (ng/mL * h) = L/h; divide by WT (kg) for weight-normalized CL and Vss
+    val_display = dplyr::case_when(
+      PPTESTCD %in% c("cl.obs", "vss.iv.obs") ~ PPORRES / WT,
+      TRUE ~ PPORRES
+    ),
+    param_key = dplyr::case_when(
+      PPTESTCD == "cl.obs"     ~ "cl_kg",
+      PPTESTCD == "vss.iv.obs" ~ "vss_kg",
+      TRUE                     ~ PPTESTCD
+    )
+  ) |>
+  dplyr::group_by(treatment, param_key) |>
+  dplyr::summarise(
+    summary_str = sprintf(
+      "%.2f (%.2f-%.2f)",
+      stats::median(val_display, na.rm = TRUE),
+      stats::quantile(val_display, 0.05, na.rm = TRUE),
+      stats::quantile(val_display, 0.95, na.rm = TRUE)
+    ),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = param_key, values_from = summary_str) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("0.5 ug/kg/h", "1.0 ug/kg/h", "1.8 ug/kg/h"))
+  ) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life, cl_kg, vss_kg)
+
+nca_summary |>
+  dplyr::rename(
+    "Infusion regimen"          = treatment,
+    "Cmax / Css (ng/mL)"        = cmax,
+    "Tmax (h)"                  = tmax,
+    "AUC0-inf (ng*h/mL)"        = aucinf.obs,
+    "t1/2 (h)"                  = half.life,
+    "CL (L/h/kg)"               = cl_kg,
+    "Vss (L/kg)"                = vss_kg
+  ) |>
+  knitr::kable(
+    caption = "PKNCA summary across virtual infant infusion regimens (median and 5th-95th percentiles, N = 150 per arm)."
+  )
+```
+
+## Comparison against published values
+
+Greenberg et al. (2017) did not report a standalone non-compartmental analysis
+table (plasma samples were sparse, median 4 per infant, during clinical
+continuous infusions and supplemental boluses). However, the paper reports
+several key exposure and PK summary metrics that can be compared directly
+against our PKNCA results for the median clinical infusion arm (`1.0 ug/kg/h`,
+which matches Table 1's median IV infusion rate of 1.0 ug/kg/h):
+
+- Weight-normalized clearance: published median individual Bayesian CL = `1.51
+  L/h/kg` (range 0.69-2.64 L/h/kg, Results; typical-patient CL = `1.43 L/h/kg`,
+  Table 4 footnote).
+- Weight-normalized volume of distribution: published population `V = 1.5 L/kg`
+  (Abstract, Results, Discussion).
+- Plasma concentration at the median infusion rate (`1.0 ug/kg/h`): published
+  overall median observed concentration = `0.68 ng/mL` (range 0.07-2.44 ng/mL,
+  Results).
+
+```{r nca_compare}
+# Weight-normalized CL (L/h/kg) and Vss (L/kg), plus Cmax/Css (ng/mL) for the
+# 1.0 ug/kg/h median clinical infusion arm
+sim_cmp <- nca_tbl |>
+  dplyr::filter(
+    treatment == "1.0 ug/kg/h",
+    PPTESTCD %in% c("cmax", "cl.obs", "vss.iv.obs")
+  ) |>
+  dplyr::mutate(
+    PPORRES = dplyr::case_when(
+      PPTESTCD %in% c("cl.obs", "vss.iv.obs") ~ PPORRES / WT,
+      TRUE ~ PPORRES
+    )
+  ) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES)
+
+published <- tibble::tibble(
+  treatment  = "1.0 ug/kg/h",
+  cmax       = 0.68,
+  cl.obs     = 1.51,
+  vss.iv.obs = 1.50
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = sim_cmp,
+  reference     = published,
+  by            = "treatment",
+  units         = c(cmax = "ng/mL", cl.obs = "L/h/kg", vss.iv.obs = "L/kg"),
+  tolerance_pct = 20
+)
+
+# Assert simulated cohort medians stay within 20% of published values across
+# thread counts (virtual cohort median CL ~1.4-1.6 L/h/kg, Vss ~1.51 L/kg,
+# Css ~0.63-0.73 ng/mL; 20% tolerance gives comfortable MC headroom while
+# still catching mis-scaled units or exponents).
+med_check <- sim_cmp |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(med = stats::median(PPORRES, na.rm = TRUE), .groups = "drop")
+get_med <- function(code) {
+  v <- med_check$med[med_check$PPTESTCD == code]
+  stopifnot(length(v) == 1L)
+  v
+}
+stopifnot(abs(get_med("cmax")       / 0.68 - 1) < 0.20)
+stopifnot(abs(get_med("cl.obs")     / 1.51 - 1) < 0.20)
+stopifnot(abs(get_med("vss.iv.obs") / 1.50 - 1) < 0.10)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated PKNCA (1.0 ug/kg/h virtual infant cohort) vs. published Greenberg et al. (2017) summary metrics. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+All three simulated summary metrics agree closely with the published values
+(well within 20%), confirming accurate transcription of the structural model,
+allometric scaling, PMA maturation exponent, unit conversions, and IIV
+magnitude. Note that `CL/F` in the standard PKNCA label corresponds to IV
+clearance (`CL`, since `F = 1`) normalized to body weight (`L/h/kg`).
+
+# Assumptions and deviations
+
+- **Table 4 footnote unit typo (`1.43 L/h` vs `1.43 L/h/kg`):** The Table 4
+  footnote of Greenberg et al. (2017) states *"The mean value for CL in a
+  typical patient (PMA: 44 weeks; body weight: 4000 g) in this study was 1.43
+  L/h."* Evaluating the Table 4 equation directly for `WT = 4.0 kg` and `PMA =
+  44 weeks` gives `CL = 48.2 * (4/70)^0.75 * (44/43.6)^1.94 = 5.734 L/h`, which
+  divided by `4.0 kg` equals `1.434 L/h/kg`. The footnote value is therefore
+  weight-normalized clearance (`1.43 L/h/kg`), consistent with the Results
+  text's individual Bayesian median of `1.51 L/h/kg` (range 0.69-2.64 L/h/kg)
+  and the Abstract/Discussion range of `0.87-2.65 L/kg/h`. No parameter values
+  are affected.
+- **Postmenstrual age units (`PAGE` in weeks):** The canonical `PAGE` covariate
+  defaults to months in the library register, but Greenberg et al. (2017)
+  parameterized `(PMA / 43.6)^1.94` in weeks. As documented in
+  `covariateData$PAGE`, this model expects `PAGE` in weeks directly.
+- **IIV variance conversion:** Table 4 reports clearance IIV as `35.1% CV`
+  without explicitly stating whether the authors used the exact log-normal
+  formula (`omega^2 = log(1 + CV^2) = 0.11618`) or the small-variance
+  approximation (`CV^2 = 0.12320`). Following library convention for log-normal
+  ETAs, `etalcl ~ 0.11618` is encoded using the exact log-normal relation; the
+  difference between the two forms is small (SD 0.341 vs 0.351).
+- **Volume IIV omitted:** Consistent with Results and Table 4 ("The
+  inter-individual variability estimate of V could not be estimated due to the
+  limited number of subjects and majority of samples representing PK during
+  continuous infusion administration"), no random effect is placed on `lvc`.
+- **Excluded covariates (`covariatesDataExcluded`):** Postnatal age (`PNA`),
+  serum creatinine (`CREAT`), recent cardiac surgery with cardiopulmonary
+  bypass within 48 hours (`CPB_POST`, source `CARDSURG`), and sex (`SEXF`,
+  source `MALE`) were screened in Table 3 and excluded from the final model
+  (cardiac surgery met forward-addition criteria with delta-OFV = -5.1 but was
+  dropped on backward elimination at the delta-OFV > 6.6 threshold). They are
+  recorded in `covariatesDataExcluded` for provenance.
+- **Virtual cohort assumptions:** Individual clinical dosing histories (varying
+  infusion rates plus supplemental boluses) and exact joint `(WT, PMA)` pairs
+  from the 20 enrolled infants were not published. The virtual cohort uses
+  correlated `(WT, PAGE)` draws matching the Table 1 medians and ranges under
+  standardized 8-hour continuous IV infusions followed by 8-hour washout so
+  PKNCA can evaluate both steady-state exposure and terminal elimination cleanly.
+- **Supplements and errata check:** No supplementary files are associated with
+  PMC5561462 (`pmc-prop-has-supplement = no`), and checks of Crossref and
+  PubMed on 2026-12-25 found no errata, corrigenda, or correction notices for
+  `doi:10.1002/jcph.904` (PMID `28444697`).
