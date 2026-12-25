@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Li 2012 DPDFT organotin antitumor complex rat IV PK ([doi:10.1155/2012/210682](https://doi.org/10.1155/2012/210682)) -- preclinical Wistar rats.
+- Add Langer 2012 leishmaniasis infection-dynamics QSP model ([doi:10.1186/1752-0509-6-1](https://doi.org/10.1186/1752-0509-6-1)) -- untreated *Leishmania amazonensis* progression in BALB/c mice (power-law parasite / lymphocyte / IgG1 / IgG2a model; therapy represented as parameter changes).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
