@@ -1,0 +1,726 @@
+---
+title: "Zanubrutinib (FDA 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Zanubrutinib (FDA 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2023_zanubrutinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2023_zanubrutinib"))$description`
+* Regulatory review: [FDA NDA 213217-S007 Multi-disciplinary Review and Evaluation (PDF)](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2024/213217Orig1s007.pdf)
+* Related prior model: `modellib("Ou_2021_zanubrutinib")` ([doi:10.1111/cts.12948](https://doi.org/10.1111/cts.12948))
+
+Zanubrutinib (BRUKINSA) is an oral, irreversible, second-generation Bruton's
+tyrosine kinase (BTK) inhibitor. This model was **fitted by the sponsor
+(Applicant, BeiGene USA LLC)** in NONMEM v7.4.3 (FOCEI) for supplemental NDA
+213217-S007 (approved January 19, 2023 for adult patients with chronic
+lymphocytic leukemia or small lymphocytic lymphoma, CLL/SLL) and reviewed and
+accepted by the FDA Office of Clinical Pharmacology (Section 17.3 / 8.17.1,
+pp. 284-292).
+
+Compared with the sponsor's earlier 9-study, 632-subject population PK model
+packaged as `Ou_2021_zanubrutinib`, this updated analysis adds Phase 3 CLL/SLL
+studies BGB-3111-304 (SEQUOIA, n = 389) and BGB-3111-305 (ALPINE, n = 271),
+expanding the dataset to 1,291 subjects and 6,500 plasma concentrations across
+11 studies. The structural model remains a two-compartment model with
+sequential zero-order input of duration `D1` into the depot followed by
+first-order absorption (`ka`) and first-order elimination. Health status
+(healthy volunteer vs patient) and baseline ALT remain covariates on apparent
+clearance (`CL/F`), while baseline age newly enters as a statistically
+significant power covariate on both `CL/F` and apparent central volume
+(`Vc/F`). Inter-occasion variability (IOV) is retained on `CL/F` and `Vc/F`
+(IOV on `D1`, present in `Ou_2021_zanubrutinib`, is not in this updated model),
+and residual error switches at 5 hours after the previous dose (`TFDS`).
+
+Section 8.17.1.4 of the same review (pp. 292-299) summarizes the Applicant's
+exposure-response analyses for efficacy (PFS and ORR in Studies 304 and 305)
+and safety (AEs of interest in 660 patients). No exposure-response relationship
+was identified for any efficacy or safety endpoint, and the review reports only
+Kaplan-Meier curves, exposure boxplots, and logistic regression p-values (no
+fitted regression coefficients), so no exposure-response model is extracted.
+
+```{r load-model}
+mod <- readModelDb("FDA_2023_zanubrutinib")
+ui <- rxode2::rxode(mod)
+ui
+
+# Confirm the explicit ODE system (with dur(depot) <- d1) is being solved
+# rather than an analytic linear-compartment shortcut.
+stopifnot(is.null(ui$linCmt) || isFALSE(ui$linCmt))
+```
+
+# Population
+
+The final population PK dataset comprised 6,500 zanubrutinib plasma
+concentrations from 1,291 subjects across 11 clinical studies (Tables 111-113,
+pp. 284-288): six Phase 1 studies (BGB-3111-103, 104, 105, 106, 1002, and
+AU-003), two Phase 2 studies (205 and 206), and three Phase 3 studies (302,
+304, and 305). The cohort included 90 healthy volunteers (7.0%) and 1,201
+patients with B-cell malignancies (93.0%): 795 CLL/SLL (61.6%), 195
+Waldenstrom's macroglobulinemia (15.1%), 70 mantle cell lymphoma (5.4%), and
+141 other B-cell malignancies (10.9%).
+
+Across all 1,291 subjects, median baseline age was 67.0 years (mean 65.1, SD
+12.5, range 19.0-90.0), median body weight was 74.8 kg (mean 76.5, SD 16.9,
+range 36.0-149), 419 subjects (32.5%) were female, and race was 74.7% White
+(n = 964), 18.4% Asian (n = 237), 2.3% Black (n = 30), 1.9% Other (n = 25),
+and 2.7% Missing (n = 35). Median baseline ALT was 16.9 IU/L (mean 19.9, SD
+14.1, range 4.00-197), median AST was 21.0 IU/L (5.00-190), median total
+bilirubin was 9.00 umol/L (2.00-54.0), and median creatinine clearance was
+77.9 mL/min (13.5-241). Concomitant PPI and H2RA use were recorded in 10.5%
+(135/1291) and 3.1% (40/1291) of subjects, respectively. The approved clinical
+dosage is 160 mg twice daily or 320 mg once daily orally (Section 6, p. 42).
+
+The same metadata is available programmatically via
+`rxode2::rxode(readModelDb("FDA_2023_zanubrutinib"))$population`.
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/FDA_2023_zanubrutinib.R`. The
+table below collects every equation and parameter in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | CL/F = 155 L/h (patient, 19.5% RSE) | Table 114, p. 290 (`exp(theta1 + theta10)`); p. 288 equation (`4.57 + 0.478`) |
+| `e_dis_healthy_cl` | log(96.4 / 155) = -0.475 | Table 114, p. 290 (`exp(theta1)` = 96.4 L/h for HV vs 155 L/h for patient); p. 288 equation (`+0.478 * (PAT = Patient)`) |
+| `e_alt_cl` | -0.123 (1.34% RSE) | Table 114, p. 290 (`theta11`); p. 288 equation (`-0.123 * ln(ALT / 17)`) |
+| `e_age_cl` | -0.463 (0.302% RSE) | Table 114, p. 290 (`theta12`); p. 288 equation (`-0.463 * ln(Age / 67)`) |
+| `lvc` | Vc/F = 73.6 L (0.819% RSE) | Table 114, p. 290 (`exp(theta2)`); p. 288 equation (`4.30`) |
+| `e_age_vc` | -0.788 (0.0482% RSE) | Table 114, p. 290 (`theta13`); p. 288 equation (`-0.788 * ln(Age / 67)`) |
+| `lq` | Q/F = 15.5 L/h (2.67% RSE) | Table 114, p. 290 (`exp(theta3)`) |
+| `lvp` | Vp/F = 472 L (9.48% RSE) | Table 114, p. 290 (`exp(theta4)`) |
+| `lka` | ka = 0.477 1/h (1.59% RSE) | Table 114, p. 290 (`exp(theta5)`) |
+| `ld1` | D1 = 1.26 h (1.32% RSE) | Table 114, p. 290 (`exp(theta6)`) |
+| `etalcl`, `etalvc` | 0.370^2 = 0.1369, 0.551^2 = 0.3036 | Table 114, p. 290 (IIV CL/F 37.0%, Vc/F 55.1%) |
+| `etalcl`-`etalvc` covariance | 0.147 (31.7% RSE) | Table 114, p. 290 (`omega^2 Covariance (CL/F, Vc/F)`) |
+| `etalq`, `etalvp`, `etald1` | 1.23^2 = 1.5129, 0.700^2 = 0.49, 0.552^2 = 0.3047 | Table 114, p. 290 (IIV Q/F 123%, Vp/F 70.0%, D1 55.2%) |
+| `etaiov_cl_1`, `etaiov_cl_2` | 0.337^2 = 0.1136 (SAME) | Table 114, p. 290 (IOV CL/F 33.7%) |
+| `etaiov_vc_1`, `etaiov_vc_2` | 0.617^2 = 0.3807 (SAME) | Table 114, p. 290 (IOV Vc/F 61.7%) |
+| `addSd_Cc_early` | 72.4 ng/mL (0.659% RSE) | Table 114, p. 290 (`theta9`, additive residual error for TFDS < 5 h) |
+| `addSd_Cc_late` | 0.730 ng/mL (2.33% RSE) | Table 114, p. 290 (`theta7`, additive residual error for TFDS >= 5 h) |
+| `propSd_Cc_late` | 0.456 (0.664% RSE) | Table 114, p. 290 (`theta8`, proportional residual error 45.6%) |
+| Two-compartment model, sequential 0-order then 1st-order absorption | n/a | Section 8.17.1.2 & 8.17.1.3, pp. 284, 288 |
+| Covariate equations for CL/F and Vc/F | n/a | Section 8.17.1.3 Results equations, p. 288 |
+| IOV occasion cutoff (< 7 days vs >= 7 days) and TFDS = 5 h error switch | n/a | Inherited from sponsor's prior zanubrutinib model (`Ou_2021_zanubrutinib`); review p. 284 notes structure unchanged |
+
+# Typical-value checks against Table 115 and Figure 17
+
+Table 115 (p. 291) reports the typical `CL/F` and `Vc/F` across covariate
+extremes (10th and 90th percentiles), and Figure 17 (p. 292) reports the
+deterministic steady-state exposure (`AUCss`, `Cmax,ss`, and `Cmin,ss`) after
+160 mg BID for 10 days (20 doses) for the typical patient (ALT = 17 U/L, Age =
+67 years) and the relative percent change for each retained covariate. Because
+`Cmax,ss` and `Cmin,ss` depend on `D1`, `ka`, `Vc/F`, `Q/F`, and `Vp/F` as well
+as `CL/F`, reproducing all three metrics tests the entire structural and
+covariate model.
+
+```{r typical-sim}
+TAU <- 12
+N_DOSES <- 20
+SS_START <- (N_DOSES - 1) * TAU  # time of the 20th dose (day 10)
+
+# Dose records carry rate = -2 so that dur(depot) <- d1 is honoured.
+ss_events <- function(scen, rate = -2, fine = 0.01) {
+  doses <- expand.grid(id = scen$id, time = (seq_len(N_DOSES) - 1) * TAU)
+  doses$amt <- 160
+  doses$evid <- 1L
+  doses$rate <- rate
+  obs <- expand.grid(id = scen$id, time = seq(SS_START, SS_START + TAU, by = fine))
+  obs$amt <- NA_real_
+  obs$evid <- 0L
+  obs$rate <- NA_real_
+  ev <- bind_rows(doses, obs)
+  ev$cmt <- ifelse(ev$evid == 1L, "depot", "central")
+  ev <- merge(ev, scen, by = "id")
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+
+scenarios <- tibble::tribble(
+  ~scenario,                     ~DIS_HEALTHY, ~ALT, ~AGE,
+  "Patient, 67 yr, ALT 17 U/L",             0,   17,   67,
+  "Healthy volunteer",                      1,   17,   67,
+  "Age 49 yr (10th pct)",                   0,   17,   49,
+  "Age 79 yr (90th pct)",                   0,   17,   79,
+  "ALT 9 U/L (10th pct)",                   0,    9,   67,
+  "ALT 33 U/L (90th pct)",                  0,   33,   67
+) |>
+  mutate(id = row_number(), OCC = 2)
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = ss_events(scenarios),
+  keep = "scenario",
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+) |>
+  filter(!is.na(Cc), time >= SS_START) |>
+  mutate(scenario = as.character(scenario))
+```
+
+## Steady-state mass balance and Table 115 check
+
+For a linear PK model, the steady-state AUC over one dosing interval must equal
+`Dose / (CL/F)`. Both `CL/F` and `Vc/F` across covariate levels are also
+checked against Table 115 (p. 291).
+
+```{r mass-balance}
+mb <- sim_typ |>
+  group_by(scenario) |>
+  summarise(
+    cl = first(cl),
+    vc = first(vc),
+    auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    cmax = max(Cc),
+    cmin = min(Cc),
+    .groups = "drop"
+  ) |>
+  mutate(auc_closed = 160 * 1000 / cl, rel_err = auc / auc_closed - 1)
+
+knitr::kable(
+  mb |>
+    select(scenario, cl, vc, auc_closed, auc, rel_err) |>
+    dplyr::rename(
+      "Scenario" = scenario,
+      "CL/F (L/h)" = cl,
+      "Vc/F (L)" = vc,
+      "Dose/(CL/F) (ng*h/mL)" = auc_closed,
+      "Solved AUC0-tau (ng*h/mL)" = auc,
+      "Relative error" = rel_err
+    ),
+  digits = c(0, 2, 2, 1, 1, 7),
+  caption = "Steady-state mass balance and Table 115 typical parameter checks."
+)
+
+# Check mass balance (trapezoid + approach to steady state after 20 doses;
+# realised ~1e-4 for the slower-clearing HV scenario with terminal t1/2 ~28 h).
+stopifnot(max(abs(mb$rel_err)) < 5e-3)
+
+# Verify Table 115 typical CL/F and Vc/F values (all match to within 0.6%).
+t115_cl <- c(
+  "Patient, 67 yr, ALT 17 U/L" = 155,
+  "Healthy volunteer" = 96.4,
+  "Age 49 yr (10th pct)" = 180,
+  "Age 79 yr (90th pct)" = 144,
+  "ALT 9 U/L (10th pct)" = 168,
+  "ALT 33 U/L (90th pct)" = 143
+)
+cl_check <- mb$cl[match(names(t115_cl), mb$scenario)]
+stopifnot(max(abs(cl_check / t115_cl - 1)) < 0.01)
+
+t115_vc <- c(
+  "Patient, 67 yr, ALT 17 U/L" = 73.6,
+  "Age 49 yr (10th pct)" = 94.2,
+  "Age 79 yr (90th pct)" = 64.7
+)
+vc_check <- mb$vc[match(names(t115_vc), mb$scenario)]
+stopifnot(max(abs(vc_check / t115_vc - 1)) < 0.01)
+```
+
+## Figure 17: covariate sensitivity on steady-state exposure
+
+Figure 17 (p. 292) prints the typical-patient base exposures (`AUCss = 1030
+ng*h/mL`, `Cmax,ss = 286 ng/mL`, `Cmin,ss = 9.73 ng/mL`) and the percent change
+for health status, age (49 and 79 years), and ALT (9 and 33 U/L).
+
+```{r figure-17-table}
+base <- mb |> filter(scenario == "Patient, 67 yr, ALT 17 U/L")
+
+published_fig17 <- tibble::tribble(
+  ~scenario,                ~metric,   ~published_pct,
+  "Healthy volunteer",      "AUCss",            61.2,
+  "Age 49 yr (10th pct)",   "AUCss",           -13.5,
+  "Age 79 yr (90th pct)",   "AUCss",             7.93,
+  "ALT 9 U/L (10th pct)",   "AUCss",            -7.51,
+  "ALT 33 U/L (90th pct)",  "AUCss",             8.48,
+  "Healthy volunteer",      "Cmax,ss",          41.2,
+  "Age 49 yr (10th pct)",   "Cmax,ss",         -14.6,
+  "Age 79 yr (90th pct)",   "Cmax,ss",           8.57,
+  "ALT 9 U/L (10th pct)",   "Cmax,ss",          -5.81,
+  "ALT 33 U/L (90th pct)",  "Cmax,ss",           6.40,
+  "Healthy volunteer",      "Cmin,ss",         131.0,
+  "Age 49 yr (10th pct)",   "Cmin,ss",         -20.3,
+  "Age 79 yr (90th pct)",   "Cmin,ss",          13.0,
+  "ALT 9 U/L (10th pct)",   "Cmin,ss",         -12.6,
+  "ALT 33 U/L (90th pct)",  "Cmin,ss",          15.2
+)
+
+fig17 <- mb |>
+  transmute(
+    scenario,
+    AUCss = 100 * (auc / base$auc - 1),
+    `Cmax,ss` = 100 * (cmax / base$cmax - 1),
+    `Cmin,ss` = 100 * (cmin / base$cmin - 1)
+  ) |>
+  pivot_longer(c(AUCss, `Cmax,ss`, `Cmin,ss`),
+               names_to = "metric", values_to = "model_pct") |>
+  inner_join(published_fig17, by = c("scenario", "metric")) |>
+  mutate(abs_diff = abs(model_pct - published_pct))
+
+stopifnot(nrow(fig17) == nrow(published_fig17))
+
+knitr::kable(
+  fig17 |>
+    dplyr::rename(
+      "Scenario" = scenario,
+      "Metric" = metric,
+      "Model (% change)" = model_pct,
+      "Published (% change)" = published_pct,
+      "|difference| (percentage points)" = abs_diff
+    ),
+  digits = 2,
+  caption = "Percent change in steady-state exposure vs typical patient: model vs Figure 17 of FDA NDA 213217-S007 (p. 292)."
+)
+
+stopifnot(
+  # Base patient: 1032 vs 1030 (0.2%), 286.1 vs 286 (0.04%), 9.76 vs 9.73 (0.3%).
+  # Small residual reflects 3-sig-fig rounding of CL/F = 155 vs 155.47 L/h.
+  abs(base$auc / 1030 - 1) < 0.01,
+  abs(base$cmax / 286 - 1) < 0.01,
+  abs(base$cmin / 9.73 - 1) < 0.01,
+  # Covariate percent changes: largest gap is HV Cmin,ss (~1.3 pp from rounding
+  # 155 vs 155.47 L/h on a +131% shift); all others are within 0.5 pp.
+  max(fig17$abs_diff[fig17$metric != "Cmin,ss"]) < 1.0,
+  max(fig17$abs_diff) < 2.0
+)
+```
+
+```{r figure-17, fig.height = 4.5}
+# Replicates Figure 17 of FDA NDA 213217-S007 (covariate sensitivity bars;
+# the population 5th-95th percentile range is compared in the cohort section).
+bars <- mb |>
+  transmute(scenario, AUCss = auc, `Cmax,ss` = cmax, `Cmin,ss` = cmin) |>
+  pivot_longer(-scenario, names_to = "metric", values_to = "value") |>
+  left_join(
+    base |> transmute(AUCss = auc, `Cmax,ss` = cmax, `Cmin,ss` = cmin) |>
+      pivot_longer(everything(), names_to = "metric", values_to = "base"),
+    by = "metric"
+  ) |>
+  mutate(
+    covariate = case_when(
+      scenario == "Healthy volunteer" ~ "PAT",
+      grepl("^Age", scenario) ~ "AGE",
+      grepl("^ALT", scenario) ~ "ALT",
+      TRUE ~ NA_character_
+    ),
+    covariate = factor(covariate, levels = c("ALT", "AGE", "PAT")),
+    metric = factor(metric, levels = c("AUCss", "Cmax,ss", "Cmin,ss"))
+  ) |>
+  filter(!is.na(covariate))
+
+ggplot(bars, aes(y = covariate)) +
+  geom_segment(aes(x = base, xend = value, yend = covariate),
+               linewidth = 7, colour = "steelblue") +
+  geom_vline(aes(xintercept = base)) +
+  geom_text(aes(x = value, label = sub(" \\(.*\\)", "", scenario)),
+            vjust = -1.3, size = 2.7) +
+  facet_wrap(~metric, scales = "free_x") +
+  labs(
+    x = "Steady-state exposure (AUCss ng*h/mL; Cmax,ss & Cmin,ss ng/mL)",
+    y = NULL,
+    title = "Figure 17 -- covariate effect on steady-state exposure (160 mg BID)",
+    caption = "Replicates Figure 17 of FDA NDA 213217-S007 (p. 292). Vertical line: typical patient (67 yr, ALT 17 U/L)."
+  ) +
+  theme_bw()
+```
+
+## The zero-order input is load-bearing
+
+As a control, the typical patient is re-solved with bolus dosing into the depot
+(`rate = 0`, ignoring `dur(depot)`). Omitting `dur(depot)` leaves `AUCss`
+unchanged but raises `Cmax,ss` well above the 286 ng/mL target, confirming that
+the sequential zero-order / first-order absorption structure is active and
+tested by the Figure 17 gate.
+
+```{r bolus-control}
+bolus <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = ss_events(scenarios[1, ], rate = 0),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+) |>
+  filter(!is.na(Cc), time >= SS_START)
+bolus_cmax <- max(bolus$Cc)
+bolus_cmax
+
+stopifnot(
+  abs(bolus_cmax / 286 - 1) > 0.02,
+  abs(base$cmax / 286 - 1) < abs(bolus_cmax / 286 - 1)
+)
+```
+
+# Virtual cohort
+
+Original subject-level data are not publicly available. The virtual cohort
+simulates two arms of 200 adult patients with B-cell malignancies (`DIS_HEALTHY
+= 0`) receiving the two approved dosing regimens (160 mg BID and 320 mg QD) for
+10 days. Baseline `AGE` is drawn from a truncated normal distribution centered
+on the Table 112 median (67.0 years, SD 10.5, bounded to 19-90 years), and
+baseline `ALT` is drawn from a truncated log-normal distribution matching the
+Table 112 median (16.9 IU/L) and mean (19.9 IU/L), bounded to 4-197 IU/L.
+Records before day 7 carry `OCC = 1` and records from day 7 onward carry `OCC =
+2`, matching the sponsor's two-occasion IOV structure.
+
+```{r cohort}
+# set.seed() fixes the R covariate draws; rxode2's eta and residual streams are
+# thread-partitioned, so every assertion on cohort statistics uses thread-safe
+# bounds on robust centres.
+set.seed(20230119)
+rxode2::rxSetSeed(20230119)
+
+N_PER_ARM <- 200
+alt_sdlog <- sqrt(2 * log(19.9 / 16.9))
+
+arms <- tibble::tribble(
+  ~treatment,   ~dose, ~tau, ~id_offset,
+  "160 mg BID",   160,   12,         0L,
+  "320 mg QD",    320,   24,      1000L
+)
+
+make_arm <- function(arm_row, n) {
+  tibble(
+    id = arm_row$id_offset + seq_len(n),
+    treatment = arm_row$treatment,
+    dose = arm_row$dose,
+    tau = arm_row$tau,
+    AGE = pmin(pmax(rnorm(n, mean = 67.0, sd = 10.5), 19.0), 90.0),
+    ALT = pmin(pmax(rlnorm(n, meanlog = log(16.9), sdlog = alt_sdlog), 4.0), 197.0),
+    DIS_HEALTHY = 0
+  )
+}
+
+cohort <- bind_rows(
+  make_arm(arms[1, ], N_PER_ARM),
+  make_arm(arms[2, ], N_PER_ARM)
+)
+
+SS_DAY_START <- 216  # start of day 10 steady-state interval (occasion 2)
+
+cohort_events <- function(cohort) {
+  per_id <- lapply(split(cohort, cohort$id), function(s) {
+    dose_t <- seq(0, SS_DAY_START, by = s$tau)
+    obs_t <- sort(unique(c(
+      seq(0, s$tau, by = 0.25),
+      SS_DAY_START + seq(0, s$tau, by = 0.25)
+    )))
+    bind_rows(
+      tibble(id = s$id, time = dose_t, evid = 1L, amt = s$dose, rate = -2,
+             cmt = "depot"),
+      tibble(id = s$id, time = obs_t, evid = 0L, amt = NA_real_,
+             rate = NA_real_, cmt = "central")
+    )
+  })
+  ev <- bind_rows(per_id) |>
+    left_join(cohort |> select(id, treatment, AGE, ALT, DIS_HEALTHY), by = "id") |>
+    mutate(OCC = ifelse(time < 7 * 24, 1, 2)) |>
+    arrange(id, time, desc(evid))
+  as.data.frame(ev)
+}
+
+events <- cohort_events(cohort)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = "treatment",
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+) |>
+  filter(!is.na(Cc)) |>
+  mutate(
+    treatment = as.character(treatment),
+    interval = ifelse(time >= SS_DAY_START, "Steady state (day 10)", "First dose")
+  )
+
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+```
+
+## Steady-state concentration-time profile by approved regimen
+
+The review does not print a concentration-time VPC figure (only GOF plots in
+Figure 16 and steady-state exposure summaries in Figure 17). The plot below
+shows the simulated 5th, 50th, and 95th percentiles of individual predicted
+concentrations (`Cc`) at steady state (day 10) for the two approved regimens,
+160 mg BID and 320 mg QD.
+
+```{r ss-profile}
+vpc <- sim |>
+  filter(interval == "Steady state (day 10)") |>
+  mutate(tad = round(time - SS_DAY_START, 2)) |>
+  group_by(treatment, tad) |>
+  summarise(
+    lo = quantile(Cc, 0.05),
+    med = median(Cc),
+    hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(tad, med)) +
+  geom_ribbon(aes(ymin = pmax(lo, 0.5), ymax = hi), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "navy", linewidth = 0.8) +
+  scale_y_log10(limits = c(0.5, 2e3)) +
+  facet_wrap(~treatment, scales = "free_x") +
+  labs(
+    x = "Time after previous dose (h)",
+    y = "Zanubrutinib concentration (ng/mL)",
+    title = "Simulated steady-state concentration-time profiles (day 10)",
+    caption = "Median and 5th-95th percentiles of Cc across 200 virtual patients per regimen."
+  ) +
+  theme_bw()
+```
+
+## Residual-error structure verification
+
+Table 114 specifies a time-dependent residual error switched at `TFDS = 5 h`:
+additive only (`SD = 72.4 ng/mL`) for `TFDS < 5 h` and combined additive
+(`SD = 0.730 ng/mL`) plus proportional (`45.6%`) for `TFDS >= 5 h`.
+Standardizing the simulated observation residuals (`sim - Cc`) by the stratum
+SD recovers a standard deviation near 1 in both strata.
+
+```{r residual-check}
+res <- sim |>
+  left_join(arms |> select(treatment, tau), by = "treatment") |>
+  mutate(tfds = ifelse(interval == "First dose", time, time - SS_DAY_START)) |>
+  filter(tfds > 0, !(interval == "First dose" & tfds >= tau)) |>
+  mutate(
+    stratum = ifelse(tfds >= 5, "TFDS >= 5 h", "TFDS < 5 h"),
+    sd_expected = ifelse(tfds >= 5, sqrt(0.730^2 + (0.456 * Cc)^2), 72.4),
+    z = (sim - Cc) / sd_expected
+  )
+
+res_tab <- res |>
+  group_by(stratum) |>
+  summarise(n = n(), sd_z = sd(z), .groups = "drop")
+
+knitr::kable(
+  res_tab |> dplyr::rename(
+    "Stratum" = stratum,
+    "n" = n,
+    "SD of standardised residual" = sd_z
+  ),
+  digits = 3,
+  caption = "Standardised residuals by time-after-dose stratum; each should have SD near 1."
+)
+
+stopifnot(all(abs(res_tab$sd_z - 1) < 0.1))
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed on the steady-state (day 10) dosing
+interval of each arm with the time axis shifted so the interval begins at
+`time = 0` (which carries the simulated steady-state trough concentration).
+
+```{r pknca}
+conc_ss <- sim |>
+  filter(interval == "Steady state (day 10)") |>
+  transmute(id, treatment, time = time - SS_DAY_START, Cc = pmax(Cc, 0))
+dose_ss <- cohort |> transmute(id, treatment, time = 0, amt = dose)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(as.data.frame(conc_ss), Cc ~ time | treatment + id,
+                   concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(as.data.frame(dose_ss), amt ~ time | treatment + id,
+                   doseu = "mg"),
+  intervals = data.frame(
+    start = 0,
+    end = c(12, 24),
+    cmax = TRUE,
+    tmax = TRUE,
+    auclast = TRUE,
+    cmin = TRUE
+  ) |> mutate(treatment = c("160 mg BID", "320 mg QD"))
+))
+```
+
+## Comparison against published exposures
+
+Figure 17 (p. 292) prints typical-patient steady-state exposures for 160 mg BID
+(`AUCss = 1030 ng*h/mL`, `Cmax,ss = 286 ng/mL`, `Cmin,ss = 9.73 ng/mL`). For a
+linear model, total daily AUC at 320 mg QD equals `2 * 1030 = 2060 ng*h/mL`.
+Because clearance is log-normal, the virtual cohort median AUC matches the
+typical value, whereas cohort median `Cmax,ss` sits slightly below the typical
+`Cmax,ss` due to the nonlinear impact of large IIV (55.1%) and IOV (61.7%) on
+`Vc/F`. The deterministic typical values (`1032`, `286.1`, `9.76`) are already
+verified to within 0.3% in the Figure 17 check above; here cohort median AUC is
+gated across both regimens.
+
+```{r nca-compare}
+sim_med <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "auclast", "cmin"), !is.na(PPORRES)) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(PPORRES = median(PPORRES), .groups = "drop")
+
+published <- tibble::tribble(
+  ~treatment,   ~cmax, ~auclast, ~cmin,
+  "160 mg BID",   286,     1030,  9.73,
+  "320 mg QD",     NA,     2060,    NA
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_med,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL", cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated cohort median vs typical-patient steady-state exposures from",
+    "Figure 17 of FDA NDA 213217-S007 (p. 292). The 320 mg QD AUC0-24 reference",
+    "is 2 x 1030 = 2060 ng\\*h/mL by linearity. \\* marks a difference > 20%."
+  )
+)
+
+auc_med <- sim_med |> filter(PPTESTCD == "auclast")
+
+stopifnot(
+  # log(AUC) SD is ~0.50 (IIV 37.0% + IOV 33.7% on CL/F), so the SE of the
+  # median over 200 subjects is ~4.4%. A 18% gate is ~4 SE and remains
+  # sensitive to any mis-transcribed CL/F, dose, or unit conversion.
+  abs(auc_med$PPORRES[auc_med$treatment == "160 mg BID"] / 1030 - 1) < 0.18,
+  abs(auc_med$PPORRES[auc_med$treatment == "320 mg QD"] / 2060 - 1) < 0.18
+)
+```
+
+Figure 17 also displays the 5th-95th percentile range of steady-state exposure
+across the 1,291-subject analysis population (`AUCss`: 558-2,297 ng*h/mL;
+`Cmax,ss`: 159-591 ng/mL; `Cmin,ss`: 3.05-43.5 ng/mL). Because the review's
+bars are computed from individual post-hoc (empirical Bayes) parameters without
+IOV and include 7% healthy volunteers, whereas the simulated virtual cohort
+includes both IIV and IOV in patients only, the 5th-95th range below is shown
+for context and is not gated.
+
+```{r pop-range}
+pop_tab <- as.data.frame(nca_res$result) |>
+  filter(treatment == "160 mg BID", PPTESTCD %in% c("auclast", "cmax", "cmin")) |>
+  group_by(PPTESTCD) |>
+  summarise(
+    p05 = quantile(PPORRES, 0.05),
+    p95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(
+    Parameter = case_when(
+      PPTESTCD == "auclast" ~ "AUCss (ng*h/mL)",
+      PPTESTCD == "cmax" ~ "Cmax,ss (ng/mL)",
+      PPTESTCD == "cmin" ~ "Cmin,ss (ng/mL)"
+    ),
+    published_p05 = case_when(
+      PPTESTCD == "auclast" ~ 558,
+      PPTESTCD == "cmax" ~ 159,
+      PPTESTCD == "cmin" ~ 3.05
+    ),
+    published_p95 = case_when(
+      PPTESTCD == "auclast" ~ 2297,
+      PPTESTCD == "cmax" ~ 591,
+      PPTESTCD == "cmin" ~ 43.5
+    )
+  ) |>
+  select(Parameter, p05, p95, published_p05, published_p95) |>
+  dplyr::rename(
+    "Simulated 5th" = p05,
+    "Simulated 95th" = p95,
+    "Published 5th" = published_p05,
+    "Published 95th" = published_p95
+  )
+
+knitr::kable(
+  pop_tab,
+  digits = 2,
+  caption = "5th-95th percentile steady-state exposure for 160 mg BID: simulated patient cohort (IIV + IOV) vs Figure 17 post-hoc population range."
+)
+```
+
+# Assumptions and deviations
+
+* **Sponsor-fitted model reviewed by FDA.** The population PK model was
+  developed by the Applicant (BeiGene USA LLC) and reviewed by FDA Office of
+  Clinical Pharmacology (Section 8.17.1, pp. 284-292). It is a distinct updated
+  fit expanding `Ou_2021_zanubrutinib` from 9 studies (N = 632) to 11 studies
+  (N = 1,291) by incorporating Phase 3 CLL/SLL studies BGB-3111-304 and
+  BGB-3111-305, with baseline age newly retained on `CL/F` and `Vc/F` and IOV
+  on `D1` omitted.
+
+* **IIV and IOV variance scale.** Table 114 reports IIV and IOV as percent CV
+  alongside an explicit log-scale `Covariance (CL/F, Vc/F) = 0.147`. Variances
+  are encoded as `(CV/100)^2` to follow the sponsor's NONMEM reporting
+  convention established in the predecessor `Ou_2021_zanubrutinib` model (where
+  the exact log-normal formula `log(1 + CV^2)` produced an invalid correlation
+  > 1 with the printed covariance). Under `log(1 + CV^2)`, the (CL/F, Vc/F)
+  correlation here would be 0.797 instead of 0.721 and variances on Q/F, Vp/F,
+  and Vc/F IOV would be modestly smaller.
+
+* **Occasion definition and covariate interpolation.** The S007 review states
+  (p. 284) that the population PK model structure remained the same as previous
+  submissions but does not restate the occasion cutoff in prose. As in
+  `Ou_2021_zanubrutinib`, two occasions are encoded (`OCC = 1` for `< 7 days`
+  and `OCC = 2` for `>= 7 days` after first dose) with shared variance across
+  occasions (`SAME`), and simulations use `covsInterpolation = "locf"`.
+
+* **Health-status effect encoding.** The p. 288 equation parameterizes `CL/F`
+  with healthy volunteers as the intercept (`4.57`) and patients as `+0.478`
+  (`PAT = Patient`). To match the canonical `DIS_HEALTHY` indicator (1 =
+  healthy volunteer, 0 = patient) used in `Ou_2021_zanubrutinib`, the model
+  anchors `lcl = log(155)` for patients and applies `e_dis_healthy_cl =
+  log(96.4 / 155) = -0.475` for `DIS_HEALTHY = 1`. This reproduces both Table
+  114 typical values (155 and 96.4 L/h) exactly; the slight rounding difference
+  relative to `exp(0.478) = 1.613` accounts for the 0.4 percentage point
+  difference on healthy-volunteer `AUCss` (+60.8% vs +61.2% in Figure 17).
+
+* **Residual error parameterisation.** Following the sponsor's predecessor
+  model (`Ou_2021_zanubrutinib`), residual error is encoded as additive-only
+  for `TFDS < 5 h` (`addSd_Cc_early = 72.4 ng/mL`, Table 114 `theta9`) and
+  combined additive plus proportional for `TFDS >= 5 h` (`addSd_Cc_late = 0.730
+  ng/mL`, `propSd_Cc_late = 0.456`, Table 114 `theta7` and `theta8`). Notice
+  that the early additive SD increased substantially from 8.69 ng/mL in
+  `Ou_2021_zanubrutinib` to 72.4 ng/mL after incorporating sparse Phase 3
+  CLL/SLL samples.
+
+* **Elimination half-life.** The review text (p. 289) reports a geometric mean
+  elimination half-life of 2.52 hours (CV 47.6%) without stating the time
+  window used to calculate it. For the typical two-compartment parameters, the
+  model's alpha (distribution) half-life is 0.30 h and its beta (terminal)
+  half-life is 23.3 h; apparent single-dose log-linear half-life over a 4-12 h
+  clinical window is approximately 2-3 h. Because the exact calculation window
+  is unstated, the 2.52 h value is not used as a numeric gate.
+
+* **Source study-count typo.** Sections 8.17.1.2 and 8.17.1.3 text (p. 284)
+  inadvertently list Study 205 under both Phase 1 and Phase 2; Table 111
+  (pp. 284-286) and Tables 112-113 confirm 11 distinct studies (6 Phase 1, 2
+  Phase 2, 3 Phase 3).
+
+* **Exposure-response analyses not extracted.** Section 8.17.1.4 (pp. 292-299)
+  reports no statistically significant exposure-response relationships for PFS,
+  ORR, or safety endpoints and prints no logistic or Cox regression
+  coefficients.
+
+* **Corrections check.** No FDA errata or addenda revising the NDA 213217-S007
+  pharmacometric parameter tables were located on Drugs@FDA as of extraction.

@@ -11310,6 +11310,8 @@ navbar:
         href: articles/Krippendorff_2012_zalutumumab_cyno.html
       - text: "Zanamivir (Zuo 2020)"
         href: articles/Zuo_2020_zanamivir.html
+      - text: "Zanubrutinib (FDA 2023)"
+        href: articles/FDA_2023_zanubrutinib.html
       - text: "Zanubrutinib (Ou 2021)"
         href: articles/Ou_2021_zanubrutinib.html
       - text: "Zanubrutinib acalabrutinib ibrutinib qsp (Demin 2025)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2023_zanubrutinib
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
