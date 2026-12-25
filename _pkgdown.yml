@@ -11176,6 +11176,8 @@ navbar:
         href: articles/Lu_2015_vismodegib.html
       - text: "Vitacoxib cat (Wang 2020)"
         href: articles/Wang_2020_vitacoxib_cat.html
+      - text: "VitaminA betacarotene (Green 2016)"
+        href: articles/Green_2016_vitaminA_betacarotene.html
       - text: "Vixarelimab (Tang 2026)"
         href: articles/Tang_2026_vixarelimab.html
       - text: "VonicogAlfa (Bauer 2023)"
@@ -12565,6 +12567,7 @@ articles:
   - articles/Grasela_1985_phenobarbital
   - articles/Green_2003_enoxaparin
   - articles/Green_2005_enoxaparin
+  - articles/Green_2016_vitaminA_betacarotene
   - articles/Grevel_2019_sorafenib
   - articles/Grimm_2023
   - articles/Grimsley_1999_vancomycin

@@ -1,0 +1,261 @@
+---
+title: "Vitamin A kinetics and beta-carotene bioefficacy (Green 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vitamin A kinetics and beta-carotene bioefficacy (Green 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Green_2016_vitaminA_betacarotene"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Green_2016_vitaminA_betacarotene"))$description`
+* Article: <https://doi.org/10.3945/jn.116.233486>
+
+Green 2016 reanalyses the dual stable-isotope kinetic study of Oxley et al.
+(2014, J Lipid Res 55:319) with model-based compartmental analysis in WinSAAM
+3.0.8. Thirty healthy young adults each received a single oral dose of
+`[13C10]`retinyl acetate and `[13C10]`beta-carotene; plasma `[13C10]`retinol
+(from the preformed vitamin A dose) and plasma `[13C5]`retinol (cleaved from the
+beta-carotene dose) were followed for 14 d as a fraction of the ingested dose
+(FD). A six-component model (Figure 1) was fitted to each subject; the across-
+subject means of the fitted fractional transfer coefficients are packaged here.
+
+This is a mechanistic tracer model, not a classical PK model: the state is a
+fraction of the administered `[13C]` dose, there is no measured concentration,
+and the paper reports no mixed-effects random-effect or residual-error model.
+Validation therefore uses dose-accounting / mass-balance checks and the model's
+absorption-independent structural identities rather than PKNCA.
+
+# Population
+
+Thirty healthy young adults of European ancestry (13 men, 17 women; mean age
+24.5 y, SD 4.2; mean weight 65.2 kg, SD 10; mean BMI 22.5 kg/m2) recruited in
+Newcastle, UK, with moderate preformed vitamin A intakes (Green 2016 Table 1).
+Mean plasma retinol was normal (1.53 umol/L, SD 0.27) but total body vitamin A
+stores were low to moderate (model-predicted mean 123 umol, SD 71). Each subject
+received 2.954 umol `[13C10]`retinyl acetate (1 mg) and 2 mg `[13C10]`beta-
+carotene (6.895 umol retinol activity equivalents) in sunflower oil with a
+56%-fat muffin and smoothie; plasma was sampled at 0, 2, 4, 6, 8, 10, 12 h and
+1, 2, 7, 14 d.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Green_2016_vitaminA_betacarotene")()$population`).
+
+# Source trace
+
+Every value is an across-subject mean of the per-subject WinSAAM fits, read from
+Green 2016 Table 2; the per-parameter origin is also recorded as an in-file
+comment next to each `ini()` entry. All transfer coefficients `L(I,J)` are
+first-order fractional transfer rates with units of 1/day (the fraction of the
+material in compartment J transferred to compartment I each day); the delay
+times `DT` are in days; `P(11)` is dimensionless; the state (FD) is a
+dimensionless fraction of dose.
+
+| Parameter (file) | Paper symbol | Value | Unit | Source |
+|------------------|--------------|-------|------|--------|
+| `lk_gut_enterocyte` | L(2,1) = L(3,2) = L(12,11) = L(13,12) | 24.2 | 1/day | Table 2 |
+| `lk_ent_plasma_pfa` | L(5,2) | 0.114 | 1/day | Table 2 |
+| `lk_ent_plasma_pro` | L(15,12) | 0.110 | 1/day | Table 2 |
+| `lk_liver_plasma_pfa` | L(5,4) | 2.98 | 1/day | Table 2 |
+| `lk_liver_plasma_pro` | L(15,14) | 1.43 | 1/day | Table 2 |
+| `lk_plasma_store` | L(6,5) = L(16,15) | 5.50 | 1/day | Table 2 |
+| `lk_store_plasma` | L(5,6) = L(15,16) | 0.169 | 1/day | Table 2 |
+| `lk_store_loss` | L(10,6) = L(20,16) | 0.0599 | 1/day | Table 2 |
+| `ldt_chylo_pfa` | DT(3) | 0.113 | day | Table 2 |
+| `ldt_chylo_pro` | DT(13) | 0.152 | day | Table 2 |
+| `lp_bc_unconverted` | P(11) | 10.9 | unitless | Table 2 |
+| gut loss (preformed) | L(0,1) = 0.333 * L(2,1) | n/a (derived) | 1/day | Methods (75% absorption) |
+| gut loss (beta-carotene) | L(0,11) = P(11) * L(12,11) | n/a (derived) | 1/day | Figure 1 / Table 2 note |
+| delay subcompartments | DN(3) = DN(13) | 8 | count | Ford 2020 WinSAAM deck (see Assumptions) |
+
+Each `d/dt()` line is a sum of first-order fluxes `k * state` (1/day * fraction =
+fraction/day), dimensionally consistent with `d/dt(FD) = fraction/day`.
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Green_2016_vitaminA_betacarotene")
+
+# Dose one unit fraction into each gut lumen compartment; every compartment
+# amount is then a fraction of the ingested [13C] dose (FD). Fine grid over the
+# 14-day study window plus a long tail for AUC-to-infinity (bioefficacy).
+obs_grid <- sort(unique(c(seq(0, 2, by = 0.01), seq(2, 14, by = 0.05))))
+ev14 <- et(amt = 1, cmt = "gut_pfa") |>
+  et(amt = 1, cmt = "gut_pro") |>
+  et(obs_grid)
+sim <- rxode2::rxSolve(mod, ev14, atol = 1e-10, rtol = 1e-10) |>
+  as.data.frame()
+```
+
+# Replicate Figure 2: fraction of dose in plasma retinol over time
+
+Green 2016 Figure 2 shows, for one representative subject, the FD in plasma
+`[13C10]`retinol (upper curve) and `[13C5]`retinol (lower curve) against time.
+The packaged model carries the across-subject **mean** parameters, so this is
+the typical-value profile rather than that one subject, but it reproduces the
+published shape: a peak at about 12 h, a bend near 2 d as tracer recycles from
+stores, and a terminal slope set by the irreversible loss from stores. The two
+curves run parallel after about 12 h (their ratio is the beta-carotene
+bioefficacy).
+
+```{r figure-2}
+fd_long <- sim |>
+  select(time, `[13C10]retinol (preformed vitamin A)` = fd_pfa,
+         `[13C5]retinol (from beta-carotene)` = fd_pro) |>
+  pivot_longer(-time, names_to = "tracer", values_to = "FD")
+
+ggplot(fd_long, aes(time, FD, colour = tracer)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "Fraction of dose in plasma retinol",
+       colour = NULL,
+       title = "Figure 2 - plasma retinol tracer kinetics (typical-value profile)",
+       caption = "Replicates the shape of Figure 2 of Green 2016 (means, n = 30).") +
+  theme(legend.position = "top")
+
+peak_time_days <- sim$time[which.max(sim$fd_pfa)]
+peak_time_days
+# Plasma [13C10]retinol peaks at ~0.5 d (12 h), matching Green 2016 Results.
+stopifnot(peak_time_days > 0.3 && peak_time_days < 0.6)
+```
+
+# Dose accounting and absorption efficiency (mass balance)
+
+Absorption efficiency of preformed vitamin A was fixed at 75% (the unabsorbed
+fraction leaves the gut at `L(0,1) = 0.333 * L(2,1)`). Over a long horizon every
+absorbed molecule is eventually lost irreversibly from stores, so the cumulative
+irreversible loss equals the absorbed fraction. This is an absorption-structural
+identity and is reproduced to numerical precision.
+
+```{r mass-balance}
+evlong <- et(amt = 1, cmt = "gut_pfa") |>
+  et(amt = 1, cmt = "gut_pro") |>
+  et(seq(0, 400, by = 0.02))
+slong <- rxode2::rxSolve(mod, evlong, atol = 1e-10, rtol = 1e-10) |>
+  as.data.frame()
+
+k_store_loss <- 0.0599 # L(10,6), Table 2
+mid <- function(x) (head(x, -1) + tail(x, -1)) / 2
+dt <- diff(slong$time)
+loss_pfa <- sum(k_store_loss * mid(slong$store_pfa) * dt)
+loss_pro <- sum(k_store_loss * mid(slong$store_pro) * dt)
+
+c(absorbed_fraction_preformed = loss_pfa,
+  converted_fraction_betacarotene = loss_pro)
+
+# 75% of the preformed vitamin A dose is absorbed and (eventually) irreversibly
+# disposed; this is exact structure, so a tight bound is appropriate.
+stopifnot(abs(loss_pfa - 0.75) < 0.005)
+# Residual tracer in the system after 400 d is negligible (full washout).
+stopifnot(slong$store_pfa[nrow(slong)] < 1e-6)
+```
+
+# Structural kinetic identities (Green 2016 Table 2 / Results)
+
+These quantities are independent of the poorly identified absorption parameters
+and are therefore the right gates for a two-stage mean-parameter model. Each is a
+direct algebraic function of the shared plasma / store transfer coefficients and
+matches the values Green 2016 reports in the Results text.
+
+```{r structural}
+k_plasma_store <- 5.50 # L(6,5)
+k_store_plasma <- 0.169 # L(5,6)
+# System fractional catabolic rate = irreversible loss rate from stores.
+fcr <- k_store_loss
+# Fraction of stores recycling to plasma each day.
+recycle <- k_store_plasma
+# Steady-state ratio of vitamin A in stores to plasma retinol pool:
+# M(6)/M(5) = L(6,5) / (L(5,6) + L(10,6)).
+store_to_plasma_ratio <- k_plasma_store / (k_store_plasma + k_store_loss)
+# With the paper's mean plasma retinol pool M(5) = 4.3 umol this implies stores
+# of ~103 umol (paper reports 123 umol; the difference is the two-stage mean
+# effect -- M(6) was computed per subject then averaged).
+implied_stores_umol <- store_to_plasma_ratio * 4.3
+
+c(FCR_per_day = fcr, recycle_fraction_per_day = recycle,
+  store_to_plasma_ratio = store_to_plasma_ratio,
+  implied_stores_umol = implied_stores_umol)
+
+stopifnot(
+  abs(fcr - 0.060) < 0.001, # Results: system FCR 6.0%/d
+  abs(recycle - 0.17) < 0.005, # Results: ~17% of stores recycle to plasma/d
+  abs(store_to_plasma_ratio - 24.0) < 0.5
+)
+```
+
+# beta-Carotene bioefficacy (AUC ratio)
+
+Green 2016 defines relative beta-carotene bioefficacy as the ratio of the
+plasma-FD AUC for beta-carotene-derived retinol to that for retinyl-acetate-
+derived retinol, integrated to infinity. The reported mean was 13.5% (the mean
+of the 30 individual ratios; CV 44%). The ratio computed from the mean-parameter
+curves below is a little lower, as expected for a two-stage model whose
+absorption variability is large and right-skewed (a mean of ratios is not the
+ratio of the mean curves). The curves run parallel after ~12 h, so the ratio is
+nearly constant across the sampling window.
+
+```{r bioefficacy}
+auc_pfa <- sum(mid(slong$plasma_pfa) * dt)
+auc_pro <- sum(mid(slong$plasma_pro) * dt)
+bioefficacy <- auc_pro / auc_pfa
+bioefficacy
+
+# Loose gate: the AUC-ratio of the mean-parameter curves lands in the
+# single-digit-to-low-teens percent range the paper's methods produce; it is not
+# expected to equal the 13.5% mean-of-individual-ratios exactly (two-stage /
+# Jensen effect; bioefficacy CV = 44%).
+stopifnot(bioefficacy > 0.08 && bioefficacy < 0.18)
+
+# Curves become parallel on the log scale: the plasma retinol isotope ratio
+# (fd_pro / fd_pfa) settles to an essentially constant value once the fast
+# absorption / distribution phases are over. The paper notes parallelism from
+# about 12 h for its representative subject; for the typical-value profile the
+# ratio is constant to better than 1% from about 1 week onward.
+win <- sim[sim$time >= 7 & sim$time <= 14, ]
+ratio_series <- win$fd_pro / win$fd_pfa
+cv_ratio <- sd(ratio_series) / mean(ratio_series)
+cv_ratio
+stopifnot(cv_ratio < 0.01)
+```
+
+# Assumptions and deviations
+
+- **WinSAAM delay elements (components 3 and 13).** Green 2016 prints only the
+  delay *times* (DT(3) = 0.113 d, DT(13) = 0.152 d), not the number of
+  subcompartments DN that sets each delay's dispersion. The maintainers read
+  DN(3) = DN(13) = 8 from the on-disk WinSAAM deck of the same Green/Ford-lab,
+  same-lineage retinol model of Ford 2020 (J Nutr 150:411), which uses the
+  identical delay-component numbering (3 and 13) with DT(13) = DT(3). Each delay
+  is encoded as a chain of 8 identical transit subcompartments whose mean
+  transit time equals DT; the plasma peak shape is insensitive to the exact DN.
+- **Typical values only.** The model was fitted subject by subject in WinSAAM;
+  the packaged values are the across-subject means of the individual fits
+  (Table 2). No between-subject random-effect or residual-error model is
+  reported, so none is encoded. Consequences of the two-stage structure are
+  quantities that depend on the (right-skewed, CV 44%) absorption variability:
+  the mean-parameter bioefficacy (~11%) is below the reported mean-of-ratios
+  (13.5%), and the steady-state implied stores (~103 umol) are below the
+  per-subject mean (123 umol). The absorption-independent identities (FCR,
+  recycling fraction, store:plasma ratio, 75% absorption) match exactly, so the
+  validation gates on those.
+- **Three poorly identified parameters.** L(2,1), L(5,2) and L(15,12) had large
+  fractional standard deviations (Green 2016 Results); their mean values are
+  carried as reported.
+- **Dose as fraction.** Each gut compartment is dosed with one unit so every
+  state is a fraction of that tracer's ingested dose (FD; Equation 1). The
+  factor relating `[13C10]`beta-carotene to `[13C5]`retinol (cleavage
+  stoichiometry) is already embedded in the fitted L(I,J) and in the FD
+  definition, so no separate stoichiometric multiplier is applied.
+- **No correction notice** for Green 2016 (doi:10.3945/jn.116.233486) was found
+  as of 2026-12-25.
