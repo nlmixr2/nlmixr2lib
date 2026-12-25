@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Held 2019 dexamethasone and oscillatory cortisol suppression test ([doi:10.1007/s10928-018-09617-0](https://doi.org/10.1007/s10928-018-09617-0)) -- healthy Standardbred horses.
+- Add Balevic 2019 hydroxychloroquine ([doi:10.1007/s40262-018-0712-z](https://doi.org/10.1007/s40262-018-0712-z)) -- pregnant and postpartum women with rheumatic diseases.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

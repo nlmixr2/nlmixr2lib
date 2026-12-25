@@ -6204,6 +6204,8 @@ navbar:
         href: articles/Wimbish_2024_hydromorphone_dog.html
       - text: "Hydroxychloroquine (Alvarez 2022)"
         href: articles/Alvarez_2022_hydroxychloroquine.html
+      - text: "Hydroxychloroquine (Balevic 2019)"
+        href: articles/Balevic_2019_hydroxychloroquine.html
       - text: "Hydroxychloroquine (Carmichael 2003)"
         href: articles/Carmichael_2003_hydroxychloroquine.html
       - text: "Hydroxychloroquine (Rangwala 2014)"
@@ -15328,7 +15330,7 @@ articles:
   - articles/Baklouti_2026_amoxicillin
   - articles/BalaguerLluna_2026_inavolisib
   - articles/Balakirouchenane_2020_dabrafenib_trametinib
-  - articles/Balakrishnan_2025_omega3FattyAcids
+  - articles/Balevic_2019_hydroxychloroquine
   - articles/Balice_2022_daptomycin
   - articles/Balis_2025_busulfan
   - articles/Ballesta_2011_irinotecan_circadian
