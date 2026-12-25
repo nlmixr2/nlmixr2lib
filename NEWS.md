@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Belova 2017 GDNF striatal pharmacokinetics ([doi:10.1007/s11517-017-1650-x](https://doi.org/10.1007/s11517-017-1650-x)) -- preclinical two-compartment model in the rat striatum after convection-enhanced delivery.
+- Add Noh 2017 7-O-succinyl macrolactin A ([doi:10.4062/biomolther.2016.192](https://doi.org/10.4062/biomolther.2016.192)) -- healthy male ICR mice, Sprague-Dawley rats, and beagle dogs.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
