@@ -4,6 +4,8 @@
 
 - Add Muir 2026 lactated Ringer's solution volume kinetics ([doi:10.1111/evj.14534](https://doi.org/10.1111/evj.14534)) -- healthy, conscious adult mares.
 
+- Add Mould 2026 infliximab initial-clearance outcome models (mucosal healing, CRP normalisation, ADA, composite, time to first ADA) ([doi:10.3748/wjg.v32.i5.113505](https://doi.org/10.3748/wjg.v32.i5.113505)) -- biologic-naive adults with Crohn's disease.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
