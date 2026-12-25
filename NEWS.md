@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2006 modafinil pediatric population PK (sponsor's model reproduced in the FDA Pediatric Clinical Pharmacology Review of NDA 20-717, [review PDF](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020717s21_modafinil_Provigil-ClinPharmRev.pdf)) -- children and adolescents aged 6-17 years with ADHD, applied to pediatric narcolepsy.
+- Add FDA 2016 (NDA 21-606 pediatric review) paricalcitol population PK model ([FDA review PDF](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/29_21606%20paricalcitol%20clinpharm%20prea.pdf)) -- patients 10 to 16 years of age with CKD Stages 3 to 5.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
