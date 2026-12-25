@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Stein 2012 everolimus tumour-size dose-response ([doi:10.1186/1471-2407-12-311](https://doi.org/10.1186/1471-2407-12-311)) -- adults with metastatic renal cell carcinoma after VEGFR-TKI therapy (RECORD-1).
+- Add Coetzee 2012 meloxicam ([doi:10.1186/1746-6148-8-153](https://doi.org/10.1186/1746-6148-8-153)) -- weaned Holstein calves dehorned without local anaesthesia.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
