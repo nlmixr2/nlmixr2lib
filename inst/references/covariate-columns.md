@@ -36294,72 +36294,27 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Example models:** `Rantanen_2026_methylprednisolone.R` (log-additive effect on V, `exp(-0.884 * STUDY_2008_007413_76_GLENN)`, and the cohort's proportional residual error 0.140).)
 - **Notes:** Member of the auto-approved `STUDY_<id>` family. All four Helsinki trials pooled by Rantanen 2026 were registered under the single EudraCT number 2008-007413-76 (sponsor protocol code 'steroiditutkimus'), so the id is that number with the cohort label as the suffix; the three `STUDY_2008_007413_76_*` indicators are mutually exclusive. Each cohort is defined by its operation, but because each is also one trial, the fitted effects are cohort descriptors rather than procedure effects (Rantanen 2026 Discussion); do not reuse these indicators as procedure-type covariates.
 
-### ASSAY_LAB_INDIA (**canonical for the India (NIRT, Chennai) vs University of Cape Town bioanalytical laboratory indicator**)
-- **Description:** 1 = drug concentrations quantified at the National Institute for Research in Tuberculosis (NIRT) laboratory in Chennai, India; 0 = quantified at the University of Cape Town Division of Clinical Pharmacology laboratory. Per-sample indicator.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (University of Cape Town laboratory).
+### CELL_COUNT (**canonical for the number of cells seeded in an in-vitro assay**)
+- **Description:** Total number of cells seeded into an in-vitro culture vessel (well, insert, chamber). An experimental-design input held constant per run, used to scale a per-cell metabolic clearance, typically through a fractional-power term `cl = exp(lcl + e_cell_count_cl*log(CELL_COUNT))` that captures a non-proportional relationship between cell number and metabolic capacity.
+- **Units:** (count)
+- **Type:** continuous
+- **Scope:** general
+- **Reference category:** n/a -- enters a per-cell clearance as a log-power term, not as a centred deviation. Reference values observed: Park 2025 seeded 1e5, 2e5 and 5e5 HepaRG cells per insert.
 - **Source aliases:**
-  - `LAB == 2` -- the Galileya 2023 control streams (S1 Text) code `LAB` = 2 for the India laboratory; derive `ASSAY_LAB_INDIA = as.integer(LAB == 2)`.
-- **Example models:** `Galileya_2023_rifampicin.R` (the prediction is multiplied by `e_assay_lab_india_cc^ASSAY_LAB_INDIA`, 1.22-fold; Table 3 'Lab_Scaling'), `Galileya_2023_pyrazinamide.R` (same form, 1.34-fold).
-- **Notes:** Member of the `ASSAY_LAB_<site>` family founded by `ASSAY_LAB_INTERTEK`. A bioanalytical-site effect, not a patient property: simulations of new patients set it to 0. In Galileya 2023 the India-assayed samples are those of the SHINE India sites (about 5% of all samples); three participants were assayed in both laboratories to support the comparison (Methods).
+  - `Cell_Count` -- Park 2025 Supplementary data nlmixr2 code (`CL_meta = exp(lmeta + sf*log(Cell_Count) + eta.meta)`).
+- **Example models:** `Park_2025_diclofenac_invitro.R` (1e5/2e5/5e5 HepaRG cells per insert driving `cl`), `Park_2025_testosterone_invitro.R` (fixed 5e5 cells).
+- **Notes:** Seeded (baseline) cell count rather than a time-varying live-cell number; the distinction is recorded here rather than in a separate `CELLS_SEEDED` name (the register's own baseline-vs-time-varying convention, as for `SCORE_BCVA`, `SCORE_EASI`). Park 2025 found per-cell clearance was NOT proportional to cell number (1.56-fold higher at 2e5 and 2.81-fold at 5e5 versus 1e5), attributed to density-dependent proliferation, which the fractional power `e_cell_count_cl` (0.589-0.643) captures. The paired effect parameter follows the derived `e_<cov>_<param>` form (`e_cell_count_cl`) and is not itself a register entry.
 
-### MEAL_DELAY_30MIN (**canonical for dose-before-meal indicator: meal started ~0.5 h after the dose, relative to fasted dosing**)
-- **Description:** 1 = the oral dose was taken about 30 minutes before the subject started eating; 0 = fasted dosing, dosing after a meal (carried by `FED`), or a longer dose-to-meal interval that the source found equivalent to fasting. Encodes the **dose-to-meal interval** when the meal FOLLOWS the dose and the comparator is fasted dosing, so the drug arrives in an empty stomach that is then fed before absorption is complete.
-- **Units:** (binary)
-- **Type:** binary
+### MESH_COUNT (**canonical for the mesh count of an in-vitro porous insert**)
+- **Description:** Mesh count (threads per inch) of a porous-mesh culture insert, which sets the pore size and hence the rate at which a drug diffuses between the culture medium and the insert. An experimental-design input held constant per run, used to select per-mesh diffusion parameters; higher count means a denser mesh, smaller pore and slower diffusion.
+- **Units:** (count)
+- **Type:** categorical
 - **Scope:** specific
-- **Reference category:** 0 (fasted, or a dose-to-meal interval the source found equivalent to fasting). Document the per-protocol interval and the conditions carried at 0 in `covariateData[[MEAL_DELAY_30MIN]]$notes`.
+- **Reference category:** n/a -- selects a per-mesh set of Weibull diffusion parameters. Values observed: 125, 230, 508 and 686 mesh (Park 2025 Table 1; 508 is the metabolism-stage mesh, interpolated from the pore-size regression rather than directly fitted).
 - **Source aliases:**
-  - `FOOD` -- used in `Kitagawa_2021_camostat.R` (Kitagawa 2021 Data S2 four-level `FOOD`: 0 fasted, 1 after a meal -> `FED = 1`, 2 30 min before a meal -> `MEAL_DELAY_30MIN = 1`, 3 1 h before a meal -> both 0, its effects fixed to 1 in Table 2).
-- **Example models:** `Kitagawa_2021_camostat.R` (multiplies GBPA relative bioavailability by 0.527, one estimate shared with `FED`, and leaves ka unchanged; Kitagawa 2021 Table 2).
-- **Notes:** Member of the `MEAL_DELAY_<n>` family (meal AFTER the dose), the mirror of `MEAL_PREDOSE_<n>` (meal BEFORE the dose). Unlike `MEAL_DELAY_1H`, whose two levels are both fed (0.5 h vs >= 1 h), the reference level here is fasted dosing; the two indicators therefore cannot be combined in one model without redefining a reference. Mutually exclusive with `FED` when `FED` means a meal before the dose. Specific scope until a second paper contrasts the same dose-30-min-before-a-meal condition against fasting.
-
-### FORM_CRYSTALLOID_SALINE (**canonical for the 0.9% isotonic saline versus Ringer's crystalloid solution indicator**)
-- **Description:** 1 = 0.9% isotonic saline (NaCl) infused, 0 = buffered Ringer's crystalloid solution (Ringer's acetate or Ringer's lactate, which share identical volume kinetics). Subject-level (infusion-fixed) binary indicator, one value per infusion. The two Ringer's variants are pooled, a previous analysis having shown the acetate/lactate choice to have negligible influence on fluid kinetics. Captures the known difference in fluid handling between saline and balanced crystalloid (saline reduces the urinary output) within a volume-kinetic model.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (Ringer's acetate or Ringer's lactate).
-- **Source aliases:**
-  - `NacL11` -- Hahn 2024 Supplementary Material Section 7 (`dKedNacL11 = -1.2740473` on `k10`).
-  - `Rac_0_Rlack_1_NaCl_2` -- used in `Hahn_2025_ringers.R`; although the column name suggests a three-level coding (0 = Ringer's acetate, 1 = Ringer's lactate, 2 = saline), in the delivered Hahn 2025 dataset the 15 saline experiments carry value 1 and both Ringer's variants carry 0, and the Supplementary File 1 program code tests `(Rac_0_Rlack_1_NaCl_2 == 1)` for the saline effect. Derive the indicator as `FORM_CRYSTALLOID_SALINE = (Rac_0_Rlack_1_NaCl_2 == 1)` for this dataset.
-- **Example models:** `Hahn_2024_crystalloid_1000_2000mL.R` (founding example; exponential covariate on urinary elimination rate constant `kel * exp(-1.2740473 * FORM_CRYSTALLOID_SALINE)` adjusting the slower elimination of 0.9% saline relative to Ringer's solution), `Hahn_2025_ringers.R` (exponential effect on the urinary elimination rate constant `k10`, `e_saline_kel = -0.347`, so 0.9% saline reduces elimination to ~71% of the Ringer's value; 15 of 262 experiments used saline).
-- **Notes:** Well-formed member of the auto-approved `FORM_<drug>_<formulation>` family, with the infused crystalloid solution as the "drug" of a volume-kinetic model and the saline-vs-Ringer's choice as its formulation. Distinct from `CONMED_IV_FLUIDS` (a binary prophylactic-hydration co-medication indicator that carries no fluid identity) and from the volume canonicals `DOSE_CRYSTALLOID_ML`, `PFA` and `FLUID_IN_24H` (which carry amounts, not fluid type). Specific scope until a second volume-kinetic model ratifies the name.
-
-### TRT_ALECTINIB (**canonical for alectinib treatment-arm indicator**)
-- **Description:** Binary randomized treatment-arm indicator: 1 = alectinib arm (300 mg twice daily in J-ALEX, 600 mg twice daily in ALEX and ALESIA), 0 = crizotinib 250 mg twice daily comparator arm. A per-subject property of the randomization, independent of the alectinib dose actually taken.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (crizotinib 250 mg twice daily).
-- **Source aliases:**
-  - treatment arm (alectinib vs. crizotinib) -- Hsu 2021 Supplement 3 Table S3 rows 'Low alectinib exposure vs. crizotinib' and 'High alectinib exposure vs. crizotinib'.
-- **Example models:** `Hsu_2021_alectinib_pfs.R` (gates the exposure-category term: both coefficients are contrasts against crizotinib, so `CAV_ALECTINIB_M4_6WK` is ignored when `TRT_ALECTINIB = 0`).
-- **Notes:** Well-formed member of the `TRT_<INN>` family with the active = 1 orientation (same active-vs-comparator TKI pattern as `TRT_GEFITINIB`).
-
-### STUDY_PRT018 (**canonical for the PRT018 phase 2 edoxaban nonvalvular atrial fibrillation study indicator**)
-- **Description:** 1 = subject enrolled in the phase 2 dose-ranging safety trial PRT018 (Weitz et al. 2010, Thromb Haemost 104:633-641; edoxaban 30 or 60 mg QD or BID vs warfarin over 3 months in patients with nonvalvular atrial fibrillation); 0 = subject from another study in the pooled analysis (phase 1 healthy-volunteer studies or other phase 2 patient studies J03, J05, C-J225, C-J226). Subject-level (study-fixed) binary indicator.
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (non-PRT018 studies; paired with `DIS_HEALTHY` in `Song_2014_edoxaban.R` to separate the three residual-error strata).
-- **Source aliases:**
-  - `I2`, `patient study (018)` -- Song 2014 Methods (p. 911-912) and Table 2 footnote.
-- **Example models:** `Song_2014_edoxaban.R` (selects the PRT018 plasma edoxaban exponential residual SD `expSd_Cc_prt018`, 37.3% CV, vs 20.6% CV in healthy-volunteer studies and 33.9% CV in the remaining patient studies).
-- **Notes:** Member of the auto-approved `STUDY_<id>` family. Supplies the `prt018` study stratum level for `expSd_Cc_prt018`.
-
-### STUDY_TIMMINS2005 (**canonical for the Timmins 2005 metformin extended-release steady-state bioavailability study indicator**)
-- **Description:** 1 = subject belongs to study I of Turk 2023, the Timmins et al. 2005 steady-state bioavailability study of a once-daily metformin extended-release tablet (16 healthy volunteers, fed, ER 500-2000 mg once daily and IR 1000 mg twice daily); 0 = the Boehringer Ingelheim phase I studies II-V pooled in the same analysis. Subject-level (time-fixed).
-- **Units:** (binary)
-- **Type:** binary
-- **Scope:** specific
-- **Reference category:** 0 (phase I studies II-V).
-- **Source aliases:**
-  - `study I` / `bioequivalence study` -- Turk 2023 ESM Table 1 and ESM Table 7 (`D1_bioequivalence`, 'PRV ... bioequivalence study').
-- **Example models:** `Turk_2023_metformin.R` (selects the extended-release zero-order release duration, 5.12 h for study I versus 1.18 h fasted for the fixed-dose-combination studies IV and V, and the plasma proportional residual error, 30.1 versus 31.6 percent).
-- **Notes:** Well-formed member of the auto-approved `STUDY_<id>` family. The study has no protocol number in the source, so the id names the publication (Timmins P et al., Clin Pharmacokinet 2005), following `STUDY_BAUER2018RIF`. Its stratum level is `timmins2005` (`ld1_timmins2005`, `propSd_Cc_timmins2005`); the complementary studies use the pooled-phase level `phase1`, the paper's own label for them.
+  - `mesh` -- Park 2025 Table 1 column headers and Methods.
+- **Example models:** `Park_2025_rosiglitazone_invitro.R` (selects the fitted 125/230/686-mesh Weibull diffusion parameters of Table 1).
+- **Notes:** Categorical rather than continuous: although mesh count is numeric and correlates with pore size (`Pore size = 10^(-2.509*log10(Mesh) + 9.441)`, Table 1), the founding model consumes it as a lookup key for discrete fitted parameter sets, not as a continuous covariate. Distinct from the derived pore size itself, which is not carried as a column.
 
 ## Occasion / period (IOV)
 

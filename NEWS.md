@@ -2,11 +2,7 @@
 
 # development version
 
-- Add Li 2025 propofol two-compartment plasma and exhaled breath PK models across 6, 12, and 24 mg/kg bolus groups ([doi:10.3389/fvets.2025.1540413](https://doi.org/10.3389/fvets.2025.1540413)) -- mechanically ventilated male Sprague-Dawley rats.
-
-- `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
-
-- Add Lennox 2025 imetelstat concentration-QTc ([doi:10.1111/cts.70169](https://doi.org/10.1111/cts.70169)) -- adults with lower-risk myelodysplastic syndromes.
+- Add Park 2025 biomimetic in-vitro-in-vivo extrapolation models for diclofenac, testosterone and rosiglitazone ([doi:10.1016/j.csbj.2025.05.036](https://doi.org/10.1016/j.csbj.2025.05.036)) -- in vitro (HepaRG cells and a cell-free porous-mesh insert); registers the covariates `CELL_COUNT` and `MESH_COUNT` and the metabolite suffix `4ohdcf`.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
