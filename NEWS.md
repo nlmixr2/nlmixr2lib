@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Stocks 2025 COVID-19 vaccine humoral kinetics QSP models (asymptotic and single-cell variants) ([doi:10.1098/rsif.2024.0445](https://doi.org/10.1098/rsif.2024.0445)) -- SARS-CoV-2-uninfected adults in England vaccinated with BNT162b2 or ChAdOx1-S.
+- Add Li 2025 propofol two-compartment plasma and exhaled breath PK models across 6, 12, and 24 mg/kg bolus groups ([doi:10.3389/fvets.2025.1540413](https://doi.org/10.3389/fvets.2025.1540413)) -- mechanically ventilated male Sprague-Dawley rats.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
