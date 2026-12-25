@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Othman 2014 levodopa ([doi:10.1111/bcp.12324](https://doi.org/10.1111/bcp.12324)) -- advanced Parkinson's disease on levodopa-carbidopa intestinal gel jejunal infusion or oral levodopa-carbidopa tablets.
+- Add Parkinson 2013 MRK-560 amyloid accumulation and gamma-secretase inhibition ([doi:10.1002/prp2.12](https://doi.org/10.1002/prp2.12)) -- Tg2576 transgenic mice (preclinical semi-mechanistic amyloid-progression PK/PD).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
