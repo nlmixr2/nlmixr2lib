@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2020 ofatumumab population PK model (`FDA_2020_ofatumumab`, [BLA 125326 SUPPL-70](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2024/125326Orig1s070.pdf)) -- sponsor-fitted two-compartment QSS-TMDD model in adults with relapsing multiple sclerosis.
+- Add FDA 2015 BLA 125526 mepolizumab (Nucala) sponsor population PK models (`FDA_2015_mepolizumab_mea115588_iv`, `FDA_2015_mepolizumab_mea115588_sc`, `FDA_2015_mepolizumab_mea112997_iv`, `FDA_2015_mepolizumab_mea115575_sc`) from the FDA Clinical Pharmacology and Pharmacometrics Review (Reference ID 3787583, decision date 2015-11-04) -- adults and adolescents with severe eosinophilic asthma across Phase 2b/3 and Phase 3 studies MEA115588 (MENSA), MEA112997 (DREAM), and MEA115575 (SIRIUS).
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
