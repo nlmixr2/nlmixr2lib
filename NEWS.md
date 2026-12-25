@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Brussee 2019 midazolam and sildenafil (reference and extrapolation) ([doi:10.1208/s12248-019-0351-9](https://doi.org/10.1208/s12248-019-0351-9)) -- children aged 1-17 years undergoing surgery (midazolam) or with pulmonary arterial hypertension (sildenafil).
+- Add Jost 2019 cytarabine ([doi:10.1371/journal.pone.0204540](https://doi.org/10.1371/journal.pone.0204540)) -- adults with acute myeloid leukemia receiving consolidation cytarabine.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
