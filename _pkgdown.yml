@@ -6478,12 +6478,16 @@ navbar:
         href: articles/Eugene_2016a_metoprolol.html
       - text: "Metoprolol (Eugene 2016b)"
         href: articles/Eugene_2016b_metoprolol_gender_dose_equivalence.html
+      - text: "Metoprolol (FDA 2007)"
+        href: articles/FDA_2007_metoprolol.html
       - text: "Metoprolol captopril (Huang 2026)"
         href: articles/Huang_2026_coupled_pk_ddi.html
       - text: "Metoprolol enantiomers (Eugene 2016b)"
         href: articles/Eugene_2016b_metoprolol_gender_dose_equivalence.html
       - text: "Metoprolol rat pbpk (Kir 2025)"
         href: articles/Kir_2025_atenolol_metoprolol_malnutrition.html
+      - text: "Metoprolol sbp (FDA 2007)"
+        href: articles/FDA_2007_metoprolol.html
       - text: "Metronidazole (CohenWolkowiez 2012)"
         href: articles/CohenWolkowiez_2012_metronidazole.html
       - text: "Metronidazole (Randell 2024)"
@@ -12349,6 +12353,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2007_metoprolol
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
