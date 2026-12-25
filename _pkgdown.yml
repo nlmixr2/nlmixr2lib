@@ -2236,6 +2236,10 @@ navbar:
         href: articles/Duong_2025_clobetasolPropionate.html
       - text: "Clofarabine (Nijstad 2021)"
         href: articles/Nijstad_2021_clofarabine.html
+      - text: "Clofarabine reviewer (FDA 2004)"
+        href: articles/FDA_2004_clofarabine.html
+      - text: "Clofarabine sponsor (FDA 2004)"
+        href: articles/FDA_2004_clofarabine.html
       - text: "Clofazimine (Abdelwahab 2020)"
         href: articles/Abdelwahab_2020_clofazimine.html
       - text: "Clofazimine (Stemkens 2024)"
@@ -12349,6 +12353,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2004_clofarabine
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
