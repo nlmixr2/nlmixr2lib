@@ -433,6 +433,14 @@ The `l<base>` convention denotes a population mean estimated on the log scale (`
 - **Example models:** `Tiraboschi_2023_avalglucosidaseAlfa.R` (founding example).
 - **Notes:** Not an alias of `lq2` (bidirectional `central` <-> `peripheral2`), of `qp` (target inter-compartmental clearance), or of `lqbile` (one-way plasma-to-gut biliary transfer). Typically much smaller than the forward limb, so it governs the terminal phase: in the founding example Qpc = 0.0157 L/h against Q3 = 1.87 L/h. Pairs with `lq_p1_p2`; see that entry for the `_<from>_<to>` token pattern.
 
+### lq_c_p1, lq_p1_c (**canonical log-transformed asymmetric central-to-peripheral1 and peripheral1-to-central inter-compartmental clearances**)
+- **Type:** log-transformed-pk
+- **Role:** The two limbs of a `central` <-> `peripheral1` exchange whose forward and return clearances are estimated separately (volume / time): `lq_c_p1` carries drug from `central` into `peripheral1` (`q_c_p1 / vc * central`) and `lq_p1_c` returns it (`q_p1_c / vp * peripheral1`). With `q_c_p1 = q_p1_c` the pair reduces to the bidirectional `lq`; with unequal limbs the peripheral concentration equilibrates to `(q_c_p1 / q_p1_c) * Cc` rather than to `Cc`. Inside `model()` the bare names are `q_c_p1` and `q_p1_c`.
+- **Source aliases:**
+  - `k21` (central to peripheral) and `k12` (peripheral to central) -- Baston 2016 Equations 1 and 2 and Table 2, where both are in L/min and multiply concentrations (`V1 dc1/dt = -(k21 + ketot) c1 + k12 c2 + i`), so they are clearances despite the rate-constant symbols.
+- **Example models:** `Baston_2016_levodopa_stable1.R` (founding example; `lq_c_p1 = log(9.11)`, `lq_p1_c = log(10.0)` L/min) and its five sibling per-patient files.
+- **Notes:** Not `lq` (one symmetric clearance) and not a `lq` plus partition-coefficient form: the source estimates the two limbs as independent parameters, and Baston 2016 reports that forcing them equal fitted the plasma data poorly. Follows the `_<from>_<to>` token pattern of `lq_p1_p2` / `lq_p2_c` (`c` = `central`, `p1` = `peripheral1`).
+
 ### lfdepot (**canonical log-transformed depot fraction**)
 - **Type:** log-transformed-pk
 - **Role:** Log-scale parameter for the fraction of dose absorbed via the depot (e.g., parallel-absorption oral models with a fast/slow depot split).
@@ -1452,6 +1460,14 @@ The bare counterparts of the log-transformed parameters above. Used when the sou
 - **Example models:** `Tiraboschi_2023_avalglucosidaseAlfa.R` (founding example).
 - **Notes:** See `lq_p2_c`.
 
+### q_c_p1, q_p1_c (**canonical bare asymmetric central-to-peripheral1 and peripheral1-to-central inter-compartmental clearances**)
+- **Type:** bare-pk
+- **Role:** Bare counterparts of `lq_c_p1` / `lq_p1_c`: forward (`central` to `peripheral1`) and return (`peripheral1` to `central`) clearances of an asymmetric exchange (volume / time).
+- **Source aliases:**
+  - `k21`, `k12` -- Baston 2016 Table 2 (L/min).
+- **Example models:** `Baston_2016_levodopa_stable1.R` (founding example).
+- **Notes:** See `lq_c_p1`.
+
 ### q_bone_rbc, lq_bone_rbc (**canonical bare one-way bone-to-red-cell erythropoietic utilisation flow**)
 - **Type:** bare-pk
 - **Role:** One-way inter-compartmental clearance (volume / time) carrying a haematinic substrate out of the `bone` compartment and into the red-cell pool as it is incorporated into haemoglobin during erythropoiesis. It appears twice in a whole-body PBPK mass balance: as an extra loss term on `bone` (alongside the perfusion-limited efflux `q_bone / kp_bone`) and as the sole input to the red-cell pool. Because it is a flow rather than a rate constant, it multiplies a bone *concentration*, not a bone amount.
@@ -2325,6 +2341,14 @@ Parameters that don't fit the standard `ka` / `cl` / `vc` shape but recur across
   - `Emax` -- Chan 2021 Table 3 and Appendix Equations II, defined there as "the estimated maximum treatment effect (Intercept + maximum drug effect)", i.e. a level, not an increment.
 - **Example models:** `Chan_2021_pregabalin_lsr28.R` (`rmax_lsr28` = -0.924, common to children and adults, with population-specific intercepts 0.110 (adults) and -0.409 (children)).
 - **Notes:** Do not use `emax` here. Because the level is shared while the intercepts differ, the implied increment `int - rmax_lsr28` is 1.034 for adults and 0.515 for children; encoding the paper's value as an increment would give both populations the same drug effect, which is not the fitted model.
+
+### lrmax_dopaminergic_input (**canonical log-transformed maximal level of the basal-ganglia dopaminergic input**)
+- **Type:** paper-named-param
+- **Role:** Log of the level `Dmax` that the dopaminergic input `dopaminergic_input` (the tonic dopamine drive of a basal-ganglia network model, dimensionless) reaches at saturating effect-site levodopa. A member of the `lrmax_<output>` plateau-level family: the input rises from its basal value `e0` as `dopaminergic_input = e0 + (rmax_dopaminergic_input - e0) * Ce^hill / (ec50^hill + Ce^hill)`. Inside `model()` the bare name is `rmax_dopaminergic_input`.
+- **Source aliases:**
+  - `Dmax` -- Baston 2016 Table 3 and Equation 6.
+- **Example models:** `Baston_2016_levodopa_stable1.R` (founding example; `Dmax` = 0.50 against `D0` = 0.29) and its five sibling per-patient files.
+- **Notes:** Baston 2016 prints Equation 6 with `Dmax` as an increment added to `D0`, but every fitted tapping curve in its Figures 7 and 8 plateaus at the Figure 6 tapping frequency of `Dmax` itself, never of `D0 + Dmax`, and `Dmax > D0` in all six patients; the value is therefore a level, and encoding it as `lemax` would overshoot the plateau (for the founding patient, 179 instead of 168 taps/min).
 
 ### lrmin_alt, lrmin_ast, lrmin_egfr (**canonical log-transformed asymptotic plateau level of a declining PD output**)
 - **Type:** paper-named-param

@@ -5618,6 +5618,18 @@ navbar:
         href: articles/Suksai_2026_levodopa.html
       - text: "Levodopa carbidopa (Senek 2018)"
         href: articles/Senek_2018_levodopa_carbidopa.html
+      - text: "Levodopa stable1 (Baston 2016)"
+        href: articles/Baston_2016_levodopa.html
+      - text: "Levodopa stable2 (Baston 2016)"
+        href: articles/Baston_2016_levodopa.html
+      - text: "Levodopa stable3 (Baston 2016)"
+        href: articles/Baston_2016_levodopa.html
+      - text: "Levodopa wearingoff1 (Baston 2016)"
+        href: articles/Baston_2016_levodopa.html
+      - text: "Levodopa wearingoff2 (Baston 2016)"
+        href: articles/Baston_2016_levodopa.html
+      - text: "Levodopa wearingoff3 (Baston 2016)"
+        href: articles/Baston_2016_levodopa.html
       - text: "Levofloxacin (Bosnak 2026)"
         href: articles/Bosnak_2026_levofloxacin.html
       - text: "Levofloxacin (Carral 2023)"
@@ -11721,6 +11733,7 @@ articles:
   - articles/Bartels_2021_indacaterol_glycopyrronium_mometasone
   - articles/Bartko_2018_sutimlimab
   - articles/Bastida_2018_tocilizumab
+  - articles/Baston_2016_levodopa
   - articles/Bauer_2023_vonWillebrandFactor
   - articles/Bausch_2024_cefazolin
   - articles/Baverel_2015_tralokinumab
