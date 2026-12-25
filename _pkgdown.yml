@@ -506,6 +506,8 @@ navbar:
         href: articles/Hong_2006_amphotericinB_liposomal.html
       - text: "AmphotericinB liposomal (Stott 2022)"
         href: articles/Stott_2022_amphotericinB_liposomal.html
+      - text: "AmphotericinB liposomal (Wasmann 2020)"
+        href: articles/Wasmann_2020_amphotericinB_liposomal.html
       - text: "AmphotericinB liposomal calbicans (Beredaki 2024)"
         href: articles/Beredaki_2024_amphotericinB_liposomal.html
       - text: "AmphotericinB liposomal cauris24h (Beredaki 2024)"
@@ -14792,6 +14794,7 @@ articles:
   - articles/Wanika_2024_tki_nsclc_invitro
   - articles/Ward_2026_magnesium_pbpk
   - articles/Warren_2025_pde4_il13_atopic_dermatitis
+  - articles/Wasmann_2020_amphotericinB_liposomal
   - articles/Wassef_2026_cefazolin
   - articles/Waterhouse_2024_vedolizumab
   - articles/Watson_2010_liraglutide
