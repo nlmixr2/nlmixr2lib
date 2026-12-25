@@ -505,9 +505,9 @@ nca_tab <- as.data.frame(nca_res$result) |>
 th_lean <- exp(ui_lean$theta)
 alpha_lean <- rate_nom + th_lean[["lsynt"]]
 qa <- alpha_lean - th_lean[["lvmax"]] - th_lean[["lvmax2"]]
-qb <- alpha_lean * (th_lean[["lkm"]] + th_lean[["lkm2"]]) -
-  th_lean[["lvmax"]] * th_lean[["lkm2"]] - th_lean[["lvmax2"]] * th_lean[["lkm"]]
-qc <- alpha_lean * th_lean[["lkm"]] * th_lean[["lkm2"]]
+qb <- alpha_lean * (th_lean[["lkm"]] + th_lean[["lkm_pathway2"]]) -
+  th_lean[["lvmax"]] * th_lean[["lkm_pathway2"]] - th_lean[["lvmax2"]] * th_lean[["lkm"]]
+qc <- alpha_lean * th_lean[["lkm"]] * th_lean[["lkm_pathway2"]]
 css_lean <- (-qb - sqrt(qb^2 - 4 * qa * qc)) / (2 * qa)
 
 th_obese <- exp(ui_obese$theta)

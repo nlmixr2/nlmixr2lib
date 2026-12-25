@@ -160,7 +160,7 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     lvmax <- log(2.64); label("Maximal elimination rate, pathway 1 Vmax1 (umol/kg/h)") # Table 2: Vmax1 = 2.64 (RSE 12%)
     lkm <- fixed(log(0.235)); label("Michaelis constant, pathway 1 Km1 (umol/L)") # Table 2: Km1 = 0.235 (literature)
     lvmax2 <- fixed(log(425)); label("Maximal elimination rate, pathway 2 Vmax2 (umol/kg/h)") # Table 2: Vmax2 = 425 (literature)
-    lkm2 <- fixed(log(74.5)); label("Michaelis constant, pathway 2 Km2 (umol/L)") # Table 2: Km2 = 74.5 (literature)
+    lkm_pathway2 <- fixed(log(74.5)); label("Michaelis constant, pathway 2 Km2 (umol/L)") # Table 2: Km2 = 74.5 (literature)
     lvc <- fixed(log(0.393)); label("Plasma volume of distribution Vp (L/kg)") # Table 2: Vp = 0.393 (literature)
     lvp <- fixed(log(0.172)); label("Tissue volume of distribution Vt (L/kg)") # Table 2: Vt = 0.172 (literature)
     lq <- fixed(log(0.0511)); label("Inter-compartmental distribution Cld (L/kg/h)") # Table 2: Cld = 0.0511 (literature)
@@ -213,7 +213,7 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     vmax <- exp(lvmax + etalvmax)
     km <- exp(lkm)
     vmax2 <- exp(lvmax2)
-    km2 <- exp(lkm2)
+    km_pathway2 <- exp(lkm_pathway2)
     vc <- exp(lvc)
     vp <- exp(lvp)
     q <- exp(lq)
@@ -259,7 +259,7 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     d/dt(pump) <- -kpump * pump
     d/dt(depot) <- fpump * kpump * pump - ka * depot
     d/dt(central) <- ka * depot + synt -
-      vmax * Cc / (km + Cc) - vmax2 * Cc / (km2 + Cc) -
+      vmax * Cc / (km + Cc) - vmax2 * Cc / (km_pathway2 + Cc) -
       q * Cc + q * Ct
     d/dt(peripheral1) <- q * Cc - q * Ct
 
@@ -267,8 +267,8 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     # a*C^2 + b*C + c = 0 with alpha = Synt. Because a < 0 and c > 0 the
     # positive root is (-b - sqrt(b^2 - 4ac)) / (2a).
     aq <- synt - vmax - vmax2
-    bq <- synt * (km + km2) - vmax * km2 - vmax2 * km
-    cq <- synt * km * km2
+    bq <- synt * (km + km_pathway2) - vmax * km_pathway2 - vmax2 * km
+    cq <- synt * km * km_pathway2
     cp0 <- (-bq - sqrt(bq * bq - 4 * aq * cq)) / (2 * aq)
     central(0) <- cp0 * vc
     peripheral1(0) <- cp0 * vp

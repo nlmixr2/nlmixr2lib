@@ -7430,11 +7430,11 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 - **Source aliases:** none.
 - **Example models:** `McLaughlin_2026_axicabtagene_brexucabtagene.R`, `Park_2025_cd19_cart_sle_qsp.R`, `Singh_2020_idecabtageneVicleucel_mouse_pbpk.R`.
 
-### lkm2 (**canonical log-transformed second-pathway Michaelis-Menten constant**)
+### lkm_pathway2, lkm_sglt2 (**canonical log-transformed Michaelis-Menten constant of a named second elimination pathway or transporter**)
 - **Type:** paper-named-param
-- **Role:** Log-transformed second-pathway Michaelis-Menten constant.
-- **Source aliases:** none.
-- **Example models:** `Andersson_2017_nicotinicAcid_lean_rat.R`, `Lu_2014_sglt_qsp.R`.
+- **Role:** Log-transformed Michaelis constant of the pathway the name states, alongside that pathway's `lvmax`. The pathway is named rather than numbered: `lkm2` is ambiguous with the bare `km2` that the mass-action models take from a source reverse rate constant `k-2`.
+- **Source aliases:** `Km2` -- the table spelling in both models.
+- **Example models:** `Andersson_2017_nicotinicAcid_lean_rat.R` (`lkm_pathway2`, nicotinic acid elimination pathway 2), `Lu_2014_sglt_qsp.R` (`lkm_sglt2`, glucose reabsorption through SGLT2).
 
 ### lkoa (**canonical log-transformed hemodialyzer mass transfer-area coefficient**)
 - **Type:** paper-named-param

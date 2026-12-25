@@ -68,7 +68,7 @@ comments in `inst/modeldb/specificDrugs/Lu_2014_sglt_qsp.R`):
 | `lvmax2`             | `log(93.5)` mmol/h | Lu 2014 Table 2 calibrated (healthy) |
 | `e_t2dm_vmax2`       | `0.176` | Lu 2014 Table 2: Vmax2 = 110 vs 93.5 mmol/h |
 | `lkm1`               | `log(0.5)` mmol/L | Lu 2014 Table 2 calibrated |
-| `lkm2`               | `log(4.0)` mmol/L | Lu 2014 Table 2 calibrated |
+| `lkm_sglt2`               | `log(4.0)` mmol/L | Lu 2014 Table 2 calibrated |
 | `lki1`               | `log(400)` nmol/L | Lu 2014 Table 3 (dapagliflozin, Hummel et al. 2011) |
 | `lki2`               | `log(0.3)` nmol/L | Lu 2014 Table 3 (dapagliflozin, calibrated; Hummel et al. 2011 starting point 6 nM) |
 | `lfu`               | `log(0.07)` | Lu 2014 Table 3 (dapagliflozin) |

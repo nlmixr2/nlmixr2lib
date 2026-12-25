@@ -230,7 +230,7 @@ Lu_2014_sglt_qsp <- function() {
     lvmax1 <- log(20.0)  ; label("SGLT1 maximum reabsorption rate Vmax1 (mmol/h)")                                  # Lu 2014 Table 2 calibrated value (PST1-3, SGLT1-mediated)
     lvmax2 <- log(93.5)  ; label("SGLT2 maximum reabsorption rate Vmax2 in healthy subjects (mmol/h)")              # Lu 2014 Table 2 calibrated value (PCT1-6, SGLT2-mediated)
     lkm1   <- log(0.5)   ; label("Glucose Michaelis-Menten constant Km1 for SGLT1 (mmol/L)")                        # Lu 2014 Table 2 calibrated value
-    lkm2   <- log(4.0)   ; label("Glucose Michaelis-Menten constant Km2 for SGLT2 (mmol/L)")                        # Lu 2014 Table 2 calibrated value
+    lkm_sglt2   <- log(4.0)   ; label("Glucose Michaelis-Menten constant Km2 for SGLT2 (mmol/L)")                        # Lu 2014 Table 2 calibrated value
 
     # =====================================================================
     # T2DM-vs-healthy adjustment for Vmax2. The paper reports Vmax2 = 110
@@ -305,7 +305,7 @@ Lu_2014_sglt_qsp <- function() {
     vmax2_typ <- exp(lvmax2)
     vmax2     <- vmax2_typ * (1 + e_t2dm_vmax2 * DIS_DIAB)
     km1       <- exp(lkm1)
-    km2       <- exp(lkm2)
+    km_sglt2       <- exp(lkm_sglt2)
     ki1       <- exp(lki1)
     ki2       <- exp(lki2)
     fu       <- exp(lfu)
@@ -348,12 +348,12 @@ Lu_2014_sglt_qsp <- function() {
     #   PST1-3 (SGLT1-mediated): Vmax1_sub, Km1, Ki1
     # Units: mmol/h.
     # ---------------------------------------------------------------------
-    r_pct1 <- vmax2_sub * cglu_pct1 / (km2 * (1 + cdrug_pct1 / ki2) + cglu_pct1)
-    r_pct2 <- vmax2_sub * cglu_pct2 / (km2 * (1 + cdrug_pct2 / ki2) + cglu_pct2)
-    r_pct3 <- vmax2_sub * cglu_pct3 / (km2 * (1 + cdrug_pct3 / ki2) + cglu_pct3)
-    r_pct4 <- vmax2_sub * cglu_pct4 / (km2 * (1 + cdrug_pct4 / ki2) + cglu_pct4)
-    r_pct5 <- vmax2_sub * cglu_pct5 / (km2 * (1 + cdrug_pct5 / ki2) + cglu_pct5)
-    r_pct6 <- vmax2_sub * cglu_pct6 / (km2 * (1 + cdrug_pct6 / ki2) + cglu_pct6)
+    r_pct1 <- vmax2_sub * cglu_pct1 / (km_sglt2 * (1 + cdrug_pct1 / ki2) + cglu_pct1)
+    r_pct2 <- vmax2_sub * cglu_pct2 / (km_sglt2 * (1 + cdrug_pct2 / ki2) + cglu_pct2)
+    r_pct3 <- vmax2_sub * cglu_pct3 / (km_sglt2 * (1 + cdrug_pct3 / ki2) + cglu_pct3)
+    r_pct4 <- vmax2_sub * cglu_pct4 / (km_sglt2 * (1 + cdrug_pct4 / ki2) + cglu_pct4)
+    r_pct5 <- vmax2_sub * cglu_pct5 / (km_sglt2 * (1 + cdrug_pct5 / ki2) + cglu_pct5)
+    r_pct6 <- vmax2_sub * cglu_pct6 / (km_sglt2 * (1 + cdrug_pct6 / ki2) + cglu_pct6)
     r_pst1 <- vmax1_sub * cglu_pst1 / (km1 * (1 + cdrug_pst1 / ki1) + cglu_pst1)
     r_pst2 <- vmax1_sub * cglu_pst2 / (km1 * (1 + cdrug_pst2 / ki1) + cglu_pst2)
     r_pst3 <- vmax1_sub * cglu_pst3 / (km1 * (1 + cdrug_pst3 / ki1) + cglu_pst3)

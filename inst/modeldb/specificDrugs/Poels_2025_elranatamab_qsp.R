@@ -174,9 +174,9 @@ Poels_2025_elranatamab_qsp <- function() {
 
     # --- Soluble BCMA turnover and transport ----------------------------
     kdeg_sbcma      <- fixed(0.01925); label("Degradation rate of soluble BCMA (1/h)")              # Suppl Table 3 Sect 1.1: kdeg_sBCMA, fixed internal nonclinical data
-    ktr_sbcma_bm_c  <- fixed(0.1);     label("Transport rate of soluble BCMA and its drug dimer, bone marrow to central (1/h)")  # Suppl Table 3 Sect 1.1: ktr_sBCMA_BM_c, assumed equal to ktr_c_BM
-    lktr_ab_c_bm    <- log(0.1);       label("Elranatamab transport rate, central to bone marrow (1/h)")   # Suppl Table 3 Sect 1.1: ktr_c_BM, estimated with clinical data
-    lktr_ab_bm_c    <- log(0.3);       label("Elranatamab transport rate, bone marrow to central (1/h)")   # Suppl Table 3 Sect 1.1: ktr_BM_c, estimated with clinical data
+    ktr_sbcma_bone_marrow_c  <- fixed(0.1);     label("Transport rate of soluble BCMA and its drug dimer, bone marrow to central (1/h)")  # Suppl Table 3 Sect 1.1: ktr_sBCMA_BM_c, assumed equal to ktr_c_BM
+    lktr_ab_c_bone_marrow    <- log(0.1);       label("Elranatamab transport rate, central to bone marrow (1/h)")   # Suppl Table 3 Sect 1.1: ktr_c_BM, estimated with clinical data
+    lktr_ab_bone_marrow_c    <- log(0.3);       label("Elranatamab transport rate, bone marrow to central (1/h)")   # Suppl Table 3 Sect 1.1: ktr_BM_c, estimated with clinical data
 
     # --- Elranatamab PK, carried unchanged from the preliminary popPK ----
     # Supplementary Table 3 reports CL in mL/h (13.9583) but Q in L/h
@@ -288,8 +288,8 @@ Poels_2025_elranatamab_qsp <- function() {
     q      <- exp(lq)
     cl     <- exp(lcl)
 
-    ktr_ab_c_bm <- exp(lktr_ab_c_bm)
-    ktr_ab_bm_c <- exp(lktr_ab_bm_c)
+    ktr_ab_c_bone_marrow <- exp(lktr_ab_c_bone_marrow)
+    ktr_ab_bone_marrow_c <- exp(lktr_ab_bone_marrow_c)
     ktc_c_bm    <- exp(lktc_c_bm)
     ktc_bm_c    <- exp(lktc_bm_c)
     beta_prod   <- exp(lbeta_prod)
@@ -340,7 +340,7 @@ Poels_2025_elranatamab_qsp <- function() {
     #    baseline; see vignette Assumptions and deviations.
     # =================================================================
     tcell0_bonemarrow <- ktc_c_bm * vc / (ktc_bm_c * v_bone_marrow) * tcell0_central          # from Suppl Eq 28 at t = 0
-    sbcma0_bonemarrow <- kdeg_sbcma * vc / (ktr_sbcma_bm_c * v_bone_marrow) * sbcma0_central  # from Suppl Eq 14 at t = 0
+    sbcma0_bonemarrow <- kdeg_sbcma * vc / (ktr_sbcma_bone_marrow_c * v_bone_marrow) * sbcma0_central  # from Suppl Eq 14 at t = 0
 
     # =================================================================
     # 5. Receptor pools (Suppl Eqs 8-9, 20-23)
@@ -401,7 +401,7 @@ Poels_2025_elranatamab_qsp <- function() {
     d/dt(central) <- ka * depot / vc - k12 * central + k21 * vp / vc * peripheral1 -
       kon_bcma * central * target + koff_bcma * complex -
       kon_cd3 * central * cd3_free_central + koff_cd3 * drug_cd3_central -
-      ktr_ab_c_bm * central + ktr_ab_bm_c * v_bone_marrow / vc * bonemarrow -
+      ktr_ab_c_bone_marrow * central + ktr_ab_bone_marrow_c * v_bone_marrow / vc * bonemarrow -
       kel * central                                                           # Suppl Eq 1
 
     d/dt(peripheral1) <- k12 * vc / vp * central - k21 * peripheral1          # implied by Suppl Eq 1 (not printed separately)
@@ -412,7 +412,7 @@ Poels_2025_elranatamab_qsp <- function() {
 
     d/dt(complex) <-
       kon_bcma * central * target - koff_bcma * complex +
-      ktr_sbcma_bm_c * v_bone_marrow / vc * complex_bonemarrow - kel * complex # Suppl Eq 4
+      ktr_sbcma_bone_marrow_c * v_bone_marrow / vc * complex_bonemarrow - kel * complex # Suppl Eq 4
 
     d/dt(drug_cd3_central) <-
       kon_cd3 * central * cd3_free_central - koff_cd3 * drug_cd3_central      # Suppl Eq 5
@@ -434,11 +434,11 @@ Poels_2025_elranatamab_qsp <- function() {
       koff_bcma * complex_bonemarrow - kon_bcma * bonemarrow * target_bonemarrow +
       koff_cd3 * drug_cd3_bonemarrow - kon_cd3 * bonemarrow * cd3_free_bonemarrow +
       koff_bcma * drug_bcma_bonemarrow - kon_bcma * bonemarrow * bcma_free_bonemarrow -
-      ktr_ab_bm_c * bonemarrow + ktr_ab_c_bm * vc / v_bone_marrow * central                  # Suppl Eq 13
+      ktr_ab_bone_marrow_c * bonemarrow + ktr_ab_c_bone_marrow * vc / v_bone_marrow * central                  # Suppl Eq 13
 
     d/dt(target_bonemarrow) <-
       kdeg_sbcma * vc / v_bone_marrow * (sbcma0_central / mm0) * mm_tot -
-      ktr_sbcma_bm_c * target_bonemarrow -
+      ktr_sbcma_bone_marrow_c * target_bonemarrow -
       kon_bcma * bonemarrow * target_bonemarrow + koff_bcma * complex_bonemarrow           # Suppl Eq 14
 
     # --- Dimers and trimer in bone marrow (Suppl Eqs 15-19) ----------
@@ -453,7 +453,7 @@ Poels_2025_elranatamab_qsp <- function() {
     # the vignette Assumptions and deviations.
     d/dt(complex_bonemarrow) <-
       kon_bcma * bonemarrow * target_bonemarrow - koff_bcma * complex_bonemarrow -
-      ktr_sbcma_bm_c * v_bone_marrow / vc * complex_bonemarrow                            # Suppl Eqs 16-17
+      ktr_sbcma_bone_marrow_c * v_bone_marrow / vc * complex_bonemarrow                            # Suppl Eqs 16-17
 
     d/dt(drug_cd3_bonemarrow) <-
       kon_cd3 * bonemarrow * cd3_free_bonemarrow - koff_cd3 * drug_cd3_bonemarrow -

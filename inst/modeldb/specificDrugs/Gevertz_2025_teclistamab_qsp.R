@@ -148,8 +148,8 @@ Gevertz_2025_teclistamab_qsp <- function() {
     lcl_exp_component <- fixed(log(0.547)); label("Time-dependent clearance component Clvar at the first dose (L/day)") # Table S1 Cl1 footnote names Clvar but does not print it: taken from its ref 5, Miao 2023 Table 2 CL2 = 0.547 L/d (modellib(Miao_2023_teclistamab)); the authors code uses cl_tvar = 0.547 L/d
     lcl_exp_kdes <- fixed(log(0.1)); label("Decay rate constant delta of the time-dependent clearance (1/day)") # Table S1 Cl1 footnote: delta = 0.1
     v_bone_marrow <- fixed(2.2); label("Bone-marrow volume Vbm (L)") # Table S1 Vbm = 2.2 L
-    lktr_ab_c_bm <- fixed(log(0.1)); label("Drug distribution rate constant, plasma to bone marrow, k1bm (1/day)") # Table S1 k1bm = 0.1 1/d
-    ktr_ab_bm_c <- fixed(0.001); label("Drug distribution rate constant, bone marrow to plasma, kbm1 (1/day)") # Table S1 kbm1 = 0.001 1/d
+    lktr_ab_c_bone_marrow <- fixed(log(0.1)); label("Drug distribution rate constant, plasma to bone marrow, k1bm (1/day)") # Table S1 k1bm = 0.1 1/d
+    ktr_ab_bone_marrow_c <- fixed(0.001); label("Drug distribution rate constant, bone marrow to plasma, kbm1 (1/day)") # Table S1 kbm1 = 0.001 1/d
 
     # Binding -- Table S1. The bone-marrow CD3 rate constants kon3,bm / koff3,bm
     # of Eqs (12)-(18) are not tabulated separately; they equal the plasma values.
@@ -163,15 +163,15 @@ Gevertz_2025_teclistamab_qsp <- function() {
     # CD3 -- Table S1 'CD3 parameters'
     ktr_cd3_thymus_c <- fixed(0.5); label("CD3 distribution rate constant, thymus to plasma, kth1 (1/day)") # Table S1 kth1 = 0.5 1/d
     kint_cd3 <- fixed(16.6); label("CD3 internalisation rate constant kint3 (1/day)") # Table S1 kint3 = 16.6 1/d
-    ktr_cd3_bm_c <- fixed(0.1); label("Free CD3 distribution rate constant, bone marrow to plasma, k3,bm1 (1/day)") # Table S1 k3,bm1 = 0.1 1/d
-    ktr_cd3_c_bm <- fixed(0.01); label("Free CD3 distribution rate constant, plasma to bone marrow, k3,1bm (1/day)") # Table S1 k3,1bm = 0.01 1/d
+    ktr_cd3_bone_marrow_c <- fixed(0.1); label("Free CD3 distribution rate constant, bone marrow to plasma, k3,bm1 (1/day)") # Table S1 k3,bm1 = 0.1 1/d
+    ktr_cd3_c_bone_marrow <- fixed(0.01); label("Free CD3 distribution rate constant, plasma to bone marrow, k3,1bm (1/day)") # Table S1 k3,1bm = 0.01 1/d
 
     # BCMA -- Table S1 'BCMA parameters' and k10,sB / kB,bm1 / kB,1bm / kout
     lkshed <- fixed(log(0.05)); label("Membrane BCMA shedding rate constant kshed (1/day)") # Table S1 kshed = 0.05 1/d
     kint_bcma <- fixed(2); label("Membrane BCMA internalisation rate constant kint,mB (1/day)") # Table S1 kint_mB = 2 1/d
     kdeg_sbcma <- fixed(0.04); label("Systemic clearance rate constant of soluble BCMA k10,sB (1/day)") # Table S1 k10,sB = 0.04 1/d
-    ktr_sbcma_bm_c <- fixed(0.1); label("Soluble BCMA distribution rate constant, bone marrow to plasma, kB,bm1 (1/day)") # Table S1 kB,bm1 = 0.1 1/d
-    ktr_sbcma_c_bm <- fixed(0.1); label("Soluble BCMA distribution rate constant, plasma to bone marrow, kB,1bm (1/day)") # Table S1 kB,1bm = 0.1 1/d
+    ktr_sbcma_bone_marrow_c <- fixed(0.1); label("Soluble BCMA distribution rate constant, bone marrow to plasma, kB,bm1 (1/day)") # Table S1 kB,bm1 = 0.1 1/d
+    ktr_sbcma_c_bone_marrow <- fixed(0.1); label("Soluble BCMA distribution rate constant, plasma to bone marrow, kB,1bm (1/day)") # Table S1 kB,1bm = 0.1 1/d
     kel_complex_bm <- fixed(0.01); label("Clearance rate constant of the bone-marrow inactive trimer kout (1/day)") # Table S1 kout = 0.01 1/d
 
     # Nonzero initial conditions -- Table S1. These are the values the authors
@@ -188,7 +188,7 @@ Gevertz_2025_teclistamab_qsp <- function() {
     etalcl_exp_inf ~ fixed(0.518232) # Figure S2A Cl1 mu = 6.0676, sigma = 5 (mL/kg/day): log(1 + (5/6.0676)^2)
     etalkshed ~ fixed(1.085189) # Figure S2B kshed mu = 0.05, sigma = 0.07: log(1 + (0.07/0.05)^2)
     etalrbase_target_bcma_bonemarrow ~ fixed(0.148420) # Figure S2C mBbm0 mu = 50, sigma = 20: log(1 + (20/50)^2)
-    etalktr_ab_c_bm ~ fixed(0.039221) # Figure S2D k1bm mu = 0.1, sigma = 0.02: log(1 + (0.02/0.1)^2)
+    etalktr_ab_c_bone_marrow ~ fixed(0.039221) # Figure S2D k1bm mu = 0.1, sigma = 0.02: log(1 + (0.02/0.1)^2)
     etalrbase_target_cd3_bonemarrow ~ fixed(0.009950) # Figure S2E CD3bm0 mu = 0.1, sigma = 0.01: log(1 + (0.01/0.1)^2)
 
     # The paper's simulations are deterministic; no residual error is reported.
@@ -204,7 +204,7 @@ Gevertz_2025_teclistamab_qsp <- function() {
     cl_exp_inf <- exp(lcl_exp_inf + etalcl_exp_inf)
     cl_exp_component <- exp(lcl_exp_component)
     cl_exp_kdes <- exp(lcl_exp_kdes)
-    ktr_ab_c_bm <- exp(lktr_ab_c_bm + etalktr_ab_c_bm)
+    ktr_ab_c_bone_marrow <- exp(lktr_ab_c_bone_marrow + etalktr_ab_c_bone_marrow)
     kshed <- exp(lkshed + etalkshed)
     bl_cd3_bm <- exp(lrbase_target_cd3_bonemarrow + etalrbase_target_cd3_bonemarrow)
     bl_mbcma_bm <- exp(lrbase_target_bcma_bonemarrow + etalrbase_target_bcma_bonemarrow)
@@ -235,17 +235,17 @@ Gevertz_2025_teclistamab_qsp <- function() {
     d/dt(central) <- ka * depot / vc - kel * central - k12 * central + k21 * vp / vc * peripheral1 -
       kon_cd3 * target_cd3_central * central + koff_cd3 * drug_cd3_central -
       kon_sbcma * target * central + koff_sbcma * complex -
-      ktr_ab_c_bm * central + ktr_ab_bm_c * v_bone_marrow / vc * bonemarrow # Eq 5
+      ktr_ab_c_bone_marrow * central + ktr_ab_bone_marrow_c * v_bone_marrow / vc * bonemarrow # Eq 5
     d/dt(peripheral1) <- k12 * vc / vp * central - k21 * peripheral1 - kel * peripheral1 # Eq 6
     d/dt(target_cd3_thymus) <- ksyn_cd3_thymus - ktr_cd3_thymus_c * target_cd3_thymus # Eq 1
     d/dt(target_cd3_central) <- ktr_cd3_thymus_c * target_cd3_thymus - kint_cd3 * target_cd3_central +
-      ktr_cd3_bm_c * v_bone_marrow / vc * target_cd3_bonemarrow - ktr_cd3_c_bm * target_cd3_central -
+      ktr_cd3_bone_marrow_c * v_bone_marrow / vc * target_cd3_bonemarrow - ktr_cd3_c_bone_marrow * target_cd3_central -
       kon_cd3 * target_cd3_central * central + koff_cd3 * drug_cd3_central -
       kon_cd3 * target_cd3_central * complex + koff_cd3 * complex_cd3_sbcma # Eq 2
-    d/dt(target) <- ktr_sbcma_bm_c * v_bone_marrow / vc * target_bonemarrow - kdeg_sbcma * target -
+    d/dt(target) <- ktr_sbcma_bone_marrow_c * v_bone_marrow / vc * target_bonemarrow - kdeg_sbcma * target -
       kon_sbcma * target * central + koff_sbcma * complex -
       kon_sbcma * target * drug_cd3_central + koff_sbcma * complex_cd3_sbcma -
-      ktr_sbcma_c_bm * target # Eq 3
+      ktr_sbcma_c_bone_marrow * target # Eq 3
     d/dt(complex) <- kon_sbcma * target * central - koff_sbcma * complex -
       kon_cd3 * target_cd3_central * complex + koff_cd3 * complex_cd3_sbcma -
       kdeg_sbcma * complex # Eq 7
@@ -260,16 +260,16 @@ Gevertz_2025_teclistamab_qsp <- function() {
     d/dt(target_bcma_bonemarrow) <- ksyn_mbcma - kshed * target_bcma_bonemarrow - kint_bcma * target_bcma_bonemarrow -
       kon_mbcma * target_bcma_bonemarrow * bonemarrow + koff_mbcma * drug_bcma_bonemarrow -
       kon_mbcma * target_bcma_bonemarrow * drug_cd3_bonemarrow + koff_mbcma * trimer # Eq 10
-    d/dt(target_bonemarrow) <- kshed * target_bcma_bonemarrow - ktr_sbcma_bm_c * target_bonemarrow -
+    d/dt(target_bonemarrow) <- kshed * target_bcma_bonemarrow - ktr_sbcma_bone_marrow_c * target_bonemarrow -
       kon_sbcma * target_bonemarrow * bonemarrow + koff_sbcma * complex_bonemarrow -
       kon_sbcma * target_bonemarrow * drug_cd3_bonemarrow + koff_sbcma * complex_cd3_sbcma_bonemarrow +
-      ktr_sbcma_c_bm * target # Eq 11
+      ktr_sbcma_c_bone_marrow * target # Eq 11
     d/dt(target_cd3_bonemarrow) <- ksyn_cd3_bm - kint_cd3 * target_cd3_bonemarrow -
-      ktr_cd3_bm_c * target_cd3_bonemarrow + ktr_cd3_c_bm * vc / v_bone_marrow * target_cd3_central -
+      ktr_cd3_bone_marrow_c * target_cd3_bonemarrow + ktr_cd3_c_bone_marrow * vc / v_bone_marrow * target_cd3_central -
       kon_cd3 * target_cd3_bonemarrow * bonemarrow + koff_cd3 * drug_cd3_bonemarrow -
       kon_cd3 * target_cd3_bonemarrow * complex_bonemarrow + koff_cd3 * complex_cd3_sbcma_bonemarrow -
       kon_cd3 * target_cd3_bonemarrow * drug_bcma_bonemarrow + koff_cd3 * trimer # Eq 12
-    d/dt(bonemarrow) <- vc / v_bone_marrow * ktr_ab_c_bm * central - ktr_ab_bm_c * bonemarrow -
+    d/dt(bonemarrow) <- vc / v_bone_marrow * ktr_ab_c_bone_marrow * central - ktr_ab_bone_marrow_c * bonemarrow -
       kon_mbcma * target_bcma_bonemarrow * bonemarrow + koff_mbcma * drug_bcma_bonemarrow -
       kon_sbcma * target_bonemarrow * bonemarrow + koff_sbcma * complex_bonemarrow -
       kon_cd3 * target_cd3_bonemarrow * bonemarrow + koff_cd3 * drug_cd3_bonemarrow # Eq 13
