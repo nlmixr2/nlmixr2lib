@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hutchinson 2016 bevacizumab and vanucizumab vascular tumour growth ([doi:10.1002/psp4.12142](https://doi.org/10.1002/psp4.12142)) -- mice with KPL-4 breast-cancer xenografts.
+- Add Tsamandouras 2017 in-vitro hepatic metabolic-depletion models for phenacetin, diclofenac, lidocaine, ibuprofen, propranolol and prednisolone ([doi:10.1124/jpet.116.237495](https://doi.org/10.1124/jpet.116.237495)) -- human primary cryopreserved hepatocytes from 5 donors in a perfused 3D liver microphysiological system.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
