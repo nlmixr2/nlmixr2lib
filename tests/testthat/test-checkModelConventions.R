@@ -3851,9 +3851,9 @@ test_that("a model may cite several sources", {
     reference <- c("Author A. Paper. J Pharmacokinet 2020;1:1-9.", "FDA. Review of NDA 000000.")
     units <- list(time = "day", dosing = "mg", concentration = "mg/L")
     ini({
-      lcl <- 1; label("a")
-      lvc <- 1; label("b")
-      propSd <- 0.1; label("d")
+      lcl <- 1; label("Clearance (L/day)")
+      lvc <- 1; label("Central volume (L)")
+      propSd <- 0.1; label("Proportional residual error (fraction)")
     })
     model({
       cl <- exp(lcl)
@@ -3871,6 +3871,19 @@ test_that("a model may cite several sources", {
   )
   res <- suppressWarnings(checkModelConventions(two_refs, verbose = FALSE))
   expect_equal(nrow(res[res$name == "reference", ]), 0L)
+  expect_false(any(res$severity == "error"))
+
+  # NA is how a citation a script could not look up arrives; `nzchar(NA)` is
+  # TRUE, so it would otherwise pass as a filled-in citation.
+  for (bad in list(NA_character_, c("Author A. Paper. J Pharmacokinet 2020;1:1-9.", NA_character_), character(0))) {
+    probe <- two_refs
+    body(probe)[[3]] <- bquote(reference <- .(bad))
+    rows <- suppressWarnings(checkModelConventions(probe, verbose = FALSE))
+    rows <- rows[rows$name == "reference", ]
+    expect_equal(nrow(rows), 1L)
+    expect_equal(rows$severity, "error")
+    expect_match(rows$message, "missing or empty")
+  }
 
   # An empty element is a citation that was never filled in.
   one_blank <- function() {
@@ -3878,9 +3891,9 @@ test_that("a model may cite several sources", {
     reference <- c("Author A. Paper. J Pharmacokinet 2020;1:1-9.", "")
     units <- list(time = "day", dosing = "mg", concentration = "mg/L")
     ini({
-      lcl <- 1; label("a")
-      lvc <- 1; label("b")
-      propSd <- 0.1; label("d")
+      lcl <- 1; label("Clearance (L/day)")
+      lvc <- 1; label("Central volume (L)")
+      propSd <- 0.1; label("Proportional residual error (fraction)")
     })
     model({
       cl <- exp(lcl)
@@ -3902,9 +3915,9 @@ test_that("a model may cite several sources", {
     reference <- c("Author A. Paper. J Pharmacokinet 2020;1:1-9.", "Author A. Paper. J Pharmacokinet 2020;1:1-9.")
     units <- list(time = "day", dosing = "mg", concentration = "mg/L")
     ini({
-      lcl <- 1; label("a")
-      lvc <- 1; label("b")
-      propSd <- 0.1; label("d")
+      lcl <- 1; label("Clearance (L/day)")
+      lvc <- 1; label("Central volume (L)")
+      propSd <- 0.1; label("Proportional residual error (fraction)")
     })
     model({
       cl <- exp(lcl)
