@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ortega 2013 gamma-secretase inhibitor secretase-network QSP (DAPT, DPH-111122, semagacestat) ([doi:10.1074/jbc.M112.419135](https://doi.org/10.1074/jbc.M112.419135)) -- HEK APPwt / APPswe and SH-SY5Y cells in vitro, and healthy Japanese volunteers given single oral semagacestat doses.
+- Add De Gaetano 2012 cyclosporine rejection-immunity QSP model ([doi:10.1186/1742-4682-9-18](https://doi.org/10.1186/1742-4682-9-18)) -- deterministic systems model of the cellular immune response to solid-organ transplantation under immunosuppression.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
