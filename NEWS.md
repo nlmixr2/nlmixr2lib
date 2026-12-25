@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jayachandran 2014 6-mercaptopurine leukemia chemotherapy QSP ([doi:10.1371/journal.pone.0109623](https://doi.org/10.1371/journal.pone.0109623)) -- children with acute lymphoblastic leukemia on 6-MP maintenance therapy.
+- Add Kim 2014 fimasartan ([doi:10.2147/DDDT.S68784](https://doi.org/10.2147/DDDT.S68784)) -- Korean adults with severe renal impairment not on dialysis and matched healthy volunteers.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
