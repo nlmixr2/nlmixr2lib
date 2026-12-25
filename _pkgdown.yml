@@ -11832,6 +11832,8 @@ navbar:
         href: articles/Dong_2015_snx2112_nanocrystals.html
       - text: "Sodium nitrite qsp (VegaVilla 2013)"
         href: articles/VegaVilla_2013_sodium_nitrite_qsp.html
+      - text: "SodiumFerricGluconate (FDA 2001)"
+        href: articles/FDA_2001_sodiumFerricGluconate.html
       - text: "SodiumOxybate (Chen 2020)"
         href: articles/Chen_2020_sodiumOxybate.html
       - text: "SodiumZirconiumCyclosilicate (Clegg 2024)"
@@ -15393,7 +15395,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
-  - articles/FDA_2004_leflunomide
+  - articles/FDA_2001_sodiumFerricGluconate
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faelens_2022_tacrolimus

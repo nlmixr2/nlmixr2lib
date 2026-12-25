@@ -6,7 +6,7 @@
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
-- Add FDA 2004 leflunomide (NDA 20-905 S-012 review, [Arava](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2004/020905_S012_ARAVA.pdf); same model as Shi 2005, [doi:10.1007/s10928-005-0049-8](https://doi.org/10.1007/s10928-005-0049-8)) -- children and adolescents with polyarticular course juvenile rheumatoid arthritis.
+- Add FDA 2001 sodium ferric gluconate complex ([NDA 20-955/S-003 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2001/020955_S003_FERRLECIT_AP.pdf)) -- healthy iron-deficient adults.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
