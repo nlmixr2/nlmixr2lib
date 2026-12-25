@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hill 2014 dactinomycin ([doi:10.1007/s40262-014-0153-2](https://doi.org/10.1007/s40262-014-0153-2)) -- pediatric and young-adult patients with cancer.
+- Add Fukuda 2013 morphine with an OCT1 (SLC22A1) genotype effect on clearance ([doi:10.2217/pgs.13.94](https://doi.org/10.2217/pgs.13.94)) -- children aged 6-15 years undergoing adenotonsillectomy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
