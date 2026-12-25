@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Shityakov 2013 nicardipine cyclodextrin delivery ([doi:10.1155/2013/131358](https://doi.org/10.1155/2013/131358)) -- illustrative deterministic long-range and short-range models anchored to rabbit nicardipine pharmacokinetics.
+- Add Gengiah 2012 efavirenz ([doi:10.1007/s00228-011-1166-5](https://doi.org/10.1007/s00228-011-1166-5)) -- South African adults co-infected with HIV and tuberculosis, during and after tuberculosis treatment.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
