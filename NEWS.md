@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2010 alfuzosin (NDA 021287 SUPPL-16 pediatric clinical pharmacology review, [PDF](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/21287s016_Alfuzosin_Cllinpharmltr.pdf)) -- children and adolescents (2-16 years) with elevated detrusor leak point pressure of neuropathic etiology receiving oral solution or extended-release tablets (sponsor Study POH0209).
+- Add FDA 2017 buprenorphine ([NDA 021306 SUPPL-27](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/194_21306S27%20buprenorphine%20clinpharm%20prea.pdf)) -- pediatric patients aged 7-16 years with moderate-to-severe chronic pain receiving transdermal buprenorphine (promotes `IBW` scope to general).
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
