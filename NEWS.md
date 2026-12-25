@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Reeves 2016 amisulpride ([doi:10.1007/s00213-016-4379-6](https://doi.org/10.1007/s00213-016-4379-6)) -- healthy older adults and older patients with Alzheimer's disease.
+- Add Liu 2016 histamine iontophoresis laser-Doppler PK/PD and plasma-PK models ([doi:10.1007/s10928-016-9478-9](https://doi.org/10.1007/s10928-016-9478-9)) -- children and adolescents with asthma.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
