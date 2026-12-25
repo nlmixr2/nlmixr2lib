@@ -10576,6 +10576,8 @@ navbar:
         href: articles/Sheiner_1979_tubocurarine.html
       - text: "Tucatinib (Zhang 2024)"
         href: articles/Zhang_2024_tucatinib.html
+      - text: "Tulathromycin goat (Lin 2016)"
+        href: articles/Lin_2016_tulathromycin_goat.html
       - text: "Tulathromycin pkpd 10mgkg (Zhao 2018)"
         href: articles/Zhao_2018_tulathromycin.html
       - text: "Tulathromycin pkpd 1mgkg (Zhao 2018)"
@@ -13367,6 +13369,7 @@ articles:
   - articles/Lim_2024_dihydroxyflavone_mouse
   - articles/Lim_2025_amikacin
   - articles/Lim_2026_leuprolide
+  - articles/Lin_2016_tulathromycin_goat
   - articles/Lin_2018_voriconazole
   - articles/Lin_2020_glasdegib
   - articles/Lin_2020_glasdegib_AML_overall_survival
