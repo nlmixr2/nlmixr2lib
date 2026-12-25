@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Padari 2016 vancomycin ([doi:10.1186/s12887-016-0753-0](https://doi.org/10.1186/s12887-016-0753-0)) -- neonates and infants (<90 days postnatal age) with routine TDM for suspected or culture-proven Gram-positive sepsis.
+- Add Hutchinson 2016 bevacizumab and vanucizumab vascular tumour growth ([doi:10.1002/psp4.12142](https://doi.org/10.1002/psp4.12142)) -- mice with KPL-4 breast-cancer xenografts.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 

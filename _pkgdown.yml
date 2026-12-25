@@ -1610,6 +1610,8 @@ navbar:
         href: articles/Papachristos_2020_bevacizumab_qss.html
       - text: "Bevacizumab renal pbpk (Salgado 2022)"
         href: articles/Salgado_2022_antibody_tumor_lymph_node_pbpk.html
+      - text: "Bevacizumab vanucizumab mouse (Hutchinson 2016)"
+        href: articles/Hutchinson_2016_bevacizumab_vanucizumab_mouse.html
       - text: "Bevurogant (Ooi 2023)"
         href: articles/Ooi_2023_bevurogant.html
       - text: "Bevurogant pasi (Ooi 2023)"
@@ -16546,7 +16548,7 @@ articles:
   - articles/Husband_2021_radiation_dipg_mouse
   - articles/Hussein_1997_lamotrigine
   - articles/Hussein_2005_levocetirizine
-  - articles/Hutchinson_2025_eciskafusp_alfa_qsp
+  - articles/Hutchinson_2016_bevacizumab_vanucizumab_mouse
   - articles/Huth_2019_siponimod
   - articles/Huth_2022_remibrutinib
   - articles/HuttonSmith_2018_ranibizumab

@@ -1,0 +1,302 @@
+---
+title: "Bevacizumab and vanucizumab mouse vascular tumour growth (Hutchinson 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bevacizumab and vanucizumab mouse vascular tumour growth (Hutchinson 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Hutchinson LG, Mueller HJ, Gaffney EA, Maini PK, Wagg J, Phipps A, Boetsch C, Byrne HM, Ribba B. Modeling longitudinal preclinical tumor size data to identify transient dynamics in tumor response to antiangiogenic drugs. *CPT Pharmacometrics Syst Pharmacol.* 2016;5(11):636-645. doi:[10.1002/psp4.12142](https://doi.org/10.1002/psp4.12142).
+* Model: `Hutchinson_2016_bevacizumab_vanucizumab_mouse`, the paper's final ("transient dynamics") Monolix model. The monotonic model of Table 1 (no normalisation window) was the rejected base model and is not packaged.
+
+The model describes KPL-4 breast-cancer xenograft volume `T` (state `tumor_vol`) growing logistically towards a vessel-dependent carrying capacity `V` (state `carrying_capacity`). `V` grows as `alpha_V * T^(2/3) * V^(1/3)` (a modified Hahnfeldt law) and, on treatment, regresses at a drug-specific first-order vessel kill rate `delta_V`. On treatment, the carrying capacity seen by the tumour is multiplied by `Nmax` inside a window `tnorm1 < t < tnorm2` of enhanced tumour growth, which the authors attribute to vessel normalisation. There is no pharmacokinetic model: the authors assume the weekly 10 mg/kg i.v. antibody doses keep the drug effect maximal from the first dose, so the two dose covariates only switch treatment on or off.
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Hutchinson_2016_bevacizumab_vanucizumab_mouse"))
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+# Population
+
+Thirty female SCID beige mice, 8 weeks old, were injected with 3e6 KPL-4 cells into the right penultimate inguinal mammary fat pad. Treatment started 38 days later, when tumours had a mean volume of 70 mm^3. The mice were randomised to omalizumab (isotype control), bevacizumab (anti-VEGF) or vanucizumab (bispecific anti-VEGF / anti-angiopoietin-2), 10 per group, each at 10 mg/kg i.v. once weekly for 5 weeks. Tumour volume (`length * width^2 / 2`, by caliper) was measured twice weekly, 10 times per animal from day 38 to day 71 (Hutchinson 2016 Methods, Preclinical data; Figure 1).
+
+The same information is available programmatically via `readModelDb("Hutchinson_2016_bevacizumab_vanucizumab_mouse")()` and the `population` element of the model metadata.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `d/dt(tumor_vol) = p * T * (1 - T / (N * V))` | n/a | Eqs. 1 and 3 |
+| `d/dt(carrying_capacity) = k_cap * T^n * V^(1-n) - k_aa * V` | n/a | Eqs. 2 and 4 |
+| `N = nmax` for `tnorm_start < t < tnorm_end` on treatment, else 1 | n/a | Eq. 5; untreated tumours follow Eqs. 1-2 |
+| `tumor_vol(0) = TUM_VOL`, `carrying_capacity(0) = ratio_cap0 * TUM_VOL` | n/a | Methods, Tumors treated with antiangiogenic therapy; Supplementary model code (`T_0 = X`, `V_0 = K*X`) |
+| Initial-condition time `tinit` | 38 day (fixed) | Supplementary model code `t_0 = 38` |
+| `lp` (alpha_T) | log(0.109) 1/day | Table 1, final model |
+| `lk_cap` (alpha_V) | log(0.119) 1/day | Table 1, final model |
+| `lratio_cap0` (K) | log(1.14) | Table 1, final model ('Initial ratio of V/T') |
+| `ltnorm_start` (tnorm1) | log(53.4) day | Table 1, final model |
+| `ltnorm_end` (tnorm2) | log(59.2) day | Table 1, final model |
+| `lnmax` (Nmax) | log(6.7) | Table 1, final model |
+| `lk_aa_bevacizumab` (delta_V bev) | log(0.113) 1/day | Table 1, final model |
+| `lk_aa_vanucizumab` (delta_V van) | log(0.115) 1/day | Table 1, final model |
+| `n` (beta), gamma = 1 - beta | 2/3 (fixed) | Methods, Untreated tumors |
+| IIV omegas (SD): alpha_T 0.422, alpha_V 0.177, K 0.711, Nmax 0.55, delta_V bev 0.208, delta_V van 0.293 | variance = omega^2 | Table 1 and footnote ('The IIV given is the standard deviation omega') |
+| IIV omegas tnorm1, tnorm2 | 0.1 FIX (variance 0.01) | Table 1 |
+| `propSd` (b) | 0.185 | Table 1 (18.5%); Methods, proportional error model |
+
+# Structural check: Figure 2
+
+Figure 2 of the paper shows simulations of the same equations with illustrative parameters stated in the caption: `alpha_T = 0.1`, `alpha_V = 0.09`, `K = 2`, `T0 = 70`. Panels c-d add vessel kill rates `delta_V` of 0.04-0.12 with no window. Panels e-f set `delta_V = 0.1` and a window from day 52 to day 62 with `Nmax` from 2 to 21. These are deterministic, so the packaged model must reproduce them closely. The figure values below were read off the published panels by the maintainers.
+
+```{r fig2}
+grid <- seq(38, 71, by = 0.05)
+fig2_events <- function(dose_bev) {
+  data.frame(
+    id = 1, time = grid, evid = 0, cmt = "tumor_vol",
+    TUM_VOL = 70, DOSE_BEVACIZUMAB_MGKG = dose_bev, DOSE_VANUCIZUMAB_MGKG = 0
+  )
+}
+fig2_base <- c(lp = log(0.1), lk_cap = log(0.09), lratio_cap0 = log(2))
+run_fig2 <- function(pars, dose_bev) {
+  as.data.frame(rxode2::rxSolve(mod_typ, params = pars, events = fig2_events(dose_bev)))
+}
+
+scen <- list(
+  list(panel = "a/b control", pars = fig2_base, dose = 0, label = "control"),
+  list(panel = "c/d", pars = c(fig2_base, lk_aa_bevacizumab = log(0.04)), dose = 10, label = "delta_V = 0.04"),
+  list(panel = "c/d", pars = c(fig2_base, lk_aa_bevacizumab = log(0.08)), dose = 10, label = "delta_V = 0.08"),
+  list(panel = "c/d", pars = c(fig2_base, lk_aa_bevacizumab = log(0.12)), dose = 10, label = "delta_V = 0.12"),
+  list(panel = "e/f", pars = c(fig2_base, lk_aa_bevacizumab = log(0.1), ltnorm_start = log(52), ltnorm_end = log(62), lnmax = log(2)), dose = 10, label = "Nmax = 2"),
+  list(panel = "e/f", pars = c(fig2_base, lk_aa_bevacizumab = log(0.1), ltnorm_start = log(52), ltnorm_end = log(62), lnmax = log(21)), dose = 10, label = "Nmax = 21")
+)
+# Panels c-d have no window: push it past the end of the simulation.
+for (i in 2:4) scen[[i]]$pars <- c(scen[[i]]$pars, ltnorm_start = log(100), ltnorm_end = log(101))
+
+fig2_sim <- bind_rows(lapply(scen, function(s) {
+  run_fig2(s$pars, s$dose) |>
+    mutate(panel = s$panel, scenario = s$label)
+}))
+
+fig2_sim |>
+  select(time, scenario, panel, T = tumor_vol, V = carrying_capacity) |>
+  pivot_longer(c(T, V), names_to = "state", values_to = "value") |>
+  ggplot(aes(time, value, colour = scenario)) +
+  geom_line() +
+  facet_grid(state ~ panel, scales = "free_y") +
+  labs(x = "Time after inoculation (day)", y = "Volume (mm^3)", colour = NULL) +
+  theme_bw()
+```
+
+*Replicates Figure 2 of Hutchinson 2016.*
+
+```{r fig2-compare}
+fig2_ref <- tribble(
+  ~scenario, ~quantity, ~published,
+  "control", "T at day 71", 395,
+  "control", "V at day 71", 850,
+  "delta_V = 0.04", "T at day 71", 232,
+  "delta_V = 0.04", "V at day 71", 335,
+  "delta_V = 0.12", "T at day 71", 63,
+  "delta_V = 0.12", "V at day 71", 55,
+  "Nmax = 2", "peak T", 138,
+  "Nmax = 2", "T at day 71", 113,
+  "Nmax = 2", "V at day 71", 103,
+  "Nmax = 21", "peak T", 245,
+  "Nmax = 21", "T at day 71", 163,
+  "Nmax = 21", "V at day 71", 137
+)
+fig2_summ <- fig2_sim |>
+  group_by(scenario) |>
+  summarise(
+    `T at day 71` = tumor_vol[time == max(time)],
+    `V at day 71` = carrying_capacity[time == max(time)],
+    `peak T` = max(tumor_vol),
+    .groups = "drop"
+  ) |>
+  pivot_longer(-scenario, names_to = "quantity", values_to = "simulated")
+fig2_cmp <- inner_join(fig2_ref, fig2_summ, by = c("scenario", "quantity")) |>
+  mutate(pct_diff = 100 * (simulated - published) / published)
+fig2_cmp |>
+  mutate(simulated = signif(simulated, 4), pct_diff = round(pct_diff, 1)) |>
+  rename(
+    Scenario = scenario, Quantity = quantity, `Figure 2 (mm^3)` = published,
+    `Simulated (mm^3)` = simulated, `Difference (%)` = pct_diff
+  ) |>
+  knitr::kable()
+
+# Deterministic solve against values read off the figure: the tolerance
+# covers reading error only.
+stopifnot(all(abs(fig2_cmp$pct_diff) < 8))
+```
+
+Every panel is reproduced to within the precision of reading the figure. Panel e also settles the window factor: with `Nmax = 2` the published peak is about 138 mm^3, which the packaged `N = Nmax` gives (142 mm^3). With the `N = Nmax + 1` form of the authors' Monolix code (see Assumptions and deviations), the `Nmax = 2` curve would peak where the published `Nmax = 3` curve does.
+
+# Typical vanucizumab trajectory: Figure 6a
+
+Figure 6a shows the typical tumour volume and carrying capacity of a vanucizumab-treated animal with the Table 1 population values and no chemotherapy. Read off the published panel by the maintainers, the figure starts from a tumour of about 79 mm^3 and a carrying capacity of about 95 mm^3; the simulation uses `TUM_VOL = 80` (so `K * T0 = 1.14 * 80 = 91` mm^3). The curve is shown for the packaged `N = Nmax` and, for comparison, for the `N = Nmax + 1` window factor of the authors' Monolix code (with `Bev` or `Van` equal to 1), applied here as a typical-value override of `lnmax`.
+
+```{r fig6a}
+ev6 <- data.frame(
+  id = 1, time = grid, evid = 0, cmt = "tumor_vol",
+  TUM_VOL = 80, DOSE_BEVACIZUMAB_MGKG = 0, DOSE_VANUCIZUMAB_MGKG = 10
+)
+fig6a <- bind_rows(
+  as.data.frame(rxode2::rxSolve(mod_typ, events = ev6)) |>
+    mutate(version = "packaged (N = Nmax = 6.7)"),
+  as.data.frame(rxode2::rxSolve(mod_typ, params = c(lnmax = log(6.7 + 1)), events = ev6)) |>
+    mutate(version = "Monolix code (N = Nmax + 1 = 7.7)")
+)
+
+fig6a |>
+  select(time, version, T = tumor_vol, V = carrying_capacity) |>
+  pivot_longer(c(T, V), names_to = "state", values_to = "value") |>
+  ggplot(aes(time, value, colour = state, linetype = version)) +
+  annotate("rect", xmin = 53.4, xmax = 59.2, ymin = -Inf, ymax = Inf, alpha = 0.15, fill = "steelblue") +
+  geom_line() +
+  scale_colour_manual(values = c(T = "black", V = "magenta")) +
+  labs(x = "Time after inoculation (day)", y = "T and V (mm^3)", colour = NULL, linetype = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+*Replicates Figure 6a of Hutchinson 2016 (antiangiogenic monotherapy; shaded band = typical normalisation window).*
+
+```{r fig6a-compare}
+fig6a_summ <- fig6a |>
+  group_by(version) |>
+  summarise(
+    `peak T` = max(tumor_vol),
+    `T at day 53` = tumor_vol[which.min(abs(time - 53))],
+    `T at day 71` = tumor_vol[time == max(time)],
+    `V at day 71` = carrying_capacity[time == max(time)],
+    .groups = "drop"
+  ) |>
+  pivot_longer(-version, names_to = "quantity", values_to = "simulated") |>
+  inner_join(
+    tribble(
+      ~quantity, ~published,
+      "T at day 53", 89,
+      "peak T", 167,
+      "T at day 71", 136,
+      "V at day 71", 133
+    ),
+    by = "quantity"
+  ) |>
+  mutate(pct_diff = 100 * (simulated - published) / published)
+fig6a_summ |>
+  mutate(simulated = signif(simulated, 4), pct_diff = round(pct_diff, 1)) |>
+  rename(
+    Version = version, Quantity = quantity, `Figure 6a (mm^3)` = published,
+    `Simulated (mm^3)` = simulated, `Difference (%)` = pct_diff
+  ) |>
+  knitr::kable()
+
+# Approximate agreement only (see the text below); the bound guards
+# against gross transcription errors, not against the known shortfall.
+stopifnot(all(abs(fig6a_summ$pct_diff) < 15))
+```
+
+The pre-window trajectory agrees (day-53 tumour volume about 88 versus 89 mm^3). After the window opens, the simulation runs about 10% below the published curve under either window factor (peak about 148-150 versus 167 mm^3; day-71 values about 9% low). In the figure the tumour grows through the window at about 0.095 per day, close to the maximal rate `alpha_T = 0.109` per day, as if `N * V` were effectively unbounded; even `N = 21` reaches only about 159 mm^3. The figure's starting carrying capacity (about 95 mm^3, a ratio of 1.2 rather than `K = 1.14`) also suggests that the published panel was not drawn with exactly the Table 1 typical values. Figure 2, which uses the same equations with parameters stated in its caption, is reproduced to within 4%, so the shortfall is treated as a difference in the inputs of the Figure 6 simulation rather than in the model structure. Nothing has been tuned to close it.
+
+# Visual predictive check: Figure 5
+
+A virtual cohort of 200 mice per group (the study had 10) is simulated with the full IIV and residual error. The paper gives only the group mean starting volume (70 mm^3). Figures 1 and 5 show day-38 volumes spanning roughly 45-100 mm^3, so `TUM_VOL` is drawn log-normally with median 70 mm^3 and log-scale SD 0.3 (10th-90th percentiles 48-103 mm^3).
+
+```{r vpc}
+rxode2::rxSetSeed(2016)
+n_per_arm <- 200
+obs_times <- seq(38, 71, by = 0.5)
+arms <- tibble(
+  arm = c("Control", "Bevacizumab", "Vanucizumab"),
+  DOSE_BEVACIZUMAB_MGKG = c(0, 10, 0),
+  DOSE_VANUCIZUMAB_MGKG = c(0, 0, 10)
+)
+cohort <- arms[rep(seq_len(nrow(arms)), each = n_per_arm), ] |>
+  mutate(id = row_number(), TUM_VOL = 70 * exp(rnorm(n(), 0, 0.3)))
+vpc_events <- cohort |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(evid = 0, cmt = "tumor_vol") |>
+  arrange(id, time)
+
+vpc_sim <- as.data.frame(rxode2::rxSolve(mod, events = vpc_events, keep = "arm"))
+stopifnot(!anyNA(vpc_sim$sim))
+
+vpc_q <- vpc_sim |>
+  group_by(arm, time) |>
+  summarise(
+    q10 = quantile(sim, 0.1), q50 = median(sim), q90 = quantile(sim, 0.9),
+    .groups = "drop"
+  ) |>
+  mutate(arm = factor(arm, levels = arms$arm))
+
+ggplot(vpc_q, aes(time)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = q50), colour = "firebrick") +
+  facet_wrap(~arm) +
+  scale_y_log10() +
+  labs(
+    x = "Time after inoculation (day)", y = "Tumour volume (mm^3)",
+    caption = "Line: simulated median; band: simulated 10th-90th percentiles (with residual error)."
+  ) +
+  theme_bw()
+```
+
+*Replicates the layout of Figure 5 of Hutchinson 2016 (prediction quantiles only; the observed data are not reproduced).*
+
+Figure 5's observed medians at the last measurement (day 71) are about 370 mm^3 for control, 130 mm^3 for bevacizumab and 100 mm^3 for vanucizumab, as read off the log-scale panels.
+
+```{r vpc-compare}
+vpc_end <- vpc_q |>
+  filter(time == max(time)) |>
+  mutate(arm = as.character(arm)) |>
+  inner_join(
+    tibble(arm = arms$arm, observed_median = c(370, 130, 100)),
+    by = "arm"
+  ) |>
+  mutate(ratio = q50 / observed_median)
+vpc_end |>
+  transmute(
+    Group = arm, `Figure 5 observed median (mm^3)` = observed_median,
+    `Simulated median (mm^3)` = signif(q50, 3),
+    `Simulated 10th-90th (mm^3)` = paste0(signif(q10, 3), "-", signif(q90, 3)),
+    `Simulated / observed` = round(ratio, 2)
+  ) |>
+  knitr::kable()
+
+# Centre-of-distribution checks (200 animals per arm): a mis-transcribed
+# growth or kill rate moves the day-71 median by far more than these bounds.
+stopifnot(
+  all(vpc_end$ratio > 0.6 & vpc_end$ratio < 1.6),
+  vpc_end$q50[vpc_end$arm == "Control"] > 2 * vpc_end$q50[vpc_end$arm == "Bevacizumab"],
+  vpc_end$q50[vpc_end$arm == "Control"] > 2 * vpc_end$q50[vpc_end$arm == "Vanucizumab"]
+)
+```
+
+# NCA
+
+Not applicable. The model has no drug concentrations (the paper fits tumour volume only and models no pharmacokinetics), so there is no PKNCA analysis. The validation instead rests on the deterministic Figure 2 and Figure 6a replications and on the Figure 5 predictive check above.
+
+# Assumptions and deviations
+
+* **Window factor `N`: printed Eq. 5 versus the authors' Monolix code.** The supplementary Monolix code computes the window factor as `N = Nmax * (Bev + Van) + 1`, where `Bev` and `Van` are non-eliminated drug amounts (`ddt_Bev = 0`) that equal 1 from the first dose, giving `N = Nmax + 1` in the window. The printed Eq. 5 and the Results text ("a tumor 6.7 times larger") give `N = Nmax`. The packaged model uses the printed Eq. 5 with the Table 1 value. The paper's own Figure 2e is reproduced only by `N = Nmax`, while Figure 6a cannot tell the two forms apart (see above). To reproduce the code's typical trajectory, override `lnmax = log(7.7)`. The two forms are not identical with IIV, because the code adds 1 after the random effect.
+* **Treatment covariates.** In the code the vessel kill term is `(delta_V_bev * Bev + delta_V_van * Van) * V`. Because `Bev` and `Van` equal 1 from the first dose onwards, they are encoded as the on/off switches `DOSE_BEVACIZUMAB_MGKG > 0` and `DOSE_VANUCIZUMAB_MGKG > 0`, which also prevents the accumulation a dose record per weekly dose would cause. The 10 mg/kg weekly regimen is the only one studied; another positive dose gives the same full effect, and that is outside the data.
+* **Untreated animals have no window.** In both the code (`Bev = Van = 0`) and the paper (control animals follow Eqs. 1-2), the window factor is 1 and there is no vessel kill without drug. The model sets both by the treatment switch.
+* **Initial-condition ratio `K`.** The Methods text defines `K = T0 / V0`, but Table 1 ('Initial ratio of V/T') and the code (`V_0 = K*X`) define `K = V0 / T0`. The packaged model follows Table 1 and the code. Figures 2 and 6a confirm this: their carrying capacity starts above the tumour volume (140 mm^3 for `T0 = 70`, `K = 2` in Figure 2; about 95 mm^3 for a tumour of about 79 mm^3 in Figure 6a), whereas `K = T0 / V0` would put it below.
+* **Initial-condition time.** Monolix starts the solve at `t_0 = 38`, whereas rxode2 integrates from time 0. The model holds both states at their initial values until `tinit = 38` days, so time stays in days after inoculation (as in the window times) and an event table may start at 0 or at 38.
+* **IIV of the window times.** The Model selection text says the "variance" of `tnorm1` and `tnorm2` was fixed to 0.1, while Table 1 and its footnote report IIV as the standard deviation `omega`, `0.1 FIX`. The packaged model follows Table 1 (`omega = 0.1`, variance 0.01). An SD of 0.1 corresponds to the "small variations" of the window times described in the Discussion, whereas a variance of 0.1 (SD 0.32) would let the window move by more than 15 days. Because the two times vary independently, a small fraction of simulated animals have `tnorm_start >= tnorm_end` and so no window.
+* **Starting tumour volumes for the VPC.** The paper reports only the 70 mm^3 group mean; the log-normal spread (log-scale SD 0.3) is the maintainers' choice, matched by eye to the day-38 spread in Figures 1 and 5.
+* **Chemotherapy scenarios (Eqs. 7-11, Figure 6b-d) are not packaged.** The paper's theoretical combination with a cytotoxic drug borrows its parameters from another model (its ref. 28) and was not fitted to any data. As printed, with `C = alpha_C * N * V * exp(-k * mod(t, 1))` and the resistance term `exp(-lambda * t)` on time after inoculation, it predicts much more tumour kill than Figure 6b-d shows (about 17 mm^3 at day 71 for the day 38-59 schedule versus about 65 mm^3 in Figure 6d). No simple rescaling of `C` or shift of the resistance-time origin reproduces all three panels, so the scenario cannot be rebuilt from the paper without guessing.
+* **Histology comparison.** The day-71 vessel-density comparison of Supplementary Material 4 is a normalised bar chart and only qualitative, so it is not reproduced.
+* No erratum or correction was found for this article (checked 2026-12-25).
