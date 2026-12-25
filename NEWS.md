@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2007 valsartan pediatric sitting systolic and diastolic blood-pressure Emax dose-response models (`FDA_2007_valsartan_sbp`, `FDA_2007_valsartan_dbp`; [NDA 021283 SUPPL-24](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2007/021283Orig1s024.pdf)) -- hypertensive pediatric patients aged 6-16 years (Study CVAL489A2302).
+- Add FDA 2010 alfuzosin (NDA 021287 SUPPL-16 pediatric clinical pharmacology review, [PDF](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/21287s016_Alfuzosin_Cllinpharmltr.pdf)) -- children and adolescents (2-16 years) with elevated detrusor leak point pressure of neuropathic etiology receiving oral solution or extended-release tablets (sponsor Study POH0209).
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
