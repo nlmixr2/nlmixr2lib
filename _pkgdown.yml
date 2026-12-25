@@ -290,6 +290,8 @@ navbar:
         href: articles/White_2022_alfaxalone_rat.html
       - text: "Alfentanil pbpk (Han 2025)"
         href: articles/Han_2025_cyp3a4_pediatric_geriatric_pbpk.html
+      - text: "Alfuzosin (FDA 2010)"
+        href: articles/FDA_2010_alfuzosin.html
       - text: "Alirocumab (Djebli 2017)"
         href: articles/Djebli_2017_alirocumab.html
       - text: "Alirocumab (Martinez 2019)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2010_alfuzosin
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat
