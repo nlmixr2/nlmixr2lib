@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Adehin 2019 quinine ([doi:10.1016/j.curtheres.2019.100567](https://doi.org/10.1016/j.curtheres.2019.100567)) -- Nigerian healthy volunteers and patients with acute uncomplicated malaria (first 48 h and post-48 h chronic dosing).
+- Add Koomen 2020 aleglitazar ([doi:10.1111/dom.13862](https://doi.org/10.1111/dom.13862)) -- adults with type 2 diabetes mellitus after an acute coronary syndrome (AleCardio PK substudy).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
