@@ -6,7 +6,7 @@
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
-- Add FDA 2017 nivolumab, BLA 125554/S-034 ([review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2017/125554Orig1s034.pdf)) -- adults with advanced solid tumors including metastatic colorectal cancer and glioblastoma.
+- Add FDA 2024 trastuzumab deruxtecan intact-ADC PK, ORR and ILD exposure-response ([BLA 761139 SUPPL-28 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2025/761139Orig1s028.pdf)) -- adults with HER2-expressing advanced solid tumours (PK); HER2 IHC 3+ solid tumours (exposure-response).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
