@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Boonsathorn 2019 posaconazole ([doi:10.1007/s40262-018-0658-1](https://doi.org/10.1007/s40262-018-0658-1)) -- immunocompromised infants and children (6 months to 18 years) receiving oral suspension or tablets.
+- Add Avedissian 2019 cefepime plasma and CSF PK ([doi:10.1128/mSphere.00595-18](https://doi.org/10.1128/mSphere.00595-18)) -- healthy male Sprague-Dawley rats (four-compartment model with a CSF lag compartment, fitted nonparametrically in Pmetrics).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
