@@ -6,7 +6,7 @@
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
-- Add FDA 2009 esomeprazole population PK, FDA reviewer's fit ([NDA 21-957 SE5-004 / NDA 21-153 SE8-005 clinical pharmacology review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021957se5-004_se8-005_Esomeprazole%20(Nexium)_Clinpharm_BPCA.pdf)) -- children from birth to 17 years.
+- Add FDA 2018 fosaprepitant ([NDA 022023 S-017 pediatric clinical pharmacology review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/261_22023S017-fosaprepitant-clinpharm-bpca.pdf)) -- aprepitant after oral aprepitant or IV fosaprepitant in children 6 months to 17 years with CINV or PONV.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
