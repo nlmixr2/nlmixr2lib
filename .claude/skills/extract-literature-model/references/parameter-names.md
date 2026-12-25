@@ -2,7 +2,61 @@
 
 **Machine-readable source of truth:** `inst/references/parameter-names.md` in the `nlmixr2lib` package. That file is parsed at runtime by `R/conventions.R::.parseTypedNamesMd` and seeds the canonical `pkParams`, `pkBareParams`, and `paperNamedParams` lists used by `checkModelConventions()`. New canonical parameter names MUST be added there; this skill reference is the user-facing summary kept in sync with that file. Companion references: `vignettes/create-model-library.Rmd` (narrative). Covers structural PK parameters, transform prefixes, fixed parameters, IIV, covariate-effect parameters, endogenous / mechanistic parameters, residual error, and file-level metadata.
 
-**Stop-and-ask gate (Phase 1 pre-flight + Phase 3 drafting):** If the model you are extracting needs a parameter name that is NOT in this document, file a sidecar BEFORE writing the model file. Propose: the canonical name (with `l` prefix if log-transformed), its role (one sentence), source paper's local name(s) it would replace, why it isn't an alias of an existing canonical (e.g., why this isn't just `cl_ss` / `cl_time` / `cl_renal` / `cl_nonren` under a different label), and any cross-precedent in existing registered model files. Wait for operator approval before committing. Trivial notation differences (case-only, NONMEM `V1`/`V2`/`V3` → `vc`/`vp`/`vp2`, paper's `Kel` → canonical `kel`) translate silently and do NOT need a sidecar.
+**Stop-and-ask gate (Phase 1 pre-flight + Phase 3 drafting):** If the model you are extracting needs a parameter name that is NOT in this document, file a sidecar BEFORE writing the model file. Propose: the canonical name (with `l` prefix if log-transformed), its role (one sentence), source paper's local name(s) it would replace, why it isn't an alias of an existing canonical (e.g., why this isn't just `cl_ss` / `cl_time` / `cl_renal` / `cl_nonrenal` under a different label), and any cross-precedent in existing registered model files. Wait for operator approval before committing. Trivial notation differences (case-only, NONMEM `V1`/`V2`/`V3` → `vc`/`vp`/`vp2`, paper's `Kel` → canonical `kel`) translate silently and do NOT need a sidecar.
+
+## Spelling rule: a short stem, then whole words
+
+A name is a short registered stem followed by words written in full, lower case,
+with `_` between them: `v_blood`, `q_brain`, `cl_hepatic`, `lka_depot2`.
+
+1. **The stem stays short.** `v`, `q`, `cl`, `clint`, `k`, `kp`, `ps`, `vmax`,
+   `km`, with the `l` / `logit` / `probit` transform prefix in front.
+2. **Everything after the stem is spelled out**: organ, tissue, barrier, cell,
+   drug and process. `kp_bone_marrow`, not `kp_bm`; `cl_nonrenal`, not
+   `cl_nonren`; `lkfeces`, not `lkfec`.
+3. **Three short forms are kept because they are the usual word:** `csf`, `bbb`
+   and `rbc`.
+4. **Name the place, never a number.** The second depot's absorption rate is
+   `lka_depot2`, not `lka2`. The registered `vp2` / `q2` peripheral series is the
+   one exception.
+5. **Take the meaning from the source's definition of the parameter, not from its
+   symbol.** The same symbol means different things in different papers: `VBC`
+   is a blood volume in one and a brain volume in another. The label's unit
+   settles the stem: a rate in 1/time is `k_`, not `q_`.
+
+| Quantity | Name | Unit |
+|---|---|---|
+| Volume of a place | `v_<place>` | volume |
+| Organ volume as a fraction of body weight | `fvol_<organ>` | unitless |
+| Vascular volume as a fraction of an organ | `fvasc_<organ>` | unitless |
+| Blood flow to a place | `q_<place>` | volume/time |
+| Organ blood flow as a fraction of cardiac output | `fq_<organ>` | unitless |
+| Clearance by a route or organ | `cl_<route>`, intrinsic `clint_<organ>` | volume/time |
+| Ratio of one route's clearance to the parent's | `clrat_<metabolite>` | unitless |
+| Tissue:plasma partition | `kp_<tissue>`, unbound `kpu_`, unbound:unbound `kpuu_` | unitless |
+| Tissue:blood partition, or another reference phase | `pc_<tissue>` | unitless |
+| Permeability-surface area product | `ps_<barrier>` | volume/time |
+| Permeability as a fraction of tissue blood flow | `pa_<tissue>` | unitless |
+| Rate constant between two places | `k_<from>_<to>` | 1/time |
+
+| Source symbol | Name |
+|---|---|
+| `VBC`, defined as blood volume | `v_blood` |
+| `VBC`, defined as brain volume, as a fraction of body weight | `fvol_brain` |
+| `QBR`, brain blood flow | `q_brain` |
+| `KA2`, absorption from the second depot | `lka_depot2` |
+| `PLI`, liver:plasma ratio | `kp_liver` |
+| `KFEC`, faecal excretion | `lkfeces` |
+
+The registers hold the canonical lists: `inst/references/parameter-names.md` for
+stems and families, `inst/references/compartment-names.md` for the names of
+places. Use the place name found there. A name that belongs to one model only
+follows the same rule and is then declared in `paper_specific_parameters`.
+
+`checkModelConventions()` reports an abbreviated place or a numbered depot as an
+error (category `abbreviated_parameter`) and gives the spelled-out form. A
+`paper_specific_parameters` declaration does not lift it, and names are not added
+to `inst/references/unregistered-parameter-names.txt`: rename the parameter.
 
 ## Structural PK parameters
 
@@ -56,10 +110,10 @@ the registered CL component suffixes:
 
 - `lcl_ss` — steady-state arm of CL.
 - `lcl_time` — time-varying decay arm of CL.
-- `lcl_renal` / `lcl_nonren` — renal vs non-renal arm (e.g., cefepime additive renal-plus-non-renal).
+- `lcl_renal` / `lcl_nonrenal` — renal vs non-renal arm (e.g., cefepime additive renal-plus-non-renal).
 - `lk0_elimination` — log of a constant-rate (zero-order) elimination from central (amount / time), bare `k0_elimination`, entering as `- k0_elimination` in the central ODE (Grisic_2020_cetuximab_lcl_zo.R, paper `K0`). Not a zero-order input rate (`lr_<cmt>`) and not the PFOS `lk0`.
 
-Inside `model()` the bare names are `cl_ss`, `cl_time`, `cl_renal`, `cl_nonren`. Source-paper terms like `clinf`, `clss`, `clt`, `clD` map onto these:
+Inside `model()` the bare names are `cl_ss`, `cl_time`, `cl_renal`, `cl_nonrenal`. Source-paper terms like `clinf`, `clss`, `clt`, `clD` map onto these:
 
 - `clinf` (terminal / asymptotic CL), `clss` (steady-state CL) → `cl_ss`.
 - `clt` (time-varying CL component) → `cl_time`.
@@ -75,15 +129,15 @@ example is `crcl_hinge` / `lcrcl_hinge`:
 ```r
 ini({ lcrcl_hinge <- log(37.7); label("Breakpoint above which the CL/F vs CrCl relationship is flat (mL/min)") })
 model({
-  cl_nonren  <- exp(lcl_nonren + etalcl_nonren)
+  cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
   crcl_hinge <- exp(lcrcl_hinge)
-  cl         <- cl_nonren + e_crcl_cl_renal * exp(etae_crcl_cl_renal) * min(CRCL, crcl_hinge)
+  cl         <- cl_nonrenal + e_crcl_cl_renal * exp(etae_crcl_cl_renal) * min(CRCL, crcl_hinge)
 })
 ```
 
 `min()` is exact in rxode2, so the clamp needs no smooth-step workaround.
 The plateau is NOT a separate parameter -- by continuity it is
-`cl_nonren + e_crcl_cl_renal * crcl_hinge` -- so a source tabulating an
+`cl_nonrenal + e_crcl_cl_renal * crcl_hinge` -- so a source tabulating an
 intercept, a slope and a breakpoint but no plateau is reporting this shape.
 
 - NOT `<cov>50`: there is no half-maximal point in a hinge (`pna50`, `ec50`
@@ -296,7 +350,7 @@ Canonical first-order absorbed-amount cap: **`lamt_fo`** (bare `amt_fo`, dose
 units). Up to `amt_fo` of each dose is absorbed first-order from `depot`; the
 first-order fraction is `ffo = min(1, amt_fo / dose)` and the remaining
 `1 - ffo` of the bioavailable dose enters `central` zero-order, usually at a
-modelled rate `r1` (`rate(central) <- r1`, dose records `rate = -1`). Each
+modelled rate `r_central` (`rate(central) <- r_central`, dose records `rate = -1`). Each
 administration is then two dose records (depot and central) with the same
 `amt`, and the per-administration dose must be a covariate column because the
 split is evaluated at the dose. Distinct from `logitffo` (a dose-independent
@@ -340,7 +394,7 @@ that resolve the gastric and intestinal lumen as explicit states (`stomach`,
   the intestinal lumen. Source-paper aliases: `Kst`, `kst`, `k_st`, `KST`.
   Founding example: `Ai_2024_ractopamine_goat_pbpk.R` (`Kst = 0.0910 /h`); also
   `Yang_2025_matrine_pig_pbpk.R` (`kst = 0.8545 /h`).
-- `lkfec` -- **faecal excretion rate constant** for unabsorbed drug leaving
+- `lkfeces` -- **faecal excretion rate constant** for unabsorbed drug leaving
   `gut_lumen` as faeces. Names the *process* (excretion to faeces) rather than
   the compartment, so it cannot be misread as a general gut-transit rate.
   Source-paper aliases: `ke`, `k_e`, `Kgut`, `kgut`, `kint`, `kF`. Founding
@@ -353,21 +407,18 @@ that resolve the gastric and intestinal lumen as explicit states (`stomach`,
   (`kbi = 0.05835 /h`, liver into gut lumen).
 - `lkreab` -- **intestinal reabsorption rate constant**, the *return leg* of
   enterohepatic recycling: drug moving out of `gut_lumen` back into the
-  perfused `gut` tissue after biliary delivery. Competes with `lkfec` for the
+  perfused `gut` tissue after biliary delivery. Competes with `lkfeces` for the
   same pool, so a recycling model normally carries both. Source-paper aliases:
   `krac`, `k_ra`, `kr`. Founding example: `Law_2017_egcg_rat_pbpk.R`
   (`krac = 0.67 /min per kg^-0.3`). Ratified 2026-09-21. Where the source
   tabulates a body-weight scaling coefficient rather than a rate, `ini()` holds
   the coefficient and `model()` applies the exponent.
 
-Four boundaries to respect:
+Three boundaries to respect:
 
 - `lkbile` is **not** `kbm`. `kbm` is registered as the biliary-*metabolite*
   excretion rate constant (a metabolite leaving a plasma / central compartment);
   `lkbile` is parent drug leaving `liver`. Do not widen `kbm` to cover this case.
-- `lkgut` appears in `Yang_2023_diclazuril_chicken_pbpk.R` and
-  `Ai_2024_ractopamine_goat_pbpk.R` for the same concept as `lkfec`. It predates
-  this section and is an unregistered legacy spelling; use `lkfec` in new models.
 - The absorption rate constant out of `gut_lumen` remains the ordinary canonical
   `lka` -- do not mint a gut-specific absorption name.
 - `lkreab` is **not** `lka`. `lka` is the first-pass absorption of the
@@ -624,7 +675,7 @@ concentration in plasma or blood, driving that tissue's perfusion- or
 permeability-limited distribution term:
 
 ```
-d/dt(liver) <- q_liver * (Cc - liver / vliver / kp_liver) - ...
+d/dt(liver) <- q_liver * (Cc - liver / v_liver / kp_liver) - ...
 ```
 
 `<tissue>` is the same lowercase anatomical token as the corresponding PBPK
@@ -888,7 +939,7 @@ exponent in each of two age strata within one NONMEM run, OFV 2272.810).
 Precedent predating this entry, in files that use the pattern without having
 registered it: `Duong_2016_WHIG_T2DM.R` (`b0_s1` / `b0_s23`),
 `Frohlich_2018_mRNA_translation.R` (`lkdeg_egfp` / `lkdeg_d2egfp`),
-`Friberg_2012_voriconazole.R` (`expSdStdy1` / `expSdStdy2` / `expSdStdy34`).
+`Friberg_2012_voriconazole.R` (`expSd_study1` / `expSd_study2` / `expSd_study34`).
 
 **Registered levels.** For the stratifiers sex, ADA status, regimen, route,
 tumour type, study / phase, population, assay, sampling design, time window
@@ -908,13 +959,13 @@ feeding state) is a new family: sidecar-ask before minting its levels.
 
 ## Endogenous / mechanistic parameters
 
-For endogenous turnover, steady-state, and enzyme-kinetic models (e.g., `igg_kim_2006`, `phenylalanine_charbonneau_2021`), parameters come from mechanism rather than from a CL/V parameterization. Use the names the paper uses; lower-case snake-case by default. Log-transform only positive-constrained parameters that are being *estimated* — not mechanistic constants that the source paper reports as point values.
+For endogenous turnover, steady-state, and enzyme-kinetic models (e.g., `igg_kim_2006`, `phenylalanine_charbonneau_2021`), parameters come from mechanism rather than from a CL/V parameterization. Keep the paper's concepts, and spell their names by the rule at the top of this file. Log-transform only positive-constrained parameters that are being *estimated* — not mechanistic constants that the source paper reports as point values.
 
 Recommended patterns:
 
 - `vmax`, `km` — Michaelis–Menten constants for each enzyme / transporter. Name-disambiguate when several coexist: `vmax_pah`, `km_pah`, `vmax_trans`, `km_trans`.
 - `kint`, `kcat`, `kpro`, `krmr` — fractional rate constants (1/time). When a rate is recomputed at steady state vs. dynamically, suffix the steady-state value with `_0` (e.g., `kcat_0`) and leave the dynamic one unsuffixed.
-- `bl_<species>` — baseline concentration of an endogenous species (e.g., `bl_phe`, `bl_gut`). Use this as the initial condition: `<species>(0) <- bl_<species>`.
+- `rbase_<species>` — baseline concentration of an endogenous species (e.g., `rbase_phe`). Use this as the initial condition: `<species>(0) <- rbase_<species>`.
 - `f_<fraction>` — unitless fractional-activity scalars (e.g., `f_pah` = fraction of healthy PAH activity).
 - Response-state and aging-layer rate constants: `k<state>` fills a named state (`kbwloss`, `khba1cred`, `knausea`), `emax_<state>` is its logistic plateau, `kdam` / `krep_clear` / `krep_deg` / `krapa` drive `damage` / `repair`, `kfra` / `kfra_rep` / `kbag` drive `frailty` / `bioagegap`, and `drug_d` / `drug_r` are `fixed()` time-averaged combination-therapy scalars. Founding example: `Goryanin_2026_semaglutide_aging_qsp.R`.
 - `vd` — body-weight-normalized volume of distribution (L/kg) when the paper uses it that way. Don't rename to `vc` if the paper's mechanism makes `vd` meaningful.
