@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jusko 2025 dexamethasone (human, rabbit) and betamethasone (rat) efflux from loaded erythrocytes ([doi:10.1007/s11095-025-03913-4](https://doi.org/10.1007/s11095-025-03913-4)) -- three-fraction fractional-input two-compartment models fit to digitised mean IV profiles.
+- Add Thomas 2025 benzene metabolism ([doi:10.3390/ijms26178550](https://doi.org/10.3390/ijms26178550)) -- two-pathway Michaelis-Menten-like model of urinary E,E-muconic acid vs urinary benzene in Tianjin workers (female nonsmoker / male nonsmoker / male smoker subgroups).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
