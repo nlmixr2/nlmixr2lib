@@ -1,0 +1,711 @@
+---
+title: "Quinine (Adehin 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Quinine (Adehin 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Adehin et al. (2019) developed a one-compartment population pharmacokinetic
+model with first-order oral absorption for quinine in Nigerian healthy
+volunteers and patients with acute symptomatic uncomplicated malaria, fitted
+in Monolix 4.4.0 using SAEM. The paper reports two complete population fits
+in Table 3, packaged here as two companion models:
+
+1. **`Adehin_2019_quinine`** (Dataset 1, first 48 h): pooled fit to healthy
+   subjects (single oral dose, 0-48 h) and acute malaria patients (first 5
+   oral doses, 0-48 h).
+2. **`Adehin_2019_quinine_post48h`** (Dataset 2, after 48 h): stratified
+   re-fit to post-48 h chronic dosing data (48-208 h, steady state assumed) in
+   malaria-infected patients, capturing the post-parasitaemia-clearance
+   expansion of `V` and `CL`.
+
+* Citation: `r rxode2::rxode(readModelDb("Adehin_2019_quinine"))$reference`
+* Description (Dataset 1, 0-48 h): `r rxode2::rxode(readModelDb("Adehin_2019_quinine"))$description`
+* Description (Dataset 2, post-48 h): `r rxode2::rxode(readModelDb("Adehin_2019_quinine_post48h"))$description`
+* Article: [Curr Ther Res Clin Exp 2019; 91: 33-38](https://doi.org/10.1016/j.curtheres.2019.100567)
+
+# Population
+
+The analysis pooled published plasma quinine concentration-time profiles from
+two Nigerian cohorts (Table 1 of Adehin 2019), totaling 30 subjects and at
+least 301 plasma concentration measurements:
+
+* **Healthy Nigerian volunteers** (`n = 24`; Igbinoba et al. 2015): 18 males
+  and 6 females (25% female), mean (SD) age 23.95 (2.53) years and mean (SD)
+  body weight 61.63 (7.64) kg. Each received a single oral 600 mg dose of
+  quinine sulphate (approx. 8 mg/kg quinine base) with blood sampling at 0, 1,
+  2, 4, 6, 8, 12, 24, 36, and 48 h (HPLC-UV LLOQ 0.37 ug/mL).
+* **Nigerian patients with acute symptomatic uncomplicated malaria** (`n = 6`;
+  Babalola et al. 1998): 3 males and 3 females (50% female), mean (SD) age 13
+  (4.82) years and mean (SD) body weight 34.50 (16.27) kg. Patients received
+  8 mg/kg oral quinine base (as quinine dihydrochloride) every 12 h on day 1
+  and every 8 h for 6 consecutive days (5 doses in the first 48 h, 15
+  additional doses from 48 to 208 h), sampled at 0, 0.5, 1, 2, 4, 6, 8, 12,
+  24, 27, 48, 51, 72, 96, 120, 123, 144, 147, 160, 162, 164, 168, 172, 184,
+  196, and 208 h (HPLC-UV LLOQ 0.03 ug/mL). Malaria parasites were completely
+  cleared within 24 h of initiating therapy (Discussion).
+
+The pooled cohort was 30% female (9/30) with a median reference body weight of
+59 kg (Results equations). The same metadata are available programmatically
+via `rxode2::rxode(readModelDb("Adehin_2019_quinine"))$population` and
+`rxode2::rxode(readModelDb("Adehin_2019_quinine_post48h"))$population`.
+
+# Source trace
+
+Every parameter in `inst/modeldb/specificDrugs/Adehin_2019_quinine.R` and
+`inst/modeldb/specificDrugs/Adehin_2019_quinine_post48h.R` carries an inline
+source comment. The table below collects the full trace for both models.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| Dataset 1 (`Adehin_2019_quinine`) | `lfdepot` (`F`) | `fixed(log(0.9))` | Methods; Table 3 (Dataset 1): `F = 0.9 (fixed)` |
+| Dataset 1 | `lka` (`ka`) | `log(1.716)` (1/h) | Table 3 (Dataset 1): `1.716` (RSE 20%; bootstrap mean `1.684`, 95% CI `1.371-2.0428`) |
+| Dataset 1 | `lvc` (`V`) | `log(117.793)` (L) | Table 3 (Dataset 1): `117.793` (RSE 7%; bootstrap mean `129.624`, 95% CI `112.362-146.534`) |
+| Dataset 1 | `lcl` (`CL`) | `log(9.139)` (L/h) | Table 3 (Dataset 1): `9.139` (RSE 5%; bootstrap mean `9.019`, 95% CI `8.101-9.879`) |
+| Dataset 1 | `e_wt_vc` (`beta_V, body weight`) | `2.198` | Table 3 (Dataset 1): `2.198` (RSE 15%); Results `V_i` equation |
+| Dataset 1 | `e_wt_cl` (`beta_CL, body weight`) | `0.722` | Table 3 (Dataset 1): `0.722` (RSE 19%); Results `CL_i` equation |
+| Dataset 1 | `e_dis_malaria_acute_vc` (`beta_V, infection status`) | `0.993` | Table 3 (Dataset 1): `0.993` (RSE 27%); Results `V_i` equation (Monolix log-scale categorical form `exp(beta * 1_infected)`) |
+| Dataset 1 | `etalka` (`omega_Ka^2`) | `0.833^2` (`0.6939`) | Table 3 (Dataset 1): `omega_Ka = 0.833` (RSE 21%; Monolix log-scale SD) |
+| Dataset 1 | `etalvc` (`omega_V^2`) | `0.329^2` (`0.1082`) | Table 3 (Dataset 1): `omega_V = 0.329` (RSE 15%; Results prose: `32.9%`) |
+| Dataset 1 | `etalcl` (`omega_CL^2`) | `0.227^2` (`0.0515`) | Table 3 (Dataset 1): `omega_CL = 0.227` (RSE 15%; Results prose: `22.7%`) |
+| Dataset 1 | `addSd`, `propSd` | `fixed(0)`, `fixed(0)` | Results states combined error model selected; magnitudes unreported in paper |
+| Dataset 2 (`Adehin_2019_quinine_post48h`) | `lfdepot` (`F`) | `fixed(log(0.9))` | Table 3 (Dataset 2): `0.9 (fixed)` |
+| Dataset 2 | `lka` (`ka`) | `fixed(log(1.716))` (1/h) | Table 3 (Dataset 2): `1.716 (fixed)` |
+| Dataset 2 | `lvc` (`V`) | `log(130.703)` (L) | Table 3 (Dataset 2): `130.703` (RSE 22%; bootstrap mean `157.415`, 95% CI `93.918-241.983`) |
+| Dataset 2 | `lcl` (`CL`) | `log(10.485)` (L/h) | Table 3 (Dataset 2): `10.485` (RSE 15%; bootstrap mean `8.893`, 95% CI `5.878-12.944`) |
+| Dataset 2 | `e_wt_vc`, `e_wt_cl`, `e_dis_malaria_acute_vc` | `fixed(2.198)`, `fixed(0.722)`, `fixed(0.993)` | Table 3 (Dataset 2): carried forward from Dataset 1 (no RSE reported) |
+| Dataset 2 | `etalvc` (`omega_V^2`) | `0.568^2` (`0.3226`) | Table 3 (Dataset 2): `omega_V = 0.568` (RSE 29%; Monolix log-scale SD) |
+| Dataset 2 | `etalcl` (`omega_CL^2`) | `0.375^2` (`0.1406`) | Table 3 (Dataset 2): `omega_CL = 0.375` (RSE 28%; Monolix log-scale SD) |
+| Dataset 2 | `addSd`, `propSd` | `fixed(0)`, `fixed(0)` | Results states combined error model selected; magnitudes unreported in paper |
+| Both | `cl <- exp(lcl + etalcl) * (WT / 59)^e_wt_cl` | n/a | Results inline `CL_i` equation (`WT_median = 59` kg) |
+| Both | `vc <- exp(lvc + etalvc) * (WT / 59)^e_wt_vc * exp(e_dis_malaria_acute_vc * DIS_MALARIA_ACUTE)` | n/a | Results inline `V_i` equation (Monolix 4.4.0 log-scale categorical parameterization) |
+| Both | `d/dt(depot)`, `d/dt(central)`, `f(depot) <- exp(lfdepot)`, `Cc <- central / vc` | n/a | Methods & Results: 1-compartment oral model with fixed `F = 0.9` |
+
+# Virtual cohort
+
+Original individual-level data are not publicly available. Virtual cohorts of
+`n = 150` subjects per regimen (within the 200-per-arm cap) are generated from
+truncated normal weight distributions matching the means and SDs in Table 1 of
+Adehin 2019 (healthy adults: mean 61.63 kg, SD 7.64 kg, truncated to 45-85 kg;
+malaria patients: mean 34.50 kg, SD 16.27 kg, truncated to 14-65 kg). All
+three arms use disjoint subject IDs.
+
+```{r cohort}
+set.seed(20190912)
+
+rtruncnorm <- function(n, mean, sd, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- rnorm(n * 2L, mean = mean, sd = sd)
+    out <- c(out, cand[cand >= lo & cand <= hi])
+  }
+  out[seq_len(n)]
+}
+
+make_cohort <- function(n, wt_mean, wt_sd, wt_lo, wt_hi,
+                        malaria_flag, dose_times, dose_fn,
+                        obs_times, treatment_label, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = rtruncnorm(n, wt_mean, wt_sd, wt_lo, wt_hi),
+    DIS_MALARIA_ACUTE = as.integer(malaria_flag),
+    treatment = treatment_label
+  )
+
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      amt  = dose_fn(WT),
+      evid = 1L,
+      cmt  = "depot"
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt  = NA_real_,
+      evid = 0L,
+      cmt  = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 150L
+
+# Arm 1: Healthy subjects, single oral 600 mg dose (0-48 h, plus extended tail
+# to 96 h for terminal half-life and AUC0-inf NCA estimation).
+obs_healthy <- sort(unique(c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 18, 24, 36, 48, 72, 96)))
+ev_healthy <- make_cohort(
+  n = n_per_arm,
+  wt_mean = 61.63, wt_sd = 7.64, wt_lo = 45, wt_hi = 85,
+  malaria_flag = 0L,
+  dose_times = 0,
+  dose_fn = function(wt) rep(600, length(wt)),
+  obs_times = obs_healthy,
+  treatment_label = "Healthy (600 mg SD, 0-48 h)",
+  id_offset = 0L
+)
+
+# Arm 2: Acute malaria patients, first 48 h (8 mg/kg q12h day 1, q8h day 2 = 5 doses).
+obs_acute <- sort(unique(c(
+  0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12,
+  12.5, 13, 14, 16, 20, 24,
+  24.5, 25, 26, 27, 28, 32, 36, 40,
+  40.5, 41, 42, 44, 46, 48
+)))
+ev_malaria_acute <- make_cohort(
+  n = n_per_arm,
+  wt_mean = 34.50, wt_sd = 16.27, wt_lo = 14, wt_hi = 65,
+  malaria_flag = 1L,
+  dose_times = c(0, 12, 24, 32, 40),
+  dose_fn = function(wt) 8 * wt,
+  obs_times = obs_acute,
+  treatment_label = "Malaria acute (8 mg/kg, 0-48 h)",
+  id_offset = n_per_arm
+)
+
+# Arm 3: Post-48 h chronic dosing in malaria patients (8 mg/kg q8h for 15 doses = 120 h,
+# so the final 8 h interval [112, 120] h is well into steady state).
+dose_times_post48 <- seq(0, 112, by = 8)
+obs_post48 <- sort(unique(c(
+  seq(0, 112, by = 8),
+  112 + c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8)
+)))
+ev_malaria_post48 <- make_cohort(
+  n = n_per_arm,
+  wt_mean = 34.50, wt_sd = 16.27, wt_lo = 14, wt_hi = 65,
+  malaria_flag = 1L,
+  dose_times = dose_times_post48,
+  dose_fn = function(wt) 8 * wt,
+  obs_times = obs_post48,
+  treatment_label = "Malaria post-48 h (8 mg/kg q8h, SS)",
+  id_offset = 2L * n_per_arm
+)
+
+events_ds1 <- dplyr::bind_rows(ev_healthy, ev_malaria_acute)
+stopifnot(!anyDuplicated(unique(events_ds1[, c("id", "time", "evid")])))
+stopifnot(!anyDuplicated(unique(ev_malaria_post48[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve `Adehin_2019_quinine` (Dataset 1) over the healthy and acute-malaria
+arms, and `Adehin_2019_quinine_post48h` (Dataset 2) over the post-48 h chronic
+malaria arm, carrying `treatment`, `WT`, and `DIS_MALARIA_ACUTE` through
+`rxSolve(..., keep = ...)`. We also run deterministic typical-value solves
+(`zeroRe()`) for exact closed-form verification.
+
+```{r simulate}
+mod_ds1    <- rxode2::rxode(readModelDb("Adehin_2019_quinine"))
+mod_post48 <- rxode2::rxode(readModelDb("Adehin_2019_quinine_post48h"))
+
+sim_ds1 <- rxode2::rxSolve(
+  mod_ds1,
+  events = events_ds1,
+  keep = c("treatment", "WT", "DIS_MALARIA_ACUTE"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+sim_post48 <- rxode2::rxSolve(
+  mod_post48,
+  events = ev_malaria_post48,
+  keep = c("treatment", "WT", "DIS_MALARIA_ACUTE"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+# Guard against non-finite outputs or significant numerical undershoot
+stopifnot(all(is.finite(sim_ds1$Cc)))
+stopifnot(all(is.finite(sim_post48$Cc)))
+stopifnot(all(sim_ds1$Cc >= -1e-6 * max(sim_ds1$Cc)))
+stopifnot(all(sim_post48$Cc >= -1e-6 * max(sim_post48$Cc)))
+
+sim_ds1$Cc    <- pmax(sim_ds1$Cc, 0)
+sim_post48$Cc <- pmax(sim_post48$Cc, 0)
+
+# Deterministic typical-value solve for the 61.63 kg healthy typical adult
+# (600 mg single dose) to verify ODE integration against the closed-form
+# one-compartment oral equation.
+ev_typ <- make_cohort(
+  n = 1L,
+  wt_mean = 61.63, wt_sd = 1e-6, wt_lo = 61.62, wt_hi = 61.64,
+  malaria_flag = 0L,
+  dose_times = 0,
+  dose_fn = function(wt) rep(600, length(wt)),
+  obs_times = c(0, 1, 2, 4, 6, 8, 12, 24, 36, 48, 72, 96),
+  treatment_label = "Typical healthy (61.63 kg, 600 mg)",
+  id_offset = 0L
+)
+ev_typ$WT <- 61.63
+
+mod_ds1_typ <- mod_ds1 |> rxode2::zeroRe()
+sim_typ <- rxode2::rxSolve(
+  mod_ds1_typ,
+  events = ev_typ,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Closed-form check for 1-cmt oral dose with F = 0.9
+V_typ  <- 117.793 * (61.63 / 59)^2.198
+CL_typ <- 9.139   * (61.63 / 59)^0.722
+ka_typ <- 1.716
+ke_typ <- CL_typ / V_typ
+cf_cc  <- (600 * 0.9 * ka_typ / (V_typ * (ka_typ - ke_typ))) *
+  (exp(-ke_typ * sim_typ$time) - exp(-ka_typ * sim_typ$time))
+pos_idx <- sim_typ$time > 0
+rel_err_ode <- max(abs(sim_typ$Cc[pos_idx] / cf_cc[pos_idx] - 1))
+stopifnot(rel_err_ode < 1e-7)
+```
+
+The ODE numerical solution matches the closed-form one-compartment oral
+equation to a maximum relative error of `r signif(rel_err_ode, 3)`.
+
+# Replicate published figures
+
+## Figure 2C: Visual predictive check for single-dose quinine in healthy adults
+
+Figure 2C of Adehin 2019 presents a corrected VPC over the first 48 h after a
+single oral dose in healthy Nigerian subjects, with green lines for the 10th,
+50th, and 90th observed percentiles. Below we plot the simulated 10th, 50th,
+and 90th percentiles from `Adehin_2019_quinine` alongside visual landmark
+readings of the published median curve from Figure 2C.
+
+```{r figure-2c, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 2C of Adehin 2019: 0-48 h VPC in healthy Nigerian subjects.
+vpc_healthy <- sim_ds1 |>
+  dplyr::filter(treatment == "Healthy (600 mg SD, 0-48 h)", time <= 48) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q10 = quantile(Cc, 0.10, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q90 = quantile(Cc, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Visually read observed median points from Figure 2C (green middle line)
+fig2c_ref <- tibble::tribble(
+  ~time, ~obs_median,
+   1,    3.05,
+   2,    3.65,
+   4,    3.20,
+   6,    2.75,
+   8,    2.45,
+  12,    1.65,
+  24,    0.80,
+  36,    0.35,
+  48,    0.18
+)
+
+ggplot(vpc_healthy, aes(x = time)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = Q50), color = "steelblue4", linewidth = 1) +
+  geom_line(aes(y = Q10), color = "steelblue4", linetype = "dashed") +
+  geom_line(aes(y = Q90), color = "steelblue4", linetype = "dashed") +
+  geom_point(data = fig2c_ref, aes(x = time, y = obs_median),
+             color = "darkgreen", size = 2.2) +
+  labs(
+    x = "Time (h)",
+    y = "Quinine plasma concentration (mg/L)",
+    title = "Figure 2C -- Simulated 0-48 h VPC in healthy Nigerian subjects",
+    subtitle = "Solid/dashed blue: simulated 50th and 10th-90th percentiles (n = 150); green points: visual landmarks of Fig. 2C observed median",
+    caption = "Replicates Figure 2C of Adehin 2019 (600 mg single oral dose)."
+  ) +
+  theme_bw()
+```
+
+## Acute (0-48 h) vs. post-48 h chronic dosing in malaria patients
+
+Adehin 2019 highlights that the infection-induced contraction in `V` and `CL`
+during the first 48 h reverses during subsequent chronic dosing (48-208 h,
+after parasite clearance at 24 h). The figure below compares simulated plasma
+quinine profiles in Nigerian malaria patients (8 mg/kg oral dosing) under
+Dataset 1 (`Adehin_2019_quinine`, first 48 h) and Dataset 2
+(`Adehin_2019_quinine_post48h`, steady-state 8-hourly interval).
+
+```{r malaria-comparison-plot, fig.width = 7, fig.height = 4.5}
+mal_acute_sum <- sim_ds1 |>
+  dplyr::filter(treatment == "Malaria acute (8 mg/kg, 0-48 h)") |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q10 = quantile(Cc, 0.10, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q90 = quantile(Cc, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(phase = "Acute phase (0-48 h, Dataset 1)")
+
+mal_post48_sum <- sim_post48 |>
+  dplyr::filter(time >= 64) |>
+  dplyr::mutate(time_rel = time - 64) |>
+  dplyr::group_by(time_rel) |>
+  dplyr::summarise(
+    Q10 = quantile(Cc, 0.10, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q90 = quantile(Cc, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(time = time_rel) |>
+  dplyr::mutate(phase = "Post-48 h steady state (56 h window, Dataset 2)")
+
+mal_both <- dplyr::bind_rows(mal_acute_sum, mal_post48_sum)
+
+ggplot(mal_both, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "coral2", alpha = 0.25) +
+  geom_line(color = "firebrick", linewidth = 0.9) +
+  geom_hline(yintercept = 20, linetype = "dotted", color = "grey40") +
+  facet_wrap(~phase, scales = "free_x") +
+  labs(
+    x = "Elapsed time in window (h)",
+    y = "Quinine plasma concentration (mg/L)",
+    title = "Simulated malaria-patient quinine profiles: acute vs. post-48 h models",
+    subtitle = "Median and 10th-90th percentiles (n = 150, 8 mg/kg oral); dotted line = 20 mg/L toxicity threshold (Discussion)",
+    caption = "Illustrates Dataset 1 (Adehin_2019_quinine) vs. Dataset 2 (Adehin_2019_quinine_post48h) of Adehin 2019."
+  ) +
+  theme_bw()
+```
+
+## Comparison against published Table 4 disposition parameters
+
+Table 4 of Adehin 2019 reports bootstrap mean (95% CI) population estimates
+of `V` and `CL` for healthy subjects (first 48 h) and malaria-infected
+patients (first 48 h and post-48 h). We compare the simulated cohort mean
+individual `V` and `CL` values from our virtual cohorts against Table 4.
+
+```{r table4-compare}
+param_ds1 <- sim_ds1 |>
+  dplyr::distinct(id, treatment, .keep_all = TRUE) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_V_mean  = mean(vc),
+    sim_CL_mean = mean(cl),
+    .groups = "drop"
+  )
+
+param_post48 <- sim_post48 |>
+  dplyr::distinct(id, treatment, .keep_all = TRUE) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_V_mean  = mean(vc),
+    sim_CL_mean = mean(cl),
+    .groups = "drop"
+  )
+
+param_sim <- dplyr::bind_rows(param_ds1, param_post48)
+
+table4_ref <- tibble::tribble(
+  ~treatment,                              ~pub_V,   ~pub_V_ci,          ~pub_CL, ~pub_CL_ci,
+  "Healthy (600 mg SD, 0-48 h)",           140.435,  "129.921-151.360",  9.587,   "8.867-10.363",
+  "Malaria acute (8 mg/kg, 0-48 h)",        86.833,  "34.725-153.373",   6.640,   "4.496-8.894",
+  "Malaria post-48 h (8 mg/kg q8h, SS)",   157.415,  "93.918-241.983",   8.893,   "5.878-12.944"
+)
+
+table4_cmp <- table4_ref |>
+  dplyr::left_join(param_sim, by = "treatment") |>
+  dplyr::mutate(
+    sim_V_mean  = round(sim_V_mean, 1),
+    sim_CL_mean = round(sim_CL_mean, 2)
+  ) |>
+  dplyr::select(treatment, pub_V, pub_V_ci, sim_V_mean, pub_CL, pub_CL_ci, sim_CL_mean)
+
+table4_cmp |>
+  dplyr::rename(
+    "Cohort"                     = treatment,
+    "Published V (L)"            = pub_V,
+    "Published V 95% CI (L)"     = pub_V_ci,
+    "Simulated mean V (L)"       = sim_V_mean,
+    "Published CL (L/h)"         = pub_CL,
+    "Published CL 95% CI (L/h)"  = pub_CL_ci,
+    "Simulated mean CL (L/h)"    = sim_CL_mean
+  ) |>
+  knitr::kable(
+    caption = "Simulated cohort mean individual V and CL versus Table 4 bootstrap means (95% CI) of Adehin 2019."
+  )
+```
+
+The simulated cohort means for `V` and `CL` fall squarely within the published
+Table 4 95% bootstrap confidence intervals for all three strata, confirming
+the Monolix log-scale parameterization of `beta_V, infection status = 0.993`
+and the body-weight exponents.
+
+# PKNCA validation
+
+Adehin 2019 does not publish a formal non-compartmental analysis (NCA) table
+(noting only in the Discussion that the highest observed `Cmax` in healthy
+Nigerian volunteers was 5.2 mg/L). Below we compute PKNCA summaries across all
+three simulated arms: single-dose NCA (`Cmax`, `Tmax`, `AUC0-48`, `AUC0-inf`,
+`t1/2`) for healthy adults, first-interval (`0-12 h`) and last-interval
+(`40-48 h`) NCA for acute malaria patients, and steady-state `0-8 h` interval
+NCA (`Cmax,ss`, `Cmin,ss`, `Cav,ss`, `AUCtau`) for post-48 h malaria patients.
+
+```{r pknca}
+# 1. Healthy single-dose NCA (0-96 h for terminal slope + 0-48 h partial AUC)
+sim_nca_h <- sim_ds1 |>
+  dplyr::filter(treatment == "Healthy (600 mg SD, 0-48 h)", !is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (no time > 0 or Cc > 0 filter)
+sim_nca_h <- dplyr::bind_rows(
+  sim_nca_h,
+  sim_nca_h |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_h <- ev_healthy |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_h <- PKNCA::PKNCAconc(sim_nca_h, Cc ~ time | treatment + id,
+                           concu = "mg/L", timeu = "h")
+dose_obj_h <- PKNCA::PKNCAdose(dose_h, amt ~ time | treatment + id,
+                               doseu = "mg")
+
+int_h <- data.frame(
+  start      = c(0, 0),
+  end        = c(48, Inf),
+  cmax       = c(FALSE, TRUE),
+  tmax       = c(FALSE, TRUE),
+  auclast    = c(TRUE, FALSE),
+  aucinf.obs = c(FALSE, TRUE),
+  half.life  = c(FALSE, TRUE)
+)
+
+nca_h <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_h, dose_obj_h, intervals = int_h))
+
+# 2. Acute malaria multiple-dose NCA: first 12 h interval [0, 12] and fifth dose [40, 48]
+sim_nca_ma <- sim_ds1 |>
+  dplyr::filter(treatment == "Malaria acute (8 mg/kg, 0-48 h)", !is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca_ma <- dplyr::bind_rows(
+  sim_nca_ma,
+  sim_nca_ma |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_ma <- ev_malaria_acute |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_ma <- PKNCA::PKNCAconc(sim_nca_ma, Cc ~ time | treatment + id,
+                            concu = "mg/L", timeu = "h")
+dose_obj_ma <- PKNCA::PKNCAdose(dose_ma, amt ~ time | treatment + id,
+                                doseu = "mg")
+
+int_ma <- data.frame(
+  start   = c(0, 40),
+  end     = c(12, 48),
+  cmax    = c(TRUE, TRUE),
+  tmax    = c(TRUE, TRUE),
+  cmin    = c(FALSE, TRUE),
+  auclast = c(TRUE, TRUE),
+  cav     = c(FALSE, TRUE)
+)
+
+nca_ma <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ma, dose_obj_ma, intervals = int_ma))
+
+# 3. Post-48 h malaria steady-state NCA over final 8 h dosing interval [112, 120]
+sim_nca_p48 <- sim_post48 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca_p48 <- dplyr::bind_rows(
+  sim_nca_p48,
+  sim_nca_p48 |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_p48 <- ev_malaria_post48 |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_p48 <- PKNCA::PKNCAconc(sim_nca_p48, Cc ~ time | treatment + id,
+                             concu = "mg/L", timeu = "h")
+dose_obj_p48 <- PKNCA::PKNCAdose(dose_p48, amt ~ time | treatment + id,
+                                 doseu = "mg")
+
+int_p48 <- data.frame(
+  start   = 112,
+  end     = 120,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE,
+  cav     = TRUE
+)
+
+nca_p48 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_p48, dose_obj_p48, intervals = int_p48))
+
+# Deterministic PKNCA identity check on the typical 61.63 kg healthy subject:
+# AUC0-inf should match F * Dose / CL and t1/2 should match log(2) * V / CL.
+sim_typ_nca <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L, treatment = "Typical healthy") |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_typ_nca <- tibble::tibble(id = 1L, time = 0, amt = 600, treatment = "Typical healthy")
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_typ_nca, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_typ_nca, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                         aucinf.obs = TRUE, half.life = TRUE)
+))
+typ_res <- as.data.frame(nca_typ$result)
+typ_auc <- typ_res$PPORRES[typ_res$PPTESTCD == "aucinf.obs"]
+typ_thalf <- typ_res$PPORRES[typ_res$PPTESTCD == "half.life"]
+expected_auc <- (0.9 * 600) / CL_typ
+expected_thalf <- log(2) * V_typ / CL_typ
+stopifnot(abs(typ_auc / expected_auc - 1) < 0.03)
+stopifnot(abs(typ_thalf / expected_thalf - 1) < 0.02)
+```
+
+```{r pknca-summary-table}
+summarise_nca <- function(nca_obj) {
+  keep_params <- c("cmax", "cmin", "cav", "tmax", "auclast", "aucinf.obs", "half.life")
+  as.data.frame(nca_obj$result) |>
+    dplyr::filter(!is.na(PPORRES), PPTESTCD %in% keep_params) |>
+    dplyr::mutate(
+      interval = ifelse(is.infinite(end), paste0(start, "-Inf h"), paste0(start, "-", end, " h")),
+      param_label = dplyr::case_when(
+        PPTESTCD == "cmax"       ~ "Cmax (mg/L)",
+        PPTESTCD == "cmin"       ~ "Cmin (mg/L)",
+        PPTESTCD == "cav"        ~ "Cav (mg/L)",
+        PPTESTCD == "tmax"       ~ "Tmax (h)",
+        PPTESTCD == "auclast"    ~ "AUCtau / AUClast (mg*h/L)",
+        PPTESTCD == "aucinf.obs" ~ "AUC0-inf (mg*h/L)",
+        PPTESTCD == "half.life"  ~ "Half-life (h)" 
+      )
+    ) |>
+    dplyr::group_by(treatment, interval, param_label) |>
+    dplyr::summarise(
+      median_val = round(median(PPORRES), 2),
+      iqr_str    = sprintf("%.2f - %.2f", quantile(PPORRES, 0.25), quantile(PPORRES, 0.75)),
+      .groups = "drop"
+    )
+}
+
+nca_all <- dplyr::bind_rows(
+  summarise_nca(nca_h),
+  summarise_nca(nca_ma),
+  summarise_nca(nca_p48)
+)
+
+nca_all |>
+  dplyr::rename(
+    "Regimen"           = treatment,
+    "Interval"          = interval,
+    "NCA parameter"     = param_label,
+    "Simulated median"  = median_val,
+    "IQR (25th-75th)"   = iqr_str
+  ) |>
+  knitr::kable(
+    caption = "PKNCA summary across simulated Nigerian quinine cohorts (n = 150 per arm)."
+  )
+```
+
+## Comparison against published exposure benchmarks
+
+Because Adehin 2019 reports model-based disposition parameters (Table 3 and
+Table 4) and a VPC (Figure 2C) rather than an NCA summary table, we check our
+single-dose healthy PKNCA results against the two quantitative exposure
+benchmarks available in the article:
+
+1. **Healthy `Cmax` benchmark**: Discussion notes the highest observed `Cmax`
+   in healthy Nigerian subjects (`n = 24`) was 5.2 mg/L, and Figure 2C shows a
+   median peak near 3.65 mg/L at 2 h (10th-90th percentile approx. 2.55-5.65
+   mg/L). Our simulated single-dose healthy cohort yields a median `Cmax` of
+   `r round(median(as.data.frame(nca_h$result)$PPORRES[as.data.frame(nca_h$result)$PPTESTCD == "cmax" & is.infinite(as.data.frame(nca_h$result)$end)]), 2)`
+   mg/L and median `Tmax` of
+   `r round(median(as.data.frame(nca_h$result)$PPORRES[as.data.frame(nca_h$result)$PPTESTCD == "tmax" & is.infinite(as.data.frame(nca_h$result)$end)]), 2)`
+   h (within the published 1-3 h window in Introduction).
+2. **Closed-form deterministic identity**: For the typical 61.63 kg healthy
+   adult receiving 600 mg (`F = 0.9`), PKNCA `AUC0-inf` is
+   `r round(typ_auc, 2)` mg\*h/L vs. exact `F * Dose / CL =`
+   `r round(expected_auc, 2)` mg\*h/L, and PKNCA `t1/2` is
+   `r round(typ_thalf, 2)` h vs. exact `log(2) * V / CL =`
+   `r round(expected_thalf, 2)` h.
+3. **Malaria post-48 h exposure shift**: Consistent with Adehin 2019's
+   conclusion, the post-48 h steady-state model (`Adehin_2019_quinine_post48h`)
+   has ~15% higher `CL` and ~11% higher `V` than Dataset 1, keeping steady-state
+   median `Cmax` and `Cav` well below the 20 mg/L severe-toxicity threshold
+   cited in Discussion.
+
+# Assumptions and deviations
+
+* **Exponential form of `beta_V, infection status` (Monolix convention)**: The
+  printed inline equation in Results reads
+  `V_i = V_pop x (WT_i / 59)^2.198 x beta_V 1_{infection status_i = infected} x exp(eta_V)`,
+  which omits `e^` before `beta_V` and would literally evaluate to `V_i = 0`
+  for all 24 healthy subjects (`1_{infected} = 0`). In Monolix 4.4.0, a
+  categorical covariate on a log-normal parameter enters exponentially as
+  `exp(beta_V * 1_{infected})`. Using `exp(0.993 * DIS_MALARIA_ACUTE)` is the
+  only parameterization consistent with Table 2 (`-2LL` drop of 90.06 when
+  adding infection status on `V`), Table 4 (`V = 86.833 L` in malaria patients
+  at mean 34.5 kg vs. `140.435 L` in healthy adults at mean 61.63 kg), and
+  Figure 2B/2C. Because body weight and malaria status were heavily confounded
+  in the pooled cohort (healthy mean 61.63 kg vs. malaria mean 34.50 kg), the
+  freely estimated weight exponent (`2.198`) and positive infection coefficient
+  (`+0.993`) compensate for one another; users should not extrapolate
+  `DIS_MALARIA_ACUTE = 1` to high adult body weights outside the observed
+  malaria cohort.
+* **Unreported combined residual-error parameters**: Results states that a
+  combined residual error model was selected, but no additive or proportional
+  error estimates appear anywhere in the article (Tables 1-4, text, or Figures
+  1-2). Both `addSd` and `propSd` are encoded as `fixed(0)` in both model
+  files rather than inventing error magnitudes; users simulating noisy
+  observations should supply assay-appropriate residual error externally.
+* **Monolix `omega` reporting scale**: Table 3 reports `omega_Ka = 0.833`,
+  `omega_V = 0.329`, and `omega_CL = 0.227` (Dataset 1) and `omega_V = 0.568`,
+  `omega_CL = 0.375` (Dataset 2). Monolix reports `omega` as log-scale SD
+  (confirmed by Results prose describing `CL` variability as `22.7%` and `V`
+  variability as `32.9%`), so `ini()` specifies variances `omega^2`.
+* **Dataset 2 fixed parameters and Dataset 3 omission**: In Table 3 (Dataset
+  2), `F = 0.9` and `ka = 1.716` are explicitly marked fixed, and the three
+  covariate coefficients (`2.198`, `0.722`, `0.993`) are carried over verbatim
+  from Dataset 1 without RSEs; all five are wrapped in `fixed()` in
+  `Adehin_2019_quinine_post48h.R`, and `DIS_MALARIA_ACUTE = 1` should be
+  passed when simulating the malaria cohort with Dataset 2. Dataset 3 (0-208 h
+  in malaria patients) is not packaged separately because the paper reports
+  only two bootstrap summary values in Table 4 (`V = 103.464 L`, `CL = 8.912
+  L/h`) without a full model parameter table.
+* **Salt vs. base dose representation**: Methods describes the healthy single
+  dose as both `8 mg/kg quinine base` and `a single 600-mg oral dose of
+  quinine sulphate (~8 mg/kg quinine)`, whereas malaria patients received
+  `8 mg/kg oral doses of quinine base (as quinine dihydrochloride)`.
+  Replicating Figure 2C confirms that `600 mg` matches the healthy VPC
+  quantiles (`Q50` ~3.3-3.6 mg/L, `Q90` ~5.5 mg/L) directly.
+* **Virtual cohort weight distribution**: Table 1 reports mean (SD) without
+  observed minimum/maximum bounds; the vignette draws weights from truncated
+  normal distributions (healthy 45-85 kg, malaria 14-65 kg).
+* **Erratum and prose discrepancy check**: No erratum or corrigendum tags were
+  present in the PMC JATS XML as of 2026-12-25. Discussion states that `V`
+  decreased by `81%` in infected patients during the first 48 h, whereas the
+  Abstract states `38%` (`1 - 86.833 / 140.435 = 38.2%` from Table 4); `81%`
+  appears to be a typographical error in the Discussion prose.

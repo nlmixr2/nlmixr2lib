@@ -8438,6 +8438,8 @@ navbar:
         href: articles/Yamamoto_2017_cns_pbpk_rat.html
       - text: "Quinidine rifampicin pbpk (Asaumi 2022)"
         href: articles/Asaumi_2022_rifampicin_pgp_ddi_pbpk.html
+      - text: "Quinine (Adehin 2019)"
+        href: articles/Adehin_2019_quinine.html
       - text: "Quinine (Kloprogge 2014)"
         href: articles/Kloprogge_2014_quinine.html
       - text: "Quinine (LeJouan 2005)"
@@ -8446,6 +8448,8 @@ navbar:
         href: articles/Maciel_2024_quinine.html
       - text: "Quinine phenobarbital pbpk (SaeHeng 2022)"
         href: articles/SaeHeng_2022_quinine_phenobarbital.html
+      - text: "Quinine post48h (Adehin 2019)"
+        href: articles/Adehin_2019_quinine.html
       - text: "Quinine rat (Maciel 2024)"
         href: articles/Maciel_2024_quinine.html
       - text: "Quinine rat (Sheng 2016)"
@@ -11555,6 +11559,7 @@ articles:
   - articles/Adamiszak_2025_ceftaroline
   - articles/Adamiszak_2025_fluconazole
   - articles/Adams_1998_zalcitabine
+  - articles/Adehin_2019_quinine
   - articles/Adeojo_2024_levonorgestrel
   - articles/Adiwijaya_2017_irinotecan_liposomal
   - articles/Admiraal_2019_alemtuzumab
