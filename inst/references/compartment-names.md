@@ -1216,14 +1216,21 @@ The MTP framework partitions the bacterial population into three states. The ori
 
 ---
 
-## Preclinical arthritis paw-edema outputs
+## CDAI rheumatoid-arthritis disease-activity score
 
-### paw_area (**canonical absolute hind-paw area disease-progression state**)
+### cdai_ra (**canonical rheumatoid-arthritis Clinical Disease Activity Index output**)
 - **Type:** compartment
-- **Role:** Absolute size of a rodent hind paw, in mm^2, as the state and observed output of a collagen-induced-arthritis (CIA) disease-progression model: the sum of the paw and ankle areas of one hind foot measured with digital calipers. It starts at the individual day-0 paw area (`paw_area(0) <- rbase`), grows at a zero-order natural-growth rate, and from disease onset carries an indirect-response edema term whose production a drug inhibits.
-- **Source aliases:** `Paw` -- Lon 2013 Eq. 4 notation ("paw volume", "paw size" and "paw edema" in the text, all in mm^2).
-- **Example models:** `Lon_2013_abatacept.R` (founding example: `d/dt(paw_area) <- r_paw_area + onset * ((kprod + kin) * (1 - inh) - kout * paw_area)`, with the natural-growth rate kgrow as `r_paw_area` and the onset switch at `tonset` days after collagen induction).
-- **Notes:** Carries an absolute size in mm^2, not a ratio. A model whose output is paw size normalised to its day-0 value (dimensionless, 1 at day 0) uses `paw_swelling` instead; do not divide `paw_area` by its baseline and keep the name. Residual error on this output is `propSd_paw_area` / `addSd_paw_area`.
+- **Role:** Absolute Clinical Disease Activity Index score for rheumatoid arthritis (0-76: 28-joint tender and swollen counts plus patient and physician global assessments on 0-10 scales; CRP-independent), the observed output of an RA disease-activity model. Remission is conventionally CDAI <= 2.8 and low disease activity CDAI <= 10.
+- **Source aliases:** `CDAI` -- Kosinsky 2026.
+- **Example models:** `Kosinsky_2026_olokizumab_cdai.R` (founding example; `cdai_ra <- sqrt_cdai_ra^2`, combined additive + proportional residual on the CDAI scale).
+- **Notes:** The maintainers ratified `cdai_ra` / `sqrt_cdai_ra` (2026-12-24) over the run-together `racdai`. The `_ra` suffix separates it from the Crohn's Disease Activity Index, which shares the abbreviation: `d_cdai` (change-from-baseline Crohn's output), `SCORE_CDAI` (baseline Crohn's index covariate) and `prob_cdai150` all refer to the Crohn's instrument. A model that fits the RA change from baseline should register `cdai_racfb`, as `das28` and `das28cfb` are separated.
+
+### sqrt_cdai_ra (**canonical square-root-scale RA CDAI state**)
+- **Type:** compartment
+- **Role:** ODE state holding the square root of the rheumatoid-arthritis CDAI score, for turnover models fitted on the square-root scale; the observed score is its square, [[cdai_ra]]. An indirect-response model initialises it at the square-root baseline (`sqrt_cdai_ra(0) <- rbase`).
+- **Source aliases:** `Rsqrt` -- Kosinsky 2026 Supplement Equations (s6)-(s8).
+- **Example models:** `Kosinsky_2026_olokizumab_cdai.R` (founding example).
+- **Notes:** Named for the transform-prefix family (`log10_viral_load`, `log_car`, `log_cfu`) because the state and the observed score differ by the transform; a consumer that reads the state as the score misstates every value.
 
 ---
 
