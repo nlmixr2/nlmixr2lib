@@ -8669,6 +8669,28 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Tompkins_2026_romidepsin_rlu.R`, `Tompkins_2026_romidepsin_rlu_oneglo.R`, `Tompkins_2026_romidepsin_rfu.R`.
 - **Notes:** Specific scope because the value is bound to romidepsin and to the in-vitro culture design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (ng/mL siblings `CONC_ADA_NGML`, `CONC_VORI_NGML`). The founding paper also labels each level with `AUC0-24h = 24 * C` (ng*h/mL); that is a relabelling of the same static concentration and needs no separate column. The concentration is a nominal medium concentration in RPMI with 10% FBS, in which the founding paper estimates the unbound fraction at up to about 15%, so models driven by this column carry medium potencies, not unbound or human-plasma potencies.
 
+### CONC_LEDIPASVIR_PGML (**canonical for static in-vitro ledipasvir concentration driving an HCV-replicon viral-dynamics drug-interaction model**)
+- **Description:** Ledipasvir (LDV) concentration held constant in the medium of an in-vitro hepatitis C virus genotype 1b replicon system (the BelloCell continuous-infusion bioreactor), supplied as an exogenous covariate that drives the drug-1 term of a Greco Universal Response Surface Approach (URSA) interaction model. Applied experimental concentration in the in-vitro matrix; distinct from `Cc` and from the plasma `CP_<drug>` PD-driver family.
+- **Units:** pg/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the Greco URSA effect equation as drug 1 (D1), via `D1 / (EC50_D1 * (E/(1-E))^(1/H1))`; set to 0 for the SOF-monotherapy and no-treatment arms, which drop the LDV term.
+- **Source aliases:**
+  - `[Ledipasvir]` / `D1` -- Brown 2017 Table 1 row header and the drug-1 symbol of the Methods URSA equation.
+- **Example models:** `Brown_2017_sofosbuvir_ledipasvir.R` (drug 1 of the two-population HCV-replicon URSA model; experimental levels 0.67, 1.42, 9.97 pg/mL = EC25/EC50/EC95).
+- **Notes:** Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family; the closest sibling is `CONC_ROMIDEPSIN_NGML`, another static in-vitro reporter / luciferase-assay driver. The unit token is `PGML` (not the family-typical `MGL`/`NGML`) because ledipasvir is extraordinarily potent against the genotype 1b replicon: its plate EC50 is 1.4 pg/mL and the model EC50 values are 4.1 pg/mL (susceptible) and 18.6 pg/mL (LDV-resistant), so pg/mL is the scale on which both the experimental concentrations and the EC50 parameters are tabulated. Pairs with `CONC_SOFOSBUVIR_NGML` (drug 2 in the same model).
+
+### CONC_SOFOSBUVIR_NGML (**canonical for static in-vitro sofosbuvir concentration driving an HCV-replicon viral-dynamics drug-interaction model**)
+- **Description:** Sofosbuvir (SOF) concentration held constant in the medium of an in-vitro hepatitis C virus genotype 1b replicon system (the BelloCell continuous-infusion bioreactor), supplied as an exogenous covariate that drives the drug-2 term of a Greco Universal Response Surface Approach (URSA) interaction model. Applied experimental concentration in the in-vitro matrix; distinct from `Cc` and from the plasma `CP_<drug>` PD-driver family.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters the Greco URSA effect equation as drug 2 (D2), via `D2 / (EC50_D2 * (E/(1-E))^(1/H2))`; set to 0 for the LDV-monotherapy and no-treatment arms, which drop the SOF term.
+- **Source aliases:**
+  - `[Sofosbuvir]` / `D2` -- Brown 2017 Table 1 column header and the drug-2 symbol of the Methods URSA equation; `SOF ng/mL` is the Figure 5 x-axis.
+- **Example models:** `Brown_2017_sofosbuvir_ledipasvir.R` (drug 2 of the two-population HCV-replicon URSA model; experimental levels 22.64, 45.52, 295.9 ng/mL = EC25/EC50/EC95).
+- **Notes:** Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family; the closest sibling is `CONC_ROMIDEPSIN_NGML`, another static in-vitro reporter / luciferase-assay driver. The unit token is `NGML` because the experimental concentrations and the Figure 5 axis are reported in ng/mL, even though `EC50_D2` is tabulated in pg/mL (57,356 pg/mL); the consuming model multiplies the column by 1000 to pg/mL before the URSA solve. Pairs with `CONC_LEDIPASVIR_PGML` (drug 1 in the same model).
+
 ### CONC_IMIPENEM_MGL (**canonical for in-vitro imipenem concentration driving an antibacterial PD or receptor-binding model**)
 - **Description:** Unbound imipenem concentration applied to an in-vitro bacterial system, supplied externally as an exogenous covariate. Applied experimental concentration in the in-vitro matrix; distinct from `Cc` and the `CP_<DRUG>` plasma-PD-driver family. Used both time-varying (hollow-fiber infection model growth medium, driving the bacterial-kill PD effect) and static (60-min whole-cell penicillin-binding-protein binding assay, scaling the rate of net influx and PBP access).
 - **Units:** mg/L

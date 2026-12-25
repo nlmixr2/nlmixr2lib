@@ -1086,6 +1086,7 @@
     "photons",
     "lesion",
     "lesions",
+    "RLU",
     "count"
   )
 )
