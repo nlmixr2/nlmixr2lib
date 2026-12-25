@@ -4,6 +4,8 @@
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
+- Add FDA 2015 oxycodone (OxyContin pediatric supplement NDA 022272 S-027 Clinical Pharmacology review, [FDA](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/22272%20%20oxycodone%20clinpharm%20bpca.pdf)) -- pediatric patients from birth to 16 years and adults; IR liquid, IR solid, original and reformulated OxyContin.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).

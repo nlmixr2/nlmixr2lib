@@ -1,0 +1,514 @@
+---
+title: "Oxycodone (FDA 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Oxycodone (FDA 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2015_oxycodone"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2015_oxycodone"))$description`
+* Review: [FDA Clinical Pharmacology Review, NDA 022272 S-027 (OxyContin pediatric efficacy supplement)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/22272%20%20oxycodone%20clinpharm%20bpca.pdf)
+
+**Who fitted the model.** The model was developed and fitted by the
+**sponsor**, Purdue Pharma, in its "Report on Population Pharmacokinetic
+Modeling of Oxycodone in Pediatric and Adult subjects" (NONMEM 7.2, ADVAN7
+TRANS1, FOCE-type estimation with a 1000-replicate stratified bootstrap). The
+FDA pharmacometrics reviewer (Srikanth C. Nallani; team leader Kevin Krudys)
+reproduced the sponsor's Equation 10 and Table 10 in the review (section
+3.2.2, PDF pp. 47-52), judged that the model "adequately characterized the
+pharmacokinetics of oxycodone throughout the entire pediatric population", and
+used its empirical Bayes estimates for the exposure tables of the review. The
+FDA did not refit the model.
+
+The review was signed on 2015-05-15 for supplement S-027 of NDA 022272, the
+application under which reformulated OxyContin was first approved on
+2010-04-05; the model is therefore named for the review year.
+
+**Related library models.** `Franke_2015_oxycodone` (biphasic IR/ER
+oxycodone-acetaminophen in adults), `Agema_2021_oxycodone`,
+`Mehta_2024_oxycodone_brain_pbpk` and the other oxycodone models in the
+library were fitted to different data; none of them is this pooled
+pediatric-plus-adult analysis, and their estimates do not match Table 10.
+
+# Population
+
+The sponsor pooled 5567 plasma oxycodone concentrations from 370 subjects in 8
+studies (5 Phase 1, 3 Phase 3): 255 pediatric patients younger than 18 years
+(weights 2.4-112 kg; 184 of them aged 6-16 years) and adults aged 18-49 years
+from Phase 1 OxyContin studies. The pediatric patients needed opioid analgesia
+and most were already receiving opioids. Four oral formulations were studied:
+immediate-release (IR) liquid (studies OXP1005, birth to 5 years, and OXP3003,
+5-16 years; 0.05-0.2 mg/kg), IR solid tablet or capsule (OC960602, OXP3004),
+the original OxyContin extended-release tablet (OC; OC960602, OTR1005,
+OXP3004) and reformulated OxyContin (ORF; OTR1005, OTR1020, OTR1502,
+OTR3001; 10-80 mg). About 46% of subjects were female (subject-weighted mean
+of the per-study "% male" column of the review's study table, sponsor report
+Table 1). Weight and age were correlated (r = 0.76).
+
+The same information is available programmatically:
+
+```{r population}
+str(rxode2::rxode(readModelDb("FDA_2015_oxycodone"))$population)
+```
+
+# Source trace
+
+All values are from the review's reproduction of the sponsor's Equation 10
+(PDF p. 50) and Table 10 (PDF p. 51). Table 10 prints IIV and residual error
+as variances; its `%CV` column equals `100 * sqrt(variance)` (e.g.
+`sqrt(0.145) = 0.381`), and its additive `SD` column equals
+`sqrt(variance)`, so the packaged standard deviations are square roots of the
+printed variances.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL/F, 70 kg, age >= 1 year) | log(88.2) L/h | Table 10, theta1 |
+| `lvc` (V/F, 70 kg) | log(554) L | Table 10, theta2 |
+| `lka_irliquid` | log(0.972) 1/h | Table 10, theta3 |
+| `lka_irsolid` | log(1.54) 1/h | Table 10, theta4 |
+| `lka_fast` (Ka,OC fast) | log(0.954) 1/h | Table 10, theta5 |
+| `lka_slow` (Ka,OC slow) | log(0.156) 1/h | Table 10, theta6 |
+| `lka_orf` | log(0.358) 1/h | Table 10, theta7 |
+| `lfdepot_irliquid` | log(0.863) | Table 10, theta8 |
+| `lfdepot_irsolid` | log(1.08) | Table 10, theta9 |
+| `lfdepot_oc` | log(1.08) | Table 10, theta10 |
+| `logitfrel` (Fast_OC) | logit(0.595) | Table 10, theta11 |
+| `lfdepot_orf` | fixed(log(1)) | Table 10, theta12 '1 FIXED' (reference formulation) |
+| `e_age_lt1mo_cl` | 0.493 | Table 10, theta13 |
+| `e_age_1mo_1y_cl` | 0.612 | Table 10, theta14 |
+| `e_wt_cl`, `e_wt_vc` | fixed 0.75, fixed 1.0 | Equation 10; Table 10 'Model' column |
+| `etalcl`, `etalvc` block | 0.145, 0.0654, 0.15 | Table 10, Omega 1.1, 2.1, 2.2 |
+| `etalka_fast`, `etalka_slow`, `etalka_orf` | 0.671, 0.119, 0.14 | Table 10, Omega 3.3, 4.4, 5.5 |
+| `propSd_Cc_irliquid`, `addSd_Cc_irliquid` | sqrt(0.147), sqrt(0.848) ng/mL | Table 10, sigma^2 IR liquid |
+| `propSd_Cc_irsolid`, `addSd_Cc_irsolid` | sqrt(0.301), sqrt(0.851) ng/mL | Table 10, sigma^2 IR solid |
+| `propSd_Cc_oc`, `addSd_Cc_oc` | sqrt(0.0522), sqrt(0.00828) ng/mL | Table 10, sigma^2 OC |
+| `propSd_Cc_orf`, `addSd_Cc_orf` | sqrt(0.0822), sqrt(0.0287) ng/mL | Table 10, sigma^2 ORF |
+| `CL/F = theta1 (WT/70)^0.75 theta13^CAGE1 theta14^CAGE2 exp(eta)` | n/a | Equation 10 |
+| `V/F = theta2 (WT/70)^1.0 exp(eta)` | n/a | Equation 10 |
+| `F_OC,fast = theta10 theta11`, `F_OC,slow = theta10 (1 - theta11)` | n/a | Equation 10 |
+| `C = C_hat (1 + eps_prop) + eps_add`, by formulation | n/a | Equation 10 |
+| One compartment, first-order absorption and elimination | n/a | Review section 3.2.2 text (PDF p. 49) |
+
+# Virtual cohorts
+
+The individual data are not public. The cohorts below approximate the age and
+weight ranges the review reports. Body weight is drawn from an approximate
+median weight-for-age curve (WHO 0-2 years, CDC 2-18 years, both sexes
+pooled; rounded values below) with 12% log-normal scatter, so weight and age
+stay correlated as they were in the data.
+
+```{r cohort-helpers}
+# Approximate median weight-for-age (kg), sexes pooled
+wfa <- tibble::tribble(
+  ~age_y, ~wt_kg,
+  0, 3.3,
+  1 / 12, 4.5,
+  0.25, 6.0,
+  0.5, 7.6,
+  1, 9.6,
+  2, 12.2,
+  3, 14.3,
+  4, 16.3,
+  5, 18.3,
+  6, 20.5,
+  8, 25.6,
+  10, 32,
+  12, 40,
+  14, 50,
+  16, 58,
+  18, 65
+)
+weight_for_age <- function(age) {
+  med <- stats::approx(wfa$age_y, wfa$wt_kg, xout = pmin(age, 18), rule = 2)$y
+  med * exp(stats::rnorm(length(age), 0, 0.12))
+}
+
+form_columns <- function(form) {
+  tibble(
+    FORM_OXYCODONE_IRLIQUID = as.integer(form == "IR liquid"),
+    FORM_OXYCODONE_IRSOLID = as.integer(form == "IR solid"),
+    FORM_OXYCODONE_OC = as.integer(form == "OC")
+  )
+}
+
+# One single oral dose per subject: the full dose goes to both `depot` and
+# `depot2`, and f() routes it (f(depot2) is 0 except for OC).
+make_single_dose <- function(subjects, form, dose_mg, obs_times) {
+  subjects <- bind_cols(subjects, form_columns(rep(form, nrow(subjects))))
+  doses <- bind_rows(
+    subjects |> mutate(time = 0, amt = dose_mg, evid = 1L, cmt = "depot"),
+    subjects |> mutate(time = 0, amt = dose_mg, evid = 1L, cmt = "depot2")
+  )
+  obs <- tidyr::crossing(subjects, time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central")
+  bind_rows(doses, obs) |>
+    mutate(treatment = form) |>
+    arrange(id, time, desc(evid))
+}
+```
+
+# Typical-value checks
+
+With the random effects removed the model has closed forms that the solved
+system must reproduce: AUC0-inf = 1000 x F x dose / (CL/F), with the OC dose
+split 0.595 : 0.405 between the fast and slow routes but conserved in total.
+
+```{r typical}
+mod <- readModelDb("FDA_2015_oxycodone")
+mod_typ <- suppressWarnings(rxode2::zeroRe(mod))
+
+typ_subjects <- tibble(id = 1L, WT = 70, AGE = 30)
+obs_grid <- c(seq(0, 2, by = 0.05), seq(2.25, 24, by = 0.25), seq(25, 120, by = 1))
+forms <- c("IR liquid", "IR solid", "OC", "ORF")
+typ_events <- bind_rows(lapply(seq_along(forms), function(i) {
+  make_single_dose(typ_subjects |> mutate(id = i), forms[i], 10, obs_grid)
+}))
+# zeroRe() removes every random effect on purpose; the "no omega/sigma"
+# warnings that rxSolve raises for it are expected and muffled.
+typ_sim <- suppressWarnings(
+  rxode2::rxSolve(mod_typ, events = typ_events, keep = "treatment")
+) |>
+  as.data.frame()
+
+f_rel <- c("IR liquid" = 0.863, "IR solid" = 1.08, "OC" = 1.08, "ORF" = 1)
+typ_auc <- typ_sim |>
+  group_by(treatment) |>
+  arrange(time, .by_group = TRUE) |>
+  summarise(
+    auc_trap = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    cmax = max(Cc),
+    tmax = time[which.max(Cc)],
+    .groups = "drop"
+  ) |>
+  mutate(auc_closed = 1000 * f_rel[treatment] * 10 / 88.2)
+
+knitr::kable(
+  typ_auc |>
+    rename(
+      Formulation = treatment,
+      "AUC0-120 trapezoid (ng*h/mL)" = auc_trap,
+      "Cmax (ng/mL)" = cmax,
+      "Tmax (h)" = tmax,
+      "AUC0-inf closed form (ng*h/mL)" = auc_closed
+    ),
+  digits = 2,
+  caption = "Typical 70 kg adult, single 10 mg dose of each formulation."
+)
+
+# Same parameters on both sides: only quadrature and the 120 h truncation
+# separate them, so a tight bound is the right check.
+stopifnot(all(abs(typ_auc$auc_trap / typ_auc$auc_closed - 1) < 0.01))
+```
+
+The typical 70 kg adult reaches
+`r round(typ_auc$cmax[typ_auc$treatment == "ORF"], 1)` ng/mL and an AUC of
+`r round(typ_auc$auc_closed[typ_auc$treatment == "ORF"])` ng*h/mL after 10 mg
+of ORF. The review quotes the OxyContin label for adults
+at the same dose: Cmax about 11 ng/mL and AUC about 136 ng*h/mL (review p. 4).
+The label AUC is a population mean; with the 38% IIV on CL/F the model's
+arithmetic-mean AUC is `113 * exp(0.145 / 2)` = about 122 ng*h/mL.
+
+```{r figure-profiles, fig.width = 7, fig.height = 4}
+typ_sim |>
+  filter(time <= 24) |>
+  ggplot(aes(time, Cc, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time after dose (h)", y = "Oxycodone Cc (ng/mL)", colour = "Formulation",
+    title = "Typical 70 kg adult, single 10 mg oral dose",
+    caption = "Absorption terms from Table 10 of the review (sponsor Equation 10)."
+  ) +
+  theme_bw()
+```
+
+# Clearance against body weight
+
+The review plots final-model clearance against body weight for pediatric
+patients and adults (review p. 5). The typical curve below shows the fixed
+0.75 exponent and the two infant age bands.
+
+```{r figure-cl-weight, fig.width = 7, fig.height = 4}
+cl_curve <- bind_rows(
+  tibble(WT = seq(2.4, 112, length.out = 300), band = "Age >= 1 year", fac = 1),
+  tibble(WT = seq(2.4, 12, length.out = 100), band = "1 month to < 1 year", fac = 0.612),
+  tibble(WT = seq(2.4, 6, length.out = 100), band = "Age < 1 month", fac = 0.493)
+) |>
+  mutate(cl = 88.2 * (WT / 70)^0.75 * fac)
+
+ggplot(cl_curve, aes(WT, cl, colour = band)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Body weight (kg)", y = "Typical CL/F (L/h)", colour = NULL,
+    title = "Typical oxycodone CL/F against body weight",
+    caption = "Equation 10: CL/F = 88.2 (WT/70)^0.75 x 0.493 (< 1 month) or 0.612 (1 month to < 1 year)."
+  ) +
+  theme_bw()
+```
+
+## Individual CL/F and V/F by weight group
+
+The review tabulates the sponsor's individual (empirical Bayes) CL/F and V/F by
+body-weight group (review p. 5). The groups' weight distributions are not
+printed, so a virtual cohort cannot be matched to them. V/F is proportional to
+weight with no age term, though, so each group's median V/F fixes the
+group's typical weight (`WT = 70 * V/F / 554`), and the model then predicts
+the group's median CL/F with no further assumption. Agreement in CL/F tests
+the 0.75 exponent and the 70 kg reference against the sponsor's own
+individual estimates.
+
+```{r weight-groups}
+published_grp <- tibble::tribble(
+  ~group, ~n, ~cl_median, ~v_median,
+  "<10 kg", 43, 7.2, 37.6,
+  "11-20 kg", 23, 31.9, 117.9,
+  "21-60 kg", 138, 64.8, 369.6,
+  ">60 kg", 168, 91.8, 584.1
+)
+grp_cmp <- published_grp |>
+  mutate(
+    wt_implied = 70 * v_median / 554,
+    cl_pred = 88.2 * (wt_implied / 70)^0.75,
+    cl_pct = 100 * (cl_pred / cl_median - 1)
+  )
+
+knitr::kable(
+  grp_cmp |>
+    rename(
+      "Weight group" = group, "N" = n,
+      "Median CL/F review (L/h)" = cl_median, "Median V/F review (L)" = v_median,
+      "Weight implied by V/F (kg)" = wt_implied,
+      "CL/F predicted, age >= 1 year (L/h)" = cl_pred,
+      "Difference (%)" = cl_pct
+    ),
+  digits = 1,
+  caption = "Median CL/F predicted at the weight implied by each group's median V/F, against the review's median empirical Bayes CL/F."
+)
+
+# Deterministic: no random draws. The two groups of children older than one
+# year and adults carry no age factor, so the allometric term alone must
+# reproduce them.
+stopifnot(all(abs(grp_cmp$cl_pct[grp_cmp$group %in% c("21-60 kg", ">60 kg")]) < 5))
+```
+
+```{r weight-groups-text, include = FALSE}
+g <- function(grp, col) grp_cmp[[col]][grp_cmp$group == grp]
+```
+
+For the 21-60 kg and > 60 kg groups the prediction is within
+`r round(max(abs(g("21-60 kg", "cl_pct")), abs(g(">60 kg", "cl_pct"))), 1)`% of
+the review's median. In the 11-20 kg group it is
+`r round(abs(g("11-20 kg", "cl_pct")))`% low, within the spread expected for
+23 subjects with 38% IIV on CL/F. The < 10 kg group's implied weight is
+`r round(g("<10 kg", "wt_implied"), 1)` kg, so most of its 43 subjects were
+infants; the age-free prediction
+(`r round(g("<10 kg", "cl_pred"), 1)` L/h) overstates the review's 7.2 L/h by a
+factor of `r round(7.2 / g("<10 kg", "cl_pred"), 2)`, which is what the infant
+age factors of Equation 10 (0.493 below 1 month, 0.612 from 1 month to 1 year)
+supply.
+
+# Pediatric single-dose study OC96-0602
+
+Thirteen hospitalised children (7 boys, 6 girls; mean age 9.6 years, range
+6-12) who were already receiving opioids other than oxycodone took single
+doses of a 5 mg IR oxycodone tablet and a 10 mg original OxyContin tablet in
+a randomised two-period crossover, with sampling for 12 h after IR and 36 h
+after OxyContin (review synopsis, PDF pp. 60-61). The review prints the
+arithmetic-mean NCA (review p. 4). Their weights are not reported beyond the
+15-63 kg range of the population-PK study table. The virtual cohort is 200
+children aged 7-12 years (mean 9.5) with weights from the weight-for-age
+curve, kept within 15-63 kg, each receiving both treatments.
+
+```{r oc960602-sim}
+set.seed(602)
+kids <- tibble(AGE = stats::runif(400, 7, 12)) |>
+  mutate(WT = weight_for_age(AGE)) |>
+  filter(WT >= 15, WT <= 63) |>
+  slice_head(n = 200) |>
+  mutate(id = row_number())
+
+ir_times <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12)
+oc_times <- c(ir_times, 16, 20, 24, 30, 36)
+ev_602 <- bind_rows(
+  make_single_dose(kids, "IR solid", 5, ir_times) |> mutate(treatment = "IR oxycodone 5 mg"),
+  make_single_dose(kids |> mutate(id = id + 1000L), "OC", 10, oc_times) |>
+    mutate(treatment = "OxyContin 10 mg")
+)
+sim_602 <- rxode2::rxSolve(mod, events = ev_602, keep = c("treatment", "WT")) |>
+  as.data.frame()
+```
+
+```{r oc960602-nca}
+# Cc is the individual prediction (no residual error). The ODE solver can
+# return round-off values of order -1e-10 once the IR profile has decayed;
+# they are set to zero so PKNCA does not reject them as negative.
+sim_nca <- sim_602 |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, time, Cc, treatment)
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+dose_602 <- ev_602 |>
+  filter(evid == 1, cmt == "depot") |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_602, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_602 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published_602 <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~auclast, ~aucinf.obs, ~half.life,
+  "IR oxycodone 5 mg", 20.2, 2.1, 83.2, 81.3, 2.6,
+  "OxyContin 10 mg", 22.0, 3.3, 201.0, 174.6, 5.2
+)
+
+cmp_602 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_602,
+  reference = published_602,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL",
+    aucinf.obs = "ng*h/mL", half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_602,
+  caption = "Study OC96-0602: simulated median vs the review's arithmetic means (review p. 4). * differs from the review by more than 20%."
+)
+```
+
+```{r oc960602-figure, fig.width = 7, fig.height = 4}
+sim_602 |>
+  filter(time > 0) |>
+  group_by(treatment, time) |>
+  summarise(
+    q05 = quantile(Cc, 0.05), q50 = median(Cc), q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  labs(
+    x = "Time after dose (h)", y = "Oxycodone Cc (ng/mL)", colour = NULL, fill = NULL,
+    title = "Children 7-12 years: median and 90% interval",
+    caption = "Virtual analogue of Study OC96-0602 (review p. 4)."
+  ) +
+  theme_bw()
+```
+
+```{r oc960602-text, include = FALSE}
+nca_long <- as.data.frame(nca_602$result)
+sim_mean <- function(trt, par) {
+  mean(nca_long$PPORRES[nca_long$treatment == trt & nca_long$PPTESTCD == par], na.rm = TRUE)
+}
+sim_median <- function(trt, par) {
+  stats::median(nca_long$PPORRES[nca_long$treatment == trt & nca_long$PPTESTCD == par], na.rm = TRUE)
+}
+pct_mean <- function(trt, par) {
+  round(100 * (sim_mean(trt, par) / published_602[[par]][published_602$treatment == trt] - 1))
+}
+wt_needed <- 70 * (1000 * 1.08 * 5 / 81.3 / 88.2)^(1 / 0.75)
+```
+
+The simulated arithmetic-mean AUC0-inf is
+`r pct_mean("IR oxycodone 5 mg", "aucinf.obs")`% above the review's for the IR
+tablet and
+`r pct_mean("OxyContin 10 mg", "aucinf.obs")`% above it for OxyContin; mean
+Cmax is `r pct_mean("IR oxycodone 5 mg", "cmax")`% and
+`r pct_mean("OxyContin 10 mg", "cmax")`% from the review's. The children's
+weights are not reported, and at these doses AUC scales with `WT^-0.75`: the
+review's IR mean AUC0-inf of 81.3 ng*h/mL corresponds to the typical CL/F of
+a child weighing about `r round(wt_needed)` kg, whereas the weight-for-age
+curve gives about `r round(stats::median(kids$WT))` kg at these ages. Whether
+these 13 hospitalised children were heavier than the curve, cleared
+oxycodone faster than the pooled population, or both, cannot be decided from
+the review; the study contributed 304 of the 5567 concentrations in the pooled
+fit. The model was not adjusted.
+
+Three features do not depend on the children's weights. The dose-adjusted AUC
+of OxyContin relative to IR is `F_OC / F_IR,solid` = 1.08 / 1.08 = 1 in the
+model; the synopsis reports the 90% CI of the dose-adjusted geometric mean
+AUC0-inf ratio within 80-125%. The synopsis also reports OxyContin's
+dose-adjusted Cmax as about one half of IR's, and its mean half-life as about
+twice IR's (5.2 vs 2.6 h); the model gives a dose-adjusted Cmax ratio of
+`r round((sim_median("OxyContin 10 mg", "cmax") / 10) / (sim_median("IR oxycodone 5 mg", "cmax") / 5), 2)`
+and a half-life ratio of
+`r round(sim_median("OxyContin 10 mg", "half.life") / sim_median("IR oxycodone 5 mg", "half.life"), 1)`,
+so it reproduces the direction of both differences but not their full size.
+The longer apparent half-life arises because OC's slow route (0.156 1/h,
+half-life 4.4 h) is slower than elimination.
+
+```{r oc960602-check}
+stopifnot(
+  # Dose-adjusted OC:IR AUC0-inf ratio, set by F_OC / F_IR,solid = 1.
+  abs((sim_median("OxyContin 10 mg", "aucinf.obs") / 10) /
+    (sim_median("IR oxycodone 5 mg", "aucinf.obs") / 5) - 1) < 0.15,
+  # Dose-adjusted Cmax of OC is lower than that of IR (synopsis p. 61: about half).
+  (sim_median("OxyContin 10 mg", "cmax") / 10) /
+    (sim_median("IR oxycodone 5 mg", "cmax") / 5) < 0.85,
+  # Flip-flop: the slow OC route lengthens the apparent half-life.
+  sim_median("OxyContin 10 mg", "half.life") > 1.2 * sim_median("IR oxycodone 5 mg", "half.life")
+)
+```
+
+# Assumptions and deviations
+
+- **Age bands.** Equation 10 defines `CAGE1` (age < 1 month) and `CAGE2`
+  (1 month to < 1 year). The model takes `AGE` in years and uses 1/12 year as
+  1 month. Whether the sponsor used postnatal or postmenstrual age is not
+  stated; chronological (postnatal) age is assumed.
+- **Formulation coding.** The four formulations are selected by three
+  indicators (`FORM_OXYCODONE_IRLIQUID`, `FORM_OXYCODONE_IRSOLID`,
+  `FORM_OXYCODONE_OC`); all three 0 means reformulated OxyContin, the
+  reference. Each formulation's Ka, relative F and residual error carry the
+  formulation as a suffix (`lka_irliquid`, `lfdepot_oc`, `propSd_Cc_orf`, ...),
+  following the library's stratum-suffix rule. OC's parallel fast and slow
+  routes use the library's `lka_fast` / `lka_slow`, with the fast fraction as
+  `logitfrel = logit(0.595)`; the sponsor estimated it on the natural scale
+  with no IIV, so the logit encoding changes nothing numerically.
+- **Dosing records.** To let one model serve all formulations, every dose is
+  entered twice with the full amount, once into `depot` and once into
+  `depot2`; `f(depot2)` is 0 except for OC. For IR and ORF doses a single
+  `depot` record gives the same result.
+- **Residual error.** Equation 10 is `C = C_hat (1 + eps_prop) + eps_add` with
+  separate epsilons, i.e. variance `(C_hat sigma_prop)^2 + sigma_add^2`,
+  which is nlmixr2's default `combined2` form for `add() + prop()`.
+- **No IIV on the IR absorption rates or on F.** Table 10 has no
+  IIV on Ka,IR liquid, Ka,IR solid or on any F term, and none was added.
+- **Virtual population.** Weight-for-age is an approximate WHO/CDC median
+  curve with 12% log-normal scatter. The weights of the OC96-0602 children,
+  the study-level weight distributions and the dosing histories of the
+  multiple-dose studies are not in the review, so the review's
+  empirical-Bayes exposure tables by mg/kg dose (IR liquid) and by mg dose
+  (ORF, Study OTR3001) are not reproduced here.
+- **OC96-0602 exposure.** With weights from the weight-for-age curve, the
+  simulated AUC0-inf in the OC96-0602 analogue is about 1.5 times the
+  review's arithmetic means for both formulations, while Cmax agrees within
+  about 15%. The study's weights are unreported; the gap is documented, not
+  corrected.
+- **Not reproduced: the sponsor's figures.** The review's VPCs and
+  quantile-quantile predictive checks (Figures 21 and 22 of the sponsor
+  report) need the observed data and are not replicated.

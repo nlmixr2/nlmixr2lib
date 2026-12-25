@@ -177,22 +177,25 @@ Level vocabulary per stratifier:
 | sampling design | `intensive`, `sparse` | entry below (`SAMPLE_INTENSIVE` = 1 / 0) |
 | time window after dose | `early`, `late` | entry below |
 | mixture class | `mix<n>`, the latent class of a mixture model (`expSd_Cc_mix1` / `expSd_Cc_mix2` in `Jonsson_2016_tanezumab.R`, `addSd_Cc_mix1` / `addSd_Cc_mix2` in `Kappelhoff_2005_ritonavir.R`) | `R/conventions.R::stratumLevelPatterns` |
+| formulation | `irliquid`, `irsolid`, `oc`, `orf` | entry below (the `FORM_<X>` family is not wired into `stratumCovariateFamilies`, so each level is registered explicitly) |
 
 A level derived from a covariate family is the lower-cased remainder of the
 canonical indicator name, so the parameter and the indicator that selects it
 read together (`lcl_hcc` with `TUMTP_HCC`, `lfdepot_micp220` with
-`STUDY_MICP220`). Ratifying a new tumour type, route or study covariate
-therefore also ratifies its level. A level for the complement of an indicator
-(`male`, `ada_neg`, `nsclc_nonsquam`, `im`) or for a stratifier with no
-covariate family takes a `stratum-level` entry here. The population, assay,
-sampling-design, time-window and mixture-class stratifiers were ratified
-2026-12-02. A level that names a further assay of the same kind (another
-immunoassay or chromatographic method) joins the assay entry. A new
-**stratifier** -- age band, centre, formulation, sampling site (venous vs
-capillary), feeding state -- is a new family and needs a maintainers' ruling
-before use; `checkModelConventions()` will not read a level it does not know.
-`plasma` cannot be a level: it is already a registered output suffix
-(`Cc_plasma`), so a plasma-vs-blood split names its outputs instead.
+`STUDY_MICP220`). Ratifying a new tumour
+type, route or study covariate therefore also ratifies its level.
+A level for the complement of an indicator (`male`, `ada_neg`,
+`nsclc_nonsquam`, `im`) or for a stratifier with no covariate family takes a
+`stratum-level` entry here. The population, assay, sampling-design,
+time-window and mixture-class stratifiers were ratified 2026-12-02; the
+formulation stratifier was ratified 2026-12-19. A level that names a further
+assay of the same kind (another immunoassay or chromatographic method) joins
+the assay entry. A new **stratifier** -- age band, centre, sampling site
+(venous vs capillary), feeding state -- is a new family and needs a
+maintainers' ruling before use; `checkModelConventions()` will not read a
+level it does not know. `plasma` cannot be a level: it is already a registered
+output suffix (`Cc_plasma`), so a plasma-vs-blood split names its outputs
+instead.
 
 ### female, male (**sex stratum levels**)
 - **Type:** stratum-level (sex)
@@ -253,6 +256,13 @@ before use; `checkModelConventions()` will not read a level it does not know.
 - **Source aliases:** `TAD <= x h` / `TAD > x h`; `TFDS < 5 h`.
 - **Example models:** `Bukkems_2021_raltegravir.R`, `Vong_2021_tofacitinib.R`, `Xie_2019_tofacitinib.R` (`propSd_Cc_early` / `propSd_Cc_late`), `Chang_2024_tofacitinib.R` (`expSd_Cc_early` / `expSd_Cc_late`), `Lalovic_2020_lemborexant.R` and `Ou_2021_zanubrutinib.R` (proportional and additive), `Morcos_2023_copanlisib.R` (`expSd_Cc_early` for the first 20 min of an infusion beside `expSd_Cc_phase12` / `expSd_Cc_phase3`).
 - **Notes:** Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`), which is one function, not two subgroups.
+
+### irliquid, irsolid, oc, orf (**oral oxycodone formulation stratum levels**)
+- **Type:** stratum-level (formulation)
+- **Role:** Subgroup of an absorption rate constant, relative bioavailability or residual error estimated separately for each of four oral oxycodone formulations in one pooled fit: immediate-release liquid (`irliquid`, `FORM_OXYCODONE_IRLIQUID` = 1), immediate-release solid tablet or capsule (`irsolid`, `FORM_OXYCODONE_IRSOLID` = 1), original OxyContin extended-release tablet (`oc`, `FORM_OXYCODONE_OC` = 1) and reformulated OxyContin (`orf`, the reference, all three indicators 0).
+- **Source aliases:** `IR liquid`, `IR solid`, `OC`, `ORF` / `OTR` (subscripts of `Ka`, `F` and `sigma^2` in the sponsor's Table 10).
+- **Example models:** `FDA_2015_oxycodone.R` (`lka_irliquid` / `lka_irsolid` / `lka_orf`, `lfdepot_irliquid` / `lfdepot_irsolid` / `lfdepot_oc` / `lfdepot_orf`, `propSd_Cc_<level>` and `addSd_Cc_<level>` for all four; OC's own parallel absorption uses the registered `lka_fast` / `lka_slow`).
+- **Notes:** Levels of the formulation stratifier ratified 2026-12-19. The selecting indicators are drug-specific `FORM_OXYCODONE_<X>` covariates, so these levels are registered explicitly rather than derived from the indicator names. `orf` is the complement of the three indicators and carries its suffix like the others (`lfdepot_orf` is `fixed(log(1))`).
 
 ---
 

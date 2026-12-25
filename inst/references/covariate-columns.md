@@ -32195,6 +32195,39 @@ is the experimental condition itself, held constant for the whole solve.
 - **Example models:** `Kim_2019_sildenafil_dog.R` (in vivo Vmax/dose 0.219 1/h), `Kim_2019_sildenafil_dog_ivivc.R`, `Kim_2019_sildenafil_invitro.R` (in vitro Vmax/dose 0.124 1/h).
 - **Notes:** Sibling of `FORM_SILDENAFIL_SRFAST`, whose Notes apply here.
 
+### FORM_OXYCODONE_IRLIQUID (**canonical for the immediate-release oral oxycodone liquid formulation indicator**)
+- **Description:** 1 = the oxycodone dose was an immediate-release oral liquid; 0 = another oral oxycodone formulation. Per-dose-record indicator.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (reformulated OxyContin, ORF, when all three `FORM_OXYCODONE_*` indicators are 0).
+- **Source aliases:**
+  - `IR liquid` -- formulation label of the sponsor's Equation 10 and Table 10 (FDA review of NDA 022272 S-027).
+- **Example models:** `FDA_2015_oxycodone.R` (founding example; Ka 0.972 /h, relative F 0.863 vs ORF, own proportional and additive residual error).
+- **Notes:** Member of the `FORM_<drug>_<formulation>` family; selects the `irliquid` formulation stratum level. Siblings `FORM_OXYCODONE_IRSOLID` and `FORM_OXYCODONE_OC`; reformulated OxyContin is the reference and has no indicator of its own.
+
+### FORM_OXYCODONE_IRSOLID (**canonical for the immediate-release oral oxycodone solid (tablet or capsule) formulation indicator**)
+- **Description:** 1 = the oxycodone dose was an immediate-release oral tablet or capsule; 0 = another oral oxycodone formulation. Per-dose-record indicator.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (reformulated OxyContin, ORF, when all three `FORM_OXYCODONE_*` indicators are 0).
+- **Source aliases:**
+  - `IR solid` -- formulation label of the sponsor's Equation 10 and Table 10.
+- **Example models:** `FDA_2015_oxycodone.R` (founding example; Ka 1.54 /h, relative F 1.08 vs ORF).
+- **Notes:** Sibling of `FORM_OXYCODONE_IRLIQUID`, whose Notes apply here; selects the `irsolid` level.
+
+### FORM_OXYCODONE_OC (**canonical for the original OxyContin extended-release tablet formulation indicator**)
+- **Description:** 1 = the oxycodone dose was the original OxyContin extended-release tablet (OC, marketed before the 2010 abuse-deterrent reformulation); 0 = another oral oxycodone formulation. Per-dose-record indicator.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (reformulated OxyContin, ORF, when all three `FORM_OXYCODONE_*` indicators are 0).
+- **Source aliases:**
+  - `OC` -- formulation label of the sponsor's Equation 10 and Table 10.
+- **Example models:** `FDA_2015_oxycodone.R` (founding example; parallel fast 0.954 /h and slow 0.156 /h first-order absorption with fast fraction 0.595, relative F 1.08 vs ORF).
+- **Notes:** Sibling of `FORM_OXYCODONE_IRLIQUID`, whose Notes apply here; selects the `oc` level.
+
 ### STUDY_FIH_MAD (**canonical for the GLPG1690 first-in-human multiple-ascending-dose study-part indicator**)
 - **Description:** 1 = record from the multiple-ascending-dose (MAD) part of the GLPG1690 first-in-human study NCT02179502 (healthy male volunteers; 150 mg twice daily, 600 mg or 1000 mg once daily for 14 days), 0 = any other study or study part. Subject-level (time-fixed).
 - **Units:** (binary)
