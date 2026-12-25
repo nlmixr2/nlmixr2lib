@@ -6208,10 +6208,8 @@ navbar:
         href: articles/Bindellini_2024_hydrocortisone.html
       - text: "Hydrocortisone (Stachanow 2023)"
         href: articles/Stachanow_2023_hydrocortisone.html
-      - text: "HydrolyzedFumonisinB1 pig iv (Schertz 2018)"
-        href: articles/Schertz_2018_fumonisin.html
-      - text: "HydrolyzedFumonisinB1 pig iv total (Schertz 2018)"
-        href: articles/Schertz_2018_fumonisin.html
+      - text: "HydrolyzedFumonisinB1 chicken (Antonissen 2020)"
+        href: articles/Antonissen_2020_hydrolyzedFumonisinB1_chicken.html
       - text: "Hydromorphone (Gao 2026)"
         href: articles/Gao_2026_hydromorphone.html
       - text: "Hydromorphone dog (Wimbish 2024)"
@@ -15321,6 +15319,7 @@ articles:
   - articles/Ankrom_2016_factor_ixa_anticoagulation
   - articles/AnlikerOrt_2023_ACT10146470
   - articles/Antignac_2007_tacrolimus
+  - articles/Antonissen_2020_hydrolyzedFumonisinB1_chicken
   - articles/Aoki_2017_asthma_fev1_placebo
   - articles/Aoki_2024_bosentan_pbpk
   - articles/Aoki_2024_intratarget_microdosing_pbpk

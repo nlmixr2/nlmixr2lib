@@ -2,7 +2,7 @@
 
 # development version
 
-- Add del Amo 2020 opticin intravitreal supernatant and collagen-pellet PK models ([doi:10.1021/acs.molpharmaceut.0c00151](https://doi.org/10.1021/acs.molpharmaceut.0c00151)) -- healthy male New Zealand White rabbits.
+- Add Antonissen 2020 hydrolyzed fumonisin B1 ([doi:10.3390/toxins12060413](https://doi.org/10.3390/toxins12060413)) -- Ross 308 broiler chickens.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
