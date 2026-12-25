@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lao 2012 SORLA and amyloidogenic APP processing QSP ([doi:10.1186/1752-0509-6-74](https://doi.org/10.1186/1752-0509-6-74)) -- in vitro cell model of APP processing by alpha- and beta-secretase, without and with SORLA.
+- Add Stein 2012 everolimus tumour-size dose-response ([doi:10.1186/1471-2407-12-311](https://doi.org/10.1186/1471-2407-12-311)) -- adults with metastatic renal cell carcinoma after VEGFR-TKI therapy (RECORD-1).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
