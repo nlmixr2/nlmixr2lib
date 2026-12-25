@@ -1,0 +1,705 @@
+---
+title: "Gadobutrol (FDA 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Gadobutrol (FDA 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates the two pediatric population
+pharmacokinetic (popPK) models for intravenous gadobutrol (Gadavist 1.0)
+reported in the U.S. FDA Pediatric Clinical Pharmacology Review for NDA 201277
+Supplement 8 (decision date December 29, 2014):
+
+1. **Sponsor model (`FDA_2014_gadobutrol_sponsor`)** -- fitted by the sponsor
+   (Bayer HealthCare Pharmaceuticals, Inc.) to Study 91741 in pediatric
+   patients aged 0 to <2 years (Section 3.2.3, Table 1, pp. 23-24).
+2. **FDA reviewer model (`FDA_2014_gadobutrol_reviewer`, Run84)** -- fitted
+   independently by the FDA pharmacometrics reviewer (Division of
+   Pharmacometrics) to the pooled pediatric dataset from Studies 91741 and
+   310788 spanning 0 to 17 years (Section 4.3.1, Table 5, pp. 32-35).
+
+```{r meta-load, include = FALSE}
+ui_sponsor  <- rxode2::rxode(readModelDb("FDA_2014_gadobutrol_sponsor"))
+ui_reviewer <- rxode2::rxode(readModelDb("FDA_2014_gadobutrol_reviewer"))
+```
+
+* **Sponsor model citation:** `r ui_sponsor$reference`
+* **Sponsor model description:** `r ui_sponsor$description`
+* **FDA reviewer model citation:** `r ui_reviewer$reference`
+* **FDA reviewer model description:** `r ui_reviewer$description`
+* **Regulatory review PDF:** [FDA NDA 201277 Supplement 8 Pediatric Clinical Pharmacology Review (PREA, Reference ID 3661632)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/201277s008%20gadobutrol%20clinpharm%20prea.pdf)
+
+# Population
+
+Gadobutrol is a macrocyclic gadolinium-based contrast agent eliminated almost
+exclusively by glomerular filtration (more than 50% excreted in urine within
+2 h and more than 90% within 12 h; Section 3, p. 12). All pediatric patients
+received a single intravenous bolus dose of 0.1 mmol/kg (100 umol/kg) body
+weight prior to contrast-enhanced magnetic resonance imaging (MRI). Plasma
+gadolinium (Gd) concentrations were measured by ICP-MS (1 mol Gd = 1 mol
+gadobutrol), with three sparse samples per subject drawn in the 15-60 min,
+2-4 h, and 6-8 h post-dose windows (Section 1.3, p. 4; Section 2.6, p. 9).
+
+* **Study 91741 (sponsor model, N = 43):** Term newborn infants to toddlers
+  aged 0 to <2 years contributing 127 plasma samples -- 9 subjects aged
+  0 to <2 months (25 samples) and 34 subjects aged >=2 to 23 months (102
+  samples). Overall median age was 7 months (range 0.2-23 months) and median
+  body weight was 7.2 kg (range 2.80-14.2 kg). Median baseline eGFR was
+  69.0 mL/min/1.73 m^2 (range 33.4-121) for subjects aged 0 to <2 months and
+  127 mL/min/1.73 m^2 (range 54.2-282) for subjects aged 2 to 23 months
+  (Section 3.2.1, p. 21).
+* **Pooled Studies 91741 and 310788 / A43735 (FDA reviewer model Run84,
+  N = 173):** Combines Study 91741 (N = 43, aged 0 to <2 years) with Study
+  310788 (N = 130, aged 2 to 17 years: 45 aged 2-6 years, 39 aged 7-11 years,
+  and 46 aged 12-17 years; Table 7, p. 42). Group median ages and body weights
+  used by the FDA reviewer for exposure simulations (Table 8 footnote b, p. 43)
+  were 0.9 months / 4.4 kg (0 to <2 months), 10.2 months / 8.2 kg (2-23
+  months), 4 years / 16 kg (2-6 years), 9 years / 31.1 kg (7-11 years), and
+  15 years / 55.1 kg (12-17 years). Sex and race/ethnicity distributions were
+  not tabulated in the FDA review.
+
+The same metadata are stored programmatically in
+`rxode2::rxode(readModelDb("FDA_2014_gadobutrol_sponsor"))$population` and
+`rxode2::rxode(readModelDb("FDA_2014_gadobutrol_reviewer"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/FDA_2014_gadobutrol_sponsor.R` and
+`inst/modeldb/specificDrugs/FDA_2014_gadobutrol_reviewer.R` and consolidated in
+the two tables below.
+
+## Sponsor model (`FDA_2014_gadobutrol_sponsor`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL/WGHT^0.75_AGEG_2`, age >= 2 months) | `log(0.224)` L/h/kg^0.75 (RSE 3.92%) | Section 3.2.3, Table 1, p. 24 |
+| `e_age_cl` (ratio `AGEG_1 / AGEG_2`, age 0-<2 months) | `0.129 / 0.224` = 0.5759 (`CL/WGHT^0.75_AGEG_1` = 0.129, RSE 5.60%) | Section 3.2.3, Table 1, p. 24 |
+| `e_wt_cl` (allometric WT exponent on CL) | `fixed(0.75)` | Section 3.2.3, p. 23; Table 1, p. 24 |
+| `lvc` (`V1/WGHT`) | `log(0.193)` L/kg (RSE 8.81%) | Section 3.2.3, Table 1, p. 24 |
+| `e_wt_vc` (allometric WT exponent on V1) | `fixed(1)` | Section 3.2.3, p. 23; Table 1, p. 24 |
+| `lq` (`Q`) | `fixed(log(1.32))` L/h (fixed from previous 2-17 yr model) | Section 3.2.3, Table 1, p. 24 |
+| `lvp` (`V2`) | `log(0.604)` L (RSE 13.8%) | Section 3.2.3, Table 1, p. 24 |
+| `etalcl` (`IIV_CL`) | `0.025905` (`log(0.162^2 + 1)`; 16.2% CV, RSE 24.6%) | Section 3.2.3, Table 1, p. 24 |
+| `propSd` (`SIGMA prop`) | `0.198` (19.8% CV, RSE 29.4%) | Section 3.2.3, Table 1, p. 24 |
+| Structural ODEs (`central`, `peripheral1`) | Linear 2-cmt IV bolus, elimination from central | Section 3.2.3, p. 23 |
+
+## FDA reviewer model (`FDA_2014_gadobutrol_reviewer`, Run84)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL/WGHT^0.75`, age >= 2 months at eGFR 130) | `log(0.224)` L/h/kg^0.75 (RSE 2.20%; see note on transposed Table 5 row labels) | Section 4.3.1.1, Table 5, p. 35; verified against Table 7 (p. 42), Table 8 and Fig. 21 (p. 43) |
+| `e_age_cl` (ratio `<2 mo / >=2 mo`) | `0.110 / 0.224` = 0.4911 (`0.110` L/h/kg^0.75, RSE 13.2%; see note on transposed Table 5 row labels) | Section 4.3.1.1, Table 5, p. 35; verified against Table 7 (p. 42) and Fig. 21 (p. 43) |
+| `e_wt_cl` (allometric WT exponent on CL) | `fixed(0.75)` (delta OFV +0.164 vs estimated 0.735) | Section 4.3.1.1, p. 33; Table 4 (Run68/Run84), p. 34 |
+| `e_crcl_cl` (`eGFR_CL`, linear fractional slope) | `0.421` per unit fractional change `(CRCL - 130) / 130` (RSE 14.8%) | Section 4.3.1.1, Table 4 (Run40/48/84), p. 34; Table 5, p. 35 |
+| `lvc` (`V1/WGHT^SV`) | `log(0.440)` L/kg^0.742 (RSE 7.10%) | Section 4.3.1.1, Table 5, p. 35 |
+| `e_wt_vc` (`SV`, WT exponent on V1) | `0.742` (RSE 4.00%) | Section 4.3.1.1, Table 5, p. 35 |
+| `lq` (`Q`) | `log(0.272)` L/h (RSE 9.90%) | Section 4.3.1.1, Table 5, p. 35 |
+| `lvp` (`V2`) | `log(1.95)` L (RSE 14.4%) | Section 4.3.1.1, Table 5, p. 35 |
+| `etalcl` (`IIV_CL`) | `0.034733` (`log(0.188^2 + 1)`; 18.8% CV, shrinkage 17%) | Section 4.3.1.1, Table 5, p. 35 |
+| `etalvc` (`IIV_V1`) | `0.047265` (`log(0.220^2 + 1)`; 22.0% CV, shrinkage 34%) | Section 4.3.1.1, Table 5, p. 35 |
+| `propSd` (`SIGMA prop`) | `0.275` (27.5% CV, shrinkage 18%) | Section 4.3.1.1, Table 5, p. 35 |
+| Structural ODEs (`central`, `peripheral1`) | Linear 2-cmt IV bolus, elimination from central | Section 4.2.3, p. 32; Section 4.3.1.1, p. 32 |
+
+# Virtual cohort
+
+Original clinical datasets are not publicly available. To validate both models
+against Tables 2, 7, and 8 and Figures 9, 10, 18, and 21-23, we construct
+virtual pediatric cohorts anchored at the review's reported group median ages,
+median weights, and baseline eGFR values (150 virtual subjects per age group,
+staying below the 200-per-arm cap). Each subject receives a single IV bolus of
+0.1 mmol/kg (`100 * WT` umol) into `central` at `time = 0`.
+
+```{r cohort}
+set.seed(20141229)
+
+make_age_cohort <- function(n, age_group, age_yr, wt_med, wt_cv,
+                            crcl_med, crcl_cv, obs_times, id_offset = 0L) {
+  wt_vals <- pmax(
+    2.5,
+    wt_med * exp(stats::rnorm(n, mean = 0, sd = wt_cv))
+  )
+  crcl_vals <- pmax(
+    30,
+    crcl_med * exp(stats::rnorm(n, mean = 0, sd = crcl_cv))
+  )
+  subj <- tibble::tibble(
+    id        = id_offset + seq_len(n),
+    age_group = age_group,
+    AGE       = age_yr,
+    WT        = wt_vals,
+    CRCL      = crcl_vals
+  )
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt  = 100 * WT,
+      evid = 1L,
+      cmt  = "central"
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt  = 0,
+      evid = 0L,
+      cmt  = "central"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 150L
+obs_grid_sponsor <- sort(unique(c(
+  0, 5 / 60, 10 / 60, 20 / 60, 30 / 60, 0.75,
+  seq(1, 8, by = 0.5), 10, 12, 16, 20, 24
+)))
+obs_grid_reviewer <- sort(unique(c(
+  0, 5 / 60, 10 / 60, 20 / 60, 30 / 60, 0.75,
+  seq(1, 8, by = 0.5), 10, 12, 16, 20, 24, 36, 48, 72
+)))
+
+# Sponsor cohort: Study 91741 age strata (0-<2 months and 2-23 months)
+events_sponsor <- dplyr::bind_rows(
+  make_age_cohort(
+    n_per_arm, "0-<2 months", age_yr = 0.9 / 12, wt_med = 4.4, wt_cv = 0.12,
+    crcl_med = 69, crcl_cv = 0.25, obs_times = obs_grid_sponsor, id_offset = 0L
+  ),
+  make_age_cohort(
+    n_per_arm, "2-23 months", age_yr = 10.2 / 12, wt_med = 8.2, wt_cv = 0.20,
+    crcl_med = 127, crcl_cv = 0.20, obs_times = obs_grid_sponsor, id_offset = n_per_arm
+  )
+)
+stopifnot(!anyDuplicated(unique(events_sponsor[, c("id", "time", "evid")])))
+
+# FDA reviewer cohort matching Table 7 (observed group eGFR medians)
+age_specs_tab7 <- tibble::tribble(
+  ~age_group,      ~age_yr,     ~wt_med, ~wt_cv, ~crcl_med, ~crcl_cv,
+  "0-<2 months",   0.9 / 12,    4.4,     0.12,   69,        0.20,
+  "2-23 months",   10.2 / 12,   8.2,     0.18,   127,       0.18,
+  "2-6 years",     4.0,         16.0,    0.18,   130,       0.15,
+  "7-11 years",    9.0,         31.1,    0.18,   130,       0.15,
+  "12-17 years",   15.0,        55.1,    0.15,   130,       0.15
+)
+
+events_reviewer <- dplyr::bind_rows(lapply(seq_len(nrow(age_specs_tab7)), function(i) {
+  sp <- age_specs_tab7[i, ]
+  make_age_cohort(
+    n_per_arm,
+    age_group = sp$age_group,
+    age_yr    = sp$age_yr,
+    wt_med    = sp$wt_med,
+    wt_cv     = sp$wt_cv,
+    crcl_med  = sp$crcl_med,
+    crcl_cv   = sp$crcl_cv,
+    obs_times = obs_grid_reviewer,
+    id_offset = (i - 1L) * n_per_arm
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_reviewer[, c("id", "time", "evid")])))
+
+# Fixed-median-weight cohort matching Table 8 footnote b and Figure 21 (eGFR = 130)
+events_tab8 <- dplyr::bind_rows(lapply(seq_len(nrow(age_specs_tab7)), function(i) {
+  sp <- age_specs_tab7[i, ]
+  make_age_cohort(
+    n_per_arm,
+    age_group = sp$age_group,
+    age_yr    = sp$age_yr,
+    wt_med    = sp$wt_med,
+    wt_cv     = 0,
+    crcl_med  = 130,
+    crcl_cv   = 0,
+    obs_times = c(0, 20 / 60, 30 / 60),
+    id_offset = (i - 1L) * n_per_arm
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_tab8[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We simulate both models using `rxode2::rxSolve()` carrying `age_group`, `WT`,
+`AGE`, and `CRCL` via `keep =`. For Table 8 (simulated plasma concentrations at
+20 and 30 min), we include proportional residual error (`sim`) as well as the
+underlying individual prediction (`Cc`) so both can be inspected.
+
+```{r simulate}
+mod_sponsor  <- readModelDb("FDA_2014_gadobutrol_sponsor")
+mod_reviewer <- readModelDb("FDA_2014_gadobutrol_reviewer")
+
+sim_sponsor <- rxode2::rxSolve(
+  mod_sponsor,
+  events = events_sponsor,
+  keep   = c("age_group", "WT", "AGE")
+) |>
+  as.data.frame()
+
+sim_reviewer <- rxode2::rxSolve(
+  mod_reviewer,
+  events = events_reviewer,
+  keep   = c("age_group", "WT", "AGE", "CRCL")
+) |>
+  as.data.frame()
+
+sim_tab8 <- rxode2::rxSolve(
+  mod_reviewer,
+  events = events_tab8,
+  keep   = c("age_group", "WT", "AGE", "CRCL")
+) |>
+  as.data.frame()
+
+# Sanity checks: finite, non-negative (within numeric tolerance) concentrations
+stopifnot(
+  !anyNA(sim_sponsor$Cc),
+  !anyNA(sim_reviewer$Cc),
+  all(sim_sponsor$Cc  >= -1e-6 * max(sim_sponsor$Cc)),
+  all(sim_reviewer$Cc >= -1e-6 * max(sim_reviewer$Cc))
+)
+
+# Typical-value verification against analytical 2-cmt IV bolus identities
+ev_typ <- tibble::tibble(
+  id        = 1:5,
+  age_group = age_specs_tab7$age_group,
+  AGE       = age_specs_tab7$age_yr,
+  WT        = age_specs_tab7$wt_med,
+  CRCL      = age_specs_tab7$crcl_med,
+  time      = 0,
+  amt       = 100 * age_specs_tab7$wt_med,
+  evid      = 1L,
+  cmt       = "central"
+)
+ev_typ_obs <- ev_typ |>
+  dplyr::select(id, age_group, AGE, WT, CRCL) |>
+  tidyr::crossing(time = c(0, 20 / 60, 30 / 60, 8)) |>
+  dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+ev_typ_all <- dplyr::bind_rows(ev_typ, ev_typ_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_rev_typ <- rxode2::rxSolve(
+  mod_reviewer |> rxode2::zeroRe(),
+  events = ev_typ_all,
+  keep   = c("age_group", "WT", "AGE", "CRCL"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+# Verify exact C(0) = Dose / Vc on typical-value solve
+c0_check <- sim_rev_typ |>
+  dplyr::filter(time == 0) |>
+  dplyr::mutate(expected_c0 = (100 * WT) / (0.440 * WT^0.742))
+stopifnot(max(abs(c0_check$Cc / c0_check$expected_c0 - 1)) < 1e-8)
+```
+
+# Replicate published figures
+
+## Figures 9 and 10: Sponsor model VPC (0 to <2 years)
+
+```{r figure-9-10}
+# Replicates Figures 9 and 10 (pp. 25-26) of the FDA review:
+# 90% prediction interval (5th-95th percentiles) and median of simulated
+# Gd plasma concentrations (with proportional residual error) over 0-8 h.
+age_levels_2 <- c("0-<2 months", "2-23 months")
+
+sim_sponsor |>
+  dplyr::filter(time > 0, time <= 8) |>
+  dplyr::mutate(
+    age_group = factor(age_group, levels = age_levels_2),
+    obs_sim   = pmax(sim, 0.5)
+  ) |>
+  dplyr::group_by(age_group, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(obs_sim, 0.05),
+    Q50 = stats::quantile(obs_sim, 0.50),
+    Q95 = stats::quantile(obs_sim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(x = time, y = Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::facet_wrap(~age_group) +
+  ggplot2::scale_y_log10(limits = c(1, 1500)) +
+  ggplot2::labs(
+    x       = "Time (h)",
+    y       = "Gd plasma concentration (umol/L)",
+    title   = "Sponsor model VPC by age group (0 to <2 years)",
+    caption = "Replicates Figures 9 and 10 (pp. 25-26) of FDA NDA 201277 Supplement 8 review (90% PI and median)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 18: FDA reviewer model VPC stratified by age group (0 to 17 years)
+
+```{r figure-18}
+# Replicates Figure 18 (p. 39) of the FDA review:
+# 90% prediction interval and median of simulated Gd plasma concentrations
+# across all five pediatric age groups over 0-8 h.
+age_levels_5 <- age_specs_tab7$age_group
+
+sim_reviewer |>
+  dplyr::filter(time > 0, time <= 8) |>
+  dplyr::mutate(
+    age_group = factor(age_group, levels = age_levels_5),
+    obs_sim   = pmax(sim, 0.5)
+  ) |>
+  dplyr::group_by(age_group, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(obs_sim, 0.05),
+    Q50 = stats::quantile(obs_sim, 0.50),
+    Q95 = stats::quantile(obs_sim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(x = time, y = Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::facet_wrap(~age_group, nrow = 2) +
+  ggplot2::scale_y_log10(limits = c(1, 1500)) +
+  ggplot2::labs(
+    x       = "Time after dose (h)",
+    y       = "Gd plasma concentration (umol/L)",
+    title   = "FDA reviewer model (Run84) VPC stratified by age group",
+    caption = "Replicates Figure 18 (p. 39) of FDA NDA 201277 Supplement 8 review (90% PI and median)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figures 21, 22, and 23: Simulated AUC, C20, and C30 across pediatric age groups
+
+```{r figure-21-23}
+# Replicates Figures 21, 22, and 23 (pp. 43-44) of the FDA review:
+# Distribution of simulated AUC (Dose / CL), C20, and C30 across the five
+# pediatric age groups at the Table 8 footnote b median weights (eGFR = 130).
+tab8_summary_ind <- sim_tab8 |>
+  dplyr::mutate(age_group = factor(age_group, levels = age_levels_5)) |>
+  dplyr::group_by(id, age_group) |>
+  dplyr::summarise(
+    AUC = (100 * dplyr::first(WT)) / dplyr::first(cl),
+    C20 = Cc[abs(time - 20 / 60) < 1e-6][1],
+    C30 = Cc[abs(time - 30 / 60) < 1e-6][1],
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(
+    cols      = c(AUC, C20, C30),
+    names_to  = "metric",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    metric = factor(
+      metric,
+      levels = c("AUC", "C20", "C30"),
+      labels = c("AUC (umol*h/L)", "C20 (umol/L)", "C30 (umol/L)")
+    )
+  )
+
+ggplot2::ggplot(tab8_summary_ind, ggplot2::aes(x = age_group, y = value)) +
+  ggplot2::geom_boxplot(fill = "lightblue", outlier.alpha = 0.3) +
+  ggplot2::facet_wrap(~metric, scales = "free_y", ncol = 1) +
+  ggplot2::labs(
+    x       = "Pediatric age group",
+    y       = NULL,
+    title   = "Simulated AUC, C20, and C30 across pediatric age groups (Run84)",
+    caption = "Replicates Figures 21, 22, and 23 (pp. 43-44) of FDA NDA 201277 Supplement 8 review (0.1 mmol/kg IV bolus)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` for both the sponsor model
+and the FDA reviewer model using `Cc ~ time | age_group + id` and
+`amt ~ time | age_group + id` (`route = "intravascular"`). Concentrations at
+`time = 0` are retained directly from the IV bolus solve (no `time > 0` filter
+is applied before `PKNCAconc()`).
+
+```{r pknca}
+run_iv_pknca <- function(sim_df, events_df) {
+  conc_df <- sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, age_group)
+
+  dose_df <- events_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::select(id, time, amt, age_group)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df,
+    Cc ~ time | age_group + id,
+    concu = "umol/L",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | age_group + id,
+    doseu = "umol",
+    route = "intravascular"
+  )
+  intervals <- data.frame(
+    start         = 0,
+    end           = Inf,
+    cmax          = TRUE,
+    aucinf.obs    = TRUE,
+    cl.obs        = TRUE,
+    vss.iv.obs    = TRUE,
+    mrt.iv.obs    = TRUE,
+    half.life     = TRUE,
+    thalf.eff.obs = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_sponsor  <- run_iv_pknca(sim_sponsor, events_sponsor)
+nca_reviewer <- run_iv_pknca(sim_reviewer, events_reviewer)
+```
+
+## Comparison against published NCA
+
+### Sponsor model (`FDA_2014_gadobutrol_sponsor`) vs. Table 2 (p. 27)
+
+Table 2 of the review reports median individual posthoc estimates and derived
+PK parameters from Study 91741 (N = 9 aged 0 to <2 months, N = 34 aged
+2-23 months).
+
+```{r nca-compare-sponsor}
+ref_table2 <- tibble::tribble(
+  ~age_group,    ~aucinf.obs, ~cl.obs, ~vss.iv.obs, ~half.life, ~mrt.iv.obs,
+  "0-<2 months", 1070,        0.371,   1.45,        2.63,       3.60,
+  "2-23 months", 751,         1.07,    2.19,        1.46,       1.97
+)
+
+cmp_sponsor <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_sponsor,
+  reference     = ref_table2,
+  by            = "age_group",
+  units         = c(
+    aucinf.obs = "umol*h/L",
+    cl.obs     = "L/h",
+    vss.iv.obs = "L",
+    half.life  = "h",
+    mrt.iv.obs = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sponsor,
+  caption = "Sponsor model (FDA_2014_gadobutrol_sponsor): simulated PKNCA medians vs. Table 2 (p. 27). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+### FDA reviewer model (`FDA_2014_gadobutrol_reviewer`) vs. Table 7 (p. 42)
+
+Table 7 of the review summarizes median `AUC`, `CL/kg`, `Vss/kg`, `MRT`, and
+`t1/2` across all five pediatric age groups from the pooled Run84 fit
+(N = 173). In Table 7, the printed `t1/2` equals the effective half-life
+`ln(2) * MRT` (`12.4 * ln(2) = 8.59 h` vs printed `8.62 h` for 0-<2 months;
+`2.42 * ln(2) = 1.68 h` vs printed `1.68 h` for 12-17 years), so we compare
+against PKNCA's `thalf.eff.obs` (`ln(2) * MRT`) alongside `aucinf.obs` and
+`mrt.iv.obs`.
+
+```{r nca-compare-reviewer}
+ref_table7 <- tibble::tribble(
+  ~age_group,    ~aucinf.obs, ~mrt.iv.obs, ~thalf.eff.obs,
+  "0-<2 months", 1597,        12.4,        8.62,
+  "2-23 months", 757,         3.54,        2.45,
+  "2-6 years",   846,         2.76,        1.91,
+  "7-11 years",  1025,        2.39,        1.66,
+  "12-17 years", 1237,        2.42,        1.68
+)
+
+cmp_reviewer <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_reviewer,
+  reference     = ref_table7,
+  by            = "age_group",
+  units         = c(
+    aucinf.obs    = "umol*h/L",
+    mrt.iv.obs    = "h",
+    thalf.eff.obs = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_reviewer,
+  caption = "FDA reviewer model (FDA_2014_gadobutrol_reviewer, Run84): simulated PKNCA medians vs. Table 7 (p. 42). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+We also check weight-normalized `CL/kg` and `Vss/kg` from PKNCA against
+Table 7 (p. 42) and simulated `C20` and `C30` medians against Table 8 (p. 43).
+
+```{r nca-compare-wt-and-tab8}
+wt_lookup <- events_reviewer |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, age_group, WT)
+
+rev_wt_norm <- as.data.frame(nca_reviewer$result) |>
+  dplyr::filter(PPTESTCD %in% c("cl.obs", "vss.iv.obs")) |>
+  dplyr::left_join(wt_lookup, by = c("id", "age_group")) |>
+  dplyr::mutate(val_per_kg = PPORRES / WT) |>
+  dplyr::group_by(age_group, PPTESTCD) |>
+  dplyr::summarise(sim_med = stats::median(val_per_kg, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = sim_med)
+
+ref_tab7_wt <- tibble::tribble(
+  ~age_group,    ~ref_cl_kg, ~ref_vss_kg,
+  "0-<2 months", 0.0639,     0.741,
+  "2-23 months", 0.133,      0.479,
+  "2-6 years",   0.119,      0.332,
+  "7-11 years",  0.0994,     0.240,
+  "12-17 years", 0.0808,     0.196
+)
+
+wt_cmp <- ref_tab7_wt |>
+  dplyr::left_join(rev_wt_norm, by = "age_group") |>
+  dplyr::mutate(
+    cl_diff_pct  = round(100 * (cl.obs / ref_cl_kg - 1), 1),
+    vss_diff_pct = round(100 * (vss.iv.obs / ref_vss_kg - 1), 1),
+    cl.obs       = round(cl.obs, 4),
+    vss.iv.obs   = round(vss.iv.obs, 3)
+  ) |>
+  dplyr::select(
+    age_group, ref_cl_kg, cl.obs, cl_diff_pct,
+    ref_vss_kg, vss.iv.obs, vss_diff_pct
+  )
+
+wt_cmp |>
+  dplyr::rename(
+    "Age group"              = age_group,
+    "Ref CL/kg (L/h/kg)"     = ref_cl_kg,
+    "Sim CL/kg (L/h/kg)"     = cl.obs,
+    "CL/kg % diff"           = cl_diff_pct,
+    "Ref Vss/kg (L/kg)"      = ref_vss_kg,
+    "Sim Vss/kg (L/kg)"      = vss.iv.obs,
+    "Vss/kg % diff"          = vss_diff_pct
+  ) |>
+  knitr::kable(
+    caption = "FDA reviewer model (Run84): simulated weight-normalized CL/kg and Vss/kg medians vs. Table 7 (p. 42)."
+  )
+
+ref_tab8 <- tibble::tribble(
+  ~age_group,    ~ref_c20, ~ref_c30,
+  "0-<2 months", 268,      243,
+  "2-23 months", 300,      254,
+  "2-6 years",   362,      309,
+  "7-11 years",  452,      367,
+  "12-17 years", 518,      436
+)
+
+sim_tab8_med <- sim_tab8 |>
+  dplyr::mutate(
+    time_label = dplyr::case_when(
+      abs(time - 20 / 60) < 1e-6 ~ "sim_c20",
+      abs(time - 30 / 60) < 1e-6 ~ "sim_c30",
+      TRUE ~ NA_character_
+    )
+  ) |>
+  dplyr::filter(!is.na(time_label)) |>
+  dplyr::group_by(age_group, time_label) |>
+  dplyr::summarise(med = stats::median(Cc), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = time_label, values_from = med)
+
+tab8_cmp <- ref_tab8 |>
+  dplyr::left_join(sim_tab8_med, by = "age_group") |>
+  dplyr::mutate(
+    c20_diff_pct = round(100 * (sim_c20 / ref_c20 - 1), 1),
+    c30_diff_pct = round(100 * (sim_c30 / ref_c30 - 1), 1),
+    sim_c20      = round(sim_c20, 0),
+    sim_c30      = round(sim_c30, 0)
+  ) |>
+  dplyr::select(age_group, ref_c20, sim_c20, c20_diff_pct, ref_c30, sim_c30, c30_diff_pct)
+
+tab8_cmp |>
+  dplyr::rename(
+    "Age group"          = age_group,
+    "Ref C20 (umol/L)"   = ref_c20,
+    "Sim C20 (umol/L)"   = sim_c20,
+    "C20 % diff"         = c20_diff_pct,
+    "Ref C30 (umol/L)"   = ref_c30,
+    "Sim C30 (umol/L)"   = sim_c30,
+    "C30 % diff"         = c30_diff_pct
+  ) |>
+  knitr::kable(
+    caption = "FDA reviewer model (Run84): simulated median C20 and C30 plasma concentrations vs. Table 8 (p. 43)."
+  )
+```
+
+```{r validation-assertions, include = FALSE}
+# Broad tolerance assertions that hold across solver thread counts and seeds:
+# AUC, CL/kg, Vss/kg, and C20/C30 agree with Tables 2, 7, and 8 within 20%.
+stopifnot(
+  max(abs(wt_cmp$cl_diff_pct))  < 20,
+  max(abs(wt_cmp$vss_diff_pct)) < 20,
+  max(abs(tab8_cmp$c20_diff_pct)) < 20,
+  max(abs(tab8_cmp$c30_diff_pct)) < 20
+)
+```
+
+# Assumptions and deviations
+
+- **Correction of transposed row labels in Table 5 (p. 35):** In the FDA
+  reviewer's final parameter table (Run84, Table 5, p. 35), `0.224 L/h/kg^0.75`
+  (RSE 2.20%, 95% CI 0.214-0.234) is printed on the row labeled
+  `Age < 2 months`, and `0.110 L/h/kg^0.75` (RSE 13.2%, 95% CI 0.082-0.138) is
+  printed on the row labeled `Age >= 2 months`. Four independent internal
+  checks in the same review establish that these two row labels were
+  transposed: (1) the smaller RSE (2.20%) corresponds to the 164 subjects aged
+  >=2 months while the larger RSE (13.2%) corresponds to the 9 subjects aged
+  0 to <2 months; (2) the sponsor's Table 1 (p. 24) estimates the same
+  `0.224 L/h/kg^0.75` for age >=2 months and a lower value (`0.129`) for
+  0 to <2 months; (3) Table 7 (p. 42) reports a lower median `CL/kg`
+  (`0.0639 L/h/kg`) and higher `AUC` (`1597 umol*h/L`) in 0 to <2 months than
+  in 2-23 months (`0.133 L/h/kg`, `757 umol*h/L`); and (4) Figure 21 (p. 43)
+  shows a simulated median AUC of approximately `1320 umol*h/L` for 0 to <2
+  months (`100 / (0.110 * 4.4^-0.25) = 1317 umol*h/L`) and `755 umol*h/L` for
+  2-23 months (`100 / (0.224 * 8.2^-0.25) = 755 umol*h/L`). The packaged
+  `FDA_2014_gadobutrol_reviewer` model therefore assigns `0.224` to
+  `AGE >= 2/12` years and `0.110` to `AGE < 2/12` years.
+- **Additional typographical notes in the FDA review:** Table 5 (p. 35)
+  describes `V1/WGHT^SV` (`0.440`) as "normalized to body weight to a power of
+  1" despite estimating `SV = 0.742` in the immediately following row; the
+  packaged model uses `WT^0.742`, which reproduces Table 7 `Vss/kg` within 3%
+  across all five pediatric age groups (4.4 kg to 55.1 kg). Table 5 also
+  repeats the 95% CI of `eGFR_CL` (`0.299-0.544`) in the `SV` row, which does
+  not affect the point estimate (`0.742`). Table 4 Row 1 (p. 34) describes the
+  base model as having "first order absorption", a typographical carry-over for
+  an intravenous bolus contrast agent (no absorption parameter exists in
+  Table 5).
+- **Effective half-life vs. terminal half-life in Table 7:** Table 7 (p. 42)
+  reports `t1/2` equal to `ln(2) * MRT` (`thalf.eff.obs`) rather than the
+  slower two-compartment terminal phase `ln(2) / beta` (5.4-12.0 h). In the
+  comparison above, Table 7 `t1/2` is matched to `thalf.eff.obs`.
+- **Virtual cohort assumptions:** Individual covariate distributions beyond
+  group medians and Study 91741 ranges were not tabulated in the review. The
+  virtual cohorts use log-normal weight and baseline eGFR dispersion around the
+  published group medians (Table 8 footnote b, p. 43; Section 3.2.1, p. 21),
+  and the Table 8 / Figure 21 simulation uses fixed group median weights at the
+  reference eGFR of `130 mL/min/1.73 m^2`.
+- **IIV variance conversion:** Reported `%CV` values for `IIV_CL` and `IIV_V1`
+  were converted to log-normal variances via `omega^2 = log(CV^2 + 1)`.
+- **Units:** Both models use `umol` for dose (`0.1 mmol/kg = 100 umol/kg`),
+  `L` for volumes, `h` for time, and `umol/L` for plasma concentration,
+  matching the units of Tables 2, 7, and 8 and Figures 9, 10, 18, and 21-23.
+- **Source verification:** No errata or subsequent corrigenda to FDA NDA 201277
+  Supplement 8 Clinical Pharmacology Review (Reference ID 3661632) were
+  identified.

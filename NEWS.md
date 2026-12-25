@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2014 gadobutrol (Gadavist, NDA 201277 Supplement 8) pediatric population PK models (`FDA_2014_gadobutrol_sponsor` for ages 0 to <2 years from Study 91741 and `FDA_2014_gadobutrol_reviewer` Run84 for ages 0 to 17 years from pooled Studies 91741 and 310788).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
