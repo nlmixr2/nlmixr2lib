@@ -197,7 +197,8 @@ Level vocabulary per stratifier:
 | regimen | `mono`, `combo` | entries below (`COMBO_<drug>` = 0 / 1) |
 | route | `iv`, `sc`, `im`, `oral`, and every `ROUTE_<X>` covariate as `<x>` | entries below plus covariate-columns.md |
 | tumour type | every `TUMTP_<X>` covariate as `<x>` (`hcc`, `crc`, `nsclc_squam`, `mcc`, `scchn`, `lymph`, `other`), plus `nsclc_nonsquam` | covariate-columns.md plus the entry below |
-| study or phase | every `STUDY_<X>` covariate as `<x>` (`micp220`, `ames`, `t08_t09`); complement study entries below (`cadmus`); paper-local `study<n>` (`study1`, `study101`, `study2b`); pooled phases `phase<n>` (`phase1`, `phase3`, `phase12`, `phase23`) | covariate-columns.md plus entries below and `R/conventions.R::stratumLevelPatterns` |
+| study or phase | every `STUDY_<X>` covariate as `<x>` (`micp220`, `ames`); paper-local `study<n>` (`study1`, `study101`, `study2b`); pooled phases `phase<n>` (`phase1`, `phase3`, `phase12`, `phase23`) | covariate-columns.md plus `R/conventions.R::stratumLevelPatterns` |
+| comedication | every `CONMED_<X>` covariate as `<x>` (`azithromycin` in `ElTahtawy_2008_ivermectin.R`, `propSd_Cc_azithromycin` beside the bare `propSd` of the arm without it) | covariate-columns.md |
 | population | `hv`, `patient` | entry below (`DIS_HEALTHY` = 1 / 0, or the paper's disease indicator) |
 | assay or matrix | `elisa`, `eclia`, `lcms`, `immuno`, `ria`, `cmia`, `emit`, `dbs` | entry below |
 | assay quantification-limit era | `loq05`, `loq5` | entry below (`ASSAY_LOQ5` = 0 / 1) |
@@ -210,10 +211,10 @@ Level vocabulary per stratifier:
 A level derived from a covariate family is the lower-cased remainder of the
 canonical indicator name, so the parameter and the indicator that selects it
 read together (`lcl_hcc` with `TUMTP_HCC`, `lfdepot_micp220` with
-`STUDY_MICP220`, `lka_odt` with `FORM_ODT`). Ratifying a new tumour type,
-route, study or formulation covariate therefore also ratifies its level. A
-level for the complement of an indicator (`male`, `ada_neg`,
-`nsclc_nonsquam`, `im`, `adult`, `nopmea`) or for a stratifier with no
+`STUDY_MICP220`, `propSd_Cc_azithromycin` with `CONMED_AZITHROMYCIN`).
+Ratifying a new tumour type, route, study or comedication covariate therefore
+also ratifies its level. The comedication stratifier was ratified 2026-12-24. A level for the complement of an indicator
+(`male`, `ada_neg`, `nsclc_nonsquam`, `im`) or for a stratifier with no
 covariate family takes a `stratum-level` entry here. The population, assay,
 sampling-design, time-window and mixture-class stratifiers were ratified
 2026-12-02, and the CRRT circuit-state stratifier 2026-12-24. A level that names a further assay of the same kind (another
