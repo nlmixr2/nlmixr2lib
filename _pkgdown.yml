@@ -10202,6 +10202,8 @@ navbar:
         href: articles/Brooks_2026_thiotepa.html
       - text: "ThrombomodulinAlfa (Mouksassi 2015)"
         href: articles/Mouksassi_2015_thrombomodulinAlfa.html
+      - text: "Tiamulin chicken (Xiao 2016)"
+        href: articles/Xiao_2016_tiamulin_chicken.html
       - text: "Tiapride (Huang 2026)"
         href: articles/Huang_2026_tiapride.html
       - text: "Ticagrelor (Almquist 2016)"
@@ -14912,6 +14914,7 @@ articles:
   - articles/Xiang_2021_bemarituzumab
   - articles/Xiang_2025_tacrolimus
   - articles/Xiao_2016_ceftolozane_tazobactam
+  - articles/Xiao_2016_tiamulin_chicken
   - articles/Xiao_2018_danofloxacin_rabbit
   - articles/Xie_2000_m3g_rat
   - articles/Xie_2019_agomelatine

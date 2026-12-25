@@ -1,0 +1,345 @@
+---
+title: "Tiamulin against Mycoplasma gallisepticum in chickens (Xiao 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tiamulin against Mycoplasma gallisepticum in chickens (Xiao 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Model file: `Xiao_2016_tiamulin_chicken`
+* Citation: `r rxode2::rxode(readModelDb("Xiao_2016_tiamulin_chicken"))$reference`
+* Article: <https://doi.org/10.3389/fvets.2016.00075> (PMCID: PMC5012102, open access)
+
+Xiao 2016 measured the serum pharmacokinetics of tiamulin, a pleuromutilin,
+non-compartmentally in *Mycoplasma gallisepticum*-infected neutropenic chickens,
+and related the 3-day change in respiratory mycoplasma load to the AUC24h/MIC
+index with a sigmoid Emax model. The packaged model is that sigmoid. It has no
+PK compartment: the serum AUC24h is supplied as the covariate `AUC_TIAMULIN`,
+which the paper obtained for every efficacy dose from a linear dose-AUC
+regression (Figure 3). The model is a sibling of `Yang_2026_APTM_aucmic` and
+`Xia_2025_pfuroylamphenmulin`, which test other pleuromutilins against the same
+challenge strain (S6) in intratracheal chicken models.
+
+```{r description, results = "asis"}
+cat(rxode2::rxode(readModelDb("Xiao_2016_tiamulin_chicken"))$description, "\n")
+```
+
+# Population
+
+350 one-day-old Sanhuang chickens (35-45 g; Guangdong Academy of Agricultural
+Sciences) were made neutropenic with intramuscular cyclophosphamide 60 mg/kg on
+3 consecutive days (leukocytes below 1000/mm^3 for 8 days), then inoculated
+intratracheally with 0.2 mL of about 10^8 colour change units (ccu) of
+*M. gallisepticum* strain S6 on 3 consecutive days. The mean load at the start
+of treatment, measured 24 h after the last inoculation, was 2.2 x 10^6 ccu
+equivalents/mL. Load was measured by real-time PCR of trachea, air-sac and lung
+homogenate, converted through an in vitro culture standard curve (Figure 1).
+The tiamulin MIC against S6 was 0.03 ug/mL.
+
+* **PK arm:** single intramuscular doses of 5, 40 and 80 mg/kg; serum at 11
+  times from 5 min to 24 h, 10 chickens per time point (destructive sampling);
+  analysed non-compartmentally in WinNonlin 6.1 (Table 1).
+* **Efficacy arm:** saline control or 5, 10, 20, 30, 40, 50, 60, 70 or
+  80 mg/kg intramuscularly once daily for 3 days, 5 chickens per dose; tissues
+  collected 24 h after the last dose (Figure 4, 4-7 evaluable per dose).
+
+```{r population}
+p <- readModelDb("Xiao_2016_tiamulin_chicken")()$population
+str(p[c("species", "n_subjects", "dose_range", "organism")], max.level = 1, width = 78)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `Cc = e0 - emax * aucmic^hill / (ec50^hill + aucmic^hill)` | n/a | Materials and Methods, "Pharmacokinetics and Pharmacodynamics Analysis" (printed with `+`; the minus sign is adjudicated below) |
+| `aucmic = AUC_TIAMULIN / mic` | n/a | Materials and Methods, same section; Table 2; Figure 5 x axis |
+| `e0` (E0) | 0.14 log10 ccu/mL | Table 2 |
+| `lemax` (Emax) | log(2.38) | Table 2 |
+| `lec50` (EC50) | log(211.19 h) | Table 2 |
+| `lhill` (N) | log(3.68) | Table 2 |
+| `mic` | 0.03 ug/mL (FIXED) | Results, "Susceptibility Testing" |
+| `addSd` | 0 (FIXED) | Not reported (Table 2 gives estimates with SDs and R^2 = 0.8979 only) |
+| `AUC_TIAMULIN = 0.2289 * dose - 0.2378` (vignette only) | n/a | Figure 3; Results, "Tiamulin Pharmacokinetics Profiles" |
+
+# Adjudicating the sign of the printed equation
+
+The paper prints `E = E0 + Emax * Ce^N / (EC50^N + Ce^N)` and Table 2 gives a
+positive Emax of 2.38. Figure 5, however, plots `E` as a signed change: the
+fitted curve starts near +0.14 and levels off near -2.24 (= 0.14 - 2.38). Table
+2 also prints three targets, the AUC24h/MIC values for a 0, 1 and 2 log10
+reduction. Substituting the Table 2 estimates into both readings settles which
+form was fitted.
+
+```{r adjudicate}
+e0 <- 0.14
+emax <- 2.38
+ec50 <- 211.19
+hill <- 3.68
+frac <- function(x) x^hill / (ec50^hill + x^hill)
+
+adj <- tibble::tibble(
+  endpoint = c("0 log10 reduction", "1 log10 reduction", "2 log10 reduction"),
+  index = c(98.98, 206.56, 382.58),
+  target = c(0, -1, -2),
+  minus_form = e0 - emax * frac(index),
+  printed_plus_form = e0 + emax * frac(index)
+)
+
+adj |>
+  rename(
+    "Table 2 endpoint" = endpoint,
+    "AUC24h/MIC (h)" = index,
+    "Target E" = target,
+    "E0 - Emax*f (encoded)" = minus_form,
+    "E0 + Emax*f (as printed)" = printed_plus_form
+  ) |>
+  knitr::kable(digits = 4, caption = "Table 2 targets evaluated under both readings.")
+
+# GATE 1: the encoded form returns every Table 2 target to within 0.005 log10,
+# the rounding of the four printed parameters; the printed '+' form misses
+# every target by more than 0.2.
+stopifnot(all(abs(adj$minus_form - adj$target) < 0.005))
+stopifnot(all(abs(adj$printed_plus_form - adj$target) > 0.2))
+```
+
+# Exposure: the dose-AUC regression (Table 1, Figure 3)
+
+```{r regression}
+table1 <- tibble::tribble(
+  ~dose, ~cmax, ~thalf, ~auc24, ~clf,
+  5,     2.05,  1.15,   1.07,   4.53,
+  40,    8.8,   1.39,   8.61,   4.6,
+  80,    14,    1.17,   18.21,  4.37
+)
+fit_auc <- lm(auc24 ~ dose, data = table1)
+cf <- coef(fit_auc)
+r2 <- summary(fit_auc)$r.squared
+cat(sprintf("slope = %.5f (Figure 3: 0.2289); intercept = %.5f (Figure 3: -0.2378); R^2 = %.5f (0.999)\n",
+            cf[["dose"]], cf[["(Intercept)"]], r2))
+
+# GATE 2: refitting Table 1 reproduces the printed Figure 3 regression. The
+# residual gap in the intercept (0.0009) is the rounding of the tabulated AUCs.
+stopifnot(abs(cf[["dose"]] - 0.2289) < 5e-4)
+stopifnot(abs(cf[["(Intercept)"]] - (-0.2378)) < 0.002)
+stopifnot(round(r2, 3) == 0.999)
+
+# The paper's own printed regression is used from here on, as the paper did.
+# Its negative intercept makes it negative below about 1 mg/kg, where it is
+# floored at 0 (and the untreated control is exactly 0).
+auc_from_dose <- function(dose) pmax(0, 0.2289 * dose - 0.2378)
+```
+
+```{r figure-3, fig.cap = "Replicates Figure 3 of Xiao 2016: AUC24h against dose."}
+ggplot(table1, aes(dose, auc24)) +
+  geom_abline(intercept = -0.2378, slope = 0.2289, colour = "grey40") +
+  geom_point(colour = "steelblue", size = 3, shape = 18) +
+  labs(x = "Dose (mg/kg)", y = "AUC24h (ug*h/mL)",
+       caption = "Points: Table 1. Line: the printed Figure 3 regression.") +
+  theme_minimal()
+```
+
+# Simulation of the efficacy study
+
+```{r simulate}
+mod <- readModelDb("Xiao_2016_tiamulin_chicken")
+
+# One exposure per observation row of a single id. The model is purely
+# algebraic (no ODE state), so each row's prediction depends only on that row's
+# covariate and the observation times are only row labels. A single id avoids
+# rxode2's multi-subject-without-omega warning.
+solve_static <- function(auc, key) {
+  ev <- data.frame(id = 1L, time = seq_along(auc), evid = 0, amt = NA_real_,
+                   AUC_TIAMULIN = auc, key = key)
+  out <- rxode2::rxSolve(mod, ev, keep = "key", returnType = "data.frame")
+  stopifnot(nrow(out) == length(auc), !anyNA(out$Cc))
+  tibble::tibble(key = as.numeric(out$key), change = out$Cc) |> arrange(key)
+}
+
+doses <- c(0, 5, 10, 20, 30, 40, 50, 60, 70, 80)
+eff <- tibble::tibble(dose = doses, AUC_TIAMULIN = auc_from_dose(doses),
+                      aucmic = AUC_TIAMULIN / 0.03)
+pred <- solve_static(eff$AUC_TIAMULIN, eff$dose) |> rename(dose = key, predicted = change)
+eff <- left_join(eff, pred, by = "dose")
+stopifnot(nrow(eff) == length(doses), !anyNA(eff$predicted))
+
+# GATE 3: the solve reproduces the closed form. Both sides use the same
+# parameters, so the difference is numerical only and the bound is tight.
+stopifnot(max(abs(eff$predicted - (e0 - emax * frac(eff$aucmic)))) < 1e-10)
+
+# GATE 4: the regression divided by the MIC gives the Figure 5 data columns,
+# which run from about 30 h (5 mg/kg) to just over 600 h (80 mg/kg).
+stopifnot(abs(eff$aucmic[eff$dose == 5] - 30.2) < 0.1)
+stopifnot(abs(eff$aucmic[eff$dose == 80] - 602.5) < 0.1)
+```
+
+```{r figure-5, fig.cap = "Replicates Figure 5 of Xiao 2016: sigmoid Emax relationship between the change in mycoplasma load and AUC24h/MIC."}
+idx <- seq(0, 700, by = 5)
+curve <- solve_static(idx * 0.03, idx) |> rename(aucmic = key)
+
+# GATE 5: the curve's ends match Figure 5 -- E0 at zero exposure and close to
+# the e0 - emax = -2.24 plateau at the right edge of the axis.
+stopifnot(abs(curve$change[curve$aucmic == 0] - 0.14) < 1e-10)
+stopifnot(abs(curve$change[curve$aucmic == 700] - (-2.21)) < 0.01)
+
+ggplot(curve, aes(aucmic, change)) +
+  geom_line(colour = "blue", linewidth = 0.8) +
+  geom_vline(xintercept = eff$aucmic[-1], colour = "grey85", linetype = "dotted") +
+  geom_hline(yintercept = c(0, -1, -2), colour = "grey60", linetype = "dashed") +
+  labs(x = "AUC24h/MIC (h)", y = "E (log10 ccu equivalents/mL)",
+       caption = "Dotted lines: AUC24h/MIC of the nine treated dose groups.") +
+  coord_cartesian(ylim = c(-4, 2)) +
+  theme_minimal()
+```
+
+# Comparison with the observed dose-response (Figure 4)
+
+Figure 4 plots the absolute load (log10 ccu equivalents/mL) 24 h after the
+third dose. The maintainers digitised its group means from the published image
+(axis-calibrated pixel centres of the plotted means) and converted them to the
+change from the 2.2 x 10^6 ccu equivalents/mL load at the start of treatment.
+
+```{r figure-4}
+fig4 <- tibble::tribble(
+  ~dose, ~load,
+  0,     6.570,
+  5,     6.206,
+  10,    6.423,
+  20,    5.564,
+  30,    5.534,
+  40,    4.629,
+  50,    4.165,
+  60,    4.250,
+  70,    3.987,
+  80,    4.428
+) |>
+  mutate(observed = load - log10(2.2e6))
+
+cmp <- left_join(fig4, eff, by = "dose") |>
+  mutate(diff = predicted - observed)
+stopifnot(nrow(cmp) == 10L, !anyNA(cmp$predicted))
+
+cmp |>
+  select(dose, load, observed, AUC_TIAMULIN, aucmic, predicted, diff) |>
+  rename(
+    "Dose (mg/kg)" = dose,
+    "Figure 4 load (log10 ccu/mL)" = load,
+    "Observed change" = observed,
+    "AUC24h (ug*h/mL)" = AUC_TIAMULIN,
+    "AUC24h/MIC (h)" = aucmic,
+    "Predicted change" = predicted,
+    "Predicted - observed" = diff
+  ) |>
+  knitr::kable(digits = 3, caption = "Digitised Figure 4 group means against the packaged model.")
+
+# GATE 6: the model follows the observed dose-response. The digitised values are
+# fixed numbers, so these bounds are deterministic; they allow for 4-7 birds
+# per group and the paper's R^2 of 0.8979.
+stopifnot(median(abs(cmp$diff)) < 0.25)
+stopifnot(max(abs(cmp$diff)) < 0.5)
+```
+
+```{r figure-4-plot, fig.cap = "Replicates Figure 4 of Xiao 2016 on the change scale: digitised group means (points) and the packaged model driven through the Figure 3 regression (line)."}
+dose_grid <- seq(0, 80, by = 1)
+dose_curve <- solve_static(auc_from_dose(dose_grid), dose_grid) |> rename(dose = key)
+ggplot(dose_curve, aes(dose, change)) +
+  geom_line(colour = "blue") +
+  geom_point(data = cmp, aes(dose, observed), size = 2.4) +
+  labs(x = "Dose (mg/kg, once daily for 3 days)",
+       y = "Change in load (log10 ccu equivalents/mL)") +
+  theme_minimal()
+```
+
+# The recommended dose
+
+The paper's dose equation is `Dose = CL x (AUC24/MIC) x MIC90 / (F x fu)`, with
+CL/F from Table 1 taking care of F and fu set to 1 because the PD data were
+generated in vivo. The paper recommends 45 mg/kg once daily.
+
+```{r dose}
+clf <- mean(table1$clf)   # L/h/kg
+dose_chk <- tibble::tibble(
+  source = c("Table 2, 2 log10 target", "Discussion, 2 log10 target"),
+  index = c(382.58, 327),
+  dose_clf = clf * index * 0.03,
+  dose_regression = (index * 0.03 + 0.2378) / 0.2289
+)
+dose_chk |>
+  rename(
+    "Source of the AUC24h/MIC target" = source,
+    "AUC24h/MIC (h)" = index,
+    "Dose from mean CL/F (mg/kg)" = dose_clf,
+    "Dose from Figure 3 regression (mg/kg)" = dose_regression
+  ) |>
+  knitr::kable(digits = 2, caption = "Back-calculated daily dose for a 2 log10 reduction.")
+
+# GATE 7: the recommended 45 mg/kg follows from the Discussion's 327 h target
+# (within 5% by either route), not from the Table 2 value of 382.58 h, which
+# gives about 51 mg/kg. See Errata.
+stopifnot(all(abs(dose_chk$dose_clf[2] - 45) / 45 < 0.05,
+              abs(dose_chk$dose_regression[2] - 45) / 45 < 0.05))
+stopifnot(all(c(dose_chk$dose_clf[1], dose_chk$dose_regression[1]) > 50))
+```
+
+# Why there is no PKNCA section
+
+The packaged model is pharmacodynamic only. Xiao 2016 analysed its serum
+concentrations non-compartmentally (Table 1 is the NCA output itself) and
+published no structural PK model, so there is no simulated concentration-time
+profile to run NCA on. The Table 1 AUC24h values are used as inputs instead and
+checked through Gate 2, where they must reproduce the printed Figure 3
+regression. The serum profiles of Figure 2 also show a secondary peak at
+8-12 h, which the authors attribute to enterohepatic recycling; a
+compartmental fit would need to describe it, and the paper does not attempt one.
+
+# Assumptions, deviations and errata
+
+- **Sign of the printed equation.** The paper prints `E0 + Emax * f` with a
+  positive Emax; the packaged model uses `E0 - Emax * f`. Gate 1 shows this
+  form returns all three Table 2 targets to within 0.005 log10, while the
+  printed form misses each by more than 0.2, and Figure 5's fitted curve falls
+  from +0.14 to about -2.24. The parameter values are unchanged; only the sign
+  convention for `E` (negative = reduction) is made explicit.
+- **AUC24h for the efficacy doses is a regression prediction.** As in the
+  paper, the AUC24h of each efficacy dose comes from the Figure 3 regression of
+  the three single-dose NCA values on dose, not from measurement. The regression is
+  floored at 0, so the untreated control (and any dose below about 1 mg/kg) has
+  an AUC of exactly 0; its negative intercept has no meaning there. The AUC is the single-dose 0-24 h value; the paper did
+  not measure accumulation over the 3-day course, and the model does not add any.
+- **Exposure is a covariate.** With no PK model in the paper, `AUC_TIAMULIN`
+  is the model's only exposure input. Users should supply a serum AUC24h in
+  ug*h/mL (for example from the Figure 3 regression for intramuscular dosing in
+  this population).
+- **No variability or residual error.** Table 2 reports SDs of the estimates
+  and R^2 = 0.8979, but no residual SD and no between-animal variability.
+  `addSd` is FIXED at 0 and no etas are present; the model is for
+  typical-value simulation only.
+- **Figure 4 values are digitised.** The group means in the comparison table
+  were read from the published figure by the maintainers and converted to a
+  change using the 2.2 x 10^6 ccu equivalents/mL start-of-treatment load
+  reported in the Results. They are approximate (about 0.02 log10).
+- **The paper's AUC24h/MIC targets disagree between sections.** Table 2 gives
+  98.98, 206.56 and 382.58 h for a 0, 1 and 2 log10 reduction, and the Results
+  text repeats them; the Abstract and final paragraph give 382.68 h for the
+  2 log10 target (a transposition of 382.58); and the Discussion gives 124, 205
+  and 327 h. Only the Table 2 values follow from the Table 2 parameters
+  (Gate 1), so the model uses Table 2. The recommended 45 mg/kg dose, however,
+  matches the Discussion's 327 h (Gate 7); the Table 2 target gives about
+  51 mg/kg.
+- **Table 1 CL/F is not Dose/AUC24h.** Dose divided by AUC24h gives 4.67, 4.65
+  and 4.39 L/h/kg against the printed 4.53, 4.6 and 4.37, consistent with CL/F
+  having been computed from AUC to infinity. This affects only the dose
+  calculation above, not the model.
+- **Errata search.** No erratum or correction for this article was found on
+  Europe PMC (checked 2026-12-24).
