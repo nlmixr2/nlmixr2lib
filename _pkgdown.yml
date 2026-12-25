@@ -4154,6 +4154,8 @@ navbar:
         href: articles/Chou_2022_igpbpk.html
       - text: "Fluorouracil (Arshad 2020)"
         href: articles/Arshad_2020_fluorouracil.html
+      - text: "Fluorouracil (Booka 2016)"
+        href: articles/Booka_2016_S1_renal_function.html
       - text: "Fluorouracil (Daryani 2016)"
         href: articles/Daryani_2016_fluorouracil.html
       - text: "Fluorouracil (Tan 2026)"
@@ -4564,6 +4566,8 @@ navbar:
         href: articles/Morse_2012_ghb_rbc_invitro.html
       - text: "Ghb rbe4 (Roiko 2012)"
         href: articles/Roiko_2012_ghb_brain_uptake.html
+      - text: "Gimeracil (Booka 2016)"
+        href: articles/Booka_2016_S1_renal_function.html
       - text: "Ginisortamab (Wong 2026)"
         href: articles/Wong_2026_ginisortamab.html
       - text: "Givosiran (Ayyar 2024)"
@@ -10020,6 +10024,8 @@ navbar:
         href: articles/Marier_2021_teduglutide.html
       - text: "Tefibazumab (Cao 2013)"
         href: articles/Cao_2013_tefibazumab.html
+      - text: "Tegafur (Booka 2016)"
+        href: articles/Booka_2016_S1_renal_function.html
       - text: "Tegafur rat (Kim 2017)"
         href: articles/Kim_2017_tegafur_rat.html
       - text: "Teicoplanin (ButraguenoLaiseca 2025)"
@@ -11816,6 +11822,7 @@ articles:
   - articles/Bonate_2004_apomine
   - articles/Bonifacio_2020_batiraxcept
   - articles/Bonner_2015_gastric_emptying
+  - articles/Booka_2016_S1_renal_function
   - articles/Boone_2025_vinylchloride
   - articles/Borghardt_2016_olodaterol
   - articles/BorsukDeMoor_2018_tigecycline
