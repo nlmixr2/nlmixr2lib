@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2007 (NDA 19-962 SE5-033) metoprolol succinate ER (Toprol-XL) population PK and SBP-change exposure-response models fitted by the sponsor ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/019962s033_metoprolol_ToprolXL-ClinPharmRev.pdf)) -- hypertensive children aged 6-17 years.
+- Add FDA 2019 lamotrigine population PK models, the sponsor's and the FDA reviewer's (`FDA_2019_lamotrigine_sponsor` and `FDA_2019_lamotrigine_reviewer`, [NDA 020241 S-032 Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020241s032_020764s025_lamotrigine_Lamictal_ClinPharmRev.pdf)) -- infants aged 1-24 months with partial seizures on concomitant antiepileptic drugs.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
