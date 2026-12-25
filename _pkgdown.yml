@@ -9838,8 +9838,8 @@ navbar:
         href: articles/Tan_2025_pazopanib.html
       - text: "Pb212dotamtate mouse pbpk (Zaid 2021)"
         href: articles/Zaid_2021_pb212dotamtate_mouse_pbpk.html
-      - text: "Pcymene pbtk (Lin 2025)"
-        href: articles/Lin_2025_voc_feminine_hygiene_products.html
+      - text: "Pcb153 pregnancy (Verner 2013)"
+        href: articles/Verner_2013_pcb153_pregnancy.html
       - text: "Peficitinib (Toyoshima 2021)"
         href: articles/Toyoshima_2021_peficitinib.html
       - text: "Peficitinib acr20 (Toyoshima 2021)"
@@ -18584,6 +18584,7 @@ articles:
   - articles/Venisse_2008_candida_albicans
   - articles/Verner_2008_persistent_organic_pollutants
   - articles/Verner_2009_infant_persistent_organic_pollutants
+  - articles/Verner_2013_pcb153_pregnancy
   - articles/Verner_2015_pfas_birthweight
   - articles/Verrest_2021_paromomycin
   - articles/Verrest_2023_miltefosine_paromomycin

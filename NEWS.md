@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Mao 2013 levodopa tapping rate, UPDRS Part III and ON/OFF-dyskinesia rating PK/PD with IPX066 and IR carbidopa-levodopa ([doi:10.1002/jcph.63](https://doi.org/10.1002/jcph.63)) -- adults with advanced Parkinson's disease and motor fluctuations.
+- Add Verner 2013 PCB-153 pregnancy toxicokinetics ([doi:10.1289/ehp.1206457](https://doi.org/10.1289/ehp.1206457)) -- lifetime maternal-fetal lipid bioaccumulation in pregnant women and their fetus.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
