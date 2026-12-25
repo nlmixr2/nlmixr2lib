@@ -8156,6 +8156,8 @@ navbar:
         href: articles/Lacroix_2025_polymyxinB_mucin.html
       - text: "PolymyxinB AB122D12 (Lacroix 2025)"
         href: articles/Lacroix_2025_polymyxinB_mucin.html
+      - text: "PolymyxinB BAA1705 (Krzyzanski 2017)"
+        href: articles/Krzyzanski_2017_polymyxinB.html
       - text: "PolymyxinB Ecoli107 (vanderMeijden 2023)"
         href: articles/vanderMeijden_2023_polymyxinB.html
       - text: "PolymyxinB Ecoli15 (vanderMeijden 2023)"
@@ -8166,6 +8168,8 @@ navbar:
         href: articles/vanderMeijden_2023_polymyxinB.html
       - text: "PolymyxinB EcoliATCC25922 fractionation (vanderMeijden 2023)"
         href: articles/vanderMeijden_2023_polymyxinB.html
+      - text: "PolymyxinB KP619 (Krzyzanski 2017)"
+        href: articles/Krzyzanski_2017_polymyxinB.html
       - text: "PolymyxinB Kpneumoniae104 fractionation (vanderMeijden 2023)"
         href: articles/vanderMeijden_2023_polymyxinB.html
       - text: "PolymyxinB Kpneumoniae17 (vanderMeijden 2023)"
@@ -13155,6 +13159,7 @@ articles:
   - articles/Krishnatry_2021_molibresib
   - articles/Kroemer_2024_ceftazidime_avibactam_fosfomycin
   - articles/Kruizinga_2022_clonazepam
+  - articles/Krzyzanski_2017_polymyxinB
   - articles/Krzyzanski_2021_corticosteroids
   - articles/Krzyzanski_2026_dexamethasone
   - articles/Ku_2018_diazepam
