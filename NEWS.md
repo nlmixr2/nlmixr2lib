@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Le 2014 vancomycin ([doi:10.1097/FTD.0000000000000039](https://doi.org/10.1097/FTD.0000000000000039)) -- hospitalized children aged 3 months to 21 years.
+- Add Hill 2014 dactinomycin ([doi:10.1007/s40262-014-0153-2](https://doi.org/10.1007/s40262-014-0153-2)) -- pediatric and young-adult patients with cancer.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
