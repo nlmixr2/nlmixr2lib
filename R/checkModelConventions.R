@@ -11,7 +11,10 @@
 #' (`lkkill_docetaxel` is a member of `lkkill`); names that predate this rule
 #' are listed in `inst/references/unregistered-parameter-names.txt` and are
 #' reported at severity `"info"`, any other unregistered name is an error
-#' (category `unregistered_parameter`); parameter labels, each of which must end in a readable
+#' (category `unregistered_parameter`); that a parameter name writes an organ,
+#' tissue or barrier in full (`v_blood`, not `vbc`) and does not number a depot
+#' (`lka_depot2`, not `lka2`) (category `abbreviated_parameter`); parameter
+#' labels, each of which must end in a readable
 #' unit in parentheses (`"Clearance (L/h)"`; grammar in the "Parameter label
 #' units" section of `inst/references/parameter-names.md`); covariates
 #' (canonical register, units,
@@ -2475,6 +2478,26 @@ checkModelConventions <- function(model, verbose = TRUE) {
   issues
 }
 
+# The issue for a parameter name that abbreviates a body place or numbers a
+# depot. A name in unregistered-parameter-names.txt shipped before the rule, so
+# it is reported as a warning; any other is an error.
+.abbreviatedNameIssue <- function(name, spelled, grandfathered) {
+  .issue(
+    "abbreviated_parameter",
+    if (grandfathered) "warning" else "error",
+    name,
+    sprintf(
+      "Parameter '%s' abbreviates a body place or numbers a depot; the spelled-out form is '%s'.",
+      name, spelled
+    ),
+    paste(
+      "Keep the stem short and write the organ, tissue or barrier in full, as the",
+      "model's label() names it. If the short form stands for something else, spell",
+      "that out instead. A `paper_specific_parameters` declaration does not cover it."
+    )
+  )
+}
+
 # Parameter registration -------------------------------------------------------
 #
 # Every fixed effect in ini() must be covered by parameter-names.md (see
@@ -2502,6 +2525,14 @@ checkModelConventions <- function(model, verbose = TRUE) {
   known <- .loadUnregisteredParameterNames()
   paperSpecific <- .paperSpecificParameterMatcher(ui)
   for (nm in thetas) {
+    # Asked before the registration question, because an abbreviated name can
+    # pass that one: `kp_bm` is a member of the registered `kp_<tissue>`, and a
+    # declaration would admit `vbc`.
+    spelled <- .spelledOutParameterName(nm, stems)
+    if (!is.na(spelled)) {
+      issues <- rbind(issues, .abbreviatedNameIssue(nm, spelled, nm %in% known))
+      next
+    }
     if (.isRegisteredParameterName(nm, conv, stems)) {
       next
     }

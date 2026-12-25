@@ -4144,6 +4144,84 @@ test_that("a model-family name is registered exactly, never as a stem", {
   expect_identical(intersect(stems$exact, stems$names), character())
 })
 
+test_that("an abbreviated place or a numbered depot is spelled out by the check", {
+  spelled <- c(
+    vbc = "v_blood or v_brain",
+    qbr = "q_brain",
+    lka2 = "lka_depot2",
+    lka2_sulfadiazine = "lka_depot2_sulfadiazine",
+    QKC = "q_kidney",
+    vbrain = "v_brain",
+    lvliverc = "lv_liver",
+    kp_bm = "kp_bone_marrow",
+    lkpu_li = "lkpu_liver or lkpu_large_intestine",
+    fvki = "fvol_kidney",
+    pliv = "kp_liver",
+    k_liv_spl = "k_liver_spleen",
+    lcl_nonren = "lcl_nonrenal"
+  )
+  expect_identical(
+    vapply(names(spelled), nlmixr2lib:::.spelledOutParameterName, character(1)),
+    spelled
+  )
+})
+
+test_that("a conforming name, or another short form, is not taken for an abbreviated place", {
+  # Conforming spellings, accepted short forms, registered numbered names, and
+  # the short forms that stand for something other than a place.
+  ok <- c(
+    "v_blood", "lkp_bone_marrow", "fvol_kidney", "fq_brain", "lka_depot2",
+    "v_csf", "ps_bbb", "kp_rbc", "v_isf", "lcl", "lvc", "lvp2", "lq2", "ld1",
+    "qgut", "psi_max", "pbc", "k_int", "lcl_int", "lcl_col", "lcl_tfv",
+    "k_mu_at2", "k_recovery_te", "kmu", "propSd", "e_wt_cl"
+  )
+  expect_identical(
+    vapply(ok, nlmixr2lib:::.spelledOutParameterName, character(1), USE.NAMES = FALSE),
+    rep(NA_character_, length(ok))
+  )
+})
+
+test_that("every spelled-out form the check proposes passes the check", {
+  # Both vocabularies in full, so that an entry added later cannot propose a
+  # name that the check then rejects.
+  proposals <- vapply(
+    c(
+      paste0("v_", names(nlmixr2lib:::.abbreviatedPlaces)),
+      paste0("v", names(nlmixr2lib:::.abbreviatedPlaceLetters), "c")
+    ),
+    nlmixr2lib:::.spelledOutParameterName, character(1)
+  )
+  expect_false(anyNA(proposals))
+  each <- unlist(strsplit(proposals, " or ", fixed = TRUE), use.names = FALSE)
+  expect_identical(
+    vapply(each, nlmixr2lib:::.spelledOutParameterName, character(1), USE.NAMES = FALSE),
+    rep(NA_character_, length(each))
+  )
+})
+
+test_that("a new abbreviated name is an error that a declaration does not lift", {
+  abbreviated <- function(f) {
+    res <- suppressWarnings(checkModelConventions(f, verbose = FALSE))
+    res[res$category == "abbreviated_parameter", , drop = FALSE]
+  }
+  for (nm in c("vbc", "qbr", "lka2_zqx", "kp_bm")) {
+    hit <- abbreviated(.registrationFixture(nm))
+    expect_identical(hit$name, nm)
+    expect_identical(hit$severity, "error")
+    expect_match(hit$message, nlmixr2lib:::.spelledOutParameterName(nm), fixed = TRUE)
+  }
+  declared <- .registrationFixture("vbc")
+  body(declared) <- as.call(append(
+    as.list(body(declared)), quote(paper_specific_parameters <- "vbc"),
+    after = 1L
+  ))
+  expect_identical(abbreviated(declared)$severity, "error")
+  # `lka2` shipped before the rule.
+  expect_true("lka2" %in% nlmixr2lib:::.loadUnregisteredParameterNames())
+  expect_identical(abbreviated(.registrationFixture("lka2"))$severity, "warning")
+  expect_identical(nrow(abbreviated(.registrationFixture("v_blood"))), 0L)
+})
+
 test_that("the RECIST measurability levels are registered stratum levels", {
   conv <- nlmixr2lib:::.nlmixr2libConventions()
   expect_identical(
@@ -4209,6 +4287,19 @@ test_that("unregistered-parameter-names.txt is sorted, unique and lists no regis
   registered <- known[vapply(known, nlmixr2lib:::.isRegisteredParameterName, logical(1), conv = conv, stems = stems)]
   # A name registered since it was listed must leave the list.
   expect_identical(registered, character(0))
+})
+
+test_that("no model file abbreviates a place in a parameter name, apart from the names that predate the rule", {
+  # Reads every model file, so it stays out of CRAN runs.
+  skip_on_cran()
+  root <- system.file("modeldb", package = "nlmixr2lib")
+  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
+  used <- setdiff(
+    unique(nlmixr2lib:::.iniAssignedNamesOnDisk(root)$name),
+    nlmixr2lib:::.loadUnregisteredParameterNames()
+  )
+  spelled <- vapply(used, nlmixr2lib:::.spelledOutParameterName, character(1), stems = nlmixr2lib:::.registeredParameterStems())
+  expect_identical(spelled[!is.na(spelled)], stats::setNames(character(0), character(0)))
 })
 
 test_that("unregistered-parameter-names.txt matches the unregistered names the model files use", {

@@ -5798,6 +5798,7 @@ Two members were added alongside the Kamp 2020 ketamine-metabolite extraction: `
 
 ### qgut (**canonical composite enterocytic blood flow / permeability term**)
 - **Type:** paper-named-param
+- **Short name kept:** `q_gut` is the blood flow of the gut, a different quantity, so this composite keeps the spelling of the source papers.
 - **Role:** The "Qgut" term of Yang et al. 2007, a composite of villous blood flow and the drug's effective intestinal permeability, in volume/time units. It is the flow against which gut-wall intrinsic clearance competes in the well-stirred gut relation `egut = fu_gut * clint_gut / (qgut + fu_gut * clint_gut)`, and it is the gut-wall analogue of hepatic plasma flow (`fq`) in the well-stirred liver model. Usually fixed at a predicted or published value rather than estimated.
 - **Source aliases:**
   - `Qgut`, `Q gut`, `Q_gut` -- the usual compound-table spellings.

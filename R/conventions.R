@@ -1850,6 +1850,129 @@
   owner
 }
 
+# Short spellings of a body place and the words a parameter name uses instead.
+# "or" marks a spelling that published models use for more than one place, so
+# only the model's label() settles it. `csf`, `isf`, `ecf`, `elf`, `bbb`, `rbc`
+# and `pbmc` are the accepted short forms. `int`, `col`, `tfv` and `cm` are left
+# out because they are more often intrinsic, colistin, tenofovir and cervical.
+.abbreviatedPlaces <- c(
+  adi = "adipose", adip = "adipose", adp = "adipose", bld = "blood",
+  bm = "bone_marrow", bn = "bone", bon = "bone", br = "brain", bra = "brain",
+  brn = "brain", duo = "duodenum", hea = "heart", hep = "hepatic",
+  hrt = "heart", ht = "heart", ile = "ileum", jej = "jejunum",
+  kd = "kidney", ki = "kidney", kid = "kidney", kidn = "kidney",
+  li = "liver or large_intestine", liv = "liver", ln = "lymph_node",
+  lng = "lung", lu = "lung", lun = "lung",
+  lv = "lateral_ventricle or left_ventricle", mam = "mammary",
+  mu = "muscle", mus = "muscle", musc = "muscle", nonren = "nonrenal",
+  panc = "pancreas", plac = "placenta", ren = "renal",
+  sas = "subarachnoid_space", si = "small_intestine", ski = "skin",
+  spl = "spleen", stm = "stomach", sto = "stomach", te = "testis",
+  thym = "thymus", tum = "tumor"
+)
+
+# Single letters stand for a place only when they are fused to a volume, flow
+# or partition stem and followed by the `c` of a per-kg constant (`vbc`, `qkc`).
+.abbreviatedPlaceLetters <- c(
+  b = "blood or brain", f = "fat", g = "gut", h = "heart or hepatic",
+  k = "kidney", l = "liver or lung", m = "muscle", r = "rapidly_perfused or rest",
+  s = "slowly_perfused or skin"
+)
+
+# Places written in full that models have fused to a stem (`vbrain`).
+.fullPlaces <- c(
+  "adipose", "blood", "bone", "brain", "fat", "gut", "heart", "kidney",
+  "liver", "lung", "muscle", "plasma", "skin", "spleen", "stomach", "tumor"
+)
+
+# Stems a place follows, with the registered spelling of each.
+.placeStems <- c(
+  k = "k", kt = "kt", ktr = "ktr", v = "v", vc = "v", vt = "v", vol = "v",
+  q = "q", cl = "cl", clint = "clint", kp = "kp", kpu = "kpu", kpuu = "kpuu",
+  p = "kp", pc = "pc", ps = "ps", pa = "pa", bpr = "bpr", fv = "fvol",
+  fvol = "fvol", fq = "fq", fvasc = "fvasc"
+)
+
+# The place a token of a name stands for, spelled out, or NULL. `fused` is TRUE
+# for the rest of a token whose start is the stem (`bc` of `vbc`): only there is
+# a trailing `c` the mark of a per-kg constant, and only there can a place that
+# is already written in full be a fault.
+.spelledOutPlace <- function(token, stem, fused) {
+  # After `p` (`psi`, `pbc`) and `k` (`k_mu_at2`, `k_recovery_te`) one or two
+  # letters are too often something else to be read as a place.
+  readable <- !stem %in% c("p", "k") || nchar(token) > 2L
+  perKg <- if (fused) sub("c$", "", token) else token
+  for (place in unique(c(token, perKg))) {
+    if (fused && place %in% .fullPlaces) {
+      return(place)
+    }
+    if (readable && place %in% names(.abbreviatedPlaces)) {
+      return(.abbreviatedPlaces[[place]])
+    }
+  }
+  if (fused && stem %in% c("v", "q") && perKg != token && perKg %in% names(.abbreviatedPlaceLetters)) {
+    return(.abbreviatedPlaceLetters[[perKg]])
+  }
+  NULL
+}
+
+# The spelled-out form of an abbreviated parameter name, or NA when the name has
+# none of the three shapes models have drifted into:
+#
+#   v_bm, kpu_br       a place stem, then a short place as one of its tokens
+#   qbr, vbc, vbrain   a place fused to its stem
+#   lka2               a depot told apart by a number
+#
+# This recognises spellings, not meanings: "or" in the answer means that the
+# label decides. With `registered = FALSE` a name that is itself a heading in
+# parameter-names.md is a ruling and is not reported, which is what keeps
+# `lvp2` and `ld1` valid; the check of the register's own headings passes TRUE.
+.spelledOutParameterName <- function(name, stems = .registeredParameterStems(), registered = FALSE) {
+  parts <- regmatches(tolower(name), regexec("^(logit|probit|l)?(.+)$", tolower(name)))[[1]]
+  prefix <- parts[[2]]
+  bare <- parts[[3]]
+  if (!registered && any(c(name, substring(name, nchar(prefix) + 1L)) %in% c(stems$names, stems$exact))) {
+    return(NA_character_)
+  }
+  numbered <- regmatches(bare, regexec("^ka([0-9]+)((_.+)?)$", bare))[[1]]
+  if (length(numbered)) {
+    return(paste0(prefix, "ka_depot", numbered[[2]], numbered[[3]]))
+  }
+  toks <- strsplit(bare, "_", fixed = TRUE)[[1]]
+  first <- toks[[1]]
+  rest <- toks[-1L]
+  if (first %in% names(.placeStems) && length(rest)) {
+    places <- lapply(rest, .spelledOutPlace, stem = first, fused = FALSE)
+    short <- !vapply(places, is.null, logical(1))
+    if (!any(short)) {
+      return(NA_character_)
+    }
+    rest[short] <- unlist(places[short])
+    return(.joinPlaceName(prefix, first, rest))
+  }
+  # Longest stem first, so that `kpubr` is read as `kpu` + `br`.
+  # The rate constants are left out: `kte` or `kmu` is a name of its own.
+  fusedStems <- Filter(function(s) startsWith(first, s) && first != s, setdiff(names(.placeStems), c("k", "kt", "ktr")))
+  for (s in fusedStems[order(nchar(fusedStems), decreasing = TRUE)]) {
+    place <- .spelledOutPlace(substring(first, nchar(s) + 1L), stem = s, fused = TRUE)
+    if (!is.null(place)) {
+      return(.joinPlaceName(prefix, s, c(place, rest)))
+    }
+  }
+  NA_character_
+}
+
+# `<prefix><stem>_<tokens>`, written once per alternative when a token is
+# ambiguous ("v_blood or v_brain").
+.joinPlaceName <- function(prefix, stem, tokens) {
+  choices <- strsplit(tokens, " or ", fixed = TRUE)
+  grid <- do.call(expand.grid, c(choices, stringsAsFactors = FALSE))
+  paste(
+    paste0(prefix, .placeStems[[stem]], "_", do.call(paste, c(unname(grid), sep = "_"))),
+    collapse = " or "
+  )
+}
+
 # What a model declares its own mechanism contributes, from its meta. The two
 # declaration forms are the ones `paper_specific_compartments` already uses for
 # compartment names, which 1,238 models are written against, so parameters take
