@@ -56,9 +56,15 @@ The review also describes two other analyses that are **not** packaged:
   of Q (`K21*V2/K12/V1`) is dimensionless. The summary values are used below
   only as an external check.
 
-**Related models in `nlmixr2lib`:** `Algera_2021_fentanyl` (intravenous
-fentanyl in healthy adult volunteers) and `Pan_2019_fentanyl_pbpk` (PBPK) are
-the other human fentanyl models. `FDA_2003_fentanyl` is the only one for
+**Related models in `nlmixr2lib`:** two other models describe transdermal
+fentanyl, both in adult cancer patients and both with an explicit first-order
+absorption step from the patch: `Bista_2015_fentanyl` and
+`Oosten_2016_fentanyl` (transdermal and subcutaneous). The pediatric fentanyl
+models are intravenous: `Chakravartula_2024_fentanyl_pk_pediatric` (children
+aged 2-12 years) and `Wu_2022_fentanyl` (neonates). Adult intravenous and PBPK
+models include `Algera_2021_fentanyl`, `Mann_2022_fentanyl_iv`,
+`Bienert_2020_propofol_fentanyl`, `Pan_2019_fentanyl_pbpk` and
+`Han_2025_fentanyl_pbpk`. `FDA_2003_fentanyl` is the only model for
 transdermal fentanyl in children.
 
 # Population
