@@ -1968,6 +1968,14 @@ navbar:
         href: articles/Sahasrabudhe_2026_ceftibuten_avibactam.html
       - text: "Ceftibuten avibactam crcl (Sahasrabudhe 2026)"
         href: articles/Sahasrabudhe_2026_ceftibuten_avibactam.html
+      - text: "Ceftiofur calf comb (Altan 2017)"
+        href: articles/Altan_2017_ceftiofur_calf.html
+      - text: "Ceftiofur calf healthy (Altan 2017)"
+        href: articles/Altan_2017_ceftiofur_calf.html
+      - text: "Ceftiofur calf lps (Altan 2017)"
+        href: articles/Altan_2017_ceftiofur_calf.html
+      - text: "Ceftiofur calf lpscomb (Altan 2017)"
+        href: articles/Altan_2017_ceftiofur_calf.html
       - text: "Ceftiofur dog (Wang 2019)"
         href: articles/Wang_2019_ceftiofur_dog.html
       - text: "Ceftiofur pkpd balf (Mi 2022)"
@@ -11619,6 +11627,7 @@ articles:
   - articles/Alshehri_2023_ivermectin
   - articles/Alsultan_2017_pyrazinamide
   - articles/Alsultan_2023_vancomycin
+  - articles/Altan_2017_ceftiofur_calf
   - articles/Altcheh_2023_benznidazole
   - articles/AlvarezJimenez_2016_scopolamine
   - articles/Alvarez_2021_cefepime
