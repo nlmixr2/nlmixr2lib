@@ -1248,8 +1248,14 @@ navbar:
         href: articles/MilenkovicGrisic_2024_tumor_dynamics.html
       - text: "BintrafuspAlfa tgi (Liu 2023)"
         href: articles/Liu_2023_bintrafuspAlfa.html
+      - text: "BisphenolA glucuronide sheep (Sturm 2020)"
+        href: articles/Sturm_2020_bisphenolA_sheep.html
       - text: "BisphenolA pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
+      - text: "BisphenolA sheep (Sturm 2020)"
+        href: articles/Sturm_2020_bisphenolA_sheep.html
+      - text: "BisphenolA total sheep (Sturm 2020)"
+        href: articles/Sturm_2020_bisphenolA_sheep.html
       - text: "BisphenolAF pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
       - text: "BisphenolF pbpk (Karrer 2018)"
@@ -14411,6 +14417,7 @@ articles:
   - articles/Struemper_2017_belimumab
   - articles/Struemper_2025_tumorsize_OS_nsclc
   - articles/Sturm_2017_sembragiline
+  - articles/Sturm_2020_bisphenolA_sheep
   - articles/Su_2016_dexmedetomidine
   - articles/Su_2024_tigecycline
   - articles/Su_2025_dual_targeted_cart
