@@ -4096,7 +4096,7 @@ test_that("registered names and members of registered families pass the registra
     "lk0",
     "lrbase_vegf",
     "lauc50_pbtk",
-    "lte_haz",
+    "ltime_haz",
     "lkkill_max",
     "lkdeath_lung",
     "lkin_cd4t_pre",
