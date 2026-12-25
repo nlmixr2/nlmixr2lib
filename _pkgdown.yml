@@ -2522,18 +2522,10 @@ navbar:
         href: articles/Zhou_2015_cefquinome.html
       - text: "Cefquinome foal (Gao 2025)"
         href: articles/Gao_2025_cefquinome.html
-      - text: "Cefquinome m21 biofilm tmbic (Zhou 2015)"
-        href: articles/Zhou_2015_cefquinome.html
-      - text: "Cefquinome m21 biofilm tmic (Zhou 2015)"
-        href: articles/Zhou_2015_cefquinome.html
-      - text: "Cefquinome m21 planktonic tmic (Zhou 2015)"
-        href: articles/Zhou_2015_cefquinome.html
-      - text: "Cefquinome m4 biofilm tmbic (Zhou 2015)"
-        href: articles/Zhou_2015_cefquinome.html
-      - text: "Cefquinome m4 biofilm tmic (Zhou 2015)"
-        href: articles/Zhou_2015_cefquinome.html
-      - text: "Cefquinome m4 planktonic tmic (Zhou 2015)"
-        href: articles/Zhou_2015_cefquinome.html
+      - text: "Cefquinome foal im (Lee 2020)"
+        href: articles/Lee_2020_cefquinome.html
+      - text: "Cefquinome foal iv (Lee 2020)"
+        href: articles/Lee_2020_cefquinome.html
       - text: "Cefquinome mouse aucmic (Yu 2016)"
         href: articles/Yu_2016_cefquinome.html
       - text: "Cefquinome mouse plasma (Zhang 2020)"
@@ -2548,10 +2540,8 @@ navbar:
         href: articles/Ahmad_2015_cefquinome.html
       - text: "Cefquinome pkpd index (Gao 2025)"
         href: articles/Gao_2025_cefquinome.html
-      - text: "Cefquinome swan im (Zhao 2017)"
-        href: articles/Zhao_2017_cefquinome_swan.html
-      - text: "Cefquinome swan iv (Zhao 2017)"
-        href: articles/Zhao_2017_cefquinome_swan.html
+      - text: "Cefquinome pkpd index (Lee 2020)"
+        href: articles/Lee_2020_cefquinome.html
       - text: "Ceftaroline (Adamiszak 2025)"
         href: articles/Adamiszak_2025_ceftaroline.html
       - text: "Ceftaroline (Chan 2021)"
@@ -17372,6 +17362,7 @@ articles:
   - articles/Lee_2017_doripenem
   - articles/Lee_2018_leuprolide
   - articles/Lee_2019_tramadol
+  - articles/Lee_2020_cefquinome
   - articles/Lee_2020_leuprolide
   - articles/Lee_2021_meropenem
   - articles/Lee_2021_primaquine
