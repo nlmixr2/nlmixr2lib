@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2015 aprepitant pediatric population PK model (`FDA_2015_aprepitant`; FDA Pediatric Clinical Pharmacology Review for NDA 207865 ORIG-1 / NDA 21549 S-025, Merck sponsor final model `run019` adopted by the FDA reviewer) -- pediatric patients aged 0.5-19 years with CINV or PONV.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
