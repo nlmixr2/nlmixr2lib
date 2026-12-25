@@ -83,13 +83,13 @@ Yadav_2017_imipenem_tobramycin_PA022 <- function() {
     log10mf_ipm <- -3.90; label("Log10 imipenem mutation frequency; seeds RI subpopulation (unitless)")          # Table 3: Log MUT,IPM = -3.90 (SE 9.4%)
     log10mf_ags <- -7.55; label("Log10 tobramycin mutation frequency; seeds IR subpopulation (unitless)")        # Table 3: Log MUT,AGS = -7.55 (SE 4.0%)
 
-    kmax_ipm    <- 2.23;  label("Maximum imipenem killing rate constant (1/h)")                        # Table 3: Kmax,IPM = 2.23 (SE 10%)
+    kkill_ipm    <- 2.23;  label("Maximum imipenem killing rate constant (1/h)")                        # Table 3: Kmax,IPM = 2.23 (SE 10%)
     kc50_ss_ipm <- 15.2;  label("Imipenem KC50, SS subpop (mg/L)")                                     # Table 3: KC50,SS,IPM = 15.2 (SE 25.7%)
     kc50_ri_ipm <- 67.3;  label("Imipenem KC50, RI subpop (mg/L)")                                     # Table 3: KC50,RI,IPM = 67.3 (SE 24.2%)
     kc50_ir_ipm <- 52.7;  label("Imipenem KC50, IR subpop (mg/L)")                                     # Table 3: KC50,IR,IPM = 52.7 (SE 33.8%)
     hill_ipm    <- 3.08;  label("Hill coefficient for imipenem killing (unitless)")                    # Table 3: Hill,IPM = 3.08 (SE 27.4%)
 
-    kmax_ss_ags <- 2.93;  label("Maximum tobramycin killing rate, SS subpop (1/h)")                    # Table 3: Kmax,SS,AGS = 2.93 (SE 11.8%)
+    kkill_ss_ags <- 2.93;  label("Maximum tobramycin killing rate, SS subpop (1/h)")                    # Table 3: Kmax,SS,AGS = 2.93 (SE 11.8%)
     kkill_ri_ags <- 2.80;  label("Maximum tobramycin killing rate, RI subpop (1/h)")                    # Table 3: Kmax,RI,AGS = 2.80 (SE 21.2%)
     kkill_ir_ags <- 2.93;  label("Maximum tobramycin killing rate, IR subpop (1/h)")                    # Table 3: Kmax,IR,AGS = 2.93 (SE 11.8%)
     kc50_ss_ags <- 54.9;  label("Tobramycin KC50, SS subpop (mg/L)")                                   # Table 3: KC50,SS,AGS = 54.9 (SE 8.1%)
@@ -127,15 +127,15 @@ Yadav_2017_imipenem_tobramycin_PA022 <- function() {
     inh_k12   <- imax_sig12 * csig / (csig + ic50sig)
     om_effect <- 1 - imax_om * cags / (cags + ic50_om)
 
-    kill_ss <- kmax_ipm * cipm^hill_ipm /
+    kill_ss <- kkill_ipm * cipm^hill_ipm /
                  (cipm^hill_ipm + (om_effect * kc50_ss_ipm)^hill_ipm) +
-               kmax_ss_ags * cags^hill_ags /
+               kkill_ss_ags * cags^hill_ags /
                  (cags^hill_ags + kc50_ss_ags^hill_ags)
-    kill_ri <- kmax_ipm * cipm^hill_ipm /
+    kill_ri <- kkill_ipm * cipm^hill_ipm /
                  (cipm^hill_ipm + (om_effect * kc50_ri_ipm)^hill_ipm) +
                kkill_ri_ags * cags^hill_ags /
                  (cags^hill_ags + kc50_ri_ags^hill_ags)
-    kill_ir <- kmax_ipm * cipm^hill_ipm /
+    kill_ir <- kkill_ipm * cipm^hill_ipm /
                  (cipm^hill_ipm + (om_effect * kc50_ir_ipm)^hill_ipm) +
                kkill_ir_ags * cags^hill_ags /
                  (cags^hill_ags + kc50_ir_ags^hill_ags)

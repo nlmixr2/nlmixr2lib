@@ -209,7 +209,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     label("log(S0) -- initial slow-multiplying bacterial number; per lungs (CFU)")
     # Chen 2017 Table 2: S0 = 119000, RSE 31.0%.
 
-    lkg <- log(0.034)
+    lkgrow <- log(0.034)
     label("kG -- fast-multiplying bacterial growth rate (1/h)")
     # Chen 2017 Table 2: kG = 0.034 1/h, RSE 10.0% (exponential growth function).
 
@@ -357,7 +357,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # ================================================================
     # 3. MTP natural-growth rates (back-out log scale)
     # ================================================================
-    kg      <- exp(lkg)
+    kgrow      <- exp(lkgrow)
     kfs_lin <- exp(lkfs_lin)
     ksf     <- exp(lksf)
     kfn     <- exp(lkfn)
@@ -427,7 +427,7 @@ Chen_2017_TB_MTP_GPDI_mouse <- function() {
     # Chen 2017 Results: no inoculum of non-multiplying bacteria was
     # supported by the data, fixed to 0.
 
-    d/dt(fbugs) <- (kg - fg_drug) * fbugs - kfs * fbugs + ksf * sbugs -
+    d/dt(fbugs) <- (kgrow - fg_drug) * fbugs - kfs * fbugs + ksf * sbugs -
                    fd_drug * fbugs - kfn * fbugs
     d/dt(sbugs) <- kfs * fbugs - ksf * sbugs + kns * nbugs - ksn * sbugs -
                    sd_drug * sbugs

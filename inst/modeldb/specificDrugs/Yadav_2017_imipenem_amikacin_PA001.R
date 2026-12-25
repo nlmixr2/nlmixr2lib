@@ -83,13 +83,13 @@ Yadav_2017_imipenem_amikacin_PA001 <- function() {
     log10mf_ipm <- -4.99; label("Log10 imipenem mutation frequency; seeds RI subpopulation (unitless)")          # Table 3: Log MUT,IPM = -4.99 (SE 4.0%) [strain-shared]
     log10mf_ags <- -6.66; label("Log10 amikacin mutation frequency; seeds IR subpopulation (unitless)")          # Table 3 footnote b: Log MUT,AGS = -6.66 (SE 4.0%)
 
-    kmax_ipm    <- 3.21;  label("Maximum imipenem killing rate constant (1/h)")                        # Table 3: Kmax,IPM = 3.21 (SE 18.5%) [strain-shared]
+    kkill_ipm    <- 3.21;  label("Maximum imipenem killing rate constant (1/h)")                        # Table 3: Kmax,IPM = 3.21 (SE 18.5%) [strain-shared]
     kc50_ss_ipm <- 33.2;  label("Imipenem KC50, SS subpop (mg/L)")                                     # Table 3: KC50,SS,IPM = 33.2 (SE 11.1%) [strain-shared]
     kc50_ri_ipm <- 118;   label("Imipenem KC50, RI subpop (mg/L)")                                     # Table 3: KC50,RI,IPM = 118 (SE 17.8%) [strain-shared]
     kc50_ir_ipm <- 61.8;  label("Imipenem KC50, IR subpop (mg/L)")                                     # Table 3: KC50,IR,IPM = 61.8 (SE 9.0%) [strain-shared]
     hill_ipm    <- 3.09;  label("Hill coefficient for imipenem killing (unitless)")                    # Table 3: Hill,IPM = 3.09 (SE 14.2%) [strain-shared]
 
-    kmax_ss_ags <- 2.84;  label("Maximum AGS killing rate, SS subpop (1/h)")                           # Table 3: Kmax,SS,AGS = 2.84 (SE 15.8%) [shared]
+    kkill_ss_ags <- 2.84;  label("Maximum AGS killing rate, SS subpop (1/h)")                           # Table 3: Kmax,SS,AGS = 2.84 (SE 15.8%) [shared]
     kkill_ri_ags <- 3.14;  label("Maximum AGS killing rate, RI subpop (1/h)")                           # Table 3: Kmax,RI,AGS = 3.14 (SE 15.9%) [shared]
     kkill_ir_ags <- 2.84;  label("Maximum AGS killing rate, IR subpop (1/h)")                           # Table 3: Kmax,IR,AGS = 2.84 (SE 15.8%) [shared]
     kc50_ss_ags <- 153;   label("Amikacin KC50, SS subpop (mg/L)")                                     # Table 3 footnote b: KC50,SS,AGS = 153 (SE 12.7%)
@@ -125,15 +125,15 @@ Yadav_2017_imipenem_amikacin_PA001 <- function() {
     inh_k12   <- imax_sig12 * csig / (csig + ic50sig)
     om_effect <- 1 - imax_om * cags / (cags + ic50_om)
 
-    kill_ss <- kmax_ipm * cipm^hill_ipm /
+    kill_ss <- kkill_ipm * cipm^hill_ipm /
                  (cipm^hill_ipm + (om_effect * kc50_ss_ipm)^hill_ipm) +
-               kmax_ss_ags * cags^hill_ags /
+               kkill_ss_ags * cags^hill_ags /
                  (cags^hill_ags + kc50_ss_ags^hill_ags)
-    kill_ri <- kmax_ipm * cipm^hill_ipm /
+    kill_ri <- kkill_ipm * cipm^hill_ipm /
                  (cipm^hill_ipm + (om_effect * kc50_ri_ipm)^hill_ipm) +
                kkill_ri_ags * cags^hill_ags /
                  (cags^hill_ags + kc50_ri_ags^hill_ags)
-    kill_ir <- kmax_ipm * cipm^hill_ipm /
+    kill_ir <- kkill_ipm * cipm^hill_ipm /
                  (cipm^hill_ipm + (om_effect * kc50_ir_ipm)^hill_ipm) +
                kkill_ir_ags * cags^hill_ags /
                  (cags^hill_ags + kc50_ir_ags^hill_ags)

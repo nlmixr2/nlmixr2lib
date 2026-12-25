@@ -2565,7 +2565,6 @@ f_reab_water
 f_recirc
 f_recy_cyno
 f_renal
-f_renal_sbt
 f_seg_airway
 f_seg_lobe
 f_shunting_forearm
@@ -2754,6 +2753,7 @@ fdpp4_spleen
 fdpp4_thymus
 fe
 fe0
+fe_sbt
 fec50_int
 fecf_drg
 fecf_pn
@@ -5562,9 +5562,7 @@ kmax
 kmax_bde
 kmax_bde_morphine
 kmax_cl
-kmax_ipm
 kmax_mhc1
-kmax_ss_ags
 kmax_total_target
 kmbsep
 kmdes
@@ -9138,8 +9136,6 @@ lnmax
 lnn1
 lnn2
 lnn3
-lnn_naproxcinod
-lnn_naproxen
 lnode_time
 lnormal_bggn
 lnormal_ggn
@@ -9163,6 +9159,8 @@ lntr
 lntr1
 lntr2
 lntr_hepta
+lntr_naproxcinod
+lntr_naproxen
 lntr_rtv
 lnvmax_gluc_c
 lnvmaxc

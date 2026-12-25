@@ -66,7 +66,7 @@ upstream) source location. The table below collects them for reviewer use.
 | PZA PK | `lvc_pza` | log(525.1) | mL/kg | Chen 2017 Table 1 |
 | MTP | `f0_init` | log(20100) | log(CFU/lungs) | Chen 2017 Table 2 |
 | MTP | `s0_init` | log(119000) | log(CFU/lungs) | Chen 2017 Table 2 |
-| MTP | `lkg` | log(0.034) | 1/h | Chen 2017 Table 2 |
+| MTP | `lkgrow` | log(0.034) | 1/h | Chen 2017 Table 2 |
 | MTP | `lkfs_lin` | log(6.65e-5) | 1/h^2 | Chen 2017 Table 2 |
 | MTP | `lksf` | log(6.03e-4) FIX | 1/h | Chen 2017 Table 2 footnote a (fixed from Clewe 2016) |
 | MTP | `lkfn` | log(3.74e-8) FIX | 1/h | Chen 2017 Table 2 footnote a |

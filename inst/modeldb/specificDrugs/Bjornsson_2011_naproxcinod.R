@@ -154,7 +154,7 @@ Bjornsson_2011_naproxcinod <- function() {
     label("Mean transit time for naproxcinod absorption (h)")
     # Table 2 MTT_naproxcinod = 1.77 h (RSE 10.8%); IIV 58% (RSE 24%).
 
-    lnn_naproxcinod <- log(3.58)
+    lntr_naproxcinod <- log(3.58)
     label("Log of number of transit compartments for naproxcinod absorption (unitless)")
     # Table 2 NN_naproxcinod = 3.58 (RSE 9.9%); IIV 58% (RSE 26%).
     # Correlated with MTT_naproxcinod (rho = -52%).
@@ -163,7 +163,7 @@ Bjornsson_2011_naproxcinod <- function() {
     label("Mean transit time for naproxen absorption (h)")
     # Table 2 MTT_naproxen = 0.500 h (RSE 23.8%); IIV 100% (RSE 60%).
 
-    lnn_naproxen <- log(4.23)
+    lntr_naproxen <- log(4.23)
     label("Log of number of transit compartments for naproxen absorption (unitless)")
     # Table 2 NN_naproxen = 4.23 (RSE 24.8%); IIV 64% (RSE 68%).
 
@@ -200,7 +200,7 @@ Bjornsson_2011_naproxcinod <- function() {
 
     # Correlated IIV between MTT_naproxcinod and NN_naproxcinod (rho = -52%).
     # Off-diagonal covariance = rho * sqrt(var_mtt * var_nn).
-    etalmtt_naproxcinod + etalnn_naproxcinod ~ c(
+    etalmtt_naproxcinod + etalntr_naproxcinod ~ c(
       log(1 + 0.58^2),
       -0.52 * sqrt(log(1 + 0.58^2) * log(1 + 0.58^2)),
       log(1 + 0.58^2)
@@ -211,7 +211,7 @@ Bjornsson_2011_naproxcinod <- function() {
     etalmtt_naproxen ~ log(1 + 1.00^2)
     # Table 2 IIV MTT_naproxen = 100% CV (RSE 60%).
 
-    etalnn_naproxen ~ log(1 + 0.64^2)
+    etalntr_naproxen ~ log(1 + 0.64^2)
     # Table 2 IIV NN_naproxen = 64% CV (RSE 68%).
 
     # Residual error: total naproxen has combined additive + proportional;
@@ -328,9 +328,9 @@ Bjornsson_2011_naproxcinod <- function() {
     vc <- exp(lvc + etalvc)
 
     mtt_naproxcinod <- exp(lmtt_naproxcinod + etalmtt_naproxcinod)
-    nn_naproxcinod  <- exp(lnn_naproxcinod  + etalnn_naproxcinod)
+    ntr_naproxcinod  <- exp(lntr_naproxcinod  + etalntr_naproxcinod)
     mtt_naproxen    <- exp(lmtt_naproxen    + etalmtt_naproxen)
-    nn_naproxen     <- exp(lnn_naproxen     + etalnn_naproxen)
+    ntr_naproxen     <- exp(lntr_naproxen     + etalntr_naproxen)
 
     bmax <- exp(lbmax + etalbmax)
     km   <- exp(lkm)
@@ -339,8 +339,8 @@ Bjornsson_2011_naproxcinod <- function() {
     fdepot_naproxen    <- 1
 
     # Savic depot-drain rate ktr = (NN + 1) / MTT for each chain.
-    ktr_naproxcinod <- (nn_naproxcinod + 1) / mtt_naproxcinod
-    ktr_naproxen    <- (nn_naproxen    + 1) / mtt_naproxen
+    ktr_naproxcinod <- (ntr_naproxcinod + 1) / mtt_naproxcinod
+    ktr_naproxen    <- (ntr_naproxen    + 1) / mtt_naproxen
 
     kel <- cl / vc
 
@@ -352,9 +352,9 @@ Bjornsson_2011_naproxcinod <- function() {
     # podo() / tad() for that compartment and produces the gamma-PDF
     # input rate, while f(depot_*) <- 0 suppresses the bolus.
     # ------------------------------------------------------------
-    d/dt(depot_naproxcinod) <- transit(nn_naproxcinod, mtt_naproxcinod, fdepot_naproxcinod) -
+    d/dt(depot_naproxcinod) <- transit(ntr_naproxcinod, mtt_naproxcinod, fdepot_naproxcinod) -
                                  ktr_naproxcinod * depot_naproxcinod
-    d/dt(depot_naproxen)    <- transit(nn_naproxen,    mtt_naproxen,    fdepot_naproxen) -
+    d/dt(depot_naproxen)    <- transit(ntr_naproxen,    mtt_naproxen,    fdepot_naproxen) -
                                  ktr_naproxen    * depot_naproxen
 
     d/dt(central) <- ktr_naproxcinod * depot_naproxcinod +

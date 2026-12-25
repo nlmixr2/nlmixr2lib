@@ -248,7 +248,7 @@ Wicha_2018_rifampicin <- function() {
     label("Time-dependent slope of kFS(t) = kFS_lin * t (1/day^2)")
     # Wicha 2018 Table 1 kFS,lin = 0.166e-2/day^2 FIX (Clewe 2016 ref 4).
 
-    lkg      <- fixed(log(0.206))
+    lkgrow      <- fixed(log(0.206))
     label("Fast-multiplying bacterial growth rate kG; human value (1/day)")
     # Wicha 2018 Table 1 kG = 0.206/day for human prediction FIX (the same row
     # also lists kG = 0.150 hollow-fiber estimated and kG = 0.206 mouse;
@@ -371,7 +371,7 @@ Wicha_2018_rifampicin <- function() {
     ksf        <- exp(lksf)
     kns        <- exp(lkns)
     kfslin     <- exp(lkfslin)
-    kg         <- exp(lkg)
+    kgrow         <- exp(lkgrow)
     f0         <- exp(lf0)
     rbase         <- exp(lrbase)
     bmax       <- exp(lbmax)
@@ -490,7 +490,7 @@ Wicha_2018_rifampicin <- function() {
     #     a death rate on fast bacteria, SD_drug a death rate on slow
     #     bacteria, ND_drug a death rate on nonmultiplying bacteria.
     # -----------------------------------------------------------------------
-    d/dt(fast) <- kg * fast * log(bmax / total_bact) * fg_inhib -
+    d/dt(fast) <- kgrow * fast * log(bmax / total_bact) * fg_inhib -
                   kfs * fast - kfn * fast + ksf * slow -
                   fd_drug * fast
     d/dt(slow) <- kfs * fast - ksf * slow - ksn * slow + kns * nonm -

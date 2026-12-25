@@ -142,7 +142,7 @@ table below collects them.
 | `lcl_sbt` (sulbactam CL) | 13.5 L/h | Table 1, Sulbactam, `CL` |
 | `e_crcl_cl_renal_sbt` | 1.14 | Table 1, Sulbactam, `CL R, CLcr power` |
 | `lvc_sbt`, `lq_sbt`, `lvp_sbt` | 12 L, 7.88 L/h, 6.99 L | Table 1, Sulbactam, `Vc` / `Q` / `Vp` |
-| `f_renal_sbt` (sulbactam FE) | 0.479 (FIXED) | Table 1, Sulbactam, `FE (%)` |
+| `fe_sbt` (sulbactam FE) | 0.479 (FIXED) | Table 1, Sulbactam, `FE (%)` |
 | `e_habp_cl_sbt` ... `e_ap_cl_sbt` | -0.424, -0.298, -0.157, -0.444, -0.382 | Table 1, Sulbactam, `CLINFTYPN1`-`CLINFTYPN5` |
 | `e_wt_cl_sbt` | 1.01 | Table 1, Sulbactam, `CLWTKG1` |
 | `e_habp_vc_sbt` ... `e_ap_vc_sbt` | 0.836, 1.43, 0.17, 1.85, -0.704 | Table 1, Sulbactam, `V3INFTYPN1`-`V3INFTYPN5` |

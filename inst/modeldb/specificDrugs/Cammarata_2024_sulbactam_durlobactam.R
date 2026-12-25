@@ -410,7 +410,7 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
     lq_sbt  <- log(7.88); label("Sulbactam inter-compartmental clearance Q (L/h)")            # Table 1 Sulbactam: Q = 7.88 L/h (%SEM 18.9; SIR 90% CI [6.56, 9.72])
     lvp_sbt <- log(6.99); label("Sulbactam peripheral volume Vp (L)")                         # Table 1 Sulbactam: Vp = 6.99 L (%SEM 9.29; SIR 90% CI [6.24, 7.80])
 
-    f_renal_sbt <- fixed(0.479); label("Sulbactam fraction of total CL excreted renally (unitless)")
+    fe_sbt <- fixed(0.479); label("Sulbactam fraction of total CL excreted renally (unitless)")
     # Table 1 Sulbactam: FE (%) = 0.479, shaded 'fixed or not estimated'.
 
     e_crcl_cl_renal_sbt <- 1.14; label("Sulbactam CLcr power exponent on the renal CL arm (unitless)") # Table 1 Sulbactam: 'CL R, CLcr power' = 1.14 (%SEM 20.8; SIR 90% CI [0.920, 1.37])
@@ -581,8 +581,8 @@ Cammarata_2024_sulbactam_durlobactam <- function() {
     #    carries no region effect but does carry infection-type effects on
     #    both CL and Vc).
     # ------------------------------------------------------------------
-    cl_renal_sbt  <- exp(lcl_sbt) * f_renal_sbt * (CRCL / 100)^e_crcl_cl_renal_sbt
-    cl_nonren_sbt <- exp(lcl_sbt) * (1 - f_renal_sbt)
+    cl_renal_sbt  <- exp(lcl_sbt) * fe_sbt * (CRCL / 100)^e_crcl_cl_renal_sbt
+    cl_nonren_sbt <- exp(lcl_sbt) * (1 - fe_sbt)
 
     cl_sbt <- (cl_renal_sbt + cl_nonren_sbt) *
       (WT / 75)^e_wt_cl_sbt *

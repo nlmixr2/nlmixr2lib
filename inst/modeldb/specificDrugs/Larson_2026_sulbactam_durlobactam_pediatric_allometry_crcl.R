@@ -331,7 +331,7 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
     lq_sbt  <- log(7.82); label("Sulbactam inter-compartmental clearance Q at WT = 75 kg (L/h)")     # Poster P-444 sulbactam panel: Q_SUL = 7.82 x [WTKG/75]^0.75
     lvp_sbt <- log(6.98); label("Sulbactam peripheral volume Vp at WT = 75 kg (L)")                  # Poster P-444 sulbactam panel: Vp_SUL = 6.98 x [WTKG/75]^1.00
 
-    f_renal_sbt <- fixed(0.648); label("Sulbactam fraction of total CL excreted renally (unitless)") # Poster P-444 sulbactam panel: FE = 0.648 in CL_NR_SUL and CL_R_SUL; fixed per Cammarata 2024 Results
+    fe_sbt <- fixed(0.648); label("Sulbactam fraction of total CL excreted renally (unitless)") # Poster P-444 sulbactam panel: FE = 0.648 in CL_NR_SUL and CL_R_SUL; fixed per Cammarata 2024 Results
 
     e_crcl_cl_renal_sbt <- 0.932; label("Sulbactam CLcr power exponent on the renal CL arm (unitless)") # Poster P-444 sulbactam panel: CL_R_SUL = 0.648 x 13.6 x [CLcr/90]^0.932
 
@@ -414,8 +414,8 @@ Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl <- function() {
     # 2. Sulbactam individual PK parameters (poster sulbactam panel,
     #    without the printed outer (WT / 75)^1.03 on total clearance).
     # ------------------------------------------------------------------
-    cl_renal_sbt  <- exp(lcl_sbt) * f_renal_sbt * (CRCL / 90)^e_crcl_cl_renal_sbt
-    cl_nonren_sbt <- exp(lcl_sbt) * (1 - f_renal_sbt) * (WT / 75)^e_wt_cl_nonren_sbt
+    cl_renal_sbt  <- exp(lcl_sbt) * fe_sbt * (CRCL / 90)^e_crcl_cl_renal_sbt
+    cl_nonren_sbt <- exp(lcl_sbt) * (1 - fe_sbt) * (WT / 75)^e_wt_cl_nonren_sbt
 
     cl_sbt <- (cl_renal_sbt + cl_nonren_sbt) * exp(etalcl_sbt)
     vc_sbt <- exp(lvc_sbt + etalvc_sbt) * (WT / 75)^e_wt_vc_sbt
