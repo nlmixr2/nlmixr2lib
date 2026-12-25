@@ -1,0 +1,400 @@
+---
+title: "Estradiol (FDA 2002)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Estradiol (FDA 2002)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model}
+mod <- readModelDb("FDA_2002_estradiol")
+ui  <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Regulatory review: [FDA NDA 021310 Approval Package (Alora Estradiol Transdermal System, 2002-04-05)](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2002/21310.pdf)
+
+This exposure-response Emax model was **fitted by the sponsor** (Watson
+Laboratories, Inc.) and submitted in Section 6 of NDA 021310 (ORIG-1) to
+support the prevention of postmenopausal osteoporosis indication and the new
+0.025 mg/day Alora transdermal estradiol patch strength. The model and its
+underlying pharmacokinetic and efficacy data from Phase III Protocol 1996023
+were reviewed by the FDA Office of Clinical Pharmacology and Biopharmaceutics
+(OCPB; Reviewer: Wei Qiu, Ph.D.; Team Leader: Hae-Young Ahn, Ph.D.; signed
+2002-01-16; NDA approved 2002-04-05).
+
+Related estradiol models already in `nlmixr2lib` address different scopes and
+datasets: `Sier_2017_estradiol_pbpk` and `Sier_2017_estradiol_liverode_pbpk`
+are whole-body PBPK models of 17-beta-estradiol, `Cruikshank_2026_estradiol_qsp`
+models endogenous estradiol effects on hepatic oxidative stress, and
+`Pohl_2022_linzagolix_e2` models endogenous estradiol suppression by linzagolix.
+None models the transdermal estradiol exposure-response relationship for lumbar
+spine bone mineral density (BMD).
+
+In addition to the Emax efficacy model in Table 6, the OCPB Review summarizes
+the sponsor's two-step weighted regression test for dose proportionality of
+average baseline-adjusted steady-state serum estradiol concentrations across
+0.025, 0.050, and 0.075 mg/day (OCPB Review Table 5, p. 8; PDF p. 111):
+Step 1 fitted $Y = a + b(\text{dose}) + c(\text{dose}^2)$ and confirmed
+linearity ($a = 1.32 \pm 11.06$, $p = 0.9049$; $b = 0.65 \pm 0.54$,
+$p = 0.2300$; $c = 0.00 \pm 0.01$, $p = 0.9943$), and Step 2 fitted
+$Y = a + b(\text{dose})$ ($a = 1.40 \pm 3.54$, $p = 0.6934$;
+$b = 0.65 \pm 0.08\text{ pg/mL per ug/day}$, $p = 0.0001$) to confirm zero
+intercept (dose proportionality). In a follow-up clarification letter dated
+October 16, 2001 (PDF p. 127), the sponsor explicitly noted that they attached
+no predictive significance to the regression slope value and used it solely as
+a statistical test for linearity and proportionality, while noting that
+converting $b = 0.65\text{ pg/mL per ug/day}$ to consistent mass units
+($6.5 \times 10^{-7}\text{ mL}^{-1}\cdot\text{day}$) implies an apparent
+estradiol clearance of $64.1\text{ L/h}$, consistent with the 53--69 L/h
+reported in biopharmaceutics studies (Label Table 1). Accordingly, the Table 5
+hypothesis test is summarized here rather than packaged as a separate
+pharmacometric model.
+
+# Population
+
+Protocol 1996023 was a 24-month (twenty-six 28-day cycles), multicenter
+(22 U.S. sites), randomized, double-blind, double-dummy, placebo-controlled,
+parallel-group Phase III study in 355 hysterectomized, non-osteoporotic
+postmenopausal women (lumbar spine T-score > -2.5; all received 1000 mg/day
+oral elemental calcium). Subjects were randomized to placebo (n = 87) or Alora
+transdermal estradiol patches delivering 0.025 mg/day (9 cm^2, n = 89),
+0.050 mg/day (18 cm^2, n = 90), or 0.075 mg/day (18 + 9 cm^2, n = 89), applied
+twice weekly (every ~3.5 days) to alternate sides of the lower abdomen
+(OCPB Review p. 7; Statistical Review Table 2).
+
+Across all 355 randomized women (100% female; 52% with bilateral oophorectomy;
+mean 16.1 years since hysterectomy), mean age was 53.2 years (SD 7, median 54,
+range 26--69), mean body weight was 75.8 kg (167.2 lbs, SD 35 lbs, median
+73.7 kg / 162.5 lbs, range 42.9--139.3 kg / 94.5--307.0 lbs), and race/ethnicity
+was 86.5% Caucasian (307), 7.0% Black (25), 3.7% Hispanic (13), and 2.8% Other
+(10). Mean baseline lumbar spine BMD was 1.05 g/cm^2 (mean T-score -0.64,
+range -2.7 to 3.8; Statistical Review Table 2; Final Printed Labeling).
+
+For pharmacokinetics, 34 of 355 subjects were excluded (patch non-adherence at
+sampling, > 100 h elapsed since application, or additional estrogen use),
+leaving 321 subjects with baseline serum estradiol data (mean baseline
+6.3--6.7 pg/mL across arms) and 197, 175, and 186 subjects sampled at Cycles
+13, 20, and 26, respectively (OCPB Review Table 4, p. 7). For efficacy, 196
+subjects completed 2 years (58 placebo, 44 on 0.025 mg/day, 49 on 0.050 mg/day,
+45 on 0.075 mg/day) and 258 entered the ITT-LOCF analysis (Final Printed
+Labeling).
+
+The same population metadata are stored on the model object:
+
+```{r population-check}
+pop <- ui$population
+stopifnot(
+  identical(pop$species, "human"),
+  identical(pop$n_subjects, 355L),
+  identical(pop$sex_female_pct, 100)
+)
+pop$disease_state
+```
+
+# Source trace
+
+The per-parameter provenance is recorded in trailing comments inside
+`inst/modeldb/specificDrugs/FDA_2002_estradiol.R` and consolidated below.
+
+| Equation / parameter | Value | Uncertainty / notes | Source location |
+|---|---|---|---|
+| `e0` (`PR`) | `-0.0053 g/cm^2` (fixed) | Set to placebo-group mean 2-year BMD change | OCPB Review Section IV.A, p. 8 (PDF p. 111) |
+| `lemax` (`Emax`) | `log(0.0610)` (`0.0610 g/cm^2`) | SE `0.0122`, 95% CI `(0.0368, 0.0852)`, `p < .001` | OCPB Review Table 6, p. 9 (PDF p. 112) |
+| `lec50` (`CE50`) | `log(11.9063)` (`11.9063 pg/mL`) | SE `8.5573`, 95% CI `(-5.0235, 28.8361)` | OCPB Review Table 6, p. 9 (PDF p. 112) |
+| `CAV` (`C`) | Covariate (`pg/mL`) | Mean baseline-adjusted steady-state serum E2 (Cycles 13, 20, 26) | OCPB Review Table 1, p. 5 & Section IV.A, p. 8 (PDF pp. 108, 111) |
+| `bmdcfb` (`R`) | `e0 + emax * CAV / (ec50 + CAV)` | 2-year absolute change in lumbar spine BMD (`g/cm^2`); `R^2 = 0.49` (`r^2 = 0.486`) | OCPB Review Section III p. 6, Section IV.A p. 8 & Table 6 p. 9 (PDF pp. 109, 111--112) |
+
+# Deterministic verification and published arm summaries
+
+Because `FDA_2002_estradiol` is a static exposure-response Emax model with no
+time-varying PK compartment and no reported IIV or residual variance, we first
+verify exact algebraic properties via `rxode2::rxSolve()` across the full
+estradiol concentration range plotted in OCPB Review Figure 1 (`0` to
+`100 pg/mL`) and at the exact landmark points (`CAV = 0`, `CAV = CE50`, and
+high-exposure asymptote).
+
+```{r deterministic-check}
+# Landmark points and dense concentration grid matching Figure 1 (0 to 100 pg/mL)
+cav_grid <- seq(0, 100, by = 1)
+ev_grid <- data.frame(
+  id   = seq_along(cav_grid),
+  time = 0,
+  evid = 0L,
+  CAV  = cav_grid
+)
+sim_grid <- rxode2::rxSolve(mod, events = ev_grid, returnType = "data.frame")
+if (is.null(sim_grid$id)) sim_grid$id <- 1L
+sim_grid <- sim_grid[match(ev_grid$id, sim_grid$id), ]
+
+expected_grid <- -0.0053 + 0.0610 * cav_grid / (11.9063 + cav_grid)
+max_err <- max(abs(sim_grid$bmdcfb - expected_grid))
+
+# Landmark identity checks: C = 0, C = CE50, and C -> Inf
+ev_landmarks <- data.frame(
+  id   = 1:3,
+  time = 0,
+  evid = 0L,
+  CAV  = c(0, 11.9063, 1e6)
+)
+sim_landmarks <- rxode2::rxSolve(mod, events = ev_landmarks, returnType = "data.frame")
+sim_landmarks <- sim_landmarks[match(ev_landmarks$id, sim_landmarks$id), ]
+
+# Also verify the sponsor's Table 5 / Oct 16, 2001 letter clearance conversion:
+# slope b = 0.65 pg/mL per ug/day = 6.5e-7 mL^-1 * day -> CL = 64.1 L/h
+cl_from_slope_lh <- 1 / (0.65e-6 * 1000 * 24)
+
+stopifnot(
+  max_err < 1e-12,
+  abs(sim_landmarks$bmdcfb[1] - (-0.0053)) < 1e-12,
+  abs(sim_landmarks$bmdcfb[2] - (-0.0053 + 0.0610 / 2)) < 1e-12,
+  abs(sim_landmarks$bmdcfb[3] - (-0.0053 + 0.0610)) < 1e-5,
+  abs(cl_from_slope_lh - 64.1) < 0.05
+)
+```
+
+Next, we compare the model prediction at each treatment arm's mean
+baseline-adjusted steady-state serum estradiol concentration (OCPB Review
+Table 1, p. 5) against the observed 2-year lumbar spine BMD changes reported in
+the Medical Officer Review (ITT-LOCF and Completer absolute changes in g/cm^2)
+and OCPB Review Table 2 (2-year % changes).
+
+```{r arm-comparison}
+arm_obs <- tibble::tibble(
+  treatment           = c("Placebo", "Alora 0.025 mg/day", "Alora 0.050 mg/day", "Alora 0.075 mg/day"),
+  dose_ug_day         = c(0, 25, 50, 75),
+  cav_mean_pg_ml      = c(3.2, 18.6, 35.9, 50.1),
+  cav_sd_pg_ml        = c(8.62, 12.17, 23.78, 36.07),
+  obs_bmd_itt_gcm2    = c(-0.009, 0.016, 0.037, 0.043),
+  obs_bmd_comp_gcm2   = c(-0.004, 0.020, 0.045, 0.050),
+  obs_bmd_pct_yr2     = c(-0.59, 1.65, 4.08, 4.82)
+)
+
+ev_arms <- data.frame(
+  id   = seq_len(nrow(arm_obs)),
+  time = 0,
+  evid = 0L,
+  CAV  = arm_obs$cav_mean_pg_ml
+)
+sim_arms <- rxode2::rxSolve(mod, events = ev_arms, returnType = "data.frame")
+sim_arms <- sim_arms[match(ev_arms$id, sim_arms$id), ]
+
+arm_cmp <- arm_obs |>
+  dplyr::mutate(
+    pred_at_mean_cav = sim_arms$bmdcfb,
+    pred_at_zero_pbo = ifelse(dose_ug_day == 0, -0.0053, NA_real_)
+  )
+
+arm_cmp |>
+  dplyr::select(
+    treatment,
+    cav_mean_pg_ml,
+    pred_at_mean_cav,
+    obs_bmd_itt_gcm2,
+    obs_bmd_comp_gcm2,
+    obs_bmd_pct_yr2
+  ) |>
+  dplyr::rename(
+    "Treatment arm"                          = treatment,
+    "Mean baseline-adj. E2 (pg/mL)"          = cav_mean_pg_ml,
+    "Emax pred. at mean E2 (g/cm^2)"         = pred_at_mean_cav,
+    "Observed 2-yr BMD change, ITT (g/cm^2)" = obs_bmd_itt_gcm2,
+    "Observed 2-yr BMD change, Comp. (g/cm^2)" = obs_bmd_comp_gcm2,
+    "Observed 2-yr BMD % change (%)"         = obs_bmd_pct_yr2
+  ) |>
+  knitr::kable(
+    digits  = 4,
+    caption = "Model-predicted 2-year change in lumbar spine BMD evaluated at arm-mean baseline-adjusted steady-state estradiol (OCPB Review Table 1) versus observed 2-year arm means (Medical Officer Review ITT/Completer tables and OCPB Review Table 2)."
+  )
+```
+
+# Virtual cohort simulation
+
+Original individual-level observations from Protocol 1996023 are not publicly
+available (and the scatter plot interior of Figure 1 in the scanned FDA review
+is blanked/redacted). To illustrate how individual concentration variability
+propagates through the concave Emax curve, we simulate a virtual cohort of
+100 subjects per arm (within the 200/arm cap) with baseline-adjusted
+steady-state serum estradiol concentrations drawn from zero-truncated normal
+distributions matching the arm means and SDs in OCPB Review Table 1.
+
+```{r virtual-cohort}
+set.seed(20020405)
+
+make_arm_cohort <- function(n, arm_label, mean_cav, sd_cav, id_offset) {
+  # Zero-truncated draws for non-negative baseline-adjusted E2 concentrations
+  draws <- numeric(0)
+  while (length(draws) < n) {
+    cand <- stats::rnorm(n * 2L, mean = mean_cav, sd = sd_cav)
+    draws <- c(draws, cand[cand >= 0])
+  }
+  tibble::tibble(
+    id        = id_offset + seq_len(n),
+    time      = 0,
+    evid      = 0L,
+    CAV       = draws[seq_len(n)],
+    treatment = arm_label
+  )
+}
+
+n_per_arm <- 100L
+events_vc <- dplyr::bind_rows(
+  make_arm_cohort(n_per_arm, "Placebo",            3.2,   8.62,  0L),
+  make_arm_cohort(n_per_arm, "Alora 0.025 mg/day", 18.6, 12.17, 100L),
+  make_arm_cohort(n_per_arm, "Alora 0.050 mg/day", 35.9, 23.78, 200L),
+  make_arm_cohort(n_per_arm, "Alora 0.075 mg/day", 50.1, 36.07, 300L)
+)
+stopifnot(!anyDuplicated(unique(events_vc[, c("id", "time", "evid")])))
+
+sim_vc <- rxode2::rxSolve(
+  mod,
+  events = events_vc,
+  keep   = c("treatment"),
+  returnType = "data.frame"
+)
+
+vc_summary <- sim_vc |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    n_virtual   = dplyr::n(),
+    median_cav  = stats::median(CAV),
+    mean_bmdcfb = mean(bmdcfb),
+    q05_bmdcfb  = stats::quantile(bmdcfb, 0.05),
+    q50_bmdcfb  = stats::quantile(bmdcfb, 0.50),
+    q95_bmdcfb  = stats::quantile(bmdcfb, 0.95),
+    .groups     = "drop"
+  ) |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c("Placebo", "Alora 0.025 mg/day", "Alora 0.050 mg/day", "Alora 0.075 mg/day")
+    )
+  ) |>
+  dplyr::arrange(treatment)
+
+vc_summary |>
+  dplyr::rename(
+    "Treatment arm"                 = treatment,
+    "N virtual"                     = n_virtual,
+    "Median E2 (pg/mL)"             = median_cav,
+    "Mean pred. BMD change (g/cm^2)" = mean_bmdcfb,
+    "5th pct (g/cm^2)"              = q05_bmdcfb,
+    "Median (g/cm^2)"               = q50_bmdcfb,
+    "95th pct (g/cm^2)"             = q95_bmdcfb
+  ) |>
+  knitr::kable(
+    digits  = 4,
+    caption = "Summary of predicted 2-year lumbar spine BMD changes across virtual cohorts (100 subjects per arm) with estradiol exposure variability matching OCPB Review Table 1."
+  )
+```
+
+# Replicate published figures
+
+```{r figure-1, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 1 of FDA NDA 021310 OCPB Review (p. 6; PDF p. 109):
+# Agreement between observed data and the fitted Emax function for 2-year
+# changes in lumbar spine BMD (g/cm^2) vs serum estradiol (pg/mL).
+ggplot2::ggplot() +
+  ggplot2::geom_hline(yintercept = 0, linetype = "dashed", color = "grey60") +
+  ggplot2::geom_hline(yintercept = -0.0053, linetype = "dotted", color = "grey45") +
+  ggplot2::geom_line(
+    data = sim_grid,
+    ggplot2::aes(x = CAV, y = bmdcfb),
+    linewidth = 1.1,
+    color = "#1b6ca8"
+  ) +
+  ggplot2::geom_point(
+    data = arm_obs,
+    ggplot2::aes(x = cav_mean_pg_ml, y = obs_bmd_comp_gcm2, shape = "Observed Completer mean"),
+    size = 3,
+    color = "#c0392b"
+  ) +
+  ggplot2::geom_point(
+    data = arm_obs,
+    ggplot2::aes(x = cav_mean_pg_ml, y = obs_bmd_itt_gcm2, shape = "Observed ITT-LOCF mean"),
+    size = 3,
+    color = "#2e7d32"
+  ) +
+  ggplot2::scale_shape_manual(
+    name   = NULL,
+    values = c("Observed Completer mean" = 16, "Observed ITT-LOCF mean" = 17)
+  ) +
+  ggplot2::coord_cartesian(xlim = c(0, 100), ylim = c(-0.02, 0.07)) +
+  ggplot2::labs(
+    x        = "Average baseline-adjusted steady-state serum estradiol (pg/mL)",
+    y        = "2-year change in lumbar spine BMD (g/cm^2)",
+    title    = "Figure 1 -- Fitted Emax exposure-response curve for 2-year BMD change",
+    subtitle = "Solid curve: sponsor-fitted Emax model (PR = -0.0053, Emax = 0.0610 g/cm^2, CE50 = 11.9063 pg/mL)",
+    caption  = "Replicates the fitted Emax function of Figure 1 in FDA NDA 021310 OCPB Review (p. 6) overlaid with published arm means."
+  ) +
+  ggplot2::theme_minimal() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+# Validation note (PKNCA not applicable)
+
+`FDA_2002_estradiol` is a static, landmark exposure-response regression with no
+pharmacokinetic concentration-time trajectory or dosing compartment; therefore
+compartmental NCA via `PKNCA` does not apply. Validation instead relies on:
+
+1. **Exact algebraic reproduction** of the printed Emax equation across `0` to
+   `100 pg/mL` (maximum absolute error `< 1e-12` vs closed form), including the
+   placebo anchor `R(0) = PR = -0.0053 g/cm^2`, half-maximal point
+   `R(CE50) = 0.0252 g/cm^2`, and high-exposure asymptote
+   `PR + Emax = 0.0557 g/cm^2`.
+2. **Comparison against observed trial efficacy means**: the Emax curve tracks
+   the monotonically increasing 2-year lumbar spine BMD response across the
+   0.025, 0.050, and 0.075 mg/day Alora arms (`+0.0319`, `+0.0405`, and
+   `+0.0440 g/cm^2` at arm-mean baseline-adjusted estradiol concentrations of
+   18.6, 35.9, and 50.1 pg/mL, compared with observed ITT means of `+0.016`,
+   `+0.037`, and `+0.043 g/cm^2` and Completer means of `+0.020`, `+0.045`, and
+   `+0.050 g/cm^2`). Note that at 0.025 mg/day the curve evaluated at the arm
+   mean sits above the observed arm mean, consistent both with Jensen's
+   inequality on a concave Emax function and with the low individual-level
+   goodness of fit (`r^2 = 0.486`) and imprecise `CE50` estimate
+   (`11.9063 +/- 8.5573 pg/mL`, 95% CI `-5.0235` to `28.8361 pg/mL`) noted by
+   the FDA reviewer.
+
+# Assumptions and deviations
+
+- **No between-subject or residual variability printed:** The sponsor fitted
+  the Emax model by nonlinear least-squares regression to individual 2-year
+  data and reported parameter estimates, asymptotic SEs, 95% CIs, and
+  `R^2 = 0.49` (`r^2 = 0.486`), without IIV or residual variance terms. The
+  packaged model therefore computes the typical prediction only.
+- **Redacted sample size and figure scatter:** The exact sample size of the
+  evaluable subset entering Table 6 is not printed in the OCPB Review and is
+  redacted in the sponsor's October 16, 2001 clarification letter (PDF p. 128).
+  Likewise, the interior scatter plot of Figure 1 on OCPB Review p. 6 (PDF
+  p. 109) is blanked in the publicly released scan; published arm-mean
+  coordinates from OCPB Review Table 1 and the Medical Officer Review tables
+  are overlaid instead.
+- **Placebo arm baseline-adjusted estradiol:** OCPB Review Table 1 reports a
+  nonzero mean baseline-adjusted estradiol of `3.2 (SD 8.62) pg/mL` in the
+  placebo group (reflecting endogenous assay fluctuation across Cycles 13, 20,
+  and 26), whereas setting `CAV = 0 pg/mL` in the Emax equation returns the
+  fixed placebo anchor `PR = -0.0053 g/cm^2` (matching the observed placebo
+  2-year BMD change of `-0.004 g/cm^2` in completers and `-0.009 g/cm^2` in
+  ITT).
+- **Dose-proportionality regression (Table 5):** The sponsor's weighted linear
+  and quadratic regressions of steady-state estradiol concentration on daily
+  patch delivery rate (OCPB Review Table 5, p. 8) were performed strictly as
+  statistical hypothesis tests for linearity and dose proportionality rather
+  than as a predictive PK model (per the sponsor's October 16, 2001 letter,
+  PDF p. 127) and are therefore documented in this article rather than packaged
+  as a separate model file.
+- **Literature check:** As of 2026-12-25, no published journal article
+  reporting the same Protocol 1996023 Emax parameter estimates was identified
+  for cross-citation.

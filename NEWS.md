@@ -2,6 +2,8 @@
 
 # development version
 
+- Add FDA 2002 Alora (estradiol transdermal system) exposure-response Emax model for 2-year lumbar spine bone mineral density change ([NDA 021310 OCPB Review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2002/21310.pdf)) -- hysterectomized postmenopausal women in Phase III Protocol 1996023.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
