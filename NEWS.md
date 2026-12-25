@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Kosinsky 2018 anti-PD-(L)1 + radiotherapy QSP ([doi:10.1186/s40425-018-0327-9](https://doi.org/10.1186/s40425-018-0327-9)) -- BALB/c mice bearing CT26 syngeneic colon carcinoma tumors.
+
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
 - Add Gibiansky 2019 obinutuzumab PK and GADOLIN PFS / OS exposure-response ([doi:10.1111/bcp.13974](https://doi.org/10.1111/bcp.13974)) -- adults with CLL, indolent NHL, DLBCL and mantle cell lymphoma (PK); rituximab-refractory follicular lymphoma (exposure-response).
