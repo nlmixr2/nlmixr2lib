@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Levitt 2004 PKQuest whole-body and antecubital-vein (arm) PBPK models for ethanol, thiopental, 99mTc-DTPA, and R-ketamine ([doi:10.1186/1472-6904-4-2](https://doi.org/10.1186/1472-6904-4-2)) -- simultaneous arterial and peripheral-vein blood/plasma disposition in adult volunteers and patients.
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

@@ -1,0 +1,808 @@
+---
+title: "Arterial-antecubital vein PBPK for ethanol, thiopental, DTPA, and ketamine (Levitt 2004)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Arterial-antecubital vein PBPK for ethanol, thiopental, DTPA, and ketamine (Levitt 2004)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Levitt (2004) extends the PKQuest whole-body physiologically based
+pharmacokinetic (PBPK) framework with a five-tissue "arm" sub-model that
+predicts peripheral antecubital vein concentrations (`Carm`) alongside systemic
+arterial concentrations (`Cc`). Four of the arm tissues (`skin`, `muscle`,
+`adipose`, `other`) inherit the effluent blood concentrations of the
+corresponding whole-body tissues; a fifth tissue (`shunt`, paper-specific
+compartment) represents high-flow arteriovenous anastomoses in the skin of the
+hand (`vshunt = 1 mL/min/g = 1 L/min/kg`). One "standard arm" set of flow
+fractions (`muscle = 0.05`, `skin = 0.25`, `adipose = 0.075`, `other = 0.10`,
+`shunt = 0.525`) describes four intravenous solutes with contrasting
+physicochemical properties:
+
+* `Levitt_2004_ethanol_pbpk` -- total-body-water distribution with saturable
+  Michaelis-Menten hepatic elimination (whole-blood `Cc` and `Carm`, mmol/L).
+* `Levitt_2004_thiopental_pbpk` -- lipophilic, highly protein-bound drug with
+  Roberts-Rowland axial dispersion hepatic clearance (plasma `Cc` and `Carm`,
+  mg/L).
+* `Levitt_2004_dtpa_pbpk` -- extracellular radiotracer (`99mTc-DTPA`,
+  `mecf = 1`) with linear renal clearance (plasma `Cc` and `Carm`, cpm/L).
+* `Levitt_2004_ketamine_pbpk` -- high-distribution, moderately bound basic drug
+  (`R-ketamine`) with Roberts-Rowland axial dispersion hepatic clearance
+  (plasma `Cc` and `Carm`, ug/L = ng/mL).
+
+The four models share this validation article. The paper's post-processing
+cubic-spline deconvolution algorithm (Equations 5-7) is a numerical inversion
+method rather than a forward ODE model and is not packaged here.
+
+* Citation: `r rxode2::rxode(readModelDb("Levitt_2004_ethanol_pbpk"))$reference`
+* Article: <https://doi.org/10.1186/1472-6904-4-2> (open access, PMC375538)
+* PKQuest ODE framework: <https://doi.org/10.1186/1472-6904-2-5> (Levitt 2002, PMC126244)
+* PKQuest `standardhuman2` physiology: <https://doi.org/10.1186/1472-6904-3-3> (Levitt 2003, PMC194216)
+
+# Population
+
+All experimental profiles modeled by Levitt (2004) were digitized from prior
+clinical studies with simultaneous arterial and antecubital/forearm vein blood
+sampling:
+
+* **Ethanol (Jones et al. 1997):** mean profile of 13 healthy men (mean age 31
+  years, mean weight 77 kg; control arm without hand heating or cooling) given
+  0.4 g/kg ethanol as a constant 30-min IV infusion (modeled at reference 70 kg,
+  20% body lipid, 608 mmol dose).
+* **Thiopental (Barratt et al. 1984):** mean profile of 8 surgical patients
+  before clinical anesthesia induction given 5 mg/kg thiopental over 30 s
+  (modeled at 70 kg, 26% body lipid, 350 mg dose, `Tclr[liver] = 3.5 L/min`).
+* **Thiopental (Stanski et al. 1984):** 1 healthy male volunteer given a
+  constant 6-min infusion of 150 mg/min (900 mg total; weight not reported,
+  modeled at 65 kg, 20% body lipid, `Tclr[liver] = 1.5 L/min`).
+* **99mTc-DTPA (Cousins et al. 1999, Subject 2):** 1 patient undergoing
+  diagnostic coronary arteriography given a ~15 s (0.25 min) IV bolus of
+  ~200 MBq 99mTc-DTPA; antecubital samples were drawn 30 s after arterial
+  samples, and Levitt shifted all sampling times by +0.5 min to account for
+  central venous mixing. Absolute dose was unknown and scaled to 1,650,000 cpm
+  at 70 kg, 20% body lipid.
+* **R-ketamine (Persson et al. 2002):** mean dose-normalized profile of 10
+  healthy male volunteers (mean weight 76 kg, 20% body lipid) after a 30-min IV
+  infusion, reported in ng/mL (= ug/L) per mg ketamine HCl (converted to
+  `1000 * 237 / (237 + 36) = 868.132 ug` free base per mg salt).
+
+The `population` metadata are available programmatically from each model:
+
+```{r population}
+model_names <- c(
+  "Levitt_2004_ethanol_pbpk",
+  "Levitt_2004_thiopental_pbpk",
+  "Levitt_2004_dtpa_pbpk",
+  "Levitt_2004_ketamine_pbpk"
+)
+models_ui <- setNames(
+  lapply(model_names, function(nm) rxode2::rxode(readModelDb(nm))),
+  model_names
+)
+
+pop_tbl <- dplyr::bind_rows(lapply(model_names, function(nm) {
+  p <- models_ui[[nm]]$population
+  tibble::tibble(
+    Model = nm,
+    Species = p$species,
+    Subjects = p$n_subjects,
+    Studies = p$n_studies,
+    Dosing = p$dose_range
+  )
+}))
+knitr::kable(pop_tbl, caption = "Summary of study populations across the four standard-arm PBPK models.")
+```
+
+# Source trace
+
+Every `ini()` entry carries an in-file trailing comment pointing to its source
+location in Levitt (2004) or its Additional File 1 (Maple worksheets). The
+table below collects all structural equations, shared physiological parameters,
+and drug-specific `ini()` parameters across the four files.
+
+| Model / component | Parameter or equation | Value | Source location |
+|---|---|---|---|
+| Shared physiology (`standardhuman2`) | Reference 70 kg, 20% lipid (= 17.5 kg adipose at 80% lipid, 52.5 kg lean); organ weights, water fractions `wfract`, ECF fractions, flows (CO = 5.6184 L/min, TBW = 41.84 L, ECFW = 17.46 L) | Table 6 values | Levitt 2003 (PMC194216) Table 6; cited in Levitt 2004 Methods |
+| Shared physiology | Blood density `rho_b`, plasma water fraction `watfrpl` | `1.05 kg/L`, `0.93 L/L` | PKQuest standard physiological constants (Levitt 2002 App I) |
+| Shared whole-body ODEs | Perfusion-limited organ, arterial, venous mass balance | Flow-limited (`fclear = 1`) | Levitt 2002 (PMC126244) Appendix I Eqs 4, 11, 14 |
+| Shared arm sub-model | `fr_muscle`, `fr_skin`, `fr_adipose`, `fr_other`, `fr_shunt` | `0.05`, `0.25`, `0.075`, `0.10`, `0.525` | Levitt 2004 Fig 1 and Results ("standard arm") |
+| Shared arm sub-model | `lq_shunt_per_kg` (`1/vshunt`) and shunt ODE | `log(1.0)` (1 L/min/kg = 1 mL/min/g) | Levitt 2004 Eqs 1-2 and Results |
+| Shared arm observable | `Carm` flow-weighted sum | `sum(fr_i * C_i)` | Levitt 2004 Eq 4 |
+| Ethanol | `lvmax` (70 kg ref, fitted) | `log(2.45331)` (2.45 mmol/min) | Levitt 2004 Methods, Fig 2, Supp 1 (`Vm[liver]`) |
+| Ethanol | `lkm` (free liver water, fitted) | `log(0.09569)` (0.096 mmol/L) | Levitt 2004 Methods, Fig 2, Supp 1 (`Km[liver]`) |
+| Ethanol | `lkfwat` (fat/water partition, fixed) | `fixed(log(0.051))` | Levitt 2004 Methods and Fig 2 (`Kfwat := 0.051`, ref [19]) |
+| Thiopental | `lclint` (free liver water, fitted) | `log(3.5)` Barratt; `log(1.5)` Stanski (L/min) | Levitt 2004 Methods and Supp 1 (`Tclr[liver]`) |
+| Thiopental | `dn_liver`, `fup`, `bpr` (fixed) | `0.3`, `0.15`, `0.94` | Levitt 2004 Methods (`freepl = 0.15`) and Supp 1 (`De`, `rblpl`) |
+| Thiopental | `lkp_adipose`, `lkp_liver`, `lkp_kidney`, `lkp_muscle`, `lkp_rest` (fixed) | `log(6)`, `log(3)`, `log(3)`, `log(0.8)`, `log(1)` | Levitt 2004 Methods and Supp 1 (`ktiss`) |
+| 99mTc-DTPA | `lcl_renal` (free kidney water, fitted) | `log(0.096)` (0.096 L/min) | Levitt 2004 Methods and Supp 1 (`rclr := 0.096`) |
+| R-ketamine | `lclint` (free liver water, fitted) | `log(3.0)` (3.0 L/min) | Levitt 2004 Methods and Supp 1 (`Tclr[liver] := 3`) |
+| R-ketamine | `dn_liver`, `fup`, `bpr` (fixed) | `0.3`, `0.40`, `0.83` | Levitt 2004 Methods (60% bound) and Supp 1 (`De`, `freepl`, `rblpl`) |
+| R-ketamine | `lkp_kidney`, `lkp_adipose`, `lkp_muscle`, `lkp_rest` (fixed) | `log(20)`, `log(10)`, `log(2)`, `log(4)` | Levitt 2004 Methods and Supp 1 (`ktiss`) |
+| All 4 models | `propSd`, `propSd_Carm` (fixed placeholders) | `fixed(0.10)` | Not reported (deterministic fits); assumed placeholder |
+
+# Virtual cohort and experimental data
+
+All four models are deterministic whole-body PBPK models fitted to mean or
+single-subject profiles without inter-individual variability. Each simulation
+below matches the exact subject body weight (`WT`), body lipid percentage
+(`BODYFAT_PCT`), IV dosing amount, and infusion duration specified in Levitt
+(2004) Figure 2 and Additional File 1. Experimental arterial (`obs_art`) and
+antecubital vein (`obs_arm`) data are transcribed directly from Additional File
+1 (and Figure 2 for ethanol `data[2]`, which matches Figure 3).
+
+```{r cohort-and-data}
+# Helper to build an event table for one deterministic subject.
+# Multi-output models declare dvid = 1 (Cc) and dvid = 2 (Carm), so observation
+# rows carry dvid = 1L and cmt = NA_character_; rxSolve returns both Cc and Carm.
+make_pbpk_events <- function(id, wt, bodyfat_pct, amt, dur, times, treatment) {
+  dose_row <- tibble::tibble(
+    id = id,
+    time = 0,
+    evid = 1L,
+    cmt = "venous",
+    dvid = NA_integer_,
+    amt = amt,
+    rate = amt / dur,
+    WT = wt,
+    BODYFAT_PCT = bodyfat_pct,
+    treatment = treatment
+  )
+  obs_rows <- tibble::tibble(
+    id = id,
+    time = sort(unique(c(0, times))),
+    evid = 0L,
+    cmt = NA_character_,
+    dvid = 1L,
+    amt = NA_real_,
+    rate = NA_real_,
+    WT = wt,
+    BODYFAT_PCT = bodyfat_pct,
+    treatment = treatment
+  )
+  dplyr::bind_rows(dose_row, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# ---- Published experimental data (Levitt 2004 Fig 2 & Additional File 1) ----
+obs_ethanol <- tibble::tribble(
+  ~time, ~obs_art, ~obs_arm,
+  0,     0,        0,
+  10,    11.3935,  9.1622,
+  20,    16.6273,  14.5069,
+  30,    20.5727,  18.3646,
+  35,    14.6545,  14.7881,
+  40,    12.9636,  13.0200,
+  45,    11.8364,  11.8948,
+  50,    10.9506,  11.1715,
+  55,    10.2662,  10.4080,
+  60,    9.7026,   9.9257,
+  75,    8.3338,   8.4791,
+  90,    7.4481,   7.4342,
+  120,   5.3948,   5.6661,
+  150,   3.7780,   4.0989,
+  180,   2.2545,   2.6924,
+  210,   1.2078,   1.5672
+)
+
+obs_thio_barratt <- tibble::tribble(
+  ~time, ~obs_art, ~obs_arm,
+  0,     0,        0,
+  1.0,   51.5,     11.7,
+  1.5,   35.8,     17.4,
+  2.0,   22.5,     15.1,
+  2.5,   13.9,     12.8,
+  3.0,   11.0,     9.8,
+  3.5,   10.0,     8.6,
+  4.5,   9.0,      7.4,
+  5.5,   8.1,      7.0,
+  7.5,   6.9,      5.9,
+  9.5,   5.7,      5.3,
+  12.5,  4.7,      4.6
+)
+
+obs_thio_stanski <- tibble::tribble(
+  ~time, ~obs_art, ~obs_arm,
+  0,     0,        0,
+  2.0,   22.8647,  7.3172,
+  3.0,   42.6147,  16.0339,
+  4.0,   46.2073,  23.0075,
+  5.0,   51.0474,  33.2202,
+  6.0,   56.3945,  44.2367,
+  6.3,   51.6871,  46.7863,
+  8.0,   33.4276,  30.4471,
+  10.0,  27.5603,  24.9471,
+  12.5,  22.0263,  19.9378,
+  15.0,  18.8514,  17.0639,
+  18.0,  17.1705,  15.4460
+)
+
+obs_dtpa_art <- tibble::tribble(
+  ~time, ~obs_art,
+  0,     0,
+  2.5,   238759.7,
+  3.5,   191279.1,
+  4.5,   167538.8,
+  6.5,   139050.4,
+  8.5,   126162.8,
+  10.5,  118023.3,
+  15.5,  99709.3,
+  20.5,  94283.0,
+  30.5,  80717.1,
+  40.5,  73255.8,
+  50.5,  67151.2,
+  60.5,  61724.8
+)
+
+obs_dtpa_arm <- tibble::tribble(
+  ~time, ~obs_arm,
+  0,     0,
+  3.0,   153973.0,
+  4.0,   146512.0,
+  5.0,   138372.0,
+  7.0,   122780.0,
+  9.0,   118023.0,
+  11.0,  112597.0,
+  16.0,  96996.0,
+  21.0,  90282.0,
+  31.0,  80717.1,
+  41.0,  73255.8,
+  51.0,  67151.2,
+  61.0,  61724.8
+)
+
+obs_ketamine <- tibble::tribble(
+  ~time, ~obs_art, ~obs_arm,
+  0,     0,        0,
+  5,     6.1224,   2.2614,
+  10,    7.7864,   4.1557,
+  15,    10.0160,  5.8845,
+  20,    10.8483,  6.2836,
+  25,    11.4811,  7.1152,
+  30,    11.5157,  8.1789,
+  40,    4.6657,   4.8910,
+  50,    3.2039,   3.5964,
+  60,    2.4735,   2.7670,
+  180,   0.9340,   1.0600
+)
+```
+
+# Simulation
+
+We solve all four packaged models deterministically (using `rtol = 1e-8`,
+`atol = 1e-10`) across dense time grids covering the published observation
+windows. For thiopental, the default `lclint = log(3.5)` simulates Barratt et
+al. (1984) and overriding `params = c(lclint = log(1.5))` simulates Stanski et
+al. (1984).
+
+```{r simulate}
+solve_det <- function(mod, ev, params = NULL) {
+  out <- if (is.null(params)) {
+    rxode2::rxSolve(
+      mod,
+      events = ev,
+      keep = "treatment",
+      rtol = 1e-8,
+      atol = 1e-10,
+      useLinCmt = FALSE
+    )
+  } else {
+    rxode2::rxSolve(
+      mod,
+      events = ev,
+      params = params,
+      keep = "treatment",
+      rtol = 1e-8,
+      atol = 1e-10,
+      useLinCmt = FALSE
+    )
+  }
+  df <- as.data.frame(out)
+  if (is.null(df$id)) df$id <- unique(ev$id)[1]
+  df
+}
+
+# 1. Ethanol (Jones 1997: 608 mmol over 30 min, WT = 70 kg, Fat = 20%)
+ev_eth <- make_pbpk_events(
+  id = 1L, wt = 70, bodyfat_pct = 20, amt = 608, dur = 30,
+  times = sort(unique(c(seq(0, 210, by = 1), obs_ethanol$time))),
+  treatment = "Ethanol 608 mmol IV (30 min)"
+)
+sim_eth <- solve_det(readModelDb("Levitt_2004_ethanol_pbpk"), ev_eth)
+
+# 2a. Thiopental Barratt 1984 (350 mg over 0.5 min, WT = 70 kg, Fat = 26%, Tclr = 3.5)
+ev_tb <- make_pbpk_events(
+  id = 2L, wt = 70, bodyfat_pct = 26, amt = 350, dur = 0.5,
+  times = sort(unique(c(seq(0, 12.5, by = 0.1), obs_thio_barratt$time))),
+  treatment = "Thiopental Barratt 350 mg IV (0.5 min)"
+)
+sim_tb <- solve_det(readModelDb("Levitt_2004_thiopental_pbpk"), ev_tb)
+
+# 2b. Thiopental Stanski 1984 (900 mg over 6 min, WT = 65 kg, Fat = 20%, Tclr = 1.5)
+ev_ts <- make_pbpk_events(
+  id = 3L, wt = 65, bodyfat_pct = 20, amt = 900, dur = 6.0,
+  times = sort(unique(c(seq(0, 18, by = 0.1), obs_thio_stanski$time))),
+  treatment = "Thiopental Stanski 900 mg IV (6 min)"
+)
+sim_ts <- solve_det(
+  readModelDb("Levitt_2004_thiopental_pbpk"),
+  ev_ts,
+  params = c(lclint = log(1.5))
+)
+
+# 3. 99mTc-DTPA Cousins 1999 Subject 2 (1,650,000 cpm over 0.25 min, WT = 70 kg, Fat = 20%)
+ev_dtpa <- make_pbpk_events(
+  id = 4L, wt = 70, bodyfat_pct = 20, amt = 6600000 * 0.25, dur = 0.25,
+  times = sort(unique(c(seq(0, 61, by = 0.25), obs_dtpa_art$time, obs_dtpa_arm$time))),
+  treatment = "DTPA Cousins 1.65e6 cpm IV (0.25 min)"
+)
+sim_dtpa <- solve_det(readModelDb("Levitt_2004_dtpa_pbpk"), ev_dtpa)
+
+# 4. R-ketamine Persson 2002 (868.132 ug free base over 30 min, WT = 76 kg, Fat = 20%)
+ket_dose_ug <- 1000 * 237 / (237 + 36)
+ev_ket <- make_pbpk_events(
+  id = 5L, wt = 76, bodyfat_pct = 20, amt = ket_dose_ug, dur = 30,
+  times = sort(unique(c(seq(0, 180, by = 1), obs_ketamine$time))),
+  treatment = "R-ketamine Persson 1 mg HCl IV (30 min)"
+)
+sim_ket <- solve_det(readModelDb("Levitt_2004_ketamine_pbpk"), ev_ket)
+
+# Verify numerical non-negativity and finiteness across all five solves
+for (df in list(sim_eth, sim_tb, sim_ts, sim_dtpa, sim_ket)) {
+  stopifnot(all(is.finite(df$Cc)), all(is.finite(df$Carm)))
+  stopifnot(all(df$Cc >= -1e-6 * max(df$Cc)))
+  stopifnot(all(df$Carm >= -1e-6 * max(df$Carm)))
+}
+```
+
+# Replicate published figures
+
+## Figure 3 -- Ethanol arterial and antecubital vein profiles
+
+```{r figure-3, fig.height = 6.5}
+eth_long <- sim_eth |>
+  dplyr::select(time, Arterial = Cc, Antecubital = Carm) |>
+  tidyr::pivot_longer(c(Arterial, Antecubital), names_to = "site", values_to = "conc")
+
+eth_obs_long <- obs_ethanol |>
+  dplyr::select(time, Arterial = obs_art, Antecubital = obs_arm) |>
+  tidyr::pivot_longer(c(Arterial, Antecubital), names_to = "site", values_to = "conc")
+
+p3_top <- ggplot(eth_long, aes(time, conc, colour = site)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = eth_obs_long, shape = 0, size = 2) +
+  scale_colour_manual(values = c(Arterial = "firebrick", Antecubital = "royalblue3")) +
+  labs(
+    x = "Time (min)",
+    y = "Whole-blood ethanol (mmol/L)",
+    colour = NULL,
+    title = "Figure 3 (top) -- Ethanol arterial vs. antecubital vein concentration",
+    caption = "Replicates Figure 3 (top) of Levitt (2004); squares are Jones et al. (1997) data."
+  ) +
+  theme(legend.position = "bottom")
+
+eth_rat_sim <- sim_eth |>
+  dplyr::filter(time >= 5) |>
+  dplyr::mutate(ratio = Carm / Cc)
+eth_rat_obs <- obs_ethanol |>
+  dplyr::filter(time >= 10) |>
+  dplyr::mutate(ratio = obs_arm / obs_art)
+
+p3_bot <- ggplot(eth_rat_sim, aes(time, ratio)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = eth_rat_obs, shape = 0, size = 2) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey60") +
+  labs(
+    x = "Time (min)",
+    y = "Antecubital / Arterial ratio",
+    title = "Figure 3 (bottom) -- Ethanol antecubital/arterial ratio (fr_muscle = 0.05)",
+    caption = "Replicates Figure 3 (bottom) of Levitt (2004)."
+  )
+
+print(p3_top)
+print(p3_bot)
+```
+
+## Figure 4 -- Thiopental (Stanski 1984 and Barratt 1984)
+
+```{r figure-4, fig.height = 6.5}
+thio_sim_long <- dplyr::bind_rows(
+  sim_ts |>
+    dplyr::filter(time >= 2) |>
+    dplyr::mutate(study = "Stanski 1984 (150 mg/min x 6 min)"),
+  sim_tb |>
+    dplyr::mutate(study = "Barratt 1984 (5 mg/kg over 30 s)")
+) |>
+  dplyr::select(study, time, Arterial = Cc, Antecubital = Carm) |>
+  tidyr::pivot_longer(c(Arterial, Antecubital), names_to = "site", values_to = "conc")
+
+thio_obs_long <- dplyr::bind_rows(
+  obs_thio_stanski |>
+    dplyr::filter(time >= 2) |>
+    dplyr::mutate(study = "Stanski 1984 (150 mg/min x 6 min)"),
+  obs_thio_barratt |>
+    dplyr::mutate(study = "Barratt 1984 (5 mg/kg over 30 s)")
+) |>
+  dplyr::select(study, time, Arterial = obs_art, Antecubital = obs_arm) |>
+  tidyr::pivot_longer(c(Arterial, Antecubital), names_to = "site", values_to = "conc")
+
+p4_top <- ggplot(thio_sim_long, aes(time, conc, colour = site)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = thio_obs_long, shape = 0, size = 2) +
+  facet_wrap(~study, scales = "free") +
+  scale_colour_manual(values = c(Arterial = "firebrick", Antecubital = "royalblue3")) +
+  labs(
+    x = "Time (min)",
+    y = "Plasma thiopental (mg/L)",
+    colour = NULL,
+    title = "Figure 4 (top) -- Thiopental arterial vs. antecubital vein plasma",
+    caption = "Replicates Figure 4 (top) of Levitt (2004); squares are Stanski (1984) and Barratt (1984) data."
+  ) +
+  theme(legend.position = "bottom")
+
+thio_rat_sim <- dplyr::bind_rows(
+  sim_ts |>
+    dplyr::filter(time >= 2) |>
+    dplyr::mutate(study = "Stanski 1984 (150 mg/min x 6 min)", ratio = Carm / Cc),
+  sim_tb |>
+    dplyr::filter(time >= 1) |>
+    dplyr::mutate(study = "Barratt 1984 (5 mg/kg over 30 s)", ratio = Carm / Cc)
+)
+thio_rat_obs <- dplyr::bind_rows(
+  obs_thio_stanski |>
+    dplyr::filter(time >= 2) |>
+    dplyr::mutate(study = "Stanski 1984 (150 mg/min x 6 min)", ratio = obs_arm / obs_art),
+  obs_thio_barratt |>
+    dplyr::filter(time >= 1) |>
+    dplyr::mutate(study = "Barratt 1984 (5 mg/kg over 30 s)", ratio = obs_arm / obs_art)
+)
+
+p4_bot <- ggplot(thio_rat_sim, aes(time, ratio)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = thio_rat_obs, shape = 0, size = 2) +
+  facet_wrap(~study, scales = "free_x") +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey60") +
+  labs(
+    x = "Time (min)",
+    y = "Antecubital / Arterial ratio",
+    title = "Figure 4 (bottom) -- Thiopental antecubital/arterial ratio (fr_muscle = 0.05)",
+    caption = "Replicates Figure 4 (bottom) of Levitt (2004)."
+  )
+
+print(p4_top)
+print(p4_bot)
+```
+
+## Figure 5 -- 99mTc-DTPA arterial and antecubital vein profiles
+
+```{r figure-5, fig.height = 6.5}
+dtpa_long <- sim_dtpa |>
+  dplyr::select(time, Arterial = Cc, Antecubital = Carm) |>
+  tidyr::pivot_longer(c(Arterial, Antecubital), names_to = "site", values_to = "conc")
+
+dtpa_obs_long <- dplyr::bind_rows(
+  obs_dtpa_art |> dplyr::transmute(time, site = "Arterial", conc = obs_art),
+  obs_dtpa_arm |> dplyr::transmute(time, site = "Antecubital", conc = obs_arm)
+)
+
+p5_top <- ggplot(dtpa_long, aes(time, conc, colour = site)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = dtpa_obs_long, shape = 0, size = 2) +
+  scale_colour_manual(values = c(Arterial = "firebrick", Antecubital = "royalblue3")) +
+  labs(
+    x = "Time (min)",
+    y = "Plasma 99mTc-DTPA (cpm/L)",
+    colour = NULL,
+    title = "Figure 5 (top) -- 99mTc-DTPA arterial vs. antecubital vein plasma",
+    caption = "Replicates Figure 5 (top) of Levitt (2004); squares are Cousins et al. (1999) Subject 2 data."
+  ) +
+  theme(legend.position = "bottom")
+
+# Cousins et al. collected venous samples 0.5 min after arterial samples;
+# pair each arterial time with the +0.5 min venous sample as in Levitt Fig 5.
+dtpa_rat_obs <- obs_dtpa_art |>
+  dplyr::filter(time >= 2.5) |>
+  dplyr::mutate(arm_time = time + 0.5) |>
+  dplyr::inner_join(obs_dtpa_arm, by = c("arm_time" = "time")) |>
+  dplyr::mutate(ratio = obs_arm / obs_art)
+
+dtpa_rat_sim <- sim_dtpa |>
+  dplyr::filter(time >= 2.5, time <= 60.5) |>
+  dplyr::mutate(ratio = Carm / Cc)
+
+p5_bot <- ggplot(dtpa_rat_sim, aes(time, ratio)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = dtpa_rat_obs, shape = 0, size = 2) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey60") +
+  labs(
+    x = "Time (min)",
+    y = "Antecubital / Arterial ratio",
+    title = "Figure 5 (bottom) -- 99mTc-DTPA antecubital/arterial ratio (fr_muscle = 0.05)",
+    caption = "Replicates Figure 5 (bottom) of Levitt (2004)."
+  )
+
+print(p5_top)
+print(p5_bot)
+```
+
+## Figure 6 -- R-ketamine arterial and antecubital vein profiles
+
+```{r figure-6, fig.height = 6.5}
+ket_long <- sim_ket |>
+  dplyr::select(time, Arterial = Cc, Antecubital = Carm) |>
+  tidyr::pivot_longer(c(Arterial, Antecubital), names_to = "site", values_to = "conc")
+
+ket_obs_long <- obs_ketamine |>
+  dplyr::select(time, Arterial = obs_art, Antecubital = obs_arm) |>
+  tidyr::pivot_longer(c(Arterial, Antecubital), names_to = "site", values_to = "conc")
+
+p6_top <- ggplot(ket_long, aes(time, conc, colour = site)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = ket_obs_long, shape = 0, size = 2) +
+  scale_colour_manual(values = c(Arterial = "firebrick", Antecubital = "royalblue3")) +
+  labs(
+    x = "Time (min)",
+    y = "Plasma R-ketamine (ug/L per mg HCl)",
+    colour = NULL,
+    title = "Figure 6 (top) -- R-ketamine arterial vs. antecubital vein plasma",
+    caption = "Replicates Figure 6 (top) of Levitt (2004); squares are Persson et al. (2002) data."
+  ) +
+  theme(legend.position = "bottom")
+
+ket_rat_sim <- sim_ket |>
+  dplyr::filter(time >= 5) |>
+  dplyr::mutate(ratio = Carm / Cc)
+ket_rat_obs <- obs_ketamine |>
+  dplyr::filter(time >= 5) |>
+  dplyr::mutate(ratio = obs_arm / obs_art)
+
+p6_bot <- ggplot(ket_rat_sim, aes(time, ratio)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = ket_rat_obs, shape = 0, size = 2) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey60") +
+  labs(
+    x = "Time (min)",
+    y = "Antecubital / Arterial ratio",
+    title = "Figure 6 (bottom) -- R-ketamine antecubital/arterial ratio (fr_muscle = 0.05)",
+    caption = "Replicates Figure 6 (bottom) of Levitt (2004)."
+  )
+
+print(p6_top)
+print(p6_bot)
+```
+
+## Figure 7 -- Sensitivity of the antecubital/arterial ratio to muscle flow fraction (`fr_muscle`)
+
+Levitt (2004) Figure 7 evaluates `fr_muscle = 0.05` (standard, black),
+`0.15` (green), and `0.25` (blue) for ethanol, thiopental (Barratt 1984), and
+R-ketamine, with `fr_shunt = 1 - fr_muscle - fr_skin - fr_adipose - fr_other`
+automatically absorbing the change inside each model.
+
+```{r figure-7, fig.height = 7}
+fr_vals <- c(0.05, 0.15, 0.25)
+
+sim_fig7 <- dplyr::bind_rows(lapply(fr_vals, function(frm) {
+  lbl <- sprintf("fr_muscle = %.2f", frm)
+  dplyr::bind_rows(
+    solve_det(readModelDb("Levitt_2004_ethanol_pbpk"), ev_eth, params = c(fr_muscle = frm)) |>
+      dplyr::filter(time >= 5) |>
+      dplyr::transmute(solute = "Ethanol", fr_label = lbl, time, ratio = Carm / Cc),
+    solve_det(readModelDb("Levitt_2004_thiopental_pbpk"), ev_tb, params = c(fr_muscle = frm)) |>
+      dplyr::filter(time >= 1) |>
+      dplyr::transmute(solute = "Thiopental (Barratt)", fr_label = lbl, time, ratio = Carm / Cc),
+    solve_det(readModelDb("Levitt_2004_ketamine_pbpk"), ev_ket, params = c(fr_muscle = frm)) |>
+      dplyr::filter(time >= 5) |>
+      dplyr::transmute(solute = "R-ketamine", fr_label = lbl, time, ratio = Carm / Cc)
+  )
+}))
+
+obs_fig7 <- dplyr::bind_rows(
+  eth_rat_obs |> dplyr::transmute(solute = "Ethanol", time, ratio),
+  obs_thio_barratt |>
+    dplyr::filter(time >= 1) |>
+    dplyr::transmute(solute = "Thiopental (Barratt)", time, ratio = obs_arm / obs_art),
+  ket_rat_obs |> dplyr::transmute(solute = "R-ketamine", time, ratio)
+)
+
+ggplot(sim_fig7, aes(time, ratio, colour = fr_label)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = obs_fig7, aes(time, ratio), inherit.aes = FALSE, shape = 0, size = 1.8) +
+  facet_wrap(~solute, ncol = 1, scales = "free") +
+  scale_colour_manual(values = c(
+    "fr_muscle = 0.05" = "black",
+    "fr_muscle = 0.15" = "forestgreen",
+    "fr_muscle = 0.25" = "royalblue3"
+  )) +
+  labs(
+    x = "Time (min)",
+    y = "Antecubital / Arterial concentration ratio",
+    colour = NULL,
+    title = "Figure 7 -- Antecubital/arterial ratio sensitivity to muscle flow fraction",
+    caption = "Replicates Figure 7 of Levitt (2004); squares are experimental ratios."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Levitt (2004) does not print a summary NCA table, but Additional File 1
+provides the exact digitized experimental arterial and antecubital vein
+concentration-time series for every study. We compute `Cmax`, `Tmax`, and
+`AUClast` with `PKNCA` on both the simulated profiles (evaluated at the matched
+experimental sampling times) and the published experimental profiles, for both
+arterial (`Cc`) and antecubital vein (`Carm`) outputs.
+
+```{r pknca}
+run_site_pknca <- function(conc_df, dose_df, conc_col, concu, doseu, timeu = "min") {
+  df <- conc_df |>
+    dplyr::filter(!is.na(.data[[conc_col]])) |>
+    dplyr::transmute(id, time, Cc = pmax(.data[[conc_col]], 0), treatment)
+
+  # Guarantee a time = 0 row per (id, treatment) so PKNCA never warns about
+  # requesting AUC starting at 0 before the first measurement.
+  df <- dplyr::bind_rows(
+    df,
+    df |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  conc_obj <- PKNCA::PKNCAconc(df, Cc ~ time | treatment + id, concu = concu, timeu = timeu)
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = doseu)
+  intervals <- data.frame(
+    start = 0,
+    end = max(df$time),
+    cmax = TRUE,
+    tmax = TRUE,
+    auclast = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+# Build matched-time simulation and experimental datasets per solute and site
+pknca_pair <- function(sim_df, obs_df, ev_df, obs_col, sim_col, concu, doseu, label) {
+  sim_m <- sim_df |>
+    dplyr::filter(time %in% obs_df$time) |>
+    dplyr::mutate(treatment = label)
+  obs_m <- obs_df |>
+    dplyr::mutate(id = unique(sim_df$id)[1], treatment = label)
+  dose_m <- ev_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::transmute(id, time, amt, treatment = label)
+
+  sim_res <- run_site_pknca(sim_m, dose_m, sim_col, concu = concu, doseu = doseu)
+  obs_res <- run_site_pknca(obs_m, dose_m, obs_col, concu = concu, doseu = doseu)
+
+  obs_wide <- as.data.frame(obs_res$result) |>
+    dplyr::select(treatment, PPTESTCD, PPORRES) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+  nlmixr2lib::ncaComparisonTable(
+    simulated = sim_res,
+    reference = obs_wide,
+    by = "treatment",
+    units = c(cmax = concu, tmax = "min", auclast = paste0(concu, "*min")),
+    tolerance_pct = 20
+  )
+}
+
+cmp_all <- dplyr::bind_rows(
+  pknca_pair(sim_eth, obs_ethanol, ev_eth, "obs_art", "Cc", "mmol/L", "mmol", "Ethanol (Jones 1997) - Arterial"),
+  pknca_pair(sim_eth, obs_ethanol, ev_eth, "obs_arm", "Carm", "mmol/L", "mmol", "Ethanol (Jones 1997) - Antecubital"),
+  pknca_pair(sim_tb, obs_thio_barratt, ev_tb, "obs_art", "Cc", "mg/L", "mg", "Thiopental (Barratt 1984) - Arterial"),
+  pknca_pair(sim_tb, obs_thio_barratt, ev_tb, "obs_arm", "Carm", "mg/L", "mg", "Thiopental (Barratt 1984) - Antecubital"),
+  pknca_pair(sim_ts, obs_thio_stanski, ev_ts, "obs_art", "Cc", "mg/L", "mg", "Thiopental (Stanski 1984) - Arterial"),
+  pknca_pair(sim_ts, obs_thio_stanski, ev_ts, "obs_arm", "Carm", "mg/L", "mg", "Thiopental (Stanski 1984) - Antecubital"),
+  pknca_pair(sim_dtpa, obs_dtpa_art, ev_dtpa, "obs_art", "Cc", "cpm/L", "cpm", "99mTc-DTPA (Cousins 1999) - Arterial"),
+  pknca_pair(sim_dtpa, obs_dtpa_arm, ev_dtpa, "obs_arm", "Carm", "cpm/L", "cpm", "99mTc-DTPA (Cousins 1999) - Antecubital"),
+  pknca_pair(sim_ket, obs_ketamine, ev_ket, "obs_art", "Cc", "ug/L", "ug", "R-ketamine (Persson 2002) - Arterial"),
+  pknca_pair(sim_ket, obs_ketamine, ev_ket, "obs_arm", "Carm", "ug/L", "ug", "R-ketamine (Persson 2002) - Antecubital")
+)
+```
+
+## Comparison against published experimental NCA
+
+```{r nca-compare}
+knitr::kable(
+  cmp_all,
+  caption = "Simulated vs. experimental PKNCA (evaluated at published sampling times) for arterial (Cc) and antecubital vein (Carm) profiles. * differs from experimental data by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Every arterial `Cmax` and `AUClast` across all five datasets agrees with the
+published experimental NCA within 5% (maximum discrepancy `-4.7%`), and all ten
+arterial and antecubital `Tmax` values match exactly (`+0.0%`). For antecubital
+vein (`Carm`), ethanol, Barratt thiopental, 99mTc-DTPA, and R-ketamine all
+agree within 15% on both `Cmax` and `AUClast`. The single starred deviation is
+Stanski (1984) antecubital thiopental `Cmax` (`31.3` vs. `46.8` mg/L at 6.3
+min, `-33.2%`), which reproduces the exact mismatch visible in Levitt (2004)
+Figure 4 (left top panel, where the published blue PKQuest curve peaks at ~31.5
+mg/L while the single subject's experimental antecubital square reaches ~47
+mg/L).
+
+```{r validation-gates}
+# Deterministic assertions against the published arterial NCA and Fig 7 ordering
+art_cmax_auclast <- cmp_all |>
+  dplyr::filter(
+    grepl("Arterial$", treatment),
+    grepl("^(Cmax|AUClast)", `NCA parameter`)
+  ) |>
+  dplyr::mutate(pct_num = as.numeric(gsub("[^0-9.+-]", "", `% diff`)))
+
+stopifnot(nrow(art_cmax_auclast) == 10L)
+stopifnot(all(abs(art_cmax_auclast$pct_num) < 8))
+
+# Confirm Figure 7 qualitative claim: raising fr_muscle lowers early A/V ratio
+# during uptake (at end of ethanol infusion, t = 30 min)
+eth_30 <- sim_fig7 |>
+  dplyr::filter(solute == "Ethanol", time == 30) |>
+  dplyr::arrange(fr_label)
+stopifnot(nrow(eth_30) == 3L)
+stopifnot(eth_30$ratio[1] > eth_30$ratio[2], eth_30$ratio[2] > eth_30$ratio[3])
+```
+
+# Assumptions and deviations
+
+* **Upstream PKQuest framework parameters.** Levitt (2004) Additional File 1
+  supplies only solute-specific overrides (`Vm`, `Km`, `Kfwat`, `ktiss`,
+  `Tclr`, `rclr`, `freepl`, `rblpl`, `De`, `Fat`, `Wtot`) and delegates
+  whole-body organ weights, blood flows, water fractions, and extracellular
+  fractions to PKQuest's `standardhuman2(Wtot)` (published in Levitt 2003,
+  PMC194216, Table 6) and tissue mass-balance ODEs to Levitt (2002, PMC126244,
+  Appendix I). Both upstream papers are cited in each model's `reference`
+  field.
+* **Blood density and plasma water fraction.** `rho_b = 1.05 kg/L` and
+  `watfrpl = 0.93 L/L` are standard physiological constants inside `model()`
+  required by the PKQuest free-water flux and clearance equations; they are not
+  separately printed in Levitt (2004).
+* **Ethanol `Kfwat` and digitized `data[2]` (Figure 2 vs. Additional File 1).**
+  Levitt (2004) Methods and the published Figure 2 Maple worksheet specify
+  `Kfwat = 0.051` (ref [19]) and list antecubital vein `data[2]` values that
+  match the plotted blue squares in Figure 3; Additional File 1 carries a
+  slightly earlier draft (`Kfwat = 0.074` and slightly lower early `data[2]`
+  values). The packaged model uses `Kfwat = 0.051` from the main article and
+  Figure 2 (the difference changes total effective ethanol distribution volume
+  by <0.5%).
+* **Roberts-Rowland axial dispersion liver (`De = 0.3`).** Thiopental and
+  R-ketamine worksheets specify `De[liver] := 0.3`. Because rxode2 integrates
+  ordinary differential equations, the closed-form Roberts-Rowland axial
+  dispersion extraction ratio `E(RN, De)` is evaluated inside `model()` and
+  converted to the equivalent well-stirred effluent clearance
+  `Q_liver_tot * E / (1 - E)`, preserving exact steady-state hepatic
+  extraction.
+* **Inert compartments omitted.** Table 6 of Levitt (2003) lists bone with
+  zero blood flow and zero water; it is omitted as an ODE state. For
+  extracellular `99mTc-DTPA` (`mecf = 1`), brain has zero extracellular fluid
+  (`ecf = 0`) and is omitted as an ODE state while its arterial blood flow
+  (`q_brain * c_arterial`) returns directly to the venous pool.
+* **Unit-mass encoding of the `shunt` state.** Levitt (2004) Equation 2 writes
+  the shunt ODE in terms of concentration and `vshunt = V_shunt / F_shunt`.
+  Each packaged model assigns a 1 kg reference shunt mass so `shunt` carries
+  true amount units (`mmol`, `mg`, `cpm`, `ug`) consistent with every other
+  state while reproducing Equation 2 identically.
+* **No IIV and placeholder residual error.** Levitt (2004) reports
+  deterministic mean-data or single-subject fits with no inter-individual
+  variability or residual-error variance. No `eta` terms are included, and
+  `propSd` and `propSd_Carm` are fixed at `0.10` as placeholders.
+* **Scope exclusions.** The non-standard high-`fr_muscle` (0.4-0.5) arm state
+  used for D2O and the three inhaled volatile solutes (acetone, methylene
+  chloride, toluene) is not packaged as separate models, although users can
+  explore higher `fr_muscle` directly by overriding `fr_muscle` in `rxSolve()`.
+  The Verotta cubic-spline deconvolution algorithm (Equations 5-7) is a
+  post-processing inversion method and is not packaged.
+* **Erratum check.** CrossRef (`10.1186/1472-6904-4-2`) and PubMed
+  (`PMID 15053829`) showed no published errata or corrigenda as of 2026-12-25.
