@@ -1,0 +1,476 @@
+---
+title: "Cefquinome in black swans (Zhao 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefquinome in black swans (Zhao 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zhao_2017_cefquinome_swan_iv"))$reference`
+* Intravenous model: `r rxode2::rxode(readModelDb("Zhao_2017_cefquinome_swan_iv"))$description`
+* Intramuscular model: `r rxode2::rxode(readModelDb("Zhao_2017_cefquinome_swan_im"))$description`
+* Article: <https://doi.org/10.1186/s12917-017-1148-7>
+
+Zhao 2017 gave the fourth-generation cephalosporin cefquinome
+(2 mg/kg) intravenously to one group of six black swans and
+intramuscularly to another group of six, fitted each swan's profile
+separately in WinNonlin, and used the mean parameters with the MIC
+distribution of 49 *Escherichia coli* isolates from black swans in a
+Monte Carlo dose assessment. The two routes were fitted with different
+structural models (two-compartment for IV, one-compartment with
+first-order absorption for IM), so they are packaged as two model files:
+
+* `Zhao_2017_cefquinome_swan_iv` -- two-compartment IV bolus model;
+* `Zhao_2017_cefquinome_swan_im` -- one-compartment IM model with
+  first-order absorption and bioavailability.
+
+The MIC distribution and the PK/PD target (%T>MIC of 50% or 80%) are
+inputs to the dose assessment, not model parameters, and are summarised
+under "Dose assessment" below.
+
+# Population
+
+Twelve healthy black swans (*Cygnus atratus*) weighing 5.14 +/- 0.79 kg
+(mean +/- SD) from a rare-bird farm in Shandong, China, were divided into
+two groups of six, each with three males and three females. One group
+received cefquinome sulfate injection 2 mg/kg into the brachial vein, the
+other 2 mg/kg into the chest muscle. Plasma was sampled predose and at
+0.083, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 12 and 24 h and assayed by HPLC-MS/MS
+(LOQ 0.01 ug/mL); no drug was detected at 24 h (Methods 'Animals and
+experimental design', 'Sample collection and analysis'; Results).
+
+```{r population}
+str(readModelDb("Zhao_2017_cefquinome_swan_iv")()$population)
+str(readModelDb("Zhao_2017_cefquinome_swan_im")()$population)
+```
+
+# Source trace
+
+| Model / parameter | Value | Source location |
+|-------------------|-------|-----------------|
+| IV `lvc` (V1) | log(0.134228) L/kg | Derived: Dose/(A + B) from Table 1 IV A = 10.7, B = 4.20 ug/mL |
+| IV `lcl` | log(0.135928) L/h/kg | Derived: k10 x V1 from Table 1 IV mean A, alpha = 2.27, B, beta = 0.42 |
+| IV `lq` | log(0.098773) L/h/kg | Derived: k12 x V1 from Table 1 IV mean A, alpha, B, beta |
+| IV `lvp` (V2) | log(0.104913) L/kg | Derived: k12 x V1 / k21 from Table 1 IV mean A, alpha, B, beta |
+| IV two-compartment structure, bolus into central | n/a | Methods 'Pharmacokinetic analysis' (WinNonlin Model 7, C = A e^-alpha t + B e^-beta t); Results |
+| IM `lka` | log(5.64) 1/h | Table 1, IM, 'Ka' (SD 3.07) |
+| IM `lkel` | log(0.43) 1/h | Table 1, IM, 'Kel' (SD 0.03) |
+| IM `lfdepot` | log(0.742) | Table 1, IM, 'F' = 74.2% (SD 26.3); Methods equation F = AUC(IM)/AUC(IV) |
+| IM `lvc` (Vd) | log(0.283580) L/kg | Derived: F x Dose / (AUC x Kel) = 0.742 x 2 / (12.17 x 0.43); Table 1 IM AUC = 12.17 ug*h/mL |
+| IM one-compartment structure, first-order absorption, F on depot | n/a | Methods 'Pharmacokinetic analysis' (WinNonlin Model 3) and the %TMIC equation in 'Monte Carlo analysis and dose assessment' |
+| `propSd` (both models) | fixed(0) | Not reported (weighted least squares per swan, weights not stated) |
+| Dose 2 mg/kg | 2 mg/kg | Methods 'Animals and experimental design' |
+| Mean observed profiles (validation target) | n/a | Figure 1, digitised by the maintainers |
+
+# Intravenous model: round trip to the published biexponential
+
+The IV parameters are the closed-form transformation of the mean
+macro-constants in Table 1. Solving the packaged model must therefore
+return C(t) = 10.7 e^(-2.27 t) + 4.20 e^(-0.42 t) after 2 mg/kg.
+
+```{r iv-roundtrip}
+mod_iv <- readModelDb("Zhao_2017_cefquinome_swan_iv")
+th_iv <- with(rxode2::rxode(mod_iv)$iniDf, setNames(est, name))
+vc <- exp(th_iv[["lvc"]])
+cl <- exp(th_iv[["lcl"]])
+q <- exp(th_iv[["lq"]])
+vp <- exp(th_iv[["lvp"]])
+k10 <- cl / vc
+k12 <- q / vc
+k21 <- q / vp
+s <- k10 + k12 + k21
+alpha <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+dose <- 2
+macro <- c(
+  A = dose / vc * (alpha - k21) / (alpha - beta),
+  alpha = alpha,
+  B = dose / vc * (k21 - beta) / (alpha - beta),
+  beta = beta
+)
+table1_macro <- c(A = 10.7, alpha = 2.27, B = 4.20, beta = 0.42)
+
+tibble(
+  Parameter = names(macro),
+  `Packaged model` = signif(macro, 5),
+  `Table 1 mean` = table1_macro,
+  `Difference (%)` = round(100 * (macro / table1_macro - 1), 3)
+) |>
+  knitr::kable(caption = "Macro-constants implied by the packaged IV model vs. Table 1.")
+
+times_fine <- sort(unique(round(c(seq(0, 24, by = 0.05), 0.083), 3)))
+ev_iv <- rxode2::et(amt = dose, cmt = "central") |>
+  rxode2::et(times_fine, cmt = "central")
+sim_iv <- rxode2::rxSolve(mod_iv, ev_iv) |> as.data.frame()
+
+biexp <- with(as.list(table1_macro), A * exp(-alpha * sim_iv$time) + B * exp(-beta * sim_iv$time))
+rel <- abs(sim_iv$Cc / biexp - 1)
+# The packaged values are rounded to 6 significant figures and the ODE is
+# integrated numerically, so the round trip holds to well under 0.1% while
+# the concentration is above the assay LOQ.
+stopifnot(
+  all(abs(macro / table1_macro - 1) < 1e-4),
+  max(rel[sim_iv$time <= 12]) < 1e-3
+)
+```
+
+# Secondary parameters against Table 1
+
+Table 1 is a table of means of six individual estimates per route. The mean
+of a ratio is not the ratio of the means, so secondary parameters computed
+from the packaged (mean) parameters need not match the tabulated means.
+
+```{r secondary}
+mod_im <- readModelDb("Zhao_2017_cefquinome_swan_im")
+th_im <- with(rxode2::rxode(mod_im)$iniDf, setNames(est, name))
+ka <- exp(th_im[["lka"]])
+ke <- exp(th_im[["lkel"]])
+fim <- exp(th_im[["lfdepot"]])
+vim <- exp(th_im[["lvc"]])
+
+tmax_im <- log(ka / ke) / (ka - ke)
+c_im <- function(t) fim * dose * ka / (vim * (ka - ke)) * (exp(-ke * t) - exp(-ka * t))
+auc_iv <- dose / cl
+auc_im <- fim * dose / (vim * ke)
+
+secondary <- tibble::tribble(
+  ~Route, ~Parameter, ~model, ~table1,
+  "IV", "T1/2alpha (h)", log(2) / alpha, 0.31,
+  "IV", "T1/2beta (h)", log(2) / beta, 1.69,
+  "IV", "ClB (L/kg/h)", cl, 0.13,
+  "IV", "Vss (L/kg)", vc + vp, 0.32,
+  "IV", "AUC (ug*h/mL)", auc_iv, 16.5,
+  "IM", "T1/2Ka (h)", log(2) / ka, 0.12,
+  "IM", "T1/2Ke (h)", log(2) / ke, 1.62,
+  "IM", "Tmax (h)", tmax_im, 0.39,
+  "IM", "Cmax (ug/mL)", c_im(tmax_im), 5.71,
+  "IM", "AUC (ug*h/mL)", auc_im, 12.17,
+  "IM", "F (%) = AUC(IM)/AUC(IV)", 100 * auc_im / auc_iv, 74.2
+) |>
+  mutate(pct_diff = round(100 * (model / table1 - 1), 1), model = signif(model, 4))
+
+secondary |>
+  dplyr::rename(
+    "Packaged model" = model,
+    "Table 1 mean" = table1,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Secondary parameters of the packaged models vs. Table 1 (means of six individual fits per route).")
+
+stopifnot(
+  # IM AUC is reproduced by construction of Vd; half-lives follow from the
+  # tabulated rate constants.
+  abs(auc_im / 12.17 - 1) < 1e-4,
+  abs(log(2) / ka / 0.12 - 1) < 0.05,
+  abs(log(2) / ke / 1.62 - 1) < 0.01,
+  abs(log(2) / alpha / 0.31 - 1) < 0.05,
+  abs(cl / 0.13 - 1) < 0.05
+)
+```
+
+The half-lives and the IV clearance agree with Table 1 within 5%. The
+IV AUC (-11%) and Vss (-25%) are below the tabulated means, and the
+ratio of the packaged AUCs (83%) is above the tabulated F of 74.2% because
+the packaged IV AUC is lower than the tabulated one. The IM Cmax
+(4.23 vs. 5.71 ug/mL) and Tmax (0.49 vs. 0.39 h) of the mean-parameter
+curve differ from the means of the individual Cmax and Tmax values: with
+Ka varying from swan to swan (SD 3.07 1/h on a mean of 5.64 1/h), the
+average of the individual peaks is higher and earlier than the peak of
+the average curve.
+
+# Replicate Figure 1
+
+Figure 1 plots the mean (+/- SD) plasma concentrations of both routes on a
+log scale. The points below were digitised by the maintainers from the
+published figure (358 x 236 pixels, one pixel is about 5% on the
+concentration axis). From 1 h on, the IV and IM markers overlap and a
+single value is read for both routes.
+
+```{r figure1, fig.width = 7, fig.height = 4.5}
+ev_im <- rxode2::et(amt = dose, cmt = "depot") |>
+  rxode2::et(times_fine, cmt = "central")
+sim_im <- rxode2::rxSolve(mod_im, ev_im) |> as.data.frame()
+
+sim_both <- bind_rows(
+  sim_iv |> transmute(time, Cc, route = "IV"),
+  sim_im |> transmute(time, Cc, route = "IM")
+)
+
+fig1 <- tibble::tribble(
+  ~time, ~Cc, ~route,
+  0.083, 14.3, "IV",
+  0.25, 11.6, "IV",
+  0.5, 9.22, "IV",
+  0.083, 3.04, "IM",
+  0.25, 5.29, "IM",
+  0.5, 5.67, "IM",
+  1, 5.54, "IV and IM (overlapping)",
+  2, 3.33, "IV and IM (overlapping)",
+  3, 2.00, "IV and IM (overlapping)",
+  4, 1.32, "IV and IM (overlapping)",
+  6, 0.644, "IV and IM (overlapping)",
+  8, 0.307, "IV and IM (overlapping)",
+  12, 0.146, "IV and IM (overlapping)"
+)
+
+ggplot() +
+  geom_line(data = sim_both[sim_both$time > 0 & sim_both$time <= 12, ], aes(time, Cc, colour = route)) +
+  geom_point(data = fig1, aes(time, Cc, shape = route), size = 2) +
+  scale_y_log10(limits = c(0.01, 100)) +
+  scale_shape_manual(values = c(IV = 15, IM = 16, "IV and IM (overlapping)" = 18)) +
+  labs(
+    x = "Time (h)", y = "Cefquinome (ug/mL)", colour = "Packaged model",
+    shape = "Figure 1 mean (digitised)",
+    title = "Replicates Figure 1 of Zhao 2017",
+    caption = "Lines: packaged mean-parameter models, 2 mg/kg. Points: digitised observed means."
+  ) +
+  theme_bw()
+
+fig_cmp <- fig1 |>
+  tidyr::separate_rows(route, sep = " and ") |>
+  mutate(route = sub(" \\(overlapping\\)", "", route)) |>
+  left_join(sim_both, by = c("time", "route"), suffix = c("_fig1", "_model")) |>
+  mutate(pct_diff = round(100 * (Cc_model / Cc_fig1 - 1), 0))
+fig_cmp |>
+  dplyr::rename(
+    "Time (h)" = time, "Route" = route, "Figure 1 mean (ug/mL)" = Cc_fig1,
+    "Packaged model (ug/mL)" = Cc_model, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 3, caption = "Packaged mean-parameter curves vs. the digitised Figure 1 means.")
+
+stopifnot(
+  # Up to 4 h the curves sit within about 50% of the observed means (a
+  # transcription error in a rate constant or the dose would move them by
+  # far more); the 6-12 h tail is discussed below.
+  all(abs(fig_cmp$pct_diff[fig_cmp$time <= 4]) < 55),
+  abs(median(fig_cmp$pct_diff[fig_cmp$time <= 4])) < 35
+)
+
+# Linear-trapezoid AUC from 0.083 to 12 h of the digitised IV means against
+# the packaged IV curve over the same window.
+iv_pts <- fig_cmp |>
+  dplyr::filter(route == "IV") |>
+  dplyr::arrange(time)
+trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+auc_window <- c(
+  fig1 = trap(iv_pts$time, iv_pts$Cc_fig1),
+  model = trap(iv_pts$time, iv_pts$Cc_model)
+)
+round(auc_window, 2)
+stopifnot(auc_window[["fig1"]] > 16.5)
+```
+
+The packaged curves sit 10-42% below the observed means up to 4 h and
+the gap widens thereafter, reaching about one fifth of the observed 12 h
+mean. Part of the early gap is already in Table 1: the area under the
+digitised IV means from 0.083 to 12 h (about 21 ug*h/mL) exceeds the
+tabulated mean IV AUC from zero to infinity (16.5 ug*h/mL), so the
+Figure 1 means lie above the profiles that the Table 1 means describe. The
+observed means decline with a terminal slope of about 0.19-0.36 1/h
+between 4 and 12 h, while the mean individual estimates are beta =
+0.42 1/h (IV) and Kel = 0.43 1/h (IM). This is a property of the
+published parameters, not of the packaging: the biexponential built from
+Table 1's mean A, alpha, B and beta gives 0.027 ug/mL at 12 h against an
+observed mean of about 0.15 ug/mL. Swans with slower elimination dominate
+the late mean concentrations, which a curve built from mean rate constants
+does not reproduce.
+
+# PKNCA validation
+
+NCA of the two typical-value profiles to 24 h (the last sampling time),
+grouped by route.
+
+```{r pknca}
+conc_nca <- sim_both |>
+  dplyr::filter(!is.na(Cc)) |>
+  mutate(id = 1L, treatment = paste("2 mg/kg", route)) |>
+  dplyr::select(id, treatment, time, Cc)
+
+dose_df <- data.frame(
+  id = 1L,
+  treatment = c("2 mg/kg IV", "2 mg/kg IM"),
+  time = 0,
+  amt = dose,
+  route = c("intravascular", "extravascular")
+)
+
+conc_obj <- PKNCA::PKNCAconc(conc_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "route")
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "2 mg/kg IV", NA, NA, 16.5, 1.69,
+  "2 mg/kg IM", 5.71, 0.39, 12.17, 1.62
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", tmax = "h", aucinf.obs = "h*ug/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "NCA of the typical-value profiles vs. Table 1 (means of six individual fits per route). * differs from reference by >20%."
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+iv_row <- nca_wide[nca_wide$treatment == "2 mg/kg IV", ]
+im_row <- nca_wide[nca_wide$treatment == "2 mg/kg IM", ]
+
+# Deterministic checks: NCA of the solved profiles recovers each model's own
+# closed-form AUC and terminal half-life.
+stopifnot(
+  abs(iv_row$aucinf.obs / auc_iv - 1) < 0.01,
+  abs(im_row$aucinf.obs / auc_im - 1) < 0.01,
+  abs(iv_row$half.life / (log(2) / beta) - 1) < 0.02,
+  abs(im_row$half.life / (log(2) / ke) - 1) < 0.02
+)
+```
+
+The flagged rows are the IM Cmax (-26%) and Tmax (+27%), discussed in the
+secondary-parameter section: they compare the peak of the mean-parameter
+curve with the means of individual peaks. The NCA Tmax is the grid time
+nearest the analytical Tmax of 0.494 h.
+
+# Dose assessment (Table 2)
+
+Zhao 2017 combined the IM parameters (treated as normally distributed with
+the Table 1 means and SDs) with the target %T>MIC in a 10,000-subject
+Monte Carlo simulation in Crystal Ball and tabulated the total daily dose
+needed at each MIC (Table 2). The MIC distribution of the 49 isolates was
+0.03 (26.5%), 0.06 (42.9%), 0.13 (14.3%), 0.25 (6.1%), 0.5 (2.0%),
+1 (2.0%), 2 (2.0%) and 8 ug/mL (4.1%); MIC50 = 0.06 and
+MIC90 = 0.5 ug/mL. The Monte Carlo inputs for Vd are not reported (see
+Assumptions and deviations), so the simulation cannot be repeated. As a
+deterministic reference, the chunk below gives the daily dose at which the
+typical swan of the packaged IM model just reaches each target at steady
+state.
+
+```{r table2}
+css <- function(t, d, tau) {
+  fim * d * ka / (vim * (ka - ke)) *
+    (exp(-ke * t) / (1 - exp(-ke * tau)) - exp(-ka * t) / (1 - exp(-ka * tau)))
+}
+ft_above <- function(d, mic, tau) {
+  tt <- seq(0, tau, length.out = 4001)
+  mean(css(tt, d, tau) >= mic)
+}
+dose_for_target <- function(mic, tau, target) {
+  uniroot(function(d) ft_above(d, mic, tau) - target, c(1e-4, 1e5), tol = 1e-6)$root * 24 / tau
+}
+
+table2 <- tibble::tribble(
+  ~mic, ~t50_q24, ~t50_q12, ~t80_q24, ~t80_q12,
+  0.031, 0.45, 0.14, 3.88, 0.38,
+  0.063, 0.89, 0.24, 7.95, 0.72,
+  0.125, 1.86, 0.48, 16.4, 1.68,
+  0.25, 3.25, 0.98, 33.7, 2.96,
+  0.5, 7.38, 1.94, 67.3, 6.54,
+  1, 14.6, 3.86, 132.7, 12.9,
+  2, 29.7, 7.72, 264.2, 27.4
+)
+typ <- table2 |>
+  rowwise() |>
+  mutate(
+    typ_t50_q24 = dose_for_target(mic, 24, 0.5),
+    typ_t50_q12 = dose_for_target(mic, 12, 0.5),
+    typ_t80_q24 = dose_for_target(mic, 24, 0.8),
+    typ_t80_q12 = dose_for_target(mic, 12, 0.8)
+  ) |>
+  ungroup()
+
+typ |>
+  transmute(
+    "MIC (ug/mL)" = mic,
+    "50%, q24: Table 2" = t50_q24, "50%, q24: typical" = signif(typ_t50_q24, 3),
+    "50%, q12: Table 2" = t50_q12, "50%, q12: typical" = signif(typ_t50_q12, 3),
+    "80%, q24: Table 2" = t80_q24, "80%, q24: typical" = signif(typ_t80_q24, 3),
+    "80%, q12: Table 2" = t80_q12, "80%, q12: typical" = signif(typ_t80_q12, 3)
+  ) |>
+  knitr::kable(caption = "Total daily dose (mg/kg) for %T>MIC > 50% or 80%: Table 2 (Monte Carlo) vs. the typical swan of the packaged IM model.")
+
+# The typical-swan dose is linear in MIC, as the Table 2 doses are.
+stopifnot(all(abs(typ$typ_t50_q24 / typ$mic / (typ$typ_t50_q24[1] / typ$mic[1]) - 1) < 0.01))
+```
+
+The typical swan needs between two and eleven times the Table 2 dose (about
+four times for the 50% target once daily, eleven times for the 80% target
+once daily), although a
+dose giving 90% target attainment in a Monte Carlo cohort would normally
+exceed the typical-animal dose. Table 2 instead follows the observed mean
+profile of Figure 1: scaling its 12 h mean (about 0.15 ug/mL after
+2 mg/kg) linearly gives 0.42 mg/kg for MIC 0.031 ug/mL against 0.45 in
+Table 2, and the ratios between the Table 2 columns imply a terminal rate
+constant of about 0.3 1/h rather than the tabulated Kel of 0.43 1/h. The
+packaged model carries the published Table 1 parameters; the dose
+assessment is reported here for comparison and is not reproduced.
+
+# Assumptions and deviations
+
+- **Two-stage source, not a population fit.** Table 1 reports the mean and
+  SD of six individual WinNonlin fits per route. No population typical
+  values, between-animal variances or residual-error magnitude exist; both
+  models are packaged as a fixed-parameter typical swan with no random
+  effects and the proportional residual SD fixed at 0. The Table 1 SDs
+  (for example 54% CV on Ka, 7% on Kel, 35% on F) describe the spread of
+  six individual estimates and are not encoded as between-animal
+  variances.
+- **IV parameters derived from the macro-constants.** WinNonlin Model 7 is
+  parameterised in A, alpha, B and beta, which Table 1 reports. The
+  packaged V1, CL, Q and V2 are their closed-form transformation and
+  reproduce the mean biexponential exactly. The tabulated secondary
+  means (Vss 0.32 L/kg, AUC 16.5 ug*h/mL) are not reproduced (-25% and
+  -11%), because each is the mean of individual values rather than a
+  function of the mean macro-constants.
+- **IM volume back-solved.** Table 1 does not report the IM volume, and the
+  %TMIC equation of the Monte Carlo section uses a Vd and an F without
+  giving Vd. The packaged Vd = F x Dose / (AUC x Kel) =
+  0.2836 L/kg (V/F = 0.3822 L/kg) reproduces the tabulated IM AUC. A
+  volume back-solved from the tabulated Cmax instead (V/F = 0.283 L/kg)
+  would reproduce Cmax but put the AUC 35% above Table 1; the AUC was
+  preferred because it is the quantity the bioavailability was computed
+  from.
+- **F carried separately from Vd.** The fitted Model 3 identifies only
+  V/F; F = 74.2% comes from the ratio of the two groups' AUCs. Encoding F
+  and Vd separately follows the paper's %TMIC equation and gives the same
+  concentrations as an apparent-volume model.
+- **Figure 1 lies above the Table 1 means.** The mean-parameter curves sit
+  10-42% below the observed means up to 4 h and about 80% below at 12 h
+  for both routes. The area under the digitised IV means already exceeds
+  the tabulated IV AUC, so the gap is between the paper's figure and its
+  table, not introduced by the packaging; see "Replicate Figure 1".
+- **Dose assessment not reproduced.** The Monte Carlo daily doses of
+  Table 2, the PTA curve of Figure 3 (PTA 90.2% at MIC 0.2 ug/mL for
+  2 mg/kg once daily) and the PTA values of Figure 4 cannot be repeated
+  from the reported parameters: Vd is not given, and the Table 2 doses are
+  lower than the deterministic typical-swan doses of the packaged model.
+- **Per-kg parameterisation.** Volumes and clearances are per kg body
+  weight as published, so doses are entered in mg/kg and concentrations
+  are in ug/mL. There is no body-weight covariate.
+- **Figure 1 digitisation.** Figure 1 is a low-resolution image; the
+  digitised means are accurate to about one pixel (about 5% on the log
+  concentration axis), and the IV and IM markers overlap from 1 h on.
+- **Errata.** No correction notice for this article was found in Europe PMC
+  (checked 2026-12-25).
