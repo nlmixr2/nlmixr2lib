@@ -11320,6 +11320,10 @@ navbar:
         href: articles/Comisar_2025_zavegepant.html
       - text: "Zenocutuzumab (deVriesSchultink 2020)"
         href: articles/deVriesSchultink_2020_zenocutuzumab.html
+      - text: "Zenocutuzumab cyno (deVriesSchultink 2018)"
+        href: articles/deVriesSchultink_2018_zenocutuzumab.html
+      - text: "Zenocutuzumab mouse tgi (deVriesSchultink 2018)"
+        href: articles/deVriesSchultink_2018_zenocutuzumab.html
       - text: "Ziconotide rat pbpk (Hirasawa 2022)"
         href: articles/Hirasawa_2022_leicns_pk31_csf_flow.html
       - text: "Zidovudine (Fauchet 2013)"
@@ -15252,6 +15256,7 @@ articles:
   - articles/deRouw_2024_pemetrexed
   - articles/deVelde_2020_imipenem
   - articles/deVriesSchultink_2018_cardiotoxicity
+  - articles/deVriesSchultink_2018_zenocutuzumab
   - articles/deVriesSchultink_2020_zenocutuzumab
   - articles/deVries_2025_durvalumab
   - articles/deWinter_2009_mycophenolic_acid
