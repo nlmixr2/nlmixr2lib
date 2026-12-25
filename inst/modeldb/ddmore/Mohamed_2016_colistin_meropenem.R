@@ -17,7 +17,7 @@ Mohamed_2016_colistin_meropenem <- function() {
   ddmore_id <- "DDMODEL00000173"
   replicate_of <- NULL
 
-  depends <- c("TYPE", "ID2", "DILmer", "DILcol")
+  depends <- c("TIMEKILL_REGIMEN", "TIMEKILL_EXPERIMENT", "DILUTION_RATE_MEROPENEM", "DILUTION_RATE_COLISTIN")
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
@@ -64,7 +64,7 @@ Mohamed_2016_colistin_meropenem <- function() {
       notes = "Hard switch on >25 strain-specific structural parameters. Source: Executable_ColistinMeropenem_Interaction.mod $INPUT.",
       source_name = "BACT"
     ),
-    TYPE = list(
+    TIMEKILL_REGIMEN = list(
       description = "Experiment-condition indicator: 1 = meropenem alone, 2 = colistin alone, 3 = combination, 4/5 = control (no drug)",
       units = "(categorical)",
       type = "categorical",
@@ -88,7 +88,7 @@ Mohamed_2016_colistin_meropenem <- function() {
       notes = "Sets the meropenem compartment initial value (A_0(3) in NONMEM). Source: .mod $INPUT line 32 and $PK A_0(3) initialization.",
       source_name = "CONMED_MER_CC"
     ),
-    DILcol = list(
+    DILUTION_RATE_COLISTIN = list(
       description = "Per-row bath dilution rate applied to the colistin compartment",
       units = "1/h",
       type = "continuous",
@@ -96,7 +96,7 @@ Mohamed_2016_colistin_meropenem <- function() {
       notes = "Read directly from the dataset on each integration interval; appears additively with KE2 in d/dt(col). Non-zero only for dynamic (ID2 > 18) experiments.",
       source_name = "DILcol"
     ),
-    DILmer = list(
+    DILUTION_RATE_MEROPENEM = list(
       description = "Per-row bath dilution rate applied to the meropenem compartment",
       units = "1/h",
       type = "continuous",
@@ -112,7 +112,7 @@ Mohamed_2016_colistin_meropenem <- function() {
     # column. They are intentionally omitted from covariateData per the
     # checkModelConventions() rule that covariateData entries must be
     # referenced in model().
-    ID2 = list(
+    TIMEKILL_EXPERIMENT = list(
       description = "Within-subject experiment index used to flag dynamic-system experiments (ID2 > 18)",
       units = "(categorical)",
       type = "categorical",
@@ -227,18 +227,18 @@ Mohamed_2016_colistin_meropenem <- function() {
 
     # Indicator flags from TYPE
     MERO  <- 0
-    if (TYPE == 1) MERO <- 1
-    if (TYPE == 3) MERO <- 1
+    if (TIMEKILL_REGIMEN == 1) MERO <- 1
+    if (TIMEKILL_REGIMEN == 3) MERO <- 1
     COL   <- 0
-    if (TYPE == 2) COL <- 1
-    if (TYPE == 3) COL <- 1
+    if (TIMEKILL_REGIMEN == 2) COL <- 1
+    if (TIMEKILL_REGIMEN == 3) COL <- 1
     CONTR <- 0
-    if (TYPE == 4) CONTR <- 1
-    if (TYPE == 5) CONTR <- 1
+    if (TIMEKILL_REGIMEN == 4) CONTR <- 1
+    if (TIMEKILL_REGIMEN == 5) CONTR <- 1
 
     # Strain-conditional growth rates and Bmax-driven feedback rate
     KGDxS <- 1
-    if (ID2 > 18) KGDxS <- 1 + kg_dyn_increase   # .mod L127
+    if (TIMEKILL_EXPERIMENT > 18) KGDxS <- 1 + kg_dyn_increase   # .mod L127
     BMAX <- 10^bmax_log10                          # .mod L97
 
     KGA  <- 0
@@ -522,7 +522,7 @@ Mohamed_2016_colistin_meropenem <- function() {
     DRUGB <- 0
     DRUGAM <- 0
     DRUGBM <- 0
-    if (TYPE == 3) {
+    if (TIMEKILL_REGIMEN == 3) {
       if (BACT == 2) {
         denom_a <- COLA1 + MEROA1 + 1e-30
         DRUGA <- COLA1 * (1 + MEROA1 / denom_a)^inter_atcc +
@@ -575,7 +575,7 @@ Mohamed_2016_colistin_meropenem <- function() {
       if (BACT == 2) dSdt <- KGA * S - (kk + MEROA1) * S - SRA * S
       if (BACT == 1) dSdt <- KGP * S - (kk + MEROP1) * S - SRP * S
     }
-    if (TYPE == 3) {
+    if (TIMEKILL_REGIMEN == 3) {
       if (BACT == 2) dSdt <- KGA * S - (kk + DRUGA) * S - SRA * S
       if (BACT == 1) dSdt <- KGP * S - (kk + DRUGB) * S - SRP * S
     }
@@ -593,7 +593,7 @@ Mohamed_2016_colistin_meropenem <- function() {
 
     # Meropenem concentration (.mod L397-398)
     dmerodt <- 0
-    if (MERO == 1) dmerodt <- -(KE1 + DILmer) * mero
+    if (MERO == 1) dmerodt <- -(KE1 + DILUTION_RATE_MEROPENEM) * mero
     d/dt(mero) <- dmerodt
 
     # Meropenem adaptive-resistance compartments — both unused per .mod L401-408
@@ -602,7 +602,7 @@ Mohamed_2016_colistin_meropenem <- function() {
 
     # Colistin concentration (.mod L410-411)
     dcoldt <- 0
-    if (COL == 1) dcoldt <- -(KE2 + DILcol) * col
+    if (COL == 1) dcoldt <- -(KE2 + DILUTION_RATE_COLISTIN) * col
     d/dt(col) <- dcoldt
 
     # Colistin adaptive-resistance ON / OFF (.mod L413-421)
@@ -629,7 +629,7 @@ Mohamed_2016_colistin_meropenem <- function() {
       if (BACT == 2) dSmutdt <- KGAM * S_mut - (kk + MEROA1M) * S_mut - SRA * S_mut
       if (BACT == 1) dSmutdt <- KGPM * S_mut - (kk + MEROP1M) * S_mut - SRP * S_mut
     }
-    if (TYPE == 3) {
+    if (TIMEKILL_REGIMEN == 3) {
       if (BACT == 2) dSmutdt <- KGAM * S_mut - (kk + DRUGAM) * S_mut - SRA * S_mut
       if (BACT == 1) dSmutdt <- KGPM * S_mut - (kk + DRUGBM) * S_mut - SRP * S_mut
     }

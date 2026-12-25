@@ -21,7 +21,7 @@ Bulitta_2010_colistin_PAO1 <- function() {
   # in `depends` marks them as model inputs so the canonical-covariate
   # register check does not apply (they are documented in covariateData
   # below for provenance).
-  depends <- c("Ccolistin", "Ccations")
+  depends <- c("CONC_COLISTIN_MGL", "CONC_DIVALENT_CATION_UM")
 
   # Paper-mechanistic compartment names; declared so checkModelConventions()
   # accepts the non-canonical roles.
@@ -65,7 +65,7 @@ Bulitta_2010_colistin_PAO1 <- function() {
   )
 
   covariateData <- list(
-    Ccolistin = list(
+    CONC_COLISTIN_MGL = list(
       description = "Colistin concentration in growth medium",
       units = "mg/L",
       type = "continuous",
@@ -73,7 +73,7 @@ Bulitta_2010_colistin_PAO1 <- function() {
       notes = "Static concentration in supplemented LB broth held constant over the 24 h experiment (the in vitro PD design supplies colistin once at t = 0 and replication of the experiments confirmed negligible degradation; the paper's Discussion notes 'drug degradation was not the primary reason for the inoculum effect of colistin'). PAO1 was studied at 11 colistin concentrations up to 256 mg/L (64x the LB-broth MIC of 4 mg/L). In-vitro experimental input -- not in inst/references/covariate-columns.md (the canonical register is for human pop-PK covariates and does not apply to this in-vitro PD model).",
       source_name = "Ccolistin (Bulitta 2010 Methods, paragraph on Time-kill experiments)"
     ),
-    Ccations = list(
+    CONC_DIVALENT_CATION_UM = list(
       description = "Sum of Mg2+ and Ca2+ molar concentration in the growth medium",
       units = "umol/L",
       type = "continuous",
@@ -257,8 +257,8 @@ Bulitta_2010_colistin_PAO1 <- function() {
     # ---- receptor occupancy (Eq. 1) ----
     # Ccolistin is in mg/L; converted to umol/L via division by
     # mw_colistin (mg/umol). Kd ratio (cation/colistin) is unitless.
-    ccolistin_um <- Ccolistin / mw_colistin
-    frcations    <- Ccations / (kdiss_cation + Ccations + (kdiss_cation / kdiss_colistin) * ccolistin_um)
+    ccolistin_um <- CONC_COLISTIN_MGL / mw_colistin
+    frcations    <- CONC_DIVALENT_CATION_UM / (kdiss_cation + CONC_DIVALENT_CATION_UM + (kdiss_cation / kdiss_colistin) * ccolistin_um)
 
     # ---- effective colistin concentration at the target site (Eq. 2) ----
     # Hill function of the fraction of receptors NOT occupied by
@@ -266,7 +266,7 @@ Bulitta_2010_colistin_PAO1 <- function() {
     not_occ      <- 1 - frcations
     not_occ_h    <- not_occ ^ hill_rec
     ec50_h       <- ec50_rec ^ hill_rec
-    ccolistin_eff <- (not_occ_h / (ec50_h + not_occ_h)) * Ccolistin
+    ccolistin_eff <- (not_occ_h / (ec50_h + not_occ_h)) * CONC_COLISTIN_MGL
 
     # ---- signal-molecule inhibition (Eqs. 4, 5) ----
     inh_factor <- signal / (ic50_sig + signal)

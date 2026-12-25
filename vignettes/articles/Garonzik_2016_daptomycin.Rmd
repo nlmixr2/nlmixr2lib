@@ -41,7 +41,7 @@ were sampled at 0, 1, 2, 4, 8, and 24 h; limit of detection was 10^2
 CFU/mL.
 
 There is no human or animal cohort: this is an in-vitro PD model with
-one experimental covariate (`HS`, the percentage of human serum) and no
+one experimental covariate (`HUMAN_SERUM_PCT`, the percentage of human serum) and no
 subject-level demographics. Replicate-to-replicate variability is
 captured only via the additive residual standard deviation on log10
 CFU/mL; the model carries no IIV / inter-experiment etas. The complete
@@ -144,7 +144,7 @@ build_scenario <- function(dap_mgL, hs_pct,
                            times = seq(0, 24, by = 0.25)) {
   ev <- et(times)
   if (dap_mgL > 0) ev <- et(ev, amt = dap_mgL, cmt = "dap", time = 0)
-  ev$HS <- hs_pct
+  ev$HUMAN_SERUM_PCT <- hs_pct
   out <- as.data.frame(rxode2::rxSolve(mod, ev))
   out$dap_init <- dap_mgL
   out$hs_pct   <- hs_pct
@@ -318,13 +318,9 @@ reference:
   here, matching the precedent set by
   `Wicha_2017_linezolid_meropenem_vancomycin.R` and
   `Sadouki_2025_meropenem_gentamicin_ciprofloxacin.R`.
-- **HS covariate not in the canonical register.** `HS` is an in-vitro
-  experimental indicator (the percent v/v of human serum supplementing
-  the broth) -- not a clinical-trial patient covariate. The canonical
-  register at `inst/references/covariate-columns.md` is for human
-  pop-PK covariates and does not apply. The same precedent is set by
-  `MER_PRESENT`, `Cgen`, and `LOWINOC` in
-  `Sadouki_2025_meropenem_gentamicin_ciprofloxacin.R`.
+- **Human serum covariate.** `HUMAN_SERUM_PCT` (HS in the paper) is an
+  in-vitro experimental setting, the percent v/v of human serum
+  supplementing the broth, not a patient covariate.
 - **HS treated as a discrete five-level factor, not a continuous
   variable.** factive(HS) is encoded as five fixed estimates -- one per
   experimental HS level (0%, 10%, 30%, 50%, 70%). HS values outside
@@ -395,5 +391,5 @@ reference:
   the four serum-containing levels (10%, 30%, 50%, 70%) and treats the
   0% case as the unbound reference (factive = 1 by construction, no
   protein binding). The packaged model encodes this by forcing
-  `factive = 1` when `HS = 0`; the value is not a `ini()` parameter and
+  `factive = 1` when `HUMAN_SERUM_PCT = 0`; the value is not a `ini()` parameter and
   is not tabulated in Table 2.

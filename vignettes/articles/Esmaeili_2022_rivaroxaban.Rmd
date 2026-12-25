@@ -45,7 +45,7 @@ Baseline demographics (Table 1, p. 1286) were: median age 64 years (range
 BMI 25.8 kg/m^2 (18.0-49.1), median BSA 1.81 m^2 (1.42-2.31), median MDRD
 creatinine clearance (`CRCL`) 63.8 mL/min/1.73 m^2 (23.5-128.5; population
 weighted average 62.3 mL/min/1.73 m^2, Section 3.3), and median
-Child-Turcotte-Pugh score (`SCORE_CTP`) 5 (range 5-8; population weighted
+Child-Turcotte-Pugh score (`SCORE_CHILD_PUGH`) 5 (range 5-8; population weighted
 average 5.7, Section 3.3). Steady-state oral dosing regimens were 10 mg every
 24 h (n = 7), 15 mg every 24 h (n = 24), 20 mg every 24 h (n = 37), and 20 mg
 every 12 h (n = 1). A total of 126 rivaroxaban plasma concentrations (range
@@ -100,8 +100,8 @@ Original individual patient data are not publicly available. To evaluate the
 model across the three primary once-daily dosing regimens used in the study
 (10, 15, and 20 mg every 24 h for 7 days to reach steady state), we construct a
 virtual cohort of 100 patients per arm (300 subjects total) whose `CRCL` and
-`SCORE_CTP` distributions match Table 1 (median `CRCL` 63.8, range
-23.5-128.5 mL/min/1.73 m^2; `SCORE_CTP` integers 5-8 with median 5 and mean
+`SCORE_CHILD_PUGH` distributions match Table 1 (median `CRCL` 63.8, range
+23.5-128.5 mL/min/1.73 m^2; `SCORE_CHILD_PUGH` integers 5-8 with median 5 and mean
 near 5.7).
 
 ```{r cohort}
@@ -114,7 +114,7 @@ sample_covariates <- function(n) {
   # Discrete Child-Turcotte-Pugh scores 5-8 (median 5, weighted average ~5.7)
   ctp <- sample(c(5, 6, 7, 8), size = n, replace = TRUE,
                 prob = c(0.55, 0.25, 0.15, 0.05))
-  tibble::tibble(CRCL = crcl, SCORE_CTP = ctp)
+  tibble::tibble(CRCL = crcl, SCORE_CHILD_PUGH = ctp)
 }
 
 # Observation grid covering day 1 (0-24 h) and steady-state day 7 (144-168 h)
@@ -173,7 +173,7 @@ We load the compiled model once via `rxode2::rxode(readModelDb(...))` and run:
 1. A stochastic population simulation (`omega = ui$omega`) over the 300-subject
    virtual cohort (100 per dosing arm).
 2. Deterministic typical-value simulations (`omega = NA`) at the reference
-   covariates (`CRCL = 62.3 mL/min/1.73 m^2`, `SCORE_CTP = 5.7`) to verify
+   covariates (`CRCL = 62.3 mL/min/1.73 m^2`, `SCORE_CHILD_PUGH = 5.7`) to verify
    exact closed-form PK and PD identities.
 
 ```{r simulate}
@@ -183,7 +183,7 @@ ui  <- rxode2::rxode(mod)
 sim <- rxode2::rxSolve(
   ui,
   events    = events,
-  keep      = c("treatment", "dose_mg", "CRCL", "SCORE_CTP"),
+  keep      = c("treatment", "dose_mg", "CRCL", "SCORE_CHILD_PUGH"),
   omega     = ui$omega,
   useLinCmt = FALSE,
   addDosing = FALSE,
@@ -207,7 +207,7 @@ ev_typ <- data.frame(
   ii        = c(24, rep(0, length(t_typ))),
   addl      = c(6L, rep(0L, length(t_typ))),
   CRCL      = 62.3,
-  SCORE_CTP = 5.7
+  SCORE_CHILD_PUGH = 5.7
 )
 
 sim_typ <- rxode2::rxSolve(
@@ -235,7 +235,7 @@ stopifnot(max(abs(ss_typ$antiFXa -
 ```
 
 For the typical reference patient (`CRCL = 62.3 mL/min/1.73 m^2`,
-`SCORE_CTP = 5.7`) receiving 20 mg q24h, day-7 steady-state `Cmax` is
+`SCORE_CHILD_PUGH = 5.7`) receiving 20 mg q24h, day-7 steady-state `Cmax` is
 `r round(max(ss_typ$Cc), 1)` ng/mL at `Tmax = `r round(ss_typ$time[which.max(ss_typ$Cc)] - 144, 2)` h`,
 `Ctrough` is `r round(min(ss_typ$Cc), 1)` ng/mL, and `AUC0-24` is
 `r round(auc_ss_typ, 1)` ng\*h/mL (analytical `Dose / (CL/F) = `r round(auc_ss_analytic, 1)` ng\*h/mL`).
@@ -288,7 +288,7 @@ study_ev <- dplyr::bind_rows(
   study_obs
 ) |>
   dplyr::rename(addl_orig = addl, addl = addl_ev) |>
-  dplyr::select(id, time, amt, cmt, evid, dvid, ii, addl, CRCL, SCORE_CTP) |>
+  dplyr::select(id, time, amt, cmt, evid, dvid, ii, addl, CRCL, SCORE_CHILD_PUGH) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 
 sim_fig1 <- rxode2::rxSolve(
@@ -415,13 +415,13 @@ cov_scenarios <- dplyr::bind_rows(
     panel     = "Renal function (SCORE_CTP = 5.7)",
     level     = c("CRCL 30", "CRCL 62.3 (ref)", "CRCL 90", "CRCL 120"),
     CRCL      = c(30, 62.3, 90, 120),
-    SCORE_CTP = 5.7
+    SCORE_CHILD_PUGH = 5.7
   ),
   tibble::tibble(
     panel     = "Hepatic function (CRCL = 62.3)",
     level     = c("CTP 5", "CTP 5.7 (ref)", "CTP 7", "CTP 8"),
     CRCL      = 62.3,
-    SCORE_CTP = c(5, 5.7, 7, 8)
+    SCORE_CHILD_PUGH = c(5, 5.7, 7, 8)
   )
 ) |>
   dplyr::mutate(id = dplyr::row_number())
@@ -483,7 +483,7 @@ We run PKNCA on:
    virtual arms (100 subjects per arm) to summarize `Cmax,ss`, `Tmax,ss`,
    `Cmin,ss`, `AUC0-24,ss`, and `Cavg,ss`.
 2. **Single-dose dense typical-value profile (0-120 h)** for 20 mg at reference
-   covariates (`CRCL = 62.3 mL/min/1.73 m^2`, `SCORE_CTP = 5.7`) to verify
+   covariates (`CRCL = 62.3 mL/min/1.73 m^2`, `SCORE_CHILD_PUGH = 5.7`) to verify
    PKNCA `AUC0-inf` and `t1/2` against the exact one-compartment analytical
    values (`Dose / (CL/F) = 5405.4 ng*h/mL` and `ln(2) * (V/F) / (CL/F) = 11.47 h`).
 
@@ -573,7 +573,7 @@ ev_sd <- data.frame(
   evid      = c(1L, rep(0L, length(t_sd))),
   dvid      = c(NA_integer_, rep(1L, length(t_sd))),
   CRCL      = 62.3,
-  SCORE_CTP = 5.7,
+  SCORE_CHILD_PUGH = 5.7,
   treatment = "20 mg single dose"
 )
 
@@ -686,13 +686,11 @@ concentration and PD ranges match Figures 1 and 2 of the publication.
   measurements outside the STA-Liquid Anti-Xa calibration range (0.1-2 IU/mL)
   were censored (Methods 2.3-2.4). The packaged model returns continuous,
   uncensored predicted anti-factor Xa activity up to `Emax = 4.0 IU/mL`.
-- **Canonical covariate registration (`SCORE_CTP`):** The maintainers
-  registered `SCORE_CTP` in `inst/references/covariate-columns.md` for the
-  numeric Child-Turcotte-Pugh hepatic-function score (5-15 points), extending
-  the `SCORE_<instrument>` family while keeping it distinct from categorical
+- **Child-Turcotte-Pugh score:** `SCORE_CHILD_PUGH` is the numeric
+  hepatic-function score (5-15 points), distinct from the categorical
   hepatic-impairment flags (`HEPIMP_*`).
 - **Virtual cohort approximation:** Because raw subject-level covariates are
-  not published, `CRCL` and `SCORE_CTP` are simulated from parametric
+  not published, `CRCL` and `SCORE_CHILD_PUGH` are simulated from parametric
   distributions matched to the Table 1 medians/ranges and Section 3.3 weighted
   averages.
 - **Supplements and errata:** No supplementary files are announced in the

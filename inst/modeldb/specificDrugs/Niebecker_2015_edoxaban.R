@@ -45,7 +45,7 @@ Niebecker_2015_edoxaban <- function() {
       notes = "Multiplicative effect on Vc/F: Vc/F is 22.6% higher in Asian patients than non-Asians (Niebecker 2015 Table 3 final model: theta_Asian = 0.226). The source paper dichotomized race after finding that the clinically significant difference was between Asian and non-Asian subjects only (Results, 'Concerning the impact of race on Vc/F, a clinically significant difference was only found for Asians vs. non-Asians'). Asian fraction in Hokusai-VTE = 20.1% (740 of 3707 patients).",
       source_name = "Asian race indicator"
     ),
-    PGP_INH = list(
+    CONMED_PGP_INH = list(
       description = "Concomitant P-glycoprotein inhibitor coadministration indicator (1 = on a P-gp inhibitor, 0 = no concomitant P-gp inhibitor).",
       units = "(binary)",
       type = "binary",
@@ -185,7 +185,7 @@ Niebecker_2015_edoxaban <- function() {
 
     # Phase-1-only P-gp-inhibitor effect indicator
     # (P-gp effects on CL/F and F are applied only when STUDY_HOKVTE = 0).
-    pgp_phase1 <- PGP_INH * (1 - STUDY_HOKVTE)
+    pgp_phase1 <- CONMED_PGP_INH * (1 - STUDY_HOKVTE)
 
     # Renal-CL slope above CLcr = 90 mL/min, scaled by (1 + theta_Scale) in phase 3 patients.
     # In phase 1: slope2_eff = 0.0321 L/h/(mL/min);

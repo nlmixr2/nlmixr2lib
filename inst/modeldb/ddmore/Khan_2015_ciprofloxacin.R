@@ -75,7 +75,7 @@ Khan_2015_ciprofloxacin <- function() {
       notes = "Per-tube fixed covariate. CONMED_CAB_CC = 0 represents the no-drug control arm (drug effect is identically 0). The original Khan 2015 experiment static-dosed CONMED_CAB_CC at 0, 0.0625, 0.125, 0.25, 1, 2, 4, 8, and 16 x MIC for each strain; the bundle's cipro_simulated.csv replays a similar grid for CONMED_STR_CC = 202 (CONMED_CAB_CC in {0, 0.0029, 0.0059, 0.0118, 0.0235, 0.047, 0.094, 0.188, 0.376} mg/L). In vitro experimental-design column, not a population-PK covariate.",
       source_name = "CONMED_CAB_CC"
     ),
-    BASE = list(
+    INOC_LNCFU = list(
       description = "Per-tube logarithm (natural-ln) of the baseline bacterial inoculum (log CFU/mL). Sets sbase = exp(BASE), which seeds the susceptible-growing compartment at sbase * (1 - mut*1e-6) and the pre-existing resistant-growing compartment at sbase * mut * 1e-6.",
       units = "log CFU/mL",
       type = "continuous",
@@ -225,7 +225,7 @@ Khan_2015_ciprofloxacin <- function() {
     # by the pre-existing resistant fraction; the .mod's
     # exp(ETA(1)*sqrt(SIGMA(1))) IIV term on the baseline is dropped
     # here (see vignette Errata).
-    sbase <- exp(BASE)
+    sbase <- exp(INOC_LNCFU)
     bact_s(0)   <- sbase * (1 - mut * 1e-6)
     bact_spe(0) <- sbase *      mut * 1e-6
     # bact_r, bact_np, bact_rpe, bact_nppe default to 0.

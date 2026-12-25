@@ -54,7 +54,7 @@ Garonzik_2016_daptomycin <- function() {
   )
 
   covariateData <- list(
-    HS = list(
+    HUMAN_SERUM_PCT = list(
       description = "Human serum percentage (v/v) supplementing Mueller-Hinton broth in the in-vitro time-kill experiment",
       units = "% v/v",
       type = "categorical",
@@ -195,11 +195,11 @@ Garonzik_2016_daptomycin <- function() {
     # gives factive = 1 (no serum, no protein binding); the four estimated
     # factive values cover HS = 10, 30, 50, 70. Any HS not in {0,10,30,50,70}
     # yields factive = 0 (deliberately conspicuous, not interpolated).
-    i_hs0  <- HS == 0
-    i_hs10 <- HS == 10
-    i_hs30 <- HS == 30
-    i_hs50 <- HS == 50
-    i_hs70 <- HS == 70
+    i_hs0  <- HUMAN_SERUM_PCT == 0
+    i_hs10 <- HUMAN_SERUM_PCT == 10
+    i_hs30 <- HUMAN_SERUM_PCT == 30
+    i_hs50 <- HUMAN_SERUM_PCT == 50
+    i_hs70 <- HUMAN_SERUM_PCT == 70
     factive <- i_hs0  * 1 +
                i_hs10 * fact_hs10 +
                i_hs30 * fact_hs30 +

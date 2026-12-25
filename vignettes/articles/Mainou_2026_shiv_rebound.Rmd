@@ -73,7 +73,7 @@ mass-action infectivity `beta`, the infected-cell death rate `delta`, the
 composite `pT0`, the virion clearance rate `c` (fixed at the population level to
 3, 6 or 12/day across the ensemble; 3/day in the packaged model, with
 between-subject variability retained), and `tstart`, the onset of exponential
-viral growth. Infection stage enters as the binary covariate `REBOUND`
+viral growth. Infection stage enters as the binary covariate `VIRAL_REBOUND`
 (0 = acute, 1 = post-ATI rebound) acting additively on `log10(pT0)` and
 `log10(beta)`.
 
@@ -128,9 +128,9 @@ mod_typ <- rxode2::zeroRe(mod)
 
 grid <- rxode2::et(seq(0, 45, by = 0.1))
 sim_typ <- dplyr::bind_rows(
-  as.data.frame(rxode2::rxSolve(mod_typ, grid, params = c(REBOUND = 0))) |>
+  as.data.frame(rxode2::rxSolve(mod_typ, grid, params = c(VIRAL_REBOUND = 0))) |>
     dplyr::mutate(phase = "Acute infection"),
-  as.data.frame(rxode2::rxSolve(mod_typ, grid, params = c(REBOUND = 1))) |>
+  as.data.frame(rxode2::rxSolve(mod_typ, grid, params = c(VIRAL_REBOUND = 1))) |>
     dplyr::mutate(phase = "Viral rebound")
 )
 
@@ -202,8 +202,8 @@ ui <- rxode2::rxode2(readModelDb("Mainou_2026_shiv_rebound_qsp"))
 tv <- th(ui)
 
 derive <- function(rb) {
-  pt0 <- 10^(tv[["log10pt0"]] + tv[["rebound_log10pt0"]] * rb)
-  beta <- 10^(tv[["log10beta"]] + tv[["rebound_log10beta"]] * rb)
+  pt0 <- 10^(tv[["log10pt0"]] + tv[["e_viral_rebound_log10pt0"]] * rb)
+  beta <- 10^(tv[["log10beta"]] + tv[["e_viral_rebound_log10beta"]] * rb)
   c <- exp(tv[["lc"]])
   delta <- exp(tv[["ldelta"]])
   data.frame(
@@ -239,9 +239,9 @@ n_arm <- 150L # <= 200 per arm
 grid2 <- rxode2::et(seq(0, 60, by = 0.5))
 
 cohort <- dplyr::bind_rows(
-  as.data.frame(rxode2::rxSolve(mod, grid2, params = c(REBOUND = 0), nSub = n_arm)) |>
+  as.data.frame(rxode2::rxSolve(mod, grid2, params = c(VIRAL_REBOUND = 0), nSub = n_arm)) |>
     dplyr::mutate(phase = "Acute infection"),
-  as.data.frame(rxode2::rxSolve(mod, grid2, params = c(REBOUND = 1), nSub = n_arm)) |>
+  as.data.frame(rxode2::rxSolve(mod, grid2, params = c(VIRAL_REBOUND = 1), nSub = n_arm)) |>
     dplyr::mutate(phase = "Viral rebound")
 )
 
@@ -320,11 +320,8 @@ stopifnot(
   with `(t >= tstart)` so exponential growth begins at the onset time, matching
   the paper's interpretation of `tstart` as the onset of exponential viral
   growth. Before `tstart` the system is held at its pre-growth seed.
-- **`REBOUND` covariate.** The acute-vs-rebound infection stage is documented as
-  a paper-specific covariate rather than added to the canonical covariate
-  register: it indexes the infection epoch within the same animal, not a
-  subject-level demographic. `checkModelConventions()` emits an advisory warning
-  for it.
+- **`VIRAL_REBOUND` covariate.** The acute-vs-rebound infection stage indexes the
+  infection epoch within the same animal, not a subject-level demographic.
 - **No PKNCA.** This is a mechanistic within-host viral-dynamics model with no
   dose and no absorption-distribution-elimination profile, so NCA is not an
   appropriate validation target. Validation uses the deterministic peak /

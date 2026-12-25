@@ -37,17 +37,17 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
   dosing <- c("ABlood", "Aduodenum_lumen")
 
-  # GIMI (gastrointestinal-motility-inhibition) indicator. The paper
+  # GI_MOTILITY_INHIBITION (gastrointestinal-motility-inhibition) indicator. The paper
   # slows intestinal transit by the factor rAlpha until the colon mean
   # residence time MRTcolon after dosing (Supplementary Text, "Drug effect
   # on gastrointestinal motility"). The deposited event table keys the
-  # window on the dose level, not the route: GIMI = 1 for t < MRTcolon in
-  # every 1, 2.5, 5 and 10 mg arm, intravenous and oral alike, and GIMI = 0
+  # window on the dose level, not the route: the indicator is 1 for t < MRTcolon in
+  # every 1, 2.5, 5 and 10 mg arm, intravenous and oral alike, and 0
   # throughout the 0.5 mg arm. It is a time-varying structural switch
-  # rather than a fitted covariate effect, and is not in the canonical
-  # covariate register; see the vignette Assumptions and deviations section.
+  # rather than a fitted covariate effect; see the vignette Assumptions and
+  # deviations section.
   covariateData <- list(
-    GIMI = list(
+    GI_MOTILITY_INHIBITION = list(
       description = paste(
         "1 = within the post-dose colon mean-residence-time window, where",
         "linagliptin inhibits gastrointestinal motility and every intestinal",
@@ -57,12 +57,11 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
       type = "categorical",
       reference_category = 0,
       notes = paste(
-        "Time-varying per record. Set GIMI = 1 for records with time <",
+        "Time-varying per record. Set GI_MOTILITY_INHIBITION = 1 for records with time <",
         "MRTcolon, which depends on the dose level (2.00, 5.23, 10.6 and",
         "18.4 h for 1, 2.5, 5 and 10 mg) and applies to intravenous and oral",
-        "arms alike; GIMI = 0 after MRTcolon and throughout a 0.5 mg dose,",
-        "for which the authors define no window. Paper-specific motility",
-        "switch, not a canonical register name."
+        "arms alike; GI_MOTILITY_INHIBITION = 0 after MRTcolon and throughout a 0.5 mg dose,",
+        "for which the authors define no window."
       ),
       source_name = "GIMI"
     )
@@ -818,9 +817,9 @@ Nakamura_2024_linagliptin_human_pbpk <- function() {
     Kprem_vivo <- exp(lkp_remainder_vivo)
     rGL <- exp(lrgl)
 
-  if (GIMI==0) {
+  if (GI_MOTILITY_INHIBITION==0) {
     Alpha <- 1
-  } else if (GIMI==1) {
+  } else if (GI_MOTILITY_INHIBITION==1) {
     Alpha <- 1*ralpha
   }
   

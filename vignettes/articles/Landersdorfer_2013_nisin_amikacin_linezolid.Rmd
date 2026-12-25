@@ -26,7 +26,7 @@ This paper develops **two mechanism-based pharmacodynamic models** for nisin in 
 * `Landersdorfer_2013_nisin_amikacin` -- six bacterial populations crossing nisin susceptibility (Nis-S, Nis-I, Nis-R) with amikacin susceptibility (Ami-S, Ami-R). Subpopulation synergy: nisin kills the Ami-R populations, amikacin kills the Nis-I/R populations. No mechanistic synergy term was needed.
 * `Landersdorfer_2013_nisin_linezolid` -- three bacterial populations (Nis-S/Lin-S, Nis-I/Lin-S, Nis-R/Lin-I). Linezolid is bacteriostatic via a protein-pool turnover that raises Inh_Rep (replication failure) and slows the state-1 -> state-2 growth-rate transition. No subpopulation synergy with nisin against the Nis-R/Lin-I population.
 
-Both models share the **Bulitta two-state life-cycle growth model** structure: each bacterial population has a state-1 (preparing for replication) and a state-2 (immediately before replication) compartment. State 2 doubles back into state 1 at rate `k21 = 50 /h` (fixed), multiplied by a saturating carrying-capacity factor `REP = 2 * CFUmax / (CFUmax + CFUall)` (Eq 3) that equals 2 when the population is small (full doubling) and 1 when the population approaches `CFUmax` (net stasis). Antibiotic concentrations enter as time-varying covariates `Cnis`, `Cami`, `Clin`; the in-vitro static time-kill experiments held them constant after addition (and re-zeroed `Cnis` at the 1.75-h switch for sequential combinations).
+Both models share the **Bulitta two-state life-cycle growth model** structure: each bacterial population has a state-1 (preparing for replication) and a state-2 (immediately before replication) compartment. State 2 doubles back into state 1 at rate `k21 = 50 /h` (fixed), multiplied by a saturating carrying-capacity factor `REP = 2 * CFUmax / (CFUmax + CFUall)` (Eq 3) that equals 2 when the population is small (full doubling) and 1 when the population approaches `CFUmax` (net stasis). Antibiotic concentrations enter as time-varying covariates `CONC_NISIN_MGL`, `CONC_AMIKACIN_MGL`, `CONC_LINEZOLID_MGL`; the in-vitro static time-kill experiments held them constant after addition (and re-zeroed `CONC_NISIN_MGL` at the 1.75-h switch for sequential combinations).
 
 These are not population-PK models. NCA is not an appropriate validation -- there is no drug pharmacokinetic profile to integrate. The checks below are the mechanistic equivalents: replication-factor / steady-state behaviour, survival fractions from the Methods, growth-control plateau, and replicating the published figure trajectories.
 
@@ -85,7 +85,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | Symbol | Meaning | Units |
 |--------|---------|-------|
 | `bact_<phenotype>1`, `bact_<phenotype>2` | bacterial states | CFU/mL |
-| `Cnis`, `Cami`, `Clin` | antibiotic concentrations (covariates) | mg/L |
+| `CONC_NISIN_MGL`, `CONC_AMIKACIN_MGL`, `CONC_LINEZOLID_MGL` | antibiotic concentrations (covariates) | mg/L |
 | `k21`, `k12_*`, `k_prot`, `kmax_*`, `kill_*` | rate constants | 1/h |
 | `k2s`, `k2i`, `k2r` | second-order nisin killing | L/(mg*h) |
 | `kc50`, `ic50_prot`, `ic50_k12` | half-effect concentrations | mg/L |
@@ -116,12 +116,12 @@ Without antibiotic, the population should grow from the inoculum (10^7.89 ~= 7.7
 times <- seq(0, 48, by = 0.5)
 ev_na <- et(time = times) |>
   as.data.frame() |>
-  mutate(Cnis = 0, Cami = 0)
+  mutate(CONC_NISIN_MGL = 0, CONC_AMIKACIN_MGL = 0)
 gc_na <- rxode2::rxSolve(mod_na, ev_na, returnType = "data.frame", maxsteps = 1e5)
 
 ev_nl <- et(time = times) |>
   as.data.frame() |>
-  mutate(Cnis = 0, Clin = 0)
+  mutate(CONC_NISIN_MGL = 0, CONC_LINEZOLID_MGL = 0)
 gc_nl <- rxode2::rxSolve(mod_nl, ev_nl, returnType = "data.frame", maxsteps = 1e5)
 
 cat(sprintf("nisin+amikacin: log_cfu(0) = %.3f log10 CFU/mL (Table 1: 7.89); log_cfu(48) = %.3f (target ~= log10CFUmax = 9.23)\n",
@@ -174,10 +174,10 @@ The Nis-S survival is essentially zero at both 8 and 32 mg/L, the Nis-I survivor
 Figure 5 of Landersdorfer 2013 reports viable count profiles for nisin monotherapy (A), amikacin monotherapy (B), and selected simultaneous nisin + amikacin combinations (E). Below we reproduce one curve from each panel using the packaged `Landersdorfer_2013_nisin_amikacin` model.
 
 ```{r fig5-sim}
-sim_static_na <- function(Cnis, Cami, label, dt = 0.25, tend = 48) {
+sim_static_na <- function(CONC_NISIN_MGL, CONC_AMIKACIN_MGL, label, dt = 0.25, tend = 48) {
   ev <- et(time = seq(0, tend, by = dt)) |>
     as.data.frame() |>
-    mutate(Cnis = Cnis, Cami = Cami)
+    mutate(CONC_NISIN_MGL = CONC_NISIN_MGL, CONC_AMIKACIN_MGL = CONC_AMIKACIN_MGL)
   rxode2::rxSolve(mod_na, ev, returnType = "data.frame", maxsteps = 1e5) |>
     as.data.frame() |>
     mutate(regimen = label)
@@ -209,7 +209,7 @@ ggplot(sims_na, aes(time, log_cfu, colour = regimen)) +
 
 # Sequential nisin pretreatment followed by amikacin
 
-The paper's central experimental strategy: 1.5-h pretreatment with 8 or 32 mg/L nisin completely kills the Nis-S populations while leaving Nis-I and Nis-R surviving, then nisin is removed (~1.75 h) and the bacteria are resuspended in fresh broth containing amikacin. We implement the removal by stepping `Cnis` from its pretreatment value to 0 at 1.75 h via a time-varying covariate.
+The paper's central experimental strategy: 1.5-h pretreatment with 8 or 32 mg/L nisin completely kills the Nis-S populations while leaving Nis-I and Nis-R surviving, then nisin is removed (~1.75 h) and the bacteria are resuspended in fresh broth containing amikacin. We implement the removal by stepping `CONC_NISIN_MGL` from its pretreatment value to 0 at 1.75 h via a time-varying covariate.
 
 ```{r fig5c-sim}
 sim_seq_na <- function(Cnis_pre, Cami_post, label, dt = 0.25, tend = 48) {
@@ -217,8 +217,8 @@ sim_seq_na <- function(Cnis_pre, Cami_post, label, dt = 0.25, tend = 48) {
   ev <- et(time = times) |>
     as.data.frame() |>
     mutate(
-      Cnis = ifelse(time < 1.75, Cnis_pre, 0),
-      Cami = ifelse(time < 1.75, 0,        Cami_post)
+      CONC_NISIN_MGL = ifelse(time < 1.75, Cnis_pre, 0),
+      CONC_AMIKACIN_MGL = ifelse(time < 1.75, 0,        Cami_post)
     )
   rxode2::rxSolve(mod_na, ev, returnType = "data.frame", maxsteps = 1e5) |>
     as.data.frame() |>
@@ -245,10 +245,10 @@ ggplot(seq_na, aes(time, log_cfu, colour = regimen)) +
 Figure 6 of Landersdorfer 2013 shows nisin monotherapy (A; the nisin parameters were re-estimated against this dataset and differ from the values used in the nisin + amikacin column), linezolid monotherapy (B), and selected simultaneous combinations (D, E).
 
 ```{r fig6-sim}
-sim_static_nl <- function(Cnis, Clin, label, dt = 0.25, tend = 48) {
+sim_static_nl <- function(CONC_NISIN_MGL, CONC_LINEZOLID_MGL, label, dt = 0.25, tend = 48) {
   ev <- et(time = seq(0, tend, by = dt)) |>
     as.data.frame() |>
-    mutate(Cnis = Cnis, Clin = Clin)
+    mutate(CONC_NISIN_MGL = CONC_NISIN_MGL, CONC_LINEZOLID_MGL = CONC_LINEZOLID_MGL)
   rxode2::rxSolve(mod_nl, ev, returnType = "data.frame", maxsteps = 1e5) |>
     as.data.frame() |>
     mutate(regimen = label)
@@ -305,7 +305,7 @@ cat(sprintf("Nisin + linezolid: end-of-run CFUall = %.3g, log10 = %.3f (target l
 * **S-ADAPT vs NONMEM.** Both estimation methods are reported in Table 1; the S-ADAPT estimates are used in both files (the paper's narrative discussion and abstract quote S-ADAPT values). The nisin second-order killing constants `k2S`, `k2I`, `k2R` differ between the two models because the two analyses (nisin + amikacin and nisin + linezolid) were performed independently; they share the same drug but are not re-estimated against a combined dataset.
 * **Between-curve variability omitted.** The S-ADAPT analysis included biological between-curve variability fixed to CV = 15% (linear-scale parameters), CV = 10% (Hill coefficient), and variance = 0.25 (log10-scale parameters) per Table 1 footnotes b-c. These are *fixed* variability values used during the curve fit rather than estimated random-effects standard errors; the packaged models omit them and are intended for typical-value simulation only.
 * **REP formulation.** Eq 3 of the paper reports `REP = 2 * (1 - CFUall / (CFUmax + CFUall)) = 2 * CFUmax / (CFUmax + CFUall)`, a saturating (not linear) form. This is the form implemented in `model()`. At `CFUall = 0`: `REP = 2` (full doubling); at `CFUall = CFUmax`: `REP = 1` (net stasis); the stationary plateau is therefore at `CFUmax` (contrast with the linear `2 * (1 - CFUall / CFUmax)` form that some related Bulitta-lab papers use and that plateaus at `0.5 * CFUmax`).
-* **Inh_k12 reading of Eq 5.** Eq 5 of the paper writes the linezolid-affected state-1 growth term as `k12 * Inh_k12 + k2 * Cnis`, with `Inh_k12 = Imax_k12 * Clin^Hill / (Clin^Hill + IC50_k12^Hill)` and `Imax_k12 = 0.858` per Table 1. Taking `Inh_k12` at face value as the *inhibition magnitude* (0 at baseline, 0.858 at saturation) and using it directly as a multiplier would give zero growth at baseline (`Clin = 0`), which is the opposite of the intended behaviour. By parallel with Eq 5's `(1 - Inh_Rep)` factor on the replication term, the implementation uses `k12 * (1 - Inh_k12)` for the effective growth rate -- equivalent to interpreting `Inh_k12` either as written (with the implicit `(1 - ...)` complement) or as the residual fraction. Without the supplement, no value-changing alternative interpretation is available; the chosen reading is the physically consistent one.
-* **Sequential dosing implementation.** The paper's experimental removal of nisin at ~1.75 h (centrifugation and resuspension) is implemented in this vignette as a step-change in the time-varying covariate `Cnis` from the pretreatment concentration to 0 at the switch. The simultaneous combinations are constant covariates throughout. Both implementations match the experimental design exactly.
+* **Inh_k12 reading of Eq 5.** Eq 5 of the paper writes the linezolid-affected state-1 growth term as `k12 * Inh_k12 + k2 * Cnis`, with `Inh_k12 = Imax_k12 * Clin^Hill / (Clin^Hill + IC50_k12^Hill)` and `Imax_k12 = 0.858` per Table 1. Taking `Inh_k12` at face value as the *inhibition magnitude* (0 at baseline, 0.858 at saturation) and using it directly as a multiplier would give zero growth at baseline (`CONC_LINEZOLID_MGL = 0`), which is the opposite of the intended behaviour. By parallel with Eq 5's `(1 - Inh_Rep)` factor on the replication term, the implementation uses `k12 * (1 - Inh_k12)` for the effective growth rate -- equivalent to interpreting `Inh_k12` either as written (with the implicit `(1 - ...)` complement) or as the residual fraction. Without the supplement, no value-changing alternative interpretation is available; the chosen reading is the physically consistent one.
+* **Sequential dosing implementation.** The paper's experimental removal of nisin at ~1.75 h (centrifugation and resuspension) is implemented in this vignette as a step-change in the time-varying covariate `CONC_NISIN_MGL` from the pretreatment concentration to 0 at the switch. The simultaneous combinations are constant covariates throughout. Both implementations match the experimental design exactly.
 * **Below limit of counting.** Displayed counts are floored at 1 CFU/mL (i.e. 0 log10) via `log_cfu = log10(CFUall + 1)`, matching the experimental limit of counting (paper Figs 5-6: zero colonies plotted as 0 log10 CFU/mL).
-* **Convention deviations** (`checkModelConventions()` info-only, no errors or warnings). The bacterial-state compartments (`bact_susceptible_susceptible1` and the eleven other phenotype-crossed states) are matched by the `bacterialSubpopRegex` pattern; the antibiotic-concentration covariates (`Cnis`, `Cami`, `Clin`) are declared via the `depends` field (in-vitro experimental inputs, not human pop-PK covariates); the `prot_pool` compartment (linezolid model only) is declared via `paper_specific_compartments`; the single observation `log_cfu` carries log10 viable count and the dosing/concentration units in `units` are both `mg/L` because the antibiotic input is a fixed broth concentration in the in-vitro static time-kill system.
+* **Convention deviations** (`checkModelConventions()` info-only, no errors or warnings). The bacterial-state compartments (`bact_susceptible_susceptible1` and the eleven other phenotype-crossed states) are matched by the `bacterialSubpopRegex` pattern; the antibiotic-concentration covariates (`CONC_NISIN_MGL`, `CONC_AMIKACIN_MGL`, `CONC_LINEZOLID_MGL`) are declared via the `depends` field (in-vitro experimental inputs, not human pop-PK covariates); the `prot_pool` compartment (linezolid model only) is declared via `paper_specific_compartments`; the single observation `log_cfu` carries log10 viable count and the dosing/concentration units in `units` are both `mg/L` because the antibiotic input is a fixed broth concentration in the in-vitro static time-kill system.

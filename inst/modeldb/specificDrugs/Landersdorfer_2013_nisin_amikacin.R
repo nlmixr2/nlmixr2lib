@@ -21,7 +21,7 @@ Landersdorfer_2013_nisin_amikacin <- function() {
   # broth concentrations in the static time-kill (and sequential
   # combination) experiments. They are supplied as time-varying
   # covariates from the event data, not estimated PK profiles.
-  depends <- c("Cnis", "Cami")
+  depends <- c("CONC_NISIN_MGL", "CONC_AMIKACIN_MGL")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -103,7 +103,7 @@ Landersdorfer_2013_nisin_amikacin <- function() {
   )
 
   covariateData <- list(
-    Cnis = list(
+    CONC_NISIN_MGL = list(
       description = "Nisin concentration in the broth medium",
       units = "mg/L",
       type = "continuous",
@@ -111,7 +111,7 @@ Landersdorfer_2013_nisin_amikacin <- function() {
       notes = "Time-varying covariate supplied externally. Static time-kill: held at a constant assay concentration after addition (4, 8, 32, or 128 mg/L for monotherapy; 8, 16, or 32 mg/L for simultaneous combinations). Sequential combinations: held at 8 or 32 mg/L for 1.5 h pretreatment, then set to 0 at ~1.75 h when bacteria were resuspended in nisin-free broth. In-vitro experimental input -- not in inst/references/covariate-columns.md (the canonical register is for human pop-PK covariates and does not apply to this in-vitro PD model).",
       source_name = "Nisin concentration (paper Methods, Combinations and Time-kill experiments)"
     ),
-    Cami = list(
+    CONC_AMIKACIN_MGL = list(
       description = "Amikacin concentration in the broth medium",
       units = "mg/L",
       type = "continuous",
@@ -268,7 +268,7 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     REP    <- 2 * cfumax / (cfumax + CFUall)
 
     # 5. Amikacin saturating killing factor (shared across populations).
-    cami_h <- Cami^hill
+    cami_h <- CONC_AMIKACIN_MGL^hill
     Fami   <- cami_h / (cami_h + kc50^hill)
 
     # 6. Per-population per-state killing rates (1/h).
@@ -277,12 +277,12 @@ Landersdorfer_2013_nisin_amikacin <- function() {
     #    killing rate applies to state 1 and state 2 of each
     #    population (Eq 4 for state 2 includes the same killing term
     #    as Eq 2 for state 1).
-    kill_ss <- k2s * Cnis + kmax_s * Fami
-    kill_is <- k2i * Cnis + kmax_s * Fami
-    kill_rs <- k2r * Cnis + kmax_s * Fami
-    kill_sr <- k2s * Cnis + kmax_r * Fami
-    kill_ir <- k2i * Cnis + kmax_r * Fami
-    kill_rr <- k2r * Cnis + kmax_r * Fami
+    kill_ss <- k2s * CONC_NISIN_MGL + kmax_s * Fami
+    kill_is <- k2i * CONC_NISIN_MGL + kmax_s * Fami
+    kill_rs <- k2r * CONC_NISIN_MGL + kmax_s * Fami
+    kill_sr <- k2s * CONC_NISIN_MGL + kmax_r * Fami
+    kill_ir <- k2i * CONC_NISIN_MGL + kmax_r * Fami
+    kill_rr <- k2r * CONC_NISIN_MGL + kmax_r * Fami
 
     # 7. Two-state life-cycle ODEs per population (Eqs 2 and 4 for SS;
     #    the analogous equations for the other 5 populations follow

@@ -63,10 +63,10 @@ Mainou_2026_shiv_rebound_qsp <- function() {
   # biological matrix. verified = TRUE -- checked against Mainou 2026
   # Methods 'The Model' and Table 1.
   paper_specific_parameters <- c(
+    "e_viral_rebound_log10beta",
+    "e_viral_rebound_log10pt0",
     "log10pt0",
-    "ltstart",
-    "rebound_log10beta",
-    "rebound_log10pt0"
+    "ltstart"
   )
 
   compartmentData <- list(
@@ -90,14 +90,11 @@ Mainou_2026_shiv_rebound_qsp <- function() {
     )
   )
 
-  # REBOUND is an infection-phase (epoch) indicator specific to this
-  # within-host acute-vs-rebound comparison design, not a reusable
-  # subject-level demographic covariate, so it is documented here as a
-  # paper-specific covariate rather than added to the canonical register
-  # (the same treatment Pires de Mello 2018 gives its in-vitro driver
-  # covariate). checkModelConventions() emits an advisory warning for it.
+  # VIRAL_REBOUND is an infection-phase (epoch) indicator of this
+  # within-host acute-vs-rebound comparison design, not a subject-level
+  # demographic covariate.
   covariateData <- list(
-    REBOUND = list(
+    VIRAL_REBOUND = list(
       description = paste(
         "Infection-stage indicator. 1 = post-ATI viral rebound phase;",
         "0 = acute (pre-ART) infection phase. In Mainou 2026 the stage of",
@@ -109,8 +106,7 @@ Mainou_2026_shiv_rebound_qsp <- function() {
       type = "binary",
       reference_category = "0 (acute infection phase)",
       notes = paste(
-        "Paper-specific covariate, not in inst/references/covariate-columns.md:",
-        "it indexes the infection epoch (acute vs post-treatment-interruption",
+        "Indexes the infection epoch (acute vs post-treatment-interruption",
         "rebound) within the same animal, not a subject-level demographic.",
         "Rebound decreases log10(pT0) by 2.107 and increases log10(beta) by",
         "1.185 (Supplementary Table S7, model 111AC1)."
@@ -158,7 +154,7 @@ Mainou_2026_shiv_rebound_qsp <- function() {
 
     log10pt0 <- 6.416
     label("log10 of the composite viral production rate x initial target-cell number pT0 (copies/mL/day)") # Table S7 model 111AC1: log10pT0_pop = 6.416
-    rebound_log10pt0 <- -2.107
+    e_viral_rebound_log10pt0 <- -2.107
     label("Additive rebound effect on log10 pT0 (unitless)") # Table S7 model 111AC1: rebound modifier on log10pT0 = -2.107
 
     lc <- fixed(log(3))
@@ -166,7 +162,7 @@ Mainou_2026_shiv_rebound_qsp <- function() {
 
     log10beta <- -4.946
     label("log10 of the mass-action infectivity beta (mL/day)") # Table S7 model 111AC1: log10beta_pop = -4.946
-    rebound_log10beta <- 1.185
+    e_viral_rebound_log10beta <- 1.185
     label("Additive rebound effect on log10 beta (unitless)") # Table S7 model 111AC1: rebound modifier on log10beta = 1.185
 
     ltstart <- log(3.114)
@@ -200,9 +196,9 @@ Mainou_2026_shiv_rebound_qsp <- function() {
     # Back-transform. log10(pT0) and log10(beta) carry the additive rebound
     # covariate effect; delta, c and tstart are log-normal.
     delta <- exp(ldelta + etaldelta)
-    pt0 <- 10^(log10pt0 + rebound_log10pt0 * REBOUND + etalog10pt0)
+    pt0 <- 10^(log10pt0 + e_viral_rebound_log10pt0 * VIRAL_REBOUND + etalog10pt0)
     c <- exp(lc + etalc)
-    beta <- 10^(log10beta + rebound_log10beta * REBOUND + etalog10beta)
+    beta <- 10^(log10beta + e_viral_rebound_log10beta * VIRAL_REBOUND + etalog10beta)
     tstart <- exp(ltstart + etaltstart)
     d_target <- exp(ld_target)
 

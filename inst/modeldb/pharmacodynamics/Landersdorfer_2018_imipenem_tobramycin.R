@@ -21,7 +21,7 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
   # in `depends` marks them as model inputs so the canonical-covariate
   # register check does not apply (they are documented in covariateData
   # below for provenance).
-  depends <- c("Cipm", "Ctob")
+  depends <- c("CONC_IMIPENEM_MGL", "CONC_TOBRAMYCIN_MGL")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -67,7 +67,7 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
   )
 
   covariateData <- list(
-    Cipm = list(
+    CONC_IMIPENEM_MGL = list(
       description = "Unbound imipenem concentration in the hollow-fiber growth medium",
       units = "mg/L",
       type = "continuous",
@@ -75,7 +75,7 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
       notes = "Time-varying covariate supplied externally; the HFIM experiment used continuous infusion targeting the 5th-percentile (7.6 mg/L), median (13.4 mg/L), and 95th-percentile (23.3 mg/L) unbound concentrations expected from imipenem 4 g/day continuous infusion in critically ill patients. In-vitro experimental input -- not in inst/references/covariate-columns.md (the canonical register is for human pop-PK covariates and does not apply to this in-vitro PD model).",
       source_name = "Imipenem concentration (paper Methods and Fig. 1 legend)"
     ),
-    Ctob = list(
+    CONC_TOBRAMYCIN_MGL = list(
       description = "Unbound tobramycin concentration in the hollow-fiber growth medium",
       units = "mg/L",
       type = "continuous",
@@ -241,14 +241,14 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # absence of and 1.60 mg/L in the presence of at least 1.15
     # mg/L tobramycin". Discrete switch at tob_cut.
     kc50_ir_ipm_eff <- kc50_ir_ipm_mono
-    if (Ctob >= tob_cut) kc50_ir_ipm_eff <- kc50_ir_ipm_combo
+    if (CONC_TOBRAMYCIN_MGL >= tob_cut) kc50_ir_ipm_eff <- kc50_ir_ipm_combo
 
     # =============================================================
     # Per-subpopulation killing rates (1/h)
     # =============================================================
     # Imipenem: sigmoidal Hill (Emax fixed at Kmax,IPM, shared
     # across subpopulations per Table 1).
-    ipm_hp <- Cipm ^ hill_ipm
+    ipm_hp <- CONC_IMIPENEM_MGL ^ hill_ipm
     kill_ss_ipm <- kmax_ipm * ipm_hp / (kc50_ss_ipm ^ hill_ipm + ipm_hp)
     kill_ri_ipm <- kmax_ipm * ipm_hp / (kc50_ri_ipm ^ hill_ipm + ipm_hp)
     kill_ir_ipm <- kmax_ipm * ipm_hp / (kc50_ir_ipm_eff ^ hill_ipm + ipm_hp)
@@ -256,9 +256,9 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
     # Tobramycin: Emax (Hill = 1; no Hill exponent is tabulated).
     # Kmax for population 3 (IR) is held equal to population 1 (SS)
     # per Table 1 footnote (e).
-    kill_ss_tob <- kmax_tob_ss * Ctob / (kc50_ss_tob + Ctob)
-    kill_ri_tob <- kmax_tob_ri * Ctob / (kc50_ri_tob + Ctob)
-    kill_ir_tob <- kmax_tob_ss * Ctob / (kc50_ir_tob + Ctob)
+    kill_ss_tob <- kmax_tob_ss * CONC_TOBRAMYCIN_MGL / (kc50_ss_tob + CONC_TOBRAMYCIN_MGL)
+    kill_ri_tob <- kmax_tob_ri * CONC_TOBRAMYCIN_MGL / (kc50_ri_tob + CONC_TOBRAMYCIN_MGL)
+    kill_ir_tob <- kmax_tob_ss * CONC_TOBRAMYCIN_MGL / (kc50_ir_tob + CONC_TOBRAMYCIN_MGL)
 
     # Total per-state killing rate per subpopulation (additive).
     kill_ss <- kill_ss_ipm + kill_ss_tob

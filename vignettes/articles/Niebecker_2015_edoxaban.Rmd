@@ -111,7 +111,7 @@ cohort <- tibble(
   WT    = pmin(pmax(rlnorm(n_sub, log(wt_med),   wt_cv),   50), 120),
   CRCL  = pmin(pmax(rlnorm(n_sub, log(crcl_med), crcl_cv), 30), 200),
   RACE_ASIAN   = as.integer(runif(n_sub) < 0.201),
-  PGP_INH      = 0L,        # non-dose-reduced 60 mg cohort has no P-gp inhibitor coadministration
+  CONMED_PGP_INH      = 0L,        # non-dose-reduced 60 mg cohort has no P-gp inhibitor coadministration
   STUDY_HOKVTE = 1L,        # Hokusai-VTE phase 3 patient cohort
   FED          = 0L,        # overnight-fast (matches all Hokusai-VTE PK observations)
   treatment    = "60 mg QD (Hokusai-VTE)"

@@ -47,7 +47,7 @@ Esmaeili_2022_rivaroxaban <- function() {
       ),
       source_name = "CLCr"
     ),
-    SCORE_CTP = list(
+    SCORE_CHILD_PUGH = list(
       description = "Child-Turcotte-Pugh (CTP) numeric hepatic-function score (5-15 points)",
       units = "(score)",
       type = "continuous",
@@ -178,7 +178,7 @@ Esmaeili_2022_rivaroxaban <- function() {
     #   (CL/F)_i = 3.7 * (CLCr_i / 62.3)^0.89 * (CTP_i / 5.7)^(-1.76) * exp(eta_CL)
     # =====================================================================
     e_crcl_cl      <-  0.89; label("Power exponent of MDRD creatinine clearance on CL/F (unitless)") # Table 2 & Equation 3 (p. 1287-1288): beta_1 = 0.89 (RSE 31%, Wald p = 0.0013; bootstrap 0.98, 90% CI 0.38-1.55)
-    e_score_ctp_cl <- -1.76; label("Power exponent of Child-Turcotte-Pugh score on CL/F (unitless)") # Table 2 & Equation 3 (p. 1287-1288): beta_2 = -1.76 (RSE 32%, Wald p = 0.0018; bootstrap -1.78, 90% CI -2.95 to -0.87)
+    e_score_child_pugh_cl <- -1.76; label("Power exponent of Child-Turcotte-Pugh score on CL/F (unitless)") # Table 2 & Equation 3 (p. 1287-1288): beta_2 = -1.76 (RSE 32%, Wald p = 0.0018; bootstrap -1.78, 90% CI -2.95 to -0.87)
 
     # =====================================================================
     # PK inter-individual variability (Table 2, p. 1287; log-normal, Eq. 1).
@@ -249,7 +249,7 @@ Esmaeili_2022_rivaroxaban <- function() {
     # 1. Individual PK parameters (Equation 3, p. 1288)
     ka <- exp(lka)
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + etalcl) * (CRCL / 62.3)^e_crcl_cl * (SCORE_CTP / 5.7)^e_score_ctp_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 62.3)^e_crcl_cl * (SCORE_CHILD_PUGH / 5.7)^e_score_child_pugh_cl
 
     # 2. Micro-constant
     kel <- cl / vc

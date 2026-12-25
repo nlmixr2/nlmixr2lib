@@ -167,7 +167,7 @@ events <- expand.grid(
     id   = cab_level,
     CAB  = cab_grid[cab_level],
     STR  = 202L,
-    BASE = base_log,
+    INOC_LNCFU = base_log,
     evid = 0L,
     amt  = 0,
     fold_mic = CAB / mic202,
@@ -199,7 +199,7 @@ sim_typical <- rxode2::rxSolve(
     dplyr::rename(CONMED_CAB_CC = CAB, CONMED_STR_CC = STR) |>
     dplyr::select(id, time, evid, amt, dplyr::everything()),
   keep   = c("CONMED_CAB_CC", "CONMED_STR_CC",
-             "BASE", "fold_mic", "treatment")
+             "INOC_LNCFU", "fold_mic", "treatment")
 ) |>
   as.data.frame() |>
   dplyr::rename(CAB = CONMED_CAB_CC, STR = CONMED_STR_CC)
@@ -274,7 +274,7 @@ the Hill-Emax term saturates at `emax`.
 ```{r sanity-emax}
 ev_high <- data.frame(
   id = c(1L, 2L), time = rep(24, 2), evid = 0L, amt = 0,
-  CONMED_STR_CC = 202L, BASE = base_log,
+  CONMED_STR_CC = 202L, INOC_LNCFU = base_log,
   CONMED_CAB_CC = c(8 * mic202, 100 * mic202)
 )
 sim_high <- rxode2::rxSolve(mod_typical, events = ev_high) |> as.data.frame()
@@ -442,15 +442,10 @@ check used above instead.
   `checkModelConventions()` flags this -- it is the documented
   exemption that applies.
 
-- **Covariates `STR`, `CAB`, `BASE` are in vitro experimental
+- **Covariates `STR`, `CAB`, `INOC_LNCFU` are in vitro experimental
   design columns, not population-PK covariates.** They are
-  documented in the model file's `covariateData` entries (with
-  `source_name` matching the dataset column name) but are not
-  proposed for the canonical
-  `inst/references/covariate-columns.md` register: the register's
-  remit is reusable cross-model human-PK covariates, and these
-  three columns are tube-specific experimental-design parameters
-  for a single in vitro publication.
+  documented in the model file's `covariateData` entries, with
+  `source_name` matching the dataset column name.
 
 - **Units field deliberately mixes mg/L (drug) and log CFU/mL
   (observation).** The `units` list reports `dosing = "mg/L"` and
