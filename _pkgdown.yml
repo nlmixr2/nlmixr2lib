@@ -5392,6 +5392,10 @@ navbar:
         href: articles/Granda_2024_kidney_pbpk.html
       - text: "LY2510924 (Bihorel 2017)"
         href: articles/Bihorel_2017_LY2510924.html
+      - text: "LY3015014 cyno (Hansen 2017)"
+        href: articles/Hansen_2017_LY3015014.html
+      - text: "LY3015014 mouse (Hansen 2017)"
+        href: articles/Hansen_2017_LY3015014.html
       - text: "Lacosamide (Jang 2025)"
         href: articles/Jang_2025_lacosamide.html
       - text: "Lacosamide (Li 2025)"
@@ -12639,6 +12643,7 @@ articles:
   - articles/Hanke_2026_iclepertin
   - articles/Hanley_2017_bortezomib
   - articles/Hanley_2024_brigatinib
+  - articles/Hansen_2017_LY3015014
   - articles/Hansson_2013_sunitinib_dbp
   - articles/Hansson_2013_sunitinib_hfs
   - articles/Hansson_2013_sunitinib_myelosuppression
