@@ -9926,6 +9926,10 @@ navbar:
         href: articles/Jonsson_2016_tanezumab.html
       - text: "Taniborbactam (Fouad 2025)"
         href: articles/Fouad_2025_cefepime_taniborbactam_crrt.html
+      - text: "Tanimilast QTcF (Jolling 2019)"
+        href: articles/Jolling_2019_tanimilast_QTc.html
+      - text: "Tanimilast dQTcF (Jolling 2019)"
+        href: articles/Jolling_2019_tanimilast_QTc.html
       - text: "Tapentadol (Watson 2019)"
         href: articles/Watson_2019_tapentadol.html
       - text: "Tapentadol allometryEstimated (Khalil 2020)"
@@ -12926,6 +12930,7 @@ articles:
   - articles/Johnson_2025_osimertinib
   - articles/Johnston_2019_empagliflozin
   - articles/Johnston_2021_empagliflozin
+  - articles/Jolling_2019_tanimilast_QTc
   - articles/Jonckheere_2019_cefepime
   - articles/Jones_2011_PF04878691_HCV
   - articles/Jones_2013_perfusionLimited_pbpk

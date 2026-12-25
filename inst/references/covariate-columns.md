@@ -9003,6 +9003,17 @@ Centred-log-ratio (CLR) transformed relative abundance of one bacterial species 
 - **Example models:** `Fostvedt_2021_glasdegib_QTcF.R`, `Fostvedt_2021_glasdegib_QTcS.R` (PD-only linear mixed-effects E-R model for QTcF / QTcS prolongation in patients with cancer; CP_GLASDEGIB_NGML is the observed or simulated plasma concentration supplied per event row), `Masters_2021_glasdegib_QTcF.R` (prespecified Garnett LME model of DeltaQTcF in the healthy-volunteer thorough QT study B1371023; the slope enters directly in ms per ng/mL, `(beta1 + eta1) * CP_GLASDEGIB_NGML`, with 0 on placebo records).
 - **Notes:** Specific scope; glasdegib-specific. The drug-specific naming follows the established `CP_<drug>_<units>` precedent (`CP_OXY_NGML`, `CP_FBX_NGML`, `CP_LSN_NGML`, `CP_MORPH_NGML`, `CP_RIF_UM`, `CP_REM_NGML`). Fostvedt 2021 fit the PD model directly to observed plasma concentrations because no structural population PK model is published in the source paper -- the geometric-mean Cmax values used for the parametric-bootstrap QTcF predictions (Fostvedt 2021 Section 3.4; cited to reference [15] of the paper) come from a separate Pfizer phase 2 study in patients with hematologic malignancies, not from a parameterised popPK model included in this paper. Users wishing to drive the PD model from a simulated PK source must supply their own concentration trajectory; no glasdegib popPK model exists in the nlmixr2lib registry.
 
+### CP_TANIMILAST_NGML (**canonical for instantaneous tanimilast plasma concentration as a time-varying PD driver**)
+- **Description:** Instantaneous total plasma concentration of tanimilast (CHF6001; inhaled phosphodiesterase-4 inhibitor) supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in PD-only concentration-QTc models that take tanimilast exposure as an external input.
+- **Units:** ng/mL
+- **Type:** continuous
+- **Scope:** specific
+- **Reference category:** n/a -- enters as a linear-slope term (`slope * CP_TANIMILAST_NGML`, slope in ms per ng/mL). Set to 0 on placebo records. Reference values observed: highest observed 12.77 ng/mL; geometric-mean Cmax at day 14 of 2.4 mg twice daily about 5.7 ng/mL (Jolling 2019 Results).
+- **Source aliases:**
+  - `CONC` (Jolling 2019 Code S1 / Code S2 `$INPUT` column; values in pg/mL, so divide by 1000 before supplying this column; the published slopes in `10^-3 ms/pg/mL` then carry over to ms per ng/mL with unchanged digits).
+- **Example models:** `Jolling_2019_tanimilast_dQTcF.R` (prespecified Garnett LME model of DeltaQTcF, `(slope + etaslope) * CP_TANIMILAST_NGML`), `Jolling_2019_tanimilast_QTcF.R` (three-harmonic cosine baseline plus `slope * CP_TANIMILAST_NGML`).
+- **Notes:** Specific scope; tanimilast-specific. The drug-specific naming follows the established `CP_<drug>_<units>` precedent (`CP_GLASDEGIB_NGML`, `CP_ORISMILAST_NGML`, `CP_RIF_UM`), as the `CP_MGL` entry prescribes for a new drug. Observed (not model-predicted) concentrations from the PK sample drawn just after each triplicate ECG were used in the founding analysis. No tanimilast popPK model is in the nlmixr2lib registry, so users must supply their own concentration trajectory.
+
 ### CP_ORISMILAST_NGML (**canonical for instantaneous orismilast plasma concentration as a time-varying PD driver**)
 - **Description:** Instantaneous plasma concentration of orismilast (UNION Therapeutics oral selective phosphodiesterase 4B/4D inhibitor) supplied directly as a time-varying covariate column rather than computed from a coupled PK model. Used in PD-only exposure-response models that take orismilast exposure as an external input to a concentration-effect equation (e.g., sigmoidal Imax inhibition of whole-blood IL-13 production).
 - **Units:** ng/mL
@@ -29024,7 +29035,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Reference category:** n/a -- may enter continuously, or (as in the founding model) be decomposed inside `model` into a set of mutually exclusive nominal-timepoint class effects when the source paper estimates a separate intercept shift at each scheduled sampling time.
 - **Source aliases:**
   - `nominal time after dose` / `Time_j` (Mukker 2026 Equation 1 and Table 2; the C-QTc analysis dataset carried the nominal post-dose hour of each triplicate-ECG timepoint, with levels 0, 1, 2 and 3 h).
-- **Example models:** `Mukker_2026_tuvusertib_QTcF.R`, `Mukker_2026_tuvusertib_HR.R` (the four Garnett-model nominal-timepoint intercept shifts are selected by binning `T_LASTDOSE` to its nearest scheduled level inside `model()`: `i0 <- (T_LASTDOSE < 0.5)`, `i1 <- (T_LASTDOSE >= 0.5) * (T_LASTDOSE < 1.5)`, and so on).
+- **Example models:** `Mukker_2026_tuvusertib_QTcF.R`, `Mukker_2026_tuvusertib_HR.R` (the four Garnett-model nominal-timepoint intercept shifts are selected by binning `T_LASTDOSE` to its nearest scheduled level inside `model()`: `i0 <- (T_LASTDOSE < 0.5)`, `i1 <- (T_LASTDOSE >= 0.5) * (T_LASTDOSE < 1.5)`, and so on). `Jolling_2019_tanimilast_QTcF.R` (continuous use: the clock of a three-harmonic cosine baseline, carrying the ACTUAL elapsed time since the last dose, the `TSLD` column of the source data; Code S2 names it `TIME`).
 - **Notes:** General scope because time since the most recent dose is a paper-independent quantity. Carried in **hours** to match the `units$time = "h"` library convention, like its `T_<event>` siblings `T_FIRSTDOSE`, `T_ECMO` and `T_POST_HEMODIAL`. Carries the **nominal** scheduled time, not the actual elapsed time, whenever the source paper estimates class effects at nominal timepoints -- the two differ by protocol-window slippage and the class-effect model is defined on the nominal grid. Distinct from `T_FIRSTDOSE` (treatment-course clock, monotonically increasing, does not reset), from `TCLOCK` (wall-clock hour of day feeding a 24-hour periodic function -- note that a nominal-timepoint class effect may be *interpreted* by its authors as capturing diurnal variation, as in Mukker 2026, without being a periodic function of clock time), and from `OCC` / `ooc<n>` (which decompose multi-occasion sampling for IOV and carry per-occasion `eta` slots rather than typical-value intercept shifts).
 
 ### T_DOSECHANGE (**canonical for time since the most recent change of the dose level**)
@@ -32205,6 +32216,28 @@ is the experimental condition itself, held constant for the whole solve.
   - `FIH study, MAD part` -- Taneja 2019 Table 3 row 'Imax at day 14 and later of the FIH study, MAD part'. Free-text label, not a column header.
 - **Example models:** `Taneja_2019_glpg1690.R` (founding example; enters only in the product `STUDY_FIH_MAD * DAY14`, which adds 0.2043 to the probit of Imax from day 14 of the MAD part, 90.8% -> 93.7%).
 - **Notes:** Member of the `STUDY_<id>` auto-approve family. The study gate is needed because the 12-week proof-of-concept study also samples past day 14 without carrying the effect.
+
+### STUDY_CHF6001_FIH (**canonical for the tanimilast (CHF6001) first-in-human study indicator**)
+- **Description:** 1 = record from the tanimilast (CHF6001) first-in-human study CCD-1006-PR-0048 (healthy male volunteers; single doses via Aerolizer and 0.1-1.6 mg once daily for 7 days), 0 = record from the Extension study CCD-06001AA1-08. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (Extension study CCD-06001AA1-08).
+- **Source aliases:**
+  - `STU` (Jolling 2019 Code S1 `$INPUT` column; `STU = 48` is the first-in-human study, `STU = 8` the Extension study). `STUDY_CHF6001_FIH = (STU == 48)`.
+- **Example models:** `Jolling_2019_tanimilast_dQTcF.R` (founding example; adds -0.638 ms to the 5.67 ms additive residual SD).
+- **Notes:** Member of the `STUDY_<id>` auto-approve family. Selects the residual SD only; it does not change the typical prediction.
+
+### STUDY_CHF6001_EXT_SAD (**canonical for the tanimilast (CHF6001) Extension-study single-ascending-dose part indicator**)
+- **Description:** 1 = record from the single-ascending-dose part of the tanimilast (CHF6001) Extension study CCD-06001AA1-08 (healthy volunteers, single doses via NEXThaler in crossover periods), 0 = the Extension multiple-ascending-dose part or the first-in-human study. Subject-level (time-fixed).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (any other study part).
+- **Source aliases:**
+  - `STU = 8 and PART = 1` (Jolling 2019 Code S2, `IF(STU.EQ.8.AND.PART.EQ.1) BASESTUPART=THETA(11)`).
+- **Example models:** `Jolling_2019_tanimilast_QTcF.R` (founding example; baseline QTcF 3.83% higher in this part).
+- **Notes:** Member of the `STUDY_<id>` auto-approve family. Captures a cohort imbalance in baseline QTcF (Jolling 2019 Table S1 mean 422.61 ms versus 398.6-408.7 ms in the other three parts), not a design effect.
 
 ### STUDY_TUBIC2006 (**canonical for the Tubic 2006 single-dose talinolol study indicator**)
 - **Description:** 1 = simulate the Tubic 2006 single-dose talinolol study (25 to 400 mg oral; the nonlinear P-gp-saturation characterization) of the Asaumi 2022 rifampicin P-gp DDI PBPK model; 0 = the Westphal 2000 study (the rifampicin-talinolol DDI study, which is the default). Subject-level (time-fixed).
