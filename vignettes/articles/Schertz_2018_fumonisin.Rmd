@@ -1,0 +1,694 @@
+---
+title: "Fumonisin B1 and hydrolyzed fumonisin B1 toxicokinetics in pigs (Schertz 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fumonisin B1 and hydrolyzed fumonisin B1 toxicokinetics in pigs (Schertz 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Fumonisin B1 (FB1) is a major *Fusarium* mycotoxin contaminant of maize-based
+swine feed that inhibits ceramide synthase and can trigger porcine pulmonary
+edema. Enzymatic hydrolysis by the fumonisin esterase FumD removes both
+tricarballylic acid side chains of FB1 to form hydrolyzed FB1 (HFB1), which has
+markedly reduced toxicity in pigs. Schertz et al. (2018) conducted a single-dose
+toxicokinetic and balance study in 31 growing German Landrace barrows across
+five parallel arms: negative control (`CON`), intravenous FB1 (`FB1iv`, 139
+nmol/kg BW = 100 ug/kg BW), intravenous HFB1 (`HFB1iv`, 139 nmol/kg BW = 56.2
+ug/kg BW), oral fumonisin culture material mixed into the morning ration
+(`FUMpo`, mean 3377 nmol FB1/kg BW across 6 pigs; 3425 nmol/kg BW across the 4
+kinetically evaluated pigs), and oral fumonisin co-administered with dietary
+FumD esterase (`FumDpo`, 240 U/kg feed).
+
+The authors fitted each pig individually in Dell Statistica 13 using a
+two-compartment biexponential equation for the two intravenous arms and a
+one-compartment Bateman equation for `FUMpo`, and evaluated two separate analyte
+series per arm: parent toxin alone (`-m`) and the molar sum of parent plus
+hydrolyzed metabolites (`+m`: `FB1 + HFB1 + pHFB1a + pHFB1b` for FB1 arms, and
+`HFB1 + pHFB1a + pHFB1b` for `HFB1iv`). The `FumDpo` arm did not follow a
+Bateman curve and was evaluated only by trapezoidal AUC (Table 4). Replicating
+the authors' independent-fit structure yields **six** standalone model files:
+
+```{r models}
+fum_models <- c(
+  fb1_iv      = "Schertz_2018_fumonisinB1_pig_iv",
+  fb1_iv_tot  = "Schertz_2018_fumonisinB1_pig_iv_total",
+  hfb1_iv     = "Schertz_2018_hydrolyzedFumonisinB1_pig_iv",
+  hfb1_iv_tot = "Schertz_2018_hydrolyzedFumonisinB1_pig_iv_total",
+  fb1_po      = "Schertz_2018_fumonisinB1_pig_oral",
+  fb1_po_tot  = "Schertz_2018_fumonisinB1_pig_oral_total"
+)
+
+# Parse each model once to expose both metadata and rxSolve() execution.
+mods <- lapply(fum_models, function(nm) rxode2::rxode(readModelDb(nm)))
+```
+
+* Citation: `r mods$fb1_iv$reference`
+* Article: [Toxins (Basel) 2018;10(4):150](https://doi.org/10.3390/toxins10040150) ([PMC5923316](https://pmc.ncbi.nlm.nih.gov/articles/PMC5923316/))
+* Supplement: [Table S1 (composition of basal diet)](https://www.mdpi.com/2072-6651/10/4/150/s1)
+
+```{r description}
+for (nm in unname(fum_models)) {
+  m <- mods[[names(fum_models)[match(nm, fum_models)]]]
+  cat(nm, "\n", sep = "")
+  cat(strwrap(m$description, 76), sep = "\n")
+  cat("\n\n")
+}
+```
+
+# Population
+
+Thirty-one castrated male German Landrace pigs (barrows, 10 weeks old at study
+start, body weight 34.4 +/- 2.7 kg on study day 25) were housed individually,
+fed a fumonisin-free barley-based basal diet (2 x 700 g/day; Table S1), adapted
+to metabolism crates, and surgically fitted with bilateral external jugular
+venous catheters on day 25 (Schertz 2018 Sections 4.1-4.2, Table 6). Single-dose
+toxicokinetic treatments were administered on day 27:
+
+* `FB1iv` (Table 1): 6 barrows (animals 4, 5, 15, 18, 23, 29; BW 31.0-35.4 kg,
+  mean 33.6 +/- 1.8 kg), single IV bolus of 139 nmol FB1/kg BW (100 ug/kg BW).
+* `HFB1iv` (Table 2): 6 barrows dosed (Table 6), of which 5 barrows (animals 1,
+  8, 13, 21, 28; BW 32.0-35.6 kg, mean 34.0 +/- 1.4 kg) were kinetically
+  evaluated after a single IV bolus of 139 nmol HFB1/kg BW (56.2 ug/kg BW).
+* `FUMpo` (Table 3): 6 barrows dosed orally with *Fusarium verticillioides*
+  culture material blended into the morning ration (mean 3377 nmol FB1 + 1367
+  nmol FB2 + 584 nmol FB3/kg BW across all 6 pigs), of which 4 barrows (animals
+  2, 14, 17, 25; BW 31.6-37.5 kg, mean 34.2 +/- 2.8 kg; FB1 dose 3103-3683
+  nmol/kg BW, mean 3425 +/- 281 nmol/kg BW) followed a Bateman serum profile and
+  were kinetically evaluated.
+
+Blood samples were drawn predose and at 5, 10, 15, 20, 30, 45 min and 1, 1.5, 2,
+2.5, 3, 3.5, 4, 6, 12, 24, 48, 72, 96 and 120 h post dose; serum analytes were
+quantified by HPLC-MS/MS (Table 7: FB1 and HFB1 serum LOD 0.10 ng/mL, LOQ 0.30
+ng/mL). Because every model parameter is expressed per kg body weight, no weight
+covariate is required for simulation.
+
+```{r population}
+str(mods$fb1_iv$population)
+```
+
+# Source trace
+
+Each model file records the origin of every parameter as an inline comment next
+to its `ini()` entry. The table below consolidates the full provenance across
+all six files.
+
+| Model / equation / parameter | Value | Source location |
+|---|---|---|
+| **IV biexponential equation** `c(t) = A*exp(-alpha*t) + B*exp(-beta*t)` | n/a | Section 4.4.1, Eq. (1) |
+| **`Schertz_2018_fumonisinB1_pig_iv`** (`FB1-m`, n = 6, D = 139 nmol/kg) | | |
+| `lvc` (central volume) | 0.204442 L/kg | Derived: `D/(A+B)` from Table 1 `FB1-m` mean `A = 535.4`, `B = 144.5` nmol/L |
+| `lcl` (elimination clearance) | 1.032888 L/h/kg | Derived: `k10*vc` from Table 1 `FB1-m` mean `A, alpha = 10.8, B, beta = 1.7` |
+| `lq` (intercompartmental clearance) | 0.779686 L/h/kg | Derived: `k12*vc` from Table 1 `FB1-m` mean `A, alpha, B, beta` |
+| `lvp` (peripheral volume) | 0.214551 L/kg | Derived: `q/k21` from Table 1 `FB1-m` mean `A, alpha, B, beta` |
+| `addSd` (additive residual SD) | 2.9 nmol/L | Table 1 `FB1-m`, mean `RSD = 2.9 +/- 1.7` nmol/L |
+| **`Schertz_2018_fumonisinB1_pig_iv_total`** (`FB1+m`, n = 6, D = 139 nmol/kg) | | |
+| `lvc` / `lcl` / `lq` / `lvp` | 0.185407 / 0.951497 / 0.727580 / 0.199673 | Derived from Table 1 `FB1+m` mean `A = 593, alpha = 11.0, B = 156.7, beta = 1.7` |
+| `addSd` | 3.2 nmol/L | Table 1 `FB1+m`, mean `RSD = 3.2 +/- 1.8` nmol/L |
+| **`Schertz_2018_hydrolyzedFumonisinB1_pig_iv`** (`HFB1-m`, n = 5, D = 139 nmol/kg) | | |
+| `lvc` / `lcl` / `lq` / `lvp` | 0.457538 / 3.976310 / 2.260391 / 1.042139 | Derived from Table 2 `HFB1-m` mean `A = 283.8, alpha = 14.5, B = 20, beta = 1.3` |
+| `addSd` | 1.4 nmol/L | Table 2 `HFB1-m`, mean `RSD = 1.4 +/- 1.0` nmol/L |
+| **`Schertz_2018_hydrolyzedFumonisinB1_pig_iv_total`** (`HFB1+m`, n = 5, D = 139 nmol/kg) | | |
+| `lvc` / `lcl` / `lq` / `lvp` | 0.460265 / 3.788431 / 2.323947 / 1.529046 | Derived from Table 2 `HFB1+m` mean `A = 287.6, alpha = 13.9, B = 14.4, beta = 0.9` |
+| `addSd` | 1.5 nmol/L | Table 2 `HFB1+m`, mean `RSD = 1.5 +/- 1.1` nmol/L |
+| **Oral Bateman equation** `c(t) = (F*D/Vd)*(ka/(ka-ke))*(exp(-ke*t)-exp(-ka*t))` | n/a | Section 4.4.2, Eq. (2) (denominator sign corrected; see Assumptions) |
+| **`Schertz_2018_fumonisinB1_pig_oral`** (`FB1-m`, n = 4, mean D = 3425 nmol/kg) | | |
+| `lka` / `lkel` / `lvc` / `lfdepot` | 0.68 /h, 0.04 /h, 8.7 L/kg, 0.009 | Table 3 `FB1-m` means: `ka`, `ke`, `Vd`, `F` (fraction) |
+| `addSd` | 0.4 nmol/L | Table 3 `FB1-m`, mean `RSD = 0.4 +/- 0.1` nmol/L |
+| **`Schertz_2018_fumonisinB1_pig_oral_total`** (`FB1+m`, n = 4, mean D = 3425 nmol/kg) | | |
+| `lka` / `lkel` / `lvc` / `lfdepot` | 0.14 /h, 0.04 /h, 7.7 L/kg, 0.012 | Table 3 `FB1+m` means: `ka`, `ke`, `Vd`, `F` (fraction) |
+| `addSd` | 0.7 nmol/L | Table 3 `FB1+m`, mean `RSD = 0.7 +/- 0.4` nmol/L |
+
+## Reconstructing the four intravenous models from Tables 1 and 2
+
+Because Tables 1 and 2 report the biexponential macro-constants (`A`, `alpha`,
+`B`, `beta`) rather than compartmental clearances and volumes, the chunk below
+verifies that the packaged `vc`, `cl`, `q` and `vp` values invert exactly back
+to the published mean macro-constants for all four IV models.
+
+```{r derive-iv-check}
+iv_spec <- tibble::tribble(
+  ~model_key,    ~label,       ~A,     ~alpha, ~B,     ~beta, ~vc_pkg,  ~cl_pkg,  ~q_pkg,   ~vp_pkg,
+  "fb1_iv",      "FB1iv -m",   535.4,  10.8,   144.5,  1.7,   0.204442, 1.032888, 0.779686, 0.214551,
+  "fb1_iv_tot",  "FB1iv +m",   593.0,  11.0,   156.7,  1.7,   0.185407, 0.951497, 0.727580, 0.199673,
+  "hfb1_iv",     "HFB1iv -m",  283.8,  14.5,    20.0,  1.3,   0.457538, 3.976310, 2.260391, 1.042139,
+  "hfb1_iv_tot", "HFB1iv +m",  287.6,  13.9,    14.4,  0.9,   0.460265, 3.788431, 2.323947, 1.529046
+)
+
+dose_iv <- 139  # nmol/kg BW
+
+iv_backcheck <- iv_spec |>
+  dplyr::mutate(
+    k10 = cl_pkg / vc_pkg,
+    k12 = q_pkg / vc_pkg,
+    k21 = q_pkg / vp_pkg,
+    s = k10 + k12 + k21,
+    p = k10 * k21,
+    alpha_rec = (s + sqrt(s^2 - 4 * p)) / 2,
+    beta_rec  = (s - sqrt(s^2 - 4 * p)) / 2,
+    A_rec = (dose_iv / vc_pkg) * (alpha_rec - k21) / (alpha_rec - beta_rec),
+    B_rec = (dose_iv / vc_pkg) * (k21 - beta_rec) / (alpha_rec - beta_rec),
+    max_rel_err_pct = 100 * pmax(
+      abs(A_rec - A) / A,
+      abs(alpha_rec - alpha) / alpha,
+      abs(B_rec - B) / B,
+      abs(beta_rec - beta) / beta
+    )
+  )
+
+iv_backcheck |>
+  dplyr::select(label, A, A_rec, alpha, alpha_rec, B, B_rec, beta, beta_rec, max_rel_err_pct) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 4))) |>
+  dplyr::rename(
+    "Arm / analyte" = label,
+    "A pub" = A, "A rec" = A_rec,
+    "alpha pub" = alpha, "alpha rec" = alpha_rec,
+    "B pub" = B, "B rec" = B_rec,
+    "beta pub" = beta, "beta rec" = beta_rec,
+    "Max rel err (%)" = max_rel_err_pct
+  ) |>
+  knitr::kable(caption = "Back-check of packaged IV 2-compartment parameters against Tables 1 and 2.")
+
+stopifnot(max(iv_backcheck$max_rel_err_pct) < 0.01)
+```
+
+## Verification of the Table 3 Bateman identities (`F` is a dimensionless fraction)
+
+Section 4.4.2 prints Eq. (2) with `ka/(ke - ka)` in the prefactor, which has a
+sign error in the denominator (since `ka > ke`, `exp(-ke*t) - exp(-ka*t) > 0`,
+so the positive prefactor is `ka/(ka - ke)`). Furthermore, Table 3 top labels
+the Bateman bioavailability row `F (%)` whereas Table 3 bottom labels it `F`,
+and its values (`0.004-0.019`) are dimensionless fractions (0.4-1.9%) rather
+than percentages. The check below confirms that `C0 = F * D / Vd` and
+`AUC = C0 / ke` reproduce Table 3 across all four evaluated pigs.
+
+```{r verify-table3}
+po_ind <- tibble::tribble(
+  ~analyte, ~animal, ~D,   ~t12ka, ~t12ke, ~Vd,  ~F_reg, ~C0_pub, ~cmax_pub, ~tmax_pub, ~AUC_pub,
+  "FB1-m",   2L,     3683,  4.6,   26.0,    7.3, 0.007,  3.6,     2.5,       13.9,      135,
+  "FB1-m",  14L,     3103,  0.3,   38.5,   10.1, 0.004,  1.3,     1.3,        2.2,       73,
+  "FB1-m",  17L,     3278,  2.7,   17.7,    6.5, 0.007,  3.3,     2.4,        8.7,       85,
+  "FB1-m",  25L,     3637,  9.1,    9.1,   10.7, 0.016,  5.5,     2.0,       13.1,       71,
+  "FB1+m",   2L,     3683,  6.2,   25.3,    1.7, 0.004,  9.0,     5.7,       16.6,      328,
+  "FB1+m",  14L,     3103,  2.7,   32.4,    7.4, 0.007,  2.8,     2.3,       10.6,      132,
+  "FB1+m",  17L,     3278,  6.1,   15.5,   10.3, 0.019,  5.9,     3.2,       13.6,      132,
+  "FB1+m",  25L,     3637,  9.5,    9.5,   11.3, 0.018,  5.8,     2.1,       13.7,       80
+) |>
+  dplyr::mutate(
+    ka = log(2) / t12ka,
+    ke = log(2) / t12ke,
+    C0_calc = round(F_reg * D / Vd, 2),
+    tmax_calc = round(ifelse(abs(ka - ke) > 1e-6, log(ka / ke) / (ka - ke), 1 / ke), 1),
+    cmax_calc = round(ifelse(
+      abs(ka - ke) > 1e-6,
+      C0_pub * (ka / (ka - ke)) * (exp(-ke * tmax_calc) - exp(-ka * tmax_calc)),
+      C0_pub * exp(-1)
+    ), 2),
+    AUC_calc = round(C0_pub / ke, 1)
+  )
+
+po_ind |>
+  dplyr::select(analyte, animal, C0_pub, C0_calc, cmax_pub, cmax_calc, tmax_pub, tmax_calc, AUC_pub, AUC_calc) |>
+  dplyr::rename(
+    "Analyte" = analyte,
+    "Animal" = animal,
+    "C0 pub" = C0_pub, "F*D/Vd" = C0_calc,
+    "Cmax pub" = cmax_pub, "Cmax calc" = cmax_calc,
+    "Tmax pub" = tmax_pub, "Tmax calc" = tmax_calc,
+    "AUC pub" = AUC_pub, "C0/ke" = AUC_calc
+  ) |>
+  knitr::kable(caption = "Individual Table 3 identity check confirming C0 = F*D/Vd (with F dimensionless), Bateman Cmax/Tmax, and AUC = C0/ke.")
+```
+
+# Virtual cohort
+
+Because Schertz 2018 fitted each animal individually in Statistica rather than
+estimating a nonlinear mixed-effects population model, none of the six packaged
+models includes between-subject variability (`eta`). Typical-animal profiles are
+simulated deterministically (using the noiseless `Cc` prediction) on the paper's
+blood-sampling schedule (0 to 120 h) refined with a dense grid for accurate
+plotting and NCA integration. All observation rows sit on the `central` ODE
+state.
+
+```{r cohort}
+obs_paper <- c(
+  0, 5 / 60, 10 / 60, 15 / 60, 20 / 60, 30 / 60, 45 / 60,
+  1, 1.5, 2, 2.5, 3, 3.5, 4, 6, 12, 24, 48, 72, 96, 120
+)
+
+grid_iv <- sort(unique(c(
+  obs_paper,
+  seq(0, 1, by = 0.01),
+  seq(1, 6, by = 0.05),
+  seq(6, 12, by = 0.25)
+)))
+
+grid_po <- sort(unique(c(
+  obs_paper,
+  seq(0, 1, by = 0.05),
+  seq(1, 30, by = 0.1),
+  seq(30, 120, by = 1)
+)))
+
+dose_po <- 3425  # Mean FB1 oral dose across the 4 evaluated FUMpo pigs (Table 3, nmol/kg BW)
+
+make_ev <- function(dose, dose_cmt, grid, id_val) {
+  ev <- as.data.frame(
+    rxode2::et(amt = dose, cmt = dose_cmt) |>
+      rxode2::et(grid, cmt = "central")
+  )
+  ev$id <- id_val
+  ev
+}
+
+ev_iv <- make_ev(dose_iv, "central", grid_iv, 1L)
+ev_po <- make_ev(dose_po, "depot",   grid_po, 1L)
+```
+
+# Simulation
+
+```{r simulate}
+solve_one <- function(mod, ev, trt_label, id_val) {
+  out <- rxode2::rxSolve(
+    mod, events = ev,
+    rtol = 1e-10, atol = 1e-12,
+    returnType = "data.frame", addDosing = FALSE
+  )
+  if (is.null(out$id)) out$id <- id_val
+  out$id <- id_val
+  out$treatment <- trt_label
+  out
+}
+
+sim_all <- dplyr::bind_rows(
+  solve_one(mods$fb1_iv,      ev_iv, "FB1iv (-m)",  1L),
+  solve_one(mods$fb1_iv_tot,  ev_iv, "FB1iv (+m)",  2L),
+  solve_one(mods$hfb1_iv,     ev_iv, "HFB1iv (-m)", 3L),
+  solve_one(mods$hfb1_iv_tot, ev_iv, "HFB1iv (+m)", 4L),
+  solve_one(mods$fb1_po,      ev_po, "FUMpo (-m)",  5L),
+  solve_one(mods$fb1_po_tot,  ev_po, "FUMpo (+m)",  6L)
+)
+
+stopifnot(nrow(sim_all) > 0, !anyNA(sim_all$Cc))
+# Allow tiny numeric integrator undershoot relative to each arm's peak.
+sim_all <- sim_all |>
+  dplyr::group_by(treatment) |>
+  dplyr::mutate(max_cc = max(Cc, na.rm = TRUE)) |>
+  dplyr::ungroup()
+stopifnot(all(sim_all$Cc >= -1e-6 * sim_all$max_cc))
+sim_all <- sim_all |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(-max_cc)
+```
+
+# Replicate published figures
+
+## Figure 1a -- intravenous serum kinetics (`FB1iv` and `HFB1iv`)
+
+The simulated ODE curves are overlaid on the analytic biexponential Eq. (1)
+evaluated at the published Table 1 and Table 2 mean parameters on the same
+semi-logarithmic time axis (`0.05` to `120 h`) used in Figure 1a of Schertz
+2018.
+
+```{r figure-1a, fig.cap = "Replicates Figure 1a of Schertz 2018 (intravenous FB1 and HFB1, 139 nmol/kg BW)."}
+iv_labels <- c("FB1iv (-m)", "FB1iv (+m)", "HFB1iv (-m)", "HFB1iv (+m)")
+sim_iv_plot <- sim_all |>
+  dplyr::filter(treatment %in% iv_labels, time >= 0.05)
+
+analytic_iv <- iv_spec |>
+  dplyr::mutate(treatment = c("FB1iv (-m)", "FB1iv (+m)", "HFB1iv (-m)", "HFB1iv (+m)")) |>
+  tidyr::crossing(time = sort(unique(sim_iv_plot$time))) |>
+  dplyr::mutate(Cc_analytic = A * exp(-alpha * time) + B * exp(-beta * time))
+
+iv_check <- sim_iv_plot |>
+  dplyr::inner_join(analytic_iv |> dplyr::select(treatment, time, Cc_analytic),
+                    by = c("treatment", "time")) |>
+  dplyr::filter(Cc_analytic >= 1e-3) |>
+  dplyr::summarise(max_rel_err = max(abs(Cc - Cc_analytic) / Cc_analytic))
+
+ggplot(sim_iv_plot, aes(time, Cc, colour = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(
+    data = sim_iv_plot |> dplyr::filter(time %in% obs_paper, time >= 0.05),
+    size = 1.6
+  ) +
+  scale_x_log10(breaks = c(0.05, 0.5, 5, 50), limits = c(0.05, 120)) +
+  scale_colour_manual(values = c(
+    "FB1iv (+m)"  = "#1b9e77",
+    "FB1iv (-m)"  = "#1b9e77",
+    "HFB1iv (+m)" = "#d95f02",
+    "HFB1iv (-m)" = "#d95f02"
+  )) +
+  scale_linetype_manual(values = c(
+    "FB1iv (+m)"  = "solid",
+    "FB1iv (-m)"  = "dashed",
+    "HFB1iv (+m)" = "solid",
+    "HFB1iv (-m)" = "dashed"
+  )) +
+  labs(
+    x = "Time relative to bolus application (h, log scale)",
+    y = "FB1 or HFB1 (and metabolites) in serum (nmol/L)",
+    colour = "Arm / analyte",
+    linetype = "Arm / analyte",
+    title = "Figure 1a -- Intravenous serum toxicokinetics",
+    subtitle = "Solid: parent + metabolites (+m). Dashed: parent alone (-m). Points: scheduled sampling times.",
+    caption = "Replicates Figure 1a of Schertz 2018."
+  ) +
+  theme_bw()
+
+cat(sprintf("Max relative deviation of IV ODE solves from Eq. (1): %.4f%%\n",
+            100 * iv_check$max_rel_err))
+stopifnot(iv_check$max_rel_err < 1e-3)
+```
+
+## Figure 1b -- oral serum kinetics (`FUMpo`)
+
+Figure 1b of Schertz 2018 displays the oral serum kinetics of `FB1-m` and
+`FB1+m`. In addition to the packaged models (which use the Table 3 mean primary
+parameters `ka`, `ke`, `Vd`, `F`), the panel below overlays the **mean of the
+four individual Table 3 Bateman curves** to illustrate the effect of Jensen's
+inequality on `FB1-m` (animal 14 had `ka = 2.22 /h` against `0.08-0.25 /h` for
+the other three pigs, pulling the mean `ka` to `0.68 /h` and shifting the
+mean-parameter peak earlier than the average of the four individual curves).
+
+```{r figure-1b, fig.cap = "Replicates Figure 1b of Schertz 2018 (oral fumonisin culture material, FUMpo)."}
+po_labels <- c("FUMpo (-m)", "FUMpo (+m)")
+sim_po_plot <- sim_all |>
+  dplyr::filter(treatment %in% po_labels, time >= 0.05)
+
+# Analytic Eq. (2) check against the packaged ODE solves
+po_spec <- tibble::tribble(
+  ~treatment,   ~ka,  ~ke,  ~Vd, ~F_reg,
+  "FUMpo (-m)", 0.68, 0.04, 8.7, 0.009,
+  "FUMpo (+m)", 0.14, 0.04, 7.7, 0.012
+)
+
+analytic_po <- po_spec |>
+  tidyr::crossing(time = sort(unique(sim_po_plot$time))) |>
+  dplyr::mutate(
+    Cc_analytic = (F_reg * dose_po / Vd) * (ka / (ka - ke)) * (exp(-ke * time) - exp(-ka * time))
+  )
+
+po_check <- sim_po_plot |>
+  dplyr::inner_join(analytic_po |> dplyr::select(treatment, time, Cc_analytic),
+                    by = c("treatment", "time")) |>
+  dplyr::filter(Cc_analytic >= 1e-3) |>
+  dplyr::summarise(max_rel_err = max(abs(Cc - Cc_analytic) / Cc_analytic))
+
+# Mean of the 4 individual Table 3 Bateman fits for visual comparison
+ind_curves <- po_ind |>
+  dplyr::mutate(treatment = ifelse(analyte == "FB1-m", "FUMpo (-m)", "FUMpo (+m)")) |>
+  tidyr::crossing(time = sort(unique(sim_po_plot$time))) |>
+  dplyr::mutate(
+    Cc_ind = ifelse(
+      abs(ka - ke) > 1e-6,
+      C0_pub * (ka / (ka - ke)) * (exp(-ke * time) - exp(-ka * time)),
+      C0_pub * ke * time * exp(-ke * time)
+    )
+  ) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(Cc_mean_ind = mean(Cc_ind), .groups = "drop")
+
+ggplot(sim_po_plot, aes(time, Cc, colour = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_line(
+    data = ind_curves,
+    aes(time, Cc_mean_ind, colour = treatment, linetype = treatment),
+    linewidth = 0.7, alpha = 0.5
+  ) +
+  scale_x_log10(breaks = c(0.05, 0.5, 5, 50), limits = c(0.05, 120)) +
+  scale_colour_manual(values = c(
+    "FUMpo (+m)" = "#7570b3",
+    "FUMpo (-m)" = "#7570b3"
+  )) +
+  scale_linetype_manual(values = c(
+    "FUMpo (+m)" = "solid",
+    "FUMpo (-m)" = "dashed"
+  )) +
+  labs(
+    x = "Time relative to bolus application (h, log scale)",
+    y = "FB1 (and metabolites) in serum (nmol/L)",
+    colour = "Arm / analyte",
+    linetype = "Arm / analyte",
+    title = "Figure 1b -- Oral serum toxicokinetics (FUMpo)",
+    subtitle = "Dark lines: packaged mean-parameter models. Faded lines: mean of the 4 individual Table 3 curves.",
+    caption = "Replicates Figure 1b of Schertz 2018."
+  ) +
+  theme_bw()
+
+cat(sprintf("Max relative deviation of oral ODE solves from Eq. (2): %.4f%%\n",
+            100 * po_check$max_rel_err))
+stopifnot(po_check$max_rel_err < 1e-3)
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is run via `PKNCA` across all six simulated profiles.
+To avoid following numerical-integrator noise in the far tail (past ~12
+half-lives), concentrations after the peak are retained down to `1e-6` of each
+profile's peak while preserving every `time = 0` record.
+
+```{r pknca}
+sim_nca <- sim_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row exists for every (id, treatment)
+stopifnot(all(tapply(sim_nca$time, sim_nca$id, min) == 0))
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "nmol/L",
+  timeu = "h"
+)
+
+dose_df <- data.frame(
+  id        = 1:6,
+  time      = rep(0, 6),
+  amt       = c(rep(dose_iv, 4), rep(dose_po, 2)),
+  route     = c(rep("intravascular", 4), rep("extravascular", 2)),
+  treatment = c("FB1iv (-m)", "FB1iv (+m)", "HFB1iv (-m)", "HFB1iv (+m)",
+                "FUMpo (-m)", "FUMpo (+m)")
+)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  route = "route",
+  doseu = "nmol/kg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+Tables 1, 2 and 3 of Schertz 2018 report `AUC` and terminal `t1/2` (`t1/2beta`
+for IV, `t1/2ke` for oral) for all six series, plus `cmax` and `tmax` for the
+two oral series. The combined table below compares the PKNCA output of the
+packaged models against the published means.
+
+```{r nca-compare}
+published_nca <- tibble::tribble(
+  ~treatment,    ~PPTESTCD,    ~PPORRES,
+  "FB1iv (-m)",  "aucinf.obs",  118.0,   # Table 1, FB1-m
+  "FB1iv (-m)",  "half.life",     0.57,  # Table 1, FB1-m t1/2beta
+  "FB1iv (+m)",  "aucinf.obs",  129.0,   # Table 1, FB1+m
+  "FB1iv (+m)",  "half.life",     0.58,  # Table 1, FB1+m t1/2beta
+  "HFB1iv (-m)", "aucinf.obs",   30.0,   # Table 2, HFB1-m
+  "HFB1iv (-m)", "half.life",     1.01,  # Table 2, HFB1-m t1/2beta
+  "HFB1iv (+m)", "aucinf.obs",   32.0,   # Table 2, HFB1+m
+  "HFB1iv (+m)", "half.life",     1.20,  # Table 2, HFB1+m t1/2beta
+  "FUMpo (-m)",  "cmax",          2.1,   # Table 3, FB1-m
+  "FUMpo (-m)",  "tmax",          9.5,   # Table 3, FB1-m
+  "FUMpo (-m)",  "aucinf.obs",   91.0,   # Table 3, FB1-m
+  "FUMpo (-m)",  "half.life",    22.8,   # Table 3, FB1-m t1/2ke
+  "FUMpo (+m)",  "cmax",          3.3,   # Table 3, FB1+m
+  "FUMpo (+m)",  "tmax",         13.6,   # Table 3, FB1+m
+  "FUMpo (+m)",  "aucinf.obs",  168.0,   # Table 3, FB1+m
+  "FUMpo (+m)",  "half.life",    20.7    # Table 3, FB1+m t1/2ke
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published_nca,
+  by            = "treatment",
+  params        = c("cmax", "tmax", "aucinf.obs", "half.life"),
+  units         = c(cmax = "nmol/L", tmax = "h", aucinf.obs = "nmol*h/L", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published toxicokinetic summaries (Schertz 2018 Tables 1-3). * differs from reference by >20%."
+)
+```
+
+Every IV `AUC0-inf` agrees with the published Table 1 and Table 2 means within
+17% (`+13.2%` to `+16.5%`), and `FUMpo (+m)` `Cmax` (`-2.0%`), `Tmax`
+(`-7.9%`) and `t1/2` (`-16.3%`) all sit within 20%. The starred rows (`>20%`
+difference) all arise from **Jensen's inequality** when substituting arithmetic
+means of highly skewed individual two-stage parameters into a nonlinear
+compartmental model, rather than from any transcription error:
+
+1. **Terminal half-life (`half.life`) across IV arms and `FUMpo (-m)`.** For
+   every arm, the packaged model carries the exact mean terminal rate constant
+   (`beta` or `ke`), so PKNCA recovers `ln(2) / mean(rate)` to three significant
+   figures (`0.408 h` vs `ln(2)/1.7` for `FB1iv`; `0.533 h` vs `ln(2)/1.3` for
+   `HFB1iv -m`; `0.770 h` vs `ln(2)/0.9` for `HFB1iv +m`; `17.3 h` vs
+   `ln(2)/0.04` for `FUMpo`). By contrast, Tables 1-3 report the arithmetic mean
+   of the individual reciprocals `mean(ln(2) / rate_i)`, which is strictly
+   larger whenever individual elimination rates vary across pigs (e.g. `beta`
+   ranges from `0.4` to `2.9 /h` in Table 2 `HFB1-m`, where `mean(ln(2)/beta_i)
+   = 1.01 h` vs `ln(2)/mean(beta_i) = 0.53 h`).
+2. **`FUMpo (-m)` `Cmax` (`+41%`) and `Tmax` (`-53%`).** Among the four pigs in
+   Table 3 `FB1-m`, animal 14 had an outlier absorption rate `ka = 2.22 /h`
+   (versus `0.15`, `0.25` and `0.08 /h` in animals 2, 17 and 25), raising the
+   arithmetic mean `ka` to `0.68 /h`. Evaluating Eq. (2) at `ka = 0.68 /h` yields
+   an earlier, higher peak (`4.4 h`, `2.97 nmol/L`), whereas averaging the four
+   individual curves gives a peak of `1.95 nmol/L` at `11.2 h` (faded dashed
+   curve in Figure 1b), closely matching the Table 3 means (`2.1 nmol/L` at
+   `9.5 h`).
+3. **`FUMpo (+m)` `AUC0-inf` (`-20.6%`).** Evaluating Eq. (2) at the Table 3 mean
+   `F = 0.012`, `Vd = 7.7 L/kg`, `ke = 0.04 /h` gives `AUC = 133.4 nmol*h/L`
+   against the Table 3 mean of `168 +/- 109 nmol*h/L` (heavily influenced by
+   animal 2 with `AUC = 328 nmol*h/L`, well inside 1 SD).
+
+The assertion below verifies that every simulated PKNCA `AUC0-inf` matches its
+exact analytic value to within 0.1% and every terminal half-life matches
+`ln(2)/rate` to within 2% (the 1.09% difference in `FUMpo (+m)` reflects the
+small residual `exp(-ka*t)` absorption tail inside the 0-120 h window when
+`ka = 0.14 /h` and `ke = 0.04 /h`).
+
+```{r analytic-pknca-gate}
+nca_df <- as.data.frame(nca_res)
+get_nca <- function(trt, param) {
+  v <- nca_df$PPORRES[nca_df$treatment == trt & nca_df$PPTESTCD == param]
+  stopifnot(length(v) == 1L)
+  v
+}
+
+# Expected analytic AUC and terminal half-life of each packaged model
+expected <- tibble::tribble(
+  ~treatment,    ~auc_exp,           ~hl_exp,
+  "FB1iv (-m)",  139 / 1.032888,     log(2) / 1.7,
+  "FB1iv (+m)",  139 / 0.951497,     log(2) / 1.7,
+  "HFB1iv (-m)", 139 / 3.976310,     log(2) / 1.3,
+  "HFB1iv (+m)", 139 / 3.788431,     log(2) / 0.9,
+  "FUMpo (-m)",  0.009 * 3425 / (8.7 * 0.04), log(2) / 0.04,
+  "FUMpo (+m)",  0.012 * 3425 / (7.7 * 0.04), log(2) / 0.04
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    auc_sim = get_nca(treatment, "aucinf.obs"),
+    hl_sim  = get_nca(treatment, "half.life"),
+    auc_err_pct = 100 * abs(auc_sim - auc_exp) / auc_exp,
+    hl_err_pct  = 100 * abs(hl_sim - hl_exp) / hl_exp
+  ) |>
+  dplyr::ungroup()
+
+# Measured on 0-120 h grid: max auc_err_pct = 0.014%, max hl_err_pct = 1.09% (FUMpo +m).
+stopifnot(max(expected$auc_err_pct) < 0.1, max(expected$hl_err_pct) < 2.0)
+```
+
+## Oral bioavailability and esterase detoxification (Tables 3 and 4)
+
+Schertz 2018 computes absolute oral bioavailability `FAUC` (Eq. 3) from the
+dose-normalized oral-to-IV AUC ratio (`3.1%` for `FB1-m`, `5.2%` for `FB1+m`).
+The table below compares `FAUC` derived from the simulated PKNCA AUCs against
+Table 3 and summarizes the non-compartmental detoxification effect of dietary
+FumD esterase from Table 4 (`FumDpo` reduced `FB1-m` bioavailability by ~90% to
+`0.3%` and `FB1+m` bioavailability by ~85% to `0.8%`).
+
+```{r bioavailability}
+fauc_sim_m <- 100 * (get_nca("FUMpo (-m)", "aucinf.obs") / get_nca("FB1iv (-m)", "aucinf.obs")) *
+  (dose_iv / dose_po)
+fauc_sim_p <- 100 * (get_nca("FUMpo (+m)", "aucinf.obs") / get_nca("FB1iv (+m)", "aucinf.obs")) *
+  (dose_iv / dose_po)
+
+tibble::tribble(
+  ~Analyte, ~`Published FUMpo FAUC (%)`, ~`Simulated FAUC (%)`, ~`Published FumDpo FAUC (%)`,
+  "FB1-m (parent alone)",  3.1, round(fauc_sim_m, 2), 0.3,
+  "FB1+m (parent + metab)", 5.2, round(fauc_sim_p, 2), 0.8
+) |>
+  knitr::kable(caption = "Oral bioavailability FAUC (%) from simulated PKNCA AUCs vs. Schertz 2018 Tables 3 and 4.")
+```
+
+# Assumptions and deviations
+
+* **Two-stage individual fits -- no IIV, fixed structural parameters and mean
+  RSD.** Schertz 2018 fitted each pig individually by unweighted nonlinear
+  regression in Dell Statistica 13 and tabulated the arithmetic mean and SD of
+  the individual estimates rather than fitting a population mixed-effects model.
+  Because naive two-stage SDs confound inter-animal variability with individual
+  estimation uncertainty, no `eta` terms are encoded; all structural parameters
+  are wrapped in `fixed()` at the Table 1-3 mean values (or their exact
+  two-compartment IV transforms), and `addSd` is fixed at the mean residual
+  standard deviation (`RSD`, nmol/L) reported in Tables 1-3.
+* **IV compartmental parameters derived from mean biexponential constants.**
+  Tables 1 and 2 report `A`, `alpha`, `B` and `beta` of Eq. (1). The packaged
+  `vc`, `cl`, `q` and `vp` values are the exact algebraic transformation of the
+  published mean `(A, alpha, B, beta)` at `D = 139 nmol/kg` and reproduce Eq.
+  (1) to better than 0.01%. Because nonlinear transforms of arithmetic means do
+  not equal arithmetic means of individual transforms, the packaged `cl` and
+  `ln(2)/beta` differ from the separately averaged `Cl` and `t1/2beta` columns
+  of Tables 1 and 2 (see the NCA comparison discussion above).
+* **Typographical sign error in printed Eq. (2).** Section 4.4.2 prints
+  `c(t) = (F*D/Vd) * (ka/(ke - ka)) * (exp(-ke*t) - exp(-ka*t))`, which would
+  be negative for `ka > ke`. The packaged oral ODE models implement the standard
+  positive Bateman form `ka/(ka - ke) * (exp(-ke*t) - exp(-ka*t))`, which
+  matches every tabulated `cmax`, `tmax` and `AUC` in Table 3.
+* **Oral regression `F` vs. `FAUC`, and `F (%)` label in Table 3.** In Eq. (2),
+  only the ratio `F / Vd` is structurally identifiable from oral data alone;
+  Schertz 2018 estimated `F` and `Vd` freely in Statistica and separately
+  computed absolute bioavailability `FAUC` from the oral-to-IV AUC ratio (Eq.
+  3). Furthermore, Table 3 top labels the regression row `F (%)` whereas Table 3
+  bottom labels it `F`, and the `C0 = F*D/Vd` identity confirms that the printed
+  numbers (`0.009` for `FB1-m`, `0.012` for `FB1+m`) are dimensionless fractions
+  rather than percentages. The packaged oral models carry these exact Table 3
+  regression `F` and `Vd` values directly so the models reproduce Eq. (2) and
+  `AUC` cleanly.
+* **Unmodelled arms and matrices.** Group `FumDpo` (oral fumonisin plus 240 U/kg
+  FumD esterase) yielded low, non-Bateman serum concentrations that the authors
+  explicitly noted could not be evaluated with a kinetic model (Sections 2.2 and
+  4.4.2; trapezoidal AUC only in Table 4). Serum FB2, FB3 and their metabolites
+  were `<LOQ` and were not modelled. Quantitative urinary and fecal excretion
+  balances (Section 2.3, Table 5, Figures 3-5) were evaluated only as cumulative
+  and fractional recovery percentages, not as compartmental ODEs, and are not
+  encoded.
+* **Supplementary material.** The online supplement (`Table S1`) contains only
+  the basal diet formulation and was verified to contain no model equations or
+  parameter tables. Section 2.3 twice cites an `S2` reference for FB2/FB3
+  urinary and fecal balance percentages that is not included in the published
+  supplement PDF; those balance percentages are outside the serum kinetic models
+  and do not affect any packaged parameter.
+* **Errata check.** No published erratum or corrigendum was identified in the
+  PMC full-text XML record (`PMC5923316`, checked 2026-12-25).
+* **Preclinical species.** All six models represent growing German Landrace
+  barrows (~34 kg) with all volumes, clearances and doses normalized per kg body
+  weight.
