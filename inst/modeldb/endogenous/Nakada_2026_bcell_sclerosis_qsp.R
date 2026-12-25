@@ -165,10 +165,6 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     "gam_b",
     "gam_gcb",
     "gam_mb",
-    "k_bm_b",
-    "k_bm_pc",
-    "k_slo_b",
-    "k_slo_pc",
     "kap_b",
     "kap_bm",
     "kap_slo",
@@ -180,6 +176,10 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     "kelm_rtx",
     "kkillpc_ineb",
     "kls",
+    "kp_bone_marrow_b_cell",
+    "kp_bone_marrow_plasma_cell",
+    "kp_secondary_lymphoid_organ_b_cell",
+    "kp_secondary_lymphoid_organ_plasma_cell",
     "ktrans_afnb",
     "ktrans_gcb",
     "qperi",
@@ -226,10 +226,10 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     gam_b <- fixed(0.2) ; label("Hill coefficient of CD20+ B-cell feedback (unitless)")   # Table S1/S3; Manually calibrated value.
     gam_gcb <- fixed(1) ; label("Hill coefficient of GCB transduction (unitless)")   # Table S1/S3 (physiological/systems parameter)
     gam_mb <- fixed(0.2) ; label("Hill coefficient of MB feedback (unitless)")   # Table S1/S3 (physiological/systems parameter)
-    k_bm_b <- fixed(50.183) ; label("Partition coefficient to BM for CD20+ B cells (unitless)")   # Table S1/S3; Calculated based on B cells density and tissue volume in the human body [Sender
-    k_bm_pc <- fixed(564.69) ; label("Partition coefficient to BM for ASCs (unitless)")   # Table S1/S3; Calculated based on plasma cells density and tissue volume in the human body [Se
-    k_slo_b <- fixed(2387.7) ; label("Partition coefficient to SLOs for CD20+ B cells (unitless)")   # Table S1/S3; Calculated based on B cells density and tissue volume in the human body [Sender
-    k_slo_pc <- fixed(909.19) ; label("Partition coefficient to SLOs for ASCs (unitless)")   # Table S1/S3; Calculated based on plasma cells density and tissue volume in the human body [Se
+    kp_bone_marrow_b_cell <- fixed(50.183) ; label("Partition coefficient to BM for CD20+ B cells (unitless)")   # Table S1/S3; Calculated based on B cells density and tissue volume in the human body [Sender
+    kp_bone_marrow_plasma_cell <- fixed(564.69) ; label("Partition coefficient to BM for ASCs (unitless)")   # Table S1/S3; Calculated based on plasma cells density and tissue volume in the human body [Se
+    kp_secondary_lymphoid_organ_b_cell <- fixed(2387.7) ; label("Partition coefficient to SLOs for CD20+ B cells (unitless)")   # Table S1/S3; Calculated based on B cells density and tissue volume in the human body [Sender
+    kp_secondary_lymphoid_organ_plasma_cell <- fixed(909.19) ; label("Partition coefficient to SLOs for ASCs (unitless)")   # Table S1/S3; Calculated based on plasma cells density and tissue volume in the human body [Se
     kap_b <- fixed(0.00825) ; label("B-cell apoptotic rate constant (1/h)")   # Table S1/S3; Short lived plasma cell t1/2 (3-4 days) [Slifka MK, 1998] and life-cycle of Naiv
     kap_bm <- fixed(0.00016876) ; label("ASC apoptotic rate constant in BM survival niche (1/h)")   # Table S1/S3; [Koike T et al, 2023 (JEM)].
     kap_slo <- fixed(0.00081338) ; label("ASC apoptotic rate constant in SLO survival niche (1/h)")   # Table S1/S3; [Koike T et al, 2023 (JEM)].
@@ -406,50 +406,50 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     r_Dist_le_to_ly_RTX <- (1-sigmal)*L2_BW*RTX_le
     r_Dist_ly_to_s_RTX <- Ltot_BW*RTX_ly
     r_Synthesis_ProB <- kin_B*(1/AF_B)^(gam_b)
-    r_Migration_Systemic_BM_PC <- ksb_PC*PC_s-kbs*PC_bm/k_bm_pc*Vbm/Vsys
-    r_Migration_Systemic_BM_MB <- kbs*MB_s-kbs*MB_bm/k_bm_b*Vbm/Vsys
+    r_Migration_Systemic_BM_PC <- ksb_PC*PC_s-kbs*PC_bm/kp_bone_marrow_plasma_cell*Vbm/Vsys
+    r_Migration_Systemic_BM_MB <- kbs*MB_s-kbs*MB_bm/kp_bone_marrow_b_cell*Vbm/Vsys
     r_Apop_TB_s <- kap_b*TB_s * (1+kkill_INEB*INEB_s/(kc50_ineb+INEB_s)) * (1+kkill_RTX*RTX_s/(KC50_RTX+RTX_s)) * (1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_pl)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_pl/kc50_mp)+1))
     r_Apop_NB_s <- kap_b*NB_s *  (1+kkill_INEB*INEB_s/(kc50_ineb+INEB_s)) * (1+kkill_RTX*RTX_s/(KC50_RTX+RTX_s)) * (1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_pl)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_pl/kc50_mp)+1))
     r_Apop_PC_s <- ckap_P*PC_s*(1+kkillpc_ineb*INEB_s/(kc50pc_ineb+INEB_s))*(1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_pl)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_pl/kc50_mp)+1))
     r_Apop_MB_s <- kap_b*MB_s*(1+kkill_INEB*INEB_s/(kc50_ineb+INEB_s))*(1+kkill_RTX*RTX_s/(KC50_RTX+RTX_s)) * (1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_pl)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_pl/kc50_mp)+1))
-    r_Differentiation_TB_1a <- ckdf*TB_bm1/k_bm_b*(1+smax_mp*Eff_MPbm)
-    r_Differentiation_TB_2a <- ckdf*TB_bm2/k_bm_b*(1+smax_mp*Eff_MPbm)
-    r_Migration_TB <- km_TB*TB_bm1/k_bm_b
-    r_Migration_NB <- km_NB*NB_bm/k_bm_b
-    r_Migration_SLO_Systemic_MB <- kls*MB_s-kls*MB_slo/k_slo_b*Vslo/Vsys
-    r_Migration_SLO_Systemic_PC <- ksl_PC*PC_s-kls*PC_slo/k_slo_pc*Vslo/Vsys
+    r_Differentiation_TB_1a <- ckdf*TB_bm1/kp_bone_marrow_b_cell*(1+smax_mp*Eff_MPbm)
+    r_Differentiation_TB_2a <- ckdf*TB_bm2/kp_bone_marrow_b_cell*(1+smax_mp*Eff_MPbm)
+    r_Migration_TB <- km_TB*TB_bm1/kp_bone_marrow_b_cell
+    r_Migration_NB <- km_NB*NB_bm/kp_bone_marrow_b_cell
+    r_Migration_SLO_Systemic_MB <- kls*MB_s-kls*MB_slo/kp_secondary_lymphoid_organ_b_cell*Vslo/Vsys
+    r_Migration_SLO_Systemic_PC <- ksl_PC*PC_s-kls*PC_slo/kp_secondary_lymphoid_organ_plasma_cell*Vslo/Vsys
     r_Differentiation_to_MB_in_GCB <- kin_MB * vGCB2^gam_mb * Eff_IL6_df * (1/AF_MB)^gam_mb
-    r_Differentiation_TB_1b <- alpha*ckdf*TB_bm1/k_bm_b*(1+smax_mp*Eff_MPbm)
-    r_Differentiation_TB_2b <- alpha*ckdf*TB_bm2/k_bm_b*(1+smax_mp*Eff_MPbm)
-    r_Apop_PC_slo <- ckap_P*PC_slo/k_slo_pc *(1+kkillpc_ineb*INEB_ly/(kc50pc_ineb+INEB_ly)) * (1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_pe)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_pe/kc50_mp)+1))
-    r_Apop_MB_slo <- kap_slo*MB_slo/k_slo_b*(1+kkill_INEB*INEB_ly/(kc50_ineb+INEB_ly))*(1+kkill_RTX*RTX_ly/(KC50_RTX+RTX_ly)) * (1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_pe)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_pe/kc50_mp)+1))
-    r_Apop_MB_b <- kap_b*MB_bm/k_bm_b*(1+kkill_INEB*INEB_bm/(kc50_ineb+INEB_bm))*(1+kkill_RTX*RTX_bm/(KC50_RTX+RTX_bm)) * (1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_bm)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_bm/kc50_mp)+1))
-    r_Apop_TB_b1 <- kap_b*TB_bm1/k_bm_b*(1+kkill_INEB*INEB_bm/(kc50_ineb+INEB_bm))*(1+kkill_RTX*RTX_bm/(KC50_RTX+RTX_bm))*(1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_bm)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_bm/kc50_mp)+1))
-    r_Apop_NB_b <- kap_b*NB_bm/k_bm_b*(1+kkill_INEB*INEB_bm/(kc50_ineb+INEB_bm))*(1+kkill_RTX*RTX_bm/(KC50_RTX+RTX_bm)) * (1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_bm)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_bm/kc50_mp)+1))
-    r_Apop_PC_b <- kap_bm*PC_bm/k_bm_pc
+    r_Differentiation_TB_1b <- alpha*ckdf*TB_bm1/kp_bone_marrow_b_cell*(1+smax_mp*Eff_MPbm)
+    r_Differentiation_TB_2b <- alpha*ckdf*TB_bm2/kp_bone_marrow_b_cell*(1+smax_mp*Eff_MPbm)
+    r_Apop_PC_slo <- ckap_P*PC_slo/kp_secondary_lymphoid_organ_plasma_cell *(1+kkillpc_ineb*INEB_ly/(kc50pc_ineb+INEB_ly)) * (1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_pe)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_pe/kc50_mp)+1))
+    r_Apop_MB_slo <- kap_slo*MB_slo/kp_secondary_lymphoid_organ_b_cell*(1+kkill_INEB*INEB_ly/(kc50_ineb+INEB_ly))*(1+kkill_RTX*RTX_ly/(KC50_RTX+RTX_ly)) * (1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_pe)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_pe/kc50_mp)+1))
+    r_Apop_MB_b <- kap_b*MB_bm/kp_bone_marrow_b_cell*(1+kkill_INEB*INEB_bm/(kc50_ineb+INEB_bm))*(1+kkill_RTX*RTX_bm/(KC50_RTX+RTX_bm)) * (1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_bm)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_bm/kc50_mp)+1))
+    r_Apop_TB_b1 <- kap_b*TB_bm1/kp_bone_marrow_b_cell*(1+kkill_INEB*INEB_bm/(kc50_ineb+INEB_bm))*(1+kkill_RTX*RTX_bm/(KC50_RTX+RTX_bm))*(1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_bm)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_bm/kc50_mp)+1))
+    r_Apop_NB_b <- kap_b*NB_bm/kp_bone_marrow_b_cell*(1+kkill_INEB*INEB_bm/(kc50_ineb+INEB_bm))*(1+kkill_RTX*RTX_bm/(KC50_RTX+RTX_bm)) * (1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_bm)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_bm/kc50_mp)+1))
+    r_Apop_PC_b <- kap_bm*PC_bm/kp_bone_marrow_plasma_cell
     r_Dist_bm_to_s_RTX <- Qbm_BW*(RTX_s-RTX_bm/kp_bone_marrow)
     r_Differentiation_to_PC_in_GCB <- kin_PC * vGCB2 * Eff_IL6_df
     r_Dist_bm_to_pl_MP <- Qbm_BW*(MP_pl-MP_bm/kp_bone_marrow_mp)
     r_Dist_pe_to_pl_MP <- Qperi_BW*(MP_pl-MP_pe)
     r_MP_CL <- CL_MP_BW*MP_pl
-    r_Differentiation_ProB_1a <- ckdf*ProB_bm/k_bm_b*(1+smax_mp*Eff_MPbm)
-    r_Differentiation_ProB_1b <- beta1*ckdf*ProB_bm/k_bm_b*(1+smax_mp*Eff_MPbm)
-    r_Differentiation_PreB_1a <- ckdf*PreB_bm/k_bm_b*(1+smax_mp*Eff_MPbm)
-    r_Differentiation_PreB_1b <- beta2*ckdf*PreB_bm/k_bm_b*(1+smax_mp*Eff_MPbm)
-    r_Differentiation_IB_1a <- ckdf*IB_bm/k_bm_b*(1+smax_mp*Eff_MPbm)
-    r_Differentiation_IB_1b <- beta3*ckdf*IB_bm/k_bm_b*(1+smax_mp*Eff_MPbm)
-    r_Apop_IB_b <- kap_b*IB_bm/k_bm_b*(1+kkill_INEB*INEB_bm/(kc50_ineb+INEB_bm))*(1+kkill_RTX*RTX_bm/(KC50_RTX+RTX_bm))*(1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_bm)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_bm/kc50_mp)+1))
-    r_Apop_PreB_b <- kap_b*PreB_bm/k_bm_b*(1+kkill_INEB*INEB_bm/(kc50_ineb+INEB_bm))*(1+sf_cd20preb*kkill_RTX*RTX_bm/(KC50_RTX+RTX_bm))*(1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_bm)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_bm/kc50_mp)+1))
-    r_Apop_ProB_b <- kap_b*ProB_bm/k_bm_b *(1+kkill_INEB*INEB_bm/(kc50_ineb+INEB_bm))*(1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_bm)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_bm/kc50_mp)+1))
+    r_Differentiation_ProB_1a <- ckdf*ProB_bm/kp_bone_marrow_b_cell*(1+smax_mp*Eff_MPbm)
+    r_Differentiation_ProB_1b <- beta1*ckdf*ProB_bm/kp_bone_marrow_b_cell*(1+smax_mp*Eff_MPbm)
+    r_Differentiation_PreB_1a <- ckdf*PreB_bm/kp_bone_marrow_b_cell*(1+smax_mp*Eff_MPbm)
+    r_Differentiation_PreB_1b <- beta2*ckdf*PreB_bm/kp_bone_marrow_b_cell*(1+smax_mp*Eff_MPbm)
+    r_Differentiation_IB_1a <- ckdf*IB_bm/kp_bone_marrow_b_cell*(1+smax_mp*Eff_MPbm)
+    r_Differentiation_IB_1b <- beta3*ckdf*IB_bm/kp_bone_marrow_b_cell*(1+smax_mp*Eff_MPbm)
+    r_Apop_IB_b <- kap_b*IB_bm/kp_bone_marrow_b_cell*(1+kkill_INEB*INEB_bm/(kc50_ineb+INEB_bm))*(1+kkill_RTX*RTX_bm/(KC50_RTX+RTX_bm))*(1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_bm)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_bm/kc50_mp)+1))
+    r_Apop_PreB_b <- kap_b*PreB_bm/kp_bone_marrow_b_cell*(1+kkill_INEB*INEB_bm/(kc50_ineb+INEB_bm))*(1+sf_cd20preb*kkill_RTX*RTX_bm/(KC50_RTX+RTX_bm))*(1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_bm)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_bm/kc50_mp)+1))
+    r_Apop_ProB_b <- kap_b*ProB_bm/kp_bone_marrow_b_cell *(1+kkill_INEB*INEB_bm/(kc50_ineb+INEB_bm))*(1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_bm)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_bm/kc50_mp)+1))
     r_Bioconversion_Prodrug_to_MP <- kbcv_mp*MP_prodrug
-    r_Drug_Mediated_Int_PreBbm <- kon_RTX*(RTX_bm)*(PreB_bm)/k_bm_b-koff_RTX*RPreB_bm/k_bm_b*AVO/rd20
-    r_Drug_Mediated_Int_IBbm <- kon_RTX*(RTX_bm)*(IB_bm)/k_bm_b-koff_RTX*RIB_bm/k_bm_b*AVO/rd20
-    r_Drug_Mediated_Int_NBbm <- kon_RTX*(RTX_bm)*(NB_bm)/k_bm_b-koff_RTX*RNB_bm/k_bm_b*AVO/rd20
-    r_Drug_Mediated_Int_TBbm <- kon_RTX*(RTX_bm)*(TB_bm1)/k_bm_b-koff_RTX*RTB_bm1/k_bm_b*AVO/rd20
-    r_Apop_trPreB_b <- kelm_rtx*RPreB_bm/k_bm_b
-    r_Apop_trTB_b1 <- kelm_rtx*RTB_bm1/k_bm_b
-    r_Apop_trIB_b <- kelm_rtx*RIB_bm/k_bm_b
-    r_Apop_trNB_b <- kelm_rtx*RNB_bm/k_bm_b
+    r_Drug_Mediated_Int_PreBbm <- kon_RTX*(RTX_bm)*(PreB_bm)/kp_bone_marrow_b_cell-koff_RTX*RPreB_bm/kp_bone_marrow_b_cell*AVO/rd20
+    r_Drug_Mediated_Int_IBbm <- kon_RTX*(RTX_bm)*(IB_bm)/kp_bone_marrow_b_cell-koff_RTX*RIB_bm/kp_bone_marrow_b_cell*AVO/rd20
+    r_Drug_Mediated_Int_NBbm <- kon_RTX*(RTX_bm)*(NB_bm)/kp_bone_marrow_b_cell-koff_RTX*RNB_bm/kp_bone_marrow_b_cell*AVO/rd20
+    r_Drug_Mediated_Int_TBbm <- kon_RTX*(RTX_bm)*(TB_bm1)/kp_bone_marrow_b_cell-koff_RTX*RTB_bm1/kp_bone_marrow_b_cell*AVO/rd20
+    r_Apop_trPreB_b <- kelm_rtx*RPreB_bm/kp_bone_marrow_b_cell
+    r_Apop_trTB_b1 <- kelm_rtx*RTB_bm1/kp_bone_marrow_b_cell
+    r_Apop_trIB_b <- kelm_rtx*RIB_bm/kp_bone_marrow_b_cell
+    r_Apop_trNB_b <- kelm_rtx*RNB_bm/kp_bone_marrow_b_cell
     r_Drug_Mediated_Int_TBs <- kon_RTX*(RTX_s)*(TB_s)-koff_RTX*RTB_s*AVO/rd20
     r_Apop_iTB <- kelm_rtx*RTB_s
     r_Apop_iNB <- kelm_rtx*RNB_s
@@ -470,19 +470,19 @@ Nakada_2026_bcell_sclerosis_qsp <- function() {
     r_Apop_PB_slo <- ckap_P*PB_slo/1*(1+kkillpc_ineb*INEB_ly/(kc50pc_ineb+INEB_ly))*(1+(kkill_PNL/kc50_pn*0+kkill_PNS/kc50_pn*fu_PNS*0+kkill_MP/kc50_mp*fu_MP*MP_pe)/((0/kc50_pn+fu_PNS*0/kc50_pn+fu_MP*MP_pe/kc50_mp)+1))
     r_Migration_SLO_Systemic_PB <- ksl_PC*PB_s-kls*PB_slo/1*Vslo/Vsys
     r_Migration_Systemic_BM_PB <- ksb_PC*PB_s-kbs*PB_bm/1*Vbm/Vsys
-    r_Drug_Mediated_Int_MBbm <- kon_RTX*(RTX_bm)*(MB_bm)/k_bm_b-koff_RTX*RMB_bm/k_bm_b*AVO/rd20
-    r_Apop_trNB_b_1 <- kelm_rtx*RMB_bm/k_bm_b
-    r_Drug_Mediated_Int_MBslo <- kon_RTX*(RTX_ly)*(RMB_slo)/k_slo_b-koff_RTX*RMB_slo/k_slo_b*AVO/rd20
-    r_Apop_trNB_b_2 <- kelm_rtx*RMB_slo/k_slo_b
-    r_Drug_Mediated_Int_MBslo_1 <- kon_RTX*(RTX_ly)*(RMB_slo*rd20/AVO)/k_slo_b-koff_RTX*RMB_slo/k_slo_b
+    r_Drug_Mediated_Int_MBbm <- kon_RTX*(RTX_bm)*(MB_bm)/kp_bone_marrow_b_cell-koff_RTX*RMB_bm/kp_bone_marrow_b_cell*AVO/rd20
+    r_Apop_trNB_b_1 <- kelm_rtx*RMB_bm/kp_bone_marrow_b_cell
+    r_Drug_Mediated_Int_MBslo <- kon_RTX*(RTX_ly)*(RMB_slo)/kp_secondary_lymphoid_organ_b_cell-koff_RTX*RMB_slo/kp_secondary_lymphoid_organ_b_cell*AVO/rd20
+    r_Apop_trNB_b_2 <- kelm_rtx*RMB_slo/kp_secondary_lymphoid_organ_b_cell
+    r_Drug_Mediated_Int_MBslo_1 <- kon_RTX*(RTX_ly)*(RMB_slo*rd20/AVO)/kp_secondary_lymphoid_organ_b_cell-koff_RTX*RMB_slo/kp_secondary_lymphoid_organ_b_cell
     r_Drug_Mediated_Int_MBs_1 <- kon_RTX*(RTX_s)*(MB_s*rd20/AVO)-koff_RTX*RMB_s
-    r_Drug_Mediated_Int_MBbm_1 <- kon_RTX*(RTX_bm)*(MB_bm*rd20/AVO)/k_bm_b-koff_RTX*RMB_bm/k_bm_b
+    r_Drug_Mediated_Int_MBbm_1 <- kon_RTX*(RTX_bm)*(MB_bm*rd20/AVO)/kp_bone_marrow_b_cell-koff_RTX*RMB_bm/kp_bone_marrow_b_cell
     r_Drug_Mediated_Int_NBs_1 <- kon_RTX*(RTX_s)*(NB_s*rd20/AVO)-koff_RTX*RNB_s
     r_Drug_Mediated_Int_TBs_1 <- kon_RTX*(RTX_s)*(TB_s*rd20/AVO)-koff_RTX*RTB_s
-    r_Drug_Mediated_Int_TBbm_1 <- kon_RTX*(RTX_bm)*(TB_bm1*rd20/AVO)/k_bm_b-koff_RTX*RTB_bm1/k_bm_b
-    r_Drug_Mediated_Int_IBbm_1 <- kon_RTX*(RTX_bm)*(IB_bm*rd20/AVO)/k_bm_b-koff_RTX*RIB_bm/k_bm_b
-    r_Drug_Mediated_Int_PreBbm_1 <- kon_RTX*(RTX_bm)*(PreB_bm*rd20/AVO)/k_bm_b-koff_RTX*RPreB_bm/k_bm_b
-    r_Drug_Mediated_Int_NBbm_1 <- kon_RTX*(RTX_bm)*(NB_bm*rd20/AVO)/k_bm_b-koff_RTX*RNB_bm/k_bm_b
+    r_Drug_Mediated_Int_TBbm_1 <- kon_RTX*(RTX_bm)*(TB_bm1*rd20/AVO)/kp_bone_marrow_b_cell-koff_RTX*RTB_bm1/kp_bone_marrow_b_cell
+    r_Drug_Mediated_Int_IBbm_1 <- kon_RTX*(RTX_bm)*(IB_bm*rd20/AVO)/kp_bone_marrow_b_cell-koff_RTX*RIB_bm/kp_bone_marrow_b_cell
+    r_Drug_Mediated_Int_PreBbm_1 <- kon_RTX*(RTX_bm)*(PreB_bm*rd20/AVO)/kp_bone_marrow_b_cell-koff_RTX*RPreB_bm/kp_bone_marrow_b_cell
+    r_Drug_Mediated_Int_NBbm_1 <- kon_RTX*(RTX_bm)*(NB_bm*rd20/AVO)/kp_bone_marrow_b_cell-koff_RTX*RNB_bm/kp_bone_marrow_b_cell
 
     # --- ODEs (amount space): d/dt(amount) = sum of stoichiometry * rate * reaction-compartment volume ---
     d/dt(A_RTX_s) <- -1*r_RTX_CL*Vserum -1*r_Dist_s_to_ti_RTX*Vserum -1*r_Dist_s_to_le_RTX*Vserum +1*r_Dist_ly_to_s_RTX*Vlymph -1*r_Dist_bm_to_s_RTX*Vserum
