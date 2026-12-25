@@ -5114,6 +5114,8 @@ navbar:
         href: articles/Ruppel_2017_insulin.html
       - text: "Insulin typical rat (Miyazaki 2020)"
         href: articles/Miyazaki_2020_insulin_rat.html
+      - text: "InsulinDegludec (FDA 2015)"
+        href: articles/FDA_2015_insulinDegludec.html
       - text: "Interferon alfa 2b (Chatelut 1999)"
         href: articles/Chatelut_1999_interferon_alfa_2b.html
       - text: "InterferonAlfa2a (Jeon 2013)"
@@ -12349,6 +12351,7 @@ articles:
   - articles/Eyler_2014_ertapenem
   - articles/Ezuruike_2018_ethinylestradiol
   - articles/Ezzati_2014_dexmedetomidine_piglet
+  - articles/FDA_2015_insulinDegludec
   - articles/Facius_2018_roflumilast
   - articles/Faelens_2021_infliximab
   - articles/Faessel_2019_pevonedistat

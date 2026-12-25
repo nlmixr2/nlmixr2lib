@@ -1,0 +1,787 @@
+---
+title: "Insulin degludec (FDA 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Insulin degludec (FDA 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  error = FALSE,
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+ui <- rxode2::rxode(readModelDb("FDA_2015_insulinDegludec"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Regulatory review: [FDA Clinical Pharmacology Review, NDA 203313/S-02 (Ryzodeg 70/30, pediatric PREA review)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/44_203313%20insulin%20degludec-insulin%20aspart%20clinpharm%20prea.pdf)
+
+**Model provenance (sponsor vs. FDA reviewer):** The population pharmacokinetic
+(popPK) model packaged here was **fitted by the sponsor** (Novo Nordisk Inc.,
+NDA 203313 Module 5.3.3.5, *Modelling Report for Ryzodeg*, p. 49) using
+first-order conditional estimation with interaction (FOCE+I) in NONMEM, and was
+**independently confirmed by the FDA review team** (R. Singh, N. Mehrotra, and
+M. Khurana, Office of Clinical Pharmacology / Division of Pharmacometrics) using
+NONMEM 7.3 (Appendix Section 4.2, pp. 21-23).
+
+Ryzodeg 70/30 (IDegAsp) is a soluble co-formulation containing 70% long-acting
+basal insulin degludec (IDeg) and 30% rapid-acting prandial insulin aspart
+(IAsp) at 100 U/mL. The population PK analysis in NDA 203313/S-02 characterizes
+the **insulin degludec (IDeg)** component only; no popPK model was fitted for
+insulin aspart in this review. Although original NDA 203313 (later deemed
+BLA 203313) was approved for adults on September 25, 2015, this pediatric
+Clinical Pharmacology Review evaluates Supplement 2 (Serial 0069, submitted
+February 16, 2016; electronically signed November 13, 2016; Reference ID
+4012824). Table 2 of the review (p. 10) also lists summary point estimates from
+three separate NDA 203314 (Tresiba) analyses for cross-study comparison without
+residual error or demographic details; only the Ryzodeg pediatric popPK model
+(Table 5, Appendix 4.1-4.2) is fully specified in this review and implemented
+here.
+
+# Population
+
+The pooled population PK dataset summarized in Tables 3 and 4 of the review
+(pp. 16-17, sourced from NDA 203313 Module 5.3.3.5, pp. 22-23) comprised
+**N = 243** subjects with type 1 diabetes mellitus (T1DM) across three clinical
+trials:
+
+* **Trial NN1250-3561 (N = 169, 70%):** 26-week multinational pediatric phase 3
+  efficacy and safety trial in children and adolescents (aged 1 to <18 years)
+  receiving once-daily titrated subcutaneous IDeg with sparse steady-state PK
+  sampling at weeks 2, 12, and 26.
+* **Trial NN1250-1995 (N = 36, 15%):** single-center, randomized, crossover,
+  single-dose PK trial of 0.4 U/kg subcutaneous IDeg with rich sampling through
+  72 h in children (6-11 years), adolescents (12-17 years), and adults
+  (18-65 years).
+* **Trial NN5401-1982 (N = 38, 15%):** single-center, open-label, single-dose
+  PK/PD trial of 0.5 U/kg subcutaneous IDegAsp (0.35 U/kg IDeg + 0.15 U/kg IAsp)
+  with rich sampling through 57 h in children (6-11 years), adolescents
+  (12-17 years), and adults (18-65 years).
+
+Across all 243 subjects, mean (SD) age was 12.1 (7.0) years (range 1.5-57.0
+years), mean body weight was 45.1 (21.1) kg (range 11.2-102.0 kg), mean BMI was
+19.7 (3.8) kg/m^2 (range 12.9-34.5 kg/m^2), and mean BMI z-score was 0.59
+(1.01) (range -2.97 to 3.51). Forty-four percent (108/243) were female and 56%
+(135/243) were male. By race, 84% (203/243) were White, 9% (22/243) were Asian
+Non-Indian (all 22 enrolled in Japan in Trial 3561), and 7% (18/243) were
+pooled into the Other race category (Other: 10 [4%], Black or African American:
+5 [2%], Missing: 2 [1%], Native Hawaiian or other Pacific Islander: 1 [<1%]).
+By ethnicity, 3% (7/243) were Hispanic or Latino. Note that Section 1.3 prose
+(p. 4) cites 75 rich-PK and 174 sparse-PK subjects (249 total) prior to final
+dataset exclusions, whereas Tables 3 and 4 report the final popPK dataset total
+of N = 243.
+
+The same metadata are accessible programmatically via
+`readModelDb("FDA_2015_insulinDegludec")()$population`.
+
+# Source trace
+
+Every parameter estimate is documented inline in
+`inst/modeldb/specificDrugs/FDA_2015_insulinDegludec.R` and traced below to its
+exact location in the FDA Clinical Pharmacology Review (NDA 203313/S-02,
+Reference ID 4012824).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (`KA`, absorption rate constant) | `log(0.0450)` 1/h (8.20% RSE; 95% CI [0.0378; 0.0522]) | Table 5, p. 19 (NDA 203313 Mod. 5.3.3.5 p. 49) |
+| `lktr` (`KT`, transit rate constant) | `log(0.818)` 1/h (12.0% RSE; 95% CI [0.626; 1.01]) | Table 5, p. 19 (Table 2 p. 10 prints 0.819) |
+| `lcl` (`CL/F`, typical apparent clearance) | `log(1.68)` L/h (4.73% RSE; 95% CI [1.52; 1.84]) | Table 5, p. 19; Appendix 4.1 p. 16 |
+| `lvc` (`V/F`, typical apparent volume) | `log(10.6)` L (13.4% RSE; 95% CI [7.79; 13.4]) | Table 5, p. 19; Appendix 4.1 p. 16 |
+| `e_wt_cl` (`theta_wt,CL`, allometric exponent on CL/F) | `0.982` (7.38% RSE; 95% CI [0.840; 1.12]) | Table 5, p. 19; Appendix 4.1 p. 16 |
+| `e_wt_vc` (`theta_wt,V`, allometric exponent on V/F) | `1.13` (19.3% RSE; 95% CI [0.705; 1.56]) | Table 5, p. 19; Appendix 4.1 p. 16 |
+| `e_race_asian_cl` (`theta_Asian Non-Indian` on CL/F) | `0.424` (18.5% RSE; 95% CI [0.270; 0.578]) | Table 5, p. 19; Sec. 2.3.1 p. 9 (exp(0.424) = 1.53, +53% CL/F) |
+| `e_race_other_cl` (`theta_Other` on CL/F) | `-0.133` (153% RSE; 95% CI [-0.532; 0.266]) | Table 5, p. 19 |
+| `etalcl` (`IIV - CL/F`, variance) | `0.23444` (51.4% CV; 2.45% shrinkage; `log(0.514^2 + 1)`) | Table 5, p. 19 |
+| `etalvc` (`IIV - V/F`, variance) | `0.18665` (45.3% CV; 46.2% shrinkage; `log(0.453^2 + 1)`) | Table 5, p. 19 |
+| `propSd` (`Sigma1`, proportional residual error) | `0.189` (18.9% CV; 11.2% shrinkage) | Table 5, p. 19 |
+| `addSd` (`Sigma2`, additive residual error) | `107` pmol/L (SD; 10.8% shrinkage) | Table 5, p. 19 |
+| Reference body weight (`WT_ref`) | `75` kg | Verified to <0.3% from Figures 1, 3 (pp. 4, 11) and Figure 8 (p. 20) |
+| Unit conversion (`u_to_pmol`) | `6000` pmol/U (1 U = 6 nmol) | Standard IDeg U-100 = 600 nmol/mL stoichiometry; verified against Figures 1, 3, and 8 |
+| Structural ODEs (`depot -> transit1 -> central`) | 1-cmt with 1 transit cmt, first-order absorption and elimination | Appendix 4.1, p. 15 |
+| Covariate equations (`cl`, `vc`, `race_cl`) | Power weight allometry + exponential race effect on CL/F | Appendix 4.1, pp. 15-16; Section 2.3.1, p. 9 |
+| Observation and combined error (`Cc`) | `Cc <- u_to_pmol * central / vc`; `prop(propSd) + add(addSd)` | Table 5, p. 19; Figures 1, 3, 6-8 |
+
+# Virtual cohort and simulations
+
+Original clinical trial observations are not publicly available. Below we
+construct three virtual simulation setups to replicate the review's figures and
+verify model behavior:
+
+1. **Typical-subject steady-state age-group profiles (Figures 1 and 3):**
+   Typical White subjects at the four reported age-group median weights
+   (17.7 kg for 1-5 years, 35.0 kg for 6-11 years, 59.6 kg for 12-17 years, and
+   76.0 kg for 18-65 years) receiving once-daily 0.4 U/kg IDeg at steady state.
+2. **Steady-state exposure vs. body weight (Figure 8):** Typical White subjects
+   spanning 10-100 kg receiving either a fixed 10 U once-daily dose or a
+   weight-based 0.4 U/kg once-daily dose at steady state.
+3. **Stochastic pediatric steady-state VPC (Figure 7) and single-dose PK
+   cohorts:** 100 virtual subjects per pediatric age stratum (1-5, 6-11, and
+   12-17 years) with body-weight distributions anchored to Figure 1/3 medians
+   and Table 3 ranges, plus race proportions from Table 4 (84% White, 9% Asian
+   Non-Indian, 7% Other), as well as typical single-dose profiles matching
+   Trial 1995 (0.4 U/kg) and Trial 1982 (0.35 U/kg IDeg).
+
+```{r simulate}
+mod <- readModelDb("FDA_2015_insulinDegludec")
+mod_typ <- rxode2::zeroRe(mod)
+
+# 1. Typical-subject steady-state profiles for Figures 1 and 3 (0.4 U/kg OD)
+age_medians <- tibble::tibble(
+  id = 1:4,
+  age_group = factor(
+    c(
+      "1-5 years (Median BW = 17.7 kg)",
+      "6-11 years (Median BW = 35 kg)",
+      "12-17 years (Median BW = 59.6 kg)",
+      "18-65 years (Median BW = 76 kg)"
+    ),
+    levels = c(
+      "1-5 years (Median BW = 17.7 kg)",
+      "6-11 years (Median BW = 35 kg)",
+      "12-17 years (Median BW = 59.6 kg)",
+      "18-65 years (Median BW = 76 kg)"
+    )
+  ),
+  WT = c(17.7, 35.0, 59.6, 76.0),
+  RACE_ASIAN = 0,
+  RACE_OTHER = 0
+)
+
+grid_24h <- seq(0, 24, by = 0.25)
+
+ev_fig1 <- dplyr::bind_rows(
+  age_medians |>
+    dplyr::mutate(
+      time = 0, amt = 0.4 * WT, evid = 1L, ii = 24, ss = 1L, cmt = "depot"
+    ),
+  age_medians |>
+    tidyr::crossing(time = grid_24h) |>
+    dplyr::mutate(
+      amt = 0, evid = 0L, ii = 0, ss = 0L, cmt = "central"
+    )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_fig1 <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_fig1,
+  keep = c("age_group", "WT"),
+  rtol = 1e-10, atol = 1e-12,
+  ssRtol = 1e-10, ssAtol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+# 2. Steady-state exposure vs. body weight across 10-100 kg (Figure 8)
+wt_seq <- seq(10, 100, by = 5)
+n_wt <- length(wt_seq)
+
+fig8_subj <- dplyr::bind_rows(
+  tibble::tibble(
+    id = seq_len(n_wt),
+    regimen = "10 U OD (fixed)",
+    WT = wt_seq,
+    dose_u = 10,
+    RACE_ASIAN = 0,
+    RACE_OTHER = 0
+  ),
+  tibble::tibble(
+    id = n_wt + seq_len(n_wt),
+    regimen = "0.4 U/kg OD",
+    WT = wt_seq,
+    dose_u = 0.4 * wt_seq,
+    RACE_ASIAN = 0,
+    RACE_OTHER = 0
+  )
+)
+
+ev_fig8 <- dplyr::bind_rows(
+  fig8_subj |>
+    dplyr::mutate(
+      time = 0, amt = dose_u, evid = 1L, ii = 24, ss = 1L, cmt = "depot"
+    ),
+  fig8_subj |>
+    tidyr::crossing(time = grid_24h) |>
+    dplyr::mutate(
+      amt = 0, evid = 0L, ii = 0, ss = 0L, cmt = "central"
+    )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(ev_fig8[, c("id", "time", "evid")])))
+
+sim_fig8 <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_fig8,
+  keep = c("regimen", "WT", "dose_u"),
+  rtol = 1e-10, atol = 1e-12,
+  ssRtol = 1e-10, ssAtol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+# 3. Stochastic pediatric steady-state VPC (n = 100 per age group, <= 200 cap)
+set.seed(20150925)
+
+make_ped_cohort <- function(n, label, wt_mean, wt_sd, wt_min, wt_max, dose_u_kg, id_offset) {
+  wt <- pmin(pmax(rnorm(n, mean = wt_mean, sd = wt_sd), wt_min), wt_max)
+  race_draw <- sample(
+    c("White", "Asian", "Other"),
+    size = n,
+    replace = TRUE,
+    prob = c(203, 22, 18) / 243
+  )
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    age_stratum = label,
+    WT = wt,
+    RACE_ASIAN = as.numeric(race_draw == "Asian"),
+    RACE_OTHER = as.numeric(race_draw == "Other"),
+    dose_u = dose_u_kg * wt
+  )
+  dplyr::bind_rows(
+    subj |>
+      dplyr::mutate(
+        time = 0, amt = dose_u, evid = 1L, ii = 24, ss = 1L, cmt = "depot"
+      ),
+    subj |>
+      tidyr::crossing(time = seq(0, 24, by = 1)) |>
+      dplyr::mutate(
+        amt = 0, evid = 0L, ii = 0, ss = 0L, cmt = "central"
+      )
+  )
+}
+
+ev_vpc <- dplyr::bind_rows(
+  make_ped_cohort(100L, "1-5 years",   17.7, 3.5, 11.2, 26.0, 0.31,   0L),
+  make_ped_cohort(100L, "6-11 years",  35.0, 8.0, 18.0, 58.0, 0.33, 100L),
+  make_ped_cohort(100L, "12-17 years", 59.6, 13.0, 32.0, 102.0, 0.41, 200L)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(ev_vpc[, c("id", "time", "evid")])))
+
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = ev_vpc,
+  keep = c("age_stratum", "WT"),
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    age_stratum = factor(age_stratum, levels = c("1-5 years", "6-11 years", "12-17 years"))
+  )
+```
+
+# Replicate published figures
+
+## Figures 1 and 3: Steady-state IDeg profiles by age group (0.4 U/kg OD)
+
+Figures 1 (p. 4) and 3 (p. 11) of the FDA review present identical model-derived
+steady-state 24-hour concentration-time profiles for typical subjects at the
+median body weights of the four age groups dosed with 0.4 U/kg IDeg once daily.
+Because the estimated allometric exponent on CL/F (`0.982`) is nearly unity,
+dosing per kilogram of body weight produces closely overlapping steady-state
+profiles across all age groups (peak ~5,140 pmol/L at 8.5-9.0 h post-dose;
+trough ~3,240-3,480 pmol/L).
+
+```{r figure-1-3}
+# Replicates Figures 1 (p. 4) and 3 (p. 11) of FDA NDA 203313/S-02 review
+ggplot(sim_fig1, aes(x = time, y = Cc, colour = age_group, linetype = age_group)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_continuous(limits = c(0, 10000), breaks = seq(0, 10000, by = 2000)) +
+  scale_x_continuous(breaks = seq(0, 24, by = 5)) +
+  labs(
+    x = "Time After Latest Dose (h)",
+    y = "IDeg Concentration (pmol/L)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Figures 1 & 3 -- Steady-state IDeg profile (0.4 U/kg OD)",
+    caption = "Replicates Figures 1 and 3 of FDA NDA 203313/S-02 Clinical Pharmacology Review (typical White subjects)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Figure 8: Steady-state AUC0-24 and Cmax vs. body weight (10 U vs. 0.4 U/kg)
+
+Figure 8 (p. 20) compares steady-state `AUC_0-24h` and `Cmax` across 10-100 kg
+for fixed 10 U once-daily dosing (top row) versus weight-based 0.4 U/kg
+once-daily dosing (bottom row). Fixed dosing yields a steep inverse exposure
+relationship with body weight (approximately 5-fold lower `AUC_0-24h` at 100 kg
+vs. 20 kg), whereas weight-based dosing holds both `AUC_0-24h` (~104,000-108,000
+pmol*h/L) and `Cmax` (~5,140 pmol/L) essentially flat across the full weight
+range.
+
+```{r figure-8, fig.height = 5.5}
+# Replicates Figure 8 (p. 20) of FDA NDA 203313/S-02 review
+# Compute steady-state AUC0-24 and Cmax via PKNCA (no inline trapezoid)
+fig8_conc <- sim_fig8 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, regimen, WT)
+
+fig8_dose <- ev_fig8 |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, regimen, WT)
+
+fig8_nca <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(fig8_conc, Cc ~ time | regimen + WT + id, concu = "pmol/L", timeu = "h"),
+    PKNCA::PKNCAdose(fig8_dose, amt ~ time | regimen + WT + id, doseu = "U"),
+    intervals = data.frame(start = 0, end = 24, cmax = TRUE, auclast = TRUE)
+  )
+)
+
+fig8_summary <- as.data.frame(fig8_nca$result) |>
+  dplyr::mutate(
+    metric = dplyr::case_when(
+      PPTESTCD == "auclast" ~ "Steady State IDeg AUC_0-24h ((pmol/L)*h)",
+      PPTESTCD == "cmax"    ~ "Steady State IDeg C_max (pmol/L)"
+    ),
+    regimen = factor(regimen, levels = c("10 U OD (fixed)", "0.4 U/kg OD"))
+  )
+
+ggplot(fig8_summary, aes(x = WT, y = PPORRES)) +
+  geom_line(linewidth = 0.9, colour = "#1f4e79") +
+  facet_grid(regimen ~ metric, scales = "free_y") +
+  scale_x_continuous(breaks = seq(20, 100, by = 20)) +
+  labs(
+    x = "Body Weight (kg)",
+    y = NULL,
+    title = "Figure 8 -- Steady-state IDeg AUC0-24 and Cmax vs. body weight",
+    caption = "Replicates Figure 8 of FDA NDA 203313/S-02 Clinical Pharmacology Review (typical White subjects, 10-100 kg)."
+  ) +
+  theme_bw()
+```
+
+## Figure 7: Simplified pediatric steady-state VPC
+
+Figure 7 (p. 19) displays the simplified visual predictive check across the
+three pediatric age strata (1-5, 6-11, and 12-17 years) in Trial 3561, where
+mean daily basal doses increase slightly with age (0.31, 0.33, and 0.41 U/kg at
+week 16 in Trial 3816, p. 11). The stochastic simulation below (100 virtual
+subjects per age stratum with IIV on CL/F and V/F) reproduces the geometric mean
+level (~2,000-5,000 pmol/L) and wide inter-individual spread shown in Figure 7.
+
+```{r figure-7}
+# Replicates Figure 7 (p. 19) of FDA NDA 203313/S-02 review
+vpc_summary <- sim_vpc |>
+  dplyr::mutate(Cc_pos = pmax(Cc, 1e-3)) |>
+  dplyr::group_by(age_stratum, time) |>
+  dplyr::summarise(
+    gmean = exp(mean(log(Cc_pos), na.rm = TRUE)),
+    q05   = quantile(Cc_pos, 0.05, na.rm = TRUE),
+    q95   = quantile(Cc_pos, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_summary, aes(x = time, y = gmean)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "#6baed6", alpha = 0.35) +
+  geom_line(colour = "#08519c", linewidth = 0.9) +
+  facet_wrap(~age_stratum) +
+  coord_cartesian(ylim = c(0, 12000)) +
+  labs(
+    x = "Time After Latest Dose (h)",
+    y = "IDeg Concentration (pmol/L)",
+    title = "Figure 7 -- Simulated pediatric steady-state profiles (geometric mean and 90% PI)",
+    caption = "Illustrates Figure 7 of FDA NDA 203313/S-02 Clinical Pharmacology Review (100 virtual subjects/stratum)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## Steady-state NCA by age group and race covariate verification
+
+We run PKNCA on the steady-state 0.4 U/kg once-daily typical-subject profiles
+across the four age-group median weights, and additionally include a 75 kg
+Asian Non-Indian and a 75 kg Other-race subject to verify the exponential race
+covariate effect on apparent clearance.
+
+```{r pknca-ss}
+ss_cohorts <- tibble::tibble(
+  id = 1:6,
+  treatment = c(
+    "1-5 y (17.7 kg, White)",
+    "6-11 y (35.0 kg, White)",
+    "12-17 y (59.6 kg, White)",
+    "18-65 y (76.0 kg, White)",
+    "Adult ref (75.0 kg, Asian Non-Indian)",
+    "Adult ref (75.0 kg, Other)"
+  ),
+  WT = c(17.7, 35.0, 59.6, 76.0, 75.0, 75.0),
+  RACE_ASIAN = c(0, 0, 0, 0, 1, 0),
+  RACE_OTHER = c(0, 0, 0, 0, 0, 1)
+)
+
+ev_ss <- dplyr::bind_rows(
+  ss_cohorts |>
+    dplyr::mutate(
+      time = 0, amt = 0.4 * WT, evid = 1L, ii = 24, ss = 1L, cmt = "depot"
+    ),
+  ss_cohorts |>
+    tidyr::crossing(time = grid_24h) |>
+    dplyr::mutate(
+      amt = 0, evid = 0L, ii = 0, ss = 0L, cmt = "central"
+    )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_ss <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_ss,
+  keep = c("treatment", "WT", "RACE_ASIAN", "RACE_OTHER"),
+  rtol = 1e-10, atol = 1e-12,
+  ssRtol = 1e-10, ssAtol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_ss_nca <- sim_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_ss_nca <- ev_ss |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_ss <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_ss_nca, Cc ~ time | treatment + id, concu = "pmol/L", timeu = "h"),
+    PKNCA::PKNCAdose(dose_ss_nca, amt ~ time | treatment + id, doseu = "U"),
+    intervals = data.frame(
+      start = 0, end = 24,
+      cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+    )
+  )
+)
+
+nca_ss_wide <- as.data.frame(nca_ss$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(treatment = factor(treatment, levels = ss_cohorts$treatment)) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmax, tmax, cmin, cav, auclast)
+
+nca_ss_wide |>
+  dplyr::mutate(
+    cmax = round(cmax, 1),
+    tmax = round(tmax, 2),
+    cmin = round(cmin, 1),
+    cav = round(cav, 1),
+    auclast = round(auclast, 0)
+  ) |>
+  dplyr::rename(
+    "Cohort (0.4 U/kg OD)" = treatment,
+    "Cmax,ss (pmol/L)" = cmax,
+    "Tmax,ss (h)" = tmax,
+    "Cmin,ss (pmol/L)" = cmin,
+    "Cavg,ss (pmol/L)" = cav,
+    "AUC0-24,ss (pmol*h/L)" = auclast
+  ) |>
+  knitr::kable(
+    caption = "Typical-subject steady-state PKNCA metrics following 0.4 U/kg IDeg once daily.",
+    align = c("l", "r", "r", "r", "r", "r")
+  )
+```
+
+## Single-dose PKNCA (Trial 1995 and Trial 1982 regimens)
+
+We also evaluate single-dose PK for a typical 75 kg White adult receiving
+0.4 U/kg IDeg (Trial 1995 regimen) and 0.35 U/kg IDeg (Trial 1982 regimen from
+0.5 U/kg IDegAsp 70/30) over 168 h to confirm dose proportionality and recover
+the absorption-limited (flip-flop) terminal half-life (`ln(2) / KA = 15.4 h`).
+
+```{r pknca-sd}
+sd_cohorts <- tibble::tibble(
+  id = 1:2,
+  treatment = c("Trial 1995: 0.4 U/kg IDeg SD (75 kg)", "Trial 1982: 0.35 U/kg IDeg SD (75 kg)"),
+  WT = c(75, 75),
+  dose_u = c(0.4 * 75, 0.35 * 75),
+  RACE_ASIAN = c(0, 0),
+  RACE_OTHER = c(0, 0)
+)
+
+grid_sd <- sort(unique(c(seq(0, 24, by = 0.5), seq(24, 168, by = 2))))
+
+ev_sd <- dplyr::bind_rows(
+  sd_cohorts |>
+    dplyr::mutate(time = 0, amt = dose_u, evid = 1L, cmt = "depot"),
+  sd_cohorts |>
+    tidyr::crossing(time = grid_sd) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_sd <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_sd,
+  keep = c("treatment", "WT"),
+  rtol = 1e-10, atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_nca <- ev_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_sd <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_sd_nca, Cc ~ time | treatment + id, concu = "pmol/L", timeu = "h"),
+    PKNCA::PKNCAdose(dose_sd_nca, amt ~ time | treatment + id, doseu = "U"),
+    intervals = data.frame(
+      start = 0, end = Inf,
+      cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+    )
+  )
+)
+
+as.data.frame(nca_sd$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::mutate(
+    cmax = round(cmax, 1),
+    tmax = round(tmax, 1),
+    aucinf.obs = round(aucinf.obs, 0),
+    half.life = round(half.life, 2)
+  ) |>
+  dplyr::rename(
+    "Single-dose regimen" = treatment,
+    "Cmax (pmol/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (pmol*h/L)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Typical-subject single-dose PKNCA metrics for a 75 kg White adult.",
+    align = c("l", "r", "r", "r", "r")
+  )
+```
+
+## Comparison against published exposure benchmarks
+
+The review does not print a tabular NCA summary for the popPK model; instead,
+it reports model-derived steady-state `AUC_0-24h` and `Cmax` curves across body
+weights in Figure 8 (p. 20) and steady-state concentration-time curves in
+Figures 1 and 3 (pp. 4, 11). The table below compares PKNCA steady-state metrics
+from our packaged model against values digitized by the maintainers directly
+from the solid median curve of Figure 8 (bottom panels, 0.4 U/kg OD) at five
+body weights spanning 20-100 kg.
+
+```{r nca_compare}
+fig8_bench_wts <- c(20, 40, 60, 80, 100)
+
+ev_bench <- dplyr::bind_rows(
+  tibble::tibble(
+    id = seq_along(fig8_bench_wts),
+    treatment = paste0(fig8_bench_wts, " kg (0.4 U/kg OD)"),
+    WT = fig8_bench_wts,
+    RACE_ASIAN = 0,
+    RACE_OTHER = 0,
+    time = 0,
+    amt = 0.4 * fig8_bench_wts,
+    evid = 1L,
+    ii = 24,
+    ss = 1L,
+    cmt = "depot"
+  ),
+  tibble::tibble(
+    id = seq_along(fig8_bench_wts),
+    treatment = paste0(fig8_bench_wts, " kg (0.4 U/kg OD)"),
+    WT = fig8_bench_wts,
+    RACE_ASIAN = 0,
+    RACE_OTHER = 0
+  ) |>
+    tidyr::crossing(time = grid_24h) |>
+    dplyr::mutate(amt = 0, evid = 0L, ii = 0, ss = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_bench <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_bench,
+  keep = c("treatment", "WT"),
+  rtol = 1e-10, atol = 1e-12,
+  ssRtol = 1e-10, ssAtol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+nca_bench <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(
+      sim_bench |> dplyr::filter(!is.na(Cc)) |> dplyr::select(id, time, Cc, treatment),
+      Cc ~ time | treatment + id,
+      concu = "pmol/L", timeu = "h"
+    ),
+    PKNCA::PKNCAdose(
+      ev_bench |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+      amt ~ time | treatment + id,
+      doseu = "U"
+    ),
+    intervals = data.frame(start = 0, end = 24, cmax = TRUE, auclast = TRUE)
+  )
+)
+
+# Digitized solid median curves from Figure 8 bottom panels (p. 20, 0.4 U/kg OD)
+published_fig8 <- tibble::tribble(
+  ~treatment,              ~cmax, ~auclast,
+  "20 kg (0.4 U/kg OD)",   5150,  104372,
+  "40 kg (0.4 U/kg OD)",   5150,  105464,
+  "60 kg (0.4 U/kg OD)",   5150,  106557,
+  "80 kg (0.4 U/kg OD)",   5150,  107104,
+  "100 kg (0.4 U/kg OD)",  5150,  107104
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_bench,
+  reference = published_fig8,
+  by = "treatment",
+  units = c(cmax = "pmol/L", auclast = "pmol*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated steady-state PKNCA vs. values digitized from Figure 8 (p. 20, 0.4 U/kg OD). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r validation-assertions, include = FALSE}
+# Deterministic structural and numerical verification checks (thread-count invariant)
+# 1. Steady-state mass balance: AUC0-24 == Dose_pmol / CL/F
+cl_expected <- 1.68 * (ss_cohorts$WT / 75)^0.982 *
+  exp(0.424 * ss_cohorts$RACE_ASIAN - 0.133 * ss_cohorts$RACE_OTHER)
+auc_expected <- (0.4 * ss_cohorts$WT * 6000) / cl_expected
+auc_sim <- nca_ss_wide$auclast[match(ss_cohorts$treatment, nca_ss_wide$treatment)]
+stopifnot(length(auc_sim) == nrow(ss_cohorts), !anyNA(auc_sim))
+stopifnot(max(abs(auc_sim / auc_expected - 1)) < 1e-3)
+
+# 2. Asian Non-Indian CL/F ratio reproduces the review's 53% higher CL/F (Sec. 2.3.1 p. 9)
+auc_white_76 <- nca_ss_wide$auclast[nca_ss_wide$treatment == "18-65 y (76.0 kg, White)"]
+auc_asian_75 <- nca_ss_wide$auclast[nca_ss_wide$treatment == "Adult ref (75.0 kg, Asian Non-Indian)"]
+cl_ratio_asian <- (0.4 * 75 * 6000 / auc_asian_75) / (1.68)
+stopifnot(abs(cl_ratio_asian - exp(0.424)) < 1e-3)
+
+# 3. Single-dose flip-flop terminal half-life matches ln(2)/KA = 15.40 h within 1%
+sd_t12 <- as.data.frame(nca_sd$result) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::pull(PPORRES)
+stopifnot(length(sd_t12) == 2L, all(abs(sd_t12 / (log(2) / 0.0450) - 1) < 0.01))
+
+# 4. Figure 8 benchmark agreement within 2%
+bench_res <- as.data.frame(nca_bench$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::inner_join(published_fig8, by = "treatment", suffix = c("_sim", "_ref"))
+stopifnot(nrow(bench_res) == 5L)
+stopifnot(max(abs(bench_res$cmax_sim / bench_res$cmax_ref - 1)) < 0.02)
+stopifnot(max(abs(bench_res$auclast_sim / bench_res$auclast_ref - 1)) < 0.02)
+```
+
+All ten steady-state comparison rows (`Cmax` and `AUC0-24` across 20-100 kg)
+agree with Figure 8 to within **<1%** (range -0.2% to +0.6%). For the Asian Non-Indian race effect,
+the model predicts `exp(0.424) = 1.528` (+52.8% higher CL/F, or 34.6% lower
+steady-state AUC vs. White subjects of equal weight), matching the review's
+reported "53% higher CL/F" (Section 2.3.1, p. 9). As noted in Section 2.1
+(p. 6), subcutaneous IDeg exhibits flip-flop kinetics in which the apparent
+terminal half-life is governed by the slow absorption rate constant (`KA =
+0.0450 1/h`, `t1/2 = 15.4 h` in this pediatric/adult popPK fit, vs. `kel =
+0.158 1/h` and `t1/2,elim = 4.4 h` at 75 kg; adult NCA background text on p. 6
+cites an adult terminal half-life of ~25 h from separate adult studies).
+
+# Assumptions and deviations
+
+* **Reference body weight (`75 kg`):** Table 5 and Appendix 4.1 do not print the
+  allometric reference body weight in text. The maintainers back-solved the
+  reference weight from the steady-state `AUC_0-24h` and `Cmax` curves in
+  Figure 8 (p. 20) and the four age-group median curves in Figures 1 and 3
+  (pp. 4, 11); across 20-100 kg, the curves uniquely identify `WT_ref = 75 kg`
+  (back-solved range 74.6-74.9 kg), reproducing both `AUC_0-24h` and `Cmax` to
+  within 0.5%.
+* **Dose-to-concentration unit conversion (`6000 pmol/U`):** Clinical doses are
+  administered in insulin units (`U`), while concentrations and additive
+  residual error (`Sigma2 = 107 pmol/L`) are in `pmol/L`. The model uses the
+  standard insulin degludec U-100 stoichiometry (`100 U/mL = 600 nmol/mL`, i.e.,
+  `1 U = 6000 pmol`), verified against Figures 1, 3, and 8.
+* **Table 5 vs. Table 2 transcription difference for `KT`:** Table 5 (p. 19,
+  sourced directly from NDA 203313 Module 5.3.3.5 p. 49 with RSEs and 95% CIs)
+  reports `KT = 0.818 1/h`, whereas the reviewer's cross-study summary Table 2
+  (p. 10) lists `0.819 1/h`. The primary Table 5 estimate (`0.818 1/h`) is
+  implemented.
+* **Serial transit-absorption ordering:** Appendix 4.1 specifies a single
+  transit compartment with first-order absorption (`KA`) and transit (`KT`)
+  rate constants. Because two serial linear first-order steps (`depot ->
+  transit1 -> central`) are mathematically commutative, `d/dt(depot) = -ktr *
+  depot`, `d/dt(transit1) = ktr * depot - ka * transit1`, `d/dt(central) = ka *
+  transit1 - kel * central` produces central concentrations identical to the
+  reversed ordering while reflecting rapid subcutaneous dissociation/transit
+  (`KT = 0.818 1/h`) followed by rate-limiting absorption (`KA = 0.0450 1/h`).
+* **Subject count discrepancy in review prose vs. tables:** Section 1.3 prose
+  (p. 4) describes 75 rich-PK subjects (Trials 1982 and 1995) plus 174
+  sparse-PK subjects (Trial 3561; 249 total), whereas the authoritative
+  demographic tables (Tables 3 and 4, pp. 16-17) report N = 243 subjects in the
+  final popPK dataset (169 + 36 + 38). `population$n_subjects` records 243.
+* **Assay specimen wording:** Appendix 4.1 (p. 15) explicitly states that
+  "serum concentration of IDeg" was measured in all three trials (`specimen =
+  "serum"` in `compartmentData$central`), whereas the bioanalytical heading in
+  Section 2.4.1 (p. 13) refers to "plasma samples".
+* **Race covariate grouping:** Per Appendix 4.1 (p. 15) and Table 4 (p. 17),
+  race was modeled with White (N = 203) as reference, `RACE_ASIAN` representing
+  Asian Non-Indian (N = 22, all enrolled in Japan in Trial 3561), and
+  `RACE_OTHER` pooling Black/African American (N = 5), Native Hawaiian/Pacific
+  Islander (N = 1), Other (N = 10), and Missing (N = 2). Although retained in
+  the sponsor's final popPK model (Table 5), the FDA review concluded that no
+  race-based dose adjustment is warranted because Asian Non-Indian subjects
+  originated from a single study (Trial 3561) and insulin is titrated to
+  glycemic response (Section 2.3.1, pp. 9-10).
+* **Excluded comparator models and E-R evaluation:** Three NDA 203314 (Tresiba)
+  comparison columns in Table 2 (p. 10) lack residual error, covariate
+  definitions, and demographics in this review and are not packaged here. The
+  review also mentions a sponsor linear exposure-response evaluation relating
+  pre-breakfast SMPG to steady-state AUC (p. 11) without printing model
+  equations or parameter estimates.
+* **Virtual cohort assumptions for Figure 7:** Individual subject body weights
+  for the pediatric VPC were sampled from truncated normal distributions
+  centered on the age-group medians from Figures 1 and 3 and bounded by Table 3
+  ranges, using the week-16 mean basal doses by age group reported on p. 11
+  (0.31, 0.33, and 0.41 U/kg).
