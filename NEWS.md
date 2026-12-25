@@ -2,9 +2,9 @@
 
 # development version
 
-- Add Muir 2026 lactated Ringer's solution volume kinetics ([doi:10.1111/evj.14534](https://doi.org/10.1111/evj.14534)) -- healthy, conscious adult mares.
+- Add Jansen-Storbacka 2026 erlotinib ([doi:10.1038/s41598-026-36712-x](https://doi.org/10.1038/s41598-026-36712-x)) -- adults with stage IV non-small cell lung cancer.
 
-- Add Mould 2026 infliximab initial-clearance outcome models (mucosal healing, CRP normalisation, ADA, composite, time to first ADA) ([doi:10.3748/wjg.v32.i5.113505](https://doi.org/10.3748/wjg.v32.i5.113505)) -- biologic-naive adults with Crohn's disease.
+- `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
