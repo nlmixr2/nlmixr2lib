@@ -116,21 +116,21 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     # V1 = 2.66 mL (vascular) + V2 = 16.34 mL (extravascular); 2.66 + 16.34 =
     # 19.00 exactly. V1 / V2 are from PK-Sim 11.2 (paper text below Eq 12).
     # ------------------------------------------------------------------
-    v_lung      <- fixed(1.25)   ; label("Lung volume (mL)")                          # Table 1 rat Lung Volume
+    v_lung_ml      <- fixed(1.25)   ; label("Lung volume (mL)")                          # Table 1 rat Lung Volume
     vheart     <- fixed(0.83)   ; label("Heart volume (mL)")                         # Table 1 rat Heart Volume
-    v_brain     <- fixed(1.43)   ; label("Brain volume (mL)")                         # Table 1 rat Brain Volume
+    v_brain_ml     <- fixed(1.43)   ; label("Brain volume (mL)")                         # Table 1 rat Brain Volume
     vmuscle    <- fixed(117.50) ; label("Muscle volume (mL)")                        # Table 1 rat Muscle Volume
     vskin      <- fixed(47.50)  ; label("Skin volume (mL)")                          # Table 1 rat Skin Volume
     vadipose1  <- fixed(2.66)   ; label("Adipose vascular sub-compartment volume V1 (mL)")      # paper text below Eq 12, 'for rats, they are 2.66 mL and 16.34 mL' (PK-Sim 11.2)
     vadipose2  <- fixed(16.34)  ; label("Adipose extravascular sub-compartment volume V2 (mL)") # paper text below Eq 12; V1 + V2 = 19.00 = Table 1 rat Adipose Volume
-    v_kidney    <- fixed(1.83)   ; label("Kidney volume (mL)")                        # Table 1 rat Kidney Volume
-    v_spleen    <- fixed(0.50)   ; label("Spleen volume (mL)")                        # Table 1 rat Spleen Volume
+    v_kidney_ml    <- fixed(1.83)   ; label("Kidney volume (mL)")                        # Table 1 rat Kidney Volume
+    v_spleen_ml    <- fixed(0.50)   ; label("Spleen volume (mL)")                        # Table 1 rat Spleen Volume
     vstomach   <- fixed(1.10)   ; label("Stomach volume (mL)")                       # Table 1 rat Stomach Volume
-    v_liver     <- fixed(9.15)   ; label("Liver volume (mL)")                         # Table 1 rat Liver Volume
+    v_liver_ml     <- fixed(9.15)   ; label("Liver volume (mL)")                         # Table 1 rat Liver Volume
     vvenous    <- fixed(13.60)  ; label("Venous blood volume (mL)")                  # Table 1 rat Vein Volume
     varterial  <- fixed(6.80)   ; label("Arterial blood volume (mL)")                # Table 1 rat Artery Volume
     vintestine <- fixed(10.01)  ; label("Intestine volume (mL)")                     # Table 1 rat intestine Volume
-    v_other     <- fixed(19.50)  ; label("Rest-of-body volume (mL)")                  # Table 1 rat 'Rest of body' Volume
+    v_other_ml     <- fixed(19.50)  ; label("Rest-of-body volume (mL)")                  # Table 1 rat 'Rest of body' Volume
 
     # ------------------------------------------------------------------
     # Organ blood flows (mL/min) -- Table 1, rat Blood Flow column.
@@ -147,12 +147,12 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     qmuscle    <- fixed(8.23)  ; label("Muscle blood flow (mL/min)")                 # Table 1 rat Muscle Blood Flow
     qadipose   <- fixed(5.82)  ; label("Adipose blood flow (mL/min)")                # Table 1 rat Adipose Blood Flow
     qskin      <- fixed(4.82)  ; label("Skin blood flow (mL/min)")                   # Table 1 rat Skin Blood Flow
-    q_kidney    <- fixed(11.71) ; label("Kidney blood flow (mL/min)")                 # Table 1 rat Kidney Blood Flow
+    q_kidney_ml    <- fixed(11.71) ; label("Kidney blood flow (mL/min)")                 # Table 1 rat Kidney Blood Flow
     qspleen    <- fixed(1.66)  ; label("Spleen blood flow (mL/min)")                 # Table 1 rat Spleen Blood Flow
-    q_stomach   <- fixed(1.13)  ; label("Stomach blood flow (mL/min)")                # Table 1 rat Stomach Blood Flow
+    q_stomach_ml   <- fixed(1.13)  ; label("Stomach blood flow (mL/min)")                # Table 1 rat Stomach Blood Flow
     qhepart    <- fixed(1.99)  ; label("Hepatic artery blood flow (mL/min)")         # Table 1 rat 'Liver-art' Blood Flow (Qhep in Eq 14)
     qintestine <- fixed(7.52)  ; label("Intestine blood flow (mL/min)")              # Table 1 rat intestine Blood Flow
-    q_other     <- fixed(35.29) ; label("Rest-of-body blood flow (mL/min)")           # Table 1 rat 'Rest of body' Blood Flow
+    q_other_ml     <- fixed(35.29) ; label("Rest-of-body blood flow (mL/min)")           # Table 1 rat 'Rest of body' Blood Flow
 
     # ------------------------------------------------------------------
     # Tissue:plasma partition coefficients (unitless) -- Table 1, rat Kt:pl
@@ -228,21 +228,21 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     #    mL and mL/min exactly as printed; convert to L and L/min so that
     #    with dosing in mg the concentrations come out in mg/L.
     # ================================================================
-    v_lung      <- v_lung      * 1e-3
+    v_lung      <- v_lung_ml      * 1e-3
     v_heart     <- vheart     * 1e-3
-    v_brain     <- v_brain     * 1e-3
+    v_brain     <- v_brain_ml     * 1e-3
     v_muscle    <- vmuscle    * 1e-3
     v_skin      <- vskin      * 1e-3
     v_adipose1  <- vadipose1  * 1e-3
     v_adipose2  <- vadipose2  * 1e-3
-    v_kidney    <- v_kidney    * 1e-3
-    v_spleen    <- v_spleen    * 1e-3
+    v_kidney    <- v_kidney_ml    * 1e-3
+    v_spleen    <- v_spleen_ml    * 1e-3
     v_stomach   <- vstomach   * 1e-3
-    v_liver     <- v_liver     * 1e-3
+    v_liver     <- v_liver_ml     * 1e-3
     v_venous    <- vvenous    * 1e-3
     v_arterial  <- varterial  * 1e-3
     v_intestine <- vintestine * 1e-3
-    v_other     <- v_other     * 1e-3
+    v_other     <- v_other_ml     * 1e-3
 
     q_total     <- qtotal     * 1e-3
     q_heart     <- qheart     * 1e-3
@@ -250,12 +250,12 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     q_muscle    <- qmuscle    * 1e-3
     q_adipose   <- qadipose   * 1e-3
     q_skin      <- qskin      * 1e-3
-    q_kidney    <- q_kidney    * 1e-3
+    q_kidney    <- q_kidney_ml    * 1e-3
     q_spleen    <- qspleen    * 1e-3
-    q_stomach   <- q_stomach   * 1e-3
+    q_stomach   <- q_stomach_ml   * 1e-3
     q_hepart    <- qhepart    * 1e-3
     q_intestine <- qintestine * 1e-3
-    q_other     <- q_other     * 1e-3
+    q_other     <- q_other_ml     * 1e-3
     ps_adipose  <- ps         * 1e-3
 
     # Total hepatic inflow: hepatic artery plus the three splanchnic organs

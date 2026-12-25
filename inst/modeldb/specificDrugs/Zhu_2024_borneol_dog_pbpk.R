@@ -104,21 +104,21 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     # Adipose 1500 mL total splits into V1 = 210 (vascular) + V2 = 1290
     # (extravascular) = 1500 exactly; V1 / V2 from PK-Sim 11.2.
     # ------------------------------------------------------------------
-    v_lung      <- fixed(85)   ; label("Lung volume (mL)")                            # Table 1 dog Lung Volume
+    v_lung_ml      <- fixed(85)   ; label("Lung volume (mL)")                            # Table 1 dog Lung Volume
     vheart     <- fixed(43)   ; label("Heart volume (mL)")                           # Table 1 dog Heart Volume
-    v_brain     <- fixed(50)   ; label("Brain volume (mL)")                           # Table 1 dog Brain Volume
+    v_brain_ml     <- fixed(50)   ; label("Brain volume (mL)")                           # Table 1 dog Brain Volume
     vmuscle    <- fixed(4250) ; label("Muscle volume (mL)")                          # Table 1 dog Muscle Volume
     vskin      <- fixed(774)  ; label("Skin volume (mL)")                            # Table 1 dog Skin Volume (footnote c: from reference [38])
     vadipose1  <- fixed(210)  ; label("Adipose vascular sub-compartment volume V1 (mL)")      # paper text below Eq 12, 'for dogs, 210 mL and 1290 mL' (PK-Sim 11.2)
     vadipose2  <- fixed(1290) ; label("Adipose extravascular sub-compartment volume V2 (mL)") # paper text below Eq 12; V1 + V2 = 1500 = Table 1 dog Adipose Volume
-    v_kidney    <- fixed(40)   ; label("Kidney volume (mL)")                          # Table 1 dog Kidney Volume (footnote b: PK-Sim 11.2)
-    v_spleen    <- fixed(22)   ; label("Spleen volume (mL)")                          # Table 1 dog Spleen Volume
+    v_kidney_ml    <- fixed(40)   ; label("Kidney volume (mL)")                          # Table 1 dog Kidney Volume (footnote b: PK-Sim 11.2)
+    v_spleen_ml    <- fixed(22)   ; label("Spleen volume (mL)")                          # Table 1 dog Spleen Volume
     vstomach   <- fixed(24)   ; label("Stomach volume (mL)")                         # Table 1 dog Stomach Volume
-    v_liver     <- fixed(213)  ; label("Liver volume (mL)")                           # Table 1 dog Liver Volume
+    v_liver_ml     <- fixed(213)  ; label("Liver volume (mL)")                           # Table 1 dog Liver Volume
     vvenous    <- fixed(284)  ; label("Venous blood volume (mL)")                    # Table 1 dog Vein Volume
     varterial  <- fixed(141)  ; label("Arterial blood volume (mL)")                  # Table 1 dog Artery Volume
     vintestine <- fixed(203)  ; label("Intestine volume (mL)")                       # Table 1 dog intestine Volume
-    v_other     <- fixed(871)  ; label("Rest-of-body volume (mL)")                    # Table 1 dog 'Rest of body' Volume
+    v_other_ml     <- fixed(871)  ; label("Rest-of-body volume (mL)")                    # Table 1 dog 'Rest of body' Volume
 
     # ------------------------------------------------------------------
     # Organ blood flows (mL/min) -- Table 1, dog Blood Flow column.
@@ -135,12 +135,12 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     qmuscle    <- fixed(270)   ; label("Muscle blood flow (mL/min)")                 # Table 1 dog Muscle Blood Flow (footnote a: mean of PK-Sim 11.2 and [37])
     qadipose   <- fixed(50)    ; label("Adipose blood flow (mL/min)")                # Table 1 dog Adipose Blood Flow
     qskin      <- fixed(71.5)  ; label("Skin blood flow (mL/min)")                   # Table 1 dog Skin Blood Flow (footnote a)
-    q_kidney    <- fixed(170)   ; label("Kidney blood flow (mL/min)")                 # Table 1 dog Kidney Blood Flow
+    q_kidney_ml    <- fixed(170)   ; label("Kidney blood flow (mL/min)")                 # Table 1 dog Kidney Blood Flow
     qspleen    <- fixed(13.33) ; label("Spleen blood flow (mL/min)")                 # Table 1 dog Spleen Blood Flow
-    q_stomach   <- fixed(10)    ; label("Stomach blood flow (mL/min)")                # Table 1 dog Stomach Blood Flow
+    q_stomach_ml   <- fixed(10)    ; label("Stomach blood flow (mL/min)")                # Table 1 dog Stomach Blood Flow
     qhepart    <- fixed(45)    ; label("Hepatic artery blood flow (mL/min)")         # Table 1 dog 'Liver-art' Blood Flow (Qhep in Eq 14)
     qintestine <- fixed(255)   ; label("Intestine blood flow (mL/min)")              # Table 1 dog intestine Blood Flow
-    q_other     <- fixed(48.33) ; label("Rest-of-body blood flow (mL/min)")           # Table 1 dog 'Rest of body' Blood Flow
+    q_other_ml     <- fixed(48.33) ; label("Rest-of-body blood flow (mL/min)")           # Table 1 dog 'Rest of body' Blood Flow
 
     # ------------------------------------------------------------------
     # Tissue:plasma partition coefficients (unitless) -- Table 1, dog Kt:pl
@@ -203,21 +203,21 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     # 1. Unit handling: Table 1 mL and mL/min -> L and L/min, so that with
     #    dosing in mg the concentrations come out in mg/L.
     # ================================================================
-    v_lung      <- v_lung      * 1e-3
+    v_lung      <- v_lung_ml      * 1e-3
     v_heart     <- vheart     * 1e-3
-    v_brain     <- v_brain     * 1e-3
+    v_brain     <- v_brain_ml     * 1e-3
     v_muscle    <- vmuscle    * 1e-3
     v_skin      <- vskin      * 1e-3
     v_adipose1  <- vadipose1  * 1e-3
     v_adipose2  <- vadipose2  * 1e-3
-    v_kidney    <- v_kidney    * 1e-3
-    v_spleen    <- v_spleen    * 1e-3
+    v_kidney    <- v_kidney_ml    * 1e-3
+    v_spleen    <- v_spleen_ml    * 1e-3
     v_stomach   <- vstomach   * 1e-3
-    v_liver     <- v_liver     * 1e-3
+    v_liver     <- v_liver_ml     * 1e-3
     v_venous    <- vvenous    * 1e-3
     v_arterial  <- varterial  * 1e-3
     v_intestine <- vintestine * 1e-3
-    v_other     <- v_other     * 1e-3
+    v_other     <- v_other_ml     * 1e-3
 
     q_total     <- qtotal     * 1e-3
     q_heart     <- qheart     * 1e-3
@@ -225,12 +225,12 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     q_muscle    <- qmuscle    * 1e-3
     q_adipose   <- qadipose   * 1e-3
     q_skin      <- qskin      * 1e-3
-    q_kidney    <- q_kidney    * 1e-3
+    q_kidney    <- q_kidney_ml    * 1e-3
     q_spleen    <- qspleen    * 1e-3
-    q_stomach   <- q_stomach   * 1e-3
+    q_stomach   <- q_stomach_ml   * 1e-3
     q_hepart    <- qhepart    * 1e-3
     q_intestine <- qintestine * 1e-3
-    q_other     <- q_other     * 1e-3
+    q_other     <- q_other_ml     * 1e-3
     ps_adipose  <- ps         * 1e-3
 
     q_liver <- q_hepart + q_stomach + q_intestine + q_spleen

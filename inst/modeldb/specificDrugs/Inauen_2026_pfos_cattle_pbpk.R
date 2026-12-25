@@ -132,7 +132,7 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     lkp_lung    <- fixed(log(0.21)) ; label("Lung:plasma partition coefficient Klung (unitless)")           # Table 1 cattle Klung = 0.21 (Rodgers and Rowland 2006)
 
     # --- Physiological fractions (Table S2, beef cattle) -----------------
-    qc       <- fixed(6.82)   ; label("Cardiac output per body weight (L/h/kg)")                 # Table S2 cattle CO = 6.82 (Dorne et al. 2023)
+    qc_per_kg       <- fixed(6.82)   ; label("Cardiac output per body weight (L/h/kg)")                 # Table S2 cattle CO = 6.82 (Dorne et al. 2023)
     fvol_blood   <- fixed(0.0440) ; label("Blood volume, fraction of body weight (fraction)")      # Table S2 cattle Vblood = 4.40 %BW
     fvol_adipose <- fixed(0.2125) ; label("Adipose volume, fraction of body weight (fraction)")    # Table S2 cattle Vadipose = 21.25 %BW
     fvol_brain   <- fixed(0.0012) ; label("Brain volume, fraction of body weight (fraction)")      # Table S2 cattle Vbrain = 0.12 %BW
@@ -198,7 +198,7 @@ Inauen_2026_pfos_cattle_pbpk <- function() {
     vliver   <- fvol_liver * bw
     vlung    <- fvol_lung * bw
     vmuscle  <- fvol_muscle * bw
-    qc       <- qc * bw
+    qc       <- qc_per_kg * bw
     qadipose <- fq_adipose * qc
     qbone    <- fq_bone * qc
     qbrain   <- fq_brain * qc

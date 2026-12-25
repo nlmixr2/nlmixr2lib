@@ -141,7 +141,7 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     lkp_mammary <- fixed(log(0.0031)) ; label("Mammary:plasma partition coefficient Kmammary (unitless)")   # Table 1 sheep Kmammary = 0.0031, 'Fitted (female dairy sheep)'
 
     # --- Physiological fractions (Table S2, dairy sheep) -----------------
-    qc       <- fixed(6.60)   ; label("Cardiac output per body weight (L/h/kg)")                 # Table S2 dairy sheep CO = 6.60 (Dorne et al. 2023)
+    qc_per_kg       <- fixed(6.60)   ; label("Cardiac output per body weight (L/h/kg)")                 # Table S2 dairy sheep CO = 6.60 (Dorne et al. 2023)
     fvol_blood   <- fixed(0.0585) ; label("Blood volume, fraction of body weight (fraction)")      # Table S2 dairy sheep Vblood = 5.85 %BW
     fvol_adipose <- fixed(0.2405) ; label("Adipose volume, fraction of body weight (fraction)")    # Table S2 dairy sheep Vadipose = 24.05 %BW
     fvol_brain   <- fixed(0.0031) ; label("Brain volume, fraction of body weight (fraction)")      # Table S2 dairy sheep Vbrain = 0.31 %BW
@@ -209,7 +209,7 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     vlung    <- fvol_lung * bw
     vmuscle  <- fvol_muscle * bw
     vmammary <- fvol_mammary * bw
-    qc       <- qc * bw
+    qc       <- qc_per_kg * bw
     qadipose <- fq_adipose * qc
     qbone    <- fq_bone * qc
     qbrain   <- fq_brain * qc

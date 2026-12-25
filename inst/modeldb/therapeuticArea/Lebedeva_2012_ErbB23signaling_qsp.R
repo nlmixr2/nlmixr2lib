@@ -252,8 +252,8 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     kd_2 <- 10; label("ErbB2/3 receptor dimer dissociation constant (nM)") # Table S2 'Kd_2' = 10
     k3 <- 1; label("ErbB2/3 transphosphorylation rate constant (1/s)") # Table S2 'k3' = 1
     Ke_3 <- 0.1; label("ErbB2/3 transphosphorylation equilibrium constant (unitless)") # Table S2 'Ke_3' = 0.1 (SBML id Kd_3)
-    v4 <- 10; label("Maximal rate of ErbB2/3 dimer dephosphorylation (nM/s)") # Table S2 'V4' = 10
-    k4 <- 50; label("Michaelis constant of ErbB2/3 dimer dephosphorylation (nM)") # Table S2 'K4' = 50
+    vmax_4 <- 10; label("Maximal rate of ErbB2/3 dimer dephosphorylation (nM/s)") # Table S2 'V4' = 10
+    km_4 <- 50; label("Michaelis constant of ErbB2/3 dimer dephosphorylation (nM)") # Table S2 'K4' = 50
     k48 <- 0.001; label("Degradation rate constant of the phosphorylated dimer pE23H (1/s)") # Table S2 'k48' = 0.001
     k51 <- 0.01; label("ErbB3-HRG intermediate to final complex conversion rate constant (1/s)") # Table S2 'k51' = 0.01
     k53 <- 0.01; label("ErbB2/3 dimer intermediate to final form conversion rate constant (1/s)") # Table S2 'k53' = 0.01
@@ -269,14 +269,14 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     kd_8 <- 0.1; label("Dissociation constant of pShc-GS from the receptor (nM)") # Table S2 'Kd_8' = 0.1
     k9 <- 35; label("Dissociation rate constant of the pShc-GS complex (1/s)") # Table S2 'k9' = 35
     k_9 <- fixed(0); label("Reverse (re-association) constant of pShc-GS, as written in the SBML rate law (1/nM)") # SBML parameter 'k_9' = 0; absent from Table S2 (V9 is irreversible in the calibrated model)
-    v10 <- 0.0154; label("Maximal rate of pShc dephosphorylation (nM/s)") # Table S2 'V10' = 0.0154
-    K10 <- 340; label("Michaelis constant of pShc dephosphorylation (nM)") # Table S2 'K10' = 340
+    vmax_10 <- 0.0154; label("Maximal rate of pShc dephosphorylation (nM/s)") # Table S2 'V10' = 0.0154
+    km_10 <- 340; label("Michaelis constant of pShc dephosphorylation (nM)") # Table S2 'K10' = 340
     k11 <- 6; label("Ras activation catalytic rate constant (1/s)") # Table S2 'k11' = 6
     km_11 <- 0.18; label("Michaelis constant of Ras activation (nM)") # Table S2 'K11' = 0.18
-    v12 <- 3; label("Maximal rate of Ras deactivation (nM/s)") # Table S2 'V12' = 3
-    K12 <- 0.1; label("Michaelis constant of Ras deactivation (nM)") # Table S2 'K12' = 0.1
+    vmax_12 <- 3; label("Maximal rate of Ras deactivation (nM/s)") # Table S2 'V12' = 3
+    km_12 <- 0.1; label("Michaelis constant of Ras deactivation (nM)") # Table S2 'K12' = 0.1
     lk13 <- log(5); label("Raf activation catalytic rate constant, k13 (1/s)") # Table S2 'k13' = 5
-    K13 <- 11.7; label("Michaelis constant of Raf activation (nM)") # Table S2 'K13' = 11.7
+    km_13 <- 11.7; label("Michaelis constant of Raf activation (nM)") # Table S2 'K13' = 11.7
     k14 <- 0.1; label("Raf* deactivation by ppAkt-PIP3, catalytic rate constant (1/s)") # Table S2 'k14' = 0.1
     km_14 <- 50; label("Michaelis constant of Raf* deactivation by ppAkt-PIP3 (nM)") # Table S2 'K14' = 50
     k14_1 <- 0.2; label("Raf* deactivation by the Raf phosphatase E_raf, catalytic rate constant (1/s)") # Table S2 'k14_1' = 0.2
@@ -293,8 +293,8 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     k22 <- 5; label("Release rate constant of pMEK from pMEK-PP2A (1/s)") # Table S2 'k22' = 5
     k23 <- 1.2; label("ERK phosphorylation by ppMEK, catalytic rate constant (1/s)") # Table S2 'k23' = 1.2
     km_23 <- 10; label("Michaelis constant of ERK phosphorylation (nM)") # Table S2 'K23' = 10
-    v24 <- 10; label("Maximal rate of pERK and ppERK dephosphorylation (nM/s)") # Table S2 'V24' = 10
-    K24 <- 10; label("Michaelis constant of pERK and ppERK dephosphorylation (nM)") # Table S2 'K24' = 10
+    vmax_24 <- 10; label("Maximal rate of pERK and ppERK dephosphorylation (nM/s)") # Table S2 'V24' = 10
+    km_24 <- 10; label("Michaelis constant of pERK and ppERK dephosphorylation (nM)") # Table S2 'K24' = 10
 
     # ---- PI3K / PIP3 / PTEN ----
     k27 <- 3; label("PI3K binding to the ErbB2/3 complex rate constant (1/(nM*s))") # Table S2 'k27' = 3
@@ -303,7 +303,7 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     k_28 <- 0.01; label("Reverse ratio of PI3K activation on the receptor; SBML rate-law form (unitless)") # Table S2 'k_28' = 0.01 (SBML file value 0)
     k29 <- 13520; label("PI3K*-ErbB2/3 dissociation rate constant (1/s)") # Table S2 'k29' = 13520
     k_29 <- 0.01; label("PI3K* re-binding to pE23H rate constant (1/(nM*s))") # Table S2 'k_29' = 0.01 (SBML file value 0)
-    v30 <- 900; label("PI3K* inactivation rate constant (1/s)") # Table S2 'V30' = 900
+    k30 <- 900; label("PI3K* inactivation rate constant (1/s)") # Table S2 'V30' = 900
     lk31 <- log(0.03); label("PI3K* and PIP2 binding rate constant, k31; log 1/(nM*s) (1/s)") # Table S2 'k31' = 0.03
     k_d31 <- 100; label("PI3K*-PIP2 dissociation constant (nM)") # Table S2 'K_d31' = 100
     k55 <- 30; label("PIP2 phosphorylation by PI3K* rate constant (1/s)") # Table S2 'k55' = 30
@@ -312,16 +312,16 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     kd_32 <- 0.01; label("PTEN-PIP3 dissociation constant (nM)") # Table S2 'Kd_32' = 0.01
     k33 <- 15; label("PIP3 dephosphorylation by PTEN rate constant (1/s)") # Table S2 'k33' = 15
     k34 <- 3.6; label("PTEN-PIP2 dissociation rate constant (1/s)") # Table S2 'k34' = 3.6
-    v35 <- 200; label("Maximal rate of PTEN phosphorylation (nM/s)") # Table S2 'V35' = 200
-    k35 <- 2; label("Michaelis constant of PTEN phosphorylation (nM)") # Table S2 'K35' = 2
-    v_35 <- 150; label("Maximal rate of pPTEN dephosphorylation (nM/s)") # Table S2 'V_35' = 150
-    k_35 <- 2; label("Michaelis constant of pPTEN dephosphorylation (nM)") # Table S2 'K_35' = 2
+    vmax_35 <- 200; label("Maximal rate of PTEN phosphorylation (nM/s)") # Table S2 'V35' = 200
+    km_35 <- 2; label("Michaelis constant of PTEN phosphorylation (nM)") # Table S2 'K35' = 2
+    vmax_35_reverse <- 150; label("Maximal rate of pPTEN dephosphorylation (nM/s)") # Table S2 'V_35' = 150
+    km_35_reverse <- 2; label("Michaelis constant of pPTEN dephosphorylation (nM)") # Table S2 'K_35' = 2
 
     # ---- Akt / PDK1 / PP2A ----
     k39 <- 1000; label("Akt-PIP3 binding rate constant (1/(nM*s))") # Table S2 'k39' = 1000
     kd_39 <- 20; label("Akt-PIP3 dissociation constant (nM)") # Table S2 'Kd_39' = 20
-    v40 <- 100; label("Maximal rate of Akt phosphorylation by PDK1 (nM/s)") # Table S2 'V40' = 100
-    K40 <- 0.1; label("Michaelis constant of Akt phosphorylation by PDK1 (nM)") # Table S2 'K40' = 0.1
+    vmax_40 <- 100; label("Maximal rate of Akt phosphorylation by PDK1 (nM/s)") # Table S2 'V40' = 100
+    km_40 <- 0.1; label("Michaelis constant of Akt phosphorylation by PDK1 (nM)") # Table S2 'K40' = 0.1
     k41 <- 3; label("PP2A binding with pAkt-PIP3 and ppAkt-PIP3 rate constant (1/(nM*s))") # Table S2 'k41' = 3
     kd_41 <- 0.1; label("Dissociation constant of the ppAkt-PIP3-PP2A complex (nM)") # Table S2 'Kd_41' = 0.1
     k42 <- 10; label("pAkt and ppAkt dephosphorylation by PP2A, catalytic rate constant (1/s)") # Table S2 'k42' = 10
@@ -364,9 +364,9 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     # in (0, T); the form 2c/(-b - sqrt(b^2 - 4ac)) returns it for either
     # sign of a (and for a = 0). At Table S2 values this gives the SBML
     # initial concentrations PTEN = 4.5644 nM and PTENP = 25.4356 nM.
-    a_pten <- -(v35 - v_35)
-    b_pten <- v35 * k_35 + v_35 * k35 + (v35 - v_35) * pten_tot
-    c_pten <- -v_35 * k35 * pten_tot
+    a_pten <- -(vmax_35 - vmax_35_reverse)
+    b_pten <- vmax_35 * km_35_reverse + vmax_35_reverse * km_35 + (vmax_35 - vmax_35_reverse) * pten_tot
+    c_pten <- -vmax_35_reverse * km_35 * pten_tot
     pten0 <- 2 * c_pten / (-b_pten - sqrt(b_pten^2 - 4 * a_pten * c_pten))
 
     e3(0) <- e3_tot
@@ -389,7 +389,7 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     v1 <- k1 * (e3 * hrg - kd_1 * e3h) # V1 / R1
     v2 <- k2 * (e3h * e2 - kd_2 * e23h) # V2 / R2
     v3 <- k3 * (e23h - Ke_3 * e23hp) # V3 / R3
-    v4 <- v4 * e23hp / (k4 + e23hp) # V4 / R4
+    v4 <- vmax_4 * e23hp / (km_4 + e23hp) # V4 / R4
     v48 <- k48 * e23hp # V48 / R34
     v51 <- k51 * e3h # V51 / R37
     v52 <- k2 * (e3h_c * e2 - kd_2 * e23h) # V52 / R38
@@ -404,10 +404,10 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     v7 <- k7 * (e23hp_shcp * gs - kd_7 * e23hp_shgs) # V7 / R7
     v8 <- k8 * (e23hp_shgs - kd_8 * e23hp * shgs) # V8 / R8
     v9 <- k9 * (shgs - k_9 * shcp * gs) # V9 / R9
-    v10 <- v10 * shcp / (K10 + shcp) # V10 / R10
+    v10 <- vmax_10 * shcp / (km_10 + shcp) # V10 / R10
     v11 <- k11 * rasgdp * shgs / (km_11 + rasgdp) # V11 / R11
-    v12 <- v12 * rasgtp / (K12 + rasgtp) # V12 / R12
-    v13 <- k13 * raf * rasgtp / (K13 + raf) # V13 / R13
+    v12 <- vmax_12 * rasgtp / (km_12 + rasgtp) # V12 / R12
+    v13 <- k13 * raf * rasgtp / (km_13 + raf) # V13 / R13
     v14 <- rafa * (k14 * akt_pi_pp / (rafa + km_14) + k14_1 * e_raf / (rafa + km_14_1)) # V14 / R14
     # MEK / ERK and PP2A
     v15 <- k15 * mek * rafa / (km_15 + mek) # V15 / R15
@@ -419,31 +419,31 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     v21 <- k16_cat * mekpp_pp2a # V21 / R18_2
     v22 <- k22 * mekp_pp2a # V22 / R18_3
     v23 <- k23 * erk * mekpp / (km_23 + erk) # V23 / R19
-    v24 <- v24 * erkp / (K24 + erkp) # V24 / R20
+    v24 <- vmax_24 * erkp / (km_24 + erkp) # V24 / R20
     v25 <- k23 * erkp * mekpp / (km_23 + erkp) # V25 / R21
-    v26 <- v24 * erkpp / (K24 + erkpp) # V26 / R22
+    v26 <- vmax_24 * erkpp / (km_24 + erkpp) # V26 / R22
     # PI3K / PIP3 / PTEN
     v27 <- k27 * (e23hp * pi3k - kd_27 * e23hp_pi3k) # V27 / R23
     v28 <- k28 * (e23hp_pi3k - k_28 * e23hp_pi3ka) # V28 / R24 (SBML form; see vignette)
     v29 <- k29 * e23hp_pi3ka - k_29 * e23hp * pi3ka # V29 / R25
-    v30 <- v30 * pi3ka # V30 / R26
+    v30 <- k30 * pi3ka # V30 / R26
     v31 <- k31 * (pi2 * pi3ka - k_d31 * pi3ka_pi) # V31 / R27_1
     v55 <- k55 * pi3ka_pi # V55 / R41
     v56 <- k56 * pi3ka_pip3 # V56 / R42
     v32 <- k32 * (pip3 * pten - kd_32 * pten_pip3) # V32 / R28_1
     v33 <- k33 * pten_pip3 # V33 / R28_2
     v34 <- k34 * pten_pi # V34 / R28_3
-    v35 <- v35 * pten / (k35 + pten) # V35 / R28_4
-    v36 <- v_35 * ptenp / (k_35 + ptenp) # V36 / R28_5
+    v35 <- vmax_35 * pten / (km_35 + pten) # V35 / R28_4
+    v36 <- vmax_35_reverse * ptenp / (km_35_reverse + ptenp) # V36 / R28_5
     v57 <- k57 * (pten * bpv - kd_57 * pten_bpv) # V57 / R43
     v58 <- k58 * (pi3k * ly - kd_58 * pi3k_ly) # V58 / R44
     # Akt / PDK1 / PP2A
     v39 <- k39 * (pip3 * akt - kd_39 * akt_pip3) # V39 / R29
-    v40 <- v40 * akt_pip3 / (K40 + akt_pip3) # V40 / R30
+    v40 <- vmax_40 * akt_pip3 / (km_40 + akt_pip3) # V40 / R30
     v41 <- k41 * akt_pi_p * pp2a - kd_41 * akt_pi_p_pp2a # V41 / R31_1 (SBML form; see vignette)
     v42 <- k42 * akt_pi_p_pp2a # V42 / R31_2
     v43 <- k43 * akt_pip3_pp2a # V43 / R31_3
-    v44 <- v40 * akt_pi_p / (K40 + akt_pi_p) # V44 / R32
+    v44 <- vmax_40 * akt_pi_p / (km_40 + akt_pi_p) # V44 / R32
     v45 <- k41 * (akt_pi_pp * pp2a - kd_41 * akt_pi_pp_pp2a) # V45 / R33_1
     v46 <- k42 * akt_pi_pp_pp2a # V46 / R33_2
     v47 <- k47 * akt_pi_p_pp2a # V47 / R33_3

@@ -87,7 +87,7 @@ main-text equations are the narrative form of the same mass balance.
 | `cl_met` microsomal scaling | Suppl. `{Clearance calculations}`; main text Eq. 3 |
 | `mppgl = 45` mg/g | Suppl. `MPPGL = 45` |
 | `bw = 70` kg | Suppl. `{Total tissue volumes - L}` `BW = 70` |
-| `co = 108.33` mL/s, `qc = co/1000*60*60` | Suppl. `CO = 108.33`, `QC = CO/1000*60*60` |
+| `qc_ml_per_s = 108.33` mL/s, `qc = qc_ml_per_s/1000*60*60` | Suppl. `CO = 108.33`, `QC = CO/1000*60*60` |
 | `fvol_<organ>` (17 values) | Suppl. `{Fractional tissue volumes}` |
 | `v_<organ> = bw * fvol_<organ>` | Suppl. `{Total tissue volumes - L}` |
 | `fq_<organ>` (13 values) | Suppl. `{Fractional tissue blood flows}` |
@@ -156,7 +156,7 @@ stopifnot(
 # Derived system quantities
 
 ```{r derived}
-qc     <- unname(th[["qc"]]) / 1000 * 60 * 60
+qc     <- unname(th[["qc_ml_per_s"]]) / 1000 * 60 * 60
 v_liver <- unname(th[["bw"]]) * unname(th[["fvol_liver"]])
 # Main text Eq. 3: the factor 60/1000 is (1000 g liver per L) x (60 min per h)
 # divided by (1e6 uL per L).

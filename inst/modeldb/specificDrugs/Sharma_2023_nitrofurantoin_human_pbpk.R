@@ -276,7 +276,7 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     krest_p  <- krestbody_plasma * exp(etakrestbody_plasma)
     fu_i     <- fu               * exp(etafu)
     kbp_i    <- kbp              * exp(etakbp)
-    qurinec  <- qurinec          * exp(etaqurinec)
+    qurinec_i  <- qurinec          * exp(etaqurinec)
     trc_i    <- trc              * exp(etatrc)
     tmc_i    <- tmc              * exp(etatmc)
     kt_i     <- Kt               * exp(etaKt)
@@ -397,7 +397,7 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     rabbit_scalar <- (bwrabbit / bw)^scaling
     rat_scalar    <- (bwrat    / bw)^scaling
 
-    qurine    <- qurinec  * rabbit_scalar
+    qurine    <- qurinec_i  * rabbit_scalar
     tr        <- trc_i    * rabbit_scalar
     tm        <- tmc_i    * rabbit_scalar
     vmax      <- vmaxc_i  * rabbit_scalar * 1000 * v_liver

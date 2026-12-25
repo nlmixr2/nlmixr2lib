@@ -116,9 +116,9 @@ three splanchnic organs that drain into the liver.
 flow_check <- lapply(names(uis), function(sp) {
   th <- uis[[sp]]$theta
   tissue_sum <- sum(th[c("qheart", "qbrain", "qmuscle", "qadipose", "qskin",
-                         "q_kidney", "q_other", "qhepart", "qspleen", "q_stomach",
+                         "q_kidney_ml", "q_other_ml", "qhepart", "qspleen", "q_stomach_ml",
                          "qintestine")])
-  liver_in <- sum(th[c("qhepart", "qspleen", "q_stomach", "qintestine")])
+  liver_in <- sum(th[c("qhepart", "qspleen", "q_stomach_ml", "qintestine")])
   data.frame(
     Species             = sp,
     `Sum of tissue flows` = tissue_sum,
@@ -156,8 +156,8 @@ well_stirred <- function(ui, organ) {
   clint <- unname(th[paste0("clint", tolower(organ))]) * unname(th["bw"])
   fub   <- unname(th["fup"]) / unname(th["bpr"])
   q <- switch(organ,
-    Liver     = sum(th[c("qhepart", "qspleen", "q_stomach", "qintestine")]),
-    Kidney    = unname(th["q_kidney"]),
+    Liver     = sum(th[c("qhepart", "qspleen", "q_stomach_ml", "qintestine")]),
+    Kidney    = unname(th["q_kidney_ml"]),
     Intestine = unname(th["qintestine"])
   )
   unname(q * fub * clint / (q + fub * clint) / th["bw"])
@@ -286,15 +286,15 @@ tissue_conc <- rat2 |>
     time,
     plasma    = Cc,
     heart     = heart     / (th_rat[["vheart"]]     * 1e-3),
-    liver     = liver     / (th_rat[["v_liver"]]     * 1e-3),
-    spleen    = spleen    / (th_rat[["v_spleen"]]    * 1e-3),
+    liver     = liver     / (th_rat[["v_liver_ml"]]     * 1e-3),
+    spleen    = spleen    / (th_rat[["v_spleen_ml"]]    * 1e-3),
     stomach   = stomach   / (th_rat[["vstomach"]]   * 1e-3),
-    brain     = brain     / (th_rat[["v_brain"]]     * 1e-3),
+    brain     = brain     / (th_rat[["v_brain_ml"]]     * 1e-3),
     intestine = intestine / (th_rat[["vintestine"]] * 1e-3),
     muscle    = muscle    / (th_rat[["vmuscle"]]    * 1e-3),
-    lung      = lung      / (th_rat[["v_lung"]]      * 1e-3),
+    lung      = lung      / (th_rat[["v_lung_ml"]]      * 1e-3),
     adipose   = adipose   / (th_rat[["vadipose2"]]  * 1e-3),
-    kidney    = kidney    / (th_rat[["v_kidney"]]    * 1e-3)
+    kidney    = kidney    / (th_rat[["v_kidney_ml"]]    * 1e-3)
   ) |>
   tidyr::pivot_longer(-time, names_to = "tissue", values_to = "conc") |>
   dplyr::filter(!dplyr::near(time, 0), conc > 1e-12)

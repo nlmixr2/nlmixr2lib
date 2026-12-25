@@ -160,7 +160,7 @@ Wang_2024_evorpacept_qsp <- function() {
     p0_c1 <- fixed(325195601040.00006); label("Concentration of P0 in C1 (estimated by 2.7e6 proteins/um^3 in a cancer cell (Mil... (nmol/nmol)")  # Table S2 (P0_C1 = 5.4e-13 mole/cell)
     a_syn <- fixed(3.780000000000001e-09); label("Surface area of the synapse (Jansson 2005, PMID: 16034096) (dm^2)")  # Table S2 (A_syn = 37.8 micrometer^2)
     a_tcell <- fixed(1.513104119304374e-08); label("Surface area of the T cell calculated based on the average T cell diameter (Chapm... (dm^2)")  # Table S2 (A_Tcell = 151.31041193043737 micrometer^2)
-    a_cell <- fixed(8.97270277791781e-08); label("Surface area of the Cancer cell calculated based on the average cancer cell diame... (dm^2)")  # Table S2 (A_cell = 897.2702777917808 micrometer^2)
+    a_cancer_cell <- fixed(8.97270277791781e-08); label("Surface area of the Cancer cell calculated based on the average cancer cell diame... (dm^2)")  # Table S2 (A_cell = 897.2702777917808 micrometer^2)
     a_apc <- fixed(9.000000000000001e-08); label("Surface area of the APC (Agrawal and Linderman 1996, PMID: 8944895) (dm^2)")  # Table S2 (A_APC = 900 micrometer^2)
     d_syn <- fixed(3.0000000000000004e-08); label("The synapse gap distance (kd2D = kd3D*d_syn) (Jansson 2005, PMID: 16034096) (dm)")  # Table S2 (d_syn = 3 nanometer)
     k_m1p0_tcr_on <- fixed(5203129616.640002); label("Rate of TCR binding to MHC-peptide complex (Lever 2014, PMID: 25145757) (1/(day*nmol/dm^2))")  # Table S2 (k_M1p0_TCR_on = 1 1/(second*molecule/micrometer^2))
@@ -722,10 +722,10 @@ Wang_2024_evorpacept_qsp <- function() {
     v103 <- q_LD_aCTLA4*vol_V_T*x_V_T_aCTLA4/gamma_t_actla4   # R103 aCTLA4 convective transport from tumor to lymph node
     v104 <- q_LD_aCTLA4*vol_V_T*x_V_LN_aCTLA4/gamma_ln_actla4   # R104 aCTLA4 convective transport from lymph node to central
     v105 <- k_cl_actla4*x_V_C_aCTLA4   # R105 Drug clearance from central compartment
-    v106 <- k_out_pdl1*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_T_C1_PDL1_total/(c1_pdl1_base*r_pdl1_ifng/a_cell))   # R106 Translocation of PDL1 between cell surface and cytoplasm
-    v107 <- k_out_pdl1*r_pdl2c1*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_T_C1_PDL2_total/(c1_pdl1_base*r_pdl1_ifng/a_cell*r_pdl2c1))   # R107 Translocation of PDL2 between cell surface and cytoplasm
-    v108 <- k_in_pdl1*(c1_pdl1_base/a_cell-x_syn_T_C1_PDL1_total)   # R108 Translocation of PDL1 between cell surface and cytoplasm
-    v109 <- k_in_pdl1*(c1_pdl1_base/a_cell*r_pdl2c1-x_syn_T_C1_PDL2_total)   # R109 Translocation of PDL2 between cell surface and cytoplasm
+    v106 <- k_out_pdl1*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_T_C1_PDL1_total/(c1_pdl1_base*r_pdl1_ifng/a_cancer_cell))   # R106 Translocation of PDL1 between cell surface and cytoplasm
+    v107 <- k_out_pdl1*r_pdl2c1*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_T_C1_PDL2_total/(c1_pdl1_base*r_pdl1_ifng/a_cancer_cell*r_pdl2c1))   # R107 Translocation of PDL2 between cell surface and cytoplasm
+    v108 <- k_in_pdl1*(c1_pdl1_base/a_cancer_cell-x_syn_T_C1_PDL1_total)   # R108 Translocation of PDL1 between cell surface and cytoplasm
+    v109 <- k_in_pdl1*(c1_pdl1_base/a_cancer_cell*r_pdl2c1-x_syn_T_C1_PDL2_total)   # R109 Translocation of PDL2 between cell surface and cytoplasm
     v110 <- kon_pd1_pdl1*x_syn_T_C1_PD1*x_syn_T_C1_PDL1-koff_pd1_pdl1*x_syn_T_C1_PD1_PDL1   # R110 binding and unbinding of PD1 PDL1 in synapse
     v111 <- kon_pd1_pdl2*x_syn_T_C1_PD1*x_syn_T_C1_PDL2-koff_pd1_pdl2*x_syn_T_C1_PD1_PDL2   # R111 binding and unbinding of PD1 PDL2 in synapse
     v112 <- 2*kon_pd1_apd1*(x_syn_T_C1_PD1*x_V_T_aPD1/gamma_t_apd1)-koff_pd1_apd1*x_syn_T_C1_PD1_aPD1   # R112 binding and unbinding of PD1 to aPD1 on T surface in synapse
@@ -750,10 +750,10 @@ Wang_2024_evorpacept_qsp <- function() {
     v131 <- 2*kon_ctla4_cd80*x_syn_T_C1_PDL1_CD80*x_syn_T_C1_CTLA4-koff_ctla4_cd80*x_syn_T_C1_PDL1_CD80_CTLA4   # R131 binding and unbinding of PDL1-CD80 and CTLA4 in synapse
     v132 <- 2*kon_pdl1_apdl1*(x_syn_T_C1_TPDL1*x_V_T_aPDL1/gamma_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_TPDL1_aPDL1   # R132 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
     v133 <- chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_C1_TPDL1*x_syn_T_C1_TPDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_C1_TPDL1_aPDL1_TPDL1   # R133 binding and unbinding of PDL1 to PDL1-aPDL1 on C1 surface in synapse
-    v134 <- k_out_pdl1*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_T_APC_PDL1_total/(apc_pdl1_base*r_pdl1_ifng/a_cell))   # R134 Translocation of PDL1 between cell surface and cytoplasm
-    v135 <- k_out_pdl1*r_pdl2apc*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_T_APC_PDL2_total/(apc_pdl1_base*r_pdl1_ifng/a_cell*r_pdl2apc))   # R135 Translocation of PDL2 between cell surface and cytoplasm
-    v136 <- k_in_pdl1*(apc_pdl1_base/a_cell-x_syn_T_APC_PDL1_total)   # R136 Translocation of PDL1 between cell surface and cytoplasm
-    v137 <- k_in_pdl1*(apc_pdl1_base/a_cell*r_pdl2apc-x_syn_T_APC_PDL2_total)   # R137 Translocation of PDL2 between cell surface and cytoplasm
+    v134 <- k_out_pdl1*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_T_APC_PDL1_total/(apc_pdl1_base*r_pdl1_ifng/a_cancer_cell))   # R134 Translocation of PDL1 between cell surface and cytoplasm
+    v135 <- k_out_pdl1*r_pdl2apc*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_T_APC_PDL2_total/(apc_pdl1_base*r_pdl1_ifng/a_cancer_cell*r_pdl2apc))   # R135 Translocation of PDL2 between cell surface and cytoplasm
+    v136 <- k_in_pdl1*(apc_pdl1_base/a_cancer_cell-x_syn_T_APC_PDL1_total)   # R136 Translocation of PDL1 between cell surface and cytoplasm
+    v137 <- k_in_pdl1*(apc_pdl1_base/a_cancer_cell*r_pdl2apc-x_syn_T_APC_PDL2_total)   # R137 Translocation of PDL2 between cell surface and cytoplasm
     v138 <- kon_pd1_pdl1*x_syn_T_APC_PD1*x_syn_T_APC_PDL1-koff_pd1_pdl1*x_syn_T_APC_PD1_PDL1   # R138 binding and unbinding of PD1 PDL1 in synapse
     v139 <- kon_pd1_pdl2*x_syn_T_APC_PD1*x_syn_T_APC_PDL2-koff_pd1_pdl2*x_syn_T_APC_PD1_PDL2   # R139 binding and unbinding of PD1 PDL2 in synapse
     v140 <- 2*kon_pd1_apd1*(x_syn_T_APC_PD1*x_V_LN_aPD1/gamma_ln_apd1)-koff_pd1_apd1*x_syn_T_APC_PD1_aPD1   # R140 binding and unbinding of PD1 to aPD1 on T surface in synapse
@@ -835,10 +835,10 @@ Wang_2024_evorpacept_qsp <- function() {
     v216 <- koff_fcrn_acd47/kd_FcRn_aCD47*x_V_endo_aCD47*x_V_endo_FcRn-koff_fcrn_acd47*x_V_endo_FcRn_aCD47   # R216 Binding and unbinding of anti-CD47 antibody to neonatal Fc receptor in the endosomal compartment
     v217 <- krec_acd47*x_V_endo_FcRn_aCD47   # R217 Recycling of anti-CD47 antibody from endothelial cell back into plasma
     v218 <- kdeg_aCD47*x_V_endo_aCD47   # R218 Degradation of anti-CD47 antibody in the endosomal compartment
-    v219 <- k_out_pdl1*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_M_C_PDL1_total/(c1_pdl1_base*r_pdl1_ifng/a_cell))   # R219 Translocation of PDL1 between cell surface and cytoplasm
-    v220 <- k_out_pdl1*r_pdl2c1*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_M_C_PDL2_total/(c1_pdl1_base*r_pdl1_ifng/a_cell*r_pdl2c1))   # R220 Translocation of PDL2 between cell surface and cytoplasm
-    v221 <- k_in_pdl1*(c1_pdl1_base/a_cell-x_syn_M_C_PDL1_total)   # R221 Translocation of PDL1 between cell surface and cytoplasm
-    v222 <- k_in_pdl1*(c1_pdl1_base/a_cell*r_pdl2c1-x_syn_M_C_PDL2_total)   # R222 Translocation of PDL2 between cell surface and cytoplasm
+    v219 <- k_out_pdl1*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_M_C_PDL1_total/(c1_pdl1_base*r_pdl1_ifng/a_cancer_cell))   # R219 Translocation of PDL1 between cell surface and cytoplasm
+    v220 <- k_out_pdl1*r_pdl2c1*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_M_C_PDL2_total/(c1_pdl1_base*r_pdl1_ifng/a_cancer_cell*r_pdl2c1))   # R220 Translocation of PDL2 between cell surface and cytoplasm
+    v221 <- k_in_pdl1*(c1_pdl1_base/a_cancer_cell-x_syn_M_C_PDL1_total)   # R221 Translocation of PDL1 between cell surface and cytoplasm
+    v222 <- k_in_pdl1*(c1_pdl1_base/a_cancer_cell*r_pdl2c1-x_syn_M_C_PDL2_total)   # R222 Translocation of PDL2 between cell surface and cytoplasm
     v223 <- kdeg_CD47*a_syn*c_cd47   # R223 Translocation of CD47 between cell surface and cytoplasm
     v224 <- kdeg_CD47*x_syn_M_C_CD47   # R224 Internalization of CD47 on cancer cell
     v225 <- kon_cd47_sirpa*x_syn_M_C_CD47*x_syn_M_C_SIRPa-koff_cd47_sirpa*x_syn_M_C_CD47_SIRPa   # R225 binding and unbinding of CD47-SIRPa in synapse
@@ -879,13 +879,13 @@ Wang_2024_evorpacept_qsp <- function() {
     q_A_s_M1p0(0) <- 1.494485160456462e-18   # Table S3 (1e-06 molecule/micrometer^2)
     q_A_s_M1p1(0) <- 1.494485160456462e-18   # Table S3 (1e-06 molecule/micrometer^2)
     q_syn_T_C1_PD1(0) <- (t_pd1_total/a_tcell)*m_syn_T_C1   # Table S5 initialAssignment
-    q_syn_T_C1_PDL1(0) <- (c1_pdl1_base/a_cell)*m_syn_T_C1   # Table S5 initialAssignment
-    q_syn_T_C1_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cell)*m_syn_T_C1   # Table S5 initialAssignment
+    q_syn_T_C1_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*m_syn_T_C1   # Table S5 initialAssignment
+    q_syn_T_C1_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cancer_cell)*m_syn_T_C1   # Table S5 initialAssignment
     q_syn_T_C1_TPDL1(0) <- (t_pdl1_total/a_tcell)*m_syn_T_C1   # Table S5 initialAssignment
     q_syn_T_C1_CD28(0) <- (t_cd28_total/a_tcell)*m_syn_T_C1   # Table S5 initialAssignment
     q_syn_T_C1_CTLA4(0) <- (t_ctla4_syn/a_tcell)*m_syn_T_C1   # Table S5 initialAssignment
-    q_syn_T_C1_CD80(0) <- (c1_cd80_total/a_cell)*m_syn_T_C1   # Table S5 initialAssignment
-    q_syn_T_C1_CD86(0) <- (c1_cd86_total/a_cell)*m_syn_T_C1   # Table S5 initialAssignment
+    q_syn_T_C1_CD80(0) <- (c1_cd80_total/a_cancer_cell)*m_syn_T_C1   # Table S5 initialAssignment
+    q_syn_T_C1_CD86(0) <- (c1_cd86_total/a_cancer_cell)*m_syn_T_C1   # Table S5 initialAssignment
     q_syn_T_APC_PD1(0) <- (t_pd1_total/a_tcell)*m_syn_T_APC   # Table S5 initialAssignment
     q_syn_T_APC_PDL1(0) <- (apc_pdl1_base/a_apc)*m_syn_T_APC   # Table S5 initialAssignment
     q_syn_T_APC_PDL2(0) <- (apc_pdl1_base*r_pdl2apc/a_apc)*m_syn_T_APC   # Table S5 initialAssignment
@@ -897,9 +897,9 @@ Wang_2024_evorpacept_qsp <- function() {
     q_syn_M_C_CD47(0) <- (c_cd47)*m_syn_M_C   # Table S5 initialAssignment
     q_syn_M_C_SIRPa(0) <- (m_sirpa)*m_syn_M_C   # Table S5 initialAssignment
     q_syn_M_C_PD1(0) <- (m_pd1_total/a_mcell)*m_syn_M_C   # Table S5 initialAssignment
-    q_syn_M_C_PDL1(0) <- (c1_pdl1_base/a_cell)*m_syn_M_C   # Table S5 initialAssignment
-    q_syn_M_C_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cell)*m_syn_M_C   # Table S5 initialAssignment
-    q_syn_M_C_CD80(0) <- (c1_cd80_total/a_cell)*m_syn_M_C   # Table S5 initialAssignment
+    q_syn_M_C_PDL1(0) <- (c1_pdl1_base/a_cancer_cell)*m_syn_M_C   # Table S5 initialAssignment
+    q_syn_M_C_PDL2(0) <- (c1_pdl1_base*r_pdl2c1/a_cancer_cell)*m_syn_M_C   # Table S5 initialAssignment
+    q_syn_M_C_CD80(0) <- (c1_cd80_total/a_cancer_cell)*m_syn_M_C   # Table S5 initialAssignment
     q_V_endo_FcRn(0) <- 14008.000000000002   # Table S3 (41.2 micromolarity)
 
     # ---- ODEs (amounts) ----

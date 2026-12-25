@@ -119,7 +119,7 @@ Jones_2013_perfusionLimited_pbpk <- function() {
     # of 1 kg/L is implied throughout: volumes in L are computed directly
     # as bw * fractional volume.
     bw <- fixed(70);     label("Body weight (kg)")                    # suppl {SPECIES SPECIFIC PARAMETERS} `BW = 70 ; BW (kg)`
-    qc <- fixed(108.33); label("Cardiac output (mL/s)")               # suppl {Total tissue blood flows - L/hr} `CO = 108.33 ; cardiac output (ml/s)`
+    qc_ml_per_s <- fixed(108.33); label("Cardiac output (mL/s)")               # suppl {Total tissue blood flows - L/hr} `CO = 108.33 ; cardiac output (ml/s)`
 
     # Fractional tissue volumes (fraction of body weight). The fifteen
     # compartment fractions sum to exactly 1.000000; fvol_plasma and
@@ -195,7 +195,7 @@ Jones_2013_perfusionLimited_pbpk <- function() {
   model({
     # ================= Derived system physiology =================
     # Cardiac output, mL/s -> L/h.
-    qc <- qc / 1000 * 60 * 60  # suppl `QC = CO/1000*60*60 ; cardiac output (L/hr)`
+    qc <- qc_ml_per_s / 1000 * 60 * 60  # suppl `QC = CO/1000*60*60 ; cardiac output (L/hr)`
 
     # Tissue volumes (L). suppl {Total tissue volumes - L}: Vx = BW*FVx.
     v_adipose      <- bw * fvol_adipose
