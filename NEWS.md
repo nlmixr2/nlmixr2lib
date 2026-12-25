@@ -6,7 +6,7 @@
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
-- Add FDA 2009 gadobenate, the FDA reviewer's and the sponsor's models ([FDA review of NDA 21-357/S-006](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021357_Gadobendate_Clinpharm_PREA.pdf)) -- children aged 2 to 15.6 years given MultiHance for MRI.
+- Add FDA 2014 palonosetron ([NDA 021372 S-019 pediatric clinical pharmacology review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021372%20palonsetron%20clinpharm%20bpca.pdf)) -- pediatric cancer patients (0.3-17.4 years) receiving chemotherapy.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
