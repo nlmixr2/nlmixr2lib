@@ -7866,6 +7866,8 @@ navbar:
         href: articles/Verner_2008_persistent_organic_pollutants.html
       - text: "Pertuzumab (Garg 2014)"
         href: articles/Garg_2014_pertuzumab.html
+      - text: "Pertuzumab (Kirschbrown 2019)"
+        href: articles/Kirschbrown_2019_pertuzumab.html
       - text: "Pertuzumab (Wang 2021)"
         href: articles/Wang_2021_pertuzumab.html
       - text: "Pertuzumab fucNoSA asf mouse (Luo 2017)"
@@ -13069,6 +13071,7 @@ articles:
   - articles/Kinsale_2024_islatravir_rat
   - articles/Kir_2025_atenolol_metoprolol_malnutrition
   - articles/Kiriyama_2024_nifedipine_captopril_rat
+  - articles/Kirschbrown_2019_pertuzumab
   - articles/Kirubakaran_2022_tacrolimus
   - articles/Kirwan_2021_vancomycin
   - articles/Kitabi_2018_efavirenz

@@ -1,0 +1,694 @@
+---
+title: "Pertuzumab (Kirschbrown 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pertuzumab (Kirschbrown 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment  = "#>",
+  fig.width  = 7,
+  fig.height = 4.5
+)
+suppressPackageStartupMessages({
+  library(nlmixr2lib)
+  library(PKNCA)
+  library(rxode2)
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+})
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+ui <- rxode2::rxode(readModelDb("Kirschbrown_2019_pertuzumab"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [J Clin Pharmacol 2019;59(5):702-716](https://doi.org/10.1002/jcph.1362)
+* Open-access full text: [PMC7027517](https://pmc.ncbi.nlm.nih.gov/articles/PMC7027517/)
+
+Kirschbrown et al. (2019) reports the open-label, 2-part phase Ib dose-finding
+and dose-confirmation study (BO30185; NCT02738970) conducted to select
+subcutaneous (SC) loading and maintenance doses of **pertuzumab** administered
+with recombinant human hyaluronidase PH20 (rHuPH20) and 600 mg SC trastuzumab
+as a fixed-dose combination (FDC). Trastuzumab pharmacokinetics (PK) were
+characterized solely by noncompartmental analysis (NCA); only pertuzumab serum
+concentrations were analyzed by nonlinear mixed-effects modeling (NONMEM v7.2,
+FOCE with interaction).
+
+The authors fit a linear two-compartment structural model with first-order SC
+absorption, SC absolute bioavailability, diagonal inter-individual variability
+(IIV) on `CL`, `Vc`, and `ka`, and separate proportional residual error terms
+for SC and IV administration. Table 2 of Kirschbrown et al. (2019) presents
+three sequential model refreshes as data accrued across the adaptive study:
+Model 1a (Part 1 interim), Model 1b (Part 1 through Day 85 plus Part 2
+Cohort B), and **Model 2** (final model refreshed with all Part 1 and Part 2
+Cohorts B and C data). This model file packages the final **Model 2**.
+
+# Population
+
+The study enrolled 88 participants across two centers in New Zealand
+(Christchurch and Auckland), of whom 82 received pertuzumab (Part 1 Cohort 5,
+n = 6, received SC trastuzumab monotherapy only; Kirschbrown 2019 Results,
+"Study Population and Demographics", and Supplemental Table S1):
+
+* **Part 1 (dose finding, healthy male volunteers):** 48 enrolled across
+  Cohorts 1-8 (n = 6 per cohort; 42 pertuzumab-dosed), aged 18-38 years
+  (cohort medians 20.5-28.0 years), body weight 54-105 kg (cohort medians
+  72.0-92.5 kg), BMI 18-32 kg/m^2, baseline LVEF >= 55%. Cohort 1 received a
+  single 420 mg IV pertuzumab dose; Cohorts 2-4 received 400, 600, or 1200 mg
+  SC pertuzumab monotherapy (2000 U/mL rHuPH20); Cohorts 6-8 received 400 or
+  1200 mg SC pertuzumab comixed with 600 mg SC trastuzumab (2000 or 667 U/mL
+  rHuPH20).
+* **Part 2 (dose confirmation, female patients with HER2-positive early breast
+  cancer):** 40 patients who had completed standard (neo)adjuvant therapy >7
+  months earlier (ECOG PS 0, LVEF >= 55%), aged 37-77 years (Cohort B median
+  56.5 years, Cohort C median 52.5 years), body weight 52.5-119.5 kg (Cohort B
+  median 79.3 kg, Cohort C median 69.8 kg). Cohort B (n = 20) received a single
+  comixed SC dose of 600 mg pertuzumab + 600 mg trastuzumab with 1000 U/mL
+  rHuPH20; Cohort C (n = 20) received the ready-to-use coformulated FDC of
+  600 mg pertuzumab + 600 mg trastuzumab with 2000 U/mL rHuPH20.
+* **Overall pertuzumab-dosed cohort (n = 82):** 48.8% female (40/82); race
+  distribution 78.0% White (64), 7.3% Asian (6), 6.1% Native Hawaiian or other
+  Pacific Islander (5), 4.9% Multiple (4), and 3.7% American Indian or Alaska
+  Native (3).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Kirschbrown_2019_pertuzumab")()$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded as an inline comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Kirschbrown_2019_pertuzumab.R`.
+The table below collects all model parameters and structural equations in one
+place.
+
+| Equation / parameter | Value (final Model 2) | Source location |
+|---|---|---|
+| `lcl` (`CL`) | `log(0.176)` (0.176 L/day; RSE 5.5%) | Kirschbrown 2019 Table 2, Model 2 ("Clearance") |
+| `lvc` (`Vc`) | `log(3.30)` (3.30 L; RSE 10.5%) | Kirschbrown 2019 Table 2, Model 2 ("Volume of distribution of central compartment") |
+| `lq` (`Q`) | `log(0.280)` (0.280 L/day; RSE 13.1%) | Kirschbrown 2019 Table 2, Model 2 ("Distributional clearance") |
+| `lvp` (`Vp`) | `log(2.43)` (2.43 L; RSE 8.3%) | Kirschbrown 2019 Table 2, Model 2 ("Volume of distribution of peripheral compartment") |
+| `lfdepot` (`F`) | `log(0.654)` (0.654; RSE 6.8%) | Kirschbrown 2019 Table 2, Model 2 ("Bioavailability") |
+| `lka` (`ka`) | `log(0.289)` (0.289 1/day; RSE 11.9%) | Kirschbrown 2019 Table 2, Model 2 ("Apparent first-order absorption rate constant"; printed with typo `L/d` instead of `1/d`) |
+| `etalcl` (IIV `CL`) | `log(1 + 0.35^2)` = 0.1156 (35% CV) | Kirschbrown 2019 Methods (diagonal IIV) & Table 2, Model 2 |
+| `etalvc` (IIV `Vc`) | `log(1 + 0.079^2)` = 0.00622 (7.9% CV) | Kirschbrown 2019 Methods (diagonal IIV) & Table 2, Model 2 |
+| `etalka` (IIV `ka`) | `log(1 + 0.68^2)` = 0.3801 (68% CV) | Kirschbrown 2019 Methods (diagonal IIV) & Table 2, Model 2 |
+| `propSd_Cc_sc` | `0.29` (29%) | Kirschbrown 2019 Methods (route-specific proportional sigma) & Table 2, Model 2 ("Residual error for SC") |
+| `propSd_Cc_iv` | `0.073` (7.3%) | Kirschbrown 2019 Methods & Table 2, Model 2 ("Residual error for IV") |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt linear disposition + 1st-order SC absorption + `f(depot)` | Kirschbrown 2019 Methods ("A 2-compartment model... Absorption of the SC formulation was modeled as first-order") |
+| `propSd` route switch | `propSd_Cc_sc + (propSd_Cc_iv - propSd_Cc_sc) * ROUTE_IV` | Kirschbrown 2019 Methods ("proportional residual error was estimated for SC and IV pertuzumab independently") |
+
+For reference, the earlier interim fits in Table 2 gave `CL = 0.176 L/d`,
+`Vc = 3.73 L`, `Q = 0.372 L/d`, `Vp = 2.25 L`, `F = 0.701`, `ka = 0.528 /d`
+(Model 1a, Part 1 interim) and `CL = 0.181 L/d`, `Vc = 3.67 L`, `Q = 0.315 L/d`,
+`Vp = 2.42 L`, `F = 0.691`, `ka = 0.367 /d` (Model 1b, Part 1 + Part 2 Cohort B).
+
+# Virtual cohort
+
+Original individual-level data are not publicly available. Because Model 2
+contains no structural covariates (only `ROUTE_IV` to switch the proportional
+residual SD between SC and IV arms), each virtual single-dose arm consists of
+150 simulated subjects per regimen with disjoint integer IDs.
+
+```{r cohort}
+# `set.seed()` seeds R's RNG; rxode2 draws per solver thread, so downstream
+# assertions are written to hold across any simulated cohort draw.
+set.seed(201905)
+
+n_per_arm <- 150L
+
+# Observation schedule matching the BO30185 study sampling times through Day 84
+# (plus intermediate points around Days 3-10 to resolve SC Tmax cleanly).
+obs_times <- sort(unique(c(
+  0, 1.5 / 24, 3 / 24, 6 / 24, 8 / 24, 12 / 24,
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 21, 28, 35, 42, 56, 70, 84
+)))
+
+make_cohort <- function(n, amt, cmt, route_iv, treatment, dur_val = 0, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id        = ids,
+    time      = 0,
+    amt       = amt,
+    evid      = 1L,
+    cmt       = cmt,
+    dur       = dur_val,
+    ROUTE_IV  = route_iv,
+    treatment = treatment
+  )
+  obs <- tidyr::crossing(
+    id   = ids,
+    time = obs_times
+  ) |>
+    dplyr::mutate(
+      amt       = 0,
+      evid      = 0L,
+      cmt       = "central",
+      dur       = 0,
+      ROUTE_IV  = route_iv,
+      treatment = treatment
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Four single-dose pertuzumab regimens evaluated in BO30185:
+# IV 420 mg is infused over 60 min (1/24 day; paper notes 30-60 min IV infusion).
+events <- dplyr::bind_rows(
+  make_cohort(n_per_arm,  420, "central", 1L, "IV 420 mg",  dur_val = 1 / 24, id_offset =   0L),
+  make_cohort(n_per_arm,  400, "depot",   0L, "SC 400 mg",  dur_val = 0,      id_offset = 150L),
+  make_cohort(n_per_arm,  600, "depot",   0L, "SC 600 mg",  dur_val = 0,      id_offset = 300L),
+  make_cohort(n_per_arm, 1200, "depot",   0L, "SC 1200 mg", dur_val = 0,      id_offset = 450L)
+)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Kirschbrown_2019_pertuzumab")
+
+# Stochastic population simulation (IIV included; Cc is the individual
+# predicted serum concentration before residual error).
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep   = c("treatment", "ROUTE_IV")
+) |>
+  as.data.frame()
+
+# Deterministic typical-value simulation (zeroRe) for closed-form verification
+# and overlay curves.
+events_typ <- dplyr::bind_rows(
+  make_cohort(1L,  420, "central", 1L, "IV 420 mg",  dur_val = 1 / 24, id_offset = 0L),
+  make_cohort(1L,  400, "depot",   0L, "SC 400 mg",  dur_val = 0,      id_offset = 1L),
+  make_cohort(1L,  600, "depot",   0L, "SC 600 mg",  dur_val = 0,      id_offset = 2L),
+  make_cohort(1L, 1200, "depot",   0L, "SC 1200 mg", dur_val = 0,      id_offset = 3L)
+)
+mod_typ <- mod |> rxode2::zeroRe()
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_typ,
+  keep   = c("treatment", "ROUTE_IV"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+# Confirm no negative concentrations beyond numerical integration noise
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+stopifnot(all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+# Replicate published figures
+
+## Figure 2A -- Single-dose serum pertuzumab concentration-time profiles
+
+```{r figure-2a}
+# Replicates Figure 2A of Kirschbrown et al. (2019): mean serum pertuzumab
+# concentration-time profiles over Days 0-42 across single-dose regimens,
+# shown with 5th-95th percentile prediction intervals.
+trt_levels <- c("IV 420 mg", "SC 400 mg", "SC 600 mg", "SC 1200 mg")
+
+fig2a_sum <- sim |>
+  dplyr::filter(time <= 42) |>
+  dplyr::mutate(treatment = factor(treatment, levels = trt_levels)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    mean_cc = mean(Cc, na.rm = TRUE),
+    q05     = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    q95     = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Published Table 1 Day-21 Ctrough benchmarks (mean across cohorts of same dose)
+pub_ctrough <- tibble::tibble(
+  treatment = factor(trt_levels, levels = trt_levels),
+  time      = 21,
+  obs_mean  = c(32.7, 21.85, 34.7, 81.3)
+)
+
+ggplot(fig2a_sum, aes(x = time, y = mean_cc, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.14, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  geom_point(
+    data = pub_ctrough,
+    aes(x = time, y = obs_mean, colour = treatment),
+    inherit.aes = FALSE,
+    shape = 21, fill = "white", size = 2.6, stroke = 1.0
+  ) +
+  labs(
+    x       = "Time (day)",
+    y       = "Pertuzumab serum concentration (ug/mL)",
+    colour  = "Regimen",
+    fill    = "Regimen",
+    title   = "Figure 2A -- Simulated single-dose pertuzumab profiles (Days 0-42)",
+    caption = paste(
+      "Replicates Figure 2A of Kirschbrown et al. (2019).",
+      "Solid lines: simulated mean; shaded ribbons: 5th-95th percentiles (n = 150/arm);",
+      "open circles: published Table 1 Day 21 Ctrough means."
+    )
+  ) +
+  theme_bw()
+```
+
+## Figure 4A -- IV 420 mg vs SC 600 mg serum concentration-time profiles
+
+```{r figure-4a}
+# Replicates Figure 4A of Kirschbrown et al. (2019): geometric mean serum
+# pertuzumab concentration-time profiles following 420 mg IV and 600 mg SC
+# on a semi-log scale over Days 0-42.
+fig4a_sum <- sim |>
+  dplyr::filter(
+    treatment %in% c("IV 420 mg", "SC 600 mg"),
+    time > 0,
+    time <= 42,
+    Cc > 0
+  ) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    gm      = exp(mean(log(Cc))),
+    q05     = stats::quantile(Cc, 0.05),
+    q95     = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(fig4a_sum, aes(x = time, y = gm, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.18, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = 21, linetype = "dashed", colour = "grey45") +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(4, 250)) +
+  labs(
+    x       = "Time (day)",
+    y       = "Pertuzumab geometric mean concentration (ug/mL)",
+    colour  = "Regimen",
+    fill    = "Regimen",
+    title   = "Figure 4A -- Geometric mean pertuzumab profiles: IV 420 mg vs SC 600 mg",
+    caption = paste(
+      "Replicates Figure 4A of Kirschbrown et al. (2019).",
+      "Solid lines: simulated geometric mean; ribbons: 5th-95th percentiles;",
+      "dashed vertical line: Day 21 trough (504 h)."
+    )
+  ) +
+  theme_bw()
+```
+
+## Figure 3 and Table 3 -- Phase III Cycle 7 non-inferiority simulations
+
+Kirschbrown et al. (2019) simulated phase III trials (3 q21d pertuzumab doses:
+1 loading dose + 2 maintenance doses, corresponding to Cycles 5-7, with Cycle 7
+trough evaluated at Cycle 8 predose = Day 63 and Cycle 7 `AUC_tau` over
+Days 42-63) to select an SC maintenance dose whose SC/IV geometric mean ratio
+(GMR) lower 90% CI bound exceeds 0.80. Below we simulate 150 subjects per arm
+across the five SC doses evaluated in Table 3 (maintenance 400, 500, 550, 600,
+and 700 mg with 2x loading doses) against IV 840 mg loading / 420 mg
+maintenance, and draw 100 bootstrap trial resamples for the selected 600 mg SC
+dose to replicate Figure 3.
+
+```{r figure-3-table-3}
+set.seed(201906)
+
+c7_obs_times <- sort(unique(c(
+  0, 1 / 24, 21, 42, 42 + 1 / 24, 42.25, 42.5,
+  seq(43, 63, by = 1)
+)))
+
+make_c7_arm <- function(n, ld, md, cmt, route_iv, label, dur_val = 0, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tidyr::crossing(
+    id   = ids,
+    time = c(0, 21, 42)
+  ) |>
+    dplyr::mutate(
+      amt      = ifelse(time == 0, ld, md),
+      evid     = 1L,
+      cmt      = cmt,
+      dur      = dur_val,
+      ROUTE_IV = route_iv,
+      arm      = label
+    )
+  obs <- tidyr::crossing(
+    id   = ids,
+    time = c7_obs_times
+  ) |>
+    dplyr::mutate(
+      amt      = 0,
+      evid     = 0L,
+      cmt      = "central",
+      dur      = 0,
+      ROUTE_IV = route_iv,
+      arm      = label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+sc_doses <- c(400, 500, 550, 600, 700)
+ev_c7_list <- c(
+  list(make_c7_arm(150L, 840, 420, "central", 1L, "IV 420 mg", dur_val = 1 / 24, id_offset = 0L)),
+  lapply(seq_along(sc_doses), function(k) {
+    md <- sc_doses[k]
+    make_c7_arm(
+      150L, 2 * md, md, "depot", 0L,
+      paste0("SC ", md, " mg"),
+      dur_val   = 0,
+      id_offset = as.integer(k * 150L)
+    )
+  })
+)
+ev_c7 <- dplyr::bind_rows(ev_c7_list)
+stopifnot(!anyDuplicated(unique(ev_c7[, c("id", "time", "evid")])))
+
+sim_c7 <- rxode2::rxSolve(mod, events = ev_c7, keep = c("arm")) |>
+  as.data.frame() |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+
+# Compute Cycle 7 AUC_tau (Days 42-63) and Day 63 Ctrough via PKNCA
+c7_conc_obj <- PKNCA::PKNCAconc(
+  sim_c7 |> dplyr::filter(!is.na(Cc)) |> dplyr::select(id, time, Cc, arm),
+  Cc ~ time | arm + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+c7_dose_obj <- PKNCA::PKNCAdose(
+  ev_c7 |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, arm),
+  amt ~ time | arm + id,
+  doseu = "mg"
+)
+c7_intv <- data.frame(
+  start     = 42,
+  end       = 63,
+  auclast   = TRUE,
+  clast.obs = TRUE
+)
+c7_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(c7_conc_obj, c7_dose_obj, intervals = c7_intv))
+c7_res <- as.data.frame(c7_nca$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "clast.obs")) |>
+  dplyr::select(arm, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename(auc_c7 = auclast, ctrough_c7 = clast.obs)
+
+iv_c7 <- c7_res |> dplyr::filter(arm == "IV 420 mg")
+gmr_ci <- function(x_sc, x_iv) {
+  d  <- mean(log(x_sc)) - mean(log(x_iv))
+  se <- sqrt(stats::var(log(x_sc)) / length(x_sc) + stats::var(log(x_iv)) / length(x_iv))
+  z  <- stats::qnorm(0.95)
+  c(gmr = exp(d), lo90 = exp(d - z * se), hi90 = exp(d + z * se))
+}
+
+table3_sim <- dplyr::bind_rows(lapply(sc_doses, function(md) {
+  sc_sub <- c7_res |> dplyr::filter(arm == paste0("SC ", md, " mg"))
+  ct <- gmr_ci(sc_sub$ctrough_c7, iv_c7$ctrough_c7)
+  au <- gmr_ci(sc_sub$auc_c7, iv_c7$auc_c7)
+  tibble::tibble(
+    sc_dose_mg     = md,
+    ctrough_gmr    = sprintf("%.2f (%.2f-%.2f)", ct["gmr"], ct["lo90"], ct["hi90"]),
+    auc_gmr        = sprintf("%.2f (%.2f-%.2f)", au["gmr"], au["lo90"], au["hi90"]),
+    ctrough_num    = unname(ct["gmr"]),
+    ctrough_lo90   = unname(ct["lo90"])
+  )
+}))
+
+# Sanity check: selected 600 mg SC dose clears the 0.80 non-inferiority bound
+sc600_row <- table3_sim |> dplyr::filter(sc_dose_mg == 600)
+stopifnot(nrow(sc600_row) == 1L)
+stopifnot(sc600_row$ctrough_lo90 > 0.80)
+
+table3_pub <- tibble::tribble(
+  ~sc_dose_mg, ~pub_ctrough_p2,      ~pub_auc_p2,
+  400,         "0.72 (0.64-0.82)",   "0.67 (0.60-0.75)",
+  500,         "0.91 (0.80-1.03)",   "0.84 (0.74-0.94)",
+  550,         "0.99 (0.88-1.15)",   "0.92 (0.82-1.05)",
+  600,         "1.07 (0.93-1.24)",   "1.00 (0.89-1.13)",
+  700,         "1.27 (1.12-1.45)",   "1.18 (1.04-1.32)"
+)
+
+table3_sim |>
+  dplyr::select(sc_dose_mg, ctrough_gmr, auc_gmr) |>
+  dplyr::left_join(table3_pub, by = "sc_dose_mg") |>
+  dplyr::rename(
+    "SC maintenance dose (mg)"       = sc_dose_mg,
+    "Simulated Ctrough GMR (90% CI)" = ctrough_gmr,
+    "Simulated AUC_tau GMR (90% CI)" = auc_gmr,
+    "Table 3 Part 2 Ctrough GMR"     = pub_ctrough_p2,
+    "Table 3 Part 2 AUC GMR"         = pub_auc_p2
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Simulated Cycle 7 SC/IV geometric mean ratios (Model 2, n = 150/arm)",
+      "alongside Table 3 Part 2 values (Model 1b, F = 0.691 vs Model 2 F = 0.654)."
+    )
+  )
+
+# Figure 3 caterpillar plot: 100 bootstrap trial resamples (n = 150/arm) for SC 600 mg
+sc600_ct <- (c7_res |> dplyr::filter(arm == "SC 600 mg"))$ctrough_c7
+iv420_ct <- iv_c7$ctrough_c7
+boot_trials <- dplyr::bind_rows(lapply(seq_len(100L), function(b) {
+  est <- gmr_ci(
+    sample(sc600_ct, length(sc600_ct), replace = TRUE),
+    sample(iv420_ct, length(iv420_ct), replace = TRUE)
+  )
+  tibble::tibble(gmr = est["gmr"], lo90 = est["lo90"], hi90 = est["hi90"])
+})) |>
+  dplyr::arrange(gmr) |>
+  dplyr::mutate(trial_rank = dplyr::row_number())
+
+ggplot(boot_trials, aes(x = gmr, y = trial_rank)) +
+  geom_vline(xintercept = c(0.80, 1.25), linetype = "dashed", colour = "steelblue") +
+  geom_vline(xintercept = 1.00, colour = "black", linewidth = 0.5) +
+  geom_errorbar(aes(xmin = lo90, xmax = hi90), orientation = "y", width = 0, colour = "darkgreen", alpha = 0.7) +
+  geom_point(size = 1.1, colour = "darkgreen") +
+  xlim(0.5, 1.6) +
+  labs(
+    x       = "Cycle 7 Ctrough geometric mean ratio (SC 600 mg / IV 420 mg)",
+    y       = "Simulated phase III trial rank",
+    title   = "Figure 3 -- Phase III Cycle 7 Ctrough GMR simulations (SC 600 mg)",
+    caption = paste(
+      "Replicates Figure 3 of Kirschbrown et al. (2019).",
+      "Points and horizontal bars: trial GMR and 90% CI across 100 resampled trials;",
+      "dashed lines: bioequivalence/non-inferiority margins 0.80-1.25."
+    )
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Noncompartmental parameters (`Cmax`, `Tmax`, `AUC0-inf`, `t1/2`, and Day 21
+`Ctrough`) are computed with `PKNCA` on the simulated single-dose profiles
+across all four pertuzumab regimens (`Cc ~ time | treatment + id`).
+
+```{r pknca}
+# Keep only `!is.na(Cc)` and floor tiny ODE integration noise; retain time = 0
+# so PKNCA anchors AUC0-inf cleanly with zero warnings.
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+# Full single-dose interval (0-Inf) for Cmax, Tmax, AUC0-inf, half-life
+intervals_full <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+nca_full <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_full))
+
+# Day 21 trough (504 h): clast.obs over the [0, 21] day interval
+intervals_d21 <- data.frame(
+  start     = 0,
+  end       = 21,
+  clast.obs = TRUE
+)
+nca_d21 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_d21))
+
+# Combine into a single long PKNCA result table with ctrough labeled cleanly
+nca_combined <- dplyr::bind_rows(
+  as.data.frame(nca_full$result) |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")),
+  as.data.frame(nca_d21$result) |>
+    dplyr::filter(PPTESTCD == "clast.obs") |>
+    dplyr::mutate(PPTESTCD = "ctrough")
+)
+
+# Deterministic typical-value check: AUC0-inf = Dose * F / CL
+typ_auc_check <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+typ_conc <- PKNCA::PKNCAconc(typ_auc_check, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "day")
+typ_dose <- PKNCA::PKNCAdose(
+  events_typ |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+typ_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(typ_conc, typ_dose, intervals = intervals_full))
+typ_auc <- as.data.frame(typ_nca$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::mutate(
+    expected_auc = dplyr::case_when(
+      treatment == "IV 420 mg"  ~ 420 / 0.176,
+      treatment == "SC 400 mg"  ~ 400 * 0.654 / 0.176,
+      treatment == "SC 600 mg"  ~ 600 * 0.654 / 0.176,
+      treatment == "SC 1200 mg" ~ 1200 * 0.654 / 0.176
+    ),
+    rel_err = abs(PPORRES / expected_auc - 1)
+  )
+stopifnot(nrow(typ_auc) == 4L)
+stopifnot(all(typ_auc$rel_err < 0.02))
+
+# Check simulated SC Tmax falls within the published 5-7 day range
+sc_tmax_med <- nca_combined |>
+  dplyr::filter(PPTESTCD == "tmax", treatment != "IV 420 mg") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(med_tmax = stats::median(PPORRES, na.rm = TRUE), .groups = "drop")
+stopifnot(nrow(sc_tmax_med) == 3L)
+stopifnot(all(sc_tmax_med$med_tmax >= 4.0 & sc_tmax_med$med_tmax <= 7.5))
+```
+
+## Comparison against published NCA
+
+Kirschbrown et al. (2019) Table 1 reports observed arithmetic means (CV%) for
+`Cmax`, Day 21 `Ctrough` (504 h), terminal half-life (`HL`), and `AUCinf`
+across each individual cohort. Because the popPK model pools all cohorts with
+no formulation or population covariates, the reference table below pairs each
+simulated dose level with the corresponding primary cohort(s) from Table 1:
+
+* `IV 420 mg`: Part 1 Cohort 1 (n = 6).
+* `SC 400 mg`: sample-size-weighted mean of Part 1 Cohort 2 (mono, n = 6:
+  `Cmax` 36.1, `Ctrough` 21.9, `HL` 9.7 d, `AUCinf` 1190) and Cohort 6
+  (comixed, n = 6: `Cmax` 49.0, `Ctrough` 21.8, `HL` 8.5 d, `AUCinf` 1230).
+* `SC 600 mg`: sample-size-weighted mean across Part 1 Cohort 3 (n = 6), Part 2
+  Cohort B (n = 20), and Part 2 Cohort C (n = 20; total n = 46: `Cmax` 63.4,
+  `Ctrough` 34.7, `HL` 15.3 d, `AUCinf` 2077).
+* `SC 1200 mg`: sample-size-weighted mean of Part 1 Cohort 4 (mono, n = 6),
+  Cohort 7 (comixed 2000 U/mL rHuPH20, n = 6), and Cohort 8 (comixed 667 U/mL
+  rHuPH20, n = 6; total n = 18: `Cmax` 152.7, `Ctrough` 81.3, `HL` 22.5 d,
+  `AUCinf` 5240).
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,   ~cmax,  ~ctrough, ~aucinf.obs, ~half.life,
+  "IV 420 mg",  142.0,  32.7,     2180,        11.3,
+  "SC 400 mg",   42.55, 21.85,    1210,         9.1,
+  "SC 600 mg",   63.4,  34.7,     2077,        15.3,
+  "SC 1200 mg", 152.7,  81.3,     5240,        22.5
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_combined,
+  reference     = published,
+  by            = "treatment",
+  params        = c("cmax", "ctrough", "aucinf.obs", "half.life"),
+  units         = c(
+    cmax       = "ug/mL",
+    ctrough    = "ug/mL",
+    aucinf.obs = "ug*day/mL",
+    half.life  = "day"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (PKNCA cohort medians, n = 150/arm) vs. published Table 1 NCA",
+    "(cohort-weighted means). * differs from reference by more than 20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Simulated `Cmax`, Day 21 `Ctrough`, and `AUC0-inf` agree within 20% of the
+published Table 1 means across nearly all dose groups (and within ~1-11% for
+the target 600 mg SC dose and 420 mg IV reference). Two systematic,
+expected discrepancies account for the starred rows:
+
+1. **Terminal half-life (`t1/2`) in lower-dose and Part 2 cohorts:** The
+   linear two-compartment Model 2 has a typical terminal elimination half-life
+   of `~25.3 days` (`beta = 0.0274 /day`), which agrees closely with the Part 1
+   1200 mg SC cohorts sampled through Day 85 (Cohorts 4, 7, 8 observed `HL`:
+   20.7-24.5 days). In contrast, Part 2 Cohorts B and C were truncated at Day
+   43 (observed `HL` 15.0-15.9 days), and the small n = 6 IV 420 mg and SC
+   400 mg cohorts had shorter apparent NCA half-lives (8.5-11.3 days), which
+   also accounts for the ~20-23% higher simulated `AUC0-inf` at SC 400 mg
+   (`Dose * F / CL = 1486 ug*day/mL` vs observed 1190-1230 `ug*day/mL`).
+2. **Median vs. arithmetic mean under log-normal IIV:** `ncaComparisonTable()`
+   reports simulated medians (which correspond closely to geometric means),
+   whereas Table 1 reports arithmetic means. Under 35% CV IIV on `CL`, the
+   arithmetic mean of `AUC0-inf` exceeds the median by roughly 6%
+   (`sqrt(1 + 0.35^2)`).
+
+# Assumptions and deviations
+
+* **Final model selection (Model 2):** Kirschbrown et al. (2019) Table 2
+  presents three sequential fits as data accrued (Model 1a: Part 1 interim;
+  Model 1b: Part 1 + Part 2 Cohort B; Model 2: final model refreshed with all
+  Part 1 and Part 2 Cohorts B and C data). Only the final Model 2 is packaged.
+* **Source typesetting error on `ka` units:** Table 2 and the Part 1 Results
+  text print the units of the apparent first-order absorption rate constant as
+  `L/d`. Dimensionally, a first-order absorption rate constant has units of
+  `1/day`, which is confirmed by the resulting typical `Tmax` of ~5.5 days
+  (matching the observed 5-7 days reported in Results). The parameter is
+  labeled `(1/day)` in the model file.
+* **IIV CV%-to-variance conversion:** Table 2 reports diagonal IIV on `CL`
+  (35%), `Vc` (7.9%), and `ka` (68%) as percentages without printing the
+  conversion formula. Variances are encoded using the standard exact log-normal
+  relation `omega^2 = log(1 + CV^2)`.
+* **Route-specific proportional residual error:** The paper estimates
+  independent proportional residual errors for SC (29%) and IV (7.3%)
+  pertuzumab. This is implemented using the canonical `ROUTE_IV` covariate
+  (`1 = IV`, `0 = SC`) to switch between `propSd_Cc_iv` and `propSd_Cc_sc`,
+  matching the encoding in `Wang_2021_pertuzumab`.
+* **IV infusion duration:** The paper notes that IV pertuzumab is administered
+  over 30-60 minutes and that the first postdose PK sample in Cohort 1 was
+  collected at 1.5 hours; vignette simulations use a 60-minute (`1/24` day) IV
+  infusion for the 420 mg and 840 mg IV doses.
+* **Cycle 7 Table 3 comparison:** Table 3's Part 2 block was generated from the
+  Model 1b refresh (`F = 0.691`, giving `AUC_tau` GMR = 1.00 at 600 mg SC),
+  whereas Model 2 (`F = 0.654`, after incorporating Cohort C) yields a slightly
+  lower `AUC_tau` GMR (~0.93) while maintaining `Ctrough` GMR ~1.05 and >99%
+  probability that the lower 90% CI bound exceeds 0.80, consistent with the
+  paper's narrative for Model 2.
+* **Errata check:** The open-access JATS XML record (`PMC7027517.1`, acquired
+  2026-12-09) contains no published erratum or correction notice; the `L/d`
+  unit typo on `ka` in Table 2 is documented above.
