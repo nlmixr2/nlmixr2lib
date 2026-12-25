@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Verner 2013 PCB-153 pregnancy toxicokinetics ([doi:10.1289/ehp.1206457](https://doi.org/10.1289/ehp.1206457)) -- lifetime maternal-fetal lipid bioaccumulation in pregnant women and their fetus.
+- Add Koga 2013 glycyrrhizic acid diethyl ester and glycyrrhizic acid biliary PK ([doi:10.2147/DDDT.S51638](https://doi.org/10.2147/DDDT.S51638)) -- bile-duct-cannulated male Sprague-Dawley rats after intravenous GZ-DE (two independent two-compartment biexponential models).
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.
 
