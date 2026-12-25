@@ -1,0 +1,436 @@
+---
+title: "Daratumumab (Xu 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Daratumumab (Xu 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Xu_2018_daratumumab"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Xu_2018_daratumumab"))$description`
+* Article (open access, with Supplementary material 1 holding the final
+  parameter table): <https://doi.org/10.1007/s12325-018-0815-9>
+
+Xu 2018 re-fit the established daratumumab monotherapy population PK
+structure (two compartments, parallel linear and Michaelis-Menten elimination
+from the central compartment, with the maximum velocity of the saturable
+pathway decaying mono-exponentially over time) to the pooled combination-therapy
+studies POLLUX (D-Rd), CASTOR (D-Vd), GEN503 (D-Rd) and EQUULEUS (D-Pd, D-Vd,
+D-VTd, D-VMP). The final covariate-model estimates are in Supplemental Table 5.
+
+The paper's exposure-response analyses (Cox proportional-hazards P-spline fits
+of PFS against maximal trough concentration, and adverse-event rates by
+exposure quartile) are presented only as figures and quartile tables without
+model coefficients, so there is no parametric exposure-response model to
+package; this article covers the population PK model.
+
+# Population
+
+The population PK dataset held 4426 measurable samples from 694 adults with
+multiple myeloma: POLLUX (n = 282), CASTOR (n = 240), GEN503 (n = 44) and
+EQUULEUS (n = 128); 684 received daratumumab 16 mg/kg IV (GEN503 part 1 also
+dosed 2, 4 and 8 mg/kg). Median age was 64 years (range 30-89), median body
+weight 75.9 kg (37.0-137.0), median albumin 38.0 g/L (3.7-52.0); 41.9% were
+female, 78.0% White (not Hispanic), 9.5% Asian and 4.8% Black; 57.8% had IgG
+myeloma (Supplemental Tables 3 and 4). Background regimens were Rd (47.0%),
+Vd (35.4%), Pd (14.3%), VTd (1.7%) and VMP (1.6%).
+
+The same metadata is available programmatically via
+`readModelDb("Xu_2018_daratumumab")$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The table
+collects them in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL) | 0.00489 L/h | Supplemental Table 5 (RSE 6.6%) |
+| `lvc` (V1) | 4.40 L | Supplemental Table 5 (RSE 2.4%) |
+| `lvp` (V2) | 3.30 L | Supplemental Table 5 (RSE 4.0%) |
+| `lq` (Q) | 0.00863 L/h | Supplemental Table 5 (RSE 7.8%) |
+| `lvmax` (Vmax) | 0.843 mg/h | Supplemental Table 5 (RSE 9.8%) |
+| `lkdes` (KDES) | 0.0003 1/h | Supplemental Table 5 (RSE 17.3%) |
+| `lkm` (KM) | 0.305 ug/mL | Supplemental Table 5 (RSE 13.2%) |
+| `e_wt_cl` | 0.934 | Supplemental Table 5, WT on CL |
+| `e_alb_cl` | -0.421 | Supplemental Table 5, ALB on CL |
+| `e_form_phase3_cl` | -0.0505 | Supplemental Table 5, FORM on CL |
+| `e_igg_cl` | 0.489 | Supplemental Table 5, TPMM on CL |
+| `e_wt_vc` | 0.525 | Supplemental Table 5, WT on V1 |
+| `e_sexf_vc` | -0.146 | Supplemental Table 5, Sex on V1 |
+| `etalcl` | 34.5% CV | Supplemental Table 5, IIV CL |
+| `etalvc` | 34.6% CV | Supplemental Table 5, IIV V1 |
+| `etalvmax` | 78.6% CV | Supplemental Table 5, IIV Vmax |
+| `etalkdes` | 124.5% CV | Supplemental Table 5, IIV KDES |
+| `expSd` | 32.2% | Supplemental Table 5, ADD ERR (additive on the log scale) |
+| TVCL, TVV1 covariate equations; reference WT 78.6 kg, ALB 37.0 g/L | -- | Supplemental Table 5 footnote |
+| Two compartments, parallel linear + Michaelis-Menten elimination | -- | Results, 'Comparison of PK of Daratumumab Following Monotherapy and Combination Therapy Regimens' |
+| Vmax(t) = Vmax exp(-KDES t) | -- | Supplemental Table 5 definition of KDES ('first-order rate for decrease of Vmax') |
+| Target saturation = 100 C / (KM + C) | -- | Figure 2 legend |
+
+# Virtual cohort
+
+Individual covariates are not public. The cohort draws body weight log-normally
+around the pooled median of 75.9 kg (truncated to the observed 37-137 kg),
+albumin normally around the pooled mean of 37.5 g/L (SD 5.64, truncated to
+15-52 g/L), 41.9% female and 42.2% non-IgG myeloma, all independently. POLLUX
+and CASTOR are phase 3 studies, so every virtual patient receives the Phase 3
+post-change drug product (`FORM_DARATUMUMAB_PHASE3 = 1`).
+
+Two dosing schedules are simulated, exactly as in the paper's Figure 1 and 2
+legends: POLLUX (QW weeks 0-7, Q2W weeks 8-22, Q4W from week 24) and CASTOR
+(QW weeks 0-8, Q3W weeks 9-21, Q4W from week 24), 16 mg/kg per infusion, to
+week 56.
+
+```{r cohort}
+set.seed(20181108L)
+rxode2::rxSetSeed(20181108L)
+
+n_per_arm <- 200L
+
+make_covariates <- function(ids) {
+  tibble(
+    id = ids,
+    WT = pmin(137, pmax(37, exp(rnorm(length(ids), log(75.9), 0.22)))),
+    ALB = pmin(52, pmax(15, rnorm(length(ids), 37.5, 5.64))),
+    SEXF = as.integer(runif(length(ids)) < 0.419),
+    MM_NIGG = as.integer(runif(length(ids)) < 0.422),
+    FORM_DARATUMUMAB_PHASE3 = 1L
+  )
+}
+
+# Dose times in weeks for each schedule.
+dose_weeks <- list(
+  POLLUX = c(0:7, seq(8, 22, by = 2), seq(24, 52, by = 4)),
+  CASTOR = c(0:8, seq(9, 21, by = 3), seq(24, 52, by = 4))
+)
+
+# Infusion durations: 7 h first, 4.3 h second, 3.4 h thereafter (see
+# Assumptions and deviations).
+infusion_dur <- function(n) c(7.0, 4.3, rep(3.4, n - 2L))
+
+make_arm <- function(schedule, ids) {
+  cov <- make_covariates(ids)
+  dose_t <- dose_weeks[[schedule]] * 168
+  durs <- infusion_dur(length(dose_t))
+  doses <- tidyr::expand_grid(id = ids, k = seq_along(dose_t)) |>
+    mutate(time = dose_t[k], dur = durs[k], evid = 1L, cmt = "central") |>
+    left_join(cov, by = "id") |>
+    mutate(amt = 16 * WT) |>
+    select(-k)
+  # Dense grid plus each pre-dose time and each end of infusion.
+  obs_t <- sort(unique(c(
+    seq(0, 56 * 168, by = 12),
+    dose_t,
+    dose_t + durs
+  )))
+  obs <- tidyr::expand_grid(id = ids, time = obs_t) |>
+    mutate(evid = 0L, cmt = "central", amt = 0, dur = 0) |>
+    left_join(cov, by = "id")
+  bind_rows(doses, obs) |>
+    mutate(schedule = schedule) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_arm("POLLUX", seq_len(n_per_arm)),
+  make_arm("CASTOR", n_per_arm + seq_len(n_per_arm))
+)
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Xu_2018_daratumumab")
+covs <- c("WT", "ALB", "SEXF", "MM_NIGG", "FORM_DARATUMUMAB_PHASE3")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("schedule", covs),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= 0))
+```
+
+# Replicate published figures
+
+## Figure 1 -- total and linear clearance over time
+
+Total clearance is `CL + Vmax(t) / (KM + C)`. The paper's Figure 1 shows a
+typical linear clearance of about 0.0046 L/h and a total clearance that starts
+near 0.0077 L/h at the end of the first infusion, peaks near 0.0096 L/h before
+the second dose and approaches the linear clearance after about 8 weeks. The
+typical-value curve below is for the reference patient (78.6 kg, albumin 37.0
+g/L, male, non-IgG myeloma) on the Phase 3 product, whose linear clearance is
+0.00489 x 0.9495 = 0.00464 L/h.
+
+```{r figure-1}
+mod_typ <- rxode2::zeroRe(mod)
+typ_events <- bind_rows(
+  make_arm("POLLUX", 1L),
+  make_arm("CASTOR", 2L)
+) |>
+  mutate(WT = 78.6, ALB = 37.0, SEXF = 0L, MM_NIGG = 1L,
+         amt = ifelse(evid == 1L, 16 * 78.6, 0))
+sim_typ <- rxode2::rxSolve(mod_typ, events = typ_events,
+                           keep = c("schedule", covs),
+                           returnType = "data.frame") |>
+  mutate(cl_total = cl + vmax_t / (km + Cc))
+
+# Exclude t = 0 (no drug yet, total clearance undefined in the sense of the figure).
+sim_typ |>
+  filter(time > 0) |>
+  ggplot(aes(time / 168)) +
+  geom_line(aes(y = cl_total, colour = "Total clearance")) +
+  geom_line(aes(y = cl, colour = "Linear clearance")) +
+  facet_wrap(~schedule) +
+  coord_cartesian(ylim = c(0.004, 0.010)) +
+  labs(x = "Time (week)", y = "Clearance (L/h)", colour = NULL,
+       caption = "Replicates Figure 1 of Xu 2018 (typical patient).")
+
+eoi1 <- sim_typ |> filter(schedule == "POLLUX", time == 7)
+pre2 <- sim_typ |> filter(schedule == "POLLUX", time == 168)
+wk52 <- sim_typ |> filter(schedule == "POLLUX", time == 52 * 168)
+knitr::kable(
+  tibble(
+    `Time point` = c("End of first infusion", "Before second dose", "Week 52 trough"),
+    `Total CL, simulated (L/h)` = c(eoi1$cl_total, pre2$cl_total, wk52$cl_total),
+    `Figure 1a, read by eye (L/h)` = c("~0.0077", "~0.0096", "~0.0048")
+  ),
+  digits = 5
+)
+stopifnot(
+  abs(eoi1$cl_total / 0.0077 - 1) < 0.15,
+  abs(pre2$cl_total / 0.0096 - 1) < 0.15,
+  abs(wk52$cl_total / 0.0048 - 1) < 0.10
+)
+```
+
+## Figure 2 -- target saturation at pre-infusion time points
+
+The paper reports that during Q4W dosing, troughs consistent with 99% target
+saturation (`100 C / (KM + C)`) were maintained in more than 90% of patients.
+
+```{r figure-2}
+dose_tbl <- events |> filter(evid == 1L) |> distinct(schedule, time)
+sat <- sim |>
+  semi_join(dose_tbl, by = c("schedule", "time")) |>
+  filter(time > 0) |>
+  mutate(saturation = 100 * Cc / (km + Cc), week = time / 168)
+
+ggplot(sat, aes(factor(week), saturation)) +
+  geom_boxplot(outlier.size = 0.3) +
+  facet_wrap(~schedule, scales = "free_x") +
+  coord_cartesian(ylim = c(95, 100)) +
+  labs(x = "Time (week)", y = "Target saturation (%)",
+       caption = "Replicates Figure 2 of Xu 2018.") +
+  theme(axis.text.x = element_text(angle = 90, size = 6))
+
+q4w_sat <- sat |> filter(week > 24)
+frac_99 <- q4w_sat |>
+  group_by(schedule) |>
+  summarise(pct_troughs_ge_99 = 100 * mean(saturation >= 99), .groups = "drop")
+knitr::kable(frac_99, digits = 1,
+             caption = "Percent of Q4W pre-infusion troughs at >= 99% target saturation.")
+stopifnot(all(frac_99$pct_troughs_ge_99 > 90))
+```
+
+# Linear-elimination half-life
+
+The paper reports a model-derived mean (SD) half-life associated with linear
+elimination of 23.3 (11.8) days for the POLLUX-like schedule. That figure is
+consistent with `ln(2) V1 / CL` (the typical value is ln(2) x 4.40 / 0.00489 h
+= 26.0 days); the terminal half-life of the two-compartment linear system is
+longer (about 51 days at the typical values) because Q is small.
+
+```{r half-life}
+hl <- sim |>
+  filter(schedule == "POLLUX") |>
+  distinct(id, cl, vc) |>
+  mutate(t_half_day = log(2) * vc / cl / 24)
+hl_tbl <- tibble(
+  Statistic = c("Mean", "SD"),
+  Simulated = c(mean(hl$t_half_day), sd(hl$t_half_day)),
+  `Xu 2018` = c(23.3, 11.8)
+)
+knitr::kable(hl_tbl, digits = 1, caption = "Half-life associated with linear elimination (days).")
+# The cohort mean of a ratio carrying two 35% CV etas has a sampling SE of
+# about 4% at n = 200; 20% leaves room for cohort-to-cohort variation while
+# still catching a mis-transcribed CL or V1.
+stopifnot(abs(mean(hl$t_half_day) / 23.3 - 1) < 0.20)
+```
+
+# PKNCA validation
+
+Three exposure metrics from the paper are computed per subject with PKNCA:
+
+* `Cmax,1st` -- end-of-infusion concentration after the first infusion,
+  interval week 0-1. Table 2 footnote gives quartile cut points; the Q2/Q3
+  boundary is the median (POLLUX + GEN503 303 ug/mL, CASTOR 291 ug/mL).
+* `Cpost-infusion,max` -- the maximal post-infusion concentration during the
+  weekly phase (interval week 0 to the last QW dose + 1 week). Median from the
+  Table 2 footnote Q2/Q3 boundary: 870 ug/mL (POLLUX + GEN503), 932 ug/mL
+  (CASTOR).
+* `Cpre-infusion,max` -- the maximal trough, i.e. the trough before the first
+  non-weekly dose (week 8 for POLLUX, week 9 for CASTOR). The paper reports the
+  average predicted value: 632.8 ug/mL (POLLUX) and 667.0 ug/mL (CASTOR).
+  The interval opens 4 h after the last weekly dose, after the end of its
+  infusion, so `cmin` is the end-of-interval trough.
+
+```{r pknca}
+conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, schedule)
+doses <- events |>
+  filter(evid == 1L) |>
+  select(id, time, amt, schedule)
+
+last_qw <- c(POLLUX = 7, CASTOR = 8) * 168
+intervals <- bind_rows(
+  tibble(schedule = c("POLLUX", "CASTOR"), metric = "Cmax,1st",
+         start = 0, end = 168, cmax = TRUE, cmin = FALSE),
+  tibble(schedule = c("POLLUX", "CASTOR"), metric = "Cpost-infusion,max",
+         start = 0, end = last_qw + 168, cmax = TRUE, cmin = FALSE),
+  tibble(schedule = c("POLLUX", "CASTOR"), metric = "Cpre-infusion,max",
+         start = last_qw + 4, end = last_qw + 168, cmax = FALSE, cmin = TRUE)
+)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | schedule + id,
+                             concu = "ug/mL", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(doses, amt ~ time | schedule + id, doseu = "mg")
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                          intervals = select(intervals, -metric)))
+# PKNCA does not carry extra interval columns; label results by their interval.
+nca_df <- as.data.frame(nca_res) |>
+  inner_join(distinct(intervals, schedule, start, end, metric),
+             by = c("schedule", "start", "end"))
+```
+
+## Comparison against published exposure
+
+`ncaComparisonTable()` pools per-subject values by the median, so the frame is
+aggregated first: medians for `Cmax,1st` and `Cpost-infusion,max` (whose
+published values are medians), and the mean for `Cpre-infusion,max` (whose
+published value is an average).
+
+```{r nca-compare}
+sim_wide <- nca_df |>
+  filter(!is.na(PPORRES)) |>
+  group_by(schedule, metric, PPTESTCD) |>
+  summarise(PPORRES = if (first(metric) == "Cpre-infusion,max") mean(PPORRES) else median(PPORRES),
+            .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+published <- tibble::tribble(
+  ~schedule, ~metric,              ~cmax,  ~cmin,
+  "POLLUX",  "Cmax,1st",           303,    NA,
+  "CASTOR",  "Cmax,1st",           291,    NA,
+  "POLLUX",  "Cpost-infusion,max", 870,    NA,
+  "CASTOR",  "Cpost-infusion,max", 932,    NA,
+  "POLLUX",  "Cpre-infusion,max",  NA,     632.8,
+  "CASTOR",  "Cpre-infusion,max",  NA,     667.0
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_wide,
+  reference = published,
+  by = c("schedule", "metric"),
+  units = c(cmax = "ug/mL", cmin = "ug/mL"),
+  tolerance_pct = 20
+)
+# Each metric has a reference for one PKNCA code only; drop the empty pairings.
+cmp <- cmp[grepl("[0-9]", cmp$Reference), ]
+knitr::kable(cmp, row.names = FALSE,
+             caption = "Simulated vs published daratumumab exposure. * differs from reference by >20%.")
+
+pct <- sim_wide |>
+  tidyr::pivot_longer(c(cmax, cmin), names_to = "p", values_to = "sim") |>
+  inner_join(tidyr::pivot_longer(published, c(cmax, cmin), names_to = "p", values_to = "pub"),
+             by = c("schedule", "metric", "p")) |>
+  filter(!is.na(sim), !is.na(pub)) |>
+  mutate(pct_diff = 100 * (sim / pub - 1))
+stopifnot(nrow(pct) == 6L, all(abs(pct$pct_diff) < 20))
+```
+
+## Covariate effects on the maximal trough (Table 1)
+
+Table 1 of the paper gives the ratio of the maximal trough between covariate
+subgroups of the combination-therapy population. The same ratios of subgroup
+means from the virtual cohort are below (POLLUX schedule). The virtual
+covariates are drawn independently, whereas the real ones are correlated (low
+albumin, for instance, travels with other markers of disease burden), so only
+the IgG row is asserted: myeloma type acts directly on linear clearance and is
+the largest effect in the model. The weaker simulated albumin contrast is
+expected from the independent draws: the albumin exponent alone
+(-0.421) moves clearance by only about 10% across the < 35 vs >= 35 g/L
+split.
+
+```{r table-1}
+trough <- nca_df |>
+  filter(schedule == "POLLUX", metric == "Cpre-infusion,max", PPTESTCD == "cmin") |>
+  select(id, cmin = PPORRES) |>
+  left_join(distinct(sim, id, WT, ALB, SEXF, MM_NIGG), by = "id")
+
+ratio <- function(x, a, b) mean(x$cmin[a]) / mean(x$cmin[b])
+tab1 <- tibble(
+  Comparison = c("IgG vs non-IgG", "Albumin < 35 vs >= 35 g/L",
+                 "Male vs female", "Weight Q1 (< 64.6 kg) vs Q4 (> 88.0 kg)"),
+  Simulated = c(
+    ratio(trough, trough$MM_NIGG == 0, trough$MM_NIGG == 1),
+    ratio(trough, trough$ALB < 35, trough$ALB >= 35),
+    ratio(trough, trough$SEXF == 0, trough$SEXF == 1),
+    ratio(trough, trough$WT < 64.6, trough$WT > 88.0)
+  ),
+  `Xu 2018 Table 1` = c(0.77, 0.79, 0.96, 0.81)
+)
+knitr::kable(tab1, digits = 2)
+stopifnot(abs(tab1$Simulated[1] / 0.77 - 1) < 0.15)
+```
+
+# Assumptions and deviations
+
+* **Infusion durations.** The paper does not state infusion durations. The
+  simulation uses 7.0 h for the first infusion, 4.3 h for the second and 3.4 h
+  thereafter, the median durations reported for intravenous daratumumab
+  16 mg/kg in MMY1001 (Xu 2020). They affect only the end-of-infusion
+  concentrations.
+* **Virtual cohort.** Covariates are drawn independently from distributions
+  matching the pooled medians and percentages of Supplemental Tables 3 and 4;
+  the real covariates are correlated (for example albumin with myeloma type),
+  so subgroup ratios other than the direct clearance effects are only
+  approximate.
+* **Drug product.** The paper does not tabulate which studies used the Phase 2
+  pre-change and Phase 3 post-change drug products. The phase 3 POLLUX and
+  CASTOR schedules are simulated with the post-change product. The effect
+  (-5.05% on linear CL, RSE 130.5%) is small either way.
+* **Residual error.** 'ADD ERR, additive error term on the log-scale' of
+  32.2 %CV is encoded as log-normal error (`lnorm(expSd)`, `expSd = 0.322`),
+  the nlmixr2 equivalent of additive error on log-transformed data.
+* **IIV.** Supplemental Table 5 reports IIV as %CV; it is converted to
+  log-normal variance with `omega^2 = log(CV^2 + 1)`. No IIV correlations are
+  reported, so the etas are independent.
+* **Time-varying Vmax.** `Vmax(t) = Vmax exp(-KDES t)` with `t` the time since
+  the first daratumumab dose, the parameterisation of the daratumumab
+  monotherapy model this analysis re-fit (Supplemental Table 5 defines KDES as
+  the 'first-order rate for decrease of Vmax'). Simulations must give the first
+  dose at time 0.
+* **Exposure-response.** The Cox P-spline PFS fits (Figure 3) and the adverse
+  event rates by exposure quartile (Table 2) have no published model
+  coefficients and are not packaged.
+* **Errata.** No erratum or correction for this article was found on the
+  Europe PMC / PubMed record (no linked comment or correction; checked
+  2026-12-25).
