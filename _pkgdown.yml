@@ -7078,6 +7078,8 @@ navbar:
         href: articles/Marchand_2017_nicotine.html
       - text: "Nicotine gum (OlssonGisleskog 2021)"
         href: articles/OlssonGisleskog_2021_nicotine.html
+      - text: "Nicotine hr (Kovar 2020)"
+        href: articles/Kovar_2020_nicotine_hr.html
       - text: "Nicotine human pbpk (Porchet 1987)"
         href: articles/Porchet_1987_nicotine_pbpk.html
       - text: "Nicotine inhaler (OlssonGisleskog 2021)"
@@ -13138,6 +13140,7 @@ articles:
   - articles/Kovalenko_2025_alirocumab
   - articles/Kovanda_2017_isavuconazole
   - articles/Kovar_2020_buprenorphine
+  - articles/Kovar_2020_nicotine_hr
   - articles/Kozielska_2012_risperidone_rat
   - articles/Kratochwil_2018_antiIL17_mouse
   - articles/Kratochwil_2021_petesicatib
